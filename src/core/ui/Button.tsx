@@ -3,7 +3,8 @@ import { Link } from "react-router";
 import { cx, focusRing } from "./focus";
 
 export interface ButtonProps {
-  variant?: "primary" | "secondary" | "ghost" | "danger";
+  /** Inverse is for a button on a surface filled with the brand colour (KORDIS-DESIGN-SITE 8). */
+  variant?: "primary" | "secondary" | "ghost" | "danger" | "inverse";
   size?: "sm" | "md" | "lg";
   type?: "button" | "submit";
   block?: boolean;
@@ -24,6 +25,7 @@ const variants = {
   secondary: "bg-surface text-text-primary border-border-default hover:bg-surface-sunken hover:border-border-strong",
   ghost: "border-transparent bg-transparent text-text-secondary hover:bg-surface-sunken hover:text-text-primary",
   danger: "bg-transparent text-danger-fg border-danger-br hover:bg-danger-bg",
+  inverse: "border-transparent bg-on-interactive text-interactive hover:text-interactive-hover",
 };
 
 const sizes = {

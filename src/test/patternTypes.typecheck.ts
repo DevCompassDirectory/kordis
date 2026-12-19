@@ -18,3 +18,8 @@ export const termsForViewer: TermsSummaryProps = { terms: emptyTerms, viewer: "w
 
 // @ts-expect-error an outcome outside the three does not exist
 export const otherOutcome: OutcomePillProps = { outcome: "unknown" };
+
+// A stage on the timeline never has a date (COMPONENTS 7.2).
+import type { TimelineProps } from "~/site/blocks/Timeline";
+// @ts-expect-error there is no field for a date
+export const stageWithDate: TimelineProps["items"][number] = { key: "planning", title: "Planning", body: "", stage: "next", date: "2027-10-01" };

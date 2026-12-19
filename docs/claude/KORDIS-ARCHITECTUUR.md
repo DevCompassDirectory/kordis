@@ -263,6 +263,21 @@ Nog open, voor de stap die het nodig heeft: in TEKSTEN-APP-M0 heeft de kolom Wat
 | Een gewone link | heeft `--interactive` en bij hover `--interactive-hover`, als regel in de basis van `index.css`. DESIGN had er geen. Een knop en een rij houden hun eigen kleur |
 | Testwaarden | `src/core/patterns/fixtures.test-data.ts` is alleen voor tests en de typecontrole. De voorbeelden op de site krijgen hun eigen waarden in `site/examples/fixtures.ts` (COMPONENTS 7.4) |
 
+### 3.17 Bij stap V.3
+
+| Onderwerp | Besluit |
+|---|---|
+| De opbouwen van `Section` | die van DESIGN-SITE 4, want dat document is nieuwer dan COMPONENTS 7.2: `hero`, `band`, `timeline`, `halves`, `quiet`, `cards`, `roadmap`, `doors`, `person` en `statement`, met `split` en `split-reverse` uit COMPONENTS voor tekst met een voorbeeld. Elke opbouw heeft een vaste achtergrond. `sectionOrderErrors()` vindt twee blokken na elkaar met dezelfde opbouw of dezelfde gekleurde achtergrond, en elke test van een pagina draait hem vanaf V.4. Alleen de opening heeft een `h1` |
+| De kop in twee tinten | bij `quiet` is de eerste zin van de titel gewoon, de rest gedempt. Zo blijft de titel een sleutel |
+| De primaire actie | `site/config.ts` heeft `siteMode`. In de pilot gaat `PrimaryCta` naar Contact (A10, de pilotaanmelding), daarna naar Registreren. Op een vlak in de merkkleur heeft hij de vorm `inverse` |
+| `Button` | heeft de variant `inverse`: `--on-interactive` als vulling en `--interactive` als tekst, voor een knop op een vlak in de merkkleur (DESIGN-SITE 8). Een klasse van buiten kan de kleur van een variant niet betrouwbaar overschrijven |
+| De kop van de site | Voor wie is een knop met `aria-expanded` en een lijst eronder. Escape en een klik ernaast sluiten hem. Onder 980 pixels staan de links achter Menu, ook de drie van Voor wie. Het menu onthoudt op welke pagina het openging, en is na een link dus dicht. Het blog staat erin vanaf drie berichten: `blogPostCount` in `site/config.ts` |
+| Licht en donker | de schakelaar zet `data-theme` en bewaart de keuze onder `kordis-theme`, zoals de tabel op de cookiepagina zegt. Omdat het script in `root.tsx` dat attribuut voor React zet, heeft `<html>` `suppressHydrationWarning`. Dat geldt alleen voor de attributen van `<html>` zelf |
+| Beweging | `site/motion.ts`: `useReducedMotion()` met `useSyncExternalStore`, en `useInView()`. Bij het vooraf bouwen en het hydrateren geldt minder beweging, zodat een pagina zonder JavaScript stilstaat en alles laat zien. `Reveal` wacht met verschijnen tot hij in beeld komt. De tijdlijn licht een stap op per 1,8 seconde en blijft dan aan. Het voorbeeld in de opening wisselt elke 2,6 seconden |
+| `AppExample` | zes voorbeelden: `project-people`, `question`, `outcomes`, `passport`, `terms` en `foreign`. `inquiry`, `chain` en `signing` komen erbij met hun bouwstenen. De gegevens staan in `site/examples/fixtures.ts`, met een vaste dag die als vandaag telt en de tijdzone Europe/Amsterdam, zodat een voorbeeld niet verloopt en vooraf gebouwd hetzelfde is. De balk onder het project telt in de merkkleur, niet in groen |
+| Kleur bij de stand per persoon | weg A uit DESIGN-SITE 9: de regel blijft. Groen en oranje staan alleen bij de uitkomst van een dossier (CLAUDE.md) |
+| Bekijken | `/_dev/site` toont de schil en alle blokken, alleen in `npm run dev`. `src/dev/` mag nu ook uit `site/` importeren |
+
 ---
 
 ## 4. De aanvulling op de database

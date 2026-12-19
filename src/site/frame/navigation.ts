@@ -1,0 +1,46 @@
+import type { TextKey } from "~/core/i18n/resources";
+import { href } from "~/core/routing/paths";
+import { BLOG_IN_MENU_FROM, blogPostCount } from "~/site/config";
+
+export interface NavLink {
+  key: TextKey;
+  to: string;
+}
+
+export interface NavGroup {
+  key: TextKey;
+  children: NavLink[];
+}
+
+export type NavItem = NavLink | NavGroup;
+
+export const isGroup = (item: NavItem): item is NavGroup => "children" in item;
+
+/** The links of the header, in the order of COMPONENTS 7.1. Inloggen comes with M0. */
+export function siteNavigation(posts = blogPostCount): NavItem[] {
+  return [
+    { key: "site.nav.features", to: href("features") },
+    {
+      key: "site.nav.audience",
+      children: [
+        { key: "site.nav.audience.companies", to: href("forCompanies") },
+        { key: "site.nav.audience.workers", to: href("forWorkers") },
+        { key: "site.nav.audience.crew", to: href("ownCrew") },
+      ],
+    },
+    { key: "site.nav.pricing", to: href("pricing") },
+    { key: "site.nav.learn", to: href("learn") },
+    ...(posts >= BLOG_IN_MENU_FROM ? [{ key: "site.nav.blog" as const, to: href("blog") }] : []),
+    { key: "site.nav.faq", to: href("faq") },
+    { key: "site.nav.contact", to: href("contact") },
+  ];
+}
+
+/** The five legal pages, in the footer. */
+export const legalNavigation: NavLink[] = [
+  { key: "site.footer.terms", to: href("terms") },
+  { key: "site.footer.privacy", to: href("privacy") },
+  { key: "site.footer.imprint", to: href("imprint") },
+  { key: "site.footer.dpa", to: href("dpa") },
+  { key: "site.footer.cookies", to: href("cookies") },
+];

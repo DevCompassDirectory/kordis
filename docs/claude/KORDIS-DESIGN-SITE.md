@@ -129,14 +129,14 @@ Het voorbeeld is goedgekeurd als ontwerp. Op deze punten volgt de bouw niet het 
 3. **De feiten in het probleem hebben nog geen controledatum.**
 4. **De links in het voorbeeld gaan naar plekken op dezelfde pagina.** In de bouw gaan ze naar hun eigen pagina.
 
-**Open, voor jullie:** in het voorbeeld is Compleet groen en Wacht op Mark oranje. KORDIS-DESIGN zegt dat groen en oranje alleen bij de uitkomst van een dossier horen, en COMPONENTS volgt dat. Twee wegen:
+**Besloten: weg A.** In het voorbeeld is Compleet groen en Wacht op Mark oranje. KORDIS-DESIGN zegt dat groen en oranje alleen bij de uitkomst van een dossier horen, en COMPONENTS volgt dat. Twee wegen:
 
 | Weg | Wat het betekent |
 |---|---|
 | A. De regel blijft | Compleet wordt gevuld in de merkkleur, Jij: afronden krijgt een rand in de merkkleur, Wacht op Mark wordt neutraal. Het voorbeeld in de opening verandert een beetje van kleur |
 | B. De regel verandert | groen mag ook bij Compleet, oranje bij wachten. De app en de site zien eruit als het voorbeeld. DESIGN en COMPONENTS worden aangepast |
 
-Wij raden A aan. Groen zegt in Kordis een ding: dit dossier wijst op zelfstandig. Staat groen ook bij Compleet, dan leest een planner een compleet dossier als een goed dossier, en dat is precies wat Kordis niet zegt.
+De regel uit CLAUDE.md blijft, dus weg A geldt (ARCHITECTUUR 3.17). Groen zegt in Kordis een ding: dit dossier wijst op zelfstandig. Staat groen ook bij Compleet, dan leest een planner een compleet dossier als een goed dossier, en dat is precies wat Kordis niet zegt.
 
 ---
 

@@ -1,0 +1,213 @@
+import type { ReactNode } from "react";
+import { cx } from "~/core/ui";
+import { body as bodyText, h1, h2, kicker, lead as leadText } from "./heading";
+import { Reveal } from "./Reveal";
+
+/** The builds of DESIGN-SITE 4, with split and split-reverse from COMPONENTS 7.2 for text with media. */
+export type SectionLayout =
+  | "hero"
+  | "band"
+  | "timeline"
+  | "halves"
+  | "quiet"
+  | "cards"
+  | "roadmap"
+  | "doors"
+  | "person"
+  | "statement"
+  | "split"
+  | "split-reverse";
+
+export type SectionBackground = "plain" | "glow" | "ink" | "sunken";
+
+/** Every build has one background, so two blocks in a row can be checked on both. */
+export const sectionBackground: Record<SectionLayout, SectionBackground> = {
+  hero: "glow",
+  band: "ink",
+  timeline: "plain",
+  halves: "sunken",
+  quiet: "plain",
+  cards: "plain",
+  roadmap: "plain",
+  doors: "plain",
+  person: "sunken",
+  statement: "plain",
+  split: "plain",
+  "split-reverse": "plain",
+};
+
+/**
+ * Two blocks in a row never have the same build or the same background (DESIGN-SITE 4). This is a
+ * mistake in the page, not a choice: every page test runs this over its blocks.
+ */
+export function sectionOrderErrors(layouts: SectionLayout[]): string[] {
+  const errors: string[] = [];
+  layouts.forEach((layout, index) => {
+    const previous = layouts[index - 1];
+    if (!previous) return;
+    if (previous === layout) errors.push(`blocks ${index} and ${index + 1} are both ${layout}`);
+    else if (sectionBackground[previous] === sectionBackground[layout] && sectionBackground[layout] !== "plain") {
+      errors.push(`blocks ${index} and ${index + 1} both have the background ${sectionBackground[layout]}`);
+    }
+  });
+  return errors;
+}
+
+export interface SectionProps {
+  layout: SectionLayout;
+  eyebrow?: string;
+  title: string;
+  lead?: ReactNode;
+  media?: ReactNode;
+  actions?: ReactNode;
+  children?: ReactNode;
+  /** An anchor on the page. */
+  id?: string;
+}
+
+const backgrounds: Record<SectionBackground, string> = {
+  plain: "",
+  glow: "bg-[radial-gradient(900px_420px_at_85%_0%,var(--interactive-subtle),transparent_70%)]",
+  ink: "bg-ink text-ink-text",
+  sunken: "border-y border-border-subtle bg-surface-sunken",
+};
+
+const wrap = "mx-auto max-w-[1120px] px-6";
+
+function Head({ layout, eyebrow, title, lead, actions }: Pick<SectionProps, "layout" | "eyebrow" | "title" | "lead" | "actions">) {
+  const ink = layout === "band";
+  const Heading = layout === "hero" ? "h1" : "h2";
+  return (
+    <>
+      {eyebrow && <p className={cx(kicker, ink && "text-ink-accent")}>{eyebrow}</p>}
+      <Heading className={cx(layout === "hero" ? h1 : h2, ink && "text-ink-text")}>{title}</Heading>
+      {lead && (
+        <div className={cx(leadText, layout === "hero" && "mt-[22px] max-w-[33em] text-[19px]", ink && "text-ink-muted")}>{lead}</div>
+      )}
+      {actions && <div className="mt-[30px] flex flex-wrap gap-3">{actions}</div>}
+    </>
+  );
+}
+
+/** The title in two tints: the first sentence, and the rest muted (DESIGN-SITE 4, Rustig). */
+function QuietTitle({ title }: { title: string }) {
+  const split = title.indexOf(". ");
+  if (split === -1) return <>{title}</>;
+  return (
+    <>
+      {title.slice(0, split + 1)} <span className="text-text-muted">{title.slice(split + 2)}</span>
+    </>
+  );
+}
+
+/**
+ * A block of the site (COMPONENTS 7.2, DESIGN-SITE 4). The build decides the layout and the
+ * background; the content is the page's. Every block but the opening appears on scrolling.
+ */
+export function Section(props: SectionProps) {
+  const { layout, eyebrow, title, lead, media, actions, children, id } = props;
+  const background = sectionBackground[layout];
+  const padding = layout === "hero" ? "pt-11 pb-14 md:pt-[72px] md:pb-20" : layout === "quiet" ? "py-[60px] md:py-[104px]" : "py-[60px] md:py-[88px]";
+
+  let inner: ReactNode;
+  switch (layout) {
+    case "hero":
+    case "split":
+    case "split-reverse":
+      inner = (
+        <div className={cx(wrap, "grid items-center gap-9 md:grid-cols-[1.02fr_1fr] md:gap-14")}>
+          <div className={cx("min-w-0", layout === "split-reverse" && "md:order-2")}>
+            <Head {...props} />
+            {children}
+          </div>
+          {media && <div className="min-w-0">{media}</div>}
+        </div>
+      );
+      break;
+    case "quiet":
+      inner = (
+        <div className={cx(wrap, "text-center")}>
+          <h2 className={cx(h2, "text-[clamp(32px,5vw,56px)] tracking-[-0.035em]")}>
+            <QuietTitle title={title} />
+          </h2>
+          {lead && <div className={cx(leadText, "mx-auto mt-[22px] max-w-[36em]")}>{lead}</div>}
+          {children}
+        </div>
+      );
+      break;
+    case "statement":
+      inner = (
+        <div className={cx(wrap, "text-center")}>
+          <h2 className={h2}>{title}</h2>
+          {lead && <div className={cx(leadText, "mx-auto max-w-[36em] text-[17px]")}>{lead}</div>}
+          {actions && <div className="mt-[22px] flex flex-wrap justify-center gap-3">{actions}</div>}
+          {children}
+        </div>
+      );
+      break;
+    case "cards":
+      inner = (
+        <div className={wrap}>
+          <div className="mb-9 flex flex-wrap items-end justify-between gap-6">
+            <div>
+              {eyebrow && <p className={kicker}>{eyebrow}</p>}
+              <h2 className={h2}>{title}</h2>
+              {lead && <div className={leadText}>{lead}</div>}
+            </div>
+            {actions}
+          </div>
+          <div className="grid gap-[18px] sm:grid-cols-2 lg:grid-cols-3">{children}</div>
+        </div>
+      );
+      break;
+    case "halves":
+      inner = (
+        <div className={wrap}>
+          <div className="mb-4 max-w-[40em]">
+            <Head {...props} />
+          </div>
+          <div className="mt-7 grid items-stretch gap-7 md:grid-cols-2">{children}</div>
+        </div>
+      );
+      break;
+    case "doors":
+      inner = (
+        <div className={wrap}>
+          <h2 className="sr-only">{title}</h2>
+          <div className="grid gap-5 md:grid-cols-2">{children}</div>
+        </div>
+      );
+      break;
+    case "person":
+      inner = (
+        <div className="mx-auto grid max-w-[900px] items-center gap-11 px-6 sm:grid-cols-[200px_1fr]">
+          {media && <div className="max-w-[160px] sm:max-w-none">{media}</div>}
+          <div>
+            {eyebrow && <p className={kicker}>{eyebrow}</p>}
+            <h2 className={h2}>{title}</h2>
+            {lead && <div className={cx(bodyText, "mt-3.5 text-[17px]")}>{lead}</div>}
+            {children}
+          </div>
+        </div>
+      );
+      break;
+    case "band":
+    case "timeline":
+    case "roadmap":
+      inner = (
+        <div className={wrap}>
+          <div className={cx(layout === "band" ? "max-w-[20em]" : "max-w-[42em]", layout !== "band" && "mb-12")}>
+            <Head {...props} />
+          </div>
+          {children}
+        </div>
+      );
+      break;
+  }
+
+  return (
+    <section id={id} data-layout={layout} data-background={background} className={cx(backgrounds[background], padding)}>
+      {layout === "hero" ? inner : <Reveal>{inner}</Reveal>}
+    </section>
+  );
+}

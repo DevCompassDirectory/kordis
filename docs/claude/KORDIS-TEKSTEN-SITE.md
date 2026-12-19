@@ -43,6 +43,10 @@ Elke tekst heeft een sleutel. De sleutel is de plek in het vertaalbestand: `site
 | `site.nav.login` | Inloggen |
 | `site.nav.menu` | Menu |
 | `site.nav.theme` | Wissel tussen licht en donker |
+| `site.nav.label` | Hoofdmenu |
+| `site.nav.close` | Menu sluiten |
+| `site.brand` | Kordis |
+| `site.brand.home` | Kordis, naar de voorpagina |
 
 ### De primaire actie
 
@@ -63,6 +67,7 @@ Elke tekst heeft een sleutel. De sleutel is de plek in het vertaalbestand: `site
 | `site.footer.imprint` | Impressum |
 | `site.footer.dpa` | Verwerkersovereenkomst |
 | `site.footer.cookies` | Cookies |
+| `site.footer.label` | Juridisch |
 
 ### Voorbeelden en standen
 
@@ -75,6 +80,15 @@ Elke tekst heeft een sleutel. De sleutel is de plek in het vertaalbestand: `site
 | `site.stage.next` | Volgende stap |
 | `site.stage.later` | Komt later |
 | `site.stage.notify` | Houd me op de hoogte |
+| `site.example.complete` | {complete} van de {total} dossiers compleet |
+| `site.example.needed` | {count} nodig |
+
+### Een prijs
+
+| Sleutel | Tekst |
+|---|---|
+| `site.price.perMonth` | per maand |
+| `site.price.perYear` | per jaar |
 
 ### De toestemmingsmelding
 

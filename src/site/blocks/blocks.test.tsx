@@ -1,0 +1,160 @@
+import { act, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { roadmapStages } from "~/core/status/enums";
+import { stubIntersection, stubReducedMotion } from "~/test/browser";
+import { renderUi } from "~/test/render";
+import { AppExample } from "~/site/examples/AppExample";
+import { FeatureCard } from "./FeatureCard";
+import { PriceLine } from "./PriceLine";
+import { Reveal } from "./Reveal";
+import { RoadmapStageBadge } from "./RoadmapStageBadge";
+import { Section, sectionOrderErrors } from "./Section";
+import { Timeline } from "./Timeline";
+
+const steps = ["a", "b", "c", "d"].map((key) => ({ key, title: `Stap ${key}`, body: "Uitleg" }));
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+describe("less motion stops everything", () => {
+  it("shows a Reveal at once, lights every step, and keeps the example still", () => {
+    stubReducedMotion(true);
+    stubIntersection();
+    vi.useFakeTimers();
+    const { container } = renderUi(
+      <>
+        <Reveal>
+          <p>blok</p>
+        </Reveal>
+        <Timeline variant="steps" items={steps} />
+        <AppExample name="project-people" animate />
+      </>,
+    );
+    expect(container.querySelector("[data-reveal]")).toHaveAttribute("data-reveal", "shown");
+    expect(container.querySelectorAll("[data-lit]")).toHaveLength(4);
+    const before = container.querySelector("[data-example]")!.textContent;
+    act(() => vi.advanceTimersByTime(20_000));
+    expect(container.querySelector("[data-example]")!.textContent).toBe(before);
+    expect(container.querySelectorAll("[data-lit]")).toHaveLength(4);
+  });
+
+  it("with motion, waits for the view, then lights the steps one by one and stays lit", () => {
+    stubReducedMotion(false);
+    const view = stubIntersection();
+    vi.useFakeTimers();
+    const { container } = renderUi(
+      <>
+        <Reveal>
+          <p>blok</p>
+        </Reveal>
+        <Timeline variant="steps" items={steps} />
+      </>,
+    );
+    const lit = () => container.querySelectorAll("[data-lit]").length;
+    expect(container.querySelector("[data-reveal]")).toHaveAttribute("data-reveal", "waiting");
+    expect(lit()).toBe(1);
+    act(() => view.enterAll());
+    expect(container.querySelector("[data-reveal]")).toHaveAttribute("data-reveal", "shown");
+    for (const expected of [2, 3, 4, 4]) {
+      act(() => vi.advanceTimersByTime(1800));
+      expect(lit()).toBe(expected);
+    }
+  });
+
+  it("with motion, the example changes its steps every few seconds", () => {
+    stubReducedMotion(false);
+    vi.useFakeTimers();
+    renderUi(<AppExample name="project-people" animate />);
+    expect(screen.getByText("2 van de 4 dossiers compleet")).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(2600));
+    expect(screen.getByText("3 van de 4 dossiers compleet")).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(2600));
+    expect(screen.getByText("4 van de 4 dossiers compleet")).toBeInTheDocument();
+  });
+});
+
+describe("Section", () => {
+  it("never has the same build or a coloured background twice in a row", () => {
+    expect(sectionOrderErrors(["hero", "band", "timeline", "halves", "quiet", "cards"])).toEqual([]);
+    expect(sectionOrderErrors(["cards", "cards"])).toHaveLength(1);
+    expect(sectionOrderErrors(["halves", "person"])).toEqual(["blocks 1 and 2 both have the background sunken"]);
+  });
+
+  it("has an h1 only in the opening", () => {
+    stubReducedMotion(true);
+    renderUi(
+      <>
+        <Section layout="hero" title="Opening" />
+        <Section layout="band" title="Band" />
+      </>,
+    );
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Opening");
+    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("Band");
+  });
+
+  it("writes the quiet title in two tints", () => {
+    stubReducedMotion(true);
+    renderUi(<Section layout="quiet" title="Jij beoordeelt. Kordis legt vast." />);
+    expect(screen.getByText("Kordis legt vast.").className).toContain("text-text-muted");
+  });
+});
+
+describe("stages, prices and cards", () => {
+  it("gives each stage its own word and form, without green, orange or red", () => {
+    const { container } = renderUi(
+      <>
+        {roadmapStages.map((stage) => (
+          <RoadmapStageBadge key={stage} stage={stage} />
+        ))}
+      </>,
+    );
+    const badges = [...container.querySelectorAll("[data-stage]")];
+    expect(new Set(badges.map((badge) => badge.className)).size).toBe(4);
+    expect(new Set(badges.map((badge) => badge.textContent)).size).toBe(4);
+    for (const badge of badges) expect(badge.className).not.toMatch(/outcome|alert|danger/);
+  });
+
+  it("shows a price only for what is for sale", () => {
+    const { container } = renderUi(<PriceLine labelKey="site.nav.pricing" amountCents={null} />);
+    expect(container.querySelector("[data-price]")).toBeNull();
+    renderUi(<PriceLine labelKey="site.nav.pricing" amountCents={3950} per="month" />);
+    expect(screen.getByText(/39,50/)).toHaveTextContent("per maand");
+  });
+
+  it("gives a later module no picture", () => {
+    renderUi(
+      <Timeline
+        variant="roadmap"
+        moreLabel="Lees meer"
+        items={[{ key: "later", title: "Materiaal", body: "Voorraad", stage: "later", media: <span data-picture="" />, href: "/functies" }]}
+      />,
+    );
+    expect(document.querySelector("[data-picture]")).toBeNull();
+    expect(screen.getByRole("link", { name: "Lees meer" })).toHaveAttribute("href", "/functies");
+  });
+
+  it("makes a card with a link one link, reached with Tab", async () => {
+    const { user } = renderUi(<FeatureCard title="Werk-paspoort" body="Certificaten" href="/functies" />);
+    await user.tab();
+    expect(screen.getByRole("link", { name: /Werk-paspoort/ })).toHaveFocus();
+  });
+});
+
+describe("AppExample", () => {
+  it.each(["project-people", "question", "outcomes", "passport", "terms", "foreign"] as const)(
+    "%s is visibly an example",
+    (name) => {
+      stubReducedMotion(true);
+      const { container } = renderUi(<AppExample name={name} />);
+      expect(container.querySelector("[data-example-label]")).toHaveTextContent("voorbeeld");
+    },
+  );
+
+  it("shows no outcome in the list of people", () => {
+    stubReducedMotion(true);
+    const { container } = renderUi(<AppExample name="project-people" />);
+    expect(container.querySelector("[data-outcome]")).toBeNull();
+  });
+});

@@ -12,7 +12,9 @@ const themeScript = `(function(){try{var t=localStorage.getItem("kordis-theme");
 
 export function Layout({ children }: { children: ReactNode }) {
   return (
-    <html lang="nl">
+    // The theme script sets data-theme before React starts, so that attribute differs on purpose.
+    // This only silences the attributes of <html> itself, not its children.
+    <html lang="nl" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />

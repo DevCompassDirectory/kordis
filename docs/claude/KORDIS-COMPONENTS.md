@@ -161,7 +161,7 @@ Wat op een pagina staat, blijft bij die pagina. Ook daar geldt: kleine bestanden
 
 ```ts
 interface ButtonProps {
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';   // standaard: secondary
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'inverse';   // standaard: secondary. inverse: op een vlak in de merkkleur
   size?: 'sm' | 'md' | 'lg';
   type?: 'button' | 'submit';
   block?: boolean;
@@ -960,7 +960,7 @@ interface SiteFrameProps { children: ReactNode; }       // kop, voettekst, toest
 // site/config.ts
 export const siteMode: 'pilot' | 'open';                // een instelling op een plek
 
-interface PrimaryCtaProps { size?: 'md' | 'lg'; placement: string; }
+interface PrimaryCtaProps { size?: 'md' | 'lg'; placement: string; tone?: 'default' | 'on-brand'; }
 ```
 
 - **De primaire actie is een bouwsteen zonder tekst en zonder adres als prop.** Tijdens de pilot gaat hij naar de aanmelding, daarna naar registreren. Door `siteMode` om te zetten gaan alle knoppen tegelijk om. Geen pagina kan een eigen versie maken.
@@ -972,7 +972,8 @@ interface PrimaryCtaProps { size?: 'md' | 'lg'; placement: string; }
 
 ```ts
 interface SectionProps {
-  layout: 'hero' | 'split' | 'split-reverse' | 'centered' | 'cards' | 'quiet';
+  // de opbouwen van DESIGN-SITE 4, met split en split-reverse (ARCHITECTUUR 3.17)
+  layout: 'hero' | 'band' | 'timeline' | 'halves' | 'quiet' | 'cards' | 'roadmap' | 'doors' | 'person' | 'statement' | 'split' | 'split-reverse';
   eyebrow?: string;
   title: string;
   lead?: ReactNode;
@@ -1003,7 +1004,7 @@ interface FaqListProps { items: Array<{ question: string; answer: ReactNode }>; 
 interface PriceLineProps { labelKey: string; amountCents: number | null; per?: 'month' | 'year'; note?: string; }
 ```
 
-- **`Section` heeft zes opbouwen.** Twee blokken na elkaar met dezelfde opbouw is een fout in de pagina, geen keuze.
+- **`Section` heeft de opbouwen van DESIGN-SITE 4.** Twee blokken na elkaar met dezelfde opbouw of dezelfde gekleurde achtergrond is een fout in de pagina, geen keuze. `sectionOrderErrors()` vindt hem.
 - **`Timeline` is een bouwsteen met twee gebruiken.** Op Home de vier stappen van een klus. Op Functies het product, met alle modules en hun functies.
 - **De vier standen verschillen in woord en in vorm**, niet alleen in kleur. Wat later komt is rustiger getekend. `RoadmapStageBadge` gebruikt geen groen, geen oranje en geen rood.
 - **Bij een stand staat nooit een datum.** `TimelineProps` heeft er geen veld voor.
@@ -1044,6 +1045,7 @@ Leren, het blog en de juridische pagina's zijn Markdown in `content/`, met een k
 ```ts
 interface AppExampleProps {
   name: 'project-people' | 'question' | 'outcomes' | 'passport' | 'inquiry' | 'terms' | 'foreign' | 'chain' | 'signing';
+  // gebouwd bij V.3: project-people, question, outcomes, passport, terms, foreign. De rest met zijn bouwsteen
   animate?: boolean;
   caption?: string;
 }
