@@ -211,6 +211,11 @@ De regels uit de eerdere delen gelden. Daarbij voor dit deel:
 | `dossier.outcome.explain` | Wat betekent deze uitkomst? |
 | `dossier.outcome.explain.limit` | De grenzen tussen de drie uitkomsten zijn een keuze van Kordis en geen wettelijke grens. |
 | `dossier.outcome.explain.judgment` | Dit is jullie eigen beoordeling. Kordis telt welke kant de antwoorden op wijzen en legt het vast. |
+| `dossier.outcome.sentence.all` | Alle negen gezichtspunten wijzen naar zelfstandigheid. |
+| `dossier.outcome.sentence.none` | Geen enkel gezichtspunt wijst richting dienstbetrekking. |
+| `dossier.outcome.sentence.one` | Eén gezichtspunt wijst richting dienstbetrekking: |
+| `dossier.outcome.sentence.many` | {count} gezichtspunten wijzen richting dienstbetrekking: |
+| `dossier.outcome.roles` | Rollen: {roles} |
 | `dossier.viewpoints.title` | De negen gezichtspunten |
 | `dossier.viewpoint.independent` | Wijst op werken als zelfstandige |
 | `dossier.viewpoint.employment` | Wijst op werken in dienst |

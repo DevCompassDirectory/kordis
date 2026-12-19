@@ -11,6 +11,8 @@ export interface FieldProps {
   optional?: boolean;
   /** Why the value is fixed. The field inside can then not be changed. */
   locked?: string;
+  /** A question is a field with a larger label, over the full width (KORDIS-DESIGN 4.6). */
+  variant?: "default" | "question";
   /** The field reads its error, hint and lock from its Field. */
   children: ReactNode;
 }
@@ -31,7 +33,7 @@ export function useField(): FieldContext | null {
 }
 
 // KORDIS-DESIGN 4.5. Optional is marked with the word, in brackets: no dash (CLAUDE.md).
-export function Field({ label, hint, error, optional = false, locked, children }: FieldProps) {
+export function Field({ label, hint, error, optional = false, locked, variant = "default", children }: FieldProps) {
   const t = useText();
   const id = useId();
   const ids = { input: `${id}input`, label: `${id}label`, hint: `${id}hint`, error: `${id}error`, locked: `${id}locked` };
@@ -45,8 +47,12 @@ export function Field({ label, hint, error, optional = false, locked, children }
   };
 
   return (
-    <div className="flex max-w-[420px] flex-col gap-1.5">
-      <label id={ids.label} htmlFor={ids.input} className="text-[13px] leading-5 font-medium">
+    <div className={variant === "question" ? "flex flex-col gap-1.5" : "flex max-w-[420px] flex-col gap-1.5"}>
+      <label
+        id={ids.label}
+        htmlFor={ids.input}
+        className={variant === "question" ? "text-[17px] leading-[26px] font-medium" : "text-[13px] leading-5 font-medium"}
+      >
         {label}
         {optional && <span className="font-normal text-text-muted"> ({t("common.optional")})</span>}
       </label>

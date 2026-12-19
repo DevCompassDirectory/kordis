@@ -325,6 +325,9 @@ Dit formulier staat op F6, E12, E6, D2, F4 en F8. De velden zijn overal dezelfde
 | `terms.summary.origin.standing` | Dit is jullie vaste afspraak {name}, getekend op {date}. |
 | `terms.summary.origin.deviates` | Voor deze klus wijkt dit af van jullie vaste afspraak. |
 | `terms.summary.referral` | {orgName} krijgt voor het bemiddelen {amount}. Dat betaalt {payer}. |
+| `terms.summary.referral.payer.hiring_org` | de opdrachtgever |
+| `terms.summary.referral.payer.worker` | de zzp'er |
+| `terms.summary.referral.unit.percent` | {pct} procent |
 | `terms.changes.title` | Wat er anders is |
 | `terms.changes.by` | Voorgesteld door {name} op {date} |
 | `terms.changes.was` | Was |

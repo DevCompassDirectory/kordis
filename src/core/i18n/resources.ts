@@ -1,10 +1,13 @@
 import common from "./locales/nl/common.json";
+import dossier from "./locales/nl/dossier.json";
+import question from "./locales/nl/question.json";
 import site from "./locales/nl/site.json";
 import status from "./locales/nl/status.json";
+import terms from "./locales/nl/terms.json";
 
 // Every namespace, one file per namespace from the TEKSTEN documents (ARCHITECTUUR 3.2 and 3.12).
 // A new file goes here as well: `npm run texts` fails when one is missing.
-export const resources = { common, site, status } as const;
+export const resources = { common, dossier, question, site, status, terms } as const;
 
 type Resources = typeof resources;
 export type Namespace = keyof Resources & string;

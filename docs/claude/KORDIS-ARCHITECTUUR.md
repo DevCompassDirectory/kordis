@@ -248,6 +248,21 @@ Nog open, voor de stap die het nodig heeft: in TEKSTEN-APP-M0 heeft de kolom Wat
 | `List` | vanaf 560 pixels één raster met de kolommen uit `columns`, en elke rij, de kop en een `ListGroup` zijn een `subgrid`. Zo staan de kolommen in elke rij gelijk, ook bij `auto`. Onder 560 pixels is een rij een gestapelde regel: de naam boven, de waarden op een regel met een punt ertussen, de kop weg |
 | `Avatar` | de initialen van het eerste en het laatste woord. Hij is voor een schermlezer verborgen, omdat de naam er altijd naast staat |
 
+### 3.16 Bij stap V.2
+
+| Onderwerp | Besluit |
+|---|---|
+| Nieuwe teksten | de vier vaste zinnen onder een uitkomst (`dossier.outcome.sentence.*`, uit DOSSIER 4.3) en `dossier.outcome.roles` in TEKSTEN-APP-M2B. De telwoorden `common.count.2` tot en met `.9`, wie iets deed (`common.attribution.<werkwoord>` en `.ip`), de bron (`common.source`, `.link`) en een periode (`common.period`) in TEKSTEN-APP-M0. `status.deadline.response` en `.portal` in TEKSTEN-APP-M2A. De betaler en het percentage bij bemiddeling (`terms.summary.referral.payer.*`, `.unit.percent`) in TEKSTEN-APP-M1. De naamruimten `dossier`, `question` en `terms` staan nu in `resources.ts` |
+| De afleiding van de stand per persoon | `personStep()` in `core/status/personStep.ts`. Concept, afgewezen en geannuleerd volgen de boeking. Een open voorstel geeft `proposal`, verstuurd zonder voorstel `invited`. Geaccepteerd: ontbreekt een certificaat of de intake, dan `waiting_worker`. Daarna is een vastgelegd dossier `complete` als de afspraken getekend zijn, anders `awaiting_signature`. Een concept met uitkomst is `you_lock`, voor een projectleider `waiting_planner`. Geen dossier, een concept zonder uitkomst of een ingetrokken dossier is `you_complete`. Een tabeltest loopt alle 4.800 combinaties langs |
+| De woorden voor de zzp'er | `personStepText(step, 'worker')`. `you_complete`, `you_lock` en `waiting_planner` worden samen "{orgName} werkt aan je dossier", zonder knop. `proposal` wordt "Wacht op {orgName}". `worker.proposalBack` komt bij F3, want daarvoor moet je weten wie het voorstel deed |
+| `certificateStatus` | naar voren gehaald uit week 3, omdat `DeadlineRow` het nodig heeft. Dezelfde grenzen als `certificate_status()` in de SQL, en een test leest die grenzen uit `0002_functions.sql`. Verloopt een certificaat voor `startsOn`, dan telt het als ontbrekend en zegt de regel de datum |
+| Datums en bedragen | `core/i18n/format.ts`, zonder pakket: een dag als dd-mm-jjjj die nooit verschuift, een moment en een tijd van 24 uur in de tijdzone van de gebruiker, een bedrag in centen als € 47,50. Een patroon met een moment neemt `timeZone` voor een test of een voorbeeld |
+| Wat later komt | de knop van `PersonStepRow` is voorlopig `actionHref`, met het woord van de stand. `PageAction` en het menu komen bij 0.1. De link naar Leren in `QuestionCard` komt bij V.13. De melding bij de prijs in `TermsSummary` komt bij 1.x. Een icoon in `DeadlineRow` komt met `lucide-react` |
+| `DeadlineRow` | `requiredFor` is `{ orgName, roles }`, omdat de tekst `status.certificate.requiredFor` het bedrijf noemt. Alleen verstreken krijgt de kleur van een waarschuwing. Verloopt binnenkort is `--text-secondary`, de rest `--text-muted` |
+| `QuestionCard` | `Field` heeft `variant="question"`: het label van 17 pixels over de hele breedte. De vraag is zo het label van de `radiogroup`. De drie opties hebben dezelfde klasse. `readOnly` toont de vraag, het gekozen antwoord en de toelichting als tekst |
+| Een gewone link | heeft `--interactive` en bij hover `--interactive-hover`, als regel in de basis van `index.css`. DESIGN had er geen. Een knop en een rij houden hun eigen kleur |
+| Testwaarden | `src/core/patterns/fixtures.test-data.ts` is alleen voor tests en de typecontrole. De voorbeelden op de site krijgen hun eigen waarden in `site/examples/fixtures.ts` (COMPONENTS 7.4) |
+
 ---
 
 ## 4. De aanvulling op de database

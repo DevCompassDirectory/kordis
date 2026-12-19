@@ -60,6 +60,42 @@ Tussen accolades staat wat de app invult: `{name}`, `{date}`.
 | `common.today` | vandaag |
 | `common.since` | sinds {date} |
 | `common.until` | tot {date} |
+| `common.period` | {from} tot en met {to} |
+
+### Telwoorden (`common.count`)
+
+Voluit, aan het begin van een zin (DOSSIER 4.3).
+
+| Sleutel | Tekst |
+|---|---|
+| `common.count.2` | Twee |
+| `common.count.3` | Drie |
+| `common.count.4` | Vier |
+| `common.count.5` | Vijf |
+| `common.count.6` | Zes |
+| `common.count.7` | Zeven |
+| `common.count.8` | Acht |
+| `common.count.9` | Negen |
+
+### Wie iets deed, en de bron (`common.attribution`, `common.source`)
+
+`by` is altijd een mens (COMPONENTS 4.2). Datum en tijd staan er allebei, in de tijdzone van de gebruiker.
+
+| Sleutel | Tekst |
+|---|---|
+| `common.attribution.assessed` | Beoordeeld door {name} op {date} om {time} |
+| `common.attribution.locked` | Vastgelegd door {name} op {date} om {time} |
+| `common.attribution.signed` | Getekend door {name} op {date} om {time} |
+| `common.attribution.answered` | Beantwoord door {name} op {date} om {time} |
+| `common.attribution.confirmed` | Bevestigd door {name} op {date} om {time} |
+| `common.attribution.proposed` | Voorgesteld door {name} op {date} om {time} |
+| `common.attribution.decided` | Besloten door {name} op {date} om {time} |
+| `common.attribution.uploaded` | Toegevoegd door {name} op {date} om {time} |
+| `common.attribution.withdrawn` | Ingetrokken door {name} op {date} om {time} |
+| `common.attribution.cancelled` | Geannuleerd door {name} op {date} om {time} |
+| `common.attribution.ip` | vanaf het adres {ip} |
+| `common.source` | Bron: {note}, versie {version}, nagekeken op {date} |
+| `common.source.link` | Bekijk de bron |
 
 ### Standen (`common.state`)
 

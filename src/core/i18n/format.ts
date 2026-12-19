@@ -1,0 +1,59 @@
+// Dates and amounts the way KORDIS-DESIGN 8.3 writes them, with what the browser can do (ARCHITECTUUR 3.10).
+// A day is a day and never shifts. A moment is shown in the time zone of the user.
+
+const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** A day without time, such as 2026-03-14, as 14-03-2026. */
+export function formatDay(day: string): string {
+  const match = DAY.exec(day);
+  if (!match) throw new Error(`Not a day: ${day}`);
+  return `${match[3]}-${match[2]}-${match[1]}`;
+}
+
+function parts(moment: string, timeZone?: string) {
+  const formatter = new Intl.DateTimeFormat("nl-NL", {
+    timeZone,
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
+  const values = Object.fromEntries(formatter.formatToParts(new Date(moment)).map((part) => [part.type, part.value]));
+  return values as Record<"day" | "month" | "year" | "hour" | "minute", string>;
+}
+
+/** The date of a moment, such as 14-03-2026, in the time zone of the user. */
+export function formatMomentDate(moment: string, timeZone?: string): string {
+  const { day, month, year } = parts(moment, timeZone);
+  return `${day}-${month}-${year}`;
+}
+
+/** The time of a moment, 24 hours, such as 14:22. */
+export function formatTime(moment: string, timeZone?: string): string {
+  const { hour, minute } = parts(moment, timeZone);
+  return `${hour}:${minute}`;
+}
+
+const money = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" });
+
+/** An amount in cents, such as 4750, as € 47,50. */
+export function formatMoney(cents: number): string {
+  if (!Number.isInteger(cents)) throw new Error(`Cents are whole: ${cents}`);
+  return money.format(cents / 100);
+}
+
+/** The day of today, in the time zone of the user, as 2026-03-14. */
+export function today(now: Date = new Date(), timeZone?: string): string {
+  const { day, month, year } = parts(now.toISOString(), timeZone);
+  return `${year}-${month}-${day}`;
+}
+
+/** A day plus a number of days, without time zones. */
+export function addDays(day: string, days: number): string {
+  const match = DAY.exec(day);
+  if (!match) throw new Error(`Not a day: ${day}`);
+  const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]) + days));
+  return date.toISOString().slice(0, 10);
+}

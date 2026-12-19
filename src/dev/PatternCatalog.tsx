@@ -1,0 +1,162 @@
+// The patterns of V.2 on /_dev/ui, with their states. Only in development; the values are made up.
+import { type ReactNode, useState } from "react";
+import {
+  Attribution,
+  DeadlineRow,
+  OutcomePill,
+  OutcomeSummary,
+  PartyLine,
+  PersonStepRow,
+  QuestionCard,
+  SourceNote,
+  StatusChip,
+  TermsSummary,
+  type SourceRef,
+  type TermsValues,
+  type ViewpointDirection,
+} from "~/core/patterns";
+import { personSteps } from "~/core/status/enums";
+import { Card, List } from "~/core/ui";
+
+const source: SourceRef = { note: "Afwegingskader Beoordeling arbeidsrelaties", version: "2026.1", lastCheckedAt: "2026-08-01", url: "https://example.org" };
+const names = ["Werktijden", "Materiaal", "Inbedding", "Vervanging", "Ondernemersrisico", "Duur", "Meer opdrachtgevers", "Gezag", "Beloning"];
+const viewpoints = (employment: number): ViewpointDirection[] =>
+  names.map((name, index) => ({ key: name, name, direction: index < employment ? "employment" : "independent" }));
+const terms: TermsValues = {
+  rateCents: 38000,
+  rateUnit: "day",
+  hoursPerDay: 10,
+  surcharges: { night: { kind: "percent", pct: 150 }, weekend: { kind: "none" }, holiday: { kind: "percent", pct: 200 } },
+  travelTimeOwnMinutes: 60,
+  travelTimePaidPct: 50,
+  travelCost: { kind: "per_km", centsPerKm: 23 },
+  lodging: "hotel",
+  meals: { breakfast: true, lunch: true, dinner: false },
+  cancellation: "Tot 14 dagen voor de klus kosteloos, daarna de helft.",
+  paymentTermDays: 30,
+  note: "",
+};
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="m-0 text-[13px] leading-5 font-medium text-text-muted uppercase">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+export function PatternCatalog() {
+  const [value, setValue] = useState<string | null>(null);
+  const [note, setNote] = useState("");
+  return (
+    <>
+      <Section title="OutcomePill en StatusChip">
+        <div className="flex flex-wrap items-center gap-2">
+          <OutcomePill outcome="independent" />
+          <OutcomePill outcome="attention" />
+          <OutcomePill outcome="doubt" />
+          <OutcomePill outcome="attention" size="lg" />
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusChip status={{ kind: "dossier", state: "draft" }} />
+          <StatusChip status={{ kind: "booking", state: "sent" }} />
+          <StatusChip status={{ kind: "inquiry_answer", state: "lapsed" }} />
+          <StatusChip status={{ kind: "agreement", state: "signed" }} emphasis="solid" />
+        </div>
+      </Section>
+
+      <Section title="PersonStepRow, alle standen">
+        <List columns={["minmax(200px,1fr)", "auto", "auto", "auto", "auto"]} header={["Persoon", "Rol", "Dagen", "Stand", ""]}>
+          {personSteps.map((step) => (
+            <PersonStepRow
+              key={step}
+              person={{ name: "Mark de Wit", orgName: "De Wit Licht", city: "Utrecht" }}
+              step={step}
+              waitingOn="Mark"
+              since="2026-12-01"
+              roles={["Lichttechnicus"]}
+              days={{ from: "2027-03-02", to: "2027-03-04" }}
+              missingRequired={step === "waiting_worker" ? 2 : 0}
+              actionHref="/_dev/ui"
+            />
+          ))}
+        </List>
+        <List columns={["minmax(200px,1fr)", "auto", "auto"]} header={["Klus", "Stand", ""]}>
+          {(["invited", "waiting_worker", "you_lock", "awaiting_signature"] as const).map((step) => (
+            <PersonStepRow key={step} person={{ name: "Podium Noord", city: "Groningen" }} step={step} waitingOn="Podium Noord" viewer="worker" actionHref="/_dev/ui" />
+          ))}
+        </List>
+      </Section>
+
+      <Section title="DeadlineRow">
+        <Card>
+          <DeadlineRow kind="certificate" title="VCA Basis" held date="2028-06-01" />
+          <DeadlineRow kind="certificate" title="BHV" held date="2027-01-08" requiredFor={{ orgName: "Podium Noord", roles: ["Rigger"] }} />
+          <DeadlineRow kind="certificate" title="IPAF" held date="2026-11-01" />
+          <DeadlineRow kind="certificate" title="Rigging niveau 2" held={false} date={null} />
+          <DeadlineRow kind="insurance" title="Beroepsaansprakelijkheid" held date="2027-02-20" startsOn="2027-03-02" />
+          <DeadlineRow kind="foreign_item" title="Limosa" state="to_submit" date="2027-02-25" />
+          <DeadlineRow kind="foreign_item" title="SIPSI" state="self_check" date={null} portalUrl="https://example.org" />
+          <DeadlineRow kind="foreign_item" title="A1" state="overdue" date="2026-12-10" />
+          <DeadlineRow kind="response" title="Uitvraag zomer" date="2027-01-15" />
+        </Card>
+      </Section>
+
+      <Section title="OutcomeSummary">
+        <Card className="max-w-[520px]">
+          <OutcomeSummary
+            outcome="attention"
+            viewpoints={viewpoints(2)}
+            roles={["Lichttechnicus"]}
+            source={source}
+            assessment={{ state: "locked", by: { name: "Pascal Vermeer" }, at: "2026-08-11T12:22:00Z" }}
+            detailHref="/_dev/ui"
+            size="lg"
+          />
+        </Card>
+        <Card className="max-w-[520px]">
+          <OutcomeSummary outcome="independent" viewpoints={viewpoints(0)} roles={["Rigger"]} source={source} assessment={{ state: "draft" }} />
+        </Card>
+      </Section>
+
+      <Section title="PartyLine, Attribution en SourceNote">
+        <PartyLine party={{ name: "Mark de Wit", orgName: "De Wit Licht", city: "Utrecht" }} />
+        <PartyLine party={{ name: "Sanne Bakker" }} size="sm" />
+        <Attribution verb="signed" by={{ name: "Mark de Wit" }} at="2026-08-11T14:04:00Z" ip="84.24.11.203" />
+        <SourceNote source={source} />
+      </Section>
+
+      <Section title="QuestionCard">
+        <QuestionCard
+          number={4}
+          total={13}
+          viewpointName="Inbedding"
+          question="Doet de opdrachtnemer hetzelfde werk als mensen in loondienst bij jou?"
+          options={[
+            { value: "a", label: "Alleen ingehuurde specialisten doen dit werk" },
+            { value: "b", label: "Er zijn eigen mensen met een vergelijkbare taak" },
+            { value: "c", label: "Hetzelfde werk als eigen mensen" },
+          ]}
+          value={value}
+          onChange={setValue}
+          note={note}
+          onNoteChange={setNote}
+          hints={["Eigen technici doen de basisopbouw, ingehuurde riggers het werk op hoogte."]}
+          source={{ ...source, url: null }}
+        />
+      </Section>
+
+      <Section title="TermsSummary, vol en headline">
+        <Card className="max-w-[520px]">
+          <TermsSummary
+            terms={terms}
+            origin={{ kind: "standing_agreement", name: "Seizoen 2027", signedAt: "2026-11-02" }}
+            referral={{ orgName: "Crew Bureau", feeCents: 10, unit: "percent", payer: "worker" }}
+          />
+        </Card>
+        <TermsSummary terms={terms} density="headline" />
+      </Section>
+    </>
+  );
+}

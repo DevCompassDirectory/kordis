@@ -87,5 +87,7 @@
   "foreign.to_submit": "Indienen voor {date}",
   "foreign.submitted": "Ingediend",
   "foreign.overdue": "Termijn verstreken op {date}",
-  "foreign.self_check": "Zelf nagaan"
+  "foreign.self_check": "Zelf nagaan",
+  "deadline.response": "Reageren kan tot {date}",
+  "deadline.portal": "Naar het loket"
 }

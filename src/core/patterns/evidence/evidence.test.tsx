@@ -1,0 +1,85 @@
+import { screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { source, viewpoints } from "~/core/patterns/fixtures.test-data";
+import { renderUi } from "~/test/render";
+import { Attribution } from "./Attribution";
+import { OutcomeSummary } from "./OutcomeSummary";
+import { outcomeSentence } from "./outcomeSentence";
+import { SourceNote } from "./SourceNote";
+
+const lockedBy = { state: "locked" as const, by: { name: "Pascal Vermeer" }, at: "2026-08-11T12:22:00Z" };
+
+describe("outcomeSentence", () => {
+  it("has the four sentences of DOSSIER 4.3, with the number written out", () => {
+    expect(outcomeSentence(viewpoints(0)).key).toBe("dossier.outcome.sentence.all");
+    expect(outcomeSentence(viewpoints(0, 2)).key).toBe("dossier.outcome.sentence.none");
+    expect(outcomeSentence(viewpoints(1)).key).toBe("dossier.outcome.sentence.one");
+    for (let count = 2; count <= 9; count++) {
+      const sentence = outcomeSentence(viewpoints(count));
+      expect(sentence.key).toBe("dossier.outcome.sentence.many");
+      expect(sentence.countKey).toBe(`common.count.${count}`);
+      expect(sentence.named).toHaveLength(count);
+    }
+  });
+});
+
+describe("OutcomeSummary", () => {
+  it.each([0, 1, 2, 7, 9])("shows no number of viewpoints, with %i towards employment", (employment) => {
+    const { container } = renderUi(
+      <OutcomeSummary
+        outcome={employment === 0 ? "independent" : employment < 3 ? "attention" : "doubt"}
+        viewpoints={viewpoints(employment)}
+        roles={["Lichttechnicus"]}
+        source={{ ...source, version: "v" }}
+        assessment={lockedBy}
+        timeZone="Europe/Amsterdam"
+      />,
+    );
+    const sentence = container.querySelector("[data-outcome-summary] > p")!.textContent ?? "";
+    expect(sentence).not.toMatch(/\d/);
+    expect(container.textContent).not.toMatch(/\d+\s*(van|\/)\s*\d+/);
+    expect(container.textContent).not.toContain("%");
+  });
+
+  it("names the viewpoints, the version, the roles and who locked it", () => {
+    renderUi(
+      <OutcomeSummary
+        outcome="attention"
+        viewpoints={viewpoints(2)}
+        roles={["Lichttechnicus", "Rigger"]}
+        source={source}
+        assessment={lockedBy}
+        detailHref="/dossier"
+        timeZone="Europe/Amsterdam"
+      />,
+    );
+    expect(screen.getByText("Twee gezichtspunten wijzen richting dienstbetrekking:")).toBeInTheDocument();
+    expect(screen.getByText("Werktijden")).toBeInTheDocument();
+    expect(screen.getByText("Materiaal")).toBeInTheDocument();
+    expect(screen.getByText(/Rollen: Lichttechnicus, Rigger/)).toBeInTheDocument();
+    expect(screen.getByText("Vastgelegd door Pascal Vermeer op 11-08-2026 om 14:22")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Wat betekent deze uitkomst?" })).toHaveAttribute("href", "/dossier");
+    expect(screen.getByText(/geen wettelijke grens/)).toBeInTheDocument();
+  });
+
+  it("says Nog niet vastgelegd for a draft, in the place of the name", () => {
+    renderUi(<OutcomeSummary outcome="independent" viewpoints={viewpoints(0)} roles={[]} source={source} assessment={{ state: "draft" }} />);
+    expect(screen.getByText("Nog niet vastgelegd")).toBeInTheDocument();
+    expect(screen.getByText("Alle negen gezichtspunten wijzen naar zelfstandigheid.")).toBeInTheDocument();
+  });
+});
+
+describe("Attribution and SourceNote", () => {
+  it("names the person with date and time, and the address of a signature", () => {
+    renderUi(<Attribution verb="signed" by={{ name: "Mark de Wit" }} at="2026-08-11T14:04:00Z" ip="84.24.11.203" timeZone="Europe/Amsterdam" />);
+    expect(screen.getByText(/Getekend door Mark de Wit op 11-08-2026 om 16:04/)).toHaveTextContent("vanaf het adres 84.24.11.203");
+  });
+
+  it("shows note, version and check date, and the link only when there is one", () => {
+    const { rerender } = renderUi(<SourceNote source={source} />);
+    expect(screen.getByText(/Bron: Afwegingskader Beoordeling arbeidsrelaties, versie 2026.1, nagekeken op 01-08-2026/)).toBeInTheDocument();
+    expect(screen.queryByRole("link")).toBeNull();
+    rerender(<SourceNote source={{ ...source, url: "https://example.org" }} />);
+    expect(screen.getByRole("link", { name: "Bekijk de bron" })).toHaveAttribute("href", "https://example.org");
+  });
+});

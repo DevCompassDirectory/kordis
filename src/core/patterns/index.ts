@@ -1,0 +1,23 @@
+// The patterns (KORDIS-COMPONENTS 3 and 4). They know the words of Kordis and fetch nothing.
+export { Attribution } from "./evidence/Attribution";
+export type { AttributionProps, AttributionVerb } from "./evidence/Attribution";
+export { OutcomeSummary } from "./evidence/OutcomeSummary";
+export type { OutcomeSummaryProps } from "./evidence/OutcomeSummary";
+export { outcomeSentence } from "./evidence/outcomeSentence";
+export { SourceNote } from "./evidence/SourceNote";
+export type { SourceNoteProps } from "./evidence/SourceNote";
+export { PartyLine } from "./parties/PartyLine";
+export type { PartyLineProps } from "./parties/PartyLine";
+export { QuestionCard } from "./questions/QuestionCard";
+export type { QuestionCardProps } from "./questions/QuestionCard";
+export { DeadlineRow } from "./status/DeadlineRow";
+export type { DeadlineRowProps } from "./status/DeadlineRow";
+export { OutcomePill } from "./status/OutcomePill";
+export type { OutcomePillProps } from "./status/OutcomePill";
+export { PersonStepRow } from "./status/PersonStepRow";
+export type { PersonStepRowProps } from "./status/PersonStepRow";
+export { StatusChip, statusChipKey } from "./status/StatusChip";
+export type { ProcessState, StatusChipProps } from "./status/StatusChip";
+export { TermsSummary } from "./terms/TermsSummary";
+export type { TermsSummaryProps } from "./terms/TermsSummary";
+export type { Assessment, PartyRef, RateUnit, SourceRef, Surcharge, TermsValues, ViewpointDirection } from "./types";

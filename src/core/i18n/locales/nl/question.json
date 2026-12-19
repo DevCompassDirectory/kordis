@@ -1,0 +1,13 @@
+{
+  "progress": "Vraag {number} van {total}",
+  "viewpoint": "Gezichtspunt: {name}",
+  "practice": "Kies wat het beste beschrijft hoe het in de praktijk gaat. Niet hoe het op papier staat.",
+  "note": "Toelichting",
+  "note.hint": "Mag altijd. Komt in het dossier.",
+  "note.required": "Leg uit waarom het voor deze persoon anders is. Dit komt in het dossier.",
+  "examples": "Voorbeelden uit jullie sector",
+  "source": "Bron: {note}, versie {version}, nagekeken op {date}",
+  "dutch": "De Nederlandse tekst geldt.",
+  "next": "Volgende vraag",
+  "previous": "Vorige vraag"
+}

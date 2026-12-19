@@ -1,0 +1,15 @@
+{
+  "outcome.notLocked": "Nog niet vastgelegd",
+  "outcome.version": "Vragen versie {version}",
+  "outcome.explain": "Wat betekent deze uitkomst?",
+  "outcome.explain.limit": "De grenzen tussen de drie uitkomsten zijn een keuze van Kordis en geen wettelijke grens.",
+  "outcome.explain.judgment": "Dit is jullie eigen beoordeling. Kordis telt welke kant de antwoorden op wijzen en legt het vast.",
+  "outcome.sentence.all": "Alle negen gezichtspunten wijzen naar zelfstandigheid.",
+  "outcome.sentence.none": "Geen enkel gezichtspunt wijst richting dienstbetrekking.",
+  "outcome.sentence.one": "Eén gezichtspunt wijst richting dienstbetrekking:",
+  "outcome.sentence.many": "{count} gezichtspunten wijzen richting dienstbetrekking:",
+  "outcome.roles": "Rollen: {roles}",
+  "viewpoint.independent": "Wijst op werken als zelfstandige",
+  "viewpoint.employment": "Wijst op werken in dienst",
+  "viewpoint.neutral": "Wijst geen kant op"
+}

@@ -183,6 +183,7 @@ interface FieldProps {
   error?: string;             // zegt wat er moet gebeuren
   optional?: boolean;         // toont het woord optioneel
   locked?: string;            // waarom het vastligt
+  variant?: 'default' | 'question';   // een vraag: groter label, hele breedte (ARCHITECTUUR 3.16)
   children: ReactNode;        // het veld leest fout, hulp en vergrendeling uit zijn Field
 }
 
@@ -286,7 +287,7 @@ Een chip voor acht soorten. Het type voorkomt dat de status van een klus op een 
 ```ts
 interface DeadlineRowBase {
   title: string;
-  requiredFor?: string[];           // de namen van de rollen die dit vragen
+  requiredFor?: { orgName: string; roles: string[] };   // wie dit vraagt, voor welke rollen
   action?: ReactNode;
 }
 
@@ -336,7 +337,8 @@ interface PersonStepInput {
   viewer: 'manager' | 'project_lead' | 'worker';
 }
 
-export function personStep(input: PersonStepInput): PersonStep;
+export function personStep(input: PersonStepInput): PersonStep;   // de afleiding staat in ARCHITECTUUR 3.16
+export function personStepText(step: PersonStep, viewer: PersonStepInput['viewer']): { label: TextKey; action: TextKey | null };
 
 // core/patterns/status/PersonStepRow.tsx
 interface PersonStepRowProps {
@@ -1135,7 +1137,7 @@ Een bouwsteen wordt gebouwd in de week van de eerste pagina die hem gebruikt.
 |---|---|---|---|---|
 | Week 1: de site | groep A en B | `Button`, `Card`, `DefinitionRow`, `Field`, `TextInput`, `Textarea`, `Select`, `Checkbox`, `ChoiceGroup`, `List`, `ListRow`, `ListGroup`, `Disclosure`, `InlineNotice`, `Avatar`, `Skeleton` | voor de voorbeelden: `OutcomePill`, `StatusChip`, `PersonStepRow` met `personStep`, `OutcomeSummary`, `QuestionCard`, `TermsSummary`, `DeadlineRow`, `PartyLine`, `Attribution`, `SourceNote` | `SiteFrame`, `PrimaryCta`, `Section`, `Timeline`, `RoadmapStageBadge`, `Reveal`, `FeatureCard`, `FaqList`, `PriceLine`, `Prose`, `ArticleHeader`, `ArticleCard`, `CategoryNav`, `StaleNotice`, `AppExample`, `ContactForm`, `NewsletterForm`, `ConsentBanner`, `ConsentSettings` |
 | Week 2: M0 | groep C, D1, H1 tot en met H4, groep I | `Async`, `EmptyState`, `ErrorState`, `Modal`, `ConfirmDialog`, `Dropdown`, `Switch`, `Tabs`, `useToast` | `PartyCard`, `CommitDialog` met `ownership.transfer`, `HireGate` | `AuthFrame`, `AppFrame`, `Rail`, `PartySwitcher`, `PageShell`, `PageTabs`, `StickyActionBar`, `LinkPage`, `InlineAccountStep`, de bewakers, `Can`, `buildNavigation` |
-| Week 3: M1 | F1, F2, F6 | `DateInput`, `AmountInput`, `NumberInput`, `FileDropzone` | `TermsForm`, `PresumptionNotice`, `UploadField`, `DocumentRow`, `AutosaveStatus`, `HelpLink`, `certificateStatus`, `intakeStatus` | |
+| Week 3: M1 | F1, F2, F6 | `DateInput`, `AmountInput`, `NumberInput`, `FileDropzone` | `TermsForm`, `PresumptionNotice`, `UploadField`, `DocumentRow`, `AutosaveStatus`, `HelpLink`, `intakeStatus` (`certificateStatus` is bij V.2 gebouwd) | |
 | Week 4 tot en met 7: M2 | groep E, D2 tot en met D5, F3, F4, F7 tot en met F9, G2 | | `TermsChanges`, `AnswerOrigin`, `ChainLink`, `CommitRecords`, de rest van `commitActions`, `FilterBar`, `FilteredEmpty`, `inquiryAnswerState` | |
 | Week 8: M3 | G1, G3, F5, H5, H6, E10 met beschikbaarheid | | `AvailabilityStrip` | `useSignal`, de tellers |
 

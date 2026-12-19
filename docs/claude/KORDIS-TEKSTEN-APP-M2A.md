@@ -110,6 +110,11 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | `status.step.reminded` | Herinnering verstuurd. Morgen kan het opnieuw. |
 | `status.step.remindLimit` | Vandaag is er al een herinnering verstuurd. |
 
+| Sleutel | Tekst |
+|---|---|
+| `status.deadline.response` | Reageren kan tot {date} |
+| `status.deadline.portal` | Naar het loket |
+
 ---
 
 ## 2. Projecten

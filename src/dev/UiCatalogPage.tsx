@@ -1,6 +1,7 @@
 // Only in `npm run dev`, never in the build (ARCHITECTUUR 3.15): every primitive with its states,
 // to look at in light and dark (COMPONENTS 9.1). The example texts here never reach the site.
 import { type ReactNode, useState } from "react";
+import { PatternCatalog } from "./PatternCatalog";
 import {
   Avatar,
   Button,
@@ -166,6 +167,8 @@ export default function UiCatalogPage() {
         <Skeleton shape="row" count={2} />
         <Skeleton shape="card" />
       </Section>
+
+      <PatternCatalog />
     </main>
   );
 }
