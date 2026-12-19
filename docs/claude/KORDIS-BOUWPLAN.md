@@ -22,7 +22,7 @@ Leidend: KORDIS-COMPONENTS 2.0 (welke bouwstenen), KORDIS-DATABASE 2.1 (schema e
 8. **Een commit per stap**, met het nummer van de stap. De hoofdtak werkt altijd.
 9. **Documenten lopen mee.** Wijkt de bouw af van COMPONENTS of DATABASE, dan passen we eerst het document aan. Aan het eind van elke fase werken we STAND bij.
 
-`npm run check` doet: de typen controleren, de regels van eslint (ook de regels voor imports uit COMPONENTS 1.3), de tests van Vitest, en bouwen. Vanaf F.2 ook de controle op onbekende tekstsleutels, vanaf V.16 de controle op de juridische versies (ARCHITECTUUR 3.11).
+`npm run check` doet: de typen controleren, de regels van eslint (ook de regels voor imports uit COMPONENTS 1.3), de tests van Vitest, en bouwen. Vanaf F.2 ook de controle op de teksten (`npm run texts`), vanaf V.16 de controle op de juridische versies (ARCHITECTUUR 3.11).
 
 ---
 

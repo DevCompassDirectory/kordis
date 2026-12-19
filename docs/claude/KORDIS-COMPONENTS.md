@@ -121,6 +121,8 @@ export const statusLabelKey = {
 } as const;
 ```
 
+Het register staat in `core/status/labels.ts` en volgt de sleutels van TEKSTEN-APP-M2A en -M2C, met `inquiry_answer` erbij en een eigen register voor de knop bij de stand per persoon (ARCHITECTUUR 3.12). Componenten krijgen tekst alleen via `useText()` uit `core/i18n`.
+
 De woorden zelf komen in KORDIS-TEKSTEN en in DESIGN 7.2. Voor de relatie, de vaste afspraak, de uitvraag, Zelf nagaan, de stand per persoon en de vier standen van de tijdlijn staan ze nog niet in DESIGN. Dat is een open punt (hoofdstuk 11).
 
 Een primitive mag `useTranslation('common')` gebruiken, voor woorden als Sluiten en optioneel.

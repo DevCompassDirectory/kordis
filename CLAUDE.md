@@ -6,7 +6,7 @@ Wij zijn Pascal en Jip. Pascal bouwt, kijkt na en beslist. Alle documenten, alle
 
 ## De stand
 
-Het skelet staat (stap F.1). Alle voorbereiding staat in `docs/`. We bouwen de stappen uit `docs/claude/KORDIS-BOUWPLAN.md` in volgorde. Waar we zijn, staat in `docs/claude/KORDIS-STAND.md`.
+Het skelet en de registers staan (stap F.1 en F.2). Alle voorbereiding staat in `docs/`. We bouwen de stappen uit `docs/claude/KORDIS-BOUWPLAN.md` in volgorde. Waar we zijn, staat in `docs/claude/KORDIS-STAND.md`.
 
 ## Hoe we werken
 
@@ -77,7 +77,9 @@ Node 26.15.1 (`.nvmrc`). Alle versies staan vast in `package.json`, zie ARCHITEC
 | Opdracht | Wat |
 |---|---|
 | `npm run dev` | de app op de laptop, met herladen |
-| `npm run check` | alles wat een stap moet doorstaan: typen, eslint, de tests en bouwen. Vanaf F.2 ook de controle op onbekende tekstsleutels, vanaf V.16 de controle op de juridische versies |
+| `npm run check` | alles wat een stap moet doorstaan: typen, eslint, de teksten, de tests en bouwen. Vanaf V.16 ook de controle op de juridische versies |
+| `npm run texts` | vergelijkt de json-bestanden van de teksten met de TEKSTEN-documenten |
+| `node scripts/texts.mjs pull <voorvoegsel>...` | zet de sleutels van een stap uit de documenten over, bijvoorbeeld `pull auth` |
 | `npm run build` | bouwt naar `build/client`, met de vooraf gebouwde pagina's en `__spa-fallback.html` |
 | `npm run preview` | toont `build/client` op poort 4173, zoals de host het doet |
 | `npx supabase ...` | de CLI 3.7.0. Voor het project altijd `--remote`, en `--yes` bij een wijziging |

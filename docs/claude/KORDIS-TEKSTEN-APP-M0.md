@@ -111,7 +111,7 @@ De minimale lengte van twaalf tekens is ons voorstel. Hij moet gelijk zijn aan d
 | `common.role.owner` | Eigenaar | Alles, ook de instellingen van het bedrijf en het abonnement. |
 | `common.role.planner` | Planner | Projecten maken, mensen inhuren, dossiers afronden en vastleggen. |
 | `common.role.project_lead` | Projectleider | Zijn eigen projecten voorbereiden tot en met de uitkomst. Vastleggen doet een planner of de eigenaar. |
-| `common.role.member` | Medewerker | Zijn eigen agenda en wat hij moet tekenen. |
+| `common.role.employee` | Medewerker | Zijn eigen agenda en wat hij moet tekenen. |
 
 ### Wat er wordt vastgelegd (`common.records`)
 

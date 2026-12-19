@@ -1,0 +1,21 @@
+import common from "./locales/nl/common.json";
+import site from "./locales/nl/site.json";
+import status from "./locales/nl/status.json";
+
+// Every namespace, one file per namespace from the TEKSTEN documents (ARCHITECTUUR 3.2 and 3.12).
+// A new file goes here as well: `npm run texts` fails when one is missing.
+export const resources = { common, site, status } as const;
+
+type Resources = typeof resources;
+export type Namespace = keyof Resources & string;
+
+type PluralSuffix = "zero" | "one" | "two" | "few" | "many" | "other";
+type WithoutPlural<K extends string> = K extends `${infer Base}_${PluralSuffix}` ? Base : K;
+
+/** A key exactly as it is written in the TEKSTEN documents, such as `common.save`. */
+export type TextKey = {
+  [N in Namespace]: `${N}.${WithoutPlural<keyof Resources[N] & string>}`;
+}[Namespace];
+
+/** The values the app fills in, between braces in the text, such as `{name}`. */
+export type TextValues = Record<string, string | number>;

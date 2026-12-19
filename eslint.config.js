@@ -23,6 +23,42 @@ const moduleNames = existsSync(modulesDir)
       .map((entry) => entry.name)
   : [];
 
+// No visible text in a component (CLAUDE.md). Every text is a key from the TEKSTEN documents.
+// eslint-plugin-react does not support eslint 10, so this is our own small rule (ARCHITECTUUR 3.12).
+const hasLetter = (value) => /\p{L}/u.test(String(value));
+const textAttributes = new Set(["aria-label", "aria-description", "title", "alt", "placeholder"]);
+const isTextLiteral = (node) =>
+  (node?.type === "Literal" && typeof node.value === "string" && hasLetter(node.value)) ||
+  (node?.type === "TemplateLiteral" && node.quasis.some((q) => hasLetter(q.value.raw)));
+
+const kordis = {
+  rules: {
+    "no-visible-text": {
+      meta: {
+        type: "problem",
+        schema: [],
+        messages: { text: "Visible text belongs in the TEKSTEN documents: use useText() with a key" },
+      },
+      create(context) {
+        const report = (node) => context.report({ node, messageId: "text" });
+        return {
+          JSXText(node) {
+            if (hasLetter(node.value)) report(node);
+          },
+          JSXExpressionContainer(node) {
+            if (node.parent.type !== "JSXAttribute" && isTextLiteral(node.expression)) report(node);
+          },
+          JSXAttribute(node) {
+            if (node.name.type !== "JSXIdentifier" || !textAttributes.has(node.name.name)) return;
+            const value = node.value?.type === "JSXExpressionContainer" ? node.value.expression : node.value;
+            if (isTextLiteral(value)) report(node);
+          },
+        };
+      },
+    },
+  },
+};
+
 const nodeGlobals = { console: "readonly", process: "readonly", URL: "readonly" };
 
 export default tseslint.config(
@@ -33,6 +69,11 @@ export default tseslint.config(
     files: ["**/*.{ts,tsx}"],
     plugins: { "react-hooks": reactHooks },
     rules: reactHooks.configs.recommended.rules,
+  },
+  {
+    files: ["src/**/*.tsx"],
+    plugins: { kordis },
+    rules: { "kordis/no-visible-text": "error" },
   },
   {
     files: ["*.{js,ts}", "scripts/**/*.{js,mjs}"],

@@ -182,6 +182,27 @@ Besloten op 19-12 bij de bouw van F.1. De versies staan zonder `^` in `package.j
 | Een build bekijken | `npm run preview` start `scripts/serve.mjs`: een vooraf gebouwde pagina als die er is, anders `__spa-fallback.html`, zoals de host het bij F.4 moet doen |
 | De lijst onder een breekpunt | stapelt onder 560 pixels, niet 640 |
 
+### 3.12 Bij stap F.2
+
+| Onderwerp | Besluit |
+|---|---|
+| Sleutels | plat binnen een naamruimte. Het eerste deel van een sleutel is de naamruimte en het bestand, de rest is de sleutel in dat bestand: `status.step.draft` staat in `status.json` als `"step.draft"`. Zo kan een sleutel een tekst zijn en ook het begin van een andere (115 keer in TEKSTEN), en staat in de code precies de sleutel uit het document |
+| Typen | een eigen type `TextKey`, gemaakt uit de json-bestanden in `core/i18n/resources.ts`. Een component krijgt tekst alleen via `useText()`. De typen van i18next zelf vangen een onbekende sleutel in deze vorm niet |
+| Waarden | tussen enkele accolades, zoals de documenten schrijven: `{name}` |
+| Meervoud | `_one` en `_other` achter de sleutel, zoals i18next dat leest. De code noemt de sleutel zonder: `t("status.step.missing", { count })`. Een tekst met `{count}` die maar een vorm heeft, krijgt zijn enkelvoud bij zijn eigen stap |
+| Overzetten | `node scripts/texts.mjs pull <voorvoegsel>...` zet de sleutels uit de documenten in de json-bestanden. `npm run texts` (in `check`) faalt als een sleutel in geen document staat, als de tekst afwijkt, of als een bestand niet in `resources.ts` staat. Het document blijft de bron |
+| Laden per deel | komt bij de eerste naamruimte van de app, `auth` in stap 0.4. Tot dan zit alles in de bundel |
+| Tekst in een component | de eigen eslint-regel `kordis/no-visible-text` in `eslint.config.js`: tekst tussen tags, een tekst tussen accolades, en `aria-label`, `title`, `alt` en `placeholder` met tekst. eslint-plugin-react ondersteunt eslint 10 niet |
+| Routes | `core/routing/paths.ts`, met `href(key, params)`. Alleen deel 1 van de paginalijst: de site die in de pilot live gaat, en C tot en met H. Een module komt erbij als hij wordt gebouwd. Groep A en B worden vooraf gebouwd, en `react-router.config.ts` leest dat uit het register. De routes van groep D liggen vast in een test |
+| Namen van parameters | Engels, zoals de rest van de code: `/projecten/:id/rollen/:roleId` (de paginalijst schrijft `:rolId`). De naam staat niet in het adres |
+| Enums | `core/status/enums.ts`, overgenomen uit `01_tables.sql`. Vanaf F.3 controleert een test ze tegen de typen uit Supabase |
+| Statuswoorden | `core/status/labels.ts` volgt de sleutels van TEKSTEN-APP-M2A en -M2C, met het antwoord op een uitvraag erbij. De woorden voor de zzp'er bij de stand per persoon komen bij `personStep` in stap V.2. Certificaat en intake hebben een datum in de tekst en komen bij `certificateStatus` en `intakeStatus` in stap 1.1 |
+| De knop bij de stand per persoon | had in TEKSTEN-APP-M2A geen sleutel. Nu `status.step.action.<stand>` en `status.step.worker.action.<stand>`, in het document bijgewerkt |
+| De rol medewerker | heet in de database `employee`. De sleutel is daarom `common.role.employee`, niet `common.role.member` (in TEKSTEN-APP-M0 bijgewerkt). De rol `crew` krijgt zijn woord bij Planning. `employee` en `crew` hebben geen enkel recht uit de tabel |
+| Rechten | `core/auth/permissions.ts` met `hasPermission(role, key, { isProjectLead })`. De test loopt de tabel van E00 rij voor rij na. `org.read` staat niet in E00 en volgt COMPONENTS 6.6 |
+
+Nog open, voor de stap die het nodig heeft: in TEKSTEN-APP-M0 heeft de kolom Wat hij kan bij `common.role` geen sleutel. Die krijgt hij bij stap 0.10, Team en rollen.
+
 ---
 
 ## 4. De aanvulling op de database

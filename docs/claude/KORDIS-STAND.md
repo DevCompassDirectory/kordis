@@ -10,8 +10,9 @@ Dit document zegt waar we staan, wat er is besloten en wat de volgende stappen z
 
 | Stap | Stand |
 |---|---|
-| F.1 | gebouwd op 19-12. `npm run check` is groen (18 tests). `/` is vooraf gebouwd, `/start` laadt via `__spa-fallback.html`, allebei geopend in de browser. Wacht op nakijken door Pascal. De versies en keuzes staan in ARCHITECTUUR 3.11 |
-| Volgende | F.2: de registers (routes, labels, rechten) en de opzet van i18next |
+| F.1 | gebouwd, nagekeken en gecommit op 19-12 (`de0d706`). `npm run check` is groen (18 tests). `/` is vooraf gebouwd, `/start` laadt via `__spa-fallback.html`, allebei geopend in de browser. De versies en keuzes staan in ARCHITECTUUR 3.11 |
+| F.2 | gebouwd op 19-12. `npm run check` is groen (134 tests, 147 tekstsleutels). Een onbekende sleutel is een typefout, een afwijkende tekst een fout van `npm run texts`. Wacht op nakijken. De keuzes staan in ARCHITECTUUR 3.12 |
+| Volgende | F.3: het project in Supabase, de migraties 0001 tot en met 0005, de typen. Daarvoor nodig: het project in Frankfurt (ARCHITECTUUR 6) |
 
 ## 1. Waar we staan
 

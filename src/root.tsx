@@ -1,6 +1,7 @@
 import "@fontsource-variable/instrument-sans";
 import type { ReactNode } from "react";
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
+import "./core/i18n/i18n";
 import stylesheet from "./index.css?url";
 
 export const links = () => [{ rel: "stylesheet", href: stylesheet }];

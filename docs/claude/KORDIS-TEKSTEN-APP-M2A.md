@@ -58,34 +58,55 @@ De stand van de vaste afspraak in een lijst heet In gesprek, zoals in E10 en F9.
 
 ### De stand per persoon (`status.step`)
 
-| Sleutel | Voor het bedrijf | De knop |
-|---|---|---|
-| `status.step.draft` | Concept | Verder |
-| `status.step.invited` | Uitgenodigd, sinds {date} | Herinner |
-| `status.step.proposal` | Voorstel van {name} | Bekijk voorstel |
-| `status.step.waiting_worker` | Wacht op {name} | Herinner |
-| `status.step.you_complete` | Jij: afronden | Afronden |
-| `status.step.you_lock` | Jij: vastleggen | Bekijk en leg vast |
-| `status.step.waiting_planner` | Wacht op planner | |
-| `status.step.awaiting_signature` | Wacht op handtekening van {name} | Herinner |
-| `status.step.complete` | Compleet | Dossier |
-| `status.step.declined` | Afgewezen | |
-| `status.step.cancelled` | Geannuleerd | |
+De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een stand zonder knop heeft er geen (ARCHITECTUUR 3.12).
 
-| Sleutel | Voor de zzp'er | De knop |
-|---|---|---|
-| `status.step.worker.invited` | Jij: antwoorden | Bekijk de klus |
-| `status.step.worker.proposal` | Wacht op {orgName} | |
-| `status.step.worker.proposalBack` | Jij: voorstel van {orgName} | Bekijk voorstel |
-| `status.step.worker.waiting_worker` | Jij: nog aanleveren | Bekijk wat er nodig is |
-| `status.step.worker.busy` | {orgName} werkt aan je dossier | |
-| `status.step.worker.awaiting_signature` | Jij: tekenen | Tekenen |
-| `status.step.worker.complete` | Compleet | Dossier |
+| Sleutel | Voor het bedrijf |
+|---|---|
+| `status.step.draft` | Concept |
+| `status.step.invited` | Uitgenodigd, sinds {date} |
+| `status.step.proposal` | Voorstel van {name} |
+| `status.step.waiting_worker` | Wacht op {name} |
+| `status.step.you_complete` | Jij: afronden |
+| `status.step.you_lock` | Jij: vastleggen |
+| `status.step.waiting_planner` | Wacht op planner |
+| `status.step.awaiting_signature` | Wacht op handtekening van {name} |
+| `status.step.complete` | Compleet |
+| `status.step.declined` | Afgewezen |
+| `status.step.cancelled` | Geannuleerd |
+
+| Sleutel | De knop |
+|---|---|
+| `status.step.action.draft` | Verder |
+| `status.step.action.invited` | Herinner |
+| `status.step.action.proposal` | Bekijk voorstel |
+| `status.step.action.waiting_worker` | Herinner |
+| `status.step.action.you_complete` | Afronden |
+| `status.step.action.you_lock` | Bekijk en leg vast |
+| `status.step.action.awaiting_signature` | Herinner |
+| `status.step.action.complete` | Dossier |
+
+| Sleutel | Voor de zzp'er |
+|---|---|
+| `status.step.worker.invited` | Jij: antwoorden |
+| `status.step.worker.proposal` | Wacht op {orgName} |
+| `status.step.worker.proposalBack` | Jij: voorstel van {orgName} |
+| `status.step.worker.waiting_worker` | Jij: nog aanleveren |
+| `status.step.worker.busy` | {orgName} werkt aan je dossier |
+| `status.step.worker.awaiting_signature` | Jij: tekenen |
+| `status.step.worker.complete` | Compleet |
+
+| Sleutel | De knop |
+|---|---|
+| `status.step.worker.action.invited` | Bekijk de klus |
+| `status.step.worker.action.proposalBack` | Bekijk voorstel |
+| `status.step.worker.action.waiting_worker` | Bekijk wat er nodig is |
+| `status.step.worker.action.awaiting_signature` | Tekenen |
+| `status.step.worker.action.complete` | Dossier |
 
 | Sleutel | Tekst |
 |---|---|
-| `status.step.missing` | {count} vereist certificaat ontbreekt |
-| `status.step.missing_plural` | {count} vereiste certificaten ontbreken |
+| `status.step.missing_one` | {count} vereist certificaat ontbreekt |
+| `status.step.missing_other` | {count} vereiste certificaten ontbreken |
 | `status.step.reminded` | Herinnering verstuurd. Morgen kan het opnieuw. |
 | `status.step.remindLimit` | Vandaag is er al een herinnering verstuurd. |
 

@@ -1,0 +1,154 @@
+// The register of routes (CLAUDE.md, ARCHITECTUUR 3.1). Every path comes from KORDIS-PAGINALIJST 0.12.
+// No path is written anywhere else in the code: a link is `href("project", { id })`.
+//
+// The kind says how a page is served:
+//   site, legal  prerendered to fixed HTML, use nothing of the browser while building
+//   auth, app    load in the browser
+//   link         a page reached by a link in a mail. Its path NEVER changes once a mail has been sent
+//
+// Only part 1 of the list is here: the site that goes live in the pilot, and the core.
+// The pages of a module are added when that module is built. Group I has no route of its own.
+
+export type RouteKind = "site" | "legal" | "auth" | "link" | "app";
+
+interface RouteDefinition {
+  readonly path: string;
+  readonly page: string;
+  readonly kind: RouteKind;
+}
+
+export const paths = {
+  // A. The public site, the pages that go live in the pilot
+  home: { path: "/", page: "A1", kind: "site" },
+  features: { path: "/functies", page: "A2", kind: "site" },
+  featuresPeople: { path: "/functies/mensen-en-dossiers", page: "A3", kind: "site" },
+  featuresPlanning: { path: "/functies/planning", page: "A4", kind: "site" },
+  pricing: { path: "/prijzen", page: "A8", kind: "site" },
+  faq: { path: "/veelgestelde-vragen", page: "A9", kind: "site" },
+  contact: { path: "/contact", page: "A10", kind: "site" },
+  forCompanies: { path: "/voor-bedrijven", page: "A11", kind: "site" },
+  forWorkers: { path: "/voor-zzp", page: "A12", kind: "site" },
+  ownCrew: { path: "/eigen-ploeg", page: "A13", kind: "site" },
+  learn: { path: "/leren", page: "A16", kind: "site" },
+  learnArticle: { path: "/leren/:slug", page: "A17", kind: "site" },
+  blog: { path: "/blog", page: "A22", kind: "site" },
+  blogPost: { path: "/blog/:slug", page: "A23", kind: "site" },
+
+  // B. Legal pages
+  terms: { path: "/voorwaarden", page: "B1", kind: "legal" },
+  privacy: { path: "/privacy", page: "B2", kind: "legal" },
+  imprint: { path: "/impressum", page: "B3", kind: "legal" },
+  dpa: { path: "/verwerkersovereenkomst", page: "B4", kind: "legal" },
+  cookies: { path: "/cookies", page: "B5", kind: "legal" },
+
+  // C. Account and access
+  login: { path: "/inloggen", page: "C1", kind: "auth" },
+  register: { path: "/registreren", page: "C2", kind: "auth" },
+  registerForm: { path: "/registreren/:type", page: "C3", kind: "auth" },
+  confirmEmail: { path: "/e-mail-bevestigen", page: "C4", kind: "auth" },
+  forgotPassword: { path: "/wachtwoord-vergeten", page: "C5", kind: "auth" },
+  resetPassword: { path: "/wachtwoord-herstellen", page: "C6", kind: "auth" },
+  paymentSucceeded: { path: "/betaling/gelukt", page: "C7", kind: "auth" },
+  paymentCancelled: { path: "/betaling/afgebroken", page: "C8", kind: "auth" },
+
+  // D. Pages reached by a link. These paths never change.
+  linkInvite: { path: "/uitnodiging/:token", page: "D1", kind: "link" },
+  linkJob: { path: "/klus/:token", page: "D2", kind: "link" },
+  linkSign: { path: "/ondertekenen/:token", page: "D3", kind: "link" },
+  linkInquiry: { path: "/uitvraag/:token", page: "D4", kind: "link" },
+  linkIntro: { path: "/kennismaking/:token", page: "D5", kind: "link" },
+
+  // E. The company
+  start: { path: "/start", page: "E1", kind: "app" },
+  projects: { path: "/projecten", page: "E2", kind: "app" },
+  projectNew: { path: "/projecten/nieuw", page: "E3", kind: "app" },
+  project: { path: "/projecten/:id", page: "E4", kind: "app" },
+  projectPeople: { path: "/projecten/:id/mensen", page: "E4.1", kind: "app" },
+  projectDocuments: { path: "/projecten/:id/documenten", page: "E4.2", kind: "app" },
+  projectAbroad: { path: "/projecten/:id/buitenland", page: "E4.3", kind: "app" },
+  projectHistory: { path: "/projecten/:id/historie", page: "E4.4", kind: "app" },
+  projectChain: { path: "/projecten/:id/keten", page: "E4.5", kind: "app" },
+  projectRoles: { path: "/projecten/:id/rollen", page: "E4.6", kind: "app" },
+  projectEdit: { path: "/projecten/:id/bewerken", page: "E5", kind: "app" },
+  projectHire: { path: "/projecten/:id/inhuren", page: "E6", kind: "app" },
+  dossiers: { path: "/dossiers", page: "E7", kind: "app" },
+  dossier: { path: "/dossiers/:id", page: "E8", kind: "app" },
+  dossierComplete: { path: "/dossiers/:id/afronden", page: "E9", kind: "app" },
+  network: { path: "/netwerk", page: "E10", kind: "app" },
+  projectRole: { path: "/projecten/:id/rollen/:roleId", page: "E11", kind: "app" },
+  networkPerson: { path: "/netwerk/:id", page: "E12", kind: "app" },
+  inquiries: { path: "/uitvragen", page: "E13", kind: "app" },
+  inquiryNew: { path: "/uitvragen/nieuw", page: "E14", kind: "app" },
+  inquiryEdit: { path: "/uitvragen/:id/bewerken", page: "E14", kind: "app" },
+  inquiry: { path: "/uitvragen/:id", page: "E15", kind: "app" },
+
+  // F. The self-employed worker
+  passport: { path: "/paspoort", page: "F1", kind: "app" },
+  intake: { path: "/paspoort/intake", page: "F2", kind: "app" },
+  jobs: { path: "/klussen", page: "F3", kind: "app" },
+  job: { path: "/klussen/:id", page: "F4", kind: "app" },
+  availability: { path: "/beschikbaarheid", page: "F5", kind: "app" },
+  ownTerms: { path: "/paspoort/voorwaarden", page: "F6", kind: "app" },
+  myInquiries: { path: "/mijn-uitvragen", page: "F7", kind: "app" },
+  myInquiry: { path: "/mijn-uitvragen/:id", page: "F8", kind: "app" },
+  clients: { path: "/opdrachtgevers", page: "F9", kind: "app" },
+  client: { path: "/opdrachtgevers/:id", page: "F9", kind: "app" },
+
+  // G. For everyone
+  agenda: { path: "/agenda", page: "G1", kind: "app" },
+  signing: { path: "/ondertekenen", page: "G2", kind: "app" },
+  notifications: { path: "/meldingen", page: "G3", kind: "app" },
+
+  // H. Settings
+  settings: { path: "/instellingen", page: "H1", kind: "app" },
+  settingsOrg: { path: "/instellingen/onderneming", page: "H2", kind: "app" },
+  settingsTeam: { path: "/instellingen/team", page: "H3", kind: "app" },
+  settingsModules: { path: "/instellingen/modules", page: "H4", kind: "app" },
+  settingsNotifications: { path: "/instellingen/meldingen", page: "H5", kind: "app" },
+  settingsCalendar: { path: "/instellingen/agenda-koppeling", page: "H6", kind: "app" },
+  settingsPrivacy: { path: "/instellingen/privacy", page: "H7", kind: "app" },
+  settingsRoles: { path: "/instellingen/rollen", page: "H8", kind: "app" },
+} as const satisfies Record<string, RouteDefinition>;
+
+export type RouteKey = keyof typeof paths;
+type PathOf<K extends RouteKey> = (typeof paths)[K]["path"];
+
+type ParamNames<P extends string> = P extends `${string}:${infer Name}/${infer Rest}`
+  ? Name | ParamNames<`/${Rest}`>
+  : P extends `${string}:${infer Name}`
+    ? Name
+    : never;
+
+export type RouteParams<K extends RouteKey> = Record<ParamNames<PathOf<K>>, string>;
+
+type HrefArgs<K extends RouteKey> = [ParamNames<PathOf<K>>] extends [never] ? [] : [params: RouteParams<K>];
+
+/** The address of a page. The parameters follow from the path: a missing one is a type error. */
+export function href<K extends RouteKey>(key: K, ...args: HrefArgs<K>): string {
+  const params = (args[0] ?? {}) as Record<string, string>;
+  return paths[key].path.replace(/:(\w+)/g, (_, name: string) => {
+    const value = params[name];
+    if (value === undefined || value === "") throw new Error(`href(${key}): missing ${name}`);
+    return encodeURIComponent(value);
+  });
+}
+
+/** The path as the framework wants it in routes.ts: without the leading slash. */
+export function routePath(key: RouteKey): string {
+  return paths[key].path.slice(1);
+}
+
+/** Site and legal pages are prerendered (ARCHITECTUUR 3.1). */
+export function isPrerendered(key: RouteKey): boolean {
+  const { kind } = paths[key];
+  return kind === "site" || kind === "legal";
+}
+
+const prerenderedPaths = new Set<string>(
+  (Object.keys(paths) as RouteKey[]).filter(isPrerendered).map((key) => paths[key].path),
+);
+
+/** For react-router.config.ts: keeps the static paths that belong to a prerendered page. */
+export function isPrerenderedPath(path: string): boolean {
+  return prerenderedPaths.has(path === "" ? "/" : path);
+}
