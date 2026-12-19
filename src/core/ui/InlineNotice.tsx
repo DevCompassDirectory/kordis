@@ -1,0 +1,29 @@
+import type { ReactNode } from "react";
+import { cx } from "./focus";
+
+export interface InlineNoticeProps {
+  /** Neutral, or alert for something that needs attention. Never green (COMPONENTS 2). */
+  variant?: "neutral" | "alert";
+  title: string;
+  body?: ReactNode;
+  action?: ReactNode;
+}
+
+// KORDIS-DESIGN 4.8. The title is 15 with weight 500 (COMPONENTS 2).
+export function InlineNotice({ variant = "neutral", title, body, action }: InlineNoticeProps) {
+  return (
+    <div
+      data-variant={variant}
+      className={cx(
+        "flex flex-wrap items-start gap-3 rounded-md border bg-surface px-4 py-3.5",
+        variant === "alert" ? "border-alert-br" : "border-border-subtle",
+      )}
+    >
+      <div className="min-w-0 flex-1">
+        <p className="m-0 text-[15px] leading-[22px] font-medium">{title}</p>
+        {body && <div className="mt-0.5 text-[13px] leading-5 text-text-secondary">{body}</div>}
+      </div>
+      {action}
+    </div>
+  );
+}

@@ -12,12 +12,12 @@ Leidend: KORDIS-COMPONENTS 2.0 (welke bouwstenen), KORDIS-DATABASE 2.1 (schema e
 
 ## 1. Werkwijze
 
-1. **Per stap eerst kijken, dan de lijst van bestanden, dan bouwen.** Wij lezen de paginadocumenten van de stap, leggen de lijst van bestanden voor, en bouwen na jullie akkoord.
+1. **Per stap eerst kijken, dan de lijst van bestanden, dan bouwen.** Wij lezen de paginadocumenten van de stap, leggen de lijst van bestanden voor, en bouwen na het akkoord van Pascal.
 2. **Kleine bestanden.** Een bouwsteen per bestand. Een pagina die groeit, wordt gesplitst.
-3. **Claude Code schrijft de bestanden in het repo** en draait `npm run check` zelf. Jullie kijken de uitkomst na.
-4. **Pas door als het werkt.** Een stap is af wanneer `npm run check` groen is, de test van de stap slaagt en jullie hem op het scherm hebben gezien.
+3. **Claude Code schrijft de bestanden in het repo** en draait `npm run check` zelf. Pascal kijkt de uitkomst na.
+4. **Pas door als het werkt.** Een stap is af wanneer `npm run check` groen is, de test van de stap slaagt en Pascal hem op het scherm heeft gezien.
 5. **Kleine keuzes maken wij zelf** en melden we na de stap in een korte lijst. We vragen alleen als iets een vastgelegd document tegenspreekt, een belofte aan een klant is, geld kost of moeilijk terug te draaien is.
-6. **Uiterlijk beoordelen jullie op het scherm.**
+6. **Uiterlijk beoordeelt Pascal op het scherm.**
 7. **Wij draaien de app zelf**, gebouwd en in de browser, en laten zien wat we zagen. Bij elke stap zeggen we waar we het minst zeker van zijn.
 8. **Een commit per stap**, met het nummer van de stap. De hoofdtak werkt altijd.
 9. **Documenten lopen mee.** Wijkt de bouw af van COMPONENTS of DATABASE, dan passen we eerst het document aan. Aan het eind van elke fase werken we STAND bij.
@@ -79,7 +79,7 @@ Geen van deze keuzes breekt code. De dienst zit achter een eigen bestand en is t
 
 ### 3.3 Supabase zonder Docker
 
-Jullie werken rechtstreeks op het project in Supabase, zonder lokale kopie.
+We werken rechtstreeks op het project in Supabase, zonder lokale kopie.
 
 | Wat | Hoe |
 |---|---|
@@ -273,16 +273,16 @@ Wat van buiten de code klaar moet zijn, en voor welke stap.
 
 | Poort | Voor | Wat er moet liggen |
 |---|---|---|
-| Het ontwerp van de site | V.1 | het hoofdstuk Site in DESIGN, en jullie akkoord op Home op het scherm |
+| Het ontwerp van de site | V.1 | het hoofdstuk Site in DESIGN, en het akkoord van Pascal op Home op het scherm |
 | De teksten | V.4 en verder | TEKSTEN voor de pagina van de stap |
 | De host en het domein | F.4 | de keuze. Het domein mag later, de preview heeft een eigen adres |
 | De maildienst | V.9 | de keuze, en het afzenderdomein ingesteld |
 | De koppeling van de KvK | 0.9 | de aanvraag goedgekeurd. Zonder: het nummer zonder controle |
-| De vragen en de zinnen | 2.1 | DOSSIER nagelopen door jullie |
+| De vragen en de zinnen | 2.1 | DOSSIER nagelopen door Pascal |
 | De landenregels | 2.13 | per land wat op Zelf nagaan staat: bevestigd, of bewust zo gelaten |
 | Het bedrag van het rechtsvermoeden | geen | zonder bedrag toont de melding niets |
 | Matomo | V.17 | het account, met opslag in Europa en de namen van de cookies |
-| De juridische teksten voor de pilot | V.16 | onze opzet, door jullie gelezen |
+| De juridische teksten voor de pilot | V.16 | onze opzet, door Pascal gelezen |
 | De pilotbedrijven | 4.4 | de toezeggingen |
 
 Geen poort houdt een eerdere stap tegen. Is een poort niet klaar, dan bouwen we de stap met de terugval uit de tabel of schuiven we alleen die stap.

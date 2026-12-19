@@ -70,8 +70,10 @@ export default tseslint.config(
     plugins: { "react-hooks": reactHooks },
     rules: reactHooks.configs.recommended.rules,
   },
+  // Not in tests and not in src/dev: neither ever reaches the site (ARCHITECTUUR 3.15).
   {
     files: ["src/**/*.tsx"],
+    ignores: ["src/**/*.test.tsx", "src/dev/**"],
     plugins: { kordis },
     rules: { "kordis/no-visible-text": "error" },
   },
@@ -123,6 +125,12 @@ export default tseslint.config(
     ),
   },
 
+  // The look-at page of the primitives uses core and itself (ARCHITECTUUR 3.15). Nothing imports it.
+  {
+    files: ["src/dev/**/*.{ts,tsx}"],
+    rules: restrict("^~/(?!core/|dev/)", "dev imports only from core and dev"),
+  },
+
   // A module uses core, itself, and only the index.ts of another module.
   ...moduleNames.map((name) => ({
     files: [`src/modules/${name}/**/*.{ts,tsx}`],
@@ -131,4 +139,9 @@ export default tseslint.config(
       "a module imports from core, from itself, and only the index.ts of another module",
     ),
   })),
+  // A test may also use the helpers in src/test. The test itself never reaches the site.
+  {
+    files: ["src/**/*.test.{ts,tsx}"],
+    rules: { "no-restricted-imports": ["error", { patterns: [noParent] }] },
+  },
 );

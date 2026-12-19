@@ -25,6 +25,13 @@
   --radius-lg: 12px;
   --radius-xl: 16px;
   --radius-full: 999px;
+
+  /* KORDIS-DESIGN 4.8: a skeleton shimmers. Everything stops with prefers-reduced-motion (base layer). */
+  --animate-shimmer: shimmer 1400ms ease-in-out infinite;
+  @keyframes shimmer {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+  }
 }
 
 /* Tailwind classes point to the semantic tokens, which switch between light and dark at runtime. */
@@ -72,6 +79,8 @@
   --color-ink-faint: var(--ink-faint);
   --color-ink-border: var(--ink-border);
   --color-ink-accent: var(--ink-accent);
+
+  --color-shimmer: rgb(128 138 160 / 0.14);
 
   --shadow-sm: var(--elevation-sm);
   --shadow-md: var(--elevation-md);

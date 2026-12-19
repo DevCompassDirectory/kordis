@@ -1,0 +1,94 @@
+import type { ReactNode } from "react";
+import { Link } from "react-router";
+import { cx, focusRing } from "./focus";
+
+export interface ButtonProps {
+  variant?: "primary" | "secondary" | "ghost" | "danger";
+  size?: "sm" | "md" | "lg";
+  type?: "button" | "submit";
+  block?: boolean;
+  /** The only place where a spinning sign is allowed. Also disables the button. */
+  loading?: boolean;
+  icon?: ReactNode;
+  /** Makes it a link. An address in Kordis starts with a slash. */
+  href?: string;
+  disabled?: boolean;
+  onClick?: () => void;
+  className?: string;
+  children: ReactNode;
+}
+
+// KORDIS-DESIGN 4.1. Danger is never filled; its hover uses --danger-bg, not an outcome colour.
+const variants = {
+  primary: "border-transparent bg-interactive text-on-interactive hover:bg-interactive-hover",
+  secondary: "bg-surface text-text-primary border-border-default hover:bg-surface-sunken hover:border-border-strong",
+  ghost: "border-transparent bg-transparent text-text-secondary hover:bg-surface-sunken hover:text-text-primary",
+  danger: "bg-transparent text-danger-fg border-danger-br hover:bg-danger-bg",
+};
+
+const sizes = {
+  sm: "h-8 px-3 text-[13px] rounded-sm",
+  md: "h-[38px] px-4 text-[15px] rounded-md",
+  lg: "h-[46px] px-[22px] text-[17px] rounded-md",
+};
+
+export function Button({
+  variant = "secondary",
+  size = "md",
+  type = "button",
+  block = false,
+  loading = false,
+  icon,
+  href,
+  disabled = false,
+  onClick,
+  className,
+  children,
+}: ButtonProps) {
+  const inactive = disabled || loading;
+  const classes = cx(
+    "inline-flex items-center justify-center gap-2 whitespace-nowrap border font-medium leading-none",
+    "cursor-pointer transition-colors duration-[120ms] ease-out",
+    "disabled:cursor-not-allowed disabled:opacity-45",
+    variants[variant],
+    sizes[size],
+    block && "w-full",
+    focusRing,
+    className,
+  );
+  const content = (
+    <>
+      {loading ? (
+        <span
+          aria-hidden="true"
+          data-spinner=""
+          className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent"
+        />
+      ) : (
+        icon && <span aria-hidden="true">{icon}</span>
+      )}
+      {children}
+    </>
+  );
+
+  if (href && !inactive) {
+    if (href.startsWith("/")) {
+      return (
+        <Link to={href} className={classes} onClick={onClick}>
+          {content}
+        </Link>
+      );
+    }
+    return (
+      <a href={href} className={classes} onClick={onClick}>
+        {content}
+      </a>
+    );
+  }
+
+  return (
+    <button type={type} className={classes} disabled={inactive} aria-busy={loading || undefined} onClick={onClick}>
+      {content}
+    </button>
+  );
+}

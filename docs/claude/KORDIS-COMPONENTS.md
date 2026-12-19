@@ -223,8 +223,10 @@ De regels die hier gelden:
 
 - **Een primaire knop per scherm.** `danger` is nooit gevuld. `loading` zet ook `disabled`.
 - **`TextInput` heeft geen placeholder.** Hulp staat onder het veld.
+- **Optioneel staat tussen haakjes achter het label**: "Toelichting (optioneel)", zonder gedachtestreepje (ARCHITECTUUR 3.15).
+- **`danger` krijgt bij hover `--danger-bg`**, nooit de kleur van een uitkomst.
 - **`AmountInput` werkt in centen** en toont € 47,50. Het veld is leeg tot iemand typt. Er bestaat geen prop voor een voorbeeldbedrag (4.5).
-- **`List` is een raster met vaste kolommen**, geen flexbox. Onder 560 pixels, het eerste breekpunt uit ARCHITECTUUR 3.3, wordt een rij een gestapelde regel.
+- **`List` is een raster met vaste kolommen**, geen flexbox. Elke rij is een `subgrid` van de lijst, zodat de kolommen in elke rij gelijk staan. Onder 560 pixels, het eerste breekpunt uit ARCHITECTUUR 3.3, wordt een rij een gestapelde regel.
 - **`ListGroup`** is nieuw: een kop met een telling boven een deel van een lijst. De tab Mensen groepeert per rol, het blog per maand, de uitvraag per maand.
 - **`Disclosure`** is nieuw: iets wat in- en uitklapt. De uitleg bij de uitkomst, Afgewezen en geannuleerd, de acht ingeklapte vragen bij het afronden.
 - **Een modal onderbreekt alleen voor iets wat niet terug te draaien is.**

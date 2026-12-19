@@ -2,9 +2,9 @@
 
 **Versie:** 1.0 | **Datum:** 19-12-2026 | **Status:** besluiten voor de bouw
 
-Dit document is de uitkomst van een laatste ronde langs alle documenten, met een vraag: wat heeft de bouw nog nodig dat nergens staat? Wat ontbrak, is hier besloten, zodat het bij het bouwen geen vraag meer is. Hoofdstuk 6 heeft de korte lijst van wat alleen jullie kunnen doen.
+Dit document is de uitkomst van een laatste ronde langs alle documenten, met een vraag: wat heeft de bouw nog nodig dat nergens staat? Wat ontbrak, is hier besloten, zodat het bij het bouwen geen vraag meer is. Hoofdstuk 6 heeft de korte lijst van wat alleen Pascal kan doen.
 
-**Hoe dit te gebruiken.** Bij tegenspraak met een ouder document geldt dit document voor de onderwerpen die hier staan. Jullie hoeven niets te beslissen: wat hier staat, voeren we uit. Wie het ergens niet mee eens is, zegt het, en dan passen we dit document aan.
+**Hoe dit te gebruiken.** Bij tegenspraak met een ouder document geldt dit document voor de onderwerpen die hier staan. Pascal hoeft niets te beslissen: wat hier staat, voeren we uit. Wie het ergens niet mee eens is, zegt het, en dan passen we dit document aan.
 
 ---
 
@@ -136,13 +136,13 @@ De versie van een tekst staat in de kop van het bestand in `content/juridisch/`.
 | Onderwerp | Besluit |
 |---|---|
 | De database | de test draait bij ons, voor elke migratie |
-| Een functie | drie aanroepen op jullie project: als de juiste persoon, als de verkeerde, zonder sessie. Het script staat in het repo |
+| Een functie | drie aanroepen op het project: als de juiste persoon, als de verkeerde, zonder sessie. Het script staat in het repo |
 | De hoofdflow in de browser | aan het einde van M2, met vaste testaccounts die met een script worden opgeruimd |
 | Testgegevens | elk testaccount heeft een adres dat eindigt op een eigen testdomein, zodat opruimen niets anders raakt |
 
 ### 3.9 Beheer tot M4
 
-Tot ons eigen beheer er is, doen we beheer met scripts in `supabase/admin/`, die jullie in Supabase draaien: een pilotbedrijf uitnodigen, een aanmelding bekijken, een instelling wijzigen, een soort certificaat toevoegen. Elk script zegt bovenaan wat het doet.
+Tot ons eigen beheer er is, doen we beheer met scripts in `supabase/admin/`, die Pascal in Supabase draait: een pilotbedrijf uitnodigen, een aanmelding bekijken, een instelling wijzigen, een soort certificaat toevoegen. Elk script zegt bovenaan wat het doet.
 
 ### 3.10 Kleine dingen die anders een vraag worden
 
@@ -232,6 +232,22 @@ Nog open, voor de stap die het nodig heeft: in TEKSTEN-APP-M0 heeft de kolom Wat
 | Cookies | het live adres zet geen cookie. De bescherming van een voorbeeld zet `_vercel_sso_nonce` en een cookie voor de login. De toets van de site op cookies draait daarom op het live adres |
 | Het domein | nog niet gekozen. Tot dan draait alles op een adres van `vercel.app` |
 
+### 3.15 Bij stap V.1
+
+| Onderwerp | Besluit |
+|---|---|
+| Testen van componenten | Testing Library met `happy-dom`: een `.test.tsx` draait in `happy-dom` met `src/test/setup.ts`, een `.test.ts` in node. `src/test/render.tsx` rendert in een router. Een test mag uit `src/test` importeren en valt buiten de regel tegen tekst |
+| Wat happy-dom niet kan | Enter en Spatie op een `summary`. Dat is gedrag van de browser en is nagekeken op `/_dev/ui` in een echte browser, net als de pijltjes in een `ChoiceGroup` |
+| De pagina om te bekijken | `/_dev/ui` toont elke primitive met zijn standen, met een knop voor licht en donker. Hij staat alleen in `npm run dev`: `routes.ts` laat hem weg als `NODE_ENV` `production` is, en hij staat niet in het register. De voorbeeldteksten vallen buiten de regel tegen tekst. `src/dev/` importeert alleen uit `core`, en niets importeert uit `src/dev/` |
+| De focus | een vaste klasse in `core/ui/focus.ts`: 2 pixels `--focus-ring`, 2 pixels ruimte, alleen bij `:focus-visible`. Een radioknop toont hem op zijn hele keuzevlak |
+| Optioneel | het woord tussen haakjes achter het label, in een lichtere kleur: "Toelichting (optioneel)". DESIGN schrijft een gedachtestreepje, dat gebruiken we niet |
+| Kleuren | een destructieve knop krijgt bij hover `--danger-bg`, niet de kleur van de uitkomst Twijfel. De kaart heeft `--elevation-sm`. De glans van een skelet is de kleur uit DESIGN 4.8, als token `--color-shimmer` |
+| `Button` met `href` | een adres dat met `/` begint is een `Link` van React Router, een ander adres een gewone link in hetzelfde venster. Uitgeschakeld of bezig is het altijd een knop |
+| Gewone HTML | `Select` is een `select`, `group` wordt een `optgroup`. `Disclosure` is `details` met `summary`. `ChoiceGroup` is een `radiogroup`, genoemd door het label van zijn `Field` |
+| `Field` | geeft het id, de beschrijving (fout, vergrendeld, hulp), ongeldig en vergrendeld via context aan het veld. Vergrendeld is `readonly` bij tekst en `disabled` bij een keuze. Een fout heeft `role="alert"` |
+| `List` | vanaf 560 pixels één raster met de kolommen uit `columns`, en elke rij, de kop en een `ListGroup` zijn een `subgrid`. Zo staan de kolommen in elke rij gelijk, ook bij `auto`. Onder 560 pixels is een rij een gestapelde regel: de naam boven, de waarden op een regel met een punt ertussen, de kop weg |
+| `Avatar` | de initialen van het eerste en het laatste woord. Hij is voor een schermlezer verborgen, omdat de naam er altijd naast staat |
+
 ---
 
 ## 4. De aanvulling op de database
@@ -303,7 +319,7 @@ Dit is het grootste gat, en het is nog niet gebouwd. Het besluit:
 
 - **Een lijst leest uit een functie in de database, niet uit losse tabellen.** De functie draait met de rechten van de gebruiker, zodat de beveiliging per rij blijft gelden.
 - **De gegevens voor de stand per persoon komen uit een functie**, voor alle lijsten dezelfde. De browser zet ze om naar de stand met `personStep`. Zo zeggen het Startpunt, de tab Mensen en Mijn klussen altijd hetzelfde.
-- **Elke functie komt met controles in de test**, voor we hem aan jullie geven.
+- **Elke functie komt met controles in de test**, voor hij naar het project gaat.
 
 | Functie | Voor | Stap |
 |---|---|---|
@@ -319,7 +335,7 @@ De telling van ontbrekende certificaten in `project_people` volgt de regel uit E
 
 ---
 
-## 6. Wat alleen jullie kunnen doen
+## 6. Wat alleen Pascal kan doen
 
 Geen van deze punten is een keuze over de bouw. Het zijn handelingen, met de stap waarvoor ze nodig zijn.
 
@@ -334,7 +350,7 @@ Geen van deze punten is een keuze over de bouw. Het zijn handelingen, met de sta
 | De aanvraag van de koppeling met de KvK | 0.9. Zonder: het nummer zonder controle |
 | Het betaalde plan van Supabase | voor de pilot. Voor zover wij weten heeft het gratis plan geen dagelijkse reservekopie en gaat een project op het gratis plan na een tijd zonder gebruik op pauze. Kijk dat na bij het aanmaken |
 
-Voor de host en de maildienst doen we bij de stap een voorstel met een naam. Jullie maken alleen het account.
+Voor de host en de maildienst doen we bij de stap een voorstel met een naam. Pascal maakt alleen het account.
 
 ---
 

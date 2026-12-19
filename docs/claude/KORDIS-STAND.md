@@ -14,7 +14,8 @@ Dit document zegt waar we staan, wat er is besloten en wat de volgende stappen z
 | F.2 | gebouwd, nagekeken en gecommit op 19-12 (`8342f4d`). `npm run check` is groen (134 tests, 147 tekstsleutels). De keuzes staan in ARCHITECTUUR 3.12. Gepusht naar GitHub, `DevCompassDirectory/kordis` |
 | F.3 | gebouwd op 19-12. De migraties 0001 tot en met 0006 staan in het project `kordis` in Frankfurt. De controlequery geeft 64 en 0. `npm run db:test` geeft 206 goed, de tegenproef 9 fout. De typen staan in `core/data/database.types.ts` en de enums kloppen ermee. `npm run check` is groen (148 tests). gecommit op 19-12 (`0601253`). De keuzes staan in ARCHITECTUUR 3.13 |
 | F.4 | gebouwd op 19-12: `vercel.json` en `scripts/serve.mjs`. Lokaal geven `/` Home en `/start` de app, met de headers. Op `kordis-iota.vercel.app` openen `/` als Home en `/start` als de app, met de headers, zonder cookies en zonder fouten. Het voorbeeld van een tak wordt gebouwd, is beschermd en heeft `noindex`; ingelogd opent `/start` er (nagekeken door Pascal). Of `/functies` zonder schuine streep blijft, blijkt bij V.5. De keuzes staan in ARCHITECTUUR 3.14 |
-| Volgende | V.1: de primitives van de site |
+| V.1 | gebouwd op 19-12: de zestien primitives in `core/ui/`. `npm run check` is groen (173 tests). Elke primitive is met het toetsenbord getest, en in de browser op `/_dev/ui` bekeken in licht, donker en op een telefoon: alle 26 elementen die de focus krijgen tonen de rand. Wacht op nakijken. De keuzes staan in ARCHITECTUUR 3.15 |
+| Volgende | V.2: de patronen voor de voorbeelden |
 
 ## 1. Waar we staan
 
@@ -124,9 +125,9 @@ Uit eerdere documenten staat nog open:
 
 - **Of Verhuur ook Materiaal vraagt, en Accreditatie en Ticketing ook Evenement** (MASTERPLAN 11.1).
 - **Open keuzes 4, 5, 8, 14, 15 en 18 in KORDIS-FLOWS hoofdstuk 7.** Ze gaan over de modules, behalve 18 (meer rollen in een dossier), die naar de jurist gaat.
-- **De markt voor accreditatie, ticketkoppelingen en verhuur** is niet onderzocht, en de flows van de modules zijn nog niet door jullie naast de praktijk gelegd.
+- **De markt voor accreditatie, ticketkoppelingen en verhuur** is niet onderzocht, en de flows van de modules zijn nog niet door Pascal naast de praktijk gelegd.
 
-Twee dingen die niet kunnen wachten tot de jurist in oktober: de pilotversie van de verwerkersovereenkomst en van de voorwaarden. Wij maken een opzet, jullie lezen hem, voor april.
+Twee dingen die niet kunnen wachten tot de jurist in oktober: de pilotversie van de verwerkersovereenkomst en van de voorwaarden. Claude maakt een opzet, Pascal leest hem, voor april.
 
 ---
 

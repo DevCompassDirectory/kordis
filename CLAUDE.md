@@ -2,7 +2,7 @@
 
 Kordis is een Nederlandse dienst voor de evenementensector waarmee een bedrijf een zzp'er inhuurt en vastlegt per project, met een dossier dat laat zien hoe de samenwerking is afgesproken. Kordis legt vast en oordeelt niet.
 
-Wij zijn Pascal en Jip. Pascal bouwt, kijkt na en beslist. Alle documenten, alle teksten in de app en alle antwoorden zijn in het Nederlands. Code, namen van bestanden en namen in de database zijn in het Engels.
+Pascal Meers is de enige eigenaar van Kordis. Pascal kijkt na en beslist; Claude Code bouwt. Alle documenten, alle teksten in de app en alle antwoorden zijn in het Nederlands. Code, namen van bestanden en namen in de database zijn in het Engels.
 
 ## De stand
 
@@ -76,7 +76,7 @@ Node 26.15.1 (`.nvmrc`). Alle versies staan vast in `package.json`, zie ARCHITEC
 
 | Opdracht | Wat |
 |---|---|
-| `npm run dev` | de app op de laptop, met herladen |
+| `npm run dev` | de app op de laptop, met herladen. Op `/_dev/ui` staan de primitives, in licht en donker |
 | `npm run check` | alles wat een stap moet doorstaan: typen, eslint, de teksten, de tests en bouwen. Vanaf V.16 ook de controle op de juridische versies |
 | `npm run texts` | vergelijkt de json-bestanden van de teksten met de TEKSTEN-documenten |
 | `node scripts/texts.mjs pull <voorvoegsel>...` | zet de sleutels van een stap uit de documenten over, bijvoorbeeld `pull auth` |

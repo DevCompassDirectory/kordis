@@ -1,0 +1,112 @@
+import { screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { hasFocusRing, renderUi } from "~/test/render";
+import { Avatar, initials } from "./Avatar";
+import { Card } from "./Card";
+import { DefinitionRow } from "./DefinitionRow";
+import { Disclosure } from "./Disclosure";
+import { InlineNotice } from "./InlineNotice";
+import { Skeleton } from "./Skeleton";
+import { Button } from "./Button";
+
+describe("Card and DefinitionRow", () => {
+  it("a card has its title as a heading, and the action in it is reached with Tab", async () => {
+    const { user } = renderUi(
+      <Card title="Boeking" action={<Button size="sm">Bewerken</Button>} footer={<Button>Naar het dossier</Button>}>
+        <dl>
+          <DefinitionRow label="Persoon">Mark de Wit</DefinitionRow>
+        </dl>
+      </Card>,
+    );
+    expect(screen.getByRole("heading", { name: "Boeking" })).toBeInTheDocument();
+    expect(screen.getByRole("term")).toHaveTextContent("Persoon");
+    expect(screen.getByRole("definition")).toHaveTextContent("Mark de Wit");
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Bewerken" })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Naar het dossier" })).toHaveFocus();
+  });
+});
+
+describe("Disclosure", () => {
+  // Enter and Space on a summary are native browser behaviour that happy-dom does not have;
+  // they are checked in a real browser on /_dev/ui (ARCHITECTUUR 3.15). Here: a click.
+  it("is reached with Tab, has the focus ring, and opens and shuts", async () => {
+    const { user, container } = renderUi(<Disclosure summary="Bekijk de onderbouwing">De werktijden</Disclosure>);
+    const details = container.querySelector("details")!;
+    expect(details.open).toBe(false);
+    await user.tab();
+    const summary = container.querySelector("summary")!;
+    expect(summary).toHaveFocus();
+    expect(hasFocusRing(summary)).toBe(true);
+    await user.click(summary);
+    expect(details.open).toBe(true);
+    await user.click(summary);
+    expect(details.open).toBe(false);
+  });
+
+  it("can start open", () => {
+    const { container } = renderUi(
+      <Disclosure summary="Afgewezen" defaultOpen>
+        Twee personen
+      </Disclosure>,
+    );
+    expect(container.querySelector("details")!.open).toBe(true);
+  });
+});
+
+describe("InlineNotice", () => {
+  it("is neutral or alert, and never green", () => {
+    const { container } = renderUi(
+      <>
+        <InlineNotice title="Twee certificaten verlopen" />
+        <InlineNotice variant="alert" title="Termijn verstreken" body="Stuur een herinnering." />
+      </>,
+    );
+    const notices = container.querySelectorAll("[data-variant]");
+    expect(notices[0]!.className).toContain("border-border-subtle");
+    expect(notices[1]!.className).toContain("border-alert-br");
+    for (const notice of notices) expect(notice.className).not.toMatch(/outcome|independent|green/);
+    expect(screen.getByText("Stuur een herinnering.")).toBeInTheDocument();
+  });
+
+  it("the action in it is reached with Tab", async () => {
+    const { user } = renderUi(<InlineNotice title="Niet geladen" action={<Button>Probeer het opnieuw</Button>} />);
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Probeer het opnieuw" })).toHaveFocus();
+  });
+});
+
+describe("Avatar", () => {
+  it("shows the first letters of the first and the last word", () => {
+    expect(initials("Mark de Wit")).toBe("MW");
+    expect(initials("youssef")).toBe("Y");
+    expect(initials("  ")).toBe("");
+  });
+
+  it("is hidden from a screen reader and takes no focus, because the name stands next to it", async () => {
+    const { user, container } = renderUi(
+      <>
+        <Avatar name="Sanne Bakker" />
+        <Avatar name="Sanne Bakker" src="/foto.jpg" />
+      </>,
+    );
+    for (const avatar of container.querySelectorAll("span, img")) expect(avatar).toHaveAttribute("aria-hidden", "true");
+    expect(container.querySelector("img")).toHaveAttribute("alt", "");
+    await user.tab();
+    expect(document.body).toHaveFocus();
+  });
+});
+
+describe("Skeleton", () => {
+  it("is aria-busy, its shapes say nothing, and it takes no focus", async () => {
+    const { user, container } = renderUi(<Skeleton shape="row" count={3} />);
+    expect(container.querySelector("[aria-busy='true']")).not.toBeNull();
+    const shapes = container.querySelectorAll("[data-skeleton='row']");
+    expect(shapes).toHaveLength(3);
+    for (const shape of shapes) expect(shape).toHaveAttribute("aria-hidden", "true");
+    expect(container.textContent).toBe("");
+    await user.tab();
+    expect(document.body).toHaveFocus();
+  });
+});
