@@ -228,6 +228,8 @@ Nog open, voor de stap die het nodig heeft: in TEKSTEN-APP-M0 heeft de kolom Wat
 | Headers | in `vercel.json`, voor elke pagina `nosniff`, `strict-origin-when-cross-origin`, `X-Frame-Options: DENY` en `frame-ancestors 'none'`. `/assets/*` een jaar bewaren, want die namen veranderen bij elke build. Een volledige Content-Security-Policy komt als bekend is welke diensten erbij komen (V.9, 0.3) |
 | De laptop | `scripts/serve.mjs` leest de headers uit `vercel.json` en valt op dezelfde manier terug |
 | Voorbeelden | Vercel zet zelf `noindex` op een voorbeeld. De Vercel Toolbar staat uit: die laadt een script, en een schone browser mag niets anders laten zien dan de cookiepagina noemt |
+| Adressen | live: `https://kordis-iota.vercel.app`. Een voorbeeld: `https://kordis-git-<tak>-calexxxxxs-projects.vercel.app`, beschermd met de login van Vercel |
+| Cookies | het live adres zet geen cookie. De bescherming van een voorbeeld zet `_vercel_sso_nonce` en een cookie voor de login. De toets van de site op cookies draait daarom op het live adres |
 | Het domein | nog niet gekozen. Tot dan draait alles op een adres van `vercel.app` |
 
 ---
