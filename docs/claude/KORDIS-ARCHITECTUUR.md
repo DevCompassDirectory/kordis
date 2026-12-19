@@ -502,3 +502,16 @@ Voor de host en de maildienst doen we bij de stap een voorstel met een naam. Pas
 | Voor zzp'ers | "Gratis, en dat blijft zo." groot onder de titel. Het paspoort is het eerste onderdeel (A12 8). Na de pilot wordt de afsluiting `site.workers.end.open.*` |
 | Met een eigen ploeg | de prijs in Wat het kost komt uit `site/pricing.ts` via `{price}`, net als op Prijzen, met een `loader` bij het bouwen. De zin over de pilot is een eigen sleutel en valt weg na de pilot. Wat het kost staat in een `statement` met een knop naar Prijzen, niet in een `PriceLine`: de zin vertelt meer dan een bedrag |
 | De link op Prijzen | de derde kaart, Zzp'er die zelf inhuurt, linkt naar Met een eigen ploeg (A13 2). `PriceCard` krijgt daarvoor `more` |
+
+### 3.25 Bij stap V.11
+
+| Onderwerp | Besluit |
+|---|---|
+| De sleutels van de vragen | `site.faq.<groep>.<n>.question` en `.answer`, met de groepen `about`, `dossier`, `workers`, `data` en `join`, en `site.faq.group.<groep>` als kop. De volgorde staat in `site/faq.ts` |
+| Twee tekstfouten | "onder een wettelijke grens" wordt "op of onder", zoals DOSSIER 8 zegt, en "tweeen" wordt "tweeën" |
+| Het rechtsvermoeden | zonder bedrag, zoals A09 8 en TEKSTEN vragen. DOSSIER 2 noemt de wet (Stb. 2026, 158, in werking 31-12-2026), maar het bedrag uit de Staatscourant staat in DOSSIER nog open. Pascal beslist wanneer het er komt |
+| Bronnen | in `site/faqSources.ts`, uit de tabel in DOSSIER 2 met dezelfde controledatum. Onder een antwoord over regels staat een `SourceNote`: waar de vragen vandaan komen, het rechtsvermoeden, en het buitenland. Geen link zolang die niet is nagekeken |
+| Na de pilot | Wat houdt de pilot in? valt weg, Kan ik Kordis nu gebruiken? krijgt het antwoord met `open`, en Wat kost het daarna? heet Wat kost het?. De prijs komt uit `site/pricing.ts` via `{price}` |
+| De opbouw | een opening zonder beeld met de vijf groepen als links naar hun plek, daarna per groep de kop links (blijft in beeld) en de vragen rechts, de eerste open. Dan Staat je vraag er niet bij? en de afsluiting |
+| `FaqList` | een gedeelde lijst met vragen die openklappen, op Veelgestelde vragen en op Prijzen |
+| Gestructureerde gegevens | een `meta` met `script:ld+json` (FAQPage). React Router zet het in de kop bij het bouwen. Een test legt de vragen en antwoorden naast die op de pagina |

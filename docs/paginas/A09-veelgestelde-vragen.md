@@ -4,7 +4,7 @@
 |---|---|
 | Route | `/veelgestelde-vragen` |
 | Voor wie | een bezoeker met een twijfel, meestal: geeft dit mij zekerheid? |
-| Fase | V. Gebouwd op 13-12, moet worden aangepast |
+| Fase | V. Gebouwd op 19-12 in stap V.11, wacht op nakijken |
 | Flows | SI-1 |
 
 ## 1. Functie
@@ -33,11 +33,13 @@ De eerlijke antwoorden op een plek. Deze pagina doet meer werk dan gebruikelijk:
 - **"Is het alleen een vragenlijst?"** is de plek om te zeggen wat er nog meer in de kern zit: paspoort, afspraken, uitvraag, buitenland, ketens. Zonder een woord over modules.
 - **Het rechtsvermoeden zonder bedrag.** Het antwoord legt uit wat het is en zegt dat Kordis het meldt bij de prijs. Het bedrag komt erbij als het officieel is (DOSSIER hoofdstuk 8).
 - **"Kunnen jullie zelf in mijn dossiers kijken?"** Het antwoord is nee: meekijken kan alleen met toestemming en wordt vastgelegd. Deze vraag is belangrijk omdat de maker zelf in de sector werkt.
-- **"Wie bepaalt de prijs?"** Jullie tweeen. Kordis stelt nooit een prijs of voorwaarde voor.
+- **"Wie bepaalt de prijs?"** Jullie tweeën. Kordis stelt nooit een prijs of voorwaarde voor.
 - **Elk antwoord over regels heeft een bron en een controledatum**, onder het antwoord.
 - **Zoekmachines.** De vragen en antwoorden staan ook als gestructureerde gegevens in de pagina.
 
 ## 9. Open punten
+
+0. Na de pilot valt Wat houdt de pilot in? weg, en krijgen Kan ik Kordis nu gebruiken? en Wat kost het daarna? een eigen tekst (ARCHITECTUUR 3.25).
 
 1. Wat een pilotbedrijf krijgt en wat we van hem vragen, in twee zinnen. Dat volgt uit de pilotafspraak, die er nog niet is.
 

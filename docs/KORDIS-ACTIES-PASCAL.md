@@ -1,6 +1,6 @@
 # Wat Pascal zelf nog moet doen
 
-**Bijgewerkt:** 19-12-2026, bij stap V.10
+**Bijgewerkt:** 19-12-2026, bij stap V.11
 
 Dit zijn de stappen die Claude Code niet kan of mag doen: wat geld kost, een account, een sleutel, of een keuze die bij Pascal ligt. Is een stap gedaan, zeg het dan in de sessie. Claude Code controleert hem en haalt hem hier weg.
 
@@ -52,11 +52,13 @@ VITE_SUPABASE_URL=https://drdiccddawqszctkfmnc.supabase.co node scripts/test-sub
 2. **Het eerste feit op Home:** blijft het "controleert weer", of wordt het "handhaaft weer"? Het tweede is preciezer (TEKSTEN-SITE 12).
 3. **De nieuwe teksten nalezen:** Contact en Aanmelden voor de pilot (TEKSTEN-SITE 8), en de mails voor een vraag en een aanmelding (TEKSTEN-MAILS 1).
 4. **De nieuwe teksten van V.10 nalezen:** de afsluiting van Voor zzp'ers na de pilot ("Maak je paspoort aan"), en de gesplitste regels over een eigen ploeg en over de prijs bij Met een eigen ploeg (TEKSTEN-SITE 10 en 11).
+5. **De teksten van Veelgestelde vragen nalezen** (TEKSTEN-SITE 7), vooral de twee verbeteringen: "op of onder een wettelijke grens" en "Jullie tweeën", en de antwoorden na de pilot.
 
 ## 5. Juridisch
 
 1. **De verwerkersovereenkomsten** van Vercel en Brevo accepteren of downloaden, en nakijken waar zij gegevens bewaren. Die plaatsen komen in de privacyverklaring (JURIDISCH 6 en 7, bij stap V.16).
 2. **De bewaartermijn van `mail_log`:** ARCHITECTUUR 4 stelt negentig dagen voor. Die termijn komt in de privacyverklaring.
+3. **Het bedrag van het rechtsvermoeden:** zeg wanneer het officieel genoeg is om te noemen. DOSSIER 8 noemt 36 euro, maar het bedrag uit de Staatscourant staat in DOSSIER nog open. Tot dan noemt Veelgestelde vragen geen bedrag.
 
 ## 6. De laptop
 

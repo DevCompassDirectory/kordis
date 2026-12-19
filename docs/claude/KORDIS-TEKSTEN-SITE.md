@@ -481,54 +481,87 @@ De vragen over de prijs, in deze volgorde. `{price}` en `{yearPrice}` zijn de be
 |---|---|
 | `site.faq.title` | Veelgestelde vragen |
 | `site.faq.lead` | De eerlijke antwoorden, ook als het antwoord nee is. |
-| `site.faq.missing` | Staat je vraag er niet bij? Stel hem via Contact. |
+| `site.faq.missing` | Staat je vraag er niet bij? |
+| `site.faq.missing.link` | Stel hem via Contact. |
+| `site.faq.groups` | De groepen |
+| `site.faq.group.about` | Wat Kordis wel en niet is |
+| `site.faq.group.dossier` | Het dossier |
+| `site.faq.group.workers` | Werken met zzp'ers |
+| `site.faq.group.data` | Gegevens |
+| `site.faq.group.join` | Meedoen |
 
 ### Wat Kordis wel en niet is
 
-| Vraag | Antwoord |
+| Sleutel | Tekst |
 |---|---|
-| Geeft Kordis mij zekerheid? | Nee. Kordis geeft je een dossier, geen zekerheid. Of iemand als zelfstandige werkt, hangt af van hoe er in de praktijk gewerkt wordt, en dat beoordeelt uiteindelijk de Belastingdienst of een rechter. Wat je met Kordis hebt, is een compleet en getekend overzicht van wat jullie hebben afgesproken en hoe jij tot je oordeel bent gekomen. |
-| Kijkt de Belastingdienst mee of geeft hij akkoord? | Nee. Kordis is niet van de Belastingdienst en werkt er niet mee samen. Niemand buiten jullie twee ziet het dossier, tenzij jij het laat zien. |
-| Wie beoordeelt er dan? | Jij. Je beantwoordt de vragen, je ziet de uitkomst en je legt het dossier vast onder je eigen naam. Kordis telt welke kant de antwoorden op wijzen en zegt dat erbij. |
-| Is Kordis een bemiddelaar of een uitzendbureau? | Nee. Kordis brengt geen mensen aan, wijst niemand toe en zit niet tussen de betaling. Je huurt zelf in, bij mensen die je zelf kent. |
-| Is het alleen een vragenlijst? | Nee. Naast het dossier zitten erin: het werk-paspoort van de zzp'er, vaste afspraken die je een keer tekent, de uitvraag naar je netwerk, ondertekenen, de regels voor zes landen en ketens. |
+| `site.faq.about.1.question` | Geeft Kordis mij zekerheid? |
+| `site.faq.about.1.answer` | Nee. Kordis geeft je een dossier, geen zekerheid. Of iemand als zelfstandige werkt, hangt af van hoe er in de praktijk gewerkt wordt, en dat beoordeelt uiteindelijk de Belastingdienst of een rechter. Wat je met Kordis hebt, is een compleet en getekend overzicht van wat jullie hebben afgesproken en hoe jij tot je oordeel bent gekomen. |
+| `site.faq.about.2.question` | Kijkt de Belastingdienst mee of geeft hij akkoord? |
+| `site.faq.about.2.answer` | Nee. Kordis is niet van de Belastingdienst en werkt er niet mee samen. Niemand buiten jullie twee ziet het dossier, tenzij jij het laat zien. |
+| `site.faq.about.3.question` | Wie beoordeelt er dan? |
+| `site.faq.about.3.answer` | Jij. Je beantwoordt de vragen, je ziet de uitkomst en je legt het dossier vast onder je eigen naam. Kordis telt welke kant de antwoorden op wijzen en zegt dat erbij. |
+| `site.faq.about.4.question` | Is Kordis een bemiddelaar of een uitzendbureau? |
+| `site.faq.about.4.answer` | Nee. Kordis brengt geen mensen aan, wijst niemand toe en zit niet tussen de betaling. Je huurt zelf in, bij mensen die je zelf kent. |
+| `site.faq.about.5.question` | Is het alleen een vragenlijst? |
+| `site.faq.about.5.answer` | Nee. Naast het dossier zitten erin: het werk-paspoort van de zzp'er, vaste afspraken die je een keer tekent, de uitvraag naar je netwerk, ondertekenen, de regels voor zes landen en ketens. |
 
 ### Het dossier
 
-| Vraag | Antwoord |
+| Sleutel | Tekst |
 |---|---|
-| Wat betekenen Zelfstandig, Aandachtspunten en Twijfel? | Het zijn de drie uitkomsten van een dossier. Zelfstandig: de antwoorden wijzen op werken als zelfstandige. Aandachtspunten: een of meer gezichtspunten wijzen een andere kant op. Twijfel: meer gezichtspunten wijzen op werken in dienst. Er staat altijd bij welke het zijn. De grenzen tussen de drie zijn een keuze van Kordis en geen wettelijke grens. |
-| Wat als de uitkomst Twijfel is? | Dan laat Kordis zien welke wegen er zijn: de werkwijze aanpassen, een andere vorm kiezen, afzien van de klus, of doorgaan met een motivering. Jij kiest. Je besluit staat met je naam en de datum in het dossier. |
-| Waar komen de vragen vandaan? | De vragen volgen de gezichtspunten die de Hoge Raad noemt voor de vraag of iemand als zelfstandige of in dienst werkt. Bij elke vraag staat de bron. |
-| Wat is het rechtsvermoeden? | Een regel die aan de prijs per uur hangt. Ligt die prijs onder een wettelijke grens, dan mag de zzp'er ervan uitgaan dat hij in dienst is, en moet de opdrachtgever laten zien dat het anders is. Kordis meldt het bij de prijs als de grens geldt, zonder er een oordeel aan te hangen. |
-| Moet ik voor elke persoon alle vragen opnieuw beantwoorden? | Nee. De elf vragen over het werk beantwoord je een keer per rol. Per persoon bevestig je ze, en beantwoord je twee vragen over hem als ondernemer. |
+| `site.faq.dossier.1.question` | Wat betekenen Zelfstandig, Aandachtspunten en Twijfel? |
+| `site.faq.dossier.1.answer` | Het zijn de drie uitkomsten van een dossier. Zelfstandig: de antwoorden wijzen op werken als zelfstandige. Aandachtspunten: een of meer gezichtspunten wijzen een andere kant op. Twijfel: meer gezichtspunten wijzen op werken in dienst. Er staat altijd bij welke het zijn. De grenzen tussen de drie zijn een keuze van Kordis en geen wettelijke grens. |
+| `site.faq.dossier.2.question` | Wat als de uitkomst Twijfel is? |
+| `site.faq.dossier.2.answer` | Dan laat Kordis zien welke wegen er zijn: de werkwijze aanpassen, een andere vorm kiezen, afzien van de klus, of doorgaan met een motivering. Jij kiest. Je besluit staat met je naam en de datum in het dossier. |
+| `site.faq.dossier.3.question` | Waar komen de vragen vandaan? |
+| `site.faq.dossier.3.answer` | De vragen volgen de gezichtspunten die de Hoge Raad noemt voor de vraag of iemand als zelfstandige of in dienst werkt. Bij elke vraag staat de bron. |
+| `site.faq.dossier.4.question` | Wat is het rechtsvermoeden? |
+| `site.faq.dossier.4.answer` | Een regel die aan de prijs per uur hangt. Ligt die prijs op of onder een wettelijke grens, dan mag de zzp'er ervan uitgaan dat hij in dienst is, en moet de opdrachtgever laten zien dat het anders is. Kordis meldt het bij de prijs als de grens geldt, zonder er een oordeel aan te hangen. |
+| `site.faq.dossier.5.question` | Moet ik voor elke persoon alle vragen opnieuw beantwoorden? |
+| `site.faq.dossier.5.answer` | Nee. De elf vragen over het werk beantwoord je een keer per rol. Per persoon bevestig je ze, en beantwoord je twee vragen over hem als ondernemer. |
 
 ### Werken met zzp'ers
 
-| Vraag | Antwoord |
+| Sleutel | Tekst |
 |---|---|
-| Moet een zzp'er een account hebben voordat ik hem uitnodig? | Nee. Je nodigt hem uit op zijn e-mailadres. Hij ziet eerst de klus en maakt pas een account als hij ja zegt. |
-| Wie bepaalt de prijs? | Jullie tweeen. Kordis stelt nooit een prijs of een voorwaarde voor. |
-| Wat is een vaste afspraak? | De prijs en de voorwaarden die jullie een keer afspreken en tekenen. Ze staan daarna bij elke klus klaar. Vraagt een klus iets anders, dan leg je dat voor die klus apart vast. |
-| Wat is een uitvraag? | Een lijst met projecten die je naar je netwerk stuurt. Ieder zegt wat hij kan, en jij wijst toe. |
-| Werkt het ook in het buitenland? | Ja, voor zes landen. Per klus zie je wat er geregeld moet zijn en voor wanneer. Waar je het zelf moet nagaan, staat dat er. |
+| `site.faq.workers.1.question` | Moet een zzp'er een account hebben voordat ik hem uitnodig? |
+| `site.faq.workers.1.answer` | Nee. Je nodigt hem uit op zijn e-mailadres. Hij ziet eerst de klus en maakt pas een account als hij ja zegt. |
+| `site.faq.workers.2.question` | Wie bepaalt de prijs? |
+| `site.faq.workers.2.answer` | Jullie tweeën. Kordis stelt nooit een prijs of een voorwaarde voor. |
+| `site.faq.workers.3.question` | Wat is een vaste afspraak? |
+| `site.faq.workers.3.answer` | De prijs en de voorwaarden die jullie een keer afspreken en tekenen. Ze staan daarna bij elke klus klaar. Vraagt een klus iets anders, dan leg je dat voor die klus apart vast. |
+| `site.faq.workers.4.question` | Wat is een uitvraag? |
+| `site.faq.workers.4.answer` | Een lijst met projecten die je naar je netwerk stuurt. Ieder zegt wat hij kan, en jij wijst toe. |
+| `site.faq.workers.5.question` | Werkt het ook in het buitenland? |
+| `site.faq.workers.5.answer` | Ja, voor zes landen. Per klus zie je wat er geregeld moet zijn en voor wanneer. Waar je het zelf moet nagaan, staat dat er. |
 
 ### Gegevens
 
-| Vraag | Antwoord |
+| Sleutel | Tekst |
 |---|---|
-| Wie kan mijn gegevens zien? | Alleen wie ermee te maken heeft. Een opdrachtgever ziet zijn eigen projecten en dossiers. Een zzp'er ziet zijn eigen klussen. Een projectleider ziet alleen zijn eigen projecten. |
-| Wie ziet het paspoort van een zzp'er? | Alleen een opdrachtgever met wie hij het deelt, of bij wie hij een klus heeft geaccepteerd. Na de klus stopt dat, tenzij hij het blijft delen. |
-| Kunnen jullie zelf in mijn dossiers kijken? | Nee. Meekijken kan alleen als jij daar toestemming voor geeft, bijvoorbeeld bij een vraag. Het geldt voor een korte tijd, jij trekt het in wanneer je wilt, en je ziet achteraf wat er is bekeken. |
-| Wat gebeurt er met mijn dossiers als ik opzeg? | Ze blijven gratis te lezen en te exporteren. |
+| `site.faq.data.1.question` | Wie kan mijn gegevens zien? |
+| `site.faq.data.1.answer` | Alleen wie ermee te maken heeft. Een opdrachtgever ziet zijn eigen projecten en dossiers. Een zzp'er ziet zijn eigen klussen. Een projectleider ziet alleen zijn eigen projecten. |
+| `site.faq.data.2.question` | Wie ziet het paspoort van een zzp'er? |
+| `site.faq.data.2.answer` | Alleen een opdrachtgever met wie hij het deelt, of bij wie hij een klus heeft geaccepteerd. Na de klus stopt dat, tenzij hij het blijft delen. |
+| `site.faq.data.3.question` | Kunnen jullie zelf in mijn dossiers kijken? |
+| `site.faq.data.3.answer` | Nee. Meekijken kan alleen als jij daar toestemming voor geeft, bijvoorbeeld bij een vraag. Het geldt voor een korte tijd, jij trekt het in wanneer je wilt, en je ziet achteraf wat er is bekeken. |
+| `site.faq.data.4.question` | Wat gebeurt er met mijn dossiers als ik opzeg? |
+| `site.faq.data.4.answer` | Ze blijven gratis te lezen en te exporteren. |
 
 ### Meedoen
 
-| Vraag | Antwoord |
+| Sleutel | Tekst |
 |---|---|
-| Kan ik Kordis nu gebruiken? | Tot oktober 2027 alleen op uitnodiging. Meld je aan, dan nemen we contact op. |
-| Wat houdt de pilot in? | Een klein aantal bedrijven gebruikt Kordis voor hun echte klussen en vertelt ons wat werkt en wat niet. Het kost in die tijd niets. |
-| Wat kost het daarna? | € 39,50 per maand voor wie inhuurt. Voor zzp'ers blijft het gratis. |
+| `site.faq.join.1.question` | Kan ik Kordis nu gebruiken? |
+| `site.faq.join.1.answer` | Tot oktober 2027 alleen op uitnodiging. Meld je aan, dan nemen we contact op. |
+| `site.faq.join.2.question` | Wat houdt de pilot in? |
+| `site.faq.join.2.answer` | Een klein aantal bedrijven gebruikt Kordis voor hun echte klussen en vertelt ons wat werkt en wat niet. Het kost in die tijd niets. |
+| `site.faq.join.3.question` | Wat kost het daarna? |
+| `site.faq.join.3.answer` | {price} per maand voor wie inhuurt. Voor zzp'ers blijft het gratis. |
+| `site.faq.join.1.answer.open` | Ja. Maak een account, als bedrijf of als zzp'er. |
+| `site.faq.join.3.question.open` | Wat kost het? |
+
+Na de pilot valt vraag 2 weg, krijgt vraag 1 het antwoord met `open` en heet vraag 3 Wat kost het? `{price}` is de prijs van de kern uit `site/pricing.ts`, dezelfde als op Prijzen. Het bedrag van het rechtsvermoeden staat er niet tot het officieel is (A09 8, ARCHITECTUUR 3.25).
 
 ---
 
