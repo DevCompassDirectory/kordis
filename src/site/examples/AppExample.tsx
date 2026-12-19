@@ -1,9 +1,9 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import { formatDay } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { DeadlineRow, OutcomeSummary, PersonStepRow, QuestionCard, TermsSummary } from "~/core/patterns";
 import { List, ListGroup } from "~/core/ui";
-import { useReducedMotion } from "~/site/motion";
+import { useInView, useReducedMotion } from "~/site/motion";
 import {
   exampleAssessment,
   exampleForeign,
@@ -34,10 +34,12 @@ export interface AppExampleProps {
 
 const FRAME_MS = 2600;
 
-function useFrame(animate: boolean): number {
+/** Starts at the first frame once the example is in view, so the visitor sees every step. */
+function useFrame(animate: boolean, ref: RefObject<Element | null>): number {
   const reduced = useReducedMotion();
+  const inView = useInView(ref, 0.5);
   const [frame, setFrame] = useState(0);
-  const running = animate && !reduced;
+  const running = animate && !reduced && inView;
   useEffect(() => {
     if (!running) return;
     const timer = window.setInterval(() => setFrame((value) => (value + 1) % exampleFrames), FRAME_MS);
@@ -48,12 +50,13 @@ function useFrame(animate: boolean): number {
 
 function ProjectPeople({ animate }: { animate: boolean }) {
   const text = useText();
-  const frame = useFrame(animate);
+  const ref = useRef<HTMLDivElement>(null);
+  const frame = useFrame(animate, ref);
   const people = exampleRoles.flatMap((role) => role.people);
   const complete = people.filter((person) => person.steps[frame] === "complete").length;
   return (
     <>
-      <div aria-live="off" className="[&_[data-list]]:rounded-none [&_[data-list]]:border-0">
+      <div ref={ref} aria-live="off" className="[&_[data-list]]:rounded-none [&_[data-list]]:border-0">
         <List columns={["minmax(0,1fr)", "auto"]}>
           {exampleRoles.map((role) => (
             <ListGroup key={role.role} title={role.role} count={role.people.length}>

@@ -20,21 +20,22 @@ export const exampleRoles: Array<{ role: string; people: ExamplePerson[] }> = [
   {
     role: "Rigger",
     people: [
-      { person: { name: "Mark de Vries", orgName: "De Vries Rigging" }, waitingOn: "Mark", steps: ["waiting_worker", "waiting_worker", "complete"] },
-      { person: { name: "Sanne Jacobs", orgName: "Jacobs Hoogtewerk" }, waitingOn: "Sanne", steps: ["complete", "complete", "complete"] },
+      { person: { name: "Mark de Vries", orgName: "De Vries Rigging" }, waitingOn: "Mark", steps: ["waiting_worker", "waiting_worker", "waiting_worker", "complete"] },
+      { person: { name: "Sanne Jacobs", orgName: "Jacobs Hoogtewerk" }, waitingOn: "Sanne", steps: ["you_complete", "complete", "complete", "complete"] },
     ],
   },
   {
     role: "Stagehand",
-    people: [{ person: { name: "Tom Peeters", orgName: "Peeters Podium" }, waitingOn: "Tom", steps: ["you_complete", "complete", "complete"] }],
+    people: [{ person: { name: "Tom Peeters", orgName: "Peeters Podium" }, waitingOn: "Tom", steps: ["you_complete", "you_complete", "complete", "complete"] }],
   },
   {
     role: "Heftruckchauffeur",
-    people: [{ person: { name: "Lotte Bakker", orgName: "Bakker Logistiek" }, waitingOn: "Lotte", steps: ["complete", "complete", "complete"] }],
+    people: [{ person: { name: "Lotte Bakker", orgName: "Bakker Logistiek" }, waitingOn: "Lotte", steps: ["complete", "complete", "complete", "complete"] }],
   },
 ];
 
-export const exampleFrames = 3;
+/** The project fills up one dossier per frame: 1, 2, 3 and then 4 of the 4. */
+export const exampleFrames = 4;
 
 export const exampleSource: SourceRef = {
   note: "Afwegingskader Beoordeling arbeidsrelaties",

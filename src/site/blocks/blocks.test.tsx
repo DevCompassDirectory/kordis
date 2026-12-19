@@ -63,15 +63,20 @@ describe("less motion stops everything", () => {
     }
   });
 
-  it("with motion, the example changes its steps every few seconds", () => {
+  it("with motion, the example waits for the view, starts at the first step and changes every few seconds", () => {
     stubReducedMotion(false);
+    const view = stubIntersection();
     vi.useFakeTimers();
     renderUi(<AppExample name="project-people" animate />);
-    expect(screen.getByText("2 van de 4 dossiers compleet")).toBeInTheDocument();
-    act(() => vi.advanceTimersByTime(2600));
-    expect(screen.getByText("3 van de 4 dossiers compleet")).toBeInTheDocument();
-    act(() => vi.advanceTimersByTime(2600));
-    expect(screen.getByText("4 van de 4 dossiers compleet")).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(10_000));
+    expect(screen.getByText("1 van de 4 dossiers compleet")).toBeInTheDocument();
+    act(() => view.enterAll());
+    act(() => vi.advanceTimersByTime(2500));
+    expect(screen.getByText("1 van de 4 dossiers compleet")).toBeInTheDocument();
+    for (const complete of [2, 3, 4, 1]) {
+      act(() => vi.advanceTimersByTime(2600));
+      expect(screen.getByText(`${complete} van de 4 dossiers compleet`)).toBeInTheDocument();
+    }
   });
 });
 
