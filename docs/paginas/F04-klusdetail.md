@@ -1,0 +1,79 @@
+# F4 Klusdetail
+
+| | |
+|---|---|
+| Route | `/klussen/:id` |
+| Voor wie | de zzp'er met een account |
+| Fase | M2. Nieuw |
+| Flows | KE-4, KE-5, KE-11, KE-15, KE-16, KE-20, KE-24 |
+
+## 1. Functie
+
+Alles over een klus op een plek: wat het is, wat er is afgesproken, wat er nog van hem gevraagd wordt, het dossier en de documenten. Het is dezelfde inhoud als de linkpagina (D2), met het menu van de app eromheen en met wat er na het accepteren bijkomt.
+
+## 2. Hoe je hier komt en waar je heen gaat
+
+Van Mijn klussen (F3), de agenda, een melding, of doorgestuurd vanaf de link (D2) als hij is ingelogd. Vanaf hier naar het paspoort, de intake, het dossier (E8) en het tekenen (D3 of G2).
+
+## 3. Wat erop staat
+
+1. **Kop.** Het project, het bedrijf, de dagen en de stand van de klus.
+2. **Wat er nu van je gevraagd wordt.** Een lijst met een stand en een knop per regel. Is er niets, dan staat er dat alles compleet is.
+3. **De klus.** De rol of rollen met hun dagen, de plaats, het werkland en de contactpersoon bij het bedrijf.
+4. **De afspraken.** Volledig, met de naam van de vaste afspraak als die geldt, en het tijdstip waarop hij ze bevestigde.
+5. **Vereiste certificaten**, met de stand per stuk en de knop om er een toe te voegen.
+6. **Buitenland**, als het speelt: per item wat het is, wie het regelt, voor wanneer en de stand. Bij zijn eigen items de knop om het bewijs te uploaden.
+7. **Het dossier.** Voor het vastleggen: dat het bedrijf ermee bezig is. Na het vastleggen: de uitkomst, met de knop om het dossier te lezen (E8).
+8. **Documenten.** De opdrachtbevestiging en wat er verder te tekenen is of getekend is.
+9. **Mijn mensen**, als hij zelf mensen inhuurt en er op deze klus meeneemt: wie, in welke rol, en de knop Iemand meenemen.
+10. **Berichten** bij deze klus.
+11. **Onderaan:** Ik kan toch niet.
+
+## 4. Wat je er kunt doen
+
+| Handeling | Wat er gebeurt |
+|---|---|
+| Accepteren, afwijzen, andere afspraken voorstellen | als de klus nog op zijn antwoord wacht. Zoals op D2 |
+| Een certificaat toevoegen | het venster van het paspoort. Het komt in zijn paspoort en telt meteen voor deze klus |
+| Bewijs voor het buitenland uploaden | het item gaat op Ingediend |
+| Tekenen | naar het document |
+| Iemand meenemen | `create-sub-booking`: een klus onder zijn eigen klus, in hetzelfde project. Hij is daarvan de opdrachtgever en maakt het dossier. Vraagt dat Zelf mensen inhuren aan staat |
+| Een bericht sturen | aan het bedrijf, bij deze klus |
+| Ik kan toch niet | een bevestiging met een verplicht bericht. `cancel-booking`: de klus is geannuleerd door hem, open verzoeken zijn ingetrokken, het bedrijf krijgt een melding |
+
+## 5. Standen
+
+- **Wacht op zijn antwoord.** De handelingen van D2 staan bovenaan.
+- **Geaccepteerd, er ontbreekt iets.** Blok 2 is het belangrijkste.
+- **Compleet.** Blok 2 zegt dat. De pagina is dan een naslag.
+- **Geannuleerd of afgewezen.** Een regel bovenaan met door wie en wanneer. Geen handelingen. Alles blijft leesbaar.
+- **Het dossier is ingetrokken.** Dat staat er, met de reden die het bedrijf gaf.
+- **De afspraken zijn gewijzigd.** Dat kan niet op een verstuurde klus. Het bedrijf annuleert en nodigt opnieuw uit. De oude klus verwijst naar de nieuwe.
+- **De klus is geweest.** Alles leesbaar, alleen berichten en documenten bewaren.
+- **Laden, mislukt en niet gevonden** volgens de leeswijzer. Een klus van een ander bestaat voor hem niet.
+
+## 6. Gegevens
+
+`bookings`, `booking_roles`, `terms_sets`, `booking_missing_required` via de pagina, `foreign_items`, `dossiers`, `documents`, `signature_requests`, `booking_messages` (DATABASE hoofdstuk 5 tot en met 9). Handelingen via `respond-to-booking`, `propose-terms`, `create-sub-booking` en `cancel-booking`.
+
+## 7. Wie wat mag
+
+De zzp'er ziet zijn eigen klus, zijn afspraken, zijn dossier na het vastleggen en zijn documenten. Hij ziet niet wie er nog meer op het project staat, behalve de mensen die hij zelf meeneemt. Van de afspraken tussen het bedrijf en de opdrachtgever daarboven ziet hij niets.
+
+## 8. Wat verder belangrijk is
+
+- **Hetzelfde als D2, niet een tweede ontwerp.** De blokken worden een keer gebouwd en op beide pagina's gebruikt.
+- **Hij ziet wat het bedrijf ziet.** Het vastgelegde dossier is voor beide hetzelfde. Dat is een belofte van de site.
+- **Berichten zijn geen werkinstructies.** Onder het veld staat een regel daarover, en niets uit de berichten komt in een dossier (FLOWS KE-20).
+- **Zich terugtrekken is geen straf.** De knop staat er gewoon. Het bericht is verplicht, zodat het bedrijf weet waar het aan toe is.
+- **Mensen meenemen maakt hem opdrachtgever.** De pagina zegt dat in een zin voor hij begint, met de link naar de uitleg. Staat Zelf mensen inhuren uit, dan legt het blok uit hoe hij het aanzet.
+- **Uren, shifts en een callsheet** komen hier later bij met de modules. De pagina is een lijst van blokken, zodat er een blok bij kan zonder verbouwing.
+
+## 9. Open punten
+
+1. **De contactpersoon.** Besloten op 19-12: de klus toont de naam van de contactpersoon bij het bedrijf, zonder telefoonnummer. Het nummer van de zzp'er ziet de planner op zijn pagina in het netwerk (E12).
+2. **Zie ook D2, open punt 2**: of de zzp'er de antwoorden ziet voor het vastleggen.
+
+## Klaar wanneer
+
+Een zzp'er vindt op deze pagina alles over een klus zonder te bellen, en ziet bovenaan de ene handeling die nu van hem gevraagd wordt.

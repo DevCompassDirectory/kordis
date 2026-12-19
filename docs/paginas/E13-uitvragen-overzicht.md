@@ -1,0 +1,56 @@
+# E13 Uitvragen, overzicht
+
+| | |
+|---|---|
+| Route | `/uitvragen` |
+| Voor wie | eigenaar en planner |
+| Fase | M2. Nieuw |
+| Flows | KE-23 |
+
+Rechten en patronen staan in `paginas/E00-bedrijf-rechten-en-patronen.md`.
+
+## 1. Functie
+
+Alle uitvragen van het bedrijf, met per uitvraag hoe ver het is: wie heeft geantwoord, en wat er nog toegewezen moet worden.
+
+## 3. Wat erop staat
+
+1. **Kop** met de knop Uitvraag maken.
+2. **Tabs:** Concept, Loopt, Gesloten.
+3. **De lijst.** Per uitvraag:
+
+| Onderdeel | Opmerking |
+|---|---|
+| De titel | of, zonder titel, de periode en het aantal projecten |
+| Verstuurd op, en tot wanneer hij terugkoppelt | |
+| Antwoorden | 9 van 14 hebben geantwoord |
+| Plekken | 11 van 18 toegewezen |
+| Wat aandacht vraagt | de termijn loopt morgen af, of 3 antwoorden om toe te wijzen |
+
+## 4. Wat je er kunt doen
+
+| Handeling | Wat er gebeurt |
+|---|---|
+| Een uitvraag openen | een concept naar E14, de rest naar E15 |
+| Uitvraag maken | naar E14 |
+
+## 5. Standen
+
+- **Leeg.** De uitleg: stuur een lijst met projecten naar je netwerk en zie wie waar kan. Met de knop. Is het netwerk nog leeg, dan wijst de pagina daar eerst naar.
+- **Een termijn is verstreken zonder dat alles is toegewezen.** De uitvraag staat bovenaan, met wat dat betekent: de toezeggingen gelden niet meer.
+- **Een zzp'er die zelf inhuurt.** Deze pagina is de tab Van mij onder de kop Uitvragen in zijn menu, naast Aan mij (F7).
+- **Na opzeggen.** Lezen kan. Een nieuwe uitvraag niet.
+- **Laden en mislukt** volgens de leeswijzer.
+
+## 6. Gegevens
+
+`inquiries` met tellingen uit `inquiry_recipients`, `inquiry_items` en `inquiry_responses` (DATABASE 5.10).
+
+## 8. Wat verder belangrijk is
+
+- **Een uitvraag is voor mensen, een offerteaanvraag voor leveranciers.** Dat laatste komt met een module en staat hier niet.
+- **De termijn is een belofte aan de zzp'er.** Een uitvraag waarvan de termijn nadert, staat op het Startpunt.
+
+## Klaar wanneer
+
+Een planner ziet welke uitvraag vandaag iets van hem vraagt.

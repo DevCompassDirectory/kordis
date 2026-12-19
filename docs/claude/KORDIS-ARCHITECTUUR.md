@@ -1,0 +1,297 @@
+# KORDIS-ARCHITECTUUR: de controle voor de bouw
+
+**Versie:** 1.0 | **Datum:** 19-12-2026 | **Status:** besluiten voor de bouw
+
+Dit document is de uitkomst van een laatste ronde langs alle documenten, met een vraag: wat heeft de bouw nog nodig dat nergens staat? Wat ontbrak, is hier besloten, zodat het bij het bouwen geen vraag meer is. Hoofdstuk 6 heeft de korte lijst van wat alleen jullie kunnen doen.
+
+**Hoe dit te gebruiken.** Bij tegenspraak met een ouder document geldt dit document voor de onderwerpen die hier staan. Jullie hoeven niets te beslissen: wat hier staat, voeren we uit. Wie het ergens niet mee eens is, zegt het, en dan passen we dit document aan.
+
+---
+
+## 1. Wat we hebben nagelopen
+
+| Wat | Hoe |
+|---|---|
+| De volgorde van het BOUWPLAN tegen wat elke stap nodig heeft | stap voor stap |
+| COMPONENTS tegen de keuze voor React Router als framework | de mappen en de registers |
+| DATABASE op wat de pagina's moeten lezen en wat de functies nodig hebben | gezocht op lijsten, tellingen, begrenzing, mail, tijd en akkoorden |
+| De functies uit DATABASE 12 tegen het BOUWPLAN | naam voor naam, voor Site en Account |
+| De teksten tegen de pagina's | bij het schrijven, per fase |
+
+De database met de aanvulling uit hoofdstuk 4 is opnieuw opgebouwd en getest: 206 controles, 206 goed. Er zijn nu 64 tabellen, geen zonder beveiliging.
+
+---
+
+## 2. Wat er ontbrak
+
+Negen gaten. Elk is hieronder gedicht.
+
+| Nr | Gat | Waar gedicht |
+|---|---|---|
+| 1 | Geen leesfuncties voor de lijsten. De tab Mensen, het Startpunt, Mijn klussen en de overzichten moeten per persoon een stand tonen. De database had daar geen enkele query voor, en de telling van ontbrekende certificaten is voor de browser afgesloten | hoofdstuk 5 |
+| 2 | Een account maken liep vast. Het ontwerp zei: eerst aanmelden bij Supabase, dan de functie. Maar zonder bevestigd e-mailadres is er geen sessie om de functie mee aan te roepen, en via een link moet het juist zonder bevestiging | 3.4 |
+| 3 | Begrenzen per afzender stond in de tekst, maar er was geen plek om pogingen te tellen | hoofdstuk 4 |
+| 4 | Geen overzicht van verstuurde mails. Hooguit een herinnering per dag, opnieuw proberen na een fout en de vraag van een gebruiker of een mail is verstuurd, waren niet te beantwoorden | hoofdstuk 4 |
+| 5 | De dag van vandaag was die in UTC. Een termijn die om middernacht afloopt, liep in de zomer twee uur te laat af | hoofdstuk 4 |
+| 6 | COMPONENTS ging uit van een eigen router. Het BOUWPLAN kiest React Router als framework. De mappen en twee bestandsnamen botsten | 3.1 |
+| 7 | De versie van een juridische tekst moet aan de kant van de server bekend zijn. Er stond niet waar | 3.6 |
+| 8 | De gedeelde code van de functies stond gepland in M0, terwijl het contactformulier van de site hem eerder nodig heeft | 3.5 en het BOUWPLAN |
+| 9 | Geen manier om tot M4 een pilotbedrijf uit te nodigen of een instelling te wijzigen | 3.9 |
+
+Verder is een keuze genomen die open stond: de kleur van Compleet en Wacht op (3.3).
+
+---
+
+## 3. Besluiten voor de bouw
+
+### 3.1 Project en routes
+
+| Onderwerp | Besluit |
+|---|---|
+| React Router | als framework, zonder server. De map van de app is `src/`. De versie: de nieuwste stabiele op de dag van stap F.1, vastgezet in `package.json` |
+| Bestanden van het framework | `src/root.tsx` en `src/routes.ts`. `src/app/router.tsx` uit COMPONENTS vervalt |
+| Het register van routes | heet `src/core/routing/paths.ts`, niet `routes.ts`, om verwarring met het bestand van het framework te voorkomen |
+| Vooraf gebouwd | alle pagina's van groep A en B, met de artikelen en de berichten. De rest laadt in de browser |
+| Publieke pagina's | gebruiken bij het bouwen niets van de browser. Licht of donker wordt gezet door een klein script bovenaan de pagina, zodat er geen flits is |
+| Pakketten | zo weinig mogelijk. Iconen: lucide-react. Datums en bedragen: wat de browser zelf kan, zonder pakket. Markdown: bij het bouwen omgezet, met de kop als gegevens |
+| Tijdzone in de browser | de tijdzone van de gebruiker voor een moment. Een dag is een dag en verschuift nooit |
+| Controle bij elke push | GitHub draait `npm run check` |
+
+### 3.2 Teksten
+
+| Onderwerp | Besluit |
+|---|---|
+| Vertaalbestanden | `src/core/i18n/locales/nl/<naamruimte>.json`, een bestand per naamruimte uit de TEKSTEN-documenten |
+| Laden | de teksten van de site zitten in de bundel, zodat ze bij het vooraf bouwen bekend zijn. De teksten van de app laden per deel |
+| Van document naar bestand | bij elke stap zetten wij de sleutels van die stap uit het TEKSTEN-document over. Het document blijft de bron |
+| Een onbekende sleutel | is een fout bij `npm run check` |
+
+### 3.3 Uiterlijk
+
+| Onderwerp | Besluit |
+|---|---|
+| Tokens | een bestand, `src/index.css`. De waarden van het goedgekeurde voorbeeld van Home, aangevuld met wat DESIGN voor de app heeft |
+| Letter | Instrument Sans, van onze eigen server, voor de site en de app |
+| Groen en oranje | alleen bij de uitkomst van een dossier. Compleet is gevuld in de merkkleur, Jij: afronden heeft een rand in de merkkleur, Wacht op is neutraal. Het voorbeeld in de opening van Home wordt daarop aangepast bij stap V.4 |
+| Breekpunten | 560, 820 en 980 pixels, zoals in het voorbeeld |
+
+### 3.4 Accounts en inloggen
+
+| Onderwerp | Besluit |
+|---|---|
+| Zelf aanmelden bij Supabase | staat uit. Een account ontstaat alleen via een functie |
+| `register-account` | maakt de gebruiker, het profiel, de onderneming, het lidmaatschap, het recht en de akkoorden in een keer. Lukt een deel niet, dan is er niets gemaakt |
+| Via een link (klus, kennismaking, collega) | de functie maakt de gebruiker als bevestigd. Daarna logt de pagina in met het wachtwoord dat net is gekozen |
+| Een pilotbedrijf, en later vrij registreren | de gebruiker is nog niet bevestigd. Wij sturen de bevestigingsmail zelf |
+| Wachtwoord herstellen en e-mailadres wijzigen | via Supabase, met onze eigen teksten en onze eigen maildienst |
+| Wachtwoord | minstens twaalf tekens |
+| Voor welke onderneming je werkt | onthouden in de browser. De beveiliging hangt daar niet van af: die kijkt naar het lidmaatschap |
+
+Dit wijkt af van DATABASE 12, waar staat dat `register-account` na het aanmelden wordt aangeroepen. De tabellen veranderen niet. Stap 0.4 en 0.5 bewijzen deze opzet.
+
+### 3.5 Functies
+
+| Onderwerp | Besluit |
+|---|---|
+| Gedeelde code | `supabase/functions/_shared/`: de client, de sessie lezen, het recht controleren, tokens, begrenzen, mail, foutcodes. De basis wordt gebouwd bij het contactformulier van de site, niet pas in M0 |
+| Invoer | elke functie controleert zijn invoer met een schema |
+| Antwoord | bij succes de gegevens. Bij een fout een code uit de lijst hieronder, nooit een tekst |
+| Een token | 32 willekeurige bytes. Opgeslagen als afdruk, nooit zelf |
+| Zonder sessie | alleen de functies uit DATABASE 12.2 staan open. Alle andere eisen een sessie |
+| Dagelijks werk | de planner van de database roept de functie aan, met een geheim dat alleen die twee kennen |
+| Geheimen | staan bij Supabase, nooit in het repo. Een voorbeeldbestand `.env.example` noemt de namen |
+| Pdf | pdf-lib, in de functie. De tekst van de opdrachtbevestiging komt uit DOSSIER |
+
+De foutcodes, die de app omzet naar een tekst:
+
+| Code | Betekenis |
+|---|---|
+| `not_found` | bestaat niet, of mag niet. Altijd dezelfde code |
+| `invalid_input` | een veld klopt niet, met de naam van het veld |
+| `conflict` | het is intussen veranderd |
+| `locked` | het ligt vast en is niet te wijzigen |
+| `rate_limited` | te vaak, met het aantal minuten |
+| `cannot_hire` | geen recht om iets nieuws te maken, met de reden |
+| `token_expired`, `token_used`, `token_revoked`, `token_invalid`, `token_blocked` | de standen van een link |
+| `wrong_account` | ingelogd als iemand anders dan voor wie de link is |
+| `unavailable` | een dienst van buiten is niet bereikbaar |
+
+### 3.6 Juridische versies
+
+De versie van een tekst staat in de kop van het bestand in `content/juridisch/`. Dezelfde versies staan in `supabase/functions/_shared/legal.ts`. `npm run check` vergelijkt de twee en faalt als ze verschillen. De functie legt de versie vast, niet de browser.
+
+### 3.7 Mail
+
+| Onderwerp | Besluit |
+|---|---|
+| Een plek | `_shared/mail/`: een functie om te versturen, en een sjabloon per mail uit KORDIS-TEKSTEN-MAILS |
+| Elke mail | komt in `mail_log`, ook als het versturen mislukt |
+| Meteen | uitnodigingen, verzoeken om te tekenen, termijnen en alles naar iemand zonder account |
+| Gebundeld | de rest. Een functie die elk uur loopt, stuurt per persoon een mail met wat er sinds de vorige is gebeurd |
+| Herinneren | de functie kijkt in `mail_log` of er vandaag al een herinnering ging |
+| Mislukt | de handeling gaat door. De mail wordt later opnieuw geprobeerd |
+
+### 3.8 Testen
+
+| Onderwerp | Besluit |
+|---|---|
+| De database | de test draait bij ons, voor elke migratie |
+| Een functie | drie aanroepen op jullie project: als de juiste persoon, als de verkeerde, zonder sessie. Het script staat in het repo |
+| De hoofdflow in de browser | aan het einde van M2, met vaste testaccounts die met een script worden opgeruimd |
+| Testgegevens | elk testaccount heeft een adres dat eindigt op een eigen testdomein, zodat opruimen niets anders raakt |
+
+### 3.9 Beheer tot M4
+
+Tot ons eigen beheer er is, doen we beheer met scripts in `supabase/admin/`, die jullie in Supabase draaien: een pilotbedrijf uitnodigen, een aanmelding bekijken, een instelling wijzigen, een soort certificaat toevoegen. Elk script zegt bovenaan wat het doet.
+
+### 3.10 Kleine dingen die anders een vraag worden
+
+| Onderwerp | Besluit |
+|---|---|
+| Een foto van een certificaat op een iPhone | het veld vraagt om jpg, png of pdf. De telefoon zet de foto dan zelf om. Dit testen we bij stap 1.2 |
+| De naam van een bestand | nooit de naam van de gebruiker. Een willekeurige naam, in de map van de eigenaar |
+| Een bestand openen | via een link die een minuut geldig is |
+| Gegevens ophalen | een query is vijf minuten vers. Bij terugkeren naar het venster haalt de pagina opnieuw op |
+| Meldingen voor M3 | de functies van M2 schrijven de meldingen al. De pagina en de bel komen in M3 |
+| Berichten bij een klus | worden gebouwd bij stap 2.7 |
+| De foutendienst | krijgt nooit een naam, een e-mailadres of de inhoud van een veld |
+
+### 3.11 Bij stap F.1
+
+Besloten op 19-12 bij de bouw van F.1. De versies staan zonder `^` in `package.json`, met `save-exact` in `.npmrc`. Een nieuwe versie is een bewuste wijziging.
+
+| Pakket | Versie | Waarom deze |
+|---|---|---|
+| Node | 26.15.1 | de nieuwste LTS. Vastgezet in `.nvmrc` en `engines`. Vitest 5 werkt niet op Node 23 |
+| react-router, @react-router/dev | 8.5.5 | de nieuwste stabiele. COMPONENTS noemde 7 |
+| vite | 8.4.4 | |
+| react, react-dom | 19.3.1 | |
+| tailwindcss, @tailwindcss/vite | 4.3.5 | |
+| supabase (de CLI, in het repo) | 3.7.0 | met `npx supabase` |
+| typescript | 6.0.3 | niet 7: typescript-eslint ondersteunt TypeScript tot en met 6.0 |
+| vitest 5.1.2, eslint 10.17.0, typescript-eslint 8.76.0, @fontsource-variable/instrument-sans 5.3.1 | | |
+
+| Onderwerp | Besluit |
+|---|---|
+| De Supabase CLI 3 | werkt zonder vlag op een lokale database. Elke opdracht voor de database krijgt `--remote` (`db push --remote --yes`, `gen types typescript --remote`). Een wijziging aan het project vraagt `--yes`. `functions deploy --use-api` bestaat in 3.7.0 en bundelt zonder Docker |
+| `npm run check` | de typen van React Router, `tsc`, eslint, Vitest en bouwen. De controle op onbekende tekstsleutels komt erbij in F.2, de controle op de juridische versies in V.16, als er juridische bestanden zijn |
+| Mappen | `src/app/` blijft voor de bewakers en de schillen. Het bestand van een route is de pagina zelf, in `site/pages/` of `modules/*/pages/`. `content/` staat bovenaan het repo, niet in `src/` |
+| De lagen in eslint | met `no-restricted-imports`, zonder extra pakket. Naar een andere map importeer je altijd met `~/`, nooit met `../`. Per module maakt de configuratie een regel die alleen de `index.ts` van een andere module toestaat. `site/` mag uit heel `core/` importeren (CLAUDE.md), want `SiteFrame` staat in `core/layout`. De test staat in `src/test/layers.test.ts` |
+| Tokens | in `src/index.css`. Alleen onze eigen tokens: de standaardkleuren, letters, hoeken, schaduwen en breekpunten van Tailwind zijn eruit. Groen en oranje bestaan alleen als `outcome-*`. Nieuw naast DESIGN: `on-interactive` (de tekst op een primaire knop), `danger-bg`, `elevation-sm` en `elevation-md`, en de tokens voor de donkere band van de site (`ink-*`), uit het voorbeeld van Home |
+| Licht en donker | zonder keuze volgt het apparaat. Een keuze staat in `localStorage` onder `kordis-theme` en zet `data-theme` op de pagina, voor de eerste weergave |
+| Een build bekijken | `npm run preview` start `scripts/serve.mjs`: een vooraf gebouwde pagina als die er is, anders `__spa-fallback.html`, zoals de host het bij F.4 moet doen |
+| De lijst onder een breekpunt | stapelt onder 560 pixels, niet 640 |
+
+---
+
+## 4. De aanvulling op de database
+
+Migratie `0005_additions`. Getest op 19-12: de 206 controles slagen, er zijn 64 tabellen en geen zonder beveiliging. De controlequery van stap F.3 geeft dus 64 en 0.
+
+```sql
+-- 1. De dag van vandaag is die in Nederland, niet die in UTC.
+do $$
+begin
+  execute format('alter database %I set timezone to %L', current_database(), 'Europe/Amsterdam');
+end $$;
+
+-- 2. Begrenzen per afzender, voor de functies zonder sessie.
+create table rate_limits (
+  key_hash     text not null,
+  action       text not null,
+  window_start timestamptz not null,
+  hits         integer not null default 1 check (hits > 0),
+  primary key (key_hash, action, window_start)
+);
+alter table rate_limits enable row level security;
+
+create or replace function rate_limit_hit(p_key_hash text, p_action text, p_max integer, p_window interval)
+returns boolean language plpgsql security definer set search_path = public as $$
+declare
+  bucket timestamptz := to_timestamp(floor(extract(epoch from now()) / extract(epoch from p_window))
+                                     * extract(epoch from p_window));
+  total  integer;
+begin
+  insert into rate_limits (key_hash, action, window_start)
+       values (p_key_hash, p_action, bucket)
+  on conflict (key_hash, action, window_start) do update set hits = rate_limits.hits + 1
+  returning hits into total;
+  return total <= p_max;
+end $$;
+
+revoke execute on function rate_limit_hit(text, text, integer, interval) from public, anon, authenticated;
+grant  execute on function rate_limit_hit(text, text, integer, interval) to service_role;
+
+-- 3. Welke mail is wanneer verstuurd.
+create table mail_log (
+  id            uuid primary key default gen_random_uuid(),
+  kind          text not null,
+  to_email      text not null,
+  profile_id    uuid references profiles(id) on delete set null,
+  subject_table text,
+  subject_id    uuid,
+  is_reminder   boolean not null default false,
+  status        text not null default 'sent' check (status in ('sent', 'failed')),
+  provider_id   text,
+  error         text,
+  created_at    timestamptz not null default now()
+);
+create index on mail_log (kind, subject_id, created_at desc);
+create index on mail_log (lower(to_email), created_at desc);
+alter table mail_log enable row level security;
+```
+
+Beide tabellen hebben met opzet geen enkele regel voor lezen: alleen de functies komen erbij. `mail_log` bevat e-mailadressen en hoort daarom in de privacyverklaring, met een bewaartermijn. Ons voorstel: negentig dagen.
+
+KORDIS-DATABASE zelf is hiermee nog niet bijgewerkt. Dat doen we bij de volgende versie, samen met hoofdstuk 5.
+
+---
+
+## 5. Leesfuncties voor de lijsten
+
+Dit is het grootste gat, en het is nog niet gebouwd. Het besluit:
+
+- **Een lijst leest uit een functie in de database, niet uit losse tabellen.** De functie draait met de rechten van de gebruiker, zodat de beveiliging per rij blijft gelden.
+- **De gegevens voor de stand per persoon komen uit een functie**, voor alle lijsten dezelfde. De browser zet ze om naar de stand met `personStep`. Zo zeggen het Startpunt, de tab Mensen en Mijn klussen altijd hetzelfde.
+- **Elke functie komt met controles in de test**, voor we hem aan jullie geven.
+
+| Functie | Voor | Stap |
+|---|---|---|
+| `project_overview` | de lijst van projecten met de tellingen | 2.2 |
+| `project_people` | de tab Mensen: per klus de rollen, de dagen, de gegevens voor de stand en het aantal ontbrekende certificaten | 2.8 |
+| `my_jobs` | Mijn klussen, met dezelfde gegevens vanuit de zzp'er | 2.7 |
+| `network_overview` | het netwerk: de stand van de afspraak, delen, de laatste klus | 2.4 |
+| `inquiry_overview` en `inquiry_matrix` | de uitvragen en het raster van antwoorden | 2.14 |
+| `dossier_overview` | het overzicht van dossiers met filters | 2.17 |
+| `start_items` | het Startpunt, een groep per aanroep | 2.17 |
+
+De telling van ontbrekende certificaten in `project_people` volgt de regel uit E4.1: welk certificaat ontbreekt, staat er alleen bij wie heeft geaccepteerd of zijn paspoort deelt.
+
+---
+
+## 6. Wat alleen jullie kunnen doen
+
+Geen van deze punten is een keuze over de bouw. Het zijn handelingen, met de stap waarvoor ze nodig zijn.
+
+| Wat | Voor stap |
+|---|---|
+| Een leeg repo op GitHub | F.1 |
+| Een project in Supabase, in Frankfurt | F.3 |
+| Een account bij een host, en het domein | F.4 |
+| Een account bij een maildienst, en de instellingen van het domein voor mail | V.9 |
+| Kordis als handelsnaam bij de KvK | voor de site live gaat |
+| Het bedrag van het rechtsvermoeden nakijken in de Staatscourant | voor de site live gaat |
+| De aanvraag van de koppeling met de KvK | 0.9. Zonder: het nummer zonder controle |
+| Het betaalde plan van Supabase | voor de pilot. Voor zover wij weten heeft het gratis plan geen dagelijkse reservekopie en gaat een project op het gratis plan na een tijd zonder gebruik op pauze. Kijk dat na bij het aanmaken |
+
+Voor de host en de maildienst doen we bij de stap een voorstel met een naam. Jullie maken alleen het account.
+
+---
+
+## 7. Wat we niet hebben gedaan
+
+- **KORDIS-DATABASE is niet opnieuw van begin tot eind gelezen.** We hebben gezocht op de onderwerpen waar een architect een gat verwacht. Wat we vonden, staat in hoofdstuk 2. Er kan nog iets zitten wat we niet zochten.
+- **De leesfuncties van hoofdstuk 5 bestaan nog niet.** Ze worden per stap geschreven en getest.
+- **De opzet van 3.4** is niet tegen de huidige documentatie van Supabase gelegd. Stap 0.4 en 0.5 bewijzen hem. Werkt het anders, dan passen we alleen die twee stappen aan.
+- **De modules na de kern** zijn niet nagelopen. Dit document gaat over de site en de kern.
+- **De kosten van de diensten** hebben we niet opgezocht.

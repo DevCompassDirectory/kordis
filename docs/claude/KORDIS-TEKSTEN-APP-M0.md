@@ -1,0 +1,486 @@
+# KORDIS-TEKSTEN, deel 2a: de app, fase M0
+
+**Versie:** 1.0 (concept) | **Datum:** 19-12-2026 | **Status:** ter beoordeling
+
+De teksten van de app voor fase M0: wat elke pagina deelt, inloggen en registreren, de linkpagina's als patroon, de uitnodiging, de eerste vier pagina's van Instellingen en de systeempagina's. De teksten van M1, M2 en M3 volgen per fase, in de volgorde van het BOUWPLAN.
+
+De regels uit `claude/KORDIS-TEKSTEN-SITE.md` hoofdstuk 0 gelden hier ook. Daarbij voor de app:
+
+1. **Een titel zegt waar je bent**, in zinsstijl.
+2. **Een melding bij een veld zegt wat er moet gebeuren.** Niet: ongeldige invoer.
+3. **Een lege lijst zegt wat er komt en hoe je begint.**
+4. **Een fout zegt wat er niet lukte**, zonder technische woorden en zonder grap.
+5. **Bestaat niet en mag niet zijn dezelfde tekst.**
+6. **Een werkwoord door de hele handeling**: de knop, de titel van de bevestiging en de melding achteraf.
+
+Tussen accolades staat wat de app invult: `{name}`, `{date}`.
+
+---
+
+## 1. Gedeeld
+
+### Het menu (`app.nav`)
+
+| Sleutel | Tekst |
+|---|---|
+| `app.nav.start` | Startpunt |
+| `app.nav.projects` | Projecten |
+| `app.nav.inquiries` | Uitvragen |
+| `app.nav.dossiers` | Dossiers |
+| `app.nav.network` | Netwerk |
+| `app.nav.passport` | Paspoort |
+| `app.nav.jobs` | Klussen |
+| `app.nav.clients` | Opdrachtgevers |
+| `app.nav.agenda` | Agenda |
+| `app.nav.signing` | Te ondertekenen |
+| `app.nav.notifications` | Meldingen |
+| `app.nav.settings` | Instellingen |
+| `app.nav.collapse` | Menu inklappen |
+| `app.nav.expand` | Menu uitklappen |
+| `app.switcher.label` | Je werkt nu voor |
+| `app.switcher.switch` | Wissel naar {name} |
+
+### Gewone woorden (`common`)
+
+| Sleutel | Tekst |
+|---|---|
+| `common.save` | Opslaan |
+| `common.cancel` | Annuleren |
+| `common.close` | Sluiten |
+| `common.back` | Terug |
+| `common.edit` | Wijzigen |
+| `common.retry` | Probeer het opnieuw |
+| `common.optional` | optioneel |
+| `common.show` | Tonen |
+| `common.hide` | Verbergen |
+| `common.more` | Meer |
+| `common.yes` | Ja |
+| `common.no` | Nee |
+| `common.exVat` | zonder btw |
+| `common.today` | vandaag |
+| `common.since` | sinds {date} |
+| `common.until` | tot {date} |
+
+### Standen (`common.state`)
+
+| Sleutel | Tekst |
+|---|---|
+| `common.state.failed.title` | Dit kon niet worden geladen |
+| `common.state.failed.body` | Het ligt aan ons of aan de verbinding. Wat je had ingevuld is er nog. |
+| `common.state.offline` | Je bent offline. Wat je nu doet, wordt niet opgeslagen. |
+| `common.state.online` | Je bent weer verbonden. |
+| `common.state.sessionExpired` | Je bent uitgelogd omdat je een tijd niets deed. Log opnieuw in, dan kom je terug waar je was. |
+| `common.state.filtered.title` | Niets gevonden met deze filters |
+| `common.state.filtered.reset` | Wis de filters |
+| `common.autosave.saving` | Bezig met opslaan |
+| `common.autosave.saved` | Opgeslagen |
+| `common.autosave.failed` | Opslaan is niet gelukt. Probeer het opnieuw voor je verdergaat. |
+
+### Fouten van een handeling (`common.error`)
+
+| Sleutel | Tekst |
+|---|---|
+| `common.error.generic` | Dat is niet gelukt. Probeer het opnieuw. |
+| `common.error.notFound` | Dit bestaat niet, of je kunt er niet bij. |
+| `common.error.tooMany` | Dat was te vaak achter elkaar. Probeer het over {minutes} minuten opnieuw. |
+| `common.error.cannotHire.cancelled` | Je abonnement is gestopt. Je kunt alles lezen en exporteren, maar niets nieuws maken. |
+| `common.error.cannotHire.pilotEnded` | De pilot is afgelopen. Je kunt alles lezen en exporteren, maar niets nieuws maken. |
+| `common.error.cannotHire.freeUsed` | Je tien gratis dossiers zijn gebruikt. |
+| `common.error.cannotHire.link` | Naar Modules en abonnement |
+| `common.error.file.tooLarge` | Dit bestand is groter dan 10 MB. Kies een kleiner bestand. |
+| `common.error.file.type` | Dit soort bestand kan niet. Kies een pdf, een jpg of een png. |
+
+### Velden (`common.field`)
+
+| Sleutel | Tekst |
+|---|---|
+| `common.field.required` | Vul dit in. |
+| `common.field.email` | Vul een e-mailadres in, zoals naam@bedrijf.nl. |
+| `common.field.password.show` | Toon het wachtwoord |
+| `common.field.password.hide` | Verberg het wachtwoord |
+| `common.field.password.short` | Kies een wachtwoord van minstens twaalf tekens. |
+| `common.field.password.weak` | Dit wachtwoord is makkelijk te raden. Maak het langer of gebruik een zin. |
+| `common.field.password.ok` | Dit wachtwoord is sterk genoeg. |
+
+De minimale lengte van twaalf tekens is ons voorstel. Hij moet gelijk zijn aan de instelling in Supabase.
+
+### De rollen binnen een bedrijf (`common.role`)
+
+| Sleutel | Naam | Wat hij kan |
+|---|---|---|
+| `common.role.owner` | Eigenaar | Alles, ook de instellingen van het bedrijf en het abonnement. |
+| `common.role.planner` | Planner | Projecten maken, mensen inhuren, dossiers afronden en vastleggen. |
+| `common.role.project_lead` | Projectleider | Zijn eigen projecten voorbereiden tot en met de uitkomst. Vastleggen doet een planner of de eigenaar. |
+| `common.role.member` | Medewerker | Zijn eigen agenda en wat hij moet tekenen. |
+
+### Wat er wordt vastgelegd (`common.records`)
+
+| Sleutel | Tekst |
+|---|---|
+| `common.records.title` | Dit leggen we vast |
+| `common.records.name` | je naam |
+| `common.records.email` | je e-mailadres |
+| `common.records.timestamp` | de datum en de tijd |
+| `common.records.ip` | het adres van je verbinding |
+| `common.records.hash` | een kenmerk van het document, zodat te zien is dat het niet is gewijzigd |
+| `common.records.signature` | je handtekening onder de opdrachtbevestiging |
+
+---
+
+## 2. Inloggen (C1)
+
+| Sleutel | Tekst |
+|---|---|
+| `auth.login.title` | Inloggen |
+| `auth.login.email` | E-mailadres |
+| `auth.login.password` | Wachtwoord |
+| `auth.login.submit` | Inloggen |
+| `auth.login.busy` | Bezig met inloggen |
+| `auth.login.forgot` | Wachtwoord vergeten |
+| `auth.login.noAccount.pilot` | Nog geen account? Kordis werkt nu met uitgenodigde bedrijven. Meld je aan als pilot. |
+| `auth.login.noAccount.open` | Nog geen account? Maak er een. |
+| `auth.login.wrong` | Het e-mailadres of het wachtwoord klopt niet. |
+| `auth.login.tooMany` | Te veel pogingen. Probeer het over {minutes} minuten opnieuw. |
+| `auth.login.fromLink` | Log in, dan ga je terug naar de link die je opende. |
+
+---
+
+## 3. Registreren (C2, C3, C4)
+
+### Kiezen (C2)
+
+| Sleutel | Tekst |
+|---|---|
+| `auth.choose.title` | Wat past bij jou? |
+| `auth.choose.lead` | Deze keuze bepaalt hoe Kordis er voor je uitziet. |
+| `auth.choose.company.title` | Bedrijf |
+| `auth.choose.company.body` | Je huurt mensen in. Bijvoorbeeld een productiebedrijf, een podiumbouwer, een verhuurbedrijf, een organisator of een locatie. |
+| `auth.choose.company.1` | Projecten met rollen en mensen |
+| `auth.choose.company.2` | Een dossier per persoon, vastgelegd en getekend |
+| `auth.choose.company.3` | Collega's die meewerken |
+| `auth.choose.company.price` | € 39,50 per maand, zonder btw |
+| `auth.choose.worker.title` | Zzp'er |
+| `auth.choose.worker.body` | Je wordt ingehuurd. |
+| `auth.choose.worker.1` | Je werk-paspoort met certificaten |
+| `auth.choose.worker.2` | Je eigen prijs en voorwaarden |
+| `auth.choose.worker.3` | Je klussen en je dossiers |
+| `auth.choose.worker.price` | Gratis, en dat blijft zo |
+| `auth.choose.crew` | Huur je als zzp'er ook zelf mensen in? Begin als zzp'er. Zelf mensen inhuren zet je later aan in Instellingen. |
+| `auth.choose.hasAccount` | Heb je al een account? Log in. |
+| `auth.choose.pilot.title` | Kordis werkt nu op uitnodiging |
+| `auth.choose.pilot.body` | Tot oktober 2027 werken we met een klein aantal bedrijven. Wil je meedoen, meld je dan aan. |
+
+### Het formulier (C3)
+
+| Sleutel | Tekst |
+|---|---|
+| `auth.register.title.company` | Maak een account voor je bedrijf |
+| `auth.register.title.worker` | Maak je account als zzp'er |
+| `auth.register.switch.company` | Ben je zzp'er? Wissel. |
+| `auth.register.switch.worker` | Huur je mensen in als bedrijf? Wissel. |
+| `auth.register.firstName` | Voornaam |
+| `auth.register.lastName` | Achternaam |
+| `auth.register.email` | E-mailadres |
+| `auth.register.email.locked` | Dit is het adres van je uitnodiging. |
+| `auth.register.password` | Wachtwoord |
+| `auth.register.orgName.company` | Bedrijfsnaam |
+| `auth.register.orgName.worker` | Naam van je onderneming |
+| `auth.register.orgName.worker.hint` | De naam waaronder je bij de KvK staat. |
+| `auth.register.country` | Land van vestiging |
+| `auth.register.country.nl` | Nederland |
+| `auth.register.country.be` | Belgie |
+| `auth.register.country.de` | Duitsland |
+| `auth.register.country.other` | Een ander land |
+| `auth.register.number.kvk` | KvK-nummer |
+| `auth.register.number.kvk.error` | Een KvK-nummer heeft acht cijfers. |
+| `auth.register.number.kbo` | Ondernemingsnummer |
+| `auth.register.number.kbo.error` | Een ondernemingsnummer heeft tien cijfers. |
+| `auth.register.number.ust` | Btw-nummer (USt-IdNr) |
+| `auth.register.number.ust.hint` | Heb je dat niet, vul dan je Steuernummer in. |
+| `auth.register.number.tradeRegister` | Nummer in het Handelsregister |
+| `auth.register.number.tradeRegister.hint` | Alleen als je onderneming daar staat. |
+| `auth.register.number.other` | Registratienummer van je onderneming |
+| `auth.register.sector` | Sector |
+| `auth.register.sector.hint` | Hiermee kiezen we de voorbeelden bij de vragen. Je kunt het later wijzigen. |
+| `auth.register.accept.terms` | Ik ga akkoord met de voorwaarden en heb de privacyverklaring gelezen. |
+| `auth.register.accept.dpa` | Namens {orgName} ga ik akkoord met de verwerkersovereenkomst. |
+| `auth.register.accept.pilot` | Ik ga akkoord met de pilotafspraak. |
+| `auth.register.accept.error` | Zonder dit akkoord kunnen we geen account maken. |
+| `auth.register.submit` | Account maken |
+| `auth.register.busy` | Bezig met aanmaken |
+| `auth.register.failed` | Het account is niet gemaakt. Wat je hebt ingevuld staat er nog, behalve je wachtwoord. Probeer het opnieuw. |
+| `auth.register.foreign` | De vragen van het dossier volgen de Nederlandse regels. Voor een onderneming buiten Nederland kan iets anders gelden. Ga dat zelf na. |
+| `auth.register.invite.expired.title` | Deze uitnodiging is verlopen |
+| `auth.register.invite.expired.body` | Vraag ons om een nieuwe, dan sturen we hem opnieuw. |
+| `auth.register.invite.request` | Vraag een nieuwe uitnodiging |
+
+### E-mail bevestigen (C4)
+
+| Sleutel | Tekst |
+|---|---|
+| `auth.confirm.title` | Bevestig je e-mailadres |
+| `auth.confirm.body` | We hebben een mail gestuurd naar {email}. Open de link in die mail. |
+| `auth.confirm.tip` | Geen mail? Kijk in de map voor ongewenste mail. |
+| `auth.confirm.resend` | Stuur de mail opnieuw |
+| `auth.confirm.resent` | De mail is opnieuw verstuurd. Over {seconds} seconden kan het nog een keer. |
+| `auth.confirm.wrong` | Verkeerd e-mailadres? Terug naar het formulier. |
+| `auth.confirm.done` | Je e-mailadres is bevestigd. |
+| `auth.confirm.expired.title` | Deze link werkt niet meer |
+| `auth.confirm.expired.body` | Hij is verlopen of al gebruikt. Laat een nieuwe sturen. |
+
+Het bericht als het e-mailadres al een account heeft, staat niet op de pagina maar in de mail (deel 3): de pagina toont altijd `auth.confirm.body`.
+
+---
+
+## 4. Wachtwoord vergeten en herstellen (C5, C6)
+
+| Sleutel | Tekst |
+|---|---|
+| `auth.forgot.title` | Wachtwoord vergeten |
+| `auth.forgot.lead` | Vul je e-mailadres in. Je krijgt een link om een nieuw wachtwoord te kiezen. |
+| `auth.forgot.submit` | Stuur de link |
+| `auth.forgot.sent.title` | Kijk in je mail |
+| `auth.forgot.sent.body` | Als dit adres een account heeft, is er een mail onderweg met een link. De link is een uur geldig. |
+| `auth.forgot.tooMany` | Je hebt net al een link gevraagd. Probeer het over {minutes} minuten opnieuw. |
+| `auth.forgot.back` | Terug naar inloggen |
+| `auth.reset.title` | Kies een nieuw wachtwoord |
+| `auth.reset.password` | Nieuw wachtwoord |
+| `auth.reset.submit` | Wachtwoord opslaan |
+| `auth.reset.done` | Je wachtwoord is gewijzigd. Op andere apparaten ben je uitgelogd. |
+| `auth.reset.expired.title` | Deze link werkt niet meer |
+| `auth.reset.expired.body` | Hij is verlopen of al gebruikt. Vraag een nieuwe aan. |
+| `auth.reset.expired.again` | Vraag een nieuwe link |
+
+De geldigheid van een uur is ons voorstel en moet gelijk zijn aan de instelling in Supabase.
+
+---
+
+## 5. De linkpagina's, het patroon (D00)
+
+| Sleutel | Tekst |
+|---|---|
+| `link.footer.what` | Kordis legt vast wat opdrachtgevers en zzp'ers met elkaar afspreken. Voor zzp'ers is het gratis. |
+| `link.footer.workers` | Wat is Kordis voor zzp'ers? |
+| `link.footer.privacy` | Privacyverklaring |
+| `link.validUntil` | Deze link is geldig tot {date}. |
+| `link.expired.title` | Deze link is verlopen |
+| `link.expired.body` | {sender} stuurde je deze link. Vraag een nieuwe aan, dan krijgt {sender} een bericht. |
+| `link.expired.request` | Vraag een nieuwe link |
+| `link.expired.requested` | Je verzoek is verstuurd. Je krijgt een mail zodra er een nieuwe link is. |
+| `link.invalid.title` | Deze link werkt niet |
+| `link.invalid.body` | Hij is verlopen of klopt niet. Open de link uit je laatste mail, of vraag de afzender om een nieuwe. |
+| `link.used.title` | Deze link is al gebruikt |
+| `link.used.body` | Op {date} is hiermee {what}. |
+| `link.used.toApp` | Bekijk het in Kordis |
+| `link.revoked.title` | Deze link is ingetrokken |
+| `link.revoked.body` | {sender} heeft hem ingetrokken. |
+| `link.blocked.title` | Deze link is geblokkeerd |
+| `link.blocked.body` | Er zijn te veel pogingen gedaan. De afzender kan je een nieuwe sturen. |
+| `link.otherAccount.title` | Je bent ingelogd met een ander account |
+| `link.otherAccount.body` | Deze link is voor {intendedFor}. Je bent nu ingelogd als {signedInAs}. |
+| `link.otherAccount.switch` | Log uit en ga verder als {intendedFor} |
+| `link.account.title` | Maak eerst een account |
+| `link.account.reason.accept` | Om te accepteren heb je een account nodig. Het kost niets. |
+| `link.account.reason.propose` | Om iets anders voor te stellen heb je een account nodig. Het kost niets. |
+| `link.account.reason.answer` | Om te antwoorden heb je een account nodig. Het kost niets. |
+| `link.account.email` | Je e-mailadres is {email}. |
+| `link.account.submit` | Maak een account en ga verder |
+| `link.account.hasAccount` | Heb je al een account? Log in. |
+
+`link.invalid` zegt hetzelfde bij een link die niet bestaat en een link die is verlopen zonder dat we de afzender mogen noemen.
+
+---
+
+## 6. Uitnodiging accepteren (D1)
+
+### Voor een collega
+
+| Sleutel | Tekst |
+|---|---|
+| `invite.member.title` | {inviter} nodigt je uit bij {orgName} |
+| `invite.member.role` | Je wordt {role}. |
+| `invite.member.accept` | Accepteren |
+| `invite.member.decline` | Dit is niet voor mij |
+| `invite.member.declined` | De uitnodiging is ingetrokken. {inviter} krijgt een bericht. |
+| `invite.member.secondOrg` | Je hebt al een account. Na het accepteren werk je voor twee ondernemingen en kies je in Kordis voor welke. |
+| `invite.member.ownBusiness` | Je eigen paspoort en je eigen klussen blijven van jou. {orgName} ziet ze niet. |
+
+### Voor een pilotbedrijf
+
+| Sleutel | Tekst |
+|---|---|
+| `invite.pilot.title` | Welkom bij de pilot van Kordis |
+| `invite.pilot.1` | Je gebruikt Kordis voor je echte klussen, tot oktober 2027. |
+| `invite.pilot.2` | Het kost in die tijd niets. |
+| `invite.pilot.3` | Je vertelt ons wat werkt en wat niet. |
+| `invite.pilot.submit` | Maak je account |
+
+---
+
+## 7. Instellingen
+
+### Het menu (`settings.nav`)
+
+| Sleutel | Tekst |
+|---|---|
+| `settings.nav.account` | Account |
+| `settings.nav.org` | Onderneming |
+| `settings.nav.team` | Team en rollen |
+| `settings.nav.roles` | Onze rollen |
+| `settings.nav.modules` | Modules en abonnement |
+| `settings.nav.notifications` | Meldingen |
+| `settings.nav.agenda` | Agenda koppelen |
+| `settings.nav.privacy` | Gegevens en privacy |
+
+### Account (H1)
+
+| Sleutel | Tekst |
+|---|---|
+| `settings.account.title` | Account |
+| `settings.account.name` | Naam |
+| `settings.account.name.note` | Een nieuwe naam verandert geen document dat je al hebt getekend. |
+| `settings.account.email` | E-mailadres |
+| `settings.account.email.change` | E-mailadres wijzigen |
+| `settings.account.email.new` | Nieuw e-mailadres |
+| `settings.account.email.password` | Je wachtwoord |
+| `settings.account.email.pending` | {email} is nog niet bevestigd. Open de link in de mail die we daarheen stuurden. |
+| `settings.account.email.resend` | Stuur de mail opnieuw |
+| `settings.account.email.cancel` | Wijziging annuleren |
+| `settings.account.password` | Wachtwoord |
+| `settings.account.password.change` | Wachtwoord wijzigen |
+| `settings.account.password.current` | Huidig wachtwoord |
+| `settings.account.password.new` | Nieuw wachtwoord |
+| `settings.account.password.done` | Je wachtwoord is gewijzigd. Op andere apparaten ben je uitgelogd. |
+| `settings.account.phone` | Telefoonnummer |
+| `settings.account.phone.worker` | De bedrijven in je netwerk zien dit nummer. Verder niemand. |
+| `settings.account.language` | Taal |
+| `settings.account.theme` | Weergave |
+| `settings.account.theme.light` | Licht |
+| `settings.account.theme.dark` | Donker |
+| `settings.account.theme.system` | Zoals mijn apparaat |
+| `settings.account.orgs` | Mijn ondernemingen |
+| `settings.account.logout` | Uitloggen |
+| `settings.account.logoutAll` | Uitloggen op alle apparaten |
+
+### Onderneming (H2)
+
+| Sleutel | Tekst |
+|---|---|
+| `settings.org.title` | Onderneming |
+| `settings.org.lead` | Zo staat je onderneming in documenten en bij anderen. |
+| `settings.org.name` | Naam |
+| `settings.org.tradeName` | Handelsnaam |
+| `settings.org.tradeName.hint` | Alleen als die anders is dan de naam. |
+| `settings.org.name.note` | Getekende documenten en vastgelegde dossiers houden de oude naam. |
+| `settings.org.verified` | Gecontroleerd op {date} |
+| `settings.org.unverified` | Nog niet gecontroleerd |
+| `settings.org.verify` | Controleren bij de KvK |
+| `settings.org.verify.notFound` | Dit nummer staat niet bij de KvK. Kijk of het klopt. |
+| `settings.org.verify.unavailable` | De KvK is nu niet bereikbaar. Je kunt gewoon verder, we proberen het later opnieuw. |
+| `settings.org.verify.daily` | Controleren kan een keer per dag. |
+| `settings.org.verify.adopt` | Neem de naam en het adres over zoals ze bij de KvK staan |
+| `settings.org.country.change` | Land of nummer wijzigen |
+| `settings.org.country.note` | Na het wijzigen begint de controle opnieuw. |
+| `settings.org.vat` | Btw-nummer |
+| `settings.org.address` | Adres |
+| `settings.org.contact` | Contact voor zaken |
+| `settings.org.signer` | Wie tekent namens de onderneming |
+| `settings.org.signer.hint` | Deze naam en functie komen onder documenten. |
+| `settings.org.insurance.worker` | Je verzekeringen staan in je paspoort. |
+| `settings.org.card` | Zo zien anderen je onderneming |
+| `settings.org.readonly` | Alleen de eigenaar kan dit wijzigen. |
+| `settings.org.missing` | Voor de opdrachtbevestiging ontbreekt nog: {fields}. |
+
+### Team en rollen (H3)
+
+| Sleutel | Tekst |
+|---|---|
+| `settings.team.title` | Team en rollen |
+| `settings.team.invite` | Collega uitnodigen |
+| `settings.team.invite.email` | E-mailadres van je collega |
+| `settings.team.invite.role` | Rol |
+| `settings.team.invite.submit` | Uitnodiging versturen |
+| `settings.team.invite.sent` | De uitnodiging is verstuurd naar {email}. |
+| `settings.team.lastSeen` | Laatst ingelogd op {date} |
+| `settings.team.neverSeen` | Nog niet ingelogd |
+| `settings.team.open` | Open uitnodigingen |
+| `settings.team.open.resend` | Opnieuw sturen |
+| `settings.team.open.revoke` | Intrekken |
+| `settings.team.rights` | Wat een rol mag |
+| `settings.team.roleChanged` | {name} is nu {role}. |
+| `settings.team.remove` | Toegang intrekken |
+| `settings.team.remove.title` | Toegang van {name} intrekken |
+| `settings.team.remove.body` | {name} kan niet meer bij {orgName}. Wat {name} heeft gedaan, blijft staan met zijn naam. |
+| `settings.team.remove.done` | De toegang van {name} is ingetrokken. |
+| `settings.team.transfer` | Eigenaarschap overdragen |
+| `settings.team.transfer.title` | Eigenaarschap overdragen aan {name} |
+| `settings.team.transfer.body` | {name} wordt eigenaar van {orgName}. Jij wordt planner. Je kunt dit daarna niet zelf terugdraaien. |
+| `settings.team.transfer.password` | Je wachtwoord |
+| `settings.team.transfer.done` | {name} is nu eigenaar. |
+| `settings.team.empty.title` | Je werkt alleen |
+| `settings.team.empty.body` | Dat werkt prima. Een collega is handig als iemand anders ook projecten maakt of mensen inhuurt. |
+| `settings.team.empty.worker` | Een collega is iemand die meewerkt in je administratie. Niet iemand die je inhuurt. |
+| `settings.team.leadNoProject` | {name} ziet nog niets. Een projectleider ziet alleen de projecten waar hij leider van is. |
+
+### Modules en abonnement (H4)
+
+| Sleutel | Tekst |
+|---|---|
+| `settings.modules.title` | Modules en abonnement |
+| `settings.modules.have` | Wat je hebt |
+| `settings.modules.core` | Mensen en dossiers |
+| `settings.modules.pilot.title` | Je doet mee aan de pilot |
+| `settings.modules.pilot.body` | Tot {date} kost Kordis niets. Daarna is het € 39,50 per maand, zonder btw. Er gaat niets vanzelf over in een abonnement. We nemen voor die datum contact met je op. |
+| `settings.modules.worker.free.title` | Je account is gratis |
+| `settings.modules.worker.free.body` | En dat blijft zo. Je paspoort, je voorwaarden, je klussen en ondertekenen kosten niets. |
+| `settings.modules.hire.title` | Zelf mensen inhuren |
+| `settings.modules.hire.body` | Voor als je een klus aanneemt en je eigen mensen meebrengt. Je bent dan hun opdrachtgever en maakt voor ieder een dossier. De eerste tien dossiers zijn gratis, daarna € 39,50 per maand. |
+| `settings.modules.hire.enable` | Aanzetten |
+| `settings.modules.hire.confirm.title` | Zelf mensen inhuren aanzetten |
+| `settings.modules.hire.confirm.body` | Projecten, Dossiers en Netwerk komen in je menu. Je legt dan gegevens van anderen vast. Daarom ga je akkoord met de verwerkersovereenkomst. |
+| `settings.modules.hire.confirm.accept` | Ik ga akkoord met de verwerkersovereenkomst. |
+| `settings.modules.hire.done` | Zelf mensen inhuren staat aan. |
+| `settings.modules.hire.left` | Je hebt nog {count} gratis dossiers. |
+| `settings.modules.hire.leftLow` | Je hebt nog {count} gratis dossiers. Daarna is het € 39,50 per maand. |
+| `settings.modules.hire.leftNone` | Je tien gratis dossiers zijn gebruikt. |
+| `settings.modules.hire.disable` | Uitzetten |
+| `settings.modules.hire.disable.blocked` | Dit kan niet zolang er klussen lopen waar jij opdrachtgever bent. |
+| `settings.modules.hire.disable.note` | Je projecten en dossiers blijven te lezen. |
+| `settings.modules.ended.title` | Je kunt alles lezen en exporteren |
+| `settings.modules.ended.body` | Iets nieuws maken kan niet meer. |
+
+De teksten voor betalen, facturen en opzeggen komen aan het einde van de pilot, met de bouw van het betalen.
+
+---
+
+## 8. Systeempagina's (I1, I2, I3)
+
+| Sleutel | Tekst |
+|---|---|
+| `system.notFound.title` | Deze pagina bestaat niet |
+| `system.notFound.body` | Het adres klopt niet, of de pagina is verplaatst. |
+| `system.notFound.home` | Naar Home |
+| `system.notFound.start` | Naar je startpunt |
+| `system.notFound.contact` | Contact |
+| `system.forbidden.title` | Hier kun je niet bij |
+| `system.forbidden.role` | Dit is voor de eigenaar van {orgName}. Dat is {ownerName}. |
+| `system.forbidden.otherOrg` | Deze pagina hoort bij {orgName}. Je werkt nu voor {activeOrgName}. |
+| `system.forbidden.otherOrg.switch` | Wissel naar {orgName} |
+| `system.forbidden.hiring` | Dit hoort bij Zelf mensen inhuren. Dat zet je aan in Modules en abonnement. |
+| `system.forbidden.module` | Dit hoort bij {moduleName}, en die staat niet aan. |
+| `system.error.title` | Er ging iets mis |
+| `system.error.body.saved` | Dit ligt aan ons. Wat je had ingevuld is bewaard. |
+| `system.error.body.unsure` | Dit ligt aan ons. Wat je het laatst deed, is mogelijk niet opgeslagen. |
+| `system.error.reference` | Kenmerk: {reference}. Geef dit door als je contact opneemt. |
+
+---
+
+## 9. Na te lopen
+
+1. **De lengte van een wachtwoord en de geldigheid van de herstellink** zijn ons voorstel. Ze moeten gelijk zijn aan de instellingen in Supabase, die we bij stap 0.4 zetten.
+2. **De namen van de rollen** (Eigenaar, Planner, Projectleider, Medewerker) komen uit de paginadocumenten. De zinnen erbij moeten kloppen met de tabel in `paginas/E00`.
+3. **Na het overdragen wordt de oude eigenaar planner.** Dat is een keuze uit DATABASE 2.1 en staat in de bevestiging.
+4. **De tekst bij een buitenlandse onderneming** (`auth.register.foreign`) gaat mee naar de jurist.
+5. **De pilotafspraak** waar het vinkje naar verwijst, bestaat nog niet als tekst.
+
+*Volgend deel: de teksten van M1, het werk-paspoort.*

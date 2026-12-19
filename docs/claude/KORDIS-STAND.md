@@ -1,0 +1,153 @@
+# KORDIS-STAND
+
+**Datum:** 19-12-2026, einde van de dag | **Doel:** overdracht naar een volgend gesprek
+
+Dit document zegt waar we staan, wat er is besloten en wat de volgende stappen zijn. Wie een nieuw gesprek begint, leest eerst dit, daarna `paginas/00-leeswijzer.md` en `paginas/01-open-punten.md`.
+
+---
+
+## 0. De bouw
+
+| Stap | Stand |
+|---|---|
+| F.1 | gebouwd op 19-12. `npm run check` is groen (18 tests). `/` is vooraf gebouwd, `/start` laadt via `__spa-fallback.html`, allebei geopend in de browser. Wacht op nakijken door Pascal. De versies en keuzes staan in ARCHITECTUUR 3.11 |
+| Volgende | F.2: de registers (routes, labels, rechten) en de opzet van i18next |
+
+## 1. Waar we staan
+
+De voorbereiding loopt in deze volgorde: flows, pagina's, componenten, bouwplan, teksten, en dan bouwen. Januari en februari 2027 zijn de bouwmaanden. **De voorbereiding moet voor 1 januari 2027 klaar zijn.**
+
+**De code begint bij F.1** (hoofdstuk 0). De voorfase van de site, stap V.1 tot en met V.4, is op 19-12 weggegooid omdat hij niet goed was. Alles wordt opnieuw gebouwd, ook het skelet van het project. Waar een paginadocument zegt dat een pagina al is gebouwd en moet worden aangepast, geldt: hij wordt nieuw gebouwd.
+
+| Document | Versie | Stand |
+|---|---|---|
+| KORDIS-FLOWS | 0.12 | 91 flows. Bijgewerkt op 19-12 met de besluiten van die dag |
+| KORDIS-PAGINALIJST | 0.12 | 145 pagina's en 20 tabs. Bijgewerkt op 19-12: het blog erbij, A2, A13, D1 |
+| KORDIS-MASTERPLAN | 3.2 | 3.1 is goed bevonden op 19-12. In 3.2 zijn de besluiten uit de paginadocumenten verwerkt |
+| KORDIS-DOSSIER | 0.4 | 0.3 is **gelezen en goed bevonden op 19-12**. In 0.4 staan de voorstellen als besluit, met de toeslag als bedrag. De vragen zelf zijn niet gewijzigd |
+| KORDIS-DATABASE | 2.1 | concept. De veertien aanvullingen zijn verwerkt op 19-12. Alle SQL is opnieuw uitgevoerd op PostgreSQL 16 en getest met 206 controles als zeven personen. De test staat in `claude/KORDIS-DATABASE-TEST.sql` |
+| De paginadocumenten | concept | **compleet voor de site en de kern**, in de map `paginas/`, en alle vragen zijn op 19-12 doorgelopen |
+| KORDIS-DESIGN | | blijft. De serif voor koppen is afgewezen |
+| KORDIS-PAGES | | vervallen, vervangen door de paginalijst en de paginadocumenten |
+| KORDIS-COMPONENTS | 2.0 | concept van 19-12, in `claude/KORDIS-COMPONENTS.md`. Helemaal nieuw, zonder bestaande code. De oude 1.2 (`claude/KORDIS-COMPONENTS-v01.md`) is archief |
+| KORDIS-BOUWPLAN | 2.1 | in `claude/KORDIS-BOUWPLAN.md`. Zonder uren en kalender: het zegt de volgorde en wanneer een stap af is. Hoofdstuk 2 heeft de tien keuzes die vooraf vaststaan. Het oude KORDIS-BOUWPLAN is archief. Besloten op 19-12: geen Docker, een project in Supabase waarop we bouwen, en bij livegang een tweede project |
+| KORDIS-ARCHITECTUUR | 1.0 | in `claude/KORDIS-ARCHITECTUUR.md`. De controle voor de bouw van 19-12: negen gaten gevonden en gedicht, en de besluiten die anders bij het bouwen een vraag worden. Bevat de migratie `0005_additions` (getest, 64 tabellen) en de lijst van leesfuncties die per stap worden gebouwd. Gaat voor op oudere documenten over de onderwerpen die erin staan. Besloten: groen en oranje alleen bij de uitkomst van een dossier |
+| KORDIS-DESIGN-SITE | 1.0 | in `claude/KORDIS-DESIGN-SITE.md`. Het ontwerp van de site, goedgekeurd op 19-12 aan de hand van het voorbeeld Kordis home. Een keuze staat open: de kleur van Compleet en Wacht op (hoofdstuk 9) |
+| KORDIS-TEKSTEN | deel 1 en 2a | deel 1, de site, staat als concept in `claude/KORDIS-TEKSTEN-SITE.md`. Deel 2a, de app voor fase M0, in `claude/KORDIS-TEKSTEN-APP-M0.md`. Deel 2b, fase M1, in `claude/KORDIS-TEKSTEN-APP-M1.md`. Fase M2 in drie delen: `claude/KORDIS-TEKSTEN-APP-M2A.md` (project, rollen, netwerk, afspraken, inhuren), `-M2B.md` (klus, afronden, dossier, tekenen, uitvraag) en `-M2C.md` (documenten, buitenland, historie, keten, Startpunt, dossiers, privacy). Fase M3 in `claude/KORDIS-TEKSTEN-APP-M3.md`. Deel 3, de mails, in `claude/KORDIS-TEKSTEN-MAILS.md`. Alles concept van 19-12. De losse teksten: vijf berichten voor het blog in `claude/KORDIS-BLOG-BERICHTEN.md` en vijf artikelen voor Leren in `claude/KORDIS-LEREN-ARTIKELEN.md`, beide met een lijst van wat voor livegang bij de bron moet worden nagelopen. De juridische pagina's staan als opzet voor de pilot in `claude/KORDIS-JURIDISCH.md`, met de gegevens van de onderneming, de pilotafspraak en een lijst van wat nog moet worden ingevuld en wat naar de jurist gaat. Daarmee zijn alle teksten er als concept. De oude teksten zijn archief. **Let op:** het rechtsvermoeden is wet en geldt sinds 31-12-2026. De Rijksoverheid noemt € 39 per uur. De regeling zelf is niet gelezen. De melding bij de prijs wachtte op dit bedrag |
+| Oude PLANVENT-documenten, MASTERPLAN-V1, de dubbele TEKSTEN | | archief |
+
+### De paginadocumenten
+
+Een document per pagina, met een vaste opbouw: functie, hoe je er komt, wat erop staat, wat je kunt doen, standen, gegevens, wie wat mag, wat verder belangrijk is, open punten en klaar wanneer. Letterlijke teksten staan er niet in.
+
+| Groep | Wat | Documenten |
+|---|---|---|
+| Algemeen | de opbouw en de regels voor elke pagina, en de besluiten | `00-leeswijzer.md`, `01-open-punten.md` |
+| A en B | de site die in de pilot live gaat, met de juridische pagina's | A01, A02, A03, A04, A08 tot en met A13, A16, A17, A22-A23, B01 tot en met B05 |
+| C | account en toegang | C01 tot en met C08 |
+| D | pagina's via een link | D00 (het patroon), D01 tot en met D05 |
+| E | het bedrijf | E00 (rechten en patronen), E01 tot en met E15, met zes documenten voor de tabs van het project |
+| F | de zzp'er | F01 tot en met F09 |
+| G, H, I | voor iedereen, instellingen, foutpagina's | G01 tot en met G03, H01 tot en met H08, I01-I03 |
+
+Nog niet uitgewerkt: de sitepagina's van de andere modules (A5 tot en met A7, A14, A15, A18 tot en met A21) en de pagina's van de modules, het platform en ons beheer (groep J tot en met T). Die volgen bij de module.
+
+Er is een voorbeeld van de homepagina gemaakt als artifact, Kordis home, voorbeeld. Het volgt `paginas/A01-home.md` en de kleuren van KORDIS-DESIGN. De teksten erin zijn voorbeeldteksten.
+
+**Let op bij het lezen van een paginadocument:** waar onder Open punten nog een vraag of voorstel staat, geldt wat in `paginas/01-open-punten.md` hoofdstuk 5 is besloten. De voorstellen voor het bedrijf en de pilot zijn in een keer aangenomen en staan niet allemaal in het document van de pagina zelf verwerkt.
+
+---
+
+## 2. Wat er is besloten
+
+### Op 17-12
+
+De volledige tekst staat in KORDIS-FLOWS hoofdstuk 7.
+
+1. **De visie is de one stop shop voor evenementen.** Naast de kern zijn er zeven modules: Planning, Uren en facturatie, Materiaal, Evenement, Accreditatie, Ticketing, Verhuur en offertes.
+2. **Niets staat op later.** Alles wordt uitgewerkt, ook de modules.
+3. **De site vertelt alleen over wat er is of waar we aan bouwen.** Op 19-12 bijgesteld voor de pagina Functies, zie besluit 21.
+4. **Ticketing is een koppeling.** Kordis verkoopt geen kaarten en er loopt geen geld via Kordis.
+5. **Twee startpunten: zzp'er en bedrijf.** Een zzp'er kan zelf mensen gaan inhuren voor het kernbedrag. Verhuren, organiseren en crew leveren zijn opties van wie inhuurt.
+6. **Rollen zijn van het bedrijf.** Eigen naam, eigen vereiste certificaten. Wij onderhouden alleen de lijst met soorten certificaten en geven voorbeeldrollen mee.
+7. **Afspraken staan los van de rol.** Een klus heeft een prijs en voorwaarden, en daarnaast een of meer rollen.
+8. **Het begint met kennismaken.** De zzp'er biedt zijn eigen voorwaarden aan, de vaste afspraak wordt een keer getekend. Daarna stuurt het bedrijf een uitvraag en kiest de zzp'er.
+9. **De hoofdflow van inhuren:** eerst het project met de rollen, dan de mensen. Elf vragen per rol, twee per persoon. Vastleggen komt voor het tekenen.
+10. **Uitvraag is het woord voor mensen, offerteaanvraag voor leveranciers.**
+11. **Geen plafond.** De kern kost 39,50 euro en elke module 25 euro.
+12. **Na opzeggen blijven dossiers gratis leesbaar en te exporteren.**
+13. **De kern lanceert in het voorjaar van 2027**, streefdatum april.
+14. **Beoordelingen blijven in Planning.**
+
+Ook bevestigd: crew leveren hoort bij Planning, Ticketing kost 25 euro zonder bedrag per kaart, en de aparte navigatie voor crew-leveranciers vervalt.
+
+### Op 19-12, over de planning en de onderneming
+
+15. **Januari en februari 2027 zijn de bouwmaanden**, met volledige tijd.
+16. **Besloten pilot van zes maanden**, april tot oktober 2027, met vijf tot tien uitgenodigde bedrijven die niet betalen. De registratie blijft dicht.
+17. **Betalen, open registratie en het consult met de jurist volgen in oktober 2027.** Voor de pilot zijn wel nodig: privacyverklaring, verwerkersovereenkomst, een pilotafspraak en het Impressum.
+18. **Kordis loopt voorlopig via Meers EventSupport**, met Kordis als extra handelsnaam.
+
+### Op 19-12, bij de paginadocumenten
+
+De volledige lijst, 56 punten, staat in `paginas/01-open-punten.md` hoofdstuk 5. De besluiten die andere documenten raken:
+
+19. **KORDIS-DOSSIER 0.3 is goed bevonden**, met de soorten certificaten, de voorbeeldrollen, vraag 7, 8 en 9 altijd open bij het afronden, en de uitvragen bij vraag 13.
+20. **Er komt een blog, Backstage**, op `/blog`, met categorieen en een nieuwsbrief. Nieuwe pagina's A22 en A23.
+21. **Functies wordt een tijdlijn met alle modules**, elk met de losse functies eronder en een stand: Beschikbaar in de pilot, Hier werken we aan, Volgende stap, Komt later. De eerste twee uitgebreide pagina's zijn Mensen en dossiers en Planning. Dit stelt besluit 3 bij. De rest van de site gaat over wat er is. Nergens een datum, geen prijs voor wat niet te koop is.
+22. **De pagina voor wie zelf inhuurt heet Met een eigen ploeg**, op `/eigen-ploeg`.
+23. **We meten bezoek met cookies**, met een melding vanaf de eerste dag, met Matomo Cloud.
+24. **Het land van vestiging bepaalt welk registratienummer we vragen.** Een Belgische of Duitse onderneming kan meedoen. Het dossier zegt dan dat het kader Nederlands is.
+25. **Eerst een account, dan handelen.** Zien kan zonder account. Accepteren, een ander voorstel doen en een uitvraag beantwoorden vragen een account. Afwijzen en tekenen niet.
+26. **De pilotcode vervalt.** De uitnodiging is de code. Een pilotbedrijf bevestigt wel zijn e-mailadres.
+27. **Een toeslag is een percentage of een vast bedrag.** Een zzp'er kan meer sets voorwaarden hebben.
+28. **Beschikbaarheid gaat op uren**, met een grens die de zzp'er zelf instelt. Hij bepaalt ook hoe lang hij dagen vasthoudt na een uitvraag, standaard veertien dagen.
+29. **Geen knop Alles bevestigen bij het afronden.** De planner bevestigt per vraag. Dit is de keuze die de planner het meeste werk kost, en we leggen hem voor aan de pilotbedrijven en de jurist.
+30. **De snelle route vervalt na zes maanden zonder klus.** Dit sluit open keuze 7 uit FLOWS.
+31. **Geen starttarief bij het inhuren.** KORDIS-PAGES toonde dat. Kordis stelt nooit een prijs voor, en wijst bij een uitvraag niemand toe.
+32. **Op 1 oktober 2027 loopt het recht van een pilotbedrijf af**, zonder stilzwijgende overgang naar betalen.
+
+---
+
+## 3. Wat nog open staat
+
+Niets wat de volgende stap tegenhoudt. De lijst staat in `paginas/01-open-punten.md`:
+
+- **Hoofdstuk 1:** vijf kleine punten, waaronder de functies op de tijdlijn nalopen op de woorden van de sector, en de tekst en foto voor Wie erachter zit.
+- **Hoofdstuk 2:** elf punten voor de jurist in oktober 2027.
+- **Hoofdstuk 3:** zes dingen die van buiten moeten komen, waaronder het officiele bedrag van het rechtsvermoeden, Kordis als handelsnaam bij de KvK en de regio van de database.
+
+Uit eerdere documenten staat nog open:
+
+- **Of Verhuur ook Materiaal vraagt, en Accreditatie en Ticketing ook Evenement** (MASTERPLAN 11.1).
+- **Open keuzes 4, 5, 8, 14, 15 en 18 in KORDIS-FLOWS hoofdstuk 7.** Ze gaan over de modules, behalve 18 (meer rollen in een dossier), die naar de jurist gaat.
+- **De markt voor accreditatie, ticketkoppelingen en verhuur** is niet onderzocht, en de flows van de modules zijn nog niet door jullie naast de praktijk gelegd.
+
+Twee dingen die niet kunnen wachten tot de jurist in oktober: de pilotversie van de verwerkersovereenkomst en van de voorwaarden. Wij maken een opzet, jullie lezen hem, voor april.
+
+---
+
+## 4. Welke documenten achterlopen
+
+| Document | Wat er moet veranderen |
+|---|---|
+| KORDIS-DATABASE | niets meer: 2.1 is klaar. Drie keuzes die wij daarbij maakten staan onderaan het document, onder Van jullie, nieuw in 2.1 |
+| PAGINALIJST, MASTERPLAN, FLOWS en DOSSIER | niets meer: bijgewerkt op 19-12. Het maandbedrag van Matomo Cloud staat nog niet in het MASTERPLAN. Dat zoeken we op bij het aanmaken van het account |
+| KORDIS-DESIGN | de nieuwe statuswoorden in 7.2: de standen per persoon uit `paginas/E00-bedrijf-rechten-en-patronen.md` en de vier standen van de tijdlijn |
+| De paginadocumenten | waar een paginadocument nog `kvk_number`, `verify-kvk` of een functie met alleen een token noemt, geldt DATABASE 2.1. `paginas/H02-onderneming.md` is al bijgewerkt. De oude KORDIS-BOUWPLAN noemt `verify-kvk` nog en wordt toch opnieuw gemaakt |
+
+Waar deze documenten afwijken van de paginadocumenten en van `paginas/01-open-punten.md`, gelden de laatste.
+
+---
+
+## 5. De volgende stappen
+
+1. **KORDIS-DATABASE naar 2.1.** Gedaan op 19-12. De veertien aanvullingen zijn verwerkt, de SQL is opnieuw uitgevoerd en de test heeft nu 206 controles. Wat er is veranderd staat bovenaan KORDIS-DATABASE.
+2. **PAGINALIJST, MASTERPLAN, FLOWS en DOSSIER bijwerken.** Gedaan op 19-12: PAGINALIJST 0.12, MASTERPLAN 3.2, FLOWS 0.12 en DOSSIER 0.4.
+3. **KORDIS-COMPONENTS opnieuw.** Gedaan op 19-12 als concept 2.0. Zes keuzes die wij daarbij maakten en wat nog in DESIGN moet, staan in hoofdstuk 11 van dat document. Niet elk paginadocument is regel voor regel gelezen: dat gebeurt bij het BOUWPLAN.
+4. **KORDIS-BOUWPLAN opnieuw.** Gedaan op 19-12 als 2.1. Besloten op 19-12: het plan stuurt niet op tijd maar op volgorde, het belangrijkste eerst. De volgorde is fundament, de hele site, M0, M1, M2, M3, naar de pilot.
+5. **Het ontwerp van de site.** Gedaan op 19-12: het voorbeeld Kordis home is goedgekeurd, met een blok over Planning en de andere modules erbij, en vastgelegd in `claude/KORDIS-DESIGN-SITE.md`. `paginas/A01-home.md` is bijgewerkt.
+5a. **KORDIS-TEKSTEN opnieuw.** Deel 1, de site, is gedaan op 19-12 als concept. Daarna deel 2 de app, deel 3 de mails, en de losse teksten in `content/`.
+6. **Bouwen**, te beginnen met de publieke pagina's in week 1 van januari.
+
+Stap 1 tot en met 5 moeten voor 1 januari 2027 klaar zijn.

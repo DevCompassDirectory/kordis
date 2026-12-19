@@ -1,0 +1,515 @@
+# KORDIS-TEKSTEN, deel 1: de site
+
+**Versie:** 1.0 (concept) | **Datum:** 19-12-2026 | **Status:** ter beoordeling
+
+De teksten van de publieke site, per pagina. Dit is deel 1. Deel 2 wordt de app, deel 3 de mails. De artikelen van Leren, de berichten van het blog en de juridische teksten zijn losse bestanden in `content/` en staan hier niet in.
+
+De oude `KORDIS-TEKSTEN.md` en `claude/KORDIS-TEKSTEN.md` zijn archief: ze vertellen het verhaal van voor 17-12.
+
+Elke tekst heeft een sleutel. De sleutel is de plek in het vertaalbestand: `site.home.hero.title` staat in de naamruimte `site`.
+
+---
+
+## 0. Regels
+
+1. **Je en jij.** Wij voor Kordis. Geen u.
+2. **De woorden van de sector.** Klus, project, crew, opbouw, ploeg. Niet boeking, entiteit of gebruiker.
+3. **Deze woorden staan nergens** (DESIGN 8.1): goedgekeurd, afgekeurd, gecertificeerd, gegarandeerd, risicovrij, veilig, illegaal, schijnzelfstandig, conform de Belastingdienst. Ook niet in een samenstelling.
+4. **Kordis legt vast en beoordeelt niet.** Geen zin belooft een uitkomst bij een controle.
+5. **Geen datum bij wat er nog niet is.** De enige datum op de site is oktober 2027, het einde van de pilot.
+6. **Geen prijs bij wat niet te koop is**, en geen bedrag voor het rechtsvermoeden tot het officieel is.
+7. **Een feit over regels heeft een bron en een controledatum.** Waar die nog ontbreken, staat dat in hoofdstuk 12.
+8. **Een knop zegt wat er gebeurt.** Geen Verzenden, geen Klik hier.
+9. **Geen streepjes als leesteken en geen uitroeptekens.**
+
+---
+
+## 1. Gedeeld
+
+### De kop
+
+| Sleutel | Tekst |
+|---|---|
+| `site.nav.features` | Functies |
+| `site.nav.audience` | Voor wie |
+| `site.nav.audience.companies` | Voor bedrijven |
+| `site.nav.audience.workers` | Voor zzp'ers |
+| `site.nav.audience.crew` | Met een eigen ploeg |
+| `site.nav.pricing` | Prijzen |
+| `site.nav.learn` | Leren |
+| `site.nav.blog` | Backstage |
+| `site.nav.faq` | Veelgestelde vragen |
+| `site.nav.contact` | Contact |
+| `site.nav.login` | Inloggen |
+| `site.nav.menu` | Menu |
+| `site.nav.theme` | Wissel tussen licht en donker |
+
+### De primaire actie
+
+| Sleutel | Tekst |
+|---|---|
+| `site.cta.pilot` | Meld je aan als pilot |
+| `site.cta.open` | Maak een account |
+| `site.cta.how` | Bekijk hoe het werkt |
+| `site.cta.pricing` | Bekijk de prijzen |
+
+### De voet
+
+| Sleutel | Tekst |
+|---|---|
+| `site.footer.who` | Kordis is een handelsnaam van Meers EventSupport. |
+| `site.footer.terms` | Voorwaarden |
+| `site.footer.privacy` | Privacy |
+| `site.footer.imprint` | Impressum |
+| `site.footer.dpa` | Verwerkersovereenkomst |
+| `site.footer.cookies` | Cookies |
+
+### Voorbeelden en standen
+
+| Sleutel | Tekst |
+|---|---|
+| `site.example.label` | voorbeeld |
+| `site.example.sketch` | schets, nog niet in de app |
+| `site.stage.available` | Beschikbaar in de pilot |
+| `site.stage.building` | Hier werken we aan |
+| `site.stage.next` | Volgende stap |
+| `site.stage.later` | Komt later |
+| `site.stage.notify` | Houd me op de hoogte |
+
+### De toestemmingsmelding
+
+| Sleutel | Tekst |
+|---|---|
+| `site.consent.title` | Mogen we meten hoe de site wordt gebruikt? |
+| `site.consent.body` | We meten bezoek met Matomo, alleen als je ja zegt. We delen niets met adverteerders. In de app zelf meten we niet. |
+| `site.consent.accept` | Ja, dat mag |
+| `site.consent.decline` | Nee, liever niet |
+| `site.consent.more` | Lees wat we bewaren |
+| `site.consent.change` | Je keuze wijzigen |
+
+### De nieuwsbrief
+
+| Sleutel | Tekst |
+|---|---|
+| `site.newsletter.title` | Blijf op de hoogte |
+| `site.newsletter.body` | Een bericht als er iets nieuws is, hooguit een keer per maand. Afmelden kan met een klik. |
+| `site.newsletter.email` | E-mailadres |
+| `site.newsletter.submit` | Meld me aan |
+| `site.newsletter.sent` | Bijna klaar. Je krijgt een mail met een link om je aanmelding te bevestigen. |
+| `site.newsletter.failed` | Het aanmelden is niet gelukt. Probeer het nog een keer. |
+
+---
+
+## 2. Home (A1)
+
+| Sleutel | Tekst |
+|---|---|
+| `site.home.hero.kicker` | Voor de evenementensector |
+| `site.home.hero.title` | Huur zzp'ers in en laat zien hoe je het hebt afgesproken. |
+| `site.home.hero.lead` | Kordis legt per klus vast wat jullie afspreken en hoe er gewerkt wordt. Je planner ziet per persoon waar het op wacht en wat hij moet doen. Vraagt iemand er later naar, dan ligt het dossier klaar. |
+| `site.home.hero.note` | Gratis voor zzp'ers. Tot oktober 2027 werken we met een klein aantal uitgenodigde bedrijven. |
+| `site.home.problem.kicker` | Het probleem |
+| `site.home.problem.title` | De afspraken kloppen meestal wel. Ze staan alleen nergens. |
+| `site.home.problem.1.title` | Er wordt weer gecontroleerd |
+| `site.home.problem.1.body` | Sinds 1 januari 2025 controleert de Belastingdienst weer of een zzp'er echt als zelfstandige werkt. |
+| `site.home.problem.2.title` | Het gaat om wat je kunt laten zien |
+| `site.home.problem.2.body` | Bij een controle telt wat er is afgesproken en hoe er in de praktijk is gewerkt. |
+| `site.home.problem.3.title` | Een telefoontje is geen dossier |
+| `site.home.problem.3.body` | De prijs, de taak en de vrijheid om het werk zelf in te delen zijn afgesproken. Maar als iemand ernaar vraagt, is er geen map. |
+| `site.home.problem.3.source` | Uit de praktijk van de sector. |
+| `site.home.how.kicker` | Zo werkt het |
+| `site.home.how.title` | Van project tot handtekening in vier stappen |
+| `site.home.how.lead` | Je begint bij het project en eindigt met een getekend dossier per persoon. |
+| `site.home.how.1.title` | Het project en de rollen |
+| `site.home.how.1.body` | Je maakt een project en zet erin welke rollen je nodig hebt. De naam en de vereiste certificaten van een rol bepaal je zelf. |
+| `site.home.how.2.title` | De mensen en de afspraken |
+| `site.home.how.2.body` | Je nodigt mensen uit op hun e-mailadres. De prijs en de voorwaarden zijn die van jullie vaste afspraak, of jullie leggen ze voor deze klus vast. |
+| `site.home.how.3.title` | Afronden en de uitkomst |
+| `site.home.how.3.body` | De vragen over het werk beantwoord je een keer per rol. Per persoon bevestig je ze, en dan zie je de uitkomst. |
+| `site.home.how.4.title` | Vastleggen en tekenen |
+| `site.home.how.4.body` | Je legt het dossier vast. De zzp'er tekent via een link, en bij elke handtekening hoort een bewijsblad. |
+| `site.home.dossier.kicker` | Het dossier |
+| `site.home.dossier.title` | Dertien vragen over hoe er echt gewerkt wordt |
+| `site.home.dossier.lead` | Elf over de rol, twee over de persoon. De uitkomst zegt welke gezichtspunten het zijn, zonder cijfer. |
+| `site.home.dossier.left` | Zo ziet de planner een vraag |
+| `site.home.dossier.right` | De drie uitkomsten |
+| `site.home.dossier.independent` | De antwoorden wijzen op werken als zelfstandige. Je ziet welke gezichtspunten dat zijn. |
+| `site.home.dossier.attention` | Een of meer antwoorden vragen aandacht. Je ziet welke, en waarom. |
+| `site.home.dossier.doubt` | De antwoorden wijzen een andere kant op. Kordis laat zien welke wegen er zijn, en jij kiest. |
+| `site.home.vow.title` | Jij beoordeelt. Kordis legt vast. |
+| `site.home.vow.body` | Kordis keurt niets en geeft geen zekerheid over een controle. Je krijgt een dossier dat laat zien wat jullie hebben afgesproken en hoe je tot je oordeel bent gekomen. |
+| `site.home.more.kicker` | Wat er nog meer in zit |
+| `site.home.more.title` | Meer dan een vragenlijst |
+| `site.home.more.all` | Alle functies |
+| `site.home.more.passport.title` | Werk-paspoort |
+| `site.home.more.passport.body` | De zzp'er houdt certificaten en verzekeringen een keer bij en bepaalt zelf met wie hij ze deelt. |
+| `site.home.more.terms.title` | Vaste afspraken |
+| `site.home.more.terms.body` | Prijs en voorwaarden een keer vastleggen en tekenen. Bij elke klus staan ze klaar. |
+| `site.home.more.inquiry.title` | De uitvraag |
+| `site.home.more.inquiry.body` | Een lijst met projecten naar je netwerk. Ieder zegt wat hij kan, jij wijst toe. |
+| `site.home.more.abroad.title` | Buitenland |
+| `site.home.more.abroad.body` | Voor zes landen: wat er geregeld moet zijn, door wie en voor wanneer, met de bron erbij. |
+| `site.home.more.chain.title` | Ketens |
+| `site.home.more.chain.body` | Wie mensen meebrengt, is hun opdrachtgever. Elke schakel heeft zijn eigen dossier. |
+| `site.home.more.documents.title` | Documenten laten tekenen |
+| `site.home.more.documents.body` | Een veiligheidsinstructie voor iedereen op het project, ook voor wie later komt. |
+| `site.home.road.kicker` | Waar Kordis naartoe gaat |
+| `site.home.road.title` | Een plek voor het hele evenement |
+| `site.home.road.lead` | We beginnen bij mensen en dossiers. Daarna komt de planning, en stap voor stap de rest. Wat er nog niet is, staat hier duidelijk gemerkt. |
+| `site.home.road.planning.body` | Van een project met rollen naar een bezette planning per dag. Planning bouwt op wat er al is: wie je inplant, heeft zijn dossier al. |
+| `site.home.road.planning.1` | **Projectdagen en shifts.** Een project in dagen en shifts, met tijden. |
+| `site.home.road.planning.2` | **Team samenstellen.** Eigen mensen direct, zzp'ers uitnodigen, crew aanvragen bij een leverancier. |
+| `site.home.road.planning.3` | **Het planbord.** Per week wie op welk project staat, met gaten en botsingen. |
+| `site.home.road.planning.4` | **Vervanging.** Meldt iemand zich af, dan zie je wie de rol heeft en beschikbaar is. |
+| `site.home.road.planning.more` | Lees meer over Planning |
+| `site.home.road.timeline` | Bekijk de hele tijdlijn |
+| `site.home.doors.companies.title` | Voor bedrijven |
+| `site.home.doors.companies.body` | Je huurt zzp'ers in voor opbouw, techniek of productie. Je wilt dat de afspraken per klus vastliggen zonder dat je planner er een dagtaak bij krijgt. |
+| `site.home.doors.companies.link` | Lees meer voor bedrijven |
+| `site.home.doors.workers.title` | Voor zzp'ers |
+| `site.home.doors.workers.body` | Je paspoort, je prijs en je voorwaarden zijn van jou. Je ziet hetzelfde dossier als je opdrachtgever. |
+| `site.home.doors.workers.free` | Gratis, en dat blijft zo. |
+| `site.home.doors.workers.link` | Lees meer voor zzp'ers |
+| `site.home.doors.crew` | Neem je klussen aan en breng je eigen mensen mee? Dan kun je zelf mensen inhuren in hetzelfde account. |
+| `site.home.who.kicker` | Wie erachter zit |
+| `site.home.who.title` | Gebouwd vanuit de praktijk |
+| `site.home.who.body` | Kordis is gemaakt door iemand die zelf in de evenementensector werkt. We kennen de planning op een bierviltje en de afspraak aan de telefoon. De inhoud van jullie dossiers zien wij niet. |
+| `site.home.price.title` | € 39,50 per maand voor wie inhuurt. Gratis voor zzp'ers. |
+| `site.home.price.body` | Een bedrag per maand, zonder kosten per dossier of per handtekening. Tijdens de pilot betaal je niets. |
+| `site.home.end.title` | Doe mee aan de pilot |
+| `site.home.end.body` | Tot oktober 2027 werken we met een klein aantal uitgenodigde bedrijven. Meld je aan, dan nemen we contact op en kijken we samen of het past. |
+
+De korte regels van de modules die later komen staan in hoofdstuk 3 en worden op Home hergebruikt.
+
+---
+
+## 3. Functies, de tijdlijn (A2)
+
+| Sleutel | Tekst |
+|---|---|
+| `site.features.title` | Alles voor een evenement op een plek |
+| `site.features.lead` | Kordis begint bij mensen en dossiers en groeit van daaruit verder. Hier zie je wat er is, waar we aan werken en wat er nog komt. |
+| `site.features.legend` | Wat de standen betekenen |
+| `site.features.more` | Lees meer |
+| `site.features.show` | Toon de functies |
+| `site.features.limit.title` | Wat Kordis niet doet |
+| `site.features.limit.body` | Kordis stelt geen prijzen voor, verwerkt geen betalingen tussen partijen en wijst geen mensen toe. Jullie spreken af, jij kiest, Kordis legt vast. |
+
+### Mensen en dossiers
+
+`site.modules.core.body`: Van kennismaken tot een getekend dossier per persoon.
+
+| Functie | Tekst |
+|---|---|
+| Werk-paspoort | Certificaten, verzekeringen en gegevens als ondernemer, een keer bijhouden en meenemen naar elke klus. |
+| Kennismaken en de vaste afspraak | De zzp'er biedt zijn prijs en voorwaarden aan. Een keer vastleggen en tekenen. |
+| Project en rollen | Een project met de rollen die je nodig hebt, met een eigen naam en eigen vereiste certificaten. |
+| De uitvraag | Een lijst met projecten naar je netwerk. Ieder zegt wat hij kan, jij wijst toe. |
+| Iemand inhuren | Uitnodigen op e-mailadres. De zzp'er ziet eerst de klus en de afspraken. |
+| De vragen en het dossier | De vragen over het werk een keer per rol, per persoon bevestigen. |
+| De uitkomst | Zelfstandig, Aandachtspunten of Twijfel, met de gezichtspunten erbij. Geen cijfer. |
+| Vastleggen en tekenen | Eerst vastleggen, dan tekent de zzp'er via een link. Met een bewijsblad. |
+| Buitenland | Voor zes landen wat er geregeld moet zijn, door wie en voor wanneer. |
+| Ketens | Wie mensen meebrengt, is hun opdrachtgever. Elke schakel zijn eigen dossier. |
+| Documenten laten tekenen | Een eigen document voor iedereen op het project, ook voor wie later komt. |
+| De bundel | Alles van een dossier in een pdf. |
+
+### Planning
+
+`site.modules.planning.body`: Van een project met rollen naar een bezette planning per dag.
+
+| Functie | Tekst |
+|---|---|
+| Projectdagen en shifts | Een project in dagen en shifts, met tijden. |
+| Team samenstellen | Eigen mensen direct, zzp'ers uitnodigen, crew aanvragen. |
+| Eigen personeel | Je eigen medewerkers in dezelfde planning, zonder uitnodiging en zonder dossier. |
+| Crew aanvragen | Een aantal mensen met een rol vragen bij een leverancier, die namen teruggeeft. |
+| Vervanging | Meldt iemand zich af, dan zie je wie de rol heeft en beschikbaar is. |
+| Het planbord | Per week wie op welk project staat, met gaten en botsingen. |
+| Praten met het team | Een chat per project. |
+| De eigen agenda | Wat in je eigen agenda bezet is, telt als niet beschikbaar. Niemand ziet wat het is. |
+| Een project hergebruiken | Het jaarlijkse evenement opnieuw opzetten met de rollen en de dagen van vorig jaar. |
+| Elkaar beoordelen | Na afloop, door beide kanten, over het werk. |
+
+### De modules die later komen
+
+| Module | `site.modules.<naam>.body` | Functies |
+|---|---|---|
+| Uren en facturatie | Uren invullen en akkoord geven, met een conceptfactuur uit de uren en de afspraak. | Uren invullen en akkoord geven. Een conceptfactuur. Toeslagen. Uren van eigen personeel en crew. Rapportages. |
+| Materiaal | Voorraad, keuringen met een vervaldatum, uitgifte en inname. | Voorraad. Keuringen en certificaten. Uitgifte en inname. Onderhoud. |
+| Evenement | Leveranciers, op- en afbouw met tijdslots, callsheets, verblijf en maaltijden. | Fases en zones. Offertes van leveranciers. Tijdslots. Gedeeld materieel. Callsheets. Verblijf en maaltijden. |
+| Accreditatie | Wie werkt, is al geaccrediteerd. Partijen melden hun mensen aan, en je scant aan de poort. | Wie werkt is geaccrediteerd. Partijen melden aan. Gasten, pers en artiesten. Scannen aan de poort. |
+| Ticketing | Je ticketaanbieder koppelen, kaarten scannen bij de ingang en de opkomst volgen. | De aanbieder koppelen. Kaarten inlezen. Scannen. De opkomst volgen. |
+| Verhuur en offertes | Van aanvraag tot offerte, met de beschikbaarheid per artikel. | Assortiment. Van aanvraag tot offerte. Beschikbaarheid. Leveren en terugnemen. De factuur. Een aanvraag via je eigen site. |
+
+---
+
+## 4. Mensen en dossiers (A3)
+
+| Sleutel | Tekst |
+|---|---|
+| `site.core.title` | Zo loopt een klus in Kordis |
+| `site.core.lead` | Van de eerste kennismaking tot de bundel. Bij elk onderdeel zie je hoe het er in de app uitziet. |
+| `site.core.toc` | Op deze pagina |
+
+| Anker | Kop | Tekst |
+|---|---|---|
+| `paspoort` | Het werk-paspoort | Een zzp'er houdt zijn certificaten, zijn verzekeringen en zijn gegevens als ondernemer een keer bij. Hij neemt ze mee naar elke opdrachtgever en bepaalt zelf met wie hij ze deelt. Jij ziet bij elke naam of er iets ontbreekt of verloopt, zonder erom te bellen. |
+| `afspraken` | Kennismaken en de vaste afspraak | In de praktijk spreek je eerst af en komt de klus daarna. Zo werkt Kordis ook. De zzp'er biedt zijn eigen prijs en voorwaarden aan: per uur of per dag, toeslagen, reisuren, kilometers, verblijf. Jullie leggen het een keer vast en tekenen het. Daarna staat het bij elke klus klaar. Kordis stelt nooit een prijs voor. |
+| `project` | Project en rollen | Je maakt een project en zet erin welke rollen je nodig hebt en op welke dagen. Een rol heeft de naam die jullie gebruiken en de certificaten die jij ervoor vraagt. Een rol die je een keer hebt gemaakt, gebruik je opnieuw. |
+| `uitvraag` | De uitvraag | Je stuurt een lijst met projecten naar de mensen in je netwerk. Ieder zegt per project of hij kan, helemaal of een deel van de dagen. Jij wijst toe. Wie je dit keer niet nodig hebt, hoort dat ook, zodat niemand dagen vasthoudt voor niets. |
+| `inhuren` | Iemand inhuren | Je nodigt iemand uit op zijn e-mailadres. Hij ziet eerst de klus, de dagen en de afspraken. Pas als hij ja zegt, maakt hij een account. Wie nee zegt, hoeft niets aan te maken. Stelt hij iets anders voor, dan zie je precies wat er anders is. |
+| `dossier` | De vragen en het dossier | De vragen over het werk beantwoord je een keer per rol: elf vragen over hoe er op deze klus gewerkt wordt. Per persoon bevestig je ze, en waar het voor hem anders is, zeg je dat erbij. Daarna twee vragen over hem als ondernemer. Twaalf mensen in dezelfde rol kosten je geen twaalf keer hetzelfde werk. |
+| `uitkomst` | De uitkomst | Het dossier heeft een van drie uitkomsten: Zelfstandig, Aandachtspunten of Twijfel. Er staat altijd bij welke gezichtspunten het zijn. Geen cijfer en geen percentage. Bij Twijfel laat Kordis zien welke wegen er zijn. Jij kiest, en je keuze komt met je naam in het dossier. |
+| `tekenen` | Vastleggen en tekenen | Je legt het dossier vast. Daarna is het niet meer te wijzigen, ook niet door ons. De zzp'er krijgt de opdrachtbevestiging en tekent via een link. Bij elke handtekening hoort een bewijsblad: wie, wanneer, en welk document. |
+| `buitenland` | Buitenland | Voor zes landen zegt Kordis per klus wat er geregeld moet zijn, door wie en voor wanneer, met de bron erbij. Waar de regels te veel van de situatie afhangen, zeggen we dat eerlijk: dan staat er dat je het zelf nagaat, en bij welke instantie. |
+| `ketens` | Ketens | Brengt een zzp'er zijn eigen mensen mee, dan is hij hun opdrachtgever. Elke schakel heeft zijn eigen afspraken en zijn eigen dossier. Jij ziet wie er via hem op je project staan, in welke rol en voor welke prijs, en of er een vereist certificaat ontbreekt. Hun dossier en hun paspoort zie je niet. |
+| `documenten` | Documenten laten tekenen | Een veiligheidsinstructie of een huisregel die iedereen op het project moet tekenen: je voegt hem een keer toe. Wie later bij het project komt, krijgt hem ook. Je ziet wie al heeft getekend. |
+| `bundel` | De bundel | Alles van een dossier in een pdf: de afspraken, de antwoorden, de uitkomst, de handtekeningen en de documenten. In de volgorde waarin er bij een controle naar gevraagd wordt. Ook als je Kordis hebt opgezegd, kun je de bundel nog maken. |
+
+De grens en de afsluiting zijn `site.features.limit.*` en `site.home.end.*`.
+
+---
+
+## 5. Planning (A4)
+
+| Sleutel | Tekst |
+|---|---|
+| `site.planning.title` | Planning |
+| `site.planning.lead` | Van een project met rollen naar een bezette planning per dag. |
+| `site.planning.fit.title` | Het bouwt op wat er al is |
+| `site.planning.fit.body` | Het project, de rollen, je netwerk, de afspraken en de dossiers blijven dezelfde. Wie je inplant, heeft zijn dossier al. Je begint dus niet opnieuw. |
+| `site.planning.same.title` | Wat niet verandert |
+| `site.planning.same.body` | Ook met Planning wijst Kordis niemand toe en stelt het geen prijs voor. Jij kiest. De uitkomst van een dossier staat nooit bij een beoordeling. |
+| `site.planning.join.title` | Wil je meedenken? |
+| `site.planning.join.body` | We bouwen Planning samen met de bedrijven uit de pilot. Wat zij nodig hebben, bepaalt mee wat er eerst komt. |
+
+| Anker | Kop | Tekst |
+|---|---|---|
+| `dagen` | Projectdagen en shifts | Een project bestaat uit dagen, en een dag uit shifts met een begin en een eind. Opbouw, show en afbouw staan los van elkaar, elk met de mensen die erbij horen. |
+| `team` | Team samenstellen | Per shift zie je wie de rol heeft. Eigen mensen zet je er direct op, zzp'ers nodig je uit, en crew vraag je aan bij een leverancier. Bij elke naam zie je certificaten, beschikbaarheid en botsingen met andere projecten. |
+| `personeel` | Eigen personeel | Je eigen medewerkers staan in dezelfde planning. Zonder uitnodiging en zonder dossier, want ze zijn in dienst. |
+| `crew` | Crew aanvragen | Je vraagt bij een leverancier een aantal mensen met een rol. De leverancier geeft de namen terug. Lever je zelf crew, dan komt de aanvraag bij jou binnen. |
+| `ziek` | Vervanging | Meldt iemand zich af, dan zie je meteen wie dezelfde rol heeft, de certificaten heeft en die dag kan. |
+| `planbord` | Het planbord | Per week wie op welk project staat. Je ziet waar nog iemand ontbreekt en waar iemand dubbel staat. |
+| `chat` | Praten met het team | Een chat per project, voor iedereen die erop staat. |
+| `agenda` | De eigen agenda | Een zzp'er koppelt zijn eigen agenda. Wat daar bezet is, telt als niet beschikbaar. Jij ziet dat hij niet kan, niet waarom. |
+| `hergebruik` | Een project hergebruiken | Het evenement van vorig jaar is het begin van dat van dit jaar: dezelfde rollen en dezelfde dagen, op een nieuwe datum. |
+| `beoordelen` | Elkaar beoordelen | Na afloop zegt elke kant iets over het werk. De zzp'er kiest zelf of een beoordeling op zijn profiel staat. |
+
+---
+
+## 6. Prijzen (A8)
+
+| Sleutel | Tekst |
+|---|---|
+| `site.pricing.title` | Prijzen |
+| `site.pricing.lead` | € 39,50 per maand voor wie inhuurt. Gratis voor zzp'ers. |
+| `site.pricing.vat` | zonder btw |
+| `site.pricing.company.title` | Bedrijf |
+| `site.pricing.company.price` | € 39,50 per maand |
+| `site.pricing.company.year` | of € 395 per jaar |
+| `site.pricing.company.list` | Projecten en rollen. Dossiers zonder limiet. Het paspoort van wie het met je deelt. Vaste afspraken. Uitvragen. Ondertekenen zonder kosten per document. Buitenland. Collega's die meewerken, zoveel als je wilt. |
+| `site.pricing.worker.title` | Zzp'er |
+| `site.pricing.worker.price` | Gratis, altijd |
+| `site.pricing.worker.list` | Je werk-paspoort. Je eigen voorwaarden. Klussen en uitvragen. Ondertekenen. Je eigen dossier bij elke klus. |
+| `site.pricing.crew.title` | Zzp'er die zelf inhuurt |
+| `site.pricing.crew.price` | De eerste tien dossiers gratis |
+| `site.pricing.crew.then` | daarna € 39,50 per maand |
+| `site.pricing.crew.list` | Alles van de zzp'er en alles van het bedrijf, in hetzelfde account. |
+| `site.pricing.pilot.title` | Tijdens de pilot |
+| `site.pricing.pilot.body` | Tot oktober 2027 werken we met uitgenodigde bedrijven. In die tijd kost Kordis niets. Daarna geldt de prijs hierboven, en beslis je zelf of je doorgaat. Er gaat niets vanzelf over in een abonnement. |
+| `site.pricing.faq.title` | Vragen over de prijs |
+
+| Vraag | Antwoord |
+|---|---|
+| Betaal ik per dossier of per zzp'er? | Nee. Je betaalt een bedrag per maand, hoeveel dossiers je ook maakt. |
+| Hoeveel collega's kunnen meewerken? | Zoveel als je wilt. Er is geen grens en geen prijs per collega. |
+| Kan ik maandelijks opzeggen? | Ja. Kies je voor een jaar, dan loopt het tot het einde van dat jaar. |
+| Wat gebeurt er met mijn dossiers als ik opzeg? | Ze blijven gratis te lezen en te exporteren. Je kunt alleen niets nieuws meer maken. |
+| Betaalt een zzp'er echt nooit? | Nee. Ook niet voor ondertekenen. |
+| Rekenen jullie iets per klus of per uur? | Nee, en dat komt er niet. |
+
+---
+
+## 7. Veelgestelde vragen (A9)
+
+| Sleutel | Tekst |
+|---|---|
+| `site.faq.title` | Veelgestelde vragen |
+| `site.faq.lead` | De eerlijke antwoorden, ook als het antwoord nee is. |
+| `site.faq.missing` | Staat je vraag er niet bij? Stel hem via Contact. |
+
+### Wat Kordis wel en niet is
+
+| Vraag | Antwoord |
+|---|---|
+| Geeft Kordis mij zekerheid? | Nee. Kordis geeft je een dossier, geen zekerheid. Of iemand als zelfstandige werkt, hangt af van hoe er in de praktijk gewerkt wordt, en dat beoordeelt uiteindelijk de Belastingdienst of een rechter. Wat je met Kordis hebt, is een compleet en getekend overzicht van wat jullie hebben afgesproken en hoe jij tot je oordeel bent gekomen. |
+| Kijkt de Belastingdienst mee of geeft hij akkoord? | Nee. Kordis is niet van de Belastingdienst en werkt er niet mee samen. Niemand buiten jullie twee ziet het dossier, tenzij jij het laat zien. |
+| Wie beoordeelt er dan? | Jij. Je beantwoordt de vragen, je ziet de uitkomst en je legt het dossier vast onder je eigen naam. Kordis telt welke kant de antwoorden op wijzen en zegt dat erbij. |
+| Is Kordis een bemiddelaar of een uitzendbureau? | Nee. Kordis brengt geen mensen aan, wijst niemand toe en zit niet tussen de betaling. Je huurt zelf in, bij mensen die je zelf kent. |
+| Is het alleen een vragenlijst? | Nee. Naast het dossier zitten erin: het werk-paspoort van de zzp'er, vaste afspraken die je een keer tekent, de uitvraag naar je netwerk, ondertekenen, de regels voor zes landen en ketens. |
+
+### Het dossier
+
+| Vraag | Antwoord |
+|---|---|
+| Wat betekenen Zelfstandig, Aandachtspunten en Twijfel? | Het zijn de drie uitkomsten van een dossier. Zelfstandig: de antwoorden wijzen op werken als zelfstandige. Aandachtspunten: een of meer gezichtspunten wijzen een andere kant op. Twijfel: meer gezichtspunten wijzen op werken in dienst. Er staat altijd bij welke het zijn. De grenzen tussen de drie zijn een keuze van Kordis en geen wettelijke grens. |
+| Wat als de uitkomst Twijfel is? | Dan laat Kordis zien welke wegen er zijn: de werkwijze aanpassen, een andere vorm kiezen, afzien van de klus, of doorgaan met een motivering. Jij kiest. Je besluit staat met je naam en de datum in het dossier. |
+| Waar komen de vragen vandaan? | De vragen volgen de gezichtspunten die de Hoge Raad noemt voor de vraag of iemand als zelfstandige of in dienst werkt. Bij elke vraag staat de bron. |
+| Wat is het rechtsvermoeden? | Een regel die aan de prijs per uur hangt. Ligt die prijs onder een wettelijke grens, dan mag de zzp'er ervan uitgaan dat hij in dienst is, en moet de opdrachtgever laten zien dat het anders is. Kordis meldt het bij de prijs als de grens geldt, zonder er een oordeel aan te hangen. |
+| Moet ik voor elke persoon alle vragen opnieuw beantwoorden? | Nee. De elf vragen over het werk beantwoord je een keer per rol. Per persoon bevestig je ze, en beantwoord je twee vragen over hem als ondernemer. |
+
+### Werken met zzp'ers
+
+| Vraag | Antwoord |
+|---|---|
+| Moet een zzp'er een account hebben voordat ik hem uitnodig? | Nee. Je nodigt hem uit op zijn e-mailadres. Hij ziet eerst de klus en maakt pas een account als hij ja zegt. |
+| Wie bepaalt de prijs? | Jullie tweeen. Kordis stelt nooit een prijs of een voorwaarde voor. |
+| Wat is een vaste afspraak? | De prijs en de voorwaarden die jullie een keer afspreken en tekenen. Ze staan daarna bij elke klus klaar. Vraagt een klus iets anders, dan leg je dat voor die klus apart vast. |
+| Wat is een uitvraag? | Een lijst met projecten die je naar je netwerk stuurt. Ieder zegt wat hij kan, en jij wijst toe. |
+| Werkt het ook in het buitenland? | Ja, voor zes landen. Per klus zie je wat er geregeld moet zijn en voor wanneer. Waar je het zelf moet nagaan, staat dat er. |
+
+### Gegevens
+
+| Vraag | Antwoord |
+|---|---|
+| Wie kan mijn gegevens zien? | Alleen wie ermee te maken heeft. Een opdrachtgever ziet zijn eigen projecten en dossiers. Een zzp'er ziet zijn eigen klussen. Een projectleider ziet alleen zijn eigen projecten. |
+| Wie ziet het paspoort van een zzp'er? | Alleen een opdrachtgever met wie hij het deelt, of bij wie hij een klus heeft geaccepteerd. Na de klus stopt dat, tenzij hij het blijft delen. |
+| Kunnen jullie zelf in mijn dossiers kijken? | Nee. Meekijken kan alleen als jij daar toestemming voor geeft, bijvoorbeeld bij een vraag. Het geldt voor een korte tijd, jij trekt het in wanneer je wilt, en je ziet achteraf wat er is bekeken. |
+| Wat gebeurt er met mijn dossiers als ik opzeg? | Ze blijven gratis te lezen en te exporteren. |
+
+### Meedoen
+
+| Vraag | Antwoord |
+|---|---|
+| Kan ik Kordis nu gebruiken? | Tot oktober 2027 alleen op uitnodiging. Meld je aan, dan nemen we contact op. |
+| Wat houdt de pilot in? | Een klein aantal bedrijven gebruikt Kordis voor hun echte klussen en vertelt ons wat werkt en wat niet. Het kost in die tijd niets. |
+| Wat kost het daarna? | € 39,50 per maand voor wie inhuurt. Voor zzp'ers blijft het gratis. |
+
+---
+
+## 8. Contact en aanmelding (A10)
+
+| Sleutel | Tekst |
+|---|---|
+| `site.contact.title` | Doe mee aan de pilot |
+| `site.contact.lead` | Tot oktober 2027 werken we met een klein aantal bedrijven. Laat weten wie je bent, dan reageren we binnen vijf werkdagen. |
+| `site.contact.expect.title` | Wat je kunt verwachten |
+| `site.contact.expect.1` | We nemen contact met je op. |
+| `site.contact.expect.2` | We kijken samen of Kordis bij jullie manier van werken past. |
+| `site.contact.expect.3` | Een pilotbedrijf werkt tot oktober 2027 gratis met Kordis. |
+| `site.contact.name` | Naam |
+| `site.contact.email` | E-mailadres |
+| `site.contact.email.hint` | Hier sturen we het antwoord naartoe. |
+| `site.contact.company` | Bedrijfsnaam |
+| `site.contact.kind` | Ik ben |
+| `site.contact.kind.company` | een bedrijf dat inhuurt |
+| `site.contact.kind.worker` | een zzp'er |
+| `site.contact.kind.both` | allebei |
+| `site.contact.volume` | Hoeveel zzp'ers huur je ongeveer in per jaar? |
+| `site.contact.volume.1` | 1 tot 5 |
+| `site.contact.volume.2` | 6 tot 20 |
+| `site.contact.volume.3` | meer dan 20 |
+| `site.contact.message` | Bericht |
+| `site.contact.message.hint` | Hoe je nu werkt, en waar je het meeste aan zou hebben. |
+| `site.contact.submit` | Meld me aan |
+| `site.contact.sending` | Bezig met aanmelden |
+| `site.contact.privacy` | We gebruiken je gegevens alleen om te reageren. Lees de privacyverklaring. |
+| `site.contact.sent.title` | Je aanmelding is binnen |
+| `site.contact.sent.body` | Je krijgt een bevestiging per mail. We reageren binnen vijf werkdagen. |
+| `site.contact.failed` | Het aanmelden is niet gelukt. Wat je hebt ingevuld staat er nog. Probeer het nog een keer. |
+| `site.contact.error.name` | Vul je naam in. |
+| `site.contact.error.email` | Vul een e-mailadres in waarop we je kunnen bereiken. |
+| `site.contact.error.kind` | Kies wat bij je past. |
+
+De termijn van vijf werkdagen staat op een plek: `site.contact.term`, met de tekst vijf werkdagen. De andere zinnen gebruiken die.
+
+---
+
+## 9. Voor bedrijven (A11)
+
+| Sleutel | Tekst |
+|---|---|
+| `site.companies.title` | Veertien man op een klus, en van elk weet je waar het op wacht. |
+| `site.companies.lead` | Voor productie, AV, podiumbouw, tenten, verhuur en locaties. Kordis legt per klus vast wat je met je zzp'ers afspreekt, zonder dat je planner er een dagtaak bij krijgt. |
+| `site.companies.know.title` | Herken je dit? |
+| `site.companies.know.1` | De afspraak is aan de telefoon gemaakt en staat nergens. |
+| `site.companies.know.2` | Twaalf man op een klus, en voor elk hetzelfde formulier. |
+| `site.companies.know.3` | Een certificaat dat op de dag zelf verlopen blijkt. |
+| `site.companies.know.4` | Iemand vraagt hoe jullie het hebben geregeld, en er is geen map. |
+| `site.companies.do.title` | Wat je doet in Kordis |
+| `site.companies.do.1.title` | De vaste afspraak, een keer |
+| `site.companies.do.1.body` | Prijs en voorwaarden leg je met een zzp'er een keer vast. Daarna staan ze bij elke klus klaar. |
+| `site.companies.do.2.title` | De uitvraag naar je netwerk |
+| `site.companies.do.2.body` | Je stuurt je projecten rond, ieder zegt wat hij kan, en jij wijst toe. Geen rondje bellen. |
+| `site.companies.do.3.title` | De vragen een keer per rol |
+| `site.companies.do.3.body` | Hoe er op een klus gewerkt wordt, is voor alle riggers hetzelfde. Dus beantwoord je het een keer. |
+| `site.companies.do.4.title` | Per persoon een stand en een knop |
+| `site.companies.do.4.body` | Wacht op Mark. Jij: afronden. Compleet. Je hoeft niemand te openen om te zien wat er moet gebeuren. |
+| `site.companies.save.title` | Wat het je scheelt |
+| `site.companies.save.body` | Twaalf mensen in dezelfde rol: een keer elf vragen over het werk, en per persoon bevestigen met twee vragen erbij. Niet twaalf keer een formulier van dertien vragen. |
+| `site.companies.team.title` | Wat je collega's zien |
+| `site.companies.team.body` | De eigenaar en de planner zien alles. Een projectleider ziet alleen de projecten waar hij leider van is, en legt geen dossiers vast: dat blijft bij de planner. |
+| `site.companies.proof.title` | Wat je hebt als iemand ernaar vraagt |
+| `site.companies.proof.body` | De bundel: per persoon de afspraken, de antwoorden, de uitkomst en de handtekeningen, in een pdf. Het is een dossier en geen zekerheid. Het laat zien dat je het zorgvuldig hebt gedaan. |
+| `site.companies.free.title` | Je zzp'ers betalen niets |
+| `site.companies.free.body` | Ze hoeven ook geen account te hebben voor je ze uitnodigt. Ze zien eerst de klus. |
+
+---
+
+## 10. Voor zzp'ers (A12)
+
+| Sleutel | Tekst |
+|---|---|
+| `site.workers.title` | Je papieren een keer op orde, voor elke opdrachtgever. |
+| `site.workers.lead` | Je kreeg een uitnodiging via Kordis, of je wilt weten wat het is. Kort: jij blijft de baas over je gegevens, je prijs en je voorwaarden. |
+| `site.workers.free` | Gratis, en dat blijft zo. |
+| `site.workers.passport.title` | Je paspoort is van jou |
+| `site.workers.passport.body` | Certificaten, verzekeringen en je gegevens als ondernemer vul je een keer in. Jij kiest per opdrachtgever of je ze deelt. Deel je niet, dan ziet een opdrachtgever je paspoort alleen tijdens een klus die je hebt geaccepteerd. |
+| `site.workers.terms.title` | Jouw prijs, jouw voorwaarden |
+| `site.workers.terms.body` | Je legt ze zelf vast en biedt ze aan: prijs per uur of per dag, toeslagen, reisuren, kilometers, verblijf. Kordis stelt niets voor en rekent niets. |
+| `site.workers.once.title` | Een keer afspreken, een keer tekenen |
+| `site.workers.once.body` | Met een opdrachtgever maak je een vaste afspraak. Daarna is er per klus alleen een korte bevestiging. |
+| `site.workers.choose.title` | Jij kiest je klussen |
+| `site.workers.choose.body` | Je krijgt een lijst met projecten en zegt wat je kan. Vraagt een klus meer dan anders, dan stel je voor die klus andere voorwaarden voor. |
+| `site.workers.same.title` | Je ziet wat je opdrachtgever ziet |
+| `site.workers.same.body` | Hetzelfde dossier, dezelfde uitkomst, dezelfde afspraken. Er staat niets over jou in wat jij niet kunt lezen. Dat dossier is er ook voor jou: het laat zien dat je als ondernemer werkt. |
+| `site.workers.why.title` | Wat er van je gevraagd wordt, en waarom |
+| `site.workers.why.body` | Bij elk certificaat en elk document staat waarom het gevraagd wordt en door wie. |
+| `site.workers.crew` | Huur je zelf mensen in? Lees dan Met een eigen ploeg. |
+| `site.workers.end.title` | Nu alleen op uitnodiging |
+| `site.workers.end.body` | Tijdens de pilot maak je een account via een uitnodiging van een opdrachtgever die meedoet. Wil je weten wanneer het open gaat, meld je dan aan. |
+
+---
+
+## 11. Met een eigen ploeg (A13)
+
+| Sleutel | Tekst |
+|---|---|
+| `site.crew.title` | Je neemt een klus aan en brengt je eigen mensen mee. |
+| `site.crew.lead` | Dat kan in het account dat je al hebt. Zonder tweede account en zonder ander pakket. |
+| `site.crew.chain.title` | Dan ben jij hun opdrachtgever |
+| `site.crew.chain.body` | Het bedrijf huurt jou in, en jij huurt jouw mensen in. Elke schakel heeft zijn eigen afspraken en zijn eigen dossier. Voor iedereen die jij meebrengt, maak jij dus het dossier. |
+| `site.crew.get.title` | Wat je erbij krijgt |
+| `site.crew.get.body` | Projecten, rollen, dossiers en je eigen netwerk, in hetzelfde menu. Je paspoort en je eigen klussen blijven zoals ze zijn. In de app heet de schakelaar Zelf mensen inhuren. |
+| `site.crew.see.title` | Wat de ander ziet |
+| `site.crew.see.body` | Het bedrijf boven jou ziet dat jouw mensen er zijn, in welke rol, op welke dagen en voor welke prijs, en of er een vereist certificaat ontbreekt. Het ziet niet hun dossier, niet hun paspoort en niet de rest van jullie afspraken. Jouw mensen zien niet wat jij met het bedrijf hebt afgesproken. |
+| `site.crew.price.title` | Waarom de prijs zichtbaar is |
+| `site.crew.price.body` | Het bedrijf bovenaan is degene bij wie een controle begint. Daarom ziet het wat er in de keten wordt betaald. Dat zeggen we liever vooraf dan achteraf. |
+| `site.crew.cost.title` | Wat het kost |
+| `site.crew.cost.body` | De eerste tien dossiers zijn gratis. Daarna € 39,50 per maand. Aanzetten doe je zelf, in Instellingen. Tijdens de pilot kost het niets. |
+
+---
+
+## 12. Na te lopen voor de site live gaat
+
+1. **De drie feiten op Home.** De eerste twee missen een bron en een controledatum. De datum 1 januari 2025 en de formulering leggen we naast de site van de Belastingdienst op de dag dat de pagina wordt gebouwd.
+2. **Waar de vragen vandaan komen.** De zin over de Hoge Raad leggen we naast DOSSIER en de bronnenlijst.
+3. **Het rechtsvermoeden.** De uitleg is zonder bedrag geschreven. Of de regel al geldt en hoe hij precies luidt, lopen we na voor livegang. Tot dan staat de vraag er zonder bedrag.
+4. **De uitwegen bij Twijfel** in het antwoord moeten letterlijk die uit DOSSIER zijn.
+5. **Wat een ploegbaas van de keten ziet** (hoofdstuk 11) hebben we geschreven naar DATABASE 10.4. Bij het bouwen van de pagina leggen we de zin nog een keer naast de functie.
+6. **De titels van Voor bedrijven, Voor zzp'ers en Met een eigen ploeg** zijn ons voorstel. Jullie kennen de woorden van de sector beter.
+7. **Het voorbeeld van Home** gebruikt in het eerste feit het woord dat in regel 3 staat. Deze tekst vervangt het.
+
+*Volgend deel: de teksten van de app.*

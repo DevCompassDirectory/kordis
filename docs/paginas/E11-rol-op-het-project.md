@@ -1,0 +1,76 @@
+# E11 Rol op het project
+
+| | |
+|---|---|
+| Route | `/projecten/:id/rollen/:rolId` |
+| Voor wie | eigenaar, planner en de projectleider van het project |
+| Fase | M2. Nieuw |
+| Flows | KE-3 |
+
+Rechten en patronen staan in `paginas/E00-bedrijf-rechten-en-patronen.md`.
+
+## 1. Functie
+
+Een rol op een project vastleggen: wat het bedrijf vraagt, en hoe het werk in deze rol op dit project is georganiseerd. De planner doet dit een keer per rol, zodat hij het niet per persoon hoeft te herhalen.
+
+## 2. Hoe je hier komt en waar je heen gaat
+
+Van de tab Rollen (E4.6), of vanuit het inhuren (E6) als hij daar een nieuwe rol maakte. Terug naar de tab Rollen, of door naar Persoon inhuren voor deze rol.
+
+## 3. Wat erop staat
+
+**Deel 1: de rol**
+
+| Onderdeel | Opmerking |
+|---|---|
+| Naam | de eigen naam van het bedrijf |
+| Aantal | hoeveel mensen hij in deze rol zoekt |
+| Periode | binnen de periode van het project |
+| Werkland | staat op dat van het project. Een ander land dan Nederland zet de regels voor het buitenland aan |
+| Vereiste certificaten | gekozen uit de lijst met soorten, per groep. Of Anders, met een eigen naam |
+
+Bij een soort waar de wet iets over zegt, staat een korte aantekening met de bron. Geen prijs: die hoort bij de afspraak met een persoon.
+
+**Deel 2: de elf vragen over het werk**
+
+De vragen 1 tot en met 11, een per scherm, met de naam van het gezichtspunt erboven en de bron eronder. Drie antwoorden die elk een situatie beschrijven. Een toelichting kan altijd. Voorbeelden uit de sector van het bedrijf.
+
+Boven de vragen een regel: deze antwoorden gaan over hoe het werk in deze rol op dit project loopt. Je bevestigt ze later per persoon.
+
+## 4. Wat je er kunt doen
+
+| Handeling | Wat er gebeurt |
+|---|---|
+| De rol opslaan | deel 1 is genoeg om mensen uit te nodigen |
+| De vragen beantwoorden | elk antwoord is meteen bewaard. Verder kan later |
+| Bewaren als rol van het bedrijf | de naam en de eisen komen in de lijst van het bedrijf, voor een volgend project. De antwoorden gaan mee als voorstel |
+| Persoon inhuren voor deze rol | naar E6 |
+
+## 5. Standen
+
+- **Nieuw, uit een voorbeeldrol of een eerdere rol.** Naam en eisen zijn ingevuld. Bij een eerdere rol staan de antwoorden er als voorstel: hij loopt ze na en bevestigt ze voor dit project.
+- **Vragen open.** Uitnodigen kan. Afronden per persoon niet.
+- **Er zijn al mensen uitgenodigd.** De naam, de periode en de bestaande eisen zijn niet meer te wijzigen: de uitnodiging noemde ze. Een vereist certificaat toevoegen kan wel. Iedereen in de rol krijgt dan een melding, en het telt als ontbrekend tot ze het hebben. Verwijderen of wijzigen van een eis kan niet: dat is een nieuwe rol.
+- **Er zijn al dossiers afgerond.** De antwoorden wijzigen kan. Het geldt alleen voor wie nog niet is afgerond. De pagina zegt hoeveel dossiers de oude antwoorden houden.
+- **Een vraag over de afspraak** (7, 8 en 9): hij beantwoordt ze zoals het bij deze rol meestal gaat. Erbij staat dat hij ze per persoon opnieuw bekijkt.
+- **Een rol van een hoofdopdrachtnemer.** Dezelfde pagina, met zijn onderneming als degene die inhuurt.
+
+## 6. Gegevens
+
+`project_roles` met `hiring_org_id` en `checklist_version_id`, `project_role_certificates`, `project_role_answers`, `certificate_types`, `checklist_questions` met `scope = 'role'`, `work_roles` (DATABASE 6.1 en 6.2).
+
+## 8. Wat verder belangrijk is
+
+- **De antwoorden van een rol zijn een uitgangspunt, geen dossier.** Er is hier geen uitkomst. Een uitkomst bestaat pas per persoon.
+- **Geen richting zichtbaar.** Net als bij het afronden.
+- **Kordis zegt niet welk certificaat bij welk werk hoort.** De planner kiest. De aantekening bij een soort zegt wat de wet zegt, als wij dat bij de bron hebben gelezen, en anders niets.
+- **De rol hoort bij een versie van de vragen.** Komt er tijdens een project een nieuwe versie, dan houdt deze rol de zijne.
+- **De vragen zijn dezelfde bouwsteen** als op E9: een vraag per scherm, drie situaties, toelichting, bron.
+
+## 9. Besloten
+
+1. **Een eis toevoegen nadat er mensen zijn uitgenodigd kan.** Besloten op 19-12. Wie al een vastgelegd dossier heeft, houdt in dat dossier de eisen van toen. De toegevoegde eis staat bij zijn klus als ontbrekend. Dit vraagt een aanvulling in DATABASE: de melding, en de regel dat toevoegen mag en wijzigen niet.
+
+## Klaar wanneer
+
+Een planner zet een rol op een project met naam, eisen en elf antwoorden in vijf minuten, en bij het volgende project in een minuut.

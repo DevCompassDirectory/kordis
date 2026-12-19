@@ -1,0 +1,213 @@
+# KORDIS-TEKSTEN, deel 2f: de app, fase M3
+
+**Versie:** 1.0 (concept) | **Datum:** 19-12-2026 | **Status:** ter beoordeling
+
+De teksten voor fase M3: Beschikbaarheid (F5), de strook in het netwerk, Agenda (G1), Meldingen (G3), Meldingsvoorkeuren (H5) en Agenda koppelen (H6).
+
+De regels uit de eerdere delen gelden. Daarbij voor dit deel:
+
+1. **De reden is van de zzp'er.** Geen tekst aan de kant van het bedrijf zegt waarom iemand niet kan.
+2. **Een melding noemt geen prijs en geen uitkomst.** Er staat dat een dossier is vastgelegd, nooit wat eruit kwam.
+3. **Beschikbaar is geen toezegging.**
+
+---
+
+## 1. Beschikbaarheid (F5)
+
+| Sleutel | Tekst |
+|---|---|
+| `availability.title` | Beschikbaarheid |
+| `availability.lead` | Een opdrachtgever in je netwerk ziet alleen of je beschikbaar bent of niet. Nooit waarom, en nooit voor wie je dan werkt. |
+| `availability.day.free` | Vrij |
+| `availability.day.job` | Klus bij {orgName} |
+| `availability.day.blocked` | Geblokkeerd |
+| `availability.day.held` | Vastgehouden voor {orgName} tot {date} |
+| `availability.block.add` | Dagen blokkeren |
+| `availability.block.from` | Van |
+| `availability.block.to` | Tot en met |
+| `availability.block.hours` | Uren per dag |
+| `availability.block.hours.hint` | Laat leeg voor de hele dag. |
+| `availability.block.note` | Notitie |
+| `availability.block.note.hint` | Alleen voor jou. Niemand anders ziet dit. |
+| `availability.block.save` | Blokkeren |
+| `availability.block.onJob` | Op deze dag heb je een klus bij {orgName}. De klus blijft staan. |
+| `availability.blocks.title` | Blokkades |
+| `availability.rules.title` | Vaste regels |
+| `availability.rules.add` | Regel toevoegen |
+| `availability.rules.weekdays` | Elke week op |
+| `availability.rules.period` | Of in een periode |
+| `availability.rules.until` | Geldt tot |
+| `availability.rules.until.hint` | Laat leeg als het blijft gelden. |
+| `availability.rules.row.weekday` | Elke {days} niet |
+| `availability.rules.row.period` | Van {from} tot en met {to} niet |
+| `availability.remove` | Verwijderen |
+| `availability.busyFrom.title` | Vanaf hoeveel uur ben ik bezet |
+| `availability.busyFrom.body` | Bij hoeveel bezette uren op een dag neem je niets meer aan? Op nul maakt elke klus de dag bezet. Zet je het op zes, dan blijf je op een dag met een klus van vier uur beschikbaar voor iets erbij. |
+| `availability.busyFrom.unit` | uur |
+| `availability.hold.title` | Hoe lang ik dagen vasthoud |
+| `availability.hold.body` | Zo lang geldt een ja op een uitvraag hooguit. Koppelt een opdrachtgever later terug, dan moet hij het je opnieuw vragen. |
+| `availability.hold.unit` | dagen |
+| `availability.hold.note` | Dit geldt voor antwoorden die je hierna geeft. Wat je al toezegde, houdt zijn datum. |
+| `availability.empty` | Je klussen in Kordis staan er vanzelf in. Kan je verder altijd, dan hoef je hier niets te doen. |
+| `availability.links.agenda` | Naar je agenda |
+| `availability.links.connect` | Je klussen in je eigen agenda zetten |
+
+### De strook bij het bedrijf (`AvailabilityStrip`)
+
+| Sleutel | Tekst |
+|---|---|
+| `availability.strip.available` | Kan gevraagd worden |
+| `availability.strip.unavailable` | Niet beschikbaar |
+| `availability.strip.note` | Beschikbaar betekent dat je {name} kunt vragen. Niet dat hij ja zegt. |
+
+---
+
+## 2. Agenda (G1)
+
+| Sleutel | Tekst |
+|---|---|
+| `agenda.title` | Agenda |
+| `agenda.today` | Vandaag |
+| `agenda.previous` | Vorige |
+| `agenda.next` | Volgende |
+| `agenda.view.month` | Maand |
+| `agenda.view.week` | Week |
+| `agenda.view.list` | Lijst |
+| `agenda.show.jobs` | Mijn klussen |
+| `agenda.show.projects` | Mijn projecten |
+| `agenda.show.both` | Allebei |
+| `agenda.item.job` | {projectName}, {orgName} |
+| `agenda.item.pending` | Wacht op je antwoord: {projectName} |
+| `agenda.item.held` | Vastgehouden voor {orgName} tot {date} |
+| `agenda.item.blocked` | Geblokkeerd |
+| `agenda.item.project` | {projectName}, {count} mensen |
+| `agenda.empty.worker` | Hier staan je klussen zodra je er een accepteert. |
+| `agenda.empty.company` | Hier staan je projecten zodra je er een maakt. |
+| `agenda.note` | De agenda volgt je klussen. Een klus verplaatsen kan hier niet. |
+
+---
+
+## 3. Meldingen (G3)
+
+### De pagina
+
+| Sleutel | Tekst |
+|---|---|
+| `notifications.title` | Meldingen |
+| `notifications.bell` | {count} ongelezen meldingen |
+| `notifications.all` | Alle meldingen |
+| `notifications.unread` | Ongelezen |
+| `notifications.markAll` | Alles gelezen |
+| `notifications.settings` | Kies wat je per mail krijgt |
+| `notifications.empty` | Geen meldingen. |
+| `notifications.otherOrg` | Bij {orgName} zijn er ook nieuwe meldingen. |
+| `notifications.gone` | Dit bestaat niet meer, of je kunt er niet meer bij. |
+
+### De zinnen per soort
+
+Een melding bevat een soort en een verwijzing. De zin maakt de app, met wat de gebruiker mag zien.
+
+| Sleutel | Tekst |
+|---|---|
+| `notification.booking.invited` | {orgName} nodigt je uit voor {projectName} |
+| `notification.booking.accepted` | {name} heeft de klus op {projectName} geaccepteerd |
+| `notification.booking.declined` | {name} heeft de klus op {projectName} afgewezen |
+| `notification.booking.cancelled` | De klus op {projectName} is geannuleerd |
+| `notification.booking.withdrew` | {name} heeft zich teruggetrokken uit {projectName} |
+| `notification.booking.proposal` | {name} stelt andere afspraken voor bij {projectName} |
+| `notification.booking.message` | Een bericht van {name} bij {projectName} |
+| `notification.project.changed` | {projectName} is gewijzigd: de naam, de locatie of de periode |
+| `notification.dossier.ready` | Het dossier van {name} is klaar om af te ronden |
+| `notification.dossier.locked` | Je dossier bij {orgName} is vastgelegd |
+| `notification.dossier.withdrawn` | Je dossier bij {orgName} is ingetrokken |
+| `notification.signature.requested` | {orgName} vraagt je om {document} te tekenen |
+| `notification.signature.signed` | {name} heeft {document} getekend |
+| `notification.signature.declined` | {name} tekent {document} niet |
+| `notification.document.withdrawn` | {document} is ingetrokken |
+| `notification.connection.invited` | {name} wil met je kennismaken |
+| `notification.connection.accepted` | {name} staat nu in je netwerk |
+| `notification.connection.ended` | {name} heeft de relatie beeindigd |
+| `notification.terms.proposed` | {name} doet een voorstel voor een vaste afspraak |
+| `notification.terms.signed` | Jullie vaste afspraak met {name} is getekend |
+| `notification.inquiry.received` | {orgName} vraagt wat je kan |
+| `notification.inquiry.answered` | {name} heeft geantwoord op {inquiryName} |
+| `notification.inquiry.assigned` | Je bent toegewezen op {projectName} |
+| `notification.inquiry.notThisTime` | {orgName}: dit keer niet. Je dagen zijn weer vrij |
+| `notification.inquiry.closed` | De uitvraag van {orgName} is gesloten |
+| `notification.deadline.certificate` | {certificate} verloopt op {date} |
+| `notification.deadline.certificateOther` | {certificate} van {name} verloopt op {date} |
+| `notification.deadline.intake` | Je intake verloopt op {date} |
+| `notification.deadline.abroad` | {item} voor {country}: indienen voor {date} |
+| `notification.deadline.inquiry` | De termijn van {inquiryName} loopt af op {date} |
+| `notification.deadline.response` | Reageren op {projectName} kan tot {date} |
+| `notification.role.requirement` | {orgName} vraagt voor je rol op {projectName} nu ook {certificate} |
+| `notification.account.memberJoined` | {name} heeft je uitnodiging geaccepteerd |
+| `notification.account.roleChanged` | Je bent nu {role} bij {orgName} |
+| `notification.account.terms` | Er is een nieuwe versie van de voorwaarden |
+| `notification.export.ready` | Je export staat klaar |
+| `notification.copy.ready` | De kopie van je gegevens staat klaar |
+
+---
+
+## 4. Meldingsvoorkeuren (H5)
+
+| Sleutel | Tekst |
+|---|---|
+| `notifSettings.title` | Meldingen |
+| `notifSettings.lead` | In de app zie je alles. Hier kies je wat je ook per mail krijgt. |
+| `notifSettings.group.booking` | Klus |
+| `notifSettings.group.dossier` | Dossier en documenten |
+| `notifSettings.group.network` | Netwerk en afspraken |
+| `notifSettings.group.inquiry` | Uitvraag |
+| `notifSettings.group.account` | Account |
+| `notifSettings.group.deadline` | Termijnen |
+| `notifSettings.group.signing` | Verzoeken om te tekenen |
+| `notifSettings.always` | Altijd per mail |
+| `notifSettings.deadline.why` | Een certificaat dat verloopt of een termijn in het buitenland kan niet wachten tot je inlogt. |
+| `notifSettings.signing.why` | Een ander wacht op je handtekening. |
+| `notifSettings.saved` | Opgeslagen |
+| `notifSettings.bothOrgs` | Deze keuzes gelden voor jou, bij elke onderneming waarvoor je werkt. |
+| `notifSettings.noAds` | Kordis mailt alleen over wat er in je account gebeurt. Nieuws over Kordis krijg je alleen als je je daar apart voor aanmeldt. |
+
+---
+
+## 5. Agenda koppelen (H6)
+
+| Sleutel | Tekst |
+|---|---|
+| `calendar.title` | Agenda koppelen |
+| `calendar.lead` | Je klussen verschijnen in je eigen agenda en blijven vanzelf bij. Je eigen afspraken komen niet in Kordis. |
+| `calendar.create` | Maak een adres |
+| `calendar.address.title` | Je adres |
+| `calendar.address.once` | Je ziet dit adres een keer. Kopieer het nu. Ben je het kwijt, dan maak je een nieuw. |
+| `calendar.address.copy` | Kopieer |
+| `calendar.address.copied` | Gekopieerd |
+| `calendar.address.copyFailed` | Kopieren lukt niet. Neem het adres met de hand over. |
+| `calendar.address.secret` | Dit adres is als een wachtwoord: wie het heeft, ziet je klussen. Deel het niet. |
+| `calendar.exists` | Er is een adres sinds {date}. |
+| `calendar.lastFetched` | Voor het laatst opgehaald op {date}. |
+| `calendar.neverFetched` | Nog niet opgehaald. |
+| `calendar.renew` | Nieuw adres maken |
+| `calendar.renew.body` | Het oude adres werkt daarna niet meer. Je voegt het nieuwe opnieuw toe aan je agenda. |
+| `calendar.disable` | Uitzetten |
+| `calendar.disabled` | Het adres werkt niet meer. |
+| `calendar.how.title` | Zo voeg je het toe |
+| `calendar.how.google` | Google Agenda |
+| `calendar.how.apple` | Apple Agenda |
+| `calendar.how.outlook` | Outlook |
+| `calendar.contains.title` | Wat erin staat |
+| `calendar.contains.body` | Per klus het project, de plaats, de dagen en het bedrijf. Geen prijs, geen afspraken en geen namen van anderen. |
+| `calendar.delay` | Je agenda bepaalt zelf hoe vaak hij ophaalt. Bij sommige agenda's duurt het een paar uur voor een nieuwe klus erin staat. |
+| `calendar.project` | Voor een project maak je een eigen adres vanaf het project. |
+
+De drie stappen per agenda schrijven we bij het bouwen, met de agenda's ernaast. De menu's van Google, Apple en Outlook veranderen te vaak om ze nu vast te leggen.
+
+---
+
+## 6. Na te lopen
+
+1. **De zinnen van de meldingen** dekken de soorten die het paginadocument noemt. De lijst van soorten staat in de database. Bij het bouwen leggen we ze naast elkaar.
+2. **Geen zin van een melding noemt een prijs of een uitkomst.** Lees ze daarop na als er een bijkomt.
+3. **De stappen per agenda** ontbreken met opzet.
+
+*Volgend deel: de mails.*

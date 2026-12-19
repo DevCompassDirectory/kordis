@@ -1,0 +1,295 @@
+# KORDIS-BOUWPLAN
+
+**Versie:** 2.1 | **Datum:** 19-12-2026 | **Status:** werkdocument voor de bouw
+
+*Wijzigingen t.o.v. 2.0: de uren en de kalender zijn eruit. Het plan zegt in welke volgorde we bouwen en wanneer een stap af is, niet hoe lang hij duurt. De site staat weer in zijn geheel vooraan, zoals besloten op 13-12. Nieuw is hoofdstuk 2: de keuzes die vooraf vast moeten staan omdat ze later de code breken.*
+
+*Het oude `KORDIS-BOUWPLAN.md` (stand 13-12) is archief.*
+
+Leidend: KORDIS-COMPONENTS 2.0 (welke bouwstenen), KORDIS-DATABASE 2.1 (schema en functies), de paginadocumenten (wat er op een pagina staat), KORDIS-DESIGN (hoe het eruitziet), en `claude/KORDIS-ARCHITECTUUR.md` (de besluiten uit de controle van 19-12). Bij tegenspraak over een onderwerp dat in ARCHITECTUUR staat, geldt ARCHITECTUUR.
+
+---
+
+## 1. Werkwijze
+
+1. **Per stap eerst kijken, dan de lijst van bestanden, dan bouwen.** Wij lezen de paginadocumenten van de stap, leggen de lijst van bestanden voor, en bouwen na jullie akkoord.
+2. **Kleine bestanden.** Een bouwsteen per bestand. Een pagina die groeit, wordt gesplitst.
+3. **Claude Code schrijft de bestanden in het repo** en draait `npm run check` zelf. Jullie kijken de uitkomst na.
+4. **Pas door als het werkt.** Een stap is af wanneer `npm run check` groen is, de test van de stap slaagt en jullie hem op het scherm hebben gezien.
+5. **Kleine keuzes maken wij zelf** en melden we na de stap in een korte lijst. We vragen alleen als iets een vastgelegd document tegenspreekt, een belofte aan een klant is, geld kost of moeilijk terug te draaien is.
+6. **Uiterlijk beoordelen jullie op het scherm.**
+7. **Wij draaien de app zelf**, gebouwd en in de browser, en laten zien wat we zagen. Bij elke stap zeggen we waar we het minst zeker van zijn.
+8. **Een commit per stap**, met het nummer van de stap. De hoofdtak werkt altijd.
+9. **Documenten lopen mee.** Wijkt de bouw af van COMPONENTS of DATABASE, dan passen we eerst het document aan. Aan het eind van elke fase werken we STAND bij.
+
+`npm run check` doet: de typen controleren, de regels van eslint (ook de regels voor imports uit COMPONENTS 1.3), de tests van Vitest, en bouwen. Vanaf F.2 ook de controle op onbekende tekstsleutels, vanaf V.16 de controle op de juridische versies (ARCHITECTUUR 3.11).
+
+---
+
+## 2. Wat vooraf vaststaat
+
+Dit zijn de keuzes die later alleen met veel herschrijven te veranderen zijn. Alles wat hier niet staat, kiezen we bij de stap.
+
+| Nr | Keuze | Waarom het later breekt |
+|---|---|---|
+| 1 | **Een repo, een app, een domein.** De site en de app zijn dezelfde code, met de routes uit de paginalijst | links in mails, het inloggen en de voorbeelden op de site hangen eraan |
+| 2 | **React Router als framework, zonder server.** De publieke pagina's worden bij het bouwen naar vaste HTML geschreven. De app erachter laadt in de browser | het bepaalt hoe elke route en elke pagina wordt geschreven. Publieke pagina's mogen bij het bouwen niets van de browser nodig hebben |
+| 3 | **Het project in Supabase staat in Frankfurt** | de regio is na het aanmaken niet te wijzigen |
+| 4 | **Het schema komt alleen uit migraties in het repo.** Niets wordt met de hand in Supabase aangepast zonder migratie | anders is het tweede project voor de pilot niet na te bouwen |
+| 5 | **De routes staan in een register en zijn Nederlands.** De routes van de linkpagina's veranderen nooit meer zodra er een mail mee is verstuurd | een oude link moet blijven werken |
+| 6 | **Geen zichtbare tekst in een bestand**, vanaf het eerste bestand. Alles via i18next | achteraf teksten uit honderden bestanden halen is het duurste werk dat er is |
+| 7 | **Geld in centen, een dag als datum zonder tijd, een moment met tijdzone.** Tonen in de tijdzone van de gebruiker | fouten hierin zitten daarna overal |
+| 8 | **Elke statusovergang loopt via een functie**, nooit via een rechtstreekse wijziging van een tabel vanuit de browser | de rechten in DATABASE hoofdstuk 10 zijn daarop gebouwd |
+| 9 | **De lagen uit COMPONENTS 1.3 staan vanaf de eerste dag in eslint** | een verkeerde import die blijft staan, wordt een gewoonte |
+| 10 | **Het ontwerp van de site staat in DESIGN voor de eerste pagina wordt gebouwd** | het vorige Home liep hierop vast |
+
+Bij keuze 2: wat niet vooraf is gebouwd, valt terug op een bestand dat de app laadt. De host moet dat bestand teruggeven voor elk adres dat hij niet kent. Dat stellen we in bij stap F.4. De versie van React Router kiezen we bij stap F.1: de nieuwste stabiele.
+
+---
+
+## 3. Techniek en diensten
+
+### 3.1 Vast
+
+| Onderdeel | Keuze |
+|---|---|
+| Taal | TypeScript |
+| Interface | React |
+| Bouwen en routes | Vite met React Router als framework |
+| Gegevens ophalen | TanStack Query |
+| Formulieren | react-hook-form met zod |
+| Teksten | i18next |
+| Opmaak | Tailwind met de tokens uit DESIGN |
+| Database, inloggen, opslag, functies | Supabase, een project |
+| Tests | Vitest, Playwright voor de hoofdflow, de SQL-test voor de rechten |
+| Meten op de site | Matomo Cloud, alleen na een ja |
+
+### 3.2 Kiezen bij de stap
+
+Geen van deze keuzes breekt code. De dienst zit achter een eigen bestand en is te wisselen.
+
+| Onderdeel | Ons voorstel | Stap |
+|---|---|---|
+| Waar de site en de app draaien | een statische host met een preview per tak | F.4 |
+| Mail vanuit de app | een transactionele maildienst met servers in Europa, op een eigen afzenderdomein | V.9 |
+| De nieuwsbrief | dezelfde maildienst | V.15 |
+| Fouten opvangen | Sentry met opslag in Europa, alleen in de app, zonder persoonsgegevens | 0.3 |
+| Pdf maken | in een edge function, de bibliotheek kiezen we bij de stap | 2.11 |
+| De controle van het KvK-nummer | de koppeling van de KvK. Zonder koppeling slaan we het nummer op zonder controle | 0.9 |
+
+### 3.3 Supabase zonder Docker
+
+Jullie werken rechtstreeks op het project in Supabase, zonder lokale kopie.
+
+| Wat | Hoe |
+|---|---|
+| Het schema | migraties in `supabase/migrations/`, vanaf de laptop naar het project met de CLI |
+| Edge functions | uitrollen met de CLI, in de stand die geen Docker nodig heeft |
+| De typen | met de CLI uit het project, naar `src/core/data/database.types.ts` |
+| Een functie proberen | op het project zelf. Lokaal draaien kan alleen met Docker |
+
+De CLI is versie 3. Die werkt zonder vlag op een lokale database: elke opdracht voor de database krijgt `--remote`, en elke wijziging aan het project `--yes` (ARCHITECTUUR 3.11). Of het pushen van migraties en het maken van de typen zonder Docker werkt, blijkt in stap F.3. Werkt het niet, dan gaan de migraties via de SQL-editor van Supabase en blijven de bestanden in het repo de bron.
+
+**Naar live.** Bij de start van de pilot komt er een tweede project. Ons advies: bouw dat uit de migraties, niet uit een kopie van de database. Dan komen er geen testaccounts en testgegevens mee.
+
+---
+
+## 4. De database
+
+1. **Het hele schema gaat in een keer in het project**, in stap F.3. Het is als geheel getest, en de site heeft al tabellen nodig voor de aanmelding.
+2. **De test draaien wij.** De 206 controles draaien in de chat, op PostgreSQL 16 in onze werkomgeving, voor we een migratie aan jullie geven. Jullie database blijft schoon.
+3. **Aan jullie kant een korte controle** na elke migratie: een query die telt hoeveel tabellen er zijn en of er een zonder beveiliging is. De uitkomst is 64 en 0 tot er een tabel bijkomt.
+4. **Een wijziging is een nieuwe migratie**, nooit een aanpassing van een oude. Eerst DATABASE, dan de test, dan de migratie.
+5. **De vaste gegevens** komen als eigen migraties, bij de fase die ze nodig heeft.
+
+| Migratie | Inhoud | Stap |
+|---|---|---|
+| `0001_tables` | enums en de 62 tabellen | F.3 |
+| `0002_functions` | functies en de kaarten | F.3 |
+| `0003_policies` | de beveiliging per rij, rechten, triggers, opslag | F.3 |
+| `0004_settings` | de tien instellingen | F.3 |
+| `0005_additions` | de tijdzone, begrenzen per afzender, het overzicht van verstuurde mails (ARCHITECTUUR hoofdstuk 4) | F.3 |
+| `0030` en verder | de leesfuncties voor de lijsten, een per stap (ARCHITECTUUR hoofdstuk 5) | 2.2 tot en met 2.17 |
+| `0010_certificate_types` | de soorten certificaten | 1.1 |
+| `0011_intake` | de vragen van de intake | 1.1 |
+| `0020_checklist` | de dertien vragen, de voorbeelden per sector, de clausules, de vaste zinnen | 2.1 |
+| `0021_example_roles` | de voorbeeldrollen | 2.1 |
+| `0022_country_rules` | de landenregels voor de zes landen | 2.13 |
+| `0023_presumption` | het bedrag van het rechtsvermoeden, zodra het officieel is | los |
+
+De test dekt de edge functions niet: hij doet hun werk na. Elke functie krijgt bij zijn stap een eigen controle: een aanroep als de juiste persoon, een als de verkeerde, en een zonder sessie.
+
+---
+
+## 5. Het skelet
+
+De mappen van `src/` staan in COMPONENTS 1.2. Daarbij komt:
+
+```
+supabase/
+  migrations/
+  functions/
+    _shared/        de client, de controle van rechten, tokens, mail, foutcodes
+    <naam>/index.ts een map per functie
+  tests/            de SQL-test en de controlequery
+content/
+  leren/  blog/  juridisch/
+```
+
+`_shared` bewaakt de vijf regels uit DATABASE 12.1 op een plek: het recht van de aanroeper, niets teruggeven wat hij niet mag lezen, de mens achter de handeling vastleggen, een fout die niets verraadt, en het recht om in te huren.
+
+---
+
+## 6. De stappen
+
+Per stap: wat het oplevert, de pagina's, de functies en de test. De lijst van bestanden maken we bij de stap, uit de paginadocumenten.
+
+### F. Fundament
+
+Klaar wanneer: een lege pagina staat op de preview en het schema staat in Supabase.
+
+| Stap | Wat | Test |
+|---|---|---|
+| F.1 | Het repo en het skelet: de instellingen van Vite, React Router, TypeScript, Vitest en eslint met de regels voor imports, `index.css` met de tokens, de lettertypen als eigen pakket | `npm run check` is groen. Een vooraf gebouwde pagina en een pagina van de app openen allebei |
+| F.2 | De registers: routes, labels, rechten. De opzet van i18next | een onbekende sleutel is een fout van de typen |
+| F.3 | Het project in Supabase, de migraties 0001 tot en met 0005, de typen | de controlequery geeft 64 en 0 |
+| F.4 | De host, een preview per tak, het terugvallen op de app voor onbekende adressen | de preview opent, ook op een adres van de app |
+
+### V. De site
+
+Klaar wanneer: alle pagina's van groep A en B die in de pilot live gaan staan op de preview, in licht en donker, en een schone browser laat na een bezoek aan elke pagina niets anders zien dan wat in de tabel op de cookiepagina staat.
+
+Vooraf nodig: het ontwerp van de site in DESIGN, en de teksten in TEKSTEN.
+
+| Stap | Wat | Pagina's en functies | Test |
+|---|---|---|---|
+| V.1 | De primitives van de site (COMPONENTS hoofdstuk 9, week 1) | | toetsenbord en focus per primitive |
+| V.2 | De patronen voor de voorbeelden: `OutcomePill`, `StatusChip`, `PersonStepRow` met `personStep`, `OutcomeSummary`, `QuestionCard`, `TermsSummary`, `DeadlineRow`, `PartyLine`, `Attribution`, `SourceNote` | | de regels uit COMPONENTS 9.2 |
+| V.3 | `SiteFrame`, `PrimaryCta`, `Section`, `Timeline`, `Reveal`, `FeatureCard`, `PriceLine`, `AppExample` met de vaste gegevens | | de primaire actie volgt de instelling. Minder beweging zet alles stil |
+| V.4 | Home | A1 | op een telefoon staat het voorbeeld boven de vouw |
+| V.5 | Functies, de tijdlijn | A2 | nergens een datum |
+| V.6 | Mensen en dossiers | A3 | |
+| V.7 | Planning | A4 | de stand is Volgende stap, zonder prijs |
+| V.8 | Prijzen | A8 | geen prijs voor wat niet te koop is |
+| V.9 | Contact en aanmelding, met de maildienst en de basis van de gedeelde code van de functies: invoer controleren, begrenzen, mail, foutcodes | A10, `submit-contact` | een mislukte verzending kost de bezoeker zijn tekst niet. De mail komt aan. De elfde poging binnen een uur wordt geweigerd |
+| V.10 | De pagina's per doelgroep | A11, A12, A13 | |
+| V.11 | Veelgestelde vragen | A9 | |
+| V.12 | Lezen: `Prose`, de kop van een artikel, Markdown | | een artikel zonder bron of controledatum bouwt niet |
+| V.13 | Leren, met de vijf artikelen | A16, A17 | |
+| V.14 | Het blog | A22, A23 | een categorie zonder berichten staat er niet |
+| V.15 | De nieuwsbrief | `subscribe-newsletter`, `confirm-newsletter`, `unsubscribe-newsletter` | zonder bevestiging komt er geen adres op de lijst |
+| V.16 | De juridische pagina's | B1 tot en met B5 | elke tekst toont zijn versie |
+| V.17 | De toestemmingsmelding en Matomo | `ConsentBanner`, `ConsentSettings` | het script laadt niet zonder ja, en nooit in de app |
+| V.18 | De lijst voor zoekmachines, de feed, titels en omschrijvingen. Nalopen in een schone browser, met het toetsenbord en op een telefoon | | de tabel op de cookiepagina klopt met de browser |
+
+### M0. Inloggen en de schillen
+
+Klaar wanneer: een bedrijf dat wij uitnodigen maakt een account, komt in de app en nodigt een collega uit.
+
+| Stap | Wat | Pagina's en functies | Test |
+|---|---|---|---|
+| 0.1 | De rest van de primitives: `Async`, de standen, `Modal`, `ConfirmDialog`, `Dropdown`, `Tabs`, `Switch`, `useToast` | | `Async` zonder skelet compileert niet |
+| 0.2 | De laag voor gegevens: de client, de aanroep van functies, de foutcodes, de sessie, de onderneming waarvoor je werkt | | een onbekende foutcode geeft de algemene tekst |
+| 0.3 | Fouten opvangen, en de drie systeempagina's | I1, I2, I3 | bestaat niet en mag niet geven dezelfde pagina |
+| 0.4 | `AuthFrame`, inloggen, wachtwoord vergeten en herstellen | C1, C5, C6 | een onbekend adres en een fout wachtwoord geven dezelfde melding |
+| 0.5 | Registreren en e-mail bevestigen | C2, C3, C4, de functies van Account uit DATABASE 12 | het land bepaalt welk nummer er gevraagd wordt |
+| 0.6 | `AppFrame`, de rail, de wisselaar, `PageShell`, de bewakers, `Can`, `buildNavigation`, `HireGate` | | de navigatie per soort onderneming klopt met COMPONENTS 5.4 |
+| 0.7 | De rest van de gedeelde code van de functies (sessie, rechten, tokens), de linkpagina als patroon, en de uitnodiging | D1, `invite-member`, `invite-pilot`, `accept-org-invite` | de zeven standen. Een token voor een ander doel opent niets |
+| 0.8 | Account | H1 | |
+| 0.9 | Onderneming, met de controle van het nummer | H2, `verify-registration`, `update-registration` | het land is alleen via de functie te wijzigen |
+| 0.10 | Team en rollen, met het overdragen | H3, `transfer_ownership` | er is altijd precies een eigenaar |
+| 0.11 | Modules en abonnement, in de vorm van de pilot | H4, `enable_hiring` | een zzp'er die inhuren aanzet, krijgt drie onderdelen erbij |
+
+### M1. Werk-paspoort
+
+Klaar wanneer: een zzp'er heeft een compleet paspoort met certificaten, een intake en eigen voorwaarden.
+
+| Stap | Wat | Pagina's en functies | Test |
+|---|---|---|---|
+| 1.1 | De migraties 0010 en 0011. De primitives voor datum, bedrag, getal en bestand. `UploadField`, `DocumentRow`, `AutosaveStatus`, `HelpLink`, `certificateStatus`, `intakeStatus` | | de status van een certificaat heeft dezelfde grenzen als de SQL |
+| 1.2 | Werk-paspoort, met certificaten en verzekeringen | F1 | een bestand van een ander is niet op te halen |
+| 1.3 | De intake | F2 | een ingediende intake is niet te wijzigen. Een nieuwe vervangt de oude |
+| 1.4 | `TermsForm`, `termsSchema`, `PresumptionNotice`, en Mijn voorwaarden | F6 | de regels over de afspraken uit COMPONENTS 9.2 |
+
+### M2. De hoofdflow
+
+Klaar wanneer: een planner maakt een project met rollen, nodigt iemand uit met afspraken, rondt af, legt vast, en beide tekenen. Ook met een klus in het buitenland en een uitvraag.
+
+| Stap | Wat | Pagina's en functies | Test |
+|---|---|---|---|
+| 2.1 | De migraties 0020 en 0021 | | de vragen zijn letterlijk die uit DOSSIER |
+| 2.2 | Projecten: overzicht, aanmaken, bewerken, het detail met de tabs | E2, E3, E4, E5, `create_project` | een projectleider ziet alleen zijn eigen projecten |
+| 2.3 | Rollen: de tab, de rol met eisen en de elf vragen, Onze rollen | E4.6, E11, H8, `add_project_role`, `adopt_example_role`, `reschedule_project_role`, `add-role-requirement` | na het uitnodigen ligt de rol vast, een eis toevoegen kan nog |
+| 2.4 | Netwerk en kennismaken | E10, E12, D5, F9, `invite-connection`, `get-intro-by-token`, `accept-connection`, `end_connection`, `set_passport_sharing` | het telefoonnummer van de planner gaat nooit naar de zzp'er |
+| 2.5 | De vaste afspraak: voorstellen, antwoorden, laten tekenen, beeindigen. `TermsChanges` | E12, F9, `propose-terms`, `respond-to-terms`, `request-agreement-signature`, `end-standing-agreement` | een set afspraken wijzigt nooit, een voorstel maakt een nieuwe |
+| 2.6 | Persoon inhuren, met de snelle route | E6, `send-booking-invite`, `apply_standing_agreement`, `fast_route_blockers` | iemand buiten het netwerk uitnodigen wordt geweigerd |
+| 2.7 | De klus aan de kant van de zzp'er, met de berichten bij een klus | D2, F3, F4, `get-job-by-token`, `respond-to-booking`, `my_jobs` | accepteren vraagt een account, afwijzen niet. Het paspoort is pas na het accepteren leesbaar |
+| 2.8 | De tab Mensen, met herinneren en annuleren | E4.1, `cancel-booking` | de stand is voor planner, projectleider en zzp'er dezelfde gebeurtenis |
+| 2.9 | Afronden per persoon | E9, `start_dossier`, `set_dossier_answer`, `evaluate-dossier`, `booking_terms_facts`, `inquiry_history` | een afwijking zonder toelichting wordt geweigerd. Nergens is een richting te zien |
+| 2.10 | Het dossier: de uitkomst, de besluiten bij Twijfel, de clausules, intrekken. `AnswerOrigin` | E8, `withdraw-dossier` | de zzp'er ziet het dossier pas na het vastleggen |
+| 2.11 | Vastleggen: de momentopname, de hash, de opdrachtbevestiging als pdf | `lock-dossier` | na het vastleggen wijzigt niemand het dossier, ook wij niet |
+| 2.12 | Tekenen | D3, G2, `request-signature`, `get-signing-by-token`, `submit-signature`, `withdraw-agreement`, `CommitRecords` | getekend is het pas als beide hebben getekend. Het bewijsblad klopt |
+| 2.13 | Buitenland en documenten: de migratie 0022, de twee tabs | E4.3, E4.2, `build-country-items` | Zelf nagaan is geen verplichting en geen vrijstelling |
+| 2.14 | De uitvraag, aan beide kanten | E13, E14, E15, F7, F8, D4, `send-inquiry`, `get-inquiry-by-token`, `respond-to-inquiry`, `assign-inquiry`, `close-inquiry` | een dag die wordt vastgehouden is bezet voor een ander bedrijf, niet voor het bedrijf dat vraagt |
+| 2.15 | Ketens | E4.5, `create-sub-booking`, `chain_for_booking`, `ChainLink` | het bedrijf erboven ziet een aantal en ja of nee, nooit een uitkomst |
+| 2.16 | De bundel als pdf | `export-dossier` | werkt ook na opzeggen |
+| 2.17 | Startpunt, het overzicht van dossiers, de historie | E1, E7, E4.4, `archive_booking`, `FilterBar` | filteren op uitkomst kan alleen bij dossiers |
+| 2.18 | Gegevens en privacy | H7, `process-account-deletions` | verwijderen is terug te draaien tot de dag zelf |
+| 2.19 | De hoofdflow als test in Playwright | | de hele flow, van project tot twee handtekeningen |
+
+De volgorde volgt het werk van de planner. Na stap 2.12 werkt de hoofdflow. Wat daarna komt, breidt hem uit.
+
+### M3. Agenda en meldingen
+
+Klaar wanneer: een klus staat in beide agenda's en in een agenda van buiten.
+
+| Stap | Wat | Pagina's en functies | Test |
+|---|---|---|---|
+| 3.1 | Beschikbaarheid, en de strook in het netwerk en de uitvraag | F5, `network_availability`, `AvailabilityStrip` | een bedrijf ziet beschikbaar of niet, nooit waarom |
+| 3.2 | Agenda | G1 | |
+| 3.3 | Meldingen, voorkeuren en de dagelijkse herinneringen | G3, H5, `send-reminders` | hooguit een herinnering per dag per onderwerp |
+| 3.4 | Agenda koppelen | H6, `ical-feed` | een ingetrokken link geeft niets meer |
+| 3.5 | Signalen: de stand van een handtekening en de teller | `useSignal` | een signaal bevat geen inhoud |
+
+### M4. Naar de pilot
+
+| Stap | Wat |
+|---|---|
+| 4.1 | Het tweede project in Supabase, uit de migraties |
+| 4.2 | Ons eigen beheer: aanmeldingen bekijken en een bedrijf uitnodigen (T1). Tot dan doen we dat in Supabase zelf |
+| 4.3 | De hele app nalopen met een echt project, van begin tot eind, op een telefoon en op kantoor |
+| 4.4 | De site live |
+
+Betalen (de betaaldienst, C7, C8, `stripe-webhook`) komt aan het einde van de pilot.
+
+---
+
+## 7. Poorten
+
+Wat van buiten de code klaar moet zijn, en voor welke stap.
+
+| Poort | Voor | Wat er moet liggen |
+|---|---|---|
+| Het ontwerp van de site | V.1 | het hoofdstuk Site in DESIGN, en jullie akkoord op Home op het scherm |
+| De teksten | V.4 en verder | TEKSTEN voor de pagina van de stap |
+| De host en het domein | F.4 | de keuze. Het domein mag later, de preview heeft een eigen adres |
+| De maildienst | V.9 | de keuze, en het afzenderdomein ingesteld |
+| De koppeling van de KvK | 0.9 | de aanvraag goedgekeurd. Zonder: het nummer zonder controle |
+| De vragen en de zinnen | 2.1 | DOSSIER nagelopen door jullie |
+| De landenregels | 2.13 | per land wat op Zelf nagaan staat: bevestigd, of bewust zo gelaten |
+| Het bedrag van het rechtsvermoeden | geen | zonder bedrag toont de melding niets |
+| Matomo | V.17 | het account, met opslag in Europa en de namen van de cookies |
+| De juridische teksten voor de pilot | V.16 | onze opzet, door jullie gelezen |
+| De pilotbedrijven | 4.4 | de toezeggingen |
+
+Geen poort houdt een eerdere stap tegen. Is een poort niet klaar, dan bouwen we de stap met de terugval uit de tabel of schuiven we alleen die stap.
+
+---
+
+## 8. Wat wij niet hebben gedaan
+
+- De stappen zijn afgeleid uit de paginalijst, COMPONENTS, DATABASE en de paginadocumenten die wij hebben gelezen. De andere paginadocumenten lezen we bij hun stap. Komt daar een bouwsteen of een functie uit die ontbreekt, dan gaat hij eerst in COMPONENTS of DATABASE.
+- De namen van de functies van Account staan hier niet uitgeschreven. Ze staan in DATABASE 12.
+- Keuze 2 uit hoofdstuk 2 is nagekeken in de documentatie van React Router, niet gebouwd. Stap F.1 bewijst hem.
+
+*Volgende documenten: het hoofdstuk Site in KORDIS-DESIGN, daarna KORDIS-TEKSTEN.*

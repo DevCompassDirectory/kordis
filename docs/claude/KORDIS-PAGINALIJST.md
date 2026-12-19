@@ -1,0 +1,438 @@
+# KORDIS-PAGINALIJST
+
+**Versie:** 0.12 (concept) | **Datum:** 19-12-2026 | **Status:** ter beoordeling
+
+*Wijzigingen t.o.v. 0.11: de besluiten van 19-12 uit de paginadocumenten. Nieuw: het blog Backstage (A22, A23). A2 is een tijdlijn met alle modules. A13 heet Met een eigen ploeg en staat op `/eigen-ploeg`. A4 gaat mee in wat tijdens de pilot live gaat. D1 dient ook voor een pilotbedrijf. E14 en F9 hebben een tweede route. De telling komt op 145 pagina's.*
+
+*Wijzigingen t.o.v. 0.10: volgt KORDIS-FLOWS 0.10. Uitvraag is het woord voor mensen, offerteaanvraag voor leveranciers: N6 en N9 zijn hernoemd.*
+
+*Wijzigingen t.o.v. 0.9: volgt KORDIS-FLOWS 0.9. Nieuw in de kern: de uitvraag aan beide kanten (E13, E14, E15, F7, F8, D4), kennismaken (D5), Mijn voorwaarden (F6) en Mijn opdrachtgevers en afspraken (F9). De route van N9 is gewijzigd om de uitvraag aan mensen en de offerteaanvraag aan leveranciers uit elkaar te houden.*
+
+*Wijzigingen t.o.v. 0.8: volgt KORDIS-FLOWS 0.8. Nieuw in de kern: Persoon in het netwerk, met de vaste afspraken (E12). J10 gaat alleen nog over afspraken met crew-leveranciers. E11 heeft geen tarief meer.*
+
+*Wijzigingen t.o.v. 0.7: volgt KORDIS-FLOWS 0.7. Nieuw: Onze rollen (H8) en Soorten certificaten in ons beheer (T3). E11 beschrijft nu ook de naam en de vereiste certificaten van een rol.*
+
+*Wijzigingen t.o.v. 0.6: volgt KORDIS-FLOWS 0.6. Een zzp'er die zelf mensen inhuurt krijgt de pagina's van groep E erbij in dezelfde navigatie. Crew leveren is een optie bij H4 en geen eigen soort account, en de plankaart voor crew-leveranciers vervalt.*
+
+*Wijzigingen t.o.v. 0.5: volgt KORDIS-FLOWS 0.5. Er zijn twee soorten accounts, bedrijf en zzp'er. Bij C2 en C3 komt er dus geen type verhuurder, organisator of leverancier bij: dat zijn bedrijven die een module aanzetten.*
+
+*Wijzigingen t.o.v. 0.4: volgt KORDIS-FLOWS 0.4. Nieuw: Gegevens en privacy (H7), Onderhoud (L8), de tab Verblijf en maaltijden (N14), het aanvraagformulier en het aanbod van collega's bij Verhuur (R14, R15, R16), het platform (S) en ons eigen beheer (T). Elke pagina in deze lijst komt nu in minstens een flow voor.*
+
+*Wijzigingen t.o.v. 0.3: volgt KORDIS-FLOWS 0.3. Nieuw is de module Verhuur en offertes (R), met twee pagina's op de site (A20, A21). Bij groep A staat het besluit dat een modulepagina pas op de site komt als de bouw van die module begint.*
+
+*Wijzigingen t.o.v. 0.2: volgt KORDIS-FLOWS 0.2. Nieuw in de kern: de tab Rollen (E4.6) en Rol op het project (E11); E9 heet nu Afronden per persoon. Nieuw zijn de modules Accreditatie (P) en Ticketing als koppeling (Q), met hun pagina's op de site (A18, A19).*
+
+*Wijzigingen t.o.v. 0.1: Voor bedrijven toegevoegd (A11), plus Voor crew-leveranciers en Voor organisatoren als voorstel. De vier modules zijn volledig uitgeschreven in J, K, L en N. Tabs op het project hebben nu een eigen nummer en een eigen route. Nieuw in de kern: Project bewerken, de tab Keten en Agenda koppelen.*
+
+Dit is alleen de lijst. Per pagina werken we daarna een eigen document uit: wat erop staat, welke functie de pagina heeft en wat verder belangrijk is.
+
+De kolom Herkomst zegt waar de pagina vandaan komt:
+
+- **PAGES** = staat al in KORDIS-PAGES 1.3
+- **Besluit** = volgt uit een besluit dat nog niet in PAGES is verwerkt
+- **MASTERPLAN** = de functie staat in het MASTERPLAN, de pagina is nog nergens uitgewerkt
+- **CORE-V2** = de pagina komt uit het oude planningsontwerp (PLANVENT-CORE-V2) en is daar al een keer bedacht
+- **Voorstel** = staat nog nergens, we denken dat hij nodig is
+
+Een tab op het project is een eigen scherm met een eigen route. Tabs staan daarom in de lijst, met het woord (tab) erachter.
+
+De letters M en O zijn overgeslagen: M0 tot en met M4 zijn al de bouwfases, en de O lijkt te veel op een nul.
+
+---
+
+# Deel 1: de site en de kern
+
+## A. Publieke site
+
+| Nr | Pagina | Route | Herkomst |
+|---|---|---|---|
+| A1 | Home | `/` | PAGES |
+| A2 | Functies: de tijdlijn met alle modules, hun functies en hun stand | `/functies` | PAGES, gewijzigd 19-12 |
+| A3 | Functies: Mensen en dossiers | `/functies/mensen-en-dossiers` | Besluit 13-12 |
+| A4 | Functies: Planning | `/functies/planning` | Besluit 13-12 |
+| A5 | Functies: Uren en facturatie | `/functies/uren-en-facturatie` | Besluit 13-12 |
+| A6 | Functies: Materiaal | `/functies/materiaal` | Besluit 13-12 |
+| A7 | Functies: Evenement | `/functies/evenement` | Besluit 13-12 |
+| A8 | Prijzen | `/prijzen` | PAGES |
+| A9 | Veelgestelde vragen | `/veelgestelde-vragen` | PAGES |
+| A10 | Contact en pilotaanmelding | `/contact` | PAGES |
+| A11 | Voor bedrijven | `/voor-bedrijven` | Besluit 17-12 |
+| A12 | Voor zzp'ers | `/voor-zzp` | Voorstel |
+| A13 | Met een eigen ploeg (voor wie zelf inhuurt) | `/eigen-ploeg` | MASTERPLAN 4.7, gewijzigd 19-12 |
+| A14 | Voor crew-leveranciers | `/voor-crew-leveranciers` | Voorstel |
+| A15 | Voor organisatoren | `/voor-organisatoren` | Voorstel |
+| A16 | Leren, overzicht | `/leren` | PAGES |
+| A17 | Leren, artikel | `/leren/:slug` | PAGES |
+| A18 | Functies: Accreditatie | `/functies/accreditatie` | Besluit 17-12 |
+| A19 | Functies: Ticketing | `/functies/ticketing` | Besluit 17-12 |
+| A20 | Functies: Verhuur en offertes | `/functies/verhuur` | Besluit 17-12 |
+| A21 | Voor verhuurbedrijven | `/voor-verhuurbedrijven` | Voorstel |
+| A22 | Backstage, het blog: overzicht met categorieen en de nieuwsbrief | `/blog` | Besluit 19-12 |
+| A23 | Backstage, bericht | `/blog/:slug` | Besluit 19-12 |
+
+Besluit 17-12, bijgesteld op 19-12: de tijdlijn op A2 toont alle modules met hun functies en een stand. Een eigen pagina over een module komt pas op de site als de bouw van die module begint. De uitzondering is Planning (A4): die pagina gaat mee in de pilot, met de stand Volgende stap. Voor A5 tot en met A7, A14, A15 en A18 tot en met A21 geldt de regel wel. Ze staan in deze lijst omdat dit het langetermijnplan is.
+
+Wat tijdens de pilot live gaat: A1, A2, A3, A4, A8 tot en met A13, A16, A17, A22 en A23, en groep B.
+
+## B. Juridische pagina's
+
+| Nr | Pagina | Route | Herkomst |
+|---|---|---|---|
+| B1 | Algemene voorwaarden | `/voorwaarden` | Besluit 13-12 |
+| B2 | Privacyverklaring | `/privacy` | TEKSTEN, open punt 4 |
+| B3 | Impressum | `/impressum` | TEKSTEN, open punt 4 |
+| B4 | Verwerkersovereenkomst | `/verwerkersovereenkomst` | MASTERPLAN 11 |
+| B5 | Cookies | `/cookies` | Voorstel |
+
+## C. Account en toegang
+
+| Nr | Pagina | Route | Herkomst |
+|---|---|---|---|
+| C1 | Inloggen | `/inloggen` | PAGES |
+| C2 | Registreren, kiezen tussen bedrijf en zzp'er | `/registreren` | PAGES |
+| C3 | Registreren, formulier | `/registreren/:type` | PAGES |
+| C4 | E-mail bevestigen | `/e-mail-bevestigen` | PAGES |
+| C5 | Wachtwoord vergeten | `/wachtwoord-vergeten` | PAGES |
+| C6 | Wachtwoord herstellen | `/wachtwoord-herstellen` | PAGES |
+| C7 | Betaling gelukt (terugkeer van Stripe) | `/betaling/gelukt` | Voorstel |
+| C8 | Betaling afgebroken (terugkeer van Stripe) | `/betaling/afgebroken` | Voorstel |
+
+## D. Pagina's via een link, zonder account
+
+| Nr | Pagina | Route | Herkomst |
+|---|---|---|---|
+| D1 | Uitnodiging accepteren: voor een collega, en tijdens de pilot voor een bedrijf dat wij uitnodigen | `/uitnodiging/:token` | PAGES, gewijzigd 19-12 |
+| D2 | Klus en dossier | `/klus/:token` | PAGES |
+| D3 | Document ondertekenen | `/ondertekenen/:token` | PAGES |
+| D4 | Uitvraag beantwoorden: welke projecten kan ik | `/uitvraag/:token` | Besluit 17-12 |
+| D5 | Kennismaken en afspraken bekijken | `/kennismaking/:token` | Besluit 17-12 |
+
+## E. App: bedrijf
+
+| Nr | Pagina | Route | Herkomst |
+|---|---|---|---|
+| E1 | Startpunt | `/start` | PAGES |
+| E2 | Projecten, overzicht | `/projecten` | PAGES |
+| E3 | Project aanmaken | `/projecten/nieuw` | PAGES |
+| E4 | Projectdetail | `/projecten/:id` | PAGES |
+| E4.1 | Mensen (tab) | `/projecten/:id/mensen` | PAGES |
+| E4.2 | Documenten (tab) | `/projecten/:id/documenten` | PAGES |
+| E4.3 | Buitenland (tab) | `/projecten/:id/buitenland` | PAGES |
+| E4.4 | Historie (tab) | `/projecten/:id/historie` | PAGES |
+| E4.5 | Keten en onderaannemers (tab) | `/projecten/:id/keten` | MASTERPLAN 4.5 |
+| E4.6 | Rollen (tab) | `/projecten/:id/rollen` | Besluit 17-12 |
+| E5 | Project bewerken | `/projecten/:id/bewerken` | Voorstel |
+| E6 | Persoon inhuren | `/projecten/:id/inhuren` | PAGES |
+| E7 | Dossiers, overzicht | `/dossiers` | PAGES |
+| E8 | Dossierdetail | `/dossiers/:id` | PAGES |
+| E9 | Afronden per persoon (was: Checklist invullen) | `/dossiers/:id/afronden` | PAGES, gewijzigd 17-12 |
+| E10 | Netwerk | `/netwerk` | PAGES |
+| E11 | Rol op het project: naam, vereiste certificaten en de elf vragen over het werk | `/projecten/:id/rollen/:rolId` | Besluit 17-12 |
+| E12 | Persoon in het netwerk, met de vaste afspraken | `/netwerk/:id` | Besluit 17-12 |
+| E13 | Uitvragen, overzicht | `/uitvragen` | Besluit 17-12 |
+| E14 | Uitvraag maken: projecten, rollen, dagen en aan wie | `/uitvragen/nieuw`, een concept op `/uitvragen/:id/bewerken` | Besluit 17-12 |
+| E15 | Uitvraag: antwoorden bekijken en toewijzen | `/uitvragen/:id` | Besluit 17-12 |
+
+## F. App: zzp'er
+
+| Nr | Pagina | Route | Herkomst |
+|---|---|---|---|
+| F1 | Werk-paspoort | `/paspoort` | PAGES |
+| F2 | Ondernemers-intake | `/paspoort/intake` | PAGES |
+| F3 | Mijn klussen | `/klussen` | PAGES |
+| F4 | Klusdetail | `/klussen/:id` | PAGES |
+| F5 | Beschikbaarheid | `/beschikbaarheid` | PAGES |
+| F6 | Mijn voorwaarden: prijs, toeslagen, reizen, verblijf | `/paspoort/voorwaarden` | Besluit 17-12 |
+| F7 | Uitvragen aan mij, overzicht | `/mijn-uitvragen` | Besluit 17-12 |
+| F8 | Uitvraag beantwoorden | `/mijn-uitvragen/:id` | Besluit 17-12 |
+| F9 | Mijn opdrachtgevers en afspraken | `/opdrachtgevers`, een opdrachtgever op `/opdrachtgevers/:id` | Besluit 17-12 |
+
+Het dossier van de eigen klus opent de zzp'er op E8 Dossierdetail. Een zzp'er die Zelf mensen inhuren aanzet, krijgt de pagina's van groep E erbij in dezelfde navigatie.
+
+## G. App: voor iedereen
+
+| Nr | Pagina | Route | Herkomst |
+|---|---|---|---|
+| G1 | Agenda | `/agenda` | PAGES |
+| G2 | Te ondertekenen | `/ondertekenen` | PAGES |
+| G3 | Meldingen | `/meldingen` | CORE-V2 |
+
+## H. Instellingen
+
+| Nr | Pagina | Route | Herkomst |
+|---|---|---|---|
+| H1 | Account | `/instellingen` | PAGES |
+| H2 | Onderneming | `/instellingen/onderneming` | PAGES |
+| H3 | Team en rollen | `/instellingen/team` | PAGES |
+| H4 | Modules en abonnement | `/instellingen/modules` | PAGES |
+| H5 | Meldingsvoorkeuren | `/instellingen/meldingen` | PAGES |
+| H6 | Agenda koppelen (iCal, later ook twee kanten op) | `/instellingen/agenda-koppeling` | CORE-V2 |
+| H7 | Gegevens en privacy: kopie opvragen, account verwijderen | `/instellingen/privacy` | Voorstel |
+| H8 | Onze rollen: de rollen van het bedrijf met hun eisen, en de voorbeeldrollen | `/instellingen/rollen` | Besluit 17-12 |
+
+## I. Systeempagina's
+
+| Nr | Pagina | Route | Herkomst |
+|---|---|---|---|
+| I1 | Pagina niet gevonden | elke onbekende route | Voorstel |
+| I2 | Geen toegang | bij een afgewezen rechtencheck | Voorstel |
+| I3 | Er ging iets mis | bij een onverwachte fout | Voorstel |
+
+---
+
+# Deel 2: de modules
+
+## J. Module Planning
+
+### Bedrijf
+
+| Nr | Pagina | Route | Herkomst |
+|---|---|---|---|
+| J1 | Projectdagen en budget (tab) | `/projecten/:id/dagen` | CORE-V2 |
+| J2 | Team samenstellen (tab) | `/projecten/:id/team` | CORE-V2 |
+| J3 | Planningsoverzicht en bevestigen (tab) | `/projecten/:id/planning` | CORE-V2 |
+| J4 | Projectchat (tab) | `/projecten/:id/chat` | MASTERPLAN 5 |
+| J5 | Planbord over alle projecten | `/planning` | Voorstel |
+| J6 | Personeel | `/personeel` | CORE-V2 |
+| J7 | Ziekmeldingen en vervanging | `/ziekmeldingen` | MASTERPLAN 5 |
+| J8 | Berichten | `/berichten` | MASTERPLAN 5 |
+| J9 | Beoordelingen | `/beoordelingen` | MASTERPLAN 5 |
+| J10 | Vaste afspraken met crew-leveranciers | `/netwerk/afspraken` | MASTERPLAN 5 |
+
+### Crew-leverancier
+
+| Nr | Pagina | Route | Herkomst |
+|---|---|---|---|
+| J11 | Aanvragen | `/aanvragen` | MASTERPLAN 5 |
+| J12 | Aanvraagdetail met crew toewijzen | `/aanvragen/:id` | MASTERPLAN 5 |
+| J13 | Mijn crew | `/crew` | MASTERPLAN 5 |
+| J14 | Crewlid | `/crew/:id` | Voorstel |
+| J15 | Beschikbaarheid van de crew | `/crew/beschikbaarheid` | CORE-V2 |
+
+### Wat Planning verandert aan bestaande pagina's
+
+| Bestaande pagina | Wat erbij komt |
+|---|---|
+| H4 Modules en abonnement | de optie Crew leveren |
+| C2 en C3 Registreren | niets: crew leveren zet je aan bij H4 |
+| D2 Klus en dossier | accepteren per dag of per shift, een tegenvoorstel doen |
+| F4 Klusdetail | de shifts van de klus, ziek melden, een tegenvoorstel doen |
+| E10 Netwerk | favorieten, notities en crew-leveranciers |
+| G1 Agenda | shifts in plaats van hele periodes, eigen personeel erbij |
+| H3 Team en rollen | de rol medewerker wordt inplanbaar |
+
+## K. Module Uren en facturatie
+
+### Bedrijf
+
+| Nr | Pagina | Route | Herkomst |
+|---|---|---|---|
+| K1 | Uren (tab) | `/projecten/:id/uren` | MASTERPLAN 6 |
+| K2 | Uren, akkoord geven over alle projecten | `/uren` | MASTERPLAN 6 |
+| K3 | Facturen, overzicht | `/facturen` | MASTERPLAN 6 |
+| K4 | Factuurdetail | `/facturen/:id` | Voorstel |
+| K5 | Rapportages | `/rapportages` | MASTERPLAN 6 |
+| K6 | Koppeling met het boekhoudpakket | `/instellingen/koppelingen` | MASTERPLAN 6 |
+| K7 | Toeslagen | `/instellingen/toeslagen` | Voorstel |
+
+### Zzp'er
+
+| Nr | Pagina | Route | Herkomst |
+|---|---|---|---|
+| K8 | Mijn uren | `/mijn-uren` | MASTERPLAN 6 |
+| K9 | Mijn facturen | `/mijn-facturen` | MASTERPLAN 7.1 |
+| K10 | Factuur bevestigen | `/mijn-facturen/:id` | MASTERPLAN 7.1 |
+
+### Wat Uren en facturatie verandert aan bestaande pagina's
+
+| Bestaande pagina | Wat erbij komt |
+|---|---|
+| F4 Klusdetail | uren invullen en indienen per shift |
+| E8 Dossierdetail | de factuur naast de opdrachtbevestiging |
+| E1 Startpunt | uren die wachten op akkoord |
+
+## L. Module Materiaal
+
+| Nr | Pagina | Route | Herkomst |
+|---|---|---|---|
+| L1 | Materiaal (tab) | `/projecten/:id/materiaal` | MASTERPLAN 6 |
+| L2 | Voorraad, overzicht | `/materiaal` | MASTERPLAN 6 |
+| L3 | Materiaal toevoegen | `/materiaal/nieuw` | Voorstel |
+| L4 | Materiaaldetail met keuringen en certificaten | `/materiaal/:id` | MASTERPLAN 6 |
+| L5 | Keuringen, wat verloopt | `/materiaal/keuringen` | MASTERPLAN 6 |
+| L6 | Uitgifte en inname | `/materiaal/uitgifte` | MASTERPLAN 6 |
+| L7 | Schade | `/materiaal/schade` | MASTERPLAN 6 |
+| L8 | Onderhoud | `/materiaal/onderhoud` | Besluit 17-12 |
+
+### Wat Materiaal verandert aan bestaande pagina's
+
+| Bestaande pagina | Wat erbij komt |
+|---|---|
+| E1 Startpunt | keuringen die verlopen, materiaal dat nog niet terug is |
+
+## N. Module Evenement
+
+### Organisator
+
+| Nr | Pagina | Route | Herkomst |
+|---|---|---|---|
+| N1 | Draaiboek (tab) | `/projecten/:id/draaiboek` | MASTERPLAN 6 |
+| N2 | Callsheets (tab) | `/projecten/:id/callsheets` | MASTERPLAN 6 |
+| N3 | Leveranciers op het project (tab) | `/projecten/:id/leveranciers` | MASTERPLAN 6 |
+| N4 | Terrein en tijdslots (tab) | `/projecten/:id/terrein` | MASTERPLAN 6 |
+| N5 | Materieel (tab) | `/projecten/:id/materieel` | MASTERPLAN 6 |
+| N6 | Offerteaanvraag maken | `/projecten/:id/leveranciers/aanvraag` | MASTERPLAN 6 |
+| N7 | Leveranciers, overzicht | `/leveranciers` | Voorstel |
+| N8 | Leverancierdetail met bedrijfs-paspoort | `/leveranciers/:id` | MASTERPLAN 6 |
+| N14 | Verblijf en maaltijden (tab) | `/projecten/:id/verblijf` | CORE-V2 |
+
+### Leverancier
+
+| Nr | Pagina | Route | Herkomst |
+|---|---|---|---|
+| N9 | Offerteaanvraag en offerte, zonder account | `/offerteaanvraag/:token` | Voorstel |
+| N10 | Tijdslot kiezen, zonder account | `/tijdslot/:token` | Voorstel |
+| N11 | Callsheet bekijken, zonder account | `/callsheet/:token` | Voorstel |
+| N12 | Bedrijfs-paspoort | `/bedrijfspaspoort` | MASTERPLAN 6 |
+| N13 | Mijn leveringen | `/leveringen` | Voorstel |
+
+### Wat Evenement verandert aan bestaande pagina's
+
+| Bestaande pagina | Wat erbij komt |
+|---|---|
+| G1 Agenda | leveranciers en materieel op dezelfde tijdlijn als de mensen |
+| C2 en C3 Registreren | niets: een leverancier die een account maakt, meldt zich aan als bedrijf |
+
+## P. Module Accreditatie
+
+### Organisator
+
+| Nr | Pagina | Route | Herkomst |
+|---|---|---|---|
+| P1 | Accreditatie (tab): soorten, zones en dagen | `/projecten/:id/accreditatie` | Besluit 17-12 |
+| P2 | Aantallen per partij | `/projecten/:id/accreditatie/partijen` | Voorstel |
+| P3 | Lijst van geaccrediteerden | `/projecten/:id/accreditatie/lijst` | Voorstel |
+| P4 | Aanvragen beoordelen | `/projecten/:id/accreditatie/aanvragen` | Voorstel |
+| P8 | Balie: bandjes en passen uitgeven | `/poort/balie` | Voorstel |
+| P9 | Poort: scannen | `/poort` | Voorstel |
+| P10 | Wie is er op het terrein, telling per zone | `/projecten/:id/accreditatie/aanwezig` | Voorstel |
+
+### Partijen en gasten, zonder account
+
+| Nr | Pagina | Route | Herkomst |
+|---|---|---|---|
+| P5 | Eigen mensen en voertuigen aanmelden | `/aanmelden/:token` | Voorstel |
+| P6 | Accreditatie aanvragen | `/accreditatie/aanvragen/:token` | Voorstel |
+| P7 | Mijn accreditatie, met de code | `/accreditatie/:token` | Voorstel |
+
+### Wat Accreditatie verandert aan bestaande pagina's
+
+| Bestaande pagina | Wat erbij komt |
+|---|---|
+| F4 Klusdetail | de eigen accreditatie met de code |
+| N4 Terrein en tijdslots | aankomsten die de poort meldt |
+
+## Q. Module Ticketing (koppeling)
+
+| Nr | Pagina | Route | Herkomst |
+|---|---|---|---|
+| Q1 | Koppeling met de ticketaanbieder | `/projecten/:id/tickets/koppeling` | Besluit 17-12 |
+| Q2 | Tickets (tab): ingelezen kaarten, soorten koppelen aan dagen en zones | `/projecten/:id/tickets` | Besluit 17-12 |
+| Q3 | Opkomst per dag en per uur | `/projecten/:id/tickets/opkomst` | Voorstel |
+
+Scannen gebeurt op P9, dezelfde poortpagina als bij Accreditatie.
+
+## R. Module Verhuur en offertes
+
+### Verhuurder
+
+| Nr | Pagina | Route | Herkomst |
+|---|---|---|---|
+| R1 | Aanvragen en offertes, overzicht | `/offertes` | Besluit 17-12 |
+| R2 | Offerte maken | `/offertes/nieuw` | Besluit 17-12 |
+| R3 | Offertedetail | `/offertes/:id` | Besluit 17-12 |
+| R4 | Beschikbaarheid per artikel, met opties en buffertijd | `/materiaal/beschikbaarheid` | Besluit 17-12 |
+| R5 | Klanten, overzicht | `/klanten` | Voorstel |
+| R6 | Klantdetail | `/klanten/:id` | Voorstel |
+| R9 | Bijhuren bij een collega | `/materiaal/bijhuren` | Voorstel |
+| R10 | Paklijst en laadlijst | `/projecten/:id/paklijst` | Voorstel |
+| R11 | Inzicht: bezetting, omzet en gemiste aanvragen | `/verhuur/inzicht` | Voorstel |
+| R12 | Prijzen en voorwaarden | `/instellingen/verhuur` | Voorstel |
+| R14 | Aanvraagformulier instellen | `/instellingen/verhuur/formulier` | Besluit 17-12 |
+| R16 | Vrij materiaal van collega's | `/materiaal/aanbod` | Besluit 17-12 |
+
+### Klant, zonder account
+
+| Nr | Pagina | Route | Herkomst |
+|---|---|---|---|
+| R7 | Offerte bekijken en akkoord geven | `/offerte/:token` | Besluit 17-12 |
+| R8 | Afleverbon tekenen | `/afleverbon/:token` | Voorstel |
+| R15 | Aanvraagformulier op de site van de verhuurder | `/aanvraag/:bedrijf` | Besluit 17-12 |
+
+### Wat Verhuur en offertes verandert aan bestaande pagina's
+
+| Bestaande pagina | Wat erbij komt |
+|---|---|
+| L3 Materiaal toevoegen | per stuk of als aantal |
+| L4 Materiaaldetail | onderdelen, prijs, buffertijd, arbeidsnorm, documenten voor de klant |
+| L6 Uitgifte en inname | afvinken tegen de paklijst |
+| L7 Schade | foto's, en doorzetten naar de factuur |
+| E4.6 Rollen | rollen die uit de arbeidsnorm van een offerte komen |
+| K3 Facturen | verhuurfacturen, ook zonder de module Uren |
+| N9 Offerteaanvraag en offerte | een offerteaanvraag van een organisator komt binnen als aanvraag |
+
+## S. Het platform
+
+| Nr | Pagina | Route | Herkomst |
+|---|---|---|---|
+| S1 | Koppelingen: sleutels en seintjes voor eigen systemen | `/instellingen/api` | MASTERPLAN 6.1 |
+| S2 | Huisstijl | `/instellingen/huisstijl` | MASTERPLAN 6.1 |
+
+### Wat het platform verandert aan bestaande pagina's
+
+| Bestaande pagina | Wat erbij komt |
+|---|---|
+| H1 Account | de taalkeuze werkt voor Engels en Duits |
+| C3 Registreren | de keuze van een sector |
+| P9, L6, K8 | werken zonder verbinding |
+| Elke pagina | een vraagteken naar het artikel en een knop om ons iets te vragen |
+
+## T. Ons eigen beheer
+
+Alleen voor ons. Niemand buiten Kordis ziet deze pagina's.
+
+| Nr | Pagina | Route | Herkomst |
+|---|---|---|---|
+| T1 | Aanmeldingen, vragen en klanten | `/beheer` | Voorstel |
+| T2 | Meldingen over regels en bronnen, met de controledata | `/beheer/meldingen` | DOSSIER 11.3 |
+| T3 | Soorten certificaten | `/beheer/certificaten` | Besluit 17-12 |
+
+---
+
+## Telling
+
+| Groep | Pagina's | Tabs |
+|---|---|---|
+| A. Publieke site | 23 | |
+| B. Juridisch | 5 | |
+| C. Account en toegang | 8 | |
+| D. Via een link | 5 | |
+| E. Bedrijf | 15 | 6 |
+| F. Zzp'er | 9 | |
+| G. Voor iedereen | 3 | |
+| H. Instellingen | 8 | |
+| I. Systeem | 3 | |
+| **Deel 1: site en kern** | **79** | **6** |
+| J. Planning | 11 | 4 |
+| K. Uren en facturatie | 9 | 1 |
+| L. Materiaal | 7 | 1 |
+| N. Evenement | 8 | 6 |
+| P. Accreditatie | 9 | 1 |
+| Q. Ticketing | 2 | 1 |
+| R. Verhuur en offertes | 15 | |
+| S. Platform | 2 | |
+| T. Beheer | 3 | |
+| **Deel 2: modules en platform** | **66** | **14** |
+| **Alles samen** | **145** | **20** |
+
+De pagina van een opdrachtgever blijft onderdeel van F9 en telt niet apart, net als het bewerken van een concept bij E14.

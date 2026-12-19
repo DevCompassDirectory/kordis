@@ -1,0 +1,94 @@
+# E6 Persoon inhuren
+
+| | |
+|---|---|
+| Route | `/projecten/:id/inhuren` |
+| Voor wie | eigenaar, planner en de projectleider van dit project. Ook een hoofdopdrachtnemer die mensen meeneemt |
+| Fase | M2. Nieuw |
+| Flows | KE-3, KE-3b, KE-4, KE-5, KE-15, KE-24 |
+
+Rechten en patronen staan in `paginas/E00-bedrijf-rechten-en-patronen.md`.
+
+## 1. Functie
+
+Een persoon op een project zetten: wie, in welke rol, wanneer en onder welke afspraken. Het is een handeling, ook als er vier dingen onder zitten. Wie iemand inhuurt die hij kent en waar een vaste afspraak mee is, moet in een halve minuut klaar zijn.
+
+## 2. Hoe je hier komt en waar je heen gaat
+
+Van het project (E4, E4.1, E4.6), vanuit het netwerk (E12), of om verder te gaan met een concept. Na het versturen terug naar de tab Mensen.
+
+Wie vanuit het netwerk komt en geen project kiest, vult de periode en de plaats in. Kordis maakt dan vanzelf een project met een standaardnaam (DATABASE 5.1). Voor de planner is het een handeling.
+
+## 3. Wat erop staat
+
+Een pagina met vier blokken onder elkaar en een samenvatting die meeloopt. Geen stappen met Volgende: alles is zichtbaar, en wat al bekend is, staat ingevuld.
+
+**1. Wie**
+
+- Een zoekveld over het eigen netwerk, of een e-mailadres van iemand die er nog niet in staat.
+- Na het kiezen: de kaart van de persoon. Deelt hij zijn paspoort, dan ook of zijn intake geldig is.
+
+**2. De rol**
+
+- Een of meer rollen van dit project. Of een nieuwe rol: een naam is genoeg, de rest kan daarna.
+- De dagen, als die afwijken van de rol.
+- De vereiste certificaten van de gekozen rollen samen. Deelt de persoon zijn paspoort, dan staat erbij wat hij heeft en wat ontbreekt of verloopt.
+- Het werkland, als dat niet Nederland is, met wat er dan geregeld moet worden.
+
+**3. De afspraken**
+
+- Is er een vaste afspraak met deze persoon: die staat ingevuld, met zijn naam. Zijn er meer, dan kiest de planner welke.
+- Is er geen: het formulier voor de afspraken. De prijs per uur of per dag zonder btw, bij een dagprijs de uren, toeslagen, reisuren, reiskosten, verblijf en maaltijden. De velden zijn leeg.
+- Afwijken van de vaste afspraak voor deze klus kan, met een toelichting.
+- De feiten bij de prijs, als die gelden: de melding over de wettelijke grens.
+
+**4. Versturen**
+
+- Een bericht aan de persoon, dat leeg mag blijven.
+- Tot wanneer hij kan reageren.
+- De samenvatting, en de knop Uitnodiging versturen. Of, bij de snelle route, Afronden en versturen.
+
+## 4. Wat je er kunt doen
+
+| Handeling | Wat er gebeurt |
+|---|---|
+| Als concept bewaren | de klus staat op Concept en is later af te maken |
+| Uitnodiging versturen | `send-booking-invite`: controleert rollen, werkland en afspraken, legt de afspraken vast als voorstel, verstuurt de mail met de link naar D2, bepaalt de items voor het buitenland |
+| De snelle route | als die kan: de planner rondt eerst af (E9), ziet de uitkomst en legt vast (E8). Daarna gaat de uitnodiging de deur uit met de bevestiging erbij. De zzp'er accepteert en tekent in een bezoek |
+| Reageren op een voorstel | stelt de zzp'er andere afspraken voor, dan opent deze pagina met zijn voorstel naast het oorspronkelijke: akkoord, afwijzen, of een tegenvoorstel |
+
+## 5. Standen
+
+- **De snelle route kan.** Een regel in blok 4 zegt dat, met de knop. Kan hij niet, dan staat er op verzoek waarom: geen getekende afspraak, het paspoort wordt niet gedeeld, de intake is verlopen of ouder dan een jaar, een vereist certificaat ontbreekt of is verlopen, of de laatste klus bij dit bedrijf is te lang geleden.
+- **Iemand zonder account.** Uitnodigen op e-mailadres. Blok 2 toont de vereiste certificaten zonder stand. Die volgt nadat hij accepteert.
+- **Een vereist certificaat ontbreekt.** Versturen kan. De pagina zegt het, en de zzp'er ziet het ook.
+- **Een certificaat waarvoor de wet iets zegt over inhuren** (beveiliging, verkeersregelaar): een neutrale melding bij de rol, met de bron.
+- **Een hoofdopdrachtnemer neemt iemand mee.** De pagina opent vanuit zijn klus (F4). Er komen twee vragen bij uit DOSSIER hoofdstuk 7: wie contracteert wie, en werkt deze persoon onder leiding en toezicht van het bedrijf erboven. Wijst het antwoord op het ter beschikking stellen van arbeid, dan toont de pagina de melding en de alternatieven. Kordis blokkeert niet.
+- **De persoon staat al op dit project in dezelfde periode.** De pagina wijst erop. Een tweede rol erbij is een klus met meer rollen, geen tweede klus.
+- **Geen recht om in te huren**, of de gratis dossiers zijn op: de pagina zegt dat voor hij iets invult, met de weg naar H4.
+- **De relatie met deze persoon is beeindigd.** Uitnodigen maakt een nieuwe kennismaking. De pagina zegt dat erbij.
+- **Mislukt.** De klus blijft op Concept, alles blijft staan.
+
+## 6. Gegevens
+
+`bookings`, `booking_roles`, `project_roles`, `connections`, `standing_agreements` met `standing_agreement_names` en `apply_standing_agreement`, `terms_sets`, `booking_terms_facts`, `fast_route_blockers`, `booking_missing_required` (DATABASE 5.2, 5.8, 5.9, 6.1). Versturen via `send-booking-invite`. Voorstellen via `propose-terms` en `respond-to-terms`. In een keten `create-sub-booking`.
+
+## 8. Wat verder belangrijk is
+
+- **Zoeken kan alleen in het eigen netwerk.** Er is geen zoekfunctie over alle gebruikers van Kordis. Wie er niet in staat, nodigt hij uit op e-mailadres.
+- **Kordis stelt geen prijs voor.** Geen starttarief ernaast, geen gemiddelde, geen laatste prijs van een ander. Bij een persoon zonder vaste afspraak zijn de velden leeg. Dit vervangt wat in KORDIS-PAGES stond over een starttarief.
+- **Wat de planner invult, is wat er is besproken.** De afspraak is meestal al gemaakt, aan de telefoon. De pagina zegt dat, zodat het formulier niet als een aanbod van het bedrijf leest. De zzp'er bevestigt of stelt iets anders voor.
+- **Na het versturen ligt de klus vast.** Wat anders moet: annuleren en opnieuw uitnodigen. De knop zegt dat erbij.
+- **De melding bij de prijs is voor beide kanten zichtbaar** en is een feit, geen blokkade.
+- **Het formulier voor de afspraken is hetzelfde** als bij Mijn voorwaarden (F6) en bij de vaste afspraak (E12).
+- **Meer mensen tegelijk uitnodigen** voor dezelfde rol, elk met zijn eigen vaste afspraak, is waar de uitvraag voor is (E14). Deze pagina is voor een persoon.
+
+## 9. Open punten
+
+1. **Hoe lang is te lang geleden voor de snelle route?** Voorstel: zes maanden, als instelling in de database. Dit is open keuze 7 uit FLOWS.
+2. **De reactietermijn.** Voorstel: standaard vijf dagen, net als bij de uitvraag, en nooit later dan de dag voor de klus begint.
+3. **De melding over de wettelijke grens** wacht op het officiele bedrag.
+
+## Klaar wanneer
+
+Een planner huurt iemand uit zijn netwerk met een vaste afspraak in met drie keuzes en een knop, en iemand die hij nog niet kent met een e-mailadres en de afspraken die ze aan de telefoon maakten.

@@ -1,0 +1,1225 @@
+# KORDIS-COMPONENTS
+
+**Versie:** 2.0 (concept) | **Datum:** 19-12-2026 | **Status:** ter beoordeling | **Nodig voor:** week 1 van januari
+
+*Dit is een nieuw document, geen bijgewerkte versie van 1.2. De code van fase V is weggegooid en alles wordt opnieuw gebouwd. Versie 1.2 (`claude/KORDIS-COMPONENTS-v01.md`) is archief. Wat daaruit blijft: de drie lagen, de regels voor props, de drie families van status, en de afspraken van 11-12 over de primitives. Wat nieuw is: de bouwstenen van de site (hoofdstuk 7), de linkpagina (5.3), de stand per persoon (3.5), de afspraken als formulier en als blok in plaats van het tariefblok (4.5 tot en met 4.7), de vraag met drie situaties (4.8), een navigatie in plaats van twee shells per soort partij (5.4), en de rechten uit `paginas/E00`.*
+
+Dit document is de inventaris van wat we delen. Per bouwsteen: waar hij woont, welke props hij heeft en welke regel hij bewaakt. Het is afgeleid uit de paginadocumenten, niet andersom. Een bouwsteen die op geen pagina voorkomt, hoort hier niet.
+
+Leidend: KORDIS-DESIGN (hoe het eruitziet en klinkt), de paginadocumenten in `paginas/` (waar iets voorkomt), KORDIS-DATABASE 2.1 (welke gegevens en statussen er zijn), KORDIS-DOSSIER 0.4 (de vragen en de vaste zinnen).
+
+---
+
+## 1. Afspraken
+
+### 1.1 Waar we op bouwen
+
+| Onderdeel | Keuze |
+|---|---|
+| Taal | TypeScript, overal |
+| Interface | React 19 |
+| Bouwen en routes | Vite met React Router 8, als framework (ARCHITECTUUR 3.1 en 3.11) |
+| Gegevens ophalen | TanStack Query |
+| Formulieren | react-hook-form met zod, een schema per formulier |
+| Teksten | i18next, een naamruimte per deel |
+| Opmaak | Tailwind 4, met de tokens uit DESIGN hoofdstuk 2 als enige bron van kleur |
+| Database, inloggen, opslag | Supabase, met de typen die Supabase uit het schema maakt |
+| Tests | Vitest voor bouwstenen en helpers, Playwright voor de hoofdflow, de SQL-test voor de rechten |
+
+Dit is de keuze uit het oude BOUWPLAN, en die blijft. Formulieren met react-hook-form en zod is nieuw in dit document: er komen te veel formulieren om het elke keer met de hand te doen.
+
+### 1.2 De mappen
+
+```
+src/
+  root.tsx        het frame van het framework (ARCHITECTUUR 3.1)
+  routes.ts       de lijst van routes voor het framework, met de paden uit core/routing/paths.ts
+  app/            de bewakers, de schillen met hun gegevens
+  core/
+    ui/           primitives: weten niets van Kordis
+    patterns/     patronen: kennen de woorden van Kordis, halen niets op
+    layout/       PageShell, Rail, LinkPageFrame, SiteFrame
+    status/       de registers en de berekende statussen
+    auth/         de sessie, de actieve onderneming, rechten
+    routing/      paths.ts, useListParams, learnArticles
+    i18n/         de opzet van i18next en de gedeelde teksten
+    data/         de Supabase-client, de aanroep van functies, de sleutels voor queries
+  site/           de publieke site: bouwstenen en pagina's van groep A en B
+  modules/
+    account/      C en H
+    links/        D
+    passport/     F1, F2, F6
+    network/      E10, E12, F9
+    projects/     E2 tot en met E6, E11
+    dossiers/     E7, E8, E9
+    inquiries/    E13 tot en met E15, F7, F8
+    jobs/         F3, F4
+    agenda/       G1, F5, H6
+    signing/      G2, D3
+    notifications/ G3, H5
+    start/        E1
+  test/
+content/          bovenaan het repo, niet in src/: Leren, het blog en de juridische teksten, als Markdown
+```
+
+Het bestand van een route is de pagina zelf, in `site/pages/` of `modules/*/pages/`. `routes.ts` wijst ernaar.
+
+Elke module heeft dezelfde binnenkant: `pages/`, `components/`, `hooks/`, `schemas/` en een `index.ts`. Een module importeert uit `core/` en uit de `index.ts` van een andere module, nooit dieper.
+
+### 1.3 De drie lagen
+
+| Laag | Map | Weet van | Mag importeren uit |
+|---|---|---|---|
+| Primitive | `core/ui/` | tokens en props | niets, behalve `core/i18n` voor de gedeelde teksten |
+| Patroon | `core/patterns/` | de woorden van Kordis, geen gegevens ophalen | `core/ui`, `core/status` |
+| Module | `modules/*/components/` | gegevens, hooks, rechten | `core/*`, de `index.ts` van een andere module |
+
+Een primitive kent het woord dossier niet. Een patroon krijgt alles als props en is zonder database te tonen. Alleen een module praat met hooks. De richting is een kant op: `ui`, dan `patterns`, dan `modules`. Deze regel staat vanaf de eerste dag in `eslint.config.js`.
+
+De site is een eigen laag naast de modules. `site/` mag uit `core/ui` en `core/patterns` importeren en nooit uit een module. Dat laatste is de reden dat de voorbeelden op de site dezelfde bouwstenen tonen als de app (7.4).
+
+### 1.4 Namen
+
+| Wat | Regel | Voorbeeld |
+|---|---|---|
+| Bouwsteen | PascalCase, Engels, een per bestand | `OutcomePill.tsx` |
+| Props | de naam plus `Props`, geexporteerd | `OutcomePillProps` |
+| Hook | begint met `use` | `usePermission.ts` |
+| Helper | camelCase | `personStep.ts` |
+| Schema | de naam plus `Schema` | `termsSchema.ts` |
+| Zichtbare tekst | nooit in het bestand | |
+
+De bestandsnaam is de naam van de bouwsteen. Geen `index.tsx` met een bouwsteen erin.
+
+### 1.5 Regels voor props
+
+1. **Geen kleur als prop.** Kleur volgt uit betekenis, en betekenis komt uit een enum.
+2. **Een status is de enum uit de database, letterlijk.** `state: BookingState`, niet `status: string`.
+3. **Geen label waar het label uit de status volgt.**
+4. **`className` op elke primitive, alleen voor plaatsing.** Marge, breedte, plek in een raster. Nooit voor kleur, rand of letter.
+5. **Varianten zijn een prop met een keuze, geen stapel schakelaars.**
+6. **Meer dan drie varianten is een teken** dat we moeten splitsen.
+
+### 1.6 Teksten
+
+Geen zichtbare tekst staat in een bouwsteen. Statuswoorden lopen via een register, zodat een woord op een plek aan een enum hangt:
+
+```ts
+// core/status/labels.ts
+export const statusLabelKey = {
+  dossier_outcome:          { independent: '...', attention: '...', doubt: '...' },
+  dossier_state:            { draft: '...', locked: '...', withdrawn: '...' },
+  booking_state:            { draft: '...', sent: '...', accepted: '...', declined: '...', cancelled: '...' },
+  agreement_state:          { draft: '...', awaiting_signature: '...', signed: '...', withdrawn: '...' },
+  document_state:           { added: '...', awaiting_signature: '...', signed: '...' },
+  connection_state:         { invited: '...', active: '...', ended: '...' },
+  standing_agreement_state: { draft: '...', proposed: '...', awaiting_signature: '...', signed: '...', ended: '...' },
+  inquiry_state:            { draft: '...', sent: '...', closed: '...', cancelled: '...' },
+  foreign_item_state:       { not_required: '...', to_submit: '...', submitted: '...', overdue: '...', self_check: '...' },
+  person_step:              { /* 3.5 */ },
+  roadmap_stage:            { /* 7.2 */ },
+} as const;
+```
+
+De woorden zelf komen in KORDIS-TEKSTEN en in DESIGN 7.2. Voor de relatie, de vaste afspraak, de uitvraag, Zelf nagaan, de stand per persoon en de vier standen van de tijdlijn staan ze nog niet in DESIGN. Dat is een open punt (hoofdstuk 11).
+
+Een primitive mag `useTranslation('common')` gebruiken, voor woorden als Sluiten en optioneel.
+
+### 1.7 De drie standen zijn verplicht
+
+```ts
+// core/ui/Async.tsx
+interface AsyncProps<T> {
+  query: UseQueryResult<T>;
+  skeleton: ReactNode;              // verplicht
+  empty: ReactNode;                 // verplicht bij een lijst
+  isEmpty?: (data: T) => boolean;
+  notFound?: ReactNode;             // standaard: de vaste tekst uit 6.3
+  children: (data: T) => ReactNode;
+}
+```
+
+`skeleton` en `empty` zijn verplicht. De stand bij een fout zit erin en is niet te vervangen.
+
+### 1.8 Wanneer iets een gedeelde bouwsteen wordt
+
+Een van drie is genoeg:
+
+- het komt op **drie of meer pagina's** voor
+- het bewaakt een **regel die niet mag afwijken** (de uitkomst, wie iets deed, de bron, de afspraken)
+- het is een **stand** die anders wordt vergeten
+
+Wat op een pagina staat, blijft bij die pagina. Ook daar geldt: kleine bestanden.
+
+---
+
+## 2. Primitives
+
+`core/ui/`. Geen kennis van Kordis. De vorm staat in DESIGN hoofdstuk 4.
+
+```ts
+interface ButtonProps {
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';   // standaard: secondary
+  size?: 'sm' | 'md' | 'lg';
+  type?: 'button' | 'submit';
+  block?: boolean;
+  loading?: boolean;          // de enige plek waar een draaiend teken mag
+  icon?: ReactNode;
+  href?: string;              // maakt er een link van
+  disabled?: boolean;
+  onClick?: () => void;
+  className?: string;
+  children: ReactNode;
+}
+
+interface CardProps { title?: string; action?: ReactNode; footer?: ReactNode; className?: string; children: ReactNode; }
+interface DefinitionRowProps { label: string; children: ReactNode; }
+
+interface FieldProps {
+  label: string;
+  hint?: string;              // onder het veld, nooit in het veld
+  error?: string;             // zegt wat er moet gebeuren
+  optional?: boolean;         // toont het woord optioneel
+  locked?: string;            // waarom het vastligt
+  children: ReactNode;        // het veld leest fout, hulp en vergrendeling uit zijn Field
+}
+
+interface TextInputProps   { name: string; type?: 'text' | 'email' | 'password' | 'tel'; autoComplete?: string; value: string; onChange: (v: string) => void; }
+interface TextareaProps    { name: string; value: string; onChange: (v: string) => void; rows?: number; }
+interface AmountInputProps { name: string; value: number | null; onChange: (cents: number | null) => void; suffix?: string; }
+interface NumberInputProps { name: string; value: number | null; onChange: (v: number | null) => void; min?: number; max?: number; step?: number; suffix?: string; }
+interface DateInputProps   { name: string; value: string | null; onChange: (v: string | null) => void; min?: string; max?: string; }
+interface SwitchProps      { name: string; checked: boolean; onChange: (v: boolean) => void; label: string; }
+interface CheckboxProps    { name: string; checked: boolean; onChange: (v: boolean) => void; children: ReactNode; }
+interface SelectProps<T>      { name: string; value: T | null; onChange: (v: T) => void; options: Array<{ value: T; label: string; group?: string }>; }
+interface ChoiceGroupProps<T> { name: string; value: T | null; onChange: (v: T) => void; options: Array<{ value: T; label: string; description?: string }>; }
+
+interface ListProps    { columns: string[]; header?: string[]; children: ReactNode; }
+interface ListRowProps { primary: ReactNode; secondary?: ReactNode[]; trailing?: ReactNode; href?: string; }
+interface ListGroupProps { title: string; count?: number; action?: ReactNode; children: ReactNode; }
+
+interface EmptyStateProps   { icon?: ReactNode; title: string; body?: string; action?: ReactNode; }
+interface ErrorStateProps   { title: string; body?: string; onRetry?: () => void; }
+interface SkeletonProps     { shape: 'row' | 'card' | 'text' | 'pill'; count?: number; }
+interface InlineNoticeProps { variant?: 'neutral' | 'alert'; title: string; body?: ReactNode; action?: ReactNode; }
+
+interface ModalProps         { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; }
+interface ConfirmDialogProps { open: boolean; onClose: () => void; title: string; body: ReactNode; confirmVerb: string; variant?: 'default' | 'danger'; onConfirm: () => Promise<void>; }
+interface TabsProps          { tabs: Array<{ key: string; label: string; count?: number }>; active: string; onChange: (key: string) => void; }
+interface DropdownProps      { trigger: ReactNode; items: Array<{ label: string; onSelect: () => void; danger?: boolean }>; }
+interface DisclosureProps    { summary: ReactNode; defaultOpen?: boolean; children: ReactNode; }
+
+interface FileDropzoneProps { accept: Array<'pdf' | 'jpg' | 'png'>; maxSizeMb?: number; onSelect: (file: File) => void; reason?: string; uploading?: boolean; }
+interface AvatarProps       { name: string; src?: string | null; size?: 'sm' | 'md' | 'lg'; }
+
+// core/ui/useToast.ts
+toast.confirm('...');                 // stil, verdwijnt vanzelf
+toast.problem('...', { onRetry });
+```
+
+De regels die hier gelden:
+
+- **Een primaire knop per scherm.** `danger` is nooit gevuld. `loading` zet ook `disabled`.
+- **`TextInput` heeft geen placeholder.** Hulp staat onder het veld.
+- **`AmountInput` werkt in centen** en toont € 47,50. Het veld is leeg tot iemand typt. Er bestaat geen prop voor een voorbeeldbedrag (4.5).
+- **`List` is een raster met vaste kolommen**, geen flexbox. Onder 560 pixels, het eerste breekpunt uit ARCHITECTUUR 3.3, wordt een rij een gestapelde regel.
+- **`ListGroup`** is nieuw: een kop met een telling boven een deel van een lijst. De tab Mensen groepeert per rol, het blog per maand, de uitvraag per maand.
+- **`Disclosure`** is nieuw: iets wat in- en uitklapt. De uitleg bij de uitkomst, Afgewezen en geannuleerd, de acht ingeklapte vragen bij het afronden.
+- **Een modal onderbreekt alleen voor iets wat niet terug te draaien is.**
+- **De maximale grootte van een bestand is tien megabyte.**
+- **Geen groen bij een melding.** Groen bestaat op een plek: de uitkomst Zelfstandig.
+- **De titel van een melding** staat op 15 met gewicht 500.
+
+Tokens die sinds 1.3 van DESIGN zijn bijgekomen en die we houden: `--elevation-sm` en `--elevation-md` in plaats van de schaduwen, en `--danger-bg`. De lettertypen staan op onze eigen server. Er is geen schreefletter, ook niet op de site.
+
+---
+
+## 3. Status
+
+`core/patterns/status/` en `core/status/`. Hier spreken het schema en de interface dezelfde woorden.
+
+### 3.1 De drie families
+
+| Familie | Bouwsteen | Vorm | Kleur |
+|---|---|---|---|
+| Uitkomst | `OutcomePill` | ronde pil met woord en stip | groen, oranje, rood |
+| Proces | `StatusChip` | rechthoekig | neutraal, merkkleur bij afgerond |
+| Termijn | `DeadlineRow` | een regel met een datum | neutraal, rood bij verstreken |
+
+Per ding is er hooguit een status van elke familie in beeld.
+
+### 3.2 Uitkomst
+
+```ts
+interface OutcomePillProps { outcome: DossierOutcome; size?: 'md' | 'lg'; }
+```
+
+- **De enige plek met groen en oranje.**
+- **De pil staat nooit alleen.** De onderbouwing staat erbij of is een klik verder (4.1).
+- **Alleen op een dossier en in het overzicht van dossiers** (E7, E8, en de klus van de zzp'er na het vastleggen). Niet in de lijst van mensen op een project, niet in het netwerk, niet bij een persoon, niet in een keten. Dat is strenger dan 1.2: daar mocht de pil nog op een regel van een klus.
+- Geen score, geen percentage, geen voortgang.
+
+### 3.3 Proces
+
+```ts
+type ProcessState =
+  | { kind: 'dossier';            state: DossierState }
+  | { kind: 'booking';            state: BookingState }
+  | { kind: 'agreement';          state: AgreementState }
+  | { kind: 'document';           state: DocumentState }
+  | { kind: 'connection';         state: ConnectionState }
+  | { kind: 'standing_agreement'; state: StandingAgreementState }
+  | { kind: 'inquiry';            state: InquiryState }
+  | { kind: 'inquiry_answer';     state: 'waiting' | 'assigned' | 'not_this_time' | 'lapsed' };
+
+interface StatusChipProps { status: ProcessState; emphasis?: 'default' | 'solid'; }
+```
+
+Een chip voor acht soorten. Het type voorkomt dat de status van een klus op een document komt. `inquiry_answer` is geen enum in de database: het volgt uit `outcome` en `valid_until` van een antwoord, via `inquiryAnswerState()` in `core/status`.
+
+### 3.4 Termijn
+
+```ts
+interface DeadlineRowBase {
+  title: string;
+  requiredFor?: string[];           // de namen van de rollen die dit vragen
+  action?: ReactNode;
+}
+
+type DeadlineRowProps = DeadlineRowBase & (
+  | { kind: 'certificate' | 'insurance'; held: boolean; date: string | null; startsOn?: string }
+  | { kind: 'foreign_item'; state: ForeignItemState; date: string | null; portalUrl?: string }
+  | { kind: 'response'; date: string }
+);
+```
+
+Een bouwsteen voor vier soorten, zoals besloten. Wat er sinds 1.2 bij is:
+
+- **`self_check`** bij een melding voor het buitenland toont Zelf nagaan, neutraal, met de link naar de instantie. Geen verplichting en geen vrijstelling.
+- **`startsOn`** bij een certificaat: verloopt het voor de eerste dag van de klus, dan zegt de regel dat. Een certificaat dat vandaag geldig is en voor de klus verloopt, telt als ontbrekend (DATABASE 6.1).
+- **`requiredFor`** zegt voor welke rol het bedrijf dit vraagt. Kordis zegt niet dat het wettelijk verplicht is.
+
+De regels blijven: geldig is neutraal, Ontbreekt is geen fout, elke regel toont een datum.
+
+De berekende statussen zijn pure functies met dezelfde grenzen als de SQL:
+
+```ts
+// core/status/
+certificateStatus(certificate, now?, startsOn?)   // valid | expiring | expired | no_expiry | missing
+intakeStatus(filledAt, now?)                      // filled | renew | missing
+inquiryAnswerState(response, now?)                // waiting | assigned | not_this_time | lapsed
+```
+
+### 3.5 De stand per persoon
+
+Nieuw, en de belangrijkste bouwsteen voor de planner: bij elke naam staat in woorden waar het op wacht, met de ene handeling die aan de beurt is.
+
+```ts
+// core/status/personStep.ts
+type PersonStep =
+  | 'draft' | 'invited' | 'proposal' | 'waiting_worker'
+  | 'you_complete' | 'you_lock' | 'waiting_planner'
+  | 'awaiting_signature' | 'complete' | 'declined' | 'cancelled';
+
+interface PersonStepInput {
+  bookingState: BookingState;
+  hasOpenProposal: boolean;
+  missingRequired: number;
+  hasValidIntake: boolean;
+  dossierState: DossierState | null;
+  dossierHasOutcome: boolean;
+  agreementState: AgreementState | null;
+  viewer: 'manager' | 'project_lead' | 'worker';
+}
+
+export function personStep(input: PersonStepInput): PersonStep;
+
+// core/patterns/status/PersonStepRow.tsx
+interface PersonStepRowProps {
+  person: PartyRef;                 // 4.3
+  step: PersonStep;
+  waitingOn?: string;               // de voornaam bij "Wacht op Mark"
+  since?: string;
+  roles?: string[];
+  days?: { from: string; to: string };
+  missingRequired?: number;
+  action?: PageAction;              // de ene handeling
+  menu?: DropdownProps['items'];
+}
+```
+
+| Stand | In woorden | De handeling |
+|---|---|---|
+| `draft` | Concept | Verder |
+| `invited` | Uitgenodigd, met sinds wanneer | Herinner |
+| `proposal` | Voorstel | Bekijk voorstel |
+| `waiting_worker` | Wacht op de naam | Herinner |
+| `you_complete` | Jij: afronden | Afronden |
+| `you_lock` | Jij: vastleggen | Bekijk en leg vast |
+| `waiting_planner` | Wacht op planner | geen |
+| `awaiting_signature` | Wacht op handtekening | Herinner |
+| `complete` | Compleet | Dossier |
+| `declined`, `cancelled` | Afgewezen, Geannuleerd | geen |
+
+- **De stand wordt op een plek afgeleid.** Het Startpunt (E1), de tab Mensen (E4.1), Mijn klussen (F3) en het voorbeeld op Home gebruiken dezelfde functie. Voor de zzp'er draait `viewer: 'worker'` de woorden om: wat voor de planner Wacht op Mark is, is voor Mark zijn eigen handeling.
+- **Er staat nooit een uitkomst in deze regel.** Hier staat of het compleet is.
+- **Bij ontbrekende certificaten staat een teken met het aantal.** Welke het zijn, toont de pagina alleen als de persoon de klus heeft geaccepteerd of zijn paspoort deelt.
+- **Een projectleider ziet `waiting_planner`** waar een planner `you_lock` ziet.
+
+### 3.6 De keten
+
+```ts
+interface ChainLinkProps {
+  party: PartyRef;
+  roles: string[];
+  days: { from: string; to: string };
+  rate: { cents: number; unit: 'hour' | 'day' | 'fixed'; hoursPerDay?: number } | null;
+  parentRate?: ChainLinkProps['rate'];
+  missingRequired: number;          // alleen het aantal
+  hasLockedDossier: boolean;        // ja of nee, zonder uitkomst
+  depth: number;
+}
+```
+
+- **Geen lijst van certificaten en geen uitkomst.** Deze bouwsteen kan ze niet tonen, en de functie geeft ze niet (DATABASE 10.4).
+- **Het verschil met de prijs erboven** staat er alleen als bedrag wanneer beide dezelfde eenheid hebben. Anders staan de twee prijzen naast elkaar. Het woord op de pagina is Verschil, niet marge.
+
+---
+
+## 4. Patronen
+
+`core/patterns/`. Ze kennen de woorden van Kordis en halen niets op.
+
+```
+core/patterns/
+  status/      OutcomePill, StatusChip, DeadlineRow, PersonStepRow, ChainLink
+  evidence/    OutcomeSummary, Attribution, SourceNote
+  parties/     PartyLine, PartyCard
+  terms/       TermsForm, TermsSummary, TermsChanges, PresumptionNotice, termsSchema
+  questions/   QuestionCard, AnswerOrigin
+  documents/   DocumentRow, UploadField
+  commit/      AutosaveStatus, CommitDialog, CommitRecords, commitActions
+  availability/ AvailabilityStrip
+  FilterBar, FilteredEmpty, HelpLink, HireGate
+```
+
+### 4.1 De uitkomst met onderbouwing
+
+```ts
+interface ViewpointDirection { key: string; name: string; direction: 'independent' | 'employment' | 'neutral'; }
+
+type Assessment = { state: 'draft' } | { state: 'locked'; by: PartyRef; at: string };
+
+interface OutcomeSummaryProps {
+  outcome: DossierOutcome;
+  viewpoints: ViewpointDirection[];
+  roles: string[];                  // alle rollen van de klus
+  source: SourceRef;                // de versie van de vragen
+  assessment: Assessment;
+  detailHref?: string;
+  size?: 'md' | 'lg';
+}
+```
+
+Van boven naar beneden: de pil, de vaste zin, de gezichtspunten bij naam, de link naar de onderbouwing, de bron, en wie heeft vastgelegd.
+
+- **De zin komt uit het register, niet uit een prop.** Het zijn de vier zinnen uit DOSSIER 4.3, met het telwoord voluit. Zeven van de negen kan deze bouwsteen niet zeggen.
+- **Bij een concept staat er Nog niet vastgelegd** op de plek van de naam.
+- **Er is geen tussenstand.** Tijdens het afronden bestaat deze bouwsteen niet.
+- **De uitleg eronder** zegt dat de grenzen een keuze van het instrument zijn en geen wettelijke grens, en dat het oordeel van het bedrijf is. Die tekst is vast en hoort bij de bouwsteen.
+
+Staat op: het dossier (E8, groot), de klus van de zzp'er na het vastleggen (F4, D2), en als voorbeeld op de site.
+
+### 4.2 Wie iets deed, en de bron
+
+```ts
+type AttributionVerb = 'assessed' | 'locked' | 'signed' | 'answered' | 'confirmed' | 'proposed' | 'decided' | 'uploaded' | 'withdrawn' | 'cancelled';
+
+interface AttributionProps { verb: AttributionVerb; by: PartyRef; at: string; ip?: string; }
+
+interface SourceRef { note: string; version: string; lastCheckedAt: string; url: string | null; }
+interface SourceNoteProps { source: SourceRef; context?: string; }
+```
+
+- **`by` is altijd een mens.** Er is geen variant voor het systeem en geen terugval op Kordis.
+- **Datum en tijd staan er allebei**, in de tijdzone van de gebruiker.
+- **Bron, versie en controledatum zijn verplicht.** Alleen de link mag ontbreken.
+- **`confirmed` en `proposed` zijn nieuw**: wie de antwoorden voor een persoon bevestigde, en wie een voorstel deed.
+
+### 4.3 Een persoon of een onderneming
+
+```ts
+interface PartyRef {
+  name: string;
+  avatarUrl?: string | null;
+  orgName?: string;
+  city?: string;
+}
+
+interface PartyLineProps { party: PartyRef; size?: 'sm' | 'md'; }      // avatar, naam, onderneming
+
+interface PartyCardProps {
+  party: PartyRef;
+  email?: string | null;            // alleen als de kaart het geeft
+  phone?: string | null;
+  registration?: { country: string; kind: RegistrationKind; number: string; verifiedAt: string | null };
+  since?: string;
+  actions?: ReactNode;
+}
+```
+
+- **De gegevens komen uit `profile_cards` en `org_cards`**, nooit uit de tabellen zelf. Wat de kaart niet geeft, staat er niet: geen streepje en geen verborgen.
+- **Het telefoonnummer** krijgt een bedrijf van iemand in zijn netwerk. De zzp'er krijgt nooit het nummer van de planner (DATABASE 10.8).
+- **Geen geboortedatum, geen nationaliteit, geen uitkomst.** `PartyCard` heeft er geen props voor.
+- **Het registratienummer** toont het soort dat bij het land hoort: KvK, ondernemingsnummer, btw-nummer of Steuernummer.
+
+`PartyLine` staat in bijna elke lijst. `PartyCard` staat bovenaan E12, F9, D2, D5 en H2.
+
+### 4.4 Wat er sinds 1.2 uit is
+
+Het tariefblok is weg. Er is geen starttarief meer en geen tarief op de klus: de prijs staat in een set afspraken. Daarvoor komen vier bouwstenen in de plaats.
+
+### 4.5 Het formulier voor de afspraken
+
+```ts
+interface TermsValues {
+  rateCents: number | null;
+  rateUnit: 'hour' | 'day' | 'fixed';
+  hoursPerDay: number | null;
+  surcharges: Record<'night' | 'weekend' | 'holiday',
+    | { kind: 'none' }
+    | { kind: 'percent'; pct: number }
+    | { kind: 'amount'; cents: number; unit: 'hour' | 'day' }>;
+  travelTimeOwnMinutes: number | null;
+  travelTimePaidPct: number | null;
+  travelCost: { kind: 'none' } | { kind: 'per_km'; centsPerKm: number } | { kind: 'actual' };
+  lodging: 'none' | 'hotel' | 'holiday_home' | 'other';
+  meals: { breakfast: boolean; lunch: boolean; dinner: boolean };
+  cancellation: string;
+  paymentTermDays: number | null;
+  note: string;
+}
+
+interface TermsFormProps {
+  value: TermsValues;
+  onChange: (value: TermsValues) => void;
+  context: 'own_terms' | 'standing_agreement' | 'job' | 'counter_proposal';
+  presumption?: PresumptionInput;   // 4.7
+  preview?: boolean;                // toont TermsSummary ernaast, zoals de ander het ziet
+}
+```
+
+Het formulier wordt een keer gebouwd en op vijf plekken gebruikt: Mijn voorwaarden (F6), de persoon in het netwerk (E12), Persoon inhuren (E6), en een ander voorstel op de klus en de uitvraag (D2, F4, F8).
+
+- **Kordis vult niets in.** Geen voorbeeldbedrag, geen gemiddelde, geen laatste prijs van een ander. Een nieuw formulier is leeg. Er bestaat geen prop om een bedrag voor te stellen. Een tegenvoorstel begint met wat er lag, omdat dat van de partijen zelf is.
+- **Een dagprijs zonder uren kan niet worden opgeslagen.** Het schema weigert het, de database ook.
+- **Een toeslag is een percentage of een vast bedrag**, nooit allebei, of leeg.
+- **Zonder btw, en dat staat bij de prijs.**
+- **`context` verandert alleen de uitleg boven het formulier.** Bij het bedrijf staat: vul in wat jullie hebben besproken. De velden zijn dezelfde.
+- **Het schema is `termsSchema`** en zet de waarden om naar de kolommen van `terms_sets`. Een set wordt nooit gewijzigd: opslaan maakt een nieuwe.
+
+### 4.6 De afspraken lezen, en wat er is veranderd
+
+```ts
+interface TermsSummaryProps {
+  terms: TermsValues;
+  origin?: { kind: 'standing_agreement'; name: string; signedAt: string } | { kind: 'job' };
+  deviatesFromStanding?: boolean;
+  referral?: { orgName: string; feeCents: number; unit: 'hour' | 'day' | 'fixed' | 'percent'; payer: 'hiring_org' | 'worker' };
+  presumption?: PresumptionInput;
+  density?: 'full' | 'headline';    // headline: alleen prijs, eenheid en toeslagen
+}
+
+interface TermsChangesProps {
+  before: TermsValues;
+  after: TermsValues;
+  proposedBy: PartyRef;
+  proposedAt: string;
+  note?: string;
+}
+```
+
+- **Beide kanten zien hetzelfde blok.** Er is geen prop voor wie er kijkt.
+- **Een vergoeding voor bemiddeling is niet te verbergen.** Staat hij in de klus, dan staat hij hier.
+- **Wie geen prijzen mag zien, krijgt het blok niet.** Een gemaskeerd bedrag bestaat niet.
+- **`TermsChanges` toont alleen wat anders is**, met het oude en het nieuwe naast elkaar. Wie voor de derde keer een voorstel krijgt, leest niet alles opnieuw.
+
+`TermsSummary` staat op D2, F4, E6, E8, E12, F9, D4 en D5. `TermsChanges` op E6, E12, F9, D2 en E15.
+
+### 4.7 De melding bij de prijs
+
+```ts
+interface PresumptionInput { threshold: { cents: number; source: SourceRef } | null; startsOn: string; }
+
+interface PresumptionNoticeProps { terms: Pick<TermsValues, 'rateCents' | 'rateUnit' | 'hoursPerDay'>; input: PresumptionInput; }
+```
+
+- **Zonder bedrag in de database is er geen melding.** `threshold` is dan leeg en de bouwsteen toont niets. Zo staat het tot het bedrag in de Staatscourant staat.
+- **Bij een dagprijs rekent hij om** en toont hij de som. Bij een vaste prijs is er geen melding.
+- **De melding beschrijft.** Op of onder de grens, wat dat betekent, en dat partijen zelf beslissen. Niet: te laag. Neutrale vorm, geen oranje en geen rood.
+- **Hij zegt wat niet meetelt**: toeslagen, reisuren, reiskosten en verblijf.
+- **Het bedrag is een prop met een bron**, nooit een vast getal in het bestand.
+
+### 4.8 Een vraag met drie situaties
+
+```ts
+interface QuestionCardProps {
+  number: number;
+  total: number;
+  viewpointName: string;
+  question: string;
+  options: Array<{ value: string; label: string }>;      // drie situaties, zonder richting
+  value: string | null;
+  onChange: (value: string) => void;
+  note: string;
+  onNoteChange: (note: string) => void;
+  noteRequired?: boolean;           // bij afwijken van de rol
+  hints?: string[];                 // de voorbeelden van de sector
+  facts?: ReactNode;                // wat Kordis erbij toont, nooit een antwoord
+  source: SourceRef;
+  help?: LearnSlug;
+  readOnly?: boolean;
+}
+
+interface AnswerOriginProps {
+  source: 'role' | 'deviation' | 'chosen' | 'person';
+  roleValues?: Array<{ roleName: string; label: string }>;
+  note?: string;
+}
+```
+
+Dezelfde bouwsteen op Rol op het project (E11), Afronden per persoon (E9), en als voorbeeld op de site.
+
+- **De opties hebben geen richting.** De prop bestaat niet. Geen kleur en geen teken laat zien welk antwoord waarheen wijst.
+- **Geen antwoord is vooraf gekozen op grond van een feit.** `facts` staat naast de vraag.
+- **De hulptekst over hoe het feitelijk gaat** hoort bij de bouwsteen en staat bij elke vraag.
+- **De Nederlandse tekst staat er altijd.** In een andere taal staat de vertaling ernaast.
+- **`AnswerOrigin`** zegt in het dossier waar een antwoord vandaan komt. De herkomst komt uit de database, niet van de pagina.
+
+De keuze Geldt ook voor deze persoon of Voor deze persoon is het anders hoort bij E9 en blijft daar.
+
+### 4.9 Documenten
+
+```ts
+interface DocumentRowProps {
+  title: string;
+  kind: 'agreement' | 'standing_agreement' | 'safety' | 'nda' | 'other';
+  status: Extract<ProcessState, { kind: 'document' } | { kind: 'agreement' }>;
+  signers?: Array<{ party: PartyRef; signedAt: string | null }>;
+  addedAt: string;
+  sizeBytes?: number;
+  href?: string;
+  action?: ReactNode;
+}
+
+type UploadReason =
+  | { kind: 'role'; roleNames: string[] }
+  | { kind: 'country'; countryName: string; daysBefore?: number }
+  | { kind: 'passport' };
+
+interface UploadFieldProps { label: string; reason: UploadReason; uploading?: boolean; error?: string; onSelect: (file: File) => void; }
+```
+
+- **Een document heeft precies een status.**
+- **`signers`** laat zien wie al tekende en op wie het wacht. Bij een vaste afspraak en een opdrachtbevestiging zijn dat er twee.
+- **Een verzoek om te uploaden heeft altijd een reden.** Zonder reden compileert het niet.
+- **De naam van het bestand van de gebruiker komt nergens voor.**
+
+### 4.10 Bewaren en vastleggen
+
+```ts
+interface AutosaveStatusProps { state: 'idle' | 'saving' | 'saved' | 'failed'; onRetry?: () => void; }
+
+// core/patterns/commit/commitActions.ts
+export const commitActions = {
+  'dossier.lock':             { verb: 'lock',     records: ['name', 'timestamp', 'hash', 'signature'], variant: 'default', reason: 'none' },
+  'intake.submit':            { verb: 'lock',     records: ['name', 'timestamp'],                      variant: 'default', reason: 'none' },
+  'document.sign':            { verb: 'sign',     records: ['name', 'email', 'timestamp', 'ip', 'hash'], variant: 'default', reason: 'none' },
+  'dossier.withdraw':         { verb: 'withdraw', records: ['name', 'timestamp'],                      variant: 'danger',  reason: 'required' },
+  'agreement.withdraw':       { verb: 'withdraw', records: ['name', 'timestamp'],                      variant: 'danger',  reason: 'none' },
+  'booking.cancel':           { verb: 'cancel',   records: ['name', 'timestamp'],                      variant: 'danger',  reason: 'required' },
+  'booking.decline':          { verb: 'decline',  records: ['timestamp'],                              variant: 'danger',  reason: 'optional' },
+  'inquiry.cancel':           { verb: 'withdraw', records: ['name', 'timestamp'],                      variant: 'danger',  reason: 'none' },
+  'standing_agreement.end':   { verb: 'end',      records: ['name', 'timestamp'],                      variant: 'danger',  reason: 'optional' },
+  'connection.end':           { verb: 'end',      records: ['name', 'timestamp'],                      variant: 'danger',  reason: 'none' },
+  'ownership.transfer':       { verb: 'transfer', records: ['name', 'timestamp'],                      variant: 'danger',  reason: 'none' },
+  'draft.delete':             { verb: 'delete',   records: [],                                         variant: 'danger',  reason: 'none' },
+} as const;
+
+interface CommitDialogProps {
+  action: keyof typeof commitActions;
+  open: boolean;
+  onClose: () => void;
+  subject?: string;
+  actor: PartyRef | null;           // leeg bij afwijzen zonder account
+  consequences?: string[];          // wat er nog meer gebeurt, uit het register van de pagina
+  onConfirm: (reason?: string) => Promise<void>;
+}
+
+interface CommitRecordsProps { action: keyof typeof commitActions; actor: PartyRef | null; }
+```
+
+- **Wat niet in het register staat, krijgt geen bevestiging.**
+- **Een werkwoord door de hele flow**: de knop, de titel, de knop in de bevestiging en de melding achteraf.
+- **Er staat wat er wordt vastgelegd, voor het gebeurt.** Bij vastleggen ook dat de planner zijn eigen handtekening zet en dat het verzoek naar de zzp'er gaat.
+- **Mislukt het, dan blijft de bevestiging open.**
+- **`AutosaveStatus` is stil.** Alleen mislukt krijgt nadruk, en houdt de volgende stap tegen.
+- **Een account verwijderen** staat hier niet: dat is een eigen pagina met een bedenktijd en het wachtwoord (H7).
+
+### 4.11 Beschikbaarheid
+
+```ts
+interface AvailabilityStripProps {
+  days: Array<{ day: string; isAvailable: boolean }>;    // precies wat network_availability geeft
+  highlight?: { from: string; to: string };
+}
+```
+
+- **Alleen beschikbaar of niet.** De bouwsteen heeft geen prop voor een reden, voor uren of voor bij wie. De functie geeft ze ook niet.
+- **Onder de strook staat een vaste regel**: beschikbaar betekent dat iemand gevraagd kan worden, niet dat hij ja zegt.
+
+Staat op E10, E12 en E14. De kalender waarin de zzp'er zelf blokkeert (F5) toont meer en blijft bij die pagina.
+
+### 4.12 Zoeken, hulp en de grens van het recht
+
+```ts
+type FilterDef =
+  | { key: string; kind: 'select'; label: string; options: Array<{ value: string; label: string }> }
+  | { key: string; kind: 'period'; label: string }
+  | { key: string; kind: 'toggle'; label: string };
+
+interface FilterBarProps { searchLabel?: string; search?: string; onSearch?: (v: string) => void; filters?: FilterDef[]; values: Record<string, string | null>; onChange: (key: string, value: string | null) => void; onReset: () => void; }
+interface FilteredEmptyProps { subject: 'projects' | 'dossiers' | 'jobs' | 'network' | 'inquiries' | 'people'; onReset: () => void; }
+
+interface HelpLinkProps { article: LearnSlug; }
+
+interface HireGateProps {
+  state: { canHire: true; freeLeft?: number } | { canHire: false; reason: 'cancelled' | 'pilot_ended' | 'free_used' | 'no_role' };
+  children: ReactNode;              // de knop die iets nieuws maakt
+}
+```
+
+- **De balk bewaart niets.** De stand staat in het adres, via `useListParams`.
+- **Filteren op uitkomst kan alleen in het overzicht van dossiers** (E7).
+- **`toggle` is nieuw**, voor Alleen wat op mij wacht.
+- **`HelpLink` toont niets** bij een artikel dat nog niet is gepubliceerd.
+- **`HireGate` is nieuw.** Lezen kan altijd, maken vraagt een recht. Zonder recht staat de knop er, uitgeschakeld, met de reden in tekst eronder en de weg naar Modules en abonnement. Voor een zzp'er die zelf inhuurt staat erbij hoeveel gratis dossiers er nog over zijn. Elke knop die een project, rol, uitnodiging, uitvraag of vaste afspraak maakt, staat hierin.
+
+---
+
+## 5. Schillen en opbouw
+
+### 5.1 Vier schillen
+
+| Schil | Voor | Wat hij heeft |
+|---|---|---|
+| `SiteFrame` | groep A en B | de kop en de voettekst van de site, de toestemmingsmelding |
+| `AuthFrame` | groep C | het woordmerk, een smalle kolom, de link terug naar de site |
+| `LinkPageFrame` | groep D | het woordmerk, de naam als hij is ingelogd, de vaste voettekst. Geen menu |
+| `AppFrame` | groep E tot en met H | de rail met de wisselaar, de teller van de meldingen |
+
+De schillen in `core/layout/` krijgen alles als props. De versies die gegevens lezen staan in `app/`.
+
+### 5.2 De pagina
+
+```ts
+// core/layout/PageAction.ts
+interface PageAction { label: string; onClick?: () => void; href?: string; loading?: boolean; disabled?: boolean; disabledReason?: string; }
+
+interface PageShellProps {
+  title: string | null;             // leeg terwijl de gegevens laden
+  primaryAction: PageAction | null; // verplicht. Leeg is de vaststelling dat er geen is
+  secondaryAction?: PageAction;
+  actionPlacement?: 'header' | 'form';
+  back?: { label: string; href: string };
+  subtitle?: string;
+  tabs?: ReactNode;
+  width?: 'content' | 'form' | 'wide';
+  help?: LearnSlug;
+  status?: ReactNode;               // AutosaveStatus
+  notice?: ReactNode;               // een regel bovenaan: ingetrokken, opgezegd, verwijderen aangevraagd
+  children: ReactNode;
+}
+
+interface PageTabsProps { tabs: Array<{ key: string; label: string; count?: number; href: string }>; }
+```
+
+- **`primaryAction` is verplicht en mag leeg zijn.**
+- **De handeling is gegevens, geen knop.** De schil bepaalt de plek: rechtsboven, of op een telefoon in de balk onderaan. Nooit op twee plekken.
+- **`disabledReason`** staat als tekst bij de knop, niet in een tooltip.
+- **De schil bezit de `h1`**, en de titel in de tab van de browser.
+- **`notice`** is nieuw. Veel pagina's hebben een regel bovenaan die zegt in welke toestand het geheel is.
+- **Een tab is een route**, geen parameter. Het project heeft zes tabs met elk een eigen adres. `PageTabs` krijgt daarom adressen.
+
+De balk onderaan op een telefoon (`StickyActionBar`) plaatst een pagina nooit zelf.
+
+### 5.3 De linkpagina
+
+```ts
+type LinkState =
+  | { kind: 'ok' }
+  | { kind: 'expired'; sender?: string }
+  | { kind: 'used'; what: string; at: string; appHref?: string }
+  | { kind: 'revoked'; sender?: string }
+  | { kind: 'invalid' }
+  | { kind: 'blocked' }
+  | { kind: 'other_account'; intendedFor: string; signedInAs: string };
+
+interface LinkPageProps {
+  state: LinkState;
+  sender: PartyRef | null;
+  ask: string;                      // wat er van hem gevraagd wordt, in een zin
+  validUntil?: string;
+  onRequestNewLink?: () => Promise<void>;
+  action?: ReactNode;               // de handeling, onderaan en op een telefoon vast in beeld
+  children: ReactNode;              // de inhoud
+}
+
+interface InlineAccountStepProps {
+  email: string;                    // dat van de link, niet te wijzigen
+  hasAccount: boolean;
+  onCreate: (input: { firstName: string; lastName: string; password: string }) => Promise<void>;
+  onSignIn: () => void;
+  reason: string;                   // waarom er nu een account nodig is
+}
+```
+
+Een patroon voor D1 tot en met D5, en later voor de linkpagina's van de modules.
+
+- **Eerst zien waar het over gaat, dan pas een drempel.** De inhoud staat er zonder account.
+- **Zien kan zonder account. Accepteren, een ander voorstel doen en een uitvraag beantwoorden vragen een account.** Dan verschijnt `InlineAccountStep` op dezelfde pagina. Afwijzen en tekenen vragen het niet.
+- **De zeven standen zijn een type.** Een pagina kan er geen vergeten.
+- **Ongeldig en verlopen zeggen hetzelfde**, zonder naam van een afzender.
+- **De pagina leest via de functie van het token**, nooit rechtstreeks uit een tabel of uit de opslag.
+- **Het token staat alleen in het adres van deze pagina.** Het gaat niet naar een volgende pagina en niet naar de meetdienst. `LinkPageFrame` zet de regel dat de browser het adres niet doorgeeft.
+- **Ingelogd met het juiste account stuurt door** naar dezelfde inhoud in de app.
+
+De inhoud zelf is wat de app ook toont: de blokken van de klus worden een keer gebouwd, in `modules/jobs`, en staan op D2 en op F4. Hetzelfde geldt voor de uitvraag (D4 en F8) en voor tekenen (D3 en G2).
+
+### 5.4 De navigatie
+
+De app volgt de onderneming waarvoor je op dat moment werkt, niet de gebruiker. Er is een navigatie, opgebouwd uit die onderneming.
+
+```ts
+// app/navigation.ts
+interface ActiveParty {
+  orgId: string;
+  name: string;
+  kind: 'company' | 'sole_trader';
+  canHostProjects: boolean;
+  role: OrgRole;
+  entitlements: ModuleKey[];
+}
+
+interface NavItem {
+  route: RouteKey;
+  labelKey: string;
+  icon: IconName;
+  group: 'work' | 'modules' | 'everyone' | 'footer';
+  counter?: 'signatures' | 'notifications' | 'dossiers_open' | 'inquiries_open';
+  permission?: PermissionKey;
+}
+
+export function buildNavigation(party: ActiveParty): NavItem[];
+```
+
+| | Zzp'er | Zzp'er die zelf inhuurt | Bedrijf |
+|---|---|---|---|
+| Start | Werk-paspoort | Werk-paspoort | Startpunt |
+| Werk | Paspoort, Klussen, Uitvragen, Opdrachtgevers, Agenda | hetzelfde, met Projecten, Dossiers en Netwerk erbij | Startpunt, Projecten, Uitvragen, Dossiers, Netwerk, Agenda |
+| Voor iedereen | Te ondertekenen, Meldingen | hetzelfde | hetzelfde |
+| Onderaan | Instellingen | Instellingen | Instellingen |
+
+- **Een zzp'er die Zelf mensen inhuren aanzet, krijgt er onderdelen bij in dezelfde navigatie.** Hij wisselt niet. In 1.2 kreeg hij een tweede regel in de wisselaar: dat vervalt.
+- **Wisselen is voor wie bij twee ondernemingen hoort**, bijvoorbeeld zzp'er met een eigen zaak en ook planner bij een bedrijf. Met een onderneming is de wisselaar geen knop.
+- **Uitvragen heeft bij wie inhuurt en ook wordt gevraagd twee tabs** onder een kop.
+- **Tijdens de pilot is er geen groep Modules** in de rail. Er is niets te koop.
+- **Een onderdeel staat in de rail zodra zijn pagina bestaat.**
+- **In de navigatie van een zzp'er komt het woord organisatie niet voor.**
+
+```ts
+interface RailProps { switcher: ReactNode; groups: Array<{ key: string; label?: string; items: RailItemProps[] }>; footer: RailItemProps[]; collapsed: boolean; onToggle: () => void; }
+interface RailItemProps { label: string; icon: ReactNode; href: string; active?: boolean; count?: number; overdue?: boolean; }
+interface PartySwitcherProps { parties: ActiveParty[]; active: ActiveParty; onSwitch: (party: ActiveParty) => void; collapsed: boolean; }
+```
+
+De rail is 240 pixels uitgeklapt en 52 ingeklapt. Tellers zijn een getal, geen bol. Wisselen gooit alle opgehaalde gegevens weg en brengt de gebruiker naar het startpunt van de andere onderneming.
+
+### 5.5 Signalen
+
+Realtime komt in M3, op twee plekken: de stand van een handtekening en de teller van de meldingen. Een signaal bevat een gebeurtenis en nooit inhoud. De hook `useSignal(channel, onEvent)` in `core/data` doet een ding: de query ongeldig maken, zodat de pagina opnieuw ophaalt met zijn eigen rechten. Tot M3 verversen lijsten bij het terugkeren naar het venster.
+
+---
+
+## 6. Standen en rechten
+
+### 6.1 Wie welke stand levert
+
+| Stand | Bouwsteen | Hoe verplicht |
+|---|---|---|
+| Laden | `Skeleton` in de vorm van wat komt | `Async.skeleton` |
+| Leeg, nog niets | `EmptyState` | `Async.empty` |
+| Leeg, na filteren | `FilteredEmpty` | bij elke `FilterBar` |
+| Mislukt bij ophalen | `ErrorState` in `Async` | niet te vervangen |
+| Mislukt bij een handeling | melding, veld of de open bevestiging | 6.2 |
+| Vergrendeld | `Field.locked` met de reden | 6.4 |
+| Geen recht om te maken | `HireGate` | 4.12 |
+| Niet toegestaan | de bewaker of niets | 6.5 |
+
+### 6.2 Waar een fout staat
+
+| Wat mislukt | Waar | Vorm |
+|---|---|---|
+| Een pagina of lijst ophalen | op de plek van de inhoud | `ErrorState` |
+| Een veld klopt niet | onder het veld | `Field.error` |
+| Een handeling die terug te draaien is | als melding achteraf | `toast.problem` |
+| Een handeling die niet terug te draaien is | in de bevestiging, die open blijft | `CommitDialog` |
+| Automatisch bewaren | op de vaste plek | `AutosaveStatus` |
+| Een formulier op de site | boven de knop. Wat is ingevuld blijft staan | `InlineNotice` |
+
+De functies geven een foutcode terug, geen tekst. `core/data/functionError.ts` zet een code om naar een sleutel in de teksten. Een onbekende code krijgt de algemene tekst. Technische tekst van de server komt nooit op het scherm.
+
+### 6.3 Bestaat niet en mag je niet zien
+
+Dat is dezelfde melding. De database geeft een lege rij terug en geen weigering. Een detailpagina zonder gegevens toont een stand, met een weg terug. Anders verraadt de melding dat een dossier bestaat.
+
+### 6.4 Vergrendeld
+
+Een vergrendeld veld blijft staan, met de reden eronder. De redenen komen uit een register: vastgelegd, verstuurd, getekend, er zijn mensen uitgenodigd. Dat laatste is nieuw: de naam, de periode en de eisen van een rol liggen vast zodra er iemand is uitgenodigd, en alleen een eis toevoegen kan dan nog.
+
+### 6.5 De bewakers
+
+| Bewaker | Controleert | Bij afwijzing |
+|---|---|---|
+| `RequireSession` | er is een sessie | naar inloggen, en daarna terug |
+| `RequireParty` | de onderneming waarvoor je werkt past bij de pagina | naar het eigen startpunt |
+| `RequireRole` | de rol binnen het bedrijf | de pagina Geen toegang |
+| `RequireModule` | het recht op de module | naar Modules en abonnement |
+
+Het token van een linkpagina heeft geen bewaker: de functie controleert het en `LinkPage` toont de stand.
+
+### 6.6 De rechten
+
+De tabel uit `paginas/E00-bedrijf-rechten-en-patronen.md`, als sleutels:
+
+```ts
+// core/auth/permissions.ts
+export const permissions = {
+  'project.create':        { owner: true, planner: true, project_lead: true },
+  'project.manage':        { owner: true, planner: true, project_lead: 'own' },
+  'project.assign_lead':   { owner: true, planner: true },
+  'project.history':       { owner: true, planner: true },
+  'role.manage':           { owner: true, planner: true, project_lead: 'own' },
+  'booking.create':        { owner: true, planner: true, project_lead: 'own' },
+  'booking.cancel':        { owner: true, planner: true, project_lead: 'own' },
+  'dossier.complete':      { owner: true, planner: true, project_lead: 'own' },
+  'dossier.view':          { owner: true, planner: true, project_lead: 'own' },
+  'dossier.lock':          { owner: true, planner: true },
+  'dossier.decide':        { owner: true, planner: true },
+  'dossier.export':        { owner: true, planner: true },
+  'agreement.withdraw':    { owner: true, planner: true },
+  'terms.view':            { owner: true, planner: true, project_lead: 'own' },
+  'passport.view':         { owner: true, planner: true, project_lead: 'own' },
+  'network.view':          { owner: true, planner: true, project_lead: 'own' },
+  'network.manage':        { owner: true, planner: true },
+  'standing_agreement.read': { owner: true, planner: true },
+  'inquiry.manage':        { owner: true, planner: true },
+  'document.request_all':  { owner: true, planner: true, project_lead: 'own' },
+  'org.read':              { owner: true, planner: true },
+  'org.edit':              { owner: true },
+  'team.manage':           { owner: true },
+  'billing.manage':        { owner: true },
+} as const;
+
+interface CanProps { do: PermissionKey; on?: { projectId?: string }; children: ReactNode; otherwise?: ReactNode; }
+```
+
+- **`own`** betekent: de persoon is leider van dit project.
+- **De interface verbergt, de database bewaakt.** Elke sleutel heeft een regel in DATABASE hoofdstuk 10.
+- **Nooit mogen en nu nog niet mogen zijn twee dingen.** Mag je rol het nooit, dan is de knop er niet. Mag het wel maar nu niet, dan staat de knop er, uitgeschakeld, met de reden in tekst.
+- **`Can` is voor rollen binnen het eigen bedrijf.** Wat een andere partij ziet, bepalen de gegevens die binnenkomen.
+- **Een zzp'er is eigenaar van zijn eigen onderneming** en heeft dus alle rechten van de eerste kolom.
+
+---
+
+## 7. De site
+
+`site/`. De site is het eerste wat we bouwen, in week 1. Hij is modern, met beweging, voorbeelden uit de app en afwisseling in de opbouw. De uitleg blijft op volle lengte.
+
+### 7.1 Het frame
+
+```ts
+interface SiteFrameProps { children: ReactNode; }       // kop, voettekst, toestemmingsmelding
+
+// site/config.ts
+export const siteMode: 'pilot' | 'open';                // een instelling op een plek
+
+interface PrimaryCtaProps { size?: 'md' | 'lg'; placement: string; }
+```
+
+- **De primaire actie is een bouwsteen zonder tekst en zonder adres als prop.** Tijdens de pilot gaat hij naar de aanmelding, daarna naar registreren. Door `siteMode` om te zetten gaan alle knoppen tegelijk om. Geen pagina kan een eigen versie maken.
+- **De kop**: het woordmerk, Functies, Voor wie, Prijzen, Leren, Backstage, Veelgestelde vragen, Contact, de schakelaar voor licht en donker, en de primaire actie. Vanaf M0 ook Inloggen, of het account van wie is ingelogd.
+- **De voettekst**: de links, de vijf juridische pagina's, en wie erachter zit.
+- **Het blog staat pas in het menu bij drie berichten.**
+
+### 7.2 Blokken
+
+```ts
+interface SectionProps {
+  layout: 'hero' | 'split' | 'split-reverse' | 'centered' | 'cards' | 'quiet';
+  eyebrow?: string;
+  title: string;
+  lead?: ReactNode;
+  media?: ReactNode;
+  actions?: ReactNode;
+  children?: ReactNode;
+}
+
+type RoadmapStage = 'available' | 'building' | 'next' | 'later';
+
+interface TimelineProps {
+  variant: 'steps' | 'roadmap';
+  items: Array<{
+    key: string;
+    title: string;
+    body: ReactNode;
+    stage?: RoadmapStage;           // alleen bij roadmap
+    href?: string;                  // Lees meer
+    children?: Array<{ title: string; body: string }>;   // de functies onder een module
+    media?: ReactNode;
+  }>;
+}
+
+interface RoadmapStageBadgeProps { stage: RoadmapStage; }
+interface RevealProps { children: ReactNode; delay?: number; }         // verschijnen bij het scrollen
+interface FeatureCardProps { title: string; body: string; media?: ReactNode; href?: string; }
+interface FaqListProps { items: Array<{ question: string; answer: ReactNode }>; }
+interface PriceLineProps { labelKey: string; amountCents: number | null; per?: 'month' | 'year'; note?: string; }
+```
+
+- **`Section` heeft zes opbouwen.** Twee blokken na elkaar met dezelfde opbouw is een fout in de pagina, geen keuze.
+- **`Timeline` is een bouwsteen met twee gebruiken.** Op Home de vier stappen van een klus. Op Functies het product, met alle modules en hun functies.
+- **De vier standen verschillen in woord en in vorm**, niet alleen in kleur. Wat later komt is rustiger getekend. `RoadmapStageBadge` gebruikt geen groen, geen oranje en geen rood.
+- **Bij een stand staat nooit een datum.** `TimelineProps` heeft er geen veld voor.
+- **Een module die later komt, heeft geen prijs.** `PriceLine` toont alleen wat te koop is.
+- **Minder beweging.** Wie dat op zijn apparaat heeft ingesteld, ziet alles stilstaan en alle punten zichtbaar. `Reveal` regelt dat op een plek.
+- **De beelden zijn getekend in code.** Geen video en geen zware afbeeldingen.
+
+### 7.3 Lezen
+
+```ts
+interface ProseProps { children: ReactNode; }           // leesbare breedte, koppen, lijsten, tabellen
+
+interface ArticleHeaderProps {
+  kind: 'learn' | 'post' | 'legal';
+  title: string;
+  date?: string;
+  author?: string;
+  readingMinutes?: number;
+  category?: string;
+  source?: SourceRef;               // bij Leren: bron, versie en controledatum
+  version?: string;                 // bij een juridische tekst
+}
+
+interface StaleNoticeProps { publishedAt: string; learnSlug?: LearnSlug; }   // een bericht over regels ouder dan een half jaar
+interface ArticleCardProps { title: string; summary: string; date: string; readingMinutes: number; href: string; featured?: boolean; }
+interface CategoryNavProps { categories: Array<{ key: string; label: string; href: string }>; active?: string; }
+```
+
+Leren, het blog en de juridische pagina's zijn Markdown in `content/`, met een kop voor titel, datum, schrijver, categorie en omschrijving. Geen beheeromgeving en geen database. Een nieuw bericht is een nieuwe uitrol.
+
+- **Een artikel in Leren toont altijd zijn bron, versie en controledatum.**
+- **Een juridische tekst toont zijn versie.** Dat is de versie die bij een akkoord wordt vastgelegd.
+- **Een categorie zonder berichten staat er niet.**
+- **De publieke pagina's worden vooraf naar vaste HTML gebouwd**, voor de vindbaarheid. Daarbij horen een lijst van alle pagina's voor zoekmachines en een feed.
+
+### 7.4 Voorbeelden uit de app
+
+```ts
+interface AppExampleProps {
+  name: 'project-people' | 'question' | 'outcomes' | 'passport' | 'inquiry' | 'terms' | 'foreign' | 'chain' | 'signing';
+  animate?: boolean;
+  caption?: string;
+}
+```
+
+- **Een voorbeeld toont de echte bouwstenen met vaste gegevens.** Het voorbeeld van een project met drie rollen is `PersonStepRow`, drie keer. De vraag is `QuestionCard`. De uitkomsten zijn `OutcomeSummary`. Zo kan de site niet iets laten zien wat de app niet doet, en verandert het voorbeeld mee als de bouwsteen verandert.
+- **De gegevens staan in `site/examples/fixtures.ts`**, met verzonnen namen. Er wordt niets opgehaald.
+- **Elk voorbeeld is zichtbaar een voorbeeld**: een rand, en het onderschrift zegt het.
+- **Geen bedrag voor het rechtsvermoeden** in een voorbeeld zolang het niet officieel is.
+
+Dit betekent dat een deel van de patronen al in week 1 wordt gebouwd, voor de site. Dat is met opzet: ze zijn dan getest voor de app ze nodig heeft.
+
+### 7.5 Formulieren en toestemming
+
+```ts
+interface ContactFormProps { mode: 'pilot' | 'contact'; }
+interface NewsletterFormProps { source: 'blog' | 'post'; }
+
+interface ConsentBannerProps { }                         // leest en schrijft de keuze zelf
+interface ConsentSettingsProps { }                       // op de cookiepagina: de keuze wijzigen
+
+// site/consent.ts
+getConsent(): { analytics: boolean } | null;
+onConsent(callback): void;
+```
+
+- **Niets laadt voor de keuze.** Het script van Matomo start pas na een ja. `site/analytics.ts` is de enige plek die het laadt.
+- **Weigeren is even makkelijk als accepteren.** Twee knoppen, even groot, op de eerste laag. Geen vinkje dat al aan staat.
+- **De keuze is altijd te wijzigen**, op de cookiepagina.
+- **De app achter het inloggen meet niet.** `AppFrame`, `AuthFrame` en `LinkPageFrame` laden `analytics.ts` niet. Een linkpagina heeft een token in het adres, en dat mag nooit naar een meetdienst.
+- **Het contactformulier heeft zo weinig mogelijk velden** en geen telefoonnummer. Bescherming tegen misbruik met een verborgen veld en een grens per afzender, zonder dienst van buiten.
+- **Mislukt het versturen, dan blijft staan wat is ingevuld.**
+- **De nieuwsbrief vraagt alleen een e-mailadres.** Na het versturen zegt het formulier dat er een mail met een link komt.
+
+---
+
+## 8. Wat geen gedeelde bouwsteen wordt
+
+### 8.1 Blijft bij zijn pagina
+
+| Wat | Bij | Gebruikt wel |
+|---|---|---|
+| De keuze geldt ook of is anders, en de voortgang van het afronden | E9 | `QuestionCard`, `Disclosure`, `AutosaveStatus` |
+| De feiten bij vraag 7, 8, 9, 12 en 13 | E9 | `TermsSummary`, `PresumptionNotice`, `Attribution` |
+| De vier blokken van Persoon inhuren en de samenvatting die meeloopt | E6 | `TermsForm`, `DeadlineRow`, `HireGate`, `PartyCard` |
+| De kop van het dossier en de knoppen per stand | E8 | `OutcomeSummary`, `StatusChip`, `CommitDialog` |
+| De uitwegen bij Twijfel en de clausules bij Aandachtspunten | E8 | `ChoiceGroup`, `Textarea`, `Attribution` |
+| De negen gezichtspunten met hun antwoorden | E8 | `AnswerOrigin`, `SourceNote` |
+| De kop van het project met de telling | E4 | `Card`, `PageTabs` |
+| De regels van een uitvraag met ja, deels en nee | D4, F8 | `ChoiceGroup`, `TermsSummary`, `StatusChip` |
+| Antwoorden bekijken en toewijzen | E15 | `PartyLine`, `StatusChip`, `DeadlineRow` |
+| De kalender waarin de zzp'er blokkeert | F5 | `DateInput`, `NumberInput` |
+| De agenda | G1 | `List`, `ListRow` |
+| Wat er nog nodig is na het accepteren | D2, F4 | `DeadlineRow`, `UploadField`, `DocumentRow` |
+| Het bewijsblad bij tekenen | D3, G2 | `CommitRecords`, `Attribution` |
+| Het formulier van de intake, met het vorige antwoord erbij | F2 | `ChoiceGroup`, `Attribution`, `SourceNote` |
+| Account verwijderen met de bedenktijd | H7 | `InlineNotice`, `Field` |
+| Meekijken door Kordis | H7 | `List`, `Attribution` |
+
+De blokken van de klus, de uitvraag en het tekenen staan op twee pagina's: de linkpagina en de pagina in de app. Ze worden een keer gebouwd in hun module en door beide pagina's gebruikt. Ze staan niet in `core/patterns`, omdat ze bij een module horen.
+
+### 8.2 Bestaat met opzet niet
+
+| Wat | Waarom niet |
+|---|---|
+| Een status van een project in kleur | een project telt op, het oordeelt niet |
+| Een score, percentage of balk bij een dossier | een getal suggereert een rangorde |
+| Een uitkomst in een lijst van mensen, in het netwerk of in een keten | de uitkomst hoort bij een dossier |
+| Een knop Alles bevestigen bij het afronden | besloten op 19-12 |
+| Een starttarief, een voorbeeldbedrag of een suggestie voor een prijs | Kordis stelt nooit een prijs voor |
+| Een veld om een marge of vergoeding te verbergen | bestaat ook in de database niet |
+| Een zoekveld over alle gebruikers | je vindt alleen wie in je netwerk zit |
+| Een profielpagina van een ander | van een ander zie je een kaart |
+| Een reden bij niet beschikbaar | de reden is van de zzp'er |
+| Een eigen notitie of een beoordeling bij een persoon | komt met Planning |
+| Een melding in groen | groen bestaat op een plek |
+| Een los draaiend teken | alleen in een knop |
+| Een banner of pop-up om iets te verkopen | de site en Modules en abonnement doen dat |
+| Een datum op de tijdlijn | een datum die we niet halen kost meer dan geen datum |
+| Reacties onder een bericht | vraagt toezicht en een extra dienst |
+
+Wie een van deze dingen wil bouwen, verandert eerst een besluit en dan dit document.
+
+---
+
+## 9. Wanneer wat gebouwd wordt
+
+Een bouwsteen wordt gebouwd in de week van de eerste pagina die hem gebruikt.
+
+| Wanneer | Pagina's | Primitives | Patronen | Schil en site |
+|---|---|---|---|---|
+| Week 1: de site | groep A en B | `Button`, `Card`, `DefinitionRow`, `Field`, `TextInput`, `Textarea`, `Select`, `Checkbox`, `ChoiceGroup`, `List`, `ListRow`, `ListGroup`, `Disclosure`, `InlineNotice`, `Avatar`, `Skeleton` | voor de voorbeelden: `OutcomePill`, `StatusChip`, `PersonStepRow` met `personStep`, `OutcomeSummary`, `QuestionCard`, `TermsSummary`, `DeadlineRow`, `PartyLine`, `Attribution`, `SourceNote` | `SiteFrame`, `PrimaryCta`, `Section`, `Timeline`, `RoadmapStageBadge`, `Reveal`, `FeatureCard`, `FaqList`, `PriceLine`, `Prose`, `ArticleHeader`, `ArticleCard`, `CategoryNav`, `StaleNotice`, `AppExample`, `ContactForm`, `NewsletterForm`, `ConsentBanner`, `ConsentSettings` |
+| Week 2: M0 | groep C, D1, H1 tot en met H4, groep I | `Async`, `EmptyState`, `ErrorState`, `Modal`, `ConfirmDialog`, `Dropdown`, `Switch`, `Tabs`, `useToast` | `PartyCard`, `CommitDialog` met `ownership.transfer`, `HireGate` | `AuthFrame`, `AppFrame`, `Rail`, `PartySwitcher`, `PageShell`, `PageTabs`, `StickyActionBar`, `LinkPage`, `InlineAccountStep`, de bewakers, `Can`, `buildNavigation` |
+| Week 3: M1 | F1, F2, F6 | `DateInput`, `AmountInput`, `NumberInput`, `FileDropzone` | `TermsForm`, `PresumptionNotice`, `UploadField`, `DocumentRow`, `AutosaveStatus`, `HelpLink`, `certificateStatus`, `intakeStatus` | |
+| Week 4 tot en met 7: M2 | groep E, D2 tot en met D5, F3, F4, F7 tot en met F9, G2 | | `TermsChanges`, `AnswerOrigin`, `ChainLink`, `CommitRecords`, de rest van `commitActions`, `FilterBar`, `FilteredEmpty`, `inquiryAnswerState` | |
+| Week 8: M3 | G1, G3, F5, H5, H6, E10 met beschikbaarheid | | `AvailabilityStrip` | `useSignal`, de tellers |
+
+Week 1 bouwt meer patronen dan je bij een site verwacht. Dat komt door de voorbeelden uit de app (7.4). Het is geen dubbel werk: het is hetzelfde werk, eerder.
+
+Binnen een week volgt de volgorde de lagen: eerst `core/ui`, dan `core/patterns`, dan de schil, dan de pagina's. De week begint met de tokens in `index.css`, de regels voor imports in `eslint.config.js` en de registers (`paths.ts`, `labels.ts`, `permissions.ts`).
+
+### 9.1 Een bouwsteen is af als
+
+1. De props zijn die uit dit document. Wijkt het af, dan is eerst het document aangepast.
+2. Geen zichtbare tekst in het bestand.
+3. Alleen de tokens uit DESIGN, geen losse kleur.
+4. Bekeken in licht en donker.
+5. Helemaal met het toetsenbord te bedienen, met zichtbare focus.
+6. De standen die hij heeft zijn er allemaal.
+7. De regel die hij bewaakt heeft een test.
+
+### 9.2 De regels die een test krijgen
+
+| Regel | Soort test |
+|---|---|
+| `personStep` geeft voor elke combinatie een stand, en voor planner en zzp'er het spiegelbeeld | tabeltest |
+| `PersonStepRow` toont nergens een uitkomst | weergave |
+| `OutcomeSummary` toont nergens een cijfer over gezichtspunten | weergave |
+| `QuestionCard` toont de drie opties zonder verschil in vorm of kleur | weergave |
+| `TermsForm` begint leeg en heeft geen prop voor een bedrag | type en weergave |
+| `termsSchema` weigert een dagprijs zonder uren, en een toeslag met percentage en bedrag | schema |
+| `TermsSummary` toont hetzelfde, wie er ook is ingelogd | weergave |
+| `PresumptionNotice` toont niets zonder bedrag, en niets bij een vaste prijs | weergave |
+| `ChainLink` heeft geen prop voor een uitkomst of een lijst van certificaten | type |
+| `AvailabilityStrip` heeft geen prop voor een reden of uren | type |
+| `Attribution` zonder persoon en `SourceNote` zonder controledatum compileren niet | type |
+| `UploadField` zonder reden compileert niet | type |
+| `CommitDialog` gebruikt een werkwoord in knop, titel en melding | weergave |
+| `certificateStatus` heeft dezelfde grenzen als de SQL | vergelijking |
+| `LinkPage` toont voor ongeldig en verlopen dezelfde tekst | weergave |
+| `PageShell` toont de primaire actie op precies een plek | weergave |
+| `PrimaryCta` volgt `siteMode` | weergave |
+| Het script van de meetdienst laadt niet zonder ja, en nooit buiten `SiteFrame` | weergave |
+| `Timeline` heeft geen veld voor een datum | type |
+| Elke sleutel in `permissions` heeft een regel in de database | controle bij nalezen |
+
+---
+
+## 10. Grenzen
+
+| Dit document zegt | Dit document doet nooit |
+|---|---|
+| welke gedeelde bouwstenen er zijn | een kleur of token verzinnen |
+| waar elk woont en wat hij mag importeren | een statuswoord verzinnen |
+| welke props hij heeft | bepalen welke pagina's er zijn |
+| welke regel hij bewaakt | voorschrijven hoe iets eruitziet |
+
+Bij tegenspraak:
+
+| Onderwerp | Leidend |
+|---|---|
+| Hoe iets eruitziet en klinkt | KORDIS-DESIGN |
+| Welke gegevens er zijn en wie ze ziet | KORDIS-DATABASE |
+| Wat er op een pagina staat | het paginadocument, en `paginas/01-open-punten.md` |
+| De vragen, de zinnen en de clausules | KORDIS-DOSSIER |
+| Wat het product wel en niet beweert | KORDIS-MASTERPLAN |
+
+Een nieuwe gedeelde bouwsteen staat eerst hier. Een prop toevoegen aan een bouwsteen die een regel bewaakt, is een wijziging van dit document. Dat geldt vooral voor `OutcomePill`, `OutcomeSummary`, `PersonStepRow`, `QuestionCard`, `TermsForm`, `TermsSummary`, `PresumptionNotice`, `ChainLink`, `AvailabilityStrip`, `Attribution`, `SourceNote` en `PrimaryCta`.
+
+---
+
+## 11. Open punten en keuzes
+
+**Keuzes die wij hier hebben gemaakt.** Ze zijn terug te draaien, maar jullie moeten ze kennen.
+
+1. **Formulieren met react-hook-form en zod.** Nieuw ten opzichte van het oude plan.
+2. **Een navigatie in plaats van een schil per soort partij.** Dat volgt uit het besluit dat een zzp'er die inhuurt onderdelen erbij krijgt in dezelfde navigatie.
+3. **De uitkomst staat niet meer op een regel van een klus.** Alleen op het dossier en in het overzicht van dossiers. Dat volgt uit E00 en is strenger dan DESIGN 7.1, dat de pil nog op een boekingsregel toestaat.
+4. **De voorbeelden op de site gebruiken de echte bouwstenen.** Daardoor schuift een deel van de patronen naar week 1.
+5. **Leren, het blog en de juridische teksten zijn Markdown in de code**, zoals A22 zegt, en worden vooraf naar vaste HTML gebouwd.
+6. **Er is geen schreefletter meer**, ook niet in het woordmerk. DESIGN 3 zegt nog dat de schreef voor het woordmerk en de site is. De schreef voor koppen is afgewezen. Of het woordmerk hem houdt, hebben jullie niet gezegd. Zeg het als dat anders moet.
+
+**Wat nog in DESIGN moet**, voor de bouw van week 1 begint:
+
+7. De woorden bij de nieuwe statussen in 7.2: de relatie, de vaste afspraak, de uitvraag, het antwoord op een uitvraag, Zelf nagaan, de stand per persoon en de vier standen van de tijdlijn.
+8. De vorm van de vier standen van de tijdlijn, en van `PersonStepRow`.
+9. De kop van de site, de toestemmingsmelding en de opbouwen van `Section`.
+10. De schil van de linkpagina en van de pagina's voor inloggen.
+11. De crew-provider in hoofdstuk 5 en het tariefblok in 4.15 zijn achterhaald.
+
+Wij maken de punten 7 tot en met 11 als voorstel in KORDIS-DESIGN bij het BOUWPLAN. De vorm beoordelen jullie op het scherm, niet vooraf op papier.
+
+**Wat wij niet hebben nagelopen.** Dit document is afgeleid uit de leeswijzer, `D00`, `E00`, `01-open-punten` en de paginadocumenten A01, A02, A10, A22, B05, C03, D02, D04, E04-1, E04-5, E06, E08, E09, E11, E12, E14, F05, F06, F09, H02 en H07. De andere paginadocumenten zijn gedekt via de paginalijst en de patronen, niet regel voor regel gelezen. Bij het BOUWPLAN lopen we elke pagina langs om de bestanden te bepalen. Komt daar een bouwsteen uit die hier ontbreekt, dan komt hij eerst in dit document.
+
+*Volgend document: KORDIS-BOUWPLAN.*

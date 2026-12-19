@@ -1,0 +1,45 @@
+# E4.4 Projectdetail, tab Historie
+
+| | |
+|---|---|
+| Route | `/projecten/:id/historie` |
+| Voor wie | eigenaar en planner |
+| Fase | M2. Nieuw |
+| Flows | KE-15 |
+
+Rechten en patronen staan in `paginas/E00-bedrijf-rechten-en-patronen.md`.
+
+## 1. Functie
+
+Laten zien wat er op het project is gebeurd, door wie en wanneer. Niets wordt gewist: wat is ingetrokken of geannuleerd, staat hier.
+
+## 3. Wat erop staat
+
+1. **Filters:** per persoon, per soort gebeurtenis, en een periode.
+2. **De lijst**, het nieuwste bovenaan. Per regel: het tijdstip, wie het deed, en wat er gebeurde in een zin. Bijvoorbeeld: uitgenodigd, geaccepteerd, andere afspraken voorgesteld, afgerond, vastgelegd, getekend, ingetrokken met de reden, geannuleerd met de reden, project bewerkt met wat er veranderde.
+3. **Een regel uitgeklapt** toont de oude en de nieuwe waarde, waar dat van toepassing is.
+
+## 4. Wat je er kunt doen
+
+Lezen, filteren, en doorklikken naar de klus of het dossier waar de regel over gaat. Verder niets: de historie is niet te wijzigen.
+
+## 5. Standen
+
+- **Leeg.** Alleen de regel dat het project is aangemaakt.
+- **Een lang project.** De lijst laadt in delen.
+- **Projectleider.** De tab is er niet.
+
+## 6. Gegevens
+
+`audit_log` voor de zestien tabellen die worden bijgehouden, gefilterd op dit project (DATABASE 7.3). Namen via de kaarten.
+
+## 8. Wat verder belangrijk is
+
+- **Een mens, geen systeem.** Bij elke regel staat de persoon die handelde, ook als een functie het uitvoerde.
+- **Wat een andere partij deed, staat er ook**, voor zover het dit project raakt: de zzp'er accepteerde, tekende, trok zich terug.
+- **Geen inhoud van een dossier.** De historie zegt dat een antwoord is gewijzigd voor het vastleggen, niet wat het antwoord was. Na het vastleggen wijzigt er niets meer.
+- **De historie hoort niet in de bundel**, maar is wel wat je laat zien als iemand vraagt hoe iets is gelopen.
+
+## Klaar wanneer
+
+Een eigenaar kan van elke klus op het project navertellen wat er wanneer is gebeurd, ook als de klus is geannuleerd.

@@ -1,0 +1,493 @@
+# KORDIS-TEKSTEN, deel 2c: de app, fase M2, eerste helft
+
+**Versie:** 1.0 (concept) | **Datum:** 19-12-2026 | **Status:** ter beoordeling
+
+De teksten voor de eerste helft van M2: de statuswoorden, projecten (E2 tot en met E5), rollen (E4.6, E11, H8), het netwerk en kennismaken (E10, E12, D5, F9), de vaste afspraak, en Persoon inhuren (E6). Dit zijn de stappen 2.1 tot en met 2.6 van het BOUWPLAN.
+
+De regels uit de eerdere delen gelden. Daarbij voor dit deel:
+
+1. **Een project telt, het oordeelt niet.** Geen woord als goed, in orde of risico bij een project.
+2. **Het bedrijf vult in wat is besproken.** Het formulier voor de afspraken leest nooit als een aanbod van het bedrijf.
+3. **Geen uitkomst bij een persoon**, nergens in dit deel.
+
+---
+
+## 1. Statuswoorden (`status`)
+
+Voor `StatusChip` en `PersonStepRow`. Ze gelden in de hele app.
+
+| Soort | Sleutel | Woord |
+|---|---|---|
+| Dossier | `status.dossier.draft` | Concept |
+| | `status.dossier.locked` | Vastgelegd |
+| | `status.dossier.withdrawn` | Ingetrokken |
+| Uitkomst | `status.outcome.independent` | Zelfstandig |
+| | `status.outcome.attention` | Aandachtspunten |
+| | `status.outcome.doubt` | Twijfel |
+| Klus | `status.booking.draft` | Concept |
+| | `status.booking.sent` | Verstuurd |
+| | `status.booking.accepted` | Geaccepteerd |
+| | `status.booking.declined` | Afgewezen |
+| | `status.booking.cancelled` | Geannuleerd |
+| Opdrachtbevestiging | `status.agreement.draft` | Concept |
+| | `status.agreement.awaiting_signature` | Wacht op handtekening |
+| | `status.agreement.signed` | Ondertekend |
+| | `status.agreement.withdrawn` | Ingetrokken |
+| Document | `status.document.added` | Toegevoegd |
+| | `status.document.awaiting_signature` | Wacht op handtekening |
+| | `status.document.signed` | Ondertekend |
+| Relatie | `status.connection.invited` | Uitgenodigd |
+| | `status.connection.active` | In je netwerk |
+| | `status.connection.ended` | Beeindigd |
+| Vaste afspraak | `status.standing.none` | Geen afspraak |
+| | `status.standing.draft` | Concept |
+| | `status.standing.proposed` | In gesprek |
+| | `status.standing.awaiting_signature` | Wacht op handtekening |
+| | `status.standing.signed` | Getekend |
+| | `status.standing.ended` | Beeindigd |
+| Uitvraag | `status.inquiry.draft` | Concept |
+| | `status.inquiry.sent` | Verstuurd |
+| | `status.inquiry.closed` | Gesloten |
+| | `status.inquiry.cancelled` | Ingetrokken |
+| Antwoord op een uitvraag | `status.answer.waiting` | Wacht op antwoord |
+| | `status.answer.assigned` | Toegewezen |
+| | `status.answer.not_this_time` | Dit keer niet |
+| | `status.answer.lapsed` | Verlopen |
+
+De stand van de vaste afspraak in een lijst heet In gesprek, zoals in E10 en F9. De woorden voor de relatie, de uitvraag en het antwoord waren ons voorstel in DESIGN-SITE en staan hier als definitief, tenzij jullie ze wijzigen.
+
+### De stand per persoon (`status.step`)
+
+| Sleutel | Voor het bedrijf | De knop |
+|---|---|---|
+| `status.step.draft` | Concept | Verder |
+| `status.step.invited` | Uitgenodigd, sinds {date} | Herinner |
+| `status.step.proposal` | Voorstel van {name} | Bekijk voorstel |
+| `status.step.waiting_worker` | Wacht op {name} | Herinner |
+| `status.step.you_complete` | Jij: afronden | Afronden |
+| `status.step.you_lock` | Jij: vastleggen | Bekijk en leg vast |
+| `status.step.waiting_planner` | Wacht op planner | |
+| `status.step.awaiting_signature` | Wacht op handtekening van {name} | Herinner |
+| `status.step.complete` | Compleet | Dossier |
+| `status.step.declined` | Afgewezen | |
+| `status.step.cancelled` | Geannuleerd | |
+
+| Sleutel | Voor de zzp'er | De knop |
+|---|---|---|
+| `status.step.worker.invited` | Jij: antwoorden | Bekijk de klus |
+| `status.step.worker.proposal` | Wacht op {orgName} | |
+| `status.step.worker.proposalBack` | Jij: voorstel van {orgName} | Bekijk voorstel |
+| `status.step.worker.waiting_worker` | Jij: nog aanleveren | Bekijk wat er nodig is |
+| `status.step.worker.busy` | {orgName} werkt aan je dossier | |
+| `status.step.worker.awaiting_signature` | Jij: tekenen | Tekenen |
+| `status.step.worker.complete` | Compleet | Dossier |
+
+| Sleutel | Tekst |
+|---|---|
+| `status.step.missing` | {count} vereist certificaat ontbreekt |
+| `status.step.missing_plural` | {count} vereiste certificaten ontbreken |
+| `status.step.reminded` | Herinnering verstuurd. Morgen kan het opnieuw. |
+| `status.step.remindLimit` | Vandaag is er al een herinnering verstuurd. |
+
+---
+
+## 2. Projecten
+
+### Overzicht (E2)
+
+| Sleutel | Tekst |
+|---|---|
+| `projects.title` | Projecten |
+| `projects.create` | Project aanmaken |
+| `projects.tab.current` | Lopend en komend |
+| `projects.tab.past` | Geweest |
+| `projects.tab.archive` | Archief |
+| `projects.search` | Zoek op naam of referentie |
+| `projects.row.people` | {count} mensen, {complete} dossiers compleet |
+| `projects.row.waiting` | {count} wachten op jou |
+| `projects.row.lead` | Projectleider: {name} |
+| `projects.empty.title` | Nog geen projecten |
+| `projects.empty.body` | Een project is de plek waar je de mensen voor een klus bij elkaar zet: de rollen die je nodig hebt, wie je inhuurt en wat jullie afspreken. |
+| `projects.empty.lead` | Je ziet hier de projecten waar jij leider van bent. Dat zijn er nog geen. |
+
+### Aanmaken en bewerken (E3, E5)
+
+| Sleutel | Tekst |
+|---|---|
+| `project.new.title` | Project aanmaken |
+| `project.edit.title` | Project bewerken |
+| `project.name` | Naam |
+| `project.period` | Periode |
+| `project.period.hint` | De eerste en de laatste dag, met op- en afbouw erbij. |
+| `project.period.from` | Eerste dag |
+| `project.period.to` | Laatste dag |
+| `project.period.error` | De laatste dag ligt voor de eerste. |
+| `project.location` | Locatie |
+| `project.city` | Plaats |
+| `project.country` | Werkland |
+| `project.country.hint` | Bij een ander land dan Nederland laat Kordis zien wat er geregeld moet worden. |
+| `project.reference` | Eigen referentie |
+| `project.reference.hint` | Jullie eigen projectnummer. |
+| `project.endClient` | Eindklant |
+| `project.endClient.hint` | Alleen voor jullie zelf. |
+| `project.leads` | Projectleider |
+| `project.leads.hint` | Een of meer collega's. Een projectleider ziet alleen de projecten waar hij leider van is. |
+| `project.new.submit` | Project aanmaken |
+| `project.new.done` | Het project is aangemaakt. Voeg nu de rollen toe die je nodig hebt. |
+| `project.edit.done` | Het project is gewijzigd. |
+| `project.edit.notify` | De mensen op het project krijgen een bericht over de nieuwe naam, locatie of periode. |
+| `project.edit.shorten` | Deze periode kan niet. Er vallen klussen buiten: {names}. Annuleer die eerst en nodig opnieuw uit. |
+| `project.edit.country` | Het nieuwe werkland geldt voor rollen die je hierna maakt. Bestaande rollen houden hun eigen werkland. |
+| `project.edit.locked` | Vastgelegde dossiers en getekende documenten houden de naam en de locatie van toen. |
+| `project.leave` | Je hebt velden ingevuld die nog niet zijn opgeslagen. Wil je weggaan? |
+| `project.leave.stay` | Blijven |
+| `project.leave.go` | Weggaan |
+
+### Het project (E4)
+
+| Sleutel | Tekst |
+|---|---|
+| `project.count` | {complete} van de {total} dossiers compleet |
+| `project.count.none` | Nog niemand ingehuurd |
+| `project.hire` | Persoon inhuren |
+| `project.menu.edit` | Bewerken |
+| `project.menu.archive` | Archiveren |
+| `project.menu.unarchive` | Uit het archief halen |
+| `project.menu.export` | Exporteer alle dossiers |
+| `project.tab.people` | Mensen |
+| `project.tab.roles` | Rollen |
+| `project.tab.documents` | Documenten |
+| `project.tab.abroad` | Buitenland |
+| `project.tab.chain` | Keten |
+| `project.tab.history` | Historie |
+| `project.archive.title` | Project archiveren |
+| `project.archive.body` | Het project gaat naar het archief. Alles blijft te lezen. |
+| `project.archive.blocked` | Archiveren kan niet zolang er een klus loopt of op een antwoord wacht. |
+| `project.archive.done` | Het project staat in het archief. |
+| `project.archived.notice` | Dit project staat in het archief sinds {date}. |
+| `project.export.note` | Je krijgt een bundel per vastgelegd dossier. |
+| `project.new.empty` | Begin bij de rollen: welke mensen heb je op dit project nodig? |
+
+---
+
+## 3. Rollen
+
+### De tab Rollen (E4.6)
+
+| Sleutel | Tekst |
+|---|---|
+| `roles.add` | Rol toevoegen |
+| `roles.row.count` | {hired} van {needed} ingehuurd |
+| `roles.row.questions.done` | De elf vragen zijn beantwoord |
+| `roles.row.questions.open` | Nog {count} vragen open |
+| `roles.row.open` | Openen |
+| `roles.row.hire` | Persoon inhuren voor deze rol |
+| `roles.add.title` | Rol toevoegen |
+| `roles.add.new` | Een nieuwe rol |
+| `roles.add.new.body` | Met een eigen naam en eigen eisen. |
+| `roles.add.own` | Een rol die jullie eerder gebruikten |
+| `roles.add.own.body` | De naam, de eisen en de antwoorden gaan mee als voorstel. |
+| `roles.add.example` | Een voorbeeldrol |
+| `roles.add.example.body` | Een begin. Jullie bepalen zelf wat je vraagt. |
+| `roles.empty.title` | Welke rollen heb je nodig? |
+| `roles.empty.body` | Een rol is de naam die jullie aan het werk geven, met de certificaten die je ervoor vraagt. Je beantwoordt per rol een keer hoe het werk loopt, en niet per persoon opnieuw. |
+| `roles.empty.short` | Huur je maar een iemand in? Kies dan Persoon inhuren. De rol maak je in dezelfde stap. |
+| `roles.delete` | Rol verwijderen |
+| `roles.delete.title` | Rol {name} verwijderen |
+| `roles.delete.body` | De rol verdwijnt van dit project. |
+| `roles.delete.blocked` | Deze rol is niet te verwijderen: er zijn mensen op uitgenodigd. |
+| `roles.questions.note` | Open vragen houden het uitnodigen niet tegen. Afronden per persoon kan pas als de elf vragen zijn beantwoord. |
+
+### De rol (E11)
+
+| Sleutel | Tekst |
+|---|---|
+| `role.title.new` | Nieuwe rol |
+| `role.part1` | De rol |
+| `role.name` | Naam |
+| `role.name.hint` | Zoals jullie hem noemen. |
+| `role.headcount` | Aantal mensen |
+| `role.period` | Periode |
+| `role.period.error` | De periode van de rol valt buiten die van het project. |
+| `role.country` | Werkland |
+| `role.certificates` | Vereiste certificaten |
+| `role.certificates.hint` | Kies wat jullie voor deze rol vragen. Kordis zegt niet welk certificaat bij welk werk hoort. |
+| `role.certificates.other` | Anders |
+| `role.certificates.otherName` | Naam van het certificaat |
+| `role.certificates.legal` | Wat de wet hierover zegt |
+| `role.save` | Rol opslaan |
+| `role.saved` | De rol is opgeslagen. Je kunt nu mensen uitnodigen. |
+| `role.keep` | Bewaren als rol van ons bedrijf |
+| `role.keep.hint` | De naam en de eisen staan daarna klaar voor een volgend project. De antwoorden gaan mee als voorstel. |
+| `role.kept` | De rol staat bij Onze rollen. |
+| `role.hire` | Persoon inhuren voor deze rol |
+| `role.part2` | De elf vragen over het werk |
+| `role.part2.lead` | Deze antwoorden gaan over hoe het werk in deze rol op dit project loopt. Je bevestigt ze later per persoon. |
+| `role.part2.terms` | Deze vraag gaat over de afspraak. Beantwoord hem zoals het bij deze rol meestal gaat. Je bekijkt hem per persoon opnieuw. |
+| `role.part2.proposal` | Deze antwoorden komen van een eerdere rol. Loop ze na voor dit project. |
+| `role.part2.done` | De elf vragen zijn beantwoord. |
+| `role.locked.title` | Er zijn mensen uitgenodigd |
+| `role.locked.body` | De naam, de periode en de eisen staan in hun uitnodiging en zijn niet meer te wijzigen. Een eis toevoegen kan wel. |
+| `role.locked.field` | Dit ligt vast omdat er mensen zijn uitgenodigd. |
+| `role.addRequirement` | Eis toevoegen |
+| `role.addRequirement.title` | Een vereist certificaat toevoegen |
+| `role.addRequirement.body` | Iedereen in deze rol krijgt een bericht. Tot ze het certificaat hebben, staat het bij hen als ontbrekend. Wie al een vastgelegd dossier heeft, houdt daarin de eisen van toen. |
+| `role.addRequirement.done` | De eis is toegevoegd. {count} mensen hebben een bericht gekregen. |
+| `role.answersChanged` | De nieuwe antwoorden gelden voor wie nog niet is afgerond. {count} dossiers houden de antwoorden van toen. |
+
+De teksten van een vraag zelf (`QuestionCard`) staan in deel 2d, bij het afronden.
+
+### Onze rollen (H8)
+
+| Sleutel | Tekst |
+|---|---|
+| `ownRoles.title` | Onze rollen |
+| `ownRoles.lead` | De rollen die jullie steeds opnieuw gebruiken. Een rol die hier staat, zet je met een klik op een nieuw project. |
+| `ownRoles.add` | Rol toevoegen |
+| `ownRoles.row.used` | Gebruikt op {count} projecten |
+| `ownRoles.row.answers` | Met antwoorden als voorstel |
+| `ownRoles.edit.note` | De wijziging geldt voor projecten waar de rol hierna op komt. Op {count} projecten blijft de oude versie staan. |
+| `ownRoles.archive` | Archiveren |
+| `ownRoles.archive.body` | De rol is niet meer te kiezen. Projecten waar hij op staat, houden hem. |
+| `ownRoles.examples.title` | Voorbeeldrollen |
+| `ownRoles.examples.lead` | Een begin, geen voorschrift. Neem er een over en pas hem aan. Jullie bepalen zelf wat je voor een rol vraagt. |
+| `ownRoles.examples.adopt` | Overnemen |
+| `ownRoles.examples.adopted` | {name} staat bij jullie rollen. De naam en de eisen zijn nu van jullie. |
+| `ownRoles.types.title` | Soorten certificaten |
+| `ownRoles.types.missing` | Mis je een soort? Kies bij een rol Anders en geef hem een naam. Komt hij vaker voor, dan voegen wij hem toe. |
+| `ownRoles.empty` | Jullie hebben nog geen eigen rollen. Neem een voorbeeld over, of maak je eigen. |
+| `ownRoles.readonly` | Je kunt deze rollen kiezen op je projecten. Wijzigen doet de eigenaar of een planner. |
+
+---
+
+## 4. Netwerk en kennismaken
+
+### Het netwerk van het bedrijf (E10)
+
+| Sleutel | Tekst |
+|---|---|
+| `network.title` | Netwerk |
+| `network.invite` | Iemand uitnodigen |
+| `network.search` | Zoek op naam |
+| `network.filter.group` | Groep |
+| `network.filter.certificate` | Certificaat |
+| `network.filter.period` | Beschikbaar in |
+| `network.filter.earlier` | Eerder |
+| `network.row.agreements` | {count} afspraken |
+| `network.row.shares` | Deelt zijn paspoort |
+| `network.row.noShare` | Deelt zijn paspoort niet |
+| `network.row.lastJob` | Laatste klus: {date} |
+| `network.row.noJob` | Nog geen klus |
+| `network.row.available` | Kan gevraagd worden |
+| `network.row.unavailable` | Niet beschikbaar |
+| `network.available.note` | Beschikbaar betekent dat je iemand kunt vragen. Het betekent niet dat hij ja zegt. Wie niets heeft ingevuld, telt als beschikbaar. |
+| `network.certificate.note` | Je ziet alleen wie zijn paspoort met jullie deelt. {count} mensen delen niet en staan er daarom niet bij. |
+| `network.select.inquiry` | Uitvraag sturen aan {count} mensen |
+| `network.group.add` | Groep maken |
+| `network.group.name` | Naam van de groep |
+| `network.group.note` | Een groep is voor jullie zelf. De persoon ziet niet in welke groep hij staat. |
+| `network.pending.title` | Open uitnodigingen |
+| `network.pending.sent` | Verstuurd aan {name} op {date} |
+| `network.pending.received` | {name} wil kennismaken |
+| `network.empty.title` | Hier staan de mensen waar je mee werkt |
+| `network.empty.body` | Iemand komt in je netwerk door kennis te maken, of doordat hij een klus van je accepteert. Kordis is geen marktplaats: je vindt hier alleen wie je zelf kent. |
+| `network.invite.title` | Iemand uitnodigen |
+| `network.invite.name` | Naam |
+| `network.invite.email` | E-mailadres |
+| `network.invite.withTerms` | De afspraak meesturen zoals jullie hem hebben besproken |
+| `network.invite.submit` | Uitnodiging versturen |
+| `network.invite.sent` | De uitnodiging is verstuurd naar {email}. |
+
+### Een persoon in het netwerk (E12)
+
+| Sleutel | Tekst |
+|---|---|
+| `person.since` | In je netwerk sinds {date} |
+| `person.hire` | Inhuren |
+| `person.inquire` | Uitvragen |
+| `person.agreements.title` | Vaste afspraken |
+| `person.agreements.add` | Afspraak invullen |
+| `person.agreements.addAnother` | Nog een afspraak |
+| `person.agreements.empty.title` | Nog geen vaste afspraak |
+| `person.agreements.empty.body` | Vul in wat jullie hebben besproken, of wacht op de voorwaarden van {name}. Daarna tekenen jullie het een keer. |
+| `person.passport.title` | Paspoort |
+| `person.passport.notShared` | {name} deelt zijn paspoort niet met jullie. Je ziet zijn certificaten bij een klus die hij accepteert. |
+| `person.availability.title` | Beschikbaarheid |
+| `person.jobs.title` | Klussen bij jullie |
+| `person.jobs.empty` | Nog geen klussen. |
+| `person.inquiries.title` | Uitvragen |
+| `person.inquiries.empty` | Nog geen uitvragen. |
+| `person.groups.title` | Groepen |
+| `person.pending.body` | {name} heeft de uitnodiging nog niet geaccepteerd. |
+| `person.pending.remind` | Herinner |
+| `person.pending.revoke` | Uitnodiging intrekken |
+| `person.end` | De relatie beeindigen |
+| `person.end.title` | De relatie met {name} beeindigen |
+| `person.end.body` | Je kunt {name} niet meer inhuren of uitvragen, en je ziet zijn paspoort niet meer. Klussen en dossiers blijven te lezen. |
+| `person.end.done` | De relatie met {name} is beeindigd. |
+| `person.ended.notice` | Deze relatie is beeindigd door {name} op {date}. |
+
+### Opdrachtgevers van de zzp'er (F9)
+
+| Sleutel | Tekst |
+|---|---|
+| `clients.title` | Opdrachtgevers |
+| `clients.invite` | Opdrachtgever uitnodigen |
+| `clients.row.since` | Sinds {date} |
+| `clients.row.jobs` | {count} klussen |
+| `clients.earlier` | Eerder |
+| `clients.empty.title` | Nog geen opdrachtgevers |
+| `clients.empty.body` | Stuur je voorwaarden naar een opdrachtgever, of wacht tot een opdrachtgever jou uitnodigt. Daarna staan jullie in elkaars netwerk. |
+| `clients.empty.noTerms` | Leg eerst je voorwaarden vast. Dan heb je iets om aan te bieden. |
+| `clients.invite.title` | Opdrachtgever uitnodigen |
+| `clients.invite.email` | E-mailadres van het bedrijf |
+| `clients.invite.terms` | Welke voorwaarden stuur je mee? |
+| `clients.invite.pilot` | Tijdens de pilot kun je alleen een bedrijf uitnodigen dat al met Kordis werkt. |
+| `clients.invite.submit` | Uitnodiging versturen |
+| `client.contact` | Contactpersoon: {name} |
+| `client.offer` | Mijn voorwaarden aanbieden |
+| `client.propose` | Een nieuwe afspraak voorstellen |
+| `client.sharing.title` | Mijn paspoort delen met {orgName} |
+| `client.jobs.title` | Klussen bij {orgName} |
+| `client.jobs.all` | Alle klussen |
+| `client.end` | De relatie beeindigen |
+| `client.end.title` | De relatie met {orgName} beeindigen |
+| `client.end.body` | {orgName} kan je niet meer uitvragen of uitnodigen en ziet je paspoort niet meer. Wat is vastgelegd, blijft voor jullie allebei te lezen. |
+
+### Kennismaken via een link (D5)
+
+| Sleutel | Tekst |
+|---|---|
+| `intro.worker.title` | {orgName} wil met je kennismaken in Kordis |
+| `intro.worker.by` | {name} stuurde je deze uitnodiging. |
+| `intro.worker.means` | Na het accepteren staan jullie in elkaars netwerk. {orgName} kan je uitvragen en klussen sturen. |
+| `intro.worker.sees` | {orgName} ziet je naam en je onderneming. Je paspoort alleen als je het zelf deelt. |
+| `intro.worker.terms` | De afspraak zoals jullie hem hebben besproken |
+| `intro.company.title` | {name} stuurt je zijn voorwaarden |
+| `intro.company.means` | Dit is zijn aanbod en nog geen afspraak. Na het accepteren staan jullie in elkaars netwerk en kun je erop reageren. |
+| `intro.company.what` | Kordis legt vast wat opdrachtgevers en zzp'ers met elkaar afspreken. |
+| `intro.accept` | Accepteren |
+| `intro.acceptWithTerms` | Accepteren en akkoord met deze afspraak |
+| `intro.acceptNote` | Accepteren koppelt jullie alleen. Akkoord gaan met de afspraak is een aparte stap, zodat je eerst iets kunt aanpassen. |
+| `intro.decline.worker` | Dit is niet voor mij |
+| `intro.decline.company` | Dit is niet voor ons |
+| `intro.declined` | De uitnodiging is vervallen. De afzender krijgt een bericht. |
+| `intro.pilot` | Kordis werkt nu met uitgenodigde bedrijven. Wil je meedoen, meld je dan aan als pilot. |
+
+---
+
+## 5. De vaste afspraak en voorstellen (`agreement`)
+
+Deze teksten staan aan beide kanten: op E12 en op F9.
+
+| Sleutel | Tekst |
+|---|---|
+| `agreement.name` | Naam van de afspraak |
+| `agreement.name.hint` | Bijvoorbeeld het soort werk waarvoor hij geldt. |
+| `agreement.effectiveFrom` | Gaat in op |
+| `agreement.form.company` | Vul in wat jullie hebben besproken. Dit is geen aanbod van jullie aan {name}: het is wat jullie samen hebben afgesproken. {name} bevestigt het of past het aan. |
+| `agreement.propose` | Voorstel versturen |
+| `agreement.proposed` | Je voorstel is verstuurd naar {name}. |
+| `agreement.ball.you` | Het ligt bij jou sinds {date}. |
+| `agreement.ball.other` | Het ligt bij {name} sinds {date}. |
+| `agreement.proposal.title` | Voorstel van {name} |
+| `agreement.proposal.accept` | Akkoord |
+| `agreement.proposal.counter` | Iets anders voorstellen |
+| `agreement.proposal.decline` | Afwijzen |
+| `agreement.proposal.accepted` | Jullie hebben hetzelfde staan. De afspraak kan worden getekend. |
+| `agreement.proposal.declined` | Het voorstel is afgewezen. {name} krijgt een bericht. |
+| `agreement.sign.prepare` | Klaarzetten om te tekenen |
+| `agreement.sign.prepared` | De afspraak staat klaar. Jullie krijgen allebei een verzoek om te tekenen. |
+| `agreement.sign.waitCompany` | {orgName} zet de afspraak klaar om te tekenen. |
+| `agreement.sign.who` | Getekend door {signed}. Wacht op {waiting}. |
+| `agreement.sign.self` | Tekenen |
+| `agreement.signed` | Getekend op {date} door jullie allebei. |
+| `agreement.signed.note` | Een getekende afspraak verandert niet. Wil je iets anders, maak dan een nieuwe afspraak met een datum van ingang. |
+| `agreement.replace` | Vervangen door een nieuwe afspraak |
+| `agreement.replace.note` | De oude afspraak eindigt op de dag dat de nieuwe ingaat. Hij blijft staan bij de klussen die eronder vielen. |
+| `agreement.end` | Afspraak beeindigen |
+| `agreement.end.title` | Afspraak {name} beeindigen |
+| `agreement.end.body` | De afspraak geldt niet meer voor nieuwe klussen. Lopende klussen houden hun afspraak. |
+| `agreement.end.done` | De afspraak is beeindigd. |
+| `agreement.open` | Bekijk de hele afspraak |
+| `agreement.document` | Het getekende document |
+
+---
+
+## 6. Persoon inhuren (E6)
+
+| Sleutel | Tekst |
+|---|---|
+| `hire.title` | Persoon inhuren |
+| `hire.who.title` | Wie |
+| `hire.who.search` | Zoek in je netwerk, of vul een e-mailadres in |
+| `hire.who.searchNote` | Je zoekt alleen in je eigen netwerk. Wie er niet in staat, nodig je uit op zijn e-mailadres. |
+| `hire.who.new` | {email} uitnodigen |
+| `hire.who.noAccount` | {email} staat nog niet in je netwerk. Na het accepteren van de klus wel. |
+| `hire.who.ended` | De relatie met {name} is beeindigd. Deze uitnodiging is een nieuwe kennismaking. |
+| `hire.who.already` | {name} staat in deze periode al op dit project. Een rol erbij is dezelfde klus met meer rollen, geen tweede klus. |
+| `hire.who.intake.valid` | Intake geldig tot {date} |
+| `hire.who.intake.missing` | Nog geen geldige intake |
+| `hire.role.title` | De rol |
+| `hire.role.choose` | Kies een of meer rollen |
+| `hire.role.new` | Een nieuwe rol |
+| `hire.role.new.hint` | Een naam is genoeg. De eisen en de vragen kunnen daarna. |
+| `hire.role.days` | Andere dagen dan de rol |
+| `hire.role.certificates` | Wat jullie voor deze rollen vragen |
+| `hire.role.certificates.unknown` | Wat {name} heeft, zie je nadat hij accepteert. |
+| `hire.role.abroad` | Werkland: {country}. Na het versturen zie je op de tab Buitenland wat er geregeld moet worden. |
+| `hire.role.legal` | Voor dit werk zegt de wet iets over inhuren. |
+| `hire.terms.title` | De afspraken |
+| `hire.terms.standing` | Jullie vaste afspraak {name} |
+| `hire.terms.choose` | Welke afspraak geldt voor deze klus? |
+| `hire.terms.deviate` | Voor deze klus iets anders afspreken |
+| `hire.terms.deviate.note` | Toelichting |
+| `hire.terms.deviate.hint` | Wat er voor deze klus anders is, en waarom. |
+| `hire.terms.spoken` | Vul in wat jullie hebben afgesproken, bijvoorbeeld aan de telefoon. {name} bevestigt het of stelt iets anders voor. |
+| `hire.send.title` | Versturen |
+| `hire.send.message` | Bericht aan {name} |
+| `hire.send.deadline` | Reageren kan tot |
+| `hire.send.deadline.error` | Kies een dag voor de klus begint. |
+| `hire.send.summary` | Samenvatting |
+| `hire.send.draft` | Als concept bewaren |
+| `hire.send.submit` | Uitnodiging versturen |
+| `hire.send.note` | Na het versturen ligt de klus vast. Wil je daarna iets anders, dan annuleer je en nodig je opnieuw uit. |
+| `hire.send.missing` | {name} mist een vereist certificaat. Versturen kan. Hij ziet het ook. |
+| `hire.send.done` | De uitnodiging is verstuurd naar {name}. |
+| `hire.send.failed` | Het versturen is niet gelukt. De klus staat als concept, alles is bewaard. |
+| `hire.draft.saved` | De klus is bewaard als concept. |
+| `hire.fast.title` | De snelle route kan |
+| `hire.fast.body` | Je rondt nu af en legt vast. {name} accepteert en tekent daarna in een bezoek. |
+| `hire.fast.submit` | Afronden en versturen |
+| `hire.fast.why` | Waarom kan de snelle route niet? |
+| `hire.fast.blocker.noAgreement` | Er is geen getekende vaste afspraak. |
+| `hire.fast.blocker.noSharing` | {name} deelt zijn paspoort niet. |
+| `hire.fast.blocker.intake` | De intake van {name} is verlopen of ontbreekt. |
+| `hire.fast.blocker.certificate` | Een vereist certificaat ontbreekt of is verlopen. |
+| `hire.fast.blocker.gap` | De laatste klus bij jullie is meer dan {months} maanden geleden. |
+| `hire.proposal.title` | {name} stelt andere afspraken voor |
+| `hire.proposal.note` | Toelichting van {name} |
+
+### In een keten
+
+| Sleutel | Tekst |
+|---|---|
+| `hire.chain.title` | Je neemt iemand mee op je klus bij {orgName} |
+| `hire.chain.body` | Jij bent de opdrachtgever van {name}. Jij maakt het dossier. {orgName} ziet dat {name} er is, in welke rol, op welke dagen en voor welke prijs, en of er een vereist certificaat ontbreekt. |
+| `hire.chain.q1` | Wie sluit de overeenkomst met {name}? |
+| `hire.chain.q2` | Werkt {name} onder leiding en toezicht van {orgName}? |
+| `hire.chain.notice.title` | Dit lijkt op het ter beschikking stellen van arbeid |
+| `hire.chain.notice.body` | Daar gelden eigen regels voor. Kordis houdt je niet tegen. Hieronder staan de andere wegen. |
+
+De twee vragen en de melding in een keten komen letterlijk uit DOSSIER hoofdstuk 7. Wat hier staat, is de vorm.
+
+---
+
+## 7. Na te lopen
+
+1. **De woorden voor de zzp'er bij een stand** (`status.step.worker`) zijn ons voorstel. De paginadocumenten geven alleen de woorden voor het bedrijf.
+2. **De keten** (`hire.chain`) moet letterlijk kloppen met DOSSIER hoofdstuk 7 en gaat langs de jurist.
+3. **Wat de wet zegt bij een soort certificaat** is leeg tot wij de regel bij de bron hebben gelezen. De sleutel toont dan niets.
+4. **Het aantal maanden van de snelle route** komt uit de instelling in de database, niet uit de tekst.
+
+*Volgend deel: de klus, afronden, het dossier, tekenen en de uitvraag.*

@@ -1,0 +1,84 @@
+# E14 Uitvraag maken
+
+| | |
+|---|---|
+| Route | `/uitvragen/nieuw`, en voor een concept `/uitvragen/:id/bewerken` |
+| Voor wie | eigenaar en planner |
+| Fase | M2. Nieuw |
+| Flows | KE-23 |
+
+Rechten en patronen staan in `paginas/E00-bedrijf-rechten-en-patronen.md`.
+
+## 1. Functie
+
+Een lijst met projecten naar het netwerk sturen, in plaats van iedereen na te bellen. De planner kiest wat hij zoekt en aan wie hij het vraagt, en zegt tot wanneer hij terugkoppelt.
+
+## 2. Hoe je hier komt en waar je heen gaat
+
+Van het overzicht (E13), van het netwerk met een selectie mensen (E10), van een persoon (E12), of van een rol op een project. Na het versturen naar de uitvraag zelf (E15).
+
+## 3. Wat erop staat
+
+Drie blokken onder elkaar, en een samenvatting die meeloopt.
+
+**1. Wat zoek je**
+
+- De projecten die eraan komen, met hun rollen. Hij vinkt per project de rollen aan waarvoor hij mensen zoekt.
+- Per rol de dagen. Die staan op de periode van de rol. Hij kan een rol opsplitsen in meer regels, bijvoorbeeld opbouw en afbouw apart.
+- Bij een rol staat hoeveel mensen hij nodig heeft en hoeveel er al zijn.
+
+**2. Aan wie**
+
+- Mensen uit het netwerk, los gekozen of per groep.
+- Bij elke persoon: of er een getekende vaste afspraak is.
+- Een filter op een soort certificaat, voor wie zijn paspoort deelt.
+
+**3. Versturen**
+
+- Een titel, voor eigen gebruik en voor de zzp'er.
+- Een bericht, dat leeg mag blijven.
+- Tot wanneer hij terugkoppelt. Staat op vijf dagen vanaf nu. Erbij staat dat een zzp'er zelf bepaalt hoe lang hij dagen vasthoudt, en dat een toezegging dus eerder kan vervallen dan deze datum.
+- De samenvatting: zoveel regels naar zoveel mensen.
+
+## 4. Wat je er kunt doen
+
+| Handeling | Wat er gebeurt |
+|---|---|
+| Als concept bewaren | de uitvraag staat onder Concept |
+| Versturen | `send-inquiry`: de uitvraag is verstuurd, elke ontvanger krijgt een mail met zijn eigen link naar D4 en een melding in de app |
+
+## 5. Standen
+
+- **Geen projecten met rollen.** De pagina zegt dat een uitvraag over rollen op projecten gaat en wijst naar de projecten.
+- **Een leeg netwerk.** De pagina wijst naar het netwerk.
+- **Een ontvanger zonder vaste afspraak.** Versturen kan. Bij zijn regels staat dan dat de afspraken nog gemaakt worden. De pagina wijst de planner erop, omdat toewijzen dan niet meteen een klus oplevert.
+- **Een rol zonder antwoorden op de elf vragen.** Versturen kan. Afronden later niet, tot ze er zijn.
+- **De termijn ligt na de eerste dag van een project in de lijst.** De pagina wijst erop.
+- **Een persoon staat al op een project uit de lijst.** Die regel gaat niet naar hem.
+- **Geen recht om in te huren.** Geen formulier, maar de uitleg.
+
+## 6. Gegevens
+
+`inquiries`, `inquiry_items`, `inquiry_recipients`, `projects`, `project_roles`, `connections`, `connection_groups`, `standing_agreements` (DATABASE 5.10). Versturen via `send-inquiry`.
+
+## 8. Wat verder belangrijk is
+
+- **Iedere ontvanger ziet alleen zijn eigen lijst.** Niemand ziet aan wie de uitvraag nog meer is gestuurd of hoeveel mensen er gezocht worden.
+- **De termijn is een belofte.** Een ja van een zzp'er geldt tot die datum. De pagina zegt dat bij het veld: tot deze dag houden mensen hun dagen voor je vast.
+- **Een uitvraag is geen uitnodiging.** Er ontstaat pas een klus bij het toewijzen. Een gratis dossier telt pas dan af.
+- **Een verstuurde uitvraag wijzigt niet.** Een project erbij is een nieuwe uitvraag. Intrekken kan.
+- **De uitvraag komt in het dossier** van de klussen die eruit volgen: wat er is gevraagd en wat de zzp'er antwoordde. Dat hij zelf kiest, is een van de dingen waar een inspecteur naar kijkt.
+- **Geen prijs in de uitvraag.** Elke ontvanger ziet zijn eigen vaste afspraak. De planner vult hier geen bedragen in.
+
+## 9. Besloten
+
+1. **Een uitvraag naar iemand zonder vaste afspraak mag.** Besloten op 19-12. De zzp'er kan bij zijn antwoord zijn voorwaarden meesturen.
+2. **De grens ligt bij de zzp'er.** Besloten op 19-12. Het bedrijf kiest tot wanneer het terugkoppelt, standaard vijf dagen. De zzp'er stelt zelf in hoe lang hij dagen hooguit vasthoudt, standaard veertien dagen (F5). Zijn ja geldt tot de vroegste van die twee. Het bedrijf ziet bij elk antwoord tot wanneer het geldt. Dit vraagt een aanvulling in DATABASE: de instelling bij de zzp'er en de datum bij het antwoord.
+
+## 10. Open punten
+
+1. **Een harde bovengrens voor het bedrijf.** Met de grens bij de zzp'er is die minder nodig. Voorstel: geen. Een bedrijf dat dertig dagen kiest, krijgt toezeggingen die na veertien dagen vervallen en ziet dat.
+
+## Klaar wanneer
+
+Een planner stuurt acht projecten naar veertien mensen in een paar minuten, en elke ontvanger krijgt alleen wat voor hem bedoeld is.

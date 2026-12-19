@@ -1,0 +1,535 @@
+-- KORDIS-DATABASE-TEST: de test van KORDIS-DATABASE 2.1 als zeven personen, 206 controles.
+-- Draait op PostgreSQL 16. Volgorde: deel 1 hieronder (vervangers voor Supabase), dan alle SQL uit
+-- KORDIS-DATABASE.md in de volgorde tabellen, functies en views, policies, triggers, storage en de seed
+-- van app_settings (3.7), en dan deel 2 hieronder. Laatste uitkomst, 19-12-2026: 206 goed, 0 fout.
+
+-- ================================================================ DEEL 1: vervangers voor Supabase
+-- Vervangers voor Supabase, alleen voor de test
+create extension if not exists pgcrypto;
+
+do $$ begin
+  if not exists (select 1 from pg_roles where rolname = 'anon') then create role anon nologin; end if;
+  if not exists (select 1 from pg_roles where rolname = 'authenticated') then create role authenticated nologin; end if;
+  if not exists (select 1 from pg_roles where rolname = 'service_role') then create role service_role nologin bypassrls; end if;
+end $$;
+
+create schema auth;
+create table auth.users (id uuid primary key default gen_random_uuid(), email text);
+create or replace function auth.uid() returns uuid language sql stable as $$
+  select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
+$$;
+grant usage on schema auth to anon, authenticated, service_role;
+
+create schema storage;
+create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text);
+create or replace function storage.foldername(name text) returns text[] language sql immutable as $$
+  select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1]
+$$;
+grant usage on schema storage to anon, authenticated, service_role;
+grant all on storage.objects to anon, authenticated, service_role;
+alter table storage.objects enable row level security;
+
+grant usage on schema public to anon, authenticated, service_role;
+alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+
+-- ================================================================ DEEL 2: de test
+-- Test van KORDIS-DATABASE 2.1 als zeven personen
+-- O eigenaar, P planner, L projectleider, E medewerker (alle vier bij bedrijf A),
+-- Z1 en Z2 zzp'ers, X buitenstaander (eigenaar van een ander bedrijf)
+\set QUIET on
+\pset format unaligned
+\pset tuples_only on
+
+create schema test;
+create table test.ids (key text primary key, id uuid not null);
+create table test.results (nr serial primary key, name text not null, ok boolean);
+
+create function test.id(k text) returns uuid language sql stable security definer as
+  $$ select id from test.ids where key = k $$;
+create function test.put(k text, v uuid) returns uuid language sql security definer as
+  $$ insert into test.ids values (k, v) on conflict (key) do update set id = excluded.id returning id $$;
+create function test.as(k text) returns void language sql as
+  $$ select set_config('request.jwt.claim.sub', coalesce(test.id(k)::text, ''), false) $$;
+create function test.ok(n text, c boolean) returns void language sql security definer as
+  $$ insert into test.results (name, ok) values (n, coalesce(c, false)) $$;
+create function test.svc(q text) returns void language plpgsql security definer as
+  $$ begin execute q; end $$;
+create function test.throws(q text) returns boolean language plpgsql as
+  $$ begin execute q; return false; exception when others then return true; end $$;
+create function test.affected(q text) returns bigint language plpgsql as
+  $$ declare n bigint; begin execute q; get diagnostics n = row_count; return n; end $$;
+create function test.q(n int) returns uuid language sql stable security definer as
+  $$ select id from public.checklist_questions where sort_order = n $$;
+grant usage on schema test to anon, authenticated;
+
+-- ------------------------------------------------------------------ opzet
+insert into test.ids
+select k, gen_random_uuid() from unnest(array['O','P','L','E','Z1','Z2','X','A','Z1org','Z2org','Xorg']) k;
+
+insert into auth.users (id, email) select id, key || '@test.nl' from test.ids where key in ('O','P','L','E','Z1','Z2','X');
+insert into profiles (id, first_name, last_name, email, phone)
+select id, key, 'Test', key || '@test.nl', '06-' || key from test.ids where key in ('O','P','L','E','Z1','Z2','X');
+
+insert into sectors (key, name) values ('events', '{"nl":"Evenementen"}');
+insert into modules (key, name, monthly_price_cents, is_available, is_public) values
+  ('core', '{"nl":"Mensen en dossiers"}', 3950, true, true),
+  ('planning', '{"nl":"Planning"}', 2500, false, false);
+
+insert into organizations (id, kind, name, can_host_projects, country_code, registration_kind, registration_number) values
+  (test.id('A'),     'company',     'Bedrijf A', true,  'NL', 'kvk',    '12345678'),
+  (test.id('Z1org'), 'sole_trader', 'Z1 Rigging', false, 'NL', 'kvk',    '23456789'),
+  (test.id('Z2org'), 'sole_trader', 'Z2 Technik', false, 'DE', 'ust_id', 'DE123456789'),
+  (test.id('Xorg'),  'company',     'Bedrijf X', true,  'BE', 'kbo',    '0123456789');
+
+insert into org_members (org_id, profile_id, role) values
+  (test.id('A'), test.id('O'), 'owner'), (test.id('A'), test.id('P'), 'planner'),
+  (test.id('A'), test.id('L'), 'project_lead'), (test.id('A'), test.id('E'), 'employee'),
+  (test.id('Z1org'), test.id('Z1'), 'owner'), (test.id('Z2org'), test.id('Z2'), 'owner'),
+  (test.id('Xorg'), test.id('X'), 'owner');
+
+insert into org_entitlements (org_id, module_key, source, valid_until) values
+  (test.id('A'), 'core', 'pilot', current_date + 200), (test.id('Xorg'), 'core', 'pilot', current_date + 200);
+
+insert into certificate_types (key, name, group_key) values
+  ('vca_basic', '{"nl":"VCA basis"}', 'safety'), ('forklift', '{"nl":"Heftruck"}', 'equipment'),
+  ('other', '{"nl":"Anders"}', 'other');
+insert into example_roles (key, sector_key, name) values ('rigger', 'events', '{"nl":"Rigger"}');
+insert into example_role_certificates values ('rigger', 'vca_basic');
+
+with v as (
+  insert into checklist_versions (version, name, is_current, source_note, last_checked_at)
+  values ('2027.1', '{"nl":"Checklist"}', true, 'test', current_date) returning id
+)
+insert into checklist_questions (checklist_version_id, sort_order, viewpoint_key, viewpoint_name, question, options, scope)
+select v.id, n, 'v' || n, '{"nl":"gezichtspunt"}', '{"nl":"vraag"}',
+       '[{"value":"a","direction":"independent"},{"value":"b","direction":"neutral"},{"value":"c","direction":"employment"}]',
+       case when n <= 11 then 'role' else 'person' end
+  from v, generate_series(1, 13) n;
+
+with x as (insert into intake_versions (version, questions, is_current, last_checked_at)
+  values ('1', '[]', true, current_date) returning id) select test.put('iv', id) from x;
+
+set role authenticated;
+
+-- ------------------------------------------------------------------ A. identiteit
+select test.as('O');
+select test.ok('A01 eigenaar leest alleen zijn eigen onderneming', (select count(*) from organizations) = 1);
+select test.ok('A02 eigenaar leest alleen zijn eigen profiel', (select count(*) from profiles) = 1);
+select test.ok('A03 eigenaar leest alle vier de leden', (select count(*) from org_members) = 4);
+select test.ok('A04 eigenaar wijzigt de naam', test.affected($$update organizations set name = 'Bedrijf A bv' where id = test.id('A')$$) = 1);
+select test.ok('A05 eigenaar wijzigt het land van vestiging niet zelf', test.throws($$update organizations set country_code = 'DE' where id = test.id('A')$$));
+select test.ok('A06 eigenaar wijzigt het registratienummer niet zelf', test.throws($$update organizations set registration_number = '1' where id = test.id('A')$$));
+select test.ok('A07 eigenaar wijzigt de gratis teller niet', test.throws($$update organizations set free_dossiers_used = 0 where id = test.id('A')$$));
+select test.ok('A08 eigenaar maakt een ander niet zomaar eigenaar', test.throws($$update org_members set role = 'owner' where profile_id = test.id('P')$$));
+select test.as('P');
+select test.ok('A09 planner leest alle leden', (select count(*) from org_members) = 4);
+select test.ok('A10 planner wijzigt de onderneming niet', test.affected($$update organizations set name = 'x' where id = test.id('A')$$) = 0);
+select test.ok('A11 planner draagt de onderneming niet over', test.throws($$select transfer_ownership(test.id('A'), test.id('L'))$$));
+select test.as('E');
+select test.ok('A12 medewerker leest alleen zijn eigen lidmaatschap', (select count(*) from org_members) = 1);
+select test.as('X');
+select test.ok('A13 buitenstaander ziet bedrijf A niet', (select count(*) from organizations where id = test.id('A')) = 0);
+select test.ok('A14 buitenstaander ziet geen kaart van A', (select count(*) from org_cards where id = test.id('A')) = 0);
+select test.as('Z1');
+select test.ok('A15 zzp''er stelt zijn uren en termijn in', test.affected($$update profiles set busy_from_hours = 0, hold_days = 3 where id = test.id('Z1')$$) = 1);
+select test.ok('A16 zzp''er zet zijn eigen verwijdering niet rechtstreeks', test.throws($$update profiles set deletion_requested_at = now() where id = test.id('Z1')$$));
+select test.ok('A17 een termijn van nul dagen kan niet', test.throws($$update profiles set hold_days = 0 where id = test.id('Z1')$$));
+select test.ok('A18 zzp''er wijzigt het profiel van een ander niet', test.affected($$update profiles set phone = 'x' where id = test.id('Z2')$$) = 0);
+select test.ok('A19 Nederland met een Belgisch soort nummer kan niet', test.throws($$select test.svc('update organizations set registration_kind = ''kbo'' where id = test.id(''A'')')$$));
+select test.ok('A20 Duitsland met een Steuernummer kan', not test.throws($$select test.svc('update organizations set registration_kind = ''tax_number'' where id = test.id(''Z2org'')')$$));
+reset role; set role anon;
+select test.ok('A21 zonder sessie alleen openbare modules', (select count(*) from modules) = 1);
+select test.ok('A22 zonder sessie geen instellingen', (select count(*) from app_settings) = 0);
+reset role; set role authenticated;
+
+-- ------------------------------------------------------------------ B. projecten en rollen
+select test.as('O');
+select test.put('pr1', create_project(test.id('A'), 'Festival', current_date + 10, current_date + 12));
+select test.as('L');
+select test.put('pr2', create_project(test.id('A'), 'Beurs', current_date + 50, current_date + 52));
+select test.ok('B01 projectleider wordt leider van zijn eigen project', (select count(*) from project_leads where project_id = test.id('pr2')) = 1);
+select test.ok('B02 projectleider leest alleen zijn eigen project', (select count(*) from projects) = 1);
+select test.as('E');
+select test.ok('B03 medewerker maakt geen project', test.throws($$select create_project(test.id('A'), 'x', current_date, current_date)$$));
+select test.ok('B04 medewerker leest geen projecten', (select count(*) from projects) = 0);
+select test.as('X');
+select test.ok('B05 buitenstaander maakt geen project bij A', test.throws($$select create_project(test.id('A'), 'x', current_date, current_date)$$));
+select test.ok('B06 buitenstaander leest geen projecten van A', (select count(*) from projects) = 0);
+select test.as('P');
+select test.ok('B07 planner leest beide projecten', (select count(*) from projects) = 2);
+select test.put('wr1', adopt_example_role(test.id('A'), 'rigger'));
+select test.ok('B08 voorbeeldrol neemt het certificaat over', (select count(*) from work_role_certificates where work_role_id = test.id('wr1')) = 1);
+with x as (insert into work_roles (org_id, name) values (test.id('A'), 'Heftruckchauffeur') returning id) select test.put('wr2', id) from x;
+select test.put('r1', add_project_role(test.id('pr1'), test.id('A'), test.id('wr1')));
+select test.put('r2', add_project_role(test.id('pr1'), test.id('A'), test.id('wr2')));
+select test.ok('B09 rol op het project kopieert de eis', (select count(*) from project_role_certificates where project_role_id = test.id('r1')) = 1);
+insert into project_role_answers (project_role_id, question_id, value, answered_by)
+select test.id('r1'), test.q(n), 'a', test.id('P') from generate_series(1, 11) n;
+insert into project_role_answers (project_role_id, question_id, value, answered_by)
+select test.id('r2'), test.q(n), case when n = 3 then 'b' else 'a' end, test.id('P') from generate_series(1, 11) n;
+select test.ok('B10 planner voegt voor het uitnodigen een eis toe', not test.throws($$insert into project_role_certificates (project_role_id, type_key, custom_name, added_by) values (test.id('r2'), 'other', 'Eigen pas', test.id('P'))$$));
+select test.ok('B11 planner haalt voor het uitnodigen een eis weg', test.affected($$delete from project_role_certificates where project_role_id = test.id('r2')$$) = 1);
+select test.ok('B12 planner verschuift de rol voor het uitnodigen', not test.throws($$select reschedule_project_role(test.id('r1'), current_date + 10, current_date + 12)$$));
+select test.as('L');
+select test.ok('B13 leider van een ander project zet geen rol op dit project', test.throws($$select add_project_role(test.id('pr1'), test.id('A'), test.id('wr1'))$$));
+select test.ok('B14 leider van een ander project leest de antwoorden van de rol niet', (select count(*) from project_role_answers) = 0);
+select test.as('X');
+select test.ok('B15 buitenstaander zet geen rol op een project van A', test.throws($$select add_project_role(test.id('pr1'), test.id('Xorg'), test.id('wr1'))$$));
+select test.ok('B16 buitenstaander leest de rollen van A niet', (select count(*) from work_roles) = 0);
+
+-- ------------------------------------------------------------------ C. netwerk, kaarten en afspraken
+select test.as('P');
+select test.svc($$insert into connections (id, hiring_org_id, worker_org_id, worker_profile_id, initiated_by_side, state, accepted_at, created_by)
+                  values (test.put('cA1', gen_random_uuid()), test.id('A'), test.id('Z1org'), test.id('Z1'), 'hiring_org', 'active', now(), test.id('P'))$$);
+select test.svc($$insert into connections (id, hiring_org_id, invite_email, invite_name, initiated_by_side, created_by)
+                  values (test.put('cA2', gen_random_uuid()), test.id('A'), 'nieuw@test.nl', 'Nieuw', 'hiring_org', test.id('P'))$$);
+select test.ok('C01 planner leest beide relaties', (select count(*) from connections) = 2);
+select test.ok('C02 planner ziet het telefoonnummer van een zzp''er in zijn netwerk, zonder klus', (select phone from profile_cards where id = test.id('Z1')) is not null);
+select test.ok('C03 planner schrijft niet in connections', test.throws($$insert into connections (hiring_org_id, invite_email, initiated_by_side) values (test.id('A'), 'a@b.nl', 'hiring_org')$$));
+select test.as('L');
+select test.ok('C04 projectleider leest de relaties niet', (select count(*) from connections) = 0);
+select test.ok('C05 projectleider ziet de zzp''er nog niet', (select count(*) from profile_cards where id = test.id('Z1')) = 0);
+select test.as('E');
+select test.ok('C06 medewerker leest geen relaties', (select count(*) from connections) = 0);
+select test.ok('C07 medewerker ziet de naam van een collega, zonder telefoonnummer', (select count(*) from profile_cards where id = test.id('P') and phone is null and email is null) = 1);
+select test.as('Z1');
+select test.ok('C08 zzp''er leest zijn eigen relatie', (select count(*) from connections) = 1);
+select test.ok('C09 zzp''er ziet de naam en het e-mailadres van de planner', (select count(*) from profile_cards where id = test.id('P') and email is not null) = 1);
+select test.ok('C10 zzp''er ziet het telefoonnummer van de planner niet', (select phone from profile_cards where id = test.id('P')) is null);
+select test.ok('C11 zzp''er ziet de kaart van het bedrijf met het soort nummer', (select registration_kind from org_cards where id = test.id('A')) = 'kvk');
+select test.ok('C12 zzp''er ziet de medewerker zonder rol niet', (select count(*) from profile_cards where id = test.id('E')) = 0);
+select test.as('X');
+select test.ok('C13 buitenstaander ziet geen kaarten van A of de zzp''er', (select count(*) from profile_cards where id in (test.id('P'), test.id('Z1'))) = 0);
+select test.ok('C14 buitenstaander leest geen relaties van A', (select count(*) from connections) = 0);
+
+select test.as('Z1');
+with x as (insert into terms_sets (authored_by_org_id, authored_by, rate_cents, rate_unit)
+  values (test.id('Z1org'), test.id('Z1'), 4500, 'hour') returning id) select test.put('tsZ', id) from x;
+select test.ok('C15 zzp''er bewaart zijn eigen voorwaarden', not test.throws($$insert into own_terms (org_id, name, terms_set_id) values (test.id('Z1org'), 'Bouwer', test.id('tsZ'))$$));
+select test.ok('C16 een toeslag is een percentage of een bedrag, niet allebei', test.throws($$insert into terms_sets (authored_by_org_id, authored_by, rate_cents, rate_unit, surcharge_night_pct, surcharge_night_cents, surcharge_night_unit) values (test.id('Z1org'), test.id('Z1'), 4500, 'hour', 150, 1000, 'hour')$$));
+select test.ok('C17 een toeslag als bedrag vraagt per uur of per dag', test.throws($$insert into terms_sets (authored_by_org_id, authored_by, rate_cents, rate_unit, surcharge_weekend_cents) values (test.id('Z1org'), test.id('Z1'), 4500, 'hour', 1000)$$));
+select test.ok('C18 een toeslag als vast bedrag per dag kan', not test.throws($$insert into terms_sets (authored_by_org_id, authored_by, rate_cents, rate_unit, surcharge_holiday_cents, surcharge_holiday_unit, surcharge_night_pct) values (test.id('Z1org'), test.id('Z1'), 4500, 'hour', 7500, 'day', 150)$$));
+select test.ok('C19 een dagprijs zonder uren kan niet', test.throws($$insert into terms_sets (authored_by_org_id, authored_by, rate_cents, rate_unit) values (test.id('Z1org'), test.id('Z1'), 36000, 'day')$$));
+select test.ok('C20 een set is niet te wijzigen', test.throws($$update terms_sets set rate_cents = 1 where id = test.id('tsZ')$$));
+select test.as('P');
+select test.ok('C21 planner leest de eigen voorwaarden van de zzp''er niet', (select count(*) from own_terms) = 0 and (select count(*) from terms_sets where id = test.id('tsZ')) = 0);
+with x as (insert into terms_sets (authored_by_org_id, authored_by, rate_cents, rate_unit, hours_per_day, surcharge_night_cents, surcharge_night_unit)
+  values (test.id('A'), test.id('P'), 36000, 'day', 8, 2500, 'hour') returning id) select test.put('tsA', id) from x;
+select test.svc($$insert into standing_agreements (id, connection_id, name, terms_set_id, state, effective_from, signed_at, created_by)
+                  values (test.put('sa1', gen_random_uuid()), test.id('cA1'), 'Bouwer', test.id('tsA'), 'signed', current_date - 10, now(), test.id('P'))$$);
+select test.svc($$insert into terms_proposals (standing_agreement_id, terms_set_id, side, proposed_by, state, responded_by, responded_at)
+                  values (test.id('sa1'), test.id('tsA'), 'hiring_org', test.id('P'), 'accepted', test.id('Z1'), now())$$);
+select test.ok('C22 planner leest de vaste afspraak', (select count(*) from standing_agreements) = 1);
+select test.as('L');
+select test.ok('C23 projectleider leest de vaste afspraken niet', (select count(*) from standing_agreements) = 0);
+select test.ok('C24 projectleider krijgt wel de namen om er een te kiezen', (select count(*) from standing_agreement_names(test.id('cA1'))) = 1);
+select test.as('Z1');
+select test.ok('C25 zzp''er leest zijn vaste afspraak en de set', (select count(*) from standing_agreements) = 1 and (select count(*) from terms_sets where id = test.id('tsA')) = 1);
+select test.as('X');
+select test.ok('C26 buitenstaander leest geen afspraken', (select count(*) from standing_agreements) = 0 and (select count(*) from terms_sets) = 0 and (select count(*) from standing_agreement_names(test.id('cA1'))) = 0);
+
+select test.as('Z1');
+with x as (insert into profile_certificates (profile_id, type_key, valid_until, file_path)
+  values (test.id('Z1'), 'vca_basic', current_date + 300, test.id('Z1')::text || '/cert.pdf') returning id) select test.put('cert1', id) from x;
+insert into profile_intakes (profile_id, intake_version_id, answers, valid_until) values (test.id('Z1'), test.id('iv'), '{}', current_date + 300);
+select test.svc($$insert into storage.objects (bucket_id, name) values ('certificates', test.id('Z1')::text || '/cert.pdf')$$);
+select test.ok('C27 een intake is niet te wijzigen', test.affected($$update profile_intakes set answers = '{"x":1}'$$) = 0);
+select test.as('P');
+select test.ok('C28 paspoort dicht zolang de zzp''er niet deelt', (select count(*) from profile_certificates) = 0 and (select count(*) from storage.objects) = 0);
+select test.ok('C29 planner zet het delen niet voor de zzp''er aan', test.throws($$select set_passport_sharing(test.id('cA1'), true)$$));
+select test.as('Z1');
+select set_passport_sharing(test.id('cA1'), true);
+select test.as('P');
+select test.ok('C30 na het delen leest de planner certificaat, intake en bestand', (select count(*) from profile_certificates) = 1 and (select count(*) from profile_intakes) = 1 and (select count(*) from storage.objects) = 1);
+select test.as('L');
+select test.ok('C31 projectleider leest het gedeelde paspoort niet', (select count(*) from profile_certificates) = 0);
+select test.as('X');
+select test.ok('C32 buitenstaander leest geen paspoort en geen bestand', (select count(*) from profile_certificates) = 0 and (select count(*) from storage.objects) = 0);
+
+-- ------------------------------------------------------------------ D. de klus
+select test.as('P');
+with x as (insert into bookings (project_id, hiring_org_id, worker_profile_id, connection_id, starts_on, ends_on)
+  values (test.id('pr1'), test.id('A'), test.id('Z1'), test.id('cA1'), current_date + 10, current_date + 12) returning id) select test.put('bk1', id) from x;
+select test.ok('D01 planner maakt een klus en krijgt hem terug', test.id('bk1') is not null);
+insert into booking_roles (booking_id, project_role_id) values (test.id('bk1'), test.id('r1')), (test.id('bk1'), test.id('r2'));
+select test.ok('D02 de vaste afspraak komt via de functie op de klus', apply_standing_agreement(test.id('bk1')) = test.id('sa1'));
+select test.ok('D03 planner boekt niemand buiten zijn netwerk op profiel', test.throws($$insert into bookings (project_id, hiring_org_id, worker_profile_id, starts_on, ends_on) values (test.id('pr1'), test.id('A'), test.id('X'), current_date + 10, current_date + 12)$$));
+select test.ok('D04 planner zet de status niet zelf', test.throws($$update bookings set state = 'accepted' where id = test.id('bk1')$$));
+select test.ok('D05 planner zet de vaste afspraak niet rechtstreeks', test.throws($$update bookings set standing_agreement_id = null where id = test.id('bk1')$$));
+select test.ok('D06 de snelle route kan: geen belemmeringen', fast_route_blockers(test.id('bk1')) = '{}');
+select test.as('E');
+select test.ok('D07 medewerker maakt geen klus', test.throws($$insert into bookings (project_id, hiring_org_id, invite_email, starts_on, ends_on) values (test.id('pr1'), test.id('A'), 'a@b.nl', current_date + 10, current_date + 12)$$));
+select test.as('L');
+select test.ok('D08 leider van een ander project maakt hier geen klus', test.throws($$insert into bookings (project_id, hiring_org_id, invite_email, starts_on, ends_on) values (test.id('pr1'), test.id('A'), 'a@b.nl', current_date + 10, current_date + 12)$$));
+with x as (insert into bookings (project_id, hiring_org_id, invite_email, invite_name, starts_on, ends_on)
+  values (test.id('pr2'), test.id('A'), 'kees@test.nl', 'Kees', current_date + 50, current_date + 52) returning id) select test.put('bk2', id) from x;
+select test.ok('D09 projectleider maakt een klus op zijn eigen project', test.id('bk2') is not null);
+select test.ok('D10 projectleider leest alleen de klussen van zijn project', (select count(*) from bookings) = 1);
+select test.ok('D11 projectleider vraagt geen belemmeringen op van een andere klus', fast_route_blockers(test.id('bk1')) is null);
+select test.as('Z1');
+select test.ok('D12 zzp''er ziet een concept niet', (select count(*) from bookings) = 0);
+select test.as('P');
+select test.svc($$update bookings set state = 'sent', invited_at = now(), response_deadline = default_response_deadline(starts_on) where id = test.id('bk1')$$);
+select test.as('Z1');
+select test.ok('D13 zzp''er ziet de verstuurde klus, het project en zijn rollen', (select count(*) from bookings) = 1 and (select count(*) from projects) = 1 and (select count(*) from project_roles) = 2);
+select test.ok('D14 zzp''er leest de antwoorden van de rol niet', (select count(*) from project_role_answers) = 0);
+select test.ok('D15 zzp''er wijzigt de klus niet', test.affected($$update bookings set starts_on = current_date where id = test.id('bk1')$$) = 0);
+select test.svc($$update bookings set state = 'accepted', responded_at = now(), terms_confirmed_at = now(), worker_org_id = test.id('Z1org') where id = test.id('bk1')$$);
+select test.ok('D16 zzp''er stuurt een bericht bij zijn klus', not test.throws($$insert into booking_messages (booking_id, sender_profile_id, body) values (test.id('bk1'), test.id('Z1'), 'Tot dan')$$));
+select test.as('P');
+select test.ok('D17 na versturen wijzigt de planner de klus niet meer', test.affected($$update bookings set starts_on = current_date where id = test.id('bk1')$$) = 0);
+select test.ok('D18 feiten bij vraag 7: het bedrijf bracht de voorwaarden in, niet afgeweken', (select first_side = 'hiring_org' and not deviates_from_standing and rate_unit = 'day' from booking_terms_facts(test.id('bk1'))));
+select test.ok('D19 planner ziet het e-mailadres en het nummer van de zzp''er', (select count(*) from profile_cards where id = test.id('Z1') and email is not null and phone is not null) = 1);
+select test.as('E');
+select test.ok('D20 medewerker leest de klus, de berichten en de set niet', (select count(*) from bookings) = 0 and (select count(*) from booking_messages) = 0 and (select count(*) from terms_sets) = 0);
+select test.as('X');
+select test.ok('D21 buitenstaander leest de klus niet en stuurt geen bericht', (select count(*) from bookings) = 0 and test.throws($$insert into booking_messages (booking_id, sender_profile_id, body) values (test.id('bk1'), test.id('X'), 'hoi')$$));
+select test.as('O');
+select test.ok('D22 eigenaar leest beide klussen', (select count(*) from bookings) = 2);
+
+-- een eis toevoegen na het uitnodigen
+select test.as('P');
+select test.ok('D23 na het uitnodigen voegt de planner niet rechtstreeks een eis toe', test.throws($$insert into project_role_certificates (project_role_id, type_key, added_by) values (test.id('r1'), 'forklift', test.id('P'))$$));
+select test.ok('D24 na het uitnodigen is een eis niet te verwijderen', test.affected($$delete from project_role_certificates where project_role_id = test.id('r1')$$) = 0);
+select test.ok('D25 een eis is nooit te wijzigen', test.throws($$update project_role_certificates set type_key = 'forklift' where project_role_id = test.id('r1')$$));
+select test.ok('D26 na het uitnodigen is de periode van de rol niet te wijzigen', test.throws($$select reschedule_project_role(test.id('r1'), current_date + 9, current_date + 12)$$) and test.throws($$update project_roles set starts_on = current_date where id = test.id('r1')$$));
+select test.ok('D27 het aantal bij de rol blijft te wijzigen', test.affected($$update project_roles set headcount = 3 where id = test.id('r1')$$) = 1);
+select test.svc($$insert into project_role_certificates (project_role_id, type_key, added_by) values (test.id('r1'), 'forklift', test.id('P'))$$);
+select test.ok('D28 de toegevoegde eis telt als ontbrekend', fast_route_blockers(test.id('bk1')) = '{certificate_missing}');
+select test.as('Z1');
+select test.ok('D29 de zzp''er ziet de toegevoegde eis bij zijn rol', (select count(*) from project_role_certificates where project_role_id = test.id('r1')) = 2);
+insert into profile_certificates (profile_id, type_key) values (test.id('Z1'), 'forklift');
+select test.as('P');
+select test.ok('D30 met het certificaat erbij ontbreekt er niets meer', fast_route_blockers(test.id('bk1')) = '{}');
+
+-- instellingen
+select test.svc($$update standing_agreements set signed_at = now() - interval '7 months' where id = test.id('sa1')$$);
+select test.ok('D31 na zeven maanden zonder klus vervalt de snelle route', fast_route_blockers(test.id('bk1')) = '{last_contact_too_long_ago}');
+select test.svc($$update app_settings set value = '12' where key = 'fast_route_max_gap_months'$$);
+select test.ok('D32 de termijn van de snelle route komt uit de instellingen', fast_route_blockers(test.id('bk1')) = '{}');
+select test.svc($$update app_settings set value = '6' where key = 'fast_route_max_gap_months'$$);
+select test.as('E');
+select test.ok('D33 iedereen leest de instellingen, niemand wijzigt ze', (select count(*) from app_settings) = 10 and test.affected($$update app_settings set value = '1'$$) = 0);
+select test.ok('D34 de reactietermijn is nooit later dan de dag voor de klus', default_response_deadline(current_date + 2) = (current_date + 2)::timestamptz and default_response_deadline(current_date + 60) > now() + interval '4 days' and default_response_deadline(current_date + 60) < now() + interval '6 days');
+
+-- ------------------------------------------------------------------ F. het dossier met twee rollen
+select test.as('L');
+select test.ok('F01 leider van een ander project begint geen dossier', test.throws($$select start_dossier(test.id('bk1'))$$));
+select test.as('Z1');
+select test.ok('F02 de zzp''er begint geen dossier', test.throws($$select start_dossier(test.id('bk1'))$$));
+select test.as('P');
+select test.put('d1', start_dossier(test.id('bk1')));
+select test.ok('F03 tien antwoorden klaargezet, de vraag waar de rollen verschillen niet', (select count(*) from dossier_answers where dossier_id = test.id('d1')) = 10 and (select count(*) from dossier_answers where question_id = test.q(3)) = 0);
+select test.ok('F04 waar de rollen verschillen kiest de planner', set_dossier_answer(test.id('d1'), test.q(3), 'a') = 'chosen');
+select test.ok('F05 afwijken zonder toelichting kan niet', test.throws($$select set_dossier_answer(test.id('d1'), test.q(1), 'b')$$));
+select test.ok('F06 afwijken met toelichting heet afwijking', set_dossier_answer(test.id('d1'), test.q(1), 'b', 'Bij deze persoon anders') = 'deviation');
+select test.ok('F07 terug naar het antwoord van de rol heet overgenomen', set_dossier_answer(test.id('d1'), test.q(1), 'a') = 'role');
+select test.ok('F08 vraag 12 en 13 zijn per persoon', set_dossier_answer(test.id('d1'), test.q(12), 'a') = 'person' and set_dossier_answer(test.id('d1'), test.q(13), 'b') = 'person');
+select test.ok('F09 een onbekend antwoord wordt geweigerd', test.throws($$select set_dossier_answer(test.id('d1'), test.q(2), 'z')$$));
+select test.ok('F10 een antwoord rechtstreeks schrijven kan niet', test.throws($$insert into dossier_answers (dossier_id, question_id, value, source, answered_by) values (test.id('d1'), test.q(3), 'c', 'person', test.id('P'))$$));
+select test.ok('F11 de uitkomst rechtstreeks zetten kan niet', test.affected($$update dossiers set outcome = 'independent' where id = test.id('d1')$$) = 0);
+select test.svc($$update dossiers set outcome = 'attention', answers_confirmed_by = test.id('P'), answers_confirmed_at = now(), state = 'locked', locked_at = now(), locked_by = test.id('P'), snapshot = '{}', snapshot_hash = 'x' where id = test.id('d1')$$);
+select test.ok('F12 na vastleggen wijzigt geen antwoord meer', test.throws($$select set_dossier_answer(test.id('d1'), test.q(2), 'b', 'x')$$) and test.throws($$select test.svc('update dossier_answers set value = ''c''')$$));
+select test.ok('F13 planner legt een besluit vast', not test.throws($$insert into dossier_decisions (dossier_id, decision, rationale, decided_by) values (test.id('d1'), 'proceed', 'Besproken', test.id('P'))$$));
+select test.ok('F14 een besluit op naam van een ander kan niet', test.throws($$insert into dossier_decisions (dossier_id, decision, rationale, decided_by) values (test.id('d1'), 'proceed', 'x', test.id('O'))$$));
+select test.as('L');
+select test.ok('F15 projectleider van een ander project leest het dossier niet en besluit niet', (select count(*) from dossiers) = 0 and test.throws($$insert into dossier_decisions (dossier_id, decision, rationale, decided_by) values (test.id('d1'), 'proceed', 'x', test.id('L'))$$));
+select test.as('Z1');
+select test.ok('F16 de zzp''er leest zijn dossier, de antwoorden en het besluit', (select count(*) from dossiers) = 1 and (select count(*) from dossier_answers) = 13 and (select count(*) from dossier_decisions) = 1);
+select test.as('E');
+select test.ok('F17 medewerker leest geen dossier', (select count(*) from dossiers) = 0 and (select count(*) from dossier_answers) = 0);
+select test.as('X');
+select test.ok('F18 buitenstaander leest geen dossier', (select count(*) from dossiers) = 0 and (select count(*) from dossier_answers) = 0);
+select test.as('P');
+select test.svc($$update dossiers set state = 'withdrawn', withdrawn_at = now(), withdrawn_reason = 'Rol gewijzigd' where id = test.id('d1')$$);
+select test.put('d1b', start_dossier(test.id('bk1')));
+select test.ok('F19 na intrekken komt er een nieuw dossier naast het oude', test.id('d1b') <> test.id('d1') and (select count(*) from dossiers where booking_id = test.id('bk1')) = 2);
+
+-- ------------------------------------------------------------------ G. de keten
+select test.as('Z1');
+select enable_hiring(test.id('Z1org'));
+select test.ok('G01 zzp''er maakt geen project bij het bedrijf', test.throws($$select create_project(test.id('A'), 'x', current_date, current_date)$$));
+with x as (insert into work_roles (org_id, name) values (test.id('Z1org'), 'Hulprigger') returning id) select test.put('wrZ', id) from x;
+select test.put('rZ', add_project_role(test.id('pr1'), test.id('Z1org'), test.id('wrZ')));
+insert into project_role_answers (project_role_id, question_id, value, answered_by)
+select test.id('rZ'), test.q(n), 'a', test.id('Z1') from generate_series(1, 11) n;
+with x as (insert into terms_sets (authored_by_org_id, authored_by, rate_cents, rate_unit)
+  values (test.id('Z1org'), test.id('Z1'), 4000, 'hour') returning id) select test.put('tsSub', id) from x;
+select test.svc($$insert into bookings (id, project_id, hiring_org_id, worker_profile_id, worker_org_id, parent_booking_id, chain_kind, starts_on, ends_on, terms_set_id, state, invited_at, responded_at)
+                  values (test.put('bk3', gen_random_uuid()), test.id('pr1'), test.id('Z1org'), test.id('Z2'), test.id('Z2org'), test.id('bk1'), 'subcontract', current_date + 10, current_date + 12, test.id('tsSub'), 'accepted', now(), now())$$);
+select test.svc($$insert into booking_roles values (test.id('bk3'), test.id('rZ'))$$);
+select test.svc($$select use_free_dossier(test.id('Z1org'))$$);
+select test.ok('G02 de gratis teller van de zzp''er telt af', (select free_dossiers_used from organizations where id = test.id('Z1org')) = 1);
+select test.ok('G03 de zzp''er telt de gratis dossiers niet zelf af', test.throws($$select use_free_dossier(test.id('Z1org'))$$));
+select test.ok('G04 de hoofdopdrachtnemer leest zijn sub-klus', (select count(*) from bookings where id = test.id('bk3')) = 1);
+select test.as('O');
+select test.ok('G05 het eindbedrijf leest de sub-klus niet rechtstreeks', (select count(*) from bookings where id = test.id('bk3')) = 0);
+select test.ok('G06 het eindbedrijf leest de rol en de antwoorden van de hoofdopdrachtnemer niet', (select count(*) from project_roles where id = test.id('rZ')) = 0 and (select count(*) from project_role_answers where project_role_id = test.id('rZ')) = 0);
+select test.ok('G07 de keten geeft prijs, rol en nog geen vastgelegd dossier', (select count(*) = 1 and bool_and(rate_cents = 4000 and rate_unit = 'hour' and role_names = '{Hulprigger}' and missing_required_certificates = 0 and not has_locked_dossier) from chain_for_booking(test.id('bk1'))));
+select test.ok('G08 het eindbedrijf leest de set van de schakel niet', (select count(*) from terms_sets where id = test.id('tsSub')) = 0);
+select test.as('Z1');
+select test.put('d3', start_dossier(test.id('bk3')));
+select set_dossier_answer(test.id('d3'), test.q(12), 'a'), set_dossier_answer(test.id('d3'), test.q(13), 'a');
+select test.svc($$update dossiers set outcome = 'doubt', answers_confirmed_by = test.id('Z1'), answers_confirmed_at = now(), state = 'locked', locked_at = now(), locked_by = test.id('Z1'), snapshot = '{}', snapshot_hash = 'x' where id = test.id('d3')$$);
+select test.as('O');
+select test.ok('G09 de keten zegt nu ja op vastgelegd dossier, zonder uitkomst', (select bool_and(has_locked_dossier) from chain_for_booking(test.id('bk1'))) and (select count(*) from dossiers where id = test.id('d3')) = 0);
+select test.as('Z2');
+select test.ok('G10 de onderste schakel leest zijn eigen klus en dossier', (select count(*) from bookings) = 1 and (select count(*) from dossiers) = 1);
+select test.ok('G11 niemand ziet omhoog: geen keten, geen set van boven', (select count(*) from chain_for_booking(test.id('bk1'))) = 0 and (select count(*) from terms_sets where id = test.id('tsA')) = 0);
+select test.as('L');
+select test.ok('G12 leider van een ander project krijgt geen keten', (select count(*) from chain_for_booking(test.id('bk1'))) = 0);
+select test.as('E');
+select test.ok('G13 medewerker krijgt geen keten', (select count(*) from chain_for_booking(test.id('bk1'))) = 0);
+select test.as('X');
+select test.ok('G14 buitenstaander krijgt geen keten', (select count(*) from chain_for_booking(test.id('bk1'))) = 0);
+select test.ok('G15 een klus kan niet zijn eigen voorouder worden', test.throws($$select test.svc('update bookings set parent_booking_id = test.id(''bk3''), chain_kind = ''subcontract'' where id = test.id(''bk1'')')$$));
+
+-- ------------------------------------------------------------------ H. uitvraag en beschikbaarheid
+select test.as('L');
+select test.ok('H01 projectleider maakt geen uitvraag', test.throws($$insert into inquiries (org_id, created_by) values (test.id('A'), test.id('L'))$$));
+select test.as('P');
+with x as (insert into inquiries (org_id, title, feedback_by, created_by)
+  values (test.id('A'), 'Voorjaar', current_date + 5, test.id('P')) returning id) select test.put('inq1', id) from x;
+with x as (insert into inquiry_items (inquiry_id, project_id, project_role_id, starts_on, ends_on)
+  values (test.id('inq1'), test.id('pr1'), test.id('r1'), current_date + 20, current_date + 21) returning id) select test.put('it1', id) from x;
+with x as (insert into inquiry_recipients (inquiry_id, connection_id)
+  values (test.id('inq1'), test.id('cA1')) returning id) select test.put('rc1', id) from x;
+select test.ok('H02 een uitvraag gaat niet naar iemand die nog niet accepteerde', test.throws($$insert into inquiry_recipients (inquiry_id, connection_id) values (test.id('inq1'), test.id('cA2'))$$));
+select test.as('Z1');
+select test.ok('H03 de zzp''er ziet een concept niet', (select count(*) from inquiries) = 0);
+select test.as('P');
+select test.svc($$update inquiries set state = 'sent', sent_at = now() where id = test.id('inq1')$$);
+select test.ok('H04 een verstuurde uitvraag wijzigt niet', test.affected($$update inquiries set title = 'x' where id = test.id('inq1')$$) = 0);
+select test.as('Z1');
+select test.ok('H05 de ontvanger leest zijn uitvraag en zijn regel', (select count(*) from inquiries) = 1 and (select count(*) from inquiry_items) = 1 and (select count(*) from inquiry_recipients) = 1);
+select test.ok('H06 antwoorden gaat niet rechtstreeks', test.throws($$insert into inquiry_responses (inquiry_item_id, recipient_id, answer, valid_until) values (test.id('it1'), test.id('rc1'), 'yes', current_date + 5)$$));
+select test.ok('H07 de zzp''er vraagt de termijn niet rechtstreeks op', test.throws($$select inquiry_hold_until(test.id('rc1'))$$));
+select test.ok('H08 een antwoord zonder datum tot wanneer het geldt kan niet', test.throws($$select test.svc('insert into inquiry_responses (inquiry_item_id, recipient_id, answer) values (test.id(''it1''), test.id(''rc1''), ''yes'')')$$));
+select test.svc($$insert into inquiry_responses (id, inquiry_item_id, recipient_id, answer, valid_until)
+                  values (test.put('resp1', gen_random_uuid()), test.id('it1'), test.id('rc1'), 'yes', inquiry_hold_until(test.id('rc1')))$$);
+select test.ok('H09 een ja geldt tot de vroegste: drie dagen van de zzp''er, niet vijf van het bedrijf', (select valid_until from inquiry_responses) = current_date + 3);
+select test.as('P');
+select test.ok('H10 de planner ziet het antwoord en tot wanneer het geldt', (select count(*) from inquiry_responses where valid_until = current_date + 3) = 1);
+select test.ok('H11 de telling bij vraag 13', (select asked = 1 and said_yes = 1 and said_no = 0 from inquiry_history(test.id('cA1'))));
+select test.as('X');
+select test.ok('H12 buitenstaander leest uitvraag, antwoord en telling niet', (select count(*) from inquiries) = 0 and (select count(*) from inquiry_responses) = 0 and (select asked from inquiry_history(test.id('cA1'))) = 0);
+select test.as('E');
+select test.ok('H13 medewerker leest geen uitvragen', (select count(*) from inquiries) = 0 and (select count(*) from inquiry_responses) = 0);
+
+-- beschikbaarheid: X krijgt Z1 ook in zijn netwerk
+select test.svc($$insert into connections (id, hiring_org_id, worker_org_id, worker_profile_id, initiated_by_side, state, accepted_at)
+                  values (test.put('cX1', gen_random_uuid()), test.id('Xorg'), test.id('Z1org'), test.id('Z1'), 'worker', 'active', now())$$);
+select test.as('P');
+select test.ok('H14 een rij per dag, alleen ja of nee', (select count(*) from network_availability(test.id('Z1'), current_date, current_date + 40)) = 41);
+select test.ok('H15 een dag met een klus is bezet', (select not is_available from network_availability(test.id('Z1'), current_date, current_date + 40) where day = current_date + 10));
+select test.ok('H16 een vrije dag is beschikbaar', (select is_available from network_availability(test.id('Z1'), current_date, current_date + 40) where day = current_date + 15));
+select test.ok('H17 het bedrijf dat de uitvraag stuurde ziet de toegezegde dag niet als bezet', (select is_available from network_availability(test.id('Z1'), current_date, current_date + 40) where day = current_date + 20));
+select test.as('X');
+select test.ok('H18 een ander bedrijf ziet de toegezegde dag als bezet', (select not is_available from network_availability(test.id('Z1'), current_date, current_date + 40) where day = current_date + 20));
+select test.ok('H19 een ander bedrijf ziet de dag van de klus als bezet, zonder te zien bij wie', (select not is_available from network_availability(test.id('Z1'), current_date, current_date + 40) where day = current_date + 10) and (select count(*) from bookings) = 0);
+select test.as('Z1');
+select test.ok('H20 de zzp''er ziet zijn toegezegde dag zelf als bezet', (select not is_available from network_availability(test.id('Z1'), current_date, current_date + 40) where day = current_date + 20));
+update profiles set busy_from_hours = 9 where id = test.id('Z1');
+select test.as('P');
+select test.ok('H21 met de grens op negen uur blijft een dag met een klus van acht uur beschikbaar', (select is_available from network_availability(test.id('Z1'), current_date, current_date + 40) where day = current_date + 10));
+select test.as('Z1');
+insert into availability_blocks (profile_id, starts_on, ends_on, hours, reason) values (test.id('Z1'), current_date + 10, current_date + 10, 2, 'Tandarts');
+insert into availability_blocks (profile_id, starts_on, ends_on, reason) values (test.id('Z1'), current_date + 35, current_date + 36, 'Klus voor een ander');
+insert into availability_rules (profile_id, weekday, is_available) values (test.id('Z1'), extract(dow from current_date + 30)::smallint, false);
+select test.as('P');
+select test.ok('H22 acht uur klus plus twee uur blokkade haalt de grens', (select not is_available from network_availability(test.id('Z1'), current_date, current_date + 40) where day = current_date + 10) and (select is_available from network_availability(test.id('Z1'), current_date, current_date + 40) where day = current_date + 11));
+select test.ok('H23 een blokkade zonder uren is de hele dag', (select bool_and(not is_available) from network_availability(test.id('Z1'), current_date + 35, current_date + 36)));
+select test.ok('H24 een vaste regel maakt die dag van de week bezet', (select not is_available from network_availability(test.id('Z1'), current_date, current_date + 40) where day = current_date + 30) and (select not is_available from network_availability(test.id('Z1'), current_date, current_date + 40) where day = current_date + 23) and (select is_available from network_availability(test.id('Z1'), current_date, current_date + 40) where day = current_date + 31));
+select test.ok('H25 de planner leest de blokkade, de regel en de reden niet', (select count(*) from availability_blocks) = 0 and (select count(*) from availability_rules) = 0);
+select test.ok('H26 meer dan een jaar tegelijk geeft niets', (select count(*) from network_availability(test.id('Z1'), current_date, current_date + 400)) = 0);
+select test.svc($$update inquiry_responses set valid_until = current_date - 1 where id = test.id('resp1')$$);
+select test.as('X');
+select test.ok('H27 na de termijn is de toegezegde dag weer vrij', (select is_available from network_availability(test.id('Z1'), current_date, current_date + 40) where day = current_date + 20));
+select test.as('L');
+select test.ok('H28 leider van een ander project krijgt geen beschikbaarheid', (select count(*) from network_availability(test.id('Z1'), current_date, current_date + 40)) = 0);
+select test.as('E');
+select test.ok('H29 medewerker krijgt geen beschikbaarheid', (select count(*) from network_availability(test.id('Z1'), current_date, current_date + 40)) = 0);
+select test.as('Z2');
+select test.ok('H30 een andere zzp''er krijgt geen beschikbaarheid', (select count(*) from network_availability(test.id('Z1'), current_date, current_date + 40)) = 0);
+
+-- ------------------------------------------------------------------ I. de nieuwe tabellen
+select test.as('O');
+select test.svc($$insert into pilot_applications (name, email, party_kind, hires_per_year) values ('Jan', 'jan@test.nl', 'company', '6-20')$$);
+select test.svc($$insert into newsletter_subscriptions (email) values ('Lezer@test.nl')$$);
+select test.ok('I01 geen client leest aanmeldingen, de nieuwsbrief of tokens', (select count(*) from pilot_applications) = 0 and (select count(*) from newsletter_subscriptions) = 0 and (select count(*) from access_tokens) = 0);
+select test.ok('I02 geen client schrijft een aanmelding of een inschrijving', test.throws($$insert into pilot_applications (name, email, party_kind) values ('x', 'x@x.nl', 'company')$$) and test.throws($$insert into newsletter_subscriptions (email) values ('x@x.nl')$$));
+select test.ok('I03 een adres staat een keer op de lijst, hoofdletters maken niet uit', test.throws($$select test.svc('insert into newsletter_subscriptions (email) values (''lezer@TEST.nl'')')$$));
+select test.ok('I04 afmelden voor zonder te bevestigen kan niet', test.throws($$select test.svc('update newsletter_subscriptions set unsubscribed_at = now()')$$));
+select test.ok('I05 een zzp''er geeft geen aantal ingehuurde mensen op', test.throws($$select test.svc('insert into pilot_applications (name, email, party_kind, hires_per_year) values (''a'', ''a@a.nl'', ''sole_trader'', ''1-5'')')$$));
+select test.ok('I06 de link om af te melden verloopt niet, een uitnodiging wel', not test.throws($$select test.svc('insert into access_tokens (purpose, token_hash) values (''newsletter_unsubscribe'', ''h1'')')$$) and test.throws($$select test.svc('insert into access_tokens (purpose, token_hash) values (''org_invite'', ''h2'')')$$));
+reset role; set role anon;
+select test.ok('I07 zonder sessie geen aanmeldingen lezen of schrijven', (select count(*) from pilot_applications) = 0 and test.throws($$insert into pilot_applications (name, email, party_kind) values ('x', 'x@x.nl', 'company')$$));
+reset role; set role authenticated;
+
+-- meekijken
+select test.as('Z1');
+select test.put('g1', grant_support_access());
+select test.ok('I08 langer dan een week toestemming geven kan niet', test.throws($$select grant_support_access(null, 8)$$));
+select test.ok('I09 toestemming rechtstreeks schrijven kan niet', test.throws($$insert into support_access_grants (profile_id, valid_until) values (test.id('Z1'), now() + interval '1 day')$$));
+select test.svc($$insert into support_access_log (grant_id, opened_by, subject_table, subject_id) values (test.id('g1'), 'Pascal', 'bookings', test.id('bk1'))$$);
+select test.ok('I10 de persoon ziet zijn toestemming en wat wij openden', (select count(*) from support_access_grants) = 1 and (select count(*) from support_access_log) = 1);
+select test.as('P');
+select test.ok('I11 een planner geeft geen toestemming namens het bedrijf', test.throws($$select grant_support_access(test.id('A'))$$));
+select test.as('O');
+select test.put('g2', grant_support_access(test.id('A'), 3, 'Uitvraag werkt niet'));
+select test.ok('I12 de eigenaar ziet alleen de toestemming van zijn bedrijf', (select count(*) from support_access_grants) = 1 and (select count(*) from support_access_log) = 0);
+select test.as('X');
+select test.ok('I13 een ander ziet geen toestemming en trekt hem niet in', (select count(*) from support_access_grants) = 0 and test.throws($$select revoke_support_access(test.id('g1'))$$));
+select test.as('Z1');
+select test.ok('I14 intrekken kan', not test.throws($$select revoke_support_access(test.id('g1'))$$));
+select test.ok('I14b een tweede keer intrekken kan niet', test.throws($$select revoke_support_access(test.id('g1'))$$));
+
+-- verwijderen en eigenaarschap
+select test.ok('I15 een lopende klus houdt het verwijderen tegen', deletion_blockers() @> '{running_job}');
+select test.as('O');
+select test.ok('I16 de eigenaar moet eerst overdragen of opzeggen', deletion_blockers() @> '{company_owner,open_hiring}');
+select test.as('E');
+select test.ok('I17 een medewerker zonder klus kan weg', deletion_blockers() = '{}');
+select test.ok('I18 een datum zonder verzoek kan niet', test.throws($$select test.svc('update profiles set deletion_due_at = now() where id = test.id(''E'')')$$));
+select test.svc($$update profiles set deletion_requested_at = now(), deletion_due_at = now() + make_interval(days => setting_int('account_deletion_grace_days')) where id = test.id('E')$$);
+select test.ok('I19 de bedenktijd is veertien dagen', (select deletion_due_at::date from profiles) = current_date + 14);
+select test.ok('I20 Toch niet kan', not test.throws($$select cancel_account_deletion()$$));
+select test.ok('I20a daarna staat er geen verzoek en geen datum meer', (select deletion_requested_at is null and deletion_due_at is null from profiles));
+select test.ok('I20b zonder verzoek valt er niets terug te draaien', test.throws($$select cancel_account_deletion()$$));
+select test.ok('I21 een tweede eigenaar kan niet', test.throws($$select test.svc('update org_members set role = ''owner'' where profile_id = test.id(''P'')')$$));
+select test.as('O');
+select transfer_ownership(test.id('A'), test.id('P'));
+select test.ok('I22 na overdragen is de oude eigenaar planner', (select role from org_members where profile_id = test.id('O')) = 'planner' and (select role from org_members where profile_id = test.id('P')) = 'owner');
+select test.as('P');
+select transfer_ownership(test.id('A'), test.id('O'));
+
+-- ------------------------------------------------------------------ J. opzeggen
+select test.as('O');
+select test.svc($$update org_entitlements set is_active = false where org_id = test.id('A')$$);
+select test.ok('J01 na opzeggen blijft alles leesbaar', (select count(*) from projects) = 2 and (select count(*) from bookings) = 2 and (select count(*) from dossiers) = 2 and (select count(*) from standing_agreements) = 1);
+select test.ok('J02 na opzeggen geen nieuw project', test.throws($$select create_project(test.id('A'), 'x', current_date, current_date)$$));
+select test.as('P');
+select test.ok('J03 na opzeggen geen nieuwe klus en geen uitvraag', test.throws($$insert into bookings (project_id, hiring_org_id, invite_email, starts_on, ends_on) values (test.id('pr1'), test.id('A'), 'a@b.nl', current_date + 10, current_date + 12)$$) and test.throws($$insert into inquiries (org_id, created_by) values (test.id('A'), test.id('P'))$$));
+select test.svc($$update org_entitlements set is_active = true, valid_until = current_date - 1 where org_id = test.id('A')$$);
+select test.as('O');
+select test.ok('J04 een verlopen pilot werkt als opzeggen', test.throws($$select create_project(test.id('A'), 'x', current_date, current_date)$$) and (select count(*) from projects) = 2);
+
+-- ------------------------------------------------------------------ K. audit
+select test.ok('K01 de eigenaar leest de audit van zijn bedrijf', (select count(*) from audit_log) > 20);
+select test.ok('K02 elke regel heeft een mens als actor', (select count(*) from audit_log where actor_id is null) = 0);
+select test.ok('K03 het delen van het paspoort staat erin', (select count(*) from audit_log where table_name = 'connections' and action = 'update' and (after ->> 'shares_passport')::boolean) = 1);
+select test.ok('K04 de later toegevoegde eis staat erin', (select count(*) from audit_log where table_name = 'project_role_certificates' and action = 'insert' and after ->> 'type_key' = 'forklift') = 1);
+select test.ok('K05 het antwoord van de zzp''er op de uitvraag staat in de audit van het bedrijf', (select count(*) from audit_log where table_name = 'inquiry_responses') >= 1);
+select test.as('E');
+select test.ok('K06 medewerker leest geen audit', (select count(*) from audit_log) = 0);
+select test.as('Z2');
+select test.ok('K07 de zzp''er zonder eigen inhuur leest geen audit', (select count(*) from audit_log) = 0);
+select test.as('X');
+select test.ok('K08 buitenstaander leest niets uit de audit van A', (select count(*) from audit_log where org_id = test.id('A')) = 0);
+select test.ok('K09 de audit is niet te schrijven', test.throws($$insert into audit_log (table_name, record_id, action) values ('x', gen_random_uuid(), 'insert')$$) and test.affected($$delete from audit_log$$) = 0);
+
+reset role;
+\echo
+select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
+select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

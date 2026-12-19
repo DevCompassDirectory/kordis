@@ -1,0 +1,72 @@
+# H4 Instellingen, Modules en abonnement
+
+| | |
+|---|---|
+| Route | `/instellingen/modules` |
+| Voor wie | de eigenaar van een bedrijf, en de zzp'er |
+| Fase | M0 voor de stand en Zelf mensen inhuren. Betalen aan het einde van de pilot, oktober 2027 |
+| Flows | KE-11, KE-13, KE-21 |
+
+## 1. Functie
+
+Laten zien wat de onderneming heeft en wat het kost, en de plek waar iets aan of uit gaat. Voor de zzp'er is dit de plek waar hij Zelf mensen inhuren aanzet.
+
+## 3. Wat erop staat
+
+**Voor een bedrijf:**
+
+1. **Wat je hebt.** Mensen en dossiers, met de prijs, en per wanneer.
+2. **Modules.** Alleen de modules die openbaar zijn. Bij de start is dat er geen, en staat dit blok er niet.
+3. **Betalen.** De betaalwijze, de volgende afschrijving, het jaarplan. De knop Beheer bij de betaaldienst.
+4. **Facturen.** Een lijst, elk te openen.
+5. **Opzeggen.**
+
+**Voor een zzp'er:**
+
+1. **Je account is gratis**, en dat blijft zo. Met wat erin zit.
+2. **Zelf mensen inhuren.** Wat het is, voor wie het is, en wat het kost: de eerste tien dossiers gratis, daarna € 39,50 per maand. De knop Aanzetten.
+3. Staat het aan: hoeveel gratis dossiers er nog over zijn, en daarna de blokken van een bedrijf.
+
+## 4. Wat je er kunt doen
+
+| Handeling | Wat er gebeurt |
+|---|---|
+| Zelf mensen inhuren aanzetten | een bevestiging die zegt wat er verandert: Projecten, Dossiers en Netwerk komen in je menu, en je wordt opdrachtgever van wie je inhuurt. Akkoord met de verwerkersovereenkomst. `enable_hiring` |
+| Een abonnement afsluiten | naar de betaalpagina van Stripe, en terug via C7 of C8 |
+| Een module aan of uit | zodra er modules zijn. Met wat het kost en per wanneer |
+| De betaalwijze wijzigen, facturen bekijken | bij de betaaldienst |
+| Opzeggen | een bevestiging die zegt wat blijft: lezen en exporteren, gratis. En wat stopt: iets nieuws maken. Per einde van de betaalde periode |
+
+## 5. Standen
+
+- **Tijdens de pilot.** Geen betalen, geen facturen, geen opzeggen. Er staat dat de onderneming meedoet aan de pilot, tot wanneer, en wat het daarna kost. Met een regel dat wij voor het einde contact opnemen.
+- **De gratis dossiers zijn bijna op.** Bij twee over staat het er duidelijk. Bij nul vraagt de pagina om het abonnement, en na de pilot is dat de betaalpagina.
+- **Een betaling is mislukt.** Een regel bovenaan met de termijn om het te herstellen, en de knop naar de betaaldienst. Tot die termijn werkt alles.
+- **Opgezegd, de periode loopt nog.** Tot wanneer alles werkt, en de knop Toch doorgaan.
+- **Opgezegd, de periode is voorbij.** De stand: lezen en exporteren. De knop Opnieuw afsluiten.
+- **Zelf mensen inhuren uitzetten.** Kan als er geen klussen lopen waar hij opdrachtgever is. Zijn projecten en dossiers blijven leesbaar.
+- **Een module die grijs staat in het menu** leidt hierheen, zodra er modules zijn.
+- **Niet de eigenaar.** De pagina is er niet (I2).
+
+## 6. Gegevens
+
+`modules` met `is_available` en `is_public`, `org_entitlements`, `subscriptions`, `organizations.can_host_projects` en `free_dossiers_used`, `has_entitlement`, `can_hire`, `enable_hiring` (DATABASE 3.4). Na de pilot schrijft `stripe-webhook` de rechten.
+
+## 8. Wat verder belangrijk is
+
+- **De pagina zet zelf geen recht aan.** Alleen het bericht van de betaaldienst doet dat, en tijdens de pilot de uitnodiging.
+- **Opzeggen is zo makkelijk als afsluiten.** Een knop, een bevestiging, geen gesprek, geen aanbod om te blijven.
+- **Na opzeggen blijft alles leesbaar en te exporteren.** Dat staat in de bevestiging en daarna bovenaan de pagina.
+- **Geen plafond, geen korting**, behalve het jaarplan.
+- **Kaartgegevens komen nooit in Kordis.** Betalen en de betaalwijze wijzigen gebeurt op de pagina van de betaaldienst.
+- **Een zzp'er die Zelf mensen inhuren aanzet, gaat akkoord met de verwerkersovereenkomst.** Hij legt dan gegevens van anderen vast.
+- **Een module uitzetten** laat staan wat ermee is gemaakt.
+
+## 9. Open punten
+
+1. **Wat gebeurt er op 1 oktober 2027 met een pilotbedrijf dat niets doet?** Voorstel: het recht loopt af, de onderneming komt in de stand lezen en exporteren, en wij hebben ruim daarvoor contact gehad. Geen stilzwijgende overgang naar betalen.
+2. **Het jaarplan** vanaf oktober meteen aanbieden? Zie A8.
+
+## Klaar wanneer
+
+Een zzp'er zet Zelf mensen inhuren aan met een knop en ziet daarna hoeveel gratis dossiers hij heeft, en een bedrijf weet op elk moment wat het heeft, wat het kost en hoe het stopt.

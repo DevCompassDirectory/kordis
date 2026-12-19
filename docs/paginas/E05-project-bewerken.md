@@ -1,0 +1,41 @@
+# E5 Project bewerken
+
+| | |
+|---|---|
+| Route | `/projecten/:id/bewerken` |
+| Voor wie | eigenaar, planner en de projectleider van dit project |
+| Fase | M2. Nieuw |
+| Flows | KE-8, KE-15 |
+
+Rechten en patronen staan in `paginas/E00-bedrijf-rechten-en-patronen.md`.
+
+## 1. Functie
+
+De gegevens van het project aanpassen: de naam, de locatie, de periode, de projectleider. Wat met een persoon is afgesproken, verandert hier nooit.
+
+## 3. Wat erop staat
+
+Het formulier van Project aanmaken (E3), ingevuld. Met de knoppen Opslaan en Annuleren.
+
+## 5. Standen
+
+- **De periode inkorten terwijl er klussen buiten de nieuwe periode vallen.** Opslaan kan niet. De pagina zegt welke klussen het zijn. Die moet hij eerst annuleren en opnieuw uitnodigen.
+- **De periode verlengen.** Kan altijd. De klussen blijven zoals ze zijn.
+- **Het werkland wijzigen.** Raakt alleen rollen die nog worden gemaakt. Bestaande rollen houden hun eigen werkland.
+- **De naam of de locatie wijzigen na vastgelegde dossiers.** Kan. De vastgelegde dossiers en de getekende documenten houden de naam en de locatie van toen.
+- **Projectleider.** Het veld Projectleider is voor hem niet zichtbaar.
+- **Gearchiveerd.** Niet te bewerken. Eerst uit het archief halen.
+
+## 6. Gegevens
+
+`projects` en `project_leads`. Elke wijziging staat in de historie (E4.4).
+
+## 8. Wat verder belangrijk is
+
+- **Een verstuurde klus wijzigt nooit** (FLOWS KE-15). Andere dagen, een andere rol of een andere prijs voor een persoon: annuleren en opnieuw uitnodigen. Deze pagina raakt alleen het project.
+- **Wat is vastgelegd, is bevroren.** De bundel van een vastgelegd dossier toont het project zoals het toen was.
+- **De zzp'ers op het project krijgen een melding** als de naam, de locatie of de periode verandert.
+
+## Klaar wanneer
+
+Een planner past de locatie van een project aan, de mensen op het project weten het, en geen vastgelegd dossier is veranderd.

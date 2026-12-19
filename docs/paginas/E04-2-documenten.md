@@ -1,0 +1,55 @@
+# E4.2 Projectdetail, tab Documenten
+
+| | |
+|---|---|
+| Route | `/projecten/:id/documenten` |
+| Voor wie | eigenaar, planner en de projectleider van dit project |
+| Fase | M2. Nieuw |
+| Flows | KE-6 |
+
+Rechten en patronen staan in `paginas/E00-bedrijf-rechten-en-patronen.md`.
+
+## 1. Functie
+
+Documenten die iedereen op het project moet lezen en tekenen, zoals een veiligheidsinstructie of een huisreglement. De planner uploadt een keer, en ziet per persoon wie heeft getekend.
+
+## 3. Wat erop staat
+
+1. **De knop Document toevoegen.**
+2. **De lijst.** Per document: de naam, wanneer het is toegevoegd, of iedereen moet tekenen, en de telling: 8 van 9 getekend.
+3. **Een document uitgeklapt:** per persoon de stand (wacht, getekend met datum, weigert met reden) en de knop Herinner.
+
+De opdrachtbevestigingen staan hier niet. Die horen bij het dossier van een persoon.
+
+## 4. Wat je er kunt doen
+
+| Handeling | Wat er gebeurt |
+|---|---|
+| Document toevoegen | een pdf, een naam, en de keuze: alleen ter informatie, of iedereen op het project tekent |
+| Handtekeningen vragen | `request-signature`: een verzoek per persoon die de klus heeft geaccepteerd |
+| Herinner | een herinnering aan een persoon, of aan iedereen die nog niet tekende |
+| Intrekken | het document en de open verzoeken zijn ingetrokken. Wat al is getekend, blijft staan als getekend |
+| Bekijken en bewaren | het bestand, met de bewijsbladen |
+
+## 5. Standen
+
+- **Leeg.** De uitleg: voeg documenten toe die iedereen op deze klus moet tekenen.
+- **Iemand komt later op het project.** Hij krijgt het verzoek vanzelf zodra hij de klus accepteert.
+- **Iemand is geannuleerd.** Zijn open verzoek is ingetrokken en telt niet meer mee.
+- **Een nieuwe versie van een document.** Dat is een nieuw document. Het oude trekt hij in. Wie de oude tekende, tekent de nieuwe opnieuw.
+- **Upload mislukt.** De melding zegt waarom.
+
+## 6. Gegevens
+
+`documents` met `requires_all_signatures`, `signature_requests` en `signatures` (DATABASE 7.1 en 7.2).
+
+## 8. Wat verder belangrijk is
+
+- **Een document waar een verzoek op loopt, is niet te wijzigen.**
+- **Geen werkinstructies via deze weg.** Een veiligheidsinstructie en een huisreglement gelden voor iedereen op het terrein. Een document dat de zzp'er voorschrijft hoe hij zijn werk doet, raakt aan gezag. De pagina zegt dat in een regel bij het toevoegen, met een link naar de uitleg.
+- **Ook eigen medewerkers tekenen**, als ze op het project staan. Dat komt met Planning. In de kern zijn het de ingehuurde mensen.
+- **Tekenen kost niets**, ook niet bij honderd mensen.
+
+## Klaar wanneer
+
+Een planner uploadt een veiligheidsinstructie, en ziet een dag voor de opbouw wie nog niet heeft getekend.

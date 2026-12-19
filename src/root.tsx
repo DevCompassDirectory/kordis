@@ -1,0 +1,43 @@
+import "@fontsource-variable/instrument-sans";
+import type { ReactNode } from "react";
+import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
+import stylesheet from "./index.css?url";
+
+export const links = () => [{ rel: "stylesheet", href: stylesheet }];
+
+// Sets the chosen theme before the first paint, so there is no flash (ARCHITECTUUR 3.1).
+// Without a choice the device decides, through prefers-color-scheme in index.css.
+const themeScript = `(function(){try{var t=localStorage.getItem("kordis-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}})();`;
+
+export function Layout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="nl">
+      <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <Meta />
+        <Links />
+      </head>
+      <body>
+        {children}
+        <ScrollRestoration />
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+
+export default function App() {
+  return <Outlet />;
+}
+
+// Shown while an app page loads in the browser. Stays empty until the loading states of M0.
+export function HydrateFallback() {
+  return null;
+}
+
+// Replaced by the system pages in step 0.3.
+export function ErrorBoundary() {
+  return <main data-page="error" />;
+}

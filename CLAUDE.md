@@ -1,0 +1,83 @@
+# Kordis
+
+Kordis is een Nederlandse dienst voor de evenementensector waarmee een bedrijf een zzp'er inhuurt en vastlegt per project, met een dossier dat laat zien hoe de samenwerking is afgesproken. Kordis legt vast en oordeelt niet.
+
+Wij zijn Pascal en Jip. Pascal bouwt, kijkt na en beslist. Alle documenten, alle teksten in de app en alle antwoorden zijn in het Nederlands. Code, namen van bestanden en namen in de database zijn in het Engels.
+
+## De stand
+
+Het skelet staat (stap F.1). Alle voorbereiding staat in `docs/`. We bouwen de stappen uit `docs/claude/KORDIS-BOUWPLAN.md` in volgorde. Waar we zijn, staat in `docs/claude/KORDIS-STAND.md`.
+
+## Hoe we werken
+
+1. Een stap uit het BOUWPLAN tegelijk, in de volgorde van het BOUWPLAN.
+2. Voor elke stap eerst lezen: de stap zelf, de paginadocumenten die hij noemt, de teksten van die pagina's, en wat er in de code en de database al is.
+3. Dan de lijst van bestanden die gemaakt of gewijzigd worden. Pascal geeft akkoord.
+4. Dan bouwen, in kleine components.
+5. Dan de controle van de stap uit het BOUWPLAN draaien en laten zien wat de uitkomst is.
+6. Pas als de stap werkt en Pascal hem heeft nagekeken, door naar de volgende.
+
+Bestaande functionaliteit blijft werken. Is een grote wijziging echt nodig, dan eerst bespreken.
+
+Geen nieuwe beslissingen als het document er al een heeft. Staat iets nergens, neem dan de eenvoudigste keuze die bij de documenten past, zeg welke, en schrijf hem in `docs/claude/KORDIS-ARCHITECTUUR.md`. Vraag alleen iets als het geld kost of moeilijk terug te draaien is.
+
+Geen schattingen van tijd.
+
+## Welke documenten gelden
+
+Lees bij de start van een sessie `docs/claude/KORDIS-STAND.md`. Die zegt wat af is en wat de volgende stap is. Werk hem bij als een stap af is.
+
+| Vraag | Document |
+|---|---|
+| Wat is de volgende stap en hoe controleren we hem | `docs/claude/KORDIS-BOUWPLAN.md` |
+| Besluiten over de bouw | `docs/claude/KORDIS-ARCHITECTUUR.md` |
+| Welke bouwstenen, welke mappen | `docs/claude/KORDIS-COMPONENTS.md` |
+| Tabellen, functies, beveiliging | `docs/KORDIS-DATABASE.md`, met de geteste SQL in `docs/sql/` (lees daar eerst `LEESMIJ.md`) |
+| Wat er op een pagina staat | `docs/paginas/` |
+| Elke zichtbare tekst | `docs/claude/KORDIS-TEKSTEN-*.md` |
+| Hoe het eruitziet | `docs/KORDIS-DESIGN.html` en `docs/claude/KORDIS-DESIGN-SITE.md` |
+| Hoe een dossier werkt | `docs/KORDIS-DOSSIER.md` |
+| Alle pagina's en de flows | `docs/claude/KORDIS-PAGINALIJST.md` en `docs/claude/KORDIS-FLOWS.md` |
+
+Bij tegenspraak geldt ARCHITECTUUR voor de onderwerpen die daarin staan. Daarna het nieuwste document. Zeg het als twee documenten elkaar tegenspreken, en los het op in het document.
+
+`docs/archief/` bevat oude versies. Die gelden niet en hoef je niet te lezen.
+
+De documenten in dit repo zijn vanaf nu de bron. De kopie in het project op claude.ai wordt niet meer bijgewerkt.
+
+## Wat vaststaat
+
+- Een repo, een app, een domein.
+- TypeScript, React, Vite, React Router als framework zonder server (`ssr: false`, met `prerender` voor de publieke pagina's). TanStack Query, react-hook-form met zod, i18next, Tailwind met de tokens uit DESIGN.
+- Supabase, een project in Frankfurt, voor database, inloggen, bestanden en functies.
+- Geen Docker. Het schema komt alleen uit `supabase/migrations/` en gaat met de CLI naar het project. Functies gaan erheen met `supabase functions deploy --use-api`. Werkt een opdracht van de CLI niet zonder Docker, zeg dat dan en geef de SQL om in Supabase te draaien.
+- Routes staan in een register, `src/core/routing/paths.ts`. Een route van een linkpagina verandert nooit meer nadat er een mail mee is verstuurd.
+- Geen zichtbare tekst in een component. Elke tekst is een sleutel uit de TEKSTEN-documenten.
+- Geld in centen, een dag zonder tijd, een moment met tijdzone.
+- Elke overgang van een status loopt via een functie in de database of een edge function, nooit via een losse update uit de browser.
+- De lagen: `core/ui`, dan `core/patterns`, dan `modules/*`. `site/` gebruikt `core`, nooit een module. Een module gebruikt nooit een andere module van binnenuit. Dit staat vanaf de eerste dag in eslint.
+- Elke tabel heeft beveiliging per rij. Een tabel zonder is een fout.
+
+## Woorden die we niet gebruiken
+
+In geen enkele zichtbare tekst: goedgekeurd, afgekeurd, gecertificeerd, gegarandeerd, risicovrij, veilig, illegaal, schijnzelfstandig, conform de Belastingdienst.
+
+We schrijven je en jij. Geen gedachtestreepjes. Geen suggestie voor een prijs. Geen datum voor een module die nog niet gebouwd is. In een melding of een mail staat nooit een uitkomst of een prijs.
+
+Groen en oranje alleen bij de uitkomst van een dossier.
+
+## Geheimen
+
+Geen sleutel, wachtwoord of token in het repo, ook niet in een voorbeeld. `.env.example` noemt alleen de namen. De sleutel met alle rechten van Supabase komt nooit in code die in de browser draait.
+
+## Opdrachten
+
+Node 26.15.1 (`.nvmrc`). Alle versies staan vast in `package.json`, zie ARCHITECTUUR 3.11.
+
+| Opdracht | Wat |
+|---|---|
+| `npm run dev` | de app op de laptop, met herladen |
+| `npm run check` | alles wat een stap moet doorstaan: typen, eslint, de tests en bouwen. Vanaf F.2 ook de controle op onbekende tekstsleutels, vanaf V.16 de controle op de juridische versies |
+| `npm run build` | bouwt naar `build/client`, met de vooraf gebouwde pagina's en `__spa-fallback.html` |
+| `npm run preview` | toont `build/client` op poort 4173, zoals de host het doet |
+| `npx supabase ...` | de CLI 3.7.0. Voor het project altijd `--remote`, en `--yes` bij een wijziging |

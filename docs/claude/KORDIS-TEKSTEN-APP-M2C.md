@@ -1,0 +1,270 @@
+# KORDIS-TEKSTEN, deel 2e: de app, fase M2, het slot
+
+**Versie:** 1.0 (concept) | **Datum:** 19-12-2026 | **Status:** ter beoordeling
+
+De teksten voor de overige tabs van het project (Documenten E4.2, Buitenland E4.3, Historie E4.4, Keten E4.5), het Startpunt (E1), het overzicht van dossiers (E7) en Gegevens en privacy (H7). Dit zijn de stappen 2.13 en 2.15 tot en met 2.18 van het BOUWPLAN.
+
+De regels uit de eerdere delen gelden. Daarbij voor dit deel:
+
+1. **Te laat is een feit over een datum.** Geen woord over gevolgen of boetes.
+2. **Zelf nagaan is een gewone stand**, geen fout en geen vrijstelling.
+3. **In een keten staat Verschil, niet marge.**
+4. **Het Startpunt zegt wat er moet, nooit wat eruit kwam.**
+
+---
+
+## 1. De tab Documenten (E4.2)
+
+| Sleutel | Tekst |
+|---|---|
+| `projectDocs.add` | Document toevoegen |
+| `projectDocs.row.count` | {signed} van {total} getekend |
+| `projectDocs.row.info` | Ter informatie |
+| `projectDocs.person.waiting` | Wacht |
+| `projectDocs.person.signed` | Getekend op {date} |
+| `projectDocs.person.declined` | Tekent niet: {reason} |
+| `projectDocs.remind` | Herinner |
+| `projectDocs.remindAll` | Herinner iedereen die nog niet tekende |
+| `projectDocs.empty.title` | Nog geen documenten |
+| `projectDocs.empty.body` | Voeg documenten toe die iedereen op dit project moet lezen en tekenen, zoals een veiligheidsinstructie of een huisreglement. |
+| `projectDocs.form.title` | Document toevoegen |
+| `projectDocs.form.name` | Naam |
+| `projectDocs.form.file` | Het document, als pdf |
+| `projectDocs.form.mode.info` | Alleen ter informatie |
+| `projectDocs.form.mode.sign` | Iedereen op het project tekent |
+| `projectDocs.form.note` | Dit is voor regels die voor iedereen op het terrein gelden. Een document dat een zzp'er voorschrijft hoe hij zijn werk doet, zegt iets over gezag en hoort hier niet. |
+| `projectDocs.form.later` | Wie later op het project komt, krijgt het verzoek vanzelf zodra hij de klus accepteert. |
+| `projectDocs.form.submit` | Document toevoegen |
+| `projectDocs.added` | Het document is toegevoegd. {count} mensen hebben een verzoek om te tekenen gekregen. |
+| `projectDocs.locked` | Op dit document loopt een verzoek om te tekenen. Het is niet meer te wijzigen. |
+| `projectDocs.newVersion` | Een nieuwe versie is een nieuw document. Trek dit document in en voeg de nieuwe toe. Wie de oude tekende, tekent de nieuwe opnieuw. |
+| `projectDocs.withdraw` | Intrekken |
+| `projectDocs.withdraw.title` | Document {name} intrekken |
+| `projectDocs.withdraw.body` | De open verzoeken vervallen. Wat al is getekend, blijft staan als getekend. |
+| `projectDocs.withdrawn` | Het document is ingetrokken. |
+
+---
+
+## 2. De tab Buitenland (E4.3)
+
+### Standen van een item (`status.foreign`)
+
+| Sleutel | Woord |
+|---|---|
+| `status.foreign.not_required` | Niet nodig |
+| `status.foreign.to_submit` | Indienen voor {date} |
+| `status.foreign.submitted` | Ingediend |
+| `status.foreign.overdue` | Termijn verstreken op {date} |
+| `status.foreign.self_check` | Zelf nagaan |
+
+### De tab
+
+| Sleutel | Tekst |
+|---|---|
+| `abroad.checked` | De regels voor {country} zijn voor het laatst nagekeken op {date}. |
+| `abroad.rules.title` | Wat er voor {country} geldt |
+| `abroad.rule.who.worker` | Regelt de zzp'er |
+| `abroad.rule.who.company` | Regelen jullie |
+| `abroad.rule.who.client` | Regelt de klant ter plaatse |
+| `abroad.rule.before` | Uiterlijk {days} dagen voor de klus begint |
+| `abroad.rule.selfCheck` | Dit hangt te veel van de situatie af om het hier zeker te zeggen. Ga het zelf na bij {authority}. |
+| `abroad.questions.title` | Nog een paar vragen |
+| `abroad.questions.lead` | Sommige regels hangen af van iets wat Kordis niet weet. Beantwoord deze vragen een keer. |
+| `abroad.people.title` | Per persoon |
+| `abroad.people.pending` | {name} heeft nog niet geaccepteerd. Dit geldt straks. |
+| `abroad.people.proof` | Bewijs bekijken |
+| `abroad.own.title` | Wat jullie zelf regelen |
+| `abroad.own.done` | Geregeld op {date} |
+| `abroad.own.markDone` | Is geregeld |
+| `abroad.own.file` | Bewijs toevoegen |
+| `abroad.note` | Kordis dient niets in. De aanvraag van een A1 en een melding bij een buitenlands loket doen jullie of de zzp'er zelf. Kordis houdt bij of het is gebeurd. |
+| `abroad.unknown.title` | Voor {country} heeft Kordis geen regels |
+| `abroad.unknown.body` | Wat bijna altijd geldt: een A1-verklaring voor wie over de grens werkt. Ga verder zelf na wat het land vraagt. |
+| `abroad.changed` | De regels voor {country} zijn gewijzigd nadat deze klus is gemaakt: {what} |
+| `abroad.overdue` | De termijn was {date}. |
+
+De regels zelf, met hun bron, staan in de database en komen uit DOSSIER hoofdstuk 9.
+
+---
+
+## 3. De tab Historie (E4.4)
+
+| Sleutel | Tekst |
+|---|---|
+| `history.filter.person` | Persoon |
+| `history.filter.kind` | Soort gebeurtenis |
+| `history.filter.period` | Periode |
+| `history.more` | Toon eerdere gebeurtenissen |
+| `history.was` | Was: {value} |
+| `history.becomes` | Is nu: {value} |
+| `history.event.project.created` | {actor} maakte het project aan |
+| `history.event.project.edited` | {actor} wijzigde het project: {fields} |
+| `history.event.project.archived` | {actor} archiveerde het project |
+| `history.event.role.added` | {actor} voegde de rol {role} toe |
+| `history.event.role.requirement` | {actor} voegde bij {role} een eis toe: {certificate} |
+| `history.event.booking.sent` | {actor} nodigde {name} uit |
+| `history.event.booking.accepted` | {name} accepteerde de klus |
+| `history.event.booking.declined` | {name} wees de klus af |
+| `history.event.booking.cancelled` | {actor} annuleerde de klus van {name}: {reason} |
+| `history.event.booking.withdrew` | {name} trok zich terug: {reason} |
+| `history.event.terms.proposed` | {actor} stelde andere afspraken voor |
+| `history.event.terms.accepted` | {actor} ging akkoord met de afspraken |
+| `history.event.answer.changed` | {actor} wijzigde een antwoord in het dossier van {name} |
+| `history.event.dossier.completed` | {actor} rondde het dossier van {name} af |
+| `history.event.dossier.decided` | {actor} legde een besluit vast bij het dossier van {name} |
+| `history.event.dossier.locked` | {actor} legde het dossier van {name} vast |
+| `history.event.dossier.withdrawn` | {actor} trok het dossier van {name} in: {reason} |
+| `history.event.document.added` | {actor} voegde het document {document} toe |
+| `history.event.document.signed` | {name} tekende {document} |
+| `history.event.document.withdrawn` | {actor} trok {document} in |
+| `history.note` | De historie zegt dat een antwoord is gewijzigd, niet wat het antwoord was. |
+
+---
+
+## 4. De tab Keten (E4.5)
+
+| Sleutel | Tekst |
+|---|---|
+| `chain.lead.1` | Hier staat wie via een ander op je project werkt. Brengt iemand die je inhuurt zijn eigen mensen mee, dan is hij hun opdrachtgever en maakt hij hun dossier. |
+| `chain.lead.2` | Jullie zien van elke schakel de naam, de rol, de dagen, de prijs en of er een vereist certificaat ontbreekt. Het dossier, de uitkomst en het paspoort zien jullie niet. |
+| `chain.via` | Via {name} |
+| `chain.rate.hour` | {amount} per uur |
+| `chain.rate.day` | {amount} per dag van {hours} uur |
+| `chain.rate.fixed` | {amount} voor de klus |
+| `chain.difference` | Verschil: {amount} {unit} |
+| `chain.difference.none` | De eenheden verschillen. Daarom staan de twee prijzen naast elkaar. |
+| `chain.missing.none` | Geen vereist certificaat ontbreekt |
+| `chain.missing` | {count} vereist certificaat ontbreekt |
+| `chain.missing_plural` | {count} vereiste certificaten ontbreken |
+| `chain.dossier.yes` | Heeft een vastgelegd dossier |
+| `chain.dossier.no` | Heeft nog geen vastgelegd dossier |
+| `chain.referral.title` | Bemiddeling |
+| `chain.referral.body` | {orgName} bracht {name} aan. Afgesproken vergoeding: {amount}, betaald door {payer}. |
+| `chain.message` | Bericht aan {name} |
+| `chain.readonly` | In een keten kun je niets wijzigen. De schakels daaronder zijn van {name}. |
+
+---
+
+## 5. Startpunt (E1)
+
+| Sleutel | Tekst |
+|---|---|
+| `start.greeting` | {orgName} |
+| `start.create` | Project aanmaken |
+| `start.group.you` | Wacht op jou |
+| `start.group.sign` | Te tekenen |
+| `start.group.expiring` | Loopt af |
+| `start.group.others` | Wacht op een ander |
+| `start.group.week` | Deze week |
+| `start.row.complete` | Dossier van {name} afronden, {projectName} |
+| `start.row.lock` | Dossier van {name} vastleggen, {projectName} |
+| `start.row.lock.lead` | Dossier van {name} ligt bij een planner om vast te leggen |
+| `start.row.proposal` | {name} stelt andere afspraken voor |
+| `start.row.assign` | {count} antwoorden om toe te wijzen in {inquiryName} |
+| `start.row.sign` | {document} tekenen |
+| `start.row.certificate` | {certificate} van {name} verloopt op {date} |
+| `start.row.intake` | De intake van {name} verloopt op {date} |
+| `start.row.abroad` | {item} voor {name}: indienen voor {date} |
+| `start.row.inquiryDue` | De termijn van {inquiryName} loopt {when} af |
+| `start.row.noAnswer` | {name} heeft nog niet geantwoord, sinds {date} |
+| `start.row.noSignature` | {name} heeft nog niet getekend, sinds {date} |
+| `start.row.project` | {projectName} begint {when}. {complete} van de {total} dossiers compleet. |
+| `start.free` | Je hebt nog {count} gratis dossiers. |
+| `start.empty.new.title` | Zo begin je |
+| `start.empty.new.1` | Maak een project. |
+| `start.empty.new.2` | Zet erin welke rollen je nodig hebt. |
+| `start.empty.new.3` | Nodig iemand uit. |
+| `start.empty.new.alt` | Of begin bij je netwerk: nodig eerst iemand uit om kennis te maken. |
+| `start.empty.done` | Er wacht niets op je. |
+| `start.group.failed` | Dit deel kon niet worden geladen. |
+
+---
+
+## 6. Dossiers, overzicht (E7)
+
+| Sleutel | Tekst |
+|---|---|
+| `dossiers.title` | Dossiers |
+| `dossiers.export` | Exporteren |
+| `dossiers.search` | Zoek op naam |
+| `dossiers.filter.project` | Project |
+| `dossiers.filter.period` | Periode |
+| `dossiers.filter.state` | Stand |
+| `dossiers.filter.outcome` | Uitkomst |
+| `dossiers.filter.withdrawn` | Toon ook ingetrokken dossiers |
+| `dossiers.count` | {total} dossiers, {locked} vastgelegd |
+| `dossiers.row.locked` | Vastgelegd op {date} |
+| `dossiers.row.signed` | Getekend door jullie allebei |
+| `dossiers.row.waiting` | Wacht op {name} |
+| `dossiers.row.replaced` | Vervangen door een nieuw dossier |
+| `dossiers.export.title` | {count} dossiers exporteren |
+| `dossiers.export.body` | Je krijgt een bundel per vastgelegd dossier, in een bestand. Concepten gaan niet mee. |
+| `dossiers.export.busy` | De bundels worden gemaakt. Je krijgt een melding als het bestand klaarstaat. |
+| `dossiers.export.ready` | Je export staat klaar. |
+| `dossiers.empty.title` | Nog geen dossiers |
+| `dossiers.empty.body` | Een dossier ontstaat wanneer je iemand inhuurt. |
+| `dossiers.empty.action` | Naar projecten |
+| `dossiers.ended` | Je kunt alle dossiers blijven lezen en exporteren. |
+
+---
+
+## 7. Gegevens en privacy (H7)
+
+| Sleutel | Tekst |
+|---|---|
+| `privacy.title` | Gegevens en privacy |
+| `privacy.have.title` | Wat Kordis van je heeft |
+| `privacy.have.account` | Je naam, e-mailadres en telefoonnummer |
+| `privacy.have.org` | De gegevens van je onderneming |
+| `privacy.have.passport` | Je paspoort: certificaten, verzekeringen, intake en voorwaarden |
+| `privacy.have.jobs` | Je klussen, afspraken, dossiers en getekende documenten |
+| `privacy.have.more` | Lees de privacyverklaring |
+| `privacy.sees.title` | Wie wat van je ziet |
+| `privacy.sees.link` | Wijzig dit in je paspoort |
+| `privacy.copy.title` | Een kopie van je gegevens |
+| `privacy.copy.body` | Je krijgt een bestand met je eigen gegevens, om te lezen en om mee te nemen. Er staat niets van anderen in. |
+| `privacy.copy.request` | Vraag een kopie |
+| `privacy.copy.busy` | Je kopie wordt gemaakt. Je krijgt een melding als hij klaarstaat. |
+| `privacy.copy.ready` | Je kopie staat klaar tot {date}. |
+| `privacy.copy.save` | Kopie bewaren |
+| `privacy.accepted.title` | Waar je mee akkoord ging |
+| `privacy.accepted.row` | {document}, versie {version}, op {date} |
+| `privacy.support.title` | Meekijken door Kordis |
+| `privacy.support.body` | Wij zien de inhoud van je dossiers niet. Wil je dat we meekijken, bijvoorbeeld bij een vraag, dan geef je daar hier toestemming voor. Het geldt voor korte tijd, en alles wat we openen staat hieronder. |
+| `privacy.support.grant` | Toestemming geven |
+| `privacy.support.days` | Voor hoeveel dagen |
+| `privacy.support.days.hint` | Hooguit zeven. |
+| `privacy.support.org` | Dit geldt voor {orgName}. Alleen de eigenaar kan dit geven. |
+| `privacy.support.active` | Kordis mag meekijken tot {date}. |
+| `privacy.support.revoke` | Toestemming intrekken |
+| `privacy.support.revoked` | De toestemming is ingetrokken. |
+| `privacy.support.log.title` | Wat we hebben geopend |
+| `privacy.support.log.row` | {date}: {what} |
+| `privacy.support.log.empty` | We hebben niets geopend. |
+| `privacy.delete.title` | Account verwijderen |
+| `privacy.delete.open` | Account verwijderen |
+| `privacy.delete.lead` | Lees eerst wat er weggaat en wat blijft. |
+| `privacy.delete.gone.passport` | Je paspoort, certificaten, intake en voorwaarden gaan weg. |
+| `privacy.delete.gone.account` | Je account en je toegang gaan weg. |
+| `privacy.delete.stay` | Vastgelegde dossiers en getekende documenten waarin je voorkomt, blijven bij de andere partij. Die moet ze kunnen laten zien. Je naam blijft daarin staan. |
+| `privacy.delete.why` | Een getekend dossier is van twee partijen. Daarom kan niet alles weg. |
+| `privacy.delete.blocked.title` | Verwijderen kan nog niet |
+| `privacy.delete.blocked.jobs` | Je hebt {count} klussen die nog lopen. Rond ze af of trek je terug. |
+| `privacy.delete.blocked.owner` | Je bent de enige eigenaar van {orgName}. Draag het eigenaarschap over of zeg op. |
+| `privacy.delete.password` | Je wachtwoord |
+| `privacy.delete.submit` | Verwijderen aanvragen |
+| `privacy.delete.requested` | Je account wordt verwijderd op {date}. Tot die dag kun je het terugdraaien. |
+| `privacy.delete.cancel` | Toch niet |
+| `privacy.delete.cancelled` | Je account wordt niet verwijderd. |
+
+---
+
+## 8. Na te lopen
+
+1. **Wat er bij verwijderen blijft en hoe lang** is een vraag voor de jurist. De tekst zegt wat in het paginadocument staat.
+2. **Hooguit zeven dagen meekijken** komt uit het voorstel in het paginadocument en moet gelijk zijn aan de grens in de database.
+3. **De zinnen van de historie** dekken de gebeurtenissen die het paginadocument noemt. Bij het bouwen leggen we ze naast de zeventien tabellen die worden bijgehouden: er kunnen er bijkomen.
+4. **De tekst bij een document dat over gezag gaat** (`projectDocs.form.note`) gaat mee naar de jurist.
+5. **De regels per land** staan in de database. Wat hier staat, is de vorm eromheen.
+
+*Volgend deel: M3, agenda, beschikbaarheid en meldingen.*

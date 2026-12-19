@@ -1,0 +1,60 @@
+# E3 Project aanmaken
+
+| | |
+|---|---|
+| Route | `/projecten/nieuw` |
+| Voor wie | eigenaar, planner, projectleider, en een zzp'er die zelf inhuurt |
+| Fase | M2. Nieuw |
+| Flows | KE-1, KE-3 |
+
+Rechten en patronen staan in `paginas/E00-bedrijf-rechten-en-patronen.md`.
+
+## 1. Functie
+
+Een project maken met zo weinig mogelijk velden, en daarna meteen door naar de rollen. Het project is dun: het is de plek waar mensen, rollen en documenten bij elkaar komen.
+
+## 2. Hoe je hier komt en waar je heen gaat
+
+Van het Startpunt of het overzicht. Na het opslaan naar het project op de tab Rollen (E4.6), omdat de eerste stap daarna is: welke rollen heb je nodig.
+
+## 3. Wat erop staat
+
+| Veld | Verplicht | Opmerking |
+|---|---|---|
+| Naam | ja | |
+| Periode | ja | de eerste en de laatste dag, inclusief op- en afbouw |
+| Locatie en plaats | nee | |
+| Werkland | ja | staat op Nederland. Een ander land zet later de regels voor het buitenland aan |
+| Eigen referentie | nee | het projectnummer van het bedrijf zelf |
+| Eindklant | nee | alleen ter informatie |
+| Projectleider | nee | alleen zichtbaar voor eigenaar en planner. Een of meer collega's |
+
+De knop Project aanmaken, en Annuleren.
+
+## 4. Wat je er kunt doen
+
+| Handeling | Wat er gebeurt |
+|---|---|
+| Project aanmaken | `create_project`. Maakt een projectleider het project, dan wordt hij er in dezelfde handeling leider van |
+
+## 5. Standen
+
+- **De einddatum ligt voor de begindatum.** De melding staat bij het veld.
+- **Geen recht om in te huren.** Na opzeggen, of een zzp'er die Zelf mensen inhuren niet aan heeft: geen formulier, maar de uitleg en de weg naar H4.
+- **Weggegaan met ingevulde velden.** De pagina vraagt of hij wil weggaan.
+- **Mislukt.** Een melding, alles blijft staan.
+
+## 6. Gegevens
+
+`create_project` (DATABASE 5.6), die `can_hire` controleert. `projects` en `project_leads`.
+
+## 8. Wat verder belangrijk is
+
+- **Zeven velden, drie verplicht.** Projectdagen, shifts en budget komen met Planning als tabs erbij.
+- **Het werkland van het project is een uitgangspunt.** Het werkland dat telt voor de regels staat bij de rol, zodat een project in twee landen kan.
+- **Een project uit een ander project** (dupliceren) komt met Planning. Wel in de kern: bij het maken van een rol kiest hij een rol die het bedrijf eerder gebruikte.
+- **Een project zonder mensen kost niets en telt nergens mee.**
+
+## Klaar wanneer
+
+Een planner maakt in een halve minuut een project en staat daarna op de plek waar hij de eerste rol toevoegt.
