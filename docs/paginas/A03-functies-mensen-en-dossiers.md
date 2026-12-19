@@ -4,7 +4,7 @@
 |---|---|
 | Route | `/functies/mensen-en-dossiers` |
 | Voor wie | een bezoeker die wil zien hoe het echt werkt, voor hij zich aanmeldt |
-| Fase | V. De pagina per deel is gebouwd op 13-12, de inhoud is nieuw |
+| Fase | V. Gebouwd op 19-12 in stap V.6, wacht op nakijken. Zes onderdelen hebben nog een schets (punt 9.1) |
 | Flows | SI-1 |
 
 ## 1. Functie
@@ -31,7 +31,7 @@ Een opening, dan de onderdelen in de volgorde waarin het werk loopt. Elk onderde
 | `tekenen` | Vastleggen en tekenen | eerst vastleggen, dan tekent de zzp'er via een link. Bij elke handtekening een bewijsblad |
 | `buitenland` | Buitenland | zes landen: wat er geregeld moet zijn, door wie en voor wanneer. Met de bron, en eerlijk waar je het zelf moet nagaan |
 | `ketens` | Ketens | wie mensen meebrengt, is hun opdrachtgever. Elke schakel zijn eigen dossier |
-| `documenten` | Documenten laten tekenen | een veiligheidsinstructie voor iedereen op het project, ook voor wie later komt |
+| `documenten` | Documenten laten tekenen | een instructie of huisregel voor iedereen op het project, ook voor wie later komt |
 | `bundel` | De bundel | alles in een pdf, in de volgorde waarin er bij een controle naar gevraagd wordt |
 
 Onder de onderdelen: de grens (zie A2, blok 3) en de afsluiting met de primaire actie.

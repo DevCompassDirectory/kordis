@@ -343,22 +343,36 @@ De functies van de modules die later komen, voor de tijdlijn (A2). Alleen de naa
 | `site.core.lead` | Van de eerste kennismaking tot de bundel. Bij elk onderdeel zie je hoe het er in de app uitziet. |
 | `site.core.toc` | Op deze pagina |
 
-| Anker | Kop | Tekst |
-|---|---|---|
-| `paspoort` | Het werk-paspoort | Een zzp'er houdt zijn certificaten, zijn verzekeringen en zijn gegevens als ondernemer een keer bij. Hij neemt ze mee naar elke opdrachtgever en bepaalt zelf met wie hij ze deelt. Jij ziet bij elke naam of er iets ontbreekt of verloopt, zonder erom te bellen. |
-| `afspraken` | Kennismaken en de vaste afspraak | In de praktijk spreek je eerst af en komt de klus daarna. Zo werkt Kordis ook. De zzp'er biedt zijn eigen prijs en voorwaarden aan: per uur of per dag, toeslagen, reisuren, kilometers, verblijf. Jullie leggen het een keer vast en tekenen het. Daarna staat het bij elke klus klaar. Kordis stelt nooit een prijs voor. |
-| `project` | Project en rollen | Je maakt een project en zet erin welke rollen je nodig hebt en op welke dagen. Een rol heeft de naam die jullie gebruiken en de certificaten die jij ervoor vraagt. Een rol die je een keer hebt gemaakt, gebruik je opnieuw. |
-| `uitvraag` | De uitvraag | Je stuurt een lijst met projecten naar de mensen in je netwerk. Ieder zegt per project of hij kan, helemaal of een deel van de dagen. Jij wijst toe. Wie je dit keer niet nodig hebt, hoort dat ook, zodat niemand dagen vasthoudt voor niets. |
-| `inhuren` | Iemand inhuren | Je nodigt iemand uit op zijn e-mailadres. Hij ziet eerst de klus, de dagen en de afspraken. Pas als hij ja zegt, maakt hij een account. Wie nee zegt, hoeft niets aan te maken. Stelt hij iets anders voor, dan zie je precies wat er anders is. |
-| `dossier` | De vragen en het dossier | De vragen over het werk beantwoord je een keer per rol: elf vragen over hoe er op deze klus gewerkt wordt. Per persoon bevestig je ze, en waar het voor hem anders is, zeg je dat erbij. Daarna twee vragen over hem als ondernemer. Twaalf mensen in dezelfde rol kosten je geen twaalf keer hetzelfde werk. |
-| `uitkomst` | De uitkomst | Het dossier heeft een van drie uitkomsten: Zelfstandig, Aandachtspunten of Twijfel. Er staat altijd bij welke gezichtspunten het zijn. Geen cijfer en geen percentage. Bij Twijfel laat Kordis zien welke wegen er zijn. Jij kiest, en je keuze komt met je naam in het dossier. |
-| `tekenen` | Vastleggen en tekenen | Je legt het dossier vast. Daarna is het niet meer te wijzigen, ook niet door ons. De zzp'er krijgt de opdrachtbevestiging en tekent via een link. Bij elke handtekening hoort een bewijsblad: wie, wanneer, en welk document. |
-| `buitenland` | Buitenland | Voor zes landen zegt Kordis per klus wat er geregeld moet zijn, door wie en voor wanneer, met de bron erbij. Waar de regels te veel van de situatie afhangen, zeggen we dat eerlijk: dan staat er dat je het zelf nagaat, en bij welke instantie. |
-| `ketens` | Ketens | Brengt een zzp'er zijn eigen mensen mee, dan is hij hun opdrachtgever. Elke schakel heeft zijn eigen afspraken en zijn eigen dossier. Jij ziet wie er via hem op je project staan, in welke rol en voor welke prijs, en of er een vereist certificaat ontbreekt. Hun dossier en hun paspoort zie je niet. |
-| `documenten` | Documenten laten tekenen | Een instructie of een huisregel die iedereen op het project moet tekenen: je voegt hem een keer toe. Wie later bij het project komt, krijgt hem ook. Je ziet wie al heeft getekend. |
-| `bundel` | De bundel | Alles van een dossier in een pdf: de afspraken, de antwoorden, de uitkomst, de handtekeningen en de documenten. In de volgorde waarin er bij een controle naar gevraagd wordt. Ook als je Kordis hebt opgezegd, kun je de bundel nog maken. |
+Elk onderdeel heeft een eigen anker (`site/anchors.ts`), in deze volgorde: `paspoort`, `afspraken`, `project`, `uitvraag`, `inhuren`, `dossier`, `uitkomst`, `tekenen`, `buitenland`, `ketens`, `documenten`, `bundel`.
 
-De grens en de afsluiting zijn `site.features.limit.*` en `site.home.end.*`.
+| Sleutel | Tekst |
+|---|---|
+| `site.core.passport.title` | Het werk-paspoort |
+| `site.core.passport.body` | Een zzp'er houdt zijn certificaten, zijn verzekeringen en zijn gegevens als ondernemer een keer bij. Hij neemt ze mee naar elke opdrachtgever en bepaalt zelf met wie hij ze deelt. Jij ziet bij elke naam of er iets ontbreekt of verloopt, zonder erom te bellen. |
+| `site.core.terms.title` | Kennismaken en de vaste afspraak |
+| `site.core.terms.body` | In de praktijk spreek je eerst af en komt de klus daarna. Zo werkt Kordis ook. De zzp'er biedt zijn eigen prijs en voorwaarden aan: per uur of per dag, toeslagen, reisuren, kilometers, verblijf. Jullie leggen het een keer vast en tekenen het. Daarna staat het bij elke klus klaar. Kordis stelt nooit een prijs voor. |
+| `site.core.project.title` | Project en rollen |
+| `site.core.project.body` | Je maakt een project en zet erin welke rollen je nodig hebt en op welke dagen. Een rol heeft de naam die jullie gebruiken en de certificaten die jij ervoor vraagt. Een rol die je een keer hebt gemaakt, gebruik je opnieuw. |
+| `site.core.inquiry.title` | De uitvraag |
+| `site.core.inquiry.body` | Je stuurt een lijst met projecten naar de mensen in je netwerk. Ieder zegt per project of hij kan, helemaal of een deel van de dagen. Jij wijst toe. Wie je dit keer niet nodig hebt, hoort dat ook, zodat niemand dagen vasthoudt voor niets. |
+| `site.core.hire.title` | Iemand inhuren |
+| `site.core.hire.body` | Je nodigt iemand uit op zijn e-mailadres. Hij ziet eerst de klus, de dagen en de afspraken. Pas als hij ja zegt, maakt hij een account. Wie nee zegt, hoeft niets aan te maken. Stelt hij iets anders voor, dan zie je precies wat er anders is. |
+| `site.core.dossier.title` | De vragen en het dossier |
+| `site.core.dossier.body` | De vragen over het werk beantwoord je een keer per rol: elf vragen over hoe er op deze klus gewerkt wordt. Per persoon bevestig je ze, en waar het voor hem anders is, zeg je dat erbij. Daarna twee vragen over hem als ondernemer. Twaalf mensen in dezelfde rol kosten je geen twaalf keer hetzelfde werk. |
+| `site.core.outcome.title` | De uitkomst |
+| `site.core.outcome.body` | Het dossier heeft een van drie uitkomsten: Zelfstandig, Aandachtspunten of Twijfel. Er staat altijd bij welke gezichtspunten het zijn. Geen cijfer en geen percentage. Bij Twijfel laat Kordis zien welke wegen er zijn. Jij kiest, en je keuze komt met je naam in het dossier. |
+| `site.core.signing.title` | Vastleggen en tekenen |
+| `site.core.signing.body` | Je legt het dossier vast. Daarna is het niet meer te wijzigen, ook niet door ons. De zzp'er krijgt de opdrachtbevestiging en tekent via een link. Bij elke handtekening hoort een bewijsblad: wie, wanneer, en welk document. |
+| `site.core.abroad.title` | Buitenland |
+| `site.core.abroad.body` | Voor zes landen zegt Kordis per klus wat er geregeld moet zijn, door wie en voor wanneer, met de bron erbij. Waar de regels te veel van de situatie afhangen, zeggen we dat eerlijk: dan staat er dat je het zelf nagaat, en bij welke instantie. |
+| `site.core.chain.title` | Ketens |
+| `site.core.chain.body` | Brengt een zzp'er zijn eigen mensen mee, dan is hij hun opdrachtgever. Elke schakel heeft zijn eigen afspraken en zijn eigen dossier. Jij ziet wie er via hem op je project staan, in welke rol en voor welke prijs, en of er een vereist certificaat ontbreekt. Hun dossier en hun paspoort zie je niet. |
+| `site.core.documents.title` | Documenten laten tekenen |
+| `site.core.documents.body` | Een instructie of een huisregel die iedereen op het project moet tekenen: je voegt hem een keer toe. Wie later bij het project komt, krijgt hem ook. Je ziet wie al heeft getekend. |
+| `site.core.bundle.title` | De bundel |
+| `site.core.bundle.body` | Alles van een dossier in een pdf: de afspraken, de antwoorden, de uitkomst, de handtekeningen en de documenten. In de volgorde waarin er bij een controle naar gevraagd wordt. Ook als je Kordis hebt opgezegd, kun je de bundel nog maken. |
+
+De grens en de afsluiting zijn `site.features.limit.*` en `site.end.*`.
 
 ---
 

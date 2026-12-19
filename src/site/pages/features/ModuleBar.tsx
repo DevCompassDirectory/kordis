@@ -1,35 +1,14 @@
-import { useEffect, useState } from "react";
 import { useText } from "~/core/i18n/useText";
 import { statusLabelKey } from "~/core/status/labels";
 import { cx, focusRing } from "~/core/ui";
 import { moduleTitleKey, siteModules } from "~/site/modules";
+import { useCurrentAnchor } from "~/site/useCurrentAnchor";
+
+const anchors = siteModules.map((module) => module.anchor);
 
 // The timeline of the product as a bar under the header (A02 3): the eight modules on one line, in
 // the order we build them, each a point in the form of its stage. It stays in view while scrolling
 // and marks the module you are reading. A point is a link to its block.
-
-/** The anchor of the module block in the middle of the screen, or null before any is. */
-function useCurrentModule(): string | null {
-  const [current, setCurrent] = useState<string | null>(null);
-  useEffect(() => {
-    if (typeof IntersectionObserver === "undefined") return;
-    const blocks = siteModules.map((module) => document.getElementById(module.anchor)).filter((node): node is HTMLElement => node !== null);
-    // Entries only report what changed, so keep the state of every block and take the first one in
-    // the order of the page that crosses the middle of the screen.
-    const inMiddle = new Map<string, boolean>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => inMiddle.set(entry.target.id, entry.isIntersecting));
-        const first = siteModules.find((module) => inMiddle.get(module.anchor));
-        if (first) setCurrent(first.anchor);
-      },
-      { rootMargin: "-45% 0px -50% 0px" },
-    );
-    blocks.forEach((block) => observer.observe(block));
-    return () => observer.disconnect();
-  }, []);
-  return current;
-}
 
 const points = {
   available: "border-interactive bg-interactive text-on-interactive",
@@ -40,7 +19,7 @@ const points = {
 
 export function ModuleBar() {
   const text = useText();
-  const current = useCurrentModule();
+  const current = useCurrentAnchor(anchors);
   return (
     <nav
       aria-label={text("site.features.legend")}

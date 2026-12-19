@@ -425,3 +425,16 @@ Voor de host en de maildienst doen we bij de stap een voorstel met een naam. Pas
 - **De opzet van 3.4** is niet tegen de huidige documentatie van Supabase gelegd. Stap 0.4 en 0.5 bewijzen hem. Werkt het anders, dan passen we alleen die twee stappen aan.
 - **De modules na de kern** zijn niet nagelopen. Dit document gaat over de site en de kern.
 - **De kosten van de diensten** hebben we niet opgezocht.
+
+### 3.20 Bij stap V.6
+
+| Onderwerp | Besluit |
+|---|---|
+| De teksten van de onderdelen | `site.core.<onderdeel>.title` en `.body` in TEKSTEN-SITE 4. De namen van de onderdelen zijn die van `site/anchors.ts`, de ankers veranderen niet meer |
+| De voorbeelden | paspoort, afspraken, project, dossier, uitkomst en buitenland tonen een voorbeeld uit de app. Uitvraag, inhuren, tekenen, ketens, documenten en bundel hebben een schets in `site/examples/CoreSketch.tsx`: vormen met een icoon, zonder woorden, met het label schets, nog niet in de app. Een schets wordt een voorbeeld als het paginadocument van groep D, E of F er is (A03 9.1) |
+| Bedragen | het voorbeeld met de afspraak en de tarieven staat op deze pagina, met het label voorbeeld en de uitleg ernaast (A03 8). Op Functies niet, zie 3.19 |
+| De opbouw | de opening, dan een raster met links de inhoudsopgave en rechts de twaalf onderdelen, dan de grens en de afsluiting. De onderdelen zijn geen `Section`: tekst en voorbeeld wisselen van kant, met een dunne lijn ertussen. Op een telefoon komt eerst de tekst en dan het voorbeeld |
+| De inhoudsopgave | breed blijft hij links in beeld en wijst hij het onderdeel aan dat je leest. Het stuk lijn tot daar kleurt mee. Kleiner dan 980 pixels staat hij er niet. `site/useCurrentAnchor.ts` doet dit voor de inhoudsopgave en voor de balk op Functies |
+| Een anker in een link | een onderdeel houdt ruimte vrij voor de kop van de site (`scroll-mt-24`) |
+| De tegels op Functies | een functie van Mensen en dossiers is een link naar zijn onderdeel hier |
+| `TermsSummary` vol | de prijs groot bovenaan met de eenheid en zonder btw, daaronder de rest als rijen met een label links en de waarde rechts: de toeslagen, Reisuren, Reiskosten, Verblijf, Maaltijden, Betaaltermijn, Annuleren en Overig. De korte weergave blijft een lijst van de prijs en de toeslagen. De teksten voor de waarden staan in TEKSTEN-APP-M1. Dit geldt ook voor de app |

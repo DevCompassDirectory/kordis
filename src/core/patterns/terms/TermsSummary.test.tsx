@@ -32,15 +32,22 @@ describe("TermsSummary", () => {
       />,
     );
     const content = normalise(container.textContent);
-    expect(content).toContain("€ 380,00 per dag van 10 uur, zonder btw");
-    expect(content).toContain("Nacht: 150 procent van de prijs");
-    expect(content).toContain("Weekend: € 5,00 per uur erbij");
-    expect(content).toContain("de eerste 60 minuten per dag voor eigen rekening");
-    expect(content).toContain("Reiskosten: € 0,23 per kilometer");
-    expect(content).toContain("Verblijf: Hotel");
-    expect(content).toContain("Maaltijden: Ontbijt, Avondeten");
-    expect(content).toContain("Betalen binnen 30 dagen");
-    expect(content).toContain("Binnen 7 dagen voor de klus de helft.");
+    const price = container.querySelector("[data-terms-price]")!;
+    expect(normalise(price.textContent)).toBe("Prijs€ 380,00per dag van 10 uurzonder btw");
+    const rows = [...container.querySelectorAll("dl > div")].map((row) => [
+      normalise(row.querySelector("dt")!.textContent),
+      normalise(row.querySelector("dd")!.textContent),
+    ]);
+    expect(rows).toEqual([
+      ["Nacht", "150 procent van de prijs"],
+      ["Weekend", "€ 5,00 per uur erbij"],
+      ["Reisuren", expect.stringContaining("De eerste 60 minuten per dag voor eigen rekening")],
+      ["Reiskosten", "€ 0,23 per kilometer"],
+      ["Verblijf", "Hotel"],
+      ["Maaltijden", "Ontbijt, Avondeten"],
+      ["Betaaltermijn", "Binnen 30 dagen"],
+      ["Annuleren", expect.stringContaining("Binnen 7 dagen voor de klus de helft.")],
+    ]);
     expect(content).toContain("Crew Bureau krijgt voor het bemiddelen € 2,00 per uur. Dat betaalt de opdrachtgever.");
     expect(content).toContain("Dit is jullie vaste afspraak Seizoen 2027, getekend op 02-11-2026.");
   });

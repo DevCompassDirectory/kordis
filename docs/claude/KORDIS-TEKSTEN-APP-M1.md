@@ -310,18 +310,25 @@ Dit formulier staat op F6, E12, E6, D2, F4 en F8. De velden zijn overal dezelfde
 | Sleutel | Tekst |
 |---|---|
 | `terms.summary.title` | De afspraken |
+De volle weergave van `TermsSummary` zet de prijs groot bovenaan en de rest in rijen met een label links: Toeslagen, Reisuren, Reiskosten, Verblijf, Maaltijden, Betaaltermijn en Annuleren. De regels `terms.summary.rate.*` en `terms.summary.surcharge.*` met `{kind}` zijn voor de korte weergave.
+
 | `terms.summary.rate.hour` | {amount} per uur, zonder btw |
 | `terms.summary.rate.day` | {amount} per dag van {hours} uur, zonder btw |
 | `terms.summary.rate.fixed` | {amount} voor de klus, zonder btw |
 | `terms.summary.surcharge.percent` | {kind}: {pct} procent van de prijs |
 | `terms.summary.surcharge.amount.hour` | {kind}: {amount} per uur erbij |
 | `terms.summary.surcharge.amount.day` | {kind}: {amount} per dag erbij |
-| `terms.summary.travelTime` | Reisuren: de eerste {minutes} minuten per dag voor eigen rekening, daarna {pct} procent van de prijs per uur |
-| `terms.summary.travelCost.perKm` | Reiskosten: {amount} per kilometer |
-| `terms.summary.travelCost.actual` | Reiskosten: de werkelijke kosten |
-| `terms.summary.lodging` | Verblijf: {kind} |
-| `terms.summary.meals` | Maaltijden: {list} |
-| `terms.summary.payment` | Betalen binnen {days} dagen |
+| `terms.summary.price.unit.hour` | per uur |
+| `terms.summary.price.unit.day` | per dag van {hours} uur |
+| `terms.summary.price.unit.fixed` | voor de klus |
+| `terms.summary.price.vat` | zonder btw |
+| `terms.summary.surcharge.value.percent` | {pct} procent van de prijs |
+| `terms.summary.surcharge.value.amount.hour` | {amount} per uur erbij |
+| `terms.summary.surcharge.value.amount.day` | {amount} per dag erbij |
+| `terms.summary.travelTime` | De eerste {minutes} minuten per dag voor eigen rekening, daarna {pct} procent van de prijs per uur |
+| `terms.summary.travelCost.perKm` | {amount} per kilometer |
+| `terms.summary.lodging` | Verblijf |
+| `terms.summary.payment` | Binnen {days} dagen |
 | `terms.summary.origin.standing` | Dit is jullie vaste afspraak {name}, getekend op {date}. |
 | `terms.summary.origin.deviates` | Voor deze klus wijkt dit af van jullie vaste afspraak. |
 | `terms.summary.referral` | {orgName} krijgt voor het bemiddelen {amount}. Dat betaalt {payer}. |

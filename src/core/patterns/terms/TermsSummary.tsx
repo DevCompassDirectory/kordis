@@ -36,52 +36,100 @@ function surchargeLines(terms: TermsValues, text: TextFunction): string[] {
   });
 }
 
+type Row = { label: string; value: ReactNode };
+
+/** The rows of the full view: a label on the left, the value on the right. */
+function detailRows(terms: TermsValues, text: TextFunction): Row[] {
+  const rows: Row[] = [];
+  for (const kind of surchargeKinds) {
+    const surcharge = terms.surcharges[kind];
+    const label = text(`terms.surcharge.${kind}`);
+    if (surcharge.kind === "percent") rows.push({ label, value: text("terms.summary.surcharge.value.percent", { pct: surcharge.pct }) });
+    if (surcharge.kind === "amount") {
+      rows.push({ label, value: text(`terms.summary.surcharge.value.amount.${surcharge.unit}`, { amount: formatMoney(surcharge.cents) }) });
+    }
+  }
+  if (terms.travelTimeOwnMinutes !== null && terms.travelTimePaidPct !== null) {
+    rows.push({
+      label: text("terms.travelTime.title"),
+      value: text("terms.summary.travelTime", { minutes: terms.travelTimeOwnMinutes, pct: terms.travelTimePaidPct }),
+    });
+  }
+  if (terms.travelCost.kind === "per_km") {
+    rows.push({ label: text("terms.travelCost.title"), value: text("terms.summary.travelCost.perKm", { amount: formatMoney(terms.travelCost.centsPerKm) }) });
+  }
+  if (terms.travelCost.kind === "actual") rows.push({ label: text("terms.travelCost.title"), value: text("terms.travelCost.actual") });
+  if (terms.lodging !== "none") rows.push({ label: text("terms.summary.lodging"), value: text(`terms.lodging.${terms.lodging}`) });
+  const meals = mealKinds.filter((meal) => terms.meals[meal]).map((meal) => text(`terms.meals.${meal}`));
+  if (meals.length > 0) rows.push({ label: text("terms.meals.title"), value: meals.join(", ") });
+  if (terms.paymentTermDays !== null) rows.push({ label: text("terms.payment.title"), value: text("terms.summary.payment", { days: terms.paymentTermDays }) });
+  for (const [title, value] of [
+    ["terms.cancellation.title", terms.cancellation],
+    ["terms.note.title", terms.note],
+  ] as const) {
+    if (value.trim() !== "") rows.push({ label: text(title), value: <span className="whitespace-pre-line">{value}</span> });
+  }
+  return rows;
+}
+
+/** The price, large, with its unit and that it is without btw (COMPONENTS 4.5). */
+function Price({ terms }: { terms: TermsValues }) {
+  const text = useText();
+  if (terms.rateCents === null) return null;
+  const unit =
+    terms.rateUnit === "day"
+      ? text("terms.summary.price.unit.day", { hours: terms.hoursPerDay ?? "" })
+      : text(`terms.summary.price.unit.${terms.rateUnit}`);
+  return (
+    <div data-terms-price="">
+      <p className="m-0 text-[13px] leading-5 text-text-muted">{text("terms.rate.title")}</p>
+      <p className="m-0 mt-0.5 flex flex-wrap items-baseline gap-x-2 tabular-nums">
+        <span className="text-[24px] leading-8 font-[650] tracking-[-0.01em]">{formatMoney(terms.rateCents)}</span>
+        <span className="text-[14px] text-text-secondary">{unit}</span>
+      </p>
+      <p className="m-0 text-[13px] leading-5 text-text-muted">{text("terms.summary.price.vat")}</p>
+    </div>
+  );
+}
+
 /**
  * The terms as both sides read them (COMPONENTS 4.6). There is no prop for who is looking, and no
  * masked amount: who may not see prices does not get this block. The notice for the legal limit
- * comes with step 1.x.
+ * comes with step 1.x. In full: the price large on top, then the rest as rows with a label. The
+ * headline is the price and the surcharges in one short list.
  */
 export function TermsSummary({ terms, origin, deviatesFromStanding = false, referral, density = "full" }: TermsSummaryProps) {
   const text = useText();
-  const lines: ReactNode[] = [];
-  const rate = rateLine(terms, text);
-  if (rate) lines.push(rate);
-  lines.push(...surchargeLines(terms, text));
 
-  if (density === "full") {
-    if (terms.travelTimeOwnMinutes !== null && terms.travelTimePaidPct !== null) {
-      lines.push(text("terms.summary.travelTime", { minutes: terms.travelTimeOwnMinutes, pct: terms.travelTimePaidPct }));
-    }
-    if (terms.travelCost.kind === "per_km") {
-      lines.push(text("terms.summary.travelCost.perKm", { amount: formatMoney(terms.travelCost.centsPerKm) }));
-    }
-    if (terms.travelCost.kind === "actual") lines.push(text("terms.summary.travelCost.actual"));
-    if (terms.lodging !== "none") lines.push(text("terms.summary.lodging", { kind: text(`terms.lodging.${terms.lodging}`) }));
-    const meals = mealKinds.filter((meal) => terms.meals[meal]).map((meal) => text(`terms.meals.${meal}`));
-    if (meals.length > 0) lines.push(text("terms.summary.meals", { list: meals.join(", ") }));
-    if (terms.paymentTermDays !== null) lines.push(text("terms.summary.payment", { days: terms.paymentTermDays }));
+  if (density === "headline") {
+    const lines = [rateLine(terms, text), ...surchargeLines(terms, text)].filter((line): line is string => line !== null);
+    return (
+      <section data-terms-summary="headline" className="flex flex-col gap-3">
+        <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[14px] leading-[22px] tabular-nums">
+          {lines.map((line, index) => (
+            <li key={index}>{line}</li>
+          ))}
+        </ul>
+      </section>
+    );
   }
 
-  const blocks = density === "full" ? ([
-    ["terms.cancellation.title", terms.cancellation],
-    ["terms.note.title", terms.note],
-  ] as const).filter(([, value]) => value.trim() !== "") : [];
-
+  const rows = detailRows(terms, text);
   return (
-    <section data-terms-summary={density} className="flex flex-col gap-3">
-      {density === "full" && <h3 className="m-0 text-[15px] leading-[22px] font-medium">{text("terms.summary.title")}</h3>}
-      <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[14px] leading-[22px] tabular-nums">
-        {lines.map((line, index) => (
-          <li key={index}>{line}</li>
-        ))}
-      </ul>
-      {blocks.map(([title, value]) => (
-        <div key={title}>
-          <h4 className="m-0 text-[13px] leading-5 font-medium">{text(title)}</h4>
-          <p className="m-0 text-[14px] leading-[22px] whitespace-pre-line text-text-secondary">{value}</p>
-        </div>
-      ))}
-      {density === "full" && referral && (
+    <section data-terms-summary="full" className="flex flex-col gap-4">
+      <h3 className="m-0 text-[15px] leading-[22px] font-medium">{text("terms.summary.title")}</h3>
+      <Price terms={terms} />
+      {rows.length > 0 && (
+        <dl className="m-0 divide-y divide-border-subtle border-y border-border-subtle text-[14px] leading-[21px]">
+          {rows.map((row, index) => (
+            <div key={index} className="grid grid-cols-[minmax(88px,34%)_1fr] gap-3 py-2.5">
+              <dt className="text-text-muted">{row.label}</dt>
+              <dd className="m-0 tabular-nums">{row.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {referral && (
         <p className="m-0 text-[13px] leading-5 text-text-secondary">
           {text("terms.summary.referral", {
             orgName: referral.orgName,
@@ -95,14 +143,12 @@ export function TermsSummary({ terms, origin, deviatesFromStanding = false, refe
           })}
         </p>
       )}
-      {density === "full" && origin?.kind === "standing_agreement" && (
+      {origin?.kind === "standing_agreement" && (
         <p className="m-0 text-[13px] leading-5 text-text-muted">
           {text("terms.summary.origin.standing", { name: origin.name, date: formatDay(origin.signedAt) })}
         </p>
       )}
-      {density === "full" && deviatesFromStanding && (
-        <p className="m-0 text-[13px] leading-5 text-text-muted">{text("terms.summary.origin.deviates")}</p>
-      )}
+      {deviatesFromStanding && <p className="m-0 text-[13px] leading-5 text-text-muted">{text("terms.summary.origin.deviates")}</p>}
     </section>
   );
 }

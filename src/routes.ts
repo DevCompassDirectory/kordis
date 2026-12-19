@@ -11,6 +11,7 @@ const devOnly =
 export default [
   index("site/pages/HomePage.tsx"),
   route(routePath("features"), "site/pages/FeaturesPage.tsx"),
+  route(routePath("featuresPeople"), "site/pages/CorePage.tsx"),
   route(routePath("start"), "modules/start/pages/StartPage.tsx"),
   ...devOnly,
 ] satisfies RouteConfig;
