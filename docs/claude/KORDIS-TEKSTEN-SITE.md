@@ -666,9 +666,14 @@ De termijn staat bij Contact, in `site.contact.term`. Deze zinnen gebruiken hem 
 | `site.workers.same.body` | Hetzelfde dossier, dezelfde uitkomst, dezelfde afspraken. Er staat niets over jou in wat jij niet kunt lezen. Dat dossier is er ook voor jou: het laat zien dat je als ondernemer werkt. |
 | `site.workers.why.title` | Wat er van je gevraagd wordt, en waarom |
 | `site.workers.why.body` | Bij elk certificaat en elk document staat waarom het gevraagd wordt en door wie. |
-| `site.workers.crew` | Huur je zelf mensen in? Lees dan Met een eigen ploeg. |
+| `site.workers.crew` | Huur je zelf mensen in? |
+| `site.workers.crew.link` | Lees dan Met een eigen ploeg. |
 | `site.workers.end.title` | Nu alleen op uitnodiging |
 | `site.workers.end.body` | Tijdens de pilot maak je een account via een uitnodiging van een opdrachtgever die meedoet. Wil je weten wanneer het open gaat, meld je dan aan. |
+| `site.workers.end.open.title` | Maak je paspoort aan |
+| `site.workers.end.open.body` | Een keer invullen, en bij elke opdrachtgever gebruiken. Het kost niets. |
+
+Tijdens de pilot staan `site.workers.end.title` en `.body` onderaan, daarna de twee met `open` (ARCHITECTUUR 3.24).
 
 ---
 
@@ -687,7 +692,10 @@ De termijn staat bij Contact, in `site.contact.term`. Deze zinnen gebruiken hem 
 | `site.crew.price.title` | Waarom de prijs zichtbaar is |
 | `site.crew.price.body` | Het bedrijf bovenaan is degene bij wie een controle begint. Daarom ziet het wat er in de keten wordt betaald. Dat zeggen we liever vooraf dan achteraf. |
 | `site.crew.cost.title` | Wat het kost |
-| `site.crew.cost.body` | De eerste tien dossiers zijn gratis. Daarna € 39,50 per maand. Aanzetten doe je zelf, in Instellingen. Tijdens de pilot kost het niets. |
+| `site.crew.cost.body` | De eerste tien dossiers zijn gratis. Daarna {price} per maand. Aanzetten doe je zelf, in Instellingen. |
+| `site.crew.cost.pilot` | Tijdens de pilot kost het niets. |
+
+`{price}` is de prijs van de kern uit `site/pricing.ts`, dezelfde als op Prijzen. De zin over de pilot valt weg na de pilot (A13 5).
 
 ---
 

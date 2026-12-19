@@ -94,3 +94,17 @@ export const exampleTerms: TermsValues = {
   paymentTermDays: 30,
   note: "",
 };
+
+/** One person in each of the three stands, for Per persoon een stand en een knop (A11 3). */
+export const examplePersonSteps: Array<{ person: PartyRef; waitingOn: string; step: PersonStep }> = [
+  { person: { name: "Mark de Vries", orgName: "De Vries Rigging" }, waitingOn: "Mark", step: "waiting_worker" },
+  { person: { name: "Sanne Jacobs", orgName: "Jacobs Hoogtewerk" }, waitingOn: "Sanne", step: "you_complete" },
+  { person: { name: "Lotte Bakker", orgName: "Bakker Logistiek" }, waitingOn: "Lotte", step: "complete" },
+];
+
+/** What a client asks, and why: a certificate with the client and the role (A12 3, blok 7). */
+export const exampleRequired: DeadlineRowProps[] = [
+  { kind: "certificate", title: "Rigging niveau 2", held: true, date: "2028-02-01", requiredFor: { orgName: "Podiumbouw Noord", roles: ["Rigger"] } },
+  { kind: "certificate", title: "VCA Basis", held: true, date: "2029-03-01", requiredFor: { orgName: "Podiumbouw Noord", roles: ["Rigger", "Stagehand"] } },
+  { kind: "insurance", title: "Beroepsaansprakelijkheid", held: true, date: null, requiredFor: { orgName: "Podiumbouw Noord", roles: ["Rigger"] } },
+];

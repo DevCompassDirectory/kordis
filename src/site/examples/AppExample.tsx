@@ -10,8 +10,10 @@ import {
   exampleFrames,
   exampleNow,
   examplePassport,
+  examplePersonSteps,
   exampleProject,
   exampleQuestion,
+  exampleRequired,
   exampleRoles,
   exampleSource,
   exampleTerms,
@@ -23,7 +25,16 @@ import {
  * The examples that exist. Inquiry, chain and signing join when their patterns are built
  * (COMPONENTS 9: ChainLink and DocumentRow come later).
  */
-export type AppExampleName = "project-people" | "question" | "outcomes" | "passport" | "terms" | "foreign";
+export type AppExampleName =
+  | "project-people"
+  | "person-steps"
+  | "question"
+  | "outcomes"
+  | "passport"
+  | "required"
+  | "terms"
+  | "terms-headline"
+  | "foreign";
 
 export interface AppExampleProps {
   name: AppExampleName;
@@ -94,6 +105,16 @@ function Body({ name, animate }: { name: AppExampleName; animate: boolean }): Re
   switch (name) {
     case "project-people":
       return <ProjectPeople animate={animate} />;
+    case "person-steps":
+      return (
+        <div className="[&_[data-list]]:rounded-none [&_[data-list]]:border-0">
+          <List columns={["minmax(0,1fr)", "auto"]}>
+            {examplePersonSteps.map((row) => (
+              <PersonStepRow key={row.person.name} person={row.person} waitingOn={row.waitingOn} step={row.step} />
+            ))}
+          </List>
+        </div>
+      );
     case "question":
       return <Question />;
     case "outcomes":
@@ -117,6 +138,14 @@ function Body({ name, animate }: { name: AppExampleName; animate: boolean }): Re
           ))}
         </div>
       );
+    case "required":
+      return (
+        <div className="px-[18px] py-1">
+          {exampleRequired.map((row) => (
+            <DeadlineRow key={row.title} {...row} now={exampleNow} />
+          ))}
+        </div>
+      );
     case "foreign":
       return (
         <div className="px-[18px] py-1">
@@ -129,6 +158,12 @@ function Body({ name, animate }: { name: AppExampleName; animate: boolean }): Re
       return (
         <div className="p-[18px]">
           <TermsSummary terms={exampleTerms} origin={{ kind: "standing_agreement", name: "Seizoen 2027", signedAt: "2027-03-02" }} />
+        </div>
+      );
+    case "terms-headline":
+      return (
+        <div className="p-[18px]">
+          <TermsSummary terms={exampleTerms} density="headline" />
         </div>
       );
   }

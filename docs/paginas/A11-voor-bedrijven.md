@@ -4,7 +4,7 @@
 |---|---|
 | Route | `/voor-bedrijven` |
 | Voor wie | een eigenaar of planner van een bedrijf dat zzp'ers inhuurt: productie, AV, podiumbouw, tenten, verhuur, een locatie |
-| Fase | V. Nieuw |
+| Fase | V. Gebouwd op 19-12 in stap V.10, wacht op nakijken |
 | Flows | SI-2, KE-1 |
 
 ## 1. Functie

@@ -4,7 +4,7 @@
 |---|---|
 | Route | `/eigen-ploeg`. In het menu: Met een eigen ploeg. Besloten op 19-12 |
 | Voor wie | een zzp'er die mensen meebrengt op een klus, of die zelf opdrachten aanneemt en anderen inhuurt |
-| Fase | V. Nieuw |
+| Fase | V. Gebouwd op 19-12 in stap V.10, wacht op nakijken |
 | Flows | SI-2, KE-11 |
 
 ## 1. Functie

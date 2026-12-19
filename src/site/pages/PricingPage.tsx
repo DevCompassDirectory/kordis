@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { useState } from "react";
 import { href } from "~/core/routing/paths";
 import { useText } from "~/core/i18n/useText";
@@ -109,6 +110,7 @@ export default function PricingPage({
             text("site.pricing.vat"),
           ]}
           items={lines(text("site.pricing.crew.list"))}
+          more={<Link to={href("ownCrew")}>{text("site.nav.audience.crew")}</Link>}
           action={action("zzp", "pricing-crew")}
         />
       </Section>

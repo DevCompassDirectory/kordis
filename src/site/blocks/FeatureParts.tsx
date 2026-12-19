@@ -14,14 +14,26 @@ export type FeaturePartItem = Omit<FeaturePartProps, "index">;
 export function FeatureParts({
   parts,
   tocLabel = "site.core.toc",
+  toc = true,
 }: {
   parts: FeaturePartItem[];
   tocLabel?: TextKey;
+  /** Without contents for a short page, as the pages per audience (A11 to A13). */
+  toc?: boolean;
 }) {
   const text = useText();
   const anchors = parts.map((part) => part.anchor);
   const current = useCurrentAnchor(anchors);
   const index = current ? anchors.indexOf(current) : -1;
+  if (!toc) {
+    return (
+      <div data-parts="" className="mx-auto max-w-[1120px] px-6 pt-6 pb-10">
+        {parts.map((part, position) => (
+          <FeaturePart key={part.anchor} {...part} index={position} />
+        ))}
+      </div>
+    );
+  }
   return (
     <div className="mx-auto grid max-w-[1240px] gap-14 px-6 pt-6 pb-10 lg:grid-cols-[200px_1fr]">
       <nav

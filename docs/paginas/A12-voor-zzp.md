@@ -4,7 +4,7 @@
 |---|---|
 | Route | `/voor-zzp` |
 | Voor wie | een zzp'er in de sector, vaak iemand die net een uitnodiging van een opdrachtgever kreeg en wil weten wat Kordis is |
-| Fase | V. Nieuw |
+| Fase | V. Gebouwd op 19-12 in stap V.10, wacht op nakijken |
 | Flows | SI-2, KE-2 |
 
 ## 1. Functie

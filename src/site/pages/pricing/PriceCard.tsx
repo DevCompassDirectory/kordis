@@ -11,6 +11,8 @@ export interface PriceCardProps {
   /** What is in it, one line each. */
   items: string[];
   action: ReactNode;
+  /** A link under the list, as to the page of the audience (A13 2). */
+  more?: ReactNode;
   /** The card of the company has a border in the brand colour. It is a mark, not advice. */
   marked?: boolean;
 }
@@ -23,6 +25,7 @@ export function PriceCard({
   notes,
   items,
   action,
+  more,
   marked = false,
 }: PriceCardProps) {
   return (
@@ -60,6 +63,7 @@ export function PriceCard({
           </li>
         ))}
       </ul>
+      {more && <p className="m-0 mt-5 text-[15px] leading-[22px] font-medium">{more}</p>}
       <div className="mt-7 [&_a]:w-full">{action}</div>
     </article>
   );
