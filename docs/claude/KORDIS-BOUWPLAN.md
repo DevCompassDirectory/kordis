@@ -70,7 +70,7 @@ Geen van deze keuzes breekt code. De dienst zit achter een eigen bestand en is t
 
 | Onderdeel | Ons voorstel | Stap |
 |---|---|---|
-| Waar de site en de app draaien | een statische host met een preview per tak | F.4 |
+| Waar de site en de app draaien | Vercel, met een voorbeeld per tak (ARCHITECTUUR 3.14) | F.4 |
 | Mail vanuit de app | een transactionele maildienst met servers in Europa, op een eigen afzenderdomein | V.9 |
 | De nieuwsbrief | dezelfde maildienst | V.15 |
 | Fouten opvangen | Sentry met opslag in Europa, alleen in de app, zonder persoonsgegevens | 0.3 |

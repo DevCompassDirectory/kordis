@@ -354,7 +354,7 @@ Je doet mee aan de besloten pilot van Kordis.
 
 **In te vullen bij het bouwen**
 
-1. De host, de maildienst en de foutendienst, met waar ze gegevens bewaren. In de privacyverklaring en de verwerkersovereenkomst.
+1. De host, de maildienst en de foutendienst, met waar ze gegevens bewaren. In de privacyverklaring en de verwerkersovereenkomst. De host is Vercel (ARCHITECTUUR 3.14).
 2. Of er gegevens buiten Europa komen.
 3. De namen en termijnen van de cookies van Matomo.
 4. De datum van livegang bij elke tekst.

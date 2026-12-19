@@ -1,6 +1,7 @@
-// Serves the built site the way the host will (BOUWPLAN 2, keuze 2): a prerendered page if it
-// exists, otherwise the fallback that loads the app. Only for looking at a build locally.
-import { createReadStream, existsSync, statSync } from "node:fs";
+// Serves the built site the way Vercel does (ARCHITECTUUR 3.14): a file or a prerendered page
+// if it exists, otherwise the fallback that loads the app, with the headers from vercel.json.
+// Only for looking at a build locally.
+import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize, sep } from "node:path";
 
@@ -18,6 +19,19 @@ const types = {
   ".ico": "image/x-icon",
 };
 
+// The headers from vercel.json. A source is "/(.*)" or "/folder/(.*)", or an exact path.
+const config = JSON.parse(readFileSync(join(process.cwd(), "vercel.json"), "utf8"));
+
+function headersFor(urlPath) {
+  const headers = {};
+  for (const rule of config.headers ?? []) {
+    const prefix = rule.source.endsWith("(.*)") ? rule.source.slice(0, -4) : null;
+    const matches = prefix === null ? urlPath === rule.source : urlPath.startsWith(prefix);
+    if (matches) for (const { key, value } of rule.headers) headers[key] = value;
+  }
+  return headers;
+}
+
 function resolve(urlPath) {
   const path = normalize(join(root, decodeURIComponent(urlPath)));
   if (path !== root && !path.startsWith(root + sep)) return null;
@@ -25,15 +39,16 @@ function resolve(urlPath) {
   const page = join(path, "index.html");
   if (existsSync(page)) return page;
   const fallback = join(root, "__spa-fallback.html");
-  return existsSync(fallback) ? fallback : join(root, "index.html");
+  return existsSync(fallback) ? fallback : null;
 }
 
 createServer((req, res) => {
-  const file = resolve(new URL(req.url ?? "/", "http://localhost").pathname);
+  const urlPath = new URL(req.url ?? "/", "http://localhost").pathname;
+  const file = resolve(urlPath);
   if (!file || !existsSync(file)) {
     res.writeHead(404).end();
     return;
   }
-  res.writeHead(200, { "content-type": types[extname(file)] ?? "application/octet-stream" });
+  res.writeHead(200, { ...headersFor(urlPath), "content-type": types[extname(file)] ?? "application/octet-stream" });
   createReadStream(file).pipe(res);
 }).listen(port, () => console.log(`build/client on http://localhost:${port}`));

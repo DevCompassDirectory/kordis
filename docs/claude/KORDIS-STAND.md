@@ -12,8 +12,9 @@ Dit document zegt waar we staan, wat er is besloten en wat de volgende stappen z
 |---|---|
 | F.1 | gebouwd, nagekeken en gecommit op 19-12 (`de0d706`). `npm run check` is groen (18 tests). `/` is vooraf gebouwd, `/start` laadt via `__spa-fallback.html`, allebei geopend in de browser. De versies en keuzes staan in ARCHITECTUUR 3.11 |
 | F.2 | gebouwd, nagekeken en gecommit op 19-12 (`8342f4d`). `npm run check` is groen (134 tests, 147 tekstsleutels). De keuzes staan in ARCHITECTUUR 3.12. Gepusht naar GitHub, `DevCompassDirectory/kordis` |
-| F.3 | gebouwd op 19-12. De migraties 0001 tot en met 0006 staan in het project `kordis` in Frankfurt. De controlequery geeft 64 en 0. `npm run db:test` geeft 206 goed, de tegenproef 9 fout. De typen staan in `core/data/database.types.ts` en de enums kloppen ermee. `npm run check` is groen (148 tests). Wacht op nakijken. De keuzes staan in ARCHITECTUUR 3.13 |
-| Volgende | F.4: de host, een voorbeeld per tak, de terugval op de app |
+| F.3 | gebouwd op 19-12. De migraties 0001 tot en met 0006 staan in het project `kordis` in Frankfurt. De controlequery geeft 64 en 0. `npm run db:test` geeft 206 goed, de tegenproef 9 fout. De typen staan in `core/data/database.types.ts` en de enums kloppen ermee. `npm run check` is groen (148 tests). gecommit op 19-12 (`0601253`). De keuzes staan in ARCHITECTUUR 3.13 |
+| F.4 | gebouwd op 19-12: `vercel.json` en `scripts/serve.mjs`. Lokaal geven `/` Home en `/start` de app, met de headers. Wacht op het project in Vercel en de controle op het voorbeeld. De keuzes staan in ARCHITECTUUR 3.14 |
+| Volgende | V.1: de primitives van de site |
 
 ## 1. Waar we staan
 

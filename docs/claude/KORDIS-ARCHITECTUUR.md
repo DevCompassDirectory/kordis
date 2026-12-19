@@ -218,6 +218,18 @@ Nog open, voor de stap die het nodig heeft: in TEKSTEN-APP-M0 heeft de kolom Wat
 | `.env.example` | alleen de namen `VITE_SUPABASE_URL` en `VITE_SUPABASE_PUBLISHABLE_KEY`. De waarden staan in `.env.local`, dat niet in git komt |
 | `docs/sql/` | blijft als archief van de voorbereiding. De bron is vanaf F.3 `supabase/migrations/` |
 
+### 3.14 Bij stap F.4
+
+| Onderwerp | Besluit |
+|---|---|
+| De host | Vercel, op het betaalde account dat er al is. `main` gaat live, elke andere tak krijgt een voorbeeld. Cloudflare viel af: daar geeft de terugval altijd `index.html`, en dat is bij ons Home |
+| Instellingen | in `vercel.json`: geen framework van Vercel (de app heeft geen server), `npm ci`, de build `npm run build`, de map `build/client`. Node 26 komt uit `engines` in `package.json` |
+| De terugval op de app | een rewrite van `/(.*)` naar `/__spa-fallback.html`. Een bestand dat bestaat gaat bij Vercel voor een rewrite. Een adres dat niemand kent, opent de app; die toont vanaf stap 0.3 zelf dat het adres niet bestaat |
+| Headers | in `vercel.json`, voor elke pagina `nosniff`, `strict-origin-when-cross-origin`, `X-Frame-Options: DENY` en `frame-ancestors 'none'`. `/assets/*` een jaar bewaren, want die namen veranderen bij elke build. Een volledige Content-Security-Policy komt als bekend is welke diensten erbij komen (V.9, 0.3) |
+| De laptop | `scripts/serve.mjs` leest de headers uit `vercel.json` en valt op dezelfde manier terug |
+| Voorbeelden | Vercel zet zelf `noindex` op een voorbeeld. De Vercel Toolbar staat uit: die laadt een script, en een schone browser mag niets anders laten zien dan de cookiepagina noemt |
+| Het domein | nog niet gekozen. Tot dan draait alles op een adres van `vercel.app` |
+
 ---
 
 ## 4. De aanvulling op de database
@@ -313,7 +325,7 @@ Geen van deze punten is een keuze over de bouw. Het zijn handelingen, met de sta
 |---|---|
 | Een leeg repo op GitHub | F.1 |
 | Een project in Supabase, in Frankfurt | F.3 |
-| Een account bij een host, en het domein | F.4 |
+| Een account bij een host, en het domein | F.4. De host is Vercel (3.14). Het domein staat nog open |
 | Een account bij een maildienst, en de instellingen van het domein voor mail | V.9 |
 | Kordis als handelsnaam bij de KvK | voor de site live gaat |
 | Het bedrag van het rechtsvermoeden nakijken in de Staatscourant | voor de site live gaat |
