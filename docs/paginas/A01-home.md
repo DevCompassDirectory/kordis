@@ -4,7 +4,7 @@
 |---|---|
 | Route | `/` |
 | Voor wie | iemand die Kordis nog niet kent, vaak via een doorgestuurde link |
-| Fase | V. Gebouwd op 13-12, moet worden aangepast |
+| Fase | V. Opnieuw gebouwd op 19-12 in stap V.4, wacht op nakijken |
 | Flows | SI-1, KE-1 |
 
 ## 1. Functie

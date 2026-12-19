@@ -126,8 +126,10 @@ Elke tekst heeft een sleutel. De sleutel is de plek in het vertaalbestand: `site
 | `site.home.problem.title` | De afspraken kloppen meestal wel. Ze staan alleen nergens. |
 | `site.home.problem.1.title` | Er wordt weer gecontroleerd |
 | `site.home.problem.1.body` | Sinds 1 januari 2025 controleert de Belastingdienst weer of een zzp'er echt als zelfstandige werkt. |
+| `site.home.problem.1.source` | Belastingdienst, Arbeidsrelaties en handhaving. Nagekeken op 19-12-2026. |
 | `site.home.problem.2.title` | Het gaat om wat je kunt laten zien |
 | `site.home.problem.2.body` | Bij een controle telt wat er is afgesproken en hoe er in de praktijk is gewerkt. |
+| `site.home.problem.2.source` | Belastingdienst, Wanneer is sprake van loondienst. Nagekeken op 19-12-2026. |
 | `site.home.problem.3.title` | Een telefoontje is geen dossier |
 | `site.home.problem.3.body` | De prijs, de taak en de vrijheid om het werk zelf in te delen zijn afgesproken. Maar als iemand ernaar vraagt, is er geen map. |
 | `site.home.problem.3.source` | Uit de praktijk van de sector. |
@@ -166,7 +168,7 @@ Elke tekst heeft een sleutel. De sleutel is de plek in het vertaalbestand: `site
 | `site.home.more.chain.title` | Ketens |
 | `site.home.more.chain.body` | Wie mensen meebrengt, is hun opdrachtgever. Elke schakel heeft zijn eigen dossier. |
 | `site.home.more.documents.title` | Documenten laten tekenen |
-| `site.home.more.documents.body` | Een veiligheidsinstructie voor iedereen op het project, ook voor wie later komt. |
+| `site.home.more.documents.body` | Een instructie of huisreglement voor iedereen op het project, ook voor wie later komt. |
 | `site.home.road.kicker` | Waar Kordis naartoe gaat |
 | `site.home.road.title` | Een plek voor het hele evenement |
 | `site.home.road.lead` | We beginnen bij mensen en dossiers. Daarna komt de planning, en stap voor stap de rest. Wat er nog niet is, staat hier duidelijk gemerkt. |
@@ -211,7 +213,10 @@ De korte regels van de modules die later komen staan in hoofdstuk 3 en worden op
 
 ### Mensen en dossiers
 
-`site.modules.core.body`: Van kennismaken tot een getekend dossier per persoon.
+| Sleutel | Tekst |
+|---|---|
+| `site.modules.core.title` | Mensen en dossiers |
+| `site.modules.core.body` | Van kennismaken tot een getekend dossier per persoon. |
 
 | Functie | Tekst |
 |---|---|
@@ -230,7 +235,10 @@ De korte regels van de modules die later komen staan in hoofdstuk 3 en worden op
 
 ### Planning
 
-`site.modules.planning.body`: Van een project met rollen naar een bezette planning per dag.
+| Sleutel | Tekst |
+|---|---|
+| `site.modules.planning.title` | Planning |
+| `site.modules.planning.body` | Van een project met rollen naar een bezette planning per dag. |
 
 | Functie | Tekst |
 |---|---|
@@ -247,7 +255,24 @@ De korte regels van de modules die later komen staan in hoofdstuk 3 en worden op
 
 ### De modules die later komen
 
-| Module | `site.modules.<naam>.body` | Functies |
+| Sleutel | Tekst |
+|---|---|
+| `site.modules.hours.title` | Uren en facturatie |
+| `site.modules.hours.body` | Uren invullen en akkoord geven, met een conceptfactuur uit de uren en de afspraak. |
+| `site.modules.materials.title` | Materiaal |
+| `site.modules.materials.body` | Voorraad, keuringen met een vervaldatum, uitgifte en inname. |
+| `site.modules.event.title` | Evenement |
+| `site.modules.event.body` | Leveranciers, op- en afbouw met tijdslots, callsheets, verblijf en maaltijden. |
+| `site.modules.accreditation.title` | Accreditatie |
+| `site.modules.accreditation.body` | Wie werkt, is al geaccrediteerd. Partijen melden hun mensen aan, en je scant aan de poort. |
+| `site.modules.ticketing.title` | Ticketing |
+| `site.modules.ticketing.body` | Je ticketaanbieder koppelen, kaarten scannen bij de ingang en de opkomst volgen. |
+| `site.modules.rental.title` | Verhuur en offertes |
+| `site.modules.rental.body` | Van aanvraag tot offerte, met de beschikbaarheid per artikel. |
+
+De functies per module, voor de tijdlijn (A2):
+
+| Module | Korte regel | Functies |
 |---|---|---|
 | Uren en facturatie | Uren invullen en akkoord geven, met een conceptfactuur uit de uren en de afspraak. | Uren invullen en akkoord geven. Een conceptfactuur. Toeslagen. Uren van eigen personeel en crew. Rapportages. |
 | Materiaal | Voorraad, keuringen met een vervaldatum, uitgifte en inname. | Voorraad. Keuringen en certificaten. Uitgifte en inname. Onderhoud. |
@@ -278,7 +303,7 @@ De korte regels van de modules die later komen staan in hoofdstuk 3 en worden op
 | `tekenen` | Vastleggen en tekenen | Je legt het dossier vast. Daarna is het niet meer te wijzigen, ook niet door ons. De zzp'er krijgt de opdrachtbevestiging en tekent via een link. Bij elke handtekening hoort een bewijsblad: wie, wanneer, en welk document. |
 | `buitenland` | Buitenland | Voor zes landen zegt Kordis per klus wat er geregeld moet zijn, door wie en voor wanneer, met de bron erbij. Waar de regels te veel van de situatie afhangen, zeggen we dat eerlijk: dan staat er dat je het zelf nagaat, en bij welke instantie. |
 | `ketens` | Ketens | Brengt een zzp'er zijn eigen mensen mee, dan is hij hun opdrachtgever. Elke schakel heeft zijn eigen afspraken en zijn eigen dossier. Jij ziet wie er via hem op je project staan, in welke rol en voor welke prijs, en of er een vereist certificaat ontbreekt. Hun dossier en hun paspoort zie je niet. |
-| `documenten` | Documenten laten tekenen | Een veiligheidsinstructie of een huisregel die iedereen op het project moet tekenen: je voegt hem een keer toe. Wie later bij het project komt, krijgt hem ook. Je ziet wie al heeft getekend. |
+| `documenten` | Documenten laten tekenen | Een instructie of een huisregel die iedereen op het project moet tekenen: je voegt hem een keer toe. Wie later bij het project komt, krijgt hem ook. Je ziet wie al heeft getekend. |
 | `bundel` | De bundel | Alles van een dossier in een pdf: de afspraken, de antwoorden, de uitkomst, de handtekeningen en de documenten. In de volgorde waarin er bij een controle naar gevraagd wordt. Ook als je Kordis hebt opgezegd, kun je de bundel nog maken. |
 
 De grens en de afsluiting zijn `site.features.limit.*` en `site.home.end.*`.
@@ -518,7 +543,7 @@ De termijn van vijf werkdagen staat op een plek: `site.contact.term`, met de tek
 
 ## 12. Na te lopen voor de site live gaat
 
-1. **De drie feiten op Home.** De eerste twee missen een bron en een controledatum. De datum 1 januari 2025 en de formulering leggen we naast de site van de Belastingdienst op de dag dat de pagina wordt gebouwd.
+1. **De drie feiten op Home.** Nagekeken op 19-12-2026 bij de bouw van Home: de handhaving is per 1 januari 2025 weer begonnen, en de beoordeling hangt af van hoe er in de praktijk wordt gewerkt. De bronnen staan bij de sleutels. Open: de Belastingdienst controleerde ook tijdens het moratorium, maar legde toen in de regel geen naheffing op. "Handhaaft weer" is preciezer dan "controleert weer". Pascal beslist.
 2. **Waar de vragen vandaan komen.** De zin over de Hoge Raad leggen we naast DOSSIER en de bronnenlijst.
 3. **Het rechtsvermoeden.** De uitleg is zonder bedrag geschreven. Of de regel al geldt en hoe hij precies luidt, lopen we na voor livegang. Tot dan staat de vraag er zonder bedrag.
 4. **De uitwegen bij Twijfel** in het antwoord moeten letterlijk die uit DOSSIER zijn.

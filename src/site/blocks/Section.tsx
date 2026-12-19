@@ -100,6 +100,19 @@ function QuietTitle({ title }: { title: string }) {
   );
 }
 
+/** The amount in the sentence of Een zin, in the brand colour (DESIGN-SITE 4). */
+function AmountTitle({ title }: { title: string }) {
+  const match = /€\s?[\d.,]+/.exec(title);
+  if (!match) return <>{title}</>;
+  return (
+    <>
+      {title.slice(0, match.index)}
+      <span className="text-interactive">{match[0]}</span>
+      {title.slice(match.index + match[0].length)}
+    </>
+  );
+}
+
 /**
  * A block of the site (COMPONENTS 7.2, DESIGN-SITE 4). The build decides the layout and the
  * background; the content is the page's. Every block but the opening appears on scrolling.
@@ -112,6 +125,27 @@ export function Section(props: SectionProps) {
   let inner: ReactNode;
   switch (layout) {
     case "hero":
+      // On a phone the example comes right after the title, so it is in view without scrolling (A01
+      // 8). From 820 pixels it stands on the right, next to the whole text.
+      inner = (
+        <div className={cx(wrap, "grid items-center gap-x-14 gap-y-9 md:grid-cols-[1.02fr_1fr] md:grid-rows-[auto_auto]")}>
+          <div className="min-w-0 md:self-end">
+            {eyebrow && <p className={kicker}>{eyebrow}</p>}
+            <h1 className={h1}>{title}</h1>
+          </div>
+          {media && (
+            <div data-hero-media="" className="min-w-0 md:col-start-2 md:row-span-2 md:row-start-1">
+              {media}
+            </div>
+          )}
+          <div className="min-w-0 md:-mt-9 md:self-start">
+            {lead && <div className={cx(leadText, "mt-0 max-w-[33em] text-[19px] md:mt-[22px]")}>{lead}</div>}
+            {actions && <div className="mt-[30px] flex flex-wrap gap-3">{actions}</div>}
+            {children}
+          </div>
+        </div>
+      );
+      break;
     case "split":
     case "split-reverse":
       inner = (
@@ -138,7 +172,9 @@ export function Section(props: SectionProps) {
     case "statement":
       inner = (
         <div className={cx(wrap, "text-center")}>
-          <h2 className={h2}>{title}</h2>
+          <h2 className={h2}>
+            <AmountTitle title={title} />
+          </h2>
           {lead && <div className={cx(leadText, "mx-auto max-w-[36em] text-[17px]")}>{lead}</div>}
           {actions && <div className="mt-[22px] flex flex-wrap justify-center gap-3">{actions}</div>}
           {children}
@@ -180,7 +216,7 @@ export function Section(props: SectionProps) {
       break;
     case "person":
       inner = (
-        <div className="mx-auto grid max-w-[900px] items-center gap-11 px-6 sm:grid-cols-[200px_1fr]">
+        <div className={cx("mx-auto grid max-w-[900px] items-center gap-11 px-6", Boolean(media) && "sm:grid-cols-[200px_1fr]")}>
           {media && <div className="max-w-[160px] sm:max-w-none">{media}</div>}
           <div>
             {eyebrow && <p className={kicker}>{eyebrow}</p>}
@@ -192,11 +228,28 @@ export function Section(props: SectionProps) {
       );
       break;
     case "band":
+      // A band with facts under it starts on the left; a band with only a title, a line and an action
+      // is the closing of a page, in the middle.
+      inner = children ? (
+        <div className={wrap}>
+          <div className="max-w-[42em]">
+            <Head {...props} />
+          </div>
+          {children}
+        </div>
+      ) : (
+        <div className={cx(wrap, "text-center")}>
+          <div className="mx-auto max-w-[36em] [&>div:last-child]:justify-center">
+            <Head {...props} />
+          </div>
+        </div>
+      );
+      break;
     case "timeline":
     case "roadmap":
       inner = (
         <div className={wrap}>
-          <div className={cx(layout === "band" ? "max-w-[20em]" : "max-w-[42em]", layout !== "band" && "mb-12")}>
+          <div className="mb-12 max-w-[42em]">
             <Head {...props} />
           </div>
           {children}

@@ -2,7 +2,7 @@ import { type ReactNode, type RefObject, useEffect, useRef, useState } from "rea
 import { formatDay } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { DeadlineRow, OutcomeSummary, PersonStepRow, QuestionCard, TermsSummary } from "~/core/patterns";
-import { List, ListGroup } from "~/core/ui";
+import { List, ListGroup, cx } from "~/core/ui";
 import { useInView, useReducedMotion } from "~/site/motion";
 import {
   exampleAssessment,
@@ -30,6 +30,8 @@ export interface AppExampleProps {
   /** Lets the steps change every few seconds. Less motion stops it. */
   animate?: boolean;
   caption?: string;
+  /** Stretches the card to the height of its row, as in Twee helften. */
+  fill?: boolean;
 }
 
 const FRAME_MS = 2600;
@@ -136,11 +138,11 @@ function Body({ name, animate }: { name: AppExampleName; animate: boolean }): Re
  * An example from the app (COMPONENTS 7.4): the real patterns with fixed values, in a card with a
  * line, round corners and a soft shadow. The word voorbeeld is always on it.
  */
-export function AppExample({ name, animate = false, caption }: AppExampleProps) {
+export function AppExample({ name, animate = false, caption, fill = false }: AppExampleProps) {
   const text = useText();
   return (
-    <figure data-example={name} className="m-0 min-w-0">
-      <div className="overflow-hidden rounded-xl border border-border-subtle bg-surface-raised shadow-md">
+    <figure data-example={name} className={cx("m-0 min-w-0", fill && "flex h-full flex-col")}>
+      <div className={cx("overflow-hidden rounded-xl border border-border-subtle bg-surface-raised shadow-md", fill && "flex-1")}>
         <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 border-b border-border-subtle px-[18px] py-3.5 text-[13px] text-text-muted">
           <strong className="text-[15px] font-[650] text-text-primary">{exampleProject.name}</strong>
           <span className="whitespace-nowrap tabular-nums">

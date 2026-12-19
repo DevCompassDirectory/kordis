@@ -278,6 +278,24 @@ Nog open, voor de stap die het nodig heeft: in TEKSTEN-APP-M0 heeft de kolom Wat
 | Kleur bij de stand per persoon | weg A uit DESIGN-SITE 9: de regel blijft. Groen en oranje staan alleen bij de uitkomst van een dossier (CLAUDE.md) |
 | Bekijken | `/_dev/site` toont de schil en alle blokken, alleen in `npm run dev`. `src/dev/` mag nu ook uit `site/` importeren |
 
+### 3.18 Bij stap V.4
+
+| Onderwerp | Besluit |
+|---|---|
+| De blokken van Home | de elf van A01 3 in die volgorde: opening, donkere band, tijdlijn, twee helften, rustig, raster, richting, twee ingangen, persoon, een zin, donkere band. De afsluiting is een donkere band, zoals DESIGN-SITE 4 zegt. De test draait `sectionOrderErrors` over de blokken zoals ze in de pagina staan |
+| De opening op een telefoon | onder 820 pixels staat het voorbeeld direct na de kop en voor de inleiding, zodat het zonder scrollen te zien is (A01 8). Vanaf 820 pixels staat het rechts naast alle tekst. Op 375 bij 812 pixels begint het op 300 pixels |
+| De feiten | de eerste twee zijn op 19-12-2026 nagekeken bij de Belastingdienst. De bron en de datum staan in `site.home.problem.1.source` en `.2.source`. Een datum van een controle staat alleen naast zijn bron |
+| De modules | de namen en korte regels hebben sleutels `site.modules.<naam>.title` en `.body`: `core`, `planning`, `hours`, `materials`, `event`, `accreditation`, `ticketing`, `rental` |
+| De ankers van A3 | `site/anchors.ts` met `featureHref()`. Home linkt ernaar, A3 gebruikt dezelfde vanaf V.6 |
+| Beelden op kaarten en in de schets | alleen vormen, geen woorden. Zo ontsnapt er geen tekst aan TEKSTEN. De schets van het planbord heeft als enige tekst `site.example.sketch` |
+| Het bedrag in Een zin | `Section` kleurt het bedrag in een titel van `statement` in de merkkleur |
+| Na de pilot | in de stand `open` vallen de regel onder de knoppen en de tekst onder de afsluiting weg. De woorden pilot in `site.stage.available` en in `site.home.price.body` blijven en moeten voor de livegang na de pilot een tekst krijgen |
+| Een donkere band | met feiten eronder staat hij links, met een titel van ten hoogste 42em. Zonder feiten is hij de afsluiting van een pagina en staat alles in het midden (nagekeken door Pascal op 19-12) |
+| Twee helften | beide kaarten zijn even hoog. De drie uitkomsten delen de hoogte van hun kaart |
+| Wie erachter zit | zonder foto tot Pascal er een aanlevert. Zonder foto is het blok een kolom |
+| De nieuwsbrief | de link in het blok Richting komt bij V.15 |
+| Veilig | ook in een samenstelling niet (TEKSTEN-SITE regel 3). `veiligheidsinstructie` is in drie teksten vervangen: `site.home.more.documents.body`, het anker `documenten` in A3 en `projectDocs.empty.body` |
+
 ---
 
 ## 4. De aanvulling op de database

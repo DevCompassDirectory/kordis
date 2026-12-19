@@ -26,7 +26,7 @@ De regels uit de eerdere delen gelden. Daarbij voor dit deel:
 | `projectDocs.remind` | Herinner |
 | `projectDocs.remindAll` | Herinner iedereen die nog niet tekende |
 | `projectDocs.empty.title` | Nog geen documenten |
-| `projectDocs.empty.body` | Voeg documenten toe die iedereen op dit project moet lezen en tekenen, zoals een veiligheidsinstructie of een huisreglement. |
+| `projectDocs.empty.body` | Voeg documenten toe die iedereen op dit project moet lezen en tekenen, zoals een werkinstructie of een huisreglement. |
 | `projectDocs.form.title` | Document toevoegen |
 | `projectDocs.form.name` | Naam |
 | `projectDocs.form.file` | Het document, als pdf |

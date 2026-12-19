@@ -54,7 +54,7 @@ export const exampleQuestion = {
     { value: "result", label: "Wij geven aanwijzingen over het resultaat" },
     { value: "method", label: "Wij bepalen ook de manier van werken" },
   ],
-  hints: ["Een rigger kiest zelf hoe hij de truss ophangt, binnen de veiligheidsregels van de locatie."],
+  hints: ["Een rigger kiest zelf hoe hij de truss ophangt, binnen de regels van de locatie."],
 };
 
 const viewpointNames = ["Werktijden", "Materiaal", "Inbedding", "Werkwijze", "Vervanging", "Ondernemersrisico", "Duur", "Meer opdrachtgevers", "Beloning"];
