@@ -57,6 +57,15 @@ Elke tekst heeft een sleutel. De sleutel is de plek in het vertaalbestand: `site
 | `site.cta.how` | Bekijk hoe het werkt |
 | `site.cta.pricing` | Bekijk de prijzen |
 
+### De afsluiting
+
+Onderaan elke pagina van de site met de primaire actie. Na de pilot valt de tekst weg.
+
+| Sleutel | Tekst |
+|---|---|
+| `site.end.title` | Doe mee aan de pilot |
+| `site.end.body` | Tot oktober 2027 werken we met een klein aantal uitgenodigde bedrijven. Meld je aan, dan nemen we contact op en kijken we samen of het past. |
+
 ### De voet
 
 | Sleutel | Tekst |
@@ -192,8 +201,6 @@ Elke tekst heeft een sleutel. De sleutel is de plek in het vertaalbestand: `site
 | `site.home.who.body` | Kordis is gemaakt door iemand die zelf in de evenementensector werkt. We kennen de planning op een bierviltje en de afspraak aan de telefoon. De inhoud van jullie dossiers zien wij niet. |
 | `site.home.price.title` | € 39,50 per maand voor wie inhuurt. Gratis voor zzp'ers. |
 | `site.home.price.body` | Een bedrag per maand, zonder kosten per dossier of per handtekening. Tijdens de pilot betaal je niets. |
-| `site.home.end.title` | Doe mee aan de pilot |
-| `site.home.end.body` | Tot oktober 2027 werken we met een klein aantal uitgenodigde bedrijven. Meld je aan, dan nemen we contact op en kijken we samen of het past. |
 
 De korte regels van de modules die later komen staan in hoofdstuk 3 en worden op Home hergebruikt.
 
@@ -218,20 +225,32 @@ De korte regels van de modules die later komen staan in hoofdstuk 3 en worden op
 | `site.modules.core.title` | Mensen en dossiers |
 | `site.modules.core.body` | Van kennismaken tot een getekend dossier per persoon. |
 
-| Functie | Tekst |
+| Sleutel | Tekst |
 |---|---|
-| Werk-paspoort | Certificaten, verzekeringen en gegevens als ondernemer, een keer bijhouden en meenemen naar elke klus. |
-| Kennismaken en de vaste afspraak | De zzp'er biedt zijn prijs en voorwaarden aan. Een keer vastleggen en tekenen. |
-| Project en rollen | Een project met de rollen die je nodig hebt, met een eigen naam en eigen vereiste certificaten. |
-| De uitvraag | Een lijst met projecten naar je netwerk. Ieder zegt wat hij kan, jij wijst toe. |
-| Iemand inhuren | Uitnodigen op e-mailadres. De zzp'er ziet eerst de klus en de afspraken. |
-| De vragen en het dossier | De vragen over het werk een keer per rol, per persoon bevestigen. |
-| De uitkomst | Zelfstandig, Aandachtspunten of Twijfel, met de gezichtspunten erbij. Geen cijfer. |
-| Vastleggen en tekenen | Eerst vastleggen, dan tekent de zzp'er via een link. Met een bewijsblad. |
-| Buitenland | Voor zes landen wat er geregeld moet zijn, door wie en voor wanneer. |
-| Ketens | Wie mensen meebrengt, is hun opdrachtgever. Elke schakel zijn eigen dossier. |
-| Documenten laten tekenen | Een eigen document voor iedereen op het project, ook voor wie later komt. |
-| De bundel | Alles van een dossier in een pdf. |
+| `site.features.core.passport.title` | Werk-paspoort |
+| `site.features.core.passport.body` | Certificaten, verzekeringen en gegevens als ondernemer, een keer bijhouden en meenemen naar elke klus. |
+| `site.features.core.terms.title` | Kennismaken en de vaste afspraak |
+| `site.features.core.terms.body` | De zzp'er biedt zijn prijs en voorwaarden aan. Een keer vastleggen en tekenen. |
+| `site.features.core.project.title` | Project en rollen |
+| `site.features.core.project.body` | Een project met de rollen die je nodig hebt, met een eigen naam en eigen vereiste certificaten. |
+| `site.features.core.inquiry.title` | De uitvraag |
+| `site.features.core.inquiry.body` | Een lijst met projecten naar je netwerk. Ieder zegt wat hij kan, jij wijst toe. |
+| `site.features.core.hire.title` | Iemand inhuren |
+| `site.features.core.hire.body` | Uitnodigen op e-mailadres. De zzp'er ziet eerst de klus en de afspraken. |
+| `site.features.core.dossier.title` | De vragen en het dossier |
+| `site.features.core.dossier.body` | De vragen over het werk een keer per rol, per persoon bevestigen. |
+| `site.features.core.outcome.title` | De uitkomst |
+| `site.features.core.outcome.body` | Zelfstandig, Aandachtspunten of Twijfel, met de gezichtspunten erbij. Geen cijfer. |
+| `site.features.core.signing.title` | Vastleggen en tekenen |
+| `site.features.core.signing.body` | Eerst vastleggen, dan tekent de zzp'er via een link. Met een bewijsblad. |
+| `site.features.core.abroad.title` | Buitenland |
+| `site.features.core.abroad.body` | Voor zes landen wat er geregeld moet zijn, door wie en voor wanneer. |
+| `site.features.core.chain.title` | Ketens |
+| `site.features.core.chain.body` | Wie mensen meebrengt, is hun opdrachtgever. Elke schakel zijn eigen dossier. |
+| `site.features.core.documents.title` | Documenten laten tekenen |
+| `site.features.core.documents.body` | Een eigen document voor iedereen op het project, ook voor wie later komt. |
+| `site.features.core.bundle.title` | De bundel |
+| `site.features.core.bundle.body` | Alles van een dossier in een pdf. |
 
 ### Planning
 
@@ -240,18 +259,28 @@ De korte regels van de modules die later komen staan in hoofdstuk 3 en worden op
 | `site.modules.planning.title` | Planning |
 | `site.modules.planning.body` | Van een project met rollen naar een bezette planning per dag. |
 
-| Functie | Tekst |
+| Sleutel | Tekst |
 |---|---|
-| Projectdagen en shifts | Een project in dagen en shifts, met tijden. |
-| Team samenstellen | Eigen mensen direct, zzp'ers uitnodigen, crew aanvragen. |
-| Eigen personeel | Je eigen medewerkers in dezelfde planning, zonder uitnodiging en zonder dossier. |
-| Crew aanvragen | Een aantal mensen met een rol vragen bij een leverancier, die namen teruggeeft. |
-| Vervanging | Meldt iemand zich af, dan zie je wie de rol heeft en beschikbaar is. |
-| Het planbord | Per week wie op welk project staat, met gaten en botsingen. |
-| Praten met het team | Een chat per project. |
-| De eigen agenda | Wat in je eigen agenda bezet is, telt als niet beschikbaar. Niemand ziet wat het is. |
-| Een project hergebruiken | Het jaarlijkse evenement opnieuw opzetten met de rollen en de dagen van vorig jaar. |
-| Elkaar beoordelen | Na afloop, door beide kanten, over het werk. |
+| `site.features.planning.shifts.title` | Projectdagen en shifts |
+| `site.features.planning.shifts.body` | Een project in dagen en shifts, met tijden. |
+| `site.features.planning.team.title` | Team samenstellen |
+| `site.features.planning.team.body` | Eigen mensen direct, zzp'ers uitnodigen, crew aanvragen. |
+| `site.features.planning.staff.title` | Eigen personeel |
+| `site.features.planning.staff.body` | Je eigen medewerkers in dezelfde planning, zonder uitnodiging en zonder dossier. |
+| `site.features.planning.crew.title` | Crew aanvragen |
+| `site.features.planning.crew.body` | Een aantal mensen met een rol vragen bij een leverancier, die namen teruggeeft. |
+| `site.features.planning.replacement.title` | Vervanging |
+| `site.features.planning.replacement.body` | Meldt iemand zich af, dan zie je wie de rol heeft en beschikbaar is. |
+| `site.features.planning.board.title` | Het planbord |
+| `site.features.planning.board.body` | Per week wie op welk project staat, met gaten en botsingen. |
+| `site.features.planning.chat.title` | Praten met het team |
+| `site.features.planning.chat.body` | Een chat per project. |
+| `site.features.planning.calendar.title` | De eigen agenda |
+| `site.features.planning.calendar.body` | Wat in je eigen agenda bezet is, telt als niet beschikbaar. Niemand ziet wat het is. |
+| `site.features.planning.reuse.title` | Een project hergebruiken |
+| `site.features.planning.reuse.body` | Het jaarlijkse evenement opnieuw opzetten met de rollen en de dagen van vorig jaar. |
+| `site.features.planning.review.title` | Elkaar beoordelen |
+| `site.features.planning.review.body` | Na afloop, door beide kanten, over het werk. |
 
 ### De modules die later komen
 
@@ -270,16 +299,39 @@ De korte regels van de modules die later komen staan in hoofdstuk 3 en worden op
 | `site.modules.rental.title` | Verhuur en offertes |
 | `site.modules.rental.body` | Van aanvraag tot offerte, met de beschikbaarheid per artikel. |
 
-De functies per module, voor de tijdlijn (A2):
+De functies van de modules die later komen, voor de tijdlijn (A2). Alleen de naam: een zin erbij komt als de module een eigen pagina krijgt (ARCHITECTUUR 3.19).
 
-| Module | Korte regel | Functies |
-|---|---|---|
-| Uren en facturatie | Uren invullen en akkoord geven, met een conceptfactuur uit de uren en de afspraak. | Uren invullen en akkoord geven. Een conceptfactuur. Toeslagen. Uren van eigen personeel en crew. Rapportages. |
-| Materiaal | Voorraad, keuringen met een vervaldatum, uitgifte en inname. | Voorraad. Keuringen en certificaten. Uitgifte en inname. Onderhoud. |
-| Evenement | Leveranciers, op- en afbouw met tijdslots, callsheets, verblijf en maaltijden. | Fases en zones. Offertes van leveranciers. Tijdslots. Gedeeld materieel. Callsheets. Verblijf en maaltijden. |
-| Accreditatie | Wie werkt, is al geaccrediteerd. Partijen melden hun mensen aan, en je scant aan de poort. | Wie werkt is geaccrediteerd. Partijen melden aan. Gasten, pers en artiesten. Scannen aan de poort. |
-| Ticketing | Je ticketaanbieder koppelen, kaarten scannen bij de ingang en de opkomst volgen. | De aanbieder koppelen. Kaarten inlezen. Scannen. De opkomst volgen. |
-| Verhuur en offertes | Van aanvraag tot offerte, met de beschikbaarheid per artikel. | Assortiment. Van aanvraag tot offerte. Beschikbaarheid. Leveren en terugnemen. De factuur. Een aanvraag via je eigen site. |
+| Sleutel | Tekst |
+|---|---|
+| `site.features.hours.entry.title` | Uren invullen en akkoord geven |
+| `site.features.hours.invoice.title` | Een conceptfactuur |
+| `site.features.hours.surcharges.title` | Toeslagen |
+| `site.features.hours.staff.title` | Uren van eigen personeel en crew |
+| `site.features.hours.reports.title` | Rapportages |
+| `site.features.materials.stock.title` | Voorraad |
+| `site.features.materials.inspections.title` | Keuringen en certificaten |
+| `site.features.materials.issue.title` | Uitgifte en inname |
+| `site.features.materials.maintenance.title` | Onderhoud |
+| `site.features.event.phases.title` | Fases en zones |
+| `site.features.event.quotes.title` | Offertes van leveranciers |
+| `site.features.event.slots.title` | Tijdslots |
+| `site.features.event.shared.title` | Gedeeld materieel |
+| `site.features.event.callsheets.title` | Callsheets |
+| `site.features.event.lodging.title` | Verblijf en maaltijden |
+| `site.features.accreditation.workers.title` | Wie werkt is geaccrediteerd |
+| `site.features.accreditation.parties.title` | Partijen melden aan |
+| `site.features.accreditation.guests.title` | Gasten, pers en artiesten |
+| `site.features.accreditation.gate.title` | Scannen aan de poort |
+| `site.features.ticketing.connect.title` | De aanbieder koppelen |
+| `site.features.ticketing.import.title` | Kaarten inlezen |
+| `site.features.ticketing.scan.title` | Scannen |
+| `site.features.ticketing.attendance.title` | De opkomst volgen |
+| `site.features.rental.catalogue.title` | Assortiment |
+| `site.features.rental.quote.title` | Van aanvraag tot offerte |
+| `site.features.rental.availability.title` | Beschikbaarheid |
+| `site.features.rental.delivery.title` | Leveren en terugnemen |
+| `site.features.rental.invoice.title` | De factuur |
+| `site.features.rental.request.title` | Een aanvraag via je eigen site |
 
 ---
 

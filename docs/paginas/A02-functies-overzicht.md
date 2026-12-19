@@ -4,7 +4,7 @@
 |---|---|
 | Route | `/functies` |
 | Voor wie | een bezoeker die wil weten wat erin zit en waar Kordis naartoe gaat |
-| Fase | V. Gebouwd op 13-12 als overzicht met kaarten, wordt een tijdlijn. Besloten op 19-12 |
+| Fase | V. Gebouwd als tijdlijn op 19-12 in stap V.5, wacht op nakijken |
 | Flows | SI-1 |
 
 ## 1. Functie
@@ -51,7 +51,7 @@ De functies van Mensen en dossiers staan in de volgorde waarin het werk loopt. D
 - **Geen data.** Bij Hier werken we aan, Volgende stap en Komt later staat geen maand en geen jaar. Een datum die we niet halen, kost meer dan geen datum.
 - **Geen prijs bij een module die er niet is.** Prijzen toont alleen wat te koop is.
 - **Eerlijk over de stand.** De vier standen zijn in woord en in vorm verschillend, niet alleen in kleur. Wat later komt, is rustiger getekend, zodat niemand denkt dat het er al is.
-- **Een bezoeker die op een latere module wacht.** Bij elke module die later komt, staat de link Houd me op de hoogte, naar de nieuwsbrief (A22).
+- **Een bezoeker die op een latere module wacht.** Bij elke module die later komt, staat de link Houd me op de hoogte, naar de nieuwsbrief. Die komt bij V.15 (ARCHITECTUUR 3.19).
 - **Wat er aan de gebouwde pagina verandert.** De vijf kaarten en de lijst met verwachte data verdwijnen. De tijdlijn komt ervoor in de plaats. De uitgebreide pagina per module (`/functies/:slug`) blijft.
 - **De tijdlijn op Home toont de vier stappen van inhuren.** Dat is een andere tijdlijn: die van een klus. Deze is die van het product. Dezelfde bouwsteen.
 

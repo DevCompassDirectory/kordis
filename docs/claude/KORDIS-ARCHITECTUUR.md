@@ -296,6 +296,22 @@ Nog open, voor de stap die het nodig heeft: in TEKSTEN-APP-M0 heeft de kolom Wat
 | De nieuwsbrief | de link in het blok Richting komt bij V.15 |
 | Veilig | ook in een samenstelling niet (TEKSTEN-SITE regel 3). `veiligheidsinstructie` is in drie teksten vervangen: `site.home.more.documents.body`, het anker `documenten` in A3 en `projectDocs.empty.body` |
 
+### 3.19 Bij stap V.5
+
+| Onderwerp | Besluit |
+|---|---|
+| De lijst van modules | `site/modules.ts`: de acht modules in de volgorde van A02, met hun stand, hun pagina en hun functies. Functies en het blok Richting op Home lezen allebei deze lijst. Schuift een module op, dan verandert dat hier. Er is steeds een module Volgende stap, en alleen een module die er is of de volgende stap is, heeft een pagina |
+| De functies | elke functie heeft `site.features.<module>.<functie>.title`. Bij Mensen en dossiers en Planning ook `.body`. De modules die later komen hebben bij hun functies alleen een naam: een zin erbij komt als de module een eigen pagina krijgt |
+| De afsluiting | de titel en de tekst zijn gedeeld: `site.end.title` en `site.end.body` in TEKSTEN-SITE 1, op Home en op Functies. Na de pilot valt de tekst weg |
+| De tijdlijn van het product | een balk onder de kop van de site met de acht modules op een lijn, elk een punt met een icoon in de vorm van zijn stand. De balk blijft in beeld bij het scrollen en wijst de module aan die je leest. Elk punt is een link naar het blok van zijn module, met een anker dat niet meer verandert. Wat later komt staat in de balk als punt zonder naam, met de naam voor een schermlezer |
+| Een blok per stand | elke stand heeft een eigen opbouw. Mensen en dossiers: `split` met voorbeelden uit de app achter tabbladen, en daaronder de twaalf functies als tegels met een icoon. Planning: `spotlight` met de schets van het planbord, die vak voor vak vult als hij in beeld komt, en de tien functies als rustige lijst met iconen. Wat later komt: `cards` met een gestreepte kaart per module, een gedempt icoon, de stand en de namen van de functies als labels. Zonder voorbeeld, beeld of link. Op een telefoon zijn die namen ingeklapt achter Toon de functies |
+| De voorbeelden achter tabbladen | onder de kop van Mensen en dossiers: links vier functies als lijst, elk met icoon, naam en zin (Werk-paspoort, De vragen en het dossier, De uitkomst en Buitenland), rechts het voorbeeld van de gekozen functie. Breed schuiven ze elke 6 seconden door zodra ze in beeld zijn, met een balkje langs de gekozen functie dat vult, tot de bezoeker zelf kiest. Alle voorbeelden liggen op elkaar in een vak, de verborgen onzichtbaar en `inert`, en het gekozen staat in het midden: zo verspringt de pagina niet. Op een telefoon opent het voorbeeld onder de gekozen functie en schuift het niet vanzelf door. Met minder beweging schuift niets. Het voorbeeld met de afspraak staat er niet bij: een bedrag in een voorbeeld leest als een voorstel voor een prijs. Tegels en kaarten in een rij zijn even hoog (`auto-rows-fr`) |
+| Iconen | `lucide-react` 1.94.0, zoals ARCHITECTUUR 3.1 al zei. Een icoon per module en per functie die een zin heeft, in `site/modules.ts`. Een icoon is altijd `aria-hidden`: de tekst ernaast draagt de betekenis |
+| Een blok zonder zichtbare kop | `Section` heeft `titleHidden`: de kop is er voor een schermlezer. De tijdlijn op Functies heeft zo de kop Wat de standen betekenen |
+| Een opening zonder beeld | is een kolom |
+| `Section` | krijgt de opbouw `spotlight` (een split op een verzonken achtergrond) en de prop `below`, voor wat over de hele breedte onder een split staat |
+| De nieuwsbrief | de link Houd me op de hoogte bij de modules die later komen, komt bij V.15 |
+
 ---
 
 ## 4. De aanvulling op de database

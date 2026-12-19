@@ -304,3 +304,17 @@
     }
   }
 }
+
+/* The motion of the examples on the site (DESIGN-SITE 7). Only used where less motion is off. */
+@keyframes tab-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes example-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes tab-progress-y {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}

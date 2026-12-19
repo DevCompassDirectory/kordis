@@ -4,7 +4,8 @@ import { vi } from "vitest";
 /** Says whether the visitor asked for less motion. */
 export function stubReducedMotion(reduced: boolean) {
   vi.stubGlobal("matchMedia", (query: string) => ({
-    matches: query.includes("prefers-reduced-motion") ? reduced : false,
+    // A test runs as a wide screen: a min-width query matches.
+    matches: query.includes("prefers-reduced-motion") ? reduced : query.includes("min-width"),
     media: query,
     addEventListener: () => {},
     removeEventListener: () => {},

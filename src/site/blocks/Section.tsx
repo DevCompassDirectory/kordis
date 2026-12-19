@@ -16,7 +16,8 @@ export type SectionLayout =
   | "person"
   | "statement"
   | "split"
-  | "split-reverse";
+  | "split-reverse"
+  | "spotlight";
 
 export type SectionBackground = "plain" | "glow" | "ink" | "sunken";
 
@@ -34,6 +35,7 @@ export const sectionBackground: Record<SectionLayout, SectionBackground> = {
   statement: "plain",
   split: "plain",
   "split-reverse": "plain",
+  spotlight: "sunken",
 };
 
 /**
@@ -63,6 +65,10 @@ export interface SectionProps {
   children?: ReactNode;
   /** An anchor on the page. */
   id?: string;
+  /** The title is only for a screen reader, as for a block that is a list under the opening. */
+  titleHidden?: boolean;
+  /** Full width under the text and the media of a split, such as the tiles of a module. */
+  below?: ReactNode;
 }
 
 const backgrounds: Record<SectionBackground, string> = {
@@ -74,9 +80,10 @@ const backgrounds: Record<SectionBackground, string> = {
 
 const wrap = "mx-auto max-w-[1120px] px-6";
 
-function Head({ layout, eyebrow, title, lead, actions }: Pick<SectionProps, "layout" | "eyebrow" | "title" | "lead" | "actions">) {
+function Head({ layout, eyebrow, title, lead, actions, titleHidden }: Pick<SectionProps, "layout" | "eyebrow" | "title" | "lead" | "actions" | "titleHidden">) {
   const ink = layout === "band";
   const Heading = layout === "hero" ? "h1" : "h2";
+  if (titleHidden) return <Heading className="sr-only">{title}</Heading>;
   return (
     <>
       {eyebrow && <p className={cx(kicker, ink && "text-ink-accent")}>{eyebrow}</p>}
@@ -118,7 +125,7 @@ function AmountTitle({ title }: { title: string }) {
  * background; the content is the page's. Every block but the opening appears on scrolling.
  */
 export function Section(props: SectionProps) {
-  const { layout, eyebrow, title, lead, media, actions, children, id } = props;
+  const { layout, eyebrow, title, lead, media, actions, children, id, below } = props;
   const background = sectionBackground[layout];
   const padding = layout === "hero" ? "pt-11 pb-14 md:pt-[72px] md:pb-20" : layout === "quiet" ? "py-[60px] md:py-[104px]" : "py-[60px] md:py-[88px]";
 
@@ -128,7 +135,7 @@ export function Section(props: SectionProps) {
       // On a phone the example comes right after the title, so it is in view without scrolling (A01
       // 8). From 820 pixels it stands on the right, next to the whole text.
       inner = (
-        <div className={cx(wrap, "grid items-center gap-x-14 gap-y-9 md:grid-cols-[1.02fr_1fr] md:grid-rows-[auto_auto]")}>
+        <div className={cx(wrap, "grid items-center gap-x-14 gap-y-9", Boolean(media) && "md:grid-cols-[1.02fr_1fr] md:grid-rows-[auto_auto]")}>
           <div className="min-w-0 md:self-end">
             {eyebrow && <p className={kicker}>{eyebrow}</p>}
             <h1 className={h1}>{title}</h1>
@@ -138,8 +145,9 @@ export function Section(props: SectionProps) {
               {media}
             </div>
           )}
-          <div className="min-w-0 md:-mt-9 md:self-start">
-            {lead && <div className={cx(leadText, "mt-0 max-w-[33em] text-[19px] md:mt-[22px]")}>{lead}</div>}
+          {/* Without media the opening is one column, so no empty half stands on the right. */}
+          <div className={cx("min-w-0", media ? "md:-mt-9 md:self-start" : "-mt-9")}>
+            {lead && <div className={cx(leadText, "mt-0 max-w-[33em] text-[19px]", media ? "md:mt-[22px]" : "mt-[22px]")}>{lead}</div>}
             {actions && <div className="mt-[30px] flex flex-wrap gap-3">{actions}</div>}
             {children}
           </div>
@@ -148,13 +156,17 @@ export function Section(props: SectionProps) {
       break;
     case "split":
     case "split-reverse":
+    case "spotlight":
       inner = (
-        <div className={cx(wrap, "grid items-center gap-9 md:grid-cols-[1.02fr_1fr] md:gap-14")}>
-          <div className={cx("min-w-0", layout === "split-reverse" && "md:order-2")}>
-            <Head {...props} />
-            {children}
+        <div className={wrap}>
+          <div className={cx("grid items-center gap-9 md:gap-14", Boolean(media) && "md:grid-cols-[1.02fr_1fr]")}>
+            <div className={cx("min-w-0", layout === "split-reverse" && "md:order-2")}>
+              <Head {...props} />
+              {children}
+            </div>
+            {media && <div className="min-w-0">{media}</div>}
           </div>
-          {media && <div className="min-w-0">{media}</div>}
+          {below && <div className="mt-14">{below}</div>}
         </div>
       );
       break;
@@ -187,12 +199,12 @@ export function Section(props: SectionProps) {
           <div className="mb-9 flex flex-wrap items-end justify-between gap-6">
             <div>
               {eyebrow && <p className={kicker}>{eyebrow}</p>}
-              <h2 className={h2}>{title}</h2>
+              <h2 className={cx(h2, props.titleHidden && "sr-only")}>{title}</h2>
               {lead && <div className={leadText}>{lead}</div>}
             </div>
             {actions}
           </div>
-          <div className="grid gap-[18px] sm:grid-cols-2 lg:grid-cols-3">{children}</div>
+          <div className="grid auto-rows-fr gap-[18px] sm:grid-cols-2 lg:grid-cols-3">{children}</div>
         </div>
       );
       break;
@@ -249,7 +261,7 @@ export function Section(props: SectionProps) {
     case "roadmap":
       inner = (
         <div className={wrap}>
-          <div className="mb-12 max-w-[42em]">
+          <div className={cx("max-w-[42em]", !props.titleHidden && "mb-12")}>
             <Head {...props} />
           </div>
           {children}

@@ -82,7 +82,7 @@ export default function HomePage() {
         actions={<Button href={href("pricing")}>{text("site.cta.pricing")}</Button>}
       />
 
-      <Section layout="band" title={text("site.home.end.title")} lead={pilot ? text("site.home.end.body") : undefined} actions={<PrimaryCta size="lg" placement="home-end" />} />
+      <Section layout="band" title={text("site.end.title")} lead={pilot ? text("site.end.body") : undefined} actions={<PrimaryCta size="lg" placement="home-end" />} />
     </SiteFrame>
   );
 }

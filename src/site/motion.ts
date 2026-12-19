@@ -20,6 +20,19 @@ export function useReducedMotion(): boolean {
   );
 }
 
+/** Whether a media query matches, such as a width. False while prerendering and hydrating. */
+export function useMediaQuery(query: string): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const media = window.matchMedia(query);
+      media.addEventListener("change", onChange);
+      return () => media.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia(query).matches,
+    () => false,
+  );
+}
+
 const noSubscription = () => () => {};
 
 /** True once the element has been in view. Without IntersectionObserver it counts as in view. */
