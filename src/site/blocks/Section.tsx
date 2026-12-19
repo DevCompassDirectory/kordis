@@ -207,7 +207,7 @@ export function Section(props: SectionProps) {
             </div>
             {actions}
           </div>
-          <div className="grid auto-rows-fr gap-[18px] sm:grid-cols-2 lg:grid-cols-3">{children}</div>
+          <div className="grid gap-[18px] sm:auto-rows-fr sm:grid-cols-2 lg:grid-cols-3">{children}</div>
         </div>
       );
       break;

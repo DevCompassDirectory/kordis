@@ -36,9 +36,7 @@ insert into profiles (id, first_name, last_name, email, phone)
 select id, key, 'Test', key || '@test.nl', '06-' || key from test.ids where key in ('O','P','L','E','Z1','Z2','X');
 
 insert into sectors (key, name) values ('events', '{"nl":"Evenementen"}');
-insert into modules (key, name, monthly_price_cents, is_available, is_public) values
-  ('core', '{"nl":"Mensen en dossiers"}', 3950, true, true),
-  ('planning', '{"nl":"Planning"}', 2500, false, false);
+-- The rows of modules come from migration 0007.
 
 insert into organizations (id, kind, name, can_host_projects, country_code, registration_kind, registration_number) values
   (test.id('A'),     'company',     'Bedrijf A', true,  'NL', 'kvk',    '12345678'),

@@ -4,7 +4,7 @@
 |---|---|
 | Route | `/prijzen` |
 | Voor wie | een bezoeker die wil weten wat het kost, en wat hij daarvoor krijgt |
-| Fase | V voor de weergave, de koppeling met registreren aan het einde van de pilot. Gebouwd op 13-12, moet worden aangepast |
+| Fase | V voor de weergave, de koppeling met registreren aan het einde van de pilot. Gebouwd op 19-12 in stap V.8, wacht op nakijken |
 | Flows | SI-1, SI-2, KE-1 |
 
 ## 1. Functie
@@ -48,9 +48,10 @@ Uit de kop van de site, van Home of van een pagina voor een doelgroep. Daarna na
 
 ## 5. Standen
 
-- **De prijs komt uit de tabel `modules`**, alleen de rijen die openbaar zijn. Bij de start is dat een rij: de kern. Lukt het ophalen niet, dan toont de pagina de prijs uit de vertaalbestanden, zodat hij nooit leeg is.
+- **De prijs komt uit de tabel `modules`**, alleen de rijen die openbaar zijn. Bij de start is dat een rij: de kern. De pagina leest de prijs bij het bouwen. Lukt het ophalen niet, dan toont de pagina de prijs uit `site/pricing.ts`, zodat hij nooit leeg is. De teksten hebben een plek voor het bedrag (ARCHITECTUUR 3.22).
 - **Tijdens de pilot** staat blok 3 er. Vanaf oktober verdwijnt het en leiden de knoppen naar registreren.
-- **Zodra een module openbaar wordt**, komt er onder de kaarten een regel: elke module kost € 25 per maand, je betaalt alleen wat je aanzet. Met een link naar de pagina van die module.
+- **De modules** staan in een eigen blok na de kaarten: elke module met icoon, stand, een regel en € 25 per maand, als link naar haar blok op Functies. Daarboven: je betaalt alleen wat je aanzet. Is een module openbaar, dan komt haar prijs uit `modules`.
+- **Per maand of per jaar.** Boven de kaarten staat een schakelaar. Per jaar heeft een badge met de korting in procenten, 17% bij € 395 tegen 12 keer € 39,50.
 
 ## 6. Gegevens
 
@@ -60,7 +61,7 @@ Uit de kop van de site, van Home of van een pagina voor een doelgroep. Daarna na
 
 - **Wat er aan de gebouwde pagina verandert.** Het blok over modules en het plafond van € 99 verdwijnt. De kaart Opdrachtgever heet Bedrijf. De derde kaart is nieuw. Het antwoord over opzeggen staat er nu.
 - **Geen plafond en geen korting**, behalve het jaarplan.
-- **Geen prijs van een module** tot die module openbaar is.
+- **De prijs van een module staat er al voor de module openbaar is.** Besloten op 19-12 door Pascal (punt 4 hieronder).
 - **De derde kaart heet niet hoofdopdrachtnemer.** Dat woord kent niemand. De kaart zegt wat je doet: zelf mensen inhuren.
 
 ## 9. Besloten op 19-12
@@ -68,7 +69,8 @@ Uit de kop van de site, van Home of van een pagina voor een doelgroep. Daarna na
 1. **De prijs staat er ook tijdens de pilot.** Een pilotbedrijf moet weten wat het daarna kost.
 2. **Geen grens aan het aantal collega's.**
 3. **Het jaarplan wordt vanaf oktober 2027 meteen aangeboden.**
+4. **De modules staan met hun prijs op Prijzen**, ook voor ze openbaar zijn, en het jaarplan heeft een schakelaar met de korting in een badge. Dit vervangt de regel dat een module pas met prijs verschijnt als ze openbaar is.
 
 ## Klaar wanneer
 
-De prijs op de pagina is gelijk aan de prijs in `modules`, er staat niets over een module die niet openbaar is, en de vraag over opzeggen heeft een antwoord.
+De prijs op de pagina is gelijk aan de prijs in `modules` of aan de terugval die een test met de migratie vergelijkt, elke module heeft haar prijs, en de vraag over opzeggen heeft een antwoord.

@@ -173,7 +173,7 @@ Vooraf nodig: het ontwerp van de site in DESIGN, en de teksten in TEKSTEN.
 | V.5 | Functies, de tijdlijn | A2 | nergens een datum |
 | V.6 | Mensen en dossiers | A3 | |
 | V.7 | Planning | A4 | de stand is Volgende stap, zonder prijs |
-| V.8 | Prijzen | A8 | geen prijs voor wat niet te koop is |
+| V.8 | Prijzen | A8 | de prijs van de kern en van een module komt uit `modules` of uit de terugval, en er staat geen ander bedrag. Besloten op 19-12 door Pascal: de prijs van een module staat er al voor de module openbaar is |
 | V.9 | Contact en aanmelding, met de maildienst en de basis van de gedeelde code van de functies: invoer controleren, begrenzen, mail, foutcodes | A10, `submit-contact` | een mislukte verzending kost de bezoeker zijn tekst niet. De mail komt aan. De elfde poging binnen een uur wordt geweigerd |
 | V.10 | De pagina's per doelgroep | A11, A12, A13 | |
 | V.11 | Veelgestelde vragen | A9 | |

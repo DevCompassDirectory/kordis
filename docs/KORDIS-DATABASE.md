@@ -440,7 +440,7 @@ create table subscriptions (
 );
 ```
 
-De acht rijen in `modules`: `core`, `planning`, `hours`, `equipment`, `event`, `accreditation`, `ticketing`, `rental`. De kern kost 3950 cent, elke module 2500. Er is geen plafond (MASTERPLAN hoofdstuk 6).
+De acht rijen in `modules`: `core`, `planning`, `hours`, `equipment`, `event`, `accreditation`, `ticketing`, `rental`. De kern kost 3950 cent, elke module 2500. Er is geen plafond (MASTERPLAN hoofdstuk 6). Ze staan in migratie `0007_modules.sql`. Alleen de kern is openbaar.
 
 - **`is_public` bewaakt wat naar buiten gaat.** De site vertelt alleen over wat er is of waar we aan bouwen. Een module wordt pas zichtbaar als de bouw begint, en pas bruikbaar (`is_available`) als hij af is. Wie niet is ingelogd, leest alleen de openbare rijen (10.7).
 - **`org_entitlements` is de enige waarheid over wat een onderneming mag.** De webhook van Stripe schrijft hierin, de applicatie leest alleen hier. Een pilot werkt precies hetzelfde als een betaald abonnement.

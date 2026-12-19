@@ -205,7 +205,7 @@ Onderaan elke pagina van de site met de primaire actie. Na de pilot valt de teks
 | `site.home.who.kicker` | Wie erachter zit |
 | `site.home.who.title` | Gebouwd vanuit de praktijk |
 | `site.home.who.body` | Kordis is gemaakt door iemand die zelf in de evenementensector werkt. We kennen de planning op een bierviltje en de afspraak aan de telefoon. De inhoud van jullie dossiers zien wij niet. |
-| `site.home.price.title` | € 39,50 per maand voor wie inhuurt. Gratis voor zzp'ers. |
+| `site.home.price.title` | {price} per maand voor wie inhuurt. Gratis voor zzp'ers. |
 | `site.home.price.body` | Een bedrag per maand, zonder kosten per dossier of per handtekening. Tijdens de pilot betaal je niets. |
 
 De korte regels van de modules die later komen staan in hoofdstuk 3 en worden op Home hergebruikt.
@@ -427,31 +427,49 @@ Elke functie heeft een eigen anker (`site/planningAnchors.ts`), in deze volgorde
 | Sleutel | Tekst |
 |---|---|
 | `site.pricing.title` | Prijzen |
-| `site.pricing.lead` | € 39,50 per maand voor wie inhuurt. Gratis voor zzp'ers. |
+| `site.pricing.lead` | {price} per maand voor wie inhuurt. Gratis voor zzp'ers. |
 | `site.pricing.vat` | zonder btw |
 | `site.pricing.company.title` | Bedrijf |
-| `site.pricing.company.price` | € 39,50 per maand |
-| `site.pricing.company.year` | of € 395 per jaar |
+| `site.pricing.company.price` | {price} per maand |
+| `site.pricing.company.year` | of {yearPrice} per jaar |
+| `site.pricing.company.priceYear` | {yearPrice} per jaar |
+| `site.pricing.company.month` | of {price} per maand |
 | `site.pricing.company.list` | Projecten en rollen. Dossiers zonder limiet. Het paspoort van wie het met je deelt. Vaste afspraken. Uitvragen. Ondertekenen zonder kosten per document. Buitenland. Collega's die meewerken, zoveel als je wilt. |
 | `site.pricing.worker.title` | Zzp'er |
 | `site.pricing.worker.price` | Gratis, altijd |
 | `site.pricing.worker.list` | Je werk-paspoort. Je eigen voorwaarden. Klussen en uitvragen. Ondertekenen. Je eigen dossier bij elke klus. |
 | `site.pricing.crew.title` | Zzp'er die zelf inhuurt |
 | `site.pricing.crew.price` | De eerste tien dossiers gratis |
-| `site.pricing.crew.then` | daarna € 39,50 per maand |
+| `site.pricing.crew.then` | daarna {price} per maand |
+| `site.pricing.crew.thenYear` | daarna {yearPrice} per jaar |
+| `site.pricing.period.label` | Betaal per maand of per jaar |
+| `site.pricing.period.month` | Per maand |
+| `site.pricing.period.year` | Per jaar |
+| `site.pricing.period.discount` | {percent}% korting |
 | `site.pricing.crew.list` | Alles van de zzp'er en alles van het bedrijf, in hetzelfde account. |
 | `site.pricing.pilot.title` | Tijdens de pilot |
 | `site.pricing.pilot.body` | Tot oktober 2027 werken we met uitgenodigde bedrijven. In die tijd kost Kordis niets. Daarna geldt de prijs hierboven, en beslis je zelf of je doorgaat. Er gaat niets vanzelf over in een abonnement. |
 | `site.pricing.faq.title` | Vragen over de prijs |
+| `site.pricing.modules.title` | Modules |
+| `site.pricing.modules.line` | Mensen en dossiers is de kern. Daarop zet je modules aan, elk voor {price} per maand. Je betaalt alleen wat je aanzet. |
+| `site.pricing.modules.price` | {price} per maand |
 
-| Vraag | Antwoord |
+De vragen over de prijs, in deze volgorde. `{price}` en `{yearPrice}` zijn de bedragen uit de tabel `modules` (ARCHITECTUUR 3.22).
+
+| Sleutel | Tekst |
 |---|---|
-| Betaal ik per dossier of per zzp'er? | Nee. Je betaalt een bedrag per maand, hoeveel dossiers je ook maakt. |
-| Hoeveel collega's kunnen meewerken? | Zoveel als je wilt. Er is geen grens en geen prijs per collega. |
-| Kan ik maandelijks opzeggen? | Ja. Kies je voor een jaar, dan loopt het tot het einde van dat jaar. |
-| Wat gebeurt er met mijn dossiers als ik opzeg? | Ze blijven gratis te lezen en te exporteren. Je kunt alleen niets nieuws meer maken. |
-| Betaalt een zzp'er echt nooit? | Nee. Ook niet voor ondertekenen. |
-| Rekenen jullie iets per klus of per uur? | Nee, en dat komt er niet. |
+| `site.pricing.faq.1.question` | Betaal ik per dossier of per zzp'er? |
+| `site.pricing.faq.1.answer` | Nee. Je betaalt een bedrag per maand, hoeveel dossiers je ook maakt. |
+| `site.pricing.faq.2.question` | Hoeveel collega's kunnen meewerken? |
+| `site.pricing.faq.2.answer` | Zoveel als je wilt. Er is geen grens en geen prijs per collega. |
+| `site.pricing.faq.3.question` | Kan ik maandelijks opzeggen? |
+| `site.pricing.faq.3.answer` | Ja. Kies je voor een jaar, dan loopt het tot het einde van dat jaar. |
+| `site.pricing.faq.4.question` | Wat gebeurt er met mijn dossiers als ik opzeg? |
+| `site.pricing.faq.4.answer` | Ze blijven gratis te lezen en te exporteren. Je kunt alleen niets nieuws meer maken. |
+| `site.pricing.faq.5.question` | Betaalt een zzp'er echt nooit? |
+| `site.pricing.faq.5.answer` | Nee. Ook niet voor ondertekenen. |
+| `site.pricing.faq.6.question` | Rekenen jullie iets per klus of per uur? |
+| `site.pricing.faq.6.answer` | Nee, en dat komt er niet. |
 
 ---
 

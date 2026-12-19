@@ -6,13 +6,17 @@ import { routePath } from "./core/routing/paths";
 const devOnly =
   process.env.NODE_ENV === "production"
     ? []
-    : [route("_dev/ui", "dev/UiCatalogPage.tsx"), route("_dev/site", "dev/SiteCatalogPage.tsx")];
+    : [
+        route("_dev/ui", "dev/UiCatalogPage.tsx"),
+        route("_dev/site", "dev/SiteCatalogPage.tsx"),
+      ];
 
 export default [
   index("site/pages/HomePage.tsx"),
   route(routePath("features"), "site/pages/FeaturesPage.tsx"),
   route(routePath("featuresPeople"), "site/pages/CorePage.tsx"),
   route(routePath("featuresPlanning"), "site/pages/PlanningPage.tsx"),
+  route(routePath("pricing"), "site/pages/PricingPage.tsx"),
   route(routePath("start"), "modules/start/pages/StartPage.tsx"),
   ...devOnly,
 ] satisfies RouteConfig;

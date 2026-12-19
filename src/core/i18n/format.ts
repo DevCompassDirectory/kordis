@@ -20,7 +20,11 @@ function parts(moment: string, timeZone?: string) {
     minute: "2-digit",
     hourCycle: "h23",
   });
-  const values = Object.fromEntries(formatter.formatToParts(new Date(moment)).map((part) => [part.type, part.value]));
+  const values = Object.fromEntries(
+    formatter
+      .formatToParts(new Date(moment))
+      .map((part) => [part.type, part.value]),
+  );
   return values as Record<"day" | "month" | "year" | "hour" | "minute", string>;
 }
 
@@ -36,11 +40,27 @@ export function formatTime(moment: string, timeZone?: string): string {
   return `${hour}:${minute}`;
 }
 
-const money = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" });
+const money = new Intl.NumberFormat("nl-NL", {
+  style: "currency",
+  currency: "EUR",
+});
 
-/** An amount in cents, such as 4750, as € 47,50. */
-export function formatMoney(cents: number): string {
+const wholeMoney = new Intl.NumberFormat("nl-NL", {
+  style: "currency",
+  currency: "EUR",
+  maximumFractionDigits: 0,
+});
+
+/**
+ * An amount in cents, such as 4750, as € 47,50. With `whole`, a round amount has no cents:
+ * 39500 as € 395. An amount with cents keeps them.
+ */
+export function formatMoney(
+  cents: number,
+  options: { whole?: boolean } = {},
+): string {
   if (!Number.isInteger(cents)) throw new Error(`Cents are whole: ${cents}`);
+  if (options.whole && cents % 100 === 0) return wholeMoney.format(cents / 100);
   return money.format(cents / 100);
 }
 
@@ -54,6 +74,8 @@ export function today(now: Date = new Date(), timeZone?: string): string {
 export function addDays(day: string, days: number): string {
   const match = DAY.exec(day);
   if (!match) throw new Error(`Not a day: ${day}`);
-  const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]) + days));
+  const date = new Date(
+    Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]) + days),
+  );
   return date.toISOString().slice(0, 10);
 }
