@@ -41,7 +41,7 @@ Koppen breken in balans over de regels. De merkkleur in een kop is voor een paar
 
 ## 3. De kop en de voet
 
-**De kop** blijft bovenaan staan bij het scrollen, half doorzichtig met een vervaging erachter en een lijn eronder. Van links naar rechts: het woordmerk met het teken, de links, de schakelaar voor licht en donker, de primaire actie als gevulde knop. Onder 980 pixels verdwijnen de links achter een knop Menu.
+**De kop** blijft bovenaan staan bij het scrollen, half doorzichtig met een vervaging erachter en een lijn eronder. Van links naar rechts: het woordmerk met het teken, de links, de schakelaar voor licht en donker, de primaire actie als gevulde knop. Onder 980 pixels verdwijnen de links achter een knop Menu. Functies opent een groot menu met alle functies en hun iconen, Voor wie een klein menu met icoon en korte regel per pagina (ARCHITECTUUR 3.21).
 
 **Het woordmerk** is het woord Kordis in dezelfde letter, gewicht 700, met ervoor een vierkant teken in de merkkleur met een hoek erin.
 

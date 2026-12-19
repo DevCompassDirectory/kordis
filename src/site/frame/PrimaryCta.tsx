@@ -22,12 +22,20 @@ export function primaryAction(mode: SiteMode) {
  * The primary action of the site (COMPONENTS 7.1). It has no text and no address as a prop: the
  * setting in site/config.ts decides, so no page can make its own version.
  */
-export function PrimaryCta({ size = "md", placement, tone = "default" }: PrimaryCtaProps) {
+export function PrimaryCta({
+  size = "md",
+  placement,
+  tone = "default",
+}: PrimaryCtaProps) {
   const text = useText();
   const action = primaryAction(siteMode);
   return (
     <span data-cta={placement} className="contents">
-      <Button variant={tone === "on-brand" ? "inverse" : "primary"} size={size} href={action.to}>
+      <Button
+        variant={tone === "on-brand" ? "inverse" : "primary"}
+        size={size}
+        href={action.to}
+      >
         {text(action.key)}
       </Button>
     </span>

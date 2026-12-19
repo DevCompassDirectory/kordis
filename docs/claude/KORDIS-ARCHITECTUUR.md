@@ -438,3 +438,17 @@ Voor de host en de maildienst doen we bij de stap een voorstel met een naam. Pas
 | Een anker in een link | een onderdeel houdt ruimte vrij voor de kop van de site (`scroll-mt-24`) |
 | De tegels op Functies | een functie van Mensen en dossiers is een link naar zijn onderdeel hier |
 | `TermsSummary` vol | de prijs groot bovenaan met de eenheid en zonder btw, daaronder de rest als rijen met een label links en de waarde rechts: de toeslagen, Reisuren, Reiskosten, Verblijf, Maaltijden, Betaaltermijn, Annuleren en Overig. De korte weergave blijft een lijst van de prijs en de toeslagen. De teksten voor de waarden staan in TEKSTEN-APP-M1. Dit geldt ook voor de app |
+
+### 3.21 Bij stap V.7
+
+| Onderwerp | Besluit |
+|---|---|
+| De teksten van de functies | `site.planning.part.<functie>.title` en `.body` in TEKSTEN-SITE 5, met de namen van de functies uit `site/modules.ts`. De korte zinnen op Functies blijven `site.features.planning.*` |
+| De ankers | `site/planningAnchors.ts`: dagen, team, personeel, crew, ziek, planbord, chat, agenda, hergebruik en beoordelen. Ze veranderen niet meer. De functies van Planning op Functies zijn links naar hun anker |
+| De schetsen | elf schetsen in `site/examples/PlanningSketches.tsx`, in dezelfde stijl als die van Mensen en dossiers: een gestreepte rand, vormen en iconen, zonder woorden, cijfers of sterren, met het label schets, nog niet in de app. Het planbord is de schets van Functies. Waarom het aansluit heeft een tekening van de vijf delen die er zijn, die uitlopen in Planning. Er staat geen enkel voorbeeld uit de app op de pagina |
+| De stand | de pagina leest de stand van Planning uit `site/modules.ts` en toont hem direct onder de titel (`Section` heeft daarvoor `badge`). Wordt het Hier werken we aan, dan verandert alleen dat woord. Wat er bij Beschikbaar verandert, bouwen we als het zover is |
+| De knop | alleen de primaire actie van de site, in het blok Wil je meedenken. In de opening staat geen knop. De link naar de nieuwsbrief komt bij V.15 |
+| Een gedeelde opbouw | Mensen en dossiers en Planning hebben dezelfde opbouw: `site/blocks/FeatureParts.tsx` zet de onderdelen naast een inhoudsopgave die meeloopt (vanaf 980 pixels), en `site/blocks/FeaturePart.tsx` is een onderdeel: anker, icoon met nummer, kop, uitleg en beeld, wisselend van kant. `CoreSketch.tsx` heeft `SketchFigure`, de lijst van elke schets. Planning heeft daarnaast het blok Waarom het aansluit, omdat A04 3 dat vraagt |
+| Het menu van Functies | Functies in de kop is een groot uitklapmenu over de breedte van de kop (`site/frame/FeaturesMenu.tsx`): per module met een eigen pagina de naam als link naar die pagina, de stand, en elke functie met haar icoon als link naar haar anker. De modules krijgen ruimte naar hun aantal functies, en elke rij is even hoog (56 pixels, een naam op hoogstens twee regels). Onderaan de modules die later komen, elk naar haar blok op Functies, en rechts Alle functies naar `/functies`. Openen met klik of Enter, sluiten met Escape, een klik ernaast of een link. De lijst komt uit `site/modules.ts`, dus een nieuwe module of functie komt er vanzelf in |
+| Voor wie | elke pagina in het menu heeft een icoon en een korte regel (`site.nav.audience.*.body`) |
+| Het menu op een telefoon | Functies en Voor wie zijn kopjes met hun links eronder, elk met icoon: Alle functies en de pagina's van de modules, en de drie pagina's van Voor wie. De losse functies staan daar niet, dat zou het menu te lang maken |

@@ -10,10 +10,10 @@ import { cx } from "~/core/ui";
 export type CoreSketchName = "inquiry" | "hire" | "signing" | "chain" | "documents" | "bundle";
 
 const line = "h-2 rounded-full bg-border-default";
-const soft = "h-2 rounded-full bg-border-subtle";
-const card = "rounded-lg border border-border-subtle bg-surface p-3";
+export const soft = "h-2 rounded-full bg-border-subtle";
+export const card = "rounded-lg border border-border-subtle bg-surface p-3";
 
-function Lines({ widths, strong = false }: { widths: string[]; strong?: boolean }) {
+export function Lines({ widths, strong = false }: { widths: string[]; strong?: boolean }) {
   return (
     <div className="flex flex-col gap-1.5">
       {widths.map((width, index) => (
@@ -23,7 +23,7 @@ function Lines({ widths, strong = false }: { widths: string[]; strong?: boolean 
   );
 }
 
-function Person({ tone = "plain" }: { tone?: "plain" | "brand" }) {
+export function Person({ tone = "plain" }: { tone?: "plain" | "brand" }) {
   return (
     <span
       className={cx(
@@ -211,15 +211,22 @@ const sketches: Record<CoreSketchName, () => ReactNode> = {
   bundle: Bundle,
 };
 
-export function CoreSketch({ name }: { name: CoreSketchName }) {
+/** The frame of every sketch: a dashed edge and the label that it is a sketch (A04 8). */
+export function SketchFigure({ name, children }: { name: string; children: ReactNode }) {
   const text = useText();
-  const Sketch = sketches[name];
   return (
     <figure data-sketch={name} className="m-0 min-w-0 rounded-xl border border-dashed border-border-default bg-surface-raised p-[18px]">
-      <div aria-hidden="true">
-        <Sketch />
-      </div>
+      <div aria-hidden="true">{children}</div>
       <figcaption className="mt-3.5 text-[12px] text-text-muted">{text("site.example.sketch")}</figcaption>
     </figure>
+  );
+}
+
+export function CoreSketch({ name }: { name: CoreSketchName }) {
+  const Sketch = sketches[name];
+  return (
+    <SketchFigure name={name}>
+      <Sketch />
+    </SketchFigure>
   );
 }

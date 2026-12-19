@@ -67,6 +67,8 @@ export interface SectionProps {
   id?: string;
   /** The title is only for a screen reader, as for a block that is a list under the opening. */
   titleHidden?: boolean;
+  /** Right under the title of the opening, such as the stage of a module that is not there yet. */
+  badge?: ReactNode;
   /** Full width under the text and the media of a split, such as the tiles of a module. */
   below?: ReactNode;
 }
@@ -139,6 +141,7 @@ export function Section(props: SectionProps) {
           <div className="min-w-0 md:self-end">
             {eyebrow && <p className={kicker}>{eyebrow}</p>}
             <h1 className={h1}>{title}</h1>
+            {props.badge && <div className="mt-4">{props.badge}</div>}
           </div>
           {media && (
             <div data-hero-media="" className="min-w-0 md:col-start-2 md:row-span-2 md:row-start-1">

@@ -35,6 +35,12 @@ Elke tekst heeft een sleutel. De sleutel is de plek in het vertaalbestand: `site
 | `site.nav.audience.companies` | Voor bedrijven |
 | `site.nav.audience.workers` | Voor zzp'ers |
 | `site.nav.audience.crew` | Met een eigen ploeg |
+| `site.nav.audience.companies.body` | Zzp'ers inhuren en per project vastleggen. |
+| `site.nav.audience.workers.body` | Je paspoort en je afspraken, een keer bijgehouden. |
+| `site.nav.audience.crew.body` | Je eigen mensen meebrengen als schakel in de keten. |
+| `site.nav.features.all` | Alle functies |
+| `site.nav.features.all.body` | Wat er is, waar we aan werken en wat er nog komt. |
+| `site.nav.features.module` | Naar {name} |
 | `site.nav.pricing` | Prijzen |
 | `site.nav.learn` | Leren |
 | `site.nav.blog` | Backstage |
@@ -389,18 +395,30 @@ De grens en de afsluiting zijn `site.features.limit.*` en `site.end.*`.
 | `site.planning.join.title` | Wil je meedenken? |
 | `site.planning.join.body` | We bouwen Planning samen met de bedrijven uit de pilot. Wat zij nodig hebben, bepaalt mee wat er eerst komt. |
 
-| Anker | Kop | Tekst |
-|---|---|---|
-| `dagen` | Projectdagen en shifts | Een project bestaat uit dagen, en een dag uit shifts met een begin en een eind. Opbouw, show en afbouw staan los van elkaar, elk met de mensen die erbij horen. |
-| `team` | Team samenstellen | Per shift zie je wie de rol heeft. Eigen mensen zet je er direct op, zzp'ers nodig je uit, en crew vraag je aan bij een leverancier. Bij elke naam zie je certificaten, beschikbaarheid en botsingen met andere projecten. |
-| `personeel` | Eigen personeel | Je eigen medewerkers staan in dezelfde planning. Zonder uitnodiging en zonder dossier, want ze zijn in dienst. |
-| `crew` | Crew aanvragen | Je vraagt bij een leverancier een aantal mensen met een rol. De leverancier geeft de namen terug. Lever je zelf crew, dan komt de aanvraag bij jou binnen. |
-| `ziek` | Vervanging | Meldt iemand zich af, dan zie je meteen wie dezelfde rol heeft, de certificaten heeft en die dag kan. |
-| `planbord` | Het planbord | Per week wie op welk project staat. Je ziet waar nog iemand ontbreekt en waar iemand dubbel staat. |
-| `chat` | Praten met het team | Een chat per project, voor iedereen die erop staat. |
-| `agenda` | De eigen agenda | Een zzp'er koppelt zijn eigen agenda. Wat daar bezet is, telt als niet beschikbaar. Jij ziet dat hij niet kan, niet waarom. |
-| `hergebruik` | Een project hergebruiken | Het evenement van vorig jaar is het begin van dat van dit jaar: dezelfde rollen en dezelfde dagen, op een nieuwe datum. |
-| `beoordelen` | Elkaar beoordelen | Na afloop zegt elke kant iets over het werk. De zzp'er kiest zelf of een beoordeling op zijn profiel staat. |
+Elke functie heeft een eigen anker (`site/planningAnchors.ts`), in deze volgorde: `dagen`, `team`, `personeel`, `crew`, `ziek`, `planbord`, `chat`, `agenda`, `hergebruik`, `beoordelen`. De namen van de functies zijn die van `site/modules.ts`.
+
+| Sleutel | Tekst |
+|---|---|
+| `site.planning.part.shifts.title` | Projectdagen en shifts |
+| `site.planning.part.shifts.body` | Een project bestaat uit dagen, en een dag uit shifts met een begin en een eind. Opbouw, show en afbouw staan los van elkaar, elk met de mensen die erbij horen. |
+| `site.planning.part.team.title` | Team samenstellen |
+| `site.planning.part.team.body` | Per shift zie je wie de rol heeft. Eigen mensen zet je er direct op, zzp'ers nodig je uit, en crew vraag je aan bij een leverancier. Bij elke naam zie je certificaten, beschikbaarheid en botsingen met andere projecten. |
+| `site.planning.part.staff.title` | Eigen personeel |
+| `site.planning.part.staff.body` | Je eigen medewerkers staan in dezelfde planning. Zonder uitnodiging en zonder dossier, want ze zijn in dienst. |
+| `site.planning.part.crew.title` | Crew aanvragen |
+| `site.planning.part.crew.body` | Je vraagt bij een leverancier een aantal mensen met een rol. De leverancier geeft de namen terug. Lever je zelf crew, dan komt de aanvraag bij jou binnen. |
+| `site.planning.part.replacement.title` | Vervanging |
+| `site.planning.part.replacement.body` | Meldt iemand zich af, dan zie je meteen wie dezelfde rol heeft, de certificaten heeft en die dag kan. |
+| `site.planning.part.board.title` | Het planbord |
+| `site.planning.part.board.body` | Per week wie op welk project staat. Je ziet waar nog iemand ontbreekt en waar iemand dubbel staat. |
+| `site.planning.part.chat.title` | Praten met het team |
+| `site.planning.part.chat.body` | Een chat per project, voor iedereen die erop staat. |
+| `site.planning.part.calendar.title` | De eigen agenda |
+| `site.planning.part.calendar.body` | Een zzp'er koppelt zijn eigen agenda. Wat daar bezet is, telt als niet beschikbaar. Jij ziet dat hij niet kan, niet waarom. |
+| `site.planning.part.reuse.title` | Een project hergebruiken |
+| `site.planning.part.reuse.body` | Het evenement van vorig jaar is het begin van dat van dit jaar: dezelfde rollen en dezelfde dagen, op een nieuwe datum. |
+| `site.planning.part.review.title` | Elkaar beoordelen |
+| `site.planning.part.review.body` | Na afloop zegt elke kant iets over het werk. De zzp'er kiest zelf of een beoordeling op zijn profiel staat. |
 
 ---
 

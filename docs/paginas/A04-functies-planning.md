@@ -4,7 +4,7 @@
 |---|---|
 | Route | `/functies/planning` |
 | Voor wie | een bezoeker die mensen inplant: een planner bij een productiebedrijf, een podiumbouwer, een crew-leverancier |
-| Fase | V. De tweede uitgebreide pagina, na Mensen en dossiers. Besloten op 19-12 |
+| Fase | V. Gebouwd op 19-12 in stap V.7, wacht op nakijken. Alle beelden zijn schetsen, de stand is Volgende stap |
 | Flows | SI-1, en de flows PL-1 tot en met PL-12 als inhoud |
 
 ## 1. Functie

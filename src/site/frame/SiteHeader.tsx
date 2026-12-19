@@ -1,62 +1,44 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { NavLink as RouterLink, useLocation } from "react-router";
 import { useText } from "~/core/i18n/useText";
 import { cx, focusRing } from "~/core/ui";
+import { FeaturesMenu, featureMenuLinks } from "./FeaturesMenu";
+import { MenuLink, MenuButton, linkClass, useDismiss } from "./menuParts";
 import { type NavGroup, isGroup, siteNavigation } from "./navigation";
 import { PrimaryCta } from "./PrimaryCta";
 import { ThemeSwitch } from "./ThemeSwitch";
 import { Wordmark } from "./Wordmark";
-
-const linkClass = cx(
-  "rounded-sm text-[14.5px] text-text-secondary no-underline hover:text-text-primary aria-[current=page]:text-text-primary",
-  focusRing,
-);
-
-/** Closes on Escape and on a click outside. */
-function useDismiss(open: boolean, close: () => void, ref: React.RefObject<HTMLElement | null>) {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => event.key === "Escape" && close();
-    const onClick = (event: MouseEvent) => ref.current && !ref.current.contains(event.target as Node) && close();
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("mousedown", onClick);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("mousedown", onClick);
-    };
-  }, [open, close, ref]);
-}
 
 function GroupMenu({ group }: { group: NavGroup }) {
   const text = useText();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const id = useId();
-  useDismiss(open, () => setOpen(false), ref);
+  const close = () => setOpen(false);
+  useDismiss(open, close, ref);
   return (
     <div ref={ref} className="relative">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={id}
+      <MenuButton
+        open={open}
+        controls={id}
         onClick={() => setOpen((value) => !value)}
-        className={cx(linkClass, "flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 font-[inherit]")}
       >
         {text(group.key)}
-        <svg aria-hidden="true" viewBox="0 0 10 6" className={cx("h-1.5 w-2.5 transition-transform", open && "rotate-180")}>
-          <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" />
-        </svg>
-      </button>
+      </MenuButton>
       <ul
         id={id}
         hidden={!open}
-        className="absolute top-8 left-[-12px] m-0 flex min-w-[200px] list-none flex-col gap-1 rounded-lg border border-border-subtle bg-surface-overlay p-2 shadow-md"
+        className="absolute top-9 left-[-16px] m-0 flex w-[330px] list-none flex-col gap-0.5 rounded-xl border border-border-subtle bg-surface-overlay p-2 shadow-md"
       >
         {group.children.map((child) => (
           <li key={child.key}>
-            <RouterLink to={child.to} onClick={() => setOpen(false)} className={cx(linkClass, "block px-2.5 py-1.5")}>
-              {text(child.key)}
-            </RouterLink>
+            <MenuLink
+              to={child.to}
+              icon={child.icon}
+              title={text(child.key)}
+              body={child.body ? text(child.body) : undefined}
+              onClick={close}
+            />
           </li>
         ))}
       </ul>
@@ -84,10 +66,15 @@ export function SiteHeader() {
       <div ref={panel} className="mx-auto max-w-[1120px] px-6">
         <div className="flex h-16 items-center gap-7">
           <Wordmark />
-          <nav aria-label={text("site.nav.label")} className="ml-auto hidden items-center gap-[22px] lg:flex">
+          <nav
+            aria-label={text("site.nav.label")}
+            className="ml-auto hidden items-center gap-[22px] lg:flex"
+          >
             {items.map((item) =>
               isGroup(item) ? (
                 <GroupMenu key={item.key} group={item} />
+              ) : item.menu === "features" ? (
+                <FeaturesMenu key={item.key} />
               ) : (
                 <RouterLink key={item.key} to={item.to} className={linkClass}>
                   {text(item.key)}
@@ -114,15 +101,52 @@ export function SiteHeader() {
             </span>
           </div>
         </div>
-        <nav id={menuId} hidden={!menuOpen} aria-label={text("site.nav.label")} className="border-t border-border-subtle py-4 lg:hidden">
+        <nav
+          id={menuId}
+          hidden={!menuOpen}
+          aria-label={text("site.nav.label")}
+          className="border-t border-border-subtle py-4 lg:hidden"
+        >
+          {/* On a phone the menus are open sections: Functies with the overview and the pages of
+              the modules, Voor wie with its three pages, each with its icon. */}
           <ul className="m-0 flex list-none flex-col gap-1 p-0">
-            {items.flatMap((item) => (isGroup(item) ? item.children : [item])).map((item) => (
-              <li key={item.key}>
-                <RouterLink to={item.to} className={cx(linkClass, "block py-2 text-[16px]")}>
-                  {text(item.key)}
-                </RouterLink>
-              </li>
-            ))}
+            {items.map((item) =>
+              isGroup(item) || item.menu === "features" ? (
+                <li key={item.key} className="py-2">
+                  <p className="m-0 mb-1 px-2 text-[12px] font-semibold tracking-[0.04em] text-text-muted uppercase">
+                    {text(item.key)}
+                  </p>
+                  <ul className="m-0 flex list-none flex-col p-0">
+                    {(isGroup(item) ? item.children : featureMenuLinks()).map(
+                      (child) => (
+                        <li key={child.to}>
+                          <MenuLink
+                            to={child.to}
+                            icon={child.icon}
+                            title={
+                              "title" in child
+                                ? text(child.title)
+                                : text(child.key)
+                            }
+                            body={child.body ? text(child.body) : undefined}
+                            onClick={() => setOpenOn(null)}
+                          />
+                        </li>
+                      ),
+                    )}
+                  </ul>
+                </li>
+              ) : (
+                <li key={item.key}>
+                  <RouterLink
+                    to={item.to}
+                    className={cx(linkClass, "block px-2 py-2 text-[16px]")}
+                  >
+                    {text(item.key)}
+                  </RouterLink>
+                </li>
+              ),
+            )}
           </ul>
           <div className="mt-3 sm:hidden">
             <PrimaryCta placement="menu" />

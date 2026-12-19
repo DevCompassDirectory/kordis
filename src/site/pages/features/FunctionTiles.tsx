@@ -7,6 +7,7 @@ import {
   featureAnchors,
   featureHref,
 } from "~/site/anchors";
+import { type PlanningAnchor, planningAnchors, planningHref } from "~/site/planningAnchors";
 import { h3 } from "~/site/blocks/heading";
 import { Reveal } from "~/site/blocks/Reveal";
 import {
@@ -21,11 +22,26 @@ import {
  * after the other while scrolling. `compact` is a quieter list for the next step. A function of
  * Mensen en dossiers is a link to its part on that page.
  */
-function TileLink({ part, children }: { part: string; children: ReactNode }) {
-  if (!(part in featureAnchors)) return <>{children}</>;
+/** Where a function's tile goes: its part on Mensen en dossiers or on Planning, if it has one. */
+function tileHref(module: string, part: string): string | null {
+  if (module === "core" && part in featureAnchors)
+    return featureHref(part as FeatureAnchor);
+  if (module === "planning" && part in planningAnchors)
+    return planningHref(part as PlanningAnchor);
+  return null;
+}
+
+function TileLink({
+  to,
+  children,
+}: {
+  to: string | null;
+  children: ReactNode;
+}) {
+  if (!to) return <>{children}</>;
   return (
     <Link
-      to={featureHref(part as FeatureAnchor)}
+      to={to}
       className={cx(
         "block h-full rounded-[14px] text-inherit no-underline",
         focusRing,
@@ -55,12 +71,9 @@ export function FunctionTiles({
     >
       {module.functions.map((name, index) => {
         const Icon = functionIcons[`${module.key}.${name}`];
-        const wrap = (tile: ReactNode) =>
-          module.key === "core" ? (
-            <TileLink part={name}>{tile}</TileLink>
-          ) : (
-            tile
-          );
+        const wrap = (tile: ReactNode) => (
+          <TileLink to={tileHref(module.key, name)}>{tile}</TileLink>
+        );
         return (
           <li key={name} data-function={name}>
             <Reveal delay={(index % 3) * 90} className="h-full">
