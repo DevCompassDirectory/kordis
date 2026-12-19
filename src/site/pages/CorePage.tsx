@@ -6,10 +6,12 @@ import { SiteFrame } from "~/site/frame/SiteFrame";
 import { FeatureParts } from "~/site/blocks/FeatureParts";
 import { AppExample } from "~/site/examples/AppExample";
 import { CoreSketch } from "~/site/examples/CoreSketch";
+import { OnceDiagram } from "~/site/examples/OnceDiagram";
 import { functionIcons } from "~/site/modules";
 import { coreParts, partBodyKey, partTitleKey } from "./core/parts";
 
-// A3 Mensen en dossiers: how a job runs in Kordis, at full length (A03). The opening, then the twelve
+// A3 Mensen en dossiers: how a job runs in Kordis, at full length (A03). The opening, then how it
+// hangs together (built as Waarom het aansluit on Planning, so both pages open the same way), the twelve
 // parts in the order the work runs with a table of contents beside them, then the limit and the
 // closing with the primary action.
 export default function CorePage() {
@@ -22,6 +24,13 @@ export default function CorePage() {
         title={text("site.core.title")}
         lead={text("site.core.lead")}
         actions={<PrimaryCta size="lg" placement="core-hero" />}
+      />
+
+      <Section
+        layout="spotlight"
+        title={text("site.core.once.title")}
+        lead={text("site.core.once.body")}
+        media={<OnceDiagram />}
       />
 
       <FeatureParts

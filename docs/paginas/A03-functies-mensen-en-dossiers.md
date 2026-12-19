@@ -17,7 +17,7 @@ Van Home, van een kaart op A2, of rechtstreeks op een stuk van de pagina. Daarna
 
 ## 3. Wat erop staat
 
-Een opening, dan de onderdelen in de volgorde waarin het werk loopt. Elk onderdeel heeft een eigen anker, een kop, de uitleg en een voorbeeld uit de app. Tekst en beeld wisselen van kant.
+Een opening, dan hoe het samenhangt: een keer bijhouden, bij elke klus gebruiken, met een tekening ernaast. Zo begint deze pagina net als Planning (A04 3, punt 2). Dan de onderdelen in de volgorde waarin het werk loopt. Elk onderdeel heeft een eigen anker, een kop, de uitleg en een voorbeeld uit de app. Tekst en beeld wisselen van kant.
 
 | Anker | Onderdeel | Wat het moet vertellen |
 |---|---|---|

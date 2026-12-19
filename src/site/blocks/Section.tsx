@@ -71,6 +71,10 @@ export interface SectionProps {
   badge?: ReactNode;
   /** Full width under the text and the media of a split, such as the tiles of a module. */
   below?: ReactNode;
+  /** In a split: the text at the top and in view while the media scrolls, as next to a form. */
+  align?: "center" | "start";
+  /** In the opening: on a phone the media comes after the text, as a form after what it is for. */
+  mediaLast?: boolean;
 }
 
 const backgrounds: Record<SectionBackground, string> = {
@@ -144,7 +148,7 @@ export function Section(props: SectionProps) {
             {props.badge && <div className="mt-4">{props.badge}</div>}
           </div>
           {media && (
-            <div data-hero-media="" className="min-w-0 md:col-start-2 md:row-span-2 md:row-start-1">
+            <div data-hero-media="" className={cx("min-w-0 md:col-start-2 md:row-span-2 md:row-start-1", props.mediaLast && "order-last md:order-none")}>
               {media}
             </div>
           )}
@@ -162,8 +166,8 @@ export function Section(props: SectionProps) {
     case "spotlight":
       inner = (
         <div className={wrap}>
-          <div className={cx("grid items-center gap-9 md:gap-14", Boolean(media) && "md:grid-cols-[1.02fr_1fr]")}>
-            <div className={cx("min-w-0", layout === "split-reverse" && "md:order-2")}>
+          <div className={cx("grid gap-9 md:gap-14", props.align === "start" ? "items-start" : "items-center", Boolean(media) && "md:grid-cols-[1.02fr_1fr]")}>
+            <div className={cx("min-w-0", layout === "split-reverse" && "md:order-2", props.align === "start" && "md:sticky md:top-28")}>
               <Head {...props} />
               {children}
             </div>

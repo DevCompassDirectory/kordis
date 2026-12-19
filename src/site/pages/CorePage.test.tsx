@@ -84,7 +84,8 @@ describe("Mensen en dossiers", () => {
   it("is an opening, the parts, the limit and the closing, with one h1", () => {
     const { container } = renderCore();
     const layouts = [...container.querySelectorAll<HTMLElement>("main > section[data-layout]")].map((node) => node.dataset.layout as SectionLayout);
-    expect(layouts).toEqual(["hero", "quiet", "band"]);
+    expect(layouts).toEqual(["hero", "spotlight", "quiet", "band"]);
+    expect(container.querySelector("section[data-layout=spotlight] [data-diagram=once]")).not.toBeNull();
     expect(sectionOrderErrors(layouts)).toEqual([]);
     expect(container.querySelectorAll("h1")).toHaveLength(1);
   });

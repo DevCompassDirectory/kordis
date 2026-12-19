@@ -38,6 +38,7 @@ Lees bij de start van een sessie `docs/claude/KORDIS-STAND.md`. Die zegt wat af 
 | Hoe het eruitziet | `docs/KORDIS-DESIGN.html` en `docs/claude/KORDIS-DESIGN-SITE.md` |
 | Hoe een dossier werkt | `docs/KORDIS-DOSSIER.md` |
 | Alle pagina's en de flows | `docs/claude/KORDIS-PAGINALIJST.md` en `docs/claude/KORDIS-FLOWS.md` |
+| Wat Pascal zelf nog moet doen | `docs/KORDIS-ACTIES-PASCAL.md`. Werk het bij als er iets bij komt of af is |
 
 Bij tegenspraak geldt ARCHITECTUUR voor de onderwerpen die daarin staan. Daarna het nieuwste document. Zeg het als twee documenten elkaar tegenspreken, en los het op in het document.
 
@@ -82,7 +83,9 @@ Node 26.15.1 (`.nvmrc`). Alle versies staan vast in `package.json`, zie ARCHITEC
 | `node scripts/texts.mjs pull <voorvoegsel>...` | zet de sleutels van een stap uit de documenten over, bijvoorbeeld `pull auth` |
 | `npm run build` | bouwt naar `build/client`, met de vooraf gebouwde pagina's en `__spa-fallback.html` |
 | `npm run preview` | toont `build/client` op poort 4173, zoals de host het doet |
-| `npm run db:test` | bouwt een lege lokale PostgreSQL op uit `supabase/migrations/` en draait de 206 controles. Met `-- --mutation` de tegenproef, die 9 fouten moet geven |
+| `npm run db:test` | bouwt een lege lokale PostgreSQL op uit `supabase/migrations/` en draait de 207 controles. Met `-- --mutation` de tegenproef, die 9 fouten moet geven |
 | `npm run db:types` | schrijft `src/core/data/database.types.ts` uit het project. Na elke migratie |
 | `npx supabase db push --remote --dry-run` | laat zien welke migraties naar het project gaan. Daarna `--yes` in plaats van `--dry-run` |
+| `npx supabase functions deploy <naam> --use-api --remote=<ref> --yes` | zet een functie in het project. `submit-contact` met `--no-verify-jwt` |
+| `VITE_SUPABASE_URL=... node scripts/test-submit-contact.mjs` | de controle van V.9 op het project: de elfde poging binnen een uur wordt geweigerd. Daarna kan dat adres een uur niet aanmelden |
 | `npx supabase ...` | de CLI 3.7.0. Voor het project altijd `--remote`, en `--yes` bij een wijziging |

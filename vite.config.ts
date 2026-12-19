@@ -6,6 +6,9 @@ import { defineConfig } from "vite";
 export default defineConfig({
   plugins: [tailwindcss(), reactRouter()],
   resolve: {
-    alias: { "~": fileURLToPath(new URL("./src", import.meta.url)) },
+    alias: {
+      "~shared": fileURLToPath(new URL("./supabase/functions/_shared", import.meta.url)),
+      "~": fileURLToPath(new URL("./src", import.meta.url)),
+    },
   },
 });

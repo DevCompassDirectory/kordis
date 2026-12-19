@@ -14,7 +14,7 @@ export interface PrimaryCtaProps {
 /** Where the primary action goes, and what it says, in each mode. */
 export function primaryAction(mode: SiteMode) {
   return mode === "pilot"
-    ? { key: "site.cta.pilot" as const, to: href("contact") }
+    ? { key: "site.cta.pilot" as const, to: href("pilot") }
     : { key: "site.cta.open" as const, to: href("register") };
 }
 

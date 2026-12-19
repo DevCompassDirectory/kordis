@@ -165,13 +165,13 @@ Klaar wanneer: hij zich aanmeldt. Er zijn twee keuzes, bedrijf of zzp'er. Een ve
 **SI-3 Aanmelden als pilot of een vraag stellen**
 
 - Wie: bezoeker
-- Begint bij: Contact (A10)
+- Begint bij: Aanmelden voor de pilot (A10a), of Contact (A10) voor een vraag
 
-1. Vult het formulier in: wie hij is en wat hij zoekt (A10)
-2. Krijgt een bevestiging op de pagina en per mail (A10)
-3. Wij krijgen de aanmelding en reageren binnen vijf werkdagen (BH-1)
+1. Vult het formulier in: wie hij is en wat hij zoekt (A10a), of zijn vraag (A10)
+2. Krijgt een bevestiging op de pagina en per mail
+3. Wij krijgen de aanmelding of de vraag en reageren binnen vijf werkdagen (BH-1)
 
-Klaar wanneer: wij contact hebben gehad. Tot registreren open is, leidt elke knop op de site hierheen.
+Klaar wanneer: wij contact hebben gehad. Tot registreren open is, leidt elke primaire actie op de site naar de aanmelding.
 
 **SI-4 Iets opzoeken in Leren, of lezen in Backstage**
 
@@ -215,7 +215,7 @@ Klaar wanneer: hij weet waar hij mee akkoord gaat. Deze teksten gaan langs de ju
 
 Klaar wanneer: er een project staat waar mensen op ingehuurd kunnen worden.
 
-Tijdens de besloten pilot loopt het anders. Het bedrijf meldt zich aan via Contact (SI-3), wij nodigen het uit, en het opent de link in de mail (D1). Daarna vult het het formulier in en bevestigt het zijn e-mailadres (C3, C4). Er is geen pilotcode: de uitnodiging is de code. Stap 4 vervalt tot oktober 2027.
+Tijdens de besloten pilot loopt het anders. Het bedrijf meldt zich aan voor de pilot (SI-3, A10a), wij nodigen het uit, en het opent de link in de mail (D1). Daarna vult het het formulier in en bevestigt het zijn e-mailadres (C3, C4). Er is geen pilotcode: de uitnodiging is de code. Stap 4 vervalt tot oktober 2027.
 
 **KE-2 Een zzp'er begint uit zichzelf**
 
@@ -1467,7 +1467,8 @@ Gemaakt door de flows te doorzoeken op paginanummers uit KORDIS-PAGINALIJST 0.12
 | A7 | Functies: Evenement | SI-1 |
 | A8 | Prijzen | SI-1, SI-2, KE-1 |
 | A9 | Veelgestelde vragen | SI-1 |
-| A10 | Contact en pilotaanmelding | SI-3 |
+| A10 | Contact | SI-3 |
+| A10a | Aanmelden voor de pilot | SI-3 |
 | A11 | Voor bedrijven | SI-2, KE-1 |
 | A12 | Voor zzp'ers | SI-2, KE-2 |
 | A13 | Met een eigen ploeg | SI-2, KE-11 |

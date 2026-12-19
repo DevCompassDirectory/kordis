@@ -1,0 +1,62 @@
+# Wat Pascal zelf nog moet doen
+
+**Bijgewerkt:** 19-12-2026, bij stap V.9
+
+Dit zijn de stappen die Claude Code niet kan of mag doen: wat geld kost, een account, een sleutel, of een keuze die bij Pascal ligt. Is een stap gedaan, zeg het dan in de sessie. Claude Code controleert hem en haalt hem hier weg.
+
+---
+
+## 1. De mail laten werken (nodig om V.9 af te ronden)
+
+De functie `submit-contact` staat in het project. Zonder deze stappen gaat er geen mail weg. Een aanmelding of een vraag komt dan wel binnen in de database (ARCHITECTUUR 3.23).
+
+1. **Een domein kiezen en kopen.** Dit kost geld. Mail moet van een eigen domein komen (BOUWPLAN 3). Zeg in de sessie welk domein het wordt.
+2. **Een account bij Brevo maken.** Het gratis plan is genoeg: 300 mails per dag.
+3. **Het domein in Brevo zetten.** Ga naar Senders, Domains and Dedicated IPs, dan Domains, en voeg het domein toe. Brevo geeft DNS-regels (DKIM, SPF en DMARC). Zet die bij de partij waar je het domein koopt. Wacht tot Brevo het domein als geverifieerd toont.
+4. **Het volgen uitzetten in Brevo.** Zet het volgen van geopende mails en van klikken uit bij de instellingen voor transactionele mail.
+5. **Een API-sleutel maken in Brevo.** Ga naar SMTP and API, dan API Keys. Bewaar hem alleen in Supabase, nooit in een bestand of een bericht.
+6. **Vier geheimen zetten in Supabase.** Ga in het project `kordis` naar Edge Functions, dan Secrets:
+
+| Naam | Waarde |
+|---|---|
+| `MAIL_API_KEY` | de API-sleutel uit Brevo |
+| `MAIL_FROM` | het afzenderadres, bijvoorbeeld `Kordis <hallo@jouwdomein.nl>` |
+| `CONTACT_TO` | het adres waar aanmeldingen en vragen bij jou binnenkomen |
+| `SITE_ORIGINS` | `https://kordis-iota.vercel.app`, en later ook het eigen domein, gescheiden door een komma |
+
+## 2. Vercel instellen (nodig om de formulieren op de live site te laten werken)
+
+1. **Twee instellingen zetten in Vercel.** Ga naar het project, dan Settings, dan Environment Variables. Zet ze voor Production en voor Preview:
+
+| Naam | Waarde |
+|---|---|
+| `VITE_SUPABASE_URL` | `https://drdiccddawqszctkfmnc.supabase.co` |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | de publishable key, die met `sb_publishable_` begint. Je vindt hem in Supabase onder Project Settings, dan API Keys. Deze sleutel mag openbaar zijn |
+
+2. **Opnieuw bouwen.** De instellingen gelden pas bij de volgende build. Klik in Vercel op Redeploy bij de laatste deploy, of laat Claude Code iets pushen.
+3. **Het domein aan Vercel koppelen**, zodra het er is. Ga naar Settings, dan Domains. Zeg het daarna in de sessie, zodat `SITE_ORIGINS` en de documenten worden bijgewerkt.
+
+## 3. Controleren of het werkt
+
+1. **De begrenzing opnieuw draaien**, na het volle uur. Je eigen internetadres mag dan een uur niet aanmelden.
+
+```bash
+VITE_SUPABASE_URL=https://drdiccddawqszctkfmnc.supabase.co node scripts/test-submit-contact.mjs
+```
+
+2. **Een echte vraag en een echte aanmelding versturen**, als stap 1 en 2 klaar zijn: een vraag via https://kordis-iota.vercel.app/contact, en een aanmelding via https://kordis-iota.vercel.app/pilot. Kijk of de bevestiging aankomt bij de afzender, en de mail bij `CONTACT_TO`. Kijk ook in de map met ongewenste mail.
+
+## 4. Keuzes en inhoud
+
+1. **Een foto voor het blok Wie erachter zit op Home.** Het blok staat er nu zonder.
+2. **Het eerste feit op Home:** blijft het "controleert weer", of wordt het "handhaaft weer"? Het tweede is preciezer (TEKSTEN-SITE 12).
+3. **De nieuwe teksten nalezen:** Contact en Aanmelden voor de pilot (TEKSTEN-SITE 8), en de mails voor een vraag en een aanmelding (TEKSTEN-MAILS 1).
+
+## 5. Juridisch
+
+1. **De verwerkersovereenkomsten** van Vercel en Brevo accepteren of downloaden, en nakijken waar zij gegevens bewaren. Die plaatsen komen in de privacyverklaring (JURIDISCH 6 en 7, bij stap V.16).
+2. **De bewaartermijn van `mail_log`:** ARCHITECTUUR 4 stelt negentig dagen voor. Die termijn komt in de privacyverklaring.
+
+## 6. De laptop
+
+1. **De map niet laten synchroniseren met iCloud.** In de map verschenen kopieën met " 2" in de naam, en eerder verdween `CLAUDE.md`. Dat past bij een Bureaublad dat met iCloud synchroniseert. Zet het project dan in een map die niet synchroniseert, zoals `~/Projects/kordis`, en zeg het in de sessie.

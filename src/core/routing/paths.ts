@@ -26,6 +26,7 @@ export const paths = {
   pricing: { path: "/prijzen", page: "A8", kind: "site" },
   faq: { path: "/veelgestelde-vragen", page: "A9", kind: "site" },
   contact: { path: "/contact", page: "A10", kind: "site" },
+  pilot: { path: "/pilot", page: "A10a", kind: "site" },
   forCompanies: { path: "/voor-bedrijven", page: "A11", kind: "site" },
   forWorkers: { path: "/voor-zzp", page: "A12", kind: "site" },
   ownCrew: { path: "/eigen-ploeg", page: "A13", kind: "site" },

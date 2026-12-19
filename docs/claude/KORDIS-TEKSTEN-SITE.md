@@ -347,6 +347,8 @@ De functies van de modules die later komen, voor de tijdlijn (A2). Alleen de naa
 |---|---|
 | `site.core.title` | Zo loopt een klus in Kordis |
 | `site.core.lead` | Van de eerste kennismaking tot de bundel. Bij elk onderdeel zie je hoe het er in de app uitziet. |
+| `site.core.once.title` | Een keer bijhouden, bij elke klus gebruiken |
+| `site.core.once.body` | Het werk-paspoort en de vaste afspraak leg je een keer vast. De vragen over het werk beantwoord je een keer per rol. Daarna staat het bij elke klus klaar, en krijgt ieder zijn eigen dossier. |
 | `site.core.toc` | Op deze pagina |
 
 Elk onderdeel heeft een eigen anker (`site/anchors.ts`), in deze volgorde: `paspoort`, `afspraken`, `project`, `uitvraag`, `inhuren`, `dossier`, `uitkomst`, `tekenen`, `buitenland`, `ketens`, `documenten`, `bundel`.
@@ -530,41 +532,87 @@ De vragen over de prijs, in deze volgorde. `{price}` en `{yearPrice}` zijn de be
 
 ---
 
-## 8. Contact en aanmelding (A10)
+## 8. Contact (A10)
 
 | Sleutel | Tekst |
 |---|---|
-| `site.contact.title` | Doe mee aan de pilot |
-| `site.contact.lead` | Tot oktober 2027 werken we met een klein aantal bedrijven. Laat weten wie je bent, dan reageren we binnen vijf werkdagen. |
-| `site.contact.expect.title` | Wat je kunt verwachten |
-| `site.contact.expect.1` | We nemen contact met je op. |
-| `site.contact.expect.2` | We kijken samen of Kordis bij jullie manier van werken past. |
-| `site.contact.expect.3` | Een pilotbedrijf werkt tot oktober 2027 gratis met Kordis. |
+| `site.contact.title` | Contact |
+| `site.contact.lead` | Een vraag over Kordis? Stuur ons een bericht, dan reageren we binnen {term}. |
+| `site.contact.term` | vijf werkdagen |
+| `site.contact.form` | Een vraag stellen |
 | `site.contact.name` | Naam |
 | `site.contact.email` | E-mailadres |
 | `site.contact.email.hint` | Hier sturen we het antwoord naartoe. |
 | `site.contact.company` | Bedrijfsnaam |
-| `site.contact.kind` | Ik ben |
-| `site.contact.kind.company` | een bedrijf dat inhuurt |
-| `site.contact.kind.worker` | een zzp'er |
-| `site.contact.kind.both` | allebei |
-| `site.contact.volume` | Hoeveel zzp'ers huur je ongeveer in per jaar? |
-| `site.contact.volume.1` | 1 tot 5 |
-| `site.contact.volume.2` | 6 tot 20 |
-| `site.contact.volume.3` | meer dan 20 |
-| `site.contact.message` | Bericht |
-| `site.contact.message.hint` | Hoe je nu werkt, en waar je het meeste aan zou hebben. |
-| `site.contact.submit` | Meld me aan |
-| `site.contact.sending` | Bezig met aanmelden |
-| `site.contact.privacy` | We gebruiken je gegevens alleen om te reageren. Lees de privacyverklaring. |
-| `site.contact.sent.title` | Je aanmelding is binnen |
-| `site.contact.sent.body` | Je krijgt een bevestiging per mail. We reageren binnen vijf werkdagen. |
-| `site.contact.failed` | Het aanmelden is niet gelukt. Wat je hebt ingevuld staat er nog. Probeer het nog een keer. |
+| `site.contact.message` | Je vraag |
+| `site.contact.submit` | Verstuur |
+| `site.contact.sending` | Bezig met versturen |
+| `site.contact.privacy` | We gebruiken je gegevens alleen om te reageren. |
+| `site.contact.privacy.link` | Lees de privacyverklaring. |
+| `site.contact.sent.title` | Je bericht is binnen |
+| `site.contact.sent.body` | Je krijgt een bevestiging per mail. We reageren binnen {term}. |
+| `site.contact.failed` | Het versturen is niet gelukt. Wat je hebt ingevuld staat er nog. Probeer het nog een keer. |
 | `site.contact.error.name` | Vul je naam in. |
 | `site.contact.error.email` | Vul een e-mailadres in waarop we je kunnen bereiken. |
-| `site.contact.error.kind` | Kies wat bij je past. |
+| `site.contact.error.message` | Schrijf je vraag. |
+| `site.contact.error.messageLength` | Je bericht is te lang. Houd het onder de 4000 tekens. |
+| `site.contact.rateLimited` | Je hebt het al vaak geprobeerd. Probeer het over {minutes} minuten nog een keer. |
+| `site.contact.ways.title` | Waar je ons voor kunt vragen |
+| `site.contact.ways.term.title` | Antwoord binnen {term} |
+| `site.contact.ways.term.body` | Je krijgt meteen een bevestiging per mail, en daarna een antwoord van ons. |
+| `site.contact.ways.pilot.title` | Meedoen aan de pilot? |
+| `site.contact.ways.pilot.body` | Daar is een eigen aanmelding voor, met een paar vragen over hoe je nu werkt. |
+| `site.contact.ways.pilot.link` | Meld je aan voor de pilot |
+| `site.contact.ways.look.title` | Eerst rondkijken? |
+| `site.contact.ways.look.body` | Zie per module wat Kordis doet en wat er nog komt. |
+| `site.contact.ways.look.link` | Bekijk de functies |
 
-De termijn van vijf werkdagen staat op een plek: `site.contact.term`, met de tekst vijf werkdagen. De andere zinnen gebruiken die.
+Na de pilot valt de regel over de pilot weg.
+
+De termijn van vijf werkdagen staat op een plek: `site.contact.term`. De andere zinnen gebruiken hem als `{term}`, ook de pagina van de pilot en de bevestigingsmails (ARCHITECTUUR 3.23).
+
+## 8. Aanmelden voor de pilot (A10a)
+
+| Sleutel | Tekst |
+|---|---|
+| `site.pilot.title` | Doe mee aan de pilot |
+| `site.pilot.lead` | Tot oktober 2027 werken we met een klein aantal bedrijven. Laat weten wie je bent, dan reageren we binnen {term}. |
+| `site.contact.term` | vijf werkdagen |
+| `site.pilot.expect.title` | Wat je kunt verwachten |
+| `site.pilot.expect.1` | We nemen contact met je op. |
+| `site.pilot.expect.2` | We kijken samen of Kordis bij jullie manier van werken past. |
+| `site.pilot.expect.3` | Een pilotbedrijf werkt tot oktober 2027 gratis met Kordis. |
+| `site.pilot.name` | Naam |
+| `site.pilot.email` | E-mailadres |
+| `site.pilot.email.hint` | Hier sturen we het antwoord naartoe. |
+| `site.pilot.company` | Bedrijfsnaam |
+| `site.pilot.kind` | Ik ben |
+| `site.pilot.kind.company` | een bedrijf dat inhuurt |
+| `site.pilot.kind.worker` | een zzp'er |
+| `site.pilot.kind.both` | allebei |
+| `site.pilot.volume` | Hoeveel zzp'ers huur je ongeveer in per jaar? |
+| `site.pilot.volume.1` | 1 tot 5 |
+| `site.pilot.volume.2` | 6 tot 20 |
+| `site.pilot.volume.3` | meer dan 20 |
+| `site.pilot.message` | Bericht |
+| `site.pilot.message.hint` | Hoe je nu werkt, en waar je het meeste aan zou hebben. |
+| `site.pilot.submit` | Meld me aan |
+| `site.pilot.sending` | Bezig met aanmelden |
+| `site.pilot.privacy` | We gebruiken je gegevens alleen om te reageren. |
+| `site.pilot.privacy.link` | Lees de privacyverklaring. |
+| `site.pilot.sent.title` | Je aanmelding is binnen |
+| `site.pilot.sent.body` | Je krijgt een bevestiging per mail. We reageren binnen {term}. |
+| `site.pilot.failed` | Het aanmelden is niet gelukt. Wat je hebt ingevuld staat er nog. Probeer het nog een keer. |
+| `site.pilot.error.name` | Vul je naam in. |
+| `site.pilot.error.email` | Vul een e-mailadres in waarop we je kunnen bereiken. |
+| `site.pilot.error.kind` | Kies wat bij je past. |
+| `site.pilot.error.messageLength` | Je bericht is te lang. Houd het onder de 4000 tekens. |
+| `site.pilot.rateLimited` | Je hebt het al vaak geprobeerd. Probeer het over {minutes} minuten nog een keer. |
+| `site.pilot.form` | Aanmelden voor de pilot |
+| `site.pilot.question` | Alleen een vraag? |
+| `site.pilot.question.link` | Stuur ons een bericht. |
+
+De termijn staat bij Contact, in `site.contact.term`. Deze zinnen gebruiken hem als `{term}`.
 
 ---
 

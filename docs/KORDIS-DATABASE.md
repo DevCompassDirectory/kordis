@@ -653,7 +653,8 @@ alter table newsletter_subscriptions enable row level security;
 -- bewust geen enkele policy: alleen edge functions (service role) lezen en schrijven hier
 ```
 
-- **De velden van de aanmelding zijn die van het formulier** (`paginas/A10-contact-en-pilotaanmelding.md`). Geen telefoonnummer. `submit-contact` schrijft de rij en verstuurt de twee mails.
+- **De velden van de aanmelding zijn die van het formulier** (`paginas/A10a-pilotaanmelding.md`). Geen telefoonnummer. `submit-contact` schrijft de rij en verstuurt de twee mails.
+- **Een vraag via Contact staat in `contact_messages`** (`paginas/A10-contact.md`, migratie 0008): naam, e-mailadres, bedrijfsnaam als die is ingevuld, de vraag, en een stand `new` of `answered`. Ook hier beveiliging aan en geen enkele regel: alleen de functies komen erbij.
 - **Een aanmelding is geen account.** Nodigen wij iemand uit, dan maakt `invite-pilot` een token `pilot_invite`, zet de aanmelding op `invited` en legt het token erbij vast. Het account ontstaat pas bij het registreren (3.3).
 - **Vanaf oktober 2027 is dit een gewone contactpagina.** De tabel blijft, voor wat dan binnenkomt.
 - **Op de lijst van de nieuwsbrief staat iemand pas na de klik in de mail.** `subscribe-newsletter` maakt de rij en een token `newsletter_confirm`. `confirm-newsletter` zet `confirmed_at` en het adres van de afzender, zodat de toestemming aantoonbaar is. Elke mail draagt een link met een token `newsletter_unsubscribe`, die met een klik `unsubscribed_at` zet.
@@ -3561,7 +3562,7 @@ Wie wat leest en schrijft, per tabel. "Functie" betekent: alleen via een edge fu
 | `access_tokens` | niemand | functie |
 | `legal_acceptances` | de persoon zelf; de eigenaar die van zijn onderneming | functie |
 | `app_settings` | iedere ingelogde gebruiker | niemand |
-| `pilot_applications`, `newsletter_subscriptions` | niemand | functie |
+| `pilot_applications`, `contact_messages`, `newsletter_subscriptions` | niemand | functie |
 | `support_access_grants` | wie de toestemming gaf; de eigenaar die van zijn bedrijf | via `grant_support_access` en `revoke_support_access` |
 | `support_access_log` | wie de toestemming mag lezen | functie (ons beheer) |
 | `certificate_types`, `intake_versions` | iedere ingelogde gebruiker | niemand |
@@ -4256,7 +4257,7 @@ Twee regels die uit ervaring komen: **bestanden krijgen nooit de originele besta
 
 | Functie | Aanroep | Wie | Wat het doet |
 |---|---|---|---|
-| `submit-contact` | HTTP publiek | een bezoeker | Een rij in `pilot_applications`, een mail naar ons en een bevestiging naar de bezoeker. Begrensd per afzender, met een verborgen veld tegen misbruik (3.8) |
+| `submit-contact` | HTTP publiek | een bezoeker | Met `topic` `pilot` een rij in `pilot_applications`, met `topic` `question` een rij in `contact_messages` (migratie 0008), en dan een mail naar ons en een bevestiging naar de bezoeker. Begrensd per afzender, met een verborgen veld tegen misbruik (3.8) |
 | `subscribe-newsletter` | HTTP publiek | een bezoeker | Een rij in `newsletter_subscriptions`, een token `newsletter_confirm` en de mail met de link |
 | `confirm-newsletter` | HTTP publiek, token | houder van het token | Zet `confirmed_at` en het adres van de afzender. Pas dan staat iemand op de lijst |
 | `unsubscribe-newsletter` | HTTP publiek, token | houder van het token | Zet `unsubscribed_at`, met een klik en zonder inloggen |

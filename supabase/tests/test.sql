@@ -427,6 +427,7 @@ select test.ok('I05 een zzp''er geeft geen aantal ingehuurde mensen op', test.th
 select test.ok('I06 de link om af te melden verloopt niet, een uitnodiging wel', not test.throws($$select test.svc('insert into access_tokens (purpose, token_hash) values (''newsletter_unsubscribe'', ''h1'')')$$) and test.throws($$select test.svc('insert into access_tokens (purpose, token_hash) values (''org_invite'', ''h2'')')$$));
 reset role; set role anon;
 select test.ok('I07 zonder sessie geen aanmeldingen lezen of schrijven', (select count(*) from pilot_applications) = 0 and test.throws($$insert into pilot_applications (name, email, party_kind) values ('x', 'x@x.nl', 'company')$$));
+select test.ok('I07b geen client leest of schrijft een vraag via Contact', (select count(*) from contact_messages) = 0 and test.throws($$insert into contact_messages (name, email, message) values ('x', 'x@x.nl', 'vraag')$$));
 reset role; set role authenticated;
 
 -- meekijken

@@ -1,15 +1,15 @@
-# A10 Contact en pilotaanmelding
+# A10a Aanmelden voor de pilot
 
 | | |
 |---|---|
-| Route | `/contact` |
-| Voor wie | een bezoeker die mee wil doen of een vraag heeft |
-| Fase | V. Nog niet gebouwd |
+| Route | `/pilot` |
+| Voor wie | een bezoeker die mee wil doen aan de pilot |
+| Fase | V. Gebouwd in stap V.9, de mail gaat pas weg als het domein er is. Tijdelijk: tot oktober 2027 |
 | Flows | SI-3, BH-1 |
 
 ## 1. Functie
 
-De enige plek waar een bezoeker tijdens de pilot iets kan doen. Elke knop op de site leidt hierheen. De pagina moet daarom licht zijn: een paar velden, en een duidelijk antwoord op wat er daarna gebeurt.
+De plek waar een bezoeker zich tijdens de pilot aanmeldt. Elke primaire actie op de site leidt hierheen. Wie alleen een vraag heeft, gaat naar Contact (A10). Pascal besloot op 19-12 de aanmelding en Contact te splitsen (ARCHITECTUUR 3.23). De pagina moet daarom licht zijn: een paar velden, en een duidelijk antwoord op wat er daarna gebeurt.
 
 ## 2. Hoe je hier komt en waar je heen gaat
 
@@ -31,6 +31,7 @@ Van elke primaire actie op de site. Na het versturen blijft de bezoeker op de pa
 | Bericht | nee | hoe je nu werkt en waar je het meeste aan zou hebben |
 
 4. **Onder het formulier.** Een regel dat we de gegevens alleen gebruiken om te reageren, met een link naar de privacyverklaring (B2).
+5. **Onder wat je kunt verwachten.** Alleen een vraag? Met een link naar Contact (A10).
 
 ## 4. Wat je er kunt doen
 
@@ -44,11 +45,11 @@ Van elke primaire actie op de site. Na het versturen blijft de bezoeker op de pa
 - **Verstuurd.** Het formulier maakt plaats voor de bevestiging, met de termijn waarbinnen we reageren.
 - **Mislukt.** Een melding boven de knop. Wat is ingevuld blijft staan.
 - **Een veld klopt niet.** De melding staat bij het veld, in gewone taal.
-- **Vanaf oktober 2027** is dit een gewone contactpagina. Het veld over het aantal zzp'ers en de punten over de pilot verdwijnen.
+- **Vanaf oktober 2027** gaat de primaire actie naar registreren, en stuurt `/pilot` door naar Contact (A10). Dat doorsturen wordt gebouwd als de pilot afloopt.
 
 ## 6. Gegevens
 
-Tijdens fase V geen database: een functie die een mail verstuurt. Vanaf M0 bewaren we aanmeldingen zodat ze in ons beheer staan (pagina T1). Die tabel staat nog niet in KORDIS-DATABASE en komt bij de aanvulling voor het beheer.
+`submit-contact` schrijft een rij in `pilot_applications` (DATABASE 3.8 en 12) en verstuurt daarna de twee mails. Zo staat een aanmelding meteen in ons beheer (pagina T1), ook als een mail niet aankomt (ARCHITECTUUR 3.23).
 
 ## 8. Wat verder belangrijk is
 
@@ -59,7 +60,7 @@ Tijdens fase V geen database: een functie die een mail verstuurt. Vanaf M0 bewar
 
 ## 9. Open punten
 
-1. Waar de site draait, en vanaf welk adres de mail vertrekt.
+1. Vanaf welk adres de mail vertrekt: dat hangt aan het domein, dat nog niet is gekozen. De site draait op Vercel en de maildienst is Brevo (ARCHITECTUUR 3.14 en 3.23).
 
 Besloten op 19-12: de pagina belooft een reactie binnen vijf werkdagen, en het formulier vraagt geen telefoonnummer. De termijn staat op een plek in de teksten, zodat hij met een wijziging korter kan worden zodra dat haalbaar is.
 

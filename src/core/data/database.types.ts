@@ -1112,6 +1112,46 @@ export type Database = {
           },
         ]
       }
+      contact_messages: {
+        Row: {
+          company_name: string | null
+          created_at: string
+          email: string
+          handled_at: string | null
+          id: string
+          locale: string
+          message: string
+          name: string
+          state: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_name?: string | null
+          created_at?: string
+          email: string
+          handled_at?: string | null
+          id?: string
+          locale?: string
+          message: string
+          name: string
+          state?: string
+          updated_at?: string
+        }
+        Update: {
+          company_name?: string | null
+          created_at?: string
+          email?: string
+          handled_at?: string | null
+          id?: string
+          locale?: string
+          message?: string
+          name?: string
+          state?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       country_questions: {
         Row: {
           country_code: string

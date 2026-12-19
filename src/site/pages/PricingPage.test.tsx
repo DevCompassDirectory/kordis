@@ -156,7 +156,7 @@ describe("Prijzen", () => {
     ];
     expect(links).toHaveLength(4);
     for (const link of links) {
-      expect(link).toHaveAttribute("href", "/contact");
+      expect(link).toHaveAttribute("href", "/pilot");
       expect(link).toHaveTextContent("Meld je aan als pilot");
     }
     expect(

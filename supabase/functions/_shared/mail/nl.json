@@ -1,0 +1,117 @@
+{
+  "mails": {
+    "footer.what": {
+      "subject": "",
+      "body": "Kordis legt vast wat opdrachtgevers en zzp'ers met elkaar afspreken. Voor zzp'ers is het gratis.",
+      "button": ""
+    },
+    "footer.who": {
+      "subject": "",
+      "body": "Kordis is een handelsnaam van Meers EventSupport.",
+      "button": ""
+    },
+    "footer.settings": {
+      "subject": "",
+      "body": "Kies welke mails je krijgt",
+      "button": ""
+    },
+    "footer.always": {
+      "subject": "",
+      "body": "Deze mail krijg je altijd, omdat er een termijn aan hangt of iemand op je wacht.",
+      "button": ""
+    },
+    "footer.notYou": {
+      "subject": "",
+      "body": "Is deze mail niet voor jou bedoeld? Dan hoef je niets te doen.",
+      "button": ""
+    },
+    "contact.confirm": {
+      "subject": "Je bericht is binnen",
+      "body": "We hebben je vraag ontvangen. We reageren binnen {term}.",
+      "button": ""
+    },
+    "contact.internal": {
+      "subject": "Nieuwe vraag: {name}",
+      "body": "Er is een vraag binnengekomen via Contact.",
+      "button": ""
+    },
+    "pilot.confirm": {
+      "subject": "Je aanmelding is binnen",
+      "body": "We hebben je bericht ontvangen. We reageren binnen {term}.",
+      "button": ""
+    },
+    "pilot.internal": {
+      "subject": "Nieuwe aanmelding: {name}",
+      "body": "Er is een aanmelding binnengekomen via de site.",
+      "button": ""
+    },
+    "form.field.name": {
+      "subject": "",
+      "body": "Naam",
+      "button": ""
+    },
+    "form.field.email": {
+      "subject": "",
+      "body": "E-mailadres",
+      "button": ""
+    },
+    "form.field.company": {
+      "subject": "",
+      "body": "Bedrijfsnaam",
+      "button": ""
+    },
+    "form.field.kind": {
+      "subject": "",
+      "body": "Ik ben",
+      "button": ""
+    },
+    "form.field.volume": {
+      "subject": "",
+      "body": "Zzp'ers per jaar",
+      "button": ""
+    },
+    "form.field.message": {
+      "subject": "",
+      "body": "Bericht",
+      "button": ""
+    },
+    "pilot.kind.company": {
+      "subject": "",
+      "body": "een bedrijf dat inhuurt",
+      "button": ""
+    },
+    "pilot.kind.worker": {
+      "subject": "",
+      "body": "een zzp'er",
+      "button": ""
+    },
+    "pilot.kind.both": {
+      "subject": "",
+      "body": "allebei",
+      "button": ""
+    },
+    "pilot.volume.small": {
+      "subject": "",
+      "body": "1 tot 5",
+      "button": ""
+    },
+    "pilot.volume.medium": {
+      "subject": "",
+      "body": "6 tot 20",
+      "button": ""
+    },
+    "pilot.volume.large": {
+      "subject": "",
+      "body": "meer dan 20",
+      "button": ""
+    },
+    "form.empty": {
+      "subject": "",
+      "body": "niet ingevuld",
+      "button": ""
+    }
+  },
+  "shared": {
+    "site.contact.term": "vijf werkdagen"
+  }
+}

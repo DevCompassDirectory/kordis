@@ -37,10 +37,27 @@ De vaste voettekst:
 
 | Sleutel | Onderwerp | Tekst | Knop |
 |---|---|---|---|
-| `mail.contact.confirm` | Je aanmelding is binnen | We hebben je bericht ontvangen. We reageren binnen vijf werkdagen. | geen |
-| `mail.contact.internal` | Nieuwe aanmelding: {name} | De inhoud van het formulier, voor ons zelf. | geen |
+| `mail.contact.confirm` | Je bericht is binnen | We hebben je vraag ontvangen. We reageren binnen {term}. | geen |
+| `mail.contact.internal` | Nieuwe vraag: {name} | Er is een vraag binnengekomen via Contact. | geen |
+| `mail.pilot.confirm` | Je aanmelding is binnen | We hebben je bericht ontvangen. We reageren binnen {term}. | geen |
+| `mail.pilot.internal` | Nieuwe aanmelding: {name} | Er is een aanmelding binnengekomen via de site. | geen |
+| `mail.form.field.name` | | Naam | |
+| `mail.form.field.email` | | E-mailadres | |
+| `mail.form.field.company` | | Bedrijfsnaam | |
+| `mail.form.field.kind` | | Ik ben | |
+| `mail.form.field.volume` | | Zzp'ers per jaar | |
+| `mail.form.field.message` | | Bericht | |
+| `mail.pilot.kind.company` | | een bedrijf dat inhuurt | |
+| `mail.pilot.kind.worker` | | een zzp'er | |
+| `mail.pilot.kind.both` | | allebei | |
+| `mail.pilot.volume.small` | | 1 tot 5 | |
+| `mail.pilot.volume.medium` | | 6 tot 20 | |
+| `mail.pilot.volume.large` | | meer dan 20 | |
+| `mail.form.empty` | | niet ingevuld | |
 | `mail.newsletter.confirm` | Bevestig je aanmelding | Je hebt je aangemeld voor nieuws van Kordis. Bevestig je e-mailadres, dan staat je aanmelding. Deed je dit niet zelf, dan hoef je niets te doen. | Aanmelding bevestigen |
 | `mail.newsletter.footer` | | Je krijgt deze mail omdat je je hebt aangemeld. Afmelden kan met een klik. | Afmelden |
+
+De mail aan ons noemt de velden van het formulier met de labels hierboven, bij een vraag en bij een aanmelding. `{term}` is `site.contact.term` uit TEKSTEN-SITE 8, zodat de termijn op een plek staat (ARCHITECTUUR 3.23).
 
 ---
 

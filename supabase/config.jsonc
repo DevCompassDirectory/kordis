@@ -449,6 +449,11 @@
     }
   },
 
+  // submit-contact is open without a session (DATABASE 12.2): the function itself limits per sender.
+  "functions": {
+    "submit-contact": { "verify_jwt": false }
+  },
+
   "edge_runtime": {
     "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.

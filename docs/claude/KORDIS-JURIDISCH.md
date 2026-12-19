@@ -106,8 +106,8 @@ Wij gebruiken deze diensten. Ze verwerken gegevens alleen voor ons.
 | Dienst | Wat het doet | Waar de gegevens staan |
 |---|---|---|
 | Supabase | de database, het inloggen, de opslag van bestanden | Frankfurt, Duitsland |
-| [host] | de site en de app tonen | [plaats] |
-| [maildienst] | mails versturen | [plaats] |
+| Vercel | de site en de app tonen | [plaats] |
+| Brevo | mails versturen | Frankrijk en Duitsland, na te kijken in de verwerkersovereenkomst |
 | [foutendienst] | fouten in de app melden, zonder inhoud van dossiers | [plaats] |
 | Matomo Cloud | bezoek aan de site meten, alleen na je toestemming | [plaats] |
 
@@ -354,7 +354,7 @@ Je doet mee aan de besloten pilot van Kordis.
 
 **In te vullen bij het bouwen**
 
-1. De host, de maildienst en de foutendienst, met waar ze gegevens bewaren. In de privacyverklaring en de verwerkersovereenkomst. De host is Vercel (ARCHITECTUUR 3.14).
+1. De host, de maildienst en de foutendienst, met waar ze gegevens bewaren. In de privacyverklaring en de verwerkersovereenkomst. De host is Vercel (ARCHITECTUUR 3.14), de maildienst Brevo (ARCHITECTUUR 3.23).
 2. Of er gegevens buiten Europa komen.
 3. De namen en termijnen van de cookies van Matomo.
 4. De datum van livegang bij elke tekst.

@@ -43,7 +43,7 @@ describe("Planning", () => {
     expect(container.querySelector("section[data-layout=hero] a, section[data-layout=hero] button")).toBeNull();
     const ctas = [...container.querySelectorAll("main [data-cta] a")];
     expect(ctas).toHaveLength(1);
-    expect(ctas[0]).toHaveAttribute("href", "/contact");
+    expect(ctas[0]).toHaveAttribute("href", "/pilot");
   });
 
   it("shows sketches only, each marked as a sketch, and never an example from the app", () => {

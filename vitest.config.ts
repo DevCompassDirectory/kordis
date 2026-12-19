@@ -5,13 +5,21 @@ import { defineConfig } from "vitest/config";
 // Plain tests run in node. A component test (.test.tsx) runs in happy-dom (ARCHITECTUUR 3.15).
 export default defineConfig({
   resolve: {
-    alias: { "~": fileURLToPath(new URL("./src", import.meta.url)) },
+    alias: {
+      "~shared": fileURLToPath(new URL("./supabase/functions/_shared", import.meta.url)),
+      "~": fileURLToPath(new URL("./src", import.meta.url)),
+    },
   },
   test: {
     projects: [
       {
         extends: true,
         test: { name: "node", environment: "node", include: ["src/**/*.test.ts"] },
+      },
+      {
+        // The logic of the functions, without Deno and without the network (ARCHITECTUUR 3.23).
+        extends: true,
+        test: { name: "functions", environment: "node", include: ["supabase/functions/**/*.test.ts"] },
       },
       {
         extends: true,

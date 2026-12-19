@@ -18,7 +18,7 @@ describe("PrimaryCta", () => {
   it("follows the setting: the pilot sign-up during the pilot, registering after", () => {
     expect(primaryAction("pilot")).toEqual({
       key: "site.cta.pilot",
-      to: "/contact",
+      to: "/pilot",
     });
     expect(primaryAction("open")).toEqual({
       key: "site.cta.open",
@@ -30,7 +30,7 @@ describe("PrimaryCta", () => {
     renderUi(<PrimaryCta placement="test" />);
     expect(
       screen.getByRole("link", { name: "Meld je aan als pilot" }),
-    ).toHaveAttribute("href", "/contact");
+    ).toHaveAttribute("href", "/pilot");
   });
 
   it("changes every primary action at once when the setting changes", async () => {

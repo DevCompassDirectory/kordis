@@ -71,8 +71,8 @@ Geen van deze keuzes breekt code. De dienst zit achter een eigen bestand en is t
 | Onderdeel | Ons voorstel | Stap |
 |---|---|---|
 | Waar de site en de app draaien | Vercel, met een voorbeeld per tak (ARCHITECTUUR 3.14) | F.4 |
-| Mail vanuit de app | een transactionele maildienst met servers in Europa, op een eigen afzenderdomein | V.9 |
-| De nieuwsbrief | dezelfde maildienst | V.15 |
+| Mail vanuit de app | Brevo, met servers in Europa, op een eigen afzenderdomein (ARCHITECTUUR 3.23) | V.9 |
+| De nieuwsbrief | dezelfde maildienst, Brevo | V.15 |
 | Fouten opvangen | Sentry met opslag in Europa, alleen in de app, zonder persoonsgegevens | 0.3 |
 | Pdf maken | in een edge function, de bibliotheek kiezen we bij de stap | 2.11 |
 | De controle van het KvK-nummer | de koppeling van de KvK. Zonder koppeling slaan we het nummer op zonder controle | 0.9 |
@@ -174,7 +174,7 @@ Vooraf nodig: het ontwerp van de site in DESIGN, en de teksten in TEKSTEN.
 | V.6 | Mensen en dossiers | A3 | |
 | V.7 | Planning | A4 | de stand is Volgende stap, zonder prijs |
 | V.8 | Prijzen | A8 | de prijs van de kern en van een module komt uit `modules` of uit de terugval, en er staat geen ander bedrag. Besloten op 19-12 door Pascal: de prijs van een module staat er al voor de module openbaar is |
-| V.9 | Contact en aanmelding, met de maildienst en de basis van de gedeelde code van de functies: invoer controleren, begrenzen, mail, foutcodes | A10, `submit-contact` | een mislukte verzending kost de bezoeker zijn tekst niet. De mail komt aan. De elfde poging binnen een uur wordt geweigerd |
+| V.9 | Contact en aanmelding, met de maildienst en de basis van de gedeelde code van de functies: invoer controleren, begrenzen, mail, foutcodes | A10, A10a, `submit-contact` | een mislukte verzending kost de bezoeker zijn tekst niet. De mail komt aan. De elfde poging binnen een uur wordt geweigerd |
 | V.10 | De pagina's per doelgroep | A11, A12, A13 | |
 | V.11 | Veelgestelde vragen | A9 | |
 | V.12 | Lezen: `Prose`, de kop van een artikel, Markdown | | een artikel zonder bron of controledatum bouwt niet |

@@ -55,7 +55,8 @@ De letters M en O zijn overgeslagen: M0 tot en met M4 zijn al de bouwfases, en d
 | A7 | Functies: Evenement | `/functies/evenement` | Besluit 13-12 |
 | A8 | Prijzen | `/prijzen` | PAGES |
 | A9 | Veelgestelde vragen | `/veelgestelde-vragen` | PAGES |
-| A10 | Contact en pilotaanmelding | `/contact` | PAGES |
+| A10 | Contact | `/contact` | PAGES |
+| A10a | Aanmelden voor de pilot, tot oktober 2027 | `/pilot` | PAGES |
 | A11 | Voor bedrijven | `/voor-bedrijven` | Besluit 17-12 |
 | A12 | Voor zzp'ers | `/voor-zzp` | Voorstel |
 | A13 | Met een eigen ploeg (voor wie zelf inhuurt) | `/eigen-ploeg` | MASTERPLAN 4.7, gewijzigd 19-12 |

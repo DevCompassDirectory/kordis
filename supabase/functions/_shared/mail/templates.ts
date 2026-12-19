@@ -1,0 +1,45 @@
+// The mails, from KORDIS-TEKSTEN-MAILS through nl.json (ARCHITECTUUR 3.23). A text with {name} gets
+// its value here. There is never a price or an outcome in a mail (TEKSTEN-MAILS 0).
+import texts from "./nl.json" with { type: "json" };
+
+type MailKey = keyof typeof texts.mails;
+
+export function mailText(key: MailKey, field: "subject" | "body" | "button" = "body", values: Record<string, string> = {}): string {
+  const shared: Record<string, string> = { term: texts.shared["site.contact.term"] };
+  const template = texts.mails[key][field];
+  return template.replace(/\{(\w+)\}/g, (all, name: string) => values[name] ?? shared[name] ?? all);
+}
+
+export function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+/** A plain mail: paragraphs, optional rows of a label and a value, and the footer. */
+export function render(parts: { paragraphs: string[]; rows?: Array<[string, string]>; footer: string[] }) {
+  const rows = parts.rows ?? [];
+  const text = [
+    ...parts.paragraphs,
+    ...(rows.length ? [rows.map(([label, value]) => `${label}: ${value}`).join("\n")] : []),
+    "--",
+    ...parts.footer,
+  ].join("\n\n");
+  const p = (value: string, style = "") =>
+    `<p style="margin:0 0 16px;${style}">${escapeHtml(value).replaceAll("\n", "<br>")}</p>`;
+  const table = rows.length
+    ? `<table style="border-collapse:collapse;margin:0 0 16px">${rows
+        .map(
+          ([label, value]) =>
+            `<tr><td style="padding:4px 16px 4px 0;color:#5b6270;vertical-align:top">${escapeHtml(label)}</td><td style="padding:4px 0">${escapeHtml(value).replaceAll("\n", "<br>")}</td></tr>`,
+        )
+        .join("")}</table>`
+    : "";
+  const html = `<!doctype html><html lang="nl"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:24px;color:#1b1f27">${parts.paragraphs
+    .map((value) => p(value))
+    .join("")}${table}${parts.footer.map((value) => p(value, "font-size:12px;line-height:18px;color:#5b6270")).join("")}</body></html>`;
+  return { text, html };
+}

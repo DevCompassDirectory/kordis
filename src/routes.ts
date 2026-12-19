@@ -17,6 +17,8 @@ export default [
   route(routePath("featuresPeople"), "site/pages/CorePage.tsx"),
   route(routePath("featuresPlanning"), "site/pages/PlanningPage.tsx"),
   route(routePath("pricing"), "site/pages/PricingPage.tsx"),
+  route(routePath("contact"), "site/pages/ContactPage.tsx"),
+  route(routePath("pilot"), "site/pages/PilotPage.tsx"),
   route(routePath("start"), "modules/start/pages/StartPage.tsx"),
   ...devOnly,
 ] satisfies RouteConfig;

@@ -59,7 +59,7 @@ const kordis = {
   },
 };
 
-const nodeGlobals = { console: "readonly", process: "readonly", URL: "readonly" };
+const nodeGlobals = { console: "readonly", process: "readonly", URL: "readonly", fetch: "readonly" };
 
 export default tseslint.config(
   { ignores: ["build/", ".react-router/", "node_modules/", "docs/", "supabase/functions/"] },
