@@ -97,10 +97,12 @@ De CLI is versie 3. Die werkt zonder vlag op een lokale database: elke opdracht 
 ## 4. De database
 
 1. **Het hele schema gaat in een keer in het project**, in stap F.3. Het is als geheel getest, en de site heeft al tabellen nodig voor de aanmelding.
-2. **De test draaien wij.** De 206 controles draaien in de chat, op PostgreSQL 16 in onze werkomgeving, voor we een migratie aan jullie geven. Jullie database blijft schoon.
-3. **Aan jullie kant een korte controle** na elke migratie: een query die telt hoeveel tabellen er zijn en of er een zonder beveiliging is. De uitkomst is 64 en 0 tot er een tabel bijkomt.
+2. **De test draait lokaal** met `npm run db:test`, uit `supabase/migrations/` zelf, voor een migratie naar het project gaat. Het project blijft schoon.
+3. **Na elke push een korte controle**: `supabase/tests/control.sql` telt hoeveel tabellen er zijn en of er een zonder beveiliging is. De uitkomst is 64 en 0 tot er een tabel bijkomt.
 4. **Een wijziging is een nieuwe migratie**, nooit een aanpassing van een oude. Eerst DATABASE, dan de test, dan de migratie.
 5. **De vaste gegevens** komen als eigen migraties, bij de fase die ze nodig heeft.
+
+Een migratie krijgt het eerstvolgende vrije nummer op het moment dat hij gemaakt wordt (ARCHITECTUUR 3.13). De nummers vanaf `0007` hieronder zijn de volgorde van het plan, niet het bestand.
 
 | Migratie | Inhoud | Stap |
 |---|---|---|
@@ -109,13 +111,14 @@ De CLI is versie 3. Die werkt zonder vlag op een lokale database: elke opdracht 
 | `0003_policies` | de beveiliging per rij, rechten, triggers, opslag | F.3 |
 | `0004_settings` | de tien instellingen | F.3 |
 | `0005_additions` | de tijdzone, begrenzen per afzender, het overzicht van verstuurde mails (ARCHITECTUUR hoofdstuk 4) | F.3 |
-| `0030` en verder | de leesfuncties voor de lijsten, een per stap (ARCHITECTUUR hoofdstuk 5) | 2.2 tot en met 2.17 |
-| `0010_certificate_types` | de soorten certificaten | 1.1 |
-| `0011_intake` | de vragen van de intake | 1.1 |
-| `0020_checklist` | de dertien vragen, de voorbeelden per sector, de clausules, de vaste zinnen | 2.1 |
-| `0021_example_roles` | de voorbeeldrollen | 2.1 |
-| `0022_country_rules` | de landenregels voor de zes landen | 2.13 |
-| `0023_presumption` | het bedrag van het rechtsvermoeden, zodra het officieel is | los |
+| `0006_storage_buckets` | de zes buckets voor bestanden | F.3 |
+| volgende vrije nummer | de soorten certificaten | 1.1 |
+| volgende vrije nummer | de vragen van de intake | 1.1 |
+| volgende vrije nummer | de dertien vragen, de voorbeelden per sector, de clausules, de vaste zinnen | 2.1 |
+| volgende vrije nummer | de voorbeeldrollen | 2.1 |
+| volgende vrije nummer | de leesfuncties voor de lijsten, een per stap (ARCHITECTUUR hoofdstuk 5) | 2.2 tot en met 2.17 |
+| volgende vrije nummer | de landenregels voor de zes landen | 2.13 |
+| volgende vrije nummer | het bedrag van het rechtsvermoeden, zodra het officieel is | los |
 
 De test dekt de edge functions niet: hij doet hun werk na. Elke functie krijgt bij zijn stap een eigen controle: een aanroep als de juiste persoon, een als de verkeerde, en een zonder sessie.
 

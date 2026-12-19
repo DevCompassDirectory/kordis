@@ -6,7 +6,7 @@ Wij zijn Pascal en Jip. Pascal bouwt, kijkt na en beslist. Alle documenten, alle
 
 ## De stand
 
-Het skelet en de registers staan (stap F.1 en F.2). Alle voorbereiding staat in `docs/`. We bouwen de stappen uit `docs/claude/KORDIS-BOUWPLAN.md` in volgorde. Waar we zijn, staat in `docs/claude/KORDIS-STAND.md`.
+Het skelet, de registers en het schema in Supabase staan (stap F.1 tot en met F.3). Alle voorbereiding staat in `docs/`. We bouwen de stappen uit `docs/claude/KORDIS-BOUWPLAN.md` in volgorde. Waar we zijn, staat in `docs/claude/KORDIS-STAND.md`.
 
 ## Hoe we werken
 
@@ -82,4 +82,7 @@ Node 26.15.1 (`.nvmrc`). Alle versies staan vast in `package.json`, zie ARCHITEC
 | `node scripts/texts.mjs pull <voorvoegsel>...` | zet de sleutels van een stap uit de documenten over, bijvoorbeeld `pull auth` |
 | `npm run build` | bouwt naar `build/client`, met de vooraf gebouwde pagina's en `__spa-fallback.html` |
 | `npm run preview` | toont `build/client` op poort 4173, zoals de host het doet |
+| `npm run db:test` | bouwt een lege lokale PostgreSQL op uit `supabase/migrations/` en draait de 206 controles. Met `-- --mutation` de tegenproef, die 9 fouten moet geven |
+| `npm run db:types` | schrijft `src/core/data/database.types.ts` uit het project. Na elke migratie |
+| `npx supabase db push --remote --dry-run` | laat zien welke migraties naar het project gaan. Daarna `--yes` in plaats van `--dry-run` |
 | `npx supabase ...` | de CLI 3.7.0. Voor het project altijd `--remote`, en `--yes` bij een wijziging |

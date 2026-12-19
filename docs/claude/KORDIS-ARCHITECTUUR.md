@@ -203,6 +203,21 @@ Besloten op 19-12 bij de bouw van F.1. De versies staan zonder `^` in `package.j
 
 Nog open, voor de stap die het nodig heeft: in TEKSTEN-APP-M0 heeft de kolom Wat hij kan bij `common.role` geen sleutel. Die krijgt hij bij stap 0.10, Team en rollen.
 
+### 3.13 Bij stap F.3
+
+| Onderwerp | Besluit |
+|---|---|
+| Het project | `kordis`, ref `drdiccddawqszctkfmnc`, in eu-central-1 (Frankfurt), PostgreSQL 17. Gekoppeld met `supabase link --project-ref`. In hetzelfde account staan andere projecten: controleer bij een push dat het doel `kordis` is |
+| Nummers van migraties | een migratie krijgt het eerstvolgende vrije nummer op het moment dat hij gemaakt wordt. `db push` weigert een migratie met een lager nummer dan een die er al staat. BOUWPLAN 4 noemt daarom de inhoud per stap, niet het nummer |
+| Buckets | `0006_storage_buckets` maakt de zes buckets uit DATABASE 11. Geen is publiek, een bestand is hooguit 10 MB. Pdf, jpg en png voor `certificates`, `insurances` en `foreign`, pdf voor `documents` en `exports`, jpg en png voor `avatars` |
+| De test | staat in `supabase/tests/`: `shims.sql`, `test.sql`, `mutation.sql` en `control.sql`. `npm run db:test` bouwt een lege lokale PostgreSQL op uit `supabase/migrations/` en draait de 206 controles. `npm run db:test -- --mutation` draait de tegenproef en moet 9 fouten geven. Het script neemt PostgreSQL 17, 16 of 15 van Homebrew, wat er is. Op 19-12 gedraaid op 15: 206 goed, en de tegenproef 9 fout. Het draait niet in `check`, omdat GitHub er geen PostgreSQL voor heeft |
+| Na een push | de controlequery (`control.sql`) en de controle op beveiliging van Supabase. Die mag lezen via de koppeling met Supabase. Een migratie gaat alleen via de CLI, zodat hij in de geschiedenis staat |
+| Meldingen van de controle op beveiliging | bekend en bedoeld: vijf tabellen met beveiliging aan en zonder policy (alleen de edge functions komen erbij, DATABASE 3.5 en 3.8); de twee kaarten `profile_cards` en `org_cards` met de rechten van de maker (DATABASE 10.8); functies met de rechten van de maker die `anon` en `authenticated` mogen aanroepen (elke functie controleert zelf wie er vraagt). Tien functies zonder vaste `search_path`, alle zonder rechten van de maker: komt in een eigen migratie als hij nodig blijkt |
+| Typen | `npm run db:types` schrijft `src/core/data/database.types.ts` uit het project. Na elke migratie opnieuw. `core/status/enums.test.ts` vergelijkt `enums.ts` met de typen, in waarden en volgorde |
+| `config.jsonc` | de CLI 3.7.0 maakt `supabase/config.jsonc`, geen `config.toml`. Alleen voor de CLI zelf: we gebruiken `config push` niet. Inloggen en het wachtwoord stellen we in bij stap 0.4 |
+| `.env.example` | alleen de namen `VITE_SUPABASE_URL` en `VITE_SUPABASE_PUBLISHABLE_KEY`. De waarden staan in `.env.local`, dat niet in git komt |
+| `docs/sql/` | blijft als archief van de voorbereiding. De bron is vanaf F.3 `supabase/migrations/` |
+
 ---
 
 ## 4. De aanvulling op de database

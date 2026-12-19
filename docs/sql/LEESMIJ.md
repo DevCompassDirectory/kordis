@@ -1,5 +1,7 @@
 # SQL uit de voorbereiding
 
+**Archief sinds stap F.3 (19-12-2026).** De bron is nu `supabase/migrations/`, de test staat in `supabase/tests/` en draait met `npm run db:test` (ARCHITECTUUR 3.13). Wijzig hier niets meer: een wijziging is een nieuwe migratie.
+
 Dit is het schema van KORDIS-DATABASE 2.1 met de aanvulling uit KORDIS-ARCHITECTUUR hoofdstuk 4, zoals het is getest op PostgreSQL 16: 206 controles, 206 goed, 64 tabellen, geen zonder beveiliging.
 
 Bij stap F.3 worden dit de migraties in `supabase/migrations/`:
