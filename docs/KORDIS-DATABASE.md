@@ -661,6 +661,7 @@ alter table newsletter_subscriptions enable row level security;
 - **Los van het account.** Er is geen verwijzing naar een profiel. Wie een account heeft, staat niet vanzelf op de lijst.
 - **Geen client leest of schrijft deze tabellen**, ook niet zonder sessie. Het formulier praat met de functie.
 - **De telling van bezoek staat in `page_views`** (migratie `0011`, ARCHITECTUUR 3.31): het moment, het pad, het domein van herkomst, of het de eerste pagina van een bezoek is, telefoon of computer, en bij een klik de plek van de knop. Geen adres van de verbinding, geen browser, niets dat een bezoeker herkent. Beveiliging aan en geen enkele regel: alleen `track-visit` schrijft, met de service role. Een rij gaat na `retention_days_page_views` dagen weg, standaard 395, via `purge_expired()` (migratie `0010` en `0011`).
+- **Fouten in de app staan in `client_errors`** (migratie `0012`, ARCHITECTUUR 3.37): het moment, het kenmerk, de foutmelding (ten hoogste 300 tekens), de stack zonder host en query, het patroon van de pagina, de versie, de browser en telefoon of computer. Geen adres van de verbinding, geen sessie, geen echt adres van een pagina. Beveiliging aan en geen enkele regel: alleen `report-error` schrijft, met de service role. Een rij gaat na `retention_days_client_errors` dagen weg, standaard 90, via `purge_expired()`.
 
 ### 3.9 Meekijken door Kordis
 
@@ -3563,7 +3564,7 @@ Wie wat leest en schrijft, per tabel. "Functie" betekent: alleen via een edge fu
 | `access_tokens` | niemand | functie |
 | `legal_acceptances` | de persoon zelf; de eigenaar die van zijn onderneming | functie |
 | `app_settings` | iedere ingelogde gebruiker | niemand |
-| `pilot_applications`, `contact_messages`, `newsletter_subscriptions`, `page_views` | niemand | functie |
+| `pilot_applications`, `contact_messages`, `newsletter_subscriptions`, `page_views`, `client_errors` | niemand | functie |
 | `support_access_grants` | wie de toestemming gaf; de eigenaar die van zijn bedrijf | via `grant_support_access` en `revoke_support_access` |
 | `support_access_log` | wie de toestemming mag lezen | functie (ons beheer) |
 | `certificate_types`, `intake_versions` | iedere ingelogde gebruiker | niemand |
@@ -4263,6 +4264,7 @@ Twee regels die uit ervaring komen: **bestanden krijgen nooit de originele besta
 | `confirm-newsletter` | HTTP publiek, token | houder van het token | Zet `confirmed_at` en het adres van de afzender. Pas dan staat iemand op de lijst |
 | `unsubscribe-newsletter` | HTTP publiek, token | houder van het token | Zet `unsubscribed_at`, met een klik en zonder inloggen |
 | `track-visit` | HTTP publiek | een bezoeker van de site | Een rij in `page_views`, alleen voor een pagina van de site. Slaat bots over en is begrensd per afzender (3.8) |
+| `report-error` | HTTP publiek | de app, bij een onverwachte fout | Een rij in `client_errors`, opnieuw opgeschoond. Begrensd per afzender (3.8) |
 
 **Account en onderneming**
 

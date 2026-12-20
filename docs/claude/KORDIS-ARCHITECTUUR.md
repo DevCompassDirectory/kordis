@@ -703,3 +703,18 @@ Besloten door Pascal op 20-12: pagina's van dezelfde soort zien er hetzelfde uit
 | Cookies | na het inloggen bewaart de browser de sessie van Supabase en `kordis-org`. De twee regels komen bij 0.4 in de tabel op Cookies, met een nieuwe versie, voordat iemand kan inloggen |
 | Teksten | geen nieuwe |
 
+### 3.37 Bij stap 0.3
+
+| Onderwerp | Besluit |
+|---|---|
+| Fouten opvangen | Zelf, in Supabase, in plaats van Sentry (besloten door Pascal op 20-12): geen nieuwe partij en geen kosten. Bij een onverwachte fout stuurt `core/data/reportError.ts` een bericht naar `report-error`, dat een rij schrijft in `client_errors` (migratie `0012`). Beveiliging aan en geen enkele regel: alleen de functie schrijft. Begrensd op 30 per uur per verbinding, en ten hoogste tien per keer dat een pagina laadt. Geen meldingen per mail en geen groepering zoals Sentry; dat kan later in het beheer |
+| Wat er meegaat | het kenmerk, de foutmelding (ingekort tot 300 tekens), de regels van de stack zonder host en zonder query, het patroon van de pagina (de id van de route, nooit het adres zelf, dat een token kan bevatten), de versie (de commit op Vercel, `dev` elders), de browser en telefoon of computer. Een e-mailadres, een getal van zes cijfers of meer en een lange reeks als een token worden vervangen, in de browser en opnieuw in de functie (`_shared/clientErrorClean.ts`, zonder zod, zodat de site niet zwaarder wordt). Geen sessie en geen adres van de verbinding |
+| Bewaren | negentig dagen, `retention_days_client_errors`, via `purge_expired()`. De privacyverklaring is versie pilot 0.3 met de rij Fouten in de app. Lezen met `supabase/admin/fouten.sql` |
+| Het kenmerk | acht tekens zonder 0, O, 1 en I, zodat het over de telefoon kan. Staat op I3 |
+| Bestaat niet | `notFound()` in `core/routing/notFound.ts` gooit `NotFoundError`, dezelfde fout die `queryClient` niet opnieuw probeert. `isNotFound` herkent die en een 404 van de router. De `ErrorBoundary` in `root.tsx` toont dan I1, precies dezelfde pagina als bij een onbekend adres (de controle in `root.test.tsx`). I1 wordt nooit gemeld |
+| Waar het staat | het bericht in `core/patterns/system/` (`SystemMessage`, `NotFound`, `Forbidden`, `ErrorMessage`), met de links als props. `root.tsx` zet het in `SiteFrame`; de app krijgt bij 0.6 haar eigen kader. `BlockBoundary` en `OfflineBar` in `core/ui`; de balk komt bij 0.6 in `AppFrame` |
+| Ingelogd of niet | `core/auth/storedSession.ts` kijkt of de opslag een sessie van Supabase heeft, zonder de client te laden. Alleen een hint voor de knop: naar je startpunt of naar Home. De beveiliging hangt er niet van af |
+| Hydrateren | De terugvalpagina van de host is leeg. De `ErrorBoundary` tekent tijdens het hydrateren ook niets en meteen daarna de systeempagina. Zo gooit React de pagina niet weg (de fout #418 die er sinds V.18 was) |
+| I3 | De tekst zegt dat het laatste mogelijk niet is opgeslagen. "Wat je had ingevuld is bewaard" komt pas als automatisch bewaren dat weet (M2). Probeer het opnieuw laadt de pagina opnieuw |
+| Teksten | de vijftien sleutels `system.*` uit TEKSTEN-APP-M0 8, in de nieuwe naamruimte `system`. Geen nieuwe teksten |
+

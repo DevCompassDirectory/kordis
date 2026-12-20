@@ -272,7 +272,7 @@ select test.svc($$update app_settings set value = '12' where key = 'fast_route_m
 select test.ok('D32 de termijn van de snelle route komt uit de instellingen', fast_route_blockers(test.id('bk1')) = '{}');
 select test.svc($$update app_settings set value = '6' where key = 'fast_route_max_gap_months'$$);
 select test.as('E');
-select test.ok('D33 iedereen leest de instellingen, niemand wijzigt ze', (select count(*) from app_settings) = 14 and test.affected($$update app_settings set value = '1'$$) = 0);
+select test.ok('D33 iedereen leest de instellingen, niemand wijzigt ze', (select count(*) from app_settings) = 15 and test.affected($$update app_settings set value = '1'$$) = 0);
 select test.ok('D34 de reactietermijn is nooit later dan de dag voor de klus', default_response_deadline(current_date + 2) = (current_date + 2)::timestamptz and default_response_deadline(current_date + 60) > now() + interval '4 days' and default_response_deadline(current_date + 60) < now() + interval '6 days');
 
 -- ------------------------------------------------------------------ F. het dossier met twee rollen
@@ -541,6 +541,7 @@ insert into contact_messages (name, email, message, created_at) values ('Oud', '
 insert into mail_log (kind, to_email, status, created_at) values ('test.old', 'oud@example.nl', 'sent', now() - interval '91 days'), ('test.new', 'nieuw@example.nl', 'sent', now() - interval '89 days');
 insert into rate_limits (key_hash, action, window_start) values ('h-oud', 'test', now() - interval '2 days'), ('h-nieuw', 'test', now());
 insert into page_views (path, device, viewed_at) values ('/oud', 'desktop', now() - interval '396 days'), ('/nieuw', 'mobile', now() - interval '394 days');
+insert into client_errors (reference, message, occurred_at) values ('OUD00001', 'oud', now() - interval '91 days'), ('NIEUW001', 'nieuw', now() - interval '89 days');
 select test.say(purge_expired()::text);
 select test.ok('M01 een vraag van meer dan een jaar geleden is weg, een jongere niet', not exists (select 1 from contact_messages where email = 'oud@example.nl') and exists (select 1 from contact_messages where email = 'nieuw@example.nl'));
 select test.ok('M02 een regel van mail_log van meer dan negentig dagen is weg, een jongere niet', not exists (select 1 from mail_log where kind = 'test.old') and exists (select 1 from mail_log where kind = 'test.new'));
@@ -548,11 +549,15 @@ select test.ok('M03 een telling van eergisteren is weg, die van nu niet', not ex
 select test.ok('M04 een aanmelding voor de pilot van meer dan een jaar is weg', not exists (select 1 from pilot_applications where created_at < now() - interval '365 days'));
 select test.ok('M06 een telling van meer dan dertien maanden is weg, een jongere niet', not exists (select 1 from page_views where path = '/oud') and exists (select 1 from page_views where path = '/nieuw'));
 select test.ok('M07 page_views weigert een pad met een hoofdletter of een vraagteken, en een onbekend apparaat', test.throws($$insert into page_views (path, device) values ('/Blog?x=1', 'desktop')$$) and test.throws($$insert into page_views (path, device) values ('/blog', 'tv')$$));
+select test.ok('M10 een fout van meer dan negentig dagen is weg, een jongere niet', not exists (select 1 from client_errors where reference = 'OUD00001') and exists (select 1 from client_errors where reference = 'NIEUW001'));
+select test.ok('M11 client_errors weigert een echt adres met een vraagteken, een lang bericht en een vreemd kenmerk', test.throws($$insert into client_errors (reference, message, route) values ('ABCD1234', 'x', '/link/x?token=abc')$$) and test.throws($$insert into client_errors (reference, message) values ('ABCD1234', repeat('x', 301))$$) and test.throws($$insert into client_errors (reference, message) values ('abc', 'x')$$));
 set role authenticated;
 select test.ok('M05 een ingelogde gebruiker ruimt niets op', test.throws($$select purge_expired()$$));
 select test.ok('M08 een ingelogde gebruiker leest en schrijft page_views niet', (select count(*) from page_views) = 0 and test.throws($$insert into page_views (path, device) values ('/x', 'desktop')$$));
+select test.ok('M12 een ingelogde gebruiker leest en schrijft client_errors niet', (select count(*) from client_errors) = 0 and test.throws($$insert into client_errors (reference, message) values ('ABCD1234', 'x')$$));
 reset role; set role anon;
 select test.ok('M09 een bezoeker leest en schrijft page_views niet', (select count(*) from page_views) = 0 and test.throws($$insert into page_views (path, device) values ('/x', 'desktop')$$));
+select test.ok('M13 een bezoeker leest en schrijft client_errors niet', (select count(*) from client_errors) = 0 and test.throws($$insert into client_errors (reference, message) values ('ABCD1234', 'x')$$));
 
 reset role;
 \echo

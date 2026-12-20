@@ -1,6 +1,12 @@
 import "@fontsource-variable/instrument-sans";
-import type { ReactNode } from "react";
-import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
+import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
+import { Links, Meta, Outlet, Scripts, ScrollRestoration, useMatches, useRouteError } from "react-router";
+import { hasStoredSession } from "./core/auth/storedSession";
+import { newReference, reportError } from "./core/data/reportError";
+import { ErrorMessage, NotFound } from "./core/patterns";
+import { href } from "./core/routing/paths";
+import { isNotFound } from "./core/routing/notFound";
+import { SiteFrame } from "./site/frame/SiteFrame";
 import "./core/i18n/i18n";
 import stylesheet from "./index.css?url";
 
@@ -51,7 +57,32 @@ export function HydrateFallback() {
   return null;
 }
 
-// Replaced by the system pages in step 0.3.
+const noSubscribe = () => () => undefined;
+
+/**
+ * The system pages (I1, I3; ARCHITECTUUR 3.37). An unknown address and notFound() give the same page,
+ * I1: does not exist and may not be seen are one answer. Anything else is I3, reported once with a
+ * reference. Both keep the header of the site, so the menu stays; the app gets its own frame at 0.6.
+ */
 export function ErrorBoundary() {
-  return <main data-page="error" />;
+  const error = useRouteError();
+  const matches = useMatches();
+  const signedIn = useSyncExternalStore(noSubscribe, hasStoredSession, () => false);
+  const [reference] = useState(newReference);
+  const missing = isNotFound(error);
+  const last = matches.at(-1)?.id;
+  const route = last && last !== "root" ? `/${last}` : null;
+  useEffect(() => {
+    if (!missing) reportError(error, route, reference);
+  }, [error, missing, route, reference]);
+  // The fallback page of the host is empty (HydrateFallback). Drawing the same empty page while
+  // hydrating, and the system page right after, keeps React from throwing away the whole page.
+  const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
+  if (!hydrated) return null;
+  const links = { signedIn, startHref: href("start"), homeHref: href("home"), contactHref: href("contact") };
+  return (
+    <SiteFrame page={missing ? "not-found" : "error"}>
+      {missing ? <NotFound {...links} /> : <ErrorMessage {...links} reference={reference} onRetry={() => window.location.reload()} />}
+    </SiteFrame>
+  );
 }

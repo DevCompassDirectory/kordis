@@ -923,6 +923,43 @@ export type Database = {
         }
         Relationships: []
       }
+      client_errors: {
+        Row: {
+          browser: string | null
+          device: string | null
+          id: number
+          message: string
+          occurred_at: string
+          reference: string
+          release: string | null
+          route: string | null
+          stack: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          browser?: string | null
+          device?: string | null
+          id?: never
+          message: string
+          occurred_at?: string
+          reference: string
+          release?: string | null
+          route?: string | null
+          stack?: string | null
+        }
+        Update: {
+          browser?: string | null
+          device?: string | null
+          id?: never
+          message?: string
+          occurred_at?: string
+          reference?: string
+          release?: string | null
+          route?: string | null
+          stack?: string | null
+        }
+        Relationships: []
+      }
       connection_group_members: {
         Row: {
           connection_id: string

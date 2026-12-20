@@ -73,7 +73,7 @@ Geen van deze keuzes breekt code. De dienst zit achter een eigen bestand en is t
 | Waar de site en de app draaien | Vercel, met een voorbeeld per tak (ARCHITECTUUR 3.14) | F.4 |
 | Mail vanuit de app | Brevo, met servers in Europa, op een eigen afzenderdomein (ARCHITECTUUR 3.23) | V.9 |
 | De nieuwsbrief | dezelfde maildienst, Brevo | V.15 |
-| Fouten opvangen | Sentry met opslag in Europa, alleen in de app, zonder persoonsgegevens | 0.3 |
+| Fouten opvangen | zelf, in Supabase: `report-error` en `client_errors`, zonder persoonsgegevens (ARCHITECTUUR 3.37). Eerst stond hier Sentry | 0.3 |
 | Pdf maken | in een edge function, de bibliotheek kiezen we bij de stap | 2.11 |
 | De controle van het KvK-nummer | de koppeling van de KvK. Zonder koppeling slaan we het nummer op zonder controle | 0.9 |
 

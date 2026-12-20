@@ -2,8 +2,10 @@
 // never reach the site. The queries are made by hand, so every state of Async can be seen.
 import type { UseQueryResult } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
+import { ErrorMessage, Forbidden, NotFound } from "~/core/patterns";
 import {
   Async,
+  BlockBoundary,
   Button,
   ConfirmDialog,
   Dropdown,
@@ -17,6 +19,14 @@ import {
   ToastProvider,
   useToast,
 } from "~/core/ui";
+
+function Broken(): never {
+  throw new Error("Voorbeeld van een fout in een blok");
+}
+
+function SystemFrame({ children }: { children: ReactNode }) {
+  return <div className="rounded-md border border-border bg-surface">{children}</div>;
+}
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -173,6 +183,52 @@ export function AppPrimitivesCatalog() {
 
       <Section title="useToast">
         <ToastButtons />
+      </Section>
+
+      <Section title="BlockBoundary (een blok met een fout)">
+        <BlockBoundary title="Dit deel kon niet laden">
+          <Broken />
+        </BlockBoundary>
+      </Section>
+
+      <Section title="OfflineBar">
+        <div role="status" className="border-b border-alert-br bg-surface-sunken px-4 py-2 text-center text-[14px] leading-[22px]">
+          Je bent offline. Wat je nu doet, wordt niet opgeslagen.
+        </div>
+      </Section>
+
+      <Section title="I1 Deze pagina bestaat niet">
+        <SystemFrame>
+          <NotFound signedIn={false} startHref="/start" homeHref="/" contactHref="/contact" />
+        </SystemFrame>
+      </Section>
+
+      <Section title="I2 Hier kun je niet bij, met de vier redenen">
+        <SystemFrame>
+          <Forbidden startHref="/start" reason={{ kind: "role", orgName: "Lichtwerk", ownerName: "Sanne de Vries" }} />
+        </SystemFrame>
+        <SystemFrame>
+          <Forbidden startHref="/start" reason={{ kind: "otherOrg", orgName: "Lichtwerk", activeOrgName: "Mark de Wit", onSwitch: () => undefined }} />
+        </SystemFrame>
+        <SystemFrame>
+          <Forbidden startHref="/start" reason={{ kind: "hiring", modulesHref: "/start" }} />
+        </SystemFrame>
+        <SystemFrame>
+          <Forbidden startHref="/start" reason={{ kind: "module", moduleName: "Planning", modulesHref: "/start" }} />
+        </SystemFrame>
+      </Section>
+
+      <Section title="I3 Er ging iets mis">
+        <SystemFrame>
+          <ErrorMessage
+            signedIn
+            reference="K7Q2M9XA"
+            startHref="/start"
+            homeHref="/"
+            contactHref="/contact"
+            onRetry={() => undefined}
+          />
+        </SystemFrame>
       </Section>
     </ToastProvider>
   );

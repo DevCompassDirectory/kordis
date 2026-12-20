@@ -1,12 +1,12 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
-import { buildDay, contentPlugin } from "./scripts/contentPlugin";
+import { buildDay, contentPlugin, release } from "./scripts/contentPlugin";
 
 // Separate from vite.config.ts so the React Router plugin stays out of the tests.
 // Plain tests run in node. A component test (.test.tsx) runs in happy-dom (ARCHITECTUUR 3.15).
 export default defineConfig({
   plugins: [contentPlugin()],
-  define: { __BUILD_DAY__: JSON.stringify(buildDay()) },
+  define: { __BUILD_DAY__: JSON.stringify(buildDay()), __RELEASE__: JSON.stringify(release()) },
   resolve: {
     alias: {
       "~shared": fileURLToPath(new URL("./supabase/functions/_shared", import.meta.url)),

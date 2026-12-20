@@ -75,7 +75,7 @@ De redenen:
 
 ## 7. Open punten
 
-1. **Welke dienst vangt de fouten op?** Een dienst die fouten verzamelt, is een extra partij in de privacyverklaring. Voorstel: een dienst die in Europa draait en zo is ingesteld dat hij geen inhoud meestuurt. Kiezen bij het BOUWPLAN.
+1. **Welke dienst vangt de fouten op?** Opgelost bij 0.3: we vangen ze zelf op in Supabase, zonder persoonsgegevens en zonder nieuwe partij (ARCHITECTUUR 3.37).
 
 ## Klaar wanneer
 

@@ -356,9 +356,9 @@ Je doet mee aan de besloten pilot van Kordis.
 
 Bij V.16 (20-12) staan de teksten in `content/juridisch/`. Die bestanden gelden; de teksten hierboven zijn het concept. Wat er bij de bouw veranderde, staat in ARCHITECTUUR 3.30. In het kort:
 
-1. De host en de maildienst staan in de privacyverklaring 5 en 6, nagekeken bij Vercel en Brevo zelf. De foutendienst komt er pas bij als die gekozen is.
+1. De host en de maildienst staan in de privacyverklaring 5 en 6, nagekeken bij Vercel en Brevo zelf. Er komt geen foutendienst: de fouten vangen we zelf op in Supabase (ARCHITECTUUR 3.37).
 2. Buiten Europa staat in de privacyverklaring 6, en de verwerkersovereenkomst 7 verwijst daarheen.
-3. Matomo komt er niet: we tellen zelf, zonder cookies (ARCHITECTUUR 3.31). Bij V.17 werden de privacyverklaring en Cookies versie pilot 0.2: de rij Bezoek aan de site, en op Cookies ook de plek op een pagina die de browser per tabblad onthoudt (ARCHITECTUUR 3.32). Na V.18 kregen Impressum (pilot 0.2) en Cookies (pilot 0.3) genummerde kopjes, zodat de vijf teksten dezelfde opbouw hebben; de inhoud bleef gelijk (ARCHITECTUUR 3.34).
+3. Matomo komt er niet: we tellen zelf, zonder cookies (ARCHITECTUUR 3.31). Bij V.17 werden de privacyverklaring en Cookies versie pilot 0.2: de rij Bezoek aan de site, en op Cookies ook de plek op een pagina die de browser per tabblad onthoudt (ARCHITECTUUR 3.32). Na V.18 kregen Impressum (pilot 0.2) en Cookies (pilot 0.3) genummerde kopjes, zodat de vijf teksten dezelfde opbouw hebben; de inhoud bleef gelijk (ARCHITECTUUR 3.34). Bij 0.3 werd de privacyverklaring versie pilot 0.3: de rij Fouten in de app, negentig dagen, zonder Sentry en zonder nieuwe partij (ARCHITECTUUR 3.37).
 4. Elke tekst geldt vanaf 20-12-2026, versie pilot 0.1.
 5. Nieuw in de privacyverklaring: hoofdstuk 4 Hoe lang, en hoofdstuk 5 Wie er verder bij komt, met de termijnen die de database afdwingt (migratie `0010_retention.sql`). De rijen Verstuurde mails en Misbruik tegengaan zijn erbij gekomen.
 6. De aansprakelijkheid is het uitgangspunt uit hoofdstuk 3. Recht en rechter, en de termijn van dossiers na het einde van een account, zeggen dat een jurist ze vastlegt voordat er betaald wordt.

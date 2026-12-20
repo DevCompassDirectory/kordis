@@ -8,6 +8,12 @@ export function buildDay(): string {
   return today();
 }
 
+/** The version of the app in a report of an error (ARCHITECTUUR 3.37): the commit on Vercel, dev elsewhere. */
+export function release(): string {
+  const sha = process.env.VERCEL_GIT_COMMIT_SHA;
+  return sha && /^[0-9a-f]{7,}$/.test(sha) ? sha.slice(0, 7) : "dev";
+}
+
 /** The slugs of a folder in content/, for the pages built in advance. A concept is left out. */
 export function contentSlugs(folder: "uitleg" | "blog" | "juridisch"): string[] {
   try {

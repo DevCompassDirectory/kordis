@@ -50,3 +50,6 @@ export { Tabs, tabPanelProps } from "./Tabs";
 export type { TabsProps } from "./Tabs";
 export { ToastProvider, toastDuration, useToast } from "./useToast";
 export type { Toast } from "./useToast";
+export { BlockBoundary } from "./BlockBoundary";
+export type { BlockBoundaryProps } from "./BlockBoundary";
+export { OfflineBar, useOnline } from "./OfflineBar";

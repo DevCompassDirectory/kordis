@@ -1,0 +1,17 @@
+{
+  "notFound.title": "Deze pagina bestaat niet",
+  "notFound.body": "Het adres klopt niet, of de pagina is verplaatst.",
+  "notFound.home": "Naar Home",
+  "notFound.start": "Naar je startpunt",
+  "notFound.contact": "Contact",
+  "forbidden.title": "Hier kun je niet bij",
+  "forbidden.role": "Dit is voor de eigenaar van {orgName}. Dat is {ownerName}.",
+  "forbidden.otherOrg": "Deze pagina hoort bij {orgName}. Je werkt nu voor {activeOrgName}.",
+  "forbidden.otherOrg.switch": "Wissel naar {orgName}",
+  "forbidden.hiring": "Dit hoort bij Zelf mensen inhuren. Dat zet je aan in Modules en abonnement.",
+  "forbidden.module": "Dit hoort bij {moduleName}, en die staat niet aan.",
+  "error.title": "Er ging iets mis",
+  "error.body.saved": "Dit ligt aan ons. Wat je had ingevuld is bewaard.",
+  "error.body.unsure": "Dit ligt aan ons. Wat je het laatst deed, is mogelijk niet opgeslagen.",
+  "error.reference": "Kenmerk: {reference}. Geef dit door als je contact opneemt."
+}
