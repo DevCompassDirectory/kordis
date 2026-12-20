@@ -719,7 +719,7 @@ interface HireGateProps {
 
 | Schil | Voor | Wat hij heeft |
 |---|---|---|
-| `SiteFrame` | groep A en B | de kop en de voettekst van de site, de toestemmingsmelding |
+| `SiteFrame` | groep A en B | de kop en de voettekst van de site, en de telling van bezoek |
 | `AuthFrame` | groep C | het woordmerk, een smalle kolom, de link terug naar de site |
 | `LinkPageFrame` | groep D | het woordmerk, de naam als hij is ingelogd, de vaste voettekst. Geen menu |
 | `AppFrame` | groep E tot en met H | de rail met de wisselaar, de teller van de meldingen |
@@ -955,7 +955,7 @@ interface CanProps { do: PermissionKey; on?: { projectId?: string }; children: R
 ### 7.1 Het frame
 
 ```ts
-interface SiteFrameProps { children: ReactNode; }       // kop, voettekst, toestemmingsmelding
+interface SiteFrameProps { children: ReactNode; }       // kop, voettekst, telling van bezoek
 
 // site/config.ts
 export const siteMode: 'pilot' | 'open';                // een instelling op een plek
@@ -1062,24 +1062,19 @@ interface AppExampleProps {
 
 Dit betekent dat een deel van de patronen al in week 1 wordt gebouwd, voor de site. Dat is met opzet: ze zijn dan getest voor de app ze nodig heeft.
 
-### 7.5 Formulieren en toestemming
+### 7.5 Formulieren en de telling
 
 ```ts
 interface ContactFormProps { mode: 'pilot' | 'contact'; }
 interface NewsletterFormProps { source: 'blog' | 'post'; }
 
-interface ConsentBannerProps { }                         // leest en schrijft de keuze zelf
-interface ConsentSettingsProps { }                       // op de cookiepagina: de keuze wijzigen
-
-// site/consent.ts
-getConsent(): { analytics: boolean } | null;
-onConsent(callback): void;
+// site/analytics.ts (ARCHITECTUUR 3.31)
+trackPage(path: string): void;
+trackCta(placement: string): void;
 ```
 
-- **Niets laadt voor de keuze.** Het script van Matomo start pas na een ja. `site/analytics.ts` is de enige plek die het laadt.
-- **Weigeren is even makkelijk als accepteren.** Twee knoppen, even groot, op de eerste laag. Geen vinkje dat al aan staat.
-- **De keuze is altijd te wijzigen**, op de cookiepagina.
-- **De app achter het inloggen meet niet.** `AppFrame`, `AuthFrame` en `LinkPageFrame` laden `analytics.ts` niet. Een linkpagina heeft een token in het adres, en dat mag nooit naar een meetdienst.
+- **Zelf tellen, zonder cookie en zonder toestemmingsmelding.** `site/analytics.ts` stuurt de pagina naar `track-visit` en bewaart niets in de browser. `ConsentBanner` en `ConsentSettings` zijn vervallen op 20-12.
+- **De app achter het inloggen telt niet.** Alleen `SiteFrame` roept `analytics.ts` aan; `AppFrame`, `AuthFrame`, `LinkPageFrame` en het beheer niet. Een linkpagina heeft een token in het adres, en dat mag nooit in een telling komen.
 - **Het contactformulier heeft zo weinig mogelijk velden** en geen telefoonnummer. Bescherming tegen misbruik met een verborgen veld en een grens per afzender, zonder dienst van buiten.
 - **Mislukt het versturen, dan blijft staan wat is ingevuld.**
 - **De nieuwsbrief vraagt alleen een e-mailadres.** Na het versturen zegt het formulier dat er een mail met een link komt.
@@ -1141,7 +1136,7 @@ Een bouwsteen wordt gebouwd in de week van de eerste pagina die hem gebruikt.
 
 | Wanneer | Pagina's | Primitives | Patronen | Schil en site |
 |---|---|---|---|---|
-| Week 1: de site | groep A en B | `Button`, `Card`, `DefinitionRow`, `Field`, `TextInput`, `Textarea`, `Select`, `Checkbox`, `ChoiceGroup`, `List`, `ListRow`, `ListGroup`, `Disclosure`, `InlineNotice`, `Avatar`, `Skeleton` | voor de voorbeelden: `OutcomePill`, `StatusChip`, `PersonStepRow` met `personStep`, `OutcomeSummary`, `QuestionCard`, `TermsSummary`, `DeadlineRow`, `PartyLine`, `Attribution`, `SourceNote` | `SiteFrame`, `PrimaryCta`, `Section`, `Timeline`, `RoadmapStageBadge`, `Reveal`, `FeatureCard`, `FaqList`, `PriceLine`, `Prose`, `ArticleHeader`, `ArticleCard`, `CategoryNav`, `StaleNotice`, `AppExample`, `ContactForm`, `NewsletterForm`, `ConsentBanner`, `ConsentSettings` |
+| Week 1: de site | groep A en B | `Button`, `Card`, `DefinitionRow`, `Field`, `TextInput`, `Textarea`, `Select`, `Checkbox`, `ChoiceGroup`, `List`, `ListRow`, `ListGroup`, `Disclosure`, `InlineNotice`, `Avatar`, `Skeleton` | voor de voorbeelden: `OutcomePill`, `StatusChip`, `PersonStepRow` met `personStep`, `OutcomeSummary`, `QuestionCard`, `TermsSummary`, `DeadlineRow`, `PartyLine`, `Attribution`, `SourceNote` | `SiteFrame`, `PrimaryCta`, `Section`, `Timeline`, `RoadmapStageBadge`, `Reveal`, `FeatureCard`, `FaqList`, `PriceLine`, `Prose`, `ArticleHeader`, `ArticleCard`, `CategoryNav`, `StaleNotice`, `AppExample`, `ContactForm`, `NewsletterForm` |
 | Week 2: M0 | groep C, D1, H1 tot en met H4, groep I | `Async`, `EmptyState`, `ErrorState`, `Modal`, `ConfirmDialog`, `Dropdown`, `Switch`, `Tabs`, `useToast` | `PartyCard`, `CommitDialog` met `ownership.transfer`, `HireGate` | `AuthFrame`, `AppFrame`, `Rail`, `PartySwitcher`, `PageShell`, `PageTabs`, `StickyActionBar`, `LinkPage`, `InlineAccountStep`, de bewakers, `Can`, `buildNavigation` |
 | Week 3: M1 | F1, F2, F6 | `DateInput`, `AmountInput`, `NumberInput`, `FileDropzone` | `TermsForm`, `PresumptionNotice`, `UploadField`, `DocumentRow`, `AutosaveStatus`, `HelpLink`, `intakeStatus` (`certificateStatus` is bij V.2 gebouwd) | |
 | Week 4 tot en met 7: M2 | groep E, D2 tot en met D5, F3, F4, F7 tot en met F9, G2 | | `TermsChanges`, `AnswerOrigin`, `ChainLink`, `CommitRecords`, de rest van `commitActions`, `FilterBar`, `FilteredEmpty`, `inquiryAnswerState` | |
@@ -1226,7 +1221,7 @@ Een nieuwe gedeelde bouwsteen staat eerst hier. Een prop toevoegen aan een bouws
 
 7. De woorden bij de nieuwe statussen in 7.2: de relatie, de vaste afspraak, de uitvraag, het antwoord op een uitvraag, Zelf nagaan, de stand per persoon en de vier standen van de tijdlijn.
 8. De vorm van de vier standen van de tijdlijn, en van `PersonStepRow`.
-9. De kop van de site, de toestemmingsmelding en de opbouwen van `Section`.
+9. De kop van de site, de telling van bezoek en de opbouwen van `Section`.
 10. De schil van de linkpagina en van de pagina's voor inloggen.
 11. De crew-provider in hoofdstuk 5 en het tariefblok in 4.15 zijn achterhaald.
 

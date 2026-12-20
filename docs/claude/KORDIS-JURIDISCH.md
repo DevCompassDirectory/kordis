@@ -358,7 +358,7 @@ Bij V.16 (20-12) staan de teksten in `content/juridisch/`. Die bestanden gelden;
 
 1. De host en de maildienst staan in de privacyverklaring 5 en 6, nagekeken bij Vercel en Brevo zelf. De foutendienst komt er pas bij als die gekozen is.
 2. Buiten Europa staat in de privacyverklaring 6, en de verwerkersovereenkomst 7 verwijst daarheen.
-3. De cookies van Matomo komen er met V.17, als nieuwe versie. Cookies noemt nu alleen de keuze voor licht of donker.
+3. Matomo komt er niet: we tellen zelf, zonder cookies (ARCHITECTUUR 3.31). De privacyverklaring krijgt bij V.17 een nieuwe versie met de rij Bezoek aan de site. Cookies blijft gelijk.
 4. Elke tekst geldt vanaf 20-12-2026, versie pilot 0.1.
 5. Nieuw in de privacyverklaring: hoofdstuk 4 Hoe lang, en hoofdstuk 5 Wie er verder bij komt, met de termijnen die de database afdwingt (migratie `0010_retention.sql`). De rijen Verstuurde mails en Misbruik tegengaan zijn erbij gekomen.
 6. De aansprakelijkheid is het uitgangspunt uit hoofdstuk 3. Recht en rechter, en de termijn van dossiers na het einde van een account, zeggen dat een jurist ze vastlegt voordat er betaald wordt.
@@ -381,6 +381,7 @@ Bij V.16 (20-12) staan de teksten in `content/juridisch/`. Die bestanden gelden;
 13. Of de handtekening met een klik voldoende is voor een vaste afspraak en een opdrachtbevestiging.
 14. Wat er met de naam in een dossier gebeurt nadat iemand zijn account heeft verwijderd.
 15. De meldtermijn van 48 uur bij een lek.
+16. Of zelf tellen zonder cookie en zonder gegevens van de persoon zonder toestemming mag, ook omdat de onderneming in Duitsland zit (ARCHITECTUUR 3.31).
 
 **Wat wij niet hebben gedaan**
 

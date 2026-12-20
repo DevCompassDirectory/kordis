@@ -62,7 +62,7 @@ Bij keuze 2: wat niet vooraf is gebouwd, valt terug op een bestand dat de app la
 | Opmaak | Tailwind met de tokens uit DESIGN |
 | Database, inloggen, opslag, functies | Supabase, een project |
 | Tests | Vitest, Playwright voor de hoofdflow, de SQL-test voor de rechten |
-| Meten op de site | Matomo Cloud, alleen na een ja |
+| Meten op de site | zelf tellen, in een eigen tabel in Supabase, zonder cookie en zonder gegevens van de persoon (ARCHITECTUUR 3.31) |
 
 ### 3.2 Kiezen bij de stap
 
@@ -182,7 +182,7 @@ Vooraf nodig: het ontwerp van de site in DESIGN, en de teksten in TEKSTEN.
 | V.14 | Het blog. Leren is erin opgegaan (ARCHITECTUUR 3.28) | A22, A23 | een categorie zonder berichten staat er niet |
 | V.15 | De nieuwsbrief | `subscribe-newsletter`, `confirm-newsletter`, `unsubscribe-newsletter` | zonder bevestiging komt er geen adres op de lijst |
 | V.16 | De juridische pagina's | B1 tot en met B5 | elke tekst toont zijn versie |
-| V.17 | De toestemmingsmelding en Matomo | `ConsentBanner`, `ConsentSettings` | het script laadt niet zonder ja, en nooit in de app |
+| V.17 | Zelf tellen | `track-visit`, `site/analytics.ts`, migratie met `page_views`, een script in `supabase/admin/` om te lezen, een nieuwe versie van de privacyverklaring | er wordt niets op het apparaat bewaard en geen adres van de verbinding opgeslagen. Een linkpagina en de app tellen niet mee |
 | V.18 | De lijst voor zoekmachines, de feed, titels en omschrijvingen. Nalopen in een schone browser, met het toetsenbord en op een telefoon | | de tabel op de cookiepagina klopt met de browser |
 
 ### M0. Inloggen en de schillen
@@ -202,6 +202,18 @@ Klaar wanneer: een bedrijf dat wij uitnodigen maakt een account, komt in de app 
 | 0.9 | Onderneming, met de controle van het nummer | H2, `verify-registration`, `update-registration` | het land is alleen via de functie te wijzigen |
 | 0.10 | Team en rollen, met het overdragen | H3, `transfer_ownership` | er is altijd precies een eigenaar |
 | 0.11 | Modules en abonnement, in de vorm van de pilot | H4, `enable_hiring` | een zzp'er die inhuren aanzet, krijgt drie onderdelen erbij |
+
+### MB. Ons eigen beheer
+
+Direct na M0, besloten op 20-12. Klaar wanneer: Pascal logt in, ziet het bezoek en de aanmeldingen, en zet een bericht in Backstage zonder de code aan te raken.
+
+| Stap | Wat | Pagina's en functies | Test |
+|---|---|---|---|
+| B.1 | Wie het beheer in mag: een eigen vlag voor Kordis zelf, `AdminFrame` en de bewaker | `/beheer`, `is_kordis_admin` | een gewone gebruiker krijgt dezelfde pagina als bij een adres dat niet bestaat |
+| B.2 | Aanmeldingen, vragen en klanten, en een pilotbedrijf uitnodigen | T1 | elke actie staat in het logboek |
+| B.3 | Bezoek: het dashboard | T4 | de cijfers kloppen met de telling in de database, en geen enkele rij noemt een persoon |
+| B.4 | Berichten maken en bewerken, met een voorbeeld. Opslaan zet het bestand in de repo op GitHub, Vercel bouwt opnieuw | T5, `save-post` | een bericht dat niet door de controle van de kop komt, wordt niet opgeslagen. De sleutel van GitHub staat alleen in de functie |
+| B.5 | Meldingen over regels en bronnen, en soorten certificaten | T2, T3 | |
 
 ### M1. Werk-paspoort
 
@@ -259,7 +271,7 @@ Klaar wanneer: een klus staat in beide agenda's en in een agenda van buiten.
 | Stap | Wat |
 |---|---|
 | 4.1 | Het tweede project in Supabase, uit de migraties |
-| 4.2 | Ons eigen beheer: aanmeldingen bekijken en een bedrijf uitnodigen (T1). Tot dan doen we dat in Supabase zelf |
+| 4.2 | Het beheer uit MB nalopen met het tweede project |
 | 4.3 | De hele app nalopen met een echt project, van begin tot eind, op een telefoon en op kantoor |
 | 4.4 | De site live |
 
@@ -281,7 +293,7 @@ Wat van buiten de code klaar moet zijn, en voor welke stap.
 | De vragen en de zinnen | 2.1 | DOSSIER nagelopen door Pascal |
 | De landenregels | 2.13 | per land wat op Zelf nagaan staat: bevestigd, of bewust zo gelaten |
 | Het bedrag van het rechtsvermoeden | geen | zonder bedrag toont de melding niets |
-| Matomo | V.17 | het account, met opslag in Europa en de namen van de cookies |
+| De sleutel van GitHub | B.4 | een sleutel die alleen in `content/` mag schrijven, als geheim in Supabase. Zonder: berichten blijven bestanden in de repo |
 | De juridische teksten voor de pilot | V.16 | onze opzet, door Pascal gelezen |
 | De pilotbedrijven | 4.4 | de toezeggingen |
 

@@ -8,7 +8,7 @@ export interface SiteFrameProps {
   page?: string;
 }
 
-/** The header, the page, and the footer (COMPONENTS 7.1). The consent notice joins with its own step. */
+/** The header, the page, and the footer (COMPONENTS 7.1). The count of visits joins in V.17. */
 export function SiteFrame({ children, page }: SiteFrameProps) {
   return (
     <>

@@ -66,30 +66,7 @@ Jullie kiezen voor meten met cookies, met een duidelijke melding vanaf de eerste
 
 De app zelf, achter het inloggen, meet niet met deze dienst. Daar staan gegevens van anderen.
 
-**De dienst: Matomo.** Matomo heeft een gratis versie: de software is open en je zet hem op een eigen server. De gegevens blijven dan helemaal bij jullie. Er zijn twee manieren:
-
-| | Kosten | Wat het vraagt |
-|---|---|---|
-| Matomo op een eigen server | de software is gratis. De server kost een paar euro per maand | een server met PHP en een database, die jullie zelf bijwerken en beveiligen. Een extra systeem om te onderhouden naast de app |
-| Matomo Cloud | vanaf ongeveer € 29 per maand | niets. Matomo draait het, in Europa |
-
-Besloten op 19-12: Matomo Cloud. Overstappen naar een eigen server kan later, als het bezoek dat rechtvaardigt. Matomo Cloud is daarmee een dienst die in de privacyverklaring (B2) en in de tabel op deze pagina staat, met waar de gegevens worden bewaard.
-
-**De melding zelf** bouwen we als eigen bouwsteen, in de stijl van de site. Een kant-en-klare toestemmingsdienst is daarvoor niet nodig bij een enkele meetdienst. Komen er later meer diensten bij, dan kan een dienst als Cookiebot of CookieYes het overnemen.
-
-## 11. Open punten
-
-1. **Bij het aanmaken van het account bij Matomo:** kies de opslag in Europa, zet het anonimiseren van adressen aan, en leg de namen en bewaartermijnen van de cookies vast voor de tabel in hoofdstuk 3.
-2. **Het overzicht van de routes**, ter naslag. Er zijn twee routes, allebei met een kant-en-klare dienst die je met een regel code toevoegt.
-
-| Route | Wat je toevoegt | Melding nodig | Voorbeelden |
-|---|---|---|---|
-| A. Meten zonder cookies | een script van de meetdienst | in de regel niet | Plausible, Simple Analytics, Fathom, Umami, Matomo in de stand zonder cookies |
-| B. Meten met cookies | een script van een toestemmingsdienst, en daarachter de meetdienst | ja, en bezoekers die weigeren tel je niet | Cookiebot, CookieYes of iubenda, met bijvoorbeeld Google Analytics |
-
-Ons voorstel is route A, met Plausible of Simple Analytics: beide bewaren de gegevens in de Europese Unie, er is een script en geen melding, en je ziet alle bezoekers in plaats van alleen wie ja zei. De prijzen liggen rond een tot twee tientjes per maand en veranderen vaak. Kijk op de prijspagina voor je kiest.
-
-Twee kanttekeningen. Zonder cookies meten is geen wettelijke vrijstelling op zich: je blijft zelf verantwoordelijk voor de grondslag, en dat hoort bij het consult met de jurist, zeker omdat de onderneming in Duitsland zit. En route B kan altijd later: de melding ligt als bouwsteen klaar.
+**Besloten op 20-12: geen meetdienst en geen cookies.** In plaats van Matomo Cloud tellen we zelf, in Supabase, zonder iets op het apparaat te bewaren (ARCHITECTUUR 3.31). Daarmee vervallen de drie punten hierboven: er komt geen melding, de tabel krijgt geen rijen erbij, en de zin bovenaan blijft dat Kordis geen cookies gebruikt om je te volgen.
 
 ## Klaar wanneer
 

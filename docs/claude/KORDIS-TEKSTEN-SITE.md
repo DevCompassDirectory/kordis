@@ -104,17 +104,6 @@ Onderaan elke pagina van de site met de primaire actie. Na de pilot valt de teks
 | `site.price.perMonth` | per maand |
 | `site.price.perYear` | per jaar |
 
-### De toestemmingsmelding
-
-| Sleutel | Tekst |
-|---|---|
-| `site.consent.title` | Mogen we meten hoe de site wordt gebruikt? |
-| `site.consent.body` | We meten bezoek met Matomo, alleen als je ja zegt. We delen niets met adverteerders. In de app zelf meten we niet. |
-| `site.consent.accept` | Ja, dat mag |
-| `site.consent.decline` | Nee, liever niet |
-| `site.consent.more` | Lees wat we bewaren |
-| `site.consent.change` | Je keuze wijzigen |
-
 ### De nieuwsbrief
 
 | Sleutel | Tekst |

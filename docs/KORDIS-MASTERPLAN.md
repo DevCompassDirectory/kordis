@@ -242,7 +242,7 @@ In 2.2 stond dit op na de lancering. Sinds 17-12 staat niets meer op later: het 
 
 **Er komt een nieuwsbrief.** Aanmelden met een e-mailadres, bevestigen via een link, afmelden met een klik. Hooguit een keer per maand. Of het versturen kan met de maildienst die we al gebruiken, zoeken we uit bij het BOUWPLAN.
 
-**We meten bezoek met cookies, met Matomo Cloud.** Met een duidelijke melding vanaf de eerste dag, die we zelf bouwen. De app achter het inloggen meet niet mee. Matomo Cloud is een betaalde dienst met een maandbedrag dat afhangt van het aantal bezoeken. Het bedrag zoeken we op bij het aanmaken van het account en het komt bij de kostenposten van Kordis (7.4).
+**We tellen bezoek zelf, zonder cookies.** Besloten op 20-12, in plaats van Matomo Cloud. Een eigen telling in Supabase, zonder gegevens van de persoon en zonder melding voor toestemming. De app achter het inloggen telt niet mee. Pascal ziet de cijfers in ons eigen beheer (ARCHITECTUUR 3.31).
 
 De site gaat pas live als Mensen en dossiers werkt. Alle publieke pagina's, ook de juridische, maken we eerst af.
 
@@ -446,7 +446,7 @@ Waar we rekening mee houden:
 Zo houden we de overstap naar een eigen bedrijf eenvoudig:
 
 1. In de pilotafspraak, de voorwaarden en de verwerkersovereenkomst staat dat we de overeenkomst mogen overdragen aan een opvolgend bedrijf.
-2. Kordis staat apart in de boekhouding, met eigen kostenposten en bij voorkeur een eigen rekening. Bij die posten horen de database, de maildienst, het domein en Matomo Cloud.
+2. Kordis staat apart in de boekhouding, met eigen kostenposten en bij voorkeur een eigen rekening. Bij die posten horen de database, de maildienst, het domein en de host.
 3. Domein, Supabase, GitHub, e-mail en later Stripe staan op een eigen Kordis-adres.
 
 ---
@@ -532,7 +532,7 @@ Punt 11 tot en met 14 sluiten open keuze 3, 11, 12 en 13 uit KORDIS-FLOWS hoofds
 20. Er komt een blog, Backstage, met een nieuwsbrief.
 21. Functies wordt een tijdlijn met alle modules. Dit stelt besluit 3 bij.
 22. De pagina voor wie zelf inhuurt heet Met een eigen ploeg.
-23. We meten bezoek met cookies, met Matomo Cloud.
+23. We tellen bezoek zelf, zonder cookies (20-12, was: Matomo Cloud).
 24. Het land van vestiging bepaalt welk registratienummer we vragen.
 25. Eerst een account, dan handelen. Afwijzen en tekenen kunnen zonder.
 26. De pilotcode vervalt. De uitnodiging is de code.
@@ -586,7 +586,7 @@ Nog open:
 - hoe lang we bewaren na opzeggen, en wat er blijft staan als iemand zijn account verwijdert
 - welk kader geldt als een van beide partijen een Belgische of Duitse onderneming is
 - of bevestigen per gezichtspunt bij het afronden verantwoord is
-- meten met cookies en de toestemmingsmelding
+- tellen zonder cookies en zonder toestemmingsmelding
 
 De volledige lijst voor de jurist, elf punten, staat in `paginas/01-open-punten.md` hoofdstuk 2.
 

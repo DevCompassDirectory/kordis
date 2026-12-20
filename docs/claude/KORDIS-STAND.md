@@ -30,7 +30,8 @@ Dit document zegt waar we staan, wat er is besloten en wat de volgende stappen z
 | V.14 | gebouwd op 20-12: Backstage op `/blog` (A22, A23), met Leren erin opgegaan. Negen artikelen: de vijf uitleg uit `content/uitleg/` als categorie Uitleg, en vier berichten uit `content/blog/`, alle op `/blog/<adres>`, vooraf gebouwd. Een vaste zijbalk met zoeken en de categorieën die artikelen hebben, het nieuwste artikel groot. Een uitleg houdt zijn versie, nagekeken, In het kort, de twee blokken, de bronnen en de regel over advies; een bericht heeft zijn datum, schrijver, Lees de uitleg, de bronnen bij regels en verwante artikelen. `/leren` en `/leren/<adres>` verwijzen door. Leren staat niet meer in het menu. Bericht 4 wacht op de Kamerbrief. `npm run check` is groen (421 tests). Bekeken breed en op een telefoon. Wacht op nakijken. De keuzes staan in ARCHITECTUUR 3.28 |
 | V.15 | gebouwd op 20-12: de nieuwsbrief. Het formulier op Backstage (anker `nieuwsbrief`) en onder elk artikel, alleen een e-mailadres. `subscribe-newsletter`, `confirm-newsletter` en `unsubscribe-newsletter` staan in het project, met migratie `0009_newsletter.sql`. De linkpagina's `/nieuwsbrief/bevestigen/:token` (D6, bevestigen met een knop) en `/nieuwsbrief/afmelden/:token` (D7, afmelden met een klik). Houd me op de hoogte op Home, Functies en Planning. `npm run check` is groen (464 tests), `npm run db:test` 236 goed, de tegenproef 19 fouten. Controle op het project: na aanmelden staat de rij er zonder `confirmed_at`; de testrij is weer weggehaald. De mail gaat pas als het domein en Brevo er zijn. Wacht op nakijken. De keuzes staan in ARCHITECTUUR 3.29 |
 | V.16 | gebouwd op 20-12: de juridische pagina's. Voorwaarden, Privacy, Impressum, Verwerkersovereenkomst en Cookies, vooraf gebouwd uit `content/juridisch/`, elk met versie pilot 0.1 en geldt vanaf 20-12-2026, In het kort en Op deze pagina. De pilotafspraak staat klaar zonder pagina. De gegevens van het bedrijf op een plek, `gegevens.yaml`. De versies en vingerafdrukken in `_shared/legal.ts`; `npm run check` stopt bij een andere tekst zonder nieuwe versie. Migratie `0010_retention.sql` staat in het project: de bewaartermijnen uit de privacyverklaring, elke nacht met pg_cron. `npm run check` is groen (495 tests), `npm run db:test` 241 goed, de tegenproef 19 fouten. Bekeken breed en op een telefoon. Wacht op nakijken. De keuzes staan in ARCHITECTUUR 3.30 |
-| Volgende | V.17: De toestemmingsmelding en Matomo |
+| Plan aangepast | 20-12: geen Matomo maar zelf tellen (V.17). Ons eigen beheer is een eigen stap MB direct na M0, met T4 Bezoek en T5 Berichten erbij (ARCHITECTUUR 3.31) |
+| Volgende | V.17: Zelf tellen |
 
 ## 1. Waar we staan
 
@@ -115,7 +116,7 @@ De volledige lijst, 56 punten, staat in `paginas/01-open-punten.md` hoofdstuk 5.
 20. **Er komt een blog, Backstage**, op `/blog`, met categorieen en een nieuwsbrief. Nieuwe pagina's A22 en A23.
 21. **Functies wordt een tijdlijn met alle modules**, elk met de losse functies eronder en een stand: Beschikbaar in de pilot, Hier werken we aan, Volgende stap, Komt later. De eerste twee uitgebreide pagina's zijn Mensen en dossiers en Planning. Dit stelt besluit 3 bij. De rest van de site gaat over wat er is. Nergens een datum, geen prijs voor wat niet te koop is.
 22. **De pagina voor wie zelf inhuurt heet Met een eigen ploeg**, op `/eigen-ploeg`.
-23. **We meten bezoek met cookies**, met een melding vanaf de eerste dag, met Matomo Cloud.
+23. **We tellen bezoek zelf**, zonder cookies en zonder melding voor toestemming. Besloten op 20-12, in plaats van Matomo Cloud (ARCHITECTUUR 3.31).
 24. **Het land van vestiging bepaalt welk registratienummer we vragen.** Een Belgische of Duitse onderneming kan meedoen. Het dossier zegt dan dat het kader Nederlands is.
 25. **Eerst een account, dan handelen.** Zien kan zonder account. Accepteren, een ander voorstel doen en een uitvraag beantwoorden vragen een account. Afwijzen en tekenen niet.
 26. **De pilotcode vervalt.** De uitnodiging is de code. Een pilotbedrijf bevestigt wel zijn e-mailadres.
@@ -151,7 +152,7 @@ Twee dingen die niet kunnen wachten tot de jurist in oktober: de pilotversie van
 | Document | Wat er moet veranderen |
 |---|---|
 | KORDIS-DATABASE | niets meer: 2.1 is klaar. Drie keuzes die wij daarbij maakten staan onderaan het document, onder Van jullie, nieuw in 2.1 |
-| PAGINALIJST, MASTERPLAN, FLOWS en DOSSIER | niets meer: bijgewerkt op 19-12. Het maandbedrag van Matomo Cloud staat nog niet in het MASTERPLAN. Dat zoeken we op bij het aanmaken van het account |
+| PAGINALIJST, MASTERPLAN, FLOWS en DOSSIER | niets meer: bijgewerkt op 19-12. |
 | KORDIS-DESIGN | de nieuwe statuswoorden in 7.2: de standen per persoon uit `paginas/E00-bedrijf-rechten-en-patronen.md` en de vier standen van de tijdlijn |
 | De paginadocumenten | waar een paginadocument nog `kvk_number`, `verify-kvk` of een functie met alleen een token noemt, geldt DATABASE 2.1. `paginas/H02-onderneming.md` is al bijgewerkt. De oude KORDIS-BOUWPLAN noemt `verify-kvk` nog en wordt toch opnieuw gemaakt |
 

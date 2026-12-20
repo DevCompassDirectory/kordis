@@ -140,9 +140,9 @@ De versie van een tekst staat in de kop van het bestand in `content/juridisch/`.
 | De hoofdflow in de browser | aan het einde van M2, met vaste testaccounts die met een script worden opgeruimd |
 | Testgegevens | elk testaccount heeft een adres dat eindigt op een eigen testdomein, zodat opruimen niets anders raakt |
 
-### 3.9 Beheer tot M4
+### 3.9 Beheer tot MB
 
-Tot ons eigen beheer er is, doen we beheer met scripts in `supabase/admin/`, die Pascal in Supabase draait: een pilotbedrijf uitnodigen, een aanmelding bekijken, een instelling wijzigen, een soort certificaat toevoegen. Elk script zegt bovenaan wat het doet.
+Ons eigen beheer komt in stap MB, direct na M0 (3.31). Tot het er is, doen we beheer met scripts in `supabase/admin/`, die Pascal in Supabase draait: een pilotbedrijf uitnodigen, een aanmelding bekijken, een instelling wijzigen, een soort certificaat toevoegen. Elk script zegt bovenaan wat het doet.
 
 ### 3.10 Kleine dingen die anders een vraag worden
 
@@ -597,7 +597,7 @@ Leren is bij V.14 opgegaan in Backstage (3.28). Wat hieronder over het overzicht
 | De versie | elke tekst, ook het Impressum, heeft in de kop een versie en een datum vanaf wanneer hij geldt. De eerste versie is `pilot 0.1`, geldend vanaf 20-12-2026 |
 | Geen andere tekst zonder nieuwe versie (B1 8) | `supabase/functions/_shared/legal.ts` noemt per tekst de versie en een vingerafdruk: de eerste 16 tekens van de sha-256 van de tekst zoals hij getoond wordt, met de gegevens ingevuld en zonder versie en datum. `src/core/content/legal.test.ts` draait in `npm run check` en stopt als een versie verschilt of als de tekst veranderde zonder nieuwe versie. Een functie die een akkoord vastlegt, neemt de versie uit `legal.ts` (3.6) |
 | De gegevens van het bedrijf | een bestand, `content/juridisch/gegevens.yaml`. De teksten gebruiken `{{naam}}`, `{{adres}}`, `{{kvk}}` enzovoort, die bij het bouwen worden ingevuld. Omdat de vingerafdruk over de ingevulde tekst gaat, geeft een nieuw adres ook een nieuwe versie |
-| Wat er nog niet is | staat er niet. Geen tekst tussen haken; een test kijkt dat na. Matomo, de foutendienst, de cookie voor de toestemming en de sessie bij het inloggen komen erbij met V.17 en M0, als nieuwe versie. De aansprakelijkheid is het uitgangspunt van JURIDISCH voor de pilot. Recht en rechter, en de termijn van dossiers na het einde van een account, legt een jurist vast voordat er betaald wordt; de tekst zegt dat zo |
+| Wat er nog niet is | staat er niet. Geen tekst tussen haken; een test kijkt dat na. De foutendienst en de sessie bij het inloggen komen erbij als ze er zijn, als nieuwe versie (Matomo vervalt, zie 3.31). De aansprakelijkheid is het uitgangspunt van JURIDISCH voor de pilot. Recht en rechter, en de termijn van dossiers na het einde van een account, legt een jurist vast voordat er betaald wordt; de tekst zegt dat zo |
 | Buiten Europa | nagekeken op 20-12 bij de diensten zelf. Vercel: Vercel Inc. in de Verenigde Staten, de verwerking vooral daar, met het EU-U.S. Data Privacy Framework en de standaardcontractbepalingen (vercel.com/legal/privacy-policy en vercel.com/legal/dpa). Brevo: Brevo SAS in Parijs; gegevens kunnen naar de Verenigde Staten en India, met passende waarborgen (brevo.com/legal/privacypolicy). Waar Brevo de gegevens zelf bewaart, staat daar niet; dat staat in de verwerkersovereenkomst van Brevo (ACTIES-PASCAL 5) |
 | De bewaartermijnen | de privacyverklaring belooft alleen wat de database doet. Migratie `0010_retention.sql`: de functie `purge_expired()` verwijdert een vraag via Contact en een aanmelding voor de pilot na een jaar (`retention_days_contact`), een regel van `mail_log` na negentig dagen (`retention_days_mail_log`) en een telling in `rate_limits` na een dag. pg_cron draait hem elke nacht om 03:15 UTC (`purge-expired`). Alleen de service role mag hem aanroepen |
 | Cookies | de site bewaart nu alleen de keuze voor licht of donker, in de opslag van de browser. De tabel op Cookies noemt precies dat, zodat de controle van V.18 kan slagen |
@@ -605,3 +605,20 @@ Leren is bij V.14 opgegaan in Backstage (3.28). Wat hieronder over het overzicht
 | Bewaren als pdf (B4 3) | een knop op de verwerkersovereenkomst opent het afdrukken van de browser. Bij afdrukken vallen de kop, de voet, de knop en Op deze pagina weg |
 | Eerdere versies | komen er als er een tweede versie is |
 | In het kort | bij een juridische tekst is alles voor de eerste `##` In het kort |
+
+### 3.31 Besloten op 20-12: zelf tellen, en het beheer na M0
+
+Dit vervangt Matomo Cloud en de melding voor toestemming (MASTERPLAN besluit 23, B05 10, COMPONENTS 7.5).
+
+| Onderwerp | Besluit |
+|---|---|
+| Meten | geen Matomo. Elke pagina van de site die wordt bekeken, stuurt een bericht naar de functie `track-visit`, die een rij schrijft in `page_views` in het eigen project in Frankfurt. In de rij: de pagina, het moment, het domein van herkomst, telefoon of computer, en bij een klik op de primaire actie de plek van de knop. Geen cookie, niets in de opslag van de browser, geen adres van de verbinding, geen kenmerk van de browser |
+| Toestemming | er wordt niets op het apparaat bewaard of gelezen, dus er komt geen melding voor toestemming. `ConsentBanner` en `ConsentSettings` vervallen. Of dat juridisch klopt, staat bij de vragen voor de jurist (JURIDISCH 7) |
+| Waar het niet meetelt | de app achter het inloggen, de linkpagina's (het token staat in het adres), het beheer en `npm run dev`. Alleen `SiteFrame` roept `site/analytics.ts` aan |
+| Misbruik | `track-visit` heeft een grens per adres van de verbinding via `rate_limits`, als afdruk die na een dag weg is (3.30). Bekende bots tellen niet mee |
+| Bewaren | een rij van `page_views` gaat na dertien maanden weg, via `purge_expired()`. Zo is een jaar te vergelijken met het jaar ervoor |
+| De privacyverklaring | krijgt een nieuwe versie, met de rij Bezoek aan de site zonder gegevens van de persoon |
+| Lezen | tot het beheer er is met een script in `supabase/admin/`. Daarna het dashboard T4 |
+| Het beheer | een eigen stap MB in het BOUWPLAN, direct na M0: T1 tot en met T5. Wie erin mag, is een eigen vlag voor Kordis zelf, los van de rollen van een onderneming. Dit vervangt de planning van 3.9 en M4.2 |
+| Berichten maken | T5. Een artikel blijft een Markdown-bestand in `content/`. Opslaan in het beheer laat de functie `save-post` de kop controleren met hetzelfde schema als het bouwen en het bestand in de repo zetten via GitHub. Vercel bouwt de site opnieuw. Zo blijven het vooraf bouwen, de controle op bron en controledatum en de geschiedenis van elke versie. De sleutel van GitHub mag alleen in `content/` schrijven en staat alleen als geheim in Supabase |
+| Een concept | een artikel met `draft: true` in de kop wordt niet gebouwd |
