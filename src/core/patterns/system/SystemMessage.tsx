@@ -26,7 +26,7 @@ export interface SystemMessageProps {
  */
 export function SystemMessage({ page, title, body, primary, secondary = [], small }: SystemMessageProps) {
   return (
-    <div data-system={page} className="mx-auto flex max-w-[560px] flex-col items-start px-6 py-20 sm:py-28">
+    <div data-system={page} className="mx-auto flex w-full max-w-[560px] flex-col items-start px-6 py-16">
       <h1 className="m-0 text-[32px] leading-10 font-semibold tracking-[-0.02em] text-balance">{title}</h1>
       <div className="mt-3 text-[17px] leading-[27px] text-text-secondary">{body}</div>
       <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">

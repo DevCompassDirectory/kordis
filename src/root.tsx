@@ -81,7 +81,7 @@ export function ErrorBoundary() {
   if (!hydrated) return null;
   const links = { signedIn, startHref: href("start"), homeHref: href("home"), contactHref: href("contact") };
   return (
-    <SiteFrame page={missing ? "not-found" : "error"}>
+    <SiteFrame page={missing ? "not-found" : "error"} fill>
       {missing ? <NotFound {...links} /> : <ErrorMessage {...links} reference={reference} onRetry={() => window.location.reload()} />}
     </SiteFrame>
   );

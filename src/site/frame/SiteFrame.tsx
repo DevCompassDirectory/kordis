@@ -13,15 +13,17 @@ export interface SiteFrameProps {
   children: ReactNode;
   /** The name of the page on <main>, for the tests and the check of the build. */
   page?: string;
+  /** The page fills the screen between the header and the footer, for the system pages. */
+  fill?: boolean;
 }
 
 /** The header, the page, and the footer (COMPONENTS 7.1), and the own count of visits (ARCHITECTUUR 3.31). */
-export function SiteFrame({ children, page }: SiteFrameProps) {
+export function SiteFrame({ children, page, fill = false }: SiteFrameProps) {
   const text = useText();
   const { pathname } = useLocation();
   useEffect(() => trackPage(pathname), [pathname]);
   return (
-    <>
+    <div className={fill ? "flex min-h-dvh flex-col" : undefined}>
       {/* The first stop of the keyboard: straight to the content, past the menu (ARCHITECTUUR 3.33). */}
       <a
         href={`#${MAIN_ID}`}
@@ -33,10 +35,10 @@ export function SiteFrame({ children, page }: SiteFrameProps) {
         {text("site.nav.skip")}
       </a>
       <SiteHeader />
-      <main id={MAIN_ID} tabIndex={-1} data-page={page} className="outline-none">
+      <main id={MAIN_ID} tabIndex={-1} data-page={page} className={cx("outline-none", fill && "flex flex-1 flex-col justify-center")}>
         {children}
       </main>
       <SiteFooter />
-    </>
+    </div>
   );
 }
