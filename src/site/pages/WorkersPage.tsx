@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { useText } from "~/core/i18n/useText";
 import { href } from "~/core/routing/paths";
 import { FeatureParts } from "~/site/blocks/FeatureParts";
+import { HeroLabel } from "~/site/blocks/HeroLabel";
 import { Section } from "~/site/blocks/Section";
 import { siteMode } from "~/site/config";
 import { AppExample } from "~/site/examples/AppExample";
@@ -28,14 +29,7 @@ export default function WorkersPage() {
       <Section
         layout="hero"
         title={text("site.workers.title")}
-        badge={
-          <span
-            data-free=""
-            className="inline-flex items-center rounded-full bg-interactive-subtle px-4 py-2 text-[18px] leading-6 font-[650] text-interactive"
-          >
-            {text("site.workers.free")}
-          </span>
-        }
+        badge={<HeroLabel data-free="">{text("site.workers.free")}</HeroLabel>}
         lead={text("site.workers.lead")}
         actions={<PrimaryCta size="lg" placement="workers-hero" />}
         media={<AppExample name="passport" />}

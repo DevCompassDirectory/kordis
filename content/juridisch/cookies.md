@@ -1,12 +1,12 @@
 ---
 title: Cookies
-version: pilot 0.2
+version: pilot 0.3
 effectiveFrom: 2026-12-20
 ---
 
 {{handelsnaam}} bewaart op je apparaat alleen wat nodig is om de site te laten werken. Wij gebruiken geen cookies om je te volgen en delen niets met adverteerders.
 
-## Wat er wordt bewaard
+## 1. Wat er wordt bewaard
 
 | Wat | Waarvoor | Hoe lang |
 |---|---|---|
@@ -15,6 +15,6 @@ effectiveFrom: 2026-12-20
 
 Meer bewaart de site niet. Het bezoek tellen we zonder iets op je apparaat te bewaren; hoe dat gaat, staat in de [privacyverklaring](/privacy). Komt er iets bij, zoals het inloggen, dan staat het eerst hier, in een nieuwe versie van deze pagina.
 
-## Wissen
+## 2. Wissen
 
 In de instellingen van je browser kun je bekijken en wissen wat een site op je apparaat bewaart.

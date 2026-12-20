@@ -50,7 +50,8 @@ describe("Planning", () => {
     const { container } = renderPlanning();
     expect(container.querySelector("[data-example]")).toBeNull();
     const sketches = container.querySelectorAll("[data-sketch]");
-    expect(sketches).toHaveLength(11);
+    // The opening, the fit and the ten functions.
+    expect(sketches).toHaveLength(12);
     for (const sketch of sketches) expect(sketch).toHaveTextContent("schets, nog niet in de app");
   });
 

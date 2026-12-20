@@ -3,6 +3,7 @@ import { statusLabelKey } from "~/core/status/labels";
 import { Button } from "~/core/ui";
 import { Section } from "~/site/blocks/Section";
 import { siteMode } from "~/site/config";
+import { AppExample } from "~/site/examples/AppExample";
 import { PlanningSketch } from "~/site/examples/PlanningSketch";
 import { PrimaryCta } from "~/site/frame/PrimaryCta";
 import { SiteFrame } from "~/site/frame/SiteFrame";
@@ -34,6 +35,7 @@ export default function FeaturesPage() {
         title={text("site.features.title")}
         lead={text("site.features.lead")}
         actions={<PrimaryCta size="lg" placement="features-hero" />}
+        media={<AppExample name="person-steps" animate />}
       />
 
       <ModuleBar />

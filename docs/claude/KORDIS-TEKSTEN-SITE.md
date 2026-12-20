@@ -352,8 +352,8 @@ De functies van de modules die later komen, voor de tijdlijn (A2). Alleen de naa
 
 | Sleutel | Tekst |
 |---|---|
-| `site.core.title` | Zo loopt een klus in Kordis |
-| `site.core.lead` | Van de eerste kennismaking tot de bundel. Bij elk onderdeel zie je hoe het er in de app uitziet. |
+| `site.core.title` | Mensen en dossiers |
+| `site.core.lead` | Zo loopt een klus in Kordis, van de eerste kennismaking tot de bundel. Bij elk onderdeel zie je hoe het er in de app uitziet. |
 | `site.core.once.title` | Een keer bijhouden, bij elke klus gebruiken |
 | `site.core.once.body` | Het werk-paspoort en de vaste afspraak leg je een keer vast. De vragen over het werk beantwoord je een keer per rol. Daarna staat het bij elke klus klaar, en krijgt ieder zijn eigen dossier. |
 | `site.core.toc` | Op deze pagina |

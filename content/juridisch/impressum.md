@@ -1,10 +1,12 @@
 ---
 title: Impressum
-version: pilot 0.1
+version: pilot 0.2
 effectiveFrom: 2026-12-20
 ---
 
-{{handelsnaam}} is een dienst van:
+{{handelsnaam}} is een dienst van {{naam}}.
+
+## 1. Wie we zijn
 
 {{naam}}\
 {{rechtsvorm}} van {{eigenaar}}\
@@ -12,12 +14,18 @@ effectiveFrom: 2026-12-20
 {{postcode}} {{plaats}}\
 {{land}}
 
+{{handelsnaam}} is een handelsnaam van {{naam}}.
+
+## 2. Contact
+
 Telefoon: {{telefoon}}\
 E-mail: [{{email}}](mailto:{{email}})
+
+## 3. Inschrijving
 
 Ingeschreven bij de Nederlandse Kamer van Koophandel onder nummer {{kvk}}.\
 Btw-identificatienummer: {{btw}}.
 
-Verantwoordelijk voor de inhoud van deze site, ook van de artikelen in Backstage: {{eigenaar}}, op het adres hierboven.
+## 4. Verantwoordelijk voor de inhoud
 
-{{handelsnaam}} is een handelsnaam van {{naam}}.
+Verantwoordelijk voor de inhoud van deze site, ook van de artikelen in Backstage: {{eigenaar}}, op het adres bij 1.

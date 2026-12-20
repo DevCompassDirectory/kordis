@@ -659,3 +659,16 @@ Dit vervangt Matomo Cloud en de melding voor toestemming (MASTERPLAN besluit 23,
 | Het icoon | `public/favicon.svg`, een K in de kleur van het merk. Makkelijk te vervangen |
 | Nagelopen in een schone browser | op 20-12, op de gebouwde site: na de pagina's, een klik op licht en donker en een stap terug staan er geen cookies, in de opslag alleen `kordis-theme` en per tabblad `react-router-scroll-positions`, en niets in IndexedDB, de cache of service workers. Dat is de tabel op Cookies |
 
+### 3.34 Nalopen op consistentie, na V.18
+
+Besloten door Pascal op 20-12: pagina's van dezelfde soort zien er hetzelfde uit.
+
+| Onderwerp | Besluit |
+|---|---|
+| Een breedte | `pageWrap` in `site/blocks/Section.tsx`: 1120 pixels met 24 pixels aan de zijkant, net als de kop en de voet. De pagina's om te lezen (juridisch, Backstage, een artikel) hadden 32 pixels en stonden 8 pixels verder naar rechts |
+| De juridische teksten | alle vijf hebben In het kort, genummerde kopjes, Op deze pagina en Bewaar als pdf. Impressum kreeg vier kopjes (versie pilot 0.2), Cookies nummers (pilot 0.3); de inhoud is gelijk. Een bijlage heet Bijlage en heeft geen nummer. In het kort is bij Privacy een tabel (B2 2) |
+| De opening van een module | de naam als titel, de stand eronder als label, een zin als inleiding en een beeld ernaast: Mensen en dossiers (een voorbeeld uit de app) en Planning (een schets). Een module die beschikbaar is, heeft de primaire actie in de opening. Planning niet, zolang de stand Volgende stap is (A04 4) |
+| Een label in de opening | een vorm: rond, 15 pixels (`heroLabelSize`). De stand van een module (`RoadmapStageBadge size="hero"`) en een regel als Gratis, en dat blijft zo (`HeroLabel`) |
+| Een beeld in de opening | Home, Functies, de twee modules en de drie pagina's per doelgroep hebben een beeld naast de tekst. Prijzen, Veelgestelde vragen en Backstage niet: daar is de inhoud zelf het beeld. Contact en Aanmelden hebben het formulier |
+| Het slotblok | overal de paarse knop op het donkere vlak; Prijzen had een witte |
+

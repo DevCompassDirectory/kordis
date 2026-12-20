@@ -1,6 +1,6 @@
 # B5 Cookies
 
-**Gebouwd bij V.16 (20-12-2026).** De tekst staat in `content/juridisch/cookies.md`, sinds V.17 versie pilot 0.2, met de gegevens uit `content/juridisch/gegevens.yaml`. Wat er bij de bouw is besloten, staat in ARCHITECTUUR 3.30.
+**Gebouwd bij V.16 (20-12-2026).** De tekst staat in `content/juridisch/cookies.md`, sinds V.17 versie pilot 0.2, sinds het nalopen na V.18 versie pilot 0.3 (genummerde kopjes), met de gegevens uit `content/juridisch/gegevens.yaml`. Wat er bij de bouw is besloten, staat in ARCHITECTUUR 3.30.
 
 | | |
 |---|---|
@@ -24,7 +24,7 @@ Zeggen wat Kordis op je apparaat bewaart en waarom. Het doel is dat deze pagina 
 | Je keuze voor licht of donker, in de opslag van je browser | zodat de site eruitziet zoals je hem instelde | tot je hem wist |
 | Waar je was op een pagina, in de opslag van je browser voor dit tabblad | zodat Terug je weer op dezelfde plek brengt | tot je het tabblad sluit |
 
-Dit is de tabel van nu (versie pilot 0.2, nagelopen bij V.18). Later komen er rijen bij, elk in een nieuwe versie: je taal zodra er een tweede taal is, je sessie bij het inloggen vanaf M0, en de eigen cookies van de betaaldienst op zijn eigen pagina.
+Dit is de tabel van nu (nagelopen bij V.18; de tekst is versie pilot 0.3). Later komen er rijen bij, elk in een nieuwe versie: je taal zodra er een tweede taal is, je sessie bij het inloggen vanaf M0, en de eigen cookies van de betaaldienst op zijn eigen pagina.
 
 4. **Hoe je het wist**, in een zin.
 

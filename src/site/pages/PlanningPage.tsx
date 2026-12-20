@@ -2,6 +2,7 @@ import { useText } from "~/core/i18n/useText";
 import type { TextKey } from "~/core/i18n/resources";
 import { FeatureParts } from "~/site/blocks/FeatureParts";
 import { RoadmapStageBadge } from "~/site/blocks/RoadmapStageBadge";
+import { PlanningSketch } from "~/site/examples/PlanningSketch";
 import { Section } from "~/site/blocks/Section";
 import { FitSketch, PlanningPartSketch } from "~/site/examples/PlanningSketches";
 import { NewsletterLink } from "~/site/blocks/NewsletterBlock";
@@ -29,8 +30,9 @@ export default function PlanningPage() {
       <Section
         layout="hero"
         title={text("site.planning.title")}
-        badge={<RoadmapStageBadge stage={planning.stage} />}
+        badge={<RoadmapStageBadge stage={planning.stage} size="hero" />}
         lead={text("site.planning.lead")}
+        media={<PlanningSketch animate />}
       />
 
       <Section layout="spotlight" title={text("site.planning.fit.title")} lead={text("site.planning.fit.body")} media={<FitSketch />} />

@@ -259,7 +259,7 @@ describe("a post (A23)", () => {
     expect(page.querySelector("[data-article-sources]")).toBeNull();
     const pointer = page.querySelector('[data-post-pointer="page"]')!;
     expect(pointer).toHaveAttribute("href", "/functies/mensen-en-dossiers");
-    expect(pointer.textContent).toContain("Zo loopt een klus in Kordis");
+    expect(pointer.textContent).toContain("Mensen en dossiers");
   });
 
   it("about rules, is stale after half a year; another post never", () => {

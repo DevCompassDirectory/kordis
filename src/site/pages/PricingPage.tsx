@@ -95,12 +95,7 @@ export default function PricingPage({ loaderData }: { loaderData?: SitePrices })
 
       <Section layout={pilot ? "spotlight" : "split"} title={text("site.pricing.faq.title")} below={<PricingFaq values={values} />} />
 
-      <Section
-        layout="band"
-        title={text("site.end.title")}
-        lead={text("site.end.body")}
-        actions={<PrimaryCta size="lg" tone="on-brand" placement="pricing-end" />}
-      />
+      <Section layout="band" title={text("site.end.title")} lead={text("site.end.body")} actions={<PrimaryCta size="lg" placement="pricing-end" />} />
     </SiteFrame>
   );
 }

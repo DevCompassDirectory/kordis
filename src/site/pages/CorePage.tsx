@@ -7,9 +7,12 @@ import { FeatureParts } from "~/site/blocks/FeatureParts";
 import { AppExample } from "~/site/examples/AppExample";
 import { CoreSketch } from "~/site/examples/CoreSketch";
 import { OnceDiagram } from "~/site/examples/OnceDiagram";
-import { functionIcons } from "~/site/modules";
+import { functionIcons, siteModules } from "~/site/modules";
+import { RoadmapStageBadge } from "~/site/blocks/RoadmapStageBadge";
 import { coreParts, partBodyKey, partTitleKey } from "./core/parts";
 import { sitePageMeta } from "~/site/seo";
+
+const core = siteModules.find((module) => module.key === "core")!;
 
 /** The title, the description and the fixed address (ARCHITECTUUR 3.33). */
 export function meta() {
@@ -25,7 +28,14 @@ export default function CorePage() {
   const pilot = siteMode === "pilot";
   return (
     <SiteFrame page="core">
-      <Section layout="hero" title={text("site.core.title")} lead={text("site.core.lead")} actions={<PrimaryCta size="lg" placement="core-hero" />} />
+      <Section
+        layout="hero"
+        title={text("site.core.title")}
+        badge={<RoadmapStageBadge stage={core.stage} size="hero" />}
+        lead={text("site.core.lead")}
+        actions={<PrimaryCta size="lg" placement="core-hero" />}
+        media={<AppExample name="outcomes" />}
+      />
 
       <Section layout="spotlight" title={text("site.core.once.title")} lead={text("site.core.once.body")} media={<OnceDiagram />} />
 

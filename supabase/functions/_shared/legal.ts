@@ -17,8 +17,8 @@ export const legalDocuments = {
   },
   imprint: {
     file: "impressum",
-    version: "pilot 0.1",
-    fingerprint: "d21b545191651f6f",
+    version: "pilot 0.2",
+    fingerprint: "ea258418a77d43ae",
   },
   dpa: {
     file: "verwerkersovereenkomst",
@@ -27,8 +27,8 @@ export const legalDocuments = {
   },
   cookies: {
     file: "cookies",
-    version: "pilot 0.2",
-    fingerprint: "ecb2528aa68812bd",
+    version: "pilot 0.3",
+    fingerprint: "ea2d533ad951c8f8",
   },
   pilot: {
     file: "pilotafspraak",
@@ -40,9 +40,4 @@ export const legalDocuments = {
 export type LegalDocument = keyof typeof legalDocuments;
 
 /** The texts someone accepts, as legal_acceptances.document_key names them (DATABASE 3.6). */
-export const acceptedDocuments = [
-  "terms",
-  "privacy",
-  "dpa",
-  "pilot",
-] as const satisfies readonly LegalDocument[];
+export const acceptedDocuments = ["terms", "privacy", "dpa", "pilot"] as const satisfies readonly LegalDocument[];

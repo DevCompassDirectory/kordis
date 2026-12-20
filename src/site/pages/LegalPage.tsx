@@ -2,9 +2,10 @@ import { Printer } from "lucide-react";
 import { useLocation } from "react-router";
 import { useText } from "~/core/i18n/useText";
 import { href } from "~/core/routing/paths";
-import { Button } from "~/core/ui";
+import { Button, cx } from "~/core/ui";
 import { ArticleHeader } from "~/site/blocks/ArticleHeader";
 import { ProseParts } from "~/site/blocks/Prose";
+import { pageWrap } from "~/site/blocks/Section";
 import { ArticleToc } from "~/site/blocks/reading/ArticleAside";
 import { siteMode } from "~/site/config";
 import { SiteFrame } from "~/site/frame/SiteFrame";
@@ -31,7 +32,7 @@ export function meta({ location }: { location: { pathname: string } }) {
 
 // B1 to B5 One legal text (ARCHITECTUUR 3.30): the head with the version and the day it applies from,
 // In het kort, the full text with Op deze pagina beside it on a wide screen. During the pilot the
-// conditions say so at the top (B1 5). The processing agreement can be saved as a pdf (B4 3).
+// conditions say so at the top (B1 5). Every text can be saved as a pdf (B4 3).
 export default function LegalPage() {
   const ui = useText();
   const page = pageOf(useLocation().pathname);
@@ -41,7 +42,7 @@ export default function LegalPage() {
 
   return (
     <SiteFrame page={`legal-${page.route}`}>
-      <article data-legal={page.document} className="mx-auto flex max-w-[1120px] flex-col gap-8 px-5 pt-11 pb-20 md:px-8 md:pt-16">
+      <article data-legal={page.document} className={cx(pageWrap, "flex flex-col gap-8 pt-11 pb-20 md:pt-16")}>
         <div className="flex flex-col gap-5">
           <ArticleHeader kind="legal" title={text.meta.title} version={text.meta.version} effectiveFrom={text.meta.effectiveFrom} />
           {page.document === "terms" && siteMode === "pilot" && (
@@ -49,13 +50,12 @@ export default function LegalPage() {
               {ui("site.legal.pilot")}
             </p>
           )}
-          {page.document === "dpa" && (
-            <div className="print:hidden">
-              <Button variant="secondary" icon={<Printer className="size-4" aria-hidden="true" />} onClick={() => window.print()}>
-                {ui("site.legal.print")}
-              </Button>
-            </div>
-          )}
+          {/* Every legal text can be saved as a pdf, so the five look the same (B4 3, nalopen na V.18). */}
+          <div className="print:hidden">
+            <Button variant="secondary" icon={<Printer className="size-4" aria-hidden="true" />} onClick={() => window.print()}>
+              {ui("site.legal.print")}
+            </Button>
+          </div>
         </div>
         <div className={headings ? "grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-14" : ""}>
           <div className="min-w-0">

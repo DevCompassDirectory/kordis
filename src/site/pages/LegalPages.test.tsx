@@ -39,42 +39,28 @@ const banned = [
 ];
 
 describe("the legal pages (V.16)", () => {
-  it.each(legalPages)(
-    "$route shows its version and the day it applies from",
-    ({ route, document }) => {
-      const { container } = renderPage(route);
-      expect(
-        container.querySelector(`[data-legal="${document}"]`),
-      ).not.toBeNull();
-      const facts =
-        container.querySelector("[data-article-facts]")?.textContent ?? "";
-      expect(facts).toContain(`Versie ${legalDocuments[document].version}`);
-      expect(facts).toMatch(/Geldt vanaf \d{2}-\d{2}-\d{4}/);
-    },
-  );
+  it.each(legalPages)("$route shows its version and the day it applies from", ({ route, document }) => {
+    const { container } = renderPage(route);
+    expect(container.querySelector(`[data-legal="${document}"]`)).not.toBeNull();
+    const facts = container.querySelector("[data-article-facts]")?.textContent ?? "";
+    expect(facts).toContain(`Versie ${legalDocuments[document].version}`);
+    expect(facts).toMatch(/Geldt vanaf \d{2}-\d{2}-\d{4}/);
+  });
 
-  it.each(legalPages)(
-    "$route fills in every detail and has no spot left open, no banned word and no dash",
-    ({ route }) => {
-      const { container } = renderPage(route);
-      const words = (
-        container.querySelector("article")?.textContent ?? ""
-      ).toLowerCase();
-      expect(words).not.toContain("{{");
-      expect(words).not.toMatch(/\[[^\]]*\]/);
-      for (const word of banned) expect(words).not.toContain(word);
-      expect(words).not.toMatch(/[–—]/);
-    },
-  );
+  it.each(legalPages)("$route fills in every detail and has no spot left open, no banned word and no dash", ({ route }) => {
+    const { container } = renderPage(route);
+    const words = (container.querySelector("article")?.textContent ?? "").toLowerCase();
+    expect(words).not.toContain("{{");
+    expect(words).not.toMatch(/\[[^\]]*\]/);
+    for (const word of banned) expect(words).not.toContain(word);
+    expect(words).not.toMatch(/[–—]/);
+  });
 
-  it("gives Voorwaarden, Privacy, Verwerkersovereenkomst and Cookies In het kort, and Op deze pagina", () => {
-    for (const route of ["terms", "privacy", "dpa", "cookies"] as const) {
+  it("gives all five In het kort, and Op deze pagina", () => {
+    for (const route of ["terms", "privacy", "imprint", "dpa", "cookies"] as const) {
       const { container, unmount } = renderPage(route);
       expect(container.querySelector("[data-summary]"), route).not.toBeNull();
-      expect(
-        container.querySelector("[data-article-toc]"),
-        route,
-      ).not.toBeNull();
+      expect(container.querySelector("[data-article-toc]"), route).not.toBeNull();
       unmount();
     }
   });
@@ -99,15 +85,26 @@ describe("the legal pages (V.16)", () => {
     expect(container.querySelector("[data-legal-pilot]")).not.toBeNull();
   });
 
-  it("lets the processing agreement be saved as a pdf, and only that one", () => {
+  it("lets every legal text be saved as a pdf", () => {
     const print = vi.fn();
     vi.stubGlobal("print", print);
-    const { unmount } = renderPage("dpa");
-    screen.getByRole("button", { name: "Bewaar als pdf" }).click();
-    expect(print).toHaveBeenCalledOnce();
-    unmount();
-    renderPage("privacy");
-    expect(screen.queryByRole("button", { name: "Bewaar als pdf" })).toBeNull();
+    for (const route of ["terms", "privacy", "imprint", "dpa", "cookies"] as const) {
+      const { unmount } = renderPage(route);
+      screen.getByRole("button", { name: "Bewaar als pdf" }).click();
+      unmount();
+    }
+    expect(print).toHaveBeenCalledTimes(5);
+  });
+
+  it("numbers the headings of every legal text", () => {
+    for (const route of ["terms", "privacy", "imprint", "dpa", "cookies"] as const) {
+      const { container, unmount } = renderPage(route);
+      const headings = [...container.querySelectorAll("article h2")].map((h) => h.textContent ?? "").filter((t) => t !== "In het kort");
+      expect(headings.length, route).toBeGreaterThan(0);
+      // An annex is called Bijlage and stands after the numbered parts.
+      for (const heading of headings) expect(heading, route).toMatch(/^(\d+\. |Bijlage)/);
+      unmount();
+    }
   });
 
   it("lists on Cookies what the site keeps today: the theme and the place on a page", () => {

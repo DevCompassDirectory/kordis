@@ -6,6 +6,7 @@ import { formatDay } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { href } from "~/core/routing/paths";
 import { cx, focusRing } from "~/core/ui";
+import { pageWrap } from "~/site/blocks/Section";
 import { ArticleHeader } from "~/site/blocks/ArticleHeader";
 import { ArticleSources } from "~/site/blocks/ArticleSources";
 import { ProseParts } from "~/site/blocks/Prose";
@@ -81,7 +82,7 @@ export default function BlogPostPage() {
   if (!entry) {
     return (
       <SiteFrame page="blog-not-found">
-        <div className="mx-auto max-w-[1120px] px-5 py-20 md:px-8">
+        <div className={cx(pageWrap, "py-20")}>
           <h1 className={h1}>{text("site.post.notFound.title")}</h1>
           <p className="m-0 mt-5 text-[17px]">
             <Link to={href("blog")}>{text("site.post.notFound.link")}</Link>
@@ -113,11 +114,7 @@ export default function BlogPostPage() {
 
   return (
     <SiteFrame page={guide ? "blog-explainer" : "blog-post"}>
-      <article
-        data-blog-entry={entry.slug}
-        data-kind={entry.kind}
-        className="mx-auto flex max-w-[1120px] flex-col gap-10 px-5 pt-11 pb-20 md:px-8 md:pt-16"
-      >
+      <article data-blog-entry={entry.slug} data-kind={entry.kind} className={cx(pageWrap, "flex flex-col gap-10 pt-11 pb-20 md:pt-16")}>
         {guide ? (
           <StaleNotice kind="learn" since={entry.meta.lastCheckedAt} staleAtBuild={staleAtBuild(entry)} />
         ) : (

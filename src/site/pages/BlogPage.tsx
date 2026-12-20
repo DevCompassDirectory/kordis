@@ -4,7 +4,7 @@ import { useSearchParams } from "react-router";
 import { useText } from "~/core/i18n/useText";
 import { cx, Field, focusRing, TextInput } from "~/core/ui";
 import { ArticleCard } from "~/site/blocks/reading/ArticleCard";
-import { Section } from "~/site/blocks/Section";
+import { pageWrap, Section } from "~/site/blocks/Section";
 import {
   type Category,
   cardFacts,
@@ -97,7 +97,7 @@ export default function BlogPage() {
   return (
     <SiteFrame page="blog">
       <Section layout="hero" title={text("site.blog.title")} lead={text("site.blog.lead")} />
-      <div className="mx-auto grid max-w-[1120px] grid-cols-[minmax(0,1fr)] gap-8 px-5 pb-20 md:px-8 lg:grid-cols-[256px_minmax(0,1fr)] lg:gap-12">
+      <div className={cx(pageWrap, "grid grid-cols-[minmax(0,1fr)] gap-8 pb-20 lg:grid-cols-[256px_minmax(0,1fr)] lg:gap-12")}>
         <aside
           data-blog-sidebar=""
           aria-label={text("site.blog.filters")}

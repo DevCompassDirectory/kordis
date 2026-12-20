@@ -84,9 +84,18 @@ const backgrounds: Record<SectionBackground, string> = {
   sunken: "border-y border-border-subtle bg-surface-sunken",
 };
 
-const wrap = "mx-auto max-w-[1120px] px-6";
+/** The width of the site and its side room, the same as the header and the footer. Every page uses it. */
+export const pageWrap = "mx-auto max-w-[1120px] px-6";
+const wrap = pageWrap;
 
-function Head({ layout, eyebrow, title, lead, actions, titleHidden }: Pick<SectionProps, "layout" | "eyebrow" | "title" | "lead" | "actions" | "titleHidden">) {
+function Head({
+  layout,
+  eyebrow,
+  title,
+  lead,
+  actions,
+  titleHidden,
+}: Pick<SectionProps, "layout" | "eyebrow" | "title" | "lead" | "actions" | "titleHidden">) {
   const ink = layout === "band";
   const Heading = layout === "hero" ? "h1" : "h2";
   if (titleHidden) return <Heading className="sr-only">{title}</Heading>;
@@ -94,9 +103,7 @@ function Head({ layout, eyebrow, title, lead, actions, titleHidden }: Pick<Secti
     <>
       {eyebrow && <p className={cx(kicker, ink && "text-ink-accent")}>{eyebrow}</p>}
       <Heading className={cx(layout === "hero" ? h1 : h2, ink && "text-ink-text")}>{title}</Heading>
-      {lead && (
-        <div className={cx(leadText, layout === "hero" && "mt-[22px] max-w-[33em] text-[19px]", ink && "text-ink-muted")}>{lead}</div>
-      )}
+      {lead && <div className={cx(leadText, layout === "hero" && "mt-[22px] max-w-[33em] text-[19px]", ink && "text-ink-muted")}>{lead}</div>}
       {actions && <div className="mt-[30px] flex flex-wrap gap-3">{actions}</div>}
     </>
   );
@@ -148,7 +155,10 @@ export function Section(props: SectionProps) {
             {props.badge && <div className="mt-4">{props.badge}</div>}
           </div>
           {media && (
-            <div data-hero-media="" className={cx("min-w-0 md:col-start-2 md:row-span-2 md:row-start-1", props.mediaLast && "order-last md:order-none")}>
+            <div
+              data-hero-media=""
+              className={cx("min-w-0 md:col-start-2 md:row-span-2 md:row-start-1", props.mediaLast && "order-last md:order-none")}
+            >
               {media}
             </div>
           )}
@@ -166,7 +176,13 @@ export function Section(props: SectionProps) {
     case "spotlight":
       inner = (
         <div className={wrap}>
-          <div className={cx("grid gap-9 md:gap-14", props.align === "start" ? "items-start" : "items-center", Boolean(media) && "md:grid-cols-[1.02fr_1fr]")}>
+          <div
+            className={cx(
+              "grid gap-9 md:gap-14",
+              props.align === "start" ? "items-start" : "items-center",
+              Boolean(media) && "md:grid-cols-[1.02fr_1fr]",
+            )}
+          >
             <div className={cx("min-w-0", layout === "split-reverse" && "md:order-2", props.align === "start" && "md:sticky md:top-28")}>
               <Head {...props} />
               {children}

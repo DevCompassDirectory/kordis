@@ -37,7 +37,7 @@ Uit de voettekst, en uit het vinkje bij het maken van een bedrijfsaccount of bij
 | Na het einde | teruggeven of verwijderen. Sluit aan op gratis lezen en exporteren na opzeggen |
 | Controle | hoe een bedrijf kan nagaan dat wij ons eraan houden |
 
-4. **Een knop om de tekst als pdf te bewaren**, met versie en datum.
+4. **Een knop om de tekst als pdf te bewaren**, met versie en datum. Sinds het nalopen na V.18 staat deze knop op alle vijf juridische pagina's (ARCHITECTUUR 3.34).
 
 ## 5. Standen
 
