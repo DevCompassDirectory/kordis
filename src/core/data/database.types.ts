@@ -2273,8 +2273,9 @@ export type Database = {
           source: string
           unsubscribed_at: string | null
           updated_at: string
+          newsletter_state: string | null
         }
-        ComputedFields: never
+        ComputedFields: "newsletter_state"
         Insert: {
           confirmed_at?: string | null
           confirmed_ip?: unknown
@@ -4190,6 +4191,14 @@ export type Database = {
         }
         Returns: undefined
       }
+      admin_newsletter: {
+        Args: { p_before?: string; p_search?: string; p_state: string }
+        Returns: Json
+      }
+      admin_newsletter_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       admin_pilot_invite: {
         Args: { p_actor: string; p_email: string; p_token_hash: string }
         Returns: Record<string, unknown>
@@ -4442,6 +4451,15 @@ export type Database = {
       }
       newsletter_confirm: {
         Args: { p_ip: unknown; p_token_hash: string }
+        Returns: string
+      }
+      newsletter_state: {
+        Args: {
+          s: Omit<
+            Database["public"]["Tables"]["newsletter_subscriptions"]["Row"],
+            Database["public"]["Tables"]["newsletter_subscriptions"]["ComputedFields"]
+          >
+        }
         Returns: string
       }
       newsletter_subscribe: {

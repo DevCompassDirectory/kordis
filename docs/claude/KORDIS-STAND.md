@@ -52,7 +52,8 @@ Dit document zegt waar we staan, wat er is besloten en wat de volgende stappen z
 | B.5 | verplaatst op 20-12: Soorten certificaten (T3) komt direct na 1.2, en Meldingen over regels en bronnen (T2) als B.6 direct na 2.13 (ARCHITECTUUR 3.50). MB gaat verder met B.7 |
 | B.7 tot B.10 | in het BOUWPLAN gezet op 20-12: Fouten, Nieuwsbrief, Beheerders en Instellingen in het beheer (ARCHITECTUUR 3.51) |
 | B.7 | gebouwd op 20-12: Fouten in de app (T6) op `/beheer/fouten`, met zoeken op het kenmerk, de laatste fouten en de fouten die het vaakst voorkomen. Migratie 0025 met `admin_errors`. De controle: met het kenmerk uit I1 is de fout te vinden, en geen rij noemt een persoon (N61, N62). 788 tests (ARCHITECTUUR 3.52) |
-| Volgende | B.8: Nieuwsbrief (T7) |
+| B.8 | gebouwd op 20-12: Nieuwsbrief (T7) op `/beheer/nieuwsbrief`, met de drie cijfers, de drie standen en zoeken. Migratie 0026: lezen voor de beheerder, en een afgemeld of nooit bevestigd adres gaat na dertig dagen weg. Privacy pilot 0.6. De controle: een afgemeld adres staat niet bij de ingeschrevenen, en het beheer kan niemand inschrijven (N63, N64, N65) (ARCHITECTUUR 3.53) |
+| Volgende | B.9: Beheerders (T8) |
 
 ## 1. Waar we staan
 

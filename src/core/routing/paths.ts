@@ -114,6 +114,7 @@ export const paths = {
   admin: { path: "/beheer", page: "T1", kind: "app" },
   adminVisits: { path: "/beheer/bezoek", page: "T4", kind: "app" },
   adminErrors: { path: "/beheer/fouten", page: "T6", kind: "app" },
+  adminNewsletter: { path: "/beheer/nieuwsbrief", page: "T7", kind: "app" },
   adminPosts: { path: "/beheer/berichten", page: "T5", kind: "app" },
   adminPostNew: { path: "/beheer/berichten/nieuw", page: "T5", kind: "app" },
   adminPost: { path: "/beheer/berichten/:folder/:slug", page: "T5", kind: "app" },

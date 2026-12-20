@@ -762,6 +762,29 @@ Bij stap B.7:
 | `admin.errors.period` | Periode |
 | `admin.errors.device.mobile` | Telefoon |
 | `admin.errors.device.desktop` | Computer |
+
+Bij stap B.8:
+
+| Sleutel | Tekst |
+|---|---|
+| `admin.nav.newsletter` | Nieuwsbrief |
+| `admin.newsletter.title` | Nieuwsbrief |
+| `admin.newsletter.intro` | Wie de nieuwsbrief wil ontvangen. Een afgemeld of nooit bevestigd adres gaat na dertig dagen weg. |
+| `admin.newsletter.state.subscribed` | Ingeschreven |
+| `admin.newsletter.state.pending` | Wacht op bevestiging |
+| `admin.newsletter.state.unsubscribed` | Afgemeld |
+| `admin.newsletter.search` | Adres |
+| `admin.newsletter.search.hint` | Een adres of een deel ervan. |
+| `admin.newsletter.search.button` | Zoeken |
+| `admin.newsletter.empty` | Hier staat nog niemand. |
+| `admin.newsletter.notFound` | Geen adres gevonden. |
+| `admin.newsletter.more` | Meer |
+| `admin.newsletter.source.blog` | via Backstage |
+| `admin.newsletter.source.post` | via een artikel |
+| `admin.newsletter.source.account` | via het account |
+| `admin.newsletter.at.subscribed` | Bevestigd op {date} |
+| `admin.newsletter.at.pending` | Aangevraagd op {date} |
+| `admin.newsletter.at.unsubscribed` | Afgemeld op {date} |
 | `admin.posts.preview.invalid` | Het voorbeeld verschijnt als de kop klopt. |
 | `admin.posts.save` | Opslaan |
 | `admin.posts.saved` | Opgeslagen. Het bericht staat binnen enkele minuten live. |

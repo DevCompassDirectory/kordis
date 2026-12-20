@@ -51,6 +51,7 @@ export default [
     route(routePath("admin"), "modules/admin/pages/AdminHomePage.tsx"),
     route(routePath("adminVisits"), "modules/admin/pages/AdminVisitsPage.tsx"),
     route(routePath("adminErrors"), "modules/admin/pages/AdminErrorsPage.tsx"),
+    route(routePath("adminNewsletter"), "modules/admin/pages/AdminNewsletterPage.tsx"),
     route(routePath("adminPosts"), "modules/admin/pages/AdminPostsPage.tsx"),
     route(routePath("adminPostNew"), "modules/admin/pages/AdminPostPage.tsx", { id: "adminPostNew" }),
     route(routePath("adminPost"), "modules/admin/pages/AdminPostPage.tsx", { id: "adminPost" }),

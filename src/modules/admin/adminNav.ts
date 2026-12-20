@@ -2,17 +2,18 @@
 import type { TextKey } from "~/core/i18n/resources";
 
 /** The pages of the admin without a parameter in their path. More come with B.2 to B.5. */
-export type AdminRoute = "admin" | "adminVisits" | "adminPosts" | "adminErrors";
+export type AdminRoute = "admin" | "adminVisits" | "adminPosts" | "adminErrors" | "adminNewsletter";
 
 export interface AdminNavItem {
   route: AdminRoute;
   labelKey: TextKey;
-  icon: "overview" | "visits" | "posts" | "errors";
+  icon: "overview" | "visits" | "posts" | "errors" | "newsletter";
 }
 
 export const adminNavigation: AdminNavItem[] = [
   { route: "admin", labelKey: "admin.nav.overview", icon: "overview" },
   { route: "adminVisits", labelKey: "admin.nav.visits", icon: "visits" },
   { route: "adminPosts", labelKey: "admin.nav.posts", icon: "posts" },
+  { route: "adminNewsletter", labelKey: "admin.nav.newsletter", icon: "newsletter" },
   { route: "adminErrors", labelKey: "admin.nav.errors", icon: "errors" },
 ];

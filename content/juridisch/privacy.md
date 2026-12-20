@@ -1,6 +1,6 @@
 ---
 title: Privacyverklaring
-version: pilot 0.5
+version: pilot 0.6
 effectiveFrom: 2026-12-20
 ---
 
@@ -51,7 +51,7 @@ Legt een bedrijf in {{handelsnaam}} iets vast over de mensen die het inhuurt, zo
 | Account en paspoort | tot je je account verwijdert |
 | Vastgelegde dossiers en getekende documenten | zolang het account van de opdrachtgever bestaat. Wat er daarna gebeurt, legt een jurist vast voordat er voor {{handelsnaam}} betaald wordt |
 | Een vraag via Contact of een aanmelding voor de pilot | een jaar |
-| Nieuwsbrief | tot je je afmeldt |
+| Nieuwsbrief | tot je je afmeldt. Daarna halen we je adres binnen dertig dagen weg. Bevestig je je aanmelding niet, dan halen we het na dertig dagen weg |
 | Bezoek aan de site | dertien maanden |
 | Uitnodigingen | negentig dagen nadat ze zijn gebruikt, ingetrokken of verlopen |
 | Fouten in de app | negentig dagen |

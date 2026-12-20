@@ -272,7 +272,7 @@ select test.svc($$update app_settings set value = '12' where key = 'fast_route_m
 select test.ok('D32 de termijn van de snelle route komt uit de instellingen', fast_route_blockers(test.id('bk1')) = '{}');
 select test.svc($$update app_settings set value = '6' where key = 'fast_route_max_gap_months'$$);
 select test.as('E');
-select test.ok('D33 iedereen leest de instellingen, niemand wijzigt ze', (select count(*) from app_settings) = 16 and test.affected($$update app_settings set value = '1'$$) = 0);
+select test.ok('D33 iedereen leest de instellingen, niemand wijzigt ze', (select count(*) from app_settings) = 18 and test.affected($$update app_settings set value = '1'$$) = 0);
 select test.ok('D34 de reactietermijn is nooit later dan de dag voor de klus', default_response_deadline(current_date + 2) = (current_date + 2)::timestamptz and default_response_deadline(current_date + 60) > now() + interval '4 days' and default_response_deadline(current_date + 60) < now() + interval '6 days');
 
 -- ------------------------------------------------------------------ F. het dossier met twee rollen
@@ -1010,6 +1010,49 @@ select test.ok('N62 geen rij noemt een persoon, en zonder de code of als klant k
     = array['browser','device','message','occurred_at','reference','release','route','stack']
   and not exists (select 1 from err_l1, err_f7 where (err_l1.j::text || err_f7.j::text) ~ '("user|"email"|"name"|"org|@)')
   and (select j from err_bad) is null and (select j from err_no) is null and (select j from err_other) is null);
+-- B.8: an unsubscribed address is not on the list, the admin subscribes nobody, and old rows go.
+delete from access_tokens where purpose like 'newsletter%';
+delete from newsletter_subscriptions;
+select test.svc($$insert into newsletter_subscriptions (email, source, requested_at, confirmed_at, unsubscribed_at) values
+  ('lid@test.nl', 'blog', now() - interval '5 days', now() - interval '5 days', null),
+  ('ander.lid@test.nl', 'post', now() - interval '3 days', now() - interval '3 days', null),
+  ('wacht@test.nl', 'blog', now() - interval '2 days', null, null),
+  ('weg@test.nl', 'account', now() - interval '20 days', now() - interval '20 days', now() - interval '1 day'),
+  ('lang.weg@test.nl', 'blog', now() - interval '90 days', now() - interval '90 days', now() - interval '31 days'),
+  ('nooit@test.nl', 'blog', now() - interval '31 days', null, null)$$);
+select test.svc($$insert into access_tokens (purpose, token_hash, subject_id, email, expires_at)
+  select 'newsletter_confirm', 'hash-b8-' || email, id, email, now() - interval '1 day' from newsletter_subscriptions where email = 'nooit@test.nl'$$);
+select test.as('O');
+select set_config('request.jwt.claim.aal', 'aal2', false);
+set role authenticated;
+create temp table nl_sub as select admin_newsletter('subscribed') j;
+create temp table nl_pen as select admin_newsletter('pending') j;
+create temp table nl_off as select admin_newsletter('unsubscribed') j;
+create temp table nl_find as select admin_newsletter('subscribed', null, ' ANDER ') j;
+create temp table nl_count as select admin_newsletter_counts() j;
+create temp table nl_write as select
+  test.throws($$insert into newsletter_subscriptions (email) values ('nieuw@test.nl')$$)
+  and test.affected($$update newsletter_subscriptions set confirmed_at = now()$$) = 0
+  and test.affected($$delete from newsletter_subscriptions$$) = 0
+  and test.throws($$select newsletter_subscribe('nieuw@test.nl', 'blog', 'hash-b8-x')$$) ok;
+reset role;
+select set_config('request.jwt.claim.aal', '', false);
+set role authenticated;
+create temp table nl_no as select admin_newsletter('subscribed') j, admin_newsletter_counts() c;
+reset role;
+select test.ok('N63 een afgemeld adres staat niet bij de ingeschrevenen, en elk tabblad klopt',
+  (select array_agg(r->>'email' order by r->>'email') = array['ander.lid@test.nl', 'lid@test.nl'] from nl_sub, jsonb_array_elements(nl_sub.j->'rows') r)
+  and (select jsonb_array_length(j->'rows') = 2 from nl_pen)
+  and (select array_agg(r->>'email' order by r->>'email') = array['lang.weg@test.nl', 'weg@test.nl'] from nl_off, jsonb_array_elements(nl_off.j->'rows') r)
+  and (select jsonb_array_length(j->'rows') = 1 and j->'rows'->0->>'email' = 'ander.lid@test.nl' from nl_find)
+  and (select (j->>'subscribed')::int = 2 and (j->>'pending')::int = 2 and (j->>'unsubscribed')::int = 2 from nl_count));
+select test.ok('N64 het beheer kan niemand inschrijven, en zonder de code komt er niets',
+  (select ok from nl_write) and (select j is null and c is null from nl_no)
+  and (select count(*) = 6 from newsletter_subscriptions));
+select test.svc($$select purge_expired()$$);
+select test.ok('N65 een afgemeld of nooit bevestigd adres gaat na dertig dagen weg, met zijn tokens',
+  (select array_agg(email order by email) = array['ander.lid@test.nl', 'lid@test.nl', 'wacht@test.nl', 'weg@test.nl'] from newsletter_subscriptions)
+  and not exists (select 1 from access_tokens where token_hash = 'hash-b8-nooit@test.nl'));
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

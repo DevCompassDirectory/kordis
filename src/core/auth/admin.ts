@@ -217,6 +217,35 @@ export async function fetchFrequentErrors(days: VisitPeriod): Promise<FrequentEr
   return (await errorsRpc({ p_block: "frequent", p_days: days })) as FrequentError[];
 }
 
+/** Nieuwsbrief (T7, ARCHITECTUUR 3.53): read only, nobody is subscribed from the admin. */
+export type NewsletterState = "subscribed" | "pending" | "unsubscribed";
+export interface Subscription {
+  email: string;
+  source: "blog" | "post" | "account";
+  requested_at: string;
+  confirmed_at: string | null;
+  unsubscribed_at: string | null;
+  at: string;
+}
+
+export async function fetchSubscriptions(state: NewsletterState, before?: string, search?: string): Promise<{ rows: Subscription[]; more: boolean }> {
+  const { data, error } = await client().rpc("admin_newsletter", {
+    p_state: state,
+    ...(before ? { p_before: before } : {}),
+    ...(search ? { p_search: search } : {}),
+  });
+  if (error) throw error;
+  if (data === null) throw new Error("no answer");
+  return data as unknown as { rows: Subscription[]; more: boolean };
+}
+
+export async function fetchSubscriptionCounts(): Promise<Record<NewsletterState, number>> {
+  const { data, error } = await client().rpc("admin_newsletter_counts");
+  if (error) throw error;
+  if (data === null) throw new Error("no answer");
+  return data as unknown as Record<NewsletterState, number>;
+}
+
 /** The articles of Backstage and Uitleg, through save-post (T5, ARCHITECTUUR 3.49). */
 export type PostFolder = "blog" | "uitleg";
 export interface PostSummary {

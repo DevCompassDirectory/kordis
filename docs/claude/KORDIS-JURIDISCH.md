@@ -96,7 +96,7 @@ Legt een bedrijf in Kordis iets vast over de mensen die het inhuurt, zoals de an
 | Account en paspoort | tot je je account verwijdert |
 | Vastgelegde dossiers en getekende documenten | [termijn, door de jurist vast te stellen] |
 | Een aanmelding via Contact | [voorstel: een jaar] |
-| Nieuwsbrief | tot je je afmeldt |
+| Nieuwsbrief | tot je je afmeldt. Daarna halen we je adres binnen dertig dagen weg. Bevestig je je aanmelding niet, dan halen we het na dertig dagen weg (pilot 0.6, ARCHITECTUUR 3.53) |
 | Bezoek aan de site | [de termijn die bij Matomo is ingesteld] |
 
 ### 5. Wie er verder bij komt

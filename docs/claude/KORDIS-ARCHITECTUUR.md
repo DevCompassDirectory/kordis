@@ -937,3 +937,15 @@ Besloten door Pascal op 20-12: pagina's van dezelfde soort zien er hetzelfde uit
 | Tonen | een melding en de regels uit de code staan als gewone tekst, nooit als link of HTML. De regels uit de code klappen open onder Waar in de code |
 | Alleen lezen | geen fout afhandelen of weggooien. Na negentig dagen gaat een rij vanzelf weg. `supabase/admin/fouten.sql` blijft |
 | Teksten | 21 sleutels `admin.errors.*` en `admin.nav.errors` in TEKSTEN-APP-M0 8a |
+
+### 3.53 Bij stap B.8
+
+| Onderwerp | Besluit |
+|---|---|
+| Waar | T7 Nieuwsbrief op `/beheer/nieuwsbrief`, in het menu van het beheer tussen Berichten en Fouten, met het icoon van een envelop |
+| Lezen | `admin_newsletter(p_state, p_before, p_search)` en `admin_newsletter_counts()` in migratie 0026, alleen voor de beheerder met de code. Drie standen uit `newsletter_state()`: ingeschreven, wacht op bevestiging, afgemeld. 50 per keer met Meer, de nieuwste eerst op het moment van die stand. Zoeken op een deel van het adres |
+| Alleen lezen | het beheer schrijft niets in `newsletter_subscriptions` en roept geen functie aan die inschrijft. Versturen komt er niet bij. Databasetests N63 en N64 |
+| Bewaren | besloten door Pascal op 20-12. Een afgemeld adres gaat dertig dagen na het afmelden weg, een nooit bevestigd adres dertig dagen na de aanvraag, met zijn tokens. Via `purge_expired()`, met de instellingen `retention_days_newsletter_unsubscribed` en `retention_days_newsletter_unconfirmed`. Databasetest N65 |
+| De privacyverklaring | versie pilot 0.6: bij Nieuwsbrief staat dat een adres binnen dertig dagen na het afmelden weggaat, en na dertig dagen als het nooit bevestigd is. `register-account` en `enable-hiring` zijn opnieuw in het project gezet, zodat ze die versie vastleggen |
+| Teksten | 18 sleutels `admin.newsletter.*` en `admin.nav.newsletter` in TEKSTEN-APP-M0 8a |
+| T6 | de knop Zoeken staat nu naast het veld, op dezelfde hoogte |

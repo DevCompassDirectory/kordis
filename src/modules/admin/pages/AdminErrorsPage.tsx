@@ -32,13 +32,13 @@ export default function AdminErrorsPage() {
     <div data-page="admin-errors">
       <PageShell title={text("admin.errors.title")} subtitle={text("admin.errors.intro")} primaryAction={null} width="wide">
         <div className="flex flex-col gap-4">
-          <form role="search" onSubmit={search} className="flex flex-wrap items-end gap-3">
+          <form role="search" onSubmit={search} className="flex flex-wrap items-start gap-3">
             <div className="w-full max-w-[280px]">
               <Field label={text("admin.errors.search")} hint={text("admin.errors.search.hint")}>
                 <TextInput name="reference" value={typed} onChange={setTyped} />
               </Field>
             </div>
-            <div className="flex gap-2 pb-6">
+            <div className="flex gap-2 pt-[26px]">
               <Button type="submit" variant="secondary">
                 {text("admin.errors.search.button")}
               </Button>
