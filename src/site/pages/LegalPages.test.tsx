@@ -107,11 +107,13 @@ describe("the legal pages (V.16)", () => {
     }
   });
 
-  it("lists on Cookies what the site keeps today: the theme and the place on a page", () => {
+  it("lists on Cookies what the site keeps: the theme and the place on a page, and four rows for logging in", () => {
     const { container } = renderPage("cookies");
-    const rows = container.querySelectorAll("tbody tr");
-    expect(rows).toHaveLength(2);
-    expect(rows[0]?.textContent).toContain("licht of donker");
-    expect(rows[1]?.textContent).toContain("tabblad");
+    const rows = [...container.querySelectorAll("tbody tr")].map((row) => row.textContent ?? "");
+    expect(rows).toHaveLength(6);
+    expect(rows[0]).toContain("licht of donker");
+    expect(rows[1]).toContain("tabblad");
+    expect(rows.slice(2, 5).every((row) => row.includes("Als je inlogt"))).toBe(true);
+    expect(rows[5]).toContain("Als je een link aanvraagt");
   });
 });

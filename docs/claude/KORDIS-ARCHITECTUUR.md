@@ -718,3 +718,21 @@ Besloten door Pascal op 20-12: pagina's van dezelfde soort zien er hetzelfde uit
 | I3 | De tekst zegt dat het laatste mogelijk niet is opgeslagen. "Wat je had ingevuld is bewaard" komt pas als automatisch bewaren dat weet (M2). Probeer het opnieuw laadt de pagina opnieuw |
 | Teksten | de vijftien sleutels `system.*` uit TEKSTEN-APP-M0 8, in de nieuwe naamruimte `system`. Geen nieuwe teksten |
 
+### 3.38 Bij stap 0.4
+
+| Onderwerp | Besluit |
+|---|---|
+| De mails over een account | Een Send Email Hook: de functie `auth-email`. Supabase roept hem aan in plaats van zelf te mailen; hij stuurt met Brevo onze teksten en schrijft in `mail_log`. Alleen een aanroep met de handtekening van Supabase telt (`_shared/webhook.ts`, Standard Webhooks, ten hoogste vijf minuten oud). Een soort mail die nog niet gebouwd is, wordt geweigerd, zodat Supabase nooit zijn eigen tekst stuurt. Stap 0.5 voegt het bevestigen van een adres toe. Aanzetten doet Pascal (ACTIES-PASCAL 0) |
+| De link voor een nieuw wachtwoord | `/wachtwoord-herstellen?token_hash=...`, gecontroleerd met `verifyOtp`. Werkt ook als de mail op een ander apparaat wordt geopend, anders dan de standaard van Supabase (PKCE). De link wijst altijd naar een adres uit `SITE_ORIGINS`. Het token gaat meteen uit de adresbalk |
+| Na het opslaan | `updateUser`, daarna `signOut` voor de andere sessies. De melding dat het wachtwoord is gewijzigd komt via de hook (`password_changed_notification`), als Pascal die melding in Supabase aanzet. De bevestiging `auth.reset.done` geeft de pagina door aan het startpunt; `AppFrame` toont hem vanaf 0.6 |
+| Terug naar waar je was | `core/auth/returnTo.ts`: het pad staat in `sessionStorage` onder `kordis-return`, nooit in de link. Alleen een pad van de app of van een linkpagina telt; `//`, een ander domein, een pagina van de site of van het inloggen niet. Het pad wordt pas vergeten als iemand op weg is |
+| Het startpunt | E1 voor een bedrijf, F1 voor een zzp'er. Tot F1 gebouwd is, start een zzp'er ook op E1 (`passportBuilt` in `core/auth/signIn.ts`) |
+| Een melding voor alles | `invalid_credentials` van Supabase geldt voor een onbekend adres en voor een fout wachtwoord: een tekst, `auth.login.wrong` (de controle in `auth.test.tsx`, en op het project nagekeken met een onbekend adres). Wachtwoord vergeten toont altijd dezelfde bevestiging |
+| Te veel pogingen | Supabase zegt niet hoe lang. Inloggen: 5 minuten, de duur van de begrenzing in Supabase. Een link vragen: 1 minuut. Beide staan op een plek, in `core/auth/signIn.ts` |
+| Het wachtwoord | `PasswordField` in `core/ui`: een veld, tonen en verbergen, de kenmerken voor een wachtwoordbeheerder (`username`, `current-password`, `new-password`). Bij C6 een aanwijzing: te kort, makkelijk te raden of sterk genoeg. Minstens twaalf tekens, gelijk aan Supabase. Staat er een fout, dan zwijgt de aanwijzing |
+| `AuthFrame` | `core/layout/AuthFrame.tsx`: het woordmerk, een smalle kaart in het midden, de link terug naar de site. Geen menu en geen telling. Het woordmerk staat nu in `core/ui`, zodat site en app het delen |
+| Inloggen in de kop | De kop van de site heeft Inloggen, breed naast de schakelaar en op een telefoon in het menu. Het account van wie is ingelogd komt erbij met de app |
+| Teksten per deel | De naamruimte `auth` laadt met de pagina's van groep C (`core/i18n/auth.ts`); de typen kennen hem vanaf het begin. `check-build` faalt als zijn teksten in een bestand van de site staan |
+| Cookies | versie pilot 0.4, met vier rijen voor het inloggen: de sessie, de onderneming (die blijft na uitloggen, zodat de laatst gekozen opent, C1 4), de pagina waar je heen wilde, en de controle van een aanvraag die Supabase even bewaart |
+| Teksten | `auth.login.expired` en `auth.frame.back` erbij in TEKSTEN-APP-M0 |
+

@@ -177,7 +177,7 @@ Deze mails komen altijd, ook als iemand mail voor een groep heeft uitgezet.
 
 ## 9. Na te lopen
 
-1. **De mails van Supabase zelf** (bevestigen, wachtwoord herstellen, e-mailadres wijzigen) moeten we in Supabase vervangen door deze teksten. Dat doen we bij stap 0.4 en 0.5.
+1. **De mails van Supabase zelf** (bevestigen, wachtwoord herstellen, e-mailadres wijzigen) gaan via de functie `auth-email`, met deze teksten (ARCHITECTUUR 3.38). Wachtwoord herstellen en gewijzigd zijn er sinds 0.4; bevestigen komt bij 0.5.
 2. **De geldigheid van de herstellink** (een uur) moet gelijk zijn aan de instelling.
 3. **De mail aan het einde van de pilot** (`mail.deadline.pilot`): wanneer hij gaat, staat nog niet vast. Voorstel: dertig dagen en zeven dagen ervoor.
 4. **Het afzenderadres** en het antwoordadres kiezen we bij de maildienst.

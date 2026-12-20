@@ -119,6 +119,16 @@
       "subject": "",
       "body": "Je krijgt deze mail omdat je je hebt aangemeld. Afmelden kan met een klik.",
       "button": "Afmelden"
+    },
+    "auth.reset": {
+      "subject": "Kies een nieuw wachtwoord",
+      "body": "Je hebt gevraagd om een nieuw wachtwoord. De link is een uur geldig. Vroeg je hier niet om, dan hoef je niets te doen. Je wachtwoord blijft dan zoals het is.",
+      "button": "Nieuw wachtwoord kiezen"
+    },
+    "auth.passwordChanged": {
+      "subject": "Je wachtwoord is gewijzigd",
+      "body": "Het wachtwoord van je account is zojuist gewijzigd. Op andere apparaten ben je uitgelogd. Deed je dit niet zelf, kies dan meteen een nieuw wachtwoord en neem contact met ons op.",
+      "button": "Nieuw wachtwoord kiezen"
     }
   },
   "shared": {

@@ -1,3 +1,4 @@
+import type authTexts from "./locales/nl/auth.json";
 import common from "./locales/nl/common.json";
 import dossier from "./locales/nl/dossier.json";
 import question from "./locales/nl/question.json";
@@ -10,7 +11,15 @@ import terms from "./locales/nl/terms.json";
 // A new file goes here as well: `npm run texts` fails when one is missing.
 export const resources = { common, dossier, question, site, status, system, terms } as const;
 
-type Resources = typeof resources;
+/**
+ * The namespaces that load per part (ARCHITECTUUR 3.2): their texts come with the pages that use
+ * them, never in the bundle of the site. The types know them from the start.
+ */
+export interface LazyResources {
+  auth: typeof authTexts;
+}
+
+type Resources = typeof resources & LazyResources;
 export type Namespace = keyof Resources & string;
 
 type PluralSuffix = "zero" | "one" | "two" | "few" | "many" | "other";

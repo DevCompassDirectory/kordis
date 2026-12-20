@@ -40,7 +40,7 @@ export function pickActiveParty(memberships: Membership[], remembered: string | 
 
 // The remembered choice, as a small store, so a switch shows at once everywhere.
 const listeners = new Set<() => void>();
-function readRemembered(): string | null {
+export function readRemembered(): string | null {
   try {
     return typeof window === "undefined" ? null : window.localStorage.getItem(storageKey);
   } catch {

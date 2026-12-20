@@ -1,10 +1,20 @@
 # Wat Pascal zelf nog moet doen
 
-**Bijgewerkt:** 20-12-2026, bij stap V.13
+**Bijgewerkt:** 20-12-2026, bij stap 0.4
 
 Dit zijn de stappen die Claude Code niet kan of mag doen: wat geld kost, een account, een sleutel, of een keuze die bij Pascal ligt. Is een stap gedaan, zeg het dan in de sessie. Claude Code controleert hem en haalt hem hier weg.
 
 ---
+
+## 0. Inloggen instellen in Supabase (stap 0.4)
+
+Alles in het project `kordis`, bij Authentication. Zeg in de sessie wat gedaan is; Claude Code kijkt het na.
+
+1. **Nu: zelf aanmelden uitzetten.** Ga naar Sign In / Providers en zet Allow new users to sign up uit. Nu kan iedereen met de publieke sleutel een account maken. Zo iemand ziet niets, maar het hoort uit (ARCHITECTUUR 3.4).
+2. **Het wachtwoord.** Bij Sign In / Providers, Email: minimum password length 12. Email OTP expiration 3600 seconden, zodat de link een uur geldig is, zoals de mail zegt.
+3. **De adressen.** Bij URL Configuration: Site URL `https://kordis-iota.vercel.app`. Bij Redirect URLs: `https://kordis-iota.vercel.app/**`, `http://localhost:5173/**` en het adres van de voorbeelden van Vercel met `/**`. Later ook het eigen domein.
+4. **Een testaccount voor de controle van 0.4.** Bij Users, Add user, Create new user: het adres `test-04@kordis-proef.invalid`, een wachtwoord dat je zelf kiest en niet deelt, en Auto Confirm User aan. Zeg het in de sessie: Claude Code probeert dan een fout wachtwoord en haalt het account daarna weg.
+5. **De mails, pas na deel 1 (het domein en Brevo).** Bij Hooks: Add hook, Send Email hook, type HTTPS, URL `https://drdiccddawqszctkfmnc.supabase.co/functions/v1/auth-email`. Laat Supabase een geheim maken en zet dat bij Edge Functions, Secrets, als `SEND_EMAIL_HOOK_SECRET`. Zet ook de melding aan als een wachtwoord is gewijzigd (bij Emails, de meldingen over beveiliging). Daarna gaan de mails voor een nieuw wachtwoord met onze teksten via Brevo.
 
 ## 1. De mail laten werken (nodig om V.9 af te ronden)
 

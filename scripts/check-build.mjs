@@ -108,7 +108,10 @@ for (const file of pages) {
 }
 for (const src of loaded) {
   const path = join(out, src);
-  if (existsSync(path) && signsIn.test(readFileSync(path, "utf8"))) fail(`${src}: de code van het inloggen zit in een bestand van de site`);
+  const code = existsSync(path) ? readFileSync(path, "utf8") : "";
+  if (signsIn.test(code)) fail(`${src}: de code van het inloggen zit in een bestand van de site`);
+  // The texts of logging in load per part (ARCHITECTUUR 3.38): never in a file of the site.
+  if (code.includes("Stuur de link") || code.includes("Bezig met inloggen")) fail(`${src}: de teksten van het inloggen zitten in een bestand van de site`);
 }
 if (loaded.size === 0) fail("geen enkel script gevonden in de vooraf gebouwde pagina's");
 

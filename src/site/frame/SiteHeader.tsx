@@ -1,13 +1,13 @@
 import { useId, useRef, useState } from "react";
 import { NavLink as RouterLink, useLocation } from "react-router";
 import { useText } from "~/core/i18n/useText";
-import { cx, focusRing } from "~/core/ui";
+import { href } from "~/core/routing/paths";
+import { cx, focusRing, Wordmark } from "~/core/ui";
 import { FeaturesMenu, featureMenuLinks } from "./FeaturesMenu";
 import { MenuLink, MenuButton, linkClass, useDismiss } from "./menuParts";
 import { type NavGroup, isGroup, siteNavigation } from "./navigation";
 import { PrimaryCta } from "./PrimaryCta";
 import { ThemeSwitch } from "./ThemeSwitch";
-import { Wordmark } from "./Wordmark";
 
 function GroupMenu({ group }: { group: NavGroup }) {
   const text = useText();
@@ -55,7 +55,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-10 print:hidden border-b border-border-subtle bg-[color-mix(in_srgb,var(--surface)_88%,transparent)] backdrop-blur-[10px]">
       <div ref={panel} className="mx-auto max-w-[1120px] px-6">
         <div className="flex h-16 items-center gap-7">
-          <Wordmark />
+          <Wordmark to={href("home")} />
           <nav aria-label={text("site.nav.label")} className="ml-auto hidden items-center gap-[22px] lg:flex">
             {items.map((item) =>
               isGroup(item) ? (
@@ -70,6 +70,9 @@ export function SiteHeader() {
             )}
           </nav>
           <div className="ml-auto flex items-center gap-3 lg:ml-0">
+            <RouterLink to={href("login")} className={cx(linkClass, "hidden lg:inline")}>
+              {text("site.nav.login")}
+            </RouterLink>
             <ThemeSwitch />
             <button
               type="button"
@@ -119,6 +122,9 @@ export function SiteHeader() {
               ),
             )}
           </ul>
+          <RouterLink to={href("login")} className={cx(linkClass, "mt-2 block px-2 py-2 text-[16px]")}>
+            {text("site.nav.login")}
+          </RouterLink>
           <div className="mt-3 sm:hidden">
             <PrimaryCta placement="menu" />
           </div>

@@ -53,3 +53,7 @@ export type { Toast } from "./useToast";
 export { BlockBoundary } from "./BlockBoundary";
 export type { BlockBoundaryProps } from "./BlockBoundary";
 export { OfflineBar, useOnline } from "./OfflineBar";
+export { PasswordField, minPasswordLength, passwordStrength } from "./PasswordField";
+export type { PasswordFieldProps } from "./PasswordField";
+export { Wordmark } from "./Wordmark";
+export type { WordmarkProps } from "./Wordmark";

@@ -28,6 +28,9 @@ export default [
   ),
   route(routePath("linkNewsletterConfirm"), "site/pages/NewsletterConfirmPage.tsx"),
   route(routePath("linkNewsletterUnsubscribe"), "site/pages/NewsletterUnsubscribePage.tsx"),
+  route(routePath("login"), "modules/auth/pages/LoginPage.tsx"),
+  route(routePath("forgotPassword"), "modules/auth/pages/ForgotPasswordPage.tsx"),
+  route(routePath("resetPassword"), "modules/auth/pages/ResetPasswordPage.tsx"),
   route(routePath("start"), "modules/start/pages/StartPage.tsx"),
   // The files for search engines and readers: routes without a page (ARCHITECTUUR 3.33).
   route(files.sitemap.slice(1), "site/files/sitemap.ts"),

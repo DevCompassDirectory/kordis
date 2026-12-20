@@ -179,6 +179,8 @@ De minimale lengte van twaalf tekens is ons voorstel. Hij moet gelijk zijn aan d
 | `auth.login.wrong` | Het e-mailadres of het wachtwoord klopt niet. |
 | `auth.login.tooMany` | Te veel pogingen. Probeer het over {minutes} minuten opnieuw. |
 | `auth.login.fromLink` | Log in, dan ga je terug naar de link die je opende. |
+| `auth.login.expired` | Je bent uitgelogd. Log opnieuw in, dan ga je terug naar waar je was. |
+| `auth.frame.back` | Naar de site van Kordis |
 
 ---
 
