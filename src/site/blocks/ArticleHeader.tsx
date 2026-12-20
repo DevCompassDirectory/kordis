@@ -11,15 +11,25 @@ export type ArticleHeaderProps =
       readingMinutes: number;
       version: string;
       lastCheckedAt: string;
-      /** The group, already a text, with the place it links to. */
-      group: { label: string; href: string };
-      learnHref: string;
+      /** The category, already a text, with the place it links to, for the breadcrumb Backstage › Uitleg. */
+      category?: { label: string; href: string };
+      blogHref?: string;
     }
-  | { kind: "post"; title: string; description?: string; date: string; author: string; readingMinutes: number }
+  | {
+      kind: "post";
+      title: string;
+      description?: string;
+      date: string;
+      author: string;
+      readingMinutes: number;
+      /** The category, already a text, with the place it links to, for the breadcrumb Backstage › category. */
+      category?: { label: string; href: string };
+      blogHref?: string;
+    }
   | { kind: "legal"; title: string; version: string; effectiveFrom: string };
 
 /**
- * The head of an article (COMPONENTS 7.3). Leren: the group as a breadcrumb, the reading time, the
+ * The head of an article (COMPONENTS 7.3). An explanation in Backstage: Backstage › Uitleg as a breadcrumb, the reading time, the
  * version and the day it was checked (A17 3). Blog: the date, the writer and the reading time
  * (A22-A23 3). Legal: the version and from when it applies.
  */
@@ -30,22 +40,39 @@ export function ArticleHeader(props: ArticleHeaderProps) {
       ? [
           text("site.article.readingMinutes", { count: props.readingMinutes }),
           text("site.article.version", { version: props.version }),
-          text("site.article.checked", { date: formatDay(props.lastCheckedAt) }),
+          text("site.article.checked", {
+            date: formatDay(props.lastCheckedAt),
+          }),
         ]
       : props.kind === "post"
-        ? [formatDay(props.date), text("site.article.by", { author: props.author }), text("site.article.readingMinutes", { count: props.readingMinutes })]
-        : [text("site.article.version", { version: props.version }), text("site.article.effective", { date: formatDay(props.effectiveFrom) })];
+        ? [
+            formatDay(props.date),
+            text("site.article.by", { author: props.author }),
+            text("site.article.readingMinutes", {
+              count: props.readingMinutes,
+            }),
+          ]
+        : [
+            text("site.article.version", { version: props.version }),
+            text("site.article.effective", {
+              date: formatDay(props.effectiveFrom),
+            }),
+          ];
+  const crumbs =
+    props.kind !== "legal" && props.category && props.blogHref
+      ? { root: { label: text("site.blog.title"), href: props.blogHref }, leaf: props.category }
+      : null;
   return (
     <header data-article-header={props.kind} className="flex max-w-[68ch] flex-col">
-      {props.kind === "learn" && (
+      {crumbs && (
         <nav aria-label={text("site.article.breadcrumb")} className="mb-4">
           <ol className="m-0 flex list-none flex-wrap items-center gap-1.5 p-0 text-[14px] leading-5 text-text-muted">
             <li>
-              <Link to={props.learnHref}>{text("site.article.learn")}</Link>
+              <Link to={crumbs.root.href}>{crumbs.root.label}</Link>
             </li>
             <li aria-hidden="true">›</li>
             <li>
-              <Link to={props.group.href}>{props.group.label}</Link>
+              <Link to={crumbs.leaf.href}>{crumbs.leaf.label}</Link>
             </li>
           </ol>
         </nav>

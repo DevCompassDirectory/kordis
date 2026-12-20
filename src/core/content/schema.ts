@@ -1,35 +1,55 @@
 import { z } from "zod";
-import { contentExamples, learnGroups, type ContentKind } from "./types";
+import { contentExamples, postCategories, type ContentKind } from "./types";
 
 // The head of a Markdown file per kind (ARCHITECTUUR 3.26). A file that does not match stops the build,
 // so an article in Leren without a source or without the day it was checked never goes live (A16 8).
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "een dag als 2026-12-19");
 const text = z.string().trim().min(1, "ontbreekt");
+const sitePath = z.string().regex(/^\/[a-z0-9/-]*$/, "een link of een pad op de site");
+const source = z.object({
+  name: text,
+  url: z.union([z.url({ protocol: /^https$/ }), sitePath]),
+  consultedAt: day,
+});
 
 export const learnSchema = z.object({
   title: text,
   description: text,
-  group: z.enum(learnGroups),
   version: text,
   lastCheckedAt: day,
-  sources: z
-    .array(z.object({ name: text, url: z.union([z.url({ protocol: /^https$/ }), z.string().regex(/^\/[a-z0-9/-]*$/, "een link of een pad op de site")]), consultedAt: day }))
-    .min(1, "minstens een bron"),
+  sources: z.array(source).min(1, "minstens een bron"),
   related: z.array(text).max(3).default([]),
   example: z.enum(contentExamples).optional(),
-  featured: z.boolean().default(false),
 });
 
-export const postSchema = z.object({
-  title: text,
-  description: text,
-  date: day,
-  author: text,
-  category: text,
-  aboutRules: z.boolean().default(false),
-  learn: text.optional(),
-});
+export const postSchema = z
+  .object({
+    title: text,
+    description: text,
+    date: day,
+    author: text,
+    category: z.enum(postCategories),
+    aboutRules: z.boolean().default(false),
+    sources: z.array(source).default([]),
+    learn: text.optional(),
+    learnPage: sitePath.optional(),
+  })
+  .superRefine((post, context) => {
+    // A post about rules has a source for its claims and points to the explanation in Leren (A22-A23 3).
+    if (post.aboutRules && post.sources.length === 0)
+      context.addIssue({
+        code: "custom",
+        path: ["sources"],
+        message: "minstens een bron bij een bericht over regels",
+      });
+    if (post.aboutRules && !post.learn)
+      context.addIssue({
+        code: "custom",
+        path: ["learn"],
+        message: "een artikel in Leren bij een bericht over regels",
+      });
+  });
 
 export const legalSchema = z.object({
   title: text,
@@ -37,4 +57,8 @@ export const legalSchema = z.object({
   effectiveFrom: day,
 });
 
-export const schemas = { learn: learnSchema, post: postSchema, legal: legalSchema } satisfies Record<ContentKind, z.ZodType>;
+export const schemas = {
+  learn: learnSchema,
+  post: postSchema,
+  legal: legalSchema,
+} satisfies Record<ContentKind, z.ZodType>;

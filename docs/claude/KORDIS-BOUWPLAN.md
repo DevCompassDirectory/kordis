@@ -179,7 +179,7 @@ Vooraf nodig: het ontwerp van de site in DESIGN, en de teksten in TEKSTEN.
 | V.11 | Veelgestelde vragen | A9 | |
 | V.12 | Lezen: `Prose`, de kop van een artikel, Markdown | | een artikel zonder bron of controledatum bouwt niet |
 | V.13 | Leren, met de vijf artikelen | A16, A17 | |
-| V.14 | Het blog | A22, A23 | een categorie zonder berichten staat er niet |
+| V.14 | Het blog. Leren is erin opgegaan (ARCHITECTUUR 3.28) | A22, A23 | een categorie zonder berichten staat er niet |
 | V.15 | De nieuwsbrief | `subscribe-newsletter`, `confirm-newsletter`, `unsubscribe-newsletter` | zonder bevestiging komt er geen adres op de lijst |
 | V.16 | De juridische pagina's | B1 tot en met B5 | elke tekst toont zijn versie |
 | V.17 | De toestemmingsmelding en Matomo | `ConsentBanner`, `ConsentSettings` | het script laadt niet zonder ja, en nooit in de app |

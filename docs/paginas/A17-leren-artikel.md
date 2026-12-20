@@ -1,10 +1,12 @@
 # A17 Leren, artikel
 
+**Opgegaan in Backstage op 20-12.** Een uitleg staat nu op `/blog/:slug`, met de opbouw die hieronder staat; `/leren/:slug` verwijst door. Het kruimelpad is Backstage › Uitleg.
+
 | | |
 |---|---|
 | Route | `/leren/:slug` |
 | Voor wie | iemand met een vraag, vaak rechtstreeks uit een zoekmachine of uit de app |
-| Fase | V. Gebouwd op 20-12 in stap V.13, wacht op nakijken |
+| Fase | V. Gebouwd op 20-12 in stap V.13. Bij V.14 opgegaan in Backstage (A22-A23, ARCHITECTUUR 3.28) |
 | Flows | SI-4 |
 
 ## 1. Functie

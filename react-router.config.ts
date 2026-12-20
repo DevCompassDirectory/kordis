@@ -10,6 +10,6 @@ export default {
   // The articles of Leren are built in advance too, one page per file in content/leren (ARCHITECTUUR 3.27).
   prerender: ({ getStaticPaths }) => [
     ...getStaticPaths().filter(isPrerenderedPath),
-    ...contentSlugs("leren").map((slug) => href("learnArticle", { slug })),
+    ...[...contentSlugs("uitleg"), ...contentSlugs("blog")].map((slug) => href("blogPost", { slug })),
   ],
 } satisfies Config;

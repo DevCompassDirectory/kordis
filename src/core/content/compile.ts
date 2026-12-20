@@ -6,8 +6,8 @@ import type { CompiledContent, ContentKind, ContentPart, TocEntry } from "./type
 // Turns a Markdown file into its head as data, its HTML and its reading time. Runs only while
 // building, from the Vite plugin in scripts/contentPlugin.ts (ARCHITECTUUR 3.26).
 
-/** The folder says the kind: content/leren, content/blog or content/juridisch. */
-const folders: Record<string, ContentKind> = { leren: "learn", blog: "post", juridisch: "legal" };
+/** The folder says the kind: content/uitleg, content/blog or content/juridisch. Uitleg and blog are both Backstage (ARCHITECTUUR 3.28). */
+const folders: Record<string, ContentKind> = { uitleg: "learn", blog: "post", juridisch: "legal" };
 
 const WORDS_PER_MINUTE = 200;
 
@@ -112,11 +112,11 @@ function readingMinutes(body: string): number {
   return Math.max(1, Math.ceil(words / WORDS_PER_MINUTE));
 }
 
-/** The kind and slug from the path, such as content/leren/gezichtspunten.md. */
+/** The kind and slug from the path, such as content/uitleg/gezichtspunten.md. */
 export function kindOf(file: string): { kind: ContentKind; slug: string } {
   const match = /([^/\\]+)[/\\]([^/\\]+)\.md$/.exec(file);
   const kind = match && folders[match[1]!];
-  if (!match || !kind) throw new Error("staat niet in een map leren, blog of juridisch");
+  if (!match || !kind) throw new Error("staat niet in een map uitleg, blog of juridisch");
   return { kind, slug: match[2]! };
 }
 

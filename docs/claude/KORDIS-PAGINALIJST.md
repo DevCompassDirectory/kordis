@@ -62,8 +62,8 @@ De letters M en O zijn overgeslagen: M0 tot en met M4 zijn al de bouwfases, en d
 | A13 | Met een eigen ploeg (voor wie zelf inhuurt) | `/eigen-ploeg` | MASTERPLAN 4.7, gewijzigd 19-12 |
 | A14 | Voor crew-leveranciers | `/voor-crew-leveranciers` | Voorstel |
 | A15 | Voor organisatoren | `/voor-organisatoren` | Voorstel |
-| A16 | Leren, overzicht | `/leren` | PAGES |
-| A17 | Leren, artikel | `/leren/:slug` | PAGES |
+| A16 | Leren, overzicht. Opgegaan in A22, `/leren` verwijst door | `/leren` | PAGES |
+| A17 | Leren, artikel. Opgegaan in A23, staat op `/blog/:slug` | `/leren/:slug` | PAGES |
 | A18 | Functies: Accreditatie | `/functies/accreditatie` | Besluit 17-12 |
 | A19 | Functies: Ticketing | `/functies/ticketing` | Besluit 17-12 |
 | A20 | Functies: Verhuur en offertes | `/functies/verhuur` | Besluit 17-12 |

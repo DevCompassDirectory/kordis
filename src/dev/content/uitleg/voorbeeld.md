@@ -1,7 +1,6 @@
 ---
 title: Een voorbeeldartikel
 description: Zo ziet een artikel in Leren eruit. Alleen op de pagina voor de ontwikkeling.
-group: rules
 version: "voorbeeld"
 lastCheckedAt: 2026-01-05
 sources:

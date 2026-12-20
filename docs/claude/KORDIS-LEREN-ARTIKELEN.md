@@ -1,6 +1,6 @@
 # KORDIS, de eerste vijf artikelen voor Leren
 
-**Versie:** 1.1 | **Datum:** 20-12-2026 | **Status:** gebouwd in stap V.13. De bron is nu `content/leren/`. Wat hieronder staat is de opzet van 19-12; de verschillen met de bestanden staan in hoofdstuk 6
+**Versie:** 1.1 | **Datum:** 20-12-2026 | **Status:** gebouwd in stap V.13. De bron is nu `content/uitleg/`, in Backstage op `/blog/<adres>` (ARCHITECTUUR 3.28). Wat hieronder staat is de opzet van 19-12; de verschillen met de bestanden staan in hoofdstuk 6
 
 De vijf artikelen waarmee Leren live gaat, zoals besloten op 19-12. Elk artikel volgt de opbouw van `paginas/A17-leren-artikel.md`: het antwoord in het kort, de tekst, wat niet vaststaat, hoe het in Kordis werkt, de bronnen met de datum waarop wij ze raadpleegden, en verwante artikelen.
 

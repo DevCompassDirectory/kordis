@@ -1,7 +1,6 @@
 ---
 title: Het rechtsvermoeden
 description: Vanaf 31 december 2026 kan een zzp'er met een laag uurtarief zich beroepen op het vermoeden dat hij een arbeidsovereenkomst heeft. Wat het is en wat het niet is.
-group: rules
 version: "1.0"
 lastCheckedAt: 2026-12-20
 example: terms-headline

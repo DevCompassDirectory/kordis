@@ -9,7 +9,7 @@ export function buildDay(): string {
 }
 
 /** The slugs of a folder in content/, for the pages built in advance. */
-export function contentSlugs(folder: "leren" | "blog" | "juridisch"): string[] {
+export function contentSlugs(folder: "uitleg" | "blog" | "juridisch"): string[] {
   try {
     return readdirSync(new URL(`../content/${folder}`, import.meta.url)).filter((file) => file.endsWith(".md")).map((file) => file.slice(0, -3));
   } catch {

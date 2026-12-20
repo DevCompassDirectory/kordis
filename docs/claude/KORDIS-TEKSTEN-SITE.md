@@ -42,7 +42,6 @@ Elke tekst heeft een sleutel. De sleutel is de plek in het vertaalbestand: `site
 | `site.nav.features.all.body` | Wat er is, waar we aan werken en wat er nog komt. |
 | `site.nav.features.module` | Naar {name} |
 | `site.nav.pricing` | Prijzen |
-| `site.nav.learn` | Leren |
 | `site.nav.blog` | Backstage |
 | `site.nav.faq` | Veelgestelde vragen |
 | `site.nav.contact` | Contact |
@@ -755,60 +754,59 @@ De kop van een artikel, een bericht en een juridische tekst, de twee aparte blok
 | `site.article.by` | Door {author} |
 | `site.article.effective` | Geldt vanaf {date} |
 | `site.article.breadcrumb` | Kruimelpad |
-| `site.article.learn` | Leren |
 | `site.article.open.title` | Wat niet vaststaat |
 | `site.article.kordis.title` | Zo werkt dit in Kordis |
 | `site.article.sources.title` | Bronnen |
 | `site.article.sources.consulted` | Geraadpleegd op {date} |
 | `site.article.stale.learn` | Dit artikel is langer dan een half jaar geleden nagekeken. We kijken het opnieuw na. |
 | `site.article.stale.post` | Dit bericht is ouder dan een half jaar. De regels kunnen sindsdien zijn veranderd. |
-| `site.article.stale.post.link` | Lees de uitleg in Leren |
+| `site.article.stale.post.link` | Lees de uitleg |
 
-## 14. Leren (A16, A17)
+## 14. Backstage (A16, A17, A22, A23)
 
-Het overzicht en de vaste teksten van een artikel. De artikelen zelf staan in `content/leren/`, zie KORDIS-LEREN-ARTIKELEN. `site.article.summary` is het label van het blok In het kort. Op het overzicht staat links een vaste zijbalk met de onderwerpen en de filters, bij een artikel rechts een vaste zijbalk met Op deze pagina en Over dit artikel (ARCHITECTUUR 3.27). Een groep zonder artikelen staat er niet.
+Backstage is de ene plek voor de uitleg en de berichten (ARCHITECTUUR 3.28). Leren is erin opgegaan. De uitleg staat in `content/uitleg/` (zie KORDIS-LEREN-ARTIKELEN), de berichten in `content/blog/` (zie KORDIS-BLOG-BERICHTEN). Op het overzicht staat links een vaste zijbalk met zoeken en de categorieën, Uitleg eerst. Een categorie zonder artikelen staat er niet. Bij een artikel staat rechts een vaste zijbalk met Op deze pagina en Over dit artikel of Over dit bericht. `site.article.summary` is het label van het blok In het kort. `site.post.guide` staat boven een verwijzing naar de uitleg, `site.post.more` boven een verwijzing naar een pagina van de site.
 
 | Sleutel | Tekst |
 |---|---|
-| `site.learn.title` | Leren |
-| `site.learn.lead` | Uitleg over werken met zzp'ers: de regels, het dossier en werken in het buitenland. Bij elk artikel staat de bron. |
-| `site.learn.search.label` | Zoek in Leren |
-| `site.learn.search.empty` | Er is niets gevonden voor {query}. |
-| `site.learn.missing` | Mis je iets? |
-| `site.learn.missing.link` | Stel je vraag via Contact. |
-| `site.learn.disclaimer` | Leren is uitleg en geen advies. |
-| `site.learn.group.rules` | De regels |
-| `site.learn.group.dossier` | Het dossier |
-| `site.learn.group.terms` | Afspraken |
-| `site.learn.group.foreign` | Buitenland |
-| `site.learn.group.chains` | Ketens |
-| `site.learn.group.certificates` | Certificaten |
-| `site.learn.notFound.title` | Dit artikel bestaat niet |
-| `site.learn.notFound.link` | Naar het overzicht van Leren |
+| `site.blog.title` | Backstage |
+| `site.blog.lead` | Uitleg over werken met zzp'ers, nieuws uit de sector en wat er nieuw is in Kordis. Bij uitleg over de regels staat altijd de bron. |
+| `site.blog.description` | Backstage van Kordis: uitleg over werken met zzp'ers, de regels en nieuws uit de evenementensector. |
+| `site.blog.filters` | Filters |
+| `site.blog.search.label` | Zoek in Backstage |
+| `site.blog.search.empty` | Er is niets gevonden voor {query}. |
+| `site.blog.categories` | Categorieën |
+| `site.blog.categories.all` | Alle artikelen |
+| `site.blog.category.explainer` | Uitleg |
+| `site.blog.category.tips` | Handige tips |
+| `site.blog.category.government` | Overheid |
+| `site.blog.category.legislation` | Wetgeving |
+| `site.blog.category.practice` | Uit de praktijk |
+| `site.blog.category.new` | Nieuw in Kordis |
+| `site.blog.latest` | Nieuwste |
+| `site.blog.read` | Lees het artikel |
+| `site.blog.count_one` | {count} artikel |
+| `site.blog.count_other` | {count} artikelen |
+| `site.blog.reset` | Wis de filters |
 | `site.article.summary` | In het kort |
 | `site.article.related` | Verwante artikelen |
 | `site.article.disclaimer` | Dit is uitleg en geen advies. Voor je eigen situatie ga je naar een adviseur. |
-| `site.learn.filters` | Filters |
-| `site.learn.topics` | Onderwerpen |
-| `site.learn.topics.all` | Alle artikelen |
-| `site.learn.count_one` | {count} artikel |
-| `site.learn.count_other` | {count} artikelen |
-| `site.learn.sort.label` | Sorteren |
-| `site.learn.sort.checked` | Laatst nagekeken |
-| `site.learn.sort.title` | Op titel |
-| `site.learn.sort.short` | Kortste eerst |
-| `site.learn.reset` | Wis de filters |
-| `site.learn.featured` | Uitgelicht |
-| `site.learn.read` | Lees het artikel |
 | `site.article.toc` | Op deze pagina |
 | `site.article.sources.newTab` | opent in een nieuw tabblad |
 | `site.article.facts.title` | Over dit artikel |
-| `site.article.facts.topic` | Onderwerp |
 | `site.article.facts.version` | Versie |
 | `site.article.facts.checked` | Nagekeken |
 | `site.article.facts.reading` | Leestijd |
 | `site.article.facts.sources` | Bronnen |
 | `site.article.facts.sourcesCount_one` | {count} bron |
 | `site.article.facts.sourcesCount_other` | {count} bronnen |
+| `site.post.facts.title` | Over dit bericht |
+| `site.post.facts.date` | Geplaatst |
+| `site.post.facts.author` | Door |
+| `site.post.facts.category` | Categorie |
+| `site.post.guide` | Lees de uitleg |
+| `site.post.more` | Meer lezen |
+| `site.post.related` | Verwante artikelen |
+| `site.post.notFound.title` | Dit artikel bestaat niet |
+| `site.post.notFound.link` | Naar Backstage |
 
 *Volgend deel: de teksten van de app.*

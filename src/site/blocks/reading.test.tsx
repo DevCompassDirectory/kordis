@@ -2,18 +2,18 @@ import { render, screen, within } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
-import example from "~/dev/content/leren/voorbeeld.md";
+import example from "~/dev/content/uitleg/voorbeeld.md";
 import { renderUi } from "~/test/render";
 import { ArticleHeader } from "./ArticleHeader";
 import { ArticleSources } from "./ArticleSources";
 import { ProseParts } from "./Prose";
 import { StaleNotice } from "./StaleNotice";
 
-if (example.kind !== "learn") throw new Error("the example is an article in Leren");
+if (example.kind !== "learn") throw new Error("the example is an explanation");
 const { meta } = example;
 
 describe("ArticleHeader", () => {
-  it("shows the group as a breadcrumb, the reading time, the version and the day it was checked (A17 3)", () => {
+  it("shows Backstage › Uitleg as a breadcrumb, the reading time, the version and the day it was checked (A17 3)", () => {
     renderUi(
       <ArticleHeader
         kind="learn"
@@ -21,13 +21,13 @@ describe("ArticleHeader", () => {
         readingMinutes={1}
         version="2027.1"
         lastCheckedAt="2026-12-10"
-        group={{ label: "De regels", href: "/leren#regels" }}
-        learnHref="/leren"
+        category={{ label: "Uitleg", href: "/blog?categorie=uitleg" }}
+        blogHref="/blog"
       />,
     );
     const crumbs = screen.getByRole("navigation", { name: "Kruimelpad" });
-    expect(within(crumbs).getByRole("link", { name: "Leren" })).toHaveAttribute("href", "/leren");
-    expect(within(crumbs).getByRole("link", { name: "De regels" })).toHaveAttribute("href", "/leren#regels");
+    expect(within(crumbs).getByRole("link", { name: "Backstage" })).toHaveAttribute("href", "/blog");
+    expect(within(crumbs).getByRole("link", { name: "Uitleg" })).toHaveAttribute("href", "/blog?categorie=uitleg");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(meta.title);
     const facts = document.querySelector("[data-article-facts]")!.textContent;
     expect(facts).toContain("1 minuut lezen");
@@ -84,10 +84,10 @@ describe("StaleNotice", () => {
     expect(document.querySelector("[data-stale]")).toBeNull();
   });
 
-  it("points a post about rules to Leren", () => {
-    renderUi(<StaleNotice kind="post" since="2020-01-01" learnHref="/leren/gezichtspunten" />);
+  it("points a post about rules to the explanation", () => {
+    renderUi(<StaleNotice kind="post" since="2020-01-01" learnHref="/blog/gezichtspunten" />);
     expect(screen.getByText(/De regels kunnen sindsdien zijn veranderd/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Lees de uitleg in Leren" })).toHaveAttribute("href", "/leren/gezichtspunten");
+    expect(screen.getByRole("link", { name: "Lees de uitleg" })).toHaveAttribute("href", "/blog/gezichtspunten");
   });
 });
 

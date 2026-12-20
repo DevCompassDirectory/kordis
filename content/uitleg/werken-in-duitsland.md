@@ -1,7 +1,6 @@
 ---
 title: Werken in Duitsland
 description: Wie als zzp'er tijdelijk in Duitsland werkt, heeft een A1-verklaring nodig om in Nederland verzekerd te blijven. De voorwaarden, het aanvragen, en wat er in Duitsland verder geldt.
-group: foreign
 version: "1.1"
 lastCheckedAt: 2026-12-20
 example: foreign

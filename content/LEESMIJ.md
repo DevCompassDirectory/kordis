@@ -1,16 +1,17 @@
 # content
 
-De teksten van Leren, het blog en de juridische pagina's, als Markdown (ARCHITECTUUR 3.26). Elk bestand wordt bij het bouwen omgezet naar vaste HTML. Klopt de kop niet, dan bouwt de site niet, met de naam van het bestand en het veld dat ontbreekt.
+De teksten van Backstage (de uitleg en de berichten) en de juridische pagina's, als Markdown (ARCHITECTUUR 3.26 en 3.28). Elk bestand wordt bij het bouwen omgezet naar vaste HTML. Klopt de kop niet, dan bouwt de site niet, met de naam van het bestand en het veld dat ontbreekt.
 
-De map zegt de soort. De naam van het bestand is het adres: `content/leren/gezichtspunten.md` wordt `/leren/gezichtspunten`.
+De map zegt de soort. De naam van het bestand is het adres: `content/uitleg/gezichtspunten.md` en `content/blog/gezichtspunten.md` worden allebei `/blog/gezichtspunten`. Een adres mag daarom maar in een van de twee mappen staan, anders bouwt de site niet.
 
-## content/leren
+## content/uitleg
+
+Uitleg die we bijhouden, in Backstage de categorie Uitleg.
 
 ```yaml
 ---
 title: De gezichtspunten
 description: Een zin voor het overzicht en voor zoekmachines.
-group: rules            # rules, dossier, terms, foreign, chains of certificates
 version: "2027.1"
 lastCheckedAt: 2026-12-10
 sources:                # minstens een
@@ -23,15 +24,18 @@ related: [rechtsvermoeden]   # hooguit drie
 
 ## content/blog
 
+Berichten met een datum en een schrijver. `category` is tips, government, legislation, practice of new.
+
 ```yaml
 ---
 title: ...
 description: ...
 date: 2026-12-01
 author: Pascal Meers
-category: ...
+category: tips
 aboutRules: true        # na een half jaar een regel bovenaan
-learn: gezichtspunten   # het artikel in Leren waar het naar verwijst
+sources: [...]          # verplicht als aboutRules true is
+learn: gezichtspunten   # de uitleg waar het naar verwijst, verplicht als aboutRules true is
 ---
 ```
 
@@ -53,4 +57,4 @@ effectiveFrom: 2026-12-31
 - Een tabel schuift op een telefoon opzij.
 
 
-Bij Leren mag `featured: true`: dat artikel staat groot bovenaan het overzicht. Geef het aan een artikel tegelijk. Een kop `##` in de tekst komt in Op deze pagina; geef elke kop een eigen naam.
+Het nieuwste artikel staat groot bovenaan Backstage. Een kop `##` in de tekst komt in Op deze pagina; geef elke kop een eigen naam.

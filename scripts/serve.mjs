@@ -1,5 +1,5 @@
 // Serves the built site the way Vercel does (ARCHITECTUUR 3.14): a file or a prerendered page
-// if it exists, otherwise the fallback that loads the app, with the headers from vercel.json.
+// if it exists, otherwise the fallback that loads the app, with the redirects and headers from vercel.json.
 // Only for looking at a build locally.
 import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
@@ -32,6 +32,18 @@ function headersFor(urlPath) {
   return headers;
 }
 
+// The redirects from vercel.json. A source is an exact path, or ends in /:slug for one more part.
+function redirectFor(urlPath) {
+  for (const rule of config.redirects ?? []) {
+    if (rule.source.endsWith("/:slug")) {
+      const prefix = rule.source.slice(0, -":slug".length);
+      const rest = urlPath.startsWith(prefix) ? urlPath.slice(prefix.length).replace(/\/$/, "") : "";
+      if (rest && !rest.includes("/")) return rule.destination.replace(":slug", rest);
+    } else if (urlPath.replace(/\/$/, "") === rule.source) return rule.destination;
+  }
+  return null;
+}
+
 function resolve(urlPath) {
   const path = normalize(join(root, decodeURIComponent(urlPath)));
   if (path !== root && !path.startsWith(root + sep)) return null;
@@ -44,6 +56,11 @@ function resolve(urlPath) {
 
 createServer((req, res) => {
   const urlPath = new URL(req.url ?? "/", "http://localhost").pathname;
+  const target = redirectFor(urlPath);
+  if (target) {
+    res.writeHead(308, { location: target }).end();
+    return;
+  }
   const file = resolve(urlPath);
   if (!file || !existsSync(file)) {
     res.writeHead(404).end();

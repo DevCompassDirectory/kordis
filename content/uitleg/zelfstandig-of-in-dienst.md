@@ -1,12 +1,10 @@
 ---
 title: "Zelfstandig of in dienst: waar het om draait"
 description: Of iemand als zelfstandige of in dienst werkt, hangt af van alle feiten en omstandigheden samen. De negen gezichtspunten op een rij, en wanneer ze welke kant op wijzen.
-group: rules
 version: "1.1"
 lastCheckedAt: 2026-12-20
 example: outcomes
 related: [wat-een-dossier-is, rechtsvermoeden, twijfel]
-featured: true
 sources:
   - name: Belastingdienst, Toelichting Beoordeling arbeidsrelaties, beslis- en afwegingskader, uitgave april 2026 (pdf)
     url: https://download.belastingdienst.nl/belastingdienst/docs/afwegingskader_dienstbetrekking_lh6301z2pl.pdf

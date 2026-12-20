@@ -54,14 +54,18 @@ VITE_SUPABASE_URL=https://drdiccddawqszctkfmnc.supabase.co node scripts/test-sub
 4. **De nieuwe teksten van V.10 nalezen:** de afsluiting van Voor zzp'ers na de pilot ("Maak je paspoort aan"), en de gesplitste regels over een eigen ploeg en over de prijs bij Met een eigen ploeg (TEKSTEN-SITE 10 en 11).
 5. **De teksten van Veelgestelde vragen nalezen** (TEKSTEN-SITE 7), vooral de twee verbeteringen: "op of onder een wettelijke grens" en "Jullie tweeën", en de antwoorden na de pilot.
 6. **De teksten om te lezen nalezen** (TEKSTEN-SITE 13): de kop van een artikel, de twee blokken Wat niet vaststaat en Zo werkt dit in Kordis, en de regels voor een verouderd artikel of bericht.
-7. **De vijf artikelen van Leren lezen** voor ze live gaan, in `content/leren/` of met `npm run dev` op `/leren`. Wat bij het nakijken is veranderd, staat in KORDIS-LEREN-ARTIKELEN 7. De teksten van het overzicht staan in TEKSTEN-SITE 14.
+7. **De vijf artikelen met uitleg lezen**, in `content/uitleg/` of met `npm run dev` op `/blog?categorie=uitleg`. Wat bij het nakijken is veranderd, staat in KORDIS-LEREN-ARTIKELEN 7.
 8. **Een pdf bij een bron.** Vind ik bij het nakijken een pdf die ik niet kan openen, dan zet ik hem hier. Jij geeft de link, ik lees hem en verbeter het artikel. Nog open: de regeling met het bedrag van € 39 voor het rechtsvermoeden, in de Staatscourant (zoek op zoek.officielebekendmakingen.nl). De folder van de SVB over Duitsland is verwerkt.
+
+9. **De vier berichten van Backstage lezen** voor ze live gaan, in `content/blog/` of met `npm run dev` op `/blog`. Wat bij de bouw veranderde, staat in KORDIS-BLOG-BERICHTEN 7. De teksten van Backstage staan in TEKSTEN-SITE 14.
+10. **De Kamerbrief over de verzuimboetes.** Bericht 4, Wat er sinds 1 januari 2027 geldt bij een controle, gaat pas live als die brief is gelezen. Geef de link of de pdf.
+11. **De schrijver van de berichten:** nu staat er Pascal Meers. Zeg het als het Kordis moet zijn.
 
 ## 5. Juridisch
 
 1. **De verwerkersovereenkomsten** van Vercel en Brevo accepteren of downloaden, en nakijken waar zij gegevens bewaren. Die plaatsen komen in de privacyverklaring (JURIDISCH 6 en 7, bij stap V.16).
 2. **De bewaartermijn van `mail_log`:** ARCHITECTUUR 4 stelt negentig dagen voor. Die termijn komt in de privacyverklaring.
-3. **Het bedrag van het rechtsvermoeden:** het artikel in Leren noemt nu de € 36 uit de wet (Stb. 2026, 158) en de € 39 die de Rijksoverheid noemt vanaf 1 januari 2027, met de bronnen. Veelgestelde vragen noemt nog geen bedrag. Zeg of die vraag hetzelfde moet zeggen als het artikel.
+3. **Het bedrag van het rechtsvermoeden:** de uitleg over het rechtsvermoeden noemt nu de € 36 uit de wet (Stb. 2026, 158) en de € 39 die de Rijksoverheid noemt vanaf 1 januari 2027, met de bronnen. Veelgestelde vragen noemt nog geen bedrag. Zeg of die vraag hetzelfde moet zeggen als het artikel.
 
 ## 6. De laptop
 

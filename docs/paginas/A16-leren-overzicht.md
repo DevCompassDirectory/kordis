@@ -1,10 +1,12 @@
 # A16 Leren, overzicht
 
+**Vervallen op 20-12.** Leren is opgegaan in Backstage: het overzicht is A22, met de uitleg als categorie Uitleg. `/leren` verwijst door naar `/blog?categorie=uitleg`. Dit document blijft staan voor wat het zegt over de uitleg zelf.
+
 | | |
 |---|---|
 | Route | `/leren` |
 | Voor wie | een bezoeker die iets wil begrijpen over werken met zzp'ers, en een gebruiker die vanuit de app op een vraagteken klikte |
-| Fase | V. Gebouwd op 20-12 in stap V.13, wacht op nakijken |
+| Fase | V. Gebouwd op 20-12 in stap V.13. Bij V.14 opgegaan in Backstage (A22-A23, ARCHITECTUUR 3.28) |
 | Flows | SI-4 |
 
 ## 1. Functie

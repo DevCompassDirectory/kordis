@@ -4,12 +4,7 @@ import { routePath } from "./core/routing/paths";
 // The paths come from the register in core/routing/paths.ts. A page is added here when it is built.
 // /_dev/ui and /_dev/site exist only in `npm run dev` and is not in the register: it never reaches the build (ARCHITECTUUR 3.15).
 const devOnly =
-  process.env.NODE_ENV === "production"
-    ? []
-    : [
-        route("_dev/ui", "dev/UiCatalogPage.tsx"),
-        route("_dev/site", "dev/SiteCatalogPage.tsx"),
-      ];
+  process.env.NODE_ENV === "production" ? [] : [route("_dev/ui", "dev/UiCatalogPage.tsx"), route("_dev/site", "dev/SiteCatalogPage.tsx")];
 
 export default [
   index("site/pages/HomePage.tsx"),
@@ -18,8 +13,8 @@ export default [
   route(routePath("featuresPlanning"), "site/pages/PlanningPage.tsx"),
   route(routePath("pricing"), "site/pages/PricingPage.tsx"),
   route(routePath("faq"), "site/pages/FaqPage.tsx"),
-  route(routePath("learn"), "site/pages/LearnPage.tsx"),
-  route(routePath("learnArticle"), "site/pages/LearnArticlePage.tsx"),
+  route(routePath("blog"), "site/pages/BlogPage.tsx"),
+  route(routePath("blogPost"), "site/pages/BlogPostPage.tsx"),
   route(routePath("forCompanies"), "site/pages/CompaniesPage.tsx"),
   route(routePath("forWorkers"), "site/pages/WorkersPage.tsx"),
   route(routePath("ownCrew"), "site/pages/CrewPage.tsx"),

@@ -2,12 +2,22 @@
 
 export type ContentKind = "learn" | "post" | "legal";
 
-/** The groups of Leren (A16 3). Their names come at V.13. */
-export const learnGroups = ["rules", "dossier", "terms", "foreign", "chains", "certificates"] as const;
-export type LearnGroup = (typeof learnGroups)[number];
-
 /** The examples from the app that may stand in Zo werkt dit in Kordis (ARCHITECTUUR 3.27). */
-export const contentExamples = ["project-people", "person-steps", "outcomes", "terms", "terms-headline", "foreign", "required", "passport", "question"] as const;
+/** The categories of Backstage (A22-A23 2), in the order of the row. Leren is a way in, not a category. */
+export const postCategories = ["tips", "government", "legislation", "practice", "new"] as const;
+export type PostCategory = (typeof postCategories)[number];
+
+export const contentExamples = [
+  "project-people",
+  "person-steps",
+  "outcomes",
+  "terms",
+  "terms-headline",
+  "foreign",
+  "required",
+  "passport",
+  "question",
+] as const;
 export type ContentExample = (typeof contentExamples)[number];
 
 export interface LearnSource {
@@ -21,7 +31,6 @@ export interface LearnSource {
 export interface LearnMeta {
   title: string;
   description: string;
-  group: LearnGroup;
   version: string;
   /** The day the article was last checked against its sources. */
   lastCheckedAt: string;
@@ -29,8 +38,6 @@ export interface LearnMeta {
   related: string[];
   /** The example from the app in Zo werkt dit in Kordis. */
   example?: ContentExample;
-  /** The article that stands large at the top of Leren. */
-  featured: boolean;
 }
 
 export interface PostMeta {
@@ -38,11 +45,14 @@ export interface PostMeta {
   description: string;
   date: string;
   author: string;
-  category: string;
-  /** A post about rules gets the line about its age after half a year (A22-A23 3). */
+  category: PostCategory;
+  /** A post about rules gets the line about its age after half a year, and needs sources and Leren (A22-A23 3). */
   aboutRules: boolean;
+  sources: LearnSource[];
   /** The slug of the article in Leren it points to. */
   learn?: string;
+  /** A page of the site it points to instead, such as /functies/mensen-en-dossiers. */
+  learnPage?: string;
 }
 
 export interface LegalMeta {
@@ -69,7 +79,4 @@ interface Compiled<K extends ContentKind, M> {
   readingMinutes: number;
 }
 
-export type CompiledContent =
-  | Compiled<"learn", LearnMeta>
-  | Compiled<"post", PostMeta>
-  | Compiled<"legal", LegalMeta>;
+export type CompiledContent = Compiled<"learn", LearnMeta> | Compiled<"post", PostMeta> | Compiled<"legal", LegalMeta>;

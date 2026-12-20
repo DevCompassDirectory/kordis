@@ -30,8 +30,6 @@ export const paths = {
   forCompanies: { path: "/voor-bedrijven", page: "A11", kind: "site" },
   forWorkers: { path: "/voor-zzp", page: "A12", kind: "site" },
   ownCrew: { path: "/eigen-ploeg", page: "A13", kind: "site" },
-  learn: { path: "/leren", page: "A16", kind: "site" },
-  learnArticle: { path: "/leren/:slug", page: "A17", kind: "site" },
   blog: { path: "/blog", page: "A22", kind: "site" },
   blogPost: { path: "/blog/:slug", page: "A23", kind: "site" },
 

@@ -272,3 +272,16 @@ Het is een feit en geen waarschuwing. Kordis zegt niet dat een prijs te laag is 
 7. **De schrijver.** Bij elk bericht staat nu Pascal Meers. Zeg het als dat Kordis moet zijn.
 8. **Bericht 1 en 2 bevatten geen feiten over regels**, behalve dat er weer wordt gecontroleerd. Het voorbeeld in bericht 2 is verzonnen en zegt dat erbij.
 9. **De artikelen in Leren waar de berichten naar verwijzen**, bestaan nog niet.
+
+## 7. Bij de bouw (V.14, 20-12-2026)
+
+De berichten staan nu als bestanden in `content/blog/`. Die zijn de bron. Wat er bij de bouw veranderde:
+
+1. **Live:** bericht 1, 2, 3 en 5. Bericht 4 wacht tot de Kamerbrief over de verzuimboetes is gelezen (punt 6.4).
+2. **Leren is opgegaan in Backstage.** De vijf artikelen staan als categorie Uitleg naast de berichten. "Meer lezen in Leren" heet nu "Lees de uitleg". Bericht 2 heet `een-dossier-bij-een-opbouw`, want `wat-een-dossier-is` is het adres van de uitleg.
+3. **Bericht 1** (Nieuw in Kordis): "keurt niets" werd "geeft geen oordeel". Het verwijst naar Mensen en dossiers.
+4. **Bericht 2** (Uit de praktijk): de uitkomsten zoals DOSSIER 4.2: geen gezichtspunt is Zelfstandig, een of twee is Aandachtspunten, drie of meer is Twijfel. Het verwijst naar de uitleg Wat een dossier is.
+5. **Bericht 3** (Handige tips): bijgewerkt met de folder van de SVB: 2 jaar en onder voorwaarden tot 5, de voorwaarden voor een zelfstandige, en de op- en afbouw van beurzen in de meldplicht. Het Grensinfopunt en het UWV zijn weg, want de folder noemt ze niet. Het verwijst naar Werken in Duitsland.
+6. **Bericht 5** (Wetgeving): "Vanaf 31 december 2026", de € 36 uit de wet en de € 39 van de Rijksoverheid, met de wet, het besluit en de pagina van de Rijksoverheid als bron. Het voorbeeld van € 360 blijft. De zin over de Belastingdienst en de bronnen Salaris Vanmorgen en De Zaak zijn weg. Het verwijst naar Het rechtsvermoeden.
+7. **Punt 6.9 is af:** de uitleg bestaat.
+8. **Nog open:** 6.2 (wat meetelt in het uurtarief), 6.4 (de Kamerbrief), 6.6 (het woord van de sector) en 6.7 (de schrijver).

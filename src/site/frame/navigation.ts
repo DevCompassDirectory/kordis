@@ -1,7 +1,8 @@
 import { Building2, HardHat, type LucideIcon, Users } from "lucide-react";
 import type { TextKey } from "~/core/i18n/resources";
 import { href } from "~/core/routing/paths";
-import { BLOG_IN_MENU_FROM, blogPostCount } from "~/site/config";
+import { BLOG_IN_MENU_FROM } from "~/site/config";
+import { learnArticles, posts } from "~/site/content";
 
 export interface NavLink {
   key: TextKey;
@@ -23,7 +24,7 @@ export type NavItem = NavLink | NavGroup;
 export const isGroup = (item: NavItem): item is NavGroup => "children" in item;
 
 /** The links of the header, in the order of COMPONENTS 7.1. Inloggen comes with M0. */
-export function siteNavigation(posts = blogPostCount): NavItem[] {
+export function siteNavigation(postCount = posts.length + learnArticles.length): NavItem[] {
   return [
     { key: "site.nav.features", to: href("features"), menu: "features" },
     {
@@ -50,10 +51,7 @@ export function siteNavigation(posts = blogPostCount): NavItem[] {
       ],
     },
     { key: "site.nav.pricing", to: href("pricing") },
-    { key: "site.nav.learn", to: href("learn") },
-    ...(posts >= BLOG_IN_MENU_FROM
-      ? [{ key: "site.nav.blog" as const, to: href("blog") }]
-      : []),
+    ...(postCount >= BLOG_IN_MENU_FROM ? [{ key: "site.nav.blog" as const, to: href("blog") }] : []),
     { key: "site.nav.faq", to: href("faq") },
     { key: "site.nav.contact", to: href("contact") },
   ];

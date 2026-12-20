@@ -1,7 +1,6 @@
 ---
 title: Wat je kunt doen bij Twijfel
 description: De uitkomst van een dossier is Twijfel. Dat is geen verbod en geen oordeel. Welke wegen er zijn, en wat elke weg betekent.
-group: dossier
 version: "1.0"
 lastCheckedAt: 2026-12-20
 example: outcomes

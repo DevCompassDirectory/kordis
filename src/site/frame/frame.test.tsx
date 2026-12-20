@@ -65,7 +65,7 @@ describe("SiteFrame", () => {
     expect(
       within(header).getByRole("button", { name: "Functies" }),
     ).toBeInTheDocument();
-    for (const name of ["Prijzen", "Leren", "Veelgestelde vragen", "Contact"]) {
+    for (const name of ["Prijzen", "Backstage", "Veelgestelde vragen", "Contact"]) {
       expect(within(header).getByRole("link", { name })).toBeInTheDocument();
     }
     const legal = screen.getByRole("navigation", { name: "Juridisch" });

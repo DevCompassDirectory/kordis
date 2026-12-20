@@ -521,16 +521,18 @@ Voor de host en de maildienst doen we bij de stap een voorstel met een naam. Pas
 | Onderwerp | Besluit |
 |---|---|
 | Het omzetten | een plugin voor Vite, `scripts/contentPlugin.ts`, zet elk geïmporteerd `.md`-bestand bij het bouwen om naar de kop als gegevens, de HTML, de delen en de leestijd. De logica staat in `src/core/content/compile.ts`. Pakketten: `marked` 18.4.2 en `yaml` 2.9.1, alleen bij het bouwen. Vitest gebruikt dezelfde plugin |
-| De soort | de map zegt de soort: `content/leren`, `content/blog` of `content/juridisch`. De naam van het bestand is het adres. De lijsten staan in `src/site/content.ts` |
+| De soort | de map zegt de soort: `content/uitleg` (tot V.14 `content/leren`), `content/blog` of `content/juridisch`. De naam van het bestand is het adres. De lijsten staan in `src/site/content.ts` |
 | De kop | in zod, per soort (`src/core/content/schema.ts`). Leren: titel, omschrijving, groep, versie, controledatum en minstens een bron met naam, link en dag van raadplegen. Blog: titel, omschrijving, datum, schrijver, categorie, en optioneel `aboutRules` en `learn`. Juridisch: titel, versie en `effectiveFrom`. Klopt de kop niet, dan stopt het bouwen met het bestand en het veld. Een test loopt ook elk bestand in `content/` na, zodat `npm run check` het al ziet |
 | De tekst | begint bij `##`, de titel staat in de kop. HTML in de Markdown wordt als tekst getoond, nooit uitgevoerd. Een link naar buiten krijgt `rel="noreferrer"`. Een tabel krijgt een omhulsel dat op een telefoon opzij schuift |
 | De twee blokken van A17 3 | `::: open` voor Wat niet vaststaat en `::: kordis` voor Zo werkt dit in Kordis, gesloten met `:::`. Ze komen als aparte delen uit het omzetten en krijgen hun kop uit de teksten. Een blok in een blok, een onbekend blok of een blok dat niet sluit, stopt het bouwen |
 | De leestijd | 200 woorden per minuut, naar boven afgerond, minstens 1 |
 | `Prose` | hoogstens 68 tekens per regel (DESIGN, Leesbare tekst), alleen de tokens, geen pakket voor de opmaak |
 | Een half jaar | zes maanden op de kalender, in de tijd van Amsterdam (`src/core/content/stale.ts`). `StaleNotice` toont bij het bouwen wat toen gold, en kijkt in de browser opnieuw naar vandaag met `useSyncExternalStore`, zodat de regel ook verschijnt zonder nieuwe uitrol en zonder verschil bij het hydrateren |
-| Bekijken | een voorbeeldartikel in `src/dev/content/leren/` op `/_dev/site`. Het komt niet in de build |
+| Bekijken | een voorbeeldartikel in `src/dev/content/uitleg/` op `/_dev/site`. Het komt niet in de build |
 
 ### 3.27 Bij stap V.13
+
+Leren is bij V.14 opgegaan in Backstage (3.28). Wat hieronder over het overzicht van Leren, de groepen, `featured`, `content/leren` en `/leren` staat, geldt niet meer. De opbouw van een artikel geldt nog, nu op `/blog/<adres>`.
 
 | Onderwerp | Besluit |
 |---|---|
@@ -549,3 +551,20 @@ Voor de host en de maildienst doen we bij de stap een voorstel met een naam. Pas
 | Een artikel | de opening met het beeld ernaast, In het kort als eigen blok met de merkkleur, en rechts een vaste zijbalk met Op deze pagina (waar je bent licht op) en Over dit artikel (onderwerp, leestijd, versie, nagekeken, bronnen). Op een telefoon alleen Over dit artikel, onder de tekst |
 | Op deze pagina | uit de omzetting: elke kop van niveau 2 krijgt een anker uit zijn tekst, zonder accenten. Twee koppen met hetzelfde anker, of een anker dat de pagina zelf gebruikt, laten het bouwen stoppen |
 | Wat later komt | Uit het blog bij V.14, de link terug naar de app als de app een vraagteken heeft |
+
+### 3.28 Bij stap V.14
+
+| Onderwerp | Besluit |
+|---|---|
+| Een plek | Leren is opgegaan in Backstage, besloten door Pascal op 20-12. Backstage op `/blog` heeft negen artikelen: de vijf uit Leren als categorie Uitleg, en vier berichten. De uitleg blijft bijgehouden uitleg, met een versie, de dag waarop hij is nagekeken, In het kort, de twee blokken, de bronnen en de regel dat het geen advies is. Een bericht heeft een datum en een schrijver en verandert daarna niet. De groepen van Leren vervallen, en ook `featured` |
+| De mappen | `content/uitleg/` voor de uitleg, `content/blog/` voor de berichten. Allebei worden ze `/blog/<adres>`. Twee keer hetzelfde adres laat het bouwen stoppen; daarom heet het bericht over een opbouw `een-dossier-bij-een-opbouw`. Het voorbeeld op `/_dev/site` staat in `src/dev/content/uitleg/` |
+| De oude adressen | `/leren` gaat met een vaste doorverwijzing naar `/blog?categorie=uitleg`, `/leren/<adres>` naar `/blog/<adres>`, in `vercel.json`. `scripts/serve.mjs` doet hetzelfde. De routes `learn` en `learnArticle` staan niet meer in het register. Een vraagteken in de app verwijst straks naar `/blog/<adres>` |
+| De berichten | vier van de vijf uit KORDIS-BLOG-BERICHTEN: Waarom Kordis er is, Een dossier bij een opbouw, Een klus in Duitsland en Het rechtsvermoeden en je dagprijs. Bericht 4, over de controles vanaf 1 januari 2027, wacht tot de Kamerbrief is gelezen. Schrijver Pascal Meers, datum de dag van de uitrol |
+| De kop van een bericht | titel, omschrijving, datum, schrijver, categorie, `aboutRules`, `sources`, en `learn` (een uitleg) of `learnPage` (een pagina van de site). Een bericht over regels zonder bron of zonder `learn` laat het bouwen stoppen, net als een `learn` of een `related` die niet bestaat |
+| De categorieën | Uitleg eerst, dan de vijf van A22-A23 2: Handige tips, Overheid, Wetgeving, Uit de praktijk, Nieuw in Kordis (`site/blog.ts`). Een categorie zonder artikelen staat er niet. `?categorie=` opent een categorie; het kruimelpad gebruikt dat |
+| Het overzicht | links een vaste zijbalk met zoeken en de categorieën met hun aantal; op een telefoon boven de lijst. Het nieuwste artikel staat groot bovenaan met het label Nieuwste, de rest als kaarten, nieuwste eerst. Een uitleg telt met de dag waarop hij is nagekeken. Op de kaart van een uitleg staat Nagekeken op, op die van een bericht de datum. Het formulier voor de nieuwsbrief komt bij V.15 |
+| Een artikel | het kruimelpad Backstage › categorie, de opening met het beeld, en rechts Op deze pagina en Over dit artikel (uitleg) of Over dit bericht. Na een uitleg: verwante uitleg uit de kop en de regel over advies. Na een bericht: Lees de uitleg of Meer lezen, de bronnen als het over regels gaat, hoogstens drie verwante artikelen (eerst uit dezelfde categorie) en de primaire actie |
+| Gedeelde bouwstenen | `ArticleCard`, `ArticleCover`, `ArticleToc` en `FactsBox` in `site/blocks/reading/` |
+| Verouderd | een uitleg een half jaar nadat hij is nagekeken; een bericht over regels een half jaar na de datum, met de link naar de uitleg. Een ander bericht nooit |
+| Het menu | Backstage staat in het menu vanaf drie artikelen, geteld uit beide mappen. Leren staat er niet meer in |
+| Zoekmachines | een uitleg als Article met de dag waarop hij is nagekeken, een bericht als BlogPosting met de schrijver en de datum |
