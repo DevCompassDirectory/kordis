@@ -10,17 +10,22 @@ export type FunctionResult<T> = { ok: true; data: T } | { ok: false; error: Func
 
 const unavailable: FunctionResult<never> = { ok: false, error: { code: "unavailable" } };
 
-export async function callFunction<T = unknown>(
-  name: string,
-  body: unknown,
-  access: SupabaseAccess = supabaseAccess(),
-  doFetch: typeof fetch = fetch,
-): Promise<FunctionResult<T>> {
+export interface CallOptions {
+  /** The session of whoever is signed in. The site calls without; the app adds it (useCallFunction). */
+  accessToken?: string | null;
+  access?: SupabaseAccess;
+  doFetch?: typeof fetch;
+}
+
+export async function callFunction<T = unknown>(name: string, body: unknown, options: CallOptions = {}): Promise<FunctionResult<T>> {
+  const { accessToken, access = supabaseAccess(), doFetch = fetch } = options;
   if (!access.url || !access.publishableKey) return unavailable;
+  const headers: Record<string, string> = { "Content-Type": "application/json", apikey: access.publishableKey };
+  if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
   try {
     const response = await doFetch(`${access.url}/functions/v1/${name}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", apikey: access.publishableKey },
+      headers,
       body: JSON.stringify(body),
     });
     const result = (await response.json().catch(() => null)) as FunctionResult<T> | null;

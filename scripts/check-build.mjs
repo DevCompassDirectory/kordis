@@ -4,7 +4,8 @@
 //   while the site is closed for search engines every page says noindex, and vercel.json sends the header;
 //   once open, no prerendered page says noindex, and robots.txt points to the list of pages;
 //   the page for an unknown address always says noindex;
-//   the list of pages names exactly the pages that are built, and the feed has an item per entry.
+//   the list of pages names exactly the pages that are built, and the feed has an item per entry;
+//   no script of a prerendered page contains the code that signs in.
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { parse as parseYaml } from "yaml";
@@ -95,6 +96,21 @@ for (const folder of ["uitleg", "blog"]) {
       fail(`content/${folder}/${name} is een concept, maar de tekst staat in de bundel`);
   }
 }
+
+// A visitor of the site never loads the client of Supabase or the session (ARCHITECTUUR 3.36): no file a
+// prerendered page asks for contains the code that signs in.
+const signsIn = /GoTrueClient|supabase\.auth\.token|@supabase\/auth-js/;
+const loaded = new Set();
+for (const file of pages) {
+  const html = readFileSync(file, "utf8");
+  for (const [, src] of html.matchAll(/(?:src|href)="\/(assets\/[^"]+\.js)"/g)) loaded.add(src);
+  for (const [, src] of html.matchAll(/import\("\/(assets\/[^"]+\.js)"\)/g)) loaded.add(src);
+}
+for (const src of loaded) {
+  const path = join(out, src);
+  if (existsSync(path) && signsIn.test(readFileSync(path, "utf8"))) fail(`${src}: de code van het inloggen zit in een bestand van de site`);
+}
+if (loaded.size === 0) fail("geen enkel script gevonden in de vooraf gebouwde pagina's");
 
 const vercel = JSON.parse(readFileSync(join(root, "vercel.json"), "utf8"));
 const header = (vercel.headers ?? []).some(

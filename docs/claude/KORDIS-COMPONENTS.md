@@ -808,7 +808,7 @@ De inhoud zelf is wat de app ook toont: de blokken van de klus worden een keer g
 De app volgt de onderneming waarvoor je op dat moment werkt, niet de gebruiker. Er is een navigatie, opgebouwd uit die onderneming.
 
 ```ts
-// app/navigation.ts
+// ActiveParty staat in core/auth/activeParty.ts (stap 0.2), entitlements als tekst; app/navigation.ts gebruikt het
 interface ActiveParty {
   orgId: string;
   name: string;

@@ -690,3 +690,16 @@ Besloten door Pascal op 20-12: pagina's van dezelfde soort zien er hetzelfde uit
 | Teksten | alles uit `common`; nieuw is `common.notifications` (TEKSTEN-APP-M0) |
 | De catalogus | `/_dev/ui` toont de nieuwe bouwstenen in `src/dev/AppPrimitivesCatalog.tsx`, met elke stand van `Async` |
 
+### 3.36 Bij stap 0.2
+
+| Onderwerp | Besluit |
+|---|---|
+| De client | `@supabase/supabase-js` 2.120.1, vast. `core/data/supabase.ts` maakt een client in de browser, alleen met de publieke sleutel, de eerste keer dat hij gevraagd wordt. Tijdens het vooraf bouwen en zonder instellingen is er geen client. Inloggen met de PKCE-flow (`flowType: "pkce"`), zodat de link om een wachtwoord te herstellen een code draagt en geen sessie (0.4) |
+| De site laadt de client niet | `callFunction` blijft een gewone `fetch`, met de optie `accessToken`. De app gebruikt `useCallFunction()` uit `core/auth/session.ts`, die het verse token meestuurt. eslint verbiedt `site/` om `core/data/supabase`, `core/auth/session`, `core/auth/activeParty` of `@supabase/` te importeren. `check-build` faalt als een script van een vooraf gebouwde pagina de code van het inloggen bevat (nagekeken met een tegenproef) |
+| De foutcodes | `core/data/functionError.ts`: `errorText(error)` geeft een sleutel uit `common.error`. `not_found`: bestaat niet of mag niet, een tekst. `rate_limited`: met de minuten, zonder minuten de algemene tekst. `cannot_hire`: de reden `cancelled`, `pilot_ended` of `free_used`, met `modulesLink`; een andere reden de algemene tekst. Alle andere codes en elke onbekende code: de algemene tekst. `invalid_input` met een veld zet het formulier onder het veld. `conflict`, `locked`, de codes van een link en `wrong_account` krijgen hun eigen tekst met de pagina's die ze nodig hebben |
+| TanStack Query | `core/data/queryClient.ts`: een nieuwe poging bij een fout, nooit bij `NotFoundError`; gegevens gelden 30 seconden; niet opnieuw ophalen bij terugkeren naar het tabblad; een handeling nooit opnieuw. De provider komt bij 0.6 in `AppFrame` |
+| De sessie | `core/auth/session.ts`: een store voor de hele app, gevoed door `onAuthStateChange`, zodat een sessie die verloopt of in een ander tabblad eindigt overal meteen geldt. `useSession()` geeft laden, uitgelogd of ingelogd met id en e-mailadres. Het token staat niet in de store: `accessToken()` vraagt het vers op, zodat Supabase het eerst vernieuwt. `signOut()` |
+| De onderneming waarvoor je werkt | `core/auth/activeParty.ts`, met het type `ActiveParty` uit COMPONENTS 5.4 in `core`, zodat `app/navigation.ts` het gebruikt. Het leest de actieve lidmaatschappen met hun onderneming en de modules die vandaag aan staan, met je eigen rechten. Welke geldt: de onthouden onderneming als je er nog lid van bent, anders die waarvan je eigenaar bent, anders de eerste waar je bij kwam. De keuze staat in `localStorage` onder `kordis-org`. `switchParty` onthoudt de keuze en gooit alles weg wat voor de andere onderneming is gelezen; `forgetParty` bij uitloggen gooit alles weg. De modules zijn hier tekst, omdat `ModuleKey` in `site/` staat |
+| Cookies | na het inloggen bewaart de browser de sessie van Supabase en `kordis-org`. De twee regels komen bij 0.4 in de tabel op Cookies, met een nieuwe versie, voordat iemand kan inloggen |
+| Teksten | geen nieuwe |
+

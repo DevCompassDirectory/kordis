@@ -113,7 +113,11 @@ export default tseslint.config(
   // The site uses core, never a module.
   {
     files: ["src/site/**/*.{ts,tsx}"],
-    rules: restrict("^~/(?!core/|site/)", "site imports only from core and site, never from a module"),
+    // Nor the client of Supabase or the session: a visitor of the site never loads them (ARCHITECTUUR 3.36).
+    rules: restrict(
+      "^~/(?!core/|site/)|^~/core/data/supabase$|^~/core/auth/(session|activeParty)$|^@supabase/",
+      "site imports only from core and site, never from a module, the Supabase client or the session",
+    ),
   },
 
   // The app (guards, shells) uses core and the public entry of a module.
