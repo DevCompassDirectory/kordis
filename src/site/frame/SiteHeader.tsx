@@ -18,11 +18,7 @@ function GroupMenu({ group }: { group: NavGroup }) {
   useDismiss(open, close, ref);
   return (
     <div ref={ref} className="relative">
-      <MenuButton
-        open={open}
-        controls={id}
-        onClick={() => setOpen((value) => !value)}
-      >
+      <MenuButton open={open} controls={id} onClick={() => setOpen((value) => !value)}>
         {text(group.key)}
       </MenuButton>
       <ul
@@ -32,13 +28,7 @@ function GroupMenu({ group }: { group: NavGroup }) {
       >
         {group.children.map((child) => (
           <li key={child.key}>
-            <MenuLink
-              to={child.to}
-              icon={child.icon}
-              title={text(child.key)}
-              body={child.body ? text(child.body) : undefined}
-              onClick={close}
-            />
+            <MenuLink to={child.to} icon={child.icon} title={text(child.key)} body={child.body ? text(child.body) : undefined} onClick={close} />
           </li>
         ))}
       </ul>
@@ -66,10 +56,7 @@ export function SiteHeader() {
       <div ref={panel} className="mx-auto max-w-[1120px] px-6">
         <div className="flex h-16 items-center gap-7">
           <Wordmark />
-          <nav
-            aria-label={text("site.nav.label")}
-            className="ml-auto hidden items-center gap-[22px] lg:flex"
-          >
+          <nav aria-label={text("site.nav.label")} className="ml-auto hidden items-center gap-[22px] lg:flex">
             {items.map((item) =>
               isGroup(item) ? (
                 <GroupMenu key={item.key} group={item} />
@@ -90,7 +77,7 @@ export function SiteHeader() {
               aria-controls={menuId}
               onClick={() => setOpenOn(menuOpen ? null : pathname)}
               className={cx(
-                "h-9 cursor-pointer rounded-md border border-border-default bg-transparent px-3 text-[14px] font-medium text-text-primary lg:hidden",
+                "h-11 cursor-pointer rounded-md border border-border-default bg-transparent px-3 text-[14px] font-medium text-text-primary lg:hidden",
                 focusRing,
               )}
             >
@@ -101,47 +88,31 @@ export function SiteHeader() {
             </span>
           </div>
         </div>
-        <nav
-          id={menuId}
-          hidden={!menuOpen}
-          aria-label={text("site.nav.label")}
-          className="border-t border-border-subtle py-4 lg:hidden"
-        >
+        <nav id={menuId} hidden={!menuOpen} aria-label={text("site.nav.label")} className="border-t border-border-subtle py-4 lg:hidden">
           {/* On a phone the menus are open sections: Functies with the overview and the pages of
               the modules, Voor wie with its three pages, each with its icon. */}
           <ul className="m-0 flex list-none flex-col gap-1 p-0">
             {items.map((item) =>
               isGroup(item) || item.menu === "features" ? (
                 <li key={item.key} className="py-2">
-                  <p className="m-0 mb-1 px-2 text-[12px] font-semibold tracking-[0.04em] text-text-muted uppercase">
-                    {text(item.key)}
-                  </p>
+                  <p className="m-0 mb-1 px-2 text-[12px] font-semibold tracking-[0.04em] text-text-muted uppercase">{text(item.key)}</p>
                   <ul className="m-0 flex list-none flex-col p-0">
-                    {(isGroup(item) ? item.children : featureMenuLinks()).map(
-                      (child) => (
-                        <li key={child.to}>
-                          <MenuLink
-                            to={child.to}
-                            icon={child.icon}
-                            title={
-                              "title" in child
-                                ? text(child.title)
-                                : text(child.key)
-                            }
-                            body={child.body ? text(child.body) : undefined}
-                            onClick={() => setOpenOn(null)}
-                          />
-                        </li>
-                      ),
-                    )}
+                    {(isGroup(item) ? item.children : featureMenuLinks()).map((child) => (
+                      <li key={child.to}>
+                        <MenuLink
+                          to={child.to}
+                          icon={child.icon}
+                          title={"title" in child ? text(child.title) : text(child.key)}
+                          body={child.body ? text(child.body) : undefined}
+                          onClick={() => setOpenOn(null)}
+                        />
+                      </li>
+                    ))}
                   </ul>
                 </li>
               ) : (
                 <li key={item.key}>
-                  <RouterLink
-                    to={item.to}
-                    className={cx(linkClass, "block px-2 py-2 text-[16px]")}
-                  >
+                  <RouterLink to={item.to} className={cx(linkClass, "block px-2 py-2 text-[16px]")}>
                     {text(item.key)}
                   </RouterLink>
                 </li>

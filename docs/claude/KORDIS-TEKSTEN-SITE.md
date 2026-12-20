@@ -778,7 +778,7 @@ Backstage is de ene plek voor de uitleg en de berichten (ARCHITECTUUR 3.28). Ler
 |---|---|
 | `site.blog.title` | Backstage |
 | `site.blog.lead` | Uitleg over werken met zzp'ers, nieuws uit de sector en wat er nieuw is in Kordis. Bij uitleg over de regels staat altijd de bron. |
-| `site.blog.description` | Backstage van Kordis: uitleg over werken met zzp'ers, de regels en nieuws uit de evenementensector. |
+| `site.blog.description` | Het blog van Kordis: uitleg over werken met zzp'ers, de regels en nieuws uit de evenementensector. |
 | `site.blog.filters` | Filters |
 | `site.blog.search.label` | Zoek in Backstage |
 | `site.blog.search.empty` | Er is niets gevonden voor {query}. |
@@ -825,5 +825,43 @@ De teksten zelf staan in `content/juridisch/`, met hun versie (ARCHITECTUUR 3.30
 |---|---|
 | `site.legal.pilot` | Kordis draait in een besloten pilot. Het gebruik is gratis. Voordat er betaald wordt, komen de definitieve voorwaarden. |
 | `site.legal.print` | Bewaar als pdf |
+
+## 15. Zoekmachines en de feed (V.18)
+
+De titel en de omschrijving van elke pagina voor zoekmachines en voor een gedeelde link. De titel volgt `site.meta.title`, behalve bij Home en Backstage. De streep in een tekst staat in deze tabel als `\|`. Een artikel en een juridische tekst houden de titel uit hun kop; een artikel ook zijn omschrijving. De omschrijving van Backstage is `site.blog.description`. Zolang de site dicht is voor zoekmachines (ARCHITECTUUR 3.33) staan de teksten er wel, met `noindex`.
+
+| Sleutel | Tekst |
+|---|---|
+| `site.meta.title` | {page} \| Kordis |
+| `site.meta.home.title` | Kordis: zzp'ers inhuren en vastleggen per klus |
+| `site.meta.home.description` | Kordis legt per klus vast wat je met een zzp'er afspreekt, met een dossier dat laat zien hoe jullie samenwerken. Voor de evenementensector. |
+| `site.meta.features.title` | Functies |
+| `site.meta.features.description` | Wat Kordis doet: mensen en dossiers nu, en de modules die eraan komen. |
+| `site.meta.featuresPeople.title` | Mensen en dossiers |
+| `site.meta.featuresPeople.description` | Zo loopt een klus in Kordis, van de uitnodiging tot het dossier dat laat zien wat jullie afspraken. |
+| `site.meta.featuresPlanning.title` | Planning |
+| `site.meta.featuresPlanning.description` | Van een project met rollen naar een planning per dag. Een module die eraan komt. |
+| `site.meta.pricing.title` | Prijzen |
+| `site.meta.pricing.description` | Wat Kordis kost voor wie inhuurt, en waarom het voor zzp'ers gratis is. |
+| `site.meta.faq.title` | Veelgestelde vragen |
+| `site.meta.faq.description` | Antwoorden over Kordis, de regels voor werken met zzp'ers en de pilot, ook als het antwoord nee is. |
+| `site.meta.contact.title` | Contact |
+| `site.meta.contact.description` | Een vraag over Kordis? Stuur ons een bericht. |
+| `site.meta.pilot.title` | Doe mee aan de pilot |
+| `site.meta.pilot.description` | Tot oktober 2027 werkt Kordis met een klein aantal bedrijven uit de evenementensector. Meld je bedrijf aan. |
+| `site.meta.forCompanies.title` | Voor bedrijven |
+| `site.meta.forCompanies.description` | Voor productie, AV, podiumbouw en tenten: huur zzp'ers in en zie per klus waar elk dossier op wacht. |
+| `site.meta.forWorkers.title` | Voor zzp'ers |
+| `site.meta.forWorkers.description` | Je papieren een keer op orde, voor elke opdrachtgever. Gratis voor zzp'ers. |
+| `site.meta.ownCrew.title` | Met een eigen ploeg |
+| `site.meta.ownCrew.description` | Je neemt een klus aan en brengt je eigen mensen mee, in het account dat je al hebt. |
+| `site.meta.blog.title` | Backstage, het blog van Kordis |
+| `site.meta.terms.description` | De voorwaarden voor het gebruik van Kordis. |
+| `site.meta.privacy.description` | Welke gegevens Kordis verwerkt, waarom en hoe lang, en wat je rechten zijn. |
+| `site.meta.imprint.description` | Wie Kordis is en hoe je ons bereikt. |
+| `site.meta.dpa.description` | De afspraken over de gegevens die jullie in Kordis vastleggen. |
+| `site.meta.cookies.description` | Wat de site van Kordis op je apparaat bewaart, en hoe je het wist. |
+| `site.meta.feed.title` | Backstage, het blog van Kordis |
+| `site.nav.skip` | Naar de inhoud |
 
 *Volgend deel: de teksten van de app.*

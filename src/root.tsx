@@ -4,7 +4,18 @@ import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
 import "./core/i18n/i18n";
 import stylesheet from "./index.css?url";
 
-export const links = () => [{ rel: "stylesheet", href: stylesheet }];
+export const links = () => [
+  { rel: "stylesheet", href: stylesheet },
+  { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+];
+
+/**
+ * The head of a page without a meta of its own: an unknown address, the pages behind a link, the app.
+ * Search engines leave them out (ARCHITECTUUR 3.33). Every prerendered page has its own, through site/seo.ts.
+ */
+export function meta() {
+  return [{ name: "robots", content: "noindex, nofollow" }];
+}
 
 // Sets the chosen theme before the first paint, so there is no flash (ARCHITECTUUR 3.1).
 // Without a choice the device decides, through prefers-color-scheme in index.css.

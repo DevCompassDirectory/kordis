@@ -13,6 +13,15 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+// The cells of a row in a Markdown table. A | inside a text is written as \| (TEKSTEN-SITE 15).
+function tableCells(line) {
+  return line
+    .trim()
+    .replace(/^\||\|$/g, "")
+    .split(/(?<!\\)\|/)
+    .map((cell) => cell.trim().replace(/\\\|/g, "|"));
+}
+
 const root = process.cwd();
 const docsDir = join(root, "docs", "claude");
 const localesDir = join(root, "src", "core", "i18n", "locales", "nl");
@@ -28,12 +37,14 @@ const KEY = /^`([a-zA-Z][\w]*(?:\.[\w]+)+)`$/;
 function readDocuments() {
   const texts = new Map();
   const errors = [];
-  const files = readdirSync(docsDir).filter((f) => /^KORDIS-TEKSTEN-.*\.md$/.test(f)).sort();
+  const files = readdirSync(docsDir)
+    .filter((f) => /^KORDIS-TEKSTEN-.*\.md$/.test(f))
+    .sort();
   for (const file of files) {
     const lines = readFileSync(join(docsDir, file), "utf8").split("\n");
     lines.forEach((line, index) => {
       if (!line.startsWith("|")) return;
-      const cells = line.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+      const cells = tableCells(line);
       // The key is in the first or the second column, the text in the column after it.
       for (const at of [0, 1]) {
         const match = KEY.exec(cells[at] ?? "");
@@ -58,7 +69,7 @@ function readMails() {
   const lines = readFileSync(join(docsDir, mailDocument), "utf8").split("\n");
   lines.forEach((line, index) => {
     if (!line.startsWith("|")) return;
-    const cells = line.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+    const cells = tableCells(line);
     const match = KEY.exec(cells[0] ?? "");
     if (!match || !match[1].startsWith("mail.")) return;
     // A table with two columns, such as the footer, has only a text.
@@ -112,7 +123,9 @@ function pullMails(prefixes) {
 function readLocales() {
   if (!existsSync(localesDir)) return new Map();
   const locales = new Map();
-  for (const file of readdirSync(localesDir).filter((f) => f.endsWith(".json")).sort()) {
+  for (const file of readdirSync(localesDir)
+    .filter((f) => f.endsWith(".json"))
+    .sort()) {
     locales.set(file.replace(/\.json$/, ""), JSON.parse(readFileSync(join(localesDir, file), "utf8")));
   }
   return locales;

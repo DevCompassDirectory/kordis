@@ -4,6 +4,12 @@ import { href } from "~/core/routing/paths";
 import { Section } from "~/site/blocks/Section";
 import { SiteFrame } from "~/site/frame/SiteFrame";
 import { PilotForm } from "./contact/PilotForm";
+import { sitePageMeta } from "~/site/seo";
+
+/** The title, the description and the fixed address (ARCHITECTUUR 3.33). */
+export function meta() {
+  return sitePageMeta("pilot");
+}
 
 // A10a Aanmelden voor de pilot: where every primary action of the site leads during the pilot. Built
 // as Contact: the opening with the form on the right, and on the left what you can expect and the

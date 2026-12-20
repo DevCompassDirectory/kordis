@@ -63,6 +63,17 @@ VITE_SUPABASE_URL=https://drdiccddawqszctkfmnc.supabase.co node scripts/test-sub
 9. **De vier berichten van Backstage lezen** voor ze live gaan, in `content/blog/` of met `npm run dev` op `/blog`. Wat bij de bouw veranderde, staat in KORDIS-BLOG-BERICHTEN 7. De teksten van Backstage staan in TEKSTEN-SITE 14.
 10. **De Kamerbrief over de verzuimboetes.** Bericht 4, Wat er sinds 1 januari 2027 geldt bij een controle, gaat pas live als die brief is gelezen. Geef de link of de pdf.
 11. **De teksten van de nieuwsbrief nalezen** (TEKSTEN-SITE, De nieuwsbrief): de pagina's om te bevestigen en af te melden, en Houd me op de hoogte.
+12. **De titels en omschrijvingen voor zoekmachines nalezen** (TEKSTEN-SITE 15). Ze staan ook in het tabblad van de browser, en in het voorbeeld als iemand een link deelt.
+
+## 4a. Zoekmachines (V.18)
+
+De site staat nu dicht voor zoekmachines: elke pagina zegt `noindex`, en de host stuurt dezelfde header mee (ARCHITECTUUR 3.33).
+
+1. **Zeggen wanneer zoekmachines de site mogen vinden.** Dan zet Claude Code de schakelaar `searchEngines` in `src/site/config.ts` op `open` en haalt de header uit `vercel.json`. Waarschijnlijk tegelijk met het domein.
+2. **Bij het domein:** zeg het in de sessie. Dan verandert `SITE_ORIGIN`, en laat je in Vercel het adres op vercel.app doorsturen naar het domein.
+3. **Search Console van Google aanmelden**, met de lijst van pagina's (`/sitemap.xml`). Doe dat bij het domein: op een adres van vercel.app gaat dat alleen met een tag in de pagina.
+4. **Een afbeelding voor een gedeelde link**, 1200 bij 630 pixels, met het merk. Tot die er is, toont een gedeelde link alleen de titel en de omschrijving.
+5. **Het icoon in het tabblad** is een K in de kleur van het merk (`public/favicon.svg`). Heb je een eigen logo, geef het dan.
 
 ## 5. Juridisch
 

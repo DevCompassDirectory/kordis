@@ -9,6 +9,12 @@ import { CoreSketch } from "~/site/examples/CoreSketch";
 import { OnceDiagram } from "~/site/examples/OnceDiagram";
 import { functionIcons } from "~/site/modules";
 import { coreParts, partBodyKey, partTitleKey } from "./core/parts";
+import { sitePageMeta } from "~/site/seo";
+
+/** The title, the description and the fixed address (ARCHITECTUUR 3.33). */
+export function meta() {
+  return sitePageMeta("featuresPeople");
+}
 
 // A3 Mensen en dossiers: how a job runs in Kordis, at full length (A03). The opening, then how it
 // hangs together (built as Waarom het aansluit on Planning, so both pages open the same way), the twelve
@@ -19,19 +25,9 @@ export default function CorePage() {
   const pilot = siteMode === "pilot";
   return (
     <SiteFrame page="core">
-      <Section
-        layout="hero"
-        title={text("site.core.title")}
-        lead={text("site.core.lead")}
-        actions={<PrimaryCta size="lg" placement="core-hero" />}
-      />
+      <Section layout="hero" title={text("site.core.title")} lead={text("site.core.lead")} actions={<PrimaryCta size="lg" placement="core-hero" />} />
 
-      <Section
-        layout="spotlight"
-        title={text("site.core.once.title")}
-        lead={text("site.core.once.body")}
-        media={<OnceDiagram />}
-      />
+      <Section layout="spotlight" title={text("site.core.once.title")} lead={text("site.core.once.body")} media={<OnceDiagram />} />
 
       <FeatureParts
         parts={coreParts.map((part) => ({
@@ -40,20 +36,11 @@ export default function CorePage() {
           icon: functionIcons[`core.${part.key}`],
           title: text(partTitleKey(part.key)),
           text: text(partBodyKey(part.key)),
-          visual:
-            "example" in part.visual ? (
-              <AppExample name={part.visual.example} />
-            ) : (
-              <CoreSketch name={part.visual.sketch} />
-            ),
+          visual: "example" in part.visual ? <AppExample name={part.visual.example} /> : <CoreSketch name={part.visual.sketch} />,
         }))}
       />
 
-      <Section
-        layout="quiet"
-        title={text("site.features.limit.title")}
-        lead={text("site.features.limit.body")}
-      />
+      <Section layout="quiet" title={text("site.features.limit.title")} lead={text("site.features.limit.body")} />
 
       <Section
         layout="band"

@@ -12,6 +12,7 @@ import { faqSources } from "~/site/faqSources";
 import { PrimaryCta } from "~/site/frame/PrimaryCta";
 import { SiteFrame } from "~/site/frame/SiteFrame";
 import { type SitePrices, fallbackPrices, loadSitePrices, priceValues } from "~/site/pricing";
+import { sitePageMeta } from "~/site/seo";
 
 /** The price of the core is read while the page is built, as on Prijzen (ARCHITECTUUR 3.22). */
 export async function loader(): Promise<SitePrices> {
@@ -25,7 +26,7 @@ export async function loader(): Promise<SitePrices> {
 export function meta({ loaderData }: { loaderData?: SitePrices }) {
   const values = priceValues(loaderData ?? fallbackPrices);
   const t = (key: string) => i18next.t(key as never, values as never) as unknown as string;
-  return [
+  return sitePageMeta("faq", [
     {
       "script:ld+json": {
         "@context": "https://schema.org",
@@ -39,7 +40,7 @@ export function meta({ loaderData }: { loaderData?: SitePrices }) {
         ),
       },
     },
-  ];
+  ]);
 }
 
 // A9 Veelgestelde vragen: the honest answers in one place. The first question is whether Kordis gives
@@ -75,7 +76,12 @@ export default function FaqPage({ loaderData }: { loaderData?: SitePrices }) {
 
       <div data-faq-groups="" className="mx-auto flex max-w-[1120px] flex-col gap-14 px-6 py-[60px] md:gap-20 md:py-[88px]">
         {groups.map((group) => (
-          <section key={group.key} id={group.anchor} data-faq-group={group.key} className="grid scroll-mt-24 gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-14">
+          <section
+            key={group.key}
+            id={group.anchor}
+            data-faq-group={group.key}
+            className="grid scroll-mt-24 gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-14"
+          >
             <h2 className="m-0 self-start text-[clamp(24px,3vw,32px)] leading-[1.15] font-[650] tracking-[-0.025em] md:sticky md:top-28">
               {text(`site.faq.group.${group.key}` as TextKey)}
             </h2>
@@ -94,11 +100,7 @@ export default function FaqPage({ loaderData }: { loaderData?: SitePrices }) {
         ))}
       </div>
 
-      <Section
-        layout="quiet"
-        title={text("site.faq.missing")}
-        lead={<Link to={href("contact")}>{text("site.faq.missing.link")}</Link>}
-      />
+      <Section layout="quiet" title={text("site.faq.missing")} lead={<Link to={href("contact")}>{text("site.faq.missing.link")}</Link>} />
 
       <Section
         layout="band"

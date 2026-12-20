@@ -17,6 +17,8 @@ const types = {
   ".jpg": "image/jpeg",
   ".woff2": "font/woff2",
   ".ico": "image/x-icon",
+  ".xml": "application/xml; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8",
 };
 
 // The headers from vercel.json. A source is "/(.*)" or "/folder/(.*)", or an exact path.

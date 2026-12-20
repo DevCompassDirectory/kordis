@@ -15,7 +15,8 @@
     "texts": "node scripts/texts.mjs check",
     "db:test": "bash supabase/tests/run.sh",
     "db:types": "supabase gen types typescript --remote > src/core/data/database.types.ts",
-    "check": "npm run typecheck && npm run lint && npm run texts && npm run test && npm run build"
+    "check": "npm run typecheck && npm run lint && npm run texts && npm run test && npm run build && npm run check:build",
+    "check:build": "node scripts/check-build.mjs"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "5.3.1",

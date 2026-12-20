@@ -1,12 +1,7 @@
 import { Marked } from "marked";
 import { parse as parseYaml } from "yaml";
 import { schemas } from "./schema";
-import type {
-  CompiledContent,
-  ContentKind,
-  ContentPart,
-  TocEntry,
-} from "./types";
+import type { CompiledContent, ContentKind, ContentPart, TocEntry } from "./types";
 
 // Turns a Markdown file into its head as data, its HTML and its reading time. Runs only while
 // building, from the Vite plugin in scripts/contentPlugin.ts (ARCHITECTUUR 3.26).
@@ -21,11 +16,7 @@ const folders: Record<string, ContentKind> = {
 const WORDS_PER_MINUTE = 200;
 
 function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
 /** The anchor of a subheading: lower case, without accents, words joined by a hyphen. */
@@ -47,6 +38,8 @@ export const reservedAnchors = [
   "zo-werkt-dit-in-kordis",
   "bronnen",
   "verwante-artikelen",
+  // The anchor of the content, for the link Naar de inhoud (site/frame/SiteFrame.tsx).
+  "inhoud",
 ];
 
 const marked = new Marked({
@@ -55,12 +48,12 @@ const marked = new Marked({
     // HTML written in the Markdown itself is shown as text, never run.
     html: ({ text }) => escapeHtml(text),
     heading({ tokens, depth }) {
-      if (depth === 1)
-        throw new Error(
-          "een kop van niveau 1 hoort in de kop van het bestand, als title",
-        );
+      if (depth === 1) throw new Error("een kop van niveau 1 hoort in de kop van het bestand, als title");
       const inner = this.parser.parseInline(tokens);
-      return `<h${depth} id="${anchorOf(inner)}">${inner}</h${depth}>\n`;
+      const id = anchorOf(inner);
+      // An anchor the page itself uses may not be the anchor of a heading, at any level (V.18).
+      if (depth > 2 && reservedAnchors.includes(id)) throw new Error(`de kop ${inner} heeft een anker dat de pagina zelf gebruikt`);
+      return `<h${depth} id="${id}">${inner}</h${depth}>\n`;
     },
     link({ href, title, tokens }) {
       const inner = this.parser.parseInline(tokens);
@@ -74,9 +67,7 @@ const marked = new Marked({
 function render(markdown: string): string {
   const html = marked.parse(markdown, { async: false });
   // A table scrolls sideways on a phone (A17 8).
-  return html
-    .replace(/<table>/g, '<div data-table-scroll=""><table>')
-    .replace(/<\/table>/g, "</table></div>");
+  return html.replace(/<table>/g, '<div data-table-scroll=""><table>').replace(/<\/table>/g, "</table></div>");
 }
 
 /** Splits the body on the two separate blocks: `::: open` and `::: kordis`, closed by `:::`. */
@@ -97,15 +88,12 @@ function splitParts(body: string): ContentPart[] {
     }
     const name = fence[1];
     if (name) {
-      if (kind !== "text")
-        throw new Error(`een blok ::: ${name} staat in een ander blok`);
-      if (name !== "open" && name !== "kordis")
-        throw new Error(`onbekend blok ::: ${name}`);
+      if (kind !== "text") throw new Error(`een blok ::: ${name} staat in een ander blok`);
+      if (name !== "open" && name !== "kordis") throw new Error(`onbekend blok ::: ${name}`);
       flush();
       kind = name;
     } else {
-      if (kind === "text")
-        throw new Error("een ::: sluit een blok dat niet open is");
+      if (kind === "text") throw new Error("een ::: sluit een blok dat niet open is");
       flush();
       kind = "text";
     }
@@ -124,14 +112,9 @@ function tableOfContents(parts: ContentPart[]): TocEntry[] {
       entries.push({ kind: part.kind });
       continue;
     }
-    for (const match of part.html.matchAll(
-      /<h2 id="([^"]*)">([\s\S]*?)<\/h2>/g,
-    )) {
+    for (const match of part.html.matchAll(/<h2 id="([^"]*)">([\s\S]*?)<\/h2>/g)) {
       const id = match[1]!;
-      if (!id || seen.has(id))
-        throw new Error(
-          `de kop ${match[2]} heeft hetzelfde anker als een andere kop`,
-        );
+      if (!id || seen.has(id)) throw new Error(`de kop ${match[2]} heeft hetzelfde anker als een andere kop`);
       seen.add(id);
       entries.push({
         kind: "heading",
@@ -155,8 +138,7 @@ function readingMinutes(body: string): number {
 export function kindOf(file: string): { kind: ContentKind; slug: string } {
   const match = /([^/\\]+)[/\\]([^/\\]+)\.md$/.exec(file);
   const kind = match && folders[match[1]!];
-  if (!match || !kind)
-    throw new Error("staat niet in een map uitleg, blog of juridisch");
+  if (!match || !kind) throw new Error("staat niet in een map uitleg, blog of juridisch");
   return { kind, slug: match[2]! };
 }
 
@@ -166,12 +148,9 @@ export type CompanyDetails = Record<string, string>;
 /** Reads gegevens.yaml, and adds {{adres}}: street, postcode and place, and country. */
 export function parseDetails(yamlSource: string): CompanyDetails {
   const parsed = (parseYaml(yamlSource) ?? {}) as Record<string, unknown>;
-  const details = Object.fromEntries(
-    Object.entries(parsed).map(([key, value]) => [key, String(value)]),
-  );
+  const details = Object.fromEntries(Object.entries(parsed).map(([key, value]) => [key, String(value)]));
   const { straat, postcode, plaats, land } = details;
-  if (straat && postcode && plaats && land)
-    details.adres = `${straat}, ${postcode} ${plaats}, ${land}`;
+  if (straat && postcode && plaats && land) details.adres = `${straat}, ${postcode} ${plaats}, ${land}`;
   return details;
 }
 
@@ -179,10 +158,7 @@ export function parseDetails(yamlSource: string): CompanyDetails {
 export function fillDetails(text: string, details: CompanyDetails): string {
   return text.replace(/\{\{\s*(\w+)\s*\}\}/g, (_all, name: string) => {
     const value = details[name];
-    if (value === undefined)
-      throw new Error(
-        `{{${name}}} staat niet in content/juridisch/gegevens.yaml`,
-      );
+    if (value === undefined) throw new Error(`{{${name}}} staat niet in content/juridisch/gegevens.yaml`);
     return value;
   });
 }
@@ -199,11 +175,7 @@ export function legalText(source: string, details: CompanyDetails): string {
     .trim();
 }
 
-export function compileContent(
-  source: string,
-  file: string,
-  details: CompanyDetails = {},
-): CompiledContent {
+export function compileContent(source: string, file: string, details: CompanyDetails = {}): CompiledContent {
   try {
     const { kind, slug } = kindOf(file);
     if (kind === "legal") source = fillDetails(source, details);
@@ -212,8 +184,7 @@ export function compileContent(
     const result = schemas[kind].safeParse(parseYaml(head[1]!) ?? {});
     if (!result.success) {
       const fields = result.error.issues.map((issue) => {
-        const missing =
-          issue.code === "invalid_type" && issue.input === undefined;
+        const missing = issue.code === "invalid_type" && issue.input === undefined;
         return `${issue.path.join(".") || "kop"}: ${missing ? "ontbreekt" : issue.message}`;
       });
       throw new Error(`de kop klopt niet. ${fields.join("; ")}`);
@@ -230,5 +201,20 @@ export function compileContent(
     } as CompiledContent;
   } catch (error) {
     throw new Error(`${file}: ${(error as Error).message}`, { cause: error });
+  }
+}
+
+/**
+ * A concept (draft: true in the head) is not built in advance and stands nowhere on the site, not even in
+ * the bundle (ARCHITECTUUR 3.33). The head is read as YAML, as compileContent reads it, so both agree.
+ */
+export function isDraft(source: string): boolean {
+  const head = /^---\r?\n([\s\S]*?)\r?\n---/.exec(source)?.[1];
+  if (!head) return false;
+  try {
+    const data = parseYaml(head) as { draft?: unknown } | null;
+    return data?.draft === true;
+  } catch {
+    return false;
   }
 }

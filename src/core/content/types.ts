@@ -31,6 +31,8 @@ export interface LearnSource {
 export interface LearnMeta {
   title: string;
   description: string;
+  /** A concept stands nowhere on the site (ARCHITECTUUR 3.33). */
+  draft: boolean;
   version: string;
   /** The day the article was last checked against its sources. */
   lastCheckedAt: string;
@@ -45,6 +47,8 @@ export interface LearnMeta {
 export interface PostMeta {
   title: string;
   description: string;
+  /** A concept stands nowhere on the site (ARCHITECTUUR 3.33). */
+  draft: boolean;
   date: string;
   author: string;
   category: PostCategory;

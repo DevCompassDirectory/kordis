@@ -24,6 +24,8 @@ export const learnSchema = z.object({
   sources: z.array(source).min(1, "minstens een bron"),
   related: z.array(text).max(3).default([]),
   example: z.enum(contentExamples).optional(),
+  /** A concept is not built and stands nowhere: not on Backstage, not in the list or the feed (ARCHITECTUUR 3.33). */
+  draft: z.boolean().default(false),
 });
 
 export const postSchema = z
@@ -37,6 +39,7 @@ export const postSchema = z
     sources: z.array(source).default([]),
     learn: text.optional(),
     learnPage: sitePath.optional(),
+    draft: z.boolean().default(false),
   })
   .superRefine((post, context) => {
     // A post about rules has a source for its claims and points to the explanation in Leren (A22-A23 3).

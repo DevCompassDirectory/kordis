@@ -151,3 +151,15 @@ const prerenderedPaths = new Set<string>((Object.keys(paths) as RouteKey[]).filt
 export function isPrerenderedPath(path: string): boolean {
   return prerenderedPaths.has(path === "" ? "/" : path);
 }
+
+/**
+ * The files for search engines and readers (ARCHITECTUUR 3.33). They are no page, so they are not in
+ * the register of pages above, and have no code from PAGINALIJST. Built in advance like the site.
+ */
+export const files = {
+  sitemap: "/sitemap.xml",
+  feed: "/feed.xml",
+  robots: "/robots.txt",
+} as const;
+
+export type FileKey = keyof typeof files;

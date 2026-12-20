@@ -1,7 +1,6 @@
 import { RotateCcw, Search } from "lucide-react";
 import { useState } from "react";
 import { useSearchParams } from "react-router";
-import { i18next } from "~/core/i18n/i18n";
 import { useText } from "~/core/i18n/useText";
 import { cx, Field, focusRing, TextInput } from "~/core/ui";
 import { ArticleCard } from "~/site/blocks/reading/ArticleCard";
@@ -22,10 +21,11 @@ import {
 import { NewsletterBlock } from "~/site/blocks/NewsletterBlock";
 import { SiteFrame } from "~/site/frame/SiteFrame";
 import { useHydrated } from "~/site/useHydrated";
+import { feedLink, sitePageMeta } from "~/site/seo";
 
-/** The own title and description of Backstage, with the word blog for search engines (A22-A23 10). */
+/** The own title and description of Backstage, with the word blog for search engines (A22-A23 10), and the feed. */
 export function meta() {
-  return [{ name: "description", content: i18next.t("site.blog.description") }];
+  return sitePageMeta("blog", [feedLink]);
 }
 
 // A22 Backstage, with the explanations and the posts (ARCHITECTUUR 3.28). On a wide screen a fixed sidebar
@@ -89,7 +89,7 @@ export default function BlogPage() {
       >
         {Icon && <Icon className="size-4 shrink-0" aria-hidden="true" />}
         <span className="flex-1">{label}</span>
-        <span className="text-[13px] text-text-muted tabular-nums">{count}</span>
+        <span className={cx("text-[13px] tabular-nums", active ? "text-interactive" : "text-text-muted")}>{count}</span>
       </button>
     );
   };

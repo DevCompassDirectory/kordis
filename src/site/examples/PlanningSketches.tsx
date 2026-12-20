@@ -28,9 +28,15 @@ const bar = "h-[22px] rounded-[5px] border border-interactive/40 bg-interactive-
 /** A project in days, a day in shifts with a start and an end. */
 function Shifts() {
   const days = [
-    [{ from: 0, to: 60 }, { from: 55, to: 100 }],
+    [
+      { from: 0, to: 60 },
+      { from: 55, to: 100 },
+    ],
     [{ from: 20, to: 80 }],
-    [{ from: 0, to: 45 }, { from: 50, to: 95 }],
+    [
+      { from: 0, to: 45 },
+      { from: 50, to: 95 },
+    ],
   ];
   return (
     <div className="grid grid-cols-3 gap-2.5">
@@ -74,7 +80,10 @@ function Team() {
           </span>
           <span className="flex gap-1">
             {[0, 1, 2].map((cert) => (
-              <span key={cert} className={cx("size-2.5 rounded-full", cert < person.certs ? "bg-interactive" : "border border-dashed border-border-strong")} />
+              <span
+                key={cert}
+                className={cx("size-2.5 rounded-full", cert < person.certs ? "bg-interactive" : "border border-dashed border-border-strong")}
+              />
             ))}
           </span>
         </div>
@@ -89,7 +98,12 @@ function Staff() {
     <div className="grid grid-cols-2 gap-3">
       {[Briefcase, User].map((Icon, column) => (
         <div key={column} className={cx(card, "flex flex-col gap-2.5")}>
-          <span className={cx("grid size-8 place-items-center rounded-lg", column === 0 ? "bg-interactive text-on-interactive" : "bg-interactive-subtle text-interactive")}>
+          <span
+            className={cx(
+              "grid size-8 place-items-center rounded-lg",
+              column === 0 ? "bg-interactive text-on-interactive" : "bg-interactive-subtle text-interactive",
+            )}
+          >
             <Icon size={16} strokeWidth={2} />
           </span>
           {[0, 1, 2].map((row) => (
@@ -108,11 +122,11 @@ function Staff() {
 /** A number of people with a role asked of a supplier, who sends back the names. */
 function Crew() {
   return (
-    <div className="flex items-center gap-3">
-      <div className={cx(card, "flex flex-1 flex-col items-center gap-2.5")}>
-        <span className="flex gap-1.5">
+    <div className="flex items-center gap-2 sm:gap-3">
+      <div className={cx(card, "flex min-w-0 flex-1 flex-col items-center gap-2.5")}>
+        <span className="flex gap-1 sm:gap-1.5">
           {[0, 1, 2, 3].map((index) => (
-            <span key={index} className="size-6 rounded-full border-2 border-dashed border-interactive" />
+            <span key={index} className="size-5 rounded-full border-2 border-dashed border-interactive sm:size-6" />
           ))}
         </span>
         <span className={cx(soft, "w-2/3")} />
@@ -120,10 +134,10 @@ function Crew() {
       <span className="grid size-11 flex-none place-items-center rounded-full bg-interactive-subtle text-interactive">
         <Truck size={20} strokeWidth={1.75} />
       </span>
-      <div className={cx(card, "flex flex-1 flex-col items-center gap-2.5")}>
-        <span className="flex gap-1.5">
+      <div className={cx(card, "flex min-w-0 flex-1 flex-col items-center gap-2.5")}>
+        <span className="flex gap-1 sm:gap-1.5">
           {[0, 1, 2, 3].map((index) => (
-            <span key={index} className="grid size-6 place-items-center rounded-full bg-interactive text-on-interactive">
+            <span key={index} className="grid size-5 place-items-center rounded-full bg-interactive text-on-interactive sm:size-6">
               <User size={12} strokeWidth={2.5} />
             </span>
           ))}
@@ -300,7 +314,15 @@ export function FitSketch() {
             </div>
           ))}
         </div>
-        <svg aria-hidden="true" viewBox="0 0 40 200" className="h-[200px] w-8 flex-none text-border-strong" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="4 4">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 40 200"
+          className="h-[200px] w-8 flex-none text-border-strong"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeDasharray="4 4"
+        >
           {[20, 60, 100, 140, 180].map((y) => (
             <path key={y} d={`M0 ${y} C 24 ${y}, 16 100, 40 100`} />
           ))}

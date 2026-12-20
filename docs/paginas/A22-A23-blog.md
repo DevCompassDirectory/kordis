@@ -4,10 +4,10 @@
 |---|---|
 | Routes | A22: `/blog`. A23: `/blog/:slug` |
 | Voor wie | bezoekers die via een zoekmachine of een gedeelde link binnenkomen, en gebruikers die willen weten wat er speelt |
-| Fase | V voor de pagina's, met drie berichten bij livegang. Nieuw, besloten op 19-12. Gebouwd bij V.14 op 20-12. Leren is erin opgegaan: negen artikelen, vijf uitleg en vier berichten (ARCHITECTUUR 3.28) |
+| Fase | V voor de pagina's, met vier berichten en vijf uitleg bij livegang. Nieuw, besloten op 19-12. Gebouwd bij V.14 op 20-12. Leren is erin opgegaan: negen artikelen, vijf uitleg en vier berichten (ARCHITECTUUR 3.28) |
 | Flows | SI-4 |
 
-Deze twee pagina's staan nog niet in KORDIS-PAGINALIJST. Ze komen er bij de volgende versie in, als A22 en A23.
+Deze twee pagina's staan in KORDIS-PAGINALIJST als A22 en A23. Titels, de lijst voor zoekmachines en de feed: ARCHITECTUUR 3.33 (V.18).
 
 ## 1. Functie
 

@@ -1,0 +1,110 @@
+// The check after building (ARCHITECTUUR 3.33), the last part of npm run check. It reads build/client and
+// stops with every problem it finds:
+//   every prerendered page has a title, a description, a fixed address on SITE_ORIGIN and og:title;
+//   while the site is closed for search engines every page says noindex, and vercel.json sends the header;
+//   once open, no prerendered page says noindex, and robots.txt points to the list of pages;
+//   the page for an unknown address always says noindex;
+//   the list of pages names exactly the pages that are built, and the feed has an item per entry.
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { join, relative, sep } from "node:path";
+import { parse as parseYaml } from "yaml";
+
+const root = process.cwd();
+const out = join(root, "build", "client");
+const config = readFileSync(join(root, "src", "site", "config.ts"), "utf8");
+const origin = /SITE_ORIGIN = "([^"]+)"/.exec(config)?.[1];
+const mode = /searchEngines: SearchEngines = "(closed|open)"/.exec(config)?.[1];
+const problems = [];
+const fail = (message) => problems.push(message);
+
+if (!origin || !mode) {
+  console.error("check-build: SITE_ORIGIN of searchEngines niet gevonden in src/site/config.ts");
+  process.exit(1);
+}
+
+function pagesIn(folder) {
+  return readdirSync(folder).flatMap((name) => {
+    const path = join(folder, name);
+    if (statSync(path).isDirectory()) return name === "assets" ? [] : pagesIn(path);
+    return name === "index.html" ? [path] : [];
+  });
+}
+
+const attr = (html, pattern) => pattern.exec(html)?.[1];
+const pages = pagesIn(out);
+const builtPaths = new Set();
+
+for (const file of pages) {
+  const path = `/${relative(out, file).split(sep).slice(0, -1).join("/")}`.replace(/\/$/, "") || "/";
+  builtPaths.add(path);
+  const html = readFileSync(file, "utf8");
+  const title = attr(html, /<title>([^<]*)<\/title>/);
+  const description = attr(html, /<meta name="description" content="([^"]*)"/);
+  const canonical = attr(html, /<link rel="canonical" href="([^"]*)"/);
+  const robots = attr(html, /<meta name="robots" content="([^"]*)"/) ?? "";
+  if (!title?.trim()) fail(`${path}: geen titel`);
+  if (!description?.trim()) fail(`${path}: geen omschrijving`);
+  if (canonical !== `${origin}${path === "/" ? "/" : path}`) fail(`${path}: het vaste adres is ${canonical ?? "er niet"}`);
+  if (!/<meta property="og:title"/.test(html)) fail(`${path}: geen og:title`);
+  if (mode === "closed" && !robots.includes("noindex")) fail(`${path}: geen noindex, terwijl de site dicht is voor zoekmachines`);
+  if (mode === "open" && robots.includes("noindex")) fail(`${path}: noindex, terwijl de site open is voor zoekmachines`);
+}
+
+const fallback = join(out, "__spa-fallback.html");
+if (!existsSync(fallback) || !/<meta name="robots" content="[^"]*noindex/.test(readFileSync(fallback, "utf8")))
+  fail("__spa-fallback.html: geen noindex voor een onbekend adres");
+
+for (const name of ["sitemap.xml", "feed.xml", "robots.txt"]) if (!existsSync(join(out, name))) fail(`${name} is niet gebouwd`);
+
+if (existsSync(join(out, "sitemap.xml"))) {
+  const listed = [...readFileSync(join(out, "sitemap.xml"), "utf8").matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+    (match) => match[1].slice(origin.length) || "/",
+  );
+  for (const path of listed) if (!builtPaths.has(path)) fail(`sitemap.xml noemt ${path}, maar die pagina is niet gebouwd`);
+  for (const path of builtPaths) if (!listed.includes(path)) fail(`sitemap.xml mist ${path}`);
+}
+
+if (existsSync(join(out, "feed.xml"))) {
+  const feed = readFileSync(join(out, "feed.xml"), "utf8");
+  const items = (feed.match(/<item>/g) ?? []).length;
+  const entries = [...builtPaths].filter((path) => path.startsWith("/blog/")).length;
+  if (items !== entries) fail(`feed.xml heeft ${items} items, er zijn ${entries} artikelen gebouwd`);
+}
+
+if (existsSync(join(out, "robots.txt"))) {
+  const robots = readFileSync(join(out, "robots.txt"), "utf8");
+  if (mode === "open" && !robots.includes(`Sitemap: ${origin}/sitemap.xml`)) fail("robots.txt wijst niet naar de lijst van pagina's");
+  if (mode === "closed" && robots.includes("Sitemap:")) fail("robots.txt wijst naar de lijst van pagina's, terwijl de site dicht is");
+}
+
+// A concept never reaches the bundle: its title is in no file of build/client (ARCHITECTUUR 3.33).
+const assets = join(out, "assets");
+const bundle = existsSync(assets)
+  ? readdirSync(assets)
+      .filter((name) => name.endsWith(".js"))
+      .map((name) => readFileSync(join(assets, name), "utf8"))
+      .join("\n")
+  : "";
+for (const folder of ["uitleg", "blog"]) {
+  const dir = join(root, "content", folder);
+  if (!existsSync(dir)) continue;
+  for (const name of readdirSync(dir).filter((file) => file.endsWith(".md"))) {
+    const head = /^---\r?\n([\s\S]*?)\r?\n---/.exec(readFileSync(join(dir, name), "utf8"))?.[1] ?? "";
+    const data = parseYaml(head) ?? {};
+    if (data.draft === true && data.title && bundle.includes(JSON.stringify(String(data.title)).slice(1, -1)))
+      fail(`content/${folder}/${name} is een concept, maar de tekst staat in de bundel`);
+  }
+}
+
+const vercel = JSON.parse(readFileSync(join(root, "vercel.json"), "utf8"));
+const header = (vercel.headers ?? []).some(
+  (rule) => rule.source === "/(.*)" && rule.headers.some((h) => h.key === "X-Robots-Tag" && h.value.includes("noindex")),
+);
+if (mode === "closed" && !header) fail("vercel.json stuurt geen X-Robots-Tag noindex, terwijl de site dicht is");
+if (mode === "open" && header) fail("vercel.json stuurt X-Robots-Tag noindex, terwijl de site open is");
+
+if (problems.length) {
+  console.error(`check-build: ${problems.length} probleem/problemen in build/client\n${problems.map((p) => `  ${p}`).join("\n")}`);
+  process.exit(1);
+}
+console.log(`check-build: ${pages.length} pagina's, de lijst, de feed en robots kloppen. Zoekmachines: ${mode === "closed" ? "dicht" : "open"}.`);

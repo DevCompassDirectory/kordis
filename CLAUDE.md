@@ -78,7 +78,7 @@ Node 26.15.1 (`.nvmrc`). Alle versies staan vast in `package.json`, zie ARCHITEC
 | Opdracht | Wat |
 |---|---|
 | `npm run dev` | de app op de laptop, met herladen. Op `/_dev/ui` staan de primitives, in licht en donker |
-| `npm run check` | alles wat een stap moet doorstaan: typen, eslint, de teksten, de tests en bouwen. Vanaf V.16 ook de controle op de juridische versies |
+| `npm run check` | alles wat een stap moet doorstaan: typen, eslint, de teksten, de tests en bouwen. Vanaf V.16 ook de controle op de juridische versies, vanaf V.18 de controle na het bouwen (`check:build`): titels, `noindex`, de lijst en de feed |
 | `npm run texts` | vergelijkt de json-bestanden van de teksten met de TEKSTEN-documenten |
 | `node scripts/texts.mjs pull <voorvoegsel>...` | zet de sleutels van een stap uit de documenten over, bijvoorbeeld `pull auth` |
 | `npm run build` | bouwt naar `build/client`, met de vooraf gebouwde pagina's en `__spa-fallback.html` |

@@ -7,6 +7,7 @@ import { Section } from "~/site/blocks/Section";
 import { siteMode } from "~/site/config";
 import { SiteFrame } from "~/site/frame/SiteFrame";
 import { QuestionForm } from "./contact/QuestionForm";
+import { sitePageMeta } from "~/site/seo";
 
 function Way({ icon: Icon, title, body, link }: { icon: LucideIcon; title: string; body: string; link?: ReactNode }) {
   return (
@@ -23,6 +24,11 @@ function Way({ icon: Icon, title, body, link }: { icon: LucideIcon; title: strin
   );
 }
 
+/** The title, the description and the fixed address (ARCHITECTUUR 3.33). */
+export function meta() {
+  return sitePageMeta("contact");
+}
+
 // A10 Contact: a question for us, during the pilot and after it. Left what you can expect and where
 // else to go, right the form. On a phone the form comes after the text. The sign-up for the pilot
 // has a page of its own (A10a); after the pilot the line about it goes.
@@ -33,13 +39,7 @@ export default function ContactPage() {
 
   return (
     <SiteFrame page="contact">
-      <Section
-        layout="hero"
-        mediaLast
-        title={text("site.contact.title")}
-        lead={text("site.contact.lead", { term })}
-        media={<QuestionForm />}
-      >
+      <Section layout="hero" mediaLast title={text("site.contact.title")} lead={text("site.contact.lead", { term })} media={<QuestionForm />}>
         <h2 className="sr-only">{text("site.contact.ways.title")}</h2>
         <ul data-contact-ways="" className="m-0 mt-9 flex max-w-[33em] list-none flex-col gap-3 p-0">
           <Way icon={Clock} title={text("site.contact.ways.term.title", { term })} body={text("site.contact.ways.term.body")} />

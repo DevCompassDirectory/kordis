@@ -8,6 +8,9 @@ import { renderUi } from "~/test/render";
 import BlogPage from "./BlogPage";
 import BlogPostPage, { meta } from "./BlogPostPage";
 
+/** The structured data in the head, wherever it stands among the tags. */
+const ldOf = (tags: unknown[]) => tags.find((tag) => typeof tag === "object" && tag !== null && "script:ld+json" in tag);
+
 beforeEach(() => {
   stubReducedMotion(true);
   stubIntersection();
@@ -43,7 +46,17 @@ function fakePost(slug: string, category: Post["meta"]["category"], extra: Parti
     readingMinutes: 2,
     parts: [{ kind: "text", html: "<p>Tekst.</p>" }],
     toc: [],
-    meta: { title: slug, description: "D", date: "2026-12-20", author: "Pascal Meers", category, aboutRules: false, sources: [], ...extra },
+    meta: {
+      title: slug,
+      description: "D",
+      date: "2026-12-20",
+      author: "Pascal Meers",
+      category,
+      aboutRules: false,
+      sources: [],
+      draft: false,
+      ...extra,
+    },
   };
 }
 
@@ -54,7 +67,17 @@ function fakeGuide(slug: string, extra: Partial<Guide["meta"]> = {}): Guide {
     readingMinutes: 2,
     parts: [{ kind: "text", html: "<p>Tekst.</p>" }],
     toc: [],
-    meta: { title: slug, description: "D", version: "1.0", lastCheckedAt: "2026-12-20", author: "Kordis", sources: [], related: [], ...extra },
+    meta: {
+      title: slug,
+      description: "D",
+      version: "1.0",
+      lastCheckedAt: "2026-12-20",
+      author: "Kordis",
+      sources: [],
+      related: [],
+      draft: false,
+      ...extra,
+    },
   };
 }
 
@@ -62,7 +85,7 @@ describe("the nine articles of Backstage (ARCHITECTUUR 3.28)", () => {
   it("carry the name of Kordis, also when the head names no writer", () => {
     for (const entry of entries) expect(entry.meta.author).toBe("Kordis");
     expect(renderEntry("twijfel").querySelector("[data-article-facts]")!.textContent).toContain("Door Kordis");
-    const ld = (meta({ params: { slug: "twijfel" } })[2] as { "script:ld+json": { author: unknown } })["script:ld+json"];
+    const ld = (ldOf(meta({ params: { slug: "twijfel" } })) as { "script:ld+json": { author: unknown } })["script:ld+json"];
     expect(ld.author).toEqual({ "@type": "Organization", name: "Kordis" });
   });
 
@@ -207,7 +230,7 @@ describe("an explanation in Backstage (A17)", () => {
   });
 
   it("is an Article for search engines", () => {
-    const ld = (meta({ params: { slug: "twijfel" } })[2] as { "script:ld+json": { "@type": string; dateModified: string } })["script:ld+json"];
+    const ld = (ldOf(meta({ params: { slug: "twijfel" } })) as { "script:ld+json": { "@type": string; dateModified: string } })["script:ld+json"];
     expect(ld["@type"]).toBe("Article");
     expect(ld.dateModified).toBe("2026-12-20");
   });
@@ -251,8 +274,8 @@ describe("a post (A23)", () => {
 
   it("is a BlogPosting for search engines, with Kordis as the writer", () => {
     const tags = meta({ params: { slug: "rechtsvermoeden-en-dagprijs" } });
-    expect(tags[0]).toEqual({ title: "Het rechtsvermoeden en je dagprijs" });
-    const ld = (tags[2] as { "script:ld+json": { "@type": string; author: { "@type": string; name: string } } })["script:ld+json"];
+    expect(tags[0]).toEqual({ title: "Het rechtsvermoeden en je dagprijs | Kordis" });
+    const ld = (ldOf(tags) as { "script:ld+json": { "@type": string; author: { "@type": string; name: string } } })["script:ld+json"];
     expect(ld["@type"]).toBe("BlogPosting");
     expect(ld.author).toEqual({ "@type": "Organization", name: "Kordis" });
   });

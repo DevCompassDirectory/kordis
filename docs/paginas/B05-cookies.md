@@ -21,10 +21,10 @@ Zeggen wat Kordis op je apparaat bewaart en waarom. Het doel is dat deze pagina 
 
 | Wat | Waarvoor | Hoe lang |
 |---|---|---|
-| Je keuze voor licht of donker | zodat de site eruitziet zoals je hem instelde | tot je hem wist |
-| Je taal | zodra er een tweede taal is | tot je hem wist |
-| Je sessie | zodat je ingelogd blijft, vanaf M0 | tot je uitlogt of de sessie verloopt |
-| Betalen | de betaaldienst zet eigen cookies op zijn eigen pagina, vanaf oktober 2027 | zie de betaaldienst |
+| Je keuze voor licht of donker, in de opslag van je browser | zodat de site eruitziet zoals je hem instelde | tot je hem wist |
+| Waar je was op een pagina, in de opslag van je browser voor dit tabblad | zodat Terug je weer op dezelfde plek brengt | tot je het tabblad sluit |
+
+Dit is de tabel van nu (versie pilot 0.2, nagelopen bij V.18). Later komen er rijen bij, elk in een nieuwe versie: je taal zodra er een tweede taal is, je sessie bij het inloggen vanaf M0, en de eigen cookies van de betaaldienst op zijn eigen pagina.
 
 4. **Hoe je het wist**, in een zin.
 
@@ -38,7 +38,7 @@ Zeggen wat Kordis op je apparaat bewaart en waarom. Het doel is dat deze pagina 
 - **Elke nieuwe dienst op de site is een vraag aan deze pagina.** Lettertypen van een andere partij, een ingesloten video, een kaart, een meetdienst, bescherming tegen misbruik op het formulier: elk daarvan kan een cookie zetten of een adres doorgeven. Daarom staan de lettertypen op onze eigen server en gebruikt het formulier op A10 geen dienst van buiten.
 - **De tabel moet kloppen met wat de browser laat zien.** Voor livegang lopen we de site na in een schone browser en leggen de lijst ernaast.
 
-## 9. Besloten op 19-12
+## 9. Besloten op 19-12 (vervallen op 20-12, zie hoofdstuk 10 en ARCHITECTUUR 3.31)
 
 1. **We meten bezoek, en de site is klaar voor de privacyregels, met of zonder cookies.** Cookies mogen. Hoe we dat hebben uitgewerkt:
 
@@ -56,7 +56,7 @@ Als de melding aan gaat, gelden deze regels:
 - **De keuze wordt onthouden** in de browser, en niet opnieuw gevraagd bij elk bezoek.
 - **Geen vinkjes die al aan staan.**
 
-## 10. Bijgesteld op 19-12: meten met cookies, en dat meteen duidelijk maken
+## 10. Bijgesteld op 19-12: meten met cookies, en dat meteen duidelijk maken (vervallen op 20-12)
 
 Jullie kiezen voor meten met cookies, met een duidelijke melding vanaf de eerste dag. Daarmee wijzigt wat hierboven staat op drie punten:
 

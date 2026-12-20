@@ -10,10 +10,16 @@ import { CoreSketch } from "~/site/examples/CoreSketch";
 import { PrimaryCta } from "~/site/frame/PrimaryCta";
 import { SiteFrame } from "~/site/frame/SiteFrame";
 import { type SitePrices, fallbackPrices, loadSitePrices, priceValues } from "~/site/pricing";
+import { sitePageMeta } from "~/site/seo";
 
 /** The price of the core is read while the page is built, as on Prijzen (ARCHITECTUUR 3.22). */
 export async function loader(): Promise<SitePrices> {
   return loadSitePrices();
+}
+
+/** The title, the description and the fixed address (ARCHITECTUUR 3.33). */
+export function meta() {
+  return sitePageMeta("ownCrew");
 }
 
 // A13 Met een eigen ploeg: a worker who brings his own people is their client at that moment, and
@@ -37,8 +43,22 @@ export default function CrewPage({ loaderData }: { loaderData?: SitePrices }) {
       <FeatureParts
         toc={false}
         parts={[
-          { anchor: "keten", name: "chain", icon: Link2, title: text("site.crew.chain.title"), text: text("site.crew.chain.body"), visual: <CoreSketch name="chain" /> },
-          { anchor: "erbij", name: "get", icon: LayoutGrid, title: text("site.crew.get.title"), text: text("site.crew.get.body"), visual: <OneAccountDiagram /> },
+          {
+            anchor: "keten",
+            name: "chain",
+            icon: Link2,
+            title: text("site.crew.chain.title"),
+            text: text("site.crew.chain.body"),
+            visual: <CoreSketch name="chain" />,
+          },
+          {
+            anchor: "erbij",
+            name: "get",
+            icon: LayoutGrid,
+            title: text("site.crew.get.title"),
+            text: text("site.crew.get.body"),
+            visual: <OneAccountDiagram />,
+          },
           { anchor: "zien", name: "see", icon: Eye, title: text("site.crew.see.title"), text: text("site.crew.see.body"), visual: <VisibleSketch /> },
         ]}
       />

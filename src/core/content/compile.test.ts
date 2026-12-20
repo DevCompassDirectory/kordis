@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compileContent, kindOf } from "./compile";
+import { compileContent, isDraft, kindOf } from "./compile";
 
 const learnHead = `---
 title: De gezichtspunten
@@ -155,5 +155,26 @@ describe("a post", () => {
     expect(compileContent(ok, "content/blog/a.md").meta).toMatchObject({
       sources: [{ name: "Rijksoverheid" }],
     });
+  });
+});
+
+describe("anchors (V.18)", () => {
+  it("refuses a heading of any level with an anchor the page itself uses", () => {
+    const file = "/x/content/uitleg/a.md";
+    const head =
+      "---\ntitle: A\ndescription: B\nversion: '1'\nlastCheckedAt: 2026-12-20\nsources:\n  - name: S\n    url: https://example.org\n    consultedAt: 2026-12-20\n---\n";
+    expect(() => compileContent(`${head}### Inhoud\n\nTekst.`, file)).toThrow(/anker/);
+  });
+});
+
+describe("concepts (V.18)", () => {
+  it("knows a concept by draft: true in its head, and only there", () => {
+    expect(isDraft("---\ntitle: A\ndraft: true\n---\nTekst")).toBe(true);
+    expect(isDraft("---\ntitle: A\ndraft: false\n---\nTekst")).toBe(false);
+    expect(isDraft("---\ntitle: A\n---\ndraft: true")).toBe(false);
+    // Read as YAML, as the head itself: the same answer as the schema.
+    expect(isDraft("---\r\ntitle: A\r\ndraft: true\r\n---\r\nTekst")).toBe(true);
+    expect(isDraft("---\ntitle: A\ndraft: true # nog niet af\n---\nTekst")).toBe(true);
+    expect(isDraft("---\ntitle: A\ndescription: |\n  draft: true\n---\nTekst")).toBe(false);
   });
 });

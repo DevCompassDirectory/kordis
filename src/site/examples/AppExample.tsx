@@ -26,15 +26,7 @@ import {
  * (COMPONENTS 9: ChainLink and DocumentRow come later).
  */
 export type AppExampleName =
-  | "project-people"
-  | "person-steps"
-  | "question"
-  | "outcomes"
-  | "passport"
-  | "required"
-  | "terms"
-  | "terms-headline"
-  | "foreign";
+  "project-people" | "person-steps" | "question" | "outcomes" | "passport" | "required" | "terms" | "terms-headline" | "foreign";
 
 export interface AppExampleProps {
   name: AppExampleName;
@@ -72,7 +64,7 @@ function ProjectPeople({ animate }: { animate: boolean }) {
       <div ref={ref} aria-live="off" className="[&_[data-list]]:rounded-none [&_[data-list]]:border-0">
         <List columns={["minmax(0,1fr)", "auto"]}>
           {exampleRoles.map((role) => (
-            <ListGroup key={role.role} title={role.role} count={role.people.length}>
+            <ListGroup key={role.role} title={role.role} count={role.people.length} heading="p">
               {role.people.map((person) => (
                 <PersonStepRow key={person.person.name} person={person.person} waitingOn={person.waitingOn} step={person.steps[frame]!} />
               ))}
@@ -84,7 +76,10 @@ function ProjectPeople({ animate }: { animate: boolean }) {
         <span>{text("site.example.complete", { complete, total: people.length })}</span>
         {/* A project counts up and never judges: the bar is in the brand colour, not green. */}
         <span aria-hidden="true" className="h-1.5 max-w-40 flex-1 overflow-hidden rounded-full bg-border-subtle">
-          <span className="block h-full rounded-full bg-interactive transition-[width] duration-500" style={{ width: `${(complete / people.length) * 100}%` }} />
+          <span
+            className="block h-full rounded-full bg-interactive transition-[width] duration-500"
+            style={{ width: `${(complete / people.length) * 100}%` }}
+          />
         </span>
       </div>
     </>

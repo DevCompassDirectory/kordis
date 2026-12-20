@@ -137,7 +137,8 @@
 
   --text-primary: var(--neutral-900);
   --text-secondary: var(--neutral-600);
-  --text-muted: var(--neutral-500);
+  /* A tint darker than neutral-500, for 4.5:1 on surface-sunken (ARCHITECTUUR 3.33). */
+  --text-muted: #6b7282;
   --text-inverse: var(--neutral-0);
 
   --interactive: var(--brand-500);
@@ -192,7 +193,7 @@
 
     --text-primary: var(--neutral-100);
     --text-secondary: var(--neutral-400);
-    --text-muted: #7c8496;
+    --text-muted: #7f8799;
     --text-inverse: var(--neutral-950);
 
     --interactive: var(--brand-400);
@@ -238,7 +239,7 @@
 
   --text-primary: var(--neutral-100);
   --text-secondary: var(--neutral-400);
-  --text-muted: #7c8496;
+  --text-muted: #7f8799;
   --text-inverse: var(--neutral-950);
 
   --interactive: var(--brand-400);

@@ -12,6 +12,12 @@ import { FunctionTiles } from "./features/FunctionTiles";
 import { LaterModules } from "./features/LaterModules";
 import { NewsletterLink } from "~/site/blocks/NewsletterBlock";
 import { ModuleBar } from "./features/ModuleBar";
+import { sitePageMeta } from "~/site/seo";
+
+/** The title, the description and the fixed address (ARCHITECTUUR 3.33). */
+export function meta() {
+  return sitePageMeta("features");
+}
 
 // A2 Functies: the product as a timeline (A02 3). A bar with the eight modules stays in view; under
 // it a block per stage, each in its own build: what is there with examples from the app, the next

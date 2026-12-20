@@ -73,7 +73,7 @@ De letters M en O zijn overgeslagen: M0 tot en met M4 zijn al de bouwfases, en d
 
 Besluit 17-12, bijgesteld op 19-12: de tijdlijn op A2 toont alle modules met hun functies en een stand. Een eigen pagina over een module komt pas op de site als de bouw van die module begint. De uitzondering is Planning (A4): die pagina gaat mee in de pilot, met de stand Volgende stap. Voor A5 tot en met A7, A14, A15 en A18 tot en met A21 geldt de regel wel. Ze staan in deze lijst omdat dit het langetermijnplan is.
 
-Wat tijdens de pilot live gaat: A1, A2, A3, A4, A8 tot en met A13, A16, A17, A22 en A23, en groep B.
+Wat tijdens de pilot live gaat: A1, A2, A3, A4, A8 tot en met A13, A22 en A23, en groep B. A16 en A17 zijn opgegaan in A22 en A23 (ARCHITECTUUR 3.28).
 
 ## B. Juridische pagina's
 

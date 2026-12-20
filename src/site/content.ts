@@ -11,6 +11,7 @@ const learnFiles = import.meta.glob<Learn>("/content/uitleg/*.md", { eager: true
 const postFiles = import.meta.glob<Post>("/content/blog/*.md", { eager: true, import: "default" });
 const legalFiles = import.meta.glob<Legal>("/content/juridisch/*.md", { eager: true, import: "default" });
 
-export const learnArticles: Learn[] = Object.values(learnFiles);
-export const posts: Post[] = Object.values(postFiles);
+// A concept arrives here as null: its text is not in the bundle (scripts/contentPlugin.ts).
+export const learnArticles: Learn[] = Object.values(learnFiles).filter((entry): entry is Learn => Boolean(entry) && !entry.meta.draft);
+export const posts: Post[] = Object.values(postFiles).filter((entry): entry is Post => Boolean(entry) && !entry.meta.draft);
 export const legalTexts: Legal[] = Object.values(legalFiles);

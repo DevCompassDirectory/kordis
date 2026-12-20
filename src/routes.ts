@@ -1,16 +1,11 @@
 import { type RouteConfig, index, route } from "@react-router/dev/routes";
-import { routePath } from "./core/routing/paths";
+import { files, routePath } from "./core/routing/paths";
 import { legalPages } from "./site/legalPages";
 
 // The paths come from the register in core/routing/paths.ts. A page is added here when it is built.
 // /_dev/ui and /_dev/site exist only in `npm run dev` and is not in the register: it never reaches the build (ARCHITECTUUR 3.15).
 const devOnly =
-  process.env.NODE_ENV === "production"
-    ? []
-    : [
-        route("_dev/ui", "dev/UiCatalogPage.tsx"),
-        route("_dev/site", "dev/SiteCatalogPage.tsx"),
-      ];
+  process.env.NODE_ENV === "production" ? [] : [route("_dev/ui", "dev/UiCatalogPage.tsx"), route("_dev/site", "dev/SiteCatalogPage.tsx")];
 
 export default [
   index("site/pages/HomePage.tsx"),
@@ -31,14 +26,12 @@ export default [
       id: `legal-${page.route}`,
     }),
   ),
-  route(
-    routePath("linkNewsletterConfirm"),
-    "site/pages/NewsletterConfirmPage.tsx",
-  ),
-  route(
-    routePath("linkNewsletterUnsubscribe"),
-    "site/pages/NewsletterUnsubscribePage.tsx",
-  ),
+  route(routePath("linkNewsletterConfirm"), "site/pages/NewsletterConfirmPage.tsx"),
+  route(routePath("linkNewsletterUnsubscribe"), "site/pages/NewsletterUnsubscribePage.tsx"),
   route(routePath("start"), "modules/start/pages/StartPage.tsx"),
+  // The files for search engines and readers: routes without a page (ARCHITECTUUR 3.33).
+  route(files.sitemap.slice(1), "site/files/sitemap.ts"),
+  route(files.feed.slice(1), "site/files/feed.ts"),
+  route(files.robots.slice(1), "site/files/robots.ts"),
   ...devOnly,
 ] satisfies RouteConfig;

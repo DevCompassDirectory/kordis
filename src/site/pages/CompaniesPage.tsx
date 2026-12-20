@@ -11,6 +11,12 @@ import { CoreSketch } from "~/site/examples/CoreSketch";
 import { PrimaryCta } from "~/site/frame/PrimaryCta";
 import { SiteFrame } from "~/site/frame/SiteFrame";
 import { IconCards } from "./audience/IconCards";
+import { sitePageMeta } from "~/site/seo";
+
+/** The title, the description and the fixed address (ARCHITECTUUR 3.33). */
+export function meta() {
+  return sitePageMeta("forCompanies");
+}
 
 // A11 Voor bedrijven: the story of Functies from the day of a planner. Built as the other pages per
 // audience: the opening with an example, then the blocks of A11 3 in their order, the steps as parts
@@ -51,10 +57,38 @@ export default function CompaniesPage() {
       <FeatureParts
         toc={false}
         parts={[
-          { anchor: "afspraak", name: "terms", icon: FileSignature, title: text("site.companies.do.1.title"), text: text("site.companies.do.1.body"), visual: <AppExample name="terms-headline" /> },
-          { anchor: "uitvraag", name: "inquiry", icon: Send, title: text("site.companies.do.2.title"), text: text("site.companies.do.2.body"), visual: <CoreSketch name="inquiry" /> },
-          { anchor: "vragen", name: "questions", icon: ListChecks, title: text("site.companies.do.3.title"), text: text("site.companies.do.3.body"), visual: <AppExample name="outcomes" /> },
-          { anchor: "stand", name: "steps", icon: MousePointerClick, title: text("site.companies.do.4.title"), text: text("site.companies.do.4.body"), visual: <AppExample name="person-steps" /> },
+          {
+            anchor: "afspraak",
+            name: "terms",
+            icon: FileSignature,
+            title: text("site.companies.do.1.title"),
+            text: text("site.companies.do.1.body"),
+            visual: <AppExample name="terms-headline" />,
+          },
+          {
+            anchor: "uitvraag",
+            name: "inquiry",
+            icon: Send,
+            title: text("site.companies.do.2.title"),
+            text: text("site.companies.do.2.body"),
+            visual: <CoreSketch name="inquiry" />,
+          },
+          {
+            anchor: "vragen",
+            name: "questions",
+            icon: ListChecks,
+            title: text("site.companies.do.3.title"),
+            text: text("site.companies.do.3.body"),
+            visual: <AppExample name="outcomes" />,
+          },
+          {
+            anchor: "stand",
+            name: "steps",
+            icon: MousePointerClick,
+            title: text("site.companies.do.4.title"),
+            text: text("site.companies.do.4.body"),
+            visual: <AppExample name="person-steps" />,
+          },
         ]}
       />
 
@@ -62,7 +96,12 @@ export default function CompaniesPage() {
 
       <Section layout="split" title={text("site.companies.team.title")} lead={text("site.companies.team.body")} media={<RolesDiagram />} />
 
-      <Section layout="split-reverse" title={text("site.companies.proof.title")} lead={text("site.companies.proof.body")} media={<CoreSketch name="bundle" />} />
+      <Section
+        layout="split-reverse"
+        title={text("site.companies.proof.title")}
+        lead={text("site.companies.proof.body")}
+        media={<CoreSketch name="bundle" />}
+      />
 
       <Section layout="quiet" title={text("site.companies.free.title")} lead={text("site.companies.free.body")} />
 

@@ -12,12 +12,8 @@ import { Doors } from "./home/Doors";
 import { MoreCards } from "./home/MoreCards";
 import { ProblemFacts } from "./home/ProblemFacts";
 import { RoadAhead } from "./home/RoadAhead";
-import {
-  type SitePrices,
-  fallbackPrices,
-  loadSitePrices,
-  priceValues,
-} from "~/site/pricing";
+import { type SitePrices, fallbackPrices, loadSitePrices, priceValues } from "~/site/pricing";
+import { sitePageMeta } from "~/site/seo";
 
 const steps = [1, 2, 3, 4] as const;
 
@@ -25,6 +21,11 @@ const steps = [1, 2, 3, 4] as const;
 /** Read while the page is built in advance: the price in the sentence about the price comes from modules. */
 export async function loader(): Promise<SitePrices> {
   return loadSitePrices();
+}
+
+/** The title, the description and the fixed address (ARCHITECTUUR 3.33). */
+export function meta() {
+  return sitePageMeta("home");
 }
 
 export default function HomePage({ loaderData }: { loaderData?: SitePrices }) {
@@ -47,27 +48,14 @@ export default function HomePage({ loaderData }: { loaderData?: SitePrices }) {
         }
         media={<AppExample name="project-people" animate />}
       >
-        {pilot && (
-          <p className="m-0 mt-[18px] text-[14px] leading-[1.5] text-text-muted">
-            {text("site.home.hero.note")}
-          </p>
-        )}
+        {pilot && <p className="m-0 mt-[18px] text-[14px] leading-[1.5] text-text-muted">{text("site.home.hero.note")}</p>}
       </Section>
 
-      <Section
-        layout="band"
-        eyebrow={text("site.home.problem.kicker")}
-        title={text("site.home.problem.title")}
-      >
+      <Section layout="band" eyebrow={text("site.home.problem.kicker")} title={text("site.home.problem.title")}>
         <ProblemFacts />
       </Section>
 
-      <Section
-        layout="timeline"
-        eyebrow={text("site.home.how.kicker")}
-        title={text("site.home.how.title")}
-        lead={text("site.home.how.lead")}
-      >
+      <Section layout="timeline" eyebrow={text("site.home.how.kicker")} title={text("site.home.how.title")} lead={text("site.home.how.lead")}>
         <Timeline
           variant="steps"
           items={steps.map((step) => ({
@@ -87,29 +75,18 @@ export default function HomePage({ loaderData }: { loaderData?: SitePrices }) {
         <DossierHalves />
       </Section>
 
-      <Section
-        layout="quiet"
-        title={text("site.home.vow.title")}
-        lead={text("site.home.vow.body")}
-      />
+      <Section layout="quiet" title={text("site.home.vow.title")} lead={text("site.home.vow.body")} />
 
       <Section
         layout="cards"
         eyebrow={text("site.home.more.kicker")}
         title={text("site.home.more.title")}
-        actions={
-          <Button href={href("features")}>{text("site.home.more.all")}</Button>
-        }
+        actions={<Button href={href("features")}>{text("site.home.more.all")}</Button>}
       >
         <MoreCards />
       </Section>
 
-      <Section
-        layout="roadmap"
-        eyebrow={text("site.home.road.kicker")}
-        title={text("site.home.road.title")}
-        lead={text("site.home.road.lead")}
-      >
+      <Section layout="roadmap" eyebrow={text("site.home.road.kicker")} title={text("site.home.road.title")} lead={text("site.home.road.lead")}>
         <RoadAhead />
       </Section>
 
@@ -117,23 +94,13 @@ export default function HomePage({ loaderData }: { loaderData?: SitePrices }) {
         <Doors />
       </Section>
 
-      <Section
-        layout="person"
-        eyebrow={text("site.home.who.kicker")}
-        title={text("site.home.who.title")}
-        lead={text("site.home.who.body")}
-      />
+      <Section layout="person" eyebrow={text("site.home.who.kicker")} title={text("site.home.who.title")} lead={text("site.home.who.body")} />
 
       <Section
         layout="statement"
-        title={text(
-          "site.home.price.title",
-          priceValues(loaderData ?? fallbackPrices),
-        )}
+        title={text("site.home.price.title", priceValues(loaderData ?? fallbackPrices))}
         lead={text("site.home.price.body")}
-        actions={
-          <Button href={href("pricing")}>{text("site.cta.pricing")}</Button>
-        }
+        actions={<Button href={href("pricing")}>{text("site.cta.pricing")}</Button>}
       />
 
       <Section

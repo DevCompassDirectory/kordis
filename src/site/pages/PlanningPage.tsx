@@ -9,9 +9,15 @@ import { PrimaryCta } from "~/site/frame/PrimaryCta";
 import { SiteFrame } from "~/site/frame/SiteFrame";
 import { functionIcons, siteModules } from "~/site/modules";
 import { type PlanningAnchor, planningAnchors } from "~/site/planningAnchors";
+import { sitePageMeta } from "~/site/seo";
 
 const planning = siteModules.find((module) => module.key === "planning")!;
 const parts = Object.keys(planningAnchors) as PlanningAnchor[];
+
+/** The title, the description and the fixed address (ARCHITECTUUR 3.33). */
+export function meta() {
+  return sitePageMeta("featuresPlanning");
+}
 
 // A4 Planning: what Planning is going to do and how it builds on Mensen en dossiers, for a module that
 // is not there yet (A04). The stage comes from site/modules.ts, so only that word changes when the

@@ -13,6 +13,8 @@ import { ArticleToc, FactsBox } from "~/site/blocks/reading/ArticleAside";
 import { ArticleCard } from "~/site/blocks/reading/ArticleCard";
 import { ArticleCover } from "~/site/blocks/reading/ArticleCover";
 import { StaleNotice } from "~/site/blocks/StaleNotice";
+import { canonicalUrl, feedLink, noindex, pageMeta, siteTitle } from "~/site/seo";
+import { i18next } from "~/core/i18n/i18n";
 import { h1 } from "~/site/blocks/heading";
 import {
   cardFacts,
@@ -37,26 +39,35 @@ import { SiteFrame } from "~/site/frame/SiteFrame";
 /** The own title and description of each entry, as structured data: an Article or a BlogPosting (A17 8, A22-A23 8). */
 export function meta({ params }: { params: { slug?: string } }) {
   const entry = findEntry(params.slug);
-  if (!entry) return [];
+  // An unknown address is no page: search engines leave it out (ARCHITECTUUR 3.33).
+  if (!entry) return [noindex];
+  const path = entryHref(entry.slug);
   const author = { "@type": entry.meta.author === KORDIS ? "Organization" : "Person", name: entry.meta.author };
   const data =
     entry.kind === "learn"
       ? { "@type": "Article", dateModified: entry.meta.lastCheckedAt, author }
       : { "@type": "BlogPosting", datePublished: entry.meta.date, author };
-  return [
-    { title: entry.meta.title },
-    { name: "description", content: entry.meta.description },
-    {
-      "script:ld+json": {
-        "@context": "https://schema.org",
-        ...data,
-        headline: entry.meta.title,
-        description: entry.meta.description,
-        inLanguage: "nl",
-        publisher: { "@type": "Organization", name: "Kordis" },
+  return pageMeta({
+    title: siteTitle(entry.meta.title),
+    description: entry.meta.description,
+    path,
+    type: "article",
+    extra: [
+      feedLink,
+      {
+        "script:ld+json": {
+          "@context": "https://schema.org",
+          ...data,
+          headline: entry.meta.title,
+          description: entry.meta.description,
+          inLanguage: "nl",
+          publisher: { "@type": "Organization", name: i18next.t("site.brand") },
+          url: canonicalUrl(path),
+          mainEntityOfPage: canonicalUrl(path),
+        },
       },
-    },
-  ];
+    ],
+  });
 }
 
 // A23 An entry in Backstage (ARCHITECTUUR 3.28). Both kinds: the breadcrumb Backstage › category, the

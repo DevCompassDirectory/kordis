@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { stubReducedMotion } from "~/test/browser";
 import { renderUi } from "~/test/render";
@@ -28,9 +28,7 @@ describe("PrimaryCta", () => {
 
   it("goes to the pilot sign-up now, with the words of the setting", () => {
     renderUi(<PrimaryCta placement="test" />);
-    expect(
-      screen.getByRole("link", { name: "Meld je aan als pilot" }),
-    ).toHaveAttribute("href", "/pilot");
+    expect(screen.getByRole("link", { name: "Meld je aan als pilot" })).toHaveAttribute("href", "/pilot");
   });
 
   it("changes every primary action at once when the setting changes", async () => {
@@ -46,8 +44,7 @@ describe("PrimaryCta", () => {
       hidden: true,
     });
     expect(links.length).toBeGreaterThanOrEqual(2);
-    for (const link of links)
-      expect(link).toHaveAttribute("href", "/registreren");
+    for (const link of links) expect(link).toHaveAttribute("href", "/registreren");
     expect(screen.queryByText("Meld je aan als pilot")).toBeNull();
   });
 });
@@ -62,26 +59,18 @@ describe("SiteFrame", () => {
     );
     expect(screen.getByRole("main")).toHaveTextContent("inhoud");
     const header = screen.getAllByRole("navigation", { name: "Hoofdmenu" })[0]!;
-    expect(
-      within(header).getByRole("button", { name: "Functies" }),
-    ).toBeInTheDocument();
+    expect(within(header).getByRole("button", { name: "Functies" })).toBeInTheDocument();
     for (const name of ["Prijzen", "Backstage", "Veelgestelde vragen", "Contact"]) {
       expect(within(header).getByRole("link", { name })).toBeInTheDocument();
     }
     const legal = screen.getByRole("navigation", { name: "Juridisch" });
     expect(within(legal).getAllByRole("link")).toHaveLength(5);
-    expect(
-      screen.getByRole("link", { name: "Kordis, naar de voorpagina" }),
-    ).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Kordis, naar de voorpagina" })).toHaveAttribute("href", "/");
   });
 
   it("puts the blog in the menu only from three posts", () => {
-    expect(siteNavigation(2).some((item) => item.key === "site.nav.blog")).toBe(
-      false,
-    );
-    expect(siteNavigation(3).some((item) => item.key === "site.nav.blog")).toBe(
-      true,
-    );
+    expect(siteNavigation(2).some((item) => item.key === "site.nav.blog")).toBe(false);
+    expect(siteNavigation(3).some((item) => item.key === "site.nav.blog")).toBe(true);
   });
 
   it("opens Voor wie and the menu with the keyboard, and Escape shuts them", async () => {
@@ -92,17 +81,46 @@ describe("SiteFrame", () => {
     audience.focus();
     await user.keyboard("{Enter}");
     expect(audience).toHaveAttribute("aria-expanded", "true");
-    expect(
-      screen.getAllByRole("link", { name: /Voor bedrijven/ })[0],
-    ).toHaveAttribute("href", "/voor-bedrijven");
+    expect(screen.getAllByRole("link", { name: /Voor bedrijven/ })[0]).toHaveAttribute("href", "/voor-bedrijven");
     await user.keyboard("{Escape}");
     expect(audience).toHaveAttribute("aria-expanded", "false");
 
     const menu = screen.getByRole("button", { name: "Menu" });
     await user.click(menu);
-    expect(
-      screen.getByRole("button", { name: "Menu sluiten" }),
-    ).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: "Menu sluiten" })).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("starts with the link Naar de inhoud, to the main part of the page (V.18)", async () => {
+    stubReducedMotion(true);
+    const { user } = renderUi(<SiteFrame>{null}</SiteFrame>);
+    await user.tab();
+    const skip = screen.getByRole("link", { name: "Naar de inhoud" });
+    expect(skip).toHaveFocus();
+    expect(skip).toHaveAttribute("href", "#inhoud");
+    expect(screen.getByRole("main")).toHaveAttribute("id", "inhoud");
+  });
+
+  it("gives the focus back to the button after Escape, and closes a menu when the focus leaves it (V.18)", async () => {
+    stubReducedMotion(true);
+    const { user } = renderUi(
+      <SiteFrame>
+        <button type="button">verder</button>
+      </SiteFrame>,
+    );
+    const audience = screen.getByRole("button", { name: "Voor wie" });
+    await user.click(audience);
+    screen.getAllByRole("link", { name: /Voor bedrijven/ })[0]!.focus();
+    await user.keyboard("{Escape}");
+    expect(audience).toHaveAttribute("aria-expanded", "false");
+    expect(audience).toHaveFocus();
+
+    await user.click(audience);
+    expect(audience).toHaveAttribute("aria-expanded", "true");
+    const link = screen.getAllByRole("link", { name: /Voor bedrijven/ })[0]!;
+    act(() => {
+      fireEvent.focusOut(link, { relatedTarget: screen.getByRole("button", { name: "verder" }) });
+    });
+    expect(audience).toHaveAttribute("aria-expanded", "false");
   });
 
   it("opens the large menu of Functies, with the overview and every function linked to its part", async () => {
@@ -113,19 +131,11 @@ describe("SiteFrame", () => {
     await user.keyboard("{Enter}");
     expect(button).toHaveAttribute("aria-expanded", "true");
     const menu = container.querySelector<HTMLElement>("[data-menu=features]")!;
-    expect(
-      within(menu).getByRole("link", { name: /Alle functies/ }),
-    ).toHaveAttribute("href", "/functies");
+    expect(within(menu).getByRole("link", { name: /Alle functies/ })).toHaveAttribute("href", "/functies");
     const core = menu.querySelector<HTMLElement>("[data-menu-module=core]")!;
-    const planning = menu.querySelector<HTMLElement>(
-      "[data-menu-module=planning]",
-    )!;
-    expect(
-      within(core).getByRole("link", { name: "Mensen en dossiers" }),
-    ).toHaveAttribute("href", "/functies/mensen-en-dossiers");
-    expect(
-      within(planning).getByRole("link", { name: "Planning" }),
-    ).toHaveAttribute("href", "/functies/planning");
+    const planning = menu.querySelector<HTMLElement>("[data-menu-module=planning]")!;
+    expect(within(core).getByRole("link", { name: "Mensen en dossiers" })).toHaveAttribute("href", "/functies/mensen-en-dossiers");
+    expect(within(planning).getByRole("link", { name: "Planning" })).toHaveAttribute("href", "/functies/planning");
     const anchored = (box: HTMLElement) =>
       within(box)
         .getAllByRole("link")
@@ -148,22 +158,16 @@ describe("SiteFrame", () => {
     await user.click(screen.getByRole("button", { name: "Voor wie" }));
     const link = screen.getAllByRole("link", { name: /Voor bedrijven/ })[0]!;
     expect(link.querySelector("svg")).not.toBeNull();
-    expect(link).toHaveTextContent(
-      "Zzp'ers inhuren en per project vastleggen.",
-    );
+    expect(link).toHaveTextContent("Zzp'ers inhuren en per project vastleggen.");
   });
 
   it("switches the theme and remembers it under kordis-theme", async () => {
     stubReducedMotion(true);
     const { user } = renderUi(<SiteFrame>{null}</SiteFrame>);
-    await user.click(
-      screen.getByRole("button", { name: "Wissel tussen licht en donker" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Wissel tussen licht en donker" }));
     expect(document.documentElement.dataset.theme).toBe("dark");
     expect(localStorage.getItem("kordis-theme")).toBe("dark");
-    await user.click(
-      screen.getByRole("button", { name: "Wissel tussen licht en donker" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Wissel tussen licht en donker" }));
     expect(localStorage.getItem("kordis-theme")).toBe("light");
   });
 });

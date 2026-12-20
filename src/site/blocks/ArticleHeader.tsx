@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { formatDay } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
+import { cx } from "~/core/ui";
 import { h1, lead } from "./heading";
 
 export type ArticleHeaderProps =
@@ -79,7 +80,8 @@ export function ArticleHeader(props: ArticleHeaderProps) {
           </ol>
         </nav>
       )}
-      <h1 className={h1}>{props.title}</h1>
+      {/* A long Dutch word, like Verwerkersovereenkomst, breaks with a hyphen on a phone (V.18). */}
+      <h1 className={cx(h1, "hyphens-auto [overflow-wrap:break-word]")}>{props.title}</h1>
       {props.kind !== "legal" && props.description && <p className={lead}>{props.description}</p>}
       <ul data-article-facts="" className="m-0 mt-5 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-[14px] leading-5 text-text-muted">
         {facts.map((fact) => (

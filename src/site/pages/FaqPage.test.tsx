@@ -64,7 +64,11 @@ describe("Veelgestelde vragen (A09)", () => {
       expect(details.slice(1).every((node) => !node.open)).toBe(true);
     }
     expect(items(container)).toHaveLength(22);
-    for (const group of faqGroups) expect(screen.getByRole("link", { name: groups.find((node) => node.id === group.anchor)!.querySelector("h2")!.textContent! })).toHaveAttribute("href", `#${group.anchor}`);
+    for (const group of faqGroups)
+      expect(screen.getByRole("link", { name: groups.find((node) => node.id === group.anchor)!.querySelector("h2")!.textContent! })).toHaveAttribute(
+        "href",
+        `#${group.anchor}`,
+      );
   });
 
   it("names no module, no expected date and no amount for the legal presumption", async () => {
@@ -110,7 +114,9 @@ describe("Veelgestelde vragen (A09)", () => {
   it("has the same questions and answers as structured data in the head", async () => {
     const { meta } = await load();
     type Entry = { name: string; acceptedAnswer: { text: string } };
-    const data = (meta({})[0] as { "script:ld+json": { "@type": string; mainEntity: Entry[] } })["script:ld+json"];
+    const data = (meta({}).find((tag) => "script:ld+json" in tag) as { "script:ld+json": { "@type": string; mainEntity: Entry[] } })[
+      "script:ld+json"
+    ];
     expect(data["@type"]).toBe("FAQPage");
     const container = await renderFaq();
     expect(data.mainEntity.map((entry: Entry) => entry.name)).toEqual(items(container).map(question));
@@ -124,7 +130,18 @@ describe("Veelgestelde vragen (A09)", () => {
     expect(layouts).toEqual(["hero", "quiet", "band"]);
     expect(sectionOrderErrors(layouts)).toEqual([]);
     const words = (container.textContent ?? "").toLowerCase();
-    for (const word of ["goedgekeurd", "afgekeurd", "gecertificeerd", "gegarandeerd", "risicovrij", "veilig", "illegaal", "schijnzelfstandig", "conform de belastingdienst"]) expect(words).not.toContain(word);
+    for (const word of [
+      "goedgekeurd",
+      "afgekeurd",
+      "gecertificeerd",
+      "gegarandeerd",
+      "risicovrij",
+      "veilig",
+      "illegaal",
+      "schijnzelfstandig",
+      "conform de belastingdienst",
+    ])
+      expect(words).not.toContain(word);
     expect(words).not.toMatch(/[–—]/);
     expect(container.querySelector("[data-cta] a")).toHaveAttribute("href", "/pilot");
   });

@@ -3,22 +3,32 @@ import { type ReactNode, type RefObject, useEffect } from "react";
 import { NavLink as RouterLink } from "react-router";
 import { cx, focusRing } from "~/core/ui";
 
-/** Closes on Escape and on a click outside. */
-export function useDismiss(
-  open: boolean,
-  close: () => void,
-  ref: RefObject<HTMLElement | null>,
-) {
+/**
+ * Closes on Escape, on a click outside, and when the focus leaves the menu (ARCHITECTUUR 3.17 and 3.33).
+ * After Escape the focus goes back to the button that opened it, so it never falls to the page.
+ */
+export function useDismiss(open: boolean, close: () => void, ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
     if (!open) return;
-    const onKey = (event: KeyboardEvent) => event.key === "Escape" && close();
-    const onClick = (event: MouseEvent) =>
-      ref.current && !ref.current.contains(event.target as Node) && close();
+    const root = ref.current;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      const button = root?.querySelector<HTMLElement>('[aria-expanded="true"]');
+      close();
+      if (button && root?.contains(document.activeElement)) button.focus();
+    };
+    const onClick = (event: MouseEvent) => root && !root.contains(event.target as Node) && close();
+    const onFocusOut = (event: FocusEvent) => {
+      const next = event.relatedTarget as Node | null;
+      if (next && root && !root.contains(next)) close();
+    };
     document.addEventListener("keydown", onKey);
     document.addEventListener("mousedown", onClick);
+    root?.addEventListener("focusout", onFocusOut);
     return () => {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("mousedown", onClick);
+      root?.removeEventListener("focusout", onFocusOut);
     };
   }, [open, close, ref]);
 }
@@ -55,32 +65,15 @@ export function MenuButton({
       )}
     >
       {children}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 10 6"
-        className={cx("h-1.5 w-2.5 transition-transform", open && "rotate-180")}
-      >
-        <path
-          d="M1 1l4 4 4-4"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-        />
+      <svg aria-hidden="true" viewBox="0 0 10 6" className={cx("h-1.5 w-2.5 transition-transform", open && "rotate-180")}>
+        <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" />
       </svg>
     </button>
   );
 }
 
 /** A square with an icon, in the brand colour: the mark of a link in a menu. */
-export function MenuIcon({
-  icon: Icon,
-  size = "md",
-  quiet = false,
-}: {
-  icon: LucideIcon;
-  size?: "sm" | "md";
-  quiet?: boolean;
-}) {
+export function MenuIcon({ icon: Icon, size = "md", quiet = false }: { icon: LucideIcon; size?: "sm" | "md"; quiet?: boolean }) {
   return (
     <span
       aria-hidden="true"
@@ -129,20 +122,10 @@ export function MenuLink({
     >
       {icon && <MenuIcon icon={icon} size={size} />}
       <span className="min-w-0">
-        <span
-          className={cx(
-            "block leading-5 font-medium",
-            fixedHeight && "line-clamp-2",
-            size === "md" ? "text-[14.5px]" : "text-[13.5px]",
-          )}
-        >
+        <span className={cx("block leading-5 font-medium", fixedHeight && "line-clamp-2", size === "md" ? "text-[14.5px]" : "text-[13.5px]")}>
           {title}
         </span>
-        {body && (
-          <span className="mt-0.5 block text-[13px] leading-[18px] text-text-secondary">
-            {body}
-          </span>
-        )}
+        {body && <span className="mt-0.5 block text-[13px] leading-[18px] text-text-secondary">{body}</span>}
       </span>
     </RouterLink>
   );
