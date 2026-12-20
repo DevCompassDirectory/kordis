@@ -917,3 +917,12 @@ Besloten door Pascal op 20-12: pagina's van dezelfde soort zien er hetzelfde uit
 | Waar | B.5 Soorten certificaten (T3) direct na 1.2. B.6 Meldingen over regels en bronnen (T2) direct na 2.13, met de knop en de tabel. Elk met een eigen controle in het BOUWPLAN |
 | MB | Is af met B.1 tot en met B.4. De volgende stap is 1.1 |
 | Tot dan | De controledata van de artikelen in Uitleg staan in Berichten (T5), met Verouderd erbij |
+
+### 3.51 Wat nog een script was, komt in het beheer
+
+| Onderwerp | Besluit |
+|---|---|
+| Waarom | Na B.4 ging een deel van het beheer nog via scripts in `supabase/admin/`. Pascal wil dat in het beheer. Besloten op 20-12 |
+| Welke | B.7 Fouten in de app (T6), B.8 Nieuwsbrief (T7), B.9 Beheerders (T8), B.10 Instellingen (T9). Ze horen bij MB en komen voor 1.1 |
+| Niet | Een nieuwsbrief versturen. De testaccounts een onderneming geven blijft een script, omdat het alleen voor het testen is |
+| De scripts | `fouten.sql` en `beheerder.sql` blijven, om zonder de app te kunnen kijken of de eerste beheerder te maken |

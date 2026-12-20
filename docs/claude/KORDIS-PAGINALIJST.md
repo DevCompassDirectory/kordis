@@ -411,6 +411,10 @@ Alleen voor ons. Niemand buiten Kordis ziet deze pagina's.
 | T3 | Soorten certificaten | `/beheer/certificaten` | Besluit 17-12. Bouw: B.5, na 1.2 |
 | T4 | Bezoek: het dashboard met de eigen telling | `/beheer/bezoek` | Besluit 20-12, paginadocument T04 |
 | T5 | Berichten in Backstage maken en bewerken | `/beheer/berichten` en `/beheer/berichten/:slug` | Besluit 20-12, paginadocument T05 |
+| T6 | Fouten in de app | `/beheer/fouten` | Besluit 20-12. Bouw: B.7 |
+| T7 | Nieuwsbrief: de inschrijvingen | `/beheer/nieuwsbrief` | Besluit 20-12. Bouw: B.8 |
+| T8 | Beheerders | `/beheer/beheerders` | Besluit 20-12. Bouw: B.9 |
+| T9 | Instellingen van Kordis | `/beheer/instellingen` | Besluit 20-12. Bouw: B.10 |
 
 Het beheer wordt gebouwd in stap MB van het BOUWPLAN, direct na M0 (besloten op 20-12).
 

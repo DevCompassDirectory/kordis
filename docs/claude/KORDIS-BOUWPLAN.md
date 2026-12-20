@@ -207,7 +207,7 @@ Klaar wanneer: een bedrijf dat wij uitnodigen maakt een account, komt in de app 
 
 Direct na M0, besloten op 20-12. Klaar wanneer: Pascal logt in, ziet het bezoek en de aanmeldingen, en zet een bericht in Backstage zonder de code aan te raken.
 
-De twee schermen voor gegevens die er pas later zijn, staan bij de stap die die gegevens maakt (besloten op 20-12, ARCHITECTUUR 3.50): B.5 Soorten certificaten (T3) direct na 1.2, en B.6 Meldingen over regels en bronnen (T2) direct na 2.13.
+De twee schermen voor gegevens die er pas later zijn, staan bij de stap die die gegevens maakt (besloten op 20-12, ARCHITECTUUR 3.50): B.5 Soorten certificaten (T3) direct na 1.2, en B.6 Meldingen over regels en bronnen (T2) direct na 2.13. B.7 tot en met B.10 kwamen erbij op 20-12, op verzoek van Pascal: wat tot dan een script in `supabase/admin/` was (ARCHITECTUUR 3.51).
 
 | Stap | Wat | Pagina's en functies | Test |
 |---|---|---|---|
@@ -215,6 +215,10 @@ De twee schermen voor gegevens die er pas later zijn, staan bij de stap die die 
 | B.2 | Aanmeldingen, vragen en klanten, en een pilotbedrijf uitnodigen | T1 | elke actie staat in het logboek |
 | B.3 | Bezoek: het dashboard | T4 | de cijfers kloppen met de telling in de database, en geen enkele rij noemt een persoon |
 | B.4 | Berichten maken en bewerken, met een voorbeeld. Opslaan zet het bestand in de repo op GitHub, Vercel bouwt opnieuw | T5, `save-post` | een bericht dat niet door de controle van de kop komt, wordt niet opgeslagen. De sleutel van GitHub staat alleen in de functie |
+| B.7 | Fouten in de app: de fouten die de app zelf opvangt, de laatste eerst, te zoeken op het kenmerk dat een klant doorgeeft, en hoe vaak dezelfde fout voorkomt | T6, `client_errors` | met het kenmerk uit I1 is de fout te vinden, en geen rij noemt een persoon |
+| B.8 | Nieuwsbrief: wie er ingeschreven staat, bevestigd of niet, en wie zich afmeldde, met de aantallen. Versturen hoort er niet bij | T7, `newsletter_subscriptions` | een afgemeld adres staat niet bij de ingeschrevenen, en het beheer kan niemand inschrijven |
+| B.9 | Beheerders: wie het beheer in mag, iemand toevoegen met zijn e-mailadres, of weghalen | T8, `kordis_admins` | de laatste beheerder kan niet weg, en elke wijziging staat in het logboek |
+| B.10 | Instellingen: de tien instellingen met hun uitleg, en een waarde wijzigen | T9, `app_settings` | een waarde buiten de grenzen wordt geweigerd, en elke wijziging staat in het logboek met de oude en de nieuwe waarde |
 
 ### M1. Werk-paspoort
 
