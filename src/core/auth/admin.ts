@@ -1,11 +1,163 @@
-// Who may enter the admin (ARCHITECTUUR 3.46): a flag for Kordis itself, apart from the roles of a
-// company. The database decides; this only asks. Every function of the admin checks it again.
-import { getSupabase } from "~/core/data/supabase";
+// Our own admin (ARCHITECTUUR 3.46 and 3.47): the flag for Kordis itself, the code from an app as the
+// second step of signing in, and the calls of T1. The database decides; every function of the admin
+// asks is_kordis_admin(), which needs the flag and a session that passed the code (aal2).
+import { type FunctionResult, callFunction } from "~/core/data/callFunction";
+import { getSupabase, type KordisClient } from "~/core/data/supabase";
+import { accessToken } from "./session";
 
-export async function fetchIsAdmin(): Promise<boolean> {
-  const client = getSupabase();
-  if (!client) return false;
-  const { data, error } = await client.rpc("is_kordis_admin");
+function client(): KordisClient {
+  const supabase = getSupabase();
+  if (!supabase) throw new Error("Supabase is not configured");
+  return supabase;
+}
+
+/** none: not an admin (I1). enroll: link an app first. verify: ask the code. ok: in. */
+export type AdminStep = "none" | "enroll" | "verify" | "ok";
+
+export async function fetchAdminStep(): Promise<AdminStep> {
+  const supabase = getSupabase();
+  if (!supabase) return "none";
+  const { data, error } = await supabase.rpc("admin_step");
   if (error) throw error;
-  return data === true;
+  return data === "enroll" || data === "verify" || data === "ok" ? data : "none";
+}
+
+export interface Enrollment {
+  factorId: string;
+  /** An image of the QR code, as Supabase gives it. */
+  qrCode: string;
+  secret: string;
+}
+
+/** Starts linking an app. A link that was begun and not finished is removed first. */
+export async function startEnrollment(): Promise<Enrollment> {
+  const mfa = client().auth.mfa;
+  const listed = await mfa.listFactors();
+  for (const factor of listed.data?.all ?? []) {
+    if (factor.status !== "verified") await mfa.unenroll({ factorId: factor.id });
+  }
+  const { data, error } = await mfa.enroll({ factorType: "totp" });
+  if (error || !data) throw error ?? new Error("enroll failed");
+  return { factorId: data.id, qrCode: data.totp.qr_code, secret: data.totp.secret };
+}
+
+/** The factor to ask the code for, once an app is linked. */
+export async function verifiedFactor(): Promise<string | null> {
+  const { data } = await client().auth.mfa.listFactors();
+  return data?.totp[0]?.id ?? null;
+}
+
+/** Checks a code. Right: the session becomes aal2. */
+export async function verifyCode(factorId: string, code: string): Promise<"ok" | "wrong" | "failed"> {
+  const { error } = await client().auth.mfa.challengeAndVerify({ factorId, code: code.replace(/\s/g, "") });
+  if (!error) return "ok";
+  return error.status === 422 || error.status === 400 || /code|invalid/i.test(error.message) ? "wrong" : "failed";
+}
+
+export interface InboxItem {
+  kind: "application" | "message";
+  id: string;
+  name: string;
+  email: string;
+  companyName: string | null;
+  partyKind: "company" | "sole_trader" | "both" | null;
+  hiresPerYear: string | null;
+  message: string | null;
+  state: "new" | "contacted" | "invited" | "declined" | "answered";
+  handledNote: string | null;
+  createdAt: string;
+}
+
+export async function fetchInbox(open: boolean): Promise<InboxItem[]> {
+  const { data, error } = await client().rpc("admin_inbox", { p_open: open });
+  if (error) throw error;
+  return (data ?? []).map((row) => ({
+    kind: row.kind === "message" ? "message" : "application",
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    companyName: row.company_name,
+    partyKind: (row.party_kind as InboxItem["partyKind"]) ?? null,
+    hiresPerYear: row.hires_per_year,
+    message: row.message,
+    state: row.state as InboxItem["state"],
+    handledNote: row.handled_note,
+    createdAt: row.created_at,
+  }));
+}
+
+export async function setApplication(id: string, state: "contacted" | "declined", note: string): Promise<boolean> {
+  const { data, error } = await client().rpc("admin_set_application", { p_id: id, p_state: state, p_note: note });
+  return !error && data === "ok";
+}
+
+export async function setMessage(id: string, state: "answered" | "new"): Promise<boolean> {
+  const { data, error } = await client().rpc("admin_set_message", { p_id: id, p_state: state });
+  return !error && data === "ok";
+}
+
+export async function invitePilot(email: string): Promise<FunctionResult<{ link: string; expiresAt: string; mailSent: boolean }>> {
+  return callFunction("invite-pilot", { email }, { accessToken: await accessToken() });
+}
+
+export interface CustomerRow {
+  orgId: string;
+  name: string;
+  kind: "company" | "sole_trader";
+  countryCode: string;
+  registrationNumber: string | null;
+  members: number;
+}
+
+export async function searchCustomers(query: string): Promise<CustomerRow[]> {
+  const { data, error } = await client().rpc("admin_customers", { p_query: query });
+  if (error) throw error;
+  return (data ?? []).map((row) => ({
+    orgId: row.org_id,
+    name: row.name,
+    kind: row.kind === "sole_trader" ? "sole_trader" : "company",
+    countryCode: row.country_code,
+    registrationNumber: row.registration_number,
+    members: row.members,
+  }));
+}
+
+export interface Customer {
+  name: string;
+  kind: "company" | "sole_trader";
+  countryCode: string;
+  registrationNumber: string | null;
+  createdAt: string;
+  canHostProjects: boolean;
+  entitlements: Array<{ moduleKey: string; source: "pilot" | "subscription" | "free"; validUntil: string | null; isActive: boolean }>;
+  members: Array<{ firstName: string; lastName: string; email: string; role: "owner" | "planner" | "project_lead" | "employee"; joinedAt: string }>;
+}
+
+interface CustomerJson {
+  name: string;
+  kind: string;
+  country_code: string;
+  registration_number: string | null;
+  created_at: string;
+  can_host_projects: boolean;
+  entitlements: Array<{ module_key: string; source: Customer["entitlements"][number]["source"]; valid_until: string | null; is_active: boolean }>;
+  members: Array<{ first_name: string; last_name: string; email: string; role: Customer["members"][number]["role"]; joined_at: string }>;
+}
+
+/** One customer. Opening it is written in the log. */
+export async function fetchCustomer(orgId: string): Promise<Customer | null> {
+  const { data, error } = await client().rpc("admin_customer", { p_org: orgId });
+  if (error) throw error;
+  if (!data) return null;
+  const json = data as unknown as CustomerJson;
+  return {
+    name: json.name,
+    kind: json.kind === "sole_trader" ? "sole_trader" : "company",
+    countryCode: json.country_code,
+    registrationNumber: json.registration_number,
+    createdAt: json.created_at,
+    canHostProjects: json.can_host_projects,
+    entitlements: json.entitlements.map((e) => ({ moduleKey: e.module_key, source: e.source, validUntil: e.valid_until, isActive: e.is_active })),
+    members: json.members.map((m) => ({ firstName: m.first_name, lastName: m.last_name, email: m.email, role: m.role, joinedAt: m.joined_at })),
+  };
 }

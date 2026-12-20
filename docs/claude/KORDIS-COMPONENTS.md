@@ -724,7 +724,7 @@ interface HireGateProps {
 | `AuthFrame` | groep C | een smalle kaart in het midden, met de kop en de voet van de site eromheen (ARCHITECTUUR 3.38) |
 | `LinkPageFrame` | groep D | het woordmerk, de naam als hij is ingelogd, de vaste voettekst. Geen menu |
 | `AppFrame` | groep E tot en met H | de rail met de wisselaar, de teller van de meldingen |
-| `AdminFrame` | groep T, ons eigen beheer | de schil van `AppFrame` met een eigen menu en een link naar je startpunt. Geen wisselaar, want het beheer hoort bij Kordis en niet bij een onderneming (ARCHITECTUUR 3.46). `app/AdminLayout.tsx` toont I1 aan iedereen behalve de beheerder |
+| `AdminFrame` | groep T, ons eigen beheer | de schil van `AppFrame` met een eigen menu en een link naar je startpunt. Geen wisselaar, want het beheer hoort bij Kordis en niet bij een onderneming (ARCHITECTUUR 3.46). `app/AdminLayout.tsx` toont I1 aan iedereen behalve de beheerder, en vraagt eerst de code uit een app (`MfaEnroll`, `MfaVerify`, ARCHITECTUUR 3.47) |
 
 De schillen in `core/layout/` krijgen alles als props. De versies die gegevens lezen staan in `app/`.
 

@@ -861,4 +861,17 @@ Besloten door Pascal op 20-12: pagina's van dezelfde soort zien er hetzelfde uit
 | De schil | `AdminFrame` in `core/layout`: `AppFrame` met `Rail`, een eigen naam voor het menu (`navLabel`), geen wisselaar, en onderaan Naar je startpunt. `app/AdminLayout.tsx` leest de sessie en de vlag. Het menu staat in `modules/admin/adminNav.ts`, met alleen de gebouwde onderdelen |
 | De route | `admin: /beheer`, pagina T1, soort `app`: niet vooraf gebouwd, niet in de lijst voor zoekmachines en nooit geteld. De andere routes van T komen met hun stap |
 | Teksten | De naamruimte `admin`, per deel geladen, met zes sleutels in TEKSTEN-APP-M0 8a |
-| Open punt voor B.2 | Een tweede stap bij het inloggen voor de beheerder (een code uit een app, MFA van Supabase, zonder kosten). Vanaf B.2 staan in het beheer de gegevens van mensen die zich aanmelden of een vraag stellen. Beslissen voor B.2 |
+| Open punt voor B.2 | Een tweede stap bij het inloggen voor de beheerder. Besloten door Pascal op 20-12: de code uit een app (3.47) |
+
+### 3.47 Bij stap B.2
+
+| Onderwerp | Besluit |
+|---|---|
+| De code uit een app | Besloten door Pascal op 20-12. De app met de code (TOTP) van Supabase, zonder kosten. `is_kordis_admin()` vraagt nu de vlag en een sessie die de code heeft gehad (`aal2` in de sessie). Zo is het beheer ook langs de browser heen dicht zonder code |
+| De stap | `admin_step()` zegt aan de schil: none (I1), enroll (een app koppelen), verify (de code) of ok. Alleen een beheerder hoort meer dan none. Koppelen: de QR-code van Supabase en de sleutel om over te typen; een koppeling die niet is afgemaakt, gaat eerst weg. Codes om te herstellen biedt Supabase niet: wie zijn telefoon kwijt is, haalt de koppeling weg in Supabase (ACTIES-PASCAL 2b) |
+| T1 | Twee tabbladen: Aanmeldingen en vragen, en Klanten (T01). Een aanmelding: Uitnodigen, Zet op Benaderd, Zet op Afgewezen, met een notitie. Een vraag: Zet op Beantwoord en Weer open. Antwoorden opent het eigen mailprogramma (`mailto:`); Kordis verstuurt dat antwoord niet |
+| Uitnodigen | `invite-pilot` neemt naast de sleutel van het script ook de sessie van een beheerder met de code aan. Supabase kijkt het token na; daarna leest de functie `aal` uit hetzelfde token (`sessionAal`). `admin_pilot_invite` kijkt de vlag opnieuw na en schrijft het logboek. Is de mail niet verstuurd, dan staat de link erbij |
+| Klanten | `admin_customers` zoekt op naam of nummer, vanaf twee tekens, hoogstens vijftig. `admin_customer` geeft de modules en de gebruikers met hun rol, nooit de inhoud van een dossier (BH-1) |
+| Het logboek | Elke wijziging en elke keer dat de kaart van een klant opengaat, schrijft een rij in `audit_log` met de beheerder als `actor_id` en zonder `org_id`, dus geen klant leest hem. Acties: `admin_state`, `admin_invite`, `admin_view` |
+| Standen | Gewone labels: Nieuw, Benaderd, Uitgenodigd, Afgewezen, Beantwoord. Geen groen of oranje |
+| Teksten | 57 nieuwe sleutels in TEKSTEN-APP-M0 8a. `admin.empty.*` van B.1 zijn weg |

@@ -847,9 +847,11 @@ select test.ok('N47 uitzetten kan niet zolang er een klus loopt waar hij opdrach
   and not (select can_host_projects from organizations where id = test.id('Z2org')));
 select test.svc($$insert into kordis_admins (profile_id) values (test.id('O'))$$);
 select test.as('O');
+select set_config('request.jwt.claim.aal', 'aal2', false);
 set role authenticated;
 create temp table admin_r0 as select is_kordis_admin() r;
 reset role;
+select set_config('request.jwt.claim.aal', '', false);
 select test.as('P');
 set role authenticated;
 create temp table admin_r1 as select is_kordis_admin() r;
@@ -861,6 +863,64 @@ reset role;
 set role anon;
 select test.ok('N49 een bezoeker vraagt het niet', test.throws($$select is_kordis_admin()$$));
 reset role;
+-- B.2: the admin with the code, and every action in the log.
+select test.svc($$insert into contact_messages (name, email, message) values ('Mila', 'mila@test.nl', 'Een vraag')$$);
+-- The ids before the role changes: no policy lets a client read these tables.
+create temp table adm_ids as select (select id from pilot_applications where email = 'jan@test.nl') app, (select id from contact_messages where email = 'mila@test.nl') msg;
+grant select on adm_ids to authenticated;
+select test.as('O');
+set role authenticated;
+create temp table adm_s0 as select admin_step() r;
+create temp table adm_i0 as select count(*) n from admin_inbox(false);
+create temp table adm_c0 as select admin_set_message((select msg from adm_ids), 'answered') r;
+reset role;
+select test.svc($$insert into auth.mfa_factors (user_id, factor_type, status) values (test.id('O'), 'totp', 'verified')$$);
+set role authenticated;
+create temp table adm_s1 as select admin_step() r;
+reset role;
+select test.as('P');
+set role authenticated;
+create temp table adm_s2 as select admin_step() r;
+reset role;
+select test.ok('N50 de schil weet de stap: geen beheerder, koppelen, de code',
+  (select r from adm_s2) = 'none' and (select r from adm_s0) = 'enroll' and (select r from adm_s1) = 'verify');
+select test.ok('N51 zonder de code geeft het beheer niets en wijzigt het niets',
+  (select n from adm_i0) = 0 and (select r from adm_c0) = 'not_found'
+  and (select state from contact_messages where email = 'mila@test.nl') = 'new');
+select test.as('O');
+select set_config('request.jwt.claim.aal', 'aal2', false);
+set role authenticated;
+create temp table adm_s3 as select admin_step() r;
+create temp table adm_i1 as select count(*) n from admin_inbox(true) where email in ('jan@test.nl', 'mila@test.nl');
+create temp table adm_a1 as select admin_set_application((select app from adm_ids), 'contacted', 'Gebeld') r;
+create temp table adm_a2 as select admin_set_application((select app from adm_ids), 'invited', null) r;
+create temp table adm_m1 as select admin_set_message((select msg from adm_ids), 'answered') r;
+create temp table adm_cu as select count(*) n from admin_customers('Bedrijf');
+create temp table adm_cd as select admin_customer(test.id('A')) j;
+reset role;
+select test.ok('N52 met de code ziet de beheerder de aanmeldingen en de vragen bij elkaar',
+  (select r from adm_s3) = 'ok' and (select n from adm_i1) = 2);
+select test.ok('N53 afhandelen: benaderd met een notitie, beantwoord; uitgenodigd alleen via de uitnodiging',
+  (select r from adm_a1) = 'ok' and (select r from adm_a2) = 'invalid_input' and (select r from adm_m1) = 'ok'
+  and (select state || '/' || handled_note from pilot_applications where email = 'jan@test.nl') = 'contacted/Gebeld'
+  and (select state from contact_messages where email = 'mila@test.nl') = 'answered');
+select test.ok('N54 een klant: de modules en de gebruikers, geen inhoud van dossiers',
+  (select n from adm_cu) >= 1 and (select j ? 'members' and j ? 'entitlements' and not j ? 'dossiers' from adm_cd));
+create temp table adm_inv as select * from admin_pilot_invite(test.id('O'), 'jan@test.nl', 'hash-b2-invite');
+create temp table adm_inv2 as select * from admin_pilot_invite(test.id('P'), 'x@test.nl', 'hash-b2-other');
+select test.ok('N55 elke actie staat in het logboek, met de beheerder als wie het deed',
+  (select count(*) from audit_log where actor_id = test.id('O') and org_id is null
+     and action in ('admin_state', 'admin_view', 'admin_invite')) = 5
+  and (select state from pilot_applications where email = 'jan@test.nl') = 'invited'
+  and (select token_id from adm_inv2) is null
+  and not exists (select 1 from access_tokens where token_hash = 'hash-b2-other'));
+select test.as('P');
+select set_config('request.jwt.claim.aal', '', false);
+set role authenticated;
+select test.ok('N56 een klant leest het logboek van het beheer niet',
+  not exists (select 1 from audit_log where action like 'admin_%'));
+reset role;
+select set_config('request.jwt.claim.aal', '', false);
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

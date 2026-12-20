@@ -7,11 +7,15 @@ type Listener = (event: string, session: { user: { id: string; email: string } }
 export interface FakeOptions {
   user?: { id: string; email: string } | null;
   tables?: Record<string, Row[]>;
+  /** An answer per function, or a function of the arguments. */
   rpc?: Record<string, unknown>;
+  /** The second step of signing in (auth.mfa), for the admin. */
+  mfa?: Record<string, unknown>;
 }
 
-export function fakeSupabase({ user = null, tables = {}, rpc = {} }: FakeOptions) {
+export function fakeSupabase({ user = null, tables = {}, rpc = {}, mfa = {} }: FakeOptions) {
   let listener: Listener = () => undefined;
+  const calls: Array<{ name: string; args: unknown }> = [];
   const chain = (rows: Row[]): Record<string, unknown> => {
     let filtered = rows;
     const self: Record<string, unknown> = {
@@ -34,12 +38,17 @@ export function fakeSupabase({ user = null, tables = {}, rpc = {} }: FakeOptions
         listener = callback;
         return { data: { subscription: { unsubscribe: () => undefined } } };
       },
+      mfa,
     },
     from: (table: string) => chain(tables[table] ?? []),
-    rpc: async (name: string) => ({ data: rpc[name] ?? null, error: null }),
+    rpc: async (name: string, args?: unknown) => {
+      calls.push({ name, args });
+      const answer = rpc[name];
+      return { data: (typeof answer === "function" ? (answer as (a: unknown) => unknown)(args) : answer) ?? null, error: null };
+    },
   };
   setSupabaseForTest(client as unknown as KordisClient);
-  return { signOut: () => listener("SIGNED_OUT", null) };
+  return { signOut: () => listener("SIGNED_OUT", null), calls };
 }
 
 /** A membership as fetchMemberships reads it. */

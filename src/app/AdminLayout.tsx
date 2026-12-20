@@ -1,13 +1,14 @@
-// The route around our own admin (group T, ARCHITECTUUR 3.46). Without a session, or without the flag
-// for Kordis itself, it shows exactly the page of an address that does not exist (I1): nobody learns
-// that there is an admin. The database checks the flag again in every function of the admin.
+// The route around our own admin (group T, ARCHITECTUUR 3.46 and 3.47). Without a session, or without
+// the flag for Kordis itself, it shows exactly the page of an address that does not exist (I1): nobody
+// learns that there is an admin. An admin first links an app or types its code; the database checks the
+// flag and the code again in every function of the admin.
 import "~/core/i18n/admin";
 import "~/core/i18n/app";
 import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { House, Inbox } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { Outlet, useLocation } from "react-router";
-import { fetchIsAdmin } from "~/core/auth/admin";
+import { fetchAdminStep } from "~/core/auth/admin";
 import { useSession } from "~/core/auth/session";
 import { createQueryClient } from "~/core/data/queryClient";
 import { useText } from "~/core/i18n/useText";
@@ -15,7 +16,7 @@ import { AdminFrame } from "~/core/layout";
 import { href } from "~/core/routing/paths";
 import { notFound } from "~/core/routing/notFound";
 import { Skeleton, ToastProvider } from "~/core/ui";
-import { adminNavigation } from "~/modules/admin";
+import { adminNavigation, MfaEnroll, MfaVerify } from "~/modules/admin";
 
 const icons = { overview: <Inbox /> };
 
@@ -35,11 +36,14 @@ function OnlyForAdmin({ children }: { children: ReactNode }) {
   const text = useText();
   const { pathname } = useLocation();
   const signedIn = session.status === "signed_in";
-  const admin = useQuery({ queryKey: ["isKordisAdmin"], queryFn: fetchIsAdmin, enabled: signedIn, retry: false });
+  const step = useQuery({ queryKey: ["adminStep"], queryFn: fetchAdminStep, enabled: signedIn, retry: false });
+  const passed = () => void step.refetch();
 
-  if (session.status === "loading" || (signedIn && admin.isPending)) return <Loading />;
+  if (session.status === "loading" || (signedIn && step.isPending)) return <Loading />;
   // Not signed in, not an admin, or the question failed: the page of an unknown address.
-  if (!signedIn || admin.data !== true) notFound();
+  if (!signedIn || !step.data || step.data === "none") notFound();
+  if (step.data === "enroll") return <MfaEnroll onDone={passed} />;
+  if (step.data === "verify") return <MfaVerify onDone={passed} />;
 
   return (
     <AdminFrame

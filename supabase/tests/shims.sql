@@ -18,6 +18,14 @@ create table auth.one_time_tokens (id uuid primary key default gen_random_uuid()
 create or replace function auth.uid() returns uuid language sql stable as $$
   select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
 $$;
+-- The claims of the session, as Supabase gives them: the sub and the assurance level (for 0021).
+create or replace function auth.jwt() returns jsonb language sql stable as $$
+  select jsonb_strip_nulls(jsonb_build_object(
+    'sub', nullif(current_setting('request.jwt.claim.sub', true), ''),
+    'aal', nullif(current_setting('request.jwt.claim.aal', true), '')))
+$$;
+-- The second step of signing in, as Supabase has it (for 0021).
+create table auth.mfa_factors (id uuid primary key default gen_random_uuid(), user_id uuid, factor_type text, status text);
 grant usage on schema auth to anon, authenticated, service_role;
 
 create schema storage;

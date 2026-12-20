@@ -11,6 +11,13 @@ function setup() {
       emails.push(email);
       return { token_id: "t-1", expires_at: "2027-01-03T10:00:00Z" };
     },
+    createAdminInvite: async (actor, email) => {
+      emails.push(`${actor}:${email}`);
+      return actor === "admin-1" ? { token_id: "t-2", expires_at: "2027-01-03T10:00:00Z" } : { token_id: null, expires_at: null };
+    },
+    getUser: async (authorization) =>
+      authorization?.startsWith("Bearer eyJ") ? { id: authorization.includes("gewoon") ? "user-2" : "admin-1", email: "a@kordis.nl" } : null,
+    origins: ["https://kordis-iota.vercel.app"],
     send: async (mail) => {
       mails.push(mail);
       return { sent: false };
@@ -29,8 +36,25 @@ const post = (authorization: string | null) =>
   });
 
 describe("invite-pilot", () => {
-  it("alleen met de sleutel met alle rechten; een sessie of niets geeft not_found", async () => {
-    for (const authorization of [null, "Bearer eyJ.een.sessie", "Bearer sleutel-met-alle-rechte"]) {
+  const jwt = (claims: object, name = "beheer") => `Bearer eyJ${name}.${btoa(JSON.stringify(claims)).replace(/=+$/, "")}.handtekening`;
+
+  it("met een sessie van de beheerder met de code: via admin_pilot_invite, met hem als wie het deed", async () => {
+    const { deps, emails } = setup();
+    const response = await handle(post(jwt({ aal: "aal2" })), deps);
+    expect((await response.json()).ok).toBe(true);
+    expect(emails).toEqual(["admin-1:mark@dewit.nl"]);
+  });
+
+  it("zonder de code, of als gewone gebruiker, geeft een sessie not_found", async () => {
+    for (const authorization of [jwt({ aal: "aal1" }), jwt({ aal: "aal2" }, "gewoon")]) {
+      const { deps } = setup();
+      const response = await handle(post(authorization), deps);
+      expect((await response.json()).error.code).toBe("not_found");
+    }
+  });
+
+  it("alleen met de sleutel met alle rechten of een sessie; niets geeft not_found", async () => {
+    for (const authorization of [null, "Bearer sleutel-met-alle-rechte"]) {
       const { deps, emails } = setup();
       const response = await handle(post(authorization), deps);
       expect((await response.json()).error.code).toBe("not_found");

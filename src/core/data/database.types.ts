@@ -4141,6 +4141,59 @@ export type Database = {
         }
         Returns: string
       }
+      admin_customer: { Args: { p_org: string }; Returns: Json }
+      admin_customers: {
+        Args: { p_query: string }
+        Returns: {
+          country_code: string
+          created_at: string
+          kind: string
+          members: number
+          name: string
+          org_id: string
+          registration_number: string
+        }[]
+      }
+      admin_inbox: {
+        Args: { p_open?: boolean }
+        Returns: {
+          company_name: string
+          created_at: string
+          email: string
+          handled_at: string
+          handled_note: string
+          hires_per_year: string
+          id: string
+          kind: string
+          message: string
+          name: string
+          party_kind: string
+          state: string
+        }[]
+      }
+      admin_log: {
+        Args: {
+          p_action: string
+          p_after: Json
+          p_before: Json
+          p_record: string
+          p_table: string
+        }
+        Returns: undefined
+      }
+      admin_pilot_invite: {
+        Args: { p_actor: string; p_email: string; p_token_hash: string }
+        Returns: Record<string, unknown>
+      }
+      admin_set_application: {
+        Args: { p_id: string; p_note?: string; p_state: string }
+        Returns: string
+      }
+      admin_set_message: {
+        Args: { p_id: string; p_state: string }
+        Returns: string
+      }
+      admin_step: { Args: Record<PropertyKey, never>; Returns: string }
       adopt_example_role: {
         Args: { example: string; role_name?: string; target_org: string }
         Returns: string

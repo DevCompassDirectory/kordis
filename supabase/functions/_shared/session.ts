@@ -24,3 +24,19 @@ export function sessionUser(url: string, apikey: string, doFetch: typeof fetch =
     return body.id && body.email ? { id: body.id, email: body.email.toLowerCase() } : null;
   };
 }
+
+/**
+ * The assurance level of a session token: aal2 after the code from an app (ARCHITECTUUR 3.47). Read
+ * only after sessionUser has had the token checked by Supabase; on its own it proves nothing.
+ */
+export function sessionAal(authorization: string | null): "aal1" | "aal2" {
+  const token = bearer(authorization);
+  const part = token?.split(".")[1];
+  if (!part) return "aal1";
+  try {
+    const json = atob(part.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(part.length / 4) * 4, "="));
+    return (JSON.parse(json) as { aal?: string }).aal === "aal2" ? "aal2" : "aal1";
+  } catch {
+    return "aal1";
+  }
+}

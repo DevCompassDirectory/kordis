@@ -595,8 +595,68 @@ Alleen voor de beheerder van Kordis (ARCHITECTUUR 3.46). De onderdelen T1 tot en
 | `admin.nav.label` | Menu van het beheer |
 | `admin.nav.overview` | Aanmeldingen |
 | `admin.toApp` | Naar je startpunt |
-| `admin.empty.title` | Nog geen onderdelen |
-| `admin.empty.body` | Hier komen de aanmeldingen, de vragen en de klanten, het bezoek en de berichten. |
+
+Bij stap B.2 (T1, ARCHITECTUUR 3.47):
+
+| Sleutel | Tekst |
+|---|---|
+| `admin.tabs.inbox` | Aanmeldingen en vragen |
+| `admin.tabs.customers` | Klanten |
+| `admin.mfa.enroll.title` | Koppel een app voor de code |
+| `admin.mfa.enroll.body` | Het beheer vraagt na je wachtwoord een code. Scan de QR-code met een app zoals Google Authenticator of 1Password, en typ de code die de app toont. |
+| `admin.mfa.enroll.qr` | QR-code om de app te koppelen |
+| `admin.mfa.enroll.secret` | Kun je niet scannen? Typ deze sleutel in de app: {secret} |
+| `admin.mfa.verify.title` | Typ de code uit je app |
+| `admin.mfa.verify.body` | Het beheer vraagt na je wachtwoord ook de code die je app nu toont. |
+| `admin.mfa.code` | Code uit de app |
+| `admin.mfa.code.hint` | Zes cijfers |
+| `admin.mfa.submit` | Doorgaan |
+| `admin.mfa.wrong` | Deze code klopt niet. Typ de code die de app nu toont. |
+| `admin.mfa.failed` | Dit lukte niet. Probeer het opnieuw. |
+| `admin.inbox.filter.label` | Welke |
+| `admin.inbox.filter.open` | Open |
+| `admin.inbox.filter.all` | Alles |
+| `admin.inbox.kind.application` | Aanmelding voor de pilot |
+| `admin.inbox.kind.message` | Vraag via Contact |
+| `admin.inbox.party.company` | Bedrijf |
+| `admin.inbox.party.sole_trader` | Zzp'er |
+| `admin.inbox.party.both` | Bedrijf en zzp'er |
+| `admin.inbox.hires` | Huurt {range} mensen per jaar in |
+| `admin.inbox.received` | Binnen op {date} |
+| `admin.inbox.state.new` | Nieuw |
+| `admin.inbox.state.contacted` | Benaderd |
+| `admin.inbox.state.invited` | Uitgenodigd |
+| `admin.inbox.state.declined` | Afgewezen |
+| `admin.inbox.state.answered` | Beantwoord |
+| `admin.inbox.note` | Notitie |
+| `admin.inbox.reply` | Antwoorden |
+| `admin.inbox.contacted` | Zet op Benaderd |
+| `admin.inbox.decline` | Zet op Afgewezen |
+| `admin.inbox.answered` | Zet op Beantwoord |
+| `admin.inbox.reopen` | Weer open |
+| `admin.inbox.invite` | Uitnodigen |
+| `admin.inbox.invite.done` | De uitnodiging is verstuurd. |
+| `admin.inbox.invite.notSent` | De mail is niet verstuurd. Stuur deze link zelf: |
+| `admin.inbox.empty.title` | Niets open |
+| `admin.inbox.empty.body` | Nieuwe aanmeldingen en vragen komen hier. |
+| `admin.inbox.emptyAll.title` | Nog niets binnen |
+| `admin.customers.search` | Zoek op naam of nummer |
+| `admin.customers.searchHint` | Minstens twee tekens. |
+| `admin.customers.none` | Geen klant gevonden. |
+| `admin.customers.members` | Gebruikers: {count} |
+| `admin.customers.since` | Klant sinds {date} |
+| `admin.customers.hiring` | Huurt zelf mensen in |
+| `admin.customers.modules` | Modules |
+| `admin.customers.modules.none` | Geen modules |
+| `admin.customers.module.core` | Mensen en dossiers |
+| `admin.customers.source.pilot` | pilot |
+| `admin.customers.source.subscription` | abonnement |
+| `admin.customers.source.free` | gratis |
+| `admin.customers.until` | tot {date} |
+| `admin.customers.users` | Gebruikers |
+| `admin.customers.noContent` | De inhoud van dossiers zie je hier niet. |
+| `admin.customers.back` | Terug naar de klanten |
+| `admin.customers.submit` | Zoeken |
 
 ## 9. Na te lopen
 
