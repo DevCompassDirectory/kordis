@@ -51,7 +51,8 @@ Dit document zegt waar we staan, wat er is besloten en wat de volgende stappen z
 | B.4 | gebouwd op 20-12: T5 Berichten op `/beheer/berichten`, met de lijst van Backstage en Uitleg, een nieuw bericht en bewerken met het voorbeeld ernaast. Opslaan via `save-post`, dat de kop controleert met het schema van de bouw en het bestand op naam van Kordis in de repo zet. Migratie 0023 en `save-post` staan in het project, en migratie 0024 herstelt de dag in de grafiek van B.3. Controle van het BOUWPLAN: een kop die niet klopt wordt niet opgeslagen en GitHub wordt dan niet aangeroepen; de sleutel staat alleen in de functie (tests van `save-post`). `npm run check` is groen (783 tests), de databasetest 309 goed en de tegenproef 19 fout. Opslaan werkt pas als Pascal de sleutel van GitHub heeft gezet (ACTIES-PASCAL 2c). Wacht op nakijken. De keuzes in ARCHITECTUUR 3.49 |
 | B.5 | verplaatst op 20-12: Soorten certificaten (T3) komt direct na 1.2, en Meldingen over regels en bronnen (T2) als B.6 direct na 2.13 (ARCHITECTUUR 3.50). MB gaat verder met B.7 |
 | B.7 tot B.10 | in het BOUWPLAN gezet op 20-12: Fouten, Nieuwsbrief, Beheerders en Instellingen in het beheer (ARCHITECTUUR 3.51) |
-| Volgende | B.7: Fouten in de app (T6) |
+| B.7 | gebouwd op 20-12: Fouten in de app (T6) op `/beheer/fouten`, met zoeken op het kenmerk, de laatste fouten en de fouten die het vaakst voorkomen. Migratie 0025 met `admin_errors`. De controle: met het kenmerk uit I1 is de fout te vinden, en geen rij noemt een persoon (N61, N62). 788 tests (ARCHITECTUUR 3.52) |
+| Volgende | B.8: Nieuwsbrief (T7) |
 
 ## 1. Waar we staan
 

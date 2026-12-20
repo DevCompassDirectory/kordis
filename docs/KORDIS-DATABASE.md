@@ -328,6 +328,8 @@ end $$;
 
 De oude eigenaar wordt planner. Wil hij weg, dan haalt de nieuwe eigenaar hem daarna uit het team.
 
+**Fouten in de app lezen (stap B.7, migratie 0025).** `admin_errors(p_block, p_before, p_reference, p_days)` geeft de beheerder met de code de laatste fouten, een kenmerk of de fouten die het vaakst voorkomen. Alleen de kolommen van `client_errors`, nooit een persoon (ARCHITECTUUR 3.52).
+
 **Het team beheren loopt via functies (stap 0.10, migratie 0018).** Het recht om `org_members` rechtstreeks te wijzigen is terug, en de policy `org_members_update` is weg. `team_members(org)` en `team_invites(org)` geven de eigenaar zijn team met naam, adres, laatst ingelogd en het aantal eigen projecten van een projectleider, en de open uitnodigingen. `set_member_role` wijzigt een rol (nooit naar of van eigenaar, niet de eigen rol) en zet een melding `member_role_changed`. `remove_member` zet een lid op niet actief; wat hij deed, blijft staan. `revoke_org_invite` trekt een open uitnodiging in. Alleen voor ingelogde gebruikers, en de functies kijken zelf na dat de aanroeper de eigenaar is (ARCHITECTUUR 3.44).
 
 **De zzp'er stelt twee dingen in op zijn profiel.** `busy_from_hours` is het aantal bezette uren op een dag vanaf waar hij geen andere klus meer aanneemt. Nul betekent: elke klus maakt de dag bezet (9.1). `hold_days` is hoe lang een ja op een uitvraag hooguit geldt, standaard veertien dagen (5.10).

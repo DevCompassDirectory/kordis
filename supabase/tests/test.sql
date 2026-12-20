@@ -967,6 +967,49 @@ set role authenticated;
 select test.ok('N60 vanuit de browser kan niemand kordis_admin_check aanroepen',
   test.throws($$select kordis_admin_check(auth.uid())$$));
 reset role;
+-- B.7: an error is found by its reference, and no row names a person.
+delete from client_errors;
+insert into client_errors (occurred_at, reference, message, stack, route, release, browser, device) values
+  (now() - interval '1 hour', 'K7Q2M9XA', 'Not a day: [email]', 'at formatDay (LineChart.tsx:12)', '/beheer/bezoek', 'abc123', 'chrome', 'desktop'),
+  (now() - interval '2 hours', 'H4R8T2WC', 'Not a day: [email]', null, '/beheer/bezoek', 'abc123', 'safari', 'mobile'),
+  (now() - interval '3 days', 'P3V6N8LD', 'Failed to fetch', null, '/start', 'abc123', 'firefox', 'desktop'),
+  (now() - interval '20 days', 'Z9X4C7BM', 'Failed to fetch', null, '/start', 'abc122', 'edge', 'desktop');
+insert into client_errors (occurred_at, reference, message, route)
+  select now() - interval '30 days' - make_interval(mins => g), 'AAAA' || lpad(g::text, 4, '0'), 'Oud', '/'
+    from generate_series(1, 50) g;
+select test.as('O');
+select set_config('request.jwt.claim.aal', 'aal2', false);
+set role authenticated;
+create temp table err_find as select admin_errors('find', null, ' k7q2 m9xa ') j;
+create temp table err_none as select admin_errors('find', null, 'QQQQQQQQ') j;
+create temp table err_l1 as select admin_errors('latest') j;
+create temp table err_l2 as select admin_errors('latest', (select (j->'rows'->49->>'occurred_at')::timestamptz from err_l1)) j;
+create temp table err_f7 as select admin_errors('frequent', null, null, 7) j;
+create temp table err_f30 as select admin_errors('frequent', null, null, 30) j;
+create temp table err_bad as select admin_errors('frequent', null, null, 12) j;
+reset role;
+select set_config('request.jwt.claim.aal', '', false);
+set role authenticated;
+create temp table err_no as select admin_errors('latest') j;
+reset role;
+select test.as('P');
+select set_config('request.jwt.claim.aal', 'aal2', false);
+set role authenticated;
+create temp table err_other as select admin_errors('find', null, 'K7Q2M9XA') j;
+reset role;
+select set_config('request.jwt.claim.aal', '', false);
+select test.ok('N61 met het kenmerk uit I1 is de fout te vinden, ook met kleine letters en spaties',
+  (select jsonb_array_length(j) = 1 and j->0->>'reference' = 'K7Q2M9XA' and j->0->>'stack' like 'at formatDay%' from err_find)
+  and (select j = '[]'::jsonb from err_none)
+  and (select jsonb_array_length(j->'rows') = 50 and (j->>'more')::boolean and j->'rows'->0->>'reference' = 'K7Q2M9XA' from err_l1)
+  and (select jsonb_array_length(j->'rows') = 4 and not (j->>'more')::boolean from err_l2)
+  and (select jsonb_array_length(j) = 2 and j->0->>'message' = 'Not a day: [email]' and (j->0->>'count')::int = 2 from err_f7)
+  and (select (j->1->>'count')::int = 2 from err_f30));
+select test.ok('N62 geen rij noemt een persoon, en zonder de code of als klant komt er niets',
+  (select array_agg(k order by k) from err_find, jsonb_object_keys(err_find.j->0) k)
+    = array['browser','device','message','occurred_at','reference','release','route','stack']
+  and not exists (select 1 from err_l1, err_f7 where (err_l1.j::text || err_f7.j::text) ~ '("user|"email"|"name"|"org|@)')
+  and (select j from err_bad) is null and (select j from err_no) is null and (select j from err_other) is null);
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

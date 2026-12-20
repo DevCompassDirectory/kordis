@@ -4154,6 +4154,15 @@ export type Database = {
           registration_number: string
         }[]
       }
+      admin_errors: {
+        Args: {
+          p_before?: string
+          p_block: string
+          p_days?: number
+          p_reference?: string
+        }
+        Returns: Json
+      }
       admin_inbox: {
         Args: { p_open?: boolean }
         Returns: {

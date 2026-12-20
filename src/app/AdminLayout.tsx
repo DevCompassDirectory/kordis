@@ -5,7 +5,7 @@
 import "~/core/i18n/admin";
 import "~/core/i18n/app";
 import { QueryClientProvider, useQuery } from "@tanstack/react-query";
-import { ChartLine, House, Inbox, Newspaper } from "lucide-react";
+import { Bug, ChartLine, House, Inbox, Newspaper } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { Outlet, useLocation } from "react-router";
 import { fetchAdminStep } from "~/core/auth/admin";
@@ -18,7 +18,7 @@ import { notFound } from "~/core/routing/notFound";
 import { Skeleton, ToastProvider } from "~/core/ui";
 import { adminNavigation, MfaEnroll, MfaVerify } from "~/modules/admin";
 
-const icons = { overview: <Inbox />, visits: <ChartLine />, posts: <Newspaper /> };
+const icons = { overview: <Inbox />, visits: <ChartLine />, posts: <Newspaper />, errors: <Bug /> };
 
 function Loading() {
   return (

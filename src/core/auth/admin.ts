@@ -180,6 +180,43 @@ export async function fetchVisits<B extends keyof VisitBlocks>(block: B, days: V
   return data as unknown as VisitBlocks[B];
 }
 
+/** Fouten in de app (T6, ARCHITECTUUR 3.52): the columns of client_errors, never a person. */
+export interface ClientError {
+  occurred_at: string;
+  reference: string;
+  message: string;
+  stack: string | null;
+  route: string | null;
+  release: string | null;
+  browser: string | null;
+  device: "mobile" | "desktop" | null;
+}
+export interface FrequentError {
+  message: string;
+  route: string | null;
+  count: number;
+  last: string;
+}
+
+async function errorsRpc(args: { p_block: string; p_before?: string; p_reference?: string; p_days?: number }) {
+  const { data, error } = await client().rpc("admin_errors", args);
+  if (error) throw error;
+  if (data === null) throw new Error("no answer");
+  return data as unknown;
+}
+
+export async function fetchLatestErrors(before?: string): Promise<{ rows: ClientError[]; more: boolean }> {
+  return (await errorsRpc({ p_block: "latest", ...(before ? { p_before: before } : {}) })) as { rows: ClientError[]; more: boolean };
+}
+
+export async function findError(reference: string): Promise<ClientError[]> {
+  return (await errorsRpc({ p_block: "find", p_reference: reference })) as ClientError[];
+}
+
+export async function fetchFrequentErrors(days: VisitPeriod): Promise<FrequentError[]> {
+  return (await errorsRpc({ p_block: "frequent", p_days: days })) as FrequentError[];
+}
+
 /** The articles of Backstage and Uitleg, through save-post (T5, ARCHITECTUUR 3.49). */
 export type PostFolder = "blog" | "uitleg";
 export interface PostSummary {

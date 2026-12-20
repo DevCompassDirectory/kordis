@@ -926,3 +926,14 @@ Besloten door Pascal op 20-12: pagina's van dezelfde soort zien er hetzelfde uit
 | Welke | B.7 Fouten in de app (T6), B.8 Nieuwsbrief (T7), B.9 Beheerders (T8), B.10 Instellingen (T9). Ze horen bij MB en komen voor 1.1 |
 | Niet | Een nieuwsbrief versturen. De testaccounts een onderneming geven blijft een script, omdat het alleen voor het testen is |
 | De scripts | `fouten.sql` en `beheerder.sql` blijven, om zonder de app te kunnen kijken of de eerste beheerder te maken |
+
+### 3.52 Bij stap B.7
+
+| Onderwerp | Besluit |
+|---|---|
+| Waar | T6 Fouten in de app op `/beheer/fouten`, als vierde onderdeel in het menu van het beheer, met het icoon van een kever |
+| Lezen | een functie `admin_errors(p_block, p_before, p_reference, p_days)` in migratie 0025, zoals Bezoek: `latest` (50 per keer, met `more`), `find` (een kenmerk, zonder spaties en in hoofdletters) en `frequent` (dezelfde melding op dezelfde pagina samengeteld, 7, 30 of 90 dagen, hooguit 20). Alleen voor de beheerder met de code. Zonder de code of als klant komt er `null` |
+| Geen persoon | het antwoord heeft alleen de kolommen van `client_errors`, en een melding is al opgeschoond bij `report-error` (3.37). Databasetests N61 en N62 |
+| Tonen | een melding en de regels uit de code staan als gewone tekst, nooit als link of HTML. De regels uit de code klappen open onder Waar in de code |
+| Alleen lezen | geen fout afhandelen of weggooien. Na negentig dagen gaat een rij vanzelf weg. `supabase/admin/fouten.sql` blijft |
+| Teksten | 21 sleutels `admin.errors.*` en `admin.nav.errors` in TEKSTEN-APP-M0 8a |

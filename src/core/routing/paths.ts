@@ -113,6 +113,7 @@ export const paths = {
   // T. Our own admin, only for the admin of Kordis (ARCHITECTUUR 3.46). The other pages come with MB.
   admin: { path: "/beheer", page: "T1", kind: "app" },
   adminVisits: { path: "/beheer/bezoek", page: "T4", kind: "app" },
+  adminErrors: { path: "/beheer/fouten", page: "T6", kind: "app" },
   adminPosts: { path: "/beheer/berichten", page: "T5", kind: "app" },
   adminPostNew: { path: "/beheer/berichten/nieuw", page: "T5", kind: "app" },
   adminPost: { path: "/beheer/berichten/:folder/:slug", page: "T5", kind: "app" },

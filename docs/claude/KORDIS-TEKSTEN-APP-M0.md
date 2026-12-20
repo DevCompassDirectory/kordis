@@ -736,6 +736,32 @@ Bij stap B.4 (T5, ARCHITECTUUR 3.49):
 | `admin.posts.panel.details` | Over het bericht |
 | `admin.posts.panel.publish.live` | Staat op de site na opslaan. |
 | `admin.posts.panel.publish.draft` | Staat niet op de site. Alleen jij ziet het hier. |
+
+Bij stap B.7:
+
+| Sleutel | Tekst |
+|---|---|
+| `admin.nav.errors` | Fouten |
+| `admin.errors.title` | Fouten in de app |
+| `admin.errors.intro` | De fouten die de app zelf opvangt. Een fout blijft negentig dagen bewaard. |
+| `admin.errors.tab.latest` | Laatste fouten |
+| `admin.errors.tab.frequent` | Vaakst |
+| `admin.errors.search` | Kenmerk |
+| `admin.errors.search.hint` | De acht tekens die iemand doorgeeft, zoals K7Q2M9XA. |
+| `admin.errors.search.button` | Zoeken |
+| `admin.errors.search.clear` | Alle fouten |
+| `admin.errors.notFound` | Geen fout met dit kenmerk. Een fout blijft negentig dagen bewaard. |
+| `admin.errors.empty` | Er is nog geen fout opgevangen. |
+| `admin.errors.more` | Meer |
+| `admin.errors.page` | Pagina |
+| `admin.errors.release` | Versie |
+| `admin.errors.where` | Waar in de code |
+| `admin.errors.noStack` | Geen regels uit de code. |
+| `admin.errors.count` | {count} keer |
+| `admin.errors.last` | Laatst: {moment} |
+| `admin.errors.period` | Periode |
+| `admin.errors.device.mobile` | Telefoon |
+| `admin.errors.device.desktop` | Computer |
 | `admin.posts.preview.invalid` | Het voorbeeld verschijnt als de kop klopt. |
 | `admin.posts.save` | Opslaan |
 | `admin.posts.saved` | Opgeslagen. Het bericht staat binnen enkele minuten live. |
