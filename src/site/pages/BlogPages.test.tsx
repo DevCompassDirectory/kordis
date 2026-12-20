@@ -54,11 +54,18 @@ function fakeGuide(slug: string, extra: Partial<Guide["meta"]> = {}): Guide {
     readingMinutes: 2,
     parts: [{ kind: "text", html: "<p>Tekst.</p>" }],
     toc: [],
-    meta: { title: slug, description: "D", version: "1.0", lastCheckedAt: "2026-12-20", sources: [], related: [], ...extra },
+    meta: { title: slug, description: "D", version: "1.0", lastCheckedAt: "2026-12-20", author: "Kordis", sources: [], related: [], ...extra },
   };
 }
 
 describe("the nine articles of Backstage (ARCHITECTUUR 3.28)", () => {
+  it("carry the name of Kordis, also when the head names no writer", () => {
+    for (const entry of entries) expect(entry.meta.author).toBe("Kordis");
+    expect(renderEntry("twijfel").querySelector("[data-article-facts]")!.textContent).toContain("Door Kordis");
+    const ld = (meta({ params: { slug: "twijfel" } })[2] as { "script:ld+json": { author: unknown } })["script:ld+json"];
+    expect(ld.author).toEqual({ "@type": "Organization", name: "Kordis" });
+  });
+
   it("are the five explanations and the four posts; the post about the controls waits for its source", () => {
     expect(
       entries
@@ -213,7 +220,7 @@ describe("a post (A23)", () => {
     expect(within(crumbs).getByRole("link", { name: "Handige tips" })).toHaveAttribute("href", "/blog?categorie=tips");
     const facts = page.querySelector("[data-article-facts]")!.textContent!;
     expect(facts).toContain("20-12-2026");
-    expect(facts).toContain("Pascal Meers");
+    expect(facts).toContain("Door Kordis");
     expect(page.querySelectorAll("[data-article-source]").length).toBe(2);
     const pointer = page.querySelector('[data-post-pointer="guide"]')!;
     expect(pointer).toHaveAttribute("href", "/blog/werken-in-duitsland");
@@ -242,12 +249,12 @@ describe("a post (A23)", () => {
     expect(relatedEntries(list[0]!, list).map((entry) => entry.slug)).toEqual(["c", "b", "d"]);
   });
 
-  it("is a BlogPosting for search engines, with the writer", () => {
+  it("is a BlogPosting for search engines, with Kordis as the writer", () => {
     const tags = meta({ params: { slug: "rechtsvermoeden-en-dagprijs" } });
     expect(tags[0]).toEqual({ title: "Het rechtsvermoeden en je dagprijs" });
-    const ld = (tags[2] as { "script:ld+json": { "@type": string; author: { name: string } } })["script:ld+json"];
+    const ld = (tags[2] as { "script:ld+json": { "@type": string; author: { "@type": string; name: string } } })["script:ld+json"];
     expect(ld["@type"]).toBe("BlogPosting");
-    expect(ld.author.name).toBe("Pascal Meers");
+    expect(ld.author).toEqual({ "@type": "Organization", name: "Kordis" });
   });
 
   it("that does not exist, links to Backstage", () => {

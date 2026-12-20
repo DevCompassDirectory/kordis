@@ -62,14 +62,11 @@ describe("the head per kind", () => {
     expect(() => compileContent("---\ntitle: x\n---\n", "content/elders/z.md")).toThrow(/uitleg, blog of juridisch/);
   });
 
-  it("requires a date, a writer and a category on a post, and a version on a legal text", () => {
-    expect(() => compileContent("---\ntitle: T\ndescription: D\n---\n", "content/blog/a.md")).toThrow(/date.*author.*category/);
+  it("requires a date and a category on a post, and a version on a legal text; the writer is Kordis unless named", () => {
+    expect(() => compileContent("---\ntitle: T\ndescription: D\n---\n", "content/blog/a.md")).toThrow(/date.*category/);
     expect(() => compileContent("---\ntitle: T\neffectiveFrom: 2026-12-31\n---\n", "content/juridisch/a.md")).toThrow(/version/);
-    const post = compileContent(
-      "---\ntitle: T\ndescription: D\ndate: 2026-12-01\nauthor: Pascal Meers\ncategory: tips\n---\nTekst.",
-      "content/blog/a.md",
-    );
-    expect(post.meta).toMatchObject({ aboutRules: false });
+    const post = compileContent("---\ntitle: T\ndescription: D\ndate: 2026-12-01\ncategory: tips\n---\nTekst.", "content/blog/a.md");
+    expect(post.meta).toMatchObject({ aboutRules: false, author: "Kordis" });
   });
 
   it("refuses a file without a head, a day that is not a day, and a heading of level 1", () => {

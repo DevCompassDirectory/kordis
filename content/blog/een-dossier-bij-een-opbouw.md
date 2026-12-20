@@ -2,7 +2,6 @@
 title: Wat een dossier is, aan de hand van een opbouw
 description: Twaalf zzp'ers op een opbouw van vier dagen. Wat staat er dan in een dossier, en hoeveel werk is het?
 date: 2026-12-20
-author: Pascal Meers
 category: practice
 learn: wat-een-dossier-is
 ---

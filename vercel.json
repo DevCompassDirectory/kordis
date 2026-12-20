@@ -11,6 +11,11 @@
       "permanent": true
     },
     {
+      "source": "/leren/",
+      "destination": "/blog?categorie=uitleg",
+      "permanent": true
+    },
+    {
       "source": "/leren/:slug",
       "destination": "/blog/:slug",
       "permanent": true

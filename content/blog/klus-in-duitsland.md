@@ -2,7 +2,6 @@
 title: "Een klus in Duitsland: wat je vooraf regelt"
 description: Werk je als zzp'er een paar dagen over de grens, dan begint het met de A1-verklaring. Wat het is, waar je hem aanvraagt en wat je verder nagaat.
 date: 2026-12-20
-author: Pascal Meers
 category: tips
 aboutRules: true
 learn: werken-in-duitsland

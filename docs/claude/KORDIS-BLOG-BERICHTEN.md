@@ -284,4 +284,5 @@ De berichten staan nu als bestanden in `content/blog/`. Die zijn de bron. Wat er
 5. **Bericht 3** (Handige tips): bijgewerkt met de folder van de SVB: 2 jaar en onder voorwaarden tot 5, de voorwaarden voor een zelfstandige, en de op- en afbouw van beurzen in de meldplicht. Het Grensinfopunt en het UWV zijn weg, want de folder noemt ze niet. Het verwijst naar Werken in Duitsland.
 6. **Bericht 5** (Wetgeving): "Vanaf 31 december 2026", de € 36 uit de wet en de € 39 van de Rijksoverheid, met de wet, het besluit en de pagina van de Rijksoverheid als bron. Het voorbeeld van € 360 blijft. De zin over de Belastingdienst en de bronnen Salaris Vanmorgen en De Zaak zijn weg. Het verwijst naar Het rechtsvermoeden.
 7. **Punt 6.9 is af:** de uitleg bestaat.
-8. **Nog open:** 6.2 (wat meetelt in het uurtarief), 6.4 (de Kamerbrief), 6.6 (het woord van de sector) en 6.7 (de schrijver).
+8. **De schrijver is Kordis**, besloten door Pascal op 20-12 (punt 6.7 is af).
+9. **Nog open:** 6.2 (wat meetelt in het uurtarief), 6.4 (de Kamerbrief) en 6.6 (het woord van de sector).

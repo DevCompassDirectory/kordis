@@ -31,7 +31,7 @@ Berichten met een datum en een schrijver. `category` is tips, government, legisl
 title: ...
 description: ...
 date: 2026-12-01
-author: Pascal Meers
+author: Kordis          # mag weg: zonder staat er Kordis
 category: tips
 aboutRules: true        # na een half jaar een regel bovenaan
 sources: [...]          # verplicht als aboutRules true is

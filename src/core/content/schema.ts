@@ -6,6 +6,8 @@ import { contentExamples, postCategories, type ContentKind } from "./types";
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "een dag als 2026-12-19");
 const text = z.string().trim().min(1, "ontbreekt");
+/** The writer of every article in Backstage, unless the head names another (ARCHITECTUUR 3.28). */
+export const KORDIS = "Kordis";
 const sitePath = z.string().regex(/^\/[a-z0-9/-]*$/, "een link of een pad op de site");
 const source = z.object({
   name: text,
@@ -18,6 +20,7 @@ export const learnSchema = z.object({
   description: text,
   version: text,
   lastCheckedAt: day,
+  author: text.default(KORDIS),
   sources: z.array(source).min(1, "minstens een bron"),
   related: z.array(text).max(3).default([]),
   example: z.enum(contentExamples).optional(),
@@ -28,7 +31,7 @@ export const postSchema = z
     title: text,
     description: text,
     date: day,
-    author: text,
+    author: text.default(KORDIS),
     category: z.enum(postCategories),
     aboutRules: z.boolean().default(false),
     sources: z.array(source).default([]),

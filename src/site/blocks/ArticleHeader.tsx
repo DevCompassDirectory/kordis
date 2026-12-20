@@ -11,6 +11,7 @@ export type ArticleHeaderProps =
       readingMinutes: number;
       version: string;
       lastCheckedAt: string;
+      author?: string;
       /** The category, already a text, with the place it links to, for the breadcrumb Backstage › Uitleg. */
       category?: { label: string; href: string };
       blogHref?: string;
@@ -38,6 +39,7 @@ export function ArticleHeader(props: ArticleHeaderProps) {
   const facts =
     props.kind === "learn"
       ? [
+          ...(props.author ? [text("site.article.by", { author: props.author })] : []),
           text("site.article.readingMinutes", { count: props.readingMinutes }),
           text("site.article.version", { version: props.version }),
           text("site.article.checked", {

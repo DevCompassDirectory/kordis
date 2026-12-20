@@ -1,6 +1,7 @@
 import { ArrowRight, BookOpen } from "lucide-react";
 import { createElement, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
+import { KORDIS } from "~/core/content/schema";
 import { formatDay } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { href } from "~/core/routing/paths";
@@ -36,10 +37,11 @@ import { SiteFrame } from "~/site/frame/SiteFrame";
 export function meta({ params }: { params: { slug?: string } }) {
   const entry = findEntry(params.slug);
   if (!entry) return [];
+  const author = { "@type": entry.meta.author === KORDIS ? "Organization" : "Person", name: entry.meta.author };
   const data =
     entry.kind === "learn"
-      ? { "@type": "Article", dateModified: entry.meta.lastCheckedAt }
-      : { "@type": "BlogPosting", datePublished: entry.meta.date, author: { "@type": "Person", name: entry.meta.author } };
+      ? { "@type": "Article", dateModified: entry.meta.lastCheckedAt, author }
+      : { "@type": "BlogPosting", datePublished: entry.meta.date, author };
   return [
     { title: entry.meta.title },
     { name: "description", content: entry.meta.description },
@@ -118,6 +120,7 @@ export default function BlogPostPage() {
               readingMinutes={entry.readingMinutes}
               version={entry.meta.version}
               lastCheckedAt={entry.meta.lastCheckedAt}
+              author={entry.meta.author}
               category={crumb}
               blogHref={href("blog")}
             />
@@ -203,6 +206,7 @@ type Row = { label: string; value: ReactNode };
 function guideFacts(text: Text, guide: Guide, category: ReactNode, sources: Row[]): Row[] {
   return [
     { label: text("site.post.facts.category"), value: category },
+    { label: text("site.post.facts.author"), value: guide.meta.author },
     { label: text("site.article.facts.reading"), value: text("site.article.readingMinutes", { count: guide.readingMinutes }) },
     { label: text("site.article.facts.version"), value: guide.meta.version },
     { label: text("site.article.facts.checked"), value: formatDay(guide.meta.lastCheckedAt) },

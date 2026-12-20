@@ -59,7 +59,6 @@ VITE_SUPABASE_URL=https://drdiccddawqszctkfmnc.supabase.co node scripts/test-sub
 
 9. **De vier berichten van Backstage lezen** voor ze live gaan, in `content/blog/` of met `npm run dev` op `/blog`. Wat bij de bouw veranderde, staat in KORDIS-BLOG-BERICHTEN 7. De teksten van Backstage staan in TEKSTEN-SITE 14.
 10. **De Kamerbrief over de verzuimboetes.** Bericht 4, Wat er sinds 1 januari 2027 geldt bij een controle, gaat pas live als die brief is gelezen. Geef de link of de pdf.
-11. **De schrijver van de berichten:** nu staat er Pascal Meers. Zeg het als het Kordis moet zijn.
 
 ## 5. Juridisch
 

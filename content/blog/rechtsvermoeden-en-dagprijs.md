@@ -2,7 +2,6 @@
 title: Het rechtsvermoeden en je dagprijs
 description: Vanaf 31 december 2026 geldt het rechtsvermoeden bij een laag uurtarief. In onze sector werken veel mensen met een dagprijs. Wat betekent het dan?
 date: 2026-12-20
-author: Pascal Meers
 category: legislation
 aboutRules: true
 learn: rechtsvermoeden

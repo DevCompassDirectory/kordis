@@ -34,6 +34,8 @@ export interface LearnMeta {
   version: string;
   /** The day the article was last checked against its sources. */
   lastCheckedAt: string;
+  /** Kordis, unless the head names another. */
+  author: string;
   sources: LearnSource[];
   related: string[];
   /** The example from the app in Zo werkt dit in Kordis. */

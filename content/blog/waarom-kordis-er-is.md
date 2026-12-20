@@ -2,7 +2,6 @@
 title: Waarom Kordis er is
 description: In de evenementensector kloppen de afspraken met zzp'ers meestal wel. Ze staan alleen nergens. Daarom is Kordis er.
 date: 2026-12-20
-author: Pascal Meers
 category: new
 learnPage: /functies/mensen-en-dossiers
 ---
