@@ -850,3 +850,15 @@ Besloten door Pascal op 20-12: pagina's van dezelfde soort zien er hetzelfde uit
 | De gratis dossiers | Tien min `free_dossiers_used`. Bij twee of minder staat het in een melding op de pagina, bij nul staat er dat ze gebruikt zijn. De knop naar een abonnement komt met de betaaldienst. Heeft de zzp'er een recht op de kern, dan telt het niet |
 | Het menu | Na aanzetten of uitzetten laadt de app de ondernemingen opnieuw. Projecten, Dossiers en Netwerk staan dan in `buildNavigation`; in de rail verschijnen ze als hun pagina's gebouwd zijn (3.40) |
 | Teksten | Nieuw: `settings.modules.hire.confirm.read` en `settings.modules.hire.disabled` |
+
+### 3.46 Bij stap B.1
+
+| Onderwerp | Besluit |
+|---|---|
+| De vlag | De tabel `kordis_admins`, los van de rollen van een onderneming, met beveiliging per rij en zonder regels. `is_kordis_admin()` voor wie is ingelogd. Elke functie van het beheer (B.2 tot en met B.5) kijkt daar eerst; de schil alleen is geen beveiliging. Weghalen geldt meteen, niet pas na de sessie |
+| Wie erin komt | Met `supabase/admin/beheerder.sql`, met het e-mailadres in Supabase gedraaid. Geen adres in het repo. Het testaccount `test-04@kordis-proef.invalid` is beheerder om te bekijken (op verzoek van Pascal, 20-12); dat gaat weg met het testaccount |
+| Wie het niet mag | Een gewone gebruiker en wie niet is ingelogd, krijgen I1, precies de pagina van een adres dat niet bestaat. Ook zonder sessie geen sturen naar Inloggen: zo weet niemand dat er een beheer is. Je logt in bij `/inloggen` en opent daarna `/beheer`. Nergens staat een link naar het beheer |
+| De schil | `AdminFrame` in `core/layout`: `AppFrame` met `Rail`, een eigen naam voor het menu (`navLabel`), geen wisselaar, en onderaan Naar je startpunt. `app/AdminLayout.tsx` leest de sessie en de vlag. Het menu staat in `modules/admin/adminNav.ts`, met alleen de gebouwde onderdelen |
+| De route | `admin: /beheer`, pagina T1, soort `app`: niet vooraf gebouwd, niet in de lijst voor zoekmachines en nooit geteld. De andere routes van T komen met hun stap |
+| Teksten | De naamruimte `admin`, per deel geladen, met zes sleutels in TEKSTEN-APP-M0 8a |
+| Open punt voor B.2 | Een tweede stap bij het inloggen voor de beheerder (een code uit een app, MFA van Supabase, zonder kosten). Vanaf B.2 staan in het beheer de gegevens van mensen die zich aanmelden of een vraag stellen. Beslissen voor B.2 |

@@ -2038,6 +2038,37 @@ export type Database = {
         }
         Relationships: []
       }
+      kordis_admins: {
+        Row: {
+          added_at: string
+          profile_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_at?: string
+          profile_id: string
+        }
+        Update: {
+          added_at?: string
+          profile_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kordis_admins_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: true
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "kordis_admins_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       legal_acceptances: {
         Row: {
           accepted_at: string
@@ -4302,6 +4333,7 @@ export type Database = {
         Args: { target_inquiry: string }
         Returns: boolean
       }
+      is_kordis_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_lead_candidate: {
         Args: { target_profile: string; target_project: string }
         Returns: boolean

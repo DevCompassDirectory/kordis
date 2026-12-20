@@ -1,3 +1,5 @@
+export { AdminFrame } from "./AdminFrame";
+export type { AdminFrameProps } from "./AdminFrame";
 export { AppFrame } from "./AppFrame";
 export type { AppFrameProps } from "./AppFrame";
 export { AuthFrame } from "./AuthFrame";

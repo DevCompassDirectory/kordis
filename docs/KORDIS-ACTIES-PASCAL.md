@@ -58,6 +58,11 @@ Zonder koppeling staat een KvK-nummer op Nog niet gecontroleerd en zegt de knop 
 1. **Een abonnement op de API van de KvK aanvragen**, voor de Basisprofiel API, op developers.kvk.nl. Volgens de KvK kost dat € 6,40 per maand, en elke controle € 0,02. Kordis controleert een nummer na het registreren en als de eigenaar op Controleren klikt, hooguit een keer per dag per onderneming.
 2. **De sleutel in Supabase zetten.** Bij Edge Functions, Secrets: `KVK_API_KEY` met de sleutel die je van de KvK krijgt. Zet hem nergens anders neer. Zeg het daarna in de sessie, dan controleren we een echt nummer.
 
+## 2b. Jezelf beheerder maken (stap B.1)
+
+1. **Je eigen account beheerder maken.** Open in Supabase, in het project `kordis`, de SQL Editor. Plak `supabase/admin/beheerder.sql`, zet je eigen e-mailadres op de plek van ADRES in de regel met insert, en draai het. Krijg je geen regel terug, dan bestaat er nog geen account met dat adres.
+2. **Het testaccount is nu ook beheerder**, om het beheer te bekijken. Dat gaat vanzelf weg als je het testaccount verwijdert.
+
 ## 3. Controleren of het werkt
 
 1. **De begrenzing opnieuw draaien**, na het volle uur. Je eigen internetadres mag dan een uur niet aanmelden.

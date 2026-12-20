@@ -585,6 +585,19 @@ De teksten voor betalen, facturen en opzeggen komen aan het einde van de pilot, 
 
 ---
 
+## 8a. Ons eigen beheer (T, stap B.1)
+
+Alleen voor de beheerder van Kordis (ARCHITECTUUR 3.46). De onderdelen T1 tot en met T5 krijgen hun teksten bij hun eigen stap.
+
+| Sleutel | Tekst |
+|---|---|
+| `admin.title` | Beheer |
+| `admin.nav.label` | Menu van het beheer |
+| `admin.nav.overview` | Aanmeldingen |
+| `admin.toApp` | Naar je startpunt |
+| `admin.empty.title` | Nog geen onderdelen |
+| `admin.empty.body` | Hier komen de aanmeldingen, de vragen en de klanten, het bezoek en de berichten. |
+
 ## 9. Na te lopen
 
 1. **De lengte van een wachtwoord en de geldigheid van de herstellink** zijn ons voorstel. Ze moeten gelijk zijn aan de instellingen in Supabase, die we bij stap 0.4 zetten.

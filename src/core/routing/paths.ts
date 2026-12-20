@@ -109,6 +109,9 @@ export const paths = {
   settingsCalendar: { path: "/instellingen/agenda-koppeling", page: "H6", kind: "app" },
   settingsPrivacy: { path: "/instellingen/privacy", page: "H7", kind: "app" },
   settingsRoles: { path: "/instellingen/rollen", page: "H8", kind: "app" },
+
+  // T. Our own admin, only for the admin of Kordis (ARCHITECTUUR 3.46). The other pages come with MB.
+  admin: { path: "/beheer", page: "T1", kind: "app" },
 } as const satisfies Record<string, RouteDefinition>;
 
 export type RouteKey = keyof typeof paths;

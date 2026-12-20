@@ -749,6 +749,7 @@ create policy support_access_log_select on support_access_log
 - **Een persoon geeft toestemming voor zijn eigen gegevens, de eigenaar voor die van het bedrijf.** Een planner kan dat niet namens het bedrijf.
 - **Intrekken kan elk moment**, door wie de toestemming gaf of door de eigenaar.
 - **Alles wat wij openen, komt in `support_access_log`.** Alleen ons beheer schrijft daar, met de service role. Wie de toestemming gaf, leest wat er is geopend en door wie.
+- **Wie het beheer in mag** (migratie 0020, stap B.1): de tabel `kordis_admins` met een `profile_id` per beheerder, met beveiliging per rij en zonder regels, dus niet te lezen of te wijzigen vanuit de browser. `is_kordis_admin()` zegt of de aanroeper beheerder is. Elke functie van het beheer kijkt daar eerst. Een rij weghalen geldt meteen. Een beheerder komt erin met `supabase/admin/beheerder.sql` (ARCHITECTUUR 3.46).
 - **Zonder geldige toestemming opent ons beheer niets.** Die controle zit in de functies van het beheer (pagina's T1 tot en met T3), die nog hun eigen aanvulling krijgen. Deze tabellen zijn daar de voorwaarde voor.
 
 ---

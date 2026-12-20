@@ -1,0 +1,13 @@
+// The menu of the admin (T1 to T5, PAGINALIJST T). A part is listed once its page is built.
+import type { TextKey } from "~/core/i18n/resources";
+
+/** The pages of the admin without a parameter in their path. More come with B.2 to B.5. */
+export type AdminRoute = "admin";
+
+export interface AdminNavItem {
+  route: AdminRoute;
+  labelKey: TextKey;
+  icon: "overview";
+}
+
+export const adminNavigation: AdminNavItem[] = [{ route: "admin", labelKey: "admin.nav.overview", icon: "overview" }];

@@ -12,10 +12,12 @@ export interface RailProps {
   footer: RailItemProps[];
   collapsed: boolean;
   onToggle: () => void;
+  /** The name of the menu for a screen reader. The app by default; the admin has its own. */
+  navLabel?: string;
 }
 
 /** The rail of the app (COMPONENTS 5.4, DESIGN 5.4): 240 pixels wide, 52 collapsed, always collapsed below 640. */
-export function Rail({ home, switcher, groups, footer, collapsed, onToggle }: RailProps) {
+export function Rail({ home, switcher, groups, footer, collapsed, onToggle, navLabel }: RailProps) {
   const text = useText();
   const hidden = collapsed ? "hidden" : "max-sm:hidden";
   return (
@@ -30,7 +32,7 @@ export function Rail({ home, switcher, groups, footer, collapsed, onToggle }: Ra
         <Wordmark to={home} />
       </div>
       {switcher}
-      <nav aria-label={text("app.nav.label")} className="mt-2 flex flex-1 flex-col gap-1 overflow-y-auto">
+      <nav aria-label={navLabel ?? text("app.nav.label")} className="mt-2 flex flex-1 flex-col gap-1 overflow-y-auto">
         {groups.map((group) => (
           <div key={group.key} role="group" aria-label={group.label} className="flex flex-col gap-0.5">
             {group.label && (

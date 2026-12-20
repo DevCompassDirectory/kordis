@@ -845,6 +845,22 @@ reset role;
 select test.ok('N47 uitzetten kan niet zolang er een klus loopt waar hij opdrachtgever is, daarna wel',
   (select r from hire_r1) = 'conflict' and (select r from hire_r2) = 'ok' and (select r from hire_r3) = 'not_found'
   and not (select can_host_projects from organizations where id = test.id('Z2org')));
+select test.svc($$insert into kordis_admins (profile_id) values (test.id('O'))$$);
+select test.as('O');
+set role authenticated;
+create temp table admin_r0 as select is_kordis_admin() r;
+reset role;
+select test.as('P');
+set role authenticated;
+create temp table admin_r1 as select is_kordis_admin() r;
+select test.ok('N48 alleen een beheerder van Kordis is beheerder, en niemand leest de lijst vanuit de browser',
+  (select r from admin_r0) and not (select r from admin_r1)
+  and test.throws($$select * from kordis_admins$$)
+  and test.throws($$insert into kordis_admins (profile_id) values (test.id('P'))$$));
+reset role;
+set role anon;
+select test.ok('N49 een bezoeker vraagt het niet', test.throws($$select is_kordis_admin()$$));
+reset role;
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;
