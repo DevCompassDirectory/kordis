@@ -905,6 +905,7 @@ Besloten door Pascal op 20-12: pagina's van dezelfde soort zien er hetzelfde uit
 | Velden die de pagina niet toont | `author`, `example` en `related` blijven zoals ze waren |
 | Een dag | Een tekstveld met de vorm 2026-12-20, zoals de kop hem vraagt |
 | Teksten | 53 nieuwe sleutels in TEKSTEN-APP-M0 8a |
+| De indeling van een bericht | Een wens van Pascal bij B.4. Links de titel, de omschrijving en de tekst over de volle breedte, met drie weergaven: Schrijven, Voorbeeld en Naast elkaar. Daaronder de bronnen. Rechts een kolom die meeloopt met Publiceren (concept of op de site) en Over het bericht (adres, categorie, datum, regels, artikel in Uitleg, of versie en controledatum). `Field` kreeg de optie `wide` voor een lange tekst |
 | De weg naar het beheer | Onderaan het menu van de app staat Beheer, boven Instellingen, alleen als `admin_step()` iets anders dan `none` zegt: voor de beheerder, ook voor hij de code heeft gegeven. Voor iedereen anders staat er niets, en blijft `/beheer` een adres dat niet bestaat. Een wens van Pascal bij B.4 |
 | Herstel van B.3 | De dag in de grafiek van T4 kwam als moment met tijd uit de database, en de grafiek weigerde dat, waardoor de hele pagina omviel. Migratie 0024 geeft de dag als dag, een databasetest kijkt de vorm na, en elk blok van T4 vangt nu zijn eigen fout bij het tekenen op (`BlockBoundary`) |
 

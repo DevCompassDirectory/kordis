@@ -12,10 +12,10 @@ import { useText } from "~/core/i18n/useText";
 import { PageShell } from "~/core/layout";
 import { notFound } from "~/core/routing/notFound";
 import { href } from "~/core/routing/paths";
-import { Button, ErrorState, Field, InlineNotice, Select, Skeleton, useToast } from "~/core/ui";
+import { Button, Card, ErrorState, Field, InlineNotice, Select, Skeleton, useToast } from "~/core/ui";
 import { MarkdownEditor } from "~/modules/admin/components/posts/MarkdownEditor";
 import { IssuesNotice, WordingNotice } from "~/modules/admin/components/posts/Notices";
-import { PostFields } from "~/modules/admin/components/posts/PostFields";
+import { DetailFields, PublishField, SourcesFields, TitleFields } from "~/modules/admin/components/posts/PostFields";
 import { emptyFields, type PostFields as Fields, slugFrom, toFields, toSource } from "~/modules/admin/postSource";
 
 type Problem = { kind: "issues"; issues: Extract<SaveAnswer, { saved: false }>["issues"] } | { kind: "failed" } | { kind: "exists" };
@@ -46,6 +46,7 @@ function Editor({
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
   const posts = useQuery({ queryKey: ["adminPosts"], queryFn: listPosts, retry: false });
+  const set = (part: Partial<Fields>) => setFields((current) => ({ ...current, ...part }));
   const slug = fixedSlug ?? slugFrom(fields.title);
   const source = useMemo(() => toSource(folder, fields), [folder, fields]);
   const wording = useMemo(() => wordingIssues(`${fields.title}\n${fields.description}\n${fields.body}`), [fields]);
@@ -84,24 +85,39 @@ function Editor({
         {conflicted && !problem && <InlineNotice variant="alert" title={text("admin.posts.conflict")} />}
         {problem?.kind === "exists" && <InlineNotice variant="alert" title={text("admin.posts.exists")} />}
         <WordingNotice words={wording.words} dash={wording.dash} />
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
-          <div className="flex flex-col gap-4">
-            {!fixedSlug && (
-              <Field label={text("admin.posts.field.folder")}>
-                <Select
-                  name="folder"
-                  value={folder}
-                  onChange={(value) => setFolder(value)}
-                  options={[
-                    { value: "blog" as PostFolder, label: text("admin.posts.folder.blog") },
-                    { value: "uitleg" as PostFolder, label: text("admin.posts.folder.uitleg") },
-                  ]}
-                />
-              </Field>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="flex min-w-0 flex-col gap-6">
+            <TitleFields fields={fields} set={set} />
+            <MarkdownEditor folder={folder} source={source} body={fields.body} onChange={(body) => set({ body })} />
+            {folder === "blog" && (
+              <Card title={text("admin.posts.sources")}>
+                <SourcesFields fields={fields} set={set} />
+              </Card>
             )}
-            <PostFields folder={folder} fields={fields} onChange={setFields} slug={slug} learnOptions={(posts.data ?? []).filter((p) => p.folder === "uitleg")} />
           </div>
-          <MarkdownEditor folder={folder} source={source} body={fields.body} onChange={(body) => setFields({ ...fields, body })} />
+          <aside className="flex flex-col gap-4 lg:sticky lg:top-6 lg:self-start">
+            <Card title={text("admin.posts.panel.publish")}>
+              <PublishField fields={fields} set={set} />
+            </Card>
+            <Card title={text("admin.posts.panel.details")}>
+              <div className="flex flex-col gap-4">
+                {!fixedSlug && (
+                  <Field label={text("admin.posts.field.folder")}>
+                    <Select
+                      name="folder"
+                      value={folder}
+                      onChange={(value) => setFolder(value)}
+                      options={[
+                        { value: "blog" as PostFolder, label: text("admin.posts.folder.blog") },
+                        { value: "uitleg" as PostFolder, label: text("admin.posts.folder.uitleg") },
+                      ]}
+                    />
+                  </Field>
+                )}
+                <DetailFields folder={folder} fields={fields} set={set} slug={slug} learnOptions={(posts.data ?? []).filter((p) => p.folder === "uitleg")} />
+              </div>
+            </Card>
+          </aside>
         </div>
       </div>
     </PageShell>

@@ -13,6 +13,8 @@ export interface FieldProps {
   locked?: string;
   /** A question is a field with a larger label, over the full width (KORDIS-DESIGN 4.6). */
   variant?: "default" | "question";
+  /** Over the full width, for a long text such as an article (T5). Default: 420 wide. */
+  wide?: boolean;
   /** The field reads its error, hint and lock from its Field. */
   children: ReactNode;
 }
@@ -33,7 +35,7 @@ export function useField(): FieldContext | null {
 }
 
 // KORDIS-DESIGN 4.5. Optional is marked with the word, in brackets: no dash (CLAUDE.md).
-export function Field({ label, hint, error, optional = false, locked, variant = "default", children }: FieldProps) {
+export function Field({ label, hint, error, optional = false, locked, variant = "default", wide = false, children }: FieldProps) {
   const t = useText();
   const id = useId();
   const ids = { input: `${id}input`, label: `${id}label`, hint: `${id}hint`, error: `${id}error`, locked: `${id}locked` };
@@ -47,7 +49,7 @@ export function Field({ label, hint, error, optional = false, locked, variant = 
   };
 
   return (
-    <div className={variant === "question" ? "flex flex-col gap-1.5" : "flex max-w-[420px] flex-col gap-1.5"}>
+    <div className={variant === "question" || wide ? "flex flex-col gap-1.5" : "flex max-w-[420px] flex-col gap-1.5"}>
       <label
         id={ids.label}
         htmlFor={ids.input}

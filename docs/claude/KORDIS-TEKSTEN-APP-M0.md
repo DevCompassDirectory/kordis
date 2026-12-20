@@ -729,6 +729,13 @@ Bij stap B.4 (T5, ARCHITECTUUR 3.49):
 | `admin.posts.source.remove` | Bron weghalen |
 | `admin.posts.source.label` | Bron {number} |
 | `admin.posts.preview` | Voorbeeld |
+| `admin.posts.view.label` | Weergave van de tekst |
+| `admin.posts.view.write` | Schrijven |
+| `admin.posts.view.both` | Naast elkaar |
+| `admin.posts.panel.publish` | Publiceren |
+| `admin.posts.panel.details` | Over het bericht |
+| `admin.posts.panel.publish.live` | Staat op de site na opslaan. |
+| `admin.posts.panel.publish.draft` | Staat niet op de site. Alleen jij ziet het hier. |
 | `admin.posts.preview.invalid` | Het voorbeeld verschijnt als de kop klopt. |
 | `admin.posts.save` | Opslaan |
 | `admin.posts.saved` | Opgeslagen. Het bericht staat binnen enkele minuten live. |

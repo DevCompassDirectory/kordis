@@ -137,5 +137,12 @@
   "posts.wording.title": "Let op de woorden",
   "posts.wording.words": "Deze woorden gebruiken we niet: {words}.",
   "posts.wording.dash": "Er staat een gedachtestreepje in de tekst.",
-  "posts.field.day.hint": "Een dag als 2026-12-20."
+  "posts.field.day.hint": "Een dag als 2026-12-20.",
+  "posts.view.label": "Weergave van de tekst",
+  "posts.view.write": "Schrijven",
+  "posts.view.both": "Naast elkaar",
+  "posts.panel.publish": "Publiceren",
+  "posts.panel.details": "Over het bericht",
+  "posts.panel.publish.live": "Staat op de site na opslaan.",
+  "posts.panel.publish.draft": "Staat niet op de site. Alleen jij ziet het hier."
 }

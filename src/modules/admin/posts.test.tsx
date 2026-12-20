@@ -113,6 +113,8 @@ describe("T5 Berichten (B.4)", () => {
     await userEvent.type(await screen.findByLabelText("Titel"), "Wat een A1 is");
     expect((screen.getByLabelText("Adres") as HTMLInputElement).value).toBe("wat-een-a1-is");
     await userEvent.type(screen.getByLabelText("Tekst in Markdown"), "Het begint met papier.");
+    expect(document.querySelector("[data-preview]")).toBeNull();
+    await userEvent.click(screen.getByRole("tab", { name: "Naast elkaar" }));
     const preview = document.querySelector("[data-preview]") as HTMLElement;
     expect(preview.textContent).toContain("Het voorbeeld verschijnt als de kop klopt.");
     await userEvent.click(screen.getAllByRole("button", { name: "Opslaan" })[0]!);
@@ -143,8 +145,11 @@ describe("T5 Berichten (B.4)", () => {
     open("/beheer/berichten/blog/klus-in-duitsland");
     const body = (await screen.findByLabelText("Tekst in Markdown")) as HTMLTextAreaElement;
     expect(body.value).toContain("Een opbouw in Keulen.");
+    await userEvent.click(screen.getByRole("tab", { name: "Voorbeeld" }));
+    expect(screen.queryByLabelText("Tekst in Markdown")).toBeNull();
     expect((document.querySelector("[data-preview]") as HTMLElement).textContent).toContain("De A1-verklaring");
-    await userEvent.type(body, " Dat is veilig – denk je.");
+    await userEvent.click(screen.getByRole("tab", { name: "Schrijven" }));
+    await userEvent.type(screen.getByLabelText("Tekst in Markdown"), " Dat is veilig – denk je.");
     const wording = document.querySelector("[data-wording]") as HTMLElement;
     expect(wording.textContent).toContain("Deze woorden gebruiken we niet: veilig.");
     expect(wording.textContent).toContain("gedachtestreepje");
