@@ -921,6 +921,43 @@ select test.ok('N56 een klant leest het logboek van het beheer niet',
   not exists (select 1 from audit_log where action like 'admin_%'));
 reset role;
 select set_config('request.jwt.claim.aal', '', false);
+-- B.3: the counts of the dashboard match the database and name no person.
+delete from page_views;
+insert into page_views (viewed_at, path, referrer_host, entry, device, cta) values
+  (now() - interval '1 hour', '/', 'google.com', true, 'mobile', null),
+  (now() - interval '1 hour', '/prijzen', null, false, 'mobile', null),
+  (now() - interval '2 days', '/', null, true, 'desktop', null),
+  (now() - interval '2 days', '/blog/twijfel', 'linkedin.com', true, 'desktop', null),
+  (now() - interval '2 days', '/', null, false, 'desktop', 'home-hero'),
+  (now() - interval '40 days', '/', null, true, 'desktop', null),
+  (now() - interval '100 days', '/', null, true, 'desktop', null);
+select test.as('O');
+select set_config('request.jwt.claim.aal', 'aal2', false);
+set role authenticated;
+create temp table vis_t as select admin_visits('totals', 30) j;
+create temp table vis_d as select admin_visits('days', 7) j;
+create temp table vis_p as select admin_visits('pages', 30) j;
+create temp table vis_r as select admin_visits('referrers', 30) j;
+create temp table vis_v as select admin_visits('devices', 30) j;
+create temp table vis_c as select admin_visits('cta', 30) j;
+create temp table vis_bad as select admin_visits('totals', 12) j;
+reset role;
+select set_config('request.jwt.claim.aal', '', false);
+set role authenticated;
+create temp table vis_no as select admin_visits('totals', 30) j;
+reset role;
+select test.ok('N57 de cijfers kloppen met de telling in de database',
+  (select (j->>'views')::int = (select count(*) from page_views where viewed_at > now() - interval '30 days' and cta is null) from vis_t)
+  and (select (j->>'views')::int = 4 and (j->>'visits')::int = 3 and (j->>'views_before')::int = 1 and (j->>'visits_before')::int = 1 from vis_t)
+  and (select jsonb_array_length(j) = 7 and (select sum((d->>'views')::int) from jsonb_array_elements(j) d) = 4 from vis_d)
+  and (select j->0->>'path' = '/' and (j->0->>'views')::int = 2 and (j->0->>'share')::numeric = 50.0 from vis_p)
+  and (select jsonb_array_length(j) = 3 from vis_r)
+  and (select (j->>'mobile')::int = 2 and (j->>'desktop')::int = 2 from vis_v)
+  and (select j->0->>'place' = 'home-hero' and (j->0->>'clicks')::int = 1 from vis_c));
+select test.ok('N58 geen enkele rij noemt een persoon, en zonder de code of met een andere periode komt er niets',
+  not exists (select 1 from vis_t, vis_d, vis_p, vis_r, vis_v, vis_c
+               where (vis_t.j::text || vis_d.j::text || vis_p.j::text || vis_r.j::text || vis_v.j::text || vis_c.j::text) ~ '(@|"name"|"email"|"id")')
+  and (select j from vis_bad) is null and (select j from vis_no) is null);
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

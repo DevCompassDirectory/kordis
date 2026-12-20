@@ -47,7 +47,10 @@ export default [
     ]),
   ]),
   // Our own admin: I1 for everyone but the admin of Kordis (ARCHITECTUUR 3.46).
-  layout("app/AdminLayout.tsx", [route(routePath("admin"), "modules/admin/pages/AdminHomePage.tsx")]),
+  layout("app/AdminLayout.tsx", [
+    route(routePath("admin"), "modules/admin/pages/AdminHomePage.tsx"),
+    route(routePath("adminVisits"), "modules/admin/pages/AdminVisitsPage.tsx"),
+  ]),
   // The files for search engines and readers: routes without a page (ARCHITECTUUR 3.33).
   route(files.sitemap.slice(1), "site/files/sitemap.ts"),
   route(files.feed.slice(1), "site/files/feed.ts"),

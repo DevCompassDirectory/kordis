@@ -1,4 +1,7 @@
 // The patterns (KORDIS-COMPONENTS 3 and 4). They know the words of Kordis and fetch nothing.
+export { LineChart } from "./chart/LineChart";
+export type { LineChartProps } from "./chart/LineChart";
+export { ShareBar } from "./chart/ShareBar";
 export { Attribution } from "./evidence/Attribution";
 export type { AttributionProps, AttributionVerb } from "./evidence/Attribution";
 export { OutcomeSummary } from "./evidence/OutcomeSummary";

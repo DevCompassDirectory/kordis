@@ -4194,6 +4194,7 @@ export type Database = {
         Returns: string
       }
       admin_step: { Args: Record<PropertyKey, never>; Returns: string }
+      admin_visits: { Args: { p_block: string; p_days: number }; Returns: Json }
       adopt_example_role: {
         Args: { example: string; role_name?: string; target_org: string }
         Returns: string

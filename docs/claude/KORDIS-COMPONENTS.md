@@ -714,6 +714,18 @@ interface HireGateProps {
 
 ---
 
+
+### 4.12 Grafieken (stap B.3)
+
+DESIGN zegt niets over grafieken. Besloten bij B.3 (ARCHITECTUUR 3.48):
+
+| Patroon | Props | Wat het doet |
+|---|---|---|
+| `LineChart` | `data` (dag en aantal), `label` | een lijn over dagen in SVG, zonder pakket. De lijn in de kleur van de knoppen, lichte lijnen erachter, de dagen in de gedempte tekst. Elke dag ook als tekst voor een schermlezer. Licht en donker |
+| `ShareBar` | `share` | een smalle balk achter een getal voor een aandeel, in de kleur van de knoppen |
+
+Nooit groen of oranje: die zijn voor de uitkomst van een dossier.
+
 ## 5. Schillen en opbouw
 
 ### 5.1 Vijf schillen

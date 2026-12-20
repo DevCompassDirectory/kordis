@@ -658,6 +658,36 @@ Bij stap B.2 (T1, ARCHITECTUUR 3.47):
 | `admin.customers.back` | Terug naar de klanten |
 | `admin.customers.submit` | Zoeken |
 
+Bij stap B.3 (T4, ARCHITECTUUR 3.48):
+
+| Sleutel | Tekst |
+|---|---|
+| `admin.nav.visits` | Bezoek |
+| `admin.visits.title` | Bezoek |
+| `admin.visits.period` | Periode |
+| `admin.visits.period.7` | 7 dagen |
+| `admin.visits.period.30` | 30 dagen |
+| `admin.visits.period.90` | 90 dagen |
+| `admin.visits.views` | Bekeken pagina's |
+| `admin.visits.visits` | Bezoeken |
+| `admin.visits.visits.note` | Een schatting: een eerste pagina die niet vanaf de eigen site is geopend. |
+| `admin.visits.pilot` | Aanmeldingen voor de pilot |
+| `admin.visits.newsletter` | Inschrijvingen op de nieuwsbrief |
+| `admin.visits.change.up` | {count} meer dan de periode ervoor |
+| `admin.visits.change.down` | {count} minder dan de periode ervoor |
+| `admin.visits.change.same` | Even veel als de periode ervoor |
+| `admin.visits.days` | Bekeken pagina's per dag |
+| `admin.visits.days.label` | Lijngrafiek van de bekeken pagina's per dag |
+| `admin.visits.pages` | Meest bekeken pagina's |
+| `admin.visits.referrers` | Waar bezoekers vandaan komen |
+| `admin.visits.direct` | Direct |
+| `admin.visits.devices` | Telefoon of computer |
+| `admin.visits.mobile` | Telefoon |
+| `admin.visits.desktop` | Computer |
+| `admin.visits.cta` | Van pagina naar aanmelding |
+| `admin.visits.cta.note` | Klikken op de knop van de pilot, per pagina en per plek. |
+| `admin.visits.empty` | Er is nog geen bezoek geteld in deze periode. |
+
 ## 9. Na te lopen
 
 1. **De lengte van een wachtwoord en de geldigheid van de herstellink** zijn ons voorstel. Ze moeten gelijk zijn aan de instellingen in Supabase, die we bij stap 0.4 zetten.

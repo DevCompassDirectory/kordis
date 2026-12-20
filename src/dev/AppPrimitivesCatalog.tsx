@@ -2,7 +2,7 @@
 // never reach the site. The queries are made by hand, so every state of Async can be seen.
 import type { UseQueryResult } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
-import { ErrorMessage, Forbidden, NotFound } from "~/core/patterns";
+import { ErrorMessage, Forbidden, LineChart, NotFound, ShareBar } from "~/core/patterns";
 import {
   Async,
   BlockBoundary,
@@ -218,6 +218,18 @@ export function AppPrimitivesCatalog() {
         </SystemFrame>
       </Section>
 
+      <Section title="LineChart en ShareBar (T4, het bezoek)">
+        <div className="max-w-[640px] rounded-md border border-border-subtle bg-surface p-4">
+          <LineChart
+            label="Voorbeeld: bekeken pagina's per dag"
+            data={Array.from({ length: 30 }, (_, i) => ({ day: `2026-12-${String(i + 1).padStart(2, "0")}`, views: [12, 18, 9, 22, 30, 14, 8][i % 7]! + i }))}
+          />
+          <div className="mt-4 flex flex-col gap-2">
+            <ShareBar share={50} />
+            <ShareBar share={12.5} />
+          </div>
+        </div>
+      </Section>
       <Section title="I3 Er ging iets mis">
         <SystemFrame>
           <ErrorMessage

@@ -875,3 +875,16 @@ Besloten door Pascal op 20-12: pagina's van dezelfde soort zien er hetzelfde uit
 | Het logboek | Elke wijziging en elke keer dat de kaart van een klant opengaat, schrijft een rij in `audit_log` met de beheerder als `actor_id` en zonder `org_id`, dus geen klant leest hem. Acties: `admin_state`, `admin_invite`, `admin_view` |
 | Standen | Gewone labels: Nieuw, Benaderd, Uitgenodigd, Afgewezen, Beantwoord. Geen groen of oranje |
 | Teksten | 57 nieuwe sleutels in TEKSTEN-APP-M0 8a. `admin.empty.*` van B.1 zijn weg |
+
+### 3.48 Bij stap B.3
+
+| Onderwerp | Besluit |
+|---|---|
+| De functie | `admin_visits(blok, dagen)`, alleen na `is_kordis_admin()` en alleen met 7, 30 of 90 dagen. Een blok per aanroep (totals, days, pages, referrers, devices, cta), zodat elk blok apart laadt en apart mislukt met een eigen knop om het opnieuw te proberen (T04 4). Alleen tellingen, nooit een rij of een persoon |
+| De dag | In Nederlandse tijd, Europe/Amsterdam. De periode begint om middernacht, vandaag telt mee. Een dag zonder bezoek staat er met 0 |
+| Een bezoek | Een eerste pagina die niet vanaf de eigen site is geopend (`entry`), zoals in `bezoek.sql`. Onder het cijfer staat dat het een schatting is |
+| Het verschil | Met de periode ervoor, even lang. Een pijl en een getal in de gewone tekstkleur, of Even veel |
+| De titels | De database kent geen titels. `modules/admin/postTitles.ts` laadt alleen de artikelen uit de top tien, elk als eigen deel, zonder iets van de site |
+| De grafiek | `LineChart` en `ShareBar` in `core/patterns` (COMPONENTS 4.12), ook in de catalogus op `/_dev/ui` |
+| Het script | `supabase/admin/bezoek.sql` blijft, om zonder de app te kunnen kijken |
+| Teksten | 25 nieuwe sleutels in TEKSTEN-APP-M0 8a |

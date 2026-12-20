@@ -41,4 +41,4 @@ Laten zien hoe de site wordt gebruikt, met de eigen telling uit V.17 (ARCHITECTU
 - **Een bezoek is een schatting.** Zonder cookie weet de telling niet wie terugkomt. Een bezoek is een pagina waarvan de herkomst niet de eigen site is. Dat staat op de pagina, in een regel onder het cijfer.
 - **Groen en oranje** gebruiken we hier niet: die zijn voor de uitkomst van een dossier. Het verschil met de periode ervoor is een pijl met een getal, in de gewone tekstkleur.
 - **Geen datum voor modules** en geen prijs: deze pagina gaat alleen over bezoek.
-- De grafiek volgt `docs/KORDIS-DESIGN.html`, in licht en donker.
+- De grafiek volgt `docs/KORDIS-DESIGN.html`, in licht en donker. Gebouwd bij B.3 met `LineChart` en `ShareBar` (COMPONENTS 4.12, ARCHITECTUUR 3.48).

@@ -161,3 +161,21 @@ export async function fetchCustomer(orgId: string): Promise<Customer | null> {
     members: json.members.map((m) => ({ firstName: m.first_name, lastName: m.last_name, email: m.email, role: m.role, joinedAt: m.joined_at })),
   };
 }
+
+/** The blocks of T4 (ARCHITECTUUR 3.48). Each loads on its own; only counts, never a person. */
+export type VisitPeriod = 7 | 30 | 90;
+export interface VisitBlocks {
+  totals: { views: number; views_before: number; visits: number; visits_before: number; pilot: number; pilot_before: number; newsletter: number; newsletter_before: number };
+  days: Array<{ day: string; views: number }>;
+  pages: Array<{ path: string; views: number; share: number }>;
+  referrers: Array<{ host: string | null; visits: number }>;
+  devices: { mobile: number; desktop: number };
+  cta: Array<{ path: string; place: string; clicks: number }>;
+}
+
+export async function fetchVisits<B extends keyof VisitBlocks>(block: B, days: VisitPeriod): Promise<VisitBlocks[B]> {
+  const { data, error } = await client().rpc("admin_visits", { p_block: block, p_days: days });
+  if (error) throw error;
+  if (data === null) throw new Error("no answer");
+  return data as unknown as VisitBlocks[B];
+}
