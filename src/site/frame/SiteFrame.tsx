@@ -15,13 +15,17 @@ export interface SiteFrameProps {
   page?: string;
   /** The page fills the screen between the header and the footer, for the system pages. */
   fill?: boolean;
+  /** Count the visit (ARCHITECTUUR 3.31). Not for the pages of logging in. */
+  count?: boolean;
 }
 
 /** The header, the page, and the footer (COMPONENTS 7.1), and the own count of visits (ARCHITECTUUR 3.31). */
-export function SiteFrame({ children, page, fill = false }: SiteFrameProps) {
+export function SiteFrame({ children, page, fill = false, count = true }: SiteFrameProps) {
   const text = useText();
   const { pathname } = useLocation();
-  useEffect(() => trackPage(pathname), [pathname]);
+  useEffect(() => {
+    if (count) trackPage(pathname);
+  }, [pathname, count]);
   return (
     <div className={fill ? "flex min-h-dvh flex-col" : undefined}>
       {/* The first stop of the keyboard: straight to the content, past the menu (ARCHITECTUUR 3.33). */}

@@ -161,12 +161,12 @@ describe("C5 Wachtwoord vergeten", () => {
     const first = open("/wachtwoord-vergeten");
     await first.user.type(screen.getByLabelText("E-mailadres"), "mark@dewit.nl");
     await first.user.click(screen.getByRole("button", { name: "Stuur de link" }));
-    const known = (await screen.findByRole("status")).closest("main")!.outerHTML;
+    const known = (await screen.findByRole("status")).closest("[data-page]")!.outerHTML;
     first.view.unmount();
     const second = open("/wachtwoord-vergeten");
     await second.user.type(screen.getByLabelText("E-mailadres"), "bestaat@niet.nl");
     await second.user.click(screen.getByRole("button", { name: "Stuur de link" }));
-    const unknown = (await screen.findByRole("status")).closest("main")!.outerHTML;
+    const unknown = (await screen.findByRole("status")).closest("[data-page]")!.outerHTML;
     expect(unknown).toBe(known);
     expect(calls.reset).toEqual(["mark@dewit.nl", "bestaat@niet.nl"]);
   });
@@ -195,6 +195,8 @@ describe("C6 Wachtwoord herstellen", () => {
     const { router, user } = open("/wachtwoord-herstellen?token_hash=geldig-token-123");
     const field = await screen.findByLabelText("Nieuw wachtwoord");
     expect(replace.mock.calls.at(-1)?.[2]).toBe("/wachtwoord-herstellen");
+    // The account for a password manager, next to the new password.
+    await waitFor(() => expect((document.querySelector('input[autocomplete="username"]') as HTMLInputElement).value).toBe("mark@dewit.nl"));
     await user.type(field, "kort");
     await user.click(screen.getByRole("button", { name: "Wachtwoord opslaan" }));
     expect(await screen.findByText("Kies een wachtwoord van minstens twaalf tekens.")).toBeTruthy();

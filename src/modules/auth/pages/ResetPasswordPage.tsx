@@ -77,6 +77,17 @@ export default function ResetPasswordPage() {
   return (
     <AuthPage page="C6" title={text("auth.reset.title")}>
       <form data-form="reset" noValidate onSubmit={handleSubmit(submit)} className="flex flex-col gap-4">
+        {/* For a password manager: the account the new password belongs to, so it updates the right entry. */}
+        <input
+          type="email"
+          name="username"
+          autoComplete="username"
+          value={session.status === "signed_in" ? (session.email ?? "") : ""}
+          readOnly
+          tabIndex={-1}
+          aria-hidden
+          className="sr-only"
+        />
         <Controller
           control={control}
           name="password"

@@ -721,7 +721,7 @@ interface HireGateProps {
 | Schil | Voor | Wat hij heeft |
 |---|---|---|
 | `SiteFrame` | groep A en B | de kop en de voettekst van de site, en de telling van bezoek |
-| `AuthFrame` | groep C | het woordmerk, een smalle kolom, de link terug naar de site |
+| `AuthFrame` | groep C | een smalle kaart in het midden, met de kop en de voet van de site eromheen (ARCHITECTUUR 3.38) |
 | `LinkPageFrame` | groep D | het woordmerk, de naam als hij is ingelogd, de vaste voettekst. Geen menu |
 | `AppFrame` | groep E tot en met H | de rail met de wisselaar, de teller van de meldingen |
 
@@ -1075,7 +1075,7 @@ trackCta(placement: string): void;
 ```
 
 - **Zelf tellen, zonder cookie en zonder toestemmingsmelding.** `site/analytics.ts` stuurt de pagina naar `track-visit` en bewaart niets in de browser. `ConsentBanner` en `ConsentSettings` zijn vervallen op 20-12.
-- **De app achter het inloggen telt niet.** Alleen `SiteFrame` roept `analytics.ts` aan; `AppFrame`, `AuthFrame`, `LinkPageFrame` en het beheer niet. Een linkpagina heeft een token in het adres, en dat mag nooit in een telling komen.
+- **De app achter het inloggen telt niet.** Alleen `SiteFrame` roept `analytics.ts` aan, en niet om de pagina's van groep C (`count={false}`); `AppFrame`, `AuthFrame`, `LinkPageFrame` en het beheer niet. Een linkpagina heeft een token in het adres, en dat mag nooit in een telling komen.
 - **Het contactformulier heeft zo weinig mogelijk velden** en geen telefoonnummer. Bescherming tegen misbruik met een verborgen veld en een grens per afzender, zonder dienst van buiten.
 - **Mislukt het versturen, dan blijft staan wat is ingevuld.**
 - **De nieuwsbrief vraagt alleen een e-mailadres.** Na het versturen zegt het formulier dat er een mail met een link komt.
