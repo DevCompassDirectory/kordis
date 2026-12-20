@@ -49,7 +49,7 @@ Collega's toegang geven en bepalen wat ze mogen. Met rollen zijn hier de rechten
 
 ## 9. Open punten
 
-1. **Een tweede eigenaar.** Nu is er een. Voorstel: een eigenaar, en een planner kan bijna alles. Zeg het als een bedrijf met twee vennoten dit nodig heeft.
+1. **Een tweede eigenaar.** Nu is er een, zo gebouwd bij 0.10 (ARCHITECTUUR 3.44). Voorstel: een eigenaar, en een planner kan bijna alles. Zeg het als een bedrijf met twee vennoten dit nodig heeft.
 
 ## Klaar wanneer
 

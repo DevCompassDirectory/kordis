@@ -823,3 +823,18 @@ Besloten door Pascal op 20-12: pagina's van dezelfde soort zien er hetzelfde uit
 | Opslaan | Een formulier, een knop. Gelukt geeft een bevestiging onderin (`settings.org.saved`), ook na Land of nummer wijzigen. Na een nieuwe naam of handelsnaam staat erbij dat getekende documenten en vastgelegde dossiers de oude naam houden. Een leeg e-mailadres of telefoonnummer wordt niets |
 | Wat nog niet | De sector staat er niet zolang er een is. Verzekeringen voor een bedrijf komen in M1; een zzp'er ziet de verwijzing naar zijn paspoort |
 | Teksten | Nieuw: `settings.org.addressLine`, `settings.org.postalCode`, `settings.org.city`, `settings.org.contact.email`, `settings.org.contact.phone`, `settings.org.signer.name`, `settings.org.signer.title`, `settings.org.verify.found`, `settings.org.foreign`, `settings.org.saved`. De labels van het land en de nummers komen uit Registreren (`auth.register.*`). Een kop staat er niet als het veld eronder dezelfde naam heeft |
+
+### 3.44 Bij stap 0.10
+
+| Onderwerp | Besluit |
+|---|---|
+| Wie de pagina ziet | Alleen de eigenaar: de route zit in `OwnerLayout`, net als Onderneming. Een ander ziet I2 |
+| Een eigenaar | Altijd precies een (de index `org_members_one_owner`). `set_member_role` maakt niemand eigenaar en wijzigt de eigenaar en de eigen rol niet; `remove_member` verwijdert de eigenaar en jezelf niet. Overdragen alleen met `transfer_ownership`. Databasetests N36 tot en met N43 |
+| Geen losse update | Een rol en toegang zijn alleen via een functie te wijzigen (migratie 0018). Het recht van de eigenaar om `org_members` rechtstreeks te wijzigen is terug (CLAUDE.md: een status via een functie) |
+| De lijst | `team_members` en `team_invites`, omdat profielen alleen de eigen rij tonen. Laatst ingelogd komt uit `auth.users`. De eigenaar staat bovenaan en heeft geen menu; bij jezelf staat Jij en is de rol niet te wijzigen |
+| Een rol wijzigen | Een keuzelijst op de regel, geldt meteen, met een bevestiging onderin. De collega krijgt een melding `member_role_changed`; wat die zegt, komt met de pagina Meldingen |
+| Toegang intrekken | Na een bevestiging. Het lidmaatschap gaat op niet actief; wordt de collega weer uitgenodigd, dan wordt hij weer lid (`accept_org_invite`) |
+| Overdragen | In een venster met het wachtwoord, nagekeken zoals bij Account (3.42). Daarna ben je planner en ga je naar je startpunt |
+| Uitnodigingen | Collega uitnodigen in een venster, met bij de rol wat die mag. Opnieuw sturen is `invite-member` opnieuw, die de oude link intrekt. Intrekken met `revoke_org_invite`. Een adres dat al in het team zit, geeft `settings.team.invite.conflict` |
+| Wat een rol mag | De tabel van E00 1, om open te klappen, met een sleutel per regel (`settings.team.rights.row.*`) en per waarde. Als E00 verandert, verandert `components/team/roles.ts` mee |
+| Niet nagekeken | Een planner die na de uitnodiging inlogt (H3 Klaar wanneer) wacht op de mail, dus op het domein en Brevo. De tests doen de rest |

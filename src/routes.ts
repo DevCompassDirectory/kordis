@@ -40,7 +40,10 @@ export default [
   layout("app/AppLayout.tsx", [
     route(routePath("start"), "modules/start/pages/StartPage.tsx"),
     route(routePath("settings"), "modules/settings/pages/AccountPage.tsx"),
-    layout("app/guards/OwnerLayout.tsx", [route(routePath("settingsOrg"), "modules/settings/pages/OrganizationPage.tsx")]),
+    layout("app/guards/OwnerLayout.tsx", [
+      route(routePath("settingsOrg"), "modules/settings/pages/OrganizationPage.tsx"),
+      route(routePath("settingsTeam"), "modules/settings/pages/TeamPage.tsx"),
+    ]),
   ]),
   // The files for search engines and readers: routes without a page (ARCHITECTUUR 3.33).
   route(files.sitemap.slice(1), "site/files/sitemap.ts"),

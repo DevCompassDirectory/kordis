@@ -763,6 +763,58 @@ select test.ok('N35 gecontroleerd geldt alleen voor het nummer dat werd nagekeke
   (select at is null from verified_wrong) and (select at is not null from verified_right)
   and (select registration_verified_at is not null from organizations where id = test.id('A')));
 reset role;
+-- 0018: the team (H3). There is always exactly one owner.
+update auth.users set last_sign_in_at = now() where id = test.id('P');
+select test.as('O');
+set role authenticated;
+select test.ok('N36 de eigenaar leest zijn team met namen en laatst ingelogd',
+  (select count(*) from team_members(test.id('A'))) >= 4
+  and (select last_sign_in_at is not null from team_members(test.id('A')) where profile_id = test.id('P')));
+select test.ok('N37 de eigenaar wijzigt een rol en toegang niet meer met een losse update',
+  test.throws($$update org_members set role = 'employee' where profile_id = test.id('E')$$)
+  and test.throws($$update org_members set is_active = false where profile_id = test.id('E')$$));
+create temp table team_r1 as select set_member_role(test.id('A'), test.id('E'), 'planner') r;
+create temp table team_r2 as select set_member_role(test.id('A'), test.id('P'), 'owner') r;
+create temp table team_r3 as select set_member_role(test.id('A'), test.id('O'), 'planner') r;
+create temp table team_r4 as select remove_member(test.id('A'), test.id('O')) r;
+reset role;
+select test.ok('N38 een rol wijzigen geldt meteen en de collega krijgt een melding',
+  (select r from team_r1) = 'ok' and (select role from org_members where org_id = test.id('A') and profile_id = test.id('E')) = 'planner'
+  and exists (select 1 from notifications where profile_id = test.id('E') and kind = 'member_role_changed'));
+select test.ok('N39 niemand wordt eigenaar met een rolwijziging, en de eigenaar wijzigt of verwijdert zichzelf niet',
+  (select r from team_r2) = 'invalid_input' and (select r from team_r3) = 'not_found' and (select r from team_r4) = 'not_found'
+  and (select count(*) from org_members where org_id = test.id('A') and role = 'owner' and is_active) = 1);
+select test.as('P');
+set role authenticated;
+select test.ok('N40 een planner leest het team niet via de functie en wijzigt niets',
+  (select count(*) from team_members(test.id('A'))) = 0
+  and set_member_role(test.id('A'), test.id('E'), 'employee') = 'not_found'
+  and remove_member(test.id('A'), test.id('E')) = 'not_found');
+reset role;
+select test.as('O');
+set role authenticated;
+create temp table team_r5 as select remove_member(test.id('A'), test.id('E')) r;
+reset role;
+select test.ok('N41 toegang intrekken: de collega is geen actief lid meer',
+  (select r from team_r5) = 'ok' and not (select is_active from org_members where org_id = test.id('A') and profile_id = test.id('E')));
+update org_members set is_active = true, role = 'employee' where org_id = test.id('A') and profile_id = test.id('E');
+select test.as('O');
+set role authenticated;
+select transfer_ownership(test.id('A'), test.id('P'));
+reset role;
+select test.ok('N42 na overdragen is er precies een eigenaar, en de oude eigenaar is planner',
+  (select count(*) from org_members where org_id = test.id('A') and role = 'owner' and is_active) = 1
+  and (select role from org_members where org_id = test.id('A') and profile_id = test.id('P')) = 'owner'
+  and (select role from org_members where org_id = test.id('A') and profile_id = test.id('O')) = 'planner');
+select test.as('P');
+set role authenticated;
+select transfer_ownership(test.id('A'), test.id('O'));
+reset role;
+set role anon;
+select test.ok('N43 een bezoeker roept de functies van het team niet aan',
+  test.throws($$select team_members(gen_random_uuid())$$) and test.throws($$select set_member_role(gen_random_uuid(), gen_random_uuid(), 'planner')$$)
+  and test.throws($$select transfer_ownership(gen_random_uuid(), gen_random_uuid())$$));
+reset role;
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

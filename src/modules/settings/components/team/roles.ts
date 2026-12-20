@@ -1,0 +1,41 @@
+// The names of the roles (common.role.*) and what each may (E00 1, H3 3 point 4).
+import type { InviteRole, TeamRole } from "~/core/auth/team";
+
+export const roleKey = {
+  owner: "common.role.owner",
+  planner: "common.role.planner",
+  project_lead: "common.role.project_lead",
+  employee: "common.role.employee",
+  crew: "common.role.employee",
+} as const satisfies Record<TeamRole, string>;
+
+export const roleCanKey = {
+  planner: "common.role.planner.can",
+  project_lead: "common.role.project_lead.can",
+  employee: "common.role.employee.can",
+} as const satisfies Record<InviteRole, string>;
+
+type Cell = "yes" | "no" | "own" | "leadCreate" | "leadNetwork";
+// The rows of E00 1, in its order: owner, planner, project lead, employee.
+export const rights: Array<{ row: string; cells: [Cell, Cell, Cell, Cell] }> = [
+  { row: "projectCreate", cells: ["yes", "yes", "leadCreate", "no"] },
+  { row: "projectEdit", cells: ["yes", "yes", "own", "no"] },
+  { row: "leads", cells: ["yes", "yes", "no", "no"] },
+  { row: "roles", cells: ["yes", "yes", "own", "no"] },
+  { row: "hire", cells: ["yes", "yes", "own", "no"] },
+  { row: "finish", cells: ["yes", "yes", "own", "no"] },
+  { row: "lock", cells: ["yes", "yes", "no", "no"] },
+  { row: "doubt", cells: ["yes", "yes", "no", "no"] },
+  { row: "confirmation", cells: ["yes", "yes", "no", "no"] },
+  { row: "export", cells: ["yes", "yes", "no", "no"] },
+  { row: "prices", cells: ["yes", "yes", "own", "no"] },
+  { row: "passport", cells: ["yes", "yes", "own", "no"] },
+  { row: "network", cells: ["yes", "yes", "leadNetwork", "no"] },
+  { row: "networkInvite", cells: ["yes", "yes", "no", "no"] },
+  { row: "agreements", cells: ["yes", "yes", "no", "no"] },
+  { row: "request", cells: ["yes", "yes", "no", "no"] },
+  { row: "signAll", cells: ["yes", "yes", "own", "no"] },
+  { row: "history", cells: ["yes", "yes", "no", "no"] },
+  { row: "admin", cells: ["yes", "no", "no", "no"] },
+  { row: "own", cells: ["yes", "yes", "yes", "yes"] },
+];

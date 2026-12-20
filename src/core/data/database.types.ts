@@ -4432,6 +4432,10 @@ export type Database = {
         Args: { p_number: string; p_org: string }
         Returns: string
       }
+      remove_member: {
+        Args: { p_org: string; p_profile: string }
+        Returns: string
+      }
       request_new_invite: { Args: { p_token_hash: string }; Returns: Json }
       reschedule_project_role: {
         Args: {
@@ -4441,6 +4445,10 @@ export type Database = {
           target_role: string
         }
         Returns: undefined
+      }
+      revoke_org_invite: {
+        Args: { p_org: string; p_token: string }
+        Returns: string
       }
       revoke_support_access: {
         Args: { target_grant: string }
@@ -4452,6 +4460,14 @@ export type Database = {
           new_value: string
           target_dossier: string
           target_question: string
+        }
+        Returns: string
+      }
+      set_member_role: {
+        Args: {
+          p_org: string
+          p_profile: string
+          p_role: Database["public"]["Enums"]["org_role"]
         }
         Returns: string
       }
@@ -4479,6 +4495,29 @@ export type Database = {
       }
       start_dossier: { Args: { target_booking: string }; Returns: string }
       t: { Args: { field: Json; locale?: string }; Returns: string }
+      team_invites: {
+        Args: { p_org: string }
+        Returns: {
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          role: Database["public"]["Enums"]["org_role"]
+        }[]
+      }
+      team_members: {
+        Args: { p_org: string }
+        Returns: {
+          email: string
+          first_name: string
+          joined_at: string
+          last_name: string
+          last_sign_in_at: string
+          lead_projects: number
+          profile_id: string
+          role: Database["public"]["Enums"]["org_role"]
+        }[]
+      }
       terms_hourly_equivalent: {
         Args: {
           target_terms: Omit<

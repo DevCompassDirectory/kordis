@@ -495,6 +495,40 @@ De geldigheid van een uur is ons voorstel en moet gelijk zijn aan de instelling 
 | `settings.team.empty.body` | Dat werkt prima. Een collega is handig als iemand anders ook projecten maakt of mensen inhuurt. |
 | `settings.team.empty.worker` | Een collega is iemand die meewerkt in je administratie. Niet iemand die je inhuurt. |
 | `settings.team.leadNoProject` | {name} ziet nog niets. Een projectleider ziet alleen de projecten waar hij leider van is. |
+| `settings.team.since` | Lid sinds {date} |
+| `settings.team.you` | Jij |
+| `settings.team.actions` | Wat je met {name} kunt doen |
+| `settings.team.invite.conflict` | Dit e-mailadres hoort al bij je team. |
+| `settings.team.open.sent` | Verstuurd op {date} |
+| `settings.team.open.until` | Geldig tot {date} |
+| `settings.team.open.resent` | De uitnodiging is opnieuw verstuurd naar {email}. |
+| `settings.team.open.revoked` | De uitnodiging aan {email} is ingetrokken. |
+| `settings.team.rights.action` | Wat |
+| `settings.team.rights.yes` | Ja |
+| `settings.team.rights.no` | Nee |
+| `settings.team.rights.own` | Eigen projecten |
+| `settings.team.rights.leadCreate` | Ja, en wordt er leider van |
+| `settings.team.rights.leadNetwork` | De mensen op eigen projecten |
+| `settings.team.rights.row.projectCreate` | Project aanmaken |
+| `settings.team.rights.row.projectEdit` | Project bewerken, archiveren |
+| `settings.team.rights.row.leads` | Projectleiders toewijzen |
+| `settings.team.rights.row.roles` | Rollen op een project maken en de elf vragen beantwoorden |
+| `settings.team.rights.row.hire` | Persoon inhuren, klus annuleren |
+| `settings.team.rights.row.finish` | Afronden per persoon, de uitkomst zien |
+| `settings.team.rights.row.lock` | Dossier vastleggen of intrekken |
+| `settings.team.rights.row.doubt` | Besluit bij Twijfel vastleggen |
+| `settings.team.rights.row.confirmation` | Opdrachtbevestiging intrekken |
+| `settings.team.rights.row.export` | De bundel exporteren |
+| `settings.team.rights.row.prices` | Prijzen en afspraken van een klus zien |
+| `settings.team.rights.row.passport` | Paspoort en intake van een ingehuurde persoon zien |
+| `settings.team.rights.row.network` | Netwerk zien |
+| `settings.team.rights.row.networkInvite` | Iemand uitnodigen voor het netwerk, vaste afspraken maken |
+| `settings.team.rights.row.agreements` | Vaste afspraken lezen |
+| `settings.team.rights.row.request` | Uitvraag maken, versturen, toewijzen |
+| `settings.team.rights.row.signAll` | Document voor iedereen op het project laten tekenen |
+| `settings.team.rights.row.history` | Historie van een project zien |
+| `settings.team.rights.row.admin` | Team, onderneming, modules en abonnement |
+| `settings.team.rights.row.own` | Eigen agenda, eigen paspoort, eigen documenten tekenen |
 
 ### Modules en abonnement (H4)
 
