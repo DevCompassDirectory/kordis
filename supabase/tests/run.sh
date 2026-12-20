@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The database test (ARCHITECTUUR 3.8): builds an empty local PostgreSQL from supabase/migrations,
-# in order, and runs the 241 checks as seven people. Nothing is sent to Supabase.
+# in order, and runs the 245 checks as seven people. Nothing is sent to Supabase.
 #
 #   npm run db:test               the test, then the control query
 #   npm run db:test -- --mutation also removes four protections first: the test must report 19 failures

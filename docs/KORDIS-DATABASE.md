@@ -660,6 +660,7 @@ alter table newsletter_subscriptions enable row level security;
 - **Op de lijst van de nieuwsbrief staat iemand pas na de klik in de mail.** De drie functies in de database (`newsletter_subscribe`, `newsletter_confirm`, `newsletter_unsubscribe`, migratie `0009`) doen elke wijziging; alleen de edge functions roepen ze aan. De link om te bevestigen geldt `link_days_newsletter` dagen, standaard 7 (ARCHITECTUUR 3.29). `subscribe-newsletter` maakt de rij en een token `newsletter_confirm`. `confirm-newsletter` zet `confirmed_at` en het adres van de afzender, zodat de toestemming aantoonbaar is. Elke mail draagt een link met een token `newsletter_unsubscribe`, die met een klik `unsubscribed_at` zet.
 - **Los van het account.** Er is geen verwijzing naar een profiel. Wie een account heeft, staat niet vanzelf op de lijst.
 - **Geen client leest of schrijft deze tabellen**, ook niet zonder sessie. Het formulier praat met de functie.
+- **De telling van bezoek staat in `page_views`** (migratie `0011`, ARCHITECTUUR 3.31): het moment, het pad, het domein van herkomst, of het de eerste pagina van een bezoek is, telefoon of computer, en bij een klik de plek van de knop. Geen adres van de verbinding, geen browser, niets dat een bezoeker herkent. Beveiliging aan en geen enkele regel: alleen `track-visit` schrijft, met de service role. Een rij gaat na `retention_days_page_views` dagen weg, standaard 395, via `purge_expired()` (migratie `0010` en `0011`).
 
 ### 3.9 Meekijken door Kordis
 
@@ -3562,7 +3563,7 @@ Wie wat leest en schrijft, per tabel. "Functie" betekent: alleen via een edge fu
 | `access_tokens` | niemand | functie |
 | `legal_acceptances` | de persoon zelf; de eigenaar die van zijn onderneming | functie |
 | `app_settings` | iedere ingelogde gebruiker | niemand |
-| `pilot_applications`, `contact_messages`, `newsletter_subscriptions` | niemand | functie |
+| `pilot_applications`, `contact_messages`, `newsletter_subscriptions`, `page_views` | niemand | functie |
 | `support_access_grants` | wie de toestemming gaf; de eigenaar die van zijn bedrijf | via `grant_support_access` en `revoke_support_access` |
 | `support_access_log` | wie de toestemming mag lezen | functie (ons beheer) |
 | `certificate_types`, `intake_versions` | iedere ingelogde gebruiker | niemand |
@@ -4261,6 +4262,7 @@ Twee regels die uit ervaring komen: **bestanden krijgen nooit de originele besta
 | `subscribe-newsletter` | HTTP publiek | een bezoeker | Een rij in `newsletter_subscriptions`, een token `newsletter_confirm` en de mail met de link |
 | `confirm-newsletter` | HTTP publiek, token | houder van het token | Zet `confirmed_at` en het adres van de afzender. Pas dan staat iemand op de lijst |
 | `unsubscribe-newsletter` | HTTP publiek, token | houder van het token | Zet `unsubscribed_at`, met een klik en zonder inloggen |
+| `track-visit` | HTTP publiek | een bezoeker van de site | Een rij in `page_views`, alleen voor een pagina van de site. Slaat bots over en is begrensd per afzender (3.8) |
 
 **Account en onderneming**
 

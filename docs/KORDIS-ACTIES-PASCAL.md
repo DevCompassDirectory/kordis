@@ -24,16 +24,16 @@ De functies `submit-contact` en die van de nieuwsbrief staan in het project. Zon
 | `CONTACT_TO` | het adres waar aanmeldingen en vragen bij jou binnenkomen |
 | `SITE_ORIGINS` | `https://kordis-iota.vercel.app`, en later ook het eigen domein, gescheiden door een komma |
 
-## 2. Vercel instellen (nodig om de formulieren op de live site te laten werken)
+## 2. Vercel instellen (nodig om de formulieren en het tellen van bezoek op de live site te laten werken)
 
-1. **Twee instellingen zetten in Vercel.** Ga naar het project, dan Settings, dan Environment Variables. Zet ze voor Production en voor Preview:
+1. **Gedaan (20-12).** ~~Twee instellingen zetten in Vercel.~~ Ga naar het project, dan Settings, dan Environment Variables. Zet ze voor Production en voor Preview:
 
 | Naam | Waarde |
 |---|---|
 | `VITE_SUPABASE_URL` | `https://drdiccddawqszctkfmnc.supabase.co` |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | de publishable key, die met `sb_publishable_` begint. Je vindt hem in Supabase onder Project Settings, dan API Keys. Deze sleutel mag openbaar zijn |
 
-2. **Opnieuw bouwen.** De instellingen gelden pas bij de volgende build. Klik in Vercel op Redeploy bij de laatste deploy, of laat Claude Code iets pushen.
+2. **Gedaan (20-12)** met de push van V.17. ~~Opnieuw bouwen.~~
 3. **Het domein aan Vercel koppelen**, zodra het er is. Ga naar Settings, dan Domains. Zeg het daarna in de sessie, zodat `SITE_ORIGINS` en de documenten worden bijgewerkt.
 
 ## 3. Controleren of het werkt
@@ -46,6 +46,8 @@ VITE_SUPABASE_URL=https://drdiccddawqszctkfmnc.supabase.co node scripts/test-sub
 
 2. **De nieuwsbrief proberen**, als stap 1 en 2 klaar zijn: meld je aan op https://kordis-iota.vercel.app/blog, open de mail en klik op Aanmelding bevestigen. Pas na de knop op die pagina sta je op de lijst.
 3. **Een echte vraag en een echte aanmelding versturen**, als stap 1 en 2 klaar zijn: een vraag via https://kordis-iota.vercel.app/contact, en een aanmelding via https://kordis-iota.vercel.app/pilot. Kijk of de bevestiging aankomt bij de afzender, en de mail bij `CONTACT_TO`. Kijk ook in de map met ongewenste mail.
+
+3.3. **Het bezoek bekijken.** Staan de twee instellingen in Vercel, dan telt de live site mee. Open `supabase/admin/bezoek.sql`, plak een vraag in Supabase bij SQL Editor en draai hem. Het script leest alleen.
 
 ## 4. Keuzes en inhoud
 

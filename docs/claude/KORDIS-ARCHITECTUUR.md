@@ -622,3 +622,17 @@ Dit vervangt Matomo Cloud en de melding voor toestemming (MASTERPLAN besluit 23,
 | Het beheer | een eigen stap MB in het BOUWPLAN, direct na M0: T1 tot en met T5. Wie erin mag, is een eigen vlag voor Kordis zelf, los van de rollen van een onderneming. Dit vervangt de planning van 3.9 en M4.2 |
 | Berichten maken | T5. Een artikel blijft een Markdown-bestand in `content/`. Opslaan in het beheer laat de functie `save-post` de kop controleren met hetzelfde schema als het bouwen en het bestand in de repo zetten via GitHub. Vercel bouwt de site opnieuw. Zo blijven het vooraf bouwen, de controle op bron en controledatum en de geschiedenis van elke versie. De sleutel van GitHub mag alleen in `content/` schrijven en staat alleen als geheim in Supabase |
 | Een concept | een artikel met `draft: true` in de kop wordt niet gebouwd |
+
+### 3.32 Bij stap V.17
+
+| Onderwerp | Besluit |
+|---|---|
+| Een rij | `page_views`: `viewed_at`, `path`, `referrer_host` (alleen het domein, leeg bij Direct of vanaf de eigen site), `entry` (de eerste pagina van een bezoek), `device` (`mobile` of `desktop`, gemeten aan de breedte van het scherm, kleiner dan 768 pixels is telefoon) en `cta` (de plek van de knop bij een klik op de primaire actie). De database weigert een pad of plek met andere tekens |
+| Welke pagina's | alleen de routes van de soort site en legal. `_shared/analytics.ts` noemt ze; een test houdt die lijst gelijk met het register. Een linkpagina telt nooit, ook al gebruikt die `SiteFrame`: het token in het adres komt zo nooit in een rij |
+| Wanneer | `SiteFrame` telt bij het openen en bij elke stap binnen de site, `PrimaryCta` bij een klik. Niet in `npm run dev`, niet in de tests en niet zonder `VITE_SUPABASE_URL` |
+| Versturen | `fetch` met `keepalive`, zodat een klik nog aankomt als de volgende pagina laadt. Mislukt het, dan gebeurt er niets en ziet de bezoeker niets |
+| Bots en misbruik | de user agent wordt alleen gelezen om bekende bots over te slaan en nooit bewaard. Hoogstens 300 tellingen per uur per adres van de verbinding, als afdruk in `rate_limits`. Daarboven antwoordt de functie hetzelfde, maar schrijft niets |
+| Bewaren | dertien maanden, `retention_days_page_views` 395, in `purge_expired()` |
+| Lezen | `supabase/admin/bezoek.sql`, alleen lezen, tot het dashboard T4 er is |
+| De privacyverklaring | versie pilot 0.2, met Bezoek aan de site bij Welke gegevens (gerechtvaardigd belang) en bij Hoe lang (dertien maanden) |
+| Cookies | versie pilot 0.2. Bij het nakijken bleek dat React Router per tabblad bewaart waar je op een pagina was (`react-router-scroll-positions`, in de opslag voor dat tabblad). Dat stond er niet; nu wel. De zin over toestemming is weg, want er komt geen melding |

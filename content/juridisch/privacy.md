@@ -1,6 +1,6 @@
 ---
 title: Privacyverklaring
-version: pilot 0.1
+version: pilot 0.2
 effectiveFrom: 2026-12-20
 ---
 
@@ -37,6 +37,7 @@ Legt een bedrijf in {{handelsnaam}} iets vast over de mensen die het inhuurt, zo
 | Berichten | wat je bij een klus schrijft | afstemming | uitvoering van de overeenkomst |
 | Contact en de pilot | naam, e-mailadres, bedrijfsnaam, je bericht | reageren op je vraag of je aanmelding | je verzoek |
 | Nieuwsbrief | e-mailadres, en wanneer en vanaf welk adres je je aanmelding bevestigde | nieuws sturen | je toestemming |
+| Bezoek aan de site | welke pagina, wanneer, van welke site je kwam, telefoon of computer, en of je op de knop van de pilot klikte. Zonder cookie, zonder je adres en zonder iets waarmee we jou herkennen | de site verbeteren | gerechtvaardigd belang |
 | Verstuurde mails | aan wie, welke mail en wanneer | nagaan of een mail is aangekomen | gerechtvaardigd belang |
 | Misbruik tegengaan | pogingen om in te loggen of een formulier te versturen, als afdruk van je adres; wie wat wanneer deed | misbruik tegengaan en kunnen navertellen wat er gebeurde | gerechtvaardigd belang |
 
@@ -48,6 +49,7 @@ Legt een bedrijf in {{handelsnaam}} iets vast over de mensen die het inhuurt, zo
 | Vastgelegde dossiers en getekende documenten | zolang het account van de opdrachtgever bestaat. Wat er daarna gebeurt, legt een jurist vast voordat er voor {{handelsnaam}} betaald wordt |
 | Een vraag via Contact of een aanmelding voor de pilot | een jaar |
 | Nieuwsbrief | tot je je afmeldt |
+| Bezoek aan de site | dertien maanden |
 | Verstuurde mails | negentig dagen |
 
 ## 5. Wie er verder bij komt

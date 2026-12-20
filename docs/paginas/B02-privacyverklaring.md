@@ -1,6 +1,6 @@
 # B2 Privacyverklaring
 
-**Gebouwd bij V.16 (20-12-2026).** De tekst staat in `content/juridisch/privacy.md`, versie pilot 0.1, met de gegevens uit `content/juridisch/gegevens.yaml`. Wat er bij de bouw is besloten, staat in ARCHITECTUUR 3.30.
+**Gebouwd bij V.16 (20-12-2026).** De tekst staat in `content/juridisch/privacy.md`, sinds V.17 versie pilot 0.2, met de gegevens uit `content/juridisch/gegevens.yaml`. Wat er bij de bouw is besloten, staat in ARCHITECTUUR 3.30.
 
 | | |
 |---|---|

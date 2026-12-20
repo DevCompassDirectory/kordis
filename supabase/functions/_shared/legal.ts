@@ -12,8 +12,8 @@ export const legalDocuments = {
   },
   privacy: {
     file: "privacy",
-    version: "pilot 0.1",
-    fingerprint: "3f47d465a023e28e",
+    version: "pilot 0.2",
+    fingerprint: "34e4739267ec206e",
   },
   imprint: {
     file: "impressum",
@@ -27,8 +27,8 @@ export const legalDocuments = {
   },
   cookies: {
     file: "cookies",
-    version: "pilot 0.1",
-    fingerprint: "f83fa843f40c062c",
+    version: "pilot 0.2",
+    fingerprint: "ecb2528aa68812bd",
   },
   pilot: {
     file: "pilotafspraak",

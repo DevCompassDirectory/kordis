@@ -110,10 +110,11 @@ describe("the legal pages (V.16)", () => {
     expect(screen.queryByRole("button", { name: "Bewaar als pdf" })).toBeNull();
   });
 
-  it("lists on Cookies only what the site keeps today", () => {
+  it("lists on Cookies what the site keeps today: the theme and the place on a page", () => {
     const { container } = renderPage("cookies");
     const rows = container.querySelectorAll("tbody tr");
-    expect(rows).toHaveLength(1);
+    expect(rows).toHaveLength(2);
     expect(rows[0]?.textContent).toContain("licht of donker");
+    expect(rows[1]?.textContent).toContain("tabblad");
   });
 });
