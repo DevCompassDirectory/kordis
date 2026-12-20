@@ -4142,6 +4142,18 @@ export type Database = {
         }
         Returns: string
       }
+      admin_add_admin: { Args: { p_email: string }; Returns: string }
+      admin_admins: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          added_at: string
+          email: string
+          has_code: boolean
+          is_self: boolean
+          name: string
+          profile_id: string
+        }[]
+      }
       admin_customer: { Args: { p_org: string }; Returns: Json }
       admin_customers: {
         Args: { p_query: string }
@@ -4203,6 +4215,7 @@ export type Database = {
         Args: { p_actor: string; p_email: string; p_token_hash: string }
         Returns: Record<string, unknown>
       }
+      admin_remove_admin: { Args: { p_profile: string }; Returns: string }
       admin_set_application: {
         Args: { p_id: string; p_note?: string; p_state: string }
         Returns: string

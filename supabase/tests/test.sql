@@ -1053,6 +1053,56 @@ select test.svc($$select purge_expired()$$);
 select test.ok('N65 een afgemeld of nooit bevestigd adres gaat na dertig dagen weg, met zijn tokens',
   (select array_agg(email order by email) = array['ander.lid@test.nl', 'lid@test.nl', 'wacht@test.nl', 'weg@test.nl'] from newsletter_subscriptions)
   and not exists (select 1 from access_tokens where token_hash = 'hash-b8-nooit@test.nl'));
+-- B.9: the last admin cannot go, nobody removes himself, and every change is in the log.
+delete from kordis_admins where profile_id <> test.id('O');
+select test.as('O');
+select set_config('request.jwt.claim.aal', 'aal2', false);
+set role authenticated;
+create temp table adm_b9 as select
+  admin_add_admin('nobody@test.nl') no_account,
+  admin_add_admin(' P@TEST.nl ') added,
+  admin_add_admin('p@test.nl') already,
+  admin_remove_admin(test.id('O')) self;
+create temp table adm_b9_list as select * from admin_admins();
+create temp table adm_b9_rm as select admin_remove_admin(test.id('P')) removed;
+reset role;
+-- P alone left is not possible here; make P the only other admin to test the last one.
+select test.svc($$insert into kordis_admins (profile_id) values (test.id('P'))$$);
+select test.svc($$delete from kordis_admins where profile_id = test.id('O')$$);
+select test.as('P');
+set role authenticated;
+create temp table adm_b9_last as select admin_remove_admin(test.id('O')) gone_already, admin_remove_admin(test.id('P')) self_last;
+reset role;
+select test.svc($$insert into kordis_admins (profile_id) values (test.id('O'))$$);
+select test.svc($$delete from kordis_admins where profile_id = test.id('P')$$);
+select test.as('O');
+set role authenticated;
+create temp table adm_b9_one as select admin_remove_admin(test.id('O')) only_self;
+reset role;
+select set_config('request.jwt.claim.aal', '', false);
+set role authenticated;
+create temp table adm_b9_nocode as select admin_add_admin('p@test.nl') add_nocode, (select count(*) from admin_admins()) list_nocode;
+reset role;
+select test.as('P');
+select set_config('request.jwt.claim.aal', 'aal2', false);
+set role authenticated;
+create temp table adm_b9_client as select admin_add_admin('p@test.nl') add_client, admin_remove_admin(test.id('O')) rm_client, (select count(*) from admin_admins()) list_client;
+reset role;
+select set_config('request.jwt.claim.aal', '', false);
+select test.ok('N66 toevoegen kan alleen een bestaand account, een keer, en jezelf weghalen kan niet',
+  (select no_account = 'no_account' and added = 'ok' and already = 'already' and self = 'self' from adm_b9)
+  and (select count(*) = 2 and bool_or(is_self and profile_id = test.id('O')) and bool_or(not is_self and profile_id = test.id('P')) from adm_b9_list)
+  and (select removed = 'ok' from adm_b9_rm));
+select test.ok('N67 de laatste beheerder kan niet weg',
+  (select gone_already = 'not_found' and self_last = 'self' from adm_b9_last)
+  and (select only_self = 'self' from adm_b9_one)
+  and exists (select 1 from kordis_admins where profile_id = test.id('O')));
+select test.ok('N68 elke wijziging staat in het logboek, met wie het deed, en zonder de code of als klant lukt niets',
+  (select count(*) = 1 from audit_log where action = 'admin_add_admin' and record_id = test.id('P') and actor_id = test.id('O'))
+  and (select count(*) = 1 from audit_log where action = 'admin_remove_admin' and record_id = test.id('P') and actor_id = test.id('O') and before ? 'added_at')
+  and (select add_nocode = 'not_found' and list_nocode = 0 from adm_b9_nocode)
+  and (select add_client = 'not_found' and rm_client = 'not_found' and list_client = 0 from adm_b9_client)
+  and (select count(*) = 1 from kordis_admins));
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

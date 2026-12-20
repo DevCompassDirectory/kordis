@@ -53,7 +53,8 @@ Dit document zegt waar we staan, wat er is besloten en wat de volgende stappen z
 | B.7 tot B.10 | in het BOUWPLAN gezet op 20-12: Fouten, Nieuwsbrief, Beheerders en Instellingen in het beheer (ARCHITECTUUR 3.51) |
 | B.7 | gebouwd op 20-12: Fouten in de app (T6) op `/beheer/fouten`, met zoeken op het kenmerk, de laatste fouten en de fouten die het vaakst voorkomen. Migratie 0025 met `admin_errors`. De controle: met het kenmerk uit I1 is de fout te vinden, en geen rij noemt een persoon (N61, N62). 788 tests (ARCHITECTUUR 3.52) |
 | B.8 | gebouwd op 20-12: Nieuwsbrief (T7) op `/beheer/nieuwsbrief`, met de drie cijfers, de drie standen en zoeken. Migratie 0026: lezen voor de beheerder, en een afgemeld of nooit bevestigd adres gaat na dertig dagen weg. Privacy pilot 0.6. De controle: een afgemeld adres staat niet bij de ingeschrevenen, en het beheer kan niemand inschrijven (N63, N64, N65) (ARCHITECTUUR 3.53) |
-| Volgende | B.9: Beheerders (T8) |
+| B.9 | gebouwd op 20-12: Beheerders (T8) op `/beheer/beheerders`: de lijst, toevoegen met een e-mailadres en weghalen na een venster. Migratie 0027. De controle: de laatste beheerder kan niet weg, en elke wijziging staat in het logboek (N66 tot en met N68) (ARCHITECTUUR 3.54) |
+| Volgende | B.10: Instellingen (T9) |
 
 ## 1. Waar we staan
 

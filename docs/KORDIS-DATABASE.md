@@ -328,6 +328,8 @@ end $$;
 
 De oude eigenaar wordt planner. Wil hij weg, dan haalt de nieuwe eigenaar hem daarna uit het team.
 
+**Beheerders (stap B.9, migratie 0027).** `admin_admins`, `admin_add_admin` en `admin_remove_admin`, alleen voor de beheerder met de code. Jezelf weghalen kan niet, en er blijft altijd een beheerder. Elke wijziging staat in `audit_log` (ARCHITECTUUR 3.54).
+
 **De nieuwsbrief in het beheer (stap B.8, migratie 0026).** `admin_newsletter` en `admin_newsletter_counts` lezen voor de beheerder met de code. `purge_expired()` haalt een afgemeld adres dertig dagen na het afmelden weg, en een nooit bevestigd adres dertig dagen na de aanvraag, met zijn tokens (ARCHITECTUUR 3.53).
 
 **Fouten in de app lezen (stap B.7, migratie 0025).** `admin_errors(p_block, p_before, p_reference, p_days)` geeft de beheerder met de code de laatste fouten, een kenmerk of de fouten die het vaakst voorkomen. Alleen de kolommen van `client_errors`, nooit een persoon (ARCHITECTUUR 3.52).

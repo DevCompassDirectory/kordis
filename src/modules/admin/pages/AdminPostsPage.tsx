@@ -9,11 +9,8 @@ import type { TextKey } from "~/core/i18n/resources";
 import { useText } from "~/core/i18n/useText";
 import { PageShell } from "~/core/layout";
 import { href } from "~/core/routing/paths";
+import { Badge } from "~/modules/admin/components/Badge";
 import { Button, Card, EmptyState, ErrorState, Skeleton } from "~/core/ui";
-
-function Badge({ children }: { children: string }) {
-  return <span className="rounded-sm border border-border-subtle px-1.5 py-0.5 text-[12px] text-text-secondary">{children}</span>;
-}
 
 function PostRow({ post }: { post: PostSummary }) {
   const text = useText();

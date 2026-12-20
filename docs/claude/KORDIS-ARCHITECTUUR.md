@@ -949,3 +949,16 @@ Besloten door Pascal op 20-12: pagina's van dezelfde soort zien er hetzelfde uit
 | De privacyverklaring | versie pilot 0.6: bij Nieuwsbrief staat dat een adres binnen dertig dagen na het afmelden weggaat, en na dertig dagen als het nooit bevestigd is. `register-account` en `enable-hiring` zijn opnieuw in het project gezet, zodat ze die versie vastleggen |
 | Teksten | 18 sleutels `admin.newsletter.*` en `admin.nav.newsletter` in TEKSTEN-APP-M0 8a |
 | T6 | de knop Zoeken staat nu naast het veld, op dezelfde hoogte |
+
+### 3.54 Bij stap B.9
+
+| Onderwerp | Besluit |
+|---|---|
+| Waar | T8 Beheerders op `/beheer/beheerders`, onderaan het menu van het beheer, met het icoon van een persoon met een tandwiel |
+| De functies | migratie 0027, alleen voor de beheerder met de code: `admin_admins()` (naam, adres, sinds wanneer, of de code gekoppeld is, en of het jijzelf bent), `admin_add_admin(p_email)` en `admin_remove_admin(p_profile)`. Ze geven `ok`, `no_account`, `already`, `self`, `last` of `not_found` |
+| Toevoegen | alleen een account dat al bestaat, op het adres zonder hoofdletters of spaties. Geen mail: de nieuwe beheerder ziet Beheer in het menu van de app en koppelt bij het eerste bezoek een app voor de code |
+| Weghalen | na een venster om te bevestigen, en het geldt meteen. Jezelf weghalen kan niet, zodat je jezelf niet buitensluit. Daardoor blijft er altijd een beheerder over. De functie sluit de tabel af tijdens het weghalen, zodat twee beheerders elkaar niet tegelijk weg kunnen halen. `last` blijft als extra slot |
+| Logboek | elke toevoeging en elk weghalen is een rij in `audit_log` met wie het deed (`admin_log`). Databasetests N66 tot en met N68 |
+| Het script | `supabase/admin/beheerder.sql` blijft voor de eerste beheerder |
+| `Badge` | het kleine neutrale label van het beheer staat nu in `modules/admin/components/Badge.tsx`, voor Berichten en Beheerders |
+| Teksten | 19 sleutels `admin.admins.*` en `admin.nav.admins` in TEKSTEN-APP-M0 8a |

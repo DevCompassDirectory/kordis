@@ -785,6 +785,30 @@ Bij stap B.8:
 | `admin.newsletter.at.subscribed` | Bevestigd op {date} |
 | `admin.newsletter.at.pending` | Aangevraagd op {date} |
 | `admin.newsletter.at.unsubscribed` | Afgemeld op {date} |
+
+Bij stap B.9:
+
+| Sleutel | Tekst |
+|---|---|
+| `admin.nav.admins` | Beheerders |
+| `admin.admins.title` | Beheerders |
+| `admin.admins.intro` | Wie het beheer in mag. Een nieuwe beheerder komt pas binnen met de code uit een app. |
+| `admin.admins.you` | Jij |
+| `admin.admins.since` | Sinds {date} |
+| `admin.admins.code.yes` | Code gekoppeld |
+| `admin.admins.code.no` | Nog geen code gekoppeld |
+| `admin.admins.add.label` | E-mailadres van het account |
+| `admin.admins.add.hint` | Het account moet al bestaan. |
+| `admin.admins.add` | Toevoegen |
+| `admin.admins.add.done` | {email} is nu beheerder. |
+| `admin.admins.remove` | Weghalen |
+| `admin.admins.remove.title` | {name} weghalen? |
+| `admin.admins.remove.body` | {name} kan dan niet meer in het beheer. Dat geldt meteen. |
+| `admin.admins.remove.done` | {name} is geen beheerder meer. |
+| `admin.admins.error.no_account` | Er is geen account met dit adres. Vraag of diegene zich eerst registreert. |
+| `admin.admins.error.already` | Dit account is al beheerder. |
+| `admin.admins.error.last` | Je kunt de laatste beheerder niet weghalen. |
+| `admin.admins.error.self` | Je kunt jezelf niet weghalen. Vraag een andere beheerder. |
 | `admin.posts.preview.invalid` | Het voorbeeld verschijnt als de kop klopt. |
 | `admin.posts.save` | Opslaan |
 | `admin.posts.saved` | Opgeslagen. Het bericht staat binnen enkele minuten live. |

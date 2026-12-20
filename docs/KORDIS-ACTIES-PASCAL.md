@@ -61,6 +61,7 @@ Zonder koppeling staat een KvK-nummer op Nog niet gecontroleerd en zegt de knop 
 ## 2b. Jezelf beheerder maken (stap B.1)
 
 1. **Je eigen account beheerder maken.** Open in Supabase, in het project `kordis`, de SQL Editor. Plak `supabase/admin/beheerder.sql`, zet je eigen e-mailadres op de plek van ADRES in de regel met insert, en draai het. Krijg je geen regel terug, dan bestaat er nog geen account met dat adres.
+   Daarna voeg je een andere beheerder toe in het beheer zelf, bij Beheerders (`/beheer/beheerders`). Het script is alleen nodig voor de eerste.
 2. **Het testaccount is nu ook beheerder**, om het beheer te bekijken. Dat gaat vanzelf weg als je het testaccount verwijdert.
 3. **De code uit een app koppelen** (stap B.2). Open `/beheer` na het inloggen. De eerste keer zie je een QR-code: scan die met een app zoals Google Authenticator of 1Password en typ de code. Daarna vraagt het beheer steeds de code. Doe dit voor je eigen account, en voor het testaccount als je wilt dat ik het beheer ermee bekijk.
 4. **Telefoon kwijt?** Open in Supabase Authentication, Users, kies het account en haal bij Multi-Factor de koppeling weg. Daarna koppel je opnieuw bij `/beheer`.

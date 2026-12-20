@@ -246,6 +246,35 @@ export async function fetchSubscriptionCounts(): Promise<Record<NewsletterState,
   return data as unknown as Record<NewsletterState, number>;
 }
 
+/** Beheerders (T8, ARCHITECTUUR 3.54). */
+export interface KordisAdmin {
+  profile_id: string;
+  name: string;
+  email: string;
+  added_at: string;
+  has_code: boolean;
+  is_self: boolean;
+}
+export type AdminChange = "ok" | "no_account" | "already" | "last" | "self" | "not_found";
+
+export async function fetchAdmins(): Promise<KordisAdmin[]> {
+  const { data, error } = await client().rpc("admin_admins");
+  if (error) throw error;
+  return (data ?? []) as KordisAdmin[];
+}
+
+export async function addAdmin(email: string): Promise<AdminChange> {
+  const { data, error } = await client().rpc("admin_add_admin", { p_email: email });
+  if (error) throw error;
+  return data as AdminChange;
+}
+
+export async function removeAdmin(profileId: string): Promise<AdminChange> {
+  const { data, error } = await client().rpc("admin_remove_admin", { p_profile: profileId });
+  if (error) throw error;
+  return data as AdminChange;
+}
+
 /** The articles of Backstage and Uitleg, through save-post (T5, ARCHITECTUUR 3.49). */
 export type PostFolder = "blog" | "uitleg";
 export interface PostSummary {
