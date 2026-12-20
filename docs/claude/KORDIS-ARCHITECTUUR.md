@@ -672,3 +672,21 @@ Besloten door Pascal op 20-12: pagina's van dezelfde soort zien er hetzelfde uit
 | Een beeld in de opening | Home, Functies, de twee modules en de drie pagina's per doelgroep hebben een beeld naast de tekst. Prijzen, Veelgestelde vragen en Backstage niet: daar is de inhoud zelf het beeld. Contact en Aanmelden hebben het formulier |
 | Het slotblok | overal de paarse knop op het donkere vlak; Prijzen had een witte |
 
+### 3.35 Bij stap 0.1
+
+| Onderwerp | Besluit |
+|---|---|
+| TanStack Query | `@tanstack/react-query` 5.108.9, vast. Bij 0.1 alleen het type voor `Async`; de client komt bij 0.2 |
+| `Async` | `skeleton` is altijd verplicht; `empty` is verplicht zodra er `isEmpty` is (twee vormen van de props). Mislukt: `ErrorState` met de vaste tekst en Probeer het opnieuw, niet te vervangen. Geen gegevens: de vaste zin van 6.3, of `notFound` met een weg terug. `Async.types.test.tsx` is de controle van het BOUWPLAN: `tsc` faalt als het skelet optioneel wordt |
+| `EmptyState` en `ErrorState` | de vorm van DESIGN 4.8. Een fout heeft de rand `--alert-br`, nooit rood of oranje |
+| `Modal` | het `<dialog>` van de browser. Bij openen gaat de focus naar het eerste wat te bedienen is na de titel (in een bevestiging: Annuleren, nooit het werkwoord); bij sluiten terug naar wat het opende. Escape en een klik naast het venster sluiten het via `onClose`. 440 pixels; onder 560 pixels onderaan, over de hele breedte |
+| `ConfirmDialog` | de knop is het werkwoord uit de titel. Tijdens `onConfirm` wachten beide knoppen en sluit het niet. Mislukt het, dan blijft het open met de algemene fouttekst erin (6.2) |
+| `Dropdown` | het patroon van een menuknop: pijltjes, Home, End, Escape. Na een keuze of Escape gaat de focus terug naar de knop; het menu sluit als de focus eruit gaat. Gevaar in `--danger-fg`. DESIGN heeft geen vorm; het is de vorm van een knop en een vlak in `--surface-overlay`. Het menu begint aan de linkerkant van de knop en opent naar rechts; met `align="end"` lijnt het rechts uit, voor een menu aan het eind van een rij (nagekeken door Pascal) |
+| `Tabs` | de vorm van DESIGN 4.10. Alleen het gekozen tabblad staat in de volgorde van Tab; de pijltjes, Home en End kiezen meteen. `tabPanelProps(key)` koppelt het paneel |
+| `Switch` | `role="switch"`, met het label ernaast dat ook klikbaar is en een verborgen veld met de `name`. Uit is grijs, aan de kleur van het merk, nooit groen. DESIGN heeft geen vorm |
+| `useToast` | `ToastProvider` met een plek voor de meldingen (`aria-live="polite"`, de naam Meldingen): rechtsonder, onder 560 pixels onderaan. `confirm` gaat na vier seconden weg en wacht zolang de muis of de focus erop staat; `problem` blijft tot je hem sluit, met Probeer het opnieuw bij `onRetry`. Ten hoogste drie tegelijk. Het provider komt bij 0.6 in `AppFrame`; buiten een provider is `useToast` een fout |
+| `PersonStepRow` | twee kolommen en de ene knop (Pascal, 20-12: vijf en daarna drie kolommen waren te vol). Links de persoon, met daaronder de rol en de dagen in een regel (`Lichttechnicus · 02-03 tot en met 04-03-2027`: het jaar een keer als beide dagen erin vallen, een dag een keer). Zonder rol of dagen staat daar het bedrijf met de plaats. Rechts de stand, met wat ontbreekt eronder. Op een telefoon breekt de regel tussen de woorden, nooit in een datum, en staat de stand op een eigen regel (`ListRow` met `stackOnPhone`) |
+| `DeadlineRow` | een vlakje met een icoon per soort ervoor: certificaat, verzekering, buitenland, reageren (iconen uit `lucide-react`). De kleur hoort bij de stand: neutraal, dichtbij in de kleur van het merk, verlopen met de rand en het icoon in `--alert-fg`, ontbrekend een leeg vlakje met een gestippelde rand. Nooit groen of oranje (Pascal, 20-12: het oogde saai) |
+| Teksten | alles uit `common`; nieuw is `common.notifications` (TEKSTEN-APP-M0) |
+| De catalogus | `/_dev/ui` toont de nieuwe bouwstenen in `src/dev/AppPrimitivesCatalog.tsx`, met elke stand van `Async` |
+

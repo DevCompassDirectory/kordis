@@ -134,7 +134,7 @@ Een primitive mag `useTranslation('common')` gebruiken, voor woorden als Sluiten
 interface AsyncProps<T> {
   query: UseQueryResult<T>;
   skeleton: ReactNode;              // verplicht
-  empty: ReactNode;                 // verplicht bij een lijst
+  empty: ReactNode;                 // verplicht bij een lijst: het type eist het zodra er isEmpty is
   isEmpty?: (data: T) => boolean;
   notFound?: ReactNode;             // standaard: de vaste tekst uit 6.3
   children: (data: T) => ReactNode;
@@ -198,7 +198,7 @@ interface SelectProps<T>      { name: string; value: T | null; onChange: (v: T) 
 interface ChoiceGroupProps<T> { name: string; value: T | null; onChange: (v: T) => void; options: Array<{ value: T; label: string; description?: string }>; }
 
 interface ListProps    { columns: string[]; header?: string[]; children: ReactNode; }
-interface ListRowProps { primary: ReactNode; secondary?: ReactNode[]; trailing?: ReactNode; href?: string; }
+interface ListRowProps { primary: ReactNode; secondary?: ReactNode[]; trailing?: ReactNode; href?: string; stackOnPhone?: boolean; }
 interface ListGroupProps { title: string; count?: number; action?: ReactNode; children: ReactNode; }
 
 interface EmptyStateProps   { icon?: ReactNode; title: string; body?: string; action?: ReactNode; }
@@ -209,7 +209,8 @@ interface InlineNoticeProps { variant?: 'neutral' | 'alert'; title: string; body
 interface ModalProps         { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; }
 interface ConfirmDialogProps { open: boolean; onClose: () => void; title: string; body: ReactNode; confirmVerb: string; variant?: 'default' | 'danger'; onConfirm: () => Promise<void>; }
 interface TabsProps          { tabs: Array<{ key: string; label: string; count?: number }>; active: string; onChange: (key: string) => void; }
-interface DropdownProps      { trigger: ReactNode; items: Array<{ label: string; onSelect: () => void; danger?: boolean }>; }
+// tabPanelProps(key) geeft het paneel onder Tabs de id, de rol en de koppeling met zijn tabblad (stap 0.1)
+interface DropdownProps      { trigger: ReactNode; items: Array<{ label: string; onSelect: () => void; danger?: boolean }>; align?: "start" | "end"; }
 interface DisclosureProps    { summary: ReactNode; defaultOpen?: boolean; children: ReactNode; }
 
 interface FileDropzoneProps { accept: Array<'pdf' | 'jpg' | 'png'>; maxSizeMb?: number; onSelect: (file: File) => void; reason?: string; uploading?: boolean; }

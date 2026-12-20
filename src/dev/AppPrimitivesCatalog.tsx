@@ -1,0 +1,179 @@
+// The primitives of step 0.1 in the catalogue (COMPONENTS 9.1). Only in npm run dev; the example texts
+// never reach the site. The queries are made by hand, so every state of Async can be seen.
+import type { UseQueryResult } from "@tanstack/react-query";
+import { type ReactNode, useState } from "react";
+import {
+  Async,
+  Button,
+  ConfirmDialog,
+  Dropdown,
+  EmptyState,
+  ErrorState,
+  Modal,
+  Skeleton,
+  Switch,
+  tabPanelProps,
+  Tabs,
+  ToastProvider,
+  useToast,
+} from "~/core/ui";
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="m-0 text-[12px] tracking-[0.07em] text-text-muted uppercase">{title}</h2>
+      <div className="flex flex-col gap-4 rounded-lg border border-border-subtle bg-surface p-6">{children}</div>
+    </section>
+  );
+}
+
+const row = "flex flex-wrap items-center gap-3";
+type Stage = "pending" | "error" | "empty" | "data" | "none";
+
+function fakeQuery(stage: Stage): UseQueryResult<string[] | null> {
+  return {
+    isPending: stage === "pending",
+    isError: stage === "error",
+    data: stage === "data" ? ["Mark de Wit", "Sanne Bakker"] : stage === "empty" ? [] : stage === "none" ? null : undefined,
+    refetch: () => Promise.resolve(),
+  } as unknown as UseQueryResult<string[] | null>;
+}
+
+function AsyncDemo() {
+  const [stage, setStage] = useState<Stage>("pending");
+  return (
+    <>
+      <div className={row}>
+        {(["pending", "error", "empty", "data", "none"] as const).map((key) => (
+          <Button key={key} size="sm" variant={stage === key ? "primary" : "secondary"} onClick={() => setStage(key)}>
+            {key}
+          </Button>
+        ))}
+      </div>
+      <Async
+        query={fakeQuery(stage)}
+        skeleton={<Skeleton shape="row" count={2} />}
+        isEmpty={(items) => items.length === 0}
+        empty={
+          <EmptyState
+            icon="▤"
+            title="Nog geen boekingen"
+            body="Voeg de eerste persoon toe aan dit project."
+            action={<Button>Persoon toevoegen</Button>}
+          />
+        }
+      >
+        {(items) => (
+          <ul className="m-0 pl-5">
+            {items.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        )}
+      </Async>
+    </>
+  );
+}
+
+function ToastButtons() {
+  const toast = useToast();
+  return (
+    <div className={row}>
+      <Button onClick={() => toast.confirm("Vastgelegd")}>Melding: gelukt</Button>
+      <Button onClick={() => toast.problem("Opslaan is niet gelukt.", { onRetry: () => toast.confirm("Opgeslagen") })}>Melding: niet gelukt</Button>
+    </div>
+  );
+}
+
+export function AppPrimitivesCatalog() {
+  const [modal, setModal] = useState(false);
+  const [confirm, setConfirm] = useState<"ok" | "fail" | null>(null);
+  const [tab, setTab] = useState("checklist");
+  const [remind, setRemind] = useState(true);
+  const [pick, setPick] = useState("niets");
+
+  return (
+    <ToastProvider>
+      <Section title="Async (laden, mislukt, leeg, inhoud, bestaat niet)">
+        <AsyncDemo />
+      </Section>
+
+      <Section title="EmptyState en ErrorState">
+        <EmptyState
+          icon="▤"
+          title="Nog geen boekingen"
+          body="Voeg de eerste persoon toe aan dit project. Het dossier wordt automatisch aangemaakt."
+        />
+        <ErrorState title="Dit kon niet worden geladen" body="Het ligt aan ons of aan de verbinding." onRetry={() => undefined} />
+      </Section>
+
+      <Section title="Modal en ConfirmDialog">
+        <div className={row}>
+          <Button onClick={() => setModal(true)}>Modal</Button>
+          <Button variant="primary" onClick={() => setConfirm("ok")}>
+            Vastleggen
+          </Button>
+          <Button variant="danger" onClick={() => setConfirm("fail")}>
+            Verwijderen, mislukt
+          </Button>
+        </div>
+        <Modal
+          open={modal}
+          onClose={() => setModal(false)}
+          title="Over dit dossier"
+          footer={<Button onClick={() => setModal(false)}>Sluiten</Button>}
+        >
+          Een venster onderbreekt alleen voor iets wat niet terug te draaien is.
+        </Modal>
+        <ConfirmDialog
+          open={confirm !== null}
+          onClose={() => setConfirm(null)}
+          title={confirm === "fail" ? "Boeking verwijderen?" : "Dossier vastleggen?"}
+          body="De antwoorden worden onwijzigbaar vastgelegd met jouw naam en het huidige tijdstip."
+          confirmVerb={confirm === "fail" ? "Verwijderen" : "Vastleggen"}
+          variant={confirm === "fail" ? "danger" : "default"}
+          onConfirm={() => new Promise((resolve, reject) => setTimeout(confirm === "fail" ? () => reject(new Error("x")) : resolve, 900))}
+        />
+      </Section>
+
+      <Section title="Dropdown">
+        <div className={row}>
+          <Dropdown
+            trigger="Meer"
+            items={[
+              { label: "Bewerken", onSelect: () => setPick("Bewerken") },
+              { label: "Dupliceren", onSelect: () => setPick("Dupliceren") },
+              { label: "Archiveren", onSelect: () => setPick("Archiveren"), danger: true },
+            ]}
+          />
+          <span className="text-[14px] text-text-secondary">Gekozen: {pick}</span>
+        </div>
+      </Section>
+
+      <Section title="Tabs">
+        <Tabs
+          tabs={[
+            { key: "checklist", label: "Checklist" },
+            { key: "docs", label: "Documenten", count: 3 },
+            { key: "foreign", label: "Buitenland" },
+            { key: "history", label: "Historie" },
+          ]}
+          active={tab}
+          onChange={setTab}
+        />
+        <div {...tabPanelProps(tab)} className="rounded-sm text-[14px] text-text-secondary">
+          Het tabblad {tab}.
+        </div>
+      </Section>
+
+      <Section title="Switch">
+        <Switch name="remind" checked={remind} onChange={setRemind} label="Herinneringen sturen" />
+        <Switch name="off" checked={false} onChange={() => undefined} label="Uit" />
+      </Section>
+
+      <Section title="useToast">
+        <ToastButtons />
+      </Section>
+    </ToastProvider>
+  );
+}

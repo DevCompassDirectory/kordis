@@ -73,5 +73,6 @@
   "attribution.cancelled": "Geannuleerd door {name} op {date} om {time}",
   "attribution.ip": "vanaf het adres {ip}",
   "source": "Bron: {note}, versie {version}, nagekeken op {date}",
-  "source.link": "Bekijk de bron"
+  "source.link": "Bekijk de bron",
+  "notifications": "Meldingen"
 }

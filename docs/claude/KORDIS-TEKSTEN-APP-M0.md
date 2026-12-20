@@ -54,6 +54,7 @@ Tussen accolades staat wat de app invult: `{name}`, `{date}`.
 | `common.show` | Tonen |
 | `common.hide` | Verbergen |
 | `common.more` | Meer |
+| `common.notifications` | Meldingen |
 | `common.yes` | Ja |
 | `common.no` | Nee |
 | `common.exVat` | zonder btw |

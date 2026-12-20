@@ -1,3 +1,4 @@
+import { Award, CalendarClock, Globe, type LucideIcon, Umbrella } from "lucide-react";
 import type { ReactNode } from "react";
 import { formatDay } from "~/core/i18n/format";
 import type { TextKey, TextValues } from "~/core/i18n/resources";
@@ -62,6 +63,22 @@ const tones: Record<Tone, string> = {
   alert: "text-alert-fg",
 };
 
+const icons: Record<DeadlineRowProps["kind"], LucideIcon> = {
+  certificate: Award,
+  insurance: Umbrella,
+  foreign_item: Globe,
+  response: CalendarClock,
+};
+
+// The square before the line says what kind it is and how near the date is. Near is the brand
+// colour, expired the alert colour, missing an empty square with a dashed edge: never green or orange.
+const tiles: Record<Tone | "missing", string> = {
+  muted: "bg-surface-sunken text-text-secondary",
+  near: "bg-interactive-subtle text-interactive",
+  alert: "border border-alert-br bg-surface text-alert-fg",
+  missing: "border border-dashed border-border-strong text-text-muted",
+};
+
 /**
  * A line with a date: a certificate, an insurance, an item for abroad, or the time to respond
  * (COMPONENTS 3.4). Valid is neutral, missing is no error, and only an expired date gets the alert colour.
@@ -69,13 +86,18 @@ const tones: Record<Tone, string> = {
 export function DeadlineRow(props: DeadlineRowProps) {
   const text = useText();
   const { key, values, tone } = describe(props);
+  const Icon = icons[props.kind];
+  const tile = key === "status.certificate.missing" ? "missing" : tone;
   return (
-    <div data-deadline={props.kind} data-tone={tone} className="flex items-center gap-3 border-b border-border-subtle py-3 last:border-b-0">
+    <div data-deadline={props.kind} data-tone={tone} className="flex items-center gap-3.5 border-b border-border-subtle py-3.5 last:border-b-0">
+      <span aria-hidden="true" data-tile={tile} className={cx("grid size-9 flex-none place-items-center rounded-lg", tiles[tile])}>
+        <Icon className="size-[18px]" strokeWidth={1.75} />
+      </span>
       <div className="min-w-0 flex-1">
         <div className="text-[14px] leading-5 font-medium">{props.title}</div>
-        <div className={cx("text-[12px] leading-4 tabular-nums", tones[tone])}>{text(key, values)}</div>
+        <div className={cx("text-[13px] leading-[18px] tabular-nums", tones[tone])}>{text(key, values)}</div>
         {props.requiredFor && (
-          <div className="text-[12px] leading-4 text-text-muted">
+          <div className="mt-0.5 text-[12px] leading-4 text-text-muted">
             {text("status.certificate.requiredFor", {
               orgName: props.requiredFor.orgName,
               roles: props.requiredFor.roles.join(", "),
@@ -83,7 +105,7 @@ export function DeadlineRow(props: DeadlineRowProps) {
           </div>
         )}
         {props.kind === "foreign_item" && props.state === "self_check" && props.portalUrl && (
-          <a href={props.portalUrl} className="text-[12px] leading-4" rel="noreferrer" target="_blank">
+          <a href={props.portalUrl} className="mt-1 inline-block text-[12px] leading-4" rel="noreferrer" target="_blank">
             {text("status.deadline.portal")}
           </a>
         )}

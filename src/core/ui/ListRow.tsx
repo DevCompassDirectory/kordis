@@ -10,11 +10,13 @@ export interface ListRowProps {
   trailing?: ReactNode;
   /** Makes the whole row a link. */
   href?: string;
+  /** Below 560 pixels each value gets its own line instead of one line with dots. */
+  stackOnPhone?: boolean;
 }
 
 const grid = cx("grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-0.5 px-4 py-3.5", subgridRow);
 
-export function ListRow({ primary, secondary = [], trailing, href }: ListRowProps) {
+export function ListRow({ primary, secondary = [], trailing, href, stackOnPhone = false }: ListRowProps) {
   const cells = (
     <>
       {/* Primary is fixed in the first cell, so the values flow into the columns after it. */}
@@ -22,14 +24,17 @@ export function ListRow({ primary, secondary = [], trailing, href }: ListRowProp
       {secondary.length > 0 && (
         <div
           data-list-secondary=""
-          className="col-start-1 row-start-2 flex min-w-0 flex-wrap text-[12px] leading-[18px] text-text-muted tabular-nums sm:contents"
+          className={cx(
+            "col-start-1 row-start-2 flex min-w-0 text-[12px] leading-[18px] text-text-muted tabular-nums sm:contents",
+            stackOnPhone ? "flex-col gap-0.5" : "flex-wrap",
+          )}
         >
           {secondary.map((value, index) => (
             <span
               key={index}
               className={cx(
                 "sm:row-start-1 sm:text-[14px] sm:leading-5 sm:text-text-secondary",
-                index > 0 && "before:px-1 before:content-['·'] sm:before:content-none",
+                index > 0 && !stackOnPhone && "before:px-1 before:content-['·'] sm:before:content-none",
               )}
             >
               {value}

@@ -1,9 +1,9 @@
+import { Fragment } from "react";
 import { formatDay } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import type { PersonStep } from "~/core/status/enums";
 import { type PersonStepInput, personStepText } from "~/core/status/personStep";
-import { Button, ListRow } from "~/core/ui";
-import { PartyLine } from "~/core/patterns/parties/PartyLine";
+import { Avatar, Button, ListRow } from "~/core/ui";
 import type { PartyRef } from "~/core/patterns/types";
 
 export interface PersonStepRowProps {
@@ -40,23 +40,52 @@ export function PersonStepRow({
   const words = personStepText(step, viewer);
   const values = { name: waitingOn ?? person.name, orgName: waitingOn ?? person.orgName ?? "", date: since ? formatDay(since) : "" };
 
-  const secondary = [
-    roles.length > 0 ? roles.join(", ") : null,
-    days ? text("common.period", { from: formatDay(days.from), to: formatDay(days.to) }) : null,
-    <span key="step" data-step={step}>
-      {text(words.label, values)}
+  // Two columns and the action: who, with what they do on which days below the name, and where it
+  // stands, with what is missing below it. Without a role or days the company stands below the name.
+  const role = roles.length > 0 ? roles.join(", ") : null;
+  const period = days ? <Period days={days} /> : null;
+  // Each part stays whole, so a date never breaks in the middle when the line wraps on a phone.
+  const work = [role, period].filter((part) => part !== null);
+  const company = [person.orgName, person.city].filter(Boolean).join(", ");
+  const detail =
+    work.length > 0
+      ? work.map((part, index) => (
+          // The dot stands outside the part, so the line can break after it.
+          <Fragment key={index}>
+            {index > 0 && " · "}
+            {part}
+          </Fragment>
+        ))
+      : company;
+
+  const who = (
+    <span className="flex min-w-0 items-center gap-3">
+      <Avatar name={person.name} src={person.avatarUrl} size="md" />
+      <span className="min-w-0">
+        <span className="block truncate text-[14px] leading-5 font-medium">{person.name}</span>
+        {(work.length > 0 || company) && (
+          <span className="block text-[12px] leading-[18px] font-normal text-text-muted tabular-nums sm:truncate">{detail}</span>
+        )}
+      </span>
+    </span>
+  );
+
+  const where = (
+    <span key="step" data-step={step} className="flex flex-col">
+      <span className="sm:text-text-primary">{text(words.label, values)}</span>
       {missingRequired > 0 && (
-        <span data-missing="" className="ml-2 text-text-secondary">
+        <span data-missing="" className="text-[12px] leading-[18px] text-text-muted">
           {text("status.step.missing", { count: missingRequired })}
         </span>
       )}
-    </span>,
-  ].filter((value) => value !== null);
+    </span>
+  );
 
   return (
     <ListRow
-      primary={<PartyLine party={person} size="sm" />}
-      secondary={secondary}
+      primary={who}
+      secondary={[where]}
+      stackOnPhone
       trailing={
         words.action && actionHref ? (
           <Button variant="secondary" size="sm" href={actionHref}>
@@ -65,5 +94,31 @@ export function PersonStepRow({
         ) : undefined
       }
     />
+  );
+}
+
+/**
+ * The days of a job, short: the year once when both days fall in it, one day when it is one day.
+ * The line may break between the words, never inside a date.
+ */
+function Period({ days }: { days: { from: string; to: string } }) {
+  const text = useText();
+  const to = formatDay(days.to);
+  if (days.from === days.to) return <span className="whitespace-nowrap">{to}</span>;
+  const from = days.from.slice(0, 4) === days.to.slice(0, 4) ? formatDay(days.from).slice(0, 5) : formatDay(days.from);
+  const dates: Record<string, string> = { "{from}": from, "{to}": to };
+  const words = text("common.period", { from: "{from}", to: "{to}" }).split(/(\{from\}|\{to\})/);
+  return (
+    <>
+      {words.map((word, index) =>
+        word in dates ? (
+          <span key={index} className="whitespace-nowrap">
+            {dates[word]}
+          </span>
+        ) : (
+          word
+        ),
+      )}
+    </>
   );
 }

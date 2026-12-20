@@ -67,7 +67,7 @@ export function PatternCatalog() {
       </Section>
 
       <Section title="PersonStepRow, alle standen">
-        <List columns={["minmax(200px,1fr)", "auto", "auto", "auto", "auto"]} header={["Persoon", "Rol", "Dagen", "Stand", ""]}>
+        <List columns={["minmax(240px,1fr)", "minmax(200px,auto)", "auto"]} header={["Persoon", "Stand", ""]}>
           {personSteps.map((step) => (
             <PersonStepRow
               key={step}
