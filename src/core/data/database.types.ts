@@ -4195,6 +4195,22 @@ export type Database = {
           is_available: boolean
         }[]
       }
+      newsletter_confirm: {
+        Args: { p_ip: unknown; p_token_hash: string }
+        Returns: string
+      }
+      newsletter_subscribe: {
+        Args: { p_email: string; p_source: string; p_token_hash: string }
+        Returns: boolean
+      }
+      newsletter_token: {
+        Args: { p_purpose: string; p_token_hash: string }
+        Returns: Record<string, unknown>
+      }
+      newsletter_unsubscribe: {
+        Args: { p_token_hash: string }
+        Returns: string
+      }
       org_passport_shared_with_me: {
         Args: { target_org: string }
         Returns: boolean

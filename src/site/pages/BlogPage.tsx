@@ -19,6 +19,7 @@ import {
   filterEntries,
   type Entry,
 } from "~/site/blog";
+import { NewsletterBlock } from "~/site/blocks/NewsletterBlock";
 import { SiteFrame } from "~/site/frame/SiteFrame";
 import { useHydrated } from "~/site/useHydrated";
 
@@ -30,7 +31,9 @@ export function meta() {
 // A22 Backstage, with the explanations and the posts (ARCHITECTUUR 3.28). On a wide screen a fixed sidebar
 // on the left with the search and the categories that have entries, Uitleg first; on a phone the same
 // above the list. Without a filter the newest entry stands large at the top. ?categorie= opens a category (from the
-// breadcrumb of a post). The form for the newsletter comes with V.15.
+// breadcrumb of a post). The form for the newsletter stands under the filters on a wide screen, and
+// under the list on a phone (the sidebar then gives its parts to the grid), with the anchor #nieuwsbrief
+// (ARCHITECTUUR 3.29). The sidebar stays in place only on a screen tall enough to show all of it.
 export default function BlogPage() {
   const text = useText();
   const hydrated = useHydrated();
@@ -95,7 +98,11 @@ export default function BlogPage() {
     <SiteFrame page="blog">
       <Section layout="hero" title={text("site.blog.title")} lead={text("site.blog.lead")} />
       <div className="mx-auto grid max-w-[1120px] grid-cols-[minmax(0,1fr)] gap-8 px-5 pb-20 md:px-8 lg:grid-cols-[256px_minmax(0,1fr)] lg:gap-12">
-        <aside data-blog-sidebar="" aria-label={text("site.blog.filters")} className="lg:sticky lg:top-24 lg:self-start">
+        <aside
+          data-blog-sidebar=""
+          aria-label={text("site.blog.filters")}
+          className="max-lg:contents lg:top-24 lg:self-start lg:[@media(min-height:860px)]:sticky"
+        >
           <div className="flex flex-col gap-6 rounded-xl border border-border-subtle bg-surface-raised p-4 lg:p-5">
             <div data-blog-search="" className="relative">
               <Field label={text("site.blog.search.label")}>
@@ -125,6 +132,9 @@ export default function BlogPage() {
                 {text("site.blog.reset")}
               </button>
             )}
+          </div>
+          <div className="max-lg:order-last lg:mt-6">
+            <NewsletterBlock source="blog" />
           </div>
         </aside>
 

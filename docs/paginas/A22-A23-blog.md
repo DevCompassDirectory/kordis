@@ -75,7 +75,7 @@ Bestanden in de code, net als Leren: Markdown met een kop voor titel, datum, sch
 ## 9. Besloten op 19-12
 
 1. **De eerste drie berichten:** waarom Kordis er is, wat een dossier is in gewone taal met een voorbeeld uit de opbouw, en wat je regelt voor een klus in Duitsland.
-2. **Er komt een nieuwsbrief.** Aanmelden kan op het blog en onder elk bericht. Wat daarbij hoort:
+2. **Er komt een nieuwsbrief.** Gebouwd bij V.15 (ARCHITECTUUR 3.29): het formulier op Backstage en onder elk artikel, met de linkpagina's D6 en D7. Aanmelden kan op het blog en onder elk bericht. Wat daarbij hoort:
 
 | Onderdeel | Hoe |
 |---|---|

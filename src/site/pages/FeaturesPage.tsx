@@ -10,6 +10,7 @@ import { moduleBodyKey, moduleTitleKey, siteModules } from "~/site/modules";
 import { ExampleTabs } from "./features/ExampleTabs";
 import { FunctionTiles } from "./features/FunctionTiles";
 import { LaterModules } from "./features/LaterModules";
+import { NewsletterLink } from "~/site/blocks/NewsletterBlock";
 import { ModuleBar } from "./features/ModuleBar";
 
 // A2 Functies: the product as a timeline (A02 3). A bar with the eight modules stays in view; under
@@ -22,7 +23,12 @@ export default function FeaturesPage() {
   const planning = siteModules.find((module) => module.key === "planning")!;
   return (
     <SiteFrame page="features">
-      <Section layout="hero" title={text("site.features.title")} lead={text("site.features.lead")} actions={<PrimaryCta size="lg" placement="features-hero" />} />
+      <Section
+        layout="hero"
+        title={text("site.features.title")}
+        lead={text("site.features.lead")}
+        actions={<PrimaryCta size="lg" placement="features-hero" />}
+      />
 
       <ModuleBar />
 
@@ -46,7 +52,6 @@ export default function FeaturesPage() {
             ]}
           />
         </Section>
-
       </div>
 
       <div id={planning.anchor} data-module={planning.key} data-stage={planning.stage} className="scroll-mt-32">
@@ -63,11 +68,17 @@ export default function FeaturesPage() {
 
       <Section layout="cards" title={text("site.stage.later")}>
         <LaterModules />
+        <NewsletterLink className="mt-8" />
       </Section>
 
       <Section layout="quiet" title={text("site.features.limit.title")} lead={text("site.features.limit.body")} />
 
-      <Section layout="band" title={text("site.end.title")} lead={pilot ? text("site.end.body") : undefined} actions={<PrimaryCta size="lg" placement="features-end" />} />
+      <Section
+        layout="band"
+        title={text("site.end.title")}
+        lead={pilot ? text("site.end.body") : undefined}
+        actions={<PrimaryCta size="lg" placement="features-end" />}
+      />
     </SiteFrame>
   );
 }

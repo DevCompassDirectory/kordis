@@ -109,6 +109,16 @@
       "subject": "",
       "body": "niet ingevuld",
       "button": ""
+    },
+    "newsletter.confirm": {
+      "subject": "Bevestig je aanmelding",
+      "body": "Je hebt je aangemeld voor nieuws van Kordis. Bevestig je e-mailadres, dan staat je aanmelding. Deed je dit niet zelf, dan hoef je niets te doen.",
+      "button": "Aanmelding bevestigen"
+    },
+    "newsletter.footer": {
+      "subject": "",
+      "body": "Je krijgt deze mail omdat je je hebt aangemeld. Afmelden kan met een klik.",
+      "button": "Afmelden"
     }
   },
   "shared": {

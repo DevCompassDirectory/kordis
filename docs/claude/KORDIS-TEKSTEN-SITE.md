@@ -125,6 +125,25 @@ Onderaan elke pagina van de site met de primaire actie. Na de pilot valt de teks
 | `site.newsletter.submit` | Meld me aan |
 | `site.newsletter.sent` | Bijna klaar. Je krijgt een mail met een link om je aanmelding te bevestigen. |
 | `site.newsletter.failed` | Het aanmelden is niet gelukt. Probeer het nog een keer. |
+| `site.newsletter.link` | Houd me op de hoogte |
+| `site.newsletter.sending` | Bezig met aanmelden |
+| `site.newsletter.error.email` | Vul een geldig e-mailadres in. |
+| `site.newsletter.rateLimited` | Je hebt het te vaak geprobeerd. Probeer het over {minutes} minuten opnieuw. |
+| `site.newsletter.confirm.title` | Bevestig je aanmelding |
+| `site.newsletter.confirm.body` | Klik op de knop, dan sturen we je hooguit een keer per maand nieuws van Kordis. |
+| `site.newsletter.confirm.button` | Bevestig je aanmelding |
+| `site.newsletter.confirm.busy` | Bezig met bevestigen |
+| `site.newsletter.confirm.done` | Je aanmelding is bevestigd. Afmelden kan met een klik onder elke nieuwsbrief. |
+| `site.newsletter.confirm.failed` | Het bevestigen is niet gelukt. Probeer het nog een keer. |
+| `site.newsletter.unsubscribe.title` | Afmelden voor de nieuwsbrief |
+| `site.newsletter.unsubscribe.busy` | Bezig met afmelden |
+| `site.newsletter.unsubscribe.done` | Je bent afgemeld. Je krijgt geen nieuwsbrief meer. |
+| `site.newsletter.unsubscribe.failed` | Het afmelden is niet gelukt. Open de link nog een keer. |
+| `site.newsletter.link.expired` | Deze link is verlopen. Meld je opnieuw aan op Backstage. |
+| `site.newsletter.link.invalid` | Deze link werkt niet. Meld je opnieuw aan op Backstage. |
+| `site.newsletter.link.back` | Naar Backstage |
+
+Het formulier staat op Backstage en onder elk artikel, met het anker `nieuwsbrief`. De twee linkpagina's uit de mail gebruiken de sleutels `confirm.*` en `unsubscribe.*` (ARCHITECTUUR 3.29). Het formulier zegt na het versturen altijd `sent`, ook als het adres al op de lijst stond.
 
 ---
 

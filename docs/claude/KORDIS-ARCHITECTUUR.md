@@ -569,3 +569,22 @@ Leren is bij V.14 opgegaan in Backstage (3.28). Wat hieronder over het overzicht
 | Verouderd | een uitleg een half jaar nadat hij is nagekeken; een bericht over regels een half jaar na de datum, met de link naar de uitleg. Een ander bericht nooit |
 | Het menu | Backstage staat in het menu vanaf drie artikelen, geteld uit beide mappen. Leren staat er niet meer in |
 | Zoekmachines | een uitleg als Article met de dag waarop hij is nagekeken, een bericht als BlogPosting met de schrijver en de datum |
+
+### 3.29 Bij stap V.15
+
+| Onderwerp | Besluit |
+|---|---|
+| De drie functies | `subscribe-newsletter`, `confirm-newsletter` en `unsubscribe-newsletter`, alle drie open zonder sessie (`--no-verify-jwt`). Elke wijziging loopt via een functie in de database uit migratie `0009_newsletter.sql`: `newsletter_subscribe`, `newsletter_confirm` en `newsletter_unsubscribe`. Alleen de edge functions mogen die aanroepen (service role) |
+| Op de lijst | pas na de klik op de knop op de pagina van de link. Dan zet de database `confirmed_at` en het adres van de afzender, zodat de toestemming aantoonbaar is (DATABASE 3.8) |
+| Opnieuw aanmelden | een adres dat nog niet bevestigd is, krijgt een nieuwe link en de oude vervalt. Een adres dat op de lijst staat, krijgt geen mail. Een afgemeld adres begint opnieuw. Het formulier zegt steeds hetzelfde, Bijna klaar, zodat het niet verraadt wie er op de lijst staat |
+| De twee linkpagina's | `/nieuwsbrief/bevestigen/:token` (D6) en `/nieuwsbrief/afmelden/:token` (D7). Deze adressen veranderen nooit meer. `_shared/newsletter.ts` noemt dezelfde paden voor de mail, en een test houdt ze gelijk met het register. Beide pagina's hebben `noindex` en worden niet vooraf gebouwd |
+| Bevestigen met een knop | het openen van de link doet niets. Sommige mailprogramma's openen elke link om hem te controleren; pas de knop roept de functie aan. Een tweede klik zegt weer dat het gelukt is, zolang het adres op de lijst staat |
+| Afmelden met een klik | de pagina meldt af zodra hij opent. Een tweede klik zegt hetzelfde. Wie per ongeluk is afgemeld, meldt zich opnieuw aan |
+| De link om af te melden | alleen de hash van een token wordt bewaard. Elke nieuwsbrief krijgt daarom bij het versturen een eigen token `newsletter_unsubscribe` per adres. Dat versturen, en de kop waarmee mailprogramma's zelf een afmeldknop tonen, komen met de eerste nieuwsbrief |
+| Hoe lang een link geldt | de link om te bevestigen 7 dagen, de instelling `link_days_newsletter`. De link om af te melden verloopt niet |
+| Een token | 32 willekeurige bytes als base64url, 43 tekens. De database bewaart alleen de sha-256. Een token voor het verkeerde doel telt als mislukte poging; na vijf is het token ingetrokken (DATABASE 12.2) |
+| Misbruik | aanmelden zoals Contact: hoogstens 10 pogingen per uur, per internetadres en per e-mailadres, en een verborgen veld. Bevestigen en afmelden hoogstens 30 per uur per internetadres |
+| De link in de mail | wijst naar de pagina die het formulier stuurde als die in `SITE_ORIGINS` staat, en anders naar het eerste adres daarin, de site |
+| De mail | `render` in `_shared/mail/templates.ts` kan een knop tonen, met het adres er los onder voor wie geen knop ziet |
+| Waar het formulier staat | op Backstage onder de filters, met het anker `nieuwsbrief`; op een telefoon onder de lijst. Onder elk artikel als blok over de breedte. De zijbalk van Backstage blijft alleen staan op een scherm van minstens 860 pixels hoog, zodat het formulier er heel op past |
+| Houd me op de hoogte | een link naar `/blog#nieuwsbrief` in het blok Richting op Home, onder de modules die later komen op Functies, en naast de knop in Wil je meedenken op Planning. Dit lost de punten uit 3.18, 3.19 en 3.21 in |

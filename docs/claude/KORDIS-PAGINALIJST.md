@@ -107,6 +107,8 @@ Wat tijdens de pilot live gaat: A1, A2, A3, A4, A8 tot en met A13, A16, A17, A22
 | D3 | Document ondertekenen | `/ondertekenen/:token` | PAGES |
 | D4 | Uitvraag beantwoorden: welke projecten kan ik | `/uitvraag/:token` | Besluit 17-12 |
 | D5 | Kennismaken en afspraken bekijken | `/kennismaking/:token` | Besluit 17-12 |
+| D6 | Aanmelding voor de nieuwsbrief bevestigen | `/nieuwsbrief/bevestigen/:token` | V.15, ARCHITECTUUR 3.29 |
+| D7 | Afmelden voor de nieuwsbrief | `/nieuwsbrief/afmelden/:token` | V.15, ARCHITECTUUR 3.29 |
 
 ## E. App: bedrijf
 
@@ -417,7 +419,7 @@ Alleen voor ons. Niemand buiten Kordis ziet deze pagina's.
 | A. Publieke site | 23 | |
 | B. Juridisch | 5 | |
 | C. Account en toegang | 8 | |
-| D. Via een link | 5 | |
+| D. Via een link | 7 | |
 | E. Bedrijf | 15 | 6 |
 | F. Zzp'er | 9 | |
 | G. Voor iedereen | 3 | |

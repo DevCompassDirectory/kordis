@@ -11,25 +11,21 @@ export function mailText(key: MailKey, field: "subject" | "body" | "button" = "b
 }
 
 export function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
+  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 }
 
-/** A plain mail: paragraphs, optional rows of a label and a value, and the footer. */
-export function render(parts: { paragraphs: string[]; rows?: Array<[string, string]>; footer: string[] }) {
+/** A plain mail: paragraphs, optional rows of a label and a value, an optional button, and the footer. */
+export function render(parts: { paragraphs: string[]; rows?: Array<[string, string]>; button?: { label: string; url: string }; footer: string[] }) {
   const rows = parts.rows ?? [];
+  const button = parts.button;
   const text = [
     ...parts.paragraphs,
+    ...(button ? [`${button.label}: ${button.url}`] : []),
     ...(rows.length ? [rows.map(([label, value]) => `${label}: ${value}`).join("\n")] : []),
     "--",
     ...parts.footer,
   ].join("\n\n");
-  const p = (value: string, style = "") =>
-    `<p style="margin:0 0 16px;${style}">${escapeHtml(value).replaceAll("\n", "<br>")}</p>`;
+  const p = (value: string, style = "") => `<p style="margin:0 0 16px;${style}">${escapeHtml(value).replaceAll("\n", "<br>")}</p>`;
   const table = rows.length
     ? `<table style="border-collapse:collapse;margin:0 0 16px">${rows
         .map(
@@ -38,8 +34,11 @@ export function render(parts: { paragraphs: string[]; rows?: Array<[string, stri
         )
         .join("")}</table>`
     : "";
+  const link = button
+    ? `<p style="margin:0 0 24px"><a href="${escapeHtml(button.url)}" style="display:inline-block;padding:12px 20px;border-radius:8px;background:#4a4ccb;color:#ffffff;text-decoration:none;font-weight:bold">${escapeHtml(button.label)}</a></p><p style="margin:0 0 16px;font-size:13px;line-height:20px;color:#5b6270">${escapeHtml(button.url)}</p>`
+    : "";
   const html = `<!doctype html><html lang="nl"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:24px;color:#1b1f27">${parts.paragraphs
     .map((value) => p(value))
-    .join("")}${table}${parts.footer.map((value) => p(value, "font-size:12px;line-height:18px;color:#5b6270")).join("")}</body></html>`;
+    .join("")}${table}${link}${parts.footer.map((value) => p(value, "font-size:12px;line-height:18px;color:#5b6270")).join("")}</body></html>`;
   return { text, html };
 }

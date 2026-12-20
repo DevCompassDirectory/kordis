@@ -12,15 +12,15 @@ describe("the register of routes", () => {
   // A link in a mail that was sent must keep working. Changing this list breaks old links:
   // it is never edited, only added to.
   it("never changes the paths of the link pages", () => {
-    const linkPaths = Object.fromEntries(
-      keys.filter((key) => paths[key].kind === "link").map((key) => [key, paths[key].path]),
-    );
+    const linkPaths = Object.fromEntries(keys.filter((key) => paths[key].kind === "link").map((key) => [key, paths[key].path]));
     expect(linkPaths).toEqual({
       linkInvite: "/uitnodiging/:token",
       linkJob: "/klus/:token",
       linkSign: "/ondertekenen/:token",
       linkInquiry: "/uitvraag/:token",
       linkIntro: "/kennismaking/:token",
+      linkNewsletterConfirm: "/nieuwsbrief/bevestigen/:token",
+      linkNewsletterUnsubscribe: "/nieuwsbrief/afmelden/:token",
     });
   });
 

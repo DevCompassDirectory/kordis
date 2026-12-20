@@ -8,7 +8,7 @@ Dit zijn de stappen die Claude Code niet kan of mag doen: wat geld kost, een acc
 
 ## 1. De mail laten werken (nodig om V.9 af te ronden)
 
-De functie `submit-contact` staat in het project. Zonder deze stappen gaat er geen mail weg. Een aanmelding of een vraag komt dan wel binnen in de database (ARCHITECTUUR 3.23).
+De functies `submit-contact` en die van de nieuwsbrief staan in het project. Zonder deze stappen gaat er geen mail weg; ook de mail om een aanmelding voor de nieuwsbrief te bevestigen niet. Een aanmelding of een vraag komt dan wel binnen in de database (ARCHITECTUUR 3.23).
 
 1. **Een domein kiezen en kopen.** Dit kost geld. Mail moet van een eigen domein komen (BOUWPLAN 3). Zeg in de sessie welk domein het wordt.
 2. **Een account bij Brevo maken.** Het gratis plan is genoeg: 300 mails per dag.
@@ -44,7 +44,8 @@ De functie `submit-contact` staat in het project. Zonder deze stappen gaat er ge
 VITE_SUPABASE_URL=https://drdiccddawqszctkfmnc.supabase.co node scripts/test-submit-contact.mjs
 ```
 
-2. **Een echte vraag en een echte aanmelding versturen**, als stap 1 en 2 klaar zijn: een vraag via https://kordis-iota.vercel.app/contact, en een aanmelding via https://kordis-iota.vercel.app/pilot. Kijk of de bevestiging aankomt bij de afzender, en de mail bij `CONTACT_TO`. Kijk ook in de map met ongewenste mail.
+2. **De nieuwsbrief proberen**, als stap 1 en 2 klaar zijn: meld je aan op https://kordis-iota.vercel.app/blog, open de mail en klik op Aanmelding bevestigen. Pas na de knop op die pagina sta je op de lijst.
+3. **Een echte vraag en een echte aanmelding versturen**, als stap 1 en 2 klaar zijn: een vraag via https://kordis-iota.vercel.app/contact, en een aanmelding via https://kordis-iota.vercel.app/pilot. Kijk of de bevestiging aankomt bij de afzender, en de mail bij `CONTACT_TO`. Kijk ook in de map met ongewenste mail.
 
 ## 4. Keuzes en inhoud
 
@@ -59,6 +60,7 @@ VITE_SUPABASE_URL=https://drdiccddawqszctkfmnc.supabase.co node scripts/test-sub
 
 9. **De vier berichten van Backstage lezen** voor ze live gaan, in `content/blog/` of met `npm run dev` op `/blog`. Wat bij de bouw veranderde, staat in KORDIS-BLOG-BERICHTEN 7. De teksten van Backstage staan in TEKSTEN-SITE 14.
 10. **De Kamerbrief over de verzuimboetes.** Bericht 4, Wat er sinds 1 januari 2027 geldt bij een controle, gaat pas live als die brief is gelezen. Geef de link of de pdf.
+11. **De teksten van de nieuwsbrief nalezen** (TEKSTEN-SITE, De nieuwsbrief): de pagina's om te bevestigen en af te melden, en Houd me op de hoogte.
 
 ## 5. Juridisch
 

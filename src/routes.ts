@@ -20,6 +20,8 @@ export default [
   route(routePath("ownCrew"), "site/pages/CrewPage.tsx"),
   route(routePath("contact"), "site/pages/ContactPage.tsx"),
   route(routePath("pilot"), "site/pages/PilotPage.tsx"),
+  route(routePath("linkNewsletterConfirm"), "site/pages/NewsletterConfirmPage.tsx"),
+  route(routePath("linkNewsletterUnsubscribe"), "site/pages/NewsletterUnsubscribePage.tsx"),
   route(routePath("start"), "modules/start/pages/StartPage.tsx"),
   ...devOnly,
 ] satisfies RouteConfig;

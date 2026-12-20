@@ -272,7 +272,7 @@ select test.svc($$update app_settings set value = '12' where key = 'fast_route_m
 select test.ok('D32 de termijn van de snelle route komt uit de instellingen', fast_route_blockers(test.id('bk1')) = '{}');
 select test.svc($$update app_settings set value = '6' where key = 'fast_route_max_gap_months'$$);
 select test.as('E');
-select test.ok('D33 iedereen leest de instellingen, niemand wijzigt ze', (select count(*) from app_settings) = 10 and test.affected($$update app_settings set value = '1'$$) = 0);
+select test.ok('D33 iedereen leest de instellingen, niemand wijzigt ze', (select count(*) from app_settings) = 11 and test.affected($$update app_settings set value = '1'$$) = 0);
 select test.ok('D34 de reactietermijn is nooit later dan de dag voor de klus', default_response_deadline(current_date + 2) = (current_date + 2)::timestamptz and default_response_deadline(current_date + 60) > now() + interval '4 days' and default_response_deadline(current_date + 60) < now() + interval '6 days');
 
 -- ------------------------------------------------------------------ F. het dossier met twee rollen
@@ -491,6 +491,49 @@ select test.ok('K07 de zzp''er zonder eigen inhuur leest geen audit', (select co
 select test.as('X');
 select test.ok('K08 buitenstaander leest niets uit de audit van A', (select count(*) from audit_log where org_id = test.id('A')) = 0);
 select test.ok('K09 de audit is niet te schrijven', test.throws($$insert into audit_log (table_name, record_id, action) values ('x', gen_random_uuid(), 'insert')$$) and test.affected($$delete from audit_log$$) = 0);
+
+-- ------------------------------------------------------------------ L. de nieuwsbrief (0009)
+-- Een functie en de controle van wat ze deed staan in twee aparte opdrachten: binnen een opdracht ziet
+-- een controle de wijziging van de functie nog niet.
+reset role;
+create table test.answers (nr serial primary key, answer text);
+create function test.say(a text) returns void language sql as $$ insert into test.answers (answer) values (a) $$;
+create function test.last() returns text language sql stable as $$ select answer from test.answers order by nr desc limit 1 $$;
+select test.ok('L01 aanmelden vraagt om de mail met de link', newsletter_subscribe('Lotte@Example.nl', 'blog', 'h-confirm-1'));
+select test.ok('L02 zonder bevestiging staat het adres niet op de lijst', (select confirmed_at is null and unsubscribed_at is null and email = 'lotte@example.nl' from newsletter_subscriptions where lower(email) = 'lotte@example.nl'));
+select test.ok('L03 de link geldt zeven dagen', (select expires_at::date from access_tokens where token_hash = 'h-confirm-1') = current_date + 7);
+select test.ok('L04 opnieuw aanmelden vraagt om een nieuwe link', newsletter_subscribe('lotte@example.nl', 'post', 'h-confirm-2'));
+select test.ok('L04a de oude link vervalt, en het adres staat er een keer', (select revoked_at is not null from access_tokens where token_hash = 'h-confirm-1') and (select count(*) from newsletter_subscriptions where lower(email) = 'lotte@example.nl') = 1);
+select test.ok('L05 de oude link bevestigt niet', newsletter_confirm('h-confirm-1', '203.0.113.7') = 'token_revoked');
+select test.ok('L06 een onbekende link bevestigt niet', newsletter_confirm('h-bestaat-niet', '203.0.113.7') = 'token_invalid');
+select test.ok('L06a na twee mislukte links staat het adres nog niet op de lijst', (select confirmed_at is null from newsletter_subscriptions where email = 'lotte@example.nl'));
+select test.ok('L07 de klik op de goede link lukt', newsletter_confirm('h-confirm-2', '203.0.113.7') = 'ok');
+select test.ok('L07a pas daarna staat het adres op de lijst, met het moment en het adres', (select confirmed_at is not null and confirmed_ip = '203.0.113.7'::inet from newsletter_subscriptions where email = 'lotte@example.nl'));
+select test.ok('L08 een tweede klik zegt weer dat het gelukt is', newsletter_confirm('h-confirm-2', '203.0.113.7') = 'ok');
+select test.ok('L09 wie al op de lijst staat, krijgt geen nieuwe mail', not newsletter_subscribe('lotte@example.nl', 'blog', 'h-confirm-3'));
+select test.ok('L09a en er komt geen nieuwe link', not exists (select 1 from access_tokens where token_hash = 'h-confirm-3'));
+insert into access_tokens (purpose, token_hash, subject_id, email) select 'newsletter_unsubscribe', 'h-off-1', id, email from newsletter_subscriptions where email = 'lotte@example.nl';
+select test.ok('L10 een link om af te melden bevestigt niet', newsletter_confirm('h-off-1', '203.0.113.7') = 'token_invalid');
+select test.ok('L10a en dat telt als mislukte poging', (select failed_attempts from access_tokens where token_hash = 'h-off-1') = 1);
+select test.ok('L11 afmelden kan met een klik', newsletter_unsubscribe('h-off-1') = 'ok');
+select test.ok('L11a daarna staat het adres niet meer op de lijst', (select unsubscribed_at is not null from newsletter_subscriptions where email = 'lotte@example.nl'));
+select test.ok('L12 een tweede klik op afmelden zegt hetzelfde', newsletter_unsubscribe('h-off-1') = 'ok');
+select test.ok('L13 een link om te bevestigen meldt niet af', newsletter_unsubscribe('h-confirm-2') = 'token_invalid');
+select test.ok('L14 na afmelden opnieuw aanmelden vraagt om een nieuwe link', newsletter_subscribe('lotte@example.nl', 'blog', 'h-confirm-4'));
+select test.ok('L14a en het adres begint opnieuw, nog niet op de lijst', (select confirmed_at is null and unsubscribed_at is null from newsletter_subscriptions where email = 'lotte@example.nl'));
+update access_tokens set expires_at = now() - interval '1 minute' where token_hash = 'h-confirm-4';
+select test.ok('L15 een verlopen link bevestigt niet', newsletter_confirm('h-confirm-4', '203.0.113.7') = 'token_expired');
+select test.ok('L15a en het adres staat nog niet op de lijst', (select confirmed_at is null from newsletter_subscriptions where email = 'lotte@example.nl'));
+select test.ok('L15b een gebruikte link van een eerdere aanmelding bevestigt niet opnieuw', newsletter_confirm('h-confirm-2', '203.0.113.7') = 'token_used');
+select newsletter_subscribe('sanne@example.nl', 'blog', 'h-confirm-5');
+select test.say(newsletter_unsubscribe('h-confirm-5')) from generate_series(1, 5);
+select test.ok('L16 na vijf mislukte pogingen is een link ingetrokken', (select revoked_at is not null and failed_attempts = 5 from access_tokens where token_hash = 'h-confirm-5'));
+select test.ok('L16a daarna bevestigt hij ook niet meer', newsletter_confirm('h-confirm-5', '203.0.113.7') = 'token_revoked');
+set role anon;
+select test.ok('L17 een bezoeker roept de functies niet zelf aan', test.throws($$select newsletter_subscribe('a@b.nl', 'blog', 'x')$$) and test.throws($$select newsletter_confirm('h-confirm-2', null)$$) and test.throws($$select newsletter_unsubscribe('h-off-1')$$));
+select test.ok('L18 een bezoeker leest de lijst niet', (select count(*) from newsletter_subscriptions) = 0);
+reset role; set role authenticated;
+select test.ok('L19 een ingelogde gebruiker ook niet', test.throws($$select newsletter_confirm('h-confirm-2', null)$$) and (select count(*) from newsletter_subscriptions) = 0);
 
 reset role;
 \echo

@@ -5,6 +5,7 @@ import { href } from "~/core/routing/paths";
 import { roadmapStages } from "~/core/status/enums";
 import { cx, focusRing } from "~/core/ui";
 import { body as bodyText, h3 } from "~/site/blocks/heading";
+import { NewsletterLink } from "~/site/blocks/NewsletterBlock";
 import { RoadmapStageBadge } from "~/site/blocks/RoadmapStageBadge";
 import { strongLead } from "~/site/blocks/strongLead";
 import { Timeline } from "~/site/blocks/Timeline";
@@ -14,7 +15,6 @@ import { moduleBodyKey, moduleTitleKey, siteModules } from "~/site/modules";
 // Where Kordis is going (A01 3, since 19-12): the stages, Planning with four functions and a sketch,
 // and the six modules that come later as quiet cards. No date and no price anywhere in here.
 const planningLines: TextKey[] = ["site.home.road.planning.1", "site.home.road.planning.2", "site.home.road.planning.3", "site.home.road.planning.4"];
-
 
 export function RoadAhead() {
   const text = useText();
@@ -53,9 +53,12 @@ export function RoadAhead() {
           </li>
         ))}
       </ul>
-      <Link to={href("features")} className={cx("mt-7 inline-block rounded-sm text-[15px] font-semibold no-underline", focusRing)}>
-        {text("site.home.road.timeline")}
-      </Link>
+      <div className="mt-7 flex flex-wrap items-center gap-x-8 gap-y-3">
+        <Link to={href("features")} className={cx("inline-block rounded-sm text-[15px] font-semibold no-underline", focusRing)}>
+          {text("site.home.road.timeline")}
+        </Link>
+        <NewsletterLink />
+      </div>
     </>
   );
 }

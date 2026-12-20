@@ -42,7 +42,10 @@ const statusOf: Record<ErrorCode, number> = {
 /** The addresses that may call a function from a browser: SITE_ORIGINS, separated by commas. */
 export function allowedOrigins(value: string | undefined): string[] {
   const fallback = ["https://kordis-iota.vercel.app", "http://localhost:5173", "http://localhost:4173"];
-  const list = (value ?? "").split(",").map((origin) => origin.trim()).filter(Boolean);
+  const list = (value ?? "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
   return list.length > 0 ? list : fallback;
 }
 
@@ -72,4 +75,25 @@ export function fail(error: FunctionError, headers: Record<string, string>): Res
 export function clientIp(request: Request): string | null {
   const forwarded = request.headers.get("x-forwarded-for") ?? "";
   return forwarded.split(",")[0]?.trim() || request.headers.get("x-real-ip")?.trim() || null;
+}
+
+/** The body of a request as an object, or null when it is too long or not an object. */
+export async function readObject(request: Request, maxLength = 20_000): Promise<Record<string, unknown> | null> {
+  const raw = await request.text();
+  if (raw.length > maxLength) return null;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+    return parsed as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The site a link in a mail points to: the page that asked, when it is one of the allowed addresses,
+ * and otherwise the first allowed address, the site itself.
+ */
+export function siteOrigin(origin: string | null, allowed: string[]): string {
+  return origin && allowed.includes(origin) ? origin : (allowed[0] ?? "");
 }

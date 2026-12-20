@@ -3,10 +3,8 @@ import type { TextKey } from "~/core/i18n/resources";
 import { FeatureParts } from "~/site/blocks/FeatureParts";
 import { RoadmapStageBadge } from "~/site/blocks/RoadmapStageBadge";
 import { Section } from "~/site/blocks/Section";
-import {
-  FitSketch,
-  PlanningPartSketch,
-} from "~/site/examples/PlanningSketches";
+import { FitSketch, PlanningPartSketch } from "~/site/examples/PlanningSketches";
+import { NewsletterLink } from "~/site/blocks/NewsletterBlock";
 import { PrimaryCta } from "~/site/frame/PrimaryCta";
 import { SiteFrame } from "~/site/frame/SiteFrame";
 import { functionIcons, siteModules } from "~/site/modules";
@@ -29,12 +27,7 @@ export default function PlanningPage() {
         lead={text("site.planning.lead")}
       />
 
-      <Section
-        layout="spotlight"
-        title={text("site.planning.fit.title")}
-        lead={text("site.planning.fit.body")}
-        media={<FitSketch />}
-      />
+      <Section layout="spotlight" title={text("site.planning.fit.title")} lead={text("site.planning.fit.body")} media={<FitSketch />} />
 
       <FeatureParts
         parts={parts.map((part) => ({
@@ -47,17 +40,18 @@ export default function PlanningPage() {
         }))}
       />
 
-      <Section
-        layout="quiet"
-        title={text("site.planning.same.title")}
-        lead={text("site.planning.same.body")}
-      />
+      <Section layout="quiet" title={text("site.planning.same.title")} lead={text("site.planning.same.body")} />
 
       <Section
         layout="band"
         title={text("site.planning.join.title")}
         lead={text("site.planning.join.body")}
-        actions={<PrimaryCta size="lg" placement="planning-join" />}
+        actions={
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
+            <PrimaryCta size="lg" placement="planning-join" />
+            <NewsletterLink />
+          </div>
+        }
       />
     </SiteFrame>
   );

@@ -56,6 +56,8 @@ export const paths = {
   linkSign: { path: "/ondertekenen/:token", page: "D3", kind: "link" },
   linkInquiry: { path: "/uitvraag/:token", page: "D4", kind: "link" },
   linkIntro: { path: "/kennismaking/:token", page: "D5", kind: "link" },
+  linkNewsletterConfirm: { path: "/nieuwsbrief/bevestigen/:token", page: "D6", kind: "link" },
+  linkNewsletterUnsubscribe: { path: "/nieuwsbrief/afmelden/:token", page: "D7", kind: "link" },
 
   // E. The company
   start: { path: "/start", page: "E1", kind: "app" },
@@ -143,9 +145,7 @@ export function isPrerendered(key: RouteKey): boolean {
   return kind === "site" || kind === "legal";
 }
 
-const prerenderedPaths = new Set<string>(
-  (Object.keys(paths) as RouteKey[]).filter(isPrerendered).map((key) => paths[key].path),
-);
+const prerenderedPaths = new Set<string>((Object.keys(paths) as RouteKey[]).filter(isPrerendered).map((key) => paths[key].path));
 
 /** For react-router.config.ts: keeps the static paths that belong to a prerendered page. */
 export function isPrerenderedPath(path: string): boolean {

@@ -30,6 +30,7 @@ import {
   staleAtBuild,
 } from "~/site/blog";
 import { AppExample } from "~/site/examples/AppExample";
+import { NewsletterBlock } from "~/site/blocks/NewsletterBlock";
 import { PrimaryCta } from "~/site/frame/PrimaryCta";
 import { SiteFrame } from "~/site/frame/SiteFrame";
 
@@ -185,6 +186,7 @@ export default function BlogPostPage() {
             </ul>
           </section>
         )}
+        <NewsletterBlock source="post" row />
         {guide ? (
           <p data-blog-disclaimer="" className="m-0 max-w-[68ch] text-[15px] leading-[1.6] text-text-muted">
             {text("site.article.disclaimer")}
