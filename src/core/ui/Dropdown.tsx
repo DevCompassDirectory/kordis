@@ -7,6 +7,10 @@ export interface DropdownProps {
   items: Array<{ label: string; onSelect: () => void; danger?: boolean }>;
   /** Which edge of the button the menu lines up with. End is for a menu at the end of a row. */
   align?: "start" | "end";
+  /** Stretch over the width it is in, such as the switcher at the top of the rail. */
+  block?: boolean;
+  /** Instead of the look of a secondary button: for a trigger that brings its own frame. */
+  buttonClassName?: string;
 }
 
 /**
@@ -14,7 +18,7 @@ export interface DropdownProps {
  * item; the arrows, Home and End move; Escape closes it. After a choice, or Escape, the focus goes back
  * to the button. The menu closes when the focus leaves it.
  */
-export function Dropdown({ trigger, items, align = "start" }: DropdownProps) {
+export function Dropdown({ trigger, items, align = "start", block = false, buttonClassName }: DropdownProps) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const root = useRef<HTMLDivElement>(null);
@@ -67,7 +71,7 @@ export function Dropdown({ trigger, items, align = "start" }: DropdownProps) {
   return (
     <div
       ref={root}
-      className="relative inline-block"
+      className={block ? "relative block w-full" : "relative inline-block"}
       onBlur={(event) => {
         if (open && !root.current?.contains(event.relatedTarget as Node | null)) setOpen(false);
       }}
@@ -81,7 +85,9 @@ export function Dropdown({ trigger, items, align = "start" }: DropdownProps) {
         onClick={() => (open ? hide(false) : show(0))}
         onKeyDown={onButtonKey}
         className={cx(
-          "inline-flex h-9 items-center gap-1.5 rounded-md border border-border-default bg-surface px-3 text-[14px] font-medium hover:bg-surface-sunken",
+          buttonClassName ??
+            "inline-flex h-9 items-center gap-1.5 rounded-md border border-border-default bg-surface px-3 text-[14px] font-medium hover:bg-surface-sunken",
+          block && "w-full",
           focusRing,
         )}
       >

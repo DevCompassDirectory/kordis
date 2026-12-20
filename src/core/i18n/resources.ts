@@ -1,3 +1,4 @@
+import type appTexts from "./locales/nl/app.json";
 import type authTexts from "./locales/nl/auth.json";
 import common from "./locales/nl/common.json";
 import dossier from "./locales/nl/dossier.json";
@@ -16,6 +17,7 @@ export const resources = { common, dossier, question, site, status, system, term
  * them, never in the bundle of the site. The types know them from the start.
  */
 export interface LazyResources {
+  app: typeof appTexts;
   auth: typeof authTexts;
 }
 

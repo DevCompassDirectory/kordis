@@ -112,6 +112,8 @@ for (const src of loaded) {
   if (signsIn.test(code)) fail(`${src}: de code van het inloggen zit in een bestand van de site`);
   // The texts of logging in load per part (ARCHITECTUUR 3.38): never in a file of the site.
   if (code.includes("Stuur de link") || code.includes("Bezig met inloggen")) fail(`${src}: de teksten van het inloggen zitten in een bestand van de site`);
+  // Nor the texts of the app (ARCHITECTUUR 3.40).
+  if (code.includes("Menu inklappen") || code.includes("Wissel naar {name}")) fail(`${src}: de teksten van de app zitten in een bestand van de site`);
 }
 if (loaded.size === 0) fail("geen enkel script gevonden in de vooraf gebouwde pagina's");
 

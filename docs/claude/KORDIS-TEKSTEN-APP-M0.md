@@ -39,6 +39,10 @@ Tussen accolades staat wat de app invult: `{name}`, `{date}`.
 | `app.nav.expand` | Menu uitklappen |
 | `app.switcher.label` | Je werkt nu voor |
 | `app.switcher.switch` | Wissel naar {name} |
+| `app.nav.label` | Menu |
+| `app.nav.group.work` | Werk |
+| `app.meta.title` | {page} \| Kordis |
+| `app.hire.freeLeft` | Je hebt nog {count} gratis dossiers. |
 
 ### Gewone woorden (`common`)
 
@@ -55,6 +59,7 @@ Tussen accolades staat wat de app invult: `{name}`, `{date}`.
 | `common.hide` | Verbergen |
 | `common.more` | Meer |
 | `common.notifications` | Meldingen |
+| `common.skipToContent` | Naar de inhoud |
 | `common.yes` | Ja |
 | `common.no` | Nee |
 | `common.exVat` | zonder btw |

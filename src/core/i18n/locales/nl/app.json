@@ -1,0 +1,22 @@
+{
+  "nav.start": "Startpunt",
+  "nav.projects": "Projecten",
+  "nav.inquiries": "Uitvragen",
+  "nav.dossiers": "Dossiers",
+  "nav.network": "Netwerk",
+  "nav.passport": "Paspoort",
+  "nav.jobs": "Klussen",
+  "nav.clients": "Opdrachtgevers",
+  "nav.agenda": "Agenda",
+  "nav.signing": "Te ondertekenen",
+  "nav.notifications": "Meldingen",
+  "nav.settings": "Instellingen",
+  "nav.collapse": "Menu inklappen",
+  "nav.expand": "Menu uitklappen",
+  "switcher.label": "Je werkt nu voor",
+  "switcher.switch": "Wissel naar {name}",
+  "nav.label": "Menu",
+  "nav.group.work": "Werk",
+  "meta.title": "{page} | Kordis",
+  "hire.freeLeft": "Je hebt nog {count} gratis dossiers."
+}

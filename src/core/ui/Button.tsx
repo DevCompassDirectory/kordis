@@ -16,6 +16,8 @@ export interface ButtonProps {
   disabled?: boolean;
   onClick?: () => void;
   className?: string;
+  /** The id of a text that says more, such as why the button is disabled. */
+  "aria-describedby"?: string;
   children: ReactNode;
 }
 
@@ -45,6 +47,7 @@ export function Button({
   disabled = false,
   onClick,
   className,
+  "aria-describedby": describedBy,
   children,
 }: ButtonProps) {
   const inactive = disabled || loading;
@@ -76,20 +79,20 @@ export function Button({
   if (href && !inactive) {
     if (href.startsWith("/")) {
       return (
-        <Link to={href} className={classes} onClick={onClick}>
+        <Link to={href} className={classes} onClick={onClick} aria-describedby={describedBy}>
           {content}
         </Link>
       );
     }
     return (
-      <a href={href} className={classes} onClick={onClick}>
+      <a href={href} className={classes} onClick={onClick} aria-describedby={describedBy}>
         {content}
       </a>
     );
   }
 
   return (
-    <button type={type} className={classes} disabled={inactive} aria-busy={loading || undefined} onClick={onClick}>
+    <button type={type} className={classes} disabled={inactive} aria-busy={loading || undefined} aria-describedby={describedBy} onClick={onClick}>
       {content}
     </button>
   );

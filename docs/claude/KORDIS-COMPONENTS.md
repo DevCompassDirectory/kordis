@@ -742,7 +742,7 @@ interface PageShellProps {
   subtitle?: string;
   tabs?: ReactNode;
   width?: 'content' | 'form' | 'wide';
-  help?: LearnSlug;
+  help?: LearnSlug;                 // komt met HelpLink, bij de eerste pagina die het nodig heeft (ARCHITECTUUR 3.40)
   status?: ReactNode;               // AutosaveStatus
   notice?: ReactNode;               // een regel bovenaan: ingetrokken, opgezegd, verwijderen aangevraagd
   children: ReactNode;
@@ -901,7 +901,7 @@ Een vergrendeld veld blijft staan, met de reden eronder. De redenen komen uit ee
 | `RequireSession` | er is een sessie | naar inloggen, en daarna terug |
 | `RequireParty` | de onderneming waarvoor je werkt past bij de pagina | naar het eigen startpunt |
 | `RequireRole` | de rol binnen het bedrijf | de pagina Geen toegang |
-| `RequireModule` | het recht op de module | naar Modules en abonnement |
+| `RequireModule` | het recht op de module | de pagina Geen toegang (I2) met de reden module en de weg naar Modules en abonnement (ARCHITECTUUR 3.40) |
 
 Het token van een linkpagina heeft geen bewaker: de functie controleert het en `LinkPage` toont de stand.
 
@@ -939,6 +939,7 @@ export const permissions = {
 } as const;
 
 interface CanProps { do: PermissionKey; on?: { projectId?: string }; children: ReactNode; otherwise?: ReactNode; }
+// Can en HireGate staan in core/auth: een module mag niet uit app/ importeren (ARCHITECTUUR 3.40)
 ```
 
 - **`own`** betekent: de persoon is leider van dit project.

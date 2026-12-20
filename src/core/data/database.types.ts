@@ -4280,6 +4280,7 @@ export type Database = {
         Args: { p_token_hash: string }
         Returns: string
       }
+      org_owner_name: { Args: { target_org: string }; Returns: string }
       org_passport_shared_with_me: {
         Args: { target_org: string }
         Returns: boolean

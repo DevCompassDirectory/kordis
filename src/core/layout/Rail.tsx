@@ -1,0 +1,68 @@
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import type { ReactNode } from "react";
+import { useText } from "~/core/i18n/useText";
+import { cx, focusRing, Wordmark } from "~/core/ui";
+import { RailItem, type RailItemProps } from "./RailItem";
+
+export interface RailProps {
+  /** Where the word Kordis leads: the start of the company. */
+  home: string;
+  switcher: ReactNode;
+  groups: Array<{ key: string; label?: string; items: RailItemProps[] }>;
+  footer: RailItemProps[];
+  collapsed: boolean;
+  onToggle: () => void;
+}
+
+/** The rail of the app (COMPONENTS 5.4, DESIGN 5.4): 240 pixels wide, 52 collapsed, always collapsed below 640. */
+export function Rail({ home, switcher, groups, footer, collapsed, onToggle }: RailProps) {
+  const text = useText();
+  const hidden = collapsed ? "hidden" : "max-sm:hidden";
+  return (
+    <aside
+      data-rail={collapsed ? "collapsed" : "open"}
+      className={cx(
+        "sticky top-0 flex h-dvh flex-none flex-col gap-1 border-r border-border-subtle bg-surface px-1.5 py-3",
+        collapsed ? "w-[52px]" : "w-[52px] sm:w-[240px] sm:px-2.5",
+      )}
+    >
+      <div className={cx("px-2 pt-1 pb-3", hidden)}>
+        <Wordmark to={home} />
+      </div>
+      {switcher}
+      <nav aria-label={text("app.nav.label")} className="mt-2 flex flex-1 flex-col gap-1 overflow-y-auto">
+        {groups.map((group) => (
+          <div key={group.key} role="group" aria-label={group.label} className="flex flex-col gap-0.5">
+            {group.label && (
+              <div aria-hidden="true" className={cx("px-2 pt-3.5 pb-1 text-[11px] tracking-[0.07em] text-text-muted uppercase", hidden)}>
+                {group.label}
+              </div>
+            )}
+            {group.items.map((item) => (
+              <RailItem key={item.href} {...item} collapsed={collapsed} />
+            ))}
+          </div>
+        ))}
+        <div className="mt-auto flex flex-col gap-0.5 pt-3">
+          {footer.map((item) => (
+            <RailItem key={item.href} {...item} collapsed={collapsed} />
+          ))}
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-expanded={!collapsed}
+            aria-label={text(collapsed ? "app.nav.expand" : "app.nav.collapse")}
+            className={cx(
+              "mt-1 hidden items-center gap-2.5 rounded-sm px-2 py-[7px] text-[13px] leading-5 text-text-muted hover:bg-surface-sunken hover:text-text-primary sm:flex",
+              collapsed && "justify-center",
+              focusRing,
+            )}
+          >
+            {collapsed ? <PanelLeftOpen aria-hidden="true" className="size-4" /> : <PanelLeftClose aria-hidden="true" className="size-4" />}
+            {!collapsed && <span>{text("app.nav.collapse")}</span>}
+          </button>
+        </div>
+      </nav>
+    </aside>
+  );
+}

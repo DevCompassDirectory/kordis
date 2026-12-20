@@ -610,6 +610,14 @@ select test.ok('N08 een bezoeker roept register_account en pilot_invite_check ni
   test.throws($$select register_account(gen_random_uuid(), 'x@x.nl', 'X', 'X', 'company', 'X', 'NL', 'kvk', '1', null, null, 'events', null, '{}', null)$$)
   and test.throws($$select pilot_invite_check('hash-pilot-4')$$) and test.throws($$select account_email_taken('r1@registreer.nl')$$));
 reset role;
+-- 0014: the name of the owner, for I2.
+select test.as('E');
+select test.ok('N10 een medewerker leest de naam van de eigenaar van zijn eigen bedrijf, en die van een ander bedrijf niet',
+  org_owner_name(test.id('A')) = (select first_name || ' ' || last_name from profiles where id = test.id('O'))
+  and org_owner_name(test.id('Xorg')) is null);
+reset role; set role anon;
+select test.ok('N11 een bezoeker leest de naam van een eigenaar niet', test.throws($$select org_owner_name('00000000-0000-0000-0000-000000000000')$$));
+reset role;
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

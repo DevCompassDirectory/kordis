@@ -74,5 +74,6 @@
   "attribution.ip": "vanaf het adres {ip}",
   "source": "Bron: {note}, versie {version}, nagekeken op {date}",
   "source.link": "Bekijk de bron",
-  "notifications": "Meldingen"
+  "notifications": "Meldingen",
+  "skipToContent": "Naar de inhoud"
 }

@@ -2,6 +2,7 @@
 // to look at in light and dark (COMPONENTS 9.1). The example texts here never reach the site.
 import { type ReactNode, useState } from "react";
 import { AppPrimitivesCatalog } from "./AppPrimitivesCatalog";
+import { AppShellCatalog } from "./AppShellCatalog";
 import { PatternCatalog } from "./PatternCatalog";
 import {
   Avatar,
@@ -170,6 +171,8 @@ export default function UiCatalogPage() {
       </Section>
 
       <AppPrimitivesCatalog />
+
+      <AppShellCatalog />
 
       <PatternCatalog />
     </main>

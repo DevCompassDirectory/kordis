@@ -1,0 +1,86 @@
+// The navigation of the app (COMPONENTS 5.4, ARCHITECTUUR 3.40). It follows the company you work for,
+// not the user: what kind it is, whether it hires, and your role in it (E00 1).
+import type { ActiveParty } from "~/core/auth/activeParty";
+import { hasPermission, type PermissionKey } from "~/core/auth/permissions";
+import type { RouteKey } from "~/core/routing/paths";
+
+export type NavIcon =
+  | "start"
+  | "projects"
+  | "inquiries"
+  | "dossiers"
+  | "network"
+  | "passport"
+  | "jobs"
+  | "clients"
+  | "agenda"
+  | "signing"
+  | "notifications"
+  | "settings";
+
+export interface NavItem {
+  route: RouteKey;
+  labelKey: `app.nav.${NavIcon}`;
+  icon: NavIcon;
+  group: "work" | "modules" | "everyone" | "footer";
+  counter?: "signatures" | "notifications" | "dossiers_open" | "inquiries_open";
+  permission?: PermissionKey;
+}
+
+const item = (route: RouteKey, icon: NavIcon, group: NavItem["group"], extra: Partial<NavItem> = {}): NavItem => ({
+  route,
+  labelKey: `app.nav.${icon}`,
+  icon,
+  group,
+  ...extra,
+});
+
+const projects = item("projects", "projects", "work", { permission: "project.manage" });
+const dossiers = item("dossiers", "dossiers", "work", { permission: "dossier.view", counter: "dossiers_open" });
+const network = item("network", "network", "work", { permission: "network.view" });
+const agenda = item("agenda", "agenda", "work");
+const everyone = [
+  item("signing", "signing", "everyone", { counter: "signatures" }),
+  item("notifications", "notifications", "everyone", { counter: "notifications" }),
+];
+const footer = [item("settings", "settings", "footer")];
+
+/**
+ * Every part of the navigation for this company, in order (the table in COMPONENTS 5.4). A part the role
+ * may never see is left out; "own" counts, because someone may lead a project. During the pilot there is
+ * no group Modules: there is nothing to buy.
+ */
+export function buildNavigation(party: ActiveParty): NavItem[] {
+  const work: NavItem[] =
+    party.kind === "company"
+      ? [item("start", "start", "work"), projects, item("inquiries", "inquiries", "work", { permission: "inquiry.manage", counter: "inquiries_open" }), dossiers, network, agenda]
+      : [
+          item("passport", "passport", "work"),
+          item("jobs", "jobs", "work"),
+          // A sole trader who hires gets three parts more, in the same navigation (COMPONENTS 5.4).
+          ...(party.canHostProjects ? [projects] : []),
+          item("myInquiries", "inquiries", "work", { counter: "inquiries_open" }),
+          ...(party.canHostProjects ? [dossiers, network] : []),
+          item("clients", "clients", "work"),
+          agenda,
+        ];
+  return [...work, ...everyone, ...footer].filter(
+    (nav) => !nav.permission || hasPermission(party.role, nav.permission, { isProjectLead: true }),
+  );
+}
+
+/**
+ * The pages that exist. A part stands in the rail once its page does (COMPONENTS 5.4); a test keeps
+ * every key here equal to a route. E1 is still empty: it gets its content in step 2.17.
+ */
+export const builtPages: ReadonlySet<RouteKey> = new Set<RouteKey>(["start"]);
+
+/** What the rail shows: the navigation, without the parts whose page is not built yet. */
+export function visibleNavigation(party: ActiveParty, built: ReadonlySet<RouteKey> = builtPages): NavItem[] {
+  return buildNavigation(party).filter((nav) => built.has(nav.route));
+}
+
+/** Where the app starts for this company: E1 for a company, the passport (F1) for a sole trader, once built. */
+export function startOf(party: Pick<ActiveParty, "kind">, built: ReadonlySet<RouteKey> = builtPages): "start" | "passport" {
+  return party.kind === "sole_trader" && built.has("passport") ? "passport" : "start";
+}

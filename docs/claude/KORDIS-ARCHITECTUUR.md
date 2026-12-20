@@ -755,3 +755,22 @@ Besloten door Pascal op 20-12: pagina's van dezelfde soort zien er hetzelfde uit
 | Cookies | versie pilot 0.5, met de rij voor de uitnodiging |
 | Teksten | `auth.register.number.vat` en de vier `auth.register.read.*` erbij in TEKSTEN-APP-M0 |
 | Nog niet getest op het project | Zonder domein en Brevo komt geen mail aan, dus de link uit de mail is alleen door de tests nagekeken |
+
+### 3.40 Bij stap 0.6
+
+| Onderwerp | Besluit |
+|---|---|
+| Het menu | `app/navigation.ts`: `buildNavigation` geeft de onderdelen in de volgorde van COMPONENTS 5.4. Bedrijf: Startpunt, Projecten, Uitvragen, Dossiers, Netwerk, Agenda. Zzp'er: Paspoort, Klussen, Uitvragen, Opdrachtgevers, Agenda. Zzp'er die zelf inhuurt: Paspoort, Klussen, Projecten, Uitvragen, Dossiers, Netwerk, Opdrachtgevers, Agenda. Voor iedereen Te ondertekenen en Meldingen, onderaan Instellingen. Uitvragen bij een zzp'er is een onderdeel en wijst naar F7; de twee tabbladen komen met E13 |
+| De rol in het menu | Projecten met `project.manage`, Dossiers met `dossier.view`, Netwerk met `network.view`, Uitvragen bij een bedrijf met `inquiry.manage`. Een recht op eigen projecten telt mee. Een medewerker ziet Startpunt, Agenda, Te ondertekenen, Meldingen en Instellingen |
+| Alleen wat gebouwd is | `builtPages` in `app/navigation.ts`. Een test houdt elke sleutel daarin gelijk aan een route. Nu alleen Startpunt, nog leeg tot 2.17. `startOf` kiest het paspoort voor een zzp'er zodra dat gebouwd is |
+| Tellers | De rail kan ze tonen. Geteld wordt er pas met Te ondertekenen en Meldingen |
+| De rail | 240 pixels, 52 ingeklapt, onder 640 altijd ingeklapt met de naam als tooltip. Ingeklapt onthoudt de browser niet, zodat er geen rij op Cookies bij komt |
+| De wisselaar | Bovenaan de rail. Met een onderneming geen knop. De rol uit `common.role` alleen bij een bedrijf. Wisselen gooit de gegevens weg en gaat naar het startpunt van de andere onderneming. `Dropdown` kreeg `block` en `buttonClassName` |
+| AppLayout | `app/AppLayout.tsx` is de route om de pagina's van de app, met TanStack Query, de meldingen, de balk zonder verbinding, de sessie en de onderneming (`app/party.tsx`). De teksten van de app laden per deel (`app`). Zonder onderneming gooit hij een fout, die I3 toont. `check-build` kijkt dat de teksten van de app niet in de site zitten |
+| De bewakers | `RequireSession` stuurt naar Inloggen en onthoudt de pagina; een sessie die hier afliep, toont daar `auth.login.expired`. `RequireParty` stuurt naar je eigen startpunt. `RequireRole` en `RequireModule` tonen I2. Dat laatste volgt I2 in plaats van COMPONENTS 6.5, dat is aangepast. Een pagina krijgt een bewaker via een route om zich heen in `routes.ts` |
+| De naam van de eigenaar | Een medewerker mag de leden en hun profielen niet lezen. `org_owner_name` (migratie 0014) geeft alleen de naam van de eigenaar, en alleen aan een lid. Voor I2 |
+| PageShell | De props uit COMPONENTS 5.2. De titel in de tab is `app.meta.title`. De handeling staat rechtsboven en op een telefoon in de balk onderaan; de andere plek is verborgen. Breedtes: 720, 560 en 1120 pixels, want DESIGN noemt er geen. `help` komt met `HelpLink` |
+| Can en HireGate | In `core/auth`, omdat een module niet uit `app/` mag importeren. `Can` kijkt bij eigen projecten in `project_leads`. `hireState` bepaalt de stand uit de kern en de gratis dossiers; `no_role` geeft geen knop. `Button` kreeg `aria-describedby` voor de reden |
+| De catalogus | `/_dev/ui` toont de rail voor vier soorten, PageShell en HireGate. `src/dev` mag daarvoor uit `app/` importeren |
+| Uitloggen | Komt met Account (H1, stap 0.8) |
+| Teksten | `app.nav.label`, `app.nav.group.work`, `app.meta.title`, `app.hire.freeLeft` en `common.skipToContent` erbij in TEKSTEN-APP-M0 |

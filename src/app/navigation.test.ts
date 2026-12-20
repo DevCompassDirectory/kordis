@@ -1,0 +1,81 @@
+// The check of step 0.6: the navigation per kind of company matches COMPONENTS 5.4.
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import app from "~/core/i18n/locales/nl/app.json";
+import type { ActiveParty } from "~/core/auth/activeParty";
+import { paths } from "~/core/routing/paths";
+import { buildNavigation, builtPages, startOf, visibleNavigation } from "./navigation";
+
+const party = (extra: Partial<ActiveParty>): ActiveParty => ({
+  orgId: "o1",
+  name: "Stagelight BV",
+  kind: "company",
+  canHostProjects: true,
+  role: "owner",
+  entitlements: ["core"],
+  ...extra,
+});
+
+const labels = (p: ActiveParty) =>
+  buildNavigation(p).map((item) => [item.group, app[item.labelKey.slice(4) as keyof typeof app]] as const);
+
+const everyone = [
+  ["everyone", "Te ondertekenen"],
+  ["everyone", "Meldingen"],
+  ["footer", "Instellingen"],
+] as const;
+
+describe("the navigation per kind of company (COMPONENTS 5.4)", () => {
+  it("a company", () => {
+    expect(labels(party({}))).toEqual([
+      ...["Startpunt", "Projecten", "Uitvragen", "Dossiers", "Netwerk", "Agenda"].map((l) => ["work", l]),
+      ...everyone,
+    ]);
+  });
+
+  it("a sole trader: the passport is the start", () => {
+    const p = party({ kind: "sole_trader", canHostProjects: false, entitlements: [] });
+    expect(labels(p)).toEqual([...["Paspoort", "Klussen", "Uitvragen", "Opdrachtgevers", "Agenda"].map((l) => ["work", l]), ...everyone]);
+    expect(buildNavigation(p).find((i) => i.labelKey === "app.nav.inquiries")?.route).toBe("myInquiries");
+  });
+
+  it("a sole trader who hires gets Projecten, Dossiers and Netwerk in the same navigation", () => {
+    const p = party({ kind: "sole_trader", canHostProjects: true, entitlements: [] });
+    expect(labels(p)).toEqual([
+      ...["Paspoort", "Klussen", "Projecten", "Uitvragen", "Dossiers", "Netwerk", "Opdrachtgevers", "Agenda"].map((l) => ["work", l]),
+      ...everyone,
+    ]);
+    // One Uitvragen, not two.
+    expect(buildNavigation(p).filter((i) => i.icon === "inquiries")).toHaveLength(1);
+  });
+
+  it("follows the role (E00 1)", () => {
+    const work = (role: ActiveParty["role"]) => labels(party({ role })).filter(([g]) => g === "work").map(([, l]) => l);
+    expect(work("planner")).toEqual(["Startpunt", "Projecten", "Uitvragen", "Dossiers", "Netwerk", "Agenda"]);
+    expect(work("project_lead")).toEqual(["Startpunt", "Projecten", "Dossiers", "Netwerk", "Agenda"]);
+    expect(work("employee")).toEqual(["Startpunt", "Agenda"]);
+    expect(work("crew")).toEqual(["Startpunt", "Agenda"]);
+  });
+
+  it("has no group Modules during the pilot, and never the word organisatie for a sole trader", () => {
+    for (const p of [party({}), party({ kind: "sole_trader", canHostProjects: true })]) {
+      expect(buildNavigation(p).some((i) => i.group === "modules")).toBe(false);
+    }
+    expect(Object.values(app).some((t) => /organisatie/i.test(t))).toBe(false);
+  });
+
+  it("shows a part once its page exists, and every built page has a route", () => {
+    expect(visibleNavigation(party({})).map((i) => i.route)).toEqual([...builtPages].filter((k) => buildNavigation(party({})).some((i) => i.route === k)));
+    const routes = readFileSync(new URL("../routes.ts", import.meta.url), "utf8");
+    for (const key of builtPages) {
+      expect(paths[key].kind).toBe("app");
+      expect(routes).toContain(`routePath("${key}")`);
+    }
+  });
+
+  it("starts a company on E1, a sole trader on the passport once it is built", () => {
+    expect(startOf({ kind: "company" })).toBe("start");
+    expect(startOf({ kind: "sole_trader" })).toBe("start");
+    expect(startOf({ kind: "sole_trader" }, new Set(["passport"]))).toBe("passport");
+  });
+});

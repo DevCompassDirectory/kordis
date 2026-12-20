@@ -36,7 +36,7 @@ export default [
     route(routePath("registerForm"), "modules/auth/pages/RegisterPage.tsx"),
     route(routePath("confirmEmail"), "modules/auth/pages/ConfirmEmailPage.tsx"),
   ]),
-  route(routePath("start"), "modules/start/pages/StartPage.tsx"),
+  layout("app/AppLayout.tsx", [route(routePath("start"), "modules/start/pages/StartPage.tsx")]),
   // The files for search engines and readers: routes without a page (ARCHITECTUUR 3.33).
   route(files.sitemap.slice(1), "site/files/sitemap.ts"),
   route(files.feed.slice(1), "site/files/feed.ts"),

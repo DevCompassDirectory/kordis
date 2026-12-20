@@ -1,0 +1,71 @@
+import { useLocation } from "react-router";
+import type { ActiveParty } from "~/core/auth/activeParty";
+import { useText } from "~/core/i18n/useText";
+import { PartySwitcher, Rail, type RailItemProps, type SwitcherParty } from "~/core/layout";
+import { href, paths } from "~/core/routing/paths";
+import { type NavItem, startOf, visibleNavigation } from "~/app/navigation";
+import { navIcons } from "~/app/navIcons";
+
+const roleKeys = {
+  owner: "common.role.owner",
+  planner: "common.role.planner",
+  project_lead: "common.role.project_lead",
+  employee: "common.role.employee",
+} as const;
+
+export interface AppRailProps {
+  party: ActiveParty;
+  parties: ActiveParty[];
+  onSwitch: (orgId: string) => void;
+  collapsed: boolean;
+  onToggle: () => void;
+  /** Counts per counter, once there are any (G2, G3). */
+  counts?: Partial<Record<NonNullable<NavItem["counter"]>, number>>;
+  /** For the catalog: show every part, built or not. */
+  items?: NavItem[];
+}
+
+/** The rail with the data of the company you work for (COMPONENTS 5.1: the version that reads data). */
+export function AppRail({ party, parties, onSwitch, collapsed, onToggle, counts = {}, items }: AppRailProps) {
+  const text = useText();
+  const { pathname } = useLocation();
+  const nav = items ?? visibleNavigation(party);
+  const toSwitcher = (p: ActiveParty): SwitcherParty => ({
+    orgId: p.orgId,
+    name: p.name,
+    // Your own business as a sole trader has no role in words, and never the word organisatie.
+    roleLabel: p.kind === "company" && p.role in roleKeys ? text(roleKeys[p.role as keyof typeof roleKeys]) : undefined,
+  });
+  const railItem = (nav: NavItem): RailItemProps => {
+    const path = paths[nav.route].path;
+    return {
+      label: text(nav.labelKey),
+      icon: navIcons[nav.icon],
+      href: path,
+      active: pathname === path || pathname.startsWith(`${path}/`),
+      count: nav.counter ? counts[nav.counter] : undefined,
+    };
+  };
+  const work = nav.filter((n) => n.group === "work").map(railItem);
+  const everyone = nav.filter((n) => n.group === "everyone").map(railItem);
+  return (
+    <Rail
+      home={href(startOf(party))}
+      collapsed={collapsed}
+      onToggle={onToggle}
+      switcher={
+        <PartySwitcher
+          parties={parties.map(toSwitcher)}
+          active={toSwitcher(party)}
+          onSwitch={(p) => onSwitch(p.orgId)}
+          collapsed={collapsed}
+        />
+      }
+      groups={[
+        ...(work.length ? [{ key: "work", label: text("app.nav.group.work"), items: work }] : []),
+        ...(everyone.length ? [{ key: "everyone", items: everyone }] : []),
+      ]}
+      footer={nav.filter((n) => n.group === "footer").map(railItem)}
+    />
+  );
+}

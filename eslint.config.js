@@ -129,10 +129,11 @@ export default tseslint.config(
     ),
   },
 
-  // The look-at pages use core, the site and themselves (ARCHITECTUUR 3.15 and 3.17). Nothing imports them.
+  // The look-at pages use core, the site, the shell of the app and themselves (ARCHITECTUUR 3.15, 3.17
+  // and 3.40). Nothing imports them.
   {
     files: ["src/dev/**/*.{ts,tsx}"],
-    rules: restrict("^~/(?!core/|site/|dev/)", "dev imports only from core, site and dev"),
+    rules: restrict("^~/(?!core/|site/|app/|dev/)", "dev imports only from core, site, app and dev"),
   },
 
   // A module uses core, itself, and only the index.ts of another module.
