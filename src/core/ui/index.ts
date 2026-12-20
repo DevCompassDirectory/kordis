@@ -56,4 +56,6 @@ export { OfflineBar, useOnline } from "./OfflineBar";
 export { PasswordField, minPasswordLength, passwordStrength } from "./PasswordField";
 export type { PasswordFieldProps } from "./PasswordField";
 export { Wordmark } from "./Wordmark";
+export { readTheme, setTheme, shownTheme, themeKey } from "./theme";
+export type { ThemeChoice } from "./theme";
 export type { WordmarkProps } from "./Wordmark";

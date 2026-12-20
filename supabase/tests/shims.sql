@@ -10,6 +10,11 @@ end $$;
 
 create schema auth;
 create table auth.users (id uuid primary key default gen_random_uuid(), email text);
+-- The columns of a change of address, as Supabase has them (for 0016).
+alter table auth.users add column email_change varchar default '', add column email_change_token_new varchar default '',
+  add column email_change_token_current varchar default '', add column email_change_confirm_status smallint default 0,
+  add column email_change_sent_at timestamptz;
+create table auth.one_time_tokens (id uuid primary key default gen_random_uuid(), user_id uuid, token_type text, token_hash text);
 create or replace function auth.uid() returns uuid language sql stable as $$
   select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
 $$;

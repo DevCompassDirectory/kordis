@@ -24,6 +24,8 @@ export default function ConfirmEmailPage() {
   const state = location.state as { email?: string; type?: string } | null;
   const email = state?.email?.trim() || null;
   const [tokenHash] = useState(() => new URLSearchParams(location.search).get("token_hash"));
+  // A link of a change of address (H1, ARCHITECTUUR 3.42) goes back to Instellingen afterwards.
+  const [change] = useState(() => new URLSearchParams(location.search).get("type") === "email_change");
   const [link, setLink] = useState<LinkState>(tokenHash ? "checking" : "none");
   const [waitUntil, setWaitUntil] = useState<number | null>(null);
   const [now, setNow] = useState(() => Date.now());
@@ -35,15 +37,19 @@ export default function ConfirmEmailPage() {
     checked.current = true;
     // The token leaves the address bar at once, as on C6.
     if (location.search) window.history.replaceState(window.history.state, "", location.pathname);
-    if (tokenHash) void verifyEmailLink(tokenHash).then((valid) => setLink(valid ? "done" : "expired"));
-  }, [location.pathname, location.search, tokenHash]);
+    if (tokenHash) void verifyEmailLink(tokenHash, change ? "email_change" : "signup").then((valid) => setLink(valid ? "done" : "expired"));
+  }, [location.pathname, location.search, tokenHash, change]);
 
   // Confirmed: a moment of the confirmation, then on to the start.
   const userId = session.status === "signed_in" ? session.userId : null;
   useEffect(() => {
     if (link !== "done" || !userId) return;
-    forgetInvite();
     let cancelled = false;
+    if (change) {
+      void navigate(href("settings"), { replace: true, state: { emailChanged: true } });
+      return;
+    }
+    forgetInvite();
     const timer = window.setTimeout(() => {
       void startFor(userId).then((to) => {
         if (!cancelled) void navigate(to, { replace: true });
@@ -53,7 +59,7 @@ export default function ConfirmEmailPage() {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [link, userId, navigate]);
+  }, [link, userId, navigate, change]);
 
   // Without a link and without an address, there is nothing to wait for: Inloggen tells an unconfirmed
   // address to come here, with the address.

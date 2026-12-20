@@ -2,6 +2,7 @@ import type appTexts from "./locales/nl/app.json";
 import type authTexts from "./locales/nl/auth.json";
 import type inviteTexts from "./locales/nl/invite.json";
 import type linkTexts from "./locales/nl/link.json";
+import type settingsTexts from "./locales/nl/settings.json";
 import common from "./locales/nl/common.json";
 import dossier from "./locales/nl/dossier.json";
 import question from "./locales/nl/question.json";
@@ -23,6 +24,7 @@ export interface LazyResources {
   auth: typeof authTexts;
   invite: typeof inviteTexts;
   link: typeof linkTexts;
+  settings: typeof settingsTexts;
 }
 
 type Resources = typeof resources & LazyResources;

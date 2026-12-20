@@ -1,13 +1,6 @@
 import { useText } from "~/core/i18n/useText";
 import { cx, focusRing } from "~/core/ui";
-
-type Theme = "light" | "dark";
-
-function current(): Theme {
-  const chosen = document.documentElement.dataset.theme;
-  if (chosen === "light" || chosen === "dark") return chosen;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-}
+import { setTheme, shownTheme } from "~/core/ui/theme";
 
 /**
  * The switch between light and dark (DESIGN-SITE 3). The choice is kept in localStorage under
@@ -17,13 +10,7 @@ export function ThemeSwitch() {
   const text = useText();
 
   function toggle() {
-    const next: Theme = current() === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    try {
-      localStorage.setItem("kordis-theme", next);
-    } catch {
-      // A browser that keeps nothing still switches for this visit.
-    }
+    setTheme(shownTheme() === "dark" ? "light" : "dark");
   }
 
   return (

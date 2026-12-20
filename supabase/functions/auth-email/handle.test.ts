@@ -91,9 +91,23 @@ describe("auth-email", () => {
     expect(mails[0]!.html).toContain(`${ORIGIN}/wachtwoord-vergeten`);
   });
 
+  it("a change of address: the link to the new address, a notice without a link to the old one", async () => {
+    const { deps, mails } = setup();
+    const payload = {
+      user: { id: "u1", email: "mark@dewit.nl", new_email: "mark@nieuw.nl" },
+      email_data: { token_hash: "", token_hash_new: "pkce_nieuw0123456789", redirect_to: `${ORIGIN}/instellingen`, email_action_type: "email_change" },
+    };
+    expect((await handle(await call(payload), deps)).status).toBe(200);
+    expect(mails[0]).toMatchObject({ kind: "auth.emailNew", to: "mark@nieuw.nl", subject: "Bevestig je nieuwe e-mailadres" });
+    expect(mails[0]!.html).toContain(`${ORIGIN}/e-mail-bevestigen?token_hash=pkce_nieuw0123456789&amp;type=email_change`);
+    expect(mails[1]).toMatchObject({ kind: "auth.emailOld", to: "mark@dewit.nl", subject: "Je e-mailadres wordt gewijzigd" });
+    expect(mails[1]!.text).toContain("mark@nieuw.nl");
+    expect(mails[1]!.text).not.toContain("token_hash");
+  });
+
   it("refuses a kind of mail this step does not send yet", async () => {
     const { deps, mails } = setup();
-    const payload = { user: { id: "u1", email: "mark@dewit.nl" }, email_data: { token_hash: "abcdefgh12", email_action_type: "email_change" } };
+    const payload = { user: { id: "u1", email: "mark@dewit.nl" }, email_data: { token_hash: "abcdefgh12", email_action_type: "magiclink" } };
     expect((await handle(await call(payload), deps)).status).toBe(400);
     expect(mails).toHaveLength(0);
   });

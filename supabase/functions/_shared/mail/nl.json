@@ -159,6 +159,16 @@
       "subject": "{name} vraagt een nieuwe link",
       "body": "De link die je stuurde is verlopen. {name} vraagt om een nieuwe.",
       "button": "Opnieuw versturen"
+    },
+    "auth.emailNew": {
+      "subject": "Bevestig je nieuwe e-mailadres",
+      "body": "Je wilt dit adres gebruiken voor je account bij Kordis. Bevestig het, dan is de wijziging klaar.",
+      "button": "E-mailadres bevestigen"
+    },
+    "auth.emailOld": {
+      "subject": "Je e-mailadres wordt gewijzigd",
+      "body": "Het e-mailadres van je account wordt gewijzigd in {email}. Deed je dit niet zelf, neem dan contact met ons op.",
+      "button": ""
     }
   },
   "shared": {

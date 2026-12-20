@@ -1,9 +1,10 @@
 // auth-email: the Send Email Hook of Supabase Auth (ARCHITECTUUR 3.4 and 3.38). Supabase calls this
 // instead of sending a mail of its own, so every mail about an account has our texts and goes through
 // our mail service. Only a call signed by Supabase counts. Step 0.4 sends the link for a new password
-// and the notice that it changed; since step 0.5 also the mail to confirm an address.
+// and the notice that it changed; since step 0.5 also the mail to confirm an address; since step 0.8 the
+// two mails of a change of address (Secure email change off: only the new address confirms).
 import { siteOrigin } from "../_shared/http.ts";
-import { authPaths, confirmMail, passwordChangedMail, resetMail, tokenHashPattern } from "../_shared/mail/authMails.ts";
+import { authPaths, confirmMail, emailNewMail, emailOldMail, passwordChangedMail, resetMail, tokenHashPattern } from "../_shared/mail/authMails.ts";
 import type { SendMail } from "../_shared/mail/send.ts";
 import { verifyWebhook } from "../_shared/webhook.ts";
 
@@ -13,9 +14,10 @@ export const forgotPath = authPaths.forgotPassword;
 export const confirmPath = authPaths.confirmEmail;
 
 export interface HookPayload {
-  user: { id: string; email: string };
+  user: { id: string; email: string; new_email?: string };
   email_data: {
     token_hash?: string;
+    token_hash_new?: string;
     redirect_to?: string;
     site_url?: string;
     email_action_type: string;
@@ -71,6 +73,16 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
   if (data.email_action_type === "password_changed_notification") {
     // A notice: the password already changed, so a failed mail does not undo anything.
     await deps.send(passwordChangedMail(origin, to, payload.user.id));
+    return json(200, {});
+  }
+  if (data.email_action_type === "email_change") {
+    // The new address confirms; the old one hears that it changes, without a link (H1 4).
+    const hash = data.token_hash_new || data.token_hash;
+    const newEmail = payload.user.new_email;
+    if (!hash || !tokenHashPattern.test(hash) || !newEmail) return refuse(400, "token");
+    const result = await deps.send(emailNewMail(origin, newEmail, hash, payload.user.id));
+    if (!result.sent) return refuse(503, "mail");
+    await deps.send(emailOldMail(to, newEmail, payload.user.id));
     return json(200, {});
   }
   // A kind this step does not send yet: Supabase reports an error instead of sending its own text.

@@ -49,6 +49,7 @@ Tussen accolades staat wat de app invult: `{name}`, `{date}`.
 | Sleutel | Tekst |
 |---|---|
 | `common.save` | Opslaan |
+| `common.saved` | Opgeslagen |
 | `common.cancel` | Annuleren |
 | `common.close` | Sluiten |
 | `common.back` | Terug |
@@ -404,14 +405,19 @@ De geldigheid van een uur is ons voorstel en moet gelijk zijn aan de instelling 
 | `settings.account.email.pending` | {email} is nog niet bevestigd. Open de link in de mail die we daarheen stuurden. |
 | `settings.account.email.resend` | Stuur de mail opnieuw |
 | `settings.account.email.cancel` | Wijziging annuleren |
+| `settings.account.email.taken` | Dit e-mailadres hoort al bij een ander account. |
+| `settings.account.email.done` | Je e-mailadres is gewijzigd. |
 | `settings.account.password` | Wachtwoord |
 | `settings.account.password.change` | Wachtwoord wijzigen |
 | `settings.account.password.current` | Huidig wachtwoord |
 | `settings.account.password.new` | Nieuw wachtwoord |
 | `settings.account.password.done` | Je wachtwoord is gewijzigd. Op andere apparaten ben je uitgelogd. |
+| `settings.account.password.wrong` | Dit wachtwoord klopt niet. |
 | `settings.account.phone` | Telefoonnummer |
 | `settings.account.phone.worker` | De bedrijven in je netwerk zien dit nummer. Verder niemand. |
+| `settings.account.phone.invalid` | Gebruik alleen cijfers, spaties, + en -. |
 | `settings.account.language` | Taal |
+| `settings.account.language.nl` | Nederlands |
 | `settings.account.theme` | Weergave |
 | `settings.account.theme.light` | Licht |
 | `settings.account.theme.dark` | Donker |

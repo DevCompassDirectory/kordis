@@ -793,3 +793,19 @@ Besloten door Pascal op 20-12: pagina's van dezelfde soort zien er hetzelfde uit
 | Gedeelde code | `_shared/session.ts` (de aanroeper uit zijn token), `_shared/admin.ts` (een bevestigde gebruiker, verwijderen, de sleutel nakijken), `_shared/linkToken.ts` (begrenzen en de codes) |
 | Teksten | Wat een rol kan als eigen sleutel (`common.role.*.can`), `invite.member.usedWhat` en `invite.pilot.usedWhat`. De teksten van `link` en `invite` laden per deel. `check-build` kijkt dat ze niet in de site zitten |
 | Open | D00 5 zegt dat de mail noemt hoe lang de link geldt. De mails in TEKSTEN-MAILS doen dat nog niet; de pagina wel |
+
+### 3.42 Bij stap 0.8
+
+| Onderwerp | Besluit |
+|---|---|
+| Eerst het wachtwoord | Voor een nieuw e-mailadres of wachtwoord kijkt `core/auth/account.ts` het huidige wachtwoord na door ermee in te loggen. Fout geeft de melding bij het veld en er gaat niets naar Supabase (H1 Klaar wanneer). Een test kijkt dat na |
+| Een nieuw e-mailadres | `updateUser` met het nieuwe adres. Secure email change staat uit in Supabase: alleen het nieuwe adres bevestigt, het oude krijgt `mail.auth.emailOld` zonder link. De link gaat naar E-mail bevestigen (C4) met `type=email_change`, en daarna naar Instellingen met de melding `settings.account.email.done`. Tot de bevestiging toont H1 het adres met Stuur de mail opnieuw en Wijziging annuleren |
+| Migratie 0016 | Een trigger houdt `profiles.email` gelijk met het adres bij Supabase zodra een wijziging is bevestigd, in kleine letters. `cancel_email_change()` wist de wijziging die loopt, alleen die van wie hem aanroept, want Supabase heeft daar geen aanroep voor. Een bezoeker mag hem niet aanroepen |
+| De hook | `auth-email` kent de soort `email_change`: de link naar het nieuwe adres, het bericht naar het oude. Andere soorten blijven geweigerd |
+| Naam en telefoon | Opgeslagen als je het veld verlaat en het veranderd is, rechtstreeks in `profiles`, zoals de beveiliging van die tabel toelaat. Een lege naam en een telefoonnummer met andere tekens dan cijfers, spaties, + en - worden bij het veld geweigerd. Een leeg telefoonnummer wordt niets. Voor- en achternaam gebruiken de labels van Registreren (`auth.register.firstName`, `auth.register.lastName`) |
+| Taal | Alleen Nederlands, als vaste tekst. Een keuze komt pas met een tweede taal |
+| Weergave | `core/ui/theme.ts`: licht, donker of zoals het apparaat, in de browser onder `kordis-theme`. Zoals het apparaat wist de keuze. De schakelaar van de site gebruikt dezelfde code. `ChoiceGroup` kan nu ook door een kop worden genoemd (`labelledBy`), zodat Weergave er niet twee keer staat |
+| Ondernemingen | Elke onderneming met je rol; bij een andere de knop om te wisselen, die naar het startpunt van die onderneming gaat (`startOfParty`, gedeeld met Inloggen) |
+| Uitloggen | Hier, of op alle apparaten (`scope: global`). Daarna vergeet de browser de onderneming en alles wat is opgehaald, en ga je naar Inloggen |
+| Het menu | `modules/settings/settingsNav.ts` met wie wat ziet uit H1 3, als tabs onder de titel (`PageTabs`). Een onderdeel staat er pas als de pagina gebouwd is. Instellingen staat nu in de rail |
+| Teksten | Van Instellingen per deel geladen (`core/i18n/settings.ts`). `check-build` kijkt dat ze niet in de site zitten. Nieuw: `common.saved`, `settings.account.language.nl`, `settings.account.password.wrong`, `settings.account.email.taken`, `settings.account.email.done`, `settings.account.phone.invalid` |

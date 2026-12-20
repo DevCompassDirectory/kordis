@@ -703,6 +703,24 @@ select test.ok('N21 een bezoeker roept de functies van de uitnodigingen niet aan
   test.throws($$select invite_view('hash-org-1')$$) and test.throws($$select accept_org_invite('hash-org-1', gen_random_uuid(), 'X', 'X')$$)
   and test.throws($$select decline_org_invite('h')$$) and test.throws($$select invite_token('h')$$));
 reset role;
+-- 0016: the account (H1).
+update auth.users set email = 'Nieuw.Adres@Test.nl' where id = test.id('NW');
+select test.ok('N23 een bevestigde wijziging van het adres komt in profiles, in kleine letters',
+  (select email from profiles where id = test.id('NW')) = 'nieuw.adres@test.nl');
+update auth.users set email_change = 'ander@test.nl', email_change_token_new = 'abc', email_change_sent_at = now() where id in (test.id('NW'), test.id('O'));
+insert into auth.one_time_tokens (user_id, token_type, token_hash) values (test.id('NW'), 'email_change_token_new', 'abc'), (test.id('O'), 'email_change_token_new', 'def');
+select test.as('NW');
+select cancel_email_change();
+reset role;
+select test.ok('N24 Wijziging annuleren wist alleen de eigen wijziging die loopt',
+  (select email_change = '' and email_change_token_new = '' and email_change_sent_at is null from auth.users where id = test.id('NW'))
+  and (select email_change = 'ander@test.nl' from auth.users where id = test.id('O'))
+  and not exists (select 1 from auth.one_time_tokens where user_id = test.id('NW'))
+  and exists (select 1 from auth.one_time_tokens where user_id = test.id('O')));
+set role anon;
+select test.ok('N25 een bezoeker annuleert niets', test.throws($$select cancel_email_change()$$));
+reset role;
+reset role;
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

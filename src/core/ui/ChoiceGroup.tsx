@@ -7,20 +7,28 @@ export interface ChoiceGroupProps<T> {
   value: T | null;
   onChange: (value: T) => void;
   options: Array<{ value: T; label: string; description?: string }>;
+  /** Named by a heading instead of a Field: the id of that heading. */
+  labelledBy?: string;
 }
 
 /**
  * Radio buttons in a group named by its Field. The arrow keys move between the options,
  * as in every browser (KORDIS-DESIGN 4.5).
  */
-export function ChoiceGroup<T>({ name, value, onChange, options }: ChoiceGroupProps<T>) {
+export function ChoiceGroup<T>({
+  name,
+  value,
+  onChange,
+  options,
+  labelledBy,
+}: ChoiceGroupProps<T>) {
   const field = useField();
   const id = useId();
   return (
     <div
       role="radiogroup"
       id={field?.inputId}
-      aria-labelledby={field?.labelId}
+      aria-labelledby={field?.labelId ?? labelledBy}
       aria-describedby={field?.describedBy}
       aria-invalid={field?.invalid || undefined}
       className="flex flex-col gap-2"
@@ -50,7 +58,10 @@ export function ChoiceGroup<T>({ name, value, onChange, options }: ChoiceGroupPr
             <span className="text-[14px] leading-[22px]">
               {option.label}
               {option.description && (
-                <span id={noteId} className="block text-[12px] leading-4 text-text-muted">
+                <span
+                  id={noteId}
+                  className="block text-[12px] leading-4 text-text-muted"
+                >
                   {option.description}
                 </span>
               )}

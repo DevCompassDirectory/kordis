@@ -4144,6 +4144,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      cancel_email_change: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       certificate_status: { Args: { valid_until: string }; Returns: string }
       chain_for_booking: {
         Args: { root_booking: string }

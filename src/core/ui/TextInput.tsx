@@ -8,10 +8,12 @@ export interface TextInputProps {
   autoComplete?: string;
   value: string;
   onChange: (value: string) => void;
+  /** Saving when the field is left (H1 5). */
+  onBlur?: () => void;
 }
 
 /** There is no placeholder: help stands under the field (COMPONENTS 2). */
-export function TextInput({ name, type = "text", autoComplete, value, onChange }: TextInputProps) {
+export function TextInput({ name, type = "text", autoComplete, value, onChange, onBlur }: TextInputProps) {
   const field = useField();
   return (
     <input
@@ -21,6 +23,7 @@ export function TextInput({ name, type = "text", autoComplete, value, onChange }
       autoComplete={autoComplete}
       value={value}
       onChange={(event) => onChange(event.target.value)}
+      onBlur={onBlur}
       readOnly={field?.locked}
       aria-invalid={field?.invalid || undefined}
       aria-describedby={field?.describedBy}

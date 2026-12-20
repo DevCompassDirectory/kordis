@@ -606,6 +606,8 @@ create policy app_settings_read on app_settings
 - **Wettelijke bedragen horen hier niet.** Die staan versie-vast in `legal_thresholds` (5.7), met hun bron.
 - **De termijn waarin een zzp'er dagen vasthoudt** staat hier niet: dat is zijn eigen instelling (`profiles.hold_days`).
 
+**Het e-mailadres (stap 0.8, migratie 0016).** `profiles.email` volgt het adres bij Supabase: de trigger `sync_profile_email` op `auth.users` zet het nieuwe adres in kleine letters zodra een wijziging is bevestigd. `cancel_email_change()` wist een wijziging die nog loopt, alleen voor wie hem aanroept, en alleen voor een ingelogde gebruiker (ARCHITECTUUR 3.42).
+
 ### 3.8 Aanmeldingen van de site
 
 Twee tabellen voor wat een bezoeker zonder account achterlaat: de aanmelding als pilot en de inschrijving voor de nieuwsbrief. Geen van beide is een account.

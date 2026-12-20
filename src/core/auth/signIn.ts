@@ -66,12 +66,12 @@ export async function verifyResetLink(tokenHash: string): Promise<boolean> {
   }
 }
 
-/** The link in the mail to confirm an address (C4). Works on another device too: it carries a token_hash. */
-export async function verifyEmailLink(tokenHash: string): Promise<boolean> {
+/** The link in the mail to confirm an address (C4), also a new address (H1, 0.8). Works on another device too: it carries a token_hash. */
+export async function verifyEmailLink(tokenHash: string, kind: "signup" | "email_change" = "signup"): Promise<boolean> {
   const client = getSupabase();
   if (!client || !/^[A-Za-z0-9_-]{8,200}$/.test(tokenHash)) return false;
   try {
-    const { error } = await client.auth.verifyOtp({ type: "signup", token_hash: tokenHash });
+    const { error } = await client.auth.verifyOtp({ type: kind, token_hash: tokenHash });
     return !error;
   } catch {
     return false;
@@ -119,11 +119,15 @@ export async function saveNewPassword(password: string): Promise<SavePasswordRes
 /** The passport (F1) is not built yet: until it is, a sole trader starts at E1 too (ARCHITECTUUR 3.38). */
 const passportBuilt = false;
 
+/** The start of a company you work for: E1 for a company, the passport (F1) for a sole trader. */
+export function startOfParty(party: { kind: string } | null): string {
+  return party?.kind === "sole_trader" && passportBuilt ? href("passport") : href("start");
+}
+
 /** The start of someone: E1 for a company, the passport (F1) for a sole trader (C1 2). */
 export async function startFor(userId: string): Promise<string> {
   try {
-    const party = pickActiveParty(await fetchMemberships(userId), readRemembered());
-    return party?.kind === "sole_trader" && passportBuilt ? href("passport") : href("start");
+    return startOfParty(pickActiveParty(await fetchMemberships(userId), readRemembered()));
   } catch {
     return href("start");
   }
