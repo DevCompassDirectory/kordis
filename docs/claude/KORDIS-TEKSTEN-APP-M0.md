@@ -35,6 +35,7 @@ Tussen accolades staat wat de app invult: `{name}`, `{date}`.
 | `app.nav.signing` | Te ondertekenen |
 | `app.nav.notifications` | Meldingen |
 | `app.nav.settings` | Instellingen |
+| `app.nav.admin` | Beheer |
 | `app.nav.collapse` | Menu inklappen |
 | `app.nav.expand` | Menu uitklappen |
 | `app.switcher.label` | Je werkt nu voor |
@@ -687,6 +688,64 @@ Bij stap B.3 (T4, ARCHITECTUUR 3.48):
 | `admin.visits.cta` | Van pagina naar aanmelding |
 | `admin.visits.cta.note` | Klikken op de knop van de pilot, per pagina en per plek. |
 | `admin.visits.empty` | Er is nog geen bezoek geteld in deze periode. |
+
+Bij stap B.4 (T5, ARCHITECTUUR 3.49):
+
+| Sleutel | Tekst |
+|---|---|
+| `admin.nav.posts` | Berichten |
+| `admin.posts.title` | Berichten |
+| `admin.posts.new` | Nieuw bericht |
+| `admin.posts.edit` | Bewerken |
+| `admin.posts.edit.title` | Bericht bewerken |
+| `admin.posts.back` | Terug naar Berichten |
+| `admin.posts.empty` | Er zijn nog geen artikelen. |
+| `admin.posts.folder.blog` | Backstage |
+| `admin.posts.folder.uitleg` | Uitleg |
+| `admin.posts.draft` | Concept |
+| `admin.posts.stale` | Verouderd |
+| `admin.posts.invalid` | De kop klopt niet |
+| `admin.posts.checkedOn` | Nagekeken op {date} |
+| `admin.posts.field.folder` | Soort |
+| `admin.posts.field.title` | Titel |
+| `admin.posts.field.slug` | Adres |
+| `admin.posts.field.slug.hint` | Volgt uit de titel en ligt vast na het eerste opslaan. |
+| `admin.posts.field.description` | Omschrijving |
+| `admin.posts.field.category` | Categorie |
+| `admin.posts.field.date` | Datum |
+| `admin.posts.field.day.hint` | Een dag als 2026-12-20. |
+| `admin.posts.field.aboutRules` | Gaat over regels |
+| `admin.posts.field.learn` | Artikel in Uitleg |
+| `admin.posts.field.learn.none` | Geen |
+| `admin.posts.field.version` | Versie |
+| `admin.posts.field.lastCheckedAt` | Nagekeken op |
+| `admin.posts.field.draft` | Concept: niet op de site |
+| `admin.posts.field.body` | Tekst in Markdown |
+| `admin.posts.sources` | Bronnen |
+| `admin.posts.source.name` | Naam |
+| `admin.posts.source.url` | Link |
+| `admin.posts.source.consultedAt` | Geraadpleegd op |
+| `admin.posts.source.add` | Bron toevoegen |
+| `admin.posts.source.remove` | Bron weghalen |
+| `admin.posts.source.label` | Bron {number} |
+| `admin.posts.preview` | Voorbeeld |
+| `admin.posts.preview.invalid` | Het voorbeeld verschijnt als de kop klopt. |
+| `admin.posts.save` | Opslaan |
+| `admin.posts.saved` | Opgeslagen. Het bericht staat binnen enkele minuten live. |
+| `admin.posts.saved.draft` | Opgeslagen als concept. Het staat niet op de site. |
+| `admin.posts.issues.title` | Het bericht is niet opgeslagen |
+| `admin.posts.issue.missing` | {field}: dit ontbreekt. |
+| `admin.posts.issue.invalid` | {field}: dit klopt niet. |
+| `admin.posts.issue.rulesSource` | Een bericht over regels heeft minstens een bron. |
+| `admin.posts.issue.rulesLearn` | Een bericht over regels verwijst naar een artikel in Uitleg. |
+| `admin.posts.issue.learnUnknown` | Dit artikel staat niet in Uitleg. |
+| `admin.posts.issue.noHead` | De kop van het bestand ontbreekt of is niet te lezen. |
+| `admin.posts.failed` | Opslaan lukte niet. Wat je hebt ingevuld, staat er nog. |
+| `admin.posts.conflict` | Iemand heeft dit bericht intussen gewijzigd. De nieuwe versie staat nu hier. |
+| `admin.posts.exists` | Er is al een artikel met dit adres. Kies een andere titel. |
+| `admin.posts.wording.title` | Let op de woorden |
+| `admin.posts.wording.words` | Deze woorden gebruiken we niet: {words}. |
+| `admin.posts.wording.dash` | Er staat een gedachtestreepje in de tekst. |
 
 ## 9. Na te lopen
 

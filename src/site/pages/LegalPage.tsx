@@ -4,7 +4,7 @@ import { useText } from "~/core/i18n/useText";
 import { href } from "~/core/routing/paths";
 import { Button, cx } from "~/core/ui";
 import { ArticleHeader } from "~/site/blocks/ArticleHeader";
-import { ProseParts } from "~/site/blocks/Prose";
+import { ProseParts } from "~/core/content/Prose";
 import { pageWrap } from "~/site/blocks/Section";
 import { ArticleToc } from "~/site/blocks/reading/ArticleAside";
 import { siteMode } from "~/site/config";

@@ -1,23 +1,12 @@
 // What a Markdown file in content/ becomes when it is built (ARCHITECTUUR 3.26).
 
+// The build plugin loads this file before the aliases of Vite exist, so this one path is relative.
+// eslint-disable-next-line no-restricted-imports
+import { contentExamples, postCategories } from "../../../supabase/functions/_shared/contentSchema.ts";
+
+export { contentExamples, postCategories };
 export type ContentKind = "learn" | "post" | "legal";
-
-/** The examples from the app that may stand in Zo werkt dit in Kordis (ARCHITECTUUR 3.27). */
-/** The categories of Backstage (A22-A23 2), in the order of the row. Leren is a way in, not a category. */
-export const postCategories = ["tips", "government", "legislation", "practice", "new"] as const;
 export type PostCategory = (typeof postCategories)[number];
-
-export const contentExamples = [
-  "project-people",
-  "person-steps",
-  "outcomes",
-  "terms",
-  "terms-headline",
-  "foreign",
-  "required",
-  "passport",
-  "question",
-] as const;
 export type ContentExample = (typeof contentExamples)[number];
 
 export interface LearnSource {

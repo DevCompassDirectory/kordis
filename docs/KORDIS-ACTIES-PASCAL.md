@@ -65,6 +65,20 @@ Zonder koppeling staat een KvK-nummer op Nog niet gecontroleerd en zegt de knop 
 3. **De code uit een app koppelen** (stap B.2). Open `/beheer` na het inloggen. De eerste keer zie je een QR-code: scan die met een app zoals Google Authenticator of 1Password en typ de code. Daarna vraagt het beheer steeds de code. Doe dit voor je eigen account, en voor het testaccount als je wilt dat ik het beheer ermee bekijk.
 4. **Telefoon kwijt?** Open in Supabase Authentication, Users, kies het account en haal bij Multi-Factor de koppeling weg. Daarna koppel je opnieuw bij `/beheer`.
 
+## 2c. De sleutel van GitHub voor Berichten (stap B.4)
+
+Zonder deze sleutel opent `/beheer/berichten` met een melding, en kun je niets opslaan.
+
+1. **De sleutel maken.** Ga op GitHub naar Settings, Developer settings, Personal access tokens, Fine-grained tokens, en kies Generate new token.
+   - Resource owner: `DevCompassDirectory`.
+   - Expiration: een jaar.
+   - Repository access: Only select repositories, en dan alleen `kordis`.
+   - Permissions, Repository: Contents op Read and write. Verder niets.
+   Is de organisatie zo ingesteld dat een sleutel eerst moet worden toegestaan, sta hem dan toe in de instellingen van de organisatie.
+2. **De sleutel in Supabase zetten.** In het project `kordis`, Edge Functions, Secrets: zet `GITHUB_CONTENT_TOKEN` op de sleutel. Zet `GITHUB_REPO` op `DevCompassDirectory/kordis`. Plak de sleutel nergens anders, ook niet in de chat.
+3. **Kijken of het werkt.** Open `/beheer/berichten`. Staan de negen artikelen er, dan werkt het.
+4. **Na een jaar** loopt de sleutel af. Maak dan een nieuwe en vervang het geheim. Intrekken kan op GitHub op elk moment.
+
 ## 3. Controleren of het werkt
 
 1. **De begrenzing opnieuw draaien**, na het volle uur. Je eigen internetadres mag dan een uur niet aanmelden.

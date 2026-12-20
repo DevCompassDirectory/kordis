@@ -7,6 +7,7 @@ import { renderUi } from "~/test/render";
 import CorePage from "./CorePage";
 import FeaturesPage from "./FeaturesPage";
 import HomePage from "./HomePage";
+import { bannedWords } from "~shared/wording.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -68,7 +69,7 @@ describe("Mensen en dossiers", () => {
   it("uses none of the words Kordis never uses, and no dashes or exclamation marks", () => {
     const { container } = renderCore();
     const text = (container.textContent ?? "").toLowerCase();
-    for (const word of ["goedgekeurd", "afgekeurd", "gecertificeerd", "gegarandeerd", "risicovrij", "veilig", "illegaal", "schijnzelfstandig", "conform de belastingdienst"]) {
+    for (const word of bannedWords) {
       expect(text).not.toContain(word);
     }
     expect(container.textContent).not.toMatch(/[!—–]/);

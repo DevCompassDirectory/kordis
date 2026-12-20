@@ -950,6 +950,7 @@ select test.ok('N57 de cijfers kloppen met de telling in de database',
   (select (j->>'views')::int = (select count(*) from page_views where viewed_at > now() - interval '30 days' and cta is null) from vis_t)
   and (select (j->>'views')::int = 4 and (j->>'visits')::int = 3 and (j->>'views_before')::int = 1 and (j->>'visits_before')::int = 1 from vis_t)
   and (select jsonb_array_length(j) = 7 and (select sum((d->>'views')::int) from jsonb_array_elements(j) d) = 4 from vis_d)
+  and (select bool_and(d->>'day' ~ '^\d{4}-\d{2}-\d{2}$') from vis_d, jsonb_array_elements(vis_d.j) d)
   and (select j->0->>'path' = '/' and (j->0->>'views')::int = 2 and (j->0->>'share')::numeric = 50.0 from vis_p)
   and (select jsonb_array_length(j) = 3 from vis_r)
   and (select (j->>'mobile')::int = 2 and (j->>'desktop')::int = 2 from vis_v)
@@ -958,6 +959,14 @@ select test.ok('N58 geen enkele rij noemt een persoon, en zonder de code of met 
   not exists (select 1 from vis_t, vis_d, vis_p, vis_r, vis_v, vis_c
                where (vis_t.j::text || vis_d.j::text || vis_p.j::text || vis_r.j::text || vis_v.j::text || vis_c.j::text) ~ '(@|"name"|"email"|"id")')
   and (select j from vis_bad) is null and (select j from vis_no) is null);
+-- B.4: only the service role asks whether someone is the admin, and only the admin is.
+select test.ok('N59 alleen de functie vraagt of iemand de beheerder is, en alleen de beheerder is het',
+  kordis_admin_check(test.id('O')) and not kordis_admin_check(test.id('P')));
+select test.as('O');
+set role authenticated;
+select test.ok('N60 vanuit de browser kan niemand kordis_admin_check aanroepen',
+  test.throws($$select kordis_admin_check(auth.uid())$$));
+reset role;
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

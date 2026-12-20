@@ -5,6 +5,7 @@ import { faqGroups } from "~/site/faq";
 import { fallbackPrices, priceValues } from "~/site/pricing";
 import { stubIntersection, stubReducedMotion } from "~/test/browser";
 import { renderUi } from "~/test/render";
+import { bannedWords } from "~shared/wording.ts";
 
 beforeEach(() => {
   stubReducedMotion(true);
@@ -130,17 +131,7 @@ describe("Veelgestelde vragen (A09)", () => {
     expect(layouts).toEqual(["hero", "quiet", "band"]);
     expect(sectionOrderErrors(layouts)).toEqual([]);
     const words = (container.textContent ?? "").toLowerCase();
-    for (const word of [
-      "goedgekeurd",
-      "afgekeurd",
-      "gecertificeerd",
-      "gegarandeerd",
-      "risicovrij",
-      "veilig",
-      "illegaal",
-      "schijnzelfstandig",
-      "conform de belastingdienst",
-    ])
+    for (const word of bannedWords)
       expect(words).not.toContain(word);
     expect(words).not.toMatch(/[–—]/);
     expect(container.querySelector("[data-cta] a")).toHaveAttribute("href", "/pilot");

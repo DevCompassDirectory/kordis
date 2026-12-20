@@ -77,6 +77,21 @@ describe("the rail", () => {
     expect(switcher.querySelector("button")).toBeNull();
   });
 
+  it("shows Beheer only to the admin of Kordis, also before the code; anyone else sees nothing", async () => {
+    fakeSupabase({ user, tables: { org_members: [membership("a1", "Stagelight BV", "company")] }, rpc: { admin_step: "verify" } });
+    open("/start");
+    const nav = await screen.findByRole("navigation", { name: "Menu" });
+    expect((await within(nav).findByRole("link", { name: "Beheer" })).getAttribute("href")).toBe("/beheer");
+    document.body.innerHTML = "";
+    resetSessionForTest();
+    fakeSupabase({ user, tables: { org_members: [membership("a1", "Stagelight BV", "company")] }, rpc: { admin_step: "none" } });
+    open("/start");
+    const other = await screen.findByRole("navigation", { name: "Menu" });
+    await within(other).findByRole("link", { name: "Startpunt" });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(within(other).queryByRole("link", { name: "Beheer" })).toBeNull();
+  });
+
   it("switches to another company: forgets what was read and goes to its start", async () => {
     fakeSupabase({
       user,

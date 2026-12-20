@@ -293,7 +293,7 @@ Wat van buiten de code klaar moet zijn, en voor welke stap.
 | De vragen en de zinnen | 2.1 | DOSSIER nagelopen door Pascal |
 | De landenregels | 2.13 | per land wat op Zelf nagaan staat: bevestigd, of bewust zo gelaten |
 | Het bedrag van het rechtsvermoeden | geen | zonder bedrag toont de melding niets |
-| De sleutel van GitHub | B.4 | een sleutel die alleen in `content/` mag schrijven, als geheim in Supabase. Zonder: berichten blijven bestanden in de repo |
+| De sleutel van GitHub | B.4 | een fine-grained sleutel voor alleen deze repository, met alleen Contents, als geheim in Supabase. De functie schrijft alleen in `content/blog/` en `content/uitleg/` (ARCHITECTUUR 3.49). Zonder: berichten blijven bestanden in de repo |
 | De juridische teksten voor de pilot | V.16 | onze opzet, door Pascal gelezen |
 | De pilotbedrijven | 4.4 | de toezeggingen |
 

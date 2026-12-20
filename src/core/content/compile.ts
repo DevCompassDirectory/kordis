@@ -1,6 +1,8 @@
 import { Marked } from "marked";
 import { parse as parseYaml } from "yaml";
-import { schemas } from "./schema";
+// The build plugin loads this file before the aliases of Vite exist, so this one path is relative.
+// eslint-disable-next-line no-restricted-imports
+import { checkHead } from "../../../supabase/functions/_shared/contentHead.ts";
 import type { CompiledContent, ContentKind, ContentPart, TocEntry } from "./types";
 
 // Turns a Markdown file into its head as data, its HTML and its reading time. Runs only while
@@ -179,26 +181,21 @@ export function compileContent(source: string, file: string, details: CompanyDet
   try {
     const { kind, slug } = kindOf(file);
     if (kind === "legal") source = fillDetails(source, details);
-    const head = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(source);
-    if (!head) throw new Error("de kop tussen --- ontbreekt");
-    const result = schemas[kind].safeParse(parseYaml(head[1]!) ?? {});
-    if (!result.success) {
-      const fields = result.error.issues.map((issue) => {
-        const missing = issue.code === "invalid_type" && issue.input === undefined;
-        return `${issue.path.join(".") || "kop"}: ${missing ? "ontbreekt" : issue.message}`;
-      });
-      throw new Error(`de kop klopt niet. ${fields.join("; ")}`);
+    const result = checkHead(source, kind);
+    if (!result.ok) {
+      if (result.issues.length === 1 && result.issues[0]!.field === "kop") throw new Error(result.issues[0]!.message);
+      throw new Error(`de kop klopt niet. ${result.issues.map((issue) => `${issue.field}: ${issue.message}`).join("; ")}`);
     }
-    const body = source.slice(head[0].length);
+    const body = result.body;
     const parts = splitParts(body);
     return {
       kind,
       slug,
-      meta: result.data,
+      meta: result.meta,
       parts,
       toc: tableOfContents(parts),
       readingMinutes: readingMinutes(body),
-    } as CompiledContent;
+    } as unknown as CompiledContent;
   } catch (error) {
     throw new Error(`${file}: ${(error as Error).message}`, { cause: error });
   }

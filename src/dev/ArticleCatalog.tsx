@@ -1,6 +1,6 @@
 import { ArticleHeader } from "~/site/blocks/ArticleHeader";
 import { ArticleSources } from "~/site/blocks/ArticleSources";
-import { ProseParts } from "~/site/blocks/Prose";
+import { ProseParts } from "~/core/content/Prose";
 import { StaleNotice } from "~/site/blocks/StaleNotice";
 import { isStale } from "~/core/content/stale";
 import example from "./content/uitleg/voorbeeld.md";

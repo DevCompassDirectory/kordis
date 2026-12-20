@@ -9,7 +9,7 @@ import { cx, focusRing } from "~/core/ui";
 import { pageWrap } from "~/site/blocks/Section";
 import { ArticleHeader } from "~/site/blocks/ArticleHeader";
 import { ArticleSources } from "~/site/blocks/ArticleSources";
-import { ProseParts } from "~/site/blocks/Prose";
+import { ProseParts } from "~/core/content/Prose";
 import { ArticleToc, FactsBox } from "~/site/blocks/reading/ArticleAside";
 import { ArticleCard } from "~/site/blocks/reading/ArticleCard";
 import { ArticleCover } from "~/site/blocks/reading/ArticleCover";

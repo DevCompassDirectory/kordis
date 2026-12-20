@@ -93,4 +93,10 @@ describe("T4 Bezoek (B.3)", () => {
     await waitFor(() => expect(fake.calls.some((c) => c.name === "admin_visits" && (c.args as { p_days: number }).p_days === 7)).toBe(true));
     expect((await screen.findAllByText("Er is nog geen bezoek geteld in deze periode.")).length).toBeGreaterThanOrEqual(4);
   });
+
+  it("a block whose data cannot be drawn fails in its own place, not the whole page", async () => {
+    open((args) => (args.p_block === "days" ? [{ day: "2026-11-21T00:00:00+01:00", views: 3 }] : blocks[args.p_block]));
+    await waitFor(() => expect(document.querySelector('[data-visit-block="days"]')!.textContent).toContain("Dit kon niet"));
+    expect(document.querySelector('[data-total="views"]')).toBeTruthy();
+  });
 });

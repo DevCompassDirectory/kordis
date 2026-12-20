@@ -4395,6 +4395,7 @@ export type Database = {
       is_org_member: { Args: { target_org: string }; Returns: boolean }
       is_project_admin: { Args: { target_project: string }; Returns: boolean }
       is_project_lead: { Args: { target_project: string }; Returns: boolean }
+      kordis_admin_check: { Args: { p_actor: string }; Returns: boolean }
       legal_threshold_on: {
         Args: { day: string; threshold_key: string }
         Returns: {

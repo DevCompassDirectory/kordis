@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Route | `/beheer/berichten` (de lijst) en `/beheer/berichten/:slug` (een bericht maken of bewerken; `nieuw` voor een nieuw bericht) |
+| Route | `/beheer/berichten` (de lijst), `/beheer/berichten/nieuw` (een nieuw bericht) en `/beheer/berichten/:folder/:slug` (bewerken; de soort staat in het adres, ARCHITECTUUR 3.49) |
 | Voor wie | Pascal, als beheerder van Kordis. Niemand anders |
 | Fase | MB, stap B.4 |
 | Flows | geen |
@@ -34,7 +34,7 @@ Een artikel in Backstage maken of bewerken zonder de code aan te raken. Het arti
 ## 5. Gegevens
 
 - `save-post` mag alleen door de beheerder worden aangeroepen. Ze schrijft alleen in `content/uitleg/` en `content/blog/`, nooit elders.
-- De sleutel van GitHub staat alleen als geheim in Supabase, nooit in de browser (BOUWPLAN 7, de poort De sleutel van GitHub).
+- De sleutel van GitHub staat alleen als geheim in Supabase, nooit in de browser (BOUWPLAN 7, de poort De sleutel van GitHub). GitHub kan een sleutel niet tot een map beperken: de functie bewaakt het pad (ARCHITECTUUR 3.49).
 - Een juridische tekst in `content/juridisch/` is hier niet te bewerken: die heeft een versie en een vingerafdruk (ARCHITECTUUR 3.30).
 
 ## 6. Wat verder belangrijk is

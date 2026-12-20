@@ -6,7 +6,7 @@ import example from "~/dev/content/uitleg/voorbeeld.md";
 import { renderUi } from "~/test/render";
 import { ArticleHeader } from "./ArticleHeader";
 import { ArticleSources } from "./ArticleSources";
-import { ProseParts } from "./Prose";
+import { ProseParts } from "~/core/content/Prose";
 import { StaleNotice } from "./StaleNotice";
 
 if (example.kind !== "learn") throw new Error("the example is an explanation");

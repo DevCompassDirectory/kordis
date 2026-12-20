@@ -50,6 +50,9 @@ export default [
   layout("app/AdminLayout.tsx", [
     route(routePath("admin"), "modules/admin/pages/AdminHomePage.tsx"),
     route(routePath("adminVisits"), "modules/admin/pages/AdminVisitsPage.tsx"),
+    route(routePath("adminPosts"), "modules/admin/pages/AdminPostsPage.tsx"),
+    route(routePath("adminPostNew"), "modules/admin/pages/AdminPostPage.tsx", { id: "adminPostNew" }),
+    route(routePath("adminPost"), "modules/admin/pages/AdminPostPage.tsx", { id: "adminPost" }),
   ]),
   // The files for search engines and readers: routes without a page (ARCHITECTUUR 3.33).
   route(files.sitemap.slice(1), "site/files/sitemap.ts"),

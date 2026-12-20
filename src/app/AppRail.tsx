@@ -1,4 +1,7 @@
+import { useQuery } from "@tanstack/react-query";
+import { ShieldCheck } from "lucide-react";
 import { useLocation } from "react-router";
+import { fetchAdminStep } from "~/core/auth/admin";
 import type { ActiveParty } from "~/core/auth/activeParty";
 import { useText } from "~/core/i18n/useText";
 import { PartySwitcher, Rail, type RailItemProps, type SwitcherParty } from "~/core/layout";
@@ -46,6 +49,13 @@ export function AppRail({ party, parties, onSwitch, collapsed, onToggle, counts 
       count: nav.counter ? counts[nav.counter] : undefined,
     };
   };
+  // The way into our own admin, only for the admin of Kordis (ARCHITECTUUR 3.49). For anyone else the
+  // step is none, and nothing shows: /beheer stays an address that does not exist.
+  const admin = useQuery({ queryKey: ["adminStep"], queryFn: () => fetchAdminStep().catch(() => "none" as const), retry: false, staleTime: 300_000 });
+  const adminItem: RailItemProps[] =
+    admin.data && admin.data !== "none" && !items
+      ? [{ label: text("app.nav.admin"), icon: <ShieldCheck />, href: href("admin"), active: false }]
+      : [];
   const work = nav.filter((n) => n.group === "work").map(railItem);
   const everyone = nav.filter((n) => n.group === "everyone").map(railItem);
   return (
@@ -65,7 +75,7 @@ export function AppRail({ party, parties, onSwitch, collapsed, onToggle, counts 
         ...(work.length ? [{ key: "work", label: text("app.nav.group.work"), items: work }] : []),
         ...(everyone.length ? [{ key: "everyone", items: everyone }] : []),
       ]}
-      footer={nav.filter((n) => n.group === "footer").map(railItem)}
+      footer={[...adminItem, ...nav.filter((n) => n.group === "footer").map(railItem)]}
     />
   );
 }

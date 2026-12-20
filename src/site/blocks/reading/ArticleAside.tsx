@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { TocEntry } from "~/core/content/types";
 import { useText } from "~/core/i18n/useText";
 import { cx, focusRing } from "~/core/ui";
-import { proseAnchors } from "~/site/blocks/Prose";
+import { proseAnchors } from "~/core/content/Prose";
 import { useCurrentAnchor } from "~/site/useCurrentAnchor";
 
 /** Op deze pagina: In het kort, the subheadings, the two blocks and the sources, with where you are. */

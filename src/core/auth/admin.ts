@@ -179,3 +179,37 @@ export async function fetchVisits<B extends keyof VisitBlocks>(block: B, days: V
   if (data === null) throw new Error("no answer");
   return data as unknown as VisitBlocks[B];
 }
+
+/** The articles of Backstage and Uitleg, through save-post (T5, ARCHITECTUUR 3.49). */
+export type PostFolder = "blog" | "uitleg";
+export interface PostSummary {
+  folder: PostFolder;
+  slug: string;
+  sha: string;
+  title: string;
+  category: string | null;
+  date: string | null;
+  lastCheckedAt: string | null;
+  draft: boolean;
+  invalid: boolean;
+}
+export type PostIssueCode = "missing" | "invalid" | "rules_source" | "rules_learn" | "learn_unknown" | "no_head";
+export type SaveAnswer =
+  | { saved: true; sha: string; wording: { words: string[]; dash: boolean } }
+  | { saved: false; issues: Array<{ field: string; code: PostIssueCode }> };
+
+export async function listPosts(): Promise<PostSummary[]> {
+  const result = await callFunction<{ posts: PostSummary[] }>("save-post", { action: "list" }, { accessToken: await accessToken() });
+  if (!result.ok) throw new Error(result.error.code);
+  return result.data.posts;
+}
+
+export async function getPost(folder: PostFolder, slug: string): Promise<{ source: string; sha: string }> {
+  const result = await callFunction<{ source: string; sha: string }>("save-post", { action: "get", folder, slug }, { accessToken: await accessToken() });
+  if (!result.ok) throw new Error(result.error.code);
+  return result.data;
+}
+
+export async function savePost(folder: PostFolder, slug: string, source: string, sha: string | null): Promise<FunctionResult<SaveAnswer>> {
+  return callFunction<SaveAnswer>("save-post", { action: "save", folder, slug, source, sha }, { accessToken: await accessToken() });
+}

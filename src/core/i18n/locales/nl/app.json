@@ -18,5 +18,6 @@
   "nav.label": "Menu",
   "nav.group.work": "Werk",
   "meta.title": "{page} | Kordis",
-  "hire.freeLeft": "Je hebt nog {count} gratis dossiers."
+  "hire.freeLeft": "Je hebt nog {count} gratis dossiers.",
+  "nav.admin": "Beheer"
 }

@@ -6,6 +6,7 @@ import { href, routePath } from "~/core/routing/paths";
 import { legalPages } from "~/site/legal";
 import { stubIntersection, stubReducedMotion } from "~/test/browser";
 import LegalPage from "./LegalPage";
+import { bannedWords } from "~shared/wording.ts";
 
 beforeEach(() => {
   stubReducedMotion(true);
@@ -26,17 +27,7 @@ function renderPage(route: (typeof legalPages)[number]["route"]) {
   );
 }
 
-const banned = [
-  "goedgekeurd",
-  "afgekeurd",
-  "gecertificeerd",
-  "gegarandeerd",
-  "risicovrij",
-  "veilig",
-  "illegaal",
-  "schijnzelfstandig",
-  "conform de belastingdienst",
-];
+const banned = bannedWords;
 
 describe("the legal pages (V.16)", () => {
   it.each(legalPages)("$route shows its version and the day it applies from", ({ route, document }) => {

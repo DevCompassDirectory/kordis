@@ -620,7 +620,7 @@ Dit vervangt Matomo Cloud en de melding voor toestemming (MASTERPLAN besluit 23,
 | De privacyverklaring | krijgt een nieuwe versie, met de rij Bezoek aan de site zonder gegevens van de persoon |
 | Lezen | tot het beheer er is met een script in `supabase/admin/`. Daarna het dashboard T4 |
 | Het beheer | een eigen stap MB in het BOUWPLAN, direct na M0: T1 tot en met T5. Wie erin mag, is een eigen vlag voor Kordis zelf, los van de rollen van een onderneming. Dit vervangt de planning van 3.9 en M4.2 |
-| Berichten maken | T5. Een artikel blijft een Markdown-bestand in `content/`. Opslaan in het beheer laat de functie `save-post` de kop controleren met hetzelfde schema als het bouwen en het bestand in de repo zetten via GitHub. Vercel bouwt de site opnieuw. Zo blijven het vooraf bouwen, de controle op bron en controledatum en de geschiedenis van elke versie. De sleutel van GitHub mag alleen in `content/` schrijven en staat alleen als geheim in Supabase |
+| Berichten maken | T5. Een artikel blijft een Markdown-bestand in `content/`. Opslaan in het beheer laat de functie `save-post` de kop controleren met hetzelfde schema als het bouwen en het bestand in de repo zetten via GitHub. Vercel bouwt de site opnieuw. Zo blijven het vooraf bouwen, de controle op bron en controledatum en de geschiedenis van elke versie. De sleutel van GitHub staat alleen als geheim in Supabase. GitHub kan een sleutel niet tot een map beperken: het is een sleutel voor alleen deze repository met alleen Contents, en de functie schrijft alleen in `content/blog/` en `content/uitleg/` (3.49) |
 | Een concept | een artikel met `draft: true` in de kop wordt niet gebouwd |
 
 ### 3.32 Bij stap V.17
@@ -888,3 +888,22 @@ Besloten door Pascal op 20-12: pagina's van dezelfde soort zien er hetzelfde uit
 | De grafiek | `LineChart` en `ShareBar` in `core/patterns` (COMPONENTS 4.12), ook in de catalogus op `/_dev/ui` |
 | Het script | `supabase/admin/bezoek.sql` blijft, om zonder de app te kunnen kijken |
 | Teksten | 25 nieuwe sleutels in TEKSTEN-APP-M0 8a |
+
+### 3.49 Bij stap B.4
+
+| Onderwerp | Besluit |
+|---|---|
+| De sleutel van GitHub | BOUWPLAN en 3.31 vroegen een sleutel die alleen in `content/` mag schrijven. Die bestaat bij GitHub niet. Het is een fine-grained sleutel voor alleen `DevCompassDirectory/kordis`, met alleen Contents (lezen en schrijven) en een einddatum, als geheim `GITHUB_CONTENT_TOKEN` in Supabase. De functie bewaakt de map: ze maakt het pad zelf uit de soort (blog of uitleg) en een adres van kleine letters, cijfers en streepjes, en weigert elk ander pad. Een test kijkt na dat geen code voor de browser de naam van het geheim noemt |
+| De functie | `save-post` met drie handelingen: `list`, `get` en `save`. Lezen gaat ook via de functie, omdat concepten en net opgeslagen artikelen niet in de gebouwde site staan. Alleen met een sessie met de code (`aal2`), en de vlag nog eens nagekeken met `kordis_admin_check` (migratie 0023, alleen voor de service role). Gedeployed met `--no-verify-jwt`, zoals `invite-pilot` |
+| De kop | Het schema staat in `_shared/contentSchema.ts` en de controle in `_shared/contentHead.ts`. De bouw (`compileContent`) en de functie gebruiken dezelfde code. Een kop die niet klopt wordt niet opgeslagen, en dan wordt GitHub niet aangeroepen. Een bericht dat verwijst naar een artikel dat niet in Uitleg staat, ook niet. Elke fout heeft een code, zodat de pagina een eigen tekst toont |
+| Twee paden relatief | `core/content/schema.ts`, `types.ts` en `compile.ts` halen het schema met een relatief pad, omdat de plugin van de bouw ze laadt voordat de aliassen van Vite bestaan. Met een regel voor eslint erbij |
+| De commit | Op naam van Kordis (`noreply@kordis.invalid`), met het bericht "Backstage: <titel>", rechtstreeks op `main` |
+| Een conflict | `get` geeft de versie van het bestand (sha), `save` stuurt die mee. Antwoordt GitHub dat ze niet meer klopt, dan laadt de pagina de nieuwe versie en zegt dat. Een nieuw bericht met een adres dat al bestaat, krijgt zijn eigen melding |
+| De verboden woorden | Een lijst in `_shared/wording.ts`, voor de tests van de site, het voorbeeld en `save-post`. Ze worden gemeld, niet geweigerd (T05 6): een tekst over regels mag zo'n woord uitleggen |
+| Het voorbeeld | Met `compileContent` en `ProseParts`, zoals op de site. `Prose` staat daarvoor nu in `core/content/Prose.tsx`: een module mag `site` niet gebruiken, en een patroon mag `core/content` niet gebruiken |
+| De routes | `/beheer/berichten`, `/beheer/berichten/nieuw` en `/beheer/berichten/:folder/:slug`. Met de soort in het adres, want hetzelfde adres kan in Backstage en in Uitleg staan, en zonder dat een bericht met de titel Nieuw botst |
+| Velden die de pagina niet toont | `author`, `example` en `related` blijven zoals ze waren |
+| Een dag | Een tekstveld met de vorm 2026-12-20, zoals de kop hem vraagt |
+| Teksten | 53 nieuwe sleutels in TEKSTEN-APP-M0 8a |
+| De weg naar het beheer | Onderaan het menu van de app staat Beheer, boven Instellingen, alleen als `admin_step()` iets anders dan `none` zegt: voor de beheerder, ook voor hij de code heeft gegeven. Voor iedereen anders staat er niets, en blijft `/beheer` een adres dat niet bestaat. Een wens van Pascal bij B.4 |
+| Herstel van B.3 | De dag in de grafiek van T4 kwam als moment met tijd uit de database, en de grafiek weigerde dat, waardoor de hele pagina omviel. Migratie 0024 geeft de dag als dag, een databasetest kijkt de vorm na, en elk blok van T4 vangt nu zijn eigen fout bij het tekenen op (`BlockBoundary`) |

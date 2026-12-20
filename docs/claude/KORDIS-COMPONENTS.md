@@ -726,6 +726,11 @@ DESIGN zegt niets over grafieken. Besloten bij B.3 (ARCHITECTUUR 3.48):
 
 Nooit groen of oranje: die zijn voor de uitkomst van een dossier.
 
+
+### 4.13 Berichten in het beheer (stap B.4)
+
+In `modules/admin/components/posts/`: `PostFields` (de kop als velden, met de bronnen), `MarkdownEditor` (de tekst met het voorbeeld ernaast, gebouwd met `compileContent`) en `Notices` (wat het opslaan tegenhield, en de verboden woorden). `modules/admin/postSource.ts` zet de bron om in velden en terug, en maakt het adres uit de titel (ARCHITECTUUR 3.49).
+
 ## 5. Schillen en opbouw
 
 ### 5.1 Vijf schillen
@@ -1030,6 +1035,8 @@ interface PriceLineProps { labelKey: string; amountCents: number | null; per?: '
 - **De beelden zijn getekend in code.** Geen video en geen zware afbeeldingen.
 
 ### 7.3 Lezen
+
+`Prose` en `ProseParts` staan sinds B.4 in `core/content/Prose.tsx`, zodat het voorbeeld in T5 dezelfde opmaak gebruikt als de site (ARCHITECTUUR 3.49).
 
 ```ts
 interface ProseProps { children: ReactNode; }           // leesbare breedte, koppen, lijsten, tabellen

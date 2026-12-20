@@ -4,6 +4,7 @@ import { type SectionLayout, sectionOrderErrors } from "~/site/blocks/Section";
 import { fallbackPrices, priceValues } from "~/site/pricing";
 import { stubIntersection, stubReducedMotion } from "~/test/browser";
 import { renderUi } from "~/test/render";
+import { bannedWords } from "~shared/wording.ts";
 
 beforeEach(() => {
   stubReducedMotion(true);
@@ -31,7 +32,7 @@ const layouts = (container: HTMLElement) =>
   [...container.querySelectorAll<HTMLElement>("main > section[data-layout]")].map((node) => node.dataset.layout as SectionLayout);
 const parts = (container: HTMLElement) => [...container.querySelectorAll<HTMLElement>("main article[data-part]")].map((node) => node.id);
 
-const banned = ["goedgekeurd", "afgekeurd", "gecertificeerd", "gegarandeerd", "risicovrij", "veilig", "illegaal", "schijnzelfstandig", "conform de belastingdienst"];
+const banned = bannedWords;
 
 /** The words of the page itself: without the header, the footer and the examples with their made-up dates and amounts. */
 function ownText(container: HTMLElement): string {

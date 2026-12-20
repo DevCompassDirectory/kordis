@@ -5,6 +5,7 @@ import { featureAnchors } from "~/site/anchors";
 import { stubReducedMotion } from "~/test/browser";
 import { renderUi } from "~/test/render";
 import HomePage from "./HomePage";
+import { bannedWords } from "~shared/wording.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -83,17 +84,7 @@ describe("Home", () => {
   it("uses none of the words Kordis never uses", () => {
     const { container } = renderHome();
     const text = (container.textContent ?? "").toLowerCase();
-    for (const word of [
-      "goedgekeurd",
-      "afgekeurd",
-      "gecertificeerd",
-      "gegarandeerd",
-      "risicovrij",
-      "veilig",
-      "illegaal",
-      "schijnzelfstandig",
-      "conform de belastingdienst",
-    ]) {
+    for (const word of bannedWords) {
       expect(text).not.toContain(word);
     }
     expect(container.textContent).not.toMatch(/[!—–]/);

@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { fetchVisits, type VisitBlocks, type VisitPeriod } from "~/core/auth/admin";
 import { useText } from "~/core/i18n/useText";
-import { Card, ErrorState, Skeleton } from "~/core/ui";
+import { BlockBoundary, Card, ErrorState, Skeleton } from "~/core/ui";
 
 export function VisitBlock<B extends keyof VisitBlocks>({
   block,
@@ -26,7 +26,10 @@ export function VisitBlock<B extends keyof VisitBlocks>({
         ) : query.data === undefined ? (
           <Skeleton shape="text" count={3} />
         ) : (
-          children(query.data)
+          // A block that cannot draw its data says so in its own place; the rest of T4 stays (T04 4).
+          <BlockBoundary title={text("common.state.failed.title")} body={text("common.state.failed.body")}>
+            {children(query.data)}
+          </BlockBoundary>
         )}
       </div>
     </Card>
