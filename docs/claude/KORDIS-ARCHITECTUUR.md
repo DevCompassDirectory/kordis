@@ -515,3 +515,17 @@ Voor de host en de maildienst doen we bij de stap een voorstel met een naam. Pas
 | De opbouw | een opening zonder beeld met de vijf groepen als links naar hun plek, daarna per groep de kop links (blijft in beeld) en de vragen rechts, de eerste open. Dan Staat je vraag er niet bij? en de afsluiting |
 | `FaqList` | een gedeelde lijst met vragen die openklappen, op Veelgestelde vragen en op Prijzen |
 | Gestructureerde gegevens | een `meta` met `script:ld+json` (FAQPage). React Router zet het in de kop bij het bouwen. Een test legt de vragen en antwoorden naast die op de pagina |
+
+### 3.26 Bij stap V.12
+
+| Onderwerp | Besluit |
+|---|---|
+| Het omzetten | een plugin voor Vite, `scripts/contentPlugin.ts`, zet elk geïmporteerd `.md`-bestand bij het bouwen om naar de kop als gegevens, de HTML, de delen en de leestijd. De logica staat in `src/core/content/compile.ts`. Pakketten: `marked` 18.4.2 en `yaml` 2.9.1, alleen bij het bouwen. Vitest gebruikt dezelfde plugin |
+| De soort | de map zegt de soort: `content/leren`, `content/blog` of `content/juridisch`. De naam van het bestand is het adres. De lijsten staan in `src/site/content.ts` |
+| De kop | in zod, per soort (`src/core/content/schema.ts`). Leren: titel, omschrijving, groep, versie, controledatum en minstens een bron met naam, link en dag van raadplegen. Blog: titel, omschrijving, datum, schrijver, categorie, en optioneel `aboutRules` en `learn`. Juridisch: titel, versie en `effectiveFrom`. Klopt de kop niet, dan stopt het bouwen met het bestand en het veld. Een test loopt ook elk bestand in `content/` na, zodat `npm run check` het al ziet |
+| De tekst | begint bij `##`, de titel staat in de kop. HTML in de Markdown wordt als tekst getoond, nooit uitgevoerd. Een link naar buiten krijgt `rel="noreferrer"`. Een tabel krijgt een omhulsel dat op een telefoon opzij schuift |
+| De twee blokken van A17 3 | `::: open` voor Wat niet vaststaat en `::: kordis` voor Zo werkt dit in Kordis, gesloten met `:::`. Ze komen als aparte delen uit het omzetten en krijgen hun kop uit de teksten. Een blok in een blok, een onbekend blok of een blok dat niet sluit, stopt het bouwen |
+| De leestijd | 200 woorden per minuut, naar boven afgerond, minstens 1 |
+| `Prose` | hoogstens 68 tekens per regel (DESIGN, Leesbare tekst), alleen de tokens, geen pakket voor de opmaak |
+| Een half jaar | zes maanden op de kalender, in de tijd van Amsterdam (`src/core/content/stale.ts`). `StaleNotice` toont bij het bouwen wat toen gold, en kijkt in de browser opnieuw naar vandaag met `useSyncExternalStore`, zodat de regel ook verschijnt zonder nieuwe uitrol en zonder verschil bij het hydrateren |
+| Bekijken | een voorbeeldartikel in `src/dev/content/leren/` op `/_dev/site`. Het komt niet in de build |

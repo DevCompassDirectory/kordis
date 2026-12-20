@@ -490,5 +490,20 @@
   "faq.join.3.question": "Wat kost het daarna?",
   "faq.join.3.answer": "{price} per maand voor wie inhuurt. Voor zzp'ers blijft het gratis.",
   "faq.join.1.answer.open": "Ja. Maak een account, als bedrijf of als zzp'er.",
-  "faq.join.3.question.open": "Wat kost het?"
+  "faq.join.3.question.open": "Wat kost het?",
+  "article.readingMinutes_one": "{count} minuut lezen",
+  "article.readingMinutes_other": "{count} minuten lezen",
+  "article.checked": "Nagekeken op {date}",
+  "article.version": "Versie {version}",
+  "article.by": "Door {author}",
+  "article.effective": "Geldt vanaf {date}",
+  "article.breadcrumb": "Kruimelpad",
+  "article.learn": "Leren",
+  "article.open.title": "Wat niet vaststaat",
+  "article.kordis.title": "Zo werkt dit in Kordis",
+  "article.sources.title": "Bronnen",
+  "article.sources.consulted": "Geraadpleegd op {date}",
+  "article.stale.learn": "Dit artikel is langer dan een half jaar geleden nagekeken. We kijken het opnieuw na.",
+  "article.stale.post": "Dit bericht is ouder dan een half jaar. De regels kunnen sindsdien zijn veranderd.",
+  "article.stale.post.link": "Lees de uitleg in Leren"
 }

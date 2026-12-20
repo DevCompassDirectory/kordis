@@ -1028,7 +1028,9 @@ interface ArticleHeaderProps {
   version?: string;                 // bij een juridische tekst
 }
 
-interface StaleNoticeProps { publishedAt: string; learnSlug?: LearnSlug; }   // een bericht over regels ouder dan een half jaar
+interface StaleNoticeProps { since: string; kind: 'learn' | 'post'; learnHref?: string; staleAtBuild?: boolean; }   // een artikel of een bericht over regels, ouder dan een half jaar
+interface ArticleSourcesProps { sources: Array<{ name: string; url: string; consultedAt: string }>; }   // de bronnen onder een artikel in Leren (A17 3)
+// ProseParts toont de tekst met de twee aparte blokken: ::: open (Wat niet vaststaat) en ::: kordis (Zo werkt dit in Kordis), ARCHITECTUUR 3.26
 interface ArticleCardProps { title: string; summary: string; date: string; readingMinutes: number; href: string; featured?: boolean; }
 interface CategoryNavProps { categories: Array<{ key: string; label: string; href: string }>; active?: string; }
 ```

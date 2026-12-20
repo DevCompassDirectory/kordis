@@ -1,6 +1,6 @@
 # Wat Pascal zelf nog moet doen
 
-**Bijgewerkt:** 19-12-2026, bij stap V.11
+**Bijgewerkt:** 20-12-2026, bij stap V.12
 
 Dit zijn de stappen die Claude Code niet kan of mag doen: wat geld kost, een account, een sleutel, of een keuze die bij Pascal ligt. Is een stap gedaan, zeg het dan in de sessie. Claude Code controleert hem en haalt hem hier weg.
 
@@ -53,6 +53,7 @@ VITE_SUPABASE_URL=https://drdiccddawqszctkfmnc.supabase.co node scripts/test-sub
 3. **De nieuwe teksten nalezen:** Contact en Aanmelden voor de pilot (TEKSTEN-SITE 8), en de mails voor een vraag en een aanmelding (TEKSTEN-MAILS 1).
 4. **De nieuwe teksten van V.10 nalezen:** de afsluiting van Voor zzp'ers na de pilot ("Maak je paspoort aan"), en de gesplitste regels over een eigen ploeg en over de prijs bij Met een eigen ploeg (TEKSTEN-SITE 10 en 11).
 5. **De teksten van Veelgestelde vragen nalezen** (TEKSTEN-SITE 7), vooral de twee verbeteringen: "op of onder een wettelijke grens" en "Jullie tweeën", en de antwoorden na de pilot.
+6. **De teksten om te lezen nalezen** (TEKSTEN-SITE 13): de kop van een artikel, de twee blokken Wat niet vaststaat en Zo werkt dit in Kordis, en de regels voor een verouderd artikel of bericht.
 
 ## 5. Juridisch
 

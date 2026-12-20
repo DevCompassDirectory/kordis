@@ -1,0 +1,112 @@
+import { Marked } from "marked";
+import { parse as parseYaml } from "yaml";
+import { schemas } from "./schema";
+import type { CompiledContent, ContentKind, ContentPart } from "./types";
+
+// Turns a Markdown file into its head as data, its HTML and its reading time. Runs only while
+// building, from the Vite plugin in scripts/contentPlugin.ts (ARCHITECTUUR 3.26).
+
+/** The folder says the kind: content/leren, content/blog or content/juridisch. */
+const folders: Record<string, ContentKind> = { leren: "learn", blog: "post", juridisch: "legal" };
+
+const WORDS_PER_MINUTE = 200;
+
+function escapeHtml(value: string): string {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+const marked = new Marked({
+  gfm: true,
+  renderer: {
+    // HTML written in the Markdown itself is shown as text, never run.
+    html: ({ text }) => escapeHtml(text),
+    heading({ tokens, depth }) {
+      if (depth === 1) throw new Error("een kop van niveau 1 hoort in de kop van het bestand, als title");
+      return `<h${depth}>${this.parser.parseInline(tokens)}</h${depth}>\n`;
+    },
+    link({ href, title, tokens }) {
+      const inner = this.parser.parseInline(tokens);
+      const external = /^https?:\/\//.test(href);
+      const titleAttr = title ? ` title="${escapeHtml(title)}"` : "";
+      return `<a href="${escapeHtml(href)}"${titleAttr}${external ? ' rel="noreferrer"' : ""}>${inner}</a>`;
+    },
+  },
+});
+
+function render(markdown: string): string {
+  const html = marked.parse(markdown, { async: false });
+  // A table scrolls sideways on a phone (A17 8).
+  return html.replace(/<table>/g, '<div data-table-scroll=""><table>').replace(/<\/table>/g, "</table></div>");
+}
+
+/** Splits the body on the two separate blocks: `::: open` and `::: kordis`, closed by `:::`. */
+function splitParts(body: string): ContentPart[] {
+  const parts: ContentPart[] = [];
+  let kind: ContentPart["kind"] = "text";
+  let lines: string[] = [];
+  const flush = () => {
+    const markdown = lines.join("\n").trim();
+    if (markdown) parts.push({ kind, html: render(markdown) });
+    lines = [];
+  };
+  for (const line of body.split("\n")) {
+    const fence = /^:::\s*(\w+)?\s*$/.exec(line);
+    if (!fence) {
+      lines.push(line);
+      continue;
+    }
+    const name = fence[1];
+    if (name) {
+      if (kind !== "text") throw new Error(`een blok ::: ${name} staat in een ander blok`);
+      if (name !== "open" && name !== "kordis") throw new Error(`onbekend blok ::: ${name}`);
+      flush();
+      kind = name;
+    } else {
+      if (kind === "text") throw new Error("een ::: sluit een blok dat niet open is");
+      flush();
+      kind = "text";
+    }
+  }
+  if (kind !== "text") throw new Error(`het blok ::: ${kind} is niet gesloten`);
+  flush();
+  return parts;
+}
+
+function readingMinutes(body: string): number {
+  const words = body.replace(/[#>*_`|:-]/g, " ").split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.ceil(words / WORDS_PER_MINUTE));
+}
+
+/** The kind and slug from the path, such as content/leren/gezichtspunten.md. */
+export function kindOf(file: string): { kind: ContentKind; slug: string } {
+  const match = /([^/\\]+)[/\\]([^/\\]+)\.md$/.exec(file);
+  const kind = match && folders[match[1]!];
+  if (!match || !kind) throw new Error("staat niet in een map leren, blog of juridisch");
+  return { kind, slug: match[2]! };
+}
+
+export function compileContent(source: string, file: string): CompiledContent {
+  try {
+    const { kind, slug } = kindOf(file);
+    const head = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(source);
+    if (!head) throw new Error("de kop tussen --- ontbreekt");
+    const result = schemas[kind].safeParse(parseYaml(head[1]!) ?? {});
+    if (!result.success) {
+      const fields = result.error.issues.map((issue) => {
+        const missing = issue.code === "invalid_type" && issue.input === undefined;
+        return `${issue.path.join(".") || "kop"}: ${missing ? "ontbreekt" : issue.message}`;
+      });
+      throw new Error(`de kop klopt niet. ${fields.join("; ")}`);
+    }
+    const body = source.slice(head[0].length);
+    return {
+      kind,
+      slug,
+      meta: result.data,
+      parts: splitParts(body),
+      readingMinutes: readingMinutes(body),
+    } as CompiledContent;
+  } catch (error) {
+    throw new Error(`${file}: ${(error as Error).message}`, { cause: error });
+  }
+}

@@ -9,6 +9,7 @@ import { Timeline } from "~/site/blocks/Timeline";
 import { AppExample } from "~/site/examples/AppExample";
 import { PrimaryCta } from "~/site/frame/PrimaryCta";
 import { SiteFrame } from "~/site/frame/SiteFrame";
+import { ArticleCatalog } from "./ArticleCatalog";
 
 const tag = "rounded-sm bg-interactive-subtle px-2 py-[3px] text-[12px] font-semibold text-interactive";
 const bar = "h-2 flex-1 rounded-full bg-border-default";
@@ -97,6 +98,7 @@ export default function SiteCatalogPage() {
       </Section>
 
       <Section layout="statement" title="Een zin met een bedrag" lead="Een alinea in het midden." actions={<PrimaryCta placement="dev-statement" />} />
+      <ArticleCatalog />
     </SiteFrame>
   );
 }

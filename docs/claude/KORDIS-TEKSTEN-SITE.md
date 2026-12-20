@@ -742,4 +742,26 @@ Tijdens de pilot staan `site.workers.end.title` en `.body` onderaan, daarna de t
 6. **De titels van Voor bedrijven, Voor zzp'ers en Met een eigen ploeg** zijn ons voorstel. Jullie kennen de woorden van de sector beter.
 7. **Het voorbeeld van Home** gebruikt in het eerste feit het woord dat in regel 3 staat. Deze tekst vervangt het.
 
+## 13. Lezen
+
+De kop van een artikel, een bericht en een juridische tekst, de twee aparte blokken in een artikel, de bronnen en de regel voor een verouderd artikel (A17, A22-A23, ARCHITECTUUR 3.26). `site.article.breadcrumb` is alleen voor een schermlezer. De namen van de groepen in Leren en de categorieen van het blog komen bij V.13 en V.14.
+
+| Sleutel | Tekst |
+|---|---|
+| `site.article.readingMinutes_one` | {count} minuut lezen |
+| `site.article.readingMinutes_other` | {count} minuten lezen |
+| `site.article.checked` | Nagekeken op {date} |
+| `site.article.version` | Versie {version} |
+| `site.article.by` | Door {author} |
+| `site.article.effective` | Geldt vanaf {date} |
+| `site.article.breadcrumb` | Kruimelpad |
+| `site.article.learn` | Leren |
+| `site.article.open.title` | Wat niet vaststaat |
+| `site.article.kordis.title` | Zo werkt dit in Kordis |
+| `site.article.sources.title` | Bronnen |
+| `site.article.sources.consulted` | Geraadpleegd op {date} |
+| `site.article.stale.learn` | Dit artikel is langer dan een half jaar geleden nagekeken. We kijken het opnieuw na. |
+| `site.article.stale.post` | Dit bericht is ouder dan een half jaar. De regels kunnen sindsdien zijn veranderd. |
+| `site.article.stale.post.link` | Lees de uitleg in Leren |
+
 *Volgend deel: de teksten van de app.*

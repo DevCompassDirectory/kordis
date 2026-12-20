@@ -1,0 +1,64 @@
+import type { ReactNode } from "react";
+import type { ContentPart } from "~/core/content/types";
+import { useText } from "~/core/i18n/useText";
+import { cx } from "~/core/ui/focus";
+
+/**
+ * Text to read: at most 68 characters a line (DESIGN, Leesbare tekst), with subheadings, lists, quotes,
+ * links and tables that scroll sideways on a phone (A17 8). Only the tokens, no typography package.
+ */
+const prose = cx(
+  "max-w-[68ch] text-[17px] leading-[1.7] text-text-secondary",
+  "[&_p]:my-0 [&_p+p]:mt-4 [&_strong]:font-semibold [&_strong]:text-text-primary",
+  "[&_h2]:mt-11 [&_h2]:mb-3 [&_h2]:text-[26px] [&_h2]:leading-[1.2] [&_h2]:font-[650] [&_h2]:tracking-[-0.015em] [&_h2]:text-text-primary",
+  "[&_h3]:mt-8 [&_h3]:mb-2 [&_h3]:text-[19px] [&_h3]:leading-[1.3] [&_h3]:font-[650] [&_h3]:text-text-primary",
+  "[&>:first-child]:mt-0",
+  "[&_ul]:my-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:mt-1.5 [&_li]:pl-1",
+  "[&_blockquote]:my-5 [&_blockquote]:border-l-2 [&_blockquote]:border-border-strong [&_blockquote]:pl-4 [&_blockquote]:text-text-primary",
+  "[&_code]:rounded-sm [&_code]:bg-surface-sunken [&_code]:px-1 [&_code]:text-[15px]",
+  "[&_hr]:my-8 [&_hr]:border-border-subtle",
+  "[&_[data-table-scroll]]:my-5 [&_[data-table-scroll]]:overflow-x-auto",
+  "[&_table]:w-full [&_table]:min-w-[480px] [&_table]:border-collapse [&_table]:text-[15px]",
+  "[&_th]:border-b [&_th]:border-border-default [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:font-semibold [&_th]:text-text-primary",
+  "[&_td]:border-b [&_td]:border-border-subtle [&_td]:px-3 [&_td]:py-2 [&_td]:align-top",
+);
+
+export function Prose({ children }: { children: ReactNode }) {
+  return (
+    <div data-prose="" className={prose}>
+      {children}
+    </div>
+  );
+}
+
+const asideTitle = { open: "site.article.open.title", kordis: "site.article.kordis.title" } as const;
+
+/**
+ * The body of a built Markdown file. The two separate blocks of A17 3 get a surface of their own and
+ * their heading from the texts, so they stand apart from the explanation. Wat niet vaststaat is sunken,
+ * Zo werkt dit in Kordis has the brand edge.
+ */
+export function ProseParts({ parts }: { parts: ContentPart[] }) {
+  const text = useText();
+  return (
+    <Prose>
+      {parts.map((part, index) =>
+        part.kind === "text" ? (
+          <div key={index} className="[&+*]:mt-4 [&>:first-child]:mt-0" dangerouslySetInnerHTML={{ __html: part.html }} />
+        ) : (
+          <aside
+            key={index}
+            data-aside={part.kind}
+            className={cx(
+              "my-8 rounded-lg px-5 py-5 md:px-6",
+              part.kind === "open" ? "bg-surface-sunken" : "border border-border-default border-l-[3px] border-l-interactive bg-surface-raised",
+            )}
+          >
+            <h2 className="mt-0! mb-2! text-[17px]! leading-[1.4]! font-semibold">{text(asideTitle[part.kind])}</h2>
+            <div className="[&>:first-child]:mt-0" dangerouslySetInnerHTML={{ __html: part.html }} />
+          </aside>
+        ),
+      )}
+    </Prose>
+  );
+}
