@@ -24,6 +24,7 @@ Alles in het project `kordis`, bij Authentication. Zeg in de sessie wat gedaan i
 
 De functies `submit-contact` en die van de nieuwsbrief staan in het project. Zonder deze stappen gaat er geen mail weg; ook de mail om een aanmelding voor de nieuwsbrief te bevestigen niet. Een aanmelding of een vraag komt dan wel binnen in de database (ARCHITECTUUR 3.23).
 
+0. **Nu, om te testen (20-12): je eigen adres als afzender.** In Brevo bij Senders je eigen adres toevoegen en bevestigen, en dat adres als `MAIL_FROM` zetten (punt 6). Mail van een Gmail-adres via Brevo komt vaak in de spam of wordt geweigerd: alleen om te testen, niet voor de pilot. Vervang het door een adres op het eigen domein zodra dat er is. **Gedaan (20-12):** de vier geheimen staan in Supabase en de mail van een uitnodiging komt aan via Brevo, met een afzender op `brevosend.com`. De mails van het inloggen lopen nog via Supabase zelf (de hook staat uit).
 1. **Een domein kiezen en kopen.** Dit kost geld. Mail moet van een eigen domein komen (BOUWPLAN 3). Zeg in de sessie welk domein het wordt.
 2. **Een account bij Brevo maken.** Het gratis plan is genoeg: 300 mails per dag.
 3. **Het domein in Brevo zetten.** Ga naar Senders, Domains and Dedicated IPs, dan Domains, en voeg het domein toe. Brevo geeft DNS-regels (DKIM, SPF en DMARC). Zet die bij de partij waar je het domein koopt. Wacht tot Brevo het domein als geverifieerd toont.
