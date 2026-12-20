@@ -303,6 +303,7 @@ Wat er in 2.1 is veranderd:
 - **`registration_verified_at` blijft leeg tot wij een nummer bij de bron hebben nagekeken.** Bij een Belgisch of Duits nummer dus voorlopig altijd.
 - **`trade_register_number`** is het nummer in het Handelsregister. Een Duitse eenmanszaak staat daar vaak niet in, dus het is nooit verplicht.
 - **De eigenaar wijzigt het land en het nummer niet rechtstreeks.** Dat loopt via `update-registration` (hoofdstuk 12), die het soort nummer bij het land zet en de controle opnieuw start.
+- **Vanaf stap 0.9 (migratie 0017)** staan er ook `trade_name`, `business_email`, `business_phone`, `signer_name` en `signer_title`, die de eigenaar zelf wijzigt, en `registration_checked_at`, de laatste controle bij de bron, een keer per dag. De functies `registration_update`, `registration_check_start`, `registration_check_cancel` en `registration_verified` zijn alleen voor de service role (ARCHITECTUUR 3.43).
 - **Het dossier zegt bij een buitenlandse partij dat het kader Nederlands is.** `lock-dossier` neemt het land van beide partijen op in de snapshot (6.3).
 
 **Een bedrijf heeft een eigenaar.** In 2.0 stond dat nergens afgedwongen: een eigenaar kon een collega ook eigenaar maken. De index `org_members_one_owner` staat er nu een toe. Overdragen is een handeling, in een functie:

@@ -721,6 +721,48 @@ set role anon;
 select test.ok('N25 een bezoeker annuleert niets', test.throws($$select cancel_email_change()$$));
 reset role;
 reset role;
+-- 0017: the organization (H2).
+select test.as('O');
+set role authenticated;
+select test.ok('N26 de eigenaar wijzigt naam, handelsnaam, contact en wie tekent zelf',
+  test.affected($$update organizations set trade_name = 'A Licht', business_email = 'info@a.nl', signer_name = 'Olga', signer_title = 'Directeur' where id = test.id('A')$$) = 1);
+select test.ok('N27 de eigenaar wijzigt het land, het nummer en de controle niet zelf',
+  test.throws($$update organizations set country_code = 'BE' where id = test.id('A')$$)
+  and test.throws($$update organizations set registration_number = '87654321' where id = test.id('A')$$)
+  and test.throws($$update organizations set registration_verified_at = now() where id = test.id('A')$$)
+  and test.throws($$update organizations set registration_checked_at = null where id = test.id('A')$$));
+select test.ok('N28 een ingelogde gebruiker roept de functies van het nummer niet aan',
+  test.throws($$select registration_update(test.id('O'), test.id('A'), 'BE', 'kbo', '0123456789', null, null)$$)
+  and test.throws($$select registration_verified(test.id('A'), '12345678')$$));
+reset role;
+select test.as('P');
+set role authenticated;
+select test.ok('N29 een planner wijzigt de gegevens van de onderneming niet',
+  test.affected($$update organizations set trade_name = 'Planner' where id = test.id('A')$$) = 0);
+reset role;
+select test.ok('N30 een planner kan het land niet wijzigen via de functie',
+  registration_update(test.id('P'), test.id('A'), 'BE', 'kbo', '0123456789', null, null) = 'not_found');
+select test.ok('N31 het soort nummer moet bij het land passen',
+  registration_update(test.id('O'), test.id('A'), 'BE', 'kvk', '0123456789', null, null) = 'invalid_input');
+update organizations set registration_verified_at = now(), registration_checked_at = now() where id = test.id('A');
+create temp table update_be as select registration_update(test.id('O'), test.id('A'), 'BE', 'kbo', '0123456789', null, null) as code;
+select test.ok('N32 een nieuw land met zijn nummer, en de controle begint opnieuw',
+  (select code from update_be) = 'ok'
+  and (select country_code = 'BE' and registration_kind = 'kbo' and registration_verified_at is null and registration_checked_at is null
+         from organizations where id = test.id('A')));
+select test.ok('N33 een buitenlands nummer wordt niet gecontroleerd',
+  (select code from registration_check_start(test.id('O'), test.id('A'))) = 'foreign');
+select registration_update(test.id('O'), test.id('A'), 'NL', 'kvk', '12345678', null, null);
+create temp table check_one as select * from registration_check_start(test.id('O'), test.id('A'));
+create temp table check_two as select * from registration_check_start(test.id('O'), test.id('A'));
+select test.ok('N34 controleren kan een keer per dag',
+  (select code = 'ok' and number = '12345678' from check_one) and (select code from check_two) = 'daily');
+create temp table verified_wrong as select registration_verified(test.id('A'), '99999999') as at;
+create temp table verified_right as select registration_verified(test.id('A'), '12345678') as at;
+select test.ok('N35 gecontroleerd geldt alleen voor het nummer dat werd nagekeken',
+  (select at is null from verified_wrong) and (select at is not null from verified_right)
+  and (select registration_verified_at is not null from organizations where id = test.id('A')));
+reset role;
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

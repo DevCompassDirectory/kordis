@@ -2556,6 +2556,8 @@ export type Database = {
       organizations: {
         Row: {
           address_line: string | null
+          business_email: string | null
+          business_phone: string | null
           can_host_projects: boolean
           can_supply_crew: boolean
           city: string | null
@@ -2568,10 +2570,14 @@ export type Database = {
           lending_status: string
           name: string
           postal_code: string | null
+          registration_checked_at: string | null
           registration_kind: string
           registration_number: string | null
           registration_verified_at: string | null
           sector_key: string
+          signer_name: string | null
+          signer_title: string | null
+          trade_name: string | null
           trade_register_number: string | null
           updated_at: string
           vat_number: string | null
@@ -2579,6 +2585,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           address_line?: string | null
+          business_email?: string | null
+          business_phone?: string | null
           can_host_projects?: boolean
           can_supply_crew?: boolean
           city?: string | null
@@ -2591,16 +2599,22 @@ export type Database = {
           lending_status?: string
           name: string
           postal_code?: string | null
+          registration_checked_at?: string | null
           registration_kind?: string
           registration_number?: string | null
           registration_verified_at?: string | null
           sector_key?: string
+          signer_name?: string | null
+          signer_title?: string | null
+          trade_name?: string | null
           trade_register_number?: string | null
           updated_at?: string
           vat_number?: string | null
         }
         Update: {
           address_line?: string | null
+          business_email?: string | null
+          business_phone?: string | null
           can_host_projects?: boolean
           can_supply_crew?: boolean
           city?: string | null
@@ -2613,10 +2627,14 @@ export type Database = {
           lending_status?: string
           name?: string
           postal_code?: string | null
+          registration_checked_at?: string | null
           registration_kind?: string
           registration_number?: string | null
           registration_verified_at?: string | null
           sector_key?: string
+          signer_name?: string | null
+          signer_title?: string | null
+          trade_name?: string | null
           trade_register_number?: string | null
           updated_at?: string
           vat_number?: string | null
@@ -3976,6 +3994,8 @@ export type Database = {
       org_cards: {
         Row: {
           address_line: string | null
+          business_email: string | null
+          business_phone: string | null
           city: string | null
           country_code: string | null
           id: string | null
@@ -3987,12 +4007,17 @@ export type Database = {
           registration_kind: string | null
           registration_number: string | null
           registration_verified_at: string | null
+          signer_name: string | null
+          signer_title: string | null
+          trade_name: string | null
           trade_register_number: string | null
           vat_number: string | null
         }
         ComputedFields: never
         Insert: {
           address_line?: string | null
+          business_email?: string | null
+          business_phone?: string | null
           city?: string | null
           country_code?: string | null
           id?: string | null
@@ -4004,11 +4029,16 @@ export type Database = {
           registration_kind?: string | null
           registration_number?: string | null
           registration_verified_at?: string | null
+          signer_name?: string | null
+          signer_title?: string | null
+          trade_name?: string | null
           trade_register_number?: string | null
           vat_number?: string | null
         }
         Update: {
           address_line?: string | null
+          business_email?: string | null
+          business_phone?: string | null
           city?: string | null
           country_code?: string | null
           id?: string | null
@@ -4020,6 +4050,9 @@ export type Database = {
           registration_kind?: string | null
           registration_number?: string | null
           registration_verified_at?: string | null
+          signer_name?: string | null
+          signer_title?: string | null
+          trade_name?: string | null
           trade_register_number?: string | null
           vat_number?: string | null
         }
@@ -4247,6 +4280,10 @@ export type Database = {
         Returns: Record<string, unknown>
       }
       invite_view: { Args: { p_token_hash: string }; Returns: Json }
+      is_active_owner: {
+        Args: { p_actor: string; p_org: string }
+        Returns: boolean
+      }
       is_connection_worker: {
         Args: { target_connection: string }
         Returns: boolean
@@ -4373,6 +4410,27 @@ export type Database = {
           p_versions: Json
         }
         Returns: Record<string, unknown>
+      }
+      registration_check_cancel: { Args: { p_org: string }; Returns: undefined }
+      registration_check_start: {
+        Args: { p_actor: string; p_org: string }
+        Returns: Record<string, unknown>
+      }
+      registration_update: {
+        Args: {
+          p_actor: string
+          p_country: string
+          p_kind: string
+          p_number: string
+          p_org: string
+          p_trade_register: string
+          p_vat: string
+        }
+        Returns: string
+      }
+      registration_verified: {
+        Args: { p_number: string; p_org: string }
+        Returns: string
       }
       request_new_invite: { Args: { p_token_hash: string }; Returns: Json }
       reschedule_project_role: {

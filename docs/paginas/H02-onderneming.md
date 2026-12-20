@@ -51,7 +51,7 @@ De gegevens van de onderneming, zoals ze in documenten en bij anderen verschijne
 
 ## 9. Open punten
 
-1. **Mag een planner de gegevens van de onderneming lezen?** Nu alleen de eigenaar. Voorstel: lezen ja, wijzigen nee. Een planner moet kunnen zien welk adres er op een document komt.
+1. **Mag een planner de gegevens van de onderneming lezen?** Nu alleen de eigenaar, zo gebouwd bij 0.9 (ARCHITECTUUR 3.43). Voorstel: lezen ja, wijzigen nee. Een planner moet kunnen zien welk adres er op een document komt.
 
 ## Klaar wanneer
 

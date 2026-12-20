@@ -7,11 +7,12 @@ import { type CreatedUser, type Deps, handle, MAX_REGISTER_PER_HOUR, type Regist
 const ORIGIN = "https://kordis-iota.vercel.app";
 const INVITE = "uitnodiging-voor-de-wit-0123456789";
 
-function setup(options: { taken?: string[]; create?: CreatedUser; registerCode?: string; registerThrows?: boolean; mode?: Deps["mode"] } = {}) {
+function setup(options: { taken?: string[]; create?: CreatedUser; registerCode?: string; registerThrows?: boolean; checkThrows?: boolean; mode?: Deps["mode"] } = {}) {
   const mails: Mail[] = [];
   const registered: RegisterArgs[] = [];
   const deleted: string[] = [];
   const created: string[] = [];
+  const checked: string[] = [];
   const counts = new Map<string, number>();
   let inviteHash = "";
   void tokenHash(INVITE).then((hash) => (inviteHash = hash));
@@ -39,11 +40,15 @@ function setup(options: { taken?: string[]; create?: CreatedUser; registerCode?:
       mails.push(mail);
       return { sent: true };
     },
+    checkNumber: async (actor, orgId) => {
+      checked.push(`${actor}:${orgId}`);
+      if (options.checkThrows) throw new Error("kvk");
+    },
     origins: [ORIGIN],
     mode: options.mode ?? "invite_only",
     now: () => new Date("2026-12-20T10:00:00Z"),
   };
-  return { deps, mails, registered, deleted, created };
+  return { deps, mails, registered, deleted, created, checked };
 }
 
 const company = (extra: Record<string, unknown> = {}) => ({
@@ -89,6 +94,15 @@ describe("register-account", () => {
     expect(registered[0]!.inviteHash).toBe(await tokenHash(INVITE));
     expect(mails[0]).toMatchObject({ kind: "auth.confirm", to: "mark@dewit.nl" });
     expect(mails[0]!.html).toContain(`${ORIGIN}/e-mail-bevestigen?token_hash=pkce_hash_0123456789`);
+  });
+
+  it("checks a Dutch number at the KvK right after registering; a failing check changes nothing", async () => {
+    const nl = setup({ checkThrows: true });
+    expect((await answer(await handle(await call(company()), nl.deps))).status).toBe(200);
+    expect(nl.checked).toEqual(["user-1:org-1"]);
+    const be = setup();
+    await handle(await call(company({ country: "BE", registrationNumber: "0123456789" })), be.deps);
+    expect(be.checked).toEqual([]);
   });
 
   it("lets the country decide which number counts", async () => {

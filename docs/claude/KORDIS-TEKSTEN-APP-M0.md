@@ -436,6 +436,7 @@ De geldigheid van een uur is ons voorstel en moet gelijk zijn aan de instelling 
 | `settings.org.tradeName` | Handelsnaam |
 | `settings.org.tradeName.hint` | Alleen als die anders is dan de naam. |
 | `settings.org.name.note` | Getekende documenten en vastgelegde dossiers houden de oude naam. |
+| `settings.org.saved` | De gegevens zijn opgeslagen. Ze gelden voor nieuwe documenten. |
 | `settings.org.verified` | Gecontroleerd op {date} |
 | `settings.org.unverified` | Nog niet gecontroleerd |
 | `settings.org.verify` | Controleren bij de KvK |
@@ -443,13 +444,22 @@ De geldigheid van een uur is ons voorstel en moet gelijk zijn aan de instelling 
 | `settings.org.verify.unavailable` | De KvK is nu niet bereikbaar. Je kunt gewoon verder, we proberen het later opnieuw. |
 | `settings.org.verify.daily` | Controleren kan een keer per dag. |
 | `settings.org.verify.adopt` | Neem de naam en het adres over zoals ze bij de KvK staan |
+| `settings.org.verify.found` | Bij de KvK staat: {name}, {address}. |
 | `settings.org.country.change` | Land of nummer wijzigen |
 | `settings.org.country.note` | Na het wijzigen begint de controle opnieuw. |
+| `settings.org.foreign` | Een nummer uit dit land controleren we nog niet. |
 | `settings.org.vat` | Btw-nummer |
 | `settings.org.address` | Adres |
+| `settings.org.addressLine` | Straat en huisnummer |
+| `settings.org.postalCode` | Postcode |
+| `settings.org.city` | Plaats |
 | `settings.org.contact` | Contact voor zaken |
+| `settings.org.contact.email` | E-mailadres voor zaken |
+| `settings.org.contact.phone` | Telefoonnummer voor zaken |
 | `settings.org.signer` | Wie tekent namens de onderneming |
 | `settings.org.signer.hint` | Deze naam en functie komen onder documenten. |
+| `settings.org.signer.name` | Naam |
+| `settings.org.signer.title` | Functie |
 | `settings.org.insurance.worker` | Je verzekeringen staan in je paspoort. |
 | `settings.org.card` | Zo zien anderen je onderneming |
 | `settings.org.readonly` | Alleen de eigenaar kan dit wijzigen. |

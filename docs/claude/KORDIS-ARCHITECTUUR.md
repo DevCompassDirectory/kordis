@@ -411,7 +411,7 @@ Geen van deze punten is een keuze over de bouw. Het zijn handelingen, met de sta
 | Een account bij een maildienst, en de instellingen van het domein voor mail | V.9 |
 | Kordis als handelsnaam bij de KvK | voor de site live gaat |
 | Het bedrag van het rechtsvermoeden nakijken in de Staatscourant | voor de site live gaat |
-| De aanvraag van de koppeling met de KvK | 0.9. Zonder: het nummer zonder controle |
+| De aanvraag van de koppeling met de KvK | 0.9 gebouwd: zonder `KVK_API_KEY` het nummer zonder controle (3.43, ACTIES-PASCAL 2a) |
 | Het betaalde plan van Supabase | voor de pilot. Voor zover wij weten heeft het gratis plan geen dagelijkse reservekopie en gaat een project op het gratis plan na een tijd zonder gebruik op pauze. Kijk dat na bij het aanmaken |
 
 Voor de host en de maildienst doen we bij de stap een voorstel met een naam. Pascal maakt alleen het account.
@@ -809,3 +809,17 @@ Besloten door Pascal op 20-12: pagina's van dezelfde soort zien er hetzelfde uit
 | Uitloggen | Hier, of op alle apparaten (`scope: global`). Daarna vergeet de browser de onderneming en alles wat is opgehaald, en ga je naar Inloggen |
 | Het menu | `modules/settings/settingsNav.ts` met wie wat ziet uit H1 3, als tabs onder de titel (`PageTabs`). Een onderdeel staat er pas als de pagina gebouwd is. Instellingen staat nu in de rail |
 | Teksten | Van Instellingen per deel geladen (`core/i18n/settings.ts`). `check-build` kijkt dat ze niet in de site zitten. Nieuw: `common.saved`, `settings.account.language.nl`, `settings.account.password.wrong`, `settings.account.email.taken`, `settings.account.email.done`, `settings.account.phone.invalid` |
+
+### 3.43 Bij stap 0.9
+
+| Onderwerp | Besluit |
+|---|---|
+| Nieuwe kolommen | Migratie 0017: `trade_name`, `business_email`, `business_phone`, `signer_name`, `signer_title` in `organizations`, die de eigenaar zelf wijzigt, en `registration_checked_at`, die alleen een functie zet. `org_cards` toont de vijf nieuwe erbij. `legal_name` blijft voor de naam zoals die bij de KvK staat |
+| Wie de pagina ziet | Alleen de eigenaar (H1 3, H2 5): de route zit in `app/guards/OwnerLayout` met `RequireRole` op `org.edit`, de anderen zien I2. Het open punt over een planner die leest blijft staan (H2 9) |
+| Het land en het nummer | Alleen via `update-registration`: `checkRegistration` uit `_shared/registration.ts`, dezelfde regels als C3, en dan `registration_update`. Die kijkt na dat de aanroeper actief eigenaar is, zet het soort nummer bij het land en maakt de controle leeg. Een nummer dat niet bij het land past, weigert de tabel en daarmee de functie |
+| De controle bij de KvK | `verify-registration` en `_shared/registrationCheck.ts`: alleen de eigenaar, alleen een Nederlands nummer, een keer per dag per onderneming (`registration_check_start`). De KvK niet bereikbaar telt niet als de controle van die dag. Gevonden: `registration_verified` zet de datum, alleen als het nummer nog hetzelfde is, en de pagina biedt aan de naam en het adres over te nemen; Opslaan bewaart ze. Niet gevonden of niet bereikbaar: de pagina zegt welke van de twee en blokkeert niets |
+| De koppeling | `_shared/kvk.ts`: de Basisprofiel API van de KvK, met het bezoekadres van de hoofdvestiging. Zonder het geheim `KVK_API_KEY` is het antwoord "niet bereikbaar" en wordt de KvK niet gevraagd. `KVK_API_URL` alleen voor de testomgeving van de KvK. De aanvraag kost geld en ligt bij Pascal (ACTIES-PASCAL 2a) |
+| Na het registreren | `register-account` start dezelfde controle direct na het maken, bij een Nederlands nummer. Een fout heeft geen gevolg voor het account |
+| Opslaan | Een formulier, een knop. Gelukt geeft een bevestiging onderin (`settings.org.saved`), ook na Land of nummer wijzigen. Na een nieuwe naam of handelsnaam staat erbij dat getekende documenten en vastgelegde dossiers de oude naam houden. Een leeg e-mailadres of telefoonnummer wordt niets |
+| Wat nog niet | De sector staat er niet zolang er een is. Verzekeringen voor een bedrijf komen in M1; een zzp'er ziet de verwijzing naar zijn paspoort |
+| Teksten | Nieuw: `settings.org.addressLine`, `settings.org.postalCode`, `settings.org.city`, `settings.org.contact.email`, `settings.org.contact.phone`, `settings.org.signer.name`, `settings.org.signer.title`, `settings.org.verify.found`, `settings.org.foreign`, `settings.org.saved`. De labels van het land en de nummers komen uit Registreren (`auth.register.*`). Een kop staat er niet als het veld eronder dezelfde naam heeft |

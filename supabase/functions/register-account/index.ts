@@ -1,10 +1,13 @@
 // The entry of register-account in Deno. Secrets at Supabase: MAIL_API_KEY, MAIL_FROM, SITE_ORIGINS, and
-// REGISTRATION_MODE (invite_only or open; without it, invite_only). SUPABASE_URL and
+// REGISTRATION_MODE (invite_only or open; without it, invite_only), KVK_API_KEY for the check of a
+// Dutch number right after registering. SUPABASE_URL and
 // SUPABASE_SERVICE_ROLE_KEY are given to every function by Supabase itself. Deployed with --no-verify-jwt:
 // whoever registers has no session yet.
 import { createDb, rateLimitHit } from "../_shared/db.ts";
 import { allowedOrigins } from "../_shared/http.ts";
+import { kvkLookup, kvkProductionBase } from "../_shared/kvk.ts";
 import { brevoSender, loggedSender } from "../_shared/mail/send.ts";
+import { type CheckStart, checkCompany } from "../_shared/registrationCheck.ts";
 import { type CreatedUser, defaultMode, handle, type RegistrationMode } from "./handle.ts";
 
 const url = Deno.env.get("SUPABASE_URL") ?? "";
@@ -66,6 +69,20 @@ Deno.serve((request) =>
     },
     deleteUser,
     send: loggedSender(brevoSender(Deno.env.get("MAIL_API_KEY"), Deno.env.get("MAIL_FROM")), db),
+    checkNumber: (actor, orgId) =>
+      checkCompany(
+        {
+          start: async (a, o) =>
+            first(await db.rpc<CheckStart | CheckStart[]>("registration_check_start", { p_actor: a, p_org: o })) ?? { code: "unavailable", number: null },
+          cancel: async (o) => {
+            await db.rpc("registration_check_cancel", { p_org: o });
+          },
+          verified: async (o, number) => (await db.rpc<string | null>("registration_verified", { p_org: o, p_number: number })) ?? null,
+          lookup: kvkLookup(Deno.env.get("KVK_API_KEY"), Deno.env.get("KVK_API_URL") || kvkProductionBase),
+        },
+        actor,
+        orgId,
+      ),
     origins: allowedOrigins(Deno.env.get("SITE_ORIGINS")),
     mode,
     now: () => new Date(),

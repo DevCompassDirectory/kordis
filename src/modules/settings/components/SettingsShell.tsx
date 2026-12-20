@@ -44,15 +44,17 @@ export function SettingsSection({
   headingId,
   children,
 }: {
-  title: string;
+  title?: string;
   headingId?: string;
   children: ReactNode;
 }) {
   return (
     <section className="flex flex-col gap-4 border-b border-border-subtle py-6 first:pt-0 last:border-b-0">
-      <h2 id={headingId} className="m-0 text-[16px] leading-6 font-semibold">
-        {title}
-      </h2>
+      {title && (
+        <h2 id={headingId} className="m-0 text-[16px] leading-6 font-semibold">
+          {title}
+        </h2>
+      )}
       {children}
     </section>
   );

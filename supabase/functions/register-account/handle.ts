@@ -50,6 +50,8 @@ export interface Deps {
   register: (args: RegisterArgs) => Promise<{ code: string; org_id: string | null }>;
   deleteUser: (id: string) => Promise<void>;
   send: SendMail;
+  /** The check of a Dutch number at the KvK, right after registering (DATABASE 12). Failing changes nothing. */
+  checkNumber?: (actor: string, orgId: string) => Promise<unknown>;
   origins: string[];
   mode: RegistrationMode;
   now: () => Date;
@@ -197,6 +199,7 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
     }
 
     await deps.send(confirmMail(site, form.email, user.tokenHash, user.id));
+    if (numbers.kind === "kvk" && result.org_id && deps.checkNumber) await deps.checkNumber(user.id, result.org_id).catch(() => undefined);
     return ok({}, headers);
   } catch {
     return fail({ code: "unavailable" }, headers);
