@@ -3,6 +3,7 @@
 import { type ReactNode, useState } from "react";
 import { AppPrimitivesCatalog } from "./AppPrimitivesCatalog";
 import { AppShellCatalog } from "./AppShellCatalog";
+import { LinkPageCatalog } from "./LinkPageCatalog";
 import { PatternCatalog } from "./PatternCatalog";
 import {
   Avatar,
@@ -173,6 +174,7 @@ export default function UiCatalogPage() {
       <AppPrimitivesCatalog />
 
       <AppShellCatalog />
+      <LinkPageCatalog />
 
       <PatternCatalog />
     </main>

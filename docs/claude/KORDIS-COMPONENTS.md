@@ -762,6 +762,8 @@ De balk onderaan op een telefoon (`StickyActionBar`) plaatst een pagina nooit ze
 
 ### 5.3 De linkpagina
 
+Gebouwd bij 0.7 (ARCHITECTUUR 3.41): `core/layout/LinkPageFrame`, en in `core/patterns/link` `LinkPage` met de standen als type `LinkPageState` en `InlineAccountStep`. De namen in het type hieronder zijn het ontwerp; de code gebruikt `open` voor `ok` en `otherAccount` voor `other_account`, en heeft ook `loading` en `failed`.
+
 ```ts
 type LinkState =
   | { kind: 'ok' }

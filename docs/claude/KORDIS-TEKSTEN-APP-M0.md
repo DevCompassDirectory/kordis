@@ -155,6 +155,14 @@ De minimale lengte van twaalf tekens is ons voorstel. Hij moet gelijk zijn aan d
 | `common.role.project_lead` | Projectleider | Zijn eigen projecten voorbereiden tot en met de uitkomst. Vastleggen doet een planner of de eigenaar. |
 | `common.role.employee` | Medewerker | Zijn eigen agenda en wat hij moet tekenen. |
 
+Wat een rol kan, als eigen tekst voor D1 (ARCHITECTUUR 3.41):
+
+| Sleutel | Tekst |
+|---|---|
+| `common.role.planner.can` | Projecten maken, mensen inhuren, dossiers afronden en vastleggen. |
+| `common.role.project_lead.can` | Zijn eigen projecten voorbereiden tot en met de uitkomst. Vastleggen doet een planner of de eigenaar. |
+| `common.role.employee.can` | Zijn eigen agenda en wat hij moet tekenen. |
+
 ### Wat er wordt vastgelegd (`common.records`)
 
 | Sleutel | Tekst |
@@ -352,6 +360,7 @@ De geldigheid van een uur is ons voorstel en moet gelijk zijn aan de instelling 
 | `invite.member.declined` | De uitnodiging is ingetrokken. {inviter} krijgt een bericht. |
 | `invite.member.secondOrg` | Je hebt al een account. Na het accepteren werk je voor twee ondernemingen en kies je in Kordis voor welke. |
 | `invite.member.ownBusiness` | Je eigen paspoort en je eigen klussen blijven van jou. {orgName} ziet ze niet. |
+| `invite.member.usedWhat` | de uitnodiging geaccepteerd |
 
 ### Voor een pilotbedrijf
 
@@ -362,6 +371,7 @@ De geldigheid van een uur is ons voorstel en moet gelijk zijn aan de instelling 
 | `invite.pilot.2` | Het kost in die tijd niets. |
 | `invite.pilot.3` | Je vertelt ons wat werkt en wat niet. |
 | `invite.pilot.submit` | Maak je account |
+| `invite.pilot.usedWhat` | je account gemaakt |
 
 ---
 

@@ -47,7 +47,8 @@ export function readRemembered(): string | null {
     return null;
   }
 }
-function writeRemembered(orgId: string | null) {
+/** Remember the company to work for, such as the one just joined from an invitation (D1). */
+export function writeRemembered(orgId: string | null) {
   try {
     if (orgId) window.localStorage.setItem(storageKey, orgId);
     else window.localStorage.removeItem(storageKey);

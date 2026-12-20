@@ -139,9 +139,32 @@
       "subject": "Je hebt al een account",
       "body": "Iemand probeerde een account te maken met dit e-mailadres. Je hebt er al een. Was jij het, log dan in. Was jij het niet, dan hoef je niets te doen.",
       "button": "Inloggen"
+    },
+    "invite.pilot": {
+      "subject": "Welkom bij de pilot van Kordis",
+      "body": "Je bent uitgenodigd om mee te doen aan de pilot. Je gebruikt Kordis tot oktober 2027 voor je echte klussen, en het kost in die tijd niets.",
+      "button": "Maak je account"
+    },
+    "invite.member": {
+      "subject": "{inviter} nodigt je uit bij {orgName}",
+      "body": "{inviter} wil dat je meewerkt in Kordis, als {role}.",
+      "button": "Uitnodiging bekijken"
+    },
+    "member.declined": {
+      "subject": "{email} heeft je uitnodiging niet geaccepteerd",
+      "body": "De uitnodiging is ingetrokken.",
+      "button": "Naar Team en rollen"
+    },
+    "link.requested": {
+      "subject": "{name} vraagt een nieuwe link",
+      "body": "De link die je stuurde is verlopen. {name} vraagt om een nieuwe.",
+      "button": "Opnieuw versturen"
     }
   },
   "shared": {
-    "site.contact.term": "vijf werkdagen"
+    "site.contact.term": "vijf werkdagen",
+    "common.role.planner": "Planner",
+    "common.role.project_lead": "Projectleider",
+    "common.role.employee": "Medewerker"
   }
 }

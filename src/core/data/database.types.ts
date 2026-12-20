@@ -4055,6 +4055,15 @@ export type Database = {
       }
     }
     Functions: {
+      accept_org_invite: {
+        Args: {
+          p_first_name: string
+          p_last_name: string
+          p_token_hash: string
+          p_user_id: string
+        }
+        Returns: Record<string, unknown>
+      }
       account_email_taken: { Args: { p_email: string }; Returns: boolean }
       add_project_role: {
         Args: {
@@ -4154,6 +4163,20 @@ export type Database = {
       }
       connected_worker: { Args: { target_profile: string }; Returns: boolean }
       connected_worker_org: { Args: { target_org: string }; Returns: boolean }
+      create_org_invite: {
+        Args: {
+          p_actor: string
+          p_email: string
+          p_org: string
+          p_role: Database["public"]["Enums"]["org_role"]
+          p_token_hash: string
+        }
+        Returns: Record<string, unknown>
+      }
+      create_pilot_invite: {
+        Args: { p_email: string; p_token_hash: string }
+        Returns: Record<string, unknown>
+      }
       create_project: {
         Args: {
           auto_created?: boolean
@@ -4170,6 +4193,7 @@ export type Database = {
         Returns: string
       }
       current_profile_id: { Args: Record<PropertyKey, never>; Returns: string }
+      decline_org_invite: { Args: { p_token_hash: string }; Returns: Json }
       default_response_deadline: {
         Args: { job_starts: string }
         Returns: string
@@ -4214,6 +4238,11 @@ export type Database = {
         Args: { answered_on?: string; target_recipient: string }
         Returns: string
       }
+      invite_token: {
+        Args: { p_token_hash: string }
+        Returns: Record<string, unknown>
+      }
+      invite_view: { Args: { p_token_hash: string }; Returns: Json }
       is_connection_worker: {
         Args: { target_connection: string }
         Returns: boolean
@@ -4341,6 +4370,7 @@ export type Database = {
         }
         Returns: Record<string, unknown>
       }
+      request_new_invite: { Args: { p_token_hash: string }; Returns: Json }
       reschedule_project_role: {
         Args: {
           country?: string

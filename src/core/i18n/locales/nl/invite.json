@@ -1,0 +1,16 @@
+{
+  "member.title": "{inviter} nodigt je uit bij {orgName}",
+  "member.role": "Je wordt {role}.",
+  "member.accept": "Accepteren",
+  "member.decline": "Dit is niet voor mij",
+  "member.declined": "De uitnodiging is ingetrokken. {inviter} krijgt een bericht.",
+  "member.secondOrg": "Je hebt al een account. Na het accepteren werk je voor twee ondernemingen en kies je in Kordis voor welke.",
+  "member.ownBusiness": "Je eigen paspoort en je eigen klussen blijven van jou. {orgName} ziet ze niet.",
+  "member.usedWhat": "de uitnodiging geaccepteerd",
+  "pilot.title": "Welkom bij de pilot van Kordis",
+  "pilot.1": "Je gebruikt Kordis voor je echte klussen, tot oktober 2027.",
+  "pilot.2": "Het kost in die tijd niets.",
+  "pilot.3": "Je vertelt ons wat werkt en wat niet.",
+  "pilot.submit": "Maak je account",
+  "pilot.usedWhat": "je account gemaakt"
+}

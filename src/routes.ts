@@ -28,6 +28,7 @@ export default [
   ),
   route(routePath("linkNewsletterConfirm"), "site/pages/NewsletterConfirmPage.tsx"),
   route(routePath("linkNewsletterUnsubscribe"), "site/pages/NewsletterUnsubscribePage.tsx"),
+  route(routePath("linkInvite"), "modules/links/pages/InvitePage.tsx"),
   layout("site/frame/SiteLayout.tsx", [
     route(routePath("login"), "modules/auth/pages/LoginPage.tsx"),
     route(routePath("forgotPassword"), "modules/auth/pages/ForgotPasswordPage.tsx"),

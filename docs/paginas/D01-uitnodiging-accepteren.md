@@ -65,7 +65,7 @@ De standen uit het patroon, en:
 
 ## 9. Besloten op 19-12
 
-1. **Een route voor twee doelen.** De uitnodiging voor een pilotbedrijf ligt op dezelfde route als die voor een collega. Een pilotbedrijf bevestigt daarna wel zijn e-mailadres (C4).
+1. **Een route voor twee doelen.** De uitnodiging voor een pilotbedrijf ligt op dezelfde route als die voor een collega. Een pilotbedrijf bevestigt daarna wel zijn e-mailadres (C4). Gebouwd bij 0.7 (ARCHITECTUUR 3.41).
 
 ## Klaar wanneer
 

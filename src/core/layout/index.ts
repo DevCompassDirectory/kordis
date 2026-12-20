@@ -1,6 +1,8 @@
 export { AppFrame } from "./AppFrame";
 export type { AppFrameProps } from "./AppFrame";
 export { AuthFrame } from "./AuthFrame";
+export { LinkPageFrame } from "./LinkPageFrame";
+export type { LinkPageFrameProps } from "./LinkPageFrame";
 export type { PageAction } from "./PageAction";
 export { PageShell } from "./PageShell";
 export type { PageShellProps } from "./PageShell";

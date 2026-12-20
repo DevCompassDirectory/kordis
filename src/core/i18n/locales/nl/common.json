@@ -75,5 +75,8 @@
   "source": "Bron: {note}, versie {version}, nagekeken op {date}",
   "source.link": "Bekijk de bron",
   "notifications": "Meldingen",
-  "skipToContent": "Naar de inhoud"
+  "skipToContent": "Naar de inhoud",
+  "role.planner.can": "Projecten maken, mensen inhuren, dossiers afronden en vastleggen.",
+  "role.project_lead.can": "Zijn eigen projecten voorbereiden tot en met de uitkomst. Vastleggen doet een planner of de eigenaar.",
+  "role.employee.can": "Zijn eigen agenda en wat hij moet tekenen."
 }

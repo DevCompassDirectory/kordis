@@ -4274,8 +4274,8 @@ Twee regels die uit ervaring komen: **bestanden krijgen nooit de originele besta
 | `invite-pilot` | HTTP | alleen wij | Token `pilot_invite` voor een bedrijf dat wij uitnodigen. Komt de uitnodiging uit een aanmelding, dan gaat die op `invited` (3.8) |
 | `verify-registration` | HTTP, en op de achtergrond na het registreren | eigenaar | Een Nederlands KvK-nummer nakijken en `registration_verified_at` zetten. Lukt de controle even niet, dan blijft het account gewoon werken. Een Belgisch of Duits nummer controleren we bij de start niet |
 | `update-registration` | HTTP | eigenaar | Het land van vestiging en het registratienummer wijzigen: zet `country_code`, `registration_kind` en `registration_number`, en maakt `registration_verified_at` leeg (3.2) |
-| `invite-member` | HTTP | eigenaar | Token `org_invite` aanmaken met rol en e-mailadres, e-mail versturen |
-| `accept-org-invite` | HTTP publiek, token | houder van het token | Profiel en `org_members` aanmaken, token verbruiken |
+| `invite-member` | HTTP | eigenaar | Token `org_invite` aanmaken met rol en e-mailadres, e-mail versturen. Met `create_org_invite` (migratie 0015), die zelf nakijkt dat de aanroeper actief eigenaar is |
+| `accept-org-invite` | HTTP publiek, token | houder van het token | Bekijken, accepteren, afwijzen of een nieuwe link vragen. Accepteren: profiel en `org_members` aanmaken, token verbruiken; zonder account maakt hij eerst een bevestigde gebruiker. Met de databasefuncties van migratie 0015 (`invite_view`, `accept_org_invite`, `decline_org_invite`, `request_new_invite`), alleen voor de service role (ARCHITECTUUR 3.41) |
 | `accept-legal` | HTTP | de persoon zelf, of de eigenaar namens de onderneming | Een rij in `legal_acceptances` bij een nieuwe versie |
 | `export-my-data` | HTTP | de persoon zelf | Een kopie van zijn eigen gegevens (FLOWS KE-14) |
 | `request-account-deletion` | HTTP | de persoon zelf, met zijn wachtwoord | Weigert zolang `deletion_blockers` niet leeg is. Zet `deletion_requested_at` en `deletion_due_at`, veertien dagen later (3.2). Terugdraaien kan met `cancel_account_deletion` |

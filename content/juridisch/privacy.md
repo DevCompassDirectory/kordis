@@ -1,6 +1,6 @@
 ---
 title: Privacyverklaring
-version: pilot 0.4
+version: pilot 0.5
 effectiveFrom: 2026-12-20
 ---
 
@@ -31,6 +31,7 @@ Legt een bedrijf in {{handelsnaam}} iets vast over de mensen die het inhuurt, zo
 | Account | naam, e-mailadres, telefoonnummer, wachtwoord als afdruk | inloggen en je kunnen bereiken | uitvoering van de overeenkomst |
 | Onderneming | naam, adres, registratienummer, btw-nummer | in documenten en bij de ander tonen | uitvoering van de overeenkomst |
 | Akkoorden | welke tekst, welke versie, wanneer, en het adres van je verbinding | laten zien waarmee je akkoord ging | uitvoering van de overeenkomst en gerechtvaardigd belang |
+| Uitnodigingen | het e-mailadres van wie je uitnodigt, de rol, wie uitnodigde en wanneer | iemand toegang geven tot je bedrijf, of tot de pilot | uitvoering van de overeenkomst |
 | Paspoort | certificaten, verzekeringen, de ondernemers-intake, je voorwaarden | delen met wie jij kiest | uitvoering van de overeenkomst |
 | Afspraken en klussen | prijs, voorwaarden, dagen, rollen | de afspraak vastleggen | uitvoering van de overeenkomst |
 | Dossiers | antwoorden, uitkomst, besluiten | in opdracht van het bedrijf | zie de verwerkersovereenkomst |
@@ -52,6 +53,7 @@ Legt een bedrijf in {{handelsnaam}} iets vast over de mensen die het inhuurt, zo
 | Een vraag via Contact of een aanmelding voor de pilot | een jaar |
 | Nieuwsbrief | tot je je afmeldt |
 | Bezoek aan de site | dertien maanden |
+| Uitnodigingen | negentig dagen nadat ze zijn gebruikt, ingetrokken of verlopen |
 | Fouten in de app | negentig dagen |
 | Verstuurde mails | negentig dagen |
 

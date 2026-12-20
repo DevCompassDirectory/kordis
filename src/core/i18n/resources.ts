@@ -1,5 +1,7 @@
 import type appTexts from "./locales/nl/app.json";
 import type authTexts from "./locales/nl/auth.json";
+import type inviteTexts from "./locales/nl/invite.json";
+import type linkTexts from "./locales/nl/link.json";
 import common from "./locales/nl/common.json";
 import dossier from "./locales/nl/dossier.json";
 import question from "./locales/nl/question.json";
@@ -19,6 +21,8 @@ export const resources = { common, dossier, question, site, status, system, term
 export interface LazyResources {
   app: typeof appTexts;
   auth: typeof authTexts;
+  invite: typeof inviteTexts;
+  link: typeof linkTexts;
 }
 
 type Resources = typeof resources & LazyResources;

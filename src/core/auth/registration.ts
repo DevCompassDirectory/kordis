@@ -31,6 +31,11 @@ export function takeInviteFromAddress(): string | null {
   return storage()?.getItem(inviteKey) ?? null;
 }
 
+/** D1 hands a pilot invitation to C3: kept for this tab, never in an address (ARCHITECTUUR 3.41). */
+export function keepInvite(token: string): void {
+  storage()?.setItem(inviteKey, token);
+}
+
 export function forgetInvite(): void {
   storage()?.removeItem(inviteKey);
 }

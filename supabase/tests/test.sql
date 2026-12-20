@@ -272,7 +272,7 @@ select test.svc($$update app_settings set value = '12' where key = 'fast_route_m
 select test.ok('D32 de termijn van de snelle route komt uit de instellingen', fast_route_blockers(test.id('bk1')) = '{}');
 select test.svc($$update app_settings set value = '6' where key = 'fast_route_max_gap_months'$$);
 select test.as('E');
-select test.ok('D33 iedereen leest de instellingen, niemand wijzigt ze', (select count(*) from app_settings) = 15 and test.affected($$update app_settings set value = '1'$$) = 0);
+select test.ok('D33 iedereen leest de instellingen, niemand wijzigt ze', (select count(*) from app_settings) = 16 and test.affected($$update app_settings set value = '1'$$) = 0);
 select test.ok('D34 de reactietermijn is nooit later dan de dag voor de klus', default_response_deadline(current_date + 2) = (current_date + 2)::timestamptz and default_response_deadline(current_date + 60) > now() + interval '4 days' and default_response_deadline(current_date + 60) < now() + interval '6 days');
 
 -- ------------------------------------------------------------------ F. het dossier met twee rollen
@@ -617,6 +617,91 @@ select test.ok('N10 een medewerker leest de naam van de eigenaar van zijn eigen 
   and org_owner_name(test.id('Xorg')) is null);
 reset role; set role anon;
 select test.ok('N11 een bezoeker leest de naam van een eigenaar niet', test.throws($$select org_owner_name('00000000-0000-0000-0000-000000000000')$$));
+reset role;
+-- 0015: invitations (D1). The functions are for the edge functions alone. Each action is its own
+-- statement, so the check after it sees what it changed.
+insert into test.ids values ('NW', gen_random_uuid());
+insert into auth.users (id, email) values (test.id('NW'), 'nieuw@test.nl');
+create table test.r (k text primary key, v jsonb);
+insert into test.r select 'n12a', to_jsonb(create_org_invite(test.id('O'), test.id('A'), ' Nieuw@Test.nl ', 'planner', 'hash-org-1'));
+insert into test.r select 'n12b', to_jsonb(create_org_invite(test.id('P'), test.id('A'), 'ander@test.nl', 'employee', 'hash-org-x1'));
+insert into test.r select 'n12c', to_jsonb(create_org_invite(test.id('O'), test.id('A'), 'ander@test.nl', 'owner', 'hash-org-x2'));
+insert into test.r select 'n12d', to_jsonb(create_org_invite(test.id('O'), test.id('A'), 'e@test.nl', 'employee', 'hash-org-x3'));
+select test.ok('N12 alleen de eigenaar nodigt uit, nooit als eigenaar, en niet wie al lid is',
+  (select v ->> 'code' from test.r where k = 'n12a') = 'ok' and (select v ->> 'code' from test.r where k = 'n12b') = 'not_found'
+  and (select v ->> 'code' from test.r where k = 'n12c') = 'invalid_input' and (select v ->> 'code' from test.r where k = 'n12d') = 'conflict'
+  and (select expires_at::date = current_date + 14 and email = 'nieuw@test.nl' and payload ->> 'role' = 'planner' from access_tokens where token_hash = 'hash-org-1')
+  and (select count(*) from access_tokens where token_hash like 'hash-org-x%') = 0);
+select test.ok('N13 de pagina krijgt de uitnodiging: soort, rol, bedrijf, wie uitnodigt, en of er een account is',
+  (select v ->> 'code' = 'ok' and v ->> 'purpose' = 'org_invite' and v ->> 'role' = 'planner' and v ->> 'email' = 'nieuw@test.nl'
+          and v ->> 'orgName' is not null and v ->> 'inviterName' = (select first_name || ' ' || last_name from profiles where id = test.id('O'))
+          and (v ->> 'hasAccount')::boolean
+     from invite_view('hash-org-1') v));
+insert into access_tokens (purpose, token_hash, email, expires_at) values ('newsletter_confirm', 'hash-nl-x', 'nieuw@test.nl', now() + interval '1 day');
+insert into test.r select 'n14a', invite_view('hash-nl-x');
+insert into test.r select 'n14b', to_jsonb(accept_org_invite('hash-nl-x', test.id('NW'), 'Nieuw', 'Lid'));
+insert into test.r select 'n14c', decline_org_invite('hash-nl-x');
+insert into test.r select 'n14d', to_jsonb(failed_attempts) from access_tokens where token_hash = 'hash-nl-x';
+insert into test.r select 'n14e', invite_view('hash-nl-x');
+insert into test.r select 'n14f', invite_view('hash-nl-x');
+select test.ok('N14 een token voor een ander doel opent niets, telt als poging, en is na vijf pogingen ingetrokken',
+  (select bool_and(v ->> 'code' = 'token_invalid') from test.r where k in ('n14a', 'n14b', 'n14c', 'n14e', 'n14f'))
+  and (select v from test.r where k = 'n14d') = '3'
+  and (select failed_attempts = 5 and revoked_at is not null from access_tokens where token_hash = 'hash-nl-x')
+  and invite_view('onbekend') ->> 'code' = 'token_invalid');
+insert into test.r select 'n15a', to_jsonb(accept_org_invite('hash-org-1', test.id('Z2'), null, null));
+insert into test.r select 'n15b', to_jsonb(accept_org_invite('hash-org-1', test.id('NW'), ' ', null));
+insert into test.r select 'n15c', to_jsonb(accept_org_invite('hash-org-1', test.id('NW'), 'Nieuw', 'Lid'));
+insert into test.r select 'n15d', to_jsonb(accept_org_invite('hash-org-1', test.id('NW'), 'Nieuw', 'Lid'));
+select test.ok('N15 accepteren: alleen het account van de uitnodiging, met een naam, dan lid met de rol en het token verbruikt',
+  (select v ->> 'code' from test.r where k = 'n15a') = 'wrong_account' and (select v ->> 'code' from test.r where k = 'n15b') = 'invalid_input'
+  and (select v ->> 'code' = 'ok' and (v ->> 'member_org')::uuid = test.id('A') from test.r where k = 'n15c')
+  and exists (select 1 from org_members where org_id = test.id('A') and profile_id = test.id('NW') and role = 'planner' and is_active and joined_at is not null)
+  and exists (select 1 from profiles where id = test.id('NW') and email = 'nieuw@test.nl')
+  and (select v ->> 'code' from test.r where k = 'n15d') = 'token_used'
+  and invite_view('hash-org-1') ->> 'usedAt' is not null);
+insert into test.r select 'n16a', to_jsonb(create_org_invite(test.id('O'), test.id('A'), 'twee@test.nl', 'employee', 'hash-org-2a'));
+insert into test.r select 'n16b', to_jsonb(create_org_invite(test.id('O'), test.id('A'), 'twee@test.nl', 'employee', 'hash-org-2b'));
+select test.ok('N16 een nieuwe uitnodiging voor hetzelfde adres trekt de vorige in',
+  invite_view('hash-org-2a') ->> 'code' = 'token_revoked' and invite_view('hash-org-2b') ->> 'code' = 'ok'
+  and not (invite_view('hash-org-2b') ->> 'hasAccount')::boolean);
+insert into test.r select 'n17', decline_org_invite('hash-org-2b');
+select test.ok('N17 Dit is niet voor mij trekt de uitnodiging in en geeft de eigenaar een melding',
+  (select v ->> 'ownerEmail' from test.r where k = 'n17') = 'O@test.nl'
+  and invite_view('hash-org-2b') ->> 'code' = 'token_revoked'
+  and exists (select 1 from notifications where profile_id = test.id('O') and kind = 'member_declined'));
+insert into access_tokens (purpose, token_hash, org_id, email, payload, expires_at, created_by)
+values ('org_invite', 'hash-org-3', test.id('A'), 'drie@test.nl', '{"role":"employee"}', now() - interval '1 day', test.id('O'));
+insert into test.r select 'n18a', request_new_invite('hash-org-3');
+insert into test.r select 'n18b', request_new_invite('hash-org-3');
+insert into test.r select 'n18c', request_new_invite('hash-org-2b');
+select test.ok('N18 een verlopen uitnodiging noemt wie hem stuurde, en een nieuwe link vragen geeft een melding, een keer',
+  invite_view('hash-org-3') ->> 'code' = 'token_expired' and invite_view('hash-org-3') ->> 'inviterName' is not null
+  and (select (v ->> 'sent')::boolean from test.r where k = 'n18a') and not (select (v ->> 'sent')::boolean from test.r where k = 'n18b')
+  and (select v ->> 'code' from test.r where k = 'n18c') = 'token_revoked'
+  and (select count(*) from notifications where kind = 'link_requested') = 1);
+insert into pilot_applications (name, email, party_kind) values ('Pilot Zeven', 'pilot7@test.nl', 'company');
+insert into test.r select 'n19a', to_jsonb(create_pilot_invite(' Pilot7@Test.nl', 'hash-pilot-7'));
+insert into test.r select 'n19b', to_jsonb(accept_org_invite('hash-pilot-7', test.id('NW'), 'Nieuw', 'Lid'));
+select test.ok('N19 een uitnodiging voor de pilot zet de aanmelding op uitgenodigd, en opent geen lidmaatschap',
+  exists (select 1 from pilot_applications where email = 'pilot7@test.nl' and state = 'invited'
+            and invite_token_id = (select (v ->> 'token_id')::uuid from test.r where k = 'n19a'))
+  and invite_view('hash-pilot-7') ->> 'purpose' = 'pilot_invite' and (pilot_invite_check('hash-pilot-7')).code = 'ok'
+  and (select v ->> 'code' from test.r where k = 'n19b') = 'token_invalid');
+insert into access_tokens (purpose, token_hash, org_id, email, payload, expires_at, used_at, created_by)
+values ('org_invite', 'hash-org-oud', test.id('A'), 'oud@test.nl', '{"role":"employee"}', now() - interval '120 days', now() - interval '91 days', test.id('O'));
+select purge_expired();
+select test.ok('N22 de nachtelijke opruiming haalt een uitnodiging negentig dagen na gebruik weg, een jongere niet',
+  not exists (select 1 from access_tokens where token_hash = 'hash-org-oud') and exists (select 1 from access_tokens where token_hash = 'hash-org-1'));
+set role authenticated;
+select test.ok('N20 een ingelogde gebruiker roept de functies van de uitnodigingen niet aan',
+  test.throws($$select invite_view('hash-org-1')$$) and test.throws($$select create_org_invite(gen_random_uuid(), gen_random_uuid(), 'x@x.nl', 'employee', 'h')$$)
+  and test.throws($$select accept_org_invite('hash-org-1', gen_random_uuid(), 'X', 'X')$$) and test.throws($$select decline_org_invite('h')$$)
+  and test.throws($$select request_new_invite('h')$$) and test.throws($$select create_pilot_invite('x@x.nl', 'h')$$));
+reset role; set role anon;
+select test.ok('N21 een bezoeker roept de functies van de uitnodigingen niet aan',
+  test.throws($$select invite_view('hash-org-1')$$) and test.throws($$select accept_org_invite('hash-org-1', gen_random_uuid(), 'X', 'X')$$)
+  and test.throws($$select decline_org_invite('h')$$) and test.throws($$select invite_token('h')$$));
 reset role;
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
