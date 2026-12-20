@@ -32,6 +32,9 @@ export default [
     route(routePath("login"), "modules/auth/pages/LoginPage.tsx"),
     route(routePath("forgotPassword"), "modules/auth/pages/ForgotPasswordPage.tsx"),
     route(routePath("resetPassword"), "modules/auth/pages/ResetPasswordPage.tsx"),
+    route(routePath("register"), "modules/auth/pages/ChooseAccountPage.tsx"),
+    route(routePath("registerForm"), "modules/auth/pages/RegisterPage.tsx"),
+    route(routePath("confirmEmail"), "modules/auth/pages/ConfirmEmailPage.tsx"),
   ]),
   route(routePath("start"), "modules/start/pages/StartPage.tsx"),
   // The files for search engines and readers: routes without a page (ARCHITECTUUR 3.33).

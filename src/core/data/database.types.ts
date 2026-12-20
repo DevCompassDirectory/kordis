@@ -4055,6 +4055,7 @@ export type Database = {
       }
     }
     Functions: {
+      account_email_taken: { Args: { p_email: string }; Returns: boolean }
       add_project_role: {
         Args: {
           country?: string
@@ -4287,6 +4288,10 @@ export type Database = {
         Args: { target_profile: string }
         Returns: boolean
       }
+      pilot_invite_check: {
+        Args: { p_token_hash: string }
+        Returns: Record<string, unknown>
+      }
       prefill_dossier_answers: {
         Args: { target_dossier: string }
         Returns: number
@@ -4314,6 +4319,26 @@ export type Database = {
           p_window: string
         }
         Returns: boolean
+      }
+      register_account: {
+        Args: {
+          p_country: string
+          p_email: string
+          p_first_name: string
+          p_invite_hash: string
+          p_ip: unknown
+          p_kind: Database["public"]["Enums"]["org_kind"]
+          p_last_name: string
+          p_org_name: string
+          p_registration_kind: string
+          p_registration_number: string
+          p_sector: string
+          p_trade_register_number: string
+          p_user_id: string
+          p_vat_number: string
+          p_versions: Json
+        }
+        Returns: Record<string, unknown>
       }
       reschedule_project_role: {
         Args: {

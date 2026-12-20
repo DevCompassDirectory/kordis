@@ -129,6 +129,16 @@
       "subject": "Je wachtwoord is gewijzigd",
       "body": "Het wachtwoord van je account is zojuist gewijzigd. Op andere apparaten ben je uitgelogd. Deed je dit niet zelf, kies dan meteen een nieuw wachtwoord en neem contact met ons op.",
       "button": "Nieuw wachtwoord kiezen"
+    },
+    "auth.confirm": {
+      "subject": "Bevestig je e-mailadres",
+      "body": "Je hebt een account gemaakt bij Kordis. Bevestig je e-mailadres om verder te gaan.",
+      "button": "E-mailadres bevestigen"
+    },
+    "auth.exists": {
+      "subject": "Je hebt al een account",
+      "body": "Iemand probeerde een account te maken met dit e-mailadres. Je hebt er al een. Was jij het, log dan in. Was jij het niet, dan hoef je niets te doen.",
+      "button": "Inloggen"
     }
   },
   "shared": {

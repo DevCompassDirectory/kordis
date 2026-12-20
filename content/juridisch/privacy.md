@@ -1,6 +1,6 @@
 ---
 title: Privacyverklaring
-version: pilot 0.3
+version: pilot 0.4
 effectiveFrom: 2026-12-20
 ---
 
@@ -30,6 +30,7 @@ Legt een bedrijf in {{handelsnaam}} iets vast over de mensen die het inhuurt, zo
 |---|---|---|---|
 | Account | naam, e-mailadres, telefoonnummer, wachtwoord als afdruk | inloggen en je kunnen bereiken | uitvoering van de overeenkomst |
 | Onderneming | naam, adres, registratienummer, btw-nummer | in documenten en bij de ander tonen | uitvoering van de overeenkomst |
+| Akkoorden | welke tekst, welke versie, wanneer, en het adres van je verbinding | laten zien waarmee je akkoord ging | uitvoering van de overeenkomst en gerechtvaardigd belang |
 | Paspoort | certificaten, verzekeringen, de ondernemers-intake, je voorwaarden | delen met wie jij kiest | uitvoering van de overeenkomst |
 | Afspraken en klussen | prijs, voorwaarden, dagen, rollen | de afspraak vastleggen | uitvoering van de overeenkomst |
 | Dossiers | antwoorden, uitkomst, besluiten | in opdracht van het bedrijf | zie de verwerkersovereenkomst |

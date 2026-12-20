@@ -737,3 +737,21 @@ Besloten door Pascal op 20-12: pagina's van dezelfde soort zien er hetzelfde uit
 | Cookies | versie pilot 0.4, met vier rijen voor het inloggen: de sessie, de onderneming (die blijft na uitloggen, zodat de laatst gekozen opent, C1 4), de pagina waar je heen wilde, en de controle van een aanvraag die Supabase even bewaart |
 | Teksten | `auth.login.expired` en `auth.frame.back` erbij in TEKSTEN-APP-M0 |
 
+### 3.39 Bij stap 0.5
+
+| Onderwerp | Besluit |
+|---|---|
+| Registreren zonder aanmelden bij Supabase | Zelf aanmelden staat uit (3.4). `register-account` maakt de gebruiker met de beheerdersingang van Supabase (`generate_link`, soort `signup`): onbevestigd, en zonder mail van Supabase. De functie stuurt zelf `mail.auth.confirm` via Brevo, met de link `/e-mail-bevestigen?token_hash=...`. C3 4 is daarop aangepast |
+| Alles of niets | De databasefunctie `register_account` (migratie 0013) maakt in een transactie het profiel, de onderneming, de eigenaar, bij een pilotbedrijf de kern tot 30-09-2027, de akkoorden met hun versie en het adres van de verbinding, en zet de uitnodiging op gebruikt. Mislukt dat, dan haalt de functie de gebruiker weer weg. Alleen de service role roept hem aan |
+| Een adres met een account | `account_email_taken` kijkt het na. Dan maakt de functie niets, stuurt `mail.auth.exists` en geeft hetzelfde antwoord als bij een nieuw adres. Een bestaand account wordt nooit aangeraakt |
+| De link van de uitnodiging | `/registreren/bedrijf?uitnodiging=<token>`. Vast vanaf de eerste mail. C3 haalt het token meteen uit de adresbalk en bewaart het voor dit tabblad onder `kordis-invite`, tot het adres is bevestigd. Voor het formulier kijkt `register-account` (actie `check`) of de uitnodiging geldig is en geeft alleen het adres, dat vast in het formulier staat. `pilot_invite_check` doet het in de database |
+| Een uitnodiging maken | Tot `invite-pilot` (0.7) en het beheer (B.2): `supabase/admin/pilot-uitnodiging.sql`, in de SQL-editor. Alleen de afdruk van het token staat in de database |
+| De pilot in de browser | `registrationMode` in `core/auth/registration.ts` is `invite_only`, gelijk aan de standaard van `register-account` (geheim `REGISTRATION_MODE`). Een test houdt ze gelijk. Zonder geldige uitnodiging tonen C2 en C3 de uitleg en de knop naar de aanmelding |
+| Het nummer per land | `_shared/registration.ts`, gedeeld door het formulier en de functie: Nederland acht cijfers (`kvk`), Belgie tien cijfers, met of zonder BE (`kbo`), Duitsland DE met negen cijfers als `ust_id` en anders `tax_number`, met het Handelsregister niet verplicht, een ander land het registratienummer (`other`) en een btw-nummer dat niet verplicht is. Spaties en punten mogen. Een ander land heeft de landcode `ZZ` tot H2 een land laat kiezen |
+| De sector | DATABASE kent er een: evenementen, door migratie 0013 in de tabel gezet. Zolang er een is, vraagt C3 het niet |
+| De akkoorden | Bij elk vinkje een link die in een nieuw tabblad opent. De pilotafspraak heeft geen pagina en klapt open onder zijn vinkje. De versies komen uit `_shared/legal.ts`. Privacy pilot 0.4 noemt de akkoorden en het adres van de verbinding |
+| C4 | De link bevestigt met `verifyOtp` en logt in op het apparaat waar hij opent. Stuur de mail opnieuw loopt via Supabase (`resend`), dat `auth-email` aanroept met de soort `signup`. Daarna een minuut wachten, de grens van Supabase. Zonder link en zonder adres gaat C4 naar Inloggen |
+| Begrenzen | Een account maken 10 keer per uur per afzender en per adres, een uitnodiging nakijken 30 keer |
+| Cookies | versie pilot 0.5, met de rij voor de uitnodiging |
+| Teksten | `auth.register.number.vat` en de vier `auth.register.read.*` erbij in TEKSTEN-APP-M0 |
+| Nog niet getest op het project | Zonder domein en Brevo komt geen mail aan, dus de link uit de mail is alleen door de tests nagekeken |

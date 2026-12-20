@@ -83,9 +83,9 @@ Node 26.15.1 (`.nvmrc`). Alle versies staan vast in `package.json`, zie ARCHITEC
 | `node scripts/texts.mjs pull <voorvoegsel>...` | zet de sleutels van een stap uit de documenten over, bijvoorbeeld `pull auth` |
 | `npm run build` | bouwt naar `build/client`, met de vooraf gebouwde pagina's en `__spa-fallback.html` |
 | `npm run preview` | toont `build/client` op poort 4173, zoals de host het doet |
-| `npm run db:test` | bouwt een lege lokale PostgreSQL op uit `supabase/migrations/` en draait de 249 controles. Met `-- --mutation` de tegenproef, die 19 fouten moet geven |
+| `npm run db:test` | bouwt een lege lokale PostgreSQL op uit `supabase/migrations/` en draait de 258 controles. Met `-- --mutation` de tegenproef, die 19 fouten moet geven |
 | `npm run db:types` | schrijft `src/core/data/database.types.ts` uit het project. Na elke migratie |
 | `npx supabase db push --remote --dry-run` | laat zien welke migraties naar het project gaan. Daarna `--yes` in plaats van `--dry-run` |
-| `npx supabase functions deploy <naam> --use-api --remote=<ref> --yes` | zet een functie in het project. `submit-contact`, `subscribe-newsletter`, `confirm-newsletter`, `unsubscribe-newsletter`, `track-visit`, `report-error` en `auth-email` met `--no-verify-jwt` |
+| `npx supabase functions deploy <naam> --use-api --remote=<ref> --yes` | zet een functie in het project. `submit-contact`, `subscribe-newsletter`, `confirm-newsletter`, `unsubscribe-newsletter`, `track-visit`, `report-error`, `auth-email` en `register-account` met `--no-verify-jwt` |
 | `VITE_SUPABASE_URL=... node scripts/test-submit-contact.mjs` | de controle van V.9 op het project: de elfde poging binnen een uur wordt geweigerd. Daarna kan dat adres een uur niet aanmelden |
 | `npx supabase ...` | de CLI 3.7.0. Voor het project altijd `--remote`, en `--yes` bij een wijziging |

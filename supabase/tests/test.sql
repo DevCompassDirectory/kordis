@@ -35,7 +35,7 @@ insert into auth.users (id, email) select id, key || '@test.nl' from test.ids wh
 insert into profiles (id, first_name, last_name, email, phone)
 select id, key, 'Test', key || '@test.nl', '06-' || key from test.ids where key in ('O','P','L','E','Z1','Z2','X');
 
-insert into sectors (key, name) values ('events', '{"nl":"Evenementen"}');
+-- The sector events comes from migration 0013.
 -- The rows of modules come from migration 0007.
 
 insert into organizations (id, kind, name, can_host_projects, country_code, registration_kind, registration_number) values
@@ -559,6 +559,56 @@ reset role; set role anon;
 select test.ok('M09 een bezoeker leest en schrijft page_views niet', (select count(*) from page_views) = 0 and test.throws($$insert into page_views (path, device) values ('/x', 'desktop')$$));
 select test.ok('M13 een bezoeker leest en schrijft client_errors niet', (select count(*) from client_errors) = 0 and test.throws($$insert into client_errors (reference, message) values ('ABCD1234', 'x')$$));
 
+reset role;
+
+-- ------------------------------------------------------------------ registreren (stap 0.5, migratie 0013)
+insert into test.ids select k, gen_random_uuid() from unnest(array['R1','R2','R3','R4','R5']) k;
+insert into auth.users (id, email) select id, lower(key) || '@registreer.nl' from test.ids where key in ('R1','R2','R3','R4','R5');
+insert into access_tokens (purpose, token_hash, email, expires_at) values
+  ('pilot_invite', 'hash-pilot-1', 'r1@registreer.nl', now() + interval '14 days'),
+  ('pilot_invite', 'hash-pilot-oud', 'r3@registreer.nl', now() - interval '1 day'),
+  ('newsletter_confirm', 'hash-nieuwsbrief', 'r3@registreer.nl', now() + interval '7 days');
+create temp table reg_result (k text, code text, org uuid);
+insert into reg_result select 'R1', r.code, r.org_id from register_account(test.id('R1'), 'R1@registreer.nl', 'Mark', 'de Wit', 'company', 'De Wit Producties', 'NL', 'kvk', '12345678', null, null, 'events', 'hash-pilot-1', '{"terms":"pilot 0.1","privacy":"pilot 0.4","dpa":"pilot 0.1","pilot":"pilot 0.1"}', '192.0.2.1') r;
+select test.ok('N01 een uitgenodigd bedrijf: profiel, bedrijf, eigenaar, de kern voor de pilot en vier akkoorden met versie',
+  (select code from reg_result where k = 'R1') = 'ok'
+  and exists (select 1 from profiles where id = test.id('R1') and email = 'r1@registreer.nl')
+  and exists (select 1 from organizations o join reg_result r on r.org = o.id where r.k = 'R1' and o.kind = 'company' and o.can_host_projects and o.sector_key = 'events')
+  and exists (select 1 from org_members m join reg_result r on r.org = m.org_id where r.k = 'R1' and m.profile_id = test.id('R1') and m.role = 'owner')
+  and exists (select 1 from org_entitlements e join reg_result r on r.org = e.org_id where r.k = 'R1' and e.module_key = 'core' and e.source = 'pilot' and e.valid_until = date '2027-09-30')
+  and (select count(*) from legal_acceptances where profile_id = test.id('R1') and version like 'pilot %' and ip_address = '192.0.2.1') = 4
+  and (select count(*) from legal_acceptances a join reg_result r on r.org = a.org_id where r.k = 'R1' and a.document_key in ('dpa', 'pilot')) = 2
+  and (select used_at is not null from access_tokens where token_hash = 'hash-pilot-1'));
+select test.ok('N02 dezelfde uitnodiging een tweede keer maakt niets',
+  (select code from register_account(test.id('R2'), 'r1@registreer.nl', 'Ander', 'Iemand', 'company', 'Tweede', 'NL', 'kvk', '87654321', null, null, 'events', 'hash-pilot-1', '{"terms":"pilot 0.1","privacy":"pilot 0.4","dpa":"pilot 0.1","pilot":"pilot 0.1"}', null)) = 'token_used'
+  and not exists (select 1 from profiles where id = test.id('R2')));
+select test.ok('N03 een verlopen uitnodiging, en een token voor iets anders, openen niets',
+  (select code from register_account(test.id('R3'), 'r3@registreer.nl', 'R', 'Drie', 'company', 'Drie', 'NL', 'kvk', '11112222', null, null, 'events', 'hash-pilot-oud', '{"terms":"pilot 0.1","privacy":"pilot 0.4","dpa":"pilot 0.1","pilot":"pilot 0.1"}', null)) = 'token_expired'
+  and (select code from register_account(test.id('R3'), 'r3@registreer.nl', 'R', 'Drie', 'company', 'Drie', 'NL', 'kvk', '11112222', null, null, 'events', 'hash-nieuwsbrief', '{"terms":"pilot 0.1","privacy":"pilot 0.4","dpa":"pilot 0.1","pilot":"pilot 0.1"}', null)) = 'token_invalid'
+  and not exists (select 1 from profiles where id = test.id('R3')));
+insert into access_tokens (purpose, token_hash, email, expires_at) values ('pilot_invite', 'hash-pilot-4', 'r4@registreer.nl', now() + interval '14 days');
+select test.ok('N04 een uitnodiging voor een ander adres opent niets',
+  (select code from register_account(test.id('R2'), 'iemand@anders.nl', 'A', 'B', 'company', 'C', 'NL', 'kvk', '12121212', null, null, 'events', 'hash-pilot-4', '{"terms":"pilot 0.1","privacy":"pilot 0.4","dpa":"pilot 0.1","pilot":"pilot 0.1"}', null)) = 'invite_email');
+select test.ok('N05 mislukt het halverwege, dan blijft er niets staan en blijft de uitnodiging geldig',
+  test.throws($$select register_account(test.id('R4'), 'r4@registreer.nl', 'R', 'Vier', 'company', 'Vier', 'BE', 'kvk', '12345678', null, null, 'events', 'hash-pilot-4', '{"terms":"pilot 0.1","privacy":"pilot 0.4","dpa":"pilot 0.1","pilot":"pilot 0.1"}', null)$$)
+  and not exists (select 1 from profiles where id = test.id('R4'))
+  and not exists (select 1 from organizations where name = 'Vier')
+  and (select used_at is null from access_tokens where token_hash = 'hash-pilot-4'));
+insert into reg_result select 'R5', r.code, r.org_id from register_account(test.id('R5'), 'r5@registreer.nl', 'R', 'Vijf', 'sole_trader', 'Vijf Licht', 'DE', 'ust_id', 'DE123456789', null, null, 'events', null, '{"terms":"pilot 0.1","privacy":"pilot 0.4"}', null) r;
+select test.ok('N06 een zzp-er zonder uitnodiging: geen recht nodig, twee akkoorden, geen verwerkersovereenkomst',
+  (select code from reg_result where k = 'R5') = 'ok'
+  and not exists (select 1 from org_entitlements e join org_members m on m.org_id = e.org_id where m.profile_id = test.id('R5'))
+  and (select count(*) from legal_acceptances where profile_id = test.id('R5')) = 2
+  and exists (select 1 from organizations o join org_members m on m.org_id = o.id where m.profile_id = test.id('R5') and o.kind = 'sole_trader' and not o.can_host_projects));
+select test.ok('N09 account_email_taken kent een adres met een account, ook met hoofdletters, en niet een ander', account_email_taken(' R1@Registreer.nl ') and not account_email_taken('niemand@registreer.nl'));
+set role authenticated;
+select test.ok('N07 een ingelogde gebruiker roept register_account en pilot_invite_check niet aan',
+  test.throws($$select register_account(gen_random_uuid(), 'x@x.nl', 'X', 'X', 'company', 'X', 'NL', 'kvk', '1', null, null, 'events', null, '{}', null)$$)
+  and test.throws($$select pilot_invite_check('hash-pilot-4')$$) and test.throws($$select account_email_taken('r1@registreer.nl')$$));
+reset role; set role anon;
+select test.ok('N08 een bezoeker roept register_account en pilot_invite_check niet aan',
+  test.throws($$select register_account(gen_random_uuid(), 'x@x.nl', 'X', 'X', 'company', 'X', 'NL', 'kvk', '1', null, null, 'events', null, '{}', null)$$)
+  and test.throws($$select pilot_invite_check('hash-pilot-4')$$) and test.throws($$select account_email_taken('r1@registreer.nl')$$));
 reset role;
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;

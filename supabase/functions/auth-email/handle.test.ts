@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { paths } from "../../../src/core/routing/paths";
 import type { Mail } from "../_shared/mail/send.ts";
 import { sign } from "../_shared/webhook.ts";
-import { type Deps, forgotPath, handle, resetPath } from "./handle.ts";
+import { confirmPath, type Deps, forgotPath, handle, resetPath } from "./handle.ts";
 
 const SECRET = `v1,whsec_${btoa("een geheim van tweeëndertig tekens!!")}`;
 const NOW = new Date("2026-12-20T10:00:00Z");
@@ -41,6 +41,15 @@ describe("auth-email", () => {
   it("uses the paths of the register", () => {
     expect(resetPath).toBe(paths.resetPassword.path);
     expect(forgotPath).toBe(paths.forgotPassword.path);
+    expect(confirmPath).toBe(paths.confirmEmail.path);
+  });
+
+  it("sends the mail to confirm an address again, with a link to C4", async () => {
+    const { deps, mails } = setup();
+    const payload = { user: { id: "u1", email: "mark@dewit.nl" }, email_data: { token_hash: "pkce_abcdef0123456789", email_action_type: "signup" } };
+    expect((await handle(await call(payload), deps)).status).toBe(200);
+    expect(mails[0]).toMatchObject({ kind: "auth.confirm", subject: "Bevestig je e-mailadres" });
+    expect(mails[0]!.html).toContain(`${ORIGIN}/e-mail-bevestigen?token_hash=pkce_abcdef0123456789`);
   });
 
   it("sends our mail with a link to C6 that carries the token_hash", async () => {
@@ -84,7 +93,7 @@ describe("auth-email", () => {
 
   it("refuses a kind of mail this step does not send yet", async () => {
     const { deps, mails } = setup();
-    const payload = { user: { id: "u1", email: "mark@dewit.nl" }, email_data: { token_hash: "abcdefgh12", email_action_type: "magiclink" } };
+    const payload = { user: { id: "u1", email: "mark@dewit.nl" }, email_data: { token_hash: "abcdefgh12", email_action_type: "email_change" } };
     expect((await handle(await call(payload), deps)).status).toBe(400);
     expect(mails).toHaveLength(0);
   });

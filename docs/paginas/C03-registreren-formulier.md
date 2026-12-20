@@ -53,7 +53,7 @@ Een Duitse eenmanszaak of freelancer staat vaak niet in het Handelsregister. Daa
 
 | Handeling | Wat er gebeurt |
 |---|---|
-| Account maken | de aanmelding bij Supabase, daarna `register-account`: profiel, onderneming, lidmaatschap als eigenaar, bij een bedrijf het recht op de kern, en de akkoorden met hun versie. Daarna naar C4 |
+| Account maken | `register-account` maakt de gebruiker in Supabase (zelf aanmelden staat uit, ARCHITECTUUR 3.39) en daarna in een transactie het profiel, onderneming, lidmaatschap als eigenaar, bij een bedrijf het recht op de kern, en de akkoorden met hun versie. Daarna naar C4 |
 
 ## 5. Standen
 

@@ -66,6 +66,36 @@ export async function verifyResetLink(tokenHash: string): Promise<boolean> {
   }
 }
 
+/** The link in the mail to confirm an address (C4). Works on another device too: it carries a token_hash. */
+export async function verifyEmailLink(tokenHash: string): Promise<boolean> {
+  const client = getSupabase();
+  if (!client || !/^[A-Za-z0-9_-]{8,200}$/.test(tokenHash)) return false;
+  try {
+    const { error } = await client.auth.verifyOtp({ type: "signup", token_hash: tokenHash });
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+/** Seconds before Stuur de mail opnieuw works again: the limit of Supabase (C4 5). */
+export const resendSeconds = 60;
+
+export type ResendResult = "sent" | "tooMany" | "failed";
+
+/** Stuur de mail opnieuw: Supabase makes a new link and asks auth-email to send it (ARCHITECTUUR 3.39). */
+export async function resendConfirmation(email: string): Promise<ResendResult> {
+  const client = getSupabase();
+  if (!client) return "failed";
+  try {
+    const { error } = await client.auth.resend({ type: "signup", email });
+    if (!error) return "sent";
+    return error.status === 429 || error.code === "over_email_send_rate_limit" ? "tooMany" : "failed";
+  } catch {
+    return "failed";
+  }
+}
+
 export type SavePasswordResult = { ok: true } | { ok: false; reason: "weak" | "expired" | "failed" };
 
 /** Save the new password and end every other session of the account (C6 4). */

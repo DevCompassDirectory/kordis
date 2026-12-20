@@ -238,12 +238,17 @@ De minimale lengte van twaalf tekens is ons voorstel. Hij moet gelijk zijn aan d
 | `auth.register.number.tradeRegister` | Nummer in het Handelsregister |
 | `auth.register.number.tradeRegister.hint` | Alleen als je onderneming daar staat. |
 | `auth.register.number.other` | Registratienummer van je onderneming |
+| `auth.register.number.vat` | Btw-nummer |
 | `auth.register.sector` | Sector |
 | `auth.register.sector.hint` | Hiermee kiezen we de voorbeelden bij de vragen. Je kunt het later wijzigen. |
 | `auth.register.accept.terms` | Ik ga akkoord met de voorwaarden en heb de privacyverklaring gelezen. |
 | `auth.register.accept.dpa` | Namens {orgName} ga ik akkoord met de verwerkersovereenkomst. |
 | `auth.register.accept.pilot` | Ik ga akkoord met de pilotafspraak. |
 | `auth.register.accept.error` | Zonder dit akkoord kunnen we geen account maken. |
+| `auth.register.read.terms` | Lees de voorwaarden |
+| `auth.register.read.privacy` | Lees de privacyverklaring |
+| `auth.register.read.dpa` | Lees de verwerkersovereenkomst |
+| `auth.register.read.pilot` | Lees de pilotafspraak |
 | `auth.register.submit` | Account maken |
 | `auth.register.busy` | Bezig met aanmaken |
 | `auth.register.failed` | Het account is niet gemaakt. Wat je hebt ingevuld staat er nog, behalve je wachtwoord. Probeer het opnieuw. |

@@ -379,7 +379,7 @@ end $$;
 
 ### 3.3 Registratie
 
-Een edge function (`register-account`, hoofdstuk 12) doet dit in een transactie, omdat de volgorde uitmaakt:
+Een edge function (`register-account`, hoofdstuk 12) doet dit in een transactie, met de databasefunctie `register_account` (migratie 0013), omdat de volgorde uitmaakt:
 
 1. `profiles` aanmaken vanuit `auth.users`
 2. `organizations` aanmaken, voor iedere zelfstandige partij (3.1), met het land van vestiging en het registratienummer dat daarbij hoort (3.2). Bij een bedrijf staat `can_host_projects` op true, bij een zzp'er op false
@@ -4270,7 +4270,7 @@ Twee regels die uit ervaring komen: **bestanden krijgen nooit de originele besta
 
 | Functie | Aanroep | Wie | Wat het doet |
 |---|---|---|---|
-| `register-account` | HTTP na signup | de nieuwe gebruiker | Profiel, organisatie, lidmaatschap, recht op de kern en akkoord in een transactie. Tijdens de pilot alleen met een geldig token (3.3) |
+| `register-account` | HTTP publiek | wie registreert | Maakt de gebruiker in Supabase, dan met `register_account` (migratie 0013) profiel, organisatie, lidmaatschap, recht op de kern en akkoord in een transactie; mislukt dat, dan gaat de gebruiker weer weg. Met de actie `check` kijkt hij een uitnodiging na. Tijdens de pilot alleen met een geldig token (3.3, ARCHITECTUUR 3.39) |
 | `invite-pilot` | HTTP | alleen wij | Token `pilot_invite` voor een bedrijf dat wij uitnodigen. Komt de uitnodiging uit een aanmelding, dan gaat die op `invited` (3.8) |
 | `verify-registration` | HTTP, en op de achtergrond na het registreren | eigenaar | Een Nederlands KvK-nummer nakijken en `registration_verified_at` zetten. Lukt de controle even niet, dan blijft het account gewoon werken. Een Belgisch of Duits nummer controleren we bij de start niet |
 | `update-registration` | HTTP | eigenaar | Het land van vestiging en het registratienummer wijzigen: zet `country_code`, `registration_kind` en `registration_number`, en maakt `registration_verified_at` leeg (3.2) |
