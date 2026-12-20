@@ -907,3 +907,12 @@ Besloten door Pascal op 20-12: pagina's van dezelfde soort zien er hetzelfde uit
 | Teksten | 53 nieuwe sleutels in TEKSTEN-APP-M0 8a |
 | De weg naar het beheer | Onderaan het menu van de app staat Beheer, boven Instellingen, alleen als `admin_step()` iets anders dan `none` zegt: voor de beheerder, ook voor hij de code heeft gegeven. Voor iedereen anders staat er niets, en blijft `/beheer` een adres dat niet bestaat. Een wens van Pascal bij B.4 |
 | Herstel van B.3 | De dag in de grafiek van T4 kwam als moment met tijd uit de database, en de grafiek weigerde dat, waardoor de hele pagina omviel. Migratie 0024 geeft de dag als dag, een databasetest kijkt de vorm na, en elk blok van T4 vangt nu zijn eigen fout bij het tekenen op (`BlockBoundary`) |
+
+### 3.50 B.5 verplaatst
+
+| Onderwerp | Besluit |
+|---|---|
+| Waarom | T2 en T3 zijn schermen voor gegevens die er na B.4 nog niet waren. De soorten certificaten komen in 1.1, de eigen namen bij Anders in 1.2. De landenregels komen in 2.13, en de knop Klopt dit niet meer? en een tabel voor meldingen bestonden nog nergens. B.5 zou twee lege schermen geven, zonder iets na te kijken. Besloten door Pascal op 20-12 |
+| Waar | B.5 Soorten certificaten (T3) direct na 1.2. B.6 Meldingen over regels en bronnen (T2) direct na 2.13, met de knop en de tabel. Elk met een eigen controle in het BOUWPLAN |
+| MB | Is af met B.1 tot en met B.4. De volgende stap is 1.1 |
+| Tot dan | De controledata van de artikelen in Uitleg staan in Berichten (T5), met Verouderd erbij |

@@ -207,13 +207,14 @@ Klaar wanneer: een bedrijf dat wij uitnodigen maakt een account, komt in de app 
 
 Direct na M0, besloten op 20-12. Klaar wanneer: Pascal logt in, ziet het bezoek en de aanmeldingen, en zet een bericht in Backstage zonder de code aan te raken.
 
+De twee schermen voor gegevens die er pas later zijn, staan bij de stap die die gegevens maakt (besloten op 20-12, ARCHITECTUUR 3.50): B.5 Soorten certificaten (T3) direct na 1.2, en B.6 Meldingen over regels en bronnen (T2) direct na 2.13.
+
 | Stap | Wat | Pagina's en functies | Test |
 |---|---|---|---|
 | B.1 | Wie het beheer in mag: een eigen vlag voor Kordis zelf, `AdminFrame` en de bewaker | `/beheer`, `is_kordis_admin` | een gewone gebruiker krijgt dezelfde pagina als bij een adres dat niet bestaat |
 | B.2 | Aanmeldingen, vragen en klanten, en een pilotbedrijf uitnodigen | T1 | elke actie staat in het logboek |
 | B.3 | Bezoek: het dashboard | T4 | de cijfers kloppen met de telling in de database, en geen enkele rij noemt een persoon |
 | B.4 | Berichten maken en bewerken, met een voorbeeld. Opslaan zet het bestand in de repo op GitHub, Vercel bouwt opnieuw | T5, `save-post` | een bericht dat niet door de controle van de kop komt, wordt niet opgeslagen. De sleutel van GitHub staat alleen in de functie |
-| B.5 | Meldingen over regels en bronnen, en soorten certificaten | T2, T3 | |
 
 ### M1. Werk-paspoort
 
@@ -223,6 +224,7 @@ Klaar wanneer: een zzp'er heeft een compleet paspoort met certificaten, een inta
 |---|---|---|---|
 | 1.1 | De migraties 0010 en 0011. De primitives voor datum, bedrag, getal en bestand. `UploadField`, `DocumentRow`, `AutosaveStatus`, `HelpLink`, `certificateStatus`, `intakeStatus` | | de status van een certificaat heeft dezelfde grenzen als de SQL |
 | 1.2 | Werk-paspoort, met certificaten en verzekeringen | F1 | een bestand van een ander is niet op te halen |
+| B.5 | Soorten certificaten in ons beheer: de lijst, de eigen namen bij Anders met hoe vaak ze voorkomen, een soort toevoegen of een eigen naam aan een soort koppelen | T3, FLOWS BH-4 | wie Anders koos en wiens naam aan een soort is gekoppeld, ziet voortaan dat soort, en zijn upload blijft staan |
 | 1.3 | De intake | F2 | een ingediende intake is niet te wijzigen. Een nieuwe vervangt de oude |
 | 1.4 | `TermsForm`, `termsSchema`, `PresumptionNotice`, en Mijn voorwaarden | F6 | de regels over de afspraken uit COMPONENTS 9.2 |
 
@@ -245,6 +247,7 @@ Klaar wanneer: een planner maakt een project met rollen, nodigt iemand uit met a
 | 2.11 | Vastleggen: de momentopname, de hash, de opdrachtbevestiging als pdf | `lock-dossier` | na het vastleggen wijzigt niemand het dossier, ook wij niet |
 | 2.12 | Tekenen | D3, G2, `request-signature`, `get-signing-by-token`, `submit-signature`, `withdraw-agreement`, `CommitRecords` | getekend is het pas als beide hebben getekend. Het bewijsblad klopt |
 | 2.13 | Buitenland en documenten: de migratie 0022, de twee tabs | E4.3, E4.2, `build-country-items` | Zelf nagaan is geen verplichting en geen vrijstelling |
+| B.6 | Meldingen over regels en bronnen: de knop Klopt dit niet meer? bij een landenregel en een bron, de tabel voor meldingen, en in ons beheer de meldingen met de regel en de versie, antwoorden, en de controledata | T2, FLOWS BH-2, DOSSIER 11.3 | een melding verandert zelf niets, en de melder ziet ons antwoord |
 | 2.14 | De uitvraag, aan beide kanten | E13, E14, E15, F7, F8, D4, `send-inquiry`, `get-inquiry-by-token`, `respond-to-inquiry`, `assign-inquiry`, `close-inquiry` | een dag die wordt vastgehouden is bezet voor een ander bedrijf, niet voor het bedrijf dat vraagt |
 | 2.15 | Ketens | E4.5, `create-sub-booking`, `chain_for_booking`, `ChainLink` | het bedrijf erboven ziet een aantal en ja of nee, nooit een uitkomst |
 | 2.16 | De bundel als pdf | `export-dossier` | werkt ook na opzeggen |
