@@ -529,3 +529,23 @@ Voor de host en de maildienst doen we bij de stap een voorstel met een naam. Pas
 | `Prose` | hoogstens 68 tekens per regel (DESIGN, Leesbare tekst), alleen de tokens, geen pakket voor de opmaak |
 | Een half jaar | zes maanden op de kalender, in de tijd van Amsterdam (`src/core/content/stale.ts`). `StaleNotice` toont bij het bouwen wat toen gold, en kijkt in de browser opnieuw naar vandaag met `useSyncExternalStore`, zodat de regel ook verschijnt zonder nieuwe uitrol en zonder verschil bij het hydrateren |
 | Bekijken | een voorbeeldartikel in `src/dev/content/leren/` op `/_dev/site`. Het komt niet in de build |
+
+### 3.27 Bij stap V.13
+
+| Onderwerp | Besluit |
+|---|---|
+| De artikelen | de vijf uit KORDIS-LEREN-ARTIKELEN als `content/leren/<adres>.md`. De bestanden zijn de bron, het document beschrijft ze. Bij het bouwen zijn de beweringen over regels bij de bron nagekeken. Wat niet te bevestigen was, is weggehaald of staat onder Wat niet vaststaat (LEREN-ARTIKELEN 6) |
+| De groepen | de zes van A16 3, in die volgorde (`site/learn.ts`). Wat een dossier is en Twijfel staan in Het dossier, er is geen groep Kordis. Een groep zonder artikelen staat er niet. Elke groep heeft een anker op `/leren` voor het kruimelpad |
+| Een bron | een volledige link met https, of een pad op de eigen site. Een link naar een andere site, in de bronnen en in de tekst, opent in een nieuw tabblad, met een icoon en "opent in een nieuw tabblad" voor een schermlezer; een pad op de eigen site in hetzelfde tabblad. Wat een dossier is en Twijfel hebben Mensen en dossiers als bron, want ze beschrijven het product |
+| `example` | het voorbeeld uit de app in Zo werkt dit in Kordis, een van `contentExamples` |
+| In het kort | de eerste alinea, groter, met de kop In het kort alleen voor een schermlezer |
+| Vooraf bouwen | `react-router.config.ts` bouwt elk bestand in `content/leren/` als `/leren/<adres>`. De artikelen zitten in de bundel; een adres dat niet bestaat toont in de app een link naar het overzicht. De pagina Niet gevonden (I1) komt later |
+| De dag van de bouw | `__BUILD_DAY__`, uit `vite.config.ts`. `StaleNotice` krijgt bij het bouwen en bij het hydrateren dezelfde dag, en kijkt daarna naar vandaag |
+| Zoeken | in de browser, op titel en omschrijving, zonder hoofdletters en accenten. Alle woorden moeten erin staan |
+| Zoekmachines | elk artikel heeft zijn titel en omschrijving en de gegevens als Article. Het patroon van de titels van de site komt bij V.18 |
+| Het overzicht | links een vaste zijbalk met zoeken, de onderwerpen met hun aantal en sorteren (laatst nagekeken, op titel, kortste eerst). Op een telefoon staat hij boven de lijst en schuiven de onderwerpen opzij. `?onderwerp=` opent een onderwerp; het kruimelpad van een artikel gebruikt dat. De pagina wordt gebouwd met alle artikelen, de keuze uit het adres geldt pas na het hydrateren (`useHydrated`) |
+| Uitgelicht | `featured: true` in de kop. Zonder filter en in de gewone volgorde staat dat artikel groot bovenaan, met het label Uitgelicht |
+| Het beeld van een artikel | `ArticleCover`, getekend in code: het icoon van het artikel of zijn onderwerp in een cirkel, met vormen die per adres verschillen. Alleen de merkkleur en neutraal. Op de kaart en groot in de opening van het artikel |
+| Een artikel | de opening met het beeld ernaast, In het kort als eigen blok met de merkkleur, en rechts een vaste zijbalk met Op deze pagina (waar je bent licht op) en Over dit artikel (onderwerp, leestijd, versie, nagekeken, bronnen). Op een telefoon alleen Over dit artikel, onder de tekst |
+| Op deze pagina | uit de omzetting: elke kop van niveau 2 krijgt een anker uit zijn tekst, zonder accenten. Twee koppen met hetzelfde anker, of een anker dat de pagina zelf gebruikt, laten het bouwen stoppen |
+| Wat later komt | Uit het blog bij V.14, de link terug naar de app als de app een vraagteken heeft |

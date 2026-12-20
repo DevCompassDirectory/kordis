@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { learnGroups, type ContentKind } from "./types";
+import { contentExamples, learnGroups, type ContentKind } from "./types";
 
 // The head of a Markdown file per kind (ARCHITECTUUR 3.26). A file that does not match stops the build,
 // so an article in Leren without a source or without the day it was checked never goes live (A16 8).
@@ -14,9 +14,11 @@ export const learnSchema = z.object({
   version: text,
   lastCheckedAt: day,
   sources: z
-    .array(z.object({ name: text, url: z.url(), consultedAt: day }))
+    .array(z.object({ name: text, url: z.union([z.url({ protocol: /^https$/ }), z.string().regex(/^\/[a-z0-9/-]*$/, "een link of een pad op de site")]), consultedAt: day }))
     .min(1, "minstens een bron"),
   related: z.array(text).max(3).default([]),
+  example: z.enum(contentExamples).optional(),
+  featured: z.boolean().default(false),
 });
 
 export const postSchema = z.object({

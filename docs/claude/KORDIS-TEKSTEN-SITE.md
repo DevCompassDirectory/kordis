@@ -764,4 +764,51 @@ De kop van een artikel, een bericht en een juridische tekst, de twee aparte blok
 | `site.article.stale.post` | Dit bericht is ouder dan een half jaar. De regels kunnen sindsdien zijn veranderd. |
 | `site.article.stale.post.link` | Lees de uitleg in Leren |
 
+## 14. Leren (A16, A17)
+
+Het overzicht en de vaste teksten van een artikel. De artikelen zelf staan in `content/leren/`, zie KORDIS-LEREN-ARTIKELEN. `site.article.summary` is het label van het blok In het kort. Op het overzicht staat links een vaste zijbalk met de onderwerpen en de filters, bij een artikel rechts een vaste zijbalk met Op deze pagina en Over dit artikel (ARCHITECTUUR 3.27). Een groep zonder artikelen staat er niet.
+
+| Sleutel | Tekst |
+|---|---|
+| `site.learn.title` | Leren |
+| `site.learn.lead` | Uitleg over werken met zzp'ers: de regels, het dossier en werken in het buitenland. Bij elk artikel staat de bron. |
+| `site.learn.search.label` | Zoek in Leren |
+| `site.learn.search.empty` | Er is niets gevonden voor {query}. |
+| `site.learn.missing` | Mis je iets? |
+| `site.learn.missing.link` | Stel je vraag via Contact. |
+| `site.learn.disclaimer` | Leren is uitleg en geen advies. |
+| `site.learn.group.rules` | De regels |
+| `site.learn.group.dossier` | Het dossier |
+| `site.learn.group.terms` | Afspraken |
+| `site.learn.group.foreign` | Buitenland |
+| `site.learn.group.chains` | Ketens |
+| `site.learn.group.certificates` | Certificaten |
+| `site.learn.notFound.title` | Dit artikel bestaat niet |
+| `site.learn.notFound.link` | Naar het overzicht van Leren |
+| `site.article.summary` | In het kort |
+| `site.article.related` | Verwante artikelen |
+| `site.article.disclaimer` | Dit is uitleg en geen advies. Voor je eigen situatie ga je naar een adviseur. |
+| `site.learn.filters` | Filters |
+| `site.learn.topics` | Onderwerpen |
+| `site.learn.topics.all` | Alle artikelen |
+| `site.learn.count_one` | {count} artikel |
+| `site.learn.count_other` | {count} artikelen |
+| `site.learn.sort.label` | Sorteren |
+| `site.learn.sort.checked` | Laatst nagekeken |
+| `site.learn.sort.title` | Op titel |
+| `site.learn.sort.short` | Kortste eerst |
+| `site.learn.reset` | Wis de filters |
+| `site.learn.featured` | Uitgelicht |
+| `site.learn.read` | Lees het artikel |
+| `site.article.toc` | Op deze pagina |
+| `site.article.sources.newTab` | opent in een nieuw tabblad |
+| `site.article.facts.title` | Over dit artikel |
+| `site.article.facts.topic` | Onderwerp |
+| `site.article.facts.version` | Versie |
+| `site.article.facts.checked` | Nagekeken |
+| `site.article.facts.reading` | Leestijd |
+| `site.article.facts.sources` | Bronnen |
+| `site.article.facts.sourcesCount_one` | {count} bron |
+| `site.article.facts.sourcesCount_other` | {count} bronnen |
+
 *Volgend deel: de teksten van de app.*

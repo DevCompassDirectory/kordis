@@ -1,15 +1,15 @@
 # KORDIS, de eerste vijf artikelen voor Leren
 
-**Versie:** 1.0 (concept) | **Datum:** 19-12-2026 | **Status:** ter beoordeling, voor livegang na te lopen bij de bron
+**Versie:** 1.1 | **Datum:** 20-12-2026 | **Status:** gebouwd in stap V.13. De bron is nu `content/leren/`. Wat hieronder staat is de opzet van 19-12; de verschillen met de bestanden staan in hoofdstuk 6
 
 De vijf artikelen waarmee Leren live gaat, zoals besloten op 19-12. Elk artikel volgt de opbouw van `paginas/A17-leren-artikel.md`: het antwoord in het kort, de tekst, wat niet vaststaat, hoe het in Kordis werkt, de bronnen met de datum waarop wij ze raadpleegden, en verwante artikelen.
 
 | Nr | Groep | Titel | Adres |
 |---|---|---|---|
 | 1 | De regels | Zelfstandig of in dienst: waar het om draait | `/leren/zelfstandig-of-in-dienst` |
-| 2 | Kordis | Wat een dossier is | `/leren/wat-een-dossier-is` |
+| 2 | Het dossier | Wat een dossier is | `/leren/wat-een-dossier-is` |
 | 3 | De regels | Het rechtsvermoeden | `/leren/rechtsvermoeden` |
-| 4 | Kordis | Wat je kunt doen bij Twijfel | `/leren/twijfel` |
+| 4 | Het dossier | Wat je kunt doen bij Twijfel | `/leren/twijfel` |
 | 5 | Buitenland | Werken in Duitsland | `/leren/werken-in-duitsland` |
 
 De indeling in groepen is ons voorstel. `paginas/A16-leren-overzicht.md` hebben wij voor dit document niet opnieuw gelezen.
@@ -312,17 +312,12 @@ Staat het werkland van een rol op Duitsland, dan staat bij de klus wat er gerege
 5. Wat meetelt in het uurtarief, en hoe een dagprijs volgens de wet wordt omgerekend, hebben wij niet bij de bron gelezen. Het artikel zegt daarom alleen dat omrekenen nodig is. Dit raakt ook de melding in de app.
 6. Dat de Belastingdienst het rechtsvermoeden niet gebruikt, steunt op een artikel van De Zaak, niet op een officiele bron.
 
-**Artikel 5**
+**Artikel 5** (versie 1.1)
+- Pascal gaf de folder Detachering naar Duitsland van het Bureau voor Duitse Zaken van de SVB (0938NX/0726). Die is gelezen en is nu de eerste bron, naast Ondernemersplein.
+- Terug, nu met bron: 2 jaar en onder voorwaarden tot 5 jaar, en de vijf voorwaarden voor een zelfstandige (twee maanden vooraf in Nederland, nationaliteit, KVK, premies blijven betalen, werk van dezelfde aard).
+- Nieuw: waarvoor je verzekerd blijft, de meldplicht bij de Duitse douane met de op- en afbouw van beurzen en tentoonstellingen in de lijst, het minimumloon, de vergunning voor uitlenen, de vakbekwaamheid, de verlegde btw, de boetes, en een voorbeeld uit de sector.
+- Wat niet vaststaat zegt nu dat de folder de meldplicht beschrijft voor werkgevers en hun werknemers, en niet zegt hoe die geldt voor een zzp'er die alleen werkt.
 
-7. De pagina van de SVB zegt niet hoe lang van tevoren je moet aanvragen.
-8. SOKA-BAU en de Handwerkskammer zijn genoemd zonder te zeggen voor wie ze gelden. Dat lopen we na bij de landenregels in DOSSIER.
-9. De pagina van de SVB is in het Engels geraadpleegd. De Nederlandse pagina zetten we erbij.
-
-**Artikel 2 en 4**
-
-10. Deze twee beschrijven Kordis zelf. Ze moeten letterlijk kloppen met KORDIS-DOSSIER: de drie uitkomsten, de vier wegen en wat doorgaan betekent.
-
-**Algemeen**
-
-11. De indeling in groepen en de adressen zijn ons voorstel.
-12. Bij elk artikel hoort straks een beeld uit de app in het blok Zo werkt dit in Kordis.
+**Nog open**
+- Hoe de Duitse meldplicht geldt voor een zzp'er die alleen werkt.
+- De regeling met het bedrag van € 39.

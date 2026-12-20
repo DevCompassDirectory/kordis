@@ -4,7 +4,7 @@
 |---|---|
 | Route | `/leren/:slug` |
 | Voor wie | iemand met een vraag, vaak rechtstreeks uit een zoekmachine of uit de app |
-| Fase | V. Nieuw |
+| Fase | V. Gebouwd op 20-12 in stap V.13, wacht op nakijken |
 | Flows | SI-4 |
 
 ## 1. Functie

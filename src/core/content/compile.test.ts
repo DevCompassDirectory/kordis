@@ -99,7 +99,7 @@ describe("the body", () => {
     const body = "| Land | Regel |\n|---|---|\n| Duitsland | A1 |\n\nZie [de bron](https://example.org) en [Contact](/contact).";
     const html = compileContent(learnHead + body, "content/leren/a.md").parts[0]!.html;
     expect(html).toContain('<div data-table-scroll=""><table>');
-    expect(html).toContain('<a href="https://example.org" rel="noreferrer">');
+    expect(html).toContain('<a href="https://example.org" target="_blank" rel="noreferrer">');
     expect(html).toContain('<a href="/contact">');
   });
 
@@ -107,5 +107,25 @@ describe("the body", () => {
     expect(compileContent(learnHead + "Kort.", "content/leren/a.md").readingMinutes).toBe(1);
     const words = Array.from({ length: 401 }, () => "woord").join(" ");
     expect(compileContent(learnHead + words, "content/leren/a.md").readingMinutes).toBe(3);
+  });
+});
+
+describe("Op deze pagina", () => {
+  it("gives each subheading an anchor and lists the subheadings of level 2 with the two blocks in order", () => {
+    const body = "Kort.\n\n## De négen punten\n\nTekst.\n\n### Klein\n\n::: open\nOpen.\n:::\n\n## Een voorbeeld uit de sector\n\n::: kordis\nKordis.\n:::";
+    const built = compileContent(learnHead + body, "content/leren/a.md");
+    expect(built.parts[0]!.html).toContain('<h2 id="de-negen-punten">De négen punten</h2>');
+    expect(built.parts[0]!.html).toContain('<h3 id="klein">');
+    expect(built.toc).toEqual([
+      { kind: "heading", id: "de-negen-punten", text: "De négen punten" },
+      { kind: "open" },
+      { kind: "heading", id: "een-voorbeeld-uit-de-sector", text: "Een voorbeeld uit de sector" },
+      { kind: "kordis" },
+    ]);
+  });
+
+  it("refuses two subheadings with the same anchor, or one the page uses itself", () => {
+    expect(() => compileContent(learnHead + "## Punt\n\n## Punt", "content/leren/a.md")).toThrow(/hetzelfde anker/);
+    expect(() => compileContent(learnHead + "## Bronnen", "content/leren/a.md")).toThrow(/hetzelfde anker/);
   });
 });

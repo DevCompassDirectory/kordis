@@ -10,7 +10,7 @@ import { cx } from "~/core/ui/focus";
 const prose = cx(
   "max-w-[68ch] text-[17px] leading-[1.7] text-text-secondary",
   "[&_p]:my-0 [&_p+p]:mt-4 [&_strong]:font-semibold [&_strong]:text-text-primary",
-  "[&_h2]:mt-11 [&_h2]:mb-3 [&_h2]:text-[26px] [&_h2]:leading-[1.2] [&_h2]:font-[650] [&_h2]:tracking-[-0.015em] [&_h2]:text-text-primary",
+  "[&_h2]:scroll-mt-24 [&_h3]:scroll-mt-24 [&_h2]:mt-11 [&_h2]:mb-3 [&_h2]:text-[26px] [&_h2]:leading-[1.2] [&_h2]:font-[650] [&_h2]:tracking-[-0.015em] [&_h2]:text-text-primary",
   "[&_h3]:mt-8 [&_h3]:mb-2 [&_h3]:text-[19px] [&_h3]:leading-[1.3] [&_h3]:font-[650] [&_h3]:text-text-primary",
   "[&>:first-child]:mt-0",
   "[&_ul]:my-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:mt-1.5 [&_li]:pl-1",
@@ -33,32 +33,76 @@ export function Prose({ children }: { children: ReactNode }) {
 
 const asideTitle = { open: "site.article.open.title", kordis: "site.article.kordis.title" } as const;
 
+/** The anchors of the two blocks and of In het kort, for Op deze pagina (ARCHITECTUUR 3.27). */
+export const proseAnchors = { summary: "in-het-kort", open: "wat-niet-vaststaat", kordis: "zo-werkt-dit-in-kordis" } as const;
+
+/** Splits the first paragraph off a part, for In het kort. */
+function firstParagraph(html: string): [string, string] {
+  const end = html.indexOf("</p>");
+  if (!html.startsWith("<p>") || end === -1) return ["", html];
+  return [html.slice(0, end + 4), html.slice(end + 4)];
+}
+
 /**
  * The body of a built Markdown file. The two separate blocks of A17 3 get a surface of their own and
  * their heading from the texts, so they stand apart from the explanation. Wat niet vaststaat is sunken,
  * Zo werkt dit in Kordis has the brand edge.
  */
-export function ProseParts({ parts }: { parts: ContentPart[] }) {
+export function ProseParts({
+  parts,
+  summary = false,
+  kordisExtra,
+}: {
+  parts: ContentPart[];
+  /** The first paragraph is the answer in short (A17 3), larger, with a heading for a screen reader. */
+  summary?: boolean;
+  /** Something from the app under the text of Zo werkt dit in Kordis. */
+  kordisExtra?: ReactNode;
+}) {
   const text = useText();
   return (
     <Prose>
-      {parts.map((part, index) =>
-        part.kind === "text" ? (
+      {parts.map((part, index) => {
+        if (part.kind === "text" && summary && index === 0) {
+          const [first, rest] = firstParagraph(part.html);
+          return (
+            <div key={index}>
+              {first && (
+                <section
+                  id={proseAnchors.summary}
+                  data-summary=""
+                  className="mb-8 scroll-mt-24 rounded-xl border border-border-subtle border-l-[3px] border-l-interactive bg-interactive-subtle px-5 py-5 md:px-6"
+                >
+                  <h2 className="mt-0! mb-2! text-[13px]! leading-5! font-semibold! tracking-[0.04em] text-interactive! uppercase">{text("site.article.summary")}</h2>
+                  <div className="text-[19px] leading-[1.6] text-text-primary" dangerouslySetInnerHTML={{ __html: first }} />
+                </section>
+              )}
+              <div className="[&>:first-child]:mt-0" dangerouslySetInnerHTML={{ __html: rest }} />
+            </div>
+          );
+        }
+        return part.kind === "text" ? (
           <div key={index} className="[&+*]:mt-4 [&>:first-child]:mt-0" dangerouslySetInnerHTML={{ __html: part.html }} />
         ) : (
           <aside
             key={index}
+            id={proseAnchors[part.kind]}
             data-aside={part.kind}
             className={cx(
-              "my-8 rounded-lg px-5 py-5 md:px-6",
+              "my-8 scroll-mt-24 rounded-lg px-5 py-5 md:px-6",
               part.kind === "open" ? "bg-surface-sunken" : "border border-border-default border-l-[3px] border-l-interactive bg-surface-raised",
             )}
           >
             <h2 className="mt-0! mb-2! text-[17px]! leading-[1.4]! font-semibold">{text(asideTitle[part.kind])}</h2>
             <div className="[&>:first-child]:mt-0" dangerouslySetInnerHTML={{ __html: part.html }} />
+            {part.kind === "kordis" && kordisExtra && (
+              <div data-aside-example="" className="mt-5 max-w-[460px]">
+                {kordisExtra}
+              </div>
+            )}
           </aside>
-        ),
-      )}
+        );
+      })}
     </Prose>
   );
 }

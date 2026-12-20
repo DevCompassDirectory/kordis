@@ -1,7 +1,7 @@
 import { Marked } from "marked";
 import { parse as parseYaml } from "yaml";
 import { schemas } from "./schema";
-import type { CompiledContent, ContentKind, ContentPart } from "./types";
+import type { CompiledContent, ContentKind, ContentPart, TocEntry } from "./types";
 
 // Turns a Markdown file into its head as data, its HTML and its reading time. Runs only while
 // building, from the Vite plugin in scripts/contentPlugin.ts (ARCHITECTUUR 3.26).
@@ -15,6 +15,21 @@ function escapeHtml(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
+/** The anchor of a subheading: lower case, without accents, words joined by a hyphen. */
+export function anchorOf(text: string): string {
+  return text
+    .toLocaleLowerCase("nl")
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&[a-z]+;/g, " ")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+/** The anchors that the page itself uses for the two blocks and the sources. */
+export const reservedAnchors = ["in-het-kort", "wat-niet-vaststaat", "zo-werkt-dit-in-kordis", "bronnen", "verwante-artikelen"];
+
 const marked = new Marked({
   gfm: true,
   renderer: {
@@ -22,13 +37,14 @@ const marked = new Marked({
     html: ({ text }) => escapeHtml(text),
     heading({ tokens, depth }) {
       if (depth === 1) throw new Error("een kop van niveau 1 hoort in de kop van het bestand, als title");
-      return `<h${depth}>${this.parser.parseInline(tokens)}</h${depth}>\n`;
+      const inner = this.parser.parseInline(tokens);
+      return `<h${depth} id="${anchorOf(inner)}">${inner}</h${depth}>\n`;
     },
     link({ href, title, tokens }) {
       const inner = this.parser.parseInline(tokens);
       const external = /^https?:\/\//.test(href);
       const titleAttr = title ? ` title="${escapeHtml(title)}"` : "";
-      return `<a href="${escapeHtml(href)}"${titleAttr}${external ? ' rel="noreferrer"' : ""}>${inner}</a>`;
+      return `<a href="${escapeHtml(href)}"${titleAttr}${external ? ' target="_blank" rel="noreferrer"' : ""}>${inner}</a>`;
     },
   },
 });
@@ -72,6 +88,25 @@ function splitParts(body: string): ContentPart[] {
   return parts;
 }
 
+/** Op deze pagina: the subheadings of level 2 in their order, and where the two blocks stand. */
+function tableOfContents(parts: ContentPart[]): TocEntry[] {
+  const entries: TocEntry[] = [];
+  const seen = new Set<string>(reservedAnchors);
+  for (const part of parts) {
+    if (part.kind !== "text") {
+      entries.push({ kind: part.kind });
+      continue;
+    }
+    for (const match of part.html.matchAll(/<h2 id="([^"]*)">([\s\S]*?)<\/h2>/g)) {
+      const id = match[1]!;
+      if (!id || seen.has(id)) throw new Error(`de kop ${match[2]} heeft hetzelfde anker als een andere kop`);
+      seen.add(id);
+      entries.push({ kind: "heading", id, text: match[2]!.replace(/<[^>]*>/g, "") });
+    }
+  }
+  return entries;
+}
+
 function readingMinutes(body: string): number {
   const words = body.replace(/[#>*_`|:-]/g, " ").split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.ceil(words / WORDS_PER_MINUTE));
@@ -99,11 +134,13 @@ export function compileContent(source: string, file: string): CompiledContent {
       throw new Error(`de kop klopt niet. ${fields.join("; ")}`);
     }
     const body = source.slice(head[0].length);
+    const parts = splitParts(body);
     return {
       kind,
       slug,
       meta: result.data,
-      parts: splitParts(body),
+      parts,
+      toc: tableOfContents(parts),
       readingMinutes: readingMinutes(body),
     } as CompiledContent;
   } catch (error) {

@@ -18,6 +18,8 @@ export default [
   route(routePath("featuresPlanning"), "site/pages/PlanningPage.tsx"),
   route(routePath("pricing"), "site/pages/PricingPage.tsx"),
   route(routePath("faq"), "site/pages/FaqPage.tsx"),
+  route(routePath("learn"), "site/pages/LearnPage.tsx"),
+  route(routePath("learnArticle"), "site/pages/LearnArticlePage.tsx"),
   route(routePath("forCompanies"), "site/pages/CompaniesPage.tsx"),
   route(routePath("forWorkers"), "site/pages/WorkersPage.tsx"),
   route(routePath("ownCrew"), "site/pages/CrewPage.tsx"),

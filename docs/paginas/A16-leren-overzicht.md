@@ -4,7 +4,7 @@
 |---|---|
 | Route | `/leren` |
 | Voor wie | een bezoeker die iets wil begrijpen over werken met zzp'ers, en een gebruiker die vanuit de app op een vraagteken klikte |
-| Fase | V. Nieuw |
+| Fase | V. Gebouwd op 20-12 in stap V.13, wacht op nakijken |
 | Flows | SI-4 |
 
 ## 1. Functie
@@ -50,7 +50,7 @@ De artikelen zijn bestanden in de code (Markdown met een kop voor titel, groep, 
 
 ## 9. Open punten
 
-1. **Het artikel over het rechtsvermoeden** wacht op het officiele bedrag.
+1. **Het artikel over het rechtsvermoeden.** Opgelost op 20-12: het noemt het bedrag uit de wet (€ 36, Stb. 2026, 158) en het bedrag dat de Rijksoverheid noemt vanaf 1 januari 2027 (€ 39), met wat nog niet vaststaat (ARCHITECTUUR 3.27).
 
 Besloten op 19-12: Leren gaat live met vijf artikelen: zelfstandig of in dienst, wat een dossier is, het rechtsvermoeden, wat te doen bij Twijfel, en werken in Duitsland. De rest komt tijdens de pilot. Naast Leren komt er een blog (`paginas/A22-A23-blog.md`).
 

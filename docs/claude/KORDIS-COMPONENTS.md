@@ -1035,6 +1035,8 @@ interface ArticleCardProps { title: string; summary: string; date: string; readi
 interface CategoryNavProps { categories: Array<{ key: string; label: string; href: string }>; active?: string; }
 ```
 
+`ArticleCard` krijgt het onderwerp met zijn icoon, een `seed` voor het beeld en `featured`. `ArticleCover` tekent het beeld van een artikel. `ArticleToc` en `ArticleFacts` vormen de zijbalk van een artikel (ARCHITECTUUR 3.27).
+
 Leren, het blog en de juridische pagina's zijn Markdown in `content/`, met een kop voor titel, datum, schrijver, categorie en omschrijving. Geen beheeromgeving en geen database. Een nieuw bericht is een nieuwe uitrol.
 
 - **Een artikel in Leren toont altijd zijn bron, versie en controledatum.**

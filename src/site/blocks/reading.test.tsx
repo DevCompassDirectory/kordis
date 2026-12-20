@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
@@ -63,7 +63,7 @@ describe("ArticleSources", () => {
     expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("Bronnen");
     const items = document.querySelectorAll("[data-article-source]");
     expect(items).toHaveLength(2);
-    expect(within(items[0] as HTMLElement).getByRole("link", { name: "Een eerste bron" })).toHaveAttribute("href", "https://example.org/bron-een");
+    expect(within(items[0] as HTMLElement).getByRole("link", { name: "Een eerste bron (opent in een nieuw tabblad)" })).toHaveAttribute("href", "https://example.org/bron-een");
     expect(items[0]!.textContent).toContain("Geraadpleegd op 05-01-2026");
   });
 });
@@ -88,5 +88,23 @@ describe("StaleNotice", () => {
     renderUi(<StaleNotice kind="post" since="2020-01-01" learnHref="/leren/gezichtspunten" />);
     expect(screen.getByText(/De regels kunnen sindsdien zijn veranderd/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Lees de uitleg in Leren" })).toHaveAttribute("href", "/leren/gezichtspunten");
+  });
+});
+
+describe("the sources open elsewhere", () => {
+  it("opens a source on another site in a new tab, and a page of the site in the same tab", () => {
+    const { container } = render(
+      <ArticleSources
+        sources={[
+          { name: "Rijksoverheid", url: "https://www.rijksoverheid.nl/a", consultedAt: "2026-12-20" },
+          { name: "Mensen en dossiers", url: "/functies/mensen-en-dossiers", consultedAt: "2026-12-20" },
+        ]}
+      />,
+    );
+    const [outside, inside] = container.querySelectorAll("[data-article-source] a");
+    expect(outside).toHaveAttribute("target", "_blank");
+    expect(outside).toHaveAttribute("rel", "noreferrer");
+    expect(outside!.textContent).toContain("opent in een nieuw tabblad");
+    expect(inside).not.toHaveAttribute("target");
   });
 });

@@ -6,9 +6,14 @@ export type ContentKind = "learn" | "post" | "legal";
 export const learnGroups = ["rules", "dossier", "terms", "foreign", "chains", "certificates"] as const;
 export type LearnGroup = (typeof learnGroups)[number];
 
+/** The examples from the app that may stand in Zo werkt dit in Kordis (ARCHITECTUUR 3.27). */
+export const contentExamples = ["project-people", "person-steps", "outcomes", "terms", "terms-headline", "foreign", "required", "passport", "question"] as const;
+export type ContentExample = (typeof contentExamples)[number];
+
 export interface LearnSource {
   name: string;
   url: string;
+  /** A full link, or a path on this site such as /functies/mensen-en-dossiers. */
   /** The day Kordis consulted it, such as 2026-12-19. */
   consultedAt: string;
 }
@@ -22,6 +27,10 @@ export interface LearnMeta {
   lastCheckedAt: string;
   sources: LearnSource[];
   related: string[];
+  /** The example from the app in Zo werkt dit in Kordis. */
+  example?: ContentExample;
+  /** The article that stands large at the top of Leren. */
+  featured: boolean;
 }
 
 export interface PostMeta {
@@ -48,11 +57,15 @@ export interface ContentPart {
   html: string;
 }
 
+/** An entry of Op deze pagina: a subheading of level 2 with its anchor, or one of the two blocks. */
+export type TocEntry = { kind: "heading"; id: string; text: string } | { kind: "open" | "kordis" };
+
 interface Compiled<K extends ContentKind, M> {
   kind: K;
   slug: string;
   meta: M;
   parts: ContentPart[];
+  toc: TocEntry[];
   readingMinutes: number;
 }
 

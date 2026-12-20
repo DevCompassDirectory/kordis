@@ -51,3 +51,6 @@ effectiveFrom: 2026-12-31
 - `::: open` ... `:::` is het blok Wat niet vaststaat, `::: kordis` ... `:::` het blok Zo werkt dit in Kordis.
 - HTML in de tekst wordt als tekst getoond, nooit uitgevoerd.
 - Een tabel schuift op een telefoon opzij.
+
+
+Bij Leren mag `featured: true`: dat artikel staat groot bovenaan het overzicht. Geef het aan een artikel tegelijk. Een kop `##` in de tekst komt in Op deze pagina; geef elke kop een eigen naam.
