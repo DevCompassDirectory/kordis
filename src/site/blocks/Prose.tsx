@@ -31,12 +31,26 @@ export function Prose({ children }: { children: ReactNode }) {
   );
 }
 
-const asideTitle = { open: "site.article.open.title", kordis: "site.article.kordis.title" } as const;
+const asideTitle = {
+  open: "site.article.open.title",
+  kordis: "site.article.kordis.title",
+} as const;
 
 /** The anchors of the two blocks and of In het kort, for Op deze pagina (ARCHITECTUUR 3.27). */
-export const proseAnchors = { summary: "in-het-kort", open: "wat-niet-vaststaat", kordis: "zo-werkt-dit-in-kordis" } as const;
+export const proseAnchors = {
+  summary: "in-het-kort",
+  open: "wat-niet-vaststaat",
+  kordis: "zo-werkt-dit-in-kordis",
+} as const;
 
 /** Splits the first paragraph off a part, for In het kort. */
+/** Everything before the first subheading: the short version of a legal text (B1 3, B2 3). */
+function beforeFirstHeading(html: string): [string, string] {
+  const end = html.indexOf("<h2");
+  if (end <= 0) return ["", html];
+  return [html.slice(0, end), html.slice(end)];
+}
+
 function firstParagraph(html: string): [string, string] {
   const end = html.indexOf("</p>");
   if (!html.startsWith("<p>") || end === -1) return ["", html];
@@ -54,8 +68,11 @@ export function ProseParts({
   kordisExtra,
 }: {
   parts: ContentPart[];
-  /** The first paragraph is the answer in short (A17 3), larger, with a heading for a screen reader. */
-  summary?: boolean;
+  /**
+   * The first paragraph is the answer in short (A17 3), larger, with a heading for a screen reader.
+   * "intro": everything before the first subheading is In het kort, as on a legal page.
+   */
+  summary?: boolean | "intro";
   /** Something from the app under the text of Zo werkt dit in Kordis. */
   kordisExtra?: ReactNode;
 }) {
@@ -64,7 +81,10 @@ export function ProseParts({
     <Prose>
       {parts.map((part, index) => {
         if (part.kind === "text" && summary && index === 0) {
-          const [first, rest] = firstParagraph(part.html);
+          const [first, rest] =
+            summary === "intro"
+              ? beforeFirstHeading(part.html)
+              : firstParagraph(part.html);
           return (
             <div key={index}>
               {first && (
@@ -73,16 +93,33 @@ export function ProseParts({
                   data-summary=""
                   className="mb-8 scroll-mt-24 rounded-xl border border-border-subtle border-l-[3px] border-l-interactive bg-interactive-subtle px-5 py-5 md:px-6"
                 >
-                  <h2 className="mt-0! mb-2! text-[13px]! leading-5! font-semibold! tracking-[0.04em] text-interactive! uppercase">{text("site.article.summary")}</h2>
-                  <div className="text-[19px] leading-[1.6] text-text-primary" dangerouslySetInnerHTML={{ __html: first }} />
+                  <h2 className="mt-0! mb-2! text-[13px]! leading-5! font-semibold! tracking-[0.04em] text-interactive! uppercase">
+                    {text("site.article.summary")}
+                  </h2>
+                  <div
+                    className={cx(
+                      "text-text-primary [&>:first-child]:mt-0 [&>:last-child]:mb-0",
+                      summary === "intro"
+                        ? "text-[17px] leading-[1.6]"
+                        : "text-[19px] leading-[1.6]",
+                    )}
+                    dangerouslySetInnerHTML={{ __html: first }}
+                  />
                 </section>
               )}
-              <div className="[&>:first-child]:mt-0" dangerouslySetInnerHTML={{ __html: rest }} />
+              <div
+                className="[&>:first-child]:mt-0"
+                dangerouslySetInnerHTML={{ __html: rest }}
+              />
             </div>
           );
         }
         return part.kind === "text" ? (
-          <div key={index} className="[&+*]:mt-4 [&>:first-child]:mt-0" dangerouslySetInnerHTML={{ __html: part.html }} />
+          <div
+            key={index}
+            className="[&+*]:mt-4 [&>:first-child]:mt-0"
+            dangerouslySetInnerHTML={{ __html: part.html }}
+          />
         ) : (
           <aside
             key={index}
@@ -90,11 +127,18 @@ export function ProseParts({
             data-aside={part.kind}
             className={cx(
               "my-8 scroll-mt-24 rounded-lg px-5 py-5 md:px-6",
-              part.kind === "open" ? "bg-surface-sunken" : "border border-border-default border-l-[3px] border-l-interactive bg-surface-raised",
+              part.kind === "open"
+                ? "bg-surface-sunken"
+                : "border border-border-default border-l-[3px] border-l-interactive bg-surface-raised",
             )}
           >
-            <h2 className="mt-0! mb-2! text-[17px]! leading-[1.4]! font-semibold">{text(asideTitle[part.kind])}</h2>
-            <div className="[&>:first-child]:mt-0" dangerouslySetInnerHTML={{ __html: part.html }} />
+            <h2 className="mt-0! mb-2! text-[17px]! leading-[1.4]! font-semibold">
+              {text(asideTitle[part.kind])}
+            </h2>
+            <div
+              className="[&>:first-child]:mt-0"
+              dangerouslySetInnerHTML={{ __html: part.html }}
+            />
             {part.kind === "kordis" && kordisExtra && (
               <div data-aside-example="" className="mt-5 max-w-[460px]">
                 {kordisExtra}

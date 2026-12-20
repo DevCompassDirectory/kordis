@@ -62,7 +62,7 @@ export function SiteHeader() {
   useDismiss(menuOpen, () => setOpenOn(null), panel);
 
   return (
-    <header className="sticky top-0 z-10 border-b border-border-subtle bg-[color-mix(in_srgb,var(--surface)_88%,transparent)] backdrop-blur-[10px]">
+    <header className="sticky top-0 z-10 print:hidden border-b border-border-subtle bg-[color-mix(in_srgb,var(--surface)_88%,transparent)] backdrop-blur-[10px]">
       <div ref={panel} className="mx-auto max-w-[1120px] px-6">
         <div className="flex h-16 items-center gap-7">
           <Wordmark />

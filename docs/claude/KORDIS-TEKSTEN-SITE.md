@@ -828,4 +828,13 @@ Backstage is de ene plek voor de uitleg en de berichten (ARCHITECTUUR 3.28). Ler
 | `site.post.notFound.title` | Dit artikel bestaat niet |
 | `site.post.notFound.link` | Naar Backstage |
 
+## De juridische pagina's (B1 tot en met B5)
+
+De teksten zelf staan in `content/juridisch/`, met hun versie (ARCHITECTUUR 3.30). Hier staan alleen de woorden om de tekst heen. De kop gebruikt `site.article.version` en `site.article.effective`.
+
+| Sleutel | Tekst |
+|---|---|
+| `site.legal.pilot` | Kordis draait in een besloten pilot. Het gebruik is gratis. Voordat er betaald wordt, komen de definitieve voorwaarden. |
+| `site.legal.print` | Bewaar als pdf |
+
 *Volgend deel: de teksten van de app.*

@@ -1,5 +1,7 @@
 # B5 Cookies
 
+**Gebouwd bij V.16 (20-12-2026).** De tekst staat in `content/juridisch/cookies.md`, versie pilot 0.1, met de gegevens uit `content/juridisch/gegevens.yaml`. Wat er bij de bouw is besloten, staat in ARCHITECTUUR 3.30.
+
 | | |
 |---|---|
 | Route | `/cookies` |

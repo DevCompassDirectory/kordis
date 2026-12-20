@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # The database test (ARCHITECTUUR 3.8): builds an empty local PostgreSQL from supabase/migrations,
-# in order, and runs the 235 checks as seven people. Nothing is sent to Supabase.
+# in order, and runs the 241 checks as seven people. Nothing is sent to Supabase.
 #
 #   npm run db:test               the test, then the control query
-#   npm run db:test -- --mutation also removes four protections first: the test must report 18 failures
+#   npm run db:test -- --mutation also removes four protections first: the test must report 19 failures
 #
 # Needs initdb, pg_ctl and psql. Set PG_BIN if they are not on the PATH.
 set -euo pipefail

@@ -566,5 +566,7 @@
   "newsletter.unsubscribe.failed": "Het afmelden is niet gelukt. Open de link nog een keer.",
   "newsletter.link.expired": "Deze link is verlopen. Meld je opnieuw aan op Backstage.",
   "newsletter.link.invalid": "Deze link werkt niet. Meld je opnieuw aan op Backstage.",
-  "newsletter.link.back": "Naar Backstage"
+  "newsletter.link.back": "Naar Backstage",
+  "legal.pilot": "Kordis draait in een besloten pilot. Het gebruik is gratis. Voordat er betaald wordt, komen de definitieve voorwaarden.",
+  "legal.print": "Bewaar als pdf"
 }

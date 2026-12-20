@@ -43,11 +43,16 @@ learn: gezichtspunten   # de uitleg waar het naar verwijst, verplicht als aboutR
 
 ```yaml
 ---
-title: Algemene voorwaarden
-version: "2026-12"
-effectiveFrom: 2026-12-31
+title: Voorwaarden
+version: pilot 0.1
+effectiveFrom: 2026-12-20
 ---
 ```
+
+- De gegevens van het bedrijf staan op een plek, in `content/juridisch/gegevens.yaml`. In de tekst schrijf je `{{naam}}`, `{{adres}}`, `{{kvk}}` enzovoort; die worden bij het bouwen ingevuld. Een naam die niet in het bestand staat, laat het bouwen stoppen.
+- Alles voor de eerste `##` is In het kort.
+- **Een andere tekst is een nieuwe versie.** `supabase/functions/_shared/legal.ts` noemt per tekst de versie en een vingerafdruk van de tekst. Verander je een woord, of een gegeven in `gegevens.yaml`, dan stopt `npm run check` en zegt welke vingerafdruk erbij hoort. Geef het bestand dan een nieuwe `version` en `effectiveFrom`, en zet dezelfde versie en de nieuwe vingerafdruk in `legal.ts`.
+- Geen tekst tussen vierkante haken. Wat nog niet vaststaat, staat er niet.
 
 ## In de tekst
 

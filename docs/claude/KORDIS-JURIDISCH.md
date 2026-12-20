@@ -354,10 +354,16 @@ Je doet mee aan de besloten pilot van Kordis.
 
 **In te vullen bij het bouwen**
 
-1. De host, de maildienst en de foutendienst, met waar ze gegevens bewaren. In de privacyverklaring en de verwerkersovereenkomst. De host is Vercel (ARCHITECTUUR 3.14), de maildienst Brevo (ARCHITECTUUR 3.23).
-2. Of er gegevens buiten Europa komen.
-3. De namen en termijnen van de cookies van Matomo.
-4. De datum van livegang bij elke tekst.
+Bij V.16 (20-12) staan de teksten in `content/juridisch/`. Die bestanden gelden; de teksten hierboven zijn het concept. Wat er bij de bouw veranderde, staat in ARCHITECTUUR 3.30. In het kort:
+
+1. De host en de maildienst staan in de privacyverklaring 5 en 6, nagekeken bij Vercel en Brevo zelf. De foutendienst komt er pas bij als die gekozen is.
+2. Buiten Europa staat in de privacyverklaring 6, en de verwerkersovereenkomst 7 verwijst daarheen.
+3. De cookies van Matomo komen er met V.17, als nieuwe versie. Cookies noemt nu alleen de keuze voor licht of donker.
+4. Elke tekst geldt vanaf 20-12-2026, versie pilot 0.1.
+5. Nieuw in de privacyverklaring: hoofdstuk 4 Hoe lang, en hoofdstuk 5 Wie er verder bij komt, met de termijnen die de database afdwingt (migratie `0010_retention.sql`). De rijen Verstuurde mails en Misbruik tegengaan zijn erbij gekomen.
+6. De aansprakelijkheid is het uitgangspunt uit hoofdstuk 3. Recht en rechter, en de termijn van dossiers na het einde van een account, zeggen dat een jurist ze vastlegt voordat er betaald wordt.
+7. De dagelijkse reservekopie staat er niet meer in, tot nagekeken is wat het abonnement bij Supabase doet.
+8. Beveiliging heet in de teksten nu bescherming, omdat veilig niet in een zichtbare tekst mag.
 
 **Voor jullie**
 

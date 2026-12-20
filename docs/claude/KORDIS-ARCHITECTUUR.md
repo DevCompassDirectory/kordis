@@ -588,3 +588,20 @@ Leren is bij V.14 opgegaan in Backstage (3.28). Wat hieronder over het overzicht
 | De mail | `render` in `_shared/mail/templates.ts` kan een knop tonen, met het adres er los onder voor wie geen knop ziet |
 | Waar het formulier staat | op Backstage onder de filters, met het anker `nieuwsbrief`; op een telefoon onder de lijst. Onder elk artikel als blok over de breedte. De zijbalk van Backstage blijft alleen staan op een scherm van minstens 860 pixels hoog, zodat het formulier er heel op past |
 | Houd me op de hoogte | een link naar `/blog#nieuwsbrief` in het blok Richting op Home, onder de modules die later komen op Functies, en naast de knop in Wil je meedenken op Planning. Dit lost de punten uit 3.18, 3.19 en 3.21 in |
+
+### 3.30 Bij stap V.16
+
+| Onderwerp | Besluit |
+|---|---|
+| De teksten | zes bestanden in `content/juridisch/`: `voorwaarden`, `privacy`, `impressum`, `verwerkersovereenkomst` en `cookies` op hun route uit het register (B1 tot en met B5), en `pilotafspraak` zonder pagina, voor het vinkje bij het aanmelden (C3, bij M0). Een pagina `LegalPage` toont ze alle vijf, vooraf gebouwd |
+| De versie | elke tekst, ook het Impressum, heeft in de kop een versie en een datum vanaf wanneer hij geldt. De eerste versie is `pilot 0.1`, geldend vanaf 20-12-2026 |
+| Geen andere tekst zonder nieuwe versie (B1 8) | `supabase/functions/_shared/legal.ts` noemt per tekst de versie en een vingerafdruk: de eerste 16 tekens van de sha-256 van de tekst zoals hij getoond wordt, met de gegevens ingevuld en zonder versie en datum. `src/core/content/legal.test.ts` draait in `npm run check` en stopt als een versie verschilt of als de tekst veranderde zonder nieuwe versie. Een functie die een akkoord vastlegt, neemt de versie uit `legal.ts` (3.6) |
+| De gegevens van het bedrijf | een bestand, `content/juridisch/gegevens.yaml`. De teksten gebruiken `{{naam}}`, `{{adres}}`, `{{kvk}}` enzovoort, die bij het bouwen worden ingevuld. Omdat de vingerafdruk over de ingevulde tekst gaat, geeft een nieuw adres ook een nieuwe versie |
+| Wat er nog niet is | staat er niet. Geen tekst tussen haken; een test kijkt dat na. Matomo, de foutendienst, de cookie voor de toestemming en de sessie bij het inloggen komen erbij met V.17 en M0, als nieuwe versie. De aansprakelijkheid is het uitgangspunt van JURIDISCH voor de pilot. Recht en rechter, en de termijn van dossiers na het einde van een account, legt een jurist vast voordat er betaald wordt; de tekst zegt dat zo |
+| Buiten Europa | nagekeken op 20-12 bij de diensten zelf. Vercel: Vercel Inc. in de Verenigde Staten, de verwerking vooral daar, met het EU-U.S. Data Privacy Framework en de standaardcontractbepalingen (vercel.com/legal/privacy-policy en vercel.com/legal/dpa). Brevo: Brevo SAS in Parijs; gegevens kunnen naar de Verenigde Staten en India, met passende waarborgen (brevo.com/legal/privacypolicy). Waar Brevo de gegevens zelf bewaart, staat daar niet; dat staat in de verwerkersovereenkomst van Brevo (ACTIES-PASCAL 5) |
+| De bewaartermijnen | de privacyverklaring belooft alleen wat de database doet. Migratie `0010_retention.sql`: de functie `purge_expired()` verwijdert een vraag via Contact en een aanmelding voor de pilot na een jaar (`retention_days_contact`), een regel van `mail_log` na negentig dagen (`retention_days_mail_log`) en een telling in `rate_limits` na een dag. pg_cron draait hem elke nacht om 03:15 UTC (`purge-expired`). Alleen de service role mag hem aanroepen |
+| Cookies | de site bewaart nu alleen de keuze voor licht of donker, in de opslag van de browser. De tabel op Cookies noemt precies dat, zodat de controle van V.18 kan slagen |
+| Tijdens de pilot | Voorwaarden heeft bovenaan de regel dat Kordis in een besloten pilot draait (B1 5), zolang `siteMode` pilot is |
+| Bewaren als pdf (B4 3) | een knop op de verwerkersovereenkomst opent het afdrukken van de browser. Bij afdrukken vallen de kop, de voet, de knop en Op deze pagina weg |
+| Eerdere versies | komen er als er een tweede versie is |
+| In het kort | bij een juridische tekst is alles voor de eerste `##` In het kort |

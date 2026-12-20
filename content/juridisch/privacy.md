@@ -1,0 +1,93 @@
+---
+title: Privacyverklaring
+version: pilot 0.1
+effectiveFrom: 2026-12-20
+---
+
+| Gegeven | Wie het ziet |
+|---|---|
+| Je paspoort | jij, en een opdrachtgever alleen als je het met hem deelt of tijdens een klus die je hebt geaccepteerd |
+| Je prijs en voorwaarden | jij, en de opdrachtgever aan wie je ze aanbiedt of met wie je ze hebt afgesproken |
+| Een dossier | de twee partijen van die klus |
+| In een keten | het bedrijf erboven ziet dat je er bent, in welke rol, op welke dagen, voor welke prijs en of er een vereist certificaat ontbreekt. Niet je dossier, niet de rest van je afspraken en niet je paspoort |
+| Wij | niets van de inhoud, tenzij jij toestemming geeft om mee te kijken. Wat we dan openen, wordt vastgelegd en kun je zien |
+
+{{handelsnaam}} vraagt nergens om een burgerservicenummer.
+
+## 1. Wie verantwoordelijk is
+
+{{naam}}, {{adres}}. Voor vragen over je gegevens: [{{email}}](mailto:{{email}}).
+
+## 2. Twee rollen
+
+Voor je account, je paspoort en deze site zijn wij verantwoordelijk.
+
+Legt een bedrijf in {{handelsnaam}} iets vast over de mensen die het inhuurt, zoals de antwoorden in een dossier, dan is dat bedrijf daarvoor verantwoordelijk. Wij verwerken die gegevens in opdracht van dat bedrijf. Daarvoor is er een [verwerkersovereenkomst](/verwerkersovereenkomst).
+
+## 3. Welke gegevens, waarvoor en op welke grond
+
+| Soort | Wat | Waarvoor | Grond |
+|---|---|---|---|
+| Account | naam, e-mailadres, telefoonnummer, wachtwoord als afdruk | inloggen en je kunnen bereiken | uitvoering van de overeenkomst |
+| Onderneming | naam, adres, registratienummer, btw-nummer | in documenten en bij de ander tonen | uitvoering van de overeenkomst |
+| Paspoort | certificaten, verzekeringen, de ondernemers-intake, je voorwaarden | delen met wie jij kiest | uitvoering van de overeenkomst |
+| Afspraken en klussen | prijs, voorwaarden, dagen, rollen | de afspraak vastleggen | uitvoering van de overeenkomst |
+| Dossiers | antwoorden, uitkomst, besluiten | in opdracht van het bedrijf | zie de verwerkersovereenkomst |
+| Handtekeningen | naam, e-mailadres, tijdstip, het adres van je verbinding, een kenmerk van het document | bewijs dat er is getekend | uitvoering van de overeenkomst en gerechtvaardigd belang |
+| Berichten | wat je bij een klus schrijft | afstemming | uitvoering van de overeenkomst |
+| Contact en de pilot | naam, e-mailadres, bedrijfsnaam, je bericht | reageren op je vraag of je aanmelding | je verzoek |
+| Nieuwsbrief | e-mailadres, en wanneer en vanaf welk adres je je aanmelding bevestigde | nieuws sturen | je toestemming |
+| Verstuurde mails | aan wie, welke mail en wanneer | nagaan of een mail is aangekomen | gerechtvaardigd belang |
+| Misbruik tegengaan | pogingen om in te loggen of een formulier te versturen, als afdruk van je adres; wie wat wanneer deed | misbruik tegengaan en kunnen navertellen wat er gebeurde | gerechtvaardigd belang |
+
+## 4. Hoe lang
+
+| Soort | Termijn |
+|---|---|
+| Account en paspoort | tot je je account verwijdert |
+| Vastgelegde dossiers en getekende documenten | zolang het account van de opdrachtgever bestaat. Wat er daarna gebeurt, legt een jurist vast voordat er voor {{handelsnaam}} betaald wordt |
+| Een vraag via Contact of een aanmelding voor de pilot | een jaar |
+| Nieuwsbrief | tot je je afmeldt |
+| Verstuurde mails | negentig dagen |
+
+## 5. Wie er verder bij komt
+
+Wij gebruiken deze diensten. Ze verwerken gegevens alleen voor ons.
+
+| Dienst | Wat het doet | Waar de gegevens staan |
+|---|---|---|
+| Supabase | de database, het inloggen, de opslag van bestanden | Frankfurt, Duitsland |
+| Vercel | de site en de app tonen. Vercel ziet daarbij het adres van je verbinding | vooral in de Verenigde Staten |
+| Brevo | mails versturen | Brevo SAS in Parijs, Frankrijk |
+
+Wij verkopen geen gegevens en delen niets met adverteerders.
+
+## 6. Buiten Europa
+
+Vercel is een Amerikaans bedrijf. Gegevens die via Vercel gaan, kunnen in de Verenigde Staten worden verwerkt. Vercel doet mee aan het EU-U.S. Data Privacy Framework, en gebruikt daarnaast de standaardcontractbepalingen van de Europese Commissie.
+
+Brevo kan gegevens doorgeven aan landen buiten Europa, met name de Verenigde Staten en India. Brevo zegt daarbij passende waarborgen te nemen.
+
+De database van {{handelsnaam}} staat in Frankfurt.
+
+## 7. Je rechten
+
+Je kunt je gegevens inzien, verbeteren, meenemen en laten verwijderen. Je kunt bezwaar maken tegen een verwerking en een toestemming intrekken. Veel hiervan doe je zelf, in de instellingen van je account. Voor de rest mail je naar [{{email}}](mailto:{{email}}). We reageren binnen een maand.
+
+Ben je het niet met ons eens, dan kun je een klacht indienen bij de toezichthouder in je eigen land. In Nederland is dat de Autoriteit Persoonsgegevens.
+
+## 8. Je account verwijderen
+
+Verwijder je je account, dan gaan je paspoort, je certificaten, je intake en je voorwaarden weg. Vastgelegde dossiers en getekende documenten waarin je voorkomt, blijven bij de andere partij. Die moet ze kunnen laten zien. Je naam blijft daarin staan. Een getekend dossier is van twee partijen.
+
+## 9. Hoe we je gegevens beschermen
+
+Elke tabel in de database is zo ingesteld dat je alleen ziet wat van jou is of wat met je is gedeeld. De verbinding is versleuteld. Van een link in een mail bewaren we alleen een afdruk. Wat is vastgelegd, kan in {{handelsnaam}} niemand wijzigen.
+
+## 10. Tijdens de pilot
+
+{{handelsnaam}} draait in een besloten pilot met een klein aantal bedrijven. Wij vragen hun om feedback over het gebruik. Die feedback gaat nooit over de inhoud van dossiers.
+
+## 11. Wijzigingen
+
+Een nieuwe dienst of een andere verwerking is een nieuwe versie van deze verklaring. Wie een account heeft, krijgt daar bericht van.

@@ -64,8 +64,10 @@ VITE_SUPABASE_URL=https://drdiccddawqszctkfmnc.supabase.co node scripts/test-sub
 
 ## 5. Juridisch
 
-1. **De verwerkersovereenkomsten** van Vercel en Brevo accepteren of downloaden, en nakijken waar zij gegevens bewaren. Die plaatsen komen in de privacyverklaring (JURIDISCH 6 en 7, bij stap V.16).
-2. **De bewaartermijn van `mail_log`:** ARCHITECTUUR 4 stelt negentig dagen voor. Die termijn komt in de privacyverklaring.
+1. **De verwerkersovereenkomsten** van Vercel en Brevo accepteren of downloaden. Kijk bij Brevo na waar het de gegevens bewaart: de privacyverklaring van Brevo zegt alleen dat ze naar de Verenigde Staten en India kunnen. Staat er iets anders in dan in onze privacyverklaring 6, zeg het, dan komt er een nieuwe versie.
+2. **De juridische teksten lezen**, op `/voorwaarden`, `/privacy`, `/impressum`, `/verwerkersovereenkomst` en `/cookies`, en de pilotafspraak in `content/juridisch/pilotafspraak.md`. Ze zijn nog niet door een jurist gelezen. Wat bij de bouw veranderde, staat in JURIDISCH 7. Wat de jurist nog moet doen, staat daar ook, bij 9 tot en met 15.
+2a. **Kordis als handelsnaam bij de KvK**, en of er naast het Nederlandse btw-nummer ook een Duits hoort (JURIDISCH 7, punt 5 en 6).
+2b. **De reservekopie bij Supabase:** kijk na wat het abonnement doet. Dan kan het in de teksten.
 3. **Het bedrag van het rechtsvermoeden:** de uitleg over het rechtsvermoeden noemt nu de € 36 uit de wet (Stb. 2026, 158) en de € 39 die de Rijksoverheid noemt vanaf 1 januari 2027, met de bronnen. Veelgestelde vragen noemt nog geen bedrag. Zeg of die vraag hetzelfde moet zeggen als het artikel.
 
 ## 6. De laptop

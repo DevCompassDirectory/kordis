@@ -7,7 +7,7 @@ import { legalNavigation } from "./navigation";
 export function SiteFooter() {
   const text = useText();
   return (
-    <footer className="py-11 text-[14px] text-text-muted">
+    <footer className="py-11 text-[14px] text-text-muted print:hidden">
       <div className="mx-auto flex max-w-[1120px] flex-wrap justify-between gap-7 px-6">
         <div>
           <strong className="font-semibold text-text-primary">

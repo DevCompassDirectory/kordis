@@ -1,10 +1,16 @@
 import { type RouteConfig, index, route } from "@react-router/dev/routes";
 import { routePath } from "./core/routing/paths";
+import { legalPages } from "./site/legalPages";
 
 // The paths come from the register in core/routing/paths.ts. A page is added here when it is built.
 // /_dev/ui and /_dev/site exist only in `npm run dev` and is not in the register: it never reaches the build (ARCHITECTUUR 3.15).
 const devOnly =
-  process.env.NODE_ENV === "production" ? [] : [route("_dev/ui", "dev/UiCatalogPage.tsx"), route("_dev/site", "dev/SiteCatalogPage.tsx")];
+  process.env.NODE_ENV === "production"
+    ? []
+    : [
+        route("_dev/ui", "dev/UiCatalogPage.tsx"),
+        route("_dev/site", "dev/SiteCatalogPage.tsx"),
+      ];
 
 export default [
   index("site/pages/HomePage.tsx"),
@@ -20,8 +26,19 @@ export default [
   route(routePath("ownCrew"), "site/pages/CrewPage.tsx"),
   route(routePath("contact"), "site/pages/ContactPage.tsx"),
   route(routePath("pilot"), "site/pages/PilotPage.tsx"),
-  route(routePath("linkNewsletterConfirm"), "site/pages/NewsletterConfirmPage.tsx"),
-  route(routePath("linkNewsletterUnsubscribe"), "site/pages/NewsletterUnsubscribePage.tsx"),
+  ...legalPages.map((page) =>
+    route(routePath(page.route), "site/pages/LegalPage.tsx", {
+      id: `legal-${page.route}`,
+    }),
+  ),
+  route(
+    routePath("linkNewsletterConfirm"),
+    "site/pages/NewsletterConfirmPage.tsx",
+  ),
+  route(
+    routePath("linkNewsletterUnsubscribe"),
+    "site/pages/NewsletterUnsubscribePage.tsx",
+  ),
   route(routePath("start"), "modules/start/pages/StartPage.tsx"),
   ...devOnly,
 ] satisfies RouteConfig;

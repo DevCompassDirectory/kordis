@@ -272,7 +272,7 @@ select test.svc($$update app_settings set value = '12' where key = 'fast_route_m
 select test.ok('D32 de termijn van de snelle route komt uit de instellingen', fast_route_blockers(test.id('bk1')) = '{}');
 select test.svc($$update app_settings set value = '6' where key = 'fast_route_max_gap_months'$$);
 select test.as('E');
-select test.ok('D33 iedereen leest de instellingen, niemand wijzigt ze', (select count(*) from app_settings) = 11 and test.affected($$update app_settings set value = '1'$$) = 0);
+select test.ok('D33 iedereen leest de instellingen, niemand wijzigt ze', (select count(*) from app_settings) = 13 and test.affected($$update app_settings set value = '1'$$) = 0);
 select test.ok('D34 de reactietermijn is nooit later dan de dag voor de klus', default_response_deadline(current_date + 2) = (current_date + 2)::timestamptz and default_response_deadline(current_date + 60) > now() + interval '4 days' and default_response_deadline(current_date + 60) < now() + interval '6 days');
 
 -- ------------------------------------------------------------------ F. het dossier met twee rollen
@@ -534,6 +534,19 @@ select test.ok('L17 een bezoeker roept de functies niet zelf aan', test.throws($
 select test.ok('L18 een bezoeker leest de lijst niet', (select count(*) from newsletter_subscriptions) = 0);
 reset role; set role authenticated;
 select test.ok('L19 een ingelogde gebruiker ook niet', test.throws($$select newsletter_confirm('h-confirm-2', null)$$) and (select count(*) from newsletter_subscriptions) = 0);
+
+-- ------------------------------------------------------------------ M. de bewaartermijnen
+reset role;
+insert into contact_messages (name, email, message, created_at) values ('Oud', 'oud@example.nl', 'Een oude vraag', now() - interval '366 days'), ('Nieuw', 'nieuw@example.nl', 'Een nieuwe vraag', now() - interval '364 days');
+insert into mail_log (kind, to_email, status, created_at) values ('test.old', 'oud@example.nl', 'sent', now() - interval '91 days'), ('test.new', 'nieuw@example.nl', 'sent', now() - interval '89 days');
+insert into rate_limits (key_hash, action, window_start) values ('h-oud', 'test', now() - interval '2 days'), ('h-nieuw', 'test', now());
+select test.say(purge_expired()::text);
+select test.ok('M01 een vraag van meer dan een jaar geleden is weg, een jongere niet', not exists (select 1 from contact_messages where email = 'oud@example.nl') and exists (select 1 from contact_messages where email = 'nieuw@example.nl'));
+select test.ok('M02 een regel van mail_log van meer dan negentig dagen is weg, een jongere niet', not exists (select 1 from mail_log where kind = 'test.old') and exists (select 1 from mail_log where kind = 'test.new'));
+select test.ok('M03 een telling van eergisteren is weg, die van nu niet', not exists (select 1 from rate_limits where key_hash = 'h-oud') and exists (select 1 from rate_limits where key_hash = 'h-nieuw'));
+select test.ok('M04 een aanmelding voor de pilot van meer dan een jaar is weg', not exists (select 1 from pilot_applications where created_at < now() - interval '365 days'));
+set role authenticated;
+select test.ok('M05 een ingelogde gebruiker ruimt niets op', test.throws($$select purge_expired()$$));
 
 reset role;
 \echo
