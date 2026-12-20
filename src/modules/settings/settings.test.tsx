@@ -109,7 +109,7 @@ describe("Instellingen (H1)", () => {
       "settingsPrivacy",
     ]);
     expect(keys(party({ kind: "sole_trader" }))).not.toContain("settingsTeam");
-    expect(settingsNavigation(party()).map((item) => item.route)).toEqual(["settings", "settingsOrg", "settingsTeam"]);
+    expect(settingsNavigation(party()).map((item) => item.route)).toEqual(["settings", "settingsOrg", "settingsTeam", "settingsModules"]);
     expect(settingsNavigation(party({ role: "planner" })).map((item) => item.route)).toEqual(["settings"]);
     for (const key of builtSettings) expect(paths[key]).toBeDefined();
   });

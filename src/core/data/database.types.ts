@@ -4236,6 +4236,7 @@ export type Database = {
         Returns: string
       }
       deletion_blockers: { Args: Record<PropertyKey, never>; Returns: string[] }
+      disable_hiring: { Args: { p_org: string }; Returns: string }
       enable_hiring: { Args: { target_org: string }; Returns: undefined }
       end_connection: {
         Args: { target_connection: string }
@@ -4262,6 +4263,15 @@ export type Database = {
       }
       hires_org: { Args: { target_org: string }; Returns: boolean }
       hires_profile: { Args: { target_profile: string }; Returns: boolean }
+      hiring_enable: {
+        Args: {
+          p_actor: string
+          p_dpa_version: string
+          p_ip: unknown
+          p_org: string
+        }
+        Returns: string
+      }
       in_network: { Args: { target_profile: string }; Returns: boolean }
       inquiry_history: {
         Args: { target_connection: string }

@@ -310,7 +310,7 @@ select test.ok('F19 na intrekken komt er een nieuw dossier naast het oude', test
 
 -- ------------------------------------------------------------------ G. de keten
 select test.as('Z1');
-select enable_hiring(test.id('Z1org'));
+select test.svc($$select hiring_enable(test.id('Z1'), test.id('Z1org'), 'pilot 0.1', null)$$);
 select test.ok('G01 zzp''er maakt geen project bij het bedrijf', test.throws($$select create_project(test.id('A'), 'x', current_date, current_date)$$));
 with x as (insert into work_roles (org_id, name) values (test.id('Z1org'), 'Hulprigger') returning id) select test.put('wrZ', id) from x;
 select test.put('rZ', add_project_role(test.id('pr1'), test.id('Z1org'), test.id('wrZ')));
@@ -815,6 +815,36 @@ select test.ok('N43 een bezoeker roept de functies van het team niet aan',
   test.throws($$select team_members(gen_random_uuid())$$) and test.throws($$select set_member_role(gen_random_uuid(), gen_random_uuid(), 'planner')$$)
   and test.throws($$select transfer_ownership(gen_random_uuid(), gen_random_uuid())$$));
 reset role;
+-- 0019: Zelf mensen inhuren (H4).
+select test.as('Z2');
+set role authenticated;
+select test.ok('N44 de browser zet inhuren niet zelf aan, en legt geen akkoord vast',
+  test.throws($$select enable_hiring(test.id('Z2org'))$$)
+  and test.throws($$select hiring_enable(test.id('Z2'), test.id('Z2org'), 'pilot 0.1', null)$$));
+reset role;
+create temp table hire_r0 as select hiring_enable(test.id('Z2'), test.id('Z2org'), 'pilot 0.1', '192.0.2.1') r;
+select test.ok('N45 aanzetten legt het akkoord met de verwerkersovereenkomst vast en zet inhuren aan, in een keer',
+  (select r from hire_r0) = 'ok'
+  and (select can_host_projects from organizations where id = test.id('Z2org'))
+  and exists (select 1 from legal_acceptances where profile_id = test.id('Z2') and org_id = test.id('Z2org') and document_key = 'dpa' and version = 'pilot 0.1'));
+select test.ok('N46 alleen de eigenaar van een eenmanszaak, en niet zonder versie',
+  hiring_enable(test.id('O'), test.id('A'), 'pilot 0.1', null) = 'not_found'
+  and hiring_enable(test.id('P'), test.id('Z2org'), 'pilot 0.1', null) = 'not_found'
+  and hiring_enable(test.id('Z1'), test.id('Z1org'), ' ', null) = 'invalid_input');
+select test.svc($$update bookings set hiring_org_id = test.id('Z2org'), ends_on = current_date + 5, starts_on = current_date where id = (select id from bookings where state in ('sent', 'accepted') order by id limit 1)$$);
+select test.as('Z2');
+set role authenticated;
+create temp table hire_r1 as select disable_hiring(test.id('Z2org')) r;
+reset role;
+select test.svc($$update bookings set starts_on = current_date - 3, ends_on = current_date - 1 where hiring_org_id = test.id('Z2org')$$);
+select test.as('Z2');
+set role authenticated;
+create temp table hire_r2 as select disable_hiring(test.id('Z2org')) r;
+create temp table hire_r3 as select disable_hiring(test.id('A')) r;
+reset role;
+select test.ok('N47 uitzetten kan niet zolang er een klus loopt waar hij opdrachtgever is, daarna wel',
+  (select r from hire_r1) = 'conflict' and (select r from hire_r2) = 'ok' and (select r from hire_r3) = 'not_found'
+  and not (select can_host_projects from organizations where id = test.id('Z2org')));
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

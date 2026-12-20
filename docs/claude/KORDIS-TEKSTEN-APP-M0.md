@@ -547,6 +547,7 @@ De geldigheid van een uur is ons voorstel en moet gelijk zijn aan de instelling 
 | `settings.modules.hire.confirm.title` | Zelf mensen inhuren aanzetten |
 | `settings.modules.hire.confirm.body` | Projecten, Dossiers en Netwerk komen in je menu. Je legt dan gegevens van anderen vast. Daarom ga je akkoord met de verwerkersovereenkomst. |
 | `settings.modules.hire.confirm.accept` | Ik ga akkoord met de verwerkersovereenkomst. |
+| `settings.modules.hire.confirm.read` | Lees de verwerkersovereenkomst |
 | `settings.modules.hire.done` | Zelf mensen inhuren staat aan. |
 | `settings.modules.hire.left` | Je hebt nog {count} gratis dossiers. |
 | `settings.modules.hire.leftLow` | Je hebt nog {count} gratis dossiers. Daarna is het € 39,50 per maand. |
@@ -554,6 +555,7 @@ De geldigheid van een uur is ons voorstel en moet gelijk zijn aan de instelling 
 | `settings.modules.hire.disable` | Uitzetten |
 | `settings.modules.hire.disable.blocked` | Dit kan niet zolang er klussen lopen waar jij opdrachtgever bent. |
 | `settings.modules.hire.disable.note` | Je projecten en dossiers blijven te lezen. |
+| `settings.modules.hire.disabled` | Zelf mensen inhuren staat uit. |
 | `settings.modules.ended.title` | Je kunt alles lezen en exporteren |
 | `settings.modules.ended.body` | Iets nieuws maken kan niet meer. |
 

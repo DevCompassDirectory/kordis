@@ -58,7 +58,7 @@ const all: Array<SettingsNavItem & { show: (party: ActiveParty) => boolean }> =
   ];
 
 /** The settings pages that exist. A test keeps every key here equal to a route. */
-export const builtSettings: ReadonlySet<SettingsRoute> = new Set<SettingsRoute>(["settings", "settingsOrg", "settingsTeam"]);
+export const builtSettings: ReadonlySet<SettingsRoute> = new Set<SettingsRoute>(["settings", "settingsOrg", "settingsTeam", "settingsModules"]);
 
 export function settingsNavigation(
   party: ActiveParty,

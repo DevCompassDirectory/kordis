@@ -64,7 +64,7 @@ Laten zien wat de onderneming heeft en wat het kost, en de plek waar iets aan of
 
 ## 9. Open punten
 
-1. **Wat gebeurt er op 1 oktober 2027 met een pilotbedrijf dat niets doet?** Voorstel: het recht loopt af, de onderneming komt in de stand lezen en exporteren, en wij hebben ruim daarvoor contact gehad. Geen stilzwijgende overgang naar betalen.
+1. **Wat gebeurt er op 1 oktober 2027 met een pilotbedrijf dat niets doet?** Bij 0.11 gebouwd: na de datum van het recht staat er Je kunt alles lezen en exporteren (ARCHITECTUUR 3.45). Voorstel: het recht loopt af, de onderneming komt in de stand lezen en exporteren, en wij hebben ruim daarvoor contact gehad. Geen stilzwijgende overgang naar betalen.
 2. **Het jaarplan** vanaf oktober meteen aanbieden? Zie A8.
 
 ## Klaar wanneer

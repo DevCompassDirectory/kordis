@@ -43,6 +43,7 @@ export default [
     layout("app/guards/OwnerLayout.tsx", [
       route(routePath("settingsOrg"), "modules/settings/pages/OrganizationPage.tsx"),
       route(routePath("settingsTeam"), "modules/settings/pages/TeamPage.tsx"),
+      route(routePath("settingsModules"), "modules/settings/pages/ModulesPage.tsx"),
     ]),
   ]),
   // The files for search engines and readers: routes without a page (ARCHITECTUUR 3.33).

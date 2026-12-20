@@ -838,3 +838,15 @@ Besloten door Pascal op 20-12: pagina's van dezelfde soort zien er hetzelfde uit
 | Uitnodigingen | Collega uitnodigen in een venster, met bij de rol wat die mag. Opnieuw sturen is `invite-member` opnieuw, die de oude link intrekt. Intrekken met `revoke_org_invite`. Een adres dat al in het team zit, geeft `settings.team.invite.conflict` |
 | Wat een rol mag | De tabel van E00 1, om open te klappen, met een sleutel per regel (`settings.team.rights.row.*`) en per waarde. Als E00 verandert, verandert `components/team/roles.ts` mee |
 | Niet nagekeken | Een planner die na de uitnodiging inlogt (H3 Klaar wanneer) wacht op de mail, dus op het domein en Brevo. De tests doen de rest |
+
+### 3.45 Bij stap 0.11
+
+| Onderwerp | Besluit |
+|---|---|
+| Wie de pagina ziet | Alleen de eigenaar, in `OwnerLayout`. Een zzp'er is de eigenaar van zijn eenmanszaak |
+| In de vorm van de pilot | Geen betalen, geen facturen, geen opzeggen en geen blok Modules: er is nog geen betaaldienst en geen module openbaar. Een bedrijf ziet Wat je hebt met Mensen en dossiers en de pilot tot de datum van het recht op de kern (`org_entitlements`, `valid_until`). Zonder recht dat geldt: Je kunt alles lezen en exporteren |
+| Aanzetten | Via de edge function `enable-hiring`, met sessie: het vinkje bij de verwerkersovereenkomst is verplicht (de knop staat uit zonder), de versie komt uit `_shared/legal.ts` en het adres van de verbinding gaat mee. `hiring_enable` legt het akkoord vast en zet `can_host_projects` aan in een keer. `enable_hiring` is niet meer voor de browser (migratie 0019) |
+| Uitzetten | `disable_hiring`: niet zolang er een boeking verstuurd of geaccepteerd is waar de zzp'er opdrachtgever is en die nog niet voorbij is. Projecten en dossiers blijven bestaan |
+| De gratis dossiers | Tien min `free_dossiers_used`. Bij twee of minder staat het in een melding op de pagina, bij nul staat er dat ze gebruikt zijn. De knop naar een abonnement komt met de betaaldienst. Heeft de zzp'er een recht op de kern, dan telt het niet |
+| Het menu | Na aanzetten of uitzetten laadt de app de ondernemingen opnieuw. Projecten, Dossiers en Netwerk staan dan in `buildNavigation`; in de rail verschijnen ze als hun pagina's gebouwd zijn (3.40) |
+| Teksten | Nieuw: `settings.modules.hire.confirm.read` en `settings.modules.hire.disabled` |

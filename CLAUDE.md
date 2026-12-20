@@ -83,10 +83,10 @@ Node 26.15.1 (`.nvmrc`). Alle versies staan vast in `package.json`, zie ARCHITEC
 | `node scripts/texts.mjs pull <voorvoegsel>...` | zet de sleutels van een stap uit de documenten over, bijvoorbeeld `pull auth` |
 | `npm run build` | bouwt naar `build/client`, met de vooraf gebouwde pagina's en `__spa-fallback.html` |
 | `npm run preview` | toont `build/client` op poort 4173, zoals de host het doet |
-| `npm run db:test` | bouwt een lege lokale PostgreSQL op uit `supabase/migrations/` en draait de 292 controles. Met `-- --mutation` de tegenproef, die 19 fouten moet geven |
+| `npm run db:test` | bouwt een lege lokale PostgreSQL op uit `supabase/migrations/` en draait de 296 controles. Met `-- --mutation` de tegenproef, die 19 fouten moet geven |
 | `npm run db:types` | schrijft `src/core/data/database.types.ts` uit het project. Na elke migratie |
 | `npx supabase db push --remote --dry-run` | laat zien welke migraties naar het project gaan. Daarna `--yes` in plaats van `--dry-run` |
-| `npx supabase functions deploy <naam> --use-api --remote=<ref> --yes` | zet een functie in het project. `submit-contact`, `subscribe-newsletter`, `confirm-newsletter`, `unsubscribe-newsletter`, `track-visit`, `report-error`, `auth-email`, `register-account`, `invite-pilot` en `accept-org-invite` met `--no-verify-jwt`. `invite-member`, `verify-registration` en `update-registration` zonder |
+| `npx supabase functions deploy <naam> --use-api --remote=<ref> --yes` | zet een functie in het project. `submit-contact`, `subscribe-newsletter`, `confirm-newsletter`, `unsubscribe-newsletter`, `track-visit`, `report-error`, `auth-email`, `register-account`, `invite-pilot` en `accept-org-invite` met `--no-verify-jwt`. `invite-member`, `verify-registration`, `update-registration` en `enable-hiring` zonder |
 | `VITE_SUPABASE_URL=... node scripts/test-submit-contact.mjs` | de controle van V.9 op het project: de elfde poging binnen een uur wordt geweigerd. Daarna kan dat adres een uur niet aanmelden |
 | `node scripts/invite-pilot.mjs naam@bedrijf.nl` | nodigt een pilotbedrijf uit en toont de link. Vraagt de secret key van Supabase, zonder hem te tonen |
 | `npx supabase ...` | de CLI 3.7.0. Voor het project altijd `--remote`, en `--yes` bij een wijziging |

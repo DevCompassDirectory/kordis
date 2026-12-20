@@ -506,6 +506,7 @@ revoke execute on function use_free_dossier(uuid) from public, anon, authenticat
 - **Lezen hangt nooit aan een recht, aanmaken wel.** Zegt een klant op, dan blijven zijn projecten, boekingen en vastgelegde dossiers leesbaar en te exporteren. Geen enkele leespolicy in hoofdstuk 10 kijkt naar `org_entitlements`. Een project aanmaken, een boeking maken en een uitvraag versturen vragen `can_hire`.
 - **De tien gratis dossiers zijn alleen voor een zzp'er.** Een bedrijf zonder recht op de kern kan niets nieuws maken. De teller gaat omhoog bij elke boeking die de zzp'er als inhurende partij verstuurt: in `send-booking-invite`, `create-sub-booking` en `assign-inquiry`.
 - **Een zzp'er zet Zelf mensen inhuren zelf aan** met `enable_hiring`. Daarna komen Projecten, Dossiers en Netwerk in zijn navigatie.
+- **Vanaf stap 0.11 (migratie 0019)** loopt aanzetten via de edge function `enable-hiring` en `hiring_enable`, alleen voor de service role: het akkoord met de verwerkersovereenkomst (`dpa`, de versie van de server) en `can_host_projects` in een keer. `enable_hiring` is niet meer aan te roepen vanuit de browser. Uitzetten met `disable_hiring`, alleen voor de eigenaar van een eenmanszaak, en niet zolang er een boeking verstuurd of geaccepteerd is waar hij opdrachtgever is en die nog niet voorbij is (ARCHITECTUUR 3.45).
 
 ### 3.5 Tokens
 
@@ -4346,7 +4347,8 @@ Daarnaast de databasefuncties die een client rechtstreeks aanroept, omdat ze gee
 | Functie | Staat in | Wie |
 |---|---|---|
 | `create_project` | 5.6 | eigenaar, planner, projectleider |
-| `enable_hiring` | 3.4 | eigenaar van een eenmanszaak |
+| `enable_hiring` | 3.4 | niemand meer vanuit de browser (0.11); `enable-hiring` met `hiring_enable` |
+| `disable_hiring` | 3.4 | eigenaar van een eenmanszaak |
 | `adopt_example_role`, `add_project_role` | 6.1 | eigenaar, planner, projectleider |
 | `apply_standing_agreement`, `standing_agreement_names` | 5.9 | wie de boeking beheert |
 | `fast_route_blockers`, `booking_terms_facts` | 5.9 | wie de boeking beheert, of mag lezen |
