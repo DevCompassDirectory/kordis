@@ -1103,6 +1103,46 @@ select test.ok('N68 elke wijziging staat in het logboek, met wie het deed, en zo
   and (select add_nocode = 'not_found' and list_nocode = 0 from adm_b9_nocode)
   and (select add_client = 'not_found' and rm_client = 'not_found' and list_client = 0 from adm_b9_client)
   and (select count(*) = 1 from kordis_admins));
+-- B.10: a value outside its bounds is refused, a retention period is locked, and every change is in the log.
+select test.as('O');
+select set_config('request.jwt.claim.aal', 'aal2', false);
+set role authenticated;
+create temp table set_b10 as select
+  admin_set_setting('booking_response_days', 0) low,
+  admin_set_setting('booking_response_days', 31) high,
+  admin_set_setting('retention_days_contact', 30) locked,
+  admin_set_setting('nope', 3) unknown,
+  admin_set_setting('booking_response_days', 7) changed,
+  admin_set_setting('booking_response_days', 7) same,
+  (select count(*) from admin_settings()) listed,
+  (select count(*) filter (where editable) from admin_settings()) editable;
+create temp table set_b10_direct as select test.affected($$update app_settings set value = '9' where key = 'booking_response_days'$$) n;
+reset role;
+select set_config('request.jwt.claim.aal', '', false);
+set role authenticated;
+create temp table set_b10_nocode as select admin_set_setting('booking_response_days', 9) r, (select count(*) from admin_settings()) n;
+reset role;
+select test.as('P');
+select set_config('request.jwt.claim.aal', 'aal2', false);
+set role authenticated;
+create temp table set_b10_client as select admin_set_setting('booking_response_days', 9) r, (select count(*) from admin_settings()) n;
+reset role;
+select set_config('request.jwt.claim.aal', '', false);
+select test.ok('N69 een waarde buiten de grenzen of een bewaartermijn wordt geweigerd',
+  (select low = 'out_of_range' and high = 'out_of_range' and locked = 'locked' and unknown = 'not_found' from set_b10)
+  and (select listed = 18 and editable = 11 from set_b10)
+  and (select (value #>> '{}')::integer = 365 from app_settings where key = 'retention_days_contact'));
+select test.ok('N70 elke wijziging staat in het logboek met de oude en de nieuwe waarde',
+  (select changed = 'ok' and same = 'ok' from set_b10)
+  and setting_int('booking_response_days') = 7
+  and (select jsonb_typeof(value) = 'number' from app_settings where key = 'booking_response_days')
+  and (select count(*) = 1 from audit_log where action = 'admin_set_setting' and actor_id = test.id('O')
+         and before = '{"key": "booking_response_days", "value": 5}'::jsonb and after = '{"key": "booking_response_days", "value": 7}'::jsonb));
+select test.ok('N71 vanuit de browser wijzigt niemand een instelling rechtstreeks, en zonder de code of als klant lukt niets',
+  (select n = 0 from set_b10_direct)
+  and (select r = 'not_found' and n = 0 from set_b10_nocode) and (select r = 'not_found' and n = 0 from set_b10_client)
+  and setting_int('booking_response_days') = 7);
+select test.svc($$update app_settings set value = '5' where key = 'booking_response_days'$$);
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

@@ -612,7 +612,7 @@ create policy app_settings_read on app_settings
 | `reminder_after_days` | 3 | de eerste herinnering |
 | `reminder_before_expiry_days` | 2 | de laatste herinnering, voor het verlopen |
 
-- **Iedere ingelogde gebruiker leest de instellingen, niemand wijzigt ze.** De interface toont ze als standaard, de functies rekenen ermee. Een wijziging is een seedbestand (hoofdstuk 13).
+- **Iedere ingelogde gebruiker leest de instellingen. Vanuit de browser wijzigt niemand de tabel rechtstreeks.** De interface toont ze als standaard, de functies rekenen ermee. Sinds stap B.10 (migratie 0028) wijzigt de beheerder van Kordis met de code een waarde binnen zijn grenzen (`min_value`, `max_value`, `editable`) via `admin_set_setting`, met de oude en de nieuwe waarde in `audit_log`. De zeven bewaartermijnen staan in de privacyverklaring en zijn niet te wijzigen: een nieuwe waarde komt in een migratie, met een nieuwe versie (ARCHITECTUUR 3.55).
 - **Wettelijke bedragen horen hier niet.** Die staan versie-vast in `legal_thresholds` (5.7), met hun bron.
 - **De termijn waarin een zzp'er dagen vasthoudt** staat hier niet: dat is zijn eigen instelling (`profiles.hold_days`).
 

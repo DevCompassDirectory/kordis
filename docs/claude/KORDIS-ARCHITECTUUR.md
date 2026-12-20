@@ -962,3 +962,17 @@ Besloten door Pascal op 20-12: pagina's van dezelfde soort zien er hetzelfde uit
 | Het script | `supabase/admin/beheerder.sql` blijft voor de eerste beheerder |
 | `Badge` | het kleine neutrale label van het beheer staat nu in `modules/admin/components/Badge.tsx`, voor Berichten en Beheerders |
 | Teksten | 19 sleutels `admin.admins.*` en `admin.nav.admins` in TEKSTEN-APP-M0 8a |
+
+### 3.55 Bij stap B.10
+
+| Onderwerp | Besluit |
+|---|---|
+| Waar | T9 Instellingen op `/beheer/instellingen`, onderaan het menu van het beheer, in vier groepen: Termijnen, Links, Herinneringen en Bewaren. `modules/admin/settingGroups.ts` zegt welke instelling waar staat, met dagen of maanden |
+| De grenzen | in `app_settings` zelf, met de kolommen `min_value`, `max_value` en `editable` (migratie 0028). Besloten door Pascal op 20-12, zie de tabel in het verslag van B.10 |
+| Wijzigen | alleen via `admin_set_setting(p_key, p_value)`, voor de beheerder met de code. Codes: `ok`, `out_of_range`, `locked`, `not_found`. De waarde staat als getal in de kolom. Een wijziging geldt voor wat daarna komt: een link die al verstuurd is, houdt zijn eigen einde |
+| Logboek | elke wijziging is een rij in `audit_log` met de oude en de nieuwe waarde. `record_id` is een uuid gemaakt uit de sleutel (`md5(key)::uuid`), met de sleutel zelf in `before` en `after` |
+| Bewaren | de zeven bewaartermijnen staan in de privacyverklaring. T9 toont ze zonder veld, met de regel dat wijzigen met een nieuwe versie gaat. Een nieuwe waarde komt in een migratie, samen met de nieuwe versie |
+| DATABASE 3.7 | sprak het tegen: daar wijzigde niemand een instelling. Opgelost in DATABASE 3.7: vanuit de browser wijzigt niemand de tabel rechtstreeks (test D33), alleen de beheerder via de functie |
+| Namen | uit de teksten (`admin.settings.name.*`), niet uit de kolom `description` |
+| Databasetests | N69 tot en met N71 |
+| MB | is af met B.1 tot en met B.4 en B.7 tot en met B.10. B.5 en B.6 staan bij 1.2 en 2.13 (3.50). De volgende stap is 1.1 |

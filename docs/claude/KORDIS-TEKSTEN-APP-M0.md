@@ -809,6 +809,48 @@ Bij stap B.9:
 | `admin.admins.error.already` | Dit account is al beheerder. |
 | `admin.admins.error.last` | Je kunt de laatste beheerder niet weghalen. |
 | `admin.admins.error.self` | Je kunt jezelf niet weghalen. Vraag een andere beheerder. |
+
+Bij stap B.10:
+
+| Sleutel | Tekst |
+|---|---|
+| `admin.nav.settings` | Instellingen |
+| `admin.settings.title` | Instellingen |
+| `admin.settings.intro` | De termijnen van Kordis. Een wijziging geldt voor wat daarna komt: een link die al verstuurd is, houdt zijn eigen einde. |
+| `admin.settings.group.terms` | Termijnen |
+| `admin.settings.group.links` | Links |
+| `admin.settings.group.reminders` | Herinneringen |
+| `admin.settings.group.retention` | Bewaren |
+| `admin.settings.retention.note` | Staat in de privacyverklaring. Wijzigen gaat met een nieuwe versie. |
+| `admin.settings.unit.days` | {count} dagen |
+| `admin.settings.unit.months` | {count} maanden |
+| `admin.settings.unit.days.label` | Dagen |
+| `admin.settings.unit.months.label` | Maanden |
+| `admin.settings.range.days` | Van {min} tot {max} dagen. |
+| `admin.settings.range.months` | Van {min} tot {max} maanden. |
+| `admin.settings.changed` | Gewijzigd op {date} |
+| `admin.settings.save` | Opslaan |
+| `admin.settings.saved` | {name}: opgeslagen. |
+| `admin.settings.error.out_of_range` | Dit getal valt buiten de grenzen. |
+| `admin.settings.error.locked` | Deze instelling kun je hier niet wijzigen. |
+| `admin.settings.name.booking_response_days` | Reactietermijn op een uitnodiging |
+| `admin.settings.name.inquiry_feedback_days` | Terugkoppeling op een uitvraag |
+| `admin.settings.name.fast_route_max_gap_months` | De snelle route vervalt na een periode zonder klus van |
+| `admin.settings.name.account_deletion_grace_days` | Bedenktijd bij het verwijderen van een account |
+| `admin.settings.name.link_days_booking` | Een link naar een klus, tot de startdatum en hooguit |
+| `admin.settings.name.link_days_signature` | Een link om te tekenen |
+| `admin.settings.name.link_days_intro` | Een link om kennis te maken |
+| `admin.settings.name.link_days_invite` | Een uitnodiging voor een collega of een pilotbedrijf |
+| `admin.settings.name.link_days_newsletter` | Een link om de aanmelding voor de nieuwsbrief te bevestigen |
+| `admin.settings.name.reminder_after_days` | De eerste herinnering na |
+| `admin.settings.name.reminder_before_expiry_days` | De laatste herinnering voor het verlopen |
+| `admin.settings.name.retention_days_contact` | Een vraag via Contact of een aanmelding voor de pilot |
+| `admin.settings.name.retention_days_page_views` | Bezoek aan de site |
+| `admin.settings.name.retention_days_invites` | Uitnodigingen, nadat ze zijn gebruikt, ingetrokken of verlopen |
+| `admin.settings.name.retention_days_client_errors` | Fouten in de app |
+| `admin.settings.name.retention_days_mail_log` | Verstuurde mails |
+| `admin.settings.name.retention_days_newsletter_unsubscribed` | Een afgemeld adres voor de nieuwsbrief |
+| `admin.settings.name.retention_days_newsletter_unconfirmed` | Een niet bevestigde aanmelding voor de nieuwsbrief |
 | `admin.posts.preview.invalid` | Het voorbeeld verschijnt als de kop klopt. |
 | `admin.posts.save` | Opslaan |
 | `admin.posts.saved` | Opgeslagen. Het bericht staat binnen enkele minuten live. |

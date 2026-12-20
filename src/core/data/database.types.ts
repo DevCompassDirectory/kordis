@@ -157,20 +157,29 @@ export type Database = {
       app_settings: {
         Row: {
           description: string
+          editable: boolean
           key: string
+          max_value: number | null
+          min_value: number | null
           updated_at: string
           value: NonNullable<Json>
         }
         ComputedFields: never
         Insert: {
           description: string
+          editable?: boolean
           key: string
+          max_value?: number | null
+          min_value?: number | null
           updated_at?: string
           value: NonNullable<Json>
         }
         Update: {
           description?: string
+          editable?: boolean
           key?: string
+          max_value?: number | null
+          min_value?: number | null
           updated_at?: string
           value?: NonNullable<Json>
         }
@@ -4223,6 +4232,21 @@ export type Database = {
       admin_set_message: {
         Args: { p_id: string; p_state: string }
         Returns: string
+      }
+      admin_set_setting: {
+        Args: { p_key: string; p_value: number }
+        Returns: string
+      }
+      admin_settings: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          editable: boolean
+          key: string
+          max_value: number
+          min_value: number
+          updated_at: string
+          value: number
+        }[]
       }
       admin_step: { Args: Record<PropertyKey, never>; Returns: string }
       admin_visits: { Args: { p_block: string; p_days: number }; Returns: Json }

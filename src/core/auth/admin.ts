@@ -275,6 +275,29 @@ export async function removeAdmin(profileId: string): Promise<AdminChange> {
   return data as AdminChange;
 }
 
+/** Instellingen (T9, ARCHITECTUUR 3.55): a value changes only within its bounds, and is logged. */
+export interface AppSetting {
+  key: string;
+  value: number;
+  min_value: number | null;
+  max_value: number | null;
+  editable: boolean;
+  updated_at: string;
+}
+export type SettingChange = "ok" | "out_of_range" | "locked" | "not_found";
+
+export async function fetchSettings(): Promise<AppSetting[]> {
+  const { data, error } = await client().rpc("admin_settings");
+  if (error) throw error;
+  return (data ?? []) as AppSetting[];
+}
+
+export async function saveSetting(key: string, value: number): Promise<SettingChange> {
+  const { data, error } = await client().rpc("admin_set_setting", { p_key: key, p_value: value });
+  if (error) throw error;
+  return data as SettingChange;
+}
+
 /** The articles of Backstage and Uitleg, through save-post (T5, ARCHITECTUUR 3.49). */
 export type PostFolder = "blog" | "uitleg";
 export interface PostSummary {
