@@ -144,6 +144,26 @@ Deze woorden horen bij `DocumentRow`. De status van een document staat al in `st
 | `passport.certificate.delete.archived` | Dit certificaat hoort bij een vastgelegd dossier. Het gaat daarom naar je archief en verdwijnt niet. |
 | `passport.certificate.deleted` | Het certificaat is verwijderd. |
 
+De groepen van de soorten (bij stap 1.2, DOSSIER 6.2):
+
+| Sleutel | Tekst |
+|---|---|
+| `passport.group.safety` | Veiligheid |
+| `passport.group.height` | Hoogte |
+| `passport.group.equipment` | Materieel |
+| `passport.group.transport` | Vervoer |
+| `passport.group.power` | Stroom |
+| `passport.group.show` | Show |
+| `passport.group.public` | Publiek |
+| `passport.group.hospitality` | Horeca |
+| `passport.group.other` | Overig |
+| `passport.certificate.issuerLine` | Uitgegeven door {issuer} |
+| `passport.certificate.chooseType` | Kies een soort |
+| `passport.certificate.otherName.error` | Vul de naam van het certificaat in. |
+| `passport.certificate.expiresOn.error` | Vul de vervaldatum in, of zet aan dat het certificaat niet verloopt. |
+| `passport.certificate.file.error` | Voeg het certificaat toe als bestand of foto. |
+| `passport.upload.failed` | Uploaden is niet gelukt. Probeer het opnieuw. |
+
 ### Ondernemer
 
 | Sleutel | Tekst |
@@ -153,6 +173,13 @@ Deze woorden horen bij `DocumentRow`. De status van een document staat al in `st
 | `passport.business.intake.fill` | Vul de intake in |
 | `passport.business.registration` | {kind} {number} |
 | `passport.business.settings` | Gegevens van je onderneming wijzigen |
+| `passport.business.verified` | Gecontroleerd op {date} |
+| `passport.business.unverified` | Nog niet gecontroleerd |
+| `passport.business.kind.kvk` | KvK |
+| `passport.business.kind.kbo` | KBO |
+| `passport.business.kind.ust_id` | USt-IdNr |
+| `passport.business.kind.tax_number` | Steuernummer |
+| `passport.business.kind.other` | Nummer |
 
 ### Verzekeringen
 
@@ -169,6 +196,12 @@ Deze woorden horen bij `DocumentRow`. De status van een document staat al in `st
 | `passport.insurance.file` | Het polisblad |
 | `passport.insurance.save` | Verzekering toevoegen |
 | `passport.insurance.saved` | De verzekering staat in je paspoort. |
+| `passport.insurance.insurerLine` | Bij {insurer} |
+| `passport.insurance.kind.error` | Vul de soort verzekering in. |
+| `passport.insurance.delete` | Verwijderen |
+| `passport.insurance.delete.title` | Verzekering verwijderen |
+| `passport.insurance.delete.body` | De verzekering en het polisblad verdwijnen uit je paspoort. |
+| `passport.insurance.deleted` | De verzekering is verwijderd. |
 
 ### Voorwaarden op het paspoort
 

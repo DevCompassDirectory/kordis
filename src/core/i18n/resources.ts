@@ -1,8 +1,10 @@
 import type adminTexts from "./locales/nl/admin.json";
 import type appTexts from "./locales/nl/app.json";
 import type authTexts from "./locales/nl/auth.json";
+import type intakeTexts from "./locales/nl/intake.json";
 import type inviteTexts from "./locales/nl/invite.json";
 import type linkTexts from "./locales/nl/link.json";
+import type passportTexts from "./locales/nl/passport.json";
 import type settingsTexts from "./locales/nl/settings.json";
 import type uploadTexts from "./locales/nl/upload.json";
 import common from "./locales/nl/common.json";
@@ -25,8 +27,10 @@ export interface LazyResources {
   admin: typeof adminTexts;
   app: typeof appTexts;
   auth: typeof authTexts;
+  intake: typeof intakeTexts;
   invite: typeof inviteTexts;
   link: typeof linkTexts;
+  passport: typeof passportTexts;
   settings: typeof settingsTexts;
   upload: typeof uploadTexts;
 }

@@ -39,6 +39,7 @@ export default [
   ]),
   layout("app/AppLayout.tsx", [
     route(routePath("start"), "modules/start/pages/StartPage.tsx"),
+    route(routePath("passport"), "modules/passport/pages/PassportPage.tsx"),
     route(routePath("settings"), "modules/settings/pages/AccountPage.tsx"),
     layout("app/guards/OwnerLayout.tsx", [
       route(routePath("settingsOrg"), "modules/settings/pages/OrganizationPage.tsx"),

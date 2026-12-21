@@ -4139,6 +4139,31 @@ export type Database = {
         Returns: Record<string, unknown>
       }
       account_email_taken: { Args: { p_email: string }; Returns: boolean }
+      add_certificate: {
+        Args: {
+          p_custom_name: string
+          p_file_path: string
+          p_issued_on: string
+          p_issuer: string
+          p_number: string
+          p_replaces?: string
+          p_type: string
+          p_valid_until: string
+        }
+        Returns: string
+      }
+      add_insurance: {
+        Args: {
+          p_amount_cents: number
+          p_file_path: string
+          p_insurer: string
+          p_kind: string
+          p_org: string
+          p_policy: string
+          p_valid_until: string
+        }
+        Returns: string
+      }
       add_project_role: {
         Args: {
           country?: string
@@ -4374,6 +4399,20 @@ export type Database = {
       default_response_deadline: {
         Args: { job_starts: string }
         Returns: string
+      }
+      delete_certificate: {
+        Args: { p_id: string }
+        Returns: {
+          file_path: string
+          outcome: string
+        }[]
+      }
+      delete_insurance: {
+        Args: { p_id: string }
+        Returns: {
+          file_path: string
+          outcome: string
+        }[]
       }
       deletion_blockers: { Args: Record<PropertyKey, never>; Returns: string[] }
       disable_hiring: { Args: { p_org: string }; Returns: string }

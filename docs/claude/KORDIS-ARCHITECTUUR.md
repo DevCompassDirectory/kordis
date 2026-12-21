@@ -992,3 +992,19 @@ Besloten door Pascal op 20-12: pagina's van dezelfde soort zien er hetzelfde uit
 | `HelpLink` | in `core/content`, niet in `core/patterns`: een patroon mag de artikelen en de routes niet lezen. Hij linkt naar `/blog/{slug}` in een nieuw tabblad. De titels komen uit `core/content/learnIndex.ts`, die van elk artikel alleen de export `title` neemt; de plugin geeft die export erbij. Een concept toont niets |
 | De catalogus | de bouwstenen staan op `/_dev/ui`. De rail in de catalogus kreeg een eigen client voor TanStack Query: sinds B.4 vraagt hij of je het beheer in mag, en zonder client gaf de catalogus een fout |
 | Databasetests | N72 en N73 |
+
+### 3.57 Bij stap 1.2
+
+| Onderwerp | Keuze |
+|---|---|
+| Het gat in de bestanden | `certificates_read` keek alleen of er een rij met hetzelfde pad was, en dat pad koos de gebruiker zelf. Migratie 0031 zet een check op beide tabellen: het pad begint met de eigen map. DATABASE 10.3 |
+| Schrijven | vier functies in de database: `add_certificate` (met `p_replaces` voor vernieuwen: het oude gaat naar het archief), `delete_certificate`, `add_insurance` en `delete_insurance`. Ze draaien als de gebruiker, dus de beveiliging per rij geldt. Verwijderen geeft het pad terug, de browser haalt daarna het bestand weg |
+| Uploaden | eerst het bestand, naar `{map}/{nieuwe uuid}`, dan de functie. Weigert de functie, dan gaat het bestand weer weg. De naam van het bestand bewaren we niet. Mislukt het, dan blijft wat je invulde staan, met `upload.failed.connection` of `passport.upload.failed` |
+| Bekijken | een getekende link die een minuut geldt, in een nieuw tabblad |
+| Wie wat ziet | de eigenaar van een eenmanszaak ziet alles. Een medewerker, of iemand in een bedrijf, ziet alleen de kop en de certificaten (F1 5) |
+| Wat ontbreekt | in woorden, uit `modules/passport/completeness.ts`: certificaten, de intake, een verzekering. Aandacht: binnen dertig dagen verlopen of verlopen, en een intake om te vernieuwen |
+| Delen | alleen de lege tekst en de regel dat Kordis nooit deelt. De lijst per opdrachtgever komt met de eerste stap die verbindingen maakt |
+| De intake | de knop naar de intake komt in 1.3. De meldingen `intake.renew.notice.*` staan al in de namespace `intake` |
+| Startpunt | `passport` staat in `builtPages`: een eenmanszaak begint nu op `/paspoort` |
+| Groepen | de negen groepen uit DOSSIER 6.2 kregen een tekst `passport.group.*` |
+| Databasetests | N74 tot en met N76. N74 draait als X, die geen band met Z1 heeft: Z2 mag het paspoort van Z1 lezen door een klus eerder in de test |

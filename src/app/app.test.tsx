@@ -105,7 +105,8 @@ describe("the rail", () => {
     await u.click(screen.getByRole("menuitem", { name: "Wissel naar Mark de Wit Licht" }));
     expect(localStorage.getItem(storageKey)).toBe("z22");
     await waitFor(() => expect(document.querySelector("[data-switcher]")?.textContent).toContain("Mark de Wit Licht"));
-    expect(router.state.location.pathname).toBe("/start");
+    // The start of a sole trader is the passport (step 1.2).
+    expect(router.state.location.pathname).toBe("/paspoort");
     // A sole trader's own business shows no role.
     expect(document.querySelector("[data-switcher]")?.textContent).not.toContain("Eigenaar");
   });
@@ -126,7 +127,7 @@ describe("the guards", () => {
   it("sends a sole trader from a page of a company to his own start", async () => {
     fakeSupabase({ user, tables: { org_members: [membership("z1", "Mark de Wit Licht", "sole_trader")] } });
     const { router } = open("/projecten");
-    await waitFor(() => expect(router.state.location.pathname).toBe("/start"));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/paspoort"));
   });
 
   it("shows I2 with the owner when the role may not", async () => {

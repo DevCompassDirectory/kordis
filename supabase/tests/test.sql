@@ -1166,6 +1166,45 @@ select test.ok('N73 de 22 soorten certificaten en versie 1.0 van de intake met t
   and (select bool_and(q -> 'question' ->> 'nl' is not null and q -> 'help' ->> 'nl' is not null
                        and (q ->> 'type' = 'year' or jsonb_array_length(q -> 'options') >= 2))
          from intake_versions, jsonb_array_elements(questions) q where is_current));
+-- 1.2: a file of someone else cannot be opened. A row may only point into its own folder.
+-- X has no ties to Z1: Z2 may read the passport of Z1 through a job earlier in this test.
+select test.as('X');
+set role authenticated;
+select test.ok('N74 een certificaat of verzekering die naar de map van een ander wijst, wordt geweigerd, en het bestand blijft dicht',
+  test.throws($$insert into profile_certificates (profile_id, type_key, file_path) values (test.id('X'), 'vca_basic', test.id('Z1')::text || '/cert.pdf')$$)
+  and test.throws($$select add_certificate('vca_basic', null, null, null, null, null, test.id('Z1')::text || '/cert.pdf')$$)
+  and test.throws($$select add_insurance(test.id('Xorg'), 'Aansprakelijkheid', null, null, null, null, test.id('Z1org')::text || '/polis.pdf')$$)
+  and test.throws($$select add_insurance(test.id('Z1org'), 'Aansprakelijkheid', null, null, null, null, test.id('Z1org')::text || '/polis.pdf')$$)
+  and (select count(*) from storage.objects where name like test.id('Z1')::text || '/%') = 0);
+select test.as('Z2');
+set role authenticated;
+select test.put('z2cert', add_certificate('forklift', null, 'Heftruckschool', 'H-1', current_date - 10, current_date + 700, test.id('Z2')::text || '/' || gen_random_uuid()));
+select test.put('z2cert2', add_certificate('forklift', null, 'Heftruckschool', 'H-2', current_date, current_date + 1400, test.id('Z2')::text || '/' || gen_random_uuid(), test.id('z2cert')));
+select test.put('z2ins', add_insurance(test.id('Z2org'), 'Aansprakelijkheid', 'Verzekeraar', 'P-1', 250000000, current_date + 365, test.id('Z2org')::text || '/' || gen_random_uuid()));
+select test.as('Z1');
+set role authenticated;
+create temp table n75 as select
+  (select count(*) from delete_certificate(test.id('z2cert2'))) del_other,
+  (select count(*) from delete_insurance(test.id('z2ins'))) del_other_ins,
+  test.throws($$select add_certificate('forklift', null, null, null, null, null, null, test.id('z2cert2'))$$) renew_other;
+select test.as('Z2');
+set role authenticated;
+select test.ok('N75 vernieuwen zet het oude in het archief, en alleen de eigenaar vernieuwt of verwijdert',
+  (select del_other = 0 and del_other_ins = 0 and renew_other from n75)
+  and (select archived_at is not null from profile_certificates where id = test.id('z2cert'))
+  and (select archived_at is null and certificate_number = 'H-2' from profile_certificates where id = test.id('z2cert2'))
+  and (select count(*) = 1 from org_insurances where id = test.id('z2ins'))
+  and test.throws($$select add_certificate('other', null, null, null, null, null, null)$$));
+create temp table n76 as select
+  (select outcome = 'deleted' and file_path like test.id('Z2')::text || '/%' from delete_certificate(test.id('z2cert2'))) del_own,
+  (select outcome = 'deleted' from delete_insurance(test.id('z2ins'))) del_own_ins;
+select test.as('P');
+set role authenticated;
+select test.ok('N76 de eigenaar verwijdert en krijgt het bestand terug; een ander voegt geen verzekering toe voor zijn onderneming',
+  (select del_own and del_own_ins from n76)
+  and test.throws($$select add_insurance(test.id('Z2org'), 'Aansprakelijkheid', null, null, null, null, test.id('Z2org')::text || '/p.pdf')$$)
+  and (select count(*) from profile_certificates where id = test.id('z2cert2')) = 0);
+reset role;
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

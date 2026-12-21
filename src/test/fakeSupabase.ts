@@ -11,11 +11,14 @@ export interface FakeOptions {
   rpc?: Record<string, unknown>;
   /** The second step of signing in (auth.mfa), for the admin. */
   mfa?: Record<string, unknown>;
+  /** Storage: an upload fails with this message when set (the passport, step 1.2). */
+  uploadError?: string;
 }
 
-export function fakeSupabase({ user = null, tables = {}, rpc = {}, mfa = {} }: FakeOptions) {
+export function fakeSupabase({ user = null, tables = {}, rpc = {}, mfa = {}, uploadError }: FakeOptions) {
   let listener: Listener = () => undefined;
   const calls: Array<{ name: string; args: unknown }> = [];
+  const files: Array<{ bucket: string; action: "upload" | "remove" | "link"; path: string }> = [];
   const chain = (rows: Row[]): Record<string, unknown> => {
     let filtered = rows;
     const self: Record<string, unknown> = {
@@ -27,6 +30,7 @@ export function fakeSupabase({ user = null, tables = {}, rpc = {}, mfa = {} }: F
       order: () => self,
       limit: () => self,
       maybeSingle: async () => ({ data: filtered[0] ?? null, error: null }),
+      single: async () => (filtered[0] ? { data: filtered[0], error: null } : { data: null, error: { message: "no row" } }),
       then: (done: (value: unknown) => unknown) => Promise.resolve({ data: filtered, error: null }).then(done),
     };
     return self;
@@ -41,14 +45,33 @@ export function fakeSupabase({ user = null, tables = {}, rpc = {}, mfa = {} }: F
       mfa,
     },
     from: (table: string) => chain(tables[table] ?? []),
+    storage: {
+      from: (bucket: string) => ({
+        upload: async (path: string) => {
+          files.push({ bucket, action: "upload", path });
+          return uploadError ? { data: null, error: { message: uploadError } } : { data: { path }, error: null };
+        },
+        remove: async (paths: string[]) => {
+          for (const path of paths) files.push({ bucket, action: "remove", path });
+          return { data: [], error: null };
+        },
+        createSignedUrl: async (path: string) => {
+          files.push({ bucket, action: "link", path });
+          return { data: { signedUrl: `https://files.test/${bucket}/${path}` }, error: null };
+        },
+      }),
+    },
     rpc: async (name: string, args?: unknown) => {
       calls.push({ name, args });
       const answer = rpc[name];
-      return { data: (typeof answer === "function" ? (answer as (a: unknown) => unknown)(args) : answer) ?? null, error: null };
+      const data = typeof answer === "function" ? (answer as (a: unknown) => unknown)(args) : answer;
+      // An Error as the answer is a refusal of the database.
+      if (data instanceof Error) return { data: null, error: { message: data.message } };
+      return { data: data ?? null, error: null };
     },
   };
   setSupabaseForTest(client as unknown as KordisClient);
-  return { signOut: () => listener("SIGNED_OUT", null), calls };
+  return { signOut: () => listener("SIGNED_OUT", null), calls, files };
 }
 
 /** A membership as fetchMemberships reads it. */

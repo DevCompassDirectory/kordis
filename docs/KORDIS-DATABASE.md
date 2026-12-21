@@ -3411,6 +3411,8 @@ end $$;
 
 Het paspoort is van de persoon. Een opdrachtgever ziet het alleen tijdens een lopende klus, of omdat de zzp'er het met hem deelt:
 
+Een bestand staat altijd in de eigen map: `{profile_id}/...` voor een certificaat, `{org_id}/...` voor een verzekering. Twee checks op de tabellen dwingen dat af (`profile_certificates_file_in_own_folder`, `org_insurances_file_in_own_folder`, migratie 0031). Zonder die checks kon iemand een rij maken die naar het bestand van een ander wijst, en het via `certificates_read` openen. Toevoegen, vernieuwen en verwijderen lopen via `add_certificate`, `delete_certificate`, `add_insurance` en `delete_insurance` (security invoker, dus met de beveiliging per rij). Getest in N74 tot en met N76.
+
 ```sql
 alter table profile_certificates enable row level security;
 

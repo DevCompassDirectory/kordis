@@ -75,7 +75,7 @@ describe("the navigation per kind of company (COMPONENTS 5.4)", () => {
 
   it("starts a company on E1, a sole trader on the passport once it is built", () => {
     expect(startOf({ kind: "company" })).toBe("start");
-    expect(startOf({ kind: "sole_trader" })).toBe("start");
-    expect(startOf({ kind: "sole_trader" }, new Set(["passport"]))).toBe("passport");
+    expect(startOf({ kind: "sole_trader" })).toBe("passport");
+    expect(startOf({ kind: "sole_trader" }, new Set(["start"]))).toBe("start");
   });
 });
