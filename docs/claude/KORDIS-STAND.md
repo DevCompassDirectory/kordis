@@ -61,7 +61,8 @@ Dit document zegt waar we staan, wat er is besloten en wat de volgende stappen z
 | 1.3 | gebouwd op 21-12: de Ondernemers-intake (F2) op `/paspoort/intake`, voor een eenmanszaak. Tien vragen met uitleg, vernieuwen met het vorige antwoord per vraag, een concept in de browser, eerdere intakes om te lezen. Migratie 0033: vastleggen alleen via `submit_intake`. Cookies pilot 0.6 (ARCHITECTUUR 3.59). Op het project nagekeken |
 | 1.4 | gebouwd op 21-12: `TermsForm`, `termsSchema`, `PresumptionNotice` en Mijn voorwaarden (F6) op `/paspoort/voorwaarden`, voor een eenmanszaak. Sets met een eigen naam, het voorbeeld dat meeschrijft, niets vooraf ingevuld. Migraties 0034 en 0035: opslaan maakt een nieuwe versie, een aangeboden set gaat naar het archief. Op het paspoort een blok Mijn voorwaarden (ARCHITECTUUR 3.60). Op het project nagekeken |
 | 2.1 | gebouwd op 21-12: migratie 0036 met checklist 2027.1 (dertien vragen over negen gezichtspunten, zeven voorbeelden voor evenementen) en 0037 met de twaalf voorbeeldrollen, beide gemaakt uit DOSSIER met `scripts/seed-dossier.mjs`. In het project. De sjablonen met de clausules schuiven naar 2.10. Zie ARCHITECTUUR 3.61 |
-| Volgende | 2.2: Projecten (E2 tot en met E5) |
+| 2.2 | gebouwd op 21-12: Projecten (E2) op `/projecten`, Project aanmaken (E3), het project met de tabs Mensen en Rollen (E4) en Project bewerken (E5). Migratie 0038: lezen en wijzigen alleen via functies, de stand per persoon uit `booking_step_inputs`, projecten in het logboek. Projecten staat in het menu. In het project. Zie ARCHITECTUUR 3.62 |
+| Volgende | 2.3: Rollen (E4.6, E11, H8) |
 
 ## 1. Waar we staan
 

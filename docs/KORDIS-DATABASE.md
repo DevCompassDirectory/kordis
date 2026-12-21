@@ -1117,6 +1117,8 @@ Een tegenvoorstel op de prijs of de voorwaarden hoort wel bij de kern en staat i
 
 ### 5.6 Projectleiders
 
+**Sinds stap 2.2 (migratie 0038, ARCHITECTUUR 3.62)** loopt alles rond een project via functies. `project_overview` en `project_detail` geven de projecten die je mag beheren, met de namen van de leiders en per klus de gegevens voor de stand uit `booking_step_inputs`. `project_lead_candidates` geeft eigenaar en planner wie projectleider kan worden. `create_project` neemt ook de leiders mee. `update_project` weigert een periode waar een klus buiten valt, met de namen, en een gearchiveerd project; hij schrijft een melding `project_changed` voor wie op het project staat. `set_project_archived` wacht op lopende klussen. Rechtstreeks wijzigen van `projects` en `project_leads` kan niet meer, en `projects` staat in het logboek.
+
 Wat "eigen projecten" in de rechtenmatrix van PAGES hoofdstuk 9 betekent, staat in een koppeltabel tussen project en persoon. Daarmee is het afdwingbaar in RLS (10.1) en niet alleen in de interface.
 
 ```sql
@@ -3603,7 +3605,7 @@ Wie wat leest en schrijft, per tabel. "Functie" betekent: alleen via een edge fu
 | `project_roles` en hun certificaten | wie de rol beheert, wie er een boeking op heeft, en wie hem in een uitvraag kreeg | toevoegen via `add_project_role`; het aantal en archiveren wie de rol beheert; de periode via `reschedule_project_role` en de eisen rechtstreeks, tot er iemand is uitgenodigd; daarna alleen een eis erbij, via functie (6.1) |
 | `project_role_answers` | wie de rol beheert | wie de rol beheert |
 | `checklist_versions`, `checklist_questions`, `checklist_question_hints`, `agreement_templates`, `country_rules`, `country_questions`, `legal_thresholds` | iedere ingelogde gebruiker | niemand |
-| `projects` | wie het project beheert, wie er een verstuurde boeking in heeft, en wie het in een uitvraag kreeg | aanmaken via `create_project`; bewerken wie het project beheert |
+| `projects` | wie het project beheert, wie er een verstuurde boeking in heeft, en wie het in een uitvraag kreeg | aanmaken via `create_project`; wijzigen alleen via `update_project` en `set_project_archived` (stap 2.2) |
 | `project_leads` | de eigen rij; eigenaar en planner | eigenaar en planner |
 | `inquiries`, `inquiry_items` | eigenaar en planner; de ontvanger zodra hij verstuurd is | eigenaar en planner, zolang het een concept is; versturen en sluiten via functie |
 | `inquiry_recipients` | eigenaar en planner; de ontvanger zijn eigen rij | eigenaar en planner, zolang het een concept is |

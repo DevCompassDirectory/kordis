@@ -79,3 +79,9 @@ export function addDays(day: string, days: number): string {
   );
   return date.toISOString().slice(0, 10);
 }
+
+/** A month as 2027-06, written out: juni 2027. */
+export function formatMonth(month: string): string {
+  const [year, m] = month.split("-").map(Number) as [number, number];
+  return new Intl.DateTimeFormat("nl-NL", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, m - 1, 15)));
+}

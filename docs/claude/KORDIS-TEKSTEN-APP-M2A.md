@@ -129,6 +129,8 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | `projects.tab.past` | Geweest |
 | `projects.tab.archive` | Archief |
 | `projects.search` | Zoek op naam of referentie |
+| `projects.period` | Maand |
+| `projects.period.all` | Alle maanden |
 | `projects.row.people` | {count} mensen, {complete} dossiers compleet |
 | `projects.row.waiting` | {count} wachten op jou |
 | `projects.row.lead` | Projectleider: {name} |
@@ -190,6 +192,7 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | `project.archive.body` | Het project gaat naar het archief. Alles blijft te lezen. |
 | `project.archive.blocked` | Archiveren kan niet zolang er een klus loopt of op een antwoord wacht. |
 | `project.archive.done` | Het project staat in het archief. |
+| `project.unarchive.done` | Het project is uit het archief gehaald. |
 | `project.archived.notice` | Dit project staat in het archief sinds {date}. |
 | `project.export.note` | Je krijgt een bundel per vastgelegd dossier. |
 | `project.new.empty` | Begin bij de rollen: welke mensen heb je op dit project nodig? |

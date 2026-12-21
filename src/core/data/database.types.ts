@@ -4335,6 +4335,7 @@ export type Database = {
         Args: { target_booking: string }
         Returns: number
       }
+      booking_step_inputs: { Args: { p_booking: string }; Returns: Json }
       booking_terms_facts: {
         Args: { target_booking: string }
         Returns: {
@@ -4427,6 +4428,7 @@ export type Database = {
           client?: string
           country?: string
           ends: string
+          leads?: string[]
           location?: string
           project_city?: string
           project_name: string
@@ -4620,10 +4622,58 @@ export type Database = {
         }
         Returns: boolean
       }
+      project_detail: {
+        Args: { p_project: string }
+        Returns: {
+          archived_at: string
+          city: string
+          client_name: string
+          country_code: string
+          ends_on: string
+          id: string
+          is_auto_created: boolean
+          leads: Json
+          location_name: string
+          name: string
+          org_id: string
+          people: Json
+          reference: string
+          starts_on: string
+          viewer: string
+        }[]
+      }
+      project_lead_candidates: {
+        Args: { p_org: string }
+        Returns: {
+          first_name: string
+          last_name: string
+          profile_id: string
+        }[]
+      }
+      project_overview: {
+        Args: { p_org: string }
+        Returns: {
+          archived_at: string
+          city: string
+          client_name: string
+          country_code: string
+          ends_on: string
+          id: string
+          is_auto_created: boolean
+          leads: Json
+          location_name: string
+          name: string
+          people: Json
+          reference: string
+          starts_on: string
+          viewer: string
+        }[]
+      }
       project_role_has_invites: {
         Args: { target_role: string }
         Returns: boolean
       }
+      project_viewer: { Args: { p_org: string }; Returns: string }
       purge_expired: { Args: Record<PropertyKey, never>; Returns: Json }
       rate_limit_hit: {
         Args: {
@@ -4732,6 +4782,14 @@ export type Database = {
         Args: { share: boolean; target_connection: string }
         Returns: undefined
       }
+      set_project_archived: {
+        Args: { p_archived: boolean; p_project: string }
+        Returns: string
+      }
+      set_project_leads: {
+        Args: { p_leads: string[]; p_project: string }
+        Returns: undefined
+      }
       setting_int: { Args: { setting_key: string }; Returns: number }
       signature_request_status: {
         Args: {
@@ -4796,6 +4854,24 @@ export type Database = {
       transfer_ownership: {
         Args: { new_owner: string; target_org: string }
         Returns: undefined
+      }
+      update_project: {
+        Args: {
+          p_city?: string
+          p_client?: string
+          p_country?: string
+          p_ends: string
+          p_leads?: string[]
+          p_location?: string
+          p_name: string
+          p_project: string
+          p_reference?: string
+          p_starts: string
+        }
+        Returns: {
+          names: string[]
+          outcome: string
+        }[]
       }
       use_free_dossier: { Args: { target_org: string }; Returns: undefined }
       works_for_org: { Args: { target_org: string }; Returns: boolean }

@@ -80,5 +80,12 @@
   "role.project_lead.can": "Zijn eigen projecten voorbereiden tot en met de uitkomst. Vastleggen doet een planner of de eigenaar.",
   "role.employee.can": "Zijn eigen agenda en wat hij moet tekenen.",
   "saved": "Opgeslagen",
-  "help.link": "Uitleg: {title}"
+  "help.link": "Uitleg: {title}",
+  "country.nl": "Nederland",
+  "country.be": "België",
+  "country.de": "Duitsland",
+  "country.fr": "Frankrijk",
+  "country.at": "Oostenrijk",
+  "country.ch": "Zwitserland",
+  "country.gb": "Verenigd Koninkrijk"
 }

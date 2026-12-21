@@ -7,6 +7,9 @@ import { legalPages } from "./site/legalPages";
 const devOnly =
   process.env.NODE_ENV === "production" ? [] : [route("_dev/ui", "dev/UiCatalogPage.tsx"), route("_dev/site", "dev/SiteCatalogPage.tsx")];
 
+// A tab of the project is a route under it, so its path is the part after the project (E4 8).
+const tabPath = (key: "projectPeople" | "projectRoles") => routePath(key).slice(routePath("project").length + 1);
+
 export default [
   index("site/pages/HomePage.tsx"),
   route(routePath("features"), "site/pages/FeaturesPage.tsx"),
@@ -43,6 +46,14 @@ export default [
     layout("app/guards/SoleTraderLayout.tsx", [
       route(routePath("intake"), "modules/passport/pages/IntakePage.tsx"),
       route(routePath("ownTerms"), "modules/passport/pages/OwnTermsPage.tsx"),
+    ]),
+    route(routePath("projects"), "modules/projects/pages/ProjectsPage.tsx"),
+    route(routePath("projectNew"), "modules/projects/pages/ProjectNewPage.tsx"),
+    route(routePath("projectEdit"), "modules/projects/pages/ProjectEditPage.tsx"),
+    route(routePath("project"), "modules/projects/pages/ProjectPage.tsx", [
+      index("modules/projects/pages/ProjectIndex.tsx"),
+      route(tabPath("projectPeople"), "modules/projects/pages/ProjectPeopleTab.tsx"),
+      route(tabPath("projectRoles"), "modules/projects/pages/ProjectRolesTab.tsx"),
     ]),
     route(routePath("settings"), "modules/settings/pages/AccountPage.tsx"),
     layout("app/guards/OwnerLayout.tsx", [

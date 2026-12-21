@@ -70,6 +70,20 @@ Tussen accolades staat wat de app invult: `{name}`, `{date}`.
 | `common.until` | tot {date} |
 | `common.period` | {from} tot en met {to} |
 
+### Werklanden (`common.country`)
+
+Nederland en de zes landen met landenregels (DOSSIER 9).
+
+| Sleutel | Tekst |
+|---|---|
+| `common.country.nl` | Nederland |
+| `common.country.be` | België |
+| `common.country.de` | Duitsland |
+| `common.country.fr` | Frankrijk |
+| `common.country.at` | Oostenrijk |
+| `common.country.ch` | Zwitserland |
+| `common.country.gb` | Verenigd Koninkrijk |
+
 ### Telwoorden (`common.count`)
 
 Voluit, aan het begin van een zin (DOSSIER 4.3).

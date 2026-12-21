@@ -1315,6 +1315,77 @@ select test.ok('N87 elke vraag heeft drie antwoorden a, b en c met elk een ander
   (select three_directions and hints = 7 and not_published from t21));
 select test.ok('N88 twaalf voorbeeldrollen met tien certificaten, en niemand wijzigt de checklist of de rollen',
   (select roles = 12 and role_certificates = 10 and change_question and add_role from t21));
+-- 2.2: projects are read and changed through functions; a project lead sees only his own.
+select test.svc($$update org_entitlements set is_active = true, valid_until = current_date + 200 where org_id = test.id('A')$$);
+select test.as('P');
+set role authenticated;
+select test.put('pr3', create_project(test.id('A'), ' Opbouw ', current_date + 20, current_date + 22, 'Hal 1', 'Utrecht', 'de', null, null, false, array[test.id('L')]));
+create temp table t22_planner as select
+  (select count(*) from project_overview(test.id('A'))) projects,
+  (select viewer from project_overview(test.id('A')) where id = test.id('pr3')) viewer,
+  (select name = 'Opbouw' and country_code = 'DE' and jsonb_array_length(leads) = 1 and leads -> 0 ->> 'profile_id' = test.id('L')::text
+     from project_detail(test.id('pr3'))) created,
+  (select count(*) from project_lead_candidates(test.id('A'))) candidates,
+  test.throws($$update projects set name = 'x' where id = test.id('pr3')$$) direct_update,
+  test.throws($$insert into project_leads (project_id, profile_id) values (test.id('pr1'), test.id('L'))$$) direct_lead,
+  test.throws($$select create_project(test.id('A'), 'x', current_date, current_date, null, null, 'NL', null, null, false, array[test.id('E')])$$) bad_lead,
+  test.throws($$select create_project(test.id('A'), 'x', current_date + 2, current_date)$$) bad_period;
+select test.as('L');
+create temp table t22_lead as select
+  (select array_agg(id order by starts_on) from project_overview(test.id('A'))) projects,
+  (select viewer from project_overview(test.id('A')) limit 1) viewer,
+  (select count(*) from project_detail(test.id('pr1'))) other_detail,
+  (select outcome from update_project(test.id('pr1'), 'x', current_date + 10, current_date + 12)) other_update,
+  (select set_project_archived(test.id('pr1'), true)) other_archive,
+  (select count(*) from project_lead_candidates(test.id('A'))) candidates;
+select test.as('E');
+create temp table t22_employee as select (select count(*) from project_overview(test.id('A'))) projects;
+reset role;
+select test.ok('N89 planner ziet alle projecten met de namen van de leiders; projectleider alleen zijn eigen, als projectleider',
+  (select projects = 3 and viewer = 'manager' and created and candidates = 1 from t22_planner)
+  and (select projects = array[test.id('pr3'), test.id('pr2')] and viewer = 'project_lead' and other_detail = 0
+          and other_update = 'not_allowed' and other_archive = 'not_allowed' and candidates = 0 from t22_lead)
+  and (select projects = 0 from t22_employee));
+select test.ok('N90 een project of zijn leiders wijzig je niet rechtstreeks; een leider moet projectleider zijn; de periode moet kloppen',
+  (select direct_update and direct_lead and bad_lead and bad_period from t22_planner));
+
+select test.svc($$insert into bookings (project_id, hiring_org_id, worker_profile_id, starts_on, ends_on, state, terms_set_id, invited_at)
+  values (test.id('pr3'), test.id('A'), test.id('Z1'), current_date + 20, current_date + 22, 'sent', test.id('tsA'), now())$$);
+select test.as('P');
+set role authenticated;
+create temp table t22_change as select
+  (select outcome from update_project(test.id('pr3'), 'Opbouw', current_date + 21, current_date + 22, 'Hal 1', 'Utrecht', 'DE')) shorten,
+  (select names from update_project(test.id('pr3'), 'Opbouw', current_date + 21, current_date + 22, 'Hal 1', 'Utrecht', 'DE')) shorten_names,
+  (select outcome from update_project(test.id('pr3'), 'Opbouw hal 2', current_date + 19, current_date + 23, 'Hal 2', 'Utrecht', 'DE', 'P-12', null, array[]::uuid[])) longer,
+  (select set_project_archived(test.id('pr3'), true)) busy;
+reset role;
+create temp table t22_after as select
+  (select array[first_name || ' ' || last_name] from profiles where id = test.id('Z1')) z1_name,
+  (select count(*) from notifications where profile_id = test.id('Z1') and kind = 'project_changed' and subject_id = test.id('pr3')) notified,
+  (select count(*) from project_leads where project_id = test.id('pr3')) leads,
+  (select reference = 'P-12' and ends_on = current_date + 23 from projects where id = test.id('pr3')) saved,
+  (select count(*) from audit_log where table_name = 'projects' and record_id = test.id('pr3') and action = 'update' and actor_id = test.id('P')) history,
+  (select count(*) from audit_log where table_name = 'project_leads' and record_id = test.id('pr3') and action = 'delete') lead_history;
+select test.ok('N91 korter dan een klus kan niet en noemt wie erbuiten valt; langer kan, de leiders worden de gegeven lijst',
+  (select shorten = 'outside_period' and shorten_names = z1_name and longer = 'ok' and saved and leads = 0 from t22_change, t22_after));
+select test.ok('N92 wie op het project staat krijgt een melding; de wijzigingen staan in de historie',
+  (select notified = 1 and history = 1 and lead_history = 1 from t22_after));
+
+select test.svc($$update bookings set state = 'cancelled', cancelled_at = now(), cancelled_by_side = 'hiring_org' where project_id = test.id('pr3')$$);
+select test.as('P');
+set role authenticated;
+-- Each step its own statement: a statement reads the projects as they were when it began.
+create temp table t22_archive as select (select set_project_archived(test.id('pr3'), true)) archived;
+alter table t22_archive add column readable boolean, add column edit_archived text, add column unarchived text, add column back boolean;
+update t22_archive set readable = (select archived_at is not null from project_detail(test.id('pr3')));
+update t22_archive set edit_archived = (select outcome from update_project(test.id('pr3'), 'x', current_date + 19, current_date + 23));
+update t22_archive set unarchived = (select set_project_archived(test.id('pr3'), false));
+update t22_archive set back = (select archived_at is null from project_detail(test.id('pr3')));
+reset role;
+select test.ok('N93 archiveren wacht op lopende klussen; gearchiveerd blijft leesbaar en is niet te bewerken; terughalen kan',
+  (select busy = 'busy' from t22_change) and (select archived = 'ok' and readable and edit_archived = 'archived' and unarchived = 'ok' and back from t22_archive));
+select test.svc($$update org_entitlements set valid_until = current_date - 1 where org_id = test.id('A')$$);
+
 -- 1.1: the status of a certificate and an intake has the same bounds as the app (status-cases.json, which
 -- vitest reads too). For a job a certificate counts when it has no end or ends on or after the first day,
 -- as booking_missing_required() says; it does not count when the app says missing or expired.

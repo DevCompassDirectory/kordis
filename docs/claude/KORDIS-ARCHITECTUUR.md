@@ -1068,3 +1068,21 @@ Besloten door Pascal op 20-12: pagina's van dezelfde soort zien er hetzelfde uit
 | Sjablonen en clausules | naar 2.10, waar ze voor het eerst nodig zijn. De tekst van de documenten staat nog nergens en wordt daar eerst voorgelegd |
 | Sleutels van de rollen | Engels, zoals `rigger` en `crew_lead`; de namen komen uit DOSSIER |
 | Databasetests | de tests gebruiken de echte checklist en rollen. B08 verwacht twee certificaten bij de rigger; het testbedrijf haalt daarna de eis voor werken op hoogte weg. N86 tot en met N88 |
+
+### 3.62 Bij stap 2.2
+
+| Onderwerp | Keuze |
+|---|---|
+| Lezen | `project_overview(org)` en `project_detail(project)` in migratie 0038. Eigenaar en planner krijgen alle projecten van het bedrijf, een projectleider alleen zijn eigen; een ander krijgt niets. Met de namen van de leiders, want een profiel lees je alleen van jezelf |
+| De stand per persoon | `booking_step_inputs(booking)` geeft per klus de gegevens voor `personStep`: de stand van de klus, een open voorstel, ontbrekende certificaten, een geldige intake, het dossier en de opdrachtbevestiging. Alleen voor andere functies. De lijst telt in de browser met `personStep`: compleet, en wacht op jou (Jij: afronden, Jij: vastleggen). `project_people` (2.8) en `my_jobs` (2.7) gebruiken dezelfde functie |
+| Wijzigen | alleen via `create_project`, `update_project` en `set_project_archived`. `update_project` weigert een periode waar een klus buiten valt (met de namen) en een gearchiveerd project. `set_project_archived` weigert zolang een klus is verstuurd of geaccepteerd en nog niet voorbij. Rechtstreeks wijzigen van `projects` en `project_leads` is dicht |
+| Projectleiders | eigenaar en planner kiezen ze uit `project_lead_candidates`; het moeten leden met de rol projectleider zijn. Een projectleider ziet het veld niet en wordt bij aanmaken zelf leider |
+| Historie | `projects` staat in het logboek, met `org_id` uit de rij |
+| Melding | als de naam, de locatie of de periode verandert, krijgt wie een verstuurde of geaccepteerde klus heeft een melding `project_changed`. Te zien zodra de pagina met meldingen er is; geen mail |
+| De lijst | tabs Lopend en komend (laatste dag vandaag of later), Geweest en Archief. Zoeken op naam of referentie, en een keuze per maand (`projects.period`). Lopend en komend het eerstvolgende bovenaan, Geweest en Archief het laatste bovenaan |
+| Werklanden | Nederland en de zes landen van DOSSIER 9, als `common.country.*` in TEKSTEN-APP-M0 |
+| De tabs | nu Mensen en Rollen. Mensen zegt Nog niemand ingehuurd tot 2.8, Rollen geeft de eerste stap tot 2.3. Documenten en Buitenland komen in 2.13, Keten in 2.15, Historie in 2.17. `/projecten/:id` opent op Mensen, of op Rollen als er nog niemand op staat |
+| Knoppen | Persoon inhuren komt in 2.6 en Exporteer alle dossiers met de bundel, zodat geen knop naar een lege pagina wijst. Het menu Meer heeft Bewerken en Archiveren, of Uit het archief halen. Lukt archiveren niet, dan sluit het venster en zegt een melding waarom |
+| Weggaan | het formulier vraagt het als er iets is ingevuld dat niet is opgeslagen, met `useBlocker`; sluiten of herladen vraagt de browser zelf |
+| Het menu | Projecten staat in `builtPages` en dus in het menu |
+| Databasetests | N89 tot en met N93 |

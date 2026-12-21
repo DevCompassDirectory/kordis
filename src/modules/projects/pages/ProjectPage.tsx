@@ -1,0 +1,121 @@
+// E4 Het project: the head and the tabs, each tab its own address (ARCHITECTUUR 3.62). A project that does
+// not exist, or that you may not see, is one answer: I1. For now the tabs Mensen and Rollen; the others
+// come with their steps, and so do Persoon inhuren and Exporteer alle dossiers.
+import { useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { Outlet, useNavigate, useOutletContext, useParams } from "react-router";
+import { formatMomentDate } from "~/core/i18n/format";
+import "~/core/i18n/projects";
+import { useText } from "~/core/i18n/useText";
+import { PageShell, PageTabs } from "~/core/layout";
+import { notFound } from "~/core/routing/notFound";
+import { href } from "~/core/routing/paths";
+import { ConfirmDialog, Dropdown, ErrorState, InlineNotice, Skeleton, useToast } from "~/core/ui";
+import { ProjectHeader } from "~/modules/projects/components/ProjectHeader";
+import { type Project, setArchived } from "~/modules/projects/projects";
+import { projectKey, useProject } from "~/modules/projects/useProject";
+
+export function useProjectOutlet() {
+  return useOutletContext<{ project: Project }>();
+}
+
+export default function ProjectPage() {
+  const text = useText();
+  const toast = useToast();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const { id } = useParams();
+  const project = useProject(id);
+  const [archiving, setArchiving] = useState(false);
+
+  if (project.isSuccess && project.data === null) notFound();
+  const p = project.data ?? null;
+
+  const refresh = async () => {
+    await queryClient.invalidateQueries({ queryKey: projectKey(id) });
+    await queryClient.invalidateQueries({ queryKey: ["projects"] });
+  };
+
+  const unarchive = async () => {
+    if (!p) return;
+    const outcome = await setArchived(p.id, false);
+    if (outcome === "ok") {
+      toast.confirm(text("project.unarchive.done"));
+      await refresh();
+    }
+  };
+
+  const menu = p ? (
+    <Dropdown
+      align="end"
+      trigger={text("common.more")}
+      items={
+        p.archivedAt
+          ? [{ label: text("project.menu.unarchive"), onSelect: () => void unarchive() }]
+          : [
+              { label: text("project.menu.edit"), onSelect: () => void navigate(href("projectEdit", { id: p.id })) },
+              {
+                label: text("project.menu.archive"),
+                onSelect: () => setArchiving(true),
+              },
+            ]
+      }
+    />
+  ) : null;
+
+  return (
+    <div data-page="project">
+      <PageShell
+        title={p?.name ?? null}
+        primaryAction={null}
+        width="wide"
+        notice={p?.archivedAt ? <InlineNotice variant="neutral" title={text("project.archived.notice", { date: formatMomentDate(p.archivedAt) })} /> : undefined}
+        tabs={
+          p ? (
+            <PageTabs
+              label={p.name}
+              tabs={[
+                { key: "people", label: text("project.tab.people"), href: href("projectPeople", { id: p.id }) },
+                { key: "roles", label: text("project.tab.roles"), href: href("projectRoles", { id: p.id }) },
+              ]}
+            />
+          ) : undefined
+        }
+      >
+        {project.isError ? (
+          <ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={() => void project.refetch()} />
+        ) : !p ? (
+          <div aria-hidden="true" className="flex flex-col gap-3">
+            <Skeleton shape="text" />
+            <Skeleton shape="card" />
+          </div>
+        ) : (
+          <div className="flex flex-col gap-6">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <ProjectHeader project={p} />
+              {menu}
+            </div>
+            <Outlet context={{ project: p }} />
+          </div>
+        )}
+      </PageShell>
+      {p && (
+        <ConfirmDialog
+          open={archiving}
+          onClose={() => setArchiving(false)}
+          title={text("project.archive.title")}
+          body={<p className="m-0">{text("project.archive.body")}</p>}
+          confirmVerb={text("project.menu.archive")}
+          onConfirm={async () => {
+            const outcome = await setArchived(p.id, true);
+            // A job runs or waits for an answer: the dialog closes and says why (E4 4).
+            if (outcome === "busy") return toast.problem(text("project.archive.blocked"));
+            if (outcome !== "ok") throw new Error(outcome);
+            toast.confirm(text("project.archive.done"));
+            await refresh();
+          }}
+        />
+      )}
+    </div>
+  );
+}

@@ -3,6 +3,8 @@ import type appTexts from "./locales/nl/app.json";
 import type authTexts from "./locales/nl/auth.json";
 import type intakeTexts from "./locales/nl/intake.json";
 import type ownTermsTexts from "./locales/nl/ownTerms.json";
+import type projectTexts from "./locales/nl/project.json";
+import type projectsTexts from "./locales/nl/projects.json";
 import type inviteTexts from "./locales/nl/invite.json";
 import type linkTexts from "./locales/nl/link.json";
 import type passportTexts from "./locales/nl/passport.json";
@@ -33,6 +35,8 @@ export interface LazyResources {
   link: typeof linkTexts;
   ownTerms: typeof ownTermsTexts;
   passport: typeof passportTexts;
+  project: typeof projectTexts;
+  projects: typeof projectsTexts;
   settings: typeof settingsTexts;
   upload: typeof uploadTexts;
 }

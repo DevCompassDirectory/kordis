@@ -1,0 +1,16 @@
+{
+  "title": "Projecten",
+  "create": "Project aanmaken",
+  "tab.current": "Lopend en komend",
+  "tab.past": "Geweest",
+  "tab.archive": "Archief",
+  "search": "Zoek op naam of referentie",
+  "period": "Maand",
+  "period.all": "Alle maanden",
+  "row.people": "{count} mensen, {complete} dossiers compleet",
+  "row.waiting": "{count} wachten op jou",
+  "row.lead": "Projectleider: {name}",
+  "empty.title": "Nog geen projecten",
+  "empty.body": "Een project is de plek waar je de mensen voor een klus bij elkaar zet: de rollen die je nodig hebt, wie je inhuurt en wat jullie afspreken.",
+  "empty.lead": "Je ziet hier de projecten waar jij leider van bent. Dat zijn er nog geen."
+}
