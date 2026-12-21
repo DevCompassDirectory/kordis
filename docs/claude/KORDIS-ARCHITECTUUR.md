@@ -1037,4 +1037,20 @@ Besloten door Pascal op 20-12: pagina's van dezelfde soort zien er hetzelfde uit
 | Het paspoort | Ondernemer en Dit vraagt aandacht hebben een knop naar de intake |
 | Nog niet | de samenvatting voor een opdrachtgever (`intake.summary.*`) komt bij het dossier, het vinkje bij de snelle route bij de klus |
 | Teksten | erbij in TEKSTEN-APP-M1 4: `intake.multiple.hint`, `intake.year.error`, `intake.year.label`, `intake.renew.answer`, `intake.renew.choose` |
-| Databasetests | N80 tot en met N82 || Het menu | Paspoort staat ook in het menu van een bedrijf, na Agenda, voor iedere rol: iedereen heeft een eigen paspoort voor zijn certificaten (E00 1, F1 5). COMPONENTS 5.4 noemde het daar niet; de tabel is bijgewerkt. Vanaf nu krijgt een pagina zijn plek in het menu in dezelfde stap waarin hij gebouwd wordt (besloten door Pascal op 21-12). De intake is een pagina onder het paspoort en heeft geen eigen plek |
+| Databasetests | N80 tot en met N82 |
+| Het menu | Paspoort staat ook in het menu van een bedrijf, na Agenda, voor iedere rol: iedereen heeft een eigen paspoort voor zijn certificaten (E00 1, F1 5). COMPONENTS 5.4 noemde het daar niet; de tabel is bijgewerkt. Vanaf nu krijgt een pagina zijn plek in het menu in dezelfde stap waarin hij gebouwd wordt (besloten door Pascal op 21-12). De intake is een pagina onder het paspoort en heeft geen eigen plek |
+
+### 3.60 Bij stap 1.4
+
+| Onderwerp | Keuze |
+|---|---|
+| Versies van een set | elke versie in `terms_sets` krijgt `own_terms_id`: van welke eigen set hij is. Zo ziet de database bij verwijderen of een versie ooit is aangeboden of afgesproken, ook een oudere. De kolom wordt alleen door `save_own_terms` gezet; de browser kan geen set aan die van een ander koppelen. Migratie 0034 |
+| Opslaan en verwijderen | via `save_own_terms` en `remove_own_terms`. Opslaan maakt altijd een nieuwe versie; de vorige blijft. Een set die nergens is aangeboden verdwijnt met al zijn versies, anders gaat hij naar het archief. De browser schrijft `own_terms` niet meer zelf. `own_terms_offered` zegt voor het verwijderen welke van de twee het wordt (migratie 0035). Alleen de eigenaar van een eenmanszaak |
+| Een vaste prijs | bij je eigen voorwaarden en bij een vaste afspraak alleen per uur en per dag. Een vast bedrag voor de klus hoort bij een klus. `unitsFor(context)` in `termsSchema`; de functie weigert het ook. COMPONENTS 4.5 is bijgewerkt |
+| Het formulier | `TermsForm` krijgt `errors` uit `checkTerms`, getoond na de eerste poging om op te slaan, en `presumptionMore` voor de link onder de melding. Een gekozen toeslag zonder getal telt in het voorbeeld als geen (`completeTerms`). Reisuren: allebei of geen van beide. Bij een dagprijs zonder uren zegt het voorbeeld per dag |
+| De melding bij de prijs | `PresumptionNotice` krijgt de link als prop `more`: een patroon kent de artikelen niet (COMPONENTS 4.7). De grens komt uit `legal_thresholds` op de dag van vandaag. Die staat er nog niet in, dus de melding toont nu niets |
+| Na opslaan | terug naar het paspoort, met de melding dat het is opgeslagen (F6 2) |
+| Het paspoort | een blok Mijn voorwaarden met je sets in het kort, of de weg om ze vast te leggen. Alleen voor de eigenaar van een eenmanszaak. Het menu wijzigt niet: F6 is een pagina onder het paspoort |
+| Nog niet | Aanbieden (naar F9), het overzicht van vaste afspraken en de melding dat een getekende afspraak blijft, komen met Mijn opdrachtgevers (F9). Het archief is nog niet te zien |
+| Teksten | erbij: `terms.amount.error` en `terms.travelTime.error` in TEKSTEN-APP-M1 5, `ownTerms.set.name.error` en `ownTerms.set.new` in 6 |
+| Databasetests | N83 tot en met N85. C15 slaat de eigen voorwaarden nu op via `save_own_terms` |

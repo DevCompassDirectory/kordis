@@ -20,7 +20,9 @@ const mealKinds = ["breakfast", "lunch", "dinner"] as const;
 function rateLine(terms: TermsValues, text: TextFunction): string | null {
   if (terms.rateCents === null) return null;
   const amount = formatMoney(terms.rateCents);
-  if (terms.rateUnit === "day") return text("terms.summary.rate.day", { amount, hours: terms.hoursPerDay ?? "" });
+  // While the hours of a day are not filled in yet, as in the preview of the form, the line says per dag.
+  if (terms.rateUnit === "day" && terms.hoursPerDay === null) return `${amount} ${text("terms.rate.unit.day")}`;
+  if (terms.rateUnit === "day") return text("terms.summary.rate.day", { amount, hours: String(terms.hoursPerDay).replace(".", ",") });
   return text(`terms.summary.rate.${terms.rateUnit}`, { amount });
 }
 
@@ -78,7 +80,9 @@ function Price({ terms }: { terms: TermsValues }) {
   if (terms.rateCents === null) return null;
   const unit =
     terms.rateUnit === "day"
-      ? text("terms.summary.price.unit.day", { hours: terms.hoursPerDay ?? "" })
+      ? terms.hoursPerDay === null
+        ? text("terms.rate.unit.day")
+        : text("terms.summary.price.unit.day", { hours: String(terms.hoursPerDay).replace(".", ",") })
       : text(`terms.summary.price.unit.${terms.rateUnit}`);
   return (
     <div data-terms-price="">

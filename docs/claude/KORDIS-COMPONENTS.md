@@ -512,7 +512,9 @@ interface TermsFormProps {
   onChange: (value: TermsValues) => void;
   context: 'own_terms' | 'standing_agreement' | 'job' | 'counter_proposal';
   presumption?: PresumptionInput;   // 4.7
+  presumptionMore?: ReactNode;      // de link onder de melding, van de pagina
   preview?: boolean;                // toont TermsSummary ernaast, zoals de ander het ziet
+  errors?: TermsErrors;             // uit checkTerms, per plek
 }
 ```
 
@@ -522,7 +524,7 @@ Het formulier wordt een keer gebouwd en op vijf plekken gebruikt: Mijn voorwaard
 - **Een dagprijs zonder uren kan niet worden opgeslagen.** Het schema weigert het, de database ook.
 - **Een toeslag is een percentage of een vast bedrag**, nooit allebei, of leeg.
 - **Zonder btw, en dat staat bij de prijs.**
-- **`context` verandert alleen de uitleg boven het formulier.** Bij het bedrijf staat: vul in wat jullie hebben besproken. De velden zijn dezelfde.
+- **`context` verandert de uitleg boven het formulier.** Bij het bedrijf staat: vul in wat jullie hebben besproken. De velden zijn dezelfde, met een uitzondering: bij je eigen voorwaarden en bij een vaste afspraak is er geen vast bedrag voor de klus, alleen per uur en per dag (ARCHITECTUUR 3.60).
 - **Het schema is `termsSchema`** en zet de waarden om naar de kolommen van `terms_sets`. Een set wordt nooit gewijzigd: opslaan maakt een nieuwe.
 
 ### 4.6 De afspraken lezen, en wat er is veranderd
@@ -558,7 +560,7 @@ interface TermsChangesProps {
 ```ts
 interface PresumptionInput { threshold: { cents: number; source: SourceRef } | null; startsOn: string; }
 
-interface PresumptionNoticeProps { terms: Pick<TermsValues, 'rateCents' | 'rateUnit' | 'hoursPerDay'>; input: PresumptionInput; }
+interface PresumptionNoticeProps { terms: Pick<TermsValues, 'rateCents' | 'rateUnit' | 'hoursPerDay'>; input: PresumptionInput; more?: ReactNode; }
 ```
 
 - **Zonder bedrag in de database is er geen melding.** `threshold` is dan leeg en de bouwsteen toont niets. Zo staat het tot het bedrag in de Staatscourant staat.
@@ -566,6 +568,7 @@ interface PresumptionNoticeProps { terms: Pick<TermsValues, 'rateCents' | 'rateU
 - **De melding beschrijft.** Op of onder de grens, wat dat betekent, en dat partijen zelf beslissen. Niet: te laag. Neutrale vorm, geen oranje en geen rood.
 - **Hij zegt wat niet meetelt**: toeslagen, reisuren, reiskosten en verblijf.
 - **Het bedrag is een prop met een bron**, nooit een vast getal in het bestand.
+- **De link naar het artikel geeft de pagina mee** als `more`: een patroon kent de artikelen en de routes niet.
 
 ### 4.8 Een vraag met drie situaties
 

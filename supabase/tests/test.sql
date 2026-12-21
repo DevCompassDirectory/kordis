@@ -166,7 +166,7 @@ select test.ok('C14 buitenstaander leest geen relaties van A', (select count(*) 
 select test.as('Z1');
 with x as (insert into terms_sets (authored_by_org_id, authored_by, rate_cents, rate_unit)
   values (test.id('Z1org'), test.id('Z1'), 4500, 'hour') returning id) select test.put('tsZ', id) from x;
-select test.ok('C15 zzp''er bewaart zijn eigen voorwaarden', not test.throws($$insert into own_terms (org_id, name, terms_set_id) values (test.id('Z1org'), 'Bouwer', test.id('tsZ'))$$));
+select test.ok('C15 zzp''er bewaart zijn eigen voorwaarden', (select outcome from save_own_terms(test.id('Z1org'), null, 'Bouwer', '{"rate_cents": 4500, "rate_unit": "hour"}')) = 'ok');
 select test.ok('C16 een toeslag is een percentage of een bedrag, niet allebei', test.throws($$insert into terms_sets (authored_by_org_id, authored_by, rate_cents, rate_unit, surcharge_night_pct, surcharge_night_cents, surcharge_night_unit) values (test.id('Z1org'), test.id('Z1'), 4500, 'hour', 150, 1000, 'hour')$$));
 select test.ok('C17 een toeslag als bedrag vraagt per uur of per dag', test.throws($$insert into terms_sets (authored_by_org_id, authored_by, rate_cents, rate_unit, surcharge_weekend_cents) values (test.id('Z1org'), test.id('Z1'), 4500, 'hour', 1000)$$));
 select test.ok('C18 een toeslag als vast bedrag per dag kan', not test.throws($$insert into terms_sets (authored_by_org_id, authored_by, rate_cents, rate_unit, surcharge_holiday_cents, surcharge_holiday_unit, surcharge_night_pct) values (test.id('Z1org'), test.id('Z1'), 4500, 'hour', 7500, 'day', 150)$$));
@@ -1232,6 +1232,69 @@ select test.ok('N82 een intake is een jaar geldig en niet te wijzigen; een nieuw
   and (select answers ->> 'client_count' = '4_6' from profile_intakes where id = (select intake_id from i13_first))
   and (select seen = 0 and x_submit = 'ok' from i13_other));
 select test.svc($$delete from profile_intakes where profile_id in (test.id('Z2'), test.id('X'))$$);
+-- 1.4: own terms are saved and removed through two functions; saving makes a new version and leaves the
+-- old one; a set that was offered goes to the archive.
+select test.as('Z1');
+set role authenticated;
+create temp table t14 as select
+  test.throws($$insert into own_terms (org_id, name, terms_set_id) values (test.id('Z1org'), 'Direct', test.id('tsZ'))$$) direct_insert,
+  test.throws($$update own_terms set name = 'x' where org_id = test.id('Z1org')$$) direct_update,
+  test.throws($$insert into terms_sets (authored_by_org_id, authored_by, own_terms_id, rate_cents, rate_unit) values (test.id('Z1org'), test.id('Z1'), (select id from own_terms limit 1), 1, 'hour')$$) tie_own,
+  (select outcome from save_own_terms(test.id('Z1org'), null, 'Dag', '{"rate_cents": 36000, "rate_unit": "day"}')) day_no_hours,
+  (select outcome from save_own_terms(test.id('Z1org'), null, 'Beide', '{"rate_cents": 4500, "rate_unit": "hour", "surcharge_night_pct": 150, "surcharge_night_cents": 1000, "surcharge_night_unit": "hour"}')) both_surcharge,
+  (select outcome from save_own_terms(test.id('Z1org'), null, 'Vast', '{"rate_cents": 90000, "rate_unit": "fixed"}')) fixed,
+  (select outcome from save_own_terms(test.id('Z1org'), null, '', '{"rate_cents": 4500, "rate_unit": "hour"}')) no_name,
+  (select outcome from save_own_terms(test.id('Z1org'), null, 'Raar', '{"rate_cents": 4500, "rate_unit": "hour", "authored_by": "x"}')) odd_key,
+  (select outcome from save_own_terms(test.id('Z1org'), null, 'Tekst', '{"rate_cents": "veel", "rate_unit": "hour"}')) bad_type;
+create temp table t14_first as select * from save_own_terms(test.id('Z1org'), null, 'Leidinggevende',
+  '{"rate_cents": 36000, "rate_unit": "day", "hours_per_day": 8, "surcharge_weekend_pct": 150, "meal_lunch": true}');
+create temp table t14_second as select * from save_own_terms(test.id('Z1org'), (select own_terms_id from t14_first), 'Leidinggevende',
+  '{"rate_cents": 38000, "rate_unit": "day", "hours_per_day": 8}');
+create temp table t14_keep as select * from save_own_terms(test.id('Z1org'), null, 'Opbouw', '{"rate_cents": 4000, "rate_unit": "hour"}');
+reset role;
+-- The first version of Leidinggevende is offered in a proposal; Opbouw is never offered.
+select test.svc($$insert into terms_proposals (standing_agreement_id, terms_set_id, side, proposed_by) values (test.id('sa1'), (select terms_set_id from t14_first), 'worker', test.id('Z1'))$$);
+select test.as('P');
+set role authenticated;
+create temp table t14_planner as select
+  own_terms_offered((select own_terms_id from t14_first)) offered_other,
+  (select outcome from save_own_terms(test.id('Z1org'), null, 'Planner', '{"rate_cents": 1, "rate_unit": "hour"}')) save_other,
+  (select remove_own_terms((select own_terms_id from t14_keep))) remove_other,
+  (select count(*) from own_terms) seen;
+reset role;
+select test.as('O');
+set role authenticated;
+create temp table t14_company as select
+  (select outcome from save_own_terms(test.id('A'), null, 'Bedrijf', '{"rate_cents": 4500, "rate_unit": "hour"}')) company;
+reset role;
+select test.as('Z1');
+set role authenticated;
+create temp table t14_ask as select
+  own_terms_offered((select own_terms_id from t14_first)) first_offered,
+  own_terms_offered((select own_terms_id from t14_keep)) keep_offered;
+create temp table t14_remove as select
+  remove_own_terms((select own_terms_id from t14_first)) offered,
+  remove_own_terms((select own_terms_id from t14_keep)) never;
+create temp table t14_after as select
+  (select count(*) from own_terms where id = (select own_terms_id from t14_keep)) keep_rows,
+  (select archived_at is not null from own_terms where id = (select own_terms_id from t14_first)) archived,
+  (select count(*) from terms_sets where own_terms_id = (select own_terms_id from t14_first)) versions,
+  (select outcome from save_own_terms(test.id('Z1org'), (select own_terms_id from t14_first), 'Leidinggevende', '{"rate_cents": 1, "rate_unit": "hour"}')) save_archived;
+reset role;
+select test.ok('N83 de browser schrijft zelf geen eigen voorwaarden, en koppelt geen set aan die van een ander',
+  (select direct_insert and direct_update and tie_own from t14));
+select test.ok('N84 een dagprijs zonder uren, een toeslag met allebei, een vaste prijs, geen naam of een fout veld wordt geweigerd',
+  (select day_no_hours = 'invalid' and both_surcharge = 'invalid' and fixed = 'invalid' and no_name = 'invalid' and odd_key = 'invalid' and bad_type = 'invalid' from t14)
+  and (select save_other = 'not_allowed' and remove_other = 'not_allowed' and seen = 0 and offered_other is null from t14_planner)
+  and (select company = 'not_allowed' from t14_company));
+select test.ok('N85 opslaan maakt een nieuwe versie; een aangeboden set gaat naar het archief, een andere verdwijnt',
+  (select outcome = 'ok' from t14_first) and (select outcome = 'ok' and own_terms_id = (select own_terms_id from t14_first) and terms_set_id <> (select terms_set_id from t14_first) from t14_second)
+  and (select rate_cents = 36000 and surcharge_weekend_pct = 150 and meal_lunch from terms_sets where id = (select terms_set_id from t14_first))
+  and (select first_offered and not keep_offered from t14_ask)
+  and (select offered = 'archived' and never = 'deleted' from t14_remove)
+  and (select keep_rows = 0 and archived and versions = 2 and save_archived = 'not_allowed' from t14_after)
+  and (select count(*) = 0 from terms_sets where id = (select terms_set_id from t14_keep)));
+select test.svc($$delete from terms_proposals where terms_set_id = (select terms_set_id from t14_first)$$);
 -- 1.1: the status of a certificate and an intake has the same bounds as the app (status-cases.json, which
 -- vitest reads too). For a job a certificate counts when it has no end or ends on or after the first day,
 -- as booking_missing_required() says; it does not count when the app says missing or expired.

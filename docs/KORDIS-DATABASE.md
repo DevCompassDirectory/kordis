@@ -1478,6 +1478,8 @@ create index on terms_proposals (booking_id) where booking_id is not null;
 
 **De eigen voorwaarden van de zzp'er** staan in `own_terms`. Hij kan er meer hebben, elk met een eigen naam. Past hij ze aan, dan wijst de rij naar een nieuwe set. Niemand anders leest deze tabel: een bedrijf ziet de voorwaarden pas wanneer de zzp'er ze als voorstel aanbiedt.
 
+**Opslaan en verwijderen** gaan via `save_own_terms(org, set, naam, waarden)` en `remove_own_terms(set)` (migratie 0034, ARCHITECTUUR 3.60). Elke versie in `terms_sets` weet via `own_terms_id` van welke eigen set hij is. Opslaan maakt een nieuwe versie en laat de vorige staan. Verwijderen haalt een set met al zijn versies weg als geen versie in een klus, vaste afspraak, voorstel of antwoord op een uitvraag staat; anders gaat hij naar het archief. `own_terms_offered(set)` zegt vooraf welke van de twee. De browser leest `own_terms`, maar schrijft hem niet.
+
 **De vaste afspraak** doorloopt vijf standen:
 
 | Stand | Betekenis |

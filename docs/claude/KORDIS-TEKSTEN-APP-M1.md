@@ -331,6 +331,7 @@ Dit formulier staat op F6, E12, E6, D2, F4 en F8. De velden zijn overal dezelfde
 | `terms.rate.hoursPerDay` | Uren die bij een dag horen |
 | `terms.rate.hoursPerDay.hint` | Zo weet de ander wat een dag is. |
 | `terms.rate.hoursPerDay.error` | Vul in hoeveel uren bij een dag horen. Zonder uren is een dagprijs niet te vergelijken. |
+| `terms.amount.error` | Vul een bedrag in. |
 | `terms.surcharge.title` | Toeslagen |
 | `terms.surcharge.night` | Nacht |
 | `terms.surcharge.weekend` | Weekend |
@@ -345,6 +346,7 @@ Dit formulier staat op F6, E12, E6, D2, F4 en F8. De velden zijn overal dezelfde
 | `terms.travelTime.own.unit` | minuten |
 | `terms.travelTime.paid` | Daarna reken ik |
 | `terms.travelTime.paid.unit` | procent van de prijs per uur |
+| `terms.travelTime.error` | Vul allebei in, of laat allebei leeg. |
 | `terms.travelCost.title` | Reiskosten |
 | `terms.travelCost.none` | Geen |
 | `terms.travelCost.perKm` | Een bedrag per kilometer |
@@ -425,6 +427,8 @@ Deze melding verschijnt alleen als het bedrag van de grens in de database staat.
 | `ownTerms.sets.lead` | Voor verschillend werk kun je een andere prijs hebben. Geef elke set een naam die je zelf herkent. |
 | `ownTerms.set.name` | Naam van deze set |
 | `ownTerms.set.name.hint` | Bijvoorbeeld het soort werk waarvoor je hem gebruikt. |
+| `ownTerms.set.name.error` | Geef deze set een naam. |
+| `ownTerms.set.new` | Nieuwe set |
 | `ownTerms.set.add` | Set toevoegen |
 | `ownTerms.set.save` | Opslaan |
 | `ownTerms.set.saved` | Je voorwaarden zijn opgeslagen. |

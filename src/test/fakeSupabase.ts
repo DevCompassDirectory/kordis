@@ -27,6 +27,14 @@ export function fakeSupabase({ user = null, tables = {}, rpc = {}, mfa = {}, upl
         filtered = filtered.filter((row) => !(column in row) || row[column] === value);
         return self;
       },
+      is: (column: string, value: unknown) => {
+        filtered = filtered.filter((row) => !(column in row) || row[column] === value);
+        return self;
+      },
+      // Ranges and or-filters are left to the rows the test gives.
+      lte: () => self,
+      gte: () => self,
+      or: () => self,
       order: () => self,
       limit: () => self,
       maybeSingle: async () => ({ data: filtered[0] ?? null, error: null }),

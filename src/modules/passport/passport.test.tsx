@@ -115,6 +115,10 @@ describe("F1 Werk-paspoort (1.2)", () => {
     await page();
     expect(screen.getByText("Je paspoort is van jou")).toBeTruthy();
     expect(screen.getByText("Nog geen certificaten. Voeg toe wat je hebt, dan hoef je het bij een klus niet meer op te sturen.")).toBeTruthy();
+    // Mijn voorwaarden (step 1.4): the way to lay them down.
+    const terms = document.querySelector("[data-block=terms]") as HTMLElement;
+    expect(terms.textContent).toContain("Leg je prijs en voorwaarden vast");
+    expect(terms.querySelector("a")?.getAttribute("href")).toBe("/paspoort/voorwaarden");
   });
 
   it("adds a certificate: the file goes into the own folder first, then the function points at it", async () => {
@@ -208,6 +212,7 @@ describe("F1 Werk-paspoort (1.2)", () => {
     expect(document.querySelector("[data-block=business]")).toBeNull();
     expect(document.querySelector("[data-block=insurances]")).toBeNull();
     expect(document.querySelector("[data-block=sharing]")).toBeNull();
+    expect(document.querySelector("[data-block=terms]")).toBeNull();
   });
 
   it("adds an insurance into the folder of the company, with the amount in cents", async () => {

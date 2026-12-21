@@ -13,6 +13,8 @@ import { PageShell } from "~/core/layout";
 import { ErrorState, Skeleton, useToast } from "~/core/ui";
 import { AttentionList } from "~/modules/passport/components/AttentionList";
 import { BusinessBlock } from "~/modules/passport/components/BusinessBlock";
+import { TermsBlock } from "~/modules/passport/components/TermsBlock";
+import { fetchOwnTerms } from "~/modules/passport/ownTerms";
 import { CertificateDialog } from "~/modules/passport/components/CertificateDialog";
 import { CertificateList } from "~/modules/passport/components/CertificateList";
 import { InsuranceDialog } from "~/modules/passport/components/InsuranceDialog";
@@ -42,8 +44,9 @@ export default function PassportPage() {
   const insurances = useQuery({ queryKey: ["insurances", orgId], queryFn: () => fetchInsurances(orgId!), enabled: business });
   const intake = useQuery({ queryKey: ["intake", userId], queryFn: () => fetchLatestIntake(userId!), enabled: business && userId !== null });
   const org = useQuery({ queryKey: ["organization", orgId], queryFn: () => fetchOrganization(orgId!), enabled: business });
+  const ownTerms = useQuery({ queryKey: ["ownTerms", orgId], queryFn: () => fetchOwnTerms(orgId!), enabled: business });
 
-  const queries = [profile, types, certificates, ...(business ? [insurances, intake, org] : [])];
+  const queries = [profile, types, certificates, ...(business ? [insurances, intake, org, ownTerms] : [])];
   const failed = queries.some((q) => q.isError);
   const loaded = queries.every((q) => q.data !== undefined);
   const refresh = () => {
@@ -85,6 +88,7 @@ export default function PassportPage() {
             <AttentionList items={attentionItems(facts)} types={types.data!} onRenew={openCertificate} onAddInsurance={openInsurance} />
             <CertificateList certificates={facts.certificates} types={types.data!} onAdd={() => openCertificate()} onRenew={openCertificate} onChanged={refresh} />
             {business && org.data && <BusinessBlock org={org.data} intake={intake.data ?? null} />}
+            {business && ownTerms.data && <TermsBlock sets={ownTerms.data} />}
             {business && <InsuranceList insurances={facts.insurances} onAdd={openInsurance} onChanged={refresh} />}
             {business && <SharingBlock />}
           </div>

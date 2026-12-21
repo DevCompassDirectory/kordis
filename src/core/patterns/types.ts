@@ -50,3 +50,10 @@ export interface TermsValues {
   paymentTermDays: number | null;
   note: string;
 }
+
+/** The legal limit for the presumption of employment on the first day (COMPONENTS 4.7). Without an amount in the database, threshold is null. */
+export interface PresumptionInput {
+  threshold: { cents: number; source: SourceRef } | null;
+  /** A day, such as 2026-08-01. */
+  startsOn: string;
+}

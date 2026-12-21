@@ -3829,6 +3829,7 @@ export type Database = {
           meal_dinner: boolean
           meal_lunch: boolean
           note: string | null
+          own_terms_id: string | null
           payment_term_days: number | null
           rate_cents: number
           rate_unit: string
@@ -3860,6 +3861,7 @@ export type Database = {
           meal_dinner?: boolean
           meal_lunch?: boolean
           note?: string | null
+          own_terms_id?: string | null
           payment_term_days?: number | null
           rate_cents: number
           rate_unit: string
@@ -3889,6 +3891,7 @@ export type Database = {
           meal_dinner?: boolean
           meal_lunch?: boolean
           note?: string | null
+          own_terms_id?: string | null
           payment_term_days?: number | null
           rate_cents?: number
           rate_unit?: string
@@ -3933,6 +3936,13 @@ export type Database = {
             columns: ["authored_by_org_id"]
             isOneToOne: false
             referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "terms_sets_own_terms_id_fkey"
+            columns: ["own_terms_id"]
+            isOneToOne: false
+            referencedRelation: "own_terms"
             referencedColumns: ["id"]
           },
         ]
@@ -4587,6 +4597,7 @@ export type Database = {
         Args: { target_org: string }
         Returns: boolean
       }
+      own_terms_offered: { Args: { p_own_terms: string }; Returns: boolean }
       passport_shared_with_me: {
         Args: { target_profile: string }
         Returns: boolean
@@ -4668,6 +4679,7 @@ export type Database = {
         Args: { p_org: string; p_profile: string }
         Returns: string
       }
+      remove_own_terms: { Args: { p_own_terms: string }; Returns: string }
       request_new_invite: { Args: { p_token_hash: string }; Returns: Json }
       reschedule_project_role: {
         Args: {
@@ -4685,6 +4697,19 @@ export type Database = {
       revoke_support_access: {
         Args: { target_grant: string }
         Returns: undefined
+      }
+      save_own_terms: {
+        Args: {
+          p_name: string
+          p_org: string
+          p_own_terms: string
+          p_terms: Json
+        }
+        Returns: {
+          outcome: string
+          own_terms_id: string
+          terms_set_id: string
+        }[]
       }
       set_dossier_answer: {
         Args: {
@@ -4767,6 +4792,7 @@ export type Database = {
         }
         Returns: number
       }
+      terms_set_in_use: { Args: { target: string }; Returns: boolean }
       transfer_ownership: {
         Args: { new_owner: string; target_org: string }
         Returns: undefined
