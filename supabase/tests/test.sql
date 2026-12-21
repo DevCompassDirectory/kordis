@@ -54,18 +54,8 @@ insert into org_entitlements (org_id, module_key, source, valid_until) values
   (test.id('A'), 'core', 'pilot', current_date + 200), (test.id('Xorg'), 'core', 'pilot', current_date + 200);
 
 -- The kinds of certificate come from migration 0029.
-insert into example_roles (key, sector_key, name) values ('rigger', 'events', '{"nl":"Rigger"}');
-insert into example_role_certificates values ('rigger', 'vca_basic');
-
-with v as (
-  insert into checklist_versions (version, name, is_current, source_note, last_checked_at)
-  values ('2027.1', '{"nl":"Checklist"}', true, 'test', current_date) returning id
-)
-insert into checklist_questions (checklist_version_id, sort_order, viewpoint_key, viewpoint_name, question, options, scope)
-select v.id, n, 'v' || n, '{"nl":"gezichtspunt"}', '{"nl":"vraag"}',
-       '[{"value":"a","direction":"independent"},{"value":"b","direction":"neutral"},{"value":"c","direction":"employment"}]',
-       case when n <= 11 then 'role' else 'person' end
-  from v, generate_series(1, 13) n;
+-- The example roles and checklist 2027.1 come from migrations 0036 and 0037 (step 2.1). The answers are a, b
+-- and c, in the order of DOSSIER: independent, neutral, employment.
 
 -- Version 1.0 of the intake comes from migration 0030.
 select test.put('iv', id) from intake_versions where is_current;
@@ -119,7 +109,10 @@ select test.ok('B06 buitenstaander leest geen projecten van A', (select count(*)
 select test.as('P');
 select test.ok('B07 planner leest beide projecten', (select count(*) from projects) = 2);
 select test.put('wr1', adopt_example_role(test.id('A'), 'rigger'));
-select test.ok('B08 voorbeeldrol neemt het certificaat over', (select count(*) from work_role_certificates where work_role_id = test.id('wr1')) = 1);
+select test.ok('B08 voorbeeldrol neemt de certificaten over', (select count(*) from work_role_certificates where work_role_id = test.id('wr1')) = 2);
+-- The rigger from DOSSIER 6.3 also asks for work at height; this company drops that for its own role, so the
+-- tests below run with one requirement.
+select test.svc($$delete from work_role_certificates where work_role_id = test.id('wr1') and type_key = 'work_at_height'$$);
 with x as (insert into work_roles (org_id, name) values (test.id('A'), 'Heftruckchauffeur') returning id) select test.put('wr2', id) from x;
 select test.put('r1', add_project_role(test.id('pr1'), test.id('A'), test.id('wr1')));
 select test.put('r2', add_project_role(test.id('pr1'), test.id('A'), test.id('wr2')));
@@ -1295,6 +1288,33 @@ select test.ok('N85 opslaan maakt een nieuwe versie; een aangeboden set gaat naa
   and (select keep_rows = 0 and archived and versions = 2 and save_archived = 'not_allowed' from t14_after)
   and (select count(*) = 0 from terms_sets where id = (select terms_set_id from t14_keep)));
 select test.svc($$delete from terms_proposals where terms_set_id = (select terms_set_id from t14_first)$$);
+-- 2.1: checklist 2027.1 and the example roles, from DOSSIER; nobody changes them from the browser.
+select test.as('P');
+set role authenticated;
+create temp table t21 as select
+  (select count(*) from checklist_questions q join checklist_versions v on v.id = q.checklist_version_id where v.is_current) questions,
+  (select count(distinct viewpoint_key) from checklist_questions) viewpoints,
+  (select array_agg(sort_order order by sort_order) from checklist_questions where scope = 'person') per_person,
+  (select array_agg(sort_order order by sort_order) from checklist_questions where review_at_completion) open_at_completion,
+  (select count(*) from checklist_questions where shows_fact is not null) with_fact,
+  (select bool_and(jsonb_array_length(options) = 3
+                   and (select array_agg(o ->> 'direction' order by o ->> 'value') from jsonb_array_elements(options) o) = array['independent', 'neutral', 'employment']
+                   and (select array_agg(o ->> 'value' order by o ->> 'value') from jsonb_array_elements(options) o) = array['a', 'b', 'c'])
+     from checklist_questions) three_directions,
+  (select count(*) from checklist_question_hints where sector_key = 'events') hints,
+  (select published_at is null and source_note like 'Belastingdienst%' from checklist_versions where is_current) not_published,
+  (select count(*) from example_roles where sector_key = 'events') roles,
+  (select count(*) from example_role_certificates) role_certificates,
+  (test.throws($$update checklist_questions set question = '{"nl":"x"}'$$)
+   or test.affected($$update checklist_questions set question = '{"nl":"x"}'$$) = 0) change_question,
+  test.throws($$insert into example_roles (key, sector_key, name) values ('x', 'events', '{"nl":"x"}')$$) add_role;
+reset role;
+select test.ok('N86 dertien vragen over negen gezichtspunten; 12 en 13 per persoon, 7, 8 en 9 open bij het afronden, vijf met een feit',
+  (select questions = 13 and viewpoints = 9 and per_person = array[12, 13]::smallint[] and open_at_completion = array[7, 8, 9]::smallint[] and with_fact = 5 from t21));
+select test.ok('N87 elke vraag heeft drie antwoorden a, b en c met elk een andere richting; zeven voorbeelden; nog niet gepubliceerd',
+  (select three_directions and hints = 7 and not_published from t21));
+select test.ok('N88 twaalf voorbeeldrollen met tien certificaten, en niemand wijzigt de checklist of de rollen',
+  (select roles = 12 and role_certificates = 10 and change_question and add_role from t21));
 -- 1.1: the status of a certificate and an intake has the same bounds as the app (status-cases.json, which
 -- vitest reads too). For a job a certificate counts when it has no end or ends on or after the first day,
 -- as booking_missing_required() says; it does not count when the app says missing or expired.

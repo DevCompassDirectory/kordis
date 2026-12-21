@@ -1054,3 +1054,17 @@ Besloten door Pascal op 20-12: pagina's van dezelfde soort zien er hetzelfde uit
 | Nog niet | Aanbieden (naar F9), het overzicht van vaste afspraken en de melding dat een getekende afspraak blijft, komen met Mijn opdrachtgevers (F9). Het archief is nog niet te zien |
 | Teksten | erbij: `terms.amount.error` en `terms.travelTime.error` in TEKSTEN-APP-M1 5, `ownTerms.set.name.error` en `ownTerms.set.new` in 6 |
 | Databasetests | N83 tot en met N85. C15 slaat de eigen voorwaarden nu op via `save_own_terms` |
+
+### 3.61 Bij stap 2.1
+
+| Onderwerp | Keuze |
+|---|---|
+| Nummers | de migraties zijn 0036 en 0037; 0020 en 0021 uit het BOUWPLAN waren al in gebruik |
+| Uit het document | `scripts/seed-dossier.mjs write` maakt beide migraties uit DOSSIER 3.2, 3.3, 3.8 en 6.3, met de namen van de certificaten uit 0029. `check` faalt als een migratie afwijkt; `src/test/seedDossier.test.ts` draait dat in `npm run check` en zoekt elke vraag, elk antwoord met zijn richting, elk voorbeeld en elke rol letterlijk terug |
+| De antwoorden | `a`, `b` en `c` in de volgorde van DOSSIER. Een waarde verraadt nooit de richting |
+| De versie | 2027.1 is de geldende versie, met lege `published_at`: de vragen gaan nog naast de pdf van de Belastingdienst (DOSSIER 11.4). Bron: het afwegingskader van april 2026, nagekeken op 10-12-2026 |
+| De hulptekst | de algemene zin is `question.practice` in TEKSTEN-APP-M2B, niet in de database. In de database alleen de eigen hulptekst van vraag 6 |
+| Vaste zinnen | staan al als `dossier.outcome.sentence.*` in de teksten (3.16), dus niet in de database |
+| Sjablonen en clausules | naar 2.10, waar ze voor het eerst nodig zijn. De tekst van de documenten staat nog nergens en wordt daar eerst voorgelegd |
+| Sleutels van de rollen | Engels, zoals `rigger` en `crew_lead`; de namen komen uit DOSSIER |
+| Databasetests | de tests gebruiken de echte checklist en rollen. B08 verwacht twee certificaten bij de rigger; het testbedrijf haalt daarna de eis voor werken op hoogte weg. N86 tot en met N88 |

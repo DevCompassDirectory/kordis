@@ -85,7 +85,9 @@ Het antwoord `neutral` is geen ontwijkantwoord. Het kader zegt zelf dat sommige 
 
 ### 3.3 De dertien vragen
 
-Bij elke vraag staat als hulptekst: "Beantwoord zoals het feitelijk gaat, niet zoals het op papier staat."
+Bij elke vraag staat een hulptekst over de praktijk. De tekst daarvan staat in TEKSTEN-APP-M2B als `question.practice` en geldt voor elke vraag; hij komt niet in de database.
+
+De antwoorden heten in de database `a`, `b` en `c`, in de volgorde hieronder. Zo staat de richting nergens op de pagina. De migratie wordt gemaakt uit dit hoofdstuk met `node scripts/seed-dossier.mjs write`: verander eerst dit document.
 
 **Vraag 1. Aard en duur van de werkzaamheden**
 Waarvoor is deze persoon ingehuurd?

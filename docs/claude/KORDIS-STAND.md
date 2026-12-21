@@ -60,7 +60,8 @@ Dit document zegt waar we staan, wat er is besloten en wat de volgende stappen z
 | B.5 | gebouwd op 21-12: Soorten certificaten (T3) op `/beheer/certificaten`. De eigen namen bij Anders met hoe vaak, koppelen aan een soort of toevoegen als nieuw soort, en de lijst per groep. Migratie 0032 (ARCHITECTUUR 3.58) |
 | 1.3 | gebouwd op 21-12: de Ondernemers-intake (F2) op `/paspoort/intake`, voor een eenmanszaak. Tien vragen met uitleg, vernieuwen met het vorige antwoord per vraag, een concept in de browser, eerdere intakes om te lezen. Migratie 0033: vastleggen alleen via `submit_intake`. Cookies pilot 0.6 (ARCHITECTUUR 3.59). Op het project nagekeken |
 | 1.4 | gebouwd op 21-12: `TermsForm`, `termsSchema`, `PresumptionNotice` en Mijn voorwaarden (F6) op `/paspoort/voorwaarden`, voor een eenmanszaak. Sets met een eigen naam, het voorbeeld dat meeschrijft, niets vooraf ingevuld. Migraties 0034 en 0035: opslaan maakt een nieuwe versie, een aangeboden set gaat naar het archief. Op het paspoort een blok Mijn voorwaarden (ARCHITECTUUR 3.60). Op het project nagekeken |
-| Volgende | 2.1: de migraties voor de hoofdflow (M2) |
+| 2.1 | gebouwd op 21-12: migratie 0036 met checklist 2027.1 (dertien vragen over negen gezichtspunten, zeven voorbeelden voor evenementen) en 0037 met de twaalf voorbeeldrollen, beide gemaakt uit DOSSIER met `scripts/seed-dossier.mjs`. In het project. De sjablonen met de clausules schuiven naar 2.10. Zie ARCHITECTUUR 3.61 |
+| Volgende | 2.2: Projecten (E2 tot en met E5) |
 
 ## 1. Waar we staan
 

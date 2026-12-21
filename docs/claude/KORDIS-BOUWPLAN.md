@@ -114,8 +114,9 @@ Een migratie krijgt het eerstvolgende vrije nummer op het moment dat hij gemaakt
 | `0006_storage_buckets` | de zes buckets voor bestanden | F.3 |
 | volgende vrije nummer | de soorten certificaten | 1.1 |
 | volgende vrije nummer | de vragen van de intake | 1.1 |
-| volgende vrije nummer | de dertien vragen, de voorbeelden per sector, de clausules, de vaste zinnen | 2.1 |
-| volgende vrije nummer | de voorbeeldrollen | 2.1 |
+| `0036_checklist_2027_1` | de dertien vragen en de voorbeelden per sector, gemaakt met `scripts/seed-dossier.mjs` | 2.1 |
+| `0037_example_roles` | de voorbeeldrollen, gemaakt met `scripts/seed-dossier.mjs` | 2.1 |
+| volgende vrije nummer | de twee sjablonen met de clausules (DOSSIER 10) | 2.10 |
 | volgende vrije nummer | de leesfuncties voor de lijsten, een per stap (ARCHITECTUUR hoofdstuk 5) | 2.2 tot en met 2.17 |
 | volgende vrije nummer | de landenregels voor de zes landen | 2.13 |
 | volgende vrije nummer | het bedrag van het rechtsvermoeden, zodra het officieel is | los |
@@ -238,7 +239,7 @@ Klaar wanneer: een planner maakt een project met rollen, nodigt iemand uit met a
 
 | Stap | Wat | Pagina's en functies | Test |
 |---|---|---|---|
-| 2.1 | De migraties 0020 en 0021 | | de vragen zijn letterlijk die uit DOSSIER |
+| 2.1 | De migraties 0036 en 0037, gemaakt uit DOSSIER | `scripts/seed-dossier.mjs` | de vragen zijn letterlijk die uit DOSSIER |
 | 2.2 | Projecten: overzicht, aanmaken, bewerken, het detail met de tabs | E2, E3, E4, E5, `create_project` | een projectleider ziet alleen zijn eigen projecten |
 | 2.3 | Rollen: de tab, de rol met eisen en de elf vragen, Onze rollen | E4.6, E11, H8, `add_project_role`, `adopt_example_role`, `reschedule_project_role`, `add-role-requirement` | na het uitnodigen ligt de rol vast, een eis toevoegen kan nog |
 | 2.4 | Netwerk en kennismaken | E10, E12, D5, F9, `invite-connection`, `get-intro-by-token`, `accept-connection`, `end_connection`, `set_passport_sharing` | het telefoonnummer van de planner gaat nooit naar de zzp'er |
@@ -247,7 +248,7 @@ Klaar wanneer: een planner maakt een project met rollen, nodigt iemand uit met a
 | 2.7 | De klus aan de kant van de zzp'er, met de berichten bij een klus | D2, F3, F4, `get-job-by-token`, `respond-to-booking`, `my_jobs` | accepteren vraagt een account, afwijzen niet. Het paspoort is pas na het accepteren leesbaar |
 | 2.8 | De tab Mensen, met herinneren en annuleren | E4.1, `cancel-booking` | de stand is voor planner, projectleider en zzp'er dezelfde gebeurtenis |
 | 2.9 | Afronden per persoon | E9, `start_dossier`, `set_dossier_answer`, `evaluate-dossier`, `booking_terms_facts`, `inquiry_history` | een afwijking zonder toelichting wordt geweigerd. Nergens is een richting te zien |
-| 2.10 | Het dossier: de uitkomst, de besluiten bij Twijfel, de clausules, intrekken. `AnswerOrigin` | E8, `withdraw-dossier` | de zzp'er ziet het dossier pas na het vastleggen |
+| 2.10 | Het dossier: de uitkomst, de besluiten bij Twijfel, de clausules, intrekken. `AnswerOrigin`. De migratie met de twee sjablonen en de clausules; de tekst van de documenten eerst aan Pascal voorleggen | E8, `withdraw-dossier` | de zzp'er ziet het dossier pas na het vastleggen |
 | 2.11 | Vastleggen: de momentopname, de hash, de opdrachtbevestiging als pdf | `lock-dossier` | na het vastleggen wijzigt niemand het dossier, ook wij niet |
 | 2.12 | Tekenen | D3, G2, `request-signature`, `get-signing-by-token`, `submit-signature`, `withdraw-agreement`, `CommitRecords` | getekend is het pas als beide hebben getekend. Het bewijsblad klopt |
 | 2.13 | Buitenland en documenten: de migratie 0022, de twee tabs | E4.3, E4.2, `build-country-items` | Zelf nagaan is geen verplichting en geen vrijstelling |
