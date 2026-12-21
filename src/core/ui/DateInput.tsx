@@ -1,0 +1,32 @@
+import { cx } from "./focus";
+import { useField } from "./Field";
+import { inputClass } from "./inputStyle";
+
+export interface DateInputProps {
+  name: string;
+  /** A day without a time, as 2027-06-12 (CLAUDE.md: een dag zonder tijd). */
+  value: string | null;
+  onChange: (value: string | null) => void;
+  min?: string;
+  max?: string;
+}
+
+/** The date field of the browser: on a phone its own wheel, with the day in the right order (COMPONENTS 2). */
+export function DateInput({ name, value, onChange, min, max }: DateInputProps) {
+  const field = useField();
+  return (
+    <input
+      id={field?.inputId}
+      name={name}
+      type="date"
+      value={value ?? ""}
+      min={min}
+      max={max}
+      onChange={(event) => onChange(event.target.value === "" ? null : event.target.value)}
+      readOnly={field?.locked}
+      aria-invalid={field?.invalid || undefined}
+      aria-describedby={field?.describedBy}
+      className={cx(inputClass, "h-10 max-w-[200px] px-3 tabular-nums")}
+    />
+  );
+}

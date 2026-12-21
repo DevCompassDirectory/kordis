@@ -1,0 +1,15 @@
+{
+  "choose": "Kies een bestand of maak een foto",
+  "drop": "Of sleep het bestand hierheen",
+  "formats": "Pdf, jpg of png, tot 10 MB",
+  "busy": "Bezig met uploaden",
+  "done": "Het bestand is toegevoegd",
+  "replace": "Kies een ander bestand",
+  "failed.connection": "Uploaden is niet gelukt door de verbinding. Wat je hebt ingevuld staat er nog. Probeer het opnieuw.",
+  "failed.type": "Kies een pdf, jpg of png.",
+  "failed.size": "Dit bestand is groter dan 10 MB.",
+  "reason.passport": "Voor je paspoort. Je bepaalt zelf wie het ziet.",
+  "reason.role": "{orgName} vraagt dit voor de rol {roles}.",
+  "reason.country": "Nodig voor werk in {country}.",
+  "reason.countryBefore": "Nodig voor werk in {country}, uiterlijk {days} dagen voor de klus begint."
+}

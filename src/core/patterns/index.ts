@@ -1,4 +1,10 @@
 // The patterns (KORDIS-COMPONENTS 3 and 4). They know the words of Kordis and fetch nothing.
+export { AutosaveStatus } from "./commit/AutosaveStatus";
+export type { AutosaveStatusProps } from "./commit/AutosaveStatus";
+export { DocumentRow, megabytes } from "./documents/DocumentRow";
+export type { DocumentRowProps } from "./documents/DocumentRow";
+export { UploadField, uploadMaxBytes, uploadTypes } from "./documents/UploadField";
+export type { UploadFieldProps, UploadReason } from "./documents/UploadField";
 export { LineChart } from "./chart/LineChart";
 export type { LineChartProps } from "./chart/LineChart";
 export { ShareBar } from "./chart/ShareBar";

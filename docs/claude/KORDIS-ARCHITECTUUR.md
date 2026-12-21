@@ -976,3 +976,19 @@ Besloten door Pascal op 20-12: pagina's van dezelfde soort zien er hetzelfde uit
 | Namen | uit de teksten (`admin.settings.name.*`), niet uit de kolom `description` |
 | Databasetests | N69 tot en met N71 |
 | MB | is af met B.1 tot en met B.4 en B.7 tot en met B.10. B.5 en B.6 staan bij 1.2 en 2.13 (3.50). De volgende stap is 1.1 |
+
+### 3.56 Bij stap 1.1
+
+| Onderwerp | Besluit |
+|---|---|
+| Migraties | `0029_certificate_types` met de 22 soorten uit DOSSIER 6.2, en `0030_intake_v1` met versie 1.0 van de intake: de tien vragen en antwoorden uit DOSSIER 5, de uitleg uit TEKSTEN-APP-M1 4. Soorten antwoord: `year`, `single`, `multiple`. De databasetest gebruikt nu deze rijen in plaats van eigen rijen |
+| Wat leeg blijft | `typical_validity_months`: geen document noemt een termijn per soort, de zzp'er vult de vervaldatum zelf in. `legal_note`: leeg tot de bron is gelezen (DOSSIER 11.4). `shows_hiring_notice` staat aan bij `security_pass` en `traffic_marshal` |
+| Bron van de intake | "KORDIS-DOSSIER 5, versie 0.4", nagekeken op 19-12-2026. De OndernemersCheck nalopen staat open in DOSSIER 11.4 |
+| De intake heeft vier standen | COMPONENTS noemde drie, TEKSTEN vier. Besloten: `intakeStatus(validUntil, now)` geeft `filled`, `renew`, `expired` of `missing`. Geldig tot en met `valid_until`, zoals de SQL. `renew` de laatste dertig dagen (F02 5). Opgelost in COMPONENTS 3.4 |
+| De grenzen gelijk aan de SQL | `supabase/tests/status-cases.json` is een reeks datums met de uitkomst. N72 in `test.sql` en `src/core/status/statusCases.test.ts` lezen hem allebei. `run.sh` geeft de map door als `KORDIS_TESTS` |
+| De velden | `DateInput` is het datumveld van de browser. `AmountInput` neemt een komma of een punt, ook 1.250,00, en geeft centen; er staat € voor, nooit een voorbeeldbedrag. `NumberInput` neemt hele getallen, of een komma als `step` kleiner is dan een. `FileDropzone` krijgt zijn woorden van het patroon en weigert een ander soort of een te groot bestand, zoals de buckets |
+| `UploadField` | in `core/patterns/documents`, met een verplichte reden. De teksten staan in een eigen namespace `upload` die per deel laadt (`core/i18n/upload.ts`). Uploaden zelf komt in 1.2 |
+| `DocumentRow` | soort, datum en grootte op een regel; per ondertekenaar `common.attribution.signed` of Wacht op. De teksten in `status.document` |
+| `HelpLink` | in `core/content`, niet in `core/patterns`: een patroon mag de artikelen en de routes niet lezen. Hij linkt naar `/blog/{slug}` in een nieuw tabblad. De titels komen uit `core/content/learnIndex.ts`, die van elk artikel alleen de export `title` neemt; de plugin geeft die export erbij. Een concept toont niets |
+| De catalogus | de bouwstenen staan op `/_dev/ui`. De rail in de catalogus kreeg een eigen client voor TanStack Query: sinds B.4 vraagt hij of je het beheer in mag, en zonder client gaf de catalogus een fout |
+| Databasetests | N72 en N73 |

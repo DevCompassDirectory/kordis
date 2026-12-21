@@ -41,6 +41,27 @@ Deze woorden horen bij `DeadlineRow` en gelden in de hele app.
 | `status.intake.expired` | Verlopen op {date} |
 | `status.intake.missing` | Nog niet ingevuld |
 
+### Document (bij stap 1.1)
+
+Deze woorden horen bij `DocumentRow`. De status van een document staat al in `status.document`.
+
+| Sleutel | Tekst |
+|---|---|
+| `status.document.kind.agreement` | Opdrachtbevestiging |
+| `status.document.kind.standing_agreement` | Vaste afspraak |
+| `status.document.kind.safety` | Veiligheidsinstructie |
+| `status.document.kind.nda` | Geheimhoudingsverklaring |
+| `status.document.kind.other` | Document |
+| `status.document.addedOn` | Toegevoegd op {date} |
+| `status.document.size` | {size} MB |
+| `status.document.waitingFor` | Wacht op {name} |
+
+### Hulp (bij stap 1.1)
+
+| Sleutel | Tekst |
+|---|---|
+| `common.help.link` | Uitleg: {title} |
+
 ---
 
 ## 2. Uploaden (`upload`)
@@ -54,6 +75,8 @@ Deze woorden horen bij `DeadlineRow` en gelden in de hele app.
 | `upload.done` | Het bestand is toegevoegd |
 | `upload.replace` | Kies een ander bestand |
 | `upload.failed.connection` | Uploaden is niet gelukt door de verbinding. Wat je hebt ingevuld staat er nog. Probeer het opnieuw. |
+| `upload.failed.type` | Kies een pdf, jpg of png. |
+| `upload.failed.size` | Dit bestand is groter dan 10 MB. |
 | `upload.reason.passport` | Voor je paspoort. Je bepaalt zelf wie het ziet. |
 | `upload.reason.role` | {orgName} vraagt dit voor de rol {roles}. |
 | `upload.reason.country` | Nodig voor werk in {country}. |

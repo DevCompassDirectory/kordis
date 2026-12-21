@@ -46,8 +46,9 @@ export function contentPlugin(): Plugin {
       if (legal) this.addWatchFile(detailsFile.pathname);
       const compiled = compileContent(code, file, legal ? readDetails() : {});
       // A concept is checked like any file, but its text never reaches the bundle (ARCHITECTUUR 3.33).
-      if (!legal && isDraft(code)) return { code: "export default null;", map: null };
-      return { code: `export default ${JSON.stringify(compiled)};`, map: null };
+      // `title` is the one thing the app needs of an article (HelpLink, step 1.1): a glob on it leaves the text out.
+      if (!legal && isDraft(code)) return { code: "export default null;\nexport const title = null;", map: null };
+      return { code: `export default ${JSON.stringify(compiled)};\nexport const title = ${JSON.stringify(compiled.meta.title)};`, map: null };
     },
   };
 }

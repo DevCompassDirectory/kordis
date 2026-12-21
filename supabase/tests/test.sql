@@ -53,9 +53,7 @@ insert into org_members (org_id, profile_id, role) values
 insert into org_entitlements (org_id, module_key, source, valid_until) values
   (test.id('A'), 'core', 'pilot', current_date + 200), (test.id('Xorg'), 'core', 'pilot', current_date + 200);
 
-insert into certificate_types (key, name, group_key) values
-  ('vca_basic', '{"nl":"VCA basis"}', 'safety'), ('forklift', '{"nl":"Heftruck"}', 'equipment'),
-  ('other', '{"nl":"Anders"}', 'other');
+-- The kinds of certificate come from migration 0029.
 insert into example_roles (key, sector_key, name) values ('rigger', 'events', '{"nl":"Rigger"}');
 insert into example_role_certificates values ('rigger', 'vca_basic');
 
@@ -69,8 +67,8 @@ select v.id, n, 'v' || n, '{"nl":"gezichtspunt"}', '{"nl":"vraag"}',
        case when n <= 11 then 'role' else 'person' end
   from v, generate_series(1, 13) n;
 
-with x as (insert into intake_versions (version, questions, is_current, last_checked_at)
-  values ('1', '[]', true, current_date) returning id) select test.put('iv', id) from x;
+-- Version 1.0 of the intake comes from migration 0030.
+select test.put('iv', id) from intake_versions where is_current;
 
 set role authenticated;
 
@@ -1143,6 +1141,31 @@ select test.ok('N71 vanuit de browser wijzigt niemand een instelling rechtstreek
   and (select r = 'not_found' and n = 0 from set_b10_nocode) and (select r = 'not_found' and n = 0 from set_b10_client)
   and setting_int('booking_response_days') = 7);
 select test.svc($$update app_settings set value = '5' where key = 'booking_response_days'$$);
+-- 1.1: the status of a certificate and an intake has the same bounds as the app (status-cases.json, which
+-- vitest reads too). For a job a certificate counts when it has no end or ends on or after the first day,
+-- as booking_missing_required() says; it does not count when the app says missing or expired.
+\set cases `cat "$KORDIS_TESTS/status-cases.json"`
+create temp table cases_1_1 as select :'cases'::jsonb j;
+select test.ok('N72 certificate_status en de grens bij de klus hebben de grenzen van de app',
+  not exists (
+    select 1 from cases_1_1, jsonb_array_elements(j -> 'certificate') c,
+      lateral (select case when c ->> 'validUntil' is null then null else current_date + (c ->> 'validUntil')::int end vu,
+                      case when c ->> 'startsOn' is null then null else current_date + (c ->> 'startsOn')::int end so) d
+     where case when d.so is null then certificate_status(d.vu) <> c ->> 'expected'
+                else ((d.vu is null or d.vu >= d.so) <> (c ->> 'expected' not in ('missing', 'expired'))
+                      or (c ->> 'expected' in ('expired', 'no_expiry') and certificate_status(d.vu) <> c ->> 'expected')) end)
+  and not exists (
+    select 1 from cases_1_1, jsonb_array_elements(j -> 'intake') c,
+      lateral (select case when c ->> 'validUntil' is null then null else current_date + (c ->> 'validUntil')::int end vu) d
+     where coalesce(d.vu >= current_date, false) <> (c ->> 'expected' in ('filled', 'renew'))));
+select test.ok('N73 de 22 soorten certificaten en versie 1.0 van de intake met tien vragen',
+  (select count(*) = 22 and count(*) filter (where shows_hiring_notice) = 2
+          and bool_and(t(name) is not null) and count(*) filter (where key = 'other') = 1 from certificate_types)
+  and (select count(*) filter (where shows_hiring_notice and key in ('security_pass', 'traffic_marshal')) = 2 from certificate_types)
+  and (select version = '1.0' and jsonb_array_length(questions) = 10 from intake_versions where is_current)
+  and (select bool_and(q -> 'question' ->> 'nl' is not null and q -> 'help' ->> 'nl' is not null
+                       and (q ->> 'type' = 'year' or jsonb_array_length(q -> 'options') >= 2))
+         from intake_versions, jsonb_array_elements(questions) q where is_current));
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

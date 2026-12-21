@@ -1,0 +1,25 @@
+{
+  "about": "The bounds of certificateStatus and intakeStatus, shared by the database test (N72) and vitest (step 1.1, ARCHITECTUUR 3.56). Days are counted from today; null is no date.",
+  "certificate": [
+    { "validUntil": null, "expected": "no_expiry" },
+    { "validUntil": -1, "expected": "expired" },
+    { "validUntil": 0, "expected": "expiring" },
+    { "validUntil": 29, "expected": "expiring" },
+    { "validUntil": 30, "expected": "valid" },
+    { "validUntil": 31, "expected": "valid" },
+    { "validUntil": null, "startsOn": 60, "expected": "no_expiry" },
+    { "validUntil": 40, "startsOn": 40, "expected": "valid" },
+    { "validUntil": 40, "startsOn": 41, "expected": "missing" },
+    { "validUntil": 10, "startsOn": 10, "expected": "expiring" },
+    { "validUntil": 10, "startsOn": 11, "expected": "missing" },
+    { "validUntil": -1, "startsOn": 5, "expected": "expired" }
+  ],
+  "intake": [
+    { "validUntil": null, "expected": "missing" },
+    { "validUntil": -1, "expected": "expired" },
+    { "validUntil": 0, "expected": "renew" },
+    { "validUntil": 29, "expected": "renew" },
+    { "validUntil": 30, "expected": "filled" },
+    { "validUntil": 365, "expected": "filled" }
+  ]
+}

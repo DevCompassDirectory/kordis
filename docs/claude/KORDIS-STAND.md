@@ -55,7 +55,8 @@ Dit document zegt waar we staan, wat er is besloten en wat de volgende stappen z
 | B.8 | gebouwd op 20-12: Nieuwsbrief (T7) op `/beheer/nieuwsbrief`, met de drie cijfers, de drie standen en zoeken. Migratie 0026: lezen voor de beheerder, en een afgemeld of nooit bevestigd adres gaat na dertig dagen weg. Privacy pilot 0.6. De controle: een afgemeld adres staat niet bij de ingeschrevenen, en het beheer kan niemand inschrijven (N63, N64, N65) (ARCHITECTUUR 3.53) |
 | B.9 | gebouwd op 20-12: Beheerders (T8) op `/beheer/beheerders`: de lijst, toevoegen met een e-mailadres en weghalen na een venster. Migratie 0027. De controle: de laatste beheerder kan niet weg, en elke wijziging staat in het logboek (N66 tot en met N68) (ARCHITECTUUR 3.54) |
 | B.10 | gebouwd op 20-12: Instellingen (T9) op `/beheer/instellingen`, in vier groepen, met grenzen per instelling. De zeven bewaartermijnen zijn niet te wijzigen. Migratie 0028. De controle: een waarde buiten de grenzen wordt geweigerd, en elke wijziging staat in het logboek met de oude en de nieuwe waarde (N69 tot en met N71). MB is af (ARCHITECTUUR 3.55) |
-| Volgende | 1.1: de migraties, de primitives voor datum, bedrag, getal en bestand, `UploadField`, `DocumentRow`, `AutosaveStatus`, `HelpLink`, `certificateStatus`, `intakeStatus` |
+| 1.1 | gebouwd op 21-12: migratie 0029 (de 22 soorten certificaten) en 0030 (versie 1.0 van de intake), `DateInput`, `AmountInput`, `NumberInput`, `FileDropzone`, `UploadField`, `DocumentRow`, `AutosaveStatus`, `HelpLink` en `intakeStatus` met vier standen. De controle: de status van een certificaat en een intake heeft dezelfde grenzen als de SQL (N72, met `status-cases.json`). ARCHITECTUUR 3.56 |
+| Volgende | 1.2: Werk-paspoort (F1), met certificaten en verzekeringen. Daarna B.5 Soorten certificaten (T3) |
 
 ## 1. Waar we staan
 

@@ -12,6 +12,8 @@ root="$(cd "$(dirname "$0")/../.." && pwd)"
 tests="$root/supabase/tests"
 migrations="$root/supabase/migrations"
 mutation="no"
+# test.sql reads the shared bounds of the statuses from here (status-cases.json, step 1.1).
+export KORDIS_TESTS="$tests"
 [ "${1:-}" = "--mutation" ] && mutation="yes"
 
 if [ -z "${PG_BIN:-}" ]; then

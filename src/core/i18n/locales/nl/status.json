@@ -89,5 +89,13 @@
   "foreign.overdue": "Termijn verstreken op {date}",
   "foreign.self_check": "Zelf nagaan",
   "deadline.response": "Reageren kan tot {date}",
-  "deadline.portal": "Naar het loket"
+  "deadline.portal": "Naar het loket",
+  "document.kind.agreement": "Opdrachtbevestiging",
+  "document.kind.standing_agreement": "Vaste afspraak",
+  "document.kind.safety": "Veiligheidsinstructie",
+  "document.kind.nda": "Geheimhoudingsverklaring",
+  "document.kind.other": "Document",
+  "document.addedOn": "Toegevoegd op {date}",
+  "document.size": "{size} MB",
+  "document.waitingFor": "Wacht op {name}"
 }

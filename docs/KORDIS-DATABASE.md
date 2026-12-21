@@ -815,6 +815,7 @@ create index on profile_certificates (lower(custom_name)) where type_key = 'othe
 - **Anders is een gewone rij in `certificate_types`** met de sleutel `other`. Wie hem kiest, vult `custom_name`. Ons beheer ziet welke eigen namen vaak voorkomen door op die kolom te tellen. Voegen wij het soort toe, dan zet een functie de rijen met die naam om naar het nieuwe soort. De upload blijft staan (FLOWS BH-4).
 - **Wat de wet zegt, staat bij het soort.** `legal_note` blijft leeg tot wij de regel bij de bron hebben gelezen. De database zet nooit zelf een soort op een rol.
 - **`shows_hiring_notice`** staat aan bij de twee soorten waarvoor de inhuurstap een neutrale melding toont (KORDIS-DOSSIER 6.2).
+- **De lijst staat in migratie 0029** (stap 1.1): de 22 soorten met groep en volgorde. `typical_validity_months` en `legal_note` zijn leeg (ARCHITECTUUR 3.56).
 
 De status wordt berekend, niet opgeslagen:
 
@@ -883,6 +884,8 @@ create table profile_intakes (
 
 create index on profile_intakes (profile_id, filled_at desc);
 ```
+
+Versie 1.0 staat in migratie 0030 (stap 1.1): per vraag `key`, `question` en `help` als taalobject, `type` (`year`, `single` of `multiple`) en bij een keuze `options` met `value` en `label` (ARCHITECTUUR 3.56).
 
 Intakes worden nooit bijgewerkt, een vernieuwing is een nieuwe rij. De historie is bewijs: je kunt aantonen dat iemand in 2026 óók al vier opdrachtgevers had.
 

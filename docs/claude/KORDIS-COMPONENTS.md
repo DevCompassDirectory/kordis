@@ -312,7 +312,7 @@ De berekende statussen zijn pure functies met dezelfde grenzen als de SQL:
 ```ts
 // core/status/
 certificateStatus(certificate, now?, startsOn?)   // valid | expiring | expired | no_expiry | missing
-intakeStatus(filledAt, now?)                      // filled | renew | missing
+intakeStatus(validUntil, now?)                    // filled | renew | expired | missing (ARCHITECTUUR 3.56)
 inquiryAnswerState(response, now?)                // waiting | assigned | not_this_time | lapsed
 ```
 
@@ -407,7 +407,7 @@ core/patterns/
   documents/   DocumentRow, UploadField
   commit/      AutosaveStatus, CommitDialog, CommitRecords, commitActions
   availability/ AvailabilityStrip
-  FilterBar, FilteredEmpty, HelpLink, HireGate
+  FilterBar, FilteredEmpty, HireGate   (HelpLink staat in core/content, ARCHITECTUUR 3.56)
 ```
 
 ### 4.1 De uitkomst met onderbouwing

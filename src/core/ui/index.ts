@@ -1,4 +1,12 @@
 // The primitives (KORDIS-COMPONENTS 2). They know nothing of Kordis.
+export { AmountInput, formatCents, parseCents } from "./AmountInput";
+export type { AmountInputProps } from "./AmountInput";
+export { DateInput } from "./DateInput";
+export type { DateInputProps } from "./DateInput";
+export { FileDropzone } from "./FileDropzone";
+export type { FileDropzoneProps } from "./FileDropzone";
+export { NumberInput, parseNumber } from "./NumberInput";
+export type { NumberInputProps } from "./NumberInput";
 export { Avatar, initials } from "./Avatar";
 export type { AvatarProps } from "./Avatar";
 export { Button } from "./Button";
