@@ -229,8 +229,9 @@ describe("E4 Het project", () => {
   it("a new project without people opens on Rollen with the first step", async () => {
     const page = open("/projecten/p2");
     await waitFor(() => expect(page.router.state.location.pathname).toBe("/projecten/p2/rollen"));
-    expect(await screen.findByText("Begin bij de rollen: welke mensen heb je op dit project nodig?")).toBeTruthy();
+    expect(await screen.findByText("Welke rollen heb je nodig?")).toBeTruthy();
     expect(screen.getByText("Nog niemand ingehuurd")).toBeTruthy();
+    expect(document.querySelectorAll("[data-choice]").length).toBe(3);
   });
 
   it("a project you may not see is the same as one that does not exist", async () => {

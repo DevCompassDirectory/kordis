@@ -209,6 +209,7 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | `roles.row.count` | {hired} van {needed} ingehuurd |
 | `roles.row.questions.done` | De elf vragen zijn beantwoord |
 | `roles.row.questions.open` | Nog {count} vragen open |
+| `roles.row.certificates.none` | Geen vereiste certificaten |
 | `roles.row.open` | Openen |
 | `roles.row.hire` | Persoon inhuren voor deze rol |
 | `roles.add.title` | Rol toevoegen |
@@ -218,6 +219,8 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | `roles.add.own.body` | De naam, de eisen en de antwoorden gaan mee als voorstel. |
 | `roles.add.example` | Een voorbeeldrol |
 | `roles.add.example.body` | Een begin. Jullie bepalen zelf wat je vraagt. |
+| `roles.add.choose` | Kiezen |
+| `roles.add.own.empty` | Jullie hebben nog geen eigen rollen. Kies een voorbeeld of maak een nieuwe rol. |
 | `roles.empty.title` | Welke rollen heb je nodig? |
 | `roles.empty.body` | Een rol is de naam die jullie aan het werk geven, met de certificaten die je ervoor vraagt. Je beantwoordt per rol een keer hoe het werk loopt, en niet per persoon opnieuw. |
 | `roles.empty.short` | Huur je maar een iemand in? Kies dan Persoon inhuren. De rol maak je in dezelfde stap. |
@@ -225,6 +228,7 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | `roles.delete.title` | Rol {name} verwijderen |
 | `roles.delete.body` | De rol verdwijnt van dit project. |
 | `roles.delete.blocked` | Deze rol is niet te verwijderen: er zijn mensen op uitgenodigd. |
+| `roles.delete.done` | De rol is verwijderd. |
 | `roles.questions.note` | Open vragen houden het uitnodigen niet tegen. Afronden per persoon kan pas als de elf vragen zijn beantwoord. |
 
 ### De rol (E11)
@@ -236,6 +240,7 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | `role.name` | Naam |
 | `role.name.hint` | Zoals jullie hem noemen. |
 | `role.headcount` | Aantal mensen |
+| `role.headcount.hint` | Het grootste aantal dat je op een dag nodig hebt. Verschilt het werk per deel, zoals opbouw en show, maak dan voor elk deel een rol met een eigen periode. |
 | `role.period` | Periode |
 | `role.period.error` | De periode van de rol valt buiten die van het project. |
 | `role.country` | Werkland |
@@ -249,11 +254,15 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | `role.keep` | Bewaren als rol van ons bedrijf |
 | `role.keep.hint` | De naam en de eisen staan daarna klaar voor een volgend project. De antwoorden gaan mee als voorstel. |
 | `role.kept` | De rol staat bij Onze rollen. |
+| `role.nameTaken` | Bij Onze rollen staat al een rol met deze naam. Geef deze rol een andere naam. |
+| `role.outsideProject` | De periode van de rol valt buiten die van het project. |
 | `role.hire` | Persoon inhuren voor deze rol |
 | `role.part2` | De elf vragen over het werk |
 | `role.part2.lead` | Deze antwoorden gaan over hoe het werk in deze rol op dit project loopt. Je bevestigt ze later per persoon. |
 | `role.part2.terms` | Deze vraag gaat over de afspraak. Beantwoord hem zoals het bij deze rol meestal gaat. Je bekijkt hem per persoon opnieuw. |
 | `role.part2.proposal` | Deze antwoorden komen van een eerdere rol. Loop ze na voor dit project. |
+| `role.part2.confirm` | Dit klopt voor dit project |
+| `role.part2.proposed` | Voorstel van een eerdere rol |
 | `role.part2.done` | De elf vragen zijn beantwoord. |
 | `role.locked.title` | Er zijn mensen uitgenodigd |
 | `role.locked.body` | De naam, de periode en de eisen staan in hun uitnodiging en zijn niet meer te wijzigen. Een eis toevoegen kan wel. |
@@ -262,6 +271,7 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | `role.addRequirement.title` | Een vereist certificaat toevoegen |
 | `role.addRequirement.body` | Iedereen in deze rol krijgt een bericht. Tot ze het certificaat hebben, staat het bij hen als ontbrekend. Wie al een vastgelegd dossier heeft, houdt daarin de eisen van toen. |
 | `role.addRequirement.done` | De eis is toegevoegd. {count} mensen hebben een bericht gekregen. |
+| `role.addRequirement.exists` | Deze eis staat al bij de rol. |
 | `role.answersChanged` | De nieuwe antwoorden gelden voor wie nog niet is afgerond. {count} dossiers houden de antwoorden van toen. |
 
 De teksten van een vraag zelf (`QuestionCard`) staan in deel 2d, bij het afronden.
@@ -273,6 +283,10 @@ De teksten van een vraag zelf (`QuestionCard`) staan in deel 2d, bij het afronde
 | `ownRoles.title` | Onze rollen |
 | `ownRoles.lead` | De rollen die jullie steeds opnieuw gebruiken. Een rol die hier staat, zet je met een klik op een nieuw project. |
 | `ownRoles.add` | Rol toevoegen |
+| `ownRoles.edit` | Rol wijzigen |
+| `ownRoles.saved` | De rol is opgeslagen. |
+| `ownRoles.archived` | De rol is gearchiveerd. |
+| `ownRoles.row.answers.none` | Nog geen antwoorden |
 | `ownRoles.row.used` | Gebruikt op {count} projecten |
 | `ownRoles.row.answers` | Met antwoorden als voorstel |
 | `ownRoles.edit.note` | De wijziging geldt voor projecten waar de rol hierna op komt. Op {count} projecten blijft de oude versie staan. |

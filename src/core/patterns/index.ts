@@ -37,3 +37,5 @@ export type { TermsContext, TermsErrorKey, TermsErrors, TermsRow } from "./terms
 export type { TermsSummaryProps } from "./terms/TermsSummary";
 export type { Assessment, PartyRef, PresumptionInput, RateUnit, SourceRef, Surcharge, TermsValues, ViewpointDirection } from "./types";
 export * from "./system";
+export { CertificatePicker } from "./certificates/CertificatePicker";
+export type { CertificatePickerGroup, CertificatePickerProps, CertificatePickerType, CertificatePickerValue } from "./certificates/CertificatePicker";

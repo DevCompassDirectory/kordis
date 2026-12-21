@@ -33,7 +33,8 @@ const all: Array<SettingsNavItem & { show: (party: ActiveParty) => boolean }> =
     {
       route: "settingsRoles",
       labelKey: "settings.nav.roles",
-      show: (p) => p.role === "owner" || p.role === "planner",
+      // A company, or a sole trader who hires himself (H8).
+      show: (p) => (p.role === "owner" || p.role === "planner") && (p.kind === "company" || p.canHostProjects),
     },
     {
       route: "settingsModules",
@@ -58,7 +59,7 @@ const all: Array<SettingsNavItem & { show: (party: ActiveParty) => boolean }> =
   ];
 
 /** The settings pages that exist. A test keeps every key here equal to a route. */
-export const builtSettings: ReadonlySet<SettingsRoute> = new Set<SettingsRoute>(["settings", "settingsOrg", "settingsTeam", "settingsModules"]);
+export const builtSettings: ReadonlySet<SettingsRoute> = new Set<SettingsRoute>(["settings", "settingsOrg", "settingsTeam", "settingsRoles", "settingsModules"]);
 
 export function settingsNavigation(
   party: ActiveParty,

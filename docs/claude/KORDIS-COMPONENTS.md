@@ -404,6 +404,7 @@ core/patterns/
   parties/     PartyLine, PartyCard
   terms/       TermsForm, TermsSummary, TermsChanges, PresumptionNotice, termsSchema
   questions/   QuestionCard, AnswerOrigin
+  certificates/ CertificatePicker
   documents/   DocumentRow, UploadField
   commit/      AutosaveStatus, CommitDialog, CommitRecords, commitActions
   availability/ AvailabilityStrip
@@ -733,6 +734,19 @@ Nooit groen of oranje: die zijn voor de uitkomst van een dossier.
 ### 4.13 Berichten in het beheer (stap B.4)
 
 In `modules/admin/components/posts/`: `PostFields` (de kop als velden, met de bronnen), `MarkdownEditor` (de tekst met het voorbeeld ernaast, gebouwd met `compileContent`) en `Notices` (wat het opslaan tegenhield, en de verboden woorden). `modules/admin/postSource.ts` zet de bron om in velden en terug, en maakt het adres uit de titel (ARCHITECTUUR 3.49).
+
+### 4.14 De eisen van een rol (stap 2.3)
+
+```ts
+interface CertificatePickerProps {
+  name: string;
+  types: Array<{ key: string; name: string; group: CertificateGroup; legalNote: string | null; legalSourceUrl: string | null }>;
+  value: Array<{ typeKey: string; customName: string | null }>;
+  onChange: (value: Array<{ typeKey: string; customName: string | null }>) => void;
+}
+```
+
+De soorten per groep als vinkjes, en Anders met een eigen naam. Een naam staat er een keer in, hoe hij ook geschreven is. Bij een soort met een aantekening over de wet staat die eronder, met de bron. Kordis zegt niet welk certificaat bij welk werk hoort: er is geen voorkeur en niets is vooraf gekozen. Gebruikt op E11 en H8. De bouwsteen haalt niets op; de soorten komen uit `core/data/certificateTypes` (ARCHITECTUUR 3.63).
 
 ## 5. Schillen en opbouw
 

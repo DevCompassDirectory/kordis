@@ -1086,3 +1086,22 @@ Besloten door Pascal op 20-12: pagina's van dezelfde soort zien er hetzelfde uit
 | Weggaan | het formulier vraagt het als er iets is ingevuld dat niet is opgeslagen, met `useBlocker`; sluiten of herladen vraagt de browser zelf |
 | Het menu | Projecten staat in `builtPages` en dus in het menu |
 | Databasetests | N89 tot en met N93 |
+
+### 3.63 Bij stap 2.3
+
+| Onderwerp | Keuze |
+|---|---|
+| Een rol zonder lijst | elke rol op een project hoort bij een rol van het bedrijf. Een nieuwe rol of een voorbeeld maakt er een met `work_roles.is_listed = false`: die staat niet bij Onze rollen. Met Bewaren als rol van ons bedrijf (`keep_work_role`, eigenaar en planner) komt hij erbij. Een naam staat er een keer in, ongeacht hoofdletters (`work_roles_listed_name`); botst hij, dan zegt de pagina dat |
+| Een voorstel | een rol die jullie eerder gebruikten neemt de antwoorden over van de laatste keer, met dezelfde checklist, als `project_role_answers.is_proposal`. Een voorstel telt niet als beantwoord en komt niet in een dossier (`prefill_dossier_answers` slaat het over). Dit klopt voor dit project maakt er een antwoord van |
+| Wijzigen | alleen via functies uit migratie 0039: `create_project_role`, `save_project_role`, `remove_project_role`, `add_role_requirement`, `answer_role_question`, `keep_work_role`, en voor Onze rollen `save_work_role` en `archive_work_role`. Lezen via `project_roles_overview`, `project_role_detail`, `project_role_questions` en `work_roles_overview`. Rechtstreeks schrijven in de vijf tabellen van rollen is dicht |
+| Na het uitnodigen | naam, periode, werkland en eisen liggen vast; `save_project_role` geeft `locked`. Het aantal mensen kan nog. Een eis toevoegen kan met `add_role_requirement`, een functie in de database in plaats van de edge function `add-role-requirement` uit DATABASE 12: hij schrijft de eis en een melding `role_requirement_added` voor iedereen in de rol, in een keer. Een eis wijzigen of weghalen kan niet |
+| De periode | binnen die van het project; anders `outside_project` |
+| Aantal mensen | een getal per rol: het grootste aantal op een dag. Het aantal per dag en per shift hoort bij Planning (FLOWS PL-1, J1). Verschilt het werk per deel, dan maak je voor elk deel een rol met een eigen periode; de hint onder het veld zegt dat |
+| Wie | eigenaar en planner voor alle rollen, een projectleider voor de rollen op zijn eigen projecten. Onze rollen wijzigen en een voorbeeld overnemen doen alleen eigenaar en planner; een projectleider leest de lijst |
+| Verwijderen | kan zolang niemand is uitgenodigd. Met klussen wordt de rol gearchiveerd, zonder klussen weg, met de rol zonder lijst erbij. Met uitnodigingen weigert de functie (`invited`) en zegt de pagina waarom |
+| De vragen | een vraag per scherm met `QuestionCard`, en een antwoord is meteen bewaard. De richting van een keuze komt niet in de browser. Bij een vraag de hints voor de sector van het bedrijf. Open vragen houden het uitnodigen niet tegen |
+| CertificatePicker | in `core/patterns/certificates`, voor E11 en H8 (COMPONENTS 4.14). De soorten staan in `core/data/certificateTypes`, ook voor het paspoort; Onze rollen lezen en opslaan in `core/roles/workRoles` |
+| De route | `projectRoleNew` op `/projecten/:id/rollen/nieuw`, naast `projectRole`. Beide in de schil van het project |
+| Persoon inhuren | komt in 2.6, zodat geen knop naar een lege pagina wijst |
+| Het menu | Onze rollen staat bij Instellingen voor eigenaar en planner van een bedrijf, of van een zzp'er die zelf projecten heeft |
+| Databasetests | N94 tot en met N100. De tegenproef geeft nu 22 fouten |

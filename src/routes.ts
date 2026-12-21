@@ -8,7 +8,7 @@ const devOnly =
   process.env.NODE_ENV === "production" ? [] : [route("_dev/ui", "dev/UiCatalogPage.tsx"), route("_dev/site", "dev/SiteCatalogPage.tsx")];
 
 // A tab of the project is a route under it, so its path is the part after the project (E4 8).
-const tabPath = (key: "projectPeople" | "projectRoles") => routePath(key).slice(routePath("project").length + 1);
+const tabPath = (key: "projectPeople" | "projectRoles" | "projectRoleNew" | "projectRole") => routePath(key).slice(routePath("project").length + 1);
 
 export default [
   index("site/pages/HomePage.tsx"),
@@ -54,8 +54,11 @@ export default [
       index("modules/projects/pages/ProjectIndex.tsx"),
       route(tabPath("projectPeople"), "modules/projects/pages/ProjectPeopleTab.tsx"),
       route(tabPath("projectRoles"), "modules/projects/pages/ProjectRolesTab.tsx"),
+      route(tabPath("projectRoleNew"), "modules/projects/pages/ProjectRoleNewPage.tsx"),
+      route(tabPath("projectRole"), "modules/projects/pages/ProjectRolePage.tsx"),
     ]),
     route(routePath("settings"), "modules/settings/pages/AccountPage.tsx"),
+    route(routePath("settingsRoles"), "modules/settings/pages/RolesPage.tsx"),
     layout("app/guards/OwnerLayout.tsx", [
       route(routePath("settingsOrg"), "modules/settings/pages/OrganizationPage.tsx"),
       route(routePath("settingsTeam"), "modules/settings/pages/TeamPage.tsx"),

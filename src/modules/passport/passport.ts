@@ -9,15 +9,8 @@ function client() {
   return c;
 }
 
-export type CertificateGroup = "safety" | "height" | "equipment" | "transport" | "power" | "show" | "public" | "hospitality" | "other";
-export const certificateGroups: CertificateGroup[] = ["safety", "height", "equipment", "transport", "power", "show", "public", "hospitality", "other"];
-
-export interface CertificateType {
-  key: string;
-  name: string;
-  group: CertificateGroup;
-  typicalValidityMonths: number | null;
-}
+export { certificateGroups, fetchCertificateTypes } from "~/core/data/certificateTypes";
+export type { CertificateGroup, CertificateType } from "~/core/data/certificateTypes";
 
 export interface Certificate {
   id: string;
@@ -42,21 +35,6 @@ export interface Insurance {
 }
 
 export type Bucket = "certificates" | "insurances";
-
-export async function fetchCertificateTypes(): Promise<CertificateType[]> {
-  const { data, error } = await client()
-    .from("certificate_types")
-    .select("key, name, group_key, typical_validity_months, sort_order")
-    .eq("is_active", true)
-    .order("sort_order");
-  if (error) throw error;
-  return (data ?? []).map((row) => ({
-    key: row.key,
-    name: ((row.name as Record<string, string> | null)?.nl ?? row.key) as string,
-    group: row.group_key as CertificateGroup,
-    typicalValidityMonths: row.typical_validity_months,
-  }));
-}
 
 export async function fetchCertificates(profileId: string): Promise<Certificate[]> {
   const { data, error } = await client()

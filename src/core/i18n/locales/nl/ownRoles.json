@@ -1,0 +1,22 @@
+{
+  "title": "Onze rollen",
+  "lead": "De rollen die jullie steeds opnieuw gebruiken. Een rol die hier staat, zet je met een klik op een nieuw project.",
+  "add": "Rol toevoegen",
+  "edit": "Rol wijzigen",
+  "saved": "De rol is opgeslagen.",
+  "archived": "De rol is gearchiveerd.",
+  "row.answers.none": "Nog geen antwoorden",
+  "row.used": "Gebruikt op {count} projecten",
+  "row.answers": "Met antwoorden als voorstel",
+  "edit.note": "De wijziging geldt voor projecten waar de rol hierna op komt. Op {count} projecten blijft de oude versie staan.",
+  "archive": "Archiveren",
+  "archive.body": "De rol is niet meer te kiezen. Projecten waar hij op staat, houden hem.",
+  "examples.title": "Voorbeeldrollen",
+  "examples.lead": "Een begin, geen voorschrift. Neem er een over en pas hem aan. Jullie bepalen zelf wat je voor een rol vraagt.",
+  "examples.adopt": "Overnemen",
+  "examples.adopted": "{name} staat bij jullie rollen. De naam en de eisen zijn nu van jullie.",
+  "types.title": "Soorten certificaten",
+  "types.missing": "Mis je een soort? Kies bij een rol Anders en geef hem een naam. Komt hij vaker voor, dan voegen wij hem toe.",
+  "empty": "Jullie hebben nog geen eigen rollen. Neem een voorbeeld over, of maak je eigen.",
+  "readonly": "Je kunt deze rollen kiezen op je projecten. Wijzigen doet de eigenaar of een planner."
+}

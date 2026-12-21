@@ -83,7 +83,7 @@ Node 26.15.1 (`.nvmrc`). Alle versies staan vast in `package.json`, zie ARCHITEC
 | `node scripts/texts.mjs pull <voorvoegsel>...` | zet de sleutels van een stap uit de documenten over, bijvoorbeeld `pull auth` |
 | `npm run build` | bouwt naar `build/client`, met de vooraf gebouwde pagina's en `__spa-fallback.html` |
 | `npm run preview` | toont `build/client` op poort 4173, zoals de host het doet |
-| `npm run db:test` | bouwt een lege lokale PostgreSQL op uit `supabase/migrations/` en draait de 342 controles. Met `-- --mutation` de tegenproef, die 19 fouten moet geven |
+| `npm run db:test` | bouwt een lege lokale PostgreSQL op uit `supabase/migrations/` en draait de 349 controles. Met `-- --mutation` de tegenproef, die 22 fouten moet geven |
 | `npm run db:types` | schrijft `src/core/data/database.types.ts` uit het project. Na elke migratie |
 | `npx supabase db push --remote --dry-run` | laat zien welke migraties naar het project gaan. Daarna `--yes` in plaats van `--dry-run` |
 | `npx supabase functions deploy <naam> --use-api --remote=<ref> --yes` | zet een functie in het project. `submit-contact`, `subscribe-newsletter`, `confirm-newsletter`, `unsubscribe-newsletter`, `track-visit`, `report-error`, `auth-email`, `register-account`, `invite-pilot`, `accept-org-invite` en `save-post` met `--no-verify-jwt`. `invite-member`, `verify-registration`, `update-registration` en `enable-hiring` zonder |

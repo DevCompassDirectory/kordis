@@ -1787,6 +1787,8 @@ Er zijn drie lagen:
 
 De tabel heet `work_roles` en niet `roles`, om verwarring te voorkomen met `org_role`: dat is de rol van een collega binnen het bedrijf.
 
+**Sinds stap 2.3 (migratie 0039, ARCHITECTUUR 3.63)** loopt alles rond rollen via functies. Een rol op een project hoort altijd bij een `work_roles`; een rol die niet bij Onze rollen staat heeft `is_listed = false`. Antwoorden die van een eerdere rol komen staan er als `is_proposal` en gaan niet naar een dossier. Een eis toevoegen na het uitnodigen doet de functie `add_role_requirement` in de database, niet de edge function hieronder.
+
 ```sql
 -- voorbeelden, door Kordis geleverd
 create table example_roles (
@@ -4338,7 +4340,7 @@ Twee regels die uit ervaring komen: **bestanden krijgen nooit de originele besta
 | `respond-to-booking` | HTTP, accepteren alleen met een sessie. Afwijzen kan met alleen het token | de uitgenodigde persoon | Accepteren of afwijzen: `state`, `responded_at`, `terms_confirmed_at`, de werkende en zijn onderneming, de relatie in het netwerk, bij de snelle route de bevestigde intake, en de verzoeken voor documenten die iedereen tekent |
 | `create-sub-booking` | HTTP | eigenaar of planner van de hoofdopdrachtnemer | Sub-boeking onder een eigen geaccepteerde boeking, in hetzelfde project. Telt een gratis dossier af |
 | `cancel-booking` | HTTP | wie de boeking beheert, of de werkende | Boeking op `cancelled` met kant en reden, open ondertekenverzoeken intrekken, een vastgelegd dossier intrekken, de ander informeren |
-| `add-role-requirement` | HTTP | wie de rol beheert | Een vereist certificaat toevoegen aan een rol waarop al mensen zijn uitgenodigd. Schrijft de eis met `added_by` en stuurt iedereen in de rol een melding (6.1) |
+| `add-role-requirement` (sinds 2.3 de functie `add_role_requirement` in de database, ARCHITECTUUR 3.63) | HTTP | wie de rol beheert | Een vereist certificaat toevoegen aan een rol waarop al mensen zijn uitgenodigd. Schrijft de eis met `added_by` en stuurt iedereen in de rol een melding (6.1) |
 
 **Dossier en documenten**
 

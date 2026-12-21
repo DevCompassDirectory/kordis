@@ -3062,6 +3062,7 @@ export type Database = {
           answered_at: string
           answered_by: string
           id: string
+          is_proposal: boolean
           note: string | null
           project_role_id: string
           question_id: string
@@ -3072,6 +3073,7 @@ export type Database = {
           answered_at?: string
           answered_by: string
           id?: string
+          is_proposal?: boolean
           note?: string | null
           project_role_id: string
           question_id: string
@@ -3081,6 +3083,7 @@ export type Database = {
           answered_at?: string
           answered_by?: string
           id?: string
+          is_proposal?: boolean
           note?: string | null
           project_role_id?: string
           question_id?: string
@@ -3991,6 +3994,7 @@ export type Database = {
           description: string | null
           example_key: string | null
           id: string
+          is_listed: boolean
           name: string
           org_id: string
           updated_at: string
@@ -4002,6 +4006,7 @@ export type Database = {
           description?: string | null
           example_key?: string | null
           id?: string
+          is_listed?: boolean
           name: string
           org_id: string
           updated_at?: string
@@ -4012,6 +4017,7 @@ export type Database = {
           description?: string | null
           example_key?: string | null
           id?: string
+          is_listed?: boolean
           name?: string
           org_id?: string
           updated_at?: string
@@ -4186,6 +4192,13 @@ export type Database = {
         }
         Returns: string
       }
+      add_role_requirement: {
+        Args: { p_custom_name?: string; p_role: string; p_type: string }
+        Returns: {
+          notified: number
+          outcome: string
+        }[]
+      }
       admin_add_admin: { Args: { p_email: string }; Returns: string }
       admin_add_certificate_type: {
         Args: {
@@ -4321,11 +4334,21 @@ export type Database = {
         Args: { example: string; role_name?: string; target_org: string }
         Returns: string
       }
+      answer_role_question: {
+        Args: {
+          p_note?: string
+          p_question: string
+          p_role: string
+          p_value: string
+        }
+        Returns: string
+      }
       apply_standing_agreement: {
         Args: { target_agreement?: string; target_booking: string }
         Returns: string
       }
       archive_booking: { Args: { target_booking: string }; Returns: undefined }
+      archive_work_role: { Args: { p_role: string }; Returns: string }
       audit_org_id: { Args: { rec: Json; tbl: string }; Returns: string }
       booking_has_custom_requirements: {
         Args: { target_booking: string }
@@ -4438,6 +4461,21 @@ export type Database = {
         }
         Returns: string
       }
+      create_project_role: {
+        Args: {
+          p_certificates?: Json
+          p_country?: string
+          p_ends?: string
+          p_headcount?: number
+          p_name?: string
+          p_org: string
+          p_project: string
+          p_ref?: string
+          p_source: string
+          p_starts?: string
+        }
+        Returns: string
+      }
       current_profile_id: { Args: Record<PropertyKey, never>; Returns: string }
       decline_org_invite: { Args: { p_token_hash: string }; Returns: Json }
       default_response_deadline: {
@@ -4533,6 +4571,7 @@ export type Database = {
       is_org_member: { Args: { target_org: string }; Returns: boolean }
       is_project_admin: { Args: { target_project: string }; Returns: boolean }
       is_project_lead: { Args: { target_project: string }; Returns: boolean }
+      keep_work_role: { Args: { p_role: string }; Returns: string }
       kordis_admin_check: { Args: { p_actor: string }; Returns: boolean }
       legal_threshold_on: {
         Args: { day: string; threshold_key: string }
@@ -4669,9 +4708,67 @@ export type Database = {
           viewer: string
         }[]
       }
+      project_role_certificates_json: {
+        Args: { p_role: string }
+        Returns: Json
+      }
+      project_role_detail: {
+        Args: { p_role: string }
+        Returns: {
+          answers: Json
+          certificates: Json
+          country_code: string
+          ends_on: string
+          from_example: boolean
+          has_invites: boolean
+          headcount: number
+          hiring_org_id: string
+          id: string
+          invited: number
+          locked_dossiers: number
+          name: string
+          project_id: string
+          starts_on: string
+          work_role_listed: boolean
+        }[]
+      }
       project_role_has_invites: {
         Args: { target_role: string }
         Returns: boolean
+      }
+      project_role_questions: {
+        Args: { p_role: string }
+        Returns: {
+          help: string
+          hints: string[]
+          id: string
+          last_checked_at: string
+          options: Json
+          question: string
+          review_at_completion: boolean
+          sort_order: number
+          source_note: string
+          source_url: string
+          version: string
+          viewpoint_name: string
+        }[]
+      }
+      project_roles_overview: {
+        Args: { p_org: string; p_project: string }
+        Returns: {
+          answered: number
+          certificates: Json
+          country_code: string
+          ends_on: string
+          has_invites: boolean
+          headcount: number
+          hired: number
+          id: string
+          name: string
+          proposals: number
+          questions: number
+          starts_on: string
+        }[]
       }
       project_viewer: { Args: { p_org: string }; Returns: string }
       purge_expired: { Args: Record<PropertyKey, never>; Returns: Json }
@@ -4730,6 +4827,7 @@ export type Database = {
         Returns: string
       }
       remove_own_terms: { Args: { p_own_terms: string }; Returns: string }
+      remove_project_role: { Args: { p_role: string }; Returns: string }
       request_new_invite: { Args: { p_token_hash: string }; Returns: Json }
       reschedule_project_role: {
         Args: {
@@ -4748,6 +4846,14 @@ export type Database = {
         Args: { target_grant: string }
         Returns: undefined
       }
+      role_certificate_rows: {
+        Args: { p: Json }
+        Returns: {
+          custom_name: string
+          type_key: string
+        }[]
+      }
+      role_certificates_valid: { Args: { p: Json }; Returns: boolean }
       save_own_terms: {
         Args: {
           p_name: string
@@ -4759,6 +4865,30 @@ export type Database = {
           outcome: string
           own_terms_id: string
           terms_set_id: string
+        }[]
+      }
+      save_project_role: {
+        Args: {
+          p_certificates?: Json
+          p_country: string
+          p_ends: string
+          p_headcount: number
+          p_name: string
+          p_role: string
+          p_starts: string
+        }
+        Returns: string
+      }
+      save_work_role: {
+        Args: {
+          p_certificates: Json
+          p_name: string
+          p_org: string
+          p_role: string
+        }
+        Returns: {
+          id: string
+          outcome: string
         }[]
       }
       set_dossier_answer: {
@@ -4874,6 +5004,18 @@ export type Database = {
         }[]
       }
       use_free_dossier: { Args: { target_org: string }; Returns: undefined }
+      work_role_certificates_json: { Args: { p_role: string }; Returns: Json }
+      work_roles_overview: {
+        Args: { p_org: string }
+        Returns: {
+          certificates: Json
+          example_key: string
+          has_answers: boolean
+          id: string
+          name: string
+          used_on: number
+        }[]
+      }
       works_for_org: { Args: { target_org: string }; Returns: boolean }
     }
     Enums: {

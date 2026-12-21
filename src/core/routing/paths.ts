@@ -77,6 +77,7 @@ export const paths = {
   dossierComplete: { path: "/dossiers/:id/afronden", page: "E9", kind: "app" },
   network: { path: "/netwerk", page: "E10", kind: "app" },
   projectRole: { path: "/projecten/:id/rollen/:roleId", page: "E11", kind: "app" },
+  projectRoleNew: { path: "/projecten/:id/rollen/nieuw", page: "E11", kind: "app" },
   networkPerson: { path: "/netwerk/:id", page: "E12", kind: "app" },
   inquiries: { path: "/uitvragen", page: "E13", kind: "app" },
   inquiryNew: { path: "/uitvragen/nieuw", page: "E14", kind: "app" },
