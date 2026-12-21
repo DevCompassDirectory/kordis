@@ -1,7 +1,7 @@
 ---
 title: Cookies
-version: pilot 0.5
-effectiveFrom: 2026-12-20
+version: pilot 0.6
+effectiveFrom: 2026-12-21
 ---
 
 {{handelsnaam}} bewaart op je apparaat alleen wat nodig is om de site te laten werken. Wij gebruiken geen cookies om je te volgen en delen niets met adverteerders.
@@ -17,6 +17,7 @@ effectiveFrom: 2026-12-20
 | Als je inlogt: de pagina waar je heen wilde, in de opslag van je browser voor dit tabblad | zodat je na het inloggen op die pagina uitkomt | tot je bent ingelogd, of het tabblad sluit |
 | Als je een uitnodiging opent: de uitnodiging, in de opslag van je browser voor dit tabblad | zodat je account bij die uitnodiging hoort, ook als je de pagina opnieuw laadt | tot je e-mailadres is bevestigd, of je het tabblad sluit |
 | Als je een link aanvraagt: een controle van die aanvraag, in de opslag van je browser | zodat alleen deze browser de aanvraag kan afmaken | tot de aanvraag klaar is |
+| Als je je ondernemers-intake invult: wat je al hebt ingevuld, in de opslag van je browser | zodat je verder kunt waar je was als je weggaat voor je vastlegt | tot je de intake vastlegt |
 
 Meer bewaart de site niet. Wie niet inlogt, krijgt alleen de eerste twee. Het bezoek tellen we zonder iets op je apparaat te bewaren; hoe dat gaat, staat in de [privacyverklaring](/privacy). Komt er iets bij, dan staat het eerst hier, in een nieuwe versie van deze pagina.
 

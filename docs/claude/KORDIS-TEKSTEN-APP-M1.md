@@ -254,6 +254,9 @@ De groepen van de soorten (bij stap 1.2, DOSSIER 6.2):
 | `intake.read.again` | Opnieuw invullen |
 | `intake.history.title` | Eerdere intakes |
 | `intake.history.row` | Ingevuld op {date}, versie {version} |
+| `intake.multiple.hint` | Kies wat bij jou past. Meer dan een kan. |
+| `intake.year.error` | Vul een jaartal in, bijvoorbeeld 2019. |
+| `intake.year.label` | Jaar |
 
 ### Vernieuwen
 
@@ -266,6 +269,8 @@ De groepen van de soorten (bij stap 1.2, DOSSIER 6.2):
 | `intake.renew.changed` | Is veranderd |
 | `intake.renew.newQuestion` | Deze vraag is nieuw. |
 | `intake.renew.changedQuestion` | Deze vraag is gewijzigd. Beantwoord hem opnieuw. |
+| `intake.renew.answer` | Je nieuwe antwoord |
+| `intake.renew.choose` | Kies Klopt nog of Is veranderd. |
 
 ### De vragen en hun uitleg
 

@@ -2,6 +2,7 @@
 import { formatDay, today } from "~/core/i18n/format";
 import "~/core/i18n/intake";
 import { useText } from "~/core/i18n/useText";
+import { href } from "~/core/routing/paths";
 import { DeadlineRow } from "~/core/patterns";
 import { Button, Card } from "~/core/ui";
 import type { AttentionItem } from "~/modules/passport/completeness";
@@ -49,9 +50,12 @@ export function AttentionList({ items, types, onRenew, onAddInsurance }: Attenti
               }
             />
           ) : (
-            <p key="intake" className="m-0 text-[15px]" data-attention="intake">
-              {text(item.validUntil < today() ? "intake.renew.notice.expired" : "intake.renew.notice.soon", { date: formatDay(item.validUntil) })}
-            </p>
+            <div key="intake" className="flex flex-wrap items-center justify-between gap-2" data-attention="intake">
+              <p className="m-0 text-[15px]">{text(item.validUntil < today() ? "intake.renew.notice.expired" : "intake.renew.notice.soon", { date: formatDay(item.validUntil) })}</p>
+              <Button size="sm" variant="secondary" href={href("intake")}>
+                {text("passport.business.intake.open")}
+              </Button>
+            </div>
           ),
         )}
       </div>

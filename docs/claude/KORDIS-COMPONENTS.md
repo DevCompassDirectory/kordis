@@ -853,7 +853,7 @@ export function buildNavigation(party: ActiveParty): NavItem[];
 | | Zzp'er | Zzp'er die zelf inhuurt | Bedrijf |
 |---|---|---|---|
 | Start | Werk-paspoort | Werk-paspoort | Startpunt |
-| Werk | Paspoort, Klussen, Uitvragen, Opdrachtgevers, Agenda | hetzelfde, met Projecten, Dossiers en Netwerk erbij | Startpunt, Projecten, Uitvragen, Dossiers, Netwerk, Agenda |
+| Werk | Paspoort, Klussen, Uitvragen, Opdrachtgevers, Agenda | hetzelfde, met Projecten, Dossiers en Netwerk erbij | Startpunt, Projecten, Uitvragen, Dossiers, Netwerk, Agenda, Paspoort |
 | Voor iedereen | Te ondertekenen, Meldingen | hetzelfde | hetzelfde |
 | Onderaan | Instellingen | Instellingen | Instellingen |
 

@@ -28,7 +28,7 @@ const everyone = [
 describe("the navigation per kind of company (COMPONENTS 5.4)", () => {
   it("a company", () => {
     expect(labels(party({}))).toEqual([
-      ...["Startpunt", "Projecten", "Uitvragen", "Dossiers", "Netwerk", "Agenda"].map((l) => ["work", l]),
+      ...["Startpunt", "Projecten", "Uitvragen", "Dossiers", "Netwerk", "Agenda", "Paspoort"].map((l) => ["work", l]),
       ...everyone,
     ]);
   });
@@ -51,10 +51,10 @@ describe("the navigation per kind of company (COMPONENTS 5.4)", () => {
 
   it("follows the role (E00 1)", () => {
     const work = (role: ActiveParty["role"]) => labels(party({ role })).filter(([g]) => g === "work").map(([, l]) => l);
-    expect(work("planner")).toEqual(["Startpunt", "Projecten", "Uitvragen", "Dossiers", "Netwerk", "Agenda"]);
-    expect(work("project_lead")).toEqual(["Startpunt", "Projecten", "Dossiers", "Netwerk", "Agenda"]);
-    expect(work("employee")).toEqual(["Startpunt", "Agenda"]);
-    expect(work("crew")).toEqual(["Startpunt", "Agenda"]);
+    expect(work("planner")).toEqual(["Startpunt", "Projecten", "Uitvragen", "Dossiers", "Netwerk", "Agenda", "Paspoort"]);
+    expect(work("project_lead")).toEqual(["Startpunt", "Projecten", "Dossiers", "Netwerk", "Agenda", "Paspoort"]);
+    expect(work("employee")).toEqual(["Startpunt", "Agenda", "Paspoort"]);
+    expect(work("crew")).toEqual(["Startpunt", "Agenda", "Paspoort"]);
   });
 
   it("has no group Modules during the pilot, and never the word organisatie for a sole trader", () => {
@@ -65,7 +65,9 @@ describe("the navigation per kind of company (COMPONENTS 5.4)", () => {
   });
 
   it("shows a part once its page exists, and every built page has a route", () => {
-    expect(visibleNavigation(party({})).map((i) => i.route)).toEqual([...builtPages].filter((k) => buildNavigation(party({})).some((i) => i.route === k)));
+    // In the order of the navigation: only the parts whose page is built.
+    expect(visibleNavigation(party({})).map((i) => i.route)).toEqual(buildNavigation(party({})).map((i) => i.route).filter((k) => builtPages.has(k)));
+    expect(visibleNavigation(party({})).map((i) => i.route)).toEqual(["start", "passport", "settings"]);
     const routes = readFileSync(new URL("../routes.ts", import.meta.url), "utf8");
     for (const key of builtPages) {
       expect(paths[key].kind).toBe("app");

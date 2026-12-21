@@ -1,5 +1,4 @@
 // Ondernemer (F1 3): the status of the intake and the registration number with whether it was checked.
-// The button to the intake comes with step 1.3.
 import type { Organization } from "~/core/auth/organization";
 import { formatDay, formatMomentDate } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
@@ -24,9 +23,14 @@ export function BusinessBlock({ org, intake }: { org: Organization; intake: { va
   return (
     <Card title={text("passport.business.title")}>
       <div className="flex flex-col gap-3" data-block="business">
-        <p className="m-0 text-[15px]" data-intake={status}>
-          {intakeLine}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="m-0 text-[15px]" data-intake={status}>
+            {intakeLine}
+          </p>
+          <Button size="sm" variant={status === "filled" ? "ghost" : "secondary"} href={href("intake")}>
+            {text(status === "missing" ? "passport.business.intake.fill" : "passport.business.intake.open")}
+          </Button>
+        </div>
         {org.registrationNumber && (
           <div className="flex flex-col gap-0.5">
             <p className="m-0 text-[15px] tabular-nums">{text("passport.business.registration", { kind: text(`passport.business.kind.${kind}`), number: org.registrationNumber })}</p>

@@ -192,7 +192,7 @@ select test.ok('C26 buitenstaander leest geen afspraken', (select count(*) from 
 select test.as('Z1');
 with x as (insert into profile_certificates (profile_id, type_key, valid_until, file_path)
   values (test.id('Z1'), 'vca_basic', current_date + 300, test.id('Z1')::text || '/cert.pdf') returning id) select test.put('cert1', id) from x;
-insert into profile_intakes (profile_id, intake_version_id, answers, valid_until) values (test.id('Z1'), test.id('iv'), '{}', current_date + 300);
+select test.svc($$insert into profile_intakes (profile_id, intake_version_id, answers, valid_until) values (test.id('Z1'), test.id('iv'), '{}', current_date + 300)$$);
 select test.svc($$insert into storage.objects (bucket_id, name) values ('certificates', test.id('Z1')::text || '/cert.pdf')$$);
 select test.ok('C27 een intake is niet te wijzigen', test.affected($$update profile_intakes set answers = '{"x":1}'$$) = 0);
 select test.as('P');
@@ -1193,6 +1193,45 @@ select test.svc($$delete from profile_certificates where file_path like '%/ipaf'
 select test.svc($$delete from work_role_certificates where work_role_id = test.id('wr2')$$);
 select test.svc($$delete from project_role_certificates where type_key = 'hoogwerker_ipaf_3a_3b'$$);
 select test.svc($$delete from certificate_types where key = 'hoogwerker_ipaf_3a_3b'$$);
+-- 1.3: an intake goes in through submit_intake only, every answer checked; a new one leaves the old one.
+create temp table good_1_3 as select jsonb_build_object(
+  'kvk_since', 2019, 'client_count', '4_6', 'largest_client_share', 'under_third', 'acquisition', jsonb_build_array('own_network', 'quotes'),
+  'declines_work', 'yes', 'own_equipment', 'partly', 'liability_insurance', 'yes', 'own_terms', 'sometimes',
+  'tax_treatment', 'unknown', 'subcontracts', 'no') a;
+grant select on good_1_3 to authenticated;
+select test.as('Z2');
+set role authenticated;
+create temp table i13 as select
+  test.throws($$insert into profile_intakes (profile_id, intake_version_id, answers, valid_until) values (test.id('Z2'), test.id('iv'), (select a from good_1_3), current_date + 3000)$$) direct,
+  (select outcome from submit_intake((select a - 'subcontracts' from good_1_3))) missing,
+  (select outcome from submit_intake((select a || '{"extra": "x"}' from good_1_3))) unknown_key,
+  (select outcome from submit_intake((select a || '{"client_count": "12"}' from good_1_3))) bad_option,
+  (select outcome from submit_intake((select a || '{"kvk_since": 2999}' from good_1_3))) bad_year,
+  (select outcome from submit_intake((select a || '{"acquisition": []}' from good_1_3))) empty_multiple,
+  (select outcome from submit_intake((select a || '{"acquisition": ["quotes", "quotes"]}' from good_1_3))) double_multiple;
+create temp table i13_first as select * from submit_intake((select a from good_1_3));
+create temp table i13_second as select * from submit_intake((select a || '{"client_count": "7_plus"}' from good_1_3));
+create temp table i13_change as select
+  test.affected($$update profile_intakes set answers = '{}' where profile_id = test.id('Z2')$$) upd,
+  test.affected($$delete from profile_intakes where profile_id = test.id('Z2')$$) del,
+  (select count(*) from profile_intakes where profile_id = test.id('Z2')) mine;
+reset role;
+select test.as('X');
+set role authenticated;
+create temp table i13_other as select (select count(*) from profile_intakes where profile_id = test.id('Z2')) seen,
+  (select outcome from submit_intake((select a from good_1_3))) x_submit;
+reset role;
+select test.ok('N80 de browser zet zelf geen intake in de database, met geen enkele datum',
+  (select direct from i13) and (select count(*) = 0 from profile_intakes where profile_id = test.id('Z2') and valid_until > current_date + 400));
+select test.ok('N81 een ontbrekend, onbekend of fout antwoord wordt geweigerd',
+  (select missing = 'missing' and unknown_key = 'invalid' and bad_option = 'invalid' and bad_year = 'invalid' and empty_multiple = 'invalid' and double_multiple = 'invalid' from i13));
+select test.ok('N82 een intake is een jaar geldig en niet te wijzigen; een nieuwe vervangt de oude, die blijft staan',
+  (select outcome = 'ok' and valid_until = ((now() at time zone 'Europe/Amsterdam')::date + interval '1 year')::date from i13_first)
+  and (select outcome = 'ok' from i13_second)
+  and (select upd = 0 and del = 0 and mine = 2 from i13_change)
+  and (select answers ->> 'client_count' = '4_6' from profile_intakes where id = (select intake_id from i13_first))
+  and (select seen = 0 and x_submit = 'ok' from i13_other));
+select test.svc($$delete from profile_intakes where profile_id in (test.id('Z2'), test.id('X'))$$);
 -- 1.1: the status of a certificate and an intake has the same bounds as the app (status-cases.json, which
 -- vitest reads too). For a job a certificate counts when it has no end or ends on or after the first day,
 -- as booking_missing_required() says; it does not count when the app says missing or expired.

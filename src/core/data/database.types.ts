@@ -4726,6 +4726,14 @@ export type Database = {
         }[]
       }
       start_dossier: { Args: { target_booking: string }; Returns: string }
+      submit_intake: {
+        Args: { p_answers: Json }
+        Returns: {
+          intake_id: string
+          outcome: string
+          valid_until: string
+        }[]
+      }
       t: { Args: { field: Json; locale?: string }; Returns: string }
       team_invites: {
         Args: { p_org: string }

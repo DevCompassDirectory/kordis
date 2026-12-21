@@ -752,7 +752,7 @@ Besloten door Pascal op 20-12: pagina's van dezelfde soort zien er hetzelfde uit
 | De akkoorden | Bij elk vinkje een link die in een nieuw tabblad opent. De pilotafspraak heeft geen pagina en klapt open onder zijn vinkje. De versies komen uit `_shared/legal.ts`. Privacy pilot 0.4 noemt de akkoorden en het adres van de verbinding |
 | C4 | De link bevestigt met `verifyOtp` en logt in op het apparaat waar hij opent. Stuur de mail opnieuw loopt via Supabase (`resend`), dat `auth-email` aanroept met de soort `signup`. Daarna een minuut wachten, de grens van Supabase. Zonder link en zonder adres gaat C4 naar Inloggen |
 | Begrenzen | Een account maken 10 keer per uur per afzender en per adres, een uitnodiging nakijken 30 keer |
-| Cookies | versie pilot 0.5, met de rij voor de uitnodiging |
+| Cookies | versie pilot 0.5, met de rij voor de uitnodiging. Bij 1.3 pilot 0.6, met de rij voor het concept van de intake |
 | Teksten | `auth.register.number.vat` en de vier `auth.register.read.*` erbij in TEKSTEN-APP-M0 |
 | Nog niet getest op het project | Zonder domein en Brevo komt geen mail aan, dus de link uit de mail is alleen door de tests nagekeken |
 
@@ -1021,3 +1021,20 @@ Besloten door Pascal op 20-12: pagina's van dezelfde soort zien er hetzelfde uit
 | Groepen | de namen van de groepen komen uit `passport.group.*` |
 | Databasetests | N77 tot en met N79 |
 
+### 3.59 Bij stap 1.3
+
+| Onderwerp | Keuze |
+|---|---|
+| Vastleggen | via `submit_intake`, die elk antwoord controleert en de datum zet tot wanneer hij geldt. Het recht om direct in te voegen is weg. Wijzigen en verwijderen konden al niet. DATABASE 4.3 |
+| Antwoorden | per vraag: een jaartal als getal, een keuze als tekst, meerdere keuzes als lijst in de volgorde van de opties |
+| Vernieuwen | bij een vraag die gelijk bleef: het vorige antwoord met de datum, en Klopt nog of Is veranderd. Een vraag die nieuw of gewijzigd is in de versie die geldt, is leeg. Er is geen knop voor alles. Gelijk betekent: dezelfde vraag, hetzelfde soort en dezelfde opties (`modules/passport/intakeForm.ts`) |
+| Overgeslagen | Vastleggen springt naar de eerste vraag die nog niet kan, met de reden: niet beantwoord, Klopt nog of Is veranderd nog niet gekozen, of geen goed jaartal |
+| Bevestigen | voor het vastleggen vraagt de pagina het, met de tekst dat de antwoorden daarna niet meer te wijzigen zijn |
+| Concept | wat is ingevuld staat in de opslag van de browser onder `kordis.intakeDraft.{gebruiker}.{versie}`, tot je vastlegt. Daarvoor kreeg de cookieverklaring een regel, versie pilot 0.6 |
+| Terug | na het vastleggen naar de pagina die je stuurde (`state.from` van de link), anders naar het paspoort |
+| Wie | alleen een eenmanszaak: de route staat achter `SoleTraderLayout`. Een ander gaat naar zijn startpunt |
+| Geldig | de antwoorden om te lezen, met Opnieuw invullen. Eerdere intakes staan eronder, elk om te openen |
+| Het paspoort | Ondernemer en Dit vraagt aandacht hebben een knop naar de intake |
+| Nog niet | de samenvatting voor een opdrachtgever (`intake.summary.*`) komt bij het dossier, het vinkje bij de snelle route bij de klus |
+| Teksten | erbij in TEKSTEN-APP-M1 4: `intake.multiple.hint`, `intake.year.error`, `intake.year.label`, `intake.renew.answer`, `intake.renew.choose` |
+| Databasetests | N80 tot en met N82 || Het menu | Paspoort staat ook in het menu van een bedrijf, na Agenda, voor iedere rol: iedereen heeft een eigen paspoort voor zijn certificaten (E00 1, F1 5). COMPONENTS 5.4 noemde het daar niet; de tabel is bijgewerkt. Vanaf nu krijgt een pagina zijn plek in het menu in dezelfde stap waarin hij gebouwd wordt (besloten door Pascal op 21-12). De intake is een pagina onder het paspoort en heeft geen eigen plek |

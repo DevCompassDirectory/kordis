@@ -27,8 +27,8 @@ export const legalDocuments = {
   },
   cookies: {
     file: "cookies",
-    version: "pilot 0.5",
-    fingerprint: "16466d17d6ec50c2",
+    version: "pilot 0.6",
+    fingerprint: "d904c2f72f5b9d98",
   },
   pilot: {
     file: "pilotafspraak",

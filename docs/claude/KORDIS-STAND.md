@@ -58,7 +58,8 @@ Dit document zegt waar we staan, wat er is besloten en wat de volgende stappen z
 | 1.1 | gebouwd op 21-12: migratie 0029 (de 22 soorten certificaten) en 0030 (versie 1.0 van de intake), `DateInput`, `AmountInput`, `NumberInput`, `FileDropzone`, `UploadField`, `DocumentRow`, `AutosaveStatus`, `HelpLink` en `intakeStatus` met vier standen. De controle: de status van een certificaat en een intake heeft dezelfde grenzen als de SQL (N72, met `status-cases.json`). ARCHITECTUUR 3.56 |
 | 1.2 | gebouwd op 21-12: het Werk-paspoort (F1) op `/paspoort`, het startpunt van een eenmanszaak. Certificaten per groep met archief, toevoegen en vernieuwen met een bestand, verzekeringen, de ondernemer en delen. Migratie 0031 sluit het gat in de bestanden (ARCHITECTUUR 3.57). Op het project nagekeken: een pad van een ander wordt geweigerd |
 | B.5 | gebouwd op 21-12: Soorten certificaten (T3) op `/beheer/certificaten`. De eigen namen bij Anders met hoe vaak, koppelen aan een soort of toevoegen als nieuw soort, en de lijst per groep. Migratie 0032 (ARCHITECTUUR 3.58) |
-| Volgende | 1.3: De intake (F2) |
+| 1.3 | gebouwd op 21-12: de Ondernemers-intake (F2) op `/paspoort/intake`, voor een eenmanszaak. Tien vragen met uitleg, vernieuwen met het vorige antwoord per vraag, een concept in de browser, eerdere intakes om te lezen. Migratie 0033: vastleggen alleen via `submit_intake`. Cookies pilot 0.6 (ARCHITECTUUR 3.59). Op het project nagekeken |
+| Volgende | 1.4: TermsForm, termsSchema, PresumptionNotice en Mijn voorwaarden (F6) |
 
 ## 1. Waar we staan
 

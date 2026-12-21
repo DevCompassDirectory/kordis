@@ -39,6 +39,8 @@ const projects = item("projects", "projects", "work", { permission: "project.man
 const dossiers = item("dossiers", "dossiers", "work", { permission: "dossier.view", counter: "dossiers_open" });
 const network = item("network", "network", "work", { permission: "network.view" });
 const agenda = item("agenda", "agenda", "work");
+// Everyone has an own passport for his certificates (E00 1, F1 5); in a company it comes after Agenda.
+const passport = item("passport", "passport", "work");
 const everyone = [
   item("signing", "signing", "everyone", { counter: "signatures" }),
   item("notifications", "notifications", "everyone", { counter: "notifications" }),
@@ -53,9 +55,9 @@ const footer = [item("settings", "settings", "footer")];
 export function buildNavigation(party: ActiveParty): NavItem[] {
   const work: NavItem[] =
     party.kind === "company"
-      ? [item("start", "start", "work"), projects, item("inquiries", "inquiries", "work", { permission: "inquiry.manage", counter: "inquiries_open" }), dossiers, network, agenda]
+      ? [item("start", "start", "work"), projects, item("inquiries", "inquiries", "work", { permission: "inquiry.manage", counter: "inquiries_open" }), dossiers, network, agenda, passport]
       : [
-          item("passport", "passport", "work"),
+          passport,
           item("jobs", "jobs", "work"),
           // A sole trader who hires gets three parts more, in the same navigation (COMPONENTS 5.4).
           ...(party.canHostProjects ? [projects] : []),

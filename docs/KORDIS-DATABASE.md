@@ -887,6 +887,8 @@ create index on profile_intakes (profile_id, filled_at desc);
 
 Versie 1.0 staat in migratie 0030 (stap 1.1): per vraag `key`, `question` en `help` als taalobject, `type` (`year`, `single` of `multiple`) en bij een keuze `options` met `value` en `label` (ARCHITECTUUR 3.56).
 
+Een intake komt alleen binnen via `submit_intake(antwoorden)` (migratie 0033, stap 1.3). De functie controleert elk antwoord tegen de versie die geldt: geen vraag overgeslagen, geen onbekende vraag, een jaartal tussen 1900 en dit jaar, een keuze uit de opties. Zij zet zelf `valid_until` op een jaar na vandaag. De policy `intakes_own_insert` is weg: de browser zet geen rij meer zelf in de tabel. Getest in N80 tot en met N82.
+
 Intakes worden nooit bijgewerkt, een vernieuwing is een nieuwe rij. De historie is bewijs: je kunt aantonen dat iemand in 2026 óók al vier opdrachtgevers had.
 
 De vragen staan als `jsonb` in de versietabel en niet in losse rijen, omdat ze altijd als geheel gelezen en als geheel bevroren worden. Bij de checklist ligt dat anders (hoofdstuk 6), daar wordt per vraag gerapporteerd, dus daar zijn het wel rijen.
