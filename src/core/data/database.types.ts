@@ -4177,6 +4177,15 @@ export type Database = {
         Returns: string
       }
       admin_add_admin: { Args: { p_email: string }; Returns: string }
+      admin_add_certificate_type: {
+        Args: {
+          p_group: string
+          p_link_name?: string
+          p_months: number
+          p_name: string
+        }
+        Returns: string
+      }
       admin_admins: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -4186,6 +4195,25 @@ export type Database = {
           is_self: boolean
           name: string
           profile_id: string
+        }[]
+      }
+      admin_certificate_types: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          group_key: string
+          in_use: number
+          key: string
+          name: string
+          sort_order: number
+          typical_validity_months: number
+        }[]
+      }
+      admin_custom_certificate_names: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          chosen: number
+          name: string
+          people: number
         }[]
       }
       admin_customer: { Args: { p_org: string }; Returns: Json }
@@ -4226,6 +4254,10 @@ export type Database = {
           party_kind: string
           state: string
         }[]
+      }
+      admin_link_custom_name: {
+        Args: { p_name: string; p_type: string }
+        Returns: string
       }
       admin_log: {
         Args: {

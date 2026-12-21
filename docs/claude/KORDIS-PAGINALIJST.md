@@ -408,7 +408,7 @@ Alleen voor ons. Niemand buiten Kordis ziet deze pagina's.
 |---|---|---|---|
 | T1 | Aanmeldingen, vragen en klanten | `/beheer` | Voorstel |
 | T2 | Meldingen over regels en bronnen, met de controledata | `/beheer/meldingen` | DOSSIER 11.3. Bouw: B.6, na 2.13 |
-| T3 | Soorten certificaten | `/beheer/certificaten` | Besluit 17-12. Bouw: B.5, na 1.2 |
+| T3 | Soorten certificaten | `/beheer/certificaten` | Besluit 17-12. Gebouwd in B.5 (ARCHITECTUUR 3.58) |
 | T4 | Bezoek: het dashboard met de eigen telling | `/beheer/bezoek` | Besluit 20-12, paginadocument T04 |
 | T5 | Berichten in Backstage maken en bewerken | `/beheer/berichten` en `/beheer/berichten/:slug` | Besluit 20-12, paginadocument T05 |
 | T6 | Fouten in de app | `/beheer/fouten` | Besluit 20-12. Bouw: B.7 |

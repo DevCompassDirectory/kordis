@@ -851,6 +851,40 @@ Bij stap B.10:
 | `admin.settings.name.retention_days_mail_log` | Verstuurde mails |
 | `admin.settings.name.retention_days_newsletter_unsubscribed` | Een afgemeld adres voor de nieuwsbrief |
 | `admin.settings.name.retention_days_newsletter_unconfirmed` | Een niet bevestigde aanmelding voor de nieuwsbrief |
+
+Bij stap B.5 (T3, FLOWS BH-4, ARCHITECTUUR 3.58):
+
+| Sleutel | Tekst |
+|---|---|
+| `admin.nav.certificates` | Certificaten |
+| `admin.certificates.title` | Soorten certificaten |
+| `admin.certificates.intro` | De lijst waar bedrijven en zzp'ers uit kiezen. Staat een certificaat er niet bij, dan kiezen ze Anders en typen ze een eigen naam. Die namen staan hier. |
+| `admin.certificates.custom.title` | Eigen namen bij Anders |
+| `admin.certificates.custom.note` | Ga na of het een soort is dat er al staat onder een andere naam, of echt een nieuw soort. Wie de naam koos, ziet daarna het soort uit de lijst. Het bestand blijft staan. |
+| `admin.certificates.custom.empty` | Er zijn geen eigen namen. Iedereen kiest uit de lijst. |
+| `admin.certificates.custom.chosen` | {count} keer gekozen, door {people} mensen |
+| `admin.certificates.custom.chosen.one` | 1 keer gekozen |
+| `admin.certificates.custom.link` | Koppelen aan een soort |
+| `admin.certificates.custom.add` | Toevoegen als nieuw soort |
+| `admin.certificates.link.title` | {name} koppelen |
+| `admin.certificates.link.type` | Soort uit de lijst |
+| `admin.certificates.link.choose` | Kies een soort. |
+| `admin.certificates.link.save` | Koppelen |
+| `admin.certificates.link.done` | {name} is gekoppeld aan {type}. |
+| `admin.certificates.add.title` | Nieuw soort |
+| `admin.certificates.add.name` | Naam |
+| `admin.certificates.add.name.error` | Vul een naam in van hooguit 80 tekens. |
+| `admin.certificates.add.group` | Groep |
+| `admin.certificates.add.months` | Meestal geldig, in maanden |
+| `admin.certificates.add.months.hint` | Laat leeg als het soort niet verloopt of de termijn verschilt. |
+| `admin.certificates.add.months.error` | Vul een getal in van 1 tot en met 240. |
+| `admin.certificates.add.linkNote` | Wie {name} koos, ziet daarna dit soort. |
+| `admin.certificates.add.save` | Toevoegen |
+| `admin.certificates.add.done` | {name} staat in de lijst. |
+| `admin.certificates.error.exists` | Er is al een soort met deze naam. |
+| `admin.certificates.list.title` | De lijst |
+| `admin.certificates.list.inUse` | {count} in gebruik |
+| `admin.certificates.list.validity` | meestal {count} maanden geldig |
 | `admin.posts.preview.invalid` | Het voorbeeld verschijnt als de kop klopt. |
 | `admin.posts.save` | Opslaan |
 | `admin.posts.saved` | Opgeslagen. Het bericht staat binnen enkele minuten live. |

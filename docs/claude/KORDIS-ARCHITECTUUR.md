@@ -1008,3 +1008,16 @@ Besloten door Pascal op 20-12: pagina's van dezelfde soort zien er hetzelfde uit
 | Startpunt | `passport` staat in `builtPages`: een eenmanszaak begint nu op `/paspoort` |
 | Groepen | de negen groepen uit DOSSIER 6.2 kregen een tekst `passport.group.*` |
 | Databasetests | N74 tot en met N76. N74 draait als X, die geen band met Z1 heeft: Z2 mag het paspoort van Z1 lezen door een klus eerder in de test |
+
+### 3.58 Bij stap B.5
+
+| Onderwerp | Keuze |
+|---|---|
+| De pagina | T3 op `/beheer/certificaten`, zonder paginadocument. Bovenaan de eigen namen bij Anders, daaronder de lijst per groep met hoe vaak een soort in een paspoort staat. De teksten staan in TEKSTEN-APP-M0 8a |
+| Eigen namen | geteld in drie tabellen: het paspoort (niet gearchiveerd) en de eisen van een rol en van een rol op een project. Namen die op hoofdletters en spaties na gelijk zijn, tellen samen. Getoond wordt de schrijfwijze die het vaakst voorkomt |
+| Koppelen | zet de naam in alle drie de tabellen om naar het soort; het bestand blijft staan. Een rol die het soort al eist, houdt een eis |
+| Toevoegen | de sleutel volgt uit de naam, het soort komt achteraan zijn groep, zonder melding bij het inhuren en zonder wettelijke toelichting. Vanuit een eigen naam wordt die naam meteen gekoppeld |
+| Wat er niet in zit | een soort hernoemen of uitzetten, en `legal_note` vullen. Dat staat niet in BH-4 |
+| Groepen | de namen van de groepen komen uit `passport.group.*` |
+| Databasetests | N77 tot en met N79 |
+

@@ -331,3 +331,48 @@ export async function getPost(folder: PostFolder, slug: string): Promise<{ sourc
 export async function savePost(folder: PostFolder, slug: string, source: string, sha: string | null): Promise<FunctionResult<SaveAnswer>> {
   return callFunction<SaveAnswer>("save-post", { action: "save", folder, slug, source, sha }, { accessToken: await accessToken() });
 }
+
+/** The kinds of certificate and the own names typed with Anders (T3, ARCHITECTUUR 3.58). */
+export interface AdminCertificateType {
+  key: string;
+  name: string;
+  group_key: string;
+  typical_validity_months: number | null;
+  sort_order: number;
+  in_use: number;
+}
+export interface CustomCertificateName {
+  name: string;
+  chosen: number;
+  people: number;
+}
+
+export async function fetchCertificateTypesAdmin(): Promise<AdminCertificateType[]> {
+  const { data, error } = await client().rpc("admin_certificate_types");
+  if (error) throw error;
+  return (data ?? []) as AdminCertificateType[];
+}
+
+export async function fetchCustomCertificateNames(): Promise<CustomCertificateName[]> {
+  const { data, error } = await client().rpc("admin_custom_certificate_names");
+  if (error) throw error;
+  return (data ?? []) as CustomCertificateName[];
+}
+
+export async function linkCustomName(name: string, type: string): Promise<"ok" | "not_found"> {
+  const { data, error } = await client().rpc("admin_link_custom_name", { p_name: name, p_type: type });
+  if (error) throw error;
+  return data as "ok" | "not_found";
+}
+
+/** The key of the new kind, or why not. */
+export async function addCertificateType(input: { name: string; group: string; months: number | null; linkName: string | null }): Promise<string> {
+  const { data, error } = await client().rpc("admin_add_certificate_type", {
+    p_name: input.name,
+    p_group: input.group,
+    p_months: input.months as number,
+    p_link_name: input.linkName as string,
+  });
+  if (error) throw error;
+  return data as string;
+}

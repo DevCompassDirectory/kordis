@@ -1141,6 +1141,58 @@ select test.ok('N71 vanuit de browser wijzigt niemand een instelling rechtstreek
   and (select r = 'not_found' and n = 0 from set_b10_nocode) and (select r = 'not_found' and n = 0 from set_b10_client)
   and setting_int('booking_response_days') = 7);
 select test.svc($$update app_settings set value = '5' where key = 'booking_response_days'$$);
+-- B.5: own names with Anders, linking them to a kind in all three tables, and adding a kind.
+select test.svc($$insert into profile_certificates (profile_id, type_key, custom_name, file_path) values
+  (test.id('Z1'), 'other', 'Hoogwerker IPAF', test.id('Z1')::text || '/ipaf'),
+  (test.id('Z2'), 'other', ' hoogwerker ipaf ', test.id('Z2')::text || '/ipaf'),
+  (test.id('Z1'), 'other', 'Duikbrevet', test.id('Z1')::text || '/duik')$$);
+select test.svc($$insert into work_role_certificates (work_role_id, type_key, custom_name) values
+  (test.id('wr2'), 'other', 'Hoogwerker IPAF'), (test.id('wr2'), 'forklift', null)$$);
+select test.svc($$insert into work_role_certificates (work_role_id, type_key, custom_name) values (test.id('wr2'), 'other', 'Heftruck-pas')$$);
+select test.svc($$insert into project_role_certificates (project_role_id, type_key, custom_name) values (test.id('r1'), 'other', 'HOOGWERKER IPAF')$$);
+select test.as('O');
+select set_config('request.jwt.claim.aal', 'aal2', false);
+set role authenticated;
+create temp table b5_names as select * from admin_custom_certificate_names();
+create temp table b5_before as select (select count(*) from admin_certificate_types()) types;
+create temp table b5 as select
+  admin_link_custom_name('Heftruck-pas', 'forklift') link_dup,
+  admin_link_custom_name('Duikbrevet', 'other') link_other,
+  admin_add_certificate_type('Hoogwerker IPAF 3a/3b', 'height', 60::smallint, 'hoogwerker ipaf') added,
+  admin_add_certificate_type('heftruck', 'equipment', null, null) dup_name,
+  admin_add_certificate_type('', 'equipment', null, null) empty_name,
+  admin_add_certificate_type('Zweefvliegen', 'sky', null, null) bad_group;
+create temp table b5_after as select (select count(*) from admin_certificate_types()) types,
+  (select count(*) from admin_custom_certificate_names()) names;
+reset role;
+select set_config('request.jwt.claim.aal', '', false);
+select test.as('P');
+select set_config('request.jwt.claim.aal', 'aal2', false);
+set role authenticated;
+create temp table b5_client as select admin_link_custom_name('Duikbrevet', 'bhv') link, admin_add_certificate_type('Iets', 'other', null, null) added,
+  (select count(*) from admin_custom_certificate_names()) names, (select count(*) from admin_certificate_types()) types;
+reset role;
+select set_config('request.jwt.claim.aal', '', false);
+select test.ok('N77 de eigen namen worden geteld, op hoofdletters en spaties na samen',
+  (select chosen = 4 and people = 2 and name = 'Hoogwerker IPAF' from b5_names where lower(name) = 'hoogwerker ipaf')
+  and (select chosen = 1 from b5_names where name = 'Duikbrevet') and (select count(*) = 3 from b5_names));
+select test.ok('N78 een nieuw soort met een gekoppelde naam: alle drie de tabellen omgezet, het bestand blijft, een dubbele eis vervalt',
+  (select added = 'hoogwerker_ipaf_3a_3b' and link_dup = 'ok' and link_other = 'not_found' and dup_name = 'exists' and empty_name = 'invalid' and bad_group = 'invalid' from b5)
+  and (select types = (select types from b5_before) + 1 and names = 1 from b5_after)
+  and (select count(*) = 2 from profile_certificates where type_key = 'hoogwerker_ipaf_3a_3b' and custom_name is null and file_path like '%/ipaf')
+  and (select count(*) = 1 from project_role_certificates where type_key = 'hoogwerker_ipaf_3a_3b')
+  and (select count(*) = 1 from work_role_certificates where work_role_id = test.id('wr2') and type_key = 'forklift')
+  and (select count(*) = 0 from work_role_certificates where custom_name = 'Heftruck-pas')
+  and (select group_key = 'height' and typical_validity_months = 60 and not shows_hiring_notice from certificate_types where key = 'hoogwerker_ipaf_3a_3b')
+  and (select count(*) = 1 from audit_log where action = 'admin_add_certificate_type' and actor_id = test.id('O'))
+  and (select count(*) = 2 from audit_log where action = 'admin_link_custom_name' and actor_id = test.id('O')));
+select test.ok('N79 alleen de beheerder: een klant ziet niets en wijzigt niets',
+  (select link = 'not_found' and added = 'not_found' and names = 0 and types = 0 from b5_client)
+  and (select count(*) = 1 from profile_certificates where custom_name = 'Duikbrevet'));
+select test.svc($$delete from profile_certificates where file_path like '%/ipaf' or file_path like '%/duik'$$);
+select test.svc($$delete from work_role_certificates where work_role_id = test.id('wr2')$$);
+select test.svc($$delete from project_role_certificates where type_key = 'hoogwerker_ipaf_3a_3b'$$);
+select test.svc($$delete from certificate_types where key = 'hoogwerker_ipaf_3a_3b'$$);
 -- 1.1: the status of a certificate and an intake has the same bounds as the app (status-cases.json, which
 -- vitest reads too). For a job a certificate counts when it has no end or ends on or after the first day,
 -- as booking_missing_required() says; it does not count when the app says missing or expired.
