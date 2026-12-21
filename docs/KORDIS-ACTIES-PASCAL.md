@@ -63,6 +63,8 @@ Zonder koppeling staat een KvK-nummer op Nog niet gecontroleerd en zegt de knop 
 1. **Je eigen account beheerder maken.** Open in Supabase, in het project `kordis`, de SQL Editor. Plak `supabase/admin/beheerder.sql`, zet je eigen e-mailadres op de plek van ADRES in de regel met insert, en draai het. Krijg je geen regel terug, dan bestaat er nog geen account met dat adres.
    Daarna voeg je een andere beheerder toe in het beheer zelf, bij Beheerders (`/beheer/beheerders`). Het script is alleen nodig voor de eerste.
 2. **Het testaccount is nu ook beheerder**, om het beheer te bekijken. Dat gaat vanzelf weg als je het testaccount verwijdert.
+3. **Het testaccount heeft twee ondernemingen** (21-12): het bedrijf Meers EventSupport en de eenmanszaak Meers Proef ZZP (KvK 00000001, niet echt). Wissel bovenaan het menu om de app als bedrijf of als zzp'er te zien. Ook dit gaat weg met het testaccount.
+4. **Later: je eigen account gratis alles.** Zodra er modules te koop zijn, krijgen je eigen ondernemingen elke module met de bron `free` in `org_entitlements`, zonder einddatum. Dat zetten we op als je eigen account er is.
 3. **De code uit een app koppelen** (stap B.2). Open `/beheer` na het inloggen. De eerste keer zie je een QR-code: scan die met een app zoals Google Authenticator of 1Password en typ de code. Daarna vraagt het beheer steeds de code. Doe dit voor je eigen account, en voor het testaccount als je wilt dat ik het beheer ermee bekijk.
 4. **Telefoon kwijt?** Open in Supabase Authentication, Users, kies het account en haal bij Multi-Factor de koppeling weg. Daarna koppel je opnieuw bij `/beheer`.
 
