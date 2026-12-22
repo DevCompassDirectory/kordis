@@ -31,6 +31,8 @@ export { TermsSummary } from "./terms/TermsSummary";
 export { PresumptionNotice, hourlyCents } from "./terms/PresumptionNotice";
 export type { PresumptionNoticeProps } from "./terms/PresumptionNotice";
 export { TermsForm } from "./terms/TermsForm";
+export { TermsChanges, termsLines } from "./terms/TermsChanges";
+export type { TermsChangesProps } from "./terms/TermsChanges";
 export type { TermsFormProps } from "./terms/TermsForm";
 export { checkTerms, completeTerms, emptyTerms, fromRow, termsSchema, toRow, unitsFor } from "./terms/termsSchema";
 export type { TermsContext, TermsErrorKey, TermsErrors, TermsRow } from "./terms/termsSchema";

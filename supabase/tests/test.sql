@@ -1739,6 +1739,104 @@ set role authenticated;
 select test.ok('N113 een ingelogde gebruiker roept registration_invite_check niet aan',
   test.throws($$select registration_invite_check('intro-reg-1')$$));
 reset role;
+-- ------------------------------------------------------------------ 2.5 de vaste afspraak
+reset role;
+-- Een eigen paar, zonder wat de tests hiervoor met de relaties deden: bedrijf Y en zzp'er Z3.
+select test.put(k, gen_random_uuid()) from unnest(array['Y', 'Yorg', 'Z3', 'Z3org']) k;
+insert into auth.users (id, email) values (test.id('Y'), 'y@test.nl'), (test.id('Z3'), 'z3@test.nl');
+insert into profiles (id, first_name, last_name, email, phone) values
+  (test.id('Y'), 'Y', 'Test', 'y@test.nl', '06-Y'), (test.id('Z3'), 'Z3', 'Test', 'z3@test.nl', '06-Z3');
+insert into organizations (id, kind, name, can_host_projects, country_code, registration_kind, registration_number) values
+  (test.id('Yorg'), 'company', 'Bedrijf Y', true, 'NL', 'kvk', '34567891'),
+  (test.id('Z3org'), 'sole_trader', 'Z3 Geluid', false, 'NL', 'kvk', '45678912');
+insert into org_members (org_id, profile_id, role) values (test.id('Yorg'), test.id('Y'), 'owner'), (test.id('Z3org'), test.id('Z3'), 'owner');
+insert into connections (id, hiring_org_id, worker_org_id, worker_profile_id, initiated_by_side, state, accepted_at, created_by)
+values (test.put('cX1', gen_random_uuid()), test.id('Yorg'), test.id('Z3org'), test.id('Z3'), 'hiring_org', 'active', now(), test.id('Y'));
+create temp table n114 as select
+  (select jsonb_build_object('code', code, 'agreement', agreement_id, 'proposal', proposal_id, 'side', side, 'to', recipients)
+     from propose_standing_terms(test.id('Y'), test.id('cX1'), null, 'Bouwer', current_date + 7, '{"rate_cents":4500,"rate_unit":"hour"}')) first,
+  (select code from propose_standing_terms(test.id('Y'), test.id('cX1'), null, 'Vast', current_date + 7, '{"rate_cents":4500,"rate_unit":"fixed"}')) fixed,
+  (select code from propose_standing_terms(test.id('Y'), test.id('cX1'), null, 'Oud', current_date - 1, '{"rate_cents":4500,"rate_unit":"hour"}')) past,
+  (select code from propose_standing_terms(test.id('P'), test.id('cX1'), null, 'Ander', current_date + 7, '{"rate_cents":4500,"rate_unit":"hour"}')) stranger;
+select test.put('saX', (first ->> 'agreement')::uuid) from n114;
+select test.put('spX1', (first ->> 'proposal')::uuid) from n114;
+select test.ok('N114 het bedrijf stelt een vaste afspraak voor: een nieuwe set, een open voorstel en een melding voor de zzp''er',
+  (select first ->> 'code' = 'ok' and first ->> 'side' = 'hiring_org' and first -> 'to' = '["z3@test.nl"]'::jsonb
+          and fixed = 'invalid' and past = 'invalid' and stranger = 'not_found' from n114)
+  and (select state = 'proposed' and name = 'Bouwer' from standing_agreements where id = test.id('saX'))
+  and (select state = 'open' and side = 'hiring_org' from terms_proposals where id = test.id('spX1'))
+  and exists (select 1 from notifications where kind = 'terms_proposed' and profile_id = test.id('Z3') and subject_id = test.id('saX')));
+
+create temp table n115 as select
+  (select code from respond_standing_terms(test.id('Y'), test.id('spX1'), 'accept')) own_side,
+  (select jsonb_build_object('code', code, 'proposal', proposal_id)
+     from propose_standing_terms(test.id('Z3'), null, test.id('saX'), '', null, '{"rate_cents":5000,"rate_unit":"hour"}', null, null, 'Iets hoger')) counter;
+select test.put('spX2', (counter ->> 'proposal')::uuid) from n115;
+create temp table n115b as select
+  (select code from propose_standing_terms(test.id('Z3'), null, test.id('saX'), '', null, '{"rate_cents":5500,"rate_unit":"hour"}')) twice;
+select test.ok('N115 een tegenvoorstel maakt een nieuwe set; de oude set blijft zoals hij was, en wie voorstelde antwoordt niet zelf',
+  (select own_side = 'conflict' and counter ->> 'code' = 'ok' from n115)
+  and (select twice = 'conflict' from n115b)
+  and (select state = 'countered' and responded_by = test.id('Z3') from terms_proposals where id = test.id('spX1'))
+  and (select t.rate_cents = 4500 from terms_proposals p join terms_sets t on t.id = p.terms_set_id where p.id = test.id('spX1'))
+  and (select t.rate_cents = 5000 and t.authored_by_org_id = test.id('Z3org') from standing_agreements s join terms_sets t on t.id = s.terms_set_id where s.id = test.id('saX'))
+  and (select count(distinct terms_set_id) = 2 from terms_proposals where standing_agreement_id = test.id('saX')));
+
+create temp table n116 as select
+  (select jsonb_build_object('code', code, 'to', recipients) from respond_standing_terms(test.id('Y'), test.id('spX2'), 'accept')) accepted;
+create temp table n116b as select (select code from respond_standing_terms(test.id('Y'), test.id('spX2'), 'accept')) again;
+select test.ok('N116 akkoord: de afspraak wacht op beide handtekeningen, met de set van het tegenvoorstel',
+  (select accepted ->> 'code' = 'ok' and accepted -> 'to' = '["z3@test.nl"]'::jsonb from n116)
+  and (select again = 'conflict' from n116b)
+  and (select s.state = 'awaiting_signature' and s.terms_set_id = p.terms_set_id
+         from standing_agreements s join terms_proposals p on p.id = test.id('spX2') where s.id = test.id('saX'))
+  and exists (select 1 from notifications where kind = 'terms_agreed' and profile_id = test.id('Z3') and subject_id = test.id('saX')));
+
+select test.as('Z3');
+set role authenticated;
+create temp table n117 as select
+  connection_agreements(test.id('cX1')) seen,
+  test.affected($$update standing_agreements set state = 'signed', signed_at = now() where id = test.id('saX')$$) changed,
+  test.throws($$update terms_sets set rate_cents = 1 where id = (select terms_set_id from standing_agreements where id = test.id('saX'))$$) set_fixed,
+  test.throws($$insert into terms_proposals (standing_agreement_id, terms_set_id, side, proposed_by) values (test.id('saX'), (select terms_set_id from standing_agreements where id = test.id('saX')), 'worker', test.id('Z3'))$$) no_insert,
+  test.throws($$select propose_standing_terms(test.id('Z3'), test.id('cX1'), null, 'X', current_date, '{}')$$) no_call;
+reset role;
+select test.as('L');
+set role authenticated;
+create temp table n117b as select connection_agreements(test.id('cX1')) lead_sees, connection_agreements(test.id('cA1')) lead_own;
+reset role;
+select test.ok('N117 beide kanten lezen de afspraak; niemand schrijft er rechtstreeks in, en een set verandert nooit',
+  (select jsonb_array_length(seen) = 1 and seen -> 0 ->> 'state' = 'awaiting_signature' and (seen -> 0 ->> 'proposals')::int = 2
+          and (seen -> 0 -> 'terms' ->> 'rate_cents')::int = 5000 and seen -> 0 -> 'proposal' = 'null'::jsonb
+          and changed = 0 and set_fixed and no_insert and no_call from n117)
+  and (select lead_sees = '[]'::jsonb and lead_own = '[]'::jsonb from n117b)
+  and (select state = 'awaiting_signature' from standing_agreements where id = test.id('saX')));
+
+create temp table n118 as select
+  (select jsonb_build_object('code', code, 'proposal', proposal_id, 'agreement', agreement_id)
+     from propose_standing_terms(test.id('Z3'), test.id('cX1'), null, 'Leiding', current_date + 14, '{"rate_cents":6000,"rate_unit":"day","hours_per_day":10}')) second_one;
+create temp table n118b as select
+  (select code from respond_standing_terms(test.id('Y'), (select (second_one ->> 'proposal')::uuid from n118), 'decline')) declined,
+  (select jsonb_build_object('code', code, 'to', recipients) from end_standing_agreement(test.id('Z3'), test.id('saX'))) ended;
+create temp table n118c as select (select code from end_standing_agreement(test.id('Y'), test.id('saX'))) again;
+select test.ok('N118 afwijzen stopt een voorstel; beeindigen geldt voor beide kanten en meldt het de ander',
+  (select second_one ->> 'code' = 'ok' from n118)
+  and (select declined = 'ok' and ended ->> 'code' = 'ok' and ended -> 'to' = '["y@test.nl"]'::jsonb from n118b)
+  and (select again = 'conflict' from n118c)
+  and (select state = 'ended' and ended_reason = 'declined' from standing_agreements where id = (select (second_one ->> 'agreement')::uuid from n118))
+  and (select state = 'ended' and ended_reason = 'ended' from standing_agreements where id = test.id('saX'))
+  and exists (select 1 from notifications where kind = 'terms_declined' and profile_id = test.id('Z3'))
+  and exists (select 1 from notifications where kind = 'standing_ended' and profile_id = test.id('Y') and subject_id = test.id('saX'))
+  and (select agreement_state = 'none' and agreements = 0 from connection_agreement_states(test.id('Yorg')) where connection_id = test.id('cX1')) is not false);
+
+create temp table n119 as select * from create_connection_invite(test.id('Y'), test.id('Yorg'), 'hiring_org', 'nieuw-t1@test.nl', 'Nieuw', 'intro-t1');
+create temp table n119b as select
+  (select code from propose_standing_terms(test.id('Y'), (select connection_id from n119), null, 'Licht', current_date + 3, '{"rate_cents":4000,"rate_unit":"hour"}')) at_invite,
+  (select code from propose_standing_terms(test.id('Y'), (select connection_id from n119), null, 'Nog een', current_date + 3, '{"rate_cents":4000,"rate_unit":"hour"}')) second_one;
+select test.ok('N119 bij de uitnodiging gaat een afspraak mee, een keer, en D5 toont hem met het token',
+  (select at_invite = 'ok' and second_one = 'not_allowed' from n119b)
+  and (select (intro_terms('intro-t1') -> 'terms' ->> 'rate_cents')::int = 4000 and intro_terms('intro-t1') ->> 'name' = 'Licht')
+  and intro_terms('intro-h2') is null);
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

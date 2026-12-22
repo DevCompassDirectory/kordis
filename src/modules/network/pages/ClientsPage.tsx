@@ -1,6 +1,6 @@
 // F9 Opdrachtgevers: the companies a zzp'er works for (ARCHITECTUUR 3.64). An invitation from a company
 // is accepted here; the zzp'er invites a company himself, during the pilot one that works with Kordis.
-// The terms that go along come with 2.5.
+// The terms that go along are chosen in InviteDialog (2.5, ARCHITECTUUR 3.66).
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useActiveParty } from "~/core/auth/activeParty";
@@ -10,7 +10,9 @@ import { useText } from "~/core/i18n/useText";
 import { PageShell } from "~/core/layout";
 import { href } from "~/core/routing/paths";
 import { Disclosure, EmptyState, ErrorState, List, ListRow, Skeleton } from "~/core/ui";
+import { fetchAgreementStates } from "~/modules/network/agreements";
 import { InviteDialog } from "~/modules/network/components/InviteDialog";
+import { agreementLine } from "~/modules/network/components/NetworkRow";
 import { PendingInvites } from "~/modules/network/components/PendingInvites";
 import { fetchClients } from "~/modules/network/network";
 
@@ -19,6 +21,7 @@ export default function ClientsPage() {
   const party = useActiveParty();
   const orgId = party.status === "ready" ? party.party.orgId : null;
   const clients = useQuery({ queryKey: ["clients", orgId], queryFn: () => fetchClients(orgId!), enabled: orgId !== null });
+  const agreements = useQuery({ queryKey: ["agreementStates", orgId], queryFn: () => fetchAgreementStates(orgId!), enabled: orgId !== null });
   const [inviting, setInviting] = useState(false);
   const rows = clients.data ?? [];
   const active = rows.filter((r) => r.state === "active").sort((a, b) => (a.orgName ?? "").localeCompare(b.orgName ?? "", "nl"));
@@ -44,7 +47,7 @@ export default function ClientsPage() {
             {active.length === 0 ? (
               <EmptyState title={text("clients.empty.title")} body={text("clients.empty.body")} />
             ) : (
-              <List columns={["minmax(0,1fr)", "auto", "auto", "auto"]}>
+              <List columns={["minmax(0,1fr)", "auto", "auto", "auto", "auto"]}>
                 {active.map((row) => (
                   <ListRow
                     key={row.id}
@@ -53,6 +56,7 @@ export default function ClientsPage() {
                     primary={<span data-client={row.id}>{row.orgName}</span>}
                     secondary={[
                       [row.city, row.acceptedAt ? text("clients.row.since", { date: formatMomentDate(row.acceptedAt) }) : ""].filter(Boolean).join(" · "),
+                      agreements.data?.get(row.id) ? agreementLine(agreements.data.get(row.id)!, text) : "",
                       text("clients.row.jobs", { count: row.jobs }),
                       text(row.sharesPassport ? "clients.row.shares" : "clients.row.noShare"),
                     ]}

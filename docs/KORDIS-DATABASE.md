@@ -1643,6 +1643,9 @@ $$;
 
 Een lege lijst betekent dat de snelle route kan. Geen antwoord betekent dat de aanroeper deze boeking niet beheert. De termijn is zes maanden, besloten op 19-12, en staat in de instellingen (3.7). De functie leest hem daar. Wie net heeft kennisgemaakt en nog geen klus deed, telt vanaf de dag dat de vaste afspraak is getekend. De twee functies over certificaten staan in 6.1.
 
+
+**De functies van de vaste afspraak (migratie 0042, ARCHITECTUUR 3.66).** Alles met de service role en `p_actor`, aangeroepen door de edge functions. `propose_standing_terms` maakt een nieuwe afspraak (ook bij de uitnodiging, een keer, en als vervanging met `supersedes_id`) of een tegenvoorstel op het open voorstel van de andere kant; elke keer een nieuwe rij in `terms_sets` via `insert_agreement_terms`, die een vaste prijs weigert. `respond_standing_terms` geeft akkoord (de afspraak naar `awaiting_signature`) of wijst af (de afspraak naar `ended`, `ended_reason = 'declined'`). `end_standing_agreement` beeindigt voor nieuwe klussen en trekt open voorstellen in. Lezen voor wie ingelogd is: `connection_agreements` (per afspraak wat op tafel ligt en het open voorstel met de set ervoor; een projectleider krijgt niets) en `connection_agreement_states` voor de lijsten. `intro_terms` geeft D5 het eerste voorstel bij een token. Meldingen: `terms_proposed`, `terms_agreed`, `terms_declined`, `standing_ended`.
+
 ### 5.10 De uitvraag
 
 Het bedrijf stuurt mensen uit zijn netwerk een lijst met projecten, rollen en dagen. De zzp'er zegt per project of hij kan. Daarna wijst het bedrijf toe (FLOWS KE-23).
@@ -2503,7 +2506,7 @@ Wie de status zet:
 
 | Moment | Functie | Zet |
 |---|---|---|
-| Vaste afspraak ter ondertekening | `request-agreement-signature` | het document met `agreement_state = 'awaiting_signature'`, de afspraak op `awaiting_signature` |
+| Vaste afspraak ter ondertekening (met 2.12) | `request-agreement-signature` | het document met `agreement_state = 'awaiting_signature'`, de afspraak op `awaiting_signature` |
 | Dossier vastgelegd | `lock-dossier` | de bevestiging met `awaiting_signature`, en de eerste handtekening |
 | Ander document ter ondertekening | `request-signature` | `awaiting_signature` op het document |
 | Laatste handtekening gezet | `submit-signature` | `signed` op het document, en bij een vaste afspraak `signed` op de afspraak |

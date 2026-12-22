@@ -1,7 +1,8 @@
 // D5 Kennismaken, /kennismaking/:token (D00, D5, ARCHITECTUUR 3.64). Two directions on one route: a
 // company invites a zzp'er, or a zzp'er invites a company. Accepting needs an account: the zzp'er one of
 // his own business, the company an owner or planner. Declining works with the link alone. The terms that
-// go along come with 2.5. The page reads nothing itself: everything comes from the two functions.
+// go along are shown here, and may be accepted with the relation in one go (ARCHITECTUUR 3.66). The page
+// reads nothing itself: everything comes from the two functions.
 import "~/core/i18n/network";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
@@ -12,9 +13,11 @@ import { signOut, useSession } from "~/core/auth/session";
 import { formatMomentDate } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { LinkPageFrame } from "~/core/layout";
+import { TermsSummary } from "~/core/patterns";
 import { LinkPage, type LinkPageState, linkTextLink, ValidUntil } from "~/core/patterns/link";
 import { href } from "~/core/routing/paths";
 import { Button, Field, InlineNotice, Select } from "~/core/ui";
+import { introTerms } from "~/modules/network/agreements";
 import { acceptConnection, declineConnection, type IntroViewData, viewIntro } from "~/modules/network/network";
 
 export function meta() {
@@ -77,26 +80,27 @@ function Intro({ token, intro, signedIn }: { token: string; intro: Open; signedI
   const text = useText();
   const navigate = useNavigate();
   const [org, setOrg] = useState<string | null>(intro.orgs[0]?.id ?? null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<"accept" | "agree" | "decline" | null>(null);
   const [failed, setFailed] = useState(false);
   const [declined, setDeclined] = useState(false);
   // A company invites a zzp'er: the zzp'er reads it. A zzp'er invites a company: the company reads it.
   const toWorker = intro.side === "hiring_org";
+  const offer = introTerms(intro.terms);
 
-  async function accept() {
+  async function accept(agree: boolean) {
     setFailed(false);
-    setBusy(true);
-    const result = await acceptConnection({ token, ...(org ? { orgId: org } : {}) });
-    setBusy(false);
+    setBusy(agree ? "agree" : "accept");
+    const result = await acceptConnection({ token, ...(org ? { orgId: org } : {}), ...(agree && offer ? { agreeProposalId: offer.proposalId } : {}) });
+    setBusy(null);
     if (!result.ok) return setFailed(true);
     if (org) writeRemembered(org);
     void navigate(toWorker ? href("client", { id: result.data.connectionId }) : href("networkPerson", { id: result.data.connectionId }), { replace: true });
   }
 
   async function decline() {
-    setBusy(true);
+    setBusy("decline");
     const result = await declineConnection({ token });
-    setBusy(false);
+    setBusy(null);
     if (result.ok) setDeclined(true);
     else setFailed(true);
   }
@@ -123,7 +127,7 @@ function Intro({ token, intro, signedIn }: { token: string; intro: Open; signedI
   }
 
   const declineButton = (
-    <button type="button" onClick={() => void decline()} disabled={busy} className={`${linkTextLink} cursor-pointer border-0 bg-transparent p-0`}>
+    <button type="button" onClick={() => void decline()} disabled={busy !== null} className={`${linkTextLink} cursor-pointer border-0 bg-transparent p-0`}>
       {text(toWorker ? "intro.decline.worker" : "intro.decline.company")}
     </button>
   );
@@ -173,9 +177,21 @@ function Intro({ token, intro, signedIn }: { token: string; intro: Open; signedI
             <Select name="org" value={org} onChange={setOrg} options={intro.orgs.map((o) => ({ value: o.id, label: o.name }))} />
           </Field>
         )}
-        <Button variant="primary" block loading={busy} onClick={() => void accept()}>
-          {text("intro.accept")}
-        </Button>
+        {offer ? (
+          <>
+            <Button variant="primary" block loading={busy === "agree"} disabled={busy !== null} onClick={() => void accept(true)}>
+              {text("intro.acceptWithTerms")}
+            </Button>
+            <Button block loading={busy === "accept"} disabled={busy !== null} onClick={() => void accept(false)}>
+              {text("intro.accept")}
+            </Button>
+            <p className="m-0 text-[14px] leading-[21px] text-text-secondary">{text("intro.acceptNote")}</p>
+          </>
+        ) : (
+          <Button variant="primary" block loading={busy === "accept"} onClick={() => void accept(false)}>
+            {text("intro.accept")}
+          </Button>
+        )}
       </>
     );
   }
@@ -183,7 +199,9 @@ function Intro({ token, intro, signedIn }: { token: string; intro: Open; signedI
   return (
     <div data-intro={toWorker ? "worker" : "company"} className="flex flex-col gap-5">
       <h1 className="m-0 text-[26px] leading-[1.25] font-semibold tracking-[-0.01em] text-balance">
-        {toWorker ? text("intro.worker.title", { orgName: intro.orgName }) : text("intro.company.titlePlain", { name: intro.inviterName })}
+        {toWorker
+          ? text("intro.worker.title", { orgName: intro.orgName })
+          : text(offer ? "intro.company.title" : "intro.company.titlePlain", { name: intro.inviterName })}
       </h1>
       <div className="flex flex-col gap-2 text-[16px] leading-[26px]">
         {toWorker ? (
@@ -195,11 +213,20 @@ function Intro({ token, intro, signedIn }: { token: string; intro: Open; signedI
         ) : (
           <>
             <p className="m-0">{text("intro.company.by", { name: intro.inviterName, orgName: intro.orgName })}</p>
-            <p className="m-0">{text("intro.company.meansPlain", { name: intro.inviterName })}</p>
+            <p className="m-0">{offer ? text("intro.company.means") : text("intro.company.meansPlain", { name: intro.inviterName })}</p>
             <p className="m-0 text-text-secondary">{text("intro.company.what")}</p>
           </>
         )}
       </div>
+      {offer && (
+        <section data-intro-terms className="flex flex-col gap-3 rounded-[10px] border border-border-subtle p-4">
+          <div>
+            <h2 className="m-0 text-[17px] leading-6 font-medium">{toWorker ? text("intro.worker.terms") : offer.name}</h2>
+            {toWorker && <p className="m-0 text-[14px] text-text-muted">{offer.name}</p>}
+          </div>
+          <TermsSummary terms={offer.terms} />
+        </section>
+      )}
       <ValidUntil date={formatMomentDate(intro.expiresAt)} />
       {failed && (
         <div role="alert">

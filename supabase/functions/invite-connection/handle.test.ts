@@ -32,6 +32,40 @@ function setup(options: { user?: boolean; code?: string; target?: boolean } = {}
 const post = (body: unknown) =>
   new Request("https://f/invite-connection", { method: "POST", headers: { origin: ORIGIN, authorization: "Bearer jwt" }, body: JSON.stringify(body) });
 
+describe("invite-connection met een afspraak", () => {
+  it("het bedrijf stuurt de afspraak mee: eerst het voorstel, dan de mail", async () => {
+    const { deps, mails } = setup();
+    const proposed: unknown[] = [];
+    deps.propose = async (actor, connectionId, terms) => {
+      proposed.push({ actor, connectionId, terms });
+      return { code: "ok" };
+    };
+    const terms = { name: "Bouwer", effectiveFrom: "2027-01-05", terms: { rate_cents: 4500, rate_unit: "hour" } };
+    const response = await handle(post({ orgId: ORG, side: "hiring_org", email: "sven@rigging.nl", terms }), deps);
+    expect(response.status).toBe(200);
+    expect(proposed).toEqual([{ actor: "planner-1", connectionId: CONNECTION, terms }]);
+    expect(mails[0]!.subject).toBe("Podium Noord wil met je kennismaken in Kordis");
+  });
+
+  it("de zzp'er stuurt zijn voorwaarden mee: het bedrijf krijgt de mail met zijn voorwaarden", async () => {
+    const { deps, mails } = setup();
+    deps.propose = async () => ({ code: "ok" });
+    await handle(post({ orgId: ORG, side: "worker", email: "petra@podium.nl", terms: { ownTermsId: CONNECTION } }), deps);
+    expect(mails[0]!.subject).toBe("Petra Jansen stuurt je zijn voorwaarden");
+    expect(mails[0]!.text).toContain(`${ORIGIN}/kennismaking/token-voor-sven-0123456789abcdef`);
+  });
+
+  it("geweigerde voorwaarden: geen mail, en het bedrijf stuurt geen eigen voorwaarden van een zzp'er", async () => {
+    const { deps, mails } = setup();
+    deps.propose = async () => ({ code: "invalid" });
+    const bad = await handle(post({ orgId: ORG, side: "hiring_org", email: "s@r.nl", terms: { name: "X", effectiveFrom: "2020-01-01", terms: {} } }), deps);
+    expect((await bad.json()).error).toMatchObject({ code: "invalid_input", field: "terms" });
+    const wrong = await handle(post({ orgId: ORG, side: "hiring_org", email: "s@r.nl", terms: { ownTermsId: CONNECTION } }), deps);
+    expect((await wrong.json()).error).toMatchObject({ code: "invalid_input", field: "terms" });
+    expect(mails).toHaveLength(0);
+  });
+});
+
 describe("invite-connection", () => {
   it("zonder sessie is er niets", async () => {
     const { deps, calls } = setup({ user: false });

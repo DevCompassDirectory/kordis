@@ -6,6 +6,7 @@
 import { z } from "zod";
 import { corsHeaders, fail, ok, readObject, siteOrigin } from "../_shared/http.ts";
 import { introFromWorkerMail, introToWorkerMail } from "../_shared/mail/introMails.ts";
+import { introToCompanyMail } from "../_shared/mail/termsMails.ts";
 import type { SendMail } from "../_shared/mail/send.ts";
 import { type RateLimitHit, limit } from "../_shared/rateLimit.ts";
 import type { GetUser } from "../_shared/session.ts";
@@ -39,7 +40,14 @@ export interface Target {
   name: string | null;
 }
 
+/** The terms that go with an invitation (E10 4, F9 4, ARCHITECTUUR 3.66): the company the agreement as
+ * discussed, the zzp'er one of his own sets. They become the first proposal of a standing agreement. */
+export type InviteTerms =
+  | { name: string; effectiveFrom: string; terms: Record<string, string | number | boolean | null> }
+  | { ownTermsId: string };
+
 export interface Deps {
+  propose?: (actor: string, connectionId: string, terms: InviteTerms) => Promise<{ code: string }>;
   getUser: GetUser;
   hit: RateLimitHit;
   create: (args: CreateArgs) => Promise<Created>;
@@ -56,6 +64,16 @@ const schema = z.union([
     side: z.enum(["hiring_org", "worker"]),
     email: z.string().trim().toLowerCase().email().max(254),
     name: z.string().trim().max(120).optional(),
+    terms: z
+      .union([
+        z.object({
+          name: z.string().trim().min(1).max(80),
+          effectiveFrom: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+          terms: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()])),
+        }),
+        z.object({ ownTermsId: z.string().uuid() }),
+      ])
+      .optional(),
   }),
   z.object({ connectionId: z.string().uuid() }),
 ]);
@@ -89,6 +107,10 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
 
   try {
     let input: Omit<CreateArgs, "actor" | "tokenHash">;
+    const terms = "connectionId" in parsed.data ? undefined : parsed.data.terms;
+    if (terms && ("ownTermsId" in terms) !== ((parsed.data as { side: Side }).side === "worker")) {
+      return fail({ code: "invalid_input", field: "terms" }, headers);
+    }
     if ("connectionId" in parsed.data) {
       const target = await deps.target(user.id, parsed.data.connectionId);
       if (!target) return fail({ code: "not_found" }, headers);
@@ -114,11 +136,21 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
         return fail({ code: "unavailable" }, headers);
     }
 
+    // The terms first: when the database refuses them, no mail goes out. Sending again renews the link.
+    if (terms && created.connection_id) {
+      if (!deps.propose) return fail({ code: "unavailable" }, headers);
+      const proposed = await deps.propose(user.id, created.connection_id, terms);
+      if (proposed.code === "invalid") return fail({ code: "invalid_input", field: "terms" }, headers);
+      if (proposed.code !== "ok") return fail({ code: proposed.code === "not_found" ? "not_found" : "unavailable" }, headers);
+    }
+
     const site = siteOrigin(origin, deps.origins);
     const mail =
       input.side === "hiring_org"
         ? introToWorkerMail(site, input.email, token, created.inviter_name ?? "", created.org_name ?? "")
-        : introFromWorkerMail(site, input.email, token, created.inviter_name ?? "", created.org_name ?? "");
+        : terms
+          ? introToCompanyMail(site, input.email, token, created.inviter_name ?? "", created.org_name ?? "")
+          : introFromWorkerMail(site, input.email, token, created.inviter_name ?? "", created.org_name ?? "");
     await deps.send(mail).catch(() => undefined);
     return ok({ connectionId: created.connection_id, email: input.email, expiresAt: created.expires_at }, headers);
   } catch {

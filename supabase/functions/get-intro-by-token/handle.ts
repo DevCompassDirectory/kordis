@@ -22,7 +22,17 @@ export interface IntroView {
   connectionId?: string | null;
 }
 
+/** The first proposal of a standing agreement that came with the invitation (ARCHITECTUUR 3.66). */
+export interface IntroTerms {
+  agreementId: string;
+  proposalId: string;
+  name: string;
+  effectiveFrom: string | null;
+  terms: Record<string, unknown>;
+}
+
 export interface Deps {
+  terms?: (hash: string) => Promise<IntroTerms | null>;
   hit: RateLimitHit;
   getUser: GetUser;
   view: (hash: string, userId: string | null) => Promise<IntroView>;
@@ -40,7 +50,7 @@ const stateOf: Record<string, string> = {
   token_blocked: "blocked",
 };
 
-export function shown(view: IntroView) {
+export function shown(view: IntroView, terms: IntroTerms | null = null) {
   const state = stateOf[view.code] ?? "invalid";
   if (state === "open") {
     return {
@@ -54,6 +64,7 @@ export function shown(view: IntroView) {
       status: view.status ?? "ok",
       orgs: view.orgs ?? [],
       connectionId: view.connectionId ?? null,
+      terms,
     };
   }
   if (state === "used") return { state, side: view.side, usedAt: view.usedAt };
@@ -79,7 +90,11 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
 
   try {
     const user = await deps.getUser(request.headers.get("authorization")).catch(() => null);
-    return ok(shown(await deps.view(await tokenHash(parsed.data.token), user?.id ?? null)), headers);
+    const hash = await tokenHash(parsed.data.token);
+    const view = await deps.view(hash, user?.id ?? null);
+    // The terms only while the link is good: an old link shows nothing of the offer.
+    const terms = view.code === "ok" && deps.terms ? await deps.terms(hash) : null;
+    return ok(shown(view, terms), headers);
   } catch {
     return fail({ code: "unavailable" }, headers);
   }

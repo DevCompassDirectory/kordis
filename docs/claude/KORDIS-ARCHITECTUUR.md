@@ -1137,3 +1137,25 @@ Pascal besloot op 21-12: zzp'ers komen binnen via de bedrijven die hen inhuren, 
 | Teksten | `invite.pilot.2` en `mail.invite.pilot` zeggen niet meer dat het voor iedereen gratis is in de pilot, maar dat het voor een bedrijf niets kost en voor een zzp'er altijd gratis is. `intro.register.note` zegt dat je de uitnodiging met je account meteen aanneemt |
 | Databasetests | N111 tot en met N113 |
 
+### 3.66 De vaste afspraak (22-12)
+
+Pascal gaf op 22-12 akkoord op de negen voorstellen voor 2.5.
+
+| Onderwerp | Keuze |
+|---|---|
+| Tekenen | `request-agreement-signature` schuift naar 2.12, waar het tekenen wordt gebouwd. In 2.5 eindigt akkoord op Wacht op handtekening, met de tekst `agreement.proposal.accepted` en zonder knop. Geen knop wijst naar iets wat er nog niet is |
+| Akkoord | zet de afspraak meteen op `awaiting_signature`, met de set en de datum van het voorstel. Alleen de andere kant dan wie voorstelde antwoordt |
+| Afwijzen | het voorstel wordt `declined`, de afspraak `ended` met `ended_reason = 'declined'`. De ander krijgt een melding `terms_declined`, geen mail. Opnieuw proberen is een nieuwe afspraak |
+| Iets anders voorstellen | begint bij wat op tafel ligt. Het oude voorstel wordt `countered`, er komt een nieuwe set, en de afspraak wijst naar de nieuwste set. Een set verandert nooit |
+| Vervangen | een nieuwe afspraak met `supersedes_id` en een datum van ingang. De oude eindigt pas als de nieuwe getekend is, in 2.12 |
+| De voorwaarden van de zzp'er | hij biedt een van zijn eigen sets aan (`own_terms`). De database maakt er een kopie van, zodat een latere wijziging aan zijn eigen set hier niets verandert |
+| Bij de uitnodiging | het bedrijf stuurt de afspraak zoals besproken mee, de zzp'er een van zijn sets. Het wordt het eerste voorstel, een keer per relatie. D5 toont het (`intro_terms`, alleen zolang de link goed is) met Accepteren en akkoord met deze afspraak, naast Accepteren. Stuurt een zzp'er voorwaarden mee, dan krijgt het bedrijf `mail.intro.toCompany`. Weigert de database de voorwaarden, dan gaat er geen mail; opnieuw versturen vernieuwt de link |
+| Wie wat mag | eigenaar of planner van het bedrijf, de eigenaar van de onderneming van de zzp'er (`connection_side_of`). Een projectleider ziet geen afspraak: `connection_agreements` geeft hem een lege lijst, en E12 toont het blok niet |
+| Kordis vult niets in | het formulier begint leeg, ook bij de eerste afspraak. Geen voorstel voor een prijs |
+| Een afspraak heeft een prijs per uur of per dag | een vaste prijs hoort bij een klus. `insert_agreement_terms` weigert `fixed` |
+| Mail | voorstel: `mail.terms.proposed`, akkoord: `mail.terms.agreed`, beeindigen: `mail.terms.ended`, naar iedereen aan de andere kant. De knop opent de relatie aan zijn kant: E12 voor het bedrijf, F9 voor de zzp'er. Geen prijs in een mail |
+| Lijsten | E10 en F9 tonen de stand (geen, in gesprek, wacht op handtekening, getekend), met meer afspraken het aantal (`connection_agreement_states`). Geen prijs in de lijst |
+| De functies | `propose-terms`, `respond-to-terms` en `end-standing-agreement`, met sessie, delen `_shared/agreement.ts`. Niet mogen en niet bestaan geven hetzelfde antwoord; een voorstel dat intussen veranderde geeft `conflict` met reden `turn` |
+| De module | `modules/network/agreements.ts` en `components/agreements/`. De eigen voorwaarden komen via `modules/passport` (index) |
+| Databasetests | N114 tot en met N119. De tegenproef geeft nog steeds 23 fouten |
+

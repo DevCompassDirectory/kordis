@@ -199,6 +199,26 @@
       "subject": "{name} heeft de relatie beeindigd",
       "body": "Jullie staan niet meer in elkaars netwerk. Wat is vastgelegd, blijft te lezen.",
       "button": ""
+    },
+    "terms.proposed": {
+      "subject": "{name} doet een voorstel voor een vaste afspraak",
+      "body": "Er ligt een voorstel voor je klaar. Je ziet wat er anders is dan het vorige.",
+      "button": "Voorstel bekijken"
+    },
+    "terms.agreed": {
+      "subject": "Jullie afspraak kan worden getekend",
+      "body": "{name} en jij hebben hetzelfde staan.",
+      "button": "Naar de afspraak"
+    },
+    "terms.signed": {
+      "subject": "Jullie vaste afspraak is getekend",
+      "body": "{name} en jij hebben allebei getekend. De afspraak staat klaar bij elke volgende klus.",
+      "button": "Afspraak bekijken"
+    },
+    "terms.ended": {
+      "subject": "{name} heeft een vaste afspraak beeindigd",
+      "body": "De afspraak geldt niet meer voor nieuwe klussen. Lopende klussen houden hun afspraak.",
+      "button": "Naar {name}"
     }
   },
   "shared": {

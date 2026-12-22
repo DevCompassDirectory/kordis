@@ -4,7 +4,7 @@ import { createDb, rateLimitHit } from "../_shared/db.ts";
 import { allowedOrigins } from "../_shared/http.ts";
 import { brevoSender, loggedSender } from "../_shared/mail/send.ts";
 import { sessionUser } from "../_shared/session.ts";
-import { type Accepted, type Declined, handle } from "./handle.ts";
+import { type Accepted, type Agreed, type Declined, handle } from "./handle.ts";
 
 const url = Deno.env.get("SUPABASE_URL") ?? "";
 const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -22,6 +22,9 @@ Deno.serve((request) =>
         p_connection: connectionId,
         p_org: orgId,
       })) ?? { code: "unavailable", connection_id: null, side: null, sender_email: null, accepter_name: null },
+    agree: async (userId, proposalId) =>
+      first(await db.rpc<Agreed | Agreed[]>("respond_standing_terms", { p_actor: userId, p_proposal: proposalId, p_action: "accept" })) ??
+      { code: "unavailable", responder_name: null, recipients: null },
     decline: ({ hash, connectionId, userId }) =>
       db.rpc<Declined>("decline_connection", { p_token_hash: hash, p_connection: connectionId, p_user: userId }),
     send: loggedSender(brevoSender(Deno.env.get("MAIL_API_KEY"), Deno.env.get("MAIL_FROM")), db),

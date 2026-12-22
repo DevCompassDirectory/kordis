@@ -285,6 +285,8 @@ export interface InviteInput {
   side: Side;
   email: string;
   name?: string;
+  /** The first proposal of a standing agreement (ARCHITECTUUR 3.66). */
+  terms?: { name: string; effectiveFrom: string; terms: Record<string, unknown> } | { ownTermsId: string };
 }
 
 export async function inviteConnection(input: InviteInput): Promise<FunctionResult<{ connectionId: string; email: string }>> {
@@ -325,6 +327,8 @@ export type IntroViewData =
       status: IntroStatus;
       orgs: Array<{ id: string; name: string }>;
       connectionId: string | null;
+      /** The first proposal of a standing agreement, when terms came along (ARCHITECTUUR 3.66). */
+      terms?: unknown;
     }
   | { state: "used"; side: Side; usedAt: string }
   | { state: "expired" | "revoked"; side: Side; inviterName?: string | null }
@@ -340,9 +344,11 @@ export interface AcceptInput {
   token?: string;
   connectionId?: string;
   orgId?: string;
+  /** Accepteren en akkoord met deze afspraak (D5). */
+  agreeProposalId?: string;
 }
 
-export async function acceptConnection(input: AcceptInput): Promise<FunctionResult<{ connectionId: string; side: Side }>> {
+export async function acceptConnection(input: AcceptInput): Promise<FunctionResult<{ connectionId: string; side: Side; agreed?: boolean }>> {
   return callWithSession("accept-connection", { action: "accept", ...input });
 }
 

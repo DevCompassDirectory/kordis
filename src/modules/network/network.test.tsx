@@ -57,7 +57,16 @@ function functions(answer: (name: string, body: Record<string, unknown>) => unkn
   return calls;
 }
 
-function open(path: string, { role = "planner", kind = "company" as "company" | "sole_trader", rpc = {} as Record<string, unknown>, user = { id: "u1", email: "petra@podium.nl" } as { id: string; email: string } | null } = {}) {
+function open(
+  path: string,
+  {
+    role = "planner",
+    kind = "company" as "company" | "sole_trader",
+    rpc = {} as Record<string, unknown>,
+    user = { id: "u1", email: "petra@podium.nl" } as { id: string; email: string } | null,
+    tables = {} as Record<string, unknown[]>,
+  } = {},
+) {
   const fake = fakeSupabase({
     user,
     tables: {
@@ -65,6 +74,7 @@ function open(path: string, { role = "planner", kind = "company" as "company" | 
       organizations: [{ id: "a", free_dossiers_used: 0 }],
       org_entitlements: [{ org_id: "a", module_key: "core", is_active: true, source: "pilot", valid_until: "2099-12-31" }],
       connection_groups: [{ id: "g1", org_id: "a", name: "Riggers" }],
+      ...tables,
     },
     rpc: { admin_step: "none", network_overview: [sven, anna, sent, received, gone], ...rpc },
   });
@@ -310,5 +320,141 @@ describe("Kennismaken (D5)", () => {
     functions(() => ({ ok: true, data: { state: "used", side: "hiring_org", usedAt: "2026-12-20T10:00:00Z" } }));
     open(`/kennismaking/${TOKEN}`, { user: null });
     await waitFor(() => expect(document.body.textContent).toMatch(/de kennismaking geaccepteerd/));
+  });
+});
+
+// ------------------------------------------------------------------ 2.5 de vaste afspraak
+const termsRow = (extra: Record<string, unknown> = {}) => ({
+  rate_cents: 4500,
+  rate_unit: "hour",
+  hours_per_day: null,
+  surcharge_night_pct: null,
+  surcharge_night_cents: null,
+  surcharge_night_unit: null,
+  surcharge_weekend_pct: null,
+  surcharge_weekend_cents: null,
+  surcharge_weekend_unit: null,
+  surcharge_holiday_pct: null,
+  surcharge_holiday_cents: null,
+  surcharge_holiday_unit: null,
+  travel_time_own_minutes: null,
+  travel_time_paid_pct: null,
+  travel_cost_kind: "none",
+  travel_cost_cents_per_km: null,
+  lodging: "none",
+  meal_breakfast: false,
+  meal_lunch: false,
+  meal_dinner: false,
+  cancellation: null,
+  payment_term_days: 30,
+  note: null,
+  ...extra,
+});
+
+const agreementRow = (extra: Record<string, unknown> = {}) => ({
+  id: "sa1",
+  name: "Bouwer",
+  state: "proposed",
+  effective_from: "2027-02-01",
+  signed_at: null,
+  ended_at: null,
+  ended_reason: null,
+  supersedes_name: null,
+  created_at: "2026-12-20T10:00:00Z",
+  terms: termsRow({ rate_cents: 5000 }),
+  proposal: {
+    id: "sp2",
+    side: "worker",
+    proposed_by: "Sven de Vries",
+    proposed_at: "2026-12-21T10:00:00Z",
+    note: "Iets hoger, door de vroege start.",
+    mine: true,
+    terms: termsRow({ rate_cents: 5000 }),
+    before: termsRow(),
+  },
+  proposals: 2,
+  ...extra,
+});
+
+describe("De vaste afspraak (2.5)", () => {
+  it("E12: een tegenvoorstel toont alleen wat anders is, en akkoord loopt via respond-to-terms", async () => {
+    const calls = functions(() => ({ ok: true, data: { agreementId: "sa1" } }));
+    const { user } = open("/netwerk/c1", { rpc: { network_person: detail(), connection_agreements: [agreementRow()] } });
+    const changes = await screen.findByText("Wat er anders is");
+    const block = changes.closest("[data-terms-changes]") as HTMLElement;
+    expect(within(block).getAllByRole("row")).toHaveLength(2);
+    expect(within(block).getByText(/45,00/)).toBeTruthy();
+    expect(within(block).getByText(/50,00/)).toBeTruthy();
+    expect(within(block).queryByText(/30 dagen/)).toBeNull();
+    expect(screen.getByText("Iets hoger, door de vroege start.")).toBeTruthy();
+    expect(screen.getByText(/Het ligt bij jou sinds/)).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Akkoord" }));
+    await waitFor(() => expect(calls.at(-1)).toEqual({ name: "respond-to-terms", body: { proposalId: "sp2", action: "accept" } }));
+  });
+
+  it("E12: het bedrijf vult de afspraak in zoals besproken, Kordis vult niets voor", async () => {
+    const calls = functions(() => ({ ok: true, data: { agreementId: "sa9", proposalId: "sp9" } }));
+    const { user } = open("/netwerk/c1", { rpc: { network_person: detail(), connection_agreements: [] } });
+    expect(await screen.findByText("Nog geen vaste afspraak")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Afspraak invullen" }));
+    const form = document.querySelector("[data-form='agreement']") as HTMLElement;
+    expect((within(form).getByRole("textbox", { name: /Naam van de afspraak/ }) as HTMLInputElement).value).toBe("");
+    await user.click(within(form).getByRole("button", { name: "Voorstel versturen" }));
+    expect(await within(form).findByText("Geef de afspraak een naam.")).toBeTruthy();
+    expect(calls).toHaveLength(0);
+  });
+
+  it("E12: een projectleider ziet geen afspraken", async () => {
+    open("/netwerk/c1", { role: "project_lead", rpc: { network_person: detail(), connection_agreements: [agreementRow()] } });
+    await screen.findByText("Sven de Vries");
+    expect(screen.queryByText("Vaste afspraken")).toBeNull();
+  });
+
+  it("E10: de lijst zegt hoe het met de afspraak staat, zonder prijs", async () => {
+    open("/netwerk", { rpc: { connection_agreement_states: [{ connection_id: "c1", agreement_state: "proposed", agreements: 1 }] } });
+    const row = await screen.findByText("Sven de Vries");
+    expect(within(row.closest("a") as HTMLElement).getByText(/In gesprek/)).toBeTruthy();
+  });
+
+  it("F9: de zzp'er biedt een van zijn eigen voorwaarden aan, als kopie", async () => {
+    const calls = functions(() => ({ ok: true, data: { agreementId: "sa9", proposalId: "sp9" } }));
+    const { user } = open("/opdrachtgever/k1", {
+      kind: "sole_trader",
+      role: "owner",
+      rpc: {
+        client_detail: { ...company("k1", "Podium Noord"), contact_name: "Petra Jansen", contact_email: "petra@podium.nl", ended_by: null, jobs_count: 0, jobs: [] },
+        connection_agreements: [],
+      },
+      tables: { own_terms: [{ id: "o1", org_id: "a", name: "Standaard", archived_at: null, updated_at: "2026-12-01T10:00:00Z", created_at: "2026-12-01T10:00:00Z", terms_sets: termsRow() }] },
+    });
+    await user.click(await screen.findByRole("button", { name: "Mijn voorwaarden aanbieden" }));
+    await user.selectOptions(await screen.findByLabelText("Welke voorwaarden bied je Podium Noord aan?"), "Standaard");
+    await user.click(screen.getByRole("button", { name: "Voorstel versturen" }));
+    expect(await screen.findByText("Je voorstel is verstuurd naar Podium Noord.")).toBeTruthy();
+    expect(calls.at(-1)).toMatchObject({ name: "propose-terms", body: { connectionId: "k1", ownTermsId: "o1", name: "Standaard" } });
+    expect(calls.at(-1)!.body.terms).toBeUndefined();
+  });
+
+  it("D5: met de afspraak erbij kan accepteren en akkoord in een keer", async () => {
+    const offer = { agreementId: "sa1", proposalId: "sp1", name: "Bouwer", effectiveFrom: "2027-02-01", terms: termsRow() };
+    const calls = functions((name) =>
+      name === "get-intro-by-token"
+        ? openIntro({ hasAccount: true, orgs: [{ id: "a", name: "Sven Rigging" }], terms: offer })
+        : { ok: true, data: { connectionId: "k1", side: "hiring_org", agreed: true } },
+    );
+    const { user } = open(`/kennismaking/${TOKEN}`, { user: { id: "u1", email: "sven@rigging.nl" } });
+    expect(await screen.findByText("De afspraak zoals jullie hem hebben besproken")).toBeTruthy();
+    expect(screen.getByText("Accepteren koppelt jullie alleen. Akkoord gaan met de afspraak is een aparte stap, zodat je eerst iets kunt aanpassen.")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Accepteren en akkoord met deze afspraak" }));
+    expect(await screen.findByText("relatie geopend")).toBeTruthy();
+    expect(calls.at(-1)).toEqual({ name: "accept-connection", body: { action: "accept", token: TOKEN, orgId: "a", agreeProposalId: "sp1" } });
+  });
+
+  it("D5: de voorwaarden van een zzp'er zijn zijn aanbod en nog geen afspraak", async () => {
+    const offer = { agreementId: "sa1", proposalId: "sp1", name: "Licht", effectiveFrom: "2027-02-01", terms: termsRow() };
+    functions(() => openIntro({ side: "worker", orgName: "Sven Rigging", inviterName: "Sven de Vries", hasAccount: true, orgs: [{ id: "a", name: "Podium Noord" }], terms: offer }));
+    open(`/kennismaking/${TOKEN}`, { user: { id: "u1", email: "petra@podium.nl" } });
+    expect(await screen.findByRole("heading", { name: "Sven de Vries stuurt je zijn voorwaarden" })).toBeTruthy();
+    expect(screen.getByText(/Dit is zijn aanbod en nog geen afspraak/)).toBeTruthy();
   });
 });

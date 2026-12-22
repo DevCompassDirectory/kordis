@@ -1,4 +1,5 @@
 import type adminTexts from "./locales/nl/admin.json";
+import type agreementTexts from "./locales/nl/agreement.json";
 import type appTexts from "./locales/nl/app.json";
 import type authTexts from "./locales/nl/auth.json";
 import type intakeTexts from "./locales/nl/intake.json";
@@ -36,6 +37,7 @@ export const resources = { common, dossier, question, site, status, system, term
  */
 export interface LazyResources {
   admin: typeof adminTexts;
+  agreement: typeof agreementTexts;
   app: typeof appTexts;
   auth: typeof authTexts;
   intake: typeof intakeTexts;

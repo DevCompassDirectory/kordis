@@ -1,15 +1,17 @@
 // F9 4 Opdrachtgever: who the contact is (a name and an address, never a phone number of a planner),
 // whether the zzp'er shares his passport, his jobs there, and ending the relation (ARCHITECTUUR 3.64).
-// The agreements come with 2.5.
+// The standing agreements are in AgreementsBlock (2.5, ARCHITECTUUR 3.66).
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useParams } from "react-router";
+import { useActiveParty } from "~/core/auth/activeParty";
 import { formatMomentDate } from "~/core/i18n/format";
 import "~/core/i18n/network";
 import { useText } from "~/core/i18n/useText";
 import { PageShell } from "~/core/layout";
 import { href } from "~/core/routing/paths";
 import { Card, EmptyState, ErrorState, InlineNotice, Skeleton, Switch, useToast } from "~/core/ui";
+import { AgreementsBlock } from "~/modules/network/components/agreements/AgreementsBlock";
 import { EndConnection } from "~/modules/network/components/EndConnection";
 import { JobList } from "~/modules/network/components/JobList";
 import { fetchClient, setPassportSharing } from "~/modules/network/network";
@@ -18,6 +20,8 @@ export default function ClientPage() {
   const { id } = useParams();
   const text = useText();
   const toast = useToast();
+  const party = useActiveParty();
+  const orgId = party.status === "ready" ? party.party.orgId : null;
   const detail = useQuery({ queryKey: ["client", id], queryFn: () => fetchClient(id!), enabled: Boolean(id) });
   const [saving, setSaving] = useState(false);
   const back = { label: text("clients.title"), href: href("clients") };
@@ -93,6 +97,9 @@ export default function ClientPage() {
                 <p className="m-0 text-[14px] text-text-muted">{text(c.sharesPassport ? "client.sharing.on" : "client.sharing.off", { orgName })}</p>
               </div>
             </Card>
+          )}
+          {c.state !== "invited" && (
+            <AgreementsBlock connectionId={c.id} side="worker" otherName={orgName} workerOrgId={orgId} active={c.state === "active"} />
           )}
           <Card title={text("client.jobs.title", { orgName })}>
             <JobList jobs={c.jobs} empty={text("client.jobs.empty")} linked={false} />

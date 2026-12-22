@@ -4474,6 +4474,15 @@ export type Database = {
       }
       connected_worker: { Args: { target_profile: string }; Returns: boolean }
       connected_worker_org: { Args: { target_org: string }; Returns: boolean }
+      connection_agreement_states: {
+        Args: { p_org: string }
+        Returns: {
+          agreement_state: string
+          agreements: number
+          connection_id: string
+        }[]
+      }
+      connection_agreements: { Args: { p_connection: string }; Returns: Json }
       connection_invite_target: {
         Args: { p_actor: string; p_connection: string }
         Returns: {
@@ -4481,6 +4490,30 @@ export type Database = {
           name: string
           org_id: string
           side: string
+        }[]
+      }
+      connection_side_of: {
+        Args: {
+          c: Omit<
+            Database["public"]["Tables"]["connections"]["Row"],
+            Database["public"]["Tables"]["connections"]["ComputedFields"]
+          >
+          p_actor: string
+        }
+        Returns: string
+      }
+      connection_side_people: {
+        Args: {
+          c: Omit<
+            Database["public"]["Tables"]["connections"]["Row"],
+            Database["public"]["Tables"]["connections"]["ComputedFields"]
+          >
+          p_side: string
+        }
+        Returns: {
+          email: string
+          org_id: string
+          profile_id: string
         }[]
       }
       create_connection_invite: {
@@ -4570,6 +4603,10 @@ export type Database = {
         Args: { target_connection: string }
         Returns: undefined
       }
+      end_standing_agreement: {
+        Args: { p_actor: string; p_agreement: string }
+        Returns: Record<string, unknown>
+      }
       fast_route_blockers: {
         Args: { target_booking: string }
         Returns: string[]
@@ -4615,6 +4652,11 @@ export type Database = {
         Args: { answered_on?: string; target_recipient: string }
         Returns: string
       }
+      insert_agreement_terms: {
+        Args: { p_actor: string; p_org: string; p_terms: Json }
+        Returns: string
+      }
+      intro_terms: { Args: { p_token_hash: string }; Returns: Json }
       intro_token: {
         Args: { p_token_hash: string }
         Returns: Record<string, unknown>
@@ -4871,6 +4913,20 @@ export type Database = {
         }[]
       }
       project_viewer: { Args: { p_org: string }; Returns: string }
+      propose_standing_terms: {
+        Args: {
+          p_actor: string
+          p_agreement: string
+          p_connection: string
+          p_effective_from: string
+          p_name: string
+          p_note?: string
+          p_own_terms?: string
+          p_supersedes?: string
+          p_terms: Json
+        }
+        Returns: Record<string, unknown>
+      }
       purge_expired: { Args: Record<PropertyKey, never>; Returns: Json }
       rate_limit_hit: {
         Args: {
@@ -4941,6 +4997,10 @@ export type Database = {
           target_role: string
         }
         Returns: undefined
+      }
+      respond_standing_terms: {
+        Args: { p_action: string; p_actor: string; p_proposal: string }
+        Returns: Record<string, unknown>
       }
       revoke_connection_invite: {
         Args: { p_connection: string }
@@ -5090,6 +5150,7 @@ export type Database = {
         Returns: number
       }
       terms_set_in_use: { Args: { target: string }; Returns: boolean }
+      terms_values: { Args: { target: string }; Returns: Json }
       transfer_ownership: {
         Args: { new_owner: string; target_org: string }
         Returns: undefined

@@ -6,6 +6,7 @@ import { z } from "zod";
 import { clientIp, corsHeaders, fail, ok, readObject, siteOrigin } from "../_shared/http.ts";
 import { asErrorCode, limitLink, linkTokenPattern } from "../_shared/linkToken.ts";
 import { introAcceptedMail, introDeclinedMail } from "../_shared/mail/introMails.ts";
+import { termsAgreedMail } from "../_shared/mail/termsMails.ts";
 import type { SendMail } from "../_shared/mail/send.ts";
 import type { RateLimitHit } from "../_shared/rateLimit.ts";
 import type { GetUser } from "../_shared/session.ts";
@@ -25,7 +26,15 @@ export interface Declined {
   name?: string | null;
 }
 
+/** Akkoord on the first proposal, right after accepting (D5, Accepteren en akkoord met deze afspraak). */
+export interface Agreed {
+  code: string;
+  responder_name: string | null;
+  recipients: string[] | null;
+}
+
 export interface Deps {
+  agree?: (userId: string, proposalId: string) => Promise<Agreed>;
   hit: RateLimitHit;
   getUser: GetUser;
   accept: (args: { userId: string; hash: string | null; connectionId: string | null; orgId: string | null }) => Promise<Accepted>;
@@ -41,6 +50,7 @@ const schema = z.object({
   token: token.optional(),
   connectionId: z.string().uuid().optional(),
   orgId: z.string().uuid().optional(),
+  agreeProposalId: z.string().uuid().optional(),
 });
 
 export async function handle(request: Request, deps: Deps): Promise<Response> {
@@ -91,7 +101,19 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
     if (result.sender_email) {
       await deps.send(introAcceptedMail(site, result.sender_email, result.accepter_name ?? "", result.side, result.connection_id)).catch(() => undefined);
     }
-    return ok({ connectionId: result.connection_id, side: result.side }, headers);
+    // The relation stands; akkoord on the terms is a second step that may fail on its own (the sender
+    // changed them meanwhile). Then the page of the relation shows what lies open.
+    let agreed = false;
+    if (input.agreeProposalId && deps.agree) {
+      const answer = await deps.agree(user.id, input.agreeProposalId).catch(() => null);
+      agreed = answer?.code === "ok";
+      if (agreed) {
+        for (const to of answer?.recipients ?? []) {
+          await deps.send(termsAgreedMail(site, to, answer?.responder_name ?? "", result.side, result.connection_id)).catch(() => undefined);
+        }
+      }
+    }
+    return ok({ connectionId: result.connection_id, side: result.side, ...(input.agreeProposalId ? { agreed } : {}) }, headers);
   } catch {
     return fail({ code: "unavailable" }, headers);
   }

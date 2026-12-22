@@ -35,4 +35,14 @@ describe("get-intro-by-token", () => {
     expect((await (await handle(post({ token: TOKEN }), setup({ code: "token_invalid" }).deps)).json()).data).toEqual({ state: "invalid" });
     expect((await (await handle(post({ token: "kort" }), setup(open).deps)).json()).error.code).toBe("token_invalid");
   });
+
+  it("de afspraak die meekwam staat erbij zolang de link goed is", async () => {
+    const terms = { agreementId: "a", proposalId: "p", name: "Bouwer", effectiveFrom: "2027-01-05", terms: { rate_cents: 4500, rate_unit: "hour" } };
+    const withTerms = setup(open);
+    withTerms.deps.terms = async () => terms;
+    expect((await (await handle(post({ token: TOKEN }), withTerms.deps)).json()).data.terms).toEqual(terms);
+    const used = setup({ code: "token_used", usedAt: "x" });
+    used.deps.terms = async () => terms;
+    expect((await (await handle(post({ token: TOKEN }), used.deps)).json()).data.terms).toBeUndefined();
+  });
 });

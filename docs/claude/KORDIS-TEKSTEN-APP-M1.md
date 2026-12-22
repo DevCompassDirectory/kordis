@@ -403,6 +403,7 @@ De volle weergave van `TermsSummary` zet de prijs groot bovenaan en de rest in r
 | `terms.changes.was` | Was |
 | `terms.changes.becomes` | Wordt |
 | `terms.changes.none` | Er is niets gewijzigd. |
+| `terms.changes.empty` | Niet ingevuld |
 
 ### De melding bij de prijs (`PresumptionNotice`)
 

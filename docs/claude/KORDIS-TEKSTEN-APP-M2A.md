@@ -412,6 +412,7 @@ De teksten van een vraag zelf (`QuestionCard`) staan in deel 2d, bij het afronde
 | `clients.invite.title` | Opdrachtgever uitnodigen |
 | `clients.invite.email` | E-mailadres van het bedrijf |
 | `clients.invite.terms` | Welke voorwaarden stuur je mee? |
+| `clients.invite.noTerms` | Geen voorwaarden meesturen |
 | `clients.invite.pilot` | Tijdens de pilot kun je alleen een bedrijf uitnodigen dat al met Kordis werkt. |
 | `clients.invite.submit` | Uitnodiging versturen |
 | `client.contact` | Contactpersoon: {name} |
@@ -515,6 +516,18 @@ Deze teksten staan aan beide kanten: op E12 en op F9.
 | `agreement.end.done` | De afspraak is beeindigd. |
 | `agreement.open` | Bekijk de hele afspraak |
 | `agreement.document` | Het getekende document |
+| `agreement.replaces` | Vervangt {name} |
+| `agreement.note` | Toelichting voor {name} |
+| `agreement.counter.title` | Iets anders voorstellen aan {name} |
+| `agreement.offer.title` | Welke voorwaarden bied je {orgName} aan? |
+| `agreement.effectiveFrom.error` | Kies vandaag of een dag daarna. |
+| `agreement.name.error` | Geef de afspraak een naam. |
+| `agreement.turn` | Het voorstel is intussen veranderd. Bekijk het opnieuw. |
+| `agreement.declined.on` | Afgewezen op {date} |
+| `agreement.ended.on` | Beeindigd op {date} |
+| `agreement.earlier` | Eerdere afspraken |
+| `agreement.decline.title` | Het voorstel van {name} afwijzen? |
+| `agreement.decline.body` | Het voorstel stopt hier. Willen jullie later toch iets afspreken, dan begin je een nieuwe afspraak. |
 
 ---
 

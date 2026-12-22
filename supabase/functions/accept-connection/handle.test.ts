@@ -82,4 +82,26 @@ describe("accept-connection", () => {
     expect((await (await handle(post({ action: "decline", connectionId: CONNECTION }), deps)).json()).error.code).toBe("not_found");
     expect(declines).toHaveLength(0);
   });
+
+  it("accepteren en akkoord: de relatie staat en de afzender hoort dat de afspraak getekend kan worden", async () => {
+    const { deps, mails } = setup();
+    const agreed: unknown[] = [];
+    deps.agree = async (userId, proposalId) => {
+      agreed.push({ userId, proposalId });
+      return { code: "ok", responder_name: "Sven de Vries", recipients: ["petra@podium.nl"] };
+    };
+    const body = (await (await handle(post({ action: "accept", token: TOKEN, agreeProposalId: ORG }), deps)).json()).data;
+    expect(body).toEqual({ connectionId: CONNECTION, side: "hiring_org", agreed: true });
+    expect(agreed).toEqual([{ userId: "user-1", proposalId: ORG }]);
+    expect(mails.map((m) => m.subject)).toEqual(["Sven de Vries staat nu in je netwerk", "Jullie afspraak kan worden getekend"]);
+  });
+
+  it("lukt het akkoord niet, dan staat de relatie toch", async () => {
+    const { deps, mails } = setup();
+    deps.agree = async () => ({ code: "conflict", responder_name: null, recipients: null });
+    const body = (await (await handle(post({ action: "accept", token: TOKEN, agreeProposalId: ORG }), deps)).json()).data;
+    expect(body).toEqual({ connectionId: CONNECTION, side: "hiring_org", agreed: false });
+    expect(mails).toHaveLength(1);
+  });
 });
+

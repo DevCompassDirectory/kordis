@@ -16,6 +16,7 @@ import { InviteDialog } from "~/modules/network/components/InviteDialog";
 import { NetworkRow } from "~/modules/network/components/NetworkRow";
 import { PendingInvites } from "~/modules/network/components/PendingInvites";
 import { certificateChoices, filterNetwork, noFilter, notSharing } from "~/modules/network/filter";
+import { fetchAgreementStates } from "~/modules/network/agreements";
 import { fetchGroups, fetchNetwork, rowName } from "~/modules/network/network";
 
 export default function NetworkPage() {
@@ -25,6 +26,7 @@ export default function NetworkPage() {
   const role = party.status === "ready" ? party.party.role : null;
   const network = useQuery({ queryKey: ["network", orgId], queryFn: () => fetchNetwork(orgId!), enabled: orgId !== null });
   const groups = useQuery({ queryKey: ["networkGroups", orgId], queryFn: () => fetchGroups(orgId!), enabled: orgId !== null });
+  const agreements = useQuery({ queryKey: ["agreementStates", orgId], queryFn: () => fetchAgreementStates(orgId!), enabled: orgId !== null });
   const [filter, setFilter] = useState(noFilter);
   const [inviting, setInviting] = useState(false);
   const [grouping, setGrouping] = useState(false);
@@ -98,9 +100,9 @@ export default function NetworkPage() {
                     />
                   ) : null
                 ) : (
-                  <List columns={["minmax(0,1fr)", "auto", "auto", "auto", "auto"]}>
+                  <List columns={["minmax(0,1fr)", "auto", "auto", "auto", "auto", "auto"]}>
                     {list.map((row) => (
-                      <NetworkRow key={row.id} row={row} groups={groups.data ?? []} />
+                      <NetworkRow key={row.id} row={row} groups={groups.data ?? []} agreement={agreements.data?.get(row.id)} />
                     ))}
                   </List>
                 )}
