@@ -2,6 +2,7 @@ import type adminTexts from "./locales/nl/admin.json";
 import type agreementTexts from "./locales/nl/agreement.json";
 import type appTexts from "./locales/nl/app.json";
 import type authTexts from "./locales/nl/auth.json";
+import type hireTexts from "./locales/nl/hire.json";
 import type intakeTexts from "./locales/nl/intake.json";
 import type ownTermsTexts from "./locales/nl/ownTerms.json";
 import type projectTexts from "./locales/nl/project.json";
@@ -40,6 +41,7 @@ export interface LazyResources {
   agreement: typeof agreementTexts;
   app: typeof appTexts;
   auth: typeof authTexts;
+  hire: typeof hireTexts;
   intake: typeof intakeTexts;
   invite: typeof inviteTexts;
   link: typeof linkTexts;

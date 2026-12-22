@@ -553,6 +553,7 @@ export type Database = {
           intake_confirmed_at: string | null
           intake_confirmed_id: string | null
           invite_email: string | null
+          invite_message: string | null
           invite_name: string | null
           invited_at: string | null
           origin: string
@@ -569,6 +570,7 @@ export type Database = {
           starts_on: string
           state: Database["public"]["Enums"]["booking_state"]
           terms_confirmed_at: string | null
+          terms_note: string | null
           terms_set_id: string | null
           updated_at: string
           work_country_code: string
@@ -591,6 +593,7 @@ export type Database = {
           intake_confirmed_at?: string | null
           intake_confirmed_id?: string | null
           invite_email?: string | null
+          invite_message?: string | null
           invite_name?: string | null
           invited_at?: string | null
           origin?: string
@@ -607,6 +610,7 @@ export type Database = {
           starts_on: string
           state?: Database["public"]["Enums"]["booking_state"]
           terms_confirmed_at?: string | null
+          terms_note?: string | null
           terms_set_id?: string | null
           updated_at?: string
           work_country_code?: string
@@ -628,6 +632,7 @@ export type Database = {
           intake_confirmed_at?: string | null
           intake_confirmed_id?: string | null
           invite_email?: string | null
+          invite_message?: string | null
           invite_name?: string | null
           invited_at?: string | null
           origin?: string
@@ -644,6 +649,7 @@ export type Database = {
           starts_on?: string
           state?: Database["public"]["Enums"]["booking_state"]
           terms_confirmed_at?: string | null
+          terms_note?: string | null
           terms_set_id?: string | null
           updated_at?: string
           work_country_code?: string
@@ -4376,6 +4382,7 @@ export type Database = {
       archive_booking: { Args: { target_booking: string }; Returns: undefined }
       archive_work_role: { Args: { p_role: string }; Returns: string }
       audit_org_id: { Args: { rec: Json; tbl: string }; Returns: string }
+      booking_draft: { Args: { p_booking: string }; Returns: Json }
       booking_has_custom_requirements: {
         Args: { target_booking: string }
         Returns: boolean
@@ -4398,6 +4405,10 @@ export type Database = {
       can_hire: { Args: { target_org: string }; Returns: boolean }
       can_manage_bookings: {
         Args: { target_org: string; target_project: string }
+        Returns: boolean
+      }
+      can_manage_bookings_as: {
+        Args: { p_actor: string; p_org: string; p_project: string }
         Returns: boolean
       }
       can_manage_document: {
@@ -4626,6 +4637,17 @@ export type Database = {
         }
         Returns: boolean
       }
+      hire_connection_visible: {
+        Args: {
+          c: Omit<
+            Database["public"]["Tables"]["connections"]["Row"],
+            Database["public"]["Tables"]["connections"]["ComputedFields"]
+          >
+          p_viewer: string
+        }
+        Returns: boolean
+      }
+      hire_context: { Args: { p_project: string }; Returns: Json }
       hires_org: { Args: { target_org: string }; Returns: boolean }
       hires_people: { Args: { p_org: string }; Returns: boolean }
       hires_profile: { Args: { target_profile: string }; Returns: boolean }
@@ -4654,6 +4676,15 @@ export type Database = {
       }
       insert_agreement_terms: {
         Args: { p_actor: string; p_org: string; p_terms: Json }
+        Returns: string
+      }
+      insert_terms_set: {
+        Args: {
+          p_actor: string
+          p_org: string
+          p_terms: Json
+          p_units: string[]
+        }
         Returns: string
       }
       intro_terms: { Args: { p_token_hash: string }; Returns: Json }
@@ -5022,6 +5053,24 @@ export type Database = {
         }[]
       }
       role_certificates_valid: { Args: { p: Json }; Returns: boolean }
+      save_booking_draft: {
+        Args: {
+          p_agreement?: string
+          p_booking?: string
+          p_connection?: string
+          p_deadline?: string
+          p_email?: string
+          p_ends?: string
+          p_message?: string
+          p_name?: string
+          p_project: string
+          p_roles?: string[]
+          p_starts?: string
+          p_terms?: Json
+          p_terms_note?: string
+        }
+        Returns: Record<string, unknown>
+      }
       save_own_terms: {
         Args: {
           p_name: string
@@ -5058,6 +5107,10 @@ export type Database = {
           id: string
           outcome: string
         }[]
+      }
+      send_booking_invite: {
+        Args: { p_actor: string; p_booking: string; p_token_hash: string }
+        Returns: Record<string, unknown>
       }
       set_dossier_answer: {
         Args: {

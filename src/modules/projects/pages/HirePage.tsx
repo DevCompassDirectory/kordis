@@ -1,0 +1,352 @@
+// E6 Persoon inhuren (ARCHITECTUUR 3.67): who, in which role, when and under which terms, as one action.
+// Four blocks under each other and a summary; what is known stands filled in. A concept opens with
+// ?concept=, a person from the network with ?verbinding=. After sending back to the tab Mensen.
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { useNavigate, useSearchParams } from "react-router";
+import { useActiveParty } from "~/core/auth/activeParty";
+import { HireGate } from "~/core/auth/HireGate";
+import { useHireState } from "~/core/auth/hire";
+import type { CertificateType } from "~/core/data/certificateTypes";
+import { errorText } from "~/core/data/functionError";
+import "~/core/i18n/hire";
+import "~/core/i18n/roles";
+import { addDays, today } from "~/core/i18n/format";
+import type { TextKey } from "~/core/i18n/resources";
+import { useText } from "~/core/i18n/useText";
+import { checkTerms, emptyTerms } from "~/core/patterns";
+import { href } from "~/core/routing/paths";
+import { Button, ErrorState, Skeleton, useToast } from "~/core/ui";
+import { RoleBlock } from "~/modules/projects/components/hire/RoleBlock";
+import { SendBlock } from "~/modules/projects/components/hire/SendBlock";
+import { TermsBlock } from "~/modules/projects/components/hire/TermsBlock";
+import { WhoBlock } from "~/modules/projects/components/hire/WhoBlock";
+import {
+  agreementsFor,
+  type BookingDraft,
+  defaultDeadline,
+  fetchBookingDraft,
+  fetchGapMonths,
+  fetchHireContext,
+  type HireContext,
+  type HireForm,
+  saveBookingDraft,
+  sendBookingInvite,
+} from "~/modules/projects/hire";
+import { useProjectOutlet } from "~/modules/projects/pages/ProjectPage";
+import { createRole, type ProjectRole } from "~/modules/projects/roles";
+import { projectKey } from "~/modules/projects/useProject";
+import { useCertificateTypes, useProjectRoles } from "~/modules/projects/useRoles";
+
+export default function HirePage() {
+  const party = useActiveParty();
+  if (party.status !== "ready") return <Skeleton shape="card" />;
+  return <Hire party={party.party} />;
+}
+
+function Hire({ party }: { party: Parameters<typeof useHireState>[0] }) {
+  const text = useText();
+  const { project } = useProjectOutlet();
+  const [params] = useSearchParams();
+  const conceptId = params.get("concept");
+  const orgId = party.orgId;
+  const hire = useHireState(party);
+  const context = useQuery({ queryKey: ["hireContext", project.id], queryFn: () => fetchHireContext(project.id) });
+  const roles = useProjectRoles(project.id, orgId);
+  const types = useCertificateTypes();
+  const gap = useQuery({ queryKey: ["setting", "fast_route_max_gap_months"], queryFn: fetchGapMonths, staleTime: 60 * 60 * 1000 });
+  const draft = useQuery({ queryKey: ["bookingDraft", conceptId], queryFn: () => fetchBookingDraft(conceptId!, emptyTerms), enabled: conceptId !== null });
+
+  const failed = context.isError || roles.isError || types.isError || draft.isError;
+  if (failed) {
+    return <ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={() => void context.refetch()} />;
+  }
+  if (!context.data || !roles.data || !types.data || (conceptId !== null && draft.data === undefined)) {
+    return context.data === null ? <ErrorState title={text("common.error.notFound")} /> : <Skeleton shape="card" />;
+  }
+  // A new job asks the right to hire; a concept can always be opened (E00 2).
+  if (conceptId === null && hire && !hire.canHire) {
+    return (
+      <div data-page="hire" className="flex max-w-[720px] flex-col gap-4">
+        <h2 className="m-0 text-[17px] leading-[26px] font-semibold">{text("hire.title")}</h2>
+        <HireGate state={hire}>
+          <Button variant="primary">{text("project.hire")}</Button>
+        </HireGate>
+      </div>
+    );
+  }
+  return (
+    <HireForms
+      key={conceptId ?? "new"}
+      context={context.data}
+      roles={roles.data}
+      types={types.data}
+      orgId={orgId}
+      draft={draft.data ?? null}
+      connectionId={params.get("verbinding")}
+      gapMonths={gap.data ?? 0}
+    />
+  );
+}
+
+type Errors = Partial<Record<"who" | "roles" | "dates" | "terms" | "note" | "deadline", string>>;
+
+const fieldKey: Record<string, TextKey> = {
+  who: "hire.who.error",
+  roles: "hire.role.error",
+  dates: "hire.days.error",
+  terms: "hire.terms.error",
+  agreement: "hire.who.error",
+  note: "hire.terms.deviate.error",
+  deadline: "hire.send.deadline.error",
+};
+
+function HireForms({
+  context,
+  roles,
+  types,
+  orgId,
+  draft,
+  connectionId,
+  gapMonths,
+}: {
+  context: HireContext;
+  roles: ProjectRole[];
+  types: CertificateType[];
+  orgId: string;
+  draft: BookingDraft | null;
+  connectionId: string | null;
+  gapMonths: number;
+}) {
+  const text = useText();
+  const toast = useToast();
+  const navigate = useNavigate();
+  const [, setParams] = useSearchParams();
+  const queryClient = useQueryClient();
+  const project = context.project;
+  const startCandidate = connectionId ? context.candidates.find((c) => c.connectionId === connectionId) : undefined;
+  const [bookingId, setBookingId] = useState<string | null>(draft?.id ?? null);
+  const [form, setForm] = useState<HireForm>(
+    () =>
+      draft?.form ?? {
+        who: startCandidate ? { kind: "connection", connectionId: startCandidate.connectionId } : null,
+        roleIds: [],
+        startsOn: null,
+        endsOn: null,
+        agreementId: null,
+        deviate: false,
+        terms: emptyTerms(),
+        note: "",
+        message: "",
+        deadline: null,
+      },
+  );
+  const [errors, setErrors] = useState<Errors>({});
+  const [tried, setTried] = useState(false);
+  const [busy, setBusy] = useState<"draft" | "send" | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
+
+  const who = form.who;
+  const candidate = who?.kind === "connection" ? (context.candidates.find((c) => c.connectionId === who.connectionId) ?? null) : null;
+  const name = candidate?.personName ?? (form.who?.kind === "email" ? form.who.name.trim() || form.who.email : "");
+  const agreements = candidate?.state === "active" ? agreementsFor(candidate, form.startsOn) : [];
+  const agreement = agreements.find((a) => a.id === form.agreementId) ?? null;
+  const withTerms = agreement === null || form.deviate;
+  const termsErrors = tried && withTerms ? checkTerms(form.terms, "job") : {};
+  const deadline = form.deadline ?? (form.startsOn ? defaultDeadline(form.startsOn, context.deadlineDays) : null);
+
+  // Always from the latest state: choosing a role also fills in the days, in the same moment.
+  function update(next: Partial<HireForm>) {
+    setForm((current) => withAgreement({ ...current, ...next }));
+  }
+
+  function withAgreement(merged: HireForm): HireForm {
+    // The standing agreement fills in by itself when there is exactly one (E6 3).
+    const nextCandidate = merged.who?.kind === "connection" ? context.candidates.find((c) => c.connectionId === (merged.who as { connectionId: string }).connectionId) : null;
+    const holds = nextCandidate?.state === "active" ? agreementsFor(nextCandidate, merged.startsOn) : [];
+    if (!holds.some((a) => a.id === merged.agreementId)) {
+      merged.agreementId = holds[0]?.id ?? null;
+      merged.deviate = false;
+    }
+    return merged;
+  }
+
+  function check(): Errors {
+    const e: Errors = {};
+    if (!form.who) e.who = text("hire.who.error");
+    if (form.roleIds.length === 0) e.roles = text("hire.role.error");
+    else if (new Set(roles.filter((r) => form.roleIds.includes(r.id)).map((r) => r.countryCode)).size > 1) e.roles = text("hire.role.error");
+    if (!form.startsOn || !form.endsOn || form.endsOn < form.startsOn || form.startsOn < project.startsOn || form.endsOn > project.endsOn) {
+      e.dates = text("hire.days.error");
+    }
+    if (withTerms && Object.keys(checkTerms(form.terms, "job")).length > 0) e.terms = text("hire.terms.error");
+    if (agreement && form.deviate && form.note.trim() === "") e.note = text("hire.terms.deviate.error");
+    if (!deadline || deadline < today() || (form.startsOn !== null && deadline >= form.startsOn)) e.deadline = text("hire.send.deadline.error");
+    return e;
+  }
+
+  function problemOf(code: string, field: string | null): string {
+    const key = field ? fieldKey[field] : undefined;
+    if (code === "invalid_input" && field && key) {
+      setErrors((current) => ({ ...current, [field === "agreement" ? "who" : field]: text(key) }));
+      return text(key);
+    }
+    const t = errorText({ code: code as never });
+    return text(t.key, t.values);
+  }
+
+  async function save(includeTerms: boolean): Promise<string | null> {
+    try {
+      const outcome = await saveBookingDraft(project.id, bookingId, { ...form, deadline }, includeTerms);
+      if (outcome.code !== "ok" || !("bookingId" in outcome)) {
+        setFailed(problemOf(outcome.code, "field" in outcome ? outcome.field : null));
+        return null;
+      }
+      if (outcome.bookingId !== bookingId) {
+        setBookingId(outcome.bookingId);
+        setParams((p) => {
+          p.set("concept", outcome.bookingId);
+          p.delete("verbinding");
+          return p;
+        }, { replace: true });
+      }
+      return outcome.bookingId;
+    } catch {
+      setFailed(text("common.error.generic"));
+      return null;
+    }
+  }
+
+  async function saveDraft() {
+    setFailed(null);
+    setErrors({});
+    const e: Errors = {};
+    if (!form.who) e.who = text("hire.who.error");
+    if (!form.startsOn || !form.endsOn) e.dates = text("hire.days.error");
+    if (Object.keys(e).length > 0) {
+      setErrors(e);
+      return;
+    }
+    // A concept keeps the terms only when they are complete; the rest stays for later.
+    const termsDone = Object.keys(checkTerms(form.terms, "job")).length === 0 && !(agreement && form.deviate && form.note.trim() === "");
+    setBusy("draft");
+    const id = await save(termsDone);
+    setBusy(null);
+    if (id) {
+      await queryClient.invalidateQueries({ queryKey: ["bookingDraft", id] });
+      toast.confirm(text("hire.draft.saved"));
+    }
+  }
+
+  async function send() {
+    setTried(true);
+    setFailed(null);
+    const e = check();
+    setErrors(e);
+    if (Object.keys(e).length > 0) return;
+    setBusy("send");
+    const id = await save(true);
+    if (!id) {
+      setBusy(null);
+      return;
+    }
+    const result = await sendBookingInvite(id);
+    setBusy(null);
+    if (!result.ok) {
+      setFailed(result.error.code === "unavailable" ? text("hire.send.failed") : problemOf(result.error.code, result.error.field ?? null));
+      return;
+    }
+    await queryClient.invalidateQueries({ queryKey: projectKey(project.id) });
+    await queryClient.invalidateQueries({ queryKey: ["hireContext", project.id] });
+    toast.confirm(result.data.mailed ? text("hire.send.done", { name }) : text("hire.send.doneNoMail", { name }));
+    void navigate(href("projectPeople", { id: project.id }));
+  }
+
+  async function newRole(roleName: string): Promise<string | null> {
+    try {
+      const id = await createRole(project.id, orgId, "new", null, {
+        name: roleName,
+        headcount: 1,
+        startsOn: project.startsOn,
+        endsOn: project.endsOn,
+        countryCode: project.countryCode,
+        certificates: [],
+      });
+      await queryClient.invalidateQueries({ queryKey: ["projectRoles", project.id] });
+      return id;
+    } catch {
+      toast.problem(text("common.error.generic"));
+      return null;
+    }
+  }
+
+  const missing = candidate?.sharesPassport === true && draft?.missing !== null && draft?.missing !== undefined && draft.missing > 0;
+
+  return (
+    <div data-page="hire" className="flex max-w-[760px] flex-col gap-5">
+      <h2 className="m-0 text-[17px] leading-[26px] font-semibold">{text("hire.title")}</h2>
+      <WhoBlock
+        candidates={context.candidates}
+        who={form.who}
+        onChange={(who) => update({ who })}
+        startsOn={form.startsOn}
+        endsOn={form.endsOn}
+        error={errors.who}
+      />
+      <RoleBlock
+        roles={roles}
+        roleIds={form.roleIds}
+        onRoles={(roleIds) => update({ roleIds })}
+        onNewRole={newRole}
+        startsOn={form.startsOn}
+        endsOn={form.endsOn}
+        onDays={(startsOn, endsOn) => update({ startsOn, endsOn })}
+        project={project}
+        candidate={candidate}
+        types={types}
+        roleError={errors.roles}
+        daysError={errors.dates}
+      />
+      <TermsBlock
+        agreements={agreements}
+        agreementId={form.agreementId}
+        onAgreement={(agreementId) => setForm((f) => ({ ...f, agreementId, deviate: false }))}
+        deviate={form.deviate}
+        onDeviate={(deviate, start) => setForm((f) => ({ ...f, deviate, terms: deviate ? start : f.terms }))}
+        terms={form.terms}
+        onTerms={(terms) => setForm((f) => ({ ...f, terms }))}
+        note={form.note}
+        onNote={(note) => setForm((f) => ({ ...f, note }))}
+        name={name}
+        termsErrors={termsErrors}
+        termsError={errors.terms}
+        noteError={errors.note}
+      />
+      <SendBlock
+        name={name}
+        message={form.message}
+        onMessage={(message) => setForm((f) => ({ ...f, message }))}
+        deadline={deadline}
+        onDeadline={(value) => setForm((f) => ({ ...f, deadline: value }))}
+        maxDeadline={form.startsOn ? addDays(form.startsOn, -1) : null}
+        deadlineError={errors.deadline}
+        summary={{
+          who: form.who ? name : null,
+          roles: roles.filter((r) => form.roleIds.includes(r.id)).map((r) => r.name),
+          startsOn: form.startsOn,
+          endsOn: form.endsOn,
+          agreementName: agreement && !form.deviate ? agreement.name : null,
+          terms: agreement && !form.deviate ? agreement.terms : withTerms ? form.terms : null,
+          deadline,
+        }}
+        missing={missing}
+        blockers={draft?.fastRouteBlockers ?? null}
+        gapMonths={gapMonths}
+        busy={busy}
+        onDraft={() => void saveDraft()}
+        onSend={() => void send()}
+        failed={failed}
+      />
+    </div>
+  );
+}

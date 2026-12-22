@@ -1028,6 +1028,8 @@ create index on booking_roles (project_role_id);
 
 **Bij een zzp'er is `worker_org_id` zijn eigen eenmanszaak.** De onderneming is de contractpartij, de persoon doet het werk. Daarmee hangen verzekeringen, KvK en btw aan dezelfde boeking als de certificaten.
 
+**De browser schrijft geen boeking zelf** (ARCHITECTUUR 3.67). Een concept gaat via `save_booking_draft`, versturen via `send-booking-invite`. Lezen voor E6 gaat via `hire_context` (wie je kunt kiezen, alleen uit het eigen netwerk) en `booking_draft`. Wie een boeking beheert, zegt `can_manage_bookings_as`: eigenaar, planner, of een projectleider van dit project. Een boeking heeft ook `invite_message` en `terms_note`.
+
 **Een boeking heeft een of meer rollen** (KORDIS-DOSSIER 3.6). Regels die `send-booking-invite` controleert voordat er iets verstuurd wordt:
 
 - er is minstens een rol

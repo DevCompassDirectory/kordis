@@ -219,6 +219,11 @@
       "subject": "{name} heeft een vaste afspraak beeindigd",
       "body": "De afspraak geldt niet meer voor nieuwe klussen. Lopende klussen houden hun afspraak.",
       "button": "Naar {name}"
+    },
+    "job.invite": {
+      "subject": "{orgName} nodigt je uit voor {projectName}",
+      "body": "{name} van {orgName} nodigt je uit voor een klus van {from} tot en met {to}. Bekijk de klus en de afspraken, en zeg of je het doet. Reageren kan tot {deadline}.",
+      "button": "Klus bekijken"
     }
   },
   "shared": {

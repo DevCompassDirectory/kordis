@@ -110,6 +110,8 @@ VITE_SUPABASE_URL=https://drdiccddawqszctkfmnc.supabase.co node scripts/test-sub
 10. **De Kamerbrief over de verzuimboetes.** Bericht 4, Wat er sinds 1 januari 2027 geldt bij een controle, gaat pas live als die brief is gelezen. Geef de link of de pdf.
 11. **De teksten van de nieuwsbrief nalezen** (TEKSTEN-SITE, De nieuwsbrief): de pagina's om te bevestigen en af te melden, en Houd me op de hoogte.
 12. **De titels en omschrijvingen voor zoekmachines nalezen** (TEKSTEN-SITE 15). Ze staan ook in het tabblad van de browser, en in het voorbeeld als iemand een link deelt.
+13. **Nog geen pilotbedrijf laten inhuren tot 2.7 af is.** De mail van een uitnodiging voor een klus linkt naar `/klus/...`, en die pagina (D2) komt met 2.7. Testen met je eigen accounts kan wel.
+14. **De nieuwe teksten van Persoon inhuren nalezen** (TEKSTEN-APP-M2A, Bij het bouwen erbij (2.6)), vooral de standaardnaam van een project dat Kordis maakt bij Inhuren vanaf het netwerk: "Klus {name}".
 
 ## 4a. Zoekmachines (V.18)
 

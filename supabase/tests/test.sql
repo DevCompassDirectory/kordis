@@ -201,21 +201,21 @@ select test.ok('C32 buitenstaander leest geen paspoort en geen bestand', (select
 
 -- ------------------------------------------------------------------ D. de klus
 select test.as('P');
-with x as (insert into bookings (project_id, hiring_org_id, worker_profile_id, connection_id, starts_on, ends_on)
-  values (test.id('pr1'), test.id('A'), test.id('Z1'), test.id('cA1'), current_date + 10, current_date + 12) returning id) select test.put('bk1', id) from x;
-select test.ok('D01 planner maakt een klus en krijgt hem terug', test.id('bk1') is not null);
-insert into booking_roles (booking_id, project_role_id) values (test.id('bk1'), test.id('r1')), (test.id('bk1'), test.id('r2'));
+select test.put('bk1', (select booking_id from save_booking_draft(test.id('pr1'), null, test.id('cA1'), null, null,
+  array[test.id('r1'), test.id('r2')], current_date + 10, current_date + 12)));
+select test.ok('D01 planner maakt een klus en krijgt hem terug', test.id('bk1') is not null and (select count(*) from booking_roles where booking_id = test.id('bk1')) = 2);
 select test.ok('D02 de vaste afspraak komt via de functie op de klus', apply_standing_agreement(test.id('bk1')) = test.id('sa1'));
-select test.ok('D03 planner boekt niemand buiten zijn netwerk op profiel', test.throws($$insert into bookings (project_id, hiring_org_id, worker_profile_id, starts_on, ends_on) values (test.id('pr1'), test.id('A'), test.id('X'), current_date + 10, current_date + 12)$$));
+select test.ok('D03 planner boekt niemand buiten zijn netwerk op profiel',
+  test.throws($$insert into bookings (project_id, hiring_org_id, worker_profile_id, starts_on, ends_on) values (test.id('pr1'), test.id('A'), test.id('X'), current_date + 10, current_date + 12)$$)
+  and (select code = 'not_found' from save_booking_draft(test.id('pr1'), null, gen_random_uuid(), null, null, array[test.id('r1')], current_date + 10, current_date + 12)));
 select test.ok('D04 planner zet de status niet zelf', test.throws($$update bookings set state = 'accepted' where id = test.id('bk1')$$));
 select test.ok('D05 planner zet de vaste afspraak niet rechtstreeks', test.throws($$update bookings set standing_agreement_id = null where id = test.id('bk1')$$));
 select test.ok('D06 de snelle route kan: geen belemmeringen', fast_route_blockers(test.id('bk1')) = '{}');
 select test.as('E');
-select test.ok('D07 medewerker maakt geen klus', test.throws($$insert into bookings (project_id, hiring_org_id, invite_email, starts_on, ends_on) values (test.id('pr1'), test.id('A'), 'a@b.nl', current_date + 10, current_date + 12)$$));
+select test.ok('D07 medewerker maakt geen klus', (select code = 'not_found' from save_booking_draft(test.id('pr1'), null, null, 'a@b.nl', null, '{}', current_date + 10, current_date + 12)));
 select test.as('L');
-select test.ok('D08 leider van een ander project maakt hier geen klus', test.throws($$insert into bookings (project_id, hiring_org_id, invite_email, starts_on, ends_on) values (test.id('pr1'), test.id('A'), 'a@b.nl', current_date + 10, current_date + 12)$$));
-with x as (insert into bookings (project_id, hiring_org_id, invite_email, invite_name, starts_on, ends_on)
-  values (test.id('pr2'), test.id('A'), 'kees@test.nl', 'Kees', current_date + 50, current_date + 52) returning id) select test.put('bk2', id) from x;
+select test.ok('D08 leider van een ander project maakt hier geen klus', (select code = 'not_found' from save_booking_draft(test.id('pr1'), null, null, 'a@b.nl', null, '{}', current_date + 10, current_date + 12)));
+select test.put('bk2', (select booking_id from save_booking_draft(test.id('pr2'), null, null, 'kees@test.nl', 'Kees', '{}', current_date + 50, current_date + 52)));
 select test.ok('D09 projectleider maakt een klus op zijn eigen project', test.id('bk2') is not null);
 select test.ok('D10 projectleider leest alleen de klussen van zijn project', (select count(*) from bookings) = 1);
 select test.ok('D11 projectleider vraagt geen belemmeringen op van een andere klus', fast_route_blockers(test.id('bk1')) is null);
@@ -226,11 +226,12 @@ select test.svc($$update bookings set state = 'sent', invited_at = now(), respon
 select test.as('Z1');
 select test.ok('D13 zzp''er ziet de verstuurde klus, het project en zijn rollen', (select count(*) from bookings) = 1 and (select count(*) from projects) = 1 and (select count(*) from project_roles) = 2);
 select test.ok('D14 zzp''er leest de antwoorden van de rol niet', (select count(*) from project_role_answers) = 0);
-select test.ok('D15 zzp''er wijzigt de klus niet', test.affected($$update bookings set starts_on = current_date where id = test.id('bk1')$$) = 0);
+select test.ok('D15 zzp''er wijzigt de klus niet', test.throws($$update bookings set starts_on = current_date where id = test.id('bk1')$$));
 select test.svc($$update bookings set state = 'accepted', responded_at = now(), terms_confirmed_at = now(), worker_org_id = test.id('Z1org') where id = test.id('bk1')$$);
 select test.ok('D16 zzp''er stuurt een bericht bij zijn klus', not test.throws($$insert into booking_messages (booking_id, sender_profile_id, body) values (test.id('bk1'), test.id('Z1'), 'Tot dan')$$));
 select test.as('P');
-select test.ok('D17 na versturen wijzigt de planner de klus niet meer', test.affected($$update bookings set starts_on = current_date where id = test.id('bk1')$$) = 0);
+select test.ok('D17 na versturen wijzigt de planner de klus niet meer', test.throws($$update bookings set starts_on = current_date where id = test.id('bk1')$$)
+  and (select code = 'not_found' from save_booking_draft(test.id('pr1'), test.id('bk1'), test.id('cA1'), null, null, array[test.id('r1')], current_date + 10, current_date + 12)));
 select test.ok('D18 feiten bij vraag 7: het bedrijf bracht de voorwaarden in, niet afgeweken', (select first_side = 'hiring_org' and not deviates_from_standing and rate_unit = 'day' from booking_terms_facts(test.id('bk1'))));
 select test.ok('D19 planner ziet het e-mailadres en het nummer van de zzp''er', (select count(*) from profile_cards where id = test.id('Z1') and email is not null and phone is not null) = 1);
 select test.as('E');
@@ -462,7 +463,7 @@ select test.svc($$update org_entitlements set is_active = false where org_id = t
 select test.ok('J01 na opzeggen blijft alles leesbaar', (select count(*) from projects) = 2 and (select count(*) from bookings) = 2 and (select count(*) from dossiers) = 2 and (select count(*) from standing_agreements) = 1);
 select test.ok('J02 na opzeggen geen nieuw project', test.throws($$select create_project(test.id('A'), 'x', current_date, current_date)$$));
 select test.as('P');
-select test.ok('J03 na opzeggen geen nieuwe klus en geen uitvraag', test.throws($$insert into bookings (project_id, hiring_org_id, invite_email, starts_on, ends_on) values (test.id('pr1'), test.id('A'), 'a@b.nl', current_date + 10, current_date + 12)$$) and test.throws($$insert into inquiries (org_id, created_by) values (test.id('A'), test.id('P'))$$));
+select test.ok('J03 na opzeggen geen nieuwe klus en geen uitvraag', (select code = 'cannot_hire' from save_booking_draft(test.id('pr1'), null, null, 'a@b.nl', null, '{}', current_date + 10, current_date + 12)) and test.throws($$insert into inquiries (org_id, created_by) values (test.id('A'), test.id('P'))$$));
 select test.svc($$update org_entitlements set is_active = true, valid_until = current_date - 1 where org_id = test.id('A')$$);
 select test.as('O');
 select test.ok('J04 een verlopen pilot werkt als opzeggen', test.throws($$select create_project(test.id('A'), 'x', current_date, current_date)$$) and (select count(*) from projects) = 2);
@@ -1837,6 +1838,122 @@ select test.ok('N119 bij de uitnodiging gaat een afspraak mee, een keer, en D5 t
   (select at_invite = 'ok' and second_one = 'not_allowed' from n119b)
   and (select (intro_terms('intro-t1') -> 'terms' ->> 'rate_cents')::int = 4000 and intro_terms('intro-t1') ->> 'name' = 'Licht')
   and intro_terms('intro-h2') is null);
+
+-- ------------------------------------------------------------------ 2.6 persoon inhuren
+select test.svc($$update org_entitlements set is_active = true, valid_until = current_date + 200 where org_id = test.id('A')$$);
+select test.put('cXZ2', (select id from connections where hiring_org_id <> test.id('A') and state = 'active' and worker_profile_id is not null order by created_at limit 1));
+select test.as('P');
+set role authenticated;
+select test.put('pr26', create_project(target_org => test.id('A'), project_name => 'Inhuren', starts => current_date + 30,
+  ends => current_date + 33, leads => array[test.id('L')]));
+select test.put('r26', create_project_role(test.id('pr26'), test.id('A'), 'new', null, 'Opbouw', 1::smallint, current_date + 30, current_date + 33, 'NL', '[]'));
+select test.put('r26de', create_project_role(test.id('pr26'), test.id('A'), 'new', null, 'Afbouw', 1::smallint, current_date + 30, current_date + 33, 'DE', '[]'));
+create temp table n120 as select hire_context(test.id('pr26')) ctx;
+reset role;
+select test.as('L');
+set role authenticated;
+create temp table n120b as select hire_context(test.id('pr26')) ctx, hire_context(test.id('pr1')) other;
+reset role;
+select test.ok('N120 inhuren: eigenaar en planner kiezen uit het hele netwerk met de vaste afspraak, een projectleider alleen uit de mensen op zijn projecten',
+  (select (ctx -> 'manager')::boolean and jsonb_array_length(ctx -> 'candidates') >= 1
+          and exists (select 1 from jsonb_array_elements(ctx -> 'candidates') e
+                       where e ->> 'connection_id' = test.id('cA1')::text and e -> 'agreements' -> 0 ->> 'name' = 'Bouwer'
+                         and e -> 'agreements' -> 0 -> 'terms' ->> 'rate_unit' is not null)
+          and not exists (select 1 from jsonb_array_elements(ctx -> 'candidates') e where e ->> 'connection_id' = test.id('cXZ2')::text)
+     from n120)
+  and (select not (ctx -> 'manager')::boolean and ctx -> 'candidates' = '[]'::jsonb and other is null from n120b));
+
+select test.as('P');
+set role authenticated;
+create temp table n121 as select
+  (select code from save_booking_draft(test.id('pr26'), null, test.id('cXZ2'), null, null, array[test.id('r26')], current_date + 30, current_date + 31)) other_org,
+  (select code from save_booking_draft(test.id('pr26'), null, gen_random_uuid(), null, null, array[test.id('r26')], current_date + 30, current_date + 31)) unknown,
+  test.throws($$insert into bookings (project_id, hiring_org_id, worker_profile_id, connection_id, starts_on, ends_on) values (test.id('pr26'), test.id('A'), test.id('Z1'), test.id('cA1'), current_date + 30, current_date + 31)$$) direct;
+reset role;
+select test.as('L');
+set role authenticated;
+create temp table n121b as select
+  (select code from save_booking_draft(test.id('pr26'), null, test.id('cA1'), null, null, array[test.id('r26')], current_date + 30, current_date + 31)) lead_unseen;
+reset role;
+select test.ok('N121 iemand buiten het netwerk uitnodigen wordt geweigerd: een relatie van een ander bedrijf, een onbekende, of rechtstreeks in de tabel',
+  (select other_org = 'not_found' and unknown = 'not_found' and direct from n121)
+  and (select lead_unseen = 'not_found' from n121b));
+
+select test.as('P');
+set role authenticated;
+create temp table n122 as select
+  (select jsonb_build_object('code', code, 'id', booking_id) from save_booking_draft(test.id('pr26'), null, test.id('cA1'), null, null,
+     array[test.id('r26')], current_date + 30, current_date + 31, null, 'Tot dan', test.id('sa1'))) first_save,
+  (select code || ':' || field from save_booking_draft(test.id('pr26'), null, test.id('cA1'), null, null,
+     array[test.id('r26')], current_date + 29, current_date + 31)) outside,
+  (select code || ':' || field from save_booking_draft(test.id('pr26'), null, test.id('cA1'), null, null,
+     array[test.id('r26'), test.id('r26de')], current_date + 30, current_date + 31)) two_countries,
+  (select code || ':' || field from save_booking_draft(test.id('pr26'), null, test.id('cA1'), null, null,
+     array[test.id('r26')], current_date + 30, current_date + 31, (current_date + 32)::timestamptz)) late_deadline,
+  (select booking_id from save_booking_draft(test.id('pr26'), null, null, 'Z1@test.nl', null, '{}', current_date + 30, current_date + 31)) by_address;
+alter table n122 add column draft jsonb, add column no_note text, add column deviated text, add column after jsonb;
+update n122 set draft = booking_draft((first_save ->> 'id')::uuid);
+update n122 set no_note = (select code || ':' || field from save_booking_draft(test.id('pr26'), (first_save ->> 'id')::uuid, test.id('cA1'), null, null,
+     array[test.id('r26')], current_date + 30, current_date + 31, null, 'Tot dan', test.id('sa1'), '{"rate_cents":30000,"rate_unit":"fixed"}'));
+update n122 set deviated = (select code from save_booking_draft(test.id('pr26'), (first_save ->> 'id')::uuid, test.id('cA1'), null, null,
+     array[test.id('r26')], current_date + 30, current_date + 31, null, 'Tot dan', test.id('sa1'), '{"rate_cents":30000,"rate_unit":"fixed"}', 'Een vaste prijs voor de opbouw'));
+update n122 set after = booking_draft((first_save ->> 'id')::uuid);
+reset role;
+select test.put('bk26', (select (first_save ->> 'id')::uuid from n122));
+select test.ok('N122 een concept: de vaste afspraak, of voor deze klus iets anders met een toelichting; dagen binnen het project, een werkland, reageren voor de klus begint',
+  (select first_save ->> 'code' = 'ok' and draft ->> 'agreement_name' = 'Bouwer' and not (draft ->> 'deviates')::boolean
+          and draft -> 'roles' = jsonb_build_array(test.id('r26')) and draft ->> 'invite_message' = 'Tot dan'
+          and outside = 'invalid_input:dates' and two_countries = 'invalid_input:roles' and late_deadline = 'invalid_input:deadline'
+          and no_note = 'invalid_input:note' and deviated = 'ok' and (after ->> 'deviates')::boolean
+          and after -> 'terms' ->> 'rate_unit' = 'fixed' and after ->> 'terms_note' = 'Een vaste prijs voor de opbouw'
+     from n122)
+  and (select connection_id = test.id('cA1') and worker_profile_id = test.id('Z1') and invite_email is null
+         from bookings where id = (select by_address from n122)));
+
+create temp table n123 as select
+  (select jsonb_build_object('code', code, 'email', email, 'profile', recipient_profile, 'project', project_name, 'deadline', response_deadline)
+     from send_booking_invite(test.id('P'), test.id('bk26'), 'hash-bk26')) sent,
+  (select code from send_booking_invite(test.id('E'), (select by_address from n122), 'hash-e')) employee;
+create temp table n123b as select
+  (select code from send_booking_invite(test.id('P'), test.id('bk26'), 'hash-bk26b')) again;
+select test.as('P');
+set role authenticated;
+create temp table n123c as select
+  (select code from save_booking_draft(test.id('pr26'), test.id('bk26'), test.id('cA1'), null, null, array[test.id('r26')], current_date + 30, current_date + 31)) change_after;
+reset role;
+select test.ok('N123 versturen: de klus op verstuurd met een link, het bericht, de afwijking als voorstel van het bedrijf met de toelichting, een melding voor de zzp''er',
+  (select sent ->> 'code' = 'ok' and sent ->> 'email' = 'z1@test.nl' and sent ->> 'profile' = test.id('Z1')::text and sent ->> 'project' = 'Inhuren'
+          and (sent ->> 'deadline')::timestamptz <= (current_date + 30)::timestamptz and employee = 'not_found' from n123)
+  and (select again = 'not_found' from n123b) and (select change_after = 'not_found' from n123c)
+  and (select state = 'sent' and invited_at is not null from bookings where id = test.id('bk26'))
+  and exists (select 1 from access_tokens where purpose = 'booking_invite' and subject_id = test.id('bk26') and token_hash = 'hash-bk26'
+                 and expires_at <= (current_date + 31)::timestamptz)
+  and exists (select 1 from booking_messages where booking_id = test.id('bk26') and body = 'Tot dan')
+  and exists (select 1 from terms_proposals where booking_id = test.id('bk26') and side = 'hiring_org' and note = 'Een vaste prijs voor de opbouw' and state = 'open')
+  and exists (select 1 from notifications where profile_id = test.id('Z1') and kind = 'job_invited' and subject_id = test.id('bk26')));
+
+select test.as('L');
+set role authenticated;
+create temp table n124 as select
+  (select booking_id from save_booking_draft(test.id('pr26'), null, null, 'nieuw-26@test.nl', 'Sam', array[test.id('r26')],
+     current_date + 32, current_date + 33, null, null, null, '{"rate_cents":2500,"rate_unit":"hour"}')) own_terms,
+  (select booking_id from save_booking_draft(test.id('pr26'), null, null, 'nieuw-26b@test.nl', null, '{}', current_date + 32, current_date + 33)) no_roles,
+  (select code || ':' || field from save_booking_draft(test.id('pr26'), null, null, 'x@test.nl', null, array[test.id('r26')],
+     current_date + 32, current_date + 33, null, null, null, '{"rate_unit":"week"}')) bad_terms;
+reset role;
+create temp table n124b as select
+  (select jsonb_build_object('code', code, 'email', email, 'profile', recipient_profile, 'name', recipient_name)
+     from send_booking_invite(test.id('L'), (select own_terms from n124), 'hash-bk26c')) sent,
+  (select code || ':' || field from send_booking_invite(test.id('L'), (select no_roles from n124), 'hash-bk26d')) no_roles;
+select test.ok('N124 een projectleider nodigt op zijn eigen project iemand uit op e-mailadres, met afspraken die hij zelf invult; zonder rol of afspraken gaat er niets weg',
+  (select bad_terms = 'invalid_input:terms' from n124)
+  and (select sent ->> 'code' = 'ok' and sent ->> 'email' = 'nieuw-26@test.nl' and sent -> 'profile' = 'null'::jsonb and sent ->> 'name' = 'Sam'
+          and no_roles = 'invalid_input:roles' from n124b)
+  and exists (select 1 from terms_proposals tp join bookings b on b.id = tp.booking_id
+               where b.id = (select own_terms from n124) and tp.side = 'hiring_org' and tp.proposed_by = test.id('L'))
+  and (select state = 'draft' from bookings where id = (select no_roles from n124)));
+select test.svc($$update org_entitlements set valid_until = current_date - 1 where org_id = test.id('A')$$);
+
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

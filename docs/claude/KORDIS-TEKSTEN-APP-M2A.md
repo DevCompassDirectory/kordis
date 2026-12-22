@@ -585,6 +585,44 @@ Deze teksten staan aan beide kanten: op E12 en op F9.
 | `hire.proposal.title` | {name} stelt andere afspraken voor |
 | `hire.proposal.note` | Toelichting van {name} |
 
+### Bij het bouwen erbij (2.6)
+
+| Sleutel | Tekst |
+|---|---|
+| `hire.who.name` | Naam, als je die weet |
+| `hire.who.change` | Iemand anders kiezen |
+| `hire.who.none` | Niemand in je netwerk met deze naam. Vul een e-mailadres in om iemand uit te nodigen. |
+| `hire.who.error` | Kies iemand uit je netwerk, of vul een geldig e-mailadres in. |
+| `hire.who.shares` | Deelt zijn paspoort |
+| `hire.role.none` | Dit project heeft nog geen rollen. Maak hieronder een rol, een naam is genoeg. |
+| `hire.role.new.name` | Naam van de rol |
+| `hire.role.new.add` | Rol toevoegen |
+| `hire.role.error` | Kies een of meer rollen met hetzelfde werkland. |
+| `hire.role.has` | {name} heeft dit |
+| `hire.role.misses` | Ontbreekt of verloopt voor de klus |
+| `hire.days.from` | Eerste dag |
+| `hire.days.to` | Laatste dag |
+| `hire.days.error` | Kies dagen binnen het project. De laatste dag ligt niet voor de eerste. |
+| `hire.terms.deviate.error` | Schrijf erbij wat er voor deze klus anders is. |
+| `hire.terms.error` | Vul de prijs in, per uur, per dag of voor de hele klus. |
+| `hire.terms.hidden` | De afspraken van deze vaste afspraak zie je op de klus, nadat je hem hebt bewaard. |
+| `hire.summary.who` | Wie |
+| `hire.summary.roles` | Rol |
+| `hire.summary.days` | Dagen |
+| `hire.summary.terms` | Afspraken |
+| `hire.summary.deadline` | Reageren kan tot |
+| `hire.summary.empty` | Nog niet gekozen |
+| `hire.summary.ownTerms` | Wat jullie hebben besproken |
+| `hire.send.doneNoMail` | De klus is verstuurd, maar de mail aan {name} ging niet weg. Laat {name} zelf weten dat de uitnodiging klaarstaat. |
+| `hire.quick.title` | {name} inhuren |
+| `hire.quick.project` | Op welk project? |
+| `hire.quick.none` | Je hebt geen lopend project. |
+| `hire.quick.new` | Een nieuw project |
+| `hire.quick.new.hint` | Kordis maakt een project met de naam {project}. Je kunt het daarna een andere naam geven. |
+| `hire.quick.defaultName` | Klus {name} |
+| `hire.quick.submit` | Verder |
+| `hire.fast.blocker.manual` | Een eis staat onder Anders. Die kijk je zelf na. |
+
 ### In een keten
 
 | Sleutel | Tekst |

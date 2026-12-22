@@ -1,7 +1,7 @@
 // E12 Persoon in het netwerk (ARCHITECTUUR 3.64): who he is and how to reach him, his passport if he
 // shares it, the jobs at this company and the groups. An open invitation is reminded or revoked here.
 // The standing agreements are in AgreementsBlock (2.5, ARCHITECTUUR 3.66), only for who manages the
-// network. Inhuren comes with 2.6, Uitvragen with 2.14, availability with 3.1.
+// network. Inhuren opens HireStartDialog and then E6 (2.6). Uitvragen comes with 2.14, availability with 3.1.
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useParams } from "react-router";
@@ -19,6 +19,7 @@ import { GroupsPicker } from "~/modules/network/components/GroupsPicker";
 import { JobList } from "~/modules/network/components/JobList";
 import { PassportBlock } from "~/modules/network/components/PassportBlock";
 import { fetchGroups, fetchPerson, remindInvite, revokeInvite, rowName } from "~/modules/network/network";
+import { HireStartDialog } from "~/modules/projects";
 
 export default function NetworkPersonPage() {
   const { id } = useParams();
@@ -31,6 +32,7 @@ export default function NetworkPersonPage() {
   const person = useQuery({ queryKey: ["networkPerson", id], queryFn: () => fetchPerson(id!), enabled: Boolean(id) });
   const groups = useQuery({ queryKey: ["networkGroups", orgId], queryFn: () => fetchGroups(orgId!), enabled: orgId !== null && manage });
   const [busy, setBusy] = useState<"remind" | "revoke" | null>(null);
+  const [hiring, setHiring] = useState(false);
   const back = { label: text("network.title"), href: href("network") };
 
   if (person.isError) {
@@ -88,7 +90,7 @@ export default function NetworkPersonPage() {
       <PageShell
         title={name}
         subtitle={[p.businessName, p.city].filter(Boolean).join(" · ") || undefined}
-        primaryAction={null}
+        primaryAction={manage && p.state !== "invited" ? { label: text("person.hire"), onClick: () => setHiring(true) } : null}
         back={back}
         status={p.acceptedAt && p.state === "active" ? <span className="text-[14px] text-text-muted">{text("person.since", { date: formatMomentDate(p.acceptedAt) })}</span> : undefined}
       >
@@ -155,6 +157,7 @@ export default function NetworkPersonPage() {
           )}
         </div>
       </PageShell>
+      {orgId && hiring && <HireStartDialog open onClose={() => setHiring(false)} orgId={orgId} connectionId={p.id} personName={name} />}
     </div>
   );
 }

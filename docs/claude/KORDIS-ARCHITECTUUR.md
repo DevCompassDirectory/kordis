@@ -1158,4 +1158,25 @@ Pascal gaf op 22-12 akkoord op de negen voorstellen voor 2.5.
 | De functies | `propose-terms`, `respond-to-terms` en `end-standing-agreement`, met sessie, delen `_shared/agreement.ts`. Niet mogen en niet bestaan geven hetzelfde antwoord; een voorstel dat intussen veranderde geeft `conflict` met reden `turn` |
 | De module | `modules/network/agreements.ts` en `components/agreements/`. De eigen voorwaarden komen via `modules/passport` (index) |
 | Databasetests | N114 tot en met N119. De tegenproef geeft nog steeds 23 fouten |
+| Later | Pascal wil op 22-12 dat de zzp'er op F9 ook zelf een nieuwe afspraak kan invullen, naast een set uit Mijn voorwaarden kiezen, en hetzelfde bij Opdrachtgever uitnodigen. De database en de functies kunnen het al; alleen F9, de uitnodiging en een tekst voor de zzp'er boven het formulier. Nog niet gebouwd |
 
+
+### 3.67 Persoon inhuren (22-12)
+
+Pascal gaf op 22-12 akkoord op de acht voorstellen voor 2.6.
+
+| Onderwerp | Keuze |
+|---|---|
+| Schrijven | de browser schrijft geen boeking meer zelf: `insert`, `update` en `delete` op `bookings` en `booking_roles` zijn weg voor `authenticated`. Een concept gaat via `save_booking_draft`, versturen via `send-booking-invite` (met sessie), dat `send_booking_invite` aanroept (alleen service role) |
+| Wie inhuurt | eigenaar en planner, en een projectleider op zijn eigen projecten (`can_manage_bookings_as`, E00 1). Een projectleider ziet in Wie alleen de relaties met een klus op zijn projecten, en van een vaste afspraak de naam, niet de afspraken |
+| Wie je kunt kiezen | alleen het eigen netwerk (`hire_context`), of een e-mailadres. Een adres van een actieve relatie wordt die relatie. Een beeindigde relatie wordt een uitnodiging op het adres, met de naam erbij: een nieuwe kennismaking (`hire.who.ended`) |
+| Concept | wordt bewaard met de knop Als concept bewaren en opent weer met `?concept=<id>`. Een persoon uit het netwerk komt mee met `?verbinding=<id>`. Afspraken die nog niet compleet zijn, gaan niet mee in het concept |
+| Afspraken | met een getekende vaste afspraak die op de eerste dag geldt, vult die zich in; bij meer kiest de planner. Iets anders afspreken kan alleen met een toelichting (`invalid_input:note`). Zonder vaste afspraak het lege formulier met prijs per uur, per dag of vast. Kordis stelt geen prijs voor. `send_booking_invite` legt de set vast als voorstel van de inhurende kant als er geen vaste afspraak is of de set afwijkt. In de praktijk telt een vaste afspraak pas als hij getekend is (2.12) |
+| Nieuwe kolommen | `bookings.invite_message` (hoogstens 4000 tekens) en `bookings.terms_note` (hoogstens 2000) |
+| Reactietermijn | standaard de dagen uit `booking_response_days` vanaf vandaag, en nooit op of na de eerste dag. De browser stuurt het einde van de gekozen dag. Het token loopt af op de dag na de start, of eerder na `link_days_booking` dagen |
+| De snelle route | E6 laat alleen zien wat hem tegenhoudt (`fast_route_blockers`, in een uitklapper bij een concept). De knop Afronden en versturen komt met 2.11 |
+| Na versturen | de boeking op `sent`, een nieuw token `booking_invite` (een oud wordt ingetrokken), een melding `job_invited` als het profiel bekend is, en de mail `mail.job.invite` met een link naar D2 (`/klus/:token`). D2 komt met 2.7; tot dan laat Pascal geen pilotbedrijf inhuren (ACTIES-PASCAL 4) |
+| Gratis dossiers | tellen af bij het versturen, niet bij een concept |
+| Inhuren vanaf E12 | een venster (`HireStartDialog`, via `modules/projects/index.ts`): een lopend project kiezen, of de dagen en de plaats invullen. Dan maakt Kordis een project met de naam `hire.quick.defaultName` en gaat naar E6 met de persoon gekozen |
+| Wat later komt | een tegenvoorstel van de zzp'er beantwoorden op E6 (2.7), de keten (2.15) en de items voor het buitenland (2.13). E6 toont nu alleen de zin over het werkland |
+| Databasetests | N120 tot en met N124, waaronder de controle van de stap: niemand buiten het netwerk (N121). D01, D03, D07, D08, D15, D17 en J03 gaan nu via de functies. De tegenproef geeft nog steeds 23 fouten |
