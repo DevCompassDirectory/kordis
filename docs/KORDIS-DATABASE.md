@@ -1032,6 +1032,8 @@ create index on booking_roles (project_role_id);
 
 **De klus aan de kant van de zzp'er** (ARCHITECTUUR 3.68). D2 leest via `get_job_by_token`, F3 via `my_jobs` en F4 via `job_detail`; de stand komt uit `job_stage`. Accepteren en afwijzen gaan via `respond_to_booking`, een ander voorstel bij een klus via `propose_job_terms` en het antwoord van het bedrijf via `respond_job_terms`. Een boeking heeft ook `decline_reason`, en `offered_terms_set_id` en `offered_agreement_id`: wat het bedrijf aanbood, zodat het na een afgewezen voorstel weer geldt. Een bericht gaat alleen via `post_booking_message`, zodat de andere kant een melding krijgt.
 
+**De tab Mensen** (ARCHITECTUUR 3.69). `booking_step_inputs` geeft de feiten van de stand, met `proposal_side` uit `booking_proposal_side`; `project_people`, `my_jobs` en `job_detail` geven ze als `step`, en `job_stage` is weg. Herinneren gaat via `remind_booking`, annuleren door beide kanten via `cancel_booking`, een bericht via `post_booking_message_as` (de oude `post_booking_message` roept die aan). Het bedrijf leest berichten met `booking_messages_for`, en `booking_copy` geeft een geannuleerde of afgewezen klus als begin van een nieuwe uitnodiging. Een boeking heeft `reminded_at` (hooguit een herinnering per dag) en `message_mailed_at` (hooguit een mail per uur over berichten). `bookings` staat in de publicatie van Realtime.
+
 **Een boeking heeft een of meer rollen** (KORDIS-DOSSIER 3.6). Regels die `send-booking-invite` controleert voordat er iets verstuurd wordt:
 
 - er is minstens een rol

@@ -1,7 +1,7 @@
 // F4 Klusdetail, /klussen/:id (F4, ARCHITECTUUR 3.68). The same job as D2, in the app: on top what is asked
 // of him now, then the job, the terms, the certificates and the messages. While the job waits on his answer,
 // the buttons of D2 stand on top. A job of someone else does not exist for him (F4 5). The dossier, the
-// documents, abroad, his own people and Ik kan toch niet come with their steps.
+// documents, abroad and his own people come with their steps. Ik kan toch niet came with 2.8 (ARCHITECTUUR 3.69).
 import "~/core/i18n/jobs";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "react-router";
@@ -17,6 +17,7 @@ import { JobRoles } from "~/modules/jobs/components/JobRoles";
 import { JobTerms } from "~/modules/jobs/components/JobTerms";
 import { JobTodo } from "~/modules/jobs/components/JobTodo";
 import { JobWhat } from "~/modules/jobs/components/JobWhat";
+import { JobWithdraw } from "~/modules/jobs/components/JobWithdraw";
 import { fetchJob, stageWords } from "~/modules/jobs/jobs";
 
 export default function JobPage() {
@@ -95,6 +96,7 @@ export default function JobPage() {
         <JobTerms job={j} />
         <JobRequired job={j} />
         <JobMessages job={j} onSent={refresh} />
+        {j.state === "accepted" && !j.past && <JobWithdraw job={j} onDone={refresh} />}
       </div>
     </PageShell>
   );

@@ -557,6 +557,7 @@ export type Database = {
           invite_message: string | null
           invite_name: string | null
           invited_at: string | null
+          message_mailed_at: string | null
           offered_agreement_id: string | null
           offered_terms_set_id: string | null
           origin: string
@@ -566,6 +567,7 @@ export type Database = {
           referral_fee_payer: string | null
           referral_fee_unit: string | null
           referred_by_org_id: string | null
+          reminded_at: string | null
           responded_at: string | null
           response_deadline: string | null
           route: string
@@ -579,14 +581,14 @@ export type Database = {
           work_country_code: string
           worker_org_id: string | null
           worker_profile_id: string | null
+          booking_reminded_today: boolean | null
           job_hiring_people: {
             email: string
             org_id: string
             profile_id: string
           } | null
-          job_stage: string | null
         }
-        ComputedFields: "job_hiring_people" | "job_stage"
+        ComputedFields: "booking_reminded_today" | "job_hiring_people"
         Insert: {
           archived_at?: string | null
           cancel_reason?: string | null
@@ -606,6 +608,7 @@ export type Database = {
           invite_message?: string | null
           invite_name?: string | null
           invited_at?: string | null
+          message_mailed_at?: string | null
           offered_agreement_id?: string | null
           offered_terms_set_id?: string | null
           origin?: string
@@ -615,6 +618,7 @@ export type Database = {
           referral_fee_payer?: string | null
           referral_fee_unit?: string | null
           referred_by_org_id?: string | null
+          reminded_at?: string | null
           responded_at?: string | null
           response_deadline?: string | null
           route?: string
@@ -648,6 +652,7 @@ export type Database = {
           invite_message?: string | null
           invite_name?: string | null
           invited_at?: string | null
+          message_mailed_at?: string | null
           offered_agreement_id?: string | null
           offered_terms_set_id?: string | null
           origin?: string
@@ -657,6 +662,7 @@ export type Database = {
           referral_fee_payer?: string | null
           referral_fee_unit?: string | null
           referred_by_org_id?: string | null
+          reminded_at?: string | null
           responded_at?: string | null
           response_deadline?: string | null
           route?: string
@@ -4411,14 +4417,27 @@ export type Database = {
       archive_booking: { Args: { target_booking: string }; Returns: undefined }
       archive_work_role: { Args: { p_role: string }; Returns: string }
       audit_org_id: { Args: { rec: Json; tbl: string }; Returns: string }
+      booking_copy: { Args: { p_booking: string }; Returns: Json }
       booking_draft: { Args: { p_booking: string }; Returns: Json }
       booking_has_custom_requirements: {
         Args: { target_booking: string }
         Returns: boolean
       }
+      booking_messages_for: { Args: { p_booking: string }; Returns: Json }
+      booking_missing_names: { Args: { p_booking: string }; Returns: Json }
       booking_missing_required: {
         Args: { target_booking: string }
         Returns: number
+      }
+      booking_proposal_side: { Args: { p_booking: string }; Returns: string }
+      booking_reminded_today: {
+        Args: {
+          b: Omit<
+            Database["public"]["Tables"]["bookings"]["Row"],
+            Database["public"]["Tables"]["bookings"]["ComputedFields"]
+          >
+        }
+        Returns: boolean
       }
       booking_step_inputs: { Args: { p_booking: string }; Returns: Json }
       booking_terms_facts: {
@@ -4473,6 +4492,15 @@ export type Database = {
       cancel_account_deletion: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      cancel_booking: {
+        Args: {
+          p_actor: string
+          p_booking: string
+          p_reason: string
+          p_token_hash?: string
+        }
+        Returns: Record<string, unknown>
       }
       cancel_email_change: {
         Args: Record<PropertyKey, never>
@@ -4780,15 +4808,6 @@ export type Database = {
       }
       job_previous_terms: { Args: { p_proposal: string }; Returns: Json }
       job_proposals: { Args: { p_project: string }; Returns: Json }
-      job_stage: {
-        Args: {
-          b: Omit<
-            Database["public"]["Tables"]["bookings"]["Row"],
-            Database["public"]["Tables"]["bookings"]["ComputedFields"]
-          >
-        }
-        Returns: string
-      }
       job_threshold: { Args: { p_day: string }; Returns: Json }
       job_token: {
         Args: { p_token_hash: string }
@@ -4908,6 +4927,10 @@ export type Database = {
         Args: { p_body: string; p_booking: string }
         Returns: string
       }
+      post_booking_message_as: {
+        Args: { p_actor: string; p_body: string; p_booking: string }
+        Returns: Record<string, unknown>
+      }
       prefill_dossier_answers: {
         Args: { target_dossier: string }
         Returns: number
@@ -4969,6 +4992,7 @@ export type Database = {
           viewer: string
         }[]
       }
+      project_people: { Args: { p_project: string }; Returns: Json }
       project_role_certificates_json: {
         Args: { p_role: string }
         Returns: Json
@@ -5110,6 +5134,10 @@ export type Database = {
       registration_verified: {
         Args: { p_number: string; p_org: string }
         Returns: string
+      }
+      remind_booking: {
+        Args: { p_actor: string; p_booking: string; p_token_hash: string }
+        Returns: Record<string, unknown>
       }
       remove_member: {
         Args: { p_org: string; p_profile: string }

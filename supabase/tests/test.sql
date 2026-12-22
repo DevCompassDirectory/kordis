@@ -2069,15 +2069,107 @@ select code from propose_job_terms(test.id('Z1'), test.id('bkT'), '{"rate_cents"
 select code from propose_job_terms(test.id('Z1'), test.id('bkU'), '{"rate_cents":2600,"rate_unit":"hour"}');
 select code from propose_job_terms(test.id('P'), test.id('bkU'), '{"rate_cents":2500,"rate_unit":"hour"}');
 select test.ok('N129 de stand van een klus: wacht op het bedrijf, of op de zzp''er na een tegenvoorstel van het bedrijf',
-  (select job_stage(b) = 'waiting_company' from bookings b where b.id = test.id('bkT'))
-  and (select job_stage(b) = 'proposal_back' from bookings b where b.id = test.id('bkU')));
+  (select booking_step_inputs(test.id('bkT')) ->> 'proposal_side' = 'worker')
+  and (select booking_step_inputs(test.id('bkU')) ->> 'proposal_side' = 'hiring_org'));
 select test.ok('N128 Mijn klussen en Klusdetail: alleen zijn eigen klussen, zonder bedragen; berichten tussen de twee partijen, met een melding',
-  (select exists (select 1 from jsonb_array_elements(mine) e where e ->> 'id' = test.id('bk26')::text and e ? 'stage' and not e ? 'terms')
-          and not_mine = '[]'::jsonb and detail ->> 'stage' in ('certificate_missing', 'intake_needed', 'complete')
+  (select exists (select 1 from jsonb_array_elements(mine) e where e ->> 'id' = test.id('bk26')::text and e ? 'step' and not e ? 'terms')
+          and not_mine = '[]'::jsonb and detail -> 'step' ->> 'booking_state' = 'accepted'
           and sent = 'ok' and empty = 'invalid_input' and direct from n128)
   and (select detail is null and answer = 'ok' from n128b) and (select stranger = 'not_found' from n128c)
   and exists (select 1 from notifications where kind = 'job_message' and subject_id = test.id('bk26') and profile_id = test.id('P'))
   and exists (select 1 from notifications where kind = 'job_message' and subject_id = test.id('bk26') and profile_id = test.id('Z1')));
+-- 2.8 De tab Mensen (ARCHITECTUUR 3.69)
+select test.as('P');
+set role authenticated;
+create temp table n130 as select project_people(test.id('pr26')) planner;
+reset role;
+select test.as('L');
+set role authenticated;
+alter table n130 add column lead jsonb;
+create temp table n130b as select project_people(test.id('pr26')) lead;
+reset role;
+update n130 set lead = (select lead from n130b);
+select test.as('Z1');
+set role authenticated;
+create temp table n130c as select my_jobs(test.id('Z1org')) mine, project_people(test.id('pr26')) worker_list;
+reset role;
+select test.as('X');
+set role authenticated;
+create temp table n130d as select project_people(test.id('pr26')) stranger;
+reset role;
+select test.ok('N130 de stand is voor planner, projectleider en zzp''er dezelfde gebeurtenis',
+  (select bool_and(
+      (select e -> 'step' from jsonb_array_elements(n130.planner -> 'people') e where e ->> 'id' = j ->> 'id')
+        = j -> 'step'
+      and (select e -> 'step' from jsonb_array_elements(n130.lead -> 'people') e where e ->> 'id' = j ->> 'id')
+        = j -> 'step')
+     from n130, n130c, jsonb_array_elements(n130c.mine) j
+    where j ->> 'id' in (test.id('bk26')::text, test.id('bkT')::text, test.id('bkU')::text))
+  and (select count(*) = 3 from n130c, jsonb_array_elements(n130c.mine) j
+        where j ->> 'id' in (test.id('bk26')::text, test.id('bkT')::text, test.id('bkU')::text))
+  and (select planner ->> 'viewer' = 'manager' and lead ->> 'viewer' = 'project_lead' from n130)
+  and (select worker_list is null from n130c) and (select stranger is null from n130d));
+
+create temp table n131 as select
+  (select code from remind_booking(test.id('P'), test.id('bkT'), 'hash-bkT2')) proposal_waits,
+  (select jsonb_build_object('code', code, 'kind', kind, 'email', email) from remind_booking(test.id('P'), test.id('bkU'), 'hash-bkU2')) reminded,
+  (select code from remind_booking(test.id('P'), test.id('bkU'), 'hash-bkU3')) again,
+  (select code from remind_booking(test.id('X'), test.id('bkU'), 'hash-bkU4')) stranger,
+  (select code from remind_booking(test.id('Z1'), test.id('bkU'), 'hash-bkU5')) worker;
+select test.ok('N131 herinneren: hooguit een per dag, alleen wie de klus beheert, met een nieuwe link',
+  (select proposal_waits = 'conflict' and reminded ->> 'code' = 'ok' and reminded ->> 'kind' = 'reminder'
+          and reminded ->> 'email' = (select lower(email) from profiles where id = test.id('Z1'))
+          and again = 'rate_limited' and stranger = 'not_found' and worker = 'not_found' from n131)
+  and exists (select 1 from access_tokens where token_hash = 'hash-bkU' and revoked_at is not null)
+  and exists (select 1 from access_tokens where token_hash = 'hash-bkU2' and revoked_at is null)
+  and not exists (select 1 from access_tokens where token_hash = 'hash-bkU3')
+  and exists (select 1 from notifications where kind = 'job_reminder' and subject_id = test.id('bkU') and profile_id = test.id('Z1')));
+
+select test.as('Z1');
+set role authenticated;
+create temp table n132z as select booking_messages_for(test.id('bk26')) mine;
+reset role;
+select test.as('P');
+set role authenticated;
+create temp table n132p as select booking_messages_for(test.id('bk26')) company;
+reset role;
+select test.as('X');
+set role authenticated;
+create temp table n132x as select booking_messages_for(test.id('bk26')) stranger;
+reset role;
+select test.svc($$update bookings set message_mailed_at = null where id = test.id('bk26')$$);
+create temp table n132 as select
+  (select mail_to from post_booking_message_as(test.id('Z1'), test.id('bk26'), 'Eerste')) first_mail,
+  (select mail_to from post_booking_message_as(test.id('Z1'), test.id('bk26'), 'Tweede')) second_mail,
+  (select code from post_booking_message_as(test.id('X'), test.id('bk26'), 'Hallo')) stranger;
+select test.ok('N132 berichten: beide kanten lezen ze, een mail hooguit een keer per uur per klus',
+  (select jsonb_array_length(mine) >= 2 and exists (select 1 from jsonb_array_elements(mine) e where (e ->> 'mine')::boolean) from n132z)
+  and (select jsonb_array_length(company) >= 2 from n132p) and (select stranger is null from n132x)
+  and (select first_mail ? (select lower(email) from profiles where id = test.id('P')) and second_mail = '[]'::jsonb
+              and stranger = 'not_found' from n132));
+
+create temp table n133 as select
+  (select code from cancel_booking(test.id('Z1'), test.id('bkT'), 'Toch niet')) worker_before,
+  (select code from cancel_booking(test.id('P'), test.id('bkT'), '  ')) no_reason,
+  (select code from cancel_booking(test.id('X'), test.id('bkT'), 'Weg')) stranger,
+  (select jsonb_build_object('code', code, 'side', side, 'to', recipients)
+     from cancel_booking(test.id('P'), test.id('bkT'), 'Het podium gaat niet door')) cancelled,
+  (select code from cancel_booking(test.id('P'), test.id('bkT'), 'Nog eens')) again,
+  (select jsonb_build_object('code', code, 'side', side, 'to', recipients)
+     from cancel_booking(test.id('Z1'), test.id('bk26'), 'Ik ben ziek')) withdrew;
+select test.ok('N133 annuleren: het bedrijf met een reden, de zzp''er na het accepteren met een bericht; open voorstellen en de link vervallen',
+  (select worker_before = 'conflict' and no_reason = 'invalid_input' and stranger = 'not_found'
+          and cancelled ->> 'code' = 'ok' and cancelled ->> 'side' = 'hiring_org'
+          and cancelled -> 'to' ? (select lower(email) from profiles where id = test.id('Z1')) and again = 'conflict'
+          and withdrew ->> 'code' = 'ok' and withdrew ->> 'side' = 'worker'
+          and withdrew -> 'to' ? (select lower(email) from profiles where id = test.id('P')) from n133)
+  and (select state = 'cancelled' and cancelled_by_side = 'hiring_org' and cancel_reason = 'Het podium gaat niet door'
+         from bookings where id = test.id('bkT'))
+  and (select state = 'cancelled' and cancelled_by_side = 'worker' from bookings where id = test.id('bk26'))
+  and not exists (select 1 from terms_proposals where booking_id = test.id('bkT') and state = 'open')
+  and exists (select 1 from access_tokens where token_hash = 'hash-bkT' and revoked_at is not null)
+  and exists (select 1 from notifications where kind = 'job_cancelled' and subject_id = test.id('bkT') and profile_id = test.id('Z1'))
+  and exists (select 1 from notifications where kind = 'job_withdrew' and subject_id = test.id('bk26') and profile_id = test.id('P')));
 select test.svc($$update org_entitlements set valid_until = current_date - 1 where org_id = test.id('A')$$);
 
 \echo

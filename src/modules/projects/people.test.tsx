@@ -1,0 +1,272 @@
+// E4.1 Mensen (step 2.8, ARCHITECTUUR 3.69), inside the shell of the app, with a pretend Supabase and pretend
+// functions. That the planner, the project lead and the zzp'er get the same facts for a job is checked in
+// the database (N130); here that those facts give one step for all three.
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { createMemoryRouter, RouterProvider } from "react-router";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import AppLayout from "~/app/AppLayout";
+import { resetSessionForTest } from "~/core/auth/session";
+import { setSupabaseForTest } from "~/core/data/supabase";
+import { personStep, stepInput } from "~/core/status/personStep";
+import { groupByRole, peopleFrom } from "~/modules/projects/people";
+import ProjectPage from "~/modules/projects/pages/ProjectPage";
+import ProjectPeopleTab from "~/modules/projects/pages/ProjectPeopleTab";
+import { fakeSupabase, membership } from "~/test/fakeSupabase";
+
+const project = {
+  id: "p1",
+  org_id: "a",
+  name: "Festival Noord",
+  reference: null,
+  starts_on: "2099-06-10",
+  ends_on: "2099-06-14",
+  location_name: null,
+  city: null,
+  country_code: "NL",
+  client_name: null,
+  is_auto_created: false,
+  archived_at: null,
+  leads: [],
+  people: [],
+  viewer: "manager",
+};
+
+const facts = (extra: Record<string, unknown> = {}) => ({
+  booking_state: "accepted",
+  has_open_proposal: false,
+  proposal_side: null,
+  missing_required: 0,
+  has_valid_intake: true,
+  dossier_state: null,
+  dossier_has_outcome: false,
+  agreement_state: null,
+  ...extra,
+});
+
+const role = (id: string, name: string, extra: Record<string, unknown> = {}) => ({ id, name, headcount: 2, startsOn: "2099-06-11", endsOn: "2099-06-13", hired: 1, ...extra });
+
+const person = (id: string, name: string, extra: Record<string, unknown> = {}) => ({
+  id,
+  personName: name,
+  businessName: null,
+  roleIds: ["r1"],
+  startsOn: "2099-06-11",
+  endsOn: "2099-06-13",
+  invitedAt: "2099-06-01T10:00:00Z",
+  remindedToday: false,
+  step: facts(),
+  missing: null,
+  cancelledAt: null,
+  cancelledBySide: null,
+  cancelReason: null,
+  declineReason: null,
+  messages: 0,
+  ...extra,
+});
+
+const list = (people: unknown[], extra: Record<string, unknown> = {}) => ({
+  viewer: "manager",
+  roles: [role("r1", "Rigger"), role("r2", "Stagehand", { headcount: 1 })],
+  people,
+  ...extra,
+});
+
+function functions(answer: (name: string, body: Record<string, unknown>) => unknown) {
+  const calls: Array<{ name: string; body: Record<string, unknown> }> = [];
+  vi.stubEnv("VITE_SUPABASE_URL", "https://proef.supabase.co");
+  vi.stubEnv("VITE_SUPABASE_PUBLISHABLE_KEY", "sb_publishable_proef");
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string, init: RequestInit) => {
+      const name = url.split("/").pop()!;
+      const body = JSON.parse(String(init.body)) as Record<string, unknown>;
+      calls.push({ name, body });
+      return new Response(JSON.stringify(answer(name, body)));
+    }),
+  );
+  return calls;
+}
+
+function open(people: unknown, { orgRole = "planner", rpc = {} as Record<string, unknown> } = {}) {
+  const fake = fakeSupabase({
+    user: { id: "u1", email: "petra@podium.nl" },
+    tables: {
+      org_members: [membership("a", "Podium Noord", "company", orgRole)],
+      organizations: [{ id: "a", free_dossiers_used: 0 }],
+      org_entitlements: [{ org_id: "a", module_key: "core", is_active: true, source: "pilot", valid_until: "2099-12-31" }],
+    },
+    rpc: { admin_step: "none", project_detail: [project], project_people: people, job_proposals: [], booking_messages_for: [], ...rpc },
+  });
+  const router = createMemoryRouter(
+    [
+      {
+        Component: AppLayout,
+        children: [
+          { path: "/projecten/:id", Component: ProjectPage, children: [{ path: "mensen", Component: ProjectPeopleTab }] },
+          { path: "/projecten/:id/inhuren", Component: () => <p>inhuren</p> },
+        ],
+      },
+    ],
+    { initialEntries: ["/projecten/p1/mensen"] },
+  );
+  render(<RouterProvider router={router} />);
+  return { ...fake, router, user: userEvent.setup() };
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+  resetSessionForTest();
+  setSupabaseForTest(undefined);
+  document.body.innerHTML = "";
+  localStorage.clear();
+  sessionStorage.clear();
+});
+
+describe("E4.1 Mensen", () => {
+  it("per rol wie er staat, met de stand en de ene knop: Herinner bij een uitnodiging", async () => {
+    const calls = functions(() => ({ ok: true, data: { bookingId: "b1", kind: "reminder", mailed: true } }));
+    const { user } = open(list([person("b1", "Sven de Vries", { step: facts({ booking_state: "sent" }) })]));
+    expect(await screen.findByText("Sven de Vries")).toBeTruthy();
+    expect(screen.getByText("Uitgenodigd, sinds 01-06-2099")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: /Rigger/ })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Herinner" }));
+    await waitFor(() => expect(calls.at(-1)).toEqual({ name: "remind-booking", body: { bookingId: "b1" } }));
+    expect(await screen.findByText("Herinnering verstuurd. Morgen kan het opnieuw.")).toBeTruthy();
+  });
+
+  it("vandaag al herinnerd: geen knop, wel waarom", async () => {
+    open(list([person("b1", "Sven de Vries", { step: facts({ booking_state: "sent" }), remindedToday: true })]));
+    expect(await screen.findByText("Vandaag is er al een herinnering verstuurd.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Herinner" })).toBeNull();
+  });
+
+  it("wie meer rollen heeft, staat een keer, onder zijn eerste rol; ontbrekende certificaten bij naam", async () => {
+    open(
+      list([
+        person("b1", "Sven de Vries", {
+          roleIds: ["r1", "r2"],
+          step: facts({ missing_required: 1 }),
+          missing: ["VCA Basis"],
+        }),
+      ]),
+    );
+    expect(await screen.findByText("Ook: Stagehand")).toBeTruthy();
+    expect(screen.getAllByText("Sven de Vries")).toHaveLength(1);
+    expect(screen.getByText("VCA Basis")).toBeTruthy();
+    expect(screen.getByText("Wacht op Sven de Vries")).toBeTruthy();
+  });
+
+  it("bij een rol met plekken open: hoeveel, en inhuren voor die rol", async () => {
+    open(list([person("b1", "Sven de Vries")]));
+    expect(await screen.findByText("Nog 1 open")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Persoon inhuren voor Rigger" }).getAttribute("href")).toBe("/projecten/p1/inhuren?rol=r1");
+  });
+
+  it("alleen wat op mij wacht: een concept en een voorstel, niet wie op de zzp'er wacht", async () => {
+    const { user } = open(
+      list([
+        person("b1", "Sven de Vries", { step: facts({ booking_state: "sent" }) }),
+        person("b2", "Anna Bakker", { step: facts({ booking_state: "draft" }) }),
+        person("b3", "Tom Smit", { step: facts({ booking_state: "sent", has_open_proposal: true, proposal_side: "worker" }) }),
+      ]),
+    );
+    await screen.findByText("Sven de Vries");
+    await user.click(screen.getByLabelText("Alleen wat op mij wacht"));
+    expect(screen.queryByText("Sven de Vries")).toBeNull();
+    expect(screen.getByText("Anna Bakker")).toBeTruthy();
+    expect(screen.getByText("Tom Smit")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Verder" }).getAttribute("href")).toBe("/projecten/p1/inhuren?concept=b2");
+    expect(screen.getByRole("link", { name: "Bekijk voorstel" }).getAttribute("href")).toBe("/projecten/p1/mensen#voorstellen");
+  });
+
+  it("afgewezen en geannuleerd staan onderaan, met het bericht van wie zich terugtrok", async () => {
+    open(
+      list([
+        person("b1", "Sven de Vries"),
+        person("b2", "Kees Smit", { step: facts({ booking_state: "cancelled" }), cancelledBySide: "worker", cancelReason: "Ik ben ziek" }),
+      ]),
+    );
+    expect(await screen.findByText("Afgewezen en geannuleerd")).toBeTruthy();
+    expect(screen.getByText("Kees Smit heeft zich teruggetrokken: Ik ben ziek")).toBeTruthy();
+  });
+
+  it("annuleren vraagt een reden, en kan daarna opnieuw uitnodigen", async () => {
+    const calls = functions(() => ({ ok: true, data: { bookingId: "b1", side: "hiring_org" } }));
+    const { user, router } = open(list([person("b1", "Sven de Vries", { step: facts({ booking_state: "sent" }) })]));
+    await screen.findByText("Sven de Vries");
+    await user.click(within(document.querySelector("[data-people-list]") as HTMLElement).getByRole("button", { name: "Meer" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Annuleren" }));
+    const dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByRole("button", { name: "Klus annuleren" }));
+    expect(await within(dialog).findByText("Geef een reden. Sven de Vries leest hem.")).toBeTruthy();
+    expect(calls.filter((c) => c.name === "cancel-booking")).toHaveLength(0);
+    await user.type(within(dialog).getByLabelText("Reden"), "Het podium gaat niet door");
+    await user.click(within(dialog).getByLabelText("Daarna een nieuwe uitnodiging beginnen met dezelfde gegevens"));
+    await user.click(within(dialog).getByRole("button", { name: "Klus annuleren" }));
+    await waitFor(() => expect(calls.at(-1)).toEqual({ name: "cancel-booking", body: { bookingId: "b1", reason: "Het podium gaat niet door" } }));
+    await waitFor(() => expect(router.state.location.search).toBe("?opnieuw=b1"));
+  });
+
+  it("een bericht sturen bij een klus", async () => {
+    const calls = functions(() => ({ ok: true, data: { bookingId: "b1" } }));
+    const { user } = open(list([person("b1", "Sven de Vries")]));
+    await screen.findByText("Sven de Vries");
+    await user.click(within(document.querySelector("[data-people-list]") as HTMLElement).getByRole("button", { name: "Meer" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Bericht sturen" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText("Nog geen berichten.")).toBeTruthy();
+    await user.type(within(dialog).getByLabelText("Bericht aan Sven de Vries"), "Neem je harnas mee");
+    await user.click(within(dialog).getByRole("button", { name: "Bericht versturen" }));
+    await waitFor(() => expect(calls.at(-1)).toEqual({ name: "post-booking-message", body: { bookingId: "b1", body: "Neem je harnas mee" } }));
+  });
+
+  it("de projectleider: Wacht op planner, zonder knop", async () => {
+    open(list([person("b1", "Sven de Vries", { step: facts({ dossier_state: "draft", dossier_has_outcome: true }) })], { viewer: "project_lead" }));
+    expect(await screen.findByText("Wacht op planner")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Bekijk en leg vast" })).toBeNull();
+  });
+
+  it("zonder rollen: eerst de rollen", async () => {
+    open(list([], { roles: [] }));
+    expect(await screen.findByText("Begin bij de rollen. Daarna huur je mensen in.")).toBeTruthy();
+  });
+});
+
+describe("de stand op een plek", () => {
+  const cases = [
+    facts({ booking_state: "draft" }),
+    facts({ booking_state: "sent" }),
+    facts({ booking_state: "sent", has_open_proposal: true, proposal_side: "worker" }),
+    facts({ booking_state: "sent", has_open_proposal: true, proposal_side: "hiring_org" }),
+    facts({ missing_required: 2 }),
+    facts({ has_valid_intake: false }),
+    facts(),
+    facts({ dossier_state: "draft", dossier_has_outcome: true }),
+    facts({ dossier_state: "locked", agreement_state: "awaiting_signature" }),
+    facts({ dossier_state: "locked", agreement_state: "signed" }),
+    facts({ booking_state: "cancelled" }),
+  ];
+
+  it("dezelfde gegevens geven planner, projectleider en zzp'er dezelfde gebeurtenis", () => {
+    for (const c of cases) {
+      const planner = personStep(stepInput(c as never, "manager"));
+      const lead = personStep(stepInput(c as never, "project_lead"));
+      const worker = personStep(stepInput(c as never, "worker"));
+      // Locking is the planner's: the lead waits for him. Otherwise one step.
+      expect(lead).toBe(planner === "you_lock" ? "waiting_planner" : planner);
+      expect(worker).toBe(planner);
+    }
+  });
+
+  it("de lijst per rol en het omzetten", () => {
+    const data = peopleFrom(list([person("b1", "Sven", { roleIds: ["r2", "r1"] }), person("b2", "Anna", { roleIds: ["gone"] })]))!;
+    const groups = groupByRole(data.people, data.roles);
+    expect(groups.map((g) => [g.role.id, g.people.map((p) => p.id)])).toEqual([
+      ["r1", ["b2"]],
+      ["r2", ["b1"]],
+    ]);
+    expect(data.people[0]!.invitedOn).toBe("2099-06-01");
+  });
+});

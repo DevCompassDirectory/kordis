@@ -113,6 +113,7 @@ VITE_SUPABASE_URL=https://drdiccddawqszctkfmnc.supabase.co node scripts/test-sub
 13. ~~Nog geen pilotbedrijf laten inhuren tot 2.7 af is.~~ Vervallen op 22-12: D2 staat er met 2.7.
 14. **De nieuwe teksten van Persoon inhuren nalezen** (TEKSTEN-APP-M2A, Bij het bouwen erbij (2.6)), vooral de standaardnaam van een project dat Kordis maakt bij Inhuren vanaf het netwerk: "Klus {name}".
 15. **De nieuwe teksten van de klus nalezen** (TEKSTEN-APP-M2B, Bij het bouwen erbij (2.7)), en de drie mails `mail.job.accepted`, `mail.job.declined` en `mail.job.proposal`. Probeer de klus een keer helemaal met twee eigen accounts: uitnodigen als bedrijf, de mail openen, accepteren als zzp'er.
+16. **De tab Mensen proberen** (2.8), met dezelfde twee accounts: herinneren, een bericht sturen, en annuleren, een keer als bedrijf en een keer als zzp'er met Ik kan toch niet. Lees de mails `mail.job.reminder`, `mail.job.remindTodo`, `mail.job.cancelled`, `mail.job.withdrew` en `mail.job.message` (TEKSTEN-APP-M2B) en de nieuwe teksten onder Bij het bouwen erbij (2.8).
 
 ## 4a. Zoekmachines (V.18)
 

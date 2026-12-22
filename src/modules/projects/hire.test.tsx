@@ -115,6 +115,7 @@ function open(path: string, { orgRole = "planner", rpc = {} as Record<string, un
       hire_context: context(),
       save_booking_draft: [{ code: "ok", field: null, booking_id: "b1" }],
       booking_draft: null,
+      project_people: { viewer: "manager", roles: [{ id: "r1", name: "Rigger", headcount: 2, startsOn: "2099-06-11", endsOn: "2099-06-13", hired: 0 }], people: [] },
       project_overview: [project],
       network_person: {
         id: "c1",

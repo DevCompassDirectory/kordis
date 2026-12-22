@@ -35,13 +35,20 @@ function start() {
   const client = getSupabase();
   if (started === client) return;
   stop?.();
+  // Another client (only in tests) starts from loading, not from what the one before it said.
+  if (started !== undefined) current = loading;
   started = client;
   if (!client) {
     set(signedOut);
     return;
   }
-  void client.auth.getSession().then(({ data }) => set(fromUser(data.session?.user)));
-  const { data } = client.auth.onAuthStateChange((_event, session) => set(fromUser(session?.user)));
+  // An answer of a client that is no longer the one (only in tests) arrives late and says nothing.
+  void client.auth.getSession().then(({ data }) => {
+    if (started === client) set(fromUser(data.session?.user));
+  });
+  const { data } = client.auth.onAuthStateChange((_event, session) => {
+    if (started === client) set(fromUser(session?.user));
+  });
   stop = () => data.subscription.unsubscribe();
 }
 
@@ -56,7 +63,9 @@ function subscribe(listener: () => void) {
 export function useSession(): Session {
   return useSyncExternalStore(
     subscribe,
-    () => current,
+    // What the store knows holds for the client it listens to. Another client (only in tests) is not
+    // started yet: until it is, nobody is known.
+    () => (started === undefined || started === getSupabase() ? current : loading),
     () => loading,
   );
 }

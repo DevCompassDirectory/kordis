@@ -44,6 +44,20 @@ const termsRow = (extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
+const facts = (extra: Record<string, unknown> = {}) => ({
+  booking_state: "accepted",
+  has_open_proposal: false,
+  proposal_side: null,
+  missing_required: 0,
+  has_valid_intake: true,
+  dossier_state: null,
+  dossier_has_outcome: false,
+  agreement_state: null,
+  ...extra,
+});
+const sent = facts({ booking_state: "sent" });
+const theirTurn = facts({ booking_state: "sent", has_open_proposal: true, proposal_side: "worker" });
+
 const job = (extra: Record<string, unknown> = {}) => ({
   id: "b1",
   state: "sent",
@@ -177,7 +191,7 @@ describe("D2 de klus met de link", () => {
 
   it("ingelogd als de persoon voor wie de klus is: de klus opent in de app", async () => {
     functions(() => openLink());
-    const { router } = open(`/klus/${TOKEN}`, { rpc: { job_detail: job({ intakeValid: false, stage: "waiting_answer", messages: [] }) } });
+    const { router } = open(`/klus/${TOKEN}`, { rpc: { job_detail: job({ intakeValid: false, step: sent, messages: [] }) } });
     await waitFor(() => expect(router.state.location.pathname).toBe("/klussen/b1"));
   });
 
@@ -192,14 +206,14 @@ describe("D2 de klus met de link", () => {
 describe("F4 Klusdetail", () => {
   it("wacht op zijn antwoord: accepteren met de sessie", async () => {
     const calls = functions(() => ({ ok: true, data: { bookingId: "b1" } }));
-    const { user } = open("/klussen/b1", { rpc: { job_detail: job({ intakeValid: false, stage: "waiting_answer", messages: [] }) } });
+    const { user } = open("/klussen/b1", { rpc: { job_detail: job({ intakeValid: false, step: sent, messages: [] }) } });
     await user.click(await screen.findByRole("button", { name: "Accepteren" }));
     await waitFor(() => expect(calls.at(-1)).toEqual({ name: "respond-to-booking", body: { action: "accept", bookingId: "b1" } }));
   });
 
   it("een eigen voorstel ligt bij het bedrijf: geen accepteren, wel afwijzen", async () => {
     functions(() => ({ ok: true, data: {} }));
-    open("/klussen/b1", { rpc: { job_detail: job({ intakeValid: true, stage: "waiting_company", messages: [], proposal: { id: "tp1", note: "Mijn prijs", createdAt: "2099-06-01T10:00:00Z", previous: termsRow({ rate_cents: 4000 }) } }) } });
+    open("/klussen/b1", { rpc: { job_detail: job({ intakeValid: true, step: theirTurn, messages: [], proposal: { id: "tp1", note: "Mijn prijs", createdAt: "2099-06-01T10:00:00Z", previous: termsRow({ rate_cents: 4000 }) } }) } });
     expect(await screen.findByText(/Je voorstel ligt bij Podium Noord/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Accepteren" })).toBeNull();
     expect(screen.getByRole("button", { name: "Afwijzen" })).toBeTruthy();
@@ -207,7 +221,7 @@ describe("F4 Klusdetail", () => {
 
   it("andere afspraken voorstellen: zonder prijs gaat er niets weg", async () => {
     const calls = functions(() => ({ ok: true, data: {} }));
-    const { user } = open("/klussen/b1", { rpc: { job_detail: job({ intakeValid: true, stage: "waiting_answer", messages: [] }) } });
+    const { user } = open("/klussen/b1", { rpc: { job_detail: job({ intakeValid: true, step: sent, messages: [] }) } });
     await user.click(await screen.findByRole("button", { name: "Andere afspraken voorstellen" }));
     await user.click(await screen.findByRole("button", { name: "Voorstel versturen" }));
     expect(calls.filter((c) => c.name === "propose-terms")).toHaveLength(0);
@@ -218,17 +232,33 @@ describe("F4 Klusdetail", () => {
       state: "accepted",
       termsConfirmedAt: "2099-06-01T10:00:00Z",
       intakeValid: false,
-      stage: "certificate_missing",
+      step: facts({ missing_required: 1, has_valid_intake: false }),
       required: [{ typeKey: "vca_basic", name: "VCA Basis", legalNote: null, status: "missing" }],
       messages: [],
     });
-    const { user, calls } = open("/klussen/b1", { rpc: { job_detail: accepted, post_booking_message: "ok" } });
+    const calls = functions(() => ({ ok: true, data: { bookingId: "b1" } }));
+    const { user } = open("/klussen/b1", { rpc: { job_detail: accepted } });
     expect(await screen.findByText("VCA Basis toevoegen")).toBeTruthy();
     expect(screen.getByText("De ondernemers-intake invullen")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Accepteren" })).toBeNull();
     await user.type(screen.getByLabelText("Bericht aan Podium Noord"), "Ik neem mijn harnas mee");
     await user.click(screen.getByRole("button", { name: "Bericht versturen" }));
-    await waitFor(() => expect(calls.find((c) => c.name === "post_booking_message")?.args).toEqual({ p_booking: "b1", p_body: "Ik neem mijn harnas mee" }));
+    await waitFor(() => expect(calls.at(-1)).toEqual({ name: "post-booking-message", body: { bookingId: "b1", body: "Ik neem mijn harnas mee" } }));
+  });
+
+  it("ik kan toch niet: alleen na het accepteren, met een verplicht bericht", async () => {
+    const calls = functions(() => ({ ok: true, data: { bookingId: "b1", side: "worker" } }));
+    const accepted = job({ state: "accepted", termsConfirmedAt: "2099-06-01T10:00:00Z", intakeValid: true, step: facts(), messages: [] });
+    const { user } = open("/klussen/b1", { rpc: { job_detail: accepted } });
+    expect(await screen.findByText("Podium Noord werkt aan je dossier")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Ik kan toch niet" }));
+    const dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByRole("button", { name: "Terugtrekken" }));
+    expect(await within(dialog).findByText("Schrijf een bericht, zodat Podium Noord weet waar het aan toe is.")).toBeTruthy();
+    expect(calls.filter((c) => c.name === "cancel-booking")).toHaveLength(0);
+    await user.type(within(dialog).getByLabelText("Bericht aan Podium Noord"), "Ik ben ziek");
+    await user.click(within(dialog).getByRole("button", { name: "Terugtrekken" }));
+    await waitFor(() => expect(calls.at(-1)).toEqual({ name: "cancel-booking", body: { bookingId: "b1", reason: "Ik ben ziek" } }));
   });
 
   it("een klus van een ander bestaat niet", async () => {
@@ -238,6 +268,7 @@ describe("F4 Klusdetail", () => {
 });
 
 describe("F3 Klussen", () => {
+  const steps: Record<string, unknown> = { waiting_answer: sent, waiting_company: theirTurn, complete: facts(), declined: facts({ booking_state: "declined" }) };
   const row = (id: string, stage: string, extra: Record<string, unknown> = {}) => ({
     id,
     projectName: `Project ${id}`,
@@ -247,7 +278,7 @@ describe("F3 Klussen", () => {
     startsOn: "2099-06-11",
     endsOn: "2099-06-13",
     roles: ["Rigger"],
-    stage,
+    step: steps[stage],
     responseDeadline: null,
     past: false,
     ...extra,
@@ -302,9 +333,11 @@ describe("E4.1 Voorstellen bij klussen", () => {
 
 describe("de regels", () => {
   it("in welke tab een klus staat", () => {
-    expect(tabOf({ stage: "waiting_answer", past: false })).toBe("waiting");
-    expect(tabOf({ stage: "intake_needed", past: false })).toBe("waiting");
-    expect(tabOf({ stage: "waiting_company", past: false })).toBe("upcoming");
+    expect(tabOf({ stage: "invited", past: false })).toBe("waiting");
+    expect(tabOf({ stage: "waiting_worker", past: false })).toBe("waiting");
+    expect(tabOf({ stage: "proposal_back", past: false })).toBe("waiting");
+    expect(tabOf({ stage: "proposal", past: false })).toBe("upcoming");
+    expect(tabOf({ stage: "you_complete", past: false })).toBe("upcoming");
     expect(tabOf({ stage: "complete", past: true })).toBe("past");
     expect(tabOf({ stage: "cancelled", past: false })).toBe("closed");
   });

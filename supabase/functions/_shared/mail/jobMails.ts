@@ -65,3 +65,37 @@ export const jobDeclinedMail = (origin: string, to: string, projectId: string, n
 /** A proposal of other terms: to the company at its project, or to the zzp'er at his job. Never the terms. */
 export const jobProposalMail = (origin: string, to: string, url: string, name: string, projectName: string) =>
   answer("job.proposal", to, url, { name, projectName });
+
+/** The job of the zzp'er in the app (F4). */
+export const myJobUrl = (origin: string, bookingId: string) => `${origin}${jobPaths.myJob}${bookingId}`;
+
+type NoticeKey = "job.reminder" | "job.remindTodo" | "job.cancelled" | "job.withdrew" | "job.message";
+
+function notice(key: NoticeKey, to: string, url: string, values: Record<string, string>): Mail {
+  const { text, html } = render({
+    paragraphs: [mailText(key, "body", values)],
+    button: { label: mailText(key, "button", values), url },
+    footer: footer(),
+  });
+  return { kind: key, to, subject: mailText(key, "subject", values), text, html };
+}
+
+/** Herinner, invited: a new link to D2, with the end of the time to answer. */
+export const jobReminderMail = (origin: string, to: string, token: string, orgName: string, projectName: string, deadline: string) =>
+  notice("job.reminder", to, `${origin}${jobPaths.job}${token}`, { orgName, projectName, deadline: deadline ? mailDate(deadline) : "" });
+
+/** Herinner, accepted: a certificate or the intake is missing. What, stands on F4. */
+export const jobRemindTodoMail = (origin: string, to: string, bookingId: string, orgName: string, projectName: string) =>
+  notice("job.remindTodo", to, myJobUrl(origin, bookingId), { orgName, projectName });
+
+/** The company cancelled. The reason stands on the page, not in the mail. */
+export const jobCancelledMail = (origin: string, to: string, url: string, orgName: string, projectName: string) =>
+  notice("job.cancelled", to, url, { orgName, projectName });
+
+/** The zzp'er cannot after all. His message stands at the job. */
+export const jobWithdrewMail = (origin: string, to: string, projectId: string, name: string, projectName: string) =>
+  notice("job.withdrew", to, projectPeopleUrl(origin, projectId), { name, projectName });
+
+/** A new message at a job. Never the text. */
+export const jobMessageMail = (to: string, url: string, name: string, projectName: string) =>
+  notice("job.message", to, url, { name, projectName });

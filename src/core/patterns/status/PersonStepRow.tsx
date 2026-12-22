@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 import { formatDay } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import type { PersonStep } from "~/core/status/enums";
@@ -18,6 +18,13 @@ export interface PersonStepRowProps {
   missingRequired?: number;
   /** Where the one action goes. Its word comes from the step. PageAction replaces this at 0.1. */
   actionHref?: string;
+  /** The one action as a handling on the page itself, such as Herinner (E4.1 4). */
+  onAction?: () => void;
+  actionBusy?: boolean;
+  /** A line below where it stands: the certificates missing, the other roles, a message. */
+  notes?: string[];
+  /** A menu after the action: Klus bekijken, Bericht sturen, Annuleren. */
+  menu?: ReactNode;
   viewer?: PersonStepInput["viewer"];
 }
 
@@ -34,6 +41,10 @@ export function PersonStepRow({
   days,
   missingRequired = 0,
   actionHref,
+  onAction,
+  actionBusy = false,
+  notes = [],
+  menu,
   viewer = "manager",
 }: PersonStepRowProps) {
   const text = useText();
@@ -78,8 +89,19 @@ export function PersonStepRow({
           {text("status.step.missing", { count: missingRequired })}
         </span>
       )}
+      {notes.map((note, index) => (
+        <span key={index} data-note="" className="text-[12px] leading-[18px] text-text-muted">
+          {note}
+        </span>
+      ))}
     </span>
   );
+  const action =
+    words.action && (actionHref || onAction) ? (
+      <Button variant="secondary" size="sm" href={actionHref} onClick={actionHref ? undefined : onAction} loading={actionBusy}>
+        {text(words.action)}
+      </Button>
+    ) : null;
 
   return (
     <ListRow
@@ -87,10 +109,11 @@ export function PersonStepRow({
       secondary={[where]}
       stackOnPhone
       trailing={
-        words.action && actionHref ? (
-          <Button variant="secondary" size="sm" href={actionHref}>
-            {text(words.action)}
-          </Button>
+        action || menu ? (
+          <span className="flex items-center gap-2">
+            {action}
+            {menu}
+          </span>
         ) : undefined
       }
     />

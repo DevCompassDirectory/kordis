@@ -239,6 +239,31 @@
       "subject": "{name} stelt andere afspraken voor bij {projectName}",
       "body": "Er ligt een voorstel voor je klaar. Je ziet wat er anders is.",
       "button": "Voorstel bekijken"
+    },
+    "job.reminder": {
+      "subject": "Herinnering: {orgName} wacht op je antwoord voor {projectName}",
+      "body": "Je hebt nog niet gereageerd. Reageren kan tot {deadline}.",
+      "button": "Klus bekijken"
+    },
+    "job.cancelled": {
+      "subject": "Je klus op {projectName} is geannuleerd",
+      "body": "{orgName} heeft de klus geannuleerd. Open verzoeken om te tekenen zijn vervallen.",
+      "button": "Klus bekijken"
+    },
+    "job.withdrew": {
+      "subject": "{name} heeft zich teruggetrokken uit {projectName}",
+      "body": "{name} kan toch niet. Zijn bericht staat bij de klus.",
+      "button": "Naar het project"
+    },
+    "job.remindTodo": {
+      "subject": "{orgName} wacht nog op iets van je voor {projectName}",
+      "body": "Voor je klus is nog iets nodig. Op de pagina van de klus staat wat.",
+      "button": "Bekijk wat er nodig is"
+    },
+    "job.message": {
+      "subject": "Een bericht van {name} bij {projectName}",
+      "body": "Er is een nieuw bericht bij je klus.",
+      "button": "Bericht lezen"
     }
   },
   "shared": {

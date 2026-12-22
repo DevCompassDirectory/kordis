@@ -2,8 +2,8 @@
 // which give the names of the leads and, per job, the facts for the step of that person; changed through
 // create_project, update_project and set_project_archived only (0038_projects.sql).
 import { getSupabase } from "~/core/data/supabase";
-import type { AgreementState, BookingState, DossierState, PersonStep } from "~/core/status/enums";
-import { personStep, type PersonStepInput } from "~/core/status/personStep";
+import type { PersonStep } from "~/core/status/enums";
+import { personStep, type PersonStepInput, type StepFacts, stepInput } from "~/core/status/personStep";
 
 function client() {
   const c = getSupabase();
@@ -44,15 +44,7 @@ export interface Project {
   viewer: Viewer;
 }
 
-interface StepRow {
-  booking_state: BookingState;
-  has_open_proposal: boolean;
-  missing_required: number;
-  has_valid_intake: boolean;
-  dossier_state: DossierState | null;
-  dossier_has_outcome: boolean;
-  agreement_state: AgreementState | null;
-}
+type StepRow = StepFacts;
 
 interface ProjectRow {
   id: string;
@@ -88,16 +80,7 @@ function toProject(row: ProjectRow): Project {
     isAutoCreated: row.is_auto_created,
     archivedAt: row.archived_at,
     leads: leads.map((l) => ({ profileId: l.profile_id, firstName: l.first_name ?? "", lastName: l.last_name ?? "" })),
-    people: people.map((p) => ({
-      bookingState: p.booking_state,
-      hasOpenProposal: p.has_open_proposal,
-      missingRequired: Number(p.missing_required),
-      hasValidIntake: p.has_valid_intake,
-      dossierState: p.dossier_state,
-      dossierHasOutcome: p.dossier_has_outcome,
-      agreementState: p.agreement_state,
-      viewer,
-    })),
+    people: people.map((p) => stepInput(p, viewer)),
     viewer,
   };
 }

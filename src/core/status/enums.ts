@@ -36,6 +36,7 @@ export const personSteps = [
   "draft",
   "invited",
   "proposal",
+  "proposal_back",
   "waiting_worker",
   "you_complete",
   "you_lock",

@@ -15,7 +15,7 @@ export function JobProposals({ projectId }: { projectId: string }) {
   const proposals = useQuery({ queryKey: ["jobProposals", projectId], queryFn: () => fetchJobProposals(projectId) });
   if (!proposals.data || proposals.data.length === 0) return null;
   return (
-    <section data-job-proposals className="flex flex-col gap-3">
+    <section id="voorstellen" data-job-proposals className="flex flex-col gap-3">
       <h2 className="m-0 text-[17px] leading-6 font-medium">{text("people.proposals.title")}</h2>
       {proposals.data.map((p) => (
         <ProposalCard key={p.proposalId} proposal={p} onDone={() => void proposals.refetch()} />

@@ -8,6 +8,8 @@ import { getSupabase } from "~/core/data/supabase";
 import { fromRow, toRow, type TermsRow } from "~/core/patterns/terms/termsSchema";
 import type { TextKey } from "~/core/i18n/resources";
 import type { PresumptionInput, TermsValues } from "~/core/patterns/types";
+import type { PersonStep } from "~/core/status/enums";
+import { personStep, personStepText, type StepFacts, stepInput } from "~/core/status/personStep";
 
 function client() {
   const c = getSupabase();
@@ -15,15 +17,13 @@ function client() {
   return c;
 }
 
-export type Stage =
-  | "waiting_answer"
-  | "proposal_back"
-  | "waiting_company"
-  | "certificate_missing"
-  | "intake_needed"
-  | "complete"
-  | "declined"
-  | "cancelled";
+/** The step of the job, the same as on the tab Mensen (ARCHITECTUUR 3.69). */
+export type Stage = PersonStep;
+
+/** The step from the facts of booking_step_inputs, as the zzp'er sees it. */
+function stageFrom(facts: unknown): Stage | null {
+  return facts && typeof facts === "object" ? personStep(stepInput(facts as StepFacts, "worker")) : null;
+}
 
 export type RequiredStatus = "has" | "expires" | "missing" | "manual" | null;
 
@@ -139,7 +139,7 @@ export function jobFrom(raw: unknown): Job | null {
     counter: proposalFrom(j.counter),
     agreements: Array.isArray(j.agreements) ? (j.agreements as Job["agreements"]) : [],
     presumption: presumptionFrom(j.threshold, startsOn),
-    stage: (j.stage as Stage | undefined) ?? null,
+    stage: stageFrom(j.step),
     messages: Array.isArray(j.messages) ? (j.messages as Message[]) : [],
   };
 }
@@ -219,7 +219,7 @@ export interface JobRow {
 export async function fetchMyJobs(orgId: string): Promise<JobRow[]> {
   const { data, error } = await client().rpc("my_jobs", { p_org: orgId });
   if (error) throw error;
-  return Array.isArray(data) ? (data as unknown as JobRow[]) : [];
+  return (Array.isArray(data) ? (data as Raw[]) : []).map((r) => ({ ...(r as unknown as JobRow), stage: stageFrom(r.step) ?? "invited" }));
 }
 
 export async function fetchJob(id: string): Promise<Job | null> {
@@ -228,10 +228,17 @@ export async function fetchJob(id: string): Promise<Job | null> {
   return jobFrom(data);
 }
 
+/** A message at a job, from either side: post-booking-message keeps it and tells the other side. */
 export async function postMessage(bookingId: string, body: string): Promise<"ok" | "invalid_input" | "not_found"> {
-  const { data, error } = await client().rpc("post_booking_message", { p_booking: bookingId, p_body: body });
-  if (error) throw error;
-  return data as "ok" | "invalid_input" | "not_found";
+  const result = await callWithSession<{ bookingId: string }>("post-booking-message", { bookingId, body });
+  if (result.ok) return "ok";
+  if (result.error.code === "invalid_input" || result.error.code === "not_found") return result.error.code;
+  throw new Error(result.error.code);
+}
+
+/** Ik kan toch niet (F4): the job is cancelled from his side, with a message to the company. */
+export async function withdrawJob(bookingId: string, message: string): Promise<FunctionResult<{ bookingId: string }>> {
+  return callWithSession("cancel-booking", { bookingId, reason: message.trim() });
 }
 
 export interface JobProposal {
@@ -262,34 +269,19 @@ export async function fetchJobProposals(projectId: string): Promise<JobProposal[
 
 export type Tab = "waiting" | "upcoming" | "past" | "closed";
 
-const waitsOnMe: Stage[] = ["waiting_answer", "proposal_back", "certificate_missing", "intake_needed"];
+// What waits for him: his answer, a proposal back, something to deliver, or his signature.
+const waitsOnMe: Stage[] = ["invited", "proposal_back", "waiting_worker", "awaiting_signature"];
 
-/** The tab a job stands in (F3 3). */
+/** In which tab of F3 a job stands. */
 export function tabOf(job: Pick<JobRow, "stage" | "past">): Tab {
   if (job.stage === "declined" || job.stage === "cancelled") return "closed";
   if (job.past) return "past";
   return waitsOnMe.includes(job.stage) ? "waiting" : "upcoming";
 }
 
-/** The word of the stand and the button for it (F3 8), from status.step.worker. */
+/** The word of the stand and the button for it (F3 8): the words of the worker for the shared step. */
 export function stageWords(stage: Stage): { label: TextKey; action: TextKey | null } {
-  switch (stage) {
-    case "waiting_answer":
-      return { label: "status.step.worker.invited", action: "status.step.worker.action.invited" };
-    case "proposal_back":
-      return { label: "status.step.worker.proposalBack", action: "status.step.worker.action.proposalBack" };
-    case "waiting_company":
-      return { label: "status.step.worker.proposal", action: null };
-    case "certificate_missing":
-    case "intake_needed":
-      return { label: "status.step.worker.waiting_worker", action: "status.step.worker.action.waiting_worker" };
-    case "complete":
-      return { label: "status.step.worker.complete", action: null };
-    case "declined":
-      return { label: "status.step.declined", action: null };
-    case "cancelled":
-      return { label: "status.step.cancelled", action: null };
-  }
+  return personStepText(stage, "worker");
 }
 
 /** The name of a country by its code: Duitsland for DE. */

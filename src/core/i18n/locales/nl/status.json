@@ -97,5 +97,7 @@
   "document.kind.other": "Document",
   "document.addedOn": "Toegevoegd op {date}",
   "document.size": "{size} MB",
-  "document.waitingFor": "Wacht op {name}"
+  "document.waitingFor": "Wacht op {name}",
+  "step.proposal_back": "Wacht op {name}",
+  "step.action.proposal_back": "Herinner"
 }

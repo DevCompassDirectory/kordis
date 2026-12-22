@@ -24,5 +24,6 @@
   "cancel.reason.error": "Geef een reden. {name} leest hem.",
   "cancel.again": "Daarna een nieuwe uitnodiging beginnen met dezelfde gegevens",
   "cancel.submit": "Klus annuleren",
-  "cancel.done": "De klus van {name} is geannuleerd."
+  "cancel.done": "De klus van {name} is geannuleerd.",
+  "filter.all": "Alle rollen"
 }

@@ -145,6 +145,14 @@ De regels uit de eerdere delen gelden. Daarbij voor dit deel:
 
 De stand van een klus op Klussen (F3) gebruikt de woorden `status.step.worker.*` uit TEKSTEN-APP-M2A. Op E4.1 staan de knoppen van een voorstel als `agreement.proposal.*`.
 
+### Bij het bouwen erbij (2.8)
+
+| Sleutel | Tekst |
+|---|---|
+| `people.filter.all` | Alle rollen |
+
+De stand `proposal_back` (TEKSTEN-APP-M2A, `status.step`) is erbij gekomen: het bedrijf stelde iets anders voor na een voorstel van de zzp'er. Voor het bedrijf heet hij Wacht op {name}, met Herinner; voor de zzp'er Jij: voorstel van {orgName}.
+
 ---
 
 ## 2. De tab Mensen (E4.1)

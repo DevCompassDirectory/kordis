@@ -1,6 +1,6 @@
 // E6 Persoon inhuren (ARCHITECTUUR 3.67): who, in which role, when and under which terms, as one action.
 // Four blocks under each other and a summary; what is known stands filled in. A concept opens with
-// ?concept=, a person from the network with ?verbinding=. After sending back to the tab Mensen.
+// ?concept=, a person from the network with ?verbinding=, a cancelled job again with ?opnieuw= (2.8). After sending back to the tab Mensen.
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
@@ -25,6 +25,7 @@ import {
   agreementsFor,
   type BookingDraft,
   defaultDeadline,
+  fetchBookingCopy,
   fetchBookingDraft,
   fetchGapMonths,
   fetchHireContext,
@@ -49,19 +50,24 @@ function Hire({ party }: { party: Parameters<typeof useHireState>[0] }) {
   const { project } = useProjectOutlet();
   const [params] = useSearchParams();
   const conceptId = params.get("concept");
+  const againId = conceptId === null ? params.get("opnieuw") : null;
   const orgId = party.orgId;
   const hire = useHireState(party);
   const context = useQuery({ queryKey: ["hireContext", project.id], queryFn: () => fetchHireContext(project.id) });
   const roles = useProjectRoles(project.id, orgId);
   const types = useCertificateTypes();
   const gap = useQuery({ queryKey: ["setting", "fast_route_max_gap_months"], queryFn: fetchGapMonths, staleTime: 60 * 60 * 1000 });
-  const draft = useQuery({ queryKey: ["bookingDraft", conceptId], queryFn: () => fetchBookingDraft(conceptId!, emptyTerms), enabled: conceptId !== null });
+  const draft = useQuery({
+    queryKey: ["bookingDraft", conceptId, againId],
+    queryFn: () => (conceptId !== null ? fetchBookingDraft(conceptId, emptyTerms) : fetchBookingCopy(againId!, emptyTerms)),
+    enabled: conceptId !== null || againId !== null,
+  });
 
   const failed = context.isError || roles.isError || types.isError || draft.isError;
   if (failed) {
     return <ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={() => void context.refetch()} />;
   }
-  if (!context.data || !roles.data || !types.data || (conceptId !== null && draft.data === undefined)) {
+  if (!context.data || !roles.data || !types.data || ((conceptId !== null || againId !== null) && draft.data === undefined)) {
     return context.data === null ? <ErrorState title={text("common.error.notFound")} /> : <Skeleton shape="card" />;
   }
   // A new job asks the right to hire; a concept can always be opened (E00 2).
@@ -77,13 +83,14 @@ function Hire({ party }: { party: Parameters<typeof useHireState>[0] }) {
   }
   return (
     <HireForms
-      key={conceptId ?? "new"}
+      key={conceptId ?? (againId ? `again-${againId}` : "new")}
       context={context.data}
       roles={roles.data}
       types={types.data}
       orgId={orgId}
       draft={draft.data ?? null}
       connectionId={params.get("verbinding")}
+      roleId={params.get("rol")}
       gapMonths={gap.data ?? 0}
     />
   );
@@ -108,6 +115,7 @@ function HireForms({
   orgId,
   draft,
   connectionId,
+  roleId,
   gapMonths,
 }: {
   context: HireContext;
@@ -116,6 +124,8 @@ function HireForms({
   orgId: string;
   draft: BookingDraft | null;
   connectionId: string | null;
+  /** Persoon inhuren voor een rol, from the tab Mensen (?rol=). */
+  roleId?: string | null;
   gapMonths: number;
 }) {
   const text = useText();
@@ -130,7 +140,7 @@ function HireForms({
     () =>
       draft?.form ?? {
         who: startCandidate ? { kind: "connection", connectionId: startCandidate.connectionId } : null,
-        roleIds: [],
+        roleIds: roleId && roles.some((r) => r.id === roleId) ? [roleId] : [],
         startsOn: null,
         endsOn: null,
         agreementId: null,

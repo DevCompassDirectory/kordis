@@ -16,14 +16,14 @@ const viewers = ["manager", "project_lead", "worker"] as const;
 /** Every combination of the inputs. */
 function* everyInput(): Generator<PersonStepInput> {
   for (const bookingState of bookingStates)
-    for (const hasOpenProposal of [false, true])
+    for (const proposalSide of [null, "worker", "hiring_org"] as const)
       for (const missingRequired of [0, 2])
         for (const hasValidIntake of [false, true])
           for (const dossierState of [null, ...dossierStates] as Array<DossierState | null>)
             for (const dossierHasOutcome of [false, true])
               for (const agreementState of [null, ...agreementStates] as Array<AgreementState | null>)
                 for (const viewer of viewers)
-                  yield { bookingState, hasOpenProposal, missingRequired, hasValidIntake, dossierState, dossierHasOutcome, agreementState, viewer };
+                  yield { bookingState, hasOpenProposal: proposalSide !== null, proposalSide, missingRequired, hasValidIntake, dossierState, dossierHasOutcome, agreementState, viewer };
 }
 
 const base: PersonStepInput = {
@@ -50,7 +50,7 @@ describe("personStep", () => {
       if (text.action) expect(i18n.exists(text.action)).toBe(true);
       count += 1;
     }
-    expect(count).toBe(5 * 2 * 2 * 2 * 4 * 2 * 5 * 3);
+    expect(count).toBe(5 * 3 * 2 * 2 * 4 * 2 * 5 * 3);
     expect([...seen].sort()).toEqual([...personSteps].sort());
   });
 
@@ -58,6 +58,8 @@ describe("personStep", () => {
     [{ bookingState: "draft" }, "draft"],
     [{ bookingState: "sent" }, "invited"],
     [{ bookingState: "sent", hasOpenProposal: true }, "proposal"],
+    [{ bookingState: "sent", hasOpenProposal: true, proposalSide: "worker" }, "proposal"],
+    [{ bookingState: "sent", hasOpenProposal: true, proposalSide: "hiring_org" }, "proposal_back"],
     [{ hasOpenProposal: true }, "proposal"],
     [{ missingRequired: 1 }, "waiting_worker"],
     [{ hasValidIntake: false }, "waiting_worker"],

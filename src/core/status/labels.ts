@@ -84,6 +84,8 @@ export const statusLabelKey = {
     draft: "status.step.draft",
     invited: "status.step.invited",
     proposal: "status.step.proposal",
+    // The company proposed back: it waits for him, as when something is missing (ARCHITECTUUR 3.69).
+    proposal_back: "status.step.proposal_back",
     waiting_worker: "status.step.waiting_worker",
     you_complete: "status.step.you_complete",
     you_lock: "status.step.you_lock",
@@ -106,6 +108,7 @@ export const personStepActionKey = {
   draft: "status.step.action.draft",
   invited: "status.step.action.invited",
   proposal: "status.step.action.proposal",
+  proposal_back: "status.step.action.proposal_back",
   waiting_worker: "status.step.action.waiting_worker",
   you_complete: "status.step.action.you_complete",
   you_lock: "status.step.action.you_lock",

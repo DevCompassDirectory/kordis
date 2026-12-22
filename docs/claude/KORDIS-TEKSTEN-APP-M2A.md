@@ -66,6 +66,7 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | `status.step.invited` | Uitgenodigd, sinds {date} |
 | `status.step.proposal` | Voorstel van {name} |
 | `status.step.waiting_worker` | Wacht op {name} |
+| `status.step.proposal_back` | Wacht op {name} |
 | `status.step.you_complete` | Jij: afronden |
 | `status.step.you_lock` | Jij: vastleggen |
 | `status.step.waiting_planner` | Wacht op planner |
@@ -80,6 +81,7 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | `status.step.action.invited` | Herinner |
 | `status.step.action.proposal` | Bekijk voorstel |
 | `status.step.action.waiting_worker` | Herinner |
+| `status.step.action.proposal_back` | Herinner |
 | `status.step.action.you_complete` | Afronden |
 | `status.step.action.you_lock` | Bekijk en leg vast |
 | `status.step.action.awaiting_signature` | Herinner |

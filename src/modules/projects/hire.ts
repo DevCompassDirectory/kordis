@@ -122,7 +122,8 @@ export interface HireForm {
 }
 
 export interface BookingDraft {
-  id: string;
+  /** Null for a copy of a cancelled job: saving makes a new concept. */
+  id: string | null;
   form: HireForm;
   missing: number | null;
   fastRouteBlockers: string[] | null;
@@ -174,6 +175,14 @@ export async function fetchBookingDraft(bookingId: string, empty: () => TermsVal
   const { data, error } = await client().rpc("booking_draft", { p_booking: bookingId });
   if (error) throw error;
   return draftFrom(data, empty);
+}
+
+/** A cancelled or declined job as the start of a new invitation (E4.1 8, ?opnieuw=). */
+export async function fetchBookingCopy(bookingId: string, empty: () => TermsValues): Promise<BookingDraft | null> {
+  const { data, error } = await client().rpc("booking_copy", { p_booking: bookingId });
+  if (error) throw error;
+  const copy = draftFrom(data, empty);
+  return copy ? { ...copy, id: null, fastRouteBlockers: null } : null;
 }
 
 /** The end of the last day to answer, in the time of whoever fills it in. */
