@@ -1501,6 +1501,7 @@ export type Database = {
         Row: {
           answered_at: string
           answered_by: string
+          confirmed_at: string | null
           dossier_id: string
           id: string
           note: string | null
@@ -1516,6 +1517,7 @@ export type Database = {
         Insert: {
           answered_at?: string
           answered_by: string
+          confirmed_at?: string | null
           dossier_id: string
           id?: string
           note?: string | null
@@ -1530,6 +1532,7 @@ export type Database = {
         Update: {
           answered_at?: string
           answered_by?: string
+          confirmed_at?: string | null
           dossier_id?: string
           id?: string
           note?: string | null
@@ -1655,6 +1658,7 @@ export type Database = {
           locked_by: string | null
           outcome: Database["public"]["Enums"]["dossier_outcome"] | null
           outcome_summary: Json | null
+          role_answers_taken_at: string | null
           snapshot: Json | null
           snapshot_hash: string | null
           state: Database["public"]["Enums"]["dossier_state"]
@@ -1674,6 +1678,7 @@ export type Database = {
           locked_by?: string | null
           outcome?: Database["public"]["Enums"]["dossier_outcome"] | null
           outcome_summary?: Json | null
+          role_answers_taken_at?: string | null
           snapshot?: Json | null
           snapshot_hash?: string | null
           state?: Database["public"]["Enums"]["dossier_state"]
@@ -1692,6 +1697,7 @@ export type Database = {
           locked_by?: string | null
           outcome?: Database["public"]["Enums"]["dossier_outcome"] | null
           outcome_summary?: Json | null
+          role_answers_taken_at?: string | null
           snapshot?: Json | null
           snapshot_hash?: string | null
           state?: Database["public"]["Enums"]["dossier_state"]
@@ -4401,6 +4407,7 @@ export type Database = {
         Args: { example: string; role_name?: string; target_org: string }
         Returns: string
       }
+      adopt_role_answers: { Args: { p_dossier: string }; Returns: string }
       answer_role_question: {
         Args: {
           p_note?: string
@@ -4523,6 +4530,7 @@ export type Database = {
           starts_on: string
         }[]
       }
+      clear_dossier_outcome: { Args: { p_dossier: string }; Returns: undefined }
       client_detail: { Args: { p_connection: string }; Returns: Json }
       client_overview: {
         Args: { p_org: string }
@@ -4666,6 +4674,7 @@ export type Database = {
       }
       deletion_blockers: { Args: Record<PropertyKey, never>; Returns: string[] }
       disable_hiring: { Args: { p_org: string }; Returns: string }
+      dossier_completion: { Args: { p_dossier: string }; Returns: Json }
       enable_hiring: { Args: { target_org: string }; Returns: undefined }
       end_connection: {
         Args: { target_connection: string }
@@ -4673,6 +4682,10 @@ export type Database = {
       }
       end_standing_agreement: {
         Args: { p_actor: string; p_agreement: string }
+        Returns: Record<string, unknown>
+      }
+      evaluate_dossier_as: {
+        Args: { p_actor: string; p_dossier: string }
         Returns: Record<string, unknown>
       }
       fast_route_blockers: {
@@ -4747,6 +4760,10 @@ export type Database = {
           p_units: string[]
         }
         Returns: string
+      }
+      intake_summary_for: {
+        Args: { p_day: string; p_profile: string }
+        Returns: Json
       }
       intro_terms: { Args: { p_token_hash: string }; Returns: Json }
       intro_token: {
@@ -4907,6 +4924,7 @@ export type Database = {
         Args: { p_token_hash: string }
         Returns: string
       }
+      open_dossier: { Args: { p_booking: string }; Returns: Json }
       org_display_name: { Args: { p_org: string }; Returns: string }
       org_owner_name: { Args: { target_org: string }; Returns: string }
       org_passport_shared_with_me: {

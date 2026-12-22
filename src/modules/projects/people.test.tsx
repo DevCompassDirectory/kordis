@@ -105,6 +105,8 @@ function open(people: unknown, { orgRole = "planner", rpc = {} as Record<string,
         children: [
           { path: "/projecten/:id", Component: ProjectPage, children: [{ path: "mensen", Component: ProjectPeopleTab }] },
           { path: "/projecten/:id/inhuren", Component: () => <p>inhuren</p> },
+          { path: "/projecten/:id/rollen/:roleId", Component: () => <p>rol</p> },
+          { path: "/dossiers/:id/afronden", Component: () => <p>afronden</p> },
         ],
       },
     ],
@@ -125,6 +127,22 @@ afterEach(() => {
 });
 
 describe("E4.1 Mensen", () => {
+  it("Jij: afronden opent het dossier van deze klus (E9)", async () => {
+    const { user, router, calls } = open(list([person("b1", "Sven de Vries")]), { rpc: { open_dossier: { code: "ok", dossierId: "d1" } } });
+    await user.click(await screen.findByRole("button", { name: "Afronden" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/dossiers/d1/afronden"));
+    expect(calls.find((c) => c.name === "open_dossier")?.args).toEqual({ p_booking: "b1" });
+  });
+
+  it("een rol met open vragen: eerst naar die rol, met waarom", async () => {
+    const { user, router } = open(list([person("b1", "Sven de Vries")]), {
+      rpc: { open_dossier: { code: "role_open", roleId: "r1", roleName: "Rigger", projectId: "p1", count: 2 } },
+    });
+    await user.click(await screen.findByRole("button", { name: "Afronden" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/projecten/p1/rollen/r1"));
+    expect(await screen.findByText("De rol Rigger heeft nog 2 open vragen. Beantwoord die eerst.")).toBeTruthy();
+  });
+
   it("per rol wie er staat, met de stand en de ene knop: Herinner bij een uitnodiging", async () => {
     const calls = functions(() => ({ ok: true, data: { bookingId: "b1", kind: "reminder", mailed: true } }));
     const { user } = open(list([person("b1", "Sven de Vries", { step: facts({ booking_state: "sent" }) })]));

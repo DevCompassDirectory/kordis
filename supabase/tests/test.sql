@@ -274,7 +274,7 @@ select test.ok('F02 de zzp''er begint geen dossier', test.throws($$select start_
 select test.as('P');
 select test.put('d1', start_dossier(test.id('bk1')));
 select test.ok('F03 tien antwoorden klaargezet, de vraag waar de rollen verschillen niet', (select count(*) from dossier_answers where dossier_id = test.id('d1')) = 10 and (select count(*) from dossier_answers where question_id = test.q(3)) = 0);
-select test.ok('F04 waar de rollen verschillen kiest de planner', set_dossier_answer(test.id('d1'), test.q(3), 'a') = 'chosen');
+select test.ok('F04 waar de rollen verschillen kiest de planner, met een toelichting', test.throws($$select set_dossier_answer(test.id('d1'), test.q(3), 'a')$$) and set_dossier_answer(test.id('d1'), test.q(3), 'a', 'Hier zo') = 'chosen');
 select test.ok('F05 afwijken zonder toelichting kan niet', test.throws($$select set_dossier_answer(test.id('d1'), test.q(1), 'b')$$));
 select test.ok('F06 afwijken met toelichting heet afwijking', set_dossier_answer(test.id('d1'), test.q(1), 'b', 'Bij deze persoon anders') = 'deviation');
 select test.ok('F07 terug naar het antwoord van de rol heet overgenomen', set_dossier_answer(test.id('d1'), test.q(1), 'a') = 'role');
@@ -1289,7 +1289,6 @@ select test.ok('N85 opslaan maakt een nieuwe versie; een aangeboden set gaat naa
 select test.svc($$delete from terms_proposals where terms_set_id = (select terms_set_id from t14_first)$$);
 -- 2.1: checklist 2027.1 and the example roles, from DOSSIER; nobody changes them from the browser.
 select test.as('P');
-set role authenticated;
 create temp table t21 as select
   (select count(*) from checklist_questions q join checklist_versions v on v.id = q.checklist_version_id where v.is_current) questions,
   (select count(distinct viewpoint_key) from checklist_questions) viewpoints,
@@ -1303,11 +1302,15 @@ create temp table t21 as select
   (select count(*) from checklist_question_hints where sector_key = 'events') hints,
   (select published_at is null and source_note like 'Belastingdienst%' from checklist_versions where is_current) not_published,
   (select count(*) from example_roles where sector_key = 'events') roles,
-  (select count(*) from example_role_certificates) role_certificates,
+  (select count(*) from example_role_certificates) role_certificates;
+alter table t21 add column change_question boolean, add column add_role boolean;
+set role authenticated;
+create temp table t21w as select
   (test.throws($$update checklist_questions set question = '{"nl":"x"}'$$)
    or test.affected($$update checklist_questions set question = '{"nl":"x"}'$$) = 0) change_question,
   test.throws($$insert into example_roles (key, sector_key, name) values ('x', 'events', '{"nl":"x"}')$$) add_role;
 reset role;
+update t21 set change_question = (select change_question from t21w), add_role = (select add_role from t21w);
 select test.ok('N86 dertien vragen over negen gezichtspunten; 12 en 13 per persoon, 7, 8 en 9 open bij het afronden, vijf met een feit',
   (select questions = 13 and viewpoints = 9 and per_person = array[12, 13]::smallint[] and open_at_completion = array[7, 8, 9]::smallint[] and with_fact = 5 from t21));
 select test.ok('N87 elke vraag heeft drie antwoorden a, b en c met elk een andere richting; zeven voorbeelden; nog niet gepubliceerd',
@@ -2170,6 +2173,86 @@ select test.ok('N133 annuleren: het bedrijf met een reden, de zzp''er na het acc
   and exists (select 1 from access_tokens where token_hash = 'hash-bkT' and revoked_at is not null)
   and exists (select 1 from notifications where kind = 'job_cancelled' and subject_id = test.id('bkT') and profile_id = test.id('Z1'))
   and exists (select 1 from notifications where kind = 'job_withdrew' and subject_id = test.id('bk26') and profile_id = test.id('P')));
+-- 2.9: Afronden per persoon. Nowhere a direction; a deviation and a choice need a note; the outcome counts.
+select test.as('P');
+select test.put('pr29', create_project(target_org => test.id('A'), project_name => 'Afronden', starts => current_date + 40,
+  ends => current_date + 42));
+select test.put('r29', create_project_role(test.id('pr29'), test.id('A'), 'new', null, 'Rigger', 1::smallint, current_date + 40, current_date + 42, 'NL', '[]'));
+select test.put('r29b', create_project_role(test.id('pr29'), test.id('A'), 'new', null, 'Sitecrew', 1::smallint, current_date + 40, current_date + 42, 'NL', '[]'));
+select answer_role_question(test.id('r29'), test.q(n), 'a') from generate_series(1, 11) n;
+select answer_role_question(test.id('r29b'), test.q(n), case when n = 2 then 'b' else 'a' end) from generate_series(1, 10) n;
+select test.svc($$insert into bookings (id, project_id, hiring_org_id, worker_profile_id, worker_org_id, connection_id, starts_on, ends_on, terms_set_id, state, invited_at, responded_at)
+                  values (test.put('bk29', gen_random_uuid()), test.id('pr29'), test.id('A'), test.id('Z1'), test.id('Z1org'), test.id('cA1'), current_date + 40, current_date + 42, test.id('tsA'), 'accepted', now(), now())$$);
+select test.svc($$insert into booking_roles values (test.id('bk29'), test.id('r29')), (test.id('bk29'), test.id('r29b'))$$);
+
+set role authenticated;
+create temp table n134 as select
+  test.throws($$select count(*) from checklist_questions$$) table_closed,
+  (select bool_and(options::text not like '%direction%' and options::text not like '%employment%')
+     from project_role_questions(test.id('r29'))) role_questions;
+reset role;
+create temp table n135 as select open_dossier(test.id('bk29')) role_open;
+select answer_role_question(test.id('r29b'), test.q(11), 'a');
+select test.as('X');
+alter table n135 add column stranger jsonb, add column worker jsonb, add column opened jsonb, add column again jsonb;
+update n135 set stranger = open_dossier(test.id('bk29'));
+select test.as('Z1');
+update n135 set worker = open_dossier(test.id('bk29'));
+select test.as('P');
+update n135 set opened = open_dossier(test.id('bk29'));
+update n135 set again = open_dossier(test.id('bk29'));
+select test.put('d29', (select (opened ->> 'dossierId')::uuid from n135));
+select test.ok('N134 nergens een richting: de vragen zijn niet rechtstreeks te lezen, en geen functie geeft de richting',
+  (select table_closed and role_questions from n134)
+  and dossier_completion(test.id('d29'))::text not like '%direction%'
+  and dossier_completion(test.id('d29'))::text not like '%"employment"%');
+select test.ok('N135 afronden begint vanaf de klus: eerst de open vragen van een rol, dan een dossier, en alleen voor wie de klus beheert',
+  (select role_open ->> 'code' = 'role_open' and role_open ->> 'roleId' = test.id('r29b')::text and (role_open ->> 'count')::int = 1
+          and stranger ->> 'code' = 'not_found' and worker ->> 'code' = 'not_found'
+          and opened ->> 'code' = 'ok' and again ->> 'dossierId' = opened ->> 'dossierId' from n135));
+
+create temp table n136 as select
+  dossier_completion(test.id('d29')) before,
+  (select count(*) from dossier_answers where dossier_id = test.id('d29') and confirmed_at is null) prefilled;
+alter table n136 add column deviation_without_note boolean, add column choice_without_note boolean, add column kept text, add column chosen text;
+update n136 set deviation_without_note = test.throws($$select set_dossier_answer(test.id('d29'), test.q(1), 'b')$$),
+  choice_without_note = test.throws($$select set_dossier_answer(test.id('d29'), test.q(2), 'a', '  ')$$);
+update n136 set kept = set_dossier_answer(test.id('d29'), test.q(1), 'a');
+update n136 set chosen = set_dossier_answer(test.id('d29'), test.q(2), 'b', 'Hij bouwt hier zelf');
+select test.ok('N136 bevestigen per vraag: klaargezet is niet bevestigd, afwijken en kiezen vragen een toelichting',
+  (select prefilled = 10 and deviation_without_note and choice_without_note and kept = 'role' and chosen = 'chosen'
+          and before ->> 'personName' <> '' and jsonb_array_length(before -> 'questions') = 13
+          and (select count(*) from jsonb_array_elements(before -> 'questions') q where q -> 'answer' is null or q -> 'answer' = 'null') = 3
+          and (select jsonb_array_length(q -> 'roleAnswers') = 2 from jsonb_array_elements(before -> 'questions') q where (q ->> 'number')::int = 2)
+          and (before -> 'intakeVisible')::boolean and before ->> 'state' = 'draft' from n136)
+  and (select confirmed_at is not null from dossier_answers where dossier_id = test.id('d29') and question_id = test.q(1)));
+
+create temp table n137 as select (select code || ':' || missing from evaluate_dossier_as(test.id('P'), test.id('d29'))) incomplete;
+select set_dossier_answer(test.id('d29'), test.q(n), 'a') from generate_series(3, 11) n;
+select set_dossier_answer(test.id('d29'), test.q(12), 'c'), set_dossier_answer(test.id('d29'), test.q(13), 'a');
+alter table n137 add column stranger text, add column worker text, add column counted text;
+update n137 set stranger = (select code from evaluate_dossier_as(test.id('X'), test.id('d29'))),
+                worker = (select code from evaluate_dossier_as(test.id('Z1'), test.id('d29'))),
+                counted = (select code from evaluate_dossier_as(test.id('P'), test.id('d29')));
+create temp table n137b as select d.outcome, d.outcome_summary, d.answers_confirmed_by from dossiers d where d.id = test.id('d29');
+select set_dossier_answer(test.id('d29'), test.q(12), 'c');
+select test.ok('N137 de uitkomst: elke vraag bevestigd, een richting per gezichtspunt, geteld en nooit gescoord; een wijziging laat hem vervallen',
+  (select incomplete = 'incomplete:11' and stranger = 'not_found' and worker = 'not_found' and counted = 'ok' from n137)
+  and (select outcome = 'attention' and answers_confirmed_by = test.id('P') and jsonb_array_length(outcome_summary) = 9
+          and (select count(*) from jsonb_array_elements(outcome_summary) v where v ->> 'direction' = 'employment') = 1
+          and outcome_summary::text not like '%score%' from n137b)
+  and (select outcome is null and answers_confirmed_at is null from dossiers where id = test.id('d29')));
+
+select answer_role_question(test.id('r29'), test.q(4), 'b');
+create temp table n138 as select (dossier_completion(test.id('d29')) -> 'roleChanged')::boolean changed;
+alter table n138 add column adopted text, add column after boolean;
+update n138 set adopted = adopt_role_answers(test.id('d29'));
+update n138 set after = (dossier_completion(test.id('d29')) -> 'roleChanged')::boolean;
+select test.ok('N138 een rol die daarna verandert: het dossier zegt het, en neemt de nieuwe antwoorden over als je dat wilt',
+  (select changed and adopted = 'ok' and not after from n138)
+  and (select source = 'chosen' and confirmed_at is not null from dossier_answers where dossier_id = test.id('d29') and question_id = test.q(2))
+  and (select source = 'person' from dossier_answers where dossier_id = test.id('d29') and question_id = test.q(12))
+  and not exists (select 1 from dossier_answers where dossier_id = test.id('d29') and question_id = test.q(4)));
 select test.svc($$update org_entitlements set valid_until = current_date - 1 where org_id = test.id('A')$$);
 
 \echo

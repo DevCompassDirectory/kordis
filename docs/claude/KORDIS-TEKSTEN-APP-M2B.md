@@ -240,6 +240,20 @@ De stand `proposal_back` (TEKSTEN-APP-M2A, `status.step`) is erbij gekomen: het 
 | `complete.reopened` | Dit dossier is afgerond en nog niet vastgelegd. Wijzig je iets, dan bekijk je daarna opnieuw de uitkomst. |
 | `complete.next` | Volgende: {name} |
 
+### Bij het bouwen erbij (2.9)
+
+| Sleutel | Tekst |
+|---|---|
+| `complete.choose` | Kies wat voor {name} geldt |
+| `complete.confirmed` | Bevestigd |
+| `complete.change` | Wijzigen |
+| `complete.facts.price` | De prijs is {price}. |
+| `complete.facts.none` | Er zijn nog geen afspraken voor deze klus. |
+| `complete.done` | De uitkomst staat klaar. Je bekijkt en legt hem vast in het dossier. |
+| `complete.error.incomplete` | Nog {count} vragen zonder bevestiging. Bevestig ze eerst. |
+| `complete.locked` | Dit dossier is vastgelegd. Afronden kan niet meer. |
+| `complete.back` | Naar Mensen |
+
 ---
 
 ## 4. Het dossier (E8)

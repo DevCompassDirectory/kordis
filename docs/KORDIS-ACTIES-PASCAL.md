@@ -114,6 +114,7 @@ VITE_SUPABASE_URL=https://drdiccddawqszctkfmnc.supabase.co node scripts/test-sub
 14. **De nieuwe teksten van Persoon inhuren nalezen** (TEKSTEN-APP-M2A, Bij het bouwen erbij (2.6)), vooral de standaardnaam van een project dat Kordis maakt bij Inhuren vanaf het netwerk: "Klus {name}".
 15. **De nieuwe teksten van de klus nalezen** (TEKSTEN-APP-M2B, Bij het bouwen erbij (2.7)), en de drie mails `mail.job.accepted`, `mail.job.declined` en `mail.job.proposal`. Probeer de klus een keer helemaal met twee eigen accounts: uitnodigen als bedrijf, de mail openen, accepteren als zzp'er.
 16. **De tab Mensen proberen** (2.8), met dezelfde twee accounts: herinneren, een bericht sturen, en annuleren, een keer als bedrijf en een keer als zzp'er met Ik kan toch niet. Lees de mails `mail.job.reminder`, `mail.job.remindTodo`, `mail.job.cancelled`, `mail.job.withdrew` en `mail.job.message` (TEKSTEN-APP-M2B) en de nieuwe teksten onder Bij het bouwen erbij (2.8).
+17. **Afronden proberen** (2.9), met dezelfde twee accounts na een geaccepteerde klus: Afronden op de tab Mensen, een vraag bevestigen, een keer afwijken met een toelichting, vraag 12 en 13 met de intake, en Bekijk de uitkomst. Lees de nieuwe teksten onder Bij het bouwen erbij (2.9) in TEKSTEN-APP-M2B. Let op: een paar bestaande teksten van E9 zeggen hem, zoals Kies wat voor hem geldt. Zeg of dat zo mag blijven.
 
 ## 4a. Zoekmachines (V.18)
 

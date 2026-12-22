@@ -62,6 +62,7 @@ export default [
       route(tabPath("projectRole"), "modules/projects/pages/ProjectRolePage.tsx"),
       route(tabPath("projectHire"), "modules/projects/pages/HirePage.tsx"),
     ]),
+    route(routePath("dossierComplete"), "modules/dossiers/pages/CompletePage.tsx"),
     route(routePath("network"), "modules/network/pages/NetworkPage.tsx"),
     route(routePath("networkPerson"), "modules/network/pages/NetworkPersonPage.tsx"),
     route(routePath("clients"), "modules/network/pages/ClientsPage.tsx"),

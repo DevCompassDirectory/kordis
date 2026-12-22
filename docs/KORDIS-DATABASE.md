@@ -2119,6 +2119,8 @@ Een gepubliceerde versie wordt **nooit** gewijzigd. Wijzigt de wet, dan komt er 
 
 ### 6.3 Het dossier zelf
 
+Sinds 2.9 (migratie 0047, ARCHITECTUUR 3.70): `dossier_answers.confirmed_at` (een antwoord is bevestigd op E9) en `dossiers.role_answers_taken_at` (wanneer de antwoorden van de rollen zijn overgenomen). E9 leest via `dossier_completion`, opent via `open_dossier` en neemt een gewijzigde rol over via `adopt_role_answers`. `checklist_questions` is niet meer rechtstreeks te lezen.
+
 ```sql
 create table dossiers (
   id                   uuid primary key default gen_random_uuid(),
@@ -4357,7 +4359,7 @@ Twee regels die uit ervaring komen: **bestanden krijgen nooit de originele besta
 
 | Functie | Aanroep | Wie | Wat het doet |
 |---|---|---|---|
-| `evaluate-dossier` | HTTP na de laatste vraag | wie de boeking beheert | Controleert dat elke vraag een antwoord heeft, zet `answers_confirmed_by` en `answers_confirmed_at`, telt richtingen, schrijft `outcome` en `outcome_summary` |
+| `evaluate-dossier` | HTTP na de laatste vraag | wie de boeking beheert | Via `evaluate_dossier_as` (alleen service role, ARCHITECTUUR 3.70). Controleert dat elke vraag bevestigd is (`dossier_answers.confirmed_at`), zet `answers_confirmed_by` en `answers_confirmed_at`, telt richtingen, schrijft `outcome` en `outcome_summary` |
 | `lock-dossier` | HTTP | eigenaar of planner | Snapshot bouwen (6.3), sha256 zetten, `state = 'locked'`, de opdrachtbevestiging maken, de handtekening van wie vastlegt zetten, het verzoek voor de werkende versturen (7.1) |
 | `withdraw-dossier` | HTTP | eigenaar of planner | `state = 'withdrawn'`, `withdrawn_at` en de verplichte reden. Daarna kan `start_dossier` een nieuw dossier beginnen |
 | `request-signature` | HTTP | wie het document beheert | Verzoek aanmaken, token `signature`, e-mail versturen, document op `awaiting_signature`. Bij een document voor iedereen: een verzoek per persoon op het project |

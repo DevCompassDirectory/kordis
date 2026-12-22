@@ -3,7 +3,8 @@
 // inhuren (E6) and the proposals of zzp'ers at their jobs (2.7). The list refreshes itself: a change of a
 // job is a signal, the tab reads the list again.
 import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router";
 import { useActiveParty } from "~/core/auth/activeParty";
 import { HireGate } from "~/core/auth/HireGate";
 import { useHireState } from "~/core/auth/hire";
@@ -11,10 +12,11 @@ import { hasPermission } from "~/core/auth/permissions";
 import "~/core/i18n/projects";
 import { useText } from "~/core/i18n/useText";
 import { href } from "~/core/routing/paths";
-import { Button, EmptyState, ErrorState, Skeleton, useToast } from "~/core/ui";
+import { Button, EmptyState, ErrorState, InlineNotice, Skeleton, useToast } from "~/core/ui";
 import { JobProposals } from "~/modules/jobs";
 import { PeopleList } from "~/modules/projects/components/PeopleList";
-import { fetchPeople, watchProject } from "~/modules/projects/people";
+import { fetchPeople, type People, watchProject } from "~/modules/projects/people";
+import { useOpenDossier } from "~/modules/projects/useOpenDossier";
 import { useProjectOutlet } from "~/modules/projects/pages/ProjectPage";
 
 export default function ProjectPeopleTab() {
@@ -75,6 +77,7 @@ export default function ProjectPeopleTab() {
   return (
     <div data-tab="people" className="flex flex-col gap-6">
       {hireButton && people.data && people.data.people.length > 0 && <div>{hireButton}</div>}
+      {people.data && <CompletedNotice data={people.data} />}
       {canHire && <JobProposals projectId={project.id} />}
       {body}
     </div>
@@ -90,5 +93,36 @@ function HireButton({ party, projectId }: { party: Parameters<typeof useHireStat
         {text("project.hire")}
       </Button>
     </HireGate>
+  );
+}
+
+/** After Bekijk de uitkomst on E9 (E9 4): the outcome is ready on the dossier, and the next person to complete. */
+function CompletedNotice({ data }: { data: People }) {
+  const text = useText();
+  const [params] = useSearchParams();
+  const openComplete = useOpenDossier();
+  const [busy, setBusy] = useState(false);
+  const finished = params.get("afgerond");
+  if (!finished) return null;
+  const next = data.people.find((person) => person.step === "you_complete" && person.id !== finished);
+  return (
+    <InlineNotice
+      title={text("complete.done")}
+      action={
+        next ? (
+          <Button
+            variant="secondary"
+            size="sm"
+            loading={busy}
+            onClick={() => {
+              setBusy(true);
+              void openComplete(next.id).finally(() => setBusy(false));
+            }}
+          >
+            {text("complete.next", { name: next.personName })}
+          </Button>
+        ) : undefined
+      }
+    />
   );
 }

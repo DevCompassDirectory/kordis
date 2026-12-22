@@ -28,6 +28,7 @@ import {
   remindable,
   remindBooking,
 } from "~/modules/projects/people";
+import { useOpenDossier } from "~/modules/projects/useOpenDossier";
 
 export function PeopleList({
   projectId,
@@ -180,6 +181,7 @@ function PersonRow({
   const toast = useToast();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
+  const openComplete = useOpenDossier();
   const [first, ...others] = person.roleIds;
   const notes: string[] = [];
   if (person.missing && person.missing.length > 0)
@@ -219,7 +221,7 @@ function PersonRow({
     }
   }
 
-  // The button leads to the page of that step; Afronden, Vastleggen and the Dossier come with 2.9 and 2.10.
+  // The button leads to the page of that step; Afronden opens E9 (2.9), Vastleggen and the Dossier come with 2.10.
   const hire = href("projectHire", { id: projectId });
   const actionHref =
     person.step === "draft"
@@ -227,10 +229,17 @@ function PersonRow({
       : person.step === "proposal"
         ? `${href("projectPeople", { id: projectId })}#voorstellen`
         : undefined;
+  async function complete() {
+    setBusy(true);
+    await openComplete(person.id);
+    setBusy(false);
+  }
   const onAction =
-    remindable.includes(person.step) && !person.remindedToday
-      ? () => void remind()
-      : undefined;
+    person.step === "you_complete"
+      ? () => void complete()
+      : remindable.includes(person.step) && !person.remindedToday
+        ? () => void remind()
+        : undefined;
 
   const items = [
     ...(person.step === "draft"
