@@ -1,9 +1,9 @@
 // Our own admin (ARCHITECTUUR 3.46 and 3.47): the flag for Kordis itself, the code from an app as the
 // second step of signing in, and the calls of T1. The database decides; every function of the admin
 // asks is_kordis_admin(), which needs the flag and a session that passed the code (aal2).
-import { type FunctionResult, callFunction } from "~/core/data/callFunction";
+import type { FunctionResult } from "~/core/data/callFunction";
 import { getSupabase, type KordisClient } from "~/core/data/supabase";
-import { accessToken } from "./session";
+import { callWithSession } from "./session";
 
 function client(): KordisClient {
   const supabase = getSupabase();
@@ -97,7 +97,7 @@ export async function setMessage(id: string, state: "answered" | "new"): Promise
 }
 
 export async function invitePilot(email: string): Promise<FunctionResult<{ link: string; expiresAt: string; mailSent: boolean }>> {
-  return callFunction("invite-pilot", { email }, { accessToken: await accessToken() });
+  return callWithSession("invite-pilot", { email });
 }
 
 export interface CustomerRow {
@@ -317,19 +317,19 @@ export type SaveAnswer =
   | { saved: false; issues: Array<{ field: string; code: PostIssueCode }> };
 
 export async function listPosts(): Promise<PostSummary[]> {
-  const result = await callFunction<{ posts: PostSummary[] }>("save-post", { action: "list" }, { accessToken: await accessToken() });
+  const result = await callWithSession<{ posts: PostSummary[] }>("save-post", { action: "list" });
   if (!result.ok) throw new Error(result.error.code);
   return result.data.posts;
 }
 
 export async function getPost(folder: PostFolder, slug: string): Promise<{ source: string; sha: string }> {
-  const result = await callFunction<{ source: string; sha: string }>("save-post", { action: "get", folder, slug }, { accessToken: await accessToken() });
+  const result = await callWithSession<{ source: string; sha: string }>("save-post", { action: "get", folder, slug });
   if (!result.ok) throw new Error(result.error.code);
   return result.data;
 }
 
 export async function savePost(folder: PostFolder, slug: string, source: string, sha: string | null): Promise<FunctionResult<SaveAnswer>> {
-  return callFunction<SaveAnswer>("save-post", { action: "save", folder, slug, source, sha }, { accessToken: await accessToken() });
+  return callWithSession<SaveAnswer>("save-post", { action: "save", folder, slug, source, sha });
 }
 
 /** The kinds of certificate and the own names typed with Anders (T3, ARCHITECTUUR 3.58). */

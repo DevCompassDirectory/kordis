@@ -131,3 +131,31 @@ describe("useActiveParty", () => {
     await waitFor(() => expect(result.current.status).toBe("none"));
   });
 });
+
+describe("callWithSession", () => {
+  it("vraagt na een fout of de sessie nog bestaat, en anders niet", async () => {
+    const { vi } = await import("vitest");
+    const { callWithSession } = await import("./session");
+    let checked = 0;
+    let answer: unknown = { ok: false, error: { code: "not_found" } };
+    vi.stubEnv("VITE_SUPABASE_URL", "https://proef.supabase.co");
+    vi.stubEnv("VITE_SUPABASE_PUBLISHABLE_KEY", "sb_publishable_proef");
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(answer), { status: 200 })));
+    setSupabaseForTest({
+      auth: {
+        getSession: async () => ({ data: { session: { access_token: "jwt" } } }),
+        getUser: async () => {
+          checked += 1;
+          return { data: { user: null }, error: { code: "session_not_found" } };
+        },
+      },
+    } as unknown as KordisClient);
+    expect((await callWithSession("invite-pilot", { email: "a@b.nl" })).ok).toBe(false);
+    expect(checked).toBe(1);
+    answer = { ok: true, data: {} };
+    expect((await callWithSession("invite-pilot", { email: "a@b.nl" })).ok).toBe(true);
+    expect(checked).toBe(1);
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+});

@@ -63,7 +63,8 @@ Dit document zegt waar we staan, wat er is besloten en wat de volgende stappen z
 | 2.1 | gebouwd op 21-12: migratie 0036 met checklist 2027.1 (dertien vragen over negen gezichtspunten, zeven voorbeelden voor evenementen) en 0037 met de twaalf voorbeeldrollen, beide gemaakt uit DOSSIER met `scripts/seed-dossier.mjs`. In het project. De sjablonen met de clausules schuiven naar 2.10. Zie ARCHITECTUUR 3.61 |
 | 2.2 | gebouwd op 21-12: Projecten (E2) op `/projecten`, Project aanmaken (E3), het project met de tabs Mensen en Rollen (E4) en Project bewerken (E5). Migratie 0038: lezen en wijzigen alleen via functies, de stand per persoon uit `booking_step_inputs`, projecten in het logboek. Projecten staat in het menu. In het project. Zie ARCHITECTUUR 3.62 |
 | 2.3 | gebouwd op 21-12: Rollen op het project (E4.6), een rol met haar eisen en de elf vragen (E11) en Onze rollen bij Instellingen (H8). Migratie 0039: alles via functies, een rol zonder lijst, antwoorden als voorstel, na het uitnodigen alleen een eis erbij. CertificatePicker in `core/patterns`. Onze rollen staat in het menu. In het project. Zie ARCHITECTUUR 3.63 |
-| Volgende | 2.4: Netwerk en kennismaken (E10, E12, D5, F9) |
+| 2.4 | gebouwd op 21-12: Netwerk (E10), Persoon in het netwerk (E12), Opdrachtgevers (F9) en Kennismaken (D5). Migratie 0040 en de functies `invite-connection`, `get-intro-by-token` en `accept-connection` staan in het project. Het telefoonnummer van de planner gaat nooit naar de zzp'er (N104). `npm run db:test` 359 goed, de tegenproef 23 fout. `npm run check` is groen (958 tests). Netwerk en Opdrachtgevers staan in het menu. Wacht op nakijken. Zie ARCHITECTUUR 3.64. Daarna op 21-12: een zzp'er maakt met de uitnodiging van een bedrijf meteen zijn account, en de uitnodiging voor de pilot neemt de soort van de aanmelding mee (migratie 0041, ARCHITECTUUR 3.65) |
+| Volgende | 2.5: Vaste afspraken |
 
 ## 1. Waar we staan
 

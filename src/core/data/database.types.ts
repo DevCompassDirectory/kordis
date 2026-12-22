@@ -1043,6 +1043,7 @@ export type Database = {
       connections: {
         Row: {
           accepted_at: string | null
+          accepted_by: string | null
           created_at: string
           created_by: string | null
           ended_at: string | null
@@ -1063,6 +1064,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           accepted_at?: string | null
+          accepted_by?: string | null
           created_at?: string
           created_by?: string | null
           ended_at?: string | null
@@ -1082,6 +1084,7 @@ export type Database = {
         }
         Update: {
           accepted_at?: string | null
+          accepted_by?: string | null
           created_at?: string
           created_by?: string | null
           ended_at?: string | null
@@ -1100,6 +1103,20 @@ export type Database = {
           worker_profile_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "connections_accepted_by_fkey"
+            columns: ["accepted_by"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "connections_accepted_by_fkey"
+            columns: ["accepted_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "connections_created_by_fkey"
             columns: ["created_by"]
@@ -4145,6 +4162,15 @@ export type Database = {
       }
     }
     Functions: {
+      accept_connection: {
+        Args: {
+          p_connection?: string
+          p_org?: string
+          p_token_hash?: string
+          p_user: string
+        }
+        Returns: Record<string, unknown>
+      }
       accept_org_invite: {
         Args: {
           p_first_name: string
@@ -4429,8 +4455,45 @@ export type Database = {
           starts_on: string
         }[]
       }
+      client_detail: { Args: { p_connection: string }; Returns: Json }
+      client_overview: {
+        Args: { p_org: string }
+        Returns: {
+          accepted_at: string
+          city: string
+          created_at: string
+          ended_at: string
+          id: string
+          initiated_by_side: string
+          invite_email: string
+          jobs: number
+          org_name: string
+          shares_passport: boolean
+          state: Database["public"]["Enums"]["connection_state"]
+        }[]
+      }
       connected_worker: { Args: { target_profile: string }; Returns: boolean }
       connected_worker_org: { Args: { target_org: string }; Returns: boolean }
+      connection_invite_target: {
+        Args: { p_actor: string; p_connection: string }
+        Returns: {
+          email: string
+          name: string
+          org_id: string
+          side: string
+        }[]
+      }
+      create_connection_invite: {
+        Args: {
+          p_actor: string
+          p_email: string
+          p_name: string
+          p_org: string
+          p_side: string
+          p_token_hash: string
+        }
+        Returns: Record<string, unknown>
+      }
       create_org_invite: {
         Args: {
           p_actor: string
@@ -4477,6 +4540,10 @@ export type Database = {
         Returns: string
       }
       current_profile_id: { Args: Record<PropertyKey, never>; Returns: string }
+      decline_connection: {
+        Args: { p_connection?: string; p_token_hash?: string; p_user?: string }
+        Returns: Json
+      }
       decline_org_invite: { Args: { p_token_hash: string }; Returns: Json }
       default_response_deadline: {
         Args: { job_starts: string }
@@ -4523,6 +4590,7 @@ export type Database = {
         Returns: boolean
       }
       hires_org: { Args: { target_org: string }; Returns: boolean }
+      hires_people: { Args: { p_org: string }; Returns: boolean }
       hires_profile: { Args: { target_profile: string }; Returns: boolean }
       hiring_enable: {
         Args: {
@@ -4533,6 +4601,7 @@ export type Database = {
         }
         Returns: string
       }
+      hiring_orgs_of: { Args: { p_profile: string }; Returns: string[] }
       in_network: { Args: { target_profile: string }; Returns: boolean }
       inquiry_history: {
         Args: { target_connection: string }
@@ -4545,6 +4614,14 @@ export type Database = {
       inquiry_hold_until: {
         Args: { answered_on?: string; target_recipient: string }
         Returns: string
+      }
+      intro_token: {
+        Args: { p_token_hash: string }
+        Returns: Record<string, unknown>
+      }
+      intro_view: {
+        Args: { p_token_hash: string; p_user?: string }
+        Returns: Json
       }
       invite_token: {
         Args: { p_token_hash: string }
@@ -4608,6 +4685,27 @@ export type Database = {
           is_available: boolean
         }[]
       }
+      network_overview: {
+        Args: { p_org: string }
+        Returns: {
+          accepted_at: string
+          business_name: string
+          certificates: Json
+          city: string
+          created_at: string
+          ended_at: string
+          groups: string[]
+          id: string
+          initiated_by_side: string
+          invite_email: string
+          invite_name: string
+          last_job: string
+          person_name: string
+          shares_passport: boolean
+          state: Database["public"]["Enums"]["connection_state"]
+        }[]
+      }
+      network_person: { Args: { p_connection: string }; Returns: Json }
       newsletter_confirm: {
         Args: { p_ip: unknown; p_token_hash: string }
         Returns: string
@@ -4633,6 +4731,7 @@ export type Database = {
         Args: { p_token_hash: string }
         Returns: string
       }
+      org_display_name: { Args: { p_org: string }; Returns: string }
       org_owner_name: { Args: { target_org: string }; Returns: string }
       org_passport_shared_with_me: {
         Args: { target_org: string }
@@ -4643,6 +4742,7 @@ export type Database = {
         Args: { target_profile: string }
         Returns: boolean
       }
+      person_name: { Args: { p_profile: string }; Returns: string }
       pilot_invite_check: {
         Args: { p_token_hash: string }
         Returns: Record<string, unknown>
@@ -4806,6 +4906,10 @@ export type Database = {
         Args: { p_actor: string; p_org: string }
         Returns: Record<string, unknown>
       }
+      registration_invite_check: {
+        Args: { p_token_hash: string }
+        Returns: Record<string, unknown>
+      }
       registration_update: {
         Args: {
           p_actor: string
@@ -4837,6 +4941,10 @@ export type Database = {
           target_role: string
         }
         Returns: undefined
+      }
+      revoke_connection_invite: {
+        Args: { p_connection: string }
+        Returns: string
       }
       revoke_org_invite: {
         Args: { p_org: string; p_token: string }
@@ -4921,6 +5029,7 @@ export type Database = {
         Returns: undefined
       }
       setting_int: { Args: { setting_key: string }; Returns: number }
+      shared_certificates: { Args: { p_connection: string }; Returns: Json }
       signature_request_status: {
         Args: {
           sr: Omit<
@@ -5016,6 +5125,7 @@ export type Database = {
           used_on: number
         }[]
       }
+      worker_org_of: { Args: { p_profile: string }; Returns: string }
       works_for_org: { Args: { target_org: string }; Returns: boolean }
     }
     Enums: {

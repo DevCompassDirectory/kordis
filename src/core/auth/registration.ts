@@ -40,8 +40,8 @@ export function forgetInvite(): void {
   storage()?.removeItem(inviteKey);
 }
 
-/** Whether an invitation is good: its address, or the code of why not. */
-export function checkInvite(token: string): Promise<FunctionResult<{ email: string }>> {
+/** Whether an invitation is good: its address, the kind of account and whether it is for the pilot, or the code of why not. */
+export function checkInvite(token: string): Promise<FunctionResult<{ email: string; kind: "company" | "sole_trader"; pilot: boolean }>> {
   return callFunction("register-account", { action: "check", invite: token });
 }
 

@@ -384,7 +384,7 @@ De geldigheid van een uur is ons voorstel en moet gelijk zijn aan de instelling 
 |---|---|
 | `invite.pilot.title` | Welkom bij de pilot van Kordis |
 | `invite.pilot.1` | Je gebruikt Kordis voor je echte klussen, tot oktober 2027. |
-| `invite.pilot.2` | Het kost in die tijd niets. |
+| `invite.pilot.2` | Voor een bedrijf kost het in die tijd niets. Voor een zzp'er is Kordis altijd gratis. |
 | `invite.pilot.3` | Je vertelt ons wat werkt en wat niet. |
 | `invite.pilot.submit` | Maak je account |
 | `invite.pilot.usedWhat` | je account gemaakt |

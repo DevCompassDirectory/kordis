@@ -73,11 +73,30 @@ export async function accessToken(): Promise<string | null> {
   return data.session?.access_token ?? null;
 }
 
-/** callFunction with the session of whoever is signed in. */
+/**
+ * callFunction with the session of whoever is signed in. When the call fails, Supabase is asked whether
+ * the session still exists: one that was ended elsewhere (Uitloggen op alle apparaten, a new password) is
+ * then removed here too, and the app goes to Inloggen instead of showing a page that can do nothing.
+ */
+export async function callWithSession<T = unknown>(name: string, body: unknown): Promise<FunctionResult<T>> {
+  const token = await accessToken();
+  const result = await callFunction<T>(name, body, { accessToken: token });
+  if (!result.ok && token) await confirmSession();
+  return result;
+}
+
+/** getUser asks Supabase itself, and drops a session that no longer exists there (SIGNED_OUT). */
+async function confirmSession(): Promise<void> {
+  try {
+    await getSupabase()?.auth.getUser();
+  } catch {
+    // Offline or no answer: the session stays, the page shows its own error.
+  }
+}
+
+/** callWithSession as a hook. */
 export function useCallFunction() {
-  return useCallback(async <T = unknown>(name: string, body: unknown): Promise<FunctionResult<T>> => {
-    return callFunction<T>(name, body, { accessToken: await accessToken() });
-  }, []);
+  return useCallback(<T = unknown>(name: string, body: unknown): Promise<FunctionResult<T>> => callWithSession<T>(name, body), []);
 }
 
 /** For a test: forget the store, so the next subscriber starts again with the client of that test. */

@@ -71,7 +71,7 @@ De mail aan ons noemt de velden van het formulier met de labels hierboven, bij e
 | `mail.auth.passwordChanged` | Je wachtwoord is gewijzigd | Het wachtwoord van je account is zojuist gewijzigd. Op andere apparaten ben je uitgelogd. Deed je dit niet zelf, kies dan meteen een nieuw wachtwoord en neem contact met ons op. | Nieuw wachtwoord kiezen |
 | `mail.auth.emailNew` | Bevestig je nieuwe e-mailadres | Je wilt dit adres gebruiken voor je account bij Kordis. Bevestig het, dan is de wijziging klaar. | E-mailadres bevestigen |
 | `mail.auth.emailOld` | Je e-mailadres wordt gewijzigd | Het e-mailadres van je account wordt gewijzigd in {email}. Deed je dit niet zelf, neem dan contact met ons op. | geen |
-| `mail.invite.pilot` | Welkom bij de pilot van Kordis | Je bent uitgenodigd om mee te doen aan de pilot. Je gebruikt Kordis tot oktober 2027 voor je echte klussen, en het kost in die tijd niets. | Maak je account |
+| `mail.invite.pilot` | Welkom bij de pilot van Kordis | Je bent uitgenodigd om mee te doen aan de pilot. Je gebruikt Kordis tot oktober 2027 voor je echte klussen. | Maak je account |
 | `mail.invite.member` | {inviter} nodigt je uit bij {orgName} | {inviter} wil dat je meewerkt in Kordis, als {role}. | Uitnodiging bekijken |
 | `mail.member.declined` | {email} heeft je uitnodiging niet geaccepteerd | De uitnodiging is ingetrokken. | Naar Team en rollen |
 | `mail.member.roleChanged` | Je bent nu {role} bij {orgName} | Je rol bij {orgName} is gewijzigd. | Naar Kordis |
@@ -87,6 +87,7 @@ De mail aan ons noemt de velden van het formulier met de labels hierboven, bij e
 |---|---|---|---|
 | `mail.intro.toWorker` | {orgName} wil met je kennismaken in Kordis | {name} van {orgName} nodigt je uit. Na het accepteren staan jullie in elkaars netwerk, en kan {orgName} je uitvragen en klussen sturen. | Uitnodiging bekijken |
 | `mail.intro.toCompany` | {name} stuurt je zijn voorwaarden | {name} van {orgName} stuurt je zijn prijs en voorwaarden via Kordis. Het is zijn aanbod en nog geen afspraak. | Voorwaarden bekijken |
+| `mail.intro.fromWorker` | {name} wil met je kennismaken in Kordis | {name} van {orgName} nodigt je uit. Na het accepteren staan jullie in elkaars netwerk, en kunnen jullie {name} uitvragen en klussen sturen. | Uitnodiging bekijken |
 | `mail.intro.accepted` | {name} staat nu in je netwerk | {name} heeft je uitnodiging geaccepteerd. | Naar {name} |
 | `mail.intro.declined` | {name} heeft je uitnodiging niet geaccepteerd | De uitnodiging is vervallen. | geen |
 | `mail.terms.proposed` | {name} doet een voorstel voor een vaste afspraak | Er ligt een voorstel voor je klaar. Je ziet wat er anders is dan het vorige. | Voorstel bekijken |

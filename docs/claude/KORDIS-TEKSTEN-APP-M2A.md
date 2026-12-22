@@ -340,6 +340,20 @@ De teksten van een vraag zelf (`QuestionCard`) staan in deel 2d, bij het afronde
 | `network.invite.withTerms` | De afspraak meesturen zoals jullie hem hebben besproken |
 | `network.invite.submit` | Uitnodiging versturen |
 | `network.invite.sent` | De uitnodiging is verstuurd naar {email}. |
+| `network.invite.exists` | {email} staat al in je netwerk. |
+| `network.invite.self` | Dit is je eigen e-mailadres. |
+| `network.filter.all` | Iedereen |
+| `network.filter.anyCertificate` | Alle certificaten |
+| `network.row.expiring` | Een certificaat verloopt binnenkort |
+| `network.row.invited` | Uitgenodigd op {date} |
+| `network.pending.accept` | Accepteren |
+| `network.pending.decline` | Dit is niet voor ons |
+| `network.pending.accepted` | {name} staat nu in je netwerk. |
+| `network.pending.declined` | De uitnodiging is vervallen. |
+| `network.group.saved` | De groep {name} is gemaakt. |
+| `network.group.exists` | Er is al een groep met deze naam. |
+| `network.lead.note` | Je ziet de mensen op je eigen projecten. |
+| `network.filtered.empty` | Niemand in je netwerk past bij dit filter. |
 
 ### Een persoon in het netwerk (E12)
 
@@ -369,6 +383,19 @@ De teksten van een vraag zelf (`QuestionCard`) staan in deel 2d, bij het afronde
 | `person.end.body` | Je kunt {name} niet meer inhuren of uitvragen, en je ziet zijn paspoort niet meer. Klussen en dossiers blijven te lezen. |
 | `person.end.done` | De relatie met {name} is beeindigd. |
 | `person.ended.notice` | Deze relatie is beeindigd door {name} op {date}. |
+| `person.email` | E-mailadres |
+| `person.phone` | Telefoonnummer |
+| `person.passport.certificates` | Certificaten |
+| `person.passport.certificates.none` | Nog geen certificaten. |
+| `person.passport.insurances` | Verzekeringen |
+| `person.passport.insurances.none` | Nog geen verzekeringen. |
+| `person.passport.intake.valid` | De intake is geldig. |
+| `person.passport.intake.missing` | Er is geen geldige intake. |
+| `person.groups.none` | In geen groep. |
+| `person.groups.edit` | Groepen kiezen |
+| `person.groups.saved` | De groepen zijn bijgewerkt. |
+| `person.pending.reminded` | De uitnodiging is opnieuw verstuurd naar {email}. |
+| `person.pending.revoked` | De uitnodiging is ingetrokken. |
 
 ### Opdrachtgevers van de zzp'er (F9)
 
@@ -396,6 +423,27 @@ De teksten van een vraag zelf (`QuestionCard`) staan in deel 2d, bij het afronde
 | `client.end` | De relatie beeindigen |
 | `client.end.title` | De relatie met {orgName} beeindigen |
 | `client.end.body` | {orgName} kan je niet meer uitvragen of uitnodigen en ziet je paspoort niet meer. Wat is vastgelegd, blijft voor jullie allebei te lezen. |
+| `clients.invite.sent` | De uitnodiging is verstuurd naar {email}. |
+| `clients.invite.noCompany` | Bij dit e-mailadres hoort nog geen bedrijf dat met Kordis werkt. |
+| `clients.invite.exists` | Jullie staan al in elkaars netwerk. |
+| `clients.invite.self` | Dit is je eigen e-mailadres. |
+| `clients.pending.title` | Open uitnodigingen |
+| `clients.pending.sent` | Verstuurd aan {email} op {date} |
+| `clients.pending.received` | {name} wil kennismaken |
+| `clients.pending.accept` | Accepteren |
+| `clients.pending.decline` | Dit is niet voor mij |
+| `clients.pending.accepted` | {name} staat nu in je netwerk. |
+| `clients.pending.revoke` | Uitnodiging intrekken |
+| `clients.pending.revoked` | De uitnodiging is ingetrokken. |
+| `clients.row.shares` | Je deelt je paspoort |
+| `clients.row.noShare` | Je deelt je paspoort niet |
+| `client.since` | In je netwerk sinds {date} |
+| `client.sharing.on` | {orgName} ziet je certificaten, je verzekeringen en of je intake geldig is. |
+| `client.sharing.off` | {orgName} ziet je paspoort niet. Bij een klus die je accepteert, ziet {orgName} je certificaten wel. |
+| `client.sharing.saved` | Opgeslagen. |
+| `client.jobs.empty` | Nog geen klussen. |
+| `client.end.done` | De relatie met {orgName} is beeindigd. |
+| `client.ended.notice` | Deze relatie is beeindigd door {name} op {date}. |
 
 ### Kennismaken via een link (D5)
 
@@ -416,6 +464,19 @@ De teksten van een vraag zelf (`QuestionCard`) staan in deel 2d, bij het afronde
 | `intro.decline.company` | Dit is niet voor ons |
 | `intro.declined` | De uitnodiging is vervallen. De afzender krijgt een bericht. |
 | `intro.pilot` | Kordis werkt nu met uitgenodigde bedrijven. Wil je meedoen, meld je dan aan als pilot. |
+| `intro.company.titlePlain` | {name} wil met jullie kennismaken in Kordis |
+| `intro.company.meansPlain` | Na het accepteren staan jullie in elkaars netwerk. Jullie kunnen {name} dan uitvragen en klussen sturen. |
+| `intro.company.by` | {name} van {orgName} stuurde deze uitnodiging. |
+| `intro.chooseOrg` | Voor welk bedrijf accepteer je? |
+| `intro.signIn` | Log in om te accepteren |
+| `intro.register` | Account maken als zzp'er |
+| `intro.register.note` | Maak een account voor je onderneming. Daarmee neem je deze uitnodiging meteen aan. |
+| `intro.noWorker.title` | Hiervoor heb je een account als zzp'er nodig |
+| `intro.noWorker.body` | Deze uitnodiging is voor een zzp'er. Maak een account voor je onderneming en open de link daarna opnieuw. |
+| `intro.noCompany` | Alleen een eigenaar of planner van een bedrijf in Kordis kan deze uitnodiging accepteren. |
+| `intro.connected` | Jullie staan al in elkaars netwerk. |
+| `intro.toRelation` | Naar de relatie |
+| `intro.usedWhat` | de kennismaking geaccepteerd |
 
 ---
 

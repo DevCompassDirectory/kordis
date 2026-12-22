@@ -1,10 +1,10 @@
 // The data of the company you own (H2, ARCHITECTUUR 3.43). The owner saves the details himself, as the
 // security of organizations allows; the country and the number go through update-registration, and the
 // check at the KvK through verify-registration.
-import { type FunctionResult, callFunction } from "~/core/data/callFunction";
+import type { FunctionResult } from "~/core/data/callFunction";
 import { getSupabase } from "~/core/data/supabase";
 import type { Country } from "~shared/registration.ts";
-import { accessToken } from "./session";
+import { callWithSession } from "./session";
 
 export interface Organization {
   id: string;
@@ -101,7 +101,7 @@ export type VerifyData =
   | { state: "notFound" | "unavailable" | "daily" | "foreign" };
 
 export async function verifyRegistration(orgId: string): Promise<FunctionResult<VerifyData>> {
-  return callFunction("verify-registration", { orgId }, { accessToken: await accessToken() });
+  return callWithSession("verify-registration", { orgId });
 }
 
 export interface RegistrationNumbers {
@@ -111,7 +111,7 @@ export interface RegistrationNumbers {
 }
 
 export async function updateRegistration(orgId: string, country: Country, numbers: RegistrationNumbers): Promise<FunctionResult<unknown>> {
-  return callFunction("update-registration", { orgId, country, ...numbers }, { accessToken: await accessToken() });
+  return callWithSession("update-registration", { orgId, country, ...numbers });
 }
 
 /** Which of the four countries of the form a stored country code is. */

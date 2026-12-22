@@ -142,7 +142,7 @@
     },
     "invite.pilot": {
       "subject": "Welkom bij de pilot van Kordis",
-      "body": "Je bent uitgenodigd om mee te doen aan de pilot. Je gebruikt Kordis tot oktober 2027 voor je echte klussen, en het kost in die tijd niets.",
+      "body": "Je bent uitgenodigd om mee te doen aan de pilot. Je gebruikt Kordis tot oktober 2027 voor je echte klussen.",
       "button": "Maak je account"
     },
     "invite.member": {
@@ -168,6 +168,36 @@
     "auth.emailOld": {
       "subject": "Je e-mailadres wordt gewijzigd",
       "body": "Het e-mailadres van je account wordt gewijzigd in {email}. Deed je dit niet zelf, neem dan contact met ons op.",
+      "button": ""
+    },
+    "intro.toWorker": {
+      "subject": "{orgName} wil met je kennismaken in Kordis",
+      "body": "{name} van {orgName} nodigt je uit. Na het accepteren staan jullie in elkaars netwerk, en kan {orgName} je uitvragen en klussen sturen.",
+      "button": "Uitnodiging bekijken"
+    },
+    "intro.toCompany": {
+      "subject": "{name} stuurt je zijn voorwaarden",
+      "body": "{name} van {orgName} stuurt je zijn prijs en voorwaarden via Kordis. Het is zijn aanbod en nog geen afspraak.",
+      "button": "Voorwaarden bekijken"
+    },
+    "intro.fromWorker": {
+      "subject": "{name} wil met je kennismaken in Kordis",
+      "body": "{name} van {orgName} nodigt je uit. Na het accepteren staan jullie in elkaars netwerk, en kunnen jullie {name} uitvragen en klussen sturen.",
+      "button": "Uitnodiging bekijken"
+    },
+    "intro.accepted": {
+      "subject": "{name} staat nu in je netwerk",
+      "body": "{name} heeft je uitnodiging geaccepteerd.",
+      "button": "Naar {name}"
+    },
+    "intro.declined": {
+      "subject": "{name} heeft je uitnodiging niet geaccepteerd",
+      "body": "De uitnodiging is vervallen.",
+      "button": ""
+    },
+    "connection.ended": {
+      "subject": "{name} heeft de relatie beeindigd",
+      "body": "Jullie staan niet meer in elkaars netwerk. Wat is vastgelegd, blijft te lezen.",
       "button": ""
     }
   },

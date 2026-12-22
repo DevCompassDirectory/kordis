@@ -1555,6 +1555,189 @@ select test.ok('N76 de eigenaar verwijdert en krijgt het bestand terug; een ande
   (select del_own and del_own_ins from n76)
   and test.throws($$select add_insurance(test.id('Z2org'), 'Aansprakelijkheid', null, null, null, null, test.id('Z2org')::text || '/p.pdf')$$)
   and (select count(*) from profile_certificates where id = test.id('z2cert2')) = 0);
+-- ------------------------------------------------------------------ 2.4 netwerk en kennismaken
+reset role;
+create temp table n101 as select
+  (select jsonb_build_object('code', code, 'id', connection_id) from create_connection_invite(test.id('P'), test.id('A'), 'hiring_org', 'Z2@test.nl', 'Zwei', 'intro-h1')) first_call,
+  (select code from create_connection_invite(test.id('P'), test.id('A'), 'hiring_org', 'Z1@test.nl', null, 'intro-x1')) known,
+  (select code from create_connection_invite(test.id('E'), test.id('A'), 'hiring_org', 'q@test.nl', null, 'intro-x2')) employee,
+  (select code from create_connection_invite(test.id('P'), test.id('A'), 'hiring_org', 'P@test.nl', null, 'intro-x3')) self,
+  (select code from create_connection_invite(test.id('Z1'), test.id('Z1org'), 'worker', 'nieuw@test.nl', null, 'intro-x4')) no_company,
+  (select code from create_connection_invite(test.id('Z1'), test.id('Z1org'), 'worker', 'X@test.nl', null, 'intro-x5')) already,
+  (select code from create_connection_invite(test.id('Z1'), test.id('A'), 'worker', 'X@test.nl', null, 'intro-x6')) not_his;
+create temp table n101b as select * from create_connection_invite(test.id('P'), test.id('A'), 'hiring_org', 'z2@test.nl', 'Zwei', 'intro-h2');
+select test.put('cZ2', connection_id) from n101b;
+select test.ok('N101 de planner nodigt uit; opnieuw uitnodigen vernieuwt de link, wie al in het netwerk staat of geen bedrijf is wordt geweigerd',
+  (select first_call ->> 'code' = 'ok' and known = 'conflict' and employee = 'not_found' and self = 'invalid_input'
+          and no_company = 'no_company' and already = 'conflict' and not_his = 'not_found' from n101)
+  and (select code = 'ok' and connection_id = (select (first_call ->> 'id')::uuid from n101) from n101b)
+  and (select revoked_at is not null from access_tokens where token_hash = 'intro-h1')
+  and (select state = 'invited' and invite_name = 'Zwei' and worker_org_id is null from connections where id = test.id('cZ2')));
+
+create temp table n102 as select
+  intro_view('intro-h2') anon, intro_view('intro-h2', test.id('Z2')) z2, intro_view('intro-h2', test.id('Z1')) z1,
+  intro_view('intro-h1') old, intro_view('nothing') none;
+select test.ok('N102 D5 toont wie uitnodigt, zonder telefoonnummer; het verkeerde account en een oude link worden herkend',
+  (select anon ->> 'code' = 'ok' and anon ->> 'side' = 'hiring_org' and anon ->> 'orgName' = org_display_name(test.id('A'))
+          and anon ->> 'inviterName' = 'P Test' and anon::text not like '%06-P%'
+          and z2 ->> 'status' = 'ok' and z1 ->> 'status' = 'wrong_account'
+          and old ->> 'code' = 'token_revoked' and none ->> 'code' = 'token_invalid' from n102));
+
+create temp table n103 as select
+  (select code from accept_connection(test.id('Z1'), 'intro-h2')) wrong,
+  (select jsonb_build_object('code', code, 'email', sender_email, 'name', accepter_name) from accept_connection(test.id('Z2'), 'intro-h2')) accepted;
+create temp table n103b as select (select code from accept_connection(test.id('Z2'), 'intro-h2')) again;
+select test.ok('N103 de zzp''er accepteert met zijn eigen account: de relatie is actief en de planner krijgt een melding',
+  (select wrong = 'wrong_account' and accepted ->> 'code' = 'ok' and accepted ->> 'email' = 'p@test.nl' and accepted ->> 'name' = 'Z2 Test' from n103)
+  and (select again = 'token_used' from n103b)
+  and (select state = 'active' and worker_org_id = test.id('Z2org') and worker_profile_id = test.id('Z2')
+              and accepted_by = test.id('Z2') and not shares_passport from connections where id = test.id('cZ2'))
+  and (select count(*) = 1 from notifications where kind = 'connection_accepted' and profile_id = test.id('P') and subject_id = test.id('cZ2')));
+
+select test.as('Z2');
+set role authenticated;
+create temp table n104 as select
+  (select jsonb_build_object('email', email, 'phone', phone) from profile_cards where id = test.id('P')) planner_card,
+  client_detail(test.id('cZ2')) detail,
+  (select count(*) from client_overview(test.id('Z2org')) where id = test.id('cZ2')) listed;
+select test.as('P');
+set role authenticated;
+create temp table n104b as select network_person(test.id('cZ2')) person;
+select test.ok('N104 Klaar wanneer (BOUWPLAN 2.4): het telefoonnummer van de planner gaat nooit naar de zzp''er; andersom ziet de planner het nummer van de zzp''er',
+  (select planner_card ->> 'phone' is null and planner_card ->> 'email' = 'P@test.nl' and detail ->> 'contact_name' = 'P Test' and detail ->> 'contact_email' = 'P@test.nl'
+          and detail::text not like '%06-P%' and not (detail ? 'phone') and listed = 1 from n104)
+  and (select person ->> 'phone' = '06-Z2' and person ->> 'person_name' = 'Z2 Test'
+              and jsonb_array_length(person -> 'certificates') = 0 and person -> 'intake_valid' = 'null'::jsonb from n104b));
+
+reset role;
+create temp table n105 as select * from create_connection_invite(test.id('Z2'), test.id('Z2org'), 'worker', 'X@test.nl', null, 'intro-h3');
+select test.put('cZ2X', connection_id) from n105;
+create temp table n105b as select
+  intro_view('intro-h3', test.id('X')) seen,
+  (select code from accept_connection(test.id('X'), null, test.id('cZ2X'), test.id('A'))) other_org;
+create temp table n105c as select (select jsonb_build_object('code', code, 'name', accepter_name) from accept_connection(test.id('X'), null, test.id('cZ2X'), test.id('Xorg'))) accepted;
+select test.ok('N105 een zzp''er nodigt een bedrijf uit; het bedrijf kiest bij accepteren zijn eigen onderneming, ook in de app',
+  (select code = 'ok' from n105)
+  and (select seen ->> 'side' = 'worker' and seen ->> 'orgName' = 'Z2 Technik' and seen -> 'orgs' -> 0 ->> 'name' = 'Bedrijf X'
+              and other_org = 'not_found' from n105b)
+  and (select accepted ->> 'code' = 'ok' and accepted ->> 'name' = 'Bedrijf X' from n105c)
+  and (select state = 'active' and hiring_org_id = test.id('Xorg') and accepted_by = test.id('X') from connections where id = test.id('cZ2X'))
+  and (select used_at is not null from access_tokens where token_hash = 'intro-h3'));
+
+create temp table n106 as select * from create_connection_invite(test.id('P'), test.id('A'), 'hiring_org', 'nieuw2@test.nl', 'Twee', 'intro-h4');
+select test.put('cNew2', connection_id) from n106;
+create temp table n106b as select decline_connection('intro-h4') declined;
+select test.ok('N106 afwijzen met alleen de link: de uitnodiging vervalt en de afzender krijgt een melding',
+  (select declined ->> 'code' = 'ok' and declined ->> 'senderEmail' = 'p@test.nl' and declined ->> 'name' = 'Twee' from n106b)
+  and (select state = 'ended' and ended_by_side = 'worker' from connections where id = test.id('cNew2'))
+  and (select count(*) = 1 from notifications where kind = 'connection_declined' and subject_id = test.id('cNew2'))
+  and (select decline_connection('intro-h4') ->> 'code') = 'token_revoked');
+
+create temp table n107 as select * from create_connection_invite(test.id('P'), test.id('A'), 'hiring_org', 'nieuw3@test.nl', null, 'intro-h5');
+select test.put('cNew3', connection_id) from n107;
+create temp table n107t as select * from connection_invite_target(test.id('O'), test.id('cNew3'));
+create temp table n107u as select * from connection_invite_target(test.id('Z1'), test.id('cNew3'));
+select test.as('Z1');
+set role authenticated;
+create temp table n107b as select revoke_connection_invite(test.id('cNew3')) other;
+select test.as('P');
+set role authenticated;
+create temp table n107c as select revoke_connection_invite(test.id('cNew3')) own, revoke_connection_invite(test.id('cZ2')) active;
+reset role;
+select test.ok('N107 herinneren en intrekken doet alleen de kant die uitnodigde',
+  (select count(*) = 1 and email = 'nieuw3@test.nl' from n107t group by email) and (select count(*) = 0 from n107u)
+  and (select other = 'not_found' from n107b) and (select own = 'ok' and active = 'not_open' from n107c)
+  and (select revoked_at is not null from access_tokens where token_hash = 'intro-h5'));
+
+select test.as('P');
+set role authenticated;
+create temp table n108 as select
+  (select count(*) from network_overview(test.id('A')) where state = 'active') active_rows,
+  (select count(*) from network_overview(test.id('A')) where state = 'invited') invited_rows,
+  (select count(*) from network_overview(test.id('A')) where id in (test.id('cNew2'), test.id('cNew3'))) gone,
+  (select certificates from network_overview(test.id('A')) where id = test.id('cA1')) z1_certs;
+select test.as('L');
+set role authenticated;
+create temp table n108b as select
+  (select count(*) from network_overview(test.id('A')) where state = 'invited') invited_rows,
+  (select count(*) from network_overview(test.id('A')) where cardinality(groups) > 0) with_groups,
+  network_person(test.id('cZ2')) person;
+select test.as('E');
+set role authenticated;
+create temp table n108c as select (select count(*) from network_overview(test.id('A'))) rows_e, network_person(test.id('cA1')) person_e;
+select test.ok('N108 de planner ziet zijn netwerk en de open uitnodigingen; een projectleider geen uitnodigingen en geen groepen, een medewerker niets',
+  (select active_rows = 2 and invited_rows = 1 and gone = 0 and jsonb_typeof(z1_certs) = 'array' from n108)
+  and (select invited_rows = 0 and with_groups = 0 and person is null from n108b)
+  and (select rows_e = 0 and person_e is null from n108c));
+
+select test.as('Z2');
+set role authenticated;
+create temp table n109 as select
+  (select count(*) from client_overview(test.id('Z2org')) where state = 'active') own_rows,
+  (select count(*) from client_overview(test.id('Z1org'))) other_rows;
+select test.as('Z1');
+set role authenticated;
+create temp table n109b as select client_detail(test.id('cZ2')) other, (select count(*) from client_overview(test.id('Z2org'))) other_rows;
+select test.ok('N109 de zzp''er ziet zijn opdrachtgevers; een andere zzp''er niets daarvan',
+  (select own_rows = 2 and other_rows = 0 from n109) and (select other is null and other_rows = 0 from n109b));
+
+select test.as('Z2');
+set role authenticated;
+select end_connection(test.id('cZ2'));
+reset role;
+select test.as('P');
+set role authenticated;
+create temp table n110 as select (select state from network_overview(test.id('A')) where id = test.id('cZ2')) state_after;
+reset role;
+select test.ok('N110 de zzp''er beeindigt de relatie: eigenaar en planner krijgen een melding en hij staat onder Eerder',
+  (select state_after = 'ended' from n110)
+  and (select count(*) from notifications where kind = 'connection_ended' and subject_id = test.id('cZ2'))
+      = (select count(*) from org_members where org_id = test.id('A') and is_active and role in ('owner', 'planner'))
+  and (select count(*) from notifications where kind = 'connection_ended' and subject_id = test.id('cZ2') and profile_id = test.id('P')) = 1
+  and (select ended_by_side = 'worker' and not shares_passport from connections where id = test.id('cZ2')));
+reset role;
+
+-- 2.4: registreren met een uitnodiging. De pilot neemt de soort mee; een zzp'er komt binnen via een bedrijf.
+select test.put(k, gen_random_uuid()) from unnest(array['R6', 'R7', 'tR6']) k;
+insert into auth.users (id, email) values (test.id('R6'), 'r6@registreer.nl'), (test.id('R7'), 'r7@registreer.nl') on conflict (id) do nothing;
+insert into access_tokens (id, purpose, token_hash, email, expires_at) values
+  (test.id('tR6'), 'pilot_invite', 'hash-pilot-zzp', 'r6@registreer.nl', now() + interval '14 days');
+insert into pilot_applications (name, email, party_kind, state, invite_token_id)
+values ('Zes', 'r6@registreer.nl', 'sole_trader', 'invited', test.id('tR6'));
+create temp table n111 as select
+  (select kind from registration_invite_check('hash-pilot-zzp')) kind,
+  (select code from register_account(test.id('R6'), 'r6@registreer.nl', 'R', 'Zes', 'company', 'Zes BV', 'NL', 'kvk', '66667777', null, null, 'events', 'hash-pilot-zzp', '{"terms":"pilot 0.1","privacy":"pilot 0.1","pilot":"pilot 0.1"}', null)) as_company;
+insert into reg_result select 'R6', r.code, r.org_id from register_account(test.id('R6'), 'r6@registreer.nl', 'R', 'Zes', 'sole_trader', 'Zes Licht', 'NL', 'kvk', '66667777', null, null, 'events', 'hash-pilot-zzp', '{"terms":"pilot 0.1","privacy":"pilot 0.1","pilot":"pilot 0.1"}', null) r;
+select test.ok('N111 een zzp''er die zich voor de pilot aanmeldde, maakt een zzp-account: geen recht op de kern, wel het akkoord voor de pilot',
+  (select kind = 'sole_trader' and as_company = 'invite_kind' from n111)
+  and (select code from reg_result where k = 'R6') = 'ok'
+  and exists (select 1 from organizations o join reg_result r on r.org = o.id where r.k = 'R6' and o.kind = 'sole_trader' and not o.can_host_projects)
+  and not exists (select 1 from org_entitlements e join reg_result r on r.org = e.org_id where r.k = 'R6')
+  and exists (select 1 from legal_acceptances a join reg_result r on r.org = a.org_id where r.k = 'R6' and a.document_key = 'pilot')
+  and (select used_at is not null from access_tokens where token_hash = 'hash-pilot-zzp'));
+
+select create_connection_invite(test.id('P'), test.id('A'), 'hiring_org', 'r7@registreer.nl', 'Zeven', 'intro-reg-1');
+insert into access_tokens (purpose, token_hash, email, payload, expires_at) values
+  ('intro_invite', 'intro-reg-w', 'r7@registreer.nl', '{"side":"worker"}', now() + interval '14 days');
+create temp table n112 as select
+  (select jsonb_build_object('code', code, 'kind', kind, 'purpose', purpose) from registration_invite_check('intro-reg-1')) checked,
+  (select code from registration_invite_check('intro-reg-w')) from_worker,
+  (select code from register_account(test.id('R7'), 'r7@registreer.nl', 'R', 'Zeven', 'company', 'Zeven BV', 'NL', 'kvk', '77778888', null, null, 'events', 'intro-reg-1', '{"terms":"pilot 0.1","privacy":"pilot 0.1"}', null)) as_company;
+insert into reg_result select 'R7', r.code, r.org_id from register_account(test.id('R7'), 'r7@registreer.nl', 'R', 'Zeven', 'sole_trader', 'Zeven Licht', 'NL', 'kvk', '77778888', null, null, 'events', 'intro-reg-1', '{"terms":"pilot 0.1","privacy":"pilot 0.1"}', null) r;
+create temp table n112b as select
+  (select used_at is null from access_tokens where token_hash = 'intro-reg-1') token_kept,
+  (select code from accept_connection(test.id('R7'), 'intro-reg-1')) accepted;
+select test.ok('N112 een zzp''er die een bedrijf uitnodigde maakt zijn account met die link, en de kennismaking gaat daarna door',
+  (select checked = '{"code":"ok","kind":"sole_trader","purpose":"intro_invite"}'::jsonb and from_worker = 'token_invalid' and as_company = 'invite_kind' from n112)
+  and (select code from reg_result where k = 'R7') = 'ok'
+  and not exists (select 1 from org_entitlements e join reg_result r on r.org = e.org_id where r.k = 'R7')
+  and not exists (select 1 from legal_acceptances where profile_id = test.id('R7') and document_key = 'pilot')
+  and (select token_kept and accepted = 'ok' from n112b)
+  and exists (select 1 from connections c join reg_result r on r.org = c.worker_org_id where r.k = 'R7' and c.hiring_org_id = test.id('A') and c.state = 'active'));
+select test.as('P');
+set role authenticated;
+select test.ok('N113 een ingelogde gebruiker roept registration_invite_check niet aan',
+  test.throws($$select registration_invite_check('intro-reg-1')$$));
 reset role;
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;

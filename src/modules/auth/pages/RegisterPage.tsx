@@ -1,10 +1,12 @@
 // C3 Registreren, formulier (step 0.5). During the pilot only with an invitation: its link carries a
-// token, which leaves the address bar at once (C3 8). The country decides which number is asked.
+// token, which leaves the address bar at once (C3 8). The country decides which number is asked. The
+// invitation says which kind of account it is for (ARCHITECTUUR 3.65): a pilot invitation the kind of
+// the application, an invitation to meet from a company a zzp account.
 import "~/core/i18n/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useRef, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, Navigate, useNavigate, useParams } from "react-router";
 import type { Country } from "~shared/registration.ts";
 import pilotAgreement from "/content/juridisch/pilotafspraak.md";
 import { checkInvite, registerAccount, registrationMode, takeInviteFromAddress } from "~/core/auth/registration";
@@ -26,7 +28,7 @@ export const sectors = ["events"] as const;
 const countryOptions: Country[] = ["NL", "BE", "DE", "other"];
 const countryLabel = { NL: "auth.register.country.nl", BE: "auth.register.country.be", DE: "auth.register.country.de", other: "auth.register.country.other" } as const;
 
-type Invite = { state: "none" } | { state: "checking"; token: string } | { state: "valid"; token: string; email: string } | { state: "expired" };
+type Invite = { state: "none" } | { state: "checking"; token: string } | { state: "valid"; token: string; email: string; kind: "company" | "sole_trader"; pilot: boolean } | { state: "expired" };
 
 export default function RegisterPage() {
   const text = useText();
@@ -48,11 +50,12 @@ export default function RegisterPage() {
     checked.current = true;
     const token = invite.token;
     void checkInvite(token).then((result) => {
-      if (result.ok) setInvite({ state: "valid", token, email: result.data.email });
+      if (result.ok) setInvite({ state: "valid", token, email: result.data.email, kind: result.data.kind, pilot: result.data.pilot });
       else setInvite(result.error.code.startsWith("token_") && result.error.code !== "token_invalid" ? { state: "expired" } : { state: "none" });
     });
   }, [invite]);
   const invited = invite.state === "valid";
+  const pilot = invite.state === "valid" && invite.pilot;
 
   const [failure, setFailure] = useState<{ key: Parameters<typeof text>[0]; values?: Record<string, string | number> } | null>(null);
   const { control, handleSubmit, setError, setValue, resetField, formState } = useForm<RegisterValues>({
@@ -82,7 +85,7 @@ export default function RegisterPage() {
   useEffect(() => {
     if (invite.state !== "valid") return;
     setValue("email", invite.email);
-    setValue("needsPilot", true);
+    setValue("needsPilot", invite.pilot);
   }, [invite, setValue]);
 
   if (invite.state === "checking") {
@@ -101,8 +104,12 @@ export default function RegisterPage() {
       </AuthPage>
     );
   }
-  // During the pilot: only a company with a valid invitation sees the form (C3 5).
-  if (registrationMode === "invite_only" && (!invited || !company)) return <PilotOnly page="C3" />;
+  // The invitation is for the other kind of account: go there, the token stays in this tab.
+  if (invite.state === "valid" && invite.kind !== kind) {
+    return <Navigate to={href("registerForm", { type: invite.kind === "company" ? "bedrijf" : "zzp" })} replace />;
+  }
+  // During the pilot: only with a valid invitation (C3 5).
+  if (registrationMode === "invite_only" && !invited) return <PilotOnly page="C3" />;
 
   const submit = async (values: RegisterValues) => {
     setFailure(null);
@@ -121,7 +128,7 @@ export default function RegisterPage() {
       sector: values.sector,
       acceptTerms: values.acceptTerms,
       ...(company ? { acceptDpa: values.acceptDpa } : {}),
-      ...(invited ? { acceptPilot: values.acceptPilot } : {}),
+      ...(pilot ? { acceptPilot: values.acceptPilot } : {}),
     });
     if (result.ok) return void navigate(href("confirmEmail"), { state: { email: values.email.trim(), type } });
     const error = result.error;
@@ -257,7 +264,7 @@ export default function RegisterPage() {
               )}
             />
           )}
-          {invited && (
+          {pilot && (
             <Controller
               control={control}
               name="acceptPilot"

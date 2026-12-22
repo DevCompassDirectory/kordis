@@ -1,8 +1,8 @@
 // Team en rollen (H3, ARCHITECTUUR 3.44): the team and the open invitations come from two database
 // functions for the owner; a role, access and an invitation change through functions only.
-import { type FunctionResult, callFunction } from "~/core/data/callFunction";
+import type { FunctionResult } from "~/core/data/callFunction";
 import { getSupabase } from "~/core/data/supabase";
-import { accessToken } from "./session";
+import { callWithSession } from "./session";
 
 function client() {
   const c = getSupabase();
@@ -58,7 +58,7 @@ export async function fetchInvites(orgId: string): Promise<TeamInvite[]> {
 
 /** Uitnodigen and Opnieuw sturen: invite-member, which revokes an earlier open link for the address. */
 export async function inviteMember(orgId: string, email: string, role: InviteRole): Promise<FunctionResult<unknown>> {
-  return callFunction("invite-member", { orgId, email, role }, { accessToken: await accessToken() });
+  return callWithSession("invite-member", { orgId, email, role });
 }
 
 async function rpcCode(name: "set_member_role" | "remove_member" | "revoke_org_invite", args: Record<string, string>): Promise<boolean> {

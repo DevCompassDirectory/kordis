@@ -1,0 +1,116 @@
+// F9 4 Opdrachtgever: who the contact is (a name and an address, never a phone number of a planner),
+// whether the zzp'er shares his passport, his jobs there, and ending the relation (ARCHITECTUUR 3.64).
+// The agreements come with 2.5.
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { useParams } from "react-router";
+import { formatMomentDate } from "~/core/i18n/format";
+import "~/core/i18n/network";
+import { useText } from "~/core/i18n/useText";
+import { PageShell } from "~/core/layout";
+import { href } from "~/core/routing/paths";
+import { Card, EmptyState, ErrorState, InlineNotice, Skeleton, Switch, useToast } from "~/core/ui";
+import { EndConnection } from "~/modules/network/components/EndConnection";
+import { JobList } from "~/modules/network/components/JobList";
+import { fetchClient, setPassportSharing } from "~/modules/network/network";
+
+export default function ClientPage() {
+  const { id } = useParams();
+  const text = useText();
+  const toast = useToast();
+  const detail = useQuery({ queryKey: ["client", id], queryFn: () => fetchClient(id!), enabled: Boolean(id) });
+  const [saving, setSaving] = useState(false);
+  const back = { label: text("clients.title"), href: href("clients") };
+
+  if (detail.isError) {
+    return (
+      <PageShell title={text("clients.title")} primaryAction={null} back={back}>
+        <ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={() => void detail.refetch()} />
+      </PageShell>
+    );
+  }
+  if (detail.isPending) {
+    return (
+      <PageShell title={null} primaryAction={null} back={back}>
+        <div aria-hidden="true" className="flex flex-col gap-3">
+          <Skeleton shape="row" />
+          <Skeleton shape="row" />
+        </div>
+      </PageShell>
+    );
+  }
+  const c = detail.data;
+  if (!c) {
+    return (
+      <PageShell title={text("clients.title")} primaryAction={null} back={back}>
+        <EmptyState title={text("common.error.notFound")} />
+      </PageShell>
+    );
+  }
+  const orgName = c.orgName;
+  const refresh = () => void detail.refetch();
+
+  async function share(on: boolean) {
+    setSaving(true);
+    try {
+      await setPassportSharing(c!.id, on);
+      toast.confirm(text("client.sharing.saved"));
+      refresh();
+    } catch {
+      toast.problem(text("common.error.generic"));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div data-page="client">
+      <PageShell
+        title={orgName}
+        subtitle={[c.city, c.acceptedAt && c.state === "active" ? text("client.since", { date: formatMomentDate(c.acceptedAt) }) : null].filter(Boolean).join(" · ") || undefined}
+        primaryAction={null}
+        back={back}
+      >
+        <div className="flex flex-col gap-6">
+          {c.state === "ended" && <InlineNotice title={text("client.ended.notice", { name: c.endedBy ?? "", date: c.endedAt ? formatMomentDate(c.endedAt) : "" })} />}
+          {c.contactName && (
+            <Card>
+              <p data-contact className="m-0 text-[15px]">
+                {text("client.contact", { name: c.contactName })}
+                {c.contactEmail && (
+                  <>
+                    {" · "}
+                    <a href={`mailto:${c.contactEmail}`}>{c.contactEmail}</a>
+                  </>
+                )}
+              </p>
+            </Card>
+          )}
+          {c.state === "active" && (
+            <Card>
+              <div data-sharing className="flex flex-col gap-3">
+                <Switch name="share" checked={c.sharesPassport} onChange={(on) => { if (!saving) void share(on); }} label={text("client.sharing.title", { orgName })} />
+                <p className="m-0 text-[14px] text-text-muted">{text(c.sharesPassport ? "client.sharing.on" : "client.sharing.off", { orgName })}</p>
+              </div>
+            </Card>
+          )}
+          <Card title={text("client.jobs.title", { orgName })}>
+            <JobList jobs={c.jobs} empty={text("client.jobs.empty")} linked={false} />
+          </Card>
+          {c.state === "active" && (
+            <div>
+              <EndConnection
+                connectionId={c.id}
+                label={text("client.end")}
+                title={text("client.end.title", { orgName })}
+                body={text("client.end.body", { orgName })}
+                done={text("client.end.done", { orgName })}
+                onEnded={refresh}
+              />
+            </div>
+          )}
+        </div>
+      </PageShell>
+    </div>
+  );
+}

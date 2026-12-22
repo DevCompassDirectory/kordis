@@ -7,6 +7,7 @@ import { z } from "zod";
 import { clientIp, corsHeaders, fail, ok, readObject, siteOrigin } from "../_shared/http.ts";
 import { legalDocuments } from "../_shared/legal.ts";
 import { confirmMail, existsMail } from "../_shared/mail/authMails.ts";
+import { introAcceptedMail } from "../_shared/mail/introMails.ts";
 import type { SendMail } from "../_shared/mail/send.ts";
 import { type RateLimitHit, limit } from "../_shared/rateLimit.ts";
 import { checkRegistration, countries } from "../_shared/registration.ts";
@@ -42,9 +43,28 @@ export interface RegisterArgs {
   ip: string | null;
 }
 
+/** What an invitation lets you open: a pilot invitation (company or zzp, from the application) or an
+ * invitation to meet that a company sent to a zzp'er (DATABASE 3.3). Without purpose and kind: a pilot company. */
+export interface CheckedInvite {
+  code: string;
+  email: string | null;
+  purpose?: "pilot_invite" | "intro_invite" | null;
+  kind?: "company" | "sole_trader" | null;
+}
+
+export interface AcceptedIntro {
+  code: string;
+  connection_id: string | null;
+  side: string | null;
+  sender_email: string | null;
+  accepter_name: string | null;
+}
+
 export interface Deps {
   hit: RateLimitHit;
-  checkInvite: (hash: string) => Promise<{ code: string; email: string | null }>;
+  checkInvite: (hash: string) => Promise<CheckedInvite>;
+  /** Accepts the invitation to meet with the new account, right after registering with it. */
+  acceptIntro?: (userId: string, hash: string) => Promise<AcceptedIntro | null>;
   emailTaken: (email: string) => Promise<boolean>;
   createUser: (email: string, password: string) => Promise<CreatedUser>;
   register: (args: RegisterArgs) => Promise<{ code: string; org_id: string | null }>;
@@ -119,7 +139,7 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
     try {
       const invite = await deps.checkInvite(await tokenHash(parsed.data.invite));
       if (invite.code !== "ok") return fail({ code: asTokenCode(invite.code) }, headers);
-      return ok({ email: invite.email }, headers);
+      return ok({ email: invite.email, kind: invite.kind ?? "company", pilot: (invite.purpose ?? "pilot_invite") === "pilot_invite" }, headers);
     } catch {
       return fail({ code: "unavailable" }, headers);
     }
@@ -132,10 +152,9 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
   }
   const form = parsed.data;
   const company = form.kind === "company";
-  // During the pilot only a company we invited gets an account here (C3 5).
-  if (deps.mode === "invite_only" && (!form.invite || !company)) return fail({ code: "token_invalid" }, headers);
+  // During the pilot an account needs an invitation: from us for the pilot, or from a company to meet (C3 5).
+  if (deps.mode === "invite_only" && !form.invite) return fail({ code: "token_invalid" }, headers);
   if (company && form.acceptDpa !== true) return fail({ code: "invalid_input", field: "acceptDpa" }, headers);
-  if (form.invite && form.acceptPilot !== true) return fail({ code: "invalid_input", field: "acceptPilot" }, headers);
 
   const numbers = checkRegistration(form.country, form);
   if (!numbers.ok) return fail({ code: "invalid_input", field: numbers.field, reason: numbers.problem }, headers);
@@ -143,11 +162,17 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
   const site = siteOrigin(origin, deps.origins);
   try {
     const inviteHash = form.invite ? await tokenHash(form.invite) : null;
+    let pilot = false;
+    let intro = false;
     if (inviteHash) {
       const invite = await deps.checkInvite(inviteHash);
       if (invite.code !== "ok") return fail({ code: asTokenCode(invite.code) }, headers);
-      // The address of an invitation cannot change (C3 3).
+      // The address of an invitation cannot change (C3 3), nor the kind of account it is for.
       if ((invite.email ?? "").toLowerCase() !== form.email) return fail({ code: "token_invalid" }, headers);
+      if ((invite.kind ?? "company") !== form.kind) return fail({ code: "token_invalid" }, headers);
+      pilot = (invite.purpose ?? "pilot_invite") === "pilot_invite";
+      intro = invite.purpose === "intro_invite";
+      if (pilot && form.acceptPilot !== true) return fail({ code: "invalid_input", field: "acceptPilot" }, headers);
     }
 
     if (await deps.emailTaken(form.email)) {
@@ -167,7 +192,7 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
 
     const versions: Record<string, string> = { terms: legalDocuments.terms.version, privacy: legalDocuments.privacy.version };
     if (company) versions.dpa = legalDocuments.dpa.version;
-    if (inviteHash) versions.pilot = legalDocuments.pilot.version;
+    if (pilot) versions.pilot = legalDocuments.pilot.version;
 
     let result: { code: string; org_id: string | null } | null = null;
     try {
@@ -199,6 +224,13 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
     }
 
     await deps.send(confirmMail(site, form.email, user.tokenHash, user.id));
+    // Registering from an invitation to meet is saying yes to it (D5): the company hears so at once.
+    if (intro && inviteHash && deps.acceptIntro) {
+      const accepted = await deps.acceptIntro(user.id, inviteHash).catch(() => null);
+      if (accepted?.code === "ok" && accepted.sender_email && accepted.connection_id) {
+        await deps.send(introAcceptedMail(site, accepted.sender_email, accepted.accepter_name ?? "", accepted.side === "worker" ? "worker" : "hiring_org", accepted.connection_id)).catch(() => undefined);
+      }
+    }
     if (numbers.kind === "kvk" && result.org_id && deps.checkNumber) await deps.checkNumber(user.id, result.org_id).catch(() => undefined);
     return ok({}, headers);
   } catch {

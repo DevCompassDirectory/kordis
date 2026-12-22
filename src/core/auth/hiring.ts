@@ -1,9 +1,9 @@
 // Modules en abonnement (H4, ARCHITECTUUR 3.45): what a company has, until when, and for a sole trader
 // Zelf mensen inhuren. Turning it on goes through enable-hiring, which records the acceptance of the
 // processing agreement; turning it off through disable_hiring.
-import { type FunctionResult, callFunction } from "~/core/data/callFunction";
+import type { FunctionResult } from "~/core/data/callFunction";
 import { getSupabase } from "~/core/data/supabase";
-import { accessToken } from "./session";
+import { callWithSession } from "./session";
 
 export const freeDossiers = 10;
 
@@ -34,7 +34,7 @@ export async function fetchPlan(orgId: string, today: string = new Date().toISOS
 }
 
 export async function enableHiring(orgId: string): Promise<FunctionResult<unknown>> {
-  return callFunction("enable-hiring", { orgId, acceptDpa: true }, { accessToken: await accessToken() });
+  return callWithSession("enable-hiring", { orgId, acceptDpa: true });
 }
 
 export async function disableHiring(orgId: string): Promise<"ok" | "running" | "failed"> {

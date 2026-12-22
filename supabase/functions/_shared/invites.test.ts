@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { paths as routes } from "../../../src/core/routing/paths.ts";
 import { isServiceCall } from "./admin.ts";
 import { asErrorCode, linkTokenPattern } from "./linkToken.ts";
+import { introPaths } from "./mail/introMails.ts";
 import { invitePaths, memberDeclinedMail, memberInviteMail, pilotInviteMail } from "./mail/inviteMails.ts";
 import { bearer } from "./session.ts";
 import { newToken } from "./token.ts";
@@ -29,6 +30,9 @@ describe("de gedeelde code van de uitnodigingen", () => {
   it("de paden in de mails zijn die van het register", () => {
     expect(routes.linkInvite.path).toBe(`${invitePaths.invite}:token`);
     expect(routes.settingsTeam.path).toBe(invitePaths.team);
+    expect(routes.linkIntro.path).toBe(`${introPaths.intro}:token`);
+    expect(routes.networkPerson.path).toBe(`${introPaths.person}:id`);
+    expect(routes.client.path).toBe(`${introPaths.client}:id`);
   });
 
   it("de mails hebben de teksten, de rol als woord en de link met het token", () => {

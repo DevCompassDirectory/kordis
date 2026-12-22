@@ -32,6 +32,7 @@ export default [
   route(routePath("linkNewsletterConfirm"), "site/pages/NewsletterConfirmPage.tsx"),
   route(routePath("linkNewsletterUnsubscribe"), "site/pages/NewsletterUnsubscribePage.tsx"),
   route(routePath("linkInvite"), "modules/links/pages/InvitePage.tsx"),
+  route(routePath("linkIntro"), "modules/network/pages/IntroPage.tsx"),
   layout("site/frame/SiteLayout.tsx", [
     route(routePath("login"), "modules/auth/pages/LoginPage.tsx"),
     route(routePath("forgotPassword"), "modules/auth/pages/ForgotPasswordPage.tsx"),
@@ -57,6 +58,10 @@ export default [
       route(tabPath("projectRoleNew"), "modules/projects/pages/ProjectRoleNewPage.tsx"),
       route(tabPath("projectRole"), "modules/projects/pages/ProjectRolePage.tsx"),
     ]),
+    route(routePath("network"), "modules/network/pages/NetworkPage.tsx"),
+    route(routePath("networkPerson"), "modules/network/pages/NetworkPersonPage.tsx"),
+    route(routePath("clients"), "modules/network/pages/ClientsPage.tsx"),
+    route(routePath("client"), "modules/network/pages/ClientPage.tsx"),
     route(routePath("settings"), "modules/settings/pages/AccountPage.tsx"),
     route(routePath("settingsRoles"), "modules/settings/pages/RolesPage.tsx"),
     layout("app/guards/OwnerLayout.tsx", [

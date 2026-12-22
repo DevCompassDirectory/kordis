@@ -158,7 +158,7 @@ describe("D1 voor een pilotbedrijf", () => {
     fakeFunction(viewing({ state: "open", purpose: "pilot_invite", email: "mark@dewit.nl", expiresAt: "2027-01-03T10:00:00Z" }));
     const { router, user } = openPage();
     expect(await screen.findByRole("heading", { name: "Welkom bij de pilot van Kordis" })).toBeTruthy();
-    expect(screen.getByText("Het kost in die tijd niets.")).toBeTruthy();
+    expect(screen.getByText("Voor een bedrijf kost het in die tijd niets. Voor een zzp'er is Kordis altijd gratis.")).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Maak je account" }));
     await waitFor(() => expect(router.state.location.pathname).toBe("/registreren/bedrijf"));
     expect(router.state.location.search).toBe("");

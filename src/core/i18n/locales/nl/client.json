@@ -1,0 +1,18 @@
+{
+  "contact": "Contactpersoon: {name}",
+  "offer": "Mijn voorwaarden aanbieden",
+  "propose": "Een nieuwe afspraak voorstellen",
+  "sharing.title": "Mijn paspoort delen met {orgName}",
+  "jobs.title": "Klussen bij {orgName}",
+  "jobs.all": "Alle klussen",
+  "end": "De relatie beeindigen",
+  "end.title": "De relatie met {orgName} beeindigen",
+  "end.body": "{orgName} kan je niet meer uitvragen of uitnodigen en ziet je paspoort niet meer. Wat is vastgelegd, blijft voor jullie allebei te lezen.",
+  "since": "In je netwerk sinds {date}",
+  "sharing.on": "{orgName} ziet je certificaten, je verzekeringen en of je intake geldig is.",
+  "sharing.off": "{orgName} ziet je paspoort niet. Bij een klus die je accepteert, ziet {orgName} je certificaten wel.",
+  "sharing.saved": "Opgeslagen.",
+  "jobs.empty": "Nog geen klussen.",
+  "end.done": "De relatie met {orgName} is beeindigd.",
+  "ended.notice": "Deze relatie is beeindigd door {name} op {date}."
+}

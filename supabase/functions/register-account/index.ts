@@ -8,7 +8,7 @@ import { allowedOrigins } from "../_shared/http.ts";
 import { kvkLookup, kvkProductionBase } from "../_shared/kvk.ts";
 import { brevoSender, loggedSender } from "../_shared/mail/send.ts";
 import { type CheckStart, checkCompany } from "../_shared/registrationCheck.ts";
-import { type CreatedUser, defaultMode, handle, type RegistrationMode } from "./handle.ts";
+import { type AcceptedIntro, type CheckedInvite, type CreatedUser, defaultMode, handle, type RegistrationMode } from "./handle.ts";
 
 const url = Deno.env.get("SUPABASE_URL") ?? "";
 const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -42,9 +42,10 @@ Deno.serve((request) =>
   handle(request, {
     hit: rateLimitHit(db),
     checkInvite: async (hash) => {
-      const row = first(await db.rpc<{ code: string; email: string | null } | null>("pilot_invite_check", { p_token_hash: hash }));
+      const row = first(await db.rpc<CheckedInvite | null>("registration_invite_check", { p_token_hash: hash }));
       return row ?? { code: "token_invalid", email: null };
     },
+    acceptIntro: async (userId, hash) => first(await db.rpc<AcceptedIntro | AcceptedIntro[] | null>("accept_connection", { p_user: userId, p_token_hash: hash })) ?? null,
     emailTaken: (email) => db.rpc<boolean>("account_email_taken", { p_email: email }),
     createUser,
     register: async (args) => {

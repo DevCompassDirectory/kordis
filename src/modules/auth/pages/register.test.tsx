@@ -61,7 +61,9 @@ function fakeFunction(answer: (body: Record<string, unknown>) => unknown) {
 const validInvite = (body: Record<string, unknown>) =>
   body.action === "check"
     ? body.invite === "goed-token-0123456789"
-      ? { ok: true, data: { email: "mark@dewit.nl" } }
+      ? { ok: true, data: { email: "mark@dewit.nl", kind: "company", pilot: true } }
+      : body.invite === "kennis-token-0123456789"
+        ? { ok: true, data: { email: "mark@dewit.nl", kind: "sole_trader", pilot: false } }
       : body.invite === "oud-token-0123456789"
         ? { ok: false, error: { code: "token_expired" } }
         : { ok: false, error: { code: "token_invalid" } }
@@ -229,6 +231,19 @@ describe("during the pilot", () => {
       view.unmount();
       sessionStorage.clear();
     }
+  });
+});
+
+describe("with an invitation to meet from a company", () => {
+  it("opens the form for a zzp'er, also from the company address, without the pilot agreement", async () => {
+    fakeSupabase();
+    fakeFunction(validInvite);
+    open("/registreren/bedrijf?uitnodiging=kennis-token-0123456789");
+    expect(await screen.findByRole("heading", { name: "Maak je account als zzp'er" })).toBeTruthy();
+    expect((screen.getByLabelText("E-mailadres") as HTMLInputElement).value).toBe("mark@dewit.nl");
+    expect(screen.queryByLabelText("Ik ga akkoord met de pilotafspraak.")).toBeNull();
+    expect(screen.queryByText("Kordis werkt nu op uitnodiging")).toBeNull();
+    sessionStorage.clear();
   });
 });
 

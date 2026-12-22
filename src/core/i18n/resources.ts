@@ -8,6 +8,11 @@ import type projectsTexts from "./locales/nl/projects.json";
 import type roleTexts from "./locales/nl/role.json";
 import type rolesTexts from "./locales/nl/roles.json";
 import type ownRolesTexts from "./locales/nl/ownRoles.json";
+import type networkTexts from "./locales/nl/network.json";
+import type personTexts from "./locales/nl/person.json";
+import type clientsTexts from "./locales/nl/clients.json";
+import type clientTexts from "./locales/nl/client.json";
+import type introTexts from "./locales/nl/intro.json";
 import type inviteTexts from "./locales/nl/invite.json";
 import type linkTexts from "./locales/nl/link.json";
 import type passportTexts from "./locales/nl/passport.json";
@@ -43,6 +48,11 @@ export interface LazyResources {
   role: typeof roleTexts;
   roles: typeof rolesTexts;
   ownRoles: typeof ownRolesTexts;
+  network: typeof networkTexts;
+  person: typeof personTexts;
+  clients: typeof clientsTexts;
+  client: typeof clientTexts;
+  intro: typeof introTexts;
   settings: typeof settingsTexts;
   upload: typeof uploadTexts;
 }

@@ -19,6 +19,7 @@ export function fakeSupabase({ user = null, tables = {}, rpc = {}, mfa = {}, upl
   let listener: Listener = () => undefined;
   const calls: Array<{ name: string; args: unknown }> = [];
   const files: Array<{ bucket: string; action: "upload" | "remove" | "link"; path: string }> = [];
+  const writes: Array<{ table: string; action: "insert" | "delete"; rows?: unknown }> = [];
   const chain = (rows: Row[]): Record<string, unknown> => {
     let filtered = rows;
     const self: Record<string, unknown> = {
@@ -35,6 +36,7 @@ export function fakeSupabase({ user = null, tables = {}, rpc = {}, mfa = {}, upl
       lte: () => self,
       gte: () => self,
       or: () => self,
+      in: () => self,
       order: () => self,
       limit: () => self,
       maybeSingle: async () => ({ data: filtered[0] ?? null, error: null }),
@@ -52,7 +54,17 @@ export function fakeSupabase({ user = null, tables = {}, rpc = {}, mfa = {}, upl
       },
       mfa,
     },
-    from: (table: string) => chain(tables[table] ?? []),
+    from: (table: string) => ({
+      ...chain(tables[table] ?? []),
+      insert: async (rows: unknown) => {
+        writes.push({ table, action: "insert", rows });
+        return { data: null, error: null };
+      },
+      delete: () => {
+        writes.push({ table, action: "delete" });
+        return chain([]);
+      },
+    }),
     storage: {
       from: (bucket: string) => ({
         upload: async (path: string) => {
@@ -79,7 +91,7 @@ export function fakeSupabase({ user = null, tables = {}, rpc = {}, mfa = {}, upl
     },
   };
   setSupabaseForTest(client as unknown as KordisClient);
-  return { signOut: () => listener("SIGNED_OUT", null), calls, files };
+  return { signOut: () => listener("SIGNED_OUT", null), calls, files, writes };
 }
 
 /** A membership as fetchMemberships reads it. */

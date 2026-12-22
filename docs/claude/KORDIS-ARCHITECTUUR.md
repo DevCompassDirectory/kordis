@@ -1105,3 +1105,35 @@ Besloten door Pascal op 20-12: pagina's van dezelfde soort zien er hetzelfde uit
 | Persoon inhuren | komt in 2.6, zodat geen knop naar een lege pagina wijst |
 | Het menu | Onze rollen staat bij Instellingen voor eigenaar en planner van een bedrijf, of van een zzp'er die zelf projecten heeft |
 | Databasetests | N94 tot en met N100. De tegenproef geeft nu 22 fouten |
+
+### 3.64 Bij stap 2.4
+
+| Onderwerp | Keuze |
+|---|---|
+| Wat wacht | de afspraak of de voorwaarden bij een uitnodiging komen met 2.5, beschikbaarheid met 3.1, Uitvragen met 2.14 en Inhuren met 2.6. Geen knop wijst naar iets wat er nog niet is |
+| Wie accepteert | een zzp'er met een account van zijn eigen onderneming (`no_worker_account` anders). Aan de kant van het bedrijf een eigenaar of planner; staat hij bij meer bedrijven, dan kiest hij er een. Tijdens de pilot nodigt een zzp'er alleen een adres uit van een eigenaar of planner van een bedrijf in Kordis (`no_company`) |
+| Herinner en intrekken | Herinner maakt een nieuw token via `invite-connection` met de `connectionId`; het oude token vervalt. Intrekken is `revoke_connection_invite` in de database |
+| Mail | accepteren en afwijzen sturen de afzender een mail via `accept-connection`. Beeindigen schrijft alleen een melding `connection_ended` voor de andere kant. Een zzp'er die een bedrijf uitnodigt krijgt een eigen mail, `mail.intro.fromWorker`, omdat `mail.intro.toCompany` over voorwaarden gaat en die komen met 2.5 |
+| Het contact op F9 | een naam en een e-mailadres van wie uitnodigde of accepteerde, nooit een telefoonnummer (`client_detail`). Dat is de controle van de stap, N104 |
+| Het paspoort | alleen als de zzp'er het deelt: certificaten, verzekeringen en of de intake geldig is (`network_person`). Een teken bij een certificaat dat binnenkort verloopt. Het filter op een certificaat kent alleen wie deelt, en zegt hoeveel mensen niet delen |
+| De projectleider | ziet alleen de mensen op zijn eigen projecten, en nodigt niet uit |
+| Groepen | rechtstreeks in `connection_groups` en `connection_group_members`, onder hun beveiliging per rij. Een naam staat er per bedrijf een keer in |
+| De functies | `invite-connection` met sessie, `get-intro-by-token` en `accept-connection` zonder (`--no-verify-jwt`). Lezen via `network_overview`, `network_person`, `client_overview`, `client_detail` en `intro_view`; wijzigen via `create_connection_invite`, `accept_connection`, `decline_connection`, `revoke_connection_invite`, `end_connection` en `set_passport_sharing` (migratie 0040). Rechtstreeks schrijven in `connections` blijft dicht |
+| De module | alles in `modules/network`: E10, E12, F9 en D5. Netwerk en Opdrachtgevers staan in het menu |
+| Een sessie die elders is beeindigd | Uitloggen op alle apparaten of een nieuw wachtwoord beeindigt ook de sessie in een ander venster, maar dat venster merkt het pas bij de volgende verversing. Elke aanroep van een functie met een sessie loopt daarom via `callWithSession` (`core/auth/session`): na een fout vraagt die Supabase of de sessie nog bestaat. Bestaat hij niet meer, dan ruimt de client hem op en ga je naar Inloggen |
+| Databasetests | N101 tot en met N110. De tegenproef geeft nu 23 fouten |
+
+### 3.65 Registreren met een uitnodiging (21-12)
+
+Pascal besloot op 21-12: zzp'ers komen binnen via de bedrijven die hen inhuren, niet eerst via de pilot. Een bedrijf komt binnen via de pilot, nodigt een zzp'er uit, en de zzp'er maakt met die link meteen zijn account.
+
+| Onderwerp | Keuze |
+|---|---|
+| Welke uitnodiging opent een account | Tijdens de pilot twee: die voor de pilot, en die om kennis te maken van een bedrijf aan een persoon (`intro_invite`, zijde `hiring_org`). `registration_invite_check` (migratie 0041) geeft adres, doel en soort. Een uitnodiging van een zzp'er aan een bedrijf opent geen account: het bedrijf komt via de pilot |
+| De soort bij de pilot | Uit de aanmelding (A10a). Zzp'er: een zzp-account, zonder recht op de kern, met het akkoord voor de pilot. Bedrijf of allebei: een bedrijf, zoals voorheen. Een uitnodiging zonder aanmelding (het script) is een bedrijf |
+| C3 | Volgt de soort van de uitnodiging: open je de pagina voor de andere soort, dan ga je door naar de goede, met het token nog in dit tabblad. Het vakje voor de pilotafspraak staat er alleen bij een uitnodiging voor de pilot |
+| D5 zonder account | Account maken als zzp'er geeft het token aan C3, zoals D1 dat doet. Registreren met de uitnodiging neemt hem meteen aan; het bedrijf krijgt de mail dat het is aangenomen. Lukt het aannemen niet, dan staat het account er wel en neem je hem later aan op D5 |
+| Een sessie die elders is beeindigd | Zie 3.64: `callWithSession` |
+| Teksten | `invite.pilot.2` en `mail.invite.pilot` zeggen niet meer dat het voor iedereen gratis is in de pilot, maar dat het voor een bedrijf niets kost en voor een zzp'er altijd gratis is. `intro.register.note` zegt dat je de uitnodiging met je account meteen aanneemt |
+| Databasetests | N111 tot en met N113 |
+

@@ -2,17 +2,18 @@ import { describe, expect, it } from "vitest";
 import { legalDocuments } from "../_shared/legal.ts";
 import type { Mail } from "../_shared/mail/send.ts";
 import { tokenHash } from "../_shared/token.ts";
-import { type CreatedUser, type Deps, handle, MAX_REGISTER_PER_HOUR, type RegisterArgs } from "./handle.ts";
+import { type AcceptedIntro, type CheckedInvite, type CreatedUser, type Deps, handle, MAX_REGISTER_PER_HOUR, type RegisterArgs } from "./handle.ts";
 
 const ORIGIN = "https://kordis-iota.vercel.app";
 const INVITE = "uitnodiging-voor-de-wit-0123456789";
 
-function setup(options: { taken?: string[]; create?: CreatedUser; registerCode?: string; registerThrows?: boolean; checkThrows?: boolean; mode?: Deps["mode"] } = {}) {
+function setup(options: { taken?: string[]; create?: CreatedUser; registerCode?: string; registerThrows?: boolean; checkThrows?: boolean; mode?: Deps["mode"]; invite?: Partial<CheckedInvite> } = {}) {
   const mails: Mail[] = [];
   const registered: RegisterArgs[] = [];
   const deleted: string[] = [];
   const created: string[] = [];
   const checked: string[] = [];
+  const accepted: string[] = [];
   const counts = new Map<string, number>();
   let inviteHash = "";
   void tokenHash(INVITE).then((hash) => (inviteHash = hash));
@@ -22,7 +23,11 @@ function setup(options: { taken?: string[]; create?: CreatedUser; registerCode?:
       counts.set(key + action, n);
       return n <= max;
     },
-    checkInvite: async (hash) => (hash === inviteHash ? { code: "ok", email: "mark@dewit.nl" } : { code: "token_invalid", email: null }),
+    checkInvite: async (hash) => (hash === inviteHash ? { code: "ok", email: "mark@dewit.nl", ...options.invite } : { code: "token_invalid", email: null }),
+    acceptIntro: async (userId): Promise<AcceptedIntro> => {
+      accepted.push(userId);
+      return { code: "ok", connection_id: "conn-1", side: "hiring_org", sender_email: "planner@bedrijf.nl", accepter_name: "Mark de Wit" };
+    },
     emailTaken: async (email) => (options.taken ?? []).includes(email),
     createUser: async (email) => {
       created.push(email);
@@ -48,7 +53,7 @@ function setup(options: { taken?: string[]; create?: CreatedUser; registerCode?:
     mode: options.mode ?? "invite_only",
     now: () => new Date("2026-12-20T10:00:00Z"),
   };
-  return { deps, mails, registered, deleted, created, checked };
+  return { deps, mails, registered, deleted, created, checked, accepted };
 }
 
 const company = (extra: Record<string, unknown> = {}) => ({
@@ -154,6 +159,29 @@ describe("register-account", () => {
     expect(created).toEqual([]);
   });
 
+  it("lets a zzp'er who applied for the pilot in as zzp'er, with the pilot agreement", async () => {
+    const { deps, registered } = setup({ invite: { purpose: "pilot_invite", kind: "sole_trader" } });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(await answer(await handle(call(company()), deps))).toMatchObject({ body: { error: { code: "token_invalid" } } });
+    const worker = company({ kind: "sole_trader", acceptDpa: undefined });
+    expect((await handle(call(worker), deps)).status).toBe(200);
+    expect(registered[0]!.versions).toEqual({ terms: legalDocuments.terms.version, privacy: legalDocuments.privacy.version, pilot: legalDocuments.pilot.version });
+  });
+
+  it("lets a zzp'er in with an invitation to meet from a company, and says yes to it", async () => {
+    const { deps, registered, accepted, mails } = setup({ invite: { purpose: "intro_invite", kind: "sole_trader" } });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(await answer(await handle(call({ action: "check", invite: INVITE }), deps))).toEqual({
+      status: 200,
+      body: { ok: true, data: { email: "mark@dewit.nl", kind: "sole_trader", pilot: false } },
+    });
+    const worker = company({ kind: "sole_trader", acceptDpa: undefined, acceptPilot: undefined });
+    expect((await handle(call(worker), deps)).status).toBe(200);
+    expect(registered[0]!.versions).toEqual({ terms: legalDocuments.terms.version, privacy: legalDocuments.privacy.version });
+    expect(accepted).toEqual(["user-1"]);
+    expect(mails.map((m) => m.to)).toEqual(["mark@dewit.nl", "planner@bedrijf.nl"]);
+  });
+
   it("needs every acceptance that belongs to the account", async () => {
     const { deps } = setup();
     await new Promise((r) => setTimeout(r, 0));
@@ -173,7 +201,7 @@ describe("register-account", () => {
   it("checks an invitation and gives only its address", async () => {
     const { deps } = setup();
     await new Promise((r) => setTimeout(r, 0));
-    expect(await answer(await handle(call({ action: "check", invite: INVITE }), deps))).toEqual({ status: 200, body: { ok: true, data: { email: "mark@dewit.nl" } } });
+    expect(await answer(await handle(call({ action: "check", invite: INVITE }), deps))).toEqual({ status: 200, body: { ok: true, data: { email: "mark@dewit.nl", kind: "company", pilot: true } } });
     expect(await answer(await handle(call({ action: "check", invite: "onbekend-token-1234" }), deps))).toMatchObject({ status: 404, body: { error: { code: "token_invalid" } } });
   });
 

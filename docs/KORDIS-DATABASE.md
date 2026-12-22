@@ -407,6 +407,8 @@ Bewust geen databasetrigger op `auth.users`. Die is onzichtbaar, moeilijk te tes
 | Een zzp'er die voor een klus wordt uitgenodigd | `booking_invite` |
 | Een zzp'er of bedrijf bij het kennismaken | `intro_invite` |
 
+`registration_invite_check` zegt bij een token voor welk adres en welke soort account hij is (Pascal 21-12, ARCHITECTUUR 3.65). Een uitnodiging voor de pilot neemt de soort van de aanmelding mee: zzp'er geeft een zzp-account, bedrijf of allebei een bedrijf. Een uitnodiging om kennis te maken van een bedrijf aan een persoon geeft een zzp-account, zolang de relatie nog wacht. Registreren met die uitnodiging neemt hem meteen aan (`accept_connection`); het token van de pilot wordt bij registreren gebruikt, dat van de kennismaking bij het aannemen.
+
 Een pilotbedrijf krijgt het recht op de kern met `source = 'pilot'` en `valid_until = '2027-09-30'`: op 1 oktober 2027 loopt het recht af, zonder stilzwijgende overgang naar betalen. Lezen en exporteren blijft (3.4). Na de pilot gaat de instelling op `open` en schrijft de webhook van Stripe de rechten.
 
 ### 3.4 Modules en abonnement
@@ -1311,7 +1313,7 @@ create table connection_group_members (
 );
 ```
 
-- **Een van beiden legt het contact.** Het bedrijf nodigt de zzp'er uit op e-mailadres, of de zzp'er nodigt het bedrijf uit. De kant die nog onbekend is, staat als `invite_email` in de rij tot hij accepteert. Dat loopt via `invite-connection` en `accept-connection` (hoofdstuk 12), met een token `intro_invite`. Tijdens de pilot kan een zzp'er alleen een bedrijf uitnodigen dat al met Kordis werkt: `invite-connection` weigert een adres zonder account van een bedrijf, en de pagina zegt dat voor hij een adres invult.
+- **Een van beiden legt het contact.** Het bedrijf nodigt de zzp'er uit op e-mailadres, of de zzp'er nodigt het bedrijf uit. De kant die nog onbekend is, staat als `invite_email` in de rij tot hij accepteert. Dat loopt via `invite-connection` en `accept-connection` (hoofdstuk 12), met een token `intro_invite`. Tijdens de pilot kan een zzp'er alleen een bedrijf uitnodigen dat al met Kordis werkt: `invite-connection` weigert een adres zonder account van een bedrijf, en de pagina zegt dat voor hij een adres invult. Gebouwd in 2.4, migratie 0040: `connections.accepted_by`, en de functies uit ARCHITECTUUR 3.64. Het overzicht en de persoon lezen via functies; het contact van de zzp'er bevat telefoon en e-mail, dat van het bedrijf alleen een naam en e-mail.
 - **Een klus accepteren maakt ook een relatie**, met `origin = 'booking'`. Zo heeft elke zzp'er waar een bedrijf mee werkt een rij, en hebben het delen van het paspoort en de vaste afspraak altijd een plek.
 - **Het paspoort blijft dicht tot de zzp'er het deelt of een klus accepteert.** `shares_passport` is zijn keuze per bedrijf, staat standaard uit, en alleen hij kan hem zetten. Dit vervangt de ene schakelaar voor alle eerdere opdrachtgevers uit 1.5.
 - **Een relatie beeindigen kan van beide kanten.** Het paspoort gaat dan dicht. Wat er aan klussen, dossiers en getekende afspraken ligt, blijft staan.
@@ -4314,7 +4316,7 @@ Twee regels die uit ervaring komen: **bestanden krijgen nooit de originele besta
 | Functie | Aanroep | Wie | Wat het doet |
 |---|---|---|---|
 | `invite-connection` | HTTP | eigenaar of planner, of de zzp'er | Relatie met `state = 'invited'`, token `intro_invite`, e-mail |
-| `get-intro-by-token` | HTTP publiek, token | houder van het token | Wie uitnodigt, en de voorwaarden als die zijn aangeboden |
+| `get-intro-by-token` | HTTP publiek, token | houder van het token | Wie uitnodigt, en de voorwaarden als die zijn aangeboden. Met een sessie ook wat dit account kan (`intro_view`, 2.4) |
 | `accept-connection` | HTTP, accepteren alleen met een sessie. Afwijzen kan met alleen het token | de uitgenodigde kant | Relatie op `active`, de ontbrekende kant invullen. Of afwijzen |
 | `propose-terms` | HTTP, alleen met een sessie | een van beide kanten | Een set als voorstel bij een vaste afspraak of bij een klus, de ander informeren |
 | `respond-to-terms` | HTTP | de andere kant | Akkoord, tegenvoorstel of afwijzen. Bij akkoord op een klus: de set op de boeking en de boeking geaccepteerd (5.9) |
