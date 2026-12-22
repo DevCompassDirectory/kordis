@@ -1,0 +1,324 @@
+// The job at the side of the zzp'er (step 2.7, ARCHITECTUUR 3.68): D2 with the link, F3 and F4 in the
+// app, and the proposals on E4.1, with a pretend Supabase and pretend functions. That accepting needs the
+// account and that the passport opens only after the yes, is checked in the database (N126).
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { createMemoryRouter, RouterProvider } from "react-router";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import AppLayout from "~/app/AppLayout";
+import { resetSessionForTest } from "~/core/auth/session";
+import { setSupabaseForTest } from "~/core/data/supabase";
+import { jobFrom, tabOf, todoOf } from "~/modules/jobs/jobs";
+import JobLinkPage from "~/modules/jobs/pages/JobLinkPage";
+import JobPage from "~/modules/jobs/pages/JobPage";
+import JobsPage from "~/modules/jobs/pages/JobsPage";
+import { JobProposals } from "~/modules/jobs";
+import { fakeSupabase, membership } from "~/test/fakeSupabase";
+
+const TOKEN = "token-voor-sven-0123456789abcdef";
+
+const termsRow = (extra: Record<string, unknown> = {}) => ({
+  rate_cents: 4500,
+  rate_unit: "hour",
+  hours_per_day: null,
+  surcharge_night_pct: null,
+  surcharge_night_cents: null,
+  surcharge_night_unit: null,
+  surcharge_weekend_pct: null,
+  surcharge_weekend_cents: null,
+  surcharge_weekend_unit: null,
+  surcharge_holiday_pct: null,
+  surcharge_holiday_cents: null,
+  surcharge_holiday_unit: null,
+  travel_time_own_minutes: null,
+  travel_time_paid_pct: null,
+  travel_cost_kind: "none",
+  travel_cost_cents_per_km: null,
+  lodging: "none",
+  meal_breakfast: false,
+  meal_lunch: false,
+  meal_dinner: false,
+  cancellation: null,
+  payment_term_days: 30,
+  note: null,
+  ...extra,
+});
+
+const job = (extra: Record<string, unknown> = {}) => ({
+  id: "b1",
+  state: "sent",
+  projectId: "p1",
+  projectName: "Festival Noord",
+  locationName: "Stadspark",
+  city: "Groningen",
+  countryCode: "NL",
+  startsOn: "2099-06-11",
+  endsOn: "2099-06-13",
+  orgName: "Podium Noord",
+  contactName: "Petra Jansen",
+  responseDeadline: "2099-06-08T22:59:00Z",
+  respondedAt: null,
+  termsConfirmedAt: null,
+  cancelledAt: null,
+  cancelledBySide: null,
+  cancelReason: null,
+  past: false,
+  roles: [{ name: "Rigger", startsOn: "2099-06-11", endsOn: "2099-06-13" }],
+  terms: termsRow(),
+  agreement: null,
+  required: [{ typeKey: "vca_basic", name: "VCA Basis", legalNote: null, status: null }],
+  intakeValid: null,
+  proposal: null,
+  counter: null,
+  agreements: [],
+  threshold: null,
+  ...extra,
+});
+
+const openLink = (extra: Record<string, unknown> = {}, jobExtra: Record<string, unknown> = {}) => ({
+  ok: true,
+  data: { state: "open", status: "ok", email: "sven@rigging.nl", expiresAt: "2099-06-09T10:00:00Z", hasAccount: false, job: job(jobExtra), ...extra },
+});
+
+function functions(answer: (name: string, body: Record<string, unknown>) => unknown) {
+  const calls: Array<{ name: string; body: Record<string, unknown> }> = [];
+  vi.stubEnv("VITE_SUPABASE_URL", "https://proef.supabase.co");
+  vi.stubEnv("VITE_SUPABASE_PUBLISHABLE_KEY", "sb_publishable_proef");
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string, init: RequestInit) => {
+      const name = url.split("/").pop()!;
+      const body = JSON.parse(String(init.body)) as Record<string, unknown>;
+      calls.push({ name, body });
+      return new Response(JSON.stringify(answer(name, body)));
+    }),
+  );
+  return calls;
+}
+
+function open(
+  path: string,
+  {
+    kind = "sole_trader" as "company" | "sole_trader",
+    rpc = {} as Record<string, unknown>,
+    user = { id: "u1", email: "sven@rigging.nl" } as { id: string; email: string } | null,
+  } = {},
+) {
+  const fake = fakeSupabase({
+    user,
+    tables: {
+      org_members: [membership("a", kind === "company" ? "Podium Noord" : "Sven Rigging", kind, "owner")],
+      organizations: [{ id: "a", free_dossiers_used: 0 }],
+      org_entitlements: [{ org_id: "a", module_key: "core", is_active: true, source: "pilot", valid_until: "2099-12-31" }],
+    },
+    rpc: { admin_step: "none", ...rpc },
+  });
+  const router = createMemoryRouter(
+    [
+      { path: "/klus/:token", Component: JobLinkPage },
+      { path: "/inloggen", Component: () => <p>inloggen</p> },
+      { path: "/registreren/:type", Component: () => <p>registreren</p> },
+      {
+        Component: AppLayout,
+        children: [
+          { path: "/klussen", Component: JobsPage },
+          { path: "/klussen/:id", Component: JobPage },
+          { path: "/projecten/:id/mensen", Component: () => <JobProposals projectId="p1" /> },
+        ],
+      },
+    ],
+    { initialEntries: [path] },
+  );
+  render(<RouterProvider router={router} />);
+  return { ...fake, router, user: userEvent.setup() };
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+  resetSessionForTest();
+  setSupabaseForTest(undefined);
+  document.body.innerHTML = "";
+  localStorage.clear();
+  sessionStorage.clear();
+});
+
+describe("D2 de klus met de link", () => {
+  it("zonder account: de klus en de afspraken staan voor de knop, accepteren vraagt een account", async () => {
+    functions(() => openLink());
+    open(`/klus/${TOKEN}`, { user: null });
+    expect(await screen.findByRole("heading", { name: "Podium Noord nodigt je uit voor Festival Noord" })).toBeTruthy();
+    expect(screen.getByText("Rigger")).toBeTruthy();
+    expect(screen.getByText(/45,00/)).toBeTruthy();
+    expect(screen.getByText("VCA Basis")).toBeTruthy();
+    expect(screen.getByText("Na het accepteren zie je wat je al hebt en wat nog ontbreekt.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Account maken als zzp'er" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Accepteren" })).toBeNull();
+    expect(document.body.textContent!.indexOf("De afspraken")).toBeLessThan(document.body.textContent!.indexOf("Account maken als zzp'er"));
+  });
+
+  it("met een account dat nog niet is ingelogd: inloggen, en daarna terug naar de klus", async () => {
+    functions(() => openLink({ hasAccount: true }));
+    const { user } = open(`/klus/${TOKEN}`, { user: null });
+    await user.click(await screen.findByRole("button", { name: "Log in om te accepteren" }));
+    expect(await screen.findByText("inloggen")).toBeTruthy();
+  });
+
+  it("afwijzen kan zonder account, met een reden die leeg mag blijven", async () => {
+    const calls = functions((name) => (name === "get-job-by-token" ? openLink() : { ok: true, data: { bookingId: "b1" } }));
+    const { user } = open(`/klus/${TOKEN}`, { user: null });
+    await user.click(await screen.findByRole("button", { name: "Afwijzen" }));
+    const dialog = await screen.findByRole("dialog");
+    await user.type(within(dialog).getByLabelText(/Reden/), "Andere klus");
+    await user.click(within(dialog).getByRole("button", { name: "Afwijzen" }));
+    expect(await screen.findByText("Je hebt de klus afgewezen. Podium Noord krijgt een bericht.")).toBeTruthy();
+    expect(calls.at(-1)).toEqual({ name: "respond-to-booking", body: { action: "decline", token: TOKEN, reason: "Andere klus" } });
+  });
+
+  it("ingelogd als de persoon voor wie de klus is: de klus opent in de app", async () => {
+    functions(() => openLink());
+    const { router } = open(`/klus/${TOKEN}`, { rpc: { job_detail: job({ intakeValid: false, stage: "waiting_answer", messages: [] }) } });
+    await waitFor(() => expect(router.state.location.pathname).toBe("/klussen/b1"));
+  });
+
+  it("een gebruikte link zegt wanneer, zonder iets van de klus", async () => {
+    functions(() => ({ ok: true, data: { state: "used", bookingId: null, usedAt: "2026-12-20T10:00:00Z", inviterName: null } }));
+    open(`/klus/${TOKEN}`, { user: null });
+    await waitFor(() => expect(document.body.textContent).toMatch(/de klus beantwoord/));
+    expect(document.body.textContent).not.toMatch(/Festival Noord/);
+  });
+});
+
+describe("F4 Klusdetail", () => {
+  it("wacht op zijn antwoord: accepteren met de sessie", async () => {
+    const calls = functions(() => ({ ok: true, data: { bookingId: "b1" } }));
+    const { user } = open("/klussen/b1", { rpc: { job_detail: job({ intakeValid: false, stage: "waiting_answer", messages: [] }) } });
+    await user.click(await screen.findByRole("button", { name: "Accepteren" }));
+    await waitFor(() => expect(calls.at(-1)).toEqual({ name: "respond-to-booking", body: { action: "accept", bookingId: "b1" } }));
+  });
+
+  it("een eigen voorstel ligt bij het bedrijf: geen accepteren, wel afwijzen", async () => {
+    functions(() => ({ ok: true, data: {} }));
+    open("/klussen/b1", { rpc: { job_detail: job({ intakeValid: true, stage: "waiting_company", messages: [], proposal: { id: "tp1", note: "Mijn prijs", createdAt: "2099-06-01T10:00:00Z", previous: termsRow({ rate_cents: 4000 }) } }) } });
+    expect(await screen.findByText(/Je voorstel ligt bij Podium Noord/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Accepteren" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Afwijzen" })).toBeTruthy();
+  });
+
+  it("andere afspraken voorstellen: zonder prijs gaat er niets weg", async () => {
+    const calls = functions(() => ({ ok: true, data: {} }));
+    const { user } = open("/klussen/b1", { rpc: { job_detail: job({ intakeValid: true, stage: "waiting_answer", messages: [] }) } });
+    await user.click(await screen.findByRole("button", { name: "Andere afspraken voorstellen" }));
+    await user.click(await screen.findByRole("button", { name: "Voorstel versturen" }));
+    expect(calls.filter((c) => c.name === "propose-terms")).toHaveLength(0);
+  });
+
+  it("geaccepteerd: wat er nog nodig is, en een bericht aan het bedrijf", async () => {
+    const accepted = job({
+      state: "accepted",
+      termsConfirmedAt: "2099-06-01T10:00:00Z",
+      intakeValid: false,
+      stage: "certificate_missing",
+      required: [{ typeKey: "vca_basic", name: "VCA Basis", legalNote: null, status: "missing" }],
+      messages: [],
+    });
+    const { user, calls } = open("/klussen/b1", { rpc: { job_detail: accepted, post_booking_message: "ok" } });
+    expect(await screen.findByText("VCA Basis toevoegen")).toBeTruthy();
+    expect(screen.getByText("De ondernemers-intake invullen")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Accepteren" })).toBeNull();
+    await user.type(screen.getByLabelText("Bericht aan Podium Noord"), "Ik neem mijn harnas mee");
+    await user.click(screen.getByRole("button", { name: "Bericht versturen" }));
+    await waitFor(() => expect(calls.find((c) => c.name === "post_booking_message")?.args).toEqual({ p_booking: "b1", p_body: "Ik neem mijn harnas mee" }));
+  });
+
+  it("een klus van een ander bestaat niet", async () => {
+    open("/klussen/b9", { rpc: { job_detail: null } });
+    expect(await screen.findByText(/niet gevonden|bestaat niet/i)).toBeTruthy();
+  });
+});
+
+describe("F3 Klussen", () => {
+  const row = (id: string, stage: string, extra: Record<string, unknown> = {}) => ({
+    id,
+    projectName: `Project ${id}`,
+    orgName: "Podium Noord",
+    city: "Groningen",
+    countryCode: "NL",
+    startsOn: "2099-06-11",
+    endsOn: "2099-06-13",
+    roles: ["Rigger"],
+    stage,
+    responseDeadline: null,
+    past: false,
+    ...extra,
+  });
+
+  it("opent op Wacht op mij met de stand en de knop, zonder bedragen", async () => {
+    open("/klussen", { rpc: { my_jobs: [row("b1", "waiting_answer"), row("b2", "complete"), row("b3", "declined")] } });
+    expect(await screen.findByText("Project b1")).toBeTruthy();
+    expect(screen.getByText("Jij: antwoorden")).toBeTruthy();
+    expect(screen.getByText("Bekijk de klus")).toBeTruthy();
+    expect(screen.queryByText("Project b2")).toBeNull();
+    expect(document.body.textContent).not.toMatch(/€/);
+  });
+
+  it("opent op Komend als er niets op hem wacht", async () => {
+    open("/klussen", { rpc: { my_jobs: [row("b2", "complete"), row("b4", "waiting_company")] } });
+    expect(await screen.findByText("Project b2")).toBeTruthy();
+    expect(screen.getByText("Wacht op Podium Noord")).toBeTruthy();
+  });
+
+  it("zonder klussen legt de pagina uit hoe een klus hier komt", async () => {
+    open("/klussen", { rpc: { my_jobs: [] } });
+    expect(await screen.findByText("Nog geen klussen")).toBeTruthy();
+  });
+
+  it("zoeken en kiezen per bedrijf zodra er meer dan acht klussen zijn", async () => {
+    const many = Array.from({ length: 9 }, (_, i) => row(`b${i}`, "complete"));
+    open("/klussen", { rpc: { my_jobs: many } });
+    expect(await screen.findByLabelText("Zoek op project of bedrijf")).toBeTruthy();
+    expect(screen.getByLabelText("Opdrachtgever")).toBeTruthy();
+  });
+});
+
+describe("E4.1 Voorstellen bij klussen", () => {
+  it("het bedrijf ziet wat er anders is en gaat akkoord", async () => {
+    const calls = functions(() => ({ ok: true, data: { bookingId: "b1" } }));
+    const { user } = open("/projecten/p1/mensen", {
+      kind: "company",
+      user: { id: "u1", email: "petra@podium.nl" },
+      rpc: {
+        job_proposals: [
+          { proposalId: "tp1", bookingId: "b1", personName: "Sven de Vries", note: "Mijn uurprijs", createdAt: "2099-06-01T10:00:00Z", terms: termsRow({ rate_cents: 5000 }), previous: termsRow() },
+        ],
+      },
+    });
+    expect(await screen.findByRole("heading", { name: "Voorstel van Sven de Vries" })).toBeTruthy();
+    expect(screen.getByText("Wat er anders is")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Akkoord" }));
+    await waitFor(() => expect(calls.at(-1)).toEqual({ name: "respond-to-terms", body: { proposalId: "tp1", action: "accept", kind: "job" } }));
+  });
+});
+
+describe("de regels", () => {
+  it("in welke tab een klus staat", () => {
+    expect(tabOf({ stage: "waiting_answer", past: false })).toBe("waiting");
+    expect(tabOf({ stage: "intake_needed", past: false })).toBe("waiting");
+    expect(tabOf({ stage: "waiting_company", past: false })).toBe("upcoming");
+    expect(tabOf({ stage: "complete", past: true })).toBe("past");
+    expect(tabOf({ stage: "cancelled", past: false })).toBe("closed");
+  });
+
+  it("wat er nog nodig is: certificaten die ontbreken en de intake", () => {
+    const j = jobFrom(job({ state: "accepted", intakeValid: true, required: [
+      { typeKey: "vca_basic", name: "VCA Basis", legalNote: null, status: "has" },
+      { typeKey: "bhv", name: "BHV", legalNote: null, status: "missing" },
+      { typeKey: "other", name: "Eigen harnas", legalNote: null, status: "manual" },
+    ] }))!;
+    expect(todoOf(j)).toEqual([
+      { kind: "certificate", name: "VCA Basis", done: true },
+      { kind: "certificate", name: "BHV", done: false },
+      { kind: "intake", done: true },
+    ]);
+  });
+});

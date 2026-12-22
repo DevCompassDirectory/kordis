@@ -67,7 +67,8 @@ Dit document zegt waar we staan, wat er is besloten en wat de volgende stappen z
 | 2.5 | gebouwd op 22-12: de vaste afspraak op E12 en F9 en de voorwaarden bij een uitnodiging (E10, F9, D5). Voorstellen, iets anders voorstellen, akkoord, afwijzen, vervangen en beeindigen. `TermsChanges` in `core/patterns`. Migratie 0042 en de functies `propose-terms`, `respond-to-terms` en `end-standing-agreement` staan in het project; `invite-connection`, `get-intro-by-token` en `accept-connection` opnieuw. Een set afspraken wijzigt nooit, een voorstel maakt een nieuwe (N115, N117). Akkoord zet de afspraak op Wacht op handtekening; tekenen komt met 2.12 (ARCHITECTUUR 3.66) |
 | Open | de zzp'er vult op F9 zelf een nieuwe afspraak in (ARCHITECTUUR 3.66, Later) |
 | 2.6 | gebouwd op 22-12: Persoon inhuren (E6) op `/projecten/:id/inhuren`, met Wie, De rol, De afspraken en Versturen, een samenvatting en een concept. De knop Persoon inhuren op de tab Mensen en Inhuren op E12 met een venster om een project te kiezen of te maken. Migratie 0043 en de functie `send-booking-invite` staan in het project. De browser schrijft geen boeking meer zelf. Niemand buiten het eigen netwerk is te kiezen (N121). De mail linkt naar D2, dat met 2.7 komt (ARCHITECTUUR 3.67) |
-| Volgende | 2.7: De klus aan de kant van de zzp'er (D2, F3, F4) |
+| 2.7 | gebouwd op 22-12: de klus aan de kant van de zzp'er. D2 op `/klus/:token`, Klussen (F3) op `/klussen` in het menu, en Klusdetail (F4) op `/klussen/:id`. Accepteren vraagt een account, afwijzen niet; het paspoort is pas na het accepteren leesbaar (N126). Andere afspraken voorstellen, met het antwoord van het bedrijf in Voorstellen bij klussen op de tab Mensen. Berichten bij een klus. Migraties 0044 en 0045 en de functies `get-job-by-token` en `respond-to-booking` staan in het project, `propose-terms` en `respond-to-terms` zijn bijgewerkt (ARCHITECTUUR 3.68) |
+| Volgende | 2.8: De tab Mensen (E4.1) |
 
 ## 1. Waar we staan
 

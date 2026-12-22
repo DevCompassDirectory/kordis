@@ -224,6 +224,21 @@
       "subject": "{orgName} nodigt je uit voor {projectName}",
       "body": "{name} van {orgName} nodigt je uit voor een klus van {from} tot en met {to}. Bekijk de klus en de afspraken, en zeg of je het doet. Reageren kan tot {deadline}.",
       "button": "Klus bekijken"
+    },
+    "job.accepted": {
+      "subject": "{name} heeft de klus op {projectName} geaccepteerd",
+      "body": "{name} heeft de klus en de afspraken bevestigd.",
+      "button": "Naar het project"
+    },
+    "job.declined": {
+      "subject": "{name} heeft de klus op {projectName} afgewezen",
+      "body": "{name} doet deze klus niet.",
+      "button": "Naar het project"
+    },
+    "job.proposal": {
+      "subject": "{name} stelt andere afspraken voor bij {projectName}",
+      "body": "Er ligt een voorstel voor je klaar. Je ziet wat er anders is.",
+      "button": "Voorstel bekijken"
     }
   },
   "shared": {

@@ -33,6 +33,7 @@ export default [
   route(routePath("linkNewsletterUnsubscribe"), "site/pages/NewsletterUnsubscribePage.tsx"),
   route(routePath("linkInvite"), "modules/links/pages/InvitePage.tsx"),
   route(routePath("linkIntro"), "modules/network/pages/IntroPage.tsx"),
+  route(routePath("linkJob"), "modules/jobs/pages/JobLinkPage.tsx"),
   layout("site/frame/SiteLayout.tsx", [
     route(routePath("login"), "modules/auth/pages/LoginPage.tsx"),
     route(routePath("forgotPassword"), "modules/auth/pages/ForgotPasswordPage.tsx"),
@@ -47,6 +48,8 @@ export default [
     layout("app/guards/SoleTraderLayout.tsx", [
       route(routePath("intake"), "modules/passport/pages/IntakePage.tsx"),
       route(routePath("ownTerms"), "modules/passport/pages/OwnTermsPage.tsx"),
+      route(routePath("jobs"), "modules/jobs/pages/JobsPage.tsx"),
+      route(routePath("job"), "modules/jobs/pages/JobPage.tsx"),
     ]),
     route(routePath("projects"), "modules/projects/pages/ProjectsPage.tsx"),
     route(routePath("projectNew"), "modules/projects/pages/ProjectNewPage.tsx"),

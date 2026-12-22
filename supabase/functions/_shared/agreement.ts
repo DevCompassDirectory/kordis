@@ -18,6 +18,8 @@ export interface AgreementResult {
   connection_id: string | null;
   recipient_side: Side | null;
   recipients: string[] | null;
+  /** Set when the proposal is at a job (ARCHITECTUUR 3.68). */
+  booking_id?: string | null;
 }
 
 export interface AgreementDeps<R extends AgreementResult> {
@@ -34,7 +36,10 @@ export function agreementCode(code: string): FunctionError {
     case "conflict":
       return { code: "conflict", reason: "turn" };
     case "invalid":
+    case "invalid_input":
       return { code: "invalid_input" };
+    case "no_worker_account":
+      return { code: "conflict", reason: "no_worker_account" };
     case "not_allowed":
     case "not_found":
       return { code: "not_found" };
@@ -48,7 +53,8 @@ export async function handleAgreement<S extends z.ZodTypeAny, R extends Agreemen
   deps: AgreementDeps<R>,
   name: string,
   schema: S,
-  mail: ((site: string, to: string, result: R) => Mail) | null,
+  /** The mail to one recipient, or null when this answer sends none. */
+  mail: ((site: string, to: string, result: R) => Mail | null) | null,
 ): Promise<Response> {
   const origin = request.headers.get("origin");
   const headers = corsHeaders(origin, deps.origins);
@@ -79,14 +85,18 @@ export async function handleAgreement<S extends z.ZodTypeAny, R extends Agreemen
   try {
     const result = await deps.call(user.id, parsed.data);
     if (result.code !== "ok") return fail(agreementCode(result.code), headers);
-    if (mail && result.connection_id && result.recipient_side) {
+    if (mail) {
       const site = siteOrigin(origin, deps.origins);
-      for (const to of result.recipients ?? []) await deps.send(mail(site, to, result)).catch(() => undefined);
+      for (const to of result.recipients ?? []) {
+        const message = mail(site, to, result);
+        if (message) await deps.send(message).catch(() => undefined);
+      }
     }
     return ok(
       {
         agreementId: result.agreement_id ?? null,
         ...(result.proposal_id ? { proposalId: result.proposal_id } : {}),
+        ...(result.booking_id ? { bookingId: result.booking_id } : {}),
       },
       headers,
     );

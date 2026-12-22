@@ -15,6 +15,9 @@ import type personTexts from "./locales/nl/person.json";
 import type clientsTexts from "./locales/nl/clients.json";
 import type clientTexts from "./locales/nl/client.json";
 import type introTexts from "./locales/nl/intro.json";
+import type jobTexts from "./locales/nl/job.json";
+import type jobsTexts from "./locales/nl/jobs.json";
+import type peopleTexts from "./locales/nl/people.json";
 import type inviteTexts from "./locales/nl/invite.json";
 import type linkTexts from "./locales/nl/link.json";
 import type passportTexts from "./locales/nl/passport.json";
@@ -57,6 +60,9 @@ export interface LazyResources {
   clients: typeof clientsTexts;
   client: typeof clientTexts;
   intro: typeof introTexts;
+  job: typeof jobTexts;
+  jobs: typeof jobsTexts;
+  people: typeof peopleTexts;
   settings: typeof settingsTexts;
   upload: typeof uploadTexts;
 }

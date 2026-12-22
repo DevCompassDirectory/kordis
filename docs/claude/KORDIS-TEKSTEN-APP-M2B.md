@@ -112,6 +112,39 @@ De regels uit de eerdere delen gelden. Daarbij voor dit deel:
 | `jobs.empty.body` | Een klus komt hier als een opdrachtgever je uitnodigt, of je toewijst na een uitvraag. |
 | `jobs.empty.tab` | Hier staat nu niets. |
 
+### Bij het bouwen erbij (2.7)
+
+| Sleutel | Tekst |
+|---|---|
+| `job.days` | {from} tot en met {to} |
+| `job.signIn` | Log in om te accepteren |
+| `job.register` | Account maken als zzp'er |
+| `job.noWorker.title` | Hiervoor heb je een account als zzp'er nodig |
+| `job.noWorker.body` | Deze klus is voor een zzp'er. Maak een account voor je onderneming en open de link daarna opnieuw. |
+| `job.usedWhat` | de klus beantwoord |
+| `job.required.has` | Heb je |
+| `job.required.expires` | Verloopt voor de klus |
+| `job.required.manual` | Zelf nagaan |
+| `job.required.why` | {orgName} vraagt dit voor deze klus. |
+| `job.required.none` | Voor deze klus zijn geen certificaten gevraagd. |
+| `job.propose.title` | Andere afspraken voorstellen aan {orgName} |
+| `job.propose.own` | Zelf invullen |
+| `job.propose.note.hint` | Mag leeg blijven. |
+| `job.decline.body` | {orgName} krijgt een bericht dat je deze klus niet doet. |
+| `job.todo.fill` | Invullen |
+| `job.todo.done` | Klaar |
+| `job.messages.empty` | Nog geen berichten. |
+| `job.messages.error` | Schrijf eerst een bericht. |
+| `jobs.filter.org` | Opdrachtgever |
+| `jobs.filter.all` | Alle opdrachtgevers |
+| `people.proposals.title` | Voorstellen bij klussen |
+| `people.proposals.counter` | Iets anders voorstellen aan {name} |
+| `people.proposals.accepted` | Je bent akkoord. {name} kan de klus nu accepteren. |
+| `people.proposals.declined` | Het voorstel is afgewezen. Wat jullie aanboden, geldt weer. |
+| `people.proposals.sent` | Je voorstel ligt bij {name}. |
+
+De stand van een klus op Klussen (F3) gebruikt de woorden `status.step.worker.*` uit TEKSTEN-APP-M2A. Op E4.1 staan de knoppen van een voorstel als `agreement.proposal.*`.
+
 ---
 
 ## 2. De tab Mensen (E4.1)

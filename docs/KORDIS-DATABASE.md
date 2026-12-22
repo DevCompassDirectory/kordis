@@ -1030,6 +1030,8 @@ create index on booking_roles (project_role_id);
 
 **De browser schrijft geen boeking zelf** (ARCHITECTUUR 3.67). Een concept gaat via `save_booking_draft`, versturen via `send-booking-invite`. Lezen voor E6 gaat via `hire_context` (wie je kunt kiezen, alleen uit het eigen netwerk) en `booking_draft`. Wie een boeking beheert, zegt `can_manage_bookings_as`: eigenaar, planner, of een projectleider van dit project. Een boeking heeft ook `invite_message` en `terms_note`.
 
+**De klus aan de kant van de zzp'er** (ARCHITECTUUR 3.68). D2 leest via `get_job_by_token`, F3 via `my_jobs` en F4 via `job_detail`; de stand komt uit `job_stage`. Accepteren en afwijzen gaan via `respond_to_booking`, een ander voorstel bij een klus via `propose_job_terms` en het antwoord van het bedrijf via `respond_job_terms`. Een boeking heeft ook `decline_reason`, en `offered_terms_set_id` en `offered_agreement_id`: wat het bedrijf aanbood, zodat het na een afgewezen voorstel weer geldt. Een bericht gaat alleen via `post_booking_message`, zodat de andere kant een melding krijgt.
+
 **Een boeking heeft een of meer rollen** (KORDIS-DOSSIER 3.6). Regels die `send-booking-invite` controleert voordat er iets verstuurd wordt:
 
 - er is minstens een rol

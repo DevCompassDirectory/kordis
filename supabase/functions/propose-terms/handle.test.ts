@@ -95,4 +95,30 @@ describe("propose-terms", () => {
       expect((await (await handle(post({ connectionId: CONNECTION, name: "X", effectiveFrom: "2027-01-05", terms }), deps)).json()).error.code).toBe("not_found");
     }
   });
+  it("bij een klus: de zzp'er stelt voor, het bedrijf krijgt een mail met een knop naar het project, zonder bedrag", async () => {
+    const { deps, mails, calls } = setup({
+      result: { booking_id: "b-1", connection_id: null, recipient_side: null, side: "worker", project_id: "pr-1", project_name: "Zomerfestival", recipients: ["petra@podium.nl"], sender_name: "Sven de Vries" },
+    });
+    const body = (await (await handle(post({ bookingId: "44444444-4444-4444-8444-444444444444", terms, note: "Mijn prijs" }), deps)).json()).data;
+    expect(body.bookingId).toBe("b-1");
+    expect((calls[0] as { input: { bookingId: string } }).input.bookingId).toBe("44444444-4444-4444-8444-444444444444");
+    expect(mails[0]!.subject).toBe("Sven de Vries stelt andere afspraken voor bij Zomerfestival");
+    expect(mails[0]!.text).toContain(`${ORIGIN}/projecten/pr-1/mensen`);
+    expect(mails[0]!.text).not.toContain("45");
+  });
+
+  it("bij een klus: het bedrijf stelt terug voor, de zzp'er krijgt een knop naar zijn klus", async () => {
+    const { deps, mails } = setup({
+      result: { booking_id: "b-1", connection_id: null, recipient_side: null, side: "hiring_org", project_id: "pr-1", project_name: "Zomerfestival", recipients: ["sven@rigging.nl"], sender_name: "Podium" },
+    });
+    await handle(post({ bookingId: "44444444-4444-4444-8444-444444444444", terms }), deps);
+    expect(mails[0]!.text).toContain(`${ORIGIN}/klussen/b-1`);
+  });
+
+  it("bij een klus: waarden of een afspraak, niet allebei", async () => {
+    const { deps, calls } = setup();
+    const error = (await (await handle(post({ bookingId: "44444444-4444-4444-8444-444444444444" }), deps)).json()).error;
+    expect(error.code).toBe("invalid_input");
+    expect(calls).toHaveLength(0);
+  });
 });

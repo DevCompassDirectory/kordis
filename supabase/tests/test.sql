@@ -228,7 +228,7 @@ select test.ok('D13 zzp''er ziet de verstuurde klus, het project en zijn rollen'
 select test.ok('D14 zzp''er leest de antwoorden van de rol niet', (select count(*) from project_role_answers) = 0);
 select test.ok('D15 zzp''er wijzigt de klus niet', test.throws($$update bookings set starts_on = current_date where id = test.id('bk1')$$));
 select test.svc($$update bookings set state = 'accepted', responded_at = now(), terms_confirmed_at = now(), worker_org_id = test.id('Z1org') where id = test.id('bk1')$$);
-select test.ok('D16 zzp''er stuurt een bericht bij zijn klus', not test.throws($$insert into booking_messages (booking_id, sender_profile_id, body) values (test.id('bk1'), test.id('Z1'), 'Tot dan')$$));
+select test.ok('D16 zzp''er stuurt een bericht bij zijn klus, via post_booking_message', post_booking_message(test.id('bk1'), 'Tot dan') = 'ok');
 select test.as('P');
 select test.ok('D17 na versturen wijzigt de planner de klus niet meer', test.throws($$update bookings set starts_on = current_date where id = test.id('bk1')$$)
   and (select code = 'not_found' from save_booking_draft(test.id('pr1'), test.id('bk1'), test.id('cA1'), null, null, array[test.id('r1')], current_date + 10, current_date + 12)));
@@ -1952,6 +1952,132 @@ select test.ok('N124 een projectleider nodigt op zijn eigen project iemand uit o
   and exists (select 1 from terms_proposals tp join bookings b on b.id = tp.booking_id
                where b.id = (select own_terms from n124) and tp.side = 'hiring_org' and tp.proposed_by = test.id('L'))
   and (select state = 'draft' from bookings where id = (select no_roles from n124)));
+select test.svc($$update org_entitlements set valid_until = current_date - 1 where org_id = test.id('A')$$);
+
+-- ------------------------------------------------------------------ 2.7 de klus aan de kant van de zzp'er
+select test.svc($$update org_entitlements set valid_until = current_date + 200 where org_id = test.id('A')$$);
+insert into test.ids select k, gen_random_uuid() from unnest(array['S26','S26org']) k;
+insert into auth.users (id, email) values (test.id('S26'), 'nieuw-26@test.nl');
+insert into profiles (id, first_name, last_name, email) values (test.id('S26'), 'Sam', 'Nieuw', 'nieuw-26@test.nl');
+insert into organizations (id, kind, name, can_host_projects, country_code, registration_kind, registration_number)
+values (test.id('S26org'), 'sole_trader', 'Sam Licht', false, 'NL', 'kvk', '34567826');
+insert into org_members (org_id, profile_id, role) values (test.id('S26org'), test.id('S26'), 'owner');
+insert into profile_certificates (profile_id, type_key) values (test.id('S26'), 'forklift');
+select test.put('bkS', (select own_terms from n124));
+-- One more invitation by address, to decline with the link alone.
+select test.as('P');
+set role authenticated;
+select test.put('bkW', (select booking_id from save_booking_draft(test.id('pr26'), null, null, 'weg-26@test.nl', null, array[test.id('r26')],
+  current_date + 30, current_date + 31, null, null, null, '{"rate_cents":2000,"rate_unit":"hour"}')));
+reset role;
+select code from send_booking_invite(test.id('P'), test.id('bkW'), 'hash-bkW');
+
+create temp table n125 as select
+  get_job_by_token('hash-bk26') anon,
+  get_job_by_token('hash-bk26', test.id('P')) other,
+  get_job_by_token('hash-bk26', test.id('Z1')) worker,
+  get_job_by_token('hash-onbekend') unknown;
+select test.ok('N125 de klus met alleen de link: het project, de rol en de afspraken, zonder wat hij heeft; met het verkeerde account gebeurt niets',
+  (select anon ->> 'code' = 'ok' and anon -> 'job' ->> 'projectName' = 'Inhuren' and anon -> 'job' -> 'terms' ->> 'rate_unit' = 'fixed'
+          and anon -> 'job' -> 'roles' -> 0 ->> 'name' = 'Opbouw' and anon -> 'job' -> 'intakeValid' = 'null'::jsonb
+          and anon -> 'job' -> 'agreements' = '[]'::jsonb and (anon ->> 'hasAccount')::boolean and anon -> 'job' -> 'messages' is null
+          and other ->> 'status' = 'wrong_account' and worker ->> 'status' = 'ok' and worker -> 'job' -> 'intakeValid' <> 'null'::jsonb
+          and unknown ->> 'code' = 'token_invalid' from n125));
+
+select test.as('P');
+set role authenticated;
+create temp table n126 as select can_read_passport(test.id('S26')) before_accept;
+reset role;
+alter table n126 add column no_session text, add column wrong text, add column accepted jsonb, add column again text,
+  add column declined jsonb, add column declined_again text;
+update n126 set no_session = (select code from respond_to_booking(null, 'hash-bk26c', null, 'accept'));
+update n126 set wrong = (select code from respond_to_booking(test.id('Z1'), 'hash-bk26c', null, 'accept'));
+update n126 set accepted = (select jsonb_build_object('code', code, 'name', worker_name, 'to', recipients)
+                              from respond_to_booking(test.id('S26'), 'hash-bk26c', null, 'accept'));
+update n126 set again = (select code from respond_to_booking(test.id('S26'), 'hash-bk26c', null, 'accept'));
+update n126 set declined = (select jsonb_build_object('code', code, 'name', worker_name)
+                              from respond_to_booking(null, 'hash-bkW', null, 'decline', 'Andere klus'));
+update n126 set declined_again = (select code from respond_to_booking(null, 'hash-bkW', null, 'decline'));
+select test.as('P');
+set role authenticated;
+alter table n126 add column after_accept boolean;
+update n126 set after_accept = can_read_passport(test.id('S26'));
+reset role;
+select test.ok('N126 accepteren vraagt een account, afwijzen niet; het paspoort is pas na het accepteren leesbaar',
+  (select not before_accept and no_session = 'not_found' and wrong = 'wrong_account' and accepted ->> 'code' = 'ok'
+          and accepted ->> 'name' = 'Sam Nieuw' and accepted -> 'to' ? 'l@test.nl' and again = 'token_used' and after_accept
+          and declined ->> 'code' = 'ok' and declined_again = 'token_revoked' from n126)
+  and (select state = 'accepted' and worker_profile_id = test.id('S26') and worker_org_id = test.id('S26org')
+              and terms_confirmed_at is not null and connection_id is not null from bookings where id = test.id('bkS'))
+  and exists (select 1 from connections where hiring_org_id = test.id('A') and worker_org_id = test.id('S26org') and state = 'active')
+  and not exists (select 1 from terms_proposals where booking_id = test.id('bkS') and state = 'open')
+  and (select state = 'declined' and decline_reason = 'Andere klus' from bookings where id = test.id('bkW'))
+  and exists (select 1 from notifications where kind = 'job_accepted' and subject_id = test.id('bkS') and profile_id = test.id('L'))
+  and exists (select 1 from notifications where kind = 'job_declined' and subject_id = test.id('bkW') and profile_id = test.id('P')));
+
+create temp table n127 as select
+  (select code from propose_job_terms(test.id('E'), test.id('bk26'), '{"rate_cents":3200,"rate_unit":"hour"}')) employee,
+  (select code from propose_job_terms(test.id('P'), test.id('bk26'), '{"rate_cents":3200,"rate_unit":"hour"}')) company_first,
+  (select jsonb_build_object('code', code, 'side', side, 'id', proposal_id)
+     from propose_job_terms(test.id('Z1'), test.id('bk26'), '{"rate_cents":3200,"rate_unit":"hour"}', null, 'Mijn uurprijs')) proposed;
+alter table n127 add column waits text, add column listed jsonb, add column declined text, add column restored text,
+  add column second uuid, add column agreed text, add column accepted text;
+update n127 set waits = (select code from respond_to_booking(test.id('Z1'), null, test.id('bk26'), 'accept'));
+select test.as('P');
+set role authenticated;
+create temp table n127b as select job_proposals(test.id('pr26')) listed;
+reset role;
+update n127 set listed = (select listed from n127b);
+update n127 set declined = (select code from respond_job_terms(test.id('P'), (proposed ->> 'id')::uuid, 'decline'));
+update n127 set restored = (select ts.rate_unit from bookings b join terms_sets ts on ts.id = b.terms_set_id where b.id = test.id('bk26'));
+update n127 set second = (select proposal_id from propose_job_terms(test.id('Z1'), test.id('bk26'), '{"rate_cents":3100,"rate_unit":"hour"}'));
+update n127 set agreed = (select code from respond_job_terms(test.id('P'), second, 'accept'));
+update n127 set accepted = (select code from respond_to_booking(test.id('Z1'), null, test.id('bk26'), 'accept'));
+select test.ok('N127 andere afspraken bij een klus: de zzp''er stelt voor, het bedrijf wijst af en zijn aanbod geldt weer, of gaat akkoord; geaccepteerd pas als beide hetzelfde hebben',
+  (select employee = 'not_found' and company_first = 'conflict' and proposed ->> 'code' = 'ok' and proposed ->> 'side' = 'worker'
+          and waits = 'conflict' and listed -> 0 ->> 'note' = 'Mijn uurprijs' and listed -> 0 -> 'previous' ->> 'rate_unit' = 'fixed'
+          and listed -> 0 -> 'terms' ->> 'rate_cents' = '3200'
+          and declined = 'ok' and restored = 'fixed' and agreed = 'ok' and accepted = 'ok' from n127)
+  and (select b.state = 'accepted' and ts.rate_cents = 3100 from bookings b join terms_sets ts on ts.id = b.terms_set_id
+        where b.id = test.id('bk26'))
+  and exists (select 1 from notifications where kind = 'terms_proposed' and subject_id = test.id('bk26') and profile_id = test.id('P')));
+
+select test.as('Z1');
+set role authenticated;
+create temp table n128 as select my_jobs(test.id('Z1org')) mine, my_jobs(test.id('A')) not_mine, job_detail(test.id('bk26')) detail,
+  post_booking_message(test.id('bk26'), 'Ik neem mijn eigen harnas mee') sent, post_booking_message(test.id('bk26'), '  ') empty,
+  test.throws($$insert into booking_messages (booking_id, sender_profile_id, body) values (test.id('bk26'), test.id('Z1'), 'x')$$) direct;
+reset role;
+select test.as('P');
+set role authenticated;
+create temp table n128b as select job_detail(test.id('bk26')) detail, post_booking_message(test.id('bk26'), 'Prima') answer;
+reset role;
+select test.as('X');
+set role authenticated;
+create temp table n128c as select post_booking_message(test.id('bk26'), 'Hallo') stranger;
+reset role;
+select test.as('P');
+set role authenticated;
+select test.put('bkT', (select booking_id from save_booking_draft(test.id('pr26'), null, test.id('cA1'), null, null, array[test.id('r26')],
+  current_date + 32, current_date + 33, null, null, null, '{"rate_cents":2400,"rate_unit":"hour"}')));
+select test.put('bkU', (select booking_id from save_booking_draft(test.id('pr26'), null, test.id('cA1'), null, null, array[test.id('r26')],
+  current_date + 32, current_date + 33, null, null, null, '{"rate_cents":2400,"rate_unit":"hour"}')));
+reset role;
+select code from send_booking_invite(test.id('P'), test.id('bkT'), 'hash-bkT');
+select code from send_booking_invite(test.id('P'), test.id('bkU'), 'hash-bkU');
+select code from propose_job_terms(test.id('Z1'), test.id('bkT'), '{"rate_cents":2600,"rate_unit":"hour"}');
+select code from propose_job_terms(test.id('Z1'), test.id('bkU'), '{"rate_cents":2600,"rate_unit":"hour"}');
+select code from propose_job_terms(test.id('P'), test.id('bkU'), '{"rate_cents":2500,"rate_unit":"hour"}');
+select test.ok('N129 de stand van een klus: wacht op het bedrijf, of op de zzp''er na een tegenvoorstel van het bedrijf',
+  (select job_stage(b) = 'waiting_company' from bookings b where b.id = test.id('bkT'))
+  and (select job_stage(b) = 'proposal_back' from bookings b where b.id = test.id('bkU')));
+select test.ok('N128 Mijn klussen en Klusdetail: alleen zijn eigen klussen, zonder bedragen; berichten tussen de twee partijen, met een melding',
+  (select exists (select 1 from jsonb_array_elements(mine) e where e ->> 'id' = test.id('bk26')::text and e ? 'stage' and not e ? 'terms')
+          and not_mine = '[]'::jsonb and detail ->> 'stage' in ('certificate_missing', 'intake_needed', 'complete')
+          and sent = 'ok' and empty = 'invalid_input' and direct from n128)
+  and (select detail is null and answer = 'ok' from n128b) and (select stranger = 'not_found' from n128c)
+  and exists (select 1 from notifications where kind = 'job_message' and subject_id = test.id('bk26') and profile_id = test.id('P'))
+  and exists (select 1 from notifications where kind = 'job_message' and subject_id = test.id('bk26') and profile_id = test.id('Z1')));
 select test.svc($$update org_entitlements set valid_until = current_date - 1 where org_id = test.id('A')$$);
 
 \echo

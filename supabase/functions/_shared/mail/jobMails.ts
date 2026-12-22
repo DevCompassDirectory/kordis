@@ -4,7 +4,7 @@ import type { Mail } from "./send.ts";
 import { mailText, render } from "./templates.ts";
 
 /** Equal to the register in src/core/routing/paths.ts; a test keeps them equal. */
-export const jobPaths = { job: "/klus/" } as const;
+export const jobPaths = { job: "/klus/", myJob: "/klussen/", project: "/projecten/", people: "/mensen" } as const;
 
 const footer = () => [mailText("footer.what"), mailText("footer.who"), mailText("footer.notYou")];
 
@@ -39,3 +39,29 @@ export function jobInviteMail(origin: string, to: string, token: string, job: Jo
   });
   return { kind: "job.invite", to, subject: mailText("job.invite", "subject", values), text, html };
 }
+
+type AnswerKey = "job.accepted" | "job.declined" | "job.proposal";
+
+function answer(key: AnswerKey, to: string, url: string, values: Record<string, string>): Mail {
+  const { text, html } = render({
+    paragraphs: [mailText(key, "body", values)],
+    button: { label: mailText(key, "button", values), url },
+    footer: footer(),
+  });
+  return { kind: key, to, subject: mailText(key, "subject", values), text, html };
+}
+
+/** The tab Mensen of the project, where the company sees the job. */
+export const projectPeopleUrl = (origin: string, projectId: string) => `${origin}${jobPaths.project}${projectId}${jobPaths.people}`;
+
+/** To the company: he accepted the job and its terms. */
+export const jobAcceptedMail = (origin: string, to: string, projectId: string, name: string, projectName: string) =>
+  answer("job.accepted", to, projectPeopleUrl(origin, projectId), { name, projectName });
+
+/** To the company: he does not do this job. The reason stays in Kordis. */
+export const jobDeclinedMail = (origin: string, to: string, projectId: string, name: string, projectName: string) =>
+  answer("job.declined", to, projectPeopleUrl(origin, projectId), { name, projectName });
+
+/** A proposal of other terms: to the company at its project, or to the zzp'er at his job. Never the terms. */
+export const jobProposalMail = (origin: string, to: string, url: string, name: string, projectName: string) =>
+  answer("job.proposal", to, url, { name, projectName });

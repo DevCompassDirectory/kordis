@@ -89,6 +89,8 @@ describe("send-booking-invite", () => {
 
   it("het pad in de mail is dat van het register, en een dag staat er zoals je hem zegt", () => {
     expect(routes.linkJob.path).toBe(`${jobPaths.job}:token`);
+    expect(routes.job.path).toBe(`${jobPaths.myJob}:id`);
+    expect(routes.projectPeople.path).toBe(`${jobPaths.project}:id${jobPaths.people}`);
     expect(mailDate("2027-01-01")).toBe("1 januari 2027");
     expect(mailDate("2026-12-31T23:30:00Z")).toBe("1 januari 2027");
   });

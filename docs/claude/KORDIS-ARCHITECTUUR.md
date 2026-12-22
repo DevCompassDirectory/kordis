@@ -1180,3 +1180,21 @@ Pascal gaf op 22-12 akkoord op de acht voorstellen voor 2.6.
 | Inhuren vanaf E12 | een venster (`HireStartDialog`, via `modules/projects/index.ts`): een lopend project kiezen, of de dagen en de plaats invullen. Dan maakt Kordis een project met de naam `hire.quick.defaultName` en gaat naar E6 met de persoon gekozen |
 | Wat later komt | een tegenvoorstel van de zzp'er beantwoorden op E6 (2.7), de keten (2.15) en de items voor het buitenland (2.13). E6 toont nu alleen de zin over het werkland |
 | Databasetests | N120 tot en met N124, waaronder de controle van de stap: niemand buiten het netwerk (N121). D01, D03, D07, D08, D15, D17 en J03 gaan nu via de functies. De tegenproef geeft nog steeds 23 fouten |
+
+### 3.68 De klus aan de kant van de zzp'er (22-12)
+
+Pascal gaf op 22-12 akkoord op de negen voorstellen voor 2.7.
+
+| Onderwerp | Keuze |
+|---|---|
+| Pagina's | D2 op `/klus/:token`, F3 Klussen op `/klussen` en F4 Klusdetail op `/klussen/:id`, in `modules/jobs`. F3 en F4 alleen voor een zzp'er (`SoleTraderLayout`); Klussen staat in het menu. D2 en F4 delen de blokken Wie en wat, Je rol, De afspraken (met de melding bij de prijs), Wat er van je gevraagd wordt, Wat er nog nodig is, de handelingen en Berichten |
+| Zonder account | D2 toont de klus, de rollen, de afspraken en de lijst van certificaten zonder stand. Accepteren en een ander voorstel vragen een account: inloggen of registreren als zzp'er, en daarna terug naar D2, zoals op D5. Afwijzen kan met alleen de link, met een reden die leeg mag blijven (`bookings.decline_reason`) |
+| Met account | wie is ingelogd als de persoon voor wie de klus is, gaat van D2 naar F4, ook als de link al gebruikt is. Een ander account ziet de stand Ingelogd met een ander account |
+| Accepteren | `respond-to-booking` (met sessie) roept `respond_to_booking` aan (alleen service role): de klus op `accepted` met de onderneming van de zzp'er (`worker_org_of`), de afspraken bevestigd (`terms_confirmed_at`), het open voorstel van het bedrijf op `accepted`, de relatie in het netwerk gemaakt of weer actief (herkomst `booking`), en het token gebruikt. Pas dan kan het bedrijf het paspoort lezen (`hires_profile`, N126) |
+| Andere afspraken | `propose-terms` met `bookingId` roept `propose_job_terms` aan. De zzp'er vult zelf in (het formulier begint leeg) of kiest een andere getekende afspraak met dit bedrijf, met een toelichting. Het bedrijf antwoordt op E4.1 in het blok Voorstellen bij klussen: akkoord, afwijzen (wat het aanbood geldt weer, uit `bookings.offered_terms_set_id`) of iets anders voorstellen. Na akkoord accepteert de zzp'er de klus zelf. Zolang zijn voorstel bij het bedrijf ligt, kan hij niet accepteren |
+| Mails | aan het bedrijf `mail.job.accepted`, `mail.job.declined` en `mail.job.proposal`, met een knop naar de tab Mensen. Een tegenvoorstel van het bedrijf gaat met `mail.job.proposal` naar de klus van de zzp'er. Nooit een prijs of een reden in een mail. Elke stap is ook een melding |
+| Berichten | `post_booking_message` bewaart het bericht en geeft de andere kant een melding. Geen mail per bericht. Rechtstreeks schrijven in `booking_messages` kan niet meer. Het bedrijf leest de berichten op E4.1 met 2.8 |
+| De stand | `job_stage`: wacht op antwoord, voorstel van het bedrijf, wacht op het bedrijf, certificaat ontbreekt, intake nodig, compleet, afgewezen, geannuleerd. F3 toont hem met de woorden `status.step.worker.*` en een knop. Tabs: Wacht op mij, Komend, Geweest, Afgewezen en geannuleerd; opent op Komend als er niets wacht. Zoeken en een keuze per opdrachtgever boven acht klussen |
+| De grens bij de prijs | D2 werkt zonder account, en `legal_thresholds` is alleen leesbaar met een account. Daarom komt de grens voor de eerste dag mee met de klus (`job_threshold`) |
+| Wat later komt | tekenen (2.12), buitenland (2.13), het dossier (2.9), de snelle route (2.11), mensen meenemen (2.15), toewijzen na een uitvraag (2.14) en Ik kan toch niet (2.8) |
+| Databasetests | N125 tot en met N129, waaronder de controle van de stap: accepteren vraagt een account, afwijzen niet, en het paspoort is pas na het accepteren leesbaar (N126). D16 gaat nu via `post_booking_message`. De tegenproef geeft nog steeds 23 fouten |

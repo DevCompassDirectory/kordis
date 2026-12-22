@@ -1,0 +1,101 @@
+// F4 Klusdetail, /klussen/:id (F4, ARCHITECTUUR 3.68). The same job as D2, in the app: on top what is asked
+// of him now, then the job, the terms, the certificates and the messages. While the job waits on his answer,
+// the buttons of D2 stand on top. A job of someone else does not exist for him (F4 5). The dossier, the
+// documents, abroad, his own people and Ik kan toch niet come with their steps.
+import "~/core/i18n/jobs";
+import { useQuery } from "@tanstack/react-query";
+import { useParams } from "react-router";
+import { formatDay, formatMomentDate } from "~/core/i18n/format";
+import { useText } from "~/core/i18n/useText";
+import { PageShell } from "~/core/layout";
+import { href } from "~/core/routing/paths";
+import { EmptyState, ErrorState, InlineNotice, Skeleton, useToast } from "~/core/ui";
+import { JobActions } from "~/modules/jobs/components/JobActions";
+import { JobMessages } from "~/modules/jobs/components/JobMessages";
+import { JobRequired } from "~/modules/jobs/components/JobRequired";
+import { JobRoles } from "~/modules/jobs/components/JobRoles";
+import { JobTerms } from "~/modules/jobs/components/JobTerms";
+import { JobTodo } from "~/modules/jobs/components/JobTodo";
+import { JobWhat } from "~/modules/jobs/components/JobWhat";
+import { fetchJob, stageWords } from "~/modules/jobs/jobs";
+
+export default function JobPage() {
+  const { id } = useParams();
+  const text = useText();
+  const toast = useToast();
+  const job = useQuery({ queryKey: ["job", id], queryFn: () => fetchJob(id!), enabled: Boolean(id) });
+  const back = { label: text("jobs.title"), href: href("jobs") };
+
+  if (job.isError) {
+    return (
+      <PageShell title={text("jobs.title")} primaryAction={null} back={back}>
+        <ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={() => void job.refetch()} />
+      </PageShell>
+    );
+  }
+  if (job.isPending) {
+    return (
+      <PageShell title={null} primaryAction={null} back={back}>
+        <div aria-hidden="true" className="flex flex-col gap-3">
+          <Skeleton shape="row" />
+          <Skeleton shape="row" />
+        </div>
+      </PageShell>
+    );
+  }
+  const j = job.data;
+  if (!j) {
+    return (
+      <PageShell title={text("jobs.title")} primaryAction={null} back={back}>
+        <EmptyState title={text("common.error.notFound")} />
+      </PageShell>
+    );
+  }
+  const refresh = () => void job.refetch();
+  const waiting = j.state === "sent" && !j.past;
+  const stage = j.stage ? stageWords(j.stage) : null;
+
+  return (
+    <PageShell title={j.projectName} primaryAction={null} back={back}>
+      <div data-page-job={j.state} data-stage={j.stage ?? ""} className="flex max-w-[720px] flex-col gap-8">
+        <div className="flex flex-col gap-1 text-[15px] leading-6">
+          <p className="m-0">{j.orgName}</p>
+          <p className="m-0 text-text-secondary tabular-nums">{text("job.days", { from: formatDay(j.startsOn), to: formatDay(j.endsOn) })}</p>
+          {stage && <p className="m-0 font-medium">{text(stage.label, { orgName: j.orgName })}</p>}
+        </div>
+        {j.state === "cancelled" &&
+          (j.cancelledBySide === "worker" ? (
+            <InlineNotice title={text("job.cancelled.byYou", { date: formatMomentDate(j.cancelledAt ?? "") })} />
+          ) : (
+            <InlineNotice
+              title={text("job.cancelled.byOrg", { orgName: j.orgName, date: formatMomentDate(j.cancelledAt ?? "") })}
+              body={j.cancelReason ? text("job.cancelled.byOrg.reason", { reason: j.cancelReason }) : undefined}
+            />
+          ))}
+        {j.state === "declined" && <InlineNotice title={text("job.declined", { orgName: j.orgName })} />}
+        {j.past && <InlineNotice title={text("job.past")} />}
+        {waiting && (
+          <JobActions
+            job={j}
+            answer={{ bookingId: j.id }}
+            onAccepted={() => {
+              toast.confirm(text("job.accepted", { orgName: j.orgName }));
+              refresh();
+            }}
+            onDeclined={() => {
+              toast.confirm(text("job.declined", { orgName: j.orgName }));
+              refresh();
+            }}
+            onProposed={refresh}
+          />
+        )}
+        {j.state === "accepted" && !j.past && <JobTodo job={j} />}
+        <JobWhat job={j} />
+        <JobRoles job={j} />
+        <JobTerms job={j} />
+        <JobRequired job={j} />
+        <JobMessages job={j} onSent={refresh} />
+      </div>
+    </PageShell>
+  );
+}

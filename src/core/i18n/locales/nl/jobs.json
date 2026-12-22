@@ -1,0 +1,14 @@
+{
+  "title": "Klussen",
+  "waiting": "{count} wachten op jou",
+  "tab.waiting": "Wacht op mij",
+  "tab.upcoming": "Komend",
+  "tab.past": "Geweest",
+  "tab.closed": "Afgewezen en geannuleerd",
+  "search": "Zoek op project of bedrijf",
+  "empty.title": "Nog geen klussen",
+  "empty.body": "Een klus komt hier als een opdrachtgever je uitnodigt, of je toewijst na een uitvraag.",
+  "empty.tab": "Hier staat nu niets.",
+  "filter.org": "Opdrachtgever",
+  "filter.all": "Alle opdrachtgevers"
+}

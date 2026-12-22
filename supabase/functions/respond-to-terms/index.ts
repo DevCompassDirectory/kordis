@@ -18,6 +18,14 @@ Deno.serve((request) =>
     hit: rateLimitHit(db),
     call: async (actor, raw) => {
       const input = raw as RespondInput;
+      if (input.kind === "job") {
+        const job = first(await db.rpc<Responded | Responded[]>("respond_job_terms", {
+          p_actor: actor,
+          p_proposal: input.proposalId,
+          p_action: input.action,
+        }));
+        return job ? { ...job, connection_id: null, recipient_side: null, recipients: [] } : none;
+      }
       const result = first(await db.rpc<Responded | Responded[]>("respond_standing_terms", {
         p_actor: actor,
         p_proposal: input.proposalId,

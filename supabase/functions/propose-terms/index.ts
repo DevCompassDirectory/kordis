@@ -4,7 +4,7 @@ import { createDb, rateLimitHit } from "../_shared/db.ts";
 import { allowedOrigins } from "../_shared/http.ts";
 import { brevoSender, loggedSender } from "../_shared/mail/send.ts";
 import { sessionUser } from "../_shared/session.ts";
-import { handle, type ProposeInput, type Proposed } from "./handle.ts";
+import { handle, isJob, type ProposeInput, type Proposed } from "./handle.ts";
 
 const url = Deno.env.get("SUPABASE_URL") ?? "";
 const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -18,10 +18,20 @@ Deno.serve((request) =>
     hit: rateLimitHit(db),
     call: async (actor, raw) => {
       const input = raw as ProposeInput;
+      if (isJob(input)) {
+        const job = first(await db.rpc<Proposed | Proposed[]>("propose_job_terms", {
+          p_actor: actor,
+          p_booking: input.bookingId,
+          p_terms: input.terms ?? null,
+          p_agreement: input.agreementId ?? null,
+          p_note: input.note ?? null,
+        }));
+        return job ? { ...job, connection_id: null, recipient_side: null } : none;
+      }
       return (
         first(await db.rpc<Proposed | Proposed[]>("propose_standing_terms", {
           p_actor: actor,
-          p_connection: input.connectionId ?? null,
+          p_connection: "connectionId" in input ? (input.connectionId ?? null) : null,
           p_agreement: input.agreementId ?? null,
           p_name: input.name ?? null,
           p_effective_from: input.effectiveFrom ?? null,
