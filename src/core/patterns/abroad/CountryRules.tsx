@@ -79,7 +79,10 @@ function RuleRow({ rule, side, orgName }: { rule: CountryRule; side: "company" |
           </a>
         </p>
       )}
-      <SourceNote source={{ note: rule.sourceNote, version: rule.version, lastCheckedAt: rule.lastCheckedAt, url: rule.sourceUrl }} />
+      <SourceNote
+        source={{ note: rule.sourceNote, version: rule.version, lastCheckedAt: rule.lastCheckedAt, url: rule.sourceUrl }}
+        report={{ kind: "country_rule", ruleId: rule.id, name: rule.name, version: rule.version }}
+      />
     </li>
   );
 }

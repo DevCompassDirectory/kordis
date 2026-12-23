@@ -376,3 +376,51 @@ export async function addCertificateType(input: { name: string; group: string; m
   if (error) throw error;
   return data as string;
 }
+
+/** Meldingen over regels en bronnen (T2, ARCHITECTUUR 3.75): what users reported, with the rule and the version. */
+export interface ContentReport {
+  id: string;
+  kind: "country_rule" | "source";
+  country_code: string | null;
+  subject: string;
+  version: string | null;
+  source_url: string | null;
+  page: string | null;
+  message: string;
+  email: string;
+  state: "new" | "answered";
+  answer: string | null;
+  answered_at: string | null;
+  created_at: string;
+}
+
+export async function fetchReports(open: boolean): Promise<ContentReport[]> {
+  const { data, error } = await client().rpc("admin_reports" as never, { p_open: open } as never);
+  if (error) throw error;
+  if (data === null) throw new Error("no answer");
+  return data as ContentReport[];
+}
+
+/** When we last checked a part (DOSSIER 11.1). Null where it is not in Kordis yet. */
+export interface CheckDate {
+  version: string;
+  checked: string;
+}
+export interface CheckDates {
+  checklist: CheckDate | null;
+  intake: CheckDate | null;
+  threshold: CheckDate | null;
+  countries: Array<CheckDate & { country: string }>;
+}
+
+export async function fetchCheckDates(): Promise<CheckDates> {
+  const { data, error } = await client().rpc("admin_check_dates" as never);
+  if (error) throw error;
+  if (data === null) throw new Error("no answer");
+  return data as CheckDates;
+}
+
+/** Antwoorden: kept with the report and mailed to who reported it, through answer-report. */
+export function answerReport(reportId: string, answer: string): Promise<FunctionResult<{ mailed: boolean }>> {
+  return callWithSession<{ mailed: boolean }>("answer-report", { reportId, answer });
+}

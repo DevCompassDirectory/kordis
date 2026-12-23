@@ -1,7 +1,7 @@
 ---
 title: Privacyverklaring
-version: pilot 0.6
-effectiveFrom: 2026-12-20
+version: pilot 0.7
+effectiveFrom: 2026-12-23
 ---
 
 | Gegeven | Wie het ziet |
@@ -38,6 +38,7 @@ Legt een bedrijf in {{handelsnaam}} iets vast over de mensen die het inhuurt, zo
 | Handtekeningen | naam, e-mailadres, tijdstip, het adres van je verbinding, een kenmerk van het document | bewijs dat er is getekend | uitvoering van de overeenkomst en gerechtvaardigd belang |
 | Berichten | wat je bij een klus schrijft | afstemming | uitvoering van de overeenkomst |
 | Contact en de pilot | naam, e-mailadres, bedrijfsnaam, je bericht | reageren op je vraag of je aanmelding | je verzoek |
+| Meldingen over regels en bronnen | je e-mailadres, de regel of bron, de pagina waar je hem zag, je bericht en ons antwoord | nagaan of het nog klopt en je antwoorden | gerechtvaardigd belang |
 | Nieuwsbrief | e-mailadres, en wanneer en vanaf welk adres je je aanmelding bevestigde | nieuws sturen | je toestemming |
 | Bezoek aan de site | welke pagina, wanneer, van welke site je kwam, telefoon of computer, en of je op de knop van de pilot klikte. Zonder cookie, zonder je adres en zonder iets waarmee we jou herkennen | de site verbeteren | gerechtvaardigd belang |
 | Fouten in de app | wat er misging, waar in de code, het soort pagina (zonder het adres zelf), de versie van de app, de browser en telefoon of computer. Zonder je naam, je e-mailadres, je adres of iets uit een dossier | fouten vinden en oplossen | gerechtvaardigd belang |
@@ -51,6 +52,7 @@ Legt een bedrijf in {{handelsnaam}} iets vast over de mensen die het inhuurt, zo
 | Account en paspoort | tot je je account verwijdert |
 | Vastgelegde dossiers en getekende documenten | zolang het account van de opdrachtgever bestaat. Wat er daarna gebeurt, legt een jurist vast voordat er voor {{handelsnaam}} betaald wordt |
 | Een vraag via Contact of een aanmelding voor de pilot | een jaar |
+| Een melding over een regel of bron | een jaar |
 | Nieuwsbrief | tot je je afmeldt. Daarna halen we je adres binnen dertig dagen weg. Bevestig je je aanmelding niet, dan halen we het na dertig dagen weg |
 | Bezoek aan de site | dertien maanden |
 | Uitnodigingen | negentig dagen nadat ze zijn gebruikt, ingetrokken of verlopen |

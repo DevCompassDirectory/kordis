@@ -1311,3 +1311,19 @@ Pascal gaf op 23-12 akkoord op de negen voorstellen voor 2.10.
 | De teksten | de namespaces `projectDocs` en `abroad`, met een eigen lader. Wat erbij kwam staat in M2B en M2C onder Bij het bouwen erbij (2.13) |
 | In het project | migraties 0052 en 0053 en de functies `request-signature` en `remind-country-item` wachten, met 0049 tot en met 0051, op het lezen van de sjablonen. `respond-to-booking` en `get-job-by-token` gaan daarna opnieuw |
 | Databasetests | N159 tot en met N166: Zelf nagaan is geen verplichting en geen vrijstelling, de vraag in België, indienen en de termijn, herinneren, wat de tab en de zzp'er zien, en de documenten voor iedereen: verzoeken, later erbij, annuleren en intrekken |
+
+### 3.75 Meldingen over regels en bronnen (23-12)
+
+| Onderwerp | Keuze |
+|---|---|
+| Het paginadocument | er was er geen voor T2. Nieuw: `docs/paginas/T02-meldingen.md`, in de vorm van T01 |
+| De knop | Klopt dit niet meer? staat onder elke bronvermelding (`SourceNote`) en bij elke landenregel. Een pattern haalt niets op, dus de app biedt het melden aan met `ReportContext` (`src/app/ReportDialog.tsx`, in `AppLayout`). Waar niemand het aanbiedt, op de site en op een linkpagina, staat de knop er niet: daar weten we niet wie meldt |
+| Wat er wordt opgeslagen | `content_reports`, beveiliging aan en geen enkele regel: alleen de functies lezen en schrijven. Bij een landenregel neemt de database de naam, het land, de versie en de bron uit de regel zelf; bij een bron wat de vermelding toonde. De pagina als patroon: een nummer wordt `:id`. Een melding verandert niets aan de regel (N167) |
+| Hoe vaak | hooguit tien meldingen per persoon per dag, in de database (N168) |
+| Antwoorden | anders dan bij T1 opent het niet je eigen mailprogramma: het BOUWPLAN eist dat de melder ons antwoord ziet. `answer-report`, met de sessie van de beheerder en de code (aal2), zet de melding op Beantwoord met het antwoord erbij, schrijft het logboek en mailt `mail.report.answered`. Een keer: een tweede antwoord geeft conflict (N170) |
+| De controledata | `admin_check_dates`: de huidige checklist en intake, het rechtsvermoeden dat nu geldt of als eerste komt, en per land de oudste datum van de huidige regels. Wat elk kwartaal wordt nagekeken (de checklist, de intake en de landen) en ouder is dan drie maanden, krijgt het label Nakijken, zonder kleur. Het rechtsvermoeden gaat mee met het minimumloon en heeft geen termijn. Het bedrag staat nog niet in de database: T2 zegt Staat nog niet in Kordis. De datum gaat omhoog met een migratie, niet in T2 (BH-3) |
+| De intake | DOSSIER 11.1 noemt de intake niet. Hij rust op de OndernemersCheck uit DOSSIER 2, die we met de checklist nakijken: dus ook elk kwartaal |
+| Bewaren | een jaar, zoals een vraag via Contact (`retention_days_contact`), via `purge_expired`. De privacyverklaring is versie pilot 0.7, met een rij voor de meldingen bij Welke gegevens en bij Hoe lang |
+| In het project | migratie 0054 en de functie `answer-report` wachten, met 0049 tot en met 0053, op het lezen van de sjablonen: migraties gaan op volgorde |
+| Databasetests | N167 tot en met N170 |
+

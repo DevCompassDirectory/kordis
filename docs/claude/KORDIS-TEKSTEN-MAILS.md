@@ -176,6 +176,14 @@ Deze mails komen altijd, ook als iemand mail voor een groep heeft uitgezet.
 
 ---
 
+## 8a. Meldingen over regels en bronnen (B.6)
+
+| Sleutel | Onderwerp | Tekst | Knop |
+|---|---|---|---|
+| `mail.report.answered` | Antwoord op je melding over {subject} | Je meldde dat iets niet meer klopte bij {subject}. Dit is wat we vonden: | geen |
+
+Onder de tekst staat ons antwoord, zoals we het in het beheer schreven (T2). Een melding verandert zelf niets: komt er een nieuwe versie, dan zegt het antwoord dat.
+
 ## 9. Na te lopen
 
 1. **De mails van Supabase zelf** (bevestigen, wachtwoord herstellen, e-mailadres wijzigen) gaan via de functie `auth-email`, met deze teksten (ARCHITECTUUR 3.38). Wachtwoord herstellen en gewijzigd zijn er sinds 0.4; bevestigen komt bij 0.5.

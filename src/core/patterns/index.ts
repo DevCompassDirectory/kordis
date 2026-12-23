@@ -19,6 +19,8 @@ export type { OutcomeSummaryProps } from "./evidence/OutcomeSummary";
 export { outcomeSentence } from "./evidence/outcomeSentence";
 export { SourceNote } from "./evidence/SourceNote";
 export type { SourceNoteProps } from "./evidence/SourceNote";
+export { ReportButton, ReportContext } from "./evidence/report";
+export type { OfferReport, ReportSubject } from "./evidence/report";
 export { PartyLine } from "./parties/PartyLine";
 export type { PartyLineProps } from "./parties/PartyLine";
 export { QuestionCard } from "./questions/QuestionCard";

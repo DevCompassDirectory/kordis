@@ -2707,6 +2707,82 @@ select test.ok('N166 de link van de klus toont wat er in het buitenland gevraagd
   and (select jsonb_array_length(get_job_by_token('tokjob213') -> 'job' -> 'abroad' -> 'questions') = 1)
   and (select booking_abroad(test.id('bkLate')) is null));
 
+-- B.6: a report changes nothing, only the admin reads it, and the answer goes back with the report.
+create temp table n167_rule as select id, last_checked_at, version from country_rules
+ where country_code = 'CH' and requirement_key = 'a1' and valid_until is null limit 1;
+create temp table n167_count as select count(*) n from country_rules;
+create temp table n167 (rule_report text, source_report text, empty text, no_subject text, direct_read boolean, direct_write boolean,
+                        tenth text, eleventh text);
+grant select on n167_rule to authenticated;
+grant update, insert on n167 to authenticated;
+select test.as('P');
+set role authenticated;
+insert into n167 (rule_report, source_report, empty, no_subject) values (
+  report_content('country_rule', (select id from n167_rule), 'Iets anders', '9', 'https://elders.example', '/projecten/:id/buitenland',
+                 'De termijn is nu 10 dagen.'),
+  report_content('source', null, 'Belastingdienst, Toelichting', '2027.1', 'https://www.belastingdienst.nl/x', '/projecten/:id/afronden',
+                 'Er is een nieuwe uitgave.'),
+  report_content('source', null, 'Iets', '1', null, '/x', '   '),
+  report_content('source', null, '  ', '1', null, '/x', 'Wel een bericht'));
+update n167 set direct_read = test.throws($$select count(*) from content_reports$$),
+                direct_write = test.throws($$insert into content_reports (email, kind, subject, message) values ('x@x.nl', 'source', 'x', 'x')$$);
+update n167 set tenth = (select max(r) from (select report_content('source', null, 'Bron ' || g, '1', null, '/x', 'Bericht') r
+                                              from generate_series(1, 8) g) s);
+update n167 set eleventh = report_content('source', null, 'Bron 11', '1', null, '/x', 'Bericht');
+reset role;
+select test.ok('N167 een melding verandert niets aan de regel; de regel zelf geeft de naam, de versie en de bron; alleen via de functie',
+  (select rule_report = 'ok' and source_report = 'ok' and empty = 'invalid_input' and no_subject = 'invalid_input'
+          and direct_read and direct_write from n167)
+  and (select count(*) = (select n from n167_count) from country_rules)
+  and (select c.last_checked_at = r.last_checked_at and c.version = r.version from country_rules c join n167_rule r on r.id = c.id)
+  and (select kind = 'country_rule' and country_code = 'CH' and subject <> 'Iets anders' and version = (select version from n167_rule)
+          and source_url <> 'https://elders.example' and page = '/projecten/:id/buitenland' and state = 'new'
+          and email = (select email from profiles where id = test.id('P'))
+         from content_reports where country_rule_id = (select id from n167_rule)));
+select test.ok('N168 hooguit tien meldingen per persoon per dag',
+  (select tenth = 'ok' and eleventh = 'rate_limited' from n167)
+  and (select count(*) = 10 from content_reports where profile_id = test.id('P')));
+
+create temp table n169 (open_list jsonb, no_code jsonb, customer jsonb, dates jsonb, from_browser boolean);
+grant update, insert on n169 to authenticated;
+insert into n169 default values;
+select test.as('O');
+select set_config('request.jwt.claim.aal', 'aal2', false);
+set role authenticated;
+update n169 set open_list = admin_reports(true), dates = admin_check_dates(),
+                from_browser = test.throws($$select admin_answer_report_as(auth.uid(), gen_random_uuid(), 'x')$$);
+reset role;
+select set_config('request.jwt.claim.aal', '', false);
+set role authenticated;
+update n169 set no_code = admin_reports(true);
+reset role;
+select test.as('P');
+select set_config('request.jwt.claim.aal', 'aal2', false);
+set role authenticated;
+update n169 set customer = coalesce(admin_reports(false), admin_check_dates());
+reset role;
+select set_config('request.jwt.claim.aal', '', false);
+select test.ok('N169 alleen de beheerder met de code leest de meldingen en de controledata',
+  (select jsonb_array_length(open_list) = 10 and no_code is null and customer is null and from_browser
+          and dates -> 'checklist' ->> 'version' is not null and dates ? 'threshold'
+          and exists (select 1 from jsonb_array_elements(dates -> 'countries') c where c ->> 'country' = 'CH' and c ->> 'version' = '1')
+     from n169));
+
+create temp table n170 as select
+  admin_answer_report_as(test.id('P'), (select id from content_reports where country_rule_id is not null), 'Klopt') by_customer,
+  admin_answer_report_as(test.id('O'), (select id from content_reports where country_rule_id is not null), '  ') empty,
+  admin_answer_report_as(test.id('O'), (select id from content_reports where country_rule_id is not null),
+                         'We hebben het nagekeken. Er komt een nieuwe versie.') answered;
+alter table n170 add column again jsonb;
+update n170 set again = admin_answer_report_as(test.id('O'), (select id from content_reports where country_rule_id is not null), 'Nog eens');
+select test.ok('N170 antwoorden zet de melding op Beantwoord met ons antwoord erbij, een keer, en staat in het logboek',
+  (select by_customer ->> 'result' = 'not_found' and empty ->> 'result' = 'invalid_input' and answered ->> 'result' = 'ok'
+          and answered ->> 'email' = (select email from profiles where id = test.id('P')) and answered ->> 'country_code' = 'CH'
+          and again ->> 'result' = 'already_answered' from n170)
+  and (select state = 'answered' and answer = 'We hebben het nagekeken. Er komt een nieuwe versie.' and answered_by = test.id('O')
+         from content_reports where country_rule_id is not null)
+  and (select count(*) = 1 from audit_log where table_name = 'content_reports' and action = 'admin_answer_report' and actor_id = test.id('O')));
+
 select test.svc($$update org_entitlements set valid_until = current_date - 1 where org_id = test.id('A')$$);
 
 \echo

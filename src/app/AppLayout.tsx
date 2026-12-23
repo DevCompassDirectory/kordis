@@ -1,5 +1,5 @@
 // The route around every page of the app (groups E to H, ARCHITECTUUR 3.40): the data, the messages,
-// the bar without a connection, the session, and the company you work for.
+// the bar without a connection, the session, the company you work for, and Klopt dit niet meer? (B.6).
 import "~/core/i18n/app";
 import { QueryClientProvider, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useCallback, useMemo, useState } from "react";
@@ -15,6 +15,7 @@ import { fetchSigningWaiting } from "~/app/counts";
 import { RequireSession } from "~/app/guards/RequireSession";
 import { startOf } from "~/app/navigation";
 import { PartyContext, type PartyContextValue } from "~/app/party";
+import { ReportProvider } from "~/app/ReportDialog";
 
 function Loading() {
   return (
@@ -88,7 +89,9 @@ export default function AppLayout() {
       <ToastProvider>
         <RequireSession loading={<Loading />}>
           <WithParty>
-            <Outlet />
+            <ReportProvider>
+              <Outlet />
+            </ReportProvider>
           </WithParty>
         </RequireSession>
       </ToastProvider>

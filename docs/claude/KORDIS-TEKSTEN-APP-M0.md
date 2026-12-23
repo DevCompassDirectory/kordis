@@ -118,6 +118,7 @@ Voluit, aan het begin van een zin (DOSSIER 4.3).
 | `common.attribution.ip` | vanaf het adres {ip} |
 | `common.source` | Bron: {note}, versie {version}, nagekeken op {date} |
 | `common.source.link` | Bekijk de bron |
+| `common.source.report` | Klopt dit niet meer? |
 
 ### Standen (`common.state`)
 
@@ -916,6 +917,60 @@ Bij stap B.5 (T3, FLOWS BH-4, ARCHITECTUUR 3.58):
 | `admin.posts.wording.title` | Let op de woorden |
 | `admin.posts.wording.words` | Deze woorden gebruiken we niet: {words}. |
 | `admin.posts.wording.dash` | Er staat een gedachtestreepje in de tekst. |
+
+Bij stap B.6 (T2, FLOWS PF-6 en BH-2, DOSSIER 11.3, ARCHITECTUUR 3.75). De knop en het venster staan in de app, het overzicht in ons beheer:
+
+| Sleutel | Tekst |
+|---|---|
+| `app.report.title` | Klopt dit niet meer? |
+| `app.report.about` | Het gaat over: {subject}, versie {version} |
+| `app.report.message` | Wat klopt er niet meer? |
+| `app.report.message.hint` | Noem waar je het las, als je dat weet. Een link helpt ons het snelst. |
+| `app.report.message.error` | Schrijf in een paar woorden wat er niet meer klopt. |
+| `app.report.note` | Een melding verandert zelf niets. Wij gaan het na bij de bron en antwoorden je per mail. |
+| `app.report.send` | Melding versturen |
+| `app.report.sent` | Je melding is binnen. We gaan het na en antwoorden je per mail. |
+| `app.report.limited` | Je hebt vandaag al tien meldingen gestuurd. Morgen kan het weer. |
+| `admin.nav.reports` | Meldingen |
+| `admin.reports.title` | Meldingen over regels en bronnen |
+| `admin.reports.intro` | Wat gebruikers melden met Klopt dit niet meer?. Een melding verandert zelf niets. Klopt hij, dan komt er een nieuwe versie via DOSSIER. |
+| `admin.reports.tab.reports` | Meldingen |
+| `admin.reports.tab.dates` | Controledata |
+| `admin.reports.filter.label` | Toon |
+| `admin.reports.filter.open` | Open |
+| `admin.reports.filter.all` | Alles |
+| `admin.reports.empty.open` | Geen open meldingen. Nieuwe meldingen komen hier. |
+| `admin.reports.empty.all` | Er is nog niets gemeld. |
+| `admin.reports.kind.country_rule` | Landenregel |
+| `admin.reports.kind.source` | Bron |
+| `admin.reports.subject.rule` | {name} in {country} |
+| `admin.reports.version` | Versie {version} |
+| `admin.reports.page` | Op {page} |
+| `admin.reports.by` | {email} op {date} |
+| `admin.reports.state.new` | Open |
+| `admin.reports.state.answered` | Beantwoord |
+| `admin.reports.answered` | Ons antwoord op {date}: |
+| `admin.reports.answer` | Antwoorden |
+| `admin.reports.answer.title` | Antwoorden op de melding over {subject} |
+| `admin.reports.answer.field` | Je antwoord |
+| `admin.reports.answer.hint` | Dit gaat per mail naar {email}. Zeg wat je vond en of er een nieuwe versie komt. |
+| `admin.reports.answer.error` | Schrijf een antwoord van hooguit 4000 tekens. |
+| `admin.reports.answer.send` | Antwoord versturen |
+| `admin.reports.answer.done` | Je antwoord is verstuurd. |
+| `admin.reports.answer.notMailed` | Je antwoord staat bij de melding, maar de mail is niet verstuurd. |
+| `admin.reports.dates.intro` | Wanneer wij elk onderdeel voor het laatst nakeken. De datum gaat omhoog met een nieuwe versie of een nieuwe controle in de database, niet hier. |
+| `admin.reports.dates.part` | Onderdeel |
+| `admin.reports.dates.version` | Versie |
+| `admin.reports.dates.checked` | Nagekeken op |
+| `admin.reports.dates.how` | Hoe vaak |
+| `admin.reports.dates.checklist` | Checklist |
+| `admin.reports.dates.intake` | Ondernemers-intake |
+| `admin.reports.dates.threshold` | Rechtsvermoeden |
+| `admin.reports.dates.country` | Landenregels {country} |
+| `admin.reports.dates.quarterly` | Elk kwartaal |
+| `admin.reports.dates.indexation` | Bij elke indexering van het minimumloon |
+| `admin.reports.dates.due` | Nakijken |
+| `admin.reports.dates.none` | Staat nog niet in Kordis |
 
 ## 9. Na te lopen
 

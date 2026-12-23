@@ -299,6 +299,11 @@
       "subject": "{item} voor {country}: indienen voor {date}",
       "body": "Voor je klus op {projectName} moet dit voor {date} geregeld zijn.",
       "button": "Klus bekijken"
+    },
+    "report.answered": {
+      "subject": "Antwoord op je melding over {subject}",
+      "body": "Je meldde dat iets niet meer klopte bij {subject}. Dit is wat we vonden:",
+      "button": ""
     }
   },
   "shared": {

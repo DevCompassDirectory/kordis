@@ -2776,6 +2776,8 @@ Twee dingen zijn nieuw in 2.0. Ze vullen een gat: KORDIS-DOSSIER beschreef ze al
 
 ---
 
+**Wat 0054 toevoegt (B.6).** De tabel `content_reports`: een melding over een landenregel of een bron, met het e-mailadres van de melder, waarover het gaat, de versie, de bron, de pagina, het bericht, en ons antwoord met wanneer en door wie. Beveiliging aan en geen enkele regel. Melden via `report_content` (met de sessie, hooguit tien per dag); het beheer leest via `admin_reports` en `admin_check_dates` (de vlag en de code) en antwoordt via `admin_answer_report_as` (service role, vanuit `answer-report`). Een melding verandert niets aan `country_rules` of een andere versietabel. Weg na `retention_days_contact` dagen, via `purge_expired()` (ARCHITECTUUR 3.75).
+
 **Wat 0052 en 0053 toevoegen (2.13).** `country_rules` krijgt `creates_item`: een regel om te weten, zoals de 90 dagen in Zwitserland, maakt geen item. De items maakt de trigger `bookings_abroad_and_documents` bij versturen en accepteren (`build_country_items`), met de termijn uit `days_before_start`; een ingediend item blijft staan. Verstreken leest `country_item_state`. De browser schrijft geen item en geen antwoord: `answer_country_question` en `submit_country_item` met de sessie, `remind_country_item_as` voor de service role. Om te lezen `project_abroad` (E4.3) en `job_abroad` (F4); `get_job_by_token` geeft `abroad` mee (D2). Dezelfde trigger geeft wie een klus accepteert de verzoeken van de documenten voor iedereen op het project, en trekt ze in bij annuleren. Daarvoor `project_documents`, `add_project_document_as`, `issue_signature_token_as` en `pending_signature_requests`. 0053 is versie 1 van de regels voor BE, DE, FR, AT, CH en GB (ARCHITECTUUR 3.74).
 
 ## 9. Beschikbaarheid, berichten en meldingen
@@ -4382,6 +4384,7 @@ Twee regels die uit ervaring komen: **bestanden krijgen nooit de originele besta
 | `withdraw-agreement` | HTTP | eigenaar of planner | Document op `withdrawn`, `withdrawn_at` op het document en op de open verzoeken, de links ingetrokken, een mail aan wie nog niet tekende. Via `withdraw_agreement_as` |
 | `remind-signature` | HTTP | wie om de handtekening vroeg | Hooguit een keer per dag per verzoek: een nieuwe link en de mail `sign.reminder`. De oude link blijft werken tot hij verloopt. Via `remind_signature_as` |
 | `remind-country-item` | HTTP | wie de klus beheert | Een item dat de zzp'er regelt, na het accepteren, hooguit een keer per dag: de mail `deadline.abroad` met een knop naar F4. Via `remind_country_item_as` |
+| `answer-report` | HTTP | de beheerder van Kordis, met de code | Ons antwoord op een melding over een regel of bron (T2): de melding op Beantwoord met het antwoord erbij, het logboek, en de mail `report.answered` aan de melder. Via `admin_answer_report_as` |
 | `export-dossier` | HTTP | eigenaar of planner | Volledige bundel als pdf conform Handleiding bedrijfsbezoeken. Werkt ook zonder recht op de kern |
 
 **Achtergrond**

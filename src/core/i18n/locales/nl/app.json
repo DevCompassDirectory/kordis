@@ -19,5 +19,14 @@
   "nav.group.work": "Werk",
   "meta.title": "{page} | Kordis",
   "hire.freeLeft": "Je hebt nog {count} gratis dossiers.",
-  "nav.admin": "Beheer"
+  "nav.admin": "Beheer",
+  "report.title": "Klopt dit niet meer?",
+  "report.about": "Het gaat over: {subject}, versie {version}",
+  "report.message": "Wat klopt er niet meer?",
+  "report.message.hint": "Noem waar je het las, als je dat weet. Een link helpt ons het snelst.",
+  "report.message.error": "Schrijf in een paar woorden wat er niet meer klopt.",
+  "report.note": "Een melding verandert zelf niets. Wij gaan het na bij de bron en antwoorden je per mail.",
+  "report.send": "Melding versturen",
+  "report.sent": "Je melding is binnen. We gaan het na en antwoorden je per mail.",
+  "report.limited": "Je hebt vandaag al tien meldingen gestuurd. Morgen kan het weer."
 }

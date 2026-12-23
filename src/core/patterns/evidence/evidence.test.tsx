@@ -5,6 +5,7 @@ import { renderUi } from "~/test/render";
 import { Attribution } from "./Attribution";
 import { OutcomeSummary } from "./OutcomeSummary";
 import { outcomeSentence } from "./outcomeSentence";
+import { ReportContext, type ReportSubject } from "./report";
 import { SourceNote } from "./SourceNote";
 
 const lockedBy = { state: "locked" as const, by: { name: "Pascal Vermeer" }, at: "2026-08-11T12:22:00Z" };
@@ -81,5 +82,29 @@ describe("Attribution and SourceNote", () => {
     expect(screen.queryByRole("link")).toBeNull();
     rerender(<SourceNote source={{ ...source, url: "https://example.org" }} />);
     expect(screen.getByRole("link", { name: "Bekijk de bron" })).toHaveAttribute("href", "https://example.org");
+  });
+});
+
+describe("Klopt dit niet meer? (B.6)", () => {
+  it("staat er alleen waar de app het aanbiedt: niet op de site of een linkpagina", () => {
+    renderUi(<SourceNote source={source} />);
+    expect(screen.queryByRole("button", { name: "Klopt dit niet meer?" })).toBeNull();
+  });
+
+  it("meldt de bron zoals hij er staat, of wat de pagina meegeeft", async () => {
+    const offered: ReportSubject[] = [];
+    renderUi(
+      <ReportContext.Provider value={(subject) => offered.push(subject)}>
+        <SourceNote source={source} />
+        <SourceNote source={source} report={{ kind: "country_rule", ruleId: "r1", name: "A1-verklaring", version: "1" }} />
+      </ReportContext.Provider>,
+    );
+    const buttons = screen.getAllByRole("button", { name: "Klopt dit niet meer?" });
+    buttons[0]!.click();
+    buttons[1]!.click();
+    expect(offered).toEqual([
+      { kind: "source", note: source.note, version: source.version, url: source.url },
+      { kind: "country_rule", ruleId: "r1", name: "A1-verklaring", version: "1" },
+    ]);
   });
 });

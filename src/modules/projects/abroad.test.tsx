@@ -194,6 +194,35 @@ describe("E4.3 Buitenland", () => {
     expect(calls.some((c) => c.name === "project_abroad")).toBe(true);
   });
 
+  it("Klopt dit niet meer? bij een regel: het venster noemt de regel en stuurt de regel met de pagina zonder het nummer", async () => {
+    const { user, calls } = open("/projecten/p1/buitenland", { report_content: "ok" });
+    await screen.findByText("Wat er voor Zwitserland geldt");
+    const buttons = screen.getAllByRole("button", { name: "Klopt dit niet meer?" });
+    await user.click(buttons[0]!);
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText("Het gaat over: A1-verklaring, versie 1")).toBeTruthy();
+    await user.click(within(dialog).getByRole("button", { name: "Melding versturen" }));
+    expect(within(dialog).getByText("Schrijf in een paar woorden wat er niet meer klopt.")).toBeTruthy();
+    expect(calls.some((c) => c.name === "report_content")).toBe(false);
+    await user.type(within(dialog).getByLabelText("Wat klopt er niet meer?"), "De SVB noemt nu een andere termijn.");
+    await user.click(within(dialog).getByRole("button", { name: "Melding versturen" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(calls.find((c) => c.name === "report_content")!.args).toEqual({
+      p_kind: "country_rule", p_rule: "r-a1", p_page: "/projecten/p1/buitenland", p_message: "De SVB noemt nu een andere termijn.",
+    });
+    expect(await screen.findByText("Je melding is binnen. We gaan het na en antwoorden je per mail.")).toBeTruthy();
+  });
+
+  it("Klopt dit niet meer? na tien meldingen op een dag: het venster zegt het en blijft open", async () => {
+    const { user } = open("/projecten/p1/buitenland", { report_content: "rate_limited" });
+    await screen.findByText("Wat er voor Zwitserland geldt");
+    await user.click(screen.getAllByRole("button", { name: "Klopt dit niet meer?" })[0]!);
+    const dialog = await screen.findByRole("dialog");
+    await user.type(within(dialog).getByLabelText("Wat klopt er niet meer?"), "Iets");
+    await user.click(within(dialog).getByRole("button", { name: "Melding versturen" }));
+    expect(await within(dialog).findByText("Je hebt vandaag al tien meldingen gestuurd. Morgen kan het weer.")).toBeTruthy();
+  });
+
   it("zonder werk in het buitenland: geen tab en een lege staat", async () => {
     open("/projecten/p1/buitenland", { project_abroad: { active: false, countries: [], people: [] } });
     expect(await screen.findByText("Niemand werkt in het buitenland")).toBeTruthy();
