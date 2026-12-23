@@ -1,5 +1,6 @@
-// Jij: afronden on the tab Mensen (E4.1, E9 2): the dossier of this job opens, started when there is none.
-// When a role still has open questions, to that role first (E11), with the reason.
+// Jij: afronden and Jij: vastleggen on the tab Mensen (E4.1, E9 2, E8 2): the dossier of this job opens, started
+// when there is none, on E9 to complete or on E8 to look and lock. When a role still has open questions, to
+// that role first (E11), with the reason.
 import { useCallback } from "react";
 import { useNavigate } from "react-router";
 import "~/core/i18n/dossiers";
@@ -13,10 +14,10 @@ export function useOpenDossier() {
   const toast = useToast();
   const navigate = useNavigate();
   return useCallback(
-    async (bookingId: string) => {
+    async (bookingId: string, page: "complete" | "dossier" = "complete") => {
       const result = await openDossier(bookingId);
       if (result.code === "ok") {
-        void navigate(href("dossierComplete", { id: result.dossierId }));
+        void navigate(href(page === "complete" ? "dossierComplete" : "dossier", { id: result.dossierId }));
       } else if (result.code === "role_open") {
         toast.problem(text("complete.blocked.role", { role: result.roleName, count: result.count }));
         void navigate(href("projectRole", { id: result.projectId, roleId: result.roleId }));

@@ -109,7 +109,11 @@ function CompletedNotice({ data }: { data: People }) {
     <InlineNotice
       title={text("complete.done")}
       action={
-        next ? (
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" size="sm" onClick={() => void openComplete(finished, "dossier")}>
+            {text("status.step.action.you_lock")}
+          </Button>
+          {next && (
           <Button
             variant="secondary"
             size="sm"
@@ -121,7 +125,8 @@ function CompletedNotice({ data }: { data: People }) {
           >
             {text("complete.next", { name: next.personName })}
           </Button>
-        ) : undefined
+          )}
+        </div>
       }
     />
   );

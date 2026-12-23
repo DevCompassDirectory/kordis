@@ -1,6 +1,6 @@
 // The reference data of the dossier comes from KORDIS-DOSSIER, word for word (BOUWPLAN 2.1, ARCHITECTUUR 3.61).
 //
-//   node scripts/seed-dossier.mjs write   writes the two migrations from the document
+//   node scripts/seed-dossier.mjs write   writes the three migrations from the document and docs/sjablonen
 //   node scripts/seed-dossier.mjs check   fails when a migration differs from what the document gives
 //
 // From DOSSIER: the nine viewpoints (3.2), the thirteen questions with their three answers and directions
@@ -14,6 +14,25 @@ const dossierFile = join(root, "docs", "KORDIS-DOSSIER.md");
 const certificatesFile = join(root, "supabase", "migrations", "0029_certificate_types.sql");
 export const checklistFile = join(root, "supabase", "migrations", "0036_checklist_2027_1.sql");
 export const rolesFile = join(root, "supabase", "migrations", "0037_example_roles.sql");
+export const templatesFile = join(root, "supabase", "migrations", "0049_agreement_templates.sql");
+const templatesDir = join(root, "docs", "sjablonen");
+
+// The two documents (DOSSIER 10.1) and the viewpoint of each clause (DOSSIER 10.7). The keys are code.
+const templates = [
+  { key: "standing_agreement", file: "vaste-afspraak.md", name: "Vaste afspraak" },
+  { key: "assignment_confirmation", file: "opdrachtbevestiging.md", name: "Opdrachtbevestiging" },
+];
+const clauseViewpoints = {
+  result: "nature_duration",
+  instructions: "work_and_hours",
+  distinct_work: "embedding",
+  replacement: "personal_performance",
+  negotiated: "agreement_formation",
+  own_invoice: "pay_method",
+  rate_build_up: "pay_level",
+  risk: "commercial_risk",
+  entrepreneur: "entrepreneurship",
+};
 
 // The version and its source (DOSSIER 2): the main source of the checklist, last checked on 10-12-2026.
 const version = {
@@ -201,6 +220,39 @@ export function rolesSql({ roles }) {
   return out.join("\n");
 }
 
+/** The nine clauses of DOSSIER 10.7, word for word, each with its viewpoint. */
+export function readClauses(text = readFileSync(dossierFile, "utf8")) {
+  const lines = section(text.split("\n"), "### 10.7 De voorwaardelijke clausules");
+  const found = rows(lines).map(([key, , quoted]) => {
+    const clean = key.replace(/`/g, "");
+    if (!clauseViewpoints[clean]) fail(`clause ${clean} in 10.7 has no viewpoint`);
+    return { key: clean, viewpoint_key: clauseViewpoints[clean], text: { nl: unquote(quoted) } };
+  });
+  if (found.length !== 9) fail(`10.7 holds ${found.length} clauses, not 9`);
+  return found;
+}
+
+export function templatesSql(clauses) {
+  const out = [
+    `-- 2.10 The two templates of version ${version.version} (DOSSIER 10, ARCHITECTUUR 3.71). Made by scripts/seed-dossier.mjs`,
+    "-- from docs/sjablonen and the clauses of KORDIS-DOSSIER 10.7: change those and run",
+    "-- `node scripts/seed-dossier.mjs write`, never this file. The texts are a concept: the jurist reads them first.",
+    "-- A version is never changed afterwards: a new version is a new row.",
+    "",
+  ];
+  for (const template of templates) {
+    const body = readFileSync(join(templatesDir, template.file), "utf8").replace(/^<!--[\s\S]*?-->\n+/, "");
+    const own = template.key === "assignment_confirmation" ? clauses : [];
+    out.push(
+      "insert into agreement_templates (key, version, name, body_md, clauses, is_current, source_note)",
+      `values (${sql(template.key)}, ${sql(version.version)}, ${nl(template.name)}, ${sql(body)},`,
+      `        ${sql(JSON.stringify(own))}, true, ${sql("Concept, KORDIS-DOSSIER 10")});`,
+      "",
+    );
+  }
+  return out.join("\n");
+}
+
 const isMain = process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href;
 if (isMain) {
   const mode = process.argv[2];
@@ -208,10 +260,11 @@ if (isMain) {
   const wanted = [
     [checklistFile, checklistSql(data)],
     [rolesFile, rolesSql(data)],
+    [templatesFile, templatesSql(readClauses())],
   ];
   if (mode === "write") {
     for (const [file, content] of wanted) writeFileSync(file, content);
-    console.log(`seed-dossier: ${data.questions.length} questions, ${data.hints.length} examples and ${data.roles.length} example roles written.`);
+    console.log(`seed-dossier: ${data.questions.length} questions, ${data.hints.length} examples and ${data.roles.length} example roles written, and the two templates with nine clauses.`);
   } else if (mode === "check") {
     const differ = wanted.filter(([file, content]) => {
       try {
@@ -224,7 +277,7 @@ if (isMain) {
       console.error(`seed-dossier: differs from KORDIS-DOSSIER: ${differ.map(([file]) => file.replace(`${root}/`, "")).join(", ")}`);
       process.exit(1);
     }
-    console.log(`seed-dossier: ${data.questions.length} questions, ${data.hints.length} examples and ${data.roles.length} example roles match KORDIS-DOSSIER.`);
+    console.log(`seed-dossier: ${data.questions.length} questions, ${data.hints.length} examples and ${data.roles.length} example roles and the templates match KORDIS-DOSSIER.`);
   } else {
     console.error("Use: node scripts/seed-dossier.mjs write | check");
     process.exit(2);

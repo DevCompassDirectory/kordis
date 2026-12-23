@@ -1,0 +1,217 @@
+// E8 Dossierdetail (step 2.10, ARCHITECTUUR 3.71), inside the shell of the app, with a pretend Supabase and
+// pretend functions. That the zzp'er cannot read a draft and who may decide is checked in the database
+// (N139 to N143); here what each viewer sees and does.
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { createMemoryRouter, RouterProvider } from "react-router";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import AppLayout from "~/app/AppLayout";
+import { resetSessionForTest } from "~/core/auth/session";
+import { setSupabaseForTest } from "~/core/data/supabase";
+import { waysOut } from "~/modules/dossiers/dossier";
+import DossierPage from "~/modules/dossiers/pages/DossierPage";
+import { fakeSupabase, membership } from "~/test/fakeSupabase";
+
+const answer = (number: number, extra: Record<string, unknown> = {}) => ({
+  number,
+  question: `Vraag ${number}`,
+  answer: `Antwoord ${number}`,
+  note: null,
+  source: "role",
+  roleName: "Rigger",
+  roleValues: [],
+  ...extra,
+});
+
+function dossier(extra: Record<string, unknown> = {}) {
+  return {
+    id: "d1",
+    state: "draft",
+    viewer: "manager",
+    bookingId: "b1",
+    bookingState: "accepted",
+    projectId: "p1",
+    projectName: "Festival Noord",
+    personName: "Sven de Vries",
+    orgName: "Podium Noord",
+    startsOn: "2099-06-11",
+    endsOn: "2099-06-13",
+    isChain: false,
+    roles: ["Rigger"],
+    outcome: "attention",
+    confirmedBy: "Petra",
+    confirmedAt: "2099-06-01T10:00:00Z",
+    lockedBy: null,
+    lockedAt: null,
+    withdrawnBy: null,
+    withdrawnAt: null,
+    withdrawnReason: null,
+    newDossierId: null,
+    proceeded: false,
+    source: { version: "2027.1", note: "Belastingdienst, webmodule", url: null, lastCheckedAt: "2026-12-01" },
+    terms: { values: null, agreementName: null, agreementFrom: null, agreementSignedAt: null },
+    decisions: [],
+    viewpoints: [
+      { key: "nature_duration", name: "Aard en duur", direction: "independent", note: null, includeClause: false, clause: null, questions: [answer(1)] },
+      {
+        key: "entrepreneurship",
+        name: "Ondernemerschap",
+        direction: "employment",
+        note: null,
+        includeClause: false,
+        clause: "De opdrachtnemer werkt voor [wie].",
+        questions: [answer(12, { source: "person", roleName: null })],
+      },
+    ],
+    ...extra,
+  };
+}
+
+function functions(answerFor: (name: string, body: Record<string, unknown>) => unknown) {
+  const calls: Array<{ name: string; body: Record<string, unknown> }> = [];
+  vi.stubEnv("VITE_SUPABASE_URL", "https://proef.supabase.co");
+  vi.stubEnv("VITE_SUPABASE_PUBLISHABLE_KEY", "sb_publishable_proef");
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string, init: RequestInit) => {
+      const name = url.split("/").pop()!;
+      const body = JSON.parse(String(init.body)) as Record<string, unknown>;
+      calls.push({ name, body });
+      return new Response(JSON.stringify(answerFor(name, body)));
+    }),
+  );
+  return calls;
+}
+
+function open(rpc: Record<string, unknown>) {
+  const fake = fakeSupabase({
+    user: { id: "u1", email: "petra@podium.nl" },
+    tables: {
+      org_members: [membership("a", "Podium Noord", "company", "planner")],
+      organizations: [{ id: "a", free_dossiers_used: 0 }],
+      org_entitlements: [{ org_id: "a", module_key: "core", is_active: true, source: "pilot", valid_until: "2099-12-31" }],
+    },
+    rpc: { admin_step: "none", ...rpc },
+  });
+  const router = createMemoryRouter(
+    [
+      {
+        Component: AppLayout,
+        children: [
+          { path: "/dossiers/:id", Component: DossierPage },
+          { path: "/projecten/:id/mensen", Component: () => <p>mensen</p> },
+        ],
+      },
+    ],
+    { initialEntries: ["/dossiers/d1"] },
+  );
+  render(<RouterProvider router={router} />);
+  return { ...fake, router, user: userEvent.setup() };
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+  resetSessionForTest();
+  setSupabaseForTest(undefined);
+  document.body.innerHTML = "";
+  localStorage.clear();
+  sessionStorage.clear();
+});
+
+describe("E8 Dossierdetail", () => {
+  it("rechtstreeks contracteren alleen in een keten", () => {
+    expect(waysOut(false)).not.toContain("contract_directly");
+    expect(waysOut(true)).toContain("contract_directly");
+  });
+
+  it("nog niet afgerond: zegt wat er nodig is en verwijst naar afronden", async () => {
+    open({ dossier_view: dossier({ outcome: null, viewpoints: [] }) });
+    expect(await screen.findByText("Dit dossier is nog niet afgerond.")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Naar afronden" }).getAttribute("href")).toBe("/dossiers/d1/afronden");
+  });
+
+  it("aandachtspunten: herkomst van elk antwoord, en opnemen pas zonder haken", async () => {
+    const { user, calls } = open({ dossier_view: dossier(), set_viewpoint_note: "ok" });
+    expect(await screen.findByText("Wat aandacht vraagt")).toBeTruthy();
+    expect(screen.getByText("Overgenomen van de rol Rigger")).toBeTruthy();
+    expect(screen.getByText("Per persoon beantwoord")).toBeTruthy();
+    expect(screen.queryByLabelText("Opnemen in de opdrachtbevestiging")).toBeNull();
+    const clause = screen.getByLabelText("Voorgestelde afspraak voor de opdrachtbevestiging");
+    await user.clear(clause);
+    await user.type(clause, "De opdrachtnemer werkt ook voor anderen.");
+    await user.click(screen.getByLabelText("Opnemen in de opdrachtbevestiging"));
+    await user.type(screen.getByLabelText("Toelichting bij dit gezichtspunt"), "Hij heeft drie klanten");
+    await user.click(screen.getByRole("button", { name: "Opslaan" }));
+    await waitFor(() =>
+      expect(calls.find((c) => c.name === "set_viewpoint_note")?.args).toEqual({
+        p_dossier: "d1",
+        p_viewpoint: "entrepreneurship",
+        p_note: "Hij heeft drie klanten",
+        p_include: true,
+        p_clause: "De opdrachtnemer werkt ook voor anderen.",
+      }),
+    );
+  });
+
+  it("twijfel: een besluit kan pas met een motivering", async () => {
+    const { user, calls } = open({ dossier_view: dossier({ outcome: "doubt" }), record_dossier_decision: "ok" });
+    expect(await screen.findByText("Er is eerst een besluit nodig")).toBeTruthy();
+    await user.click(screen.getByRole("radio", { name: /^Toch doorgaan/ }));
+    await user.click(screen.getByRole("button", { name: "Besluit vastleggen" }));
+    expect(await screen.findByText("Schrijf een motivering. Zonder kan het besluit niet worden vastgelegd.")).toBeTruthy();
+    expect(calls.some((c) => c.name === "record_dossier_decision")).toBe(false);
+    await user.type(screen.getByLabelText("Motivering"), "Hij levert het resultaat zelf op");
+    await user.click(screen.getByRole("button", { name: "Besluit vastleggen" }));
+    await waitFor(() =>
+      expect(calls.find((c) => c.name === "record_dossier_decision")?.args).toEqual({ p_dossier: "d1", p_decision: "proceed", p_rationale: "Hij levert het resultaat zelf op" }),
+    );
+  });
+
+  it("afzien legt het besluit vast en annuleert de klus met de motivering als reden", async () => {
+    const fns = functions(() => ({ ok: true, data: { bookingId: "b1" } }));
+    const { user, router } = open({ dossier_view: dossier({ outcome: "doubt" }), record_dossier_decision: "ok" });
+    await user.click(await screen.findByRole("radio", { name: /^Afzien/ }));
+    await user.type(screen.getByLabelText("Motivering"), "Te veel in dienst");
+    await user.click(screen.getByRole("button", { name: "Besluit vastleggen" }));
+    await waitFor(() => expect(fns.at(-1)).toEqual({ name: "cancel-booking", body: { bookingId: "b1", reason: "Te veel in dienst" } }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/projecten/p1/mensen"));
+  });
+
+  it("de projectleider ziet alles, maar beslist en trekt niet in", async () => {
+    open({ dossier_view: dossier({ outcome: "doubt", viewer: "project_lead" }) });
+    expect(await screen.findByText("Vastleggen kan pas na een besluit.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Besluit vastleggen" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Dossier intrekken" })).toBeNull();
+    expect(screen.getAllByText("Vastleggen, intrekken en exporteren doet een planner of de eigenaar.").length).toBeGreaterThan(0);
+  });
+
+  it("de zzp'er leest het vastgelegde dossier zonder knoppen", async () => {
+    open({ dossier_view: dossier({ viewer: "worker", state: "locked", lockedBy: "Petra", lockedAt: "2099-06-02T10:00:00Z" }) });
+    expect(await screen.findByText("Je leest hier hetzelfde als Podium Noord.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Opslaan" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Dossier intrekken" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Antwoorden aanpassen" })).toBeNull();
+  });
+
+  it("intrekken vraagt een reden en roept withdraw-dossier aan", async () => {
+    const fns = functions(() => ({ ok: true, data: { dossierId: "d1", bookingId: "b1", projectId: "p1" } }));
+    const { user } = open({ dossier_view: dossier() });
+    await user.click(await screen.findByRole("button", { name: "Dossier intrekken" }));
+    await screen.findByRole("dialog");
+    await user.click(screen.getAllByRole("button", { name: "Dossier intrekken" }).at(-1)!);
+    expect(await screen.findByText("Schrijf een reden. Zonder kan het dossier niet worden ingetrokken.")).toBeTruthy();
+    await user.type(screen.getByLabelText("Reden"), "De werkwijze is aangepast");
+    await user.click(screen.getAllByRole("button", { name: "Dossier intrekken" }).at(-1)!);
+    await waitFor(() => expect(fns.at(-1)).toEqual({ name: "withdraw-dossier", body: { dossierId: "d1", reason: "De werkwijze is aangepast" } }));
+  });
+
+  it("ingetrokken: de reden, door wie, en naar het nieuwe dossier", async () => {
+    open({
+      dossier_view: dossier({ state: "withdrawn", withdrawnBy: "Petra", withdrawnAt: "2099-06-03T10:00:00Z", withdrawnReason: "Aangepast", newDossierId: "d2" }),
+    });
+    expect(await screen.findByText(/Ingetrokken door Petra op .*Reden: Aangepast/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Naar het nieuwe dossier" }).getAttribute("href")).toBe("/dossiers/d2");
+    expect(screen.queryByRole("button", { name: "Dossier intrekken" })).toBeNull();
+  });
+});

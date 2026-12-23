@@ -1646,6 +1646,59 @@ export type Database = {
           },
         ]
       }
+      dossier_viewpoint_notes: {
+        Row: {
+          clause_text: string | null
+          dossier_id: string
+          include_clause: boolean
+          note: string | null
+          updated_at: string
+          updated_by: string
+          viewpoint_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          clause_text?: string | null
+          dossier_id: string
+          include_clause?: boolean
+          note?: string | null
+          updated_at?: string
+          updated_by: string
+          viewpoint_key: string
+        }
+        Update: {
+          clause_text?: string | null
+          dossier_id?: string
+          include_clause?: boolean
+          note?: string | null
+          updated_at?: string
+          updated_by?: string
+          viewpoint_key?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dossier_viewpoint_notes_dossier_id_fkey"
+            columns: ["dossier_id"]
+            isOneToOne: false
+            referencedRelation: "dossiers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dossier_viewpoint_notes_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dossier_viewpoint_notes_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       dossiers: {
         Row: {
           answers_confirmed_at: string | null
@@ -1664,6 +1717,7 @@ export type Database = {
           state: Database["public"]["Enums"]["dossier_state"]
           updated_at: string
           withdrawn_at: string | null
+          withdrawn_by: string | null
           withdrawn_reason: string | null
         }
         ComputedFields: never
@@ -1684,6 +1738,7 @@ export type Database = {
           state?: Database["public"]["Enums"]["dossier_state"]
           updated_at?: string
           withdrawn_at?: string | null
+          withdrawn_by?: string | null
           withdrawn_reason?: string | null
         }
         Update: {
@@ -1703,6 +1758,7 @@ export type Database = {
           state?: Database["public"]["Enums"]["dossier_state"]
           updated_at?: string
           withdrawn_at?: string | null
+          withdrawn_by?: string | null
           withdrawn_reason?: string | null
         }
         Relationships: [
@@ -1744,6 +1800,20 @@ export type Database = {
           {
             foreignKeyName: "dossiers_locked_by_fkey"
             columns: ["locked_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dossiers_withdrawn_by_fkey"
+            columns: ["withdrawn_by"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dossiers_withdrawn_by_fkey"
+            columns: ["withdrawn_by"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -4649,6 +4719,10 @@ export type Database = {
         Returns: string
       }
       current_profile_id: { Args: Record<PropertyKey, never>; Returns: string }
+      decides_booking_as: {
+        Args: { p_actor: string; p_booking: string }
+        Returns: boolean
+      }
       decline_connection: {
         Args: { p_connection?: string; p_token_hash?: string; p_user?: string }
         Returns: Json
@@ -4675,6 +4749,7 @@ export type Database = {
       deletion_blockers: { Args: Record<PropertyKey, never>; Returns: string[] }
       disable_hiring: { Args: { p_org: string }; Returns: string }
       dossier_completion: { Args: { p_dossier: string }; Returns: Json }
+      dossier_view: { Args: { p_dossier: string }; Returns: Json }
       enable_hiring: { Args: { target_org: string }; Returns: undefined }
       end_connection: {
         Args: { target_connection: string }
@@ -4764,6 +4839,10 @@ export type Database = {
       intake_summary_for: {
         Args: { p_day: string; p_profile: string }
         Returns: Json
+      }
+      intake_supports_entrepreneur: {
+        Args: { p_day: string; p_profile: string }
+        Returns: boolean
       }
       intro_terms: { Args: { p_token_hash: string }; Returns: Json }
       intro_token: {
@@ -5098,6 +5177,10 @@ export type Database = {
         }
         Returns: Record<string, unknown>
       }
+      proposed_clause: {
+        Args: { p_dossier: string; p_viewpoint: string }
+        Returns: string
+      }
       purge_expired: { Args: Record<PropertyKey, never>; Returns: Json }
       rate_limit_hit: {
         Args: {
@@ -5107,6 +5190,10 @@ export type Database = {
           p_window: string
         }
         Returns: boolean
+      }
+      record_dossier_decision: {
+        Args: { p_decision: string; p_dossier: string; p_rationale: string }
+        Returns: string
       }
       register_account: {
         Args: {
@@ -5299,6 +5386,16 @@ export type Database = {
         Args: { p_leads: string[]; p_project: string }
         Returns: undefined
       }
+      set_viewpoint_note: {
+        Args: {
+          p_clause: string
+          p_dossier: string
+          p_include: boolean
+          p_note: string
+          p_viewpoint: string
+        }
+        Returns: string
+      }
       setting_int: { Args: { setting_key: string }; Returns: number }
       shared_certificates: { Args: { p_connection: string }; Returns: Json }
       signature_request_status: {
@@ -5385,6 +5482,10 @@ export type Database = {
         }[]
       }
       use_free_dossier: { Args: { target_org: string }; Returns: undefined }
+      withdraw_dossier_as: {
+        Args: { p_actor: string; p_dossier: string; p_reason: string }
+        Returns: Record<string, unknown>
+      }
       work_role_certificates_json: { Args: { p_role: string }; Returns: Json }
       work_roles_overview: {
         Args: { p_org: string }

@@ -2253,6 +2253,101 @@ select test.ok('N138 een rol die daarna verandert: het dossier zegt het, en neem
   and (select source = 'chosen' and confirmed_at is not null from dossier_answers where dossier_id = test.id('d29') and question_id = test.q(2))
   and (select source = 'person' from dossier_answers where dossier_id = test.id('d29') and question_id = test.q(12))
   and not exists (select 1 from dossier_answers where dossier_id = test.id('d29') and question_id = test.q(4)));
+-- 2.10: Het dossier. The zzp'er reads it only after locking; notes and clauses at Aandachtspunten, a decision
+-- at Twijfel, and withdrawing with a reason.
+select test.as('P');
+select set_dossier_answer(test.id('d29'), test.q(n), 'a', 'Zo werkt het hier') from generate_series(1, 11) n;
+select set_dossier_answer(test.id('d29'), test.q(12), 'c'), set_dossier_answer(test.id('d29'), test.q(13), 'a');
+select code from evaluate_dossier_as(test.id('P'), test.id('d29'));
+create temp table n139 as select dossier_view(test.id('d29')) planner;
+select test.as('Z1');
+alter table n139 add column worker jsonb, add column worker_rows bigint, add column worker_answers bigint;
+update n139 set worker = dossier_view(test.id('d29'));
+set role authenticated;
+create temp table n139z as select
+  (select count(*) from dossiers where id = test.id('d29')) dossiers,
+  (select count(*) from dossier_answers where dossier_id = test.id('d29')) answers;
+reset role;
+update n139 set worker_rows = (select dossiers from n139z), worker_answers = (select answers from n139z);
+select test.ok('N139 de zzp''er ziet een concept niet: geen dossier, geen antwoorden, geen pagina',
+  (select worker is null and worker_rows = 0 and worker_answers = 0
+          and planner ->> 'viewer' = 'manager' and planner ->> 'outcome' = 'attention'
+          and jsonb_array_length(planner -> 'viewpoints') = 9
+          and planner::text not like '%score%' from n139)
+  and proposed_clause(test.id('d29'), 'nature_duration') ~ 'uiterlijk op \d\d-\d\d-\d{4}\. Verlenging'
+  and proposed_clause(test.id('d29'), 'nature_duration') like '%[resultaat]%'
+  and (proposed_clause(test.id('d29'), 'entrepreneurship') is null) = not intake_supports_entrepreneur(test.id('Z1'), current_date));
+
+select test.as('P');
+create temp table n140 as select
+  set_viewpoint_note(test.id('d29'), 'entrepreneurship', 'Hij werkt nu vooral voor ons', true, 'De opdrachtnemer werkt voor [wie]') brackets,
+  set_viewpoint_note(test.id('d29'), 'nature_duration', 'x', false, null) not_attention;
+alter table n140 add column saved text, add column stranger text, add column viewed jsonb;
+update n140 set saved = set_viewpoint_note(test.id('d29'), 'entrepreneurship', 'Hij werkt nu vooral voor ons', true, 'De opdrachtnemer werkt ook voor anderen.');
+update n140 set viewed = (select v from jsonb_array_elements(dossier_view(test.id('d29')) -> 'viewpoints') v where v ->> 'key' = 'entrepreneurship');
+select test.as('Z1');
+update n140 set stranger = set_viewpoint_note(test.id('d29'), 'entrepreneurship', 'x', false, null);
+alter table n140 add column direct boolean;
+select test.as('P');
+set role authenticated;
+create temp table n140d as select test.throws($$insert into dossier_viewpoint_notes (dossier_id, viewpoint_key, updated_by) values (test.id('d29'), 'pay_level', test.id('P'))$$) direct;
+reset role;
+update n140 set direct = (select direct from n140d);
+select test.ok('N140 bij Aandachtspunten: een toelichting en een afspraak, alleen opnemen zonder haken, alleen bij een gezichtspunt dat aandacht vraagt',
+  (select brackets = 'clause_incomplete' and not_attention = 'conflict' and saved = 'ok' and stranger = 'not_found'
+          and viewed ->> 'note' = 'Hij werkt nu vooral voor ons' and (viewed ->> 'includeClause')::boolean
+          and viewed ->> 'direction' = 'employment' and direct from n140));
+
+select test.as('P');
+select set_dossier_answer(test.id('d29'), test.q(1), 'c', 'Hier anders'), set_dossier_answer(test.id('d29'), test.q(2), 'c', 'Hier anders');
+select code from evaluate_dossier_as(test.id('P'), test.id('d29'));
+create temp table n141 as select
+  (select outcome::text from dossiers where id = test.id('d29')) outcome,
+  record_dossier_decision(test.id('d29'), 'proceed', '  ') no_rationale,
+  record_dossier_decision(test.id('d29'), 'contract_directly', 'Via de keten') not_chain,
+  record_dossier_decision(test.id('d29'), 'nothing', 'x') unknown;
+alter table n141 add column proceeded text, add column stranger text, add column view jsonb;
+update n141 set proceeded = record_dossier_decision(test.id('d29'), 'proceed', 'Besproken met de projectleider: hij levert het resultaat zelf op');
+update n141 set view = dossier_view(test.id('d29'));
+select test.as('Z1');
+update n141 set stranger = record_dossier_decision(test.id('d29'), 'proceed', 'x');
+select test.ok('N141 bij Twijfel: een besluit van eigenaar of planner, altijd met een motivering; Kordis kiest niets',
+  (select outcome = 'doubt' and no_rationale = 'rationale_required' and not_chain = 'invalid_input' and unknown = 'invalid_input'
+          and proceeded = 'ok' and stranger = 'not_found' and (view ->> 'proceeded')::boolean
+          and jsonb_array_length(view -> 'decisions') = 1 and view -> 'decisions' -> 0 ->> 'by' <> '' from n141));
+
+select test.svc($$update dossiers set state = 'locked', locked_at = now(), locked_by = test.id('P'), snapshot = '{}', snapshot_hash = 'x' where id = test.id('d29')$$);
+select test.as('Z1');
+create temp table n142 as select dossier_view(test.id('d29')) worker;
+set role authenticated;
+create temp table n142z as select
+  (select count(*) from dossiers where id = test.id('d29')) dossiers,
+  (select count(*) from dossier_decisions where dossier_id = test.id('d29')) decisions,
+  (select count(*) from dossier_viewpoint_notes where dossier_id = test.id('d29')) notes;
+reset role;
+select test.ok('N142 na het vastleggen leest de zzp''er hetzelfde dossier, met de besluiten',
+  (select worker ->> 'viewer' = 'worker' and worker ->> 'outcome' = 'doubt' and jsonb_array_length(worker -> 'decisions') = 1 from n142)
+  and (select dossiers = 1 and decisions = 1 and notes = 1 from n142z)
+  and test.throws($$select set_viewpoint_note(test.id('d29'), 'entrepreneurship', 'x', false, null)$$) is not null);
+
+create temp table n143 as select
+  (select code from withdraw_dossier_as(test.id('X'), test.id('d29'), 'Weg')) stranger,
+  (select code from withdraw_dossier_as(test.id('Z1'), test.id('d29'), 'Weg')) worker,
+  (select code from withdraw_dossier_as(test.id('P'), test.id('d29'), '  ')) no_reason;
+alter table n143 add column withdrawn text, add column again text, add column reopened jsonb, add column old jsonb;
+update n143 set withdrawn = (select code from withdraw_dossier_as(test.id('P'), test.id('d29'), 'De werkwijze is aangepast'));
+update n143 set again = (select code from withdraw_dossier_as(test.id('P'), test.id('d29'), 'Nog eens'));
+select test.as('P');
+update n143 set reopened = open_dossier(test.id('bk29'));
+select test.as('Z1');
+update n143 set old = dossier_view(test.id('d29'));
+select test.ok('N143 intrekken: eigenaar of planner met een reden; het oude blijft leesbaar, de zzp''er hoort het, een nieuw kan beginnen',
+  (select stranger = 'not_found' and worker = 'not_found' and no_reason = 'invalid_input' and withdrawn = 'ok' and again = 'conflict'
+          and reopened ->> 'code' = 'ok' and reopened ->> 'dossierId' <> test.id('d29')::text
+          and old ->> 'state' = 'withdrawn' and old ->> 'withdrawnReason' = 'De werkwijze is aangepast'
+          and old -> 'newDossierId' = 'null'::jsonb from n143)
+  and (select withdrawn_by = test.id('P') from dossiers where id = test.id('d29'))
+  and exists (select 1 from notifications where kind = 'dossier_withdrawn' and subject_id = test.id('d29') and profile_id = test.id('Z1')));
 select test.svc($$update org_entitlements set valid_until = current_date - 1 where org_id = test.id('A')$$);
 
 \echo

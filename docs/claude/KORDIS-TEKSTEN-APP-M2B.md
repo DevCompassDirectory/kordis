@@ -327,6 +327,39 @@ De stand `proposal_back` (TEKSTEN-APP-M2A, `status.step`) is erbij gekomen: het 
 | `dossier.worker.note` | Je leest hier hetzelfde als {orgName}. |
 | `dossier.foreign` | Dit dossier volgt de Nederlandse regels. Een van de partijen is buiten Nederland gevestigd. Ga zelf na wat er voor jullie situatie geldt. |
 
+### Bij het bouwen erbij (2.10)
+
+| Sleutel | Tekst |
+|---|---|
+| `dossier.subtitle` | {projectName}, {from} tot en met {to} |
+| `dossier.decision.adjust` | De werkwijze aanpassen |
+| `dossier.decision.adjust.body` | De afspraken of de aansturing veranderen echt. Daarna vul je de vragen opnieuw in, in een nieuw dossier. |
+| `dossier.decision.switch_to_agency` | Via een uitzendbureau |
+| `dossier.decision.switch_to_agency.body` | {name} werkt via een uitzendbureau. Dat bureau is de werkgever. |
+| `dossier.decision.switch_to_payroll` | Via payroll |
+| `dossier.decision.switch_to_payroll.body` | {name} werkt via een payrollbedrijf. Dat bedrijf is de werkgever. |
+| `dossier.decision.employ` | In dienst nemen |
+| `dossier.decision.employ.body` | Een arbeidsovereenkomst voor de duur van de klus of langer. |
+| `dossier.decision.cancelled` | Afzien |
+| `dossier.decision.cancelled.body` | Deze inhuur gaat niet door. |
+| `dossier.decision.contract_directly` | Rechtstreeks contracteren |
+| `dossier.decision.contract_directly.body` | Jullie contracteren {name} zelf, met een bemiddelingsvergoeding die voor iedereen zichtbaar is. |
+| `dossier.decision.proceed` | Toch doorgaan |
+| `dossier.decision.by` | {name} op {date} |
+| `dossier.doubt.choose` | Kies een weg |
+| `dossier.doubt.saved` | Het besluit staat in het dossier. |
+| `dossier.doubt.decided` | Er is besloten om door te gaan. Vastleggen kan. |
+| `dossier.attention.lead` | Schrijf bij elk gezichtspunt dat aandacht vraagt hoe het bij deze klus zit. |
+| `dossier.attention.clause.brackets` | Vul in wat tussen haken staat. Daarna kun je de afspraak opnemen. |
+| `dossier.attention.clause.none` | Voor dit gezichtspunt stelt Kordis geen afspraak voor. |
+| `dossier.attention.saved` | Opgeslagen. |
+| `dossier.terms.agreement` | Uit de vaste afspraak {name}, getekend op {date}. |
+| `dossier.terms.job` | Afgesproken bij deze klus. |
+| `dossier.terms.none` | Voor deze klus zijn geen afspraken vastgelegd. |
+| `dossier.decisions.empty` | Er zijn nog geen besluiten. |
+| `dossier.withdraw.reason.error` | Schrijf een reden. Zonder kan het dossier niet worden ingetrokken. |
+| `dossier.question.number` | Vraag {number} |
+
 ---
 
 ## 5. Tekenen (D3 en G2)

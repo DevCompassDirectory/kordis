@@ -19,6 +19,8 @@ export { PartyLine } from "./parties/PartyLine";
 export type { PartyLineProps } from "./parties/PartyLine";
 export { QuestionCard } from "./questions/QuestionCard";
 export type { QuestionCardProps } from "./questions/QuestionCard";
+export { AnswerOrigin } from "./questions/AnswerOrigin";
+export type { AnswerOriginProps } from "./questions/AnswerOrigin";
 export { DeadlineRow } from "./status/DeadlineRow";
 export type { DeadlineRowProps } from "./status/DeadlineRow";
 export { OutcomePill } from "./status/OutcomePill";

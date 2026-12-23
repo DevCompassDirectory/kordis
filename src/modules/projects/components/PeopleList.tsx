@@ -221,7 +221,7 @@ function PersonRow({
     }
   }
 
-  // The button leads to the page of that step; Afronden opens E9 (2.9), Vastleggen and the Dossier come with 2.10.
+  // The button leads to the page of that step; Afronden opens E9, Bekijk en leg vast and Dossier open E8.
   const hire = href("projectHire", { id: projectId });
   const actionHref =
     person.step === "draft"
@@ -229,14 +229,16 @@ function PersonRow({
       : person.step === "proposal"
         ? `${href("projectPeople", { id: projectId })}#voorstellen`
         : undefined;
-  async function complete() {
+  async function open(page: "complete" | "dossier") {
     setBusy(true);
-    await openComplete(person.id);
+    await openComplete(person.id, page);
     setBusy(false);
   }
   const onAction =
     person.step === "you_complete"
-      ? () => void complete()
+      ? () => void open("complete")
+      : person.step === "you_lock" || person.step === "complete"
+        ? () => void open("dossier")
       : remindable.includes(person.step) && !person.remindedToday
         ? () => void remind()
         : undefined;
