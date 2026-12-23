@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Route | `/start` |
-| Voor wie | eigenaar, planner en projectleider van een bedrijf, en een zzp'er die zelf inhuurt |
+| Voor wie | eigenaar, planner, projectleider en medewerker van een bedrijf. Een zzp'er die zelf inhuurt start op zijn paspoort (F1), sinds 2.17 |
 | Fase | M2. Nieuw |
 | Flows | KE-1, KE-7, KE-8, KE-16, KE-18 |
 
@@ -30,27 +30,28 @@ Na het inloggen, en uit het menu. Elke regel brengt hem naar de plek waar hij de
 | Wacht op een ander | uitnodigingen zonder antwoord, handtekeningen die uitblijven. Met hoe lang al, en de knop Herinner | E4.1 |
 | Deze week | de projecten die deze week beginnen, met hoeveel dossiers compleet zijn | E4 |
 
-3. **Voor een zzp'er die zelf inhuurt:** een regel met hoeveel gratis dossiers er nog over zijn.
+3. **Gratis dossiers:** heeft het bedrijf nog gratis dossiers, dan een regel met hoeveel er over zijn.
 
 ## 4. Wat je er kunt doen
 
 | Handeling | Wat er gebeurt |
 |---|---|
 | Een regel openen | naar de pagina van de handeling |
-| Herinner | een herinnering per mail aan de ander. Hooguit een per dag per persoon |
+| Herinner | een herinnering per mail aan de ander. Hooguit een per dag, per klus of per verzoek om te tekenen. Een projectleider kan een vaste afspraak niet herinneren |
 | Project aanmaken | naar E3 |
 
 ## 5. Standen
 
 - **Leeg, nieuw bedrijf.** Drie stappen om te beginnen: maak een project, zet er een rol in, nodig iemand uit. En een tweede ingang: nodig eerst iemand uit voor je netwerk.
 - **Leeg, alles bij.** Een regel dat er niets op hem wacht, met de projecten van deze week eronder.
-- **Projectleider.** Alleen wat bij zijn eigen projecten hoort. De groep Wacht op jou bevat geen vastleggen: daar staat dat het bij een planner ligt.
+- **Projectleider.** Alleen wat bij zijn eigen projecten hoort. De groep Wacht op jou bevat geen vastleggen: daar staat dat het bij een planner ligt. Geen vaste afspraken en geen uitvragen. Heeft hij geen eigen project, dan staat er dat er niets op hem wacht, niet de drie stappen.
+- **Medewerker.** Alleen Te tekenen, met een regel dat hier staat wat hij moet tekenen.
 - **Na opzeggen.** De lijst blijft. De knop Project aanmaken is uitgeschakeld, met de uitleg.
 - **Laden en mislukt** volgens de leeswijzer. Mislukt een groep, dan tonen de andere wel.
 
 ## 6. Gegevens
 
-Afgeleid uit `bookings`, `dossiers`, `signature_requests`, `profile_certificates`, `profile_intakes`, `foreign_items`, `terms_proposals` en `inquiries`. Een query per groep, zodat een trage groep de pagina niet ophoudt.
+Afgeleid uit `bookings`, `dossiers`, `signature_requests`, `profile_certificates`, `profile_intakes`, `booking_country_items`, `terms_proposals`, `inquiries` en `inquiry_responses`, via `start_items` (migratie 0058). Een aanroep per groep, zodat een trage groep de pagina niet ophoudt. Loopt af: certificaten, intakes en buitenland binnen dertig dagen, een uitvraag binnen drie (ARCHITECTUUR 3.79).
 
 ## 8. Wat verder belangrijk is
 

@@ -38,6 +38,23 @@ $$;
 revoke execute on function booking_signer_counts(uuid, uuid, uuid) from public, anon, authenticated;
 
 -- ------------------------------------------------------------------ the timeline
+-- The terms the company sent with the invitation are stored as a proposal too (send_booking_invite, 0043, and
+-- assign_inquiry_as, 0055, for a job born sent), inserted in the same transaction that sends the job. That is the invitation, not other terms: it is left
+-- out of the timeline, and so is its acceptance, which comes with the job's acceptance.
+create or replace function booking_opening_proposal(p_booking uuid)
+returns uuid language sql stable security definer set search_path = public as $$
+  select tp.record_id
+    from audit_log tp
+    join audit_log bk on bk.table_name = 'bookings' and bk.record_id = p_booking and bk.after ->> 'state' = 'sent'
+                     and (bk.action = 'insert'
+                          or (bk.action = 'update' and bk.before ->> 'state' is distinct from 'sent'))
+                     and bk.occurred_at = tp.occurred_at
+   where tp.table_name = 'terms_proposals' and tp.action = 'insert'
+     and tp.after ->> 'booking_id' = p_booking::text and tp.after ->> 'side' = 'hiring_org'
+   order by tp.id limit 1
+$$;
+revoke execute on function booking_opening_proposal(uuid) from public, anon, authenticated;
+
 -- Wie wat deed en wanneer (DATABASE 7.3): events from the audit log of one job, each with a kind that
 -- matches a sentence history.event.*. Never an answer, a direction or an outcome: only that something
 -- happened, by whom, and the reason when the company or the zzp'er gave one. E4.4 can use it later.
@@ -78,6 +95,7 @@ returns jsonb language sql stable security definer set search_path = public as $
     select a.occurred_at, (a.after ->> 'proposed_by')::uuid, 'terms.proposed', null, null, null
       from audit_log a
      where a.table_name = 'terms_proposals' and a.after ->> 'booking_id' = p_booking::text and a.action = 'insert'
+       and a.record_id is distinct from booking_opening_proposal(p_booking)
     union all
     select coalesce((a.after ->> 'responded_at')::timestamptz, a.occurred_at),
            coalesce((a.after ->> 'responded_by')::uuid, a.actor_id), 'terms.accepted', null, null, null
@@ -85,6 +103,7 @@ returns jsonb language sql stable security definer set search_path = public as $
      where a.table_name = 'terms_proposals' and a.after ->> 'booking_id' = p_booking::text
        and a.after ->> 'state' = 'accepted'
        and (a.action = 'insert' or (a.action = 'update' and a.before ->> 'state' is distinct from 'accepted'))
+       and a.record_id is distinct from booking_opening_proposal(p_booking)
     union all
     select a.occurred_at, a.actor_id,
            case when a.after ->> 'state' = 'locked' and a.before ->> 'state' <> 'locked' then 'dossier.locked'

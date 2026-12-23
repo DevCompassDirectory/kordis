@@ -147,6 +147,23 @@ De regels zelf, met hun bron, staan in de database en komen uit DOSSIER hoofdstu
 | `history.event.document.withdrawn` | {actor} trok {document} in |
 | `history.note` | De historie zegt dat een antwoord is gewijzigd, niet wat het antwoord was. |
 
+### Bij het bouwen erbij (2.17)
+
+| Sleutel | Tekst |
+|---|---|
+| `history.filter.everyone` | Iedereen |
+| `history.kind.project` | Project |
+| `history.kind.role` | Rollen |
+| `history.kind.booking` | Klussen |
+| `history.kind.terms` | Afspraken |
+| `history.kind.dossier` | Dossiers |
+| `history.kind.document` | Documenten |
+| `history.event.project.unarchived` | {actor} haalde het project uit het archief |
+| `history.changes` | Wat er veranderde |
+| `history.open.job` | Naar de klus |
+| `history.open.dossier` | Naar het dossier |
+| `history.someone` | Iemand |
+
 ---
 
 ## 4. De tab Keten (E4.5)
@@ -200,7 +217,8 @@ De regels zelf, met hun bron, staan in de database en komen uit DOSSIER hoofdstu
 | `start.row.lock` | Dossier van {name} vastleggen, {projectName} |
 | `start.row.lock.lead` | Dossier van {name} ligt bij een planner om vast te leggen |
 | `start.row.proposal` | {name} stelt andere afspraken voor |
-| `start.row.assign` | {count} antwoorden om toe te wijzen in {inquiryName} |
+| `start.row.assign_one` | Een antwoord om toe te wijzen in {inquiryName} |
+| `start.row.assign_other` | {count} antwoorden om toe te wijzen in {inquiryName} |
 | `start.row.sign` | {document} tekenen |
 | `start.row.certificate` | {certificate} van {name} verloopt op {date} |
 | `start.row.intake` | De intake van {name} verloopt op {date} |
@@ -209,7 +227,6 @@ De regels zelf, met hun bron, staan in de database en komen uit DOSSIER hoofdstu
 | `start.row.noAnswer` | {name} heeft nog niet geantwoord, sinds {date} |
 | `start.row.noSignature` | {name} heeft nog niet getekend, sinds {date} |
 | `start.row.project` | {projectName} begint {when}. {complete} van de {total} dossiers compleet. |
-| `start.free` | Je hebt nog {count} gratis dossiers. |
 | `start.empty.new.title` | Zo begin je |
 | `start.empty.new.1` | Maak een project. |
 | `start.empty.new.2` | Zet erin welke rollen je nodig hebt. |
@@ -217,6 +234,16 @@ De regels zelf, met hun bron, staan in de database en komen uit DOSSIER hoofdstu
 | `start.empty.new.alt` | Of begin bij je netwerk: nodig eerst iemand uit om kennis te maken. |
 | `start.empty.done` | Er wacht niets op je. |
 | `start.group.failed` | Dit deel kon niet worden geladen. |
+
+### Bij het bouwen erbij (2.17)
+
+| Sleutel | Tekst |
+|---|---|
+| `start.when.today` | vandaag |
+| `start.when.tomorrow` | morgen |
+| `start.when.days` | over {count} dagen |
+| `start.row.agreement` | {name} stelt een andere vaste afspraak voor |
+| `start.employee` | Hier staat wat jij moet tekenen. |
 
 ---
 
@@ -232,12 +259,14 @@ De regels zelf, met hun bron, staan in de database en komen uit DOSSIER hoofdstu
 | `dossiers.filter.state` | Stand |
 | `dossiers.filter.outcome` | Uitkomst |
 | `dossiers.filter.withdrawn` | Toon ook ingetrokken dossiers |
-| `dossiers.count` | {total} dossiers, {locked} vastgelegd |
+| `dossiers.count_one` | Een dossier, {locked} vastgelegd |
+| `dossiers.count_other` | {count} dossiers, {locked} vastgelegd |
 | `dossiers.row.locked` | Vastgelegd op {date} |
 | `dossiers.row.signed` | Getekend door jullie allebei |
 | `dossiers.row.waiting` | Wacht op {name} |
 | `dossiers.row.replaced` | Vervangen door een nieuw dossier |
-| `dossiers.export.title` | {count} dossiers exporteren |
+| `dossiers.export.title_one` | Een dossier exporteren |
+| `dossiers.export.title_other` | {count} dossiers exporteren |
 | `dossiers.export.body` | Je krijgt een bundel per vastgelegd dossier, in een bestand. Concepten gaan niet mee. |
 | `dossiers.export.busy` | De bundels worden gemaakt. Je krijgt een melding als het bestand klaarstaat. |
 | `dossiers.export.ready` | Je export staat klaar. |
@@ -245,6 +274,20 @@ De regels zelf, met hun bron, staan in de database en komen uit DOSSIER hoofdstu
 | `dossiers.empty.body` | Een dossier ontstaat wanneer je iemand inhuurt. |
 | `dossiers.empty.action` | Naar projecten |
 | `dossiers.ended` | Je kunt alle dossiers blijven lezen en exporteren. |
+
+### Bij het bouwen erbij (2.17)
+
+| Sleutel | Tekst |
+|---|---|
+| `dossiers.row.replaces` | Vervangt een ingetrokken dossier |
+| `dossiers.row.noOutcome` | Nog geen uitkomst |
+| `dossiers.export.count_one` | Een vastgelegd dossier gaat mee. |
+| `dossiers.export.count_other` | {count} vastgelegde dossiers gaan mee. |
+| `dossiers.export.empty` | Er staat geen vastgelegd dossier in deze selectie. |
+| `dossiers.export.tooMany` | Dit zijn er meer dan {max}. Maak de selectie kleiner, bijvoorbeeld met een periode. |
+| `dossiers.export.error.tooLarge` | Deze dossiers samen zijn te groot voor een bestand. Maak de selectie kleiner. |
+| `dossiers.export.fetch` | Export ophalen |
+| `dossiers.export.gone` | Deze export is er niet meer. Exporteer opnieuw. |
 
 ---
 
@@ -303,7 +346,7 @@ De regels zelf, met hun bron, staan in de database en komen uit DOSSIER hoofdstu
 
 1. **Wat er bij verwijderen blijft en hoe lang** is een vraag voor de jurist. De tekst zegt wat in het paginadocument staat.
 2. **Hooguit zeven dagen meekijken** komt uit het voorstel in het paginadocument en moet gelijk zijn aan de grens in de database.
-3. **De zinnen van de historie** dekken de gebeurtenissen die het paginadocument noemt. Bij het bouwen leggen we ze naast de zeventien tabellen die worden bijgehouden: er kunnen er bijkomen.
+3. **De zinnen van de historie** dekken de gebeurtenissen die het paginadocument noemt. Bij stap 2.17 zijn ze naast de negentien tabellen gelegd die worden bijgehouden. Een gebeurtenis zonder zin, zoals een projectleider erbij of een rol gewijzigd, staat nog niet in de historie (ARCHITECTUUR 3.79).
 4. **De tekst bij een document dat over gezag gaat** (`projectDocs.form.note`) gaat mee naar de jurist.
 5. **De regels per land** staan in de database. Wat hier staat, is de vorm eromheen.
 

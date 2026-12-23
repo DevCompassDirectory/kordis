@@ -67,7 +67,7 @@ describe("the navigation per kind of company (COMPONENTS 5.4)", () => {
   it("shows a part once its page exists, and every built page has a route", () => {
     // In the order of the navigation: only the parts whose page is built.
     expect(visibleNavigation(party({})).map((i) => i.route)).toEqual(buildNavigation(party({})).map((i) => i.route).filter((k) => builtPages.has(k)));
-    expect(visibleNavigation(party({})).map((i) => i.route)).toEqual(["start", "projects", "inquiries", "network", "passport", "signing", "settings"]);
+    expect(visibleNavigation(party({})).map((i) => i.route)).toEqual(["start", "projects", "inquiries", "dossiers", "network", "passport", "signing", "settings"]);
     expect(visibleNavigation(party({ kind: "sole_trader" })).map((i) => i.route)).toContain("clients");
     expect(visibleNavigation(party({ kind: "sole_trader" })).map((i) => i.route)).toContain("myInquiries");
     const routes = readFileSync(new URL("../routes.ts", import.meta.url), "utf8");

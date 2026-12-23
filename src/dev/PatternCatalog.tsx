@@ -3,6 +3,8 @@ import { type ReactNode, useState } from "react";
 import {
   Attribution,
   DeadlineRow,
+  FilterBar,
+  FilteredEmpty,
   OutcomePill,
   OutcomeSummary,
   PartyLine,
@@ -11,10 +13,12 @@ import {
   SourceNote,
   StatusChip,
   TermsSummary,
+  type FilterDef,
   type SourceRef,
   type TermsValues,
   type ViewpointDirection,
 } from "~/core/patterns";
+import { useListParams } from "~/core/routing/useListParams";
 import { personSteps } from "~/core/status/enums";
 import { Card, List } from "~/core/ui";
 
@@ -36,6 +40,31 @@ const terms: TermsValues = {
   paymentTermDays: 30,
   note: "",
 };
+
+const filters: FilterDef[] = [
+  { key: "project", kind: "select", label: "Project", options: [{ value: "p1", label: "Zomerfestival" }, { value: "p2", label: "Beurs Utrecht" }] },
+  { key: "periode", kind: "period", label: "Periode" },
+  { key: "ingetrokken", kind: "toggle", label: "Ook ingetrokken dossiers" },
+];
+
+// The stand is in the address of /_dev/ui, as on a real list.
+function FilterExample() {
+  const list = useListParams(filters);
+  return (
+    <>
+      <FilterBar
+        searchLabel="Zoek op naam"
+        search={list.search}
+        onSearch={list.setSearch}
+        filters={filters}
+        values={list.values}
+        onChange={list.set}
+        onReset={list.reset}
+      />
+      <Card>{list.active ? <FilteredEmpty onReset={list.reset} /> : <p className="m-0 text-text-muted">Kies een filter.</p>}</Card>
+    </>
+  );
+}
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -145,6 +174,10 @@ export function PatternCatalog() {
           hints={["Eigen technici doen de basisopbouw, ingehuurde riggers het werk op hoogte."]}
           source={{ ...source, url: null }}
         />
+      </Section>
+
+      <Section title="FilterBar en FilteredEmpty (smaller dan 640 pixels: gestapeld)">
+        <FilterExample />
       </Section>
 
       <Section title="TermsSummary, vol en headline">

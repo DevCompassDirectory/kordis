@@ -116,12 +116,12 @@ export async function saveNewPassword(password: string): Promise<SavePasswordRes
   }
 }
 
-/** The passport (F1) is not built yet: until it is, a sole trader starts at E1 too (ARCHITECTUUR 3.38). */
-const passportBuilt = false;
-
-/** The start of a company you work for: E1 for a company, the passport (F1) for a sole trader. */
+/**
+ * The start of a company you work for: E1 for a company, the passport (F1) for a sole trader. The same
+ * answer as startOf in the navigation of the app, which core may not import (ARCHITECTUUR 3.38).
+ */
 export function startOfParty(party: { kind: string } | null): string {
-  return party?.kind === "sole_trader" && passportBuilt ? href("passport") : href("start");
+  return party?.kind === "sole_trader" ? href("passport") : href("start");
 }
 
 /** The start of someone: E1 for a company, the passport (F1) for a sole trader (C1 2). */

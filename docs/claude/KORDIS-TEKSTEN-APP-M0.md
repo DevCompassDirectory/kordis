@@ -69,6 +69,10 @@ Tussen accolades staat wat de app invult: `{name}`, `{date}`.
 | `common.since` | sinds {date} |
 | `common.until` | tot {date} |
 | `common.period` | {from} tot en met {to} |
+| `common.filter.all` | Alle |
+| `common.filter.from` | Van |
+| `common.filter.to` | Tot en met |
+| `common.filter.search` | Zoeken |
 
 ### Werklanden (`common.country`)
 

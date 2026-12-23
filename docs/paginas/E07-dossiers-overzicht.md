@@ -41,14 +41,14 @@ Alle dossiers van het bedrijf, over alle projecten heen. Deze pagina is er voor 
 
 - **Leeg.** Nog geen dossiers. De pagina zegt dat een dossier ontstaat wanneer je iemand inhuurt, met de knop naar de projecten.
 - **Niets gevonden.** Een regel, met de knop om de filters te wissen.
-- **Een grote export.** Het maken duurt even. De pagina zegt dat het bestand klaarstaat zodra het af is, en stuurt een melding.
+- **Een grote export.** Meer dan twintig dossiers: het bestand wordt op de achtergrond gemaakt. De pagina zegt dat het klaarstaat zodra het af is; dan komen er een melding en een mail met een link terug naar deze pagina. Meer dan tweehonderd kan niet in een keer: de pagina zegt het.
 - **Na opzeggen.** De pagina werkt volledig, ook de export.
 - **Een zzp'er die zelf inhuurt.** De dossiers die hij als opdrachtgever maakte. Zijn eigen dossiers als opdrachtnemer staan bij zijn klussen.
 - **Laden en mislukt** volgens de leeswijzer.
 
 ## 6. Gegevens
 
-`dossiers` met de klus, de rollen, het project en de kaart van de persoon. Export via `export-dossier`, in `exports`.
+`dossiers` met de klus, de rollen, het project en de kaart van de persoon, via `dossier_overview` (migratie 0058). De filters staan in het adres. Export via `export-dossier`, in de bucket `exports`, met de vastgelegde dossiers van de hele selectie (ARCHITECTUUR 3.79).
 
 ## 8. Wat verder belangrijk is
 
@@ -60,7 +60,7 @@ Alle dossiers van het bedrijf, over alle projecten heen. Deze pagina is er voor 
 
 ## 9. Open punten
 
-1. **Filteren op uitkomst.** Het is handig om alle dossiers met Twijfel te vinden. Het maakt ook een lijst die bij een controle opgevraagd kan worden. Ons voorstel: het filter is er. Het bedrijf heeft de dossiers hoe dan ook.
+1. **Filteren op uitkomst.** Het is handig om alle dossiers met Twijfel te vinden. Het maakt ook een lijst die bij een controle opgevraagd kan worden. Ons voorstel: het filter is er. Het bedrijf heeft de dossiers hoe dan ook. Zo gebouwd in 2.17.
 
 ## Klaar wanneer
 

@@ -2610,7 +2610,7 @@ create index on audit_log (table_name, record_id, occurred_at desc);
 create index on audit_log (org_id, occurred_at desc);
 ```
 
-De trigger `write_audit()` staat op zeventien tabellen. In 2.1 kwam `project_role_certificates` erbij, omdat een eis die na het uitnodigen wordt toegevoegd terug te vinden moet zijn. De negen uit 1.5: `dossiers`, `dossier_answers`, `dossier_decisions`, `documents`, `signature_requests`, `bookings`, `project_leads`, `profile_certificates`, `profile_intakes`. En zeven nieuwe, omdat ze bepalen wat er in een dossier komt of wie wat leest: `booking_roles`, `project_role_answers`, `connections`, `standing_agreements`, `terms_proposals`, `inquiry_responses` en `booking_country_answers`.
+De trigger `write_audit()` staat op negentien tabellen: de zeventien hieronder, en sinds 2.2 en 2.3 ook `projects` (0038) en `project_roles` (0039). In 2.1 kwam `project_role_certificates` erbij, omdat een eis die na het uitnodigen wordt toegevoegd terug te vinden moet zijn. De negen uit 1.5: `dossiers`, `dossier_answers`, `dossier_decisions`, `documents`, `signature_requests`, `bookings`, `project_leads`, `profile_certificates`, `profile_intakes`. En zeven nieuwe, omdat ze bepalen wat er in een dossier komt of wie wat leest: `booking_roles`, `project_role_answers`, `connections`, `standing_agreements`, `terms_proposals`, `inquiry_responses` en `booking_country_answers`.
 
 ```sql
 create or replace function audit_org_id(tbl text, rec jsonb)
@@ -3435,19 +3435,21 @@ Zes dingen die dit patroon bewaakt:
 Archiveren is de enige wijziging na versturen die geen edge function nodig heeft:
 
 ```sql
-create or replace function archive_booking(target_booking uuid)
-returns void language plpgsql security definer set search_path = public as $$
+create function archive_booking(target_booking uuid)
+returns text language plpgsql security definer set search_path = public as $$
+declare
+  b bookings;
 begin
-  if not manages_booking(target_booking) then
-    raise exception 'Not allowed to archive this booking';
-  end if;
-  update bookings
-     set archived_at = now()
-   where id = target_booking
-     and archived_at is null
-     and (state in ('declined', 'cancelled') or ends_on < current_date);
+  select * into b from bookings where id = target_booking for update;
+  if b.id is null then return 'not_found'; end if;
+  if not manages_booking(b.id) then return 'not_allowed'; end if;
+  if not (b.state in ('declined', 'cancelled') or b.ends_on < current_date) then return 'not_archivable'; end if;
+  update bookings set archived_at = now() where id = b.id and archived_at is null;
+  return 'ok';
 end $$;
 ```
+
+Sinds stap 2.17 (migratie 0058) geeft archiveren een antwoord in plaats van een fout. Er is geen knop voor een losse klus: een project archiveren (`set_project_archived`) archiveert zijn eigen klussen op hetzelfde moment, en terugzetten haalt precies die weer terug. Een klus van een hoofdopdrachtnemer in een keten blijft zoals hij is (ARCHITECTUUR 3.79).
 
 ### 10.3 Het werk-paspoort
 
@@ -3611,6 +3613,8 @@ create policy audit_select on audit_log
 Een handtekening lees je wanneer je het verzoek mag lezen, en het verzoek wanneer je het document mag lezen of zelf de ondertekenaar bent (10.7). Een collega zonder rol in dat project leest dus geen bewijsblad met naam, e-mailadres en IP-adres.
 
 De audit leest alleen eigenaar en planner van de eigen organisatie. Rijen zonder organisatie, zoals wijzigingen in iemands eigen paspoort, leest geen enkele client; die gebruikt alleen `export-dossier`.
+
+**De lijsten van stap 2.17 (migratie 0058).** `start_items(org, groep)` voor het Startpunt, `dossier_overview(org, filters)` voor Dossiers en `project_history(project, cursor, filters)` voor de historie. Alle drie `security definer` met eigen controles, en alleen voor klussen waar het bedrijf inhuurt. De historie leest het logboek voor eigenaar en planner, maar geeft alleen velden uit een vaste lijst: nooit `before` of `after` zoals ze bewaard zijn. `booking_opening_proposal` (0057) laat de afspraken weg die met de uitnodiging meegaan. `export_allowed_as` en `export_ready_as` zijn alleen voor `export-dossier` (ARCHITECTUUR 3.79).
 
 **De tijdlijn van een klus (stap 2.16, migratie 0057).** `booking_timeline(booking)` maakt uit `audit_log` en `signatures` de gebeurtenissen van een klus: versturen, accepteren, afslaan en annuleren, voorstellen en aannemen van afspraken, afronden, vastleggen, intrekken, een besluit, een gewijzigd antwoord, een document erbij of ingetrokken, en een handtekening. Met wie en wanneer, nooit de inhoud: geen antwoord, geen richting en geen uitkomst. Alleen de gebeurtenissen van een dossier. `booking_document_ids` zegt welke documenten bij een dossier van een klus horen: van de opdrachtbevestigingen alleen die van dit dossier, en van een document van het project alleen een van het bedrijf dat inhuurt. `booking_signer_counts` houdt op een document van het project alleen de handtekening van deze persoon. Beide alleen voor de functies van de database; `dossier_bundle_as` gebruikt ze (ARCHITECTUUR 3.78).
 

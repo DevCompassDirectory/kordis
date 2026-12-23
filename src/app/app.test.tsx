@@ -71,7 +71,8 @@ describe("the rail", () => {
     const nav = await screen.findByRole("navigation", { name: "Menu" });
     expect(within(nav).getByRole("link", { name: "Startpunt" }).getAttribute("aria-current")).toBe("page");
     expect(within(nav).getByRole("link", { name: "Projecten" }).getAttribute("href")).toBe("/projecten");
-    expect(within(nav).queryByRole("link", { name: "Dossiers" })).toBeNull();
+    expect(within(nav).getByRole("link", { name: "Dossiers" }).getAttribute("href")).toBe("/dossiers");
+    expect(within(nav).queryByRole("link", { name: "Agenda" })).toBeNull();
     const switcher = document.querySelector('[data-switcher="single"]')!;
     expect(switcher.textContent).toContain("Stagelight BV");
     expect(switcher.textContent).toContain("Eigenaar");

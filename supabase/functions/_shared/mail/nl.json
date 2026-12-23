@@ -339,6 +339,11 @@
       "subject": "{orgName} heeft de uitvraag ingetrokken",
       "body": "De uitvraag vervalt. Je dagen zijn weer vrij. Klussen die al zijn toegewezen, blijven staan.",
       "button": ""
+    },
+    "export.ready": {
+      "subject": "Je export staat klaar",
+      "body": "De bundels die je vroeg, staan klaar in Kordis.",
+      "button": "Export ophalen"
     }
   },
   "shared": {

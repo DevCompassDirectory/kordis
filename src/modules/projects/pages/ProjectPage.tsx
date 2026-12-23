@@ -35,6 +35,8 @@ export default function ProjectPage() {
   const [exporting, setExporting] = useState(false);
   const party = useActiveParty();
   const canExport = party.status === "ready" && hasPermission(party.party.role, "dossier.export");
+  // Historie only for owner and planner (E4.4); a project lead has no tab.
+  const canHistory = party.status === "ready" && hasPermission(party.party.role, "project.history");
   // Buitenland only when a role works outside the Netherlands (E4.3 1). The same query as the tab.
   const abroad = useQuery({ queryKey: ["projectAbroad", id], queryFn: () => fetchProjectAbroad(id!), enabled: Boolean(id) });
   // Keten only when someone on the project brings people along (E4.5 5). The same query as the tab.
@@ -96,6 +98,7 @@ export default function ProjectPage() {
                 { key: "documents", label: text("project.tab.documents"), href: href("projectDocuments", { id: p.id }) },
                 ...(abroad.data?.active ? [{ key: "abroad", label: text("project.tab.abroad"), href: href("projectAbroad", { id: p.id }) }] : []),
                 ...(hasChain(chain.data) ? [{ key: "chain", label: text("project.tab.chain"), href: href("projectChain", { id: p.id }) }] : []),
+                ...(canHistory ? [{ key: "history", label: text("project.tab.history"), href: href("projectHistory", { id: p.id }) }] : []),
               ]}
             />
           ) : undefined

@@ -2,6 +2,7 @@
 import "./abroad";
 import "./agreement";
 import chain from "./locales/nl/chain.json";
+import history from "./locales/nl/history.json";
 import job from "./locales/nl/job.json";
 import people from "./locales/nl/people.json";
 import project from "./locales/nl/project.json";
@@ -18,3 +19,5 @@ if (!i18next.hasResourceBundle("nl", "job")) i18next.addResourceBundle("nl", "jo
 if (!i18next.hasResourceBundle("nl", "projectDocs")) i18next.addResourceBundle("nl", "projectDocs", projectDocs);
 // The tab Keten (2.15).
 if (!i18next.hasResourceBundle("nl", "chain")) i18next.addResourceBundle("nl", "chain", chain);
+// The tab Historie (2.17).
+if (!i18next.hasResourceBundle("nl", "history")) i18next.addResourceBundle("nl", "history", history);

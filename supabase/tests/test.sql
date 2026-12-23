@@ -3248,6 +3248,522 @@ select test.ok('N193 een klus uit een uitvraag: de uitnodiging en het accepteren
                        where e ->> 'kind' = 'terms.accepted' and e ->> 'actor' = person_name(test.id('P')))
      from n191));
 
+-- ------------------------------------------------------------------ 2.17 de lijsten
+-- Startpunt (E1), Dossiers (E7) and Historie (E4.4). A has its subscription again. Two projects start this
+-- week: Startweek, led by L, and Andermans, which L does not lead. The dossier of Z2 on Startweek has the
+-- outcome Twijfel: it may only show on E7.
+select test.svc($$update org_entitlements set valid_until = current_date + 200 where org_id = test.id('A')$$);
+select test.as('P');
+set role authenticated;
+select test.put('pr17', create_project(target_org => test.id('A'), project_name => 'Startweek', starts => current_date + 2,
+                                       ends => current_date + 4, leads => array[test.id('L')]));
+select test.put('pr17b', create_project(target_org => test.id('A'), project_name => 'Andermans', starts => current_date + 3,
+                                        ends => current_date + 5));
+select test.put('r17', create_project_role(test.id('pr17'), test.id('A'), 'new', null, 'Rigger', 1::smallint,
+  current_date + 2, current_date + 4, 'NL', '[{"type_key":"vca_basic"},{"type_key":"first_aid"}]'));
+select test.put('r17b', create_project_role(test.id('pr17'), test.id('A'), 'new', null, 'Stagehand', 3::smallint,
+  current_date + 2, current_date + 4, 'NL', '[]'));
+select test.put('r17c', create_project_role(test.id('pr17b'), test.id('A'), 'new', null, 'Stagehand', 2::smallint,
+  current_date + 3, current_date + 5, 'NL', '[]'));
+-- Only the reference: no row in the history. Then the name, the period and the place.
+select update_project(test.id('pr17'), 'Startweek', current_date + 2, current_date + 4, null, null, 'NL', 'REF-17');
+select update_project(test.id('pr17'), 'Startweek hal 1', current_date + 2, current_date + 5, 'Hal 1', 'Utrecht', 'NL', 'REF-17');
+reset role;
+select test.svc($$insert into profile_certificates (profile_id, type_key, valid_until) values (test.id('Z1'), 'first_aid', current_date + 10)$$);
+select test.svc($$insert into profile_intakes (profile_id, intake_version_id, answers, valid_until)
+                  values (test.id('Z2'), test.id('iv'), '{}', current_date + 10)$$);
+select test.svc($$insert into bookings (id, project_id, hiring_org_id, worker_profile_id, worker_org_id, invite_email, invite_name,
+                    connection_id, starts_on, ends_on, terms_set_id, state, invited_at, responded_at) values
+  (test.put('b17c', gen_random_uuid()), test.id('pr17'), test.id('A'), test.id('Z1'), test.id('Z1org'), null, null, test.id('cA1'),
+   current_date + 2, current_date + 3, test.id('tsA'), 'accepted', now(), now()),
+  (test.put('b17l', gen_random_uuid()), test.id('pr17'), test.id('A'), test.id('Z2'), test.id('Z2org'), null, null, test.id('c14z2'),
+   current_date + 2, current_date + 3, test.id('tsA'), 'accepted', now(), now()),
+  (test.put('b17p', gen_random_uuid()), test.id('pr17'), test.id('A'), test.id('Z2'), test.id('Z2org'), null, null, test.id('c14z2'),
+   current_date + 4, current_date + 4, test.id('tsA'), 'sent', now(), null),
+  (test.put('b17n', gen_random_uuid()), test.id('pr17'), test.id('A'), null, null, 'nieuw17@test.nl', 'Noor Zeventien', null,
+   current_date + 3, current_date + 4, test.id('tsA'), 'sent', now() - interval '3 days', null),
+  (test.put('b17o', gen_random_uuid()), test.id('pr17b'), test.id('A'), test.id('Z1'), test.id('Z1org'), null, null, test.id('cA1'),
+   current_date + 5, current_date + 5, test.id('tsA'), 'accepted', now(), now()),
+  (test.put('b17k', gen_random_uuid()), test.id('pr17b'), test.id('A'), test.id('Z2'), test.id('Z2org'), null, null, test.id('c14z2'),
+   current_date + 3, current_date + 4, test.id('tsA'), 'accepted', now(), now())$$);
+select test.svc($$insert into booking_roles (booking_id, project_role_id) values
+  (test.id('b17c'), test.id('r17')), (test.id('b17l'), test.id('r17b')), (test.id('b17p'), test.id('r17b')),
+  (test.id('b17n'), test.id('r17b')), (test.id('b17o'), test.id('r17c')), (test.id('b17k'), test.id('r17c'))$$);
+select test.svc($$insert into terms_proposals (booking_id, terms_set_id, side, proposed_by)
+                  values (test.id('b17p'), test.id('tsA'), 'worker', test.id('Z2'))$$);
+-- Z2's dossier on Startweek: a draft with the outcome Twijfel, and a changed answer with a note.
+select test.svc($$insert into dossiers (id, booking_id, state, checklist_version_id)
+                  values (test.put('d17l', gen_random_uuid()), test.id('b17l'), 'draft', (select id from checklist_versions where is_current))$$);
+select test.svc($$insert into dossier_answers (id, dossier_id, question_id, value, note, source, answered_by)
+                  values (test.put('da17', gen_random_uuid()), test.id('d17l'), test.q(1), 'a', 'Geheime notitie zeventien', 'person', test.id('P'))$$);
+select test.svc($$update dossier_answers set value = 'c' where id = test.id('da17')$$);
+select test.svc($$update dossiers set outcome = 'doubt' where id = test.id('d17l')$$);
+-- Z2's dossier on Andermans: locked, the confirmation signed.
+select test.svc($$insert into dossiers (id, booking_id, state, checklist_version_id)
+                  values (test.put('d17k', gen_random_uuid()), test.id('b17k'), 'draft', (select id from checklist_versions where is_current))$$);
+select test.svc($$update dossiers set state = 'locked', outcome = 'independent', answers_confirmed_by = test.id('P'),
+                    answers_confirmed_at = now(), locked_at = now(), locked_by = test.id('P'), snapshot = '{}', snapshot_hash = md5('d17k')
+                  where id = test.id('d17k')$$);
+select test.svc($$insert into documents (id, booking_id, project_id, org_id, kind, title, file_path, file_hash, state, agreement_state,
+                    generated_from_dossier_id, uploaded_by) values
+  (gen_random_uuid(), test.id('b17k'), null, test.id('A'), 'agreement', 'Bevestiging Andermans', 'a/k.pdf', 'h', null, 'signed', test.id('d17k'), test.id('P')),
+  (test.put('doc17c', gen_random_uuid()), test.id('b17c'), null, test.id('A'), 'agreement', 'Bevestiging Startweek', 'a/c.pdf', 'h', null, 'awaiting_signature', null, test.id('P')),
+  (test.put('doc17s', gen_random_uuid()), null, test.id('pr17'), test.id('A'), 'safety', 'Veiligheidsinstructie hal 1', 'a/s.pdf', 'h', 'awaiting_signature', null, null, test.id('P'))$$);
+select test.svc($$insert into signature_requests (id, document_id, signer_profile_id, signer_email, signer_name, expires_at, sent_at) values
+  (test.put('sr17c', gen_random_uuid()), test.id('doc17c'), test.id('Z1'), 'z1@test.nl', 'Z1 Test', now() + interval '7 days', now() - interval '2 days'),
+  (test.put('sr17z', gen_random_uuid()), test.id('doc17s'), test.id('Z2'), 'z2@test.nl', 'Z2 Test', now() + interval '7 days', now() - interval '2 hours'),
+  (test.put('sr17p', gen_random_uuid()), test.id('doc17s'), test.id('P'), 'p@test.nl', 'P Test', now() + interval '7 days', now()),
+  (test.put('sr17e', gen_random_uuid()), test.id('doc17s'), test.id('E'), 'e@test.nl', 'E Test', now() + interval '7 days', now())$$);
+-- Other terms Z2 proposed for a standing agreement, an inquiry with an answer to assign whose term is nearly
+-- over, and a term abroad for Z1.
+select test.svc($$insert into standing_agreements (id, connection_id, name, state, created_by)
+                  values (test.put('sa17', gen_random_uuid()), test.id('c14z2'), 'Vast zeventien', 'proposed', test.id('Z2'))$$);
+select test.svc($$insert into terms_proposals (standing_agreement_id, terms_set_id, side, proposed_by)
+                  values (test.id('sa17'), test.id('tsA'), 'worker', test.id('Z2'))$$);
+select test.svc($$insert into inquiries (id, org_id, title, feedback_by, state, sent_at, created_by)
+                  values (test.put('inq17', gen_random_uuid()), test.id('A'), 'Uitvraag zeventien', current_date + 2, 'sent', now(), test.id('P'))$$);
+select test.svc($$insert into inquiry_items (id, inquiry_id, project_id, project_role_id, starts_on, ends_on)
+                  values (test.put('it17', gen_random_uuid()), test.id('inq17'), test.id('pr17'), test.id('r17b'), current_date + 2, current_date + 4)$$);
+select test.svc($$insert into inquiry_recipients (id, inquiry_id, connection_id, sent_at, responded_at)
+                  values (test.put('rc17', gen_random_uuid()), test.id('inq17'), test.id('c14z2'), now(), now())$$);
+select test.svc($$insert into inquiry_responses (inquiry_item_id, recipient_id, answer, valid_until)
+                  values (test.id('it17'), test.id('rc17'), 'yes', current_date + 2)$$);
+select test.svc($$insert into booking_country_items (booking_id, country_rule_id, state, due_on)
+                  values (test.id('b17c'), (select id from country_rules where country_code = 'DE' and requirement_key = 'a1'
+                                             and valid_until is null limit 1), 'to_submit', current_date + 5)$$);
+
+set role authenticated;
+create temp table n194 (who text, grp text, items jsonb);
+select test.as('P');
+insert into n194 select 'P', g, start_items(test.id('A'), g) from unnest(array['you', 'sign', 'expiring', 'others', 'week']) g;
+select test.as('O');
+insert into n194 select 'O', g, start_items(test.id('A'), g) from unnest(array['you', 'sign', 'expiring', 'others', 'week']) g;
+select test.as('L');
+insert into n194 select 'L', g, start_items(test.id('A'), g) from unnest(array['you', 'sign', 'expiring', 'others', 'week']) g;
+select test.as('E');
+insert into n194 select 'E', g, start_items(test.id('A'), g) from unnest(array['you', 'sign', 'expiring', 'others', 'week']) g;
+select test.as('Z1');
+insert into n194 select 'Z1', 'you', start_items(test.id('Z1org'), 'you');
+select test.as('X');
+insert into n194 select 'X', 'you', start_items(test.id('A'), 'you');
+select test.as('P');
+insert into n194 select 'P', 'nonsense', start_items(test.id('A'), 'nonsense');
+reset role;
+create function test.row17(p_who text, p_grp text, p_kind text, p_key text, p_id uuid) returns jsonb language sql stable as
+  $$ select r from n194, jsonb_array_elements(items -> 'rows') r
+      where who = p_who and grp = p_grp and r ->> 'kind' = p_kind and r ->> p_key = p_id::text limit 1 $$;
+create function test.kinds17(p_who text, p_grp text) returns text[] language sql stable as
+  $$ select coalesce(array_agg(distinct r ->> 'kind'), '{}') from n194, jsonb_array_elements(items -> 'rows') r
+      where who = p_who and grp = p_grp $$;
+
+select test.ok('N194 Wacht op jou: afronden, vastleggen, een voorstel op een klus, een vaste afspraak en een uitvraag om toe te wijzen, het dichtst bij de start bovenaan',
+  test.row17('P', 'you', 'complete', 'bookingId', test.id('b17c')) ->> 'dossierId' is null
+  and test.row17('P', 'you', 'complete', 'bookingId', test.id('b17c')) ->> 'projectName' = 'Startweek hal 1'
+  and test.row17('P', 'you', 'complete', 'bookingId', test.id('b17c')) ->> 'name' = 'Z1 Test'
+  and test.row17('P', 'you', 'lock', 'bookingId', test.id('b17l')) ->> 'dossierId' = test.id('d17l')::text
+  and test.row17('P', 'you', 'proposal', 'bookingId', test.id('b17p')) ->> 'startsOn' = (current_date + 4)::text
+  and test.row17('P', 'you', 'agreement', 'connectionId', test.id('c14z2')) ->> 'name' = 'Z2 Test'
+  and (test.row17('P', 'you', 'assign', 'inquiryId', test.id('inq17')) ->> 'count')::int = 1
+  and test.row17('P', 'you', 'complete', 'bookingId', test.id('b17o')) is not null
+  and test.row17('P', 'you', 'complete', 'bookingId', test.id('b17k')) is null
+  and test.row17('P', 'you', 'complete', 'bookingId', test.id('b17n')) is null
+  and (select items from n194 where who = 'O' and grp = 'you') = (select items from n194 where who = 'P' and grp = 'you')
+  and (select bool_and(y.ok) from (
+         select (not (r ? 'startsOn') and coalesce(lead(r ? 'startsOn') over w, false)) is false
+                and (not (r ? 'startsOn') or not coalesce(lead(r ? 'startsOn') over w, false)
+                     or r ->> 'startsOn' <= lead(r ->> 'startsOn') over w) as ok
+           from n194, jsonb_array_elements(items -> 'rows') with ordinality x(r, n)
+          where who = 'P' and grp = 'you' window w as (order by n)) y));
+select test.ok('N195 een projectleider ziet alleen zijn eigen project, zonder vastleggen, toewijzen of vaste afspraken: daar staat dat het bij een planner ligt',
+  test.row17('L', 'you', 'lock_lead', 'bookingId', test.id('b17l')) ->> 'dossierId' = test.id('d17l')::text
+  and test.row17('L', 'you', 'complete', 'bookingId', test.id('b17c')) is not null
+  and test.row17('L', 'you', 'proposal', 'bookingId', test.id('b17p')) is not null
+  and test.row17('L', 'you', 'complete', 'bookingId', test.id('b17o')) is null
+  and not (test.kinds17('L', 'you') && array['lock', 'agreement', 'assign'])
+  and not (test.kinds17('P', 'you') && array['lock_lead'])
+  and not exists (select 1 from n194, jsonb_array_elements(items -> 'rows') r
+                   where who = 'L' and r ->> 'projectId' is not null
+                     and (r ->> 'projectId')::uuid not in (select project_id from project_leads where profile_id = test.id('L'))));
+select test.ok('N196 Te tekenen: wat op je eigen handtekening wacht; een medewerker ziet alleen dat',
+  test.row17('P', 'sign', 'sign', 'requestId', test.id('sr17p')) ->> 'documentId' = test.id('doc17s')::text
+  and test.row17('P', 'sign', 'sign', 'requestId', test.id('sr17p')) ->> 'document' = 'Veiligheidsinstructie hal 1'
+  and test.row17('P', 'sign', 'sign', 'requestId', test.id('sr17p')) ->> 'projectName' = 'Startweek hal 1'
+  and test.row17('P', 'sign', 'sign', 'requestId', test.id('sr17e')) is null
+  and test.row17('E', 'sign', 'sign', 'requestId', test.id('sr17e')) is not null
+  and test.row17('L', 'sign', 'sign', 'requestId', test.id('sr17p')) is null
+  and (select bool_and(items = '{"rows": []}'::jsonb) from n194 where who = 'E' and grp <> 'sign'));
+select test.ok('N197 Loopt af: een certificaat dat de rol vraagt, een intake, een termijn in het buitenland en een uitvraag, binnen hun termijn',
+  test.row17('P', 'expiring', 'certificate', 'bookingId', test.id('b17c')) ->> 'certificate' = (select t(name) from certificate_types where key = 'first_aid')
+  and test.row17('P', 'expiring', 'certificate', 'bookingId', test.id('b17c')) ->> 'date' = (current_date + 10)::text
+  and (select count(*) from n194, jsonb_array_elements(items -> 'rows') r
+        where who = 'P' and grp = 'expiring' and r ->> 'kind' = 'certificate' and r ->> 'bookingId' = test.id('b17c')::text) = 1
+  and test.row17('P', 'expiring', 'intake', 'bookingId', test.id('b17l')) ->> 'date' = (current_date + 10)::text
+  and test.row17('P', 'expiring', 'abroad', 'bookingId', test.id('b17c')) ->> 'item' is not null
+  and test.row17('P', 'expiring', 'inquiryDue', 'inquiryId', test.id('inq17')) ->> 'date' = (current_date + 2)::text
+  and test.row17('L', 'expiring', 'certificate', 'bookingId', test.id('b17c')) is not null
+  and test.row17('L', 'expiring', 'inquiryDue', 'inquiryId', test.id('inq17')) is null
+  and position('file' in (select items::text from n194 where who = 'P' and grp = 'expiring')) = 0);
+select test.ok('N198 Wacht op een ander: een uitnodiging zonder antwoord en handtekeningen die uitblijven, met Herinner waar het mag',
+  test.row17('P', 'others', 'noAnswer', 'bookingId', test.id('b17n')) ->> 'name' = 'Noor Zeventien'
+  and (test.row17('P', 'others', 'noAnswer', 'bookingId', test.id('b17n')) ->> 'canRemind')::boolean
+  and not (test.row17('P', 'others', 'noAnswer', 'bookingId', test.id('b17n')) ->> 'remindedToday')::boolean
+  and test.row17('P', 'others', 'noAnswer', 'bookingId', test.id('b17p')) is null
+  and (test.row17('P', 'others', 'noSignature', 'requestId', test.id('sr17c')) ->> 'canRemind')::boolean
+  and not (test.row17('P', 'others', 'noSignature', 'requestId', test.id('sr17z')) ->> 'canRemind')::boolean
+  and test.row17('P', 'others', 'noSignature', 'requestId', test.id('sr17z')) ->> 'name' = 'Z2 Test'
+  and test.row17('P', 'others', 'noSignature', 'requestId', test.id('sr17z')) ->> 'projectId' = test.id('pr17')::text
+  and test.row17('P', 'others', 'noSignature', 'requestId', test.id('sr17p')) is null
+  and test.row17('L', 'others', 'noAnswer', 'bookingId', test.id('b17n')) is not null
+  and test.row17('L', 'others', 'noSignature', 'requestId', test.id('sr17z')) is not null
+  and test.row17('L', 'others', 'noSignature', 'requestId', test.id('sr17c')) is null);
+select test.ok('N199 Deze week: de projecten die beginnen, met hoeveel dossiers compleet zijn; een projectleider alleen de zijne',
+  (select (r ->> 'total')::int = 2 and (r ->> 'complete')::int = 0 and r ->> 'projectName' = 'Startweek hal 1'
+     from n194, jsonb_array_elements(items -> 'rows') r where who = 'P' and grp = 'week' and r ->> 'projectId' = test.id('pr17')::text)
+  and (select (r ->> 'total')::int = 2 and (r ->> 'complete')::int = 1
+     from n194, jsonb_array_elements(items -> 'rows') r where who = 'P' and grp = 'week' and r ->> 'projectId' = test.id('pr17b')::text)
+  and (select jsonb_array_length(items -> 'rows') = 1 and items -> 'rows' -> 0 ->> 'projectId' = test.id('pr17')::text
+         from n194 where who = 'L' and grp = 'week'));
+select test.ok('N200 het Startpunt is er niet voor een zzp''er, een buitenstaander of een groep die niet bestaat',
+  (select items is null from n194 where who = 'Z1') and (select items is null from n194 where who = 'X')
+  and (select items is null from n194 where grp = 'nonsense'));
+select test.ok('N201 op het Startpunt staat nooit een uitkomst, ook niet bij een dossier met Twijfel',
+  (select outcome = 'doubt' from dossiers where id = test.id('d17l'))
+  and (select bool_and(position(w in coalesce(items::text, '')) = 0)
+         from n194, unnest(array['outcome', 'doubt', 'independent', 'attention', 'Twijfel', 'summary']) w));
+
+-- E7: every dossier of the company, the only list with an outcome.
+set role authenticated;
+select test.as('P');
+create temp table n202 as select
+  dossier_overview(test.id('A'), '{}') plain,
+  dossier_overview(test.id('A'), null) nothing,
+  dossier_overview(test.id('A'), '{"outcome": "doubt", "withdrawn": true}') doubt,
+  dossier_overview(test.id('A'), '{"state": "locked"}') locked_only,
+  dossier_overview(test.id('A'), '{"withdrawn": true}') with_withdrawn,
+  dossier_overview(test.id('A'), '{"state": "withdrawn"}') withdrawn_only,
+  dossier_overview(test.id('A'), '{"search": "z2 te"}') by_name,
+  dossier_overview(test.id('A'), '{"search": "TECHNIK"}') by_business,
+  dossier_overview(test.id('A'), jsonb_build_object('projectId', test.id('pr17b'))) by_project,
+  dossier_overview(test.id('A'), jsonb_build_object('from', current_date + 4, 'to', current_date + 5)) by_period,
+  dossier_overview(test.id('A'), '{"projectId": "nonsense", "from": "2027-13-45", "outcome": "bad"}') bad_filters;
+select test.as('O');
+insert into n202 (plain) select dossier_overview(test.id('A'), '{}');
+reset role;
+create function test.dossier17(o jsonb, d text) returns jsonb language sql stable as
+  $$ select r from jsonb_array_elements(o -> 'rows') r where r ->> 'dossierId' = test.id(d)::text $$;
+select test.ok('N202 het overzicht van dossiers: persoon, onderneming, project, rollen, stand, uitkomst en bevestiging, met de telling',
+  (select test.dossier17(plain, 'd17l') ->> 'outcome' = 'doubt' and test.dossier17(plain, 'd17l') ->> 'state' = 'draft'
+          and test.dossier17(plain, 'd17l') ->> 'businessName' = 'Z2 Technik'
+          and test.dossier17(plain, 'd17l') -> 'roles' = '["Stagehand"]'::jsonb
+          and test.dossier17(plain, 'd17l') -> 'signature' = '{"state": "none", "waiting": []}'::jsonb
+          and test.dossier17(plain, 'd17k') ->> 'state' = 'locked' and test.dossier17(plain, 'd17k') ->> 'lockedAt' is not null
+          and test.dossier17(plain, 'd17k') -> 'signature' ->> 'state' = 'signed'
+          and test.dossier17(plain, 'd17k') ->> 'projectName' = 'Andermans'
+          and test.dossier17(plain, 'd17k') ->> 'startsOn' = (current_date + 3)::text
+          and (plain ->> 'total')::int = jsonb_array_length(plain -> 'rows')
+          and (plain ->> 'locked')::int = (select count(*) from jsonb_array_elements(plain -> 'rows') r where r ->> 'state' = 'locked')
+          and exists (select 1 from jsonb_array_elements(plain -> 'projects') x where x ->> 'id' = test.id('pr17b')::text and x ->> 'name' = 'Andermans')
+          and nothing = plain and bad_filters = plain
+          and test.dossier17(plain, 'd31') is null
+     from n202 where nothing is not null)
+  and (select count(distinct plain) = 1 from n202));
+select test.ok('N203 filteren op uitkomst kan bij dossiers, met zoeken, project, periode en stand; ingetrokken alleen met het filter, en ze wijzen naar elkaar',
+  (select jsonb_array_length(doubt -> 'rows') >= 2
+          and (select bool_and(r ->> 'outcome' = 'doubt') from jsonb_array_elements(doubt -> 'rows') r)
+          and test.dossier17(doubt, 'd17l') is not null and test.dossier17(doubt, 'd17k') is null
+          and (select bool_and(r ->> 'state' = 'locked') from jsonb_array_elements(locked_only -> 'rows') r)
+          and (locked_only ->> 'total')::int = (plain ->> 'locked')::int
+          and (select array_agg(r ->> 'dossierId' order by r ->> 'dossierId') from jsonb_array_elements(by_name -> 'rows') r)
+              = (select array_agg(x order by x) from unnest(array[test.id('d17l')::text, test.id('d17k')::text]) x)
+          and by_business -> 'rows' = by_name -> 'rows'
+          and (select bool_and(r ->> 'projectId' = test.id('pr17b')::text) from jsonb_array_elements(by_project -> 'rows') r)
+          and test.dossier17(by_project, 'd17k') is not null
+          and test.dossier17(by_period, 'd17k') is not null and test.dossier17(by_period, 'd17l') is null
+          and test.dossier17(with_withdrawn, 'd31') ->> 'replacedBy' = test.id('d57')::text
+          and test.dossier17(with_withdrawn, 'd57') ->> 'replaces' is not null
+          and test.dossier17(with_withdrawn, 'd57') ->> 'replacedBy' is null
+          and (select bool_and(r ->> 'state' = 'withdrawn') from jsonb_array_elements(withdrawn_only -> 'rows') r)
+          and test.dossier17(withdrawn_only, 'd31') is not null
+     from n202 where nothing is not null));
+
+set role authenticated;
+select test.as('L');
+create temp table n204 as select dossier_overview(test.id('A'), '{}') lead;
+select test.as('E');
+alter table n204 add column employee jsonb, add column stranger jsonb, add column top jsonb, add column contractor jsonb, add column sole jsonb;
+update n204 set employee = dossier_overview(test.id('A'), '{}');
+select test.as('X');
+update n204 set stranger = dossier_overview(test.id('A'), '{}');
+select test.as('P');
+update n204 set top = dossier_overview(test.id('A'), '{"withdrawn": true}');
+select test.as('Z1');
+update n204 set contractor = dossier_overview(test.id('Z1org'), '{"withdrawn": true}');
+select test.as('Z2');
+update n204 set sole = dossier_overview(test.id('Z2org'), '{"withdrawn": true}');
+reset role;
+select test.ok('N204 een projectleider ziet de dossiers van zijn eigen projecten; een medewerker en een buitenstaander niets',
+  (select test.dossier17(lead, 'd17l') is not null and test.dossier17(lead, 'd17k') is null
+          and not exists (select 1 from jsonb_array_elements(lead -> 'rows') r
+                           where r ->> 'projectId' not in (select pl.project_id::text from project_leads pl where pl.profile_id = test.id('L')))
+          and employee is null and stranger is null from n204));
+select test.ok('N205 in een keten is het dossier van de hoofdopdrachtnemer; een zzp''er die inhuurt ziet zijn eigen dossiers als opdrachtnemer niet',
+  (select test.dossier17(top, 'd15') is null and test.dossier17(contractor, 'd15') is not null
+          and test.dossier17(contractor, 'd31') is null and test.dossier17(contractor, 'd17l') is null
+          and not exists (select 1 from jsonb_array_elements(contractor -> 'rows') r
+                           where (select hiring_org_id from bookings where id = (r ->> 'bookingId')::uuid) <> test.id('Z1org'))
+          and test.dossier17(sole, 'd17l') is null and test.dossier17(sole, 'd17k') is null
+          and not exists (select 1 from jsonb_array_elements(sole -> 'rows') r
+                           where (select hiring_org_id from bookings where id = (r ->> 'bookingId')::uuid) <> test.id('Z2org'))
+     from n204));
+
+-- E4.4: the history of a project.
+select test.svc($$insert into documents (project_id, org_id, kind, title, file_path, file_hash, state, uploaded_by)
+                  select test.id('pr17b'), test.id('A'), 'other', 'Draaiboek ' || n, 'a/d' || n || '.pdf', 'h', 'added', test.id('P')
+                    from generate_series(1, 55) n$$);
+set role authenticated;
+select test.as('P');
+create temp table n206 as select
+  project_history(test.id('pr17'), null, null) h,
+  project_history(test.id('pr17'), null, '{}') empty_filters,
+  project_history(test.id('pr17'), null, '{"outcome": "doubt"}') outcome_filter,
+  project_history(test.id('pr17'), null, jsonb_build_object('person', test.id('Z2'))) z2,
+  project_history(test.id('pr17'), null, '{"group": "role"}') roles,
+  project_history(test.id('pr17'), null, jsonb_build_object('from', current_date + 2)) future,
+  project_history(test.id('pr29'), null, null) afronden,
+  project_history(test.id('pr17b'), null, null) page1;
+alter table n206 add column page2 jsonb;
+update n206 set page2 = project_history(test.id('pr17b'), page1 -> 'next', null);
+select test.as('O');
+alter table n206 add column owner jsonb, add column lead jsonb, add column employee jsonb, add column stranger jsonb;
+update n206 set owner = project_history(test.id('pr17'), null, null);
+select test.as('L');
+update n206 set lead = project_history(test.id('pr17'), null, null);
+select test.as('E');
+update n206 set employee = project_history(test.id('pr17'), null, null);
+select test.as('X');
+update n206 set stranger = project_history(test.id('pr17'), null, null);
+reset role;
+create function test.events17(h jsonb, k text) returns setof jsonb language sql stable as
+  $$ select r from jsonb_array_elements(h -> 'rows') r where r ->> 'kind' = k $$;
+select test.ok('N206 de historie: aangemaakt, rollen en eisen, klussen, voorstellen en dossiers, door wie, voor eigenaar en planner',
+  (select (select count(*) from test.events17(h, 'project.created') e where e ->> 'actor' = 'P Test' and e ->> 'group' = 'project') = 1
+          and (select count(*) from test.events17(h, 'role.added')) = 2
+          and exists (select 1 from test.events17(h, 'role.requirement') e
+                       where e ->> 'role' = 'Rigger' and e ->> 'certificate' = (select t(name) from certificate_types where key = 'first_aid'))
+          and exists (select 1 from test.events17(h, 'booking.sent') e where e ->> 'name' = 'Noor Zeventien' and e ->> 'bookingId' = test.id('b17n')::text)
+          and exists (select 1 from test.events17(h, 'booking.accepted') e where e ->> 'name' = 'Z1 Test' and e ->> 'actor' is null)
+          and exists (select 1 from test.events17(h, 'terms.proposed') e where e ->> 'actor' = 'Z2 Test' and e ->> 'group' = 'terms')
+          and exists (select 1 from test.events17(h, 'answer.changed') e
+                       where e ->> 'group' = 'dossier' and e ->> 'dossierId' = test.id('d17l')::text and e ->> 'name' = 'Z2 Test')
+          and exists (select 1 from test.events17(h, 'document.added') e where e ->> 'document' = 'Veiligheidsinstructie hal 1')
+          and (select count(*) from jsonb_array_elements(h -> 'rows') r where (r ->> 'kind') not in (
+                 'project.created', 'project.edited', 'project.archived', 'project.unarchived', 'role.added', 'role.requirement',
+                 'booking.sent', 'booking.accepted', 'booking.declined', 'booking.cancelled', 'booking.withdrew',
+                 'terms.proposed', 'terms.accepted', 'answer.changed', 'dossier.completed', 'dossier.decided',
+                 'dossier.locked', 'dossier.withdrawn', 'document.added', 'document.signed', 'document.withdrawn')) = 0
+          and exists (select 1 from jsonb_array_elements(h -> 'people') x where x ->> 'id' = test.id('Z2')::text and x ->> 'name' = 'Z2 Test')
+          and owner = h and lead is null and employee is null and stranger is null from n206));
+select test.ok('N207 project bewerkt alleen bij naam, periode, plaats of land, met wat het was en wat het is',
+  (select (select count(*) from test.events17(h, 'project.edited')) = 1
+          and (select e -> 'fields' = '["name", "period", "location"]'::jsonb
+                  and e -> 'changes' -> 0 = '{"field": "name", "was": "Startweek", "becomes": "Startweek hal 1"}'::jsonb
+                  and e -> 'changes' -> 1 -> 'was' = jsonb_build_object('from', current_date + 2, 'to', current_date + 4)
+                  and e -> 'changes' -> 1 -> 'becomes' = jsonb_build_object('from', current_date + 2, 'to', current_date + 5)
+                  and e -> 'changes' -> 2 = '{"field": "location", "was": null, "becomes": "Hal 1, Utrecht"}'::jsonb
+                from test.events17(h, 'project.edited') e)
+          and position('REF-17' in h::text) = 0
+          and (select bool_and(jsonb_array_length(r -> 'changes') = 0) from jsonb_array_elements(h -> 'rows') r
+                where r ->> 'kind' <> 'project.edited') from n206));
+select test.ok('N208 in de historie staat nooit een antwoord, een notitie, een uitkomst, een prijs of wat er bewaard is',
+  (select bool_and(position(w in h::text) = 0 and position(w in afronden::text) = 0)
+     from n206, unnest(array['Geheime notitie', 'Zo werkt het hier', 'outcome', 'doubt', 'independent', 'attention',
+                             'employment', '"value"', 'before', 'after', 'rate_cents', 'snapshot']) w)
+  and (select jsonb_array_length(afronden -> 'rows') > 0 and exists (select 1 from test.events17(afronden, 'dossier.locked'))
+          and exists (select 1 from test.events17(afronden, 'dossier.withdrawn') e where e ->> 'reason' = 'Andere afspraken')
+          and exists (select 1 from test.events17(afronden, 'document.signed') e where e ->> 'id' like 'sig:%') from n206));
+select test.ok('N209 de historie laadt in delen van vijftig, en filtert op persoon, soort en periode',
+  (select jsonb_array_length(page1 -> 'rows') = 50 and page1 -> 'next' is not null and page1 -> 'next' <> 'null'::jsonb
+          and jsonb_array_length(page2 -> 'rows') between 5 and 50
+          and not exists (select 1 from jsonb_array_elements(page1 -> 'rows') a, jsonb_array_elements(page2 -> 'rows') b where a ->> 'id' = b ->> 'id')
+          and (page2 -> 'rows' -> 0 ->> 'at')::timestamptz <= (page1 -> 'rows' -> 49 ->> 'at')::timestamptz
+          and exists (select 1 from test.events17(page2, 'project.created'))
+          and (h -> 'next') = 'null'::jsonb
+          and jsonb_array_length(z2 -> 'rows') > 0
+          and (select bool_and(r ->> 'name' = 'Z2 Test' or r ->> 'actor' = 'Z2 Test') from jsonb_array_elements(z2 -> 'rows') r)
+          and (select bool_and(r ->> 'group' = 'role') from jsonb_array_elements(roles -> 'rows') r)
+          and jsonb_array_length(roles -> 'rows') = 4
+          and future -> 'rows' = '[]'::jsonb and future -> 'people' = h -> 'people' from n206));
+select test.ok('N210 filteren op uitkomst kan alleen bij dossiers: het Startpunt en de historie kennen geen uitkomst',
+  (select pg_get_function_arguments('start_items'::regproc) = 'p_org uuid, p_group text')
+  and position('outcome' in pg_get_function_arguments('project_history'::regproc)) = 0
+  and (select outcome_filter = empty_filters and empty_filters = h from n206)
+  and (select doubt -> 'rows' <> with_withdrawn -> 'rows' from n202 where nothing is not null));
+
+-- Archiving: a job with an answer, a project with its jobs, and Mijn klussen keeps the job.
+set role authenticated;
+select test.as('P');
+select test.put('pr17a', create_project(target_org => test.id('A'), project_name => 'Voorbij', starts => current_date - 10,
+                                        ends => current_date - 8));
+reset role;
+select test.svc($$insert into bookings (id, project_id, hiring_org_id, worker_profile_id, worker_org_id, connection_id,
+                    starts_on, ends_on, terms_set_id, state, invited_at, responded_at, cancelled_at, cancelled_by_side, cancel_reason) values
+  (test.put('b17a', gen_random_uuid()), test.id('pr17a'), test.id('A'), test.id('Z1'), test.id('Z1org'), test.id('cA1'),
+   current_date - 10, current_date - 9, test.id('tsA'), 'accepted', now(), now(), null, null, null),
+  (test.put('b17x', gen_random_uuid()), test.id('pr17a'), test.id('A'), test.id('Z2'), test.id('Z2org'), test.id('c14z2'),
+   current_date - 10, current_date - 9, test.id('tsA'), 'cancelled', now(), null, now(), 'hiring_org', 'Te veel mensen')$$);
+set role authenticated;
+select test.as('X');
+create temp table n211 as select archive_booking(test.id('b17x')) stranger, set_project_archived(test.id('pr17a'), true) stranger_project;
+select test.as('P');
+alter table n211 add column missing text, add column running text, add column ok text, add column before_people jsonb,
+  add column archived text, add column archived_people jsonb, add column unarchived text, add column after_people jsonb,
+  add column history jsonb;
+update n211 set missing = archive_booking(gen_random_uuid()), running = archive_booking(test.id('b17c')),
+                ok = archive_booking(test.id('b17x'));
+update n211 set before_people = project_people(test.id('pr17a'));
+update n211 set archived = set_project_archived(test.id('pr17a'), true);
+update n211 set archived_people = project_people(test.id('pr17a'));
+reset role;
+create temp table n211b as select
+  (select archived_at from projects where id = test.id('pr17a')) project_at,
+  (select archived_at from bookings where id = test.id('b17a')) job_at,
+  (select archived_at from bookings where id = test.id('b17x')) own_at;
+select test.as('Z1');
+set role authenticated;
+create temp table n211c as select my_jobs(test.id('Z1org')) jobs;
+select test.as('P');
+update n211 set unarchived = set_project_archived(test.id('pr17a'), false);
+update n211 set after_people = project_people(test.id('pr17a')), history = project_history(test.id('pr17a'), null, null);
+reset role;
+select test.ok('N211 archiveren geeft een antwoord, en een gearchiveerd project neemt zijn klussen mee en geeft ze terug',
+  (select stranger = 'not_allowed' and stranger_project = 'not_allowed' and missing = 'not_found' and running = 'not_archivable'
+          and ok = 'ok' and archived = 'ok' and unarchived = 'ok' from n211)
+  and (select job_at = project_at and own_at < project_at from n211b)
+  and (select archived_at is null from bookings where id = test.id('b17a'))
+  and (select archived_at is not null from bookings where id = test.id('b17x'))
+  and (select archived_at is null from projects where id = test.id('pr17a')));
+select test.ok('N212 een gearchiveerd project toont nog zijn mensen, en Mijn klussen houdt de klus',
+  (select jsonb_array_length(before_people -> 'people') = 1 and before_people -> 'people' -> 0 ->> 'id' = test.id('b17a')::text
+          and jsonb_array_length(archived_people -> 'people') = 2
+          and jsonb_array_length(after_people -> 'people') = 1
+          and exists (select 1 from test.events17(history, 'project.archived'))
+          and exists (select 1 from test.events17(history, 'project.unarchived')) from n211)
+  and (select exists (select 1 from jsonb_array_elements(jobs) j where j ->> 'id' = test.id('b17a')::text) from n211c)
+  and (select not has_function_privilege('anon', 'archive_booking(uuid)', 'execute')
+              and has_function_privilege('authenticated', 'archive_booking(uuid)', 'execute')));
+
+-- The export in the background: only for export-dossier, with the service role.
+create temp table n213 as select
+  export_allowed_as(test.id('P'), test.id('A')) planner, export_allowed_as(test.id('O'), test.id('A')) owner,
+  export_allowed_as(test.id('L'), test.id('A')) lead, export_allowed_as(test.id('E'), test.id('A')) employee,
+  export_allowed_as(test.id('X'), test.id('A')) stranger, export_allowed_as(test.id('Z1'), test.id('Z1org')) sole,
+  export_ready_as(test.id('P'), test.id('A')) ready, export_ready_as(test.id('X'), test.id('A')) not_member;
+set role authenticated;
+select test.as('P');
+create temp table n213b as select
+  test.throws($$select export_ready_as(test.id('P'), test.id('A'))$$) no_ready,
+  test.throws($$select export_allowed_as(test.id('P'), test.id('A'))$$) no_allowed;
+reset role;
+select test.ok('N213 een export op de achtergrond: een melding en het adres voor de mail, alleen voor eigenaar en planner, alleen via export-dossier',
+  (select planner and owner and not lead and not employee and not stranger and sole
+          and ready = '{"email": "p@test.nl", "name": "P Test"}'::jsonb and not_member is null from n213)
+  and (select count(*) = 1 from notifications where profile_id = test.id('P') and org_id = test.id('A') and kind = 'export_ready')
+  and not exists (select 1 from notifications where profile_id = test.id('X') and kind = 'export_ready')
+  and (select no_ready and no_allowed from n213b)
+  and (select bool_and(not has_function_privilege('anon', f, 'execute') and has_function_privilege('authenticated', f, 'execute'))
+         from unnest(array['start_items(uuid,text)', 'dossier_overview(uuid,jsonb)', 'project_history(uuid,jsonb,jsonb)']) f)
+  and (select bool_and(not has_function_privilege('authenticated', f, 'execute'))
+         from unnest(array['booking_person_step(uuid,text)', 'dossier_signature_state(uuid)', 'list_filter_uuid(text)']) f));
+
+-- After the review of 2.17: a chain stays with the main contractor, the invitation is not other terms, the
+-- order within one moment, and the export takes the whole selection.
+set role authenticated;
+select test.as('O');
+create temp table n214 as select project_people(test.id('pr15')) people;
+reset role;
+select test.ok('N214 de tab Mensen van het bedrijf bovenaan toont alleen zijn eigen klussen en rollen, niet die van de hoofdopdrachtnemer',
+  (select jsonb_array_length(people -> 'people') >= 1
+          and not exists (select 1 from jsonb_array_elements(people -> 'people') r
+                           where (select hiring_org_id from bookings where id = (r ->> 'id')::uuid) <> test.id('A'))
+          and not exists (select 1 from jsonb_array_elements(people -> 'roles') r
+                           where (select hiring_org_id from project_roles where id = (r ->> 'id')::uuid) <> test.id('A'))
+     from n214)
+  and exists (select 1 from bookings where project_id = test.id('pr15') and hiring_org_id = test.id('Z1org')));
+
+set role authenticated;
+select test.as('P');
+select test.put('pr17s', create_project(target_org => test.id('A'), project_name => 'Keten voorbij', starts => current_date - 12,
+                                        ends => current_date - 11));
+reset role;
+select test.svc($$insert into bookings (id, project_id, hiring_org_id, worker_profile_id, worker_org_id, connection_id,
+                    starts_on, ends_on, terms_set_id, state, invited_at, responded_at) values
+  (test.put('b17s', gen_random_uuid()), test.id('pr17s'), test.id('A'), test.id('Z1'), test.id('Z1org'), test.id('cA1'),
+   current_date - 12, current_date - 11, test.id('tsA'), 'accepted', now(), now())$$);
+select test.svc($$insert into bookings (id, project_id, hiring_org_id, worker_profile_id, worker_org_id, parent_booking_id, chain_kind,
+                    starts_on, ends_on, terms_set_id, state, invited_at, responded_at) values
+  (test.put('b17t', gen_random_uuid()), test.id('pr17s'), test.id('Z1org'), test.id('Z2'), test.id('Z2org'), test.id('b17s'), 'subcontract',
+   current_date - 12, current_date - 11, test.id('tsSub'), 'accepted', now(), now())$$);
+set role authenticated;
+select test.as('P');
+create temp table n215 as select set_project_archived(test.id('pr17s'), true) archived;
+reset role;
+create temp table n215b as select
+  (select archived_at from bookings where id = test.id('b17s')) own_at,
+  (select archived_at from bookings where id = test.id('b17t')) sub_at;
+set role authenticated;
+select test.as('P');
+update n215 set archived = archived || ':' || set_project_archived(test.id('pr17s'), false);
+reset role;
+select test.ok('N215 een project archiveren neemt alleen de eigen klussen mee, niet die van de hoofdopdrachtnemer, ook niet terug',
+  (select archived = 'ok:ok' from n215)
+  and (select own_at is not null and sub_at is null from n215b)
+  and (select archived_at is null from bookings where id = test.id('b17t')));
+
+set role authenticated;
+select test.as('P');
+create temp table n216 as select project_history(test.id('pr26'), null, null) h;
+reset role;
+alter table n216 add column timeline jsonb;
+update n216 set timeline = booking_timeline(test.id('bk26'), null);
+select test.ok('N216 de afspraken die met de uitnodiging meegaan zijn geen andere afspraken: niet in de historie en niet in de tijdlijn',
+  (select exists (select 1 from test.events17(h, 'booking.sent') e where e ->> 'bookingId' = test.id('bk26')::text)
+          and not exists (select 1 from test.events17(h, 'terms.proposed') e
+                           where e ->> 'bookingId' = test.id('bk26')::text
+                             and e ->> 'at' = (select x ->> 'at' from test.events17(h, 'booking.sent') x
+                                                where x ->> 'bookingId' = test.id('bk26')::text limit 1))
+          and not exists (select 1 from jsonb_array_elements(timeline) e
+                           where e ->> 'kind' = 'terms.proposed'
+                             and e ->> 'at' = (select x ->> 'at' from jsonb_array_elements(timeline) x where x ->> 'kind' = 'booking.sent' limit 1))
+     from n216)
+  and exists (select 1 from terms_proposals where booking_id = test.id('bk26') and side = 'hiring_org'));
+
+create temp table n216c as select booking_timeline(b.id, null) timeline, b.id from bookings b
+ where b.origin = 'inquiry' and b.state in ('sent', 'accepted')
+   and exists (select 1 from terms_proposals tp where tp.booking_id = b.id and tp.side = 'hiring_org');
+select test.ok('N216b ook bij een klus die verstuurd ontstaat uit een uitvraag zijn de afspraken van de uitnodiging geen andere afspraken',
+  (select count(*) > 0 from n216c)
+  and not exists (select 1 from n216c c, jsonb_array_elements(c.timeline) e
+                   where e ->> 'kind' in ('terms.proposed', 'terms.accepted')
+                     and e ->> 'at' = (select x ->> 'at' from jsonb_array_elements(c.timeline) x where x ->> 'kind' = 'booking.sent' limit 1))
+  and exists (select 1 from n216c c, jsonb_array_elements(c.timeline) e where e ->> 'kind' = 'booking.sent'));
+
+create temp table n217 as
+  select r.n, r.e ->> 'at' as at, r.e ->> 'id' as id
+    from n206, jsonb_array_elements(h -> 'rows') with ordinality r(e, n)
+  union all
+  select 1000 + r.n, r.e ->> 'at', r.e ->> 'id'
+    from n206, jsonb_array_elements(page1 -> 'rows') with ordinality r(e, n);
+select test.ok('N217 binnen een moment staat wat later gebeurde bovenaan, op het nummer van het logboek en niet als tekst',
+  not exists (select 1 from n217 a join n217 b on b.n = a.n + 1 and b.at = a.at
+               where a.id not like 'sig:%' and b.id not like 'sig:%' and a.id::numeric < b.id::numeric)
+  and exists (select 1 from n217 a join n217 b on b.n = a.n + 1 and b.at = a.at));
+
+select test.ok('N218 Exporteren neemt de vastgelegde dossiers van de hele selectie, uit de database, niet alleen de rijen in beeld',
+  (select (select array_agg(x order by x) from jsonb_array_elements_text(plain -> 'lockedIds') x)
+          = (select array_agg(r ->> 'dossierId' order by r ->> 'dossierId') from jsonb_array_elements(plain -> 'rows') r where r ->> 'state' = 'locked')
+          and jsonb_array_length(plain -> 'lockedIds') = (plain ->> 'locked')::int
+          and jsonb_array_length(withdrawn_only -> 'lockedIds') = 0 from n202 where nothing is not null));
+
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

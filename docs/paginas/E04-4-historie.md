@@ -31,14 +31,14 @@ Lezen, filteren, en doorklikken naar de klus of het dossier waar de regel over g
 
 ## 6. Gegevens
 
-`audit_log` voor de zestien tabellen die worden bijgehouden, gefilterd op dit project (DATABASE 7.3). Namen via de kaarten.
+`audit_log` voor de negentien tabellen die worden bijgehouden, gefilterd op dit project (DATABASE 7.3), en de handtekeningen uit hun eigen tabel, via `project_history` (migratie 0058). Per vijftig, het nieuwste eerst. Namen via de kaarten. Alleen de klussen van dit bedrijf, niet die lager in een keten.
 
 ## 8. Wat verder belangrijk is
 
 - **Een mens, geen systeem.** Bij elke regel staat de persoon die handelde, ook als een functie het uitvoerde.
 - **Wat een andere partij deed, staat er ook**, voor zover het dit project raakt: de zzp'er accepteerde, tekende, trok zich terug.
 - **Geen inhoud van een dossier.** De historie zegt dat een antwoord is gewijzigd voor het vastleggen, niet wat het antwoord was. Na het vastleggen wijzigt er niets meer.
-- **De historie hoort niet in de bundel**, maar is wel wat je laat zien als iemand vraagt hoe iets is gelopen.
+- **De historie hoort niet in de bundel**, maar is wel wat je laat zien als iemand vraagt hoe iets is gelopen. De bundel heeft alleen de tijdlijn van dat ene dossier.
 
 ## Klaar wanneer
 

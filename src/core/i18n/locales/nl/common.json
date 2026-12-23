@@ -88,5 +88,9 @@
   "country.at": "Oostenrijk",
   "country.ch": "Zwitserland",
   "country.gb": "Verenigd Koninkrijk",
-  "source.report": "Klopt dit niet meer?"
+  "source.report": "Klopt dit niet meer?",
+  "filter.all": "Alle",
+  "filter.from": "Van",
+  "filter.to": "Tot en met",
+  "filter.search": "Zoeken"
 }

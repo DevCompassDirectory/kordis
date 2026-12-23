@@ -8,7 +8,7 @@ const devOnly =
   process.env.NODE_ENV === "production" ? [] : [route("_dev/ui", "dev/UiCatalogPage.tsx"), route("_dev/site", "dev/SiteCatalogPage.tsx")];
 
 // A tab of the project is a route under it, so its path is the part after the project (E4 8).
-const tabPath = (key: "projectPeople" | "projectDocuments" | "projectAbroad" | "projectChain" | "projectRoles" | "projectRoleNew" | "projectRole" | "projectHire") => routePath(key).slice(routePath("project").length + 1);
+const tabPath = (key: "projectPeople" | "projectDocuments" | "projectHistory" | "projectAbroad" | "projectChain" | "projectRoles" | "projectRoleNew" | "projectRole" | "projectHire") => routePath(key).slice(routePath("project").length + 1);
 
 export default [
   index("site/pages/HomePage.tsx"),
@@ -66,6 +66,7 @@ export default [
       route(tabPath("projectDocuments"), "modules/projects/pages/ProjectDocumentsTab.tsx"),
       route(tabPath("projectAbroad"), "modules/projects/pages/ProjectAbroadTab.tsx"),
       route(tabPath("projectChain"), "modules/projects/pages/ProjectChainTab.tsx"),
+      route(tabPath("projectHistory"), "modules/projects/pages/ProjectHistoryTab.tsx"),
       route(tabPath("projectRoleNew"), "modules/projects/pages/ProjectRoleNewPage.tsx"),
       route(tabPath("projectRole"), "modules/projects/pages/ProjectRolePage.tsx"),
       route(tabPath("projectHire"), "modules/projects/pages/HirePage.tsx"),
@@ -74,6 +75,7 @@ export default [
     route(routePath("inquiryNew"), "modules/inquiries/pages/InquiryEditPage.tsx", { id: "inquiry-new" }),
     route(routePath("inquiryEdit"), "modules/inquiries/pages/InquiryEditPage.tsx", { id: "inquiry-edit" }),
     route(routePath("inquiry"), "modules/inquiries/pages/InquiryPage.tsx"),
+    route(routePath("dossiers"), "modules/dossiers/pages/DossiersPage.tsx"),
     route(routePath("dossier"), "modules/dossiers/pages/DossierPage.tsx"),
     route(routePath("dossierComplete"), "modules/dossiers/pages/CompletePage.tsx"),
     route(routePath("signing"), "modules/signing/pages/SigningPage.tsx"),
