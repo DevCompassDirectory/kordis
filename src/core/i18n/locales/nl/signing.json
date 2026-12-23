@@ -1,0 +1,17 @@
+{
+  "title": "Te ondertekenen",
+  "count": "{count} wachten op jou",
+  "tab.mine": "Wacht op mij",
+  "tab.others": "Wacht op een ander",
+  "tab.signed": "Getekend",
+  "row.asked": "Gevraagd op {date}, geldig tot {until}",
+  "row.read": "Lezen en tekenen",
+  "row.view": "Bekijken",
+  "row.withdrawn": "Ingetrokken",
+  "row.expired": "Verlopen. Vraag een nieuw verzoek aan.",
+  "empty": "Er wacht niets op je handtekening.",
+  "otherOrg": "Bij {orgName} wacht ook iets op je handtekening.",
+  "row.declined": "Tekent niet",
+  "row.waitingOn": "Wacht op {name}",
+  "row.signed": "Getekend op {date}"
+}

@@ -219,3 +219,73 @@ export async function fileHash(bytes: Uint8Array): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new Uint8Array(bytes));
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
+
+/** What prepare_agreement_signature_as gives: the agreement, the parties and the template. */
+export interface AgreementPrep {
+  name: string;
+  effectiveFrom: string;
+  terms: Json | null;
+  parties: Json[];
+  insurance: { insurer: string | null; policyNumber: string | null } | null;
+  actorName: string;
+  workerName: string;
+}
+
+/** The fields of the standing agreement (DOSSIER 10.3), from the agreement alone. */
+export function agreementFields(prep: AgreementPrep): Record<string, string> {
+  const terms = prep.terms ?? {};
+  const cancellation = String(terms.cancellation ?? "").trim();
+  const days = terms.payment_term_days;
+  const insurance = prep.insurance;
+  return {
+    "afspraak.naam": prep.name,
+    "afspraak.ingangsdatum": day(prep.effectiveFrom),
+    "afspraak.voorwaarden": termsLines({ ...terms, cancellation: null, payment_term_days: null }).join("\n"),
+    "afspraak.betaaltermijn": days === null || days === undefined ? text("dossier.document.payment.default") : String(days),
+    "afspraak.annulering": cancellation || text("dossier.document.cancellation.none"),
+    "opdrachtgever.kaart": partyCard(prep.parties.find((p) => p.side === "hiring_org")),
+    "opdrachtnemer.kaart": partyCard(prep.parties.find((p) => p.side === "worker")),
+    "opdrachtnemer.polis":
+      insurance?.insurer && insurance.policyNumber
+        ? text("dossier.document.policy", { insurer: insurance.insurer, number: insurance.policyNumber })
+        : text("dossier.document.policy.none"),
+    bewijsblad: [text("dossier.document.signer.both", { hiring: prep.actorName, worker: prep.workerName }), "", text("dossier.document.signatures")].join("\n"),
+  };
+}
+
+export interface Evidence {
+  method: string;
+  at: string;
+  name: string;
+  email: string;
+  ip: string;
+  documentHash: string;
+}
+
+const time = (moment: string) =>
+  new Intl.DateTimeFormat("nl-NL", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Amsterdam" }).format(new Date(moment));
+const dayOf = (moment: string) =>
+  new Intl.DateTimeFormat("nl-NL", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Amsterdam" }).format(new Date(moment));
+
+/** The evidence sheet as markdown: per signature who, when, how and which version (D3 Klaar wanneer). */
+export function evidenceMarkdown(evidence: Evidence[]): string {
+  const blocks = evidence.map((e) =>
+    [
+      `## ${text("dossier.document.evidence.signer", { name: e.name, email: e.email })}`,
+      text("dossier.document.evidence.at", { date: dayOf(e.at), time: time(e.at) }),
+      text(`dossier.document.evidence.method.${e.method}`),
+      text("dossier.document.evidence.ip", { ip: e.ip }),
+      text("dossier.document.evidence.hash", { hash: e.documentHash }),
+    ].join("\n\n"),
+  );
+  return [`# ${text("dossier.document.evidence.title")}`, ...blocks].join("\n\n");
+}
+
+/** The signed copy: the original pages unchanged, with the evidence sheet behind them. */
+export async function withEvidence(original: Uint8Array, evidence: Evidence[], created: Date): Promise<Uint8Array> {
+  const sheet = await PDFDocument.load(await renderPdf(evidenceMarkdown(evidence), text("dossier.document.evidence.title"), created));
+  const pdf = await PDFDocument.load(original);
+  for (const page of await pdf.copyPages(sheet, sheet.getPageIndices())) pdf.addPage(page);
+  pdf.setModificationDate(created);
+  return pdf.save({ useObjectStreams: false });
+}

@@ -232,8 +232,13 @@ grant execute on function lock_dossier_as(uuid, uuid) to service_role;
 -- Vastleggen, part two (lock-dossier, DATABASE 7.1): the confirmation as a document waiting for signatures,
 -- the signature of who locked under it with its evidence, and the request for the zzp'er with its link.
 -- Only once per dossier.
+-- The text of a document Kordis makes, as it was filled in: D3 shows it on the page, not only as a file.
+alter table documents add column body_md text;
+-- The signed copy with the evidence sheet behind it (2.12). The original stays as it was signed.
+alter table documents add column signed_file_path text;
+
 create or replace function attach_confirmation_as(p_actor uuid, p_dossier uuid, p_file_path text, p_file_hash text,
-  p_token_hash text, p_ip inet, p_user_agent text)
+  p_token_hash text, p_ip inet, p_user_agent text, p_body text)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare
   d dossiers;
@@ -266,13 +271,13 @@ begin
 
   perform set_config('kordis.actor_id', p_actor::text, true);
   insert into documents (booking_id, org_id, kind, title, file_path, file_hash, agreement_state, template_id,
-                         generated_from_dossier_id, uploaded_by)
+                         generated_from_dossier_id, uploaded_by, body_md)
   values (b.id, b.hiring_org_id, 'agreement',
           (select t(tp.name) from agreement_templates tp where tp.key = 'assignment_confirmation' and tp.is_current)
             || ' ' || (select name from projects where id = b.project_id),
           p_file_path, p_file_hash, 'awaiting_signature',
           (select id from agreement_templates where key = 'assignment_confirmation' and is_current),
-          d.id, p_actor)
+          d.id, p_actor, p_body)
   returning id into doc_id;
 
   insert into signature_requests (document_id, signer_profile_id, signer_email, signer_name, expires_at, sent_at, viewed_at)
@@ -295,8 +300,8 @@ begin
   return jsonb_build_object('code', 'ok', 'documentId', doc_id, 'requestId', worker_request,
                             'workerEmail', worker_email, 'workerName', worker_name);
 end $$;
-revoke execute on function attach_confirmation_as(uuid, uuid, text, text, text, inet, text) from public, anon, authenticated;
-grant execute on function attach_confirmation_as(uuid, uuid, text, text, text, inet, text) to service_role;
+revoke execute on function attach_confirmation_as(uuid, uuid, text, text, text, inet, text, text) from public, anon, authenticated;
+grant execute on function attach_confirmation_as(uuid, uuid, text, text, text, inet, text, text) to service_role;
 
 -- E8 after locking reads the snapshot, not the loose tables (E8 6): what it shows is what was frozen. Live
 -- are only the state, who locked or withdrew, and the documents with their signatures.
@@ -333,7 +338,7 @@ begin
         'intake', d.snapshot -> 'intake', 'foreign', coalesce((d.snapshot ->> 'foreign')::boolean, false)) end,
     'snapshotHash', d.snapshot_hash,
     'documents', (select coalesce(jsonb_agg(jsonb_build_object(
-        'id', x.id, 'title', x.title, 'state', x.agreement_state, 'filePath', x.file_path,
+        'id', x.id, 'title', x.title, 'state', x.agreement_state, 'filePath', coalesce(x.signed_file_path, x.file_path),
         'signers', (select coalesce(jsonb_agg(jsonb_build_object(
                        'name', sr.signer_name,
                        'signedAt', (select s.signed_at from signatures s where s.signature_request_id = sr.id))

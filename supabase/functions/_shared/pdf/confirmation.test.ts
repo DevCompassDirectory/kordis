@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PDFDocument } from "pdf-lib";
 import { describe, expect, it } from "vitest";
-import { confirmationFields, fileHash, fillTemplate, outcomeLine, renderPdf, termsLines } from "./confirmation.ts";
+import { agreementFields, confirmationFields, evidenceMarkdown, fileHash, fillTemplate, outcomeLine, renderPdf, termsLines, withEvidence } from "./confirmation.ts";
 import texts from "./texts.json" with { type: "json" };
 
 const root = process.cwd();
@@ -84,4 +84,42 @@ describe("de opdrachtbevestiging", () => {
     expect(await fileHash(one)).toMatch(/^[0-9a-f]{64}$/);
     expect((await PDFDocument.load(one)).getPageCount()).toBeGreaterThan(0);
   });
+
+  it("de vaste afspraak vult alles in uit de afspraak, met de wettelijke betaaltermijn als er geen is", () => {
+    const standing = readFileSync(join(root, "docs", "sjablonen", "vaste-afspraak.md"), "utf8").replace(/^<!--[\s\S]*?-->\n+/, "");
+    const filled = fillTemplate(
+      standing,
+      agreementFields({
+        name: "Geluid",
+        effectiveFrom: "2099-07-01",
+        terms: { rate_cents: 4500, rate_unit: "hour", payment_term_days: null, cancellation: "" },
+        parties: snapshot.parties,
+        insurance: { insurer: "Verzekeraar", policyNumber: "AB-1" },
+        actorName: "Petra",
+        workerName: "Sven",
+      }),
+      {},
+    );
+    expect(filled).not.toMatch(/\{\{|\}\}/);
+    expect(filled).toContain("# Vaste afspraak Geluid");
+    expect(filled).toContain("€ 45 per uur, zonder btw");
+    expect(filled).toContain("binnen 30 dagen");
+    expect(filled).toContain("Verzekeraar, polis AB-1");
+    expect(filled).toContain("Deze afspraak geldt vanaf 01-07-2099.");
+    expect(filled).toContain("Partijen hebben geen afspraak over annulering gemaakt.");
+  });
+
+  it("het bewijsblad komt achter het origineel, dat zelf niet verandert", async () => {
+    const at = new Date("2099-06-02T10:00:00Z");
+    const original = await renderPdf("# Document\n\nTekst", "Document", at);
+    const evidence = [
+      { method: "email_link", at: "2099-06-03T09:15:00Z", name: "Sven", email: "sven@example.nl", ip: "203.0.113.7", documentHash: "a".repeat(64) },
+      { method: "session", at: "2099-06-03T10:00:00Z", name: "Petra", email: "petra@podium.nl", ip: "203.0.113.8", documentHash: "a".repeat(64) },
+    ];
+    expect(evidenceMarkdown(evidence)).toContain("Getekend op 03-06-2099 om 11:15");
+    expect(evidenceMarkdown(evidence)).toContain("Via de link die naar dit e-mailadres is gestuurd");
+    const signed = await withEvidence(original, evidence, at);
+    expect((await PDFDocument.load(signed)).getPageCount()).toBe((await PDFDocument.load(original)).getPageCount() + 1);
+  });
 });
+

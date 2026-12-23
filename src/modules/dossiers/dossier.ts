@@ -219,3 +219,8 @@ export function waysOut(isChain: boolean): Decision[] {
   const ways: Decision[] = ["adjust", "switch_to_agency", "switch_to_payroll", "employ", "cancelled"];
   return isChain ? [...ways, "contract_directly"] : ways;
 }
+
+/** Opdrachtbevestiging intrekken (E8 4): only while it waits; open requests and links lapse. */
+export function withdrawConfirmation(documentId: string): Promise<FunctionResult<unknown>> {
+  return callWithSession("withdraw-agreement", { documentId });
+}

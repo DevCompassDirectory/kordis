@@ -99,6 +99,7 @@ export const paths = {
   // G. For everyone
   agenda: { path: "/agenda", page: "G1", kind: "app" },
   signing: { path: "/ondertekenen", page: "G2", kind: "app" },
+  signingDocument: { path: "/ondertekenen/document/:id", page: "G2", kind: "app" },
   notifications: { path: "/meldingen", page: "G3", kind: "app" },
 
   // H. Settings

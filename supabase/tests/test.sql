@@ -2385,11 +2385,11 @@ select test.ok('N145 na het vastleggen wijzigt niemand het dossier, ook de servi
 
 create temp table n146 as select
   (lock_dossier_as(test.id('P'), test.id('d31')) ->> 'code') resume,
-  (attach_confirmation_as(test.id('P'), test.id('d31'), 'a/b.pdf', 'geen-hash', 'tok', '10.0.0.1', 'proef') ->> 'code') bad_hash,
-  (attach_confirmation_as(test.id('Z1'), test.id('d31'), 'a/b.pdf', repeat('a', 64), 'tok', '10.0.0.1', 'proef') ->> 'code') worker;
+  (attach_confirmation_as(test.id('P'), test.id('d31'), 'a/b.pdf', 'geen-hash', 'tok', '10.0.0.1', 'proef', '# Opdrachtbevestiging') ->> 'code') bad_hash,
+  (attach_confirmation_as(test.id('Z1'), test.id('d31'), 'a/b.pdf', repeat('a', 64), 'tok', '10.0.0.1', 'proef', '# Opdrachtbevestiging') ->> 'code') worker;
 alter table n146 add column attached jsonb, add column again text, add column relock text;
-update n146 set attached = attach_confirmation_as(test.id('P'), test.id('d31'), 'org/d31.pdf', repeat('b', 64), 'tokhash31', '10.0.0.1', 'proef');
-update n146 set again = attach_confirmation_as(test.id('P'), test.id('d31'), 'org/d31b.pdf', repeat('c', 64), 'tokhash31b', '10.0.0.1', 'proef') ->> 'code';
+update n146 set attached = attach_confirmation_as(test.id('P'), test.id('d31'), 'org/d31.pdf', repeat('b', 64), 'tokhash31', '10.0.0.1', 'proef', '# Opdrachtbevestiging');
+update n146 set again = attach_confirmation_as(test.id('P'), test.id('d31'), 'org/d31b.pdf', repeat('c', 64), 'tokhash31b', '10.0.0.1', 'proef', '# Opdrachtbevestiging') ->> 'code';
 update n146 set relock = lock_dossier_as(test.id('P'), test.id('d31')) ->> 'code';
 select test.ok('N146 de opdrachtbevestiging: een keer, met de handtekening van wie vastlegt en het verzoek aan de zzp''er',
   (select resume = 'resume' and bad_hash = 'invalid_input' and worker = 'not_found' and attached ->> 'code' = 'ok'
@@ -2418,6 +2418,144 @@ select test.ok('N148 een vastgelegd dossier kan alleen nog worden ingetrokken; d
   (select withdrawn = 'ok' from n148)
   and (select state = 'withdrawn' and snapshot_hash = snapshot_hash_of(snapshot) from dossiers where id = test.id('d31'))
   and test.throws($$select test.svc('update dossiers set withdrawn_reason = ''x'' where id = ''' || test.id('d31') || '''')$$));
+-- 2.12: Tekenen. A withdrawn dossier takes its confirmation along; a standing agreement is put up by the
+-- company, signed by both through the link or the app, and only then signed. A signature never changes.
+create temp table n149 as select get_signing_by_token('tokhash31') seen,
+  (submit_signature_as(null, 'tokhash31', null, 'Z1 Test', repeat('b', 64), '10.0.0.2', 'proef') ->> 'code') signed;
+select test.ok('N149 een ingetrokken dossier trekt de opdrachtbevestiging mee: er valt niets meer te tekenen',
+  (select seen ->> 'code' = 'ok' and seen -> 'signing' ->> 'status' = 'withdrawn' and signed = 'token_revoked' from n149)
+  and (select agreement_state = 'withdrawn' and withdrawn_at is not null from documents where generated_from_dossier_id = test.id('d31'))
+  and not exists (select 1 from access_tokens where token_hash = 'tokhash31' and revoked_at is null));
+
+select test.svc($$insert into standing_agreements (id, connection_id, name, terms_set_id, state, effective_from, created_by)
+  values (test.put('saS', gen_random_uuid()), test.id('cX1'), 'Geluid', (select terms_set_id from standing_agreements where id = test.id('saX')),
+          'awaiting_signature', current_date + 7, test.id('Y'))$$);
+create temp table n150 as select
+  (prepare_agreement_signature_as(test.id('Z3'), test.id('saS')) ->> 'code') worker,
+  (prepare_agreement_signature_as(test.id('X'), test.id('saS')) ->> 'code') stranger,
+  prepare_agreement_signature_as(test.id('Y'), test.id('saS')) prepared;
+alter table n150 add column attached jsonb, add column again text, add column bad text;
+update n150 set bad = attach_agreement_document_as(test.id('Y'), test.id('saS'), 'Yorg/s.pdf', 'geen-hash', '# Vaste afspraak', 'toksaS') ->> 'code';
+update n150 set attached = attach_agreement_document_as(test.id('Y'), test.id('saS'), 'Yorg/s.pdf', repeat('d', 64), '# Vaste afspraak', 'toksaS');
+update n150 set again = attach_agreement_document_as(test.id('Y'), test.id('saS'), 'Yorg/s2.pdf', repeat('e', 64), '# Vaste afspraak', 'toksaS2') ->> 'code';
+select test.put('docS', (attached ->> 'documentId')::uuid) from n150;
+select test.put('reqSY', (select id from signature_requests where document_id = test.id('docS') and signer_profile_id = test.id('Y')));
+select test.put('reqSZ', (select id from signature_requests where document_id = test.id('docS') and signer_profile_id = test.id('Z3')));
+select test.ok('N150 klaarzetten om te tekenen: alleen de kant van het bedrijf, een keer, met een verzoek voor beide',
+  (select worker = 'not_found' and stranger = 'not_found' and prepared ->> 'code' = 'ok' and prepared ->> 'body' <> ''
+          and jsonb_array_length(prepared -> 'parties') = 2 and bad = 'invalid_input'
+          and attached ->> 'code' = 'ok' and attached ->> 'workerEmail' = 'z3@test.nl' and again = 'locked' from n150)
+  and (select kind = 'standing_agreement' and agreement_state = 'awaiting_signature' and body_md = '# Vaste afspraak'
+         from documents where id = test.id('docS'))
+  and test.id('reqSY') is not null and test.id('reqSZ') is not null
+  and exists (select 1 from access_tokens where token_hash = 'toksaS' and subject_id = test.id('reqSZ'))
+  and exists (select 1 from notifications where kind = 'signature_requested' and profile_id = test.id('Z3') and subject_id = test.id('docS')));
+
+select test.as('Z3');
+create temp table n151 as select signing_waiting(test.id('Z3org')) waiting_z, my_signing(test.id('Z3org')) list_z,
+  signing_document(test.id('reqSZ')) doc_z;
+select test.as('Y');
+alter table n151 add column list_y jsonb, add column doc_y jsonb;
+update n151 set list_y = my_signing(test.id('Yorg')), doc_y = signing_document(test.id('reqSZ'));
+select test.as('X');
+alter table n151 add column doc_x jsonb, add column list_x jsonb;
+update n151 set doc_x = signing_document(test.id('reqSZ')), list_x = my_signing(test.id('Z3org'));
+reset role;
+select test.ok('N151 G2: wat op jou wacht en op een ander, en een document alleen voor wie tekent of vroeg',
+  (select waiting_z = 1 and jsonb_array_length(list_z -> 'mine') = 1 and jsonb_array_length(list_z -> 'others') = 0
+          and (doc_z ->> 'mine')::boolean and doc_z ->> 'bodyMd' = '# Vaste afspraak'
+          and jsonb_array_length(doc_z -> 'signers') = 2
+          and jsonb_array_length(list_y -> 'mine') = 1 and jsonb_array_length(list_y -> 'others') = 1
+          and not (doc_y ->> 'mine')::boolean and doc_x is null and list_x is null from n151));
+
+create temp table n152 as select
+  get_signing_by_token('toksaS') seen,
+  (get_signing_by_token('bestaat-niet') ->> 'code') wrong,
+  (submit_signature_as(null, 'toksaS', null, 'Z3 Test', repeat('f', 64), '10.0.0.2', 'proef') ->> 'reason') changed,
+  (submit_signature_as(null, 'toksaS', null, 'Z', repeat('d', 64), '10.0.0.2', 'proef') ->> 'field') short_name,
+  (submit_signature_as(test.id('X'), null, test.id('reqSZ'), 'X Test', repeat('d', 64), '10.0.0.2', 'proef') ->> 'code') stranger;
+alter table n152 add column declined jsonb, add column declined_again text;
+update n152 set declined = decline_signature_as(null, 'toksaS', null, 'Eerst bellen');
+update n152 set declined_again = decline_signature_as(null, 'toksaS', null, 'Nog een keer') ->> 'code';
+select test.ok('N152 de link toont het document en weigert een ander kenmerk; ik teken niet laat het verzoek open',
+  (select seen ->> 'code' = 'ok' and seen -> 'signing' ->> 'status' = 'awaiting_signature' and seen -> 'signing' ->> 'fileHash' = repeat('d', 64)
+          and wrong = 'token_invalid' and changed = 'changed' and short_name = 'name' and stranger = 'not_found'
+          and declined ->> 'code' = 'ok' and declined ->> 'emails' like '%y@test.nl%' and declined_again = 'conflict' from n152)
+  and (select viewed_at is not null and declined_at is not null and decline_reason = 'Eerst bellen' and withdrawn_at is null
+         from signature_requests where id = test.id('reqSZ'))
+  and exists (select 1 from notifications where kind = 'signature_declined' and profile_id = test.id('Y') and subject_id = test.id('docS')));
+
+create temp table n153 as select submit_signature_as(null, 'toksaS', null, 'Z3 van Test', repeat('d', 64), '10.0.0.2', 'proef') first;
+alter table n153 add column again text, add column last jsonb, add column copy text, add column copy_again text;
+update n153 set again = submit_signature_as(null, 'toksaS', null, 'Z3 van Test', repeat('d', 64), '10.0.0.2', 'proef') ->> 'code';
+select test.ok('N153 getekend is het pas als beide hebben getekend',
+  (select first ->> 'code' = 'ok' and not (first ->> 'complete')::boolean and again = 'token_used' from n153)
+  and (select agreement_state = 'awaiting_signature' from documents where id = test.id('docS'))
+  and (select state = 'awaiting_signature' from standing_agreements where id = test.id('saS'))
+  and (select s.signer_name = 'Z3 van Test' and s.document_hash = repeat('d', 64) and s.evidence ->> 'method' = 'email_link'
+              and s.ip_address = '10.0.0.2'::inet and s.evidence ->> 'email' = 'z3@test.nl'
+         from signatures s where s.signature_request_id = test.id('reqSZ')));
+
+update n153 set last = submit_signature_as(test.id('Y'), null, test.id('reqSY'), 'Y Test', repeat('d', 64), '10.0.0.3', 'proef');
+update n153 set copy = attach_signed_copy_as(test.id('docS'), 'Yorg/s-getekend.pdf');
+update n153 set copy_again = attach_signed_copy_as(test.id('docS'), 'Yorg/s-getekend2.pdf');
+select test.ok('N154 de laatste handtekening maakt document en afspraak getekend, met het bewijsblad van beide',
+  (select last ->> 'code' = 'ok' and (last ->> 'complete')::boolean and jsonb_array_length(last -> 'evidence') = 2
+          and last -> 'evidence' -> 1 ->> 'method' = 'session' and copy = 'ok' and copy_again = 'conflict' from n153)
+  and (select agreement_state = 'signed' and signed_file_path = 'Yorg/s-getekend.pdf' from documents where id = test.id('docS'))
+  and (select state = 'signed' and signed_at is not null from standing_agreements where id = test.id('saS'))
+  and exists (select 1 from notifications where kind = 'document_signed' and profile_id = test.id('Z3') and subject_id = test.id('docS')));
+
+select test.ok('N155 een handtekening wijzigt en verdwijnt nooit, ook niet met de service role',
+  test.throws($$select test.svc('update signatures set signer_name = ''x'' where signature_request_id = ''' || test.id('reqSZ') || '''')$$)
+  and test.throws($$select test.svc('delete from signatures where signature_request_id = ''' || test.id('reqSZ') || '''')$$)
+  and (select (withdraw_agreement_as(test.id('Y'), test.id('docS')) ->> 'code') = 'conflict'));
+
+select test.svc($$insert into standing_agreements (id, connection_id, name, terms_set_id, state, effective_from, created_by)
+  values (test.put('saT', gen_random_uuid()), test.id('cX1'), 'Licht', (select terms_set_id from standing_agreements where id = test.id('saX')),
+          'awaiting_signature', current_date + 7, test.id('Y'))$$);
+create temp table n156 as select attach_agreement_document_as(test.id('Y'), test.id('saT'), 'Yorg/t.pdf', repeat('9', 64), '# Licht', 'toksaT') attached;
+select test.put('docT', (attached ->> 'documentId')::uuid) from n156;
+select test.put('reqTZ', (select id from signature_requests where document_id = test.id('docT') and signer_profile_id = test.id('Z3')));
+alter table n156 add column recent text, add column reminded text, add column by_worker text, add column withdrawn jsonb, add column after text;
+update n156 set recent = remind_signature_as(test.id('Y'), test.id('reqTZ'), 'toksaT2') ->> 'reason';
+select test.svc($$update signature_requests set sent_at = now() - interval '2 days' where id = test.id('reqTZ')$$);
+update n156 set reminded = remind_signature_as(test.id('Y'), test.id('reqTZ'), 'toksaT2') ->> 'code';
+update n156 set by_worker = withdraw_agreement_as(test.id('Z3'), test.id('docT')) ->> 'code';
+update n156 set withdrawn = withdraw_agreement_as(test.id('Y'), test.id('docT'));
+update n156 set after = submit_signature_as(null, 'toksaT2', null, 'Z3 Test', repeat('9', 64), '10.0.0.2', 'proef') ->> 'code';
+select test.ok('N156 herinneren een keer per dag met een nieuwe link; intrekken door wie vroeg laat elk verzoek vervallen',
+  (select recent = 'recent' and reminded = 'ok' and by_worker = 'not_found' and withdrawn ->> 'code' = 'ok'
+          and withdrawn ->> 'emails' like '%z3@test.nl%' and after = 'token_revoked' from n156)
+  and exists (select 1 from access_tokens where token_hash = 'toksaT2' and subject_id = test.id('reqTZ'))
+  and (select agreement_state = 'withdrawn' from documents where id = test.id('docT'))
+  and (select count(*) = 0 from signature_requests where document_id = test.id('docT') and withdrawn_at is null)
+  and (select count(*) = 0 from access_tokens where subject_id = test.id('reqTZ') and revoked_at is null)
+  and (select state = 'awaiting_signature' from standing_agreements where id = test.id('saT'))
+  and (select (prepare_agreement_signature_as(test.id('Y'), test.id('saT')) ->> 'code') = 'ok'));
+
+set role authenticated;
+select test.as('Z3');
+create temp table n157 as select
+  test.throws($$insert into signatures (signature_request_id, document_hash, signer_name, signer_email, email_verified_at, ip_address, evidence)
+                values (test.id('reqTZ'), 'x', 'x', 'x', now(), '10.0.0.1', '{}')$$) no_insert,
+  test.throws($$update signature_requests set declined_at = now() where id = test.id('reqTZ')$$) is not false no_update,
+  test.throws($$select submit_signature_as(null, 'toksaS', null, 'x', 'x', '10.0.0.1', 'x')$$) no_call,
+  test.throws($$select get_signing_by_token('toksaS')$$) no_get;
+reset role;
+select test.ok('N157 tekenen gaat alleen via de functies, niet rechtstreeks uit de browser',
+  (select no_insert and no_call and no_get from n157)
+  and (select declined_at is null from signature_requests where id = test.id('reqTZ')));
+set role authenticated;
+select test.as('Z3');
+create temp table n158 as select connection_agreements(test.id('cX1')) seen, my_signing(test.id('Z3org')) list;
+reset role;
+select test.ok('N158 E12 en G2 tonen het getekende document, en geen ingetrokken document',
+  (select (select a -> 'signing' ->> 'state' = 'signed' and a ->> 'side' = 'worker' and jsonb_array_length(a -> 'signing' -> 'signers') = 2
+             from jsonb_array_elements(seen) a where a ->> 'id' = test.id('saS')::text)
+      and (select a -> 'signing' is null or a -> 'signing' = 'null'::jsonb from jsonb_array_elements(seen) a where a ->> 'id' = test.id('saT')::text)
+      and jsonb_array_length(list -> 'signed') = 1 and jsonb_array_length(list -> 'mine') = 0 from n158));
+
 select test.svc($$update org_entitlements set valid_until = current_date - 1 where org_id = test.id('A')$$);
 
 \echo

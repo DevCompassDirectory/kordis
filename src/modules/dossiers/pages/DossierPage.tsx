@@ -207,7 +207,7 @@ function DossierBody({ dossier }: { dossier: Dossier }) {
 
       <DecisionList decisions={dossier.decisions} />
 
-      {dossier.state !== "draft" && <DocumentList documents={dossier.documents} />}
+      {dossier.state !== "draft" && <DocumentList documents={dossier.documents} canWithdraw={dossier.viewer === "manager"} onChanged={refresh} />}
       {dossier.snapshotHash && <p className="m-0 font-mono text-[12px] text-text-muted">{text("dossier.locked.hash", { hash: dossier.snapshotHash.slice(0, 16) })}</p>}
 
       {dossier.viewer === "project_lead" && <p className="m-0 text-[13px] text-text-muted">{text("dossier.lead.note")}</p>}

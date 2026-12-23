@@ -116,5 +116,20 @@
   "document.signer.worker": "Voor de opdrachtnemer: {name}",
   "document.signatures": "De handtekeningen staan met hun bewijs in Kordis, bij het vastgelegde dossier.",
   "document.snapshot": "Kenmerk van het vastgelegde dossier: {hash}",
-  "document.lockedBy": "Vastgelegd door {name} op {date}."
+  "document.lockedBy": "Vastgelegd door {name} op {date}.",
+  "document.signer.both": "Voor de opdrachtgever: {hiring}. Voor de opdrachtnemer: {worker}.",
+  "document.policy": "{insurer}, polis {number}",
+  "document.policy.none": "staat niet in Kordis",
+  "document.payment.default": "30",
+  "document.cancellation.none": "Partijen hebben geen afspraak over annulering gemaakt.",
+  "document.evidence.title": "Bewijsblad",
+  "document.evidence.signer": "{name}, {email}",
+  "document.evidence.at": "Getekend op {date} om {time}",
+  "document.evidence.method.email_link": "Via de link die naar dit e-mailadres is gestuurd",
+  "document.evidence.method.session": "Ingelogd in Kordis, met een bevestigd e-mailadres",
+  "document.evidence.method.click": "Ingelogd in Kordis, bij het vastleggen van het dossier",
+  "document.evidence.ip": "Adres van de verbinding: {ip}",
+  "document.evidence.hash": "Kenmerk van het document: {hash}",
+  "agreement.withdrawn": "De opdrachtbevestiging is ingetrokken.",
+  "agreement.withdraw.done": "De opdrachtbevestiging is ingetrokken."
 }

@@ -52,5 +52,18 @@
   "dossier.document.signer.worker": "Voor de opdrachtnemer: {name}",
   "dossier.document.signatures": "De handtekeningen staan met hun bewijs in Kordis, bij het vastgelegde dossier.",
   "dossier.document.snapshot": "Kenmerk van het vastgelegde dossier: {hash}",
-  "dossier.document.lockedBy": "Vastgelegd door {name} op {date}."
+  "dossier.document.lockedBy": "Vastgelegd door {name} op {date}.",
+  "dossier.document.signer.both": "Voor de opdrachtgever: {hiring}. Voor de opdrachtnemer: {worker}.",
+  "dossier.document.policy": "{insurer}, polis {number}",
+  "dossier.document.policy.none": "staat niet in Kordis",
+  "dossier.document.payment.default": "30",
+  "dossier.document.cancellation.none": "Partijen hebben geen afspraak over annulering gemaakt.",
+  "dossier.document.evidence.title": "Bewijsblad",
+  "dossier.document.evidence.signer": "{name}, {email}",
+  "dossier.document.evidence.at": "Getekend op {date} om {time}",
+  "dossier.document.evidence.method.email_link": "Via de link die naar dit e-mailadres is gestuurd",
+  "dossier.document.evidence.method.session": "Ingelogd in Kordis, met een bevestigd e-mailadres",
+  "dossier.document.evidence.method.click": "Ingelogd in Kordis, bij het vastleggen van het dossier",
+  "dossier.document.evidence.ip": "Adres van de verbinding: {ip}",
+  "dossier.document.evidence.hash": "Kenmerk van het document: {hash}"
 }

@@ -39,5 +39,8 @@
   "ended.on": "Beeindigd op {date}",
   "earlier": "Eerdere afspraken",
   "decline.title": "Het voorstel van {name} afwijzen?",
-  "decline.body": "Het voorstel stopt hier. Willen jullie later toch iets afspreken, dan begin je een nieuwe afspraak."
+  "decline.body": "Het voorstel stopt hier. Willen jullie later toch iets afspreken, dan begin je een nieuwe afspraak.",
+  "sign.withdraw": "Intrekken",
+  "sign.withdraw.body": "Het verzoek om te tekenen vervalt. Daarna kun je de afspraak opnieuw klaarzetten.",
+  "sign.withdrawn": "Ingetrokken. Je kunt de afspraak opnieuw klaarzetten."
 }

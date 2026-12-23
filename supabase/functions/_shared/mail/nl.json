@@ -269,6 +269,31 @@
       "subject": "{orgName} vraagt je om te tekenen",
       "body": "Je dossier voor {projectName} is vastgelegd. {orgName} vraagt je om de opdrachtbevestiging te lezen en te tekenen. Daarna lees je in Kordis hetzelfde dossier als {orgName}.",
       "button": "Lezen en tekenen"
+    },
+    "sign.request": {
+      "subject": "{orgName} vraagt je om te tekenen",
+      "body": "{orgName} vraagt je om {document} te lezen en te tekenen. Dat kan zonder in te loggen.",
+      "button": "Lezen en tekenen"
+    },
+    "sign.reminder": {
+      "subject": "Herinnering: {orgName} wacht op je handtekening",
+      "body": "Je hebt {document} nog niet getekend.",
+      "button": "Lezen en tekenen"
+    },
+    "sign.signed": {
+      "subject": "{name} heeft {document} getekend",
+      "body": "Het document is nu door iedereen getekend.",
+      "button": "Document bekijken"
+    },
+    "sign.declined": {
+      "subject": "{name} tekent {document} niet",
+      "body": "{name} heeft aangegeven niet te tekenen. De reden staat bij het document.",
+      "button": "Document bekijken"
+    },
+    "sign.withdrawn": {
+      "subject": "{document} is ingetrokken",
+      "body": "{orgName} heeft het document ingetrokken. Je hoeft niets meer te tekenen.",
+      "button": ""
     }
   },
   "shared": {

@@ -1,7 +1,7 @@
 // The route around every page of the app (groups E to H, ARCHITECTUUR 3.40): the data, the messages,
 // the bar without a connection, the session, and the company you work for.
 import "~/core/i18n/app";
-import { QueryClientProvider, useQueryClient } from "@tanstack/react-query";
+import { QueryClientProvider, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useCallback, useMemo, useState } from "react";
 import { Outlet, useNavigate } from "react-router";
 import { switchParty, useActiveParty } from "~/core/auth/activeParty";
@@ -11,6 +11,7 @@ import { AppFrame } from "~/core/layout";
 import { href } from "~/core/routing/paths";
 import { ErrorState, OfflineBar, Skeleton, ToastProvider } from "~/core/ui";
 import { AppRail } from "~/app/AppRail";
+import { fetchSigningWaiting } from "~/app/counts";
 import { RequireSession } from "~/app/guards/RequireSession";
 import { startOf } from "~/app/navigation";
 import { PartyContext, type PartyContextValue } from "~/app/party";
@@ -33,6 +34,8 @@ function WithParty({ children }: { children: ReactNode }) {
   const text = useText();
   const [collapsed, setCollapsed] = useState(false);
   const parties = state.status === "ready" ? state.parties : null;
+  const orgId = state.status === "ready" ? state.party.orgId : null;
+  const signatures = useQuery({ queryKey: ["signingWaiting", orgId], queryFn: () => fetchSigningWaiting(orgId!), enabled: orgId !== null });
   const switchTo = useCallback(
     (orgId: string) => {
       const target = parties?.find((p) => p.orgId === orgId);
@@ -68,6 +71,7 @@ function WithParty({ children }: { children: ReactNode }) {
             onSwitch={switchTo}
             collapsed={collapsed}
             onToggle={() => setCollapsed((c) => !c)}
+            counts={{ signatures: signatures.data ?? 0 }}
           />
         }
       >

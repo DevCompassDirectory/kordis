@@ -44,6 +44,17 @@ export interface Agreement {
   terms: TermsValues | null;
   proposal: OpenProposal | null;
   proposals: number;
+  /** Which side you are on this relation: only the company puts it up for signing (E12 4). */
+  side: Side | null;
+  /** The document to sign, from the moment it was put up (2.12). */
+  signing: AgreementSigning | null;
+}
+
+export interface AgreementSigning {
+  documentId: string;
+  state: "awaiting_signature" | "signed";
+  myRequestId: string | null;
+  signers: Array<{ requestId: string; name: string; signedAt: string | null }>;
 }
 
 const terms = (row: unknown): TermsValues | null => (row ? fromRow(row as TermsRow) : null);
@@ -72,6 +83,8 @@ interface AgreementRow {
   terms: TermsRow | null;
   proposal: ProposalRow | null;
   proposals: number;
+  side?: Side | null;
+  signing?: { document_id: string; state: "awaiting_signature" | "signed"; my_request_id: string | null; signers: Array<{ requestId: string; name: string; signedAt: string | null }> } | null;
 }
 
 export function toAgreement(a: AgreementRow): Agreement {
@@ -99,6 +112,10 @@ export function toAgreement(a: AgreementRow): Agreement {
         }
       : null,
     proposals: a.proposals,
+    side: a.side ?? null,
+    signing: a.signing
+      ? { documentId: a.signing.document_id, state: a.signing.state, myRequestId: a.signing.my_request_id, signers: a.signing.signers ?? [] }
+      : null,
   };
 }
 
@@ -160,3 +177,13 @@ export const introTerms = (raw: unknown): IntroTerms | null => {
   const r = raw as { agreementId: string; proposalId: string; name: string; effectiveFrom: string | null; terms: TermsRow };
   return { ...r, terms: fromRow(r.terms) };
 };
+
+/** Klaarzetten om te tekenen (E12 4): the company side makes the document; both get a request. */
+export function prepareAgreementSignature(agreementId: string) {
+  return callWithSession<{ documentId: string; mailed: boolean }>("request-agreement-signature", { agreementId });
+}
+
+/** Intrekken while it waits for signatures: it can be put up again afterwards. */
+export function withdrawAgreementDocument(documentId: string) {
+  return callWithSession("withdraw-agreement", { documentId });
+}

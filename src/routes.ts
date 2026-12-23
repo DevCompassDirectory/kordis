@@ -34,6 +34,7 @@ export default [
   route(routePath("linkInvite"), "modules/links/pages/InvitePage.tsx"),
   route(routePath("linkIntro"), "modules/network/pages/IntroPage.tsx"),
   route(routePath("linkJob"), "modules/jobs/pages/JobLinkPage.tsx"),
+  route(routePath("linkSign"), "modules/signing/pages/SignLinkPage.tsx"),
   layout("site/frame/SiteLayout.tsx", [
     route(routePath("login"), "modules/auth/pages/LoginPage.tsx"),
     route(routePath("forgotPassword"), "modules/auth/pages/ForgotPasswordPage.tsx"),
@@ -64,6 +65,8 @@ export default [
     ]),
     route(routePath("dossier"), "modules/dossiers/pages/DossierPage.tsx"),
     route(routePath("dossierComplete"), "modules/dossiers/pages/CompletePage.tsx"),
+    route(routePath("signing"), "modules/signing/pages/SigningPage.tsx"),
+    route(routePath("signingDocument"), "modules/signing/pages/SignAppPage.tsx"),
     route(routePath("network"), "modules/network/pages/NetworkPage.tsx"),
     route(routePath("networkPerson"), "modules/network/pages/NetworkPersonPage.tsx"),
     route(routePath("clients"), "modules/network/pages/ClientsPage.tsx"),

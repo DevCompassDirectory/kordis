@@ -1,6 +1,10 @@
 // The patterns (KORDIS-COMPONENTS 3 and 4). They know the words of Kordis and fetch nothing.
 export { AutosaveStatus } from "./commit/AutosaveStatus";
 export type { AutosaveStatusProps } from "./commit/AutosaveStatus";
+export { CommitRecords } from "./commit/CommitRecords";
+export type { CommitRecordsProps } from "./commit/CommitRecords";
+export { commitActions } from "./commit/commitActions";
+export type { CommitAction, CommitRecord } from "./commit/commitActions";
 export { DocumentRow, megabytes } from "./documents/DocumentRow";
 export type { DocumentRowProps } from "./documents/DocumentRow";
 export { UploadField, uploadMaxBytes, uploadTypes } from "./documents/UploadField";

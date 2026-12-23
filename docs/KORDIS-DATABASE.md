@@ -2523,11 +2523,18 @@ Wie de status zet:
 | Dossier vastgelegd | `lock-dossier` | de bevestiging met `awaiting_signature`, en de eerste handtekening |
 | Ander document ter ondertekening | `request-signature` | `awaiting_signature` op het document |
 | Laatste handtekening gezet | `submit-signature` | `signed` op het document, en bij een vaste afspraak `signed` op de afspraak |
-| Ingetrokken | `withdraw-agreement` | `withdrawn`, `withdrawn_at`, en `withdrawn_at` op de open verzoeken |
+| Ingetrokken | `withdraw-agreement` | `withdrawn`, `withdrawn_at`, en `withdrawn_at` op de open verzoeken. De links vervallen. Een vaste afspraak blijft op `awaiting_signature` en kan opnieuw worden klaargezet |
+| Dossier ingetrokken | `withdraw-dossier` | de opdrachtbevestiging die nog wacht gaat mee op `withdrawn`, met de verzoeken en de links (trigger in 0051) |
+| Ik teken niet | `submit-signature` | `declined_at` en `decline_reason` op het verzoek. Het verzoek blijft open tot wie het vroeg het intrekt |
+| Getekende kopie gemaakt | `submit-signature` | `signed_file_path`: het origineel met het bewijsblad erachter, naast het origineel als `...-getekend.pdf`. Het origineel blijft ongewijzigd |
 
 **Een document is pas ondertekend als alle verzoeken getekend zijn.** Bij een vaste afspraak en bij een opdrachtbevestiging tekenen er twee.
 
 **Iedereen op het project.** Staat `requires_all_signatures` aan bij een document van een project, dan maakt `request-signature` een verzoek voor iedereen met een geaccepteerde boeking op dat project. Wie later op het project komt, krijgt het verzoek van `respond-to-booking` (FLOWS KE-6).
+
+**Wat 0051 toevoegt (2.12).** `signature_requests` krijgt `declined_at` en `decline_reason`; `documents` kreeg in 0050 `body_md` (de ingevulde tekst, die D3 toont) en `signed_file_path`. Een handtekening verandert en verdwijnt nooit, ook niet met de service role (trigger `signatures_sealed`). De functies, allemaal alleen voor de service role behalve de drie om te lezen: `get_signing_by_token`, `submit_signature_as`, `decline_signature_as`, `attach_signed_copy_as`, `prepare_agreement_signature_as`, `attach_agreement_document_as`, `withdraw_agreement_as`, `remind_signature_as`; om te lezen met de sessie `signing_document`, `my_signing` (G2) en `signing_waiting` (het getal in het menu). `connection_agreements` geeft per afspraak ook de kant en het document om te tekenen.
+
+**Het e-mailadres als bewijs.** Via de link telt het openen van de link als bevestiging van het adres (`method = email_link`): de link ging alleen naar dat adres. In de app telt de bevestiging van het account (`method = session`). Het bewijsblad zegt welke.
 
 ### 7.2 Handtekening, eIDAS-conform, zelf gebouwd
 
@@ -4370,7 +4377,8 @@ Twee regels die uit ervaring komen: **bestanden krijgen nooit de originele besta
 | `request-signature` | HTTP | wie het document beheert | Verzoek aanmaken, token `signature`, e-mail versturen, document op `awaiting_signature`. Bij een document voor iedereen: een verzoek per persoon op het project |
 | `get-signing-by-token` | HTTP publiek, token | houder van het token | Dit ene document, de ondertekenaar en de hash, met een kort geldige link naar het bestand |
 | `submit-signature` | HTTP publiek met token, of sessie | de ondertekenaar | Token verifieren, bewijsblad schrijven, document op `signed` zodra alle verzoeken getekend zijn. Bij een vaste afspraak ook de afspraak op `signed` |
-| `withdraw-agreement` | HTTP | eigenaar of planner | Document op `withdrawn`, `withdrawn_at` op het document en op de open verzoeken |
+| `withdraw-agreement` | HTTP | eigenaar of planner | Document op `withdrawn`, `withdrawn_at` op het document en op de open verzoeken, de links ingetrokken, een mail aan wie nog niet tekende. Via `withdraw_agreement_as` |
+| `remind-signature` | HTTP | wie om de handtekening vroeg | Hooguit een keer per dag per verzoek: een nieuwe link en de mail `sign.reminder`. De oude link blijft werken tot hij verloopt. Via `remind_signature_as` |
 | `export-dossier` | HTTP | eigenaar of planner | Volledige bundel als pdf conform Handleiding bedrijfsbezoeken. Werkt ook zonder recht op de kern |
 
 **Achtergrond**

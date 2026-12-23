@@ -1271,3 +1271,23 @@ Pascal gaf op 23-12 akkoord op de negen voorstellen voor 2.10.
 | In het project | migratie 0050 en de functie wachten op 0049: `db push` zet ze samen in het project, en 0049 gaat pas als Pascal de sjablonen heeft gelezen |
 | Databasetests | N144 tot en met N148: vastleggen pas als alles er is, verzegeld ook voor de service role, een bevestiging een keer met de eerste handtekening en het verzoek, E8 uit de snapshot, en intrekken als enige stap daarna. F13 en F16 aangepast. De tegenproef geeft nog 23 fouten |
 
+
+### 3.73 Tekenen (23-12)
+
+| Onderwerp | Keuze |
+|---|---|
+| Drie plekken | D3 op `/ondertekenen/:token` met de link, zonder account. Dezelfde inhoud in de app op `/ondertekenen/document/:id`, met het id van het verzoek en de sessie. G2 op `/ondertekenen` met de tabs Wacht op mij, Wacht op een ander en Getekend, voor de onderneming waar je nu voor werkt. G2 staat in het menu, met het getal uit `signing_waiting` |
+| Getekend | pas als alle verzoeken van het document getekend zijn. Dan gaat het document op `signed`, bij een vaste afspraak ook de afspraak, en eindigt de afspraak die hij vervangt (`superseded`). Iedereen die tekende krijgt een melding en de mail `sign.signed` |
+| Het kenmerk | de browser stuurt de hash mee die hij toonde. Wijkt die af van het document, dan weigert de database met `conflict` en zegt D3 dat de pagina opnieuw moet |
+| Het e-mailadres als bewijs | via de link telt het openen van de link (`email_link`); in de app de bevestiging van het account (`session`). Het bewijsblad noemt welke |
+| Het bewijsblad | per handtekening de naam, het adres, het tijdstip, de manier, het adres van de verbinding en het kenmerk. Achter het origineel geplakt als `...-getekend.pdf`, naast het origineel, in `documents.signed_file_path`. Het origineel blijft wat er getekend is. Lukt de kopie niet, dan staat de handtekening toch, met het bewijs in Kordis |
+| Ik teken niet | met een reden die leeg mag zijn. Wie het vroeg krijgt een melding en de mail `sign.declined`, zonder de reden: die staat bij het document in de app. Het verzoek blijft open tot het wordt ingetrokken |
+| De vaste afspraak | Klaarzetten om te tekenen op E12, alleen voor de kant van het bedrijf, op een afspraak die op Wacht op handtekening staat. De functie vult `docs/sjablonen/vaste-afspraak.md` in uit de afspraak, met de polis van de zzp'er als die er is en anders `staat niet in Kordis`, en de wettelijke 30 dagen als er geen betaaltermijn is. Een verzoek voor wie klaarzet (tekent in de app) en een voor de eigenaar van de onderneming van de zzp'er, met een link |
+| Intrekken | `withdraw-agreement`: eigenaar of planner, alleen zolang het wacht. Op E8 Opdrachtbevestiging intrekken, op E12 Intrekken. De links vervallen; wie nog niet tekende krijgt `sign.withdrawn`, zonder knop. Een vaste afspraak kan daarna opnieuw worden klaargezet. Een ingetrokken dossier trekt zijn opdrachtbevestiging mee (trigger) |
+| Herinner | `remind-signature`, nieuw: hooguit een keer per dag per verzoek, met een nieuwe link. Op de pagina van het document in de app, niet in de rij van G2: een knop in een rij die zelf een link is, kan niet |
+| De tekst op D3 | `documents.body_md`, de ingevulde markdown, als HTML met `marked`. HTML in de tekst wordt tekst, een link alleen zijn tekst. Pas onderaan geweest, of na een tweede klik, wordt er getekend |
+| In het kort | niet gebouwd: de tekst van het document zelf staat er volledig boven het formulier. Komt als D3 het nodig blijkt te hebben |
+| `request-signature` | naar 2.13: in 2.12 bestaat geen document dat je zelf toevoegt |
+| Een verlopen link | noemt wie het vroeg, verder niets van het document (D00 3) |
+| In het project | migratie 0051 en de vijf functies wachten op 0049, net als 0050 en `lock-dossier` |
+| Databasetests | N149 tot en met N158: intrekken met het dossier, klaarzetten alleen door het bedrijf, G2 en het document alleen voor wie tekent of vroeg, het kenmerk en ik teken niet, getekend pas met beide en dan de afspraak, een handtekening verandert nooit, herinneren en intrekken, alleen via de functies, en E12 en G2 na het tekenen |

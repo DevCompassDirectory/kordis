@@ -389,6 +389,25 @@ De stand `proposal_back` (TEKSTEN-APP-M2A, `status.step`) is erbij gekomen: het 
 | `dossier.document.snapshot` | Kenmerk van het vastgelegde dossier: {hash} |
 | `dossier.document.lockedBy` | Vastgelegd door {name} op {date}. |
 
+### Bij het bouwen erbij (2.12)
+
+| Sleutel | Tekst |
+|---|---|
+| `dossier.document.signer.both` | Voor de opdrachtgever: {hiring}. Voor de opdrachtnemer: {worker}. |
+| `dossier.document.policy` | {insurer}, polis {number} |
+| `dossier.document.policy.none` | staat niet in Kordis |
+| `dossier.document.payment.default` | 30 |
+| `dossier.document.cancellation.none` | Partijen hebben geen afspraak over annulering gemaakt. |
+| `dossier.document.evidence.title` | Bewijsblad |
+| `dossier.document.evidence.signer` | {name}, {email} |
+| `dossier.document.evidence.at` | Getekend op {date} om {time} |
+| `dossier.document.evidence.method.email_link` | Via de link die naar dit e-mailadres is gestuurd |
+| `dossier.document.evidence.method.session` | Ingelogd in Kordis, met een bevestigd e-mailadres |
+| `dossier.document.evidence.method.click` | Ingelogd in Kordis, bij het vastleggen van het dossier |
+| `dossier.document.evidence.ip` | Adres van de verbinding: {ip} |
+| `dossier.document.evidence.hash` | Kenmerk van het document: {hash} |
+| `dossier.agreement.withdrawn` | De opdrachtbevestiging is ingetrokken. |
+
 ---
 
 ## 5. Tekenen (D3 en G2)
@@ -435,6 +454,37 @@ De stand `proposal_back` (TEKSTEN-APP-M2A, `status.step`) is erbij gekomen: het 
 | `signing.row.expired` | Verlopen. Vraag een nieuw verzoek aan. |
 | `signing.empty` | Er wacht niets op je handtekening. |
 | `signing.otherOrg` | Bij {orgName} wacht ook iets op je handtekening. |
+
+### Bij het bouwen erbij (2.12)
+
+| Sleutel | Tekst |
+|---|---|
+| `sign.record.title` | Wat we vastleggen |
+| `sign.record.name` | Je naam |
+| `sign.record.email` | Je e-mailadres |
+| `sign.record.timestamp` | Het tijdstip |
+| `sign.record.ip` | Het adres van je verbinding |
+| `sign.record.hash` | Het kenmerk van het document |
+| `sign.record.signature` | Je handtekening |
+| `sign.text.title` | Het document |
+| `sign.open` | Het document openen |
+| `sign.done.waiting` | Getekend is het pas als iedereen heeft getekend. Je krijgt dan een mail. |
+| `sign.done.complete` | Iedereen heeft getekend. |
+| `sign.error.changed` | Het document is veranderd sinds je het opende. Laad de pagina opnieuw. |
+| `sign.error.used` | Dit document heb je al getekend. |
+| `sign.decline.optional` | Mag leeg blijven. |
+| `sign.view.declined` | {name} tekent niet. |
+| `sign.view.reason` | Reden: {reason} |
+| `sign.remind` | Herinner |
+| `sign.reminded` | Herinnering verstuurd aan {name}. |
+| `sign.remind.recent` | Je hebt in de laatste dag al een herinnering gestuurd. |
+| `signing.row.declined` | Tekent niet |
+| `signing.row.waitingOn` | Wacht op {name} |
+| `signing.row.signed` | Getekend op {date} |
+| `agreement.sign.withdraw` | Intrekken |
+| `agreement.sign.withdraw.body` | Het verzoek om te tekenen vervalt. Daarna kun je de afspraak opnieuw klaarzetten. |
+| `agreement.sign.withdrawn` | Ingetrokken. Je kunt de afspraak opnieuw klaarzetten. |
+| `dossier.agreement.withdraw.done` | De opdrachtbevestiging is ingetrokken. |
 
 ---
 

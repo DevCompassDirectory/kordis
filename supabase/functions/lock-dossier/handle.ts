@@ -44,7 +44,7 @@ export interface Deps {
   hit: RateLimitHit;
   lock: (actor: string, dossierId: string) => Promise<Locked>;
   upload: (path: string, bytes: Uint8Array) => Promise<void>;
-  attach: (actor: string, dossierId: string, path: string, hash: string, tokenHash: string, ip: string, userAgent: string | null) => Promise<Attached>;
+  attach: (actor: string, dossierId: string, path: string, hash: string, tokenHash: string, ip: string, userAgent: string | null, body: string) => Promise<Attached>;
   send: SendMail;
   origins: string[];
   now: () => Date;
@@ -116,7 +116,7 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
     const hash = await fileHash(bytes);
     const path = `${locked.orgId}/${locked.bookingId}/opdrachtbevestiging-${dossierId}.pdf`;
     await deps.upload(path, bytes);
-    attached = await deps.attach(user.id, dossierId, path, hash, await tokenHash(token), clientIp(request) ?? "0.0.0.0", request.headers.get("user-agent"));
+    attached = await deps.attach(user.id, dossierId, path, hash, await tokenHash(token), clientIp(request) ?? "0.0.0.0", request.headers.get("user-agent"), markdown);
   } catch {
     return fail(pending, headers);
   }

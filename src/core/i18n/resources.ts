@@ -23,6 +23,8 @@ import type inviteTexts from "./locales/nl/invite.json";
 import type linkTexts from "./locales/nl/link.json";
 import type passportTexts from "./locales/nl/passport.json";
 import type settingsTexts from "./locales/nl/settings.json";
+import type signTexts from "./locales/nl/sign.json";
+import type signingTexts from "./locales/nl/signing.json";
 import type uploadTexts from "./locales/nl/upload.json";
 import common from "./locales/nl/common.json";
 import dossier from "./locales/nl/dossier.json";
@@ -66,6 +68,8 @@ export interface LazyResources {
   jobs: typeof jobsTexts;
   people: typeof peopleTexts;
   settings: typeof settingsTexts;
+  sign: typeof signTexts;
+  signing: typeof signingTexts;
   upload: typeof uploadTexts;
 }
 
