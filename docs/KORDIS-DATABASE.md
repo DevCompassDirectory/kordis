@@ -2404,6 +2404,8 @@ end $$;
 - bij de snelle route: welke intake de werkende bevestigde en wanneer
 - het land van vestiging van beide partijen. Is een van beide niet Nederlands, dan staat erbij dat het kader Nederlands is en dat de gebruiker zelf nagaat wat er voor zijn situatie geldt
 
+De vorm (versie 1, migratie 0050): `content` (wat E8 toont: de persoon, de rollen, de uitkomst, de bron, de afspraken, de besluiten en de gezichtspunten met hun vragen en toelichtingen), `requirements`, `certificates`, `intake`, `fastRoute`, `terms` (met het spoor van voorstellen), `inquiry` (leeg tot 2.14), `parties`, `foreign`, `place` en `deviates`. De hash is sha256 over de tekst van de snapshot, in de database (`snapshot_hash_of`). Na het vastleggen leest `dossier_view` de snapshot; alleen de stand, het intrekken en de documenten zijn live.
+
 **Waarom zowel losse antwoorden als een snapshot.** De losse rijen zijn de data waarop je filtert, rapporteert en de onderbouwing toont: principe 8, gegevens boven documenten. De snapshot plus hash is wat je bij een controle laat zien: het bewijs dat er na het vastleggen niets is bijgeschaafd. Zonder de hash is onwijzigbaar een belofte. Met de hash is het aantoonbaar.
 
 `dossier_decisions` is het minst voor de hand liggende maar juridisch belangrijkste tabelletje in het schema. Een gedocumenteerde afweging, ook een besluit om toch door te gaan of juist om iemand niet in te huren, is bewijs van goede beheersing. Zonder deze tabel verdwijnt precies het bewijs dat de klant het hardst nodig heeft.
@@ -2504,12 +2506,14 @@ create index on documents (org_id, created_at desc);
 
 **Een document draagt precies een status.** De twee documenten die Kordis maakt dragen `agreement_state` (Concept, Wacht op handtekening, Ondertekend, Ingetrokken). Elk geupload document draagt `document_state` (Toegevoegd, Wacht op handtekening, Ondertekend). Nooit allebei: de check `documents_one_state` dwingt het af.
 
-**Vastleggen komt voor het tekenen** (KORDIS-DOSSIER 10.5). De bevestiging wordt gemaakt uit de antwoorden, en die mogen daarna niet meer veranderen. Daarom doet `lock-dossier` vier dingen in een transactie:
+**Vastleggen komt voor het tekenen** (KORDIS-DOSSIER 10.5). De bevestiging wordt gemaakt uit de antwoorden, en die mogen daarna niet meer veranderen. Daarom doet `lock-dossier` vier dingen:
 
 1. de snapshot bouwen en het dossier vastleggen
 2. de opdrachtbevestiging maken
 3. de handtekening van wie vastlegt eronder zetten
 4. het ondertekenverzoek voor de werkende aanmaken en versturen
+
+Een pdf kan niet in een transactie van de database. Daarom in drie delen (ARCHITECTUUR 3.72): `lock_dossier_as` doet 1 in een transactie; de functie maakt de pdf uit de snapshot en zet hem in de bucket `documents`; `attach_confirmation_as` doet 3 en 4 in een transactie, met het document, de twee verzoeken en het token. Mislukt het tweede of derde deel, dan blijft het dossier vastgelegd en gaat een nieuwe aanroep verder bij de pdf. Twee keer vastleggen kan niet; een tweede bevestiging ook niet.
 
 Wie de status zet:
 

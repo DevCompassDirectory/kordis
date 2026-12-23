@@ -294,3 +294,32 @@ export function todoOf(job: Job): Array<{ kind: "certificate"; name: string; don
     .map((r) => ({ kind: "certificate" as const, name: r.name, done: r.status === "has" }));
   return [...certificates, { kind: "intake" as const, done: job.intakeValid === true }];
 }
+
+export interface JobDossier {
+  id: string;
+  state: "locked" | "withdrawn";
+  outcome: "independent" | "attention" | "doubt";
+  withdrawnAt: string | null;
+  withdrawnReason: string | null;
+}
+
+/** The newest dossier of the job he may read: only after locking (dossiers_select, F4 7). Null before. */
+export async function fetchJobDossier(bookingId: string): Promise<JobDossier | null> {
+  const { data, error } = await client()
+    .from("dossiers")
+    .select("id, state, outcome, withdrawn_at, withdrawn_reason")
+    .eq("booking_id", bookingId)
+    .neq("state", "draft")
+    .order("created_at", { ascending: false })
+    .limit(1);
+  if (error) throw error;
+  const row = (data as Array<Record<string, string | null>> | null)?.[0];
+  if (!row) return null;
+  return {
+    id: String(row.id),
+    state: row.state as JobDossier["state"],
+    outcome: row.outcome as JobDossier["outcome"],
+    withdrawnAt: row.withdrawn_at ?? null,
+    withdrawnReason: row.withdrawn_reason ?? null,
+  };
+}

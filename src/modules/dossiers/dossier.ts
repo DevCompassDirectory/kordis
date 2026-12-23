@@ -6,6 +6,7 @@ import { getSupabase } from "~/core/data/supabase";
 import { fromRow, type TermsRow } from "~/core/patterns/terms/termsSchema";
 import type { SourceRef, TermsValues, ViewpointDirection } from "~/core/patterns/types";
 import type { DossierOutcome, DossierState } from "~/core/status/enums";
+import type { IntakeSummary } from "~/modules/dossiers/completion";
 
 function client() {
   const c = getSupabase();
@@ -62,10 +63,31 @@ export interface Dossier {
   terms: { values: TermsValues | null; agreementName: string | null; agreementSignedAt: string | null };
   decisions: Array<{ decision: Decision; rationale: string; by: string; at: string }>;
   viewpoints: DossierViewpoint[];
+  viewerName: string;
+  snapshotHash: string | null;
+  /** Certificates and intake as they were at locking (E8 3.8); null before. */
+  facts: DossierFacts | null;
+  documents: DossierDocument[];
+}
+
+export interface DossierFacts {
+  requirements: Array<{ roleName: string; certificates: string[] }>;
+  certificates: Array<{ name: string; validUntil: string | null; validThroughJob: boolean }>;
+  intake: IntakeSummary | null;
+  foreign: boolean;
+}
+
+export interface DossierDocument {
+  id: string;
+  title: string;
+  state: "draft" | "awaiting_signature" | "signed" | "withdrawn";
+  filePath: string;
+  signers: Array<{ name: string; signedAt: string | null }>;
 }
 
 type Raw = Record<string, unknown>;
 const str = (v: unknown) => (typeof v === "string" ? v : null);
+const strs = (v: unknown) => (Array.isArray(v) ? v.map(String) : []);
 
 export function dossierFrom(raw: unknown): Dossier | null {
   if (!raw || typeof raw !== "object") return null;
@@ -97,6 +119,10 @@ export function dossierFrom(raw: unknown): Dossier | null {
     withdrawnReason: str(r.withdrawnReason),
     newDossierId: str(r.newDossierId),
     proceeded: r.proceeded === true,
+    viewerName: String(r.viewerName ?? ""),
+    snapshotHash: str(r.snapshotHash),
+    facts: factsFrom(r.facts),
+    documents: Array.isArray(r.documents) ? (r.documents as DossierDocument[]) : [],
     source: {
       note: String(source.note ?? ""),
       version: String(source.version ?? ""),
@@ -125,6 +151,21 @@ export function dossierFrom(raw: unknown): Dossier | null {
   };
 }
 
+function factsFrom(raw: unknown): DossierFacts | null {
+  if (!raw || typeof raw !== "object") return null;
+  const f = raw as Raw;
+  const intake = f.intake && typeof f.intake === "object" ? (f.intake as Raw) : null;
+  return {
+    requirements: Array.isArray(f.requirements) ? (f.requirements as DossierFacts["requirements"]) : [],
+    certificates: Array.isArray(f.certificates) ? (f.certificates as DossierFacts["certificates"]) : [],
+    intake:
+      intake && typeof intake.filledAt === "string"
+        ? { filledOn: intake.filledAt.slice(0, 10), clients: strs(intake.clients), share: strs(intake.share), acquisition: strs(intake.acquisition), declines: strs(intake.declines) }
+        : null,
+    foreign: f.foreign === true,
+  };
+}
+
 export async function fetchDossier(id: string): Promise<Dossier | null> {
   const { data, error } = await client().rpc("dossier_view", { p_dossier: id });
   if (error) throw error;
@@ -149,6 +190,23 @@ export async function recordDecision(dossierId: string, decision: Decision, rati
 
 export function withdrawDossier(dossierId: string, reason: string): Promise<FunctionResult<{ dossierId: string; bookingId: string; projectId: string }>> {
   return callWithSession("withdraw-dossier", { dossierId, reason });
+}
+
+/** Vastleggen en bevestiging versturen (lock-dossier). A second call goes on when the confirmation is not ready. */
+export function lockDossier(dossierId: string): Promise<FunctionResult<{ dossierId: string; bookingId: string; projectId: string; documentId: string; mailed: boolean }>> {
+  return callWithSession("lock-dossier", { dossierId });
+}
+
+/** Opens a document of the dossier in a new tab, through a link that is valid for a minute. */
+export async function openDocument(path: string): Promise<void> {
+  const opened = window.open("", "_blank");
+  const { data, error } = await client().storage.from("documents").createSignedUrl(path, 60);
+  if (error || !data) {
+    opened?.close();
+    throw error ?? new Error("no link");
+  }
+  if (opened) opened.location.href = data.signedUrl;
+  else window.location.assign(data.signedUrl);
 }
 
 /** Afzien annuleert de klus (E8 4): through cancel-booking, with the rationale as the reason. */

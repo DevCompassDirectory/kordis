@@ -264,6 +264,11 @@
       "subject": "Een bericht van {name} bij {projectName}",
       "body": "Er is een nieuw bericht bij je klus.",
       "button": "Bericht lezen"
+    },
+    "sign.requestLocked": {
+      "subject": "{orgName} vraagt je om te tekenen",
+      "body": "Je dossier voor {projectName} is vastgelegd. {orgName} vraagt je om de opdrachtbevestiging te lezen en te tekenen. Daarna lees je in Kordis hetzelfde dossier als {orgName}.",
+      "button": "Lezen en tekenen"
     }
   },
   "shared": {

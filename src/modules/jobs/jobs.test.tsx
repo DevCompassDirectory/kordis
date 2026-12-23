@@ -116,6 +116,7 @@ function open(
     kind = "sole_trader" as "company" | "sole_trader",
     rpc = {} as Record<string, unknown>,
     user = { id: "u1", email: "sven@rigging.nl" } as { id: string; email: string } | null,
+    tables = {} as Record<string, Array<Record<string, unknown>>>,
   } = {},
 ) {
   const fake = fakeSupabase({
@@ -124,6 +125,7 @@ function open(
       org_members: [membership("a", kind === "company" ? "Podium Noord" : "Sven Rigging", kind, "owner")],
       organizations: [{ id: "a", free_dossiers_used: 0 }],
       org_entitlements: [{ org_id: "a", module_key: "core", is_active: true, source: "pilot", valid_until: "2099-12-31" }],
+      ...tables,
     },
     rpc: { admin_step: "none", ...rpc },
   });
@@ -244,6 +246,19 @@ describe("F4 Klusdetail", () => {
     await user.type(screen.getByLabelText("Bericht aan Podium Noord"), "Ik neem mijn harnas mee");
     await user.click(screen.getByRole("button", { name: "Bericht versturen" }));
     await waitFor(() => expect(calls.at(-1)).toEqual({ name: "post-booking-message", body: { bookingId: "b1", body: "Ik neem mijn harnas mee" } }));
+  });
+
+  it("het dossier: eerst dat het bedrijf ermee bezig is, na het vastleggen de uitkomst en de link naar E8", async () => {
+    const accepted = job({ state: "accepted", termsConfirmedAt: "2099-06-01T10:00:00Z", intakeValid: true, step: facts({}), messages: [] });
+    open("/klussen/b1", { rpc: { job_detail: accepted } });
+    expect(await screen.findByText("Podium Noord werkt aan je dossier. Zodra het is vastgelegd, lees je hier hetzelfde als Podium Noord.")).toBeTruthy();
+    document.body.innerHTML = "";
+    resetSessionForTest();
+    open("/klussen/b1", {
+      rpc: { job_detail: accepted },
+      tables: { dossiers: [{ id: "d1", booking_id: "b1", state: "locked", outcome: "attention", withdrawn_at: null, withdrawn_reason: null }] },
+    });
+    expect((await screen.findByRole("link", { name: "Lees het dossier" })).getAttribute("href")).toBe("/dossiers/d1");
   });
 
   it("ik kan toch niet: alleen na het accepteren, met een verplicht bericht", async () => {

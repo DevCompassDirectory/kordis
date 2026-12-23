@@ -51,6 +51,10 @@ function dossier(extra: Record<string, unknown> = {}) {
     source: { version: "2027.1", note: "Belastingdienst, webmodule", url: null, lastCheckedAt: "2026-12-01" },
     terms: { values: null, agreementName: null, agreementFrom: null, agreementSignedAt: null },
     decisions: [],
+    viewerName: "Petra Jansen",
+    snapshotHash: null,
+    facts: null,
+    documents: [],
     viewpoints: [
       { key: "nature_duration", name: "Aard en duur", direction: "independent", note: null, includeClause: false, clause: null, questions: [answer(1)] },
       {
@@ -213,5 +217,69 @@ describe("E8 Dossierdetail", () => {
     expect(await screen.findByText(/Ingetrokken door Petra op .*Reden: Aangepast/)).toBeTruthy();
     expect(screen.getByRole("link", { name: "Naar het nieuwe dossier" }).getAttribute("href")).toBe("/dossiers/d2");
     expect(screen.queryByRole("button", { name: "Dossier intrekken" })).toBeNull();
+  });
+
+  it("vastleggen noemt je naam, roept lock-dossier aan en zegt dat het verzoek is verstuurd", async () => {
+    const fns = functions(() => ({ ok: true, data: { dossierId: "d1", bookingId: "b1", projectId: "p1", documentId: "doc1", mailed: true } }));
+    const { user } = open({ dossier_view: dossier() });
+    await user.click((await screen.findAllByRole("button", { name: "Vastleggen en bevestiging versturen" }))[0]!);
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog.textContent).toContain("onder de naam Petra Jansen");
+    await user.click(screen.getAllByRole("button", { name: "Vastleggen en bevestiging versturen" }).at(-1)!);
+    await waitFor(() => expect(fns.at(-1)).toEqual({ name: "lock-dossier", body: { dossierId: "d1" } }));
+    expect(await screen.findByText("Het dossier is vastgelegd. Sven de Vries heeft het verzoek om te tekenen gekregen.")).toBeTruthy();
+  });
+
+  it("vastleggen dat nog niet kan, zegt wat er ontbreekt", async () => {
+    functions(() => ({ ok: false, error: { code: "conflict", reason: "note_required" } }));
+    const { user } = open({ dossier_view: dossier() });
+    await user.click((await screen.findAllByRole("button", { name: "Vastleggen en bevestiging versturen" }))[0]!);
+    await screen.findByRole("dialog");
+    await user.click(screen.getAllByRole("button", { name: "Vastleggen en bevestiging versturen" }).at(-1)!);
+    expect(await screen.findByText(/Schrijf bij elk gezichtspunt dat aandacht vraagt een toelichting/)).toBeTruthy();
+  });
+
+  it("de projectleider en de zzp'er zien geen knop om vast te leggen", async () => {
+    open({ dossier_view: dossier({ viewer: "project_lead" }) });
+    expect(await screen.findByText("Vastleggen, intrekken en exporteren doet een planner of de eigenaar.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Vastleggen en bevestiging versturen" })).toBeNull();
+  });
+
+  it("vastgelegd: door wie, de feiten van toen, de documenten en op wie het wacht", async () => {
+    open({
+      dossier_view: dossier({
+        state: "locked",
+        lockedBy: "Petra",
+        lockedAt: "2099-06-02T10:00:00Z",
+        snapshotHash: "ab".repeat(32),
+        facts: {
+          requirements: [{ roleName: "Rigger", certificates: ["VCA Basis"] }],
+          certificates: [{ name: "VCA Basis", validUntil: "2099-01-01", validThroughJob: false }],
+          intake: null,
+          foreign: true,
+        },
+        documents: [
+          { id: "doc1", title: "Opdrachtbevestiging Festival Noord", state: "awaiting_signature", filePath: "a/b.pdf", signers: [{ name: "Petra", signedAt: "2099-06-02T10:00:00Z" }, { name: "Sven de Vries", signedAt: null }] },
+        ],
+      }),
+    });
+    expect((await screen.findAllByText(/Vastgelegd door Petra op/)).length).toBeGreaterThan(0);
+    expect(screen.getByText("Wacht op de handtekening van Sven de Vries.")).toBeTruthy();
+    expect(screen.getByText("Vereist voor Rigger: VCA Basis")).toBeTruthy();
+    expect(screen.getByText(/VCA Basis, geldig tot .*: dat is voor het einde van de klus/)).toBeTruthy();
+    expect(screen.getByText("Er was geen geldige ondernemers-intake.")).toBeTruthy();
+    expect(screen.getByText(/Dit dossier volgt de Nederlandse regels/)).toBeTruthy();
+    expect(screen.getByText("Opdrachtbevestiging Festival Noord")).toBeTruthy();
+    expect(screen.getByText("Sven de Vries heeft nog niet getekend")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Vastleggen en bevestiging versturen" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Antwoorden aanpassen" })).toBeNull();
+  });
+
+  it("vastgelegd zonder bevestiging: nog niet klaar, en opnieuw proberen gaat verder", async () => {
+    const fns = functions(() => ({ ok: true, data: { dossierId: "d1", bookingId: "b1", projectId: "p1", documentId: "doc1", mailed: true } }));
+    const { user } = open({ dossier_view: dossier({ state: "locked", lockedBy: "Petra", lockedAt: "2099-06-02T10:00:00Z" }) });
+    expect(await screen.findByText("Het dossier is vastgelegd. De opdrachtbevestiging is nog niet klaar.")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Opnieuw proberen" }));
+    await waitFor(() => expect(fns.at(-1)).toEqual({ name: "lock-dossier", body: { dossierId: "d1" } }));
   });
 });

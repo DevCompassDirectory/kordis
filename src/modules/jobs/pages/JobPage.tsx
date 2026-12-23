@@ -1,7 +1,7 @@
 // F4 Klusdetail, /klussen/:id (F4, ARCHITECTUUR 3.68). The same job as D2, in the app: on top what is asked
 // of him now, then the job, the terms, the certificates and the messages. While the job waits on his answer,
-// the buttons of D2 stand on top. A job of someone else does not exist for him (F4 5). The dossier, the
-// documents, abroad and his own people come with their steps. Ik kan toch niet came with 2.8 (ARCHITECTUUR 3.69).
+// the buttons of D2 stand on top. A job of someone else does not exist for him (F4 5). The dossier links to
+// E8 after locking (2.11). The documents, abroad and his own people come with their steps. Ik kan toch niet came with 2.8 (ARCHITECTUUR 3.69).
 import "~/core/i18n/jobs";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "react-router";
@@ -10,6 +10,7 @@ import { useText } from "~/core/i18n/useText";
 import { PageShell } from "~/core/layout";
 import { href } from "~/core/routing/paths";
 import { EmptyState, ErrorState, InlineNotice, Skeleton, useToast } from "~/core/ui";
+import { JobDossierBlock } from "~/modules/jobs/components/JobDossierBlock";
 import { JobActions } from "~/modules/jobs/components/JobActions";
 import { JobMessages } from "~/modules/jobs/components/JobMessages";
 import { JobRequired } from "~/modules/jobs/components/JobRequired";
@@ -95,6 +96,7 @@ export default function JobPage() {
         <JobRoles job={j} />
         <JobTerms job={j} />
         <JobRequired job={j} />
+        {j.state === "accepted" && <JobDossierBlock bookingId={j.id} orgName={j.orgName} />}
         <JobMessages job={j} onSent={refresh} />
         {j.state === "accepted" && !j.past && <JobWithdraw job={j} onDone={refresh} />}
       </div>

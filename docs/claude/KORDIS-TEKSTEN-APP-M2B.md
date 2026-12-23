@@ -360,6 +360,35 @@ De stand `proposal_back` (TEKSTEN-APP-M2A, `status.step`) is erbij gekomen: het 
 | `dossier.withdraw.reason.error` | Schrijf een reden. Zonder kan het dossier niet worden ingetrokken. |
 | `dossier.question.number` | Vraag {number} |
 
+### Bij het bouwen erbij (2.11)
+
+| Sleutel | Tekst |
+|---|---|
+| `dossier.lock.error.note` | Schrijf bij elk gezichtspunt dat aandacht vraagt een toelichting. Daarna kun je vastleggen. |
+| `dossier.lock.error.decision` | Leg eerst een besluit vast. Daarna kun je vastleggen. |
+| `dossier.lock.error.template` | Vastleggen kan nog niet: de tekst van de opdrachtbevestiging staat nog niet klaar. |
+| `dossier.lock.pending` | Het dossier is vastgelegd. De opdrachtbevestiging is nog niet klaar. |
+| `dossier.lock.retry` | Opnieuw proberen |
+| `dossier.lock.unmailed` | Het dossier is vastgelegd. De mail aan {name} is niet aangekomen. Probeer het later opnieuw vanaf de tab Mensen. |
+| `dossier.locked.hash` | Kenmerk {hash} |
+| `dossier.documents.empty` | Er zijn nog geen documenten. |
+| `dossier.documents.open` | Openen |
+| `dossier.documents.signed` | {name} tekende op {date} |
+| `dossier.documents.waiting` | {name} heeft nog niet getekend |
+| `dossier.snapshot.requirements` | Vereist voor {role}: {certificates} |
+| `dossier.snapshot.requirements.none` | Voor {role} zijn geen certificaten vereist. |
+| `dossier.snapshot.certificate` | {name}, geldig tot {date} |
+| `dossier.snapshot.certificate.open` | {name}, zonder einddatum |
+| `dossier.snapshot.certificate.expires` | {name}, geldig tot {date}: dat is voor het einde van de klus |
+| `dossier.snapshot.none` | In het paspoort stonden geen certificaten. |
+| `dossier.snapshot.intake` | Ondernemers-intake ingevuld op {date} |
+| `dossier.snapshot.intake.none` | Er was geen geldige ondernemers-intake. |
+| `dossier.document.signer.hiring_org` | Voor de opdrachtgever: {name} |
+| `dossier.document.signer.worker` | Voor de opdrachtnemer: {name} |
+| `dossier.document.signatures` | De handtekeningen staan met hun bewijs in Kordis, bij het vastgelegde dossier. |
+| `dossier.document.snapshot` | Kenmerk van het vastgelegde dossier: {hash} |
+| `dossier.document.lockedBy` | Vastgelegd door {name} op {date}. |
+
 ---
 
 ## 5. Tekenen (D3 en G2)

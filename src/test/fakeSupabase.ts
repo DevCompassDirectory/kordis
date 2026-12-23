@@ -28,6 +28,10 @@ export function fakeSupabase({ user = null, tables = {}, rpc = {}, mfa = {}, upl
         filtered = filtered.filter((row) => !(column in row) || row[column] === value);
         return self;
       },
+      neq: (column: string, value: unknown) => {
+        filtered = filtered.filter((row) => !(column in row) || row[column] !== value);
+        return self;
+      },
       is: (column: string, value: unknown) => {
         filtered = filtered.filter((row) => !(column in row) || row[column] === value);
         return self;

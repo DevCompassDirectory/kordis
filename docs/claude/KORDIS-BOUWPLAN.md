@@ -74,7 +74,7 @@ Geen van deze keuzes breekt code. De dienst zit achter een eigen bestand en is t
 | Mail vanuit de app | Brevo, met servers in Europa, op een eigen afzenderdomein (ARCHITECTUUR 3.23) | V.9 |
 | De nieuwsbrief | dezelfde maildienst, Brevo | V.15 |
 | Fouten opvangen | zelf, in Supabase: `report-error` en `client_errors`, zonder persoonsgegevens (ARCHITECTUUR 3.37). Eerst stond hier Sentry | 0.3 |
-| Pdf maken | in een edge function, de bibliotheek kiezen we bij de stap | 2.11 |
+| Pdf maken | in een edge function, met `pdf-lib` (ARCHITECTUUR 3.72) | 2.11 |
 | De controle van het KvK-nummer | de koppeling van de KvK. Zonder koppeling slaan we het nummer op zonder controle | 0.9 |
 
 ### 3.3 Supabase zonder Docker
@@ -249,8 +249,8 @@ Klaar wanneer: een planner maakt een project met rollen, nodigt iemand uit met a
 | 2.8 | De tab Mensen, met herinneren en annuleren | E4.1, `cancel-booking` | de stand is voor planner, projectleider en zzp'er dezelfde gebeurtenis |
 | 2.9 | Afronden per persoon | E9, `start_dossier`, `set_dossier_answer`, `evaluate-dossier`, `booking_terms_facts`, `inquiry_history` | een afwijking zonder toelichting wordt geweigerd. Nergens is een richting te zien |
 | 2.10 | Het dossier: de uitkomst, de besluiten bij Twijfel, de clausules, intrekken. `AnswerOrigin`. De migratie met de twee sjablonen en de clausules; de tekst van de documenten eerst aan Pascal voorleggen | E8, `withdraw-dossier` | de zzp'er ziet het dossier pas na het vastleggen |
-| 2.11 | Vastleggen: de momentopname, de hash, de opdrachtbevestiging als pdf | `lock-dossier` | na het vastleggen wijzigt niemand het dossier, ook wij niet |
-| 2.12 | Tekenen, ook de vaste afspraak die op Wacht op handtekening staat (ARCHITECTUUR 3.66) | D3, G2, `request-signature`, `request-agreement-signature`, `get-signing-by-token`, `submit-signature`, `withdraw-agreement`, `CommitRecords` | getekend is het pas als beide hebben getekend. Het bewijsblad klopt |
+| 2.11 | Vastleggen: de momentopname, de hash, de opdrachtbevestiging als pdf, de eerste handtekening en het verzoek aan de zzp'er met de mail (ARCHITECTUUR 3.72) | `lock-dossier`, E8, F4 | na het vastleggen wijzigt niemand het dossier, ook wij niet |
+| 2.12 | Tekenen door de zzp'er via de link uit 2.11, ook de vaste afspraak die op Wacht op handtekening staat (ARCHITECTUUR 3.66) | D3, G2, `request-signature`, `request-agreement-signature`, `get-signing-by-token`, `submit-signature`, `withdraw-agreement`, `CommitRecords` | getekend is het pas als beide hebben getekend. Het bewijsblad klopt |
 | 2.13 | Buitenland en documenten: de migratie 0022, de twee tabs | E4.3, E4.2, `build-country-items` | Zelf nagaan is geen verplichting en geen vrijstelling |
 | B.6 | Meldingen over regels en bronnen: de knop Klopt dit niet meer? bij een landenregel en een bron, de tabel voor meldingen, en in ons beheer de meldingen met de regel en de versie, antwoorden, en de controledata | T2, FLOWS BH-2, DOSSIER 11.3 | een melding verandert zelf niets, en de melder ziet ons antwoord |
 | 2.14 | De uitvraag, aan beide kanten | E13, E14, E15, F7, F8, D4, `send-inquiry`, `get-inquiry-by-token`, `respond-to-inquiry`, `assign-inquiry`, `close-inquiry` | een dag die wordt vastgehouden is bezet voor een ander bedrijf, niet voor het bedrijf dat vraagt |

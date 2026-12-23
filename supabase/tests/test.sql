@@ -284,12 +284,12 @@ select test.ok('F10 een antwoord rechtstreeks schrijven kan niet', test.throws($
 select test.ok('F11 de uitkomst rechtstreeks zetten kan niet', test.affected($$update dossiers set outcome = 'independent' where id = test.id('d1')$$) = 0);
 select test.svc($$update dossiers set outcome = 'attention', answers_confirmed_by = test.id('P'), answers_confirmed_at = now(), state = 'locked', locked_at = now(), locked_by = test.id('P'), snapshot = '{}', snapshot_hash = 'x' where id = test.id('d1')$$);
 select test.ok('F12 na vastleggen wijzigt geen antwoord meer', test.throws($$select set_dossier_answer(test.id('d1'), test.q(2), 'b', 'x')$$) and test.throws($$select test.svc('update dossier_answers set value = ''c''')$$));
-select test.ok('F13 planner legt een besluit vast', not test.throws($$insert into dossier_decisions (dossier_id, decision, rationale, decided_by) values (test.id('d1'), 'proceed', 'Besproken', test.id('P'))$$));
+select test.ok('F13 een besluit rechtstreeks schrijven kan niet, en na vastleggen ook niet via de functie (2.11)', test.throws($$insert into dossier_decisions (dossier_id, decision, rationale, decided_by) values (test.id('d1'), 'proceed', 'Besproken', test.id('P'))$$) and record_dossier_decision(test.id('d1'), 'proceed', 'Besproken') = 'locked');
 select test.ok('F14 een besluit op naam van een ander kan niet', test.throws($$insert into dossier_decisions (dossier_id, decision, rationale, decided_by) values (test.id('d1'), 'proceed', 'x', test.id('O'))$$));
 select test.as('L');
 select test.ok('F15 projectleider van een ander project leest het dossier niet en besluit niet', (select count(*) from dossiers) = 0 and test.throws($$insert into dossier_decisions (dossier_id, decision, rationale, decided_by) values (test.id('d1'), 'proceed', 'x', test.id('L'))$$));
 select test.as('Z1');
-select test.ok('F16 de zzp''er leest zijn dossier, de antwoorden en het besluit', (select count(*) from dossiers) = 1 and (select count(*) from dossier_answers) = 13 and (select count(*) from dossier_decisions) = 1);
+select test.ok('F16 de zzp''er leest zijn vastgelegde dossier en de antwoorden', (select count(*) from dossiers) = 1 and (select count(*) from dossier_answers) = 13 and (select count(*) from dossier_decisions) = 0);
 select test.as('E');
 select test.ok('F17 medewerker leest geen dossier', (select count(*) from dossiers) = 0 and (select count(*) from dossier_answers) = 0);
 select test.as('X');
@@ -2348,6 +2348,76 @@ select test.ok('N143 intrekken: eigenaar of planner met een reden; het oude blij
           and old -> 'newDossierId' = 'null'::jsonb from n143)
   and (select withdrawn_by = test.id('P') from dossiers where id = test.id('d29'))
   and exists (select 1 from notifications where kind = 'dossier_withdrawn' and subject_id = test.id('d29') and profile_id = test.id('Z1')));
+-- 2.11: Vastleggen. Only when everything is there; then a snapshot with its hash, the confirmation with the
+-- first signature and the request for the zzp'er. Afterwards nobody changes the dossier, not even we.
+select test.put('d31', (select reopened ->> 'dossierId' from n143)::uuid);
+create temp table n144 as select
+  (lock_dossier_as(test.id('P'), test.id('d31')) ->> 'code') incomplete,
+  (lock_dossier_as(test.id('Z1'), test.id('d31')) ->> 'code') worker,
+  (lock_dossier_as(test.id('X'), test.id('d31')) ->> 'code') stranger;
+select test.as('P');
+select set_dossier_answer(test.id('d31'), test.q(n), 'a', 'Zo werkt het hier') from generate_series(1, 11) n;
+select set_dossier_answer(test.id('d31'), test.q(12), 'c'), set_dossier_answer(test.id('d31'), test.q(13), 'a');
+select code from evaluate_dossier_as(test.id('P'), test.id('d31'));
+reset role;
+alter table n144 add column no_note text, add column locked jsonb;
+update n144 set no_note = lock_dossier_as(test.id('P'), test.id('d31')) ->> 'code';
+select test.as('P');
+select set_viewpoint_note(test.id('d31'), 'entrepreneurship', 'Hij werkt hier voor drie opdrachtgevers', false, null);
+reset role;
+update n144 set locked = lock_dossier_as(test.id('P'), test.id('d31'));
+select test.ok('N144 vastleggen kan pas als alles er is, door eigenaar of planner; dan een momentopname met hash',
+  (select incomplete = 'incomplete' and worker = 'not_found' and stranger = 'not_found' and no_note = 'note_required'
+          and locked ->> 'code' = 'ok' and locked ->> 'body' like '# Opdrachtbevestiging%' from n144)
+  and (select state = 'locked' and locked_by = test.id('P') and snapshot_hash = snapshot_hash_of(snapshot)
+              and snapshot -> 'content' ->> 'outcome' = 'attention'
+              and jsonb_typeof(snapshot -> 'certificates') = 'array' and snapshot -> 'intake' is not null
+              and jsonb_array_length(snapshot -> 'parties') = 2
+         from dossiers where id = test.id('d31')));
+
+select test.ok('N145 na het vastleggen wijzigt niemand het dossier, ook de service role niet',
+  test.throws($$select test.svc('update dossiers set outcome = ''independent'' where id = ''' || test.id('d31') || '''')$$)
+  and test.throws($$select test.svc('update dossiers set snapshot = ''{}'' where id = ''' || test.id('d31') || '''')$$)
+  and test.throws($$select test.svc('delete from dossiers where id = ''' || test.id('d31') || '''')$$)
+  and test.throws($$select test.svc('update dossier_viewpoint_notes set note = ''x'' where dossier_id = ''' || test.id('d31') || '''')$$)
+  and test.throws($$select test.svc('insert into dossier_decisions (dossier_id, decision, rationale, decided_by) values (''' || test.id('d31') || ''', ''proceed'', ''x'', ''' || test.id('P') || ''')')$$)
+  and test.throws($$update dossiers set state = 'draft' where id = test.id('d31')$$));
+
+create temp table n146 as select
+  (lock_dossier_as(test.id('P'), test.id('d31')) ->> 'code') resume,
+  (attach_confirmation_as(test.id('P'), test.id('d31'), 'a/b.pdf', 'geen-hash', 'tok', '10.0.0.1', 'proef') ->> 'code') bad_hash,
+  (attach_confirmation_as(test.id('Z1'), test.id('d31'), 'a/b.pdf', repeat('a', 64), 'tok', '10.0.0.1', 'proef') ->> 'code') worker;
+alter table n146 add column attached jsonb, add column again text, add column relock text;
+update n146 set attached = attach_confirmation_as(test.id('P'), test.id('d31'), 'org/d31.pdf', repeat('b', 64), 'tokhash31', '10.0.0.1', 'proef');
+update n146 set again = attach_confirmation_as(test.id('P'), test.id('d31'), 'org/d31b.pdf', repeat('c', 64), 'tokhash31b', '10.0.0.1', 'proef') ->> 'code';
+update n146 set relock = lock_dossier_as(test.id('P'), test.id('d31')) ->> 'code';
+select test.ok('N146 de opdrachtbevestiging: een keer, met de handtekening van wie vastlegt en het verzoek aan de zzp''er',
+  (select resume = 'resume' and bad_hash = 'invalid_input' and worker = 'not_found' and attached ->> 'code' = 'ok'
+          and again = 'locked' and relock = 'locked' from n146)
+  and (select count(*) = 1 from documents where generated_from_dossier_id = test.id('d31') and agreement_state = 'awaiting_signature' and kind = 'agreement')
+  and (select count(*) = 2 from signature_requests sr join documents x on x.id = sr.document_id where x.generated_from_dossier_id = test.id('d31'))
+  and (select count(*) = 1 and bool_and(s.document_hash = repeat('b', 64) and s.evidence ->> 'snapshotHash' is not null and s.signer_email <> '')
+         from signatures s join signature_requests sr on sr.id = s.signature_request_id join documents x on x.id = sr.document_id
+        where x.generated_from_dossier_id = test.id('d31'))
+  and exists (select 1 from access_tokens a where a.purpose = 'signature' and a.token_hash = 'tokhash31' and a.expires_at > now()));
+
+select test.as('Z1');
+create temp table n147 as select dossier_view(test.id('d31')) worker;
+reset role;
+select test.ok('N147 E8 na het vastleggen: de momentopname, de feiten van toen en wie nog moet tekenen',
+  (select worker ->> 'viewer' = 'worker' and worker ->> 'state' = 'locked' and worker ->> 'outcome' = 'attention'
+          and worker -> 'facts' is not null and worker ->> 'snapshotHash' is not null
+          and jsonb_array_length(worker -> 'documents') = 1
+          and jsonb_array_length(worker -> 'documents' -> 0 -> 'signers') = 2
+          and (select count(*) from jsonb_array_elements(worker -> 'documents' -> 0 -> 'signers') x where x ->> 'signedAt' is null) = 1
+     from n147)
+  and (select (snapshot -> 'content') <@ (select worker from n147) from dossiers where id = test.id('d31')));
+
+create temp table n148 as select (select code from withdraw_dossier_as(test.id('P'), test.id('d31'), 'Andere afspraken')) withdrawn;
+select test.ok('N148 een vastgelegd dossier kan alleen nog worden ingetrokken; daarna verandert het nooit meer',
+  (select withdrawn = 'ok' from n148)
+  and (select state = 'withdrawn' and snapshot_hash = snapshot_hash_of(snapshot) from dossiers where id = test.id('d31'))
+  and test.throws($$select test.svc('update dossiers set withdrawn_reason = ''x'' where id = ''' || test.id('d31') || '''')$$));
 select test.svc($$update org_entitlements set valid_until = current_date - 1 where org_id = test.id('A')$$);
 
 \echo

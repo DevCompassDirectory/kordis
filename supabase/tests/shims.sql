@@ -10,6 +10,7 @@ end $$;
 
 create schema auth;
 create table auth.users (id uuid primary key default gen_random_uuid(), email text);
+alter table auth.users add column email_confirmed_at timestamptz default now();
 -- The columns of a change of address, as Supabase has them (for 0016).
 alter table auth.users add column email_change varchar default '', add column email_change_token_new varchar default '',
   add column email_change_token_current varchar default '', add column email_change_confirm_status smallint default 0,

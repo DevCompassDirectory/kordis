@@ -1254,3 +1254,20 @@ Pascal gaf op 23-12 akkoord op de negen voorstellen voor 2.10.
 | Niet in 2.10 | vastleggen, de momentopname, de documenten, exporteren en de afspraak intrekken horen bij 2.11, 2.12 en 2.16; de uitvraag bij 2.14. De knop Vastleggen komt met 2.11 |
 | De module | `src/modules/dossiers`: `dossier.ts`, de onderdelen `ViewpointList`, `AttentionPanel`, `DoubtPanel`, `DecisionList` en `WithdrawDialog`, en de pagina E8 op `/dossiers/:id`. `AnswerOrigin` staat in `core/patterns/questions`. De teksten van `dossier` uit TEKSTEN-APP-M2B 4 zijn er nu allemaal, met Bij het bouwen erbij (2.10) |
 | Databasetests | N139 tot en met N143: de zzp'er ziet een concept niet en het vastgelegde wel, toelichtingen en afspraken, een besluit alleen met motivering, intrekken met een reden. De tegenproef geeft nog steeds 23 fouten |
+
+### 3.72 Vastleggen (23-12)
+
+| Onderwerp | Keuze |
+|---|---|
+| Drie delen | `lock_dossier_as` legt vast met de snapshot en de hash. De functie `lock-dossier` maakt daarna de pdf en zet hem in de bucket `documents`, op `<org>/<klus>/opdrachtbevestiging-<dossier>.pdf`. `attach_confirmation_as` maakt het document (Wacht op handtekening), de handtekening van wie vastlegt met het bewijs, het verzoek aan de zzp'er en het token (30 dagen, `link_days_signature`). Een pdf past niet in een transactie. Mislukt de pdf of het tweede deel, dan zegt E8 dat de bevestiging nog niet klaar is, met Opnieuw proberen; dat gaat verder en legt nooit twee keer vast |
+| Wanneer vastleggen kan | eigenaar of planner, op een concept met een uitkomst en bevestigde antwoorden. Bij Twijfel pas na een besluit Toch doorgaan; bij Aandachtspunten pas met een toelichting bij elk gezichtspunt dat richting dienstbetrekking wijst. Zonder sjabloon kan het niet (`unavailable`) |
+| Verzegeld | een trigger op `dossiers`: een vastgelegd dossier mag alleen nog naar ingetrokken, en daarna verandert niets meer. Ook niet met de service role. Besluiten gaan alleen via `record_dossier_decision`; de policy om rechtstreeks te schrijven is weg en een trigger houdt ze na het vastleggen dicht |
+| De pdf | `pdf-lib` 1.17.1 (gratis), met de standaardletter: die kent ë en €. Het sjabloon in markdown wordt ingevuld uit de snapshot alleen, met koppen en alinea's en het bewijsblad. Een onbekend veld is een fout. Vaste datum in de pdf, dus dezelfde snapshot geeft hetzelfde bestand. De sha256 van het bestand staat in `documents.file_hash` en in de handtekening |
+| De teksten van de pdf | `supabase/functions/_shared/pdf/texts.json` is een kopie van de sleutels uit de TEKSTEN-documenten; een test houdt ze gelijk |
+| De mail | `mail.sign.requestLocked` aan de zzp'er, met de link naar D3 `/ondertekenen/:token`. Zonder uitkomst en zonder prijs. Komt de mail niet aan, dan is het dossier toch vastgelegd en zegt E8 dat |
+| Wat E8 erbij toont | de knop Vastleggen en bevestiging versturen voor eigenaar en planner, met je naam in de zin; daarna wie vastlegde en wanneer, op wiens handtekening het wacht, de certificaten en de intake van toen, de regel voor een partij buiten Nederland, de documenten met wie tekende, en het kenmerk van de snapshot |
+| F4 | het blok Het dossier: voor het vastleggen dat het bedrijf ermee bezig is, daarna de uitkomst met Lees het dossier naar E8 |
+| Niet in 2.11 | D3, G2, het tekenen door de zzp'er en de bevestiging intrekken (2.12); een document toevoegen (2.13); exporteren (2.16); de uitvraag in de snapshot (2.14) |
+| In het project | migratie 0050 en de functie wachten op 0049: `db push` zet ze samen in het project, en 0049 gaat pas als Pascal de sjablonen heeft gelezen |
+| Databasetests | N144 tot en met N148: vastleggen pas als alles er is, verzegeld ook voor de service role, een bevestiging een keer met de eerste handtekening en het verzoek, E8 uit de snapshot, en intrekken als enige stap daarna. F13 en F16 aangepast. De tegenproef geeft nog 23 fouten |
+

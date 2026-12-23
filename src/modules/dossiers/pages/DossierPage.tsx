@@ -1,7 +1,8 @@
 // E8 Dossierdetail (step 2.10, ARCHITECTUUR 3.71): the outcome with its grounds, the nine viewpoints with
 // where every answer comes from, the notes and clauses at Aandachtspunten, the ways out at Twijfel, the
 // terms and the decisions. The same page for the company and, once locked, for the zzp'er.
-// Vastleggen, the documents and exporting come with 2.11, 2.12 and 2.16.
+// Vastleggen with the confirmation and its signatures came with 2.11 (ARCHITECTUUR 3.72); the worker's
+// signing and exporting come with 2.12 and 2.16.
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useParams } from "react-router";
@@ -15,15 +16,20 @@ import { href } from "~/core/routing/paths";
 import { Button, Card, ErrorState, InlineNotice, Skeleton } from "~/core/ui";
 import { AttentionPanel } from "~/modules/dossiers/components/AttentionPanel";
 import { DecisionList } from "~/modules/dossiers/components/DecisionList";
+import { DocumentList } from "~/modules/dossiers/components/DocumentList";
 import { DoubtPanel } from "~/modules/dossiers/components/DoubtPanel";
+import { LockDialog } from "~/modules/dossiers/components/LockDialog";
+import { SnapshotFacts } from "~/modules/dossiers/components/SnapshotFacts";
 import { ViewpointList } from "~/modules/dossiers/components/ViewpointList";
 import { WithdrawDialog } from "~/modules/dossiers/components/WithdrawDialog";
-import { type Dossier, fetchDossier } from "~/modules/dossiers/dossier";
+import { type Dossier, fetchDossier, lockDossier } from "~/modules/dossiers/dossier";
 
 export default function DossierPage() {
   const text = useText();
   const { id = "" } = useParams();
   const dossier = useQuery({ queryKey: ["dossier", id], queryFn: () => fetchDossier(id) });
+  const queryClient = useQueryClient();
+  const [locking, setLocking] = useState(false);
 
   if (dossier.isSuccess && dossier.data === null) notFound();
   const d = dossier.data ?? null;
@@ -48,7 +54,11 @@ export default function DossierPage() {
         title={d ? text("dossier.title", { name: d.personName, projectName: d.projectName }) : null}
         subtitle={d ? text("dossier.subtitle", { projectName: d.projectName, from: formatDay(d.startsOn), to: formatDay(d.endsOn) }) : undefined}
         back={d && d.viewer !== "worker" ? { label: text("complete.back"), href: href("projectPeople", { id: d.projectId }) } : undefined}
-        primaryAction={null}
+        primaryAction={
+          d && d.viewer === "manager" && d.state === "draft" && d.outcome !== null
+            ? { label: text("dossier.lock"), onClick: () => setLocking(true) }
+            : null
+        }
         width="content"
         notice={
           d?.state === "withdrawn" ? (
@@ -62,19 +72,72 @@ export default function DossierPage() {
                 ) : undefined
               }
             />
+          ) : d?.state === "locked" ? (
+            <LockedNotice dossier={d} />
           ) : undefined
         }
       >
         {body}
       </PageShell>
+      {locking && d && (
+        <LockDialog
+          dossierId={d.id}
+          actor={d.viewerName}
+          name={d.personName}
+          onClose={() => setLocking(false)}
+          onDone={() => {
+            setLocking(false);
+            void queryClient.invalidateQueries({ queryKey: ["dossier", d.id] });
+            void queryClient.invalidateQueries({ queryKey: ["projectPeople", d.projectId] });
+          }}
+        />
+      )}
     </div>
   );
+}
+
+/** Vastgelegd: by whom and when, and on whose signature it waits. Not ready yet: try again. */
+function LockedNotice({ dossier }: { dossier: Dossier }) {
+  const text = useText();
+  const queryClient = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  const title = text("dossier.locked.notice", { actor: dossier.lockedBy ?? "", date: dossier.lockedAt ? formatMomentDate(dossier.lockedAt) : "" });
+  const confirmation = dossier.documents[0];
+  if (!confirmation) {
+    return (
+      <InlineNotice
+        title={title}
+        body={text("dossier.lock.pending")}
+        action={
+          dossier.viewer === "manager" ? (
+            <Button
+              variant="secondary"
+              size="sm"
+              loading={busy}
+              onClick={() => {
+                setBusy(true);
+                void lockDossier(dossier.id).finally(() => {
+                  setBusy(false);
+                  void queryClient.invalidateQueries({ queryKey: ["dossier", dossier.id] });
+                });
+              }}
+            >
+              {text("dossier.lock.retry")}
+            </Button>
+          ) : undefined
+        }
+      />
+    );
+  }
+  const waiting = confirmation.signers.filter((s) => s.signedAt === null).map((s) => s.name);
+  return <InlineNotice title={title} body={waiting.length > 0 ? text("dossier.locked.waiting", { name: waiting.join(", ") }) : text("dossier.locked.complete")} />;
 }
 
 function DossierBody({ dossier }: { dossier: Dossier }) {
   const text = useText();
   const queryClient = useQueryClient();
   const [withdrawing, setWithdrawing] = useState(false);
+
   const refresh = () => void queryClient.invalidateQueries({ queryKey: ["dossier", dossier.id] });
   const draft = dossier.state === "draft";
   const completes = dossier.viewer !== "worker";
@@ -139,7 +202,13 @@ function DossierBody({ dossier }: { dossier: Dossier }) {
         )}
       </section>
 
+      {dossier.facts && <SnapshotFacts facts={dossier.facts} name={name} />}
+      {dossier.facts?.foreign && <InlineNotice title={text("dossier.foreign")} />}
+
       <DecisionList decisions={dossier.decisions} />
+
+      {dossier.state !== "draft" && <DocumentList documents={dossier.documents} />}
+      {dossier.snapshotHash && <p className="m-0 font-mono text-[12px] text-text-muted">{text("dossier.locked.hash", { hash: dossier.snapshotHash.slice(0, 16) })}</p>}
 
       {dossier.viewer === "project_lead" && <p className="m-0 text-[13px] text-text-muted">{text("dossier.lead.note")}</p>}
       {dossier.viewer === "manager" && dossier.state !== "withdrawn" && (
