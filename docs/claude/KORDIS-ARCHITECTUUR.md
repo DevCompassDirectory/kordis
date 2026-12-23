@@ -1327,3 +1327,24 @@ Pascal gaf op 23-12 akkoord op de negen voorstellen voor 2.10.
 | In het project | migratie 0054 en de functie `answer-report` wachten, met 0049 tot en met 0053, op het lezen van de sjablonen: migraties gaan op volgorde |
 | Databasetests | N167 tot en met N170 |
 
+### 3.76 De uitvraag (23-12)
+
+| Onderwerp | Keuze |
+|---|---|
+| Toewijzen met een voorstel | binnen de termijn is toewijzen ook het akkoord op wat de zzp'er voorstelt, zoals DATABASE 5.10 zegt. De knop op E15 heet dan Akkoord en toewijzen. Een tegenvoorstel gaat daarna via de klus. E15 is bijgewerkt |
+| Toewijzen zonder afspraak | stuurde hij geen voorwaarden mee en is er geen vaste afspraak, dan maakt `assign-inquiry` een concept en gaat E15 naar E6 met `?concept=`. Er gaat nog niets weg en er telt geen gratis dossier af. DATABASE 5.10 zei een gewone uitnodiging; dat is gelijkgetrokken met E15 |
+| Deels | een boeking per reeks dagen die op elkaar volgen (`inquiry_day_runs`): een klus heeft een eerste en een laatste dag. Na de termijn krijgt elke boeking een eigen uitnodiging met een eigen link |
+| Welke afspraak | wat hij voorstelt, anders de vaste afspraak die hij noemde, anders de nieuwste die geldt |
+| Een concept | `save_inquiry_draft` bewaart titel, bericht, datum, regels en mensen in een keer, en vervangt de regels en de ontvangers. De beleidsregels op de tabellen voor een concept blijven staan, maar de app schrijft alleen via de functie. Een groep kiezen vinkt de mensen van die groep aan |
+| Versturen | vraagt een titel. Per ontvanger de regels die niet naar hem gaan omdat hij al op dat project staat (`skipped_items`); wie geen regel overhoudt, krijgt hem niet. Een token `inquiry` per ontvanger. `send-inquiry` maakt eerst de links en geeft de database alleen de hashes |
+| Antwoorden | alleen met een sessie (D4 9). D4 toont de lijst ook zonder in te loggen, met Log in om te antwoorden; ingelogd als de ontvanger gaat D4 door naar F8. Aanpassen kan tot er een uitkomst is |
+| Herinneren en intrekken | `remind-inquiry` is een eigen functie, hooguit een keer per dag per persoon. Intrekken gaat via `close-inquiry` met `cancel`: de links vervallen en al toegewezen klussen blijven staan |
+| Meldingen en mail | elke stap is een melding in de app. De mail over nieuwe antwoorden gaat hooguit een keer per dag per uitvraag, met het aantal en nooit wat er geantwoord is. De mail over een termijn die afloopt komt met 3.3, de uitvraag op het Startpunt met 2.17 |
+| Het dossier | `dossier_snapshot` neemt bij elke klus uit een uitvraag de uitvraag mee (`booking_inquiry`): de regel, het antwoord, wanneer, tot wanneer het gold en of er binnen de termijn is toegewezen |
+| F8 | per regel wat er in zijn eigen agenda botst: een klus, een blokkade of een toezegging aan een ander, met wie. De kleine kalender naast de lijst komt met G1 (3.2) |
+| `hold_days` | blijft standaard veertien. De tekst Dat stel je in bij Beschikbaarheid krijgt nog geen link, tot F5 er is |
+| De stand van een antwoord | `inquiryAnswerState` in `core/status/inquiry.ts`, uit `outcome` en `valid_until`. Een ja geldt tot en met `valid_until` |
+| Het menu | Uitvragen voor eigenaar en planner (E13), en voor een zzp'er Uitvragen (F7). Een zzp'er die zelf inhuurt ziet boven beide pagina's de tabs Aan mij en Van mij. De tellers wachten op de signalen (3.x) |
+| Nog niet gebouwd | het filter op een soort certificaat op E14, de prijs bij de afspraak op D4 en F8 (alleen de naam), een herinnering aan een persoon (alleen aan iedereen), de knop Afronden op E15 (Bekijk op het project gaat naar E4.1, waar hij staat) en een knop op E10 en E12 die E14 opent. E14 neemt `?verbinding=` en `?rol=` al aan |
+| In het project | migratie 0055 en de zes functies wachten, met 0049 tot en met 0054, op het lezen van de sjablonen: migraties gaan op volgorde. `get-inquiry-by-token` gaat met `--no-verify-jwt`, de andere vijf zonder |
+| Databasetests | N171 tot en met N178. N175 is de controle uit het BOUWPLAN: een vastgehouden dag is bezet voor een ander bedrijf, niet voor het bedrijf dat vraagt |

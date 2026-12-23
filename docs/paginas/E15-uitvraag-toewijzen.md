@@ -46,7 +46,7 @@ Van het overzicht (E13), het Startpunt of een melding. Na het toewijzen naar de 
 |---|---|
 | Toewijzen | `assign-inquiry`. Binnen de termijn: er staat meteen een geaccepteerde klus, met de rollen en de afspraak ingevuld. Het ja van de zzp'er was zijn akkoord. Na de termijn: een gewone uitnodiging, en de zzp'er is vrij om nee te zeggen |
 | Dit keer niet | de zzp'er krijgt terugkoppeling. Zijn dagen zijn weer vrij |
-| Een voorstel voor andere afspraken bekijken | het voorstel naast de vaste afspraak. Akkoord, afwijzen of een tegenvoorstel. Toewijzen kan pas na akkoord |
+| Een voorstel voor andere afspraken bekijken | het voorstel bij het antwoord. Binnen de termijn heet de knop Akkoord en toewijzen: toewijzen is het akkoord op wat hij voorstelt (DATABASE 5.10). Wil de planner iets anders, dan wijst hij toe en stelt hij op de klus andere afspraken voor. Bijgewerkt bij stap 2.14 |
 | Herinner | aan wie nog niet antwoordde |
 | Uitvraag sluiten | `close-inquiry`: wie nog geen uitkomst heeft, krijgt Dit keer niet. Iedereen krijgt een melding |
 | Intrekken | de hele uitvraag vervalt. Al toegewezen klussen blijven staan |

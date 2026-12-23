@@ -2783,6 +2783,208 @@ select test.ok('N170 antwoorden zet de melding op Beantwoord met ons antwoord er
          from content_reports where country_rule_id is not null)
   and (select count(*) = 1 from audit_log where table_name = 'content_reports' and action = 'admin_answer_report' and actor_id = test.id('O')));
 
+-- ------------------------------------------------------------------ 2.14 de uitvraag
+create function test.resp(item text, rc text) returns uuid language sql stable security definer as
+  $$ select id from public.inquiry_responses where inquiry_item_id = test.id(item) and recipient_id = test.id(rc) $$;
+create function test.inq_hash(rc text) returns text language sql stable security definer as
+  $$ select md5(test.id(rc)::text) || md5(test.id(rc)::text || 'b') $$;
+select test.svc($$insert into connections (id, hiring_org_id, worker_org_id, worker_profile_id, initiated_by_side, state, accepted_at)
+                  values (test.put('c14z2', gen_random_uuid()), test.id('A'), test.id('Z2org'), test.id('Z2'), 'hiring_org', 'active', now())$$);
+select test.put('sa14', (select id from standing_agreements where connection_id = test.id('cA1') and state = 'signed'
+                           and effective_from <= current_date + 60 order by effective_from desc limit 1));
+select test.as('P');
+set role authenticated;
+select test.put('pr14', create_project(target_org => test.id('A'), project_name => 'Zomerfeest', starts => current_date + 60, ends => current_date + 63));
+select test.put('r14a', create_project_role(test.id('pr14'), test.id('A'), 'new', null, 'Licht', 1::smallint, current_date + 60, current_date + 63, 'NL', '[]'));
+select test.put('r14b', create_project_role(test.id('pr14'), test.id('A'), 'new', null, 'Geluid', 2::smallint, current_date + 60, current_date + 63, 'NL', '[]'));
+create temp table n171 as select
+  (select to_jsonb(s) from save_inquiry_draft(test.id('A'), null, 'Zomer', 'Kun je?', current_date + 5,
+     jsonb_build_array(jsonb_build_object('roleId', test.id('r14a'), 'startsOn', current_date + 60, 'endsOn', current_date + 63, 'places', 1),
+                       jsonb_build_object('roleId', test.id('r14b'), 'startsOn', current_date + 60, 'endsOn', current_date + 63, 'places', 2)),
+     array[test.id('cA1'), test.id('c14z2')]) s) saved,
+  (select to_jsonb(s) from save_inquiry_draft(test.id('A'), null, null, null, null,
+     jsonb_build_array(jsonb_build_object('roleId', test.id('r14a'), 'startsOn', current_date + 59, 'endsOn', current_date + 63)), '{}') s) outside,
+  (select to_jsonb(s) from save_inquiry_draft(test.id('A'), null, null, null, null, '[]', array[test.id('cZ2')]) s) ended_person,
+  inquiry_draft_context(test.id('A')) ctx;
+reset role;
+select test.put('inq14', (saved ->> 'inquiry_id')::uuid) from n171;
+select test.as('L');
+set role authenticated;
+create temp table n171b as select (select code from save_inquiry_draft(test.id('A'))) lead, inquiry_draft(test.id('inq14')) lead_draft,
+  inquiry_overview(test.id('A')) lead_list;
+reset role;
+select test.as('Z1');
+set role authenticated;
+create temp table n171c as select my_inquiries(test.id('Z1org')) list, my_inquiry(test.id('inq14')) one;
+reset role;
+select test.ok('N171 een concept bewaren: de regels binnen de dagen van de rol, alleen mensen uit het netwerk, alleen eigenaar of planner, en de zzp''er ziet het nog niet',
+  (select saved ->> 'code' = 'ok' and outside ->> 'code' = 'invalid_input' and outside ->> 'field' = 'items'
+          and ended_person ->> 'field' = 'who'
+          and exists (select 1 from jsonb_array_elements(ctx -> 'projects') p, jsonb_array_elements(p -> 'roles') r
+                       where r ->> 'id' = test.id('r14b')::text and (r ->> 'needed')::int = 2)
+          and exists (select 1 from jsonb_array_elements(ctx -> 'people') x where x ->> 'connectionId' = test.id('c14z2')::text)
+          and not exists (select 1 from jsonb_array_elements(ctx -> 'people') x where x ->> 'connectionId' = test.id('cZ2')::text)
+     from n171)
+  and (select lead = 'not_found' and lead_draft is null and lead_list is null from n171b)
+  and (select list = '[]'::jsonb and one is null from n171c)
+  and (select count(*) = 2 from inquiry_items where inquiry_id = test.id('inq14'))
+  and (select count(*) = 2 from inquiry_recipients where inquiry_id = test.id('inq14')));
+
+create temp table n172 as select send_inquiry_as(test.id('L'), test.id('inq14'), '{}'::jsonb) by_lead;
+alter table n172 add column sent jsonb, add column again jsonb;
+update n172 set sent = send_inquiry_as(test.id('P'), test.id('inq14'),
+  (select jsonb_object_agg(x, md5(x) || md5(x || 'b')) from jsonb_array_elements_text(inquiry_recipient_ids_as(test.id('P'), test.id('inq14'))) x));
+update n172 set again = send_inquiry_as(test.id('P'), test.id('inq14'), '{}');
+select test.put('rc14z1', (select id from inquiry_recipients where inquiry_id = test.id('inq14') and connection_id = test.id('cA1')));
+select test.put('rc14z2', (select id from inquiry_recipients where inquiry_id = test.id('inq14') and connection_id = test.id('c14z2')));
+select test.put('it14a', (select id from inquiry_items where inquiry_id = test.id('inq14') and project_role_id = test.id('r14a')));
+select test.put('it14b', (select id from inquiry_items where inquiry_id = test.id('inq14') and project_role_id = test.id('r14b')));
+select test.ok('N172 versturen: alleen eigenaar of planner, een link en een melding per persoon, de termijn erbij, daarna wijzigt hij niet',
+  (select by_lead ->> 'code' = 'not_found' and sent ->> 'code' = 'ok' and jsonb_array_length(sent -> 'recipients') = 2
+          and (sent ->> 'feedbackBy')::date = current_date + 5 and again ->> 'code' = 'conflict' from n172)
+  and (select state = 'sent' and sent_at is not null from inquiries where id = test.id('inq14'))
+  and (select count(*) = 2 from access_tokens where purpose = 'inquiry'
+         and token_hash in (test.inq_hash('rc14z1'), test.inq_hash('rc14z2')))
+  and (select count(*) = 2 from notifications where kind = 'inquiry_received' and subject_id = test.id('inq14')));
+
+select test.as('Z2');
+set role authenticated;
+create temp table n173 as select my_inquiry(test.id('inq14')) z2, my_inquiries(test.id('Z2org')) z2list;
+reset role;
+select test.as('X');
+set role authenticated;
+create temp table n173b as select my_inquiry(test.id('inq14')) x_one, inquiry_detail(test.id('inq14')) x_detail;
+reset role;
+create temp table n173c as select
+  get_inquiry_by_token(test.inq_hash('rc14z1'), null) anon,
+  get_inquiry_by_token(test.inq_hash('rc14z1'), test.id('Z2')) other,
+  get_inquiry_by_token(test.inq_hash('rc14z1'), test.id('Z1')) mine,
+  get_inquiry_by_token(md5('nope') || md5('niet'), null) wrong;
+select test.ok('N173 iedereen ziet alleen zijn eigen lijst, ook met de link; een ander account en een buitenstaander zien niets',
+  (select jsonb_array_length(z2 -> 'items') = 2 and not (z2 ? 'recipients') and position('Z1 Test' in z2::text) = 0
+          and jsonb_array_length(z2list) = 1 from n173)
+  and (select x_one is null and x_detail is null from n173b)
+  and (select anon ->> 'code' = 'ok' and anon ->> 'status' = 'ok' and anon ->> 'inquiryId' is null
+          and jsonb_array_length(anon -> 'inquiry' -> 'items') = 2
+          and other ->> 'status' = 'wrong_account' and mine ->> 'status' = 'mine'
+          and mine ->> 'inquiryId' = test.id('inq14')::text and wrong ->> 'code' = 'token_invalid' from n173c)
+  and (select viewed_at is not null from inquiry_recipients where id = test.id('rc14z2')));
+
+create temp table n174 as select
+  respond_to_inquiry_as(test.id('X'), test.id('inq14'), jsonb_build_array(jsonb_build_object('itemId', test.id('it14a'), 'answer', 'yes'))) outsider,
+  respond_to_inquiry_as(test.id('Z2'), test.id('inq14'), jsonb_build_array(jsonb_build_object('itemId', test.id('it14b'), 'answer', 'partly',
+    'days', jsonb_build_array(current_date + 59)))) outside_days;
+alter table n174 add column z1 jsonb, add column z2 jsonb, add column z1_again jsonb;
+update n174 set z1 = respond_to_inquiry_as(test.id('Z1'), test.id('inq14'), jsonb_build_array(
+  jsonb_build_object('itemId', test.id('it14a'), 'answer', 'yes', 'agreementId', test.id('sa14')),
+  jsonb_build_object('itemId', test.id('it14b'), 'answer', 'yes', 'note', 'Graag',
+                     'terms', jsonb_build_object('rate_cents', 40000, 'rate_unit', 'day', 'hours_per_day', 10), 'termsNote', 'Lange dagen')));
+update n174 set z2 = respond_to_inquiry_as(test.id('Z2'), test.id('inq14'), jsonb_build_array(
+  jsonb_build_object('itemId', test.id('it14a'), 'answer', 'yes'),
+  jsonb_build_object('itemId', test.id('it14b'), 'answer', 'partly', 'days', jsonb_build_array(current_date + 62, current_date + 60))));
+update n174 set z1_again = respond_to_inquiry_as(test.id('Z1'), test.id('inq14'), jsonb_build_array(
+  jsonb_build_object('itemId', test.id('it14a'), 'answer', 'yes', 'agreementId', test.id('sa14'), 'note', 'Toch met een opmerking')));
+select test.ok('N174 antwoorden per regel: ja, deels met de eigen dagen of andere voorwaarden; een ja geldt tot de vroegste datum; aanpassen kan; de mail hooguit een keer per dag',
+  test.id('sa14') is not null
+  and (select outsider ->> 'code' = 'not_found' and outside_days ->> 'field' = 'days'
+          and z1 ->> 'code' = 'ok' and z2 ->> 'code' = 'ok' and z1_again ->> 'code' = 'ok'
+          and (z1 ->> 'validUntil')::date = least(current_date + 5, current_date + (select hold_days from profiles where id = test.id('Z1')))
+          and jsonb_array_length(z1 -> 'mailTo') >= 2 and z2 -> 'mailTo' = '[]'::jsonb from n174)
+  and (select available_days = array[current_date + 60, current_date + 62] from inquiry_responses where id = test.resp('it14b', 'rc14z2'))
+  and (select proposed_terms_set_id is not null and terms_note = 'Lange dagen' and note = 'Graag' from inquiry_responses where id = test.resp('it14b', 'rc14z1'))
+  and (select changed_at is not null and note = 'Toch met een opmerking' from inquiry_responses where id = test.resp('it14a', 'rc14z1'))
+  and (select count(*) >= 3 from notifications where kind = 'inquiry_answered' and subject_id = test.id('inq14')));
+
+-- De controle van de stap: een dag die wordt vastgehouden is bezet voor een ander bedrijf, niet voor het bedrijf dat vraagt.
+select test.as('P');
+set role authenticated;
+create temp table n175 as select
+  (select is_available from network_availability(test.id('Z1'), current_date + 60, current_date + 63) where day = current_date + 61) own_z1,
+  (select is_available from network_availability(test.id('Z2'), current_date + 60, current_date + 63) where day = current_date + 60) own_z2;
+reset role;
+select test.as('X');
+set role authenticated;
+create temp table n175b as select
+  (select is_available from network_availability(test.id('Z1'), current_date + 60, current_date + 63) where day = current_date + 61) other_z1,
+  (select is_available from network_availability(test.id('Z2'), current_date + 60, current_date + 63) where day = current_date + 61) other_z2;
+reset role;
+select test.ok('N175 een dag die wordt vastgehouden is bezet voor een ander bedrijf, niet voor het bedrijf dat vraagt',
+  (select own_z1 and own_z2 from n175) and (select not other_z1 and not other_z2 from n175b));
+
+create temp table n176 as select assign_inquiry_as(test.id('L'), test.resp('it14a', 'rc14z1'), 'assign') by_lead;
+alter table n176 add column z1a jsonb, add column full_line jsonb, add column z2a_no jsonb, add column z2b jsonb,
+                 add column z1b jsonb, add column twice jsonb;
+update n176 set z1a = assign_inquiry_as(test.id('P'), test.resp('it14a', 'rc14z1'), 'assign');
+update n176 set full_line = assign_inquiry_as(test.id('P'), test.resp('it14a', 'rc14z2'), 'assign');
+update n176 set z2a_no = assign_inquiry_as(test.id('P'), test.resp('it14a', 'rc14z2'), 'not_this_time');
+update n176 set z2b = assign_inquiry_as(test.id('P'), test.resp('it14b', 'rc14z2'), 'assign');
+select test.svc($$update inquiry_responses set valid_until = current_date - 1 where id = test.resp('it14b', 'rc14z1')$$);
+update n176 set z1b = assign_inquiry_as(test.id('P'), test.resp('it14b', 'rc14z1'), 'assign', array[md5('job14') || md5('b14')]);
+update n176 set twice = assign_inquiry_as(test.id('P'), test.resp('it14a', 'rc14z1'), 'assign');
+select test.ok('N176 toewijzen: binnen de termijn een geaccepteerde klus op de afspraak, daarna een uitnodiging met zijn voorwaarden, zonder afspraak een concept per reeks dagen; een volle regel en twee keer kan niet',
+  (select by_lead ->> 'code' = 'not_found' and z1a ->> 'result' = 'accepted' and full_line ->> 'reason' = 'full'
+          and z2a_no ->> 'result' = 'not_this_time' and z2b ->> 'result' = 'draft' and jsonb_array_length(z2b -> 'jobs') = 2
+          and z1b ->> 'result' = 'invited' and twice ->> 'reason' = 'decided' from n176)
+  and (select state = 'accepted' and origin = 'inquiry' and standing_agreement_id = test.id('sa14')
+          and terms_set_id = (select terms_set_id from standing_agreements where id = test.id('sa14'))
+          and terms_confirmed_at is not null and starts_on = current_date + 60 and ends_on = current_date + 63
+          and exists (select 1 from booking_roles br where br.booking_id = bookings.id and br.project_role_id = test.id('r14a'))
+         from bookings where inquiry_response_id = test.resp('it14a', 'rc14z1'))
+  and (select array_agg(starts_on order by starts_on) = array[current_date + 60, current_date + 62] and bool_and(state = 'draft')
+         from bookings where inquiry_response_id = test.resp('it14b', 'rc14z2'))
+  and (select state = 'sent' and terms_set_id = (select proposed_terms_set_id from inquiry_responses where id = test.resp('it14b', 'rc14z1'))
+          and exists (select 1 from access_tokens t where t.purpose = 'booking_invite' and t.subject_id = bookings.id
+                        and t.token_hash = md5('job14') || md5('b14'))
+          and exists (select 1 from terms_proposals tp where tp.booking_id = bookings.id and tp.side = 'hiring_org' and tp.state = 'open')
+         from bookings where inquiry_response_id = test.resp('it14b', 'rc14z1'))
+  and (select outcome = 'not_this_time' from inquiry_responses where id = test.resp('it14a', 'rc14z2'))
+  and (select (booking_inquiry(id) ->> 'answer') = 'yes' and (booking_inquiry(id) ->> 'withinTerm')::boolean
+         from bookings where inquiry_response_id = test.resp('it14a', 'rc14z1')));
+
+select test.as('P');
+set role authenticated;
+create temp table n177 as select inquiry_overview(test.id('A')) list, inquiry_detail(test.id('inq14')) detail;
+reset role;
+alter table n177 add column closed jsonb, add column again jsonb, add column late jsonb;
+update n177 set closed = close_inquiry_as(test.id('P'), test.id('inq14'), 'close');
+update n177 set again = close_inquiry_as(test.id('P'), test.id('inq14'), 'cancel'),
+                late = respond_to_inquiry_as(test.id('Z2'), test.id('inq14'), jsonb_build_array(jsonb_build_object('itemId', test.id('it14a'), 'answer', 'no')));
+select test.ok('N177 E13 en E15 tellen de antwoorden en plekken; sluiten geeft iedereen een uitkomst en een bericht, daarna antwoorden kan niet',
+  (select exists (select 1 from jsonb_array_elements(list) x where x ->> 'id' = test.id('inq14')::text
+                    and (x ->> 'assigned')::int = 3 and (x ->> 'places')::int = 3 and (x ->> 'answered')::int = 2)
+          and jsonb_array_length(detail -> 'responses') = 4 and jsonb_array_length(detail -> 'recipients') = 2
+          and closed ->> 'code' = 'ok' and jsonb_array_length(closed -> 'recipients') = 2
+          and again ->> 'reason' = 'closed' and late ->> 'reason' = 'closed' from n177)
+  and (select state = 'closed' and closed_at is not null from inquiries where id = test.id('inq14'))
+  and (select count(*) = 0 from inquiry_responses r join inquiry_items it on it.id = r.inquiry_item_id
+        where it.inquiry_id = test.id('inq14') and r.outcome is null)
+  and (select count(*) = 2 from notifications where kind = 'inquiry_closed' and subject_id = test.id('inq14')));
+
+select test.as('P');
+set role authenticated;
+select test.put('inq14b', (select inquiry_id from save_inquiry_draft(test.id('A'), null, 'Najaar', null, null,
+  jsonb_build_array(jsonb_build_object('roleId', test.id('r14b'), 'startsOn', current_date + 60, 'endsOn', current_date + 61)),
+  array[test.id('cA1'), test.id('c14z2')])));
+reset role;
+create temp table n178 as select send_inquiry_as(test.id('P'), test.id('inq14b'),
+  (select jsonb_object_agg(x, md5(x) || md5(x || 'c')) from jsonb_array_elements_text(inquiry_recipient_ids_as(test.id('P'), test.id('inq14b'))) x)) sent;
+alter table n178 add column reminded jsonb, add column again jsonb, add column one jsonb, add column lapsed jsonb, add column cancelled jsonb;
+update n178 set reminded = remind_inquiry_as(test.id('P'), test.id('inq14b'));
+update n178 set again = remind_inquiry_as(test.id('P'), test.id('inq14b')),
+                one = remind_inquiry_as(test.id('P'), test.id('inq14b'), (select id from inquiry_recipients where inquiry_id = test.id('inq14b') limit 1));
+select test.svc($$update inquiries set feedback_by = current_date - 1 where id = test.id('inq14b')$$);
+update n178 set lapsed = respond_to_inquiry_as(test.id('Z2'), test.id('inq14b'), jsonb_build_array(jsonb_build_object(
+  'itemId', (select id from inquiry_items where inquiry_id = test.id('inq14b')), 'answer', 'yes')));
+update n178 set cancelled = close_inquiry_as(test.id('P'), test.id('inq14b'), 'cancel');
+select test.ok('N178 wie al op het project staat krijgt de regel niet; herinneren hooguit een keer per dag; na de datum antwoorden kan niet; intrekken laat de uitvraag vervallen en de links werken niet meer',
+  (select sent ->> 'code' = 'ok' and jsonb_array_length(sent -> 'recipients') = 1 and jsonb_array_length(reminded -> 'recipients') = 1 and again -> 'recipients' = '[]'::jsonb
+          and one ->> 'reason' = 'reminded' and lapsed ->> 'reason' = 'lapsed' and cancelled ->> 'state' = 'cancelled' from n178)
+  and (select state = 'cancelled' from inquiries where id = test.id('inq14b'))
+  and (select bool_and(revoked_at is not null) from access_tokens where purpose = 'inquiry'
+        and subject_id in (select id from inquiry_recipients where inquiry_id = test.id('inq14b')))
+  and not exists (select 1 from inquiry_recipients where inquiry_id = test.id('inq14b') and connection_id = test.id('cA1'))
+  and (select count(*) = 1 from notifications where kind = 'inquiry_cancelled' and subject_id = test.id('inq14b')));
+
 select test.svc($$update org_entitlements set valid_until = current_date - 1 where org_id = test.id('A')$$);
 
 \echo

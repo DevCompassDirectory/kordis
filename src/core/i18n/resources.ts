@@ -28,6 +28,10 @@ import type settingsTexts from "./locales/nl/settings.json";
 import type signTexts from "./locales/nl/sign.json";
 import type signingTexts from "./locales/nl/signing.json";
 import type uploadTexts from "./locales/nl/upload.json";
+import type answerTexts from "./locales/nl/answer.json";
+import type inquiriesTexts from "./locales/nl/inquiries.json";
+import type inquiryTexts from "./locales/nl/inquiry.json";
+import type myInquiriesTexts from "./locales/nl/myInquiries.json";
 import common from "./locales/nl/common.json";
 import dossier from "./locales/nl/dossier.json";
 import question from "./locales/nl/question.json";
@@ -75,6 +79,10 @@ export interface LazyResources {
   sign: typeof signTexts;
   signing: typeof signingTexts;
   upload: typeof uploadTexts;
+  answer: typeof answerTexts;
+  inquiries: typeof inquiriesTexts;
+  inquiry: typeof inquiryTexts;
+  myInquiries: typeof myInquiriesTexts;
 }
 
 type Resources = typeof resources & LazyResources;

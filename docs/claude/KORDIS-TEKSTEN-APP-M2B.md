@@ -624,6 +624,65 @@ De stand `proposal_back` (TEKSTEN-APP-M2A, `status.step`) is erbij gekomen: het 
 | `answer.closed` | Deze uitvraag is gesloten. |
 | `answer.lapsed` | Je toezegging is verlopen op {date}. Je dagen zijn weer vrij. |
 
+### Bij het bouwen erbij (2.14)
+
+| Sleutel | Tekst |
+|---|---|
+| `inquiries.row.untitled` | {count} projecten, {from} tot en met {to} |
+| `inquiries.row.created` | Concept van {date} |
+| `inquiries.when.today` | vandaag |
+| `inquiries.when.tomorrow` | morgen |
+| `inquiries.when.days` | over {count} dagen |
+| `inquiries.toNetwork` | Naar je netwerk |
+| `inquiries.toProjects` | Naar je projecten |
+| `inquiries.empty.tab` | In deze tab staat nu niets. |
+| `inquiry.new.edit` | Concept bewerken |
+| `inquiry.new.places` | Plekken |
+| `inquiry.new.from` | Van |
+| `inquiry.new.to` | Tot en met |
+| `inquiry.new.removeLine` | Regel weghalen |
+| `inquiry.new.groups` | Per groep |
+| `inquiry.new.people` | Mensen |
+| `inquiry.new.noAgreementCount` | {count} mensen hebben nog geen vaste afspraak. Toewijzen levert bij hen een concept op, geen klus. |
+| `inquiry.new.saved` | Het concept is bewaard. |
+| `inquiry.new.error.title` | Geef de uitvraag een titel. |
+| `inquiry.new.error.message` | Het bericht is te lang. |
+| `inquiry.new.error.deadline` | Kies een dag vanaf vandaag. |
+| `inquiry.new.error.items` | Kies minstens een rol, met dagen binnen de rol. |
+| `inquiry.new.error.who` | Kies minstens een persoon. Iedereen die al op deze projecten staat, valt af. |
+| `inquiry.message` | Bericht van {name} |
+| `inquiry.grid.partly` | Deels |
+| `inquiry.grid.no` | Kan niet |
+| `inquiry.grid.none` | Geen antwoord |
+| `inquiry.outcome.assigned` | Toegewezen |
+| `inquiry.assign.accept` | Akkoord en toewijzen |
+| `inquiry.assign.acceptNote` | Toewijzen is akkoord op wat {name} voorstelt. Wil je iets anders, wijs dan toe en stel op de klus andere afspraken voor. |
+| `inquiry.assign.toJob` | Bekijk op het project |
+| `inquiry.answer.termsNote` | Toelichting: {note} |
+| `inquiry.remind.done` | {count} mensen hebben een herinnering gekregen. |
+| `inquiry.remind.none` | Iedereen heeft al geantwoord. |
+| `inquiry.remind.already` | Vandaag is al een herinnering gestuurd. |
+| `inquiry.cancel.done` | De uitvraag is ingetrokken. Iedereen heeft bericht. |
+| `inquiry.error.closed` | Deze uitvraag is gesloten. |
+| `inquiry.error.decided` | Over dit antwoord is al beslist. |
+| `inquiry.error.connection` | {name} staat niet meer in je netwerk. |
+| `inquiry.closedNote` | Deze uitvraag is gesloten. Alles blijft leesbaar. |
+| `myInquiries.answer` | Beantwoorden |
+| `myInquiries.view` | Bekijken |
+| `myInquiries.toClients` | Naar je opdrachtgevers |
+| `answer.count` | {answered} van {total} regels beantwoord |
+| `answer.dossier` | Wat je hier antwoordt, komt in het dossier van de klussen die eruit volgen. |
+| `answer.signIn` | Log in om te antwoorden |
+| `answer.signInWhy` | Antwoorden kan met je account. Je ziet de lijst ook zonder in te loggen. |
+| `answer.lapsedAll` | De termijn van deze uitvraag is voorbij. {orgName} kan je opnieuw vragen. Dan ben je vrij om nee te zeggen. |
+| `answer.termsNote` | Toelichting bij je voorstel |
+| `answer.error.days` | Kies de dagen die je kan. |
+| `answer.error.agreement` | Kies welke afspraak geldt. |
+| `answer.error.terms` | Vul je voorstel aan, of haal het weg. |
+| `answer.removeTerms` | Voorstel weghalen |
+| `answer.error.decided` | Op een van de regels is al beslist. De pagina toont nu wat er geldt. |
+| `answer.toJob` | Bekijk de klus |
+
 ---
 
 ## 7. Na te lopen
@@ -632,6 +691,6 @@ De stand `proposal_back` (TEKSTEN-APP-M2A, `status.step`) is erbij gekomen: het 
 2. **De uitleg bij Twijfel en bij een clausule** is onze formulering van wat in het paginadocument staat. De uitwegen en de clausules zelf komen uit DOSSIER.
 3. **De regel bij een buitenlandse partij** (`dossier.foreign`) gaat mee naar de jurist.
 4. **Wat een handtekening hier is** (`sign.what.body`) gaat mee naar de jurist: of deze vorm van tekenen voldoende is.
-5. **D4 hebben we in dit gesprek niet opnieuw gelezen.** De teksten volgen F8 en E15, die naar D4 verwijzen. Bij stap 2.14 leggen we ze naast het paginadocument.
+5. **D4 is bij stap 2.14 naast het paginadocument gelegd.** De teksten van F8 gelden ook op D4; wat D4 er zelf bij nodig had, staat onder Bij het bouwen erbij (2.14).
 
 *Volgend deel: de overige tabs van het project, het Startpunt, het overzicht van dossiers en Gegevens en privacy.*

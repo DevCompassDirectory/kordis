@@ -304,6 +304,41 @@
       "subject": "Antwoord op je melding over {subject}",
       "body": "Je meldde dat iets niet meer klopte bij {subject}. Dit is wat we vonden:",
       "button": ""
+    },
+    "inquiry.received": {
+      "subject": "{orgName} vraagt wat je kan",
+      "body": "{name} van {orgName} stuurt je een lijst met {count} projecten. Zeg per project of je kan. {orgName} koppelt terug voor {date}.",
+      "button": "Uitvraag bekijken"
+    },
+    "inquiry.reminder": {
+      "subject": "Herinnering: {orgName} wacht op je antwoord",
+      "body": "Je hebt nog niet geantwoord op de uitvraag. Dat kan tot {date}.",
+      "button": "Uitvraag bekijken"
+    },
+    "inquiry.answers": {
+      "subject": "{count} nieuwe antwoorden op {inquiryName}",
+      "body": "Er zijn nieuwe antwoorden binnen.",
+      "button": "Antwoorden bekijken"
+    },
+    "inquiry.assigned": {
+      "subject": "Je bent toegewezen op {projectName}",
+      "body": "{orgName} heeft je toegewezen. Je ja op de uitvraag was je akkoord: de klus staat voor je klaar.",
+      "button": "Klus bekijken"
+    },
+    "inquiry.notThisTime": {
+      "subject": "{orgName}: dit keer niet",
+      "body": "Voor {projectName} gaat het dit keer niet door. Je dagen zijn weer vrij.",
+      "button": ""
+    },
+    "inquiry.closed": {
+      "subject": "De uitvraag van {orgName} is gesloten",
+      "body": "Voor de projecten waarop je niet bent toegewezen, zijn je dagen weer vrij.",
+      "button": "Uitvraag bekijken"
+    },
+    "inquiry.cancelled": {
+      "subject": "{orgName} heeft de uitvraag ingetrokken",
+      "body": "De uitvraag vervalt. Je dagen zijn weer vrij. Klussen die al zijn toegewezen, blijven staan.",
+      "button": ""
     }
   },
   "shared": {

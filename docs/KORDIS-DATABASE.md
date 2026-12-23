@@ -1733,9 +1733,10 @@ create index on inquiry_responses (recipient_id);
 - **Na de termijn is de zzp'er vrij.** Wijst het bedrijf dan nog toe, dan wordt het een gewone uitnodiging met `state = 'sent'`.
 - **Wie deels kan, wordt toegewezen op de dagen uit zijn antwoord.** `assign-inquiry` maakt de boeking voor die dagen, niet voor de hele regel.
 - **Aanpassen kan tot hij is toegewezen.** `respond-to-inquiry` werkt het antwoord bij zolang er geen uitkomst is, en zet `valid_until` opnieuw.
-- **Een uitvraag naar iemand zonder vaste afspraak mag.** Hij kan bij zijn antwoord zijn voorwaarden meesturen. Toewijzen is dan een gewone uitnodiging, tot de afspraken rond zijn.
+- **Een uitvraag naar iemand zonder vaste afspraak mag.** Hij kan bij zijn antwoord zijn voorwaarden meesturen. Deed hij dat, dan is toewijzen binnen de termijn het akkoord daarop, zoals hierboven. Stuurde hij niets mee, dan maakt toewijzen een concept bij het inhuren (E6), waar de planner de afspraken invult (E15 5). Er gaat dan nog niets weg en er telt nog geen gratis dossier af. Bijgewerkt bij stap 2.14.
 - **Iedereen krijgt terugkoppeling.** `outcome` is toegewezen of dit keer niet. Sluiten zonder dat iedereen een uitkomst heeft kan niet: `close-inquiry` zet de rest op dit keer niet.
 - **De uitvraag komt in het dossier.** Bij het vastleggen neemt `lock-dossier` de regel, het antwoord en de data op in de snapshot (6.3).
+- **Wat migratie 0055 erbij zet** (stap 2.14). `inquiry_items.places`: hoeveel plekken een regel heeft. `inquiry_recipients.skipped_items`: de regels die niet naar deze persoon gaan, omdat hij al op dat project staat; wie geen regel overhoudt, krijgt de uitvraag niet. `inquiry_recipients.reminded_at`, `inquiry_responses.changed_at` en `terms_note`, en `inquiries.answers_mailed_at`, zodat de mail over nieuwe antwoorden hooguit een keer per dag gaat. Een concept bewaart de app met `save_inquiry_draft`, in een keer; versturen vraagt een titel. Elke ontvanger krijgt een token `inquiry`, dat een dag na de laatste dag van de uitvraag vervalt, of een dag na `feedback_by` als die later valt. Lezen gaat via `inquiry_overview`, `inquiry_detail`, `my_inquiries` en `my_inquiry`; die laatste geeft per regel wat er in zijn eigen agenda botst, en alleen hem (N171 tot en met N178).
 
 Hoe vaak iemand bij dit bedrijf ja en nee zei, is het feit dat bij vraag 13 op het scherm staat (KORDIS-DOSSIER 3.5). Akkoord op 19-12, met DOSSIER 0.3. De optelling staat alleen bij vraag 13 van een dossier, niet bij de persoon in het netwerk.
 
@@ -4358,7 +4359,8 @@ Twee regels die uit ervaring komen: **bestanden krijgen nooit de originele besta
 | `get-inquiry-by-token` | HTTP publiek, token | houder van het token | Deze ene uitvraag: per regel het project, de rol, de dagen en de afspraak |
 | `respond-to-inquiry` | HTTP, alleen met een sessie | de ontvanger | Per regel ja, nee of deels, met dagen, opmerking en eventueel andere voorwaarden. Zet bij elk antwoord `valid_until` met `inquiry_hold_until` (5.10). Aanpassen kan tot er een uitkomst is |
 | `assign-inquiry` | HTTP | eigenaar of planner | Per antwoord toegewezen of dit keer niet. Bij toewijzen zolang het antwoord geldt (`valid_until`) een boeking die meteen geaccepteerd is, daarna een gewone uitnodiging. Wie deels kan, krijgt de boeking op de dagen uit zijn antwoord. Telt een gratis dossier af |
-| `close-inquiry` | HTTP | eigenaar of planner | Uitvraag op `closed`, wie nog geen uitkomst heeft krijgt dit keer niet, iedereen een melding |
+| `close-inquiry` | HTTP | eigenaar of planner | Uitvraag op `closed`, wie nog geen uitkomst heeft krijgt dit keer niet, iedereen een melding. Met `cancel` op `cancelled`: de links vervallen, al toegewezen klussen blijven staan |
+| `remind-inquiry` | HTTP | eigenaar of planner | Een herinnering aan wie nog niet antwoordde, of aan een persoon. Hooguit een keer per dag per persoon (`inquiry_recipients.reminded_at`) |
 
 **Klus**
 

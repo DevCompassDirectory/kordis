@@ -1,0 +1,21 @@
+{
+  "title": "Uitvragen",
+  "waiting": "{count} wachten op je antwoord",
+  "tab.open": "Open",
+  "tab.answered": "Beantwoord",
+  "tab.done": "Afgerond",
+  "row.scope": "{count} projecten, {from} tot {to}",
+  "row.until": "{orgName} koppelt terug voor {date}",
+  "state.waiting": "Wacht op jouw antwoord",
+  "state.partly": "Deels beantwoord",
+  "state.waitingOrg": "Wacht op {orgName}",
+  "state.assigned": "Toegewezen op {count} projecten",
+  "state.notThisTime": "Dit keer niet",
+  "state.closed": "Gesloten",
+  "row.hold": "Je houdt je dagen vast tot {date}.",
+  "empty.title": "Nog geen uitvragen",
+  "empty.body": "Bij een uitvraag stuurt een opdrachtgever je een lijst met projecten, en zeg jij wat je kan. Je krijgt er een van een opdrachtgever in je netwerk.",
+  "answer": "Beantwoorden",
+  "view": "Bekijken",
+  "toClients": "Naar je opdrachtgevers"
+}
