@@ -34,6 +34,12 @@ De regels uit de eerdere delen gelden. Daarbij voor dit deel:
 | `job.abroad.yours` | Dit regel jij |
 | `job.abroad.theirs` | Dit regelt {orgName} |
 | `job.abroad.upload` | Bewijs uploaden |
+| `job.abroad.reference` | Kenmerk, als je dat hebt |
+| `job.abroad.submit` | Indienen |
+| `job.abroad.submitted` | Ingediend op {date} |
+| `job.abroad.afterAccept` | Na het accepteren voeg je hier het bewijs toe. |
+| `job.abroad.done` | Het bewijs is toegevoegd. |
+| `job.abroad.markDone` | Is geregeld |
 | `job.accept` | Accepteren |
 | `job.accept.note` | Met accepteren bevestig je de klus en de afspraken hierboven. |
 | `job.accepted` | Je hebt de klus geaccepteerd. Je staat nu in het netwerk van {orgName}. |

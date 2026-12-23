@@ -1291,3 +1291,23 @@ Pascal gaf op 23-12 akkoord op de negen voorstellen voor 2.10.
 | Een verlopen link | noemt wie het vroeg, verder niets van het document (D00 3) |
 | In het project | migratie 0051 en de vijf functies wachten op 0049, net als 0050 en `lock-dossier` |
 | Databasetests | N149 tot en met N158: intrekken met het dossier, klaarzetten alleen door het bedrijf, G2 en het document alleen voor wie tekent of vroeg, het kenmerk en ik teken niet, getekend pas met beide en dan de afspraak, een handtekening verandert nooit, herinneren en intrekken, alleen via de functies, en E12 en G2 na het tekenen |
+
+### 3.74 Buitenland en documenten (23-12)
+
+| Onderwerp | Keuze |
+|---|---|
+| De landenregels | migratie 0053, versie 1, nagekeken op 10-12-2026, voor zes landen: BE, DE, FR, AT, CH en GB. Alleen wat we bij de officiële bron lazen is een regel (A1 voor de vijf Europese landen, de melding in Zwitserland 8 dagen vooraf, de grens van 90 dagen, de route in het VK). De rest staat op Zelf nagaan, met de bron en het loket. Niet nodig staat er nergens in: een databasetest weigert het zonder bron (N159). Pascal kijkt ze na (ACTIES-PASCAL) |
+| Om te weten | een nieuwe kolom `country_rules.creates_item`: de grens van 90 dagen in Zwitserland is iets om te weten, geen item om in te dienen |
+| De vraag in België | een vraag, `be_builds_structure`. Bij ja komt Limosa erbij als Zelf nagaan, bij nee gaat het weg. Het antwoord geldt per klus en loopt via `answer_country_question` |
+| De items | de trigger `bookings_abroad_and_documents` maakt ze bij versturen en accepteren, en bij een andere startdatum of een ander land. De termijn is de startdatum min de dagen vooraf. Een ingediend item blijft staan. Verstreken is een feit bij het lezen (`country_item_state`), niet in de tabel |
+| Indienen | alleen via `submit_country_item`. Wat de zzp'er regelt, dient hij in na het accepteren, met een bestand in de bucket `foreign` onder de klus. Wat het bedrijf regelt, zet het bedrijf op Is geregeld, met een bestand als het wil. De browser schrijft geen item en geen antwoord zelf (rechten ingetrokken) |
+| Herinner | `remind-country-item`, nieuw: alleen bij wat de zzp'er regelt, na het accepteren, hooguit een keer per dag. De mail `mail.deadline.abroad` noemt het item, het land en de termijn, en linkt naar F4. De namen van de landen staan in de mail uit `common.country.*`. Herinneren vanzelf komt met 3.3 |
+| Zelf nagaan bij | {authority} is de host van de bron, bijvoorbeeld zoll.de. `abroad.rule.who.client` wordt niet gebruikt: geen regel van versie 1 legt het bij de klant |
+| De tab Buitenland | alleen als een klus op het project buiten Nederland is. Per land de regels met de bron (`CountryRules` in `core/patterns`), per persoon de vragen, de items met Bewijs bekijken en Herinner, en wat jullie zelf regelen. De zzp'er ziet hetzelfde blok op F4, waar hij antwoordt en indient, en op D2 alleen om te lezen (`get_job_by_token` geeft `abroad`) |
+| De tab Documenten | Document toevoegen: de browser zet de pdf onder het bedrijf in de bucket `documents`, `request-signature` leest hem terug en berekent zelf het kenmerk. Ter informatie, of iedereen op het project tekent: dan een verzoek en een link per persoon die de klus accepteerde. Wie later accepteert, krijgt zijn verzoek van de database en zijn link van `respond-to-booking`. Wie geannuleerd wordt, telt niet meer mee; getekend is het als de rest tekende |
+| Herinner iedereen | roept `remind-signature` aan voor elk verzoek dat het mag; een functie voor allen tegelijk is er niet |
+| Intrekken | `withdraw-agreement`, nu ook voor een document van een project. Wat getekend is, blijft getekend |
+| Een nieuwe versie | een nieuw document: intrekken en opnieuw toevoegen, zoals `projectDocs.newVersion` zegt |
+| De teksten | de namespaces `projectDocs` en `abroad`, met een eigen lader. Wat erbij kwam staat in M2B en M2C onder Bij het bouwen erbij (2.13) |
+| In het project | migraties 0052 en 0053 en de functies `request-signature` en `remind-country-item` wachten, met 0049 tot en met 0051, op het lezen van de sjablonen. `respond-to-booking` en `get-job-by-token` gaan daarna opnieuw |
+| Databasetests | N159 tot en met N166: Zelf nagaan is geen verplichting en geen vrijstelling, de vraag in België, indienen en de termijn, herinneren, wat de tab en de zzp'er zien, en de documenten voor iedereen: verzoeken, later erbij, annuleren en intrekken |

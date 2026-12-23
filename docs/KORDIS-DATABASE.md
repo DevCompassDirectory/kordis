@@ -2768,13 +2768,15 @@ Twee dingen zijn nieuw in 2.0. Ze vullen een gat: KORDIS-DOSSIER beschreef ze al
 
 **Zelf nagaan.** Een regel die wij nog niet bij de officiele bron hebben bevestigd, staat in de tabel met `certainty = 'self_check'`. Het item bij de boeking krijgt dan de stand `self_check`: geen verplichting en geen vrijstelling, maar een link naar de instantie. De check `is_required or certainty = 'confirmed'` dwingt regel 2 uit KORDIS-DOSSIER 9.1 af: "niet nodig" komt alleen in de tabel met een bevestigde bron.
 
-**Controlevragen.** Een rol is een eigen naam van het bedrijf. De database weet dus niet of een tentenbouwer in Belgie onder bouw valt. Waar een regel van het vak afhangt, stelt de app een vraag, bijvoorbeeld "Bouw je iets op, breek je iets af of werk je aan een constructie?". Het antwoord staat in `booking_country_answers`. Een regel met een `question_key` geldt alleen als het antwoord gelijk is aan `applies_when`. De werkende of wie de boeking beheert geeft het antwoord. Daarna bouwt `build-country-items` de items opnieuw op.
+**Controlevragen.** Een rol is een eigen naam van het bedrijf. De database weet dus niet of een tentenbouwer in Belgie onder bouw valt. Waar een regel van het vak afhangt, stelt de app een vraag, bijvoorbeeld "Bouw je iets op, breek je iets af of werk je aan een constructie?". Het antwoord staat in `booking_country_answers`. Een regel met een `question_key` geldt alleen als het antwoord gelijk is aan `applies_when`. De werkende of wie de boeking beheert geeft het antwoord. Daarna bouwt `build_country_items` de items opnieuw op.
 
 **De tool vertelt ook wat je niet hoeft.** `is_required = false` bestaat daarom expliciet. Start met zes landen: BE, DE, FR, AT, CH, UK.
 
 ---
 
 ---
+
+**Wat 0052 en 0053 toevoegen (2.13).** `country_rules` krijgt `creates_item`: een regel om te weten, zoals de 90 dagen in Zwitserland, maakt geen item. De items maakt de trigger `bookings_abroad_and_documents` bij versturen en accepteren (`build_country_items`), met de termijn uit `days_before_start`; een ingediend item blijft staan. Verstreken leest `country_item_state`. De browser schrijft geen item en geen antwoord: `answer_country_question` en `submit_country_item` met de sessie, `remind_country_item_as` voor de service role. Om te lezen `project_abroad` (E4.3) en `job_abroad` (F4); `get_job_by_token` geeft `abroad` mee (D2). Dezelfde trigger geeft wie een klus accepteert de verzoeken van de documenten voor iedereen op het project, en trekt ze in bij annuleren. Daarvoor `project_documents`, `add_project_document_as`, `issue_signature_token_as` en `pending_signature_requests`. 0053 is versie 1 van de regels voor BE, DE, FR, AT, CH en GB (ARCHITECTUUR 3.74).
 
 ## 9. Beschikbaarheid, berichten en meldingen
 
@@ -4374,18 +4376,19 @@ Twee regels die uit ervaring komen: **bestanden krijgen nooit de originele besta
 | `evaluate-dossier` | HTTP na de laatste vraag | wie de boeking beheert | Via `evaluate_dossier_as` (alleen service role, ARCHITECTUUR 3.70). Controleert dat elke vraag bevestigd is (`dossier_answers.confirmed_at`), zet `answers_confirmed_by` en `answers_confirmed_at`, telt richtingen, schrijft `outcome` en `outcome_summary` |
 | `lock-dossier` | HTTP | eigenaar of planner | Snapshot bouwen (6.3), sha256 zetten, `state = 'locked'`, de opdrachtbevestiging maken, de handtekening van wie vastlegt zetten, het verzoek voor de werkende versturen (7.1) |
 | `withdraw-dossier` | HTTP | eigenaar of planner | Via `withdraw_dossier_as` (alleen service role, ARCHITECTUUR 3.71). `state = 'withdrawn'`, `withdrawn_at`, `withdrawn_by` en de verplichte reden. Was het vastgelegd, dan een melding `dossier_withdrawn` voor de zzp'er. Daarna kan `start_dossier` een nieuw dossier beginnen |
-| `request-signature` | HTTP | wie het document beheert | Verzoek aanmaken, token `signature`, e-mail versturen, document op `awaiting_signature`. Bij een document voor iedereen: een verzoek per persoon op het project |
+| `request-signature` | HTTP | wie het document beheert | Verzoek aanmaken, token `signature`, e-mail versturen, document op `awaiting_signature`. Bij een document voor iedereen: een verzoek per persoon op het project. Leest de pdf zelf uit de opslag en berekent het kenmerk. Via `add_project_document_as` en `issue_signature_token_as` (2.13) |
 | `get-signing-by-token` | HTTP publiek, token | houder van het token | Dit ene document, de ondertekenaar en de hash, met een kort geldige link naar het bestand |
 | `submit-signature` | HTTP publiek met token, of sessie | de ondertekenaar | Token verifieren, bewijsblad schrijven, document op `signed` zodra alle verzoeken getekend zijn. Bij een vaste afspraak ook de afspraak op `signed` |
 | `withdraw-agreement` | HTTP | eigenaar of planner | Document op `withdrawn`, `withdrawn_at` op het document en op de open verzoeken, de links ingetrokken, een mail aan wie nog niet tekende. Via `withdraw_agreement_as` |
 | `remind-signature` | HTTP | wie om de handtekening vroeg | Hooguit een keer per dag per verzoek: een nieuwe link en de mail `sign.reminder`. De oude link blijft werken tot hij verloopt. Via `remind_signature_as` |
+| `remind-country-item` | HTTP | wie de klus beheert | Een item dat de zzp'er regelt, na het accepteren, hooguit een keer per dag: de mail `deadline.abroad` met een knop naar F4. Via `remind_country_item_as` |
 | `export-dossier` | HTTP | eigenaar of planner | Volledige bundel als pdf conform Handleiding bedrijfsbezoeken. Werkt ook zonder recht op de kern |
 
 **Achtergrond**
 
 | Functie | Aanroep | Wie | Wat het doet |
 |---|---|---|---|
-| `build-country-items` | intern | alleen andere functies | Landenregels en controlevragen toepassen, items en termijnen aanmaken |
+| `build-country-items` | intern | alleen andere functies | Landenregels en controlevragen toepassen, items en termijnen aanmaken. Gebouwd als de functie `build_country_items` in de database, aangeroepen door de trigger op `bookings` en door `answer_country_question` (2.13) |
 | `send-reminders` | cron, dagelijks 07:00 | niemand | Certificaten, intakes, buitenlandtermijnen, reactiedeadlines, termijnen van uitvragen. Schrijft de melding en verstuurt de mail |
 | `stripe-webhook` | Stripe | Stripe, met handtekening | `subscriptions` en `org_entitlements` bijwerken. Wordt gebouwd aan het einde van de pilot |
 | `ical-feed` | HTTP publiek, token | houder van het token | Agenda-feed: per persoon of per project |

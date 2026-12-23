@@ -294,12 +294,23 @@
       "subject": "{document} is ingetrokken",
       "body": "{orgName} heeft het document ingetrokken. Je hoeft niets meer te tekenen.",
       "button": ""
+    },
+    "deadline.abroad": {
+      "subject": "{item} voor {country}: indienen voor {date}",
+      "body": "Voor je klus op {projectName} moet dit voor {date} geregeld zijn.",
+      "button": "Klus bekijken"
     }
   },
   "shared": {
     "site.contact.term": "vijf werkdagen",
     "common.role.planner": "Planner",
     "common.role.project_lead": "Projectleider",
-    "common.role.employee": "Medewerker"
+    "common.role.employee": "Medewerker",
+    "common.country.be": "België",
+    "common.country.de": "Duitsland",
+    "common.country.fr": "Frankrijk",
+    "common.country.at": "Oostenrijk",
+    "common.country.ch": "Zwitserland",
+    "common.country.gb": "Verenigd Koninkrijk"
   }
 }

@@ -1,7 +1,7 @@
 // F4 Klusdetail, /klussen/:id (F4, ARCHITECTUUR 3.68). The same job as D2, in the app: on top what is asked
 // of him now, then the job, the terms, the certificates and the messages. While the job waits on his answer,
 // the buttons of D2 stand on top. A job of someone else does not exist for him (F4 5). The dossier links to
-// E8 after locking (2.11). The documents, abroad and his own people come with their steps. Ik kan toch niet came with 2.8 (ARCHITECTUUR 3.69).
+// E8 after locking (2.11). Abroad came with 2.13; his own people come with their step. Ik kan toch niet came with 2.8 (ARCHITECTUUR 3.69).
 import "~/core/i18n/jobs";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "react-router";
@@ -11,6 +11,7 @@ import { PageShell } from "~/core/layout";
 import { href } from "~/core/routing/paths";
 import { EmptyState, ErrorState, InlineNotice, Skeleton, useToast } from "~/core/ui";
 import { JobDossierBlock } from "~/modules/jobs/components/JobDossierBlock";
+import { JobAbroad } from "~/modules/jobs/components/JobAbroad";
 import { JobActions } from "~/modules/jobs/components/JobActions";
 import { JobMessages } from "~/modules/jobs/components/JobMessages";
 import { JobRequired } from "~/modules/jobs/components/JobRequired";
@@ -19,6 +20,7 @@ import { JobTerms } from "~/modules/jobs/components/JobTerms";
 import { JobTodo } from "~/modules/jobs/components/JobTodo";
 import { JobWhat } from "~/modules/jobs/components/JobWhat";
 import { JobWithdraw } from "~/modules/jobs/components/JobWithdraw";
+import { fetchJobAbroad } from "~/core/data/abroad";
 import { fetchJob, stageWords } from "~/modules/jobs/jobs";
 
 export default function JobPage() {
@@ -26,6 +28,7 @@ export default function JobPage() {
   const text = useText();
   const toast = useToast();
   const job = useQuery({ queryKey: ["job", id], queryFn: () => fetchJob(id!), enabled: Boolean(id) });
+  const abroad = useQuery({ queryKey: ["jobAbroad", id], queryFn: () => fetchJobAbroad(id!), enabled: Boolean(id) });
   const back = { label: text("jobs.title"), href: href("jobs") };
 
   if (job.isError) {
@@ -96,6 +99,9 @@ export default function JobPage() {
         <JobRoles job={j} />
         <JobTerms job={j} />
         <JobRequired job={j} />
+        {abroad.data && (j.state === "sent" || j.state === "accepted") && (
+          <JobAbroad abroad={abroad.data} orgName={j.orgName} bookingId={j.id} accepted={j.state === "accepted" && !j.past} onChanged={() => void abroad.refetch()} />
+        )}
         {j.state === "accepted" && <JobDossierBlock bookingId={j.id} orgName={j.orgName} />}
         <JobMessages job={j} onSent={refresh} />
         {j.state === "accepted" && !j.past && <JobWithdraw job={j} onDone={refresh} />}

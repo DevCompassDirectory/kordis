@@ -34,6 +34,8 @@ returns boolean language sql stable security definer set search_path = public as
     when d.kind = 'standing_agreement' then exists (
       select 1 from standing_agreements s join connections c on c.id = s.connection_id
        where s.id = d.standing_agreement_id and connection_side_of(p_actor, c) = 'hiring_org')
+    -- A document of a project (E4.2): whoever manages the people on that project.
+    when d.project_id is not null then can_manage_bookings_as(p_actor, d.org_id, d.project_id)
     else false
   end, false)
 $$;
@@ -48,6 +50,9 @@ returns uuid language sql stable security definer set search_path = public as $$
     when d.kind = 'agreement' then (select b.worker_org_id from bookings b where b.id = d.booking_id)
     when d.kind = 'standing_agreement' then (select c.worker_org_id from standing_agreements s join connections c on c.id = s.connection_id
                                               where s.id = d.standing_agreement_id)
+    when d.project_id is not null then (select b.worker_org_id from bookings b
+                                         where b.project_id = d.project_id and b.worker_profile_id = sr.signer_profile_id
+                                         order by b.state = 'accepted' desc, b.created_at desc limit 1)
   end
 $$;
 
@@ -55,7 +60,7 @@ create or replace function signing_status(sr signature_requests, d documents)
 returns text language sql stable security definer set search_path = public as $$
   select case
     when exists (select 1 from signatures s where s.signature_request_id = sr.id) then 'signed'
-    when sr.withdrawn_at is not null or d.agreement_state = 'withdrawn' then 'withdrawn'
+    when sr.withdrawn_at is not null or d.agreement_state = 'withdrawn' or d.withdrawn_at is not null then 'withdrawn'
     when sr.expires_at < now() then 'expired'
     else 'awaiting_signature'
   end
@@ -95,7 +100,7 @@ begin
     'kind', d.kind,
     'title', d.title,
     'orgName', org_display_name(d.org_id),
-    'projectName', (select p.name from projects p where p.id = b.project_id),
+    'projectName', (select p.name from projects p where p.id = coalesce(b.project_id, d.project_id)),
     'agreementName', s.name,
     'bodyMd', d.body_md,
     'fileHash', d.file_hash,
@@ -451,17 +456,22 @@ declare
   emails jsonb;
 begin
   select * into d from documents where id = p_document for update;
-  if d.id is null or d.kind not in ('agreement', 'standing_agreement') or not manages_signing(p_actor, d) then
+  if d.id is null or not manages_signing(p_actor, d) then
     return jsonb_build_object('code', 'not_found');
   end if;
-  if d.agreement_state <> 'awaiting_signature' then return jsonb_build_object('code', 'conflict'); end if;
+  -- An agreement only while it waits; a document of a project as long as it is not withdrawn (E4.2 4).
+  if d.kind in ('agreement', 'standing_agreement') and d.agreement_state <> 'awaiting_signature' then
+    return jsonb_build_object('code', 'conflict');
+  end if;
+  if d.withdrawn_at is not null then return jsonb_build_object('code', 'conflict'); end if;
   select coalesce(jsonb_agg(distinct sr.signer_email), '[]') into emails
     from signature_requests sr
    where sr.document_id = d.id and sr.withdrawn_at is null and sr.signer_profile_id is distinct from p_actor
      and not exists (select 1 from signatures s where s.signature_request_id = sr.id);
 
   perform set_config('kordis.actor_id', p_actor::text, true);
-  update documents set agreement_state = 'withdrawn', withdrawn_at = now(), updated_at = now() where id = d.id;
+  update documents set agreement_state = case when agreement_state is null then null else 'withdrawn'::agreement_state end,
+                       withdrawn_at = now(), updated_at = now() where id = d.id;
   update signature_requests sr set withdrawn_at = now(), updated_at = now()
    where sr.document_id = d.id and sr.withdrawn_at is null
      and not exists (select 1 from signatures s where s.signature_request_id = sr.id);
@@ -469,7 +479,8 @@ begin
    where purpose = 'signature' and revoked_at is null
      and subject_id in (select id from signature_requests where document_id = d.id);
   return jsonb_build_object('code', 'ok', 'documentId', d.id, 'title', d.title, 'orgName', org_display_name(d.org_id),
-                            'emails', emails, 'bookingId', d.booking_id, 'standingAgreementId', d.standing_agreement_id);
+                            'emails', emails, 'bookingId', d.booking_id, 'standingAgreementId', d.standing_agreement_id,
+                            'projectId', d.project_id);
 end $$;
 revoke execute on function withdraw_agreement_as(uuid, uuid) from public, anon, authenticated;
 grant execute on function withdraw_agreement_as(uuid, uuid) to service_role;
@@ -511,7 +522,8 @@ begin
     'mine', coalesce((
       select jsonb_agg(row order by row ->> 'askedAt' desc) from (
         select jsonb_build_object('requestId', sr.id, 'kind', d.kind, 'title', d.title, 'from', org_display_name(d.org_id),
-               'projectName', (select p.name from bookings b join projects p on p.id = b.project_id where b.id = d.booking_id),
+               'projectName', coalesce((select p.name from bookings b join projects p on p.id = b.project_id where b.id = d.booking_id),
+                                       (select p.name from projects p where p.id = d.project_id)),
                'agreementName', (select s.name from standing_agreements s where s.id = d.standing_agreement_id),
                'askedAt', coalesce(sr.sent_at, sr.created_at), 'expiresAt', sr.expires_at,
                'status', signing_status(sr, d)) row
@@ -521,7 +533,8 @@ begin
     'others', coalesce((
       select jsonb_agg(row order by row ->> 'askedAt' desc) from (
         select jsonb_build_object('requestId', sr.id, 'kind', d.kind, 'title', d.title, 'from', sr.signer_name,
-               'projectName', (select p.name from bookings b join projects p on p.id = b.project_id where b.id = d.booking_id),
+               'projectName', coalesce((select p.name from bookings b join projects p on p.id = b.project_id where b.id = d.booking_id),
+                                       (select p.name from projects p where p.id = d.project_id)),
                'agreementName', (select s.name from standing_agreements s where s.id = d.standing_agreement_id),
                'askedAt', coalesce(sr.sent_at, sr.created_at), 'expiresAt', sr.expires_at,
                'status', signing_status(sr, d), 'declinedAt', sr.declined_at,
@@ -532,10 +545,12 @@ begin
     'signed', coalesce((
       select jsonb_agg(row order by row ->> 'signedAt' desc) from (
         select jsonb_build_object('requestId', sr.id, 'kind', d.kind, 'title', d.title, 'from', org_display_name(d.org_id),
-               'projectName', (select p.name from bookings b join projects p on p.id = b.project_id where b.id = d.booking_id),
+               'projectName', coalesce((select p.name from bookings b join projects p on p.id = b.project_id where b.id = d.booking_id),
+                                       (select p.name from projects p where p.id = d.project_id)),
                'agreementName', (select s.name from standing_agreements s where s.id = d.standing_agreement_id),
                'askedAt', coalesce(sr.sent_at, sr.created_at), 'expiresAt', sr.expires_at,
-               'signedAt', s.signed_at, 'status', 'signed', 'withdrawn', d.agreement_state = 'withdrawn') row
+               'signedAt', s.signed_at, 'status', 'signed',
+               'withdrawn', d.agreement_state = 'withdrawn' or d.withdrawn_at is not null) row
           from signature_requests sr join documents d on d.id = sr.document_id
           join signatures s on s.signature_request_id = sr.id
          where sr.signer_profile_id = me and signing_party_org(sr, d) = p_org) x), '[]'::jsonb),

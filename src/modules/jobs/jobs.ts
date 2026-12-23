@@ -2,6 +2,7 @@
 // F3 and F4 through my_jobs and job_detail, with the session. Every answer goes through a function:
 // respond-to-booking for yes and no, propose-terms and respond-to-terms for other terms, and
 // post_booking_message for a message. The browser writes no booking itself.
+import { type JobAbroad, jobAbroadFrom } from "~/core/data/abroad";
 import { accessToken, callWithSession } from "~/core/auth/session";
 import { callFunction, type FunctionResult } from "~/core/data/callFunction";
 import { getSupabase } from "~/core/data/supabase";
@@ -63,6 +64,8 @@ export interface Job {
   terms: TermsValues | null;
   agreement: { name: string; signedAt: string; deviates: boolean } | null;
   required: Required[];
+  /** What is asked abroad (D2 5), read only on D2. Null in the Netherlands or when not given. */
+  abroad: JobAbroad | null;
   /** Null without an account: then D2 shows only the list. */
   intakeValid: boolean | null;
   /** His own proposal, open at the company. */
@@ -123,6 +126,7 @@ export function jobFrom(raw: unknown): Job | null {
     startsOn,
     endsOn: String(j.endsOn),
     orgName: String(j.orgName ?? ""),
+    abroad: jobAbroadFrom(j.abroad),
     contactName: str(j.contactName),
     responseDeadline: str(j.responseDeadline),
     termsConfirmedAt: str(j.termsConfirmedAt),

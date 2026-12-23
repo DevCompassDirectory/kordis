@@ -118,7 +118,7 @@ Een migratie krijgt het eerstvolgende vrije nummer op het moment dat hij gemaakt
 | `0037_example_roles` | de voorbeeldrollen, gemaakt met `scripts/seed-dossier.mjs` | 2.1 |
 | volgende vrije nummer | de twee sjablonen met de clausules (DOSSIER 10) | 2.10 |
 | volgende vrije nummer | de leesfuncties voor de lijsten, een per stap (ARCHITECTUUR hoofdstuk 5) | 2.2 tot en met 2.17 |
-| volgende vrije nummer | de landenregels voor de zes landen | 2.13 |
+| 0053 | de landenregels voor de zes landen | 2.13 |
 | volgende vrije nummer | het bedrag van het rechtsvermoeden, zodra het officieel is | los |
 
 De test dekt de edge functions niet: hij doet hun werk na. Elke functie krijgt bij zijn stap een eigen controle: een aanroep als de juiste persoon, een als de verkeerde, en een zonder sessie.
@@ -251,7 +251,7 @@ Klaar wanneer: een planner maakt een project met rollen, nodigt iemand uit met a
 | 2.10 | Het dossier: de uitkomst, de besluiten bij Twijfel, de clausules, intrekken. `AnswerOrigin`. De migratie met de twee sjablonen en de clausules; de tekst van de documenten eerst aan Pascal voorleggen | E8, `withdraw-dossier` | de zzp'er ziet het dossier pas na het vastleggen |
 | 2.11 | Vastleggen: de momentopname, de hash, de opdrachtbevestiging als pdf, de eerste handtekening en het verzoek aan de zzp'er met de mail (ARCHITECTUUR 3.72) | `lock-dossier`, E8, F4 | na het vastleggen wijzigt niemand het dossier, ook wij niet |
 | 2.12 | Tekenen door de zzp'er via de link uit 2.11, ook de vaste afspraak die op Wacht op handtekening staat (ARCHITECTUUR 3.66) | D3, G2, `request-agreement-signature`, `get-signing-by-token`, `submit-signature`, `withdraw-agreement`, `remind-signature`, `CommitRecords`. `request-signature` komt met 2.13, met de eerste documenten die je zelf toevoegt | getekend is het pas als beide hebben getekend. Het bewijsblad klopt |
-| 2.13 | Buitenland en documenten: de migratie 0022, de twee tabs | E4.3, E4.2, `build-country-items`, `request-signature` | Zelf nagaan is geen verplichting en geen vrijstelling |
+| 2.13 | Buitenland en documenten: de migraties 0052 en 0053, de twee tabs (ARCHITECTUUR 3.74) | E4.3, E4.2, de blokken op F4 en D2, `build_country_items`, `request-signature`, `remind-country-item` | Zelf nagaan is geen verplichting en geen vrijstelling |
 | B.6 | Meldingen over regels en bronnen: de knop Klopt dit niet meer? bij een landenregel en een bron, de tabel voor meldingen, en in ons beheer de meldingen met de regel en de versie, antwoorden, en de controledata | T2, FLOWS BH-2, DOSSIER 11.3 | een melding verandert zelf niets, en de melder ziet ons antwoord |
 | 2.14 | De uitvraag, aan beide kanten | E13, E14, E15, F7, F8, D4, `send-inquiry`, `get-inquiry-by-token`, `respond-to-inquiry`, `assign-inquiry`, `close-inquiry` | een dag die wordt vastgehouden is bezet voor een ander bedrijf, niet voor het bedrijf dat vraagt |
 | 2.15 | Ketens | E4.5, `create-sub-booking`, `chain_for_booking`, `ChainLink` | het bedrijf erboven ziet een aantal en ja of nee, nooit een uitkomst |

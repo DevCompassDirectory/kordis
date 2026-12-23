@@ -68,6 +68,21 @@ describe("respond-to-booking", () => {
     expect(mails[0]!.text).not.toMatch(/€|\d+,\d{2}/);
   });
 
+  it("wie later op het project komt, krijgt het verzoek om te tekenen met een eigen link", async () => {
+    const { deps, mails } = setup();
+    const issued: string[] = [];
+    deps.pendingSignatures = async () => ["req-1"];
+    deps.issueSignature = async (requestId) => {
+      issued.push(requestId);
+      return { code: "ok", email: "sven@rigging.nl", title: "Huisreglement", orgName: "Podium Noord" };
+    };
+    deps.newToken = () => "teken-link-0123456789abcdef";
+    await handle(post({ action: "accept", token: TOKEN }), deps);
+    expect(issued).toEqual(["req-1"]);
+    expect(mails.map((m) => m.to)).toEqual(["petra@podium.nl", "sven@rigging.nl"]);
+    expect(mails[1]!.text).toContain(`${ORIGIN}/ondertekenen/teken-link-0123456789abcdef`);
+  });
+
   it.each([
     ["no_worker_account", "conflict", "no_worker_account"],
     ["conflict", "conflict", "turn"],

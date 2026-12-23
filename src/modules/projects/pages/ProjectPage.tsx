@@ -1,7 +1,7 @@
 // E4 Het project: the head and the tabs, each tab its own address (ARCHITECTUUR 3.62). A project that does
-// not exist, or that you may not see, is one answer: I1. For now the tabs Mensen and Rollen; the others
-// come with their steps, and so do Persoon inhuren and Exporteer alle dossiers.
-import { useQueryClient } from "@tanstack/react-query";
+// not exist, or that you may not see, is one answer: I1. The tabs Mensen, Rollen, Documenten and, when a
+// role works abroad, Buitenland; Historie and Keten come with their steps.
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Outlet, useNavigate, useOutletContext, useParams } from "react-router";
 import { formatMomentDate } from "~/core/i18n/format";
@@ -11,6 +11,7 @@ import { PageShell, PageTabs } from "~/core/layout";
 import { notFound } from "~/core/routing/notFound";
 import { href } from "~/core/routing/paths";
 import { ConfirmDialog, Dropdown, ErrorState, InlineNotice, Skeleton, useToast } from "~/core/ui";
+import { fetchProjectAbroad } from "~/modules/projects/abroad";
 import { ProjectHeader } from "~/modules/projects/components/ProjectHeader";
 import { type Project, setArchived } from "~/modules/projects/projects";
 import { projectKey, useProject } from "~/modules/projects/useProject";
@@ -27,6 +28,8 @@ export default function ProjectPage() {
   const { id } = useParams();
   const project = useProject(id);
   const [archiving, setArchiving] = useState(false);
+  // Buitenland only when a role works outside the Netherlands (E4.3 1). The same query as the tab.
+  const abroad = useQuery({ queryKey: ["projectAbroad", id], queryFn: () => fetchProjectAbroad(id!), enabled: Boolean(id) });
 
   if (project.isSuccess && project.data === null) notFound();
   const p = project.data ?? null;
@@ -77,6 +80,8 @@ export default function ProjectPage() {
               tabs={[
                 { key: "people", label: text("project.tab.people"), href: href("projectPeople", { id: p.id }) },
                 { key: "roles", label: text("project.tab.roles"), href: href("projectRoles", { id: p.id }) },
+                { key: "documents", label: text("project.tab.documents"), href: href("projectDocuments", { id: p.id }) },
+                ...(abroad.data?.active ? [{ key: "abroad", label: text("project.tab.abroad"), href: href("projectAbroad", { id: p.id }) }] : []),
               ]}
             />
           ) : undefined

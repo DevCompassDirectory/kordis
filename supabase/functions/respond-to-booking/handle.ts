@@ -5,10 +5,11 @@ import { z } from "zod";
 import { clientIp, corsHeaders, fail, ok, readObject, siteOrigin } from "../_shared/http.ts";
 import { asErrorCode, limitLink, linkTokenPattern } from "../_shared/linkToken.ts";
 import { jobAcceptedMail, jobDeclinedMail } from "../_shared/mail/jobMails.ts";
+import { signRequestMail } from "../_shared/mail/signMails.ts";
 import type { SendMail } from "../_shared/mail/send.ts";
 import type { RateLimitHit } from "../_shared/rateLimit.ts";
 import type { GetUser } from "../_shared/session.ts";
-import { tokenHash } from "../_shared/token.ts";
+import { newToken, tokenHash } from "../_shared/token.ts";
 
 export interface Responded {
   code: string;
@@ -26,6 +27,10 @@ export interface Deps {
   send: SendMail;
   origins: string[];
   now: () => Date;
+  /** The documents everyone on the project signs (E4.2, KE-6 5): the requests the database made on accepting. */
+  pendingSignatures?: (bookingId: string) => Promise<string[]>;
+  issueSignature?: (requestId: string, tokenHash: string) => Promise<{ code: string; email?: string; title?: string; orgName?: string }>;
+  newToken?: () => string;
 }
 
 const token = z.string().regex(linkTokenPattern);
@@ -78,6 +83,15 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
     const mail = input.action === "accept" ? jobAcceptedMail : jobDeclinedMail;
     for (const to of result.recipients ?? []) {
       await deps.send(mail(site, to, result.project_id ?? "", result.worker_name ?? "", result.project_name ?? "")).catch(() => undefined);
+    }
+    if (input.action === "accept" && deps.pendingSignatures && deps.issueSignature) {
+      const pending = await deps.pendingSignatures(result.booking_id).catch(() => [] as string[]);
+      for (const requestId of pending) {
+        const link = (deps.newToken ?? newToken)();
+        const issued = await deps.issueSignature(requestId, await tokenHash(link)).catch(() => null);
+        if (issued?.code !== "ok" || !issued.email) continue;
+        await deps.send(signRequestMail(site, issued.email, link, issued.orgName ?? "", issued.title ?? "")).catch(() => undefined);
+      }
     }
     return ok({ bookingId: result.booking_id }, headers);
   } catch {

@@ -84,5 +84,11 @@
   "todo.fill": "Invullen",
   "todo.done": "Klaar",
   "messages.empty": "Nog geen berichten.",
-  "messages.error": "Schrijf eerst een bericht."
+  "messages.error": "Schrijf eerst een bericht.",
+  "abroad.reference": "Kenmerk, als je dat hebt",
+  "abroad.submit": "Indienen",
+  "abroad.submitted": "Ingediend op {date}",
+  "abroad.afterAccept": "Na het accepteren voeg je hier het bewijs toe.",
+  "abroad.done": "Het bewijs is toegevoegd.",
+  "abroad.markDone": "Is geregeld"
 }

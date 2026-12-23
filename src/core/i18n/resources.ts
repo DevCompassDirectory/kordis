@@ -1,3 +1,4 @@
+import type abroadTexts from "./locales/nl/abroad.json";
 import type adminTexts from "./locales/nl/admin.json";
 import type agreementTexts from "./locales/nl/agreement.json";
 import type appTexts from "./locales/nl/app.json";
@@ -7,6 +8,7 @@ import type intakeTexts from "./locales/nl/intake.json";
 import type ownTermsTexts from "./locales/nl/ownTerms.json";
 import type projectTexts from "./locales/nl/project.json";
 import type projectsTexts from "./locales/nl/projects.json";
+import type projectDocsTexts from "./locales/nl/projectDocs.json";
 import type roleTexts from "./locales/nl/role.json";
 import type rolesTexts from "./locales/nl/roles.json";
 import type ownRolesTexts from "./locales/nl/ownRoles.json";
@@ -43,6 +45,7 @@ export const resources = { common, dossier, question, site, status, system, term
  * them, never in the bundle of the site. The types know them from the start.
  */
 export interface LazyResources {
+  abroad: typeof abroadTexts;
   admin: typeof adminTexts;
   agreement: typeof agreementTexts;
   app: typeof appTexts;
@@ -56,6 +59,7 @@ export interface LazyResources {
   passport: typeof passportTexts;
   project: typeof projectTexts;
   projects: typeof projectsTexts;
+  projectDocs: typeof projectDocsTexts;
   role: typeof roleTexts;
   roles: typeof rolesTexts;
   ownRoles: typeof ownRolesTexts;

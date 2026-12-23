@@ -85,6 +85,34 @@ De regels uit de eerdere delen gelden. Daarbij voor dit deel:
 
 De regels zelf, met hun bron, staan in de database en komen uit DOSSIER hoofdstuk 9.
 
+### Bij het bouwen erbij (2.13)
+
+| Sleutel | Tekst |
+|---|---|
+| `projectDocs.row.withdrawn` | Ingetrokken op {date} |
+| `projectDocs.person.expired` | Verlopen |
+| `projectDocs.open` | Bekijken |
+| `projectDocs.signers.none` | Nog niemand heeft de klus geaccepteerd. Wie accepteert, krijgt het verzoek. |
+| `projectDocs.form.error.name` | Geef het document een naam. |
+| `projectDocs.form.error.file` | Kies een pdf. |
+| `projectDocs.form.formats` | Pdf, tot 10 MB |
+| `projectDocs.addedInfo` | Het document is toegevoegd. |
+| `projectDocs.reminded` | De herinnering is verstuurd. |
+| `projectDocs.remindRecent` | Je hebt vandaag al een herinnering gestuurd. Morgen kan het weer. |
+| `projectDocs.remindedAll` | {count} herinneringen verstuurd. |
+| `abroad.rule.portal` | Naar het loket |
+| `abroad.rule.notItem` | Om te weten, niets in te dienen |
+| `abroad.question.answered` | Je antwoord is opgeslagen. |
+| `abroad.people.none` | Voor {name} is hier niets in te dienen. |
+| `abroad.people.remind` | Herinner |
+| `abroad.people.reminded` | De herinnering is verstuurd. |
+| `abroad.people.remindRecent` | Je hebt vandaag al een herinnering gestuurd. Morgen kan het weer. |
+| `abroad.people.reference` | Kenmerk: {reference} |
+| `abroad.own.none` | Jullie hoeven hier zelf niets te regelen. |
+| `abroad.own.saved` | Opgeslagen als geregeld. |
+| `abroad.none.title` | Niemand werkt in het buitenland |
+| `abroad.none.body` | Deze tab vult zich zodra een rol op dit project buiten Nederland werkt. |
+
 ---
 
 ## 3. De tab Historie (E4.4)

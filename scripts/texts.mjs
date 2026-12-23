@@ -29,7 +29,8 @@ const resourcesFile = join(root, "src", "core", "i18n", "resources.ts");
 const mailFile = join(root, "supabase", "functions", "_shared", "mail", "nl.json");
 const mailDocument = "KORDIS-TEKSTEN-MAILS.md";
 /** The site texts a mail uses: copied into the mail file, so a text stays in one place. */
-const mailShared = ["site.contact.term", "common.role.planner", "common.role.project_lead", "common.role.employee"];
+const mailShared = ["site.contact.term", "common.role.planner", "common.role.project_lead", "common.role.employee",
+  "common.country.be", "common.country.de", "common.country.fr", "common.country.at", "common.country.ch", "common.country.gb"];
 
 const KEY = /^`([a-zA-Z][\w]*(?:\.[\w]+)+)`$/;
 

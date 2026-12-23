@@ -1,6 +1,7 @@
 // The mails of a job (TEKSTEN-MAILS 3, E6, D2, ARCHITECTUUR 3.67). A mail never carries an outcome or a
 // price. The link to D2 is the only place the token travels.
 import type { Mail } from "./send.ts";
+import texts from "./nl.json" with { type: "json" };
 import { mailText, render } from "./templates.ts";
 
 /** Equal to the register in src/core/routing/paths.ts; a test keeps them equal. */
@@ -99,3 +100,33 @@ export const jobWithdrewMail = (origin: string, to: string, projectId: string, n
 /** A new message at a job. Never the text. */
 export const jobMessageMail = (to: string, url: string, name: string, projectName: string) =>
   notice("job.message", to, url, { name, projectName });
+
+/** Herinner (E4.3): an item abroad that still has to be submitted. The link goes to F4, signed in. */
+export function abroadReminderMail(origin: string, to: string, item: AbroadItem): Mail {
+  const values = {
+    item: item.item,
+    country: countryName(item.countryCode),
+    date: mailDate(item.dueOn),
+    projectName: item.projectName,
+  };
+  const { text, html } = render({
+    paragraphs: [mailText("deadline.abroad", "body", values)],
+    button: { label: mailText("deadline.abroad", "button", values), url: `${origin}${jobPaths.myJob}${item.bookingId}` },
+    footer: footer(),
+  });
+  return { kind: "deadline.abroad", to, subject: mailText("deadline.abroad", "subject", values), text, html };
+}
+
+export interface AbroadItem {
+  item: string;
+  countryCode: string;
+  dueOn: string;
+  projectName: string;
+  bookingId: string;
+}
+
+/** The name of a work country, from the same texts as the app (common.country.*). */
+export function countryName(code: string): string {
+  const key = `common.country.${code.toLowerCase()}` as keyof typeof texts.shared;
+  return texts.shared[key] ?? code;
+}

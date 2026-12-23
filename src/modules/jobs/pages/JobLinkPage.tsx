@@ -16,6 +16,7 @@ import { LinkPage, type LinkPageState, ValidUntil } from "~/core/patterns/link";
 import { href } from "~/core/routing/paths";
 import { Button, InlineNotice } from "~/core/ui";
 import { JobActions } from "~/modules/jobs/components/JobActions";
+import { JobAbroad } from "~/modules/jobs/components/JobAbroad";
 import { JobRequired } from "~/modules/jobs/components/JobRequired";
 import { JobRoles } from "~/modules/jobs/components/JobRoles";
 import { JobTerms } from "~/modules/jobs/components/JobTerms";
@@ -167,6 +168,7 @@ function JobLink({ token, link, signedIn }: { token: string; link: Open; signedI
       <JobRoles job={job} />
       <JobTerms job={job} />
       <JobRequired job={job} />
+      {job.abroad && <JobAbroad abroad={job.abroad} orgName={job.orgName} />}
       {action && !proposed && (
         <>
           {job.state === "sent" && <ValidUntil date={formatMomentDate(link.expiresAt ?? job.responseDeadline ?? "")} />}

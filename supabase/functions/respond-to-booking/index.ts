@@ -27,5 +27,10 @@ Deno.serve((request) =>
     send: loggedSender(brevoSender(Deno.env.get("MAIL_API_KEY"), Deno.env.get("MAIL_FROM")), db),
     origins: allowedOrigins(Deno.env.get("SITE_ORIGINS")),
     now: () => new Date(),
+    pendingSignatures: (bookingId) => db.rpc<string[]>("pending_signature_requests", { p_booking: bookingId }),
+    issueSignature: (requestId, hash) =>
+      db.rpc<{ code: string; email?: string; title?: string; orgName?: string }>("issue_signature_token_as", {
+        p_actor: null, p_request: requestId, p_token_hash: hash,
+      }),
   }),
 );

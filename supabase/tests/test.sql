@@ -2556,6 +2556,157 @@ select test.ok('N158 E12 en G2 tonen het getekende document, en geen ingetrokken
       and (select a -> 'signing' is null or a -> 'signing' = 'null'::jsonb from jsonb_array_elements(seen) a where a ->> 'id' = test.id('saT')::text)
       and jsonb_array_length(list -> 'signed') = 1 and jsonb_array_length(list -> 'mine') = 0 from n158));
 
+-- 2.13: Buitenland en documenten. Zelf nagaan is geen verplichting en geen vrijstelling.
+select test.as('P');
+select test.put('pr213', create_project(target_org => test.id('A'), project_name => 'Buitenland', starts => current_date + 30,
+  ends => current_date + 32));
+select test.put('rCH', create_project_role(test.id('pr213'), test.id('A'), 'new', null, 'Rigger', 2::smallint, current_date + 30, current_date + 32, 'CH', '[]'));
+select test.put('rBE', create_project_role(test.id('pr213'), test.id('A'), 'new', null, 'Tentenbouwer', 1::smallint, current_date + 30, current_date + 32, 'BE', '[]'));
+select test.put('rDE', create_project_role(test.id('pr213'), test.id('A'), 'new', null, 'Stroom', 1::smallint, current_date + 30, current_date + 32, 'DE', '[]'));
+select test.svc($$insert into bookings (id, project_id, hiring_org_id, worker_profile_id, worker_org_id, connection_id, starts_on, ends_on, work_country_code, terms_set_id, state, invited_at, responded_at)
+                  values (test.put('bkCH', gen_random_uuid()), test.id('pr213'), test.id('A'), test.id('Z1'), test.id('Z1org'), test.id('cA1'), current_date + 30, current_date + 32, 'CH', test.id('tsA'), 'accepted', now(), now())$$);
+select test.svc($$insert into bookings (id, project_id, hiring_org_id, worker_profile_id, worker_org_id, starts_on, ends_on, work_country_code, terms_set_id, state, invited_at)
+                  values (test.put('bkBE', gen_random_uuid()), test.id('pr213'), test.id('A'), test.id('Z2'), test.id('Z2org'), current_date + 30, current_date + 32, 'BE', test.id('tsA'), 'sent', now())$$);
+select test.svc($$insert into bookings (id, project_id, hiring_org_id, invite_email, invite_name, starts_on, ends_on, work_country_code, terms_set_id, state, invited_at)
+                  values (test.put('bkDE', gen_random_uuid()), test.id('pr213'), test.id('A'), 'stroom@test.nl', 'Stroom', current_date + 30, current_date + 32, 'DE', test.id('tsA'), 'sent', now())$$);
+create temp table n159 as select
+  (select jsonb_object_agg(r.requirement_key, jsonb_build_object('state', country_item_state(i), 'due', i.due_on))
+     from booking_country_items i join country_rules r on r.id = i.country_rule_id where i.booking_id = test.id('bkCH')) ch,
+  (select jsonb_object_agg(r.requirement_key, country_item_state(i))
+     from booking_country_items i join country_rules r on r.id = i.country_rule_id where i.booking_id = test.id('bkDE')) de,
+  (select count(*) from country_rules where not is_required) not_required_rules,
+  (select count(*) from booking_country_items i join country_rules r on r.id = i.country_rule_id
+    where r.certainty = 'self_check' and i.state <> 'self_check') self_check_other;
+select test.ok('N159 Zelf nagaan is geen verplichting en geen vrijstelling: een regel die we niet bevestigden is Zelf nagaan, en Niet nodig staat er niet in zonder officiële bron',
+  (select ch -> 'a1' ->> 'state' = 'to_submit' and (ch -> 'a1' ->> 'due')::date = current_date + 30
+          and ch -> 'meldeverfahren' ->> 'state' = 'to_submit' and (ch -> 'meldeverfahren' ->> 'due')::date = current_date + 22
+          and not ch ? 'ch_90_days'
+          and de ->> 'a1' = 'to_submit' and de ->> 'zoll' = 'self_check' and de ->> 'handwerk' = 'self_check'
+          and not_required_rules = 0 and self_check_other = 0 from n159)
+  and test.throws($$insert into country_rules (country_code, worker_kind, version, requirement_key, name, description, certainty, is_required, responsible_party, source_url, source_note, last_checked_at, valid_from)
+                    values ('BE', 'self_employed', '1', 'x', '{}', '{}', 'self_check', false, 'worker', 'https://x', 'x', current_date, current_date)$$));
+
+select test.as('X');
+create temp table n160 as select answer_country_question(test.id('bkBE'), 'be_builds_structure', true) stranger;
+select test.as('P');
+alter table n160 add column wrong jsonb, add column yes jsonb, add column after_yes text, add column no jsonb, add column after_no bigint;
+update n160 set wrong = answer_country_question(test.id('bkBE'), 'be_short_assignment', true);
+update n160 set yes = answer_country_question(test.id('bkBE'), 'be_builds_structure', true);
+update n160 set after_yes = (select country_item_state(i) from booking_country_items i join country_rules r on r.id = i.country_rule_id
+                              where i.booking_id = test.id('bkBE') and r.requirement_key = 'limosa');
+update n160 set no = answer_country_question(test.id('bkBE'), 'be_builds_structure', false);
+update n160 set after_no = (select count(*) from booking_country_items i join country_rules r on r.id = i.country_rule_id
+                             where i.booking_id = test.id('bkBE') and r.requirement_key = 'limosa');
+alter table n160 add column direct boolean;
+grant update on n160 to authenticated;
+set role authenticated;
+select test.as('Z2');
+update n160 set direct = test.throws($$insert into booking_country_answers (booking_id, question_key, value, answered_by) values (test.id('bkBE'), 'be_builds_structure', true, test.id('Z2'))$$)
+  and test.throws($$update booking_country_items set state = 'submitted' where booking_id = test.id('bkBE')$$);
+reset role;
+select test.ok('N160 een controlevraag bepaalt de items opnieuw: bij ja Limosa op Zelf nagaan, bij nee niet; alleen via de functie en alleen voor wie de klus heeft of beheert',
+  (select stranger ->> 'code' = 'not_found' and wrong ->> 'code' = 'invalid_input' and yes ->> 'code' = 'ok'
+          and after_yes = 'self_check' and no ->> 'code' = 'ok' and after_no = 0 and direct from n160)
+  and (select count(*) = 0 from booking_country_items where booking_id = test.id('bkBE') and state = 'submitted'));
+
+select test.put('itA1', (select i.id from booking_country_items i join country_rules r on r.id = i.country_rule_id
+                          where i.booking_id = test.id('bkCH') and r.requirement_key = 'a1'));
+select test.put('itMV', (select i.id from booking_country_items i join country_rules r on r.id = i.country_rule_id
+                          where i.booking_id = test.id('bkCH') and r.requirement_key = 'meldeverfahren'));
+select test.svc($$update booking_country_items set due_on = current_date - 1 where id = test.id('itMV')$$);
+select test.as('P');
+create temp table n161 as select
+  (select country_item_state(i) from booking_country_items i where i.id = test.id('itMV')) late,
+  (select state::text from booking_country_items where id = test.id('itMV')) stored,
+  submit_country_item(test.id('itA1'), test.id('bkCH') || '/a1.pdf') company;
+select test.as('Z1');
+alter table n161 add column no_file jsonb, add column wrong_path jsonb, add column ok jsonb, add column again jsonb;
+update n161 set no_file = submit_country_item(test.id('itA1'));
+update n161 set wrong_path = submit_country_item(test.id('itA1'), test.id('bkBE') || '/a1.pdf');
+update n161 set ok = submit_country_item(test.id('itA1'), test.id('bkCH') || '/a1.pdf', 'SVB-123');
+update n161 set again = submit_country_item(test.id('itA1'), test.id('bkCH') || '/a1.pdf');
+select test.ok('N161 een verstreken termijn is een feit bij het lezen; indienen doet de zzp''er zelf met het bewijs onder zijn klus',
+  (select late = 'overdue' and stored = 'to_submit' and company ->> 'code' = 'not_found'
+          and no_file ->> 'field' = 'file' and wrong_path ->> 'field' = 'file' and ok ->> 'code' = 'ok'
+          and again ->> 'code' = 'conflict' from n161)
+  and (select state = 'submitted' and reference = 'SVB-123' and submitted_at is not null from booking_country_items where id = test.id('itA1')));
+
+create temp table n162 as select
+  remind_country_item_as(test.id('P'), test.id('itMV')) r1,
+  remind_country_item_as(test.id('P'), test.id('itMV')) r2,
+  remind_country_item_as(test.id('X'), test.id('itMV')) stranger,
+  remind_country_item_as(test.id('P'), test.id('itA1')) submitted;
+select test.ok('N162 herinneren aan een item kan een keer per dag, door wie de klus beheert, en niet bij wat al is ingediend',
+  (select r1 ->> 'code' = 'ok' and r1 ->> 'email' = 'Z1@test.nl' and r1 ->> 'countryCode' = 'CH'
+          and r2 ->> 'reason' = 'recent' and stranger ->> 'code' = 'not_found' and submitted ->> 'code' = 'conflict' from n162));
+
+set role authenticated;
+select test.as('P');
+create temp table n163 as select project_abroad(test.id('pr213')) planner, project_abroad(test.id('pr29')) home;
+select test.as('X');
+alter table n163 add column stranger jsonb, add column worker jsonb, add column other_job jsonb;
+update n163 set stranger = project_abroad(test.id('pr213'));
+select test.as('Z1');
+update n163 set worker = job_abroad(test.id('bkCH')), other_job = job_abroad(test.id('bkBE'));
+reset role;
+select test.ok('N163 Buitenland toont per land de regels met bron en per persoon de items, alleen voor wie het project beheert; de zzp''er ziet alleen zijn eigen klus',
+  (select (planner ->> 'active')::boolean and not (home ->> 'active')::boolean and stranger is null
+          and jsonb_array_length(planner -> 'countries') = 3 and jsonb_array_length(planner -> 'people') = 3
+          and (select bool_and(r ->> 'sourceUrl' like 'https://%') from jsonb_array_elements(planner -> 'countries') c,
+                 jsonb_array_elements(c -> 'rules') r)
+          and (select c ->> 'checkedAt' = '2026-12-10' from jsonb_array_elements(planner -> 'countries') c where c ->> 'code' = 'CH')
+          and worker ->> 'code' = 'CH' and jsonb_array_length(worker -> 'items') = 2 and other_job is null from n163));
+
+-- Documenten (E4.2): everyone on the project signs; whoever comes later gets the request, whoever is cancelled no longer counts.
+create temp table n164 as select
+  add_project_document_as(test.id('X'), test.id('pr213'), 'Huisreglement', test.id('A') || '/huis.pdf', repeat('a', 64), true) stranger,
+  add_project_document_as(test.id('P'), test.id('pr213'), 'Huisreglement', test.id('Xorg') || '/huis.pdf', repeat('a', 64), true) wrong_path,
+  add_project_document_as(test.id('P'), test.id('pr213'), 'Ter info', test.id('A') || '/info.pdf', repeat('b', 64), false) info,
+  add_project_document_as(test.id('P'), test.id('pr213'), 'Huisreglement', test.id('A') || '/huis.pdf', repeat('a', 64), true) signed;
+select test.put('pd1', (select (signed ->> 'documentId')::uuid from n164));
+select test.put('pdReqZ1', (select (signed -> 'requests' -> 0 ->> 'requestId')::uuid from n164));
+select test.svc($$insert into bookings (id, project_id, hiring_org_id, worker_profile_id, worker_org_id, starts_on, ends_on, work_country_code, terms_set_id, state, invited_at)
+                  values (test.put('bkLate', gen_random_uuid()), test.id('pr213'), test.id('A'), test.id('Z2'), test.id('Z2org'), current_date + 30, current_date + 32, 'NL', test.id('tsA'), 'sent', now())$$);
+select test.svc($$update bookings set state = 'accepted', responded_at = now() where id = test.id('bkLate')$$);
+alter table n164 add column pending jsonb, add column late_told boolean, add column token jsonb, add column token_again jsonb;
+update n164 set pending = pending_signature_requests(test.id('bkLate')),
+                late_told = exists (select 1 from notifications where profile_id = test.id('Z2') and kind = 'signature_requested' and subject_id = test.id('pd1'));
+update n164 set token = issue_signature_token_as(test.id('P'), test.id('pdReqZ1'), 'tokpd1');
+update n164 set token_again = issue_signature_token_as(test.id('P'), test.id('pdReqZ1'), 'tokpd1b');
+select test.ok('N164 een document voor iedereen: een verzoek per persoon die de klus accepteerde, ook wie later komt; ter informatie zonder verzoek',
+  (select stranger ->> 'code' = 'not_found' and wrong_path ->> 'field' = 'file'
+          and info ->> 'code' = 'ok' and jsonb_array_length(info -> 'requests') = 0
+          and jsonb_array_length(signed -> 'requests') = 1 and signed -> 'requests' -> 0 ->> 'email' = 'Z1@test.nl'
+          and jsonb_array_length(pending) = 1 and late_told and token ->> 'code' = 'ok' and token_again ->> 'code' = 'conflict' from n164)
+  and (select state = 'added' and not requires_all_signatures from documents where id = (select (info ->> 'documentId')::uuid from n164))
+  and (select count(*) = 2 from signature_requests where document_id = test.id('pd1') and withdrawn_at is null));
+
+select test.svc($$update bookings set state = 'cancelled', cancelled_at = now(), cancelled_by_side = 'hiring_org', cancel_reason = 'Test' where id = test.id('bkLate')$$);
+create temp table n165 as select
+  (select count(*) from signature_requests where document_id = test.id('pd1') and withdrawn_at is null) open_after_cancel,
+  submit_signature_as(null, 'tokpd1', null, 'Z1 Test', repeat('a', 64), '10.0.0.1', 'test') signed;
+alter table n165 add column doc_state text, add column withdraw jsonb, add column after jsonb, add column z1_status text;
+update n165 set doc_state = (select state::text from documents where id = test.id('pd1'));
+update n165 set withdraw = withdraw_agreement_as(test.id('P'), test.id('pd1'));
+grant update on n165 to authenticated;
+set role authenticated;
+select test.as('P');
+update n165 set after = project_documents(test.id('pr213'));
+reset role;
+update n165 set z1_status = (select signing_status(sr, d) from signature_requests sr join documents d on d.id = sr.document_id where sr.id = test.id('pdReqZ1'));
+select test.ok('N165 wie geannuleerd is telt niet mee; getekend is het als de rest tekende; intrekken laat staan wat getekend is',
+  (select open_after_cancel = 1 and signed ->> 'complete' = 'true' and doc_state = 'signed' and withdraw ->> 'code' = 'ok'
+          and z1_status = 'signed'
+          and (select (d ->> 'signed')::int = 1 and (d ->> 'total')::int = 1 and d ->> 'withdrawnAt' is not null
+                 from jsonb_array_elements(after) d where d ->> 'id' = test.id('pd1')::text) from n165));
+
+select test.svc($$insert into access_tokens (purpose, subject_id, email, token_hash, expires_at, created_by)
+                  values ('booking_invite', test.id('bkBE'), 'Z2@test.nl', 'tokjob213', now() + interval '7 days', test.id('P'))$$);
+select test.ok('N166 de link van de klus toont wat er in het buitenland gevraagd wordt, zonder in te loggen; in Nederland niets',
+  (select get_job_by_token('tokjob213') -> 'job' -> 'abroad' ->> 'code' = 'BE')
+  and (select jsonb_array_length(get_job_by_token('tokjob213') -> 'job' -> 'abroad' -> 'questions') = 1)
+  and (select booking_abroad(test.id('bkLate')) is null));
+
 select test.svc($$update org_entitlements set valid_until = current_date - 1 where org_id = test.id('A')$$);
 
 \echo
