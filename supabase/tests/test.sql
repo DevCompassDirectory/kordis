@@ -2987,6 +2987,155 @@ select test.ok('N178 wie al op het project staat krijgt de regel niet; herinnere
 
 select test.svc($$update org_entitlements set valid_until = current_date - 1 where org_id = test.id('A')$$);
 
+-- ------------------------------------------------------------------ 2.15 ketens
+-- Z1 does a job for A and takes Z2 along. Z1 hires through his own business; A sees the chain only through
+-- chain_for_booking and project_chain.
+select test.svc($$update org_entitlements set valid_until = current_date + 200 where org_id = test.id('A')$$);
+select test.svc($$update organizations set can_host_projects = true where id = test.id('Z1org')$$);
+select test.svc($$insert into connections (id, hiring_org_id, worker_org_id, worker_profile_id, initiated_by_side, state, accepted_at)
+                  values (test.put('c15z2', gen_random_uuid()), test.id('Z1org'), test.id('Z2org'), test.id('Z2'), 'hiring_org', 'active', now())$$);
+select test.as('P');
+set role authenticated;
+select test.put('pr15', create_project(target_org => test.id('A'), project_name => 'Najaarsfeest', starts => current_date + 70, ends => current_date + 74));
+select test.put('r15', create_project_role(test.id('pr15'), test.id('A'), 'new', null, 'Rigger', 1::smallint, current_date + 70, current_date + 74, 'NL', '[]'));
+reset role;
+select test.svc($$insert into bookings (id, project_id, hiring_org_id, worker_profile_id, worker_org_id, connection_id,
+                    starts_on, ends_on, terms_set_id, state, invited_at, responded_at)
+                  values (test.put('b15', gen_random_uuid()), test.id('pr15'), test.id('A'), test.id('Z1'), test.id('Z1org'), test.id('cA1'),
+                          current_date + 70, current_date + 73,
+                          (select terms_set_id from standing_agreements where id = test.id('sa14')), 'accepted', now(), now())$$);
+select test.svc($$insert into booking_roles (booking_id, project_role_id) values (test.id('b15'), test.id('r15'))$$);
+
+select test.as('Z1');
+set role authenticated;
+select test.put('r15z', create_project_role(test.id('pr15'), test.id('Z1org'), 'new', null, 'Stagehand', 1::smallint, current_date + 70, current_date + 73, 'NL', '[]'));
+create temp table n179 as select
+  crew_hire_context(test.id('b15')) ctx,
+  (select to_jsonb(s) from save_booking_draft(test.id('pr15'), null, test.id('c15z2'), null, null, array[test.id('r15z')],
+     current_date + 70, current_date + 72, null, null, null,
+     jsonb_build_object('rate_cents', 2800, 'rate_unit', 'hour', 'payment_term_days', 30), null,
+     test.id('b15'), 'own', null) s) saved,
+  (select to_jsonb(s) from save_booking_draft(test.id('pr15'), null, test.id('c15z2'), null, null, array[test.id('r15z')],
+     current_date + 70, current_date + 74, null, null, null, null, null, test.id('b15'), 'own', null) s) outside,
+  (select to_jsonb(s) from save_booking_draft(test.id('pr15'), null, test.id('c15z2'), null, null, array[test.id('r15')],
+     current_date + 70, current_date + 72, null, null, null, null, null, test.id('b15'), 'own', null) s) their_role,
+  (select to_jsonb(s) from save_booking_draft(test.id('pr15'), null, null, (select email from profiles where id = test.id('Z1')), null,
+     array[test.id('r15z')], current_date + 70, current_date + 72, null, null, null, null, null, test.id('b15'), 'own', null) s) himself,
+  (select to_jsonb(s) from save_booking_draft(test.id('pr15'), null, test.id('c15z2'), null, null, array[test.id('r15z')],
+     current_date + 70, current_date + 72) s) no_parent;
+reset role;
+select test.put('bk15', (saved ->> 'booking_id')::uuid) from n179;
+select test.as('Z2');
+set role authenticated;
+create temp table n179b as select crew_hire_context(test.id('b15')) ctx,
+  (select to_jsonb(s) from save_booking_draft(test.id('pr15'), null, test.id('c15z2'), null, null, '{}',
+     current_date + 70, current_date + 72, null, null, null, null, null, test.id('b15'), 'own', null) s) other;
+reset role;
+select test.ok('N179 iemand meenemen kan alleen onder je eigen geaccepteerde klus, in hetzelfde project, binnen je eigen dagen, met je eigen rollen en je eigen netwerk',
+  (select ctx -> 'project' ->> 'org_id' = test.id('Z1org')::text and (ctx -> 'project' ->> 'ends_on')::date = current_date + 73
+          and ctx -> 'parent' ->> 'org_name' is not null
+          and exists (select 1 from jsonb_array_elements(ctx -> 'candidates') c where c ->> 'connection_id' = test.id('c15z2')::text)
+          and not exists (select 1 from jsonb_array_elements(ctx -> 'candidates') c where c ->> 'connection_id' = test.id('cA1')::text)
+          and saved ->> 'code' = 'ok' and outside ->> 'field' = 'dates' and their_role ->> 'field' = 'roles'
+          and himself ->> 'field' = 'who' and no_parent ->> 'code' = 'not_found' from n179)
+  and (select ctx is null and other ->> 'code' = 'not_found' from n179b)
+  and (select parent_booking_id = test.id('b15') and chain_kind = 'subcontract' and hiring_org_id = test.id('Z1org')
+          and supervision = 'own' and state = 'draft' from bookings where id = test.id('bk15')));
+
+create temp table n180 as select
+  (select to_jsonb(s) from send_booking_invite(test.id('Z1'), test.id('bk15'), md5('n180') || md5('n180b')) s) direct,
+  (select to_jsonb(s) from create_sub_booking(test.id('P'), test.id('bk15'), md5('n180') || md5('n180b')) s) by_company;
+alter table n180 add column sent jsonb;
+update n180 set sent = (select to_jsonb(s) from create_sub_booking(test.id('Z1'), test.id('bk15'), md5('n180') || md5('n180b')) s);
+select test.ok('N180 versturen in een keten gaat alleen via create-sub-booking, door de hoofdopdrachtnemer, en telt een gratis dossier af',
+  (select direct ->> 'code' = 'not_found' and by_company ->> 'code' = 'not_found' and sent ->> 'code' = 'ok' from n180)
+  and (select state = 'sent' from bookings where id = test.id('bk15'))
+  and (select free_dossiers_used >= 1 from organizations where id = test.id('Z1org'))
+  and exists (select 1 from access_tokens where purpose = 'booking_invite' and subject_id = test.id('bk15')));
+
+select test.as('P');
+set role authenticated;
+create temp table n181 as select project_chain(test.id('pr15')) before;
+reset role;
+select test.svc($$update bookings set state = 'accepted', responded_at = now(), worker_org_id = test.id('Z2org') where id = test.id('bk15')$$);
+select test.svc($$insert into dossiers (id, booking_id, state, checklist_version_id)
+                  values (test.put('d15', gen_random_uuid()), test.id('bk15'), 'draft',
+                          (select id from checklist_versions where is_current))$$);
+select test.as('P');
+set role authenticated;
+create temp table n181b as select project_chain(test.id('pr15')) chain,
+  (select count(*) from bookings where id = test.id('bk15')) sub_rows,
+  (select count(*) from dossiers where booking_id = test.id('bk15')) dossier_rows,
+  (select count(*) from terms_sets ts join bookings b on b.terms_set_id = ts.id where b.id = test.id('bk15')) terms_rows,
+  (select count(*) from project_roles where id = test.id('r15z')) role_rows;
+reset role;
+select test.ok('N181 het bedrijf erboven ziet een aantal en ja of nee, nooit een uitkomst: geen dossier, antwoorden, afspraken of rol van de schakel',
+  (select before -> 'roots' = '[]'::jsonb from n181)
+  and (select jsonb_array_length(chain -> 'roots') = 1
+          and chain -> 'roots' -> 0 -> 'links' -> 0 ->> 'booking_id' = test.id('bk15')::text
+          and (chain -> 'roots' -> 0 -> 'links' -> 0 ->> 'rate_cents')::int = 2800
+          and chain -> 'roots' -> 0 -> 'links' -> 0 ->> 'missing_required_certificates' = '0'
+          and chain -> 'roots' -> 0 -> 'links' -> 0 ->> 'has_locked_dossier' = 'false'
+          and chain -> 'roots' -> 0 -> 'links' -> 0 -> 'role_names' = '["Stagehand"]'::jsonb
+          and position('supervision' in chain::text) = 0 and position('outcome' in chain::text) = 0
+          and sub_rows = 0 and dossier_rows = 0 and terms_rows = 0 and role_rows = 0 from n181b));
+
+select test.as('L');
+set role authenticated;
+create temp table n182 as select project_chain(test.id('pr15')) lead_other;
+reset role;
+select test.as('Z2');
+set role authenticated;
+create temp table n182b as select (select count(*) from chain_for_booking(test.id('b15'))) up_rows,
+  project_chain(test.id('pr15')) z2_chain, crew_for_job(test.id('b15')) z2_crew;
+reset role;
+select test.as('Z1');
+set role authenticated;
+create temp table n182c as select crew_for_job(test.id('b15')) crew, (select count(*) from chain_for_booking(test.id('bk15'))) own_down,
+  project_chain(test.id('pr15')) z1_chain;
+reset role;
+select test.ok('N182 elke schakel ziet omlaag en niemand ziet omhoog; een collega zonder die rol ziet niets',
+  (select lead_other is null from n182)
+  and (select up_rows = 0 and z2_chain is null and z2_crew = '[]'::jsonb from n182b)
+  and (select jsonb_array_length(crew) = 1 and crew -> 0 ->> 'booking_id' = test.id('bk15')::text
+          and own_down = 0 and z1_chain is null from n182c));
+
+select test.svc($$update dossiers set state = 'locked', locked_at = now(), locked_by = test.id('Z1'), snapshot = '{}',
+                    snapshot_hash = md5('d15'), answers_confirmed_by = test.id('Z1') where id = test.id('d15')$$);
+select test.as('P');
+set role authenticated;
+create temp table n183 as select project_chain(test.id('pr15')) chain;
+reset role;
+select test.ok('N183 een vastgelegd dossier van een schakel staat als ja, zonder uitkomst',
+  (select chain -> 'roots' -> 0 -> 'links' -> 0 ->> 'has_locked_dossier' = 'true'
+          and position('outcome' in chain::text) = 0 from n183));
+
+select test.as('Z1');
+set role authenticated;
+create temp table n184 as select
+  (select to_jsonb(s) from save_booking_draft(test.id('pr15'), null, test.id('c15z2'), null, null, array[test.id('r15z')],
+     current_date + 71, current_date + 71, null, null, null,
+     jsonb_build_object('rate_cents', 2800, 'rate_unit', 'hour', 'payment_term_days', 30), null,
+     test.id('b15'), 'varies', jsonb_build_object('morning', 'end_client', 'report', 'own')) s) varies,
+  (select to_jsonb(s) from save_booking_draft(test.id('pr15'), null, test.id('c15z2'), null, null, array[test.id('r15z')],
+     current_date + 71, current_date + 71, null, null, null, null, null, test.id('b15'), 'nobody', null) s) wrong,
+  (select to_jsonb(s) from save_booking_draft(test.id('pr15'), null, test.id('c15z2'), null, null, array[test.id('r15z')],
+     current_date + 71, current_date + 71, null, null, null,
+     jsonb_build_object('rate_cents', 2800, 'rate_unit', 'hour', 'payment_term_days', 30), null, test.id('b15'), null, null) s) unanswered;
+reset role;
+select test.put('bk15b', (varies ->> 'booking_id')::uuid) from n184;
+select test.put('bk15c', (unanswered ->> 'booking_id')::uuid) from n184;
+create temp table n184b as select
+  (select to_jsonb(s) from create_sub_booking(test.id('Z1'), test.id('bk15c'), md5('n184') || md5('n184b')) s) unanswered_send,
+  supervision_points_at_client('varies', jsonb_build_object('morning', 'end_client', 'report', 'own')) points,
+  supervision_points_at_client('own', null) own;
+select test.ok('N184 leiding en toezicht: het antwoord staat bij de klus en gaat in zijn dossier; zonder antwoord gaat er niets weg; Kordis houdt niemand tegen',
+  (select varies ->> 'code' = 'ok' and wrong ->> 'field' = 'supervision' from n184)
+  and (select unanswered_send ->> 'field' = 'supervision' and points and not own from n184b)
+  and (select supervision = 'varies' and supervision_checks ->> 'morning' = 'end_client' from bookings where id = test.id('bk15b'))
+  and (select dossier_snapshot(test.id('d15')) -> 'chain' ->> 'supervision' = 'own'));
+select test.svc($$update org_entitlements set valid_until = current_date - 1 where org_id = test.id('A')$$);
+
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

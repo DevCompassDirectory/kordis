@@ -1117,6 +1117,10 @@ Dit is geen randgeval maar een kernroute: principe 11 noemt "rechtstreeks contra
 
 **De Waadi-poort geldt ook hier.** Wijzen de antwoorden erop dat de zzp'er onder leiding en toezicht van de eindklant werkt, dan is het geen onderaanneming maar terbeschikkingstelling, en leest de tool `organizations.lending_status` van de tussenpersoon. Dat is MASTERPLAN 4.7, en het geldt onverkort voor de eigen organisatie van de eigenaar van dit product.
 
+**Het antwoord op leiding en toezicht staat bij de sub-boeking** (migratie 0056, stap 2.15). `bookings.supervision` is `own`, `end_client` of `varies`; bij `varies` staan in `supervision_checks` de twee controlevragen van DOSSIER 7.3 (`morning` en `report`, elk `own` of `end_client`). Alleen een sub-boeking heeft het. `create-sub-booking` verstuurt niet zonder antwoord. `supervision_points_at_client` zegt of een antwoord naar het bedrijf erboven wijst; dan toont E6 de melding van DOSSIER 7.4, met `lending_status` van de hoofdopdrachtnemer. Kordis houdt niemand tegen. Het antwoord gaat in de momentopname van zijn dossier, onder `chain`.
+
+**Een sub-boeking maakt de hoofdopdrachtnemer zelf**, met `save_booking_draft` en `p_parent`: de inhurende partij is dan zijn eigen onderneming, de dagen liggen binnen zijn eigen klus, en rollen en netwerk zijn van hem. `crew_hire_context` geeft hem wat E6 nodig heeft, `crew_for_job` zijn mensen op F4. `send_booking_invite` weigert een sub-boeking; die gaat alleen via `create_sub_booking`.
+
 ### 5.5 Wat hier bewust niet staat
 
 `project_days`, `project_shifts`, koppelingen van beschikbaarheid aan shifts, budgetvelden en tegenvoorstellen op dagen en tijden. Dat is de module Planning. Principe 9: code van een volgende module schrijven we pas na het go-signaal van de huidige. Het projectrecord is zo ontworpen dat die tabellen er later naast komen te staan.
@@ -3564,6 +3568,7 @@ De eindopdrachtgever krijgt dus een getal, "een vereist certificaat ontbreekt", 
 - **Van de afspraken gaat alleen de prijs mee**: het bedrag, de eenheid en bij een dagprijs de uren. Toeslagen, reizen en verblijf van een schakel verder blijven van die schakel.
 - **De rollen in een keten zijn van de hoofdopdrachtnemer.** Hij zet ze zelf op het project (6.1). Het eindbedrijf ziet de namen in deze functie, en leest de rol, de eisen en de antwoorden niet.
 - **De vereiste certificaten zijn die van alle rollen van de schakel samen** (6.1), en alleen geaccepteerde schakels tellen mee.
+- **De tab Keten leest `project_chain`** (migratie 0056): per geaccepteerde boeking van het eigen bedrijf met mensen eronder de eigen klus, en daaronder `chain_for_booking`, dat sinds 0056 ook de naam en de onderneming van de schakel geeft. Daarnaast de bemiddelingen op het project. Zonder het recht om het project te beheren geeft de functie niets. Het antwoord op leiding en toezicht zit er niet in: dat is van de hoofdopdrachtnemer.
 
 ### 10.5 Realtime: gebeurtenissen, nooit inhoud
 

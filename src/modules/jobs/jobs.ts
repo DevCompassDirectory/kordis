@@ -9,7 +9,7 @@ import { getSupabase } from "~/core/data/supabase";
 import { fromRow, toRow, type TermsRow } from "~/core/patterns/terms/termsSchema";
 import type { TextKey } from "~/core/i18n/resources";
 import type { PresumptionInput, TermsValues } from "~/core/patterns/types";
-import type { PersonStep } from "~/core/status/enums";
+import type { BookingState, PersonStep } from "~/core/status/enums";
 import { personStep, personStepText, type StepFacts, stepInput } from "~/core/status/personStep";
 
 function client() {
@@ -326,4 +326,23 @@ export async function fetchJobDossier(bookingId: string): Promise<JobDossier | n
     withdrawnAt: row.withdrawn_at ?? null,
     withdrawnReason: row.withdrawn_reason ?? null,
   };
+}
+
+// ------------------------------------------------------------------ Mijn mensen (F4 9, step 2.15)
+
+export interface CrewMember {
+  bookingId: string;
+  state: BookingState;
+  name: string;
+  startsOn: string;
+  endsOn: string;
+  roleNames: string[];
+}
+
+/** The people he takes along on this job: only his own sub-bookings, as crew_for_job gives them. */
+export async function fetchCrew(jobId: string): Promise<CrewMember[]> {
+  const { data, error } = await client().rpc("crew_for_job" as never, { p_parent: jobId } as never);
+  if (error) throw error;
+  const rows = (data ?? []) as Array<{ booking_id: string; state: CrewMember["state"]; name: string | null; starts_on: string; ends_on: string; role_names: string[] | null }>;
+  return rows.map((r) => ({ bookingId: r.booking_id, state: r.state, name: r.name ?? "", startsOn: r.starts_on, endsOn: r.ends_on, roleNames: r.role_names ?? [] }));
 }

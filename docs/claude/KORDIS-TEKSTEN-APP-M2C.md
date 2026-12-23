@@ -162,14 +162,26 @@ De regels zelf, met hun bron, staan in de database en komen uit DOSSIER hoofdstu
 | `chain.difference` | Verschil: {amount} {unit} |
 | `chain.difference.none` | De eenheden verschillen. Daarom staan de twee prijzen naast elkaar. |
 | `chain.missing.none` | Geen vereist certificaat ontbreekt |
-| `chain.missing` | {count} vereist certificaat ontbreekt |
-| `chain.missing_plural` | {count} vereiste certificaten ontbreken |
+| `chain.missing_one` | {count} vereist certificaat ontbreekt |
+| `chain.missing_other` | {count} vereiste certificaten ontbreken |
 | `chain.dossier.yes` | Heeft een vastgelegd dossier |
 | `chain.dossier.no` | Heeft nog geen vastgelegd dossier |
 | `chain.referral.title` | Bemiddeling |
 | `chain.referral.body` | {orgName} bracht {name} aan. Afgesproken vergoeding: {amount}, betaald door {payer}. |
 | `chain.message` | Bericht aan {name} |
 | `chain.readonly` | In een keten kun je niets wijzigen. De schakels daaronder zijn van {name}. |
+| `chain.days` | {from} tot en met {to} |
+| `chain.own` | Jullie klus met {name} |
+| `chain.open` | Bekijk op Mensen |
+| `chain.unit.hour` | per uur |
+| `chain.unit.day` | per dag |
+| `chain.unit.fixed` | voor de klus |
+| `chain.rate.none` | Nog geen prijs |
+| `chain.fee.hour` | {amount} per uur |
+| `chain.fee.day` | {amount} per dag |
+| `chain.fee.fixed` | {amount} |
+| `chain.fee.percent` | {value} procent |
+| `chain.payer.org` | jullie |
 
 ---
 

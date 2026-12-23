@@ -17,6 +17,16 @@ import { useText } from "~/core/i18n/useText";
 import { checkTerms, emptyTerms } from "~/core/patterns";
 import { href } from "~/core/routing/paths";
 import { Button, ErrorState, Skeleton, useToast } from "~/core/ui";
+import {
+  type ChainAnswers,
+  chainAnswered,
+  chainAnswersFrom,
+  chainArgs,
+  createSubBooking,
+  emptyChainAnswers,
+  type LendingStatus,
+} from "~/modules/projects/chain";
+import { ChainQuestions } from "~/modules/projects/components/hire/ChainQuestions";
 import { RoleBlock } from "~/modules/projects/components/hire/RoleBlock";
 import { SendBlock } from "~/modules/projects/components/hire/SendBlock";
 import { TermsBlock } from "~/modules/projects/components/hire/TermsBlock";
@@ -96,7 +106,14 @@ function Hire({ party }: { party: Parameters<typeof useHireState>[0] }) {
   );
 }
 
-type Errors = Partial<Record<"who" | "roles" | "dates" | "terms" | "note" | "deadline", string>>;
+type Errors = Partial<Record<"who" | "roles" | "dates" | "terms" | "note" | "deadline" | "supervision", string>>;
+
+/** E6 in een keten (ARCHITECTUUR 3.77): under his own job, for the company above, with the two questions. */
+export interface HireChain {
+  parentId: string;
+  orgName: string;
+  lendingStatus: LendingStatus;
+}
 
 const fieldKey: Record<string, TextKey> = {
   who: "hire.who.error",
@@ -106,9 +123,11 @@ const fieldKey: Record<string, TextKey> = {
   agreement: "hire.who.error",
   note: "hire.terms.deviate.error",
   deadline: "hire.send.deadline.error",
+  supervision: "hire.chain.error",
 };
 
-function HireForms({
+export function HireForms({
+  chain = null,
   context,
   roles,
   types,
@@ -118,6 +137,7 @@ function HireForms({
   roleId,
   gapMonths,
 }: {
+  chain?: HireChain | null;
   context: HireContext;
   roles: ProjectRole[];
   types: CertificateType[];
@@ -151,6 +171,8 @@ function HireForms({
         deadline: null,
       },
   );
+  const [chainAnswers, setChainAnswers] = useState<ChainAnswers>(() => chainAnswersFrom(draft?.supervision ?? null) ?? emptyChainAnswers());
+  const chainDraft = chain ? { parentId: chain.parentId, answers: chainAnswers } : null;
   const [errors, setErrors] = useState<Errors>({});
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState<"draft" | "send" | null>(null);
@@ -192,6 +214,7 @@ function HireForms({
     if (withTerms && Object.keys(checkTerms(form.terms, "job")).length > 0) e.terms = text("hire.terms.error");
     if (agreement && form.deviate && form.note.trim() === "") e.note = text("hire.terms.deviate.error");
     if (!deadline || deadline < today() || (form.startsOn !== null && deadline >= form.startsOn)) e.deadline = text("hire.send.deadline.error");
+    if (chain && !chainAnswered(chainAnswers)) e.supervision = text("hire.chain.error");
     return e;
   }
 
@@ -207,7 +230,7 @@ function HireForms({
 
   async function save(includeTerms: boolean): Promise<string | null> {
     try {
-      const outcome = await saveBookingDraft(project.id, bookingId, { ...form, deadline }, includeTerms);
+      const outcome = await saveBookingDraft(project.id, bookingId, { ...form, deadline }, includeTerms, chainArgs(chainDraft));
       if (outcome.code !== "ok" || !("bookingId" in outcome)) {
         setFailed(problemOf(outcome.code, "field" in outcome ? outcome.field : null));
         return null;
@@ -260,15 +283,20 @@ function HireForms({
       setBusy(null);
       return;
     }
-    const result = await sendBookingInvite(id);
+    const result = chain ? await createSubBooking(id) : await sendBookingInvite(id);
     setBusy(null);
     if (!result.ok) {
       setFailed(result.error.code === "unavailable" ? text("hire.send.failed") : problemOf(result.error.code, result.error.field ?? null));
       return;
     }
+    toast.confirm(result.data.mailed ? text("hire.send.done", { name }) : text("hire.send.doneNoMail", { name }));
+    if (chain) {
+      await queryClient.invalidateQueries({ queryKey: ["crew", chain.parentId] });
+      void navigate(href("job", { id: chain.parentId }));
+      return;
+    }
     await queryClient.invalidateQueries({ queryKey: projectKey(project.id) });
     await queryClient.invalidateQueries({ queryKey: ["hireContext", project.id] });
-    toast.confirm(result.data.mailed ? text("hire.send.done", { name }) : text("hire.send.doneNoMail", { name }));
     void navigate(href("projectPeople", { id: project.id }));
   }
 
@@ -293,8 +321,17 @@ function HireForms({
   const missing = candidate?.sharesPassport === true && draft?.missing !== null && draft?.missing !== undefined && draft.missing > 0;
 
   return (
-    <div data-page="hire" className="flex max-w-[760px] flex-col gap-5">
-      <h2 className="m-0 text-[17px] leading-[26px] font-semibold">{text("hire.title")}</h2>
+    <div data-page="hire" data-chain={chain ? "" : undefined} className="flex max-w-[760px] flex-col gap-5">
+      {chain ? (
+        <div className="flex flex-col gap-1">
+          <h2 className="m-0 text-[17px] leading-[26px] font-semibold">{text("hire.chain.title", { orgName: chain.orgName })}</h2>
+          <p className="m-0 text-[15px] leading-6 text-text-secondary">
+            {text("hire.chain.body", { name: name || text("hire.chain.someone"), orgName: chain.orgName })}
+          </p>
+        </div>
+      ) : (
+        <h2 className="m-0 text-[17px] leading-[26px] font-semibold">{text("hire.title")}</h2>
+      )}
       <WhoBlock
         candidates={context.candidates}
         who={form.who}
@@ -303,6 +340,18 @@ function HireForms({
         endsOn={form.endsOn}
         error={errors.who}
       />
+      {chain && (
+        <ChainQuestions
+          answers={chainAnswers}
+          onChange={setChainAnswers}
+          name={name || text("hire.chain.someone")}
+          orgName={chain.orgName}
+          lendingStatus={chain.lendingStatus}
+          error={errors.supervision}
+        />
+      )}
+      {chain && chainAnswers.contract === "direct" ? null : (
+        <>
       <RoleBlock
         roles={roles}
         roleIds={form.roleIds}
@@ -357,6 +406,8 @@ function HireForms({
         onSend={() => void send()}
         failed={failed}
       />
+        </>
+      )}
     </div>
   );
 }

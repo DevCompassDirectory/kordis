@@ -10,6 +10,7 @@ import { useText } from "~/core/i18n/useText";
 import { PageShell } from "~/core/layout";
 import { href } from "~/core/routing/paths";
 import { EmptyState, ErrorState, InlineNotice, Skeleton, useToast } from "~/core/ui";
+import { CrewBlock } from "~/modules/jobs/components/CrewBlock";
 import { JobDossierBlock } from "~/modules/jobs/components/JobDossierBlock";
 import { JobAbroad } from "~/modules/jobs/components/JobAbroad";
 import { JobActions } from "~/modules/jobs/components/JobActions";
@@ -103,6 +104,7 @@ export default function JobPage() {
           <JobAbroad abroad={abroad.data} orgName={j.orgName} bookingId={j.id} accepted={j.state === "accepted" && !j.past} onChanged={() => void abroad.refetch()} />
         )}
         {j.state === "accepted" && <JobDossierBlock bookingId={j.id} orgName={j.orgName} />}
+        {j.state === "accepted" && !j.past && <CrewBlock jobId={j.id} />}
         <JobMessages job={j} onSent={refresh} />
         {j.state === "accepted" && !j.past && <JobWithdraw job={j} onDone={refresh} />}
       </div>

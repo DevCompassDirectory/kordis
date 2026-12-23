@@ -632,11 +632,37 @@ Deze teksten staan aan beide kanten: op E12 en op F9.
 | `hire.chain.title` | Je neemt iemand mee op je klus bij {orgName} |
 | `hire.chain.body` | Jij bent de opdrachtgever van {name}. Jij maakt het dossier. {orgName} ziet dat {name} er is, in welke rol, op welke dagen en voor welke prijs, en of er een vereist certificaat ontbreekt. |
 | `hire.chain.q1` | Wie sluit de overeenkomst met {name}? |
-| `hire.chain.q2` | Werkt {name} onder leiding en toezicht van {orgName}? |
+| `hire.chain.q2` | Onder wiens leiding en toezicht werkt {name} op de klus? |
 | `hire.chain.notice.title` | Dit lijkt op het ter beschikking stellen van arbeid |
 | `hire.chain.notice.body` | Daar gelden eigen regels voor. Kordis houdt je niet tegen. Hieronder staan de andere wegen. |
+| `hire.chain.someone` | deze persoon |
+| `hire.chain.back` | Terug naar je klus |
+| `hire.chain.q1.self` | Ik. Ik neem het werk aan en huur {name} zelf in. |
+| `hire.chain.q1.direct` | {orgName}. Zij sluiten de overeenkomst rechtstreeks met {name}, ik breng alleen aan. |
+| `hire.chain.direct.title` | Dan nodigt {orgName} {name} zelf uit |
+| `hire.chain.direct.body` | Bij bemiddeling is er een dossier, tussen {orgName} en {name}. Een vergoeding voor het aanbrengen is zichtbaar voor allebei. Kordis maakt hier dus geen klus onder de jouwe. |
+| `hire.chain.q2.own` | Onder die van mij: ik stuur aan, ik ben verantwoordelijk voor het resultaat |
+| `hire.chain.q2.client` | Onder die van {orgName}: zij sturen {name} aan zoals hun eigen mensen |
+| `hire.chain.q2.varies` | Dat verschilt per dag of per onderdeel |
+| `hire.chain.check.morning` | Wie zegt deze persoon 's ochtends wat hij gaat doen? |
+| `hire.chain.check.report` | Bij wie meldt hij zich als iets niet lukt? |
+| `hire.chain.check.me` | Ik |
+| `hire.chain.check.client` | {orgName} |
+| `hire.chain.notice.text` | Wie arbeidskrachten ter beschikking stelt om onder leiding en toezicht van een ander te werken, heeft daarvoor vanaf 1 januari 2028 een toelating nodig. In 2027 vraag je die aan. |
+| `hire.chain.notice.none` | Bij jouw onderneming staat geen toelating of aanvraag vastgelegd. |
+| `hire.chain.notice.status` | Bij jouw onderneming staat vastgelegd: {status}. |
+| `hire.chain.lending.registered` | geregistreerd volgens de oude regeling |
+| `hire.chain.lending.applied` | toelating aangevraagd |
+| `hire.chain.lending.admitted` | toegelaten |
+| `hire.chain.lending.exempt` | ontheven |
+| `hire.chain.ways` | Andere wegen |
+| `hire.chain.way.1` | Leg de toelating of ontheffing vast, als je die hebt. |
+| `hire.chain.way.2` | Laat {orgName} {name} rechtstreeks inhuren, met een vergoeding voor het aanbrengen die voor allebei zichtbaar is. |
+| `hire.chain.way.3` | Richt het werk zo in dat jij echt de leiding hebt. |
+| `hire.chain.source` | Ondernemersplein, Nieuwe regels voor bedrijven die personeel in- of uitlenen (Wtta) |
+| `hire.chain.error` | Beantwoord eerst wie de overeenkomst sluit en onder wiens leiding er gewerkt wordt. |
 
-De twee vragen en de melding in een keten komen letterlijk uit DOSSIER hoofdstuk 7. Wat hier staat, is de vorm.
+De twee vragen en de melding in een keten komen letterlijk uit DOSSIER hoofdstuk 7. Wat hier staat, is de vorm. Bij stap 2.15 is `hire.chain.q2` gelijkgetrokken met DOSSIER 7.3: de vraag was een ja of nee, DOSSIER geeft drie antwoorden. De antwoorden, de controlevragen en de melding (`hire.chain.notice.text`) staan er letterlijk.
 
 ---
 

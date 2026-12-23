@@ -127,6 +127,9 @@ export interface BookingDraft {
   form: HireForm;
   missing: number | null;
   fastRouteBlockers: string[] | null;
+  /** In a chain: the job it hangs under and the answer on leiding en toezicht, as booking_draft gives them. */
+  parentId: string | null;
+  supervision: { supervision: "own" | "end_client" | "varies" | null; supervision_checks: { morning: "own" | "end_client"; report: "own" | "end_client" } | null };
 }
 
 interface DraftRow {
@@ -145,6 +148,9 @@ interface DraftRow {
   terms_note: string | null;
   missing: number | null;
   fast_route_blockers: string[] | null;
+  parent_booking_id?: string | null;
+  supervision?: "own" | "end_client" | "varies" | null;
+  supervision_checks?: { morning: "own" | "end_client"; report: "own" | "end_client" } | null;
 }
 
 export function draftFrom(raw: unknown, empty: () => TermsValues): BookingDraft | null {
@@ -168,6 +174,8 @@ export function draftFrom(raw: unknown, empty: () => TermsValues): BookingDraft 
     },
     missing: r.missing,
     fastRouteBlockers: r.fast_route_blockers,
+    parentId: r.parent_booking_id ?? null,
+    supervision: { supervision: r.supervision ?? null, supervision_checks: r.supervision_checks ?? null },
   };
 }
 
@@ -190,8 +198,17 @@ export const deadlineMoment = (day: string) => new Date(`${day}T23:59:00`).toISO
 
 export type SaveOutcome = { code: "ok"; bookingId: string } | { code: string; field: string | null };
 
-/** withTerms false keeps the terms out of a concept, for instance while the price is not filled in yet. */
-export async function saveBookingDraft(projectId: string, bookingId: string | null, form: HireForm, includeTerms = true): Promise<SaveOutcome> {
+/**
+ * withTerms false keeps the terms out of a concept, for instance while the price is not filled in yet. In a
+ * chain `extra` carries the parent and the answer on leiding en toezicht (chainArgs in chain.ts).
+ */
+export async function saveBookingDraft(
+  projectId: string,
+  bookingId: string | null,
+  form: HireForm,
+  includeTerms = true,
+  extra: Record<string, unknown> = {},
+): Promise<SaveOutcome> {
   const who = form.who;
   const withTerms = includeTerms && (form.agreementId === null || form.deviate);
   const { data, error } = await client().rpc("save_booking_draft", {
@@ -208,7 +225,8 @@ export async function saveBookingDraft(projectId: string, bookingId: string | nu
     p_agreement: form.agreementId as string,
     p_terms: (withTerms ? toRow(form.terms) : null) as never,
     p_terms_note: (form.agreementId !== null && form.deviate ? form.note.trim() : null) as string,
-  });
+    ...extra,
+  } as never);
   if (error) throw error;
   const row = (Array.isArray(data) ? data[0] : data) as { code: string; field: string | null; booking_id: string | null } | null;
   if (!row) return { code: "unavailable", field: null };

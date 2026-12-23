@@ -7,7 +7,7 @@ import { useText } from "~/core/i18n/useText";
 import { Button, ErrorState, Field, Modal, Skeleton, Textarea } from "~/core/ui";
 import { fetchBookingMessages, type PeoplePerson, sendBookingMessage } from "~/modules/projects/people";
 
-export function MessagesDialog({ person, onClose, onSent }: { person: PeoplePerson; onClose: () => void; onSent: () => void }) {
+export function MessagesDialog({ person, onClose, onSent }: { person: Pick<PeoplePerson, "id" | "personName">; onClose: () => void; onSent: () => void }) {
   const text = useText();
   const messages = useQuery({ queryKey: ["bookingMessages", person.id], queryFn: () => fetchBookingMessages(person.id) });
   const [body, setBody] = useState("");

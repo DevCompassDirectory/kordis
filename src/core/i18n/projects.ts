@@ -1,6 +1,7 @@
 // The texts of the projects (namespaces projects and project) load with their pages (ARCHITECTUUR 3.2, 3.62).
 import "./abroad";
 import "./agreement";
+import chain from "./locales/nl/chain.json";
 import job from "./locales/nl/job.json";
 import people from "./locales/nl/people.json";
 import project from "./locales/nl/project.json";
@@ -15,3 +16,5 @@ if (!i18next.hasResourceBundle("nl", "people")) i18next.addResourceBundle("nl", 
 if (!i18next.hasResourceBundle("nl", "job")) i18next.addResourceBundle("nl", "job", job);
 // The tabs Documenten and Buitenland (2.13).
 if (!i18next.hasResourceBundle("nl", "projectDocs")) i18next.addResourceBundle("nl", "projectDocs", projectDocs);
+// The tab Keten (2.15).
+if (!i18next.hasResourceBundle("nl", "chain")) i18next.addResourceBundle("nl", "chain", chain);

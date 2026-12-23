@@ -1348,3 +1348,21 @@ Pascal gaf op 23-12 akkoord op de negen voorstellen voor 2.10.
 | Nog niet gebouwd | het filter op een soort certificaat op E14, de prijs bij de afspraak op D4 en F8 (alleen de naam), een herinnering aan een persoon (alleen aan iedereen), de knop Afronden op E15 (Bekijk op het project gaat naar E4.1, waar hij staat) en een knop op E10 en E12 die E14 opent. E14 neemt `?verbinding=` en `?rol=` al aan |
 | In het project | migratie 0055 en de zes functies wachten, met 0049 tot en met 0054, op het lezen van de sjablonen: migraties gaan op volgorde. `get-inquiry-by-token` gaat met `--no-verify-jwt`, de andere vijf zonder |
 | Databasetests | N171 tot en met N178. N175 is de controle uit het BOUWPLAN: een vastgehouden dag is bezet voor een ander bedrijf, niet voor het bedrijf dat vraagt |
+
+### 3.77 Ketens (23-12)
+
+| Onderwerp | Keuze |
+|---|---|
+| E6 in een keten | een eigen adres, `/klussen/:id/meenemen`, onder zijn eigen klus. Het gewone E6 hangt onder het project van het bedrijf, met tabs die hij niet mag zien. Dezelfde `HireForms`, met de stand `chain`: de inhurende partij is zijn eigen onderneming, de dagen liggen binnen zijn klus, en na versturen gaat hij terug naar F4 |
+| De twee vragen | eerst, boven de rest van E6 (`ChainQuestions`). Kiest hij bij de eerste Rechtstreeks, dan maakt Kordis geen klus onder de zijne: de pagina zegt dat het bedrijf de persoon zelf uitnodigt, en de rest van E6 verdwijnt |
+| Leiding en toezicht | het antwoord staat bij de sub-boeking (`supervision`, `supervision_checks`) en gaat in de momentopname van zijn dossier, onder `chain`. DOSSIER zegt dat het in zijn dossier staat; geen van de bestaande vragen vangt het. Zonder antwoord gaat er niets weg. Wijst het naar het bedrijf erboven, dan de melding van DOSSIER 7.4 letterlijk, met de stand van zijn toelating, de drie andere wegen en de bron. Kordis houdt niemand tegen |
+| De vraag in TEKSTEN | `hire.chain.q2` was een vraag met ja of nee. DOSSIER 7.3 geeft drie antwoorden; de tekst is daarmee gelijkgetrokken |
+| De bron van 7.4 | Ondernemersplein, de pagina over de Wtta, nagekeken op 19-12-2026: aanvragen van 1 mei tot en met 30 juni 2027, handhaving vanaf 1 januari 2028 |
+| Versturen | alleen via `create-sub-booking`. `send_booking_invite` weigert een sub-boeking, behalve als `create_sub_booking` het zelf aanroept. De twee functies delen hun code in `_shared/bookingInvite.ts` en hebben elk een eigen grens per uur |
+| De tab Keten | alleen als iemand op het project mensen meebrengt of iemand werd aangebracht. Per hoofdopdrachtnemer een kaart met zijn eigen klus en de schakels eronder als boom. Een bericht gaat bij zijn klus, met hetzelfde venster als op Mensen. Bekijk op Mensen opent de tab, niet zijn regel: de regels hebben nog geen eigen anker |
+| Het verschil | alleen bij dezelfde eenheid, en bij een dagprijs alleen bij dezelfde uren. Anders `chain.difference.none`. Het woord marge staat er niet |
+| Bemiddeling | het blok verschijnt alleen als er een bemiddeling op het project staat. Een vergoeding in procenten staat in `referral_fee_cents` als honderdsten van een procent. Waar je een vergoeding invult, is nog niet gebouwd |
+| F4 | het blok Mijn mensen bij een geaccepteerde klus die nog niet voorbij is: zijn mensen met de stand, en Iemand meenemen. Staat Zelf mensen inhuren uit, dan de weg naar Instellingen |
+| Meervoud | `chain.missing` en `job.crew.count` hebben `_one` en `_other`, zoals de andere teksten. TEKSTEN-M2B en M2C zijn bijgewerkt |
+| In het project | migratie 0056 en `create-sub-booking` wachten, met 0049 tot en met 0055, op het lezen van de sjablonen. `create-sub-booking` gaat zonder `--no-verify-jwt` |
+| Databasetests | N179 tot en met N184. N181 is de controle uit het BOUWPLAN: het bedrijf erboven ziet de prijs, een aantal en ja of nee, en geen dossier, antwoord, afspraken of rol van de schakel |

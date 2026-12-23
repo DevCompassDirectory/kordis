@@ -1,6 +1,6 @@
 // E4 Het project: the head and the tabs, each tab its own address (ARCHITECTUUR 3.62). A project that does
 // not exist, or that you may not see, is one answer: I1. The tabs Mensen, Rollen, Documenten and, when a
-// role works abroad, Buitenland; Historie and Keten come with their steps.
+// role works abroad, Buitenland; when someone brings people along, Keten (2.15). Historie comes with its step.
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Outlet, useNavigate, useOutletContext, useParams } from "react-router";
@@ -12,6 +12,7 @@ import { notFound } from "~/core/routing/notFound";
 import { href } from "~/core/routing/paths";
 import { ConfirmDialog, Dropdown, ErrorState, InlineNotice, Skeleton, useToast } from "~/core/ui";
 import { fetchProjectAbroad } from "~/modules/projects/abroad";
+import { fetchProjectChain, hasChain } from "~/modules/projects/chain";
 import { ProjectHeader } from "~/modules/projects/components/ProjectHeader";
 import { type Project, setArchived } from "~/modules/projects/projects";
 import { projectKey, useProject } from "~/modules/projects/useProject";
@@ -30,6 +31,8 @@ export default function ProjectPage() {
   const [archiving, setArchiving] = useState(false);
   // Buitenland only when a role works outside the Netherlands (E4.3 1). The same query as the tab.
   const abroad = useQuery({ queryKey: ["projectAbroad", id], queryFn: () => fetchProjectAbroad(id!), enabled: Boolean(id) });
+  // Keten only when someone on the project brings people along (E4.5 5). The same query as the tab.
+  const chain = useQuery({ queryKey: ["projectChain", id], queryFn: () => fetchProjectChain(id!), enabled: Boolean(id) });
 
   if (project.isSuccess && project.data === null) notFound();
   const p = project.data ?? null;
@@ -82,6 +85,7 @@ export default function ProjectPage() {
                 { key: "roles", label: text("project.tab.roles"), href: href("projectRoles", { id: p.id }) },
                 { key: "documents", label: text("project.tab.documents"), href: href("projectDocuments", { id: p.id }) },
                 ...(abroad.data?.active ? [{ key: "abroad", label: text("project.tab.abroad"), href: href("projectAbroad", { id: p.id }) }] : []),
+                ...(hasChain(chain.data) ? [{ key: "chain", label: text("project.tab.chain"), href: href("projectChain", { id: p.id }) }] : []),
               ]}
             />
           ) : undefined

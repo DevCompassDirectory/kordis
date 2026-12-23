@@ -65,7 +65,8 @@
   "crew.add": "Iemand meenemen",
   "crew.note": "Neem je iemand mee, dan ben jij zijn opdrachtgever en maak jij zijn dossier.",
   "crew.off": "Om iemand mee te nemen zet je Zelf mensen inhuren aan, in Instellingen.",
-  "crew.count": "{count} mensen meegenomen",
+  "crew.count_one": "{count} persoon meegenomen",
+  "crew.count_other": "{count} mensen meegenomen",
   "days": "{from} tot en met {to}",
   "signIn": "Log in om te accepteren",
   "register": "Account maken als zzp'er",
@@ -90,5 +91,7 @@
   "abroad.submitted": "Ingediend op {date}",
   "abroad.afterAccept": "Na het accepteren voeg je hier het bewijs toe.",
   "abroad.done": "Het bewijs is toegevoegd.",
-  "abroad.markDone": "Is geregeld"
+  "abroad.markDone": "Is geregeld",
+  "crew.empty": "Je neemt op deze klus nog niemand mee.",
+  "crew.days": "{from} tot en met {to}"
 }

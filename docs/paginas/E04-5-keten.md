@@ -56,15 +56,15 @@ Wie de bovenliggende klus beheert: eigenaar, planner of de projectleider van dit
 ## 8. Wat verder belangrijk is
 
 - **De prijs en het verschil zijn zichtbaar, met opzet.** Openheid in ketens is een principe van het product (MASTERPLAN 4.7 en principe 5). Een verborgen marge is waar foute constructies op draaien. De hoofdopdrachtnemer weet dit voor hij begint: het staat op de site (A13) en bij Iemand meenemen (F4).
-- **Of een schakel een vastgelegd dossier heeft**, staat in de tabel hierboven maar zit nog niet in `chain_for_booking`. Zie open punt 1.
+- **Of een schakel een vastgelegd dossier heeft**, staat in `chain_for_booking` (open punt 1).
 - **Geen uitkomst van een ander.** Het bedrijf ziet nooit Zelfstandig, Aandachtspunten of Twijfel van een schakel die niet van hem is.
 - **De vraag over leiding en toezicht** stelt Kordis aan de hoofdopdrachtnemer, bij het inhuren van zijn mensen (E6). Het antwoord staat in zijn dossier, niet hier.
 - **Het woord marge** staat niet op de pagina. Er staat Verschil.
 
 ## 9. Open punten
 
-1. **Ziet het bedrijf of een schakel een vastgelegd dossier heeft?** De flow zegt: klaar wanneer elke schakel zijn eigen vastgelegde dossier heeft. Het bedrijf kan dat nu niet zien. Ons voorstel: ja of nee toevoegen aan de functie, zonder uitkomst. Dat is een aanvulling op DATABASE 2.0.
-2. **Het verschil tonen als bedrag.** Een uurprijs boven en een dagprijs onder zijn niet zonder meer te vergelijken. Voorstel: het verschil alleen tonen als beide dezelfde eenheid hebben, anders de twee prijzen naast elkaar.
+1. **Opgelost (2.15): ja of nee staat in `chain_for_booking` (DATABASE 10.4).** De vraag was: ziet het bedrijf of een schakel een vastgelegd dossier heeft? De flow zegt: klaar wanneer elke schakel zijn eigen vastgelegde dossier heeft. Het bedrijf kan dat nu niet zien. Ons voorstel: ja of nee toevoegen aan de functie, zonder uitkomst. Dat is een aanvulling op DATABASE 2.0.
+2. **Opgelost (2.15): het verschil staat er alleen bij dezelfde eenheid, en bij een dagprijs alleen bij dezelfde uren. Anders de twee prijzen onder elkaar met `chain.difference.none`.** De vraag was: het verschil tonen als bedrag. Een uurprijs boven en een dagprijs onder zijn niet zonder meer te vergelijken. Voorstel: het verschil alleen tonen als beide dezelfde eenheid hebben, anders de twee prijzen naast elkaar.
 
 ## Klaar wanneer
 
