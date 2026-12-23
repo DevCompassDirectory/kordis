@@ -24,6 +24,7 @@ import type peopleTexts from "./locales/nl/people.json";
 import type inviteTexts from "./locales/nl/invite.json";
 import type linkTexts from "./locales/nl/link.json";
 import type passportTexts from "./locales/nl/passport.json";
+import type privacyTexts from "./locales/nl/privacy.json";
 import type settingsTexts from "./locales/nl/settings.json";
 import type signTexts from "./locales/nl/sign.json";
 import type signingTexts from "./locales/nl/signing.json";
@@ -65,6 +66,7 @@ export interface LazyResources {
   link: typeof linkTexts;
   ownTerms: typeof ownTermsTexts;
   passport: typeof passportTexts;
+  privacy: typeof privacyTexts;
   project: typeof projectTexts;
   projects: typeof projectsTexts;
   projectDocs: typeof projectDocsTexts;

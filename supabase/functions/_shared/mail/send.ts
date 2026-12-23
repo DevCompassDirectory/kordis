@@ -1,5 +1,7 @@
 // Sending a mail through the mail service, Brevo (ARCHITECTUUR 3.7 and 3.23). Every mail gets a row in
-// mail_log, also when sending fails. A failed mail never stops what the function was doing.
+// mail_log, also when sending fails. A failed mail never stops what the function was doing. A mail to the
+// address of a deleted account (step 2.18) never goes out and gets no row: a safety net next to the database,
+// which already leaves such a person out.
 import type { Db } from "../db.ts";
 
 export interface Mail {
@@ -22,6 +24,14 @@ export interface MailResult {
 
 export type SendMail = (mail: Mail) => Promise<MailResult>;
 
+/** The domain the database gives the address of a deleted profile (delete_account_data, migration 0059). */
+export const DELETED_DOMAIN = "@verwijderd.invalid";
+
+/** Whether an address is that of a deleted account. */
+export function isDeletedAddress(address: string): boolean {
+  return address.trim().toLowerCase().endsWith(DELETED_DOMAIN);
+}
+
 /** `Kordis <hallo@example.nl>` or a bare address. */
 export function parseSender(value: string): { name: string; email: string } | null {
   const match = /^\s*(.*?)\s*<([^>]+)>\s*$/.exec(value);
@@ -33,6 +43,7 @@ export function parseSender(value: string): { name: string; email: string } | nu
 export function brevoSender(apiKey: string | undefined, from: string | undefined, doFetch: typeof fetch = fetch): SendMail {
   return async (mail) => {
     const sender = from ? parseSender(from) : null;
+    if (isDeletedAddress(mail.to)) return { sent: false, error: "deleted account" };
     if (!apiKey || !sender) return { sent: false, error: "mail service not configured" };
     try {
       const response = await doFetch("https://api.brevo.com/v3/smtp/email", {
@@ -60,6 +71,8 @@ export function brevoSender(apiKey: string | undefined, from: string | undefined
 /** Sends, and writes the row in mail_log. Never throws: a mail is not a reason to stop. */
 export function loggedSender(send: SendMail, db: Pick<Db, "insert">): SendMail {
   return async (mail) => {
+    // Not sent and not logged: the row would only keep the profile id that is in the address.
+    if (isDeletedAddress(mail.to)) return { sent: false, error: "deleted account" };
     const result: MailResult = await send(mail).catch((error: unknown) => ({
       sent: false,
       error: error instanceof Error ? error.message : "mail failed",

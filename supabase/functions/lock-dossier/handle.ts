@@ -36,7 +36,9 @@ export interface Locked {
 export interface Attached {
   code: string;
   documentId?: string;
-  workerEmail?: string;
+  /** Null when the worker's account is deleted: no request for him, so no link to mail (step 2.18). */
+  requestId?: string | null;
+  workerEmail?: string | null;
 }
 
 export interface Deps {
@@ -124,7 +126,7 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
   if (attached.code !== "ok") return fail(pending, headers);
 
   let mailed = false;
-  const to = attached.workerEmail ?? locked.workerEmail;
+  const to = attached.requestId === null ? null : (attached.workerEmail ?? locked.workerEmail);
   if (to) {
     const mail = signRequestLockedMail(siteOrigin(origin, deps.origins), to, token, locked.orgName ?? "", locked.projectName ?? "");
     mailed = await deps.send(mail).then((r) => r.sent, () => false);

@@ -174,6 +174,8 @@ Deze mails komen altijd, ook als iemand mail voor een groep heeft uitgezet.
 | `mail.delete.done` | Je account is verwijderd | Je paspoort, certificaten, intake en voorwaarden zijn weg. Vastgelegde dossiers en getekende documenten waarin je voorkomt, blijven bij de andere partij. | geen |
 | `mail.support.granted` | Je hebt Kordis toestemming gegeven om mee te kijken | Tot {date} mogen wij meekijken. Wat we openen, zie je in Gegevens en privacy. Intrekken kan op elk moment. | Naar Gegevens en privacy |
 
+Sinds 2.18 gaan `mail.copy.ready`, `mail.delete.requested` en `mail.delete.done`. `mail.delete.done` gaat naar het oude adres, zonder knop en zonder link naar de instellingen: het account bestaat dan niet meer. `mail.support.granted` gaat nog niet: toestemming geven is in 2.18 een functie in de database zonder mail, en de pagina laat het meteen zien.
+
 ---
 
 ## 8a. Meldingen over regels en bronnen (B.6)

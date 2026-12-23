@@ -1,6 +1,6 @@
 ---
 title: Privacyverklaring
-version: pilot 0.7
+version: pilot 0.8
 effectiveFrom: 2026-12-23
 ---
 
@@ -49,7 +49,8 @@ Legt een bedrijf in {{handelsnaam}} iets vast over de mensen die het inhuurt, zo
 
 | Soort | Termijn |
 |---|---|
-| Account en paspoort | tot je je account verwijdert |
+| Account en paspoort | tot je je account verwijdert. Na je aanvraag is er een bedenktijd van veertien dagen |
+| Een kopie van je gegevens | zeven dagen |
 | Vastgelegde dossiers en getekende documenten | zolang het account van de opdrachtgever bestaat. Wat er daarna gebeurt, legt een jurist vast voordat er voor {{handelsnaam}} betaald wordt |
 | Een vraag via Contact of een aanmelding voor de pilot | een jaar |
 | Een melding over een regel of bron | een jaar |
@@ -88,6 +89,8 @@ Ben je het niet met ons eens, dan kun je een klacht indienen bij de toezichthoud
 ## 8. Je account verwijderen
 
 Verwijder je je account, dan gaan je paspoort, je certificaten, je intake en je voorwaarden weg. Vastgelegde dossiers en getekende documenten waarin je voorkomt, blijven bij de andere partij. Die moet ze kunnen laten zien. Je naam blijft daarin staan. Een getekend dossier is van twee partijen.
+
+Verwijderen gebeurt na een bedenktijd van veertien dagen. Tot die dag kun je het in je instellingen terugdraaien. Loopt er dan nog een klus, dan wachten we tot die is afgerond. Daarna kun je niet meer inloggen. Van een eenmanszaak in {{handelsnaam}} gaan het adres, het telefoonnummer en het e-mailadres weg; de naam, het KvK-nummer en het btw-nummer blijven, omdat dossiers en documenten ernaar verwijzen. Wat je eerder ergens mee akkoord ging, en wie wat wanneer deed, bewaren we zonder de inhoud van je certificaten en je intake.
 
 ## 9. Hoe we je gegevens beschermen
 

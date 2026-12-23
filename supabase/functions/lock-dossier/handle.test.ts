@@ -64,6 +64,14 @@ describe("lock-dossier", () => {
     expect(calls.mails[0]!.text).not.toMatch(/Aandachtspunten|Twijfel|Zelfstandig|€/);
   });
 
+  it("is het account van de zzp'er verwijderd, dan is er geen verzoek voor hem en geen mail", async () => {
+    const { deps, calls } = setup({ attach: { requestId: null, workerEmail: null } });
+    const res = await (await handle(post({ dossierId: DOSSIER }), deps)).json();
+    expect(res.ok).toBe(true);
+    expect(res.data.mailed).toBe(false);
+    expect(calls.mails).toHaveLength(0);
+  });
+
   it("wat nog ontbreekt, zegt waarom, en er wordt niets gemaakt", async () => {
     for (const [code, error] of [
       ["note_required", { code: "conflict", reason: "note_required" }],

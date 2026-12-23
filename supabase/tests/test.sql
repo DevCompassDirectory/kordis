@@ -3764,6 +3764,668 @@ select test.ok('N218 Exporteren neemt de vastgelegde dossiers van de hele select
           and jsonb_array_length(plain -> 'lockedIds') = (plain ->> 'locked')::int
           and jsonb_array_length(withdrawn_only -> 'lockedIds') = 0 from n202 where nothing is not null));
 
+-- ------------------------------------------------------------------ 2.18 gegevens en privacy
+-- D18 (Daan Achttien) deletes his account: a zzp'er with a passport, a relation with A that shares it and has a
+-- standing agreement in the making, a finished job with a locked dossier, a company answer and a signature.
+-- D19 (Dirk Negentien) asks too, and gets a job during the grace period.
+reset role;
+insert into test.ids select k, gen_random_uuid() from unnest(array['D18', 'D18org', 'D19', 'D19org']) k;
+insert into auth.users (id, email) values (test.id('D18'), 'd18@test.nl'), (test.id('D19'), 'd19@test.nl');
+insert into profiles (id, first_name, last_name, email, phone, avatar_url, date_of_birth, nationality) values
+  (test.id('D18'), 'Daan', 'Achttien', 'd18@test.nl', '06-D18', test.id('D18')::text || '/avatar.jpg', '1990-05-01', 'NL'),
+  (test.id('D19'), 'Dirk', 'Negentien', 'd19@test.nl', '06-D19', null, null, null);
+insert into organizations (id, kind, name, country_code, registration_kind, registration_number) values
+  (test.id('D18org'), 'sole_trader', 'Daan Licht', 'NL', 'kvk', '34567890'),
+  (test.id('D19org'), 'sole_trader', 'Dirk Geluid', 'NL', 'kvk', '45678901');
+insert into org_members (org_id, profile_id, role) values
+  (test.id('D18org'), test.id('D18'), 'owner'), (test.id('A'), test.id('D18'), 'employee'),
+  (test.id('D19org'), test.id('D19'), 'owner');
+insert into profile_certificates (id, profile_id, type_key, certificate_number, valid_until, file_path) values
+  (test.put('pcD18', gen_random_uuid()), test.id('D18'), 'vca_basic', 'VCA-218', current_date + 100, test.id('D18')::text || '/vca.pdf');
+update profile_certificates set valid_until = current_date + 200 where id = test.id('pcD18');
+insert into profile_intakes (id, profile_id, intake_version_id, answers, valid_until) values
+  (test.put('piD18', gen_random_uuid()), test.id('D18'), test.id('iv'), '{"client_count": "7_plus"}', current_date + 300);
+insert into org_insurances (org_id, kind, insurer, valid_until, file_path) values
+  (test.id('D18org'), 'liability', 'Verzekeraar Achttien', current_date + 300, test.id('D18org')::text || '/polis.pdf');
+insert into terms_sets (id, authored_by_org_id, authored_by, rate_cents, rate_unit) values
+  (test.put('tsD18', gen_random_uuid()), test.id('D18org'), test.id('D18'), 4500, 'hour');
+insert into own_terms (org_id, name, terms_set_id) values (test.id('D18org'), 'Standaard Daan', test.id('tsD18'));
+insert into notifications (profile_id, kind) values (test.id('D18'), 'export_ready');
+insert into notification_preferences (profile_id, kind, by_email) values (test.id('D18'), 'booking_sent', false);
+insert into availability_rules (profile_id, weekday, is_available) values (test.id('D18'), 1, false);
+insert into availability_blocks (profile_id, starts_on, ends_on, reason) values (test.id('D18'), current_date + 30, current_date + 31, 'Vakantie Daan');
+insert into kordis_admins (profile_id) values (test.id('D18'));
+insert into legal_acceptances (profile_id, document_key, version, accepted_at) values
+  (test.id('D18'), 'terms', '2026.1', now() - interval '30 days'), (test.id('D18'), 'privacy', '2026.1', now() - interval '29 days');
+insert into connections (id, hiring_org_id, worker_org_id, worker_profile_id, initiated_by_side, state, accepted_at, shares_passport, created_by) values
+  (test.put('cD18', gen_random_uuid()), test.id('A'), test.id('D18org'), test.id('D18'), 'hiring_org', 'active', now() - interval '20 days', true, test.id('P')),
+  (test.put('cD18x', gen_random_uuid()), test.id('Xorg'), test.id('D18org'), test.id('D18'), 'hiring_org', 'active', now() - interval '10 days', false, test.id('X'));
+insert into standing_agreements (id, connection_id, name, state, created_by) values
+  (test.put('saD18', gen_random_uuid()), test.id('cD18'), 'Vast Daan', 'proposed', test.id('P'));
+insert into terms_proposals (id, standing_agreement_id, terms_set_id, side, proposed_by) values
+  (test.put('tpD18', gen_random_uuid()), test.id('saD18'), test.id('tsA'), 'hiring_org', test.id('P'));
+insert into bookings (id, project_id, hiring_org_id, worker_profile_id, worker_org_id, connection_id, starts_on, ends_on,
+                      terms_set_id, state, invited_at, responded_at, intake_confirmed_id, intake_confirmed_at) values
+  (test.put('bD18', gen_random_uuid()), test.id('pr17a'), test.id('A'), test.id('D18'), test.id('D18org'), test.id('cD18'),
+   current_date - 10, current_date - 9, test.id('tsA'), 'accepted', now() - interval '15 days', now() - interval '14 days',
+   test.id('piD18'), now() - interval '14 days');
+insert into dossiers (id, booking_id, state, checklist_version_id)
+  values (test.put('dD18', gen_random_uuid()), test.id('bD18'), 'draft', (select id from checklist_versions where is_current));
+insert into dossier_answers (dossier_id, question_id, value, note, source, answered_by)
+  values (test.id('dD18'), test.q(1), 'a', 'Geheim bedrijfsantwoord achttien', 'person', test.id('P'));
+update dossiers set state = 'locked', outcome = 'independent', answers_confirmed_by = test.id('P'), answers_confirmed_at = now(),
+                    locked_at = now(), locked_by = test.id('P'), snapshot = '{}', snapshot_hash = md5('dD18')
+ where id = test.id('dD18');
+insert into documents (id, booking_id, org_id, kind, title, file_path, file_hash, agreement_state, generated_from_dossier_id, uploaded_by)
+  values (test.put('docD18', gen_random_uuid()), test.id('bD18'), test.id('A'), 'agreement', 'Bevestiging Daan', 'a/d18.pdf', 'h',
+          'signed', test.id('dD18'), test.id('P'));
+insert into signature_requests (id, document_id, signer_profile_id, signer_email, signer_name, expires_at, sent_at)
+  values (test.put('srD18', gen_random_uuid()), test.id('docD18'), test.id('D18'), 'd18@test.nl', 'Daan Achttien', now() + interval '7 days', now());
+insert into signatures (signature_request_id, document_hash, signer_name, signer_email, email_verified_at, ip_address, evidence)
+  values (test.id('srD18'), 'h', 'Daan Achttien', 'd18@test.nl', now(), '10.0.0.18', '{"method": "click"}');
+insert into storage.objects (bucket_id, name, created_at) values
+  ('certificates', test.id('D18')::text || '/vca.pdf', now()),
+  ('avatars', test.id('D18')::text || '/avatar.jpg', now()),
+  ('insurances', test.id('D18org')::text || '/polis.pdf', now()),
+  ('exports', test.id('D18')::text || '/copy/oud.pdf', now() - interval '8 days'),
+  ('exports', test.id('D18')::text || '/copy/nieuw.pdf', now() - interval '1 day'),
+  ('exports', test.id('A')::text || '/' || test.id('bD18')::text || '/oud.pdf', now() - interval '8 days');
+set role authenticated;
+select test.as('D18');
+select test.put('gD18', grant_support_access(null, 3, 'Kopie lukt niet'));
+reset role;
+insert into support_access_log (grant_id, opened_by, subject_table, subject_id)
+  values (test.id('gD18'), 'Pascal', 'profile_certificates', test.id('pcD18'));
+
+-- Asking. The owner of A has a company with a right; Z1 has a job that still runs.
+create temp table n219 as select
+  request_account_deletion_as(test.id('D18')) first,
+  (select deletion_due_at from profiles where id = test.id('D18')) due_at;
+alter table n219 add column second jsonb, add column z1 jsonb, add column owner jsonb, add column d19 jsonb;
+update n219 set second = request_account_deletion_as(test.id('D18')), z1 = request_account_deletion_as(test.id('Z1')),
+  owner = request_account_deletion_as((select profile_id from org_members where org_id = test.id('A') and role = 'owner' and is_active)),
+  d19 = request_account_deletion_as(test.id('D19'));
+update n219 set due_at = (select deletion_due_at from profiles where id = test.id('D18'));
+select test.ok('N219 verwijderen aanvragen geeft de Nederlandse dag over veertien dagen, om 00:00 in Amsterdam',
+  (select first ->> 'code' = 'ok' and (first ->> 'dueOn')::date = dutch_today() + 14
+          and (first ->> 'dueAt')::timestamptz = (dutch_today() + 14)::timestamp at time zone 'Europe/Amsterdam'
+          and due_at = (dutch_today() + 14)::timestamp at time zone 'Europe/Amsterdam'
+          and to_char(due_at at time zone 'Europe/Amsterdam', 'HH24:MI') = '00:00'
+          and first ->> 'email' = 'd18@test.nl' and first ->> 'name' = 'Daan Achttien'
+          and d19 ->> 'code' = 'ok' from n219)
+  and (select deletion_requested_at is not null and deleted_at is null from profiles where id = test.id('D18')));
+select test.ok('N220 een tweede verzoek is een conflict, en een lopende klus of een bedrijf houdt een verzoek tegen',
+  (select second = '{"code": "conflict"}'::jsonb
+          and z1 ->> 'code' = 'blocked'
+          and exists (select 1 from jsonb_array_elements(z1 -> 'blockers') b
+                       where b ->> 'code' = 'running_job' and (b ->> 'count')::int > 0 and b -> 'orgName' is null)
+          and owner ->> 'code' = 'blocked'
+          and exists (select 1 from jsonb_array_elements(owner -> 'blockers') b
+                       where b ->> 'code' = 'company_owner' and b ->> 'orgName' = org_display_name(test.id('A')) and b -> 'count' is null)
+     from n219)
+  and (select deletion_requested_at is null from profiles where id = test.id('Z1'))
+  and (select bool_and(deletion_requested_at is null) from profiles p
+        where p.id = (select profile_id from org_members where org_id = test.id('A') and role = 'owner' and is_active)));
+
+-- H7 for D18, for a stranger, and without a session.
+set role authenticated;
+select test.as('D18');
+create temp table n221 as select privacy_overview(test.id('D18org')) own, privacy_overview(test.id('A')) at_a,
+  privacy_overview(test.id('Xorg')) not_mine;
+select test.as('X');
+select test.put('gX18', grant_support_access(test.id('Xorg'), 1, 'Lijst klopt niet'));
+create temp table n221x as select privacy_overview(test.id('D18org')) stranger, privacy_overview(test.id('Xorg')) own_company;
+select test.as('nobody');
+create temp table n221n as select privacy_overview(null) nobody;
+reset role;
+select test.ok('N221 Gegevens en privacy toont zijn eigen verzoek, akkoorden, delen, meekijken en kopie',
+  (select (own -> 'deletion' ->> 'dueOn')::date = dutch_today() + 14 and own -> 'deletion' -> 'deletedAt' = 'null'::jsonb
+          and own -> 'blockers' = '[]'::jsonb
+          and jsonb_array_length(own -> 'accepted') = 2 and own -> 'accepted' -> 0 ->> 'document' = 'privacy'
+          and own -> 'accepted' -> 0 ->> 'version' = '2026.1'
+          and own -> 'sharing' = jsonb_build_array(jsonb_build_object('connectionId', test.id('cD18'), 'orgName', org_display_name(test.id('A')),
+                                                                       'clientId', test.id('cD18')))
+          and own -> 'support' ->> 'canGrantOrg' = 'false' and own -> 'support' ->> 'orgName' = 'Daan Licht'
+          and jsonb_array_length(own -> 'support' -> 'active') = 1 and own -> 'support' -> 'active' -> 0 ->> 'id' = test.id('gD18')::text
+          and own -> 'support' -> 'log' -> 0 ->> 'subject' = 'profile_certificates'
+          and jsonb_typeof(own -> 'support' -> 'log' -> 0 -> 'id') = 'string'
+          and own -> 'support' -> 'active' -> 0 ? 'orgName' and own -> 'support' -> 'active' -> 0 -> 'orgName' = 'null'::jsonb
+          and (own -> 'copy' ->> 'until')::timestamptz = (own -> 'copy' ->> 'createdAt')::timestamptz + interval '7 days'
+          and (own -> 'copy' ->> 'createdAt')::timestamptz > now() - interval '2 days'
+          and at_a -> 'support' ->> 'canGrantOrg' = 'false' and at_a -> 'support' ->> 'orgName' = org_display_name(test.id('A'))
+          and not_mine -> 'support' -> 'orgName' = 'null'::jsonb and not_mine -> 'sharing' = own -> 'sharing'
+     from n221));
+select test.ok('N222 een ander ziet niets van hem: alleen zijn eigen deel, en zonder sessie niets',
+  (select stranger -> 'deletion' ->> 'requestedAt' is null and stranger -> 'sharing' = '[]'::jsonb
+          and stranger -> 'support' ->> 'canGrantOrg' = 'false' and stranger -> 'support' -> 'orgName' = 'null'::jsonb
+          and stranger -> 'copy' = 'null'::jsonb
+          and position(test.id('D18')::text in stranger::text) = 0 and position('Daan' in stranger::text) = 0
+          and own_company -> 'support' ->> 'canGrantOrg' = 'true'
+          and exists (select 1 from jsonb_array_elements(own_company -> 'support' -> 'active') g
+                       where g ->> 'id' = test.id('gX18')::text and g ->> 'orgName' = org_display_name(test.id('Xorg')))
+          and not exists (select 1 from jsonb_array_elements(own_company -> 'support' -> 'active') g where g ->> 'id' = test.id('gD18')::text)
+     from n221x)
+  and (select nobody is null from n221n));
+
+-- The copy: everything of his, nothing of anyone else.
+create temp table n223 as select my_data_as(test.id('D18')) d, my_data_as(gen_random_uuid()) missing;
+select test.ok('N223 de kopie heeft zijn profiel, paspoort, voorwaarden, relaties, klussen, akkoorden en meekijken',
+  (select d -> 'profile' ->> 'firstName' = 'Daan' and d -> 'profile' ->> 'phone' = '06-D18' and d -> 'profile' ->> 'dateOfBirth' = '1990-05-01'
+          and jsonb_array_length(d -> 'orgs') = 2
+          and exists (select 1 from jsonb_array_elements(d -> 'orgs') o where o ->> 'name' = 'Daan Licht' and o ->> 'registrationNumber' = '34567890')
+          and exists (select 1 from jsonb_array_elements(d -> 'orgs') o where o ->> 'role' = 'employee' and not o ? 'registrationNumber')
+          and d -> 'certificates' -> 0 ->> 'number' = 'VCA-218' and (d -> 'certificates' -> 0 ->> 'validUntil')::date = current_date + 200
+          and not (d -> 'certificates' -> 0) ? 'file_path' and position('/vca.pdf' in d::text) = 0
+          and d -> 'insurances' -> 0 ->> 'insurer' = 'Verzekeraar Achttien'
+          and exists (select 1 from jsonb_array_elements(d -> 'intake' -> 'answers') a
+                       where a ->> 'question' like 'Voor hoeveel verschillende opdrachtgevers%' and a -> 'answer' = '["7 of meer"]'::jsonb)
+          and position('7_plus' in (d -> 'intake')::text) = 0
+          and d -> 'terms' -> 0 ->> 'name' = 'Standaard Daan' and (d -> 'terms' -> 0 -> 'terms' ->> 'rate_cents')::int = 4500
+          and jsonb_array_length(d -> 'availability' -> 'rules') = 1 and d -> 'availability' -> 'blocks' -> 0 ->> 'reason' = 'Vakantie Daan'
+          and jsonb_array_length(d -> 'connections') = 2
+          and exists (select 1 from jsonb_array_elements(d -> 'jobs') j where j ->> 'projectName' = 'Voorbij' and j ->> 'state' = 'accepted')
+          and jsonb_array_length(d -> 'legal') = 2
+          and jsonb_array_length(d -> 'support' -> 'grants') = 1 and d -> 'support' -> 'log' -> 0 ->> 'subject' = 'profile_certificates'
+          and missing is null from n223));
+select test.ok('N224 de kopie heeft niets van een ander: geen antwoord van het bedrijf, geen naam, telefoon of adres, geen prijs van een klus',
+  (select bool_and(position(w in d::text) = 0)
+     from n223, unnest(array['Geheim bedrijfsantwoord', 'P Test', 'O Test', 'X Test', 'p@test.nl', 'o@test.nl', 'x@test.nl',
+                             '06-P', '06-O', '06-X', 'Pascal', 'Bevestiging Daan', 'independent', 'outcome']) w)
+  and (select bool_and(not j ? 'rate_cents' and not j ? 'terms') from n223, jsonb_array_elements(d -> 'jobs') j));
+
+-- The day before: due tomorrow at 00:00. Nothing happens, and Toch niet still works.
+update profiles set deletion_due_at = (dutch_today() + 1)::timestamp at time zone 'Europe/Amsterdam'
+ where id = test.id('D18') and deletion_requested_at is not null;
+create temp table n225 as select claim_account_deletions() claimed;
+set role authenticated;
+select test.as('D18');
+create temp table n225b as select not test.throws($$select cancel_account_deletion()$$) cancelled;
+reset role;
+select test.ok('N225 de dag ervoor gebeurt er niets, en Toch niet kan nog',
+  (select claimed = '[]'::jsonb from n225) and (select cancelled from n225b)
+  and (select deletion_requested_at is null and deletion_due_at is null and deleted_at is null from profiles where id = test.id('D18'))
+  and (select count(*) = 1 from profile_certificates where profile_id = test.id('D18')));
+
+-- The day itself: due today at 00:00. D19 got a job in the grace period and is skipped.
+select request_account_deletion_as(test.id('D18'));
+insert into bookings (id, project_id, hiring_org_id, worker_profile_id, worker_org_id, starts_on, ends_on, terms_set_id, state, invited_at)
+  values (test.put('bD19', gen_random_uuid()), test.id('pr17'), test.id('A'), test.id('D19'), test.id('D19org'),
+          current_date + 2, current_date + 3, test.id('tsA'), 'sent', now());
+update profiles set deletion_due_at = dutch_today()::timestamp at time zone 'Europe/Amsterdam'
+ where id in (test.id('D18'), test.id('D19')) and deletion_requested_at is not null;
+-- His eenmanszaak hires too: Z2 with a standing agreement in the making, an introduction to someone new and an
+-- inquiry still out. It has an address and a contact. A and Xorg have an inquiry out to him.
+update organizations set legal_name = 'Daan Licht', trade_name = 'Daan Licht en Geluid', vat_number = 'NL001234567B01',
+                         signer_name = 'Daan Achttien', address_line = 'Lichtstraat 18', postal_code = '1018 AA', city = 'Amsterdam',
+                         business_email = 'info@daanlicht.nl', business_phone = '020-1818181'
+ where id = test.id('D18org');
+insert into connections (id, hiring_org_id, worker_org_id, worker_profile_id, initiated_by_side, state, accepted_at, shares_passport, created_by) values
+  (test.put('cD18h', gen_random_uuid()), test.id('D18org'), test.id('Z2org'), test.id('Z2'), 'hiring_org', 'active', now() - interval '5 days', true, test.id('D18'));
+insert into connections (id, hiring_org_id, invite_email, invite_name, initiated_by_side, state, created_by) values
+  (test.put('cD18i', gen_random_uuid()), test.id('D18org'), 'nieuw@test.nl', 'Nieuw', 'hiring_org', 'invited', test.id('D18'));
+insert into standing_agreements (id, connection_id, name, state, created_by) values
+  (test.put('saD18h', gen_random_uuid()), test.id('cD18h'), 'Vast Z2 bij Daan', 'proposed', test.id('D18'));
+insert into terms_proposals (id, standing_agreement_id, terms_set_id, side, proposed_by) values
+  (test.put('tpD18h', gen_random_uuid()), test.id('saD18h'), test.id('tsD18'), 'hiring_org', test.id('D18'));
+insert into inquiries (id, org_id, title, feedback_by, state, sent_at, created_by) values
+  (test.put('inqD18h', gen_random_uuid()), test.id('D18org'), 'Uitvraag van Daan', current_date + 5, 'sent', now(), test.id('D18')),
+  (test.put('inqD18a', gen_random_uuid()), test.id('A'), 'Uitvraag aan Daan', current_date + 5, 'sent', now(), test.id('P')),
+  (test.put('inqD18x', gen_random_uuid()), test.id('Xorg'), 'Herinnering aan Daan', current_date + 5, 'sent', now(), test.id('X'));
+insert into inquiry_items (id, inquiry_id, project_id, project_role_id, starts_on, ends_on) values
+  (test.put('itD18h', gen_random_uuid()), test.id('inqD18h'), test.id('pr17'), test.id('r17'), current_date + 6, current_date + 7),
+  (test.put('itD18a', gen_random_uuid()), test.id('inqD18a'), test.id('pr17'), test.id('r17'), current_date + 6, current_date + 7);
+insert into inquiry_recipients (id, inquiry_id, connection_id, sent_at, responded_at) values
+  (test.put('rcD18h', gen_random_uuid()), test.id('inqD18h'), test.id('cD18h'), now(), now()),
+  (test.put('rcD18a', gen_random_uuid()), test.id('inqD18a'), test.id('cD18'), now(), now()),
+  (test.put('rcD18x', gen_random_uuid()), test.id('inqD18x'), test.id('cD18x'), now(), null);
+insert into inquiry_responses (id, inquiry_item_id, recipient_id, answer, valid_until) values
+  (test.put('rsD18h', gen_random_uuid()), test.id('itD18h'), test.id('rcD18h'), 'yes', current_date + 5),
+  (test.put('rsD18a', gen_random_uuid()), test.id('itD18a'), test.id('rcD18a'), 'yes', current_date + 5);
+select test.as('P');
+create temp table n239pre as select hire_candidates(test.id('A'), test.id('pr17'), true) candidates;
+select test.as('nobody');
+create temp table n226pre as select
+  (select count(*) from dossiers d join bookings b on b.id = d.booking_id where b.worker_profile_id = test.id('D18')) dossiers,
+  (select count(*) from signatures s join signature_requests r on r.id = s.signature_request_id where r.signer_profile_id = test.id('D18')) signatures,
+  (select jsonb_agg(to_jsonb(l) order by l.id) from legal_acceptances l where l.profile_id = test.id('D18')) legal,
+  (select count(*) from audit_log where (table_name = 'profile_certificates' and record_id = test.id('pcD18'))
+                                     or (table_name = 'profile_intakes' and record_id = test.id('piD18'))) audit_rows,
+  jsonb_array_length(booking_timeline(test.id('bD18'), null)) timeline,
+  copy_ready_as(test.id('D18')) ready;
+create temp table n226 as select claim_account_deletions() claimed;
+alter table n226 add column again jsonb;
+update n226 set again = claim_account_deletions();
+set role authenticated;
+select test.as('D18');
+create temp table n226b as select test.throws($$select cancel_account_deletion()$$) no_cancel;
+reset role;
+select test.ok('N226 op de dag zelf wordt hij verwijderd, een keer: Toch niet kan dan niet meer',
+  (select jsonb_array_length(claimed) = 1 and claimed -> 0 ->> 'profileId' = test.id('D18')::text
+          and claimed -> 0 ->> 'email' = 'd18@test.nl' and claimed -> 0 ->> 'name' = 'Daan Achttien'
+          and claimed -> 0 -> 'soleTraderOrgIds' = jsonb_build_array(test.id('D18org'))
+          and claimed -> 0 ->> 'stage' = 'close'
+          and again = '[]'::jsonb from n226)
+  and (select no_cancel from n226b)
+  and (select deleted_at is not null from profiles where id = test.id('D18')));
+select test.ok('N227 wie in de bedenktijd een klus kreeg, wordt overgeslagen zolang die loopt',
+  (select not exists (select 1 from jsonb_array_elements(claimed) c where c ->> 'profileId' = test.id('D19')::text) from n226)
+  and (select deleted_at is null and deletion_requested_at is not null from profiles where id = test.id('D19')));
+select test.ok('N228 weg zijn certificaten, intake, verzekeringen, eigen voorwaarden, meldingen, beschikbaarheid en beheer',
+  (select count(*) = 0 from profile_certificates where profile_id = test.id('D18'))
+  and (select count(*) = 0 from profile_intakes where profile_id = test.id('D18'))
+  and (select count(*) = 0 from org_insurances where org_id = test.id('D18org'))
+  and (select count(*) = 0 from own_terms where org_id = test.id('D18org'))
+  and (select count(*) = 1 from terms_sets where id = test.id('tsD18'))
+  and (select count(*) = 0 from notifications where profile_id = test.id('D18'))
+  and (select count(*) = 0 from notification_preferences where profile_id = test.id('D18'))
+  and (select count(*) = 0 from availability_rules where profile_id = test.id('D18'))
+  and (select count(*) = 0 from availability_blocks where profile_id = test.id('D18'))
+  and (select count(*) = 0 from kordis_admins where profile_id = test.id('D18'))
+  and (select intake_confirmed_id is null and intake_confirmed_at is not null from bookings where id = test.id('bD18'))
+  and (select timeline = jsonb_array_length(booking_timeline(test.id('bD18'), null)) from n226pre));
+select test.ok('N229 het profiel houdt alleen de naam, en de lidmaatschappen staan uit',
+  (select first_name = 'Daan' and last_name = 'Achttien' and email = test.id('D18')::text || '@verwijderd.invalid'
+          and phone is null and avatar_url is null and date_of_birth is null and nationality is null
+     from profiles where id = test.id('D18'))
+  and (select count(*) = 2 and bool_and(not is_active) from org_members where profile_id = test.id('D18')));
+select test.ok('N230 zijn relaties en de vaste afspraak zijn beeindigd, delen staat uit, en het bedrijf hoort het',
+  (select bool_and(state = 'ended' and ended_by_side = 'worker' and not shares_passport and ended_at is not null)
+     from connections where worker_profile_id = test.id('D18'))
+  and (select state = 'ended' and ended_reason = 'ended' from standing_agreements where id = test.id('saD18'))
+  and (select state = 'withdrawn' from terms_proposals where id = test.id('tpD18'))
+  and exists (select 1 from notifications where kind = 'connection_ended' and subject_id = test.id('cD18') and org_id = test.id('A'))
+  and exists (select 1 from notifications where kind = 'standing_ended' and subject_id = test.id('saD18'))
+  and (select count(*) = 1 and bool_and(revoked_at is not null) from support_access_grants where profile_id = test.id('D18')));
+select test.ok('N231 wat blijft, blijft: akkoorden, dossiers en handtekeningen; de audit houdt de gebeurtenis zonder de inhoud',
+  (select legal = (select jsonb_agg(to_jsonb(l) order by l.id) from legal_acceptances l where l.profile_id = test.id('D18'))
+          and dossiers = (select count(*) from dossiers d join bookings b on b.id = d.booking_id where b.worker_profile_id = test.id('D18'))
+          and signatures = (select count(*) from signatures s join signature_requests r on r.id = s.signature_request_id
+                             where r.signer_profile_id = test.id('D18'))
+          and dossiers = 1 and signatures = 1 and audit_rows = 3
+          and audit_rows + 2 = (select count(*) from audit_log where (table_name = 'profile_certificates' and record_id = test.id('pcD18'))
+                                                            or (table_name = 'profile_intakes' and record_id = test.id('piD18')))
+     from n226pre)
+  and not exists (select 1 from audit_log where ((table_name = 'profile_certificates' and record_id = test.id('pcD18'))
+                                              or (table_name = 'profile_intakes' and record_id = test.id('piD18')))
+                                            and (before is not null or after is not null)));
+update auth.users set email = 'nieuw18@test.nl' where id = test.id('D18');
+update auth.users set email = 'nieuw19@test.nl' where id = test.id('D19');
+create temp table n232 as select copy_ready_as(test.id('D18')) after_ready, expired_copies() expired,
+  request_account_deletion_as(test.id('D18')) again;
+select test.ok('N232 een nieuw adres bij Supabase komt niet meer in een verwijderd profiel, en daarna geen kopie en geen nieuw verzoek',
+  (select email = test.id('D18')::text || '@verwijderd.invalid' from profiles where id = test.id('D18'))
+  and (select email = 'nieuw19@test.nl' from profiles where id = test.id('D19'))
+  and (select ready = jsonb_build_object('email', 'd18@test.nl', 'name', 'Daan Achttien') from n226pre)
+  and (select after_ready is null and again = '{"code": "conflict"}'::jsonb from n232)
+  and not exists (select 1 from notifications where profile_id = test.id('D18')));
+select test.ok('N233 alleen kopieen ouder dan zeven dagen gaan weg, geen export van een dossier',
+  (select test.id('D18')::text || '/copy/oud.pdf' = any(expired)
+          and not test.id('D18')::text || '/copy/nieuw.pdf' = any(expired)
+          and not exists (select 1 from unnest(expired) e where e not like '%/copy/%') from n232));
+set role authenticated;
+select test.as('Z2');
+create temp table n234 as select
+  test.throws($$select deletion_blockers_for(test.id('Z2'))$$) blockers_for,
+  test.throws($$select request_account_deletion_as(test.id('Z2'))$$) request_as,
+  test.throws($$select claim_account_deletions()$$) claim,
+  test.throws($$select delete_account_data(test.id('Z2'))$$) delete_data,
+  test.throws($$select expired_copies()$$) expired,
+  test.throws($$select my_data_as(test.id('Z2'))$$) my_data,
+  test.throws($$select copy_ready_as(test.id('Z2'))$$) ready,
+  test.throws($$select finish_account_deletion(test.id('Z2'))$$) finish,
+  deletion_blockers() blockers;
+reset role;
+select test.ok('N234 verwijderen, de kopie en de nachtelijke run zijn alleen voor de functies met de service role',
+  (select blockers_for and request_as and claim and delete_data and expired and my_data and ready and finish from n234)
+  and (select deletion_requested_at is null and deleted_at is null from profiles where id = test.id('Z2'))
+  and (select bool_and(has_function_privilege('service_role', f, 'execute'))
+         from unnest(array['deletion_blockers_for(uuid)', 'request_account_deletion_as(uuid)', 'claim_account_deletions()',
+                           'expired_copies()', 'my_data_as(uuid)', 'copy_ready_as(uuid)', 'finish_account_deletion(uuid)']) f)
+  and not has_function_privilege('service_role', 'delete_account_data(uuid)', 'execute')
+  and (select bool_and(has_function_privilege('authenticated', f, 'execute') and not has_function_privilege('anon', f, 'execute'))
+         from unnest(array['privacy_overview(uuid)', 'deletion_blockers()', 'cancel_account_deletion()']) f));
+
+-- The next nights. Within the hour of night 1 nothing, and finish cannot come before the login is closed. With
+-- the access token he still has he writes something; the next night removes it again. Finish comes only an hour
+-- after the login was closed, and every row has the old address for the last mail.
+create temp table n235 as select
+  (select deletion_mail_to from profiles where id = test.id('D18')) waiting_mail,
+  claim_account_deletions() too_soon,
+  finish_account_deletion(test.id('D18')) finish_early,
+  account_login_closed(test.id('Z2')) not_deleted;
+insert into profile_certificates (id, profile_id, type_key, certificate_number, valid_until, file_path) values
+  (test.put('pcD18b', gen_random_uuid()), test.id('D18'), 'vca_basic', 'VCA-218B', current_date + 100, test.id('D18')::text || '/vca2.pdf');
+update profiles set phone = '06-NA-D18' where id = test.id('D18');
+update profiles set deleted_at = now() - interval '25 hours' where id = test.id('D18');
+alter table n235 add column night2 jsonb, add column certs2 bigint, add column phone2 text, add column closed boolean,
+  add column soon jsonb, add column night3 jsonb, add column certs3 bigint, add column phone3 text,
+  add column closed_at timestamptz, add column closed_again boolean, add column finished boolean, add column after jsonb;
+-- Night 2: the login could not be closed (the soft delete failed), so close again.
+update n235 set night2 = claim_account_deletions();
+update n235 set certs2 = (select count(*) from profile_certificates where profile_id = test.id('D18')),
+                phone2 = (select phone from profiles where id = test.id('D18'));
+update n235 set closed = account_login_closed(test.id('D18'));
+update n235 set soon = claim_account_deletions();
+-- Within the hour after the login closed he writes once more.
+insert into profile_certificates (profile_id, type_key, certificate_number, valid_until, file_path) values
+  (test.id('D18'), 'vca_basic', 'VCA-218C', current_date + 100, test.id('D18')::text || '/vca3.pdf');
+update profiles set phone = '06-NA2-D18' where id = test.id('D18');
+-- Night 3: the login has been closed for longer than an hour.
+update profiles set deletion_login_closed_at = now() - interval '2 hours' where id = test.id('D18');
+update n235 set night3 = claim_account_deletions();
+update n235 set certs3 = (select count(*) from profile_certificates where profile_id = test.id('D18')),
+                phone3 = (select phone from profiles where id = test.id('D18')),
+                closed_at = (select deletion_login_closed_at from profiles where id = test.id('D18'));
+update n235 set closed_again = account_login_closed(test.id('D18'));
+update n235 set finished = finish_account_deletion(test.id('D18'));
+update n235 set after = claim_account_deletions();
+select test.ok('N235 de volgende nachten: close tot de login een uur dicht is, dan finish; elke rij heeft het oude adres',
+  (select waiting_mail = 'd18@test.nl' and too_soon = '[]'::jsonb and not finish_early and not not_deleted
+          and jsonb_array_length(night2) = 1 and night2 -> 0 ->> 'profileId' = test.id('D18')::text and night2 -> 0 ->> 'stage' = 'close'
+          and night2 -> 0 -> 'soleTraderOrgIds' = jsonb_build_array(test.id('D18org'))
+          and closed and jsonb_array_length(soon) = 1 and soon -> 0 ->> 'stage' = 'close'
+          and jsonb_array_length(night3) = 1 and night3 -> 0 ->> 'stage' = 'finish'
+          and night3 -> 0 -> 'soleTraderOrgIds' = jsonb_build_array(test.id('D18org'))
+          and (select bool_and(x ->> 'email' = 'd18@test.nl' and x ->> 'name' = 'Daan Achttien')
+                 from jsonb_array_elements(night2 || soon || night3) x)
+          and closed_again and finished and after = '[]'::jsonb from n235)
+  and (select claimed -> 0 ->> 'email' = 'd18@test.nl' from n226)
+  and (select deletion_finished_at is not null and deletion_mail_to is null and email = test.id('D18')::text || '@verwijderd.invalid'
+              and deletion_login_closed_at = (select closed_at from n235)
+         from profiles where id = test.id('D18')));
+select test.ok('N236 wat hij na het verwijderen nog schreef, gaat de volgende nacht weg, en het bedrijf hoort het maar een keer',
+  (select certs2 = 0 and phone2 is null and certs3 = 0 and phone3 is null from n235)
+  and not exists (select 1 from audit_log where table_name = 'profile_certificates'
+                     and record_id = test.id('pcD18b') and (before is not null or after is not null))
+  and (select count(*) = (select count(*) from org_members where org_id = test.id('A') and is_active and role in ('owner', 'planner'))
+         from notifications where kind = 'connection_ended' and subject_id = test.id('cD18'))
+  and (select count(*) = 1 from notifications where kind = 'standing_ended' and subject_id = test.id('saD18h'))
+  and (select count(*) = 1 from notifications where kind = 'connection_ended' and subject_id = test.id('cD18h')));
+select test.ok('N237 wat zijn eenmanszaak met anderen had, is beeindigd: relatie, vaste afspraak, voorstel en uitvraag',
+  (select state = 'ended' and ended_by_side = 'hiring_org' and not shares_passport and ended_at is not null
+     from connections where id = test.id('cD18h'))
+  and (select state = 'ended' and ended_by_side = 'hiring_org' from connections where id = test.id('cD18i'))
+  and exists (select 1 from notifications where kind = 'connection_ended' and subject_id = test.id('cD18h')
+                 and profile_id = test.id('Z2') and org_id = test.id('Z2org'))
+  and (select state = 'ended' and ended_reason = 'ended' from standing_agreements where id = test.id('saD18h'))
+  and (select state = 'withdrawn' from terms_proposals where id = test.id('tpD18h'))
+  and exists (select 1 from notifications where kind = 'standing_ended' and subject_id = test.id('saD18h') and profile_id = test.id('Z2'))
+  and (select state = 'closed' and closed_at is not null from inquiries where id = test.id('inqD18h'))
+  and (select outcome = 'not_this_time' and decided_by = test.id('D18') from inquiry_responses where id = test.id('rsD18h'))
+  and exists (select 1 from notifications where kind = 'inquiry_closed' and subject_id = test.id('inqD18h') and profile_id = test.id('Z2'))
+  and (select state = 'sent' from inquiries where id = test.id('inqD18a')));
+select test.ok('N238 van zijn eenmanszaak gaan adres en contact weg; naam, nummers en ondertekenaar blijven',
+  (select address_line is null and postal_code is null and city is null and business_email is null and business_phone is null
+          and name = 'Daan Licht' and legal_name = 'Daan Licht' and trade_name = 'Daan Licht en Geluid'
+          and registration_number = '34567890' and vat_number = 'NL001234567B01' and country_code = 'NL'
+          and signer_name = 'Daan Achttien'
+     from organizations where id = test.id('D18org')));
+-- A company he worked for no longer finds him, reminds him or tells him Dit keer niet.
+select test.as('P');
+create temp table n239 as select hire_candidates(test.id('A'), test.id('pr17'), true) candidates,
+  assign_inquiry_as(test.id('P'), test.id('rsD18a'), 'not_this_time') not_this_time,
+  remind_inquiry_as(test.id('X'), test.id('inqD18x')) reminded;
+alter table n239 add column closed jsonb, add column cancelled jsonb;
+update n239 set closed = close_inquiry_as(test.id('P'), test.id('inqD18a'), 'close');
+update n239 set cancelled = close_inquiry_as(test.id('X'), test.id('inqD18x'), 'cancel');
+select test.as('nobody');
+select test.ok('N239 een bedrijf vindt hem niet meer bij het inhuren, en een uitvraag mailt hem niet en geeft geen melding',
+  (select exists (select 1 from jsonb_array_elements(candidates) c where c ->> 'connection_id' = test.id('cD18')::text) from n239pre)
+  and (select not exists (select 1 from jsonb_array_elements(candidates) c where c ->> 'connection_id' = test.id('cD18')::text)
+          and jsonb_array_length(candidates) > 0
+          and not_this_time ->> 'code' = 'ok' and not_this_time -> 'email' = 'null'::jsonb
+          and reminded ->> 'code' = 'ok' and reminded -> 'recipients' = '[]'::jsonb
+          and position('verwijderd.invalid' in (not_this_time || reminded)::text) = 0
+          and closed ->> 'code' = 'ok' and closed ->> 'state' = 'closed' and closed -> 'recipients' = '[]'::jsonb
+          and cancelled ->> 'code' = 'ok' and cancelled ->> 'state' = 'cancelled' and cancelled -> 'recipients' = '[]'::jsonb
+          and position('d18@' in (closed || cancelled)::text) = 0 and position('verwijderd.invalid' in (closed || cancelled)::text) = 0
+     from n239)
+  and not exists (select 1 from notifications where kind in ('inquiry_closed', 'inquiry_cancelled')
+                     and subject_id in (test.id('inqD18a'), test.id('inqD18x')))
+  and (select outcome = 'not_this_time' from inquiry_responses where id = test.id('rsD18a'))
+  and (select reminded_at is null from inquiry_recipients where id = test.id('rcD18x'))
+  and not exists (select 1 from notifications where profile_id = test.id('D18')));
+
+-- D20 (Daan Twintig) is deleted while things wait for his signature: a standing agreement with A on Wacht op
+-- handtekening (P and he sign), a second one that he signed and P not yet, the confirmation of a finished job,
+-- and a document of the project. He sent an introduction as zzp'er and his eenmanszaak one; there is an
+-- invitation to his address and a link of his that was used, and he reads the newsletter.
+reset role;
+insert into test.ids select k, gen_random_uuid() from unnest(array['D20', 'D20org']) k;
+insert into auth.users (id, email) values (test.id('D20'), 'd20@test.nl');
+insert into profiles (id, first_name, last_name, email) values (test.id('D20'), 'Daan', 'Twintig', 'd20@test.nl');
+insert into organizations (id, kind, name, country_code, registration_kind, registration_number) values
+  (test.id('D20org'), 'sole_trader', 'Daan Twintig Licht', 'NL', 'kvk', '56789012');
+insert into org_members (org_id, profile_id, role) values (test.id('D20org'), test.id('D20'), 'owner');
+insert into connections (id, hiring_org_id, worker_org_id, worker_profile_id, initiated_by_side, state, accepted_at, created_by) values
+  (test.put('cD20', gen_random_uuid()), test.id('A'), test.id('D20org'), test.id('D20'), 'hiring_org', 'active', now() - interval '20 days', test.id('P'));
+insert into connections (id, hiring_org_id, worker_org_id, worker_profile_id, invite_email, invite_name, initiated_by_side, state, created_by) values
+  (test.put('cD20w', gen_random_uuid()), null, test.id('D20org'), test.id('D20'), 'bureau20@test.nl', 'Bureau', 'worker', 'invited', test.id('D20')),
+  (test.put('cD20h', gen_random_uuid()), test.id('D20org'), null, null, 'nieuw20@test.nl', 'Nieuw', 'hiring_org', 'invited', test.id('D20'));
+insert into standing_agreements (id, connection_id, name, terms_set_id, state, effective_from, created_by) values
+  (test.put('saD20', gen_random_uuid()), test.id('cD20'), 'Vast Twintig', test.id('tsA'), 'awaiting_signature', current_date, test.id('P')),
+  (test.put('saD20g', gen_random_uuid()), test.id('cD20'), 'Vast Twintig getekend', test.id('tsA'), 'awaiting_signature', current_date, test.id('P'));
+insert into bookings (id, project_id, hiring_org_id, worker_profile_id, worker_org_id, connection_id, starts_on, ends_on,
+                      terms_set_id, state, invited_at, responded_at) values
+  (test.put('bD20', gen_random_uuid()), test.id('pr17a'), test.id('A'), test.id('D20'), test.id('D20org'), test.id('cD20'),
+   current_date - 10, current_date - 9, test.id('tsA'), 'accepted', now() - interval '15 days', now() - interval '14 days');
+insert into documents (id, standing_agreement_id, booking_id, org_id, kind, title, file_path, file_hash, agreement_state, uploaded_by) values
+  (test.put('docD20', gen_random_uuid()), test.id('saD20'), null, test.id('A'), 'standing_agreement', 'Vast Twintig', 'a/d20.pdf', 'h20', 'awaiting_signature', test.id('P')),
+  (test.put('docD20g', gen_random_uuid()), test.id('saD20g'), null, test.id('A'), 'standing_agreement', 'Vast Twintig getekend', 'a/d20g.pdf', 'h20g', 'awaiting_signature', test.id('P')),
+  (test.put('docD20c', gen_random_uuid()), null, test.id('bD20'), test.id('A'), 'agreement', 'Bevestiging Twintig', 'a/d20c.pdf', 'h20c', 'awaiting_signature', test.id('P'));
+insert into signature_requests (id, document_id, signer_profile_id, signer_email, signer_name, expires_at, sent_at) values
+  (test.put('srD20p', gen_random_uuid()), test.id('docD20'), test.id('P'), 'P@test.nl', 'P Test', now() + interval '7 days', now() - interval '2 days'),
+  (test.put('srD20', gen_random_uuid()), test.id('docD20'), test.id('D20'), 'd20@test.nl', 'Daan Twintig', now() + interval '7 days', now() - interval '2 days'),
+  (test.put('srD20gp', gen_random_uuid()), test.id('docD20g'), test.id('P'), 'P@test.nl', 'P Test', now() + interval '7 days', now() - interval '2 days'),
+  (test.put('srD20g', gen_random_uuid()), test.id('docD20g'), test.id('D20'), 'd20@test.nl', 'Daan Twintig', now() + interval '7 days', now() - interval '2 days'),
+  (test.put('srD20c', gen_random_uuid()), test.id('docD20c'), test.id('D20'), 'D20@Test.nl', 'Daan Twintig', now() + interval '7 days', now() - interval '2 days');
+-- A document of the project that everyone on it signs: Z1 signed, he not yet.
+insert into documents (id, project_id, org_id, kind, title, file_path, file_hash, state, requires_all_signatures, uploaded_by) values
+  (test.put('docD20p', gen_random_uuid()), test.id('pr17a'), test.id('A'), 'safety', 'Huisregels Voorbij', 'a/d20p.pdf', 'h20p',
+   'awaiting_signature', true, test.id('P'));
+insert into signature_requests (id, document_id, signer_profile_id, signer_email, signer_name, expires_at, sent_at) values
+  (test.put('srD20pz', gen_random_uuid()), test.id('docD20p'), test.id('Z1'), 'Z1@test.nl', 'Z1 Test', now() + interval '7 days', now()),
+  (test.put('srD20pd', gen_random_uuid()), test.id('docD20p'), test.id('D20'), 'd20@test.nl', 'Daan Twintig', now() + interval '7 days', now());
+insert into signatures (signature_request_id, document_hash, signer_name, signer_email, email_verified_at, ip_address, evidence) values
+  (test.id('srD20g'), 'h20g', 'Daan Twintig', 'd20@test.nl', now(), '10.0.0.20', '{"method": "email_link"}'),
+  (test.id('srD20pz'), 'h20p', 'Z1 Test', 'Z1@test.nl', now(), '10.0.0.21', '{"method": "session"}');
+insert into access_tokens (purpose, token_hash, subject_id, org_id, email, payload, expires_at, used_at, created_by) values
+  ('signature', 'tokD20sig', test.id('srD20'), test.id('A'), 'd20@test.nl', null, now() + interval '7 days', null, test.id('P')),
+  ('signature', 'tokD20conf', test.id('srD20c'), test.id('A'), 'd20@test.nl', null, now() + interval '7 days', null, test.id('P')),
+  ('signature', 'tokD20used', test.id('srD20g'), test.id('A'), 'D20@test.nl', null, now() + interval '7 days', now(), test.id('P')),
+  ('intro_invite', 'tokD20w', test.id('cD20w'), test.id('D20org'), 'bureau20@test.nl', '{"side": "worker"}', now() + interval '7 days', null, test.id('D20')),
+  ('intro_invite', 'tokD20h', test.id('cD20h'), test.id('D20org'), 'nieuw20@test.nl', '{"side": "hiring_org"}', now() + interval '7 days', null, test.id('D20')),
+  ('org_invite', 'tokD20org', null, test.id('A'), 'd20@test.nl', '{"role": "planner"}', now() + interval '7 days', null, test.id('P')),
+  ('newsletter_unsubscribe', 'tokD20news', null, null, 'd20@test.nl', null, null, null, null);
+create temp table n240pre as select
+  (intro_view('tokD20w') ->> 'code') worker_intro, (intro_view('tokD20h') ->> 'code') org_intro,
+  (select count(*) from access_tokens where lower(email) = 'd20@test.nl') tokens,
+  (select count(*) from signatures s join signature_requests r on r.id = s.signature_request_id where r.document_id = test.id('docD20g')) signatures;
+-- Linked to him: a link for his finished job, and the address A used for his relation and his job. Only to his
+-- address, never linked to him: Xorg introduces itself to that address, and A has a job for that address that
+-- nobody took (with the invitation to join A, tokD20org).
+update connections set invite_email = 'd20@test.nl' where id = test.id('cD20');
+update bookings set invite_email = 'D20@test.nl' where id = test.id('bD20');
+insert into connections (id, hiring_org_id, invite_email, invite_name, initiated_by_side, state, created_by) values
+  (test.put('cD20x', gen_random_uuid()), test.id('Xorg'), 'd20@test.nl', 'Daan', 'hiring_org', 'invited', test.id('X'));
+insert into bookings (id, project_id, hiring_org_id, worker_profile_id, worker_org_id, invite_email, invite_name, starts_on, ends_on,
+                      terms_set_id, state, invited_at) values
+  (test.put('bD20n', gen_random_uuid()), test.id('pr17'), test.id('A'), null, null, 'd20@test.nl', 'Daan', current_date + 3, current_date + 4,
+   test.id('tsA'), 'sent', now());
+insert into access_tokens (purpose, token_hash, subject_id, org_id, email, payload, expires_at, used_at, created_by) values
+  ('booking_invite', 'tokD20bk', test.id('bD20'), test.id('A'), 'd20@test.nl', null, now() + interval '7 days', null, test.id('P')),
+  ('booking_invite', 'tokD20job', test.id('bD20n'), test.id('A'), 'd20@test.nl', null, now() + interval '7 days', null, test.id('P')),
+  ('intro_invite', 'tokD20xi', test.id('cD20x'), test.id('Xorg'), 'd20@test.nl', '{"side": "hiring_org"}', now() + interval '7 days', null, test.id('X'));
+select request_account_deletion_as(test.id('D20'));
+update profiles set deletion_due_at = now() - interval '1 minute' where id = test.id('D20');
+create temp table n240 as select claim_account_deletions() claimed;
+select test.as('P');
+alter table n240 add column remind jsonb, add column remind_conf jsonb, add column p_signs jsonb, add column p_signs_g jsonb,
+  add column via_link jsonb;
+update n240 set remind = remind_signature_as(test.id('P'), test.id('srD20'), 'tokD20remind'),
+                remind_conf = remind_signature_as(test.id('P'), test.id('srD20c'), 'tokD20remind2');
+update n240 set p_signs = submit_signature_as(test.id('P'), null, test.id('srD20p'), 'P Test', 'h20', '10.0.0.1', 'proef');
+update n240 set p_signs_g = submit_signature_as(test.id('P'), null, test.id('srD20gp'), 'P Test', 'h20g', '10.0.0.1', 'proef');
+update n240 set via_link = submit_signature_as(null, 'tokD20sig', null, 'Daan Twintig', 'h20', '10.0.0.20', 'proef');
+select test.as('nobody');
+select test.ok('N240 wat op zijn handtekening wacht, is ingetrokken, met elke link; van een document van het project vervalt alleen zijn verzoek',
+  (select worker_intro = 'ok' and org_intro = 'ok' and tokens = 5 and signatures = 1 from n240pre)
+  and (select exists (select 1 from jsonb_array_elements(claimed) c where c ->> 'profileId' = test.id('D20')::text and c ->> 'email' = 'd20@test.nl') from n240)
+  and (select bool_and(agreement_state = 'withdrawn' and withdrawn_at is not null) from documents where id in (test.id('docD20'), test.id('docD20c')))
+  and (select bool_and(withdrawn_at is not null) from signature_requests where id in (test.id('srD20'), test.id('srD20p'), test.id('srD20c')))
+  and (select withdrawn_at is null from signature_requests where id = test.id('srD20g'))
+  and (select withdrawn_at is not null from signature_requests where id = test.id('srD20pd'))
+  and (select state = 'signed' and withdrawn_at is null from documents where id = test.id('docD20p'))
+  and (select bool_and(revoked_at is not null) from access_tokens where token_hash in ('tokD20sig', 'tokD20conf'))
+  and (select signing_status(sr, d) = 'withdrawn' from signature_requests sr join documents d on d.id = sr.document_id where sr.id = test.id('srD20'))
+  and (select remind ->> 'code' = 'conflict' and remind_conf ->> 'code' = 'conflict' and not remind ? 'email' and not remind_conf ? 'email'
+              and via_link ->> 'code' = 'token_revoked' from n240)
+  and not exists (select 1 from access_tokens where token_hash in ('tokD20remind', 'tokD20remind2')));
+select test.ok('N241 een beeindigde vaste afspraak blijft beeindigd, ook als de ander nog tekent',
+  (select p_signs ->> 'code' = 'token_revoked' and p_signs_g ->> 'code' = 'ok' and (p_signs_g ->> 'complete')::boolean from n240)
+  and (select state = 'ended' and ended_at is not null and signed_at is null from standing_agreements where id = test.id('saD20'))
+  and (select state = 'ended' and signed_at is null from standing_agreements where id = test.id('saD20g'))
+  and (select agreement_state = 'signed' from documents where id = test.id('docD20g'))
+  and (select count(*) = 0 from signatures where signature_request_id = test.id('srD20p'))
+  and not exists (select 1 from signatures where signature_request_id = test.id('srD20'))
+  and (select not (p_signs_g -> 'emails') ? 'd20@test.nl' and p_signs_g -> 'emails' = '["P@test.nl"]'::jsonb from n240)
+  and not exists (select 1 from notifications where profile_id = test.id('D20') and kind = 'document_signed'));
+select test.ok('N242 de introducties die eindigden, gaan niet meer open: die van hem en die van zijn eenmanszaak',
+  (select bool_and(state = 'ended') from connections where id in (test.id('cD20w'), test.id('cD20h')))
+  and (intro_view('tokD20w') ->> 'code') is distinct from 'ok' and (intro_view('tokD20h') ->> 'code') is distinct from 'ok'
+  and (select bool_and(revoked_at is not null) from access_tokens where token_hash in ('tokD20w', 'tokD20h')));
+select test.ok('N243 geen link en geen open verzoek houdt zijn echte adres; een handtekening wel, en de nieuwsbrief blijft',
+  (select count(*) = 0 from access_tokens where lower(email) = 'd20@test.nl' and purpose not like 'newsletter%'
+                                              and token_hash not in ('tokD20org', 'tokD20job', 'tokD20xi'))
+  and (select bool_and(email = test.id('D20')::text || '@verwijderd.invalid')
+         from access_tokens where token_hash in ('tokD20sig', 'tokD20conf', 'tokD20used', 'tokD20bk'))
+  and (select revoked_at is not null and used_at is null from access_tokens where token_hash = 'tokD20bk')
+  and (select revoked_at is null and used_at is not null from access_tokens where token_hash = 'tokD20used')
+  and (select email = 'd20@test.nl' and revoked_at is null from access_tokens where token_hash = 'tokD20news')
+  and not exists (select 1 from signature_requests x where lower(x.signer_email) = 'd20@test.nl'
+                     and not exists (select 1 from signatures y where y.signature_request_id = x.id))
+  and (select bool_and(signer_email = test.id('D20')::text || '@verwijderd.invalid') from signature_requests where id in (test.id('srD20'), test.id('srD20c')))
+  and (select signer_email = 'd20@test.nl' from signature_requests where id = test.id('srD20g'))
+  and (select signer_email = 'd20@test.nl' from signatures where signature_request_id = test.id('srD20g'))
+  and (select signer_email = 'P@test.nl' from signature_requests where id = test.id('srD20p')));
+
+select test.ok('N244 een uitnodiging aan zijn adres die nooit aan hem hing, blijft werken; wat aan hem hing, verliest het adres',
+  (intro_view('tokD20xi') ->> 'code') = 'ok'
+  and (select state = 'invited' and invite_email = 'd20@test.nl' from connections where id = test.id('cD20x'))
+  and (select email = 'd20@test.nl' and revoked_at is null and used_at is null from access_tokens where token_hash = 'tokD20xi')
+  and (select email = 'd20@test.nl' and revoked_at is null from access_tokens where token_hash = 'tokD20job')
+  and (select invite_email = 'd20@test.nl' and state = 'sent' from bookings where id = test.id('bD20n'))
+  and (select email = 'd20@test.nl' and revoked_at is null from access_tokens where token_hash = 'tokD20org')
+  and (select email = test.id('D20')::text || '@verwijderd.invalid' and revoked_at is not null
+         from access_tokens where token_hash = 'tokD20bk')
+  and (select invite_email = test.id('D20')::text || '@verwijderd.invalid' from connections where id = test.id('cD20'))
+  and (select invite_email = test.id('D20')::text || '@verwijderd.invalid' from bookings where id = test.id('bD20'))
+  and (select invite_email = 'bureau20@test.nl' from connections where id = test.id('cD20w')));
+
+-- Night 2 for D20. Since night 1 his old address is someone else's: a company asks that person, who has no account
+-- yet, to sign. That link and that request are not his and stay.
+update profiles set deleted_at = now() - interval '25 hours' where id = test.id('D20');
+insert into documents (id, project_id, org_id, kind, title, file_path, file_hash, state, uploaded_by) values
+  (test.put('docD20new', gen_random_uuid()), test.id('pr17'), test.id('A'), 'other', 'Voor het nieuwe adres', 'a/d20new.pdf', 'h20new',
+   'awaiting_signature', test.id('P'));
+insert into signature_requests (id, document_id, signer_profile_id, signer_email, signer_name, expires_at, sent_at) values
+  (test.put('srD20new', gen_random_uuid()), test.id('docD20new'), null, 'd20@test.nl', 'Nieuwe Daan', now() + interval '7 days', now());
+insert into access_tokens (purpose, token_hash, subject_id, org_id, email, expires_at, created_by) values
+  ('signature', 'tokD20new', test.id('srD20new'), test.id('A'), 'd20@test.nl', now() + interval '7 days', test.id('P'));
+create temp table n245 as select claim_account_deletions() claimed;
+select test.ok('N245 een link en een verzoek aan hetzelfde adres, van na de eerste nacht, blijven ook na de tweede nacht',
+  (select exists (select 1 from jsonb_array_elements(claimed) c
+                   where c ->> 'profileId' = test.id('D20')::text and c ->> 'stage' = 'close' and c ->> 'email' = 'd20@test.nl') from n245)
+  and (select email = 'd20@test.nl' and revoked_at is null and used_at is null from access_tokens where token_hash = 'tokD20new')
+  and (select signer_email = 'd20@test.nl' and withdrawn_at is null from signature_requests where id = test.id('srD20new'))
+  and (select email = 'd20@test.nl' and revoked_at is null from access_tokens where token_hash = 'tokD20xi'));
+
+-- D21 (Daan Eenentwintig) is the only one in his company D21co, without a right: it hires Z2, has an introduction
+-- out and an invitation to join.
+insert into test.ids select k, gen_random_uuid() from unnest(array['D21', 'D21co']) k;
+insert into auth.users (id, email) values (test.id('D21'), 'd21@test.nl');
+insert into profiles (id, first_name, last_name, email) values (test.id('D21'), 'Daan', 'Eenentwintig', 'd21@test.nl');
+insert into organizations (id, kind, name, country_code, registration_kind, registration_number, business_email, city) values
+  (test.id('D21co'), 'company', 'Daan Events BV', 'NL', 'kvk', '67890123', 'info@daanevents.nl', 'Utrecht');
+insert into org_members (org_id, profile_id, role) values (test.id('D21co'), test.id('D21'), 'owner');
+insert into connections (id, hiring_org_id, worker_org_id, worker_profile_id, initiated_by_side, state, accepted_at, shares_passport, created_by) values
+  (test.put('cD21', gen_random_uuid()), test.id('D21co'), test.id('Z2org'), test.id('Z2'), 'hiring_org', 'active', now() - interval '5 days', true, test.id('D21'));
+insert into connections (id, hiring_org_id, invite_email, invite_name, initiated_by_side, state, created_by) values
+  (test.put('cD21i', gen_random_uuid()), test.id('D21co'), 'nieuw21@test.nl', 'Nieuw', 'hiring_org', 'invited', test.id('D21'));
+insert into access_tokens (purpose, token_hash, subject_id, org_id, email, payload, expires_at, created_by) values
+  ('intro_invite', 'tokD21i', test.id('cD21i'), test.id('D21co'), 'nieuw21@test.nl', '{"side": "hiring_org"}', now() + interval '7 days', test.id('D21')),
+  ('org_invite', 'tokD21org', null, test.id('D21co'), 'collega21@test.nl', '{"role": "planner"}', now() + interval '7 days', test.id('D21'));
+create temp table n246 as select request_account_deletion_as(test.id('D21')) asked,
+  (intro_view('tokD21i') ->> 'code') intro_before;
+update profiles set deletion_due_at = now() - interval '1 minute' where id = test.id('D21');
+alter table n246 add column claimed jsonb;
+update n246 set claimed = claim_account_deletions();
+select test.ok('N246 een bedrijf dat zonder hem niemand meer heeft: uitnodigingen ingetrokken, relaties beeindigd, en de zzp''er hoort het',
+  (select asked ->> 'code' = 'ok' and intro_before = 'ok'
+          and exists (select 1 from jsonb_array_elements(claimed) c
+                       where c ->> 'profileId' = test.id('D21')::text and c -> 'soleTraderOrgIds' = '[]'::jsonb) from n246)
+  and (select revoked_at is not null and used_at is null and email = 'collega21@test.nl' from access_tokens where token_hash = 'tokD21org')
+  and (select revoked_at is not null from access_tokens where token_hash = 'tokD21i')
+  and (intro_view('tokD21i') ->> 'code') is distinct from 'ok'
+  and (select state = 'ended' and ended_by_side = 'hiring_org' and not shares_passport from connections where id = test.id('cD21'))
+  and (select state = 'ended' and ended_by_side = 'hiring_org' from connections where id = test.id('cD21i'))
+  and (select count(*) = 1 from notifications where kind = 'connection_ended' and subject_id = test.id('cD21')
+                                                and profile_id = test.id('Z2') and org_id = test.id('Z2org'))
+  and (select business_email = 'info@daanevents.nl' and city = 'Utrecht' from organizations where id = test.id('D21co'))
+  and (select bool_and(not is_active) from org_members where profile_id = test.id('D21')));
+
+-- After the deletions A adds a document that everyone on Voorbij signs: Z1 is on it, D18 and D20 were.
+create temp table n247 as select add_project_document_as(test.id('P'), test.id('pr17a'), 'Nieuwe huisregels',
+  test.id('A')::text || '/nieuw.pdf', repeat('a', 64), true) added;
+alter table n247 add column signed jsonb;
+update n247 set signed = submit_signature_as(test.id('Z1'), null,
+  (select (added -> 'requests' -> 0 ->> 'requestId')::uuid from n247), 'Z1 Test', repeat('a', 64), '10.0.0.1', 'proef');
+select test.ok('N247 een document dat iedereen tekent, na het verwijderen toegevoegd, vraagt hem niets en wordt getekend',
+  (select added ->> 'code' = 'ok' and jsonb_array_length(added -> 'requests') = 1
+          and position('verwijderd.invalid' in added::text) = 0
+          and signed ->> 'code' = 'ok' and (signed ->> 'complete')::boolean from n247)
+  and (select count(*) = 1 and bool_and(signer_profile_id = test.id('Z1'))
+         from signature_requests where document_id = (select (added ->> 'documentId')::uuid from n247))
+  and (select state = 'signed' from documents where id = (select (added ->> 'documentId')::uuid from n247))
+  and not exists (select 1 from notifications where profile_id in (test.id('D18'), test.id('D20')) and kind = 'signature_requested'));
+
+-- After his deletion A locks the dossier of his finished job: the confirmation has only the signature of P.
+insert into dossiers (id, booking_id, state, checklist_version_id)
+  values (test.put('dD20', gen_random_uuid()), test.id('bD20'), 'draft', (select id from checklist_versions where is_current));
+update dossiers set state = 'locked', outcome = 'independent', answers_confirmed_by = test.id('P'), answers_confirmed_at = now(),
+                    locked_at = now(), locked_by = test.id('P'), snapshot = '{}', snapshot_hash = md5('dD20')
+ where id = test.id('dD20');
+create temp table n248 as select attach_confirmation_as(test.id('P'), test.id('dD20'), test.id('A')::text || '/bevestiging20.pdf',
+  repeat('b', 64), 'tokD20lock', '10.0.0.1', 'proef', 'Bevestiging') attached;
+select test.ok('N248 een bevestiging na het verwijderen is getekend met de handtekening van het bedrijf, zonder verzoek aan hem',
+  (select attached ->> 'code' = 'ok' and attached -> 'requestId' = 'null'::jsonb and attached -> 'workerEmail' = 'null'::jsonb
+     from n248)
+  and (select agreement_state = 'signed' and withdrawn_at is null from documents
+        where id = (select (attached ->> 'documentId')::uuid from n248))
+  and (select count(*) = 1 and bool_and(sr.signer_profile_id = test.id('P'))
+              and bool_and(exists (select 1 from signatures y where y.signature_request_id = sr.id))
+         from signature_requests sr where sr.document_id = (select (attached ->> 'documentId')::uuid from n248))
+  and not exists (select 1 from access_tokens where token_hash = 'tokD20lock'));
+
+-- D18 is finished. A reminder of his past job still reaches him; the next night removes it, not that of Z2.
+insert into notifications (profile_id, org_id, kind, subject_table, subject_id) values
+  (test.id('D18'), test.id('D18org'), 'job_reminder', 'bookings', test.id('bD18')),
+  (test.id('Z2'), test.id('Z2org'), 'job_reminder', 'bookings', test.id('b17l'));
+create temp table n249 as select
+  (select count(*) from notifications where profile_id = test.id('D18')) before_claim, claim_account_deletions() claimed;
+select test.ok('N249 een melding die een afgeronde verwijderde nog bereikt, gaat de volgende nacht weg',
+  (select before_claim = 1 and not exists (select 1 from jsonb_array_elements(claimed) c where c ->> 'profileId' = test.id('D18')::text)
+     from n249)
+  and not exists (select 1 from notifications where profile_id = test.id('D18'))
+  and exists (select 1 from notifications where profile_id = test.id('Z2') and kind = 'job_reminder' and subject_id = test.id('b17l')));
+
+-- The audit of his relation and his job keeps the event, not his real address.
+select test.ok('N250 het logboek van zijn relatie en zijn klus houdt de gebeurtenis, niet zijn echte adres',
+  (select count(*) > 0 from audit_log where table_name in ('connections', 'bookings') and record_id in (test.id('cD20'), test.id('bD20')))
+  and not exists (select 1 from audit_log where table_name in ('connections', 'bookings')
+                    and record_id in (test.id('cD20'), test.id('bD20'))
+                    and position('d20@test.nl' in coalesce(before::text, '') || coalesce(after::text, '')) > 0));
+
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

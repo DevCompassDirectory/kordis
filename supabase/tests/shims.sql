@@ -31,6 +31,8 @@ grant usage on schema auth to anon, authenticated, service_role;
 
 create schema storage;
 create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text);
+-- When a file was made, as Supabase has it (for the copies of 0059).
+alter table storage.objects add column created_at timestamptz default now();
 create or replace function storage.foldername(name text) returns text[] language sql immutable as $$
   select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1]
 $$;

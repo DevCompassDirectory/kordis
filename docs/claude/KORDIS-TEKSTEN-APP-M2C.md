@@ -303,7 +303,7 @@ De regels zelf, met hun bron, staan in de database en komen uit DOSSIER hoofdstu
 | `privacy.have.jobs` | Je klussen, afspraken, dossiers en getekende documenten |
 | `privacy.have.more` | Lees de privacyverklaring |
 | `privacy.sees.title` | Wie wat van je ziet |
-| `privacy.sees.link` | Wijzig dit in je paspoort |
+| `privacy.sees.link` | Wijzig dit bij de opdrachtgever |
 | `privacy.copy.title` | Een kopie van je gegevens |
 | `privacy.copy.body` | Je krijgt een bestand met je eigen gegevens, om te lezen en om mee te nemen. Er staat niets van anderen in. |
 | `privacy.copy.request` | Vraag een kopie |
@@ -332,13 +332,59 @@ De regels zelf, met hun bron, staan in de database en komen uit DOSSIER hoofdstu
 | `privacy.delete.stay` | Vastgelegde dossiers en getekende documenten waarin je voorkomt, blijven bij de andere partij. Die moet ze kunnen laten zien. Je naam blijft daarin staan. |
 | `privacy.delete.why` | Een getekend dossier is van twee partijen. Daarom kan niet alles weg. |
 | `privacy.delete.blocked.title` | Verwijderen kan nog niet |
-| `privacy.delete.blocked.jobs` | Je hebt {count} klussen die nog lopen. Rond ze af of trek je terug. |
+| `privacy.delete.blocked.jobs_one` | Je hebt een klus die nog loopt. Rond hem af of trek je terug. |
+| `privacy.delete.blocked.jobs_other` | Je hebt {count} klussen die nog lopen. Rond ze af of trek je terug. |
 | `privacy.delete.blocked.owner` | Je bent de enige eigenaar van {orgName}. Draag het eigenaarschap over of zeg op. |
 | `privacy.delete.password` | Je wachtwoord |
 | `privacy.delete.submit` | Verwijderen aanvragen |
 | `privacy.delete.requested` | Je account wordt verwijderd op {date}. Tot die dag kun je het terugdraaien. |
 | `privacy.delete.cancel` | Toch niet |
 | `privacy.delete.cancelled` | Je account wordt niet verwijderd. |
+
+### Bij het bouwen erbij (2.18)
+
+| Sleutel | Tekst |
+|---|---|
+| `privacy.sees.body` | Deze opdrachtgevers zien je paspoort, ook als je geen klus voor ze hebt. |
+| `privacy.sees.empty` | Je deelt je paspoort met niemand. Een opdrachtgever ziet het alleen tijdens een klus. |
+| `privacy.copy.gone` | Deze kopie is er niet meer. Vraag een nieuwe. |
+| `privacy.accepted.empty` | Hier staat nog niets. |
+| `privacy.accepted.doc.terms` | Voorwaarden |
+| `privacy.accepted.doc.privacy` | Privacyverklaring |
+| `privacy.accepted.doc.dpa` | Verwerkersovereenkomst |
+| `privacy.accepted.doc.pilot` | Pilotafspraak |
+| `privacy.support.inactive` | Kordis kijkt nu niet mee. |
+| `privacy.support.personal` | Dit geldt voor je eigen gegevens. |
+| `privacy.delete.first.jobs` | Klussen die nog lopen, rond je eerst af of je trekt je terug. |
+| `privacy.delete.first.owner` | Ben je de enige eigenaar van een onderneming, dan draag je die eerst over of zeg je op. |
+| `privacy.delete.confirm` | Ik heb gelezen wat er weggaat en wat blijft. |
+| `privacy.delete.blocked.hiring_one` | Er loopt nog een klus bij een onderneming waarvan je eigenaar bent. Rond hem af of annuleer hem. |
+| `privacy.delete.blocked.hiring_other` | Er lopen nog {count} klussen bij een onderneming waarvan je eigenaar bent. Rond ze af of annuleer ze. |
+| `privacy.support.what.dossiers` | een dossier |
+| `privacy.support.what.bookings` | een klus |
+| `privacy.support.what.documents` | een document |
+| `privacy.support.what.profiles` | je account |
+| `privacy.support.what.organizations` | je onderneming |
+| `privacy.support.what.other` | je gegevens |
+| `privacy.delete.waiting` | Er is een klus bijgekomen. Je account wordt verwijderd als die klus voorbij is. |
+| `privacy.delete.gone.business` | Heb je een eenmanszaak in Kordis, dan gaan het adres, het telefoonnummer en het e-mailadres ervan weg. De naam, het KvK-nummer en het btw-nummer blijven, omdat dossiers en documenten ernaar verwijzen. |
+| `privacy.copy.pdf.title` | Een kopie van je gegevens |
+| `privacy.copy.pdf.made` | Gemaakt op {date} voor {name} |
+| `privacy.copy.pdf.data` | Dezelfde gegevens staan ook als bestand in deze pdf: gegevens.json. Daarmee kun je ze meenemen naar een andere dienst. |
+| `privacy.copy.pdf.more` | Waarom we je gegevens hebben, hoe lang we ze bewaren en wat je rechten zijn, staat in de privacyverklaring van Kordis. |
+| `privacy.copy.pdf.none` | Niets |
+| `privacy.copy.pdf.account` | Je account |
+| `privacy.copy.pdf.orgs` | Je ondernemingen |
+| `privacy.copy.pdf.certificates` | Je certificaten |
+| `privacy.copy.pdf.insurances` | Je verzekeringen |
+| `privacy.copy.pdf.intake` | Je intake |
+| `privacy.copy.pdf.terms` | Je voorwaarden |
+| `privacy.copy.pdf.availability` | Je beschikbaarheid |
+| `privacy.copy.pdf.connections` | Je opdrachtgevers |
+| `privacy.copy.pdf.jobs` | Je klussen |
+| `privacy.copy.pdf.legal` | Waar je mee akkoord ging |
+| `privacy.copy.pdf.support` | Meekijken door Kordis |
+| `privacy.copy.pdf.files` | Bestanden van certificaten en verzekeringen staan niet in de kopie. Je haalt ze op in je paspoort. |
 
 ---
 

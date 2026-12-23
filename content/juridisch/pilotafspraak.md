@@ -1,7 +1,7 @@
 ---
 title: De pilotafspraak
-version: pilot 0.1
-effectiveFrom: 2026-12-20
+version: pilot 0.2
+effectiveFrom: 2026-12-23
 ---
 
 Je doet mee aan de besloten pilot van {{handelsnaam}}.
@@ -16,7 +16,7 @@ Je doet mee aan de besloten pilot van {{handelsnaam}}.
 
 - Je gebruikt {{handelsnaam}} voor echte klussen.
 - Je vertelt ons wat werkt en wat niet. Af en toe vragen we je om een kort gesprek.
-- Je feedback gaat over het gebruik. De inhoud van je dossiers zien wij niet, tenzij je daar toestemming voor geeft.
+- Je feedback gaat over het gebruik. De inhoud van je dossiers zien wij niet, tenzij je daar toestemming voor geeft. Die toestemming geef je per keer, voor hooguit een week, in je instellingen. Wat we in die tijd openen, zie je daar ook.
 
 ## Wat je moet weten
 

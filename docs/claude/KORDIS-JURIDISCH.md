@@ -364,6 +364,7 @@ Bij V.16 (20-12) staan de teksten in `content/juridisch/`. Die bestanden gelden;
 6. De aansprakelijkheid is het uitgangspunt uit hoofdstuk 3. Recht en rechter, en de termijn van dossiers na het einde van een account, zeggen dat een jurist ze vastlegt voordat er betaald wordt.
 7. De dagelijkse reservekopie staat er niet meer in, tot nagekeken is wat het abonnement bij Supabase doet.
 8. Beveiliging heet in de teksten nu bescherming, omdat veilig niet in een zichtbare tekst mag.
+9. Bij 2.18 (23-12) werd de privacyverklaring pilot 0.8: de bedenktijd van veertien dagen bij verwijderen, de kopie van je gegevens zeven dagen, en wat er na verwijderen blijft (ARCHITECTUUR 3.80). De pilotafspraak werd pilot 0.2: toestemming om mee te kijken per keer, voor hooguit een week.
 
 **Voor jullie**
 

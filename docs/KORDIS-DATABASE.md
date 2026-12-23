@@ -84,6 +84,8 @@ Er wordt niets hard verwijderd wat onderdeel van een dossier is of was. Drie niv
 | **Archiveren** | `archived_at timestamptz` | Projecten, boekingen, certificaten |
 | **Echt weg** | `DELETE` | Concepten die nooit verstuurd zijn, uitnodigingen |
 
+**Een vastgelegde uitzondering (2.18).** Na het verwijderen van een account (3.2) houdt `audit_log` de gebeurtenis bij zijn certificaten en zijn intake, maar `before` en `after` worden leeg. Alleen `delete_account_data` doet dat, via `claim_account_deletions`. Een latere bescherming op `audit_log` moet die functie doorlaten.
+
 ### 1.5 Triggers, bewust minimaal
 
 Er zijn precies **twee** soorten trigger in dit schema, met twee uitzonderingen voor integriteit (5.3 en 6.4):
@@ -385,6 +387,7 @@ end $$;
 - **Een lege lijst betekent dat verwijderen kan.** `running_job` is een klus die nog loopt of waarop hij nog moet reageren. `open_hiring` is hetzelfde van de kant van wie inhuurt. `company_owner` is een bedrijf waarvan hij eigenaar is en dat nog een recht of collega's heeft: eerst overdragen of opzeggen.
 - **`request-account-deletion` weigert zolang de lijst niet leeg is.**
 - **Wat er na de bedenktijd weg gaat en wat blijft**, staat in `paginas/H07-gegevens-en-privacy.md` en bij `process-account-deletions` (hoofdstuk 12). Wat er met de naam in een dossier gebeurt, is een vraag voor de jurist.
+- **Sinds 2.18 (migratie 0059).** `deletion_blockers_for(persoon)` geeft per ding de code, het aantal en bij een bedrijf de naam; `deletion_blockers()` is daarop gebouwd. `request_account_deletion_as` zet `deletion_due_at` op 00:00 in Nederland, veertien dagen na de Nederlandse vandaag. `claim_account_deletions` neemt elke nacht wie aan de beurt is en niets meer eerst moet: `delete_account_data` haalt weg wat alleen van hem is, beëindigt zijn relaties, vaste afspraken en toestemmingen, maakt zijn lidmaatschappen inactief en houdt het profiel met de naam, met het e-mailadres `{id}@verwijderd.invalid`. Dan staat `deleted_at` (stap `close`): de functie haalt de bestanden weg, sluit het account bij GoTrue en zegt het met `account_login_closed` (`deletion_login_closed_at`). Een nacht later, als een toegangstoken zeker verlopen is, doet `delete_account_data` zijn werk opnieuw voor wat er nog bijkwam, en zegt `finish_account_deletion` dat het af is (stap `finish`, `deletion_finished_at`). Het oude adres blijft tot dan in `deletion_mail_to`, voor de laatste mail. Wat zijn eenmanszaak, of een bedrijf waarin niemand anders meer zit, met anderen had, eindigt ook. `cancel_account_deletion` kan tot `deleted_at`. `sync_profile_email` slaat een verwijderd profiel over. Een verwijderd profiel staat niet meer bij inhuren en krijgt geen verzoek om te tekenen meer (ARCHITECTUUR 3.80).
 
 ### 3.3 Registratie
 
@@ -4224,7 +4227,7 @@ Deze views draaien met de rechten van hun eigenaar en filteren zelf. Dat is bewu
 | `insurances` | nee | Verzekeringspolissen | `{org_id}/{insurance_id}.{ext}` |
 | `documents` | nee | Opdrachtbevestigingen, geüploade pdf's | `{org_id}/{document_id}.{ext}` |
 | `foreign` | nee | Buitenlanddocumenten bij een boeking | `{booking_id}/{item_id}.{ext}` |
-| `exports` | nee | Gegenereerde dossierbundels | `{org_id}/{booking_id}/{timestamp}-{id}.pdf`, en voor alle dossiers van een project `{org_id}/{project_id}/{timestamp}-{id}.pdf`. Een eerdere export in dezelfde map gaat weg zodra zijn link verlopen is |
+| `exports` | nee | Gegenereerde dossierbundels, en de kopie van iemands eigen gegevens | `{org_id}/{booking_id}/{timestamp}-{id}.pdf`, en voor alle dossiers van een project `{org_id}/{project_id}/{timestamp}-{id}.pdf`. Een eerdere export in dezelfde map gaat weg zodra zijn link verlopen is. Een selectie van E7 onder `{org_id}/selection/{profile_id}/` (2.17). De kopie van H7 onder `{profile_id}/copy/{timestamp}-{id}.pdf`, zeven dagen; de nacht ruimt oudere op (2.18) |
 | `avatars` | nee | Profielfoto's | `{profile_id}/avatar.{ext}` |
 
 Er is geen publieke bucket. Ook een profielfoto is alleen zichtbaar voor wie de kaart van die persoon mag zien.
@@ -4315,7 +4318,7 @@ create policy foreign_delete on storage.objects
   );
 ```
 
-In `exports` schrijft alleen `export-dossier`. Een document verwijderen uit `documents` gaat via de rij: de client verwijdert de rij, de functie ruimt het bestand op. De tokenpagina's lezen nooit rechtstreeks uit storage; de edge function geeft een ondertekende link af die kort geldig is.
+In `exports` schrijven alleen `export-dossier` en, voor de kopie van iemands eigen gegevens, `export-my-data`; `process-account-deletions` ruimt kopieën op. Een document verwijderen uit `documents` gaat via de rij: de client verwijdert de rij, de functie ruimt het bestand op. De tokenpagina's lezen nooit rechtstreeks uit storage; de edge function geeft een ondertekende link af die kort geldig is.
 
 Twee regels die uit ervaring komen: **bestanden krijgen nooit de originele bestandsnaam** (die lekt informatie en botst), en bij het vervangen van een bestand op een bestaand pad wordt eerst verwijderd en dan opnieuw aangemaakt, stil mislukkende overschrijvingen zijn een bekend patroon.
 
@@ -4347,7 +4350,7 @@ Twee regels die uit ervaring komen: **bestanden krijgen nooit de originele besta
 | `invite-member` | HTTP | eigenaar | Token `org_invite` aanmaken met rol en e-mailadres, e-mail versturen. Met `create_org_invite` (migratie 0015), die zelf nakijkt dat de aanroeper actief eigenaar is |
 | `accept-org-invite` | HTTP publiek, token | houder van het token | Bekijken, accepteren, afwijzen of een nieuwe link vragen. Accepteren: profiel en `org_members` aanmaken, token verbruiken; zonder account maakt hij eerst een bevestigde gebruiker. Met de databasefuncties van migratie 0015 (`invite_view`, `accept_org_invite`, `decline_org_invite`, `request_new_invite`), alleen voor de service role (ARCHITECTUUR 3.41) |
 | `accept-legal` | HTTP | de persoon zelf, of de eigenaar namens de onderneming | Een rij in `legal_acceptances` bij een nieuwe versie |
-| `export-my-data` | HTTP | de persoon zelf | Een kopie van zijn eigen gegevens (FLOWS KE-14) |
+| `export-my-data` | HTTP | de persoon zelf | Een kopie van zijn eigen gegevens (FLOWS KE-14): een pdf met de gegevens ook als `gegevens.json` erin, uit `my_data_as`. In `exports` onder `{profile_id}/copy/`, zeven dagen. Daarna een melding (`copy_ready_as`) en een mail. Met `{latest:true}` een link van vijf minuten naar de nieuwste kopie |
 | `request-account-deletion` | HTTP | de persoon zelf, met zijn wachtwoord | Weigert zolang `deletion_blockers` niet leeg is. Zet `deletion_requested_at` en `deletion_due_at`, veertien dagen later (3.2). Terugdraaien kan met `cancel_account_deletion` |
 
 **Netwerk en afspraken**
@@ -4408,7 +4411,7 @@ Twee regels die uit ervaring komen: **bestanden krijgen nooit de originele besta
 | `send-reminders` | cron, dagelijks 07:00 | niemand | Certificaten, intakes, buitenlandtermijnen, reactiedeadlines, termijnen van uitvragen. Schrijft de melding en verstuurt de mail |
 | `stripe-webhook` | Stripe | Stripe, met handtekening | `subscriptions` en `org_entitlements` bijwerken. Wordt gebouwd aan het einde van de pilot |
 | `ical-feed` | HTTP publiek, token | houder van het token | Agenda-feed: per persoon of per project |
-| `process-account-deletions` | cron, dagelijks | niemand | Voert uit wat de bedenktijd voorbij is: het paspoort, de certificaten, de intake en de eigen voorwaarden weg, de toegang dicht. Het profiel met de naam blijft staan zolang een dossier of een getekend document ernaar verwijst. Wat er daarna met de naam gebeurt, bepaalt de jurist |
+| `process-account-deletions` | cron, dagelijks | niemand | Voert uit wat de bedenktijd voorbij is: het paspoort, de certificaten, de intake en de eigen voorwaarden weg, de toegang dicht. Het profiel met de naam blijft staan zolang een dossier of een getekend document ernaar verwijst. Wat er daarna met de naam gebeurt, bepaalt de jurist. Sinds 2.18: pg_cron om 03:30 UTC, met het geheim `CRON_SECRET` (in de Vault als `cron_secret`). De database met `claim_account_deletions`, dan per persoon de bestanden via de Storage API, het account zacht weg bij GoTrue, `finish_account_deletion` en de mail naar het oude adres. Lukt een stap niet, dan de volgende nacht opnieuw. Ten slotte de kopieën ouder dan zeven dagen (`expired_copies`) |
 
 Daarnaast de databasefuncties die een client rechtstreeks aanroept, omdat ze geen e-mail en geen token nodig hebben:
 
@@ -4429,6 +4432,7 @@ Daarnaast de databasefuncties die een client rechtstreeks aanroept, omdat ze gee
 | `default_response_deadline` | 5.2 | iedere ingelogde gebruiker |
 | `transfer_ownership` | 3.2 | de eigenaar |
 | `deletion_blockers`, `cancel_account_deletion` | 3.2 | de persoon zelf |
+| `privacy_overview` | 3.2, 3.6, 3.9 | de persoon zelf: alleen zijn eigen delen, en meekijken voor het bedrijf als hij er eigenaar van is |
 | `grant_support_access`, `revoke_support_access` | 3.9 | de persoon zelf, of de eigenaar namens het bedrijf |
 | `archive_booking` | 10.2 | wie de boeking beheert |
 
@@ -4594,7 +4598,7 @@ Drie keuzes die wij bij het verwerken hebben gemaakt. Ze zijn klein en terug te 
 
 **Voor de jurist**
 
-11. **Wat er gebeurt als iemand zijn account verwijdert.** `profiles` hangt met een cascade aan het account, maar boekingen, dossiers en handtekeningen verwijzen naar het profiel en mogen niet weg: ze horen ook bij de andere partij. Verwijderen is nu dus niet mogelijk voor wie ooit een klus deed. `request-account-deletion` legt het verzoek en de bedenktijd van veertien dagen vast (3.2). Daarna haalt `process-account-deletions` weg wat alleen van de persoon is, en laat het profiel met de naam staan waar een dossier ernaar verwijst. Hoe we daarna anonimiseren en hoe lang de naam blijft staan, is een vraag voor het consult (MASTERPLAN 11.3).
+11. **Wat er gebeurt als iemand zijn account verwijdert.** `profiles` hangt met een cascade aan het account, maar boekingen, dossiers en handtekeningen verwijzen naar het profiel en mogen niet weg: ze horen ook bij de andere partij. Verwijderen is nu dus niet mogelijk voor wie ooit een klus deed. `request-account-deletion` legt het verzoek en de bedenktijd van veertien dagen vast (3.2). Daarna haalt `process-account-deletions` weg wat alleen van de persoon is, en laat het profiel met de naam staan waar een dossier ernaar verwijst. Hoe we daarna anonimiseren en hoe lang de naam blijft staan, is een vraag voor het consult (MASTERPLAN 11.3). Gebouwd in 2.18 (migratie 0059): verwijderen kan nu ook voor wie ooit een klus deed, omdat het profiel blijft en alleen het account zacht weggaat.
 12. **Hoe lang we bewaren na opzeggen.** Het schema bewaart alles en laat het leesbaar. Een bewaartermijn is er nog niet.
 
 *Volgende documenten in de docset: KORDIS-COMPONENTS, daarna KORDIS-BOUWPLAN en KORDIS-TEKSTEN.*

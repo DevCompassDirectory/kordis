@@ -344,6 +344,21 @@
       "subject": "Je export staat klaar",
       "body": "De bundels die je vroeg, staan klaar in Kordis.",
       "button": "Export ophalen"
+    },
+    "copy.ready": {
+      "subject": "De kopie van je gegevens staat klaar",
+      "body": "Je kunt hem zeven dagen ophalen.",
+      "button": "Kopie ophalen"
+    },
+    "delete.requested": {
+      "subject": "Je account wordt verwijderd op {date}",
+      "body": "Je hebt gevraagd om je account te verwijderen. Tot {date} kun je dat terugdraaien.",
+      "button": "Toch niet verwijderen"
+    },
+    "delete.done": {
+      "subject": "Je account is verwijderd",
+      "body": "Je paspoort, certificaten, intake en voorwaarden zijn weg. Vastgelegde dossiers en getekende documenten waarin je voorkomt, blijven bij de andere partij.",
+      "button": ""
     }
   },
   "shared": {

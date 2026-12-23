@@ -86,6 +86,7 @@ export default [
     route(routePath("client"), "modules/network/pages/ClientPage.tsx"),
     route(routePath("settings"), "modules/settings/pages/AccountPage.tsx"),
     route(routePath("settingsRoles"), "modules/settings/pages/RolesPage.tsx"),
+    route(routePath("settingsPrivacy"), "modules/settings/pages/PrivacyPage.tsx"),
     layout("app/guards/OwnerLayout.tsx", [
       route(routePath("settingsOrg"), "modules/settings/pages/OrganizationPage.tsx"),
       route(routePath("settingsTeam"), "modules/settings/pages/TeamPage.tsx"),

@@ -1,4 +1,4 @@
--- tegenproef: vier beschermingen bewust weghalen. De test moet dit merken
+-- tegenproef: twaalf beschermingen bewust weghalen. De test moet dit merken
 create or replace function can_see_phone(target_profile uuid) returns boolean language sql stable as $$ select true $$;
 create or replace function project_role_has_invites(target_role uuid) returns boolean language sql stable as $$ select false $$;
 drop policy inquiry_responses_select on inquiry_responses;
@@ -11,4 +11,297 @@ begin
   on conflict ((lower(email))) do nothing;
   insert into access_tokens (purpose, token_hash, email, expires_at) values ('newsletter_confirm', p_token_hash, p_email, now() + interval '7 days');
   return true;
+end $$;
+-- verwijderen een dag te vroeg: de bedenktijd telt de laatste dag niet mee
+create or replace function claim_account_deletions()
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  r record;
+  result jsonb := '[]'::jsonb;
+begin
+  delete from notifications n using profiles dp where dp.id = n.profile_id and dp.deletion_finished_at is not null;
+  for r in select id from profiles
+            where deletion_due_at <= now() + interval '1 day' and deleted_at is null
+            order by deletion_due_at
+            for update skip locked loop
+    if jsonb_array_length(deletion_blockers_for(r.id)) > 0 then continue; end if;
+    result := result || jsonb_build_array(delete_account_data(r.id) || jsonb_build_object('stage', 'close'));
+  end loop;
+  for r in select pr.id, pr.deletion_login_closed_at from profiles pr
+            where pr.deleted_at is not null and pr.deletion_finished_at is null and pr.deleted_at < now() - interval '1 hour'
+            order by pr.deleted_at
+            for update skip locked loop
+    result := result || jsonb_build_array(delete_account_data(r.id) || jsonb_build_object('stage',
+      case when r.deletion_login_closed_at < now() - interval '1 hour' then 'finish' else 'close' end));
+  end loop;
+  return result;
+end $$;
+-- afronden terwijl de login nog open is: wat hij met zijn token nog schrijft, blijft dan staan
+create or replace function finish_account_deletion(p_profile uuid)
+returns boolean language sql security definer set search_path = public as $$
+  with done as (
+    update profiles set deletion_finished_at = now(), deletion_mail_to = null
+     where id = p_profile and deleted_at is not null and deletion_finished_at is null
+    returning 1)
+  select exists (select 1 from done)
+$$;
+-- een verwijderde zzp'er blijft te kiezen bij het inhuren (hire_connection_visible zoals in 0043)
+create or replace function hire_connection_visible(c connections, p_viewer uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select c.worker_profile_id is not null
+     and (c.state = 'active'
+          or (c.state = 'ended' and c.accepted_at is not null
+              and not exists (select 1 from connections n where n.hiring_org_id = c.hiring_org_id
+                                and n.worker_profile_id = c.worker_profile_id and n.state = 'active')))
+     and (exists (select 1 from org_members m where m.org_id = c.hiring_org_id and m.profile_id = p_viewer
+                    and m.is_active and m.role in ('owner', 'planner'))
+          or (c.state = 'active'
+              and exists (select 1 from org_members m where m.org_id = c.hiring_org_id and m.profile_id = p_viewer
+                            and m.is_active and m.role = 'project_lead')
+              and exists (select 1 from bookings b join project_leads pl on pl.project_id = b.project_id
+                           where b.hiring_org_id = c.hiring_org_id and b.worker_profile_id = c.worker_profile_id
+                             and pl.profile_id = p_viewer)))
+$$;
+-- Toch niet ook na het verwijderen, zonder de check op het profiel die het ook tegenhoudt
+alter table profiles drop constraint profiles_deleted_after_request;
+create or replace function cancel_account_deletion()
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  update profiles
+     set deletion_requested_at = null, deletion_due_at = null, updated_at = now()
+   where id = auth.uid() and deletion_requested_at is not null;
+  if not found then
+    raise exception 'No deletion was requested';
+  end if;
+end $$;
+-- Uitvraag sluiten meldt en mailt ook een verwijderde zzp'er (close_inquiry_as zoals in 0055)
+create or replace function close_inquiry_as(p_actor uuid, p_inquiry uuid, p_action text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  i inquiries;
+  people jsonb;
+begin
+  if p_action not in ('close', 'cancel') then return jsonb_build_object('code', 'invalid_input'); end if;
+  select * into i from inquiries where id = p_inquiry for update;
+  if i.id is null or not manages_inquiry_as(p_actor, i.org_id) then return jsonb_build_object('code', 'not_found'); end if;
+  if i.state <> 'sent' then return jsonb_build_object('code', 'conflict', 'reason', 'closed'); end if;
+  perform set_config('kordis.actor_id', p_actor::text, true);
+
+  update inquiry_responses r set outcome = 'not_this_time', decided_by = p_actor, decided_at = now()
+    from inquiry_items it
+   where it.id = r.inquiry_item_id and it.inquiry_id = i.id and r.outcome is null;
+  update inquiries set state = case when p_action = 'close' then 'closed'::inquiry_state else 'cancelled'::inquiry_state end,
+                       closed_at = now(), updated_at = now()
+   where id = i.id;
+  if p_action = 'cancel' then
+    update access_tokens set revoked_at = now()
+     where purpose = 'inquiry' and revoked_at is null
+       and subject_id in (select rc.id from inquiry_recipients rc where rc.inquiry_id = i.id);
+  end if;
+  insert into notifications (profile_id, org_id, kind, subject_table, subject_id)
+  select c.worker_profile_id, c.worker_org_id, case when p_action = 'close' then 'inquiry_closed' else 'inquiry_cancelled' end,
+         'inquiries', i.id
+    from inquiry_recipients rc join connections c on c.id = rc.connection_id where rc.inquiry_id = i.id;
+  select coalesce(jsonb_agg(distinct lower(p.email)), '[]') into people
+    from inquiry_recipients rc join connections c on c.id = rc.connection_id join profiles p on p.id = c.worker_profile_id
+   where rc.inquiry_id = i.id;
+  return jsonb_build_object('code', 'ok', 'state', case when p_action = 'close' then 'closed' else 'cancelled' end,
+                            'orgName', org_display_name(i.org_id), 'inquiryId', i.id, 'recipients', people);
+end $$;
+-- de laatste handtekening maakt ook een beeindigde vaste afspraak weer getekend (submit_signature_as zoals in 0051)
+create or replace function submit_signature_as(p_actor uuid, p_token_hash text, p_request uuid, p_name text,
+  p_document_hash text, p_ip inet, p_user_agent text)
+returns jsonb language plpgsql security definer set search_path = public, auth as $$
+declare
+  found record;
+  sr signature_requests;
+  d documents;
+  s standing_agreements;
+  verified timestamptz;
+  method text;
+  name_in text := trim(coalesce(p_name, ''));
+  complete boolean;
+  sig_id uuid;
+begin
+  if p_token_hash is not null then
+    found := signature_token(p_token_hash);
+    if found.code <> 'ok' then return jsonb_build_object('code', found.code); end if;
+    select * into sr from signature_requests where id = (found.token).subject_id for update;
+    method := 'email_link';
+  else
+    select * into sr from signature_requests where id = p_request for update;
+    if sr.id is null or sr.signer_profile_id is distinct from p_actor or p_actor is null then
+      return jsonb_build_object('code', 'not_found');
+    end if;
+    method := 'session';
+  end if;
+  if sr.id is null then return jsonb_build_object('code', 'token_invalid'); end if;
+  select * into d from documents where id = sr.document_id for update;
+  case signing_status(sr, d)
+    when 'signed' then return jsonb_build_object('code', 'token_used');
+    when 'withdrawn' then return jsonb_build_object('code', 'token_revoked');
+    when 'expired' then return jsonb_build_object('code', 'token_expired');
+    else null;
+  end case;
+  if length(name_in) < 2 or length(name_in) > 200 then return jsonb_build_object('code', 'invalid_input', 'field', 'name'); end if;
+  if p_ip is null then return jsonb_build_object('code', 'invalid_input'); end if;
+  if p_document_hash is distinct from d.file_hash then return jsonb_build_object('code', 'conflict', 'reason', 'changed'); end if;
+
+  -- The link went to his address: opening it is what ties the signature to him (D3 8). In the app it is
+  -- the confirmed address of his account.
+  if method = 'email_link' then verified := now();
+  else select email_confirmed_at into verified from auth.users where id = p_actor;
+  end if;
+  if verified is null then return jsonb_build_object('code', 'unavailable'); end if;
+
+  perform set_config('kordis.actor_id', coalesce(p_actor, sr.signer_profile_id)::text, true);
+  insert into signatures (signature_request_id, document_hash, signer_name, signer_email, email_verified_at,
+                          ip_address, user_agent, evidence)
+  values (sr.id, d.file_hash, name_in, sr.signer_email, verified, p_ip, left(p_user_agent, 500),
+          jsonb_build_object('method', method, 'at', now(), 'name', name_in, 'email', sr.signer_email,
+                             'emailVerifiedAt', verified, 'ip', p_ip::text, 'userAgent', left(p_user_agent, 500),
+                             'documentHash', d.file_hash, 'documentId', d.id, 'requestId', sr.id))
+  returning id into sig_id;
+  update access_tokens set used_at = now() where purpose = 'signature' and subject_id = sr.id and used_at is null;
+
+  complete := not exists (
+    select 1 from signature_requests x
+     where x.document_id = d.id and x.withdrawn_at is null
+       and not exists (select 1 from signatures y where y.signature_request_id = x.id));
+  if complete then
+    update documents set agreement_state = 'signed', updated_at = now() where id = d.id and agreement_state is not null;
+    update documents set state = 'signed', updated_at = now() where id = d.id and state is not null;
+    if d.kind = 'standing_agreement' then
+      select * into s from standing_agreements where id = d.standing_agreement_id for update;
+      update standing_agreements set state = 'signed', signed_at = now(), updated_at = now() where id = s.id;
+      if s.supersedes_id is not null then
+        update standing_agreements set state = 'ended', ended_at = now(), ended_reason = 'superseded', updated_at = now()
+         where id = s.supersedes_id and state = 'signed';
+      end if;
+    end if;
+    insert into notifications (profile_id, org_id, kind, subject_table, subject_id)
+    select distinct x.signer_profile_id, signing_party_org(x, d), 'document_signed', 'documents', d.id
+      from signature_requests x where x.document_id = d.id and x.withdrawn_at is null and x.signer_profile_id is not null;
+  end if;
+
+  return jsonb_build_object(
+    'code', 'ok', 'complete', complete, 'documentId', d.id, 'title', d.title, 'filePath', d.file_path,
+    'orgId', d.org_id, 'orgName', org_display_name(d.org_id), 'signedAt', now(), 'signerName', name_in,
+    'emails', (select coalesce(jsonb_agg(distinct x.signer_email), '[]') from signature_requests x
+                where x.document_id = d.id and x.withdrawn_at is null),
+    'evidence', (select coalesce(jsonb_agg(y.evidence order by y.signed_at), '[]')
+                   from signatures y join signature_requests x on x.id = y.signature_request_id
+                  where x.document_id = d.id));
+end $$;
+-- een document dat iedereen tekent vraagt ook een verwijderde zzp'er (add_project_document_as zoals in 0052)
+create or replace function add_project_document_as(p_actor uuid, p_project uuid, p_title text, p_file_path text,
+  p_file_hash text, p_sign boolean)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  p projects;
+  title text := trim(coalesce(p_title, ''));
+  doc_id uuid;
+  expires timestamptz := now() + make_interval(days => setting_int('link_days_signature'));
+  requests jsonb;
+begin
+  select * into p from projects where id = p_project;
+  if p.id is null or not can_manage_bookings_as(p_actor, p.org_id, p.id) then return jsonb_build_object('code', 'not_found'); end if;
+  if p.archived_at is not null then return jsonb_build_object('code', 'conflict'); end if;
+  if title = '' or length(title) > 200 then return jsonb_build_object('code', 'invalid_input', 'field', 'name'); end if;
+  if p_file_path is null or split_part(p_file_path, '/', 1) <> p.org_id::text or coalesce(p_file_hash, '') !~ '^[0-9a-f]{64}$' then
+    return jsonb_build_object('code', 'invalid_input', 'field', 'file');
+  end if;
+  perform set_config('kordis.actor_id', p_actor::text, true);
+  insert into documents (project_id, org_id, kind, title, file_path, file_hash, state, requires_all_signatures, uploaded_by)
+  values (p.id, p.org_id, 'other', title, p_file_path, p_file_hash, 'added', coalesce(p_sign, false), p_actor)
+  returning id into doc_id;
+  if coalesce(p_sign, false) then
+    with people as (
+      select distinct on (b.worker_profile_id) b.worker_profile_id, b.worker_org_id
+        from bookings b
+       where b.project_id = p.id and b.state = 'accepted' and b.worker_profile_id is not null
+         and b.worker_profile_id <> p_actor
+       order by b.worker_profile_id, b.created_at),
+    added as (
+      insert into signature_requests (document_id, signer_profile_id, signer_email, signer_name, expires_at)
+      select doc_id, x.worker_profile_id, pr.email, person_name(x.worker_profile_id), expires
+        from people x join profiles pr on pr.id = x.worker_profile_id
+      returning id, signer_profile_id, signer_email, signer_name),
+    told as (
+      insert into notifications (profile_id, org_id, kind, subject_table, subject_id)
+      select a.signer_profile_id, x.worker_org_id, 'signature_requested', 'documents', doc_id
+        from added a join people x on x.worker_profile_id = a.signer_profile_id
+      returning 1)
+    select coalesce(jsonb_agg(jsonb_build_object('requestId', a.id, 'email', a.signer_email, 'name', a.signer_name)), '[]')
+      into requests from added a;
+    if jsonb_array_length(requests) > 0 then
+      update documents set state = 'awaiting_signature', updated_at = now() where id = doc_id;
+    end if;
+  end if;
+  return jsonb_build_object('code', 'ok', 'documentId', doc_id, 'requests', coalesce(requests, '[]'::jsonb), 'title', title,
+                            'orgName', org_display_name(p.org_id), 'projectName', p.name);
+end $$;
+-- een bevestiging na het verwijderen wacht op een verwijderde zzp'er en wordt nooit getekend (attach_confirmation_as zoals in 0050)
+create or replace function attach_confirmation_as(p_actor uuid, p_dossier uuid, p_file_path text, p_file_hash text,
+  p_token_hash text, p_ip inet, p_user_agent text, p_body text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  d dossiers;
+  b bookings;
+  actor profiles;
+  worker_email text;
+  worker_name text;
+  verified timestamptz;
+  doc_id uuid;
+  own_request uuid;
+  worker_request uuid;
+  expires timestamptz := now() + make_interval(days => setting_int('link_days_signature'));
+begin
+  select * into d from dossiers where id = p_dossier;
+  if d.id is null or d.state <> 'locked' then return jsonb_build_object('code', 'conflict'); end if;
+  select * into b from bookings where id = d.booking_id;
+  if not decides_booking_as(p_actor, b.id) then return jsonb_build_object('code', 'not_found'); end if;
+  if p_file_path is null or p_file_hash !~ '^[0-9a-f]{64}$' or p_token_hash is null or p_ip is null then
+    return jsonb_build_object('code', 'invalid_input');
+  end if;
+  perform pg_advisory_xact_lock(hashtextextended(d.id::text, 0));
+  if exists (select 1 from documents x where x.generated_from_dossier_id = d.id and x.kind = 'agreement') then
+    return jsonb_build_object('code', 'locked');
+  end if;
+  select * into actor from profiles where id = p_actor;
+  select email_confirmed_at into verified from auth.users where id = p_actor;
+  if verified is null then return jsonb_build_object('code', 'unavailable'); end if;
+  worker_email := coalesce((select email from profiles where id = b.worker_profile_id), b.invite_email);
+  worker_name := coalesce(nullif(person_name(b.worker_profile_id), ''), b.invite_name, worker_email);
+
+  perform set_config('kordis.actor_id', p_actor::text, true);
+  insert into documents (booking_id, org_id, kind, title, file_path, file_hash, agreement_state, template_id,
+                         generated_from_dossier_id, uploaded_by, body_md)
+  values (b.id, b.hiring_org_id, 'agreement',
+          (select t(tp.name) from agreement_templates tp where tp.key = 'assignment_confirmation' and tp.is_current)
+            || ' ' || (select name from projects where id = b.project_id),
+          p_file_path, p_file_hash, 'awaiting_signature',
+          (select id from agreement_templates where key = 'assignment_confirmation' and is_current),
+          d.id, p_actor, p_body)
+  returning id into doc_id;
+
+  insert into signature_requests (document_id, signer_profile_id, signer_email, signer_name, expires_at, sent_at, viewed_at)
+  values (doc_id, p_actor, actor.email, person_name(p_actor), expires, now(), now())
+  returning id into own_request;
+  insert into signatures (signature_request_id, document_hash, signer_name, signer_email, email_verified_at,
+                          ip_address, user_agent, evidence)
+  values (own_request, p_file_hash, person_name(p_actor), actor.email, verified, p_ip, left(p_user_agent, 500),
+          jsonb_build_object('method', 'click', 'at', now(), 'name', person_name(p_actor), 'email', actor.email,
+                             'emailVerifiedAt', verified, 'ip', p_ip::text, 'userAgent', left(p_user_agent, 500),
+                             'documentHash', p_file_hash, 'snapshotHash', d.snapshot_hash, 'dossierId', d.id,
+                             'role', 'locked_dossier'));
+
+  insert into signature_requests (document_id, signer_profile_id, signer_email, signer_name, expires_at, sent_at)
+  values (doc_id, b.worker_profile_id, worker_email, worker_name, expires, now())
+  returning id into worker_request;
+  insert into access_tokens (purpose, token_hash, subject_id, org_id, email, expires_at, created_by)
+  values ('signature', p_token_hash, worker_request, b.hiring_org_id, worker_email, expires, p_actor);
+
+  return jsonb_build_object('code', 'ok', 'documentId', doc_id, 'requestId', worker_request,
+                            'workerEmail', worker_email, 'workerName', worker_name);
 end $$;
