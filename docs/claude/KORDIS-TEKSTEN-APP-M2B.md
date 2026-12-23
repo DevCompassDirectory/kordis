@@ -417,6 +417,66 @@ De stand `proposal_back` (TEKSTEN-APP-M2A, `status.step`) is erbij gekomen: het 
 | `dossier.document.evidence.hash` | Kenmerk van het document: {hash} |
 | `dossier.agreement.withdrawn` | De opdrachtbevestiging is ingetrokken. |
 
+### Bij het bouwen erbij (2.16)
+
+De bundel als pdf (E8 7, ARCHITECTUUR 3.78). De koppen en zinnen in de pdf, en wat de knop Exporteren zegt. De pdf gebruikt verder de teksten die E8 al heeft, zoals de gezichtspunten, de herkomst van een antwoord en de besluiten, en voor de tijdlijn de zinnen `history.event.*` van E4.4.
+
+| Sleutel | Tekst |
+|---|---|
+| `dossier.bundle.title` | Dossier van {name} |
+| `dossier.bundle.made` | Gemaakt op {date} om {time} door {name}. |
+| `dossier.bundle.records` | Kordis legt vast hoe de samenwerking is afgesproken. Kordis oordeelt niet. De beoordeling in dit dossier is die van {orgName}. |
+| `dossier.bundle.parties` | Partijen |
+| `dossier.bundle.contents` | Inhoud |
+| `dossier.bundle.page` | Pagina {page} van {total} |
+| `dossier.bundle.section.review` | De beoordeling |
+| `dossier.bundle.section.worker` | De ondernemer |
+| `dossier.bundle.section.work` | Het werk |
+| `dossier.bundle.section.documents` | Handtekeningen en documenten |
+| `dossier.bundle.section.timeline` | Wie wat deed en wanneer |
+| `dossier.bundle.section.attachments` | Bijlagen |
+| `dossier.bundle.proposals` | De voorstellen die eraan voorafgingen |
+| `dossier.bundle.proposals.none` | Er gingen geen voorstellen aan vooraf. |
+| `dossier.bundle.proposal` | {name} stelde op {date} voor: {state} |
+| `dossier.bundle.proposal.open` | nog niet beantwoord |
+| `dossier.bundle.proposal.accepted` | aangenomen |
+| `dossier.bundle.proposal.countered` | beantwoord met een ander voorstel |
+| `dossier.bundle.proposal.declined` | niet aangenomen |
+| `dossier.bundle.proposal.withdrawn` | ingetrokken |
+| `dossier.bundle.confirmed` | De antwoorden zijn bevestigd door {name} op {date}. |
+| `dossier.bundle.clause` | In de opdrachtbevestiging: {clause} |
+| `dossier.bundle.attention.none` | Geen gezichtspunt vroeg aandacht. |
+| `dossier.bundle.fastRoute` | Snelle route: de intake is bevestigd op {date}. |
+| `dossier.bundle.certificates.note` | Zoals het in het paspoort stond bij het vastleggen. De bestanden zelf staan niet in de bundel. |
+| `dossier.bundle.days` | Van {from} tot en met {to} |
+| `dossier.bundle.place` | Plaats: {place} |
+| `dossier.bundle.invite` | Uit een rechtstreekse uitnodiging. |
+| `dossier.bundle.inquiry` | Uit de uitvraag {title}, verstuurd op {date}. Het antwoord kwam op {answered}. |
+| `dossier.bundle.chain` | {name} is meegenomen door {contractor}, opdrachtnemer van {orgName}. |
+| `dossier.bundle.supervision` | Leiding en toezicht: {answer} |
+| `dossier.bundle.supervision.own` | onder die van de opdrachtnemer die {name} meenam |
+| `dossier.bundle.supervision.end_client` | onder die van {orgName} |
+| `dossier.bundle.supervision.varies` | dat verschilt per dag of per onderdeel |
+| `dossier.bundle.check.morning` | Wie {name} 's ochtends zegt wat er gebeurt: {answer} |
+| `dossier.bundle.check.report` | Bij wie {name} zich meldt als iets niet lukt: {answer} |
+| `dossier.bundle.check.own` | de opdrachtnemer die {name} meenam |
+| `dossier.bundle.check.end_client` | {orgName} |
+| `dossier.bundle.foreign` | De opdrachtnemer is gevestigd buiten Nederland. |
+| `dossier.bundle.abroad` | Wat er in het buitenland gevraagd wordt, de stand op {date} |
+| `dossier.bundle.abroad.item` | {name}: {state} |
+| `dossier.bundle.abroad.none` | Voor deze klus is in het buitenland niets in te dienen. |
+| `dossier.bundle.document` | {title} ({kind}): {state} |
+| `dossier.bundle.timeline.at` | {date} om {time} |
+| `dossier.bundle.timeline.none` | Er staat niets in de tijdlijn. |
+| `dossier.bundle.attachment` | Bijlage {number}: {title} |
+| `dossier.bundle.attachments.none` | Er zijn geen getekende documenten om bij te voegen. |
+| `dossier.bundle.attachments.missing` | {title} kon niet worden bijgevoegd. Het staat in Kordis bij het dossier. |
+| `dossier.bundle.project.title` | Alle dossiers van {projectName} |
+| `dossier.bundle.project.count_one` | Een vastgelegd dossier. |
+| `dossier.bundle.project.count_other` | {count} vastgelegde dossiers. |
+| `dossier.export.done` | De bundel staat klaar. |
+| `dossier.export.error.tooLarge` | De bundel is te groot voor een bestand. Neem contact met ons op. |
+
 ---
 
 ## 5. Tekenen (D3 en G2)

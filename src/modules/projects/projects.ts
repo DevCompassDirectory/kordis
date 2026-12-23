@@ -1,6 +1,8 @@
 // The data of the projects (E2 to E5, ARCHITECTUUR 3.62). Read through project_overview and project_detail,
 // which give the names of the leads and, per job, the facts for the step of that person; changed through
 // create_project, update_project and set_project_archived only (0038_projects.sql).
+import { callWithSession } from "~/core/auth/session";
+import type { FunctionResult } from "~/core/data/callFunction";
 import { getSupabase } from "~/core/data/supabase";
 import type { PersonStep } from "~/core/status/enums";
 import { personStep, type PersonStepInput, type StepFacts, stepInput } from "~/core/status/personStep";
@@ -241,4 +243,9 @@ export function filterProjects(projects: Project[], filter: ProjectFilter, today
       (query === "" || p.name.toLowerCase().includes(query) || (p.reference ?? "").toLowerCase().includes(query)),
   );
   return list.sort((a, b) => (filter.tab === "current" ? a.startsOn.localeCompare(b.startsOn) : b.startsOn.localeCompare(a.startsOn)));
+}
+
+/** Exporteer alle dossiers (E4 3, step 2.16): one pdf with a bundle per locked dossier, as a link of five minutes. */
+export function exportProject(projectId: string): Promise<FunctionResult<{ url: string; fileName: string }>> {
+  return callWithSession("export-dossier", { projectId });
 }

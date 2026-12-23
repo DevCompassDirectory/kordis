@@ -3612,6 +3612,8 @@ Een handtekening lees je wanneer je het verzoek mag lezen, en het verzoek wannee
 
 De audit leest alleen eigenaar en planner van de eigen organisatie. Rijen zonder organisatie, zoals wijzigingen in iemands eigen paspoort, leest geen enkele client; die gebruikt alleen `export-dossier`.
 
+**De tijdlijn van een klus (stap 2.16, migratie 0057).** `booking_timeline(booking)` maakt uit `audit_log` en `signatures` de gebeurtenissen van een klus: versturen, accepteren, afslaan en annuleren, voorstellen en aannemen van afspraken, afronden, vastleggen, intrekken, een besluit, een gewijzigd antwoord, een document erbij of ingetrokken, en een handtekening. Met wie en wanneer, nooit de inhoud: geen antwoord, geen richting en geen uitkomst. Alleen de gebeurtenissen van een dossier. `booking_document_ids` zegt welke documenten bij een dossier van een klus horen: van de opdrachtbevestigingen alleen die van dit dossier, en van een document van het project alleen een van het bedrijf dat inhuurt. `booking_signer_counts` houdt op een document van het project alleen de handtekening van deze persoon. Beide alleen voor de functies van de database; `dossier_bundle_as` gebruikt ze (ARCHITECTUUR 3.78).
+
 ### 10.7 Alle tabellen
 
 Wie wat leest en schrijft, per tabel. "Functie" betekent: alleen via een edge function of databasefunctie uit hoofdstuk 12, niet rechtstreeks door een client.
@@ -4218,7 +4220,7 @@ Deze views draaien met de rechten van hun eigenaar en filteren zelf. Dat is bewu
 | `insurances` | nee | Verzekeringspolissen | `{org_id}/{insurance_id}.{ext}` |
 | `documents` | nee | Opdrachtbevestigingen, geüploade pdf's | `{org_id}/{document_id}.{ext}` |
 | `foreign` | nee | Buitenlanddocumenten bij een boeking | `{booking_id}/{item_id}.{ext}` |
-| `exports` | nee | Gegenereerde dossierbundels | `{org_id}/{booking_id}/{timestamp}.pdf` |
+| `exports` | nee | Gegenereerde dossierbundels | `{org_id}/{booking_id}/{timestamp}-{id}.pdf`, en voor alle dossiers van een project `{org_id}/{project_id}/{timestamp}-{id}.pdf`. Een eerdere export in dezelfde map gaat weg zodra zijn link verlopen is |
 | `avatars` | nee | Profielfoto's | `{profile_id}/avatar.{ext}` |
 
 Er is geen publieke bucket. Ook een profielfoto is alleen zichtbaar voor wie de kaart van die persoon mag zien.
@@ -4392,7 +4394,7 @@ Twee regels die uit ervaring komen: **bestanden krijgen nooit de originele besta
 | `remind-signature` | HTTP | wie om de handtekening vroeg | Hooguit een keer per dag per verzoek: een nieuwe link en de mail `sign.reminder`. De oude link blijft werken tot hij verloopt. Via `remind_signature_as` |
 | `remind-country-item` | HTTP | wie de klus beheert | Een item dat de zzp'er regelt, na het accepteren, hooguit een keer per dag: de mail `deadline.abroad` met een knop naar F4. Via `remind_country_item_as` |
 | `answer-report` | HTTP | de beheerder van Kordis, met de code | Ons antwoord op een melding over een regel of bron (T2): de melding op Beantwoord met het antwoord erbij, het logboek, en de mail `report.answered` aan de melder. Via `admin_answer_report_as` |
-| `export-dossier` | HTTP | eigenaar of planner | Volledige bundel als pdf conform Handleiding bedrijfsbezoeken. Werkt ook zonder recht op de kern |
+| `export-dossier` | HTTP | eigenaar of planner | De bundel als pdf in de volgorde van de Handleiding bedrijfsbezoeken, van een vastgelegd dossier of van alle vastgelegde dossiers van een project, met de getekende stukken erachter. Werkt ook zonder recht op de kern. Via `dossier_bundle_as` en `project_bundle_dossiers_as` (stap 2.16, migratie 0057). Een link van vijf minuten, hooguit 30 per uur, niet groter dan 10 MB |
 
 **Achtergrond**
 

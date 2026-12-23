@@ -38,7 +38,7 @@ Bij een tab staat een getal als er iets op hem wacht.
 | Persoon inhuren | naar E6. Zijn er nog geen rollen, dan maakt hij de rol in dezelfde stap |
 | Bewerken | naar E5 |
 | Archiveren | na een bevestiging. Het project gaat naar het archief en blijft leesbaar. Kan niet zolang er een klus loopt of op een antwoord wacht |
-| Exporteer alle dossiers | een bundel per vastgelegd dossier, in een bestand. Alleen eigenaar en planner |
+| Exporteer alle dossiers | eerst een venster met `project.export.note`, dan een bundel per vastgelegd dossier, in een bestand, via `export-dossier`. Alleen eigenaar en planner. Nog niets vastgelegd: `project.export.empty` (ARCHITECTUUR 3.78) |
 
 ## 5. Standen
 

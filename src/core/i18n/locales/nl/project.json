@@ -47,5 +47,8 @@
   "unarchive.done": "Het project is uit het archief gehaald.",
   "archived.notice": "Dit project staat in het archief sinds {date}.",
   "export.note": "Je krijgt een bundel per vastgelegd dossier.",
-  "new.empty": "Begin bij de rollen: welke mensen heb je op dit project nodig?"
+  "new.empty": "Begin bij de rollen: welke mensen heb je op dit project nodig?",
+  "export.empty": "Op dit project is nog geen dossier vastgelegd.",
+  "export.error.tooLarge": "Alle dossiers samen zijn te groot voor een bestand. Exporteer ze een voor een vanaf het dossier.",
+  "export.done": "De bundel staat klaar."
 }

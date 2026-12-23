@@ -199,6 +199,14 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | `project.export.note` | Je krijgt een bundel per vastgelegd dossier. |
 | `project.new.empty` | Begin bij de rollen: welke mensen heb je op dit project nodig? |
 
+### Bij het bouwen erbij (2.16)
+
+| Sleutel | Tekst |
+|---|---|
+| `project.export.empty` | Op dit project is nog geen dossier vastgelegd. |
+| `project.export.error.tooLarge` | Alle dossiers samen zijn te groot voor een bestand. Exporteer ze een voor een vanaf het dossier. |
+| `project.export.done` | De bundel staat klaar. |
+
 ---
 
 ## 3. Rollen

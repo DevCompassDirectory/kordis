@@ -71,12 +71,13 @@ export function outcomeLine(viewpoints: Array<{ name: string; direction: string 
   return `${text("dossier.outcome.sentence.many", { count: text(`common.count.${Math.min(employment.length, 9)}`) })} ${names}.`;
 }
 
-function partyCard(party: Json | undefined): string {
+export function partyCard(party: Json | undefined): string {
   if (!party) return "";
   const lines = [String(party.legalName ?? party.name ?? "")];
   if (party.legalName && party.name && party.legalName !== party.name) lines.push(String(party.name));
+  // Another country (ZZ) has no name of its own: the line is left out rather than failing the pdf.
   const country = String(party.countryCode ?? "").toLowerCase();
-  if (country) lines.push(text(`common.country.${country}`));
+  if (country && (texts as Record<string, string>)[`common.country.${country}`]) lines.push(text(`common.country.${country}`));
   if (party.registrationNumber) {
     lines.push(text("passport.business.registration", { kind: text(`passport.business.kind.${party.registrationKind}`), number: String(party.registrationNumber) }));
   }
@@ -262,9 +263,9 @@ export interface Evidence {
   documentHash: string;
 }
 
-const time = (moment: string) =>
+export const time = (moment: string) =>
   new Intl.DateTimeFormat("nl-NL", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Amsterdam" }).format(new Date(moment));
-const dayOf = (moment: string) =>
+export const dayOf = (moment: string) =>
   new Intl.DateTimeFormat("nl-NL", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Amsterdam" }).format(new Date(moment));
 
 /** The evidence sheet as markdown: per signature who, when, how and which version (D3 Klaar wanneer). */

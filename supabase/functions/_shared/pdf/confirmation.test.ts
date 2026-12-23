@@ -36,9 +36,14 @@ describe("de opdrachtbevestiging", () => {
   it("de teksten zijn dezelfde als in de app", () => {
     for (const [key, value] of Object.entries(texts)) {
       const [ns, ...rest] = key.split(".");
-      if (key.startsWith("dossier.document.")) continue;
+      if (key.startsWith("dossier.document.") || key.startsWith("history.")) continue;
       const file = JSON.parse(readFileSync(join(root, "src", "core", "i18n", "locales", "nl", `${ns}.json`), "utf8")) as Record<string, string>;
       expect(file[rest.join(".")], key).toBe(value);
+    }
+    // The sentences of the timeline are not in a locale file yet (E4.4 comes later): they are as in TEKSTEN M2C.
+    const m2c = readFileSync(join(root, "docs", "claude", "KORDIS-TEKSTEN-APP-M2C.md"), "utf8");
+    for (const key of Object.keys(texts).filter((k) => k.startsWith("history."))) {
+      expect(m2c, key).toContain(`| \`${key}\` | ${(texts as Record<string, string>)[key]} |`);
     }
     const own = JSON.parse(readFileSync(join(root, "src", "core", "i18n", "locales", "nl", "dossier.json"), "utf8")) as Record<string, string>;
     for (const key of Object.keys(texts).filter((k) => k.startsWith("dossier.document."))) {

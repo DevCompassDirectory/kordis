@@ -3136,6 +3136,118 @@ select test.ok('N184 leiding en toezicht: het antwoord staat bij de klus en gaat
   and (select dossier_snapshot(test.id('d15')) -> 'chain' ->> 'supervision' = 'own'));
 select test.svc($$update org_entitlements set valid_until = current_date - 1 where org_id = test.id('A')$$);
 
+-- 2.16: De bundel als pdf. Only owner and planner, only a dossier that was locked, also after the
+-- subscription has ended (the entitlement of A lapsed above). The timeline says what happened, never an
+-- answer, a direction or an outcome.
+select test.svc($$insert into dossiers (id, booking_id, state, checklist_version_id)
+                  values (test.put('d57', gen_random_uuid()), test.id('bk29'), 'draft',
+                          (select checklist_version_id from dossiers where id = test.id('d31')))$$);
+create temp table n185a as select (dossier_bundle_as(test.id('P'), test.id('d57')) ->> 'code') never_locked;
+select test.svc($$update dossiers set state = 'locked', outcome = 'independent', answers_confirmed_by = test.id('P'),
+                    answers_confirmed_at = now(), locked_at = now(), locked_by = test.id('P'),
+                    snapshot = '{"version": 1, "content": {"projectName": "Afronden"}}', snapshot_hash = md5('d57')
+                  where id = test.id('d57')$$);
+create temp table n185 as select
+  dossier_bundle_as(test.id('P'), test.id('d31')) planner,
+  dossier_bundle_as(test.id('O'), test.id('d57')) owner,
+  (dossier_bundle_as(test.id('L'), test.id('d31')) ->> 'code') lead,
+  (dossier_bundle_as(test.id('E'), test.id('d31')) ->> 'code') employee,
+  (dossier_bundle_as(test.id('Z1'), test.id('d31')) ->> 'code') worker,
+  (dossier_bundle_as(test.id('X'), test.id('d31')) ->> 'code') stranger,
+  (dossier_bundle_as(test.id('P'), gen_random_uuid()) ->> 'code') missing,
+  (select never_locked from n185a) never_locked;
+select test.ok('N185 de bundel werkt ook na opzeggen: eigenaar en planner krijgen de momentopname met het kenmerk',
+  (select not can_hire(test.id('A')))
+  and (select planner ->> 'code' = 'ok' and owner ->> 'code' = 'ok'
+              and planner -> 'snapshot' = (select snapshot from dossiers where id = test.id('d31'))
+              and planner ->> 'snapshotHash' = (select snapshot_hash from dossiers where id = test.id('d31'))
+              and planner ->> 'orgId' = test.id('A')::text and planner ->> 'bookingId' = test.id('bk29')::text
+              and planner ->> 'actorName' <> '' and owner ->> 'state' = 'locked' from n185));
+select test.ok('N186 projectleider, medewerker, de zzp''er en een buitenstaander krijgen niets, met een antwoord',
+  (select lead = 'not_found' and employee = 'not_found' and worker = 'not_found' and stranger = 'not_found'
+          and missing = 'not_found' from n185));
+select test.ok('N187 een dossier dat nooit is vastgelegd gaat niet als bundel; een ingetrokken dossier gaat met de intrekking',
+  (select never_locked = 'draft' and planner ->> 'state' = 'withdrawn' and planner ->> 'withdrawnReason' = 'Andere afspraken'
+          and planner ->> 'withdrawnBy' <> '' from n185));
+select test.ok('N188 de documenten van de klus met wie tekende, en de tijdlijn met wie wat deed en wanneer',
+  (select exists (select 1 from jsonb_array_elements(planner -> 'documents') x
+                   where x ->> 'kind' = 'agreement' and x ->> 'state' = 'withdrawn' and x ->> 'filePath' = 'org/d31.pdf'
+                     and (select count(*) from jsonb_array_elements(x -> 'signers') s where s ->> 'signedAt' is not null) = 1)
+          and exists (select 1 from jsonb_array_elements(planner -> 'timeline') e where e ->> 'kind' = 'dossier.locked' and e ->> 'actor' <> '')
+          and exists (select 1 from jsonb_array_elements(planner -> 'timeline') e
+                       where e ->> 'kind' = 'dossier.withdrawn' and e ->> 'reason' = 'Andere afspraken')
+          and exists (select 1 from jsonb_array_elements(planner -> 'timeline') e where e ->> 'kind' = 'document.added')
+          and exists (select 1 from jsonb_array_elements(planner -> 'timeline') e where e ->> 'kind' = 'document.signed' and e ->> 'name' <> '')
+     from n185));
+select test.ok('N189 in de tijdlijn staat nooit een antwoord, een richting of een uitkomst',
+  (select position('Zo werkt het hier' in (planner -> 'timeline')::text) = 0
+          and position('attention' in (planner -> 'timeline')::text) = 0
+          and position('independent' in (planner -> 'timeline')::text) = 0
+          and position('employment' in (planner -> 'timeline')::text) = 0
+          and position('outcome' in (planner -> 'timeline')::text) = 0 from n185));
+create temp table n190 as select
+  project_bundle_dossiers_as(test.id('P'), test.id('pr29')) planner,
+  (project_bundle_dossiers_as(test.id('L'), test.id('pr29')) ->> 'code') lead,
+  (project_bundle_dossiers_as(test.id('X'), test.id('pr29')) ->> 'code') stranger;
+set role authenticated;
+select test.as('P');
+create temp table n190b as select
+  test.throws($$select dossier_bundle_as(test.id('P'), test.id('d31'))$$) no_bundle,
+  test.throws($$select project_bundle_dossiers_as(test.id('P'), test.id('pr29'))$$) no_project,
+  test.throws($$select booking_timeline(test.id('bk29'), test.id('d31'))$$) no_timeline;
+reset role;
+select test.ok('N190 alle dossiers van een project: alleen de vastgelegde, voor eigenaar en planner, alleen via export-dossier',
+  (select planner ->> 'code' = 'ok' and planner -> 'dossierIds' = jsonb_build_array(test.id('d57'))
+          and lead = 'not_found' and stranger = 'not_found' from n190)
+  and (select no_bundle and no_project and no_timeline from n190b));
+
+-- The bundle of one dossier holds that dossier only: not the confirmation or the events of another dossier of
+-- the same job. Of a project document only the person's own signature, and never a document of another
+-- company on the same project, such as the one above in a chain.
+select test.svc($$insert into documents (id, project_id, org_id, kind, title, file_path, file_hash, state, uploaded_by) values
+  (test.put('docA57', gen_random_uuid()), test.id('pr29'), test.id('A'), 'safety', 'Huisregels A', 'a/h.pdf', 'h', 'awaiting_signature', test.id('P')),
+  (test.put('docX57', gen_random_uuid()), test.id('pr29'), test.id('Xorg'), 'other', 'Stuk van X', 'x/s.pdf', 'h', 'awaiting_signature', test.id('X'))$$);
+select test.svc($$insert into signature_requests (id, document_id, signer_profile_id, signer_email, signer_name, expires_at) values
+  (gen_random_uuid(), test.id('docA57'), test.id('Z1'), 'z1@test.nl', 'Zeta Een', now() + interval '7 days'),
+  (test.put('srZ2', gen_random_uuid()), test.id('docA57'), test.id('Z2'), 'z2@test.nl', 'Zeta Twee', now() + interval '7 days'),
+  (gen_random_uuid(), test.id('docX57'), test.id('Z1'), 'z1@test.nl', 'Zeta Een', now() + interval '7 days')$$);
+select test.svc($$insert into signatures (signature_request_id, document_hash, signer_name, signer_email, email_verified_at, ip_address, evidence)
+                  values (test.id('srZ2'), 'h', 'Zeta Twee', 'z2@test.nl', now(), '10.0.0.2', '{"method": "click"}')$$);
+-- A proposal by the person that the company accepted at once, as from an inquiry (0055): proposed by him.
+select test.svc($$insert into terms_proposals (booking_id, terms_set_id, side, proposed_by, state, responded_by, responded_at)
+                  values (test.id('bk29'), test.id('tsA'), 'worker', test.id('Z1'), 'accepted', test.id('P'), now())$$);
+create temp table n191 as select
+  dossier_bundle_as(test.id('P'), test.id('d31')) d31,
+  dossier_bundle_as(test.id('P'), test.id('d57')) d57,
+  booking_timeline((select id from bookings where inquiry_response_id = test.resp('it14a', 'rc14z1')), null) born_accepted,
+  booking_timeline((select id from bookings where inquiry_response_id = test.resp('it14b', 'rc14z1')), null) born_sent;
+select test.ok('N191 een bundel is van een dossier: niet de opdrachtbevestiging of de tijdlijn van een ander dossier van dezelfde klus',
+  (select not exists (select 1 from jsonb_array_elements(d57 -> 'documents') x where x ->> 'kind' = 'agreement')
+          and exists (select 1 from jsonb_array_elements(d31 -> 'documents') x where x ->> 'filePath' = 'org/d31.pdf')
+          and (select count(*) from jsonb_array_elements(d31 -> 'timeline') e where e ->> 'kind' = 'dossier.locked') = 1
+          and not exists (select 1 from jsonb_array_elements(d57 -> 'timeline') e where e ->> 'kind' = 'dossier.withdrawn')
+     from n191));
+select test.ok('N192 van een document van het project alleen zijn eigen handtekening; een document van een ander bedrijf op hetzelfde project niet',
+  (select exists (select 1 from jsonb_array_elements(d31 -> 'documents') x
+                   where x ->> 'title' = 'Huisregels A' and jsonb_array_length(x -> 'signers') = 1
+                     and x -> 'signers' -> 0 ->> 'name' = 'Zeta Een')
+          and not exists (select 1 from jsonb_array_elements(d31 -> 'documents') x where x ->> 'title' = 'Stuk van X')
+          and position('Zeta Twee' in d31::text) = 0 and position('Stuk van X' in d31::text) = 0
+     from n191));
+select test.ok('N193 een klus uit een uitvraag: de uitnodiging en het accepteren staan in de tijdlijn; een voorstel is van wie het deed',
+  person_name(test.id('Z1')) <> '' and person_name(test.id('Z1')) <> person_name(test.id('P'))
+  and (select exists (select 1 from jsonb_array_elements(born_accepted) e where e ->> 'kind' = 'booking.sent' and e ->> 'actor' <> '')
+          and exists (select 1 from jsonb_array_elements(born_accepted) e where e ->> 'kind' = 'booking.accepted')
+          and (select array_agg(e ->> 'kind' order by n) from jsonb_array_elements(born_accepted) with ordinality x(e, n)
+                where e ->> 'kind' like 'booking.%') = array['booking.sent', 'booking.accepted']
+          and exists (select 1 from jsonb_array_elements(born_sent) e where e ->> 'kind' = 'booking.sent')
+          and not exists (select 1 from jsonb_array_elements(born_sent) e where e ->> 'kind' = 'booking.accepted')
+          and exists (select 1 from jsonb_array_elements(d31 -> 'timeline') e
+                       where e ->> 'kind' = 'terms.proposed' and e ->> 'actor' = person_name(test.id('Z1')))
+          and exists (select 1 from jsonb_array_elements(d31 -> 'timeline') e
+                       where e ->> 'kind' = 'terms.accepted' and e ->> 'actor' = person_name(test.id('P')))
+     from n191));
+
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

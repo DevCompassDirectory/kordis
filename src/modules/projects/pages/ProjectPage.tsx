@@ -1,11 +1,14 @@
 // E4 Het project: the head and the tabs, each tab its own address (ARCHITECTUUR 3.62). A project that does
 // not exist, or that you may not see, is one answer: I1. The tabs Mensen, Rollen, Documenten and, when a
 // role works abroad, Buitenland; when someone brings people along, Keten (2.15). Historie comes with its step.
+// The menu has Exporteer alle dossiers for owner and planner (2.16).
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Outlet, useNavigate, useOutletContext, useParams } from "react-router";
 import { formatMomentDate } from "~/core/i18n/format";
 import "~/core/i18n/projects";
+import { useActiveParty } from "~/core/auth/activeParty";
+import { hasPermission } from "~/core/auth/permissions";
 import { useText } from "~/core/i18n/useText";
 import { PageShell, PageTabs } from "~/core/layout";
 import { notFound } from "~/core/routing/notFound";
@@ -14,7 +17,7 @@ import { ConfirmDialog, Dropdown, ErrorState, InlineNotice, Skeleton, useToast }
 import { fetchProjectAbroad } from "~/modules/projects/abroad";
 import { fetchProjectChain, hasChain } from "~/modules/projects/chain";
 import { ProjectHeader } from "~/modules/projects/components/ProjectHeader";
-import { type Project, setArchived } from "~/modules/projects/projects";
+import { exportProject, type Project, setArchived } from "~/modules/projects/projects";
 import { projectKey, useProject } from "~/modules/projects/useProject";
 
 export function useProjectOutlet() {
@@ -29,6 +32,9 @@ export default function ProjectPage() {
   const { id } = useParams();
   const project = useProject(id);
   const [archiving, setArchiving] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const party = useActiveParty();
+  const canExport = party.status === "ready" && hasPermission(party.party.role, "dossier.export");
   // Buitenland only when a role works outside the Netherlands (E4.3 1). The same query as the tab.
   const abroad = useQuery({ queryKey: ["projectAbroad", id], queryFn: () => fetchProjectAbroad(id!), enabled: Boolean(id) });
   // Keten only when someone on the project brings people along (E4.5 5). The same query as the tab.
@@ -57,9 +63,13 @@ export default function ProjectPage() {
       trigger={text("common.more")}
       items={
         p.archivedAt
-          ? [{ label: text("project.menu.unarchive"), onSelect: () => void unarchive() }]
+          ? [
+              { label: text("project.menu.unarchive"), onSelect: () => void unarchive() },
+              ...(canExport ? [{ label: text("project.menu.export"), onSelect: () => setExporting(true) }] : []),
+            ]
           : [
               { label: text("project.menu.edit"), onSelect: () => void navigate(href("projectEdit", { id: p.id })) },
+              ...(canExport ? [{ label: text("project.menu.export"), onSelect: () => setExporting(true) }] : []),
               {
                 label: text("project.menu.archive"),
                 onSelect: () => setArchiving(true),
@@ -108,6 +118,24 @@ export default function ProjectPage() {
           </div>
         )}
       </PageShell>
+      {p && (
+        <ConfirmDialog
+          open={exporting}
+          onClose={() => setExporting(false)}
+          title={text("project.menu.export")}
+          body={<p className="m-0">{text("project.export.note")}</p>}
+          confirmVerb={text("project.menu.export")}
+          onConfirm={async () => {
+            const result = await exportProject(p.id);
+            if (!result.ok && result.error.reason === "empty") return toast.problem(text("project.export.empty"));
+            if (!result.ok && result.error.reason === "too_large") return toast.problem(text("project.export.error.tooLarge"));
+            if (!result.ok && result.error.code === "rate_limited") return toast.problem(text("common.error.tooMany", { minutes: result.error.minutes ?? 60 }));
+            if (!result.ok) throw new Error(result.error.code);
+            window.location.assign(result.data.url);
+            toast.confirm(text("project.export.done"));
+          }}
+        />
+      )}
       {p && (
         <ConfirmDialog
           open={archiving}

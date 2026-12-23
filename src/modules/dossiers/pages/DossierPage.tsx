@@ -2,7 +2,7 @@
 // where every answer comes from, the notes and clauses at Aandachtspunten, the ways out at Twijfel, the
 // terms and the decisions. The same page for the company and, once locked, for the zzp'er.
 // Vastleggen with the confirmation and its signatures came with 2.11 (ARCHITECTUUR 3.72); the worker's
-// signing and exporting come with 2.12 and 2.16.
+// signing came with 2.12 and Exporteren, the bundle as a pdf, with 2.16 (ARCHITECTUUR 3.78).
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useParams } from "react-router";
@@ -18,6 +18,7 @@ import { AttentionPanel } from "~/modules/dossiers/components/AttentionPanel";
 import { DecisionList } from "~/modules/dossiers/components/DecisionList";
 import { DocumentList } from "~/modules/dossiers/components/DocumentList";
 import { DoubtPanel } from "~/modules/dossiers/components/DoubtPanel";
+import { ExportButton } from "~/modules/dossiers/components/ExportButton";
 import { LockDialog } from "~/modules/dossiers/components/LockDialog";
 import { SnapshotFacts } from "~/modules/dossiers/components/SnapshotFacts";
 import { ViewpointList } from "~/modules/dossiers/components/ViewpointList";
@@ -211,11 +212,15 @@ function DossierBody({ dossier }: { dossier: Dossier }) {
       {dossier.snapshotHash && <p className="m-0 font-mono text-[12px] text-text-muted">{text("dossier.locked.hash", { hash: dossier.snapshotHash.slice(0, 16) })}</p>}
 
       {dossier.viewer === "project_lead" && <p className="m-0 text-[13px] text-text-muted">{text("dossier.lead.note")}</p>}
-      {dossier.viewer === "manager" && dossier.state !== "withdrawn" && (
-        <div>
-          <Button variant="danger" onClick={() => setWithdrawing(true)}>
-            {text("dossier.withdraw")}
-          </Button>
+      {dossier.viewer === "manager" && (dossier.lockedAt !== null || dossier.state !== "withdrawn") && (
+        <div className="flex flex-wrap gap-2">
+          {/* Exporteren for owner and planner once it was locked, also when withdrawn and after the subscription ended. */}
+          {dossier.lockedAt !== null && <ExportButton dossierId={dossier.id} />}
+          {dossier.state !== "withdrawn" && (
+            <Button variant="danger" onClick={() => setWithdrawing(true)}>
+              {text("dossier.withdraw")}
+            </Button>
+          )}
         </div>
       )}
       {withdrawing && (

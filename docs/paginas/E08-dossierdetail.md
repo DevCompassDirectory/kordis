@@ -44,7 +44,7 @@ Na het afronden (E9), van de tab Mensen, van het overzicht (E7), en voor de zzp'
 | Document toevoegen | eigenaar, planner | kan ook na het vastleggen. Het dossier zelf verandert niet |
 | Intrekken | eigenaar, planner | een verplichte reden. `withdraw-dossier`. Daarna kan er een nieuw dossier beginnen |
 | De opdrachtbevestiging intrekken | eigenaar, planner | `withdraw-agreement`. Beide partijen zien dat |
-| Exporteren | eigenaar, planner | de bundel als pdf |
+| Exporteren | eigenaar, planner | de bundel als pdf, via `export-dossier`. Zodra het dossier is vastgelegd, ook als het later is ingetrokken. De browser slaat het bestand op (ARCHITECTUUR 3.78) |
 
 ## 5. Standen
 
@@ -72,7 +72,7 @@ Na het afronden (E9), van de tab Mensen, van het overzicht (E7), en voor de zzp'
 - **Een clausule die niet klopt met de praktijk is slechter dan geen clausule.** Dat staat bij de keuze.
 - **Vastleggen zet een naam onder een dossier.** De bevestiging voor het vastleggen noemt de naam van wie het doet.
 - **Dezelfde pagina voor bedrijf en zzp'er.** Dat is de belofte dat beide hetzelfde zien.
-- **De bundel** volgt de volgorde waarin er bij een bedrijfsbezoek naar wordt gevraagd (DOSSIER, en `export-dossier`).
+- **De bundel** volgt de volgorde waarin er bij een bedrijfsbezoek naar wordt gevraagd (DOSSIER, en `export-dossier`): omslag, inhoud, de afspraken, de beoordeling, de ondernemer, het werk, handtekeningen en documenten, de tijdlijn, en de getekende stukken als bijlage (ARCHITECTUUR 3.78).
 
 ## 9. Open punten
 

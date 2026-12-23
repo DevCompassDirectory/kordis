@@ -14,7 +14,7 @@ Elke tekst heeft een sleutel. De sleutel is de plek in het vertaalbestand: `site
 
 1. **Je en jij.** Wij voor Kordis. Geen u.
 2. **De woorden van de sector.** Klus, project, crew, opbouw, ploeg. Niet boeking, entiteit of gebruiker.
-3. **Deze woorden staan nergens** (DESIGN 8.1): goedgekeurd, afgekeurd, gecertificeerd, gegarandeerd, risicovrij, veilig, illegaal, schijnzelfstandig, conform de Belastingdienst. Ook niet in een samenstelling.
+3. **Deze woorden staan nergens** (DESIGN 8.1): goedgekeurd, afgekeurd, gecertificeerd, gegarandeerd, risicovrij, veilig, illegaal, schijnzelfstandig, conform de Belastingdienst. Ook niet in een samenstelling, met een uitzondering sinds 23-12 (ARCHITECTUUR 3.78): veilig als naam van een ding, zoals een Veiligheidsinstructie of veiligheidsregels, mag. Als bewering over Kordis of een samenwerking nooit.
 4. **Kordis legt vast en beoordeelt niet.** Geen zin belooft een uitkomst bij een controle.
 5. **Geen datum bij wat er nog niet is.** De enige datum op de site is oktober 2027, het einde van de pilot.
 6. **Geen prijs bij wat niet te koop is**, en geen bedrag voor het rechtsvermoeden tot het officieel is.

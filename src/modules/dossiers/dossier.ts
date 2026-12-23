@@ -197,6 +197,11 @@ export function lockDossier(dossierId: string): Promise<FunctionResult<{ dossier
   return callWithSession("lock-dossier", { dossierId });
 }
 
+/** De bundel als pdf (export-dossier, 2.16): a link of five minutes to the file, and the name to save it under. */
+export function exportDossier(dossierId: string): Promise<FunctionResult<{ url: string; fileName: string }>> {
+  return callWithSession("export-dossier", { dossierId });
+}
+
 /** Opens a document of the dossier in a new tab, through a link that is valid for a minute. */
 export async function openDocument(path: string): Promise<void> {
   const opened = window.open("", "_blank");
