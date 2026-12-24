@@ -16,7 +16,7 @@ import type { RateLimitHit } from "../_shared/rateLimit.ts";
 import type { GetUser } from "../_shared/session.ts";
 import { tokenHash } from "../_shared/token.ts";
 
-/** At least as long as Supabase asks (ACTIES-PASCAL 0), as in register-account. */
+/** At least as long as Supabase asks (ACTIES-PASCAL 10), as in register-account. */
 export const MIN_PASSWORD = 12;
 
 export interface InviteView {

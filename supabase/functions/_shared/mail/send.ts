@@ -1,7 +1,8 @@
 // Sending a mail through the mail service, Brevo (ARCHITECTUUR 3.7 and 3.23). Every mail gets a row in
 // mail_log, also when sending fails. A failed mail never stops what the function was doing. A mail to the
 // address of a deleted account (step 2.18) never goes out and gets no row: a safety net next to the database,
-// which already leaves such a person out.
+// which already leaves such a person out. A mail to the test domain goes into test_mails for the test in
+// Playwright to read (step 2.19, ARCHITECTUUR 3.81). No other .invalid address is ever sent.
 import type { Db } from "../db.ts";
 
 export interface Mail {
@@ -32,6 +33,19 @@ export function isDeletedAddress(address: string): boolean {
   return address.trim().toLowerCase().endsWith(DELETED_DOMAIN);
 }
 
+/** The domain of the test accounts (ARCHITECTUUR 3.8). */
+export const TEST_DOMAIN = "@kordis-proef.invalid";
+
+/** Whether an address is that of a test account. */
+export function isTestAddress(address: string): boolean {
+  return address.trim().toLowerCase().endsWith(TEST_DOMAIN);
+}
+
+/** .invalid is no real domain (RFC 6761): such an address can never get a mail. */
+function isInvalidAddress(address: string): boolean {
+  return address.trim().toLowerCase().endsWith(".invalid");
+}
+
 /** `Kordis <hallo@example.nl>` or a bare address. */
 export function parseSender(value: string): { name: string; email: string } | null {
   const match = /^\s*(.*?)\s*<([^>]+)>\s*$/.exec(value);
@@ -44,6 +58,7 @@ export function brevoSender(apiKey: string | undefined, from: string | undefined
   return async (mail) => {
     const sender = from ? parseSender(from) : null;
     if (isDeletedAddress(mail.to)) return { sent: false, error: "deleted account" };
+    if (isInvalidAddress(mail.to)) return { sent: false, error: "address cannot receive mail" };
     if (!apiKey || !sender) return { sent: false, error: "mail service not configured" };
     try {
       const response = await doFetch("https://api.brevo.com/v3/smtp/email", {
@@ -73,10 +88,14 @@ export function loggedSender(send: SendMail, db: Pick<Db, "insert">): SendMail {
   return async (mail) => {
     // Not sent and not logged: the row would only keep the profile id that is in the address.
     if (isDeletedAddress(mail.to)) return { sent: false, error: "deleted account" };
-    const result: MailResult = await send(mail).catch((error: unknown) => ({
-      sent: false,
-      error: error instanceof Error ? error.message : "mail failed",
-    }));
+    const result: MailResult = isTestAddress(mail.to)
+      ? await db
+          .insert("test_mails", { kind: mail.kind, to_email: mail.to.trim().toLowerCase(), subject: mail.subject, text: mail.text })
+          .then(() => ({ sent: true, providerId: "test" }), () => ({ sent: false, error: "test mailbox failed" }))
+      : await send(mail).catch((error: unknown) => ({
+          sent: false,
+          error: error instanceof Error ? error.message : "mail failed",
+        }));
     await db
       .insert("mail_log", {
         kind: mail.kind,

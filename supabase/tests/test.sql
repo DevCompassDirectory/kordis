@@ -4426,6 +4426,56 @@ select test.ok('N250 het logboek van zijn relatie en zijn klus houdt de gebeurte
                     and record_id in (test.id('cD20'), test.id('bD20'))
                     and position('d20@test.nl' in coalesce(before::text, '') || coalesce(after::text, '')) > 0));
 
+-- ------------------------------------------------------------------ 2.19 de brievenbus van de test
+reset role;
+insert into test_mails (kind, to_email, subject, text, created_at) values
+  ('job.invite', 'e2e-1-zzp@kordis-proef.invalid', 'Een klus', 'https://kordis.example/klus/abc', now()),
+  ('job.invite', 'e2e-0-zzp@kordis-proef.invalid', 'Oud', 'https://kordis.example/klus/oud', now() - interval '2 days');
+select test.ok('N251 een mail voor de test gaat alleen naar het testdomein',
+  test.throws($$insert into test_mails (kind, to_email, subject, text) values ('job.invite', 'iemand@test.nl', 'x', 'x')$$));
+set role authenticated;
+select test.as('O');
+select test.ok('N252 een ingelogde gebruiker leest of schrijft de mails van de test niet',
+  test.throws($$select count(*) from test_mails$$)
+  and test.throws($$insert into test_mails (kind, to_email, subject, text) values ('x', 'a@kordis-proef.invalid', 'x', 'x')$$)
+  and test.throws($$select purge_test_mails()$$));
+set role anon;
+select test.ok('N253 zonder sessie ook niet', test.throws($$select count(*) from test_mails$$));
+reset role;
+select test.put('n254', case when purge_test_mails() = 1 then gen_random_uuid() end);
+select test.ok('N254 een mail van de test blijft een dag',
+  test.id('n254') is not null
+  and exists (select 1 from test_mails where to_email = 'e2e-1-zzp@kordis-proef.invalid')
+  and not exists (select 1 from test_mails where to_email = 'e2e-0-zzp@kordis-proef.invalid'));
+
+-- ------------------------------------------------------------------ 2.19 registreren met de link van een klus
+reset role;
+select test.put(k, gen_random_uuid()) from unnest(array['R9', 'bR9', 'bR9d']) k;
+insert into auth.users (id, email) values (test.id('R9'), 'r9@registreer.nl') on conflict (id) do nothing;
+insert into bookings
+select (jsonb_populate_record(null::bookings, to_jsonb(b) || jsonb_build_object(
+          'id', test.id(k), 'worker_profile_id', null, 'worker_org_id', null, 'invite_email', 'r9@registreer.nl',
+          'state', st, 'dossier_id', null))).*
+  from (select * from bookings where state = 'sent' order by created_at limit 1) b,
+       (values ('bR9', 'sent'), ('bR9d', 'draft')) v(k, st);
+insert into access_tokens (purpose, token_hash, subject_id, email, expires_at) values
+  ('booking_invite', 'job-reg-1', test.id('bR9'), 'r9@registreer.nl', now() + interval '14 days'),
+  ('booking_invite', 'job-reg-draft', test.id('bR9d'), 'r9@registreer.nl', now() + interval '14 days'),
+  ('booking_invite', 'job-reg-other', test.id('bR9'), 'iemand@registreer.nl', now() + interval '14 days');
+create temp table n255 as select
+  (select jsonb_build_object('code', code, 'kind', kind, 'purpose', purpose, 'email', email) from registration_invite_check('job-reg-1')) checked,
+  (select code from registration_invite_check('job-reg-draft')) draft,
+  (select code from registration_invite_check('job-reg-other')) other,
+  (select code from register_account(test.id('R9'), 'r9@registreer.nl', 'R', 'Negen', 'company', 'Negen BV', 'NL', 'kvk', '99990000', null, null, 'events', 'job-reg-1', '{"terms":"pilot 0.1","privacy":"pilot 0.1"}', null)) as_company;
+insert into reg_result select 'R9', r.code, r.org_id from register_account(test.id('R9'), 'r9@registreer.nl', 'R', 'Negen', 'sole_trader', 'Negen Licht', 'NL', 'kvk', '99990000', null, null, 'events', 'job-reg-1', '{"terms":"pilot 0.1","privacy":"pilot 0.1"}', null) r;
+select test.ok('N255 een nieuwe zzp''er maakt zijn account met de link van zijn klus; de link blijft voor de klus zelf',
+  (select checked = '{"code":"ok","kind":"sole_trader","purpose":"booking_invite","email":"r9@registreer.nl"}'::jsonb
+          and draft = 'token_invalid' and other = 'token_invalid' and as_company = 'invite_kind' from n255)
+  and (select code from reg_result where k = 'R9') = 'ok'
+  and exists (select 1 from organizations o join reg_result r on r.org = o.id where r.k = 'R9' and o.kind = 'sole_trader')
+  and not exists (select 1 from org_entitlements e join reg_result r on r.org = e.org_id where r.k = 'R9')
+  and (select used_at is null from access_tokens where token_hash = 'job-reg-1'));
+
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

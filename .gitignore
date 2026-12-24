@@ -6,3 +6,7 @@ build/
 !.env.example
 .DS_Store
 kordis-overdracht.tar.gz
+
+# The test in Playwright (step 2.19): traces and screenshots of a run
+e2e/.results/
+playwright-report/

@@ -1,7 +1,7 @@
 // E9 Afronden per persoon (step 2.9, ARCHITECTUUR 3.70), inside the shell of the app, with a pretend Supabase
 // and pretend functions. That no direction is readable and that the outcome counts, is checked in the
 // database (N134 to N138); here what the planner sees and does.
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -157,6 +157,18 @@ describe("E9 Afronden per persoon", () => {
     expect(await screen.findByText("De voorwaarden zijn ingebracht door Sven de Vries.")).toBeTruthy();
     expect(screen.getByText("Deze vraag gaat over de afspraak met Sven de Vries. Kies wat voor hem geldt.")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Alles/ })).toBeNull();
+  });
+
+  it("vraag 7 met het antwoord van de rol: hij staat leeg, en hetzelfde kiezen slaat hem op", async () => {
+    const { user, calls } = open("/dossiers/d1/afronden", { dossier_completion: completion(), set_dossier_answer: "role" });
+    const seven = (await screen.findByText("Vraag 7")).closest("[data-question='7']") as HTMLElement;
+    expect(seven.textContent).toContain("Rigger");
+    const same = within(seven).getByLabelText("Hij bepaalt zelf hoe") as HTMLInputElement;
+    expect(same.checked).toBe(false);
+    await user.click(same);
+    await waitFor(() =>
+      expect(calls.find((c) => c.name === "set_dossier_answer")?.args).toMatchObject({ target_question: "q7", new_value: "a" }),
+    );
   });
 
   it("niet geaccepteerd: stap 2 zegt waarom, met Herinner", async () => {

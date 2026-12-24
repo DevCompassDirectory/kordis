@@ -410,7 +410,7 @@ Bewust geen databasetrigger op `auth.users`. Die is onzichtbaar, moeilijk te tes
 | Een zzp'er die voor een klus wordt uitgenodigd | `booking_invite` |
 | Een zzp'er of bedrijf bij het kennismaken | `intro_invite` |
 
-`registration_invite_check` zegt bij een token voor welk adres en welke soort account hij is (Pascal 21-12, ARCHITECTUUR 3.65). Een uitnodiging voor de pilot neemt de soort van de aanmelding mee: zzp'er geeft een zzp-account, bedrijf of allebei een bedrijf. Een uitnodiging om kennis te maken van een bedrijf aan een persoon geeft een zzp-account, zolang de relatie nog wacht. Registreren met die uitnodiging neemt hem meteen aan (`accept_connection`); het token van de pilot wordt bij registreren gebruikt, dat van de kennismaking bij het aannemen.
+`registration_invite_check` zegt bij een token voor welk adres en welke soort account hij is (Pascal 21-12, ARCHITECTUUR 3.65). Een uitnodiging voor de pilot neemt de soort van de aanmelding mee: zzp'er geeft een zzp-account, bedrijf of allebei een bedrijf. Een uitnodiging om kennis te maken van een bedrijf aan een persoon geeft een zzp-account, zolang de relatie nog wacht. Registreren met die uitnodiging neemt hem meteen aan (`accept_connection`); het token van de pilot wordt bij registreren gebruikt, dat van de kennismaking bij het aannemen. Ook de link van een klus die een bedrijf aan een adres stuurde geeft een zzp-account, zolang de klus op antwoord wacht (migratie 0061, ARCHITECTUUR 3.81); die link blijft, want hij neemt de klus daarna zelf aan op F4.
 
 Een pilotbedrijf krijgt het recht op de kern met `source = 'pilot'` en `valid_until = '2027-09-30'`: op 1 oktober 2027 loopt het recht af, zonder stilzwijgende overgang naar betalen. Lezen en exporteren blijft (3.4). Na de pilot gaat de instelling op `open` en schrijft de webhook van Stripe de rechten.
 
@@ -679,6 +679,7 @@ alter table newsletter_subscriptions enable row level security;
 - **Geen client leest of schrijft deze tabellen**, ook niet zonder sessie. Het formulier praat met de functie.
 - **De telling van bezoek staat in `page_views`** (migratie `0011`, ARCHITECTUUR 3.31): het moment, het pad, het domein van herkomst, of het de eerste pagina van een bezoek is, telefoon of computer, en bij een klik de plek van de knop. Geen adres van de verbinding, geen browser, niets dat een bezoeker herkent. Beveiliging aan en geen enkele regel: alleen `track-visit` schrijft, met de service role. Een rij gaat na `retention_days_page_views` dagen weg, standaard 395, via `purge_expired()` (migratie `0010` en `0011`).
 - **Fouten in de app staan in `client_errors`** (migratie `0012`, ARCHITECTUUR 3.37): het moment, het kenmerk, de foutmelding (ten hoogste 300 tekens), de stack zonder host en query, het patroon van de pagina, de versie, de browser en telefoon of computer. Geen adres van de verbinding, geen sessie, geen echt adres van een pagina. Beveiliging aan en geen enkele regel: alleen `report-error` schrijft, met de service role. Een rij gaat na `retention_days_client_errors` dagen weg, standaard 90, via `purge_expired()`.
+- **De mails van de test staan in `test_mails`** (migratie `0060`, ARCHITECTUUR 3.81): een mail aan een adres op `@kordis-proef.invalid` gaat niet naar Brevo maar hierin, met de soort, het onderwerp en de tekst, zodat de test in Playwright de link kan lezen. Een check laat alleen dat domein toe. Beveiliging aan en geen enkele regel; alleen de service role leest en schrijft. Een rij gaat na een dag weg, via `purge_test_mails()` elke nacht.
 
 ### 3.9 Meekijken door Kordis
 
@@ -3637,7 +3638,7 @@ Wie wat leest en schrijft, per tabel. "Functie" betekent: alleen via een edge fu
 | `access_tokens` | niemand | functie |
 | `legal_acceptances` | de persoon zelf; de eigenaar die van zijn onderneming | functie |
 | `app_settings` | iedere ingelogde gebruiker | niemand |
-| `pilot_applications`, `contact_messages`, `newsletter_subscriptions`, `page_views`, `client_errors` | niemand | functie |
+| `pilot_applications`, `contact_messages`, `newsletter_subscriptions`, `page_views`, `client_errors`, `test_mails` | niemand | functie |
 | `support_access_grants` | wie de toestemming gaf; de eigenaar die van zijn bedrijf | via `grant_support_access` en `revoke_support_access` |
 | `support_access_log` | wie de toestemming mag lezen | functie (ons beheer) |
 | `certificate_types`, `intake_versions` | iedere ingelogde gebruiker | niemand |

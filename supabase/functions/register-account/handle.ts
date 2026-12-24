@@ -16,7 +16,7 @@ import { tokenHash } from "../_shared/token.ts";
 export const MAX_REGISTER_PER_HOUR = 10;
 export const MAX_CHECK_PER_HOUR = 30;
 const WINDOW_SECONDS = 3600;
-/** At least as long as Supabase asks (ACTIES-PASCAL 0). */
+/** At least as long as Supabase asks (ACTIES-PASCAL 10). */
 export const MIN_PASSWORD = 12;
 
 /** During the pilot an account needs an invitation (DATABASE 3.3). Equal to src/core/auth/registration.ts. */
@@ -48,7 +48,7 @@ export interface RegisterArgs {
 export interface CheckedInvite {
   code: string;
   email: string | null;
-  purpose?: "pilot_invite" | "intro_invite" | null;
+  purpose?: "pilot_invite" | "intro_invite" | "booking_invite" | null;
   kind?: "company" | "sole_trader" | null;
 }
 

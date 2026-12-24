@@ -26,7 +26,10 @@ export function QuestionStep({ completion, question, total, onSave }: QuestionSt
   const confirmed = question.answer?.confirmed === true;
   const tapOnly = question.scope === "role" && !question.open && shared !== null;
   const [editing, setEditing] = useState(false);
-  const [value, setValue] = useState<string | null>(question.answer?.value ?? null);
+  // An open question (7, 8 and 9) comes with the role's answer filled in but not confirmed. It starts empty,
+  // with that answer above it: choosing the same one is then a choice that saves (found by the test, 2.19).
+  const openFromRole = question.open && !confirmed;
+  const [value, setValue] = useState<string | null>(openFromRole ? null : (question.answer?.value ?? null));
   const [note, setNote] = useState(question.answer?.note ?? "");
   const [busy, setBusy] = useState(false);
   const [needsNote, setNeedsNote] = useState(false);
@@ -94,6 +97,12 @@ export function QuestionStep({ completion, question, total, onSave }: QuestionSt
   return (
     <div data-question={question.number} className="flex flex-col gap-2">
       {question.open && <p className="m-0 text-[13px] leading-5 text-text-secondary">{text("complete.open", { name })}</p>}
+      {openFromRole && shared && !rolesDiffer && (
+        <p className="m-0 text-[13px] leading-5">
+          <span className="text-text-muted">{text("complete.roleAnswer", { role: shared.roleName })}: </span>
+          {labelOf(shared.value)}
+        </p>
+      )}
       {rolesDiffer && (
         <div className="flex flex-col gap-1 text-[13px] leading-5">
           <p className="m-0 text-text-secondary">{text("complete.roles.differ", { name })}</p>

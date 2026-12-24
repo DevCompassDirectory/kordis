@@ -182,6 +182,19 @@ describe("register-account", () => {
     expect(mails.map((m) => m.to)).toEqual(["mark@dewit.nl", "planner@bedrijf.nl"]);
   });
 
+  it("lets a new zzp'er in with the link of his job, without the pilot and without saying yes to the job", async () => {
+    const { deps, registered, accepted } = setup({ invite: { purpose: "booking_invite", kind: "sole_trader" } });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(await answer(await handle(call({ action: "check", invite: INVITE }), deps))).toEqual({
+      status: 200,
+      body: { ok: true, data: { email: "mark@dewit.nl", kind: "sole_trader", pilot: false } },
+    });
+    const worker = company({ kind: "sole_trader", acceptDpa: undefined, acceptPilot: undefined });
+    expect((await handle(call(worker), deps)).status).toBe(200);
+    expect(registered[0]!.versions).toEqual({ terms: legalDocuments.terms.version, privacy: legalDocuments.privacy.version });
+    expect(accepted).toEqual([]);
+  });
+
   it("needs every acceptance that belongs to the account", async () => {
     const { deps } = setup();
     await new Promise((r) => setTimeout(r, 0));
