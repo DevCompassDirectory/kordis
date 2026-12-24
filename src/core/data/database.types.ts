@@ -6163,6 +6163,10 @@ export type Database = {
         Args: { p_actor: string; p_inquiry: string; p_tokens: Json }
         Returns: Json
       }
+      send_signal: {
+        Args: { p_event: string; p_topic: string }
+        Returns: undefined
+      }
       set_dossier_answer: {
         Args: {
           new_note?: string
@@ -6208,6 +6212,8 @@ export type Database = {
       }
       setting_int: { Args: { setting_key: string }; Returns: number }
       shared_certificates: { Args: { p_connection: string }; Returns: Json }
+      signal_documents: { Args: { p_documents: string[] }; Returns: undefined }
+      signal_topic_allowed: { Args: { p_topic: string }; Returns: boolean }
       signature_request_status: {
         Args: {
           sr: Omit<

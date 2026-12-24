@@ -892,7 +892,7 @@ De rail is 240 pixels uitgeklapt en 52 ingeklapt. Tellers zijn een getal, geen b
 
 ### 5.5 Signalen
 
-Realtime komt in M3, op twee plekken: de stand van een handtekening en de teller van de meldingen. Een signaal bevat een gebeurtenis en nooit inhoud. De hook `useSignal(channel, onEvent)` in `core/data` doet een ding: de query ongeldig maken, zodat de pagina opnieuw ophaalt met zijn eigen rechten. Tot M3 verversen lijsten bij het terugkeren naar het venster.
+Realtime komt in M3, op twee plekken: de stand van een handtekening en de teller van de meldingen. Een signaal bevat een gebeurtenis en nooit inhoud. De hook `useSignal(channel, onEvent)` in `core/data` doet een ding: de query ongeldig maken, zodat de pagina opnieuw ophaalt met zijn eigen rechten. Gebouwd in stap 3.5: een kanaal per onderwerp, hoeveel delen er ook luisteren, en `app/Signals` luistert voor de hele app, op het eigen kanaal en als eigenaar of planner op dat van de onderneming. Bij elk signaal haalt hij opnieuw op wat op het scherm staat. Lukt Realtime niet, dan werkt de pagina zoals daarvoor.
 
 ---
 

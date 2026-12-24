@@ -4790,6 +4790,84 @@ select test.ok('N292 zonder sessie geen stand en niet uitzetten',
   and test.throws($$select calendar_feed('cal-h5')$$));
 reset role;
 
+-- ------------------------------------------------------------------ 3.5 signalen
+reset role;
+select test.ok('N293 geen enkel signaal in de hele test heeft inhoud: leeg, privé, en alleen op het kanaal van een persoon of een onderneming',
+  (select count(*) from realtime.messages where event = 'notification') > 0
+  and (select count(*) from realtime.messages where event = 'signature') > 0
+  and not exists (select 1 from realtime.messages
+                   where payload <> '{}'::jsonb or private is not true or extension <> 'broadcast'
+                      or event not in ('notification', 'signature')
+                      or topic !~ '^(profile|org):[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'));
+delete from realtime.messages;
+insert into notifications (profile_id, org_id, kind) values
+  (test.id('O'), test.id('A'), 'n293'), (test.id('O'), test.id('A'), 'n293'), (test.id('P'), test.id('A'), 'n293');
+select test.ok('N294 een nieuwe melding geeft een leeg signaal aan die persoon, een per persoon, ook bij twee meldingen tegelijk',
+  (select array_agg(topic order by topic) from realtime.messages)
+    = (select array_agg(t order by t) from unnest(array['profile:' || test.id('O'), 'profile:' || test.id('P')]) t)
+  and (select bool_and(event = 'notification' and payload = '{}'::jsonb) from realtime.messages));
+delete from notifications where kind = 'n293';
+delete from realtime.messages;
+create temp table n295x as
+  select sr.id, sr.document_id, d.org_id from signature_requests sr join documents d on d.id = sr.document_id
+   where d.org_id = test.id('A') and sr.signer_profile_id is not null order by sr.created_at limit 1;
+update signature_requests set updated_at = now() where id = (select id from n295x);
+select test.ok('N295 een verzoek om te tekenen dat verandert, geeft een leeg signaal aan de onderneming en aan wie moet tekenen',
+  (select count(*) from n295x) = 1
+  and exists (select 1 from realtime.messages where topic = 'org:' || test.id('A'))
+  and (select count(*) from realtime.messages)
+      = 1 + (select count(distinct signer_profile_id) from signature_requests
+              where document_id = (select document_id from n295x) and signer_profile_id is not null)
+  and (select bool_and(event = 'signature' and payload = '{}'::jsonb) from realtime.messages));
+select send_signal('profile:' || test.id('O'), 'notification');
+select send_signal('org:' || test.id('A'), 'signature');
+select send_signal('org:' || test.id('Xorg'), 'signature');
+set role authenticated;
+select test.as('O');
+select set_config('realtime.topic', 'profile:' || test.id('O'), false);
+create temp table n296 (who text, n bigint, other bigint);
+insert into n296 select 'own', count(*), count(*) filter (where topic <> 'profile:' || test.id('O')) from realtime.messages;
+select test.as('P');
+insert into n296 select 'other', count(*), 0 from realtime.messages;
+select test.ok('N296 op het kanaal van een persoon luistert alleen die persoon, en hij ziet alleen dat kanaal',
+  (select n from n296 where who = 'own') > 0 and (select other from n296 where who = 'own') = 0
+  and (select n from n296 where who = 'other') = 0);
+select set_config('realtime.topic', 'org:' || test.id('A'), false);
+create temp table n297 (who text, n bigint);
+select test.as('O');
+insert into n297 select 'O', count(*) from realtime.messages;
+select test.as('P');
+insert into n297 select 'P', count(*) from realtime.messages;
+select test.as('L');
+insert into n297 select 'L', count(*) from realtime.messages;
+select test.as('E');
+insert into n297 select 'E', count(*) from realtime.messages;
+select test.as('X');
+insert into n297 select 'X', count(*) from realtime.messages;
+select test.as('Z1');
+insert into n297 select 'Z1', count(*) from realtime.messages;
+select test.ok('N297 op het kanaal van een onderneming luisteren alleen de eigenaar en de planner',
+  (select n from n297 where who = 'O') > 0 and (select n from n297 where who = 'P') > 0
+  and (select coalesce(sum(n), 0) from n297 where who in ('L', 'E', 'X', 'Z1')) = 0);
+select test.as('O');
+select test.ok('N298 een kanaal dat niet bestaat of niet van jou is, mag niet',
+  not signal_topic_allowed('profile:' || test.id('P')) and not signal_topic_allowed('org:' || test.id('Xorg'))
+  and not signal_topic_allowed('profile:geen-id') and not signal_topic_allowed('room:1')
+  and not signal_topic_allowed(null) and signal_topic_allowed('org:' || test.id('A')));
+select test.ok('N299 een browser stuurt zelf geen signaal: niet in de tabel en niet met de functie',
+  test.throws($$insert into realtime.messages (topic, extension, payload, event, private)
+                values ('profile:' || auth.uid(), 'broadcast', '{}', 'notification', true)$$)
+  and test.throws($$select send_signal('profile:' || auth.uid(), 'notification')$$)
+  and test.throws($$select signal_documents(array[]::uuid[])$$));
+select set_config('realtime.topic', '', false);
+reset role;
+select set_config('realtime.topic', 'profile:' || test.id('O'), false);
+set role anon;
+select test.ok('N300 zonder sessie luister je nergens',
+  (select count(*) from realtime.messages) = 0 and test.throws($$select signal_topic_allowed('org:' || gen_random_uuid())$$));
+reset role;
+select set_config('realtime.topic', '', false);
+
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

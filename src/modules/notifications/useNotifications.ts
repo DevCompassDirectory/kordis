@@ -1,9 +1,9 @@
-// The queries of the bell, the panel and G3, and marking read. The count asks again every minute; at once
-// comes with the signals of step 3.5 (ARCHITECTUUR 3.84).
+// The queries of the bell, the panel and G3, and marking read. A new notification comes at once with a signal
+// (step 3.5, ARCHITECTUUR 3.87); every five minutes the count asks again, in case a signal did not arrive.
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchCount, markRead, notificationKeys } from "~/modules/notifications/notifications";
 
-export const countRefreshMs = 60_000;
+export const countRefreshMs = 5 * 60_000;
 
 export function useNotificationCount(orgId: string | null) {
   return useQuery({

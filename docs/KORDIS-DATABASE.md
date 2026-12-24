@@ -88,10 +88,11 @@ Er wordt niets hard verwijderd wat onderdeel van een dossier is of was. Drie niv
 
 ### 1.5 Triggers, bewust minimaal
 
-Er zijn precies **twee** soorten trigger in dit schema, met twee uitzonderingen voor integriteit (5.3 en 6.4):
+Er zijn precies **drie** soorten trigger in dit schema, met twee uitzonderingen voor integriteit (5.3 en 6.4):
 
 1. `set_updated_at()`, op elke tabel met `updated_at`
 2. `write_audit()`, op de tabellen die in de dossier-export horen
+3. een signaal zonder inhoud (10.5 en 12.3), sinds stap 3.5: bij een nieuwe melding, een nieuwe handtekening en een verzoek om te tekenen dat verandert. De trigger stuurt alleen dat er iets gebeurde en doet verder niets. Een melding wordt op tientallen plekken geschreven, in databasefuncties; een trigger is de enige plek die ze allemaal ziet
 
 **Notificaties, e-mails en afgeleide statussen komen nooit uit een trigger.** Die horen in de applicatielaag of in een edge function. Triggerlogica is onzichtbaar tijdens debuggen, moeilijk te testen en zorgt ervoor dat één insert in de UI drie onverwachte dingen doet. Waar in oudere iteraties een trigger stond die via `auth.users` moest joinen, is dat nu een expliciete functieaanroep vanuit de applicatie.
 
@@ -3598,7 +3599,7 @@ De client haalt na het bericht opnieuw op via zijn eigen sessie, waar RLS gewoon
 
 Daaruit volgt ook de techniekkeuze: **Broadcast vanuit de applicatielaag, geen Postgres Changes op tabellen.** Postgres Changes draait de policies opnieuw voor elke abonnee bij elke wijziging, met `can_read_booking()`, dat de keten omhoog loopt, is dat onnodig zware belasting voor informatie die de client toch opnieuw ophaalt. Zie 12.3.
 
-Kanalen zijn privé. Op `org:{org_id}` mogen alleen eigenaar en planner van die organisatie meeluisteren, op `profile:{profile_id}` alleen de persoon zelf.
+Kanalen zijn privé. Op `org:{org_id}` mogen alleen eigenaar en planner van die organisatie meeluisteren, op `profile:{profile_id}` alleen de persoon zelf. Gebouwd in stap 3.5 (migratie 0066): `signal_topic_allowed` beslist het, met een policy op `realtime.messages` voor lezen en geen policy voor schrijven. Een signaal is altijd leeg: `{}`, met als gebeurtenis `notification` of `signature`. Op Supabase zet `realtime.send` er het eigen id van het bericht bij; dat zegt niets over wat er gebeurde.
 
 ### 10.6 Onwijzigbare tabellen
 
@@ -4469,14 +4470,14 @@ Elf functies werken met een token en zonder sessie: `accept-org-invite`, `get-in
 
 ### 12.3 Realtime, kanaalconventie
 
-Realtime gaat pas aan in **M3**, en in de kern op precies twee plekken. De derde, de aanvragen van een bedrijf dat crew levert, komt met Planning, in de fase MP. Overal elders geeft React Query met invalidatie bij vensterfocus hetzelfde gevoel voor nul verbindingen; een dossier invullen is een solo-handeling en daar is realtime pure overhead.
+Realtime gaat pas aan in **M3**, en in de kern op drie plekken: de stand van een handtekening en de teller van de meldingen met een signaal (stap 3.5), en de tab Mensen, die sinds stap 2.8 de wijzigingen van `bookings` volgt (ARCHITECTUUR 3.69). De aanvragen van een bedrijf dat crew levert komen met Planning, in de fase MP. Overal elders geeft React Query met invalidatie bij vensterfocus hetzelfde gevoel voor nul verbindingen; een dossier invullen is een solo-handeling en daar is realtime pure overhead.
 
 | Kanaal | Waarvoor | Wie stuurt |
 |---|---|---|
-| `org:{org_id}` | Handtekeningstatus, antwoorden op een uitvraag | `submit-signature`, `request-signature`, `respond-to-inquiry` |
-| `profile:{profile_id}` | De teller van de meldingen | elke functie die een melding schrijft (9.3) |
+| `org:{org_id}` | De stand van een handtekening op een document van de onderneming | de trigger op `signatures` en `signature_requests` |
+| `profile:{profile_id}` | De teller van de meldingen, en de stand van een handtekening waar je om is gevraagd | de trigger op `notifications`, en die op `signatures` en `signature_requests` |
 
-De edge function die de e-mail al verstuurt, stuurt in dezelfde stap de broadcast. Dat is consistent met paragraaf 1.5: notificaties leven in de applicatielaag, niet in triggers.
+Het signaal komt uit een trigger die niets anders doet (1.5, gebouwd in stap 3.5). Elk antwoord op een uitvraag maakt al een melding voor eigenaar en planner, dus de uitvraag heeft geen eigen signaal. De app luistert op het eigen kanaal en, als eigenaar of planner, op dat van de onderneming. Bij elk signaal haalt hij opnieuw op wat op het scherm staat. De bel vraagt daarnaast elke vijf minuten opnieuw, voor het geval een signaal niet aankomt.
 
 Kostenkant, ter afweging vastgelegd: het Pro-plan dekt 500 gelijktijdige piekverbindingen en 5 miljoen berichten per maand; daarboven geldt $10 per 1.000 verbindingen en $2,50 per miljoen berichten. Met ongeveer 2.000 tot 3.000 kopende bedrijven in de doelmarkt zit een reëel gebruikspatroon ver onder die grens. **De reden om realtime beperkt te houden is dus niet de factuur, maar de belasting op de policies en het lekrisico uit 10.5.**
 
@@ -4534,7 +4535,7 @@ Elke migratie met policies krijgt een test die als zes personen inlogt: een eige
 
 ## 14. Wat hier bewust niet in zit
 
-**De tabellen van de zeven modules.** Planning, Uren en facturatie, Materiaal, Evenement, Accreditatie, Ticketing en Verhuur en offertes zijn uitgewerkt in KORDIS-FLOWS, maar hun tabellen staan hier nog niet. Die komen als aanvulling op dit document wanneer de paginadocumenten van een module er zijn. Principe 9 blijft gelden: het plan beschrijft de hele app, code van een volgende module schrijven we pas na het go-signaal van de huidige.
+**De tabellen van de zes modules, en van Planning.** Uren en facturatie, Materiaal, Evenement, Accreditatie, Ticketing en Verhuur en offertes zijn uitgewerkt in KORDIS-FLOWS, maar hun tabellen staan hier nog niet. Die komen als aanvulling op dit document wanneer de paginadocumenten van een module er zijn. Principe 9 blijft voor hen gelden: het plan beschrijft de hele app, code van een volgende module schrijven we pas na het go-signaal van de huidige. Planning hoort sinds 24-12 bij de kern; de tabellen komen in de fase MP (BOUWPLAN P.4).
 
 Wat de kern daarvoor wel al doet:
 

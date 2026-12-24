@@ -5,6 +5,7 @@ import { QueryClientProvider, useQuery, useQueryClient } from "@tanstack/react-q
 import { type ReactNode, useCallback, useMemo, useState } from "react";
 import { Outlet, useNavigate } from "react-router";
 import { switchParty, useActiveParty } from "~/core/auth/activeParty";
+import { useSession } from "~/core/auth/session";
 import { createQueryClient } from "~/core/data/queryClient";
 import { useText } from "~/core/i18n/useText";
 import { AppFrame } from "~/core/layout";
@@ -16,6 +17,7 @@ import { RequireSession } from "~/app/guards/RequireSession";
 import { startOf } from "~/app/navigation";
 import { PartyContext, type PartyContextValue } from "~/app/party";
 import { ReportProvider } from "~/app/ReportDialog";
+import { Signals } from "~/app/Signals";
 import { useNotificationCount } from "~/modules/notifications";
 
 function Loading() {
@@ -31,6 +33,7 @@ function Loading() {
 
 function WithParty({ children }: { children: ReactNode }) {
   const state = useActiveParty();
+  const session = useSession();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const text = useText();
@@ -65,6 +68,11 @@ function WithParty({ children }: { children: ReactNode }) {
   if (!value) throw new Error("no_active_party");
   return (
     <PartyContext.Provider value={value}>
+      <Signals
+        profileId={session.status === "signed_in" ? session.userId : null}
+        orgId={value.party.orgId}
+        role={value.party.role}
+      />
       <AppFrame
         banner={<OfflineBar />}
         rail={

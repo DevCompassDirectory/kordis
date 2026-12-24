@@ -1547,3 +1547,18 @@ Besloten door Pascal op 24-12 (MASTERPLAN besluit 33 tot en met 36).
 | De eigen agenda twee kanten op | de gebruiker kiest welke van zijn agenda's meetellen (H6 8, PL-11). De manier (een adres van de eigen agenda, of een koppeling met Google en Microsoft) kiezen we in P.2 |
 | Principe 9 | geldt niet voor Planning. Voor de zes modules blijft het go-signaal |
 | Stap 3.4 | blijft een kant op en gaat zo door. Twee kanten op komt in MP |
+
+### 3.87 Signalen (24-12)
+
+| Onderwerp | Besluit |
+|---|---|
+| Wat een signaal is | een bericht op een privékanaal van Realtime dat zegt dat er iets gebeurde, nooit wat: de inhoud is altijd `{}`, zonder naam of id. De gebeurtenis heet `notification` of `signature`. Wie luistert, haalt opnieuw op met zijn eigen rechten (DATABASE 10.5) |
+| De kanalen | `profile:<id>` alleen voor die persoon, `org:<id>` alleen voor eigenaar en planner. `signal_topic_allowed` beslist het, in een policy op `realtime.messages` voor lezen. Er is geen policy voor schrijven: een browser stuurt nooit een signaal (N299) |
+| Waar het vandaan komt | drie triggers die alleen een signaal sturen (migratie 0066, DATABASE 1.5). Een nieuwe melding geeft een signaal aan die persoon, een per persoon per statement. Een nieuwe handtekening of een verzoek dat verandert (geweigerd, ingetrokken, bekeken) geeft een signaal aan de onderneming van het document en aan iedereen die moet tekenen. Dit wijkt af van DATABASE 12.3, waar de edge function het signaal stuurde: meldingen worden op 56 plekken in 16 migraties geschreven, meestal in een databasefunctie. Akkoord van Pascal op 24-12 |
+| De uitvraag | geen eigen signaal. Elk antwoord maakt al een melding voor eigenaar en planner, dezelfde mensen als op het kanaal van de onderneming |
+| Een signaal faalt nooit door | `send_signal` vangt elke fout op: lukt het sturen niet, dan gaat de handtekening of de melding gewoon door |
+| In de app | `useSignal(topic, onEvent)` in `core/data`: een privékanaal per onderwerp, gedeeld als twee delen luisteren, dicht als de laatste stopt, en pas open nadat de sessie aan Realtime is doorgegeven. `app/Signals` luistert in de schil van de app op het eigen kanaal en, als eigenaar of planner, op dat van de onderneming. Bij elk signaal maakt hij alle queries ongeldig: wat op het scherm staat leest opnieuw, de rest wordt opnieuw gelezen als het weer nodig is. Lukt Realtime niet, dan werkt de pagina zoals daarvoor |
+| De bel | vraagt nog elke vijf minuten opnieuw, voor het geval een signaal niet aankomt (was elke minuut, 3.84) |
+| Op Supabase | `realtime.send` zet er zelf het eigen id van het bericht bij, `{"id": ...}`. Dat is geen id van Kordis en zegt niets over de melding of het document; nagekeken op 24-12. In het project een melding voor het testaccount gemaakt: het getal bij de bel ging zonder herladen van niets ongelezen naar 1, en na weghalen en een signaal weer terug |
+| De tab Mensen | blijft de wijzigingen van `bookings` volgen, zoals in 3.69. DATABASE 12.3 noemt hem nu als derde plek |
+| Databasetests | N293 tot en met N300: geen enkel signaal in de hele test heeft inhoud; een melding geeft een signaal per persoon; een verzoek dat verandert geeft er een aan de onderneming en aan wie tekent; wie op welk kanaal mag luisteren (eigenaar en planner wel, projectleider, medewerker, buitenstaander en zzp'er niet); een verkeerd kanaal; zelf sturen kan niet; zonder sessie niets. Voor de test staat een nabootsing van Realtime in `supabase/tests/shims.sql` |
