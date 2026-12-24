@@ -29,7 +29,7 @@ describe("Prijzen", () => {
     const { container } = renderPricing();
     expect(
       flat(container.querySelector("section[data-layout=hero]")!.textContent),
-    ).toContain("€ 39,50 per maand voor wie inhuurt. Gratis voor zzp'ers.");
+    ).toContain("€ 49,50 per maand voor wie inhuurt. Gratis voor zzp'ers.");
     const cards = [
       ...container.querySelectorAll<HTMLElement>("[data-price-card]"),
     ];
@@ -38,16 +38,17 @@ describe("Prijzen", () => {
       "worker",
       "crew",
     ]);
-    expect(flat(cards[0]!.textContent)).toContain("€ 39,50 per maand");
-    expect(flat(cards[0]!.textContent)).toContain("of € 395 per jaar");
+    expect(flat(cards[0]!.textContent)).toContain("€ 49,50 per maand");
+    expect(flat(cards[0]!.textContent)).toContain("of € 495 per jaar");
     expect(cards[0]).toHaveTextContent("zonder btw");
     expect(cards[1]).toHaveTextContent("Gratis, altijd");
-    expect(flat(cards[2]!.textContent)).toContain("daarna € 39,50 per maand");
+    expect(flat(cards[2]!.textContent)).toContain("daarna € 49,50 per maand");
     for (const card of cards) {
       expect(card.className).toContain("h-full");
       expect(card.querySelectorAll("li").length).toBeGreaterThan(0);
     }
-    expect(within(cards[0]!).getAllByRole("listitem")).toHaveLength(8);
+    expect(within(cards[0]!).getAllByRole("listitem")).toHaveLength(10);
+    expect(cards[0]).toHaveTextContent("De planning in dagen en shifts met je team");
     expect(within(cards[1]!).getAllByRole("listitem")).toHaveLength(5);
   });
 
@@ -60,19 +61,18 @@ describe("Prijzen", () => {
     expect(flat(container.textContent)).toContain(
       "€ 42 per maand voor wie inhuurt",
     );
-    expect(flat(container.textContent)).not.toContain("39,50");
+    expect(flat(container.textContent)).not.toContain("49,50");
   });
 
   it("has the price of every module, and of nothing else", () => {
     const { container } = renderPricing();
     const main = container.querySelector("main")!;
     const amounts = flat(main.textContent).match(/€ [\d.,]+/g) ?? [];
-    expect(new Set(amounts)).toEqual(new Set(["€ 39,50", "€ 395", "€ 25"]));
+    expect(new Set(amounts)).toEqual(new Set(["€ 49,50", "€ 495", "€ 25"]));
     expect(main.textContent).not.toMatch(/plafond|hoofdopdrachtnemer/);
     const block = main.querySelector<HTMLElement>("[data-pricing-modules]")!;
     const cards = [...block.querySelectorAll<HTMLElement>("[data-module]")];
     expect(cards.map((card) => card.dataset.module)).toEqual([
-      "planning",
       "hours",
       "materials",
       "event",
@@ -121,14 +121,14 @@ describe("Prijzen", () => {
       flat(container.querySelector("[data-price-card=company]")!.textContent);
     const crew = () =>
       flat(container.querySelector("[data-price-card=crew]")!.textContent);
-    expect(company()).toContain("€ 39,50 per maand");
-    expect(company()).toContain("of € 395 per jaar");
+    expect(company()).toContain("€ 49,50 per maand");
+    expect(company()).toContain("of € 495 per jaar");
     await user.click(year);
     expect(year).toHaveAttribute("aria-pressed", "true");
     expect(month).toHaveAttribute("aria-pressed", "false");
-    expect(company()).toContain("€ 395 per jaar");
-    expect(company()).toContain("of € 39,50 per maand");
-    expect(crew()).toContain("daarna € 395 per jaar");
+    expect(company()).toContain("€ 495 per jaar");
+    expect(company()).toContain("of € 49,50 per maand");
+    expect(crew()).toContain("daarna € 495 per jaar");
     expect(
       flat(container.querySelector("[data-price-card=worker]")!.textContent),
     ).toContain("Gratis, altijd");

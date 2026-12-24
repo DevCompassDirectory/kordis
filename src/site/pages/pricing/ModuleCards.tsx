@@ -7,7 +7,8 @@ import { moduleBodyKey, moduleTitleKey, siteModules } from "~/site/modules";
 
 /**
  * The modules besides the core (A08 5): each with its icon, its stage, one line, and what it costs a
- * month. A card goes to the block of its module on Functies.
+ * month. Planning is part of the core since 24-12, so it has no card. A card goes to the block of
+ * its module on Functies.
  */
 export function ModuleCards({ modulePrice }: { modulePrice: string }) {
   const text = useText();
@@ -17,7 +18,7 @@ export function ModuleCards({ modulePrice }: { modulePrice: string }) {
       className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 sm:auto-rows-fr lg:grid-cols-4"
     >
       {siteModules
-        .filter((module) => module.key !== "core")
+        .filter((module) => !module.inCore)
         .map((module) => (
           <li key={module.key} data-module={module.key}>
             <a

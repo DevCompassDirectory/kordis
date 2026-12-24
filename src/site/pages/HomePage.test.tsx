@@ -96,7 +96,7 @@ describe("Home", () => {
       [...new Set(pageText(container).match(/€\s?[\d.,]+/g))].map((amount) =>
         amount.replace(/\s/g, " "),
       ),
-    ).toEqual(["€ 39,50"]);
+    ).toEqual(["€ 49,50"]);
     const later = container.querySelectorAll(
       "section[data-layout=roadmap] li[data-stage=later]",
     );

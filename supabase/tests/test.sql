@@ -4868,6 +4868,14 @@ select test.ok('N300 zonder sessie luister je nergens',
 reset role;
 select set_config('realtime.topic', '', false);
 
+
+-- P.1 de prijs van de kern
+reset role;
+select test.ok('N301 de kern kost 4950 en Planning is geen losse module meer',
+  (select monthly_price_cents from modules where key = 'core') = 4950
+  and not exists (select 1 from modules where key = 'planning')
+  and (select count(*) from modules) = 7);
+
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

@@ -230,7 +230,7 @@ Wat een rol kan, als eigen tekst voor D1 (ARCHITECTUUR 3.41):
 | `auth.choose.company.1` | Projecten met rollen en mensen |
 | `auth.choose.company.2` | Een dossier per persoon, vastgelegd en getekend |
 | `auth.choose.company.3` | Collega's die meewerken |
-| `auth.choose.company.price` | € 39,50 per maand, zonder btw |
+| `auth.choose.company.price` | € 49,50 per maand, zonder btw |
 | `auth.choose.worker.title` | Zzp'er |
 | `auth.choose.worker.body` | Je wordt ingehuurd. |
 | `auth.choose.worker.1` | Je werk-paspoort met certificaten |
@@ -558,11 +558,11 @@ De geldigheid van een uur is ons voorstel en moet gelijk zijn aan de instelling 
 | `settings.modules.have` | Wat je hebt |
 | `settings.modules.core` | Mensen en dossiers |
 | `settings.modules.pilot.title` | Je doet mee aan de pilot |
-| `settings.modules.pilot.body` | Tot {date} kost Kordis niets. Daarna is het € 39,50 per maand, zonder btw. Er gaat niets vanzelf over in een abonnement. We nemen voor die datum contact met je op. |
+| `settings.modules.pilot.body` | Tot {date} kost Kordis niets. Daarna is het € 49,50 per maand, zonder btw. Er gaat niets vanzelf over in een abonnement. We nemen voor die datum contact met je op. |
 | `settings.modules.worker.free.title` | Je account is gratis |
 | `settings.modules.worker.free.body` | En dat blijft zo. Je paspoort, je voorwaarden, je klussen en ondertekenen kosten niets. |
 | `settings.modules.hire.title` | Zelf mensen inhuren |
-| `settings.modules.hire.body` | Voor als je een klus aanneemt en je eigen mensen meebrengt. Je bent dan hun opdrachtgever en maakt voor ieder een dossier. De eerste tien dossiers zijn gratis, daarna € 39,50 per maand. |
+| `settings.modules.hire.body` | Voor als je een klus aanneemt en je eigen mensen meebrengt. Je bent dan hun opdrachtgever en maakt voor ieder een dossier. De eerste tien dossiers zijn gratis, daarna € 49,50 per maand. |
 | `settings.modules.hire.enable` | Aanzetten |
 | `settings.modules.hire.confirm.title` | Zelf mensen inhuren aanzetten |
 | `settings.modules.hire.confirm.body` | Projecten, Dossiers en Netwerk komen in je menu. Je legt dan gegevens van anderen vast. Daarom ga je akkoord met de verwerkersovereenkomst. |
@@ -570,7 +570,7 @@ De geldigheid van een uur is ons voorstel en moet gelijk zijn aan de instelling 
 | `settings.modules.hire.confirm.read` | Lees de verwerkersovereenkomst |
 | `settings.modules.hire.done` | Zelf mensen inhuren staat aan. |
 | `settings.modules.hire.left` | Je hebt nog {count} gratis dossiers. |
-| `settings.modules.hire.leftLow` | Je hebt nog {count} gratis dossiers. Daarna is het € 39,50 per maand. |
+| `settings.modules.hire.leftLow` | Je hebt nog {count} gratis dossiers. Daarna is het € 49,50 per maand. |
 | `settings.modules.hire.leftNone` | Je tien gratis dossiers zijn gebruikt. |
 | `settings.modules.hire.disable` | Uitzetten |
 | `settings.modules.hire.disable.blocked` | Dit kan niet zolang er klussen lopen waar jij opdrachtgever bent. |

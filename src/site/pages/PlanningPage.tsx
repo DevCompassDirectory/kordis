@@ -1,4 +1,6 @@
 import { useText } from "~/core/i18n/useText";
+import { href } from "~/core/routing/paths";
+import { Button } from "~/core/ui";
 import type { TextKey } from "~/core/i18n/resources";
 import { FeatureParts } from "~/site/blocks/FeatureParts";
 import { RoadmapStageBadge } from "~/site/blocks/RoadmapStageBadge";
@@ -22,7 +24,8 @@ export function meta() {
 
 // A4 Planning: what Planning is going to do and how it builds on Mensen en dossiers, for a module that
 // is not there yet (A04). The stage comes from site/modules.ts, so only that word changes when the
-// build starts. Every picture is a sketch, there is no price, no date and no button to try it.
+// build is done. Every picture is a sketch, there is no price, no date and no button to try it.
+// Planning is part of the core since 24-12: the lead says so and a button goes to Prijzen.
 export default function PlanningPage() {
   const text = useText();
   return (
@@ -32,6 +35,7 @@ export default function PlanningPage() {
         title={text("site.planning.title")}
         badge={<RoadmapStageBadge stage={planning.stage} size="hero" />}
         lead={text("site.planning.lead")}
+        actions={<Button href={href("pricing")}>{text("site.planning.price")}</Button>}
         media={<PlanningSketch animate />}
       />
 

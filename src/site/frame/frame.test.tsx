@@ -142,7 +142,7 @@ describe("SiteFrame", () => {
         .filter((link) => link.getAttribute("href")!.includes("#"));
     expect(anchored(core)).toHaveLength(12);
     expect(anchored(planning)).toHaveLength(10);
-    expect(within(planning).getByText("Volgende stap")).toBeInTheDocument();
+    expect(within(planning).getByText("Hier werken we aan")).toBeInTheDocument();
     const later = within(menu)
       .getAllByRole("link")
       .filter((link) => link.getAttribute("href")!.startsWith("/functies#"));

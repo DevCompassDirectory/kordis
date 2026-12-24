@@ -1,7 +1,7 @@
 ---
 title: Voorwaarden
-version: pilot 0.1
-effectiveFrom: 2026-12-20
+version: pilot 0.2
+effectiveFrom: 2026-12-24
 ---
 
 - {{handelsnaam}} is een hulpmiddel om vast te leggen. Het geeft geen advies, beoordeelt niet en bemiddelt niet.
@@ -38,7 +38,7 @@ Een account is van een persoon. Je deelt je inloggegevens niet. Een persoon kan 
 
 ## 5. Wat het kost
 
-Tijdens de pilot is {{handelsnaam}} gratis. Na de pilot kost het voor wie inhuurt € 39,50 per maand, zonder btw. Voor zzp'ers blijft het gratis. Er gaat niets vanzelf over in een abonnement.
+Tijdens de pilot is {{handelsnaam}} gratis. Na de pilot kost het voor wie inhuurt € 49,50 per maand, zonder btw. Voor zzp'ers blijft het gratis. Er gaat niets vanzelf over in een abonnement.
 
 ## 6. Het einde van de pilot
 

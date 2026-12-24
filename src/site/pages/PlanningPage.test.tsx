@@ -26,12 +26,22 @@ const a04 = ["dagen", "team", "personeel", "crew", "ziek", "planbord", "chat", "
 const parts = (container: HTMLElement) => [...container.querySelectorAll<HTMLElement>("main article[data-part]")];
 
 describe("Planning", () => {
-  it("shows the stage right under the title, and it is Volgende stap, from the list of modules", () => {
+  it("shows the stage right under the title, and it is Hier werken we aan, from the list of modules", () => {
     const { container } = renderPlanning();
     const opening = container.querySelector("section[data-layout=hero]")!;
     expect(within(opening as HTMLElement).getByRole("heading", { level: 1 })).toHaveTextContent("Planning");
-    expect(opening).toHaveTextContent("Volgende stap");
-    expect(siteModules.find((module) => module.key === "planning")!.stage).toBe("next");
+    expect(opening).toHaveTextContent("Hier werken we aan");
+    expect(siteModules.find((module) => module.key === "planning")!.stage).toBe("building");
+  });
+
+  it("says that Planning is part of the core, and sends you to Prijzen for what that costs", () => {
+    const { container } = renderPlanning();
+    const opening = container.querySelector<HTMLElement>("section[data-layout=hero]")!;
+    expect(opening).toHaveTextContent("Planning hoort bij de kern.");
+    const links = within(opening).getAllByRole("link");
+    expect(links).toHaveLength(1);
+    expect(links[0]).toHaveTextContent("Wat de kern kost");
+    expect(links[0]).toHaveAttribute("href", "/prijzen");
   });
 
   it("has no price, no date and no button to try it", () => {
@@ -41,7 +51,8 @@ describe("Planning", () => {
     expect(text).not.toMatch(/\d{1,2}-\d{1,2}-\d{2,4}|\b20\d{2}\b/);
     expect(text).not.toMatch(/\b(januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december)\b/i);
     expect(text).not.toMatch(/\bQ[1-4]\b|kwartaal|binnenkort|probeer/i);
-    expect(container.querySelector("section[data-layout=hero] a, section[data-layout=hero] button")).toBeNull();
+    const hero = [...container.querySelectorAll("section[data-layout=hero] a, section[data-layout=hero] button")];
+    expect(hero.map((node) => node.getAttribute("href"))).toEqual(["/prijzen"]);
     const ctas = [...container.querySelectorAll("main [data-cta] a")];
     expect(ctas).toHaveLength(1);
     expect(ctas[0]).toHaveAttribute("href", "/pilot");

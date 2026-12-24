@@ -2,22 +2,24 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { fetchPublicModules } from "~/core/data/publicModules";
 import {
-  CORE_YEAR_CENTS,
   FALLBACK_CORE_MONTH_CENTS,
   MODULE_MONTH_CENTS,
   yearDiscountPercent,
   fallbackPrices,
   priceValues,
   pricesFrom,
+  yearCents,
 } from "./pricing";
 
-const migration = readFileSync(
-  new URL("../../supabase/migrations/0007_modules.sql", import.meta.url),
-  "utf8",
-);
+const read = (name: string) =>
+  readFileSync(new URL(`../../supabase/migrations/${name}`, import.meta.url), "utf8");
+const migration = read("0007_modules.sql");
+const corePrice = read("0067_core_price.sql");
 
-/** The rows of migration 0007: key, price, available, public. */
+/** The rows of migration 0007: key, price, available, public. With 0067: the core 4950, no Planning. */
 function seed() {
+  const price = /update modules set monthly_price_cents = (\d+) where key = 'core'/.exec(corePrice);
+  const gone = [...corePrice.matchAll(/delete from modules where key = '(\w+)'/g)].map((match) => match[1]);
   return [
     ...migration.matchAll(
       /\('(\w+)',\s*'[^']*',\s*(\d+),\s*(true|false),\s*(true|false),\s*\d+\)/g,
@@ -27,13 +29,16 @@ function seed() {
     cents: Number(match[2]),
     available: match[3] === "true",
     public: match[4] === "true",
-  }));
+  }))
+    .filter((row) => !gone.includes(row.key))
+    .map((row) => (row.key === "core" && price ? { ...row, cents: Number(price[1]) } : row));
 }
 
 describe("the prices of the site", () => {
-  it("falls back on the same price as the core in migration 0007", () => {
+  it("falls back on the same price as the core in migrations 0007 and 0067", () => {
     const rows = seed();
-    expect(rows).toHaveLength(8);
+    expect(rows).toHaveLength(7);
+    expect(rows.map((row) => row.key)).not.toContain("planning");
     expect(rows.find((row) => row.key === "core")).toEqual({
       key: "core",
       cents: FALLBACK_CORE_MONTH_CENTS,
@@ -43,7 +48,8 @@ describe("the prices of the site", () => {
     expect(rows.filter((row) => row.public).map((row) => row.key)).toEqual([
       "core",
     ]);
-    expect(CORE_YEAR_CENTS).toBe(39500);
+    expect(fallbackPrices.coreYearCents).toBe(49500);
+    expect(yearCents(4950)).toBe(4950 * 10);
     for (const row of rows.filter((row) => row.key !== "core"))
       expect(row.cents).toBe(MODULE_MONTH_CENTS);
   });
@@ -65,6 +71,7 @@ describe("the prices of the site", () => {
     ]);
     expect(prices.source).toBe("modules");
     expect(prices.coreMonthCents).toBe(4200);
+    expect(prices.coreYearCents).toBe(42000);
     expect(prices.modules).toEqual([
       { key: "planning", name: "Planning", monthlyPriceCents: 2500 },
     ]);
@@ -78,12 +85,12 @@ describe("the prices of the site", () => {
 
   it("writes the amounts as the texts want them", () => {
     const values = priceValues(fallbackPrices);
-    expect(values.price.replace(/\s/g, " ")).toBe("€ 39,50");
-    expect(values.yearPrice.replace(/\s/g, " ")).toBe("€ 395");
+    expect(values.price.replace(/\s/g, " ")).toBe("€ 49,50");
+    expect(values.yearPrice.replace(/\s/g, " ")).toBe("€ 495");
     expect(values.modulePrice.replace(/\s/g, " ")).toBe("€ 25");
     expect(values.percent).toBe("17");
     expect(
-      yearDiscountPercent({ ...fallbackPrices, coreYearCents: 39500 * 2 }),
+      yearDiscountPercent({ ...fallbackPrices, coreYearCents: 49500 * 2 }),
     ).toBe(0);
   });
 });

@@ -43,7 +43,7 @@ De functies van Mensen en dossiers staan in de volgorde waarin het werk loopt. D
 - **Geen gegevens.** De beelden zijn vaste voorbeelden.
 - **Minder beweging.** De lijn staat stil en alle punten zijn zichtbaar.
 - **Op een telefoon** staat de lijn links en alles eronder. De functies van een module die later komt, zijn ingeklapt tot de naam van de module en een zin, met een knop om ze te tonen.
-- **Een module schuift op.** Komt later, dan Volgende stap zodra wij er een uitgebreide pagina voor maken, dan Hier werken we aan zodra de bouw begint, en Beschikbaar als hij af is. Er is steeds een module de volgende stap.
+- **Een module schuift op.** Komt later, dan Volgende stap zodra wij er een uitgebreide pagina voor maken, dan Hier werken we aan zodra de bouw begint, en Beschikbaar als hij af is. Zonder eigen pagina staat er geen module op Volgende stap (24-12).
 
 ## 8. Wat verder belangrijk is
 
@@ -61,7 +61,7 @@ De functies van Mensen en dossiers staan in de volgorde waarin het werk loopt. D
 
 Besloten op 19-12: de standen heten Beschikbaar in de pilot, Hier werken we aan, Volgende stap en Komt later. Na oktober 2027 wordt de eerste Beschikbaar. Planning staat op Volgende stap tot de bouw begint.
 
-Besloten op 24-12: Planning hoort bij de kern (MASTERPLAN besluit 33). Op de tijdlijn blijft Planning een eigen punt, direct na Mensen en dossiers, met de stand Hier werken we aan en de regel dat het bij de kern hoort. Het wordt Beschikbaar in de pilot als de fase MP gebouwd is. Dit past de site aan in stap P.1.
+Besloten op 24-12: Planning hoort bij de kern (MASTERPLAN besluit 33). Op de tijdlijn blijft Planning een eigen punt, direct na Mensen en dossiers, met de stand Hier werken we aan en de regel dat het bij de kern hoort. Het wordt Beschikbaar in de pilot als de fase MP gebouwd is. De site is zo aangepast in stap P.1 (ARCHITECTUUR 3.88).
 
 ## Klaar wanneer
 

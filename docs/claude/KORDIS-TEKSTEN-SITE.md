@@ -193,8 +193,8 @@ Het formulier staat op Backstage en onder elk artikel, met het anker `nieuwsbrie
 | `site.home.more.documents.body` | Een instructie of huisreglement voor iedereen op het project, ook voor wie later komt. |
 | `site.home.road.kicker` | Waar Kordis naartoe gaat |
 | `site.home.road.title` | Een plek voor het hele evenement |
-| `site.home.road.lead` | We beginnen bij mensen en dossiers. Daarna komt de planning, en stap voor stap de rest. Wat er nog niet is, staat hier duidelijk gemerkt. |
-| `site.home.road.planning.body` | Van een project met rollen naar een bezette planning per dag. Planning bouwt op wat er al is: wie je inplant, heeft zijn dossier al. |
+| `site.home.road.lead` | Mensen en dossiers is er. Nu werken we aan de planning, die bij de kern hoort. Daarna komt stap voor stap de rest. Wat er nog niet is, staat hier duidelijk gemerkt. |
+| `site.home.road.planning.body` | Van een project met rollen naar een bezette planning per dag. Planning hoort bij de kern en bouwt op wat er al is: wie je inplant, heeft zijn dossier al. |
 | `site.home.road.planning.1` | **Projectdagen en shifts.** Een project in dagen en shifts, met tijden. |
 | `site.home.road.planning.2` | **Team samenstellen.** Eigen mensen direct, zzp'ers uitnodigen, crew aanvragen bij een leverancier. |
 | `site.home.road.planning.3` | **Het planbord.** Per week wie op welk project staat, met gaten en botsingen. |
@@ -270,7 +270,7 @@ De korte regels van de modules die later komen staan in hoofdstuk 3 en worden op
 | Sleutel | Tekst |
 |---|---|
 | `site.modules.planning.title` | Planning |
-| `site.modules.planning.body` | Van een project met rollen naar een bezette planning per dag. |
+| `site.modules.planning.body` | Van een project met rollen naar een bezette planning per dag. Hoort bij de kern. |
 
 | Sleutel | Tekst |
 |---|---|
@@ -396,7 +396,8 @@ De grens en de afsluiting zijn `site.features.limit.*` en `site.end.*`.
 | Sleutel | Tekst |
 |---|---|
 | `site.planning.title` | Planning |
-| `site.planning.lead` | Van een project met rollen naar een bezette planning per dag. |
+| `site.planning.lead` | Van een project met rollen naar een bezette planning per dag. Planning hoort bij de kern. |
+| `site.planning.price` | Wat de kern kost |
 | `site.planning.fit.title` | Het bouwt op wat er al is |
 | `site.planning.fit.body` | Het project, de rollen, je netwerk, de afspraken en de dossiers blijven dezelfde. Wie je inplant, heeft zijn dossier al. Je begint dus niet opnieuw. |
 | `site.planning.same.title` | Wat niet verandert |
@@ -443,7 +444,7 @@ Elke functie heeft een eigen anker (`site/planningAnchors.ts`), in deze volgorde
 | `site.pricing.company.year` | of {yearPrice} per jaar |
 | `site.pricing.company.priceYear` | {yearPrice} per jaar |
 | `site.pricing.company.month` | of {price} per maand |
-| `site.pricing.company.list` | Projecten en rollen. Dossiers zonder limiet. Het paspoort van wie het met je deelt. Vaste afspraken. Uitvragen. Ondertekenen zonder kosten per document. Buitenland. Collega's die meewerken, zoveel als je wilt. |
+| `site.pricing.company.list` | Projecten en rollen. De planning in dagen en shifts met je team. Het planbord en je eigen personeel. Dossiers zonder limiet. Het paspoort van wie het met je deelt. Vaste afspraken. Uitvragen. Ondertekenen zonder kosten per document. Buitenland. Collega's die meewerken, zoveel als je wilt. |
 | `site.pricing.worker.title` | Zzp'er |
 | `site.pricing.worker.price` | Gratis, altijd |
 | `site.pricing.worker.list` | Je werk-paspoort. Je eigen voorwaarden. Klussen en uitvragen. Ondertekenen. Je eigen dossier bij elke klus. |
@@ -460,7 +461,7 @@ Elke functie heeft een eigen anker (`site/planningAnchors.ts`), in deze volgorde
 | `site.pricing.pilot.body` | Tot oktober 2027 werken we met uitgenodigde bedrijven. In die tijd kost Kordis niets. Daarna geldt de prijs hierboven, en beslis je zelf of je doorgaat. Er gaat niets vanzelf over in een abonnement. |
 | `site.pricing.faq.title` | Vragen over de prijs |
 | `site.pricing.modules.title` | Modules |
-| `site.pricing.modules.line` | Mensen en dossiers is de kern. Daarop zet je modules aan, elk voor {price} per maand. Je betaalt alleen wat je aanzet. |
+| `site.pricing.modules.line` | De kern is Mensen en dossiers, met Planning. Daarop zet je modules aan, elk voor {price} per maand. Je betaalt alleen wat je aanzet. |
 | `site.pricing.modules.price` | {price} per maand |
 
 De vragen over de prijs, in deze volgorde. `{price}` en `{yearPrice}` zijn de bedragen uit de tabel `modules` (ARCHITECTUUR 3.22).
@@ -840,7 +841,7 @@ De titel en de omschrijving van elke pagina voor zoekmachines en voor een gedeel
 | `site.meta.featuresPeople.title` | Mensen en dossiers |
 | `site.meta.featuresPeople.description` | Zo loopt een klus in Kordis, van de uitnodiging tot het dossier dat laat zien wat jullie afspraken. |
 | `site.meta.featuresPlanning.title` | Planning |
-| `site.meta.featuresPlanning.description` | Van een project met rollen naar een planning per dag. Een module die eraan komt. |
+| `site.meta.featuresPlanning.description` | Van een project met rollen naar een planning per dag. Hoort bij de kern, en hier werken we nu aan. |
 | `site.meta.pricing.title` | Prijzen |
 | `site.meta.pricing.description` | Wat Kordis kost voor wie inhuurt, en waarom het voor zzp'ers gratis is. |
 | `site.meta.faq.title` | Veelgestelde vragen |

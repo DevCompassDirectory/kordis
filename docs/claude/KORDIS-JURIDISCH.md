@@ -184,7 +184,7 @@ Een account is van een persoon. Je deelt je inloggegevens niet. Een persoon kan 
 
 ### 5. Wat het kost
 
-Tijdens de pilot is Kordis gratis. Na de pilot kost het voor wie inhuurt € 39,50 per maand, zonder btw. Voor zzp'ers blijft het gratis. Er gaat niets vanzelf over in een abonnement.
+Tijdens de pilot is Kordis gratis. Na de pilot kost het voor wie inhuurt € 49,50 per maand, zonder btw. Voor zzp'ers blijft het gratis. Er gaat niets vanzelf over in een abonnement.
 
 ### 6. Het einde van de pilot
 
@@ -327,7 +327,7 @@ Je doet mee aan de besloten pilot van Kordis.
 **Wat je krijgt**
 
 - Kordis, gratis, tot 1 oktober 2027.
-- Alles wat in Mensen en dossiers zit, zonder grens aan het aantal dossiers of collega's.
+- Alles wat in de kern zit, ook Planning, zonder grens aan het aantal dossiers of collega's.
 - Een directe lijn met de maker.
 
 **Wat we van je vragen**
@@ -345,7 +345,7 @@ Je doet mee aan de besloten pilot van Kordis.
 **Na 1 oktober 2027**
 
 - Je kunt alles blijven lezen en exporteren, zonder kosten.
-- Wil je doorgaan, dan kost het € 39,50 per maand, zonder btw.
+- Wil je doorgaan, dan kost het € 49,50 per maand, zonder btw.
 - Er gaat niets vanzelf over in een abonnement. Wij nemen voor die datum contact met je op.
 
 ---
@@ -365,6 +365,7 @@ Bij V.16 (20-12) staan de teksten in `content/juridisch/`. Die bestanden gelden;
 7. De dagelijkse reservekopie staat er niet meer in, tot nagekeken is wat het abonnement bij Supabase doet.
 8. Beveiliging heet in de teksten nu bescherming, omdat veilig niet in een zichtbare tekst mag.
 9. Bij 2.18 (23-12) werd de privacyverklaring pilot 0.8: de bedenktijd van veertien dagen bij verwijderen, de kopie van je gegevens zeven dagen, en wat er na verwijderen blijft (ARCHITECTUUR 3.80). De pilotafspraak werd pilot 0.2: toestemming om mee te kijken per keer, voor hooguit een week.
+10. Bij P.1 (24-12) hoort Planning bij de kern en kost de kern € 49,50 per maand (MASTERPLAN besluit 33 en 35). De voorwaarden werden pilot 0.2 en de pilotafspraak pilot 0.3, beide geldend vanaf 24-12-2026. In de pilotafspraak staat nu Alles wat in de kern zit, ook Planning (ARCHITECTUUR 3.88).
 
 **Voor jullie**
 

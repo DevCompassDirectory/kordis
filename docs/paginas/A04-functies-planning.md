@@ -4,7 +4,7 @@
 |---|---|
 | Route | `/functies/planning` |
 | Voor wie | een bezoeker die mensen inplant: een planner bij een productiebedrijf, een podiumbouwer, een crew-leverancier |
-| Fase | V. Gebouwd op 19-12 in stap V.7, wacht op nakijken. Alle beelden zijn schetsen, de stand is Volgende stap. In stap P.1 wordt het de stand Hier werken we aan, en hoort Planning bij de kern |
+| Fase | V. Gebouwd op 19-12 in stap V.7, wacht op nakijken. Alle beelden zijn schetsen. Sinds P.1 (24-12) is de stand Hier werken we aan en zegt de pagina dat Planning bij de kern hoort, met een knop naar Prijzen |
 | Flows | SI-1, en de flows PL-1 tot en met PL-12 als inhoud |
 
 ## 1. Functie

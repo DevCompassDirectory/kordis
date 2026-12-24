@@ -45,6 +45,8 @@ export interface SiteModule {
   stage: RoadmapStage;
   /** The page with the full story, only for a module we wrote one for. */
   page?: string;
+  /** Part of the core, so no price of its own and no card among the modules on Prijzen (A08 10). */
+  inCore?: true;
   /** The functions under the module, in the order the work runs. */
   functions: readonly string[];
   /** Whether a function has a sentence under its name. Later modules only have names (ARCHITECTUUR 3.19). */
@@ -59,6 +61,7 @@ export const siteModules: readonly SiteModule[] = [
     anchor: "mensen-en-dossiers",
     icon: Users,
     stage: "available",
+    inCore: true,
     page: href("featuresPeople"),
     describedFunctions: true,
     functions: ["passport", "terms", "project", "inquiry", "hire", "dossier", "outcome", "signing", "abroad", "chain", "documents", "bundle"],
@@ -67,7 +70,8 @@ export const siteModules: readonly SiteModule[] = [
     key: "planning",
     anchor: "planning",
     icon: CalendarRange,
-    stage: "next",
+    stage: "building",
+    inCore: true,
     page: href("featuresPlanning"),
     describedFunctions: true,
     functions: ["shifts", "team", "staff", "crew", "replacement", "board", "chat", "calendar", "reuse", "review"],

@@ -3,10 +3,12 @@ import { i18next } from "~/core/i18n/i18n";
 import { functionBodyKey, functionTitleKey, moduleBodyKey, moduleTitleKey, siteModules } from "./modules";
 
 describe("the modules", () => {
-  it("are in the order of A02, with one module the next step", () => {
+  it("are in the order of A02, with Planning in the core and being built, and no next step yet", () => {
     expect(siteModules.map((module) => module.key)).toEqual(["core", "planning", "hours", "materials", "event", "accreditation", "ticketing", "rental"]);
-    expect(siteModules.filter((module) => module.stage === "next")).toHaveLength(1);
-    expect(siteModules.find((module) => module.key === "planning")!.stage).toBe("next");
+    expect(siteModules.find((module) => module.key === "planning")!.stage).toBe("building");
+    expect(siteModules.filter((module) => module.inCore).map((module) => module.key)).toEqual(["core", "planning"]);
+    // A module becomes the next step once it has a page of its own (A02 5): none has one yet.
+    expect(siteModules.filter((module) => module.stage === "next")).toHaveLength(0);
   });
 
   it("have a text for every name, sentence and function", () => {

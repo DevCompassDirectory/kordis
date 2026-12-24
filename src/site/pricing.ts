@@ -6,9 +6,9 @@ import { formatMoney } from "~/core/i18n/format";
 
 /**
  * The price of the core when modules cannot be read while building (A08 5). A test compares it
- * with migration 0007, so the two cannot drift apart.
+ * with migration 0067, so the two cannot drift apart.
  */
-export const FALLBACK_CORE_MONTH_CENTS = 3950;
+export const FALLBACK_CORE_MONTH_CENTS = 4950;
 
 /**
  * The price of every module besides the core (DATABASE 3.4). Modules that are not public cannot be
@@ -16,8 +16,12 @@ export const FALLBACK_CORE_MONTH_CENTS = 3950;
  */
 export const MODULE_MONTH_CENTS = 2500;
 
-/** The yearly plan has no column in modules: it is a fixed amount (A08 3). */
-export const CORE_YEAR_CENTS = 39500;
+/** The yearly plan has no column in modules: twelve months for the price of ten (A08 10). */
+export const YEAR_MONTHS_PAID = 10;
+
+export function yearCents(monthCents: number): number {
+  return monthCents * YEAR_MONTHS_PAID;
+}
 
 export interface SitePrices {
   coreMonthCents: number;
@@ -32,7 +36,7 @@ export interface SitePrices {
 
 export const fallbackPrices: SitePrices = {
   coreMonthCents: FALLBACK_CORE_MONTH_CENTS,
-  coreYearCents: CORE_YEAR_CENTS,
+  coreYearCents: yearCents(FALLBACK_CORE_MONTH_CENTS),
   moduleMonthCents: MODULE_MONTH_CENTS,
   modules: [],
   source: "fallback",
@@ -45,7 +49,7 @@ export function pricesFrom(rows: PublicModule[] | null): SitePrices {
   const others = rows.filter((row) => row.key !== "core");
   return {
     coreMonthCents: core.monthlyPriceCents,
-    coreYearCents: CORE_YEAR_CENTS,
+    coreYearCents: yearCents(core.monthlyPriceCents),
     moduleMonthCents: others[0]?.monthlyPriceCents ?? MODULE_MONTH_CENTS,
     modules: rows
       .filter((row) => row.key !== "core")
@@ -63,7 +67,7 @@ export async function loadSitePrices(): Promise<SitePrices> {
   return pricesFrom(await fetchPublicModules());
 }
 
-/** How much less a year costs than twelve months, in whole percent: 395 against 12 x 39,50 is 17. */
+/** How much less a year costs than twelve months, in whole percent: 495 against 12 x 49,50 is 17. */
 export function yearDiscountPercent(prices: SitePrices): number {
   const twelve = prices.coreMonthCents * 12;
   return Math.max(

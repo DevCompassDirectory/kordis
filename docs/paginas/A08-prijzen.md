@@ -4,7 +4,7 @@
 |---|---|
 | Route | `/prijzen` |
 | Voor wie | een bezoeker die wil weten wat het kost, en wat hij daarvoor krijgt |
-| Fase | V voor de weergave, de koppeling met registreren aan het einde van de pilot. Gebouwd op 19-12 in stap V.8, wacht op nakijken. De prijs van 49,50 euro en Planning in de kern komen in stap P.1 |
+| Fase | V voor de weergave, de koppeling met registreren aan het einde van de pilot. Gebouwd op 19-12 in stap V.8, wacht op nakijken. De prijs van 49,50 euro en Planning in de kern kwamen in stap P.1 (24-12) |
 | Flows | SI-1, SI-2, KE-1 |
 
 ## 1. Functie
@@ -50,7 +50,7 @@ Uit de kop van de site, van Home of van een pagina voor een doelgroep. Daarna na
 
 - **De prijs komt uit de tabel `modules`**, alleen de rijen die openbaar zijn. Bij de start is dat een rij: de kern. De pagina leest de prijs bij het bouwen. Lukt het ophalen niet, dan toont de pagina de prijs uit `site/pricing.ts`, zodat hij nooit leeg is. De teksten hebben een plek voor het bedrag (ARCHITECTUUR 3.22).
 - **Tijdens de pilot** staat blok 3 er. Vanaf oktober verdwijnt het en leiden de knoppen naar registreren.
-- **De modules** staan in een eigen blok na de kaarten. Sinds 24-12 zijn het er zeven, want Planning hoort bij de kern: elke module met icoon, stand, een regel en € 25 per maand, als link naar haar blok op Functies. Daarboven: je betaalt alleen wat je aanzet. Is een module openbaar, dan komt haar prijs uit `modules`.
+- **De modules** staan in een eigen blok na de kaarten. Sinds 24-12 zijn het er zes, want Planning hoort bij de kern: elke module met icoon, stand, een regel en € 25 per maand, als link naar haar blok op Functies. Daarboven: je betaalt alleen wat je aanzet. Is een module openbaar, dan komt haar prijs uit `modules`.
 - **Per maand of per jaar.** Boven de kaarten staat een schakelaar. Per jaar heeft een badge met de korting in procenten, 17% bij € 495 tegen 12 keer € 49,50.
 
 ## 6. Gegevens

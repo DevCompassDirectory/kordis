@@ -46,7 +46,7 @@ describe("Functies", () => {
     const { container } = renderFeatures();
     expect(modules(container).map((node) => [node.dataset.module, node.dataset.stage])).toEqual([
       ["core", "available"],
-      ["planning", "next"],
+      ["planning", "building"],
       ["hours", "later"],
       ["materials", "later"],
       ["event", "later"],
@@ -54,7 +54,8 @@ describe("Functies", () => {
       ["ticketing", "later"],
       ["rental", "later"],
     ]);
-    expect(within(modules(container)[1]!).getByText("Volgende stap")).toBeInTheDocument();
+    expect(within(modules(container)[1]!).getByText("Hier werken we aan")).toBeInTheDocument();
+    expect(modules(container)[1]!).toHaveTextContent("Hoort bij de kern.");
   });
 
   it("links to a longer page only from Mensen en dossiers and Planning", () => {
@@ -83,7 +84,7 @@ describe("Functies", () => {
     const bar = screen.getByRole("navigation", { name: "Wat de standen betekenen" });
     const links = within(bar).getAllByRole("link");
     expect(links.map((link) => link.getAttribute("href"))).toEqual(modules(container).map((node) => `#${node.id}`));
-    expect(links[1]).toHaveTextContent("Planning, Volgende stap");
+    expect(links[1]).toHaveTextContent("Planning, Hier werken we aan");
   });
 
   it("stands still with less motion: everything shown, the sketch full, the examples do not move on", () => {

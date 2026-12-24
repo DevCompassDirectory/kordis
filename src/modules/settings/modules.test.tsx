@@ -68,7 +68,7 @@ describe("Modules en abonnement (H4)", () => {
     expect(screen.getByText("Je hebt nog 10 gratis dossiers.")).toBeTruthy();
     unmount();
     const low = render(<HireBlock orgId={orgId} plan={plan({ canHostProjects: true, freeLeft: 2 })} onChanged={() => undefined} />);
-    expect(screen.getByText("Je hebt nog 2 gratis dossiers. Daarna is het € 39,50 per maand.")).toBeTruthy();
+    expect(screen.getByText("Je hebt nog 2 gratis dossiers. Daarna is het € 49,50 per maand.")).toBeTruthy();
     low.unmount();
     render(<HireBlock orgId={orgId} plan={plan({ canHostProjects: true, freeLeft: 0 })} onChanged={() => undefined} />);
     expect(screen.getByText("Je tien gratis dossiers zijn gebruikt.")).toBeTruthy();
