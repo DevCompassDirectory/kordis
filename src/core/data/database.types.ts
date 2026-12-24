@@ -1143,8 +1143,9 @@ export type Database = {
           updated_at: string
           worker_org_id: string | null
           worker_profile_id: string | null
+          notification_other_of_connection: string | null
         }
-        ComputedFields: never
+        ComputedFields: "notification_other_of_connection"
         Insert: {
           accepted_at?: string | null
           accepted_by?: string | null
@@ -2649,6 +2650,7 @@ export type Database = {
       notifications: {
         Row: {
           created_at: string
+          detail_id: string | null
           emailed_at: string | null
           id: string
           is_deadline: boolean
@@ -2656,12 +2658,15 @@ export type Database = {
           org_id: string | null
           profile_id: string
           read_at: string | null
+          reminder_day: string | null
           subject_id: string | null
           subject_table: string | null
+          notification_item: Json | null
         }
-        ComputedFields: never
+        ComputedFields: "notification_item"
         Insert: {
           created_at?: string
+          detail_id?: string | null
           emailed_at?: string | null
           id?: string
           is_deadline?: boolean
@@ -2669,11 +2674,13 @@ export type Database = {
           org_id?: string | null
           profile_id: string
           read_at?: string | null
+          reminder_day?: string | null
           subject_id?: string | null
           subject_table?: string | null
         }
         Update: {
           created_at?: string
+          detail_id?: string | null
           emailed_at?: string | null
           id?: string
           is_deadline?: boolean
@@ -2681,6 +2688,7 @@ export type Database = {
           org_id?: string | null
           profile_id?: string
           read_at?: string | null
+          reminder_day?: string | null
           subject_id?: string | null
           subject_table?: string | null
         }
@@ -5548,6 +5556,10 @@ export type Database = {
         Args: { p_actor: string; p_dossier: string }
         Returns: Json
       }
+      mail_wanted: {
+        Args: { p_email: string; p_group: string }
+        Returns: boolean
+      }
       manages_booking: { Args: { target_booking: string }; Returns: boolean }
       manages_connection: {
         Args: { target_connection: string }
@@ -5568,6 +5580,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      mark_notifications_read: {
+        Args: { p_id?: string; p_org: string }
+        Returns: number
+      }
       my_availability: {
         Args: { from_day: string; to_day: string }
         Returns: {
@@ -5583,6 +5599,7 @@ export type Database = {
       my_inquiries: { Args: { p_org: string }; Returns: Json }
       my_inquiry: { Args: { p_inquiry: string }; Returns: Json }
       my_jobs: { Args: { p_org: string }; Returns: Json }
+      my_mail_preferences: { Args: Record<PropertyKey, never>; Returns: Json }
       my_signing: { Args: { p_org: string }; Returns: Json }
       network_availability: {
         Args: { from_day: string; target_profile: string; to_day: string }
@@ -5637,6 +5654,46 @@ export type Database = {
         Args: { p_token_hash: string }
         Returns: string
       }
+      notification_count: { Args: { p_org: string }; Returns: Json }
+      notification_feed: {
+        Args: {
+          p_before?: string
+          p_limit?: number
+          p_org: string
+          p_unread?: boolean
+        }
+        Returns: Json
+      }
+      notification_group: { Args: { p_kind: string }; Returns: string }
+      notification_item: {
+        Args: {
+          n: Omit<
+            Database["public"]["Tables"]["notifications"]["Row"],
+            Database["public"]["Tables"]["notifications"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
+      notification_other_of_booking: {
+        Args: {
+          b: Omit<
+            Database["public"]["Tables"]["bookings"]["Row"],
+            Database["public"]["Tables"]["bookings"]["ComputedFields"]
+          >
+          me: string
+        }
+        Returns: string
+      }
+      notification_other_of_connection: {
+        Args: {
+          c: Omit<
+            Database["public"]["Tables"]["connections"]["Row"],
+            Database["public"]["Tables"]["connections"]["ComputedFields"]
+          >
+        }
+        Returns: string
+      }
+      notification_other_orgs: { Args: { p_org: string }; Returns: Json }
       open_dossier: { Args: { p_booking: string }; Returns: Json }
       org_display_name: { Args: { p_org: string }; Returns: string }
       org_owner_name: { Args: { target_org: string }; Returns: string }
@@ -5908,6 +5965,14 @@ export type Database = {
         Args: { p_actor: string; p_request: string; p_token_hash: string }
         Returns: Json
       }
+      reminder_emailed: { Args: { p_id: string }; Returns: undefined }
+      reminder_mails: { Args: { p_ids: string[] }; Returns: Json }
+      reminder_managers: {
+        Args: { p_org: string; p_project: string }
+        Returns: {
+          profile_id: string
+        }[]
+      }
       remove_member: {
         Args: { p_org: string; p_profile: string }
         Returns: string
@@ -5979,6 +6044,7 @@ export type Database = {
         }[]
       }
       role_certificates_valid: { Args: { p: Json }; Returns: boolean }
+      run_reminders: { Args: Record<PropertyKey, never>; Returns: Json }
       save_booking_draft: {
         Args: {
           p_agreement?: string
@@ -6066,6 +6132,10 @@ export type Database = {
           target_question: string
         }
         Returns: string
+      }
+      set_mail_preference: {
+        Args: { p_by_email: boolean; p_group: string }
+        Returns: boolean
       }
       set_member_role: {
         Args: {

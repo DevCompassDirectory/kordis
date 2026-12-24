@@ -2979,6 +2979,7 @@ create table notification_preferences (
 - **`org_id` is er voor wie bij twee ondernemingen hoort.** Hij ziet de melding in de onderneming waar hij op dat moment als werkt (FLOWS KE-18).
 - **Meldingen over termijnen kan niemand uitzetten.** `send-reminders` kijkt bij `is_deadline` niet naar de voorkeuren.
 - **Geen rij in de voorkeuren betekent: per mail aan.**
+- **Sinds 3.3 (migratie 0064).** De voorkeuren gaan per groep (`booking`, `dossier`, `network`, `inquiry`, `account`), niet per soort; `notification_group(kind)` zegt bij welke groep een soort hoort, met `deadline` en `signing` als groepen die altijd gaan. Er kwamen `detail_id` (een tweede verwijzing, zoals de klus bij een certificaat) en `reminder_day` bij, met een unieke index op persoon, soort, onderwerp en dag: hooguit een herinnering per dag. Lezen gaat via `notification_feed` en `notification_count`, gelezen zetten via `mark_notifications_read`; de update van `read_at` uit de browser is ingetrokken. De afzender vraagt `mail_wanted(adres, groep)`. `run_reminders()` maakt de herinneringen en `send-reminders` stuurt ze, elke ochtend via pg_cron. De keuzes in ARCHITECTUUR 3.84.
 
 ---
 
@@ -4109,7 +4110,7 @@ create policy notifications_select on notifications
 create policy notifications_update on notifications
   for update using (profile_id = auth.uid()) with check (profile_id = auth.uid());
 revoke update on notifications from authenticated;
-grant update (read_at) on notifications to authenticated;
+grant update (read_at) on notifications to authenticated;  -- ingetrokken in 0064: gelezen via mark_notifications_read
 
 create policy notification_preferences_own on notification_preferences
   for all using (profile_id = auth.uid()) with check (profile_id = auth.uid());

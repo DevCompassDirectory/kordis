@@ -3,7 +3,11 @@
 // address of a deleted account (step 2.18) never goes out and gets no row: a safety net next to the database,
 // which already leaves such a person out. A mail to the test domain goes into test_mails for the test in
 // Playwright to read (step 2.19, ARCHITECTUUR 3.81). No other .invalid address is ever sent.
+// Since 3.3 the sender also asks whether the person wants mail of this group (H5, ARCHITECTUUR 3.84): a mail of a
+// group he turned off does not go and gets no row. Deadlines, signature requests and mails about the account
+// itself always go. A mail that can be turned off gets the link to the preferences at the bottom (H5 8).
 import type { Db } from "../db.ts";
+import { escapeHtml, mailText } from "./templates.ts";
 
 export interface Mail {
   kind: string;
@@ -83,11 +87,91 @@ export function brevoSender(apiKey: string | undefined, from: string | undefined
   };
 }
 
+/** The groups of H5 that can be turned off. */
+export type MailGroup = "booking" | "dossier" | "network" | "inquiry" | "account";
+
+const groups: Record<string, MailGroup> = {
+  "job.accepted": "booking",
+  "job.cancelled": "booking",
+  "job.declined": "booking",
+  "job.message": "booking",
+  "job.proposal": "booking",
+  "job.withdrew": "booking",
+  "dossier.locked": "dossier",
+  "document.signed": "dossier",
+  "sign.signed": "dossier",
+  "sign.declined": "dossier",
+  "sign.withdrawn": "dossier",
+  "intro.toWorker": "network",
+  "intro.fromWorker": "network",
+  "intro.accepted": "network",
+  "intro.declined": "network",
+  "terms.proposed": "network",
+  "terms.agreed": "network",
+  "terms.signed": "network",
+  "terms.ended": "network",
+  "connection.ended": "network",
+  "inquiry.answers": "inquiry",
+  "inquiry.assigned": "inquiry",
+  "inquiry.cancelled": "inquiry",
+  "inquiry.closed": "inquiry",
+  "inquiry.notThisTime": "inquiry",
+  "member.declined": "account",
+  "link.requested": "account",
+};
+
+/**
+ * The group of H5 a mail belongs to, or null for a mail that always goes: a deadline, a request to sign or to
+ * answer, and the mails about the account itself (logging in, your data, an invitation).
+ */
+export function mailGroup(kind: string): MailGroup | null {
+  return groups[kind] ?? null;
+}
+
+/** The first address of the site, from SITE_ORIGINS, for the link to the preferences. Empty outside Deno. */
+function defaultSettingsUrl(): string {
+  const env = (globalThis as { Deno?: { env: { get(name: string): string | undefined } } }).Deno?.env;
+  const origin = (env?.get("SITE_ORIGINS") ?? "").split(",").map((value) => value.trim()).find(Boolean);
+  return origin ? `${origin}${SETTINGS_PATH}` : "";
+}
+
+/** Equal to settingsNotifications in src/core/routing/paths.ts; a test keeps them equal. */
+export const SETTINGS_PATH = "/instellingen/meldingen";
+
+/** The line at the bottom of a mail that can be turned off: Kies welke mails je krijgt, with the link. */
+export function withSettingsLink(mail: Mail, url: string): Mail {
+  if (!url) return mail;
+  const label = mailText("footer.settings");
+  const line = `<p style="margin:0 0 16px;font-size:12px;line-height:18px;color:#5b6270"><a href="${escapeHtml(url)}" style="color:#4a4ccb">${escapeHtml(label)}</a></p>`;
+  return {
+    ...mail,
+    text: `${mail.text}\n\n${label}: ${url}`,
+    html: mail.html.includes("</body>") ? mail.html.replace("</body>", `${line}</body>`) : `${mail.html}${line}`,
+  };
+}
+
+export interface SenderOptions {
+  /** Where the link to the preferences goes. By default the first address of SITE_ORIGINS. */
+  settingsUrl?: string;
+}
+
 /** Sends, and writes the row in mail_log. Never throws: a mail is not a reason to stop. */
-export function loggedSender(send: SendMail, db: Pick<Db, "insert">): SendMail {
-  return async (mail) => {
+export function loggedSender(
+  send: SendMail,
+  db: Pick<Db, "insert"> & Partial<Pick<Db, "rpc">>,
+  options: SenderOptions = {},
+): SendMail {
+  const settingsUrl = options.settingsUrl ?? defaultSettingsUrl();
+  return async (original) => {
     // Not sent and not logged: the row would only keep the profile id that is in the address.
-    if (isDeletedAddress(mail.to)) return { sent: false, error: "deleted account" };
+    if (isDeletedAddress(original.to)) return { sent: false, error: "deleted account" };
+    const group = mailGroup(original.kind);
+    if (group && db.rpc) {
+      // When asking fails, the mail goes: missing a mail is worse than one too many.
+      const wanted = await db.rpc<boolean>("mail_wanted", { p_email: original.to, p_group: group }).catch(() => true);
+      if (wanted === false) return { sent: false, error: "turned off" };
+    }
+    const mail = group ? withSettingsLink(original, settingsUrl) : original;
     const result: MailResult = isTestAddress(mail.to)
       ? await db
           .insert("test_mails", { kind: mail.kind, to_email: mail.to.trim().toLowerCase(), subject: mail.subject, text: mail.text })

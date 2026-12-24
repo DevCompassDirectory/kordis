@@ -138,7 +138,6 @@ Een periode bij Regel toevoegen (`availability.rules.period`) wordt een blokkade
 | Sleutel | Tekst |
 |---|---|
 | `notifications.title` | Meldingen |
-| `notifications.bell` | {count} ongelezen meldingen |
 | `notifications.all` | Alle meldingen |
 | `notifications.unread` | Ongelezen |
 | `notifications.markAll` | Alles gelezen |
@@ -212,6 +211,30 @@ Een melding bevat een soort en een verwijzing. De zin maakt de app, met wat de g
 | `notifSettings.saved` | Opgeslagen |
 | `notifSettings.bothOrgs` | Deze keuzes gelden voor jou, bij elke onderneming waarvoor je werkt. |
 | `notifSettings.noAds` | Kordis mailt alleen over wat er in je account gebeurt. Nieuws over Kordis krijg je alleen als je je daar apart voor aanmeldt. |
+
+### Bij het bouwen erbij (3.3)
+
+Soorten die de functies van M2 al schrijven en die hierboven nog geen zin hadden, het getal op de bel met een enkelvoud (ARCHITECTUUR 3.2), en wat de pagina en het paneel nog nodig hebben (ARCHITECTUUR 3.84). `notifications.bell` krijgt een enkelvoud: `notifications.bell_one` en `notifications.bell_other`.
+
+| Sleutel | Tekst |
+|---|---|
+| `notifications.bell_one` | {count} ongelezen melding |
+| `notifications.bell_other` | {count} ongelezen meldingen |
+| `notifications.bellNone` | Meldingen, niets ongelezen |
+| `notifications.panel.title` | Laatste meldingen |
+| `notifications.deadlineMark` | Termijn |
+| `notifications.yesterday` | Gisteren |
+| `notifications.more` | Oudere meldingen |
+| `notifications.unnamedInquiry` | je uitvraag |
+| `notification.booking.reminder` | {orgName} wacht op je antwoord voor {projectName} |
+| `notification.terms.agreed` | {name} gaat akkoord met het voorstel voor de afspraken |
+| `notification.terms.declined` | {name} gaat niet akkoord met het voorstel voor de afspraken |
+| `notification.terms.ended` | De vaste afspraak met {name} is gestopt |
+| `notification.connection.declined` | {name} gaat niet in op de kennismaking |
+| `notification.inquiry.cancelled` | De uitvraag van {orgName} is ingetrokken |
+| `notification.deadline.abroadOther` | {item} voor {name}: indienen voor {date} |
+| `notification.account.memberDeclined` | {name} heeft je uitnodiging afgewezen |
+| `notification.account.linkRequested` | {name} vraagt een nieuwe link voor je uitnodiging |
 
 ---
 

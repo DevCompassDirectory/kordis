@@ -16,6 +16,7 @@ import { RequireSession } from "~/app/guards/RequireSession";
 import { startOf } from "~/app/navigation";
 import { PartyContext, type PartyContextValue } from "~/app/party";
 import { ReportProvider } from "~/app/ReportDialog";
+import { useNotificationCount } from "~/modules/notifications";
 
 function Loading() {
   return (
@@ -37,6 +38,7 @@ function WithParty({ children }: { children: ReactNode }) {
   const parties = state.status === "ready" ? state.parties : null;
   const orgId = state.status === "ready" ? state.party.orgId : null;
   const signatures = useQuery({ queryKey: ["signingWaiting", orgId], queryFn: () => fetchSigningWaiting(orgId!), enabled: orgId !== null });
+  const notifications = useNotificationCount(orgId);
   const switchTo = useCallback(
     (orgId: string) => {
       const target = parties?.find((p) => p.orgId === orgId);
@@ -72,7 +74,7 @@ function WithParty({ children }: { children: ReactNode }) {
             onSwitch={switchTo}
             collapsed={collapsed}
             onToggle={() => setCollapsed((c) => !c)}
-            counts={{ signatures: signatures.data ?? 0 }}
+            counts={{ signatures: signatures.data ?? 0, notifications: notifications.data?.unread ?? 0 }}
           />
         }
       >

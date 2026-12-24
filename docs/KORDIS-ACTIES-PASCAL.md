@@ -1,6 +1,6 @@
 # Wat Pascal zelf nog moet doen
 
-**Bijgewerkt:** 24-12-2026, na stap 3.1, toen alles in het project kwam
+**Bijgewerkt:** 24-12-2026, na stap 3.3
 
 Dit zijn de stappen die Claude Code niet kan of mag doen: wat geld kost, een account, een sleutel, of een keuze die bij Pascal ligt. Is een stap gedaan, zeg het dan in de sessie. Claude Code kijkt hem na waar dat kan en zet hem bij 10, Wat al staat. Daar kijkt Claude Code ook bij de volgende stappen.
 
@@ -32,6 +32,7 @@ Gebruik twee eigen accounts, een als bedrijf en een als zzp'er, of het testaccou
 16. **Beschikbaarheid** (3.1): als zzp'er via de Agenda naar Beschikbaarheid (Je beschikbaarheid, onderaan), een week vakantie blokkeren in drie tikken, een vaste regel, de twee instellingen. Dan als bedrijf: op Netwerk een periode kiezen, de strook op de pagina van die persoon, en de strook bij Aan wie op een nieuwe uitvraag. Je ziet alleen of hij kan, nooit waarom.
 17. **De begrenzing van Contact**, na het volle uur: `VITE_SUPABASE_URL=https://drdiccddawqszctkfmnc.supabase.co node scripts/test-submit-contact.mjs`. Je eigen internetadres mag daarna een uur niet aanmelden.
 18. **Agenda** (3.2), 0063 staat in het project: als zzp'er een geaccepteerde klus, een klus die wacht (gestippeld), een vastgehouden dag en een blokkade in de maand; wissel naar week en lijst, en laad opnieuw: de keuze blijft. Op je telefoon opent de lijst. Als bedrijf: je projecten met het aantal mensen, klik erop en je ziet wie. Als zzp'er die inhuurt de keuze Mijn klussen, Mijn projecten of Allebei.
+19. **Meldingen** (3.3), 0064 en `send-reminders` staan in het project: doe als bedrijf iets dat de zzp'er raakt (uitnodigen, een bericht) en kijk als zzp'er of de bel het aantal toont, of de regel naar de klus gaat en op gelezen springt, en of Alles gelezen werkt. Zet bij Instellingen, Meldingen de groep Klus uit, nodig opnieuw uit: de melding komt, de mail niet. Zet hem weer aan. Lees de teksten onder Bij het bouwen erbij (3.3) in TEKSTEN-APP-M3 en de mails `mail.deadline.*` Bij het account van info@ staat het e-mailadres als achternaam; pas dat aan bij Instellingen, Account, dan klopt de naam in de meldingen.
 
 ## 3. Het domein en de mail
 

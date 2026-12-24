@@ -7,6 +7,7 @@ import { useText } from "~/core/i18n/useText";
 import { PartySwitcher, Rail, type RailItemProps, type SwitcherParty } from "~/core/layout";
 import { href, paths } from "~/core/routing/paths";
 import { type NavItem, startOf, visibleNavigation } from "~/app/navigation";
+import { NotificationBell } from "~/modules/notifications";
 import { navIcons } from "~/app/navIcons";
 
 const roleKeys = {
@@ -64,12 +65,17 @@ export function AppRail({ party, parties, onSwitch, collapsed, onToggle, counts 
       collapsed={collapsed}
       onToggle={onToggle}
       switcher={
-        <PartySwitcher
-          parties={parties.map(toSwitcher)}
-          active={toSwitcher(party)}
-          onSwitch={(p) => onSwitch(p.orgId)}
-          collapsed={collapsed}
-        />
+        <div className={collapsed ? "flex flex-col items-center gap-1" : "flex flex-col gap-1 max-sm:items-center sm:flex-row sm:items-center"}>
+          <div className="min-w-0 sm:flex-1">
+            <PartySwitcher
+              parties={parties.map(toSwitcher)}
+              active={toSwitcher(party)}
+              onSwitch={(p) => onSwitch(p.orgId)}
+              collapsed={collapsed}
+            />
+          </div>
+          {!items && <NotificationBell orgId={party.orgId} collapsed={collapsed} />}
+        </div>
       }
       groups={[
         ...(work.length ? [{ key: "work", label: text("app.nav.group.work"), items: work }] : []),

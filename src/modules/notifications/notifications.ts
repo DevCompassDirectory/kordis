@@ -1,0 +1,244 @@
+// Meldingen (G3) and Meldingsvoorkeuren (H5), step 3.3, ARCHITECTUUR 3.84. A notification holds a kind and a
+// reference; notification_feed gives with it what the reader may see: the values of the sentence and where it
+// leads. The sentence is made here, from the TEKSTEN keys. Pure functions, so the pages, the bell and their
+// tests share them.
+import { getSupabase } from "~/core/data/supabase";
+import { formatDay, formatMomentDate, today } from "~/core/i18n/format";
+import type { TextKey } from "~/core/i18n/resources";
+import { href } from "~/core/routing/paths";
+
+export type NotificationGroup = "booking" | "dossier" | "network" | "inquiry" | "account" | "deadline" | "signing";
+
+export interface NotificationTarget {
+  side?: "worker" | "hiring" | "signer" | "member" | "owner";
+  bookingId?: string;
+  projectId?: string;
+  documentId?: string;
+  dossierId?: string;
+  connectionId?: string;
+  inquiryId?: string;
+}
+
+export interface NotificationItem {
+  id: string;
+  kind: string;
+  group: NotificationGroup;
+  createdAt: string;
+  read: boolean;
+  deadline: boolean;
+  /** False when the reader may no longer see what it is about: then there are no values and no target. */
+  ok: boolean;
+  vars: Record<string, string>;
+  target: NotificationTarget;
+}
+
+export interface OtherOrg {
+  orgId: string;
+  orgName: string;
+}
+
+export interface NotificationFeed {
+  items: NotificationItem[];
+  more: boolean;
+  unread: number;
+  otherOrgs: OtherOrg[];
+}
+
+export interface NotificationCount {
+  unread: number;
+  otherOrgs: OtherOrg[];
+}
+
+/** The groups of H5 that can be turned off, in the order of the page. */
+export const mailGroups = ["booking", "dossier", "network", "inquiry", "account"] as const;
+export type MailGroup = (typeof mailGroups)[number];
+export type MailPreferences = Record<MailGroup, boolean>;
+
+/** The panel behind the bell shows the last ten (G3 3). */
+export const panelSize = 10;
+/** A page of G3. */
+export const pageSize = 50;
+
+async function rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
+  const client = getSupabase();
+  if (!client) throw new Error("no_client");
+  const { data, error } = await client.rpc(name as never, args as never);
+  if (error) throw error;
+  return data as T;
+}
+
+export async function fetchFeed(orgId: string, options: { before?: string; unread?: boolean; limit?: number } = {}): Promise<NotificationFeed> {
+  const feed = await rpc<NotificationFeed | null>("notification_feed", {
+    p_org: orgId,
+    p_before: options.before ?? null,
+    p_unread: options.unread ?? false,
+    p_limit: options.limit ?? pageSize,
+  });
+  if (!feed) throw new Error("no_feed");
+  return feed;
+}
+
+export async function fetchCount(orgId: string): Promise<NotificationCount> {
+  return (await rpc<NotificationCount | null>("notification_count", { p_org: orgId })) ?? { unread: 0, otherOrgs: [] };
+}
+
+/** One (id) or all of this company (no id). */
+export async function markRead(orgId: string, id?: string): Promise<number> {
+  return (await rpc<number | null>("mark_notifications_read", { p_org: orgId, p_id: id ?? null })) ?? 0;
+}
+
+export async function fetchPreferences(): Promise<MailPreferences> {
+  const data = await rpc<Partial<MailPreferences> | null>("my_mail_preferences", {});
+  return Object.fromEntries(mailGroups.map((group) => [group, data?.[group] ?? true])) as MailPreferences;
+}
+
+export async function savePreference(group: MailGroup, byEmail: boolean): Promise<void> {
+  const saved = await rpc<boolean>("set_mail_preference", { p_group: group, p_by_email: byEmail });
+  if (!saved) throw new Error("not_saved");
+}
+
+/** The query keys: the bell, the panel and the page, per company. */
+export const notificationKeys = {
+  all: ["notifications"] as const,
+  count: (orgId: string | null) => ["notifications", "count", orgId] as const,
+  feed: (orgId: string | null, unread: boolean) => ["notifications", "feed", orgId, unread] as const,
+  panel: (orgId: string | null) => ["notifications", "panel", orgId] as const,
+  preferences: ["notifications", "preferences"] as const,
+};
+
+type SentenceKey = TextKey & `notification.${string}`;
+
+const sentences: Record<string, SentenceKey> = {
+  job_invited: "notification.booking.invited",
+  job_accepted: "notification.booking.accepted",
+  job_declined: "notification.booking.declined",
+  job_cancelled: "notification.booking.cancelled",
+  job_withdrew: "notification.booking.withdrew",
+  job_message: "notification.booking.message",
+  job_reminder: "notification.booking.reminder",
+  project_changed: "notification.project.changed",
+  role_requirement_added: "notification.role.requirement",
+  dossier_ready: "notification.dossier.ready",
+  dossier_locked: "notification.dossier.locked",
+  dossier_withdrawn: "notification.dossier.withdrawn",
+  signature_requested: "notification.signature.requested",
+  document_signed: "notification.signature.signed",
+  signature_declined: "notification.signature.declined",
+  document_withdrawn: "notification.document.withdrawn",
+  connection_invited: "notification.connection.invited",
+  connection_accepted: "notification.connection.accepted",
+  connection_declined: "notification.connection.declined",
+  connection_ended: "notification.connection.ended",
+  terms_proposed: "notification.terms.proposed",
+  terms_agreed: "notification.terms.agreed",
+  terms_declined: "notification.terms.declined",
+  terms_signed: "notification.terms.signed",
+  standing_ended: "notification.terms.ended",
+  inquiry_received: "notification.inquiry.received",
+  inquiry_answered: "notification.inquiry.answered",
+  inquiry_assigned: "notification.inquiry.assigned",
+  inquiry_not_this_time: "notification.inquiry.notThisTime",
+  inquiry_closed: "notification.inquiry.closed",
+  inquiry_cancelled: "notification.inquiry.cancelled",
+  deadline_certificate: "notification.deadline.certificate",
+  deadline_certificate_other: "notification.deadline.certificateOther",
+  deadline_intake: "notification.deadline.intake",
+  deadline_abroad: "notification.deadline.abroad",
+  deadline_abroad_other: "notification.deadline.abroadOther",
+  deadline_inquiry: "notification.deadline.inquiry",
+  deadline_response: "notification.deadline.response",
+  member_joined: "notification.account.memberJoined",
+  member_role_changed: "notification.account.roleChanged",
+  member_declined: "notification.account.memberDeclined",
+  link_requested: "notification.account.linkRequested",
+  terms_version: "notification.account.terms",
+  export_ready: "notification.export.ready",
+  copy_ready: "notification.copy.ready",
+};
+
+/** A day or a moment, the way the app writes a date. */
+function asDate(value: string): string {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? formatDay(value) : formatMomentDate(value);
+}
+
+export interface Sentence {
+  key: TextKey;
+  values: Record<string, string>;
+}
+
+/**
+ * The sentence of a line, or the line that says it is gone. Values that need a text of their own (a role, a
+ * country, an inquiry without a name) come in through `name`, so the caller passes its useText.
+ */
+export function sentenceOf(item: NotificationItem, name: (key: TextKey) => string): Sentence {
+  const key = sentences[item.kind];
+  if (!item.ok || !key) return { key: "notifications.gone", values: {} };
+  // A proposal on a job reads differently from one for a standing agreement.
+  const chosen: TextKey = item.kind === "terms_proposed" && item.target.bookingId ? "notification.booking.proposal" : key;
+  const v = item.vars;
+  const values: Record<string, string> = { ...v };
+  if (v.date) values.date = asDate(v.date);
+  if (v.role) values.role = name(`common.role.${v.role}` as TextKey).toLowerCase();
+  if (v.countryCode) values.country = name(`common.country.${v.countryCode.toLowerCase()}` as TextKey);
+  if (!v.inquiryName) values.inquiryName = name("notifications.unnamedInquiry");
+  return { key: chosen, values };
+}
+
+/** Where a line leads, or null when it is gone or leads nowhere. */
+export function targetOf(item: NotificationItem): string | null {
+  if (!item.ok) return null;
+  const t = item.target;
+  const worker = t.side === "worker";
+  switch (item.kind) {
+    case "deadline_certificate":
+      return href("passport");
+    case "deadline_intake":
+      return href("intake");
+    case "deadline_certificate_other":
+      return t.projectId ? href("projectPeople", { id: t.projectId }) : null;
+    case "deadline_abroad":
+    case "deadline_abroad_other":
+      if (worker && t.bookingId) return href("job", { id: t.bookingId });
+      return t.projectId ? href("projectAbroad", { id: t.projectId }) : null;
+    case "export_ready":
+      return `${href("dossiers")}?export=ready`;
+    case "copy_ready":
+      return href("settingsPrivacy");
+    case "member_declined":
+    case "link_requested":
+    case "member_joined":
+      return href("settingsTeam");
+    case "member_role_changed":
+      return href("start");
+  }
+  if (item.kind === "signature_requested") return t.documentId ? href("signingDocument", { id: t.documentId }) : href("signing");
+  if (t.inquiryId) return worker ? href("myInquiry", { id: t.inquiryId }) : href("inquiry", { id: t.inquiryId });
+  if (t.connectionId && !t.projectId) return worker ? href("client", { id: t.connectionId }) : href("networkPerson", { id: t.connectionId });
+  if (t.dossierId && !worker) return href("dossier", { id: t.dossierId });
+  if (t.documentId && t.projectId) return href("projectDocuments", { id: t.projectId });
+  if (worker && t.bookingId) return href("job", { id: t.bookingId });
+  if (t.projectId) return t.bookingId ? href("projectPeople", { id: t.projectId }) : href("project", { id: t.projectId });
+  return null;
+}
+
+/** The day of a moment in the time zone of the user, as 2026-12-24. */
+export function dayOf(moment: string): string {
+  return today(new Date(moment));
+}
+
+export interface DayGroup {
+  day: string;
+  items: NotificationItem[];
+}
+
+/** G3 3: newest first, per day. */
+export function groupByDay(items: NotificationItem[]): DayGroup[] {
+  const groups: DayGroup[] = [];
+  for (const item of items) {
+    const day = dayOf(item.createdAt);
+    const last = groups.at(-1);
+    if (last && last.day === day) last.items.push(item);
+    else groups.push({ day, items: [item] });
+  }
+  return groups;
+}

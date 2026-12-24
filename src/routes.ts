@@ -48,6 +48,7 @@ export default [
     route(routePath("start"), "modules/start/pages/StartPage.tsx"),
     route(routePath("passport"), "modules/passport/pages/PassportPage.tsx"),
     route(routePath("agenda"), "modules/agenda/pages/AgendaPage.tsx"),
+    route(routePath("notifications"), "modules/notifications/pages/NotificationsPage.tsx"),
     layout("app/guards/SoleTraderLayout.tsx", [
       route(routePath("intake"), "modules/passport/pages/IntakePage.tsx"),
       route(routePath("ownTerms"), "modules/passport/pages/OwnTermsPage.tsx"),
@@ -89,6 +90,7 @@ export default [
     route(routePath("settings"), "modules/settings/pages/AccountPage.tsx"),
     route(routePath("settingsRoles"), "modules/settings/pages/RolesPage.tsx"),
     route(routePath("settingsPrivacy"), "modules/settings/pages/PrivacyPage.tsx"),
+    route(routePath("settingsNotifications"), "modules/settings/pages/NotificationSettingsPage.tsx"),
     layout("app/guards/OwnerLayout.tsx", [
       route(routePath("settingsOrg"), "modules/settings/pages/OrganizationPage.tsx"),
       route(routePath("settingsTeam"), "modules/settings/pages/TeamPage.tsx"),

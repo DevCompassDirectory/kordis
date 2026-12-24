@@ -1,0 +1,17 @@
+{
+  "title": "Meldingen",
+  "lead": "In de app zie je alles. Hier kies je wat je ook per mail krijgt.",
+  "group.booking": "Klus",
+  "group.dossier": "Dossier en documenten",
+  "group.network": "Netwerk en afspraken",
+  "group.inquiry": "Uitvraag",
+  "group.account": "Account",
+  "group.deadline": "Termijnen",
+  "group.signing": "Verzoeken om te tekenen",
+  "always": "Altijd per mail",
+  "deadline.why": "Een certificaat dat verloopt of een termijn in het buitenland kan niet wachten tot je inlogt.",
+  "signing.why": "Een ander wacht op je handtekening.",
+  "saved": "Opgeslagen",
+  "bothOrgs": "Deze keuzes gelden voor jou, bij elke onderneming waarvoor je werkt.",
+  "noAds": "Kordis mailt alleen over wat er in je account gebeurt. Nieuws over Kordis krijg je alleen als je je daar apart voor aanmeldt."
+}

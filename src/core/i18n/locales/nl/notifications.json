@@ -1,0 +1,18 @@
+{
+  "title": "Meldingen",
+  "all": "Alle meldingen",
+  "unread": "Ongelezen",
+  "markAll": "Alles gelezen",
+  "settings": "Kies wat je per mail krijgt",
+  "empty": "Geen meldingen.",
+  "otherOrg": "Bij {orgName} zijn er ook nieuwe meldingen.",
+  "gone": "Dit bestaat niet meer, of je kunt er niet meer bij.",
+  "bell_one": "{count} ongelezen melding",
+  "bell_other": "{count} ongelezen meldingen",
+  "bellNone": "Meldingen, niets ongelezen",
+  "panel.title": "Laatste meldingen",
+  "deadlineMark": "Termijn",
+  "yesterday": "Gisteren",
+  "more": "Oudere meldingen",
+  "unnamedInquiry": "je uitvraag"
+}

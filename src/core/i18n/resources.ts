@@ -39,6 +39,9 @@ import type dossiersTexts from "./locales/nl/dossiers.json";
 import type historyTexts from "./locales/nl/history.json";
 import type availabilityTexts from "./locales/nl/availability.json";
 import type agendaTexts from "./locales/nl/agenda.json";
+import type notificationsTexts from "./locales/nl/notifications.json";
+import type notificationTexts from "./locales/nl/notification.json";
+import type notifSettingsTexts from "./locales/nl/notifSettings.json";
 import common from "./locales/nl/common.json";
 import dossier from "./locales/nl/dossier.json";
 import question from "./locales/nl/question.json";
@@ -97,6 +100,9 @@ export interface LazyResources {
   history: typeof historyTexts;
   availability: typeof availabilityTexts;
   agenda: typeof agendaTexts;
+  notifications: typeof notificationsTexts;
+  notification: typeof notificationTexts;
+  notifSettings: typeof notifSettingsTexts;
 }
 
 type Resources = typeof resources & LazyResources;

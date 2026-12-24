@@ -1,0 +1,23 @@
+// The entry of send-reminders in Deno. Secrets at Supabase: CRON_SECRET, MAIL_API_KEY, MAIL_FROM, SITE_ORIGINS.
+// Deployed with --no-verify-jwt: pg_cron calls it every morning with the secret CRON_SECRET (migration 0064),
+// which the function checks itself in constant time.
+import { createDb } from "../_shared/db.ts";
+import { allowedOrigins, siteOrigin } from "../_shared/http.ts";
+import type { Reminder } from "../_shared/mail/reminderMails.ts";
+import { brevoSender, loggedSender } from "../_shared/mail/send.ts";
+import { handle } from "./handle.ts";
+
+const db = createDb(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
+
+Deno.serve((request) =>
+  handle(request, {
+    secret: Deno.env.get("CRON_SECRET") ?? "",
+    origin: siteOrigin(null, allowedOrigins(Deno.env.get("SITE_ORIGINS"))),
+    run: () => db.rpc<Reminder[]>("run_reminders", {}),
+    emailed: async (id) => {
+      await db.rpc("reminder_emailed", { p_id: id });
+    },
+    send: loggedSender(brevoSender(Deno.env.get("MAIL_API_KEY"), Deno.env.get("MAIL_FROM")), db),
+    log: (message) => console.error(message),
+  }),
+);

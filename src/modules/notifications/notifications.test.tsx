@@ -1,0 +1,238 @@
+// G3 Meldingen, the bell and H5 Meldingsvoorkeuren (step 3.3, ARCHITECTUUR 3.84), inside the shell of the app,
+// with a pretend Supabase. Today is Thursday 24 December 2026 in these tests.
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { createMemoryRouter, RouterProvider } from "react-router";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import AppLayout from "~/app/AppLayout";
+import { resetSessionForTest } from "~/core/auth/session";
+import { setSupabaseForTest } from "~/core/data/supabase";
+import { groupByDay, type NotificationFeed, type NotificationItem, sentenceOf, targetOf } from "~/modules/notifications/notifications";
+import NotificationsPage from "~/modules/notifications/pages/NotificationsPage";
+import NotificationSettingsPage from "~/modules/settings/pages/NotificationSettingsPage";
+import { fakeSupabase, membership } from "~/test/fakeSupabase";
+
+const user = { id: "u1", email: "mark@dewitlicht.nl" };
+
+const item = (over: Partial<NotificationItem>): NotificationItem => ({
+  id: "n1",
+  kind: "job_invited",
+  group: "booking",
+  createdAt: "2026-12-24T09:15:00+01:00",
+  read: false,
+  deadline: false,
+  ok: true,
+  vars: { orgName: "Stagelight BV", projectName: "Festival", name: "Stagelight BV" },
+  target: { side: "worker", bookingId: "b1", projectId: "p1" },
+  ...over,
+});
+
+const week: NotificationItem[] = [
+  item({}),
+  item({ id: "n2", kind: "deadline_certificate", group: "deadline", deadline: true, vars: { certificate: "VCA", date: "2027-01-07" }, target: { side: "worker" } }),
+  item({ id: "n3", kind: "job_cancelled", ok: false, vars: {}, target: {}, createdAt: "2026-12-23T17:00:00+01:00" }),
+  item({ id: "n4", kind: "inquiry_closed", group: "inquiry", read: true, vars: { orgName: "Expo Events" }, target: { side: "worker", inquiryId: "i1" }, createdAt: "2026-12-18T10:00:00+01:00" }),
+];
+
+const feed = (items: NotificationItem[], over: Partial<NotificationFeed> = {}): NotificationFeed => ({
+  items,
+  more: false,
+  unread: items.filter((i) => !i.read).length,
+  otherOrgs: [],
+  ...over,
+});
+
+function open(path: string, rpc: Record<string, unknown>, member = membership("z1", "Mark de Wit Licht", "sole_trader")) {
+  const fake = fakeSupabase({
+    user,
+    tables: { org_members: [member] },
+    rpc: { admin_step: "none", signing_waiting: 0, notification_count: { unread: 2, otherOrgs: [] }, ...rpc },
+  });
+  const router = createMemoryRouter(
+    [
+      {
+        Component: AppLayout,
+        children: [
+          { path: "/meldingen", Component: NotificationsPage },
+          { path: "/instellingen/meldingen", Component: NotificationSettingsPage },
+          { path: "*", Component: () => <p>Elders</p> },
+        ],
+      },
+    ],
+    { initialEntries: [path] },
+  );
+  render(<RouterProvider router={router} />);
+  return { ...fake, router, user: userEvent.setup() };
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-24T10:00:00+01:00"));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  setSupabaseForTest(null);
+  resetSessionForTest();
+});
+
+describe("G3 Meldingen (3.3)", () => {
+  it("someone who did not log in for a week sees what happened per day, and each line leads to the right place", async () => {
+    const { calls } = open("/meldingen", { notification_feed: feed(week) });
+    const invited = await screen.findByRole("link", { name: /Stagelight BV nodigt je uit voor Festival/ });
+    expect(invited.getAttribute("href")).toBe("/klussen/b1");
+    expect(screen.getByRole("link", { name: /VCA verloopt op 07-01-2027/ }).getAttribute("href")).toBe("/paspoort");
+    expect(screen.getByRole("link", { name: /De uitvraag van Expo Events is gesloten/ }).getAttribute("href")).toBe("/mijn-uitvragen/i1");
+    // Per day, newest first.
+    const days = [...document.querySelectorAll("[data-day] h2")].map((h) => h.textContent);
+    expect(days).toEqual(["Vandaag", "Gisteren", "Vr 18 dec"]);
+    // A deadline has its own sign, said in words to a screen reader.
+    expect(screen.getByText("Termijn:", { exact: false })).toBeTruthy();
+    expect(calls.find((c) => c.name === "notification_feed")!.args).toEqual({ p_org: "z1", p_before: null, p_unread: false, p_limit: 50 });
+  });
+
+  it("a line he may no longer see says so, with no name and no link", async () => {
+    open("/meldingen", { notification_feed: feed(week) });
+    const gone = await screen.findByText("Dit bestaat niet meer, of je kunt er niet meer bij.");
+    expect(gone.closest("a")).toBeNull();
+    expect(gone.closest("li")!.textContent).not.toMatch(/Festival|Stagelight/);
+  });
+
+  it("opening a line marks it read; Alles gelezen marks all", async () => {
+    const { calls, user: u } = open("/meldingen", { notification_feed: feed(week), mark_notifications_read: 1 });
+    await u.click(await screen.findByRole("link", { name: /nodigt je uit/ }));
+    await waitFor(() => expect(calls.some((c) => c.name === "mark_notifications_read")).toBe(true));
+    expect(calls.find((c) => c.name === "mark_notifications_read")!.args).toEqual({ p_org: "z1", p_id: "n1" });
+  });
+
+  it("Alles gelezen asks for all of this company", async () => {
+    const { calls, user: u } = open("/meldingen", { notification_feed: feed(week), mark_notifications_read: 2 });
+    await u.click((await screen.findAllByRole("button", { name: "Alles gelezen" }))[0]!);
+    await waitFor(() => expect(calls.filter((c) => c.name === "mark_notifications_read").map((c) => c.args)).toContainEqual({ p_org: "z1", p_id: null }));
+  });
+
+  it("the filter Ongelezen asks only for the unread", async () => {
+    const { calls, user: u } = open("/meldingen", { notification_feed: (args: { p_unread: boolean }) => feed(args.p_unread ? [week[0]!] : week) });
+    await screen.findByText("Vr 18 dec");
+    await u.click(screen.getByRole("tab", { name: /Ongelezen/ }));
+    await waitFor(() => expect(calls.some((c) => c.name === "notification_feed" && (c.args as { p_unread: boolean }).p_unread)).toBe(true));
+    await waitFor(() => expect(screen.queryByText("Vr 18 dec")).toBeNull());
+  });
+
+  it("empty: Geen meldingen. And the line about the other company", async () => {
+    open("/meldingen", { notification_feed: feed([], { otherOrgs: [{ orgId: "a", orgName: "Stagelight BV" }] }) });
+    expect(await screen.findByText("Geen meldingen.")).toBeTruthy();
+    expect(screen.getByText("Bij Stagelight BV zijn er ook nieuwe meldingen.")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Kies wat je per mail krijgt" }).getAttribute("href")).toBe("/instellingen/meldingen");
+  });
+
+  it("older notifications load with Oudere meldingen, from the last moment", async () => {
+    const { calls, user: u } = open("/meldingen", {
+      notification_feed: (args: { p_before: string | null }) => (args.p_before ? feed([week[3]!]) : feed(week.slice(0, 3), { more: true })),
+    });
+    await u.click(await screen.findByRole("button", { name: "Oudere meldingen" }));
+    expect(await screen.findByText(/De uitvraag van Expo Events/)).toBeTruthy();
+    expect(calls.filter((c) => c.name === "notification_feed").map((c) => (c.args as { p_before: string | null }).p_before)).toContain(week[2]!.createdAt);
+  });
+});
+
+describe("the bell (3.3)", () => {
+  it("shows the number of unread, and opens a panel with the last ten and the way to G3", async () => {
+    const { calls, user: u } = open("/elders", { notification_feed: feed(week) });
+    const bell = await screen.findByRole("button", { name: "2 ongelezen meldingen" });
+    expect(bell.textContent).toContain("2");
+    await u.click(bell);
+    const panel = await screen.findByRole("dialog", { name: "Laatste meldingen" });
+    expect(await within(panel).findByText(/nodigt je uit voor Festival/)).toBeTruthy();
+    expect(calls.find((c) => c.name === "notification_feed")!.args).toEqual({ p_org: "z1", p_before: null, p_unread: false, p_limit: 10 });
+    expect(within(panel).getByRole("link", { name: "Alle meldingen" }).getAttribute("href")).toBe("/meldingen");
+    await u.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("with nothing unread: no number, and says so", async () => {
+    open("/elders", { notification_count: { unread: 0, otherOrgs: [] } });
+    const bell = await screen.findByRole("button", { name: "Meldingen, niets ongelezen" });
+    expect(bell.querySelector("[data-bell-count]")).toBeNull();
+  });
+
+  it("Meldingen stands in the menu with the number", async () => {
+    open("/elders", {});
+    const link = await screen.findByRole("link", { name: /^Meldingen/ });
+    expect(link.getAttribute("href")).toBe("/meldingen");
+    await waitFor(() => expect(link.textContent).toContain("2"));
+  });
+});
+
+describe("H5 Meldingsvoorkeuren (3.3)", () => {
+  it("someone with too much mail turns a group off in two taps, and keeps the deadlines", async () => {
+    const { calls, user: u } = open("/instellingen/meldingen", {
+      my_mail_preferences: { booking: true, dossier: true, network: true, inquiry: true, account: true },
+      set_mail_preference: true,
+    });
+    const klus = await screen.findByRole("switch", { name: "Klus" });
+    expect(klus.getAttribute("aria-checked")).toBe("true");
+    await u.click(klus);
+    await waitFor(() => expect(calls.find((c) => c.name === "set_mail_preference")?.args).toEqual({ p_group: "booking", p_by_email: false }));
+    expect(await screen.findByText("Opgeslagen")).toBeTruthy();
+    expect(screen.getByRole("switch", { name: "Klus" }).getAttribute("aria-checked")).toBe("false");
+    // Termijnen and Verzoeken om te tekenen have no switch: they always come, with the reason.
+    expect(screen.queryByRole("switch", { name: "Termijnen" })).toBeNull();
+    expect(screen.getByText("Termijnen")).toBeTruthy();
+    expect(screen.getAllByText("Altijd per mail")).toHaveLength(2);
+    expect(screen.getByText("Een ander wacht op je handtekening.")).toBeTruthy();
+    expect(screen.getByText("Deze keuzes gelden voor jou, bij elke onderneming waarvoor je werkt.")).toBeTruthy();
+  });
+
+  it("a save that fails turns the switch back and says so", async () => {
+    open("/instellingen/meldingen", {
+      my_mail_preferences: { booking: true, dossier: true, network: true, inquiry: true, account: true },
+      set_mail_preference: new Error("nope"),
+    });
+    const user2 = userEvent.setup();
+    const network = await screen.findByRole("switch", { name: "Netwerk en afspraken" });
+    await user2.click(network);
+    await waitFor(() => expect(screen.getByRole("switch", { name: "Netwerk en afspraken" }).getAttribute("aria-checked")).toBe("true"));
+    expect(screen.getByText("Dit kon niet worden geladen")).toBeTruthy();
+  });
+});
+
+describe("the sentences and the places (3.3)", () => {
+  const name = (key: string) => (({ "common.role.planner": "Planner", "common.country.de": "Duitsland", "notifications.unnamedInquiry": "je uitvraag" }) as Record<string, string>)[key] ?? key;
+
+  it("a role, a country and an inquiry without a name get their words", () => {
+    expect(sentenceOf(item({ kind: "member_role_changed", vars: { role: "planner", orgName: "A" } }), name as never).values.role).toBe("planner");
+    expect(sentenceOf(item({ kind: "deadline_abroad", vars: { countryCode: "DE", date: "2027-01-07" } }), name as never).values).toMatchObject({ country: "Duitsland", date: "07-01-2027" });
+    expect(sentenceOf(item({ kind: "inquiry_answered", vars: { name: "Mark" } }), name as never).values.inquiryName).toBe("je uitvraag");
+  });
+
+  it("a proposal on a job reads otherwise than one for a standing agreement", () => {
+    expect(sentenceOf(item({ kind: "terms_proposed" }), name as never).key).toBe("notification.booking.proposal");
+    expect(sentenceOf(item({ kind: "terms_proposed", target: { side: "worker", connectionId: "c1" } }), name as never).key).toBe("notification.terms.proposed");
+  });
+
+  it("an unknown kind or one that is gone gives the line that it is gone", () => {
+    expect(sentenceOf(item({ kind: "something_new" }), name as never).key).toBe("notifications.gone");
+    expect(targetOf(item({ ok: false }))).toBeNull();
+  });
+
+  it("each side lands on its own page", () => {
+    expect(targetOf(item({ kind: "job_accepted", target: { side: "hiring", bookingId: "b1", projectId: "p1" } }))).toBe("/projecten/p1/mensen");
+    expect(targetOf(item({ kind: "connection_accepted", target: { side: "hiring", connectionId: "c1" } }))).toBe("/netwerk/c1");
+    expect(targetOf(item({ kind: "connection_accepted", target: { side: "worker", connectionId: "c1" } }))).toBe("/opdrachtgevers/c1");
+    expect(targetOf(item({ kind: "inquiry_answered", target: { side: "hiring", inquiryId: "i1" } }))).toBe("/uitvragen/i1");
+    expect(targetOf(item({ kind: "signature_requested", target: { side: "signer", documentId: "d1" } }))).toBe("/ondertekenen/document/d1");
+    expect(targetOf(item({ kind: "document_signed", target: { side: "hiring", documentId: "d1", projectId: "p1" } }))).toBe("/projecten/p1/documenten");
+    expect(targetOf(item({ kind: "dossier_withdrawn", target: { side: "hiring", bookingId: "b1", dossierId: "ds1" } }))).toBe("/dossiers/ds1");
+    expect(targetOf(item({ kind: "deadline_abroad_other", target: { side: "hiring", bookingId: "b1", projectId: "p1" } }))).toBe("/projecten/p1/buitenland");
+    expect(targetOf(item({ kind: "export_ready", target: {} }))).toBe("/dossiers?export=ready");
+  });
+
+  it("groups per day, newest first", () => {
+    expect(groupByDay(week).map((g) => [g.day, g.items.length])).toEqual([
+      ["2026-12-24", 2],
+      ["2026-12-23", 1],
+      ["2026-12-18", 1],
+    ]);
+  });
+});

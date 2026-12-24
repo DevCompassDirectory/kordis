@@ -65,6 +65,7 @@ export const builtSettings: ReadonlySet<SettingsRoute> = new Set<SettingsRoute>(
   "settingsTeam",
   "settingsRoles",
   "settingsModules",
+  "settingsNotifications",
   "settingsPrivacy",
 ]);
 

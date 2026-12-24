@@ -3872,7 +3872,7 @@ insert into terms_sets (id, authored_by_org_id, authored_by, rate_cents, rate_un
   (test.put('tsD18', gen_random_uuid()), test.id('D18org'), test.id('D18'), 4500, 'hour');
 insert into own_terms (org_id, name, terms_set_id) values (test.id('D18org'), 'Standaard Daan', test.id('tsD18'));
 insert into notifications (profile_id, kind) values (test.id('D18'), 'export_ready');
-insert into notification_preferences (profile_id, kind, by_email) values (test.id('D18'), 'booking_sent', false);
+insert into notification_preferences (profile_id, kind, by_email) values (test.id('D18'), 'booking', false);
 insert into availability_rules (profile_id, weekday, is_available) values (test.id('D18'), 1, false);
 insert into availability_blocks (profile_id, starts_on, ends_on, reason) values (test.id('D18'), current_date + 30, current_date + 31, 'Vakantie Daan');
 insert into kordis_admins (profile_id) values (test.id('D18'));
@@ -4556,6 +4556,121 @@ select test.ok('N255 een nieuwe zzp''er maakt zijn account met de link van zijn 
   and exists (select 1 from organizations o join reg_result r on r.org = o.id where r.k = 'R9' and o.kind = 'sole_trader')
   and not exists (select 1 from org_entitlements e join reg_result r on r.org = e.org_id where r.k = 'R9')
   and (select used_at is null from access_tokens where token_hash = 'job-reg-1'));
+
+
+-- ------------------------------------------------------------------ 3.3 meldingen, voorkeuren en herinneringen
+reset role;
+select test.put('nOwn', (insert_id)) from (select gen_random_uuid() as insert_id) x;
+insert into notifications (id, profile_id, org_id, kind, subject_table, subject_id, created_at) values
+  (test.id('nOwn'), test.id('Z1'), test.id('Z1org'), 'job_message', 'bookings', test.id('bk1'), now() - interval '1 hour');
+select test.put('nGone', gen_random_uuid());
+insert into notifications (id, profile_id, org_id, kind, subject_table, subject_id, created_at) values
+  (test.id('nGone'), test.id('Z1'), test.id('Z1org'), 'job_cancelled', 'bookings',
+   (select id from bookings where worker_profile_id is distinct from test.id('Z1') and id <> test.id('bk1') limit 1),
+   now() - interval '2 hours');
+select test.put('nElse', gen_random_uuid());
+insert into notifications (id, profile_id, org_id, kind, subject_table, subject_id) values
+  (test.id('nElse'), test.id('Z1'), test.id('A'), 'job_message', 'bookings', test.id('bk1')),
+  (gen_random_uuid(), test.id('Z2'), test.id('Z2org'), 'job_message', 'bookings', test.id('bk1'));
+
+create temp table n270x as
+  select p.name as project_name, org_display_name(b.hiring_org_id) as org_name
+    from bookings b join projects p on p.id = b.project_id where b.id = test.id('bk1');
+grant select on n270x to authenticated;
+set role authenticated;
+select test.as('Z1');
+create temp table n270 as select notification_feed(test.id('Z1org'), null, false, 100) as f;
+select test.ok('N270 een zzp''er ziet zijn eigen meldingen van deze onderneming, met de zin van de klus',
+  (select f from n270) -> 'items' @> jsonb_build_array(jsonb_build_object('id', test.id('nOwn'), 'ok', true, 'group', 'booking',
+     'vars', (select jsonb_build_object('projectName', project_name, 'name', org_name, 'orgName', org_name) from n270x),
+     'target', jsonb_build_object('side', 'worker', 'bookingId', test.id('bk1'))))
+  and not position(test.id('nElse')::text in (select f::text from n270)) > 0
+  and (select count(*) from jsonb_array_elements((select f from n270) -> 'items') e
+        where (e ->> 'id')::uuid not in (select id from notifications where profile_id = test.id('Z1'))) = 0);
+select test.ok('N271 waar hij niet meer bij mag, zegt de melding dat, zonder naam, project of link',
+  (select f from n270) -> 'items' @> jsonb_build_array(jsonb_build_object('id', test.id('nGone'), 'ok', false,
+     'vars', '{}'::jsonb, 'target', '{}'::jsonb)));
+select test.ok('N272 een melding bevat geen prijs en geen uitkomst',
+  (select f::text from n270) !~* '(cents|rate|outcome|independent|employment|neutral)');
+create temp table n273 (step int, n bigint);
+insert into n273 values (1, mark_notifications_read(test.id('Z1org'), test.id('nOwn')));
+insert into n273 values (2, (notification_count(test.id('Z1org')) ->> 'unread')::int);
+insert into n273 values (3, mark_notifications_read(test.id('Z1org')));
+select test.ok('N273 openen en Alles gelezen, alleen voor jezelf',
+  (select n from n273 where step = 1) = 1
+  and (select read_at is not null from notifications where id = test.id('nOwn'))
+  and (select n from n273 where step = 2) > 0
+  and (select n from n273 where step = 3) > 0
+  and (select (notification_count(test.id('Z1org')) ->> 'unread')::int) = 0
+  and (select read_at is null from notifications where id = test.id('nElse'))
+  and (select (notification_feed(test.id('Z1org'), null, true) -> 'items') = '[]'::jsonb));
+select test.as('Z2');
+select test.ok('N274 een ander opent jouw melding niet en krijgt geen feed van jouw onderneming',
+  mark_notifications_read(test.id('Z2org'), test.id('nElse')) = 0
+  and notification_feed(test.id('Z1org')) is null and notification_count(test.id('Z1org')) is null);
+
+reset role;
+insert into org_members (org_id, profile_id, role) values (test.id('Xorg'), test.id('O'), 'planner');
+insert into notifications (profile_id, org_id, kind, subject_table, subject_id) values
+  (test.id('O'), test.id('Xorg'), 'export_ready', null, null);
+set role authenticated;
+select test.as('O');
+select test.ok('N275 werk je voor twee ondernemingen, dan zegt de bel dat er in de andere ook iets is',
+  (select notification_count(test.id('A')) -> 'otherOrgs') = jsonb_build_array(jsonb_build_object('orgId', test.id('Xorg'), 'orgName', 'Bedrijf X'))
+  and (select count(*) from jsonb_array_elements(notification_feed(test.id('A'), null, false, 100) -> 'items') e
+        where e ->> 'kind' = 'export_ready') = 0);
+reset role;
+delete from notifications where profile_id = test.id('O') and org_id = test.id('Xorg');
+delete from org_members where org_id = test.id('Xorg') and profile_id = test.id('O');
+
+set role authenticated;
+select test.as('Z1');
+create temp table n276 as select my_mail_preferences() as before,
+  set_mail_preference('booking', false) as booking, set_mail_preference('deadline', false) as deadline,
+  set_mail_preference('signing', false) as signing;
+select test.ok('N276 voorkeuren per groep: alles aan, een groep uit, Termijnen en Tekenen kunnen niet uit',
+  (select before from n276) = '{"booking":true,"dossier":true,"network":true,"inquiry":true,"account":true}'::jsonb
+  and (select booking and not deadline and not signing from n276)
+  and my_mail_preferences() ->> 'booking' = 'false'
+  and test.throws($$select mail_wanted('Z1@test.nl', 'booking')$$));
+reset role;
+select test.ok('N277 de functies vragen of een mail mag: uit voor die groep, aan voor de rest en zonder account',
+  not mail_wanted('z1@test.nl', 'booking') and mail_wanted('Z1@test.nl', 'dossier')
+  and mail_wanted('niemand@test.nl', 'booking') and mail_wanted('Z1@test.nl', 'deadline'));
+set role authenticated;
+select test.as('Z1');
+select test.ok('N278 een melding gelezen zetten gaat alleen via de functie',
+  test.throws($$update notifications set read_at = now() where profile_id = auth.uid()$$));
+set role anon;
+select test.ok('N279 zonder sessie geen meldingen en geen voorkeuren',
+  test.throws($$select notification_feed(gen_random_uuid())$$)
+  and test.throws($$select my_mail_preferences()$$)
+  and test.throws($$select run_reminders()$$));
+
+-- Een certificaat dat de klus vraagt en tijdens de klus verloopt: een herinnering, ook voor wie de klus beheert.
+reset role;
+insert into project_role_certificates (project_role_id, type_key) values (test.id('r1'), 'bhv');
+insert into profile_certificates (profile_id, type_key, valid_until)
+  values (test.id('Z1'), 'bhv', (now() at time zone 'Europe/Amsterdam')::date + 7);
+create temp table n280 as select run_reminders() as r;
+create temp table n280b as select run_reminders() as r;
+select test.ok('N280 een certificaat dat tijdens de klus verloopt: de zzp''er en wie de klus beheert krijgen een herinnering',
+  exists (select 1 from jsonb_array_elements((select r from n280)) e
+           where e ->> 'kind' = 'deadline_certificate' and e ->> 'email' = 'Z1@test.nl'
+             and e -> 'vars' ->> 'certificate' is not null and e -> 'vars' ->> 'date' is not null)
+  and (select count(*) from notifications where kind = 'deadline_certificate_other' and subject_id = test.id('bk1')
+          and profile_id in (test.id('O'), test.id('P'))) = 2
+  and not exists (select 1 from notifications where kind = 'deadline_certificate_other' and subject_id = test.id('bk1')
+                    and profile_id = test.id('E'))
+  and (select bool_and(is_deadline) from notifications where kind like 'deadline\_%'));
+select test.ok('N281 hooguit een herinnering per dag per onderwerp: een tweede run die dag voegt niets toe',
+  (select r from n280b) = '[]'::jsonb
+  and (select count(*) from notifications where kind = 'deadline_certificate' and profile_id = test.id('Z1')) = 1
+  and test.throws($$insert into notifications (profile_id, org_id, kind, subject_table, subject_id, is_deadline, reminder_day)
+                    select profile_id, org_id, kind, subject_table, subject_id, true, reminder_day
+                      from notifications where kind = 'deadline_certificate' and profile_id = test.id('Z1')$$));
+select test.ok('N282 een herinnering bevat geen prijs en geen uitkomst',
+  (select r::text from n280) !~* '(cents|rate|outcome|independent|employment|neutral)');
 
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
