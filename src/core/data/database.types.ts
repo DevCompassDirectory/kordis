@@ -550,6 +550,7 @@ export type Database = {
           chain_kind: Database["public"]["Enums"]["chain_kind"]
           connection_id: string | null
           created_at: string
+          crew_request_id: string | null
           decline_reason: string | null
           ends_on: string
           hiring_org_id: string
@@ -621,6 +622,7 @@ export type Database = {
           } | null
           join_project_documents: undefined | null
           leave_project_documents: undefined | null
+          review_company_recipient: string | null
         }
         ComputedFields:
           | "applicable_country_rules"
@@ -630,6 +632,7 @@ export type Database = {
           | "job_hiring_people"
           | "join_project_documents"
           | "leave_project_documents"
+          | "review_company_recipient"
         Insert: {
           archived_at?: string | null
           cancel_reason?: string | null
@@ -638,6 +641,7 @@ export type Database = {
           chain_kind?: Database["public"]["Enums"]["chain_kind"]
           connection_id?: string | null
           created_at?: string
+          crew_request_id?: string | null
           decline_reason?: string | null
           ends_on: string
           hiring_org_id: string
@@ -684,6 +688,7 @@ export type Database = {
           chain_kind?: Database["public"]["Enums"]["chain_kind"]
           connection_id?: string | null
           created_at?: string
+          crew_request_id?: string | null
           decline_reason?: string | null
           ends_on?: string
           hiring_org_id?: string
@@ -728,6 +733,13 @@ export type Database = {
             columns: ["connection_id"]
             isOneToOne: false
             referencedRelation: "connections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bookings_crew_request_id_fkey"
+            columns: ["crew_request_id"]
+            isOneToOne: false
+            referencedRelation: "crew_requests"
             referencedColumns: ["id"]
           },
           {
@@ -838,6 +850,121 @@ export type Database = {
           {
             foreignKeyName: "bookings_worker_profile_id_fkey"
             columns: ["worker_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      calendar_busy_times: {
+        Row: {
+          all_day: boolean
+          ends_at: string
+          id: number
+          source_id: string
+          starts_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          all_day?: boolean
+          ends_at: string
+          id?: never
+          source_id: string
+          starts_at: string
+        }
+        Update: {
+          all_day?: boolean
+          ends_at?: string
+          id?: never
+          source_id?: string
+          starts_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "calendar_busy_times_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "calendar_sources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      calendar_source_addresses: {
+        Row: {
+          address_encrypted: string
+          source_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          address_encrypted: string
+          source_id: string
+          updated_at?: string
+        }
+        Update: {
+          address_encrypted?: string
+          source_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "calendar_source_addresses_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: true
+            referencedRelation: "calendar_sources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      calendar_sources: {
+        Row: {
+          counts: boolean
+          created_at: string
+          error_code: string | null
+          error_since: string | null
+          id: string
+          last_fetched_at: string | null
+          name: string
+          profile_id: string
+          provider: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          counts?: boolean
+          created_at?: string
+          error_code?: string | null
+          error_since?: string | null
+          id?: string
+          last_fetched_at?: string | null
+          name: string
+          profile_id: string
+          provider?: string
+          updated_at?: string
+        }
+        Update: {
+          counts?: boolean
+          created_at?: string
+          error_code?: string | null
+          error_since?: string | null
+          id?: string
+          last_fetched_at?: string | null
+          name?: string
+          profile_id?: string
+          provider?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "calendar_sources_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "calendar_sources_profile_id_fkey"
+            columns: ["profile_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -1126,6 +1253,70 @@ export type Database = {
           },
         ]
       }
+      connection_notes: {
+        Row: {
+          connection_id: string
+          is_favourite: boolean
+          note: string | null
+          org_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          connection_id: string
+          is_favourite?: boolean
+          note?: string | null
+          org_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          connection_id?: string
+          is_favourite?: boolean
+          note?: string | null
+          org_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "connection_notes_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: true
+            referencedRelation: "connections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "connection_notes_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "org_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "connection_notes_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "connection_notes_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "connection_notes_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       connections: {
         Row: {
           accepted_at: string | null
@@ -1396,6 +1587,250 @@ export type Database = {
           },
         ]
       }
+      conversation_messages: {
+        Row: {
+          body: string
+          conversation_id: string
+          created_at: string
+          id: string
+          sender_profile_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          conversation_id: string
+          created_at?: string
+          id?: string
+          sender_profile_id: string
+        }
+        Update: {
+          body?: string
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          sender_profile_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversation_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversation_messages_sender_profile_id_fkey"
+            columns: ["sender_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversation_messages_sender_profile_id_fkey"
+            columns: ["sender_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      conversation_reads: {
+        Row: {
+          booking_id: string | null
+          conversation_id: string | null
+          id: string
+          muted: boolean
+          profile_id: string
+          read_until: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          booking_id?: string | null
+          conversation_id?: string | null
+          id?: string
+          muted?: boolean
+          profile_id: string
+          read_until?: string | null
+          updated_at?: string
+        }
+        Update: {
+          booking_id?: string | null
+          conversation_id?: string | null
+          id?: string
+          muted?: boolean
+          profile_id?: string
+          read_until?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversation_reads_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversation_reads_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversation_reads_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversation_reads_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      conversations: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: string
+          last_message_at: string | null
+          org_id: string
+          profile_a: string | null
+          profile_b: string | null
+          project_id: string | null
+          worker_org_id: string | null
+          worker_profile_id: string | null
+          conversation_closed: string | null
+          conversation_readers: string | null
+        }
+        ComputedFields: "conversation_closed" | "conversation_readers"
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind: string
+          last_message_at?: string | null
+          org_id: string
+          profile_a?: string | null
+          profile_b?: string | null
+          project_id?: string | null
+          worker_org_id?: string | null
+          worker_profile_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          last_message_at?: string | null
+          org_id?: string
+          profile_a?: string | null
+          profile_b?: string | null
+          project_id?: string | null
+          worker_org_id?: string | null
+          worker_profile_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversations_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "org_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_profile_a_fkey"
+            columns: ["profile_a"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_profile_a_fkey"
+            columns: ["profile_a"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_profile_b_fkey"
+            columns: ["profile_b"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_profile_b_fkey"
+            columns: ["profile_b"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_worker_org_id_fkey"
+            columns: ["worker_org_id"]
+            isOneToOne: false
+            referencedRelation: "org_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_worker_org_id_fkey"
+            columns: ["worker_org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_worker_profile_id_fkey"
+            columns: ["worker_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_worker_profile_id_fkey"
+            columns: ["worker_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       country_questions: {
         Row: {
           country_code: string
@@ -1506,6 +1941,744 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "country_questions"
             referencedColumns: ["key"]
+          },
+        ]
+      }
+      crew_agreement_proposals: {
+        Row: {
+          agreement_id: string
+          created_at: string
+          id: string
+          proposal: NonNullable<Json>
+          proposed_by: string | null
+          side: string
+        }
+        ComputedFields: never
+        Insert: {
+          agreement_id: string
+          created_at?: string
+          id?: string
+          proposal: NonNullable<Json>
+          proposed_by?: string | null
+          side: string
+        }
+        Update: {
+          agreement_id?: string
+          created_at?: string
+          id?: string
+          proposal?: NonNullable<Json>
+          proposed_by?: string | null
+          side?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crew_agreement_proposals_agreement_id_fkey"
+            columns: ["agreement_id"]
+            isOneToOne: false
+            referencedRelation: "crew_agreements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_agreement_proposals_proposed_by_fkey"
+            columns: ["proposed_by"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_agreement_proposals_proposed_by_fkey"
+            columns: ["proposed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crew_agreement_rates: {
+        Row: {
+          agreement_id: string
+          hours_per_day: number | null
+          rate_cents: number
+          rate_unit: string
+          work_role_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          agreement_id: string
+          hours_per_day?: number | null
+          rate_cents: number
+          rate_unit: string
+          work_role_id: string
+        }
+        Update: {
+          agreement_id?: string
+          hours_per_day?: number | null
+          rate_cents?: number
+          rate_unit?: string
+          work_role_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crew_agreement_rates_agreement_id_fkey"
+            columns: ["agreement_id"]
+            isOneToOne: false
+            referencedRelation: "crew_agreements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_agreement_rates_work_role_id_fkey"
+            columns: ["work_role_id"]
+            isOneToOne: false
+            referencedRelation: "work_roles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crew_agreements: {
+        Row: {
+          answered_at: string | null
+          answered_by: string | null
+          confirmed_at: string | null
+          confirmed_by: string | null
+          created_at: string
+          created_by: string | null
+          ended_at: string | null
+          ended_by: string | null
+          ended_from: string | null
+          id: string
+          note: string | null
+          proposed_at: string
+          state: string
+          supersedes_id: string | null
+          supplier_connection_id: string
+          surcharge_evening_cents: number | null
+          surcharge_evening_pct: number | null
+          surcharge_evening_unit: string | null
+          surcharge_holiday_cents: number | null
+          surcharge_holiday_pct: number | null
+          surcharge_holiday_unit: string | null
+          surcharge_night_cents: number | null
+          surcharge_night_pct: number | null
+          surcharge_night_unit: string | null
+          surcharge_weekend_cents: number | null
+          surcharge_weekend_pct: number | null
+          surcharge_weekend_unit: string | null
+          updated_at: string
+          valid_from: string
+          valid_until: string
+          crew_agreement_last_day: string | null
+          crew_agreement_surcharges: Json | null
+        }
+        ComputedFields: "crew_agreement_last_day" | "crew_agreement_surcharges"
+        Insert: {
+          answered_at?: string | null
+          answered_by?: string | null
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          ended_at?: string | null
+          ended_by?: string | null
+          ended_from?: string | null
+          id?: string
+          note?: string | null
+          proposed_at?: string
+          state?: string
+          supersedes_id?: string | null
+          supplier_connection_id: string
+          surcharge_evening_cents?: number | null
+          surcharge_evening_pct?: number | null
+          surcharge_evening_unit?: string | null
+          surcharge_holiday_cents?: number | null
+          surcharge_holiday_pct?: number | null
+          surcharge_holiday_unit?: string | null
+          surcharge_night_cents?: number | null
+          surcharge_night_pct?: number | null
+          surcharge_night_unit?: string | null
+          surcharge_weekend_cents?: number | null
+          surcharge_weekend_pct?: number | null
+          surcharge_weekend_unit?: string | null
+          updated_at?: string
+          valid_from: string
+          valid_until: string
+        }
+        Update: {
+          answered_at?: string | null
+          answered_by?: string | null
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          ended_at?: string | null
+          ended_by?: string | null
+          ended_from?: string | null
+          id?: string
+          note?: string | null
+          proposed_at?: string
+          state?: string
+          supersedes_id?: string | null
+          supplier_connection_id?: string
+          surcharge_evening_cents?: number | null
+          surcharge_evening_pct?: number | null
+          surcharge_evening_unit?: string | null
+          surcharge_holiday_cents?: number | null
+          surcharge_holiday_pct?: number | null
+          surcharge_holiday_unit?: string | null
+          surcharge_night_cents?: number | null
+          surcharge_night_pct?: number | null
+          surcharge_night_unit?: string | null
+          surcharge_weekend_cents?: number | null
+          surcharge_weekend_pct?: number | null
+          surcharge_weekend_unit?: string | null
+          updated_at?: string
+          valid_from?: string
+          valid_until?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crew_agreements_answered_by_fkey"
+            columns: ["answered_by"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_agreements_answered_by_fkey"
+            columns: ["answered_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_agreements_confirmed_by_fkey"
+            columns: ["confirmed_by"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_agreements_confirmed_by_fkey"
+            columns: ["confirmed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_agreements_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_agreements_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_agreements_ended_by_fkey"
+            columns: ["ended_by"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_agreements_ended_by_fkey"
+            columns: ["ended_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_agreements_supersedes_id_fkey"
+            columns: ["supersedes_id"]
+            isOneToOne: false
+            referencedRelation: "crew_agreements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_agreements_supplier_connection_id_fkey"
+            columns: ["supplier_connection_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_connections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crew_member_roles: {
+        Row: {
+          crew_member_id: string
+          work_role_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          crew_member_id: string
+          work_role_id: string
+        }
+        Update: {
+          crew_member_id?: string
+          work_role_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crew_member_roles_crew_member_id_fkey"
+            columns: ["crew_member_id"]
+            isOneToOne: false
+            referencedRelation: "crew_members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_member_roles_work_role_id_fkey"
+            columns: ["work_role_id"]
+            isOneToOne: false
+            referencedRelation: "work_roles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crew_members: {
+        Row: {
+          added_at: string
+          added_by: string | null
+          connection_id: string | null
+          id: string
+          org_id: string
+          org_member_id: string | null
+          removed_at: string | null
+          removed_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          added_at?: string
+          added_by?: string | null
+          connection_id?: string | null
+          id?: string
+          org_id: string
+          org_member_id?: string | null
+          removed_at?: string | null
+          removed_by?: string | null
+        }
+        Update: {
+          added_at?: string
+          added_by?: string | null
+          connection_id?: string | null
+          id?: string
+          org_id?: string
+          org_member_id?: string | null
+          removed_at?: string | null
+          removed_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crew_members_added_by_fkey"
+            columns: ["added_by"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_members_added_by_fkey"
+            columns: ["added_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_members_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "connections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_members_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "org_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_members_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_members_org_member_id_fkey"
+            columns: ["org_member_id"]
+            isOneToOne: false
+            referencedRelation: "org_members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_members_removed_by_fkey"
+            columns: ["removed_by"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_members_removed_by_fkey"
+            columns: ["removed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crew_request_slots: {
+        Row: {
+          booking_id: string | null
+          crew_member_id: string | null
+          crew_request_id: string
+          hours_per_day: number | null
+          id: string
+          last_booking_id: string | null
+          message: string | null
+          org_member_id: string | null
+          project_role_id: string
+          rate_cents: number | null
+          rate_unit: string | null
+          shift_id: string
+          state: string
+          updated_at: string
+          withdrawn_at: string | null
+          withdrawn_by: string | null
+          worker_state: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          booking_id?: string | null
+          crew_member_id?: string | null
+          crew_request_id: string
+          hours_per_day?: number | null
+          id?: string
+          last_booking_id?: string | null
+          message?: string | null
+          org_member_id?: string | null
+          project_role_id: string
+          rate_cents?: number | null
+          rate_unit?: string | null
+          shift_id: string
+          state?: string
+          updated_at?: string
+          withdrawn_at?: string | null
+          withdrawn_by?: string | null
+          worker_state?: string | null
+        }
+        Update: {
+          booking_id?: string | null
+          crew_member_id?: string | null
+          crew_request_id?: string
+          hours_per_day?: number | null
+          id?: string
+          last_booking_id?: string | null
+          message?: string | null
+          org_member_id?: string | null
+          project_role_id?: string
+          rate_cents?: number | null
+          rate_unit?: string | null
+          shift_id?: string
+          state?: string
+          updated_at?: string
+          withdrawn_at?: string | null
+          withdrawn_by?: string | null
+          worker_state?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crew_request_slots_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_request_slots_crew_member_id_fkey"
+            columns: ["crew_member_id"]
+            isOneToOne: false
+            referencedRelation: "crew_members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_request_slots_crew_request_id_fkey"
+            columns: ["crew_request_id"]
+            isOneToOne: false
+            referencedRelation: "crew_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_request_slots_last_booking_id_fkey"
+            columns: ["last_booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_request_slots_org_member_id_fkey"
+            columns: ["org_member_id"]
+            isOneToOne: false
+            referencedRelation: "org_members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_request_slots_project_role_id_fkey"
+            columns: ["project_role_id"]
+            isOneToOne: false
+            referencedRelation: "project_roles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_request_slots_shift_id_fkey"
+            columns: ["shift_id"]
+            isOneToOne: false
+            referencedRelation: "shifts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_request_slots_withdrawn_by_fkey"
+            columns: ["withdrawn_by"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_request_slots_withdrawn_by_fkey"
+            columns: ["withdrawn_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crew_requests: {
+        Row: {
+          agreement_id: string | null
+          cancelled_at: string | null
+          cancelled_by: string | null
+          decline_message: string | null
+          declined_at: string | null
+          declined_by: string | null
+          hiring_org_id: string
+          id: string
+          message: string | null
+          names_given_at: string | null
+          project_id: string
+          sent_at: string
+          sent_by: string | null
+          state: Database["public"]["Enums"]["crew_request_state"]
+          supplier_connection_id: string
+          supplier_org_id: string
+          surcharges: Json | null
+          updated_at: string
+          viewed_at: string | null
+          crew_request_word: string | null
+        }
+        ComputedFields: "crew_request_word"
+        Insert: {
+          agreement_id?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          decline_message?: string | null
+          declined_at?: string | null
+          declined_by?: string | null
+          hiring_org_id: string
+          id?: string
+          message?: string | null
+          names_given_at?: string | null
+          project_id: string
+          sent_at?: string
+          sent_by?: string | null
+          state?: Database["public"]["Enums"]["crew_request_state"]
+          supplier_connection_id: string
+          supplier_org_id: string
+          surcharges?: Json | null
+          updated_at?: string
+          viewed_at?: string | null
+        }
+        Update: {
+          agreement_id?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          decline_message?: string | null
+          declined_at?: string | null
+          declined_by?: string | null
+          hiring_org_id?: string
+          id?: string
+          message?: string | null
+          names_given_at?: string | null
+          project_id?: string
+          sent_at?: string
+          sent_by?: string | null
+          state?: Database["public"]["Enums"]["crew_request_state"]
+          supplier_connection_id?: string
+          supplier_org_id?: string
+          surcharges?: Json | null
+          updated_at?: string
+          viewed_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crew_requests_agreement_id_fkey"
+            columns: ["agreement_id"]
+            isOneToOne: false
+            referencedRelation: "crew_agreements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_requests_cancelled_by_fkey"
+            columns: ["cancelled_by"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_requests_cancelled_by_fkey"
+            columns: ["cancelled_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_requests_declined_by_fkey"
+            columns: ["declined_by"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_requests_declined_by_fkey"
+            columns: ["declined_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_requests_hiring_org_id_fkey"
+            columns: ["hiring_org_id"]
+            isOneToOne: false
+            referencedRelation: "org_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_requests_hiring_org_id_fkey"
+            columns: ["hiring_org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_requests_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_requests_sent_by_fkey"
+            columns: ["sent_by"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_requests_sent_by_fkey"
+            columns: ["sent_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_requests_supplier_connection_id_fkey"
+            columns: ["supplier_connection_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_connections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_requests_supplier_org_id_fkey"
+            columns: ["supplier_org_id"]
+            isOneToOne: false
+            referencedRelation: "org_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_requests_supplier_org_id_fkey"
+            columns: ["supplier_org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crew_role_links: {
+        Row: {
+          client_work_role_id: string
+          set_by: string | null
+          supplier_org_id: string
+          supplier_work_role_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_work_role_id: string
+          set_by?: string | null
+          supplier_org_id: string
+          supplier_work_role_id: string
+          updated_at?: string
+        }
+        Update: {
+          client_work_role_id?: string
+          set_by?: string | null
+          supplier_org_id?: string
+          supplier_work_role_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crew_role_links_client_work_role_id_fkey"
+            columns: ["client_work_role_id"]
+            isOneToOne: false
+            referencedRelation: "work_roles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_role_links_set_by_fkey"
+            columns: ["set_by"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_role_links_set_by_fkey"
+            columns: ["set_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_role_links_supplier_org_id_fkey"
+            columns: ["supplier_org_id"]
+            isOneToOne: false
+            referencedRelation: "org_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_role_links_supplier_org_id_fkey"
+            columns: ["supplier_org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_role_links_supplier_work_role_id_fkey"
+            columns: ["supplier_work_role_id"]
+            isOneToOne: false
+            referencedRelation: "work_roles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -2117,6 +3290,8 @@ export type Database = {
           places: number
           project_id: string
           project_role_id: string
+          shift_id: string | null
+          slot_count: number | null
           sort_order: number
           starts_on: string
           inquiry_item_view: Json | null
@@ -2129,6 +3304,8 @@ export type Database = {
           places?: number
           project_id: string
           project_role_id: string
+          shift_id?: string | null
+          slot_count?: number | null
           sort_order?: number
           starts_on: string
         }
@@ -2139,6 +3316,8 @@ export type Database = {
           places?: number
           project_id?: string
           project_role_id?: string
+          shift_id?: string | null
+          slot_count?: number | null
           sort_order?: number
           starts_on?: string
         }
@@ -2162,6 +3341,13 @@ export type Database = {
             columns: ["project_role_id"]
             isOneToOne: false
             referencedRelation: "project_roles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inquiry_items_shift_id_fkey"
+            columns: ["shift_id"]
+            isOneToOne: false
+            referencedRelation: "shifts"
             referencedColumns: ["id"]
           },
         ]
@@ -2544,6 +3730,124 @@ export type Database = {
           },
         ]
       }
+      member_rates: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          org_id: string
+          org_member_id: string
+          rate_cents: number
+          valid_from: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          org_id: string
+          org_member_id: string
+          rate_cents: number
+          valid_from: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          org_id?: string
+          org_member_id?: string
+          rate_cents?: number
+          valid_from?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_rates_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_rates_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_rates_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "org_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_rates_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_rates_org_member_id_fkey"
+            columns: ["org_member_id"]
+            isOneToOne: false
+            referencedRelation: "org_members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      member_work_roles: {
+        Row: {
+          created_at: string
+          org_id: string
+          org_member_id: string
+          work_role_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          org_id: string
+          org_member_id: string
+          work_role_id: string
+        }
+        Update: {
+          created_at?: string
+          org_id?: string
+          org_member_id?: string
+          work_role_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_work_roles_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "org_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_work_roles_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_work_roles_org_member_id_fkey"
+            columns: ["org_member_id"]
+            isOneToOne: false
+            referencedRelation: "org_members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_work_roles_work_role_id_fkey"
+            columns: ["work_role_id"]
+            isOneToOne: false
+            referencedRelation: "work_roles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       modules: {
         Row: {
           description: Json | null
@@ -2664,9 +3968,18 @@ export type Database = {
           reminder_day: string | null
           subject_id: string | null
           subject_table: string | null
+          notification_group_of: string | null
           notification_item: Json | null
+          notification_item_before_planning: Json | null
+          notification_item_planning: Json | null
+          notification_supplier_side: boolean | null
         }
-        ComputedFields: "notification_item"
+        ComputedFields:
+          | "notification_group_of"
+          | "notification_item"
+          | "notification_item_before_planning"
+          | "notification_item_planning"
+          | "notification_supplier_side"
         Insert: {
           created_at?: string
           detail_id?: string | null
@@ -3291,6 +4604,7 @@ export type Database = {
           locale: string
           nationality: string | null
           phone: string | null
+          show_reviews: boolean
           updated_at: string
         }
         ComputedFields: never
@@ -3314,6 +4628,7 @@ export type Database = {
           locale?: string
           nationality?: string | null
           phone?: string | null
+          show_reviews?: boolean
           updated_at?: string
         }
         Update: {
@@ -3336,6 +4651,7 @@ export type Database = {
           locale?: string
           nationality?: string | null
           phone?: string | null
+          show_reviews?: boolean
           updated_at?: string
         }
         Relationships: []
@@ -3599,6 +4915,8 @@ export type Database = {
           location_name: string | null
           name: string
           org_id: string
+          planning_confirmed_at: string | null
+          planning_confirmed_by: string | null
           reference: string | null
           starts_on: string
           updated_at: string
@@ -3616,6 +4934,8 @@ export type Database = {
           location_name?: string | null
           name: string
           org_id: string
+          planning_confirmed_at?: string | null
+          planning_confirmed_by?: string | null
           reference?: string | null
           starts_on: string
           updated_at?: string
@@ -3632,6 +4952,8 @@ export type Database = {
           location_name?: string | null
           name?: string
           org_id?: string
+          planning_confirmed_at?: string | null
+          planning_confirmed_by?: string | null
           reference?: string | null
           starts_on?: string
           updated_at?: string
@@ -3649,6 +4971,20 @@ export type Database = {
             columns: ["org_id"]
             isOneToOne: false
             referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projects_planning_confirmed_by_fkey"
+            columns: ["planning_confirmed_by"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projects_planning_confirmed_by_fkey"
+            columns: ["planning_confirmed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -3675,6 +5011,86 @@ export type Database = {
         }
         Relationships: []
       }
+      review_answers: {
+        Row: {
+          choice: string
+          part: string
+          review_id: string
+          side: string
+        }
+        ComputedFields: never
+        Insert: {
+          choice: string
+          part: string
+          review_id: string
+          side: string
+        }
+        Update: {
+          choice?: string
+          part?: string
+          review_id?: string
+          side?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "review_answers_review_id_side_fkey"
+            columns: ["review_id", "side"]
+            isOneToOne: false
+            referencedRelation: "reviews"
+            referencedColumns: ["id", "side"]
+          },
+        ]
+      }
+      reviews: {
+        Row: {
+          booking_id: string
+          id: string
+          note: string | null
+          side: string
+          submitted_at: string
+          submitted_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          booking_id: string
+          id?: string
+          note?: string | null
+          side: string
+          submitted_at?: string
+          submitted_by?: string | null
+        }
+        Update: {
+          booking_id?: string
+          id?: string
+          note?: string | null
+          side?: string
+          submitted_at?: string
+          submitted_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reviews_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reviews_submitted_by_fkey"
+            columns: ["submitted_by"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reviews_submitted_by_fkey"
+            columns: ["submitted_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sectors: {
         Row: {
           is_active: boolean
@@ -3696,6 +5112,359 @@ export type Database = {
           sort_order?: number
         }
         Relationships: []
+      }
+      shift_assignments: {
+        Row: {
+          booking_id: string | null
+          confirmed_at: string | null
+          created_at: string
+          created_by: string | null
+          crew_request_slot_id: string | null
+          ends_at: string | null
+          id: string
+          kind: string
+          org_member_id: string | null
+          project_role_id: string
+          shift_id: string
+          signed_off_at: string | null
+          starts_at: string | null
+          state: string
+          updated_at: string
+          assignment_clash: Json | null
+          assignment_ends: string | null
+          assignment_profile: string | null
+          assignment_starts: string | null
+          assignment_state: string | null
+          is_my_assignment: boolean | null
+        }
+        ComputedFields:
+          | "assignment_clash"
+          | "assignment_ends"
+          | "assignment_profile"
+          | "assignment_starts"
+          | "assignment_state"
+          | "is_my_assignment"
+        Insert: {
+          booking_id?: string | null
+          confirmed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          crew_request_slot_id?: string | null
+          ends_at?: string | null
+          id?: string
+          kind: string
+          org_member_id?: string | null
+          project_role_id: string
+          shift_id: string
+          signed_off_at?: string | null
+          starts_at?: string | null
+          state: string
+          updated_at?: string
+        }
+        Update: {
+          booking_id?: string | null
+          confirmed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          crew_request_slot_id?: string | null
+          ends_at?: string | null
+          id?: string
+          kind?: string
+          org_member_id?: string | null
+          project_role_id?: string
+          shift_id?: string
+          signed_off_at?: string | null
+          starts_at?: string | null
+          state?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shift_assignments_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shift_assignments_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shift_assignments_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shift_assignments_crew_slot"
+            columns: ["crew_request_slot_id"]
+            isOneToOne: false
+            referencedRelation: "crew_request_slots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shift_assignments_org_member_id_fkey"
+            columns: ["org_member_id"]
+            isOneToOne: false
+            referencedRelation: "org_members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shift_assignments_project_role_id_fkey"
+            columns: ["project_role_id"]
+            isOneToOne: false
+            referencedRelation: "project_roles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shift_assignments_shift_id_fkey"
+            columns: ["shift_id"]
+            isOneToOne: false
+            referencedRelation: "shifts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shift_needs: {
+        Row: {
+          headcount: number
+          project_role_id: string
+          shift_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          headcount: number
+          project_role_id: string
+          shift_id: string
+        }
+        Update: {
+          headcount?: number
+          project_role_id?: string
+          shift_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shift_needs_project_role_id_fkey"
+            columns: ["project_role_id"]
+            isOneToOne: false
+            referencedRelation: "project_roles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shift_needs_shift_id_fkey"
+            columns: ["shift_id"]
+            isOneToOne: false
+            referencedRelation: "shifts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shift_proposal_lines: {
+        Row: {
+          assignment_id: string | null
+          ends_at: string | null
+          id: string
+          kind: string
+          proposal_id: string
+          shift_id: string
+          starts_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          assignment_id?: string | null
+          ends_at?: string | null
+          id?: string
+          kind: string
+          proposal_id: string
+          shift_id: string
+          starts_at?: string | null
+        }
+        Update: {
+          assignment_id?: string | null
+          ends_at?: string | null
+          id?: string
+          kind?: string
+          proposal_id?: string
+          shift_id?: string
+          starts_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shift_proposal_lines_assignment_id_fkey"
+            columns: ["assignment_id"]
+            isOneToOne: false
+            referencedRelation: "shift_assignments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shift_proposal_lines_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: false
+            referencedRelation: "shift_proposals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shift_proposal_lines_shift_id_fkey"
+            columns: ["shift_id"]
+            isOneToOne: false
+            referencedRelation: "shifts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shift_proposals: {
+        Row: {
+          answered_at: string | null
+          answered_by: string | null
+          booking_id: string
+          created_at: string
+          id: string
+          proposed_by: string | null
+          side: string
+          state: string
+        }
+        ComputedFields: never
+        Insert: {
+          answered_at?: string | null
+          answered_by?: string | null
+          booking_id: string
+          created_at?: string
+          id?: string
+          proposed_by?: string | null
+          side: string
+          state?: string
+        }
+        Update: {
+          answered_at?: string | null
+          answered_by?: string | null
+          booking_id?: string
+          created_at?: string
+          id?: string
+          proposed_by?: string | null
+          side?: string
+          state?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shift_proposals_answered_by_fkey"
+            columns: ["answered_by"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shift_proposals_answered_by_fkey"
+            columns: ["answered_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shift_proposals_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shift_proposals_proposed_by_fkey"
+            columns: ["proposed_by"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shift_proposals_proposed_by_fkey"
+            columns: ["proposed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shifts: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          day: string
+          ends_at: string
+          id: string
+          name: string
+          org_id: string
+          project_id: string
+          removed_at: string | null
+          starts_at: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          day: string
+          ends_at: string
+          id?: string
+          name: string
+          org_id: string
+          project_id: string
+          removed_at?: string | null
+          starts_at: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          day?: string
+          ends_at?: string
+          id?: string
+          name?: string
+          org_id?: string
+          project_id?: string
+          removed_at?: string | null
+          starts_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shifts_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shifts_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shifts_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "org_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shifts_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shifts_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       signature_requests: {
         Row: {
@@ -3958,6 +5727,129 @@ export type Database = {
           },
         ]
       }
+      supplier_connections: {
+        Row: {
+          accepted_at: string | null
+          accepted_by: string | null
+          created_at: string
+          created_by: string | null
+          ended_at: string | null
+          ended_by: string | null
+          ended_by_side: string | null
+          hiring_org_id: string
+          id: string
+          invite_email: string | null
+          invite_name: string | null
+          state: Database["public"]["Enums"]["connection_state"]
+          supplier_org_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          ended_at?: string | null
+          ended_by?: string | null
+          ended_by_side?: string | null
+          hiring_org_id: string
+          id?: string
+          invite_email?: string | null
+          invite_name?: string | null
+          state?: Database["public"]["Enums"]["connection_state"]
+          supplier_org_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          ended_at?: string | null
+          ended_by?: string | null
+          ended_by_side?: string | null
+          hiring_org_id?: string
+          id?: string
+          invite_email?: string | null
+          invite_name?: string | null
+          state?: Database["public"]["Enums"]["connection_state"]
+          supplier_org_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplier_connections_accepted_by_fkey"
+            columns: ["accepted_by"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_connections_accepted_by_fkey"
+            columns: ["accepted_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_connections_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_connections_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_connections_ended_by_fkey"
+            columns: ["ended_by"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_connections_ended_by_fkey"
+            columns: ["ended_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_connections_hiring_org_id_fkey"
+            columns: ["hiring_org_id"]
+            isOneToOne: false
+            referencedRelation: "org_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_connections_hiring_org_id_fkey"
+            columns: ["hiring_org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_connections_supplier_org_id_fkey"
+            columns: ["supplier_org_id"]
+            isOneToOne: false
+            referencedRelation: "org_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_connections_supplier_org_id_fkey"
+            columns: ["supplier_org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       support_access_grants: {
         Row: {
           created_at: string
@@ -4167,6 +6059,9 @@ export type Database = {
           payment_term_days: number | null
           rate_cents: number
           rate_unit: string
+          surcharge_evening_cents: number | null
+          surcharge_evening_pct: number | null
+          surcharge_evening_unit: string | null
           surcharge_holiday_cents: number | null
           surcharge_holiday_pct: number | null
           surcharge_holiday_unit: string | null
@@ -4199,6 +6094,9 @@ export type Database = {
           payment_term_days?: number | null
           rate_cents: number
           rate_unit: string
+          surcharge_evening_cents?: number | null
+          surcharge_evening_pct?: number | null
+          surcharge_evening_unit?: string | null
           surcharge_holiday_cents?: number | null
           surcharge_holiday_pct?: number | null
           surcharge_holiday_unit?: string | null
@@ -4229,6 +6127,9 @@ export type Database = {
           payment_term_days?: number | null
           rate_cents?: number
           rate_unit?: string
+          surcharge_evening_cents?: number | null
+          surcharge_evening_pct?: number | null
+          surcharge_evening_unit?: string | null
           surcharge_holiday_cents?: number | null
           surcharge_holiday_pct?: number | null
           surcharge_holiday_unit?: string | null
@@ -4522,6 +6423,10 @@ export type Database = {
         }
         Returns: Record<string, unknown>
       }
+      accept_supplier_connection: {
+        Args: { p_actor: string; p_connection: string; p_supplier_org?: string }
+        Returns: Json
+      }
       account_email_taken: { Args: { p_email: string }; Returns: boolean }
       account_login_closed: { Args: { p_profile: string }; Returns: boolean }
       add_certificate: {
@@ -4536,6 +6441,16 @@ export type Database = {
           p_valid_until: string
         }
         Returns: string
+      }
+      add_crew_member: {
+        Args: {
+          p_actor: string
+          p_connection: string
+          p_member: string
+          p_org: string
+          p_roles: string[]
+        }
+        Returns: Json
       }
       add_insurance: {
         Args: {
@@ -4725,8 +6640,26 @@ export type Database = {
         Args: { from_day: string; p_org: string; to_day: string }
         Returns: Json
       }
+      answer_booking_shifts: {
+        Args: {
+          p_accept: string[]
+          p_actor: string
+          p_booking: string
+          p_decline: string[]
+        }
+        Returns: Json
+      }
       answer_country_question: {
         Args: { p_booking: string; p_question: string; p_value: boolean }
+        Returns: Json
+      }
+      answer_crew_job_shifts: {
+        Args: {
+          p_accept: string[]
+          p_actor: string
+          p_booking: string
+          p_decline: string[]
+        }
         Returns: Json
       }
       answer_role_question: {
@@ -4782,6 +6715,15 @@ export type Database = {
       }
       archive_booking: { Args: { target_booking: string }; Returns: string }
       archive_work_role: { Args: { p_role: string }; Returns: string }
+      assign_crew_member: {
+        Args: {
+          p_actor: string
+          p_booking?: string
+          p_crew_member: string
+          p_slots: string[]
+        }
+        Returns: Json
+      }
       assign_inquiry_as: {
         Args: {
           p_action: string
@@ -4790,6 +6732,51 @@ export type Database = {
           p_token_hashes?: string[]
         }
         Returns: Json
+      }
+      assignment_clash: {
+        Args: {
+          a: Omit<
+            Database["public"]["Tables"]["shift_assignments"]["Row"],
+            Database["public"]["Tables"]["shift_assignments"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
+      assignment_ends: {
+        Args: {
+          a: Omit<
+            Database["public"]["Tables"]["shift_assignments"]["Row"],
+            Database["public"]["Tables"]["shift_assignments"]["ComputedFields"]
+          >
+        }
+        Returns: string
+      }
+      assignment_profile: {
+        Args: {
+          a: Omit<
+            Database["public"]["Tables"]["shift_assignments"]["Row"],
+            Database["public"]["Tables"]["shift_assignments"]["ComputedFields"]
+          >
+        }
+        Returns: string
+      }
+      assignment_starts: {
+        Args: {
+          a: Omit<
+            Database["public"]["Tables"]["shift_assignments"]["Row"],
+            Database["public"]["Tables"]["shift_assignments"]["ComputedFields"]
+          >
+        }
+        Returns: string
+      }
+      assignment_state: {
+        Args: {
+          a: Omit<
+            Database["public"]["Tables"]["shift_assignments"]["Row"],
+            Database["public"]["Tables"]["shift_assignments"]["ComputedFields"]
+          >
+        }
+        Returns: string
       }
       attach_agreement_document_as: {
         Args: {
@@ -4882,6 +6869,15 @@ export type Database = {
         Returns: Json
       }
       build_country_items: { Args: { p_booking: string }; Returns: undefined }
+      calendar_busy: {
+        Args: { p_ends: string; p_profile: string; p_starts: string }
+        Returns: boolean
+      }
+      calendar_busy_put: {
+        Args: { p_busy: Json; p_source: string }
+        Returns: undefined
+      }
+      calendar_busy_valid: { Args: { p_busy: Json }; Returns: boolean }
       calendar_feed: { Args: { p_token_hash: string }; Returns: Json }
       calendar_feed_allowed: {
         Args: { p_actor: string; p_project: string }
@@ -4913,6 +6909,15 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      calendar_sources_to_fetch: {
+        Args: { p_source?: string }
+        Returns: {
+          address_encrypted: string
+          last_fetched_at: string
+          profile_id: string
+          source_id: string
+        }[]
+      }
       can_hire: { Args: { target_org: string }; Returns: boolean }
       can_manage_bookings: {
         Args: { target_org: string; target_project: string }
@@ -4935,6 +6940,11 @@ export type Database = {
         Args: { target_role: string }
         Returns: boolean
       }
+      can_plan_as: {
+        Args: { p_actor: string; p_project: string }
+        Returns: boolean
+      }
+      can_plan_shift: { Args: { p_shift: string }; Returns: boolean }
       can_read_agreement: {
         Args: { target_agreement: string }
         Returns: boolean
@@ -4948,6 +6958,11 @@ export type Database = {
       can_read_passport: { Args: { target_profile: string }; Returns: boolean }
       can_read_project: { Args: { target_project: string }; Returns: boolean }
       can_read_project_role: { Args: { target_role: string }; Returns: boolean }
+      can_read_review: {
+        Args: { p_booking: string; p_side: string }
+        Returns: boolean
+      }
+      can_read_review_answers: { Args: { p_review: string }; Returns: boolean }
       can_read_terms: { Args: { target_terms: string }; Returns: boolean }
       can_see_contact: { Args: { target_profile: string }; Returns: boolean }
       can_see_phone: { Args: { target_profile: string }; Returns: boolean }
@@ -4992,6 +7007,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      clear_assignment: {
+        Args: { p_actor: string; p_assignment: string }
+        Returns: Json
+      }
       clear_dossier_outcome: { Args: { p_dossier: string }; Returns: undefined }
       client_detail: { Args: { p_connection: string }; Returns: Json }
       client_overview: {
@@ -5014,6 +7033,10 @@ export type Database = {
         Args: { p_action: string; p_actor: string; p_inquiry: string }
         Returns: Json
       }
+      confirm_planning: {
+        Args: { p_actor: string; p_project: string }
+        Returns: Json
+      }
       connected_worker: { Args: { target_profile: string }; Returns: boolean }
       connected_worker_org: { Args: { target_org: string }; Returns: boolean }
       connection_agreement_states: {
@@ -5033,6 +7056,7 @@ export type Database = {
           is_available: boolean
         }[]
       }
+      connection_hiring_org: { Args: { p_connection: string }; Returns: string }
       connection_invite_target: {
         Args: { p_actor: string; p_connection: string }
         Returns: {
@@ -5066,7 +7090,77 @@ export type Database = {
           profile_id: string
         }[]
       }
+      conversation_closed: {
+        Args: {
+          c: Omit<
+            Database["public"]["Tables"]["conversations"]["Row"],
+            Database["public"]["Tables"]["conversations"]["ComputedFields"]
+          >
+        }
+        Returns: string
+      }
+      conversation_item: {
+        Args: {
+          c: Omit<
+            Database["public"]["Tables"]["conversations"]["Row"],
+            Database["public"]["Tables"]["conversations"]["ComputedFields"]
+          >
+          p_profile: string
+        }
+        Returns: Json
+      }
+      conversation_messages_for: {
+        Args: { p_conversation: string }
+        Returns: Json
+      }
+      conversation_other_name: {
+        Args: {
+          c: Omit<
+            Database["public"]["Tables"]["conversations"]["Row"],
+            Database["public"]["Tables"]["conversations"]["ComputedFields"]
+          >
+          p_profile: string
+        }
+        Returns: string
+      }
+      conversation_readable: {
+        Args: { p_conversation: string }
+        Returns: boolean
+      }
+      conversation_reader_org: {
+        Args: {
+          c: Omit<
+            Database["public"]["Tables"]["conversations"]["Row"],
+            Database["public"]["Tables"]["conversations"]["ComputedFields"]
+          >
+          p_profile: string
+        }
+        Returns: string
+      }
+      conversation_readers: {
+        Args: {
+          c: Omit<
+            Database["public"]["Tables"]["conversations"]["Row"],
+            Database["public"]["Tables"]["conversations"]["ComputedFields"]
+          >
+        }
+        Returns: string[]
+      }
+      conversation_reads_as: {
+        Args: {
+          c: Omit<
+            Database["public"]["Tables"]["conversations"]["Row"],
+            Database["public"]["Tables"]["conversations"]["ComputedFields"]
+          >
+          p_profile: string
+        }
+        Returns: boolean
+      }
       copy_ready_as: { Args: { p_actor: string }; Returns: Json }
+      copy_shifts: {
+        Args: { p_actor: string; p_days: string[]; p_shifts: string[] }
+        Returns: Json
+      }
       country_item_state: {
         Args: {
           i: Omit<
@@ -5120,6 +7214,7 @@ export type Database = {
           p_org: string
           p_role: Database["public"]["Enums"]["org_role"]
           p_token_hash: string
+          p_work_roles?: string[]
         }
         Returns: Record<string, unknown>
       }
@@ -5162,8 +7257,124 @@ export type Database = {
         Args: { p_actor: string; p_booking: string; p_token_hash: string }
         Returns: Record<string, unknown>
       }
+      create_supplier_invite: {
+        Args: {
+          p_actor: string
+          p_email: string
+          p_name: string
+          p_org: string
+          p_token_hash: string
+        }
+        Returns: Json
+      }
+      crew_agreement_detail: { Args: { p_agreement: string }; Returns: Json }
+      crew_agreement_last_day: {
+        Args: {
+          a: Omit<
+            Database["public"]["Tables"]["crew_agreements"]["Row"],
+            Database["public"]["Tables"]["crew_agreements"]["ComputedFields"]
+          >
+        }
+        Returns: string
+      }
+      crew_agreement_on: {
+        Args: { p_connection: string; p_day: string }
+        Returns: {
+          answered_at: string | null
+          answered_by: string | null
+          confirmed_at: string | null
+          confirmed_by: string | null
+          created_at: string
+          created_by: string | null
+          ended_at: string | null
+          ended_by: string | null
+          ended_from: string | null
+          id: string
+          note: string | null
+          proposed_at: string
+          state: string
+          supersedes_id: string | null
+          supplier_connection_id: string
+          surcharge_evening_cents: number | null
+          surcharge_evening_pct: number | null
+          surcharge_evening_unit: string | null
+          surcharge_holiday_cents: number | null
+          surcharge_holiday_pct: number | null
+          surcharge_holiday_unit: string | null
+          surcharge_night_cents: number | null
+          surcharge_night_pct: number | null
+          surcharge_night_unit: string | null
+          surcharge_weekend_cents: number | null
+          surcharge_weekend_pct: number | null
+          surcharge_weekend_unit: string | null
+          updated_at: string
+          valid_from: string
+          valid_until: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "crew_agreements"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      crew_agreement_price: {
+        Args: { p_connection: string; p_day: string; p_role: string }
+        Returns: Json
+      }
+      crew_agreement_surcharges: {
+        Args: {
+          a: Omit<
+            Database["public"]["Tables"]["crew_agreements"]["Row"],
+            Database["public"]["Tables"]["crew_agreements"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
+      crew_agreement_turn: { Args: { p_agreement: string }; Returns: string }
+      crew_agreement_word: {
+        Args: { p_connection: string; p_side: string }
+        Returns: Json
+      }
+      crew_assignment_changed: {
+        Args: { p_actor: string; p_assignment: string }
+        Returns: string[]
+      }
+      crew_assignment_missing: { Args: { p_slot: string }; Returns: boolean }
+      crew_assignment_name: { Args: { p_slot: string }; Returns: string }
+      crew_assignment_removed: {
+        Args: { p_actor: string; p_assignment: string }
+        Returns: string[]
+      }
+      crew_assignment_signed_off: {
+        Args: { p_actor: string; p_assignment: string }
+        Returns: string[]
+      }
+      crew_availability: {
+        Args: { p_from: string; p_org: string; p_to: string }
+        Returns: {
+          answer: string
+          crew_member_id: string
+          day: string
+          project_id: string
+          request_id: string
+        }[]
+      }
+      crew_candidates: {
+        Args: { p_request: string; p_slots: string[] }
+        Returns: Json
+      }
       crew_for_job: { Args: { p_parent: string }; Returns: Json }
       crew_hire_context: { Args: { p_parent: string }; Returns: Json }
+      crew_job_shifts: { Args: { p_booking: string }; Returns: Json }
+      crew_list: { Args: { p_org: string }; Returns: Json }
+      crew_member_detail: { Args: { p_crew_member: string }; Returns: Json }
+      crew_member_profile: { Args: { p_member: string }; Returns: string }
+      crew_missing_required: {
+        Args: { p_day: string; p_profile: string; p_role: string }
+        Returns: boolean
+      }
+      crew_names_given: { Args: { p_request: string }; Returns: string[] }
       crew_parent: {
         Args: { p_parent: string }
         Returns: {
@@ -5174,6 +7385,7 @@ export type Database = {
           chain_kind: Database["public"]["Enums"]["chain_kind"]
           connection_id: string | null
           created_at: string
+          crew_request_id: string | null
           decline_reason: string | null
           ends_on: string
           hiring_org_id: string
@@ -5219,6 +7431,44 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      crew_project_readers: { Args: { p_project: string }; Returns: string[] }
+      crew_request_close_if_empty: {
+        Args: { p_actor: string; p_request: string }
+        Returns: undefined
+      }
+      crew_request_detail: { Args: { p_request: string }; Returns: Json }
+      crew_request_names: { Args: { p_project: string }; Returns: Json }
+      crew_request_settle: { Args: { p_request: string }; Returns: undefined }
+      crew_request_word: {
+        Args: {
+          r: Omit<
+            Database["public"]["Tables"]["crew_requests"]["Row"],
+            Database["public"]["Tables"]["crew_requests"]["ComputedFields"]
+          >
+        }
+        Returns: string
+      }
+      crew_requests_for_supplier: { Args: { p_org: string }; Returns: Json }
+      crew_shift_answer: {
+        Args: {
+          p_is_worker: boolean
+          p_profile: string
+          p_shift: string
+          p_supplier: string
+        }
+        Returns: Json
+      }
+      crew_slot_profile: { Args: { p_slot: string }; Returns: string }
+      crew_slot_withdraw: {
+        Args: { p_actor: string; p_slot: string }
+        Returns: string[]
+      }
+      crew_supplier_role: {
+        Args: { p_company_role: string; p_request: string }
+        Returns: string
+      }
+      crew_supply_open: { Args: { p_org: string }; Returns: boolean }
+      crew_sync: { Args: { p_slot: string }; Returns: undefined }
       current_profile_id: { Args: Record<PropertyKey, never>; Returns: string }
       decides_booking_as: {
         Args: { p_actor: string; p_booking: string }
@@ -5226,6 +7476,19 @@ export type Database = {
       }
       decline_connection: {
         Args: { p_connection?: string; p_token_hash?: string; p_user?: string }
+        Returns: Json
+      }
+      decline_crew_request: {
+        Args: { p_actor: string; p_message: string; p_request: string }
+        Returns: Json
+      }
+      decline_crew_slots: {
+        Args: {
+          p_actor: string
+          p_message: string
+          p_request: string
+          p_slots: string[]
+        }
         Returns: Json
       }
       decline_org_invite: { Args: { p_token_hash: string }; Returns: Json }
@@ -5281,9 +7544,17 @@ export type Database = {
         Args: { target_connection: string }
         Returns: undefined
       }
+      end_crew_agreement: {
+        Args: { p_actor: string; p_agreement: string; p_from: string }
+        Returns: Json
+      }
       end_standing_agreement: {
         Args: { p_actor: string; p_agreement: string }
         Returns: Record<string, unknown>
+      }
+      end_supplier_connection: {
+        Args: { p_actor: string; p_connection: string }
+        Returns: Json
       }
       evaluate_dossier_as: {
         Args: { p_actor: string; p_dossier: string }
@@ -5508,6 +7779,20 @@ export type Database = {
         Args: { target_profile: string; target_project: string }
         Returns: boolean
       }
+      is_my_assignment: {
+        Args: {
+          a: Omit<
+            Database["public"]["Tables"]["shift_assignments"]["Row"],
+            Database["public"]["Tables"]["shift_assignments"]["ComputedFields"]
+          >
+        }
+        Returns: boolean
+      }
+      is_my_assignment_id: { Args: { p_assignment: string }; Returns: boolean }
+      is_org_manager_as: {
+        Args: { p_actor: string; p_org: string }
+        Returns: boolean
+      }
       is_org_member: { Args: { target_org: string }; Returns: boolean }
       is_project_admin: { Args: { target_project: string }; Returns: boolean }
       is_project_lead: { Args: { target_project: string }; Returns: boolean }
@@ -5529,6 +7814,26 @@ export type Database = {
           org_id: string
           profile_id: string
         }[]
+      }
+      job_messages_item: {
+        Args: {
+          b: Omit<
+            Database["public"]["Tables"]["bookings"]["Row"],
+            Database["public"]["Tables"]["bookings"]["ComputedFields"]
+          >
+          p_profile: string
+        }
+        Returns: Json
+      }
+      job_messages_reads_as: {
+        Args: {
+          b: Omit<
+            Database["public"]["Tables"]["bookings"]["Row"],
+            Database["public"]["Tables"]["bookings"]["ComputedFields"]
+          >
+          p_profile: string
+        }
+        Returns: boolean
       }
       job_previous_terms: { Args: { p_proposal: string }; Returns: Json }
       job_proposals: { Args: { p_project: string }; Returns: Json }
@@ -5604,6 +7909,11 @@ export type Database = {
         Args: { target_connection: string }
         Returns: boolean
       }
+      manages_crew_agreement: {
+        Args: { p_agreement: string }
+        Returns: boolean
+      }
+      manages_crew_member: { Args: { p_member: string }; Returns: boolean }
       manages_inquiry: { Args: { target_inquiry: string }; Returns: boolean }
       manages_inquiry_as: {
         Args: { p_actor: string; p_org: string }
@@ -5619,9 +7929,21 @@ export type Database = {
         }
         Returns: boolean
       }
+      manages_supplier_connection: {
+        Args: { p_connection: string }
+        Returns: boolean
+      }
+      mark_conversation_read: {
+        Args: { p_booking: string; p_conversation: string }
+        Returns: string
+      }
       mark_notifications_read: {
         Args: { p_id?: string; p_org: string }
         Returns: number
+      }
+      member_missing_required: {
+        Args: { p_day: string; p_profile: string; p_role: string }
+        Returns: boolean
       }
       my_availability: {
         Args: { from_day: string; to_day: string }
@@ -5634,11 +7956,18 @@ export type Database = {
           rule: boolean
         }[]
       }
+      my_calendar_sources: { Args: Record<PropertyKey, never>; Returns: Json }
+      my_conversations: { Args: { p_org: string }; Returns: Json }
+      my_conversations_unread: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       my_data_as: { Args: { p_actor: string }; Returns: Json }
       my_inquiries: { Args: { p_org: string }; Returns: Json }
       my_inquiry: { Args: { p_inquiry: string }; Returns: Json }
       my_jobs: { Args: { p_org: string }; Returns: Json }
       my_mail_preferences: { Args: Record<PropertyKey, never>; Returns: Json }
+      my_shifts: { Args: { p_from: string; p_to: string }; Returns: Json }
       my_signing: { Args: { p_org: string }; Returns: Json }
       network_availability: {
         Args: { from_day: string; target_profile: string; to_day: string }
@@ -5703,8 +8032,49 @@ export type Database = {
         }
         Returns: Json
       }
+      notification_giver: {
+        Args: {
+          me: string
+          n: Omit<
+            Database["public"]["Tables"]["notifications"]["Row"],
+            Database["public"]["Tables"]["notifications"]["ComputedFields"]
+          >
+          p: Omit<
+            Database["public"]["Tables"]["projects"]["Row"],
+            Database["public"]["Tables"]["projects"]["ComputedFields"]
+          >
+        }
+        Returns: string
+      }
       notification_group: { Args: { p_kind: string }; Returns: string }
+      notification_group_of: {
+        Args: {
+          n: Omit<
+            Database["public"]["Tables"]["notifications"]["Row"],
+            Database["public"]["Tables"]["notifications"]["ComputedFields"]
+          >
+        }
+        Returns: string
+      }
       notification_item: {
+        Args: {
+          n: Omit<
+            Database["public"]["Tables"]["notifications"]["Row"],
+            Database["public"]["Tables"]["notifications"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
+      notification_item_before_planning: {
+        Args: {
+          n: Omit<
+            Database["public"]["Tables"]["notifications"]["Row"],
+            Database["public"]["Tables"]["notifications"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
+      notification_item_planning: {
         Args: {
           n: Omit<
             Database["public"]["Tables"]["notifications"]["Row"],
@@ -5733,14 +8103,59 @@ export type Database = {
         Returns: string
       }
       notification_other_orgs: { Args: { p_org: string }; Returns: Json }
+      notification_project_target: {
+        Args: {
+          me: string
+          p: Omit<
+            Database["public"]["Tables"]["projects"]["Row"],
+            Database["public"]["Tables"]["projects"]["ComputedFields"]
+          >
+          p_day: string
+        }
+        Returns: Json
+      }
+      notification_supplier_side: {
+        Args: {
+          n: Omit<
+            Database["public"]["Tables"]["notifications"]["Row"],
+            Database["public"]["Tables"]["notifications"]["ComputedFields"]
+          >
+        }
+        Returns: boolean
+      }
+      notification_time: { Args: { p_at: string }; Returns: string }
+      notify_many: {
+        Args: {
+          p_detail: string
+          p_kind: string
+          p_org: string
+          p_profiles: string[]
+          p_subject: string
+          p_table: string
+        }
+        Returns: string[]
+      }
+      notify_once: {
+        Args: {
+          p_detail: string
+          p_kind: string
+          p_org: string
+          p_profiles: string[]
+          p_subject: string
+          p_table: string
+        }
+        Returns: string[]
+      }
       open_dossier: { Args: { p_booking: string }; Returns: Json }
       org_display_name: { Args: { p_org: string }; Returns: string }
+      org_managers: { Args: { p_org: string }; Returns: string[] }
       org_owner_name: { Args: { target_org: string }; Returns: string }
       org_passport_shared_with_me: {
         Args: { target_org: string }
         Returns: boolean
       }
       own_terms_offered: { Args: { p_own_terms: string }; Returns: boolean }
+      owns_calendar_source: { Args: { p_source: string }; Returns: boolean }
       passport_shared_with_me: {
         Args: { target_profile: string }
         Returns: boolean
@@ -5751,6 +8166,16 @@ export type Database = {
         Args: { p_token_hash: string }
         Returns: Record<string, unknown>
       }
+      plan_member: {
+        Args: { p_actor: string; p_member: string; p_slots: Json }
+        Returns: Json
+      }
+      planning_open: { Args: { p_project: string }; Returns: boolean }
+      planning_recipients: { Args: { p_project: string }; Returns: string[] }
+      planning_slots_project: {
+        Args: { p_actor: string; p_slots: Json }
+        Returns: string
+      }
       post_booking_message: {
         Args: { p_body: string; p_booking: string }
         Returns: string
@@ -5758,6 +8183,10 @@ export type Database = {
       post_booking_message_as: {
         Args: { p_actor: string; p_body: string; p_booking: string }
         Returns: Record<string, unknown>
+      }
+      post_conversation_message: {
+        Args: { p_actor: string; p_body: string; p_conversation: string }
+        Returns: Json
       }
       prefill_dossier_answers: {
         Args: { target_dossier: string }
@@ -5784,6 +8213,14 @@ export type Database = {
         Returns: Json
       }
       project_chain: { Args: { p_project: string }; Returns: Json }
+      project_chat_reader_groups: {
+        Args: { p_project: string }
+        Returns: {
+          profile_id: string
+          reader_group: string
+        }[]
+      }
+      project_chat_readers: { Args: { p_project: string }; Returns: string[] }
       project_detail: {
         Args: { p_project: string }
         Returns: {
@@ -5837,6 +8274,7 @@ export type Database = {
         }[]
       }
       project_people: { Args: { p_project: string }; Returns: Json }
+      project_planning: { Args: { p_project: string }; Returns: Json }
       project_role_certificates_json: {
         Args: { p_role: string }
         Returns: Json
@@ -5900,6 +8338,20 @@ export type Database = {
         }[]
       }
       project_viewer: { Args: { p_org: string }; Returns: string }
+      propose_crew_agreement: {
+        Args: {
+          p_actor: string
+          p_agreement: string
+          p_connection: string
+          p_note: string
+          p_rates: Json
+          p_supersedes: string
+          p_surcharges: Json
+          p_valid_from: string
+          p_valid_until: string
+        }
+        Returns: Json
+      }
       propose_job_terms: {
         Args: {
           p_actor: string
@@ -5909,6 +8361,10 @@ export type Database = {
           p_terms: Json
         }
         Returns: Record<string, unknown>
+      }
+      propose_shift_times: {
+        Args: { p_actor: string; p_booking: string; p_lines: Json }
+        Returns: Json
       }
       propose_standing_terms: {
         Args: {
@@ -5930,6 +8386,7 @@ export type Database = {
       }
       purge_expired: { Args: Record<PropertyKey, never>; Returns: Json }
       purge_test_mails: { Args: Record<PropertyKey, never>; Returns: number }
+      queue_review_asks: { Args: Record<PropertyKey, never>; Returns: Json }
       rate_limit_hit: {
         Args: {
           p_action: string
@@ -5938,6 +8395,10 @@ export type Database = {
           p_window: string
         }
         Returns: boolean
+      }
+      record_calendar_error: {
+        Args: { p_error: string; p_source: string }
+        Returns: Json
       }
       record_dossier_decision: {
         Args: { p_decision: string; p_dossier: string; p_rationale: string }
@@ -6012,12 +8473,29 @@ export type Database = {
           profile_id: string
         }[]
       }
+      remove_calendar_source: { Args: { p_source: string }; Returns: Json }
+      remove_crew_member: {
+        Args: {
+          p_actor: string
+          p_crew_member: string
+          p_revoke_access?: boolean
+        }
+        Returns: Json
+      }
       remove_member: {
         Args: { p_org: string; p_profile: string }
         Returns: string
       }
       remove_own_terms: { Args: { p_own_terms: string }; Returns: string }
       remove_project_role: { Args: { p_role: string }; Returns: string }
+      remove_shift: {
+        Args: { p_actor: string; p_shift: string }
+        Returns: Json
+      }
+      replace_calendar_busy: {
+        Args: { p_busy: Json; p_source: string }
+        Returns: Json
+      }
       report_content: {
         Args: {
           p_kind: string
@@ -6031,6 +8509,15 @@ export type Database = {
         Returns: string
       }
       request_account_deletion_as: { Args: { p_actor: string }; Returns: Json }
+      request_crew: {
+        Args: {
+          p_actor: string
+          p_connection: string
+          p_message: string
+          p_slots: Json
+        }
+        Returns: Json
+      }
       request_new_invite: { Args: { p_token_hash: string }; Returns: Json }
       reschedule_project_role: {
         Args: {
@@ -6059,10 +8546,37 @@ export type Database = {
         }
         Returns: Record<string, unknown>
       }
+      respond_to_crew_agreement: {
+        Args: { p_accept: boolean; p_actor: string; p_agreement: string }
+        Returns: Json
+      }
+      respond_to_crew_shift_change: {
+        Args: { p_actor: string; p_request: string; p_shift: string }
+        Returns: Json
+      }
       respond_to_inquiry_as: {
         Args: { p_actor: string; p_answers: Json; p_inquiry: string }
         Returns: Json
       }
+      respond_to_shift_proposal: {
+        Args: { p_accept: boolean; p_actor: string; p_proposal: string }
+        Returns: Json
+      }
+      review_company_recipient: {
+        Args: {
+          b: Omit<
+            Database["public"]["Tables"]["bookings"]["Row"],
+            Database["public"]["Tables"]["bookings"]["ComputedFields"]
+          >
+        }
+        Returns: string
+      }
+      review_last_day: { Args: { p_booking: string }; Returns: string }
+      review_readable: { Args: { p_booking: string }; Returns: boolean }
+      review_reader_side: { Args: { p_booking: string }; Returns: string }
+      review_term_days: { Args: Record<PropertyKey, never>; Returns: number }
+      review_until: { Args: { p_booking: string }; Returns: string }
+      reviews_for_profile: { Args: { p_profile: string }; Returns: Json }
       revoke_connection_invite: {
         Args: { p_connection: string }
         Returns: string
@@ -6089,6 +8603,7 @@ export type Database = {
           p_agreement?: string
           p_booking?: string
           p_connection?: string
+          p_crew_request?: string
           p_deadline?: string
           p_email?: string
           p_ends?: string
@@ -6104,6 +8619,17 @@ export type Database = {
           p_terms_note?: string
         }
         Returns: Record<string, unknown>
+      }
+      save_calendar_source: {
+        Args: {
+          p_actor: string
+          p_address_encrypted: string
+          p_busy: Json
+          p_name: string
+          p_provider: string
+          p_source: string
+        }
+        Returns: Json
       }
       save_inquiry_draft: {
         Args: {
@@ -6143,6 +8669,19 @@ export type Database = {
         }
         Returns: string
       }
+      save_shift: {
+        Args: {
+          p_actor: string
+          p_day: string
+          p_ends: string
+          p_name: string
+          p_needs: Json
+          p_project: string
+          p_shift: string
+          p_starts: string
+        }
+        Returns: Json
+      }
       save_work_role: {
         Args: {
           p_certificates: Json
@@ -6166,6 +8705,40 @@ export type Database = {
       send_signal: {
         Args: { p_event: string; p_topic: string }
         Returns: undefined
+      }
+      set_assignment_role: {
+        Args: { p_actor: string; p_assignment: string; p_role: string }
+        Returns: Json
+      }
+      set_booking_shifts: {
+        Args: { p_actor: string; p_booking: string; p_slots: Json }
+        Returns: Json
+      }
+      set_calendar_source: {
+        Args: { p_counts: boolean; p_name: string; p_source: string }
+        Returns: Json
+      }
+      set_conversation_muted: {
+        Args: { p_booking: string; p_conversation: string; p_muted: boolean }
+        Returns: string
+      }
+      set_crew_member_roles: {
+        Args: {
+          p_actor: string
+          p_crew_member: string
+          p_new_names?: string[]
+          p_roles: string[]
+        }
+        Returns: Json
+      }
+      set_crew_role_link: {
+        Args: {
+          p_actor: string
+          p_client_role: string
+          p_own_role: string
+          p_supplier_org: string
+        }
+        Returns: Json
       }
       set_dossier_answer: {
         Args: {
@@ -6212,7 +8785,26 @@ export type Database = {
       }
       setting_int: { Args: { setting_key: string }; Returns: number }
       shared_certificates: { Args: { p_connection: string }; Returns: Json }
+      shift_availability: {
+        Args: { p_profiles: string[]; p_shift: string }
+        Returns: {
+          answer: string
+          profile_id: string
+        }[]
+      }
+      shift_moments: {
+        Args: { p_day: string; p_ends: string; p_starts: string }
+        Returns: Record<string, unknown>
+      }
+      sign_off: {
+        Args: { p_actor: string; p_assignments: string[] }
+        Returns: Json
+      }
       signal_documents: { Args: { p_documents: string[] }; Returns: undefined }
+      signal_org_once: {
+        Args: { p_event: string; p_org: string }
+        Returns: undefined
+      }
       signal_topic_allowed: { Args: { p_topic: string }; Returns: boolean }
       signature_request_status: {
         Args: {
@@ -6264,6 +8856,7 @@ export type Database = {
         Returns: Json
       }
       signing_waiting: { Args: { p_org: string }; Returns: number }
+      slot_holds: { Args: { p_state: string }; Returns: boolean }
       snapshot_hash_of: { Args: { p_snapshot: Json }; Returns: string }
       standing_agreement_names: {
         Args: { target_connection: string }
@@ -6272,6 +8865,11 @@ export type Database = {
           id: string
           name: string
         }[]
+      }
+      stands_on_shift: { Args: { p_shift: string }; Returns: boolean }
+      start_conversation: {
+        Args: { p_actor: string; p_kind: string; p_org: string; p_with: string }
+        Returns: Json
       }
       start_dossier: { Args: { target_booking: string }; Returns: string }
       start_items: { Args: { p_group: string; p_org: string }; Returns: Json }
@@ -6286,6 +8884,15 @@ export type Database = {
           outcome: string
           valid_until: string
         }[]
+      }
+      submit_review: {
+        Args: {
+          p_actor: string
+          p_answers: Json
+          p_booking: string
+          p_note: string
+        }
+        Returns: Json
       }
       submit_signature_as: {
         Args: {
@@ -6303,6 +8910,18 @@ export type Database = {
         Args: { p_checks: Json; p_supervision: string }
         Returns: boolean
       }
+      supplier_overview: { Args: { p_org: string }; Returns: Json }
+      supplier_side_of: {
+        Args: {
+          p_actor: string
+          sc: Omit<
+            Database["public"]["Tables"]["supplier_connections"]["Row"],
+            Database["public"]["Tables"]["supplier_connections"]["ComputedFields"]
+          >
+        }
+        Returns: string
+      }
+      supplies_crew_request: { Args: { p_request: string }; Returns: boolean }
       t: { Args: { field: Json; locale?: string }; Returns: string }
       team_invites: {
         Args: { p_org: string }
@@ -6342,6 +8961,10 @@ export type Database = {
         Args: { new_owner: string; target_org: string }
         Returns: undefined
       }
+      unassign_crew_slot: {
+        Args: { p_actor: string; p_slots: string[] }
+        Returns: Json
+      }
       update_project: {
         Args: {
           p_city?: string
@@ -6361,8 +8984,17 @@ export type Database = {
         }[]
       }
       use_free_dossier: { Args: { target_org: string }; Returns: undefined }
+      view_crew_request: { Args: { p_request: string }; Returns: Json }
       withdraw_agreement_as: {
         Args: { p_actor: string; p_document: string }
+        Returns: Json
+      }
+      withdraw_crew_request: {
+        Args: { p_actor: string; p_request: string }
+        Returns: Json
+      }
+      withdraw_crew_slot: {
+        Args: { p_actor: string; p_assignment: string }
         Returns: Json
       }
       withdraw_dossier_as: {
@@ -6389,7 +9021,13 @@ export type Database = {
       booking_state: "draft" | "sent" | "accepted" | "declined" | "cancelled"
       chain_kind: "direct" | "subcontract"
       connection_state: "invited" | "active" | "ended"
-      crew_request_state: "new" | "viewed" | "assigned" | "declined" | "expired"
+      crew_request_state:
+        | "new"
+        | "viewed"
+        | "assigned"
+        | "declined"
+        | "expired"
+        | "cancelled"
       document_state: "added" | "awaiting_signature" | "signed"
       dossier_outcome: "independent" | "attention" | "doubt"
       dossier_state: "draft" | "locked" | "withdrawn"
@@ -6542,7 +9180,14 @@ export const Constants = {
       booking_state: ["draft", "sent", "accepted", "declined", "cancelled"],
       chain_kind: ["direct", "subcontract"],
       connection_state: ["invited", "active", "ended"],
-      crew_request_state: ["new", "viewed", "assigned", "declined", "expired"],
+      crew_request_state: [
+        "new",
+        "viewed",
+        "assigned",
+        "declined",
+        "expired",
+        "cancelled",
+      ],
       document_state: ["added", "awaiting_signature", "signed"],
       dossier_outcome: ["independent", "attention", "doubt"],
       dossier_state: ["draft", "locked", "withdrawn"],
