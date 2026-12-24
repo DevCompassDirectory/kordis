@@ -83,7 +83,6 @@ Een periode bij Regel toevoegen (`availability.rules.period`) wordt een blokkade
 | `availability.number.range` | Kies een getal van {min} tot en met {max}. |
 | `availability.strip.label` | Beschikbaarheid per dag |
 | `availability.strip.day` | {date}: {state} |
-| `passport.availability.link` | Je beschikbaarheid |
 | `answer.hold.link` | Naar Beschikbaarheid |
 
 ---
@@ -106,10 +105,29 @@ Een periode bij Regel toevoegen (`availability.rules.period`) wordt een blokkade
 | `agenda.item.pending` | Wacht op je antwoord: {projectName} |
 | `agenda.item.held` | Vastgehouden voor {orgName} tot {date} |
 | `agenda.item.blocked` | Geblokkeerd |
-| `agenda.item.project` | {projectName}, {count} mensen |
+| `agenda.item.project_one` | {projectName}, {count} persoon |
+| `agenda.item.project_other` | {projectName}, {count} mensen |
 | `agenda.empty.worker` | Hier staan je klussen zodra je er een accepteert. |
 | `agenda.empty.company` | Hier staan je projecten zodra je er een maakt. |
 | `agenda.note` | De agenda volgt je klussen. Een klus verplaatsen kan hier niet. |
+
+### Bij het bouwen erbij (3.2)
+
+`agenda.item.project` heeft een enkelvoud, zoals ARCHITECTUUR 3.2 vraagt. De link naar Beschikbaarheid staat niet meer op het paspoort maar in de agenda: `passport.availability.link` wordt `agenda.availability.link` (ARCHITECTUUR 3.83). De link naar Agenda koppelen komt met stap 3.4, als H6 er is.
+
+| Sleutel | Tekst |
+|---|---|
+| `agenda.view.label` | Weergave |
+| `agenda.show.label` | Laten zien |
+| `agenda.week.title` | Week {number} |
+| `agenda.period` | {from} tot en met {to} |
+| `agenda.availability.link` | Je beschikbaarheid |
+| `agenda.project.people` | Wie erop staat |
+| `agenda.project.nobody` | Nog niemand heeft een klus op dit project geaccepteerd. |
+| `agenda.project.open` | Naar het project |
+| `agenda.empty.both` | Hier staan je klussen zodra je er een accepteert, of je projecten zodra je er een maakt. |
+| `agenda.empty.member` | Hier staan de dagen waarop je op een project staat. |
+| `agenda.empty.period` | Niets in deze periode. |
 
 ---
 

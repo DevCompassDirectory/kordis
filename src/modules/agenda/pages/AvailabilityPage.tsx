@@ -23,13 +23,13 @@ import {
   removeRule,
   type Rule,
   saveSetting,
-} from "~/modules/passport/availability";
-import { addMonths, monthOf, monthRange, type Selection } from "~/modules/passport/calendar";
-import { AvailabilitySettings } from "~/modules/passport/components/AvailabilitySettings";
-import { BlockPanel } from "~/modules/passport/components/BlockPanel";
-import { BlocksList } from "~/modules/passport/components/BlocksList";
-import { MonthCalendar } from "~/modules/passport/components/MonthCalendar";
-import { RulesBlock } from "~/modules/passport/components/RulesBlock";
+} from "~/modules/agenda/availability";
+import { addMonths, monthOf, monthRange, type Selection } from "~/modules/agenda/calendar";
+import { AvailabilitySettings } from "~/modules/agenda/components/AvailabilitySettings";
+import { BlockPanel } from "~/modules/agenda/components/BlockPanel";
+import { BlocksList } from "~/modules/agenda/components/BlocksList";
+import { MonthCalendar } from "~/modules/agenda/components/MonthCalendar";
+import { RulesBlock } from "~/modules/agenda/components/RulesBlock";
 
 export default function AvailabilityPage() {
   const text = useText();

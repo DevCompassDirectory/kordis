@@ -7,8 +7,8 @@ import { formatDay, formatMonth, formatShortDay, weekdayName } from "~/core/i18n
 import type { TextFunction } from "~/core/i18n/useText";
 import { useText } from "~/core/i18n/useText";
 import { cx, focusRing } from "~/core/ui";
-import type { DayState } from "~/modules/passport/availability";
-import { dragDays, inSelection, monthWeeks, type Selection, tapDay, weekdaysFromMonday } from "~/modules/passport/calendar";
+import type { DayState } from "~/modules/agenda/availability";
+import { dragDays, inSelection, monthWeeks, type Selection, tapDay, weekdaysFromMonday } from "~/modules/agenda/calendar";
 
 export interface MonthCalendarProps {
   month: string;

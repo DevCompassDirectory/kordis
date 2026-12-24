@@ -5,7 +5,7 @@ import type { TextKey } from "~/core/i18n/resources";
 import { useText } from "~/core/i18n/useText";
 import { AutosaveStatus } from "~/core/patterns";
 import { Card, Field, NumberInput } from "~/core/ui";
-import { type AvailabilitySettings as Settings, settingBounds } from "~/modules/passport/availability";
+import { type AvailabilitySettings as Settings, settingBounds } from "~/modules/agenda/availability";
 
 type SettingKey = keyof Settings;
 

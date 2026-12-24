@@ -5,8 +5,8 @@ import { useState } from "react";
 import { formatDay } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { Button, Card, Field, InlineNotice, NumberInput, TextInput } from "~/core/ui";
-import type { DayState, NewBlock } from "~/modules/passport/availability";
-import type { Selection } from "~/modules/passport/calendar";
+import type { DayState, NewBlock } from "~/modules/agenda/availability";
+import type { Selection } from "~/modules/agenda/calendar";
 
 export interface BlockPanelProps {
   selection: Selection;

@@ -75,7 +75,7 @@ export function buildNavigation(party: ActiveParty): NavItem[] {
  * The pages that exist. A part stands in the rail once its page does (COMPONENTS 5.4); a test keeps
  * every key here equal to a route.
  */
-export const builtPages: ReadonlySet<RouteKey> = new Set<RouteKey>(["start", "settings", "passport", "projects", "network", "clients", "jobs", "signing", "inquiries", "myInquiries", "dossiers"]);
+export const builtPages: ReadonlySet<RouteKey> = new Set<RouteKey>(["start", "settings", "passport", "projects", "network", "clients", "jobs", "signing", "inquiries", "myInquiries", "dossiers", "agenda"]);
 
 /** What the rail shows: the navigation, without the parts whose page is not built yet. */
 export function visibleNavigation(party: ActiveParty, built: ReadonlySet<RouteKey> = builtPages): NavItem[] {

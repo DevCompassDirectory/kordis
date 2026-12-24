@@ -99,6 +99,5 @@
   "sharing.running": "Er loopt een klus bij {orgName}. Tot die klaar is, ziet {orgName} wat de klus nodig heeft.",
   "sharing.turnedOn": "Je deelt je paspoort met {orgName}.",
   "sharing.turnedOff": "Je deelt je paspoort niet meer met {orgName}.",
-  "member.note": "Hier staan je certificaten. De intake, verzekeringen en voorwaarden horen bij een onderneming en staan er voor jou niet.",
-  "availability.link": "Je beschikbaarheid"
+  "member.note": "Hier staan je certificaten. De intake, verzekeringen en voorwaarden horen bij een onderneming en staan er voor jou niet."
 }

@@ -47,10 +47,11 @@ export default [
   layout("app/AppLayout.tsx", [
     route(routePath("start"), "modules/start/pages/StartPage.tsx"),
     route(routePath("passport"), "modules/passport/pages/PassportPage.tsx"),
+    route(routePath("agenda"), "modules/agenda/pages/AgendaPage.tsx"),
     layout("app/guards/SoleTraderLayout.tsx", [
       route(routePath("intake"), "modules/passport/pages/IntakePage.tsx"),
       route(routePath("ownTerms"), "modules/passport/pages/OwnTermsPage.tsx"),
-      route(routePath("availability"), "modules/passport/pages/AvailabilityPage.tsx"),
+      route(routePath("availability"), "modules/agenda/pages/AvailabilityPage.tsx"),
       route(routePath("jobs"), "modules/jobs/pages/JobsPage.tsx"),
       route(routePath("job"), "modules/jobs/pages/JobPage.tsx"),
       route(routePath("jobCrewHire"), "modules/projects/pages/CrewHirePage.tsx"),

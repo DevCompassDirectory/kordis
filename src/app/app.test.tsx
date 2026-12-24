@@ -72,7 +72,9 @@ describe("the rail", () => {
     expect(within(nav).getByRole("link", { name: "Startpunt" }).getAttribute("aria-current")).toBe("page");
     expect(within(nav).getByRole("link", { name: "Projecten" }).getAttribute("href")).toBe("/projecten");
     expect(within(nav).getByRole("link", { name: "Dossiers" }).getAttribute("href")).toBe("/dossiers");
-    expect(within(nav).queryByRole("link", { name: "Agenda" })).toBeNull();
+    expect(within(nav).getByRole("link", { name: "Agenda" }).getAttribute("href")).toBe("/agenda");
+    // Meldingen comes with step 3.3: a part stands in the rail once its page exists.
+    expect(within(nav).queryByRole("link", { name: "Meldingen" })).toBeNull();
     const switcher = document.querySelector('[data-switcher="single"]')!;
     expect(switcher.textContent).toContain("Stagelight BV");
     expect(switcher.textContent).toContain("Eigenaar");

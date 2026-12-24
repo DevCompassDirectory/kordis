@@ -437,6 +437,48 @@ select test.ok('N261 meer dan vijfhonderd relaties of meer dan een jaar geeft ni
   (select count(*) from connection_availability(array_fill(test.id('cX1'), array[501]), current_date, current_date + 1)) = 0
   and (select count(*) from connection_availability(array[test.id('cX1')], current_date, current_date + 400)) = 0
   and (select count(*) from my_availability(current_date, current_date + 400)) = 0);
+-- 3.2 de agenda (G1). Z1 houdt dag 20 en 21 nog vast voor A (hierboven), en heeft twee blokkades.
+select test.as('Z1');
+create temp table n263 as select agenda_items(test.id('Z1org'), current_date, current_date + 60) as a;
+select test.ok('N263 de zzp''er ziet zijn klus met het bedrijf, wat hij vasthoudt tot wanneer, en zijn blokkades',
+  (select a ->> 'viewer' from n263) = 'worker'
+  and exists (select 1 from n263, jsonb_array_elements(a -> 'jobs') j
+               where (j ->> 'id')::uuid = test.id('bk1') and j ->> 'orgName' = 'Bedrijf A bv' and j ->> 'projectName' = 'Festival'
+                 and not (j ->> 'pending')::boolean)
+  and exists (select 1 from n263, jsonb_array_elements(a -> 'held') h
+               where h ->> 'orgName' = 'Bedrijf A bv' and (h ->> 'until')::date = current_date + 3
+                 and h -> 'days' = jsonb_build_array(current_date + 20, current_date + 21))
+  and (select jsonb_array_length(a -> 'blocks') from n263) = 2
+  and (select jsonb_array_length(a -> 'projects') from n263) = 0);
+select test.ok('N264 in de agenda staat geen prijs, geen notitie van een blokkade en geen uren',
+  (select a::text not like '%rate%' and a::text not like '%cents%' and a::text not like '%Tandarts%' and a::text not like '%hours%' from n263));
+select test.as('P');
+create temp table n265 as select agenda_items(test.id('A'), current_date, current_date + 60) as a;
+select test.ok('N265 de planner ziet de projecten van zijn bedrijf met wie erop staat, en geen klussen van een ander',
+  (select a ->> 'viewer' from n265) = 'manager'
+  and exists (select 1 from n265, jsonb_array_elements(a -> 'projects') x
+               where (x ->> 'id')::uuid = test.id('pr1') and x -> 'people' ? 'Z1 Test')
+  and exists (select 1 from n265, jsonb_array_elements(a -> 'projects') x where (x ->> 'id')::uuid = test.id('pr2'))
+  and (select jsonb_array_length(a -> 'jobs') from n265) = 0
+  and (select jsonb_array_length(a -> 'held') + jsonb_array_length(a -> 'blocks') from n265) = 0);
+select test.as('L');
+select test.ok('N266 de projectleider ziet alleen zijn eigen project',
+  (select array_agg((x ->> 'id')::uuid) from jsonb_array_elements(agenda_items(test.id('A'), current_date, current_date + 60) -> 'projects') x)
+    = array[test.id('pr2')]);
+select test.as('E');
+select test.ok('N267 een medewerker ziet geen projecten, alleen de dagen waarop hij zelf op een project staat',
+  (select a ->> 'viewer' = 'member' and jsonb_array_length(a -> 'projects') = 0 and jsonb_array_length(a -> 'jobs') = 0
+     from (select agenda_items(test.id('A'), current_date, current_date + 60) as a) s));
+select test.as('X');
+select test.ok('N268 wie geen lid is krijgt niets, en een ander bedrijf ziet het project niet',
+  agenda_items(test.id('A'), current_date, current_date + 60) is null
+  and not exists (select 1 from jsonb_array_elements(agenda_items(test.id('Xorg'), current_date, current_date + 60) -> 'projects') x
+                   where (x ->> 'id')::uuid = test.id('pr1'))
+  and agenda_items(test.id('Xorg'), current_date, current_date + 401) is null
+  and agenda_items(test.id('Xorg'), current_date + 1, current_date) is null);
+set role anon;
+select test.ok('N269 zonder sessie geen agenda', test.throws($$select agenda_items(gen_random_uuid(), current_date, current_date + 1)$$));
+set role authenticated;
 set role anon;
 select test.ok('N262 zonder sessie geen van beide',
   test.throws($$select count(*) from my_availability(current_date, current_date + 1)$$)

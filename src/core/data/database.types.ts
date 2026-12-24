@@ -4710,6 +4710,10 @@ export type Database = {
         Returns: string
       }
       adopt_role_answers: { Args: { p_dossier: string }; Returns: string }
+      agenda_items: {
+        Args: { from_day: string; p_org: string; to_day: string }
+        Returns: Json
+      }
       answer_country_question: {
         Args: { p_booking: string; p_question: string; p_value: boolean }
         Returns: Json

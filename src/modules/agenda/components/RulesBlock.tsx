@@ -5,8 +5,8 @@ import { useState } from "react";
 import { formatDay, formatList, weekdayName } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { Button, Card, Checkbox, ChoiceGroup, DateInput, Field, InlineNotice } from "~/core/ui";
-import type { NewBlock, Rule } from "~/modules/passport/availability";
-import { weekdaysFromMonday } from "~/modules/passport/calendar";
+import type { NewBlock, Rule } from "~/modules/agenda/availability";
+import { weekdaysFromMonday } from "~/modules/agenda/calendar";
 
 export interface RulesBlockProps {
   rules: Rule[];

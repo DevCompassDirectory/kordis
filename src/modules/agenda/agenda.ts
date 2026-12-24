@@ -1,0 +1,211 @@
+// The agenda (G1, step 3.2, ARCHITECTUUR 3.83). There is no table for it: agenda_items reads the jobs, the
+// projects, the own blocks and what someone holds for an inquiry, so the agenda can never get out of step
+// with the jobs. Here: fetching, turning it into items, and laying the items over the days of a week.
+// Pure functions, so the page and its test share them.
+import { getSupabase } from "~/core/data/supabase";
+import { addDays, dayOfWeek } from "~/core/i18n/format";
+import { addMonths, monthOf, monthRange } from "~/modules/agenda/calendar";
+
+export type AgendaViewer = "worker" | "manager" | "project_lead" | "member";
+
+export interface AgendaJob {
+  id: string;
+  projectName: string;
+  orgName: string;
+  startsOn: string;
+  endsOn: string;
+  /** Sent and waiting for his answer: shown dotted. */
+  pending: boolean;
+}
+
+export interface AgendaHeld {
+  orgName: string;
+  until: string;
+  /** The days he holds, in order. With "partly" they need not follow each other. */
+  days: string[];
+}
+
+export interface AgendaBlock {
+  startsOn: string;
+  endsOn: string;
+}
+
+export interface AgendaProject {
+  id: string;
+  name: string;
+  startsOn: string;
+  endsOn: string;
+  /** Who stands on it: an accepted job. */
+  people: string[];
+}
+
+export interface Agenda {
+  viewer: AgendaViewer;
+  jobs: AgendaJob[];
+  held: AgendaHeld[];
+  blocks: AgendaBlock[];
+  projects: AgendaProject[];
+}
+
+export async function fetchAgenda(orgId: string, from: string, to: string): Promise<Agenda> {
+  const client = getSupabase();
+  if (!client) throw new Error("Supabase is not configured");
+  const { data, error } = await client.rpc("agenda_items", { p_org: orgId, from_day: from, to_day: to });
+  if (error) throw error;
+  if (!data) throw new Error("No agenda for this company");
+  return data as unknown as Agenda;
+}
+
+export type Show = "jobs" | "projects" | "both";
+export type ItemKind = "job" | "pending" | "held" | "blocked" | "project";
+
+export interface AgendaItem {
+  key: string;
+  kind: ItemKind;
+  startsOn: string;
+  endsOn: string;
+  /** The job or the project, for the link. */
+  id?: string;
+  projectName?: string;
+  orgName?: string;
+  until?: string;
+  people?: string[];
+}
+
+/** Days that follow each other, as periods: 3, 4 and 6 March give 3 to 4 and 6 to 6. */
+export function runs(days: string[]): Array<{ from: string; to: string }> {
+  const sorted = [...days].sort();
+  const result: Array<{ from: string; to: string }> = [];
+  for (const day of sorted) {
+    const last = result[result.length - 1];
+    if (last && addDays(last.to, 1) === day) last.to = day;
+    else if (!last || last.to !== day) result.push({ from: day, to: day });
+  }
+  return result;
+}
+
+/**
+ * Everything the agenda shows, in order of the first day. A sole trader who hires chooses: his jobs (with
+ * what he holds and his blocks), his projects, or both (G1 5).
+ */
+export function agendaItems(agenda: Agenda, show: Show = "both"): AgendaItem[] {
+  const items: AgendaItem[] = [];
+  if (show !== "projects") {
+    for (const job of agenda.jobs)
+      items.push({
+        key: `job-${job.id}`,
+        kind: job.pending ? "pending" : "job",
+        startsOn: job.startsOn,
+        endsOn: job.endsOn,
+        id: job.id,
+        projectName: job.projectName,
+        orgName: job.orgName,
+      });
+    agenda.held.forEach((hold, index) => {
+      for (const run of runs(hold.days))
+        items.push({ key: `held-${index}-${run.from}`, kind: "held", startsOn: run.from, endsOn: run.to, orgName: hold.orgName, until: hold.until });
+    });
+    agenda.blocks.forEach((block, index) =>
+      items.push({ key: `block-${index}-${block.startsOn}`, kind: "blocked", startsOn: block.startsOn, endsOn: block.endsOn }),
+    );
+  }
+  if (show !== "jobs") {
+    for (const project of agenda.projects)
+      items.push({
+        key: `project-${project.id}`,
+        kind: "project",
+        startsOn: project.startsOn,
+        endsOn: project.endsOn,
+        id: project.id,
+        projectName: project.name,
+        people: project.people,
+      });
+  }
+  return items.sort((a, b) => a.startsOn.localeCompare(b.startsOn) || b.endsOn.localeCompare(a.endsOn) || a.key.localeCompare(b.key));
+}
+
+/** The Monday of the week of a day. */
+export function weekStart(day: string): string {
+  return addDays(day, -((dayOfWeek(day) + 6) % 7));
+}
+
+/** The seven days of the week of a day, Monday first. */
+export function weekOf(day: string): string[] {
+  const monday = weekStart(day);
+  return Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+}
+
+/** The number of the week, as the calendar in the Netherlands counts it (ISO 8601). */
+export function weekNumber(day: string): number {
+  const [year, month, date] = day.split("-").map(Number) as [number, number, number];
+  const d = new Date(Date.UTC(year, month - 1, date));
+  // The Thursday of this week decides the year the week belongs to.
+  d.setUTCDate(d.getUTCDate() + 3 - ((d.getUTCDay() + 6) % 7));
+  const firstThursday = new Date(Date.UTC(d.getUTCFullYear(), 0, 4));
+  firstThursday.setUTCDate(firstThursday.getUTCDate() + 3 - ((firstThursday.getUTCDay() + 6) % 7));
+  return 1 + Math.round((d.getTime() - firstThursday.getTime()) / (7 * 86_400_000));
+}
+
+/** The whole weeks that hold a month, Monday first: the days of the months around it are in too. */
+export function monthGrid(month: string): string[][] {
+  const { from, to } = monthRange(month);
+  const weeks: string[][] = [];
+  for (let monday = weekStart(from); monday <= to; monday = addDays(monday, 7)) weeks.push(weekOf(monday));
+  return weeks;
+}
+
+export type View = "month" | "week" | "list";
+export const views: View[] = ["month", "week", "list"];
+
+/** The list shows four weeks from the Monday of the day you look from. */
+export const listWeeks = 4;
+
+/** The days a view shows around a day. */
+export function periodOf(view: View, anchor: string): { from: string; to: string } {
+  if (view === "month") {
+    const weeks = monthGrid(monthOf(anchor));
+    return { from: weeks[0]![0]!, to: weeks[weeks.length - 1]![6]! };
+  }
+  const from = weekStart(anchor);
+  return { from, to: addDays(from, view === "week" ? 6 : listWeeks * 7 - 1) };
+}
+
+/** Vorige and Volgende: a month, a week, or the four weeks of the list. */
+export function stepAnchor(view: View, anchor: string, step: -1 | 1): string {
+  if (view === "month") return `${addMonths(monthOf(anchor), step)}-01`;
+  return addDays(weekStart(anchor), step * (view === "week" ? 7 : listWeeks * 7));
+}
+
+export const onDay = (item: AgendaItem, day: string) => item.startsOn <= day && item.endsOn >= day;
+
+export interface Bar {
+  item: AgendaItem;
+  /** The first column, 0 is Monday. */
+  start: number;
+  span: number;
+  /** The row under the day numbers: two items on one day stand under each other (G1 5). */
+  lane: number;
+  /** The item began before this week, or goes on after it. */
+  before: boolean;
+  after: boolean;
+}
+
+/** The items of one week as bars, each in the first lane where it fits. */
+export function weekBars(items: AgendaItem[], week: string[]): Bar[] {
+  const first = week[0]!;
+  const last = week[week.length - 1]!;
+  const lanes: number[] = [];
+  const bars: Bar[] = [];
+  for (const item of items) {
+    if (item.endsOn < first || item.startsOn > last) continue;
+    const from = item.startsOn < first ? first : item.startsOn;
+    const to = item.endsOn > last ? last : item.endsOn;
+    const start = week.indexOf(from);
+    const end = week.indexOf(to);
+    let lane = lanes.findIndex((free) => free < start);
+    if (lane === -1) lane = lanes.length;
+    lanes[lane] = end;
+    bars.push({ item, start, span: end - start + 1, lane, before: item.startsOn < first, after: item.endsOn > last });
+  }
+  return bars;
+}

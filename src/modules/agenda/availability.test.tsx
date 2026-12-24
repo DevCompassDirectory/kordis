@@ -8,9 +8,9 @@ import AppLayout from "~/app/AppLayout";
 import { resetSessionForTest } from "~/core/auth/session";
 import { setSupabaseForTest } from "~/core/data/supabase";
 import { addDays } from "~/core/i18n/format";
-import { groupRules } from "~/modules/passport/availability";
-import { monthWeeks, tapDay } from "~/modules/passport/calendar";
-import AvailabilityPage from "~/modules/passport/pages/AvailabilityPage";
+import { groupRules } from "~/modules/agenda/availability";
+import { monthWeeks, tapDay } from "~/modules/agenda/calendar";
+import AvailabilityPage from "~/modules/agenda/pages/AvailabilityPage";
 import { fakeSupabase, membership } from "~/test/fakeSupabase";
 
 const user = { id: "u1", email: "mark@dewitlicht.nl" };

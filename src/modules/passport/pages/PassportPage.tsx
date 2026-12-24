@@ -12,7 +12,6 @@ import { useText } from "~/core/i18n/useText";
 import { PageShell } from "~/core/layout";
 import { ErrorState, Skeleton, useToast } from "~/core/ui";
 import { AttentionList } from "~/modules/passport/components/AttentionList";
-import { AvailabilityLink } from "~/modules/passport/components/AvailabilityLink";
 import { BusinessBlock } from "~/modules/passport/components/BusinessBlock";
 import { TermsBlock } from "~/modules/passport/components/TermsBlock";
 import { fetchOwnTerms } from "~/modules/passport/ownTerms";
@@ -92,7 +91,6 @@ export default function PassportPage() {
             {business && ownTerms.data && <TermsBlock sets={ownTerms.data} />}
             {business && <InsuranceList insurances={facts.insurances} onAdd={openInsurance} onChanged={refresh} />}
             {business && <SharingBlock />}
-            {business && <AvailabilityLink />}
           </div>
         )}
       </PageShell>

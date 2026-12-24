@@ -145,7 +145,7 @@ function Dossiers({ party }: { party: ActiveParty }) {
                 <p data-count="" className="m-0 text-[14px] leading-[22px] text-text-secondary tabular-nums">
                   {text("dossiers.count", { count: found.total, locked: found.locked })}
                 </p>
-                <List columns={["minmax(0,1.2fr)", "minmax(0,1.4fr)", "minmax(0,1fr)", "auto", "auto", "auto"]}>
+                <List columns={["minmax(9rem,1fr)", "minmax(0,1.4fr)", "minmax(0,1.3fr)", "auto"]}>
                   {found.rows.map((row) => (
                     <DossierRow key={row.dossierId} row={row} />
                   ))}

@@ -3,7 +3,7 @@
 import { formatDay } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { Button, Card } from "~/core/ui";
-import type { Block } from "~/modules/passport/availability";
+import type { Block } from "~/modules/agenda/availability";
 
 export function BlocksList({ blocks, onRemove }: { blocks: Block[]; onRemove: (block: Block) => void }) {
   const text = useText();

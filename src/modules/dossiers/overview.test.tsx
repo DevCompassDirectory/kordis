@@ -12,6 +12,10 @@ import { setSupabaseForTest } from "~/core/data/supabase";
 import DossiersPage from "~/modules/dossiers/pages/DossiersPage";
 import { fakeSupabase, membership } from "~/test/fakeSupabase";
 
+/** A line whose dates each have a span of their own, so a date never breaks at its hyphens (E7 3). */
+const wholeLine = (line: string) => (_: string, el: Element | null) =>
+  el?.tagName === "SPAN" && el.textContent === line && [...el.children].every((c) => /^\d{2}-\d{2}-\d{4}$/.test(c.textContent ?? ""));
+
 const p1 = "11111111-1111-4111-8111-111111111111";
 const p2 = "22222222-2222-4222-8222-222222222222";
 
@@ -141,9 +145,9 @@ describe("E7 een rij", () => {
     expect(within(sven).getByRole("link", { name: "Sven de Vries" }).getAttribute("href")).toBe("/dossiers/d1");
     expect(within(sven).getByText("Sven Rigging")).toBeTruthy();
     expect(within(sven).getByText("Festival Noord")).toBeTruthy();
-    expect(within(sven).getByText("11-06-2099 tot en met 13-06-2099")).toBeTruthy();
+    expect(within(sven).getByText(wholeLine("11-06-2099 tot en met 13-06-2099"))).toBeTruthy();
     expect(within(sven).getByText("Rigger, Stagehand")).toBeTruthy();
-    expect(within(sven).getByText("Vastgelegd op 02-06-2099")).toBeTruthy();
+    expect(within(sven).getByText(wholeLine("Vastgelegd op 02-06-2099"))).toBeTruthy();
     expect(within(sven).getByText("Zelfstandig")).toBeTruthy();
     expect(within(sven).getByText("Getekend door jullie allebei")).toBeTruthy();
 
