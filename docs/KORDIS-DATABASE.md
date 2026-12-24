@@ -142,7 +142,7 @@ create type dossier_state    as enum ('draft', 'locked', 'withdrawn');
 create type booking_state    as enum ('draft', 'sent', 'accepted', 'declined', 'cancelled');
 create type agreement_state  as enum ('draft', 'awaiting_signature', 'signed', 'withdrawn');
 create type document_state   as enum ('added', 'awaiting_signature', 'signed');
-create type crew_request_state as enum ('new', 'viewed', 'assigned', 'declined', 'expired');
+create type crew_request_state as enum ('new', 'viewed', 'assigned', 'declined', 'expired', 'cancelled');
 
 -- Netwerk, afspraken en uitvraag
 create type connection_state         as enum ('invited', 'active', 'ended');
@@ -162,7 +162,7 @@ create type chain_kind as enum ('direct', 'subcontract');
 
 **Ook geen enum:** de modules. Die staan in een lookup-tabel (3.4), omdat een nieuwe module dan geen migratie op een enumtype vraagt. Hetzelfde geldt voor kleine keuzelijsten die alleen in een tabel voorkomen, zoals de eenheid van een prijs. Die zijn `text` met een check.
 
-**Een enum zonder tabel:** `crew_request_state`. Crew-aanvragen komen met Planning, in de fase MP (hoofdstuk 14). De enum blijft als voorbereiding staan.
+**`crew_request_state`** hoort bij `crew_requests` (15.10, migratie 0071). `cancelled` kwam erbij: het bedrijf trok de aanvraag in. De andere standen van Planning zijn tekst met een check, in hun eigen tabel (15.1 tot en met 15.10).
 
 **Een boeking die vervalt heeft geen eigen status per kant.** Trekt de zzp'er zich terug of annuleert het bedrijf, dan is de boeking `cancelled`. Wie het deed en waarom staat in `cancelled_by_side` en `cancel_reason` (5.2).
 
@@ -3675,6 +3675,20 @@ Wie wat leest en schrijft, per tabel. "Functie" betekent: alleen via een edge fu
 | `booking_messages` | wie de boeking mag lezen | dezelfden, alleen toevoegen |
 | `notifications` | de persoon zelf | functie; de persoon zet zelf op gelezen |
 | `notification_preferences` | de persoon zelf | de persoon zelf |
+| `shifts`, `shift_needs` | wie het project plant; een shift ook wie erop staat | functie (15.1) |
+| `shift_assignments` | wie het project plant; de eigen plek | functie (15.2) |
+| `shift_proposals`, `shift_proposal_lines` | de twee kanten van de klus | functie (15.3) |
+| `member_work_roles` | eigenaar, planner; de eigen rollen | eigenaar en planner (15.4) |
+| `member_rates` | alleen de eigenaar | alleen de eigenaar (15.4) |
+| `conversations`, `conversation_messages` | wie meeleest (15.5) | functie |
+| `conversation_reads` | de persoon zelf | functie (15.5) |
+| `reviews`, `review_answers` | wie de terugblik gaf; de ander als hij te lezen is (15.6) | functie |
+| `connection_notes` | eigenaar en planner van het bedrijf | eigenaar en planner (15.7) |
+| `calendar_sources`, `calendar_busy_times` | de persoon zelf | functie (15.8) |
+| `calendar_source_addresses` | niemand | functie (15.8) |
+| `supplier_connections`, `crew_agreements`, `crew_agreement_rates`, `crew_agreement_proposals` | eigenaar en planner van de twee bedrijven | functie (15.10) |
+| `crew_requests`, `crew_request_slots` | eigenaar en planner van de leverancier; het bedrijf zijn aanvraag, zonder wie er op een plek staat (dat via `crew_request_names`) | functie (15.10) |
+| `crew_members`, `crew_member_roles`, `crew_role_links` | eigenaar en planner van de leverancier; het eigen lid | functie (15.10) |
 
 ```sql
 -- Identiteit
@@ -4425,6 +4439,13 @@ Daarnaast de databasefuncties die een client rechtstreeks aanroept, omdat ze gee
 | Functie | Staat in | Wie |
 |---|---|---|
 | `create_project` | 5.6 | eigenaar, planner, projectleider |
+| `project_planning`, `my_shifts`, `shift_availability` | 15.4a | wie het project plant; iedereen zijn eigen shifts |
+| `my_conversations`, `my_conversations_unread`, `conversation_messages_for`, `mark_conversation_read`, `set_conversation_muted` | 15.5a | wie meeleest |
+| `reviews_for_profile` | 15.6 | een bedrijf dat het paspoort gedeeld kreeg, als de persoon het aanzette |
+| `my_calendar_sources`, `set_calendar_source`, `remove_calendar_source` | 15.8 | de persoon zelf |
+| `crew_agreement_price`, `supplier_overview`, `crew_request_names`, `crew_requests_for_supplier`, `crew_list`, `crew_availability` en de andere leesfuncties van crew | 15.10 | eigenaar en planner; een projectleider ziet namen maar geen prijs |
+
+De schrijfacties van Planning (hoofdstuk 15) zijn databasefuncties met een `p_actor`, alleen voor de service role. De edge functions die ze aanroepen, komen in stap P.6 en staan dan hier.
 | `calendar_feed_status`, `disable_calendar_feed` | 3.5 | iedereen voor zijn eigen adres; voor een project wie de klussen beheert (stap 3.4) |
 | `enable_hiring` | 3.4 | niemand meer vanuit de browser (0.11); `enable-hiring` met `hiring_enable` |
 | `disable_hiring` | 3.4 | eigenaar van een eenmanszaak |
@@ -4529,6 +4550,8 @@ Elke migratie brengt de policies van haar eigen tabellen mee. Een helper staat i
 - **Tot migratie 019 kan een eis op een rol alleen via `add_project_role` ontstaan.** De policies voor toevoegen en verwijderen op `project_role_certificates` kijken of er al iemand is uitgenodigd, en dat kan pas als boekingen bestaan.
 - **De volgorde van deze tabel is niet als zodanig getest.** De test van 2.1 draaide in de volgorde tabellen, functies, policies. Bij het schrijven van de migratiebestanden draait de test opnieuw, per migratie.
 
+Planning staat in `0068` tot en met `0072` (hoofdstuk 15): shifts en plekken, de chat en Berichten, terugblik, notities, eigen agenda's en de uitvraag per shift, crew van een leverancier, en wat het aan de rest knoopt.
+
 Elke migratie met policies krijgt een test die als zes personen inlogt: een eigenaar, een planner, een projectleider van een ander project, een medewerker zonder rol, de zzp'er zelf en een buitenstaander. De test controleert per tabel wat elk van de zes leest en schrijft, tegen de matrix in 10.7.
 
 ---
@@ -4575,6 +4598,537 @@ Wat de kern daarvoor wel al doet:
 **Een eigen beheerscherm.** Wat wij zelf nodig hebben (FLOWS 4.10) loopt in de kern via de service role en de seedbestanden. De pagina's T1 tot en met T3 krijgen hun eigen aanvulling.
 
 ---
+
+## 15. Planning
+
+Planning hoort bij de kern (ARCHITECTUUR 3.88). Dit hoofdstuk beschrijft de tabellen en functies van stap P.4, in de migraties `0068` tot en met `0072`. Zoals overal: elke tabel heeft beveiliging per rij, elke overgang van een stand loopt via een functie. Elke schrijfactie heeft een `p_actor` en is alleen voor de edge functions van P.6 (de service role); die functies schrijven de meldingen en geven hun ids terug, en de edge function mailt ze volgens de voorkeuren. Lezen gaat met de rechten van wie kijkt. Nergens staat een prijs, een uurtarief of een uitkomst waar een projectleider of de andere kant van een keten het ziet. De controles staan in `supabase/tests/test.sql`, N302 tot en met N516.
+
+### 15.1 Dagen en shifts
+
+De dagen van een project zijn zijn periode. Daar is geen tabel voor: een dag zonder shifts is een dag zonder werk (J1). Een shift hoort bij de dag waarop hij begint, ook als hij over middernacht loopt. Migratie `0068_planning_shifts`.
+
+```sql
+create table shifts (
+  id         uuid primary key default gen_random_uuid(),
+  project_id uuid not null references projects(id) on delete cascade,
+  org_id     uuid not null references organizations(id) on delete cascade,
+  day        date not null,
+  name       text not null check (length(trim(name)) between 1 and 80),
+  starts_at  timestamptz not null,
+  ends_at    timestamptz not null,
+  removed_at timestamptz,
+  check (ends_at > starts_at),
+  check (ends_at <= starts_at + interval '24 hours'),
+  check ((starts_at at time zone 'Europe/Amsterdam')::date = day)
+);
+
+create table shift_needs (
+  shift_id        uuid not null references shifts(id) on delete cascade,
+  project_role_id uuid not null references project_roles(id) on delete cascade,
+  headcount       smallint not null check (headcount between 1 and 500),
+  primary key (shift_id, project_role_id)
+);
+```
+
+- **Wat een shift nodig heeft** is per rol van het project een aantal. Een rol van een ander project kan niet.
+- **Een kortere periode** (E5) neemt de shifts erbuiten mee weg. Staat er iemand op zo'n shift, dan kan de kortere periode niet (`shifts_outside_period`).
+- **Na het bevestigen** staan `planning_confirmed_at` en `planning_confirmed_by` op `projects`. Wat daarna verandert, ziet Team aan `updated_at`.
+
+| Functie | Wat |
+|---|---|
+| `save_shift` | een shift maken of wijzigen, met wat hij nodig heeft. Nieuwe tijden gaan naar wie erop staat: een medewerker krijgt een melding, een zzp'er die accepteerde een voorstel (zijn oude tijden gelden tot hij antwoordt), een plek van crew gaat naar de leverancier |
+| `copy_shifts` | shifts met wat ze nodig hebben naar andere dagen van de periode. Wat er al stond, blijft staan. Geen mensen |
+| `remove_shift` | een shift weghalen. Hij blijft bewaard met `removed_at`: de klus van een zzp'er toont hem als Vervallen, en de melding noemt de dag en de tijden. Wie erop staat, krijgt een melding. Is het de laatste shift van een klus, dan is dat de klus annuleren (E4.1), en zegt de functie `last_shift` |
+
+### 15.2 Wie op een plek staat
+
+Een plek is een van de aantallen in `shift_needs`. Wie erop staat, is een rij in `shift_assignments`: een medewerker van het bedrijf, een klus van een zzp'er, of een plek van een crewaanvraag (15.10).
+
+```sql
+create table shift_assignments (
+  id                   uuid primary key default gen_random_uuid(),
+  shift_id             uuid not null references shifts(id) on delete cascade,
+  project_role_id      uuid not null references project_roles(id) on delete cascade,
+  kind                 text not null check (kind in ('employee', 'booking', 'crew')),
+  org_member_id        uuid references org_members(id) on delete cascade,
+  booking_id           uuid references bookings(id) on delete cascade,
+  crew_request_slot_id uuid references crew_request_slots(id) on delete cascade,
+  state                text not null,
+  starts_at            timestamptz,   -- eigen tijden van een klus, als ze afwijken van de shift
+  ends_at              timestamptz,
+  confirmed_at         timestamptz,
+  signed_off_at        timestamptz
+);
+```
+
+- **De stand per soort.** Een medewerker: `planned` of `signed_off`. Een klus: `pending`, `accepted`, `declined`, `awaiting_times`, `signed_off` of `removed` (de shift is vervallen; de klus toont hem als Vervallen). Crew: `requested`, `crew`, `crew_change` of `signed_off`.
+- **Het woord van een plek wordt uitgerekend, nooit twee keer bewaard.** `assignment_state` geeft het woord van `status.slot` (Uitgenodigd, Geaccepteerd, Wacht op akkoord over tijden, Medewerker, Aangevraagd, Crew van een leverancier, Wijziging bij de leverancier, Afgemeld), of niets als de rij geen plek vasthoudt. Een concept houdt geen plek vast, een geannuleerde of afgewezen klus ook niet. Zo komt een plek vanzelf vrij zonder een tweede schrijfactie.
+- **Afgemeld telt als open** (J2 3). De plek staat er met de naam, en de planner kiest een vervanger.
+- **Een persoon staat een keer op een shift.** Een medewerker, een klus en een crewplek hebben elk een unieke index per shift.
+- **Een uitvraag vraagt per shift.** `inquiry_items` krijgt `shift_id` en `slot_count`: voor hoeveel open plekken van die shift en rol de uitvraag is. Twee regels voor dezelfde rol en dag met een andere shift kunnen.
+
+| Functie | Wat |
+|---|---|
+| `plan_member` | een eigen persoon op plekken: geen uitnodiging, geen dossier (PL-5). Iedereen die actief lid is van het bedrijf, behalve crew. Een botsing mag, de planner beslist |
+| `set_booking_shifts` | de shifts van een klus. Een concept krijgt precies deze; een geaccepteerde klus krijgt ze erbij, en de zzp'er beantwoordt ze per shift. Alleen een rol van de klus |
+| `answer_booking_shifts` | de zzp'er zegt per shift ja of nee. Het accepteren van de klus zelf blijft `respond_to_booking` |
+| `clear_assignment` | een plek leegmaken, met een melding. De laatste shift van een klus is de klus annuleren. Een plek van crew trekt het bedrijf in bij de leverancier (15.10) |
+| `set_assignment_role` | welke rol het is op deze shift, als iemand meer rollen heeft. De prijs blijft die van de klus |
+
+**Een botsing** (`assignment_clash`): dezelfde persoon staat op dezelfde tijd ergens anders, heeft die dag geblokkeerd (F5), of zijn eigen agenda zegt bezet (H6). Binnen het eigen bedrijf noemt hij het project, van buiten alleen bezet, nooit waarom. Crew krijgt geen botsing (PL-2).
+
+### 15.3 Voorstellen op dagen en tijden
+
+Een voorstel (PL-4) is van de zzp'er (andere tijden, kan niet, of een shift erbij) of van het bedrijf (nieuwe tijden van een gewijzigde shift). Het wordt als geheel beantwoord. Per klus en per kant is er hooguit een open voorstel.
+
+```sql
+create table shift_proposals (
+  id          uuid primary key default gen_random_uuid(),
+  booking_id  uuid not null references bookings(id) on delete cascade,
+  side        text not null check (side in ('hiring_org', 'worker')),
+  proposed_by uuid references profiles(id) on delete set null,
+  state       text not null default 'open' check (state in ('open', 'accepted', 'declined', 'withdrawn')),
+  answered_by uuid references profiles(id) on delete set null,
+  answered_at timestamptz
+);
+
+create table shift_proposal_lines (
+  id            uuid primary key default gen_random_uuid(),
+  proposal_id   uuid not null references shift_proposals(id) on delete cascade,
+  shift_id      uuid not null references shifts(id) on delete cascade,
+  assignment_id uuid references shift_assignments(id) on delete cascade,
+  kind          text not null check (kind in ('times', 'cannot', 'extra')),
+  starts_at     timestamptz,
+  ends_at       timestamptz
+);
+```
+
+| Functie | Wat |
+|---|---|
+| `propose_shift_times` | een voorstel van de zzp'er op zijn eigen shifts, of van het bedrijf op de tijden van zijn shifts |
+| `respond_to_shift_proposal` | de andere kant antwoordt. Akkoord: de shifts van zijn klus worden wat er voorgesteld is. Afwijzen van een voorstel van de zzp'er laat alles zoals het was. Zegt de zzp'er nee op nieuwe tijden van het bedrijf, dan komen die plekken open (J1 5) |
+
+### 15.4 Afmelden, bevestigen en eigen personeel
+
+| Functie | Wat |
+|---|---|
+| `sign_off` | zich afmelden voor eigen shifts die nog niet begonnen zijn, zonder reden (ARCHITECTUUR 3.90). De plek komt open en de planners horen het. Bij crew hoort de leverancier het, en het bedrijf zonder naam |
+| `confirm_planning` | de planning bevestigen (J2 4). Wie op een shift staat, hoort dat zijn shifts vaststaan. Opnieuw kan na een wijziging |
+
+Wordt iemands toegang ingetrokken (H3), dan komen zijn komende shifts open en horen de planners het (`staff_slots_opened`). Dat doet een trigger op `org_members`.
+
+```sql
+create table member_work_roles (
+  org_id        uuid not null references organizations(id) on delete cascade,
+  org_member_id uuid not null references org_members(id) on delete cascade,
+  work_role_id  uuid not null references work_roles(id) on delete cascade,
+  primary key (org_member_id, work_role_id)
+);
+
+create table member_rates (
+  id            uuid primary key default gen_random_uuid(),
+  org_id        uuid not null references organizations(id) on delete cascade,
+  org_member_id uuid not null references org_members(id) on delete cascade,
+  rate_cents    integer not null check (rate_cents between 0 and 1000000),
+  valid_from    date not null,
+  unique (org_member_id, valid_from)
+);
+```
+
+- **Rollen en uurtarief hebben geen stand.** Eigenaar en planner schrijven de rollen rechtstreeks, onder de beveiliging per rij. Het uurtarief schrijft en leest alleen de eigenaar (E00 1). Daarom is het een eigen tabel en geen kolom op `org_members`, die iedereen leest die de leden ziet.
+- **De medewerker leest zijn eigen rollen**, niet zijn tarief.
+
+### 15.4a Lezen
+
+| Functie | Wie | Wat |
+|---|---|---|
+| `project_planning(p_project)` | wie het project plant | de shifts met wat ze nodig hebben, wie op elke plek staat met het woord van de plek, of een vereist certificaat ontbreekt (alleen als het paspoort te lezen is; anders Niet gedeeld), een botsing, en hoeveel plekken een uitvraag vraagt. Nooit een prijs of een dossier |
+| `my_shifts(p_from, p_to)` | iedereen | de eigen shifts, voor de agenda en F4: met de tijden, de stand, of hij bevestigd is, en bij nieuwe tijden die op akkoord wachten de nieuwe tijden ernaast |
+| `shift_availability(p_shift, p_profiles)` | wie de shift plant | per persoon kan, bezet of onbekend. Met de rechten van `network_availability`: iemand uit het netwerk of van het eigen bedrijf. Alleen het antwoord, nooit de tijden uit een agenda |
+
+### 15.4b De toeslag voor de avond
+
+`terms_sets` krijgt `surcharge_evening_pct`, `surcharge_evening_cents` en `surcharge_evening_unit`, zoals de toeslagen voor nacht, weekend en feestdag: een percentage of een vast bedrag per uur of per dag, of niets (ARCHITECTUUR 3.89). `insert_terms_set` en `save_own_terms` nemen ze mee.
+
+### 15.4c Beveiliging en wie wat aanroept
+
+- **De browser schrijft geen van deze tabellen**, behalve `member_work_roles` en `member_rates`. Elke andere schrijfactie is een functie met een `p_actor`, voor de edge functions van P.6. Die functies schrijven de meldingen en geven hun ids terug; de edge function mailt ze volgens de voorkeuren (`mail_wanted`).
+- **Lezen:** wie het project plant (`can_manage_project`), leest de shifts, wat ze nodig hebben en wie erop staat. Wie op een shift staat, leest die shift en zijn eigen plek. Een voorstel lezen de twee kanten van de klus.
+- **Policies lezen elkaar niet in een kring.** `can_plan_shift` en `stands_on_shift` zijn functies met `security definer`, zodat de policies van `shifts` en `shift_assignments` niet op elkaar wachten.
+- **Planning kan** op een project dat niet gearchiveerd is, van een bedrijf dat mag inhuren (`planning_open`). Na opzeggen kan niets meer, ook geen eigen mensen (J2 5).
+
+### 15.5 De chat van een project en Berichten
+
+Een chat per project voor iedereen die erop staat (J4), en gesprekken met iemand uit het netwerk en tussen collega's (J8). Dezelfde drie tabellen dienen voor beide. De berichten bij een klus blijven `booking_messages` (9.2), met `booking_messages_for` en `post-booking-message` zoals ze zijn (ARCHITECTUUR 3.69). Migratie `0069_planning_talk`.
+
+```sql
+create table conversations (
+  id                uuid primary key default gen_random_uuid(),
+  kind              text not null check (kind in ('project', 'connection', 'colleague')),
+  org_id            uuid not null references organizations(id) on delete cascade,
+  project_id        uuid references projects(id) on delete cascade,        -- soort project
+  worker_org_id     uuid references organizations(id) on delete cascade,   -- soort connection
+  worker_profile_id uuid references profiles(id) on delete cascade,
+  profile_a         uuid references profiles(id) on delete cascade,        -- soort colleague, laagste id eerst
+  profile_b         uuid references profiles(id) on delete cascade,
+  created_by        uuid references profiles(id) on delete set null,
+  created_at        timestamptz not null default now(),
+  last_message_at   timestamptz
+);
+
+create table conversation_messages (
+  id                uuid primary key default gen_random_uuid(),
+  conversation_id   uuid not null references conversations(id) on delete cascade,
+  sender_profile_id uuid not null references profiles(id),
+  body              text not null check (length(body) between 1 and 4000),
+  created_at        timestamptz not null default clock_timestamp()
+);
+
+create table conversation_reads (
+  id              uuid primary key default gen_random_uuid(),
+  profile_id      uuid not null references profiles(id) on delete cascade,
+  conversation_id uuid references conversations(id) on delete cascade,
+  booking_id      uuid references bookings(id) on delete cascade,      -- de berichten bij een klus
+  read_until      timestamptz,
+  muted           boolean not null default false,
+  check (num_nonnulls(conversation_id, booking_id) = 1)
+);
+```
+
+- **Drie soorten.** `project`: de chat van een project. Elk project heeft er een vanaf het begin; een trigger op `projects` maakt hem, en de migratie maakte hem voor de projecten die er al waren. `connection`: het bedrijf en iemand uit zijn netwerk, een gesprek per bedrijf, onderneming en persoon, ook als de relatie later opnieuw begint. `colleague`: twee leden van hetzelfde bedrijf, een gesprek per paar. De soort tussen twee bedrijven (J10) komt in een latere migratie.
+- **Wie meeleest, staat niet in een eigen lijst.** `conversation_readers` rekent het elke keer uit. Wie eraf gaat, leest dus meteen niets meer, en de chat staat niet meer in zijn Berichten. Wat hij schreef, blijft staan met zijn naam.
+- **De chat van een project** lezen de eigenaar en de planners, de leiders van het project (`planning_recipients`), de medewerkers met een plek op een shift (zolang ze actief lid zijn), de zzp'ers met een geaccepteerde shift (de stand Geaccepteerd of Wacht op akkoord over tijden; uitgenodigd is nog niet, afgemeld, afgewezen of geannuleerd is niet meer), en de leveranciers via `crew_project_readers`. Die geeft nu niemand; de migratie van crew vult hem met de eigenaar en de planners van een leverancier die namen gaf. Crewleden en de mensen die een zzp'er zelf meeneemt, lezen nooit mee (J4 7).
+- **Een gesprek met iemand uit het netwerk** is van het bedrijf: aan die kant lezen en schrijven de eigenaar en de planners, aan de andere kant de persoon. Een projectleider en een medewerker lezen het niet. Na het beeindigen van de relatie blijft het leesbaar, schrijven kan niet meer.
+- **Een gesprek tussen collega's** is van die twee, zolang ze allebei actief lid zijn. De eigenaar leest het niet. Heeft een van hen geen toegang meer, dan leest hij niets meer en kan de ander alleen nog lezen.
+- **Dicht** (`conversation_closed`): een gearchiveerd project (`archived`), een beeindigde relatie (`connection_ended`), een collega zonder toegang (`colleague_gone`). Lezen kan, schrijven niet. Na opzeggen verandert er niets: een bericht maakt niets nieuws (E00 2), dus de chat en de gesprekken blijven open.
+- **Een bericht is niet te wijzigen en niet te verwijderen.** Alleen tekst, tot 4000 tekens. Niets uit een gesprek komt in een dossier, een momentopname, een export of de audit.
+- **Gelezen en stil.** `conversation_reads` houdt per persoon bij tot welk moment hij las en of hij stil zette, voor een gesprek of voor de berichten bij een klus. Stil zetten geeft geen meldingen meer van dat gesprek en het telt niet mee bij Berichten. Bij een klus blijven de meldingen van `post-booking-message`: daar telt stil alleen voor het getal.
+
+| Functie | Wat |
+|---|---|
+| `start_conversation(p_actor, p_org, p_kind, p_with)` | een gesprek beginnen, of het gesprek openen dat er al is. Met iemand uit het netwerk: de eigenaar of een planner, met een actieve relatie in `connections`; of de persoon zelf vanuit zijn onderneming met het bedrijf dat hem inhuurt. Met een collega: beiden actief lid. Een chat van een project of een klus begin je hier niet. Codes: `ok`, `not_allowed`, `no_relation`, `invalid` |
+| `post_conversation_message(p_actor, p_conversation, p_body)` | een bericht. Wie meeleest en niet stil zette, krijgt een melding zonder tekst. Codes: `ok`, `not_found` (niet een van de lezers), `closed` (met de reden), `invalid` (leeg of langer dan 4000 tekens) |
+| `mark_conversation_read(p_conversation, p_booking)` | gelezen tot het nieuwste bericht, voor een gesprek of voor de berichten bij een klus. Codes: `ok`, `not_found`, `invalid` |
+| `set_conversation_muted(p_conversation, p_booking, p_muted)` | stil zetten of weer aanzetten, voor jezelf. Codes: `ok`, `not_found`, `invalid` |
+
+**Meldingen.** Bij de chat van een project `chat_new`, hooguit een per uur per chat per persoon (J4 8). Bij de andere soorten `message_new`, bij elk bericht. Beide met `subject_table` `conversations` en het gesprek als onderwerp; bij de chat is `detail_id` het project, want de melding opent `/berichten/project/:id`. De melding komt in de onderneming waarvoor iemand meeleest: het bedrijf van het project voor zijn leden, de eigen onderneming van de zzp'er. De functie geeft `notificationIds` en `mailIds`: de meldingen die ook per mail mogen, hooguit een per uur per gesprek per persoon (J8 8). De mail zegt dat er berichten zijn, nooit wat er staat.
+
+### 15.5a Lezen
+
+| Functie | Wie | Wat |
+|---|---|---|
+| `my_conversations(p_org)` | wie lid is van `p_org` | alle gesprekken van de lezer als die onderneming, het nieuwste bovenaan: de chats van zijn projecten, de berichten bij zijn klussen (zodra er een is), en zijn gesprekken met mensen en collega's. Per gesprek de naam (voor het bedrijf de persoon, voor de persoon het bedrijf, bij collega's de collega, bij een chat het project), de eerste regel van het laatste bericht, of het van hem is, wanneer, hoeveel ongelezen, of hij het stil zette en of het dicht is. Een chat van een gearchiveerd project zonder berichten staat er niet in. Nooit een prijs of een dossier |
+| `my_conversations_unread()` | iedereen | per onderneming waarvan hij lid is, hoeveel gesprekken iets ongelezen hebben dat hij niet stil zette. Het getal bij Berichten, en `messages.otherOrg` |
+| `conversation_messages_for(p_conversation)` | wie meeleest | het gesprek met de berichten, het oudste eerst, met de naam uit de kaart. In de chat staat bij eigenaar, planner en projectleider de rol. Bij een gesprek met iemand uit het netwerk ziet de persoon bij een bericht van het bedrijf de naam van het bedrijf. Het aantal dat meeleest staat er voor iedereen; de namen, gegroepeerd als het bedrijf, medewerkers, zzp'ers en leveranciers, alleen voor wie het project beheert. Verder tot waar hij las, of hij stil zette, en of het dicht is |
+
+De berichten bij een klus leest de app nog steeds met `booking_messages_for`.
+
+### 15.5b Beveiliging en wie wat aanroept
+
+- **De browser schrijft geen van deze tabellen.** Een gesprek beginnen en een bericht sturen gaan via de edge functions `start-conversation` en `post-conversation-message` (P.6), die `start_conversation` en `post_conversation_message` met de service role aanroepen en de meldingen mailen.
+- **Gelezen zetten en stil zetten** zijn gewone functies met `auth.uid()` voor de browser. Ze veranderen geen stand van iets, alleen de eigen plek van de lezer in een gesprek, en ze controleren dat hij meeleest.
+- **Lezen:** `conversations` en `conversation_messages` lezen alleen wie meeleest, via `conversation_readable`, een functie met `security definer`, zodat de policies elkaar niet lezen. `conversation_reads` leest ieder alleen van zichzelf.
+- **Realtime.** `conversation_messages` staat in de publicatie van Realtime, zodat een nieuw bericht er meteen staat. De beveiliging per rij geldt daar ook.
+
+### 15.6 Terugblik (J9, migratie 0070)
+
+*Wat dit is: na een klus zeggen beide kanten hoe het werk ging. In de app heet het Terugblik, in de database `reviews` (ARCHITECTUUR 3.90). Een terugblik raakt nooit een dossier, en een dossier leest nooit een terugblik.*
+
+```sql
+alter table profiles add column show_reviews boolean not null default false;
+
+create table reviews (
+  id           uuid primary key default gen_random_uuid(),
+  booking_id   uuid not null references bookings(id) on delete cascade,
+  side         text not null check (side in ('hiring_org', 'worker')),
+  submitted_by uuid references profiles(id) on delete set null,
+  note         text check (length(note) between 1 and 1000),
+  submitted_at timestamptz not null default now(),
+  unique (booking_id, side),
+  unique (id, side)
+);
+
+create table review_answers (
+  review_id uuid not null,
+  side      text not null,
+  part      text not null,
+  choice    text not null check (choice in ('good', 'could_be_better', 'not_good', 'unknown')),
+  primary key (review_id, part),
+  foreign key (review_id, side) references reviews(id, side) on delete cascade,
+  check ((side = 'hiring_org' and part in ('result', 'times', 'contact', 'preparation'))
+      or (side = 'worker' and part in ('assignment', 'agreements', 'contact', 'site')))
+);
+```
+
+`side` is wie hem gaf: `hiring_org` is het bedrijf over de zzp'er, `worker` de zzp'er over het bedrijf. Per klus is er een terugblik per kant, en hij is na het versturen niet meer te wijzigen. De onderdelen en de keuzes zijn die van J9 3; de kant staat ook in `review_answers`, zodat de check ziet welke onderdelen erbij horen. Geen cijfer, geen gemiddelde: de keuzes zijn woorden.
+
+**Wanneer.** Een terugblik hoort alleen bij een geaccepteerde klus. De laatste dag is de laatste shift die hij deed (geaccepteerd, ook als er nieuwe tijden op zijn akkoord wachten). Een klus met shifts waarvan hij er geen deed, bijvoorbeeld na een afmelding voor alles, heeft geen terugblik. Een klus zonder shifts telt tot zijn laatste dag. Invullen kan vanaf de dag erna tot veertien dagen na de laatste dag; vanaf die dag is wat er is te lezen. De termijn staat in `review_term_days()`: veertien, tenzij er later een rij `review_term_days` in `app_settings` komt.
+
+**Wie leest wat.** Zijn eigen kant leest hij altijd: de zzp'er zijn eigen terugblik, eigenaar, planner en de projectleiders van het project die van het bedrijf. De andere kant leest hij zodra beide kanten verstuurden, of vanaf het einde van de termijn. Dat rekent de beveiliging per rij uit, dus er is geen stand die vanzelf om moet gaan. Een medewerker leest niets. Een ander bedrijf leest de tabellen niet: alleen `reviews_for_profile`.
+
+**Op het paspoort.** `profiles.show_reviews` is een instelling zonder status. De zzp'er schrijft hem rechtstreeks in zijn eigen rij, zoals `hold_days` (de kolom staat in de lijst die `authenticated` mag wijzigen).
+
+| Functie | Wie | Wat |
+|---|---|---|
+| `submit_review(p_actor, p_booking, p_answers, p_note)` | de server (`submit-review`) | verstuurt de terugblik van de kant van de actor. `p_answers` is een object met de vier onderdelen van zijn kant en een keuze per onderdeel. Kijkt na dat de klus is afgelopen, dat de termijn loopt en dat zijn kant nog niets gaf. Gaf de ander al, dan krijgt die de melding dat hij te lezen is. Codes: `ok` (met `readable`), `not_allowed`, `no_review`, `not_yet`, `closed`, `already`, `invalid` |
+| `queue_review_asks()` | de dagelijkse taak | de vraag Hoe ging het?: per klus waarvan de laatste dag voorbij is en de termijn loopt, een melding per kant die nog niets gaf en nog niet gevraagd werd |
+| `reviews_for_profile(p_profile)` | eigenaar en planner van een bedrijf waarmee hij zijn paspoort deelt | wat hij kreeg, met per terugblik de onderdelen en de toelichting. Geen naam van een bedrijf, geen project en geen datum. Leeg (`null`) als hij het niet op zijn paspoort zet of zijn paspoort niet met dat bedrijf deelt. Een bedrijf dat zijn paspoort alleen tijdens een klus ziet, krijgt niets |
+| `review_last_day`, `review_until`, `review_readable` | hulpfuncties | de laatste dag die telt, het einde van de termijn, en of de andere kant te lezen is |
+
+De melding gaat aan de kant van het bedrijf naar wie de klus verstuurde (uit `audit_log`), als hij de klus nog mag beheren, en anders naar de eigenaar. Aan de kant van de zzp'er naar hemzelf. In een melding staat nooit wat iemand koos of schreef.
+
+### 15.7 Favorieten en notities (E10 10, E12 10)
+
+```sql
+create table connection_notes (
+  connection_id uuid primary key references connections(id) on delete cascade,
+  org_id        uuid not null references organizations(id) on delete cascade,
+  is_favourite  boolean not null default false,
+  note          text check (length(note) <= 2000),
+  updated_by    uuid references profiles(id) on delete set null,
+  updated_at    timestamptz not null default now()
+);
+```
+
+Per relatie de favoriet en de notitie van het bedrijf. Niet als kolommen op `connections`: de zzp'er leest zijn eigen rij daar, en de beveiliging werkt per rij. Eigenaar en planner van het bedrijf van de relatie lezen en schrijven de rij rechtstreeks, onder de beveiliging per rij; een projectleider, een medewerker en de persoon zelf zien hem niet. Wie hem het laatst wijzigde en wanneer, zet een trigger, nooit de browser. Een relatie met een crew-leverancier krijgt zijn opmerking bij de afspraak (J10).
+
+### 15.8 Eigen agenda's (H6 10, F5 10)
+
+```sql
+create table calendar_sources (
+  id              uuid primary key default gen_random_uuid(),
+  profile_id      uuid not null references profiles(id) on delete cascade,
+  name            text not null check (length(trim(name)) between 1 and 80),
+  provider        text not null default 'other' check (provider in ('icloud', 'google', 'outlook', 'other')),
+  counts          boolean not null default true,
+  last_fetched_at timestamptz,
+  error_code      text check (error_code in ('invalid', 'not_found', 'address', 'too_large', 'timeout')),
+  error_since     timestamptz,
+  created_at      timestamptz not null default now(),
+  updated_at      timestamptz not null default now(),
+  check ((error_code is null) = (error_since is null))
+);
+
+create table calendar_source_addresses (
+  source_id         uuid primary key references calendar_sources(id) on delete cascade,
+  address_encrypted text not null check (length(address_encrypted) between 1 and 8192),
+  updated_at        timestamptz not null default now()
+);
+
+create table calendar_busy_times (
+  id        bigint generated always as identity primary key,
+  source_id uuid not null references calendar_sources(id) on delete cascade,
+  starts_at timestamptz not null,
+  ends_at   timestamptz not null,
+  all_day   boolean not null default false
+);
+```
+
+**Het adres** staat apart, in een tabel met beveiliging per rij zonder een enkele policy en zonder rechten voor de browser. Niemand leest het uit de browser, ook niet voor zijn eigen agenda. Het komt versleuteld binnen: `save-calendar-source` versleutelt het met een eigen sleutel van de edge functions voor het naar de database gaat, en `fetch-calendars` ontsleutelt het. De database kent het adres zelf dus niet. Er is geen Vault op de laptop, en zo werkt het op de laptop en in Supabase hetzelfde.
+
+**De bezette tijden** zijn per agenda begin, eind en of het een hele dag is. Niets anders: geen titel, plaats, deelnemers, omschrijving of kenmerk. Een hele dag loopt van middernacht tot middernacht in Amsterdam. Bij elk ophalen vervangt Kordis alle tijden van die agenda, en wat voorbij is gaat niet mee. Lukt het ophalen niet, dan blijven de laatste tijden tellen en staat in `error_code` en `error_since` wat er misging en sinds wanneer. Nooit het adres.
+
+**Wie leest wat.** De persoon leest zijn eigen agenda's en zijn eigen tijden. Verder niemand. De rest van Kordis weet alleen of iemand bezet is, via `calendar_busy` en de functies van beschikbaarheid.
+
+| Functie | Wie | Wat |
+|---|---|---|
+| `my_calendar_sources()` | de persoon | zijn agenda's met naam, dienst, of hij meetelt, wanneer hij voor het laatst is opgehaald en de fout. Zonder adres |
+| `set_calendar_source(p_source, p_name, p_counts)` | de persoon | de naam wijzigen, of aan- en uitzetten. Uit haalt de bezette tijden in dezelfde stap weg; aan geeft `fetch`, zodat hij meteen wordt opgehaald. Codes: `ok`, `not_found`, `invalid` |
+| `remove_calendar_source(p_source)` | de persoon | de agenda, het adres en de tijden meteen weg. Codes: `ok`, `not_found` |
+| `save_calendar_source(p_actor, p_source, p_name, p_provider, p_address_encrypted, p_busy)` | de server (`save-calendar-source`) | toevoegen (zonder `p_source`) of het adres vervangen, nadat de edge function de agenda een keer ophaalde: de agenda, het adres en de tijden in een stap, en hij telt meteen mee. Hooguit twintig agenda's per persoon. Codes: `ok` (met `sourceId`), `not_found`, `invalid`, `too_many` |
+| `replace_calendar_busy(p_source, p_busy)` | de server (`fetch-calendars`) | alle tijden van een agenda vervangen en de fout wissen. Een agenda die intussen uit staat, krijgt niets. Codes: `ok`, `not_found`, `off`, `invalid` |
+| `record_calendar_error(p_source, p_error)` | de server | de fout bij het ophalen; `error_since` blijft de eerste keer. Codes: `ok`, `not_found`, `invalid` |
+| `calendar_sources_to_fetch(p_source)` | de server | de agenda's die meetellen, met het versleutelde adres, van accounts die niet verwijderd zijn. Met `p_source` alleen die |
+| `calendar_busy(p_profile, p_starts, p_ends)` | hulpfunctie | ja of nee: staat er in een agenda die meetelt iets op die tijd. Vervangt de stub van 0068, dus `assignment_clash` en `shift_availability` tellen de eigen agenda nu mee |
+
+`p_busy` is een lijst van `{startsAt, endsAt, allDay}`, hooguit vijfduizend. Klopt er een niet, dan wordt er niets bewaard.
+
+**Per dag.** `network_availability` (9.1) telt erbij: een afspraak van een hele dag in een agenda die meetelt, maakt die dag bezet, bij meer dagen elke dag. Een afspraak met tijden telt per dag niet mee: een uur maakt nog geen dag waarop hij niet kan. Per tijd telt hij wel, in `shift_availability` en de botsing in Team. `connection_availability` en `my_availability` lezen `network_availability` en tellen het dus ook.
+
+### 15.9 De uitvraag per shift (D4 10)
+
+Een regel van een uitvraag heeft een shift (`inquiry_items.shift_id`, 0068) of een periode. Twee triggers op `inquiry_responses`:
+
+- **Deels alleen bij een periode.** Bij een regel met een shift, of met dezelfde begin- en einddag, is het antwoord `yes` of `no`.
+- **Een project, een afspraak.** In een uitvraag uit Team, een met een regel per shift, hebben de regels van een project waarop hij ja of deels zegt dezelfde vaste afspraak en hetzelfde voorstel voor andere afspraken (dezelfde waarden en dezelfde opmerking erbij). Een nee telt niet mee. Elke regel mag zijn eigen set hebben, zolang de waarden gelijk zijn. De controle draait aan het einde van de transactie, als alle regels geschreven zijn. Een uitvraag van perioden zonder shifts houdt zijn afspraken per regel, zoals voor Planning.
+
+`respond_to_inquiry_as` blijft zoals hij is; komt er toch een antwoord dat niet past, dan weigert de database het.
+
+### 15.10 Crew van een leverancier (J10 tot en met J15, migratie 0071)
+
+Een bedrijf werkt met een crew-leverancier via een eigen relatie, `supplier_connections`. Een relatie in `connections` heeft aan de werkende kant altijd een zzp'er; een leverancier is een onderneming met mensen. Per relatie is er een afspraak met per rol van het bedrijf een prijs. Vanuit Team vraagt het bedrijf per shift en rol een aantal mensen aan. De leverancier zet er iemand van zijn crew op: iemand in dienst staat er meteen op, een zzp'er krijgt een eigen klus onder de aanvraag. Het bedrijf ziet per plek alleen de naam van de kaart en of een verplicht certificaat ontbreekt. Nooit of het een medewerker of een zzp'er is, nooit een prijs tussen leverancier en zzp'er, nooit een dossier of een paspoort (J12 7, ARCHITECTUUR 3.89).
+
+Alles kan alleen met Planning open aan de kant van het bedrijf (`planning_open`, of voor de relatie `can_hire`) en met Crew leveren aan (H4) en een lopend abonnement aan de kant van de leverancier (`crew_supply_open`). Na het beeindigen van een relatie kan er niets nieuws meer; wat liep, blijft staan.
+
+#### De relatie en de afspraak (J10)
+
+```sql
+create table supplier_connections (
+  id              uuid primary key default gen_random_uuid(),
+  hiring_org_id   uuid not null references organizations(id) on delete cascade,
+  supplier_org_id uuid references organizations(id) on delete cascade,  -- leeg zolang een uitnodiging per mail loopt
+  invite_email    text,
+  invite_name     text,
+  state           connection_state not null default 'invited',
+  accepted_at timestamptz, accepted_by uuid,
+  ended_at timestamptz, ended_by uuid, ended_by_side text,                -- hiring_org of supplier
+  ...
+);
+
+create table crew_agreements (
+  id                     uuid primary key default gen_random_uuid(),
+  supplier_connection_id uuid not null references supplier_connections(id) on delete cascade,
+  state                  text not null default 'proposed',  -- proposed, confirmed, declined, withdrawn
+  valid_from             date not null,
+  valid_until            date not null,
+  supersedes_id          uuid references crew_agreements(id),
+  note                   text,
+  surcharge_evening_pct smallint, surcharge_evening_cents integer, surcharge_evening_unit text,
+  surcharge_night_pct   smallint, surcharge_night_cents   integer, surcharge_night_unit   text,
+  surcharge_weekend_pct smallint, surcharge_weekend_cents integer, surcharge_weekend_unit text,
+  surcharge_holiday_pct smallint, surcharge_holiday_cents integer, surcharge_holiday_unit text,
+  confirmed_at timestamptz, ended_from date, ...
+);
+
+create table crew_agreement_rates (
+  agreement_id  uuid not null references crew_agreements(id) on delete cascade,
+  work_role_id  uuid not null references work_roles(id) on delete cascade,  -- een rol van het bedrijf
+  rate_cents    integer not null,
+  rate_unit     text not null,         -- hour of day
+  hours_per_day numeric(4,2),          -- alleen bij day
+  primary key (agreement_id, work_role_id)
+);
+
+create table crew_agreement_proposals (
+  id uuid primary key, agreement_id uuid not null, side text not null, proposed_by uuid,
+  proposal jsonb not null, created_at timestamptz not null default now()
+);
+```
+
+- **Een relatie** is er een per bedrijf en leverancier zolang hij niet beeindigd is. Een uitnodiging per mail heeft nog geen leverancier; wie accepteert, moet het adres hebben waar de mail heen ging.
+- **De toeslagen** zijn dezelfde vier als in `terms_sets`: een percentage van 100 of meer, of een vast bedrag per uur of per dag. Nooit beide.
+- **Een afspraak** begint met een voorstel van het bedrijf. Daarna doen beide kanten een tegenvoorstel tot een van de twee bevestigt. Wie het laatste voorstel deed, kan niet zelf bevestigen. Er is per relatie hooguit een open voorstel. Elk voorstel staat ongewijzigd in `crew_agreement_proposals`; een trigger weigert een wijziging.
+- **Een bevestigde afspraak verandert niet.** Een wijziging is een nieuwe afspraak met `supersedes_id` en een dag waarop hij ingaat; bij bevestigen eindigt de oude de dag ervoor (`ended_from`). Twee afspraken gelden nooit op dezelfde dag (`overlap`).
+- **Beeindigen vanaf een datum** zet `ended_from`. Aanvragen van daarvoor houden hun prijs.
+
+| Functie | Wat |
+|---|---|
+| `create_supplier_invite` | Leverancier toevoegen. Een adres van een eigenaar of planner van een onderneming met Crew leveren aan: die krijgt `supplier_added` en accepteert. Een ander adres: een rij en een link (`supplier_invite`), alleen als de edge function `invite-crew-supplier` een token meegeeft; anders `no_supplier`. Ook `self`, `exists`, `invalid` |
+| `accept_supplier_connection` | de leverancier accepteert, het bedrijf krijgt `supplier_accepted` |
+| `end_supplier_connection` | beeindigen van beide kanten, ook een uitnodiging intrekken. Een open voorstel vervalt. Geen melding |
+| `propose_crew_agreement` | een eerste voorstel (alleen het bedrijf) of een tegenvoorstel. De andere kant krijgt `supplier_proposed` of `supplier_countered`. Codes `not_active`, `closed`, `open_proposal`, `not_your_turn`, `overlap`, `invalid` |
+| `respond_to_crew_agreement` | bevestigen (beide kanten krijgen `supplier_confirmed`) of afwijzen (geen melding, de relatie blijft) |
+| `end_crew_agreement` | beeindigen vanaf een datum; de andere kant krijgt `supplier_ending` |
+
+#### De crew (J13 tot en met J15)
+
+```sql
+create table crew_members (
+  id            uuid primary key default gen_random_uuid(),
+  org_id        uuid not null references organizations(id) on delete cascade,
+  org_member_id uuid references org_members(id) on delete cascade,   -- iemand in dienst
+  connection_id uuid references connections(id) on delete cascade,   -- een zzp'er uit het netwerk
+  added_by uuid, added_at timestamptz, removed_at timestamptz, removed_by uuid,
+  check (num_nonnulls(org_member_id, connection_id) = 1)
+);
+
+create table crew_member_roles (crew_member_id uuid, work_role_id uuid, primary key (crew_member_id, work_role_id));
+create table crew_role_links (supplier_org_id uuid, client_work_role_id uuid, supplier_work_role_id uuid,
+                              primary key (supplier_org_id, client_work_role_id));
+```
+
+- **Iemand in dienst** heeft zijn rollen in `member_work_roles` (15.4), dezelfde als in Eigen personeel. **Een zzp'er** heeft ze in `crew_member_roles`.
+- **Wie de rol crew heeft**, staat vanzelf in de crew (een trigger op `org_members`). Zonder toegang gaat hij eruit en komen zijn plekken die nog komen open bij de leverancier. Een beeindigde relatie met een zzp'er haalt hem uit de crew; zijn klussen blijven.
+- **Uitnodigen met de rol crew** mag ook een planner (`create_org_invite`); de andere rollen blijft de eigenaar. De rollen van de persoon gaan mee in het token en gelden na het accepteren (`accept_org_invite`).
+- **Welke rol van de leverancier** bij een rol van een bedrijf hoort, blijft staan voor de volgende aanvraag (`crew_role_links`). Zonder keuze is het de rol met dezelfde naam.
+
+| Functie | Wat |
+|---|---|
+| `add_crew_member` | Crewlid toevoegen uit Eigen personeel of het netwerk, met rollen. Geen melding |
+| `set_crew_member_roles` | precies deze rollen, ook nieuwe met alleen een naam |
+| `remove_crew_member` | uit de crew. Op een shift die nog komt blijft hij staan tot de leverancier hem vervangt; de functie noemt die plekken. De eigenaar kan bij iemand met de rol crew ook de toegang intrekken |
+| `set_crew_role_link` | welke eigen rol bij een rol van een bedrijf hoort |
+
+#### De aanvraag (J2, J11, J12)
+
+```sql
+create table crew_requests (
+  id uuid primary key, supplier_connection_id uuid not null, hiring_org_id uuid not null,
+  supplier_org_id uuid not null, project_id uuid not null,
+  state crew_request_state not null default 'new',   -- new, viewed, assigned, declined, expired, cancelled
+  message text, agreement_id uuid, surcharges jsonb,  -- de toeslagen zoals ze waren bij het versturen
+  sent_by uuid, sent_at timestamptz, viewed_at timestamptz, names_given_at timestamptz,
+  declined_at timestamptz, decline_message text, cancelled_at timestamptz, ...
+);
+
+create table crew_request_slots (
+  id uuid primary key, crew_request_id uuid not null, shift_id uuid not null,
+  project_role_id uuid not null,                     -- de rol van het bedrijf
+  state text not null default 'open',                -- open, member, worker, unavailable, withdrawn
+  crew_member_id uuid, org_member_id uuid,           -- iemand in dienst
+  booking_id uuid, worker_state text,                -- een zzp'er: pending, awaiting_times, accepted
+  rate_cents integer, rate_unit text, hours_per_day numeric(4,2),  -- de prijs bij het versturen
+  message text, withdrawn_at timestamptz, last_booking_id uuid, ...
+);
+
+alter table bookings add column crew_request_id uuid references crew_requests(id);
+```
+
+- **Elke plek** heeft bij het bedrijf een rij in `shift_assignments` van soort crew (`crew_request_slot_id`, nu met een sleutel). Die staat op Aangevraagd, op Crew van een leverancier als er iemand op staat, en op Wijziging bij de leverancier na nieuwe tijden.
+- **De prijs** van een plek is die van de afspraak die op de dag van de shift gold toen de aanvraag ging. Een latere afspraak verandert hem niet. Zonder afspraak is er geen prijs.
+- **Iemand in dienst** staat er meteen op, met `shift_planned`. **Een zzp'er** krijgt een eigen klus onder de aanvraag: `save_booking_draft` met `p_crew_request`, versturen met `create_sub_booking`. De leverancier is de inhurende kant, de dagen liggen in die van de aanvraag, leiding en toezicht wordt gevraagd zoals in een keten, en zijn rol is de rol van de leverancier op het project, met de verplichte certificaten van het bedrijf. De zzp'er antwoordt per shift (`answer_crew_job_shifts`). Pas als hij de klus accepteerde en de shift nam, ziet het bedrijf zijn naam. Wat hij niet neemt, komt open bij de leverancier, niet bij het bedrijf. Zijn klus heeft geen eigen rij in `shift_assignments`; het bedrijf leest die klus nooit.
+- **Een aanvraag** is beantwoord als elke plek iemand heeft of Niet te leveren is. Verlopen rekent de functie uit bij het lezen.
+
+| Functie | Wat |
+|---|---|
+| `request_crew` | de aanvraag vanuit Team, alleen eigenaar en planner. De leverancier krijgt `crew_request_received`. Codes `not_allowed`, `closed`, `not_active`, `supplier_closed`, `invalid` |
+| `withdraw_crew_slot` | Plek intrekken. Iemand in dienst gaat er vanzelf af (`shift_removed`), een zzp'er houdt de shift op zijn klus tot de leverancier hem eraf haalt. De leverancier krijgt `crew_request_slot_cancelled` |
+| `withdraw_crew_request` | Aanvraag intrekken, alle plekken. De leverancier krijgt `crew_request_cancelled` |
+| `assign_crew_member` | iemand op een of meer plekken, of vervangen. Het bedrijf krijgt `crew_request_names`, daarna `crew_request_new_name`. Codes `not_crew`, `started`, `not_open`, `booking_mismatch`, `last_shift` |
+| `unassign_crew_slot` | iemand eraf; de laatste shift van een klus is de klus annuleren (`last_shift`) |
+| `decline_crew_slots` | Niet te leveren, ook De rest. Het bedrijf krijgt `crew_request_unfilled` |
+| `decline_crew_request` | de aanvraag afwijzen, alleen als er niemand op staat (`not_empty`). Het bedrijf krijgt `crew_request_declined` |
+| `respond_to_crew_shift_change` | akkoord op nieuwe tijden: iemand in dienst krijgt `shift_changed`, een zzp'er `shift_change_proposed` |
+| `answer_crew_job_shifts` | de zzp'er neemt shifts of niet. Bij een nee krijgt de leverancier `shift_times_declined` |
+
+**De koppeling met 0068.** `assignment_profile` geeft bij crew de persoon op de plek, zodat Mijn shifts, afmelden en de botsingen ook voor crew werken. `crew_assignment_changed` zet de plek op Wijziging bij de leverancier en meldt de leverancier een keer per shift (`crew_request_shift_changed`). `crew_assignment_removed` werkt bij een verwijderde shift als intrekken. `crew_assignment_signed_off` meldt de leverancier wie (`shift_signed_off`) en het bedrijf zonder naam (`shift_signed_off_crew`).
+
+#### Lezen
+
+| Functie | Wie | Wat |
+|---|---|---|
+| `crew_agreement_price(relatie, rol, dag)` | eigenaar en planner van het bedrijf | de prijs voor een plek in Team. Een projectleider krijgt niets |
+| `supplier_overview(org)` | eigenaar en planner | de relaties op beide tabbladen, met het woord van de afspraak |
+| `crew_agreement_detail` | eigenaar en planner van beide kanten | de afspraak met rollen, toeslagen en het spoor van voorstellen |
+| `crew_request_names(project)` | wie het project beheert | per plek alleen naam en of een certificaat ontbreekt; geen prijs, geen soort |
+| `crew_requests_for_supplier(org)` | de leverancier | Aanvragen, zonder prijs |
+| `crew_request_detail`, `view_crew_request` | de leverancier | een aanvraag; openen zet hem op Bekeken |
+| `crew_candidates(aanvraag, plekken)` | de leverancier | per crewlid de rollen, de certificaten als hij deelt (anders Niet gedeeld) en per shift of hij kan |
+| `crew_list`, `crew_member_detail` | de leverancier | Mijn crew en een crewlid, alleen waar hij bij deze leverancier stond |
+| `crew_availability(org, van, tot)` | de leverancier | per crewlid per dag ingezet (alleen bij deze leverancier), bezet, kan of onbekend. Nooit een reden of uren. Hooguit 63 dagen |
+| `crew_job_shifts(klus)` | de zzp'er en de leverancier | per shift van de klus zijn antwoord |
+
+#### Beveiliging
+
+- Alle negen tabellen hebben beveiliging per rij. De browser schrijft er niet in; alles gaat via de functies, die een `p_actor` krijgen en alleen door de service role worden aangeroepen.
+- **Relatie, afspraak, prijzen en voorstellen** lezen eigenaar en planner van beide kanten (`manages_supplier_connection`). Nooit de afspraken van een leverancier met een ander bedrijf.
+- **Een aanvraag** lezen eigenaar en planner van beide kanten. **De plekken**, met wie erop staat, alleen de leverancier (`supplies_crew_request`). Het bedrijf leest ze via `crew_request_names`.
+- **De crew, de rollen en de koppelingen** leest alleen de leverancier.
+- **Een prijs** staat nooit in een melding en bereikt alleen eigenaar en planner.
+
+### 15.11 Wat Planning aan de rest knoopt
+
+Migratie `0072_planning_links`.
+
+- **Drie groepen voor de meldingen erbij** (H5 10, G3 10): Planning (`planning`), Berichten (`messages`) en Crew leveren (`crew`). `notification_group(kind)` geeft Planning of Berichten. Een leverancier krijgt dezelfde soorten als het bedrijf dat inhuurt, maar in zijn eigen groep. Daarom rekent `notification_group_of(n)` de groep uit de melding zelf: is hij voor de kant van de leverancier (de relatie, de afspraak, de aanvraag, of de klus van een zzp'er die de leverancier voor een aanvraag inhuurde), dan is het Crew leveren. De edge functions van P.6 vragen die groep voordat ze mailen (`mail_wanted`).
+- **Meldingsvoorkeuren** kennen de drie groepen. Crew leveren staat er alleen bij iemand van een bedrijf dat crew levert (H4).
+- **Wat G3 toont.** `notification_item` laat de soorten van voor Planning over aan de functie uit 0064 (nu `notification_item_before_planning`) en bouwt die van Planning zelf (`notification_item_planning`): de dag en de tijden van de shift, de naam van het project, wie de shift gaf, de ander, het aantal bij een afmelding, en waar de regel heen gaat (de klus, Team, de agenda, Berichten, Mijn opdrachtgevers of de aanvraag). Zo'n melding is alleen van wie hij is, en wat hij zegt mocht hij weten toen hij kwam. Daarom blijft hij te lezen zolang zijn onderwerp bestaat, ook nadat de shift verviel of de relatie afliep. Een afmelding van crew noemt bij het bedrijf geen naam.
+- **Een crew-leverancier in de chat.** `crew_project_readers` geeft eigenaar en planners van een leverancier die namen gaf voor het project, zolang er een naam staat. Hij leest de chat als zijn eigen bedrijf, en vindt hem bij Berichten van dat bedrijf. Zijn crew leest niet mee (J4 6).
+- **Een account verwijderen** (H7) neemt de planning van die persoon mee: zijn agenda's met hun adressen en tijden, tot waar hij las, de notities van een bedrijf over hem, zijn uurtarief en zijn rollen, en hij deelt geen terugblik meer. Een trigger op `profiles.deleted_at` doet het bij elke nachtelijke ronde. Wat blijft, zoals bij de berichten van een klus: de berichten die hij stuurde en de terugblik van een klus.
+- **Signalen** (12.3): een wijziging in de shifts of in wie erop staat, geeft een leeg signaal `planning` op het kanaal van het bedrijf; een crewaanvraag die verandert, een signaal `crew` op het kanaal van beide bedrijven. Een keer per bedrijf per transactie.
+- **De keten van een leverancier.** De klus die een leverancier met een zzp'er maakt voor een aanvraag, staat op het project van het bedrijf. De functies van het bedrijf die naar alle klussen of rollen van een project kijken (`project_overview` en `project_detail`, `project_abroad`, `add_project_document_as`, `inquiry_draft_context`, `update_project`, `hire_candidates`) laten die klus en de rol van de leverancier weg. Het bedrijf ziet per plek alleen de naam en of een certificaat ontbreekt.
+- **Een eigen plek** leest iemand via `is_my_assignment`: niet bij een klus die nog een concept is. `assignment_profile` is niet voor de browser.
+- **De vraag van de terugblik** (`queue_review_asks`) zit nog niet in `run_reminders`: `send-reminders` heeft er tot P.6 geen mail voor.
 
 ## Openstaand voordat de eerste migratie draait
 

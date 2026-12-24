@@ -1659,3 +1659,28 @@ Pascal gaf akkoord op twee woorden die anders zijn dan de paginadocumenten van P
 | Een sleutel voor hetzelfde | de link naar de chat is overal `chat.open`, die naar Berichten `messages.all`, een botsing `status.slot.clash.*` |
 | Een aantal bij een rol | staat als 4 × stagehand: van een rolnaam die het bedrijf zelf kiest, maakt de app geen meervoud. J11 zegt het nu ook zo |
 | De rechten van Planning in H3 | de rijen van E00 1 met Planning staan in TEKSTEN-APP-MPB 13 |
+
+### 3.91 De tabellen en functies van Planning (P.4, 24-12)
+
+| Onderwerp | Besluit |
+|---|---|
+| Waar het staat | migraties `0068` tot en met `0072`, met hun controles N302 tot en met N512 in `supabase/tests/test.sql` en de tegenproef in `mutation.sql`. DATABASE 15 beschrijft het. `docs/sql` blijft een archief (3.13); de rij van P.4 in het BOUWPLAN zegt het nu ook zo |
+| De dagen van een project | geen eigen tabel: de dagen zijn de periode van het project. Een kortere periode neemt de lege shifts erbuiten mee, en kan niet als er iemand op staat (`shifts_outside_period`) |
+| Een shift die vervalt | blijft bewaard met `removed_at`. Zo toont de klus van de zzp'er hem als Vervallen en noemt de melding de dag en de tijden (F4 10, G3). Een medewerker gaat er gewoon af |
+| Het woord van een plek | wordt uitgerekend (`assignment_state`), niet bewaard. Een concept, een afgewezen of geannuleerde klus en een shift waar iemand nee op zei, houden geen plek vast. Zo komt een plek vrij zonder tweede schrijfactie |
+| De laatste shift van een klus | leegmaken of weghalen is de klus annuleren (E4.1). De functie zegt `last_shift` en doet het niet zelf: de edge function vraagt het de planner en annuleert met `cancel-booking` |
+| Eigen personeel | iedereen die actief lid is van het bedrijf, behalve crew. Een uurtarief in een eigen tabel die alleen de eigenaar leest, niet als kolom op `org_members` |
+| Wie schrijft | elke schrijfactie is een functie met `p_actor`, alleen voor de service role, en geeft de ids van de meldingen terug; de edge functions van P.6 mailen ze. Rechtstreeks uit de browser alleen wat geen stand heeft: de rollen en het tarief van een medewerker, de notitie bij een relatie, `profiles.show_reviews`, en gelezen of stil bij een gesprek |
+| De chat na opzeggen | blijft te lezen en te schrijven (J4 5, 3.89). Alleen een gearchiveerd project zet hem dicht. Een zzp'er leest mee vanaf een geaccepteerde shift, niet al bij een uitnodiging |
+| Een gesprek met een zzp'er | hoort bij het bedrijf, de onderneming van de zzp'er en de persoon, niet bij een rij van `connections`. Begint de relatie opnieuw, dan is het hetzelfde gesprek |
+| Dezelfde afspraak per project | in een antwoord op een uitvraag geldt alleen voor een uitvraag met shifts (D4). Een uitvraag van voor Planning, per periode, houdt per regel zijn eigen voorwaarden, zoals in 2.14 |
+| De termijn van een terugblik | 14 dagen, de instelling `review_term_days` als hij er is. Er is nog geen rij voor in `app_settings` |
+| Het adres van een eigen agenda | versleutelt de edge function `save-calendar-source` met een eigen geheim, voordat het in de database komt. Het staat in een tabel die vanuit de browser niemand leest, ook de persoon zelf niet. Kordis bewaart van een agenda alleen wanneer iemand bezet is, en hooguit 20 agenda's per persoon |
+| Crew van een leverancier | het eerste voorstel voor een afspraak komt altijd van het bedrijf, en twee bevestigde afspraken gelden nooit op dezelfde dag. De prijs van een plek is die van de afspraak op de dag van de shift, toen de aanvraag ging. Een zzp'er die de leverancier inhuurt, krijgt een eigen klus onder de aanvraag; die komt nooit in Team van het bedrijf, en hij beantwoordt zijn shifts met `answer_crew_job_shifts` |
+| De groep van een melding | rekent `notification_group_of` uit de melding zelf: dezelfde soort is voor het bedrijf Planning en voor de leverancier Crew leveren. Crew leveren staat alleen bij de voorkeuren van iemand van een bedrijf dat crew levert |
+| Een melding van Planning lezen | blijft kunnen zolang zijn onderwerp bestaat: wat hij zegt, mocht de persoon weten toen hij kwam (de dag, de tijden en de naam van het project van zijn eigen shift). Een afmelding van crew noemt bij het bedrijf geen naam |
+| Een account verwijderen | neemt de agenda's, het gelezen tot, de notities over hem, het tarief en de rollen mee, en zet zijn terugblik op niet delen. Een trigger op `profiles.deleted_at` doet het, ook bij de volgende nachten. De berichten die hij stuurde en de terugblik van een klus blijven, zoals de berichten bij een klus |
+| Signalen | een wijziging in de planning geeft `planning` op het kanaal van het bedrijf, een crewaanvraag `crew` op dat van beide bedrijven. De chat gebruikt de wijzigingen van `conversation_messages` via Realtime, zoals de tab Mensen die van `bookings` (3.87) |
+| De keten van een leverancier | de klus van een leverancier met zijn zzp'er staat op het project van het bedrijf, en de functies van het bedrijf laten hem weg: het project, buitenland, documenten voor iedereen, de uitvraag, een kortere periode en de kandidaten (0072, N513). Gevonden in de review van P.4 |
+| Een concept | laat de zzp'er zijn shifts nog niet zien; pas als de klus verstuurd is (N515) |
+| Wat er in P.6 nog bij moet | de edge functions met hun mails, de vraag van de terugblik in `run_reminders` (er is nog geen mail voor), de herinnering een maand voor een afspraak met een leverancier afloopt, en een lijst voor J9. De edge functions `invite-member` en `accept-org-invite` geven de rollen van een crewlid mee aan `create_org_invite` |

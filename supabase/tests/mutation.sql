@@ -305,3 +305,59 @@ begin
   return jsonb_build_object('code', 'ok', 'documentId', doc_id, 'requestId', worker_request,
                             'workerEmail', worker_email, 'workerName', worker_name);
 end $$;
+-- P.4 (0068): iedereen mag plannen, het uurtarief is voor iedereen te lezen, een concept houdt een plek vast
+create or replace function can_plan_as(p_actor uuid, p_project uuid) returns boolean language sql stable as $$ select true $$;
+drop policy member_rates_owner on member_rates;
+create policy member_rates_owner on member_rates for all using (true) with check (true);
+create or replace function slot_holds(p_state text) returns boolean language sql immutable as $$ select true $$;
+
+-- P.4 (0069): een uitgenodigde zzp'er leest de chat al, iedereen leest elk bericht, een gesprek gaat nooit dicht
+create or replace function project_chat_reader_groups(p_project uuid)
+returns table (profile_id uuid, reader_group text) language sql stable security definer set search_path = public as $$
+  select distinct on (x.profile_id) x.profile_id, x.reader_group
+    from (select r as profile_id, 'org' as reader_group, 1 as rank from planning_recipients(p_project) r
+          union all
+          select assignment_profile(a), case a.kind when 'employee' then 'employees' else 'workers' end, 2
+            from shift_assignments a join shifts s on s.id = a.shift_id
+           where s.project_id = p_project and assignment_state(a) is not null) x
+   where x.profile_id is not null order by x.profile_id, x.rank
+$$;
+drop policy conversation_messages_select on conversation_messages;
+create policy conversation_messages_select on conversation_messages for select using (true);
+create or replace function conversation_closed(c conversations) returns text language sql stable as $$ select null::text $$;
+
+-- P.4 (0070): de ander leest een terugblik meteen, het adres van een agenda is te lezen, een projectleider leest en schrijft notities
+create or replace function can_read_review(p_booking uuid, p_side text) returns boolean language sql stable security definer set search_path = public as $$
+  select review_reader_side(p_booking) is not null $$;
+grant select on calendar_source_addresses to authenticated;
+create policy calendar_source_addresses_open on calendar_source_addresses for select using (true);
+drop policy connection_notes_all on connection_notes;
+create policy connection_notes_all on connection_notes for all
+  using (has_org_role(org_id, array['owner', 'planner', 'project_lead']::org_role[]))
+  with check (has_org_role(org_id, array['owner', 'planner', 'project_lead']::org_role[]) and connection_hiring_org(connection_id) = org_id);
+
+-- Tegenproef 0071: drie beschermingen eruit. Elk moet een eigen controle laten vallen.
+-- 1. Een projectleider ziet de prijs in Team (N449).
+do $$
+declare src text;
+begin
+  select pg_get_functiondef('crew_agreement_price(uuid, uuid, date)'::regprocedure) into src;
+  execute replace(src, 'or not has_org_role(sc.hiring_org_id, array[''owner'', ''planner'']::org_role[])', '');
+end $$;
+-- 2. Het bedrijf leest de plekken van de leverancier, met wie erop staat (N462, N497).
+drop policy crew_request_slots_select on crew_request_slots;
+create policy crew_request_slots_select on crew_request_slots for select using (true);
+-- 3. Een projectleider vraagt crew aan (N460).
+do $$
+declare src text;
+begin
+  select pg_get_functiondef('request_crew(uuid, uuid, jsonb, text)'::regprocedure) into src;
+  execute replace(src, 'or not is_org_manager_as(p_actor, sc.hiring_org_id)', '');
+end $$;
+
+-- P.4 (0072): een leverancier hoort alles in Planning, en leest de chat niet mee
+create or replace function notification_group_of(n notifications) returns text language sql stable as $$ select notification_group(n.kind) $$;
+create or replace function crew_project_readers(p_project uuid) returns setof uuid language sql stable as $$ select null::uuid where false $$;
+-- P.4 (review): een concept laat de zzp'er zijn shift al zien
+create or replace function is_my_assignment(a shift_assignments) returns boolean language sql stable security definer set search_path = public as $$
+  select auth.uid() is not null and assignment_profile(a) = auth.uid() $$;
