@@ -63,15 +63,14 @@ Bij een tab staat een getal als er iets op hem wacht.
 
 Planning hoort bij de kern (MASTERPLAN besluit 33). De planner doet alles vanuit het project, in een makkelijke flow van het aanmaken tot het uitnodigen van eigen mensen, zzp'ers en crew (BOUWPLAN MP).
 
-**De stappenbalk.** Onder de kop staan de drie stappen van het werk: 1 Rollen, 2 Dagen, 3 Team. Bij elke stap staat of hij klaar is, in woorden: 3 rollen, 4 dagen met 9 shifts, 38 van de 42 plekken bezet. De balk staat er tot de planning is bevestigd. Daarna is hij een regel: Planning bevestigd op 12-03, met een link naar Team.
+**De stappenbalk.** Onder de kop staan de twee stappen van het werk: 1 Project, 2 Inhuur. Bij elke stap staat of hij klaar is, in woorden: 3 rollen, 4 dagen met 9 shifts; 38 van de 42 plekken bezet. De balk staat er tot de planning is bevestigd. Daarna is hij een regel: Planning bevestigd op 12-03, met een link naar Inhuur. Besloten op 24-12 (ARCHITECTUUR 3.98): eerst waren dit drie stappen, Rollen, Dagen en Team.
 
 **De tabs, in deze volgorde:**
 
 | Tab | Wat erin staat | Document |
 |---|---|---|
-| Rollen | zoals nu | E4.6 |
-| Dagen | de dagen, de shifts en hoeveel mensen per rol | J1 |
-| Team | mensen op de shifts zetten: eigen mensen, netwerk, uitvraag, crew. Antwoorden, tegenvoorstellen, afmeldingen, overzicht en bevestigen | J2 |
+| Project | alles wat het project nodig heeft voor er iemand komt: bovenaan de rollen (E4.6), daaronder Dagen en shifts (J1). `/projecten/:id/dagen` opent deze tab bij Dagen en shifts | E4.6, J1 |
+| Inhuur | mensen op de shifts zetten: eigen mensen, netwerk, uitvraag, crew. Vervanging bij een afmelding. Antwoorden, tegenvoorstellen, overzicht en bevestigen | J2 |
 | Mensen | per persoon de stand en het dossier, zoals nu | E4.1 |
 | Chat | de chat van het project | J4 |
 | Documenten | zoals nu | E4.2 |
@@ -80,13 +79,14 @@ Planning hoort bij de kern (MASTERPLAN besluit 33). De planner doet alles vanuit
 
 **De kop.**
 
-- **De telling** wordt: 38 van de 42 plekken bezet, 2 gevraagd, 2 open, en 12 van de 14 dossiers compleet. De plekken tellen zoals in Team (J2 3). Beide in woorden, nooit een kleur.
-- **De primaire actie** is de volgende stap die nog niet klaar is: Rollen toevoegen, Dagen invullen, of Iemand inplannen (naar Team). Persoon inhuren zonder shifts blijft bereikbaar in het menu, voor een klus zonder planning.
+- **De telling** wordt: 38 van de 42 plekken bezet, 2 gevraagd, 2 open, en 12 van de 14 dossiers compleet. De plekken tellen zoals in Inhuur (J2 3). Beide in woorden, nooit een kleur.
+- **De projectleider op locatie**, als die is ingevuld: Op locatie: naam, telefoon, e-mail (E3).
+- **De primaire actie** is de volgende stap die nog niet klaar is, als je niet al op die tab bent: Rollen toevoegen, Dagen invullen, of Iemand inplannen (naar Inhuur). Persoon inhuren zonder shifts blijft bereikbaar in het menu, voor een klus zonder planning.
 - **In het menu** komt Dupliceren erbij (E3, PL-12).
 
-**De standen.** Een nieuw project opent op Rollen, zoals nu. Een project met rollen en dagen opent op Team. Een project met een bevestigde planning opent op Mensen.
+**De standen.** Een nieuw project opent op Project, zoals nu. Een project met rollen en dagen opent op Inhuur. Een project met een bevestigde planning opent op Mensen.
 
-**Wat niet verandert.** Elke tab heeft een eigen adres. Bij een tab staat een getal als er iets op hem wacht: bij Team de antwoorden, voorstellen en afmeldingen.
+**Wat niet verandert.** Elke tab heeft een eigen adres. Bij een tab staat een getal als er iets op hem wacht: bij Inhuur de antwoorden, voorstellen en afmeldingen.
 
 ## Klaar wanneer
 

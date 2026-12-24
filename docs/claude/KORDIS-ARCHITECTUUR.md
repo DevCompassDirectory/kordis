@@ -1747,3 +1747,17 @@ Pascal gaf akkoord op twee woorden die anders zijn dan de paginadocumenten van P
 | Overzicht | de vragen van een rol hebben drie standen: overzicht, een vraag per scherm, en dichtgeklapt. Zijn er voorstellen van een eerdere rol, dan opent de rol met het overzicht: elke vraag met zijn antwoord en Wijzigen, een voorstel met het label Voorstel |
 | Alles klopt voor dit project | bevestigt alle voorstellen in een keer, met `answer_role_question` per voorstel achter elkaar. Er komt geen nieuwe functie in de database: het is hetzelfde als elk voorstel apart bevestigen. Gaat er een mis, dan blijft wat gelukt is staan en kan opnieuw proberen de rest doen |
 | Nieuwe rol | zonder voorstellen begint de rol bij de eerste open vraag, een per scherm, met Naar het overzicht |
+
+### 3.98 De tab Project, Inhuur en de projectleider op locatie (24-12)
+
+Pascal vroeg om alles wat bij het project hoort, de rollen en de shifts, in een tab Project te zetten, het samenstellen van het team in een tab Inhuur, en een projectleider met contactgegevens. Dit verandert 3.89 en 3.94.
+
+| Onderwerp | Keuze |
+|---|---|
+| De tab Project | de rollen (E4.6) en daaronder Dagen en shifts (J1), op een pagina, met elk een kop. Het adres is `/projecten/:id/rollen`, zoals de rollen al hadden, zodat bestaande links blijven werken. `/projecten/:id/dagen` blijft bestaan en opent de tab Project bij Dagen en shifts (`#dagen`). De rol zelf (E11) en Rol toevoegen blijven eigen pagina's onder `/rollen` |
+| De tabs | Project, Mensen, Documenten, en Buitenland, Keten en Historie als ze er zijn. Inhuur en Chat komen met hun stappen (P.9, J4) |
+| De stappenbalk | twee stappen: 1 Project, met de rollen, de dagen en de shifts in woorden, en 2 Inhuur. Inhuur is tot P.9 tekst zonder link. De primaire actie staat er alleen als je niet al op de tab van die stap bent |
+| Inhuur | de tab die tot nu toe Team heette (J2): eigen mensen, netwerk, uitvraag en crew, en vervanging bij een afmelding (J7). Waar de documenten de tab Team noemen, is het Inhuur. In de teksten is Team als naam van de tab Inhuur geworden; Team en rollen (H3) blijft. De route `/projecten/:id/team` en de naamruimte `team` blijven |
+| De projectleider op locatie | naam, telefoon en e-mail per project, vrije tekst: een collega of iemand buiten Kordis. Los van de projectleiders in Kordis, die bepalen wie het project mag beheren. Iedereen die het project mag wijzigen vult het in (E3, E5) |
+| Wie het ziet | de kop van het project, voor wie het project beheert. De persoon op een klus pas als hij de klus heeft geaccepteerd, op F4 en D2, met het nummer en het adres om op te tikken. Een uitnodiging geeft geen telefoonnummer weg. Dit vult het besluit van 19-12 in F4 aan |
+| Controle | een nummer van 6 tot 20 tekens met cijfers, spaties, haakjes, streepjes en een plus vooraan; een e-mailadres met een @ en een punt. De database en het formulier controleren hetzelfde |

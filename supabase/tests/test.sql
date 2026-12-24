@@ -6439,6 +6439,35 @@ select test.ok('N520 de browser kan niet lezen wat een mail van Planning zegt',
   test.throws($$select * from planning_mail_rows(array[gen_random_uuid()])$$));
 reset role;
 
+-- 0074: de projectleider op locatie, per project.
+set role authenticated;
+select test.as('P');
+select test.keep('n521', to_jsonb((select outcome from update_project(test.id('prP4'), 'Planning', current_date + 30, current_date + 32,
+  p_contact => '{"name":"Mila de Groot","phone":"+31 6 1234 5678","email":"Mila@Podium.nl"}'))));
+select test.ok('N521 de planner zet de projectleider op locatie, met telefoon en e-mail',
+  test.got('n521') #>> '{}' = 'ok'
+  and (select contact from project_detail(test.id('prP4'))) = '{"name":"Mila de Groot","phone":"+31 6 1234 5678","email":"mila@podium.nl"}');
+select test.keep('n522', jsonb_build_array(
+  (select outcome from update_project(test.id('prP4'), 'Planning', current_date + 30, current_date + 32, p_contact => '{"email":"geen adres"}')),
+  (select outcome from update_project(test.id('prP4'), 'Planning', current_date + 30, current_date + 32, p_contact => '{"phone":"bel me"}'))));
+select test.ok('N522 een e-mailadres of nummer dat niet klopt geeft invalid, en het contact blijft',
+  test.got('n522') = '["invalid","invalid"]' and (select contact ->> 'name' from project_detail(test.id('prP4'))) = 'Mila de Groot');
+select test.keep('n523', to_jsonb((select outcome from update_project(test.id('prP4'), 'Planning', current_date + 30, current_date + 32))));
+select test.ok('N523 zonder contact blijft het contact zoals het is',
+  test.got('n523') #>> '{}' = 'ok' and (select contact ->> 'phone' from project_detail(test.id('prP4'))) = '+31 6 1234 5678');
+reset role;
+select test.ok('N524 de zzp''er ziet het contact pas als hij de klus heeft geaccepteerd',
+  (select job_view(b, null) -> 'contact' from bookings b where b.id = test.id('bDraft')) = 'null'::jsonb
+  and (select job_view(jsonb_populate_record(b, '{"state":"accepted"}'), null) -> 'contact' ->> 'phone'
+         from bookings b where b.id = test.id('bDraft')) = '+31 6 1234 5678');
+set role authenticated;
+select test.as('P');
+select test.keep('n525', to_jsonb((select outcome from update_project(test.id('prP4'), 'Planning', current_date + 30, current_date + 32,
+  p_contact => '{"name":"","phone":"","email":""}'))));
+select test.ok('N525 lege velden halen het contact weg',
+  test.got('n525') #>> '{}' = 'ok' and (select contact from project_detail(test.id('prP4'))) is null);
+reset role;
+
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

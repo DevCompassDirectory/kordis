@@ -1,4 +1,6 @@
-# J1 Projectdetail, tab Dagen
+# J1 Projectdetail, tab Project: Dagen en shifts
+
+Sinds 24-12 (ARCHITECTUUR 3.98) staan de dagen in de tab Project, onder de rollen (E4.6), met de kop Dagen en shifts. Er is geen eigen tab Dagen meer. De route hieronder opent de tab Project bij Dagen en shifts.
 
 | | |
 |---|---|

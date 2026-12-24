@@ -1137,6 +1137,8 @@ Een tegenvoorstel op de prijs of de voorwaarden hoort wel bij de kern en staat i
 
 **Sinds stap 2.2 (migratie 0038, ARCHITECTUUR 3.62)** loopt alles rond een project via functies. `project_overview` en `project_detail` geven de projecten die je mag beheren, met de namen van de leiders en per klus de gegevens voor de stand uit `booking_step_inputs`. `project_lead_candidates` geeft eigenaar en planner wie projectleider kan worden. `create_project` neemt ook de leiders mee. `update_project` weigert een periode waar een klus buiten valt, met de namen, en een gearchiveerd project; hij schrijft een melding `project_changed` voor wie op het project staat. `set_project_archived` wacht op lopende klussen. Rechtstreeks wijzigen van `projects` en `project_leads` kan niet meer, en `projects` staat in het logboek.
 
+**De projectleider op locatie (migratie 0074, ARCHITECTUUR 3.98).** `projects` heeft `contact_name`, `contact_phone` en `contact_email`, vrije tekst met een controle op het nummer en het adres. `create_project` neemt ze mee als `contact` (jsonb met name, phone en email), `update_project` als `p_contact`: leeg laat het contact zoals het is, een object zet alle drie. `project_detail` geeft ze als `contact`. `job_view` geeft ze als `contact` aan de persoon op een klus, alleen als de klus `accepted` is; de tekst van 0044 staat nu in `job_view_base`. Databasetests N521 tot en met N525.
+
 Wat "eigen projecten" in de rechtenmatrix van PAGES hoofdstuk 9 betekent, staat in een koppeltabel tussen project en persoon. Daarmee is het afdwingbaar in RLS (10.1) en niet alleen in de interface.
 
 ```sql

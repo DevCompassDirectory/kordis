@@ -28,6 +28,7 @@ Van het Startpunt of het overzicht. Na het opslaan naar het project op de tab Ro
 | Eigen referentie | nee | het projectnummer van het bedrijf zelf |
 | Eindklant | nee | alleen ter informatie |
 | Projectleider | nee | alleen zichtbaar voor eigenaar en planner. Een of meer collega's |
+| Projectleider op locatie | nee | naam, telefoon en e-mail, vrij in te vullen: een collega of iemand buiten Kordis. Voor iedereen die het project mag wijzigen. De mensen op het project zien het pas als ze de klus hebben geaccepteerd (ARCHITECTUUR 3.98) |
 
 De knop Project aanmaken, en Annuleren.
 

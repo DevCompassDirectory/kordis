@@ -212,6 +212,19 @@ describe("F4 Klusdetail", () => {
     expect(await screen.findByText(/vaste afspraak Podium Bouw, getekend op 24-12-2026/)).toBeTruthy();
   });
 
+  it("de projectleider op locatie staat er pas als hij heeft geaccepteerd, met een nummer om te bellen", async () => {
+    const contact = { name: "Mila de Groot", phone: "06 1234 5678", email: "mila@podium.nl" };
+    open("/klussen/b1", { rpc: { job_detail: job({ intakeValid: true, step: sent, messages: [], state: "accepted", contact }) } });
+    const onSite = await waitFor(() => {
+      const found = document.querySelector("[data-job-onsite]");
+      if (!found) throw new Error("not yet");
+      return found as HTMLElement;
+    });
+    expect(within(onSite).getByText("Op locatie: Mila de Groot")).toBeTruthy();
+    expect(within(onSite).getByRole("link", { name: "06 1234 5678" }).getAttribute("href")).toBe("tel:0612345678");
+    expect(within(onSite).getByRole("link", { name: "mila@podium.nl" }).getAttribute("href")).toBe("mailto:mila@podium.nl");
+  });
+
   it("wacht op zijn antwoord: accepteren met de sessie", async () => {
     const calls = functions(() => ({ ok: true, data: { bookingId: "b1" } }));
     const { user } = open("/klussen/b1", { rpc: { job_detail: job({ intakeValid: false, step: sent, messages: [] }) } });

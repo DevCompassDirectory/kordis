@@ -35,27 +35,27 @@ Tussen accolades staat wat de app invult: `{name}`, `{date}`, `{start}`, `{end}`
 | Sleutel | Tekst |
 |---|---|
 | `project.steps.label` | Stappen van dit project |
-| `project.steps.roles` | Rollen |
-| `project.steps.days` | Dagen |
-| `project.steps.team` | Team |
+| `project.steps.project` | Project |
+| `project.steps.team` | Inhuur |
 | `project.steps.roles.done_one` | {count} rol |
 | `project.steps.roles.done_other` | {count} rollen |
 | `project.steps.roles.empty` | Nog geen rollen |
-| `project.steps.days.done` | {days} met {shifts} |
-| `project.steps.days.empty` | Nog geen shifts |
+| `project.steps.project.done` | {roles}, {days} met {shifts} |
+| `project.steps.project.noShifts` | {roles}, nog geen shifts |
 | `project.steps.team.done` | {filled} van de {total} plekken bezet |
 | `project.steps.team.empty` | Nog niemand ingepland |
-| `project.steps.next.days` | Volgende: dagen |
-| `project.steps.next.team` | Volgende: team |
+| `project.steps.next.team` | Volgende: inhuur |
 | `project.steps.confirmed` | Planning bevestigd op {date} |
-| `project.steps.confirmed.link` | Naar Team |
+| `project.steps.confirmed.link` | Naar Inhuur |
 
 ### Het project (E4)
 
 | Sleutel | Tekst |
 |---|---|
-| `project.tab.days` | Dagen |
-| `project.tab.team` | Team |
+| `project.tab.project` | Project |
+| `project.tab.team` | Inhuur |
+| `project.section.roles` | Rollen |
+| `project.section.days` | Dagen en shifts |
 | `project.tab.chat` | Chat |
 | `project.action.roles` | Rollen toevoegen |
 | `project.action.days` | Dagen invullen |
@@ -150,13 +150,12 @@ Voor de zzp'er (D2, F4), de medewerker en het crewlid (G1). De woorden volgen F4
 | `days.day.filled` | {filled} van de {total} |
 | `days.next` | Volgende: team |
 | `days.empty` | Alle dagen van het project staan er al. Zet de shifts van een dag erin en kopieer de dag daarna naar de andere. |
-| `days.noRoles` | Er zijn nog geen rollen. Maak er hier een met alleen een naam, of ga naar Rollen. |
-| `days.noRoles.link` | Naar Rollen |
+| `days.noRoles` | Er zijn nog geen rollen. Voeg ze hierboven toe, of maak er een in de shift met alleen een naam. |
 | `days.archived` | Dit project staat in het archief. Je kunt de dagen lezen, niet aanpassen. |
 | `days.closed` | Je kunt de dagen lezen. Aanpassen kan weer als je abonnement loopt. |
 | `days.closed.link` | Naar Modules en abonnement |
 
-`days.count` en `project.steps.days.done` zijn opgebouwd uit `days.count.days_*`, `shift.count_*` en `days.count.slots_*`, zodat er nooit 1 dagen staat.
+`days.count` en `project.steps.project.done` zijn opgebouwd uit `days.count.days_*`, `shift.count_*` en `days.count.slots_*`, zodat er nooit 1 dagen staat.
 
 ### Een shift
 
@@ -209,8 +208,8 @@ Voor de zzp'er (D2, F4), de medewerker en het crewlid (G1). De woorden volgen F4
 | `days.change.crew` | Bij crew van een leverancier kijkt de leverancier eerst of zijn mensen kunnen. |
 | `days.change.confirm` | Tijden aanpassen |
 | `days.change.done` | De tijden zijn aangepast. Wie op deze shift staat, hoort het van ons. |
-| `days.over` | Er staan meer mensen op deze shift dan je nodig hebt. In Team kies je wie blijft. |
-| `days.over.link` | Naar Team |
+| `days.over` | Er staan meer mensen op deze shift dan je nodig hebt. In Inhuur kies je wie blijft. |
+| `days.over.link` | Naar Inhuur |
 | `days.remove` | Shift weghalen |
 | `days.remove.title` | {shift} weghalen |
 | `days.remove.body` | De shift verdwijnt van deze dag. |
@@ -220,7 +219,7 @@ Voor de zzp'er (D2, F4), de medewerker en het crewlid (G1). De woorden volgen F4
 | `days.outside.title` | Deze dag valt buiten het project |
 | `days.outside.body` | Het project loopt van {from} tot en met {to}. Wil je de periode groter maken? |
 | `days.outside.confirm` | Periode aanpassen |
-| `days.confirmedChange` | De planning is al bevestigd. Wat je nu verandert, staat in Team als gewijzigd sinds het bevestigen. |
+| `days.confirmedChange` | De planning is al bevestigd. Wat je nu verandert, staat in Inhuur als gewijzigd sinds het bevestigen. |
 
 ## 3. Team (J2, `team`)
 
@@ -228,7 +227,7 @@ Voor de zzp'er (D2, F4), de medewerker en het crewlid (G1). De woorden volgen F4
 
 | Sleutel | Tekst |
 |---|---|
-| `team.title` | Team |
+| `team.title` | Inhuur |
 | `team.count` | {filled} van de {total} plekken bezet, {asked} gevraagd, {open} open |
 | `team.confirmed` | Planning bevestigd op {date} |
 | `team.confirmed.changed` | Sinds het bevestigen is er iets veranderd. |
@@ -435,7 +434,7 @@ Naamruimte `planBoard`. In een cel staan het project, `shift.line` en `shift.rol
 | Sleutel | Tekst |
 |---|---|
 | `planBoard.title` | Planbord |
-| `planBoard.lead` | Wie waar staat in een week, over al je projecten. Inplannen, verschuiven en leegmaken doe je in Team van het project. |
+| `planBoard.lead` | Wie waar staat in een week, over al je projecten. Inplannen, verschuiven en leegmaken doe je in Inhuur van het project. |
 | `planBoard.week.label` | Week kiezen |
 | `planBoard.week.title` | Week {number} |
 | `planBoard.week.previous` | Vorige week |
@@ -472,7 +471,7 @@ Naamruimte `planBoard`. In een cel staan het project, `shift.line` en `shift.rol
 | `planBoard.open.clash` | Botsing bij {name}, {role} |
 | `planBoard.open.over_one` | {count} persoon te veel bij {role} |
 | `planBoard.open.over_other` | {count} mensen te veel bij {role} |
-| `planBoard.open.toTeam` | Naar Team |
+| `planBoard.open.toTeam` | Naar Inhuur |
 | `planBoard.open.showAll` | Alle {count} tonen |
 
 ### Zoeken en filteren
@@ -526,7 +525,7 @@ Als beide plekken bij het eigen bedrijf staan, kiest de planner welke hij opent 
 |---|---|
 | `planBoard.clash.title` | Welk project open je? |
 | `planBoard.clash.body` | {name} staat op deze tijd op twee projecten van jullie. Kies waar je verder gaat. |
-| `planBoard.clash.option` | Naar Team van {project}, {shift} |
+| `planBoard.clash.option` | Naar Inhuur van {project}, {shift} |
 
 ### Standen
 
@@ -547,7 +546,7 @@ Naamruimte `staff`. De tab hoort bij Netwerk; de tabs zelf staan in hoofdstuk 9.
 | Sleutel | Tekst |
 |---|---|
 | `staff.title` | Eigen personeel |
-| `staff.lead` | De mensen die bij je in dienst zijn. In Team zet je ze direct op een shift, zonder uitnodiging en zonder dossier. |
+| `staff.lead` | De mensen die bij je in dienst zijn. In Inhuur zet je ze direct op een shift, zonder uitnodiging en zonder dossier. |
 | `staff.invite` | Medewerker uitnodigen |
 | `staff.invite.note` | Een zzp'er nodig je niet hier uit, maar in je netwerk. Met hem maak je een klus en een dossier. |
 | `staff.search` | Zoek op naam |
@@ -590,8 +589,8 @@ Naamruimte `staff`. De tab hoort bij Netwerk; de tabs zelf staan in hoofdstuk 9.
 |---|---|
 | `staff.panel.roles` | Rollen |
 | `staff.panel.roles.edit` | Rollen kiezen |
-| `staff.panel.roles.hint` | Kies uit de rollen van jullie bedrijf. Wat je kiest, geldt meteen in Team. |
-| `staff.panel.roles.none` | Nog geen rol. In Team vindt het filter Heeft de rol hem dan niet. |
+| `staff.panel.roles.hint` | Kies uit de rollen van jullie bedrijf. Wat je kiest, geldt meteen in Inhuur. |
+| `staff.panel.roles.none` | Nog geen rol. In Inhuur vindt het filter Heeft de rol hem dan niet. |
 | `staff.panel.roles.own` | Staat de rol er niet bij? Maak hem bij Onze rollen. |
 | `staff.panel.roles.own.link` | Naar Onze rollen |
 | `staff.panel.roles.saved` | De rollen van {name} zijn opgeslagen. |
@@ -601,7 +600,7 @@ Naamruimte `staff`. De tab hoort bij Netwerk; de tabs zelf staan in hoofdstuk 9.
 | `staff.panel.certificates.missing` | Voor {role} ontbreekt {certificate}. |
 | `staff.panel.shifts` | Shifts in de komende vier weken |
 | `staff.panel.shifts.none` | Geen shifts in de komende vier weken. |
-| `staff.panel.shifts.toTeam` | Naar Team van {project} |
+| `staff.panel.shifts.toTeam` | Naar Inhuur van {project} |
 | `staff.panel.message` | Bericht sturen |
 | `staff.panel.access` | Toegang intrekken doet de eigenaar, bij Team en rollen. Zijn komende shifts komen dan open. |
 | `staff.panel.access.link` | Naar Team en rollen |
@@ -615,7 +614,7 @@ Het veld is leeg tot de eigenaar het invult. Geen voorbeeld in het veld (J6 4).
 | Sleutel | Tekst |
 |---|---|
 | `staff.panel.rate` | Intern uurtarief |
-| `staff.panel.rate.note` | Alleen de eigenaar ziet dit: niet de planner, niet {name} zelf, en het staat niet in Team of op het Planbord. Kordis rekent er niet mee. |
+| `staff.panel.rate.note` | Alleen de eigenaar ziet dit: niet de planner, niet {name} zelf, en het staat niet in Inhuur of op het Planbord. Kordis rekent er niet mee. |
 | `staff.panel.rate.none` | Niet ingevuld |
 | `staff.panel.rate.current` | {amount} per uur, sinds {date} |
 | `staff.panel.rate.next` | {amount} per uur vanaf {date} |
@@ -666,7 +665,7 @@ Het materiaal staat niet in Wat gaat mee: dat komt met zijn module.
 | `project.duplicate.what.days` | De dagen en de shifts, met hoeveel mensen je per rol nodig hebt |
 | `project.duplicate.what.days.none` | {project} heeft nog geen shifts. |
 | `project.duplicate.never` | Namen, klussen en dossiers gaan nooit mee. Het nieuwe project begint met alleen open plekken. |
-| `project.duplicate.done` | Het project is aangemaakt. Je staat in Team, met alleen open plekken. |
+| `project.duplicate.done` | Het project is aangemaakt. Je staat in Inhuur, met alleen open plekken. |
 
 ### Bewerken (E5)
 
@@ -675,9 +674,9 @@ Het materiaal staat niet in Wat gaat mee: dat komt met zijn module.
 | Sleutel | Tekst |
 |---|---|
 | `project.edit.period.longer` | De nieuwe dagen staan daarna leeg in Dagen. Wat er al staat, blijft. |
-| `project.edit.shorten.shifts` | Deze periode kan niet. Op de dagen die wegvallen staan nog mensen: {list}. Haal ze eerst van die shifts, in Team. |
+| `project.edit.shorten.shifts` | Deze periode kan niet. Op de dagen die wegvallen staan nog mensen: {list}. Haal ze eerst van die shifts, in Inhuur. |
 | `project.edit.shorten.item` | {name} op {dates} |
-| `project.edit.shorten.link` | Naar Team |
+| `project.edit.shorten.link` | Naar Inhuur |
 | `project.edit.shorten.empty.title` | Dagen met shifts vallen weg |
 | `project.edit.shorten.empty.body_one` | Op de dagen die wegvallen staat {count} shift, zonder mensen. Die gaat weg met de dagen. |
 | `project.edit.shorten.empty.body_other` | Op de dagen die wegvallen staan {count} shifts, zonder mensen. Die gaan weg met de dagen. |
@@ -699,20 +698,20 @@ Naamruimte `people`. De shifts van iemand staan kort als `shift.days`, en openge
 | `people.shifts.partial` | Accepteerde {accepted} van de {total} shifts |
 | `people.role.open.shifts_one` | Nog {count} open plek |
 | `people.role.open.shifts_other` | Nog {count} open plekken |
-| `people.role.plan` | Inplannen in Team |
-| `people.staff_one` | {count} eigen medewerker staat op dit project. Een medewerker heeft geen klus en geen dossier: je ziet hem in Team. |
-| `people.staff_other` | {count} eigen medewerkers staan op dit project. Een medewerker heeft geen klus en geen dossier: je ziet ze in Team. |
-| `people.toTeam` | Naar Team |
+| `people.role.plan` | Inplannen in Inhuur |
+| `people.staff_one` | {count} eigen medewerker staat op dit project. Een medewerker heeft geen klus en geen dossier: je ziet hem in Inhuur. |
+| `people.staff_other` | {count} eigen medewerkers staan op dit project. Een medewerker heeft geen klus en geen dossier: je ziet ze in Inhuur. |
+| `people.toTeam` | Naar Inhuur |
 | `people.crew.title` | Crew van {supplier} |
 | `people.crew.note` | Je ziet de namen en of er een vereist certificaat ontbreekt. De rest regelt {supplier} met zijn mensen. |
 | `people.crew.waiting` | {supplier} heeft nog geen namen gegeven. |
-| `people.cancel.oneShift` | Een enkele shift leegmaken doe je in Team. |
+| `people.cancel.oneShift` | Een enkele shift leegmaken doe je in Inhuur. |
 
 ### Wat verandert
 
 | Sleutel | Tekst | Vervangt bij de bouw |
 |---|---|---|
-| `people.empty.body.planning` | Hier staat iedereen met een klus op dit project, met zijn dossier. Iemand inplannen doe je in Team. | `people.empty.body` |
+| `people.empty.body.planning` | Hier staat iedereen met een klus op dit project, met zijn dossier. Iemand inplannen doe je in Inhuur. | `people.empty.body` |
 | `people.cancel.body.shifts` | {name} gaat van al zijn shifts op dit project af. Open verzoeken om te tekenen vervallen. Een vastgelegd dossier wordt ingetrokken. {name} krijgt een bericht met je reden. | `people.cancel.body` |
 
 ---
@@ -748,9 +747,9 @@ Naamruimte `hire`. Vanuit Team (J2) en vanuit een persoon (E12) is dit een panee
 
 | Sleutel | Tekst |
 |---|---|
-| `hire.send.note.shifts` | Na het versturen liggen de afspraken vast. {name} zegt per shift of hij komt. Een shift leegmaken doe je daarna in Team, de tijden van een shift aanpassen in Dagen. |
-| `hire.send.done.shifts` | De uitnodiging is verstuurd naar {name}. De plekken staan in Team op Uitgenodigd. |
-| `hire.backToTeam` | Terug naar Team |
+| `hire.send.note.shifts` | Na het versturen liggen de afspraken vast. {name} zegt per shift of hij komt. Een shift leegmaken doe je daarna in Inhuur, de tijden van een shift aanpassen in Dagen. |
+| `hire.send.done.shifts` | De uitnodiging is verstuurd naar {name}. De plekken staan in Inhuur op Uitgenodigd. |
+| `hire.backToTeam` | Terug naar Inhuur |
 
 ### Vanuit een crewaanvraag (J12)
 
@@ -831,9 +830,9 @@ Naamruimte `person`. Favoriet is `network.favorite` met zijn sleutels (hoofdstuk
 | `person.plan.shift.roles` | Open voor {roles} |
 | `person.plan.submit` | Verder |
 | `person.plan.error` | Kies minstens een shift. |
-| `person.plan.done_one` | {name} is uitgenodigd voor {count} shift op {project}. De plek staat in Team op Uitgenodigd. |
-| `person.plan.done_other` | {name} is uitgenodigd voor {count} shifts op {project}. De plekken staan in Team op Uitgenodigd. |
-| `person.plan.done.link` | Naar Team van {project} |
+| `person.plan.done_one` | {name} is uitgenodigd voor {count} shift op {project}. De plek staat in Inhuur op Uitgenodigd. |
+| `person.plan.done_other` | {name} is uitgenodigd voor {count} shifts op {project}. De plekken staan in Inhuur op Uitgenodigd. |
+| `person.plan.done.link` | Naar Inhuur van {project} |
 
 ### De eigen notitie
 
@@ -877,14 +876,14 @@ Naamruimten `inquiries` en `inquiry`. Maken en antwoorden bekijken zijn panelen 
 | Sleutel | Tekst |
 |---|---|
 | `inquiries.choose.title` | Voor welk project is de uitvraag? |
-| `inquiries.choose.body` | Een uitvraag begint in Team van een project, met de open plekken. Andere projecten zet je er daarna bij. |
+| `inquiries.choose.body` | Een uitvraag begint in Inhuur van een project, met de open plekken. Andere projecten zet je er daarna bij. |
 | `inquiries.choose.project` | Project |
 | `inquiries.choose.none` | Je hebt geen project met dagen en open plekken. Zet eerst de dagen en de shifts van een project klaar. |
-| `inquiries.choose.submit` | Naar Team |
+| `inquiries.choose.submit` | Naar Inhuur |
 
 | Sleutel | Tekst | Vervangt bij de bouw |
 |---|---|---|
-| `inquiries.empty.body.planning` | Een uitvraag begin je in Team van een project, met de open plekken. Hier zie je al je uitvragen bij elkaar. | `inquiries.empty.body` |
+| `inquiries.empty.body.planning` | Een uitvraag begin je in Inhuur van een project, met de open plekken. Hier zie je al je uitvragen bij elkaar. | `inquiries.empty.body` |
 
 ### Een uitvraag over meer projecten
 
@@ -894,8 +893,8 @@ Wie `/uitvragen/:id` opent bij een uitvraag over meer projecten, krijgt deze lij
 |---|---|
 | `inquiry.projects.title_one` | Deze uitvraag gaat over {count} project |
 | `inquiry.projects.title_other` | Deze uitvraag gaat over {count} projecten |
-| `inquiry.projects.lead` | Per project zie je de antwoorden en wijs je toe in Team. |
-| `inquiry.projects.toTeam` | Naar Team van {project} |
+| `inquiry.projects.lead` | Per project zie je de antwoorden en wijs je toe in Inhuur. |
+| `inquiry.projects.toTeam` | Naar Inhuur van {project} |
 
 ### Maken, als paneel in Team (E14)
 
@@ -903,7 +902,7 @@ Wie `/uitvragen/:id` opent bij een uitvraag over meer projecten, krijgt deze lij
 
 | Sleutel | Tekst |
 |---|---|
-| `inquiry.new.fromTeam` | De plekken die je in Team koos, staan er al. |
+| `inquiry.new.fromTeam` | De plekken die je in Inhuur koos, staan er al. |
 | `inquiry.new.line.shift` | {count} × {role} op {shift}, {date} |
 | `inquiry.new.line.day` | {count} × {role} op {date} |
 | `inquiry.new.what.need.shifts` | {needed} nodig, {filled} bezet |
@@ -915,9 +914,9 @@ Wie `/uitvragen/:id` opent bij een uitvraag over meer projecten, krijgt deze lij
 | Sleutel | Tekst | Vervangt bij de bouw |
 |---|---|---|
 | `inquiry.new.error.items.shifts` | Kies minstens een shift of dag met een open plek. | `inquiry.new.error.items` |
-| `inquiry.new.saved.planning` | Het concept is bewaard. Je vindt het in Team bij Wat op je wacht. | `inquiry.new.saved` |
-| `inquiry.new.done.planning_one` | De uitvraag is verstuurd naar {count} persoon. De plekken staan in Team op Uitgevraagd. | `inquiry.new.done` |
-| `inquiry.new.done.planning_other` | De uitvraag is verstuurd naar {count} mensen. De plekken staan in Team op Uitgevraagd. | `inquiry.new.done` |
+| `inquiry.new.saved.planning` | Het concept is bewaard. Je vindt het in Inhuur bij Wat op je wacht. | `inquiry.new.saved` |
+| `inquiry.new.done.planning_one` | De uitvraag is verstuurd naar {count} persoon. De plekken staan in Inhuur op Uitgevraagd. | `inquiry.new.done` |
+| `inquiry.new.done.planning_other` | De uitvraag is verstuurd naar {count} mensen. De plekken staan in Inhuur op Uitgevraagd. | `inquiry.new.done` |
 
 ### Antwoorden en toewijzen, als paneel in Team (E15)
 
@@ -1310,7 +1309,7 @@ In de maand staat een shift als `agenda.item.shift.short`, in de week en de lijs
 |---|---|
 | `agenda.project.shift` | {shift}, {start} tot {end} |
 | `agenda.project.shift.nobody` | Nog niemand op deze shift. |
-| `agenda.project.team` | Naar Team |
+| `agenda.project.team` | Naar Inhuur |
 
 ### De kaart van een medewerker en van een crewlid
 

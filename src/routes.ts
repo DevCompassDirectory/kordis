@@ -65,8 +65,8 @@ export default [
     route(routePath("project"), "modules/projects/pages/ProjectPage.tsx", [
       index("modules/projects/pages/ProjectIndex.tsx"),
       route(tabPath("projectPeople"), "modules/projects/pages/ProjectPeopleTab.tsx"),
-      route(tabPath("projectRoles"), "modules/projects/pages/ProjectRolesTab.tsx"),
-      route(tabPath("projectDays"), "modules/projects/pages/ProjectDaysTab.tsx"),
+      route(tabPath("projectRoles"), "modules/projects/pages/ProjectPlanTab.tsx"),
+      route(tabPath("projectDays"), "modules/projects/pages/ProjectDaysRedirect.tsx"),
       route(tabPath("projectDocuments"), "modules/projects/pages/ProjectDocumentsTab.tsx"),
       route(tabPath("projectAbroad"), "modules/projects/pages/ProjectAbroadTab.tsx"),
       route(tabPath("projectChain"), "modules/projects/pages/ProjectChainTab.tsx"),

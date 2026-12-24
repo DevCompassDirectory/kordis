@@ -1,4 +1,4 @@
-// E4.6 Rollen: the roles this company needs on the project. First the roles, then the people. A role of a
+// E4.6 Rollen, the upper half of the tab Project (ARCHITECTUUR 3.98): the roles this company needs on the project. First the roles, then the people. A role of a
 // main contractor on the same project is his own: neither side sees the other's (E4.6 5).
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";

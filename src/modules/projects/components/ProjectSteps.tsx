@@ -1,6 +1,6 @@
-// The steps of the work on a project (E4 10): 1 Rollen, 2 Dagen, 3 Team, each with whether it is done, in words.
-// Until the planning is confirmed. Then one line with a link to Team. Team comes with P.9: until then its step
-// is text without a link (ARCHITECTUUR 3.94).
+// The steps of the work on a project (E4 10): 1 Project (the roles and the days with their shifts), 2 Inhuur,
+// each with whether it is done, in words. Until the planning is confirmed. Then one line. Inhuur comes with P.9:
+// until then its step is text without a link (ARCHITECTUUR 3.94, 3.98).
 import { Link } from "react-router";
 import { formatMomentDate } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
@@ -13,7 +13,7 @@ export interface ProjectStepsProps {
   roles: number;
   totals: PlanningTotals;
   confirmedAt: string | null;
-  current: "roles" | "days" | "team" | null;
+  current: "project" | "team" | null;
 }
 
 export function ProjectSteps({ projectId, roles, totals, confirmedAt, current }: ProjectStepsProps) {
@@ -21,20 +21,22 @@ export function ProjectSteps({ projectId, roles, totals, confirmedAt, current }:
   if (confirmedAt) {
     return <p className="m-0 text-[14px] leading-5 text-text-secondary">{text("project.steps.confirmed", { date: formatMomentDate(confirmedAt) })}</p>;
   }
-  const days = text("days.count.days", { count: totals.days });
-  const shifts = text("shift.count", { count: totals.shifts });
+  const roleWords = text("project.steps.roles.done", { count: roles });
   const steps = [
     {
-      key: "roles" as const,
-      label: text("project.steps.roles"),
-      state: roles > 0 ? text("project.steps.roles.done", { count: roles }) : text("project.steps.roles.empty"),
+      key: "project" as const,
+      label: text("project.steps.project"),
+      state:
+        roles === 0
+          ? text("project.steps.roles.empty")
+          : totals.shifts === 0
+            ? text("project.steps.project.noShifts", { roles: roleWords })
+            : text("project.steps.project.done", {
+                roles: roleWords,
+                days: text("days.count.days", { count: totals.days }),
+                shifts: text("shift.count", { count: totals.shifts }),
+              }),
       to: href("projectRoles", { id: projectId }),
-    },
-    {
-      key: "days" as const,
-      label: text("project.steps.days"),
-      state: totals.shifts > 0 ? text("project.steps.days.done", { days, shifts }) : text("project.steps.days.empty"),
-      to: href("projectDays", { id: projectId }),
     },
     {
       key: "team" as const,
@@ -48,7 +50,7 @@ export function ProjectSteps({ projectId, roles, totals, confirmedAt, current }:
   ];
   return (
     <nav aria-label={text("project.steps.label")} data-project-steps="">
-      <ol className="m-0 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-3">
+      <ol className="m-0 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-2">
         {steps.map((step, index) => {
           const body = (
             <>

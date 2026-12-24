@@ -4907,6 +4907,9 @@ export type Database = {
           archived_at: string | null
           city: string | null
           client_name: string | null
+          contact_email: string | null
+          contact_name: string | null
+          contact_phone: string | null
           country_code: string
           created_at: string
           ends_on: string
@@ -4920,12 +4923,16 @@ export type Database = {
           reference: string | null
           starts_on: string
           updated_at: string
+          project_contact: Json | null
         }
-        ComputedFields: never
+        ComputedFields: "project_contact"
         Insert: {
           archived_at?: string | null
           city?: string | null
           client_name?: string | null
+          contact_email?: string | null
+          contact_name?: string | null
+          contact_phone?: string | null
           country_code?: string
           created_at?: string
           ends_on: string
@@ -4944,6 +4951,9 @@ export type Database = {
           archived_at?: string | null
           city?: string | null
           client_name?: string | null
+          contact_email?: string | null
+          contact_name?: string | null
+          contact_phone?: string | null
           country_code?: string
           created_at?: string
           ends_on?: string
@@ -7226,6 +7236,7 @@ export type Database = {
         Args: {
           auto_created?: boolean
           client?: string
+          contact?: Json
           country?: string
           ends: string
           leads?: string[]
@@ -7852,6 +7863,16 @@ export type Database = {
         }
         Returns: Json
       }
+      job_view_base: {
+        Args: {
+          b: Omit<
+            Database["public"]["Tables"]["bookings"]["Row"],
+            Database["public"]["Tables"]["bookings"]["ComputedFields"]
+          >
+          p_worker: string
+        }
+        Returns: Json
+      }
       join_project_documents: {
         Args: {
           b: Omit<
@@ -8242,12 +8263,26 @@ export type Database = {
         }[]
       }
       project_chat_readers: { Args: { p_project: string }; Returns: string[] }
+      project_contact: {
+        Args: {
+          p: Omit<
+            Database["public"]["Tables"]["projects"]["Row"],
+            Database["public"]["Tables"]["projects"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
+      project_contact_values: {
+        Args: { p_contact: Json }
+        Returns: Record<string, unknown>
+      }
       project_detail: {
         Args: { p_project: string }
         Returns: {
           archived_at: string
           city: string
           client_name: string
+          contact: Json
           country_code: string
           ends_on: string
           id: string
@@ -8990,6 +9025,7 @@ export type Database = {
         Args: {
           p_city?: string
           p_client?: string
+          p_contact?: Json
           p_country?: string
           p_ends: string
           p_leads?: string[]

@@ -162,6 +162,14 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | `project.endClient.hint` | Alleen voor jullie zelf. |
 | `project.leads` | Projectleider |
 | `project.leads.hint` | Een of meer collega's. Een projectleider ziet alleen de projecten waar hij leider van is. |
+| `project.contact` | Projectleider op locatie |
+| `project.contact.hint` | Wie de mensen op de dag bellen. Ze zien het pas als ze de klus hebben geaccepteerd. |
+| `project.contact.name` | Naam van de projectleider |
+| `project.contact.phone` | Telefoon |
+| `project.contact.email` | E-mail |
+| `project.contact.phone.error` | Vul een telefoonnummer in, bijvoorbeeld 06 1234 5678. |
+| `project.contact.email.error` | Vul een e-mailadres in, zoals naam@bedrijf.nl. |
+| `project.head.contact` | Op locatie: {contact} |
 | `project.new.submit` | Project aanmaken |
 | `project.new.done` | Het project is aangemaakt. Voeg nu de rollen toe die je nodig hebt. |
 | `project.edit.done` | Het project is gewijzigd. |
@@ -185,7 +193,6 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | `project.menu.unarchive` | Uit het archief halen |
 | `project.menu.export` | Exporteer alle dossiers |
 | `project.tab.people` | Mensen |
-| `project.tab.roles` | Rollen |
 | `project.tab.documents` | Documenten |
 | `project.tab.abroad` | Buitenland |
 | `project.tab.chain` | Keten |

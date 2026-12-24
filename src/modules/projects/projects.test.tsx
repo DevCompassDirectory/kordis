@@ -12,7 +12,8 @@ import ProjectIndex from "~/modules/projects/pages/ProjectIndex";
 import ProjectNewPage from "~/modules/projects/pages/ProjectNewPage";
 import ProjectPage from "~/modules/projects/pages/ProjectPage";
 import ProjectPeopleTab from "~/modules/projects/pages/ProjectPeopleTab";
-import ProjectRolesTab from "~/modules/projects/pages/ProjectRolesTab";
+import ProjectDaysRedirect from "~/modules/projects/pages/ProjectDaysRedirect";
+import ProjectPlanTab from "~/modules/projects/pages/ProjectPlanTab";
 import ProjectsPage from "~/modules/projects/pages/ProjectsPage";
 import { filterProjects, type Project, projectCount, projectMonths, projectTab } from "~/modules/projects/projects";
 import { fakeSupabase, membership } from "~/test/fakeSupabase";
@@ -95,7 +96,8 @@ function open(path: string, { role = "planner", rpc = {} as Record<string, unkno
             children: [
               { index: true, Component: ProjectIndex },
               { path: "mensen", Component: ProjectPeopleTab },
-              { path: "rollen", Component: ProjectRolesTab },
+              { path: "rollen", Component: ProjectPlanTab },
+              { path: "dagen", Component: ProjectDaysRedirect },
             ],
           },
         ],
@@ -194,6 +196,27 @@ describe("E3 Project aanmaken", () => {
     expect(call?.args).toMatchObject({ target_org: "a", project_name: "Opbouw hal 2", starts: "2099-05-10", ends: "2099-05-12", country: "NL", leads: ["l1"] });
   });
 
+  it("the projectleider op locatie: a phone number that is none is refused; then it goes with the project", async () => {
+    const page = open("/projecten/nieuw");
+    await page.user.type(await screen.findByLabelText("Naam"), "Opbouw hal 2");
+    await page.user.type(screen.getByLabelText("Eerste dag"), "2099-05-10");
+    await page.user.type(screen.getByLabelText("Laatste dag"), "2099-05-12");
+    const contact = document.querySelector("[data-field=contact]") as HTMLElement;
+    await page.user.type(within(contact).getByLabelText("Naam van de projectleider"), "Mila de Groot");
+    await page.user.type(within(contact).getByLabelText("Telefoon"), "bel me");
+    await page.user.type(within(contact).getByLabelText("E-mail"), "mila@podium.nl");
+    await page.user.click(screen.getByRole("button", { name: "Project aanmaken" }));
+    expect(screen.getByText("Vul een telefoonnummer in, bijvoorbeeld 06 1234 5678.")).toBeTruthy();
+    expect(page.calls.some((c) => c.name === "create_project")).toBe(false);
+    await page.user.clear(within(contact).getByLabelText("Telefoon"));
+    await page.user.type(within(contact).getByLabelText("Telefoon"), "06 1234 5678");
+    await page.user.click(screen.getByRole("button", { name: "Project aanmaken" }));
+    await waitFor(() => expect(page.calls.find((c) => c.name === "create_project")).toBeTruthy());
+    expect(page.calls.find((c) => c.name === "create_project")?.args).toMatchObject({
+      contact: { name: "Mila de Groot", phone: "06 1234 5678", email: "mila@podium.nl" },
+    });
+  });
+
   it("a project lead does not choose leads: he becomes the lead himself", async () => {
     const page = open("/projecten/nieuw", { role: "project_lead" });
     await screen.findByLabelText("Naam");
@@ -223,7 +246,23 @@ describe("E4 Het project", () => {
     const page = open("/projecten/p1");
     await waitFor(() => expect(page.router.state.location.pathname).toBe("/projecten/p1/mensen"));
     expect(await screen.findByText("1 van de 3 dossiers compleet")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Rollen" }).getAttribute("href")).toBe("/projecten/p1/rollen");
+    expect(screen.getByRole("link", { name: "Project" }).getAttribute("href")).toBe("/projecten/p1/rollen");
+  });
+
+  it("the tab Project holds the roles and the days; /dagen opens it at Dagen en shifts", async () => {
+    const page = open("/projecten/p2/dagen");
+    await waitFor(() => expect(page.router.state.location.pathname).toBe("/projecten/p2/rollen"));
+    expect(page.router.state.location.hash).toBe("#dagen");
+    expect(await screen.findByRole("heading", { name: "Rollen" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Dagen en shifts" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Project" }).getAttribute("aria-current")).toBe("page");
+  });
+
+  it("the head shows the projectleider op locatie with phone and e-mail", async () => {
+    open("/projecten/p1/mensen", {
+      rpc: { project_detail: [{ ...festival, contact: { name: "Mila de Groot", phone: "06 1234 5678", email: "mila@podium.nl" } }] },
+    });
+    expect(await screen.findByText("Op locatie: Mila de Groot, 06 1234 5678, mila@podium.nl")).toBeTruthy();
   });
 
   it("a new project without people opens on Rollen with the first step", async () => {

@@ -54,6 +54,8 @@ export interface Job {
   endsOn: string;
   orgName: string;
   contactName: string | null;
+  /** De projectleider op locatie, only once the job is accepted (ARCHITECTUUR 3.98). */
+  onSite: { name: string | null; phone: string | null; email: string | null } | null;
   responseDeadline: string | null;
   termsConfirmedAt: string | null;
   cancelledAt: string | null;
@@ -110,6 +112,13 @@ function presumptionFrom(v: unknown, startsOn: string): PresumptionInput {
 }
 
 /** A job as the database gives it, in the shape of the pages. */
+function onSiteFrom(raw: unknown): Job["onSite"] {
+  if (!raw || typeof raw !== "object") return null;
+  const c = raw as Raw;
+  const on = { name: str(c.name), phone: str(c.phone), email: str(c.email) };
+  return on.name || on.phone || on.email ? on : null;
+}
+
 export function jobFrom(raw: unknown): Job | null {
   if (!raw || typeof raw !== "object") return null;
   const j = raw as Raw;
@@ -128,6 +137,7 @@ export function jobFrom(raw: unknown): Job | null {
     orgName: String(j.orgName ?? ""),
     abroad: jobAbroadFrom(j.abroad),
     contactName: str(j.contactName),
+    onSite: onSiteFrom(j.contact),
     responseDeadline: str(j.responseDeadline),
     termsConfirmedAt: str(j.termsConfirmedAt),
     cancelledAt: str(j.cancelledAt),

@@ -71,7 +71,7 @@ De zzp'er ziet zijn eigen klus, zijn afspraken, zijn dossier na het vastleggen e
 
 ## 9. Open punten
 
-1. **De contactpersoon.** Besloten op 19-12: de klus toont de naam van de contactpersoon bij het bedrijf, zonder telefoonnummer. Het nummer van de zzp'er ziet de planner op zijn pagina in het netwerk (E12).
+1. **De contactpersoon.** Besloten op 19-12: de klus toont de naam van de contactpersoon bij het bedrijf, zonder telefoonnummer. Het nummer van de zzp'er ziet de planner op zijn pagina in het netwerk (E12). Aangevuld op 24-12 (ARCHITECTUUR 3.98): heeft hij de klus geaccepteerd, dan staat bij De klus ook de projectleider op locatie, met telefoon en e-mail om op te tikken, als het bedrijf die heeft ingevuld.
 2. **Zie ook D2, open punt 2**: of de zzp'er de antwoorden ziet voor het vastleggen.
 
 ## 10. Met Planning (P.2, 24-12)

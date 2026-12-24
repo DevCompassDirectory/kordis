@@ -515,7 +515,7 @@ Een tweede herinnering op dezelfde dag krijgt `status.step.remindLimit`.
 | Sleutel | Tekst |
 |---|---|
 | `crewAgreements.add.title` | Leverancier toevoegen |
-| `crewAgreements.add.lead` | Een crew-leverancier is een bedrijf dat mensen aan je levert: wie bij hem in dienst is, en zzp'ers uit zijn netwerk. Na het accepteren kun je bij hem crew aanvragen vanuit Team. |
+| `crewAgreements.add.lead` | Een crew-leverancier is een bedrijf dat mensen aan je levert: wie bij hem in dienst is, en zzp'ers uit zijn netwerk. Na het accepteren kun je bij hem crew aanvragen vanuit Inhuur. |
 | `crewAgreements.add.pilot` | Tijdens de pilot kun je alleen een leverancier toevoegen die al met Kordis werkt en Crew leveren aan heeft. |
 | `crewAgreements.add.name` | Naam van het bedrijf |
 | `crewAgreements.add.email` | E-mailadres |
@@ -1254,7 +1254,7 @@ De rechten van Planning in de tabel, in de volgorde van E00 1. Een uitvraag vanu
 | Sleutel | Tekst |
 |---|---|
 | `settings.team.rights.row.days` | Dagen en shifts van een project aanpassen |
-| `settings.team.rights.row.plan` | Inplannen, uitnodigen en plekken leegmaken in Team |
+| `settings.team.rights.row.plan` | Inplannen, uitnodigen en plekken leegmaken in Inhuur |
 | `settings.team.rights.row.crewRequest` | Crew aanvragen bij een leverancier |
 | `settings.team.rights.row.confirmPlanning` | Planning bevestigen |
 | `settings.team.rights.row.planBoard` | Het planbord zien |

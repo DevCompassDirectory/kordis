@@ -1,4 +1,4 @@
-// J1 Dagen: per day of the project the shifts, and per shift how many people per role. Start with a day and copy
+// J1 Dagen, the lower half of the tab Project (ARCHITECTUUR 3.98): per day of the project the shifts, and per shift how many people per role. Start with a day and copy
 // it to the others. Every day of the period stands there already. Changes go through save-shift, copy-shifts and
 // remove-shift, which notify whoever stands on a shift (ARCHITECTUUR 3.94). Archived or without a subscription:
 // everything readable, nothing changeable. A shift has no price (J1 8).
@@ -134,13 +134,7 @@ export default function ProjectDaysTab() {
       ) : null}
       {plan.confirmedAt && <InlineNotice variant="neutral" title={text("days.confirmedChange")} />}
       {canEdit && totals.shifts === 0 && <p className="m-0 text-[14px] leading-[22px] text-text-secondary">{text("days.empty")}</p>}
-      {canEdit && roleList.length === 0 && (
-        <InlineNotice
-          variant="neutral"
-          title={text("days.noRoles")}
-          action={<Button size="sm" href={href("projectRoles", { id: project.id })}>{text("days.noRoles.link")}</Button>}
-        />
-      )}
+      {canEdit && roleList.length === 0 && <InlineNotice variant="neutral" title={text("days.noRoles")} />}
 
       <div className="flex flex-col gap-3">
         {days.map((day) => (

@@ -55,7 +55,7 @@ export function HireStartDialog({
     try {
       const id = await createProject(
         orgId,
-        { name: projectName, startsOn, endsOn, locationName: "", city: city.trim(), countryCode: "NL", reference: "", clientName: "", leads: [] },
+        { name: projectName, startsOn, endsOn, locationName: "", city: city.trim(), countryCode: "NL", reference: "", clientName: "", leads: [], contactName: "", contactPhone: "", contactEmail: "" },
         false,
       );
       goTo(id);

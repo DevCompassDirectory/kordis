@@ -58,7 +58,7 @@ export default function ProjectPeopleTab() {
         body={text("people.empty.noRoles")}
         action={
           <Button variant="secondary" href={href("projectRoles", { id: project.id })}>
-            {text("project.tab.roles")}
+            {text("project.tab.project")}
           </Button>
         }
       />

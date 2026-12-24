@@ -19,7 +19,7 @@ Uit de mail van de uitnodiging. Na het accepteren blijft hij op de pagina voor w
 
 ## 3. Wat erop staat
 
-1. **Wie en wat.** Het bedrijf dat uitnodigt, de naam van het project, de plaats en de dagen.
+1. **Wie en wat.** Het bedrijf dat uitnodigt, de naam van het project, de plaats en de dagen. Na het accepteren ook de projectleider op locatie, met telefoon en e-mail (F4 open punt 1).
 2. **Je rol.** Een of meer rollen, elk met zijn naam en zijn dagen.
 3. **De afspraken.** De prijs per uur of per dag zonder btw, bij een dagprijs de uren die bij een dag horen, toeslagen, reisuren, reiskosten, verblijf en maaltijden. Is het de vaste afspraak, dan staat dat erbij met de naam en de datum waarop die is getekend. Wijkt deze klus af, dan staat erbij wat er anders is.
 4. **Wat er van je gevraagd wordt.** De vereiste certificaten van alle rollen samen, elk met de stand: heb je, ontbreekt, verloopt voor de klus. Zonder account staat hier alleen de lijst.

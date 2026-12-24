@@ -1,4 +1,6 @@
-# E4.6 Projectdetail, tab Rollen
+# E4.6 Projectdetail, tab Project: Rollen
+
+Sinds 24-12 (ARCHITECTUUR 3.98) zijn de rollen de bovenste helft van de tab Project, met de kop Rollen. Daaronder staan de dagen met hun shifts (J1).
 
 | | |
 |---|---|

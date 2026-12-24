@@ -1,4 +1,4 @@
-# J2 Projectdetail, tab Team
+# J2 Projectdetail, tab Inhuur
 
 | | |
 |---|---|
@@ -8,6 +8,8 @@
 | Flows | PL-1, PL-2, PL-3, PL-4, PL-5, PL-6, PL-11, KE-3, KE-23 |
 
 Rechten en patronen staan in `paginas/E00-bedrijf-rechten-en-patronen.md`. De indeling van het project staat in E4.
+
+De tab heet Inhuur (besloten op 24-12, ARCHITECTUUR 3.98). Waar de documenten de tab Team noemen, is het deze tab. De naam van het bestand en de route blijven.
 
 ## 1. Functie
 

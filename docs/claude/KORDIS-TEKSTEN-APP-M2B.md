@@ -25,6 +25,8 @@ De regels uit de eerdere delen gelden. Daarbij voor dit deel:
 | `job.what.where` | {location}, {city} |
 | `job.what.country` | Werkland: {country} |
 | `job.what.contact` | Contactpersoon: {name} |
+| `job.what.onSite` | Op locatie: {name} |
+| `job.what.onSite.unnamed` | Op locatie |
 | `job.roles.title` | Je rol |
 | `job.terms.title` | De afspraken |
 | `job.terms.confirmed` | Je hebt deze afspraken bevestigd op {date}. |

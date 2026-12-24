@@ -1,4 +1,5 @@
-// The form of a project (E3, E5): seven fields, three required. The leads only for owner and planner.
+// The form of a project (E3, E5): seven fields, three required. The leads only for owner and planner. Then the
+// projectleider op locatie, for everyone who may change the project (ARCHITECTUUR 3.98).
 // Leaving with fields that were not saved asks first (E3 5).
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import { Link, useBlocker } from "react-router";
@@ -20,7 +21,7 @@ interface Props {
   onSubmit: (values: ProjectValues) => Promise<string | null>;
 }
 
-type Errors = Partial<Record<"name" | "startsOn" | "endsOn" | "form", string>>;
+type Errors = Partial<Record<"name" | "startsOn" | "endsOn" | "contactName" | "contactPhone" | "contactEmail" | "form", string>>;
 
 export function ProjectForm({ initial, candidates, submitLabel, cancelHref, notes, onSubmit }: Props) {
   const text = useText();
@@ -49,7 +50,14 @@ export function ProjectForm({ initial, candidates, submitLabel, cancelHref, note
       for (const issue of parsed.error.issues) {
         const key = issue.path[0] as keyof Errors;
         if (found[key]) continue;
-        found[key] = issue.message === "period" ? text("project.period.error") : text("common.field.required");
+        found[key] =
+          issue.message === "period"
+            ? text("project.period.error")
+            : issue.message === "phone"
+              ? text("project.contact.phone.error")
+              : issue.message === "email"
+                ? text("project.contact.email.error")
+                : text("common.field.required");
       }
       setErrors(found);
       return;
@@ -129,6 +137,23 @@ export function ProjectForm({ initial, candidates, submitLabel, cancelHref, note
           ))}
         </fieldset>
       )}
+      <fieldset data-field="contact" className="m-0 flex flex-col gap-3 border-0 p-0">
+        <legend className="mb-1 p-0 text-[14px] leading-5 font-medium">
+          {text("project.contact")} <span className="font-normal text-text-muted">{text("common.optional")}</span>
+        </legend>
+        <p className="m-0 text-[13px] leading-5 text-text-secondary">{text("project.contact.hint")}</p>
+        <Field label={text("project.contact.name")} error={errors.contactName}>
+          <TextInput name="contactName" autoComplete="off" value={values.contactName} onChange={(value) => set("contactName", value)} />
+        </Field>
+        <div className="flex flex-wrap gap-4">
+          <Field label={text("project.contact.phone")} error={errors.contactPhone}>
+            <TextInput name="contactPhone" type="tel" autoComplete="off" value={values.contactPhone} onChange={(value) => set("contactPhone", value)} />
+          </Field>
+          <Field label={text("project.contact.email")} error={errors.contactEmail}>
+            <TextInput name="contactEmail" type="email" autoComplete="off" value={values.contactEmail} onChange={(value) => set("contactEmail", value)} />
+          </Field>
+        </div>
+      </fieldset>
       {notes?.(values)}
       {errors.form && (
         <div role="alert">

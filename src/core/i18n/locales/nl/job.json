@@ -93,5 +93,7 @@
   "abroad.done": "Het bewijs is toegevoegd.",
   "abroad.markDone": "Is geregeld",
   "crew.empty": "Je neemt op deze klus nog niemand mee.",
-  "crew.days": "{from} tot en met {to}"
+  "crew.days": "{from} tot en met {to}",
+  "what.onSite": "Op locatie: {name}",
+  "what.onSite.unnamed": "Op locatie"
 }

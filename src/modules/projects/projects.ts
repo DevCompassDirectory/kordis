@@ -41,9 +41,17 @@ export interface Project {
   isAutoCreated: boolean;
   archivedAt: string | null;
   leads: Lead[];
+  /** De projectleider op locatie (ARCHITECTUUR 3.98). Only project_detail gives it; the list has none. */
+  contact: ProjectContact | null;
   /** One per job that was not declined or cancelled, as personStep wants it. */
   people: PersonStepInput[];
   viewer: Viewer;
+}
+
+export interface ProjectContact {
+  name: string | null;
+  phone: string | null;
+  email: string | null;
 }
 
 type StepRow = StepFacts;
@@ -63,7 +71,19 @@ interface ProjectRow {
   leads: unknown;
   people: unknown;
   viewer: string;
+  contact?: unknown;
 }
+
+export function contactFrom(raw: unknown): ProjectContact | null {
+  if (!raw || typeof raw !== "object") return null;
+  const c = raw as Record<string, unknown>;
+  const field = (v: unknown) => (typeof v === "string" && v.trim() !== "" ? v : null);
+  const contact = { name: field(c.name), phone: field(c.phone), email: field(c.email) };
+  return contact.name || contact.phone || contact.email ? contact : null;
+}
+
+/** The contact in one line, as the head of the project and the job show it: name, phone and e-mail. */
+export const contactLine = (c: ProjectContact) => [c.name, c.phone, c.email].filter(Boolean).join(", ");
 
 function toProject(row: ProjectRow): Project {
   const viewer: Viewer = row.viewer === "manager" ? "manager" : "project_lead";
@@ -82,6 +102,7 @@ function toProject(row: ProjectRow): Project {
     isAutoCreated: row.is_auto_created,
     archivedAt: row.archived_at,
     leads: leads.map((l) => ({ profileId: l.profile_id, firstName: l.first_name ?? "", lastName: l.last_name ?? "" })),
+    contact: contactFrom(row.contact),
     people: people.map((p) => stepInput(p, viewer)),
     viewer,
   };
@@ -117,6 +138,9 @@ export interface ProjectValues {
   reference: string;
   clientName: string;
   leads: string[];
+  contactName: string;
+  contactPhone: string;
+  contactEmail: string;
 }
 
 export const projectValues = (project: Project): ProjectValues => ({
@@ -129,7 +153,12 @@ export const projectValues = (project: Project): ProjectValues => ({
   reference: project.reference ?? "",
   clientName: project.clientName ?? "",
   leads: project.leads.map((l) => l.profileId),
+  contactName: project.contact?.name ?? "",
+  contactPhone: project.contact?.phone ?? "",
+  contactEmail: project.contact?.email ?? "",
 });
+
+const contactOf = (values: ProjectValues) => ({ name: values.contactName, phone: values.contactPhone, email: values.contactEmail });
 
 /** `leads` only for owner and planner, who may assign them. */
 export async function createProject(orgId: string, values: ProjectValues, assignLeads: boolean): Promise<string> {
@@ -144,6 +173,7 @@ export async function createProject(orgId: string, values: ProjectValues, assign
     reference_code: values.reference,
     client: values.clientName,
     leads: assignLeads ? values.leads : (null as unknown as string[]),
+    contact: contactOf(values),
   });
   if (error) throw error;
   return data as string;
@@ -166,6 +196,7 @@ export async function updateProject(id: string, values: ProjectValues, assignLea
     p_reference: values.reference,
     p_client: values.clientName,
     p_leads: assignLeads ? values.leads : (null as unknown as string[]),
+    p_contact: contactOf(values),
   });
   if (error) throw error;
   const row = (data ?? [])[0];
