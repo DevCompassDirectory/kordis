@@ -14,7 +14,10 @@ export interface NumberInputProps {
   suffix?: string;
 }
 
-/** Whole numbers, or with a comma when step is below one. An empty field is null (COMPONENTS 2). */
+/**
+ * Whole numbers, or with a comma when step is below one. An empty field is null (COMPONENTS 2). Arrow up and
+ * arrow down change the number by one step, within min and max; an empty field starts from min, or nought.
+ */
 export function NumberInput({ name, value, onChange, min, max, step = 1, suffix }: NumberInputProps) {
   const field = useField();
   const shown = (v: number | null) => (v === null ? "" : String(v).replace(".", ","));
@@ -39,6 +42,14 @@ export function NumberInput({ name, value, onChange, min, max, step = 1, suffix 
           setSeen(next);
           onChange(next);
         }}
+        onKeyDown={(event) => {
+          if ((event.key !== "ArrowUp" && event.key !== "ArrowDown") || field?.locked) return;
+          event.preventDefault();
+          const next = stepNumber(parseNumber(typed, step), event.key === "ArrowUp" ? 1 : -1, { min, max, step });
+          setTyped(shown(next));
+          setSeen(next);
+          onChange(next);
+        }}
         aria-valuemin={min}
         aria-valuemax={max}
         readOnly={field?.locked}
@@ -49,6 +60,16 @@ export function NumberInput({ name, value, onChange, min, max, step = 1, suffix 
       {suffix && <span className="pointer-events-none absolute right-3 text-[14px] text-text-secondary">{suffix}</span>}
     </div>
   );
+}
+
+/** One step up or down from a number, within min and max. Nothing yet starts from min, or nought. */
+export function stepNumber(current: number | null, direction: 1 | -1, { min, max, step = 1 }: { min?: number; max?: number; step?: number }): number {
+  const start = current ?? min ?? 0;
+  const decimals = step < 1 ? (String(step).split(".")[1]?.length ?? 0) : 0;
+  let next = Number((current === null ? start : start + direction * step).toFixed(decimals));
+  if (min !== undefined && next < min) next = min;
+  if (max !== undefined && next > max) next = max;
+  return next;
 }
 
 /** "12" or "2,5" to a number; anything else is null. */

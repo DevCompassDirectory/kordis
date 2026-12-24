@@ -19,6 +19,18 @@ Van de tab Rollen (E4.6), of vanuit het inhuren (E6) als hij daar een nieuwe rol
 
 ## 3. Wat erop staat
 
+**Rol toevoegen** (`/projecten/:id/rollen/nieuw`)
+
+Een scherm met drie blokken: Onze rollen (de naam, de eisen als labels, en of de antwoorden meegaan als voorstel), de voorbeelden, en een nieuwe rol.
+
+- **Een rol van Onze rollen of een voorbeeld.** Geen formulier. Een blok met de naam en de eisen als vaste tekst, en alleen wat per project verschilt: het aantal mensen. De periode en het werkland staan op die van het project, met een link om ze te wijzigen. Dan Rol toevoegen, en de rol opent.
+- **Een nieuwe rol.** Het formulier van deel 1.
+- **Een andere rol kiezen** gaat terug naar de keuze.
+
+**De rol, als hij er is**
+
+Een overzicht, geen formulier. Bovenaan de kaart De rol met de onderdelen van deel 1 als tekst en de knop Wijzigen. Wijzigen opent het formulier in een venster. Daaronder deel 2, en onderaan Persoon inhuren voor deze rol en Bewaren als rol van het bedrijf.
+
 **Deel 1: de rol**
 
 | Onderdeel | Opmerking |
@@ -37,6 +49,8 @@ De vragen 1 tot en met 11, een per scherm, met de naam van het gezichtspunt erbo
 
 Boven de vragen een regel: deze antwoorden gaan over hoe het werk in deze rol op dit project loopt. Je bevestigt ze later per persoon.
 
+Zijn de elf beantwoord, dan klappen de vragen dicht. Er staat dan dat ze beantwoord zijn, met Antwoorden bekijken om ze weer te openen.
+
 ## 4. Wat je er kunt doen
 
 | Handeling | Wat er gebeurt |
@@ -50,7 +64,7 @@ Boven de vragen een regel: deze antwoorden gaan over hoe het werk in deze rol op
 
 - **Nieuw, uit een voorbeeldrol of een eerdere rol.** Naam en eisen zijn ingevuld. Bij een eerdere rol staan de antwoorden er als voorstel: hij loopt ze na en bevestigt ze voor dit project.
 - **Vragen open.** Uitnodigen kan. Afronden per persoon niet.
-- **Er zijn al mensen uitgenodigd.** De naam, de periode en de bestaande eisen zijn niet meer te wijzigen: de uitnodiging noemde ze. Een vereist certificaat toevoegen kan wel. Iedereen in de rol krijgt dan een melding, en het telt als ontbrekend tot ze het hebben. Verwijderen of wijzigen van een eis kan niet: dat is een nieuwe rol.
+- **Er zijn al mensen uitgenodigd.** De naam, de periode en de bestaande eisen zijn niet meer te wijzigen: de uitnodiging noemde ze. In het venster van Wijzigen staat dan alleen het aantal; op de kaart staat Eis toevoegen. Een vereist certificaat toevoegen kan wel. Iedereen in de rol krijgt dan een melding, en het telt als ontbrekend tot ze het hebben. Verwijderen of wijzigen van een eis kan niet: dat is een nieuwe rol.
 - **Er zijn al dossiers afgerond.** De antwoorden wijzigen kan. Het geldt alleen voor wie nog niet is afgerond. De pagina zegt hoeveel dossiers de oude antwoorden houden.
 - **Een vraag over de afspraak** (7, 8 en 9): hij beantwoordt ze zoals het bij deze rol meestal gaat. Erbij staat dat hij ze per persoon opnieuw bekijkt.
 - **Een rol van een hoofdopdrachtnemer.** Dezelfde pagina, met zijn onderneming als degene die inhuurt.

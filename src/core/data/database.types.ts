@@ -8170,6 +8170,27 @@ export type Database = {
         Args: { p_actor: string; p_member: string; p_slots: Json }
         Returns: Json
       }
+      planning_mail_rows: {
+        Args: { p_ids: string[] }
+        Returns: {
+          audience: string
+          booking_id: string
+          end_time: string
+          kind: string
+          next_day: boolean
+          notification_id: string
+          org_name: string
+          project_id: string
+          project_name: string
+          shift_day: string
+          shift_name: string
+          start_time: string
+          to_email: string
+          was_end: string
+          was_next_day: boolean
+          was_start: string
+        }[]
+      }
       planning_open: { Args: { p_project: string }; Returns: boolean }
       planning_recipients: { Args: { p_project: string }; Returns: string[] }
       planning_slots_project: {

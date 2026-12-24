@@ -1,7 +1,7 @@
 // The role itself (E11 deel 1): name, number of people, period, country and the requirements. Once someone is
-// invited, the name, the period, the country and the requirements are fixed (E11 5); the number stays open,
-// and a requirement can be added through its own dialog. Leaving with changes asks first.
-import { type FormEvent, type ReactNode, useEffect, useState } from "react";
+// invited, the name, the period, the country and the requirements are fixed (E11 5): the form then asks only
+// the number, and a requirement is added from the card. Leaving the page with changes asks first.
+import { type FormEvent, useEffect, useState } from "react";
 import { Link, useBlocker } from "react-router";
 import "~/core/i18n/projects";
 import "~/core/i18n/roles";
@@ -18,17 +18,17 @@ interface Props {
   types: CertificatePickerType[];
   /** Someone is invited: only the number changes here. */
   locked: boolean;
-  /** In place of the picker when locked: the requirements as they are, and the way to add one. */
-  lockedCertificates?: ReactNode;
   submitLabel: string;
-  cancelHref: string;
+  /** Cancel as a link back, or as a button (in a dialog). */
+  cancelHref?: string;
+  onCancel?: () => void;
   /** Saves; returns an error line to show, or nothing when it is done. */
   onSubmit: (values: RoleValues) => Promise<string | null>;
 }
 
 type Errors = Partial<Record<"name" | "headcount" | "startsOn" | "endsOn" | "form", string>>;
 
-export function RoleForm({ initial, project, types, locked, lockedCertificates, submitLabel, cancelHref, onSubmit }: Props) {
+export function RoleForm({ initial, project, types, locked, submitLabel, cancelHref, onCancel, onSubmit }: Props) {
   const text = useText();
   const [values, setValues] = useState<RoleValues>(initial);
   const [errors, setErrors] = useState<Errors>({});
@@ -36,7 +36,6 @@ export function RoleForm({ initial, project, types, locked, lockedCertificates, 
   const [saved, setSaved] = useState(initial);
   const dirty = JSON.stringify(values) !== JSON.stringify(saved);
   const blocker = useBlocker(({ currentLocation, nextLocation }) => dirty && currentLocation.pathname !== nextLocation.pathname);
-  const lockReason = locked ? text("role.locked.field") : undefined;
 
   useEffect(() => {
     if (!dirty) return;
@@ -86,52 +85,62 @@ export function RoleForm({ initial, project, types, locked, lockedCertificates, 
 
   return (
     <form data-form="role" noValidate onSubmit={(event) => void submit(event)} className="flex flex-col gap-5">
-      <Field label={text("role.name")} hint={text("role.name.hint")} error={errors.name} locked={lockReason}>
-        <TextInput name="name" autoComplete="off" value={values.name} onChange={(value) => set("name", value)} />
-      </Field>
+      {!locked && (
+        <Field label={text("role.name")} hint={text("role.name.hint")} error={errors.name}>
+          <TextInput name="name" autoComplete="off" value={values.name} onChange={(value) => set("name", value)} />
+        </Field>
+      )}
       <Field label={text("role.headcount")} hint={text("role.headcount.hint")} error={errors.headcount}>
         <NumberInput name="headcount" min={1} value={values.headcount} onChange={(value) => set("headcount", value ?? 0)} />
       </Field>
-      <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-        <legend className="mb-1 p-0 text-[14px] leading-5 font-medium">{text("role.period")}</legend>
-        <div className="flex flex-wrap gap-4">
-          <Field label={text("project.period.from")} error={errors.startsOn} locked={lockReason}>
-            <DateInput
-              name="startsOn"
-              value={values.startsOn || null}
-              min={project.startsOn}
-              max={project.endsOn}
-              onChange={(value) => set("startsOn", value ?? "")}
+      {!locked && (
+        <>
+          <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+            <legend className="mb-1 p-0 text-[14px] leading-5 font-medium">{text("role.period")}</legend>
+            <div className="flex flex-wrap gap-4">
+              <Field label={text("project.period.from")} error={errors.startsOn}>
+                <DateInput
+                  name="startsOn"
+                  value={values.startsOn || null}
+                  min={project.startsOn}
+                  max={project.endsOn}
+                  onChange={(value) => set("startsOn", value ?? "")}
+                />
+              </Field>
+              <Field label={text("project.period.to")} error={errors.endsOn}>
+                <DateInput
+                  name="endsOn"
+                  value={values.endsOn || null}
+                  min={values.startsOn || project.startsOn}
+                  max={project.endsOn}
+                  onChange={(value) => set("endsOn", value ?? "")}
+                />
+              </Field>
+            </div>
+          </fieldset>
+          <Field label={text("role.country")}>
+            <Select
+              name="countryCode"
+              value={values.countryCode}
+              onChange={(value) => set("countryCode", value)}
+              options={workCountries.map((code) => ({
+                value: code,
+                label: text(countryKey(code)),
+              }))}
             />
           </Field>
-          <Field label={text("project.period.to")} error={errors.endsOn} locked={lockReason}>
-            <DateInput
-              name="endsOn"
-              value={values.endsOn || null}
-              min={values.startsOn || project.startsOn}
-              max={project.endsOn}
-              onChange={(value) => set("endsOn", value ?? "")}
+          <fieldset data-field="certificates" className="m-0 flex flex-col gap-2 border-0 p-0">
+            <legend className="mb-1 p-0 text-[14px] leading-5 font-medium">{text("role.certificates")}</legend>
+            <p className="m-0 mb-2 text-[13px] leading-5 text-text-secondary">{text("role.certificates.hint")}</p>
+            <CertificatePicker
+              name="certificates"
+              types={types}
+              value={values.certificates}
+              onChange={(value) => set("certificates", value)}
             />
-          </Field>
-        </div>
-      </fieldset>
-      <Field label={text("role.country")} locked={lockReason}>
-        <Select
-          name="countryCode"
-          value={values.countryCode}
-          onChange={(value) => set("countryCode", value)}
-          options={workCountries.map((code) => ({ value: code, label: text(countryKey(code)) }))}
-        />
-      </Field>
-      <fieldset data-field="certificates" className="m-0 flex flex-col gap-2 border-0 p-0">
-        <legend className="mb-1 p-0 text-[14px] leading-5 font-medium">{text("role.certificates")}</legend>
-        <p className="m-0 mb-2 text-[13px] leading-5 text-text-secondary">{text("role.certificates.hint")}</p>
-        {locked ? (
-          lockedCertificates
-        ) : (
-          <CertificatePicker name="certificates" types={types} value={values.certificates} onChange={(value) => set("certificates", value)} />
-        )}
-      </fieldset>
+          </fieldset>
+        </>
+      )}
       {errors.form && (
         <div role="alert">
           <InlineNotice variant="alert" title={errors.form} />
@@ -141,9 +150,17 @@ export function RoleForm({ initial, project, types, locked, lockedCertificates, 
         <Button type="submit" variant="primary" loading={busy}>
           {submitLabel}
         </Button>
-        <Link to={cancelHref} className={cx("text-[14px] leading-5 text-text-secondary", focusRing)}>
-          {text("common.cancel")}
-        </Link>
+        {onCancel ? (
+          <Button variant="ghost" onClick={onCancel}>
+            {text("common.cancel")}
+          </Button>
+        ) : (
+          cancelHref && (
+            <Link to={cancelHref} className={cx("text-[14px] leading-5 text-text-secondary", focusRing)}>
+              {text("common.cancel")}
+            </Link>
+          )
+        )}
       </div>
       <Modal
         open={blocker.state === "blocked"}

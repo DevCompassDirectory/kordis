@@ -27,18 +27,20 @@ De rollen die het bedrijf op dit project nodig heeft. Hier begint het werk: eers
 | De elf vragen | beantwoord, of hoeveel nog open staan |
 | De knoppen | Openen, en Persoon inhuren voor deze rol |
 
+De rij heeft drie regels: de naam met rechts de stand van de vragen als label, dan de periode, het werkland en hoeveel er zijn ingehuurd, en dan de eisen als labels. Zonder eisen blijft de derde regel weg.
+
 ## 4. Wat je er kunt doen
 
 | Handeling | Wat er gebeurt |
 |---|---|
-| Rol toevoegen | een venster met drie ingangen: een nieuwe rol, een rol die het bedrijf eerder gebruikte, of een voorbeeldrol. Daarna naar de rol (E11) |
+| Rol toevoegen | naar de pagina Rol toevoegen (`/projecten/:id/rollen/nieuw`, zie E11 3). Daar staan Onze rollen, de voorbeelden en een nieuwe rol op een scherm. Daarna naar de rol (E11) |
 | Een rol openen | naar E11 |
 | Een rol verwijderen | kan alleen als er niemand op is uitgenodigd. Anders niet |
 | Persoon inhuren voor deze rol | naar E6 met de rol al gekozen |
 
 ## 5. Standen
 
-- **Leeg.** De uitleg van wat een rol is, met de drie ingangen als grote knoppen. En de korte weg: Persoon inhuren maakt de rol in dezelfde stap.
+- **Leeg.** De uitleg van wat een rol is, met daaronder meteen de keuze uit Rol toevoegen: Onze rollen, de voorbeelden en een nieuwe rol. En de korte weg: Persoon inhuren maakt de rol in dezelfde stap.
 - **Een rol met open vragen.** Dat houdt het uitnodigen niet tegen. Afronden per persoon kan pas als de elf vragen van de rol zijn beantwoord.
 - **Een rol van een hoofdopdrachtnemer.** Brengt iemand mensen mee, dan zet hij zijn eigen rollen op het project. Het bedrijf ziet die hier niet. Hij ziet de rollen van het bedrijf niet.
 - **Laden en mislukt** volgens de leeswijzer.

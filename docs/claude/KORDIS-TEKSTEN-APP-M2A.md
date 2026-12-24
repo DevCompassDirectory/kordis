@@ -225,9 +225,6 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | `roles.add.title` | Rol toevoegen |
 | `roles.add.new` | Een nieuwe rol |
 | `roles.add.new.body` | Met een eigen naam en eigen eisen. |
-| `roles.add.own` | Een rol die jullie eerder gebruikten |
-| `roles.add.own.body` | De naam, de eisen en de antwoorden gaan mee als voorstel. |
-| `roles.add.example` | Een voorbeeldrol |
 | `roles.add.example.body` | Een begin. Jullie bepalen zelf wat je vraagt. |
 | `roles.add.choose` | Kiezen |
 | `roles.add.own.empty` | Jullie hebben nog geen eigen rollen. Kies een voorbeeld of maak een nieuwe rol. |
@@ -240,12 +237,25 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | `roles.delete.blocked` | Deze rol is niet te verwijderen: er zijn mensen op uitgenodigd. |
 | `roles.delete.done` | De rol is verwijderd. |
 | `roles.questions.note` | Open vragen houden het uitnodigen niet tegen. Afronden per persoon kan pas als de elf vragen zijn beantwoord. |
+| `roles.pick.own` | Onze rollen |
+| `roles.pick.own.body` | De naam en de eisen gaan mee. Je vult alleen in wat bij dit project hoort. |
+| `roles.pick.examples` | Voorbeelden |
+| `roles.pick.answers` | Antwoorden gaan mee als voorstel |
+| `roles.pick.newButton` | Nieuwe rol maken |
 
 ### De rol (E11)
 
 | Sleutel | Tekst |
 |---|---|
 | `role.title.new` | Nieuwe rol |
+| `role.take.lead` | De naam en de eisen komen van de rol. Je vult alleen in wat bij dit project hoort. |
+| `role.take.example` | Dit is een voorbeeld. Jullie bepalen zelf wat je vraagt, en kunnen de rol daarna wijzigen. |
+| `role.take.where` | {period} · {country} |
+| `role.take.change` | Periode of werkland wijzigen |
+| `role.take.other` | Een andere rol kiezen |
+| `role.summary.headcount_one` | {count} persoon |
+| `role.summary.headcount_other` | {count} mensen |
+| `role.edit.title` | De rol wijzigen |
 | `role.part1` | De rol |
 | `role.name` | Naam |
 | `role.name.hint` | Zoals jullie hem noemen. |
@@ -274,9 +284,10 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | `role.part2.confirm` | Dit klopt voor dit project |
 | `role.part2.proposed` | Voorstel van een eerdere rol |
 | `role.part2.done` | De elf vragen zijn beantwoord. |
+| `role.part2.review` | Antwoorden bekijken |
+| `role.part2.close` | Antwoorden sluiten |
 | `role.locked.title` | Er zijn mensen uitgenodigd |
 | `role.locked.body` | De naam, de periode en de eisen staan in hun uitnodiging en zijn niet meer te wijzigen. Een eis toevoegen kan wel. |
-| `role.locked.field` | Dit ligt vast omdat er mensen zijn uitgenodigd. |
 | `role.addRequirement` | Eis toevoegen |
 | `role.addRequirement.title` | Een vereist certificaat toevoegen |
 | `role.addRequirement.body` | Iedereen in deze rol krijgt een bericht. Tot ze het certificaat hebben, staat het bij hen als ontbrekend. Wie al een vastgelegd dossier heeft, houdt daarin de eisen van toen. |

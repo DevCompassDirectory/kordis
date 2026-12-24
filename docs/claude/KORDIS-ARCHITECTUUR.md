@@ -1722,3 +1722,14 @@ Pascal gaf akkoord op twee woorden die anders zijn dan de paginadocumenten van P
 | Een tijd | een nieuw veld `TimeInput` in `core/ui`: het tijdveld van de browser, 24 uur, per vijf minuten |
 | De mappen | de module had geen mappen `hooks/` en `schemas/`: `planning.ts`, `usePlanning.ts` en `shiftSchema.ts` staan naast `roles.ts` en `useRoles.ts`, zoals de rest van de module |
 
+
+### 3.95 Rollen opnieuw opgezet (24-12)
+
+| Onderwerp | Keuze |
+|---|---|
+| Rol toevoegen | een pagina in plaats van een venster met drie stappen: Onze rollen, de voorbeelden en een nieuwe rol op een scherm (E11 3). De keuze staat in het adres (`?rol=`, `?voorbeeld=`, `?nieuw=1`), zodat terug in de browser terug naar de keuze gaat. Een lege tab Rollen toont dezelfde keuze meteen. `AddRoleDialog` is weg |
+| Een rol overnemen | geen formulier: de naam en de eisen als tekst, alleen het aantal mensen. De periode en het werkland staan op die van het project, met een link om ze te wijzigen. `takeRole` roept `create_project_role` aan met het aantal, de periode en het land; de database nam die al aan. Geen migratie |
+| De rol als hij er is | een overzicht: de kaart De rol met Wijzigen (een venster), de elf vragen, en onderaan Persoon inhuren voor deze rol (naar E6 met `?rol=`) en Bewaren als rol van ons bedrijf. Zijn er mensen uitgenodigd, dan vraagt Wijzigen alleen het aantal, en staat Eis toevoegen op de kaart |
+| De elf vragen | klappen dicht als ze alle elf beantwoord zijn, ook meteen na het laatste antwoord. Antwoorden bekijken opent ze weer |
+| De rij in de tab Rollen | drie regels: de naam met de stand van de vragen als label, dan periode, land en hoeveel ingehuurd, dan de eisen. Zonder eisen blijft die regel weg. Meer heeft ook Persoon inhuren voor deze rol |
+| Weg | de teksten `role.locked.field`, `roles.add.own`, `roles.add.own.body` en `roles.add.example`: ze worden nergens meer gebruikt |

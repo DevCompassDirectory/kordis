@@ -1,5 +1,6 @@
 // The eleven questions of a role (E11 deel 2): one per screen, each answer kept at once. An answer from an
 // earlier role is a proposal until it is confirmed. There is no outcome here: that only exists per person.
+// Once all eleven are answered the questions fold away behind a button; answering the last one folds them too.
 import { useState } from "react";
 import "~/core/i18n/roles";
 import { useText } from "~/core/i18n/useText";
@@ -28,6 +29,7 @@ export function RoleQuestions({ roleId, questions, answers, lockedDossiers, onSa
   const [saving, setSaving] = useState<Saving>("idle");
   const [changed, setChanged] = useState(false);
   const [retry, setRetry] = useState<(() => void) | null>(null);
+  const [open, setOpen] = useState(() => !questions.every((q) => answers.some((a) => a.questionId === q.id && !a.isProposal)));
 
   const question = questions[index];
   if (!question) return null;
@@ -41,7 +43,21 @@ export function RoleQuestions({ roleId, questions, answers, lockedDossiers, onSa
     try {
       const outcome = await answerQuestion(roleId, q.id, value, withNote);
       if (outcome !== "ok") throw new Error(outcome);
-      setLocal((current) => ({ ...current, [q.id]: { questionId: q.id, value, note: withNote.trim() || null, isProposal: false } }));
+      setLocal((current) => {
+        const next = {
+          ...current,
+          [q.id]: {
+            questionId: q.id,
+            value,
+            note: withNote.trim() || null,
+            isProposal: false,
+          },
+        };
+        const doneBefore = questions.every((x) => current[x.id] && !current[x.id]!.isProposal);
+        const doneNow = questions.every((x) => next[x.id] && !next[x.id]!.isProposal);
+        if (doneNow && !doneBefore) setOpen(false);
+        return next;
+      });
       setSaving("saved");
       setRetry(null);
       setChanged(true);
@@ -66,44 +82,64 @@ export function RoleQuestions({ roleId, questions, answers, lockedDossiers, onSa
         <p className="m-0 text-[14px] leading-[22px] text-text-secondary">{text("role.part2.lead")}</p>
       </div>
       {proposals > 0 && <InlineNotice variant="neutral" title={text("role.part2.proposal")} />}
-      {answered === questions.length && <InlineNotice variant="neutral" title={text("role.part2.done")} />}
+      {answered === questions.length && (
+        <div data-questions-done="" className="flex flex-wrap items-center gap-3">
+          <InlineNotice variant="neutral" title={text("role.part2.done")} />
+          <Button
+            onClick={() => {
+              if (open) go(index);
+              setOpen(!open);
+            }}
+            aria-expanded={open}
+          >
+            {text(open ? "role.part2.close" : "role.part2.review")}
+          </Button>
+        </div>
+      )}
       {changed && lockedDossiers > 0 && <InlineNotice variant="neutral" title={text("role.answersChanged", { count: lockedDossiers })} />}
-      <QuestionCard
-        number={index + 1}
-        total={questions.length}
-        viewpointName={question.viewpointName}
-        question={question.question}
-        options={question.options}
-        value={answer?.value ?? null}
-        onChange={(value) => void save(question, value, note)}
-        note={note}
-        onNoteChange={(value) => setNotes((current) => ({ ...current, [question.id]: value }))}
-        hints={question.hints}
-        source={question.source}
-        facts={
-          question.help || question.reviewAtCompletion || answer?.isProposal ? (
-            <div className="flex flex-col gap-2">
-              {question.help && <p className="m-0 text-[13px] leading-5 text-text-secondary">{question.help}</p>}
-              {question.reviewAtCompletion && <p className="m-0 text-[13px] leading-5 text-text-secondary">{text("role.part2.terms")}</p>}
-              {answer?.isProposal && (
-                <div data-proposal="" className="flex flex-wrap items-center gap-3">
-                  <span className="text-[13px] leading-5 text-text-secondary">{text("role.part2.proposed")}</span>
-                  <Button onClick={() => void save(question, answer.value, note)}>{text("role.part2.confirm")}</Button>
+      {open && (
+        <>
+          <QuestionCard
+            number={index + 1}
+            total={questions.length}
+            viewpointName={question.viewpointName}
+            question={question.question}
+            options={question.options}
+            value={answer?.value ?? null}
+            onChange={(value) => void save(question, value, note)}
+            note={note}
+            onNoteChange={(value) => setNotes((current) => ({ ...current, [question.id]: value }))}
+            hints={question.hints}
+            source={question.source}
+            facts={
+              question.help || question.reviewAtCompletion || answer?.isProposal ? (
+                <div className="flex flex-col gap-2">
+                  {question.help && <p className="m-0 text-[13px] leading-5 text-text-secondary">{question.help}</p>}
+                  {question.reviewAtCompletion && (
+                    <p className="m-0 text-[13px] leading-5 text-text-secondary">{text("role.part2.terms")}</p>
+                  )}
+                  {answer?.isProposal && (
+                    <div data-proposal="" className="flex flex-wrap items-center gap-3">
+                      <span className="text-[13px] leading-5 text-text-secondary">{text("role.part2.proposed")}</span>
+                      <Button onClick={() => void save(question, answer.value, note)}>{text("role.part2.confirm")}</Button>
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-          ) : undefined
-        }
-      />
-      <div className="flex flex-wrap items-center gap-3">
-        <Button onClick={() => go(index - 1)} disabled={index === 0}>
-          {text("question.previous")}
-        </Button>
-        <Button variant="primary" onClick={() => go(index + 1)} disabled={index === questions.length - 1}>
-          {text("question.next")}
-        </Button>
-        <AutosaveStatus state={saving} onRetry={retry ?? undefined} />
-      </div>
+              ) : undefined
+            }
+          />
+          <div className="flex flex-wrap items-center gap-3">
+            <Button onClick={() => go(index - 1)} disabled={index === 0}>
+              {text("question.previous")}
+            </Button>
+            <Button variant="primary" onClick={() => go(index + 1)} disabled={index === questions.length - 1}>
+              {text("question.next")}
+            </Button>
+            <AutosaveStatus state={saving} onRetry={retry ?? undefined} />
+          </div>
+        </>
+      )}
+      {!open && <AutosaveStatus state={saving} onRetry={retry ?? undefined} />}
     </section>
   );
 }

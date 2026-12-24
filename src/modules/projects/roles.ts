@@ -157,6 +157,30 @@ export async function createRole(projectId: string, orgId: string, source: RoleS
   return data as string;
 }
 
+/** What a role from Onze rollen or an example needs on this project: the rest comes from the role itself. */
+export interface TakeValues {
+  headcount: number;
+  startsOn: string;
+  endsOn: string;
+  countryCode: string;
+}
+
+/** Put a role from Onze rollen or an example on the project, with only what differs per project. */
+export async function takeRole(projectId: string, orgId: string, source: "own" | "example", ref: string, values: TakeValues): Promise<string> {
+  const { data, error } = await client().rpc("create_project_role", {
+    p_project: projectId,
+    p_org: orgId,
+    p_source: source,
+    p_ref: ref,
+    p_headcount: values.headcount,
+    p_starts: values.startsOn,
+    p_ends: values.endsOn,
+    p_country: values.countryCode,
+  });
+  if (error) throw error;
+  return data as string;
+}
+
 export async function saveRole(roleId: string, values: RoleValues, withCertificates: boolean): Promise<SaveRoleOutcome> {
   const { data, error } = await client().rpc("save_project_role", {
     p_role: roleId,

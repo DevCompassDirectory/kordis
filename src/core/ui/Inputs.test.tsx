@@ -7,7 +7,7 @@ import { AmountInput, formatCents, parseCents } from "./AmountInput";
 import { DateInput } from "./DateInput";
 import { Field } from "./Field";
 import { FileDropzone } from "./FileDropzone";
-import { NumberInput, parseNumber } from "./NumberInput";
+import { NumberInput, parseNumber, stepNumber } from "./NumberInput";
 
 describe("parseCents and formatCents", () => {
   it.each([
@@ -51,6 +51,17 @@ function Amount() {
   );
 }
 
+describe("stepNumber", () => {
+  it("steps within min and max, starts from min when empty, and keeps a decimal step tidy", () => {
+    expect(stepNumber(4, 1, { min: 1, max: 5 })).toBe(5);
+    expect(stepNumber(5, 1, { min: 1, max: 5 })).toBe(5);
+    expect(stepNumber(1, -1, { min: 1 })).toBe(1);
+    expect(stepNumber(null, 1, { min: 1 })).toBe(1);
+    expect(stepNumber(null, -1, {})).toBe(0);
+    expect(stepNumber(0.2, 1, { step: 0.1 })).toBe(0.3);
+  });
+});
+
 describe("the fields", () => {
   it("AmountInput hands on cents and tidies up when left", async () => {
     const { user } = renderUi(<Amount />);
@@ -83,6 +94,35 @@ describe("the fields", () => {
     );
     expect(screen.getByLabelText("Uren").getAttribute("aria-invalid")).toBe("true");
     expect(screen.getByText("uur")).toBeTruthy();
+  });
+
+  it("NumberInput: arrow up and down change the number by a step, within min and max", async () => {
+    const seen: Array<number | null> = [];
+    function Count() {
+      const [value, setValue] = useState<number | null>(1);
+      return (
+        <Field label="Aantal">
+          <NumberInput
+            name="n"
+            value={value}
+            min={1}
+            max={3}
+            onChange={(v) => {
+              seen.push(v);
+              setValue(v);
+            }}
+          />
+        </Field>
+      );
+    }
+    const { user } = renderUi(<Count />);
+    const field = screen.getByLabelText("Aantal") as HTMLInputElement;
+    await user.click(field);
+    await user.keyboard("{ArrowUp}{ArrowUp}{ArrowUp}");
+    expect(field.value).toBe("3");
+    await user.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}");
+    expect(field.value).toBe("1");
+    expect(seen).toEqual([2, 3, 3, 2, 1, 1]);
   });
 
   it("FileDropzone refuses another type or a file that is too big, and hands on a good one", () => {

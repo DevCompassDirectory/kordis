@@ -1,5 +1,6 @@
 // A role on the project (E4.6 3): name, period and country, how many people, the requirements, and the
 // eleven questions answered or how many are open. No price: that belongs with the agreement with a person.
+// Three lines: the name with the questions as a label, then period, country and hired, then the requirements.
 import { Link, useNavigate } from "react-router";
 import { formatDay } from "~/core/i18n/format";
 import "~/core/i18n/projects";
@@ -16,9 +17,10 @@ interface Props {
   role: ProjectRole;
   names: Map<string, string>;
   onRemove: (role: ProjectRole) => void;
+  canHire: boolean;
 }
 
-export function RoleRow({ projectId, role, names, onRemove }: Props) {
+export function RoleRow({ projectId, role, names, onRemove, canHire }: Props) {
   const text = useText();
   const navigate = useNavigate();
   const open = questionsOpen(role);
@@ -26,26 +28,43 @@ export function RoleRow({ projectId, role, names, onRemove }: Props) {
   const country = isWorkCountry(role.countryCode) ? text(countryKey(role.countryCode)) : role.countryCode;
   return (
     <ListRow
-      stackOnPhone
       primary={
         <span className="flex flex-col gap-1.5">
-          <Link to={to} data-role={role.id} className={cx("font-medium text-text-primary no-underline hover:underline", focusRing)}>
-            {role.name}
-          </Link>
-          <RoleCertificates certificates={role.certificates} names={names} />
+          <span className="flex flex-wrap items-center gap-2.5">
+            <Link
+              to={to}
+              data-role={role.id}
+              className={cx("text-[15px] leading-6 font-medium text-text-primary no-underline hover:underline", focusRing)}
+            >
+              {role.name}
+            </Link>
+            <span
+              data-questions={open === 0 ? "done" : "open"}
+              className="inline-flex h-[22px] items-center rounded-sm border border-border-subtle bg-surface-sunken px-2 text-[12px] leading-none font-normal text-text-secondary"
+            >
+              {open === 0 ? text("roles.row.questions.done") : text("roles.row.questions.open", { count: open })}
+            </span>
+          </span>
+          <span className="text-[13px] leading-5 font-normal text-text-secondary tabular-nums">
+            {`${text("common.period", { from: formatDay(role.startsOn), to: formatDay(role.endsOn) })} · ${country} · ${text("roles.row.count", { hired: role.hired, needed: role.headcount })}`}
+          </span>
+          <RoleCertificates certificates={role.certificates} names={names} showNone={false} />
         </span>
       }
-      secondary={[
-        `${text("common.period", { from: formatDay(role.startsOn), to: formatDay(role.endsOn) })} · ${country}`,
-        text("roles.row.count", { hired: role.hired, needed: role.headcount }),
-        open === 0 ? text("roles.row.questions.done") : text("roles.row.questions.open", { count: open }),
-      ]}
       trailing={
         <Dropdown
           align="end"
           trigger={text("common.more")}
           items={[
             { label: text("roles.row.open"), onSelect: () => void navigate(to) },
+            ...(canHire
+              ? [
+                  {
+                    label: text("roles.row.hire"),
+                    onSelect: () => void navigate(`${href("projectHire", { id: projectId })}?rol=${role.id}`),
+                  },
+                ]
+              : []),
             { label: text("roles.delete"), danger: true, onSelect: () => onRemove(role) },
           ]}
         />

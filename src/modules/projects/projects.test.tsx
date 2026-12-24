@@ -231,7 +231,8 @@ describe("E4 Het project", () => {
     await waitFor(() => expect(page.router.state.location.pathname).toBe("/projecten/p2/rollen"));
     expect(await screen.findByText("Welke rollen heb je nodig?")).toBeTruthy();
     expect(screen.getByText("Nog niemand ingehuurd")).toBeTruthy();
-    expect(document.querySelectorAll("[data-choice]").length).toBe(3);
+    // The empty tab offers the choice at once: Onze rollen, the examples and a new role.
+    await waitFor(() => expect(document.querySelectorAll("[data-pick-group]").length).toBe(3));
   });
 
   it("a project you may not see is the same as one that does not exist", async () => {

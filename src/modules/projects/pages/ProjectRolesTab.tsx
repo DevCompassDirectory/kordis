@@ -8,12 +8,19 @@ import "~/core/i18n/roles";
 import { useText } from "~/core/i18n/useText";
 import { href } from "~/core/routing/paths";
 import { Button, ConfirmDialog, EmptyState, ErrorState, InlineNotice, List, Skeleton, useToast } from "~/core/ui";
-import { AddRoleChoices, AddRoleDialog } from "~/modules/projects/components/AddRoleDialog";
+import { type RolePick, RolePickList } from "~/modules/projects/components/RolePickList";
 import { RoleRow } from "~/modules/projects/components/RoleRow";
 import { useProjectOutlet } from "~/modules/projects/pages/ProjectPage";
 import { type ProjectRole, questionsOpen, removeRole } from "~/modules/projects/roles";
 import { projectKey } from "~/modules/projects/useProject";
 import { useCertificateTypes, useProjectRoles } from "~/modules/projects/useRoles";
+
+// The choice made on an empty tab opens Rol toevoegen with that choice in the address (E11 3).
+const pickHref = (projectId: string, choice: RolePick) => {
+  const base = href("projectRoleNew", { id: projectId });
+  if (choice.source === "new") return `${base}?nieuw=1`;
+  return choice.source === "own" ? `${base}?rol=${choice.role.id}` : `${base}?voorbeeld=${encodeURIComponent(choice.role.key)}`;
+};
 
 export default function ProjectRolesTab() {
   const text = useText();
@@ -26,7 +33,6 @@ export default function ProjectRolesTab() {
   const roles = useProjectRoles(project.id, orgId);
   const types = useCertificateTypes();
   const names = useMemo(() => new Map((types.data ?? []).map((t) => [t.key, t.name])), [types.data]);
-  const [adding, setAdding] = useState<false | "choose" | "own" | "example">(false);
   const [removing, setRemoving] = useState<ProjectRole | null>(null);
   const canAdd = project.archivedAt === null;
 
@@ -36,7 +42,9 @@ export default function ProjectRolesTab() {
   };
 
   if (roles.isError) {
-    return <ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={() => void roles.refetch()} />;
+    return (
+      <ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={() => void roles.refetch()} />
+    );
   }
   if (!roles.data || !orgId) {
     return (
@@ -53,10 +61,8 @@ export default function ProjectRolesTab() {
         <div className="flex flex-col gap-4">
           <EmptyState title={text("roles.empty.title")} body={text("roles.empty.body")} />
           {canAdd && (
-            <div className="mx-auto w-full max-w-[560px]">
-              <AddRoleChoices
-                onChoose={(choice) => (choice === "new" ? void navigate(href("projectRoleNew", { id: project.id })) : setAdding(choice))}
-              />
+            <div className="w-full max-w-[640px]">
+              <RolePickList orgId={orgId} names={names} onPick={(choice) => void navigate(pickHref(project.id, choice))} />
             </div>
           )}
         </div>
@@ -64,29 +70,18 @@ export default function ProjectRolesTab() {
         <>
           {canAdd && (
             <div>
-              <Button variant="primary" onClick={() => setAdding("choose")}>
+              <Button variant="primary" href={href("projectRoleNew", { id: project.id })}>
                 {text("roles.add")}
               </Button>
             </div>
           )}
-          <List columns={["minmax(0,1fr)", "auto", "auto", "auto", "auto"]}>
+          <List columns={["minmax(0,1fr)", "auto"]}>
             {roles.data.map((role) => (
-              <RoleRow key={role.id} projectId={project.id} role={role} names={names} onRemove={setRemoving} />
+              <RoleRow key={role.id} projectId={project.id} role={role} names={names} onRemove={setRemoving} canHire={canAdd} />
             ))}
           </List>
           {roles.data.some((role) => questionsOpen(role) > 0) && <InlineNotice variant="neutral" title={text("roles.questions.note")} />}
         </>
-      )}
-      {adding && (
-        <AddRoleDialog
-          key={adding}
-          open
-          initialStep={adding}
-          onClose={() => setAdding(false)}
-          projectId={project.id}
-          orgId={orgId}
-          onCreated={refresh}
-        />
       )}
       {removing && (
         <ConfirmDialog
