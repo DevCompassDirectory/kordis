@@ -10,7 +10,7 @@ Dit zijn de stappen die Claude Code niet kan of mag doen: wat geld kost, een acc
 
 Sinds 2.10 staat er werk klaar dat nog niet in het project staat: de laatste migratie in Supabase is 0048 (nagekeken op 24-12). Tot het erin staat, stelt E8 geen afspraak voor bij Aandachtspunten, kan niemand een dossier vastleggen, en geven het Startpunt, Dossiers en de historie een fout.
 
-1. **De twee sjablonen lezen** in `docs/sjablonen/`: de vaste afspraak en de opdrachtbevestiging, met de negen afspraken uit DOSSIER 10.7. Het is een concept; daarna leest de jurist ze. Zeg wat anders moet. Daarna zet Claude Code in het project:
+1. **De twee sjablonen lezen** in `docs/sjablonen/`: gedaan op 24-12, akkoord zoals voorgesteld. Een jurist leest ze nog, met de andere juridische teksten (hoofdstuk 8). Nu zet Claude Code in het project, zodra 2 klaar is:
    - migratie 0049 tot en met 0055, met `lock-dossier` (2.11), de functies van tekenen (2.12), die van buitenland en documenten (2.13), `answer-report` (B.6) en de zes van de uitvraag (2.14);
    - migratie 0056 met `create-sub-booking` (2.15), 0057 en 0058 met `export-dossier` (2.16 en 2.17);
    - migratie 0059 met `export-my-data`, `request-account-deletion` en `process-account-deletions` (2.18);
