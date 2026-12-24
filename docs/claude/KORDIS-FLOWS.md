@@ -2,7 +2,7 @@
 
 **Versie:** 0.13 (concept) | **Datum:** 24-12-2026 | **Status:** ter beoordeling
 
-*Wijzigingen t.o.v. 0.12: Planning (4.2) hoort bij de kern en komt voor de pilot. De planner doet alles vanuit het project, ook de uitvraag (PL-1). Bij de agenda twee kanten op kiest de gebruiker welke agenda's meetellen (PL-11).*
+*Wijzigingen t.o.v. 0.12: Planning (4.2) hoort bij de kern en komt voor de pilot. De planner doet alles vanuit het project, ook de uitvraag (PL-1). Bij de agenda twee kanten op kiest de gebruiker welke agenda's meetellen (PL-11). Bij P.2 (24-12) zijn de flows bijgewerkt naar de paginadocumenten: J3 en J7 zijn onderdeel van Team (J2), PL-3 stelt geen vervanger voor maar filtert, en PL-11 werkt met een adres per agenda.*
 
 *Wijzigingen t.o.v. 0.11: de besluiten van 19-12 verwerkt. De site toont op Functies een tijdlijn met alle modules, wat besluit 10 bijstelt. Er komt een blog met een nieuwsbrief (SI-4). De pilotcode vervalt: de uitnodiging is de code (KE-1). Eerst een account, dan handelen (KE-3, KE-23). Een ja op een uitvraag geldt tot de vroegste van de datum van het bedrijf en de termijn van de zzp'er (KE-23). De snelle route vervalt na zes maanden, wat open keuze 7 sluit. Een toeslag is een percentage of een vast bedrag. Aangepast: 4.0, SI-1, SI-4, KE-1, KE-3, KE-3b, KE-5, KE-9, KE-14, KE-22, KE-23, hoofdstuk 7 en de bijlage.*
 
@@ -460,7 +460,7 @@ Klaar wanneer: zijn gegevens kloppen. Wat er bij verwijderen blijft staan hoort 
 - Wie: planner, zzp'er
 - Begint bij: een verstuurde of geaccepteerde boeking
 
-1. Verandert de periode, de rol of het tarief, dan annuleert de planner de boeking en nodigt opnieuw uit. Een verstuurde boeking wijzigt nooit (E4.1, E6)
+1. Verandert de periode, de rol of het tarief, dan annuleert de planner de boeking en nodigt opnieuw uit. Een verstuurde boeking wijzigt nooit (E4.1, E6). Met Planning (24-12) kunnen de tijden van een shift wel veranderen: als voorstel, dat de zzp'er accepteert of afwijst (J1, D2). De afspraken van de klus veranderen niet
 2. Kan de zzp'er toch niet, dan trekt hij zich terug met een bericht (F4)
 3. Was het dossier al vastgelegd, dan trekt de planner het in met een reden (E8)
 4. Was de bevestiging al getekend, dan trekt de planner hem in. Beide partijen zien dat (E8, F4)
@@ -604,41 +604,42 @@ In de kern sinds 24-12 (MASTERPLAN besluit 33). De regel voor elke flow hier: de
 - Wie: planner, zzp'ers, medewerkers
 - Begint bij: een bestaand project (E4)
 
-1. Planner zet de projectdagen erin met tijden en budget (J1)
+1. Planner zet de rollen erin (E4.6) en daarna de dagen met hun shifts, met per shift hoeveel mensen per rol nodig zijn (J1). De stappenbalk van het project leidt hem: Rollen, Dagen, Team (E4)
 2. Planner stelt het team samen, op het project: eigen personeel direct, zzp'ers uitnodigen of een uitvraag doen per dag of shift, crew aanvragen (J2)
 3. Planner ziet per persoon certificaten, beschikbaarheid en botsingen (J2)
 4. Planner verstuurt de uitnodigingen (J2)
-5. Zzp'er accepteert per dag of per shift, of wijst af (D2, F4)
+5. Zzp'er accepteert per shift, of wijst af (D2, F4)
 6. Elke geaccepteerde zzp'er krijgt vanzelf een dossier en doorloopt KE-3 vanaf stap 9
-7. Planner ziet per dag begroot tegenover gepland (J3)
-8. Planner lost overboeking op: wie wel, wie niet (J3)
-9. Planner bevestigt de planning (J3)
+7. Planner ziet per dag nodig tegenover gepland (J2)
+8. Planner lost overboeking op: wie wel, wie niet (J2)
+9. Planner bevestigt de planning (J2)
 10. Iedereen ziet zijn shifts in de agenda (G1)
 
-Klaar wanneer: elke shift bezet en bevestigd is. Heeft iemand meer rollen op het project, dan kiest de planner per shift welke rol het is. De prijs blijft die van de klus.
+Klaar wanneer: elke shift bezet en bevestigd is. Heeft iemand meer rollen op het project, dan kiest de planner per shift welke rol het is. De prijs blijft die van de klus. De planner gaat in deze flow het project niet uit.
 
 **PL-2 Crew aanvragen bij een leverancier**
 
 - Wie: planner, crew-leverancier, crewleden
 - Begint bij: Team samenstellen (J2)
 
-1. Planner vraagt per shift een aantal mensen met een functie aan (J2)
+1. Planner vraagt per shift een aantal mensen met een rol aan (J2)
 2. Leverancier ziet de aanvraag in zijn inbox (J11)
 3. Leverancier opent hem en wijst crewleden toe (J12)
 4. Is een crewlid zzp'er, dan maakt de leverancier voor hem een dossier, als schakel in de keten (KE-5)
-5. Planner ziet namen en of vereiste certificaten ontbreken, niet meer dan dat (J3)
+5. Planner ziet namen en of vereiste certificaten ontbreken, niet meer dan dat (J2)
 
 Klaar wanneer: elke gevraagde plek een naam heeft.
 
 **PL-3 Iemand meldt zich ziek**
 
-- Wie: zzp'er of medewerker, planner
-- Begint bij: een bevestigde shift
+- Wie: zzp'er, medewerker of crewlid, planner, crew-leverancier
+- Begint bij: een geaccepteerde of bevestigde shift
 
-1. De persoon meldt zich ziek voor een of meer shifts (F4)
-2. Planner krijgt een melding en ziet de open shifts (J7)
-3. De app stelt vervangers voor: juiste functie, beschikbaar, certificaten geldig (J7)
-4. Planner nodigt een vervanger uit, die PL-1 vanaf stap 5 doorloopt
+1. De persoon meldt zich ziek voor een of meer shifts: een zzp'er in zijn klus (F4), een medewerker of crewlid in zijn agenda (G1)
+2. Planner krijgt een melding en ziet de open plekken in Team (J2)
+3. Planner zoekt een vervanger met de filters heeft de rol, kan op deze dagen en certificaten in orde al aan. De lijst staat op naam: Kordis stelt niemand voor (J2)
+4. Planner plant een eigen medewerker direct in, of nodigt een vervanger uit, die PL-1 vanaf stap 5 doorloopt
+5. Is het crew van een leverancier, dan krijgt de leverancier de melding en kiest hij de vervanger (J12). Het bedrijf krijgt een melding en ziet in Team Ziek gemeld onder Crew van een leverancier, en daarna de nieuwe naam, zonder stap 3 en 4 (J2)
 
 Klaar wanneer: de shift opnieuw bezet is.
 
@@ -656,11 +657,11 @@ Klaar wanneer: beide kanten hetzelfde hebben bevestigd. Een voorstel over de pri
 **PL-5 Eigen personeel beheren en inplannen**
 
 - Wie: eigenaar, planner, medewerker
-- Begint bij: Personeel (J6)
+- Begint bij: Eigen personeel (J6)
 
-1. Eigenaar voegt medewerkers toe met hun functies (J6, H3)
+1. Eigenaar nodigt medewerkers uit en kan hun rollen al meegeven (J6, H3)
 2. Eigenaar zet het interne uurtarief erbij, dat alleen hij ziet (J6)
-3. Medewerker accepteert de uitnodiging (D1)
+3. Medewerker accepteert de uitnodiging (D1). Zijn rollen gelden vanaf dan, en eigenaar en planner kunnen ze later wijzigen (J6)
 4. Planner plant een medewerker direct in, zonder uitnodiging en zonder dossier (J2)
 5. Medewerker ziet zijn shifts in de agenda (G1)
 
@@ -674,7 +675,7 @@ Klaar wanneer: eigen mensen en ingehuurde mensen in een planning staan.
 1. Ziet per week wie op welk project staat (J5)
 2. Ziet gaten: shifts zonder naam (J5)
 3. Ziet botsingen: iemand die op twee plekken staat (J5)
-4. Klikt door naar het project om het op te lossen (J2, J3)
+4. Klikt door naar het project om het op te lossen (J2)
 
 Klaar wanneer: geen gat en geen botsing meer in de periode waar hij naar kijkt.
 
@@ -697,7 +698,7 @@ Klaar wanneer: het team op de hoogte is. Dezelfde regel als bij KE-20: geen werk
 1. Beiden krijgen de vraag hoe het ging (G3)
 2. Beiden beoordelen de samenwerking, op vaste onderdelen (J9)
 3. De beoordelingen worden pas zichtbaar als beiden hebben ingevuld, of na een termijn (J9)
-4. De zzp'er kiest of beoordelingen op zijn profiel staan (F1)
+4. De zzp'er kiest of beoordelingen op zijn paspoort staan (F1)
 
 Klaar wanneer: beide kanten hebben beoordeeld. Een beoordeling gaat over het werk. De uitkomst van een dossier staat er nooit bij (principe 10).
 
@@ -707,7 +708,7 @@ Klaar wanneer: beide kanten hebben beoordeeld. Een beoordeling gaat over het wer
 - Begint bij: het Netwerk (E10)
 
 1. Planner markeert favorieten en zet een eigen notitie bij iemand, die alleen zijn bedrijf ziet (E10, E12)
-2. Planner legt met een crew-leverancier een vaste afspraak vast: een prijs per functie, voor een periode (J10)
+2. Planner legt met een crew-leverancier een vaste afspraak vast: een prijs per rol, voor een periode (J10)
 3. De leverancier bevestigt of doet een tegenvoorstel (J10)
 4. Bij een volgende aanvraag staat de afgesproken prijs al ingevuld (J2)
 
@@ -718,8 +719,8 @@ Klaar wanneer: beide kanten hetzelfde hebben bevestigd. De vaste afspraak met ee
 - Wie: crew-leverancier, crewlid
 - Begint bij: een bedrijf of een zzp'er die zelf inhuurt zet Crew leveren aan (H4)
 
-1. Voegt crewleden toe met hun functies (J13)
-2. Crewlid accepteert de uitnodiging en vult zijn paspoort (D1, F1)
+1. Voegt crewleden toe met hun rollen (J13)
+2. Crewlid accepteert de uitnodiging en vult zijn paspoort: iemand in dienst via D1, een zzp'er via de kennismaking (D5) (F1)
 3. Leverancier ziet per crewlid certificaten en inzet (J14)
 4. Leverancier ziet wie wanneer beschikbaar is, in een kalender (J15)
 
@@ -727,11 +728,11 @@ Klaar wanneer: de leverancier een aanvraag kan beantwoorden met namen. Verder me
 
 **PL-11 De eigen agenda twee kanten op koppelen**
 
-- Wie: zzp'er, medewerker
+- Wie: zzp'er, medewerker, crewlid
 - Begint bij: Agenda koppelen (H6)
 
-1. Koppelt zijn Google- of Microsoft-agenda (H6)
-2. Kiest welke van zijn agenda's meetellen, bijvoorbeeld prive en werk wel en de werkagenda van zijn partner niet (H6)
+1. Plakt per agenda het adres: iCloud, Google of Outlook (H6). Besloten op 24-12: een adres per agenda, geen koppeling via Google of Microsoft
+2. Zet per agenda aan of hij meetelt, bijvoorbeeld prive en werk wel en de werkagenda van zijn partner niet (H6)
 3. Zijn shifts staan in zijn eigen agenda
 4. Wat in de gekozen agenda's bezet is, telt in Kordis als niet beschikbaar, zonder dat iemand ziet wat het is (F5)
 5. De planner ziet bij het samenstellen een botsing, niet de reden (J2)
@@ -746,7 +747,7 @@ Klaar wanneer: hij zijn beschikbaarheid niet meer dubbel bijhoudt.
 1. Kiest dupliceren (E4)
 2. Kiest wat meegaat: rollen met hun antwoorden, dagen en shifts, materiaal (E3)
 3. Kiest de nieuwe periode (E3)
-4. Nodigt de mensen opnieuw uit. Namen en dossiers gaan nooit mee
+4. Plant de mensen opnieuw in, in Team (J2). Namen en dossiers gaan nooit mee
 
 Klaar wanneer: het jaarlijkse evenement in een paar minuten klaarstaat.
 
@@ -1516,16 +1517,16 @@ Gemaakt door de flows te doorzoeken op paginanummers uit KORDIS-PAGINALIJST 0.12
 | E4.5 | Keten en onderaannemers (tab) | KE-5 |
 | E4.6 | Rollen (tab) | KE-3, VH-3 |
 | E5 | Project bewerken | KE-8, KE-15 |
-| E6 | Persoon inhuren | KE-3, KE-3b, KE-4, KE-5, KE-15, KE-24, UR-3 |
+| E6 | Persoon inhuren | KE-3, KE-3b, KE-4, KE-5, KE-15, KE-24, PL-1, UR-3 |
 | E7 | Dossiers, overzicht | KE-10, KE-11 |
 | E8 | Dossierdetail | KE-3, KE-3b, KE-10, KE-15, UR-1 |
 | E9 | Afronden per persoon (was: Checklist invullen) | KE-3, KE-3b, PF-2 |
 | E10 | Netwerk | KE-9, KE-11, KE-22, PL-9 |
 | E11 | Rol op het project: naam, vereiste certificaten en de elf vragen over het werk | KE-3, PF-2 |
 | E12 | Persoon in het netwerk, met de vaste afspraken | KE-3, KE-22, KE-24, PL-9, UR-3 |
-| E13 | Uitvragen, overzicht | KE-23 |
-| E14 | Uitvraag maken: projecten, rollen, dagen en aan wie | KE-23 |
-| E15 | Uitvraag: antwoorden bekijken en toewijzen | KE-23, KE-24 |
+| E13 | Uitvragen, overzicht | KE-23, PL-1 |
+| E14 | Uitvraag maken: projecten, rollen, dagen en aan wie. Een paneel in Team | KE-23, PL-1 |
+| E15 | Uitvraag: antwoorden bekijken en toewijzen. Een paneel in Team | KE-23, KE-24, PL-1 |
 | F1 | Werk-paspoort | KE-2, KE-3, KE-4, KE-7, KE-18, KE-22, PL-8, PL-10 |
 | F2 | Ondernemers-intake | KE-2, KE-3, KE-7 |
 | F3 | Mijn klussen | KE-16 |
@@ -1535,7 +1536,7 @@ Gemaakt door de flows te doorzoeken op paginanummers uit KORDIS-PAGINALIJST 0.12
 | F7 | Uitvragen aan mij, overzicht | KE-23 |
 | F8 | Uitvraag beantwoorden | KE-23, KE-24 |
 | F9 | Mijn opdrachtgevers en afspraken | KE-22, KE-24 |
-| G1 | Agenda | KE-9, KE-18, PL-1, PL-5, PF-5 |
+| G1 | Agenda | KE-9, KE-18, PL-1, PL-3, PL-5, PF-5 |
 | G2 | Te ondertekenen | KE-6, KE-16, KE-18, KE-22 |
 | G3 | Meldingen | KE-4, KE-7, KE-13, KE-19, KE-20, KE-21, KE-23, PL-8, VH-12, BH-3 |
 | H1 | Account | KE-14, PF-1 |
@@ -1543,22 +1544,22 @@ Gemaakt door de flows te doorzoeken op paginanummers uit KORDIS-PAGINALIJST 0.12
 | H3 | Team en rollen | KE-8, PL-5 |
 | H4 | Modules en abonnement | KE-11, KE-13, KE-21, PL-10 |
 | H5 | Meldingsvoorkeuren | KE-19 |
-| H6 | Agenda koppelen (iCal, later ook twee kanten op) | KE-9, PL-11 |
+| H6 | Agenda koppelen: de agendalink, en een adres per eigen agenda | KE-9, PL-11 |
 | H7 | Gegevens en privacy: kopie opvragen, account verwijderen | KE-14 |
 | H8 | Onze rollen: de rollen van het bedrijf met hun eisen, en de voorbeeldrollen | KE-3 |
 | I1 | Pagina niet gevonden | KE-17 |
 | I2 | Geen toegang | KE-17 |
 | I3 | Er ging iets mis | KE-17 |
-| J1 | Projectdagen en budget (tab) | PL-1 |
-| J2 | Team samenstellen (tab) | PL-1, PL-2, PL-4, PL-5, PL-6, PL-9, PL-11, EV-4 |
-| J3 | Planningsoverzicht en bevestigen (tab) | PL-1, PL-2, PL-6 |
+| J1 | Dagen (tab) | PL-1, PL-12 |
+| J2 | Team (tab), met J3 en J7 erin | PL-1, PL-2, PL-3, PL-4, PL-5, PL-6, PL-9, PL-11, PL-12, KE-23, EV-4 |
+| J3 | Planningsoverzicht en bevestigen, onderdeel van J2 | PL-1, PL-2, PL-6 |
 | J4 | Projectchat (tab) | PL-7 |
 | J5 | Planbord over alle projecten | PL-6 |
 | J6 | Personeel | PL-5 |
-| J7 | Ziekmeldingen en vervanging | PL-3 |
+| J7 | Ziekmeldingen en vervanging, onderdeel van J2 | PL-3 |
 | J8 | Berichten | PL-7 |
 | J9 | Beoordelingen | PL-8 |
-| J10 | Vaste afspraken met crew-leveranciers | PL-9 |
+| J10 | Afspraken met crew-leveranciers | PL-9 |
 | J11 | Aanvragen | PL-2 |
 | J12 | Aanvraagdetail met crew toewijzen | PL-2 |
 | J13 | Mijn crew | PL-10 |

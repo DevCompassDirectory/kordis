@@ -861,7 +861,7 @@ interface NavItem {
   labelKey: string;
   icon: IconName;
   group: 'work' | 'modules' | 'everyone' | 'footer';
-  counter?: 'signatures' | 'notifications' | 'dossiers_open' | 'inquiries_open';
+  counter?: 'signatures' | 'notifications' | 'dossiers_open' | 'inquiries_open' | 'messages';
   permission?: PermissionKey;
 }
 
@@ -881,6 +881,19 @@ export function buildNavigation(party: ActiveParty): NavItem[];
 - **Tijdens de pilot is er geen groep Modules** in de rail. Er is niets te koop.
 - **Een onderdeel staat in de rail zodra zijn pagina bestaat.**
 - **In de navigatie van een zzp'er komt het woord organisatie niet voor.**
+
+**Met Planning (P.2, 24-12).** Planning hoort bij de kern, dus de plekken komen er voor iedereen bij, zodra hun pagina bestaat:
+
+| Plek | Wie | Waar |
+|---|---|---|
+| Planbord (J5) | eigenaar en planner van een bedrijf, en een zzp'er die zelf inhuurt | Werk, na Projecten |
+| Berichten (J8) | iedereen | Voor iedereen, voor Te ondertekenen. De teller `messages` zegt hoeveel gesprekken iets ongelezen hebben |
+| Crew leveren: Aanvragen (J11) en Mijn crew (J13) | wie Crew leveren aanzette (H4), eigenaar en planner | een eigen groep onder Werk |
+| Eigen personeel (J6) en Afspraken met crew-leveranciers (J10) | eigenaar en planner | tabs van Netwerk, geen eigen plek |
+| Dagen, Team en Chat (J1, J2, J4) | wie het project ziet | tabs van het project, geen eigen plek |
+| Beoordelingen (J9) | eigenaar, planner, de projectleider bij zijn eigen projecten, en de zzp'er | geen eigen plek: via de melding, de persoon in het netwerk (E12), het paspoort (F1) en de opdrachtgever (F9) |
+
+Een medewerker van een bedrijf heeft Agenda, Paspoort en Berichten, met Te ondertekenen en Meldingen. Uitvragen blijft een plek in het menu, als lijst die naar de projecten leidt (E13).
 
 ```ts
 interface RailProps { switcher: ReactNode; groups: Array<{ key: string; label?: string; items: RailItemProps[] }>; footer: RailItemProps[]; collapsed: boolean; onToggle: () => void; }

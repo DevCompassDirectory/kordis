@@ -4,7 +4,7 @@
 |---|---|
 | Route | `/uitvragen` |
 | Voor wie | eigenaar en planner |
-| Fase | M2. Nieuw |
+| Fase | M2. Nieuw. Planning maakt de uitvraag onderdeel van het project in stap P.2 |
 | Flows | KE-23 |
 
 Rechten en patronen staan in `paginas/E00-bedrijf-rechten-en-patronen.md`.
@@ -50,6 +50,14 @@ Alle uitvragen van het bedrijf, met per uitvraag hoe ver het is: wie heeft geant
 
 - **Een uitvraag is voor mensen, een offerteaanvraag voor leveranciers.** Dat laatste komt met een module en staat hier niet.
 - **De termijn is een belofte aan de zzp'er.** Een uitvraag waarvan de termijn nadert, staat op het Startpunt.
+
+## 10. Met Planning (P.2, 24-12)
+
+De uitvraag wordt onderdeel van het project (ARCHITECTUUR 3.89). Je begint hem in Team (J2), met de shifts van dat project, en je kunt andere projecten erbij zetten zoals nu (KE-23). Deze pagina blijft de lijst van alle uitvragen.
+
+- **Uitvraag maken** opent eerst de keuze van een project. Daarna het paneel in Team van dat project.
+- **Een uitvraag openen** gaat naar Team van het project. Gaat hij over meer projecten, dan opent een korte lijst met per project hoeveel plekken er zijn toegewezen, met een link naar Team van dat project.
+- **De regels** van een uitvraag zijn nu shifts of dagen met een rol en een aantal.
 
 ## Klaar wanneer
 

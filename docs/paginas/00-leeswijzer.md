@@ -62,10 +62,12 @@ Er zijn twee uitgangspunten: die van de zzp'er en die van het bedrijf. De app vo
 | | Zzp'er | Bedrijf |
 |---|---|---|
 | Start | Werk-paspoort | Startpunt |
-| Hoofdmenu | Paspoort, Klussen, Uitvragen, Opdrachtgevers, Agenda | Startpunt, Projecten, Uitvragen, Dossiers, Netwerk, Agenda |
-| Voor iedereen | Te ondertekenen, Meldingen, Instellingen | Te ondertekenen, Meldingen, Instellingen |
+| Hoofdmenu | Paspoort, Klussen, Uitvragen, Opdrachtgevers, Agenda | Startpunt, Projecten, Planbord, Uitvragen, Dossiers, Netwerk, Agenda |
+| Voor iedereen | Berichten, Te ondertekenen, Meldingen, Instellingen | Berichten, Te ondertekenen, Meldingen, Instellingen |
 
-Een zzp'er die Zelf mensen inhuren aanzet, krijgt Projecten, Dossiers en Netwerk erbij in dezelfde navigatie. De uitvragen die hij krijgt en de uitvragen die hij stuurt staan dan onder een kop, met twee tabs.
+Een zzp'er die Zelf mensen inhuren aanzet, krijgt Projecten, Planbord, Dossiers en Netwerk erbij in dezelfde navigatie. De uitvragen die hij krijgt en de uitvragen die hij stuurt staan dan onder een kop, met twee tabs.
+
+Met Planning (24-12): het Planbord staat onder Werk na Projecten, voor eigenaar en planner. Berichten is er voor iedereen, voor Te ondertekenen. Wie Crew leveren aanzet (H4), krijgt de groep Crew leveren met Aanvragen en Mijn crew, voor eigenaar en planner. De volledige navigatie staat in COMPONENTS 5.4.
 
 ### Tijdens de besloten pilot
 
@@ -94,7 +96,8 @@ Elk document zegt onder Standen wat er tijdens de pilot anders is.
 | H. Instellingen | H1 tot en met H8 | concept, 19-12 |
 | I. Systeempagina's | I1 tot en met I3, in een document | concept, 19-12 |
 | A. Publieke site, pagina's van modules | A5 tot en met A7, A14, A15, A18 tot en met A21 | bij de module |
-| J tot en met T | de modules, het platform en ons beheer | na de kern |
+| J. Planning, sinds 24-12 deel van de kern | J1 tot en met J15, zonder J3 en J7 (die zitten in J2), en een hoofdstuk Met Planning in de bestaande documenten | concept, 24-12 |
+| K tot en met T | de modules, het platform en ons beheer | na de kern |
 
 De sitepagina's van een module maken we wanneer de bouw van die module begint. Ze mogen eerder niet op de site staan, en hun inhoud hangt af van wat de module dan echt doet.
 

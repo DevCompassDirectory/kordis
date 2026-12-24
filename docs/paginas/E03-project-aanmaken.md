@@ -4,7 +4,7 @@
 |---|---|
 | Route | `/projecten/nieuw` |
 | Voor wie | eigenaar, planner, projectleider, en een zzp'er die zelf inhuurt |
-| Fase | M2. Nieuw |
+| Fase | M2. Nieuw. Planning verandert het na opslaan en voegt dupliceren toe in stap P.2 |
 | Flows | KE-1, KE-3 |
 
 Rechten en patronen staan in `paginas/E00-bedrijf-rechten-en-patronen.md`.
@@ -54,6 +54,15 @@ De knop Project aanmaken, en Annuleren.
 - **Het werkland van het project is een uitgangspunt.** Het werkland dat telt voor de regels staat bij de rol, zodat een project in twee landen kan.
 - **Een project uit een ander project** (dupliceren) komt met Planning. Wel in de kern: bij het maken van een rol kiest hij een rol die het bedrijf eerder gebruikte.
 - **Een project zonder mensen kost niets en telt nergens mee.**
+
+## 10. Met Planning (P.2, 24-12)
+
+Planning hoort bij de kern (MASTERPLAN besluit 33). De flow van de planner loopt vanaf hier zonder het project te verlaten: Project aanmaken, dan Rollen, Dagen en Team (E4).
+
+- **Na het opslaan** opent het project op Rollen, zoals nu, met de stappenbalk van het project erboven (E4): 1 Rollen, 2 Dagen, 3 Team.
+- **De periode zet de dagen klaar.** Elke datum van de periode staat daarna in Dagen (J1), nog zonder shifts.
+- **Een project uit een ander project** (PL-12). In het menu van een project staat Dupliceren. Dat opent dit formulier met de velden van het oude project ingevuld, behalve de periode, en een blok Wat gaat mee: de rollen met hun antwoorden, de dagen en shifts met wat nodig is, en, als die module er is, het materiaal. De dagen schuiven mee naar de nieuwe periode. Namen, klussen en dossiers gaan nooit mee. Na opslaan staat de planner op Team, met alleen open plekken.
+- **Projectdagen, shifts en budget** uit hoofdstuk 8 zijn de tab Dagen. Het budget is daar het aantal mensen per rol per shift, geen bedrag (J1 8).
 
 ## Klaar wanneer
 

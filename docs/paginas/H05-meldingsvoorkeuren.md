@@ -4,7 +4,7 @@
 |---|---|
 | Route | `/instellingen/meldingen` |
 | Voor wie | iedereen met een account |
-| Fase | M3. Nieuw |
+| Fase | M3. Nieuw. Planning voegt groepen toe in stap P.2 |
 | Flows | KE-19 |
 
 ## 1. Functie
@@ -33,6 +33,13 @@ Kiezen welke meldingen ook per mail komen. In de app komt alles.
 - **Per groep, niet per soort.** Dertig schakelaars zet niemand goed.
 - **Elke mail heeft onderaan een link hierheen.**
 - **Geen nieuwsbrief en geen reclame** via deze weg. Kordis mailt alleen over wat er in het account gebeurt. Nieuws over het product is een aparte keuze, die uit staat.
+
+## 10. Met Planning (P.2, 24-12)
+
+- **Twee groepen erbij:** Planning (ingepland, gewijzigde shifts, de planning bevestigd, ziekmeldingen, namen van een leverancier, afspraken met een crew-leverancier en beoordelingen) en Berichten (de chat van een project en berichten aan jou). De berichten bij een klus blijven in de groep Klus.
+- **Een mail over de chat of een bericht** komt hooguit een keer per uur per gesprek, en bevat nooit de tekst.
+- **Een crew-leverancier** heeft de groep Crew leveren (aanvragen, gewijzigde shifts, ziekmeldingen van crew en afspraken met opdrachtgevers), alleen als hij Crew leveren aanzette (H4).
+- **Welke soort in welke groep valt**, staat in G3 10.
 
 ## Klaar wanneer
 

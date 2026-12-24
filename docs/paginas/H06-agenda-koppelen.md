@@ -4,12 +4,12 @@
 |---|---|
 | Route | `/instellingen/agenda-koppeling` |
 | Voor wie | iedereen met een account |
-| Fase | M3. Nieuw |
-| Flows | KE-9 |
+| Fase | M3. Nieuw. Planning maakt het in stap P.2 twee kanten op, met een adres per eigen agenda (hoofdstuk 10) |
+| Flows | KE-9, PL-11 |
 
 ## 1. Functie
 
-De klussen uit Kordis in de eigen agenda zetten: die van Google, Apple of Outlook. In de kern gaat dat een kant op, met een adres dat de eigen agenda ophaalt.
+De klussen uit Kordis in de eigen agenda zetten: die van Google, Apple of Outlook. Tot Planning gaat dat een kant op, met een adres dat de eigen agenda ophaalt. Met Planning gaat het ook de andere kant op (hoofdstuk 10).
 
 ## 3. Wat erop staat
 
@@ -43,8 +43,84 @@ De klussen uit Kordis in de eigen agenda zetten: die van Google, Apple of Outloo
 - **Wie het adres heeft, ziet de agenda.** De pagina zegt dat het adres als een wachtwoord is, en dat een nieuw adres maken het oude dichtzet.
 - **Zo weinig mogelijk in de agenda.** Geen prijs, geen afspraken, geen namen van anderen, geen stand van een dossier. Een agenda wordt gedeeld met een partner of staat open op een scherm.
 - **Het bijwerken bepaalt de eigen agenda.** Google haalt soms maar een paar keer per dag op. De pagina zegt dat, zodat niemand denkt dat Kordis traag is.
-- **Twee kanten op**, waarbij de eigen afspraken tellen als niet beschikbaar, komt met Planning. Dat vraagt toegang tot de agenda van de gebruiker en is een extra dienst in de privacyverklaring.
-- **Bij twee kanten op kiest de gebruiker welke agenda's meetellen** (besluit van Pascal, 24-12). Iemand heeft vaak meer agenda's: prive, zijn werk, het werk van zijn partner, een gedeelde agenda met zijn partner. Hij vinkt aan welke een dag bezet maken. Een agenda die niet is aangevinkt, leest Kordis niet.
+- **Twee kanten op**, waarbij de eigen afspraken tellen als niet beschikbaar, komt met Planning, met een adres per agenda (hoofdstuk 10). Het is een extra dienst in de privacyverklaring.
+- **Bij twee kanten op kiest de gebruiker welke agenda's meetellen** (besluit van Pascal, 24-12). Iemand heeft vaak meer agenda's: prive, zijn werk, het werk van zijn partner, een gedeelde agenda met zijn partner. Hij zet per agenda aan of hij meetelt. Een agenda die uit staat, leest Kordis niet.
+
+## 10. Met Planning (P.2, 24-12)
+
+Besloten door Pascal op 24-12: de eigen agenda gaat twee kanten op met een adres per agenda (MASTERPLAN besluit 36, ARCHITECTUUR 3.89, PL-11). Een koppeling met Google of Microsoft via inloggen komt er niet: die werkt niet met iCloud en vraagt een keuring door Google. Wat hoofdstuk 8 eerder zei over toegang tot de agenda en agenda's aanvinken, gaat nu zo.
+
+De pagina krijgt twee delen: Je shifts in je eigen agenda (de agendalink van nu) en Je eigen agenda's in Kordis (nieuw).
+
+### Je shifts in je eigen agenda
+
+De agendalink blijft zoals hij is, met shifts:
+
+- **Per shift een afspraak** met begin en eind, in plaats van een afspraak over hele dagen. Een klus zonder shifts blijft hele dagen.
+- **Wat erin staat** (blok 4) wordt per shift: het project, de plaats, begin en eind, de rol en het bedrijf. Nog steeds geen prijs.
+- **De stand.** Een shift die nog niet is bevestigd, staat er als Nog niet bevestigd, een bevestigde als Bevestigd (in het bestand `STATUS:TENTATIVE` en `STATUS:CONFIRMED`). De omschrijving zegt het ook in woorden, met de woorden van F4 10. Een gewijzigde shift die op zijn akkoord wacht, staat er met de nieuwe tijden en Wacht op je akkoord over tijden.
+- **Wat eruit gaat** bij het volgende ophalen: een shift waarvoor hij zich ziek meldde, en een shift die het bedrijf weghaalde.
+- **Een medewerker** krijgt in zijn adres zijn ingeplande shifts.
+- **Een project** (blok 6): per persoon per shift een afspraak, {rol}: {naam}, met de tijden. Eigen medewerkers en crew staan erbij.
+
+### Je eigen agenda's in Kordis
+
+**Wat erop staat**
+
+1. **Wat het doet**, in twee zinnen: wat bezet is in de agenda's die je aanzet, telt in Kordis als niet beschikbaar. Kordis bewaart alleen wanneer je bezet bent, nooit wat het is.
+2. **De lijst van agenda's.** Elke agenda is een regel, met de naam die hij hem gaf, de dienst waar het adres vandaan komt (iCloud, Google, Outlook of een andere), de schakelaar Telt mee, en wanneer Kordis hem voor het laatst ophaalde. Lukt het ophalen niet, dan staat er sinds wanneer.
+3. **De knop Agenda toevoegen.**
+4. **Hoe je het adres vindt**, per dienst in een paar stappen, dicht en open te klikken. iCloud: de agenda openbaar delen en het adres kopieren. Google: het geheime adres in iCal-indeling. Outlook: de agenda publiceren, met de stand waarin alleen te zien is wanneer je bezet bent, en het ICS-adres kopieren. De stappen lezen we bij het bouwen na op de hulppagina's, zoals bij de agendalink (ARCHITECTUUR 3.85).
+5. **Wat Kordis bewaart**, in een zin: begin en eind, geen titel, geen plaats, geen deelnemers.
+
+**Wat je er kunt doen**
+
+| Handeling | Wat er gebeurt |
+|---|---|
+| Agenda toevoegen | een naam en het adres. Kordis haalt het meteen een keer op en zegt of het werkt. Lukt het niet, dan zegt de pagina waarom in gewone woorden, en wordt er niets bewaard. Lukt het, dan staat de agenda in de lijst en telt hij meteen mee |
+| Telt mee, aan of uit | uit: Kordis haalt het adres niet meer op en gooit de bezette tijden van die agenda meteen weg. Aan: Kordis haalt hem meteen opnieuw op |
+| Naam wijzigen | meteen. De naam is alleen voor hem |
+| Adres vervangen | een nieuw adres plakken, bijvoorbeeld nadat hij in zijn agenda een nieuw geheim adres maakte. Zoals toevoegen |
+| Verwijderen | na een bevestiging. Het adres en de bezette tijden van die agenda zijn meteen weg |
+
+**Hoe het ophalen werkt**
+
+- **Elk half uur** haalt Kordis alle agenda's op die meetellen, en meteen na toevoegen, vervangen of aanzetten. Een nieuwe afspraak telt dus hooguit een half uur later. De pagina zegt dat.
+- **Van vandaag tot een jaar vooruit.** Wat voorbij is, gaat weg. Herhalende afspraken rekent Kordis uit binnen die periode.
+- **Wat telt**: elke afspraak die de agenda als bezet geeft. Een afspraak die de agenda als vrij markeert, telt niet, en een afgezegde afspraak ook niet. Een afspraak van een hele dag maakt de hele dag bezet, en bij meer dagen elke dag.
+- **Afspraken uit Kordis zelf tellen niet.** Staan zijn shifts via de agendalink in dezelfde agenda, dan herkent Kordis ze aan hun kenmerk en slaat ze over, zodat een shift niet met zichzelf botst. De agendalink van Kordis zelf kan hij niet toevoegen.
+- **Lukt het ophalen niet**, dan blijven de laatst opgehaalde tijden tellen. De regel in de lijst en Beschikbaarheid (F5) zeggen sinds wanneer het niet lukt.
+- **Hoe het telt** in Kordis, per tijd en per dag, staat in F5 10.
+
+**Standen**
+
+- **Nog geen eigen agenda.** De uitleg, de stappen per dienst en Agenda toevoegen.
+- **Een adres werkt niet meer.** Bij die regel sinds wanneer, en wat hij kan doen: het adres vervangen of de agenda verwijderen.
+- **Alle agenda's uit.** Er telt niets mee. De pagina zegt het.
+- **Laden en mislukt** volgens de leeswijzer.
+- **Tijdens de pilot.** Geen verschil.
+
+**Wie wat mag**
+
+Iedereen met een account, voor zijn eigen agenda's: ook een medewerker en een crewlid (PL-11). Niemand anders ziet de lijst, de namen of de tijden. Een planner ziet alleen kan, bezet of een botsing (J2, F5), nooit wat het is of uit welke agenda.
+
+**Wat verder belangrijk is**
+
+- **Het adres is geheim.** Na opslaan toont Kordis het niet meer in zijn geheel, ook niet aan hemzelf: alleen de dienst. Het staat in geen melding, mail, foutmelding of logboek. Wie het wil terugzien, kijkt in zijn eigen agenda.
+- **Het adres geeft de hele agenda.** Kordis leest bij het ophalen alles, bewaart alleen begin en eind en gooit de rest meteen weg. De pagina zegt dat. Bij iCloud is een openbare agenda te zien voor wie het adres heeft; de pagina zegt dat voor hij deelt. Bij Outlook raadt de pagina de stand aan waarin alleen bezet te zien is.
+- **Alleen wat bezet is, nooit waarom.** Ook Kordis weet niet wat een afspraak is.
+- **De privacyverklaring krijgt een nieuwe versie als dit gebouwd wordt** (BOUWPLAN MP): dat Kordis de eigen agenda's ophaalt die de gebruiker aanzet, dat het alleen begin en eind bewaart, hoe lang (tot het voorbij is, of tot hij de agenda uitzet of verwijdert), en dat niemand anders het ziet.
+
+**Gegevens**
+
+Nieuw in stap P.4, de namen zijn een voorstel:
+
+- `calendar_sources`: per persoon per agenda de naam, het adres, of hij meetelt, wanneer hij voor het laatst is opgehaald en de laatste fout. Het adres leest alleen de server: de browser kan de kolom niet lezen, ook niet voor zijn eigen rij, en het staat versleuteld (bijvoorbeeld in Supabase Vault). De lijst op deze pagina komt uit `my_calendar_sources()`, zonder adres.
+- `calendar_busy_times`: per agenda begin en eind en of het een hele dag is. Niets anders: geen titel, plaats, deelnemers, omschrijving of kenmerk. Bij elk ophalen vervangt Kordis alle tijden van die agenda.
+- De edge function `save-calendar-source` voor toevoegen en vervangen: hij kijkt het adres na, haalt het een keer op en bewaart het. Alleen `https` (een `webcal`-adres wordt `https`), geen adres binnen een eigen netwerk, met een grens aan de grootte van het bestand en aan de tijd.
+- De edge function `fetch-calendars`, elk half uur via pg_cron, met het `cron_secret` zoals `send-reminders`, en met `--no-verify-jwt`.
+- Aan of uit, de naam en verwijderen via functies in de database (`set_calendar_source`, `remove_calendar_source`). Uitzetten en verwijderen halen de tijden in dezelfde stap weg.
+- De rest van Kordis leest wie bezet is alleen via de functies van beschikbaarheid (F5 10), nooit uit de tabel zelf. Wie zijn account verwijdert, verliest alles in dezelfde stap (migratie 0059).
 
 ## Klaar wanneer
 

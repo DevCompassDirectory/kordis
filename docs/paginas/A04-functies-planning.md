@@ -65,7 +65,7 @@ Van de tijdlijn (A2). Daarna naar de aanmelding als pilot, of naar de nieuwsbrie
 
 Wat het eerste besluit vraagt: tien schetsen die in dezelfde stijl zijn getekend en duidelijk als schets zijn gemerkt. Ze worden gemaakt uit dezelfde bouwstenen als de voorbeelden van Mensen en dossiers, zodat ze weinig extra werk zijn en later zonder verbouwing echte voorbeelden worden.
 
-3. **Beoordelingen staan op de pagina**, met erbij dat de zzp'er kiest of ze op zijn profiel staan.
+3. **Beoordelingen staan op de pagina**, met erbij dat de zzp'er kiest of ze op zijn paspoort staan.
 
 ## Klaar wanneer
 

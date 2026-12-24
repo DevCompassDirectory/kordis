@@ -4,8 +4,8 @@
 |---|---|
 | Route | `/klus/:token` |
 | Voor wie | een zzp'er die voor een klus is uitgenodigd, met of zonder account |
-| Fase | M2. Nieuw |
-| Flows | KE-3, KE-3b, KE-4, KE-5, KE-17, KE-24 |
+| Fase | M2. Nieuw. Planning voegt in stap P.2 de shifts toe, met accepteren per shift en een voorstel op dagen en tijden (hoofdstuk 10) |
+| Flows | KE-3, KE-3b, KE-4, KE-5, KE-17, KE-24, PL-1, PL-4 |
 
 Het patroon staat in `paginas/D00-linkpaginas-patroon.md`.
 
@@ -76,6 +76,56 @@ Alleen wie het token heeft, en na het accepteren de zzp'er zelf. Hij ziet zijn e
 1. **Een ander voorstel doen vraagt eerst een account.** Besloten op 19-12. Afwijzen kan zonder.
 2. **Ziet de zzp'er de antwoorden van het bedrijf voor het vastleggen?** Nu niet. Er is iets voor te zeggen dat hij ze kan lezen en erop kan reageren voor ze vastliggen. Dat is een vraag voor de jurist en voor jullie (DOSSIER 11.4).
 3. **De melding bij de prijs** wacht op het officiele bedrag.
+
+## 10. Met Planning (P.2, 24-12)
+
+Planning hoort bij de kern (MASTERPLAN besluit 33). Een uitnodiging uit Team (J2) gaat over shifts: per dag een begin en een eind, met de rol. Een klus zonder shifts, uit Persoon inhuren zonder planning (E6), werkt zoals hierboven.
+
+**Wat erop staat**
+
+- **Je shifts**, een nieuw blok na Je rol. Per dag de shifts, elk met begin en eind, en bij meer rollen de rol van die shift. Een shift over middernacht staat bij de dag waarop hij begint, met de regel dat hij de volgende dag eindigt (J1). Wie en wat (blok 1) noemt de eerste en de laatste dag.
+- **Bij elke shift een vinkje**, aangevinkt bij het openen: de uitnodiging vraagt ze allemaal.
+- **Een botsing**, alleen voor wie is ingelogd en alleen op zijn eigen scherm: de shift valt samen met een andere shift, een blokkade of een afspraak in zijn eigen agenda (F5).
+- **Wat er niet staat**: wie er nog meer op een shift staat en hoeveel mensen er nodig zijn.
+- **De handelingen** worden: Accepteren, Andere dagen of tijden voorstellen, Andere afspraken voorstellen, Afwijzen.
+
+**Wat je er kunt doen**
+
+| Handeling | Wat er gebeurt |
+|---|---|
+| Accepteren | de shifts die zijn aangevinkt. Alles aangevinkt is de hele klus. Bij een deel zegt de knop hoeveel: Accepteer 3 van de 5 shifts. Zonder account eerst naam en wachtwoord. Daarna `respond-to-booking` met de gekozen shifts. De shifts die hij niet nam, komen open in Team, met de aantekening dat hij die niet kon (J2). Niets aangevinkt is geen accepteren: de knop wijst dan naar Afwijzen |
+| Andere dagen of tijden voorstellen | PL-4. Vraagt een account, zoals elk voorstel (D00 6). Per shift: zoals gevraagd, andere tijden, of kan ik niet. En zo nodig een dag erbij met tijden. Met een toelichting. Het voorstel komt in Team bij Bekijk voorstel. Het bedrijf gaat akkoord, wijst af of stelt iets anders voor. Akkoord: de klus is geaccepteerd met de shifts uit het voorstel. Afgewezen: de uitnodiging staat weer zoals hij was |
+| Andere afspraken voorstellen | blijft KE-24: over de prijs en de voorwaarden, zoals hierboven. De shifts horen er niet bij |
+| Afwijzen | de hele klus, zoals nu. Al zijn plekken komen open |
+
+Er loopt hooguit een voorstel tegelijk bij een klus, over tijden of over afspraken. Loopt er een, dan zegt de andere knop dat eerst dat voorstel beantwoord moet zijn.
+
+**Standen**
+
+- **Er loopt een voorstel over dagen en tijden.** Wat hij voorstelde naast wat er gevraagd was, en dat het bij het bedrijf ligt. Of wat het bedrijf terug voorstelde, met Akkoord en Afwijzen.
+- **Een deel geaccepteerd.** Al geaccepteerd, met de shifts die hij nam.
+- **Wacht op je akkoord over tijden.** Het bedrijf wijzigde een shift nadat hij accepteerde (J1). De oude en de nieuwe tijden naast elkaar, met Akkoord, Kan ik niet en Ander voorstel. Akkoord: de nieuwe tijden gelden. Kan ik niet: die shift gaat van zijn klus en de plek komt open. Was het zijn laatste shift, dan vraagt de pagina eerst of hij de klus wil laten vallen; dat is Ik kan toch niet, met het verplichte bericht (F4). Tot hij antwoordt, gelden de oude tijden en staat zijn plek in Team als Wacht op akkoord over tijden. Antwoorden kan tot de shift begint; daarna gelden de oude tijden en beslist de planner of hij de plek houdt (J2 5).
+- **De planning is bevestigd.** Bij zijn shifts staat Bevestigd (J2).
+- **Toegewezen uit een uitvraag.** Al geaccepteerd, met de shifts waarop hij is toegewezen (E15).
+- **De snelle route** werkt met alle shifts tegelijk. Vinkt hij een shift uit, of stelt hij andere tijden voor, dan gaat de klus verder via de gewone route, net als wanneer hij de intake niet bevestigt.
+
+Na het accepteren is het blok Je shifts hetzelfde als op F4, met de stand per shift.
+
+**Wat verder belangrijk is**
+
+- **Andere tijden veranderen de afspraken niet.** De prijs blijft die van de klus; een shift heeft geen eigen tarief (J1 8). Wil hij door langere shifts een andere prijs, dan is dat een voorstel over de afspraken (KE-24).
+- **Het bedrijf wijzigt de afspraken van een verstuurde klus nog steeds niet** (KE-15): het annuleert en nodigt opnieuw uit. De shifts kan het wel wijzigen, maar alleen met zijn akkoord.
+- **In de mail over een gewijzigde shift** staan de shift en de nieuwe tijden, nooit een prijs.
+
+**Gegevens**
+
+`get-job-by-token` geeft de shifts van zijn klus, met begin, eind en rol, en niets over anderen. `respond-to-booking` neemt de gekozen shifts. Nieuw in stap P.4, de namen zijn een voorstel: `shift_assignments` (J2), voor een zzp'er met de klus en, als een afgesproken tijd afwijkt van de shift, zijn eigen begin en eind; `shift_proposals` met hun regels (per shift andere tijden, kan niet, of een dag erbij), van de zzp'er of van het bedrijf; en de edge functions `propose-shift-times` en `respond-to-shift-proposal`. Elke overgang loopt via een functie in de database of een edge function.
+
+**Open punten**
+
+1. **De shifts in de opdrachtbevestiging.** PL-4 zegt dat wat is afgesproken in de opdrachtbevestiging komt. Het sjabloon (`docs/sjablonen/opdrachtbevestiging.md` 3) noemt alleen de periode. Voorstel: de bevestiging noemt de periode, van de eerste tot de laatste shift. Een akkoord op andere tijden binnen die periode legt Kordis vast in de klus, met het tijdstip van beide kanten. Valt een shift na het tekenen buiten de periode, dan komt er een nieuwe bevestiging om te tekenen. Een vraag voor de jurist.
+2. **De tijdzone van een shift.** ARCHITECTUUR (Tijdzone in de browser) toont een moment in de tijdzone van de gebruiker. Voor een shift in het buitenland is de tijd ter plaatse duidelijker. Voorstel: een shift toont de tijd van de plaats van het werk, met de tijdzone erbij als die niet die van Nederland is.
+3. **De melding bij de prijs** rekent met de uren per dag uit de afspraak. Met shifts zijn de werkelijke uren bekend. Dit nemen we mee als het officiele bedrag er is (open punt 3 hierboven).
 
 ## Klaar wanneer
 

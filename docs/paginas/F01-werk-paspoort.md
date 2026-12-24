@@ -4,8 +4,8 @@
 |---|---|
 | Route | `/paspoort` |
 | Voor wie | de zzp'er. Ook een medewerker of collega heeft er een, voor zijn certificaten |
-| Fase | M1. Nieuw |
-| Flows | KE-2, KE-3, KE-4, KE-7, KE-18, KE-22 |
+| Fase | M1. Nieuw. Planning voegt in stap P.2 de beoordelingen toe (hoofdstuk 10) |
+| Flows | KE-2, KE-3, KE-4, KE-7, KE-18, KE-22, PL-8 |
 
 ## 1. Functie
 
@@ -57,7 +57,7 @@ De zzp'er ziet en wijzigt alles. Een bedrijf ziet het paspoort alleen als de zzp
 - **Bij delen staat precies wat de ander ziet.** De schakelaar is het belangrijkste onderdeel voor het vertrouwen van de zzp'er. Uitzetten werkt meteen, behalve voor een lopende klus.
 - **Anders is een volwaardige keuze.** Wie Anders kiest, krijgt geen melding dat het niet meetelt. Wel dat een bedrijf dat een bepaalde soort vraagt, dit niet vanzelf herkent.
 - **Kordis keurt geen certificaat goed.** De pagina toont wat de zzp'er heeft geupload. Of het echt en geldig is, beoordeelt het bedrijf.
-- **Geen foto en geen cv.** Het paspoort is geen profiel om jezelf te verkopen. Beoordelingen komen later met Planning.
+- **Geen foto en geen cv.** Het paspoort is geen profiel om jezelf te verkopen. Beoordelingen staan er alleen als hij dat zelf kiest (hoofdstuk 10).
 - **Op een telefoon.** Een certificaat toevoegen moet kunnen met een foto vanuit de camera.
 - **Welke bestanden.** Pdf, jpg en png, tot een grens die we bij de opslag vastleggen.
 
@@ -66,6 +66,38 @@ De zzp'er ziet en wijzigt alles. Een bedrijf ziet het paspoort alleen als de zzp
 1. **De groepen en soorten certificaten** wachten op jullie controle van DOSSIER 6.2.
 
 Besloten op 19-12: een bedrijf dat het paspoort mag zien, ziet ook het bestand van een certificaat. Een bestand is hooguit tien megabyte.
+
+## 10. Met Planning (P.2, 24-12)
+
+Na een afgeronde klus beoordelen bedrijf en zzp'er elkaar, op vaste onderdelen (PL-8, J9). De zzp'er kiest of de beoordelingen over hem op zijn paspoort staan.
+
+**Wat erop staat**
+
+- **Een nieuw blok, Beoordelingen**, na Met wie ik mijn paspoort deel. De beoordelingen die hij kreeg, zodra ze zichtbaar zijn: als beiden hebben ingevuld, of na de termijn (J9). Nieuwste eerst. Met een link naar Beoordelingen (J9), waar ook staat wat hij zelf gaf.
+- **De schakelaar Toon op mijn paspoort**, in hetzelfde blok. Hij staat uit tot de zzp'er hem aanzet. Erbij staat precies wie wat ziet, zoals bij delen.
+- **Wat aandacht vraagt** (blok 2) krijgt erbij: een beoordeling die hij nog kan invullen, met de knop naar J9.
+
+**Wat je er kunt doen**
+
+| Handeling | Wat er gebeurt |
+|---|---|
+| Toon op mijn paspoort, aan | een bedrijf waarmee hij zijn paspoort deelt, ziet de beoordelingen bij zijn paspoort en op zijn pagina in het netwerk (E12) |
+| Toon op mijn paspoort, uit | meteen: geen ander bedrijf ziet ze daar nog. Het bedrijf dat een beoordeling schreef, ziet die van zichzelf in J9 |
+
+Hij kiest voor alle beoordelingen samen, niet per beoordeling. Een beoordeling aanpassen of weghalen kan hij niet.
+
+**Wat verder belangrijk is**
+
+- **Een beoordeling gaat over het werk.** De uitkomst van een dossier staat er nooit bij, ook geen stand van een dossier, geen prijs en geen afspraak (PL-8).
+- **Zonder de naam van het bedrijf.** Een ander bedrijf ziet een beoordeling zonder de naam van wie hem schreef, zonder project en zonder datum. Zo verraadt het paspoort niet voor wie hij werkte (F5 8).
+- **Tijdens een klus** ziet een bedrijf alleen wat die klus nodig heeft (7). Beoordelingen horen daar niet bij, tenzij hij zijn paspoort met dat bedrijf deelt en ze toont.
+- **Beoordelingen tellen nergens mee.** Niet in de volgorde in Team of in het netwerk: die is op naam (J2 8).
+- **Geen groen en geen oranje.** Die kleuren horen alleen bij de uitkomst van een dossier.
+- **Een medewerker of collega** heeft geen blok Beoordelingen: hij heeft geen klus.
+
+**Gegevens**
+
+Nieuw in stap P.4, de namen zijn een voorstel: de beoordelingen uit J9 (`reviews`), en `profiles.show_reviews`, standaard uit. De schakelaar is een instelling zonder status en gaat rechtstreeks naar zijn eigen rij, zoals `hold_days` (ARCHITECTUUR 3.82). Een bedrijf leest de beoordelingen alleen via een functie (`reviews_for_profile`), die het delen en de schakelaar nakijkt en de naam van het bedrijf, het project en de datum niet teruggeeft.
 
 ## Klaar wanneer
 

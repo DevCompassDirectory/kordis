@@ -4,7 +4,7 @@
 |---|---|
 | Route | `/uitvragen/:id` |
 | Voor wie | eigenaar en planner |
-| Fase | M2. Nieuw |
+| Fase | M2. Nieuw. Planning maakt dit een paneel in Team in stap P.2 |
 | Flows | KE-23, KE-24 |
 
 Rechten en patronen staan in `paginas/E00-bedrijf-rechten-en-patronen.md`.
@@ -80,6 +80,15 @@ Van het overzicht (E13), het Startpunt of een melding. Na het toewijzen naar de 
 
 1. **Toewijzen op een deel van de dagen.** Besloten op 19-12: ja. Iemand die deels kan, wordt toegewezen op de dagen die hij noemde. De klus krijgt de dagen uit het antwoord.
 2. **Een ja intrekken.** Kan een zzp'er zijn ja voor de termijn terugnemen? Nu kan hij zijn antwoord aanpassen tot hij is toegewezen. Voorstel: zo laten. Na het toewijzen is het een klus, en daar kan hij zich met een bericht uit terugtrekken.
+
+## 10. Met Planning (P.2, 24-12)
+
+- **Dit is het paneel Bekijk antwoorden in Team** (J2), voor de regels van dat project. Toewijzen zet de persoon op de plekken. De standen en de regels uit dit document blijven.
+- **Toewijzen op een deel** geeft de persoon de shifts die hij kon. De rest blijft open.
+- **Gaat de uitvraag over meer projecten**, dan staan de antwoorden per project in Team van dat project. Wie op twee projecten op dezelfde tijd ja zei, staat bij beide met een teken.
+- **De weergave per persoon** is het raster per persoon in Team, met de antwoorden erin.
+- **Uitvraag sluiten en intrekken** staan in het paneel, en gelden voor alle projecten van de uitvraag.
+- **Het adres** `/uitvragen/:id` blijft werken en opent Team van het project. Bij meer projecten de lijst uit E13.
 
 ## Klaar wanneer
 

@@ -4,8 +4,8 @@
 |---|---|
 | Route | `/instellingen/modules` |
 | Voor wie | de eigenaar van een bedrijf, en de zzp'er |
-| Fase | M0 voor de stand en Zelf mensen inhuren. Betalen aan het einde van de pilot, oktober 2027 |
-| Flows | KE-11, KE-13, KE-21 |
+| Fase | M0 voor de stand en Zelf mensen inhuren. Betalen aan het einde van de pilot, oktober 2027. Planning voegt de optie Crew leveren toe in stap P.2 |
+| Flows | KE-11, KE-13, KE-21, PL-10 |
 
 ## 1. Functie
 
@@ -66,6 +66,19 @@ Laten zien wat de onderneming heeft en wat het kost, en de plek waar iets aan of
 
 1. **Wat gebeurt er op 1 oktober 2027 met een pilotbedrijf dat niets doet?** Bij 0.11 gebouwd: na de datum van het recht staat er Je kunt alles lezen en exporteren (ARCHITECTUUR 3.45). Voorstel: het recht loopt af, de onderneming komt in de stand lezen en exporteren, en wij hebben ruim daarvoor contact gehad. Geen stilzwijgende overgang naar betalen.
 2. **Het jaarplan** vanaf oktober meteen aanbieden? Zie A8.
+
+## 10. Met Planning (P.2, 24-12)
+
+Planning hoort bij de kern (MASTERPLAN besluit 33), en crew leveren hoort daarbij. Op deze pagina komt de optie Crew leveren (PL-10).
+
+- **Voor wie.** Een bedrijf, en een zzp'er die Zelf mensen inhuren aan heeft. Staat dat bij een zzp'er uit, dan zegt het blok dat Crew leveren daarna kan, met de knop voor Zelf mensen inhuren.
+- **Het blok Crew leveren.** Voor een bedrijf onder Wat je hebt, voor een zzp'er onder Zelf mensen inhuren. Wat het is: je levert mensen aan bedrijven die bij je aanvragen, zowel wie bij je in dienst is als zzp'ers uit je netwerk. Dat het bij de kern hoort en geen eigen prijs heeft. De knop Aanzetten.
+- **Aanzetten.** Een bevestiging die zegt wat er verandert: in je menu komt de groep Crew leveren met Aanvragen (J11) en Mijn crew (J13); bedrijven die jou als leverancier toevoegen, kunnen crew bij je aanvragen; bij Netwerk, tab Afspraken met crew-leveranciers, zie je ook Mijn opdrachtgevers (J10). Er komt geen nieuw akkoord bij: de verwerkersovereenkomst is er al, voor een bedrijf vanaf registreren (C3) en voor een zzp'er vanaf Zelf mensen inhuren.
+- **Uitzetten.** Kan als er geen aanvraag openstaat en er geen crewlid van je op een shift staat die nog moet komen. Nieuwe aanvragen komen dan niet meer binnen. Wat er was, blijft leesbaar: de groep blijft in het menu, met bovenaan een regel dat Crew leveren uit staat.
+- **Zelf mensen inhuren uitzetten** kan pas als Crew leveren uit staat.
+- **Het is geen module.** Het staat niet in het blok Modules en niet in `modules`. Het is de vlag `organizations.can_supply_crew` (DATABASE 3.4). Aan en uit lopen via een functie, met een voorstel voor stap P.4: `set_crew_supply`, alleen voor de eigenaar.
+- **Na opzeggen** blijft alles van Crew leveren leesbaar. Nieuwe aanvragen komen niet binnen (J11).
+- **Tijdens de pilot.** Geen verschil.
 
 ## Klaar wanneer
 

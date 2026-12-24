@@ -277,7 +277,7 @@ Er zijn zes modules. Planning hoorde hier eerst bij, en is sinds 24-12 deel van 
 Wat bij elke module vastligt:
 
 - **Planning hoort bij de kern** (24-12). Elke geaccepteerde zzp'er krijgt vanzelf zijn dossier. Eigen personeel wordt direct ingepland, zonder uitnodiging en zonder dossier. Crew leveren hoort erbij. De planner doet alles vanuit het project: de dagen, het team, de uitvraag en het bevestigen zijn onderdelen van het project, niet losse pagina's ernaast.
-- **Beoordelingen blijven**, zoals in flow PL-8. Beide kanten beoordelen het werk. De zzp'er kiest of beoordelingen op zijn profiel staan. De uitkomst van een dossier staat er nooit bij.
+- **Beoordelingen blijven**, zoals in flow PL-8. Beide kanten beoordelen het werk. De zzp'er kiest of beoordelingen op zijn paspoort staan. De uitkomst van een dossier staat er nooit bij.
 - **Uren en facturatie** zijn een module. Zonder uren waar akkoord op is, bestaan er geen factuurregels.
 - **Ticketing is een koppeling.** Kordis verkoopt geen kaarten en er loopt geen geld via Kordis. Een eigen kaartverkoop onderzoeken we pas als er vraag naar blijkt.
 - **Een accreditatie en een kaartje zijn hetzelfde ding**: een recht op toegang tot zones op dagen, met een code. Een scanner, een poortscherm en een telling voor beide.

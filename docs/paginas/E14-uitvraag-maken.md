@@ -4,7 +4,7 @@
 |---|---|
 | Route | `/uitvragen/nieuw`, en voor een concept `/uitvragen/:id/bewerken` |
 | Voor wie | eigenaar en planner |
-| Fase | M2. Nieuw |
+| Fase | M2. Nieuw. Planning maakt dit een paneel in Team in stap P.2 |
 | Flows | KE-23 |
 
 Rechten en patronen staan in `paginas/E00-bedrijf-rechten-en-patronen.md`.
@@ -78,6 +78,14 @@ Drie blokken onder elkaar, en een samenvatting die meeloopt.
 ## 10. Open punten
 
 1. **Een harde bovengrens voor het bedrijf.** Met de grens bij de zzp'er is die minder nodig. Voorstel: geen. Een bedrijf dat dertig dagen kiest, krijgt toezeggingen die na veertien dagen vervallen en ziet dat.
+
+## 11. Met Planning (P.2, 24-12)
+
+- **Dit is het paneel Uitvraag in Team** (J2). De gekozen plekken van het project staan er al als regels: de shift of de dag, de rol en hoeveel mensen.
+- **Andere projecten erbij** kan zoals nu. Hun regels kies je per project uit hun dagen en shifts.
+- **Een concept** blijft bewaard en staat in Team van het project bij Wat op je wacht.
+- **Het adres** `/uitvragen/nieuw` opent eerst de keuze van een project en dan dit paneel. `/uitvragen/:id/bewerken` opent het paneel in het project.
+- **Een projectleider** maakt een uitvraag vanuit zijn eigen project, en zet er alleen zijn eigen projecten bij (E00, open punt 1).
 
 ## Klaar wanneer
 

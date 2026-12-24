@@ -4,7 +4,7 @@
 |---|---|
 | Route | `/opdrachtgevers`, met de opdrachtgever zelf op `/opdrachtgevers/:id` |
 | Voor wie | de zzp'er |
-| Fase | M2. Nieuw |
+| Fase | M2. Nieuw. Planning voegt Bericht sturen toe in stap P.2 |
 | Flows | KE-22, KE-24 |
 
 ## 1. Functie
@@ -75,6 +75,12 @@ De zzp'er ziet zijn eigen relaties en afspraken. Hij ziet van een bedrijf de kaa
 
 1. **Een eigen nummer voor de pagina van een opdrachtgever?** Nu valt hij onder F9. Bij het bedrijf zijn het overzicht (E10) en de persoon (E12) twee pagina's. Zeg het als jullie het hier ook gesplitst willen in de paginalijst.
 2. **Zie D5, open punt 1**: een bedrijf buiten de pilot uitnodigen.
+
+## 10. Met Planning (P.2, 24-12)
+
+- **Bericht sturen** in de kop van een opdrachtgever. Het gesprek is met het bedrijf: eigenaar en planners lezen het (J8).
+- **De chat van een project** van deze opdrachtgever opent hij vanuit zijn klus (F4) en in Berichten (J8).
+- **Beoordelingen** die hij over dit bedrijf schreef, staan bij de opdrachtgever. Wat het bedrijf over hem schreef, staat er als beiden invulden of na de termijn (J9).
 
 ## Klaar wanneer
 

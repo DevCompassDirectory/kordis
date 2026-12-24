@@ -29,6 +29,27 @@ De interface verbergt, de database bewaakt (DATABASE hoofdstuk 10). Deze tabel v
 | Team, onderneming, modules en abonnement | ja | nee | nee | nee |
 | Eigen agenda, eigen paspoort, eigen documenten tekenen | ja | ja | ja | ja |
 
+**Met Planning (P.2, 24-12).** Planning hoort bij de kern. Deze rijen komen erbij:
+
+| Handeling | Eigenaar | Planner | Projectleider | Medewerker |
+|---|---|---|---|---|
+| Dagen en shifts van een project (J1) | ja | ja | eigen projecten | nee |
+| Inplannen: eigen mensen en netwerk, een plek leegmaken, een tegenvoorstel of ziekmelding afhandelen (J2) | ja | ja | eigen projecten | nee |
+| Een uitvraag vanuit een project (J2, E14) | ja | ja | eigen projecten, met alleen eigen projecten erbij | nee |
+| Crew aanvragen en intrekken bij een leverancier (J2) | ja | ja | nee, hij ziet de aanvraag en de namen, zonder prijs tot open punt 2 is besloten | nee |
+| De planning bevestigen (J2) | ja | ja | eigen projecten | nee |
+| Het planbord (J5) | ja | ja | nee | nee |
+| Eigen personeel zien (J6) | ja | ja | nee | nee |
+| Een medewerker de rollen van het bedrijf geven (J6) | ja | ja | nee | nee |
+| Het interne uurtarief van een medewerker (J6) | ja | nee | nee | nee |
+| Afspraken met crew-leveranciers (J10) | ja | ja | nee | nee |
+| Crew leveren: aanvragen beantwoorden en crew beheren (J11 tot en met J15) | ja | ja | nee | nee |
+| Een crewlid uitnodigen, met de rol crew (J13) | ja | ja | nee | nee |
+| De chat van een project (J4) | ja | ja | eigen projecten | als hij erop staat |
+| Berichten (J8) | ja | ja | ja | ja |
+| Beoordelen na een afgeronde klus (J9) | ja | ja | eigen projecten | nee |
+| Eigen shifts in de agenda, ziek melden | ja | ja | ja | ja |
+
 - **Eigen projecten** zijn de projecten waar iemand als leider aan hangt (`project_leads`, DATABASE 5.6).
 - **Vastleggen is van eigenaar en planner.** Het is onomkeerbaar en zet iemands naam onder een dossier. Een projectleider bereidt alles voor tot en met de uitkomst.
 - **Een nee is ook een nee in de database.** Lid zijn van het bedrijf geeft geen recht om klussen, prijzen of dossiers te lezen.
@@ -51,5 +72,5 @@ Voor een zzp'er die zelf inhuurt staat bij diezelfde knoppen hoeveel gratis doss
 
 ## 4. Open punten
 
-1. **Mag een projectleider een uitvraag maken?** In DATABASE 2.0 leest hij de historie van uitvragen, en beheren eigenaar en planner ze. Een uitvraag gaat over meer projecten tegelijk, ook die van een ander. Ons voorstel: nee in de kern.
-2. **Projectleider en vaste afspraken.** In DATABASE 2.0 leest een projectleider de vaste afspraken niet. Hij ziet wel de afspraken van een klus op zijn eigen project. Dit was een van de vier vragen bij DATABASE en staat nog open.
+1. **Mag een projectleider een uitvraag maken?** In DATABASE 2.0 leest hij de historie van uitvragen, en beheren eigenaar en planner ze. Een uitvraag gaat over meer projecten tegelijk, ook die van een ander. Ons voorstel: nee in de kern. Besloten bij P.2 (24-12): met Planning begint een uitvraag in het project. Een projectleider mag hem maken vanuit zijn eigen project, met alleen zijn eigen projecten erbij (ARCHITECTUUR 3.89).
+2. **Projectleider en vaste afspraken.** In DATABASE 2.0 leest een projectleider de vaste afspraken niet. Hij ziet wel de afspraken van een klus op zijn eigen project. Dit was een van de vier vragen bij DATABASE en staat nog open. Tot het besloten is, ziet een projectleider bij een crewaanvraag geen prijs (J2 7).

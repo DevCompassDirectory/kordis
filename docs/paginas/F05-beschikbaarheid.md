@@ -4,8 +4,8 @@
 |---|---|
 | Route | `/beschikbaarheid` |
 | Voor wie | de zzp'er |
-| Fase | M3. Nieuw |
-| Flows | KE-9 |
+| Fase | M3. Nieuw. Planning laat in stap P.2 de eigen agenda's meetellen, per tijd (hoofdstuk 10) |
+| Flows | KE-9, PL-11 |
 
 ## 1. Functie
 
@@ -45,14 +45,14 @@ De tabellen voor beschikbaarheid en `network_availability` (DATABASE 9.1). Kluss
 
 ## 7. Wie wat mag
 
-De zzp'er ziet en wijzigt alles. Een bedrijf uit zijn netwerk ziet via `network_availability` per dag alleen of hij beschikbaar is. Niet de notitie, niet de regel, niet bij welk ander bedrijf hij werkt.
+De zzp'er ziet en wijzigt alles. Een bedrijf uit zijn netwerk ziet via `network_availability` per dag, en met Planning per shift (hoofdstuk 10), alleen of hij beschikbaar is. Niet de notitie, niet de regel, niet bij welk ander bedrijf hij werkt.
 
 ## 8. Wat verder belangrijk is
 
 - **De reden is van hem.** Dit is een van de plekken waar een lek het vertrouwen kost: een planner mag nooit zien dat hij die dag voor een concurrent werkt.
 - **Beschikbaar is geen toezegging.** Een vrije dag betekent dat hij gevraagd kan worden, niet dat hij ja zegt. De uitleg op de pagina en in het netwerk van het bedrijf zegt dat.
 - **Niet bijhouden mag.** Wie niets invult, is geen slechtere zzp'er. Er is geen herinnering om de kalender bij te werken.
-- **De eigen agenda inlezen** kan in de kern alleen een kant op: zijn klussen naar zijn eigen agenda, via een adres (H6). Zijn eigen afspraken inlezen als bezet komt met Planning.
+- **De eigen agenda koppelen** kan tot Planning alleen een kant op: zijn klussen naar zijn eigen agenda, via een adres (H6). Met Planning tellen ook zijn eigen afspraken als bezet (hoofdstuk 10).
 
 ## 9. Open punten
 
@@ -67,6 +67,39 @@ De zzp'er ziet en wijzigt alles. Een bedrijf uit zijn netwerk ziet via `network_
 
 In de kern weten we van de meeste klussen alleen de dagen. De instelling werkt dan vooral bij klussen met een dagprijs en bij eigen blokkades met uren. Met de shifts van Planning wordt hij precies. Een planner ziet nog steeds alleen beschikbaar of niet, nooit de uren en nooit de reden. Dit vraagt een aanvulling in DATABASE: de instelling, uren bij een blokkade, en de berekening in `network_availability`.
 2. **Een gat in DATABASE 2.0.** De functie `network_availability` geeft blokkades en geaccepteerde klussen terug, maar nog niet de vaste regels en niet de dagen die in een uitvraag zijn toegezegd. Een planner zou iemand dus als vrij zien op een maandag waarop hij nooit werkt. Dit moet in de functie worden aangevuld voor M3. Wij nemen het mee in de volgende versie van DATABASE.
+
+## 10. Met Planning (P.2, 24-12)
+
+Met Planning telt wat bezet is in de eigen agenda's die hij aanzet (H6) als niet beschikbaar, per tijd en niet alleen per dag. Klussen hebben shifts met tijden (J1).
+
+**Wat erop staat**
+
+- **Een nieuw blok, Uit je eigen agenda**, na de kop: welke agenda's meetellen, met de naam die hij ze gaf, wanneer ze voor het laatst zijn opgehaald, en de link naar Agenda koppelen (H6). Werkt een adres niet, dan staat dat hier ook, met sinds wanneer. Zonder eigen agenda staat er een regel dat hij ze kan toevoegen, en dat het niet hoeft.
+- **De kalender** (blok 2) krijgt erbij: zijn shifts met de tijden, en wat bezet is in zijn eigen agenda's, met begin en eind en de naam van de agenda. Een titel staat er niet: die bewaart Kordis niet. Een dag openen toont de tijden. Vastgehouden shifts uit een uitvraag staan er met hun tijden.
+- **Een botsing**, alleen voor hem: een afspraak in zijn agenda valt samen met een shift die hij heeft of waarvoor hij is uitgenodigd. De dag in de kalender wijst erop, met de tijden en de link naar de klus (F4).
+
+**Hoe het telt**
+
+| Wat | Hoe het telt |
+|---|---|
+| Een afspraak met tijden, in een agenda die meetelt | niet beschikbaar op die tijd. Een shift die ermee overlapt, is een botsing |
+| Een afspraak van een hele dag | de hele dag bezet |
+| Een afspraak die de agenda als vrij geeft | telt niet |
+| Een shift in Kordis | bezet op die tijd. De uren tellen mee voor Vanaf hoeveel uur ben ik bezet (open punt 1) |
+| Een blokkade, een vaste regel | zoals nu, per dag |
+
+Waar een planner een shift vult (J2, E6, en Inplannen op E12), kijkt Kordis per tijd: per shift kan, bezet of onbekend. Bezet is hij als er op die tijd iets staat, of als de dag vol is volgens zijn eigen grens. Waar alleen dagen spelen (E10, de kalender op E12, en een uitvraag zonder shifts) blijft het per dag ja of nee. Een afspraak van een hele dag telt daar mee; een afspraak met tijden niet, want een afspraak van een uur maakt nog geen dag waarop hij niet kan.
+
+**Wat blijft**
+
+- **Blokkades en vaste regels** blijven per dag, met uren als hij wil. Wie tijden wil blokkeren, zet ze in zijn eigen agenda.
+- **Hoe lang ik dagen vasthoud** (`hold_days`) en de uitvraag blijven zoals ze zijn. Een ja op een shift houdt die shift vast tot de datum bij de uitvraag (D4).
+- **Niemand ziet wat er in zijn agenda staat.** De planner ziet kan, bezet of een botsing, nooit wat het is of uit welke agenda (J2 8). Kordis zelf weet alleen begin en eind (H6).
+- **Een medewerker** heeft geen F5. Wat in zijn eigen agenda's bezet is, telt wel, voor de botsing in Team (H6).
+
+**Gegevens**
+
+Nieuw in stap P.4, de namen zijn een voorstel: `my_availability` geeft erbij zijn shifts en de bezette tijden uit `calendar_busy_times` (H6), alleen voor hemzelf. `network_availability` en `connection_availability` tellen een afspraak van een hele dag mee. Nieuw is `shift_availability`: per persoon en per shift kan, bezet of onbekend, voor J2 en E6, met dezelfde rechten als `network_availability`. Geen functie geeft een ander de tijden uit zijn agenda: alleen het antwoord.
 
 ## Klaar wanneer
 

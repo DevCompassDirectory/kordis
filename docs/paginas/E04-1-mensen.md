@@ -4,7 +4,7 @@
 |---|---|
 | Route | `/projecten/:id/mensen` |
 | Voor wie | eigenaar, planner en de projectleider van dit project |
-| Fase | M2. Nieuw |
+| Fase | M2. Nieuw. Planning voegt de shifts per persoon toe in stap P.2 |
 | Flows | KE-3, KE-15, KE-16, KE-20 |
 
 Rechten en patronen staan in `paginas/E00-bedrijf-rechten-en-patronen.md`.
@@ -77,6 +77,14 @@ De standen en hun knop:
 ## 9. Open punten
 
 1. **Meer mensen tegelijk afronden.** Twaalf riggers met dezelfde rol en dezelfde antwoorden: mag de planner ze in een handeling bevestigen? Het scheelt werk, maar het is precies het doorklikken waar de jurist naar gaat kijken. Ons voorstel: niet in de kern. Wel na elk afgerond dossier meteen de knop Volgende.
+
+## 10. Met Planning (P.2, 24-12)
+
+- **Mensen blijft de stand per persoon en zijn dossier.** Het inplannen gebeurt in Team (J2). Mensen toont wie er op het project staat, met de standen en de knop per persoon zoals nu.
+- **De dagen** in de lijst worden de shifts van iemand op dit project, kort: 3 shifts, 12 tot en met 14 juni. Openen toont ze.
+- **Eigen medewerkers** staan hier niet: zij hebben geen klus en geen dossier. Ze staan in Team.
+- **Crew van een leverancier** staat hier onder de leverancier, met per naam alleen of een vereist certificaat ontbreekt (PL-2). Het is geen keten zoals in E4.5: het bedrijf ziet geen prijs en geen dossier van de crew (J12, open punt 1).
+- **Annuleren** van een klus haalt de persoon van al zijn shifts. Een enkele shift leegmaken gebeurt in Team.
 
 ## Klaar wanneer
 

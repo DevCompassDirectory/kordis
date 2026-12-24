@@ -4,7 +4,7 @@
 |---|---|
 | Route | `/uitnodiging/:token` |
 | Voor wie | een collega die door een eigenaar is uitgenodigd, en tijdens de pilot een bedrijf dat wij uitnodigen |
-| Fase | M0. Nieuw |
+| Fase | M0. Nieuw. Planning voegt de rol crewlid toe in stap P.2 |
 | Flows | KE-8, KE-17, BH-1 |
 
 Het patroon staat in `paginas/D00-linkpaginas-patroon.md`.
@@ -66,6 +66,12 @@ De standen uit het patroon, en:
 ## 9. Besloten op 19-12
 
 1. **Een route voor twee doelen.** De uitnodiging voor een pilotbedrijf ligt op dezelfde route als die voor een collega. Een pilotbedrijf bevestigt daarna wel zijn e-mailadres (C4). Gebouwd bij 0.7 (ARCHITECTUUR 3.41).
+
+## 10. Met Planning (P.2, 24-12)
+
+- **De rol crew** heet op deze pagina Crewlid. Wie hem accepteert, hoort bij een crew-leverancier en staat in Mijn crew (J13). Hij vult daarna zijn paspoort (F1), zoals een medewerker.
+- **Een zzp'er** wordt geen crewlid via deze pagina. Hij komt bij een leverancier via de kennismaking (D5) en blijft zijn eigen onderneming (PL-10).
+- **De rol medewerker** is met Planning inplanbaar. De zin bij die rol zegt dat het bedrijf hem op shifts kan zetten, en dat hij zijn shifts in zijn agenda ziet (G1).
 
 ## Klaar wanneer
 

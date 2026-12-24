@@ -4,7 +4,7 @@
 |---|---|
 | Route | `/netwerk` |
 | Voor wie | eigenaar en planner. Een projectleider ziet de mensen op zijn eigen projecten |
-| Fase | M2 voor het netwerk en de afspraken, M3 voor beschikbaarheid |
+| Fase | M2 voor het netwerk en de afspraken, M3 voor beschikbaarheid. Planning voegt tabs, favorieten, notities en crew-leveranciers toe in stap P.2 |
 | Flows | KE-9, KE-11, KE-22 |
 
 Rechten en patronen staan in `paginas/E00-bedrijf-rechten-en-patronen.md`.
@@ -63,9 +63,31 @@ Het bedrijf ziet van iemand in zijn netwerk de kaart. Het paspoort alleen als de
 - **Geen zoeken buiten het netwerk.** Kordis is geen marktplaats en wijst geen mensen toe. Er is geen lijst van alle zzp'ers.
 - **Geen uitkomst van een dossier bij een persoon.** Nooit een label op iemand.
 - **Geen prijs in de lijst.** De prijs staat bij de afspraak, op E12.
-- **Favorieten, eigen notities en beoordelingen** komen met Planning. In de kern zijn er groepen.
+- **Favorieten, eigen notities en beoordelingen** komen met Planning, zie hoofdstuk 10. De groepen blijven zoals ze zijn.
 - **Een groep is van het bedrijf.** De persoon weet niet in welke groep hij staat.
 - **Tijdens de pilot** kan het bedrijf iedereen uitnodigen. Een zzp'er die een uitnodiging krijgt, kan een account maken.
+
+## 10. Met Planning (P.2, 24-12)
+
+**Netwerk krijgt tabs.**
+
+| Tab | Route | Wat erin staat | Voor wie |
+|---|---|---|---|
+| Netwerk | `/netwerk` | de mensen en crew-leveranciers waar het bedrijf mee werkt, zoals nu | eigenaar en planner. Een projectleider de mensen op zijn eigen projecten |
+| Eigen personeel | `/netwerk/personeel` | de medewerkers met hun rollen (J6) | eigenaar en planner |
+| Afspraken met crew-leveranciers | `/netwerk/afspraken` | de vaste afspraken met leveranciers (J10) | eigenaar en planner |
+
+Een projectleider ziet geen tabs, alleen de lijst zoals nu. `personeel` en `afspraken` zijn vaste woorden naast `/netwerk/:id` (E12); het id van een relatie is nooit zo'n woord.
+
+**Favorieten.** Bij elke persoon een markering Favoriet, voor het hele bedrijf, zoals een groep. Een filter Favorieten bij zoeken en filteren. De volgorde blijft die van de naam: een favoriet komt niet bovenaan. De persoon weet niet dat hij favoriet is. Markeren kan in de lijst en op E12, door eigenaar en planner.
+
+**Een eigen notitie** staat op de pagina van de persoon (E12). In de lijst staat alleen een teken dat er een notitie is.
+
+**Crew-leveranciers als bedrijven in het netwerk.** Een crew-leverancier staat in de lijst als bedrijf: de naam, de plaats, het woord Crew-leverancier en de stand van de afspraak met hem (J10). Paspoort, certificaten, laatste klus en beschikbaarheid staan er niet bij: die horen bij een persoon. Een filter Crew-leveranciers. Hij komt in het netwerk met Leverancier toevoegen in de tab Afspraken met crew-leveranciers (J10). Openen gaat naar zijn afspraak in J10. Favoriet en een eigen notitie zijn er voor personen; bij een leverancier is er de opmerking bij de afspraak (J10).
+
+**Beoordelingen** (J9) staan niet in de lijst. Ze staan bij de persoon (E12), zonder optelling. Er is geen filter op beoordelingen.
+
+**Gegevens.** Nieuw in stap P.4, de naam is een voorstel: `connection_notes`, met per relatie de favoriet, de notitie, wie hem het laatst wijzigde en wanneer, alleen te lezen en te schrijven door eigenaar en planner van het bedrijf. DATABASE (bij wat er niet in zit) zegt dat favorieten en notities kolommen op `connections` worden. Dat kan niet: de zzp'er leest zijn eigen rij in `connections`, en de beveiliging werkt per rij, niet per kolom. De relatie met een crew-leverancier staat in `supplier_connections` (J10); de lijst leest beide.
 
 ## Klaar wanneer
 

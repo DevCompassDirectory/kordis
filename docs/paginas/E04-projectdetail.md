@@ -4,7 +4,7 @@
 |---|---|
 | Route | `/projecten/:id`, opent op de tab Mensen |
 | Voor wie | eigenaar, planner en de projectleider van dit project |
-| Fase | M2. Nieuw |
+| Fase | M2. Nieuw. Planning verandert de tabs en de kop in stap P.2 |
 | Flows | KE-3, KE-8, KE-16 |
 
 Rechten en patronen staan in `paginas/E00-bedrijf-rechten-en-patronen.md`.
@@ -58,6 +58,35 @@ Bij een tab staat een getal als er iets op hem wacht.
 - **Modules voegen tabs toe**, geen eigen omgeving: Planning, Uren, Materiaal. De rij met tabs moet dat aankunnen, ook op een telefoon.
 - **De volgorde van de tabs wijkt af van de nummering** in de paginalijst. Rollen staat tweede, omdat het werk daar begint.
 - **De telling is nooit een oordeel.**
+
+## 10. Met Planning (P.2, 24-12)
+
+Planning hoort bij de kern (MASTERPLAN besluit 33). De planner doet alles vanuit het project, in een makkelijke flow van het aanmaken tot het uitnodigen van eigen mensen, zzp'ers en crew (BOUWPLAN MP).
+
+**De stappenbalk.** Onder de kop staan de drie stappen van het werk: 1 Rollen, 2 Dagen, 3 Team. Bij elke stap staat of hij klaar is, in woorden: 3 rollen, 4 dagen met 9 shifts, 38 van de 42 plekken bezet. De balk staat er tot de planning is bevestigd. Daarna is hij een regel: Planning bevestigd op 12-03, met een link naar Team.
+
+**De tabs, in deze volgorde:**
+
+| Tab | Wat erin staat | Document |
+|---|---|---|
+| Rollen | zoals nu | E4.6 |
+| Dagen | de dagen, de shifts en hoeveel mensen per rol | J1 |
+| Team | mensen op de shifts zetten: eigen mensen, netwerk, uitvraag, crew. Antwoorden, tegenvoorstellen, ziekmeldingen, overzicht en bevestigen | J2 |
+| Mensen | per persoon de stand en het dossier, zoals nu | E4.1 |
+| Chat | de chat van het project | J4 |
+| Documenten | zoals nu | E4.2 |
+| Buitenland, Keten | zoals nu, alleen als het speelt | E4.3, E4.5 |
+| Historie | zoals nu | E4.4 |
+
+**De kop.**
+
+- **De telling** wordt: 38 van de 42 plekken bezet, 2 gevraagd, 2 open, en 12 van de 14 dossiers compleet. De plekken tellen zoals in Team (J2 3). Beide in woorden, nooit een kleur.
+- **De primaire actie** is de volgende stap die nog niet klaar is: Rollen toevoegen, Dagen invullen, of Iemand inplannen (naar Team). Persoon inhuren zonder shifts blijft bereikbaar in het menu, voor een klus zonder planning.
+- **In het menu** komt Dupliceren erbij (E3, PL-12).
+
+**De standen.** Een nieuw project opent op Rollen, zoals nu. Een project met rollen en dagen opent op Team. Een project met een bevestigde planning opent op Mensen.
+
+**Wat niet verandert.** Elke tab heeft een eigen adres. Bij een tab staat een getal als er iets op hem wacht: bij Team de antwoorden, voorstellen en ziekmeldingen.
 
 ## Klaar wanneer
 

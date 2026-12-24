@@ -2,7 +2,7 @@
 
 **Versie:** 0.13 (concept) | **Datum:** 24-12-2026 | **Status:** ter beoordeling
 
-*Wijzigingen t.o.v. 0.12: Planning (J) hoort bij de kern en staat nu in deel 1, ook crew leveren (J11 tot en met J15). De uitvraag wordt onderdeel van het project.*
+*Wijzigingen t.o.v. 0.12: Planning (J) hoort bij de kern en staat nu in deel 1, ook crew leveren (J11 tot en met J15). De uitvraag wordt onderdeel van het project. Bij P.2 (24-12): de paginadocumenten van J staan er; J3 en J7 zijn onderdeel van Team (J2), J6, J10 en J15 zijn tabs, J6 staat op `/netwerk/personeel`.*
 
 *Wijzigingen t.o.v. 0.11: de besluiten van 19-12 uit de paginadocumenten. Nieuw: het blog Backstage (A22, A23). A2 is een tijdlijn met alle modules. A13 heet Met een eigen ploeg en staat op `/eigen-ploeg`. A4 gaat mee in wat tijdens de pilot live gaat. D1 dient ook voor een pilotbedrijf. E14 en F9 hebben een tweede route. De telling komt op 145 pagina's.*
 
@@ -171,7 +171,7 @@ Het dossier van de eigen klus opent de zzp'er op E8 Dossierdetail. Een zzp'er di
 | H3 | Team en rollen | `/instellingen/team` | PAGES |
 | H4 | Modules en abonnement | `/instellingen/modules` | PAGES |
 | H5 | Meldingsvoorkeuren | `/instellingen/meldingen` | PAGES |
-| H6 | Agenda koppelen (iCal, later ook twee kanten op) | `/instellingen/agenda-koppeling` | CORE-V2 |
+| H6 | Agenda koppelen: de agendalink, en met Planning een adres per eigen agenda | `/instellingen/agenda-koppeling` | CORE-V2 |
 | H7 | Gegevens en privacy: kopie opvragen, account verwijderen | `/instellingen/privacy` | Voorstel |
 | H8 | Onze rollen: de rollen van het bedrijf met hun eisen, en de voorbeeldrollen | `/instellingen/rollen` | Besluit 17-12 |
 
@@ -187,44 +187,63 @@ Het dossier van de eigen klus opent de zzp'er op E8 Dossierdetail. Een zzp'er di
 
 ## J. Planning
 
-In de kern sinds 24-12 (MASTERPLAN besluit 33), en gebouwd voor de pilot in de fase MP van het BOUWPLAN. Alles wat een planner doet, hangt aan het project: J1, J2 en J3 zijn tabs van het project, en de uitvraag (E13 tot en met E15) wordt onderdeel van het project, in de tab Team (J2). De paginadocumenten van J bestaan nog niet; ze komen in de voorbereiding van MP.
+In de kern sinds 24-12 (MASTERPLAN besluit 33), en gebouwd voor de pilot in de fase MP van het BOUWPLAN. Alles wat een planner doet, hangt aan het project, in drie stappen: Rollen, Dagen (J1) en Team (J2). De uitvraag (E13 tot en met E15) is onderdeel van Team. De paginadocumenten staan sinds P.2 (24-12) in `docs/paginas/`, de keuzes in ARCHITECTUUR 3.89.
 
 ### Bedrijf
 
-| Nr | Pagina | Route | Herkomst |
+| Nr | Pagina | Route | Plek |
 |---|---|---|---|
-| J1 | Projectdagen en budget (tab) | `/projecten/:id/dagen` | CORE-V2 |
-| J2 | Team samenstellen (tab) | `/projecten/:id/team` | CORE-V2 |
-| J3 | Planningsoverzicht en bevestigen (tab) | `/projecten/:id/planning` | CORE-V2 |
-| J4 | Projectchat (tab) | `/projecten/:id/chat` | MASTERPLAN 5 |
-| J5 | Planbord over alle projecten | `/planning` | Voorstel |
-| J6 | Personeel | `/personeel` | CORE-V2 |
-| J7 | Ziekmeldingen en vervanging | `/ziekmeldingen` | MASTERPLAN 5 |
-| J8 | Berichten | `/berichten` | MASTERPLAN 5 |
-| J9 | Beoordelingen | `/beoordelingen` | MASTERPLAN 5 |
-| J10 | Vaste afspraken met crew-leveranciers | `/netwerk/afspraken` | MASTERPLAN 5 |
+| J1 | Dagen (tab) | `/projecten/:id/dagen` | tab van het project, stap 2 |
+| J2 | Team (tab) | `/projecten/:id/team` | tab van het project, stap 3. Met J3 en J7 erin |
+| J3 | Planningsoverzicht en bevestigen | onderdeel van J2 | begroot tegenover gepland en Planning bevestigen staan in Team |
+| J4 | Chat (tab) | `/projecten/:id/chat` | tab van het project |
+| J5 | Planbord over alle projecten | `/planning` | menu, Werk |
+| J6 | Eigen personeel | `/netwerk/personeel` | tab van Netwerk |
+| J7 | Ziekmeldingen en vervanging | onderdeel van J2 | een ziekmelding is een open plek in Team; ziek melden doe je in F4 of G1. Bij crew kiest de leverancier de vervanger (J12) |
+| J8 | Berichten | `/berichten`, een gesprek op `/berichten/:soort/:id` | menu, voor iedereen |
+| J9 | Beoordelingen | `/beoordelingen`, een klus op `/beoordelingen/:id` | geen eigen plek: via de melding, E12, F1 en F9 |
+| J10 | Afspraken met crew-leveranciers | `/netwerk/afspraken` | tab van Netwerk |
 
 ### Crew-leverancier
 
-| Nr | Pagina | Route | Herkomst |
+Wie Crew leveren aanzet (H4), een bedrijf of een zzp'er die zelf inhuurt. Geen eigen prijs: het zit in de kern.
+
+| Nr | Pagina | Route | Plek |
 |---|---|---|---|
-| J11 | Aanvragen | `/aanvragen` | MASTERPLAN 5 |
-| J12 | Aanvraagdetail met crew toewijzen | `/aanvragen/:id` | MASTERPLAN 5 |
-| J13 | Mijn crew | `/crew` | MASTERPLAN 5 |
-| J14 | Crewlid | `/crew/:id` | Voorstel |
-| J15 | Beschikbaarheid van de crew | `/crew/beschikbaarheid` | CORE-V2 |
+| J11 | Aanvragen | `/aanvragen` | menu, groep Crew leveren |
+| J12 | Aanvraagdetail met crew toewijzen | `/aanvragen/:id`, en op een telefoon Persoon inhuren op `/aanvragen/:id/inhuren` | vanuit J11 |
+| J13 | Mijn crew | `/crew` | menu, groep Crew leveren |
+| J14 | Crewlid | `/crew/:id` | vanuit J13 |
+| J15 | Beschikbaarheid van de crew | `/crew/beschikbaarheid` | tab van J13 |
 
 ### Wat Planning verandert aan bestaande pagina's
 
+Elk document hieronder heeft een hoofdstuk Met Planning (P.2, 24-12).
+
 | Bestaande pagina | Wat erbij komt |
 |---|---|
-| H4 Modules en abonnement | de optie Crew leveren |
+| E3 Project aanmaken | na opslaan de stappenbalk; dupliceren (PL-12) |
+| E4 Projectdetail | de stappenbalk Rollen, Dagen, Team; de tabs in de volgorde van het werk; de telling van plekken |
+| E4.1 Mensen | de shifts per persoon; inplannen gebeurt in Team |
+| E5 Project bewerken | de periode zet de dagen in Dagen; korter kan niet als er mensen op die dagen staan |
+| E6 Persoon inhuren | opent als paneel vanuit Team, met de shifts, en vanuit een crewaanvraag (J12) |
+| E10 Netwerk | tabs Eigen personeel en Afspraken met crew-leveranciers, favorieten, notities, crew-leveranciers |
+| E12 Persoon in het netwerk | favoriet, notitie, beoordelingen, inplannen |
+| E13 tot en met E15 Uitvraag | onderdeel van Team: maken en antwoorden als paneel, de lijst blijft |
+| D1 Uitnodiging accepteren | de rol crew heet Crewlid; de rol medewerker is inplanbaar |
+| D2 Klus en dossier | accepteren per shift, een tegenvoorstel op dagen en tijden |
+| D4 Uitvraag beantwoorden | antwoorden per dag of shift |
+| F1 Werk-paspoort | kiezen of beoordelingen op het paspoort staan |
+| F4 Klusdetail | de shifts, ziek melden, een tegenvoorstel, chat en berichten |
+| F5 Beschikbaarheid | bezet uit de eigen agenda's, per tijd |
+| F9 Mijn opdrachtgevers | Bericht sturen, de chat van een project, beoordelingen |
+| G1 Agenda | shifts in plaats van hele periodes; eigen personeel en ziek melden |
+| G3 Meldingen | de soorten meldingen van Planning |
+| H3 Team en rollen | de rol medewerker wordt inplanbaar; crewleden staan in de lijst |
+| H4 Modules en abonnement | de optie Crew leveren, zonder eigen prijs |
+| H5 Meldingsvoorkeuren | de groepen Planning, Berichten en Crew leveren |
+| H6 Agenda koppelen | een adres per agenda, twee kanten op; geen koppeling met Google of Microsoft |
 | C2 en C3 Registreren | niets: crew leveren zet je aan bij H4 |
-| D2 Klus en dossier | accepteren per dag of per shift, een tegenvoorstel doen |
-| F4 Klusdetail | de shifts van de klus, ziek melden, een tegenvoorstel doen |
-| E10 Netwerk | favorieten, notities en crew-leveranciers |
-| G1 Agenda | shifts in plaats van hele periodes, eigen personeel erbij |
-| H3 Team en rollen | de rol medewerker wordt inplanbaar |
 
 # Deel 2: de modules
 
@@ -437,8 +456,8 @@ Het beheer wordt gebouwd in stap MB van het BOUWPLAN, direct na M0 (besloten op 
 | G. Voor iedereen | 3 | |
 | H. Instellingen | 8 | |
 | I. Systeem | 3 | |
-| J. Planning | 11 | 4 |
-| **Deel 1: site en kern** | **90** | **10** |
+| J. Planning | 7 | 6 |
+| **Deel 1: site en kern** | **86** | **12** |
 | K. Uren en facturatie | 9 | 1 |
 | L. Materiaal | 7 | 1 |
 | N. Evenement | 8 | 6 |
@@ -448,6 +467,6 @@ Het beheer wordt gebouwd in stap MB van het BOUWPLAN, direct na M0 (besloten op 
 | S. Platform | 2 | |
 | T. Beheer | 5 | |
 | **Deel 2: modules en platform** | **57** | **10** |
-| **Alles samen** | **147** | **20** |
+| **Alles samen** | **143** | **22** |
 
-De pagina van een opdrachtgever blijft onderdeel van F9 en telt niet apart, net als het bewerken van een concept bij E14.
+De pagina van een opdrachtgever blijft onderdeel van F9 en telt niet apart, net als het bewerken van een concept bij E14. Bij J tellen J3 en J7 niet apart: ze zijn onderdeel van Team (J2). E14 en E15 tellen nog als pagina, al openen ze met Planning als paneel in Team.

@@ -1,0 +1,110 @@
+# J10 Netwerk, tab Afspraken met crew-leveranciers
+
+| | |
+|---|---|
+| Route | `/netwerk/afspraken` |
+| Voor wie | eigenaar en planner van wie inhuurt: een bedrijf, of een zzp'er die zelf inhuurt. Met Crew leveren aan (H4) ook de kant van de leverancier |
+| Fase | MP, Planning in de kern. Nieuw |
+| Flows | PL-9, PL-2 |
+
+Rechten en patronen staan in `paginas/E00-bedrijf-rechten-en-patronen.md`. De tabs van Netwerk staan in E10.
+
+## 1. Functie
+
+De crew-leveranciers waar het bedrijf mee werkt, en met elk de vaste afspraak: een prijs per rol, voor een periode. Het bedrijf vult in wat er is besproken, de leverancier bevestigt of doet een tegenvoorstel. Bij een volgende crewaanvraag in Team (J2) staat de afgesproken prijs er al.
+
+Wie zelf crew levert, ziet hier ook de andere kant: de bedrijven die bij hem aanvragen, met de afspraak die hij met elk heeft.
+
+De vaste afspraak met een zzp'er is iets anders. Die staat bij de persoon (E12, KE-22) en blijft zoals hij is.
+
+## 2. Hoe je hier komt en waar je heen gaat
+
+Een tab van Netwerk (E10). Van een melding: een leverancier accepteerde, er ligt een voorstel, een afspraak is bevestigd of loopt af. Van Team (J2), tab Crew aanvragen, als er nog geen leverancier is. De leverancier komt hier ook vanuit Aanvragen (J11). Crew aanvragen zelf gebeurt in Team.
+
+## 3. Wat erop staat
+
+1. **De tabs van Netwerk** (E10).
+2. **Met Crew leveren aan: twee tabs** boven de lijst, Mijn leveranciers en Mijn opdrachtgevers. Zonder Crew leveren alleen de eerste, zonder tab.
+3. **Kop** met de knop Leverancier toevoegen. Bij Mijn opdrachtgevers is er geen knop.
+4. **De lijst**, op naam. Per leverancier, of bij Mijn opdrachtgevers per bedrijf:
+
+| Onderdeel | Opmerking |
+|---|---|
+| Naam en plaats | uit de kaart (`org_cards`) |
+| De relatie | uitgenodigd of actief. Beeindigd staat onder een filter Eerder |
+| De afspraak | geen, in gesprek (met bij wie het voorstel ligt), bevestigd tot een datum, verlopen |
+| Rollen | hoeveel rollen een prijs hebben |
+| Laatste aanvraag | wanneer |
+
+5. **Een afspraak openen** toont een paneel:
+   - de periode, van en tot;
+   - per rol: de naam van de rol van het bedrijf, de vereiste certificaten van die rol, de prijs zonder btw, per uur of per dag, en bij een dagprijs de uren;
+   - een opmerking, als die er is;
+   - wie wat voorstelde en wanneer, met wat er anders is dan het vorige voorstel;
+   - eerdere afspraken met deze leverancier, onder een kop.
+
+## 4. Wat je er kunt doen
+
+| Handeling | Wat er gebeurt |
+|---|---|
+| Leverancier toevoegen | de naam van het bedrijf en een e-mailadres. Hoort het adres bij een onderneming met Crew leveren aan, dan krijgt die een melding en accepteert hij bij Mijn opdrachtgevers. Anders gaat er een mail met de uitnodiging om een account te maken en Crew leveren aan te zetten |
+| Een afspraak invullen zoals besproken | de primaire actie zodra de relatie actief is. De periode, en per rol een prijs. De rollen komen uit Onze rollen (H8). De velden zijn leeg. Versturen: de leverancier krijgt een melding |
+| Bevestigen | door de leverancier, of door het bedrijf na een tegenvoorstel. De afspraak geldt vanaf de eerste dag van de periode. Beide kanten krijgen een melding |
+| Tegenvoorstel | door de leverancier, en daarna door beide kanten. Dezelfde velden, met wat er anders is. De ander bevestigt, doet weer een voorstel of wijst af |
+| Afwijzen | het voorstel vervalt. De relatie blijft |
+| Een afspraak vervangen | een nieuwe met een datum van ingang. De huidige staat ernaast; de velden zijn leeg. Bevestigd: de oude eindigt de dag voor de ingang |
+| Een afspraak beeindigen | vanaf een datum. Geldt voor aanvragen die daarna worden verstuurd |
+| Een opdrachtgever accepteren | door de leverancier, bij Mijn opdrachtgevers. Daarna kan het bedrijf bij hem aanvragen |
+| De relatie beeindigen | van beide kanten, na een bevestiging. Aanvragen die al lopen, blijven staan. Een nieuwe aanvraag kan niet meer. Wat er was, blijft leesbaar |
+| Herinner, Intrekken | bij een uitnodiging die nog openstaat |
+
+## 5. Standen
+
+- **Leeg.** De uitleg: hier staan de bedrijven die crew aan je leveren, met wat je per rol afspreekt. Met de knop.
+- **Uitgenodigd.** Naam en e-mailadres, met Herinner en Intrekken.
+- **Actief, nog geen afspraak.** Crew aanvragen kan al; in Team staat dan geen prijs. De pagina wijst op Een afspraak invullen.
+- **In gesprek.** Bij wie het voorstel ligt, en sinds wanneer.
+- **Loopt af.** Een maand voor het einde een regel bij de afspraak en een melding aan beide kanten.
+- **Verlopen.** Aanvragen kan, zonder prijs, tot er een nieuwe afspraak is.
+- **Een rol zonder prijs.** In Team staat bij die rol geen prijs.
+- **Een rol die het bedrijf uit Onze rollen haalt** blijft in de afspraak staan tot die eindigt.
+- **Na opzeggen.** Alles leesbaar. Geen nieuwe leverancier en geen nieuwe afspraak; de knoppen zeggen waarom en wijzen naar H4.
+- **Tijdens de pilot.** Een leverancier toevoegen kan alleen als hij al met Kordis werkt en Crew leveren aan heeft, zoals een zzp'er tijdens de pilot alleen een bedrijf uitnodigt dat al met Kordis werkt (KE-22). De pagina zegt dat voor je een adres invult.
+- **Laden, mislukt** volgens de leeswijzer. Bij mislukt blijft wat je invulde staan.
+
+## 6. Gegevens
+
+Bestaand: `work_roles` met hun vereiste certificaten, `org_cards`, `organizations.can_supply_crew`.
+
+Nieuw in stap P.4, de namen zijn een voorstel:
+
+- `supplier_connections`: de relatie tussen wie inhuurt en een crew-leverancier, met `hiring_org_id`, `supplier_org_id`, het e-mailadres zolang hij niet accepteerde, en een stand als `connection_state`. Een eigen tabel, omdat de werkende kant in `connections` altijd een zzp'er is (DATABASE 5.8).
+- `crew_agreements`: de afspraak, met de relatie, de stand, `valid_from`, `valid_until`, `supersedes_id`, een opmerking en wanneer hij is bevestigd of beeindigd.
+- `crew_agreement_rates`: per afspraak en per `work_roles` een prijs in centen, de eenheid (`hour` of `day`) en bij een dag de uren.
+- `crew_agreement_proposals`: het spoor van wie wat voorstelde, onwijzigbaar.
+
+Functies: `invite-crew-supplier` als edge function (de mail en het token), en in de database `accept_supplier_connection`, `end_supplier_connection`, `propose_crew_agreement`, `respond_to_crew_agreement` en `end_crew_agreement`. Team leest de prijs met `crew_agreement_price` voor de rol en de dag. Elke overgang loopt via een van deze functies, nooit via een losse update.
+
+## 7. Wie wat mag
+
+Eigenaar en planner, aan beide kanten (E00). Een projectleider en een medewerker zien deze tab niet.
+
+Het bedrijf ziet van de leverancier de kaart en de afspraak die het zelf met hem heeft. Nooit zijn afspraken met anderen, zijn crew, of wat hij zijn crewleden betaalt. De leverancier ziet van het bedrijf de kaart, de afspraak, en de rollen in de afspraak met hun vereiste certificaten.
+
+## 8. Wat verder belangrijk is
+
+- **Kordis stelt geen prijs voor.** De velden zijn leeg, ook bij een nieuwe afspraak na een oude. Geen gemiddelde, geen prijs van een andere leverancier.
+- **Wat het bedrijf invult, is wat er is besproken.** Het is geen aanbod. De pagina zegt dat bij het formulier, zoals E12.
+- **Bevestigen is genoeg.** Er is geen document en geen handtekening: de leverancier is een bedrijf en deze afspraak is geen dossier. Wie bevestigde en wanneer, staat in de audit.
+- **Een bevestigde afspraak verandert nooit.** Een wijziging is een nieuwe afspraak met een datum van ingang.
+- **Een aanvraag houdt zijn prijs.** De prijs die gold op het moment van versturen, gaat mee in de aanvraag (J12). Een latere afspraak verandert hem niet.
+- **Het dossier hoort bij de zzp'er.** Zet de leverancier een zzp'er in, dan maakt hij voor hem een klus met dossier (J12). Deze afspraak staat daar niet in.
+- **Een melding over een afspraak noemt geen prijs.** Alleen wie, en dat er iets ligt.
+
+## 9. Open punten
+
+1. **Toeslagen.** De flow noemt een prijs per rol. Crew wordt vaak met een toeslag voor nacht of weekend geleverd. Voorstel: eerst alleen de prijs en een opmerking, en toeslagen erbij als de pilotbedrijven ze missen.
+
+## Klaar wanneer
+
+Een planner legt met een crew-leverancier in een paar minuten vast wat ze per rol voor een jaar afspraken, de leverancier bevestigt, en bij de volgende crewaanvraag in Team staat de prijs per rol erbij.

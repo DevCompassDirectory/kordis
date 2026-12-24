@@ -4,7 +4,7 @@
 |---|---|
 | Route | `/meldingen`, en als paneel achter de bel in de kop van de app |
 | Voor wie | iedereen met een account |
-| Fase | M3. Nieuw |
+| Fase | M3. Nieuw. Planning voegt soorten meldingen toe in stap P.2 |
 | Flows | KE-4, KE-7, KE-19, KE-20 |
 
 ## 1. Functie
@@ -59,6 +59,30 @@ De soorten meldingen in de kern:
 ## 9. Open punten
 
 1. **Bundelen van mails.** Voorstel: gebeurtenissen van dezelfde soort binnen een uur worden een mail. Termijnen en verzoeken om te tekenen gaan altijd meteen.
+
+## 10. Met Planning (P.2, 24-12)
+
+Planning brengt nieuwe soorten meldingen. Elke melding verwijst naar de plek waar het staat, en noemt nooit een uitkomst of een prijs. Dit is de volledige lijst; de groep is die van Meldingsvoorkeuren (H5).
+
+| Soort | Voor wie | Verwijst naar | Groep |
+|---|---|---|---|
+| Je bent ingepland, of een shift is gewijzigd of vervallen | medewerker, en een crewlid in dienst van een leverancier | Agenda (G1) | Planning |
+| Een gewijzigde shift wacht op je akkoord, of het bedrijf deed een voorstel over dagen en tijden | zzp'er | de klus (D2, F4) | Planning |
+| Een shift van je klus is vervallen | zzp'er | de klus (F4) | Planning |
+| De planning is bevestigd | iedereen op het project | Agenda (G1) | Planning |
+| Een ziekmelding, ook van crew van een leverancier, of een tegenvoorstel op tijden | eigenaar, planner, de projectleider van het project | Team (J2) | Planning |
+| Antwoorden op een uitvraag | eigenaar, planner, de projectleider van het project | Team (J2) | Uitvraag |
+| Een leverancier gaf namen of een nieuwe naam, kan plekken niet leveren, of wees de aanvraag af | eigenaar, planner, de projectleider van het project | Team (J2) | Planning |
+| De plekken van een medewerker zijn open, omdat zijn toegang is ingetrokken (H3) | eigenaar, planner | het Planbord (J5) | Planning |
+| Een leverancier accepteerde, een voorstel of tegenvoorstel voor een afspraak, een afspraak bevestigd, een afspraak loopt over een maand af | eigenaar en planner van wie inhuurt | Afspraken met crew-leveranciers (J10) | Planning |
+| Een bedrijf voegde je toe als leverancier, een voorstel of tegenvoorstel voor een afspraak, een afspraak bevestigd, een afspraak loopt over een maand af | eigenaar en planner van de leverancier | Mijn opdrachtgevers (J10) | Crew leveren |
+| Een nieuwe crewaanvraag, een gewijzigde shift, een ingetrokken aanvraag of plek, een crewlid dat zich ziek meldde, een zzp'er die zijn klus afwees | eigenaar en planner van de leverancier | de aanvraag (J12) | Crew leveren |
+| Nieuw in de chat van een project | iedereen in de chat | de chat (J4, J8). Gebundeld: hooguit een melding per uur per chat | Berichten |
+| Een bericht aan jou | wie het krijgt | Berichten (J8) | Berichten |
+| Hoe ging het?, de dag na de laatste gewerkte dag | de zzp'er, en bij het bedrijf wie de klus verstuurde, of de eigenaar als die geen lid meer is (J9 7) | Beoordelingen (J9) | Planning |
+| Een beoordeling is te lezen | de ander: de zzp'er, of bij het bedrijf wie de klus verstuurde, of de eigenaar | Beoordelingen (J9) | Planning |
+
+Een melding over de chat of een bericht bevat nooit de tekst van het bericht.
 
 ## Klaar wanneer
 

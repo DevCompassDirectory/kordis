@@ -79,7 +79,7 @@ Zonder koppeling staat een KvK-nummer op Nog niet gecontroleerd. Verder werkt al
 5. **De Kamerbrief over de verzuimboetes.** Bericht 4 gaat pas live als die is gelezen. Geef de link of de pdf.
 6. **De regeling met het bedrag van € 39** voor het rechtsvermoeden, in de Staatscourant (zoek.officielebekendmakingen.nl). Geef de link, dan lees ik hem en verbeter ik het artikel.
 7. **De landenregels nakijken** (2.13), in `supabase/migrations/0053_country_rules_v1.sql`: zeg per regel bevestigd of bewust zo gelaten. gov.uk noemt de ETA voor het VK als vereiste; zeg of hij een regel wordt. De SVB noemt bij de A1 minstens twee maanden werk als zelfstandige in Nederland.
-8. **Planning in de kern (24-12).** Besloten: heel Planning hoort bij de kern en komt voor de pilot, en de kern kost € 49,50. Wat jij nog doet: de paginadocumenten van Planning nakijken als ze er zijn (BOUWPLAN P.2), en daarna zeggen of de pilot in april blijft. De nieuwe voorwaarden en pilotafspraak lees je in P.1.
+8. **Planning in de kern (24-12).** Besloten: heel Planning hoort bij de kern en komt voor de pilot, en de kern kost € 49,50. Wat jij nog doet: de paginadocumenten van Planning nakijken (BOUWPLAN P.2, ze staan er sinds 24-12, de keuzes in ARCHITECTUUR 3.89), en daarna zeggen of de pilot in april blijft. De nieuwe voorwaarden en pilotafspraak lees je in P.1.
 
 ## 8. Juridisch
 
@@ -88,6 +88,7 @@ Zonder koppeling staat een KvK-nummer op Nog niet gecontroleerd. Verder werkt al
 3. **Kordis als handelsnaam bij de KvK**, en of er naast het Nederlandse btw-nummer ook een Duits hoort (JURIDISCH 7, punt 5 en 6).
 4. **De reservekopie bij Supabase:** kijk wat het abonnement doet. Dan kan het in de teksten.
 5. **Het bedrag van het rechtsvermoeden:** het artikel noemt de € 36 uit de wet en de € 39 vanaf 1 januari 2027. Zeg of Veelgestelde vragen hetzelfde moet zeggen.
+6. **Planning, voor de jurist** (P.2). Of ziek melden een gegeven over gezondheid is en hoe we het dan vastleggen (F4); of de eigen notitie bij iemand in het netwerk onder een verzoek om inzage valt (E10); hoe iemand een beoordeling kan melden (J9); of de opdrachtbevestiging de afgesproken shifts moet noemen in plaats van alleen de periode (D2); en wat een crew-leverancier moet weten als hij mensen in dienst ter beschikking stelt (J12, open punt 2). Dit gaat mee met de nieuwe privacyverklaring als Planning gebouwd wordt.
 
 ## 9. De laptop
 
