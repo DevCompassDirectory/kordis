@@ -15,7 +15,7 @@ De inbox van de crew-leverancier: de crewaanvragen die bedrijven sturen, met per
 
 ## 2. Hoe je hier komt en waar je heen gaat
 
-Uit het menu, groep Crew leveren. Van een melding: een nieuwe aanvraag, een gewijzigde shift, een ingetrokken aanvraag of plek, een crewlid dat zich ziek meldde. Een aanvraag openen gaat naar J12. De link Mijn opdrachtgevers gaat naar de tab in J10.
+Uit het menu, groep Crew leveren. Van een melding: een nieuwe aanvraag, een gewijzigde shift, een ingetrokken aanvraag of plek, een crewlid dat zich afmeldde. Een aanvraag openen gaat naar J12. De link Mijn opdrachtgevers gaat naar de tab in J10.
 
 ## 3. Wat erop staat
 
@@ -23,7 +23,7 @@ Uit het menu, groep Crew leveren. Van een melding: een nieuwe aanvraag, een gewi
 2. **Wat op je wacht.** Alleen als er iets is, bovenaan, met per regel de knop Openen:
    - een nieuwe aanvraag;
    - een shift die het bedrijf wijzigde, waarvan je nog moet zeggen of je mensen kunnen;
-   - een crewlid dat zich ziek meldde;
+   - een crewlid dat zich afmeldde;
    - een zzp'er die zijn klus afwees, zodat de plek weer open is;
    - een plek die het bedrijf introk, waar nog een zzp'er op staat.
 3. **Filters:** Open (de standaard), Afgerond en Alles; op bedrijf; op periode.

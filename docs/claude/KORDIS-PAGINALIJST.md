@@ -199,7 +199,7 @@ In de kern sinds 24-12 (MASTERPLAN besluit 33), en gebouwd voor de pilot in de f
 | J4 | Chat (tab) | `/projecten/:id/chat` | tab van het project |
 | J5 | Planbord over alle projecten | `/planning` | menu, Werk |
 | J6 | Eigen personeel | `/netwerk/personeel` | tab van Netwerk |
-| J7 | Ziekmeldingen en vervanging | onderdeel van J2 | een ziekmelding is een open plek in Team; ziek melden doe je in F4 of G1. Bij crew kiest de leverancier de vervanger (J12) |
+| J7 | Afmeldingen en vervanging | onderdeel van J2 | een afmelding is een open plek in Team; afmelden doe je in F4 of G1. Bij crew kiest de leverancier de vervanger (J12) |
 | J8 | Berichten | `/berichten`, een gesprek op `/berichten/:soort/:id` | menu, voor iedereen |
 | J9 | Terugblik | `/terugblik`, een klus op `/terugblik/:id` | geen eigen plek: via de melding, E12, F1 en F9 |
 | J10 | Afspraken met crew-leveranciers | `/netwerk/afspraken` | tab van Netwerk |
@@ -228,16 +228,16 @@ Elk document hieronder heeft een hoofdstuk Met Planning (P.2, 24-12).
 | E5 Project bewerken | de periode zet de dagen in Dagen; korter kan niet als er mensen op die dagen staan |
 | E6 Persoon inhuren | opent als paneel vanuit Team, met de shifts, en vanuit een crewaanvraag (J12) |
 | E10 Netwerk | tabs Eigen personeel en Afspraken met crew-leveranciers, favorieten, notities, crew-leveranciers |
-| E12 Persoon in het netwerk | favoriet, notitie, beoordelingen, inplannen |
+| E12 Persoon in het netwerk | favoriet, notitie, terugblikken, inplannen |
 | E13 tot en met E15 Uitvraag | onderdeel van Team: maken en antwoorden als paneel, de lijst blijft |
 | D1 Uitnodiging accepteren | de rol crew heet Crewlid; de rol medewerker is inplanbaar |
 | D2 Klus en dossier | accepteren per shift, een tegenvoorstel op dagen en tijden |
 | D4 Uitvraag beantwoorden | antwoorden per dag of shift |
-| F1 Werk-paspoort | kiezen of beoordelingen op het paspoort staan |
-| F4 Klusdetail | de shifts, ziek melden, een tegenvoorstel, chat en berichten |
+| F1 Werk-paspoort | kiezen of terugblikken op het paspoort staan |
+| F4 Klusdetail | de shifts, afmelden, een tegenvoorstel, chat en berichten |
 | F5 Beschikbaarheid | bezet uit de eigen agenda's, per tijd |
-| F9 Mijn opdrachtgevers | Bericht sturen, de chat van een project, beoordelingen |
-| G1 Agenda | shifts in plaats van hele periodes; eigen personeel en ziek melden |
+| F9 Mijn opdrachtgevers | Bericht sturen, de chat van een project, terugblikken |
+| G1 Agenda | shifts in plaats van hele periodes; eigen personeel en afmelden |
 | G3 Meldingen | de soorten meldingen van Planning |
 | H3 Team en rollen | de rol medewerker wordt inplanbaar; crewleden staan in de lijst |
 | H4 Modules en abonnement | de optie Crew leveren, zonder eigen prijs |

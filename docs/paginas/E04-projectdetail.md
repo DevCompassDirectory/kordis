@@ -71,7 +71,7 @@ Planning hoort bij de kern (MASTERPLAN besluit 33). De planner doet alles vanuit
 |---|---|---|
 | Rollen | zoals nu | E4.6 |
 | Dagen | de dagen, de shifts en hoeveel mensen per rol | J1 |
-| Team | mensen op de shifts zetten: eigen mensen, netwerk, uitvraag, crew. Antwoorden, tegenvoorstellen, ziekmeldingen, overzicht en bevestigen | J2 |
+| Team | mensen op de shifts zetten: eigen mensen, netwerk, uitvraag, crew. Antwoorden, tegenvoorstellen, afmeldingen, overzicht en bevestigen | J2 |
 | Mensen | per persoon de stand en het dossier, zoals nu | E4.1 |
 | Chat | de chat van het project | J4 |
 | Documenten | zoals nu | E4.2 |
@@ -86,7 +86,7 @@ Planning hoort bij de kern (MASTERPLAN besluit 33). De planner doet alles vanuit
 
 **De standen.** Een nieuw project opent op Rollen, zoals nu. Een project met rollen en dagen opent op Team. Een project met een bevestigde planning opent op Mensen.
 
-**Wat niet verandert.** Elke tab heeft een eigen adres. Bij een tab staat een getal als er iets op hem wacht: bij Team de antwoorden, voorstellen en ziekmeldingen.
+**Wat niet verandert.** Elke tab heeft een eigen adres. Bij een tab staat een getal als er iets op hem wacht: bij Team de antwoorden, voorstellen en afmeldingen.
 
 ## Klaar wanneer
 

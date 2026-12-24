@@ -1684,3 +1684,17 @@ Pascal gaf akkoord op twee woorden die anders zijn dan de paginadocumenten van P
 | De keten van een leverancier | de klus van een leverancier met zijn zzp'er staat op het project van het bedrijf, en de functies van het bedrijf laten hem weg: het project, buitenland, documenten voor iedereen, de uitvraag, een kortere periode en de kandidaten (0072, N513). Gevonden in de review van P.4 |
 | Een concept | laat de zzp'er zijn shifts nog niet zien; pas als de klus verstuurd is (N515) |
 | Wat er in P.6 nog bij moet | de edge functions met hun mails, de vraag van de terugblik in `run_reminders` (er is nog geen mail voor), de herinnering een maand voor een afspraak met een leverancier afloopt, en een lijst voor J9. De edge functions `invite-member` en `accept-org-invite` geven de rollen van een crewlid mee aan `create_org_invite` |
+
+### 3.92 De bouwstenen van Planning (P.5, 24-12)
+
+| Onderwerp | Keuze |
+|---|---|
+| Waar ze staan | wat op pagina's van meer modules staat, in `core/patterns/planning` en `core/patterns/messages` (COMPONENTS 4.15 tot en met 4.20). De stand van een plek en een shift in `core/status/slot.ts` (3.7). Wat op een pagina of in een module blijft, in COMPONENTS 8.1 |
+| Nieuwe modules | `planning` (J5), `messages` (J8), `reviews` (J9) en `crew` (J10 tot en met J15). J1, J2 en J4 zijn tabs van het project en horen bij `projects`; J6 bij `network` |
+| De stand van een plek | `slotState` leest wat de database per plek geeft en rekent niets zelf uit. Het bedrijf krijgt bij crew alleen `crew` of `crew_change`, en het type heeft geen veld voor de soort crewlid |
+| Een botsing | `ClashMark` heeft twee varianten. Voor de planner zonder prop voor wat er botst of uit welke agenda |
+| Afmelden | `SignOffDialog` zonder veld voor een reden. In de paginadocumenten zijn Ziek gemeld en ziek melden vervangen door Afgemeld en afmelden, en beoordeling door terugblik waar het over Planning gaat (3.90). Beoordeling blijft het woord in het dossier |
+| Het paneel Inplannen | blijft E6 in `projects`. E12 opent het in het project, J12 gebruikt de keten-E6 die er al is (2.15) |
+| De afspraak met een leverancier | een eigen formulier in `crew`, naast `TermsForm`. `TermsForm` blijft voor de afspraken met een zzp'er en begint leeg |
+| Wanneer gebouwd | in de stap van P.6 van de eerste pagina die hem gebruikt (COMPONENTS 9) |
+

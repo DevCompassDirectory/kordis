@@ -59,7 +59,7 @@ De agendalink blijft zoals hij is, met shifts:
 - **Per shift een afspraak** met begin en eind, in plaats van een afspraak over hele dagen. Een klus zonder shifts blijft hele dagen.
 - **Wat erin staat** (blok 4) wordt per shift: het project, de plaats, begin en eind, de rol en het bedrijf. Nog steeds geen prijs.
 - **De stand.** Een shift die nog niet is bevestigd, staat er als Nog niet bevestigd, een bevestigde als Bevestigd (in het bestand `STATUS:TENTATIVE` en `STATUS:CONFIRMED`). De omschrijving zegt het ook in woorden, met de woorden van F4 10. Een gewijzigde shift die op zijn akkoord wacht, staat er met de nieuwe tijden en Wacht op je akkoord over tijden.
-- **Wat eruit gaat** bij het volgende ophalen: een shift waarvoor hij zich ziek meldde, en een shift die het bedrijf weghaalde.
+- **Wat eruit gaat** bij het volgende ophalen: een shift waarvoor hij zich afmeldde, en een shift die het bedrijf weghaalde.
 - **Een medewerker** krijgt in zijn adres zijn ingeplande shifts.
 - **Een project** (blok 6): per persoon per shift een afspraak, {rol}: {naam}, met de tijden. Eigen medewerkers en crew staan erbij.
 

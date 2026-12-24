@@ -4,7 +4,7 @@
 |---|---|
 | Route | `/klussen/:id` |
 | Voor wie | de zzp'er met een account |
-| Fase | M2. Nieuw. Planning voegt in stap P.2 de shifts, ziek melden, een voorstel op dagen en tijden en de chat van het project toe (hoofdstuk 10) |
+| Fase | M2. Nieuw. Planning voegt in stap P.2 de shifts, afmelden, een voorstel op dagen en tijden en de chat van het project toe (hoofdstuk 10) |
 | Flows | KE-4, KE-5, KE-11, KE-15, KE-16, KE-20, KE-24, PL-1, PL-3, PL-4, PL-7 |
 
 ## 1. Functie
@@ -90,14 +90,14 @@ Planning hoort bij de kern (MASTERPLAN besluit 33). Een klus uit Team (J2) heeft
 | Nog niet bevestigd | hij accepteerde, de planner heeft de planning nog niet bevestigd |
 | Bevestigd | de planner bevestigde de planning na de laatste wijziging aan die shift (J2) |
 | Wacht op je akkoord over tijden | het bedrijf wijzigde de shift nadat hij accepteerde (J1) |
-| Ziek gemeld | hij meldde zich ziek voor die shift |
+| Afgemeld | hij meldde zich af voor die shift |
 | Vervallen | het bedrijf haalde de shift weg, met de datum. De shift blijft zichtbaar, zodat hij weet wat er gebeurde |
 
 - **Een botsing**, alleen voor hem: de shift valt samen met een andere klus, een blokkade of een afspraak in zijn eigen agenda (F5).
 - **Wat er nu van je gevraagd wordt** (blok 2) krijgt erbij: een gewijzigde shift die op zijn akkoord wacht, en een voorstel van het bedrijf over dagen en tijden.
 - **De chat van het project** (J4, PL-7), een nieuw blok na Berichten. Hij ziet de berichten en bij elk bericht de naam van wie het schreef. Een lijst van wie er op het project staat, ziet hij er niet. Onder het veld staat de regel dat werkinstructies in de opdracht horen en niet in de chat, en dat niets uit de chat in een dossier komt. Bij een klus van een crew-leverancier is het blok er niet: crewleden lezen niet mee (J4 7).
 - **Berichten** (blok 10) blijven het gesprek met het bedrijf over deze klus (KE-20). Ze staan ook in Berichten (J8), bij zijn andere gesprekken. Een link Alle berichten gaat daarheen.
-- **Onderaan** staan Ziek melden en Ik kan toch niet.
+- **Onderaan** staan Afmelden en Ik kan toch niet.
 
 **Wat je er kunt doen**
 
@@ -106,28 +106,28 @@ Planning hoort bij de kern (MASTERPLAN besluit 33). Een klus uit Team (J2) heeft
 | Accepteren, per shift of alles | zolang de klus op zijn antwoord wacht. Zoals op D2 (hoofdstuk 10) |
 | Andere dagen of tijden voorstellen | zoals op D2 (PL-4). Ook na het accepteren, voor shifts die nog niet zijn begonnen. Tot het bedrijf akkoord geeft, gelden de shifts zoals ze zijn |
 | Akkoord, Kan ik niet of Ander voorstel bij een gewijzigde shift | zoals op D2, in de stand Wacht op je akkoord over tijden |
-| Ziek melden | PL-3. Hij kiest een of meer van zijn shifts die nog niet voorbij zijn. Een bevestiging, zonder veld voor een reden. Daarna staan die shifts op Ziek gemeld, komen de plekken open in Team (J2), en krijgen eigenaar, planner en de projectleider van het project een melding. Komt de klus van een crew-leverancier (J12), dan krijgen eigenaar en planner van de leverancier de melding en kiest de leverancier de vervanger; het bedrijf van het project krijgt een melding en ziet in Team Ziek gemeld onder Crew van een leverancier (J2 3). De klus en het dossier blijven: wat er is afgesproken, verandert niet. Terugdraaien doet hij niet zelf. Hij stuurt een bericht, en de planner kan hem weer op de shift zetten; dat krijgt hij als voorstel, zoals een gewijzigde shift |
+| Afmelden | PL-3. Hij kiest een of meer van zijn shifts die nog niet voorbij zijn. Een bevestiging, zonder veld voor een reden. Daarna staan die shifts op Afgemeld, komen de plekken open in Team (J2), en krijgen eigenaar, planner en de projectleider van het project een melding. Komt de klus van een crew-leverancier (J12), dan krijgen eigenaar en planner van de leverancier de melding en kiest de leverancier de vervanger; het bedrijf van het project krijgt een melding en ziet in Team Afgemeld onder Crew van een leverancier (J2 3). De klus en het dossier blijven: wat er is afgesproken, verandert niet. Terugdraaien doet hij niet zelf. Hij stuurt een bericht, en de planner kan hem weer op de shift zetten; dat krijgt hij als voorstel, zoals een gewijzigde shift |
 | Ik kan toch niet | blijft voor de hele klus, met het verplichte bericht. Al zijn shifts komen open |
 | Schrijven in de chat | vanaf dat hij een shift accepteerde, tot het project is gearchiveerd of zijn klus is geannuleerd (J4 5). Na het archiveren kan hij de chat nog lezen |
 
 **Standen**
 
 - **De afspraken zijn gewijzigd** (5) blijft gelden voor de prijs en de voorwaarden. De shifts veranderen met een voorstel, niet door annuleren.
-- **Alle shifts ziek gemeld.** De klus blijft staan. Het bedrijf beslist of het de klus annuleert.
+- **Alle shifts afgemeld.** De klus blijft staan. Het bedrijf beslist of het de klus annuleert.
 - **Laden en mislukt** van de chat staan los van de rest van de pagina: lukt de chat niet, dan werkt de klus gewoon.
 
 **Gegevens**
 
-Nieuw in stap P.4, de namen zijn een voorstel: `shift_assignments` en `shift_proposals` (D2 10), de edge function `report-sick` (zet de plekken op Ziek gemeld en maakt de meldingen; de mail gaat volgens de voorkeuren en noemt geen reden), en de chat uit J4. `job_detail` geeft de shifts met hun stand. Elke overgang loopt via een functie in de database of een edge function.
+Nieuw in stap P.4, de namen zijn een voorstel: `shift_assignments` en `shift_proposals` (D2 10), de edge function `sign-off` (zet de plekken op Afgemeld en maakt de meldingen; de mail gaat volgens de voorkeuren en noemt geen reden), en de chat uit J4. `job_detail` geeft de shifts met hun stand. Elke overgang loopt via een functie in de database of een edge function.
 
 **Wat verder belangrijk is**
 
-- **Ziek melden vraagt geen reden.** Kordis bewaart alleen voor welke shifts en wanneer. Wie iets wil uitleggen, stuurt een bericht.
+- **Afmelden vraagt geen reden.** Kordis bewaart alleen voor welke shifts en wanneer. Wie iets wil uitleggen, stuurt een bericht.
 - **In een melding over een shift** staan de shift en de tijden, nooit een prijs of een uitkomst.
 
 **Open punten**
 
-1. **Ziek gemeld zegt iets over gezondheid.** Voor een medewerker hoort het bij de registratie van zijn werkgever; een opdrachtgever van een zzp'er hoeft niet te weten waarom hij niet kan. Voorstel: Kordis bewaart geen reden, het woord blijft Ziek gemeld, en de privacyverklaring noemt het bij de nieuwe versie voor Planning (BOUWPLAN MP). Een vraag voor de jurist.
+1. **Afmelden zonder reden.** Besloten in ARCHITECTUUR 3.90: de knop heet Afmelden, de stand Afgemeld, en Kordis bewaart geen reden. Zo legt Kordis geen gegeven over gezondheid vast. De privacyverklaring noemt het bij de nieuwe versie voor Planning.
 
 ## Klaar wanneer
 

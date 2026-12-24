@@ -15,7 +15,7 @@ Een aanvraag beantwoorden: zien wat het bedrijf vraagt en per plek een crewlid k
 
 ## 2. Hoe je hier komt en waar je heen gaat
 
-Van Aanvragen (J11). Van een melding: een nieuwe aanvraag, een gewijzigde shift, een ziekmelding, een zzp'er die afwees, een plek die het bedrijf introk. Vanuit hier opent Persoon inhuren (E6) als paneel voor een zzp'er; op een telefoon is dat een eigen pagina op `/aanvragen/:id/inhuren`. Een naam gaat naar het crewlid (J14), een klus naar zijn dossier (E8).
+Van Aanvragen (J11). Van een melding: een nieuwe aanvraag, een gewijzigde shift, een afmelding, een zzp'er die afwees, een plek die het bedrijf introk. Vanuit hier opent Persoon inhuren (E6) als paneel voor een zzp'er; op een telefoon is dat een eigen pagina op `/aanvragen/:id/inhuren`. Een naam gaat naar het crewlid (J14), een klus naar zijn dossier (E8).
 
 ## 3. Wat erop staat
 
@@ -25,7 +25,7 @@ Van Aanvragen (J11). Van een melding: een nieuwe aanvraag, een gewijzigde shift,
 | Regel | Knop |
 |---|---|
 | Het bedrijf heeft een shift gewijzigd | Bekijk wijziging |
-| Een crewlid heeft zich ziek gemeld | Vervanger kiezen |
+| Een crewlid heeft zich afgemeld | Vervanger kiezen |
 | Een zzp'er heeft zijn klus afgewezen, of een deel | Iemand anders kiezen |
 | Het bedrijf trok een plek in waar een zzp'er op staat | Bekijk plek |
 
@@ -39,7 +39,7 @@ Van Aanvragen (J11). Van een melding: een nieuwe aanvraag, een gewijzigde shift,
 | In dienst | de naam. Hij staat erop |
 | Zzp'er | de naam, met de stand van zijn klus in de woorden van E00 3, zoals Uitgenodigd of Afgewezen |
 | Wacht op akkoord over tijden | na een gewijzigde shift, tot het crewlid ja zegt |
-| Ziek gemeld | de plek wacht op een vervanger |
+| Afgemeld | de plek wacht op een vervanger |
 | Niet te leveren | je kon deze plek niet vullen |
 
 Bij een naam staan, als het speelt: een teken als een vereist certificaat van de rol ontbreekt of verloopt, en een teken bij een botsing. Waarom iemand bezet is, staat er niet.
@@ -75,7 +75,7 @@ Heeft de rol vergelijkt met de rol van de leverancier die bij de rol van het bed
 | Aanvraag afwijzen | alleen zolang er niemand op staat, na een bevestiging. Een bericht mag. Alle plekken komen open bij het bedrijf |
 | Een crewlid vervangen | kies een ander voor zijn plekken. Iemand in dienst gaat eraf met een melding. Bij een zzp'er verliest zijn klus die shift; is het zijn laatste, dan is het annuleren van de klus, zoals in Team. Het bedrijf ziet de nieuwe naam, met een melding |
 | Bekijk wijziging | de oude en de nieuwe tijden naast elkaar, en per crewlid op die shift of hij kan op de nieuwe tijden: kan, bezet of onbekend. Akkoord: iemand in dienst krijgt een melding en de nieuwe tijden; een zzp'er krijgt de wijziging als voorstel, zoals in J1. Tot hij ja zegt staat de plek hier op Wacht op akkoord over tijden. In Team staat de plek op Wijziging bij de leverancier tot jij antwoordt, en daarna weer op Crew van een leverancier (J2 3): zo ziet het bedrijf niet of het crewlid in dienst is of zzp'er. Kan iemand niet, dan kies je een ander of zet je de plek op Niet te leveren |
-| Vervanger kiezen | bij een ziekmelding. De plek staat open en het paneel Wie opent met de drie filters aan. De leverancier kiest. Het bedrijf krijgt een melding, ziet in Team Ziek gemeld onder Crew van een leverancier, en daarna de nieuwe naam |
+| Vervanger kiezen | bij een afmelding. De plek staat open en het paneel Wie opent met de drie filters aan. De leverancier kiest. Het bedrijf krijgt een melding, ziet in Team Afgemeld onder Crew van een leverancier, en daarna de nieuwe naam |
 | Bekijk plek | het bedrijf trok een plek in waar een zzp'er op staat. Kordis annuleert zijn klus niet vanzelf: de leverancier is zijn opdrachtgever. Hij haalt de shift van de klus af, of annuleert de klus als het de laatste was |
 | Bericht sturen | opent het gesprek met het bedrijf in Berichten (J8): aan beide kanten lezen eigenaar en planners mee |
 | Naar de chat | de chat van het project (J4), zodra je namen gaf. Je leest hem in Berichten |

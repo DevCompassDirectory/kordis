@@ -34,7 +34,7 @@ De interface verbergt, de database bewaakt (DATABASE hoofdstuk 10). Deze tabel v
 | Handeling | Eigenaar | Planner | Projectleider | Medewerker |
 |---|---|---|---|---|
 | Dagen en shifts van een project (J1) | ja | ja | eigen projecten | nee |
-| Inplannen: eigen mensen en netwerk, een plek leegmaken, een tegenvoorstel of ziekmelding afhandelen (J2) | ja | ja | eigen projecten | nee |
+| Inplannen: eigen mensen en netwerk, een plek leegmaken, een tegenvoorstel of afmelding afhandelen (J2) | ja | ja | eigen projecten | nee |
 | Een uitvraag vanuit een project (J2, E14) | ja | ja | eigen projecten, met alleen eigen projecten erbij | nee |
 | Crew aanvragen en intrekken bij een leverancier (J2) | ja | ja | nee, hij ziet de aanvraag en de namen, zonder prijs tot open punt 2 is besloten | nee |
 | De planning bevestigen (J2) | ja | ja | eigen projecten | nee |
@@ -47,8 +47,8 @@ De interface verbergt, de database bewaakt (DATABASE hoofdstuk 10). Deze tabel v
 | Een crewlid uitnodigen, met de rol crew (J13) | ja | ja | nee | nee |
 | De chat van een project (J4) | ja | ja | eigen projecten | als hij erop staat |
 | Berichten (J8) | ja | ja | ja | ja |
-| Beoordelen na een afgeronde klus (J9) | ja | ja | eigen projecten | nee |
-| Eigen shifts in de agenda, ziek melden | ja | ja | ja | ja |
+| Terugblikken na een afgeronde klus (J9) | ja | ja | eigen projecten | nee |
+| Eigen shifts in de agenda, afmelden | ja | ja | ja | ja |
 
 - **Eigen projecten** zijn de projecten waar iemand als leider aan hangt (`project_leads`, DATABASE 5.6).
 - **Vastleggen is van eigenaar en planner.** Het is onomkeerbaar en zet iemands naam onder een dossier. Een projectleider bereidt alles voor tot en met de uitkomst.

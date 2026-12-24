@@ -6,7 +6,7 @@
 
 *Wijzigingen t.o.v. 0.11: de besluiten van 19-12 verwerkt. De site toont op Functies een tijdlijn met alle modules, wat besluit 10 bijstelt. Er komt een blog met een nieuwsbrief (SI-4). De pilotcode vervalt: de uitnodiging is de code (KE-1). Eerst een account, dan handelen (KE-3, KE-23). Een ja op een uitvraag geldt tot de vroegste van de datum van het bedrijf en de termijn van de zzp'er (KE-23). De snelle route vervalt na zes maanden, wat open keuze 7 sluit. Een toeslag is een percentage of een vast bedrag. Aangepast: 4.0, SI-1, SI-4, KE-1, KE-3, KE-3b, KE-5, KE-9, KE-14, KE-22, KE-23, hoofdstuk 7 en de bijlage.*
 
-*Wijzigingen t.o.v. 0.10: open keuze 3, 11, 12 en 13 zijn besloten. Er is geen plafond: de kern kost 39,50 euro en elke module 25 euro. Na opzeggen blijven dossiers gratis leesbaar en te exporteren. Beoordelingen blijven. Crew leveren hoort bij de module Planning. Aangepast: hoofdstuk 2.1, KE-13, PL-8 en hoofdstuk 7.*
+*Wijzigingen t.o.v. 0.10: open keuze 3, 11, 12 en 13 zijn besloten. Er is geen plafond: de kern kost 39,50 euro en elke module 25 euro. Na opzeggen blijven dossiers gratis leesbaar en te exporteren. Terugblikken blijven. Crew leveren hoort bij de module Planning. Aangepast: hoofdstuk 2.1, KE-13, PL-8 en hoofdstuk 7.*
 
 *Wijzigingen t.o.v. 0.9: open keuze 21, 22 en 23 zijn besloten. Een ja op de uitvraag geldt tot een datum, standaard vijf dagen. De vaste afspraak wordt een keer getekend, en bij elke uitvraag kan de zzp'er per project andere voorwaarden stellen. Uitvraag is voortaan het woord voor mensen, offerteaanvraag voor leveranciers. Aangepast: KE-22, KE-23, KE-24, EV-2, EV-6, EV-7 en VH-2.*
 
@@ -124,10 +124,10 @@ Dit is de ruggengraat. Elke flow uit hoofdstuk 4 hoort bij een stap in deze leve
 | 6. Toegang regelen | wie mag wanneer in welke zone | Accreditatie | AC-1 tot en met AC-4 |
 | 7. Kaartverkoop koppelen | de verkoop loopt bij de ticketaanbieder, Kordis leest de kaarten in | Ticketing | TI-1, TI-2 |
 | 8. Opbouw | tijdslots, aankomsten, gedeeld materieel, uitgifte | Evenement, Materiaal | EV-3, EV-4, MA-2 |
-| 9. Showdagen | scannen aan de poort, callsheets, ziekmeldingen | Accreditatie, Ticketing, Planning | AC-5, TI-3, TI-4, EV-5, PL-3 |
+| 9. Showdagen | scannen aan de poort, callsheets, afmeldingen | Accreditatie, Ticketing, Planning | AC-5, TI-3, TI-4, EV-5, PL-3 |
 | 10. Afbouw | tijdslots, inname, schade | Evenement, Materiaal | EV-3, MA-2 |
 | 11. Afrekenen | uren, akkoord, facturen, de verhuurfactuur met meerwerk en schade | Uren, Verhuur | UR-1, VH-6 |
-| 12. Afsluiten | dossiers bewaren, beoordelingen, rapportage | kern, Planning, Uren | KE-10 |
+| 12. Afsluiten | dossiers bewaren, terugblikken, rapportage | kern, Planning, Uren | KE-10 |
 
 Niet elk project doorloopt alles. Een AV-bedrijf dat drie zzp'ers inhuurt voor een beursstand gebruikt alleen stap 1, 3, 4 en 12. Dat blijft de kern en dat blijft het eerste wat we bouwen.
 
@@ -630,16 +630,16 @@ Klaar wanneer: elke shift bezet en bevestigd is. Heeft iemand meer rollen op het
 
 Klaar wanneer: elke gevraagde plek een naam heeft.
 
-**PL-3 Iemand meldt zich ziek**
+**PL-3 Iemand meldt zich af**
 
 - Wie: zzp'er, medewerker of crewlid, planner, crew-leverancier
 - Begint bij: een geaccepteerde of bevestigde shift
 
-1. De persoon meldt zich ziek voor een of meer shifts: een zzp'er in zijn klus (F4), een medewerker of crewlid in zijn agenda (G1)
+1. De persoon meldt zich af voor een of meer shifts: een zzp'er in zijn klus (F4), een medewerker of crewlid in zijn agenda (G1)
 2. Planner krijgt een melding en ziet de open plekken in Team (J2)
 3. Planner zoekt een vervanger met de filters heeft de rol, kan op deze shifts en certificaten in orde al aan. De lijst staat op naam: Kordis stelt niemand voor (J2)
 4. Planner plant een eigen medewerker direct in, of nodigt een vervanger uit, die PL-1 vanaf stap 5 doorloopt
-5. Is het crew van een leverancier, dan krijgt de leverancier de melding en kiest hij de vervanger (J12). Het bedrijf krijgt een melding en ziet in Team Ziek gemeld onder Crew van een leverancier, en daarna de nieuwe naam, zonder stap 3 en 4 (J2)
+5. Is het crew van een leverancier, dan krijgt de leverancier de melding en kiest hij de vervanger (J12). Het bedrijf krijgt een melding en ziet in Team Afgemeld onder Crew van een leverancier, en daarna de nieuwe naam, zonder stap 3 en 4 (J2)
 
 Klaar wanneer: de shift opnieuw bezet is.
 
@@ -696,11 +696,11 @@ Klaar wanneer: het team op de hoogte is. Dezelfde regel als bij KE-20: geen werk
 - Begint bij: een afgeronde klus
 
 1. Beiden krijgen de vraag hoe het ging (G3)
-2. Beiden beoordelen de samenwerking, op vaste onderdelen (J9)
-3. De beoordelingen worden pas zichtbaar als beiden hebben ingevuld, of na een termijn (J9)
-4. De zzp'er kiest of beoordelingen op zijn paspoort staan (F1)
+2. Beiden blikken terug op de samenwerking, op vaste onderdelen (J9)
+3. De terugblikken worden pas zichtbaar als beiden hebben ingevuld, of na een termijn (J9)
+4. De zzp'er kiest of terugblikken op zijn paspoort staan (F1)
 
-Klaar wanneer: beide kanten hebben beoordeeld. Een beoordeling gaat over het werk. De uitkomst van een dossier staat er nooit bij (principe 10).
+Klaar wanneer: beide kanten hebben teruggeblikt. Een terugblik gaat over het werk. De uitkomst van een dossier staat er nooit bij (principe 10).
 
 **PL-9 Favorieten, notities en afspraken met crew-leveranciers**
 
@@ -1021,7 +1021,7 @@ Klaar wanneer: elke passage is vastgelegd. De telling per zone is ook een veilig
 - Begint bij: een verloren bandje, een vervanger, of iemand die niet meer binnen mag
 
 1. Beheerder trekt een accreditatie in. De code werkt meteen niet meer (P3)
-2. Beheerder geeft een nieuwe uit, bijvoorbeeld voor een vervanger na een ziekmelding (P3, PL-3)
+2. Beheerder geeft een nieuwe uit, bijvoorbeeld voor een vervanger na een afmelding (P3, PL-3)
 3. De balie geeft het nieuwe bandje uit (P8)
 
 Klaar wanneer: alleen wie er hoort te zijn een werkende code heeft.
@@ -1556,9 +1556,9 @@ Gemaakt door de flows te doorzoeken op paginanummers uit KORDIS-PAGINALIJST 0.12
 | J4 | Projectchat (tab) | PL-7 |
 | J5 | Planbord over alle projecten | PL-6 |
 | J6 | Personeel | PL-5 |
-| J7 | Ziekmeldingen en vervanging, onderdeel van J2 | PL-3 |
+| J7 | Afmeldingen en vervanging, onderdeel van J2 | PL-3 |
 | J8 | Berichten | PL-7 |
-| J9 | Beoordelingen | PL-8 |
+| J9 | Terugblik | PL-8 |
 | J10 | Afspraken met crew-leveranciers | PL-9 |
 | J11 | Aanvragen | PL-2 |
 | J12 | Aanvraagdetail met crew toewijzen | PL-2 |

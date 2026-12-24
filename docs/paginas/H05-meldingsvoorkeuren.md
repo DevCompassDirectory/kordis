@@ -36,9 +36,9 @@ Kiezen welke meldingen ook per mail komen. In de app komt alles.
 
 ## 10. Met Planning (P.2, 24-12)
 
-- **Twee groepen erbij:** Planning (ingepland, gewijzigde shifts, de planning bevestigd, ziekmeldingen, namen van een leverancier, afspraken met een crew-leverancier en beoordelingen) en Berichten (de chat van een project en berichten aan jou). De berichten bij een klus blijven in de groep Klus.
+- **Twee groepen erbij:** Planning (ingepland, gewijzigde shifts, de planning bevestigd, afmeldingen, namen van een leverancier, afspraken met een crew-leverancier en terugblikken) en Berichten (de chat van een project en berichten aan jou). De berichten bij een klus blijven in de groep Klus.
 - **Een mail over de chat of een bericht** komt hooguit een keer per uur per gesprek, en bevat nooit de tekst.
-- **Een crew-leverancier** heeft de groep Crew leveren (aanvragen, gewijzigde shifts, ziekmeldingen van crew en afspraken met opdrachtgevers), alleen als hij Crew leveren aanzette (H4).
+- **Een crew-leverancier** heeft de groep Crew leveren (aanvragen, gewijzigde shifts, afmeldingen van crew en afspraken met opdrachtgevers), alleen als hij Crew leveren aanzette (H4).
 - **Welke soort in welke groep valt**, staat in G3 10.
 
 ## Klaar wanneer

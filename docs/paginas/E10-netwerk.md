@@ -63,7 +63,7 @@ Het bedrijf ziet van iemand in zijn netwerk de kaart. Het paspoort alleen als de
 - **Geen zoeken buiten het netwerk.** Kordis is geen marktplaats en wijst geen mensen toe. Er is geen lijst van alle zzp'ers.
 - **Geen uitkomst van een dossier bij een persoon.** Nooit een label op iemand.
 - **Geen prijs in de lijst.** De prijs staat bij de afspraak, op E12.
-- **Favorieten, eigen notities en beoordelingen** komen met Planning, zie hoofdstuk 10. De groepen blijven zoals ze zijn.
+- **Favorieten, eigen notities en terugblikken** komen met Planning, zie hoofdstuk 10. De groepen blijven zoals ze zijn.
 - **Een groep is van het bedrijf.** De persoon weet niet in welke groep hij staat.
 - **Tijdens de pilot** kan het bedrijf iedereen uitnodigen. Een zzp'er die een uitnodiging krijgt, kan een account maken.
 
@@ -85,7 +85,7 @@ Een projectleider ziet geen tabs, alleen de lijst zoals nu. `personeel` en `afsp
 
 **Crew-leveranciers als bedrijven in het netwerk.** Een crew-leverancier staat in de lijst als bedrijf: de naam, de plaats, het woord Crew-leverancier en de stand van de afspraak met hem (J10). Paspoort, certificaten, laatste klus en beschikbaarheid staan er niet bij: die horen bij een persoon. Een filter Crew-leveranciers. Hij komt in het netwerk met Leverancier toevoegen in de tab Afspraken met crew-leveranciers (J10). Openen gaat naar zijn afspraak in J10. Favoriet en een eigen notitie zijn er voor personen; bij een leverancier is er de opmerking bij de afspraak (J10).
 
-**Beoordelingen** (J9) staan niet in de lijst. Ze staan bij de persoon (E12), zonder optelling. Er is geen filter op beoordelingen.
+**Terugblikken** (J9) staan niet in de lijst. Ze staan bij de persoon (E12), zonder optelling. Er is geen filter op terugblikken.
 
 **Gegevens.** Nieuw in stap P.4, de naam is een voorstel: `connection_notes`, met per relatie de favoriet, de notitie, wie hem het laatst wijzigde en wanneer, alleen te lezen en te schrijven door eigenaar en planner van het bedrijf. DATABASE (bij wat er niet in zit) zegt dat favorieten en notities kolommen op `connections` worden. Dat kan niet: de zzp'er leest zijn eigen rij in `connections`, en de beveiliging werkt per rij, niet per kolom. De relatie met een crew-leverancier staat in `supplier_connections` (J10); de lijst leest beide.
 

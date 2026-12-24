@@ -23,7 +23,7 @@ Van Mijn crew (J13), van een naam in Beschikbaarheid (J15) of in een aanvraag (J
 2. **Rollen.** Zijn rollen bij jou, met per rol de vereiste certificaten.
 3. **Certificaten.** Zijn certificaten met de stand (geldig, verloopt op een datum, verlopen), en per rol wat ontbreekt. Van iemand in dienst als hij zijn paspoort met de leverancier deelt, zoals in Eigen personeel (J6). Van een zzp'er als hij deelt, of tijdens een klus bij jou (E12); anders een regel die dat zegt.
 4. **Beschikbaarheid.** Een kleine kalender voor de komende weken: kan, bezet, onbekend, of ingezet bij jou. Bezet zegt niet waarom.
-5. **Inzet**, komend en geweest. Per inzet het bedrijf, het project, de shifts, de rol en de stand. Bij iemand in dienst: de stand van de plek in de woorden van Team (J2 3), zoals Ziek gemeld. Bij een zzp'er: de stand van zijn klus in de woorden van E00 3, met een link naar het dossier.
+5. **Inzet**, komend en geweest. Per inzet het bedrijf, het project, de shifts, de rol en de stand. Bij iemand in dienst: de stand van de plek in de woorden van Team (J2 3), zoals Afgemeld. Bij een zzp'er: de stand van zijn klus in de woorden van E00 3, met een link naar het dossier.
 6. **Bij een zzp'er: de afspraak.** Of je een vaste afspraak met hem hebt, kort, met de link naar E12.
 7. **Onderaan:** Uit de crew halen.
 

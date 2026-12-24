@@ -80,7 +80,7 @@ De zzp'er ziet zijn eigen relaties en afspraken. Hij ziet van een bedrijf de kaa
 
 - **Bericht sturen** in de kop van een opdrachtgever. Het gesprek is met het bedrijf: eigenaar en planners lezen het (J8).
 - **De chat van een project** van deze opdrachtgever opent hij vanuit zijn klus (F4) en in Berichten (J8).
-- **Beoordelingen** die hij over dit bedrijf schreef, staan bij de opdrachtgever. Wat het bedrijf over hem schreef, staat er als beiden invulden of na de termijn (J9).
+- **Terugblikken** die hij over dit bedrijf schreef, staan bij de opdrachtgever. Wat het bedrijf over hem schreef, staat er als beiden invulden of na de termijn (J9).
 
 ## Klaar wanneer
 

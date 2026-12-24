@@ -49,8 +49,12 @@ src/
     account/      C en H
     links/        D
     passport/     F1, F2, F6
-    network/      E10, E12, F9
-    projects/     E2 tot en met E6, E11
+    network/      E10, E12, F9, J6
+    projects/     E2 tot en met E6, E11, J1, J2, J4
+    planning/     J5
+    messages/     J8
+    reviews/      J9
+    crew/         J10 tot en met J15
     dossiers/     E7, E8, E9
     inquiries/    E13 tot en met E15, F7, F8
     jobs/         F3, F4
@@ -276,12 +280,14 @@ type ProcessState =
   | { kind: 'connection';         state: ConnectionState }
   | { kind: 'standing_agreement'; state: StandingAgreementState }
   | { kind: 'inquiry';            state: InquiryState }
-  | { kind: 'inquiry_answer';     state: 'waiting' | 'assigned' | 'not_this_time' | 'lapsed' };
+  | { kind: 'inquiry_answer';     state: 'waiting' | 'assigned' | 'not_this_time' | 'lapsed' }
+  | { kind: 'slot';               state: SlotState }        // Planning, 3.7
+  | { kind: 'shift';              state: ShiftState };      // Planning, 3.7
 
 interface StatusChipProps { status: ProcessState; emphasis?: 'default' | 'solid'; }
 ```
 
-Een chip voor acht soorten. Het type voorkomt dat de status van een klus op een document komt. `inquiry_answer` is geen enum in de database: het volgt uit `outcome` en `valid_until` van een antwoord, via `inquiryAnswerState()` in `core/status`.
+Een chip voor tien soorten. Het type voorkomt dat de status van een klus op een document komt. `inquiry_answer` is geen enum in de database: het volgt uit `outcome` en `valid_until` van een antwoord, via `inquiryAnswerState()` in `core/status`.
 
 ### 3.4 Termijn
 
@@ -392,6 +398,28 @@ interface ChainLinkProps {
 - **Het verschil met de prijs erboven** staat er alleen als bedrag wanneer beide dezelfde eenheid hebben. Anders staan de twee prijzen naast elkaar. Het woord op de pagina is Verschil, niet marge.
 
 ---
+
+### 3.7 De plek en de shift (Planning, P.5)
+
+`core/status/slot.ts`. Een plek is een plaats op een shift voor een rol. Wie op een shift staat, ziet de stand van zijn eigen shift. De woorden staan in TEKSTEN-APP-MPA 1, `status.slot.*` en `status.shift.*`.
+
+```ts
+type SlotState =
+  | 'open' | 'invited' | 'inquired' | 'requested'                       // telt als open of gevraagd
+  | 'employee' | 'accepted' | 'awaiting_times' | 'crew' | 'crew_change'  // telt als bezet
+  | 'signed_off';                                                        // Afgemeld, telt als open
+
+type ShiftState = 'waiting' | 'proposal_sent' | 'unconfirmed' | 'confirmed' | 'awaiting_times' | 'signed_off' | 'removed';
+
+function slotState(a: PlanningSlot, viewer: 'company' | 'supplier'): SlotState;
+function slotCount(slots: SlotState[]): { filled: number; asked: number; open: number; over: number };
+```
+
+- **De stand volgt uit de database.** `slotState` leest wat `project_planning` per plek geeft (`assignment_state` en de soort). Hij rekent niets zelf uit wat de database al zegt, net als `personStep` (3.5).
+- **Crew is voor het bedrijf altijd `crew` of `crew_change`.** Het type `PlanningSlot` heeft voor het bedrijf geen veld dat zegt of het crewlid in dienst is of zzp'er. Pas de leverancier ziet dat, met `crew.kind.*` (J12).
+- **Afgemeld telt als open.** Bij crew staat er voor het bedrijf geen knop Vervanger zoeken: de leverancier kiest (J12).
+- **De telling is in woorden.** `status.slot.count` en `status.slot.over`, zonder kleur. Een project telt op, het oordeelt niet (8.2). E4, J2, J5 en J12 tellen zo.
+- **Een shift die vervalt,** blijft voor wie erop stond zichtbaar als `removed`, met de datum.
 
 ## 4. Patronen
 
@@ -748,6 +776,121 @@ interface CertificatePickerProps {
 ```
 
 De soorten per groep als vinkjes, en Anders met een eigen naam. Een naam staat er een keer in, hoe hij ook geschreven is. Bij een soort met een aantekening over de wet staat die eronder, met de bron. Kordis zegt niet welk certificaat bij welk werk hoort: er is geen voorkeur en niets is vooraf gekozen. Gebruikt op E11 en H8. De bouwsteen haalt niets op; de soorten komen uit `core/data/certificateTypes` (ARCHITECTUUR 3.63).
+
+### 4.15 Een shift in een regel (Planning, P.5)
+
+`core/patterns/planning/`.
+
+```ts
+interface ShiftLineProps {
+  day: string; startsAt: string; endsAt: string;   // een shift over middernacht hoort bij de dag waarop hij begint
+  roleName?: string; name?: string;                // de rol en de vrije naam van de shift
+  state?: ShiftState;                              // alleen voor wie erop staat
+}
+```
+
+- **Geen prop voor een prijs, een aantal of andere namen.** Een shift heeft geen eigen tarief, en wie op een shift staat ziet niet wie er nog meer staat (G1, D2).
+- Bij een eind na middernacht staat `shift.line.nextDay`.
+
+Staat op D2, D4, E6, E12, F4, G1, J5 en J12. De regel in de agendafeed (H6) gebruikt dezelfde opbouw, als tekst.
+
+### 4.16 Botsingen en beschikbaarheid per shift (Planning, P.5)
+
+```ts
+type ClashMarkProps =
+  | { audience: 'self'; what: string }                                   // je eigen scherm: wat er botst
+  | { audience: 'planner'; ownProject?: { id: string; name: string } };   // anders alleen Bezet op deze tijd
+
+interface ShiftAvailabilityProps {
+  shifts: Array<{ shiftId: string; state: 'can' | 'busy' | 'unknown'; clash?: ClashMarkProps }>;
+}
+```
+
+- **Voor de planner nooit een reden.** Zonder eigen project staat er `status.slot.clash.busy`; met een eigen project `status.slot.clash.ownProject`. De variant `planner` heeft geen prop voor wat er botst of uit welke agenda het komt.
+- **Bij crew van een leverancier geen teken voor een botsing** (J2 3).
+- `ShiftAvailability` is `AvailabilityStrip` (4.11) per shift in plaats van per dag, met onbekend erbij: een medewerker zonder eigen agenda, of iemand die nog niet geaccepteerd heeft.
+
+`ClashMark` staat op D2, D4, E6, E12, F4, F5, J2, J5 en J12. `ShiftAvailability` op E6, E12, J2, J12 en J15.
+
+### 4.17 Antwoorden op shifts (Planning, P.5)
+
+```ts
+interface ShiftAnswerProps {
+  shifts: Array<{ id: string; line: ShiftLineProps; checked: boolean }>;   // alles aangevinkt bij openen
+  mode: 'accept' | 'propose';                                              // accepteren, of een ander voorstel per shift
+  openProposal: 'none' | 'times' | 'terms';                                // een voorstel tegelijk
+  onSubmit: (answer: ShiftAnswer) => void;
+}
+interface TimesChangeProps {
+  before: { startsAt: string; endsAt: string }; after: { startsAt: string; endsAt: string };
+  actions: ReactNode;                                                      // Akkoord, Kan ik niet, Ander voorstel
+}
+interface SignOffDialogProps {
+  shifts: Array<{ id: string; line: ShiftLineProps }>;   // alleen shifts die nog niet begonnen zijn
+  onConfirm: (shiftIds: string[]) => Promise<void>;
+}
+```
+
+- **De knop zegt hoeveel:** Accepteer 3 van de 5 shifts.
+- **Een voorstel tegelijk.** Ligt er een voorstel over de afspraken, dan zegt de knop voor tijden dat dat eerst beantwoord moet worden, en andersom.
+- **`TimesChange` is `TermsChanges` (4.6) voor tijden:** oud en nieuw naast elkaar, nooit alleen het nieuwe.
+- **`SignOffDialog` heeft geen veld voor een reden.** Kordis legt geen gegeven over gezondheid vast (ARCHITECTUUR 3.90). Het woord is Afmelden.
+
+`ShiftAnswer` staat op D2, D4 en F4, `TimesChange` op D2, F4 en J12, `SignOffDialog` op F4 en G1.
+
+### 4.18 Berichten (Planning, P.5)
+
+`core/patterns/messages/`.
+
+```ts
+interface MessageThreadProps {
+  messages: Array<{ id: string; author: PartyLineProps; sentAt: string; body: string; own: boolean }>;
+  lastReadAt: string | null;
+  closed?: 'archived' | 'left' | 'ended' | 'no_access';   // leesbaar, schrijven kan niet
+  onSend?: (body: string) => Promise<void>;               // ontbreekt als het gesprek dicht is
+}
+interface ReaderCountProps { count: number; names?: PartyLineProps[] }   // names alleen voor eigenaar, planner en projectleider
+```
+
+- **Een bericht is niet te bewerken of weg te halen.** Er is geen prop voor.
+- **Per dag gegroepeerd, het nieuwste onderaan,** met een streep bij het eerste ongelezen bericht. Een nieuw bericht komt erbij zonder herladen, via `useSignal` (5.5).
+- **Het veld houdt maximaal 4000 tekens.** Mislukt het versturen, dan blijft de tekst staan.
+- **`ThreadNotice`** is de vaste regel boven het veld: alleen praktische zaken, werkinstructies horen in de opdracht, niets gaat naar een dossier. Bij een gesloten gesprek zegt hij waarom.
+- **Anderen zien alleen hoeveel er meelezen.** `ReaderCount` krijgt de namen alleen als de functie ze geeft.
+
+Staat op J4, J8 en F4. Het blok van de chat op F4 laadt los: mislukt het, dan werkt de rest van de klus.
+
+### 4.19 Wat op je wacht, week en raster (Planning, P.5)
+
+```ts
+interface WaitingListProps { items: Array<{ key: string; text: string; action: ReactNode }> }   // niets in beeld als items leeg is
+interface WeekNavProps { from: string; unit: 'week' | 'month'; onChange: (from: string) => void }
+interface DayGridProps<Row> {
+  days: string[]; rows: Row[]; rowLabel: (row: Row) => ReactNode;
+  cell: (row: Row, day: string) => ReactNode;    // op een telefoon een lijst per dag
+}
+```
+
+- **`WaitingList` staat er alleen als er iets wacht,** met een knop per regel. Hij staat op J2, J5, J11, J12 en F4.
+- **`WeekNav`** heeft Vorige, Volgende en Deze week, en een datum kiezen. Hij staat op J5, J15 en G1.
+- **`DayGrid` rangschikt niet.** De rijen staan op naam of op project, nooit op wie het meest of het minst staat. Hij staat op J2 (per persoon), J5 en J15.
+
+### 4.20 Rollen en certificaten bij een persoon (Planning, P.5)
+
+```ts
+interface RoleLabelsProps { roles: string[] }
+interface RolePickerProps {
+  roles: Array<{ id: string; name: string }>;                  // Onze rollen (H8)
+  value: string[]; onChange: (ids: string[]) => void;
+  onCreate?: (name: string) => Promise<{ id: string }>;        // een nieuwe rol met alleen een naam
+}
+interface CertificateFlagProps { state: 'missing' | 'expiring' | 'expired' | 'not_shared' }
+```
+
+- **Een rolnaam krijgt geen meervoud.** Een aantal staat als 4 × stagehand.
+- **`CertificateFlag` is een teken met een woord**, uit `certificateStatus` (V.2). Bij crew van een leverancier ziet het bedrijf alleen `missing` (J12).
+
+`RoleLabels` en `CertificateFlag` staan op E4.1, J6, J12, J13 en J14. `RolePicker` staat op J1, J6, J13 en J14.
 
 ## 5. Schillen en opbouw
 
@@ -1157,7 +1300,24 @@ trackCta(placement: string): void;
 | Het bewijsblad bij tekenen | D3, G2 | `CommitRecords`, `Attribution` |
 | Het formulier van de intake, met het vorige antwoord erbij | F2 | `ChoiceGroup`, `Attribution`, `SourceNote` |
 | Account verwijderen met de bedenktijd | H7 | `InlineNotice`, `Field` |
+| De dagen met hun shifts, kopiëren en een shift voor elke dag | J1 | `ShiftLine`, `RolePicker`, `NumberInput` |
+| De planning per dag en per persoon, het paneel Wie, overzicht en bevestigen | J2 | `DayGrid`, `ShiftAvailability`, `WaitingList`, `StatusChip` |
+| Het paneel Inplannen in shiftstand | E6, geopend vanuit J2 en E12 | `TermsForm`, `HireGate`, `ShiftLine` |
+| De lijst van wie meeleest, gegroepeerd als in Team | J4 | `ReaderCount`, `PartyLine` |
+| Het bord per project en de keuze bij een botsing tussen twee eigen plekken | J5 | `DayGrid`, `WeekNav`, `ClashMark` |
+| Het paneel van een medewerker met het interne uurtarief, alleen voor de eigenaar | J6 | `AmountInput`, `RolePicker` |
+| De lijst van gesprekken en een nieuw gesprek | J8 | `List`, `PartyLine` |
+| Het formulier van de terugblik met vaste vragen | J9 | `ChoiceGroup`, `Textarea` |
+| De afspraak met een leverancier, met een prijs per rol | J10, en leesbaar op J12 | `AmountInput`, `TermsChanges`, `StatusChip` |
+| Een aanvraag per dag, het paneel Wie van de leverancier en Niet te leveren | J12 | `ShiftAvailability`, `CertificateFlag`, `FilterBar` |
+| Een crewlid toevoegen op drie manieren | J13 | `PartyCard`, `RolePicker` |
+| De kop van een crewlid met de kleine kalender | J14 | `ShiftAvailability`, `RoleLabels` |
+| De telling per dag en rol onder het raster | J15 | `DayGrid` |
+| Een eigen notitie en de terugblik bij een persoon | E12 | `Textarea`, `Disclosure` |
+| De agenda's die meetellen, met per dienst hoe je het adres vindt | H6 | `List`, `Switch` |
 | Meekijken door Kordis | H7 | `List`, `Attribution` |
+
+De bouwstenen van Planning die op pagina's van meer modules staan (4.15 tot en met 4.20), staan daarom in `core/patterns`. Het blok Je shifts staat op D2 en F4 en wordt, net als de andere blokken van de klus, een keer gebouwd in `jobs`.
 
 De blokken van de klus, de uitvraag en het tekenen staan op twee pagina's: de linkpagina en de pagina in de app. Ze worden een keer gebouwd in hun module en door beide pagina's gebruikt. Ze staan niet in `core/patterns`, omdat ze bij een module horen.
 
@@ -1174,7 +1334,10 @@ De blokken van de klus, de uitvraag en het tekenen staan op twee pagina's: de li
 | Een zoekveld over alle gebruikers | je vindt alleen wie in je netwerk zit |
 | Een profielpagina van een ander | van een ander zie je een kaart |
 | Een reden bij niet beschikbaar | de reden is van de zzp'er |
-| Een eigen notitie of een beoordeling bij een persoon | komt met Planning |
+| Een gemiddelde, een totaal of een filter bij een terugblik | een terugblik is een gesprek achteraf, geen score (J9) |
+| Een reden bij afmelden | Kordis legt geen gegeven over gezondheid vast (ARCHITECTUUR 3.90) |
+| Een eigen notitie die de persoon zelf ziet | een notitie is van het bedrijf, alleen voor eigenaar en planner (E12) |
+| Een knop op het planbord die iets verandert | het planbord kijkt, Team plant (J5) |
 | Een melding in groen | groen bestaat op een plek |
 | Een los draaiend teken | alleen in een knop |
 | Een banner of pop-up om iets te verkopen | de site en Modules en abonnement doen dat |
@@ -1196,6 +1359,7 @@ Een bouwsteen wordt gebouwd in de week van de eerste pagina die hem gebruikt.
 | Week 3: M1 | F1, F2, F6 | `DateInput`, `AmountInput`, `NumberInput`, `FileDropzone` | `TermsForm`, `PresumptionNotice`, `UploadField`, `DocumentRow`, `AutosaveStatus`, `HelpLink`, `intakeStatus` (`certificateStatus` is bij V.2 gebouwd) | |
 | Week 4 tot en met 7: M2 | groep E, D2 tot en met D5, F3, F4, F7 tot en met F9, G2 | | `TermsChanges`, `AnswerOrigin`, `ChainLink`, `CommitRecords`, de rest van `commitActions`, `FilterBar`, `FilteredEmpty`, `inquiryAnswerState` | |
 | Week 8: M3 | G1, G3, F5, H5, H6, E10 met beschikbaarheid | | `AvailabilityStrip` | `useSignal`, de tellers |
+| MP: Planning (P.6) | J1 tot en met J15 en wat Planning verandert aan bestaande pagina's | | in de stap van de eerste pagina die hem gebruikt: `slotState`, `ShiftLine`, `RolePicker` bij J1; `StatusChip` slot, `ClashMark`, `ShiftAvailability`, `WaitingList`, `DayGrid` bij J2; `MessageThread`, `ReaderCount` bij J4; `WeekNav` bij J5; `RoleLabels`, `CertificateFlag` bij J6; `ShiftAnswer`, `TimesChange`, `SignOffDialog`, `StatusChip` shift bij D2 en F4 | de plekken in de rail (5.4) |
 
 Week 1 bouwt meer patronen dan je bij een site verwacht. Dat komt door de voorbeelden uit de app (7.4). Het is geen dubbel werk: het is hetzelfde werk, eerder.
 
@@ -1235,6 +1399,13 @@ Binnen een week volgt de volgorde de lagen: eerst `core/ui`, dan `core/patterns`
 | Het script van de meetdienst laadt niet zonder ja, en nooit buiten `SiteFrame` | weergave |
 | `Timeline` heeft geen veld voor een datum | type |
 | Elke sleutel in `permissions` heeft een regel in de database | controle bij nalezen |
+| `slotState` geeft het bedrijf bij crew alleen `crew` of `crew_change`, en `PlanningSlot` van het bedrijf heeft geen veld voor de soort crewlid | tabeltest en type |
+| `slotCount` telt Afgemeld als open en telt te veel apart | tabeltest |
+| `ClashMark` voor de planner heeft geen prop voor wat er botst | type |
+| `ShiftLine` heeft geen prop voor een prijs of andere namen | type |
+| `SignOffDialog` heeft geen veld voor een reden | weergave |
+| `MessageThread` toont nergens bewerken of weghalen, en zonder `onSend` geen veld | weergave |
+| `ShiftAnswer` toont het aantal in de knop en weigert een tweede voorstel | weergave |
 
 ---
 

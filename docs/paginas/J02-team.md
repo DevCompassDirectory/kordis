@@ -4,20 +4,20 @@
 |---|---|
 | Route | `/projecten/:id/team` |
 | Voor wie | eigenaar, planner en de projectleider van dit project |
-| Fase | MP, Planning in de kern. Nieuw. J3 (planningsoverzicht en bevestigen) en J7 (ziekmeldingen en vervanging) zijn onderdelen van deze tab |
+| Fase | MP, Planning in de kern. Nieuw. J3 (planningsoverzicht en bevestigen) en J7 (afmeldingen en vervanging) zijn onderdelen van deze tab |
 | Flows | PL-1, PL-2, PL-3, PL-4, PL-5, PL-6, PL-11, KE-3, KE-23 |
 
 Rechten en patronen staan in `paginas/E00-bedrijf-rechten-en-patronen.md`. De indeling van het project staat in E4.
 
 ## 1. Functie
 
-Mensen op de shifts zetten, zien wat nog open is, en de planning bevestigen. Alles wat de planner daarvoor nodig heeft, zit in deze tab: zijn eigen mensen, zijn netwerk, een uitvraag, crew van een leverancier, de antwoorden, de tegenvoorstellen en de ziekmeldingen. Hij hoeft het project niet uit.
+Mensen op de shifts zetten, zien wat nog open is, en de planning bevestigen. Alles wat de planner daarvoor nodig heeft, zit in deze tab: zijn eigen mensen, zijn netwerk, een uitvraag, crew van een leverancier, de antwoorden, de tegenvoorstellen en de afmeldingen. Hij hoeft het project niet uit.
 
 Dit is de puzzel die de planner nu in een spreadsheet legt. De tab maakt hem overzichtelijk, zonder hem voor de planner op te lossen.
 
 ## 2. Hoe je hier komt en waar je heen gaat
 
-Van de stappenbalk (E4), na Dagen. Van het Planbord (J5), met de shift waar het om gaat al gekozen. Van een melding: een antwoord op een uitvraag, een tegenvoorstel, een ziekmelding, een beantwoorde crewaanvraag. Vanuit hier opent Persoon inhuren (E6) als paneel. De dossiers volg je daarna in Mensen (E4.1).
+Van de stappenbalk (E4), na Dagen. Van het Planbord (J5), met de shift waar het om gaat al gekozen. Van een melding: een antwoord op een uitvraag, een tegenvoorstel, een afmelding, een beantwoorde crewaanvraag. Vanuit hier opent Persoon inhuren (E6) als paneel. De dossiers volg je daarna in Mensen (E4.1).
 
 ## 3. Wat erop staat
 
@@ -30,7 +30,7 @@ Van de stappenbalk (E4), na Dagen. Van het Planbord (J5), met de shift waar het 
 | Antwoorden op een uitvraag | Bekijk antwoorden |
 | Een uitvraag in concept (E14) | Verder |
 | Een tegenvoorstel op dagen of tijden (PL-4) | Bekijk voorstel |
-| Iemand heeft zich ziek gemeld (PL-3) | Vervanger kiezen. Bij crew van een leverancier geen knop: de leverancier kiest de vervanger (J12) |
+| Iemand heeft zich afgemeld (PL-3) | Vervanger kiezen. Bij crew van een leverancier geen knop: de leverancier kiest de vervanger (J12) |
 | Een leverancier heeft namen gegeven (PL-2) | Bekijk namen |
 | Een shift is gewijzigd en iemand moet nog akkoord geven | Herinner |
 
@@ -45,9 +45,9 @@ Van de stappenbalk (E4), na Dagen. Van het Planbord (J5), met de shift waar het 
 | Open | Open, als knop | open |
 | Gevraagd | Uitgenodigd, met de naam (E6); Uitgevraagd, in een uitvraag (E14); Aangevraagd, bij een crew-leverancier | gevraagd |
 | Bezet | de naam, met Medewerker, Geaccepteerd, Wacht op akkoord over tijden of Crew van een leverancier (na een gewijzigde shift: Wijziging bij de leverancier) | bezet |
-| Ziek gemeld | de naam, met Ziek gemeld | open |
+| Afgemeld | de naam, met Afgemeld | open |
 
-Een plek van crew heet altijd Crew van een leverancier, ook als het crewlid zzp'er is. Wijzigt het bedrijf een shift, dan staat er Wijziging bij de leverancier tot de leverancier antwoordt (J12); daarna weer Crew van een leverancier. Zo ziet het bedrijf niet of het crewlid in dienst is of zzp'er. Meldt een crewlid zich ziek, dan staat de plek als Ziek gemeld onder Crew van een leverancier, en kiest de leverancier de vervanger.
+Een plek van crew heet altijd Crew van een leverancier, ook als het crewlid zzp'er is. Wijzigt het bedrijf een shift, dan staat er Wijziging bij de leverancier tot de leverancier antwoordt (J12); daarna weer Crew van een leverancier. Zo ziet het bedrijf niet of het crewlid in dienst is of zzp'er. Meldt een crewlid zich af, dan staat de plek als Afgemeld onder Crew van een leverancier, en kiest de leverancier de vervanger.
 
 Bij een naam staan, als het speelt: een teken als een vereist certificaat ontbreekt of verloopt, en een teken bij een botsing. Bij crew van een leverancier staat alleen of een vereist certificaat ontbreekt (PL-2), en geen teken voor een botsing. Een botsing is: dezelfde persoon staat op dezelfde tijd ergens anders, of zijn eigen agenda zegt bezet (PL-11). Waarom hij bezet is, staat er van buiten het eigen bedrijf niet (8).
 
@@ -82,7 +82,7 @@ In de tabs Eigen mensen en Netwerk staat per persoon wat de planner nodig heeft 
 |---|---|
 | Bekijk antwoorden | het paneel met de antwoorden op de uitvraag voor dit project, zoals in E15: per plek wie kan, met Toewijzen en Dit keer niet. Toegewezen: de persoon staat op de plekken als Geaccepteerd. Gaat de uitvraag ook over andere projecten, dan staat dat erbij, met een link naar die projecten |
 | Bekijk voorstel | het tegenvoorstel van een zzp'er op dagen of tijden naast wat er gevraagd was. Akkoord, afwijzen, of zelf een ander voorstel (PL-4). Akkoord: de shifts van zijn klus worden wat hij voorstelt. Een voorstel over de prijs of de voorwaarden loopt via E6 (KE-24) |
-| Vervanger kiezen | bij een ziekmelding: de plek staat open, en het paneel Wie opent met de filters heeft de rol, kan op deze shifts en certificaten in orde al aan. De planner kiest. Dan verder zoals inplannen (PL-3). Niet bij crew van een leverancier: die kiest zelf de vervanger, en Team toont daarna de nieuwe naam (J12) |
+| Vervanger kiezen | bij een afmelding: de plek staat open, en het paneel Wie opent met de filters heeft de rol, kan op deze shifts en certificaten in orde al aan. De planner kiest. Dan verder zoals inplannen (PL-3). Niet bij crew van een leverancier: die kiest zelf de vervanger, en Team toont daarna de nieuwe naam (J12) |
 | Bekijk namen | de namen die een leverancier gaf, met per naam of een vereist certificaat ontbreekt, en niets meer dan dat (PL-2) |
 | Een plek leegmaken | bij een medewerker: hij gaat eraf, met een melding. Bij een zzp'er: zijn klus verliest die shift, met een melding. Is het zijn laatste shift op het project, dan is het annuleren van de klus, via het venster van E4.1 |
 | Plek intrekken | bij een plek van crew, of een plek die op Aangevraagd staat. Na een bevestiging. De leverancier krijgt een melding. Iemand in dienst van de leverancier gaat er vanzelf af; staat er een zzp'er op, dan haalt de leverancier de shift van zijn klus (J12). De plek is daarna open |
@@ -141,4 +141,4 @@ Een medewerker ziet deze tab niet.
 
 ## Klaar wanneer
 
-Een planner vult de open plekken van een project met eigen mensen, mensen uit zijn netwerk, een uitvraag en crew van een leverancier, handelt de antwoorden en een ziekmelding af en bevestigt de planning, zonder deze tab uit te gaan.
+Een planner vult de open plekken van een project met eigen mensen, mensen uit zijn netwerk, een uitvraag en crew van een leverancier, handelt de antwoorden en een afmelding af en bevestigt de planning, zonder deze tab uit te gaan.

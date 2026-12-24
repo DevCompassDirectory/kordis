@@ -50,7 +50,7 @@ Er is geen primaire actie die iets verandert. Op het bord plant niemand in, vers
 
 - **Geen projecten in deze week.** Een zin die het zegt, met de weg naar Projecten (E2).
 - **Alles bezet en niemand dubbel.** De telling zegt het, in woorden.
-- **Open en gevraagd.** Zoals in Team (J2 3): een plek waar nog niemand voor gevraagd is, is open. Een plek op Uitgenodigd, Uitgevraagd of Aangevraagd telt als gevraagd. Ziek gemeld telt als open.
+- **Open en gevraagd.** Zoals in Team (J2 3): een plek waar nog niemand voor gevraagd is, is open. Een plek op Uitgenodigd, Uitgevraagd of Aangevraagd telt als gevraagd. Afgemeld telt als open.
 - **Overboeking.** Meer mensen op een shift dan er nodig zijn. Staat bij Wat open is, met Naar Team. De planner kiest daar wie blijft (J2).
 - **Een project zonder dagen** telt niet mee in de plekken.
 - **Een gearchiveerd project** staat er niet.

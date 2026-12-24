@@ -292,7 +292,7 @@ Eerst de site en de voorbereiding, zoals voor de rest van de kern. De bouwstappe
 | P.2 | De paginadocumenten van Planning | J1 tot en met J15, en wat Planning verandert aan D1, D2, D4, E00, E3, E4, E4.1, E5, E6, E10, E12, E13 tot en met E15, F1, F4, F5, F9, G1, G3, H3, H4, H5 en H6. F3 en F8 volgen D2 en D4. Geschreven op 24-12, de keuzes in ARCHITECTUUR 3.89 | elke flow PL-1 tot en met PL-12 heeft zijn pagina's, en PL-1 loopt zonder het project te verlaten. Pascal heeft ze nagekeken |
 | P.3 | De teksten van Planning | `KORDIS-TEKSTEN-APP-MPA.md` en `KORDIS-TEKSTEN-APP-MPB.md`, de mails in TEKSTEN-MAILS 8b (ARCHITECTUUR 3.90) | Pascal heeft ze nagekeken |
 | P.4 | De tabellen en functies | DATABASE 15, met de migraties `0068` tot en met `0072` en hun controles in `supabase/tests` (`docs/sql` is een archief, 3.13). Ook de toeslag voor avond in `terms_sets` (ARCHITECTUUR 3.89) | de databasetest en de tegenproef |
-| P.5 | De bouwstenen | COMPONENTS | |
+| P.5 | De bouwstenen | COMPONENTS 3.7, 4.15 tot en met 4.20, 8 en 9 (ARCHITECTUUR 3.92). De paginadocumenten met Afgemeld en terugblik | elke bouwsteen die op drie pagina's staat of een regel bewaakt, staat in COMPONENTS met zijn props en de pagina waar hij eerst gebouwd wordt. Pascal heeft het nagekeken |
 | P.6 | De bouwstappen van Planning | dit BOUWPLAN | |
 
 De privacyverklaring krijgt er een versie bij voor wat Planning nieuw verwerkt: het lezen van de eigen agenda's (alleen wanneer iemand bezet is, zonder titel of plaats), de chat, de berichten en de beoordelingen. Dat gaat mee met de stap die het bouwt.
