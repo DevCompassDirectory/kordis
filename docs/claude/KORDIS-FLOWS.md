@@ -637,7 +637,7 @@ Klaar wanneer: elke gevraagde plek een naam heeft.
 
 1. De persoon meldt zich ziek voor een of meer shifts: een zzp'er in zijn klus (F4), een medewerker of crewlid in zijn agenda (G1)
 2. Planner krijgt een melding en ziet de open plekken in Team (J2)
-3. Planner zoekt een vervanger met de filters heeft de rol, kan op deze dagen en certificaten in orde al aan. De lijst staat op naam: Kordis stelt niemand voor (J2)
+3. Planner zoekt een vervanger met de filters heeft de rol, kan op deze shifts en certificaten in orde al aan. De lijst staat op naam: Kordis stelt niemand voor (J2)
 4. Planner plant een eigen medewerker direct in, of nodigt een vervanger uit, die PL-1 vanaf stap 5 doorloopt
 5. Is het crew van een leverancier, dan krijgt de leverancier de melding en kiest hij de vervanger (J12). Het bedrijf krijgt een melding en ziet in Team Ziek gemeld onder Crew van een leverancier, en daarna de nieuwe naam, zonder stap 3 en 4 (J2)
 
@@ -690,7 +690,7 @@ Klaar wanneer: geen gat en geen botsing meer in de periode waar hij naar kijkt.
 
 Klaar wanneer: het team op de hoogte is. Dezelfde regel als bij KE-20: geen werkinstructies aan zzp'ers, en niets hiervan komt in een dossier.
 
-**PL-8 Elkaar beoordelen na afloop**
+**PL-8 Samen terugkijken na afloop** (in P.2 Elkaar beoordelen, ARCHITECTUUR 3.90)
 
 - Wie: planner, zzp'er
 - Begint bij: een afgeronde klus

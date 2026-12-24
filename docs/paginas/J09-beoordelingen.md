@@ -1,8 +1,10 @@
-# J9 Beoordelingen
+# J9 Terugblik
+
+In P.2 heette deze pagina Beoordelingen. In de app heet hij Terugblik, omdat de beoordeling in het dossier het oordeel over de arbeidsrelatie is (ARCHITECTUUR 3.90). Waar dit document beoordeling zegt, is het zichtbare woord terugblik.
 
 | | |
 |---|---|
-| Route | `/beoordelingen` (de lijst), een klus op `/beoordelingen/:id`, met het id van de klus |
+| Route | `/terugblik` (de lijst), een klus op `/terugblik/:id`, met het id van de klus |
 | Voor wie | het bedrijf (eigenaar, planner, de projectleider van het project) en de zzp'er van een afgeronde klus |
 | Fase | MP, Planning in de kern. Nieuw |
 | Flows | PL-8 |
@@ -17,12 +19,12 @@ Een beoordeling gaat over het werk. Hij heeft niets met het dossier te maken.
 
 Beoordelingen heeft geen eigen plek in het hoofdmenu. Je komt er langs vier wegen:
 
-- **De melding** Hoe ging het?, de dag na de laatste dag van de klus (G3). Hij opent `/beoordelingen/:id`.
+- **De melding** Hoe ging het?, de dag na de laatste dag van de klus (G3). Hij opent `/terugblik/:id`.
 - **De persoon in het netwerk** (E12), voor het bedrijf: daar staan de beoordelingen met die persoon, met een link hierheen.
 - **Het paspoort** (F1), voor de zzp'er: daar staat wat hij kreeg, en daar kiest hij of het op zijn paspoort staat.
 - **De opdrachtgever** (F9), voor de zzp'er: daar staat wat hij over dat bedrijf schreef, en wat het bedrijf over hem schreef zodra het te lezen is.
 
-Vanaf elk van die vier gaat een link naar de lijst op `/beoordelingen`.
+Vanaf elk van die vier gaat een link naar de lijst op `/terugblik`.
 
 ## 3. Wat erop staat
 

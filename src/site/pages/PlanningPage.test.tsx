@@ -87,7 +87,7 @@ describe("Planning", () => {
   it("says that a review is about the work and its place is the zzp'er's choice, without a score", () => {
     const { container } = renderPlanning();
     const review = container.querySelector("#beoordelen")!;
-    expect(review).toHaveTextContent("kiest zelf of een beoordeling op zijn profiel staat");
+    expect(review).toHaveTextContent("kiest zelf of een terugblik op zijn paspoort staat");
     // The number of the part is decoration; the text and the sketch have no score.
     const copy = review.cloneNode(true) as HTMLElement;
     copy.querySelectorAll("[aria-hidden=true] span.tabular-nums, span.tabular-nums[aria-hidden=true]").forEach((node) => node.remove());

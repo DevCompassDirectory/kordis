@@ -32,7 +32,7 @@ Van de tijdlijn (A2). Daarna naar de aanmelding als pilot, of naar de nieuwsbrie
 | `chat` | Praten met het team | een chat per project |
 | `agenda` | De eigen agenda twee kanten op | wat in de eigen agenda bezet is, telt als niet beschikbaar, zonder dat iemand ziet wat het is |
 | `hergebruik` | Een project hergebruiken | het jaarlijkse evenement opnieuw opzetten met de rollen en de dagen van vorig jaar |
-| `beoordelen` | Elkaar beoordelen | na afloop, door beide kanten, over het werk |
+| `beoordelen` | Samen terugkijken | na afloop, door beide kanten, over het werk |
 
 4. **Wat niet verandert.** Kordis wijst ook met Planning niemand toe en stelt geen prijs voor. De planner kiest. De uitkomst van een dossier staat nooit bij een beoordeling.
 5. **Wil je meedenken?** Een blok dat zegt dat we deze module bouwen met de bedrijven uit de pilot, met de knop naar de aanmelding en de link naar de nieuwsbrief.

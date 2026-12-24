@@ -30,7 +30,7 @@ Van de stappenbalk (E4), na Dagen. Van het Planbord (J5), met de shift waar het 
 | Antwoorden op een uitvraag | Bekijk antwoorden |
 | Een uitvraag in concept (E14) | Verder |
 | Een tegenvoorstel op dagen of tijden (PL-4) | Bekijk voorstel |
-| Iemand heeft zich ziek gemeld (PL-3) | Vervanger zoeken. Bij crew van een leverancier geen knop: de leverancier kiest de vervanger (J12) |
+| Iemand heeft zich ziek gemeld (PL-3) | Vervanger kiezen. Bij crew van een leverancier geen knop: de leverancier kiest de vervanger (J12) |
 | Een leverancier heeft namen gegeven (PL-2) | Bekijk namen |
 | Een shift is gewijzigd en iemand moet nog akkoord geven | Herinner |
 
@@ -66,7 +66,7 @@ Bij een naam staan, als het speelt: een teken als een vereist certificaat ontbre
 | Uitvraag | meer mensen tegelijk vragen wie kan, voor de gekozen plekken (KE-23). Het paneel is het maken van een uitvraag (E14): de plekken staan er al als regels, andere projecten kunnen erbij. Verstuurd: de plekken staan op Uitgevraagd tot de planner toewijst |
 | Crew aanvragen | een aantal mensen met een rol vragen bij een crew-leverancier (PL-2), met het paneel hieronder. Verstuurd: de plekken staan op Aangevraagd tot de leverancier namen geeft |
 
-In de tabs Eigen mensen en Netwerk staat per persoon wat de planner nodig heeft om te kiezen: de rollen die hij heeft, of hij de vereiste certificaten heeft (als hij zijn paspoort deelt), of hij kan op die dagen (beschikbaarheid uit F5 en zijn eigen agenda: kan, bezet, onbekend; een medewerker zonder eigen agenda in H6 is onbekend), en een botsing met een ander project. De planner kan filteren op heeft de rol, kan op deze dagen en certificaten in orde. De volgorde is die van de naam. Kordis zet niemand bovenaan.
+In de tabs Eigen mensen en Netwerk staat per persoon wat de planner nodig heeft om te kiezen: de rollen die hij heeft, of hij de vereiste certificaten heeft (als hij zijn paspoort deelt), of hij kan op die dagen (beschikbaarheid uit F5 en zijn eigen agenda: kan, bezet, onbekend; een medewerker zonder eigen agenda in H6 is onbekend), en een botsing met een ander project. De planner kan filteren op heeft de rol, kan op deze shifts en certificaten in orde. De volgorde is die van de naam. Kordis zet niemand bovenaan.
 
 **Het paneel Crew aanvragen:**
 
@@ -82,7 +82,7 @@ In de tabs Eigen mensen en Netwerk staat per persoon wat de planner nodig heeft 
 |---|---|
 | Bekijk antwoorden | het paneel met de antwoorden op de uitvraag voor dit project, zoals in E15: per plek wie kan, met Toewijzen en Dit keer niet. Toegewezen: de persoon staat op de plekken als Geaccepteerd. Gaat de uitvraag ook over andere projecten, dan staat dat erbij, met een link naar die projecten |
 | Bekijk voorstel | het tegenvoorstel van een zzp'er op dagen of tijden naast wat er gevraagd was. Akkoord, afwijzen, of zelf een ander voorstel (PL-4). Akkoord: de shifts van zijn klus worden wat hij voorstelt. Een voorstel over de prijs of de voorwaarden loopt via E6 (KE-24) |
-| Vervanger zoeken | bij een ziekmelding: de plek staat open, en het paneel Wie opent met de filters heeft de rol, kan op deze dagen en certificaten in orde al aan. De planner kiest. Dan verder zoals inplannen (PL-3). Niet bij crew van een leverancier: die kiest zelf de vervanger, en Team toont daarna de nieuwe naam (J12) |
+| Vervanger kiezen | bij een ziekmelding: de plek staat open, en het paneel Wie opent met de filters heeft de rol, kan op deze shifts en certificaten in orde al aan. De planner kiest. Dan verder zoals inplannen (PL-3). Niet bij crew van een leverancier: die kiest zelf de vervanger, en Team toont daarna de nieuwe naam (J12) |
 | Bekijk namen | de namen die een leverancier gaf, met per naam of een vereist certificaat ontbreekt, en niets meer dan dat (PL-2) |
 | Een plek leegmaken | bij een medewerker: hij gaat eraf, met een melding. Bij een zzp'er: zijn klus verliest die shift, met een melding. Is het zijn laatste shift op het project, dan is het annuleren van de klus, via het venster van E4.1 |
 | Plek intrekken | bij een plek van crew, of een plek die op Aangevraagd staat. Na een bevestiging. De leverancier krijgt een melding. Iemand in dienst van de leverancier gaat er vanzelf af; staat er een zzp'er op, dan haalt de leverancier de shift van zijn klus (J12). De plek is daarna open |

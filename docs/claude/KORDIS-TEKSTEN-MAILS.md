@@ -186,6 +186,171 @@ Sinds 2.18 gaan `mail.copy.ready`, `mail.delete.requested` en `mail.delete.done`
 
 Onder de tekst staat ons antwoord, zoals we het in het beheer schreven (T2). Een melding verandert zelf niets: komt er een nieuwe versie, dan zegt het antwoord dat.
 
+## 8b. Planning (P.3)
+
+De mails van Planning in de kern (BOUWPLAN fase MP). De teksten in de app staan in `claude/KORDIS-TEKSTEN-APP-MPA.md` en `claude/KORDIS-TEKSTEN-APP-MPB.md`. De regels van hoofdstuk 0 gelden. Daarbij: een shift staat in een mail als de naam, de dag en de tijden; nooit een prijs, een toeslag of een uitkomst; nooit een reden van afmelden; nooit de tekst van een bericht of wat iemand in een terugblik koos; en een mail van crew leveren zegt nooit wie zzp'er is. Het onderwerp zegt hetzelfde als de melding over hetzelfde (TEKSTEN-APP-MPB 4).
+
+`{shift}` is overal de naam van de shift met de dag, zoals opbouw op 3 maart. Noemt een mail een shift, dan staan de tijden onder de tekst met `mail.shift.row`, met de dag erboven. In `mail.shift.row` en `mail.shift.row.nextDay` is `{shift}` alleen de naam.
+
+### De kant van de zzp'er en de medewerker
+
+De groep in Meldingsvoorkeuren staat erbij (G3 10, H5 10). Een shift staat in een mail als de naam van de shift, de dag en de tijden. Nooit een prijs, een toeslag of een uitkomst, en nooit een reden van afmelden.
+
+#### De klus en de uitvraag
+
+| Sleutel | Onderwerp | Tekst | Knop |
+|---|---|---|---|
+| `mail.job.inviteShifts` | {orgName} nodigt je uit voor {projectName} | {name} van {orgName} nodigt je uit voor een klus met shifts, van {from} tot en met {to}. Bekijk de shifts en de afspraken, en zeg per shift of je komt. Reageren kan tot {deadline}. | Klus bekijken |
+| `mail.inquiry.receivedShifts` | {orgName} vraagt wat je kan | {name} van {orgName} stuurt je een uitvraag voor {projects}. Zeg per regel of je kan. {orgName} koppelt terug voor {date}. | Uitvraag bekijken |
+| `mail.inquiry.assignedShifts` | Je bent toegewezen op {projectName} | {orgName} heeft je toegewezen op shifts waarop je ja zei. Je ja was je akkoord: de klus staat voor je klaar. Shifts waarop je niet bent toegewezen, zijn weer vrij. | Klus bekijken |
+
+`mail.job.inviteShifts` is voor een klus met shifts: uit Team (J2), uit Inplannen op E12, en uit een crewaanvraag (`create-sub-booking`, J12), waar `{orgName}` de leverancier is. Hij hoort bij de groep Klus. `mail.job.invite` blijft voor een klus zonder shifts, en `mail.job.inviteFast` volstaat ook met shifts: de snelle route neemt alle shifts tegelijk. `{projects}` zijn de namen van de projecten in de uitvraag, met en tussen de laatste twee. Een regel van de uitvraag is een shift of een dag (D4). De uitvraag hoort bij de groep Uitvraag.
+
+#### Shifts
+
+| Sleutel | Onderwerp | Tekst | Knop |
+|---|---|---|---|
+| `mail.shift.changed` | Nieuwe tijden voor je shift op {projectName} | {orgName} heeft een shift gewijzigd die je accepteerde. Tot je antwoordt, gelden de oude tijden. Antwoorden kan tot de shift begint. | Nieuwe tijden bekijken |
+| `mail.shift.changedMany` | Nieuwe tijden voor je shifts op {projectName} | {orgName} heeft {count} shifts gewijzigd die je accepteerde. Tot je antwoordt, gelden de oude tijden. Antwoorden kan tot een shift begint. | Nieuwe tijden bekijken |
+| `mail.shift.added` | {orgName} vraagt je voor meer shifts op {projectName} | {orgName} vraagt je ook voor de shifts hieronder, bij je klus. Zeg per shift of je komt. Je afspraken blijven zoals ze zijn. | Shifts bekijken |
+| `mail.shift.confirmed` | De planning van {projectName} is bevestigd | {orgName} heeft de planning bevestigd. In je agenda staan je shifts nu als Bevestigd. | Naar je agenda |
+| `mail.shift.proposalAccepted` | {orgName} is akkoord met je voorstel voor {projectName} | {orgName} is akkoord met je voorstel over dagen en tijden. Je shifts zijn aangepast. | Klus bekijken |
+| `mail.shift.proposalDeclined` | {orgName} is niet akkoord met je voorstel voor {projectName} | {orgName} is niet akkoord met je voorstel over dagen en tijden. De shifts staan weer zoals ze waren. | Klus bekijken |
+| `mail.shift.proposalBack` | {orgName} stelt andere dagen of tijden voor bij {projectName} | Er ligt een voorstel voor je klaar. Je ziet het naast wat je zelf voorstelde. | Voorstel bekijken |
+| `mail.shift.row` | | {shift}, {start} tot {end} | |
+| `mail.shift.row.nextDay` | | {shift}, {start} tot {end} de volgende dag | |
+| `mail.shift.field.was` | | Was | |
+| `mail.shift.field.becomes` | | Wordt | |
+
+Onder de tekst van `mail.shift.changed` en `mail.shift.changedMany` staat per shift de dag met `mail.shift.row`, en daaronder Was en Wordt met de tijden. Onder de tekst van `mail.job.inviteShifts` en `mail.shift.added` staan de shifts zo ook, een regel per shift met de dag ervoor. `changedMany` is de gebundelde mail (TEKSTEN-MAILS 0, regel 11), voor twee of meer shifts. De knop van `mail.shift.confirmed` gaat naar de agenda (G1), zoals de melding (G3 10); hij geldt ook voor een medewerker. De rest van dit blok gaat naar de klus (D2 zonder account, F4 met). Alles hier hoort bij de groep Planning.
+
+#### Een herinnering en een vervallen shift
+
+Twee mails aan de zzp'er die D2, F4 en J2 vragen: de herinnering bij Herinner op een gewijzigde shift (J2 4), en een shift die van zijn klus gaat (G3 10, J2 4).
+
+| Sleutel | Onderwerp | Tekst | Knop |
+|---|---|---|---|
+| `mail.shift.changedReminder` | Herinnering: {orgName} wacht op je antwoord over nieuwe tijden | Je hebt nog niet geantwoord op de nieuwe tijden van {shift} bij {projectName}. Antwoorden kan tot de shift begint. | Nieuwe tijden bekijken |
+| `mail.shift.removed` | Een shift van je klus op {projectName} is vervallen | {orgName} heeft {shift} van je klus gehaald. Je andere shifts en je afspraken blijven staan. | Klus bekijken |
+
+Onder de tekst van `mail.shift.changedReminder` staan de oude en de nieuwe tijden met Was en Wordt, zoals bij `mail.shift.changed`.
+
+#### De medewerker en het crewlid
+
+Een medewerker krijgt geen uitnodiging en geen dossier (J6): hij staat er meteen op. Een crewlid in dienst van een leverancier krijgt dezelfde mails, met de leverancier als `{orgName}`. De knop gaat naar Agenda (G1). De shifts staan onder de tekst, zoals bij `mail.shift.changed`.
+
+| Sleutel | Onderwerp | Tekst | Knop |
+|---|---|---|---|
+| `mail.shift.planned` | Je bent ingepland op {projectName} | {orgName} heeft je ingepland op {projectName}. Je shifts staan hieronder en in je agenda. | Naar je agenda |
+| `mail.shift.changedStaff` | Nieuwe tijden voor je shift op {projectName} | {orgName} heeft een shift gewijzigd. De nieuwe tijden staan hieronder en in je agenda. | Naar je agenda |
+| `mail.shift.removedStaff` | Een shift op {projectName} is vervallen | {orgName} heeft {shift} weggehaald. Je andere shifts blijven staan. | Naar je agenda |
+
+`mail.shift.confirmed` geldt ook voor de medewerker en het crewlid.
+
+### De kant van het bedrijf
+
+De knop gaat naar Team (J2), waar de regel bij Wat op je wacht staat. Eigenaar, planner en de projectleider van het project krijgen deze mails. Alles hoort bij de groep Planning.
+
+| Sleutel | Onderwerp | Tekst | Knop |
+|---|---|---|---|
+| `mail.shift.proposal` | {name} stelt andere dagen of tijden voor bij {projectName} | Er ligt een voorstel voor je klaar. Je ziet het naast wat je vroeg. | Voorstel bekijken |
+| `mail.shift.signedOff` | {name} heeft zich afgemeld voor {shift} bij {projectName} | De plek is weer open. In Team kies je wie hem overneemt. | Naar Team |
+| `mail.shift.signedOffMany` | {name} heeft zich afgemeld voor {count} shifts bij {projectName} | De plekken zijn weer open. In Team kies je wie ze overnemen. | Naar Team |
+| `mail.shift.signedOffCrew` | Iemand van {supplier} heeft zich afgemeld op {projectName} | {supplier} kiest wie de plek overneemt. In Team zie je de nieuwe naam zodra {supplier} hem geeft. | Naar Team |
+| `mail.shift.noAnswer` | {name} heeft niet geantwoord op de nieuwe tijden voor {projectName} | {shift} is begonnen zonder antwoord van {name}. De oude tijden gelden. In Team kies je of {name} de plek houdt. | Naar Team |
+| `mail.shift.timesDeclined` | {name} kan niet op de nieuwe tijden van {shift} bij {projectName} | Die shift is van de klus van {name} af, en de plek is weer open. In Team kies je wie hem overneemt. | Naar Team |
+
+`mail.shift.signedOff` en `signedOffMany` gelden ook als een medewerker zich afmeldt. `mail.shift.signedOffMany` is de gebundelde mail, voor twee of meer shifts. `mail.shift.timesDeclined` hoort bij `notification.shift.timesDeclined`: valt die soort weg (TEKSTEN-APP-MPB 4), dan vervalt deze mail ook.
+
+Aan eigenaar en planner, met de knop naar het Planbord (J5), in de groep Planning:
+
+| Sleutel | Onderwerp | Tekst | Knop |
+|---|---|---|---|
+| `mail.staff.slotsOpened` | De komende shifts van {name} zijn open | De toegang van {name} tot {orgName} is ingetrokken. De plekken waar hij op stond, zijn weer open. Op het Planbord zie je welke het zijn. | Naar het Planbord |
+
+### De chat, berichten en de terugblik
+
+De mails bij de chat van een project (J4), een bericht aan jou (J8) en de terugblik (J9). De chat en de berichten horen bij de groep Berichten, de terugblik bij de groep Planning (H5). Onderaan staat de link naar Meldingsvoorkeuren, zoals bij elke mail die je kunt uitzetten.
+
+Een mail bevat nooit de tekst van een bericht, en nooit wat iemand in een terugblik koos of schreef. Er staat geen prijs en geen uitkomst in.
+
+| Sleutel | Onderwerp | Tekst | Knop |
+|---|---|---|---|
+| `mail.chat.new` | Nieuwe berichten in de chat van {projectName} | Er staan nieuwe berichten in de chat van {projectName}. Wat er staat, lees je in Kordis. Je krijgt hooguit een mail per uur over deze chat. | Chat lezen |
+| `mail.message.new` | Een bericht van {name} | {name} heeft je een bericht gestuurd. Wat er staat, lees je in Kordis. Je krijgt hooguit een mail per uur over dit gesprek. | Bericht lezen |
+| `mail.message.toOrg` | Een bericht van {name} voor {orgName} | {name} heeft {orgName} een bericht gestuurd. De eigenaar en de planners van {orgName} lezen het. Wat er staat, lees je in Kordis. Je krijgt hooguit een mail per uur over dit gesprek. | Bericht lezen |
+| `mail.review.ask` | Hoe ging het met {name} op {projectName}? | De klus met {name} op {projectName} is voorbij. Zeg hoe het werk ging, op vier vaste onderdelen. Invullen kan tot {date}. Wat {name} schrijft, lees je zodra jullie allebei invulden, of vanaf {date}. | Terugblik invullen |
+| `mail.review.askMany` | Terugblik: er zijn {count} klussen voorbij | Zeg per klus hoe het werk ging, op vier vaste onderdelen. Invullen kan tot veertien dagen na de laatste dag van elke klus. | Naar Terugblik |
+| `mail.review.readable` | De terugblik van {name} bij {projectName} is te lezen | Wat {name} schreef over de klus op {projectName}, is nu te lezen in Kordis. | Terugblik lezen |
+| `mail.review.readableMany` | Er zijn {count} terugblikken te lezen | Er zijn nieuwe terugblikken te lezen bij je klussen. | Naar Terugblik |
+
+`mail.chat.new` gaat naar wie in de chat iets ongelezen heeft, hooguit een per uur per chat, en niet als hij de chat stil zette. De knop gaat naar `/berichten/project/:id`, omdat dat adres voor iedereen werkt (J4 2).
+
+`mail.message.new` gaat naar een persoon: een collega, of de persoon uit het netwerk van een bedrijf. `mail.message.toOrg` gaat naar de eigenaar en de planners als een gesprek van het bedrijf is: met iemand uit zijn netwerk, of met een ander bedrijf (J8 7). `{name}` is de ander zoals Berichten hem noemt: bij een gesprek met een bedrijf de naam van het bedrijf. Hooguit een mail per uur per gesprek, en niet als het gesprek stil staat. Een bericht bij een klus houdt `mail.job.message`, in de groep Klus.
+
+`mail.review.ask` gaat de dag na de laatste gewerkte dag, met de dagelijkse taak (`send-reminders`), naar de zzp'er en bij het bedrijf naar wie de klus verstuurde, of de eigenaar als die geen lid meer is. De knop gaat naar `/terugblik/:id`. Komen er bij een run meer klussen voor dezelfde persoon, dan worden ze samen `mail.review.askMany`, met de knop naar `/terugblik` (hoofdstuk 0 regel 11). `{name}` is de ander bij de klus.
+
+`mail.review.readable` gaat naar de ander zodra de tweede kant verstuurt. Meer binnen een uur worden `mail.review.readableMany`.
+
+### Crew leveren
+
+De mails van crew leveren (J10 tot en met J15). De knop gaat naar de plek van de melding in G3 10. Nooit een prijs of een toeslag, nooit wie zzp'er is, nooit een reden van afmelden, en geen namen van crewleden in een mail aan het bedrijf. `{supplier}` is de naam van de leverancier, zoals in de mails van Team; `{orgName}` het bedrijf dat inhuurt of de leverancier, zoals de tekst zegt.
+
+#### De leverancier en de afspraak
+
+Aan de leverancier horen ze bij de groep Crew leveren, aan wie inhuurt bij de groep Planning (H5).
+
+| Sleutel | Onderwerp | Tekst | Knop |
+|---|---|---|---|
+| `mail.crew.supplierAdded` | {orgName} heeft je toegevoegd als crew-leverancier | {name} van {orgName} wil crew bij je aanvragen. Accepteer {orgName} bij Mijn opdrachtgevers, dan kan dat. | Naar Mijn opdrachtgevers |
+| `mail.crew.supplierAccepted` | {orgName} is nu je crew-leverancier | {name} van {orgName} heeft je uitnodiging geaccepteerd. Vanuit Team kun je nu crew bij {orgName} aanvragen. | Afspraak invullen |
+| `mail.crew.supplierInvite` | {orgName} wil crew bij je aanvragen in Kordis | {name} van {orgName} wil via Kordis crew bij je aanvragen. Daarvoor heb je een account voor je bedrijf nodig, met Crew leveren aan. Daarna accepteer je {orgName} bij Mijn opdrachtgevers. | Uitnodiging bekijken |
+| `mail.crew.agreementProposed` | {orgName} doet een voorstel voor jullie afspraak | {name} van {orgName} heeft ingevuld wat jullie per rol hebben besproken. Bevestig het, of doe een tegenvoorstel. | Voorstel bekijken |
+| `mail.crew.agreementCounter` | {orgName} doet een tegenvoorstel voor jullie afspraak | Er ligt een tegenvoorstel voor je klaar. Je ziet wat er anders is dan het vorige voorstel. | Voorstel bekijken |
+| `mail.crew.agreementConfirmed` | Jullie afspraak met {orgName} is bevestigd | De afspraak geldt vanaf {date}. Een bevestigde afspraak verandert niet meer. | Afspraak bekijken |
+| `mail.crew.agreementEnding` | Jullie afspraak met {orgName} loopt af op {date} | Daarna geldt hij niet meer voor nieuwe aanvragen. Willen jullie verder, dan maken jullie een nieuwe afspraak. | Afspraak bekijken |
+
+`mail.crew.supplierAdded` gaat naar een onderneming die met Kordis werkt en Crew leveren aan heeft. `mail.crew.supplierAccepted` gaat naar eigenaar en planner van wie inhuurt, met de knop naar Afspraken met crew-leveranciers (J10), waar de afspraak nog leeg is. `mail.crew.supplierInvite` gaat naar een adres zonder zo'n onderneming; tijdens de pilot gaat hij niet, want dan kan alleen een leverancier die al met Kordis werkt (J10 5). Onder de knop staat `mail.validUntil`. `mail.crew.agreementConfirmed` en `mail.crew.agreementEnding` gaan naar beide kanten; `{orgName}` is de ander. `mail.crew.agreementEnding` gaat een maand voor de laatste dag.
+
+#### De aanvraag, aan de leverancier
+
+Groep Crew leveren. De knop gaat naar de aanvraag (J12).
+
+| Sleutel | Onderwerp | Tekst | Knop |
+|---|---|---|---|
+| `mail.crew.requestNew` | Nieuwe aanvraag van {orgName} voor {projectName} | {name} van {orgName} vraagt crew aan voor {projectName}, van {from} tot en met {to}. Kies per plek wie je levert. | Aanvraag bekijken |
+| `mail.crew.shiftChanged` | {orgName} heeft een shift gewijzigd op {projectName} | De tijden van {shift} zijn gewijzigd. Kijk of je mensen op de nieuwe tijden kunnen. Tot je antwoordt, gelden voor hen de oude tijden. | Bekijk wijziging |
+| `mail.crew.slotCancelled` | {orgName} heeft een plek op {projectName} ingetrokken | Een plek van de aanvraag vervalt. Wie in dienst op die plek stond, is er vanzelf af en krijgt een melding. Stond er een zzp'er op, dan zie je in de aanvraag wat je kunt doen. | Aanvraag bekijken |
+| `mail.crew.requestCancelled` | {orgName} heeft de aanvraag voor {projectName} ingetrokken | Alle plekken van de aanvraag vervallen. Wie in dienst op een plek stond, is er vanzelf af en krijgt een melding. Voor een zzp'er zie je in de aanvraag wat je kunt doen. | Aanvraag bekijken |
+| `mail.crew.signedOff` | {name} heeft zich afgemeld voor {shift} bij {projectName} | Kies in de aanvraag van {orgName} wie de plek overneemt. Tot dan ziet {orgName} Afgemeld bij de plek. | Vervanger kiezen |
+| `mail.crew.jobDeclined` | {name} heeft de klus op {projectName} afgewezen | {name} doet deze klus niet. De plek in de aanvraag van {orgName} is weer open voor iemand anders. | Iemand anders kiezen |
+
+Onder de tekst van `mail.crew.shiftChanged` staat de shift met `mail.shift.row`, en daaronder `mail.shift.field.was` en `mail.shift.field.becomes` met de tijden, zoals bij `mail.shift.changed`. `{name}` in `mail.crew.signedOff` is het crewlid dat zich afmeldde.
+
+#### De aanvraag, aan het bedrijf
+
+Groep Planning. De knop gaat naar Team (J2). Eigenaar, planner en de projectleider van het project krijgen ze, zoals de andere mails van Team.
+
+| Sleutel | Onderwerp | Tekst | Knop |
+|---|---|---|---|
+| `mail.crew.names` | {supplier} heeft namen gegeven voor {projectName} | In Team zie je wie er op de plekken staat, en of er een vereist certificaat ontbreekt. | Naar Team |
+| `mail.crew.notSupplied` | {supplier} kan niet alle plekken op {projectName} leveren | Een deel van de plekken van je aanvraag is weer open. In Team kies je wie je erop zet. | Naar Team |
+| `mail.crew.requestDeclined` | {supplier} heeft je aanvraag voor {projectName} afgewezen | De plekken van de aanvraag zijn weer open. In Team kies je wie je erop zet. | Naar Team |
+
+`mail.crew.names` geldt ook voor een nieuwe naam op een plek, en voor namen die binnen een uur komen (hoofdstuk 0, regel 11). Een afmelding bij crew is `mail.shift.signedOffCrew`.
+
+#### Een crewlid uitnodigen
+
+Via `invite-member` met de rol crew, naar D1. Onder de knop staat `mail.validUntil`.
+
+| Sleutel | Onderwerp | Tekst | Knop |
+|---|---|---|---|
+| `mail.invite.crew` | {inviter} nodigt je uit als crewlid van {orgName} | {inviter} wil dat je als crewlid meewerkt in Kordis. {orgName} zet je dan op shifts bij projecten van andere bedrijven, en je ziet je shifts in je agenda. | Uitnodiging bekijken |
+
+Een zzp'er komt in de crew via de kennismaking, met de bestaande `mail.intro.toWorker`.
+
+---
+
 ## 9. Na te lopen
 
 1. **De mails van Supabase zelf** (bevestigen, wachtwoord herstellen, e-mailadres wijzigen) gaan via de functie `auth-email`, met deze teksten (ARCHITECTUUR 3.38). Wachtwoord herstellen en gewijzigd zijn er sinds 0.4; bevestigen komt bij 0.5.

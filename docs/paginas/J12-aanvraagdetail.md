@@ -55,7 +55,7 @@ Bij een naam staan, als het speelt: een teken als een vereist certificaat van de
 |---|---|
 | Naam en soort | In dienst of Zzp'er |
 | Rollen | zijn rollen bij jou |
-| Certificaten | voor de vereiste certificaten van het bedrijf: in orde, ontbreekt of verloopt. Bij een zzp'er die niet deelt: niet gedeeld |
+| Certificaten | voor de vereiste certificaten van het bedrijf: in orde, ontbreekt of verloopt. Bij iemand die zijn paspoort niet deelt, ook iemand in dienst: niet gedeeld (ARCHITECTUUR 3.89) |
 | Kan hij | per gekozen shift: kan, bezet of onbekend, en een teken als hij op dezelfde tijd al ergens staat. Bij een zzp'er uit F5 en zijn eigen agenda's (H6), bij iemand in dienst uit zijn eigen agenda's. Iemand in dienst zonder eigen agenda is onbekend |
 
 De filters zijn heeft de rol, kan op deze shifts en certificaten in orde. De volgorde is die van de naam. Kordis zet niemand bovenaan.

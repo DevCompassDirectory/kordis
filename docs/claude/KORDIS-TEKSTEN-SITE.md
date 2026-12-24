@@ -292,7 +292,7 @@ De korte regels van de modules die later komen staan in hoofdstuk 3 en worden op
 | `site.features.planning.calendar.body` | Wat in je eigen agenda bezet is, telt als niet beschikbaar. Niemand ziet wat het is. |
 | `site.features.planning.reuse.title` | Een project hergebruiken |
 | `site.features.planning.reuse.body` | Het jaarlijkse evenement opnieuw opzetten met de rollen en de dagen van vorig jaar. |
-| `site.features.planning.review.title` | Elkaar beoordelen |
+| `site.features.planning.review.title` | Samen terugkijken |
 | `site.features.planning.review.body` | Na afloop, door beide kanten, over het werk. |
 
 ### De modules die later komen
@@ -401,11 +401,11 @@ De grens en de afsluiting zijn `site.features.limit.*` en `site.end.*`.
 | `site.planning.fit.title` | Het bouwt op wat er al is |
 | `site.planning.fit.body` | Het project, de rollen, je netwerk, de afspraken en de dossiers blijven dezelfde. Wie je inplant, heeft zijn dossier al. Je begint dus niet opnieuw. |
 | `site.planning.same.title` | Wat niet verandert |
-| `site.planning.same.body` | Ook met Planning wijst Kordis niemand toe en stelt het geen prijs voor. Jij kiest. De uitkomst van een dossier staat nooit bij een beoordeling. |
+| `site.planning.same.body` | Ook met Planning wijst Kordis niemand toe en stelt het geen prijs voor. Jij kiest. De uitkomst van een dossier staat nooit bij een terugblik. |
 | `site.planning.join.title` | Wil je meedenken? |
 | `site.planning.join.body` | We bouwen Planning samen met de bedrijven uit de pilot. Wat zij nodig hebben, bepaalt mee wat er eerst komt. |
 
-Elke functie heeft een eigen anker (`site/planningAnchors.ts`), in deze volgorde: `dagen`, `team`, `personeel`, `crew`, `ziek`, `planbord`, `chat`, `agenda`, `hergebruik`, `beoordelen`. De namen van de functies zijn die van `site/modules.ts`.
+Elke functie heeft een eigen anker (`site/planningAnchors.ts`), in deze volgorde: `dagen`, `team`, `personeel`, `crew`, `ziek`, `planbord`, `chat`, `agenda`, `hergebruik`, `beoordelen`. De namen van de functies zijn die van `site/modules.ts`. De ankers `ziek` en `beoordelen` blijven, ook nu de functies Vervanging en Samen terugkijken heten: een anker op de site verandert niet meer (ARCHITECTUUR 3.90).
 
 | Sleutel | Tekst |
 |---|---|
@@ -427,8 +427,8 @@ Elke functie heeft een eigen anker (`site/planningAnchors.ts`), in deze volgorde
 | `site.planning.part.calendar.body` | Een zzp'er koppelt zijn eigen agenda. Wat daar bezet is, telt als niet beschikbaar. Jij ziet dat hij niet kan, niet waarom. |
 | `site.planning.part.reuse.title` | Een project hergebruiken |
 | `site.planning.part.reuse.body` | Het evenement van vorig jaar is het begin van dat van dit jaar: dezelfde rollen en dezelfde dagen, op een nieuwe datum. |
-| `site.planning.part.review.title` | Elkaar beoordelen |
-| `site.planning.part.review.body` | Na afloop zegt elke kant iets over het werk. De zzp'er kiest zelf of een beoordeling op zijn profiel staat. |
+| `site.planning.part.review.title` | Samen terugkijken |
+| `site.planning.part.review.body` | Na afloop zegt elke kant iets over het werk. De zzp'er kiest zelf of een terugblik op zijn paspoort staat. |
 
 ---
 

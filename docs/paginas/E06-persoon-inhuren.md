@@ -93,7 +93,7 @@ Een pagina met vier blokken onder elkaar en een samenvatting die meeloopt. Geen 
 
 - **Vanuit Team** (J2) opent deze pagina als paneel naast de planning, met de gekozen shifts en de rol al ingevuld. Op een telefoon is het een eigen pagina. Het adres blijft `/projecten/:id/inhuren`.
 - **Blok 2, De rol**, toont in plaats van de dagen de shifts: per dag de shift met begin en eind. De planner kan er shifts bij zetten of af halen. Heeft iemand meer rollen, dan kiest hij per shift welke (PL-1).
-- **Per persoon** staat bij de shifts of hij kan: kan, bezet of onbekend, en een botsing met een ander project. Waarom hij bezet is, staat er niet.
+- **Per persoon** staat bij de shifts of hij kan: kan, bezet of onbekend, en een botsing met een ander project. Waarom hij bezet is, staat er niet. Is dat andere project van het eigen bedrijf, dan staat het erbij, zoals in Team (J2 8).
 - **Na het versturen** terug naar Team, met de plekken op Uitgenodigd.
 - **De afspraken** blijven per klus. Een shift heeft geen eigen prijs.
 - **Zonder shifts**, vanuit het menu van het project of het netwerk, werkt de pagina zoals nu, met de dagen.

@@ -28,7 +28,7 @@ Uit de kop van de site of van Home. Daarna naar de uitgebreide pagina van een mo
 | Module | Stand | Functies eronder | Uitgebreide pagina |
 |---|---|---|---|
 | Mensen en dossiers | Beschikbaar in de pilot | werk-paspoort, kennismaken en de vaste afspraak, project en rollen, de uitvraag, iemand inhuren, de vragen en het dossier, de uitkomst, vastleggen en tekenen, buitenland, ketens, documenten laten tekenen, de bundel | A3 |
-| Planning | Volgende stap | projectdagen en shifts, team samenstellen, eigen personeel inplannen, crew aanvragen bij een leverancier, vervanging bij ziekte, het planbord over alle projecten, chat met het team, de eigen agenda twee kanten op, een project hergebruiken, elkaar beoordelen na afloop | A4 |
+| Planning | Volgende stap | projectdagen en shifts, team samenstellen, eigen personeel inplannen, crew aanvragen bij een leverancier, vervanging als iemand zich afmeldt, het planbord over alle projecten, chat met het team, de eigen agenda twee kanten op, een project hergebruiken, samen terugkijken na afloop | A4 |
 | Uren en facturatie | Komt later | uren invullen en akkoord geven, een conceptfactuur uit de uren en de afspraak, toeslagen, uren van eigen personeel en crew, rapportages | nog niet |
 | Materiaal | Komt later | voorraad, keuringen en certificaten met vervaldatum, uitgifte en inname, onderhoud op gebruik | nog niet |
 | Evenement | Komt later | fases en zones, offertes van leveranciers, op- en afbouw met tijdslots, gedeeld materieel, callsheets, verblijf en maaltijden | nog niet |

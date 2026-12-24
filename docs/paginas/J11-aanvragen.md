@@ -34,7 +34,7 @@ Uit het menu, groep Crew leveren. Van een melding: een nieuwe aanvraag, een gewi
 | Bedrijf | uit de kaart |
 | Project | naam en plaats |
 | De dagen | de eerste en de laatste dag, en het aantal shifts |
-| Wat er gevraagd is | per rol het aantal plekken, in woorden: 4 stagehands, 2 riggers |
+| Wat er gevraagd is | per rol het aantal plekken, als 4 × stagehand, 2 × rigger: van een rolnaam die het bedrijf zelf kiest, maakt de app geen meervoud (ARCHITECTUUR 3.90) |
 | Hoe ver hij is | Nieuw, Bekeken, Bezig met 3 van 6 ingevuld, Beantwoord, Afgewezen, Ingetrokken, Verlopen. Met het teken Gewijzigd als het bedrijf een shift veranderde |
 | Vaste afspraak | ja of nee. De prijs staat in de aanvraag |
 | Binnengekomen | wanneer |

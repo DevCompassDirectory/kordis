@@ -201,7 +201,7 @@ In de kern sinds 24-12 (MASTERPLAN besluit 33), en gebouwd voor de pilot in de f
 | J6 | Eigen personeel | `/netwerk/personeel` | tab van Netwerk |
 | J7 | Ziekmeldingen en vervanging | onderdeel van J2 | een ziekmelding is een open plek in Team; ziek melden doe je in F4 of G1. Bij crew kiest de leverancier de vervanger (J12) |
 | J8 | Berichten | `/berichten`, een gesprek op `/berichten/:soort/:id` | menu, voor iedereen |
-| J9 | Beoordelingen | `/beoordelingen`, een klus op `/beoordelingen/:id` | geen eigen plek: via de melding, E12, F1 en F9 |
+| J9 | Terugblik | `/terugblik`, een klus op `/terugblik/:id` | geen eigen plek: via de melding, E12, F1 en F9 |
 | J10 | Afspraken met crew-leveranciers | `/netwerk/afspraken` | tab van Netwerk |
 
 ### Crew-leverancier

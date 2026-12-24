@@ -88,7 +88,7 @@ Zonder koppeling staat een KvK-nummer op Nog niet gecontroleerd. Verder werkt al
 3. **Kordis als handelsnaam bij de KvK**, en of er naast het Nederlandse btw-nummer ook een Duits hoort (JURIDISCH 7, punt 5 en 6).
 4. **De reservekopie bij Supabase:** kijk wat het abonnement doet. Dan kan het in de teksten.
 5. **Het bedrag van het rechtsvermoeden:** het artikel noemt de € 36 uit de wet en de € 39 vanaf 1 januari 2027. Zeg of Veelgestelde vragen hetzelfde moet zeggen.
-6. **Planning, voor de jurist** (P.2). Of ziek melden een gegeven over gezondheid is en hoe we het dan vastleggen (F4); of de eigen notitie bij iemand in het netwerk onder een verzoek om inzage valt (E10); hoe iemand een beoordeling kan melden (J9); of de opdrachtbevestiging de afgesproken shifts moet noemen in plaats van alleen de periode (D2); en wat een crew-leverancier moet weten als hij mensen in dienst ter beschikking stelt (J12, open punt 2). Dit gaat mee met de nieuwe privacyverklaring als Planning gebouwd wordt.
+6. **Planning, voor de jurist** (P.2). Of afmelden voor een shift, zonder reden, nog een gegeven over gezondheid is (F4; in P.3 werd Ziek melden Afmelden, zodat Kordis geen reden vastlegt); of de eigen notitie bij iemand in het netwerk onder een verzoek om inzage valt (E10); hoe iemand een terugblik kan melden (J9); of de opdrachtbevestiging de afgesproken shifts moet noemen in plaats van alleen de periode (D2); en wat een crew-leverancier moet weten als hij mensen in dienst ter beschikking stelt (J12, open punt 2). Dit gaat mee met de nieuwe privacyverklaring als Planning gebouwd wordt.
 
 ## 9. De laptop
 
