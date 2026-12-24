@@ -296,6 +296,7 @@ export function HireForms({
       return;
     }
     await queryClient.invalidateQueries({ queryKey: projectKey(project.id) });
+    await queryClient.invalidateQueries({ queryKey: ["projectPeople", project.id] });
     await queryClient.invalidateQueries({ queryKey: ["hireContext", project.id] });
     void navigate(href("projectPeople", { id: project.id }));
   }

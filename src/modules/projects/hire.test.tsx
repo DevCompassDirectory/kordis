@@ -194,6 +194,19 @@ describe("E6 Persoon inhuren", () => {
     expect(await screen.findByText("De uitnodiging is verstuurd naar Sven de Vries.")).toBeTruthy();
   });
 
+  it("after sending, the tab Mensen asks again, also when it was open just before (found by the main flow)", async () => {
+    functions(() => ({ ok: true, data: { bookingId: "b1", mailed: true } }));
+    const page = open("/projecten/p1/mensen");
+    await page.user.click(await screen.findByRole("link", { name: "Persoon inhuren" }));
+    await page.user.type(await screen.findByLabelText("Zoek in je netwerk, of vul een e-mailadres in"), "sven");
+    await page.user.click(screen.getByText("Sven de Vries"));
+    await page.user.click(screen.getByText("Rigger"));
+    const before = page.calls.filter((c) => c.name === "project_people").length;
+    await page.user.click(screen.getByRole("button", { name: "Uitnodiging versturen" }));
+    await waitFor(() => expect(page.router.state.location.pathname).toBe("/projecten/p1/mensen"));
+    await waitFor(() => expect(page.calls.filter((c) => c.name === "project_people").length).toBeGreaterThan(before));
+  });
+
   it("invites an address outside the network, with the terms as spoken, and no price suggested", async () => {
     functions(() => ({ ok: true, data: { bookingId: "b1", mailed: true } }));
     const page = open("/projecten/p1/inhuren");

@@ -1458,6 +1458,7 @@ Pascal gaf op 23-12 akkoord op de negen voorstellen voor 2.10.
 | Wat de test vond: registreren met de link van een klus | D2 stuurt een nieuwe zzp'er met het token van zijn klus naar C3, zoals 3.65 en 3.68 bedoelen, maar `registration_invite_check` kende alleen de uitnodiging voor de pilot en die om kennis te maken: hij kreeg Kordis werkt nu op uitnodiging. Migratie 0061 laat ook `booking_invite` toe, als de klus aan dat adres ging, nog op antwoord wacht en geen profiel heeft. Hij geeft een zzp-account zonder de pilot, en de link blijft: de zzp'er neemt de klus daarna zelf aan |
 | Wat de test vond: vraag 7, 8 en 9 op E9 | die staan open, maar kwamen met het antwoord van de rol al gekozen en nog niet bevestigd. Hetzelfde kiezen deed dan niets, en de planner kon het niet bevestigen. Nu staat zo'n vraag leeg, met het antwoord van de rol erboven (`complete.roleAnswer`); kiezen slaat hem op |
 | Databasetests | N251 tot en met N254: alleen het testdomein, niemand dan de server leest of schrijft, en een dag bewaren. N255: registreren met de link van een klus |
+| Wat de test vond bij de eerste run tegen het project (24-12) | na Persoon inhuren ging E6 naar de tab Mensen, maar ververste de lijst niet. De app houdt een lijst 30 seconden vast, dus wie Mensen net had bekeken zag Nog niemand ingehuurd. E6 ververst nu ook `projectPeople`, met een test die zonder de fix faalt. In de test zelf zoekt `personRow` de rij van de persoon, niet de rij van zijn rol eromheen |
 
 ### 3.82 Beschikbaarheid (24-12)
 

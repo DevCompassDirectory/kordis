@@ -1,6 +1,6 @@
 # Wat Pascal zelf nog moet doen
 
-**Bijgewerkt:** 24-12-2026, bij stap 3.1
+**Bijgewerkt:** 24-12-2026, na stap 3.1, toen alles in het project kwam
 
 Dit zijn de stappen die Claude Code niet kan of mag doen: wat geld kost, een account, een sleutel, of een keuze die bij Pascal ligt. Is een stap gedaan, zeg het dan in de sessie. Claude Code kijkt hem na waar dat kan en zet hem bij 10, Wat al staat. Daar kijkt Claude Code ook bij de volgende stappen.
 
@@ -8,26 +8,13 @@ Dit zijn de stappen die Claude Code niet kan of mag doen: wat geld kost, een acc
 
 ## 1. Nu: zodat wat gebouwd is in het project kan
 
-Sinds 2.10 staat er werk klaar dat nog niet in het project staat: de laatste migratie in Supabase is 0048 (nagekeken op 24-12). Tot het erin staat, stelt E8 geen afspraak voor bij Aandachtspunten, kan niemand een dossier vastleggen, en geven het Startpunt, Dossiers en de historie een fout.
+Gedaan op 24-12. De sjablonen zijn gelezen en akkoord; een jurist leest ze nog, met de andere juridische teksten (hoofdstuk 8). `CRON_SECRET` en de twee geheimen in de Vault staan erin, en zijn gelijk. Daarna heeft Claude Code migratie 0049 tot en met 0062 in het project gezet en alle 49 functies gedeployd. De nachtelijke run is een keer met de hand gestart en gaf antwoord 200, zonder iets te verwijderen.
 
-1. **De twee sjablonen lezen** in `docs/sjablonen/`: gedaan op 24-12, akkoord zoals voorgesteld. Een jurist leest ze nog, met de andere juridische teksten (hoofdstuk 8). Nu zet Claude Code in het project, zodra 2 klaar is:
-   - migratie 0049 tot en met 0055, met `lock-dossier` (2.11), de functies van tekenen (2.12), die van buitenland en documenten (2.13), `answer-report` (B.6) en de zes van de uitvraag (2.14);
-   - migratie 0056 met `create-sub-booking` (2.15), 0057 en 0058 met `export-dossier` (2.16 en 2.17);
-   - migratie 0059 met `export-my-data`, `request-account-deletion` en `process-account-deletions` (2.18);
-   - migratie 0060, de brievenbus van de test, met alle functies die mail sturen opnieuw (2.19);
-   - migratie 0061, registreren met de link van een klus, met de nieuwe `register-account` (2.19). Dit lost een fout op die nu in het project zit: een nieuwe zzp'er kan met de link van zijn klus geen account maken.
-   - migratie 0062, beschikbaarheid (3.1). Geen functie erbij.
-2. **De nachtelijke run klaarzetten** (2.18), voor migratie 0059 erin gaat. Nagekeken op 24-12: ze staan er nog niet.
-   - Supabase, Edge Functions, Secrets: zet `CRON_SECRET` op een lange willekeurige waarde.
-   - Supabase, Project Settings, Vault: maak twee geheimen, `cron_secret` met dezelfde waarde en `project_url` met `https://drdiccddawqszctkfmnc.supabase.co`.
-
-   Zonder die twee mislukt de run elke nacht zonder dat je het ziet, en wordt een aangevraagde verwijdering nooit uitgevoerd. Zet je ze er later bij, dan werkt hij vanaf de volgende nacht.
-
-## 2. Proberen, als 1 klaar is
+## 2. Proberen
 
 Gebruik twee eigen accounts, een als bedrijf en een als zzp'er, of het testaccount. Lees bij elke stap ook de teksten onder Bij het bouwen erbij in de TEKSTEN-documenten.
 
-1. **De hoofdflow als test** (2.19). De sleutel staat in `.env.local` en Chromium is binnen. Zeg het als 1 klaar is: dan draait Claude Code `npm run e2e`. De test maakt eigen accounts op `@kordis-proef.invalid` en stuurt geen echte mail. Na een of meer runs: plak `supabase/admin/e2e-opruimen.sql` in Supabase, SQL Editor, en klik op Run. Dat haalt alles weg van de accounts `e2e-...@kordis-proef.invalid`; test-04 blijft.
+1. **De hoofdflow als test** (2.19): gedraaid op 24-12 en geslaagd, van project tot twee handtekeningen. Bij de eerste run vond hij een fout: na Persoon inhuren bleef de tab Mensen leeg tot hij opnieuw laadde. Die is hersteld. Ruim de accounts van de runs op: plak `supabase/admin/e2e-opruimen.sql` in Supabase, SQL Editor, en klik op Run. Dat haalt alles weg van de accounts `e2e-...@kordis-proef.invalid`; test-04 blijft. Opnieuw draaien kan altijd: zeg het, dan draait Claude Code `npm run e2e`.
 2. **De klus** (2.7): uitnodigen als bedrijf, de mail openen, als nieuwe zzp'er een account maken met die link, en accepteren. Lees `mail.job.accepted`, `mail.job.declined` en `mail.job.proposal` (M2B), en de standaardnaam "Klus {name}" van een project dat Kordis maakt bij Inhuren vanaf het netwerk (M2A, 2.6).
 3. **De tab Mensen** (2.8): herinneren, een bericht sturen, en annuleren, als bedrijf en als zzp'er met Ik kan toch niet. Lees `mail.job.reminder`, `mail.job.remindTodo`, `mail.job.cancelled`, `mail.job.withdrew` en `mail.job.message` (M2B).
 4. **Afronden** (2.9): een vraag bevestigen, een keer afwijken met een toelichting, vraag 12 en 13 met de intake, en Bekijk de uitkomst. Een paar teksten van E9 zeggen hem, zoals Kies wat voor hem geldt. Zeg of dat zo mag blijven.
@@ -112,10 +99,10 @@ Voor Claude Code bij de volgende stappen. Zo nagekeken op 24-12, tenzij er iets 
 **Supabase, geheimen van de functies** (de namen, nooit de waarden)
 - `MAIL_API_KEY`, `MAIL_FROM`, `CONTACT_TO` en `SITE_ORIGINS` (20-12). `MAIL_FROM` is een tijdelijke afzender om te testen; Brevo verstuurt met een afzender op `brevosend.com`. `SITE_ORIGINS` laat de app op de laptop toe: zo werkten de uitnodigingen al vanaf `localhost:5173`.
 - `GITHUB_CONTENT_TOKEN` en `GITHUB_REPO` (20-12), voor Berichten in het beheer (B.4).
-- Nog niet: `CRON_SECRET` (1.2), `SEND_EMAIL_HOOK_SECRET` (3.6), `KVK_API_KEY` (5). De Vault is leeg (1.2).
+- Ook `CRON_SECRET`, gelijk aan `cron_secret` in de Vault, met `project_url` ernaast (24-12). Nog niet: `SEND_EMAIL_HOOK_SECRET` (3.6), `KVK_API_KEY` (5).
 
 **Supabase, gegevens**
-- Migraties tot en met 0048.
+- Migraties tot en met 0062, en alle 49 functies (24-12). De nachtelijke run staat om 03:30.
 - Het testaccount `test-04@kordis-proef.invalid` met twee ondernemingen: het bedrijf Meers EventSupport en de eenmanszaak Meers Proef ZZP (KvK 00000001, niet echt). Wissel bovenaan het menu. Het is de enige beheerder, met de code uit een app gekoppeld. Alles gaat weg als het testaccount weggaat.
 - Registreren met een uitnodiging werkte (0.5, 2.4); de mail om een adres te bevestigen komt via Brevo (`auth.confirm`).
 - Het tellen van bezoek werkt op de live site (39 bezoeken op 24-12). Bekijken met `supabase/admin/bezoek.sql`.

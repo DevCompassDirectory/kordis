@@ -80,8 +80,9 @@ async function freshContext(browser: Browser): Promise<BrowserContext> {
 }
 
 /** The row of a person on the tab Mensen (E4.1). */
+/** The row of the person himself: the list of a role holds his row, so the item without a list inside. */
 function personRow(page: Page, person: Account): Locator {
-  return page.getByRole("listitem").filter({ hasText: person.lastName });
+  return page.getByRole("listitem").filter({ hasText: person.lastName }).filter({ hasNot: page.getByRole("listitem") });
 }
 
 /** A radio button that only turns on once the answer is saved: click, then wait until it is on. */
