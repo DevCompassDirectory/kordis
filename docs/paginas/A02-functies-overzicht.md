@@ -61,6 +61,8 @@ De functies van Mensen en dossiers staan in de volgorde waarin het werk loopt. D
 
 Besloten op 19-12: de standen heten Beschikbaar in de pilot, Hier werken we aan, Volgende stap en Komt later. Na oktober 2027 wordt de eerste Beschikbaar. Planning staat op Volgende stap tot de bouw begint.
 
+Besloten op 24-12: Planning hoort bij de kern (MASTERPLAN besluit 33). Op de tijdlijn blijft Planning een eigen punt, direct na Mensen en dossiers, met de stand Hier werken we aan en de regel dat het bij de kern hoort. Het wordt Beschikbaar in de pilot als de fase MP gebouwd is. Dit past de site aan in stap P.1.
+
 ## Klaar wanneer
 
 Een bezoeker ziet in een scroll wat Kordis nu kan en waar het naartoe gaat, en verwart geen moment een module die later komt met iets wat hij vandaag kan gebruiken.

@@ -21,7 +21,7 @@ Uit de kop van de site onder Voor wie, van de regel onderaan Voor zzp'ers (A12) 
 2. **Dan ben jij hun opdrachtgever.** In gewone taal wat een keten is: het bedrijf huurt jou in, jij huurt jouw mensen in. Elke schakel heeft zijn eigen afspraken en zijn eigen dossier. Met een eenvoudige tekening van drie lagen.
 3. **Wat je erbij krijgt.** Projecten, rollen, dossiers en je eigen netwerk, in hetzelfde account en dezelfde navigatie. Je paspoort en je klussen blijven zoals ze zijn.
 4. **Wat de ander ziet.** Het bedrijf boven jou ziet dat jouw mensen er zijn, in welke rol, voor welke prijs, en of er een vereist certificaat ontbreekt. Het ziet niet hun dossier, niet de rest van jullie afspraken en niet hun paspoort. Jouw mensen zien niet wat jij met het bedrijf hebt afgesproken. In een keten kijkt elke schakel omlaag en niemand omhoog.
-5. **Wat het kost.** De eerste tien dossiers gratis, daarna € 39,50 per maand. Aanzetten doe je zelf, in Instellingen.
+5. **Wat het kost.** De eerste tien dossiers gratis, daarna € 49,50 per maand (sinds 24-12, met Planning in de kern). Aanzetten doe je zelf, in Instellingen.
 6. **Afsluiting** met de primaire actie.
 
 ## 5. Standen

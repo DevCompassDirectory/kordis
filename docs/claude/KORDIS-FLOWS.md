@@ -1,6 +1,8 @@
 # KORDIS-FLOWS
 
-**Versie:** 0.12 (concept) | **Datum:** 19-12-2026 | **Status:** ter beoordeling
+**Versie:** 0.13 (concept) | **Datum:** 24-12-2026 | **Status:** ter beoordeling
+
+*Wijzigingen t.o.v. 0.12: Planning (4.2) hoort bij de kern en komt voor de pilot. De planner doet alles vanuit het project, ook de uitvraag (PL-1). Bij de agenda twee kanten op kiest de gebruiker welke agenda's meetellen (PL-11).*
 
 *Wijzigingen t.o.v. 0.11: de besluiten van 19-12 verwerkt. De site toont op Functies een tijdlijn met alle modules, wat besluit 10 bijstelt. Er komt een blog met een nieuwsbrief (SI-4). De pilotcode vervalt: de uitnodiging is de code (KE-1). Eerst een account, dan handelen (KE-3, KE-23). Een ja op een uitvraag geldt tot de vroegste van de datum van het bedrijf en de termijn van de zzp'er (KE-23). De snelle route vervalt na zes maanden, wat open keuze 7 sluit. Een toeslag is een percentage of een vast bedrag. Aangepast: 4.0, SI-1, SI-4, KE-1, KE-3, KE-3b, KE-5, KE-9, KE-14, KE-22, KE-23, hoofdstuk 7 en de bijlage.*
 
@@ -78,7 +80,7 @@ Je meldt je aan als **zzp'er** of als **bedrijf**. Meer soorten zijn er niet.
 
 **Alles daarna is een optie van wie inhuurt.** Crew leveren, verhuren en een evenement organiseren zet je aan bij Modules en abonnement. Een podiumbouwer die zzp'ers inhuurt meldt zich aan als bedrijf en gebruikt de kern. Wordt later de verhuurmodule gebouwd, dan zet hij die erbij aan. Zijn projecten, zijn mensen en zijn netwerk blijven staan. Hij meldt zich nooit opnieuw aan (KE-21).
 
-Er is een prijs voor de kern en een prijs per module. Een apart tarief voor crew-leveranciers is er niet: crew leveren hoort bij de module Planning.
+Er is een prijs voor de kern en een prijs per module. Een apart tarief voor crew-leveranciers is er niet: crew leveren hoort bij Planning, en Planning hoort sinds 24-12 bij de kern.
 
 ### 2.2 De rollen
 
@@ -595,13 +597,15 @@ Klaar wanneer: beide kanten dezelfde afspraak voor deze klus hebben bevestigd. H
 
 ### 4.2 Planning
 
+In de kern sinds 24-12 (MASTERPLAN besluit 33). De regel voor elke flow hier: de planner doet alles vanuit het project, in een makkelijke flow. Dagen, team, uitvraag en bevestigen zijn onderdelen van het project, geen losse pagina's waar hij heen en terug moet.
+
 **PL-1 Een project plannen**
 
 - Wie: planner, zzp'ers, medewerkers
 - Begint bij: een bestaand project (E4)
 
 1. Planner zet de projectdagen erin met tijden en budget (J1)
-2. Planner stelt het team samen: eigen personeel direct, zzp'ers uitnodigen, crew aanvragen (J2)
+2. Planner stelt het team samen, op het project: eigen personeel direct, zzp'ers uitnodigen of een uitvraag doen per dag of shift, crew aanvragen (J2)
 3. Planner ziet per persoon certificaten, beschikbaarheid en botsingen (J2)
 4. Planner verstuurt de uitnodigingen (J2)
 5. Zzp'er accepteert per dag of per shift, of wijst af (D2, F4)
@@ -727,9 +731,10 @@ Klaar wanneer: de leverancier een aanvraag kan beantwoorden met namen. Verder me
 - Begint bij: Agenda koppelen (H6)
 
 1. Koppelt zijn Google- of Microsoft-agenda (H6)
-2. Zijn shifts staan in zijn eigen agenda
-3. Wat in zijn eigen agenda bezet is, telt in Kordis als niet beschikbaar, zonder dat iemand ziet wat het is (F5)
-4. De planner ziet bij het samenstellen een botsing, niet de reden (J2)
+2. Kiest welke van zijn agenda's meetellen, bijvoorbeeld prive en werk wel en de werkagenda van zijn partner niet (H6)
+3. Zijn shifts staan in zijn eigen agenda
+4. Wat in de gekozen agenda's bezet is, telt in Kordis als niet beschikbaar, zonder dat iemand ziet wat het is (F5)
+5. De planner ziet bij het samenstellen een botsing, niet de reden (J2)
 
 Klaar wanneer: hij zijn beschikbaarheid niet meer dubbel bijhoudt.
 
@@ -1395,7 +1400,7 @@ Dit zijn de punten waar we een besluit van jullie nodig hebben voordat we de pag
 
 **2. Ticketing en geld. Besloten op 17-12.** Kordis werkt met koppelingen die kaarten inlezen. Een eigen kaartverkoop onderzoeken we pas als er vraag naar blijkt. De regel dat er geen geld via Kordis loopt blijft heel. Verwerkt in 4.7.
 
-**3. De prijs bij zeven modules. Besloten op 17-12.** Er is geen plafond. De kern kost 39,50 euro en elke module 25 euro, ook Ticketing. Er komt geen bedrag per kaart. Verwerkt in MASTERPLAN 3.0 hoofdstuk 6. Nog open: of iemand voor Verhuur ook Materiaal moet nemen, en voor Accreditatie of Ticketing ook Evenement.
+**3. De prijs bij zeven modules. Besloten op 17-12.** Er is geen plafond. De kern kost 39,50 euro en elke module 25 euro, ook Ticketing. Bijgesteld op 24-12: de kern kost 49,50 euro, met Planning erin. Er komt geen bedrag per kaart. Verwerkt in MASTERPLAN 3.0 hoofdstuk 6. Nog open: of iemand voor Verhuur ook Materiaal moet nemen, en voor Accreditatie of Ticketing ook Evenement.
 
 **4. Accreditatie en het dossier.** Mag een organisator instellen dat iemand pas een geldige accreditatie krijgt als zijn vereiste certificaten in orde zijn? Dat past bij de regel dat een ontbrekend vereist certificaat zichtbaar is. Verder gaan dan dat, bijvoorbeeld geen toegang zonder vastgelegd dossier, maakt van de uitkomst een slagboom en dat willen we waarschijnlijk niet.
 

@@ -1,6 +1,8 @@
 # KORDIS-MASTERPLAN
 
-**Versie:** 3.2 (concept) | **Datum:** 19-12-2026 | **Status:** ter beoordeling
+**Versie:** 3.3 (concept) | **Datum:** 24-12-2026 | **Status:** ter beoordeling
+
+*Wijzigingen t.o.v. 3.2: de besluiten van 24-12 (33 tot en met 36). Planning hoort bij de kern en komt voor de pilot, in een fase MP na M3. De kern kost 49,50 euro. De planner doet alles vanuit het project, ook de uitvraag. Er zijn nog zes modules.*
 
 *Wijzigingen t.o.v. 3.1: de besluiten van 19-12 uit de paginadocumenten. Functies wordt een tijdlijn met alle modules, er komt een blog met een nieuwsbrief, en we meten bezoek met Matomo Cloud (4.12). Een Belgische of Duitse onderneming kan meedoen (4.1). Beschikbaarheid gaat op uren (4.9). Een ja op een uitvraag geldt tot de vroegste van twee termijnen (4.4). De snelle route vervalt na zes maanden (4.5). De pilotcode vervalt en het recht van een pilotbedrijf loopt af op 1 oktober 2027 (7.3). Aangepast: 4.1, 4.4, 4.5, 4.7, 4.9, 4.12, 7.1, 7.3, 7.4, principe 12 en 19, hoofdstuk 9, 10 en 11.*
 
@@ -260,11 +262,11 @@ Hoe lang we bewaren en wat er blijft staan als iemand zijn account verwijdert, g
 
 ## 5. De modules
 
-Er zijn zeven modules. Een module voegt onderdelen toe aan het bestaande project en aan de bestaande navigatie. Het is nooit een tweede omgeving.
+Er zijn zes modules. Planning hoorde hier eerst bij, en is sinds 24-12 deel van de kern (besluit 33). Een module voegt onderdelen toe aan het bestaande project en aan de bestaande navigatie. Het is nooit een tweede omgeving.
 
 | Module | Voor wie | Wat erin zit |
 |---|---|---|
-| **Planning** | wie teams plant, wie crew levert | projectdagen en budget, shifts, team samenstellen, eigen personeel, crew aanvragen en leveren, planbord, ziekmeldingen en vervanging, tegenvoorstellen, projectchat en berichten, beoordelingen, favorieten en notities |
+| **Planning**, in de kern sinds 24-12 | wie teams plant, wie crew levert | projectdagen en budget, shifts, team samenstellen, eigen personeel, crew aanvragen en leveren, planbord, ziekmeldingen en vervanging, tegenvoorstellen, projectchat en berichten, beoordelingen, favorieten en notities |
 | **Uren en facturatie** | bedrijf en zzp'er | uren per shift, akkoord, correcties, toeslagen, conceptfacturen uit de afspraken, koppeling met het boekhoudpakket, rapportages |
 | **Materiaal** | wie eigen materiaal heeft | voorraad, keuringen met vervaldatum, toewijzen aan projecten, uitgifte en inname, schade, onderhoud op gebruik |
 | **Evenement** | organisator | fases en zones, draaiboek, callsheets, offerteaanvragen aan leveranciers, bedrijfs-paspoort, tijdslots voor op- en afbouw, gedeeld materieel, verblijf en maaltijden |
@@ -274,7 +276,7 @@ Er zijn zeven modules. Een module voegt onderdelen toe aan het bestaande project
 
 Wat bij elke module vastligt:
 
-- **Planning.** Elke geaccepteerde zzp'er krijgt vanzelf zijn dossier uit de kern. Eigen personeel wordt direct ingepland, zonder uitnodiging en zonder dossier. Crew leveren hoort bij deze module.
+- **Planning hoort bij de kern** (24-12). Elke geaccepteerde zzp'er krijgt vanzelf zijn dossier. Eigen personeel wordt direct ingepland, zonder uitnodiging en zonder dossier. Crew leveren hoort erbij. De planner doet alles vanuit het project: de dagen, het team, de uitvraag en het bevestigen zijn onderdelen van het project, niet losse pagina's ernaast.
 - **Beoordelingen blijven**, zoals in flow PL-8. Beide kanten beoordelen het werk. De zzp'er kiest of beoordelingen op zijn profiel staan. De uitkomst van een dossier staat er nooit bij.
 - **Uren en facturatie** zijn een module. Zonder uren waar akkoord op is, bestaan er geen factuurregels.
 - **Ticketing is een koppeling.** Kordis verkoopt geen kaarten en er loopt geen geld via Kordis. Een eigen kaartverkoop onderzoeken we pas als er vraag naar blijkt.
@@ -296,11 +298,11 @@ Aanmeldingen en vragen afhandelen, meldingen dat een regel niet meer klopt, een 
 
 ## 6. Wat het kost
 
-**De prijzenpagina is een zin: 39,50 euro voor de kern, 25 euro per module.**
+**De prijzenpagina is een zin: 49,50 euro voor de kern, 25 euro per module.** Sinds 24-12, met Planning in de kern; daarvoor 39,50 euro.
 
 | Wat | Prijs per maand, zonder btw | Wie |
 |---|---|---|
-| Kern: Mensen en dossiers, met buitenland | 39,50 euro | bedrijf |
+| Kern: Mensen en dossiers en Planning, met buitenland | 49,50 euro | bedrijf |
 | Elke module | 25 euro | bedrijf |
 | Zzp'er die zelf mensen inhuurt | de eerste tien dossiers gratis, daarna het kernbedrag | zzp'er |
 | Zzp'er | gratis, altijd, ook facturen bevestigen | |
@@ -311,10 +313,10 @@ Er is geen plafond meer. Voorbeelden:
 
 | Samenstelling | Per maand |
 |---|---|
-| Alleen de kern | 39,50 euro |
-| Kern, Planning en Uren | 89,50 euro |
-| Kern, Materiaal en Verhuur | 89,50 euro |
-| Kern en alle zeven modules | 214,50 euro |
+| Alleen de kern, met Planning | 49,50 euro |
+| Kern en Uren | 74,50 euro |
+| Kern, Materiaal en Verhuur | 99,50 euro |
+| Kern en alle zes modules | 199,50 euro |
 
 **Wat vervalt.** Het plafond van 99 euro, en het aparte tarief van 25 euro voor crew-leveranciers.
 
@@ -367,11 +369,12 @@ Het doel is in april 2027 te beginnen met een besloten pilot van de kern. Vanaf 
 | M1 | werk-paspoort, intake, certificaten, eigen voorwaarden | een compleet paspoort |
 | M2 | project, rollen, kennismaken en afspraken, uitvraag, inhuren, dossier, ondertekenen, export, ketens, documenten, buitenland | de hoofdflow werkt, ook met een klus in het buitenland |
 | M3 | agenda, beschikbaarheid, netwerk, meldingen | een klus staat in beide agenda's |
+| MP | Planning in de kern: projectdagen en shifts, team samenstellen, de uitvraag in het project, planbord, eigen personeel, vervanging, chat en berichten, beoordelen, crew leveren, de eigen agenda twee kanten op | een planner plant een project van dagen tot bevestigde planning, zonder het project te verlaten |
 | M4 | afwerken, Leren, de site live, de teksten voor de pilot | **start van de besloten pilot, april 2027** |
 | Pilot | zes maanden met uitgenodigde bedrijven: gebruiken, luisteren, verbeteren | we weten wat werkt en wie wil betalen |
 | Betalen | Stripe, abonnement, algemene voorwaarden, consult met de jurist | **betaald en open registratie, oktober 2027** |
-| M5 | verkopen en bijsturen | het go-signaal voor Planning |
-| M6 en verder | Planning, daarna de volgende modules | |
+| M5 | verkopen en bijsturen | het go-signaal voor de eerste module |
+| M6 en verder | de modules, in de volgorde van de vraag | |
 
 **Of april haalbaar is.** In 2.2 was de kern geschat op ongeveer elf weken bouwen. De kern is sindsdien groter geworden: rollen, afspraken, kennismaken en de uitvraag zijn erbij gekomen. Onze schatting voor de site en de kern samen is 500 tot 650 uur.
 
@@ -400,7 +403,9 @@ Wat niet met uren op te lossen is en dus nu al moet beginnen: de aanvraag van de
 
 **Wat voor de eerste betalende klant moet gebeuren:** de algemene voorwaarden, het consult met de jurist, betalen via Stripe, en het besluit over verzekering of rechtsvorm (7.4).
 
-**Het go-signaal voor Planning** blijft ongeveer 50 klanten of 5.000 euro per maand op de kern. De volgorde van de modules daarna volgt de vraag van klanten.
+**Het go-signaal voor de eerste module** blijft ongeveer 50 klanten of 5.000 euro per maand op de kern. Dat gold eerst voor Planning; Planning hoort sinds 24-12 bij de kern en komt voor de pilot. De volgorde van de modules volgt de vraag van klanten.
+
+**Of de pilot in april blijft.** Met Planning erbij is de kern groter. Of april past, zeggen we als de paginadocumenten van Planning er zijn. Past het niet, dan schuift de datum, zoals hierboven staat.
 
 ### 7.3 De besloten pilot
 
@@ -461,10 +466,10 @@ Zo houden we de overstap naar een eigen bedrijf eenvoudig:
 6. Nooit een prijs of voorwaarde voorstellen, betalen of toewijzen tussen partijen. Kordis legt vast en bedenkt niets.
 7. De kant van de zzp'er blijft gratis en wordt steeds een beetje beter.
 8. Gegevens boven documenten: antwoorden zijn records, een pdf is uitvoer.
-9. Alles uitwerken, een voor een bouwen. Het plan beschrijft de hele app. Code van een volgende module schrijven we pas na het go-signaal van de huidige. De kern bouwen we wel zo dat de modules er later op passen.
+9. Alles uitwerken, een voor een bouwen. Het plan beschrijft de hele app. Code van een volgende module schrijven we pas na het go-signaal van de huidige. De kern bouwen we wel zo dat de modules er later op passen. Planning is sinds 24-12 geen module meer maar deel van de kern.
 10. Uitkomsten van een dossier zijn alleen van de partijen in die keten. Nooit een label op iemands profiel. Uitzondering: een ontbrekend vereist certificaat is zichtbaar voor de eindopdrachtgever.
 11. Bij Twijfel toont het product altijd de nette uitwegen.
-12. De prijs blijft een zin: 39,50 euro voor de kern, 25 euro per module. Alleen het jaarplan als korting, en de gratis pilot voor wie wij uitnodigen. Wat te klein is om 25 euro waard te zijn, wordt geen module maar hoort ergens bij.
+12. De prijs blijft een zin: 49,50 euro voor de kern, met Planning, en 25 euro per module. Alleen het jaarplan als korting, en de gratis pilot voor wie wij uitnodigen. Wat te klein is om 25 euro waard te zijn, wordt geen module maar hoort ergens bij.
 13. Project is de container, boeking is het atoom. Geen oordeel over een heel project.
 14. Dit document is de bron voor strategie. KORDIS-FLOWS is de bron voor hoe gebruikers lopen.
 15. Niemand ziet meer dan zijn rol in die ene boeking vraagt. Binnen een bedrijf lezen alleen de eigenaar, de planner en de projectleider van dat project de boekingen, afspraken en dossiers. Een paspoort blijft dicht tot de zzp'er het deelt of een klus accepteert. Er is geen zoekfunctie over alle gebruikers.
@@ -515,10 +520,10 @@ Archief: PLANVENT-ARCHITECTUUR-ADVIES-V1, PLANVENT-CORE-V2, PLANVENT-CORE-V3, MA
 8. Het begint met kennismaken. De vaste afspraak wordt een keer getekend.
 9. De hoofdflow: eerst het project met de rollen, dan de mensen. Vastleggen komt voor het tekenen.
 10. Uitvraag voor mensen, offerteaanvraag voor leveranciers.
-11. Geen plafond. De kern kost 39,50 euro en elke module 25 euro.
+11. Geen plafond. De kern kost 39,50 euro en elke module 25 euro. Bijgesteld op 24-12: de kern kost 49,50 euro, met Planning (34).
 12. Na opzeggen blijven dossiers gratis leesbaar en te exporteren.
 13. De kern lanceert in het voorjaar van 2027.
-14. Beoordelingen blijven in Planning, zoals in flow PL-8.
+14. Beoordelingen blijven in Planning, zoals in flow PL-8. Planning hoort sinds 24-12 bij de kern (33).
 
 Punt 11 tot en met 14 sluiten open keuze 3, 11, 12 en 13 uit KORDIS-FLOWS hoofdstuk 7.
 
@@ -543,6 +548,13 @@ Punt 11 tot en met 14 sluiten open keuze 3, 11, 12 en 13 uit KORDIS-FLOWS hoofds
 31. Geen starttarief bij het inhuren.
 32. Op 1 oktober 2027 loopt het recht van een pilotbedrijf af.
 
+**Besloten op 24-12:**
+
+33. Planning hoort bij de kern, helemaal: projectdagen en shifts, team samenstellen, planbord, eigen personeel, vervanging, chat en berichten, beoordelen, crew leveren en de eigen agenda twee kanten op. We bouwen het voor de pilot, in een eigen fase na M3.
+34. De kern kost 49,50 euro per maand, zonder btw. Het jaarplan blijft twaalf maanden voor de prijs van tien.
+35. De planner doet alles vanuit het project, in een makkelijke flow zonder veel losse pagina's. De uitvraag hoort bij het project.
+36. Bij de eigen agenda twee kanten op kiest de gebruiker welke van zijn agenda's meetellen.
+
 De volledige lijst van 19-12, met 56 punten, staat in `paginas/01-open-punten.md` hoofdstuk 5.
 
 ---
@@ -553,7 +565,7 @@ De volledige lijst van 19-12, met 56 punten, staat in `paginas/01-open-punten.md
 
 Bevestigd:
 
-1. **Crew leveren hoort bij de module Planning.** Een crew-leverancier betaalt dus de kern en Planning, samen 64,50 euro. Onder 2.2 was dat 25 euro.
+1. **Crew leveren hoort bij de module Planning.** Een crew-leverancier betaalt dus de kern en Planning, samen 64,50 euro. Onder 2.2 was dat 25 euro. Bijgesteld op 24-12: Planning en crew leveren horen bij de kern, dus 49,50 euro.
 2. **Ticketing kost 25 euro, net als elke module.** Geen bedrag per kaart, want dat botst met 6.1.
 3. **De aparte navigatie voor crew-leveranciers vervalt** (3.3).
 

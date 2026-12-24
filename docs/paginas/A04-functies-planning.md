@@ -4,7 +4,7 @@
 |---|---|
 | Route | `/functies/planning` |
 | Voor wie | een bezoeker die mensen inplant: een planner bij een productiebedrijf, een podiumbouwer, een crew-leverancier |
-| Fase | V. Gebouwd op 19-12 in stap V.7, wacht op nakijken. Alle beelden zijn schetsen, de stand is Volgende stap |
+| Fase | V. Gebouwd op 19-12 in stap V.7, wacht op nakijken. Alle beelden zijn schetsen, de stand is Volgende stap. In stap P.1 wordt het de stand Hier werken we aan, en hoort Planning bij de kern |
 | Flows | SI-1, en de flows PL-1 tot en met PL-12 als inhoud |
 
 ## 1. Functie
@@ -41,14 +41,14 @@ Van de tijdlijn (A2). Daarna naar de aanmelding als pilot, of naar de nieuwsbrie
 
 - **Volgende stap.** De stand tot de bouw begint. Hij staat bovenaan en bij elke schets staat het woord Schets. Geen knop om het te proberen, geen prijs.
 - **Hier werken we aan.** Zodra de bouw van Planning begint. De pagina blijft dezelfde, de stand verandert.
-- **Beschikbaar.** Zodra Planning er is: de schetsen worden voorbeelden uit de app, de prijs komt erbij (€ 25 per maand naast de kern), en de primaire actie wordt die van de rest van de site.
+- **Beschikbaar.** Zodra Planning er is: de schetsen worden voorbeelden uit de app en de primaire actie wordt die van de rest van de site. Planning heeft geen eigen prijs: het zit in de kern (24-12).
 - **Geen gegevens.**
 
 ## 8. Wat verder belangrijk is
 
 - **Een schets is een schets.** De beelden op deze pagina zijn getekend voor de site en niet uit een werkende app. Dat staat erbij, in woord en in vorm: een andere stijl dan de voorbeelden op de pagina van Mensen en dossiers. Wie een schets voor de echte app aanziet en daarop een abonnement neemt, is misleid.
-- **Geen datum.** Niet een maand, niet een kwartaal. De bouw van Planning begint na het go-signaal uit de pilot (MASTERPLAN 7.2).
-- **Geen prijs tot het er is.** Dat Planning € 25 per maand gaat kosten, is besloten. Het staat hier pas als het te koop is.
+- **Geen datum.** Niet een maand, niet een kwartaal. Planning komt voor de pilot, in de fase MP (BOUWPLAN), maar de pagina noemt geen datum.
+- **Geen eigen prijs.** Planning hoort sinds 24-12 bij de kern. De pagina zegt dat het in de kern zit en verwijst voor de prijs naar Prijzen.
 - **De pagina kan veranderen.** Wat de pilotbedrijven vragen, bepaalt mee wat er eerst komt. De pagina belooft een richting, geen lijst met opleverpunten.
 - **Het paginadocument van de module zelf bestaat nog niet.** De functies hierboven komen uit KORDIS-FLOWS 4.2. De pagina's van Planning (groep J) worden uitgewerkt voor de bouw begint. Tot dan is deze pagina zo concreet als de flows zijn.
 - **Crew leveren hoort bij Planning.** Een crew-leverancier herkent zich in de functie Crew aanvragen. Een eigen pagina voor crew-leveranciers (A14) komt later.
@@ -57,6 +57,11 @@ Van de tijdlijn (A2). Daarna naar de aanmelding als pilot, of naar de nieuwsbrie
 
 1. **Alle tien functies staan op de pagina, elk met een schets.**
 2. **De stand heet Volgende stap tot de bouw begint**, en daarna Hier werken we aan.
+
+## 10. Besloten op 24-12
+
+1. **Planning hoort bij de kern** (MASTERPLAN besluit 33), ook crew leveren, en komt voor de pilot. De stand wordt Hier werken we aan zodra stap P.1 de site aanpast. De zin onder de titel zegt dat Planning bij de kern hoort.
+2. **Alles vanuit het project.** De pagina laat zien dat de planner de dagen, het team, de uitvraag en het bevestigen doet op het project zelf.
 
 Wat het eerste besluit vraagt: tien schetsen die in dezelfde stijl zijn getekend en duidelijk als schets zijn gemerkt. Ze worden gemaakt uit dezelfde bouwstenen als de voorbeelden van Mensen en dossiers, zodat ze weinig extra werk zijn en later zonder verbouwing echte voorbeelden worden.
 

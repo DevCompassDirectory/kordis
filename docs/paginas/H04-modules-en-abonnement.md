@@ -24,7 +24,7 @@ Laten zien wat de onderneming heeft en wat het kost, en de plek waar iets aan of
 **Voor een zzp'er:**
 
 1. **Je account is gratis**, en dat blijft zo. Met wat erin zit.
-2. **Zelf mensen inhuren.** Wat het is, voor wie het is, en wat het kost: de eerste tien dossiers gratis, daarna € 39,50 per maand. De knop Aanzetten.
+2. **Zelf mensen inhuren.** Wat het is, voor wie het is, en wat het kost: de eerste tien dossiers gratis, daarna € 49,50 per maand (sinds 24-12, met Planning in de kern). De knop Aanzetten.
 3. Staat het aan: hoeveel gratis dossiers er nog over zijn, en daarna de blokken van een bedrijf.
 
 ## 4. Wat je er kunt doen

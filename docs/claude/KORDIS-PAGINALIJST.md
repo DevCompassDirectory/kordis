@@ -1,6 +1,8 @@
 # KORDIS-PAGINALIJST
 
-**Versie:** 0.12 (concept) | **Datum:** 19-12-2026 | **Status:** ter beoordeling
+**Versie:** 0.13 (concept) | **Datum:** 24-12-2026 | **Status:** ter beoordeling
+
+*Wijzigingen t.o.v. 0.12: Planning (J) hoort bij de kern en staat nu in deel 1, ook crew leveren (J11 tot en met J15). De uitvraag wordt onderdeel van het project.*
 
 *Wijzigingen t.o.v. 0.11: de besluiten van 19-12 uit de paginadocumenten. Nieuw: het blog Backstage (A22, A23). A2 is een tijdlijn met alle modules. A13 heet Met een eigen ploeg en staat op `/eigen-ploeg`. A4 gaat mee in wat tijdens de pilot live gaat. D1 dient ook voor een pilotbedrijf. E14 en F9 hebben een tweede route. De telling komt op 145 pagina's.*
 
@@ -183,9 +185,9 @@ Het dossier van de eigen klus opent de zzp'er op E8 Dossierdetail. Een zzp'er di
 
 ---
 
-# Deel 2: de modules
+## J. Planning
 
-## J. Module Planning
+In de kern sinds 24-12 (MASTERPLAN besluit 33), en gebouwd voor de pilot in de fase MP van het BOUWPLAN. Alles wat een planner doet, hangt aan het project: J1, J2 en J3 zijn tabs van het project, en de uitvraag (E13 tot en met E15) wordt onderdeel van het project, in de tab Team (J2). De paginadocumenten van J bestaan nog niet; ze komen in de voorbereiding van MP.
 
 ### Bedrijf
 
@@ -223,6 +225,8 @@ Het dossier van de eigen klus opent de zzp'er op E8 Dossierdetail. Een zzp'er di
 | E10 Netwerk | favorieten, notities en crew-leveranciers |
 | G1 Agenda | shifts in plaats van hele periodes, eigen personeel erbij |
 | H3 Team en rollen | de rol medewerker wordt inplanbaar |
+
+# Deel 2: de modules
 
 ## K. Module Uren en facturatie
 
@@ -433,8 +437,8 @@ Het beheer wordt gebouwd in stap MB van het BOUWPLAN, direct na M0 (besloten op 
 | G. Voor iedereen | 3 | |
 | H. Instellingen | 8 | |
 | I. Systeem | 3 | |
-| **Deel 1: site en kern** | **79** | **6** |
 | J. Planning | 11 | 4 |
+| **Deel 1: site en kern** | **90** | **10** |
 | K. Uren en facturatie | 9 | 1 |
 | L. Materiaal | 7 | 1 |
 | N. Evenement | 8 | 6 |
@@ -443,7 +447,7 @@ Het beheer wordt gebouwd in stap MB van het BOUWPLAN, direct na M0 (besloten op 
 | R. Verhuur en offertes | 15 | |
 | S. Platform | 2 | |
 | T. Beheer | 5 | |
-| **Deel 2: modules en platform** | **68** | **14** |
+| **Deel 2: modules en platform** | **57** | **10** |
 | **Alles samen** | **147** | **20** |
 
 De pagina van een opdrachtgever blijft onderdeel van F9 en telt niet apart, net als het bewerken van een concept bij E14.

@@ -161,7 +161,7 @@ create type chain_kind as enum ('direct', 'subcontract');
 
 **Ook geen enum:** de modules. Die staan in een lookup-tabel (3.4), omdat een nieuwe module dan geen migratie op een enumtype vraagt. Hetzelfde geldt voor kleine keuzelijsten die alleen in een tabel voorkomen, zoals de eenheid van een prijs. Die zijn `text` met een check.
 
-**Een enum zonder tabel:** `crew_request_state`. Crew-aanvragen komen met de module Planning (hoofdstuk 14). De enum blijft als voorbereiding staan.
+**Een enum zonder tabel:** `crew_request_state`. Crew-aanvragen komen met Planning, in de fase MP (hoofdstuk 14). De enum blijft als voorbereiding staan.
 
 **Een boeking die vervalt heeft geen eigen status per kant.** Trekt de zzp'er zich terug of annuleert het bedrijf, dan is de boeking `cancelled`. Wie het deed en waarom staat in `cancelled_by_side` en `cancel_reason` (5.2).
 
@@ -223,7 +223,7 @@ create table organizations (
   country_code    char(2) not null default 'NL',     -- het land van vestiging
   can_host_projects boolean not null default false,  -- huurt in: een bedrijf vanaf de start,
                                                      -- een zzp'er na Zelf mensen inhuren
-  can_supply_crew   boolean not null default false,  -- voorbereiding op de module Planning
+  can_supply_crew   boolean not null default false,  -- voorbereiding op Planning (fase MP)
   free_dossiers_used smallint not null default 0,    -- eenmalige teller voor een zzp'er die inhuurt, max 10
   created_at      timestamptz not null default now(),
   updated_at      timestamptz not null default now(),
@@ -458,7 +458,7 @@ De acht rijen in `modules`: `core`, `planning`, `hours`, `equipment`, `event`, `
 
 - **`is_public` bewaakt wat naar buiten gaat.** De site vertelt alleen over wat er is of waar we aan bouwen. Een module wordt pas zichtbaar als de bouw begint, en pas bruikbaar (`is_available`) als hij af is. Wie niet is ingelogd, leest alleen de openbare rijen (10.7).
 - **`org_entitlements` is de enige waarheid over wat een onderneming mag.** De webhook van Stripe schrijft hierin, de applicatie leest alleen hier. Een pilot werkt precies hetzelfde als een betaald abonnement.
-- **Zelf mensen inhuren is geen module.** Het is de vlag `can_host_projects` op de onderneming van een zzp'er. Crew leveren hoort bij de module Planning.
+- **Zelf mensen inhuren is geen module.** Het is de vlag `can_host_projects` op de onderneming van een zzp'er. Crew leveren hoort bij Planning, sinds 24-12 in de kern (fase MP).
 - **`subscriptions.status` is `text` en geen enum.** Stripe voegt statussen toe wanneer het uitkomt.
 - **Betalen wordt pas aan het einde van de pilot gebouwd.** De tabellen staan er vanaf M0, de webhook komt later (hoofdstuk 13).
 
@@ -914,7 +914,7 @@ De zzp'er legt in zijn paspoort zijn eigen prijs en voorwaarden vast, om aan opd
 
 Principe 13 uit het masterplan: **het project is de container, de boeking is het atoom.** In de UI heet alles project, zo praat de sector. In de data hangt alles wat beoordeeld wordt aan de boeking: een persoon, een periode, een set afspraken, een werkland, en een of meer rollen.
 
-Het projectrecord blijft daarom bewust dun. Projectdagen, shifts, budget en statusflow horen bij de planningsmodule en worden daar later aan hetzelfde record toegevoegd, zonder migratie.
+Het projectrecord blijft daarom bewust dun. Projectdagen, shifts, budget en statusflow horen bij Planning (in de kern sinds 24-12, fase MP) en worden later aan hetzelfde record toegevoegd, zonder het record om te bouwen.
 
 Losse inhuur is geen apart pad: "persoon inhuren" maakt achter de schermen een project met een standaardnaam. De gebruiker ervaart één handeling.
 
@@ -1128,7 +1128,7 @@ Dit is geen randgeval maar een kernroute: principe 11 noemt "rechtstreeks contra
 
 ### 5.5 Wat hier bewust niet staat
 
-`project_days`, `project_shifts`, koppelingen van beschikbaarheid aan shifts, budgetvelden en tegenvoorstellen op dagen en tijden. Dat is de module Planning. Principe 9: code van een volgende module schrijven we pas na het go-signaal van de huidige. Het projectrecord is zo ontworpen dat die tabellen er later naast komen te staan.
+`project_days`, `project_shifts`, koppelingen van beschikbaarheid aan shifts, budgetvelden en tegenvoorstellen op dagen en tijden. Dat is Planning. Die hoort sinds 24-12 bij de kern en komt voor de pilot, in de fase MP van het BOUWPLAN (MASTERPLAN besluit 33). De tabellen worden uitgewerkt in de voorbereiding van MP, met geteste SQL in `docs/sql`. Het projectrecord is zo ontworpen dat ze er naast komen te staan.
 
 Een tegenvoorstel op de prijs of de voorwaarden hoort wel bij de kern en staat in 5.9.
 
@@ -1332,7 +1332,7 @@ create table connection_group_members (
 - **Een klus accepteren maakt ook een relatie**, met `origin = 'booking'`. Zo heeft elke zzp'er waar een bedrijf mee werkt een rij, en hebben het delen van het paspoort en de vaste afspraak altijd een plek.
 - **Het paspoort blijft dicht tot de zzp'er het deelt of een klus accepteert.** `shares_passport` is zijn keuze per bedrijf, staat standaard uit, en alleen hij kan hem zetten. Dit vervangt de ene schakelaar voor alle eerdere opdrachtgevers uit 1.5.
 - **Een relatie beeindigen kan van beide kanten.** Het paspoort gaat dan dicht. Wat er aan klussen, dossiers en getekende afspraken ligt, blijft staan.
-- **De werkende kant is in de kern altijd een zzp'er**: een eenmanszaak met de persoon die het werk doet. Een bedrijf dat crew levert komt met de module Planning.
+- **De werkende kant is in de kern altijd een zzp'er**: een eenmanszaak met de persoon die het werk doet. Een bedrijf dat crew levert komt met Planning, in de fase MP.
 - **Er is nog steeds geen zoekfunctie.** Je nodigt uit op e-mailadres en ziet een naam pas wanneer de ander reageert.
 
 De twee handelingen van de gebruiker zelf zijn databasefuncties, omdat ze geen e-mail en geen token nodig hebben:
@@ -2943,7 +2943,7 @@ create index on booking_messages (booking_id, created_at);
 - **Berichten komen nooit in een dossier.** Ze staan niet in de snapshot, niet in de export en niet in de audit. Een bericht waarin een opdrachtgever zegt wat iemand om negen uur moet doen, is het tegendeel van wat het dossier moet laten zien.
 - **Een bericht is niet te wijzigen of te verwijderen.** Er is alleen een policy voor lezen en toevoegen.
 - **Alleen bij een verstuurde of geaccepteerde boeking.** Bij een concept is er nog niemand om mee te praten.
-- **Geen vrije berichten tussen willekeurige gebruikers.** De chat van een heel team komt met de module Planning.
+- **Geen vrije berichten tussen willekeurige gebruikers.** De chat van een heel team komt met Planning, in de fase MP.
 
 ### 9.3 Meldingen
 
@@ -4469,7 +4469,7 @@ Elf functies werken met een token en zonder sessie: `accept-org-invite`, `get-in
 
 ### 12.3 Realtime, kanaalconventie
 
-Realtime gaat pas aan in **M3**, en in de kern op precies twee plekken. De derde, de aanvragen van een bedrijf dat crew levert, komt met de module Planning. Overal elders geeft React Query met invalidatie bij vensterfocus hetzelfde gevoel voor nul verbindingen; een dossier invullen is een solo-handeling en daar is realtime pure overhead.
+Realtime gaat pas aan in **M3**, en in de kern op precies twee plekken. De derde, de aanvragen van een bedrijf dat crew levert, komt met Planning, in de fase MP. Overal elders geeft React Query met invalidatie bij vensterfocus hetzelfde gevoel voor nul verbindingen; een dossier invullen is een solo-handeling en daar is realtime pure overhead.
 
 | Kanaal | Waarvoor | Wie stuurt |
 |---|---|---|
@@ -4553,7 +4553,7 @@ Wat de kern daarvoor wel al doet:
 | `sectors` | een andere sector is een nieuwe set inhoud |
 | `profiles.locale` en taalobjecten | Engels en Duits |
 
-**Crew-aanvragen en de navigatie van een crew-leverancier.** Er is geen tabel `crew_requests`. Crew leveren hoort bij de module Planning.
+**Crew-aanvragen en de navigatie van een crew-leverancier.** Er is geen tabel `crew_requests`. Crew leveren hoort bij Planning, in de fase MP.
 
 **Een zoekfunctie over alle profielen of organisaties.** Je vindt alleen wie in je netwerk zit. Ieder ander nodig je uit op e-mailadres, en je ziet zijn naam pas wanneer hij reageert (hoofdstuk 10).
 

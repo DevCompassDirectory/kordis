@@ -78,6 +78,7 @@ Zonder koppeling staat een KvK-nummer op Nog niet gecontroleerd. Verder werkt al
 5. **De Kamerbrief over de verzuimboetes.** Bericht 4 gaat pas live als die is gelezen. Geef de link of de pdf.
 6. **De regeling met het bedrag van € 39** voor het rechtsvermoeden, in de Staatscourant (zoek.officielebekendmakingen.nl). Geef de link, dan lees ik hem en verbeter ik het artikel.
 7. **De landenregels nakijken** (2.13), in `supabase/migrations/0053_country_rules_v1.sql`: zeg per regel bevestigd of bewust zo gelaten. gov.uk noemt de ETA voor het VK als vereiste; zeg of hij een regel wordt. De SVB noemt bij de A1 minstens twee maanden werk als zelfstandige in Nederland.
+8. **Planning in de kern (24-12).** Besloten: heel Planning hoort bij de kern en komt voor de pilot, en de kern kost € 49,50. Wat jij nog doet: de paginadocumenten van Planning nakijken als ze er zijn (BOUWPLAN P.2), en daarna zeggen of de pilot in april blijft. De nieuwe voorwaarden en pilotafspraak lees je in P.1.
 
 ## 8. Juridisch
 

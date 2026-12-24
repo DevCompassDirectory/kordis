@@ -1,6 +1,8 @@
 # KORDIS-BOUWPLAN
 
-**Versie:** 2.1 | **Datum:** 19-12-2026 | **Status:** werkdocument voor de bouw
+**Versie:** 2.2 | **Datum:** 24-12-2026 | **Status:** werkdocument voor de bouw
+
+*Wijzigingen t.o.v. 2.1: Planning hoort bij de kern (MASTERPLAN besluit 33 tot en met 36). Een nieuwe fase MP tussen M3 en M4, met eerst de site en de prijs van 49,50 euro en de voorbereiding van Planning, en daarna de bouwstappen.*
 
 *Wijzigingen t.o.v. 2.0: de uren en de kalender zijn eruit. Het plan zegt in welke volgorde we bouwen en wanneer een stap af is, niet hoe lang hij duurt. De site staat weer in zijn geheel vooraan, zoals besloten op 13-12. Nieuw is hoofdstuk 2: de keuzes die vooraf vast moeten staan omdat ze later de code breken.*
 
@@ -273,6 +275,27 @@ Klaar wanneer: een klus staat in beide agenda's en in een agenda van buiten.
 | 3.3 | Meldingen, voorkeuren en de dagelijkse herinneringen | G3, H5, `send-reminders` | hooguit een herinnering per dag per onderwerp |
 | 3.4 | Agenda koppelen | H6, `ical-feed` | een ingetrokken link geeft niets meer |
 | 3.5 | Signalen: de stand van een handtekening en de teller | `useSignal` | een signaal bevat geen inhoud |
+
+### MP. Planning in de kern
+
+Besloten op 24-12 (MASTERPLAN besluit 33 tot en met 36). Heel Planning hoort bij de kern, ook crew leveren, de chat en beoordelen, en komt voor de pilot. De kern kost dan 49,50 euro.
+
+De regel voor elke stap: de planner doet alles vanuit het project, in een makkelijke flow. Dagen, team, de uitvraag en bevestigen zijn onderdelen van het project, geen losse pagina's waar hij heen en terug moet. Wat al bestaat (rollen, netwerk, afspraken, uitvraag, dossiers) blijft hetzelfde en krijgt er dagen en shifts bij.
+
+Klaar wanneer: een planner plant een project van de dagen tot een bevestigde planning zonder het project te verlaten, en iedereen ziet zijn shifts in zijn agenda.
+
+Eerst de site en de voorbereiding, zoals voor de rest van de kern. De bouwstappen schrijven we in P.6, als de paginadocumenten er zijn.
+
+| Stap | Wat | Pagina's en documenten | Test |
+|---|---|---|---|
+| P.1 | De site en de prijs: Planning in de kern, 49,50 euro | A02, A04, A08, A13, H04, TEKSTEN-SITE en TEKSTEN-APP-M0 (`auth.choose.company.price`, `settings.modules.*`), `site/modules.ts`, `site/pricing.ts`, een migratie voor `modules`, en een nieuwe versie van de voorwaarden en de pilotafspraak (JURIDISCH 187 en 348) | de prijs op Prijzen is die uit `modules`, het jaar is twaalf maanden voor de prijs van tien, Planning staat niet meer als losse module |
+| P.2 | De paginadocumenten van Planning | J1 tot en met J15, en wat Planning verandert aan D2, D4, E3, E4, E10, E12, E13 tot en met E15, F1, F4, F5, G1, H3, H4 en H6 | elke flow PL-1 tot en met PL-12 heeft zijn pagina's, en PL-1 loopt zonder het project te verlaten. Pascal heeft ze nagekeken |
+| P.3 | De teksten van Planning | een TEKSTEN-document voor Planning | Pascal heeft ze nagekeken |
+| P.4 | De tabellen en functies | DATABASE, met geteste SQL in `docs/sql` | de databasetest en de tegenproef |
+| P.5 | De bouwstenen | COMPONENTS | |
+| P.6 | De bouwstappen van Planning | dit BOUWPLAN | |
+
+De privacyverklaring krijgt er een versie bij voor wat Planning nieuw verwerkt: het lezen van de eigen agenda's (alleen of een dag bezet is) en de chat. Dat gaat mee met de stap die het bouwt.
 
 ### M4. Naar de pilot
 

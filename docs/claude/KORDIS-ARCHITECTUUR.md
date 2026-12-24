@@ -1532,3 +1532,18 @@ Pascal gaf op 23-12 akkoord op de negen voorstellen voor 2.10.
 | De drie stappen | op 24-12 nagelezen op de hulppagina's van Google, Apple en Microsoft. Google voegt een adres alleen op een computer toe; Outlook werkt meestal elke drie tot zes uur bij. De stappen staan dicht, per agenda open te klikken |
 | Waar de link staat | H6 in het menu van Instellingen, voor iedereen. Op de agenda (G1) onderaan de link Zet je klussen in je eigen agenda. Op H6 leest wie projecten beheert dat een project een eigen adres heeft |
 | Databasetests | N283 tot en met N292: maken en de stand; de inhoud met precies de velden; een nieuw adres zet het oude dicht; uitzetten; een project alleen voor wie de klussen beheert; een lid dat niet meer actief is krijgt niets; een token voor iets anders telt als poging; een account dat wordt verwijderd; de browser en anon kunnen niet maken, niet lezen en niet uitzetten. Een oude test (N47) koos willekeurig een klus en kon zo de klus van N280 verschuiven; hij slaat die klus nu over |
+
+### 3.86 Planning in de kern (24-12)
+
+Besloten door Pascal op 24-12 (MASTERPLAN besluit 33 tot en met 36).
+
+| Onderwerp | Besluit |
+|---|---|
+| Wat | heel Planning hoort bij de kern: projectdagen en shifts, team samenstellen, planbord, eigen personeel, vervanging, chat en berichten, beoordelen, crew leveren en de eigen agenda twee kanten op. Er blijven zes modules |
+| Wanneer | voor de pilot, in een eigen fase MP in het BOUWPLAN, na M3 en voor M4. Of de pilot in april blijft, zeggen we als de paginadocumenten er zijn |
+| De prijs | de kern kost € 49,50 per maand, zonder btw, en het jaar twaalf maanden voor de prijs van tien. De site, de teksten, de rij in `modules` en de juridische teksten volgen in stap P.1. Tot dan staat overal nog € 39,50; de pilot is gratis, dus niemand betaalt de oude prijs |
+| De flow van de planner | alles vanuit het project. Dagen, team, de uitvraag en bevestigen zijn tabs of stappen op het project, geen losse pagina's. De uitvraag (E13 tot en met E15) wordt onderdeel van het project en vraagt per dag of shift |
+| Wat blijft | rollen, het netwerk, afspraken, de uitvraag, dossiers en de agenda een kant op blijven zoals ze zijn en krijgen er dagen en shifts bij. Een klus zonder dagen en shifts blijft werken |
+| De eigen agenda twee kanten op | de gebruiker kiest welke van zijn agenda's meetellen (H6 8, PL-11). De manier (een adres van de eigen agenda, of een koppeling met Google en Microsoft) kiezen we in P.2 |
+| Principe 9 | geldt niet voor Planning. Voor de zes modules blijft het go-signaal |
+| Stap 3.4 | blijft een kant op en gaat zo door. Twee kanten op komt in MP |

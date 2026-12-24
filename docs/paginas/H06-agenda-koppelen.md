@@ -44,6 +44,7 @@ De klussen uit Kordis in de eigen agenda zetten: die van Google, Apple of Outloo
 - **Zo weinig mogelijk in de agenda.** Geen prijs, geen afspraken, geen namen van anderen, geen stand van een dossier. Een agenda wordt gedeeld met een partner of staat open op een scherm.
 - **Het bijwerken bepaalt de eigen agenda.** Google haalt soms maar een paar keer per dag op. De pagina zegt dat, zodat niemand denkt dat Kordis traag is.
 - **Twee kanten op**, waarbij de eigen afspraken tellen als niet beschikbaar, komt met Planning. Dat vraagt toegang tot de agenda van de gebruiker en is een extra dienst in de privacyverklaring.
+- **Bij twee kanten op kiest de gebruiker welke agenda's meetellen** (besluit van Pascal, 24-12). Iemand heeft vaak meer agenda's: prive, zijn werk, het werk van zijn partner, een gedeelde agenda met zijn partner. Hij vinkt aan welke een dag bezet maken. Een agenda die niet is aangevinkt, leest Kordis niet.
 
 ## Klaar wanneer
 
