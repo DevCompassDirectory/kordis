@@ -1,6 +1,7 @@
 // Shift toevoegen and changing a shift (J1 4): a free name, a begin and an end, also past midnight, and per role
 // of the project a number. A role that is not there yet is made here with only a name. Changing the times of a
-// shift with people on it asks first how it goes on (ChangeTimesDialog).
+// shift with people on it asks first how it goes on (ChangeTimesDialog). A new shift can start from one that is
+// on the project already: one click takes its name, its times and who is needed (ARCHITECTUUR 3.96).
 import { useState } from "react";
 import type { TextKey } from "~/core/i18n/resources";
 import { useText } from "~/core/i18n/useText";
@@ -19,6 +20,19 @@ export interface ShiftFormProps {
   onCreateRole: (name: string) => Promise<{ id: string }>;
   /** Saves; returns a text key to show in the form when it did not work. */
   onSave: (values: ShiftValues, timesChanged: boolean) => Promise<TextKey | null>;
+  /** Shifts already on the project, one of each kind, to start a new one from. */
+  earlier?: PlanningShift[];
+}
+
+/** One of each kind of shift on the project: the same name, times and needs count once. */
+export function shiftKinds(shifts: PlanningShift[]): PlanningShift[] {
+  const seen = new Map<string, PlanningShift>();
+  for (const shift of shifts) {
+    const v = startValues(shift);
+    const key = JSON.stringify([v.name.trim().toLowerCase(), v.startsAt, v.endsAt, [...v.needs].sort((a, b) => a.roleId.localeCompare(b.roleId))]);
+    if (!seen.has(key)) seen.set(key, shift);
+  }
+  return [...seen.values()];
 }
 
 const startValues = (shift: PlanningShift | null): ShiftValues => ({
@@ -28,7 +42,7 @@ const startValues = (shift: PlanningShift | null): ShiftValues => ({
   needs: shift?.needs.map((n) => ({ roleId: n.roleId, count: n.count })) ?? [],
 });
 
-export function ShiftForm({ open, onClose, title, shift, roles, onCreateRole, onSave }: ShiftFormProps) {
+export function ShiftForm({ open, onClose, title, shift, roles, onCreateRole, onSave, earlier = [] }: ShiftFormProps) {
   const text = useText();
   const [values, setValues] = useState<ShiftValues>(() => startValues(shift));
   const [errors, setErrors] = useState<Partial<Record<"name" | "endsAt", TextKey>>>({});
@@ -76,6 +90,22 @@ export function ShiftForm({ open, onClose, title, shift, roles, onCreateRole, on
       }
     >
       <div className="flex flex-col gap-5" data-shift-form="">
+        {shift === null && earlier.length > 0 && (
+          <div data-shift-earlier="" className="flex flex-col gap-2">
+            <span className="text-[13px] leading-5 font-medium text-text-primary">{text("days.shift.earlier")}</span>
+            <div className="flex flex-wrap gap-2">
+              {earlier.map((e) => {
+                const v = startValues(e);
+                return (
+                  <Button key={e.id} size="sm" onClick={() => setValues(v)}>
+                    {text(endsNextDay(v.startsAt, v.endsAt) ? "shift.line.nextDay" : "shift.line", { name: v.name, start: v.startsAt, end: v.endsAt })}
+                  </Button>
+                );
+              })}
+            </div>
+            <p className="m-0 text-[12px] leading-4 text-text-muted">{text("days.shift.earlier.hint")}</p>
+          </div>
+        )}
         <Field label={text("days.shift.name")} hint={text("days.shift.name.hint")} error={errors.name && text(errors.name)}>
           <TextInput name="shift-name" value={values.name} onChange={(name) => set({ name })} />
         </Field>

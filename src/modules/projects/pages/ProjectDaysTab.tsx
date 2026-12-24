@@ -16,7 +16,7 @@ import { DayCard } from "~/modules/projects/components/days/DayCard";
 import { PickDaysDialog } from "~/modules/projects/components/days/PickDaysDialog";
 import { ChangeTimesDialog } from "~/modules/projects/components/days/ChangeTimesDialog";
 import { RemoveShiftDialog } from "~/modules/projects/components/days/RemoveShiftDialog";
-import { ShiftForm } from "~/modules/projects/components/days/ShiftForm";
+import { ShiftForm, shiftKinds } from "~/modules/projects/components/days/ShiftForm";
 import { useProjectOutlet } from "~/modules/projects/pages/ProjectPage";
 import { copyShifts, periodDays, planningTotals, type PlanningShift, removeShift, saveShift } from "~/modules/projects/planning";
 import { createRole } from "~/modules/projects/roles";
@@ -168,6 +168,7 @@ export default function ProjectDaysTab() {
           shift={editing.shift}
           roles={roleList}
           onCreateRole={createNamedRole}
+          earlier={shiftKinds(planning.data?.shifts ?? [])}
           onSave={async (values, timesChanged) => {
             if (timesChanged && editing.shift && editing.shift.people.length > 0) {
               setPending({ values, editing });

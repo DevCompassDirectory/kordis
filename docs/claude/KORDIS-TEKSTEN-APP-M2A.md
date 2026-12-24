@@ -286,6 +286,12 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | `role.part2.done` | De elf vragen zijn beantwoord. |
 | `role.part2.review` | Antwoorden bekijken |
 | `role.part2.close` | Antwoorden sluiten |
+| `role.part2.confirmAll` | Alles klopt voor dit project |
+| `role.part2.confirmAll.hint` | Je bevestigt de antwoorden in een keer. Klopt er een niet, kies dan Wijzigen bij die vraag. |
+| `role.part2.confirmAll.done` | De antwoorden gelden nu voor dit project. |
+| `role.part2.overview` | Naar het overzicht |
+| `role.part2.unanswered` | Nog niet beantwoord |
+| `role.part2.proposedShort` | Voorstel |
 | `role.locked.title` | Er zijn mensen uitgenodigd |
 | `role.locked.body` | De naam, de periode en de eisen staan in hun uitnodiging en zijn niet meer te wijzigen. Een eis toevoegen kan wel. |
 | `role.addRequirement` | Eis toevoegen |

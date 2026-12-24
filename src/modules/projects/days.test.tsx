@@ -130,6 +130,24 @@ describe("J1 Dagen", () => {
     });
   });
 
+  it("a new shift starts from one on the project with one click: name, times and who is needed", async () => {
+    const calls = functions(() => ({ ok: true, data: { shiftId: "s9", mailed: 0 } }));
+    const { user } = open(plan([shift("s1", "2099-06-10", "Opbouw"), shift("s2", "2099-06-11", "Opbouw")]));
+    const day = await screen.findByRole("region", { name: /12-06-2099/ });
+    await user.click(within(day).getByRole("button", { name: "Shift toevoegen" }));
+    const form = await screen.findByRole("dialog");
+    // The same shift twice on the project is offered once.
+    const earlier = form.querySelector("[data-shift-earlier]") as HTMLElement;
+    expect(within(earlier).getAllByRole("button")).toHaveLength(1);
+    await user.click(within(earlier).getByRole("button", { name: "Opbouw, 08:00 tot 17:00" }));
+    expect((within(form).getByLabelText(/Naam van de shift/) as HTMLInputElement).value).toBe("Opbouw");
+    await user.click(within(form).getByRole("button", { name: "Opslaan" }));
+    await waitFor(() => expect(calls.find((c) => c.name === "save-shift")).toBeTruthy());
+    expect(calls.find((c) => c.name === "save-shift")!.body).toEqual({
+      projectId: "p1", shiftId: null, day: "2099-06-12", name: "Opbouw", startsAt: "08:00", endsAt: "17:00", needs: [{ roleId: "r1", count: 4 }],
+    });
+  });
+
   it("refuses an end equal to the begin, in the form", async () => {
     const calls = functions(() => ({ ok: true, data: {} }));
     const { user } = open(plan([]));

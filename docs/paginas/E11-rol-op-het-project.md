@@ -49,7 +49,9 @@ De vragen 1 tot en met 11, een per scherm, met de naam van het gezichtspunt erbo
 
 Boven de vragen een regel: deze antwoorden gaan over hoe het werk in deze rol op dit project loopt. Je bevestigt ze later per persoon.
 
-Zijn de elf beantwoord, dan klappen de vragen dicht. Er staat dan dat ze beantwoord zijn, met Antwoorden bekijken om ze weer te openen.
+Komen de antwoorden van een eerdere rol, dan staan de elf vragen eerst als overzicht: per vraag het antwoord, en bij een voorstel het label Voorstel. Alles klopt voor dit project bevestigt alle voorstellen in een keer. Klopt er een niet, dan opent Wijzigen die ene vraag. Een nieuwe rol zonder voorstellen begint bij de eerste open vraag, een per scherm, met Naar het overzicht.
+
+Zijn de elf beantwoord, dan klappen de vragen dicht. Er staat dan dat ze beantwoord zijn, met Antwoorden bekijken om het overzicht te openen.
 
 ## 4. Wat je er kunt doen
 
@@ -62,7 +64,7 @@ Zijn de elf beantwoord, dan klappen de vragen dicht. Er staat dan dat ze beantwo
 
 ## 5. Standen
 
-- **Nieuw, uit een voorbeeldrol of een eerdere rol.** Naam en eisen zijn ingevuld. Bij een eerdere rol staan de antwoorden er als voorstel: hij loopt ze na en bevestigt ze voor dit project.
+- **Nieuw, uit een voorbeeldrol of een eerdere rol.** Naam en eisen zijn ingevuld. Bij een eerdere rol staan de antwoorden er als voorstel: hij ziet ze in een overzicht en bevestigt ze in een keer voor dit project, of wijzigt er een.
 - **Vragen open.** Uitnodigen kan. Afronden per persoon niet.
 - **Er zijn al mensen uitgenodigd.** De naam, de periode en de bestaande eisen zijn niet meer te wijzigen: de uitnodiging noemde ze. In het venster van Wijzigen staat dan alleen het aantal; op de kaart staat Eis toevoegen. Een vereist certificaat toevoegen kan wel. Iedereen in de rol krijgt dan een melding, en het telt als ontbrekend tot ze het hebben. Verwijderen of wijzigen van een eis kan niet: dat is een nieuwe rol.
 - **Er zijn al dossiers afgerond.** De antwoorden wijzigen kan. Het geldt alleen voor wie nog niet is afgerond. De pagina zegt hoeveel dossiers de oude antwoorden houden.

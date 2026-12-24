@@ -63,5 +63,7 @@
   "outside.title": "Deze dag valt buiten het project",
   "outside.body": "Het project loopt van {from} tot en met {to}. Wil je de periode groter maken?",
   "outside.confirm": "Periode aanpassen",
-  "confirmedChange": "De planning is al bevestigd. Wat je nu verandert, staat in Team als gewijzigd sinds het bevestigen."
+  "confirmedChange": "De planning is al bevestigd. Wat je nu verandert, staat in Team als gewijzigd sinds het bevestigen.",
+  "shift.earlier": "Eerder op dit project",
+  "shift.earlier.hint": "Kies er een om de naam, de tijden en wie je nodig hebt over te nemen. Daarna kun je nog alles aanpassen."
 }

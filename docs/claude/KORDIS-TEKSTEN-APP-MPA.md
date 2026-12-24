@@ -165,6 +165,8 @@ Voor de zzp'er (D2, F4), de medewerker en het crewlid (G1). De woorden volgen F4
 | `days.shift.add` | Shift toevoegen |
 | `days.shift.name` | Naam van de shift |
 | `days.shift.name.hint` | Bijvoorbeeld opbouw, show of afbouw. |
+| `days.shift.earlier` | Eerder op dit project |
+| `days.shift.earlier.hint` | Kies er een om de naam, de tijden en wie je nodig hebt over te nemen. Daarna kun je nog alles aanpassen. |
 | `days.shift.start` | Begin |
 | `days.shift.end` | Eind |
 | `days.shift.end.nextDay` | Eindigt de volgende dag. De shift hoort bij de dag waarop hij begint. |

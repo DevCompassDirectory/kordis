@@ -1733,3 +1733,17 @@ Pascal gaf akkoord op twee woorden die anders zijn dan de paginadocumenten van P
 | De elf vragen | klappen dicht als ze alle elf beantwoord zijn, ook meteen na het laatste antwoord. Antwoorden bekijken opent ze weer |
 | De rij in de tab Rollen | drie regels: de naam met de stand van de vragen als label, dan periode, land en hoeveel ingehuurd, dan de eisen. Zonder eisen blijft die regel weg. Meer heeft ook Persoon inhuren voor deze rol |
 | Weg | de teksten `role.locked.field`, `roles.add.own`, `roles.add.own.body` en `roles.add.example`: ze worden nergens meer gebruikt |
+
+### 3.96 Een shift overnemen (24-12)
+
+| Onderwerp | Keuze |
+|---|---|
+| Eerder op dit project | bij Shift toevoegen staan de shifts die al op het project staan als knoppen, met hun naam en tijden (`shift.line`). Een klik vult de naam, het begin, het eind en wie je nodig hebt; daarna kan alles nog anders. Dezelfde naam met dezelfde tijden en dezelfde rollen staat er een keer (`shiftKinds`). Alleen bij een nieuwe shift, niet bij wijzigen. Geen migratie: het komt uit `project_planning` |
+
+### 3.97 De vragen van een overgenomen rol (24-12)
+
+| Onderwerp | Keuze |
+|---|---|
+| Overzicht | de vragen van een rol hebben drie standen: overzicht, een vraag per scherm, en dichtgeklapt. Zijn er voorstellen van een eerdere rol, dan opent de rol met het overzicht: elke vraag met zijn antwoord en Wijzigen, een voorstel met het label Voorstel |
+| Alles klopt voor dit project | bevestigt alle voorstellen in een keer, met `answer_role_question` per voorstel achter elkaar. Er komt geen nieuwe functie in de database: het is hetzelfde als elk voorstel apart bevestigen. Gaat er een mis, dan blijft wat gelukt is staan en kan opnieuw proberen de rest doen |
+| Nieuwe rol | zonder voorstellen begint de rol bij de eerste open vraag, een per scherm, met Naar het overzicht |

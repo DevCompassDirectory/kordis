@@ -45,5 +45,11 @@
   "take.other": "Een andere rol kiezen",
   "summary.headcount_one": "{count} persoon",
   "summary.headcount_other": "{count} mensen",
-  "edit.title": "De rol wijzigen"
+  "edit.title": "De rol wijzigen",
+  "part2.confirmAll": "Alles klopt voor dit project",
+  "part2.confirmAll.hint": "Je bevestigt de antwoorden in een keer. Klopt er een niet, kies dan Wijzigen bij die vraag.",
+  "part2.confirmAll.done": "De antwoorden gelden nu voor dit project.",
+  "part2.overview": "Naar het overzicht",
+  "part2.unanswered": "Nog niet beantwoord",
+  "part2.proposedShort": "Voorstel"
 }

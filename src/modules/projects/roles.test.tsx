@@ -259,7 +259,7 @@ describe("E11 De rol", () => {
     const page = open("/projecten/p1/rollen/r1", { rpc: { project_role_detail: [detail({ has_invites: true, invited: 2 })] } });
     expect(await screen.findByText("Er zijn mensen uitgenodigd")).toBeTruthy();
     // Wijzigen asks only the number now.
-    await page.user.click(screen.getByRole("button", { name: "Wijzigen" }));
+    await page.user.click(within(document.querySelector("[data-role-summary]") as HTMLElement).getByRole("button", { name: "Wijzigen" }));
     const edit = screen.getByRole("dialog");
     expect(within(edit).getByLabelText("Aantal mensen")).toBeTruthy();
     expect(within(edit).queryByLabelText("Naam")).toBeNull();
@@ -276,7 +276,8 @@ describe("E11 De rol", () => {
 
   it("after inviting the number can change; saving leaves the requirements as they are", async () => {
     const page = open("/projecten/p1/rollen/r1", { rpc: { project_role_detail: [detail({ has_invites: true })] } });
-    await page.user.click(await screen.findByRole("button", { name: "Wijzigen" }));
+    await screen.findByText("Er zijn mensen uitgenodigd");
+    await page.user.click(within(document.querySelector("[data-role-summary]") as HTMLElement).getByRole("button", { name: "Wijzigen" }));
     const number = within(screen.getByRole("dialog")).getByLabelText("Aantal mensen");
     await page.user.clear(number);
     await page.user.type(number, "6");
@@ -296,30 +297,47 @@ describe("E11 De rol", () => {
     expect(screen.getByRole("link", { name: "Persoon inhuren voor deze rol" }).getAttribute("href")).toBe("/projecten/p1/inhuren?rol=r1");
   });
 
-  it("one question per screen, without a direction; an answer is kept at once and a proposal is confirmed", async () => {
+  it("answers from an earlier role: an overview, Alles klopt confirms them all, Wijzigen opens one question", async () => {
     const page = open("/projecten/p1/rollen/r1");
-    expect(await screen.findByText("Vraag 1 van 2")).toBeTruthy();
+    const overview = await waitFor(() => {
+      const found = document.querySelector("[data-questions-overview]");
+      if (!found) throw new Error("no overview yet");
+      return found as HTMLElement;
+    });
+    expect(within(overview).getAllByRole("listitem")).toHaveLength(2);
+    expect(within(overview).getByText("Nog niet beantwoord")).toBeTruthy();
+    expect(within(overview).getByText("Voorstel")).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/direction|zelfstandig|loondienst/i);
-    await page.user.click(screen.getByLabelText("Situatie C1"));
-    await waitFor(() =>
-      expect(page.calls.find((c) => c.name === "answer_role_question")?.args).toMatchObject({ p_question: "q1", p_value: "c" }),
-    );
-    await page.user.click(screen.getByRole("button", { name: "Volgende vraag" }));
-    expect(screen.getByText("Vraag 2 van 2")).toBeTruthy();
-    expect(screen.getByText(/Deze vraag gaat over de afspraak/)).toBeTruthy();
-    expect(screen.getByText("Voorstel van een eerdere rol")).toBeTruthy();
-    await page.user.click(screen.getByRole("button", { name: "Dit klopt voor dit project" }));
+    await page.user.click(screen.getByRole("button", { name: "Alles klopt voor dit project" }));
     await waitFor(() =>
       expect(page.calls.filter((c) => c.name === "answer_role_question").at(-1)?.args).toMatchObject({ p_question: "q2", p_value: "b" }),
     );
-    expect(screen.queryByText("Voorstel van een eerdere rol")).toBeNull();
-    // The last answer folds the questions away; the button opens them again.
+    expect(page.calls.filter((c) => c.name === "answer_role_question")).toHaveLength(1);
+    expect(within(overview).queryByText("Voorstel")).toBeNull();
+    // Question 1 is still open: Wijzigen shows it on its own screen.
+    await page.user.click(within(overview).getAllByRole("button", { name: "Wijzigen" })[0]!);
+    expect(screen.getByText("Vraag 1 van 2")).toBeTruthy();
+    await page.user.click(screen.getByLabelText("Situatie C1"));
+    await waitFor(() =>
+      expect(page.calls.filter((c) => c.name === "answer_role_question").at(-1)?.args).toMatchObject({ p_question: "q1", p_value: "c" }),
+    );
+    // The last answer folds the questions away; the button opens the overview again.
     expect(await screen.findByText("De elf vragen zijn beantwoord.")).toBeTruthy();
-    expect(screen.queryByText("Vraag 2 van 2")).toBeNull();
+    expect(screen.queryByText("Vraag 1 van 2")).toBeNull();
     await page.user.click(screen.getByRole("button", { name: "Antwoorden bekijken" }));
-    expect(screen.getByText(/Vraag \d van 2/)).toBeTruthy();
+    expect(document.querySelector("[data-questions-overview]")).toBeTruthy();
     await page.user.click(screen.getByRole("button", { name: "Antwoorden sluiten" }));
-    expect(screen.queryByText(/Vraag \d van 2/)).toBeNull();
+    expect(document.querySelector("[data-questions-overview]")).toBeNull();
+  });
+
+  it("a new role without proposals: one question per screen, with the way back to the overview", async () => {
+    const page = open("/projecten/p1/rollen/r1", { rpc: { project_role_detail: [detail({ answers: [] })] } });
+    expect(await screen.findByText("Vraag 1 van 2")).toBeTruthy();
+    await page.user.click(screen.getByRole("button", { name: "Volgende vraag" }));
+    expect(screen.getByText("Vraag 2 van 2")).toBeTruthy();
+    expect(screen.getByText(/Deze vraag gaat over de afspraak/)).toBeTruthy();
+    await page.user.click(screen.getByRole("button", { name: "Naar het overzicht" }));
+    expect(document.querySelector("[data-questions-overview]")).toBeTruthy();
   });
 
   it("a role with all questions answered opens with the questions folded away", async () => {
