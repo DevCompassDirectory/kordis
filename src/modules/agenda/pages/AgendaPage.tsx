@@ -2,7 +2,7 @@
 // jobs, what he holds for an inquiry and his blocks; a company its projects with who stands on them; an
 // employee the days he stands on a project. The agenda is for looking: a job is never moved here (G1 4).
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, CalendarPlus } from "lucide-react";
 import { useState } from "react";
 import { useActiveParty } from "~/core/auth/activeParty";
 import "~/core/i18n/agenda";
@@ -96,11 +96,16 @@ export default function AgendaPage() {
         )}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="m-0 text-[13px] text-text-muted">{text("agenda.note")}</p>
-          {worker && (
-            <Button variant="secondary" size="sm" href={href("availability")} icon={<CalendarDays aria-hidden="true" className="h-4 w-4" />}>
-              {text("agenda.availability.link")}
+          <div className="flex flex-wrap gap-2">
+            <Button variant="ghost" size="sm" href={href("settingsCalendar")} icon={<CalendarPlus aria-hidden="true" className="h-4 w-4" />}>
+              {text("agenda.calendar.link")}
             </Button>
-          )}
+            {worker && (
+              <Button variant="secondary" size="sm" href={href("availability")} icon={<CalendarDays aria-hidden="true" className="h-4 w-4" />}>
+                {text("agenda.availability.link")}
+              </Button>
+            )}
+          </div>
         </div>
       </div>
       <ProjectDialog project={project} onClose={() => setProject(null)} />

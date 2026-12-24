@@ -269,6 +269,33 @@ Soorten die de functies van M2 al schrijven en die hierboven nog geen zin hadden
 
 De drie stappen per agenda schrijven we bij het bouwen, met de agenda's ernaast. De menu's van Google, Apple en Outlook veranderen te vaak om ze nu vast te leggen.
 
+### Bij het bouwen erbij (3.4)
+
+De drie stappen per agenda, op 24-12-2026 nagelezen op de hulppagina's van Google, Apple en Microsoft. Google voegt een agenda via een adres alleen op een computer toe; daarna staat hij ook op de telefoon. Outlook zegt dat bijwerken meestal elke drie tot zes uur gebeurt en langer dan een dag kan duren. Daarbij de teksten in de agenda zelf, die de functie `ical-feed` gebruikt (in `_shared/mail/nl.json` onder `shared`), het venster op een project (E4) en de link op de agenda (G1). `agenda.calendar.link` hoort bij de agenda (G1 3).
+
+| Sleutel | Tekst |
+|---|---|
+| `calendar.how.google.step1` | Open Google Agenda op een computer. In de app op je telefoon kan dit niet. |
+| `calendar.how.google.step2` | Klik links naast Andere agenda's op het plusteken en kies Via URL. |
+| `calendar.how.google.step3` | Plak het adres en klik op Agenda toevoegen. Daarna staat de agenda ook op je telefoon. |
+| `calendar.how.apple.step1` | Open op je iPhone of iPad de Agenda-app en tik op Agenda's. |
+| `calendar.how.apple.step2` | Voeg een agenda toe en kies Voeg agenda met abonnement toe. |
+| `calendar.how.apple.step3` | Plak het adres, tik op Zoek en bewaar de agenda. |
+| `calendar.how.outlook.step1` | Open Outlook op internet en ga naar je agenda. |
+| `calendar.how.outlook.step2` | Kies Agenda toevoegen en daarna Abonneren via web. |
+| `calendar.how.outlook.step3` | Plak het adres, geef de agenda een naam en kies Importeren. |
+| `calendar.renew.title` | Nieuw adres maken? |
+| `calendar.renew.confirm` | Maak een nieuw adres |
+| `calendar.disable.title` | Adres uitzetten? |
+| `calendar.disable.body` | Het adres werkt daarna niet meer. Je klussen verdwijnen bij het volgende ophalen uit je eigen agenda. |
+| `calendar.project.title` | Dit project in je agenda |
+| `calendar.project.lead` | Iedereen die een klus op dit project heeft geaccepteerd, met zijn rol en zijn dagen, in je eigen agenda. Het adres is van jou: een collega maakt zijn eigen. |
+| `calendar.feed.name` | Kordis |
+| `calendar.feed.job` | Klus voor {orgName}. |
+| `calendar.feed.openJob` | Bekijk de klus in Kordis: {url} |
+| `calendar.feed.openProject` | Bekijk het project in Kordis: {url} |
+| `agenda.calendar.link` | Zet je klussen in je eigen agenda |
+
 ---
 
 ## 6. Na te lopen

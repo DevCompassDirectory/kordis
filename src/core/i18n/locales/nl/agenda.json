@@ -28,5 +28,6 @@
   "project.open": "Naar het project",
   "empty.both": "Hier staan je klussen zodra je er een accepteert, of je projecten zodra je er een maakt.",
   "empty.member": "Hier staan de dagen waarop je op een project staat.",
-  "empty.period": "Niets in deze periode."
+  "empty.period": "Niets in deze periode.",
+  "calendar.link": "Zet je klussen in je eigen agenda"
 }

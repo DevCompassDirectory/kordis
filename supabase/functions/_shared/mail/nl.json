@@ -401,6 +401,10 @@
     "common.country.fr": "Frankrijk",
     "common.country.at": "Oostenrijk",
     "common.country.ch": "Zwitserland",
-    "common.country.gb": "Verenigd Koninkrijk"
+    "common.country.gb": "Verenigd Koninkrijk",
+    "calendar.feed.name": "Kordis",
+    "calendar.feed.job": "Klus voor {orgName}.",
+    "calendar.feed.openJob": "Bekijk de klus in Kordis: {url}",
+    "calendar.feed.openProject": "Bekijk het project in Kordis: {url}"
   }
 }

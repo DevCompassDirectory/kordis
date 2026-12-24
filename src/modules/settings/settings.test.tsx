@@ -111,8 +111,8 @@ describe("Instellingen (H1)", () => {
     expect(keys(party({ kind: "sole_trader" }))).not.toContain("settingsTeam");
     expect(keys(party({ kind: "sole_trader", canHostProjects: false }))).not.toContain("settingsRoles");
     expect(keys(party({ kind: "sole_trader", canHostProjects: true }))).toContain("settingsRoles");
-    expect(settingsNavigation(party()).map((item) => item.route)).toEqual(["settings", "settingsOrg", "settingsTeam", "settingsRoles", "settingsModules", "settingsNotifications", "settingsPrivacy"]);
-    expect(settingsNavigation(party({ role: "planner" })).map((item) => item.route)).toEqual(["settings", "settingsRoles", "settingsNotifications", "settingsPrivacy"]);
+    expect(settingsNavigation(party()).map((item) => item.route)).toEqual(["settings", "settingsOrg", "settingsTeam", "settingsRoles", "settingsModules", "settingsNotifications", "settingsCalendar", "settingsPrivacy"]);
+    expect(settingsNavigation(party({ role: "planner" })).map((item) => item.route)).toEqual(["settings", "settingsRoles", "settingsNotifications", "settingsCalendar", "settingsPrivacy"]);
     for (const key of builtSettings) expect(paths[key]).toBeDefined();
   });
 

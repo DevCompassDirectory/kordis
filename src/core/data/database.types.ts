@@ -47,6 +47,7 @@ export type Database = {
           expires_at: string | null
           failed_attempts: number
           id: string
+          last_used_at: string | null
           org_id: string | null
           payload: Json | null
           purpose: string
@@ -63,6 +64,7 @@ export type Database = {
           expires_at?: string | null
           failed_attempts?: number
           id?: string
+          last_used_at?: string | null
           org_id?: string | null
           payload?: Json | null
           purpose: string
@@ -78,6 +80,7 @@ export type Database = {
           expires_at?: string | null
           failed_attempts?: number
           id?: string
+          last_used_at?: string | null
           org_id?: string | null
           payload?: Json | null
           purpose?: string
@@ -4879,6 +4882,37 @@ export type Database = {
         Returns: Json
       }
       build_country_items: { Args: { p_booking: string }; Returns: undefined }
+      calendar_feed: { Args: { p_token_hash: string }; Returns: Json }
+      calendar_feed_allowed: {
+        Args: { p_actor: string; p_project: string }
+        Returns: boolean
+      }
+      calendar_feed_status: { Args: { p_project?: string }; Returns: Json }
+      calendar_feed_token: {
+        Args: { p_actor: string; p_project: string }
+        Returns: {
+          created_at: string
+          created_by: string | null
+          email: string | null
+          expires_at: string | null
+          failed_attempts: number
+          id: string
+          last_used_at: string | null
+          org_id: string | null
+          payload: Json | null
+          purpose: string
+          revoked_at: string | null
+          subject_id: string | null
+          token_hash: string
+          used_at: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "access_tokens"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       can_hire: { Args: { target_org: string }; Returns: boolean }
       can_manage_bookings: {
         Args: { target_org: string; target_project: string }
@@ -5064,6 +5098,10 @@ export type Database = {
         }
         Returns: Json
       }
+      create_calendar_feed: {
+        Args: { p_actor: string; p_project: string; p_token_hash: string }
+        Returns: Record<string, unknown>
+      }
       create_connection_invite: {
         Args: {
           p_actor: string
@@ -5221,6 +5259,7 @@ export type Database = {
       }
       deletion_blockers: { Args: Record<PropertyKey, never>; Returns: string[] }
       deletion_blockers_for: { Args: { p_actor: string }; Returns: Json }
+      disable_calendar_feed: { Args: { p_project?: string }; Returns: boolean }
       disable_hiring: { Args: { p_org: string }; Returns: string }
       document_signers: { Args: { p_document: string }; Returns: Json }
       dossier_bundle_as: {

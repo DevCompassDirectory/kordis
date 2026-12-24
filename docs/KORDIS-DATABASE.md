@@ -557,6 +557,7 @@ alter table access_tokens enable row level security;
 - **Een uitnodiging voor een organisatie bestaat alleen hier** tot hij is geaccepteerd. Pas dan komt er een rij in `org_members`, want die vraagt een profiel.
 - **De linkpagina's zijn een patroon** (FLOWS hoofdstuk 5). Elke module voegt later een doel toe aan dezelfde tabel, geen nieuwe tabel.
 - **De nieuwsbrief gebruikt dezelfde tabel**, met twee doelen: bevestigen en afmelden (3.8). De link om af te melden verloopt niet.
+- **De agenda-feed (migratie 0065, stap 3.4).** Doel `ical_feed`, zonder einddatum. `subject_id` is de persoon of het project, `payload.kind` zegt welke, `created_by` wie het maakte en `email` zijn adres, zodat het verwijderen van een account het dichtzet. Een per persoon en per project per persoon; een nieuw adres zet het oude dicht. De kolom `last_used_at` zegt wanneer een agenda het voor het laatst ophaalde, hooguit elke 15 minuten bijgewerkt. `calendar_feed(p_token_hash)` geeft de klussen zonder prijs, voorwaarden of stand van een dossier, alleen aan de service role (ARCHITECTUUR 3.85).
 - **Hoe lang een link geldt, staat in de instellingen** (3.7). Een klus tot de startdatum en hooguit dertig dagen, tekenen en kennismaken dertig dagen, een uitvraag tot zijn einddatum, een collega of een pilotbedrijf veertien dagen. Een herinnering gaat na drie dagen en twee dagen voor het verlopen.
 
 ### 3.6 Akkoord op voorwaarden
@@ -4405,6 +4406,7 @@ Twee regels die uit ervaring komen: **bestanden krijgen nooit de originele besta
 | `remind-signature` | HTTP | wie om de handtekening vroeg | Hooguit een keer per dag per verzoek: een nieuwe link en de mail `sign.reminder`. De oude link blijft werken tot hij verloopt. Via `remind_signature_as` |
 | `remind-country-item` | HTTP | wie de klus beheert | Een item dat de zzp'er regelt, na het accepteren, hooguit een keer per dag: de mail `deadline.abroad` met een knop naar F4. Via `remind_country_item_as` |
 | `answer-report` | HTTP | de beheerder van Kordis, met de code | Ons antwoord op een melding over een regel of bron (T2): de melding op Beantwoord met het antwoord erbij, het logboek, en de mail `report.answered` aan de melder. Via `admin_answer_report_as` |
+| `create-calendar-feed` | HTTP | iedereen met een account; voor een project wie de klussen beheert | Een nieuw adres voor de eigen agenda (H6) of voor een project (E4): een token, de afdruk in `access_tokens`, het oude dicht. Het adres komt een keer terug. Hooguit 10 per uur. Via `create_calendar_feed` (stap 3.4) |
 | `export-dossier` | HTTP | eigenaar of planner | De bundel als pdf in de volgorde van de Handleiding bedrijfsbezoeken, van een vastgelegd dossier of van alle vastgelegde dossiers van een project, met de getekende stukken erachter. Werkt ook zonder recht op de kern. Via `dossier_bundle_as` en `project_bundle_dossiers_as` (stap 2.16, migratie 0057). Een link van vijf minuten, hooguit 30 per uur, niet groter dan 10 MB |
 
 **Achtergrond**
@@ -4414,7 +4416,7 @@ Twee regels die uit ervaring komen: **bestanden krijgen nooit de originele besta
 | `build-country-items` | intern | alleen andere functies | Landenregels en controlevragen toepassen, items en termijnen aanmaken. Gebouwd als de functie `build_country_items` in de database, aangeroepen door de trigger op `bookings` en door `answer_country_question` (2.13) |
 | `send-reminders` | cron, dagelijks 07:00 | niemand | Certificaten, intakes, buitenlandtermijnen, reactiedeadlines, termijnen van uitvragen. Schrijft de melding en verstuurt de mail |
 | `stripe-webhook` | Stripe | Stripe, met handtekening | `subscriptions` en `org_entitlements` bijwerken. Wordt gebouwd aan het einde van de pilot |
-| `ical-feed` | HTTP publiek, token | houder van het token | Agenda-feed: per persoon of per project |
+| `ical-feed` | HTTP publiek, token | houder van het token | Agenda-feed: per persoon of per project. GET op `/ical-feed/<token>.ics`, een bestand volgens RFC 5545 met de geaccepteerde klussen. Een fout, dichtgezet of onbekend adres geeft 404 en niets; alleen een fout adres telt voor de grens van 30 per uur per afzender. Via `calendar_feed` (stap 3.4, migratie 0065) |
 | `process-account-deletions` | cron, dagelijks | niemand | Voert uit wat de bedenktijd voorbij is: het paspoort, de certificaten, de intake en de eigen voorwaarden weg, de toegang dicht. Het profiel met de naam blijft staan zolang een dossier of een getekend document ernaar verwijst. Wat er daarna met de naam gebeurt, bepaalt de jurist. Sinds 2.18: pg_cron om 03:30 UTC, met het geheim `CRON_SECRET` (in de Vault als `cron_secret`). De database met `claim_account_deletions`, dan per persoon de bestanden via de Storage API, het account zacht weg bij GoTrue, `finish_account_deletion` en de mail naar het oude adres. Lukt een stap niet, dan de volgende nacht opnieuw. Ten slotte de kopieën ouder dan zeven dagen (`expired_copies`) |
 
 Daarnaast de databasefuncties die een client rechtstreeks aanroept, omdat ze geen e-mail en geen token nodig hebben:
@@ -4422,6 +4424,7 @@ Daarnaast de databasefuncties die een client rechtstreeks aanroept, omdat ze gee
 | Functie | Staat in | Wie |
 |---|---|---|
 | `create_project` | 5.6 | eigenaar, planner, projectleider |
+| `calendar_feed_status`, `disable_calendar_feed` | 3.5 | iedereen voor zijn eigen adres; voor een project wie de klussen beheert (stap 3.4) |
 | `enable_hiring` | 3.4 | niemand meer vanuit de browser (0.11); `enable-hiring` met `hiring_enable` |
 | `disable_hiring` | 3.4 | eigenaar van een eenmanszaak |
 | `adopt_example_role`, `add_project_role` | 6.1 | eigenaar, planner, projectleider |

@@ -91,6 +91,7 @@ export default [
     route(routePath("settingsRoles"), "modules/settings/pages/RolesPage.tsx"),
     route(routePath("settingsPrivacy"), "modules/settings/pages/PrivacyPage.tsx"),
     route(routePath("settingsNotifications"), "modules/settings/pages/NotificationSettingsPage.tsx"),
+    route(routePath("settingsCalendar"), "modules/settings/pages/CalendarLinkPage.tsx"),
     layout("app/guards/OwnerLayout.tsx", [
       route(routePath("settingsOrg"), "modules/settings/pages/OrganizationPage.tsx"),
       route(routePath("settingsTeam"), "modules/settings/pages/TeamPage.tsx"),

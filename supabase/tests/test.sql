@@ -902,7 +902,7 @@ select test.ok('N46 alleen de eigenaar van een eenmanszaak, en niet zonder versi
   hiring_enable(test.id('O'), test.id('A'), 'pilot 0.1', null) = 'not_found'
   and hiring_enable(test.id('P'), test.id('Z2org'), 'pilot 0.1', null) = 'not_found'
   and hiring_enable(test.id('Z1'), test.id('Z1org'), ' ', null) = 'invalid_input');
-select test.svc($$update bookings set hiring_org_id = test.id('Z2org'), ends_on = current_date + 5, starts_on = current_date where id = (select id from bookings where state in ('sent', 'accepted') order by id limit 1)$$);
+select test.svc($$update bookings set hiring_org_id = test.id('Z2org'), ends_on = current_date + 5, starts_on = current_date where id = (select id from bookings where state in ('sent', 'accepted') and id <> test.id('bk1') order by id limit 1)$$);
 select test.as('Z2');
 set role authenticated;
 create temp table hire_r1 as select disable_hiring(test.id('Z2org')) r;
@@ -4671,6 +4671,124 @@ select test.ok('N281 hooguit een herinnering per dag per onderwerp: een tweede r
                       from notifications where kind = 'deadline_certificate' and profile_id = test.id('Z1')$$));
 select test.ok('N282 een herinnering bevat geen prijs en geen uitkomst',
   (select r::text from n280) !~* '(cents|rate|outcome|independent|employment|neutral)');
+
+
+-- ------------------------------------------------------------------ 3.4 agenda koppelen
+reset role;
+create temp table n283x as
+  select b.id as booking, b.project_id as project, p.name as project_name, org_display_name(b.hiring_org_id) as org_name
+    from bookings b join projects p on p.id = b.project_id
+   where b.state = 'accepted' and (b.worker_profile_id = test.id('Z1') or b.worker_org_id = test.id('Z1org'))
+     and b.ends_on >= current_date - 90
+   order by b.starts_on limit 1;
+create temp table n287x as
+  select b.project_id as project from bookings b
+   where b.state = 'accepted' and b.hiring_org_id = test.id('A') order by b.starts_on limit 1;
+grant select on n283x, n287x to authenticated;
+set role authenticated;
+select test.as('Z1');
+create temp table n283 (step int, v jsonb);
+insert into n283 values (1, calendar_feed_status());
+reset role;
+insert into n283 values (2, to_jsonb(create_calendar_feed(test.id('Z1'), null, 'cal-h1')));
+set role authenticated;
+select test.as('Z1');
+insert into n283 values (3, calendar_feed_status());
+select test.ok('N283 een zzp''er maakt een adres voor zijn agenda; daarna staat er dat er een adres is, nog niet opgehaald',
+  (select v from n283 where step = 1) = '{"exists":false}'::jsonb
+  and (select v ->> 'code' from n283 where step = 2) = 'ok'
+  and (select v ->> 'exists' from n283 where step = 3) = 'true'
+  and (select v -> 'lastFetched' from n283 where step = 3) = 'null'::jsonb);
+reset role;
+create temp table n284 as select calendar_feed('cal-h1') as f;
+select test.ok('N284 de agenda bevat zijn geaccepteerde klussen: project, plaats, dagen en bedrijf, en niets meer',
+  (select f ->> 'kind' from n284) = 'person'
+  and (select f -> 'events' from n284) @> (select jsonb_build_array(jsonb_build_object(
+        'id', booking, 'title', project_name, 'orgName', org_name)) from n283x)
+  and (select bool_and((select array_agg(k order by k) from jsonb_object_keys(e) k)
+                       = array['endsOn','id','location','orgName','ownJob','startsOn','title'])
+         from jsonb_array_elements((select f -> 'events' from n284)) e)
+  and not exists (select 1 from jsonb_array_elements((select f -> 'events' from n284)) e
+                   join bookings b on b.id = (e ->> 'id')::uuid where b.state <> 'accepted')
+  and (select array_agg(k order by k) from jsonb_object_keys((select f from n284)) k) = array['events','kind']
+  and (select last_used_at is not null from access_tokens where token_hash = 'cal-h1'));
+create temp table n285 as select (create_calendar_feed(test.id('Z1'), null, 'cal-h2')).code as c;
+select test.ok('N285 een nieuw adres maken zet het oude dicht: het oude geeft niets meer',
+  calendar_feed('cal-h1') is null and calendar_feed('cal-h2') is not null
+  and (select count(*) from access_tokens where purpose = 'ical_feed' and created_by = test.id('Z1')
+         and payload ->> 'kind' = 'person' and revoked_at is null) = 1
+  and (select email from access_tokens where token_hash = 'cal-h2') = 'z1@test.nl');
+set role authenticated;
+select test.as('Z1');
+create temp table n286 as select disable_calendar_feed() as off;
+reset role;
+select test.ok('N286 een ingetrokken adres geeft niets meer',
+  (select off from n286) and calendar_feed('cal-h2') is null
+  and (select revoked_at is not null from access_tokens where token_hash = 'cal-h2'));
+set role authenticated;
+select test.as('Z1');
+select test.ok('N286b na uitzetten staat er weer dat er geen adres is',
+  calendar_feed_status() = '{"exists":false}'::jsonb and not disable_calendar_feed());
+
+reset role;
+create temp table n287 as select
+  (create_calendar_feed(test.id('E'), (select project from n287x), 'cal-e')).code as employee,
+  (create_calendar_feed(test.id('P'), (select project from n287x), 'cal-p')).code as planner,
+  (create_calendar_feed(test.id('Z2'), (select project from n287x), 'cal-z2')).code as outsider;
+create temp table n287f as select calendar_feed('cal-p') as f;
+select test.ok('N287 wie het project beheert, maakt een adres voor het project, met per persoon de rollen, de naam en de dagen',
+  (select employee from n287) = 'not_found' and (select outsider from n287) = 'not_found'
+  and (select planner from n287) = 'ok'
+  and (select f ->> 'kind' from n287f) = 'project'
+  and (select f ->> 'name' from n287f) = (select name from projects where id = (select project from n287x))
+  and jsonb_array_length((select f -> 'events' from n287f))
+      = (select count(*) from bookings where project_id = (select project from n287x)
+           and hiring_org_id = test.id('A') and state = 'accepted')
+  and (select bool_and((select array_agg(k order by k) from jsonb_object_keys(e) k)
+                       = array['endsOn','id','location','name','projectId','roles','startsOn'])
+         from jsonb_array_elements((select f -> 'events' from n287f)) e)
+  and (select array_agg(k order by k) from jsonb_object_keys((select f from n287f)) k) = array['events','kind','name']
+  and (select org_id from access_tokens where token_hash = 'cal-p') = test.id('A'));
+set role authenticated;
+select test.as('P');
+select test.ok('N287b de planner ziet zijn adres voor het project, en niet als zijn eigen adres',
+  (calendar_feed_status((select project from n287x)) ->> 'exists') = 'true'
+  and calendar_feed_status() = '{"exists":false}'::jsonb);
+select test.as('E');
+select test.ok('N287c een medewerker krijgt geen stand voor een project dat hij niet beheert',
+  calendar_feed_status((select project from n287x)) is null
+  and calendar_feed_status() = '{"exists":false}'::jsonb);
+
+reset role;
+update org_members set is_active = false where org_id = test.id('A') and profile_id = test.id('P');
+create temp table n288 as select calendar_feed('cal-p') as f;
+update org_members set is_active = true where org_id = test.id('A') and profile_id = test.id('P');
+select test.ok('N288 wie het project niet meer beheert, krijgt via zijn adres niets meer',
+  (select f from n288) is null and calendar_feed('cal-p') is not null);
+
+insert into access_tokens (purpose, token_hash, expires_at) values ('org_invite', 'cal-other', now() + interval '1 day');
+create temp table n289 as select calendar_feed('cal-other') as other, calendar_feed('cal-onbekend') as unknown;
+select test.ok('N289 een token voor iets anders opent geen agenda en telt als mislukte poging',
+  (select other is null and unknown is null from n289)
+  and (select failed_attempts from access_tokens where token_hash = 'cal-other') = 1);
+
+select (create_calendar_feed(test.id('Z1'), null, 'cal-h5')).code;
+update profiles set deletion_requested_at = now(), deletion_due_at = now() + interval '30 days' where id = test.id('Z1');
+create temp table n290 as select calendar_feed('cal-h5') as f, (create_calendar_feed(test.id('Z1'), null, 'cal-h6')).code as c;
+update profiles set deletion_requested_at = null, deletion_due_at = null where id = test.id('Z1');
+select test.ok('N290 wie zijn account laat verwijderen, krijgt via zijn adres niets meer en maakt geen nieuw',
+  (select f from n290) is null and (select c from n290) = 'not_found');
+
+set role authenticated;
+select test.as('Z1');
+select test.ok('N291 een adres maken en de agenda lezen kan alleen de functie, niet de browser',
+  test.throws($$select create_calendar_feed(auth.uid(), null, 'cal-x')$$)
+  and test.throws($$select calendar_feed('cal-h5')$$));
+set role anon;
+select test.ok('N292 zonder sessie geen stand en niet uitzetten',
+  test.throws($$select calendar_feed_status()$$) and test.throws($$select disable_calendar_feed()$$)
+  and test.throws($$select calendar_feed('cal-h5')$$));
+reset role;
 
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;

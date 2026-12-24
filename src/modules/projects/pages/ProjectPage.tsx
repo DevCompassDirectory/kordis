@@ -1,7 +1,8 @@
 // E4 Het project: the head and the tabs, each tab its own address (ARCHITECTUUR 3.62). A project that does
 // not exist, or that you may not see, is one answer: I1. The tabs Mensen, Rollen, Documenten and, when a
 // role works abroad, Buitenland; when someone brings people along, Keten (2.15). Historie comes with its step.
-// The menu has Exporteer alle dossiers for owner and planner (2.16).
+// The menu has Exporteer alle dossiers for owner and planner (2.16), and Agenda koppelen for whoever manages the
+// jobs of this project (3.4): his own address for this project, in a window.
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Outlet, useNavigate, useOutletContext, useParams } from "react-router";
@@ -13,12 +14,14 @@ import { useText } from "~/core/i18n/useText";
 import { PageShell, PageTabs } from "~/core/layout";
 import { notFound } from "~/core/routing/notFound";
 import { href } from "~/core/routing/paths";
-import { ConfirmDialog, Dropdown, ErrorState, InlineNotice, Skeleton, useToast } from "~/core/ui";
+import "~/core/i18n/calendar";
+import { ConfirmDialog, Dropdown, ErrorState, InlineNotice, Modal, Skeleton, useToast } from "~/core/ui";
 import { fetchProjectAbroad } from "~/modules/projects/abroad";
 import { fetchProjectChain, hasChain } from "~/modules/projects/chain";
 import { ProjectHeader } from "~/modules/projects/components/ProjectHeader";
 import { exportProject, type Project, setArchived } from "~/modules/projects/projects";
 import { projectKey, useProject } from "~/modules/projects/useProject";
+import { CalendarFeedBlock, HowToAdd, useCalendarFeedStatus } from "~/modules/settings";
 
 export function useProjectOutlet() {
   return useOutletContext<{ project: Project }>();
@@ -33,10 +36,15 @@ export default function ProjectPage() {
   const project = useProject(id);
   const [archiving, setArchiving] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [calendar, setCalendar] = useState(false);
   const party = useActiveParty();
   const canExport = party.status === "ready" && hasPermission(party.party.role, "dossier.export");
   // Historie only for owner and planner (E4.4); a project lead has no tab.
   const canHistory = party.status === "ready" && hasPermission(party.party.role, "project.history");
+  // Agenda koppelen only when the database says the address is his to make: a lead only on his own project.
+  const mayLink = party.status === "ready" && hasPermission(party.party.role, "project.create");
+  const calendarStatus = useCalendarFeedStatus(id ?? null, mayLink && Boolean(id));
+  const canCalendar = mayLink && Boolean(calendarStatus.data);
   // Buitenland only when a role works outside the Netherlands (E4.3 1). The same query as the tab.
   const abroad = useQuery({ queryKey: ["projectAbroad", id], queryFn: () => fetchProjectAbroad(id!), enabled: Boolean(id) });
   // Keten only when someone on the project brings people along (E4.5 5). The same query as the tab.
@@ -72,6 +80,7 @@ export default function ProjectPage() {
           : [
               { label: text("project.menu.edit"), onSelect: () => void navigate(href("projectEdit", { id: p.id })) },
               ...(canExport ? [{ label: text("project.menu.export"), onSelect: () => setExporting(true) }] : []),
+              ...(canCalendar ? [{ label: text("calendar.title"), onSelect: () => setCalendar(true) }] : []),
               {
                 label: text("project.menu.archive"),
                 onSelect: () => setArchiving(true),
@@ -121,6 +130,16 @@ export default function ProjectPage() {
           </div>
         )}
       </PageShell>
+      {p && canCalendar && (
+        <Modal open={calendar} onClose={() => setCalendar(false)} title={text("calendar.project.title")}>
+          <div className="flex flex-col gap-5">
+            <p className="m-0 text-[14px] leading-[22px] text-text-secondary">{text("calendar.project.lead")}</p>
+            <CalendarFeedBlock projectId={p.id} />
+            <HowToAdd />
+            <p className="m-0 text-[13px] leading-5 text-text-muted">{text("calendar.delay")}</p>
+          </div>
+        </Modal>
+      )}
       {p && (
         <ConfirmDialog
           open={exporting}

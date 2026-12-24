@@ -42,6 +42,7 @@ import type agendaTexts from "./locales/nl/agenda.json";
 import type notificationsTexts from "./locales/nl/notifications.json";
 import type notificationTexts from "./locales/nl/notification.json";
 import type notifSettingsTexts from "./locales/nl/notifSettings.json";
+import type calendarTexts from "./locales/nl/calendar.json";
 import common from "./locales/nl/common.json";
 import dossier from "./locales/nl/dossier.json";
 import question from "./locales/nl/question.json";
@@ -103,6 +104,7 @@ export interface LazyResources {
   notifications: typeof notificationsTexts;
   notification: typeof notificationTexts;
   notifSettings: typeof notifSettingsTexts;
+  calendar: typeof calendarTexts;
 }
 
 type Resources = typeof resources & LazyResources;
