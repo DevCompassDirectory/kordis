@@ -205,7 +205,7 @@ export function PatternCatalog() {
         <Card className="max-w-[520px]">
           <TermsSummary
             terms={terms}
-            origin={{ kind: "standing_agreement", name: "Seizoen 2027", signedAt: "2026-11-02" }}
+            origin={{ kind: "standing_agreement", name: "Seizoen 2027", signedAt: "2026-11-02T14:30:00Z" }}
             referral={{ orgName: "Crew Bureau", feeCents: 10, unit: "percent", payer: "worker" }}
           />
         </Card>

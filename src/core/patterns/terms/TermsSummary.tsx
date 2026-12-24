@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
-import { formatDay, formatMoney } from "~/core/i18n/format";
+import { formatMoney, formatMomentDate } from "~/core/i18n/format";
 import type { TextFunction } from "~/core/i18n/useText";
 import { useText } from "~/core/i18n/useText";
 import type { TermsValues } from "~/core/patterns/types";
 
 export interface TermsSummaryProps {
   terms: TermsValues;
+  /** signedAt: the moment it was signed, with a time zone, as the database gives it. */
   origin?: { kind: "standing_agreement"; name: string; signedAt: string } | { kind: "job" };
   deviatesFromStanding?: boolean;
   /** A fee for mediating cannot be hidden: when it is in the job, it is here. */
@@ -149,7 +150,7 @@ export function TermsSummary({ terms, origin, deviatesFromStanding = false, refe
       )}
       {origin?.kind === "standing_agreement" && (
         <p className="m-0 text-[13px] leading-5 text-text-muted">
-          {text("terms.summary.origin.standing", { name: origin.name, date: formatDay(origin.signedAt) })}
+          {text("terms.summary.origin.standing", { name: origin.name, date: formatMomentDate(origin.signedAt) })}
         </p>
       )}
       {deviatesFromStanding && <p className="m-0 text-[13px] leading-5 text-text-muted">{text("terms.summary.origin.deviates")}</p>}

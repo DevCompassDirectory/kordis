@@ -206,6 +206,12 @@ describe("D2 de klus met de link", () => {
 });
 
 describe("F4 Klusdetail", () => {
+  it("a job under a standing agreement opens: the moment it was signed reads as a day", async () => {
+    const agreement = { name: "Podium Bouw", deviates: false, signedAt: "2026-12-24T17:27:09.272883+01:00" };
+    open("/klussen/b1", { rpc: { job_detail: job({ intakeValid: true, step: sent, messages: [], agreement }) } });
+    expect(await screen.findByText(/vaste afspraak Podium Bouw, getekend op 24-12-2026/)).toBeTruthy();
+  });
+
   it("wacht op zijn antwoord: accepteren met de sessie", async () => {
     const calls = functions(() => ({ ok: true, data: { bookingId: "b1" } }));
     const { user } = open("/klussen/b1", { rpc: { job_detail: job({ intakeValid: false, step: sent, messages: [] }) } });

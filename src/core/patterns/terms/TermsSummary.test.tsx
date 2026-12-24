@@ -27,7 +27,7 @@ describe("TermsSummary", () => {
     const { container } = renderUi(
       <TermsSummary
         terms={terms}
-        origin={{ kind: "standing_agreement", name: "Seizoen 2027", signedAt: "2026-11-02" }}
+        origin={{ kind: "standing_agreement", name: "Seizoen 2027", signedAt: "2026-11-02T14:30:00Z" }}
         referral={{ orgName: "Crew Bureau", feeCents: 200, unit: "hour", payer: "hiring_org" }}
       />,
     );

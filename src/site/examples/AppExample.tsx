@@ -152,7 +152,7 @@ function Body({ name, animate }: { name: AppExampleName; animate: boolean }): Re
     case "terms":
       return (
         <div className="p-[18px]">
-          <TermsSummary terms={exampleTerms} origin={{ kind: "standing_agreement", name: "Seizoen 2027", signedAt: "2027-03-02" }} />
+          <TermsSummary terms={exampleTerms} origin={{ kind: "standing_agreement", name: "Seizoen 2027", signedAt: "2027-03-02T10:00:00Z" }} />
         </div>
       );
     case "terms-headline":
