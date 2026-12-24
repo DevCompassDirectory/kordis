@@ -293,9 +293,24 @@ Eerst de site en de voorbereiding, zoals voor de rest van de kern. De bouwstappe
 | P.3 | De teksten van Planning | `KORDIS-TEKSTEN-APP-MPA.md` en `KORDIS-TEKSTEN-APP-MPB.md`, de mails in TEKSTEN-MAILS 8b (ARCHITECTUUR 3.90) | Pascal heeft ze nagekeken |
 | P.4 | De tabellen en functies | DATABASE 15, met de migraties `0068` tot en met `0072` en hun controles in `supabase/tests` (`docs/sql` is een archief, 3.13). Ook de toeslag voor avond in `terms_sets` (ARCHITECTUUR 3.89) | de databasetest en de tegenproef |
 | P.5 | De bouwstenen | COMPONENTS 3.7, 4.15 tot en met 4.20, 8 en 9 (ARCHITECTUUR 3.92). De paginadocumenten met Afgemeld en terugblik | elke bouwsteen die op drie pagina's staat of een regel bewaakt, staat in COMPONENTS met zijn props en de pagina waar hij eerst gebouwd wordt. Pascal heeft het nagekeken |
-| P.6 | De bouwstappen van Planning | dit BOUWPLAN | |
+| P.6 | De bouwstappen van Planning | dit BOUWPLAN, de stappen P.7 tot en met P.19 hieronder (ARCHITECTUUR 3.93) | Pascal heeft ze nagekeken |
+| P.7 | Dagen | J1, de stappenbalk op E4, E5 bij een andere periode. `save-shift`, `copy-shifts`, `remove-shift` met `mail.shift.removedStaff`. `slotState`, `ShiftLine`, `RolePicker` | een nachtshift hoort bij de dag waarop hij begint; wie op een weggehaalde shift stond, krijgt een melding |
+| P.8 | Eigen personeel | J6 als tab van Netwerk. `invite-member` en `accept-org-invite` geven de rollen mee aan `create_org_invite`. `RoleLabels`, `CertificateFlag` | het interne uurtarief ziet alleen de eigenaar |
+| P.9 | Team: inplannen en bevestigen | J2 per dag en per persoon, het paneel Wie met eigen mensen en netwerk, E6 in shiftstand met `send-booking-invite` en `mail.job.inviteShifts`, overzicht en bevestigen. `plan-member`, `clear-assignment`, `confirm-planning`, `mail.staff.slotsOpened`. `StatusChip` slot, `ClashMark`, `ShiftAvailability`, `WaitingList`, `DayGrid` | een botsing zegt de planner nooit waarom; de telling klopt met de standen |
+| P.10 | De shifts bij wie erop staat | D2, F4, G1 en de agendafeed (H6) met shifts. Accepteren per shift, een voorstel op tijden, afmelden. `respond-to-booking` per shift, `propose-shift-times`, `respond-to-shift-proposal`, `sign-off`, de mails `mail.shift.*`. `ShiftAnswer`, `TimesChange`, `SignOffDialog`, `StatusChip` shift | een concept toont niets; een voorstel tegelijk; afmelden vraagt geen reden |
+| P.11 | De uitvraag per shift | D4 en F8 per shift, E14 en E15 als paneel in Team, E13 als lijst naar de projecten. `mail.inquiry.receivedShifts`, `mail.inquiry.assignedShifts` | dezelfde afspraak per project in een antwoord |
+| P.12 | Crew-leveranciers en afspraken | H4 met Crew leveren aan, J10, de uitnodiging aan een leverancier. Een migratie om Crew leveren aan te zetten, want die functie is er nog niet. De mails `mail.crew.supplier*` en `mail.crew.agreement*`, en de herinnering een maand voor een afspraak afloopt (`mail.crew.agreementEnding`) in `send-reminders` | een prijs staat er alleen als er een afspraak is; een projectleider ziet geen prijs |
+| P.13 | Crew aanvragen en leveren | Crew aanvragen in Team, J11, J12, J13, J14, J15. `request-crew`, `assign-crew-member`, `decline-crew-request` en de andere schrijfacties van 0071, met de andere mails `mail.crew.*` | het bedrijf ziet per plek alleen de naam en of een certificaat ontbreekt |
+| P.14 | Chat en Berichten | J4, J8, het chatblok op F4, Bericht sturen op F9 en E12. `start-conversation`, `post-conversation-message`, `mail.chat`, `mail.message`. `MessageThread`, `ReaderCount`. De privacyverklaring krijgt een versie voor de chat en de berichten | anderen zien alleen hoeveel er meelezen; een gearchiveerd project zet de chat dicht |
+| P.15 | Planbord | J5. `WeekNav` | het planbord verandert niets |
+| P.16 | Terugblik, favorieten en notities | J9, de blokken op E12, E10, F1 en F9. `submit-review`, de vraag (`queue_review_asks`) in `send-reminders`, `mail.review.*`. De privacyverklaring krijgt een versie voor de terugblik | niets te lezen tot beiden gaven of de termijn voorbij is; geen gemiddelde |
+| P.17 | Eigen agenda's, twee kanten op | H6 met de agenda's die meetellen, het blok op F5, een functie die ze elk half uur ophaalt, het adres versleuteld. De privacyverklaring krijgt een versie voor het lezen van de eigen agenda's | alleen begin en eind worden bewaard; het adres is voor niemand te lezen |
+| P.18 | Een project hergebruiken | Dupliceren op E4 en E3 (PL-12), met een migratie, want die functie is er nog niet | namen en dossiers gaan nooit mee |
+| P.19 | De hoofdflow van Planning als test | Playwright: PL-1 van dagen tot een bevestigde planning zonder het project te verlaten, en de shift in de agenda van wie erop staat | Klaar wanneer van MP |
 
-De privacyverklaring krijgt er een versie bij voor wat Planning nieuw verwerkt: het lezen van de eigen agenda's (alleen wanneer iemand bezet is, zonder titel of plaats), de chat, de berichten en de beoordelingen. Dat gaat mee met de stap die het bouwt.
+De privacyverklaring krijgt een versie bij elke stap die iets nieuws verwerkt: P.14 de chat en de berichten, P.16 de terugblik, P.17 het lezen van de eigen agenda's (alleen wanneer iemand bezet is, zonder titel of plaats). Zo noemt een versie nooit iets wat er nog niet is.
+
+Na P.13 kan een planner een project helemaal plannen. Wat daarna komt, breidt het uit.
 
 ### M4. Naar de pilot
 
@@ -326,6 +341,7 @@ Wat van buiten de code klaar moet zijn, en voor welke stap.
 | Het bedrag van het rechtsvermoeden | geen | zonder bedrag toont de melding niets |
 | De sleutel van GitHub | B.4 | een fine-grained sleutel voor alleen deze repository, met alleen Contents, als geheim in Supabase. De functie schrijft alleen in `content/blog/` en `content/uitleg/` (ARCHITECTUUR 3.49). Zonder: berichten blijven bestanden in de repo |
 | De juridische teksten voor de pilot | V.16 | onze opzet, door Pascal gelezen |
+| Het geheim voor de agenda's | P.17 | `CALENDAR_SECRET` als geheim in Supabase, door Pascal gezet (ACTIES-PASCAL 1). Zonder: de functie bewaart geen adres en zegt dat het koppelen nog niet kan |
 | De pilotbedrijven | 4.4 | de toezeggingen |
 
 Geen poort houdt een eerdere stap tegen. Is een poort niet klaar, dan bouwen we de stap met de terugval uit de tabel of schuiven we alleen die stap.

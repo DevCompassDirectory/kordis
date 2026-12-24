@@ -10,6 +10,8 @@ Dit zijn de stappen die Claude Code niet kan of mag doen: wat geld kost, een acc
 
 Gedaan op 24-12. De sjablonen zijn gelezen en akkoord; een jurist leest ze nog, met de andere juridische teksten (hoofdstuk 8). `CRON_SECRET` en de twee geheimen in de Vault staan erin, en zijn gelijk. Daarna heeft Claude Code migratie 0049 tot en met 0062 in het project gezet en alle 49 functies gedeployd. De nachtelijke run is een keer met de hand gestart en gaf antwoord 200, zonder iets te verwijderen.
 
+**Voor P.17, de eigen agenda's.** Zet in Supabase een geheim `CALENDAR_SECRET`: Edge Functions, Secrets, Add new secret. Als waarde een lange willekeurige tekst, bijvoorbeeld uit `openssl rand -base64 32` in je terminal. Plak hem alleen daar, nergens anders, en verander hem daarna niet meer: met een ander geheim zijn de opgeslagen adressen niet meer te lezen. Pas nodig als we bij P.17 zijn.
+
 ## 2. Proberen
 
 Gebruik twee eigen accounts, een als bedrijf en een als zzp'er, of het testaccount. Lees bij elke stap ook de teksten onder Bij het bouwen erbij in de TEKSTEN-documenten.

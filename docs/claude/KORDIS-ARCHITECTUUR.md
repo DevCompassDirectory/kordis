@@ -1698,3 +1698,13 @@ Pascal gaf akkoord op twee woorden die anders zijn dan de paginadocumenten van P
 | De afspraak met een leverancier | een eigen formulier in `crew`, naast `TermsForm`. `TermsForm` blijft voor de afspraken met een zzp'er en begint leeg |
 | Wanneer gebouwd | in de stap van P.6 van de eerste pagina die hem gebruikt (COMPONENTS 9) |
 
+### 3.93 De bouwstappen van Planning (P.6, 24-12)
+
+| Onderwerp | Keuze |
+|---|---|
+| De volgorde | het werk van de planner: dagen, eigen personeel, Team, de kant van wie erop staat, de uitvraag, crew. Na P.13 is een project helemaal te plannen. Daarna chat, planbord, terugblik, eigen agenda's en hergebruiken. P.19 is de test van MP |
+| Bouwstenen | elke stap bouwt de bouwstenen die COMPONENTS 9 bij zijn pagina's zet, en de edge functions met hun mails uit TEKSTEN-MAILS 8b. Elke edge function roept de functie met `p_actor` uit DATABASE 15 aan met de service role |
+| Twee migraties erbij | P.4 had geen functie om Crew leveren aan te zetten en geen functie om een project te dupliceren. Die komen in P.12 en P.18 |
+| De privacyverklaring | een versie per stap die iets nieuws verwerkt (P.14, P.16, P.17), niet een versie vooraf |
+| Het geheim voor de agenda's | `CALENDAR_SECRET` in Supabase, een poort voor P.17. De edge function versleutelt het adres voor het in `calendar_source_addresses` komt (3.91) |
+
