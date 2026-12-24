@@ -2,9 +2,11 @@
 // a yes means, the lines per month, and at the bottom how many he answered with the button, which stays in
 // view on a long list (D4 8). The page decides who may answer and where it goes after sending.
 import { useState } from "react";
+import { Link } from "react-router";
 import { formatDay, formatMonth, today } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
-import { Button, InlineNotice } from "~/core/ui";
+import { href } from "~/core/routing/paths";
+import { Button, cx, focusRing, InlineNotice } from "~/core/ui";
 import { AnswerLine } from "~/modules/inquiries/components/AnswerLine";
 import { canAnswer, checkReplies, type MyInquiry, overlaps, type Reply, replyFrom } from "~/modules/inquiries/inquiries";
 
@@ -70,7 +72,12 @@ export function AnswerList({
       {open && !lapsedAll && (
         <div className="flex flex-col gap-1 rounded-md border border-border-subtle bg-surface-sunken px-4 py-3">
           <p className="m-0 text-[15px] leading-6 font-medium">{text("answer.means", { date: formatDay(inquiry.holdUntil ?? inquiry.feedbackBy) })}</p>
-          <p className="m-0 text-[13px] leading-5 text-text-secondary">{text("answer.hold", { days: inquiry.holdDays })}</p>
+          <p className="m-0 text-[13px] leading-5 text-text-secondary">
+            {text("answer.hold", { days: inquiry.holdDays })}{" "}
+            <Link to={href("availability")} className={cx("rounded-sm font-medium text-interactive underline", focusRing)}>
+              {text("answer.hold.link")}
+            </Link>
+          </p>
         </div>
       )}
       {lapsedAll && <InlineNotice title={text("answer.lapsedAll", { orgName: inquiry.orgName })} />}

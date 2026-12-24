@@ -14,6 +14,7 @@ import { PageShell } from "~/core/layout";
 import { href } from "~/core/routing/paths";
 import { Button, Card, DefinitionRow, EmptyState, ErrorState, InlineNotice, Skeleton, useToast } from "~/core/ui";
 import { AgreementsBlock } from "~/modules/network/components/agreements/AgreementsBlock";
+import { AvailabilityBlock } from "~/modules/network/components/AvailabilityBlock";
 import { EndConnection } from "~/modules/network/components/EndConnection";
 import { GroupsPicker } from "~/modules/network/components/GroupsPicker";
 import { JobList } from "~/modules/network/components/JobList";
@@ -135,6 +136,7 @@ export default function NetworkPersonPage() {
             <AgreementsBlock connectionId={p.id} side="hiring_org" otherName={name} active={p.state === "active"} />
           )}
           {p.state === "active" && <PassportBlock person={p} name={name} />}
+          {p.state === "active" && <AvailabilityBlock connectionId={p.id} name={name} />}
           {p.state !== "invited" && (
             <Card title={text("person.jobs.title")}>
               <JobList jobs={p.jobs} empty={text("person.jobs.empty")} linked />

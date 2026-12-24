@@ -85,3 +85,32 @@ export function formatMonth(month: string): string {
   const [year, m] = month.split("-").map(Number) as [number, number];
   return new Intl.DateTimeFormat("nl-NL", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, m - 1, 15)));
 }
+
+/** The day of the week of a day, 0 is Sunday, as JavaScript and PostgreSQL count (DATABASE 9.1). */
+export function dayOfWeek(day: string): number {
+  const match = DAY.exec(day);
+  if (!match) throw new Error(`Not a day: ${day}`);
+  return new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))).getUTCDay();
+}
+
+/** The name of a day of the week, 0 is Sunday: maandag, or short: ma. */
+export function weekdayName(weekday: number, style: "long" | "short" = "long"): string {
+  // 2023-01-01 was a Sunday.
+  const date = new Date(Date.UTC(2023, 0, 1 + weekday));
+  return new Intl.DateTimeFormat("nl-NL", { weekday: style, timeZone: "UTC" }).format(date).replace(".", "");
+}
+
+/** A short date for a strip of days: ma 3 mrt. */
+export function formatShortDay(day: string): string {
+  const match = DAY.exec(day);
+  if (!match) throw new Error(`Not a day: ${day}`);
+  const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+  return new Intl.DateTimeFormat("nl-NL", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" })
+    .format(date)
+    .replace(/\./g, "");
+}
+
+/** Names in a sentence: maandag en dinsdag, or maandag, dinsdag en vrijdag. */
+export function formatList(items: string[]): string {
+  return new Intl.ListFormat("nl-NL", { type: "conjunction" }).format(items);
+}

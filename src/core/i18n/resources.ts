@@ -37,6 +37,7 @@ import type myInquiriesTexts from "./locales/nl/myInquiries.json";
 import type startTexts from "./locales/nl/start.json";
 import type dossiersTexts from "./locales/nl/dossiers.json";
 import type historyTexts from "./locales/nl/history.json";
+import type availabilityTexts from "./locales/nl/availability.json";
 import common from "./locales/nl/common.json";
 import dossier from "./locales/nl/dossier.json";
 import question from "./locales/nl/question.json";
@@ -93,6 +94,7 @@ export interface LazyResources {
   start: typeof startTexts;
   dossiers: typeof dossiersTexts;
   history: typeof historyTexts;
+  availability: typeof availabilityTexts;
 }
 
 type Resources = typeof resources & LazyResources;

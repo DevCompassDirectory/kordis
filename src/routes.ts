@@ -50,6 +50,7 @@ export default [
     layout("app/guards/SoleTraderLayout.tsx", [
       route(routePath("intake"), "modules/passport/pages/IntakePage.tsx"),
       route(routePath("ownTerms"), "modules/passport/pages/OwnTermsPage.tsx"),
+      route(routePath("availability"), "modules/passport/pages/AvailabilityPage.tsx"),
       route(routePath("jobs"), "modules/jobs/pages/JobsPage.tsx"),
       route(routePath("job"), "modules/jobs/pages/JobPage.tsx"),
       route(routePath("jobCrewHire"), "modules/projects/pages/CrewHirePage.tsx"),

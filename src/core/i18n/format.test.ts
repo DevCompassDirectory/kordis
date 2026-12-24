@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   addDays,
+  dayOfWeek,
+  formatList,
+  formatShortDay,
+  weekdayName,
   formatDay,
   formatMomentDate,
   formatMoney,
@@ -46,5 +50,16 @@ describe("formatMoney whole", () => {
     expect(formatMoney(3950, { whole: true }).replace(/\s/g, " ")).toBe(
       "€ 39,50",
     );
+  });
+});
+
+describe("days of the week", () => {
+  it("counts from Sunday as PostgreSQL does, and names the day", () => {
+    expect(dayOfWeek("2027-03-07")).toBe(0);
+    expect(dayOfWeek("2027-03-08")).toBe(1);
+    expect(weekdayName(1)).toBe("maandag");
+    expect(weekdayName(0, "short")).toBe("zo");
+    expect(formatShortDay("2027-03-03")).toBe("wo 3 mrt");
+    expect(formatList(["maandag", "dinsdag", "vrijdag"])).toBe("maandag, dinsdag en vrijdag");
   });
 });

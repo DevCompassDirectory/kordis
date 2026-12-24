@@ -1,6 +1,6 @@
 # Wat Pascal zelf nog moet doen
 
-**Bijgewerkt:** 24-12-2026, bij stap 2.19
+**Bijgewerkt:** 24-12-2026, bij stap 3.1
 
 Dit zijn de stappen die Claude Code niet kan of mag doen: wat geld kost, een account, een sleutel, of een keuze die bij Pascal ligt. Is een stap gedaan, zeg het dan in de sessie. Claude Code kijkt hem na waar dat kan en zet hem bij 10, Wat al staat. Daar kijkt Claude Code ook bij de volgende stappen.
 
@@ -16,6 +16,7 @@ Sinds 2.10 staat er werk klaar dat nog niet in het project staat: de laatste mig
    - migratie 0059 met `export-my-data`, `request-account-deletion` en `process-account-deletions` (2.18);
    - migratie 0060, de brievenbus van de test, met alle functies die mail sturen opnieuw (2.19);
    - migratie 0061, registreren met de link van een klus, met de nieuwe `register-account` (2.19). Dit lost een fout op die nu in het project zit: een nieuwe zzp'er kan met de link van zijn klus geen account maken.
+   - migratie 0062, beschikbaarheid (3.1). Geen functie erbij.
 2. **De nachtelijke run klaarzetten** (2.18), voor migratie 0059 erin gaat. Nagekeken op 24-12: ze staan er nog niet.
    - Supabase, Edge Functions, Secrets: zet `CRON_SECRET` op een lange willekeurige waarde.
    - Supabase, Project Settings, Vault: maak twee geheimen, `cron_secret` met dezelfde waarde en `project_url` met `https://drdiccddawqszctkfmnc.supabase.co`.
@@ -41,7 +42,8 @@ Gebruik twee eigen accounts, een als bedrijf en een als zzp'er, of het testaccou
 13. **Gegevens en privacy** (2.18), met een account dat je kwijt mag: een kopie vragen en de pdf lezen, toestemming om mee te kijken en intrekken, Account verwijderen en Toch niet. Wil je het verwijderen echt zien, vraag het opnieuw en zet in Supabase `deletion_due_at` van dat profiel op gisteren. De eerste nacht is het account dicht; de mail Je account is verwijderd komt de nacht erna (ARCHITECTUUR 3.80).
 14. **Een collega uitnodigen** (0.7 en 0.10): bij Instellingen, Team, iemand uitnodigen en met de link binnenkomen.
 15. **De formulieren van de site:** een vraag via `/contact`, een aanmelding via `/pilot`, en de nieuwsbrief op `/blog` met de mail om te bevestigen. Kijk of de mail aankomt, ook bij ongewenst. Nagekeken op 24-12: er is nog geen vraag, aanmelding of bevestigde inschrijving.
-16. **De begrenzing van Contact**, na het volle uur: `VITE_SUPABASE_URL=https://drdiccddawqszctkfmnc.supabase.co node scripts/test-submit-contact.mjs`. Je eigen internetadres mag daarna een uur niet aanmelden.
+16. **Beschikbaarheid** (3.1): als zzp'er via het paspoort naar Beschikbaarheid, een week vakantie blokkeren in drie tikken, een vaste regel, de twee instellingen. Dan als bedrijf: op Netwerk een periode kiezen, de strook op de pagina van die persoon, en de strook bij Aan wie op een nieuwe uitvraag. Je ziet alleen of hij kan, nooit waarom.
+17. **De begrenzing van Contact**, na het volle uur: `VITE_SUPABASE_URL=https://drdiccddawqszctkfmnc.supabase.co node scripts/test-submit-contact.mjs`. Je eigen internetadres mag daarna een uur niet aanmelden.
 
 ## 3. Het domein en de mail
 

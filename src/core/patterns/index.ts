@@ -57,3 +57,5 @@ export type { CertificatePickerGroup, CertificatePickerProps, CertificatePickerT
 export { CountryRules, countryLabel } from "./abroad/CountryRules";
 export type { CountryRulesProps } from "./abroad/CountryRules";
 export { SubmitItemDialog } from "./abroad/SubmitItemDialog";
+export { AvailabilityStrip } from "./availability/AvailabilityStrip";
+export type { AvailabilityStripProps } from "./availability/AvailabilityStrip";

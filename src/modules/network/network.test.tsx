@@ -458,3 +458,43 @@ describe("De vaste afspraak (2.5)", () => {
     expect(screen.getByText(/Dit is zijn aanbod en nog geen afspraak/)).toBeTruthy();
   });
 });
+
+describe("Beschikbaarheid in het netwerk (3.1)", () => {
+  /** What connection_availability answers: every day available, except what the test gives per connection. */
+  const availability =
+    (busy: Record<string, string[]> = {}) =>
+    ({ p_connections, from_day, to_day }: { p_connections: string[]; from_day: string; to_day: string }) => {
+      const rows: Array<{ connection_id: string; day: string; is_available: boolean }> = [];
+      for (const id of p_connections) {
+        const start = new Date(`${from_day}T00:00:00Z`);
+        const end = new Date(`${to_day}T00:00:00Z`);
+        for (let d = start; d <= end; d = new Date(d.getTime() + 86_400_000)) {
+          const day = d.toISOString().slice(0, 10);
+          rows.push({ connection_id: id, day, is_available: !(busy[id] ?? []).includes(day) });
+        }
+      }
+      return rows;
+    };
+
+  it("with a period chosen, each person says only whether he can be asked, with the line that it is not a yes", async () => {
+    const { calls } = open("/netwerk", { rpc: { connection_availability: availability({ c2: ["2027-03-16"] }) } });
+    await screen.findByText("Sven de Vries");
+    expect(screen.queryByText("Kan gevraagd worden")).toBeNull();
+    const period = screen.getByRole("group", { name: "Beschikbaar in" });
+    const [from, to] = within(period).getAllByLabelText(/Van|Tot en met/) as HTMLInputElement[];
+    await userEvent.type(from!, "2027-03-15");
+    await userEvent.type(to!, "2027-03-17");
+    await waitFor(() => expect(within(document.body).getAllByText("Kan gevraagd worden")).toHaveLength(1));
+    expect(screen.getByText("Niet beschikbaar")).toBeTruthy();
+    expect(screen.getByText(/Beschikbaar betekent dat je iemand kunt vragen/)).toBeTruthy();
+    const call = calls.find((c) => c.name === "connection_availability")!.args as Record<string, unknown>;
+    expect(call).toEqual({ p_connections: ["c1", "c2"], from_day: "2027-03-15", to_day: "2027-03-17" });
+  });
+
+  it("E12 shows the coming four weeks, per day only yes or no, and that available is not a yes", async () => {
+    open("/netwerk/c1", { rpc: { network_person: detail(), connection_availability: availability() } });
+    await screen.findByText("Beschikbaarheid");
+    await waitFor(() => expect(document.querySelectorAll("[data-block=availability] li[data-day]")).toHaveLength(28));
+    expect(screen.getByText("Beschikbaar betekent dat je Sven de Vries kunt vragen. Niet dat hij ja zegt.")).toBeTruthy();
+  });
+});

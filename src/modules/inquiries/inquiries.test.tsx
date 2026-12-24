@@ -319,6 +319,32 @@ describe("E13, E14 en E15 bij het bedrijf", () => {
     expect(calls.find((c) => c.name === "send-inquiry")!.body).toEqual({ inquiryId: "inq9" });
   });
 
+  it("E14: met een rol gekozen krijgt elke persoon de strook van die dagen, zonder reden", async () => {
+    const { user, calls } = open("/uitvragen/nieuw?verbinding=c1", {
+      kind: "company",
+      rpc: {
+        inquiry_draft_context: {
+          feedbackDays: 5,
+          projects: [{ id: "p1", name: "Festival Noord", startsOn: "2099-06-11", endsOn: "2099-06-13", roles: [{ id: "r1", name: "Rigger", startsOn: "2099-06-11", endsOn: "2099-06-13", needed: 2, hired: 0, countryCode: "NL" }] }],
+          people: [{ connectionId: "c1", profileId: "z1", name: "Sven", orgName: null, hasAgreement: true, groups: [], projects: [] }],
+          groups: [],
+        },
+        connection_availability: [
+          { connection_id: "c1", day: "2099-06-10", is_available: true },
+          { connection_id: "c1", day: "2099-06-11", is_available: true },
+          { connection_id: "c1", day: "2099-06-12", is_available: false },
+          { connection_id: "c1", day: "2099-06-13", is_available: true },
+        ],
+      },
+    });
+    await user.click(await screen.findByRole("checkbox", { name: /Rigger/ }));
+    const person = document.querySelector("[data-person=c1]") as HTMLElement;
+    await waitFor(() => expect(person.querySelectorAll("li[data-day]")).toHaveLength(3));
+    expect(person.querySelector("li[data-day='2099-06-12']")!.getAttribute("aria-label")).toMatch(/Niet beschikbaar$/);
+    expect(screen.getByText(/Beschikbaar betekent dat je iemand kunt vragen/)).toBeTruthy();
+    expect(calls.find((c) => c.name === "connection_availability")!.args).toEqual({ p_connections: ["c1"], from_day: "2099-06-11", to_day: "2099-06-13" });
+  });
+
   it("E15: met een voorstel heet de knop Akkoord en toewijzen; zonder afspraak gaat toewijzen naar het concept op E6", async () => {
     const calls = functions(() => ({ ok: true, data: { result: "draft", bookingIds: ["b7"], projectId: "p1" } }));
     const { user, router } = open("/uitvragen/inq1", {

@@ -1,23 +1,24 @@
 // E10 Netwerk: the people a company works with (ARCHITECTUUR 3.64). Owner and planner see everyone and
 // invite; a project lead sees only the people on his own projects, the database gives only those.
-// Availability comes with 3.1, Uitvragen with 2.14, the agreements with 2.5.
+// Uitvragen came with 2.14, the agreements with 2.5. With a period chosen, each person gets a column: can be
+// asked, or not available, never why (step 3.1, ARCHITECTUUR 3.82).
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useActiveParty } from "~/core/auth/activeParty";
 import { hasPermission } from "~/core/auth/permissions";
-import { formatMomentDate } from "~/core/i18n/format";
+import { addDays, formatMomentDate } from "~/core/i18n/format";
 import "~/core/i18n/network";
 import { useText } from "~/core/i18n/useText";
 import { PageShell } from "~/core/layout";
 import { href } from "~/core/routing/paths";
-import { Button, Disclosure, EmptyState, ErrorState, Field, InlineNotice, List, ListRow, Select, Skeleton, TextInput } from "~/core/ui";
+import { Button, DateInput, Disclosure, EmptyState, ErrorState, Field, InlineNotice, List, ListRow, Select, Skeleton, TextInput } from "~/core/ui";
 import { GroupDialog } from "~/modules/network/components/GroupDialog";
 import { InviteDialog } from "~/modules/network/components/InviteDialog";
 import { NetworkRow } from "~/modules/network/components/NetworkRow";
 import { PendingInvites } from "~/modules/network/components/PendingInvites";
 import { certificateChoices, filterNetwork, noFilter, notSharing } from "~/modules/network/filter";
 import { fetchAgreementStates } from "~/modules/network/agreements";
-import { fetchGroups, fetchNetwork, rowName } from "~/modules/network/network";
+import { availableThroughout, fetchAvailability, fetchGroups, fetchNetwork, rowName } from "~/modules/network/network";
 
 export default function NetworkPage() {
   const text = useText();
@@ -40,6 +41,14 @@ export default function NetworkPage() {
   const ended = rows.filter((r) => r.state === "ended");
   const active = rows.filter((r) => r.state === "active");
   const filtered = filter.search.trim() !== "" || filter.group !== null || filter.certificate !== null;
+  // A period counts once both days are there, in order, and at most a year apart (network_availability).
+  const [period, setPeriod] = useState<{ from: string | null; to: string | null }>({ from: null, to: null });
+  const chosen = period.from && period.to && period.to >= period.from && period.to <= addDays(period.from, 366) ? { from: period.from, to: period.to } : null;
+  const availability = useQuery({
+    queryKey: ["networkAvailability", orgId, chosen?.from, chosen?.to, active.map((r) => r.id).join()],
+    queryFn: () => fetchAvailability(active.map((r) => r.id), chosen!.from, chosen!.to),
+    enabled: chosen !== null && active.length > 0,
+  });
   const refresh = () => void network.refetch();
 
   return (
@@ -90,7 +99,19 @@ export default function NetworkPage() {
                       />
                     </Field>
                   )}
+                  <fieldset className="m-0 flex min-w-0 flex-col gap-1.5 border-0 p-0">
+                    <legend className="mb-1.5 p-0 text-[13px] leading-5 font-medium">{text("network.filter.period")}</legend>
+                    <div className="flex flex-col gap-3 sm:flex-row">
+                      <Field label={text("common.filter.from")}>
+                        <DateInput name="period-from" value={period.from} onChange={(from) => setPeriod({ ...period, from })} />
+                      </Field>
+                      <Field label={text("common.filter.to")}>
+                        <DateInput name="period-to" value={period.to} onChange={(to) => setPeriod({ ...period, to })} min={period.from ?? undefined} />
+                      </Field>
+                    </div>
+                  </fieldset>
                 </div>
+                {chosen && <InlineNotice title={text("network.available.note")} />}
                 {filter.certificate && notSharing(rows) > 0 && <InlineNotice title={text("network.certificate.note", { count: notSharing(rows) })} />}
                 {list.length === 0 ? (
                   filtered ? (
@@ -100,9 +121,15 @@ export default function NetworkPage() {
                     />
                   ) : null
                 ) : (
-                  <List columns={["minmax(0,1fr)", "auto", "auto", "auto", "auto", "auto"]}>
+                  <List columns={["minmax(0,1fr)", "auto", "auto", "auto", "auto", "auto", ...(chosen ? ["auto"] : [])]}>
                     {list.map((row) => (
-                      <NetworkRow key={row.id} row={row} groups={groups.data ?? []} agreement={agreements.data?.get(row.id)} />
+                      <NetworkRow
+                        key={row.id}
+                        row={row}
+                        groups={groups.data ?? []}
+                        agreement={agreements.data?.get(row.id)}
+                        available={chosen ? availableThroughout(availability.data?.get(row.id)) : undefined}
+                      />
                     ))}
                   </List>
                 )}

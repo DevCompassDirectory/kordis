@@ -356,3 +356,32 @@ export async function acceptConnection(input: AcceptInput): Promise<FunctionResu
 export async function declineConnection(input: { token?: string; connectionId?: string }): Promise<FunctionResult<unknown>> {
   return callFunction("accept-connection", { action: "decline", ...input }, { accessToken: input.token ? null : await accessToken() });
 }
+
+/** Per day only whether someone can be asked (E10, E12, E14, F5 7). Never a reason, never hours. */
+export interface AvailabilityDay {
+  day: string;
+  isAvailable: boolean;
+}
+
+/**
+ * The availability of people in the network by their connection, through connection_availability (0062):
+ * the same answer as network_availability. At most 500 at once and a year per call.
+ */
+export async function fetchAvailability(connectionIds: string[], from: string, to: string): Promise<Map<string, AvailabilityDay[]>> {
+  const result = new Map<string, AvailabilityDay[]>();
+  if (connectionIds.length === 0) return result;
+  const { data, error } = await client().rpc("connection_availability", { p_connections: connectionIds, from_day: from, to_day: to });
+  if (error) throw error;
+  for (const row of data ?? []) {
+    const days = result.get(row.connection_id) ?? [];
+    days.push({ day: row.day, isAvailable: row.is_available });
+    result.set(row.connection_id, days);
+  }
+  return result;
+}
+
+/** Available in a period: free on every day of it (ARCHITECTUUR 3.82). No days is unknown. */
+export function availableThroughout(days: AvailabilityDay[] | undefined): boolean | null {
+  if (!days || days.length === 0) return null;
+  return days.every((d) => d.isAvailable);
+}

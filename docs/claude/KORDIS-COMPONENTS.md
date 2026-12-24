@@ -683,6 +683,7 @@ interface CommitRecordsProps { action: keyof typeof commitActions; actor: PartyR
 interface AvailabilityStripProps {
   days: Array<{ day: string; isAvailable: boolean }>;    // precies wat network_availability geeft
   highlight?: { from: string; to: string };
+  name?: string;                                         // de naam in de regel eronder (E12)
 }
 ```
 

@@ -405,6 +405,45 @@ select test.ok('H29 medewerker krijgt geen beschikbaarheid', (select count(*) fr
 select test.as('Z2');
 select test.ok('H30 een andere zzp''er krijgt geen beschikbaarheid', (select count(*) from network_availability(test.id('Z1'), current_date, current_date + 40)) = 0);
 
+-- 3.1 de eigen maand (F5) en de lijst voor het netwerk (E10, E14). Z1 houdt dag 20 even vast voor P.
+select test.svc($$update inquiry_responses set valid_until = current_date + 3 where id = test.id('resp1')$$);
+select test.as('Z1');
+create temp table n256 as select * from my_availability(current_date, current_date + 40);
+select test.ok('N256 de zzp''er ziet zijn eigen maand: de klus met het bedrijf, zijn blokkade, de vaste regel en wat hij vasthoudt',
+  (select count(*) from n256) = 41
+  and (select cardinality(jobs) = 1 and blocked and not is_available from n256 where day = current_date + 10)
+  and (select blocked and cardinality(jobs) = 0 from n256 where day = current_date + 35)
+  and (select rule from n256 where day = current_date + 30)
+  and (select jsonb_array_length(held) = 1 and (held -> 0 ->> 'until')::date = current_date + 3 and held -> 0 ? 'orgName' from n256 where day = current_date + 20)
+  and (select not blocked and not rule and cardinality(jobs) = 0 and held = '[]' and is_available from n256 where day = current_date + 15));
+select test.ok('N257 de eigen maand zegt per dag hetzelfde als het netwerk',
+  not exists (select 1 from n256 m join network_availability(test.id('Z1'), current_date, current_date + 40) na using (day)
+               where m.is_available is distinct from na.is_available));
+select test.as('P');
+select test.ok('N258 een ander leest met my_availability alleen zijn eigen lege maand, niets van de zzp''er',
+  not exists (select 1 from my_availability(current_date, current_date + 40)
+               where cardinality(jobs) > 0 or blocked or rule or held <> '[]'));
+select test.as('X');
+create temp table n259 as select * from connection_availability(array[test.id('cX1'), test.id('cA1')], current_date, current_date + 40);
+select test.ok('N259 de lijst geeft voor een eigen relatie hetzelfde als de losse functie, en niets voor de relatie van een ander bedrijf',
+  (select count(*) from n259 where connection_id = test.id('cX1')) = 41
+  and not exists (select 1 from n259 where connection_id = test.id('cA1'))
+  and not exists (select 1 from n259 m join network_availability(test.id('Z1'), current_date, current_date + 40) na using (day)
+                   where m.connection_id = test.id('cX1') and m.is_available is distinct from na.is_available));
+select test.ok('N260 de lijst geeft alleen de relatie, de dag en ja of nee: geen reden en geen uren',
+  pg_get_function_result('connection_availability(uuid[],date,date)'::regprocedure) = 'TABLE(connection_id uuid, day date, is_available boolean)'
+  and pg_get_function_result('my_availability(date,date)'::regprocedure) not like '%reason%');
+select test.ok('N261 meer dan vijfhonderd relaties of meer dan een jaar geeft niets',
+  (select count(*) from connection_availability(array_fill(test.id('cX1'), array[501]), current_date, current_date + 1)) = 0
+  and (select count(*) from connection_availability(array[test.id('cX1')], current_date, current_date + 400)) = 0
+  and (select count(*) from my_availability(current_date, current_date + 400)) = 0);
+set role anon;
+select test.ok('N262 zonder sessie geen van beide',
+  test.throws($$select count(*) from my_availability(current_date, current_date + 1)$$)
+  and test.throws($$select count(*) from connection_availability(array[gen_random_uuid()], current_date, current_date + 1)$$));
+set role authenticated;
+select test.svc($$update inquiry_responses set valid_until = current_date - 1 where id = test.id('resp1')$$);
+
 -- ------------------------------------------------------------------ I. de nieuwe tabellen
 select test.as('O');
 select test.svc($$insert into pilot_applications (name, email, party_kind, hires_per_year) values ('Jan', 'jan@test.nl', 'company', '6-20')$$);

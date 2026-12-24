@@ -60,6 +60,32 @@ De regels uit de eerdere delen gelden. Daarbij voor dit deel:
 | `availability.strip.unavailable` | Niet beschikbaar |
 | `availability.strip.note` | Beschikbaar betekent dat je {name} kunt vragen. Niet dat hij ja zegt. |
 
+### Bij het bouwen erbij (3.1)
+
+Een periode bij Regel toevoegen (`availability.rules.period`) wordt een blokkade: DATABASE 9.1 zegt dat een periode waarin hij niet kan een blokkade is. Hij staat daarna onder Blokkades, met de regel `availability.rules.row.period`.
+
+| Sleutel | Tekst |
+|---|---|
+| `availability.month.previous` | Vorige maand |
+| `availability.month.next` | Volgende maand |
+| `availability.calendar.hint` | Tik de eerste en de laatste dag aan, of sleep eroverheen. Daarna kies je Blokkeren. |
+| `availability.day.rule` | Vaste regel |
+| `availability.legend.job` | Klus in Kordis |
+| `availability.legend.held` | Vastgehouden voor een uitvraag |
+| `availability.selected` | Gekozen: {period} |
+| `availability.block.order` | De laatste dag ligt voor de eerste. |
+| `availability.blocks.empty` | Je hebt geen dagen geblokkeerd. |
+| `availability.blocks.row.day` | {date} niet |
+| `availability.blocks.row.hours` | {hours} uur per dag |
+| `availability.rules.empty` | Je hebt geen vaste regels. |
+| `availability.rules.weekdays.required` | Kies minstens een dag. |
+| `availability.rules.period.note` | Een periode komt bij je blokkades te staan. |
+| `availability.number.range` | Kies een getal van {min} tot en met {max}. |
+| `availability.strip.label` | Beschikbaarheid per dag |
+| `availability.strip.day` | {date}: {state} |
+| `passport.availability.link` | Je beschikbaarheid |
+| `answer.hold.link` | Naar Beschikbaarheid |
+
 ---
 
 ## 2. Agenda (G1)

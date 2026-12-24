@@ -4620,6 +4620,14 @@ export type Database = {
       }
       connected_worker: { Args: { target_profile: string }; Returns: boolean }
       connected_worker_org: { Args: { target_org: string }; Returns: boolean }
+      connection_availability: {
+        Args: { from_day: string; p_connections: string[]; to_day: string }
+        Returns: {
+          connection_id: string
+          day: string
+          is_available: boolean
+        }[]
+      }
       connection_agreement_states: {
         Args: { p_org: string }
         Returns: {
@@ -4949,6 +4957,17 @@ export type Database = {
         Returns: boolean
       }
       manages_inquiry: { Args: { target_inquiry: string }; Returns: boolean }
+      my_availability: {
+        Args: { from_day: string; to_day: string }
+        Returns: {
+          blocked: boolean
+          day: string
+          held: Json
+          is_available: boolean
+          jobs: string[]
+          rule: boolean
+        }[]
+      }
       my_jobs: { Args: { p_org: string }; Returns: Json }
       network_availability: {
         Args: { from_day: string; target_profile: string; to_day: string }

@@ -9,7 +9,18 @@ import { ListRow } from "~/core/ui";
 import type { ListState } from "~/modules/network/agreements";
 import { type Group, type NetworkRow as Row, rowName } from "~/modules/network/network";
 
-export function NetworkRow({ row, groups, agreement }: { row: Row; groups: Group[]; agreement?: { state: ListState; count: number } }) {
+export function NetworkRow({
+  row,
+  groups,
+  agreement,
+  available,
+}: {
+  row: Row;
+  groups: Group[];
+  agreement?: { state: ListState; count: number };
+  /** Only when a period is chosen (E10 3): free on every day of it, or not. Never why. */
+  available?: boolean | null;
+}) {
   const text = useText();
   const expiring = row.certificates.some((c) => c.status === "expiring" || c.status === "expired");
   const groupNames = groups.filter((g) => row.groups.includes(g.id)).map((g) => g.name);
@@ -29,6 +40,13 @@ export function NetworkRow({ row, groups, agreement }: { row: Row; groups: Group
         agreement ? agreementLine(agreement, text) : "",
         row.lastJob ? text("network.row.lastJob", { date: formatDay(row.lastJob) }) : text("network.row.noJob"),
         groupNames.join(", "),
+        ...(available === undefined
+          ? []
+          : [
+              <span key="available" data-available={available ?? undefined}>
+                {available === null ? "" : text(available ? "network.row.available" : "network.row.unavailable")}
+              </span>,
+            ]),
       ]}
     />
   );

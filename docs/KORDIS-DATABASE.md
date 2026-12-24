@@ -2920,6 +2920,7 @@ $$;
 - **De vaste regels en de toegezegde dagen tellen nu mee.** In 2.0 gaf de functie alleen blokkades en klussen terug, en zag een planner iemand als vrij op een maandag waarop hij nooit werkt.
 - **Een toegezegde dag is bezet voor ieder ander bedrijf, niet voor het bedrijf dat de uitvraag stuurde.** Dat bedrijf houdt hij de dag juist voor vast. Zelf ziet hij de dag als vastgehouden. Na `valid_until`, of zodra het bedrijf een uitkomst geeft, is de dag weer vrij of een klus.
 - **Een vaste regel met `is_available = true` telt niet mee.** Alleen een dag waarop hij niet kan maakt bezet. Een periode waarin hij niet kan, zoals augustus, is een blokkade.
+- **Twee functies om te lezen (migratie 0062, stap 3.1).** `my_availability(from_day, to_day)` geeft de zzp'er zijn eigen maand op F5: per dag zijn klussen met de naam van het bedrijf, of hij blokkeerde, voor wie en tot wanneer hij de dag vasthoudt, of een vaste regel geldt, en het ja of nee van `network_availability`. Alleen voor zichzelf. `connection_availability(p_connections, from_day, to_day)` geeft voor veel relaties tegelijk hetzelfde ja of nee, voor E10, E12 en E14. Hij leest de relaties onder hun beveiliging per rij: wat de aanroeper niet ziet, geeft niets. Hooguit 500 relaties en een jaar. Opslaan gaat rechtstreeks naar de eigen rijen (ARCHITECTUUR 3.82).
 
 ### 9.2 Berichten bij een klus
 

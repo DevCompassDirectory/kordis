@@ -37,5 +37,6 @@
   "error.decided": "Op een van de regels is al beslist. De pagina toont nu wat er geldt.",
   "toJob": "Bekijk de klus",
   "error.terms": "Vul je voorstel aan, of haal het weg.",
-  "removeTerms": "Voorstel weghalen"
+  "removeTerms": "Voorstel weghalen",
+  "hold.link": "Naar Beschikbaarheid"
 }

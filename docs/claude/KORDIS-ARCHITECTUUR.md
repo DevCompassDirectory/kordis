@@ -1459,3 +1459,19 @@ Pascal gaf op 23-12 akkoord op de negen voorstellen voor 2.10.
 | Wat de test vond: vraag 7, 8 en 9 op E9 | die staan open, maar kwamen met het antwoord van de rol al gekozen en nog niet bevestigd. Hetzelfde kiezen deed dan niets, en de planner kon het niet bevestigen. Nu staat zo'n vraag leeg, met het antwoord van de rol erboven (`complete.roleAnswer`); kiezen slaat hem op |
 | Databasetests | N251 tot en met N254: alleen het testdomein, niemand dan de server leest of schrijft, en een dag bewaren. N255: registreren met de link van een klus |
 
+### 3.82 Beschikbaarheid (24-12)
+
+| Onderwerp | Besluit |
+|---|---|
+| Opslaan | een blokkade, een vaste regel en de twee instellingen (`busy_from_hours`, `hold_days`) hebben geen status. Ze gaan rechtstreeks naar de eigen rijen, onder de policies van 0003 en de kolomrechten op `profiles`. Geen functie ertussen |
+| Zijn eigen maand op F5 | `my_availability(van, tot)` (migratie 0062): per dag zijn klussen met de naam van het bedrijf, of hij de dag blokkeerde, voor wie en tot wanneer hij hem vasthoudt, of een vaste regel geldt, en het ja of nee dat het netwerk ziet. Alleen voor `auth.uid()`, hooguit een jaar |
+| Blokkeren | tik een dag, tik de laatste dag, Blokkeren: drie tikken. Een tweede tik voor de eerste draait ze om, een tik na een hele periode begint opnieuw. Slepen kiest ook. Het venster is een kaart onder de kalender, geen modal: een blokkade is snel terug te draaien. Uren per dag en een notitie mogen, de notitie is alleen voor hem. Valt er een klus in, dan zegt het venster dat de klus blijft staan |
+| Verwijderen | meteen, zonder vraag (F5 4) |
+| Een vaste regel | een of meer dagen van de week, met Geldt tot als dat er is. Meer dagen met dezelfde periode staan als een regel, zoals Elke maandag en dinsdag niet; in de tabel is het een rij per dag. Kiest hij in dat formulier een periode, dan wordt het een blokkade en staat hij onder Blokkades (DATABASE 9.1: een periode waarin hij niet kan is een blokkade) |
+| Waar F5 staat | geen eigen plek in het menu: volgens COMPONENTS 5.4 kom je er via de Agenda, en die komt met 3.2. Tot dan staat op het paspoort van een zzp'er een blok met de link, en op een uitvraag naast de regel over vasthouden (`answer.hold.link`). De route staat achter `SoleTraderLayout` |
+| Het netwerk, de lijst | `connection_availability(relaties, van, tot)` (migratie 0062): hetzelfde ja of nee als `network_availability`, voor veel mensen tegelijk. Hij neemt relaties, omdat de pagina's van een bedrijf iemand zo kennen, en leest ze onder hun beveiliging per rij: een relatie die je niet ziet, geeft niets. Hooguit 500 tegelijk en een jaar |
+| E10 | een periode Beschikbaar in. Met een periode krijgt ieder een kolom: Kan gevraagd worden als hij alle dagen van die periode vrij is, anders Niet beschikbaar. Er verdwijnt niemand uit de lijst, en de regel dat beschikbaar geen ja is staat erboven |
+| E12 | de strook voor vier weken vanaf vandaag, met de naam in de regel eronder. Geeft de database geen dagen, dan staat het blok er niet |
+| E14 | per persoon de strook van de dagen die de gekozen rollen vragen, alleen die dagen. De regel dat beschikbaar geen ja is staat een keer boven de mensen |
+| De strook | `AvailabilityStrip` kreeg de prop `name` voor de regel eronder. Geen kleur van een uitkomst: vrij is de kleur van een knop, niet beschikbaar een gestippelde rand |
+| Databasetests | N256 tot en met N262: zijn eigen maand, gelijk aan wat het netwerk ziet, niemand anders; de lijst gelijk aan de losse functie en niets voor een ander bedrijf; alleen de dag en ja of nee; de grenzen van 500 en een jaar; anon niet |

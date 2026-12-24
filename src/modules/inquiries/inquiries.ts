@@ -443,3 +443,32 @@ export function respond(inquiryId: string, replies: Reply[], inquiry: MyInquiry)
     }));
   return callWithSession("respond-to-inquiry", { inquiryId, answers });
 }
+
+/** The days the chosen rows ask, each once and in order (E14 3). Rows without both dates add nothing. */
+export function askedDays(lines: Line[]): string[] {
+  const days = new Set<string>();
+  for (const line of lines) {
+    if (!line.startsOn || !line.endsOn || line.endsOn < line.startsOn) continue;
+    for (let day = line.startsOn; day <= line.endsOn; day = addDays(day, 1)) days.add(day);
+  }
+  return [...days].sort();
+}
+
+/**
+ * Per person, for the asked days only, whether he can be asked (connection_availability, 0062; ARCHITECTUUR
+ * 3.82). Never why. More than a year between the first and the last day gives nothing.
+ */
+export async function fetchPeopleAvailability(connectionIds: string[], days: string[]): Promise<Map<string, Array<{ day: string; isAvailable: boolean }>>> {
+  const result = new Map<string, Array<{ day: string; isAvailable: boolean }>>();
+  if (connectionIds.length === 0 || days.length === 0) return result;
+  const asked = new Set(days);
+  const { data, error } = await client().rpc("connection_availability", { p_connections: connectionIds, from_day: days[0]!, to_day: days[days.length - 1]! });
+  if (error) throw error;
+  for (const row of data ?? []) {
+    if (!asked.has(row.day)) continue;
+    const list = result.get(row.connection_id) ?? [];
+    list.push({ day: row.day, isAvailable: row.is_available });
+    result.set(row.connection_id, list);
+  }
+  return result;
+}
