@@ -780,7 +780,7 @@ Een afspraak is een set, los van de rol. Dezelfde set staat in het paspoort van 
 | Naam | een eigen naam, bijvoorbeeld "als bouwer" of "met de leiding" |
 | Prijs | per uur of per dag, zonder btw |
 | Uren per dag | bij een dagprijs: de uren die bij een dag horen |
-| Toeslagen | nacht, weekend en feestdag. Per toeslag een percentage van de prijs, of een vast bedrag per uur of per dag. Leeg laten kan |
+| Toeslagen | nacht, weekend en feestdag, en met Planning ook avond. Per toeslag een percentage van de prijs, of een vast bedrag per uur of per dag. Leeg laten kan |
 | Reisuren | hoeveel voor eigen tijd, en wat daarna betaald wordt |
 | Reiskosten | een bedrag per kilometer, of de werkelijke kosten |
 | Verblijf | bij meerdaagse klussen: hotel of huisje |

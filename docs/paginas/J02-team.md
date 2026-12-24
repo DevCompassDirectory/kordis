@@ -72,7 +72,7 @@ In de tabs Eigen mensen en Netwerk staat per persoon wat de planner nodig heeft 
 
 1. **De leverancier.** Je kiest een crew-leverancier met wie de relatie actief is, uit Afspraken met crew-leveranciers (J10) of uit je netwerk, waar hij als bedrijf staat (E10). Heb je er nog geen, dan zegt de tab dat, met de link naar Netwerk, Afspraken met crew-leveranciers (J10).
 2. **Wat je vraagt.** Per gekozen shift en rol het aantal mensen, uit de plekken die je koos.
-3. **De afspraak.** Is er een vaste afspraak met hem (J10), dan staat bij elke rol de afgesproken prijs, zonder btw. Zonder afspraak staat er geen prijs.
+3. **De afspraak.** Is er een vaste afspraak met hem (J10), dan staat bij elke rol de afgesproken prijs, zonder btw, met de toeslagen. Zonder afspraak staat er geen prijs.
 4. **Een bericht** aan de leverancier, als je wilt.
 5. **Versturen.** De leverancier krijgt een melding (J11), en de plekken staan op Aangevraagd.
 
@@ -104,7 +104,7 @@ In de tabs Eigen mensen en Netwerk staat per persoon wat de planner nodig heeft 
 - **Een gewijzigde shift begint zonder antwoord van de zzp'er.** Dan gelden de oude tijden (D2). De planner houdt de plek, of maakt hem leeg (4).
 - **De uitvraag is ook voor andere projecten.** De antwoorden van dit project staan hier; de rest staat bij die projecten. Uitvragen (E13) toont het geheel.
 - **Gearchiveerd.** Alles leesbaar, geen handelingen.
-- **Na opzeggen.** Alles leesbaar. Inplannen, uitnodigen, uitvragen en aanvragen kan niet (open punt 1). De knoppen zeggen waarom en wijzen naar H4.
+- **Na opzeggen.** Alles leesbaar. Inplannen, uitnodigen, uitvragen en aanvragen kan niet, ook geen eigen mensen (9, besloten). De knoppen zeggen waarom en wijzen naar H4.
 - **Tijdens de pilot.** Geen verschil.
 - **Laden, mislukt** volgens de leeswijzer. Bij mislukt blijft wat de planner koos staan.
 
@@ -137,7 +137,7 @@ Een medewerker ziet deze tab niet.
 
 ## 9. Open punten
 
-1. **Inplannen na opzeggen.** Eigen mensen inplannen maakt geen dossier en kost niets extra. Voorstel: ook dat kan niet na opzeggen, omdat Planning bij de kern hoort en de kern dan dicht is voor iets nieuws.
+1. **Inplannen na opzeggen.** Besloten door Pascal op 24-12: na opzeggen kan er niets meer gepland worden, ook geen eigen mensen. Wat er al staat, blijft leesbaar.
 
 ## Klaar wanneer
 

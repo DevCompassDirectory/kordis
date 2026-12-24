@@ -39,6 +39,7 @@ Een tab van Netwerk (E10). Van een melding: een leverancier accepteerde, er ligt
 5. **Een afspraak openen** toont een paneel:
    - de periode, van en tot;
    - per rol: de naam van de rol van het bedrijf, de vereiste certificaten van die rol, de prijs zonder btw, per uur of per dag, en bij een dagprijs de uren;
+   - de toeslagen voor avond, nacht, weekend en feestdag, als die zijn afgesproken;
    - een opmerking, als die er is;
    - wie wat voorstelde en wanneer, met wat er anders is dan het vorige voorstel;
    - eerdere afspraken met deze leverancier, onder een kop.
@@ -48,7 +49,7 @@ Een tab van Netwerk (E10). Van een melding: een leverancier accepteerde, er ligt
 | Handeling | Wat er gebeurt |
 |---|---|
 | Leverancier toevoegen | de naam van het bedrijf en een e-mailadres. Hoort het adres bij een onderneming met Crew leveren aan, dan krijgt die een melding en accepteert hij bij Mijn opdrachtgevers. Anders gaat er een mail met de uitnodiging om een account te maken en Crew leveren aan te zetten |
-| Een afspraak invullen zoals besproken | de primaire actie zodra de relatie actief is. De periode, en per rol een prijs. De rollen komen uit Onze rollen (H8). De velden zijn leeg. Versturen: de leverancier krijgt een melding |
+| Een afspraak invullen zoals besproken | de primaire actie zodra de relatie actief is. De periode, per rol een prijs, en de toeslagen. De rollen komen uit Onze rollen (H8). De velden zijn leeg. Versturen: de leverancier krijgt een melding |
 | Bevestigen | door de leverancier, of door het bedrijf na een tegenvoorstel. De afspraak geldt vanaf de eerste dag van de periode. Beide kanten krijgen een melding |
 | Tegenvoorstel | door de leverancier, en daarna door beide kanten. Dezelfde velden, met wat er anders is. De ander bevestigt, doet weer een voorstel of wijst af |
 | Afwijzen | het voorstel vervalt. De relatie blijft |
@@ -81,6 +82,7 @@ Nieuw in stap P.4, de namen zijn een voorstel:
 - `supplier_connections`: de relatie tussen wie inhuurt en een crew-leverancier, met `hiring_org_id`, `supplier_org_id`, het e-mailadres zolang hij niet accepteerde, en een stand als `connection_state`. Een eigen tabel, omdat de werkende kant in `connections` altijd een zzp'er is (DATABASE 5.8).
 - `crew_agreements`: de afspraak, met de relatie, de stand, `valid_from`, `valid_until`, `supersedes_id`, een opmerking en wanneer hij is bevestigd of beeindigd.
 - `crew_agreement_rates`: per afspraak en per `work_roles` een prijs in centen, de eenheid (`hour` of `day`) en bij een dag de uren.
+- De toeslagen op `crew_agreements`, zoals in `terms_sets` (DATABASE 6.1): per soort (avond, nacht, weekend, feestdag) een percentage of een vast bedrag per uur of per dag, of niets. Ze gelden voor alle rollen van de afspraak.
 - `crew_agreement_proposals`: het spoor van wie wat voorstelde, onwijzigbaar.
 
 Functies: `invite-crew-supplier` als edge function (de mail en het token), en in de database `accept_supplier_connection`, `end_supplier_connection`, `propose_crew_agreement`, `respond_to_crew_agreement` en `end_crew_agreement`. Team leest de prijs met `crew_agreement_price` voor de rol en de dag. Elke overgang loopt via een van deze functies, nooit via een losse update.
@@ -103,7 +105,7 @@ Het bedrijf ziet van de leverancier de kaart en de afspraak die het zelf met hem
 
 ## 9. Open punten
 
-1. **Toeslagen.** De flow noemt een prijs per rol. Crew wordt vaak met een toeslag voor nacht of weekend geleverd. Voorstel: eerst alleen de prijs en een opmerking, en toeslagen erbij als de pilotbedrijven ze missen.
+1. **Toeslagen.** Besloten door Pascal op 24-12: een afspraak met een leverancier heeft toeslagen voor avond, nacht, weekend en feestdag. Per toeslag een percentage of een vast bedrag per uur of per dag, zoals bij de afspraken met een zzp'er, en voor alle rollen van de afspraak. De velden zijn leeg; Kordis stelt geen toeslag voor.
 
 ## Klaar wanneer
 

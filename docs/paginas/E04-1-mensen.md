@@ -83,7 +83,7 @@ De standen en hun knop:
 - **Mensen blijft de stand per persoon en zijn dossier.** Het inplannen gebeurt in Team (J2). Mensen toont wie er op het project staat, met de standen en de knop per persoon zoals nu.
 - **De dagen** in de lijst worden de shifts van iemand op dit project, kort: 3 shifts, 12 tot en met 14 juni. Openen toont ze.
 - **Eigen medewerkers** staan hier niet: zij hebben geen klus en geen dossier. Ze staan in Team.
-- **Crew van een leverancier** staat hier onder de leverancier, met per naam alleen of een vereist certificaat ontbreekt (PL-2). Het is geen keten zoals in E4.5: het bedrijf ziet geen prijs en geen dossier van de crew (J12, open punt 1).
+- **Crew van een leverancier** staat hier onder de leverancier, met per naam alleen of een vereist certificaat ontbreekt (PL-2). Het is geen keten zoals in E4.5: het bedrijf ziet geen prijs en geen dossier van de crew (J12 9, besloten).
 - **Annuleren** van een klus haalt de persoon van al zijn shifts. Een enkele shift leegmaken gebeurt in Team.
 
 ## Klaar wanneer

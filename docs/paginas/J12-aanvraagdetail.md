@@ -29,7 +29,7 @@ Van Aanvragen (J11). Van een melding: een nieuwe aanvraag, een gewijzigde shift,
 | Een zzp'er heeft zijn klus afgewezen, of een deel | Iemand anders kiezen |
 | Het bedrijf trok een plek in waar een zzp'er op staat | Bekijk plek |
 
-3. **De afspraak.** Gold er bij het versturen een vaste afspraak (J10), dan per rol de afgesproken prijs. Zo niet: een regel dat er geen vaste afspraak was, met de link naar J10.
+3. **De afspraak.** Gold er bij het versturen een vaste afspraak (J10), dan per rol de afgesproken prijs, met de toeslagen. Zo niet: een regel dat er geen vaste afspraak was, met de link naar J10.
 4. **Het bericht van de planner**, als hij er een meestuurde.
 5. **Wat er gevraagd is, per dag.** Per shift de naam, het begin en het eind, en per rol de plekken. Bij elke rol de vereiste certificaten van het bedrijf, en welke rol van jou erbij hoort. Per plek staan de standen van Team (J2 3), met wat alleen de leverancier ziet: of iemand in dienst is of zzp'er, de stand van de klus van een zzp'er, en Niet te leveren:
 
@@ -128,7 +128,7 @@ Een crewlid ziet alleen zijn eigen shifts in zijn agenda, of zijn klus (F4).
 
 ## 9. Open punten
 
-1. **Wat het bedrijf ziet van een zzp'er die via een leverancier komt.** PL-2 en J2 zeggen: alleen de naam en of een vereist certificaat ontbreekt. Voor een keten zeggen KE-5, E4.5 en DATABASE 10.4 (principe 5) dat het bedrijf erboven van elke schakel ook de prijs, het verschil en ja of nee op een vastgelegd dossier ziet. E4.1 zet crew onder de leverancier, maar niet als keten (E4.1 10). Dit document volgt PL-2. Voorstel: zo houden voor iemand in dienst. Voor een zzp'er ook ja of nee op een vastgelegd dossier, zonder uitkomst, zodat het bedrijf ziet dat elke schakel zijn zaken regelt (KE-5). Geen prijs: tussen bedrijf en leverancier is er geen klus om een verschil mee te maken.
+1. **Wat het bedrijf ziet van een zzp'er die via een leverancier komt.** Besloten door Pascal op 24-12: alleen de naam en of een vereist certificaat ontbreekt, zoals bij iemand in dienst (PL-2). Geen ja of nee op zijn dossier, geen prijs en geen uitkomst. De leverancier is verantwoordelijk voor zijn eigen mensen, en het bedrijf ziet niet wie zzp'er is. Dit is anders dan een keten (KE-5, E4.5).
 2. **Iemand in dienst onder leiding van het bedrijf.** Dat is het ter beschikking stellen van arbeid (DOSSIER 7.4), en er is geen dossier dat de vraag stelt. Voorstel: de neutrale melding van DOSSIER 7.4 ook bij de leverancier als hij iemand in dienst kiest en er bij zijn onderneming geen toelating staat. Geen blokkade, en het bedrijf ziet hem niet. Een vraag voor de jurist, met erbij of een bedrijf vanaf 2028 moet kunnen zien of zijn leverancier is toegelaten.
 
 ## Klaar wanneer

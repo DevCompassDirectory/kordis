@@ -23,7 +23,7 @@ Van het paspoort (F1). Na het opslaan terug naar het paspoort, of door naar Mijn
 | Onderdeel | Wat hij invult |
 |---|---|
 | Prijs | per uur of per dag, zonder btw. Bij een dagprijs het aantal uren dat bij een dag hoort |
-| Toeslagen | nacht, weekend en feestdag. Per toeslag kiest hij: een percentage van de prijs, of een vast bedrag per uur of per dag. Leeg laten kan |
+| Toeslagen | nacht, weekend en feestdag, en met Planning ook avond (ARCHITECTUUR 3.89). Per toeslag kiest hij: een percentage van de prijs, of een vast bedrag per uur of per dag. Leeg laten kan |
 | Reisuren | hoeveel reistijd voor eigen rekening is, en wat hij daarna rekent |
 | Reiskosten | een bedrag per kilometer, of de werkelijke kosten |
 | Verblijf | wat hij bij meerdaagse klussen verwacht: hotel of huisje |

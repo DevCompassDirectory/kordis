@@ -1492,7 +1492,7 @@ create index on terms_proposals (booking_id) where booking_id is not null;
 
 **Kordis stelt nooit een prijs of een voorwaarde voor.** Er is geen kolom met een standaard, geen voorbeeldbedrag en geen functie die een set vult. Een set komt altijd van een persoon, en `authored_by` zegt wie.
 
-**Een toeslag is een percentage of een vast bedrag.** Per toeslag (nacht, weekend, feestdag) vult de persoon een van de twee in, of niets. Bij een bedrag kiest hij of het per uur of per dag geldt. De tabel weigert een toeslag met allebei, en een bedrag zonder eenheid. Omdat elke set zijn eigen toeslagen heeft, kan het per soort werk en per opdrachtgever verschillen.
+**Een toeslag is een percentage of een vast bedrag.** Per toeslag (nacht, weekend, feestdag, en met Planning ook avond: P.4, ARCHITECTUUR 3.89) vult de persoon een van de twee in, of niets. Bij een bedrag kiest hij of het per uur of per dag geldt. De tabel weigert een toeslag met allebei, en een bedrag zonder eenheid. Omdat elke set zijn eigen toeslagen heeft, kan het per soort werk en per opdrachtgever verschillen.
 
 **Een dagprijs heeft altijd uren.** Zonder de uren die bij een dag horen valt een dagprijs niet te vergelijken met de wettelijke grens, en weet een opdrachtgever niet wat een dag is. De tabel weigert hem daarom. In 2.0 was dat alleen een regel van de pagina.
 

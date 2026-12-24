@@ -55,7 +55,7 @@ Op een telefoon is elke aanvraag een gestapelde regel.
 - **Beantwoord** betekent: elke plek heeft een naam of staat op Niet te leveren (J12). Een zzp'er die nog moet accepteren, telt als Bezig.
 - **Verlopen.** De eerste shift begon voordat er een plek was ingevuld.
 - **Crew leveren staat uit** (H4). Wat er was, blijft leesbaar, met bovenaan een regel dat Crew leveren uit staat en een link naar H4. Nieuwe aanvragen komen niet binnen. Was het nooit aan, dan is de pagina er niet en gaat de bewaker naar H4.
-- **Na opzeggen.** Alles leesbaar. Nieuwe aanvragen komen niet binnen en toewijzen kan niet, zoals inplannen in Team (J2, open punt 1). De knoppen zeggen waarom en wijzen naar H4.
+- **Na opzeggen.** Alles leesbaar. Nieuwe aanvragen komen niet binnen en toewijzen kan niet, zoals inplannen in Team (J2 9). De knoppen zeggen waarom en wijzen naar H4.
 - **Tijdens de pilot.** Geen verschil.
 - **Laden, mislukt** volgens de leeswijzer.
 

@@ -291,7 +291,7 @@ Eerst de site en de voorbereiding, zoals voor de rest van de kern. De bouwstappe
 | P.1 | De site en de prijs: Planning in de kern, 49,50 euro | A02, A04, A08, A13, H04, TEKSTEN-SITE en TEKSTEN-APP-M0 (`auth.choose.company.price`, `settings.modules.*`), `site/modules.ts`, `site/pricing.ts`, een migratie voor `modules`, en een nieuwe versie van de voorwaarden en de pilotafspraak (JURIDISCH 187 en 348) | de prijs op Prijzen is die uit `modules`, het jaar is twaalf maanden voor de prijs van tien, Planning staat niet meer als losse module |
 | P.2 | De paginadocumenten van Planning | J1 tot en met J15, en wat Planning verandert aan D1, D2, D4, E00, E3, E4, E4.1, E5, E6, E10, E12, E13 tot en met E15, F1, F4, F5, F9, G1, G3, H3, H4, H5 en H6. F3 en F8 volgen D2 en D4. Geschreven op 24-12, de keuzes in ARCHITECTUUR 3.89 | elke flow PL-1 tot en met PL-12 heeft zijn pagina's, en PL-1 loopt zonder het project te verlaten. Pascal heeft ze nagekeken |
 | P.3 | De teksten van Planning | een TEKSTEN-document voor Planning | Pascal heeft ze nagekeken |
-| P.4 | De tabellen en functies | DATABASE, met geteste SQL in `docs/sql` | de databasetest en de tegenproef |
+| P.4 | De tabellen en functies | DATABASE, met geteste SQL in `docs/sql`. Ook de toeslag voor avond in `terms_sets` (ARCHITECTUUR 3.89) | de databasetest en de tegenproef |
 | P.5 | De bouwstenen | COMPONENTS | |
 | P.6 | De bouwstappen van Planning | dit BOUWPLAN | |
 

@@ -284,7 +284,7 @@ Over afspraken:
 - **Een klus heeft een prijs.** Een uurprijs of een dagprijs, voor de hele klus. Is er echt een ander tarief voor ander werk, dan is dat een tweede klus.
 - **Kordis legt vast, het bedenkt niets.** De afspraak is meestal al gemaakt, aan de telefoon of op een eerdere klus. De planner vult hem in, de zzp'er ziet hem voor hij accepteert, en hij komt in de opdrachtbevestiging. Kordis stelt nooit een prijs of een voorwaarde voor.
 - **De afspraak komt voor de klus.** Bedrijf en zzp'er maken kennis en leggen de afspraak een keer vast. De zzp'er biedt daarbij zijn eigen voorwaarden aan. Bij elke klus daarna staat de afspraak klaar. Een nieuwe afspraak per project is er alleen als het project meer of iets anders vraagt (KE-22, KE-24).
-- **Wat er in een afspraak staat.** De prijs per uur of per dag, zonder btw, met bij een dagprijs de uren die bij een dag horen. Toeslagen voor nacht, weekend en feestdag, elk als percentage of als vast bedrag per uur of per dag. Reisuren: hoeveel voor eigen tijd en wat daarna betaald wordt. Reiskosten: een bedrag per kilometer of de werkelijke kosten. Verblijf bij meerdaagse klussen: hotel of huisje. Maaltijden: ontbijt, lunch, avondeten.
+- **Wat er in een afspraak staat.** De prijs per uur of per dag, zonder btw, met bij een dagprijs de uren die bij een dag horen. Toeslagen voor avond, nacht, weekend en feestdag (avond komt met Planning), elk als percentage of als vast bedrag per uur of per dag. Reisuren: hoeveel voor eigen tijd en wat daarna betaald wordt. Reiskosten: een bedrag per kilometer of de werkelijke kosten. Verblijf bij meerdaagse klussen: hotel of huisje. Maaltijden: ontbijt, lunch, avondeten.
 - **De grens van het rechtsvermoeden.** Die grens is een bedrag per uur. Bij een dagprijs heeft de app dus ook de afgesproken uren per dag nodig om te kunnen vergelijken. Zie open keuze 19.
 
 Waarom vastleggen voor het tekenen komt: de bevestiging wordt gemaakt uit de antwoorden. Die mogen daarna niet meer veranderen. Een document toevoegen aan een vastgelegd dossier kan al (PAGES, Dossierdetail).
@@ -783,7 +783,7 @@ Klaar wanneer: beide kanten akkoord zijn met dezelfde uren.
 - Wie: eigenaar, planner
 - Begint bij: Toeslagen (K7)
 
-1. Eigenaar zet de toeslagen die het bedrijf meestal hanteert: nacht, weekend, feestdag (K7)
+1. Eigenaar zet de toeslagen die het bedrijf meestal hanteert: avond, nacht, weekend, feestdag (K7)
 2. Die staan als uitgangspunt klaar wanneer de planner de afspraken van een klus invult. Wat geldt, is wat in de afspraak staat (E6, E12)
 3. Bij het akkoord op de uren rekent de app de toeslag uit volgens de afspraak (K2)
 
