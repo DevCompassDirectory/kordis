@@ -1,6 +1,8 @@
 // The patterns of V.2 on /_dev/ui, with their states. Only in development; the values are made up.
 import { type ReactNode, useState } from "react";
 import {
+  RolePicker,
+  ShiftLine,
   Attribution,
   DeadlineRow,
   FilterBar,
@@ -63,6 +65,25 @@ function FilterExample() {
       />
       <Card>{list.active ? <FilteredEmpty onReset={list.reset} /> : <p className="m-0 text-text-muted">Kies een filter.</p>}</Card>
     </>
+  );
+}
+
+function RoleExample() {
+  const [roles, setRoles] = useState([{ id: "r1", name: "stagehand" }, { id: "r2", name: "rigger" }]);
+  const [value, setValue] = useState<string[]>(["r1"]);
+  return (
+    <RolePicker
+      roles={roles}
+      value={value}
+      onChange={setValue}
+      onCreate={async (name) => {
+        const id = `r${roles.length + 1}`;
+        setRoles((all) => [...all, { id, name }]);
+        return { id };
+      }}
+      createLabel="Nieuwe rol"
+      createHint="Een naam is genoeg."
+    />
   );
 }
 
@@ -189,6 +210,15 @@ export function PatternCatalog() {
           />
         </Card>
         <TermsSummary terms={terms} density="headline" />
+      </Section>
+
+      <Section title="ShiftLine en RolePicker (Planning)">
+        <div className="flex flex-col gap-2">
+          <ShiftLine day="2027-03-03" startsAt="2027-03-03T07:00:00Z" endsAt="2027-03-03T16:00:00Z" name="Opbouw" roleName="stagehand" />
+          <ShiftLine day="2027-03-03" startsAt="2027-03-03T21:00:00Z" endsAt="2027-03-04T03:00:00Z" name="Afbouw" state="awaiting_times" />
+          <ShiftLine day="2027-03-04" startsAt="2027-03-04T11:00:00Z" endsAt="2027-03-04T19:00:00Z" name="Show" state="removed" removedOn="2027-03-01" />
+        </div>
+        <RoleExample />
       </Section>
     </>
   );

@@ -43,6 +43,8 @@ import type notificationsTexts from "./locales/nl/notifications.json";
 import type notificationTexts from "./locales/nl/notification.json";
 import type notifSettingsTexts from "./locales/nl/notifSettings.json";
 import type calendarTexts from "./locales/nl/calendar.json";
+import type shiftTexts from "./locales/nl/shift.json";
+import type daysTexts from "./locales/nl/days.json";
 import common from "./locales/nl/common.json";
 import dossier from "./locales/nl/dossier.json";
 import question from "./locales/nl/question.json";
@@ -98,6 +100,8 @@ export interface LazyResources {
   myInquiries: typeof myInquiriesTexts;
   start: typeof startTexts;
   dossiers: typeof dossiersTexts;
+  shift: typeof shiftTexts;
+  days: typeof daysTexts;
   history: typeof historyTexts;
   availability: typeof availabilityTexts;
   agenda: typeof agendaTexts;

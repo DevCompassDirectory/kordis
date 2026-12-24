@@ -1,7 +1,9 @@
 // The texts of the projects (namespaces projects and project) load with their pages (ARCHITECTUUR 3.2, 3.62).
 import "./abroad";
 import "./agreement";
+import "./planning";
 import chain from "./locales/nl/chain.json";
+import days from "./locales/nl/days.json";
 import history from "./locales/nl/history.json";
 import job from "./locales/nl/job.json";
 import people from "./locales/nl/people.json";
@@ -21,3 +23,5 @@ if (!i18next.hasResourceBundle("nl", "projectDocs")) i18next.addResourceBundle("
 if (!i18next.hasResourceBundle("nl", "chain")) i18next.addResourceBundle("nl", "chain", chain);
 // The tab Historie (2.17).
 if (!i18next.hasResourceBundle("nl", "history")) i18next.addResourceBundle("nl", "history", history);
+// The tab Dagen (P.7).
+if (!i18next.hasResourceBundle("nl", "days")) i18next.addResourceBundle("nl", "days", days);

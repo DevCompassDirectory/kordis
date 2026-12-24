@@ -70,6 +70,7 @@ export const paths = {
   projectHistory: { path: "/projecten/:id/historie", page: "E4.4", kind: "app" },
   projectChain: { path: "/projecten/:id/keten", page: "E4.5", kind: "app" },
   projectRoles: { path: "/projecten/:id/rollen", page: "E4.6", kind: "app" },
+  projectDays: { path: "/projecten/:id/dagen", page: "J1", kind: "app" },
   projectEdit: { path: "/projecten/:id/bewerken", page: "E5", kind: "app" },
   projectHire: { path: "/projecten/:id/inhuren", page: "E6", kind: "app" },
   dossiers: { path: "/dossiers", page: "E7", kind: "app" },

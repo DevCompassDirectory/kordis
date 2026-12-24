@@ -1,0 +1,114 @@
+// The edge functions of Planning (DATABASE 15, ARCHITECTUUR 3.91 and 3.94). Each calls one write function with
+// a p_actor, with the service role. That function decides who may, writes the notifications and gives their ids
+// back. Then the mails, from planning_mail_rows (0073), following the preferences (loggedSender). A mail that
+// fails never stops the answer.
+import type { z } from "zod";
+import { corsHeaders, type ErrorCode, type FunctionError, fail, ok, readObject, siteOrigin } from "./http.ts";
+import { type PlanningMailRow, planningMail } from "./mail/planningMails.ts";
+import type { SendMail } from "./mail/send.ts";
+import { type RateLimitHit, limit } from "./rateLimit.ts";
+import type { GetUser } from "./session.ts";
+
+/** What every write function of Planning answers. */
+export interface PlanningResult {
+  code: string;
+  notificationIds?: string[];
+  [key: string]: unknown;
+}
+
+export interface PlanningDeps {
+  getUser: GetUser;
+  hit: RateLimitHit;
+  send: SendMail;
+  mailRows: (ids: string[]) => Promise<PlanningMailRow[]>;
+  markMailed?: (notificationId: string) => Promise<void>;
+  origins: string[];
+  now: () => Date;
+}
+
+/** The codes of the database, in the words of the browser (functionError). */
+export function planningError(code: string): FunctionError {
+  switch (code) {
+    case "not_allowed":
+    case "not_found":
+      return { code: "not_found" };
+    case "closed":
+      return { code: "locked" };
+    case "invalid":
+      return { code: "invalid_input" };
+    case "outside_period":
+    case "last_shift":
+    case "conflict":
+      return { code: "conflict", reason: code };
+    default:
+      return { code: "unavailable" as ErrorCode };
+  }
+}
+
+/** Mails the notifications; returns how many went. */
+export async function mailPlanning(ids: string[], deps: Pick<PlanningDeps, "send" | "mailRows" | "markMailed">, origin: string): Promise<number> {
+  if (ids.length === 0) return 0;
+  let sent = 0;
+  const rows = await deps.mailRows(ids).catch(() => [] as PlanningMailRow[]);
+  for (const row of rows) {
+    const mail = planningMail(origin, row);
+    if (!mail) continue;
+    const result = await deps.send(mail).catch(() => ({ sent: false }));
+    if (result.sent) {
+      sent += 1;
+      await deps.markMailed?.(row.notification_id).catch(() => undefined);
+    }
+  }
+  return sent;
+}
+
+/**
+ * One handler for a write of Planning: a session, a limit per hour, the input, the call, the mails. `answer`
+ * picks what the browser gets back from the result of the database, without the notification ids.
+ */
+export function planningHandler<S extends z.ZodType>(options: {
+  name: string;
+  perHour: number;
+  schema: S;
+  call: (actor: string, input: z.infer<S>) => Promise<PlanningResult>;
+  answer: (result: PlanningResult) => unknown;
+}) {
+  return async function handle(request: Request, deps: PlanningDeps): Promise<Response> {
+    const origin = request.headers.get("origin");
+    const headers = corsHeaders(origin, deps.origins);
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
+    if (request.method !== "POST") return fail({ code: "not_found" }, headers);
+
+    let user;
+    try {
+      user = await deps.getUser(request.headers.get("authorization"));
+    } catch {
+      return fail({ code: "unavailable" }, headers);
+    }
+    if (!user) return fail({ code: "not_found" }, headers);
+
+    try {
+      const minutes = await limit(deps.hit, [`user:${user.id}`], options.name, options.perHour, 3600, deps.now());
+      if (minutes !== null) return fail({ code: "rate_limited", minutes }, headers);
+    } catch {
+      return fail({ code: "unavailable" }, headers);
+    }
+
+    const parsed = options.schema.safeParse((await readObject(request)) ?? {});
+    if (!parsed.success) {
+      const field = parsed.error.issues[0]?.path[0];
+      return fail({ code: "invalid_input", ...(typeof field === "string" ? { field } : {}) }, headers);
+    }
+
+    let result: PlanningResult;
+    try {
+      result = await options.call(user.id, parsed.data);
+    } catch {
+      return fail({ code: "unavailable" }, headers);
+    }
+    if (result.code !== "ok") return fail(planningError(result.code), headers);
+
+    const mailed = await mailPlanning(result.notificationIds ?? [], deps, siteOrigin(origin, deps.origins)).catch(() => 0);
+    return ok({ ...(options.answer(result) as object), mailed }, headers);
+  };
+}

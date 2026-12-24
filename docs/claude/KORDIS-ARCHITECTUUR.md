@@ -1708,3 +1708,17 @@ Pascal gaf akkoord op twee woorden die anders zijn dan de paginadocumenten van P
 | De privacyverklaring | een versie per stap die iets nieuws verwerkt (P.14, P.16, P.17), niet een versie vooraf |
 | Het geheim voor de agenda's | `CALENDAR_SECRET` in Supabase, een poort voor P.17. De edge function versleutelt het adres voor het in `calendar_source_addresses` komt (3.91) |
 
+### 3.94 Dagen (P.7, 24-12)
+
+| Onderwerp | Keuze |
+|---|---|
+| Wat een mail van Planning zegt | migratie 0073: `planning_mail_rows(p_ids)`, alleen voor de service role. Per melding het adres, de soort, het project, het bedrijf en de shift met zijn tijden in Nederlandse tijd. Bij een voorstel ook de oude tijden, die staan dan nog op de plek. Nooit een prijs. Crew komt met P.13 |
+| De edge functions van Planning | een gedeelde opbouw in `_shared/planning.ts`: sessie, grens per uur, invoer, de functie met `p_actor`, dan de mails volgens de voorkeuren en `reminder_emailed`. Een mail die faalt, houdt het antwoord niet tegen. De codes van de database worden die van de browser: `not_allowed` wordt `not_found`, `closed` wordt `locked`, `outside_period` en `last_shift` worden `conflict` met een reden |
+| De groep van de mails | `planning` in de voorkeuren, voor `shift.changed`, `shift.changedStaff`, `shift.removed` en `shift.removedStaff`. Een zzp'er gaat naar zijn klus (F4), een medewerker naar zijn agenda (G1) |
+| Team komt met P.9 | tot dan is de stap Team in de balk tekst zonder link, staat er geen knop Volgende: team, opent een project met dagen nog niet op Team, en is er geen primaire actie Iemand inplannen |
+| Mensen op een shift | kan pas vanaf P.9. De mails bij nieuwe tijden en bij weghalen zijn er nu en getest met unittests en N517 tot en met N520; echt verstuurd worden ze vanaf P.9. De laatste shift van een klus (`last_shift`) en een kortere periode met mensen erop (E5) krijgen hun venster met P.9 |
+| De tab Dagen | elke dag van de periode staat er, een dag zonder shifts als Geen werk op deze dag. Kopiëren en een shift op meer dagen gebruiken een venster om dagen te kiezen. Gearchiveerd of zonder abonnement: alles leesbaar, niets aan te passen (`open` uit `project_planning`) |
+| De volgorde van de tabs | Rollen, Dagen, Mensen, dan de rest (E4 10). De kop telt de plekken naast de dossiers, als er plekken zijn. De primaire actie is Rollen toevoegen of Dagen invullen, behalve op die tab zelf |
+| Een tijd | een nieuw veld `TimeInput` in `core/ui`: het tijdveld van de browser, 24 uur, per vijf minuten |
+| De mappen | de module had geen mappen `hooks/` en `schemas/`: `planning.ts`, `usePlanning.ts` en `shiftSchema.ts` staan naast `roles.ts` en `useRoles.ts`, zoals de rest van de module |
+

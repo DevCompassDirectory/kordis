@@ -195,6 +195,7 @@ interface TextInputProps   { name: string; type?: 'text' | 'email' | 'password' 
 interface TextareaProps    { name: string; value: string; onChange: (v: string) => void; rows?: number; }
 interface AmountInputProps { name: string; value: number | null; onChange: (cents: number | null) => void; suffix?: string; }
 interface NumberInputProps { name: string; value: number | null; onChange: (v: number | null) => void; min?: number; max?: number; step?: number; suffix?: string; }
+interface TimeInputProps { name: string; value: string; onChange: (v: string) => void; }   // het tijdveld van de browser, 24 uur (P.7)
 interface DateInputProps   { name: string; value: string | null; onChange: (v: string | null) => void; min?: string; max?: string; }
 interface SwitchProps      { name: string; checked: boolean; onChange: (v: boolean) => void; label: string; }
 interface CheckboxProps    { name: string; checked: boolean; onChange: (v: boolean) => void; children: ReactNode; }
@@ -411,8 +412,9 @@ type SlotState =
 
 type ShiftState = 'waiting' | 'proposal_sent' | 'unconfirmed' | 'confirmed' | 'awaiting_times' | 'signed_off' | 'removed';
 
-function slotState(a: PlanningSlot, viewer: 'company' | 'supplier'): SlotState;
-function slotCount(slots: SlotState[]): { filled: number; asked: number; open: number; over: number };
+function slotState(a: PlanningSlot): SlotState | null;                       // null: een concept, een vervallen of afgezegde plek
+function slotCount(needed: number, states: Array<SlotState | null>, inquired?: number): { filled: number; asked: number; open: number; over: number };
+function addCounts(counts: SlotCount[]): SlotCount;                          // per shift, per dag, per project
 ```
 
 - **De stand volgt uit de database.** `slotState` leest wat `project_planning` per plek geeft (`assignment_state` en de soort). Hij rekent niets zelf uit wat de database al zegt, net als `personStep` (3.5).
@@ -420,6 +422,8 @@ function slotCount(slots: SlotState[]): { filled: number; asked: number; open: n
 - **Afgemeld telt als open.** Bij crew staat er voor het bedrijf geen knop Vervanger zoeken: de leverancier kiest (J12).
 - **De telling is in woorden.** `status.slot.count` en `status.slot.over`, zonder kleur. Een project telt op, het oordeelt niet (8.2). E4, J2, J5 en J12 tellen zo.
 - **Een shift die vervalt,** blijft voor wie erop stond zichtbaar als `removed`, met de datum.
+- **De kant van de leverancier** (J12) komt met P.13: dan krijgt `slotState` de kijker erbij. Tot dan kijkt alleen het bedrijf (P.7, ARCHITECTUUR 3.94).
+- **Uitgevraagde plekken** komen als getal binnen, uit `inquired` per rol in `project_planning`, en tellen als gevraagd.
 
 ## 4. Patronen
 
@@ -786,6 +790,7 @@ interface ShiftLineProps {
   day: string; startsAt: string; endsAt: string;   // een shift over middernacht hoort bij de dag waarop hij begint
   roleName?: string; name?: string;                // de rol en de vrije naam van de shift
   state?: ShiftState;                              // alleen voor wie erop staat
+  removedOn?: string;                              // bij removed: de dag waarop hij verviel
 }
 ```
 
@@ -883,11 +888,13 @@ interface RolePickerProps {
   roles: Array<{ id: string; name: string }>;                  // Onze rollen (H8)
   value: string[]; onChange: (ids: string[]) => void;
   onCreate?: (name: string) => Promise<{ id: string }>;        // een nieuwe rol met alleen een naam
+  createLabel?: string; createHint?: string;                   // de teksten van het veld, van de pagina, zoals bij een Field
 }
 interface CertificateFlagProps { state: 'missing' | 'expiring' | 'expired' | 'not_shared' }
 ```
 
 - **Een rolnaam krijgt geen meervoud.** Een aantal staat als 4 × stagehand.
+- **Een naam die al een rol is,** vinkt die rol aan in plaats van een tweede te maken (P.7).
 - **`CertificateFlag` is een teken met een woord**, uit `certificateStatus` (V.2). Bij crew van een leverancier ziet het bedrijf alleen `missing` (J12).
 
 `RoleLabels` en `CertificateFlag` staan op E4.1, J6, J12, J13 en J14. `RolePicker` staat op J1, J6, J13 en J14.

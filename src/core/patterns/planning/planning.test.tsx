@@ -1,0 +1,63 @@
+import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { describe, expect, expectTypeOf, it, vi } from "vitest";
+import { renderUi } from "~/test/render";
+import { RolePicker } from "./RolePicker";
+import { ShiftLine, type ShiftLineProps, shiftDayOf } from "./ShiftLine";
+
+describe("ShiftLine", () => {
+  it("shows the day, the name, the times and the role", () => {
+    renderUi(<ShiftLine day="2027-03-03" startsAt="2027-03-03T07:00:00Z" endsAt="2027-03-03T16:00:00Z" name="Opbouw" roleName="stagehand" />);
+    expect(screen.getByText("wo 3 mrt")).toBeInTheDocument();
+    expect(screen.getByText("Opbouw, 08:00 tot 17:00")).toBeInTheDocument();
+    expect(screen.getByText("als stagehand")).toBeInTheDocument();
+  });
+
+  it("says the next day for a shift past midnight, and keeps it on the day it starts", () => {
+    renderUi(<ShiftLine day="2027-03-03" startsAt="2027-03-03T21:00:00Z" endsAt="2027-03-04T03:00:00Z" name="Afbouw" />);
+    expect(screen.getByText("Afbouw, 22:00 tot 04:00 de volgende dag")).toBeInTheDocument();
+    expect(shiftDayOf("2027-03-03T23:30:00Z")).toBe("2027-03-04");
+  });
+
+  it("shows the state only for whoever stands on it, with the day it lapsed", () => {
+    renderUi(<ShiftLine day="2027-03-03" startsAt="2027-03-03T07:00:00Z" endsAt="2027-03-03T16:00:00Z" state="removed" removedOn="2027-03-01" />);
+    expect(screen.getByText("Vervallen op ma 1 mrt")).toBeInTheDocument();
+  });
+
+  it("has no prop for a price, a count or other names", () => {
+    expectTypeOf<ShiftLineProps>().not.toHaveProperty("rate");
+    expectTypeOf<ShiftLineProps>().not.toHaveProperty("count");
+    expectTypeOf<ShiftLineProps>().not.toHaveProperty("others");
+  });
+});
+
+describe("RolePicker", () => {
+  const roles = [{ id: "r1", name: "stagehand" }, { id: "r2", name: "rigger" }];
+
+  it("chooses and unchooses roles", () => {
+    const onChange = vi.fn();
+    renderUi(<RolePicker roles={roles} value={["r1"]} onChange={onChange} />);
+    fireEvent.click(screen.getByLabelText("rigger"));
+    expect(onChange).toHaveBeenLastCalledWith(["r1", "r2"]);
+    fireEvent.click(screen.getByLabelText("stagehand"));
+    expect(onChange).toHaveBeenLastCalledWith([]);
+  });
+
+  it("makes a new role with only a name, and picks an existing one instead of a double", async () => {
+    const onChange = vi.fn();
+    const onCreate = vi.fn(async () => ({ id: "r3" }));
+    renderUi(<RolePicker roles={roles} value={[]} onChange={onChange} onCreate={onCreate} createLabel="Nieuwe rol" />);
+    fireEvent.change(screen.getByRole("textbox", { name: "Nieuwe rol" }), { target: { value: "Rigger" } });
+    fireEvent.click(screen.getByRole("button", { name: "Nieuwe rol" }));
+    expect(onCreate).not.toHaveBeenCalled();
+    expect(onChange).toHaveBeenLastCalledWith(["r2"]);
+    fireEvent.change(screen.getByRole("textbox", { name: "Nieuwe rol" }), { target: { value: "lichttechnicus" } });
+    fireEvent.click(screen.getByRole("button", { name: "Nieuwe rol" }));
+    await waitFor(() => expect(onChange).toHaveBeenLastCalledWith(["r3"]));
+    expect(onCreate).toHaveBeenCalledWith("lichttechnicus");
+  });
+
+  it("has no field to make a role without onCreate", () => {
+    renderUi(<RolePicker roles={roles} value={[]} onChange={() => {}} />);
+    expect(screen.queryByRole("textbox")).toBeNull();
+  });
+});

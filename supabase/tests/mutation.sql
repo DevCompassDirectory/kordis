@@ -361,3 +361,5 @@ create or replace function crew_project_readers(p_project uuid) returns setof uu
 -- P.4 (review): een concept laat de zzp'er zijn shift al zien
 create or replace function is_my_assignment(a shift_assignments) returns boolean language sql stable security definer set search_path = public as $$
   select auth.uid() is not null and assignment_profile(a) = auth.uid() $$;
+-- P.7: de browser leest wat een mail van Planning zegt
+grant execute on function planning_mail_rows(uuid[]) to authenticated;

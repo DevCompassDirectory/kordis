@@ -59,3 +59,7 @@ export type { CountryRulesProps } from "./abroad/CountryRules";
 export { SubmitItemDialog } from "./abroad/SubmitItemDialog";
 export { AvailabilityStrip } from "./availability/AvailabilityStrip";
 export type { AvailabilityStripProps } from "./availability/AvailabilityStrip";
+export { ShiftLine, shiftDayOf, shiftTimeZone } from "./planning/ShiftLine";
+export type { ShiftLineProps } from "./planning/ShiftLine";
+export { RolePicker } from "./planning/RolePicker";
+export type { RolePickerProps } from "./planning/RolePicker";

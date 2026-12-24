@@ -88,7 +88,7 @@ export function brevoSender(apiKey: string | undefined, from: string | undefined
 }
 
 /** The groups of H5 that can be turned off. */
-export type MailGroup = "booking" | "dossier" | "network" | "inquiry" | "account";
+export type MailGroup = "booking" | "dossier" | "network" | "inquiry" | "planning" | "messages" | "crew" | "account";
 
 const groups: Record<string, MailGroup> = {
   "job.accepted": "booking",
@@ -116,6 +116,10 @@ const groups: Record<string, MailGroup> = {
   "inquiry.cancelled": "inquiry",
   "inquiry.closed": "inquiry",
   "inquiry.notThisTime": "inquiry",
+  "shift.changed": "planning",
+  "shift.changedStaff": "planning",
+  "shift.removed": "planning",
+  "shift.removedStaff": "planning",
   "member.declined": "account",
   "link.requested": "account",
 };

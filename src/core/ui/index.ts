@@ -40,6 +40,8 @@ export { Textarea } from "./Textarea";
 export type { TextareaProps } from "./Textarea";
 export { TextInput } from "./TextInput";
 export type { TextInputProps } from "./TextInput";
+export { TimeInput } from "./TimeInput";
+export type { TimeInputProps } from "./TimeInput";
 export { Async } from "./Async";
 export type { AsyncProps } from "./Async";
 export { ConfirmDialog } from "./ConfirmDialog";

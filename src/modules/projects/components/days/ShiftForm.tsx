@@ -1,0 +1,134 @@
+// Shift toevoegen and changing a shift (J1 4): a free name, a begin and an end, also past midnight, and per role
+// of the project a number. A role that is not there yet is made here with only a name. Changing the times of a
+// shift with people on it asks first how it goes on (ChangeTimesDialog).
+import { useState } from "react";
+import type { TextKey } from "~/core/i18n/resources";
+import { useText } from "~/core/i18n/useText";
+import { RolePicker, shiftTimeZone } from "~/core/patterns";
+import { Button, Field, InlineNotice, Modal, NumberInput, TextInput, TimeInput } from "~/core/ui";
+import { formatTime } from "~/core/i18n/format";
+import type { PlanningShift } from "~/modules/projects/planning";
+import { endsNextDay, shiftSchema, type ShiftValues } from "~/modules/projects/shiftSchema";
+
+export interface ShiftFormProps {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  shift: PlanningShift | null;
+  roles: Array<{ id: string; name: string }>;
+  onCreateRole: (name: string) => Promise<{ id: string }>;
+  /** Saves; returns a text key to show in the form when it did not work. */
+  onSave: (values: ShiftValues, timesChanged: boolean) => Promise<TextKey | null>;
+}
+
+const startValues = (shift: PlanningShift | null): ShiftValues => ({
+  name: shift?.name ?? "",
+  startsAt: shift ? formatTime(shift.startsAt, shiftTimeZone) : "08:00",
+  endsAt: shift ? formatTime(shift.endsAt, shiftTimeZone) : "17:00",
+  needs: shift?.needs.map((n) => ({ roleId: n.roleId, count: n.count })) ?? [],
+});
+
+export function ShiftForm({ open, onClose, title, shift, roles, onCreateRole, onSave }: ShiftFormProps) {
+  const text = useText();
+  const [values, setValues] = useState<ShiftValues>(() => startValues(shift));
+  const [errors, setErrors] = useState<Partial<Record<"name" | "endsAt", TextKey>>>({});
+  const [problem, setProblem] = useState<TextKey | null>(null);
+  const [busy, setBusy] = useState(false);
+  const set = (patch: Partial<ShiftValues>) => setValues((v) => ({ ...v, ...patch }));
+  const roleIds = values.needs.map((n) => n.roleId);
+  const before = startValues(shift);
+  const timesChanged = shift !== null && (before.startsAt !== values.startsAt || before.endsAt !== values.endsAt);
+
+  async function save() {
+    const parsed = shiftSchema.safeParse(values);
+    if (!parsed.success) {
+      const found: Partial<Record<"name" | "endsAt", TextKey>> = {};
+      for (const issue of parsed.error.issues) {
+        const key = issue.path[0] === "name" ? "name" : "endsAt";
+        found[key] ??= issue.message as TextKey;
+      }
+      return setErrors(found);
+    }
+    setErrors({});
+    setBusy(true);
+    setProblem(null);
+    try {
+      setProblem(await onSave(parsed.data, timesChanged));
+    } catch {
+      setProblem("common.error.generic");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={title}
+      footer={
+        <>
+          <Button onClick={onClose}>{text("common.cancel")}</Button>
+          <Button variant="primary" onClick={() => void save()} loading={busy}>
+            {text("common.save")}
+          </Button>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-5" data-shift-form="">
+        <Field label={text("days.shift.name")} hint={text("days.shift.name.hint")} error={errors.name && text(errors.name)}>
+          <TextInput name="shift-name" value={values.name} onChange={(name) => set({ name })} />
+        </Field>
+        <div className="flex flex-wrap gap-4">
+          <Field label={text("days.shift.start")}>
+            <TimeInput name="shift-start" value={values.startsAt} onChange={(startsAt) => set({ startsAt })} />
+          </Field>
+          <Field
+            label={text("days.shift.end")}
+            error={errors.endsAt && text(errors.endsAt)}
+            hint={endsNextDay(values.startsAt, values.endsAt) ? text("days.shift.end.nextDay") : undefined}
+          >
+            <TimeInput name="shift-end" value={values.endsAt} onChange={(endsAt) => set({ endsAt })} />
+          </Field>
+        </div>
+        <fieldset className="m-0 flex flex-col gap-3 border-0 p-0">
+          <legend className="mb-2 p-0 text-[14px] leading-5 font-medium">{text("days.shift.needs")}</legend>
+          {roles.length === 0 && <p className="m-0 text-[14px] leading-[22px] text-text-secondary">{text("days.noRoles")}</p>}
+          <RolePicker
+            roles={roles}
+            value={roleIds}
+            onChange={(ids) =>
+              set({ needs: ids.map((roleId) => values.needs.find((n) => n.roleId === roleId) ?? { roleId, count: 1 }) })
+            }
+            onCreate={onCreateRole}
+            createLabel={text("days.shift.needs.newRole")}
+            createHint={text("days.shift.needs.newRole.hint")}
+          />
+          {values.needs.length === 0 ? (
+            <p className="m-0 text-[13px] leading-5 text-text-muted">{text("days.shift.needs.none")}</p>
+          ) : (
+            <ul className="m-0 flex list-none flex-col gap-2 p-0">
+              {values.needs.map((need) => (
+                <li key={need.roleId} className="flex items-center justify-between gap-4">
+                  <span className="text-[14px]">{roles.find((r) => r.id === need.roleId)?.name}</span>
+                  <Field label={text("days.shift.needs.count")}>
+                    <NumberInput
+                      name={`count-${need.roleId}`}
+                      value={need.count}
+                      min={1}
+                      max={500}
+                      onChange={(count) =>
+                        set({ needs: values.needs.map((n) => (n.roleId === need.roleId ? { ...n, count: count ?? 1 } : n)) })
+                      }
+                    />
+                  </Field>
+                </li>
+              ))}
+            </ul>
+          )}
+        </fieldset>
+        {problem && <InlineNotice variant="alert" title={text(problem)} />}
+      </div>
+    </Modal>
+  );
+}

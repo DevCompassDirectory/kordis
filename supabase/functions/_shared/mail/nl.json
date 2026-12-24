@@ -389,6 +389,46 @@
       "subject": "De pilot loopt af op {date}",
       "body": "Tot die dag kost Kordis niets. Daarna kun je alles blijven lezen en exporteren, en beslis je zelf of je doorgaat. Er gaat niets vanzelf over in een abonnement.",
       "button": "Naar Modules en abonnement"
+    },
+    "shift.changed": {
+      "subject": "Nieuwe tijden voor je shift op {projectName}",
+      "body": "{orgName} heeft een shift gewijzigd die je accepteerde. Tot je antwoordt, gelden de oude tijden. Antwoorden kan tot de shift begint.",
+      "button": "Nieuwe tijden bekijken"
+    },
+    "shift.row": {
+      "subject": "",
+      "body": "{shift}, {start} tot {end}",
+      "button": ""
+    },
+    "shift.row.nextDay": {
+      "subject": "",
+      "body": "{shift}, {start} tot {end} de volgende dag",
+      "button": ""
+    },
+    "shift.field.was": {
+      "subject": "",
+      "body": "Was",
+      "button": ""
+    },
+    "shift.field.becomes": {
+      "subject": "",
+      "body": "Wordt",
+      "button": ""
+    },
+    "shift.removed": {
+      "subject": "Een shift van je klus op {projectName} is vervallen",
+      "body": "{orgName} heeft {shift} van je klus gehaald. Je andere shifts en je afspraken blijven staan.",
+      "button": "Klus bekijken"
+    },
+    "shift.changedStaff": {
+      "subject": "Nieuwe tijden voor je shift op {projectName}",
+      "body": "{orgName} heeft een shift gewijzigd. De nieuwe tijden staan hieronder en in je agenda.",
+      "button": "Naar je agenda"
+    },
+    "shift.removedStaff": {
+      "subject": "Een shift op {projectName} is vervallen",
+      "body": "{orgName} heeft {shift} weggehaald. Je andere shifts blijven staan.",
+      "button": "Naar je agenda"
     }
   },
   "shared": {

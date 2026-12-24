@@ -5006,6 +5006,15 @@ select test.ok('N322 nieuwe tijden: de medewerker krijgt een melding, de zzp''er
   and (select a.state = 'awaiting_times' and a.starts_at = s.starts_at - interval '1 hour'
          from shift_assignments a join shifts s on s.id = a.shift_id where a.id = test.id('aZ1'))
   and (select count(*) from shift_proposals where booking_id = test.id('bP4') and side = 'hiring_org' and state = 'open') = 1);
+select test.ok('N517 een gewijzigde shift: de medewerker de nieuwe tijden, de zzp''er ook de oude',
+  (select count(*) from planning_mail_rows(array(select jsonb_array_elements_text(test.got('n322') -> 'notificationIds'))::uuid[])) = 2
+  and exists (select 1 from planning_mail_rows(array(select jsonb_array_elements_text(test.got('n322') -> 'notificationIds'))::uuid[]) r
+               where r.kind = 'shift_changed' and r.audience = 'staff' and r.shift_name = 'Opbouw'
+                 and r.start_time = '09:00' and r.end_time = '17:00' and not r.next_day and r.was_start is null
+                 and r.project_name is not null and r.org_name is not null)
+  and exists (select 1 from planning_mail_rows(array(select jsonb_array_elements_text(test.got('n322') -> 'notificationIds'))::uuid[]) r
+               where r.kind = 'shift_change_proposed' and r.audience = 'worker' and r.booking_id is not null
+                 and r.start_time = '09:00' and r.was_start = '08:00' and r.was_end = '17:00'));
 select test.put('spP4', id) from shift_proposals where booking_id = test.id('bP4') and side = 'hiring_org' and state = 'open';
 select test.ok('N323 alleen de zzp''er beantwoordt het voorstel van het bedrijf',
   respond_to_shift_proposal(test.id('P'), test.id('spP4'), true) ->> 'code' = 'not_allowed');
@@ -6416,6 +6425,18 @@ select test.as('Z2');
 select test.ok('N516 is hij uitgenodigd, dan ziet hij zijn shift en zijn plek',
   exists (select 1 from shift_assignments where booking_id = test.id('bDraft'))
   and exists (select 1 from shifts where id = test.id('shAf')));
+reset role;
+
+-- 0073 (P.7): what a mail of Planning needs, read by the edge function with the service role.
+select test.ok('N518 een weggehaalde shift: wie erop stond, met de naam en de dag',
+  exists (select 1 from planning_mail_rows(array(select jsonb_array_elements_text(test.got('n335') -> 'notificationIds'))::uuid[]) r
+           where r.kind = 'shift_removed' and r.shift_name = 'Show' and r.shift_day = current_date + 30));
+select test.ok('N519 een melding buiten Planning geeft geen mail van Planning',
+  not exists (select 1 from planning_mail_rows(array(select id from notifications where kind not like 'shift_%' limit 20))));
+set role authenticated;
+select test.as('O');
+select test.ok('N520 de browser kan niet lezen wat een mail van Planning zegt',
+  test.throws($$select * from planning_mail_rows(array[gen_random_uuid()])$$));
 reset role;
 
 \echo

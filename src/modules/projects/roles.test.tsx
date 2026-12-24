@@ -152,7 +152,7 @@ describe("E4.6 Rollen", () => {
     expect(screen.getByText("11-06-2099 tot en met 13-06-2099 · Duitsland")).toBeTruthy();
     expect(screen.getByText("1 van 4 ingehuurd")).toBeTruthy();
     const labels = document.querySelector("[data-certificates]") as HTMLElement;
-    expect(within(labels).getByText("VCA Basis")).toBeTruthy();
+    expect(await within(labels).findByText("VCA Basis")).toBeTruthy();
     expect(within(labels).getByText("Eigen pas")).toBeTruthy();
     expect(screen.getByText("Nog 3 vragen open")).toBeTruthy();
     expect(screen.getByText(/Open vragen houden het uitnodigen niet tegen/)).toBeTruthy();
