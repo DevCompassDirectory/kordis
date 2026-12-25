@@ -61,7 +61,7 @@ Via de tab Eigen personeel in Netwerk (E10). Vanuit Team (J2), met de link bij E
 
 Bestaand: `org_members` met de rol `employee` (`org_role` kent hem al), `work_roles` (H8), `profile_certificates`, `invite-member` en `accept-org-invite`.
 
-Nieuw in stap P.4, de namen zijn een voorstel: `member_work_roles` (welke rollen van het bedrijf een medewerker kan doen) en `member_rates` (het interne uurtarief in centen, met een datum van ingang). `member_rates` is een eigen tabel, met beveiliging per rij die alleen de eigenaar laat lezen en schrijven: een kolom op `org_members` zou iedereen lezen die de leden ziet. De certificaten van een medewerker leest het bedrijf via een policy voor eigenaar en planner. Rollen en uurtarief opslaan gaat rechtstreeks naar de rijen, onder de beveiliging per rij; er is geen status. De uitnodiging draagt de rollen mee in het token (`org_invite`), zoals in J13, en accepteren zet ze in `member_work_roles`.
+Nieuw in stap P.4, de namen zijn een voorstel: `member_work_roles` (welke rollen van het bedrijf een medewerker kan doen) en `member_rates` (het interne uurtarief in centen, met een datum van ingang). `member_rates` is een eigen tabel, met beveiliging per rij die alleen de eigenaar laat lezen en schrijven: een kolom op `org_members` zou iedereen lezen die de leden ziet. De certificaten van een medewerker leest het bedrijf alleen als hij zijn paspoort met het bedrijf deelt: een schakelaar Delen met je bedrijf op zijn paspoort (F1), die hij zelf aan- en uitzet (P.8, ARCHITECTUUR 3.99). Deelt hij niet, dan staat er Niet gedeeld. Rollen en uurtarief opslaan gaat rechtstreeks naar de rijen, onder de beveiliging per rij; er is geen status. De uitnodiging draagt de rollen mee in het token (`org_invite`), zoals in J13, en accepteren zet ze in `member_work_roles`.
 
 ## 7. Wie wat mag
 
@@ -82,6 +82,8 @@ Een projectleider ziet de medewerkers alleen in Team van zijn eigen projecten, o
 - **Geen verlof en geen rooster.** Kordis houdt geen verlof, contracturen of contract bij. Wie zijn agenda koppelt (H6), is daar bezet.
 - **De rollen zijn die van het bedrijf** (H8). Er is geen gedeelde lijst.
 - **Crewleden** van een crew-leverancier staan in Mijn crew (J13), niet hier.
+
+**Gebouwd in P.8 (24-12).** De tab staat op `/netwerk/personeel`, naast Netwerk. Het paneel van een medewerker opent op dezelfde pagina (`?medewerker=`). Bericht sturen komt met Berichten (P.14); tot Inhuur er is (P.9) leidt een shift naar zijn project. Medewerker uitnodigen opent het venster van H3 met de rol medewerker gekozen (ARCHITECTUUR 3.99).
 
 ## 9. Open punten
 

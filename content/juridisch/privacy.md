@@ -1,7 +1,7 @@
 ---
 title: Privacyverklaring
-version: pilot 0.8
-effectiveFrom: 2026-12-23
+version: pilot 0.9
+effectiveFrom: 2026-12-24
 ---
 
 | Gegeven | Wie het ziet |
@@ -9,6 +9,7 @@ effectiveFrom: 2026-12-23
 | Je paspoort | jij, en een opdrachtgever alleen als je het met hem deelt of tijdens een klus die je hebt geaccepteerd |
 | Je prijs en voorwaarden | jij, en de opdrachtgever aan wie je ze aanbiedt of met wie je ze hebt afgesproken |
 | Een dossier | de twee partijen van die klus |
+| Als medewerker van een bedrijf | de eigenaar en de planners van dat bedrijf zien je rollen en je shifts. Je certificaten alleen als je je paspoort met dat bedrijf deelt; dat zet je zelf aan en uit. Het interne uurtarief dat het bedrijf voor je invult, ziet alleen de eigenaar, jij niet |
 | In een keten | het bedrijf erboven ziet dat je er bent, in welke rol, op welke dagen, voor welke prijs en of er een vereist certificaat ontbreekt. Niet je dossier, niet de rest van je afspraken en niet je paspoort |
 | Wij | niets van de inhoud, tenzij jij toestemming geeft om mee te kijken. Wat we dan openen, wordt vastgelegd en kun je zien |
 
@@ -34,6 +35,8 @@ Legt een bedrijf in {{handelsnaam}} iets vast over de mensen die het inhuurt, zo
 | Uitnodigingen | het e-mailadres van wie je uitnodigt, de rol, wie uitnodigde en wanneer | iemand toegang geven tot je bedrijf, of tot de pilot | uitvoering van de overeenkomst |
 | Paspoort | certificaten, verzekeringen, de ondernemers-intake, je voorwaarden | delen met wie jij kiest | uitvoering van de overeenkomst |
 | Afspraken en klussen | prijs, voorwaarden, dagen, rollen | de afspraak vastleggen | uitvoering van de overeenkomst |
+| Projecten | naam, telefoonnummer en e-mailadres van de projectleider op locatie | wie op een klus staat, weet wie hij aanspreekt | uitvoering van de overeenkomst |
+| Eigen personeel | de rollen van een medewerker, zijn shifts en een intern uurtarief | in opdracht van het bedrijf dat hem inplant | zie de verwerkersovereenkomst |
 | Dossiers | antwoorden, uitkomst, besluiten | in opdracht van het bedrijf | zie de verwerkersovereenkomst |
 | Handtekeningen | naam, e-mailadres, tijdstip, het adres van je verbinding, een kenmerk van het document | bewijs dat er is getekend | uitvoering van de overeenkomst en gerechtvaardigd belang |
 | Berichten | wat je bij een klus schrijft | afstemming | uitvoering van de overeenkomst |

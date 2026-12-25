@@ -43,5 +43,8 @@
   "group.saved": "De groep {name} is gemaakt.",
   "group.exists": "Er is al een groep met deze naam.",
   "lead.note": "Je ziet de mensen op je eigen projecten.",
-  "filtered.empty": "Niemand in je netwerk past bij dit filter."
+  "filtered.empty": "Niemand in je netwerk past bij dit filter.",
+  "tabs.label": "Onderdelen van Netwerk",
+  "tab.network": "Netwerk",
+  "tab.staff": "Eigen personeel"
 }

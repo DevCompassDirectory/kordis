@@ -366,6 +366,7 @@ Bij V.16 (20-12) staan de teksten in `content/juridisch/`. Die bestanden gelden;
 8. Beveiliging heet in de teksten nu bescherming, omdat veilig niet in een zichtbare tekst mag.
 9. Bij 2.18 (23-12) werd de privacyverklaring pilot 0.8: de bedenktijd van veertien dagen bij verwijderen, de kopie van je gegevens zeven dagen, en wat er na verwijderen blijft (ARCHITECTUUR 3.80). De pilotafspraak werd pilot 0.2: toestemming om mee te kijken per keer, voor hooguit een week.
 10. Bij P.1 (24-12) hoort Planning bij de kern en kost de kern € 49,50 per maand (MASTERPLAN besluit 33 en 35). De voorwaarden werden pilot 0.2 en de pilotafspraak pilot 0.3, beide geldend vanaf 24-12-2026. In de pilotafspraak staat nu Alles wat in de kern zit, ook Planning (ARCHITECTUUR 3.88).
+11. Bij P.8 (24-12) werd de privacyverklaring pilot 0.9, geldend vanaf 24-12-2026: wie wat ziet van een medewerker (rollen en shifts, certificaten alleen als hij deelt, het interne uurtarief alleen de eigenaar), en de rijen Projecten (de projectleider op locatie) en Eigen personeel (ARCHITECTUUR 3.99).
 
 **Voor jullie**
 

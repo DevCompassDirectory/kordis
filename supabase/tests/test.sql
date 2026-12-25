@@ -6466,6 +6466,73 @@ select test.keep('n525', to_jsonb((select outcome from update_project(test.id('p
   p_contact => '{"name":"","phone":"","email":""}'))));
 select test.ok('N525 lege velden halen het contact weg',
   test.got('n525') #>> '{}' = 'ok' and (select contact from project_detail(test.id('prP4'))) is null);
+
+-- P.8 Eigen personeel (J6, migratie 0075)
+reset role;
+select test.put('wrS', gen_random_uuid());
+insert into work_roles (id, org_id, name) values (test.id('wrS'), test.id('A'), 'Heftruckchauffeur');
+insert into work_role_certificates (work_role_id, type_key) values (test.id('wrS'), 'forklift');
+update org_members set role = 'employee', is_active = true where id = test.id('mE');
+delete from profile_certificates where profile_id = test.id('E') and type_key = 'forklift';
+delete from member_rates where org_member_id = test.id('mE');
+set role authenticated;
+select test.as('P');
+insert into member_work_roles (org_id, org_member_id, work_role_id) values (test.id('A'), test.id('mE'), test.id('wrS'));
+select test.ok('N526 de planner geeft een medewerker een rol; die staat in Eigen personeel',
+  (select staff_overview(test.id('A')) -> 'members') @> jsonb_build_array(jsonb_build_object('id', test.id('mE'),
+     'roles', jsonb_build_array(jsonb_build_object('id', test.id('wrS'), 'name', 'Heftruckchauffeur')))));
+select test.ok('N527 de planner schrijft en leest geen uurtarief',
+  test.throws($$insert into member_rates (org_id, org_member_id, rate_cents, valid_from) values (test.id('A'), test.id('mE'), 2500, current_date)$$));
+select test.as('O');
+insert into member_rates (org_id, org_member_id, rate_cents, valid_from) values (test.id('A'), test.id('mE'), 2500, current_date - 10);
+insert into member_rates (org_id, org_member_id, rate_cents, valid_from) values (test.id('A'), test.id('mE'), 2800, current_date + 20);
+select test.keep('n528', (select m from jsonb_array_elements(staff_overview(test.id('A')) -> 'members') m where m ->> 'id' = test.id('mE')::text));
+select test.ok('N528 de eigenaar ziet het uurtarief van vandaag, en in het paneel ook het volgende',
+  (test.got('n528') -> 'rate' ->> 'rateCents')::int = 2500 and test.got('n528') -> 'rate' ->> 'validFrom' = (current_date - 10)::text
+  and (staff_member(test.id('mE')) -> 'rates') @> jsonb_build_array(jsonb_build_object('rateCents', 2800, 'validFrom', current_date + 20))
+  and (staff_overview(test.id('A')) ->> 'isOwner')::boolean);
+select test.as('P');
+select test.keep('n529', (select m from jsonb_array_elements(staff_overview(test.id('A')) -> 'members') m where m ->> 'id' = test.id('mE')::text));
+select test.ok('N529 de planner ziet nergens het uurtarief: niet in de lijst, niet in het paneel, niet in de tabel',
+  test.got('n529') -> 'rate' = 'null'::jsonb and staff_member(test.id('mE')) -> 'rates' = 'null'::jsonb
+  and (select count(*) from member_rates) = 0 and not (staff_overview(test.id('A')) ->> 'isOwner')::boolean);
+select test.ok('N530 zonder delen ziet het bedrijf geen certificaten van de medewerker',
+  test.got('n529') -> 'certificates' = '{"shared":false}' and staff_member(test.id('mE')) -> 'certificates' = 'null'::jsonb);
+select test.ok('N531 alleen hij zelf zet het delen aan: de planner niet, en de kolom rechtstreeks ook niet',
+  set_employer_passport_sharing(test.id('A'), true) = 'not_found'
+  and test.throws($$update org_members set shares_passport = true where id = test.id('mE')$$));
+select test.as('E');
+select test.keep('n532', to_jsonb(set_employer_passport_sharing(test.id('A'), true)));
+select test.ok('N532 de medewerker deelt zijn paspoort met zijn bedrijf',
+  test.got('n532') #>> '{}' = 'ok' and my_employers() @> jsonb_build_array(jsonb_build_object('orgId', test.id('A'), 'shares', true)));
+select test.as('P');
+select test.keep('n533', (select m from jsonb_array_elements(staff_overview(test.id('A')) -> 'members') m where m ->> 'id' = test.id('mE')::text));
+select test.ok('N533 daarna ziet de planner zijn certificaten, en dat er voor zijn rol een ontbreekt',
+  test.got('n533') -> 'certificates' ->> 'shared' = 'true' and test.got('n533') -> 'certificates' ->> 'missing' = 'true'
+  and staff_member(test.id('mE')) -> 'certificates' is not null and can_read_passport(test.id('E')));
+select test.as('X');
+select test.ok('N534 een ander bedrijf ziet niets, en leest zijn paspoort niet door het delen',
+  staff_overview(test.id('A')) is null and staff_member(test.id('mE')) is null and not can_read_passport(test.id('E')));
+select test.as('L');
+select test.ok('N535 een projectleider ziet Eigen personeel niet', staff_overview(test.id('A')) is null and staff_member(test.id('mE')) is null);
+reset role;
+select test.keep('n536', to_jsonb(create_org_invite(test.id('O'), test.id('A'), 'nieuw.personeel@test.nl', 'employee', 'hash-staff-1', array[test.id('wrS')])));
+set role authenticated;
+select test.as('O');
+select test.ok('N536 een uitnodiging met rollen staat onder Uitgenodigd, met de rol',
+  test.got('n536') ->> 'code' = 'ok'
+  and (staff_overview(test.id('A')) -> 'invitations') @> jsonb_build_array(jsonb_build_object('email', 'nieuw.personeel@test.nl',
+        'roles', jsonb_build_array(jsonb_build_object('id', test.id('wrS'), 'name', 'Heftruckchauffeur')))));
+reset role;
+update org_members set role = 'planner' where id = test.id('mE');
+select test.ok('N537 wie geen medewerker meer is, deelt niet meer: opnieuw medewerker begint weer uit',
+  not (select shares_passport from org_members where id = test.id('mE')));
+update org_members set role = 'employee' where id = test.id('mE');
+set role authenticated;
+select test.as('P');
+select test.ok('N538 een planner of crewlid staat niet in Eigen personeel', not exists (
+  select 1 from jsonb_array_elements(staff_overview(test.id('A')) -> 'members') m
+   where m ->> 'profileId' in (test.id('P')::text, test.id('O')::text, test.id('L')::text)));
 reset role;
 
 \echo

@@ -22,6 +22,7 @@ Deno.serve((request) =>
         p_email: args.email,
         p_role: args.role,
         p_token_hash: args.tokenHash,
+        p_work_roles: args.workRoles,
       })) ?? { code: "unavailable", org_name: null, inviter_name: null, expires_at: null },
     send: loggedSender(brevoSender(Deno.env.get("MAIL_API_KEY"), Deno.env.get("MAIL_FROM")), db),
     origins: allowedOrigins(Deno.env.get("SITE_ORIGINS")),

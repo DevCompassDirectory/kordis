@@ -890,12 +890,12 @@ interface RolePickerProps {
   onCreate?: (name: string) => Promise<{ id: string }>;        // een nieuwe rol met alleen een naam
   createLabel?: string; createHint?: string;                   // de teksten van het veld, van de pagina, zoals bij een Field
 }
-interface CertificateFlagProps { state: 'missing' | 'expiring' | 'expired' | 'not_shared' }
+interface CertificateFlagProps { state: 'missing' | 'expiring' | 'expired' | 'not_shared'; children: ReactNode }
 ```
 
 - **Een rolnaam krijgt geen meervoud.** Een aantal staat als 4 × stagehand.
 - **Een naam die al een rol is,** vinkt die rol aan in plaats van een tweede te maken (P.7).
-- **`CertificateFlag` is een teken met een woord**, uit `certificateStatus` (V.2). Bij crew van een leverancier ziet het bedrijf alleen `missing` (J12).
+- **`CertificateFlag` is een teken met een woord**, uit `certificateStatus` (V.2). Het woord geeft de pagina mee als `children`, uit haar eigen teksten (P.8). Bij crew van een leverancier ziet het bedrijf alleen `missing` (J12).
 
 `RoleLabels` en `CertificateFlag` staan op E4.1, J6, J12, J13 en J14. `RolePicker` staat op J1, J6, J13 en J14.
 

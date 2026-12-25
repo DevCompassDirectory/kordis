@@ -14,6 +14,7 @@ import { href } from "~/core/routing/paths";
 import { Button, DateInput, Disclosure, EmptyState, ErrorState, Field, InlineNotice, List, ListRow, Select, Skeleton, TextInput } from "~/core/ui";
 import { GroupDialog } from "~/modules/network/components/GroupDialog";
 import { InviteDialog } from "~/modules/network/components/InviteDialog";
+import { NetworkTabs } from "~/modules/network/components/NetworkTabs";
 import { NetworkRow } from "~/modules/network/components/NetworkRow";
 import { PendingInvites } from "~/modules/network/components/PendingInvites";
 import { certificateChoices, filterNetwork, noFilter, notSharing } from "~/modules/network/filter";
@@ -58,6 +59,7 @@ export default function NetworkPage() {
         primaryAction={manage ? { label: text("network.invite"), onClick: () => setInviting(true) } : null}
         secondaryAction={manage ? { label: text("network.group.add"), onClick: () => setGrouping(true) } : undefined}
         width="wide"
+        tabs={<NetworkTabs />}
       >
         {network.isError ? (
           <ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={refresh} />

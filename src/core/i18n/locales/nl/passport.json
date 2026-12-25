@@ -99,5 +99,10 @@
   "sharing.running": "Er loopt een klus bij {orgName}. Tot die klaar is, ziet {orgName} wat de klus nodig heeft.",
   "sharing.turnedOn": "Je deelt je paspoort met {orgName}.",
   "sharing.turnedOff": "Je deelt je paspoort niet meer met {orgName}.",
-  "member.note": "Hier staan je certificaten. De intake, verzekeringen en voorwaarden horen bij een onderneming en staan er voor jou niet."
+  "member.note": "Hier staan je certificaten. De intake, verzekeringen en voorwaarden horen bij een onderneming en staan er voor jou niet.",
+  "employer.title": "Delen met je bedrijf",
+  "employer.lead": "Zet je het aan, dan zien de eigenaar en de planners van {orgName} je certificaten. Zo weten ze voor welk werk je ze hebt. Uitzetten kan altijd.",
+  "employer.switch": "Delen met {orgName}",
+  "employer.on": "{orgName} ziet je certificaten.",
+  "employer.off": "{orgName} ziet je certificaten niet."
 }

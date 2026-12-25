@@ -58,6 +58,25 @@ describe("invite-member", () => {
     }
   });
 
+  it("een medewerker krijgt zijn rollen op het werk mee; dubbel telt een keer", async () => {
+    const { deps, calls } = setup();
+    const role = "22222222-2222-4222-8222-222222222222";
+    await handle(post({ orgId: ORG, email: "anna@a.nl", role: "employee", workRoles: [role, role] }), deps);
+    expect(calls[0]!.workRoles).toEqual([role]);
+  });
+
+  it("zonder rollen gaat er niets mee, en rollen bij een andere rol dan medewerker worden geweigerd", async () => {
+    const { deps, calls } = setup();
+    await handle(post({ orgId: ORG, email: "anna@a.nl", role: "employee", workRoles: [] }), deps);
+    expect(calls[0]!.workRoles).toBeNull();
+    const response = await handle(
+      post({ orgId: ORG, email: "piet@a.nl", role: "planner", workRoles: ["22222222-2222-4222-8222-222222222222"] }),
+      deps,
+    );
+    expect((await response.json()).error).toEqual({ code: "invalid_input", field: "workRoles" });
+    expect(calls).toHaveLength(1);
+  });
+
   it("eigenaar is geen rol om uit te nodigen", async () => {
     const { deps, calls } = setup();
     const response = await handle(post({ orgId: ORG, email: "anna@a.nl", role: "owner" }), deps);

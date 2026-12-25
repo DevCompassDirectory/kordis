@@ -63,3 +63,7 @@ export { ShiftLine, shiftDayOf, shiftTimeZone } from "./planning/ShiftLine";
 export type { ShiftLineProps } from "./planning/ShiftLine";
 export { RolePicker } from "./planning/RolePicker";
 export type { RolePickerProps } from "./planning/RolePicker";
+export { RoleLabels } from "./planning/RoleLabels";
+export type { RoleLabelsProps } from "./planning/RoleLabels";
+export { CertificateFlag } from "./planning/CertificateFlag";
+export type { CertificateFlagProps } from "./planning/CertificateFlag";

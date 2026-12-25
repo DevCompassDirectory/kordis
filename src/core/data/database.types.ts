@@ -4163,6 +4163,8 @@ export type Database = {
           org_id: string
           profile_id: string
           role: Database["public"]["Enums"]["org_role"]
+          shares_passport: boolean
+          shares_passport_changed_at: string | null
           updated_at: string
         }
         ComputedFields: never
@@ -4175,6 +4177,8 @@ export type Database = {
           org_id: string
           profile_id: string
           role: Database["public"]["Enums"]["org_role"]
+          shares_passport?: boolean
+          shares_passport_changed_at?: string | null
           updated_at?: string
         }
         Update: {
@@ -4186,6 +4190,8 @@ export type Database = {
           org_id?: string
           profile_id?: string
           role?: Database["public"]["Enums"]["org_role"]
+          shares_passport?: boolean
+          shares_passport_changed_at?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -7984,6 +7990,7 @@ export type Database = {
         Returns: Json
       }
       my_data_as: { Args: { p_actor: string }; Returns: Json }
+      my_employers: { Args: Record<PropertyKey, never>; Returns: Json }
       my_inquiries: { Args: { p_org: string }; Returns: Json }
       my_inquiry: { Args: { p_inquiry: string }; Returns: Json }
       my_jobs: { Args: { p_org: string }; Returns: Json }
@@ -8805,6 +8812,10 @@ export type Database = {
         }
         Returns: string
       }
+      set_employer_passport_sharing: {
+        Args: { p_org: string; p_share: boolean }
+        Returns: string
+      }
       set_mail_preference: {
         Args: { p_by_email: boolean; p_group: string }
         Returns: boolean
@@ -8914,6 +8925,13 @@ export type Database = {
       signing_waiting: { Args: { p_org: string }; Returns: number }
       slot_holds: { Args: { p_state: string }; Returns: boolean }
       snapshot_hash_of: { Args: { p_snapshot: Json }; Returns: string }
+      staff_certificates: {
+        Args: { p_member: string; p_profile: string }
+        Returns: Json
+      }
+      staff_member: { Args: { p_member: string }; Returns: Json }
+      staff_overview: { Args: { p_org: string }; Returns: Json }
+      staff_rate_now: { Args: { p_member: string }; Returns: Json }
       standing_agreement_names: {
         Args: { target_connection: string }
         Returns: {

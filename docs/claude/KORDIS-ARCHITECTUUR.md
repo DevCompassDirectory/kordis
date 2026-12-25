@@ -1761,3 +1761,18 @@ Pascal vroeg om alles wat bij het project hoort, de rollen en de shifts, in een 
 | De projectleider op locatie | naam, telefoon en e-mail per project, vrije tekst: een collega of iemand buiten Kordis. Los van de projectleiders in Kordis, die bepalen wie het project mag beheren. Iedereen die het project mag wijzigen vult het in (E3, E5) |
 | Wie het ziet | de kop van het project, voor wie het project beheert. De persoon op een klus pas als hij de klus heeft geaccepteerd, op F4 en D2, met het nummer en het adres om op te tikken. Een uitnodiging geeft geen telefoonnummer weg. Dit vult het besluit van 19-12 in F4 aan |
 | Controle | een nummer van 6 tot 20 tekens met cijfers, spaties, haakjes, streepjes en een plus vooraan; een e-mailadres met een @ en een punt. De database en het formulier controleren hetzelfde |
+
+### 3.99 Eigen personeel (24-12)
+
+Bij P.8 (J6). Wat er nog niet in de documenten stond, met de eenvoudigste keuze die erbij past.
+
+| Onderwerp | Keuze |
+|---|---|
+| Waar | een tab Eigen personeel naast Netwerk, op `/netwerk/personeel`, voor eigenaar en planner (`staff.view`). Een projectleider ziet geen tabs. Het paneel van een medewerker staat op dezelfde pagina en zit in het adres (`?medewerker=`), zodat terug en een link werken |
+| Zijn certificaten | het bedrijf ziet ze alleen als de medewerker zijn paspoort met het bedrijf deelt. Hij zet dat zelf aan op zijn paspoort (F1, Delen met je bedrijf), per bedrijf; het staat standaard uit en gaat vanzelf uit als hij geen actieve medewerker of crew meer is. Zo houdt hij, net als een zzp'er, zelf in de hand wie zijn paspoort ziet. Deelt hij niet, dan staat er Niet gedeeld |
+| Het interne uurtarief | alleen de eigenaar (`staff.rate`, E00 1): in de lijst, in het paneel en in de database (`staff_rate_now` geeft de planner niets). Een bedrag per uur vanaf een dag; dezelfde dag nog eens wijzigt dat bedrag. Kordis stelt niets voor en rekent er niet mee |
+| Rollen | eigenaar en planner kiezen uit Onze rollen (H8) en slaan rechtstreeks op in `member_work_roles`. Een nieuwe rol maak je in Onze rollen, niet hier |
+| Uitnodigen | Medewerker uitnodigen (alleen de eigenaar, zoals H3) opent het venster van H3 met de rol medewerker gekozen (`?uitnodigen=medewerker`). Bij die rol kiest hij ook de rollen op het werk; ze gaan als `workRoles` mee naar `invite-member` en gelden na het accepteren. Bij een andere rol weigert de functie ze |
+| Wat later komt | Bericht sturen met Berichten (P.14). Naar Inhuur met P.9; tot dan leidt een shift in het paneel naar zijn project |
+| `CertificateFlag` | krijgt het woord als `children` van de pagina, omdat een bouwsteen geen eigen tekst heeft (COMPONENTS 4) |
+| Privacyverklaring | pilot 0.9: wie wat ziet van een medewerker, en de rijen Projecten (de projectleider op locatie, 3.98) en Eigen personeel. `register-account` en `enable-hiring` lezen de versie en gaan opnieuw naar het project |

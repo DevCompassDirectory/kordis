@@ -215,6 +215,28 @@ describe("F1 Werk-paspoort (1.2)", () => {
     expect(document.querySelector("[data-block=terms]")).toBeNull();
   });
 
+  it("an employee shares his passport with his own company only when he turns it on", async () => {
+    const fake = open({
+      kind: "company",
+      role: "employee",
+      rpc: { my_employers: [{ orgId: "a", orgName: "Podium Noord", shares: false, changedAt: null }], set_employer_passport_sharing: "ok" },
+    });
+    const block = await waitFor(() => {
+      const found = document.querySelector("[data-block=employer-sharing]");
+      if (!found) throw new Error("not yet");
+      return found as HTMLElement;
+    });
+    expect(within(block).getByText("Podium Noord ziet je certificaten niet.")).toBeTruthy();
+    await userEvent.setup().click(within(block).getByRole("switch", { name: "Delen met Podium Noord" }));
+    await waitFor(() => expect(fake.calls.find((c) => c.name === "set_employer_passport_sharing")?.args).toEqual({ p_org: "a", p_share: true }));
+  });
+
+  it("shows no switch for a business without an employer", async () => {
+    open({ rpc: { my_employers: [] } });
+    await page();
+    expect(document.querySelector("[data-block=employer-sharing]")).toBeNull();
+  });
+
   it("adds an insurance into the folder of the company, with the amount in cents", async () => {
     const fake = open({ certificates: [certificate("c1", "vca_basic", day(400))] });
     await page();

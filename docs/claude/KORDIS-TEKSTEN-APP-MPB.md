@@ -1237,6 +1237,9 @@ Met Planning ziet een onderneming de certificaten van een medewerker of crewlid 
 
 | Sleutel | Tekst |
 |---|---|
+| `settings.team.invite.employee` | Een medewerker is bij jullie in dienst. Een zzp'er nodig je niet hier uit, maar in je netwerk: met hem maak je een klus en een dossier. |
+| `settings.team.invite.workRoles` | Rollen op het werk |
+| `settings.team.invite.workRoles.hint` | Uit Onze rollen. Ze gelden na het accepteren, en je wijzigt ze later bij Eigen personeel. |
 | `settings.team.invite.crew` | Een crewlid nodig je uit bij Mijn crew, met zijn rollen op het werk. |
 | `settings.team.invite.crew.link` | Naar Mijn crew |
 | `settings.team.crew.row` | Werkt via jullie bij andere bedrijven |

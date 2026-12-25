@@ -1,6 +1,8 @@
 // The patterns of V.2 on /_dev/ui, with their states. Only in development; the values are made up.
 import { type ReactNode, useState } from "react";
 import {
+  CertificateFlag,
+  RoleLabels,
   RolePicker,
   ShiftLine,
   Attribution,
@@ -212,13 +214,20 @@ export function PatternCatalog() {
         <TermsSummary terms={terms} density="headline" />
       </Section>
 
-      <Section title="ShiftLine en RolePicker (Planning)">
+      <Section title="ShiftLine, RolePicker, RoleLabels en CertificateFlag (Planning)">
         <div className="flex flex-col gap-2">
           <ShiftLine day="2027-03-03" startsAt="2027-03-03T07:00:00Z" endsAt="2027-03-03T16:00:00Z" name="Opbouw" roleName="stagehand" />
           <ShiftLine day="2027-03-03" startsAt="2027-03-03T21:00:00Z" endsAt="2027-03-04T03:00:00Z" name="Afbouw" state="awaiting_times" />
           <ShiftLine day="2027-03-04" startsAt="2027-03-04T11:00:00Z" endsAt="2027-03-04T19:00:00Z" name="Show" state="removed" removedOn="2027-03-01" />
         </div>
         <RoleExample />
+        <RoleLabels roles={["stagehand", "rigger", "heftruckchauffeur"]} />
+        <div className="flex flex-col gap-1">
+          <CertificateFlag state="expired">Een certificaat is verlopen</CertificateFlag>
+          <CertificateFlag state="expiring">Een certificaat verloopt binnenkort</CertificateFlag>
+          <CertificateFlag state="missing">Voor een van zijn rollen ontbreekt een certificaat</CertificateFlag>
+          <CertificateFlag state="not_shared">Deelt zijn paspoort niet</CertificateFlag>
+        </div>
       </Section>
     </>
   );

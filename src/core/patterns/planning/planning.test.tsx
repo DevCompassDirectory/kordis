@@ -1,6 +1,8 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import { renderUi } from "~/test/render";
+import { CertificateFlag } from "./CertificateFlag";
+import { RoleLabels } from "./RoleLabels";
 import { RolePicker } from "./RolePicker";
 import { ShiftLine, type ShiftLineProps, shiftDayOf } from "./ShiftLine";
 
@@ -59,5 +61,22 @@ describe("RolePicker", () => {
   it("has no field to make a role without onCreate", () => {
     renderUi(<RolePicker roles={roles} value={[]} onChange={() => {}} />);
     expect(screen.queryByRole("textbox")).toBeNull();
+  });
+});
+
+describe("RoleLabels", () => {
+  it("shows the roles on name, each once, and nothing without roles", () => {
+    const { container } = renderUi(<RoleLabels roles={["rigger", "Heftruckchauffeur", "stagehand"]} />);
+    expect([...container.querySelectorAll("li")].map((li) => li.textContent)).toEqual(["Heftruckchauffeur", "rigger", "stagehand"]);
+    const empty = renderUi(<RoleLabels roles={[]} />);
+    expect(empty.container.querySelector("[data-role-labels]")).toBeNull();
+  });
+});
+
+describe("CertificateFlag", () => {
+  it("is a sign with the word of the page, never only an icon", () => {
+    renderUi(<CertificateFlag state="not_shared">Deelt zijn paspoort niet</CertificateFlag>);
+    expect(screen.getByText("Deelt zijn paspoort niet")).toBeTruthy();
+    expect(document.querySelector("[data-certificate-flag=not_shared] svg")?.getAttribute("aria-hidden")).toBe("true");
   });
 });

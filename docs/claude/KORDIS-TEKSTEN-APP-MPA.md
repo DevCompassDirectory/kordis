@@ -636,6 +636,18 @@ Het veld is leeg tot de eigenaar het invult. Geen voorbeeld in het veld (J6 4).
 | `staff.closed` | Je kunt je personeel lezen. Uitnodigen kan weer als je abonnement loopt. |
 | `staff.closed.link` | Naar Modules en abonnement |
 
+### Je paspoort delen met je bedrijf (F1)
+
+Naamruimte `passport`. Voor wie medewerker of crewlid is, een blok per bedrijf, onder Certificaten. Het staat uit tot hij het zelf aanzet (ARCHITECTUUR 3.99).
+
+| Sleutel | Tekst |
+|---|---|
+| `passport.employer.title` | Delen met je bedrijf |
+| `passport.employer.lead` | Zet je het aan, dan zien de eigenaar en de planners van {orgName} je certificaten. Zo weten ze voor welk werk je ze hebt. Uitzetten kan altijd. |
+| `passport.employer.switch` | Delen met {orgName} |
+| `passport.employer.on` | {orgName} ziet je certificaten. |
+| `passport.employer.off` | {orgName} ziet je certificaten niet. |
+
 ---
 
 ## 6. Project aanmaken en bewerken (E3, E5)

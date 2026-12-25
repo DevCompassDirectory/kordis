@@ -45,6 +45,7 @@ Collega's toegang geven en bepalen wat ze mogen. Met rollen zijn hier de rechten
 - **Projectleiders krijgen hun projecten op het project zelf** (E3, E5), niet hier.
 - **Geen prijs per collega en geen grens aan het aantal.** Het abonnement is een bedrag. Besloten op 19-12.
 - **De rol Crew** bestaat in de database voor Planning en staat hier nog niet.
+- **Een medewerker uitnodigen (P.8).** Bij de rol medewerker kiest de eigenaar ook zijn rollen op het werk uit Onze rollen. Ze gaan mee in de uitnodiging en gelden na het accepteren. Eigen personeel (J6) opent dit venster met `?uitnodigen=medewerker`.
 - **Een collega die zelf zzp'er is**, houdt zijn eigen onderneming gescheiden. De eigenaar ziet hier niets van zijn paspoort of klussen.
 
 ## 9. Open punten

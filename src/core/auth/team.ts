@@ -57,8 +57,8 @@ export async function fetchInvites(orgId: string): Promise<TeamInvite[]> {
 }
 
 /** Uitnodigen and Opnieuw sturen: invite-member, which revokes an earlier open link for the address. */
-export async function inviteMember(orgId: string, email: string, role: InviteRole): Promise<FunctionResult<unknown>> {
-  return callWithSession("invite-member", { orgId, email, role });
+export async function inviteMember(orgId: string, email: string, role: InviteRole, workRoles: string[] = []): Promise<FunctionResult<unknown>> {
+  return callWithSession("invite-member", role === "employee" && workRoles.length > 0 ? { orgId, email, role, workRoles } : { orgId, email, role });
 }
 
 async function rpcCode(name: "set_member_role" | "remove_member" | "revoke_org_invite", args: Record<string, string>): Promise<boolean> {

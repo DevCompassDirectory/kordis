@@ -4740,6 +4740,17 @@ create table member_rates (
 - **Rollen en uurtarief hebben geen stand.** Eigenaar en planner schrijven de rollen rechtstreeks, onder de beveiliging per rij. Het uurtarief schrijft en leest alleen de eigenaar (E00 1). Daarom is het een eigen tabel en geen kolom op `org_members`, die iedereen leest die de leden ziet.
 - **De medewerker leest zijn eigen rollen**, niet zijn tarief.
 
+**Eigen personeel en het paspoort (migratie 0075, P.8).** `org_members` krijgt `shares_passport` (standaard uit) en `shares_passport_changed_at`. Die kolommen schrijft de browser niet: alleen de medewerker zelf, via `set_employer_passport_sharing`. Een trigger zet het delen uit zodra hij geen actieve medewerker of crew meer is. `passport_shared_with_me` geeft het paspoort ook aan de eigenaar en de planners van een bedrijf waar hij medewerker of crew is en deelt.
+
+| Functie | Wie | Wat |
+|---|---|---|
+| `staff_overview(p_org)` | eigenaar en planner | de actieve medewerkers met rollen, een teken voor de certificaten (alleen als hij deelt), het aantal komende shifts en de eerstvolgende, en het uurtarief van nu (alleen voor de eigenaar, anders `null`). De open uitnodigingen als medewerker met de meegegeven rollen. Wie er eerder was |
+| `staff_member(p_member)` | eigenaar en planner | een medewerker: rollen met hun certificaten, zijn certificaten of `null` als hij niet deelt, zijn shifts in de komende 28 dagen, en de uurtarieven voor de eigenaar |
+| `my_employers()` | iedereen | de bedrijven waar hij actief medewerker of crew is, en of hij met elk deelt |
+| `set_employer_passport_sharing(p_org, p_share)` | de medewerker | zijn eigen keuze; `not_found` als hij daar geen medewerker of crew is |
+
+De rollen die een eigenaar bij het uitnodigen meegeeft (`invite-member`, `workRoles`), staan in de uitnodiging en gelden na het accepteren. Alleen bij de rol medewerker.
+
 ### 15.4a Lezen
 
 | Functie | Wie | Wat |

@@ -20,6 +20,7 @@ import { CertificateList } from "~/modules/passport/components/CertificateList";
 import { InsuranceDialog } from "~/modules/passport/components/InsuranceDialog";
 import { InsuranceList } from "~/modules/passport/components/InsuranceList";
 import { PassportEmpty } from "~/modules/passport/components/PassportEmpty";
+import { EmployerSharing } from "~/modules/passport/components/EmployerSharing";
 import { SharingBlock } from "~/modules/passport/components/SharingBlock";
 import { attentionItems, missingItems } from "~/modules/passport/completeness";
 import { type Certificate, fetchCertificates, fetchCertificateTypes, fetchInsurances, fetchLatestIntake } from "~/modules/passport/passport";
@@ -91,6 +92,7 @@ export default function PassportPage() {
             {business && ownTerms.data && <TermsBlock sets={ownTerms.data} />}
             {business && <InsuranceList insurances={facts.insurances} onAdd={openInsurance} onChanged={refresh} />}
             {business && <SharingBlock />}
+            <EmployerSharing />
           </div>
         )}
       </PageShell>

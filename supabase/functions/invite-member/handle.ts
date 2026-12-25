@@ -1,6 +1,7 @@
 // invite-member: the owner invites a colleague with a role (D1, DATABASE 12, ARCHITECTUUR 3.41). With a
 // session only. The function checks the right itself, in create_org_invite: only an active owner of that
-// company. "Not there" and "not allowed" are the same answer (DATABASE 12.1).
+// company. "Not there" and "not allowed" are the same answer (DATABASE 12.1). A medewerker can get his roles on
+// the work along (J6, P.8): they go in the token and hold after accepting; for another role they are refused.
 import { z } from "zod";
 import { corsHeaders, fail, ok, readObject, siteOrigin } from "../_shared/http.ts";
 import { asErrorCode } from "../_shared/linkToken.ts";
@@ -18,6 +19,7 @@ export interface CreateInviteArgs {
   email: string;
   role: InviteRole;
   tokenHash: string;
+  workRoles: string[] | null;
 }
 
 export interface CreatedInvite {
@@ -41,6 +43,7 @@ const schema = z.object({
   orgId: z.string().uuid(),
   email: z.string().trim().toLowerCase().email().max(254),
   role: z.enum(["planner", "project_lead", "employee"]),
+  workRoles: z.array(z.string().uuid()).max(50).optional(),
 });
 
 export async function handle(request: Request, deps: Deps): Promise<Response> {
@@ -70,11 +73,13 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
     return fail({ code: "invalid_input", ...(field ? { field } : {}) }, headers);
   }
   const { orgId, email, role } = parsed.data;
+  const workRoles = parsed.data.workRoles?.length ? [...new Set(parsed.data.workRoles)] : null;
+  if (workRoles && role !== "employee") return fail({ code: "invalid_input", field: "workRoles" }, headers);
 
   const token = (deps.newToken ?? newToken)();
   let created: CreatedInvite;
   try {
-    created = await deps.createInvite({ actor: user.id, orgId, email, role, tokenHash: await tokenHash(token) });
+    created = await deps.createInvite({ actor: user.id, orgId, email, role, tokenHash: await tokenHash(token), workRoles });
   } catch {
     return fail({ code: "unavailable" }, headers);
   }

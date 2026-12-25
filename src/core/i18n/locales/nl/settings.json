@@ -154,5 +154,8 @@
   "modules.hire.disable.note": "Je projecten en dossiers blijven te lezen.",
   "modules.hire.disabled": "Zelf mensen inhuren staat uit.",
   "modules.ended.title": "Je kunt alles lezen en exporteren",
-  "modules.ended.body": "Iets nieuws maken kan niet meer."
+  "modules.ended.body": "Iets nieuws maken kan niet meer.",
+  "team.invite.employee": "Een medewerker is bij jullie in dienst. Een zzp'er nodig je niet hier uit, maar in je netwerk: met hem maak je een klus en een dossier.",
+  "team.invite.workRoles": "Rollen op het werk",
+  "team.invite.workRoles.hint": "Uit Onze rollen. Ze gelden na het accepteren, en je wijzigt ze later bij Eigen personeel."
 }
