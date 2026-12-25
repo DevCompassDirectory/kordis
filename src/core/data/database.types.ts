@@ -3217,6 +3217,7 @@ export type Database = {
           id: string
           message: string | null
           org_id: string
+          per_shift: boolean
           sent_at: string | null
           state: Database["public"]["Enums"]["inquiry_state"]
           title: string | null
@@ -3232,6 +3233,7 @@ export type Database = {
           id?: string
           message?: string | null
           org_id: string
+          per_shift?: boolean
           sent_at?: string | null
           state?: Database["public"]["Enums"]["inquiry_state"]
           title?: string | null
@@ -3246,6 +3248,7 @@ export type Database = {
           id?: string
           message?: string | null
           org_id?: string
+          per_shift?: boolean
           sent_at?: string | null
           state?: Database["public"]["Enums"]["inquiry_state"]
           title?: string | null
@@ -3294,9 +3297,10 @@ export type Database = {
           slot_count: number | null
           sort_order: number
           starts_on: string
+          inquiry_item_span: Record<string, unknown> | null
           inquiry_item_view: Json | null
         }
-        ComputedFields: "inquiry_item_view"
+        ComputedFields: "inquiry_item_span" | "inquiry_item_view"
         Insert: {
           ends_on: string
           id?: string
@@ -3419,9 +3423,60 @@ export type Database = {
           standing_agreement_id: string | null
           terms_note: string | null
           valid_until: string
+          inquiry_also_project: string | null
+          inquiry_response_job: {
+            archived_at: string | null
+            cancel_reason: string | null
+            cancelled_at: string | null
+            cancelled_by_side: string | null
+            chain_kind: Database["public"]["Enums"]["chain_kind"]
+            connection_id: string | null
+            created_at: string
+            crew_request_id: string | null
+            decline_reason: string | null
+            ends_on: string
+            hiring_org_id: string
+            id: string
+            inquiry_response_id: string | null
+            intake_confirmed_at: string | null
+            intake_confirmed_id: string | null
+            invite_email: string | null
+            invite_message: string | null
+            invite_name: string | null
+            invited_at: string | null
+            message_mailed_at: string | null
+            offered_agreement_id: string | null
+            offered_terms_set_id: string | null
+            origin: string
+            parent_booking_id: string | null
+            project_id: string
+            referral_fee_cents: number | null
+            referral_fee_payer: string | null
+            referral_fee_unit: string | null
+            referred_by_org_id: string | null
+            reminded_at: string | null
+            responded_at: string | null
+            response_deadline: string | null
+            route: string
+            standing_agreement_id: string | null
+            starts_on: string
+            state: Database["public"]["Enums"]["booking_state"]
+            supervision: string | null
+            supervision_checks: Json | null
+            terms_confirmed_at: string | null
+            terms_note: string | null
+            terms_set_id: string | null
+            updated_at: string
+            work_country_code: string
+            worker_org_id: string | null
+            worker_profile_id: string | null
+          } | null
           inquiry_response_view: Json | null
         }
-        ComputedFields: "inquiry_response_view"
+        ComputedFields:
+          | "inquiry_also_project"
+          | "inquiry_response_job"
+          | "inquiry_response_view"
         Insert: {
           answer: string
           available_days?: string[] | null
@@ -3972,6 +4027,7 @@ export type Database = {
           notification_item: Json | null
           notification_item_before_planning: Json | null
           notification_item_planning: Json | null
+          notification_item_without_inquiry_team: Json | null
           notification_supplier_side: boolean | null
         }
         ComputedFields:
@@ -3979,6 +4035,7 @@ export type Database = {
           | "notification_item"
           | "notification_item_before_planning"
           | "notification_item_planning"
+          | "notification_item_without_inquiry_team"
           | "notification_supplier_side"
         Insert: {
           created_at?: string
@@ -4929,9 +4986,10 @@ export type Database = {
           reference: string | null
           starts_on: string
           updated_at: string
+          inquiry_shift_project: Json | null
           project_contact: Json | null
         }
-        ComputedFields: "project_contact"
+        ComputedFields: "inquiry_shift_project" | "project_contact"
         Insert: {
           archived_at?: string | null
           city?: string | null
@@ -6760,6 +6818,17 @@ export type Database = {
         }
         Returns: Json
       }
+      assign_inquiry_shifts_as: {
+        Args: {
+          p_action: string
+          p_actor: string
+          p_project: string
+          p_recipient: string
+          p_responses: string[]
+          p_token_hashes?: string[]
+        }
+        Returns: Json
+      }
       assignment_clash: {
         Args: {
           a: Omit<
@@ -7684,6 +7753,15 @@ export type Database = {
         Args: { p_connection: string; p_day: string }
         Returns: Json
       }
+      inquiry_also_project: {
+        Args: {
+          r: Omit<
+            Database["public"]["Tables"]["inquiry_responses"]["Row"],
+            Database["public"]["Tables"]["inquiry_responses"]["ComputedFields"]
+          >
+        }
+        Returns: string
+      }
       inquiry_day_runs: {
         Args: { p_days: string[] }
         Returns: {
@@ -7715,7 +7793,21 @@ export type Database = {
         Args: { answered_on?: string; target_recipient: string }
         Returns: string
       }
+      inquiry_is_per_shift: {
+        Args: { target_inquiry: string }
+        Returns: boolean
+      }
       inquiry_item_assigned: { Args: { p_item: string }; Returns: number }
+      inquiry_item_gone: { Args: { p_item: string }; Returns: boolean }
+      inquiry_item_span: {
+        Args: {
+          it: Omit<
+            Database["public"]["Tables"]["inquiry_items"]["Row"],
+            Database["public"]["Tables"]["inquiry_items"]["ComputedFields"]
+          >
+        }
+        Returns: Record<string, unknown>
+      }
       inquiry_item_view: {
         Args: {
           it: Omit<
@@ -7725,6 +7817,20 @@ export type Database = {
         }
         Returns: Json
       }
+      inquiry_job_of: {
+        Args: {
+          b: Omit<
+            Database["public"]["Tables"]["bookings"]["Row"],
+            Database["public"]["Tables"]["bookings"]["ComputedFields"]
+          >
+          p_recipient: string
+        }
+        Returns: boolean
+      }
+      inquiry_line_agenda: {
+        Args: { item: Json; p_inquiry: string; p_me: string }
+        Returns: Json
+      }
       inquiry_managers: {
         Args: { p_org: string }
         Returns: {
@@ -7732,7 +7838,16 @@ export type Database = {
           profile_id: string
         }[]
       }
+      inquiry_managers_of: {
+        Args: { p_inquiry: string }
+        Returns: {
+          email: string
+          profile_id: string
+        }[]
+      }
       inquiry_overview: { Args: { p_org: string }; Returns: Json }
+      inquiry_project_rows: { Args: { p_inquiry: string }; Returns: Json }
+      inquiry_projects: { Args: { p_inquiry: string }; Returns: Json }
       inquiry_recipient_for: {
         Args: { p_actor: string; p_inquiry: string }
         Returns: {
@@ -7756,6 +7871,67 @@ export type Database = {
         Args: { p_actor: string; p_inquiry: string }
         Returns: Json
       }
+      inquiry_response_job: {
+        Args: {
+          r: Omit<
+            Database["public"]["Tables"]["inquiry_responses"]["Row"],
+            Database["public"]["Tables"]["inquiry_responses"]["ComputedFields"]
+          >
+        }
+        Returns: {
+          archived_at: string | null
+          cancel_reason: string | null
+          cancelled_at: string | null
+          cancelled_by_side: string | null
+          chain_kind: Database["public"]["Enums"]["chain_kind"]
+          connection_id: string | null
+          created_at: string
+          crew_request_id: string | null
+          decline_reason: string | null
+          ends_on: string
+          hiring_org_id: string
+          id: string
+          inquiry_response_id: string | null
+          intake_confirmed_at: string | null
+          intake_confirmed_id: string | null
+          invite_email: string | null
+          invite_message: string | null
+          invite_name: string | null
+          invited_at: string | null
+          message_mailed_at: string | null
+          offered_agreement_id: string | null
+          offered_terms_set_id: string | null
+          origin: string
+          parent_booking_id: string | null
+          project_id: string
+          referral_fee_cents: number | null
+          referral_fee_payer: string | null
+          referral_fee_unit: string | null
+          referred_by_org_id: string | null
+          reminded_at: string | null
+          responded_at: string | null
+          response_deadline: string | null
+          route: string
+          standing_agreement_id: string | null
+          starts_on: string
+          state: Database["public"]["Enums"]["booking_state"]
+          supervision: string | null
+          supervision_checks: Json | null
+          terms_confirmed_at: string | null
+          terms_note: string | null
+          terms_set_id: string | null
+          updated_at: string
+          work_country_code: string
+          worker_org_id: string | null
+          worker_profile_id: string | null
+        }
+        SetofOptions: {
+          from: "inquiry_responses"
+          to: "bookings"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       inquiry_response_view: {
         Args: {
           r: Omit<
@@ -7765,6 +7941,17 @@ export type Database = {
         }
         Returns: Json
       }
+      inquiry_shift_context: { Args: { p_project: string }; Returns: Json }
+      inquiry_shift_project: {
+        Args: {
+          p: Omit<
+            Database["public"]["Tables"]["projects"]["Row"],
+            Database["public"]["Tables"]["projects"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
+      inquiry_team_project: { Args: { p_inquiry: string }; Returns: string }
       inquiry_token: {
         Args: { p_token_hash: string }
         Returns: Record<string, unknown>
@@ -8005,6 +8192,10 @@ export type Database = {
         Args: { p_actor: string; p_org: string }
         Returns: boolean
       }
+      manages_inquiry_of_as: {
+        Args: { p_actor: string; p_inquiry: string }
+        Returns: boolean
+      }
       manages_signing: {
         Args: {
           d: Omit<
@@ -8175,6 +8366,15 @@ export type Database = {
         Returns: Json
       }
       notification_item_planning: {
+        Args: {
+          n: Omit<
+            Database["public"]["Tables"]["notifications"]["Row"],
+            Database["public"]["Tables"]["notifications"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
+      notification_item_without_inquiry_team: {
         Args: {
           n: Omit<
             Database["public"]["Tables"]["notifications"]["Row"],
@@ -8408,6 +8608,11 @@ export type Database = {
       project_documents: { Args: { p_project: string }; Returns: Json }
       project_history: {
         Args: { p_before: Json; p_filters: Json; p_project: string }
+        Returns: Json
+      }
+      project_inquiries: { Args: { p_project: string }; Returns: Json }
+      project_inquiry_answers: {
+        Args: { p_inquiry: string; p_project: string }
         Returns: Json
       }
       project_lead_candidates: {
@@ -8730,6 +8935,10 @@ export type Database = {
         Args: { p_actor: string; p_answers: Json; p_inquiry: string }
         Returns: Json
       }
+      respond_to_inquiry_as_unchecked: {
+        Args: { p_actor: string; p_answers: Json; p_inquiry: string }
+        Returns: Json
+      }
       respond_to_shift_proposal: {
         Args: { p_accept: boolean; p_actor: string; p_proposal: string }
         Returns: Json
@@ -8854,6 +9063,19 @@ export type Database = {
         }
         Returns: Json
       }
+      save_shift_inquiry_draft: {
+        Args: {
+          p_connections?: string[]
+          p_feedback_by?: string
+          p_groups?: string[]
+          p_inquiry?: string
+          p_items?: Json
+          p_message?: string
+          p_org: string
+          p_title?: string
+        }
+        Returns: Record<string, unknown>
+      }
       save_work_role: {
         Args: {
           p_certificates: Json
@@ -8871,6 +9093,10 @@ export type Database = {
         Returns: Record<string, unknown>
       }
       send_inquiry_as: {
+        Args: { p_actor: string; p_inquiry: string; p_tokens: Json }
+        Returns: Json
+      }
+      send_inquiry_as_without_names: {
         Args: { p_actor: string; p_inquiry: string; p_tokens: Json }
         Returns: Json
       }
@@ -8980,6 +9206,10 @@ export type Database = {
       shift_moments: {
         Args: { p_day: string; p_ends: string; p_starts: string }
         Returns: Record<string, unknown>
+      }
+      shift_need_view: {
+        Args: { p_needed: number; p_role: string; p_shift: string }
+        Returns: Json
       }
       shift_proposal_settle: {
         Args: { p_actor: string; p_proposal: string }

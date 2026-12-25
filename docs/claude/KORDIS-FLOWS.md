@@ -582,6 +582,8 @@ Dit verandert een eerdere regel: tot nu toe kwam iemand pas in het netwerk door 
 
 Klaar wanneer: iedereen weet waar hij aan toe is en niemand hoeft na te bellen.
 
+**Met Planning** (P.11, ARCHITECTUUR 3.104). Heeft een project shifts, dan begint de uitvraag in Inhuur van dat project (J2), en vraagt hij per shift of per dag, met een rol en een aantal. Andere projecten erbij zijn ook projecten met shifts. De zzp'er zegt per shift of per dag Kan ik of Kan ik niet: kan deels is er bij een shift of een dag niet. De afspraak, een voorstel voor andere afspraken (KE-24) en een opmerking staan een keer per project. De planner wijst toe per persoon en project: een klus met de gekozen shifts, en zijn andere ja's op dat project krijgen Dit keer niet. Een project zonder shifts houdt de stappen hierboven, met kan deels en de dagen. Een uitvraag is nooit gemengd.
+
 De zzp'er houdt zijn dagen dus hooguit vast tot de datum bij de uitvraag, of korter: hij stelt zelf in hoe lang hij dagen vasthoudt, standaard veertien dagen (F5). Zijn ja geldt tot de vroegste van die twee, en het bedrijf ziet bij elk antwoord tot wanneer het geldt. Een uitvraag naar iemand zonder vaste afspraak mag. In de praktijk komt de terugkoppeling binnen een paar dagen. De lijst met de antwoorden laat zien dat de zzp'er zelf kiest welke opdrachten hij aanneemt en welke niet. Dat is een van de dingen waar een inspecteur naar kijkt, dus de uitvraag komt in het dossier te staan.
 
 **KE-24 Andere afspraken voor een klus**

@@ -113,6 +113,7 @@ const groups: Record<string, MailGroup> = {
   "connection.ended": "network",
   "inquiry.answers": "inquiry",
   "inquiry.assigned": "inquiry",
+  "inquiry.assignedShifts": "inquiry",
   "inquiry.cancelled": "inquiry",
   "inquiry.closed": "inquiry",
   "inquiry.notThisTime": "inquiry",

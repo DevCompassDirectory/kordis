@@ -1,7 +1,9 @@
 // J2 Inhuur, step 2 of the project (BOUWPLAN P.9, ARCHITECTUUR 3.100, 3.101): who comes. What waits on you
 // (a concept, a proposal about the terms, tijden to agree), the planning per day, the people per person with
 // their panel, and Overzicht en bevestigen. The planner chooses open places; Wie puts his own
-// people on at once, or invites someone from his network with Persoon inhuren as a panel. Kordis fills nothing by
+// people on at once, or invites someone from his network with Persoon inhuren as a panel, or asks more people at
+// once with the panel Uitvraag (P.11); Bekijk antwoorden assigns from it. ?uitvraag=nieuw or ?uitvraag=<id> opens
+// those panels, so /uitvragen/nieuw, /uitvragen/:id and a notification land here. Kordis fills nothing by
 // itself and ranks nobody (J2 8). Archived or after the subscription ends: everything readable, nothing changeable.
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
@@ -20,6 +22,7 @@ import { SelectionBar } from "~/modules/projects/components/team/SelectionBar";
 import { TeamHire } from "~/modules/projects/components/team/TeamHire";
 import { TeamOverview } from "~/modules/projects/components/team/TeamOverview";
 import { WhoPanel } from "~/modules/projects/components/team/WhoPanel";
+import { AnswersPanel, fetchProjectInquiries, InquiryPanel } from "~/modules/inquiries";
 import { JobProposals } from "~/modules/jobs";
 import { CancelDialog } from "~/modules/projects/components/CancelDialog";
 import { MessagesDialog } from "~/modules/projects/components/MessagesDialog";
@@ -43,6 +46,9 @@ import {
   type TeamPerson,
   teamPeople,
   fetchWorkerProposals,
+  type InquiryOpen,
+  inquiryFromAddress,
+  inquiryWaiting,
   keepAssignment,
   waitingNoAnswer,
   waitingOnTimes,
@@ -94,6 +100,22 @@ export default function ProjectTeamTab() {
   const [messaging, setMessaging] = useState<PeoplePerson | null>(null);
   const [cancelling, setCancelling] = useState<PeoplePerson | null>(null);
   const canHire = party.status === "ready" && hasPermission(party.party.role, "booking.create", { isProjectLead: project.viewer === "project_lead" });
+  // The inquiry per shift of this project (P.11): concepts and answers wait here; ?uitvraag= opens a panel.
+  const inquiries = useQuery({ queryKey: ["projectInquiries", project.id], queryFn: () => fetchProjectInquiries(project.id) });
+  const [inquiryChosen, setInquiry] = useState<(InquiryOpen & { slots?: Slot[] }) | null>(null);
+  const inquiryAsked = params.get("uitvraag");
+  const inquiryOpen = inquiryChosen ?? inquiryFromAddress(inquiryAsked, inquiries.data);
+  const closeInquiry = () => {
+    setInquiry(null);
+    if (inquiryAsked) {
+      setParams((current) => {
+        const next = new URLSearchParams(current);
+        next.delete("uitvraag");
+        next.delete("verbinding");
+        return next;
+      }, { replace: true });
+    }
+  };
 
   const roleNames = useMemo(() => new Map((roles.data ?? []).map((r) => [r.id, r.name])), [roles.data]);
 
@@ -103,6 +125,7 @@ export default function ProjectTeamTab() {
     await queryClient.invalidateQueries({ queryKey: ["teamCandidates", project.id] });
     await queryClient.invalidateQueries({ queryKey: ["projectPeople", project.id] });
     await queryClient.invalidateQueries({ queryKey: ["workerProposals", project.id] });
+    await queryClient.invalidateQueries({ queryKey: ["projectInquiries", project.id] });
   };
 
   const problem = (error: Parameters<typeof errorText>[0]) => {
@@ -320,6 +343,30 @@ export default function ProjectTeamTab() {
     ) : null,
   }));
 
+  const inquiryWaitingRows = inquiryWaiting(inquiries.data).map((w) => ({
+    key: `inquiry-${w.kind}-${w.id}`,
+    text: w.kind === "draft" ? text("team.waiting.inquiryDraft") : text("team.waiting.answers", { count: w.count }),
+    action:
+      w.kind === "draft" ? (
+        canEdit && canHire ? (
+          <Button size="sm" onClick={() => setInquiry({ kind: "draft", id: w.id })}>
+            {text("team.waiting.inquiryDraft.action")}
+          </Button>
+        ) : null
+      ) : (
+        <Button size="sm" onClick={() => setInquiry({ kind: "answers", id: w.id })}>
+          {text("team.waiting.answers.action")}
+        </Button>
+      ),
+  }));
+
+  const inquiryDone = async () => {
+    closeInquiry();
+    setSelected(new Set());
+    await refresh();
+    await queryClient.invalidateQueries({ queryKey: ["inquiries"] });
+  };
+
   const chosenShifts = slots
     .map((s) => {
       const shift = plan.shifts.find((x) => x.id === s.shiftId);
@@ -348,7 +395,7 @@ export default function ProjectTeamTab() {
       {plan.changedSinceConfirm && <InlineNotice variant="neutral" title={text("team.confirmed.changed")} />}
       {canEdit && totals.count.open === 0 && totals.count.asked === 0 && !plan.confirmedAt && <InlineNotice variant="neutral" title={text("team.allFilled")} />}
 
-      <WaitingList title={text("team.waiting.title")} items={[...jobWaiting, ...proposalsWaiting, ...signedOffWaiting, ...noAnswerWaiting, ...timesWaiting]} />
+      <WaitingList title={text("team.waiting.title")} items={[...jobWaiting, ...inquiryWaitingRows, ...proposalsWaiting, ...signedOffWaiting, ...noAnswerWaiting, ...timesWaiting]} />
       {canHire && <JobProposals projectId={project.id} />}
 
       <div className="flex flex-col gap-3">
@@ -381,7 +428,38 @@ export default function ProjectTeamTab() {
 
       <TeamOverview planning={plan} roleNames={roleNames} canEdit={canEdit} onConfirm={() => setConfirming(true)} />
 
-      <WhoPanel open={who} projectId={project.id} slots={slots} onClose={() => setWho(false)} onStaff={onStaff} onNetwork={onNetwork} />
+      <WhoPanel
+        open={who}
+        projectId={project.id}
+        slots={slots}
+        onClose={() => setWho(false)}
+        onStaff={onStaff}
+        onNetwork={onNetwork}
+        onInquiry={
+          canHire
+            ? () => {
+                setWho(false);
+                setInquiry({ kind: "new", slots });
+              }
+            : undefined
+        }
+      />
+      {inquiryOpen && inquiryOpen.kind !== "answers" && canEdit && (
+        <InquiryPanel
+          open
+          projectId={project.id}
+          slots={inquiryOpen.kind === "new" ? (inquiryChosen?.slots ?? []) : []}
+          inquiryId={inquiryOpen.kind === "draft" ? inquiryOpen.id : null}
+          connections={params.getAll("verbinding")}
+          lead={project.viewer === "project_lead"}
+          onClose={closeInquiry}
+          onSaved={() => void inquiryDone()}
+          onSent={() => void inquiryDone()}
+        />
+      )}
+      {inquiryOpen?.kind === "answers" && (
+        <AnswersPanel open inquiryId={inquiryOpen.id} projectId={project.id} onClose={closeInquiry} onChanged={() => void refresh()} />
+      )}
       {hiring && (
         <TeamHire
           open

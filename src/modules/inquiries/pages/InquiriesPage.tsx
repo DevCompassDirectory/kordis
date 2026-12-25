@@ -1,6 +1,6 @@
 // E13 Uitvragen, /uitvragen (E13, ARCHITECTUUR 3.76): every inquiry of the company, in three tabs, with how
 // far it is. What asks for attention stands with it: the date close by, or answers to assign. An inquiry
-// whose date has passed with places still open goes on top.
+// whose date has passed with places still open goes on top. Uitvraag maken asks the project first (P.11).
 import "~/core/i18n/inquiries";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -51,7 +51,7 @@ function Inquiries({ party }: { party: Parameters<typeof useHireState>[0] }) {
     body = (
       <EmptyState
         title={text("inquiries.empty.title")}
-        body={context.data && context.data.people.length === 0 ? text("inquiries.empty.noNetwork") : text("inquiries.empty.body")}
+        body={context.data && context.data.people.length === 0 ? text("inquiries.empty.noNetwork") : text("inquiries.empty.body.planning")}
         action={
           context.data && context.data.people.length === 0 ? (
             <Button href={href("network")}>{text("inquiries.toNetwork")}</Button>

@@ -1,11 +1,13 @@
 // E14 Uitvraag maken, /uitvragen/nieuw and for a concept /uitvragen/:id/bewerken (E14, ARCHITECTUUR 3.76).
+// Since P.11 /uitvragen/nieuw asks the project first: a project with shifts asks from its Inhuur (the panel),
+// one without shifts comes back here with ?project=. A concept per shift opens the panel in its project.
 // Three blocks under each other: what, to whom, and sending. A concept is saved through save_inquiry_draft;
 // sending saves first and then goes through send-inquiry, which makes one link per person. From E10 or E12
 // people come along with ?verbinding=, from a role with ?rol=.
 import "~/core/i18n/inquiries";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { useNavigate, useParams, useSearchParams } from "react-router";
+import { Navigate, useNavigate, useParams, useSearchParams } from "react-router";
 import { useActiveParty } from "~/core/auth/activeParty";
 import { HireGate } from "~/core/auth/HireGate";
 import { useHireState } from "~/core/auth/hire";
@@ -16,10 +18,12 @@ import { useText } from "~/core/i18n/useText";
 import { PageShell } from "~/core/layout";
 import { href } from "~/core/routing/paths";
 import { Button, ErrorState, Skeleton, useToast } from "~/core/ui";
+import { ChooseProject } from "~/modules/inquiries/components/ChooseProject";
 import { InquirySendBlock } from "~/modules/inquiries/components/InquirySendBlock";
 import { WhatBlock } from "~/modules/inquiries/components/WhatBlock";
 import { WhoBlock } from "~/modules/inquiries/components/WhoBlock";
 import {
+  askedDays,
   checkDraft,
   type DraftContext,
   type DraftField,
@@ -46,11 +50,15 @@ export default function InquiryEditPage() {
   const text = useText();
   const party = useActiveParty();
   const { id = null } = useParams();
+  const [params] = useSearchParams();
   const orgId = party.status === "ready" ? party.party.orgId : null;
   const context = useQuery({ queryKey: ["inquiryContext", orgId], queryFn: () => fetchDraftContext(orgId!), enabled: orgId !== null });
   const draft = useQuery({ queryKey: ["inquiryDraft", id], queryFn: () => fetchDraft(id!), enabled: id !== null });
   const title = id ? text("inquiry.new.edit") : text("inquiry.new.title");
 
+  // A concept per shift is edited in the panel in Inhuur of its project (E14 11).
+  const shiftProject = draft.data?.perShift ? (draft.data.items[0]?.projectId ?? null) : null;
+  if (shiftProject) return <Navigate replace to={`${href("projectTeam", { id: shiftProject })}?uitvraag=${id}`} />;
   if (context.isError || draft.isError) {
     return (
       <PageShell title={title} primaryAction={null}>
@@ -65,14 +73,21 @@ export default function InquiryEditPage() {
       </PageShell>
     );
   }
-  if (!context.data || (id !== null && !draft.data)) {
+  // A new inquiry asks the project first (E13 10), unless it came for a project or a role without shifts.
+  const project = params.get("project");
+  const role = params.get("rol");
+  const known = !!context.data?.projects.some((p) => p.id === project || p.roles.some((r) => r.id === role));
+  if (id === null && !known) return <ChooseProject party={party.party} connections={params.getAll("verbinding")} />;
+  if (!context.data || (id !== null && !draft.data) || draft.data?.perShift) {
     return (
       <PageShell title={title} primaryAction={null}>
         <ErrorState title={text("common.error.notFound")} />
       </PageShell>
     );
   }
-  return <Editor key={id ?? "new"} party={party.party} inquiryId={id} context={context.data} initial={draft.data ? formFromDraft(draft.data) : null} title={title} />;
+  // The chosen project first; the others stay, as E14 always had them.
+  const chosenFirst = project ? { ...context.data, projects: [...context.data.projects].sort((a, b) => Number(b.id === project) - Number(a.id === project)) } : context.data;
+  return <Editor key={id ?? "new"} party={party.party} inquiryId={id} context={chosenFirst} initial={draft.data ? formFromDraft(draft.data) : null} title={title} />;
 }
 
 function Editor({
@@ -185,7 +200,14 @@ function Editor({
     <PageShell title={title} primaryAction={null} back={{ label: text("inquiries.title"), href: href("inquiries") }}>
       <div data-page="inquiry-edit" className="flex max-w-[760px] flex-col gap-6">
         <WhatBlock projects={context.projects} lines={form.lines} onChange={(lines) => setForm({ ...form, lines })} error={err("items")} />
-        <WhoBlock context={context} lines={form.lines} chosen={form.connections} onChange={(connections) => setForm({ ...form, connections })} error={err("who")} />
+        <WhoBlock
+          context={context}
+          days={askedDays(form.lines)}
+          projectIds={form.lines.map((l) => l.projectId)}
+          chosen={form.connections}
+          onChange={(connections) => setForm({ ...form, connections })}
+          error={err("who")}
+        />
         <InquirySendBlock
           title={form.title}
           onTitle={(t) => setForm({ ...form, title: t })}

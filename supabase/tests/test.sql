@@ -4895,7 +4895,7 @@ set role authenticated;
 select test.as('O');
 select test.put('prP4', create_project(test.id('A'), 'Planning', current_date + 30, current_date + 32));
 select test.put('wrP4', id) from save_work_role(test.id('A'), null, 'Stagehand', '[]');
-select test.put('wrP4b', id) from save_work_role(test.id('A'), null, 'Lichttechnicus', '[]');
+select test.put('wrP4b', id) from save_work_role(test.id('A'), null, 'Tweede rol op een shift', '[]');
 select test.put('rP4', add_project_role(test.id('prP4'), test.id('A'), test.id('wrP4')));
 select test.put('rP4b', add_project_role(test.id('prP4'), test.id('A'), test.id('wrP4b')));
 reset role;
@@ -6649,6 +6649,527 @@ select test.ok('N538 een planner of crewlid staat niet in Eigen personeel', not 
   select 1 from jsonb_array_elements(staff_overview(test.id('A')) -> 'members') m
    where m ->> 'profileId' in (test.id('P')::text, test.id('O')::text, test.id('L')::text)));
 reset role;
+
+-- ------------------------------------------------------------------ P.11 de uitvraag per shift (0080)
+-- Project Vraag (prQ) of A with three shifts, and Eigen (prL) that project lead L made himself. Z1 (cA1, signed
+-- agreement Bouwer) and Z2 (c14z2, no agreement) are asked. Everything goes through the functions.
+reset role;
+-- What a function made, kept by its key; when the function made nothing (the tegenproef), a key that matches
+-- nothing, so the checks after it fail instead of stopping the test.
+create function test.putq(k text, v uuid) returns uuid language sql security definer as
+  $$ select test.put(k, coalesce(v, gen_random_uuid())) $$;
+select test.as('P');
+set role authenticated;
+select test.put('prQ', create_project(test.id('A'), 'Vraag', current_date + 35, current_date + 37));
+select test.put('rQ', add_project_role(test.id('prQ'), test.id('A'), test.id('wrP4')));
+select test.put('prNoShift', create_project(test.id('A'), 'Zonder shifts', current_date + 35, current_date + 37));
+select test.put('rNoShift', add_project_role(test.id('prNoShift'), test.id('A'), test.id('wrP4')));
+select test.as('L');
+select test.put('prL', create_project(test.id('A'), 'Eigen', current_date + 35, current_date + 36));
+select test.put('rL', add_project_role(test.id('prL'), test.id('A'), test.id('wrP4')));
+reset role;
+select test.putq('shQ1', (save_shift(test.id('P'), test.id('prQ'), null, current_date + 35, 'Vroeg', '08:00', '17:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('rQ'), 'count', 3))) ->> 'shiftId')::uuid);
+select test.putq('shQ2', (save_shift(test.id('P'), test.id('prQ'), null, current_date + 36, 'Nacht', '18:00', '02:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('rQ'), 'count', 1))) ->> 'shiftId')::uuid);
+select test.putq('shQ3', (save_shift(test.id('P'), test.id('prQ'), null, current_date + 37, 'Afbouw', '08:00', '12:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('rQ'), 'count', 1))) ->> 'shiftId')::uuid);
+select test.putq('shQ9', (save_shift(test.id('P'), test.id('prQ'), null, current_date + 37, 'Weg', '13:00', '14:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('rQ'), 'count', 1))) ->> 'shiftId')::uuid);
+select test.keep('q9', remove_shift(test.id('P'), test.id('shQ9')));
+select test.putq('shL1', (save_shift(test.id('L'), test.id('prL'), null, current_date + 35, 'Ochtend', '09:00', '12:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('rL'), 'count', 1))) ->> 'shiftId')::uuid);
+
+set role authenticated;
+select test.as('P');
+select test.keep('n562', inquiry_shift_context(test.id('prQ')));
+select test.as('L');
+select test.keep('n562l', jsonb_build_object('own', inquiry_shift_context(test.id('prL')), 'other', inquiry_shift_context(test.id('prQ'))));
+reset role;
+select test.ok('N562 wat te vragen is: per dag de shifts met per rol nodig, bezet en open, en de andere projecten met shifts',
+  (select (d -> 'shifts' -> 0 -> 'needs' -> 0 ->> 'needed')::int = 3 and (d -> 'shifts' -> 0 -> 'needs' -> 0 ->> 'open')::int = 3
+          and (d -> 'shifts' -> 0 -> 'needs' -> 0 ->> 'filled')::int = 0
+     from jsonb_array_elements(test.got('n562') -> 'project' -> 'days') d where d ->> 'day' = (current_date + 35)::text)
+  and jsonb_array_length(test.got('n562') -> 'project' -> 'days') = 3
+  and not (test.got('n562')::text like '%' || test.id('shQ9')::text || '%')
+  and exists (select 1 from jsonb_array_elements(test.got('n562') -> 'others') o where o ->> 'id' = test.id('prL')::text)
+  and not exists (select 1 from jsonb_array_elements(test.got('n562') -> 'others') o
+                   where o ->> 'id' in (test.id('prNoShift')::text, test.id('pr14')::text))
+  and test.got('n562')::text not ilike '%rate%');
+select test.ok('N563 de projectleider ziet zijn eigen project, met alleen zijn eigen projecten erbij, en niet dat van een ander',
+  test.got('n562l') -> 'own' ->> 'project' is not null
+  and not exists (select 1 from jsonb_array_elements(test.got('n562l') -> 'own' -> 'others') o where o ->> 'id' = test.id('prQ')::text)
+  and test.got('n562l') -> 'other' = 'null'::jsonb
+  and not exists (select 1 from jsonb_array_elements(test.got('n562l') -> 'own' -> 'people') x where x ->> 'hasAgreement' is not null));
+
+create function test.qline(p_shift text, p_role text, p_count int) returns jsonb language sql stable as
+  $$ select jsonb_build_object('shiftId', test.id(p_shift), 'roleId', test.id(p_role), 'slotCount', p_count) $$;
+create function test.qday(p_day int, p_role text, p_count int) returns jsonb language sql stable as
+  $$ select jsonb_build_object('roleId', test.id(p_role), 'day', current_date + p_day, 'slotCount', p_count) $$;
+create function test.qsave(p_items jsonb) returns text language sql as
+  $$ select code || coalesce(':' || field, '') from save_shift_inquiry_draft(test.id('A'), null, 'x', null, null, p_items, '{}') $$;
+set role authenticated;
+select test.as('P');
+select test.putq('inqQ', (select inquiry_id from save_shift_inquiry_draft(test.id('A'), null, 'Vraag per shift', 'Kun je?', current_date + 5,
+  jsonb_build_array(test.qline('shQ1', 'rQ', 2), test.qline('shQ2', 'rQ', 1), test.qline('shQ3', 'rQ', 1), test.qday(37, 'rQ', 1)),
+  array[test.id('cA1'), test.id('c14z2')])));
+select test.keep('n564', jsonb_build_object(
+  'draft', inquiry_draft(test.id('inqQ')),
+  'tooMany', test.qsave(jsonb_build_array(test.qline('shQ1', 'rQ', 4))),
+  'roleNotNeeded', test.qsave(jsonb_build_array(test.qline('shQ1', 'rP4', 1))),
+  'removed', test.qsave(jsonb_build_array(test.qline('shQ9', 'rQ', 1))),
+  'otherProject', test.qsave(jsonb_build_array(jsonb_build_object('shiftId', test.id('shQ1'), 'roleId', test.id('rL'), 'slotCount', 1))),
+  'dayOutside', test.qsave(jsonb_build_array(test.qday(38, 'rQ', 1))),
+  'noShifts', test.qsave(jsonb_build_array(test.qday(35, 'rNoShift', 1))),
+  'periodOnShifts', (select code || coalesce(':' || field, '') from save_inquiry_draft(test.id('A'), null, 'x', null, null,
+                       jsonb_build_array(jsonb_build_object('roleId', test.id('rQ'), 'startsOn', current_date + 35, 'endsOn', current_date + 36)), '{}')),
+  'periodOnShiftDraft', (select code from save_inquiry_draft(test.id('A'), test.id('inqQ'), 'x')),
+  'periodContext', inquiry_draft_context(test.id('A'))));
+reset role;
+select test.ok('N564 een concept per shift: shift- en dagregels met hun aantal, en inquiry_draft geeft ze terug',
+  (select per_shift and title = 'Vraag per shift' from inquiries where id = test.id('inqQ'))
+  and (select count(*) from inquiry_items where inquiry_id = test.id('inqQ')) = 4
+  and (select slot_count = 2 and places = 2 and starts_on = current_date + 35 and ends_on = starts_on
+         from inquiry_items where inquiry_id = test.id('inqQ') and shift_id = test.id('shQ1'))
+  and (select slot_count is null and places = 1 from inquiry_items where inquiry_id = test.id('inqQ') and shift_id is null)
+  and (test.got('n564') -> 'draft' ->> 'perShift')::boolean
+  and test.got('n564') -> 'draft' -> 'items' @> jsonb_build_array(jsonb_build_object('shiftId', test.id('shQ1'), 'slotCount', 2))
+  and test.got('n564') -> 'draft' -> 'items' @> jsonb_build_array(jsonb_build_object('shiftId', null, 'slotCount', 1, 'day', current_date + 37))
+  and jsonb_array_length(test.got('n564') -> 'draft' -> 'connections') = 2);
+select test.ok('N565 meer dan open, een rol die de shift niet nodig heeft, een verwijderde shift, een dag buiten het project of een project zonder shifts kan niet',
+  test.got('n564') ->> 'tooMany' = 'invalid_input:items' and test.got('n564') ->> 'roleNotNeeded' = 'invalid_input:items'
+  and test.got('n564') ->> 'removed' = 'invalid_input:items' and test.got('n564') ->> 'otherProject' = 'invalid_input:items'
+  and test.got('n564') ->> 'dayOutside' = 'invalid_input:items' and test.got('n564') ->> 'noShifts' = 'invalid_input:items');
+select test.ok('N566 nooit gemengd: de uitvraag met periodes neemt geen project met shifts en geen concept per shift, en biedt ze niet aan',
+  test.got('n564') ->> 'periodOnShifts' = 'invalid_input:items' and test.got('n564') ->> 'periodOnShiftDraft' = 'not_found'
+  and not exists (select 1 from jsonb_array_elements(test.got('n564') -> 'periodContext' -> 'projects') p
+                   where p ->> 'id' in (test.id('prQ')::text, test.id('prP4')::text, test.id('prL')::text))
+  and exists (select 1 from jsonb_array_elements(test.got('n564') -> 'periodContext' -> 'projects') p
+               where p ->> 'id' = test.id('prNoShift')::text));
+
+set role authenticated;
+select test.as('L');
+select test.putq('inqL', (select inquiry_id from save_shift_inquiry_draft(test.id('A'), null, 'Eigen uitvraag', null, current_date + 5,
+  jsonb_build_array(test.qline('shL1', 'rL', 1)), array[test.id('cA1'), test.id('c14z2')])));
+select test.keep('n567', jsonb_build_object(
+  'otherLine', test.qsave(jsonb_build_array(test.qline('shL1', 'rL', 1), test.qline('shQ1', 'rQ', 1))),
+  'otherDraft', inquiry_draft(test.id('inqQ')),
+  'ownDraft', inquiry_draft(test.id('inqL')),
+  'editOther', (select code from save_shift_inquiry_draft(test.id('A'), test.id('inqQ'), 'x', null, null, jsonb_build_array(test.qline('shL1', 'rL', 1)))),
+  'seesQ', (select count(*) from inquiries where id = test.id('inqQ')),
+  'seesL', (select count(*) from inquiries where id = test.id('inqL'))));
+reset role;
+select test.ok('N567 de projectleider maakt een uitvraag vanuit zijn eigen project, maar zet er geen project van een ander bij en opent die van een ander niet',
+  test.id('inqL') is not null and test.got('n567') ->> 'otherLine' = 'invalid_input:items'
+  and test.got('n567') -> 'otherDraft' = 'null'::jsonb and test.got('n567') -> 'ownDraft' ->> 'id' = test.id('inqL')::text
+  and test.got('n567') ->> 'editOther' = 'not_found'
+  and (test.got('n567') ->> 'seesQ')::int = 0 and (test.got('n567') ->> 'seesL')::int = 1);
+
+create function test.qtokens(p_actor text, p_inq text) returns jsonb language sql stable security definer as
+  $$ select jsonb_object_agg(x, md5(x) || md5(x || 'q')) from jsonb_array_elements_text(inquiry_recipient_ids_as(test.id(p_actor), test.id(p_inq))) x $$;
+select test.keep('n568', jsonb_build_object(
+  'byLead', send_inquiry_as(test.id('L'), test.id('inqQ'), '{}'),
+  'sent', send_inquiry_as(test.id('P'), test.id('inqQ'), test.qtokens('P', 'inqQ')),
+  'lead', send_inquiry_as(test.id('L'), test.id('inqL'), test.qtokens('L', 'inqL'))));
+select test.putq('rcQz1', (select id from inquiry_recipients where inquiry_id = test.id('inqQ') and connection_id = test.id('cA1')));
+select test.putq('rcQz2', (select id from inquiry_recipients where inquiry_id = test.id('inqQ') and connection_id = test.id('c14z2')));
+select test.putq('rcLz1', (select id from inquiry_recipients where inquiry_id = test.id('inqL') and connection_id = test.id('cA1')));
+select test.putq('rcLz2', (select id from inquiry_recipients where inquiry_id = test.id('inqL') and connection_id = test.id('c14z2')));
+select test.putq('itQ1', (select id from inquiry_items where inquiry_id = test.id('inqQ') and shift_id = test.id('shQ1')));
+select test.putq('itQ2', (select id from inquiry_items where inquiry_id = test.id('inqQ') and shift_id = test.id('shQ2')));
+select test.putq('itQ3', (select id from inquiry_items where inquiry_id = test.id('inqQ') and shift_id = test.id('shQ3')));
+select test.putq('itQd', (select id from inquiry_items where inquiry_id = test.id('inqQ') and shift_id is null));
+select test.putq('itL1', (select id from inquiry_items where inquiry_id = test.id('inqL')));
+select test.ok('N568 versturen geeft per persoon de namen van zijn projecten en dat het per shift is; de projectleider verstuurt alleen zijn eigen',
+  test.got('n568') -> 'byLead' ->> 'code' = 'not_found'
+  and test.got('n568') -> 'sent' ->> 'code' = 'ok' and (test.got('n568') -> 'sent' ->> 'perShift')::boolean
+  and jsonb_array_length(test.got('n568') -> 'sent' -> 'recipients') = 2
+  and not exists (select 1 from jsonb_array_elements(test.got('n568') -> 'sent' -> 'recipients') x
+                   where x -> 'projectNames' <> '["Vraag"]'::jsonb)
+  and test.got('n568') -> 'lead' ->> 'code' = 'ok'
+  and (select state = 'sent' from inquiries where id = test.id('inqL')));
+
+set role authenticated;
+select test.as('P');
+select test.keep('n569', project_planning(test.id('prQ')));
+reset role;
+select test.ok('N569 een verstuurde regel telt per plek als Uitgevraagd',
+  (select (n ->> 'inquired')::int = 2 from jsonb_array_elements(test.got('n569') -> 'shifts') s, jsonb_array_elements(s -> 'needs') n
+    where s ->> 'id' = test.id('shQ1')::text));
+
+-- His own calendar is busy during the night shift.
+insert into calendar_sources (id, profile_id, name) values (test.put('calZ1', gen_random_uuid()), test.id('Z1'), 'Prive agenda');
+insert into calendar_busy_times (source_id, starts_at, ends_at)
+values (test.id('calZ1'), ((current_date + 36) + time '20:00') at time zone 'Europe/Amsterdam',
+        ((current_date + 36) + time '21:00') at time zone 'Europe/Amsterdam');
+set role authenticated;
+select test.as('Z1');
+select test.keep('n570', my_inquiry(test.id('inqQ')));
+reset role;
+select test.keep('n570t', get_inquiry_by_token(md5(test.id('rcQz1')::text) || md5(test.id('rcQz1')::text || 'q'), test.id('Z1')));
+select test.ok('N570 de zzp''er ziet de shift met zijn tijden, maar nooit hoeveel er nodig zijn, ook niet met de link',
+  jsonb_array_length(test.got('n570') -> 'items') = 4 and (test.got('n570') ->> 'perShift')::boolean
+  and not exists (select 1 from jsonb_array_elements(test.got('n570') -> 'items') x where x ? 'places' or x ? 'slotCount')
+  and exists (select 1 from jsonb_array_elements(test.got('n570') -> 'items') x
+               where x ->> 'shiftId' = test.id('shQ2')::text and x ->> 'shiftName' = 'Nacht' and x ? 'startsAt' and x ? 'endsAt')
+  and test.got('n570t') ->> 'status' = 'mine'
+  and not exists (select 1 from jsonb_array_elements(test.got('n570t') -> 'inquiry' -> 'items') x where x ? 'places' or x ? 'slotCount'));
+select test.ok('N571 een botsing per shift: een blokkade op die dag, en zijn eigen agenda alleen op de tijd van de shift',
+  (select (x -> 'agenda' ->> 'block')::boolean and x -> 'agenda' -> 'own' = 'null'::jsonb
+     from jsonb_array_elements(test.got('n570') -> 'items') x where x ->> 'id' = test.id('itQ1')::text)
+  and (select x -> 'agenda' ->> 'own' = 'Prive agenda'
+         from jsonb_array_elements(test.got('n570') -> 'items') x where x ->> 'id' = test.id('itQ2')::text)
+  and (select not (x -> 'agenda' ->> 'block')::boolean and x -> 'agenda' -> 'own' = 'null'::jsonb
+         from jsonb_array_elements(test.got('n570') -> 'items') x where x ->> 'id' = test.id('itQd')::text));
+
+create function test.qans(p_item text, p_answer text, p_extra jsonb default '{}') returns jsonb language sql stable as
+  $$ select jsonb_build_object('itemId', test.id(p_item), 'answer', p_answer) || p_extra $$;
+select test.keep('n572', jsonb_build_object(
+  'twoTerms', respond_to_inquiry_as(test.id('Z1'), test.id('inqQ'), jsonb_build_array(
+                test.qans('itQ1', 'yes', jsonb_build_object('agreementId', test.id('sa14'))),
+                test.qans('itQd', 'yes', jsonb_build_object('terms', jsonb_build_object('rate_cents', 4123, 'rate_unit', 'hour'))))),
+  'agreementAndNone', respond_to_inquiry_as(test.id('Z1'), test.id('inqQ'), jsonb_build_array(
+                test.qans('itQ1', 'yes', jsonb_build_object('agreementId', test.id('sa14'))), test.qans('itQd', 'yes'))),
+  'partly', respond_to_inquiry_as(test.id('Z1'), test.id('inqQ'), jsonb_build_array(
+                test.qans('itQ1', 'partly', jsonb_build_object('days', jsonb_build_array(current_date + 35)))))));
+select test.ok('N572 een project, een afspraak: twee afspraken of voorstellen in een antwoord kan niet, en er is niets bewaard',
+  test.got('n572') -> 'twoTerms' ->> 'code' = 'invalid_input' and test.got('n572') -> 'twoTerms' ->> 'field' = 'terms'
+  and test.got('n572') -> 'agreementAndNone' ->> 'field' = 'terms'
+  and (select count(*) from inquiry_responses where recipient_id = test.id('rcQz1')) = 0
+  and (select count(*) from terms_sets where rate_cents = 4123) = 0);
+select test.ok('N573 Kan ik deels op een shift kan niet, ook niet via de functie',
+  test.got('n572') -> 'partly' ->> 'code' = 'invalid_input' and test.got('n572') -> 'partly' ->> 'field' = 'answers'
+  and (select count(*) from inquiry_responses where recipient_id = test.id('rcQz1')) = 0);
+
+select test.keep('n574', jsonb_build_object(
+  'z1', respond_to_inquiry_as(test.id('Z1'), test.id('inqQ'), jsonb_build_array(
+          test.qans('itQ1', 'yes', jsonb_build_object('agreementId', test.id('sa14'), 'note', 'Graag')),
+          test.qans('itQ3', 'yes', jsonb_build_object('agreementId', test.id('sa14'), 'note', 'Graag')),
+          test.qans('itQd', 'yes', jsonb_build_object('agreementId', test.id('sa14'), 'note', 'Graag')),
+          test.qans('itQ2', 'no'))),
+  'z2', respond_to_inquiry_as(test.id('Z2'), test.id('inqQ'), jsonb_build_array(
+          test.qans('itQ1', 'yes', jsonb_build_object('terms', jsonb_build_object('rate_cents', 3300, 'rate_unit', 'hour'))),
+          test.qans('itQ2', 'yes', jsonb_build_object('terms', jsonb_build_object('rate_cents', 3300, 'rate_unit', 'hour'))))),
+  'z1L', respond_to_inquiry_as(test.id('Z1'), test.id('inqL'), jsonb_build_array(
+           test.qans('itL1', 'yes', jsonb_build_object('agreementId', test.id('sa14'))))),
+  'z2L', respond_to_inquiry_as(test.id('Z2'), test.id('inqL'), jsonb_build_array(test.qans('itL1', 'yes')))));
+select test.ok('N574 dezelfde afspraak op elke regel van een project gaat door; een nee telt niet mee',
+  test.got('n574') -> 'z1' ->> 'code' = 'ok' and test.got('n574') -> 'z2' ->> 'code' = 'ok'
+  and test.got('n574') -> 'z1L' ->> 'code' = 'ok' and test.got('n574') -> 'z2L' ->> 'code' = 'ok'
+  and (select count(*) from inquiry_responses where recipient_id = test.id('rcQz1')) = 4
+  and (select count(*) from inquiry_responses where recipient_id = test.id('rcQz2')) = 2);
+select test.ok('N575 wie de uitvraag van de projectleider beheert hoort de antwoorden, en de projectleider niet die van een ander',
+  (select count(*) from notifications where profile_id = test.id('L') and kind = 'inquiry_answered' and subject_id = test.id('inqL')) >= 1
+  and (select count(*) from notifications where profile_id = test.id('L') and kind = 'inquiry_answered' and subject_id = test.id('inqQ')) = 0
+  and (select count(*) from notifications where profile_id = test.id('P') and kind = 'inquiry_answered' and subject_id = test.id('inqL')) >= 1
+  and test.got('n574') -> 'z1L' -> 'mailTo' ? 'l@test.nl');
+
+-- A shift removed after sending: gone for him, and not to assign.
+select test.keep('n576r', remove_shift(test.id('P'), test.id('shQ3')));
+set role authenticated;
+select test.as('Z1');
+select test.keep('n576', my_inquiry(test.id('inqQ')));
+reset role;
+select test.keep('n576a', jsonb_build_object(
+  'answer', respond_to_inquiry_as(test.id('Z1'), test.id('inqQ'), jsonb_build_array(
+              test.qans('itQ3', 'yes', jsonb_build_object('agreementId', test.id('sa14'), 'note', 'Graag')))),
+  'assign', assign_inquiry_shifts_as(test.id('P'), test.id('rcQz1'), test.id('prQ'), array[test.resp('itQ3', 'rcQz1')], 'assign')));
+select test.ok('N576 een shift die na versturen vervalt, verdwijnt bij hem en is niet meer toe te wijzen',
+  test.got('n576r') ->> 'code' = 'ok'
+  and jsonb_array_length(test.got('n576') -> 'items') = 3
+  and not exists (select 1 from jsonb_array_elements(test.got('n576') -> 'items') x where x ->> 'id' = test.id('itQ3')::text)
+  and test.got('n576a') -> 'answer' ->> 'code' = 'invalid_input'
+  and test.got('n576a') -> 'assign' ->> 'code' = 'conflict' and test.got('n576a') -> 'assign' ->> 'reason' = 'removed');
+
+set role authenticated;
+select test.as('P');
+select test.keep('n577', jsonb_build_object('waiting', project_inquiries(test.id('prQ')),
+                                            'answers', project_inquiry_answers(test.id('inqQ'), test.id('prQ')),
+                                            'projects', inquiry_projects(test.id('inqQ'))));
+select test.as('L');
+select test.keep('n577l', jsonb_build_object('answers', project_inquiry_answers(test.id('inqQ'), test.id('prQ')),
+                                             'detail', inquiry_detail(test.id('inqQ')), 'own', inquiry_detail(test.id('inqL')),
+                                             'ownAnswers', project_inquiry_answers(test.id('inqL'), test.id('prL')),
+                                             'projects', inquiry_projects(test.id('inqQ'))));
+reset role;
+select test.ok('N577 Wat op je wacht in Inhuur: de antwoorden die op een besluit wachten, zonder de vervallen shift',
+  (select (x ->> 'waiting')::int = 4 and (x ->> 'lines')::int = 3
+     from jsonb_array_elements(test.got('n577') -> 'waiting' -> 'sent') x where x ->> 'id' = test.id('inqQ')::text)
+  and (test.got('n577') -> 'projects' -> 'projects' -> 0 ->> 'total')::int = 4
+  and (test.got('n577') -> 'projects' -> 'projects' -> 0 ->> 'assigned')::int = 0);
+select test.ok('N578 Bekijk antwoorden: per persoon zijn regels en zijn ene afspraak, en dat hij op dezelfde tijd ja zei op een ander project',
+  jsonb_array_length(test.got('n577') -> 'answers' -> 'lines') = 3
+  and (select p -> 'terms' ->> 'agreementName' = 'Bouwer' and p -> 'terms' ->> 'note' = 'Graag'
+              and (select a ->> 'alsoProject' = 'Eigen' from jsonb_array_elements(p -> 'answers') a where a ->> 'itemId' = test.id('itQ1')::text)
+              and (select a -> 'alsoProject' = 'null'::jsonb from jsonb_array_elements(p -> 'answers') a where a ->> 'itemId' = test.id('itQd')::text)
+         from jsonb_array_elements(test.got('n577') -> 'answers' -> 'people') p where p ->> 'recipientId' = test.id('rcQz1')::text)
+  and (select p -> 'terms' -> 'proposedTerms' ->> 'rate_cents' = '3300'
+         from jsonb_array_elements(test.got('n577') -> 'answers' -> 'people') p where p ->> 'recipientId' = test.id('rcQz2')::text));
+select test.ok('N579 de projectleider leest de antwoorden van zijn eigen uitvraag, niet die van een ander',
+  test.got('n577l') -> 'answers' = 'null'::jsonb and test.got('n577l') -> 'detail' = 'null'::jsonb
+  and test.got('n577l') -> 'projects' = 'null'::jsonb
+  and test.got('n577l') -> 'own' ->> 'id' = test.id('inqL')::text
+  and jsonb_array_length(test.got('n577l') -> 'ownAnswers' -> 'people') = 2);
+
+-- Toewijzen within the term: an accepted job with his shift accepted, the rest of his yes on this project free.
+select test.keep('n580', jsonb_build_object(
+  'byLead', assign_inquiry_shifts_as(test.id('L'), test.id('rcQz1'), test.id('prQ'), array[test.resp('itQ1', 'rcQz1')], 'assign'),
+  'otherProject', assign_inquiry_shifts_as(test.id('P'), test.id('rcQz1'), test.id('prL'), array[test.resp('itQ1', 'rcQz1')], 'assign'),
+  'assign', assign_inquiry_shifts_as(test.id('P'), test.id('rcQz1'), test.id('prQ'), array[test.resp('itQ1', 'rcQz1')], 'assign')));
+select test.putq('bQz1', (test.got('n580') -> 'assign' ->> 'bookingId')::uuid);
+select test.ok('N580 toewijzen binnen de termijn: een geaccepteerde klus met zijn shift geaccepteerd, uit zijn vaste afspraak',
+  test.got('n580') -> 'byLead' ->> 'code' = 'not_found' and test.got('n580') -> 'otherProject' ->> 'code' = 'not_found'
+  and test.got('n580') -> 'assign' ->> 'result' = 'accepted'
+  and (select state = 'accepted' and origin = 'inquiry' and starts_on = current_date + 35 and ends_on = current_date + 35
+              and standing_agreement_id = test.id('sa14') and terms_set_id is not null
+         from bookings where id = test.id('bQz1'))
+  and (select assignment_state(a) = 'accepted' and a.state = 'accepted' from shift_assignments a
+        where a.booking_id = test.id('bQz1') and a.shift_id = test.id('shQ1'))
+  and (select count(*) from notifications where kind = 'inquiry_assigned' and subject_id = test.id('bQz1')) = 1
+  and test.got('n580') -> 'assign' -> 'shifts' @> jsonb_build_array(jsonb_build_object('name', 'Vroeg', 'start', '08:00', 'end', '17:00', 'nextDay', false))
+  and test.got('n580') -> 'assign' ->> 'email' = 'z1@test.nl' and test.got('n580') -> 'assign' ->> 'projectName' = 'Vraag');
+select test.ok('N581 zijn andere ja op dit project krijgt meteen Dit keer niet, zonder eigen melding',
+  (test.got('n580') -> 'assign' ->> 'notThisTime')::int = 2
+  and (select outcome = 'not_this_time' from inquiry_responses where id = test.resp('itQd', 'rcQz1'))
+  and (select outcome = 'not_this_time' from inquiry_responses where id = test.resp('itQ3', 'rcQz1'))
+  and (select outcome is null from inquiry_responses where id = test.resp('itQ2', 'rcQz1'))
+  and (select outcome is null from inquiry_responses where id = test.resp('itL1', 'rcLz1'))
+  and (select count(*) from notifications where kind = 'inquiry_not_this_time' and subject_id = test.id('inqQ')) = 0);
+set role authenticated;
+select test.as('P');
+select test.keep('n582', project_planning(test.id('prQ')));
+reset role;
+select test.ok('N582 Uitgevraagd telt per plek: een van de twee is toegewezen, dus nog een uitgevraagd',
+  (select (n ->> 'inquired')::int = 1 from jsonb_array_elements(test.got('n582') -> 'shifts') s, jsonb_array_elements(s -> 'needs') n
+    where s ->> 'id' = test.id('shQ1')::text));
+
+-- A later yes on the same project goes onto the same job.
+select test.keep('n583', jsonb_build_object(
+  'answer', respond_to_inquiry_as(test.id('Z1'), test.id('inqQ'), jsonb_build_array(
+              test.qans('itQ2', 'yes', jsonb_build_object('agreementId', test.id('sa14'), 'note', 'Graag')))),
+  'assign', assign_inquiry_shifts_as(test.id('P'), test.id('rcQz1'), test.id('prQ'), array[test.resp('itQ2', 'rcQz1')], 'assign')));
+select test.ok('N583 later toewijzen op hetzelfde project zet de shift bij dezelfde klus',
+  test.got('n583') -> 'answer' ->> 'code' = 'ok' and test.got('n583') -> 'assign' ->> 'result' = 'accepted'
+  and test.got('n583') -> 'assign' ->> 'bookingId' = test.id('bQz1')::text
+  and not (test.got('n583') -> 'assign' ->> 'created')::boolean
+  and (select count(*) from bookings b join inquiry_responses r on r.id = b.inquiry_response_id where r.recipient_id = test.id('rcQz1')) = 1
+  and (select count(*) from shift_assignments a where a.booking_id = test.id('bQz1') and assignment_state(a) = 'accepted') = 2
+  and (select ends_on = current_date + 36 from bookings where id = test.id('bQz1')));
+select test.keep('n584', assign_inquiry_shifts_as(test.id('P'), test.id('rcQz2'), test.id('prQ'), array[test.resp('itQ2', 'rcQz2')], 'assign'));
+select test.ok('N584 een volle regel is niet meer toe te wijzen', test.got('n584') ->> 'code' = 'conflict' and test.got('n584') ->> 'reason' = 'full');
+
+-- After the term: an invitation, and he answers per shift.
+update inquiry_responses set valid_until = current_date - 1 where recipient_id = test.id('rcQz2');
+select test.ok('N585 na de termijn is er een link nodig voor de uitnodiging',
+  test.throws($$select assign_inquiry_shifts_as(test.id('P'), test.id('rcQz2'), test.id('prQ'), array[test.resp('itQ1', 'rcQz2')], 'assign')$$));
+select test.keep('n586', assign_inquiry_shifts_as(test.id('P'), test.id('rcQz2'), test.id('prQ'), array[test.resp('itQ1', 'rcQz2')], 'assign',
+                                                  array[md5('z2q') || md5('z2q2')]));
+select test.putq('bQz2', (test.got('n586') ->> 'bookingId')::uuid);
+select test.ok('N586 toewijzen na de termijn: een uitnodiging op zijn voorstel, de shift wacht op zijn antwoord',
+  test.got('n586') ->> 'result' = 'invited' and (test.got('n586') ->> 'token')::int = 1
+  and (select state = 'sent' and response_deadline is not null from bookings where id = test.id('bQz2'))
+  and (select a.state = 'pending' and assignment_state(a) = 'invited' from shift_assignments a where a.booking_id = test.id('bQz2'))
+  and (select count(*) from terms_proposals where booking_id = test.id('bQz2') and side = 'hiring_org') = 1
+  and (select count(*) from access_tokens where purpose = 'booking_invite' and subject_id = test.id('bQz2')) = 1
+  and (select count(*) from notifications where kind = 'job_invited' and subject_id = test.id('bQz2') and is_deadline) = 1
+  and (select outcome is null from inquiry_responses where id = test.resp('itQ2', 'rcQz2')));
+
+-- Without terms: a concept for Persoon inhuren, holding nothing yet.
+select test.keep('n587', jsonb_build_object(
+  'assign', assign_inquiry_shifts_as(test.id('L'), test.id('rcLz2'), test.id('prL'), array[test.resp('itL1', 'rcLz2')], 'assign'),
+  'notThisTime', assign_inquiry_shifts_as(test.id('L'), test.id('rcLz1'), test.id('prL'), array[test.resp('itL1', 'rcLz1')], 'not_this_time')));
+select test.ok('N587 zonder afspraak een concept dat nog geen plek houdt; de projectleider wijst toe op zijn eigen project',
+  test.got('n587') -> 'assign' ->> 'result' = 'draft'
+  and (select state = 'draft' from bookings where id = (test.got('n587') -> 'assign' ->> 'bookingId')::uuid)
+  and (select a.state = 'pending' and assignment_state(a) is null from shift_assignments a
+        where a.booking_id = (test.got('n587') -> 'assign' ->> 'bookingId')::uuid));
+select test.ok('N588 Dit keer niet op zijn regels van een project',
+  test.got('n587') -> 'notThisTime' ->> 'result' = 'not_this_time'
+  and (select outcome = 'not_this_time' from inquiry_responses where id = test.resp('itL1', 'rcLz1'))
+  and (select count(*) from notifications where kind = 'inquiry_not_this_time' and subject_id = test.id('inqL')) = 1);
+
+-- Someone with a job on a project does not get its lines.
+set role authenticated;
+select test.as('P');
+select test.putq('inq3', (select inquiry_id from save_shift_inquiry_draft(test.id('A'), null, 'Nog een', null, current_date + 5,
+  jsonb_build_array(test.qline('shQ1', 'rQ', 1), test.qline('shL1', 'rL', 1)), array[test.id('cA1'), test.id('c14z2')])));
+reset role;
+select test.keep('n589', send_inquiry_as(test.id('P'), test.id('inq3'), test.qtokens('P', 'inq3')));
+select test.ok('N589 wie al een klus op het project heeft, krijgt die regels niet; de mail noemt alleen zijn andere project',
+  test.got('n589') ->> 'code' = 'ok'
+  and not exists (select 1 from jsonb_array_elements(test.got('n589') -> 'recipients') x where x -> 'projectNames' <> '["Eigen"]'::jsonb)
+  and (select count(*) from inquiry_recipients rc join inquiry_items it on it.id = any (rc.skipped_items)
+        where rc.inquiry_id = test.id('inq3') and it.project_id = test.id('prQ')) = 2);
+
+select test.as('P');
+select test.keep('n590', jsonb_build_object(
+  'one', (select notification_item(n) -> 'target' from notifications n
+           where n.profile_id = test.id('P') and n.kind = 'inquiry_answered' and n.subject_id = test.id('inqQ') limit 1)));
+reset role;
+insert into notifications (profile_id, org_id, kind, subject_table, subject_id)
+values (test.id('P'), test.id('A'), 'inquiry_answered', 'inquiries', test.id('inq3'));
+select test.as('P');
+select test.keep('n590b', (select notification_item(n) -> 'target' from notifications n
+                            where n.profile_id = test.id('P') and n.kind = 'inquiry_answered' and n.subject_id = test.id('inq3') limit 1));
+select test.ok('N590 een melding over een uitvraag van een project leidt naar Inhuur, een over meer projecten naar de lijst',
+  test.got('n590') -> 'one' ->> 'projectId' = test.id('prQ')::text and test.got('n590') -> 'one' ->> 'tab' = 'team'
+  and test.got('n590') -> 'one' ->> 'inquiryId' = test.id('inqQ')::text
+  and test.got('n590b') ->> 'inquiryId' = test.id('inq3')::text and not test.got('n590b') ? 'projectId');
+set role authenticated;
+select test.keep('n591', jsonb_build_object('projects', inquiry_projects(test.id('inq3')),
+  'draft', (select inquiry_id from save_shift_inquiry_draft(test.id('A'), null, 'Concept', null, null, jsonb_build_array(test.qline('shQ1', 'rQ', 1)), '{}'))));
+select test.keep('n591b', project_inquiries(test.id('prQ')));
+reset role;
+select test.ok('N591 E13: een uitvraag over twee projecten toont per project de plekken; een concept staat in Inhuur',
+  jsonb_array_length(test.got('n591') -> 'projects' -> 'projects') = 2
+  and exists (select 1 from jsonb_array_elements(test.got('n591b') -> 'drafts') d where d ->> 'id' = test.got('n591') ->> 'draft')
+  and not exists (select 1 from jsonb_array_elements(test.got('n591b') -> 'sent') d where d ->> 'id' = test.id('inq3')::text and (d ->> 'waiting')::int > 0));
+set role authenticated;
+select test.as('P');
+select test.putq('inq4', (select inquiry_id from save_shift_inquiry_draft(test.id('A'), null, 'Twee projecten', null, null,
+  jsonb_build_array(test.qday(35, 'rQ', 1), test.qday(35, 'rL', 1)), '{}')));
+select test.as('L');
+select test.keep('n593', jsonb_build_object('projects', inquiry_projects(test.id('inq3')),
+  'answers', project_inquiry_answers(test.id('inq3'), test.id('prL')),
+  'draft', inquiry_draft(test.id('inq4')),
+  'sees', (select count(*) from inquiries where id in (test.id('inq3'), test.id('inq4')))));
+select test.as('Z1');
+select test.keep('n592', my_inquiry(test.id('inqL')) || jsonb_build_object('throws',
+  test.throws($$select assign_inquiry_shifts_as(test.id('P'), test.id('rcQz2'), test.id('prQ'), array[test.resp('itQ1', 'rcQz2')], 'assign')$$)
+  and test.throws($$select send_inquiry_as(test.id('P'), test.id('inq3'), '{}')$$)));
+reset role;
+select test.ok('N592 de browser roept de functies met een ander als actor niet aan, en de zzp''er ziet zijn klus als botsing op de andere shift',
+  (test.got('n592') ->> 'throws')::boolean
+  and (select x -> 'agenda' -> 'jobs' ? org_display_name(test.id('A'))
+         from jsonb_array_elements(test.got('n592') -> 'items') x where x ->> 'id' = test.id('itL1')::text));
+select test.ok('N593 een uitvraag die ook over een project van een ander gaat, beheert de projectleider niet',
+  test.got('n593') -> 'projects' = 'null'::jsonb and test.got('n593') -> 'answers' = 'null'::jsonb
+  and test.got('n593') -> 'draft' = 'null'::jsonb and (test.got('n593') ->> 'sees')::int = 0
+  and (select count(*) from inquiry_items where inquiry_id = test.id('inq4')) = 2);
+
+-- The inquiry of periods stays with owner and planner, also when all its lines are on a project the lead leads.
+set role authenticated;
+select test.as('L');
+select test.put('prLp', create_project(test.id('A'), 'Eigen zonder shifts', current_date + 50, current_date + 51));
+select test.put('rLp', add_project_role(test.id('prLp'), test.id('A'), test.id('wrP4')));
+select test.as('P');
+select test.putq('inqP', (select inquiry_id from save_inquiry_draft(test.id('A'), null, 'Periode', null, null,
+  jsonb_build_array(jsonb_build_object('roleId', test.id('rLp'), 'startsOn', current_date + 50, 'endsOn', current_date + 51)), '{}')));
+select test.as('L');
+select test.keep('n594', jsonb_build_object('detail', inquiry_detail(test.id('inqP')),
+  'sees', (select count(*) from inquiries where id = test.id('inqP')),
+  'lines', (select count(*) from inquiry_items where inquiry_id = test.id('inqP'))));
+update inquiry_items set places = 9 where inquiry_id = test.id('inqP');
+reset role;
+select test.ok('N594 een uitvraag met periodes beheert de projectleider niet, ook niet op zijn eigen project',
+  test.got('n594') -> 'detail' = 'null'::jsonb and (test.got('n594') ->> 'sees')::int = 0
+  and (test.got('n594') ->> 'lines')::int = 0 and not exists (select 1 from inquiry_items where inquiry_id = test.id('inqP') and places = 9)
+  and exists (select 1 from inquiry_items where inquiry_id = test.id('inqP'))
+  and not manages_inquiry_of_as(test.id('L'), test.id('inqP')) and manages_inquiry_of_as(test.id('P'), test.id('inqP'))
+  and manages_inquiry_of_as(test.id('L'), test.id('inqL')));
+select test.ok('N595 de projectleider leest geen vaste afspraak, ook niet de naam die een antwoord noemt',
+  exists (select 1 from inquiry_responses where recipient_id = test.id('rcLz1') and standing_agreement_id = test.id('sa14'))
+  and not exists (select 1 from jsonb_array_elements(test.got('n577l') -> 'ownAnswers' -> 'people') p
+                   where p ->> 'hasAgreement' is not null or p -> 'terms' ->> 'agreementId' is not null
+                      or p -> 'terms' ->> 'agreementName' is not null)
+  and not (test.got('n577l') -> 'own')::text like '%Bouwer%');
+
+-- The lines of an inquiry per shift: the zzp'er reads them only through his view, the table gives him nothing.
+set role authenticated;
+select test.as('Z1');
+select test.keep('n596', jsonb_build_object('shift', (select count(*) from inquiry_items where inquiry_id = test.id('inqQ'))));
+reset role;
+select test.ok('N596 wie een uitvraag per shift kreeg, leest de regels niet uit de tabel: niet hoeveel er nodig zijn, geen vervallen shift',
+  (test.got('n596') ->> 'shift')::int = 0 and (select count(*) from inquiry_items where inquiry_id = test.id('inqQ')) = 4);
+
+-- Two roles on one shift, and a job he got on the project after the inquiry went out.
+set role authenticated;
+select test.as('P');
+select test.put('prQ5', create_project(test.id('A'), 'Twee rollen', current_date + 40, current_date + 41));
+select test.put('rQ5a', add_project_role(test.id('prQ5'), test.id('A'), test.id('wrP4')));
+select test.put('rQ5b', add_project_role(test.id('prQ5'), test.id('A'), test.id('wrP4b')));
+reset role;
+select test.putq('shQ5', (save_shift(test.id('P'), test.id('prQ5'), null, current_date + 40, 'Opbouw', '08:00', '16:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('rQ5a'), 'count', 1), jsonb_build_object('roleId', test.id('rQ5b'), 'count', 1))) ->> 'shiftId')::uuid);
+select test.putq('shQ6', (save_shift(test.id('P'), test.id('prQ5'), null, current_date + 41, 'Show', '18:00', '23:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('rQ5a'), 'count', 1))) ->> 'shiftId')::uuid);
+set role authenticated;
+select test.as('P');
+select test.putq('inq5', (select inquiry_id from save_shift_inquiry_draft(test.id('A'), null, 'Twee rollen', null, current_date + 5,
+  jsonb_build_array(test.qline('shQ5', 'rQ5a', 1), test.qline('shQ5', 'rQ5b', 1), test.qline('shQ6', 'rQ5a', 1)), array[test.id('cA1')])));
+reset role;
+select test.keep('n597s', send_inquiry_as(test.id('P'), test.id('inq5'), test.qtokens('P', 'inq5')));
+select test.putq('rcQ5', (select id from inquiry_recipients where inquiry_id = test.id('inq5')));
+select test.putq('itQ5a', (select id from inquiry_items where inquiry_id = test.id('inq5') and project_role_id = test.id('rQ5a') and shift_id = test.id('shQ5')));
+select test.putq('itQ5b', (select id from inquiry_items where inquiry_id = test.id('inq5') and project_role_id = test.id('rQ5b')));
+select test.putq('itQ6', (select id from inquiry_items where inquiry_id = test.id('inq5') and shift_id = test.id('shQ6')));
+select test.keep('n597a', respond_to_inquiry_as(test.id('Z1'), test.id('inq5'), jsonb_build_array(
+  test.qans('itQ5a', 'yes', jsonb_build_object('agreementId', test.id('sa14'))),
+  test.qans('itQ5b', 'yes', jsonb_build_object('agreementId', test.id('sa14'))),
+  test.qans('itQ6', 'yes', jsonb_build_object('agreementId', test.id('sa14'))))));
+select test.keep('n597', assign_inquiry_shifts_as(test.id('P'), test.id('rcQ5'), test.id('prQ5'),
+  array[test.resp('itQ5a', 'rcQ5'), test.resp('itQ5b', 'rcQ5')], 'assign'));
+select test.ok('N597 twee rollen op een shift zijn niet allebei de zijne: niets toegewezen en geen klus',
+  test.got('n597s') ->> 'code' = 'ok' and test.got('n597a') ->> 'code' = 'ok'
+  and test.got('n597') ->> 'code' = 'invalid_input'
+  and (select count(*) from inquiry_responses where recipient_id = test.id('rcQ5') and outcome is not null) = 0
+  and not exists (select 1 from bookings where project_id = test.id('prQ5')));
+-- Since the inquiry went out, he was invited for this project another way.
+with x as (insert into bookings (project_id, hiring_org_id, worker_profile_id, worker_org_id, connection_id, starts_on, ends_on,
+                                 terms_set_id, state, invited_at)
+           values (test.id('prQ5'), test.id('A'), test.id('Z1'), test.id('Z1org'), test.id('cA1'), current_date + 41,
+                   current_date + 41, (select terms_set_id from standing_agreements where id = test.id('sa14')), 'sent', now())
+           returning id)
+select test.put('bQ5', id) from x;
+update inquiry_responses set valid_until = current_date - 1 where recipient_id = test.id('rcQ5');
+select test.keep('n598', jsonb_build_object(
+  'one', assign_inquiry_shifts_as(test.id('P'), test.id('rcQ5'), test.id('prQ5'), array[test.resp('itQ5a', 'rcQ5')], 'assign',
+                                  array[md5('q5') || md5('q5b')])));
+select test.keep('n598b', jsonb_build_object(
+  'again', assign_inquiry_shifts_as(test.id('P'), test.id('rcQ5'), test.id('prQ5'), array[test.resp('itQ5b', 'rcQ5')], 'assign',
+                                    array[md5('q6') || md5('q6b')])));
+set role authenticated;
+select test.as('P');
+select test.keep('n598c', project_inquiry_answers(test.id('inq5'), test.id('prQ5')));
+reset role;
+select test.ok('N598 een klus die hij al op het project had, krijgt de shifts erbij: geen tweede klus',
+  test.got('n598') -> 'one' ->> 'code' = 'ok' and test.got('n598') -> 'one' ->> 'result' = 'added'
+  and test.got('n598') -> 'one' ->> 'bookingId' = test.id('bQ5')::text
+  and (select count(*) from bookings where project_id = test.id('prQ5')) = 1
+  and (select count(*) from shift_assignments where booking_id = test.id('bQ5') and shift_id = test.id('shQ5')) = 1
+  and (select p ->> 'bookingId' = test.id('bQ5')::text from jsonb_array_elements(test.got('n598c') -> 'people') p
+        where p ->> 'recipientId' = test.id('rcQ5')::text));
+select test.ok('N599 een shift die hij op die klus al heeft, is niet nog eens de zijne in een andere rol',
+  test.got('n598b') -> 'again' ->> 'code' = 'invalid_input'
+  and (select outcome is null from inquiry_responses where id = test.resp('itQ5b', 'rcQ5')));
+select test.ok('N600 een uitnodiging laat zijn andere ja open: alleen de mail van een geaccepteerde klus zegt dat ze vrij zijn',
+  (test.got('n598') -> 'one' ->> 'notThisTime')::int = 0
+  and (select outcome is null from inquiry_responses where id = test.resp('itQ6', 'rcQ5'))
+  and (select outcome = 'assigned' from inquiry_responses where id = test.resp('itQ5a', 'rcQ5')));
+
+-- E13 counts no line of a removed shift; the daily run warns the project lead about his own inquiry.
+select test.keep('n601r', remove_shift(test.id('P'), test.id('shQ6')));
+set role authenticated;
+select test.as('P');
+select test.keep('n601', (select o from jsonb_array_elements(inquiry_overview(test.id('A'))) o where o ->> 'id' = test.id('inq5')::text));
+reset role;
+select test.ok('N601 E13 telt een vervallen shift niet: niet als plek en niet als toe te wijzen',
+  test.got('n601r') ->> 'code' = 'ok'
+  and (test.got('n601') ->> 'places')::int = 2 and (test.got('n601') ->> 'toAssign')::int = 1);
+set role authenticated;
+select test.as('L');
+select test.putq('inqL2', (select inquiry_id from save_shift_inquiry_draft(test.id('A'), null, 'Eigen dag', null, current_date + 5,
+  jsonb_build_array(test.qday(36, 'rL', 1)), array[test.id('cA1')])));
+reset role;
+select test.keep('n602s', send_inquiry_as(test.id('L'), test.id('inqL2'), test.qtokens('L', 'inqL2')));
+select test.keep('n602a', respond_to_inquiry_as(test.id('Z1'), test.id('inqL2'), jsonb_build_array(
+  test.qans('itL1', 'yes') - 'itemId' || jsonb_build_object('itemId', (select id from inquiry_items where inquiry_id = test.id('inqL2'))))));
+update inquiry_responses set valid_until = current_date + 7
+ where inquiry_item_id = (select id from inquiry_items where inquiry_id = test.id('inqL2'));
+select test.keep('n602', run_reminders());
+select test.ok('N602 de termijn van een uitvraag van de projectleider komt bij hem',
+  test.got('n602s') ->> 'code' = 'ok' and test.got('n602a') ->> 'code' = 'ok'
+  and (select count(*) from notifications where profile_id = test.id('L') and kind = 'deadline_inquiry' and subject_id = test.id('inqL2')) = 1);
 
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;

@@ -1,6 +1,7 @@
 // Blok 2 Aan wie (E14 3): people from the network, one by one or by group, with whether there is a signed
 // standing agreement. Who already stands on a project from the list does not get that line (E14 5). With rows
 // chosen, each person gets the strip of those days: can be asked or not, never why (step 3.1, ARCHITECTUUR 3.82).
+// The same block in the panel Uitvraag in Inhuur (P.11): there a project lead does not see the agreements (E00).
 import { useQuery } from "@tanstack/react-query";
 import "~/core/i18n/availability";
 import "~/core/i18n/network";
@@ -8,23 +9,42 @@ import { useText } from "~/core/i18n/useText";
 import { AvailabilityStrip } from "~/core/patterns";
 import { href } from "~/core/routing/paths";
 import { Button, Card, Checkbox, InlineNotice } from "~/core/ui";
-import { askedDays, type ContextPerson, type ContextProject, type DraftContext, fetchPeopleAvailability, type Line } from "~/modules/inquiries/inquiries";
+import { fetchPeopleAvailability } from "~/modules/inquiries/inquiries";
+
+/** A person of the network as both E14 and the panel read him. hasAgreement is null when he may not see it. */
+export interface WhoPerson {
+  connectionId: string;
+  name: string;
+  orgName: string | null;
+  hasAgreement: boolean | null;
+  groups: string[];
+  projects: string[];
+}
+
+export interface WhoContext {
+  projects: Array<{ id: string; name: string }>;
+  people: WhoPerson[];
+  groups: Array<{ id: string; name: string }>;
+}
 
 export function WhoBlock({
   context,
-  lines,
+  days,
+  projectIds,
   chosen,
   onChange,
   error,
 }: {
-  context: DraftContext;
-  lines: Line[];
+  context: WhoContext;
+  /** The days the lines ask, in order. */
+  days: string[];
+  /** The projects the lines are on. */
+  projectIds: string[];
   chosen: string[];
   onChange: (connections: string[]) => void;
   error?: string;
 }) {
   const text = useText();
-  const days = askedDays(lines);
   const ids = context.people.map((p) => p.connectionId);
   const availability = useQuery({
     queryKey: ["inquiryAvailability", ids.join(), days.join()],
@@ -41,13 +61,13 @@ export function WhoBlock({
       </Card>
     );
   }
-  const projects = new Map<string, ContextProject>(context.projects.map((p) => [p.id, p]));
-  const inList = [...new Set(lines.map((l) => l.projectId))];
+  const projects = new Map(context.projects.map((p) => [p.id, p] as const));
+  const inList = [...new Set(projectIds)];
   const toggle = (id: string, on: boolean) => onChange(on ? [...chosen, id] : chosen.filter((c) => c !== id));
   const addGroup = (groupId: string) =>
     onChange([...new Set([...chosen, ...context.people.filter((p) => p.groups.includes(groupId)).map((p) => p.connectionId)])]);
-  const already = (p: ContextPerson) => inList.filter((id) => p.projects.includes(id)).map((id) => projects.get(id)?.name ?? "");
-  const withoutAgreement = context.people.filter((p) => chosen.includes(p.connectionId) && !p.hasAgreement).length;
+  const already = (p: WhoPerson) => inList.filter((id) => p.projects.includes(id)).map((id) => projects.get(id)?.name ?? "");
+  const withoutAgreement = context.people.filter((p) => chosen.includes(p.connectionId) && p.hasAgreement === false).length;
 
   return (
     <Card title={text("inquiry.new.who")}>
@@ -74,9 +94,11 @@ export function WhoBlock({
                 <span className="font-medium">{p.name}</span>
                 {p.orgName && p.orgName !== p.name ? <span className="text-text-secondary"> · {p.orgName}</span> : null}
               </Checkbox>
-              <p className="m-0 pl-7 text-[13px] leading-5 text-text-secondary">
-                {p.hasAgreement ? text("inquiry.new.who.agreement") : text("inquiry.new.who.noAgreement")}
-              </p>
+              {p.hasAgreement !== null && (
+                <p className="m-0 pl-7 text-[13px] leading-5 text-text-secondary">
+                  {p.hasAgreement ? text("inquiry.new.who.agreement") : text("inquiry.new.who.noAgreement")}
+                </p>
+              )}
               {(availability.data?.get(p.connectionId)?.length ?? 0) > 0 && (
                 <div className="pl-7">
                   <AvailabilityStrip days={availability.data!.get(p.connectionId)!} />

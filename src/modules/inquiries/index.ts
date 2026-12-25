@@ -1,3 +1,52 @@
-// What other modules may use of the inquiry (ARCHITECTUUR 3.1): nothing yet. A link to E14 is an address
-// from the register, with ?verbinding= or ?rol=.
-export {};
+// What other modules may use of the inquiry (ARCHITECTUUR 3.1). A link to E14 is an address from the register,
+// with ?verbinding= or ?rol=. For the inquiry per shift (P.11) Inhuur (J2, the projects module) reads the
+// concepts and the answers of its project and assigns per person and project through these calls, and opens E14
+// and E15 as the panels below.
+export { AnswersPanel, type AnswersPanelProps } from "./components/AnswersPanel";
+export { InquiryPanel, type InquiryPanelProps } from "./components/InquiryPanel";
+export {
+  type AnswerLine,
+  type AnswerPerson,
+  answersPerLine,
+  type AskLine,
+  assignable,
+  type AssignedShift,
+  assignIsPartly,
+  assignShifts,
+  checkShiftDraft,
+  closeInquiry,
+  type ContextDay,
+  type ContextShift,
+  contextProjects,
+  emptyShiftDraft,
+  fetchDraft,
+  fetchInquiryProjects,
+  fetchProjectAnswers,
+  fetchProjectInquiries,
+  fetchShiftContext,
+  findShift,
+  groupLines,
+  type InquiryProject,
+  type InquiryProjects,
+  joinLines,
+  lineNeed,
+  linesFromSlots,
+  type PersonAnswer,
+  type PersonTerms,
+  type ProjectAnswers,
+  type ProjectInquiries,
+  type ProjectInquiryDraft,
+  type ProjectInquirySent,
+  reachedShiftPeople,
+  remindInquiry,
+  saveShiftDraft,
+  sendInquiry,
+  type ShiftAssignResult,
+  type ShiftContext,
+  type ShiftDraftForm,
+  shiftFormFromDraft,
+  type ShiftNeed,
+  type ShiftPerson,
+  type ShiftProject,
+  waitingAnswers,
+} from "./inquiries";

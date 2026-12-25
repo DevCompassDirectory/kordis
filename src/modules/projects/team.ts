@@ -6,6 +6,7 @@ import { callWithSession } from "~/core/auth/session";
 import type { FunctionResult } from "~/core/data/callFunction";
 import { getSupabase } from "~/core/data/supabase";
 import { type SlotState, slotCount, slotState } from "~/core/status/slot";
+import type { ProjectInquiries } from "~/modules/inquiries";
 import { type Planning, type PlanningShift, shiftCount } from "~/modules/projects/planning";
 
 /** One place to fill: one person on one shift in one role. */
@@ -61,6 +62,28 @@ export function slotsOfRoleOnDay(planning: Planning, day: string, roleId: string
 export function slotsOnAllDays(planning: Planning, shiftId: string, roleId: string): Slot[] {
   const name = planning.shifts.find((s) => s.id === shiftId)?.name ?? "";
   return planning.shifts.filter((s) => s.name === name && openPlaces(s, roleId) > 0).map((s) => ({ shiftId: s.id, roleId }));
+}
+
+/** What waits in Inhuur from the inquiry per shift (J2 3, P.11): a concept, and the yes answers still to decide. */
+export type InquiryWaiting = { kind: "draft"; id: string } | { kind: "answers"; id: string; count: number };
+
+export function inquiryWaiting(data: ProjectInquiries | undefined): InquiryWaiting[] {
+  if (!data) return [];
+  return [
+    ...data.drafts.map((d) => ({ kind: "draft" as const, id: d.id })),
+    ...data.sent.filter((s) => s.waiting > 0).map((s) => ({ kind: "answers" as const, id: s.id, count: s.waiting })),
+  ];
+}
+
+/** Which panel ?uitvraag= opens: nieuw makes one, a concept goes on, a sent one shows its answers (E13 10, E15 10). */
+export type InquiryOpen = { kind: "new" } | { kind: "draft"; id: string } | { kind: "answers"; id: string };
+
+export function inquiryFromAddress(word: string | null, data: ProjectInquiries | undefined): InquiryOpen | null {
+  if (!word) return null;
+  if (word === "nieuw") return { kind: "new" };
+  // Wait for the list: only then is it known whether it is a concept.
+  if (!data) return null;
+  return data.drafts.some((d) => d.id === word) ? { kind: "draft", id: word } : { kind: "answers", id: word };
 }
 
 /** Rows that wait for an answer on new times, on a shift that has not begun (J2 3, Wat op je wacht). */

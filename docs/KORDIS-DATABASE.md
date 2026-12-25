@@ -4978,7 +4978,20 @@ Een regel van een uitvraag heeft een shift (`inquiry_items.shift_id`, 0068) of e
 - **Deels alleen bij een periode.** Bij een regel met een shift, of met dezelfde begin- en einddag, is het antwoord `yes` of `no`.
 - **Een project, een afspraak.** In een uitvraag uit Inhuur, een met een regel per shift, hebben de regels van een project waarop hij ja of deels zegt dezelfde vaste afspraak en hetzelfde voorstel voor andere afspraken (dezelfde waarden en dezelfde opmerking erbij). Een nee telt niet mee. Elke regel mag zijn eigen set hebben, zolang de waarden gelijk zijn. De controle draait aan het einde van de transactie, als alle regels geschreven zijn. Een uitvraag van perioden zonder shifts houdt zijn afspraken per regel, zoals voor Planning.
 
-`respond_to_inquiry_as` blijft zoals hij is; komt er toch een antwoord dat niet past, dan weigert de database het.
+`respond_to_inquiry_as` bleef zoals hij was tot P.11; komt er toch een antwoord dat niet past, dan weigert de database het.
+
+**Migratie 0080 (P.11, ARCHITECTUUR 3.104).** `inquiries.per_shift` zegt welke soort uitvraag het is. Een shiftregel heeft `places` gelijk aan `slot_count`; een dagregel heeft dezelfde begin- en einddag, geen shift, `slot_count` leeg en zijn aantal in `places`. Een uitvraag is per shift of per periode, nooit gemengd. Nieuw:
+
+- `manages_inquiry_of_as(p_actor, p_inquiry)`: eigenaar of planner, of een projectleider als elke regel op een project van hem staat (een concept zonder regels alleen als hij het maakte). `manages_inquiry`, de policies op `inquiries`, de meldingen en `inquiry_managers_of` gebruiken hem.
+- `inquiry_shift_context(p_project)`: wat het paneel Uitvraag nodig heeft, met de dagen, de shifts en per rol nodig, bezet, open en uitgevraagd, de andere projecten met shifts en de mensen.
+- `save_shift_inquiry_draft(...)`: het concept per shift, met shiftregels en dagregels, hooguit vijfhonderd. Codes `ok`, `not_found`, `cannot_hire`, `invalid_input` met `title`, `message`, `deadline`, `items` of `who`.
+- `assign_inquiry_shifts_as(p_actor, p_recipient, p_project, p_responses, p_action, p_token_hashes)`: toewijzen of Dit keer niet per persoon en project. Een klus met de gekozen shifts (`accepted`, `invited`, `draft` of `added`); zijn andere ja's op dat project krijgen Dit keer niet.
+- `project_inquiries(p_project)`: de concepten en verstuurde uitvragen per shift van een project, voor Wat op je wacht.
+- `project_inquiry_answers(p_inquiry, p_project)`: de regels en de antwoorden per persoon voor het paneel Bekijk antwoorden, met `alsoProject`.
+- `inquiry_projects(p_inquiry)`: per project hoeveel plekken er zijn en hoeveel toegewezen, voor E13.
+- Hulpfuncties: `inquiry_managers_of`, `inquiry_item_gone`, `shift_need_view`, `inquiry_shift_project`, `inquiry_item_span`, `inquiry_response_job`, `inquiry_line_agenda`, `inquiry_project_rows`, `inquiry_also_project`, `inquiry_team_project`.
+
+Aangepast: `respond_to_inquiry_as` is een omhulsel (de oude heet `respond_to_inquiry_as_unchecked`) dat twee afspraken op een project weigert met `invalid_input` en `terms`, deels op een shift of een dag met `answers`, en bij een fout niets schrijft. `send_inquiry_as` geeft `perShift` en per ontvanger `projectNames` (de oude heet `send_inquiry_as_without_names`). `notification_item` stuurt een melding over een uitvraag per shift met een project naar Inhuur (de oude heet `notification_item_without_inquiry_team`). De weergave voor de ontvanger (`my_inquiry`, `get-inquiry-by-token`) laat `places`, `slot_count` en regels op een weggehaalde shift weg. `project_planning` telt uitgevraagd per plek: `slot_count` min wie op de regel is toegewezen. `save_inquiry_draft` en `inquiry_draft_context` gaan alleen over projecten zonder shifts en blijven van eigenaar en planner, net als `inquiry_overview`.
 
 ### 15.10 Crew van een leverancier (J10 tot en met J15, migratie 0071)
 

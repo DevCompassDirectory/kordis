@@ -954,6 +954,8 @@ Naamruimte `person`. Favoriet is `network.favorite` met zijn sleutels (hoofdstuk
 
 Naamruimten `inquiries` en `inquiry`. Maken en antwoorden bekijken zijn panelen in Inhuur (J2). De titel van het paneel met antwoorden en de regel over andere projecten staan in hoofdstuk 3 (`team.answers`). Een plek in een uitvraag heeft het woord `status.slot.inquired`. Een concept staat in Inhuur als `team.waiting.inquiryDraft`.
 
+In dit hoofdstuk vervangt een sleutel in de kolom Vervangt bij de bouw de oude alleen bij de uitvraag per shift. De uitvraag per periode, voor een project zonder shifts, houdt de oude (hoofdstuk 23, ARCHITECTUUR 3.104).
+
 ### Uitvragen, de lijst (E13)
 
 | Sleutel | Tekst |
@@ -1547,7 +1549,7 @@ Per dienst een uitleg, dicht en open te klikken. De stappen per agenda staan er 
 
 ## 23. Na te lopen
 
-1. **Sleutels die met Planning vervallen.** Een sleutel in een tabel met de kolom Vervangt bij de bouw neemt de plaats in van de oude; die oude haalt de bouwstap weg. `inquiry.new.what.empty` en `inquiry.new.what.split` zijn misschien niet meer nodig, omdat het paneel van de uitvraag begint met de plekken die je in Inhuur koos.
+1. **Sleutels die met Planning vervallen.** Een sleutel in een tabel met de kolom Vervangt bij de bouw neemt de plaats in van de oude; die oude haalt de bouwstap weg. Uitzondering sinds P.11 (ARCHITECTUUR 3.104): de uitvraag per periode blijft voor projecten zonder shifts. Daarom blijven `inquiry.new.done`, `inquiry.new.saved`, `inquiry.new.error.items`, `inquiry.assign.done` en `inquiries.empty.body` staan, voor die uitvraag; de nieuwe sleutels gelden voor de uitvraag per shift. `inquiry.new.what.empty` en `inquiry.new.what.split` zijn misschien niet meer nodig, omdat het paneel van de uitvraag begint met de plekken die je in Inhuur koos.
 2. **Van de 1 plekken.** `team.count`, `project.count.slots`, `project.steps.team.done` en `job.shifts.count` hebben geen meervoud, zoals het bestaande `project.count`. Zo gelaten.
 3. **De agenda in de mail.** De vier teksten `calendar.feed.*` gaan bij de bouw ook naar de teksten van de mail (`mailShared` in `scripts/texts.mjs`).
 4. **De toeslag voor avond** (`terms.surcharge.evening`) komt in P.4 ook in de opdrachtbevestiging (`docs/sjablonen/`) en de momentopname.

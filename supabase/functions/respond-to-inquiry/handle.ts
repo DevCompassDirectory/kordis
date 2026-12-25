@@ -1,7 +1,8 @@
 // respond-to-inquiry: Antwoord versturen (F8, D4 4, DATABASE 5.10 and 12, ARCHITECTUUR 3.76). Only with a
 // session, with the account the inquiry went to (19-12). Per line yes, partly with days, or no, with a
 // remark and the agreement that holds or other terms. The company hears it, by mail at most once a day,
-// with how many answers came in and never what they are.
+// with how many answers came in and never what they are. Per shift or day (P.11) a line is yes or no, and the
+// agreement, the proposal and the remark are the same on every line of a project; the database refuses others.
 import { z } from "zod";
 import { ok, readObject, siteOrigin } from "../_shared/http.ts";
 import { type DbResult, failFrom, type SessionDeps, sendAll, startWithSession } from "../_shared/inquiry.ts";
@@ -15,6 +16,18 @@ export interface Responded extends DbResult {
   mailTo?: string[];
   fresh?: number;
   title?: string;
+}
+
+/** The check at the end of the answer (0070): one project, one agreement and one proposal (DATABASE 15.9). */
+export const SAME_TERMS = "one project, one agreement and one proposal";
+
+/**
+ * The error of PostgREST when that check stops the answer at commit (check_violation, 23514): the person
+ * chose a second agreement or proposal on one project. Anything else stays an error.
+ */
+export function refusedTerms(body: unknown): Responded | null {
+  const error = body && typeof body === "object" ? (body as { code?: unknown; message?: unknown }) : {};
+  return error.code === "23514" && error.message === SAME_TERMS ? { code: "invalid_input", field: "agreement" } : null;
 }
 
 export interface Deps extends SessionDeps {
@@ -33,14 +46,17 @@ export const schema = z.object({
     agreementId: z.string().uuid().optional(),
     terms: z.record(z.string(), z.unknown()).optional(),
     termsNote: z.string().trim().max(2000).optional(),
-  })).min(1).max(100),
+  })).min(1).max(500),
 });
+
+/** An inquiry per shift has up to 500 lines, each with the remark and the terms of its project (P.11). */
+export const MAX_BODY = 2_500_000;
 
 export async function handle(request: Request, deps: Deps): Promise<Response> {
   const start = await startWithSession(request, deps, "respond-to-inquiry", MAX_ANSWERS_PER_HOUR);
   if (start instanceof Response) return start;
   const { headers, user } = start;
-  const parsed = schema.safeParse((await readObject(request, 100_000)) ?? {});
+  const parsed = schema.safeParse((await readObject(request, MAX_BODY)) ?? {});
   if (!parsed.success) return failFrom({ code: "invalid_input", field: "answers" }, headers);
   const site = siteOrigin(request.headers.get("origin"), deps.origins);
 

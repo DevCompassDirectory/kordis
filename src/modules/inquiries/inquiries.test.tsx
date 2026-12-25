@@ -15,6 +15,8 @@ import {
   type MyInquiry,
   reachedPeople,
   replyFrom,
+  sameShift,
+  untickedAtStart,
   workerStand,
   workerTab,
   type MyInquiryRow,
@@ -190,6 +192,15 @@ describe("de regels zonder scherm", () => {
     const errors = checkReplies(inquiry, [{ ...a, answer: "yes" }, { ...b, answer: "partly" }]);
     expect([errors.get("it1"), errors.get("it2")]).toEqual(["agreement", "days"]);
   });
+
+  it("een plek per shift: van twee rollen op een shift staat alleen de eerste aangevinkt", () => {
+    const lines = [{ id: "l1", shiftId: "s1" }, { id: "l2", shiftId: "s1" }, { id: "l3", shiftId: "s2" }, { id: "l4", shiftId: null }];
+    const answers = [{ id: "a1", itemId: "l1" }, { id: "a2", itemId: "l2" }, { id: "a3", itemId: "l3" }, { id: "a4", itemId: "l4" }];
+    expect([...untickedAtStart(answers, lines)]).toEqual(["a2"]);
+    expect(sameShift("a2", answers, lines)).toEqual(["a1"]);
+    expect(sameShift("a3", answers, lines)).toEqual([]);
+    expect(sameShift("a4", answers, lines)).toEqual([]);
+  });
 });
 
 describe("D4 de uitvraag met de link", () => {
@@ -293,7 +304,7 @@ describe("E13, E14 en E15 bij het bedrijf", () => {
 
   it("E14: versturen bewaart eerst het concept en stuurt dan send-inquiry", async () => {
     const calls = functions(() => ({ ok: true, data: { inquiryId: "inq9", sent: 1, mailed: 1 } }));
-    const { user, calls: rpcCalls, router } = open("/uitvragen/nieuw?verbinding=c1", {
+    const { user, calls: rpcCalls, router } = open("/uitvragen/nieuw?project=p1&verbinding=c1", {
       kind: "company",
       rpc: {
         inquiry_draft_context: {
@@ -320,7 +331,7 @@ describe("E13, E14 en E15 bij het bedrijf", () => {
   });
 
   it("E14: met een rol gekozen krijgt elke persoon de strook van die dagen, zonder reden", async () => {
-    const { user, calls } = open("/uitvragen/nieuw?verbinding=c1", {
+    const { user, calls } = open("/uitvragen/nieuw?project=p1&verbinding=c1", {
       kind: "company",
       rpc: {
         inquiry_draft_context: {

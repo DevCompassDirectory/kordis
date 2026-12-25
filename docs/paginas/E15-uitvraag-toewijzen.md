@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Route | `/uitvragen/:id` |
-| Voor wie | eigenaar en planner |
+| Voor wie | eigenaar en planner. Het paneel in Inhuur ook de projectleider, voor zijn eigen projecten (10, E00) |
 | Fase | M2. Nieuw. Planning maakt dit een paneel in Inhuur in stap P.2 |
 | Flows | KE-23, KE-24 |
 
@@ -14,6 +14,8 @@ Rechten en patronen staan in `paginas/E00-bedrijf-rechten-en-patronen.md`.
 Zien wie waar kan, en toewijzen. Dit is de puzzel die de planner nu op papier of in een spreadsheet legt. De pagina moet die puzzel overzichtelijk maken, zonder hem voor de planner op te lossen.
 
 ## 2. Hoe je hier komt en waar je heen gaat
+
+Met Planning geldt voor een uitvraag per shift het paneel in Inhuur (10). Deze pagina blijft voor de uitvraag per periode, voor projecten zonder shifts.
 
 Van het overzicht (E13), het Startpunt of een melding. Na het toewijzen naar Inhuur van het project (J2), en via de snelle route naar het afronden (E9).
 
@@ -85,6 +87,9 @@ Van het overzicht (E13), het Startpunt of een melding. Na het toewijzen naar Inh
 
 - **Dit is het paneel Bekijk antwoorden in Inhuur** (J2), voor de regels van dat project. Toewijzen zet de persoon op de plekken. De standen en de regels uit dit document blijven.
 - **Toewijzen op een deel** geeft de persoon de shifts die hij kon. De rest blijft open.
+- **Per persoon en project een klus** (P.11, ARCHITECTUUR 3.104). Binnen de termijn is de klus geaccepteerd, met de plekken. Na de termijn is het een uitnodiging, en accepteert hij per shift. Zonder vaste afspraak een concept dat Persoon inhuren (E6) opent met de shifts. Later meer toewijzen op hetzelfde project gaat op dezelfde klus.
+- **Zijn andere ja's op dat project** krijgen in dezelfde handeling Dit keer niet. De mail van het toewijzen zegt al dat die shifts vrij zijn; er komt geen tweede.
+- **Een shift die na het versturen is weggehaald,** kan niet meer worden toegewezen.
 - **Gaat de uitvraag over meer projecten**, dan staan de antwoorden per project in Inhuur van dat project. Wie op twee projecten op dezelfde tijd ja zei, staat bij beide met een teken.
 - **De weergave per persoon** is het raster per persoon in Inhuur, met de antwoorden erin.
 - **Uitvraag sluiten en intrekken** staan in het paneel, en gelden voor alle projecten van de uitvraag.

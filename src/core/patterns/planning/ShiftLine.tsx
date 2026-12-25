@@ -20,6 +20,8 @@ export interface ShiftLineProps {
   state?: ShiftState;
   /** With state removed: the day it lapsed. */
   removedOn?: string;
+  /** Leave the day out, where the line already stands under a heading with its day. */
+  hideDay?: boolean;
 }
 
 /** The day a moment falls on in Dutch time, as 2027-03-03. */
@@ -66,12 +68,12 @@ export function useShiftText() {
  * price, a count or the names of others: a shift has no rate of its own, and whoever stands on a shift does
  * not see who else does.
  */
-export function ShiftLine({ day, startsAt, endsAt, roleName, name, state, removedOn }: ShiftLineProps) {
+export function ShiftLine({ day, startsAt, endsAt, roleName, name, state, removedOn, hideDay = false }: ShiftLineProps) {
   const text = useText();
   const line = useShiftText()({ day, startsAt, endsAt, name });
   return (
     <span className="inline-flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[14px] leading-[22px]" data-shift-day={day}>
-      <span className="font-medium text-text-primary">{formatShortDay(day)}</span>
+      {!hideDay && <span className="font-medium text-text-primary">{formatShortDay(day)}</span>}
       <span className="text-text-primary tabular-nums">{line}</span>
       {roleName && <span className="text-text-secondary">{text("shift.role", { role: roleName })}</span>}
       {state && (

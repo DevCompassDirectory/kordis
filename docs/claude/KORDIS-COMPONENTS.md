@@ -794,6 +794,7 @@ interface ShiftLineProps {
   roleName?: string; name?: string;                // de rol en de vrije naam van de shift
   state?: ShiftState;                              // alleen voor wie erop staat
   removedOn?: string;                              // bij removed: de dag waarop hij verviel
+  hideDay?: boolean;                               // zonder dag, onder een kopje dat de dag al noemt (E14 11, D4 10)
 }
 ```
 
@@ -1326,6 +1327,9 @@ trackCta(placement: string): void;
 | Wat op je wacht en de dossiers per rol | E4.1 | `WaitingList`, `ListGroup`, `StatusChip` |
 | De regels van een uitvraag met ja, deels en nee | D4, F8 | `ChoiceGroup`, `TermsSummary`, `StatusChip` |
 | Antwoorden bekijken en toewijzen | E15 | `PartyLine`, `StatusChip`, `DeadlineRow` |
+| Het paneel Uitvraag in Inhuur: de gekozen plekken als shiftregels en dagregels, Andere projecten erbij, aan wie en versturen (P.11). De pagina E14 blijft voor de uitvraag per periode | E14 11, geopend vanuit J2 | `Modal` met `wide`, `ShiftLine`, `HireGate` |
+| Het paneel Bekijk antwoorden in Inhuur: per regel van dit project wie kan, toewijzen en Dit keer niet per persoon, Ook ja op een ander project, sluiten en intrekken (P.11). De pagina E15 blijft voor de uitvraag per periode | E15 10, geopend vanuit Wat op je wacht in J2 | `Modal` met `wide`, `ShiftLine`, `StatusChip`, `DeadlineRow` |
+| De regels per shift of per dag: per project een accordeon met de telling, daarin per dag, per regel Kan ik en Kan ik niet, per project Kan ik alles, Kan ik niets, de afspraak en een opmerking. Op F8 de botsing per shift | D4 10, F8 10 | `Accordion`, `ShiftLine`, `ChoiceGroup`, `TermsSummary`, `StatusChip` |
 | De kalender waarin de zzp'er blokkeert | F5 | `DateInput`, `NumberInput` |
 | De agenda | G1 | `List`, `ListRow` |
 | Wat er nog nodig is na het accepteren | D2, F4 | `DeadlineRow`, `UploadField`, `DocumentRow` |
@@ -1350,6 +1354,8 @@ trackCta(placement: string): void;
 | Meekijken door Kordis | H7 | `List`, `Attribution` |
 
 De bouwstenen van Planning die op pagina's van meer modules staan (4.15 tot en met 4.20), staan daarom in `core/patterns`. Het blok Je shifts staat op D2 en F4 en wordt, net als de andere blokken van de klus, een keer gebouwd in `jobs`.
+
+De namen van de twee panelen en van de lijst per shift kunnen bij de bouw nog veranderen; ze staan hier naar wat ze doen. De panelen staan in `modules/inquiries` en Inhuur haalt ze via `index.ts` van die module (ARCHITECTUUR 3.104).
 
 De blokken van de klus, de uitvraag en het tekenen staan op twee pagina's: de linkpagina en de pagina in de app. Ze worden een keer gebouwd in hun module en door beide pagina's gebruikt. Ze staan niet in `core/patterns`, omdat ze bij een module horen.
 

@@ -2,11 +2,18 @@
 // owner or planner. Within the date of his answer a yes is his consent: the job is accepted at once and he
 // gets a mail to the job, then the documents to sign. After that date it is an ordinary invitation with a
 // link to D2 per job. Without terms it is a concept on E6, and nothing is sent yet.
+// An inquiry per shift (P.11, E15 10 in Inhuur) is assigned per person and project: the chosen yes lines become
+// one job with his shifts. Within the term mail.inquiry.assignedShifts with his shifts, and his other yes lines
+// there get Dit keer niet in the same step (no extra mail: that mail says they are free). After the term
+// mail.job.inviteShifts with a link to D2, shifts added to an accepted job mail.shift.added; then, and for a
+// concept, his other yes lines stay open.
 import { z } from "zod";
 import { ok, readObject, siteOrigin } from "../_shared/http.ts";
 import { type DbResult, failFrom, type SessionDeps, sendAll, startWithSession } from "../_shared/inquiry.ts";
-import { inquiryAssignedMail, inquiryNotThisTimeMail } from "../_shared/mail/inquiryMails.ts";
+import { inquiryAssignedMail, inquiryAssignedShiftsMail, inquiryNotThisTimeMail } from "../_shared/mail/inquiryMails.ts";
 import { jobInviteMail } from "../_shared/mail/jobMails.ts";
+import { type PlanningMailRow, type ShiftLine, shiftRows } from "../_shared/mail/planningMails.ts";
+import { mailPlanning } from "../_shared/planning.ts";
 import type { Mail, SendMail } from "../_shared/mail/send.ts";
 import { signRequestMail } from "../_shared/mail/signMails.ts";
 import { newToken, tokenHash } from "../_shared/token.ts";
@@ -35,24 +42,70 @@ export interface Assigned extends DbResult {
   inquiryId?: string;
 }
 
+/** What assign_inquiry_shifts_as (0080) gives back: one job of one person on one project. */
+export interface AssignedShifts extends DbResult {
+  result?: "accepted" | "invited" | "draft" | "added" | "not_this_time";
+  bookingId?: string;
+  bookingState?: string;
+  created?: boolean;
+  token?: number | null;
+  deadline?: string | null;
+  startsOn?: string;
+  endsOn?: string;
+  shifts?: Array<ShiftLine & { shiftId: string; roleName: string }>;
+  days?: string[];
+  assigned?: number;
+  notThisTime?: number;
+  count?: number;
+  notificationIds?: string[];
+  email?: string | null;
+  name?: string;
+  orgName?: string;
+  inviterName?: string;
+  projectName?: string;
+  projectId?: string;
+  inquiryId?: string;
+}
+
+export interface ShiftAssign {
+  recipientId: string;
+  projectId: string;
+  responseIds: string[];
+  action: "assign" | "not_this_time";
+}
+
 export interface Deps extends SessionDeps {
   assign: (actor: string, responseId: string, action: "assign" | "not_this_time", hashes: string[]) => Promise<Assigned>;
+  assignShifts?: (actor: string, input: ShiftAssign, hashes: string[]) => Promise<AssignedShifts>;
+  /** planning_mail_rows (0076), for Meer shifts on a job he already accepted. */
+  mailRows?: (ids: string[]) => Promise<PlanningMailRow[]>;
   send: SendMail;
   pendingSignatures?: (bookingId: string) => Promise<string[]>;
   issueSignature?: (requestId: string, tokenHash: string) => Promise<{ code: string; email?: string; title?: string; orgName?: string }>;
   newToken?: () => string;
 }
 
-export const schema = z.object({ responseId: z.string().uuid(), action: z.enum(["assign", "not_this_time"]) });
+const action = z.enum(["assign", "not_this_time"]);
+export const schema = z.object({ responseId: z.string().uuid(), action });
+/** Per person and project, for an inquiry per shift (the database takes at most 500 lines). */
+export const shiftSchema = z.object({
+  recipientId: z.string().uuid(),
+  projectId: z.string().uuid(),
+  responseIds: z.array(z.string().uuid()).min(1).max(500),
+  action,
+});
 
 export async function handle(request: Request, deps: Deps): Promise<Response> {
   const start = await startWithSession(request, deps, "assign-inquiry", MAX_ASSIGNS_PER_HOUR);
   if (start instanceof Response) return start;
   const { headers, user } = start;
-  const parsed = schema.safeParse((await readObject(request)) ?? {});
-  if (!parsed.success) return failFrom({ code: "invalid_input" }, headers);
+  const body = (await readObject(request, 40_000)) ?? {};
   const site = siteOrigin(request.headers.get("origin"), deps.origins);
   const make = deps.newToken ?? newToken;
+  const perShift = shiftSchema.safeParse(body);
+  if (perShift.success) return assignShifts(perShift.data, user.id, site, headers, deps, make);
+  const parsed = schema.safeParse(body);
+  if (!parsed.success) return failFrom({ code: "invalid_input" }, headers);
 
   try {
     const links = parsed.data.action === "assign" ? Array.from({ length: MAX_JOBS }, () => make()) : [];
@@ -77,19 +130,70 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
       }
     }
     await sendAll(deps.send, mails);
-    // Accepted at once: the documents of the project wait for his signature, as after Accepteren (2.13).
-    if (done.result === "accepted" && deps.pendingSignatures && deps.issueSignature) {
-      for (const job of jobs) {
-        const pending = await deps.pendingSignatures(job.bookingId).catch(() => [] as string[]);
-        for (const requestId of pending) {
-          const link = make();
-          const issued = await deps.issueSignature(requestId, await tokenHash(link)).catch(() => null);
-          if (issued?.code !== "ok" || !issued.email) continue;
-          await deps.send(signRequestMail(site, issued.email, link, issued.orgName ?? "", issued.title ?? "")).catch(() => undefined);
-        }
-      }
-    }
+    // Accepted at once: the documents of the project wait for his signature.
+    if (done.result === "accepted") await requestSignatures(jobs.map((j) => j.bookingId), site, deps, make);
     return ok({ result: done.result, bookingIds: jobs.map((j) => j.bookingId), projectId: done.projectId ?? null }, headers);
+  } catch {
+    return failFrom(null, headers);
+  }
+}
+
+/** The documents of the project wait for his signature, as after Accepteren (2.13). */
+async function requestSignatures(bookingIds: string[], site: string, deps: Deps, make: () => string): Promise<void> {
+  if (!deps.pendingSignatures || !deps.issueSignature) return;
+  for (const bookingId of bookingIds) {
+    const pending = await deps.pendingSignatures(bookingId).catch(() => [] as string[]);
+    for (const requestId of pending) {
+      const link = make();
+      const issued = await deps.issueSignature(requestId, await tokenHash(link)).catch(() => null);
+      if (issued?.code !== "ok" || !issued.email) continue;
+      await deps.send(signRequestMail(site, issued.email, link, issued.orgName ?? "", issued.title ?? "")).catch(() => undefined);
+    }
+  }
+}
+
+/** Toewijzen or Dit keer niet on the yes lines of one person on one project (assign_inquiry_shifts_as, 0080). */
+async function assignShifts(
+  input: ShiftAssign,
+  actor: string,
+  site: string,
+  headers: Record<string, string>,
+  deps: Deps,
+  make: () => string,
+): Promise<Response> {
+  if (!deps.assignShifts) return failFrom({ code: "invalid_input" }, headers);
+  try {
+    // One job per person and project: a new invitation needs one link.
+    const link = input.action === "assign" ? make() : null;
+    const done = await deps.assignShifts(actor, input, link ? [await tokenHash(link)] : []);
+    if (done.code !== "ok" || !done.result) return failFrom(done, headers);
+    const to = done.email ?? "";
+    const shifts = done.shifts ?? [];
+    const mails: Mail[] = [];
+    if (to && done.result === "not_this_time") mails.push(inquiryNotThisTimeMail(to, done.orgName ?? "", done.projectName ?? ""));
+    if (to && done.result === "accepted" && done.bookingId) {
+      mails.push(inquiryAssignedShiftsMail(site, to, done.bookingId, done.orgName ?? "", done.projectName ?? "", shifts));
+    }
+    if (to && done.result === "invited" && link && done.token === 1) {
+      mails.push(jobInviteMail(site, to, link, {
+        name: done.inviterName ?? "", orgName: done.orgName ?? "", projectName: done.projectName ?? "",
+        from: done.startsOn ?? "", to: done.endsOn ?? "", deadline: done.deadline ?? done.startsOn ?? "",
+      }, shiftRows(shifts)));
+    }
+    await sendAll(deps.send, mails);
+    // Meer shifts on a job he already accepted: he answers per shift (mail.shift.added, from its notification).
+    if (done.result === "added" && deps.mailRows) {
+      await mailPlanning(done.notificationIds ?? [], { send: deps.send, mailRows: deps.mailRows }, site).catch(() => 0);
+    }
+    if (done.result === "accepted" && done.created && done.bookingId) await requestSignatures([done.bookingId], site, deps, make);
+    return ok({
+      result: done.result,
+      bookingIds: done.bookingId ? [done.bookingId] : [],
+      bookingId: done.bookingId ?? null,
+      projectId: done.projectId ?? input.projectId,
+      assigned: done.assigned ?? done.count ?? 0,
+      notThisTime: done.notThisTime ?? 0,
+    }, headers);
   } catch {
     return failFrom(null, headers);
   }

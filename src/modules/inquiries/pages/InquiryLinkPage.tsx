@@ -1,6 +1,7 @@
 // D4 Uitvraag beantwoorden, /uitvraag/:token (D4, D00, ARCHITECTUUR 3.76). Opened from the mail, with or
 // without a session. The link shows the inquiry; answering asks for the account it went to (D4 9). Who is
-// signed in as that person goes on to F8 in the app, where the same list also knows his diary.
+// signed in as that person goes on to F8 in the app, where the same list also knows his diary. An inquiry per
+// shift or per day (P.11) shows the list per project of D4 10.
 import "~/core/i18n/inquiries";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
@@ -12,7 +13,8 @@ import { LinkPage, type LinkPageState } from "~/core/patterns/link";
 import { href } from "~/core/routing/paths";
 import { Button } from "~/core/ui";
 import { AnswerList } from "~/modules/inquiries/components/AnswerList";
-import { type InquiryLink, viewInquiry } from "~/modules/inquiries/inquiries";
+import { isShiftInquiry, ShiftAnswerList } from "~/modules/inquiries/components/ShiftAnswerList";
+import { type InquiryLink, type MyInquiry, viewInquiry } from "~/modules/inquiries/inquiries";
 
 export function meta() {
   return [{ name: "robots", content: "noindex" }];
@@ -69,10 +71,8 @@ export default function InquiryLinkPage() {
     <LinkPageFrame page="D4" signedInAs={signedInAs}>
       <LinkPage state={state}>
         {!inApp && view?.state === "open" && view.status !== "wrong_account" && (
-          <AnswerList
+          <LinkAnswers
             inquiry={view.inquiry}
-            editable={false}
-            onSend={async () => "ok"}
             action={
               <div data-link-action className="flex flex-col items-start gap-3">
                 <p className="m-0 text-[15px] leading-6 text-text-secondary">{text("answer.signInWhy")}</p>
@@ -85,5 +85,14 @@ export default function InquiryLinkPage() {
         )}
       </LinkPage>
     </LinkPageFrame>
+  );
+}
+
+/** Without the account it went to the list only shows; answering is in the app (D4 9). */
+function LinkAnswers({ inquiry, action }: { inquiry: MyInquiry; action: React.ReactNode }) {
+  return isShiftInquiry(inquiry) ? (
+    <ShiftAnswerList inquiry={inquiry} editable={false} onSend={async () => "ok"} action={action} />
+  ) : (
+    <AnswerList inquiry={inquiry} editable={false} onSend={async () => "ok"} action={action} />
   );
 }

@@ -21,11 +21,11 @@ Wat er op D4 staat: wie het vraagt, tot wanneer, wat een ja betekent, en de lijs
 
 1. **Per regel een aanwijzing uit zijn agenda.** Vrij, of botst met een klus, een blokkade of een andere toezegging, met welke.
 2. **Een kleine kalender naast de lijst** op een breed scherm, met de dagen van de uitvraag en wat er al staat.
-3. **Per regel de keuze van een afspraak**, als hij met dit bedrijf meer dan een vaste afspraak heeft.
+3. **Per regel de keuze van een afspraak**, als hij met dit bedrijf meer dan een vaste afspraak heeft. Bij een uitvraag per shift staat die keuze een keer per project (10).
 
 ## 4. Wat je er kunt doen
 
-Zoals op D4: antwoorden per regel met Kan ik, Kan ik deels of Kan ik niet, een opmerking, andere afspraken voorstellen, versturen en aanpassen tot de uitvraag sluit of hij is toegewezen.
+Zoals op D4: antwoorden per regel met Kan ik, Kan ik deels of Kan ik niet, een opmerking, andere afspraken voorstellen, versturen en aanpassen tot de uitvraag sluit of hij is toegewezen. Bij een uitvraag per shift is er geen Kan ik deels, en staan de afspraak en de opmerking een keer per project (10).
 
 ## 5. Standen
 
@@ -48,6 +48,19 @@ Zoals D4. De aanwijzing uit zijn agenda is alleen voor hem. Het bedrijf ziet zij
 - **Een keer bouwen.** De lijst en de regels zijn dezelfde bouwstenen als op D4.
 - **De aanwijzing verraadt niets.** Wat er botst, staat alleen op zijn eigen scherm en gaat niet mee met het antwoord.
 - **Een ja uit een uitvraag is zijn akkoord op de klus**, als hij binnen de termijn wordt toegewezen. Dat staat boven de lijst en nog een keer bij de knop Versturen.
+
+## 10. Met Planning (P.11, 25-12)
+
+F8 volgt D4 10. Wat hier boven staat, geldt voor een uitvraag zonder shifts. Bij een uitvraag per shift (ARCHITECTUUR 3.104):
+
+- **Een regel is een shift of een dag**, met een rol. De regels staan per project in een accordeon, dicht met een telling zoals 12 shifts, 8 beantwoord, en daarin per dag.
+- **Per regel alleen Kan ik of Kan ik niet**, even groot. Kan ik deels is er bij een shift of een dag niet.
+- **Per project Kan ik alles en Kan ik niets**, voor het gemak. Daarna past hij losse regels aan.
+- **De afspraak, een voorstel voor andere afspraken en een opmerking** staan een keer per project, niet per regel. Ze gelden voor alle regels van dat project waarop hij niet nee zegt. Dat vervangt 3.3 voor deze uitvraag.
+- **De aanwijzing uit zijn agenda** staat per shift: een klus, een blokkade, een toezegging aan een ander of een afspraak in zijn eigen agenda, met de naam van die agenda. Een klus telt op de tijd van de shift, een blokkade en een toezegging per dag.
+- **Twee shifts op dezelfde tijd.** Hij kan op beide ja zeggen; de pagina wijst erop (5).
+- **Hij ziet niet** hoeveel mensen er per regel nodig zijn. Een shift die het bedrijf na het versturen weghaalde, staat er niet meer.
+- **Toegewezen.** De klus staat met de shifts waarop hij is toegewezen. Zijn andere ja's op dat project staan op Dit keer niet.
 
 ## Klaar wanneer
 

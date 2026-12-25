@@ -363,3 +363,19 @@ create or replace function is_my_assignment(a shift_assignments) returns boolean
   select auth.uid() is not null and assignment_profile(a) = auth.uid() $$;
 -- P.7: de browser leest wat een mail van Planning zegt
 grant execute on function planning_mail_rows(uuid[]) to authenticated;
+-- P.11 (0080): een projectleider beheert een uitvraag die ook over een project van een ander gaat, de zzp'er ziet hoeveel er nodig zijn, en een antwoord mag
+-- per regel een andere afspraak hebben
+create or replace function manages_inquiry_of_as(p_actor uuid, p_inquiry uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from inquiries i join org_members m on m.org_id = i.org_id and m.profile_id = p_actor and m.is_active
+                  where i.id = p_inquiry
+                    and (m.role in ('owner', 'planner')
+                         or exists (select 1 from inquiry_items it join project_leads pl on pl.project_id = it.project_id
+                                     where it.inquiry_id = i.id and pl.profile_id = p_actor))) $$;
+do $$
+declare src text;
+begin
+  select pg_get_functiondef('inquiry_for_recipient(inquiry_recipients)'::regprocedure) into src;
+  execute replace(src, '- ''places'' - ''slotCount''', '');
+end $$;
+create or replace function inquiry_response_same_terms() returns trigger language plpgsql as $$ begin return null; end $$;

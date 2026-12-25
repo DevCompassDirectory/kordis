@@ -38,5 +38,22 @@
   "toJob": "Bekijk de klus",
   "error.terms": "Vul je voorstel aan, of haal het weg.",
   "removeTerms": "Voorstel weghalen",
-  "hold.link": "Naar Beschikbaarheid"
+  "hold.link": "Naar Beschikbaarheid",
+  "lead.shifts": "Zeg per shift of per dag of je kan. {orgName} koppelt terug voor {date}.",
+  "means.shifts": "Een ja is je akkoord op de klus, als je voor {date} wordt toegewezen. Tot die dag houd je de shifts vrij waarop je ja zegt. Daarna ben je weer vrij.",
+  "project.shifts_one": "{count} shift, {answered} beantwoord",
+  "project.shifts_other": "{count} shifts, {answered} beantwoord",
+  "project.days_one": "{count} dag, {answered} beantwoord",
+  "project.days_other": "{count} dagen, {answered} beantwoord",
+  "day": "{weekday} {date}",
+  "line.day": "Deze dag",
+  "otherTimes": "Kan je op andere tijden? Zeg dan Kan ik niet, of schrijf het in de opmerking. Na het toewijzen kun je op de klus andere tijden voorstellen.",
+  "all.yes": "Kan ik alles",
+  "all.yes.done": "Alle shifts van {projectName} staan op Kan ik. Pas aan wat niet klopt.",
+  "all.no": "Kan ik niets",
+  "all.no.done": "Alle shifts van {projectName} staan op Kan ik niet. Pas aan wat niet klopt.",
+  "assigned.shifts_one": "Toegewezen op {count} shift. Bekijk de klus.",
+  "assigned.shifts_other": "Toegewezen op {count} shifts. Bekijk de klus.",
+  "agenda.own": "Botst met een afspraak in {calendar}",
+  "sameTime": "Je zegt ja op twee shifts die tegelijk zijn. Dat mag. {orgName} ziet het en kiest."
 }

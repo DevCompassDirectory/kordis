@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Route | `/uitvragen` |
-| Voor wie | eigenaar en planner |
+| Voor wie | eigenaar en planner. De projectleider maakt en leest een uitvraag in Inhuur van zijn eigen projecten (10, E00) |
 | Fase | M2. Nieuw. Planning maakt de uitvraag onderdeel van het project in stap P.2 |
 | Flows | KE-23 |
 
@@ -57,7 +57,9 @@ De uitvraag wordt onderdeel van het project (ARCHITECTUUR 3.89). Je begint hem i
 
 - **Uitvraag maken** opent eerst de keuze van een project. Daarna het paneel in Inhuur van dat project.
 - **Een uitvraag openen** gaat naar Inhuur van het project. Gaat hij over meer projecten, dan opent een korte lijst met per project hoeveel plekken er zijn toegewezen, met een link naar Inhuur van dat project.
-- **De regels** van een uitvraag zijn nu shifts of dagen met een rol en een aantal.
+- **De regels** van een uitvraag per shift zijn shifts of dagen met een rol en een aantal.
+- **Een project zonder shifts** houdt de uitvraag per periode: de keuze van een project gaat dan naar E14, en openen naar E15, zoals boven. Een uitvraag is nooit gemengd (ARCHITECTUUR 3.104).
+- **De lijst** blijft van eigenaar en planner. Een projectleider vindt zijn uitvragen in Inhuur van zijn project.
 
 ## Klaar wanneer
 

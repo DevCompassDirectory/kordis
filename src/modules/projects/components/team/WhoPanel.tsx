@@ -1,6 +1,7 @@
 // Wie (J2 4): who goes on the chosen places, in four tabs. Eigen mensen go on at once, without an invitation and
 // without a dossier (PL-5). Netwerk opens Persoon inhuren with the shifts, or adds them to a job he already has
-// on the project. Uitvraag and Crew aanvragen come with P.11 and P.13: the tab says what it is for. Per person what
+// on the project. Uitvraag opens the panel Uitvraag with the chosen places as lines (P.11); Crew aanvragen comes
+// with P.13: the tab says what it is for. Per person what
 // the planner needs to choose, and the filters; the list stays by name. Kordis puts nobody on top (J2 8).
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -29,6 +30,8 @@ export interface WhoPanelProps {
   onClose: () => void;
   onStaff: (person: StaffCandidate) => Promise<void>;
   onNetwork: (person: NetworkCandidate) => Promise<void>;
+  /** Uitvraag maken with the chosen places (P.11). Absent: he may not ask. */
+  onInquiry?: () => void;
 }
 
 type TabKey = "staff" | "network" | "inquiry" | "crew";
@@ -46,7 +49,7 @@ function Certificates({ state }: { state: CertificateState }) {
   return <CertificateFlag state="missing">{text("status.slot.missing")}</CertificateFlag>;
 }
 
-export function WhoPanel({ open, projectId, slots, replace = false, onClose, onStaff, onNetwork }: WhoPanelProps) {
+export function WhoPanel({ open, projectId, slots, replace = false, onClose, onStaff, onNetwork, onInquiry }: WhoPanelProps) {
   const text = useText();
   const [tab, setTab] = useState<TabKey>("staff");
   const [filters, setFilters] = useState<CandidateFilters>({ search: "", role: replace, free: replace, certificates: replace });
@@ -92,10 +95,14 @@ export function WhoPanel({ open, projectId, slots, replace = false, onClose, onS
     if (tab === "inquiry") {
       return (
         <div className="flex flex-col gap-3">
-          <p className="m-0 text-[14px] leading-[22px] text-text-secondary">{text("team.who.inquiry.untilLinked")}</p>
-          <div>
-            <Button href={href("inquiryNew")}>{text("team.who.inquiry.start")}</Button>
-          </div>
+          <p className="m-0 text-[14px] leading-[22px] text-text-secondary">{text("team.who.inquiry.note")}</p>
+          {onInquiry && (
+            <div>
+              <Button variant="primary" onClick={onInquiry}>
+                {text("team.who.inquiry.start")}
+              </Button>
+            </div>
+          )}
         </div>
       );
     }

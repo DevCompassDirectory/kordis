@@ -23,7 +23,7 @@ De interface verbergt, de database bewaakt (DATABASE hoofdstuk 10). Deze tabel v
 | Netwerk zien | ja | ja | de mensen op eigen projecten | nee |
 | Iemand uitnodigen voor het netwerk, vaste afspraken maken | ja | ja | nee | nee |
 | Vaste afspraken lezen | ja | ja | nee | nee |
-| Uitvraag maken, versturen, toewijzen | ja | ja | nee, zie open punt 1 | nee |
+| Uitvraag maken, versturen, toewijzen | ja | ja | met Planning vanuit een eigen project, met alleen eigen projecten erbij (open punt 1, ARCHITECTUUR 3.104). Een uitvraag per periode en de lijst E13 niet | nee |
 | Document voor iedereen op het project laten tekenen | ja | ja | eigen projecten | nee |
 | Historie van een project zien | ja | ja | nee | nee |
 | Team, onderneming, modules en abonnement | ja | nee | nee | nee |
@@ -72,5 +72,5 @@ Voor een zzp'er die zelf inhuurt staat bij diezelfde knoppen hoeveel gratis doss
 
 ## 4. Open punten
 
-1. **Mag een projectleider een uitvraag maken?** In DATABASE 2.0 leest hij de historie van uitvragen, en beheren eigenaar en planner ze. Een uitvraag gaat over meer projecten tegelijk, ook die van een ander. Ons voorstel: nee in de kern. Besloten bij P.2 (24-12): met Planning begint een uitvraag in het project. Een projectleider mag hem maken vanuit zijn eigen project, met alleen zijn eigen projecten erbij (ARCHITECTUUR 3.89).
+1. **Mag een projectleider een uitvraag maken?** In DATABASE 2.0 leest hij de historie van uitvragen, en beheren eigenaar en planner ze. Een uitvraag gaat over meer projecten tegelijk, ook die van een ander. Ons voorstel: nee in de kern. Besloten bij P.2 (24-12): met Planning begint een uitvraag in het project. Een projectleider mag hem maken vanuit zijn eigen project, met alleen zijn eigen projecten erbij (ARCHITECTUUR 3.89). Gebouwd in P.11 (3.104): hij beheert een uitvraag als elke regel op een project van hem staat, en ziet niet wie een getekende vaste afspraak heeft (open punt 2).
 2. **Projectleider en vaste afspraken.** In DATABASE 2.0 leest een projectleider de vaste afspraken niet. Hij ziet wel de afspraken van een klus op zijn eigen project. Dit was een van de vier vragen bij DATABASE en staat nog open. Tot het besloten is, ziet een projectleider bij een crewaanvraag geen prijs (J2 7).

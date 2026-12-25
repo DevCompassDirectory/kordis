@@ -9,7 +9,18 @@ import { setSupabaseForTest } from "~/core/data/supabase";
 import ProjectPage from "~/modules/projects/pages/ProjectPage";
 import ProjectTeamTab from "~/modules/projects/pages/ProjectTeamTab";
 import type { Planning } from "~/modules/projects/planning";
-import { filterCandidates, gridRows, overviewRows, slotsOfRoleOnDay, slotsOnAllDays, waitingNoAnswer, waitingOnTimes, waitingSignedOff } from "~/modules/projects/team";
+import {
+  filterCandidates,
+  gridRows,
+  inquiryFromAddress,
+  inquiryWaiting,
+  overviewRows,
+  slotsOfRoleOnDay,
+  slotsOnAllDays,
+  waitingNoAnswer,
+  waitingOnTimes,
+  waitingSignedOff,
+} from "~/modules/projects/team";
 import { fakeSupabase, membership } from "~/test/fakeSupabase";
 
 const project = {
@@ -53,7 +64,7 @@ function functions(answer: (name: string, body: Record<string, unknown>) => unkn
   return calls;
 }
 
-function open(planning: Planning, roles = [roleRow("r1", "Stagehand")], found: unknown = candidates, rpc: Record<string, unknown> = {}) {
+function open(planning: Planning, roles = [roleRow("r1", "Stagehand")], found: unknown = candidates, rpc: Record<string, unknown> = {}, path = "/projecten/p1/team") {
   const fake = fakeSupabase({
     user: { id: "u1", email: "petra@podium.nl" },
     tables: {
@@ -65,7 +76,7 @@ function open(planning: Planning, roles = [roleRow("r1", "Stagehand")], found: u
   });
   const router = createMemoryRouter(
     [{ Component: AppLayout, children: [{ path: "/projecten/:id", Component: ProjectPage, children: [{ path: "team", Component: ProjectTeamTab }] }] }],
-    { initialEntries: ["/projecten/p1/team"] },
+    { initialEntries: [path] },
   );
   render(<RouterProvider router={router} />);
   return { ...fake, router, user: userEvent.setup() };
@@ -205,5 +216,64 @@ describe("J2 Inhuur, the tab", () => {
     );
     await user.click(await screen.findByRole("tab", { name: "Per persoon" }));
     expect(screen.getAllByText("Staat op deze dag twee keer").length).toBeGreaterThan(0);
+  });
+});
+
+describe("J2 Inhuur, the inquiry per shift (P.11)", () => {
+  const draft = { id: "d1", title: null, updatedAt: "2099-05-01T10:00:00Z", createdBy: "Petra", lines: 1, projects: 1 };
+  const sent = (id: string, waiting: number) => ({ id, title: "Zomer", state: "sent", sentAt: "2099-05-01T10:00:00Z", feedbackBy: "2099-05-06", lines: 2, waiting, people: 3, answered: 1, projects: 1 });
+  const inquiries = { drafts: [draft], sent: [sent("inq1", 2), sent("inq2", 0)] };
+  const shiftContext = {
+    orgId: "a", feedbackDays: 5, canHire: true,
+    project: {
+      id: "p1", name: "Festival Noord", startsOn: "2099-06-10", endsOn: "2099-06-11", roles: [{ id: "r1", name: "Stagehand" }],
+      days: [{ day: "2099-06-10", shifts: [{ id: "s1", name: "Opbouw", startsAt: "2099-06-10T06:00:00Z", endsAt: "2099-06-10T15:00:00Z", needs: [{ roleId: "r1", roleName: "Stagehand", needed: 2, filled: 0, open: 2, inquired: 0 }] }] }],
+    },
+    others: [], people: [], groups: [],
+  };
+
+  it("a concept and the answers still to decide wait; ?uitvraag= opens nieuw, a concept, or the answers", () => {
+    expect(inquiryWaiting(inquiries as never)).toEqual([{ kind: "draft", id: "d1" }, { kind: "answers", id: "inq1", count: 2 }]);
+    expect(inquiryWaiting(undefined)).toEqual([]);
+    expect(inquiryFromAddress("nieuw", undefined)).toEqual({ kind: "new" });
+    expect(inquiryFromAddress("d1", undefined)).toBeNull();
+    expect(inquiryFromAddress("d1", inquiries as never)).toEqual({ kind: "draft", id: "d1" });
+    expect(inquiryFromAddress("inq1", inquiries as never)).toEqual({ kind: "answers", id: "inq1" });
+    expect(inquiryFromAddress(null, inquiries as never)).toBeNull();
+  });
+
+  it("Wat op je wacht has the concept with Verder and the answers with Bekijk antwoorden", async () => {
+    const { user } = open(plan([shift("s1", "2099-06-10", "Opbouw")]), undefined, undefined, {
+      project_inquiries: inquiries,
+      project_inquiry_answers: { id: "inq1", title: "Zomer", message: null, state: "sent", sentAt: "2099-05-01T10:00:00Z", closedAt: null, feedbackBy: "2099-12-30", perShift: true, projectId: "p1", createdBy: "Petra", projects: [{ id: "p1", name: "Festival Noord", startsOn: "2099-06-10", total: 2, assigned: 0 }], lines: [], people: [] },
+    });
+    const waiting = await screen.findByRole("region", { name: "Wat op je wacht" });
+    expect(await within(waiting).findByText("Een uitvraag in concept")).toBeTruthy();
+    expect(within(waiting).getByText("2 antwoorden op een uitvraag")).toBeTruthy();
+    expect(within(waiting).getByRole("button", { name: "Verder" })).toBeTruthy();
+    await user.click(within(waiting).getByRole("button", { name: "Bekijk antwoorden" }));
+    const panel = await screen.findByRole("dialog", { name: "Antwoorden op de uitvraag" });
+    expect(await within(panel).findByText("Zomer")).toBeTruthy();
+  });
+
+  it("Wie, tab Uitvraag: Uitvraag maken opens the panel with the chosen places as lines", async () => {
+    const { user } = open(plan([shift("s1", "2099-06-10", "Opbouw")]), undefined, undefined, { inquiry_shift_context: shiftContext });
+    await user.click(await screen.findByRole("checkbox", { name: "Open plek, Stagehand" }));
+    await user.click(screen.getAllByRole("button", { name: "Iemand inplannen" }).at(-1)!);
+    const who = await screen.findByRole("dialog", { name: "Wie zet je op deze plekken" });
+    await user.click(within(who).getByRole("tab", { name: "Uitvraag" }));
+    expect(within(who).getByText("Vraag meer mensen tegelijk wie kan. De gekozen plekken staan er al in.")).toBeTruthy();
+    await user.click(within(who).getByRole("button", { name: "Uitvraag maken" }));
+    const panel = await screen.findByRole("dialog", { name: "Uitvraag maken" });
+    expect(await within(panel).findByText("De plekken die je in Inhuur koos, staan er al.")).toBeTruthy();
+    expect(within(panel).getByText(/^1 × Stagehand op Opbouw/)).toBeTruthy();
+  });
+
+  it("?uitvraag=nieuw from /uitvragen/nieuw opens the panel without places", async () => {
+    open(plan([shift("s1", "2099-06-10", "Opbouw")]), undefined, undefined, { inquiry_shift_context: shiftContext }, "/projecten/p1/team?uitvraag=nieuw");
+    const panel = await screen.findByRole("dialog", { name: "Uitvraag maken" });
+    expect(await within(panel).findByText("Andere projecten erbij")).toBeTruthy();
+    expect(within(panel).queryByText("De plekken die je in Inhuur koos, staan er al.")).toBeNull();
+    expect(within(panel).getByText("Er is geen ander project met een open plek.")).toBeTruthy();
   });
 });

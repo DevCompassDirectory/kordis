@@ -22,5 +22,11 @@
   "when.days": "over {count} dagen",
   "toNetwork": "Naar je netwerk",
   "toProjects": "Naar je projecten",
-  "empty.tab": "In deze tab staat nu niets."
+  "empty.tab": "In deze tab staat nu niets.",
+  "choose.title": "Voor welk project is de uitvraag?",
+  "choose.body": "Een uitvraag begint in Inhuur van een project, met de open plekken. Andere projecten zet je er daarna bij.",
+  "choose.project": "Project",
+  "choose.none": "Je hebt geen project met dagen en open plekken. Zet eerst de dagen en de shifts van een project klaar.",
+  "choose.submit": "Naar Inhuur",
+  "empty.body.planning": "Een uitvraag begin je in Inhuur van een project, met de open plekken. Hier zie je al je uitvragen bij elkaar."
 }

@@ -1,10 +1,11 @@
 // E15 Uitvraag, /uitvragen/:id (E15, ARCHITECTUUR 3.76): who can where, and assigning. Per project every line
 // with the answers in the order they came in; per person a grid on a wide screen. Assigning, Dit keer niet,
 // reminding, closing and withdrawing each go through their function. Kordis assigns and proposes no one.
+// An inquiry per shift (P.11) opens Inhuur of its project; one over more projects the list of its projects.
 import "~/core/i18n/inquiries";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { Navigate, useNavigate, useParams } from "react-router";
 import { errorText } from "~/core/data/functionError";
 import type { FunctionError } from "~/core/data/callFunction";
 import { formatDay, formatMomentDate, today } from "~/core/i18n/format";
@@ -12,17 +13,68 @@ import { useText } from "~/core/i18n/useText";
 import { PageShell } from "~/core/layout";
 import { StatusChip } from "~/core/patterns";
 import { href } from "~/core/routing/paths";
-import { Button, Card, ConfirmDialog, ErrorState, InlineNotice, Skeleton, Tabs, useToast } from "~/core/ui";
+import { Button, Card, ConfirmDialog, ErrorState, InlineNotice, List, ListRow, Skeleton, Tabs, useToast } from "~/core/ui";
 import { AnswerCard } from "~/modules/inquiries/components/AnswerCard";
 import { AnswerGrid } from "~/modules/inquiries/components/AnswerGrid";
-import { assign, closeInquiry, type Detail, fetchDetail, overlaps, remindInquiry } from "~/modules/inquiries/inquiries";
+import { assign, closeInquiry, type Detail, fetchDetail, fetchInquiryProjects, type InquiryProjects, overlaps, remindInquiry } from "~/modules/inquiries/inquiries";
 
 const dayMs = 86_400_000;
 const daysUntil = (day: string) => Math.round((Date.parse(`${day}T12:00:00Z`) - Date.parse(`${today()}T12:00:00Z`)) / dayMs);
 
 export default function InquiryPage() {
-  const text = useText();
   const { id = "" } = useParams();
+  // An inquiry per shift is read in Inhuur of its project; over more projects a short list leads there (E13 10, E15 10).
+  const projects = useQuery({ queryKey: ["inquiryProjects", id], queryFn: () => fetchInquiryProjects(id) });
+  if (projects.isPending) {
+    return (
+      <PageShell title={null} primaryAction={null}>
+        <Skeleton shape="card" />
+      </PageShell>
+    );
+  }
+  const shifts = projects.data?.perShift ? projects.data : null;
+  if (shifts && shifts.projects.length === 1) return <Navigate replace to={`${href("projectTeam", { id: shifts.projects[0]!.id })}?uitvraag=${id}`} />;
+  if (shifts && shifts.projects.length > 1) return <InquiryProjectList inquiry={shifts} />;
+  return <InquiryDetail id={id} />;
+}
+
+/** The projects of an inquiry per shift, each with how many places are assigned and a link to its Inhuur. */
+export function InquiryProjectList({ inquiry }: { inquiry: InquiryProjects }) {
+  const text = useText();
+  return (
+    <PageShell
+      title={inquiry.title ?? text("inquiries.title")}
+      primaryAction={null}
+      back={{ label: text("inquiries.title"), href: href("inquiries") }}
+      notice={inquiry.state !== "sent" && inquiry.state !== "draft" ? <StatusChip status={{ kind: "inquiry", state: inquiry.state }} /> : undefined}
+    >
+      <div data-page="inquiry-projects" className="flex max-w-[760px] flex-col gap-4">
+        <div className="flex flex-col gap-1">
+          <h2 className="m-0 text-[17px] leading-6 font-semibold">{text("inquiry.projects.title", { count: inquiry.projects.length })}</h2>
+          <p className="m-0 text-[14px] leading-[21px] text-text-secondary">{text("inquiry.projects.lead")}</p>
+        </div>
+        <List columns={["minmax(0,1.6fr)", "minmax(0,1fr)"]}>
+          {inquiry.projects.map((p) => (
+            <ListRow
+              key={p.id}
+              href={`${href("projectTeam", { id: p.id })}?uitvraag=${inquiry.id}`}
+              primary={
+                <span className="flex flex-col">
+                  <span className="font-medium">{p.name}</span>
+                  <span className="text-[14px] text-text-secondary">{text("inquiry.projects.toTeam", { project: p.name })}</span>
+                </span>
+              }
+              secondary={[text("inquiries.row.places", { assigned: p.assigned, total: p.total })]}
+            />
+          ))}
+        </List>
+      </div>
+    </PageShell>
+  );
+}
+
+function InquiryDetail({ id }: { id: string }) {
+  const text = useText();
   const detail = useQuery({ queryKey: ["inquiry", id], queryFn: () => fetchDetail(id) });
   if (detail.isError) {
     return (

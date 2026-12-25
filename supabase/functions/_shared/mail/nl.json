@@ -509,6 +509,16 @@
       "subject": "{name} kan niet op de nieuwe tijden van {shift} bij {projectName}",
       "body": "Die shift is van de klus van {name} af, en de plek is weer open. In Inhuur kies je wie hem overneemt.",
       "button": "Naar Inhuur"
+    },
+    "inquiry.receivedShifts": {
+      "subject": "{orgName} vraagt wat je kan",
+      "body": "{name} van {orgName} stuurt je een uitvraag voor {projects}. Zeg per regel of je kan. {orgName} koppelt terug voor {date}.",
+      "button": "Uitvraag bekijken"
+    },
+    "inquiry.assignedShifts": {
+      "subject": "Je bent toegewezen op {projectName}",
+      "body": "{orgName} heeft je toegewezen op shifts waarop je ja zei. Je ja was je akkoord: de klus staat voor je klaar. Shifts waarop je niet bent toegewezen, zijn weer vrij.",
+      "button": "Klus bekijken"
     }
   },
   "shared": {

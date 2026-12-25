@@ -109,8 +109,10 @@ describe("de voorkeuren voor mail (H5, stap 3.3)", () => {
     expect(mailGroup("sign.signed")).toBe("dossier");
     expect(mailGroup("terms.proposed")).toBe("network");
     expect(mailGroup("inquiry.closed")).toBe("inquiry");
+    expect(mailGroup("inquiry.assigned")).toBe("inquiry");
+    expect(mailGroup("inquiry.assignedShifts")).toBe("inquiry");
     expect(mailGroup("member.declined")).toBe("account");
-    for (const always of ["deadline.certificate", "sign.request", "job.invite", "job.reminder", "inquiry.received", "auth.reset", "export.ready", "delete.requested"]) {
+    for (const always of ["deadline.certificate", "sign.request", "job.invite", "job.reminder", "job.inviteShifts", "inquiry.received", "inquiry.receivedShifts", "auth.reset", "export.ready", "delete.requested"]) {
       expect(mailGroup(always)).toBeNull();
     }
   });

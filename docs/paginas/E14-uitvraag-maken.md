@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Route | `/uitvragen/nieuw`, en voor een concept `/uitvragen/:id/bewerken` |
-| Voor wie | eigenaar en planner |
+| Voor wie | eigenaar en planner. Het paneel in Inhuur ook de projectleider, voor zijn eigen projecten (11, E00) |
 | Fase | M2. Nieuw. Planning maakt dit een paneel in Inhuur in stap P.2 |
 | Flows | KE-23 |
 
@@ -15,9 +15,13 @@ Een lijst met projecten naar het netwerk sturen, in plaats van iedereen na te be
 
 ## 2. Hoe je hier komt en waar je heen gaat
 
+Met Planning geldt voor een project met shifts het paneel in Inhuur (11). Deze pagina, met de blokken hieronder, blijft de uitvraag per periode voor projecten zonder shifts.
+
 Van het overzicht (E13), van het netwerk met een selectie mensen (E10), van een persoon (E12), of van een rol op een project. Na het versturen naar de uitvraag zelf (E15).
 
 ## 3. Wat erop staat
+
+Dit is de pagina voor projecten zonder shifts. Het paneel voor een project met shifts staat in 11.
 
 Drie blokken onder elkaar, en een samenvatting die meeloopt.
 
@@ -86,6 +90,9 @@ Drie blokken onder elkaar, en een samenvatting die meeloopt.
 - **Een concept** blijft bewaard en staat in Inhuur van het project bij Wat op je wacht.
 - **Het adres** `/uitvragen/nieuw` opent eerst de keuze van een project en dan dit paneel. `/uitvragen/:id/bewerken` opent het paneel in het project.
 - **Een projectleider** maakt een uitvraag vanuit zijn eigen project, en zet er alleen zijn eigen projecten bij (E00, open punt 1).
+- **Twee soorten** (P.11, ARCHITECTUUR 3.104). Het paneel is voor projecten met shifts; Andere projecten erbij toont alleen projecten met shifts. Een project zonder shifts houdt deze pagina, met de periodes, en die toont alleen projecten zonder shifts. Een uitvraag is nooit gemengd.
+- **Na het versturen** blijf je in Inhuur. De plekken staan op Uitgevraagd: per plek telt het aantal min wie op die regel al is toegewezen.
+- **Iemand met een klus op het project** krijgt de regels van dat project niet, zoals 5.
 
 ## Klaar wanneer
 
