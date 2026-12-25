@@ -139,5 +139,7 @@
   "crewRequest.certificates": "Wat {orgName} voor deze plekken vraagt",
   "crewRequest.terms": "Deze afspraken zijn tussen jou en {name}. {orgName} ziet ze niet.",
   "crewRequest.done": "De uitnodiging is verstuurd naar {name}. {orgName} ziet zijn naam voor de shifts die hij accepteert.",
-  "crewRequest.back": "Terug naar de aanvraag"
+  "crewRequest.back": "Terug naar de aanvraag",
+  "who.agreement": "Vaste afspraak: {names}",
+  "who.noAgreement": "Geen vaste afspraak. Bij De afspraken vul je in wat jullie hebben besproken."
 }

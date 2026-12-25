@@ -37,6 +37,7 @@ import { WhoBlock } from "~/modules/projects/components/hire/WhoBlock";
 import {
   agreementsFor,
   type BookingDraft,
+  type Candidate,
   defaultDeadline,
   fetchBookingCopy,
   fetchBookingDraft,
@@ -135,6 +136,18 @@ const fieldKey: Record<string, TextKey> = {
   supervision: "hire.chain.error",
 };
 
+/**
+ * The standing agreement fills in by itself (E6 3): also when the form opens with the person already chosen, from
+ * Inhuur or a concept. With more than one the first holds until the planner picks another.
+ */
+export function fillAgreement(candidates: Candidate[], merged: HireForm): HireForm {
+  const who = merged.who;
+  const candidate = who?.kind === "connection" ? candidates.find((c) => c.connectionId === who.connectionId) : null;
+  const holds = candidate?.state === "active" ? agreementsFor(candidate, merged.startsOn) : [];
+  if (holds.some((a) => a.id === merged.agreementId)) return merged;
+  return { ...merged, agreementId: holds[0]?.id ?? null, deviate: false };
+}
+
 export function HireForms({
   chain = null,
   context,
@@ -168,8 +181,9 @@ export function HireForms({
   const startCandidate = connectionId ? context.candidates.find((c) => c.connectionId === connectionId) : undefined;
   const [bookingId, setBookingId] = useState<string | null>(draft?.id ?? null);
   const [chosen, setChosen] = useState<ChosenShift[]>(shifts?.shifts ?? []);
-  const [form, setForm] = useState<HireForm>(
-    () =>
+  const [form, setForm] = useState<HireForm>(() =>
+    fillAgreement(
+      context.candidates,
       draft?.form ?? {
         who: startCandidate ? { kind: "connection", connectionId: startCandidate.connectionId } : null,
         roleIds: shifts
@@ -186,6 +200,7 @@ export function HireForms({
         message: "",
         deadline: null,
       },
+    ),
   );
   const [chainAnswers, setChainAnswers] = useState<ChainAnswers>(() => chainAnswersFrom(draft?.supervision ?? null) ?? emptyChainAnswers());
   const chainDraft = chain ? { parentId: chain.parentId, answers: chainAnswers } : null;
@@ -209,14 +224,7 @@ export function HireForms({
   }
 
   function withAgreement(merged: HireForm): HireForm {
-    // The standing agreement fills in by itself when there is exactly one (E6 3).
-    const nextCandidate = merged.who?.kind === "connection" ? context.candidates.find((c) => c.connectionId === (merged.who as { connectionId: string }).connectionId) : null;
-    const holds = nextCandidate?.state === "active" ? agreementsFor(nextCandidate, merged.startsOn) : [];
-    if (!holds.some((a) => a.id === merged.agreementId)) {
-      merged.agreementId = holds[0]?.id ?? null;
-      merged.deviate = false;
-    }
-    return merged;
+    return fillAgreement(context.candidates, merged);
   }
 
   function check(): Errors {

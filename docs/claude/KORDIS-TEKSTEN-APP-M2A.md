@@ -577,6 +577,8 @@ Deze teksten staan aan beide kanten: op E12 en op F9.
 | `hire.who.already` | {name} staat in deze periode al op dit project. Een rol erbij is dezelfde klus met meer rollen, geen tweede klus. |
 | `hire.who.intake.valid` | Intake geldig tot {date} |
 | `hire.who.intake.missing` | Nog geen geldige intake |
+| `hire.who.agreement` | Vaste afspraak: {names} |
+| `hire.who.noAgreement` | Geen vaste afspraak. Bij De afspraken vul je in wat jullie hebben besproken. |
 | `hire.role.title` | De rol |
 | `hire.role.choose` | Kies een of meer rollen |
 | `hire.role.new` | Een nieuwe rol |

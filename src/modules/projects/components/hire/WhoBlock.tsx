@@ -2,10 +2,10 @@
 // There is no search over all users of Kordis (E6 8). After choosing: the card of the person, and when he
 // shares his passport whether his intake holds.
 import { useState } from "react";
-import { formatDay, today } from "~/core/i18n/format";
+import { formatDay, formatList, today } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { Button, Card, Field, InlineNotice, TextInput } from "~/core/ui";
-import { type Candidate, isEmail, overlaps, type Who } from "~/modules/projects/hire";
+import { agreementsFor, type Candidate, isEmail, overlaps, type Who } from "~/modules/projects/hire";
 
 export function WhoBlock({
   candidates,
@@ -103,6 +103,13 @@ function ChosenCandidate({ candidate, startsOn, endsOn }: { candidate: Candidate
         <p className="m-0 text-[13px] leading-5 text-text-secondary">
           {text("hire.who.shares")} ·{" "}
           {intakeValid ? text("hire.who.intake.valid", { date: formatDay(candidate.intakeValidUntil!) }) : text("hire.who.intake.missing")}
+        </p>
+      )}
+      {candidate.state === "active" && (
+        <p data-agreements={agreementsFor(candidate, startsOn).length} className="m-0 text-[13px] leading-5 text-text-secondary">
+          {agreementsFor(candidate, startsOn).length > 0
+            ? text("hire.who.agreement", { names: formatList(agreementsFor(candidate, startsOn).map((a) => a.name)) })
+            : text("hire.who.noAgreement")}
         </p>
       )}
       {candidate.state === "ended" && <InlineNotice title={text("hire.who.ended", { name: candidate.personName })} />}

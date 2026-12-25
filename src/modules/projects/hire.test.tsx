@@ -234,6 +234,20 @@ describe("E6 Persoon inhuren", () => {
     expect(document.querySelector('[data-candidate-chosen="c2"]')).toBeTruthy();
   });
 
+  it("opened with someone who has a standing agreement, it is filled in at once and Wie says so", async () => {
+    open("/projecten/p1/inhuren?verbinding=c1");
+    expect(await screen.findByText("Vaste afspraak: Seizoen 2099")).toBeTruthy();
+    expect(screen.getAllByText("Jullie vaste afspraak Seizoen 2099").length).toBeGreaterThan(0);
+    expect(document.querySelector('[data-agreement="sa1"]')).toBeTruthy();
+    expect(screen.queryByText(/Vul in wat jullie hebben afgesproken/)).toBeNull();
+  });
+
+  it("opened with someone without a standing agreement, Wie says there is none and the terms are asked", async () => {
+    open("/projecten/p1/inhuren?verbinding=c2");
+    expect(await screen.findByText("Geen vaste afspraak. Bij De afspraken vul je in wat jullie hebben besproken.")).toBeTruthy();
+    expect(screen.getByText(/Vul in wat jullie hebben afgesproken/)).toBeTruthy();
+  });
+
   it("warns when he is already on this project in these days", async () => {
     const page = open("/projecten/p1/inhuren?verbinding=c1", {
       rpc: { hire_context: context({ candidates: [{ ...sven, on_project: [{ starts_on: "2099-06-12", ends_on: "2099-06-12" }] }] }) },
