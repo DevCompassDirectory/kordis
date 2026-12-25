@@ -1,8 +1,10 @@
-# E4.3 Projectdetail, tab Buitenland
+# E4.3 Projectdetail, Dossiers: Buitenland
+
+Sinds 25-12 (ARCHITECTUUR 3.101) is dit een onderdeel van stap 3 van het project, Dossiers (E4.1), met de kop Buitenland. Tot dan was het een eigen tab.
 
 | | |
 |---|---|
-| Route | `/projecten/:id/buitenland` |
+| Route | `/projecten/:id/buitenland` opent Dossiers bij dit onderdeel (E4 6) |
 | Voor wie | eigenaar, planner en de projectleider van dit project |
 | Fase | M2. Nieuw |
 | Flows | KE-4 |
@@ -32,8 +34,8 @@ Bij een klus in het buitenland laten zien wat er geregeld moet zijn, door wie en
 
 ## 5. Standen
 
-- **De tab is er alleen** als een rol op het project een ander werkland heeft dan Nederland.
-- **Een land dat Kordis niet kent.** De tab zegt dat Kordis voor dit land geen regels heeft, en toont de algemene punten: de A1, en zelf nagaan wat het land vraagt.
+- **Het onderdeel is er alleen** als een rol op het project een ander werkland heeft dan Nederland.
+- **Een land dat Kordis niet kent.** Het onderdeel zegt dat Kordis voor dit land geen regels heeft, en toont de algemene punten: de A1, en zelf nagaan wat het land vraagt.
 - **Een termijn is verstreken.** Het item staat op te laat. De pagina zegt wat de termijn was, niet wat de gevolgen zijn.
 - **Iemand heeft nog niet geaccepteerd.** Zijn items staan er als wat er straks geldt.
 - **De regels zijn gewijzigd sinds de klus is gemaakt.** Een regel bovenaan, met wat er is veranderd.

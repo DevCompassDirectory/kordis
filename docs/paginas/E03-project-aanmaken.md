@@ -15,7 +15,7 @@ Een project maken met zo weinig mogelijk velden, en daarna meteen door naar de r
 
 ## 2. Hoe je hier komt en waar je heen gaat
 
-Van het Startpunt of het overzicht. Na het opslaan naar het project op de tab Rollen (E4.6), omdat de eerste stap daarna is: welke rollen heb je nodig.
+Van het Startpunt of het overzicht. Na het opslaan naar het project op stap 1, Opzet (E4.6), omdat de eerste vraag daarna is: wat heb je nodig.
 
 ## 3. Wat erop staat
 
@@ -58,12 +58,12 @@ De knop Project aanmaken, en Annuleren.
 
 ## 10. Met Planning (P.2, 24-12)
 
-Planning hoort bij de kern (MASTERPLAN besluit 33). De flow van de planner loopt vanaf hier zonder het project te verlaten: Project aanmaken, dan Rollen, Dagen en Team (E4).
+Planning hoort bij de kern (MASTERPLAN besluit 33). De flow van de planner loopt vanaf hier zonder het project te verlaten: Project aanmaken, dan de drie stappen Opzet, Inhuur en Dossiers (E4).
 
-- **Na het opslaan** opent het project op Rollen, zoals nu, met de stappenbalk van het project erboven (E4): 1 Rollen, 2 Dagen, 3 Team.
+- **Na het opslaan** opent het project op Opzet, met de drie stappen erboven (E4): 1 Opzet, 2 Inhuur, 3 Dossiers.
 - **De periode zet de dagen klaar.** Elke datum van de periode staat daarna in Dagen (J1), nog zonder shifts.
-- **Een project uit een ander project** (PL-12). In het menu van een project staat Dupliceren. Dat opent dit formulier met de velden van het oude project ingevuld, behalve de periode, en een blok Wat gaat mee: de rollen met hun antwoorden, de dagen en shifts met wat nodig is, en, als die module er is, het materiaal. De dagen schuiven mee naar de nieuwe periode. Namen, klussen en dossiers gaan nooit mee. Na opslaan staat de planner op Team, met alleen open plekken.
-- **Projectdagen, shifts en budget** uit hoofdstuk 8 zijn de tab Dagen. Het budget is daar het aantal mensen per rol per shift, geen bedrag (J1 8).
+- **Een project uit een ander project** (PL-12). In het menu van een project staat Dupliceren. Dat opent dit formulier met de velden van het oude project ingevuld, behalve de periode, en een blok Wat gaat mee: de rollen met hun antwoorden, de dagen en shifts met wat nodig is, en, als die module er is, het materiaal. De dagen schuiven mee naar de nieuwe periode. Namen, klussen en dossiers gaan nooit mee. Na opslaan staat de planner op Inhuur, met alleen open plekken.
+- **Projectdagen, shifts en budget** uit hoofdstuk 8 zijn Dagen en shifts, in Opzet. Het budget is daar het aantal mensen per rol per shift, geen bedrag (J1 8).
 
 ## Klaar wanneer
 

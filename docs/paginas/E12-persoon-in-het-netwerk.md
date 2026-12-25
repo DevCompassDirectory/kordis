@@ -75,14 +75,14 @@ Het bedrijf ziet de afspraken die het zelf met deze persoon heeft. Nooit wat hij
 ## 10. Met Planning (P.2, 24-12)
 
 - **De kop** krijgt er Inplannen, Bericht sturen (J8) en de markering Favoriet bij. Inhuren en Uitvragen blijven.
-- **Inplannen.** De planner kiest een project, dan een of meer shifts. Te kiezen zijn de projecten met dagen die niet gearchiveerd zijn, en daarin de shifts met een open plek. Per shift staan de dag, begin en eind, de rollen met een open plek, en of hij kan: kan, bezet of onbekend, met een teken bij een botsing. Waarom hij bezet is, staat er niet. Staat hij op een ander project van het eigen bedrijf, dan staat dat project erbij, zoals in Team (J2 8). Dan opent Persoon inhuren (E6) als paneel, met de shifts en de rol ingevuld, verder zoals vanuit Team (J2). Na het versturen staan de plekken in Team op Uitgenodigd. De planner blijft hier, met een regel en een link naar Team van dat project.
+- **Inplannen.** De planner kiest een project, dan een of meer shifts. Te kiezen zijn de projecten met dagen die niet gearchiveerd zijn, en daarin de shifts met een open plek. Per shift staan de dag, begin en eind, de rollen met een open plek, en of hij kan: kan, bezet of onbekend, met een teken bij een botsing. Waarom hij bezet is, staat er niet. Staat hij op een ander project van het eigen bedrijf, dan staat dat project erbij, zoals in Inhuur (J2 8). Dan opent Persoon inhuren (E6) als paneel, met de shifts en de rol ingevuld, verder zoals vanuit Inhuur (J2). Na het versturen staan de plekken in Inhuur op Uitgenodigd. De planner blijft hier, met een regel en een link naar Inhuur van dat project.
 - **Inhuren** zonder shifts werkt zoals nu (E6).
 - **Favoriet.** Een markering voor het hele bedrijf (E10 hoofdstuk 10). De persoon ziet hem niet.
 - **Een eigen notitie.** Een blok met een tekst van het bedrijf over deze persoon, met wie hem het laatst wijzigde en wanneer. Eigenaar en planner lezen en schrijven hem. De persoon ziet hem nooit, en hij komt nooit in een dossier, een klus of een uitvraag. Onder het veld: schrijf alleen wat je ook aan hem zou laten lezen. Bij een verzoek om inzage kan de notitie horen bij wat het bedrijf moet geven.
 - **Terugblikken** (J9). Een blok met per afgeronde klus wat het bedrijf gaf en wat de persoon over het bedrijf gaf, zodra het te lezen is, met een link naar J9. Zet de persoon terugblikken op zijn paspoort en deelt hij het, dan staan in blok 4 ook die van andere bedrijven, zonder hun naam, het project en de datum (F1 hoofdstuk 10). Geen gemiddelde en geen optelling.
 - **Projectleider.** Inplannen op zijn eigen projecten, de terugblikken van klussen op zijn eigen projecten. Geen notitie en geen favoriet.
 - **Een crew-leverancier** heeft geen pagina hier. Hij opent in de tab Afspraken met crew-leveranciers (J10).
-- **Gegevens.** Bestaand: zoals in hoofdstuk 6. Nieuw in stap P.4, de namen zijn een voorstel: `connection_notes` (E10 hoofdstuk 10), `reviews` (J9), de tabellen van J1 en J2 voor de shifts en de open plekken, en voor bezet alleen ja of nee, zoals in Team.
+- **Gegevens.** Bestaand: zoals in hoofdstuk 6. Nieuw in stap P.4, de namen zijn een voorstel: `connection_notes` (E10 hoofdstuk 10), `reviews` (J9), de tabellen van J1 en J2 voor de shifts en de open plekken, en voor bezet alleen ja of nee, zoals in Inhuur.
 
 ## Klaar wanneer
 

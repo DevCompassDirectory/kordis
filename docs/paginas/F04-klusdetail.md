@@ -76,7 +76,7 @@ De zzp'er ziet zijn eigen klus, zijn afspraken, zijn dossier na het vastleggen e
 
 ## 10. Met Planning (P.2, 24-12)
 
-Planning hoort bij de kern (MASTERPLAN besluit 33). Een klus uit Team (J2) heeft shifts. Een klus zonder shifts werkt zoals hierboven.
+Planning hoort bij de kern (MASTERPLAN besluit 33). Een klus uit Inhuur (J2) heeft shifts. Een klus zonder shifts werkt zoals hierboven.
 
 **Wat erop staat**
 
@@ -106,7 +106,7 @@ Planning hoort bij de kern (MASTERPLAN besluit 33). Een klus uit Team (J2) heeft
 | Accepteren, per shift of alles | zolang de klus op zijn antwoord wacht. Zoals op D2 (hoofdstuk 10) |
 | Andere dagen of tijden voorstellen | zoals op D2 (PL-4). Ook na het accepteren, voor shifts die nog niet zijn begonnen. Tot het bedrijf akkoord geeft, gelden de shifts zoals ze zijn |
 | Akkoord, Kan ik niet of Ander voorstel bij een gewijzigde shift | zoals op D2, in de stand Wacht op je akkoord over tijden |
-| Afmelden | PL-3. Hij kiest een of meer van zijn shifts die nog niet voorbij zijn. Een bevestiging, zonder veld voor een reden. Daarna staan die shifts op Afgemeld, komen de plekken open in Team (J2), en krijgen eigenaar, planner en de projectleider van het project een melding. Komt de klus van een crew-leverancier (J12), dan krijgen eigenaar en planner van de leverancier de melding en kiest de leverancier de vervanger; het bedrijf van het project krijgt een melding en ziet in Team Afgemeld onder Crew van een leverancier (J2 3). De klus en het dossier blijven: wat er is afgesproken, verandert niet. Terugdraaien doet hij niet zelf. Hij stuurt een bericht, en de planner kan hem weer op de shift zetten; dat krijgt hij als voorstel, zoals een gewijzigde shift |
+| Afmelden | PL-3. Hij kiest een of meer van zijn shifts die nog niet voorbij zijn. Een bevestiging, zonder veld voor een reden. Daarna staan die shifts op Afgemeld, komen de plekken open in Inhuur (J2), en krijgen eigenaar, planner en de projectleider van het project een melding. Komt de klus van een crew-leverancier (J12), dan krijgen eigenaar en planner van de leverancier de melding en kiest de leverancier de vervanger; het bedrijf van het project krijgt een melding en ziet in Inhuur Afgemeld onder Crew van een leverancier (J2 3). De klus en het dossier blijven: wat er is afgesproken, verandert niet. Terugdraaien doet hij niet zelf. Hij stuurt een bericht, en de planner kan hem weer op de shift zetten; dat krijgt hij als voorstel, zoals een gewijzigde shift |
 | Ik kan toch niet | blijft voor de hele klus, met het verplichte bericht. Al zijn shifts komen open |
 | Schrijven in de chat | vanaf dat hij een shift accepteerde, tot het project is gearchiveerd of zijn klus is geannuleerd (J4 5). Na het archiveren kan hij de chat nog lezen |
 

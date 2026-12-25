@@ -1,8 +1,8 @@
 # KORDIS-TEKSTEN, deel 2g: de app, Planning (het project en de zzp'er)
 
-**Versie:** 1.0 (concept) | **Datum:** 24-12-2026 | **Status:** ter beoordeling
+**Versie:** 1.1 (concept) | **Datum:** 25-12-2026 | **Status:** ter beoordeling. 1.1: het project in drie stappen (P.9a)
 
-De teksten voor Planning in de kern (BOUWPLAN fase MP, stap P.3), deel A: wat gedeeld is, Dagen (J1), Team (J2), het Planbord (J5), Eigen personeel (J6), en wat Planning verandert aan de pagina's van het bedrijf en de zzp'er. Deel B (`claude/KORDIS-TEKSTEN-APP-MPB.md`) heeft de chat, de berichten, de terugblik, crew leveren en de meldingen. De mails staan in `claude/KORDIS-TEKSTEN-MAILS.md` hoofdstuk 8b.
+De teksten voor Planning in de kern (BOUWPLAN fase MP, stap P.3), deel A: wat gedeeld is, Dagen (J1), Inhuur (J2), het Planbord (J5), Eigen personeel (J6), en wat Planning verandert aan de pagina's van het bedrijf en de zzp'er. Deel B (`claude/KORDIS-TEKSTEN-APP-MPB.md`) heeft de chat, de berichten, de terugblik, crew leveren en de meldingen. De mails staan in `claude/KORDIS-TEKSTEN-MAILS.md` hoofdstuk 8b.
 
 De regels uit de eerdere delen gelden. Daarbij voor Planning:
 
@@ -67,9 +67,87 @@ Tussen accolades staat wat de app invult: `{name}`, `{date}`, `{start}`, `{end}`
 
 `project.count` blijft voor de dossiers. Bij een project met shifts staan de twee tellingen naast elkaar, zonder kleur.
 
+### Het project in drie stappen (25-12, P.9a)
+
+Het project heeft sinds 25-12 drie stappen: Opzet, Inhuur en Dossiers (E4, ARCHITECTUUR 3.101). Elke stap is een tegel met een nummer, een naam, een vraag, de stand in woorden en, als er iets op je wacht, een getal. De tellingen staan alleen in de tegels; de kop van het project heeft er geen. De oude sleutels blijven tot de bouw in P.9b, zodat `npm run texts` blijft kloppen.
+
+| Sleutel | Tekst | Vervangt bij de bouw |
+|---|---|---|
+| `project.steps.setup` | Opzet | `project.steps.project`, `project.tab.project` |
+| `project.steps.dossiers` | Dossiers | `project.tab.people` |
+| `project.steps.number` | Stap {number} | |
+| `project.steps.setup.question` | Wat heb je nodig? | |
+| `project.steps.team.question` | Wie komt er? | |
+| `project.steps.dossiers.question` | Is het geregeld? | |
+| `project.steps.team.hired_one` | {count} persoon ingehuurd | |
+| `project.steps.team.hired_other` | {count} mensen ingehuurd | |
+| `project.steps.team.nobody` | Nog niemand ingehuurd | `project.steps.team.empty` |
+| `project.steps.dossiers.done` | {complete} van de {total} dossiers compleet | `project.count` |
+| `project.steps.dossiers.none` | Nog geen dossiers | |
+| `project.steps.waiting_one` | {count} wacht op jou | |
+| `project.steps.waiting_other` | {count} wachten op jou | |
+| `project.section.people` | Mensen en hun dossier | |
+| `project.section.documents` | Documenten | `project.tab.documents` |
+| `project.section.abroad` | Buitenland | `project.tab.abroad` |
+| `project.section.chain` | Keten | `project.tab.chain` |
+| `project.action.addRole` | Rol toevoegen | `project.action.roles` |
+
+`project.steps.team`, `project.steps.next.team`, `project.steps.confirmed`, `project.steps.project.done` en `project.steps.project.noShifts` blijven en staan nu in de tegels. `project.action.days` vervalt: Opzet heeft als primaire actie Rol toevoegen of Volgende: inhuur (E4 4).
+
+**Dossiers (E4.1, naamruimte `people`).**
+
+| Sleutel | Tekst | Vervangt bij de bouw |
+|---|---|---|
+| `people.waiting.title` | Wat op je wacht | |
+| `people.waiting.complete` | Rond het dossier van {name} af | |
+| `people.waiting.lock` | Leg het dossier van {name} vast | |
+| `people.notHere` | Wie nog niet antwoordde, eigen medewerkers en crew van een leverancier zie je in Inhuur. | |
+| `people.notHere.link` | Naar Inhuur | |
+| `people.toTeam` | Naar Inhuur | |
+| `people.empty.dossiers.title` | Nog geen dossiers | `people.empty.title` |
+| `people.empty.dossiers.body` | Een dossier begint als iemand de klus accepteert. Wie je uitnodigt, zie je in Inhuur. | `people.empty.body`, `people.empty.body.planning` |
+
+De knoppen Afronden, Bekijk en leg vast, Herinner en Dossier, en de standen, zijn de bestaande van `status.step` en `people`. `people.filter.*` vervalt: de lijst is per rol, met Wat op je wacht bovenaan (E4.1 10).
+
+**Inhuur, het deel uit Mensen (J2, naamruimte `team`).**
+
+| Sleutel | Tekst | Vervangt bij de bouw |
+|---|---|---|
+| `team.waiting.draft` | De klus van {name} staat nog in concept | |
+| `team.waiting.draft.action` | Verder | |
+| `team.waiting.termsProposal` | {name} stelt andere afspraken voor | |
+| `team.hireWithoutShifts` | Persoon inhuren zonder shifts | `project.menu.hire` |
+| `team.noDays.hire` | Of huur iemand in voor hele dagen, zonder shifts. | |
+| `team.person.group.staff` | Eigen medewerkers | |
+| `team.person.group.hired` | Ingehuurd | |
+| `team.person.toDossiers` | Naar Dossiers | |
+| `team.person.closed` | Afgewezen en geannuleerd | |
+| `team.person.empty` | Nog niemand op dit project. | `team.grid.empty` |
+| `team.noDays.link.setup` | Naar Opzet | `team.noDays.link` |
+
+De groep crew gebruikt `people.crew.title` (Crew van {supplier}). De stand van een klus en zijn knop zijn de bestaande van `status.step` en `people`, en Annuleren is het bestaande venster (`people.cancel.*`).
+
+**Elders.**
+
+| Sleutel | Tekst | Vervangt bij de bouw |
+|---|---|---|
+| `roles.row.needed` | {count} nodig | `roles.row.count` |
+| `projects.row.slots` | {filled} van de {total} plekken bezet | `projects.row.people` |
+| `projects.row.hired_one` | {count} persoon ingehuurd | `projects.row.people` |
+| `projects.row.hired_other` | {count} mensen ingehuurd | `projects.row.people` |
+| `projects.row.dossiers` | {complete} van de {total} dossiers compleet | `projects.row.people` |
+| `projects.row.waiting_one` | {count} wacht op jou | `projects.row.waiting` |
+| `projects.row.waiting_other` | {count} wachten op jou | `projects.row.waiting` |
+| `complete.back.dossiers` | Naar Dossiers | `complete.back` |
+| `dossier.lock.unmailed.dossiers` | Het dossier is vastgelegd. De mail aan {name} is niet aangekomen. Probeer het later opnieuw met Herinner in Dossiers. | `dossier.lock.unmailed` |
+| `hire.role.abroad.dossiers` | Werkland: {country}. Na het versturen zie je bij Dossiers, onder Buitenland, wat er geregeld moet worden. | `hire.role.abroad` |
+| `chain.open.team` | Bekijk in Inhuur | `chain.open` |
+
+`roles.row.hire` vervalt: inhuren voor een rol gebeurt in Inhuur (E4.6). `abroad.none.title` en `abroad.none.body` vervallen: Buitenland staat er alleen als het speelt. De knoppen in de mails blijven; hun links gaan in P.9b naar de nieuwe adressen (E4 6).
+
 ### De stand van een plek (`status.slot`)
 
-Voor Team (J2), het Planbord (J5), de kop van het project (E4) en een aanvraag (J12). De lijst volgt J2 3.
+Voor Inhuur (J2), het Planbord (J5), de kop van het project (E4) en een aanvraag (J12). De lijst volgt J2 3.
 
 | Sleutel | Woord | Telt als |
 |---|---|---|
@@ -221,7 +299,7 @@ Voor de zzp'er (D2, F4), de medewerker en het crewlid (G1). De woorden volgen F4
 | `days.outside.confirm` | Periode aanpassen |
 | `days.confirmedChange` | De planning is al bevestigd. Wat je nu verandert, staat in Inhuur als gewijzigd sinds het bevestigen. |
 
-## 3. Team (J2, `team`)
+## 3. Inhuur (J2, `team`)
 
 ### De pagina
 
@@ -420,7 +498,7 @@ Bij een botsing staan `status.slot.clash.ownProject` en `status.slot.clash.busy`
 | `team.confirm.again` | Opnieuw bevestigen |
 | `team.remind.done` | We hebben {name} een herinnering gestuurd. |
 
-### Mails over Team
+### Mails over Inhuur
 
 De mails aan wie is ingepland, aan wie een gewijzigde shift krijgt en over de bevestigde planning staan in `claude/KORDIS-TEKSTEN-MAILS.md` hoofdstuk 8b.
 
@@ -653,7 +731,7 @@ Naamruimte `passport`. Voor wie medewerker of crewlid is, een blok per bedrijf, 
 
 ## 6. Project aanmaken en bewerken (E3, E5)
 
-Naamruimte `project`. Na opslaan opent het project zoals nu; de stappenbalk staat in hoofdstuk 1 (`project.steps`). Bij dupliceren is de knop `project.new.submit`.
+Naamruimte `project`. Na opslaan opent het project op Opzet; de stappen staan in hoofdstuk 1 (`project.steps`). Bij dupliceren is de knop `project.new.submit`.
 
 ### Aanmaken (E3)
 
@@ -697,7 +775,7 @@ Het materiaal staat niet in Wat gaat mee: dat komt met zijn module.
 
 ---
 
-## 7. Mensen (E4.1)
+## 7. Mensen (E4.1), sinds 25-12 Dossiers en Inhuur
 
 Naamruimte `people`. De shifts van iemand staan kort als `shift.days`, en opengeklapt per shift als `shift.line` met het woord uit `status.slot`. Openen en dichtklappen is `common.show` en `common.hide`. Bij crew staat per naam alleen `status.slot.missing` als er een vereist certificaat ontbreekt.
 
@@ -731,7 +809,7 @@ Naamruimte `people`. De shifts van iemand staan kort als `shift.days`, en openge
 
 ## 8. Persoon inhuren (E6)
 
-Naamruimte `hire`. Vanuit Team (J2) en vanuit een persoon (E12) is dit een paneel met de shifts; sluiten is `common.close`. Of iemand kan, staat per shift als `shift.availability.free`, `shift.availability.busy` of `shift.availability.unknown`, met `status.slot.clash.ownProject` of `status.slot.clash.busy` bij een botsing. In de samenvatting staan de shifts als `shift.days`. Zonder shifts, vanuit het menu van het project of het netwerk, blijft alles zoals in TEKSTEN-M2A 6.
+Naamruimte `hire`. Vanuit Inhuur (J2) en vanuit een persoon (E12) is dit een paneel met de shifts; sluiten is `common.close`. Of iemand kan, staat per shift als `shift.availability.free`, `shift.availability.busy` of `shift.availability.unknown`, met `status.slot.clash.ownProject` of `status.slot.clash.busy` bij een botsing. In de samenvatting staan de shifts als `shift.days`. Zonder shifts, vanuit het menu van het project of het netwerk, blijft alles zoals in TEKSTEN-M2A 6.
 
 ### De shifts (blok 2)
 
@@ -754,7 +832,7 @@ Naamruimte `hire`. Vanuit Team (J2) en vanuit een persoon (E12) is dit een panee
 | `hire.terms.perJob` | De afspraken gelden voor de hele klus, voor alle shifts samen. Een shift heeft geen eigen prijs. |
 | `hire.summary.shifts` | Shifts |
 
-### Versturen vanuit Team
+### Versturen vanuit Inhuur
 
 `hire.send.note.shifts` en `hire.send.done.shifts` staan bij een klus met shifts. Zonder shifts blijven `hire.send.note` en `hire.send.done`.
 
@@ -882,7 +960,7 @@ Naamruimte `person`. Favoriet is `network.favorite` met zijn sleutels (hoofdstuk
 
 ## 11. Uitvragen (E13, E14, E15)
 
-Naamruimten `inquiries` en `inquiry`. Maken en antwoorden bekijken zijn panelen in Team (J2). De titel van het paneel met antwoorden en de regel over andere projecten staan in hoofdstuk 3 (`team.answers`). Een plek in een uitvraag heeft het woord `status.slot.inquired`. Een concept staat in Team als `team.waiting.inquiryDraft`.
+Naamruimten `inquiries` en `inquiry`. Maken en antwoorden bekijken zijn panelen in Inhuur (J2). De titel van het paneel met antwoorden en de regel over andere projecten staan in hoofdstuk 3 (`team.answers`). Een plek in een uitvraag heeft het woord `status.slot.inquired`. Een concept staat in Inhuur als `team.waiting.inquiryDraft`.
 
 ### Uitvragen, de lijst (E13)
 
@@ -900,7 +978,7 @@ Naamruimten `inquiries` en `inquiry`. Maken en antwoorden bekijken zijn panelen 
 
 ### Een uitvraag over meer projecten
 
-Wie `/uitvragen/:id` opent bij een uitvraag over meer projecten, krijgt deze lijst. Per project staat `inquiries.row.places`. Het paneel in Team gebruikt `inquiry.projects.toTeam` voor de link naar een ander project.
+Wie `/uitvragen/:id` opent bij een uitvraag over meer projecten, krijgt deze lijst. Per project staat `inquiries.row.places`. Het paneel in Inhuur gebruikt `inquiry.projects.toTeam` voor de link naar een ander project.
 
 | Sleutel | Tekst |
 |---|---|
@@ -909,7 +987,7 @@ Wie `/uitvragen/:id` opent bij een uitvraag over meer projecten, krijgt deze lij
 | `inquiry.projects.lead` | Per project zie je de antwoorden en wijs je toe in Inhuur. |
 | `inquiry.projects.toTeam` | Naar Inhuur van {project} |
 
-### Maken, als paneel in Team (E14)
+### Maken, als paneel in Inhuur (E14)
 
 `inquiry.new.what.need.shifts` staat bij een regel met shifts. Bij een regel met dagen blijft `inquiry.new.what.need`.
 
@@ -931,7 +1009,7 @@ Wie `/uitvragen/:id` opent bij een uitvraag over meer projecten, krijgt deze lij
 | `inquiry.new.done.planning_one` | De uitvraag is verstuurd naar {count} persoon. De plekken staan in Inhuur op Uitgevraagd. | `inquiry.new.done` |
 | `inquiry.new.done.planning_other` | De uitvraag is verstuurd naar {count} mensen. De plekken staan in Inhuur op Uitgevraagd. | `inquiry.new.done` |
 
-### Antwoorden en toewijzen, als paneel in Team (E15)
+### Antwoorden en toewijzen, als paneel in Inhuur (E15)
 
 | Sleutel | Tekst |
 |---|---|
@@ -1063,7 +1141,7 @@ Bij de laatste shift gaat de knop `job.withdraw` naar het venster Ik kan toch ni
 
 ### Shifts erbij
 
-Kiest de planner in Team iemand die al een klus op het project heeft, dan komen de shifts bij die klus (ARCHITECTUUR 3.90). Ze staan in Je shifts met de stand `status.shift.waiting`.
+Kiest de planner in Inhuur iemand die al een klus op het project heeft, dan komen de shifts bij die klus (ARCHITECTUUR 3.90). Ze staan in Je shifts met de stand `status.shift.waiting`.
 
 | Sleutel | Tekst |
 |---|---|
@@ -1477,7 +1555,7 @@ Per dienst een uitleg, dicht en open te klikken. De stappen per agenda staan er 
 
 ## 23. Na te lopen
 
-1. **Sleutels die met Planning vervallen.** Een sleutel in een tabel met de kolom Vervangt bij de bouw neemt de plaats in van de oude; die oude haalt de bouwstap weg. `inquiry.new.what.empty` en `inquiry.new.what.split` zijn misschien niet meer nodig, omdat het paneel van de uitvraag begint met de plekken die je in Team koos.
+1. **Sleutels die met Planning vervallen.** Een sleutel in een tabel met de kolom Vervangt bij de bouw neemt de plaats in van de oude; die oude haalt de bouwstap weg. `inquiry.new.what.empty` en `inquiry.new.what.split` zijn misschien niet meer nodig, omdat het paneel van de uitvraag begint met de plekken die je in Inhuur koos.
 2. **Van de 1 plekken.** `team.count`, `project.count.slots`, `project.steps.team.done` en `job.shifts.count` hebben geen meervoud, zoals het bestaande `project.count`. Zo gelaten.
 3. **De agenda in de mail.** De vier teksten `calendar.feed.*` gaan bij de bouw ook naar de teksten van de mail (`mailShared` in `scripts/texts.mjs`).
 4. **De toeslag voor avond** (`terms.surcharge.evening`) komt in P.4 ook in de opdrachtbevestiging (`docs/sjablonen/`) en de momentopname.

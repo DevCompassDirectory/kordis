@@ -78,7 +78,7 @@ Alleen de ontvanger. Hij ziet zijn eigen regels en zijn eigen antwoorden. Hij zi
 
 ## 10. Met Planning (P.2, 24-12)
 
-Met Planning begint een uitvraag in Team van een project (J2, E14), en vraagt hij per shift of per dag. Andere projecten kunnen erbij, zoals nu (KE-23).
+Met Planning begint een uitvraag in Inhuur van een project (J2, E14), en vraagt hij per shift of per dag. Andere projecten kunnen erbij, zoals nu (KE-23).
 
 **Wat erop staat**
 

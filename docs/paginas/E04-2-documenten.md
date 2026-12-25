@@ -1,8 +1,10 @@
-# E4.2 Projectdetail, tab Documenten
+# E4.2 Projectdetail, Dossiers: Documenten
+
+Sinds 25-12 (ARCHITECTUUR 3.101) is dit een onderdeel van stap 3 van het project, Dossiers (E4.1), met de kop Documenten. Tot dan was het een eigen tab.
 
 | | |
 |---|---|
-| Route | `/projecten/:id/documenten` |
+| Route | `/projecten/:id/documenten` opent Dossiers bij dit onderdeel (E4 6) |
 | Voor wie | eigenaar, planner en de projectleider van dit project |
 | Fase | M2. Nieuw |
 | Flows | KE-6 |

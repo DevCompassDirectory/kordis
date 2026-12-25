@@ -58,7 +58,7 @@ Op een telefoon is elk crewlid een gestapelde regel.
 
 - **Leeg.** De uitleg: hier staan de mensen die je levert, wie bij je in dienst is en zzp'ers uit je netwerk, met hun rollen. Met de knop.
 - **Uitgenodigd, nog niet geaccepteerd.** Naam en e-mailadres. Zijn beschikbaarheid is onbekend.
-- **Iemand met de rol crew** staat niet in Eigen personeel (J6) en niet bij Eigen mensen in Team (J2): hij werkt via jou bij anderen. Wil je hem ook op eigen projecten, dan geeft de eigenaar hem de rol medewerker (H3).
+- **Iemand met de rol crew** staat niet in Eigen personeel (J6) en niet bij Eigen mensen in Inhuur (J2): hij werkt via jou bij anderen. Wil je hem ook op eigen projecten, dan geeft de eigenaar hem de rol medewerker (H3).
 - **Een zzp'er deelt zijn paspoort niet.** Bij certificaten staat Niet gedeeld. Tijdens een klus bij jou zie je ze wel, zoals in de kern.
 - **Een zzp'er die crew levert** heeft dezelfde drie wegen: Team en rollen (H3) geldt ook voor hem. Heeft hij niemand in dienst, dan is Uit Eigen personeel leeg.
 - **De relatie met een zzp'er is beeindigd** (E10, F9). Hij gaat uit de crew. Zijn klussen blijven zoals ze zijn.

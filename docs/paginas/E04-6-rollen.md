@@ -1,6 +1,6 @@
-# E4.6 Projectdetail, tab Project: Rollen
+# E4.6 Projectdetail, stap Opzet: Rollen
 
-Sinds 24-12 (ARCHITECTUUR 3.98) zijn de rollen de bovenste helft van de tab Project, met de kop Rollen. Daaronder staan de dagen met hun shifts (J1).
+Sinds 25-12 (ARCHITECTUUR 3.101) zijn de rollen de bovenste helft van stap 1 van het project, Opzet, met de kop Rollen. Daaronder staan de dagen met hun shifts (J1). Van 24-12 tot 25-12 heette dit de tab Project (3.98).
 
 | | |
 |---|---|
@@ -13,7 +13,7 @@ Rechten en patronen staan in `paginas/E00-bedrijf-rechten-en-patronen.md`.
 
 ## 1. Functie
 
-De rollen die het bedrijf op dit project nodig heeft. Hier begint het werk: eerst de rollen, dan de mensen. Per rol legt de planner een keer vast wat hij vraagt en hoe het werk is georganiseerd, zodat hij dat niet per persoon hoeft te herhalen.
+De rollen die het bedrijf op dit project nodig heeft. Hier begint het werk: eerst wat je nodig hebt, dan wie er komt (J2). Per rol legt de planner een keer vast wat hij vraagt en hoe het werk is georganiseerd, zodat hij dat niet per persoon hoeft te herhalen.
 
 ## 3. Wat erop staat
 
@@ -24,12 +24,12 @@ De rollen die het bedrijf op dit project nodig heeft. Hier begint het werk: eers
 |---|---|
 | De naam | zoals het bedrijf hem noemt |
 | De periode en het werkland | |
-| Hoeveel mensen | nodig, en al ingehuurd |
+| Hoeveel mensen | nodig. Wie er staat, zie je in Inhuur (J2) |
 | Vereiste certificaten | de soorten, als labels |
 | De elf vragen | beantwoord, of hoeveel nog open staan |
-| De knoppen | Openen, en Persoon inhuren voor deze rol |
+| De knop | Openen |
 
-De rij heeft drie regels: de naam met rechts de stand van de vragen als label, dan de periode, het werkland en hoeveel er zijn ingehuurd, en dan de eisen als labels. Zonder eisen blijft de derde regel weg.
+De rij heeft drie regels: de naam met rechts de stand van de vragen als label, dan de periode, het werkland en hoeveel er nodig zijn, en dan de eisen als labels. Zonder eisen blijft de derde regel weg.
 
 ## 4. Wat je er kunt doen
 
@@ -38,7 +38,8 @@ De rij heeft drie regels: de naam met rechts de stand van de vragen als label, d
 | Rol toevoegen | naar de pagina Rol toevoegen (`/projecten/:id/rollen/nieuw`, zie E11 3). Daar staan Onze rollen, de voorbeelden en een nieuwe rol op een scherm. Daarna naar de rol (E11) |
 | Een rol openen | naar E11 |
 | Een rol verwijderen | kan alleen als er niemand op is uitgenodigd. Anders niet |
-| Persoon inhuren voor deze rol | naar E6 met de rol al gekozen |
+
+Iemand inhuren voor een rol gebeurt in Inhuur (J2): daar kies je de plekken van die rol.
 
 ## 5. Standen
 

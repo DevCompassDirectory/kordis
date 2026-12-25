@@ -95,7 +95,7 @@ Waar een planner een shift vult (J2, E6, en Inplannen op E12), kijkt Kordis per 
 - **Blokkades en vaste regels** blijven per dag, met uren als hij wil. Wie tijden wil blokkeren, zet ze in zijn eigen agenda.
 - **Hoe lang ik dagen vasthoud** (`hold_days`) en de uitvraag blijven zoals ze zijn. Een ja op een shift houdt die shift vast tot de datum bij de uitvraag (D4).
 - **Niemand ziet wat er in zijn agenda staat.** De planner ziet kan, bezet of een botsing, nooit wat het is of uit welke agenda (J2 8). Kordis zelf weet alleen begin en eind (H6).
-- **Een medewerker** heeft geen F5. Wat in zijn eigen agenda's bezet is, telt wel, voor de botsing in Team (H6).
+- **Een medewerker** heeft geen F5. Wat in zijn eigen agenda's bezet is, telt wel, voor de botsing in Inhuur (H6).
 
 **Gegevens**
 

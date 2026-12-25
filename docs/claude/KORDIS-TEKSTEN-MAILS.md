@@ -204,7 +204,7 @@ De groep in Meldingsvoorkeuren staat erbij (G3 10, H5 10). Een shift staat in ee
 | `mail.inquiry.receivedShifts` | {orgName} vraagt wat je kan | {name} van {orgName} stuurt je een uitvraag voor {projects}. Zeg per regel of je kan. {orgName} koppelt terug voor {date}. | Uitvraag bekijken |
 | `mail.inquiry.assignedShifts` | Je bent toegewezen op {projectName} | {orgName} heeft je toegewezen op shifts waarop je ja zei. Je ja was je akkoord: de klus staat voor je klaar. Shifts waarop je niet bent toegewezen, zijn weer vrij. | Klus bekijken |
 
-`mail.job.inviteShifts` is voor een klus met shifts: uit Team (J2), uit Inplannen op E12, en uit een crewaanvraag (`create-sub-booking`, J12), waar `{orgName}` de leverancier is. Hij hoort bij de groep Klus. `mail.job.invite` blijft voor een klus zonder shifts, en `mail.job.inviteFast` volstaat ook met shifts: de snelle route neemt alle shifts tegelijk. `{projects}` zijn de namen van de projecten in de uitvraag, met en tussen de laatste twee. Een regel van de uitvraag is een shift of een dag (D4). De uitvraag hoort bij de groep Uitvraag.
+`mail.job.inviteShifts` is voor een klus met shifts: uit Inhuur (J2), uit Inplannen op E12, en uit een crewaanvraag (`create-sub-booking`, J12), waar `{orgName}` de leverancier is. Hij hoort bij de groep Klus. `mail.job.invite` blijft voor een klus zonder shifts, en `mail.job.inviteFast` volstaat ook met shifts: de snelle route neemt alle shifts tegelijk. `{projects}` zijn de namen van de projecten in de uitvraag, met en tussen de laatste twee. Een regel van de uitvraag is een shift of een dag (D4). De uitvraag hoort bij de groep Uitvraag.
 
 #### Shifts
 
@@ -249,7 +249,7 @@ Een medewerker krijgt geen uitnodiging en geen dossier (J6): hij staat er meteen
 
 ### De kant van het bedrijf
 
-De knop gaat naar Team (J2), waar de regel bij Wat op je wacht staat. Eigenaar, planner en de projectleider van het project krijgen deze mails. Alles hoort bij de groep Planning.
+De knop gaat naar Inhuur (J2), waar de regel bij Wat op je wacht staat. Eigenaar, planner en de projectleider van het project krijgen deze mails. Alles hoort bij de groep Planning.
 
 | Sleutel | Onderwerp | Tekst | Knop |
 |---|---|---|---|
@@ -294,7 +294,7 @@ Een mail bevat nooit de tekst van een bericht, en nooit wat iemand in een terugb
 
 ### Crew leveren
 
-De mails van crew leveren (J10 tot en met J15). De knop gaat naar de plek van de melding in G3 10. Nooit een prijs of een toeslag, nooit wie zzp'er is, nooit een reden van afmelden, en geen namen van crewleden in een mail aan het bedrijf. `{supplier}` is de naam van de leverancier, zoals in de mails van Team; `{orgName}` het bedrijf dat inhuurt of de leverancier, zoals de tekst zegt.
+De mails van crew leveren (J10 tot en met J15). De knop gaat naar de plek van de melding in G3 10. Nooit een prijs of een toeslag, nooit wie zzp'er is, nooit een reden van afmelden, en geen namen van crewleden in een mail aan het bedrijf. `{supplier}` is de naam van de leverancier, zoals in de mails van Inhuur; `{orgName}` het bedrijf dat inhuurt of de leverancier, zoals de tekst zegt.
 
 #### De leverancier en de afspraak
 
@@ -329,7 +329,7 @@ Onder de tekst van `mail.crew.shiftChanged` staat de shift met `mail.shift.row`,
 
 #### De aanvraag, aan het bedrijf
 
-Groep Planning. De knop gaat naar Team (J2). Eigenaar, planner en de projectleider van het project krijgen ze, zoals de andere mails van Team.
+Groep Planning. De knop gaat naar Inhuur (J2). Eigenaar, planner en de projectleider van het project krijgen ze, zoals de andere mails van Inhuur.
 
 | Sleutel | Onderwerp | Tekst | Knop |
 |---|---|---|---|

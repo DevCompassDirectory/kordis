@@ -168,7 +168,7 @@ Welke regel bij welk gesprek staat:
 
 `messages.from.org` staat bij een bericht van iemand van een ander bedrijf: wie het schreef en voor welk bedrijf. `messages.goTo.supplier` gaat naar Afspraken met crew-leveranciers (J10).
 
-De regel over werkinstructies staat bij elk gesprek met een zzp'er, ook bij de berichten bij een klus op de klus zelf (F4) en in Mensen (E4.1). Daar staat nu een regel zonder werkinstructies (KE-20 stap 3, F04 8). Bij de bouw neemt deze sleutel die plek in:
+De regel over werkinstructies staat bij elk gesprek met een zzp'er, ook bij de berichten bij een klus op de klus zelf (F4) en in het paneel van de persoon in Inhuur (J2). Daar staat nu een regel zonder werkinstructies (KE-20 stap 3, F04 8). Bij de bouw neemt deze sleutel die plek in:
 
 | Sleutel | Tekst | Vervangt bij de bouw |
 |---|---|---|
@@ -374,7 +374,7 @@ Voor de zzp'er, naar zijn klus (D2, F4). Een shift van zijn klus die vervalt, is
 | `notification.shift.proposalDeclined` | {orgName} is niet akkoord met je voorstel voor {projectName} |
 | `notification.shift.added` | {orgName} vraagt je voor meer shifts op {projectName} |
 
-Voor eigenaar, planner en de projectleider van het project, naar Team (J2). Antwoorden op een uitvraag houden `notification.inquiry.answered`, in de groep Uitvraag; de regel gaat nu naar Team.
+Voor eigenaar, planner en de projectleider van het project, naar Inhuur (J2). Antwoorden op een uitvraag houden `notification.inquiry.answered`, in de groep Uitvraag; de regel gaat nu naar Inhuur.
 
 | Sleutel | Tekst |
 |---|---|
@@ -812,7 +812,7 @@ Een shift is `shift.line` of `shift.line.nextDay`.
 | `crewRequests.slot.started` | Deze shift is begonnen. De plek kun je niet meer wijzigen of vullen. |
 | `crewRequests.slot.menu` | Meer bij deze plek |
 
-De standen van een plek zijn die van Team: `status.slot.open`, `status.slot.awaiting_times` en `status.slot.signed_off`, met `crewRequests.slot.signedOff.note` erbij. Bij een naam staat de soort, `crew.kind.employee` of `crew.kind.worker`. Bij een zzp'er de stand van zijn klus in `status.step.*`. Een ontbrekend certificaat is `status.slot.missing`, een botsing `status.slot.clash`, met `status.slot.clash.ownProject` voor een eigen project en anders `status.slot.clash.busy`.
+De standen van een plek zijn die van Inhuur: `status.slot.open`, `status.slot.awaiting_times` en `status.slot.signed_off`, met `crewRequests.slot.signedOff.note` erbij. Bij een naam staat de soort, `crew.kind.employee` of `crew.kind.worker`. Bij een zzp'er de stand van zijn klus in `status.step.*`. Een ontbrekend certificaat is `status.slot.missing`, een botsing `status.slot.clash`, met `status.slot.clash.ownProject` voor een eigen project en anders `status.slot.clash.busy`.
 
 ### Wat het bedrijf ziet, en onderaan
 
@@ -865,7 +865,7 @@ De standen van een plek zijn die van Team: `status.slot.open`, `status.slot.awai
 | `crewRequests.who.filtered_one` | Niemand past bij de filters. Zonder filters is er {count} crewlid. |
 | `crewRequests.who.filtered_other` | Niemand past bij de filters. Zonder filters zijn er {count} crewleden. |
 
-De rol staat al gekozen als hij dezelfde naam heeft; de keuze krijgt `crewRequests.detail.role.yours.note`. De soort is `crew.kind.*`, kan hij `shift.availability.free`, `shift.availability.busy` of `shift.availability.unknown`. Een botsing buiten het eigen bedrijf is `status.slot.clash.busy`. Bij `crewRequests.who.noCrew` staat `crewRequests.toCrew`, bij een filter zonder uitkomst `common.state.filtered.reset`. Een zzp'er die crew levert, ziet bij Uitnodigen `app.hire.freeLeft`, of `common.error.cannotHire.freeUsed`. De knoppen zijn die van Team (`team.who.staff.choose`, `team.who.network.choose`): het crewlid in dienst krijgt de melding dat hij is ingepland, de zzp'er een uitnodiging.
+De rol staat al gekozen als hij dezelfde naam heeft; de keuze krijgt `crewRequests.detail.role.yours.note`. De soort is `crew.kind.*`, kan hij `shift.availability.free`, `shift.availability.busy` of `shift.availability.unknown`. Een botsing buiten het eigen bedrijf is `status.slot.clash.busy`. Bij `crewRequests.who.noCrew` staat `crewRequests.toCrew`, bij een filter zonder uitkomst `common.state.filtered.reset`. Een zzp'er die crew levert, ziet bij Uitnodigen `app.hire.freeLeft`, of `common.error.cannotHire.freeUsed`. De knoppen zijn die van Inhuur (`team.who.staff.choose`, `team.who.network.choose`): het crewlid in dienst krijgt de melding dat hij is ingepland, de zzp'er een uitnodiging.
 
 ### Een zzp'er inhuren voor de aanvraag
 

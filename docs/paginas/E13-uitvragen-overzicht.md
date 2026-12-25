@@ -53,10 +53,10 @@ Alle uitvragen van het bedrijf, met per uitvraag hoe ver het is: wie heeft geant
 
 ## 10. Met Planning (P.2, 24-12)
 
-De uitvraag wordt onderdeel van het project (ARCHITECTUUR 3.89). Je begint hem in Team (J2), met de shifts van dat project, en je kunt andere projecten erbij zetten zoals nu (KE-23). Deze pagina blijft de lijst van alle uitvragen.
+De uitvraag wordt onderdeel van het project (ARCHITECTUUR 3.89). Je begint hem in Inhuur (J2), met de shifts van dat project, en je kunt andere projecten erbij zetten zoals nu (KE-23). Deze pagina blijft de lijst van alle uitvragen.
 
-- **Uitvraag maken** opent eerst de keuze van een project. Daarna het paneel in Team van dat project.
-- **Een uitvraag openen** gaat naar Team van het project. Gaat hij over meer projecten, dan opent een korte lijst met per project hoeveel plekken er zijn toegewezen, met een link naar Team van dat project.
+- **Uitvraag maken** opent eerst de keuze van een project. Daarna het paneel in Inhuur van dat project.
+- **Een uitvraag openen** gaat naar Inhuur van het project. Gaat hij over meer projecten, dan opent een korte lijst met per project hoeveel plekken er zijn toegewezen, met een link naar Inhuur van dat project.
 - **De regels** van een uitvraag zijn nu shifts of dagen met een rol en een aantal.
 
 ## Klaar wanneer

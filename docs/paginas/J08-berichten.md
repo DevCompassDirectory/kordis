@@ -13,8 +13,8 @@ Alle gesprekken bij elkaar, zodat niemand hoeft te zoeken waar een vraag stond. 
 
 | Soort | Wie | Waar het ook staat |
 |---|---|---|
-| De chat van een project | iedereen op het project (J4) | de tab Chat van het project, voor het bedrijf |
-| Berichten bij een klus | het bedrijf en de zzp'er van die klus (KE-20), zoals ze nu al bestaan | Mensen (E4.1) en Klusdetail (F4) |
+| De chat van een project | iedereen op het project (J4) | de tab Chat naast de stappen van het project, voor het bedrijf |
+| Berichten bij een klus | het bedrijf en de zzp'er van die klus (KE-20), zoals ze nu al bestaan | het paneel van de persoon in Inhuur (J2), Dossiers (E4.1) en Klusdetail (F4) |
 | Een gesprek met een persoon | het bedrijf en iemand uit zijn netwerk, of twee collega's van hetzelfde bedrijf | alleen hier. Je begint het bij de persoon (E12, F9, J6) of met Nieuw bericht |
 | Een gesprek tussen twee bedrijven | een bedrijf en zijn crew-leverancier, met een relatie in J10 | alleen hier. Je begint het bij een aanvraag (J12) of met Nieuw bericht |
 
@@ -40,7 +40,7 @@ De ander is bij een gesprek met iemand uit het netwerk voor het bedrijf de perso
 | Een bericht sturen | in het open gesprek. Bij een klus via `post-booking-message`, zoals nu. Alleen tekst, tot 4000 tekens |
 | Nieuw bericht | kies met wie, uit de tabel hieronder. Is er al een gesprek met die persoon, dan opent dat. Een project of een klus kies je hier niet: die gesprekken bestaan al |
 | Stil zetten | per gesprek, voor jezelf. Geen meldingen meer en het getal telt het niet mee |
-| Naar de plek | de chat of Team van het project voor wie het project mag openen, de klus (E4.1 of F4), de persoon (E12, F9, J6) |
+| Naar de plek | de chat of Inhuur van het project voor wie het project mag openen, de klus (J2 of F4), de persoon (E12, F9, J6) |
 
 | Jij bent | Je begint een gesprek met |
 |---|---|

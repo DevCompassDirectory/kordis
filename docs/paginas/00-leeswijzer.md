@@ -89,7 +89,7 @@ Elk document zegt onder Standen wat er tijdens de pilot anders is.
 | B. Juridische pagina's | B1 tot en met B5 | concept, 19-12 |
 | C. Account en toegang | C1 tot en met C8 | concept, 19-12 |
 | D. Pagina's via een link | D1 tot en met D5, met het gedeelde patroon in D00 | concept, 19-12 |
-| E. Bedrijf | E1 tot en met E6 met de zes tabs, en de rechten en patronen in E00 | concept, 19-12 |
+| E. Bedrijf | E1 tot en met E6, het project met zijn drie stappen en de tabs ernaast (E4, sinds 25-12), en de rechten en patronen in E00 | concept, 19-12 |
 | E. Bedrijf, vervolg | E7 tot en met E15 | concept, 19-12 |
 | F. Zzp'er | F1 tot en met F9 | concept, 19-12 |
 | G. Voor iedereen | G1 tot en met G3 | concept, 19-12 |

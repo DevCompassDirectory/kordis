@@ -24,8 +24,9 @@ Het project vinden waar je aan werkt.
 |---|---|
 | Naam en eigen referentie | |
 | Periode en plaats | met het werkland als dat niet Nederland is |
-| Mensen | hoeveel er op staan, en hoeveel dossiers compleet zijn, als telling |
-| Wat aandacht vraagt | een getal met een woord: 2 wachten op jou. Leeg als er niets is |
+| Plekken | met shifts: hoeveel plekken bezet zijn, van het totaal. Zonder shifts: hoeveel mensen er zijn ingehuurd. Zoals de stap Inhuur telt (E4 7) |
+| Dossiers | hoeveel dossiers compleet zijn, van het totaal, als er dossiers zijn. Zoals de stap Dossiers telt (E4 7) |
+| Wat aandacht vraagt | een getal met een woord: 2 wachten op jou. Wat in Inhuur en in Dossiers op je wacht, samen (E4 7). Leeg als er niets is |
 | Projectleider | de naam, als er een is |
 
 ## 4. Wat je er kunt doen
@@ -46,7 +47,7 @@ Het project vinden waar je aan werkt.
 
 ## 6. Gegevens
 
-`projects` van de onderneming waarvoor hij werkt, met tellingen uit `bookings` en `dossiers`.
+`projects` van de onderneming waarvoor hij werkt, met tellingen uit `bookings`, `dossiers` en de plekken van de shifts (`shift_assignments`).
 
 ## 8. Wat verder belangrijk is
 

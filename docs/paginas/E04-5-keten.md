@@ -1,8 +1,10 @@
-# E4.5 Projectdetail, tab Keten
+# E4.5 Projectdetail, Dossiers: Keten
+
+Sinds 25-12 (ARCHITECTUUR 3.101) is dit een onderdeel van stap 3 van het project, Dossiers (E4.1), met de kop Keten. Tot dan was het een eigen tab.
 
 | | |
 |---|---|
-| Route | `/projecten/:id/keten` |
+| Route | `/projecten/:id/keten` opent Dossiers bij dit onderdeel (E4 6) |
 | Voor wie | eigenaar, planner en de projectleider van dit project |
 | Fase | M2. Nieuw |
 | Flows | KE-5 |
@@ -35,13 +37,13 @@ Laten zien wie er via een ander op het project staat. Huurt het bedrijf A in en 
 | Handeling | Wat er gebeurt |
 |---|---|
 | Een bericht sturen aan de hoofdopdrachtnemer | bij zijn klus, bijvoorbeeld over een ontbrekend certificaat |
-| De klus van de hoofdopdrachtnemer openen | naar zijn regel op de tab Mensen |
+| De klus van de hoofdopdrachtnemer openen | naar zijn paneel in Inhuur (J2) |
 
 Het bedrijf kan in een keten niets wijzigen. De schakels daaronder zijn van de hoofdopdrachtnemer.
 
 ## 5. Standen
 
-- **De tab is er alleen** als iemand op het project mensen meebrengt.
+- **Het onderdeel is er alleen** als iemand op het project mensen meebrengt.
 - **Een schakel die nog niet heeft geaccepteerd** staat er niet. Alleen geaccepteerde schakels tellen.
 - **Een keten van meer lagen.** De boom gaat dieper. In de praktijk zijn het er twee of drie.
 

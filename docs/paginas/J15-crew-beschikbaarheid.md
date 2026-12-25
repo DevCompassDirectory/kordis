@@ -42,7 +42,7 @@ Op een telefoon is de weergave per dag: wie kan, wie is ingezet, wie is bezet, e
 | De periode kiezen of verschuiven | blijft staan tot je de pagina verlaat |
 | Filteren | idem |
 | Een naam openen | naar J14 |
-| Een inzet openen | naar de aanvraag (J12), of bij een eigen project naar Team (J2) |
+| Een inzet openen | naar de aanvraag (J12), of bij een eigen project naar Inhuur (J2) |
 
 Er is geen primaire actie: de pagina is om te kijken. Toewijzen gebeurt in de aanvraag (J12). Wat iemand kan, zet hij zelf.
 
@@ -58,7 +58,7 @@ Er is geen primaire actie: de pagina is om te kijken. Toewijzen gebeurt in de aa
 
 Bestaand: `availability_rules`, `availability_blocks`, `network_availability` voor een zzp'er (DATABASE 9.1).
 
-Nieuw in stap P.4, de namen zijn een voorstel: de bezette tijden uit de eigen agenda's (H6), dezelfde als in Team (J2), en de functie `crew_availability` voor de onderneming en een periode. Die geeft per crewlid per dag kan, bezet, onbekend of ingezet, zonder reden en zonder uren. Ingezet geeft hij alleen voor inzet bij deze leverancier.
+Nieuw in stap P.4, de namen zijn een voorstel: de bezette tijden uit de eigen agenda's (H6), dezelfde als in Inhuur (J2), en de functie `crew_availability` voor de onderneming en een periode. Die geeft per crewlid per dag kan, bezet, onbekend of ingezet, zonder reden en zonder uren. Ingezet geeft hij alleen voor inzet bij deze leverancier.
 
 ## 7. Wie wat mag
 

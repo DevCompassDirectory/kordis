@@ -1,34 +1,36 @@
-# J2 Projectdetail, tab Inhuur
+# J2 Projectdetail, stap Inhuur
 
 | | |
 |---|---|
 | Route | `/projecten/:id/team` |
 | Voor wie | eigenaar, planner en de projectleider van dit project |
-| Fase | MP, Planning in de kern. Nieuw. J3 (planningsoverzicht en bevestigen) en J7 (afmeldingen en vervanging) zijn onderdelen van deze tab |
-| Flows | PL-1, PL-2, PL-3, PL-4, PL-5, PL-6, PL-11, KE-3, KE-23 |
+| Fase | MP, Planning in de kern. Nieuw. J3 (planningsoverzicht en bevestigen) en J7 (afmeldingen en vervanging) zijn onderdelen van deze stap. Sinds 25-12 ook de klus per persoon, die eerst in Mensen stond (ARCHITECTUUR 3.101), gebouwd in P.9b |
+| Flows | PL-1, PL-2, PL-3, PL-4, PL-5, PL-6, PL-11, KE-3, KE-15, KE-20, KE-23, KE-24 |
 
 Rechten en patronen staan in `paginas/E00-bedrijf-rechten-en-patronen.md`. De indeling van het project staat in E4.
 
-De tab heet Inhuur (besloten op 24-12, ARCHITECTUUR 3.98). Waar de documenten de tab Team noemen, is het deze tab. De naam van het bestand en de route blijven.
+Inhuur is stap 2 van het project, na Opzet en voor Dossiers (E4, ARCHITECTUUR 3.101). Tot 24-12 heette de tab Team (3.98). De naam van het bestand, de route en de naamruimte `team` blijven.
 
 ## 1. Functie
 
-Mensen op de shifts zetten, zien wat nog open is, en de planning bevestigen. Alles wat de planner daarvoor nodig heeft, zit in deze tab: zijn eigen mensen, zijn netwerk, een uitvraag, crew van een leverancier, de antwoorden, de tegenvoorstellen en de afmeldingen. Hij hoeft het project niet uit.
+Stap 2 van het project: wie komt er? Mensen op de shifts zetten, zien wat nog open is, en de planning bevestigen. Alles wat de planner daarvoor nodig heeft, zit in deze stap: zijn eigen mensen, zijn netwerk, een uitvraag, crew van een leverancier, de antwoorden, de tegenvoorstellen en de afmeldingen. En per persoon of hij komt: de uitnodiging, het antwoord, zijn klus en annuleren. Hij hoeft het project niet uit.
 
-Dit is de puzzel die de planner nu in een spreadsheet legt. De tab maakt hem overzichtelijk, zonder hem voor de planner op te lossen.
+Dit is de puzzel die de planner nu in een spreadsheet legt. Inhuur maakt hem overzichtelijk, zonder hem voor de planner op te lossen.
 
 ## 2. Hoe je hier komt en waar je heen gaat
 
-Van de stappenbalk (E4), na Dagen. Van het Planbord (J5), met de shift waar het om gaat al gekozen. Van een melding: een antwoord op een uitvraag, een tegenvoorstel, een afmelding, een beantwoorde crewaanvraag. Vanuit hier opent Persoon inhuren (E6) als paneel. De dossiers volg je daarna in Mensen (E4.1).
+Van de stap Inhuur van het project (E4), na Opzet. Van het Planbord (J5), met de shift waar het om gaat al gekozen. Van een melding: een antwoord op een uitvraag, een tegenvoorstel, een afmelding, een beantwoorde crewaanvraag, een klus die werd geaccepteerd of afgewezen. Vanuit hier opent Persoon inhuren (E6) als paneel. Wie accepteert, krijgt een dossier: dat volg je in Dossiers (E4.1).
 
 ## 3. Wat erop staat
 
-1. **De stappenbalk van het project** (E4). Team is de huidige stap.
+1. **De stappen van het project** (E4). Inhuur is de gekozen stap.
 2. **De telling.** In woorden: 38 van de 42 plekken bezet, 2 gevraagd, 2 open. Zo telt het volgens de standen hieronder. En of de planning is bevestigd, en wanneer.
 3. **Wat op je wacht.** Alleen als er iets is, bovenaan, met per regel de knop:
 
 | Regel | Knop |
 |---|---|
+| Een klus in concept (E6) | Verder |
+| Een voorstel van een zzp'er over de afspraken (KE-24) | Bekijk voorstel |
 | Antwoorden op een uitvraag | Bekijk antwoorden |
 | Een uitvraag in concept (E14) | Verder |
 | Een tegenvoorstel op dagen of tijden (PL-4) | Bekijk voorstel |
@@ -36,11 +38,13 @@ Van de stappenbalk (E4), na Dagen. Van het Planbord (J5), met de shift waar het 
 | Een leverancier heeft namen gegeven (PL-2) | Bekijk namen |
 | Een shift is gewijzigd en iemand moet nog akkoord geven | Herinner |
 
+Het getal bij de stap Inhuur (E4 7) telt deze regels, behalve die met Herinner: die wacht op een ander. Een uitnodiging zonder antwoord staat hier niet. Die staat bij de persoon, in Per persoon, met Herinner.
+
 4. **De planning, met een schakelaar tussen twee weergaven.**
 
 **Per dag**, de standaard. Per dag de shifts, en per shift de rollen met hun plekken:
 
-**De standen van een plek.** Dit is de vaste lijst. Het Planbord (J5), de kop van het project (E4) en een aanvraag (J12) gebruiken dezelfde woorden en tellen zo.
+**De standen van een plek.** Dit is de vaste lijst. Het Planbord (J5), de stap Inhuur in de kop van het project (E4 7) en een aanvraag (J12) gebruiken dezelfde woorden en tellen zo.
 
 | Stand | Wat er staat | Telt als |
 |---|---|---|
@@ -53,7 +57,28 @@ Een plek van crew heet altijd Crew van een leverancier, ook als het crewlid zzp'
 
 Bij een naam staan, als het speelt: een teken als een vereist certificaat ontbreekt of verloopt, en een teken bij een botsing. Bij crew van een leverancier staat alleen of een vereist certificaat ontbreekt (PL-2), en geen teken voor een botsing. Een botsing is: dezelfde persoon staat op dezelfde tijd ergens anders, of zijn eigen agenda zegt bezet (PL-11). Waarom hij bezet is, staat er van buiten het eigen bedrijf niet (8).
 
-**Per persoon.** Een raster: de mensen als rijen, de dagen als kolommen, in elke cel de shift en de rol. Zo ziet de planner in een blik wie wanneer staat en waar iemand dubbel staat. Op een telefoon alleen de weergave per dag.
+**Per persoon.** Iedereen op het project, in drie groepen: eigen medewerkers, ingehuurd (wie is uitgenodigd of de klus heeft), en crew per leverancier. Per persoon:
+
+| Onderdeel | Opmerking |
+|---|---|
+| De naam | openen geeft het paneel van die persoon (hieronder) |
+| Wat hij is, in woorden | Medewerker; Concept; Uitgenodigd, sinds een datum; Voorstel van naam; Wacht op naam, na een tegenvoorstel van het bedrijf; Geaccepteerd, en als hij een deel nam: Accepteerde 3 van de 5 shifts; Crew van een leverancier |
+| De knop | de ene handeling die aan de beurt is: Verder bij een concept, Herinner bij een uitnodiging zonder antwoord of na een tegenvoorstel, Bekijk voorstel bij een voorstel. Anders geen |
+| De dagen | als kolommen, in elke cel de shift en de rol. Zo ziet de planner in een blik wie wanneer staat en waar iemand dubbel staat |
+
+Onderaan, ingeklapt: Afgewezen en geannuleerd, met wie zich terugtrok en zijn bericht. Op een telefoon de lijst zonder de dagen, en de weergave per dag.
+
+**Het paneel van een persoon.** Opent vanuit Per persoon of vanuit een plek. Bovenaan de naam en de onderneming. Dan zijn shifts op dit project, met per shift wat de plek is (Geaccepteerd, Wacht op akkoord over tijden, Afgemeld, Vervallen). Verder:
+
+| Wie | Wat er staat | Handelingen |
+|---|---|---|
+| Een zzp'er | de stand van zijn klus in woorden | Herinner bij een uitnodiging zonder antwoord, Bericht sturen, Annuleren, en Naar Dossiers als hij heeft geaccepteerd. Bij een concept alleen Verder |
+| Een medewerker | geen klus en geen dossier | per shift Leegmaken |
+| Crew van een leverancier | alleen of een vereist certificaat ontbreekt (PL-2) | Plek intrekken |
+
+**Zonder shifts.** Heeft het project nog geen shifts, dan zijn er geen plekken en geen weergave per dag. Bovenaan staat dat de dagen eerst komen, met de link naar Opzet, en de keuze om iemand in te huren voor hele dagen: Persoon inhuren zonder shifts (E6). Wie zo is ingehuurd, staat in Per persoon, zonder dagen.
+
+**Persoon inhuren zonder shifts** staat ook als rustige link onder de planning, voor iemand die de hele periode komt, zoals een productieleider.
 
 5. **Overzicht en bevestigen** (J3). Per dag en per rol wat nodig is tegenover wie er staat: nodig 4, gepland 3. Onder het overzicht de knop Planning bevestigen.
 
@@ -83,10 +108,14 @@ In de tabs Eigen mensen en Netwerk staat per persoon wat de planner nodig heeft 
 | Handeling | Wat er gebeurt |
 |---|---|
 | Bekijk antwoorden | het paneel met de antwoorden op de uitvraag voor dit project, zoals in E15: per plek wie kan, met Toewijzen en Dit keer niet. Toegewezen: de persoon staat op de plekken als Geaccepteerd. Gaat de uitvraag ook over andere projecten, dan staat dat erbij, met een link naar die projecten |
-| Bekijk voorstel | het tegenvoorstel van een zzp'er op dagen of tijden naast wat er gevraagd was. Akkoord, afwijzen, of zelf een ander voorstel (PL-4). Akkoord: de shifts van zijn klus worden wat hij voorstelt. Een voorstel over de prijs of de voorwaarden loopt via E6 (KE-24) |
-| Vervanger kiezen | bij een afmelding: de plek staat open, en het paneel Wie opent met de filters heeft de rol, kan op deze shifts en certificaten in orde al aan. De planner kiest. Dan verder zoals inplannen (PL-3). Niet bij crew van een leverancier: die kiest zelf de vervanger, en Team toont daarna de nieuwe naam (J12) |
+| Bekijk voorstel | het tegenvoorstel van een zzp'er op dagen of tijden naast wat er gevraagd was. Akkoord, afwijzen, of zelf een ander voorstel (PL-4). Akkoord: de shifts van zijn klus worden wat hij voorstelt. Een voorstel over de prijs of de voorwaarden staat ook hier, naast wat er was afgesproken: Akkoord, Afwijzen of een ander voorstel (KE-24) |
+| Verder | een klus in concept: Persoon inhuren (E6) met wat al is ingevuld |
+| Vervanger kiezen | bij een afmelding: de plek staat open, en het paneel Wie opent met de filters heeft de rol, kan op deze shifts en certificaten in orde al aan. De planner kiest. Dan verder zoals inplannen (PL-3). Niet bij crew van een leverancier: die kiest zelf de vervanger, en Inhuur toont daarna de nieuwe naam (J12) |
 | Bekijk namen | de namen die een leverancier gaf, met per naam of een vereist certificaat ontbreekt, en niets meer dan dat (PL-2) |
-| Een plek leegmaken | bij een medewerker: hij gaat eraf, met een melding. Bij een zzp'er: zijn klus verliest die shift, met een melding. Is het zijn laatste shift op het project, dan is het annuleren van de klus, via het venster van E4.1 |
+| Een plek leegmaken | bij een medewerker: hij gaat eraf, met een melding. Bij een zzp'er: zijn klus verliest die shift, met een melding. Is het zijn laatste shift op het project, dan is het annuleren van de klus: het venster zegt dat en biedt Annuleren aan |
+| Annuleren | in het paneel van een zzp'er. Een bevestiging met een verplichte reden. `cancel-booking`: hij gaat van al zijn shifts op dit project af, open verzoeken om te tekenen vervallen, een vastgelegd dossier wordt ingetrokken, en hij krijgt een bericht met de reden. Daarna kan de planner een nieuwe uitnodiging beginnen met dezelfde gegevens |
+| Bericht sturen | in het paneel van een zzp'er: een bericht bij deze klus (KE-20) |
+| Persoon inhuren zonder shifts | naar Persoon inhuren (E6) als pagina, zonder shifts. Na het versturen terug naar Inhuur |
 | Plek intrekken | bij een plek van crew, of een plek die op Aangevraagd staat. Na een bevestiging. De leverancier krijgt een melding. Iemand in dienst van de leverancier gaat er vanzelf af; staat er een zzp'er op, dan haalt de leverancier de shift van zijn klus (J12). De plek is daarna open |
 | Aanvraag intrekken | alle plekken van een crewaanvraag tegelijk, na een bevestiging. Verder zoals Plek intrekken. Bij de leverancier staat de aanvraag dan op Ingetrokken (J11) |
 | Een rol per shift kiezen | heeft iemand meer rollen op het project, dan kiest de planner per shift welke rol het is. De prijs blijft die van de klus (PL-1) |
@@ -95,8 +124,10 @@ In de tabs Eigen mensen en Netwerk staat per persoon wat de planner nodig heeft 
 
 ## 5. Standen
 
-- **Nog geen dagen.** De tab zegt dat de dagen eerst komen, met de knop naar Dagen (J1).
-- **Nog geen rollen.** De tab zegt dat de rollen eerst komen, met de knop naar Rollen (E4.6).
+- **Nog geen shifts.** De stap zegt dat de dagen eerst komen, met de knop naar Opzet, bij Dagen en shifts (J1), en Persoon inhuren zonder shifts (3).
+- **Nog geen rollen.** De stap zegt dat de rollen eerst komen, met de knop naar Opzet (E4.6).
+- **Nog niemand.** Per persoon zegt dat er nog niemand op het project staat. Iemand inplannen is de primaire actie.
+- **De zzp'er heeft zich teruggetrokken.** Hij staat onder Afgewezen en geannuleerd, met zijn bericht. Zijn plekken zijn weer open.
 - **Alles bezet.** De telling zegt het. Planning bevestigen is dan de primaire actie.
 - **Overboeking.** Op een shift staan meer mensen dan er nodig zijn, bijvoorbeeld na een uitvraag of na minder nodig in Dagen. Het overzicht zegt bij welke shift, en de planner kiest wie blijft. Wie niet blijft, krijgt de shift eraf met een melding. Kordis kiest niet.
 - **Een botsing.** Een teken bij de naam en in het overzicht. Inplannen kan; de planner beslist.
@@ -125,19 +156,21 @@ Nieuw in stap P.4, de namen zijn een voorstel: `shift_assignments` (wie op welke
 | Crew aanvragen en intrekken | ja | ja | nee, hij ziet de aanvraag en de namen, zonder prijs tot E00 open punt 2 is besloten |
 | Tegenvoorstel, vervanging, plek leegmaken | ja | ja | ja |
 | Planning bevestigen | ja | ja | ja |
+| Herinner, Bericht sturen, Annuleren | ja | ja | ja |
 
-Een medewerker ziet deze tab niet.
+Een medewerker ziet deze stap niet.
 
 ## 8. Wat verder belangrijk is
 
 - **Kordis wijst niemand toe en stelt niemand voor.** Geen knop Vul automatisch, geen volgorde op geschiktheid, geen beste keuze. Bij een vervanging staan de filters aan, maar de lijst is op naam en de planner kiest. Dit is een grens van het product: Kordis is geen bemiddelaar (E15 8).
 - **Eigen personeel heeft geen dossier.** Een medewerker is in dienst; inplannen is geen inhuren.
-- **De uitkomst van een dossier staat hier niet.** Alleen wat de plek is, in woorden. De stand van het dossier staat in Mensen (E4.1).
-- **Een botsing zegt van buiten het eigen bedrijf nooit waarom.** Niet welk project van een ander, niet wat er in iemands eigen agenda staat. Alleen dat hij op die tijd niet kan of al ergens staat. Staat hij op een ander project van het eigen bedrijf, dan noemt Team dat project, zoals het Planbord (J5).
+- **De uitkomst van een dossier staat hier niet.** Ook de stand van het dossier niet: alleen wat de plek is en wat de klus is, in woorden. Het dossier staat in Dossiers (E4.1); het paneel van een persoon linkt ernaar.
+- **Inhuren kan op een plek: hier.** Ook iemand zonder shifts (E4 4).
+- **Een botsing zegt van buiten het eigen bedrijf nooit waarom.** Niet welk project van een ander, niet wat er in iemands eigen agenda staat. Alleen dat hij op die tijd niet kan of al ergens staat. Staat hij op een ander project van het eigen bedrijf, dan noemt Inhuur dat project, zoals het Planbord (J5).
 - **Een zzp'er beslist zelf.** Uitnodigen is vragen: hij accepteert per shift of wijst af. Alleen eigen mensen plant de planner direct in.
 - **Het raster moet werken met veertig mensen en tien dagen.** Op een telefoon is de weergave per dag een lijst van shifts die je openklapt.
 
-**Gebouwd in P.9 (25-12).** De tab staat op `/projecten/:id/team`. Wie is een venster met vier tabs; Persoon inhuren opent als breed venster boven Inhuur. Uitvraag en Crew aanvragen leggen in P.9 uit wat ze doen en werken met P.11 en P.13. Wat op je wacht heeft in P.9 de nieuwe tijden zonder antwoord; de andere regels komen met P.10, P.11 en P.13 (ARCHITECTUUR 3.100).
+**Gebouwd in P.9 (25-12).** Inhuur staat op `/projecten/:id/team`. Wie is een venster met vier tabs; Persoon inhuren opent als breed venster boven Inhuur. Uitvraag en Crew aanvragen leggen in P.9 uit wat ze doen en werken met P.11 en P.13. Wat op je wacht heeft in P.9 de nieuwe tijden zonder antwoord; de andere regels komen met P.10, P.11 en P.13 (ARCHITECTUUR 3.100). Sinds 25-12 staat hier ook het deel van Mensen dat over de klus gaat: Per persoon met de stand en de knop, het paneel van een persoon, Afgewezen en geannuleerd, en Persoon inhuren zonder shifts. Dat bouwen we in P.9b (ARCHITECTUUR 3.101).
 
 ## 9. Open punten
 
@@ -145,4 +178,4 @@ Een medewerker ziet deze tab niet.
 
 ## Klaar wanneer
 
-Een planner vult de open plekken van een project met eigen mensen, mensen uit zijn netwerk, een uitvraag en crew van een leverancier, handelt de antwoorden en een afmelding af en bevestigt de planning, zonder deze tab uit te gaan.
+Een planner vult de open plekken van een project met eigen mensen, mensen uit zijn netwerk, een uitvraag en crew van een leverancier, handelt de antwoorden en een afmelding af en bevestigt de planning, zonder het project uit te gaan. Wie wil weten of iemand komt, vindt het hier; wie wil weten of zijn dossier rond is, vindt het in Dossiers.

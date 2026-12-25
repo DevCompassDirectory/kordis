@@ -166,7 +166,9 @@ De stand `proposal_back` (TEKSTEN-APP-M2A, `status.step`) is erbij gekomen: het 
 
 ---
 
-## 2. De tab Mensen (E4.1)
+## 2. Mensen (E4.1), sinds 25-12 Dossiers
+
+Sinds 25-12 is dit stap 3 van het project, Dossiers, en staat de klus per persoon in Inhuur (ARCHITECTUUR 3.101). De sleutels hieronder blijven; wat erbij komt en wat vervangt, staat in MPA 1, onder Het project in drie stappen.
 
 | Sleutel | Tekst |
 |---|---|

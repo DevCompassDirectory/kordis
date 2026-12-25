@@ -11,7 +11,7 @@ Rechten en patronen staan in `paginas/E00-bedrijf-rechten-en-patronen.md`. De ta
 
 ## 1. Functie
 
-De crew-leveranciers waar het bedrijf mee werkt, en met elk de vaste afspraak: een prijs per rol, voor een periode. Het bedrijf vult in wat er is besproken, de leverancier bevestigt of doet een tegenvoorstel. Bij een volgende crewaanvraag in Team (J2) staat de afgesproken prijs er al.
+De crew-leveranciers waar het bedrijf mee werkt, en met elk de vaste afspraak: een prijs per rol, voor een periode. Het bedrijf vult in wat er is besproken, de leverancier bevestigt of doet een tegenvoorstel. Bij een volgende crewaanvraag in Inhuur (J2) staat de afgesproken prijs er al.
 
 Wie zelf crew levert, ziet hier ook de andere kant: de bedrijven die bij hem aanvragen, met de afspraak die hij met elk heeft.
 
@@ -19,7 +19,7 @@ De vaste afspraak met een zzp'er is iets anders. Die staat bij de persoon (E12, 
 
 ## 2. Hoe je hier komt en waar je heen gaat
 
-Een tab van Netwerk (E10). Van een melding: een leverancier accepteerde, er ligt een voorstel, een afspraak is bevestigd of loopt af. Van Team (J2), tab Crew aanvragen, als er nog geen leverancier is. De leverancier komt hier ook vanuit Aanvragen (J11). Crew aanvragen zelf gebeurt in Team.
+Een tab van Netwerk (E10). Van een melding: een leverancier accepteerde, er ligt een voorstel, een afspraak is bevestigd of loopt af. Van Inhuur (J2), tab Crew aanvragen, als er nog geen leverancier is. De leverancier komt hier ook vanuit Aanvragen (J11). Crew aanvragen zelf gebeurt in Inhuur.
 
 ## 3. Wat erop staat
 
@@ -63,11 +63,11 @@ Een tab van Netwerk (E10). Van een melding: een leverancier accepteerde, er ligt
 
 - **Leeg.** De uitleg: hier staan de bedrijven die crew aan je leveren, met wat je per rol afspreekt. Met de knop.
 - **Uitgenodigd.** Naam en e-mailadres, met Herinner en Intrekken.
-- **Actief, nog geen afspraak.** Crew aanvragen kan al; in Team staat dan geen prijs. De pagina wijst op Een afspraak invullen.
+- **Actief, nog geen afspraak.** Crew aanvragen kan al; in Inhuur staat dan geen prijs. De pagina wijst op Een afspraak invullen.
 - **In gesprek.** Bij wie het voorstel ligt, en sinds wanneer.
 - **Loopt af.** Een maand voor het einde een regel bij de afspraak en een melding aan beide kanten.
 - **Verlopen.** Aanvragen kan, zonder prijs, tot er een nieuwe afspraak is.
-- **Een rol zonder prijs.** In Team staat bij die rol geen prijs.
+- **Een rol zonder prijs.** In Inhuur staat bij die rol geen prijs.
 - **Een rol die het bedrijf uit Onze rollen haalt** blijft in de afspraak staan tot die eindigt.
 - **Na opzeggen.** Alles leesbaar. Geen nieuwe leverancier en geen nieuwe afspraak; de knoppen zeggen waarom en wijzen naar H4.
 - **Tijdens de pilot.** Een leverancier toevoegen kan alleen als hij al met Kordis werkt en Crew leveren aan heeft, zoals een zzp'er tijdens de pilot alleen een bedrijf uitnodigt dat al met Kordis werkt (KE-22). De pagina zegt dat voor je een adres invult.
@@ -85,7 +85,7 @@ Nieuw in stap P.4, de namen zijn een voorstel:
 - De toeslagen op `crew_agreements`, zoals in `terms_sets` (DATABASE 6.1): per soort (avond, nacht, weekend, feestdag) een percentage of een vast bedrag per uur of per dag, of niets. Ze gelden voor alle rollen van de afspraak.
 - `crew_agreement_proposals`: het spoor van wie wat voorstelde, onwijzigbaar.
 
-Functies: `invite-crew-supplier` als edge function (de mail en het token), en in de database `accept_supplier_connection`, `end_supplier_connection`, `propose_crew_agreement`, `respond_to_crew_agreement` en `end_crew_agreement`. Team leest de prijs met `crew_agreement_price` voor de rol en de dag. Elke overgang loopt via een van deze functies, nooit via een losse update.
+Functies: `invite-crew-supplier` als edge function (de mail en het token), en in de database `accept_supplier_connection`, `end_supplier_connection`, `propose_crew_agreement`, `respond_to_crew_agreement` en `end_crew_agreement`. Inhuur leest de prijs met `crew_agreement_price` voor de rol en de dag. Elke overgang loopt via een van deze functies, nooit via een losse update.
 
 ## 7. Wie wat mag
 
@@ -109,4 +109,4 @@ Het bedrijf ziet van de leverancier de kaart en de afspraak die het zelf met hem
 
 ## Klaar wanneer
 
-Een planner legt met een crew-leverancier in een paar minuten vast wat ze per rol voor een jaar afspraken, de leverancier bevestigt, en bij de volgende crewaanvraag in Team staat de prijs per rol erbij.
+Een planner legt met een crew-leverancier in een paar minuten vast wat ze per rol voor een jaar afspraken, de leverancier bevestigt, en bij de volgende crewaanvraag in Inhuur staat de prijs per rol erbij.

@@ -54,12 +54,12 @@ Collega's toegang geven en bepalen wat ze mogen. Met rollen zijn hier de rechten
 
 ## 10. Met Planning (P.2, 24-12)
 
-- **De rol medewerker wordt inplanbaar.** Wie die rol heeft, staat in Eigen mensen in Team (J2) en in Eigen personeel (J6). De planner zet hem direct op een shift, zonder uitnodiging en zonder dossier (PL-5). Alleen de rol medewerker: een planner of projectleider die ook meewerkt, staat er niet (J6 open punt 1).
+- **De rol medewerker wordt inplanbaar.** Wie die rol heeft, staat in Eigen mensen in Inhuur (J2) en in Eigen personeel (J6). De planner zet hem direct op een shift, zonder uitnodiging en zonder dossier (PL-5). Alleen de rol medewerker: een planner of projectleider die ook meewerkt, staat er niet (J6 open punt 1).
 - **Een medewerker uitnodigen** gaat hier, zoals elke collega, met de rol medewerker. De knop Medewerker uitnodigen in Eigen personeel (J6) leidt hierheen met die rol gekozen. Het venster zegt dat een medewerker iemand is die bij het bedrijf in dienst is, en dat een zzp'er via het netwerk komt (E10), met een klus en een dossier. Kordis vraagt niet na wie in dienst is.
-- **Inplanbaar na het accepteren.** Een open uitnodiging staat in J6 onder Uitgenodigd, en nog niet in Team.
+- **Inplanbaar na het accepteren.** Een open uitnodiging staat in J6 onder Uitgenodigd, en nog niet in Inhuur.
 - **De rollen op het werk en het interne uurtarief** staan niet hier maar in Eigen personeel (J6). Hier staan alleen de rechten. Bij het uitnodigen van een medewerker kun je zijn rollen op het werk wel al meegeven; ze gelden na het accepteren en zijn in J6 te wijzigen.
 - **Wat een rol mag** krijgt de rijen van Planning uit E00 erbij. Voor een medewerker: zijn eigen shifts in de agenda, zich afmelden, de chat van de projecten waar hij op staat (J4) en Berichten (J8).
-- **Toegang intrekken** van een medewerker met komende shifts. Het venster zegt op hoeveel shifts hij staat. Na het intrekken komen die plekken open in Team (J2), en krijgen eigenaar en planner een melding.
+- **Toegang intrekken** van een medewerker met komende shifts. Het venster zegt op hoeveel shifts hij staat. Na het intrekken komen die plekken open in Inhuur (J2), en krijgen eigenaar en planner een melding.
 - **De rol wijzigen** van medewerker naar een andere rol. Zijn komende shifts blijven staan, maar voor nieuwe shifts is hij niet meer te kiezen. Het venster zegt dat.
 - **De rol crew.** Een crewlid uitnodigen gaat niet hier, maar via Mijn crew (J13), door eigenaar of planner. In de lijst staan crewleden wel, met het woord Crewlid: de eigenaar trekt hier hun toegang in of geeft ze een andere rol, zoals medewerker (J13).
 - **Ook voor een zzp'er die zelf inhuurt** (5). Hij kan, net als een bedrijf, medewerkers en crewleden in dienst hebben (J6, J13).

@@ -31,7 +31,7 @@ Van Aanvragen (J11). Van een melding: een nieuwe aanvraag, een gewijzigde shift,
 
 3. **De afspraak.** Gold er bij het versturen een vaste afspraak (J10), dan per rol de afgesproken prijs, met de toeslagen. Zo niet: een regel dat er geen vaste afspraak was, met de link naar J10.
 4. **Het bericht van de planner**, als hij er een meestuurde.
-5. **Wat er gevraagd is, per dag.** Per shift de naam, het begin en het eind, en per rol de plekken. Bij elke rol de vereiste certificaten van het bedrijf, en welke rol van jou erbij hoort. Per plek staan de standen van Team (J2 3), met wat alleen de leverancier ziet: of iemand in dienst is of zzp'er, de stand van de klus van een zzp'er, en Niet te leveren:
+5. **Wat er gevraagd is, per dag.** Per shift de naam, het begin en het eind, en per rol de plekken. Bij elke rol de vereiste certificaten van het bedrijf, en welke rol van jou erbij hoort. Per plek staan de standen van Inhuur (J2 3), met wat alleen de leverancier ziet: of iemand in dienst is of zzp'er, de stand van de klus van een zzp'er, en Niet te leveren:
 
 | Plek | Wat er staat |
 |---|---|
@@ -64,18 +64,18 @@ Heeft de rol vergelijkt met de rol van de leverancier die bij de rol van het bed
 
 | Kiezen | Wat er gebeurt |
 |---|---|
-| Iemand in dienst | staat direct op de plekken: geen uitnodiging, geen dossier, zoals eigen mensen in Team (PL-5). Hij krijgt een melding en ziet de shifts in zijn agenda (G1), met het project en het bedrijf. Het bedrijf ziet zijn naam |
+| Iemand in dienst | staat direct op de plekken: geen uitnodiging, geen dossier, zoals eigen mensen in Inhuur (PL-5). Hij krijgt een melding en ziet de shifts in zijn agenda (G1), met het project en het bedrijf. Het bedrijf ziet zijn naam |
 | Een zzp'er | Persoon inhuren (E6) opent als paneel, in de stand van een keten (ARCHITECTUUR 3.77): de gekozen shifts, de rol van de leverancier met de vereiste certificaten van het bedrijf erbij, en zijn vaste afspraak met de leverancier als die er is. De vraag over leiding en toezicht (DOSSIER 7.3) staat er, zoals bij `create-sub-booking` nu. Versturen: `create-sub-booking`, onder de aanvraag. Hij krijgt de link naar D2 en accepteert per shift. Het bedrijf ziet zijn naam voor de shifts die hij accepteerde |
 
 **De andere handelingen:**
 
 | Handeling | Wat er gebeurt |
 |---|---|
-| Niet te leveren | voor een of meer plekken, of De rest kan ik niet leveren. Een bericht mag. De plekken komen open in Team bij het bedrijf, met een melding |
+| Niet te leveren | voor een of meer plekken, of De rest kan ik niet leveren. Een bericht mag. De plekken komen open in Inhuur bij het bedrijf, met een melding |
 | Aanvraag afwijzen | alleen zolang er niemand op staat, na een bevestiging. Een bericht mag. Alle plekken komen open bij het bedrijf |
-| Een crewlid vervangen | kies een ander voor zijn plekken. Iemand in dienst gaat eraf met een melding. Bij een zzp'er verliest zijn klus die shift; is het zijn laatste, dan is het annuleren van de klus, zoals in Team. Het bedrijf ziet de nieuwe naam, met een melding |
-| Bekijk wijziging | de oude en de nieuwe tijden naast elkaar, en per crewlid op die shift of hij kan op de nieuwe tijden: kan, bezet of onbekend. Akkoord: iemand in dienst krijgt een melding en de nieuwe tijden; een zzp'er krijgt de wijziging als voorstel, zoals in J1. Tot hij ja zegt staat de plek hier op Wacht op akkoord over tijden. In Team staat de plek op Wijziging bij de leverancier tot jij antwoordt, en daarna weer op Crew van een leverancier (J2 3): zo ziet het bedrijf niet of het crewlid in dienst is of zzp'er. Kan iemand niet, dan kies je een ander of zet je de plek op Niet te leveren |
-| Vervanger kiezen | bij een afmelding. De plek staat open en het paneel Wie opent met de drie filters aan. De leverancier kiest. Het bedrijf krijgt een melding, ziet in Team Afgemeld onder Crew van een leverancier, en daarna de nieuwe naam |
+| Een crewlid vervangen | kies een ander voor zijn plekken. Iemand in dienst gaat eraf met een melding. Bij een zzp'er verliest zijn klus die shift; is het zijn laatste, dan is het annuleren van de klus, zoals in Inhuur. Het bedrijf ziet de nieuwe naam, met een melding |
+| Bekijk wijziging | de oude en de nieuwe tijden naast elkaar, en per crewlid op die shift of hij kan op de nieuwe tijden: kan, bezet of onbekend. Akkoord: iemand in dienst krijgt een melding en de nieuwe tijden; een zzp'er krijgt de wijziging als voorstel, zoals in J1. Tot hij ja zegt staat de plek hier op Wacht op akkoord over tijden. In Inhuur staat de plek op Wijziging bij de leverancier tot jij antwoordt, en daarna weer op Crew van een leverancier (J2 3): zo ziet het bedrijf niet of het crewlid in dienst is of zzp'er. Kan iemand niet, dan kies je een ander of zet je de plek op Niet te leveren |
+| Vervanger kiezen | bij een afmelding. De plek staat open en het paneel Wie opent met de drie filters aan. De leverancier kiest. Het bedrijf krijgt een melding, ziet in Inhuur Afgemeld onder Crew van een leverancier, en daarna de nieuwe naam |
 | Bekijk plek | het bedrijf trok een plek in waar een zzp'er op staat. Kordis annuleert zijn klus niet vanzelf: de leverancier is zijn opdrachtgever. Hij haalt de shift van de klus af, of annuleert de klus als het de laatste was |
 | Bericht sturen | opent het gesprek met het bedrijf in Berichten (J8): aan beide kanten lezen eigenaar en planners mee |
 | Naar de chat | de chat van het project (J4), zodra je namen gaf. Je leest hem in Berichten |

@@ -218,7 +218,7 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 
 ## 3. Rollen
 
-### De tab Rollen (E4.6)
+### Rollen, in Opzet (E4.6)
 
 | Sleutel | Tekst |
 |---|---|

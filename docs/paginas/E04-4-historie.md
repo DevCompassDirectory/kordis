@@ -1,5 +1,7 @@
 # E4.4 Projectdetail, tab Historie
 
+Sinds 25-12 (ARCHITECTUUR 3.101) een tab naast de drie stappen van het project, met Chat (E4 3).
+
 | | |
 |---|---|
 | Route | `/projecten/:id/historie` |

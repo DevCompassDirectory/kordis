@@ -13,7 +13,7 @@ De regels uit de eerdere delen gelden. Daarbij voor dit deel:
 
 ---
 
-## 1. De tab Documenten (E4.2)
+## 1. Documenten, in Dossiers (E4.2)
 
 | Sleutel | Tekst |
 |---|---|
@@ -45,7 +45,7 @@ De regels uit de eerdere delen gelden. Daarbij voor dit deel:
 
 ---
 
-## 2. De tab Buitenland (E4.3)
+## 2. Buitenland, in Dossiers (E4.3)
 
 ### Standen van een item (`status.foreign`)
 
@@ -57,7 +57,7 @@ De regels uit de eerdere delen gelden. Daarbij voor dit deel:
 | `status.foreign.overdue` | Termijn verstreken op {date} |
 | `status.foreign.self_check` | Zelf nagaan |
 
-### De tab
+### Het onderdeel
 
 | Sleutel | Tekst |
 |---|---|
@@ -115,7 +115,7 @@ De regels zelf, met hun bron, staan in de database en komen uit DOSSIER hoofdstu
 
 ---
 
-## 3. De tab Historie (E4.4)
+## 3. De tab Historie (E4.4), naast de stappen
 
 | Sleutel | Tekst |
 |---|---|
@@ -166,7 +166,7 @@ De regels zelf, met hun bron, staan in de database en komen uit DOSSIER hoofdstu
 
 ---
 
-## 4. De tab Keten (E4.5)
+## 4. Keten, in Dossiers (E4.5)
 
 | Sleutel | Tekst |
 |---|---|

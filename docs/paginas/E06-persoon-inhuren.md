@@ -4,7 +4,7 @@
 |---|---|
 | Route | `/projecten/:id/inhuren` |
 | Voor wie | eigenaar, planner en de projectleider van dit project. Ook een hoofdopdrachtnemer die mensen meeneemt |
-| Fase | M2. Nieuw. Planning opent deze pagina vanuit Team met de shifts in stap P.2 |
+| Fase | M2. Nieuw. Planning opent deze pagina vanuit Inhuur met de shifts in stap P.2 |
 | Flows | KE-3, KE-3b, KE-4, KE-5, KE-15, KE-24 |
 
 Rechten en patronen staan in `paginas/E00-bedrijf-rechten-en-patronen.md`.
@@ -15,7 +15,7 @@ Een persoon op een project zetten: wie, in welke rol, wanneer en onder welke afs
 
 ## 2. Hoe je hier komt en waar je heen gaat
 
-Van het project (E4, E4.1, E4.6), vanuit het netwerk (E12), of om verder te gaan met een concept. Na het versturen terug naar de tab Mensen.
+Van Inhuur (J2): als paneel met de gekozen shifts, of zonder shifts als pagina. Vanuit het netwerk (E12), of om verder te gaan met een concept. Na het versturen terug naar Inhuur (ARCHITECTUUR 3.101).
 
 Wie vanuit het netwerk komt en geen project kiest, vult de periode en de plaats in. Kordis maakt dan vanzelf een project met een standaardnaam (DATABASE 5.1). Voor de planner is het een handeling.
 
@@ -91,10 +91,10 @@ Een pagina met vier blokken onder elkaar en een samenvatting die meeloopt. Geen 
 
 ## 10. Met Planning (P.2, 24-12)
 
-- **Vanuit Team** (J2) opent deze pagina als paneel naast de planning, met de gekozen shifts en de rol al ingevuld. Op een telefoon is het een eigen pagina. Het adres blijft `/projecten/:id/inhuren`.
+- **Vanuit Inhuur** (J2) opent deze pagina als paneel naast de planning, met de gekozen shifts en de rol al ingevuld. Op een telefoon is het een eigen pagina. Het adres blijft `/projecten/:id/inhuren`.
 - **Blok 2, De rol**, toont in plaats van de dagen de shifts: per dag de shift met begin en eind. De planner kan er shifts bij zetten of af halen. Heeft iemand meer rollen, dan kiest hij per shift welke (PL-1).
-- **Per persoon** staat bij de shifts of hij kan: kan, bezet of onbekend, en een botsing met een ander project. Waarom hij bezet is, staat er niet. Is dat andere project van het eigen bedrijf, dan staat het erbij, zoals in Team (J2 8).
-- **Na het versturen** terug naar Team, met de plekken op Uitgenodigd.
+- **Per persoon** staat bij de shifts of hij kan: kan, bezet of onbekend, en een botsing met een ander project. Waarom hij bezet is, staat er niet. Is dat andere project van het eigen bedrijf, dan staat het erbij, zoals in Inhuur (J2 8).
+- **Na het versturen** terug naar Inhuur, met de plekken op Uitgenodigd.
 - **De afspraken** blijven per klus. Een shift heeft geen eigen prijs.
 - **Zonder shifts**, vanuit het menu van het project of het netwerk, werkt de pagina zoals nu, met de dagen.
 - **Vanuit een crewaanvraag** (J12) opent deze pagina als paneel voor de leverancier, als hij een zzp'er kiest. In de stand van een keten (ARCHITECTUUR 3.77): de gekozen shifts, de rol van de leverancier met de vereiste certificaten van het bedrijf, en zijn vaste afspraak met de zzp'er als die er is. Versturen gaat via `create-sub-booking`, onder de aanvraag. Op een telefoon is het een eigen pagina op `/aanvragen/:id/inhuren`. Daarna terug naar de aanvraag.

@@ -234,7 +234,7 @@ De regels die hier gelden:
 - **`danger` krijgt bij hover `--danger-bg`**, nooit de kleur van een uitkomst.
 - **`AmountInput` werkt in centen** en toont € 47,50. Het veld is leeg tot iemand typt. Er bestaat geen prop voor een voorbeeldbedrag (4.5).
 - **`List` is een raster met vaste kolommen**, geen flexbox. Elke rij is een `subgrid` van de lijst, zodat de kolommen in elke rij gelijk staan. Onder 560 pixels, het eerste breekpunt uit ARCHITECTUUR 3.3, wordt een rij een gestapelde regel.
-- **`ListGroup`** is nieuw: een kop met een telling boven een deel van een lijst. De tab Mensen groepeert per rol, het blog per maand, de uitvraag per maand.
+- **`ListGroup`** is nieuw: een kop met een telling boven een deel van een lijst. Dossiers (E4.1) groepeert per rol, Inhuur per soort (eigen medewerkers, ingehuurd, crew), het blog per maand, de uitvraag per maand.
 - **`Disclosure`** is nieuw: iets wat in- en uitklapt. De uitleg bij de uitkomst, Afgewezen en geannuleerd, de acht ingeklapte vragen bij het afronden.
 - **Een modal onderbreekt alleen voor iets wat niet terug te draaien is.**
 - **De maximale grootte van een bestand is tien megabyte.**
@@ -375,7 +375,7 @@ interface PersonStepRowProps {
 | `complete` | Compleet | Dossier |
 | `declined`, `cancelled` | Afgewezen, Geannuleerd | geen |
 
-- **De stand wordt op een plek afgeleid.** Het Startpunt (E1), de tab Mensen (E4.1), Mijn klussen (F3) en het voorbeeld op Home gebruiken dezelfde functie. Voor de zzp'er draait `viewer: 'worker'` de woorden om: wat voor de planner Wacht op Mark is, is voor Mark zijn eigen handeling.
+- **De stand wordt op een plek afgeleid.** Het Startpunt (E1), Inhuur (J2) en Dossiers (E4.1), Mijn klussen (F3) en het voorbeeld op Home gebruiken dezelfde functie. Voor de zzp'er draait `viewer: 'worker'` de woorden om: wat voor de planner Wacht op Mark is, is voor Mark zijn eigen handeling.
 - **Er staat nooit een uitkomst in deze regel.** Hier staat of het compleet is.
 - **Bij ontbrekende certificaten staat een teken met het aantal.** Welke het zijn, toont de pagina alleen als de persoon de klus heeft geaccepteerd of zijn paspoort deelt.
 - **Een projectleider ziet `waiting_planner`** waar een planner `you_lock` ziet.
@@ -876,7 +876,7 @@ interface DayGridProps<Row> {
 }
 ```
 
-- **`WaitingList` staat er alleen als er iets wacht,** met een knop per regel. Hij staat op J2, J5, J11, J12 en F4.
+- **`WaitingList` staat er alleen als er iets wacht,** met een knop per regel. Hij staat op J2, E4.1, J5, J11, J12 en F4.
 - **`WeekNav`** heeft Vorige, Volgende en Deze week, en een datum kiezen. Hij staat op J5, J15 en G1.
 - **`DayGrid` rangschikt niet.** De rijen staan op naam of op project, nooit op wie het meest of het minst staat. Hij staat op J2 (per persoon), J5 en J15.
 - **Gebouwd in P.9.** `WaitingList` krijgt ook de kop (`title`), omdat een bouwsteen geen eigen tekst heeft. `DayGrid` krijgt `rowKey`, en `corner` en `label` voor de kop van de eerste kolom en de naam van de tabel. `ShiftAvailability` heeft per shift een `label`. `Modal` heeft `wide` voor een venster met een eigen formulier, zoals Persoon inhuren boven Inhuur (ARCHITECTUUR 3.100).
@@ -936,6 +936,19 @@ interface PageShellProps {
 }
 
 interface PageTabsProps { tabs: Array<{ key: string; label: string; count?: number; href: string }>; }
+
+interface StepTabsProps {          // de drie stappen van het project (E4, P.9a)
+  steps: Array<{
+    key: string;
+    number: number;
+    label: string;                 // Opzet, Inhuur, Dossiers
+    question: string;              // Wat heb je nodig?
+    state: string;                 // de stand in woorden: 30 van de 42 plekken bezet
+    waiting?: number;              // wat op jou wacht; geen getal als het 0 is
+    href: string;
+  }>;
+  current: string;
+}
 ```
 
 - **`primaryAction` is verplicht en mag leeg zijn.**
@@ -943,7 +956,9 @@ interface PageTabsProps { tabs: Array<{ key: string; label: string; count?: numb
 - **`disabledReason`** staat als tekst bij de knop, niet in een tooltip.
 - **De schil bezit de `h1`**, en de titel in de tab van de browser.
 - **`notice`** is nieuw. Veel pagina's hebben een regel bovenaan die zegt in welke toestand het geheel is.
-- **Een tab is een route**, geen parameter. Het project heeft zes tabs met elk een eigen adres. `PageTabs` krijgt daarom adressen.
+- **Een tab is een route**, geen parameter. Het project heeft drie stappen en de tabs Chat en Historie, elk met een eigen adres (E4 6). `PageTabs` krijgt daarom adressen; de stappen gebruiken `StepTabs` (hieronder).
+
+- **`StepTabs` is nieuw (P.9a, ARCHITECTUUR 3.101),** in `core/ui`. Drie grote tegels naast elkaar, op een telefoon onder elkaar zo klein dat ze samen een regel zijn: het nummer en de naam, met het getal. Elke tegel is een link met `aria-current` op de gekozen stap. De stand en het getal zijn tekst die de pagina meegeeft; de tegel kleurt niet groen of oranje, en een stap is nooit op slot. `PageTabs` staat er rustig naast voor Chat en Historie, en later de tabs van een module.
 
 De balk onderaan op een telefoon (`StickyActionBar`) plaatst een pagina nooit zelf.
 
@@ -1041,7 +1056,7 @@ export function buildNavigation(party: ActiveParty): NavItem[];
 | Berichten (J8) | iedereen | Voor iedereen, voor Te ondertekenen. De teller `messages` zegt hoeveel gesprekken iets ongelezen hebben |
 | Crew leveren: Aanvragen (J11) en Mijn crew (J13) | wie Crew leveren aanzette (H4), eigenaar en planner | een eigen groep onder Werk |
 | Eigen personeel (J6) en Afspraken met crew-leveranciers (J10) | eigenaar en planner | tabs van Netwerk, geen eigen plek |
-| Dagen, Team en Chat (J1, J2, J4) | wie het project ziet | tabs van het project, geen eigen plek |
+| Dagen, Inhuur en Chat (J1, J2, J4) | wie het project ziet | tabs van het project, geen eigen plek |
 | Beoordelingen (J9) | eigenaar, planner, de projectleider bij zijn eigen projecten, en de zzp'er | geen eigen plek: via de melding, de persoon in het netwerk (E12), het paspoort (F1) en de opdrachtgever (F9) |
 
 Een medewerker van een bedrijf heeft Agenda, Paspoort en Berichten, met Te ondertekenen en Meldingen. Uitvragen blijft een plek in het menu, als lijst die naar de projecten leidt (E13).
@@ -1299,7 +1314,8 @@ trackCta(placement: string): void;
 | De kop van het dossier en de knoppen per stand | E8 | `OutcomeSummary`, `StatusChip`, `CommitDialog` |
 | De uitwegen bij Twijfel en de clausules bij Aandachtspunten | E8 | `ChoiceGroup`, `Textarea`, `Attribution` |
 | De negen gezichtspunten met hun antwoorden | E8 | `AnswerOrigin`, `SourceNote` |
-| De kop van het project met de telling | E4 | `Card`, `PageTabs` |
+| De kop van het project met de feiten, de drie stappen en de tabs ernaast | E4 | `StepTabs`, `PageTabs`, `Dropdown` |
+| Wat op je wacht en de dossiers per rol | E4.1 | `WaitingList`, `ListGroup`, `StatusChip` |
 | De regels van een uitvraag met ja, deels en nee | D4, F8 | `ChoiceGroup`, `TermsSummary`, `StatusChip` |
 | Antwoorden bekijken en toewijzen | E15 | `PartyLine`, `StatusChip`, `DeadlineRow` |
 | De kalender waarin de zzp'er blokkeert | F5 | `DateInput`, `NumberInput` |
@@ -1311,7 +1327,7 @@ trackCta(placement: string): void;
 | De dagen met hun shifts, kopiëren en een shift voor elke dag | J1 | `ShiftLine`, `RolePicker`, `NumberInput` |
 | De planning per dag en per persoon, het paneel Wie, overzicht en bevestigen | J2 | `DayGrid`, `ShiftAvailability`, `WaitingList`, `StatusChip` |
 | Het paneel Inplannen in shiftstand | E6, geopend vanuit J2 en E12 | `TermsForm`, `HireGate`, `ShiftLine` |
-| De lijst van wie meeleest, gegroepeerd als in Team | J4 | `ReaderCount`, `PartyLine` |
+| De lijst van wie meeleest, gegroepeerd als in Inhuur | J4 | `ReaderCount`, `PartyLine` |
 | Het bord per project en de keuze bij een botsing tussen twee eigen plekken | J5 | `DayGrid`, `WeekNav`, `ClashMark` |
 | Het paneel van een medewerker met het interne uurtarief, alleen voor de eigenaar | J6 | `AmountInput`, `RolePicker` |
 | De lijst van gesprekken en een nieuw gesprek | J8 | `List`, `PartyLine` |
@@ -1345,7 +1361,7 @@ De blokken van de klus, de uitvraag en het tekenen staan op twee pagina's: de li
 | Een gemiddelde, een totaal of een filter bij een terugblik | een terugblik is een gesprek achteraf, geen score (J9) |
 | Een reden bij afmelden | Kordis legt geen gegeven over gezondheid vast (ARCHITECTUUR 3.90) |
 | Een eigen notitie die de persoon zelf ziet | een notitie is van het bedrijf, alleen voor eigenaar en planner (E12) |
-| Een knop op het planbord die iets verandert | het planbord kijkt, Team plant (J5) |
+| Een knop op het planbord die iets verandert | het planbord kijkt, Inhuur plant (J5) |
 | Een melding in groen | groen bestaat op een plek |
 | Een los draaiend teken | alleen in een knop |
 | Een banner of pop-up om iets te verkopen | de site en Modules en abonnement doen dat |

@@ -15,7 +15,7 @@ Het dossier van een persoon op een klus: de uitkomst met de onderbouwing, alles 
 
 ## 2. Hoe je hier komt en waar je heen gaat
 
-Na het afronden (E9), van de tab Mensen, van het overzicht (E7), en voor de zzp'er vanaf zijn klus (F4).
+Na het afronden (E9), van Dossiers van het project (E4.1), van het overzicht (E7), en voor de zzp'er vanaf zijn klus (F4).
 
 ## 3. Wat erop staat
 

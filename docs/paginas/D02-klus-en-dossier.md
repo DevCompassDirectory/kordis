@@ -79,7 +79,7 @@ Alleen wie het token heeft, en na het accepteren de zzp'er zelf. Hij ziet zijn e
 
 ## 10. Met Planning (P.2, 24-12)
 
-Planning hoort bij de kern (MASTERPLAN besluit 33). Een uitnodiging uit Team (J2) gaat over shifts: per dag een begin en een eind, met de rol. Een klus zonder shifts, uit Persoon inhuren zonder planning (E6), werkt zoals hierboven.
+Planning hoort bij de kern (MASTERPLAN besluit 33). Een uitnodiging uit Inhuur (J2) gaat over shifts: per dag een begin en een eind, met de rol. Een klus zonder shifts, uit Persoon inhuren zonder planning (E6), werkt zoals hierboven.
 
 **Wat erop staat**
 
@@ -93,8 +93,8 @@ Planning hoort bij de kern (MASTERPLAN besluit 33). Een uitnodiging uit Team (J2
 
 | Handeling | Wat er gebeurt |
 |---|---|
-| Accepteren | de shifts die zijn aangevinkt. Alles aangevinkt is de hele klus. Bij een deel zegt de knop hoeveel: Accepteer 3 van de 5 shifts. Zonder account eerst naam en wachtwoord. Daarna `respond-to-booking` met de gekozen shifts. De shifts die hij niet nam, komen open in Team, met de aantekening dat hij die niet kon (J2). Niets aangevinkt is geen accepteren: de knop wijst dan naar Afwijzen |
-| Andere dagen of tijden voorstellen | PL-4. Vraagt een account, zoals elk voorstel (D00 6). Per shift: zoals gevraagd, andere tijden, of kan ik niet. En zo nodig een dag erbij met tijden. Met een toelichting. Het voorstel komt in Team bij Bekijk voorstel. Het bedrijf gaat akkoord, wijst af of stelt iets anders voor. Akkoord: de klus is geaccepteerd met de shifts uit het voorstel. Afgewezen: de uitnodiging staat weer zoals hij was |
+| Accepteren | de shifts die zijn aangevinkt. Alles aangevinkt is de hele klus. Bij een deel zegt de knop hoeveel: Accepteer 3 van de 5 shifts. Zonder account eerst naam en wachtwoord. Daarna `respond-to-booking` met de gekozen shifts. De shifts die hij niet nam, komen open in Inhuur, met de aantekening dat hij die niet kon (J2). Niets aangevinkt is geen accepteren: de knop wijst dan naar Afwijzen |
+| Andere dagen of tijden voorstellen | PL-4. Vraagt een account, zoals elk voorstel (D00 6). Per shift: zoals gevraagd, andere tijden, of kan ik niet. En zo nodig een dag erbij met tijden. Met een toelichting. Het voorstel komt in Inhuur bij Bekijk voorstel. Het bedrijf gaat akkoord, wijst af of stelt iets anders voor. Akkoord: de klus is geaccepteerd met de shifts uit het voorstel. Afgewezen: de uitnodiging staat weer zoals hij was |
 | Andere afspraken voorstellen | blijft KE-24: over de prijs en de voorwaarden, zoals hierboven. De shifts horen er niet bij |
 | Afwijzen | de hele klus, zoals nu. Al zijn plekken komen open |
 
@@ -104,7 +104,7 @@ Er loopt hooguit een voorstel tegelijk bij een klus, over tijden of over afsprak
 
 - **Er loopt een voorstel over dagen en tijden.** Wat hij voorstelde naast wat er gevraagd was, en dat het bij het bedrijf ligt. Of wat het bedrijf terug voorstelde, met Akkoord en Afwijzen.
 - **Een deel geaccepteerd.** Al geaccepteerd, met de shifts die hij nam.
-- **Wacht op je akkoord over tijden.** Het bedrijf wijzigde een shift nadat hij accepteerde (J1). De oude en de nieuwe tijden naast elkaar, met Akkoord, Kan ik niet en Ander voorstel. Akkoord: de nieuwe tijden gelden. Kan ik niet: die shift gaat van zijn klus en de plek komt open. Was het zijn laatste shift, dan vraagt de pagina eerst of hij de klus wil laten vallen; dat is Ik kan toch niet, met het verplichte bericht (F4). Tot hij antwoordt, gelden de oude tijden en staat zijn plek in Team als Wacht op akkoord over tijden. Antwoorden kan tot de shift begint; daarna gelden de oude tijden en beslist de planner of hij de plek houdt (J2 5).
+- **Wacht op je akkoord over tijden.** Het bedrijf wijzigde een shift nadat hij accepteerde (J1). De oude en de nieuwe tijden naast elkaar, met Akkoord, Kan ik niet en Ander voorstel. Akkoord: de nieuwe tijden gelden. Kan ik niet: die shift gaat van zijn klus en de plek komt open. Was het zijn laatste shift, dan vraagt de pagina eerst of hij de klus wil laten vallen; dat is Ik kan toch niet, met het verplichte bericht (F4). Tot hij antwoordt, gelden de oude tijden en staat zijn plek in Inhuur als Wacht op akkoord over tijden. Antwoorden kan tot de shift begint; daarna gelden de oude tijden en beslist de planner of hij de plek houdt (J2 5).
 - **De planning is bevestigd.** Bij zijn shifts staat Bevestigd (J2).
 - **Toegewezen uit een uitvraag.** Al geaccepteerd, met de shifts waarop hij is toegewezen (E15).
 - **De snelle route** werkt met alle shifts tegelijk. Vinkt hij een shift uit, of stelt hij andere tijden voor, dan gaat de klus verder via de gewone route, net als wanneer hij de intake niet bevestigt.

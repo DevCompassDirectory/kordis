@@ -55,17 +55,17 @@ Op een telefoon is elke aanvraag een gestapelde regel.
 - **Beantwoord** betekent: elke plek heeft een naam of staat op Niet te leveren (J12). Een zzp'er die nog moet accepteren, telt als Bezig.
 - **Verlopen.** De eerste shift begon voordat er een plek was ingevuld.
 - **Crew leveren staat uit** (H4). Wat er was, blijft leesbaar, met bovenaan een regel dat Crew leveren uit staat en een link naar H4. Nieuwe aanvragen komen niet binnen. Was het nooit aan, dan is de pagina er niet en gaat de bewaker naar H4.
-- **Na opzeggen.** Alles leesbaar. Nieuwe aanvragen komen niet binnen en toewijzen kan niet, zoals inplannen in Team (J2 9). De knoppen zeggen waarom en wijzen naar H4.
+- **Na opzeggen.** Alles leesbaar. Nieuwe aanvragen komen niet binnen en toewijzen kan niet, zoals inplannen in Inhuur (J2 9). De knoppen zeggen waarom en wijzen naar H4.
 - **Tijdens de pilot.** Geen verschil.
 - **Laden, mislukt** volgens de leeswijzer.
 
 ## 6. Gegevens
 
-Nieuw in stap P.4, de namen zijn een voorstel: `crew_requests` met `crew_request_slots`, dezelfde tabellen als in Team (J2). De stand komt uit de enum `crew_request_state`, die er al is (DATABASE 2) en er `cancelled` bij krijgt voor een aanvraag die het bedrijf introk. Bezig met 3 van 6 is geen stand maar een telling van de plekken. De lijst leest via `crew_requests_for_supplier`, Bekeken zet `view_crew_request`. Een nieuwe aanvraag maakt een melding, en daarmee een signaal (ARCHITECTUUR 3.87).
+Nieuw in stap P.4, de namen zijn een voorstel: `crew_requests` met `crew_request_slots`, dezelfde tabellen als in Inhuur (J2). De stand komt uit de enum `crew_request_state`, die er al is (DATABASE 2) en er `cancelled` bij krijgt voor een aanvraag die het bedrijf introk. Bezig met 3 van 6 is geen stand maar een telling van de plekken. De lijst leest via `crew_requests_for_supplier`, Bekeken zet `view_crew_request`. Een nieuwe aanvraag maakt een melding, en daarmee een signaal (ARCHITECTUUR 3.87).
 
 ## 7. Wie wat mag
 
-Eigenaar en planner van de leverancier. Een projectleider, een medewerker en een crewlid zien deze pagina niet. Het bedrijf dat de aanvraag stuurde, ziet hem in Team (J2), niet hier.
+Eigenaar en planner van de leverancier. Een projectleider, een medewerker en een crewlid zien deze pagina niet. Het bedrijf dat de aanvraag stuurde, ziet hem in Inhuur (J2), niet hier.
 
 ## 8. Wat verder belangrijk is
 

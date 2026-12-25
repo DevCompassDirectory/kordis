@@ -1038,7 +1038,7 @@ create index on booking_roles (project_role_id);
 
 **De klus aan de kant van de zzp'er** (ARCHITECTUUR 3.68). D2 leest via `get_job_by_token`, F3 via `my_jobs` en F4 via `job_detail`; de stand komt uit `job_stage`. Accepteren en afwijzen gaan via `respond_to_booking`, een ander voorstel bij een klus via `propose_job_terms` en het antwoord van het bedrijf via `respond_job_terms`. Een boeking heeft ook `decline_reason`, en `offered_terms_set_id` en `offered_agreement_id`: wat het bedrijf aanbood, zodat het na een afgewezen voorstel weer geldt. Een bericht gaat alleen via `post_booking_message`, zodat de andere kant een melding krijgt.
 
-**De tab Mensen** (ARCHITECTUUR 3.69). `booking_step_inputs` geeft de feiten van de stand, met `proposal_side` uit `booking_proposal_side`; `project_people`, `my_jobs` en `job_detail` geven ze als `step`, en `job_stage` is weg. Herinneren gaat via `remind_booking`, annuleren door beide kanten via `cancel_booking`, een bericht via `post_booking_message_as` (de oude `post_booking_message` roept die aan). Het bedrijf leest berichten met `booking_messages_for`, en `booking_copy` geeft een geannuleerde of afgewezen klus als begin van een nieuwe uitnodiging. Een boeking heeft `reminded_at` (hooguit een herinnering per dag) en `message_mailed_at` (hooguit een mail per uur over berichten). `bookings` staat in de publicatie van Realtime.
+**De tab Mensen** (ARCHITECTUUR 3.69), sinds 25-12 Dossiers en, voor de klus, Inhuur (3.101). `booking_step_inputs` geeft de feiten van de stand, met `proposal_side` uit `booking_proposal_side`; `project_people`, `my_jobs` en `job_detail` geven ze als `step`, en `job_stage` is weg. Herinneren gaat via `remind_booking`, annuleren door beide kanten via `cancel_booking`, een bericht via `post_booking_message_as` (de oude `post_booking_message` roept die aan). Het bedrijf leest berichten met `booking_messages_for`, en `booking_copy` geeft een geannuleerde of afgewezen klus als begin van een nieuwe uitnodiging. Een boeking heeft `reminded_at` (hooguit een herinnering per dag) en `message_mailed_at` (hooguit een mail per uur over berichten). `bookings` staat in de publicatie van Realtime.
 
 **Een boeking heeft een of meer rollen** (KORDIS-DOSSIER 3.6). Regels die `send-booking-invite` controleert voordat er iets verstuurd wordt:
 
@@ -4634,7 +4634,7 @@ create table shift_needs (
 
 - **Wat een shift nodig heeft** is per rol van het project een aantal. Een rol van een ander project kan niet.
 - **Een kortere periode** (E5) neemt de shifts erbuiten mee weg. Staat er iemand op zo'n shift, dan kan de kortere periode niet (`shifts_outside_period`).
-- **Na het bevestigen** staan `planning_confirmed_at` en `planning_confirmed_by` op `projects`. Wat daarna verandert, ziet Team aan `updated_at`.
+- **Na het bevestigen** staan `planning_confirmed_at` en `planning_confirmed_by` op `projects`. Wat daarna verandert, ziet Inhuur aan `updated_at`.
 
 | Functie | Wat |
 |---|---|
@@ -4969,20 +4969,20 @@ create table calendar_busy_times (
 
 `p_busy` is een lijst van `{startsAt, endsAt, allDay}`, hooguit vijfduizend. Klopt er een niet, dan wordt er niets bewaard.
 
-**Per dag.** `network_availability` (9.1) telt erbij: een afspraak van een hele dag in een agenda die meetelt, maakt die dag bezet, bij meer dagen elke dag. Een afspraak met tijden telt per dag niet mee: een uur maakt nog geen dag waarop hij niet kan. Per tijd telt hij wel, in `shift_availability` en de botsing in Team. `connection_availability` en `my_availability` lezen `network_availability` en tellen het dus ook.
+**Per dag.** `network_availability` (9.1) telt erbij: een afspraak van een hele dag in een agenda die meetelt, maakt die dag bezet, bij meer dagen elke dag. Een afspraak met tijden telt per dag niet mee: een uur maakt nog geen dag waarop hij niet kan. Per tijd telt hij wel, in `shift_availability` en de botsing in Inhuur. `connection_availability` en `my_availability` lezen `network_availability` en tellen het dus ook.
 
 ### 15.9 De uitvraag per shift (D4 10)
 
 Een regel van een uitvraag heeft een shift (`inquiry_items.shift_id`, 0068) of een periode. Twee triggers op `inquiry_responses`:
 
 - **Deels alleen bij een periode.** Bij een regel met een shift, of met dezelfde begin- en einddag, is het antwoord `yes` of `no`.
-- **Een project, een afspraak.** In een uitvraag uit Team, een met een regel per shift, hebben de regels van een project waarop hij ja of deels zegt dezelfde vaste afspraak en hetzelfde voorstel voor andere afspraken (dezelfde waarden en dezelfde opmerking erbij). Een nee telt niet mee. Elke regel mag zijn eigen set hebben, zolang de waarden gelijk zijn. De controle draait aan het einde van de transactie, als alle regels geschreven zijn. Een uitvraag van perioden zonder shifts houdt zijn afspraken per regel, zoals voor Planning.
+- **Een project, een afspraak.** In een uitvraag uit Inhuur, een met een regel per shift, hebben de regels van een project waarop hij ja of deels zegt dezelfde vaste afspraak en hetzelfde voorstel voor andere afspraken (dezelfde waarden en dezelfde opmerking erbij). Een nee telt niet mee. Elke regel mag zijn eigen set hebben, zolang de waarden gelijk zijn. De controle draait aan het einde van de transactie, als alle regels geschreven zijn. Een uitvraag van perioden zonder shifts houdt zijn afspraken per regel, zoals voor Planning.
 
 `respond_to_inquiry_as` blijft zoals hij is; komt er toch een antwoord dat niet past, dan weigert de database het.
 
 ### 15.10 Crew van een leverancier (J10 tot en met J15, migratie 0071)
 
-Een bedrijf werkt met een crew-leverancier via een eigen relatie, `supplier_connections`. Een relatie in `connections` heeft aan de werkende kant altijd een zzp'er; een leverancier is een onderneming met mensen. Per relatie is er een afspraak met per rol van het bedrijf een prijs. Vanuit Team vraagt het bedrijf per shift en rol een aantal mensen aan. De leverancier zet er iemand van zijn crew op: iemand in dienst staat er meteen op, een zzp'er krijgt een eigen klus onder de aanvraag. Het bedrijf ziet per plek alleen de naam van de kaart en of een verplicht certificaat ontbreekt. Nooit of het een medewerker of een zzp'er is, nooit een prijs tussen leverancier en zzp'er, nooit een dossier of een paspoort (J12 7, ARCHITECTUUR 3.89).
+Een bedrijf werkt met een crew-leverancier via een eigen relatie, `supplier_connections`. Een relatie in `connections` heeft aan de werkende kant altijd een zzp'er; een leverancier is een onderneming met mensen. Per relatie is er een afspraak met per rol van het bedrijf een prijs. Vanuit Inhuur vraagt het bedrijf per shift en rol een aantal mensen aan. De leverancier zet er iemand van zijn crew op: iemand in dienst staat er meteen op, een zzp'er krijgt een eigen klus onder de aanvraag. Het bedrijf ziet per plek alleen de naam van de kaart en of een verplicht certificaat ontbreekt. Nooit of het een medewerker of een zzp'er is, nooit een prijs tussen leverancier en zzp'er, nooit een dossier of een paspoort (J12 7, ARCHITECTUUR 3.89).
 
 Alles kan alleen met Planning open aan de kant van het bedrijf (`planning_open`, of voor de relatie `can_hire`) en met Crew leveren aan (H4) en een lopend abonnement aan de kant van de leverancier (`crew_supply_open`). Na het beeindigen van een relatie kan er niets nieuws meer; wat liep, blijft staan.
 
@@ -5107,7 +5107,7 @@ alter table bookings add column crew_request_id uuid references crew_requests(id
 
 | Functie | Wat |
 |---|---|
-| `request_crew` | de aanvraag vanuit Team, alleen eigenaar en planner. De leverancier krijgt `crew_request_received`. Codes `not_allowed`, `closed`, `not_active`, `supplier_closed`, `invalid` |
+| `request_crew` | de aanvraag vanuit Inhuur, alleen eigenaar en planner. De leverancier krijgt `crew_request_received`. Codes `not_allowed`, `closed`, `not_active`, `supplier_closed`, `invalid` |
 | `withdraw_crew_slot` | Plek intrekken. Iemand in dienst gaat er vanzelf af (`shift_removed`), een zzp'er houdt de shift op zijn klus tot de leverancier hem eraf haalt. De leverancier krijgt `crew_request_slot_cancelled` |
 | `withdraw_crew_request` | Aanvraag intrekken, alle plekken. De leverancier krijgt `crew_request_cancelled` |
 | `assign_crew_member` | iemand op een of meer plekken, of vervangen. Het bedrijf krijgt `crew_request_names`, daarna `crew_request_new_name`. Codes `not_crew`, `started`, `not_open`, `booking_mismatch`, `last_shift` |
@@ -5123,7 +5123,7 @@ alter table bookings add column crew_request_id uuid references crew_requests(id
 
 | Functie | Wie | Wat |
 |---|---|---|
-| `crew_agreement_price(relatie, rol, dag)` | eigenaar en planner van het bedrijf | de prijs voor een plek in Team. Een projectleider krijgt niets |
+| `crew_agreement_price(relatie, rol, dag)` | eigenaar en planner van het bedrijf | de prijs voor een plek in Inhuur. Een projectleider krijgt niets |
 | `supplier_overview(org)` | eigenaar en planner | de relaties op beide tabbladen, met het woord van de afspraak |
 | `crew_agreement_detail` | eigenaar en planner van beide kanten | de afspraak met rollen, toeslagen en het spoor van voorstellen |
 | `crew_request_names(project)` | wie het project beheert | per plek alleen naam en of een certificaat ontbreekt; geen prijs, geen soort |
@@ -5148,7 +5148,7 @@ Migratie `0072_planning_links`.
 
 - **Drie groepen voor de meldingen erbij** (H5 10, G3 10): Planning (`planning`), Berichten (`messages`) en Crew leveren (`crew`). `notification_group(kind)` geeft Planning of Berichten. Een leverancier krijgt dezelfde soorten als het bedrijf dat inhuurt, maar in zijn eigen groep. Daarom rekent `notification_group_of(n)` de groep uit de melding zelf: is hij voor de kant van de leverancier (de relatie, de afspraak, de aanvraag, of de klus van een zzp'er die de leverancier voor een aanvraag inhuurde), dan is het Crew leveren. De edge functions van P.6 vragen die groep voordat ze mailen (`mail_wanted`).
 - **Meldingsvoorkeuren** kennen de drie groepen. Crew leveren staat er alleen bij iemand van een bedrijf dat crew levert (H4).
-- **Wat G3 toont.** `notification_item` laat de soorten van voor Planning over aan de functie uit 0064 (nu `notification_item_before_planning`) en bouwt die van Planning zelf (`notification_item_planning`): de dag en de tijden van de shift, de naam van het project, wie de shift gaf, de ander, het aantal bij een afmelding, en waar de regel heen gaat (de klus, Team, de agenda, Berichten, Mijn opdrachtgevers of de aanvraag). Zo'n melding is alleen van wie hij is, en wat hij zegt mocht hij weten toen hij kwam. Daarom blijft hij te lezen zolang zijn onderwerp bestaat, ook nadat de shift verviel of de relatie afliep. Een afmelding van crew noemt bij het bedrijf geen naam.
+- **Wat G3 toont.** `notification_item` laat de soorten van voor Planning over aan de functie uit 0064 (nu `notification_item_before_planning`) en bouwt die van Planning zelf (`notification_item_planning`): de dag en de tijden van de shift, de naam van het project, wie de shift gaf, de ander, het aantal bij een afmelding, en waar de regel heen gaat (de klus, Inhuur, de agenda, Berichten, Mijn opdrachtgevers of de aanvraag). Zo'n melding is alleen van wie hij is, en wat hij zegt mocht hij weten toen hij kwam. Daarom blijft hij te lezen zolang zijn onderwerp bestaat, ook nadat de shift verviel of de relatie afliep. Een afmelding van crew noemt bij het bedrijf geen naam.
 - **Een crew-leverancier in de chat.** `crew_project_readers` geeft eigenaar en planners van een leverancier die namen gaf voor het project, zolang er een naam staat. Hij leest de chat als zijn eigen bedrijf, en vindt hem bij Berichten van dat bedrijf. Zijn crew leest niet mee (J4 6).
 - **Een account verwijderen** (H7) neemt de planning van die persoon mee: zijn agenda's met hun adressen en tijden, tot waar hij las, de notities van een bedrijf over hem, zijn uurtarief en zijn rollen, en hij deelt geen terugblik meer. Een trigger op `profiles.deleted_at` doet het bij elke nachtelijke ronde. Wat blijft, zoals bij de berichten van een klus: de berichten die hij stuurde en de terugblik van een klus.
 - **Signalen** (12.3): een wijziging in de shifts of in wie erop staat, geeft een leeg signaal `planning` op het kanaal van het bedrijf; een crewaanvraag die verandert, een signaal `crew` op het kanaal van beide bedrijven. Een keer per bedrijf per transactie.

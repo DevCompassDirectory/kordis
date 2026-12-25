@@ -70,9 +70,9 @@ Planning brengt nieuwe soorten meldingen. In P.3 heet een ziekmelding een afmeld
 | Een gewijzigde shift wacht op je akkoord, het bedrijf deed een voorstel over dagen en tijden, of vraagt je voor meer shifts bij je klus (ARCHITECTUUR 3.90) | zzp'er | de klus (D2, F4) | Planning |
 | Een shift van je klus is vervallen | zzp'er | de klus (F4) | Planning |
 | De planning is bevestigd | iedereen op het project | Agenda (G1) | Planning |
-| Een afmelding, ook van crew van een leverancier, een tegenvoorstel op tijden, een zzp'er die nee zegt op nieuwe tijden, of een gewijzigde shift die begint zonder antwoord | eigenaar, planner, de projectleider van het project | Team (J2) | Planning |
-| Antwoorden op een uitvraag | eigenaar, planner, de projectleider van het project | Team (J2) | Uitvraag |
-| Een leverancier gaf namen of een nieuwe naam, kan plekken niet leveren, of wees de aanvraag af | eigenaar, planner, de projectleider van het project | Team (J2) | Planning |
+| Een afmelding, ook van crew van een leverancier, een tegenvoorstel op tijden, een zzp'er die nee zegt op nieuwe tijden, of een gewijzigde shift die begint zonder antwoord | eigenaar, planner, de projectleider van het project | Inhuur (J2) | Planning |
+| Antwoorden op een uitvraag | eigenaar, planner, de projectleider van het project | Inhuur (J2) | Uitvraag |
+| Een leverancier gaf namen of een nieuwe naam, kan plekken niet leveren, of wees de aanvraag af | eigenaar, planner, de projectleider van het project | Inhuur (J2) | Planning |
 | De plekken van een medewerker zijn open, omdat zijn toegang is ingetrokken (H3) | eigenaar, planner | het Planbord (J5) | Planning |
 | Een leverancier accepteerde, een voorstel of tegenvoorstel voor een afspraak, een afspraak bevestigd, een afspraak loopt over een maand af | eigenaar en planner van wie inhuurt | Afspraken met crew-leveranciers (J10) | Planning |
 | Een bedrijf voegde je toe als leverancier, een voorstel of tegenvoorstel voor een afspraak, een afspraak bevestigd, een afspraak loopt over een maand af | eigenaar en planner van de leverancier | Mijn opdrachtgevers (J10) | Crew leveren |

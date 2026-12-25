@@ -1,0 +1,113 @@
+# E4.1 Projectdetail, stap Dossiers
+
+| | |
+|---|---|
+| Route | `/projecten/:id/dossiers`. `/projecten/:id/mensen` opent deze stap ook |
+| Voor wie | eigenaar, planner en de projectleider van dit project |
+| Fase | M2, als de tab Mensen (2.8). Sinds 25-12 stap 3 van het project, Dossiers (ARCHITECTUUR 3.101), gebouwd in P.9b |
+| Flows | KE-3, KE-4, KE-5, KE-6, KE-15, KE-16 |
+
+Rechten en patronen staan in `paginas/E00-bedrijf-rechten-en-patronen.md`. De indeling van het project staat in E4.
+
+## 1. Functie
+
+Stap 3 van het project: is het geregeld? Per persoon die de klus accepteerde zijn dossier, met een stand en een knop. Daaronder wat er voor iedereen geregeld moet zijn: de documenten, het buitenland en de keten.
+
+Hier wordt de belofte van Kordis waar: per persoon een status en een knop. Of iemand komt en op welke shifts, staat in Inhuur (J2).
+
+## 2. Hoe je hier komt en waar je heen gaat
+
+Van de stap Dossiers van het project (E4). Van een melding of een mail over een dossier, een handtekening, een document of het buitenland. Na Afronden per persoon (E9) komt de planner hier terug. Van hier naar Afronden (E9) en naar het dossier (E8).
+
+## 3. Wat erop staat
+
+1. **Wat op je wacht**, alleen als er iets is. Per regel een zin en de knop:
+
+| Regel | Knop |
+|---|---|
+| Rond het dossier van {name} af | Afronden, naar E9 |
+| Leg het dossier van {name} vast | Bekijk en leg vast, naar E8 |
+
+Een projectleider krijgt geen regel om vast te leggen: dat ligt bij een planner, zoals op het Startpunt (E1 5).
+
+2. **Mensen en hun dossier.** Iedereen met een geaccepteerde klus op dit project, gegroepeerd per rol. Bij een rol de naam en hoeveel mensen er staan. Per persoon:
+
+| Onderdeel | Opmerking |
+|---|---|
+| Naam en onderneming | |
+| Certificaten | een teken als een vereist certificaat ontbreekt of verloopt, met welke bij aanwijzen |
+| De stand | in woorden, zie hieronder |
+| De knop | de ene handeling die aan de beurt is |
+| Een menu | Bericht sturen, en Naar Inhuur: zijn shifts en zijn klus |
+
+Iemand met meer rollen staat een keer, onder zijn eerste rol, met de andere rollen erbij genoemd. Onder de lijst staat, als het speelt, een regel: wie nog niet antwoordde, eigen medewerkers en crew van een leverancier staan in Inhuur, met de link.
+
+De standen en hun knop:
+
+| Stand | Wanneer | Knop |
+|---|---|---|
+| Wacht op naam | geaccepteerd, maar een vereist certificaat of de intake ontbreekt | Herinner |
+| Voorstel van naam | na het accepteren stelt de zzp'er andere afspraken voor. Het voorstel staat in Inhuur, bij Wat op je wacht | Bekijk voorstel |
+| Jij: afronden | alles is er, de planner bevestigt de antwoorden | Afronden |
+| Jij: vastleggen | afgerond, de uitkomst is er | Bekijk en leg vast |
+| Wacht op planner | voor de projectleider, in plaats van Jij: vastleggen | geen |
+| Wacht op handtekening | vastgelegd, de zzp'er moet tekenen | Herinner |
+| Compleet | vastgelegd en door beide getekend | Dossier |
+
+3. **Documenten.** De documenten die iedereen op het project leest of tekent, met per document de telling en per persoon de stand (E4.2).
+4. **Buitenland**, alleen als een rol op het project een ander werkland heeft dan Nederland (E4.3).
+5. **Keten**, alleen als iemand op het project mensen meebrengt of werd aangebracht (E4.5).
+
+Elk onderdeel heeft een kop. `/projecten/:id/documenten`, `/buitenland` en `/keten` openen deze stap bij dat onderdeel (E4 6).
+
+## 4. Wat je er kunt doen
+
+| Handeling | Wat er gebeurt |
+|---|---|
+| De knop bij een persoon | naar de pagina van die stap: E9, E8, of het voorstel in Inhuur |
+| Herinner | een herinnering per mail. Hooguit een per dag |
+| Bericht sturen | een bericht bij deze klus |
+| Naar Inhuur | het paneel van deze persoon in Inhuur, met zijn shifts, zijn klus en Annuleren (J2) |
+| Meer mensen afronden | zie open punt 1 |
+
+Annuleren staat hier niet: dat gaat over of iemand komt, en staat in Inhuur. De handelingen van Documenten, Buitenland en Keten staan in hun eigen document.
+
+## 5. Standen
+
+- **Nog geen dossiers.** Een dossier begint als iemand de klus accepteert. De uitleg, met de link naar Inhuur.
+- **Na Afronden per persoon** (E9). Bovenaan staat dat de uitkomst klaarstaat, met Bekijk en leg vast, en Volgende: naam naar de volgende persoon op Jij: afronden.
+- **Projectleider.** Jij: vastleggen heet voor hem Wacht op planner, zonder knop.
+- **Geannuleerd.** Wie geannuleerd is, staat hier niet meer. Een vastgelegd dossier is dan ingetrokken en blijft te zien bij het dossier (E8), in het overzicht van dossiers (E7) en in Historie (E4.4). In Inhuur staat hij onder Afgewezen en geannuleerd.
+- **Laden en mislukt** volgens de leeswijzer. Mislukt een onderdeel, dan blijven de andere staan.
+
+## 6. Gegevens
+
+`project_people` (ARCHITECTUUR 3.69): de geaccepteerde klussen van dit project met `booking_roles`, `project_roles`, de kaart van de persoon, de stand van het dossier en van de verzoeken, en het aantal ontbrekende certificaten. De stand wordt op een plek afgeleid (`personStep`), zodat het Startpunt, deze stap en de klus van de zzp'er hetzelfde zeggen. De onderdelen lezen hun gegevens zoals in E4.2, E4.3 en E4.5.
+
+## 8. Wat verder belangrijk is
+
+- **Geen uitkomst in deze lijst.** Zelfstandig, Aandachtspunten en Twijfel staan alleen in het dossier. Hier staat of het compleet is.
+- **Welk certificaat ontbreekt, ziet de planner hier bij iedereen:** iedereen in deze lijst heeft de klus geaccepteerd.
+- **Een verstuurde klus wijzigt nooit.** Andere dagen, een andere rol of een andere prijs: annuleren en opnieuw uitnodigen, in Inhuur (J2).
+- **De lijst ververst zichzelf** als iemand accepteert of tekent terwijl de planner kijkt. Er komt alleen een signaal dat er iets is veranderd, de inhoud haalt de pagina opnieuw op.
+- **Prijzen staan niet in de lijst.** Ze staan bij de klus. Alleen de keten toont ze, met opzet (E4.5 8).
+- **Wat op je wacht telt zoals het Startpunt** (E1): dossiers om af te ronden en om vast te leggen.
+
+## 9. Open punten
+
+1. **Meer mensen tegelijk afronden.** Twaalf riggers met dezelfde rol en dezelfde antwoorden: mag de planner ze in een handeling bevestigen? Het scheelt werk, maar het is precies het doorklikken waar de jurist naar gaat kijken. Ons voorstel: niet in de kern. Wel na elk afgerond dossier meteen de knop Volgende.
+
+## 10. Wat uit Mensen naar Inhuur ging (25-12)
+
+Tot 25-12 was dit de tab Mensen, met de klus en het dossier in een lijst. Wat over de klus gaat, staat nu in Inhuur (J2):
+
+- de standen voor het accepteren: Concept, Uitgenodigd, een voorstel voor het accepteren, en Wacht op naam na een tegenvoorstel van het bedrijf;
+- Afgewezen en geannuleerd, met wie zich terugtrok;
+- Annuleren, Persoon inhuren en de open plekken per rol;
+- de shifts per persoon, eigen medewerkers en crew van een leverancier.
+
+De filters Rol en Alleen wat op mij wacht vervallen: Wat op je wacht staat bovenaan, en de lijst is per rol.
+
+## Klaar wanneer
+
+Een planner met veertien mensen op een project ziet in een blik welke dossiers op hem wachten, rondt ze een voor een af, en ziet bij de rest op wie het wacht, zonder een persoon te openen.

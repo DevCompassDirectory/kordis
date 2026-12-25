@@ -1797,3 +1797,23 @@ Bij P.9 (J2, J3 en E6 met shifts). Wat er nog niet in de documenten stond, met d
 | Beschikbaar voor het eigen project | een geaccepteerde klus maakt iemand bezet op al zijn dagen, maar niet voor de shifts van dat project zelf: daar zijn de shifts de klus. `network_availability` heeft daarvoor een vorm met vier argumenten die de klussen van een project weglaat; `shift_availability` gebruikt die (migratie 0077). Andere klussen, blokkades, vaste regels en agenda's tellen gewoon |
 | Codes | `plan_member` en de andere geven `not_member`, `open_proposal`, `role_not_in_job`, `wrong_state` en `crew_slot`; de browser krijgt ze als `conflict` met die reden |
 
+
+### 3.101 Het project in drie stappen (25-12)
+
+Bij P.9a. Pascal vond het project rommelig: je zag slecht wat je aan het doen was en waarvoor, en de klus, de planning en het dossier liepen door elkaar. Besloten op 25-12 (Akkoord, schrijf P.9a). Dit gaat boven 3.98 en 3.100 waar die over de tabs van het project gaan. De documenten staan in E4, E4.1 en J2; gebouwd wordt het in P.9b.
+
+| Onderwerp | Keuze |
+|---|---|
+| De stappen | drie grote tegels met een nummer: 1 Opzet (Wat heb je nodig?), 2 Inhuur (Wie komt er?), 3 Dossiers (Is het geregeld?). Opzet zijn de rollen en Dagen en shifts, op `/rollen`. Inhuur is J2, op `/team`. Dossiers is E4.1, op het nieuwe `/projecten/:id/dossiers`. Een stap is nooit op slot. Nieuw in `core/ui`: `StepTabs` (COMPONENTS 5.2) |
+| Naast de stappen | rustige tabs: Chat (P.14) en Historie, en later de tabs van een module (Uren, Materiaal, Verblijf, Accreditatie, Tickets, Paklijst). Een module wordt nooit een vierde stap zonder een besluit |
+| De kop | alleen feiten: periode, plaats en land, referentie, eindklant, projectleider, en het contact op locatie. Geen tellingen. Het menu Meer: Bewerken, Dupliceren, Agenda koppelen, Exporteer alle dossiers, Archiveren |
+| De tellingen | elk op een plek, in de tegel van zijn stap. Opzet: de rollen, de dagen en de shifts. Inhuur: de plekken bezet van het totaal, of zonder shifts hoeveel mensen ingehuurd, en of de planning is bevestigd. Dossiers: hoeveel compleet van het totaal |
+| Het getal op een tegel | telt alleen wat op de gebruiker wacht: de regels van Wat op je wacht van die stap, zonder Herinner, want dat wacht op een ander. Opzet heeft geen getal. Zo telt ook het Startpunt (E1, Wacht op jou). De rij op E2 telt Inhuur en Dossiers samen |
+| Waar het project opent | `/projecten/:id` gaat naar Opzet als er geen rollen zijn, of rollen zonder shifts en zonder klussen. Anders naar Inhuur als daar iets wacht, dan naar Dossiers als daar iets wacht, en anders naar Inhuur |
+| De primaire actie | per stap. Opzet: Rol toevoegen zonder rollen, Volgende: inhuur met rollen en shifts, anders geen. Inhuur: Iemand inplannen zolang er een plek open is, Planning bevestigen als alles bezet is en niet bevestigd, en zonder shifts Persoon inhuren zonder shifts. Dossiers: geen, de knoppen staan per persoon |
+| Mensen gesplitst | wat over de klus gaat, staat in Inhuur: Per persoon in drie groepen (eigen medewerkers, ingehuurd, crew per leverancier), de standen voor het accepteren, het paneel van een persoon met Herinner, Bericht sturen, Annuleren en Naar Dossiers, Afgewezen en geannuleerd ingeklapt, en in Wat op je wacht de concepten en de voorstellen over de afspraken. Wat over het dossier gaat, staat in Dossiers: wie de klus accepteerde, per rol, met de stand en de knop, en Wat op je wacht met Afronden en Vastleggen |
+| Documenten, Buitenland, Keten | onderdelen van Dossiers, met een kop. Buitenland en Keten alleen als ze spelen. De oude adressen openen Dossiers bij dat onderdeel |
+| Waar de documenten de tab Mensen noemen | is het Dossiers, of voor de klus Inhuur. Waar ze de tab Team, Project of Dagen noemen, is het Inhuur of Opzet |
+| De oude adressen | `/mensen` opent Dossiers, `/documenten`, `/buitenland` en `/keten` openen Dossiers bij hun onderdeel, `/dagen` opent Opzet bij Dagen en shifts. Ze blijven werken, omdat er mails mee zijn verstuurd (CLAUDE.md). Nieuwe mails linken in P.9b naar de nieuwe adressen; de tekst van de knoppen blijft |
+| De teksten | de nieuwe sleutels staan in MPA 1, onder Het project in drie stappen, met wat ze vervangen. De oude blijven tot P.9b, zodat `npm run texts` klopt. De naamruimten `people` (Dossiers) en `team` (Inhuur) blijven |
+| Inhuren voor een rol | gebeurt in Inhuur, op de plekken van die rol. De knop Persoon inhuren voor deze rol op een rol vervalt, en de rij van een rol zegt alleen hoeveel er nodig zijn |

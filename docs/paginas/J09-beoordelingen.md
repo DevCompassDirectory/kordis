@@ -99,7 +99,7 @@ Per klus is er een terugblik per kant. Voor het bedrijf vult een persoon hem in,
 ## 8. Wat verder belangrijk is
 
 - **De uitkomst van een dossier staat er nooit bij** (MASTERPLAN principe 10). Niet op deze pagina, niet in de lijst, niet op het paspoort. Een terugblik komt nooit in een dossier, en een dossier leest nooit een terugblik. De vraag komt na de laatste dag, los van de stand van het dossier.
-- **Over het werk, niet over de persoon.** Geen cijfer, geen sterren, geen gemiddelde, geen totaal. De onderdelen staan los, in woorden. Nergens staat een rangorde, en er is geen filter of volgorde op terugblikken, ook niet in Team (J2) of het netwerk (E10).
+- **Over het werk, niet over de persoon.** Geen cijfer, geen sterren, geen gemiddelde, geen totaal. De onderdelen staan los, in woorden. Nergens staat een rangorde, en er is geen filter of volgorde op terugblikken, ook niet in Inhuur (J2) of het netwerk (E10).
 - **Geen onderdeel over instructies volgen.** Een opdrachtgever beoordeelt het resultaat en de afspraken, niet of iemand deed wat hem gezegd werd. Dat past bij wat het dossier laat zien.
 - **Geen kleur.** Groen en oranje horen alleen bij de uitkomst van een dossier. De keuzes zijn woorden.
 - **Verborgen tot beiden gaven.** Zo schrijft niemand als reactie op de ander. Daarom is versturen ook niet terug te draaien.

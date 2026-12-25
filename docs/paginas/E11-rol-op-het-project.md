@@ -15,7 +15,7 @@ Een rol op een project vastleggen: wat het bedrijf vraagt, en hoe het werk in de
 
 ## 2. Hoe je hier komt en waar je heen gaat
 
-Van de tab Rollen (E4.6), of vanuit het inhuren (E6) als hij daar een nieuwe rol maakte. Terug naar de tab Rollen, of door naar Persoon inhuren voor deze rol.
+Van de rollen in Opzet (E4.6), of vanuit het inhuren (E6) als hij daar een nieuwe rol maakte. Terug naar Opzet, of na het inhuren terug naar Inhuur (J2).
 
 ## 3. Wat erop staat
 
