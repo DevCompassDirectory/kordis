@@ -4710,7 +4710,7 @@ select test.ok('N284 de agenda bevat zijn geaccepteerde klussen: project, plaats
          from jsonb_array_elements((select f -> 'events' from n284)) e)
   and not exists (select 1 from jsonb_array_elements((select f -> 'events' from n284)) e
                    join bookings b on b.id = (e ->> 'id')::uuid where b.state <> 'accepted')
-  and (select array_agg(k order by k) from jsonb_object_keys((select f from n284)) k) = array['events','kind']
+  and (select array_agg(k order by k) from jsonb_object_keys((select f from n284)) k) = array['events','kind','shifts']
   and (select last_used_at is not null from access_tokens where token_hash = 'cal-h1'));
 create temp table n285 as select (create_calendar_feed(test.id('Z1'), null, 'cal-h2')).code as c;
 select test.ok('N285 een nieuw adres maken zet het oude dicht: het oude geeft niets meer',
@@ -5071,6 +5071,71 @@ select test.ok('N326 afwijzen laat alles zoals het was',
 select test.ok('N327 de laatste shift van een klus leeg maken is de klus annuleren',
   clear_assignment(test.id('P'), test.id('aZ1')) ->> 'code' = 'last_shift');
 
+-- P.10: answering per shift (0079).
+select test.keep('n550', job_view((select b from bookings b where b.id = test.id('bP4')), test.id('Z1')));
+select test.ok('N550 de klus toont zijn shifts met de stand en de rol; een afgewezen shift niet',
+  exists (select 1 from jsonb_array_elements(test.got('n550') -> 'shifts') x
+           where x ->> 'shiftId' = test.id('shA')::text and x ->> 'state' = 'accepted' and x ->> 'roleName' is not null)
+  and not exists (select 1 from jsonb_array_elements(test.got('n550') -> 'shifts') x where x ->> 'shiftId' = test.id('shA31')::text)
+  and test.got('n550') -> 'shiftProposals' = '[]'::jsonb);
+select test.keep('n551s', save_shift(test.id('P'), test.id('prP4'), test.id('shA'), current_date + 30, 'Opbouw', '10:00', '18:00', jsonb_build_array(jsonb_build_object('roleId', test.id('rP4'), 'count', 2))));
+select test.keep('n551', job_view((select b from bookings b where b.id = test.id('bP4')), test.id('Z1')));
+select test.ok('N551 een gewijzigde shift: de oude tijden gelden, de nieuwe staan erbij, met het voorstel van het bedrijf',
+  exists (select 1 from jsonb_array_elements(test.got('n551') -> 'shifts') x
+           where x ->> 'shiftId' = test.id('shA')::text and x ->> 'state' = 'awaiting_times'
+             and (x ->> 'newStartsAt')::timestamptz = ((current_date + 30) + time '10:00') at time zone 'Europe/Amsterdam'
+             and (x ->> 'startsAt')::timestamptz = ((current_date + 30) + time '09:00') at time zone 'Europe/Amsterdam')
+  and test.got('n551') -> 'shiftProposals' -> 0 ->> 'side' = 'hiring_org');
+select test.ok('N552 alleen hij antwoordt, en Kan ik niet op zijn laatste shift is de klus annuleren',
+  answer_shift_change(test.id('P'), test.id('aZ1'), true) ->> 'code' = 'not_allowed'
+  and answer_shift_change(test.id('Z1'), test.id('aZ1'), false) ->> 'code' = 'last_shift');
+select test.keep('n553', answer_shift_change(test.id('Z1'), test.id('aZ1'), true));
+select test.ok('N553 Akkoord op een shift: de nieuwe tijden gelden en het voorstel is rond',
+  test.got('n553') ->> 'code' = 'ok'
+  and (select state = 'accepted' and starts_at is null from shift_assignments where id = test.id('aZ1'))
+  and not exists (select 1 from shift_proposals where booking_id = test.id('bP4') and side = 'hiring_org' and state = 'open'));
+select create_calendar_feed(test.id('Z1'), null, 'cal-h79');
+select test.keep('n561', calendar_feed('cal-h79'));
+select test.ok('N561 het agendabestand heeft een afspraak per shift, met de stand en de rol, zonder prijs',
+  exists (select 1 from jsonb_array_elements(test.got('n561') -> 'shifts') x
+           where x ->> 'id' = test.id('aZ1')::text and x ->> 'state' = 'unconfirmed' and x ->> 'role' is not null
+             and (x ->> 'startsAt')::timestamptz = ((current_date + 30) + time '10:00') at time zone 'Europe/Amsterdam')
+  and not (test.got('n561')::text ilike '%cents%'));
+select test.ok('N554 een voorstel van de zzp''er: de mail aan de planner noemt hem, zonder prijs',
+  exists (select 1 from planning_mail_rows(array(select jsonb_array_elements_text(test.got('n325') -> 'notificationIds'))::uuid[]) r
+           where r.kind = 'shift_proposal' and r.audience = 'company' and r.person_name is not null and r.project_name is not null
+             and not (coalesce(r.shifts::text, '') ilike '%cents%')));
+select test.keep('n555p', propose_shift_times(test.id('Z1'), test.id('bP4'), jsonb_build_array(jsonb_build_object('shiftId', test.id('shA'),
+    'kind', 'times', 'starts', ((current_date + 30) + time '11:00') at time zone 'Europe/Amsterdam', 'ends', ((current_date + 30) + time '19:00') at time zone 'Europe/Amsterdam'))));
+set role authenticated;
+select test.as('P');
+select test.ok('N555 de planner ziet het voorstel van de zzp''er, met wat gevraagd is ernaast',
+  (select p -> 'proposal' -> 'lines' -> 0 ->> 'kind' = 'times' and p ->> 'name' is not null
+          and (p -> 'proposal' -> 'lines' -> 0 ->> 'askedStartsAt')::timestamptz = ((current_date + 30) + time '10:00') at time zone 'Europe/Amsterdam'
+     from jsonb_array_elements(worker_proposals(test.id('prP4'))) p where p ->> 'bookingId' = test.id('bP4')::text));
+select test.as('X');
+select test.ok('N556 een ander bedrijf ziet de voorstellen niet', worker_proposals(test.id('prP4')) = '[]'::jsonb);
+reset role;
+select respond_to_shift_proposal(test.id('P'), (test.got('n555p') ->> 'proposalId')::uuid, false);
+select save_shift(test.id('P'), test.id('prP4'), test.id('shA'), current_date + 30, 'Opbouw', '09:00', '17:00', jsonb_build_array(jsonb_build_object('roleId', test.id('rP4'), 'count', 2)));
+update shifts set day = ((now() - interval '1 hour') at time zone 'Europe/Amsterdam')::date,
+       starts_at = now() - interval '1 hour', ends_at = now() + interval '7 hours' where id = test.id('shA');
+select test.keep('n557', to_jsonb(shifts_without_answer()));
+select test.ok('N557 een gewijzigde shift begon zonder antwoord: de planners horen het een keer',
+  jsonb_array_length(test.got('n557')) >= 1 and cardinality(shifts_without_answer()) = 0
+  and (select count(*) from notifications where profile_id = test.id('P') and kind = 'shift_no_answer' and detail_id = test.id('aZ1')) = 1);
+select test.ok('N558 send-reminders mailt het, met de shift en de naam',
+  exists (select 1 from planning_mail_rows(array(select jsonb_array_elements_text(test.got('n557')))::uuid[]) r
+           where r.kind = 'shift_no_answer' and r.audience = 'company' and r.shift_name = 'Opbouw' and r.person_name is not null)
+  and exists (select 1 from notifications n where n.id = any(pending_planning_mails()) and n.kind = 'shift_no_answer'));
+select test.keep('n559z', keep_assignment(test.id('Z1'), test.id('aZ1')));
+select test.keep('n559', keep_assignment(test.id('P'), test.id('aZ1')));
+select test.ok('N559 Plek houden: alleen de planner, en hij blijft op de oude tijden',
+  test.got('n559z') ->> 'code' = 'not_allowed' and test.got('n559') ->> 'code' = 'ok'
+  and (select state = 'accepted' and starts_at is not null from shift_assignments where id = test.id('aZ1')));
+update shifts set day = current_date + 30, starts_at = ((current_date + 30) + time '09:00') at time zone 'Europe/Amsterdam', ends_at = ((current_date + 30) + time '17:00') at time zone 'Europe/Amsterdam' where id = test.id('shA');
+update shift_assignments set starts_at = null, ends_at = null where id = test.id('aZ1');
+
 -- A second shift on the same day, for a clash and availability.
 select test.put('shB', (save_shift(test.id('P'), test.id('prP4'), null, current_date + 30, 'Show', '12:00', '20:00',
   jsonb_build_array(jsonb_build_object('roleId', test.id('rP4b'), 'count', 1))) ->> 'shiftId')::uuid);
@@ -5092,6 +5157,10 @@ select test.ok('N330 afmelden zonder reden: de plek komt open en de planners hor
   test.got('n330x') ->> 'code' = 'not_allowed' and test.got('n330') ->> 'code' = 'ok'
   and (select assignment_state(a) = 'signed_off' and not slot_holds(assignment_state(a)) from shift_assignments a where a.id = test.id('aZ1'))
   and (select count(*) from notifications where profile_id = test.id('P') and kind = 'shift_signed_off') = 1);
+select test.ok('N560 afgemeld: de mail aan de planner noemt hem en de shift, zonder reden',
+  exists (select 1 from planning_mail_rows(array(select jsonb_array_elements_text(test.got('n330') -> 'notificationIds'))::uuid[]) r
+           where r.kind = 'shift_signed_off' and r.audience = 'company' and r.person_name is not null
+             and jsonb_array_length(r.shifts) = 1 and r.shift_name = 'Opbouw'));
 
 select test.keep('n331l', confirm_planning(test.id('L'), test.id('prP4')));
 select test.keep('n331', confirm_planning(test.id('O'), test.id('prP4')));

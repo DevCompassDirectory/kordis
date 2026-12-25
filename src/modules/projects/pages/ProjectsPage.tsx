@@ -9,7 +9,7 @@ import "~/core/i18n/projects";
 import { useText } from "~/core/i18n/useText";
 import { PageShell } from "~/core/layout";
 import { href } from "~/core/routing/paths";
-import { Button, EmptyState, ErrorState, Field, List, Select, Skeleton, Tabs, TextInput, tabPanelProps } from "~/core/ui";
+import { Accordion, Button, EmptyState, ErrorState, Field, Select, Skeleton, Tabs, TextInput, tabPanelProps } from "~/core/ui";
 import { ProjectRow } from "~/modules/projects/components/ProjectRow";
 import { fetchProjects, filterProjects, type ProjectTab, projectMonths, projectTab } from "~/modules/projects/projects";
 
@@ -98,11 +98,11 @@ export default function ProjectsPage() {
                   <EmptyState title={text("projects.empty.title")} />
                 )
               ) : (
-                <List columns={["minmax(0,1fr)", "auto", "auto", "auto"]}>
+                <Accordion>
                   {list.map((project) => (
                     <ProjectRow key={project.id} project={project} />
                   ))}
-                </List>
+                </Accordion>
               )}
             </div>
           </div>

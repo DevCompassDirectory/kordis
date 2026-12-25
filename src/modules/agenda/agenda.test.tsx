@@ -196,6 +196,38 @@ describe("G1 Agenda (3.2)", () => {
   });
 });
 
+describe("G1 shifts in the agenda (P.10)", () => {
+  const myShift = {
+    id: "a1", kind: "booking", shiftId: "s1", shiftName: "Opbouw", day: "2027-03-09", startsAt: "2027-03-09T07:00:00Z", endsAt: "2027-03-09T16:00:00Z",
+    state: "accepted", confirmed: false, projectId: "p1", projectName: "Festival", orgName: "Stagelight BV", bookingId: "b1", roleName: "Rigger",
+  };
+
+  it("a job with shifts shows as its shifts with their time; the card signs off without a reason", async () => {
+    vi.stubEnv("VITE_SUPABASE_URL", "https://proef.supabase.co");
+    vi.stubEnv("VITE_SUPABASE_PUBLISHABLE_KEY", "sb_publishable_proef");
+    const calls: Array<{ name: string; body: unknown }> = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init: RequestInit) => {
+      calls.push({ name: url.split("/").pop()!, body: JSON.parse(String(init.body)) });
+      return new Response(JSON.stringify({ ok: true, data: { mailed: 1 } }));
+    }));
+    const fake = fakeSupabase({ user, tables: { org_members: [membership("z1", "Mark de Wit Licht", "sole_trader")] }, rpc: { admin_step: "none", agenda_items: workerAgenda, my_shifts: [myShift] } });
+    const router = createMemoryRouter([{ Component: AppLayout, children: [{ path: "/agenda", Component: AgendaPage }] }], { initialEntries: ["/agenda"] });
+    render(<RouterProvider router={router} />);
+    const u = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const item = await screen.findByRole("button", { name: /08:00 Festival/ });
+    expect(item.getAttribute("data-confirmed")).toBe("false");
+    expect(screen.queryByText("Festival, Stagelight BV")).toBeNull();
+    await u.click(item);
+    const card = await screen.findByRole("dialog");
+    expect(within(card).getByText("Rigger")).toBeTruthy();
+    await u.click(within(card).getByRole("button", { name: "Afmelden voor deze shift" }));
+    const sign = await screen.findByRole("dialog");
+    await u.click(within(sign).getByRole("button", { name: "Afmelden" }));
+    await waitFor(() => expect(calls.at(-1)).toEqual({ name: "answer-shifts", body: { action: "signOff", assignmentIds: ["a1"] } }));
+    void fake;
+  });
+});
+
 describe("the days of the agenda", () => {
   it("counts the weeks as the calendar in the Netherlands does", () => {
     expect(weekNumber("2027-01-04")).toBe(1);

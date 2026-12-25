@@ -5,7 +5,7 @@
 import { callWithSession } from "~/core/auth/session";
 import type { FunctionResult } from "~/core/data/callFunction";
 import { getSupabase } from "~/core/data/supabase";
-import { type SlotState, slotState } from "~/core/status/slot";
+import { type SlotState, slotCount, slotState } from "~/core/status/slot";
 import { type Planning, type PlanningShift, shiftCount } from "~/modules/projects/planning";
 
 /** One place to fill: one person on one shift in one role. */
@@ -73,6 +73,67 @@ export function waitingOnTimes(planning: Planning, now: Date = new Date()): Arra
     }
   }
   return out;
+}
+
+/** A changed shift that began without his answer: the old times hold, the planner keeps or clears (J2 3). */
+export function waitingNoAnswer(planning: Planning, now: Date = new Date()): Array<{ person: TeamPerson; shift: PlanningShift }> {
+  const out: Array<{ person: TeamPerson; shift: PlanningShift }> = [];
+  for (const shift of planning.shifts) {
+    if (new Date(shift.startsAt) > now) continue;
+    for (const person of teamPeople(shift)) if (person.kind === "booking" && person.state === "awaiting_times") out.push({ person, shift });
+  }
+  return out;
+}
+
+/** Someone signed off a shift still to come, and his role there has a place open (team.waiting.signedOff). */
+export function waitingSignedOff(planning: Planning, now: Date = new Date()): Array<{ person: TeamPerson; shift: PlanningShift }> {
+  const out: Array<{ person: TeamPerson; shift: PlanningShift }> = [];
+  for (const shift of planning.shifts) {
+    if (new Date(shift.startsAt) <= now) continue;
+    for (const person of teamPeople(shift)) {
+      if (person.state !== "signed_off" || person.kind === "crew") continue;
+      const need = shift.needs.find((n) => n.roleId === person.roleId);
+      if (!need) continue;
+      const open = slotCount(need.count, shift.people.filter((p) => p.roleId === need.roleId).map((p) => slotState(p)), need.inquired).open;
+      if (open > 0) out.push({ person, shift });
+    }
+  }
+  return out;
+}
+
+export interface WorkerProposalLine {
+  shiftId: string;
+  name: string;
+  day: string;
+  kind: "times" | "cannot" | "extra";
+  askedStartsAt: string;
+  askedEndsAt: string;
+  startsAt: string | null;
+  endsAt: string | null;
+}
+
+/** A proposal of a zzp'er on days and times (Bekijk voorstel), from worker_proposals (0079). */
+export interface WorkerProposal {
+  bookingId: string;
+  name: string;
+  proposal: { id: string; createdAt: string; lines: WorkerProposalLine[] };
+}
+
+export async function fetchWorkerProposals(projectId: string): Promise<WorkerProposal[]> {
+  const client = getSupabase();
+  if (!client) throw new Error("Supabase is not configured");
+  const { data, error } = await client.rpc("worker_proposals" as never, { p_project: projectId } as never);
+  if (error) throw error;
+  return Array.isArray(data) ? (data as unknown as WorkerProposal[]) : [];
+}
+
+/** Akkoord or Afwijzen on his proposal; Plek houden on a shift that began without an answer (answer-shifts). */
+export function respondToTimes(proposalId: string, accept: boolean): Promise<FunctionResult<{ mailed: number }>> {
+  return callWithSession("answer-shifts", { action: "respond", proposalId, accept });
+}
+
+export function keepAssignment(assignmentId: string): Promise<FunctionResult<{ mailed: number }>> {
+  return callWithSession("answer-shifts", { action: "keep", assignmentId });
 }
 
 /** The people of the project as rows of the grid, by name; a person once, whatever his shifts (J2 3). */

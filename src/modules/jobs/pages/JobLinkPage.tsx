@@ -19,6 +19,8 @@ import { JobActions } from "~/modules/jobs/components/JobActions";
 import { JobAbroad } from "~/modules/jobs/components/JobAbroad";
 import { JobRequired } from "~/modules/jobs/components/JobRequired";
 import { JobRoles } from "~/modules/jobs/components/JobRoles";
+import { JobShifts } from "~/modules/jobs/components/JobShifts";
+import { JobShiftTimes } from "~/modules/jobs/components/JobShiftTimes";
 import { JobTerms } from "~/modules/jobs/components/JobTerms";
 import { JobWhat } from "~/modules/jobs/components/JobWhat";
 import { type JobLink, viewJob } from "~/modules/jobs/jobs";
@@ -89,18 +91,20 @@ export default function JobLinkPage() {
   return (
     <LinkPageFrame page="D2" signedInAs={signedInAs}>
       <LinkPage state={state}>
-        {!inApp && view?.state === "open" && view.status !== "wrong_account" && <JobLink token={token} link={view} signedIn={signedInAs !== null} />}
+        {!inApp && view?.state === "open" && view.status !== "wrong_account" && <JobLink token={token} link={view} signedIn={signedInAs !== null} onReload={() => setAttempt((n) => n + 1)} />}
       </LinkPage>
     </LinkPageFrame>
   );
 }
 
-function JobLink({ token, link, signedIn }: { token: string; link: Open; signedIn: boolean }) {
+function JobLink({ token, link, signedIn, onReload }: { token: string; link: Open; signedIn: boolean; onReload: () => void }) {
   const text = useText();
   const navigate = useNavigate();
   const [declined, setDeclined] = useState(false);
   const [proposed, setProposed] = useState(false);
+  const [unchecked, setUnchecked] = useState<string[]>([]);
   const job = link.job;
+  const canAnswer = signedIn && link.status === "ok" && job.state === "sent" && !job.past;
 
   if (declined) {
     return (
@@ -150,7 +154,7 @@ function JobLink({ token, link, signedIn }: { token: string; link: Open; signedI
       </div>
     );
   } else {
-    action = <JobActions job={job} answer={{ token }} onAccepted={(id) => void navigate(href("job", { id }), { replace: true })} onDeclined={() => setDeclined(true)} onProposed={() => setProposed(true)} />;
+    action = <JobActions job={job} unchecked={unchecked} answer={{ token }} onAccepted={(id) => void navigate(href("job", { id }), { replace: true })} onDeclined={() => setDeclined(true)} onProposed={() => setProposed(true)} />;
   }
 
   return (
@@ -159,15 +163,17 @@ function JobLink({ token, link, signedIn }: { token: string; link: Open; signedI
         <h1 className="m-0 text-[26px] leading-[1.25] font-semibold tracking-[-0.01em] text-balance">
           {text("job.invite.title", { orgName: job.orgName, projectName: job.projectName })}
         </h1>
-        <p className="m-0 text-[16px] leading-[26px]">{text("job.invite.ask")}</p>
+        <p className="m-0 text-[16px] leading-[26px]">{text(job.shifts.length > 0 ? "job.invite.ask.shifts" : "job.invite.ask")}</p>
       </div>
       {job.state === "cancelled" && <InlineNotice title={text("job.cancelled.byOrg", { orgName: job.orgName, date: formatMomentDate(job.cancelledAt ?? "") })} />}
       {job.past && <InlineNotice title={text("job.past")} />}
       {proposed && <InlineNotice title={text("job.propose.sent", { orgName: job.orgName })} />}
       <JobWhat job={job} />
       <JobRoles job={job} />
+      <JobShifts job={job} picking={canAnswer ? { unchecked, setUnchecked } : undefined} onChanged={onReload} />
       <JobTerms job={job} />
       <JobRequired job={job} />
+      {canAnswer && <JobShiftTimes job={job} onChanged={onReload} />}
       {job.abroad && <JobAbroad abroad={job.abroad} orgName={job.orgName} />}
       {action && !proposed && (
         <>

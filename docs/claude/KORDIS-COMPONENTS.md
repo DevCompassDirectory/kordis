@@ -217,6 +217,8 @@ interface TabsProps          { tabs: Array<{ key: string; label: string; count?:
 // tabPanelProps(key) geeft het paneel onder Tabs de id, de rol en de koppeling met zijn tabblad (stap 0.1)
 interface DropdownProps      { trigger: ReactNode; items: Array<{ label: string; onSelect: () => void; danger?: boolean }>; align?: "start" | "end"; }
 interface DisclosureProps    { summary: ReactNode; defaultOpen?: boolean; children: ReactNode; }
+interface AccordionItemProps { title: ReactNode; meta?: ReactNode; aside?: ReactNode; defaultOpen?: boolean; children: ReactNode; }
+// Accordion is de lijst eromheen; AccordionCount is het getal met een woord rechts, neutraal (ARCHITECTUUR 3.102)
 
 interface FileDropzoneProps { accept: Array<'pdf' | 'jpg' | 'png'>; maxSizeMb?: number; onSelect: (file: File) => void; reason?: string; uploading?: boolean; }
 interface AvatarProps       { name: string; src?: string | null; size?: 'sm' | 'md' | 'lg'; }
@@ -235,6 +237,7 @@ De regels die hier gelden:
 - **`AmountInput` werkt in centen** en toont € 47,50. Het veld is leeg tot iemand typt. Er bestaat geen prop voor een voorbeeldbedrag (4.5).
 - **`List` is een raster met vaste kolommen**, geen flexbox. Elke rij is een `subgrid` van de lijst, zodat de kolommen in elke rij gelijk staan. Onder 560 pixels, het eerste breekpunt uit ARCHITECTUUR 3.3, wordt een rij een gestapelde regel.
 - **`ListGroup`** is nieuw: een kop met een telling boven een deel van een lijst. Dossiers (E4.1) groepeert per rol, Inhuur per soort (eigen medewerkers, ingehuurd, crew), het blog per maand, de uitvraag per maand.
+- **`Accordion`** is nieuw (ARCHITECTUUR 3.102): een lijst waarin elk item openklapt. Dicht is het een nette regel met de naam, een regel eronder en rechts wat aandacht vraagt; open staan de gegevens en de weg verder. Voor elke lijst van dingen met meer dan twee gegevens, zoals de projecten op E2.
 - **`Disclosure`** is nieuw: iets wat in- en uitklapt. De uitleg bij de uitkomst, Afgewezen en geannuleerd, de acht ingeklapte vragen bij het afronden.
 - **Een modal onderbreekt alleen voor iets wat niet terug te draaien is.**
 - **De maximale grootte van een bestand is tien megabyte.**
@@ -817,31 +820,34 @@ interface ShiftAvailabilityProps {
 
 `ClashMark` staat op D2, D4, E6, E12, F4, F5, J2, J5 en J12. `ShiftAvailability` op E6, E12, J2, J12 en J15.
 
-### 4.17 Antwoorden op shifts (Planning, P.5)
+### 4.17 Antwoorden op shifts (Planning, P.5, gebouwd in P.10)
 
 ```ts
 interface ShiftAnswerProps {
-  shifts: Array<{ id: string; line: ShiftLineProps; checked: boolean }>;   // alles aangevinkt bij openen
-  mode: 'accept' | 'propose';                                              // accepteren, of een ander voorstel per shift
-  openProposal: 'none' | 'times' | 'terms';                                // een voorstel tegelijk
-  onSubmit: (answer: ShiftAnswer) => void;
+  shifts: Array<{ id: string; line: ShiftLineProps; checked: boolean; note?: string | null }>;   // alles aangevinkt bij openen
+  onToggle: (shiftId: string, checked: boolean) => void;
+  onAll: () => void;                                                                            // Alles aanvinken
 }
 interface TimesChangeProps {
   before: { startsAt: string; endsAt: string }; after: { startsAt: string; endsAt: string };
-  actions: ReactNode;                                                      // Akkoord, Kan ik niet, Ander voorstel
+  beforeLabel: string; afterLabel: string;
+  actions?: ReactNode;                                                     // Akkoord, Kan ik niet
 }
 interface SignOffDialogProps {
+  open: boolean; onClose: () => void;
   shifts: Array<{ id: string; line: ShiftLineProps }>;   // alleen shifts die nog niet begonnen zijn
-  onConfirm: (shiftIds: string[]) => Promise<void>;
+  body?: string;                                         // voor een crewlid: de leverancier kiest
+  onConfirm: (ids: string[]) => Promise<boolean>;
 }
 ```
 
-- **De knop zegt hoeveel:** Accepteer 3 van de 5 shifts.
+- **De knop zegt hoeveel:** Accepteer 3 van de 5 shifts. Dat telt de pagina, niet `ShiftAnswer`: de knop staat bij Accepteren.
 - **Een voorstel tegelijk.** Ligt er een voorstel over de afspraken, dan zegt de knop voor tijden dat dat eerst beantwoord moet worden, en andersom.
 - **`TimesChange` is `TermsChanges` (4.6) voor tijden:** oud en nieuw naast elkaar, nooit alleen het nieuwe.
-- **`SignOffDialog` heeft geen veld voor een reden.** Kordis legt geen gegeven over gezondheid vast (ARCHITECTUUR 3.90). Het woord is Afmelden.
+- **`SignOffDialog` heeft geen veld voor een reden.** Kordis legt geen gegeven over gezondheid vast (ARCHITECTUUR 3.90). Het woord is Afmelden. Met een shift bevestig je meteen; met meer kies je eerst.
+- **`shiftMoment` en `shiftTimeOf`** in `ShiftLine` zetten een dag en een tijd om in een moment en terug, in de tijd van Nederland. Een eind voor het begin is de volgende dag.
 
-`ShiftAnswer` staat op D2, D4 en F4, `TimesChange` op D2, F4 en J12, `SignOffDialog` op F4 en G1.
+`ShiftAnswer` staat op D2 en F4 (D4 met P.11), `TimesChange` op D2, F4 en in Inhuur (J12 met P.12), `SignOffDialog` op F4 en G1.
 
 ### 4.18 Berichten (Planning, P.5)
 
@@ -878,6 +884,7 @@ interface DayGridProps<Row> {
 
 - **`WaitingList` staat er alleen als er iets wacht,** met een knop per regel. Hij staat op J2, E4.1, J5, J11, J12 en F4.
 - **`WeekNav`** heeft Vorige, Volgende en Deze week, en een datum kiezen. Hij staat op J5, J15 en G1.
+- **`DayGrid` staat in een kaart** met een rustige kopregel en de eerste kolom vast links (ARCHITECTUUR 3.102).
 - **`DayGrid` rangschikt niet.** De rijen staan op naam of op project, nooit op wie het meest of het minst staat. Hij staat op J2 (per persoon), J5 en J15.
 - **Gebouwd in P.9.** `WaitingList` krijgt ook de kop (`title`), omdat een bouwsteen geen eigen tekst heeft. `DayGrid` krijgt `rowKey`, en `corner` en `label` voor de kop van de eerste kolom en de naam van de tabel. `ShiftAvailability` heeft per shift een `label`. `Modal` heeft `wide` voor een venster met een eigen formulier, zoals Persoon inhuren boven Inhuur (ARCHITECTUUR 3.100).
 

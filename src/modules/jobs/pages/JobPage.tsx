@@ -4,6 +4,7 @@
 // E8 after locking (2.11). Abroad came with 2.13; his own people come with their step. Ik kan toch niet came with 2.8 (ARCHITECTUUR 3.69).
 import "~/core/i18n/jobs";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { useParams } from "react-router";
 import { formatDay, formatMomentDate } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
@@ -17,6 +18,9 @@ import { JobActions } from "~/modules/jobs/components/JobActions";
 import { JobMessages } from "~/modules/jobs/components/JobMessages";
 import { JobRequired } from "~/modules/jobs/components/JobRequired";
 import { JobRoles } from "~/modules/jobs/components/JobRoles";
+import { JobShifts } from "~/modules/jobs/components/JobShifts";
+import { JobShiftTimes } from "~/modules/jobs/components/JobShiftTimes";
+import { JobSignOff } from "~/modules/jobs/components/JobSignOff";
 import { JobTerms } from "~/modules/jobs/components/JobTerms";
 import { JobTodo } from "~/modules/jobs/components/JobTodo";
 import { JobWhat } from "~/modules/jobs/components/JobWhat";
@@ -28,6 +32,7 @@ export default function JobPage() {
   const { id } = useParams();
   const text = useText();
   const toast = useToast();
+  const [unchecked, setUnchecked] = useState<string[]>([]);
   const job = useQuery({ queryKey: ["job", id], queryFn: () => fetchJob(id!), enabled: Boolean(id) });
   const abroad = useQuery({ queryKey: ["jobAbroad", id], queryFn: () => fetchJobAbroad(id!), enabled: Boolean(id) });
   const back = { label: text("jobs.title"), href: href("jobs") };
@@ -83,6 +88,7 @@ export default function JobPage() {
         {waiting && (
           <JobActions
             job={j}
+            unchecked={unchecked}
             answer={{ bookingId: j.id }}
             onAccepted={() => {
               toast.confirm(text("job.accepted", { orgName: j.orgName }));
@@ -96,6 +102,8 @@ export default function JobPage() {
           />
         )}
         {j.state === "accepted" && !j.past && <JobTodo job={j} />}
+        <JobShifts job={j} picking={waiting ? { unchecked, setUnchecked } : undefined} onChanged={refresh} />
+        <JobShiftTimes job={j} onChanged={refresh} />
         <JobWhat job={j} />
         <JobRoles job={j} />
         <JobTerms job={j} />
@@ -106,6 +114,7 @@ export default function JobPage() {
         {j.state === "accepted" && <JobDossierBlock bookingId={j.id} orgName={j.orgName} />}
         {j.state === "accepted" && !j.past && <CrewBlock jobId={j.id} />}
         <JobMessages job={j} onSent={refresh} />
+        {j.state === "accepted" && !j.past && <JobSignOff job={j} onDone={refresh} />}
         {j.state === "accepted" && !j.past && <JobWithdraw job={j} onDone={refresh} />}
       </div>
     </PageShell>

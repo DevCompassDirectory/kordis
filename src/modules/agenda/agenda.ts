@@ -2,6 +2,7 @@
 // projects, the own blocks and what someone holds for an inquiry, so the agenda can never get out of step
 // with the jobs. Here: fetching, turning it into items, and laying the items over the days of a week.
 // Pure functions, so the page and its test share them.
+import { callWithSession } from "~/core/auth/session";
 import { getSupabase } from "~/core/data/supabase";
 import { addDays, dayOfWeek } from "~/core/i18n/format";
 import { addMonths, monthOf, monthRange } from "~/modules/agenda/calendar";
@@ -56,8 +57,42 @@ export async function fetchAgenda(orgId: string, from: string, to: string): Prom
   return data as unknown as Agenda;
 }
 
+/** One own shift (P.10), from my_shifts: an employee, a zzp'er or a crewlid. */
+export interface AgendaShift {
+  id: string;
+  kind: "employee" | "booking" | "crew";
+  shiftId: string;
+  shiftName: string;
+  day: string;
+  startsAt: string;
+  endsAt: string;
+  state: string;
+  confirmed: boolean;
+  projectId: string;
+  projectName: string;
+  orgName: string;
+  bookingId: string | null;
+  roleName: string;
+}
+
+export async function fetchMyShifts(from: string, to: string): Promise<AgendaShift[]> {
+  const client = getSupabase();
+  if (!client) throw new Error("Supabase is not configured");
+  const { data, error } = await client.rpc("my_shifts", { p_from: from, p_to: to });
+  if (error) throw error;
+  return Array.isArray(data) ? (data as unknown as AgendaShift[]) : [];
+}
+
+/** The shifts he holds: what he can sign off, as long as it has not begun. */
+export const holdsShift = (s: AgendaShift) => ["accepted", "awaiting_times", "employee", "crew", "crew_change"].includes(s.state);
+
+/** Afmelden from the agenda (G1), through answer-shifts: without a reason. */
+export function signOffShift(assignmentId: string) {
+  return callWithSession<{ mailed: number }>("answer-shifts", { action: "signOff", assignmentIds: [assignmentId] });
+}
+
 export type Show = "jobs" | "projects" | "both";
-export type ItemKind = "job" | "pending" | "held" | "blocked" | "project";
+export type ItemKind = "job" | "pending" | "held" | "blocked" | "project" | "shift";
 
 export interface AgendaItem {
   key: string;
@@ -70,6 +105,8 @@ export interface AgendaItem {
   orgName?: string;
   until?: string;
   people?: string[];
+  /** For a shift: the shift itself. */
+  shift?: AgendaShift;
 }
 
 /** Days that follow each other, as periods: 3, 4 and 6 March give 3 to 4 and 6 to 6. */
@@ -88,10 +125,15 @@ export function runs(days: string[]): Array<{ from: string; to: string }> {
  * Everything the agenda shows, in order of the first day. A sole trader who hires chooses: his jobs (with
  * what he holds and his blocks), his projects, or both (G1 5).
  */
-export function agendaItems(agenda: Agenda, show: Show = "both"): AgendaItem[] {
+export function agendaItems(agenda: Agenda, show: Show = "both", shifts: AgendaShift[] = []): AgendaItem[] {
   const items: AgendaItem[] = [];
   if (show !== "projects") {
-    for (const job of agenda.jobs)
+    // A job with shifts is its shifts, each on its day with its times (P.10).
+    const withShifts = new Set(shifts.map((s) => s.bookingId).filter(Boolean));
+    for (const s of shifts)
+      if (s.state !== "signed_off" && s.state !== "removed" && s.state !== "invited")
+        items.push({ key: `shift-${s.id}`, kind: "shift", startsOn: s.day, endsOn: s.day, id: s.bookingId ?? undefined, projectName: s.projectName, orgName: s.orgName, shift: s });
+    for (const job of agenda.jobs.filter((j) => !withShifts.has(j.id)))
       items.push({
         key: `job-${job.id}`,
         kind: job.pending ? "pending" : "job",

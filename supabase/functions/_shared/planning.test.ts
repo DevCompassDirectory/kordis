@@ -10,6 +10,7 @@ import { makeHandle as makeClear } from "../clear-assignment/handle.ts";
 import { makeHandle as makeConfirm } from "../confirm-planning/handle.ts";
 import { makeHandle as makePlan } from "../plan-member/handle.ts";
 import { makeHandle as makeRole } from "../set-assignment-role/handle.ts";
+import { makeHandle as makeAnswer } from "../answer-shifts/handle.ts";
 
 const ORIGIN = "https://kordis-iota.vercel.app";
 const PROJECT = "11111111-1111-4111-8111-111111111111";
@@ -148,5 +149,39 @@ describe("the functions of Inhuur", () => {
     const added = await makeAdd(async () => ({ code: "ok", added: 1, notificationIds: [] }))(post({ bookingId: ASSIGNMENT, slots }), deps);
     expect((await added.json()).data).toEqual({ added: 1, mailed: 0 });
     expect((await makeConfirm(async () => ({ code: "not_allowed" }))(post({ projectId: PROJECT }), deps)).status).toBe(404);
+  });
+});
+
+describe("answer-shifts", () => {
+  const BOOKING = "55555555-5555-4555-8555-555555555555";
+  const calls: Array<[string, Record<string, unknown>]> = [];
+  const handle = makeAnswer(async (fn, args) => {
+    calls.push([fn, args]);
+    if (fn === "answer_shift_change" && args.p_accept === false) return { code: "last_shift" };
+    return { code: "ok", notificationIds: ["n1"], ...(fn === "propose_shift_times" ? { proposalId: "p1" } : {}) };
+  });
+
+  it("calls the write function of each action with the actor of the session", async () => {
+    const { deps } = setup();
+    calls.length = 0;
+    expect((await handle(post({ action: "answer", bookingId: BOOKING, accept: [SHIFT], decline: [] }), deps)).status).toBe(200);
+    expect((await handle(post({ action: "signOff", assignmentIds: [SHIFT] }), deps)).status).toBe(200);
+    expect((await handle(post({ action: "keep", assignmentId: SHIFT }), deps)).status).toBe(200);
+    expect(calls.map(([fn]) => fn)).toEqual(["answer_booking_shifts", "sign_off", "keep_assignment"]);
+    expect(calls.every(([, args]) => args.p_actor === "planner-1")).toBe(true);
+  });
+
+  it("gives the proposal back, and says when the last shift cannot go", async () => {
+    const { deps } = setup();
+    const proposed = await handle(post({ action: "propose", bookingId: BOOKING, lines: [{ shiftId: SHIFT, kind: "times", starts: "2027-03-03T09:00:00+01:00", ends: "2027-03-03T17:00:00+01:00" }] }), deps);
+    expect(await proposed.json()).toMatchObject({ data: { proposalId: "p1" } });
+    const last = await handle(post({ action: "change", assignmentId: SHIFT, accept: false }), deps);
+    expect(await last.json()).toMatchObject({ error: { code: "conflict", reason: "last_shift" } });
+  });
+
+  it("refuses an unknown action and a sign-off without shifts", async () => {
+    const { deps } = setup();
+    expect((await handle(post({ action: "approve", assignmentId: SHIFT }), deps)).status).toBe(400);
+    expect((await handle(post({ action: "signOff", assignmentIds: [] }), deps)).status).toBe(400);
   });
 });

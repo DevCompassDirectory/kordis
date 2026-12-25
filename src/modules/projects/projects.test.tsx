@@ -175,14 +175,18 @@ describe("the count and the lists (2.2)", () => {
 describe("E2 Projecten", () => {
   it("lists the current projects with period, place, the count, what waits and the lead; no colour", async () => {
     open("/projecten");
-    const first = (await screen.findByText("Festival Noord")).closest("a") as HTMLElement;
-    expect(first.getAttribute("href")).toBe("/projecten/p1");
-    expect(within(first).getByText("PN-12")).toBeTruthy();
-    expect(within(first).getByText("10-06-2099 tot en met 14-06-2099 · Groningen")).toBeTruthy();
-    expect(within(first).getByText("2 van de 6 plekken bezet")).toBeTruthy();
-    expect(within(first).getByText("1 van de 2 dossiers compleet")).toBeTruthy();
-    expect(within(first).getByText("1 wacht op jou")).toBeTruthy();
-    expect(within(first).getByText("Projectleider: Lotte Bos")).toBeTruthy();
+    // An accordion item (ARCHITECTUUR 3.102): closed the name, the period and place, and what waits.
+    const first = (await screen.findByText("Festival Noord")).closest("li") as HTMLElement;
+    const summary = first.querySelector("summary") as HTMLElement;
+    expect(within(summary).getByText("PN-12")).toBeTruthy();
+    expect(within(summary).getByText("10-06-2099 tot en met 14-06-2099 · Groningen")).toBeTruthy();
+    expect(within(summary).getByText("1 wacht op jou")).toBeTruthy();
+    expect(first.querySelector("details")?.open).toBe(false);
+    // Open: the places, the dossiers, the lead, and the way into the project.
+    expect(within(first).getByText("Plekken").nextElementSibling?.textContent).toBe("2 van de 6 plekken bezet");
+    expect(within(first).getByText("Dossiers").nextElementSibling?.textContent).toBe("1 van de 2 dossiers compleet");
+    expect(within(first).getByText("Projectleider").nextElementSibling?.textContent).toBe("Lotte Bos");
+    expect(within(first).getByRole("link", { name: "Project openen", hidden: true }).getAttribute("href")).toBe("/projecten/p1");
     expect(screen.getByText(/Duitsland/)).toBeTruthy();
     expect(screen.queryByText("Kerstmarkt")).toBeNull();
     expect(document.querySelector("[data-outcome]")).toBeNull();

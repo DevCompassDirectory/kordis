@@ -18,6 +18,8 @@ export interface Deps {
   log: (message: string) => void;
   /** The notifications of Planning that no edge function mails, now staff_slots_opened (0076). */
   pendingPlanning?: () => Promise<string[]>;
+  /** Changed shifts that began without an answer: once a notification to the planners (0079). */
+  shiftsWithoutAnswer?: () => Promise<string[]>;
   planningRows?: (ids: string[]) => Promise<PlanningMailRow[]>;
 }
 
@@ -49,6 +51,8 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
     await deps.emailed(reminder.id).catch(() => deps.log(`send-reminders: emailed_at of ${reminder.id} not set`));
   }
   // De komende shifts van een medewerker zijn open: written by a trigger when access is taken away (H3).
+  // Een gewijzigde shift begon zonder antwoord (team.waiting.noAnswer): the notifications first, then mailed below.
+  if (deps.shiftsWithoutAnswer) await deps.shiftsWithoutAnswer().catch(() => [] as string[]);
   if (deps.pendingPlanning && deps.planningRows) {
     const ids = await deps.pendingPlanning().catch(() => [] as string[]);
     const rows = ids.length ? await deps.planningRows(ids).catch(() => [] as PlanningMailRow[]) : [];

@@ -1,0 +1,43 @@
+// Afmelden (F4, TEKSTEN-APP-MPA 13): for one or more shifts that have not begun, without a reason. The job and
+// the terms stay; the company decides whether it goes on. The whole job is Ik kan toch niet, below.
+import { useState } from "react";
+import { useText } from "~/core/i18n/useText";
+import { SignOffDialog } from "~/core/patterns";
+import { Button, useToast } from "~/core/ui";
+import { type Job, signableShifts, signOffShifts } from "~/modules/jobs/jobs";
+import { lineOf } from "~/modules/jobs/components/JobShifts";
+
+export function JobSignOff({ job, onDone }: { job: Job; onDone: () => void }) {
+  const text = useText();
+  const toast = useToast();
+  const [open, setOpen] = useState(false);
+  const shifts = signableShifts(job);
+  if (shifts.length === 0) return null;
+
+  return (
+    <section data-job-block="sign-off" className="flex flex-col gap-2">
+      <div>
+        <Button variant="ghost" onClick={() => setOpen(true)}>
+          {text(shifts.length === 1 ? "shift.signOff" : "shift.signOff.many")}
+        </Button>
+      </div>
+      <p className="m-0 text-[14px] leading-[21px] text-text-secondary">{text("job.signOff.whole")}</p>
+      <SignOffDialog
+        open={open}
+        onClose={() => setOpen(false)}
+        shifts={shifts.map((s) => ({ id: s.id, line: lineOf(s) }))}
+        onConfirm={async (ids) => {
+          const result = await signOffShifts(ids);
+          if (!result.ok) return false;
+          toast.confirm(
+            ids.length === shifts.length
+              ? text("job.signedOff.all", { orgName: job.orgName })
+              : text("shift.signOff.doneCount", { count: ids.length }),
+          );
+          onDone();
+          return true;
+        }}
+      />
+    </section>
+  );
+}

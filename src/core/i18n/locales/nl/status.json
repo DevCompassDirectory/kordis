@@ -122,5 +122,8 @@
   "shift.confirmed": "Bevestigd",
   "shift.awaiting_times": "Wacht op je akkoord over tijden",
   "shift.signed_off": "Afgemeld",
-  "shift.removed": "Vervallen op {date}"
+  "shift.removed": "Vervallen op {date}",
+  "step.worker.awaiting_times": "Jij: nieuwe tijden",
+  "step.worker.action.awaiting_times": "Bekijk de tijden",
+  "step.worker.signed_off": "Afgemeld"
 }

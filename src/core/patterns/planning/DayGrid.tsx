@@ -17,22 +17,39 @@ export interface DayGridProps<Row> {
 export function DayGrid<Row>({ days, rows, rowKey, rowLabel, cell, corner, label }: DayGridProps<Row>) {
   return (
     <div data-day-grid="">
-      <div className="hidden overflow-x-auto sm:block">
+      {/* In a card like a List: a quiet header row, the names fixed on the left while the days scroll. */}
+      <div className="hidden overflow-x-auto rounded-lg border border-border-subtle bg-surface-raised sm:block">
         <table aria-label={label} className="w-full border-collapse text-[13px] leading-5">
           <thead>
-            <tr>
-              <th scope="col" className="sticky left-0 bg-surface px-2 py-2 text-left font-medium text-text-secondary">{corner}</th>
+            <tr className="bg-surface-sunken">
+              <th
+                scope="col"
+                className="sticky left-0 z-10 shadow-[inset_-1px_0_0_var(--color-border-subtle)] bg-surface-sunken px-4 py-[9px] text-left text-[12px] font-normal tracking-[0.04em] text-text-muted uppercase"
+              >
+                {corner}
+              </th>
               {days.map((day) => (
-                <th key={day} scope="col" className="px-2 py-2 text-left font-medium whitespace-nowrap text-text-secondary">{formatShortDay(day)}</th>
+                <th
+                  key={day}
+                  scope="col"
+                  className="min-w-[9rem] px-3 py-[9px] text-left text-[12px] font-normal tracking-[0.04em] whitespace-nowrap text-text-muted uppercase"
+                >
+                  {formatShortDay(day)}
+                </th>
               ))}
             </tr>
           </thead>
           <tbody>
             {rows.map((row) => (
               <tr key={rowKey(row)} className="border-t border-border-subtle">
-                <th scope="row" className="sticky left-0 bg-surface px-2 py-2 text-left font-medium whitespace-nowrap text-text-primary">{rowLabel(row)}</th>
+                <th
+                  scope="row"
+                  className="sticky left-0 z-10 shadow-[inset_-1px_0_0_var(--color-border-subtle)] bg-surface-raised px-4 py-3 text-left align-top text-[14px] font-medium whitespace-nowrap text-text-primary"
+                >
+                  {rowLabel(row)}
+                </th>
                 {days.map((day) => (
-                  <td key={day} className="px-2 py-2 align-top text-text-primary">{cell(row, day)}</td>
+                  <td key={day} className="px-3 py-3 align-top text-text-primary">{cell(row, day)}</td>
                 ))}
               </tr>
             ))}

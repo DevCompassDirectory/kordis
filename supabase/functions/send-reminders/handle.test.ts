@@ -166,6 +166,22 @@ describe("de mails van de herinneringen", () => {
     expect(routes.inquiry.path).toBe(`${reminderPaths.inquiry}:id`);
   });
 
+  it("meldt eerst de gewijzigde shifts die begonnen zonder antwoord", async () => {
+    const { deps } = setup({ reminders: [] });
+    const order: string[] = [];
+    deps.shiftsWithoutAnswer = async () => {
+      order.push("noAnswer");
+      return ["n8"];
+    };
+    deps.pendingPlanning = async () => {
+      order.push("pending");
+      return [];
+    };
+    deps.planningRows = async () => [];
+    await handle(post(`Bearer ${SECRET}`), deps);
+    expect(order).toEqual(["noAnswer", "pending"]);
+  });
+
   it("mailt ook de open shifts van een medewerker, en noteert dat ze gingen", async () => {
     const { deps, mails, emailed } = setup({ reminders: [] });
     deps.pendingPlanning = async () => ["n9"];

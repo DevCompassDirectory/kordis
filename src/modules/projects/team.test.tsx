@@ -9,7 +9,7 @@ import { setSupabaseForTest } from "~/core/data/supabase";
 import ProjectPage from "~/modules/projects/pages/ProjectPage";
 import ProjectTeamTab from "~/modules/projects/pages/ProjectTeamTab";
 import type { Planning } from "~/modules/projects/planning";
-import { filterCandidates, gridRows, overviewRows, slotsOfRoleOnDay, slotsOnAllDays, waitingOnTimes } from "~/modules/projects/team";
+import { filterCandidates, gridRows, overviewRows, slotsOfRoleOnDay, slotsOnAllDays, waitingNoAnswer, waitingOnTimes, waitingSignedOff } from "~/modules/projects/team";
 import { fakeSupabase, membership } from "~/test/fakeSupabase";
 
 const project = {
@@ -53,7 +53,7 @@ function functions(answer: (name: string, body: Record<string, unknown>) => unkn
   return calls;
 }
 
-function open(planning: Planning, roles = [roleRow("r1", "Stagehand")], found: unknown = candidates) {
+function open(planning: Planning, roles = [roleRow("r1", "Stagehand")], found: unknown = candidates, rpc: Record<string, unknown> = {}) {
   const fake = fakeSupabase({
     user: { id: "u1", email: "petra@podium.nl" },
     tables: {
@@ -61,7 +61,7 @@ function open(planning: Planning, roles = [roleRow("r1", "Stagehand")], found: u
       organizations: [{ id: "a", free_dossiers_used: 0 }],
       org_entitlements: [{ org_id: "a", module_key: "core", is_active: true, source: "pilot", valid_until: "2099-12-31" }],
     },
-    rpc: { admin_step: "none", project_detail: [project], project_planning: planning, project_roles_overview: roles, team_candidates: found, project_people: { viewer: "manager", roles: [], people: [] }, job_proposals: [] },
+    rpc: { admin_step: "none", project_detail: [project], project_planning: planning, project_roles_overview: roles, team_candidates: found, project_people: { viewer: "manager", roles: [], people: [] }, job_proposals: [], worker_proposals: [], ...rpc },
   });
   const router = createMemoryRouter(
     [{ Component: AppLayout, children: [{ path: "/projecten/:id", Component: ProjectPage, children: [{ path: "team", Component: ProjectTeamTab }] }] }],
@@ -97,6 +97,14 @@ describe("J2 Inhuur, the sums", () => {
     expect(waitingOnTimes(p, new Date("2099-01-01")).map((w) => w.person.id)).toEqual(["a2"]);
     expect(waitingOnTimes(p, new Date("2099-12-01"))).toEqual([]);
     expect(gridRows(p).map((r) => r.name)).toEqual(["Eva de Vries", "Sven"]);
+  });
+
+  it("knows a changed shift that began unanswered, and a sign-off with a place open (P.10)", () => {
+    expect(waitingNoAnswer(p, new Date("2099-12-01")).map((w) => w.person.id)).toEqual(["a2"]);
+    expect(waitingNoAnswer(p, new Date("2099-01-01"))).toEqual([]);
+    const off = plan([shift("s1", "2099-06-10", "Opbouw", [person("a3", { kind: "booking", state: "signed_off", bookingId: "b2", memberId: null, name: "Kees" })], 1)]);
+    expect(waitingSignedOff(off, new Date("2099-01-01")).map((w) => w.person.name)).toEqual(["Kees"]);
+    expect(waitingSignedOff(off, new Date("2099-12-01"))).toEqual([]);
   });
 
   it("the overview counts needed against planned per day and role", () => {
@@ -173,6 +181,22 @@ describe("J2 Inhuur, the tab", () => {
     await user.click(screen.getByRole("button", { name: "Planning bevestigen" }));
     await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Bevestigen" }));
     expect(calls.find((c) => c.name === "confirm-planning")?.body).toEqual({ projectId: "p1" });
+  });
+
+  it("a proposal on days and times: Bekijk voorstel shows asked against offered, Akkoord through answer-shifts (P.10)", async () => {
+    const calls = functions(() => ({ ok: true, data: { mailed: 1 } }));
+    const proposal = {
+      bookingId: "b1", name: "Sven",
+      proposal: { id: "sp1", createdAt: "2099-05-01T10:00:00Z", lines: [{ shiftId: "s1", name: "Opbouw", day: "2099-06-10", kind: "times", askedStartsAt: "2099-06-10T06:00:00Z", askedEndsAt: "2099-06-10T15:00:00Z", startsAt: "2099-06-10T08:00:00Z", endsAt: "2099-06-10T15:00:00Z" }] },
+    };
+    const { user } = open(plan([shift("s1", "2099-06-10", "Opbouw")]), undefined, undefined, { worker_proposals: [proposal] });
+    expect(await screen.findByText("Sven stelt andere dagen of tijden voor")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Bekijk voorstel" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText("Zijn voorstel")).toBeTruthy();
+    await user.click(within(dialog).getByRole("button", { name: "Akkoord" }));
+    expect(await screen.findByText("Je bent akkoord. De shifts van Sven zijn aangepast.")).toBeTruthy();
+    expect(calls.at(-1)).toEqual({ name: "answer-shifts", body: { action: "respond", proposalId: "sp1", accept: true } });
   });
 
   it("the grid per person: the people as rows, a sign when someone stands twice on a day", async () => {

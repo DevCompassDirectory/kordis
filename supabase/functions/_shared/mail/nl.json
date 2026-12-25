@@ -459,6 +459,56 @@
       "subject": "De komende shifts van {name} zijn open",
       "body": "De toegang van {name} tot {orgName} is ingetrokken. De plekken waar hij op stond, zijn weer open. In Inhuur van {projectName} zie je welke het zijn.",
       "button": "Naar Inhuur"
+    },
+    "shift.changedMany": {
+      "subject": "Nieuwe tijden voor je shifts op {projectName}",
+      "body": "{orgName} heeft {count} shifts gewijzigd die je accepteerde. Tot je antwoordt, gelden de oude tijden. Antwoorden kan tot een shift begint.",
+      "button": "Nieuwe tijden bekijken"
+    },
+    "shift.proposalAccepted": {
+      "subject": "{orgName} is akkoord met je voorstel voor {projectName}",
+      "body": "{orgName} is akkoord met je voorstel over dagen en tijden. Je shifts zijn aangepast.",
+      "button": "Klus bekijken"
+    },
+    "shift.proposalDeclined": {
+      "subject": "{orgName} is niet akkoord met je voorstel voor {projectName}",
+      "body": "{orgName} is niet akkoord met je voorstel over dagen en tijden. De shifts staan weer zoals ze waren.",
+      "button": "Klus bekijken"
+    },
+    "shift.proposalBack": {
+      "subject": "{orgName} stelt andere dagen of tijden voor bij {projectName}",
+      "body": "Er ligt een voorstel voor je klaar. Je ziet het naast wat je zelf voorstelde.",
+      "button": "Voorstel bekijken"
+    },
+    "shift.proposal": {
+      "subject": "{name} stelt andere dagen of tijden voor bij {projectName}",
+      "body": "Er ligt een voorstel voor je klaar. Je ziet het naast wat je vroeg.",
+      "button": "Voorstel bekijken"
+    },
+    "shift.signedOff": {
+      "subject": "{name} heeft zich afgemeld voor {shift} bij {projectName}",
+      "body": "De plek is weer open. In Inhuur kies je wie hem overneemt.",
+      "button": "Naar Inhuur"
+    },
+    "shift.signedOffMany": {
+      "subject": "{name} heeft zich afgemeld voor {count} shifts bij {projectName}",
+      "body": "De plekken zijn weer open. In Inhuur kies je wie ze overnemen.",
+      "button": "Naar Inhuur"
+    },
+    "shift.signedOffCrew": {
+      "subject": "Iemand van {supplier} heeft zich afgemeld op {projectName}",
+      "body": "{supplier} kiest wie de plek overneemt. In Inhuur zie je de nieuwe naam zodra {supplier} hem geeft.",
+      "button": "Naar Inhuur"
+    },
+    "shift.noAnswer": {
+      "subject": "{name} heeft niet geantwoord op de nieuwe tijden voor {projectName}",
+      "body": "{shift} is begonnen zonder antwoord van {name}. De oude tijden gelden. In Inhuur kies je of {name} de plek houdt.",
+      "button": "Naar Inhuur"
+    },
+    "shift.timesDeclined": {
+      "subject": "{name} kan niet op de nieuwe tijden van {shift} bij {projectName}",
+      "body": "Die shift is van de klus van {name} af, en de plek is weer open. In Inhuur kies je wie hem overneemt.",
+      "button": "Naar Inhuur"
     }
   },
   "shared": {
@@ -475,6 +525,13 @@
     "calendar.feed.name": "Kordis",
     "calendar.feed.job": "Klus voor {orgName}.",
     "calendar.feed.openJob": "Bekijk de klus in Kordis: {url}",
-    "calendar.feed.openProject": "Bekijk het project in Kordis: {url}"
+    "calendar.feed.openProject": "Bekijk het project in Kordis: {url}",
+    "calendar.feed.shift": "{shift} als {role}. Klus voor {orgName}.",
+    "calendar.feed.staffShift": "{shift} als {role}.",
+    "calendar.feed.status": "Stand: {status}.",
+    "calendar.feed.oldTimes": "Tot je akkoord geeft, gelden de oude tijden: {start} tot {end}.",
+    "status.shift.unconfirmed": "Nog niet bevestigd",
+    "status.shift.confirmed": "Bevestigd",
+    "status.shift.awaiting_times": "Wacht op je akkoord over tijden"
   }
 }

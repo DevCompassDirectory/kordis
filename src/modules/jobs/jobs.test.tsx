@@ -301,6 +301,83 @@ describe("F4 Klusdetail", () => {
   });
 });
 
+const shift = (n: number, extra: Record<string, unknown> = {}) => ({
+  id: `a${n}`,
+  shiftId: `s${n}`,
+  name: `Opbouw ${n}`,
+  day: `2099-06-1${n}`,
+  startsAt: `2099-06-1${n}T06:00:00Z`,
+  endsAt: `2099-06-1${n}T15:00:00Z`,
+  newStartsAt: null,
+  newEndsAt: null,
+  state: "invited",
+  confirmed: false,
+  confirmedAt: null,
+  roleName: "Rigger",
+  removedAt: null,
+  started: false,
+  clash: null,
+  ...extra,
+});
+
+describe("F4 de shifts van de klus (P.10)", () => {
+  it("een shift uitvinken: accepteren telt mee en wijst die shift eerst af", async () => {
+    const calls = functions(() => ({ ok: true, data: { bookingId: "b1", mailed: 0 } }));
+    const { user } = open("/klussen/b1", { rpc: { job_detail: job({ intakeValid: true, step: sent, messages: [], shifts: [shift(1), shift(2), shift(3)], shiftProposals: [] }) } });
+    await user.click(await screen.findByRole("checkbox", { name: /Opbouw 2/ }));
+    await user.click(screen.getByRole("button", { name: "Accepteer 2 van de 3 shifts" }));
+    await waitFor(() => expect(calls.map((c) => c.name)).toEqual(["answer-shifts", "respond-to-booking"]));
+    expect(calls[0]!.body).toEqual({ action: "answer", bookingId: "b1", accept: [], decline: ["s2"] });
+  });
+
+  it("geen shift aangevinkt: geen knop, wel de uitleg", async () => {
+    functions(() => ({ ok: true, data: {} }));
+    const { user } = open("/klussen/b1", { rpc: { job_detail: job({ intakeValid: true, step: sent, messages: [], shifts: [shift(1)], shiftProposals: [] }) } });
+    await user.click(await screen.findByRole("checkbox", { name: /Opbouw 1/ }));
+    expect(screen.getByText(/Je hebt geen shift aangevinkt/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Accepte/ })).toBeNull();
+  });
+
+  it("nieuwe tijden na het accepteren: akkoord gaat per shift", async () => {
+    const calls = functions(() => ({ ok: true, data: { mailed: 1 } }));
+    const changed = shift(1, { state: "awaiting_times", newStartsAt: "2099-06-11T08:00:00Z", newEndsAt: "2099-06-11T17:00:00Z" });
+    const accepted = job({ state: "accepted", termsConfirmedAt: "2099-06-01T10:00:00Z", intakeValid: true, step: facts(), messages: [], shifts: [changed, shift(2, { state: "accepted" })], shiftProposals: [] });
+    const { user } = open("/klussen/b1", { rpc: { job_detail: accepted } });
+    expect(await screen.findByText(/Nieuwe tijden voor Opbouw 1/)).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Akkoord" }));
+    await waitFor(() => expect(calls.at(-1)).toEqual({ name: "answer-shifts", body: { action: "change", assignmentId: "a1", accept: true } }));
+  });
+
+  it("afmelden voor shifts: kiezen en bevestigen, zonder reden", async () => {
+    const calls = functions(() => ({ ok: true, data: { mailed: 1 } }));
+    const accepted = job({ state: "accepted", termsConfirmedAt: "2099-06-01T10:00:00Z", intakeValid: true, step: facts(), messages: [], shifts: [shift(1, { state: "accepted" }), shift(2, { state: "accepted" })], shiftProposals: [] });
+    const { user } = open("/klussen/b1", { rpc: { job_detail: accepted } });
+    await user.click(await screen.findByRole("button", { name: "Afmelden voor shifts" }));
+    const dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByRole("checkbox", { name: /Opbouw 1/ }));
+    await user.click(within(dialog).getByRole("button", { name: "Afmelden" }));
+    await waitFor(() => expect(calls.at(-1)).toEqual({ name: "answer-shifts", body: { action: "signOff", assignmentIds: ["a1"] } }));
+  });
+
+  it("andere tijden voorstellen: een shift die hij niet kan, gaat als voorstel weg", async () => {
+    const calls = functions(() => ({ ok: true, data: { proposalId: "sp1", mailed: 1 } }));
+    const { user } = open("/klussen/b1", { rpc: { job_detail: job({ intakeValid: true, step: sent, messages: [], shifts: [shift(1), shift(2)], shiftProposals: [] }) } });
+    await user.click(await screen.findByRole("button", { name: "Andere dagen of tijden voorstellen" }));
+    await user.click(screen.getAllByRole("radio", { name: "Kan ik niet" })[1]!);
+    await user.click(screen.getByRole("button", { name: "Voorstel versturen" }));
+    await waitFor(() => expect(calls.at(-1)).toEqual({ name: "answer-shifts", body: { action: "propose", bookingId: "b1", lines: [{ shiftId: "s2", kind: "cannot" }] } }));
+  });
+
+  it("niets anders dan gevraagd: er gaat geen voorstel weg", async () => {
+    const calls = functions(() => ({ ok: true, data: {} }));
+    const { user } = open("/klussen/b1", { rpc: { job_detail: job({ intakeValid: true, step: sent, messages: [], shifts: [shift(1)], shiftProposals: [] }) } });
+    await user.click(await screen.findByRole("button", { name: "Andere dagen of tijden voorstellen" }));
+    await user.click(screen.getByRole("button", { name: "Voorstel versturen" }));
+    expect(await screen.findByText(/Je voorstel is gelijk aan wat er gevraagd is/)).toBeTruthy();
+    expect(calls.filter((c) => c.name === "answer-shifts")).toHaveLength(0);
+  });
+});
+
 describe("F3 Klussen", () => {
   const steps: Record<string, unknown> = { waiting_answer: sent, waiting_company: theirTurn, complete: facts(), declined: facts({ booking_state: "declined" }) };
   const row = (id: string, stage: string, extra: Record<string, unknown> = {}) => ({

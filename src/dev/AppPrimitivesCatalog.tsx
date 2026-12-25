@@ -4,9 +4,13 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import { ErrorMessage, Forbidden, LineChart, NotFound, ShareBar } from "~/core/patterns";
 import {
+  Accordion,
+  AccordionCount,
+  AccordionItem,
   Async,
   BlockBoundary,
   Button,
+  DefinitionRow,
   ConfirmDialog,
   Dropdown,
   EmptyState,
@@ -175,6 +179,22 @@ export function AppPrimitivesCatalog() {
         <div {...tabPanelProps(tab)} className="rounded-sm text-[14px] text-text-secondary">
           Het tabblad {tab}.
         </div>
+      </Section>
+
+      <Section title="Accordion">
+        <Accordion>
+          <AccordionItem title="Festival Noord" meta="10-06-2026 tot en met 14-06-2026 · Groningen" aside={<AccordionCount>2 wachten op jou</AccordionCount>}>
+            <dl className="m-0">
+              <DefinitionRow label="Plekken">18 van de 42 plekken bezet</DefinitionRow>
+              <DefinitionRow label="Dossiers">4 van de 12 dossiers compleet</DefinitionRow>
+            </dl>
+          </AccordionItem>
+          <AccordionItem title="Beurs Utrecht" meta="02-09-2026 tot en met 04-09-2026 · Utrecht">
+            <dl className="m-0">
+              <DefinitionRow label="Plekken">Nog niemand ingehuurd</DefinitionRow>
+            </dl>
+          </AccordionItem>
+        </Accordion>
       </Section>
 
       <Section title="StepTabs">

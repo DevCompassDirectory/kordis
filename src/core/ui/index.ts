@@ -1,4 +1,6 @@
 // The primitives (KORDIS-COMPONENTS 2). They know nothing of Kordis.
+export { Accordion, AccordionCount, AccordionItem } from "./Accordion";
+export type { AccordionItemProps, AccordionProps } from "./Accordion";
 export { AmountInput, formatCents, parseCents } from "./AmountInput";
 export type { AmountInputProps } from "./AmountInput";
 export { DateInput } from "./DateInput";

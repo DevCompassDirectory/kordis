@@ -18,7 +18,7 @@ Het project vinden waar je aan werkt.
 1. **Kop** met de titel en de knop Project aanmaken.
 2. **Tabs:** Lopend en komend, Geweest, Archief.
 3. **Een zoekveld**, en een keuze voor de periode.
-4. **De lijst.** Per project:
+4. **De lijst**, als accordeon (ARCHITECTUUR 3.102). Dicht: de naam en de referentie, de periode en de plaats, en rechts wat op je wacht. Open: de plekken, de dossiers, wat op je wacht, de projectleider, en de knop Project openen. Per project:
 
 | Onderdeel | Opmerking |
 |---|---|
@@ -33,7 +33,8 @@ Het project vinden waar je aan werkt.
 
 | Handeling | Wat er gebeurt |
 |---|---|
-| Een project openen | naar E4 |
+| Een project openklappen | toont de gegevens, op dezelfde pagina |
+| Project openen | naar E4 |
 | Project aanmaken | naar E3 |
 
 ## 5. Standen
@@ -53,7 +54,7 @@ Het project vinden waar je aan werkt.
 
 - **Geen kleur per project.** De telling is een telling.
 - **De volgorde is de startdatum**, het eerstvolgende bovenaan.
-- **Op een telefoon** een gestapelde regel per project.
+- **Op een telefoon** hetzelfde accordeon; de naam en de periode passen op een regel elk.
 
 ## Klaar wanneer
 

@@ -22,7 +22,8 @@ export interface PlanningMailRow {
   notification_id: string;
   kind: string;
   to_email: string;
-  audience: "worker" | "staff";
+  /** company: eigenaar, planner and projectleider of the project (0079). */
+  audience: "worker" | "staff" | "company";
   project_id: string;
   project_name: string;
   org_name: string;
@@ -48,7 +49,15 @@ type PlanningKey =
   | "shift.planned"
   | "shift.added"
   | "shift.confirmed"
-  | "staff.slotsOpened";
+  | "staff.slotsOpened"
+  | "shift.proposal"
+  | "shift.proposalBack"
+  | "shift.proposalAccepted"
+  | "shift.proposalDeclined"
+  | "shift.timesDeclined"
+  | "shift.signedOff"
+  | "shift.signedOffMany"
+  | "shift.noAnswer";
 
 const footer = () => [mailText("footer.what"), mailText("footer.who"), mailText("footer.notYou")];
 
@@ -65,12 +74,13 @@ export function shiftRows(lines: ShiftLine[]): Array<[string, string]> {
 /** {shift} in a text: the name with the day, as in opbouw op 3 maart. */
 const shiftWithDay = (row: PlanningMailRow) => `${row.shift_name} op ${mailDate(row.shift_day).replace(/ \d{4}$/, "")}`;
 
-function mail(key: PlanningKey, row: PlanningMailRow, url: string, rows: Array<[string, string]>, day?: string): Mail {
+function mail(key: PlanningKey, row: PlanningMailRow, url: string, rows: Array<[string, string]>, day?: string, extra: Record<string, string | number> = {}): Mail {
   const values = {
     orgName: row.org_name,
     projectName: row.project_name,
     shift: row.shift_name ? shiftWithDay(row) : "",
     name: row.person_name ?? "",
+    ...extra,
   };
   const { text, html } = render({
     paragraphs: [mailText(key, "body", values), ...(day ? [day] : [])],
@@ -96,6 +106,7 @@ export function planningMail(origin: string, row: PlanningMailRow): Mail | null 
   const now = row.shift_day ? shiftRow(row.shift_name, row.start_time, row.end_time, row.next_day) : "";
   const job = row.booking_id ? `${origin}${planningPaths.myJob}${row.booking_id}` : `${origin}${planningPaths.agenda}`;
   const agenda = `${origin}${planningPaths.agenda}`;
+  const team = `${origin}${planningPaths.projects}${row.project_id}${planningPaths.team}`;
   switch (row.kind) {
     case "shift_change_proposed": {
       const was = row.was_start && row.was_end
@@ -118,6 +129,24 @@ export function planningMail(origin: string, row: PlanningMailRow): Mail | null 
       return mail("shift.added", row, job, shiftRows(row.shifts ?? []));
     case "planning_confirmed":
       return mail("shift.confirmed", row, agenda, []);
+    case "shift_proposal":
+      return mail("shift.proposal", row, team, []);
+    case "shift_proposal_to_worker":
+      return mail("shift.proposalBack", row, job, []);
+    case "shift_proposal_accepted":
+      return row.audience === "worker" ? mail("shift.proposalAccepted", row, job, []) : null;
+    case "shift_proposal_declined":
+      return mail("shift.proposalDeclined", row, job, []);
+    case "shift_times_declined":
+      return row.shift_name ? mail("shift.timesDeclined", row, team, [[day, now]]) : null;
+    case "shift_no_answer":
+      return row.shift_name ? mail("shift.noAnswer", row, team, [[day, now]]) : null;
+    case "shift_signed_off": {
+      const lines = row.shifts ?? [];
+      return lines.length > 1
+        ? mail("shift.signedOffMany", row, team, shiftRows(lines), undefined, { count: lines.length })
+        : mail("shift.signedOff", row, team, shiftRows(lines));
+    }
     case "staff_slots_opened":
       return row.person_name ? mail("staff.slotsOpened", row, `${origin}${planningPaths.projects}${row.project_id}${planningPaths.team}`, []) : null;
     default:

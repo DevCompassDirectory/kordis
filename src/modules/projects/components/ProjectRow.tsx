@@ -1,10 +1,11 @@
-// A project in the list (E2 3): name and reference, period and place, the count, what waits, the lead.
+// A project in the list (E2 3), as an accordion item (ARCHITECTUUR 3.102). Closed: the name and reference,
+// the period and place, and what waits on you. Open: the places, the dossiers, the lead, and Project openen.
 // A count is a count: no colour per project (E2 8).
 import "~/core/i18n/projects";
 import { formatDay } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { href } from "~/core/routing/paths";
-import { ListRow } from "~/core/ui";
+import { AccordionCount, AccordionItem, Button, DefinitionRow } from "~/core/ui";
 import { countryKey, isWorkCountry, leadName, type Project } from "~/modules/projects/projects";
 import { stepFigures } from "~/modules/projects/projectSteps";
 
@@ -27,28 +28,40 @@ export function ProjectRow({ project }: { project: Project }) {
   const waiting = figures.teamWaiting + figures.dossiersWaiting;
   const places = project.places;
   const period = text("common.period", { from: formatDay(project.startsOn), to: formatDay(project.endsOn) });
+  const waitingText = waiting > 0 ? text("projects.row.waiting", { count: waiting }) : null;
+  // Places when the project has shifts, otherwise who was hired (E2 3, ARCHITECTUUR 3.101).
+  const placesText =
+    places && places.total > 0
+      ? text("projects.row.slots", { filled: places.filled, total: places.total })
+      : figures.hired > 0
+        ? text("projects.row.hired", { count: figures.hired })
+        : text("projects.row.places.none");
   return (
-    <ListRow
-      href={href("project", { id: project.id })}
-      stackOnPhone
-      primary={
+    <AccordionItem
+      title={
         <span data-project={project.id}>
           {project.name}
           {project.reference && <span className="ml-2 font-normal text-text-muted">{project.reference}</span>}
         </span>
       }
-      secondary={[
-        place ? `${period} · ${place}` : period,
-        // Places when the project has shifts, otherwise who was hired; then the dossiers (E2 3, ARCHITECTUUR 3.101).
-        places && places.total > 0
-          ? text("projects.row.slots", { filled: places.filled, total: places.total })
-          : figures.hired > 0
-            ? text("projects.row.hired", { count: figures.hired })
-            : "",
-        figures.dossiers.total > 0 ? text("projects.row.dossiers", { complete: figures.dossiers.complete, total: figures.dossiers.total }) : "",
-        waiting > 0 ? text("projects.row.waiting", { count: waiting }) : "",
-        project.leads.length > 0 ? text("projects.row.lead", { name: project.leads.map(leadName).join(", ") }) : "",
-      ]}
-    />
+      meta={place ? `${period} · ${place}` : period}
+      aside={waitingText && <AccordionCount>{waitingText}</AccordionCount>}
+    >
+      <dl className="m-0">
+        <DefinitionRow label={text("projects.row.label.places")}>{placesText}</DefinitionRow>
+        <DefinitionRow label={text("projects.row.label.dossiers")}>
+          {figures.dossiers.total > 0
+            ? text("projects.row.dossiers", { complete: figures.dossiers.complete, total: figures.dossiers.total })
+            : text("projects.row.dossiers.none")}
+        </DefinitionRow>
+        {waitingText && <DefinitionRow label={text("projects.row.label.waiting")}>{waitingText}</DefinitionRow>}
+        {project.leads.length > 0 && (
+          <DefinitionRow label={text("projects.row.label.lead")}>{project.leads.map(leadName).join(", ")}</DefinitionRow>
+        )}
+      </dl>
+      <div className="pt-3">
+        <Button href={href("project", { id: project.id })}>{text("projects.row.open")}</Button>
+      </div>
+    </AccordionItem>
   );
 }

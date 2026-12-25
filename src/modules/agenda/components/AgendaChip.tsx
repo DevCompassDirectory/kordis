@@ -1,9 +1,10 @@
 // One item of the agenda: a bar in the month, a block in the week (G1 3). A job opens the job (F4); a
 // project opens the card with who stands on it (G1 3); held days and blocks only show. No price and no
 // state of a dossier (G1 8). Never green or orange: those are for the outcome of a dossier.
-import { Ban, Briefcase, Clock, type LucideIcon, Users } from "lucide-react";
+import { Ban, Briefcase, CalendarClock, Clock, type LucideIcon, Users } from "lucide-react";
 import { Link } from "react-router";
-import { formatDay } from "~/core/i18n/format";
+import { formatDay, formatTime } from "~/core/i18n/format";
+import { shiftTimeZone } from "~/core/patterns";
 import type { TextFunction } from "~/core/i18n/useText";
 import { useText } from "~/core/i18n/useText";
 import { href } from "~/core/routing/paths";
@@ -23,14 +24,17 @@ export function itemText(text: TextFunction, item: AgendaItem): string {
       return text("agenda.item.blocked");
     case "project":
       return text("agenda.item.project", { projectName: item.projectName ?? "", count: item.people?.length ?? 0 });
+    case "shift":
+      return text("agenda.item.shift.short", { start: formatTime(item.shift!.startsAt, shiftTimeZone), projectName: item.projectName ?? "" });
   }
 }
 
-export const itemIcons: Record<ItemKind, LucideIcon> = { job: Briefcase, pending: Briefcase, held: Clock, blocked: Ban, project: Users };
+export const itemIcons: Record<ItemKind, LucideIcon> = { job: Briefcase, pending: Briefcase, held: Clock, blocked: Ban, project: Users, shift: CalendarClock };
 
 export const itemStyles: Record<ItemKind, string> = {
   job: "border-transparent bg-interactive-subtle text-interactive",
   project: "border-transparent bg-interactive-subtle text-interactive",
+  shift: "border-transparent bg-interactive-subtle text-interactive",
   pending: "border-dashed border-interactive bg-surface text-interactive",
   held: "border-border-default bg-surface-sunken text-text-secondary",
   blocked: "border-dashed border-border-strong bg-surface-sunken text-text-secondary",
@@ -57,7 +61,7 @@ export function AgendaChip({ item, linkJobs, onProject, before = false, after = 
     cx("flex min-w-0 gap-1.5 border px-2 py-1 text-[12px] leading-4 font-medium no-underline", wrap ? "flex-col items-start gap-1" : "items-center"),
     before ? "rounded-l-none border-l-0" : "rounded-l-md",
     after ? "rounded-r-none border-r-0" : "rounded-r-md",
-    itemStyles[item.kind],
+    item.kind === "shift" && !item.shift?.confirmed ? itemStyles.pending : itemStyles[item.kind],
     className,
   );
   const content = (
@@ -74,9 +78,13 @@ export function AgendaChip({ item, linkJobs, onProject, before = false, after = 
         {content}
       </Link>
     );
-  if (item.kind === "project")
+  if (item.kind === "project" || item.kind === "shift")
     return (
-      <button type="button" data-agenda-item={item.kind} title={label} onClick={() => onProject(item)} className={cx(classes, focusRing, "w-full text-left hover:underline")}>
+      <button
+        type="button"
+        data-agenda-item={item.kind}
+        data-confirmed={item.shift ? String(item.shift.confirmed) : undefined}
+        title={label} onClick={() => onProject(item)} className={cx(classes, focusRing, "w-full text-left hover:underline")}>
         {content}
       </button>
     );

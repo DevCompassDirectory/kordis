@@ -3,7 +3,17 @@
 // Never a price, a term, an agreement or the state of a dossier: the database gives none.
 import texts from "./mail/nl.json" with { type: "json" };
 
-type FeedKey = "calendar.feed.name" | "calendar.feed.job" | "calendar.feed.openJob" | "calendar.feed.openProject";
+type FeedKey =
+  | "calendar.feed.name"
+  | "calendar.feed.job"
+  | "calendar.feed.openJob"
+  | "calendar.feed.openProject"
+  | "calendar.feed.shift"
+  | "calendar.feed.staffShift"
+  | "calendar.feed.status"
+  | "status.shift.unconfirmed"
+  | "status.shift.confirmed"
+  | "status.shift.awaiting_times";
 
 export function feedText(key: FeedKey, values: Record<string, string> = {}): string {
   const template = (texts.shared as Record<string, string>)[key] ?? key;
@@ -33,7 +43,24 @@ export interface ProjectEvent {
   projectId: string;
 }
 
-export type Feed = { kind: "person"; events: PersonEvent[] } | { kind: "project"; name: string; events: ProjectEvent[] };
+/** A shift of the reader (0079): one event with its times. */
+export interface ShiftEvent {
+  id: string;
+  bookingId: string | null;
+  shift: string;
+  projectName: string;
+  role: string;
+  orgName: string;
+  employee: boolean;
+  location: string | null;
+  startsAt: string;
+  endsAt: string;
+  state: "unconfirmed" | "confirmed" | "awaiting_times";
+}
+
+export type Feed =
+  | { kind: "person"; events: PersonEvent[]; shifts?: ShiftEvent[] }
+  | { kind: "project"; name: string; events: ProjectEvent[] };
 
 /** A TEXT value: backslash, semicolon, comma and a line break are escaped. */
 export function escapeText(value: string): string {
@@ -79,12 +106,27 @@ function stamp(now: Date): string {
   return now.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 }
 
-function event(lines: string[], e: { id: string; startsOn: string; endsOn: string; summary: string; location: string | null; description: string; url: string | null }, now: Date) {
+/** A moment in UTC, as 20270303T080000Z. */
+function moment(value: string): string {
+  return stamp(new Date(value));
+}
+
+function event(
+  lines: string[],
+  e: { id: string; startsOn?: string; endsOn?: string; startsAt?: string; endsAt?: string; summary: string; location: string | null; description: string; url: string | null; status?: "TENTATIVE" | "CONFIRMED" },
+  now: Date,
+) {
   lines.push("BEGIN:VEVENT");
   lines.push(`UID:${e.id}@kordis`);
   lines.push(`DTSTAMP:${stamp(now)}`);
-  lines.push(`DTSTART;VALUE=DATE:${day(e.startsOn)}`);
-  lines.push(`DTEND;VALUE=DATE:${dayAfter(e.endsOn)}`);
+  if (e.startsAt && e.endsAt) {
+    lines.push(`DTSTART:${moment(e.startsAt)}`);
+    lines.push(`DTEND:${moment(e.endsAt)}`);
+  } else {
+    lines.push(`DTSTART;VALUE=DATE:${day(e.startsOn ?? "")}`);
+    lines.push(`DTEND;VALUE=DATE:${dayAfter(e.endsOn ?? "")}`);
+  }
+  if (e.status) lines.push(`STATUS:${e.status}`);
   lines.push(`SUMMARY:${escapeText(e.summary)}`);
   if (e.location) lines.push(`LOCATION:${escapeText(e.location)}`);
   if (e.description) lines.push(`DESCRIPTION:${escapeText(e.description)}`);
@@ -107,7 +149,23 @@ export function calendarFile(feed: Feed, origin: string, now: Date): string {
     "X-PUBLISHED-TTL:PT1H",
   ];
   if (feed.kind === "person") {
+    const shifts = feed.shifts ?? [];
+    // A job with shifts is its shifts; a job without stays one event over whole days.
+    const withShifts = new Set(shifts.map((s) => s.bookingId).filter(Boolean));
+    for (const s of shifts) {
+      const url = s.bookingId ? `${origin}${feedPaths.job.replace(":id", s.bookingId)}` : null;
+      const description = [
+        s.employee ? feedText("calendar.feed.staffShift", { shift: s.shift, role: s.role }) : feedText("calendar.feed.shift", { shift: s.shift, role: s.role, orgName: s.orgName }),
+        feedText("calendar.feed.status", { status: feedText(`status.shift.${s.state}`) }),
+        url ? feedText("calendar.feed.openJob", { url }) : null,
+      ].filter(Boolean).join("\n");
+      event(lines, {
+        id: s.id, startsAt: s.startsAt, endsAt: s.endsAt, summary: `${s.projectName}, ${s.shift}`, location: s.location, description, url,
+        status: s.state === "confirmed" ? "CONFIRMED" : "TENTATIVE",
+      }, now);
+    }
     for (const e of feed.events) {
+      if (withShifts.has(e.id)) continue;
       const url = e.ownJob ? `${origin}${feedPaths.job.replace(":id", e.id)}` : null;
       const description = [feedText("calendar.feed.job", { orgName: e.orgName }), url ? feedText("calendar.feed.openJob", { url }) : null]
         .filter(Boolean)

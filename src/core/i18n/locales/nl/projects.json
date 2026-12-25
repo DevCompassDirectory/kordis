@@ -7,7 +7,6 @@
   "search": "Zoek op naam of referentie",
   "period": "Maand",
   "period.all": "Alle maanden",
-  "row.lead": "Projectleider: {name}",
   "empty.title": "Nog geen projecten",
   "empty.body": "Een project is de plek waar je de mensen voor een klus bij elkaar zet: de rollen die je nodig hebt, wie je inhuurt en wat jullie afspreken.",
   "empty.lead": "Je ziet hier de projecten waar jij leider van bent. Dat zijn er nog geen.",
@@ -16,5 +15,13 @@
   "row.hired_other": "{count} mensen ingehuurd",
   "row.dossiers": "{complete} van de {total} dossiers compleet",
   "row.waiting_one": "{count} wacht op jou",
-  "row.waiting_other": "{count} wachten op jou"
+  "row.waiting_other": "{count} wachten op jou",
+  "row.open": "Project openen",
+  "row.label.places": "Plekken",
+  "row.label.dossiers": "Dossiers",
+  "row.label.waiting": "Wacht op jou",
+  "row.label.lead": "Projectleider",
+  "row.places.none": "Nog niemand ingehuurd",
+  "row.dossiers.none": "Nog geen dossiers",
+  "row.lead": "Projectleider: {name}"
 }

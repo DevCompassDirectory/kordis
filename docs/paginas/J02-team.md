@@ -42,7 +42,7 @@ Het getal bij de stap Inhuur (E4 7) telt deze regels, behalve die met Herinner: 
 
 4. **De planning, met een schakelaar tussen twee weergaven.**
 
-**Per dag**, de standaard. Per dag de shifts, en per shift de rollen met hun plekken:
+**Per dag**, de standaard, als accordeon (ARCHITECTUUR 3.102). Dicht staat per dag de datum, de shifts met hun tijden, en rechts hoeveel plekken bezet, gevraagd en open zijn. Een dag waar de planner een plek koos, blijft open. Open per shift de rollen met hun plekken:
 
 **De standen van een plek.** Dit is de vaste lijst. Het Planbord (J5), de stap Inhuur in de kop van het project (E4 7) en een aanvraag (J12) gebruiken dezelfde woorden en tellen zo.
 

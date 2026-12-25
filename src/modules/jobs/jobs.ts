@@ -79,6 +79,49 @@ export interface Job {
   presumption: PresumptionInput;
   stage: Stage | null;
   messages: Message[];
+  /** The shifts of the job (P.10), from job_shifts (0079). Empty for a job without shifts. */
+  shifts: JobShift[];
+  /** The open proposals on days and times, of either side. */
+  shiftProposals: ShiftProposal[];
+}
+
+export interface JobShift {
+  /** The id of his place on the shift: what he answers, signs off or proposes for. */
+  id: string;
+  shiftId: string;
+  name: string;
+  day: string;
+  startsAt: string;
+  endsAt: string;
+  /** With awaiting_times: the times the company asks. */
+  newStartsAt: string | null;
+  newEndsAt: string | null;
+  state: "invited" | "accepted" | "awaiting_times" | "signed_off" | "removed";
+  confirmed: boolean;
+  confirmedAt: string | null;
+  roleName: string;
+  removedAt: string | null;
+  started: boolean;
+  /** Only he sees this (job.shifts.clash.note). */
+  clash: { kind: "job"; orgName: string } | { kind: "block" } | { kind: "own" } | null;
+}
+
+export interface ShiftProposalLine {
+  shiftId: string;
+  name: string;
+  day: string;
+  kind: "times" | "cannot" | "extra";
+  askedStartsAt: string;
+  askedEndsAt: string;
+  startsAt: string | null;
+  endsAt: string | null;
+}
+
+export interface ShiftProposal {
+  id: string;
+  side: "hiring_org" | "worker";
+  createdAt: string;
+  lines: ShiftProposalLine[];
 }
 
 export interface Message {
@@ -155,8 +198,42 @@ export function jobFrom(raw: unknown): Job | null {
     presumption: presumptionFrom(j.threshold, startsOn),
     stage: stageFrom(j.step),
     messages: Array.isArray(j.messages) ? (j.messages as Message[]) : [],
+    shifts: Array.isArray(j.shifts) ? (j.shifts as JobShift[]) : [],
+    shiftProposals: Array.isArray(j.shiftProposals) ? (j.shiftProposals as ShiftProposal[]) : [],
   };
 }
+
+// ---------------------------------------------------------------- the shifts (P.10), through answer-shifts
+
+/** What he ticked and unticked: before Accepteren, or for shifts added later (Shifts erbij). */
+export function answerShifts(bookingId: string, accept: string[], decline: string[]) {
+  return callWithSession<{ mailed: number }>("answer-shifts", { action: "answer", bookingId, accept, decline });
+}
+
+/** Akkoord or Kan ik niet on one changed shift. */
+export function answerShiftChange(assignmentId: string, accept: boolean) {
+  return callWithSession<{ mailed: number }>("answer-shifts", { action: "change", assignmentId, accept });
+}
+
+export type TimesLine = { shiftId: string; kind: "times"; starts: string; ends: string } | { shiftId: string; kind: "cannot" | "extra" };
+
+/** Andere dagen of tijden voorstellen. */
+export function proposeShiftTimes(bookingId: string, lines: TimesLine[]) {
+  return callWithSession<{ proposalId: string; mailed: number }>("answer-shifts", { action: "propose", bookingId, lines });
+}
+
+/** Akkoord or Afwijzen on a proposal of the other side. */
+export function respondShiftProposal(proposalId: string, accept: boolean) {
+  return callWithSession<{ mailed: number }>("answer-shifts", { action: "respond", proposalId, accept });
+}
+
+/** Afmelden for one or more shifts, without a reason. */
+export function signOffShifts(assignmentIds: string[]) {
+  return callWithSession<{ mailed: number }>("answer-shifts", { action: "signOff", assignmentIds });
+}
+
+/** The shifts he still holds and that have not begun: what he can sign off. */
+export const signableShifts = (job: Job) => job.shifts.filter((s) => (s.state === "accepted" || s.state === "awaiting_times") && !s.started);
 
 // ---------------------------------------------------------------- D2, with the link
 

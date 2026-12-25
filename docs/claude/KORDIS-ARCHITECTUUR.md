@@ -1826,3 +1826,32 @@ Bij P.9a. Pascal vond het project rommelig: je zag slecht wat je aan het doen wa
 | Afronden en Vastleggen | staan in Wat op je wacht en als knop op de rij van die persoon. Het is dezelfde handeling |
 | De oude adressen | een route, `ProjectRedirect`, voor alle vijf; hij houdt `?afgerond=` |
 | Een rol op het project (E11) | houdt Persoon inhuren voor deze rol, zoals E11 zegt. Alleen het menu op de rij in Opzet verliest het |
+
+### 3.102 Accordeons voor lijsten (25-12)
+
+Pascal vond de rij op Projecten rommelig: alle gegevens stonden op een regel en liepen door elkaar. Besloten op 25-12: we gebruiken voortaan accordeons voor dit soort lijsten.
+
+| Onderwerp | Keuze |
+|---|---|
+| Wanneer | een lijst van dingen die elk meer dan twee gegevens hebben, zoals projecten, klussen of uitvragen. Een korte lijst met een naam en een stand blijft een `List` |
+| Dicht | een regel: een pijltje, de naam vet, een rustige regel eronder (zoals de periode en de plaats), en rechts wat aandacht vraagt, als getal met een woord. Nooit groen of oranje |
+| Open | de gegevens als label en waarde (`DefinitionRow`), en de weg verder als knop, zoals Project openen |
+| De bouwsteen | `Accordion`, `AccordionItem` en `AccordionCount` in `core/ui`, met een eigen `details` per item. Enter en Spatie werken zoals overal, en meer items kunnen tegelijk open |
+| Waar al | Projecten (E2) en Per dag in Inhuur (J2). Bestaande lijsten volgen als we ze aanraken |
+| Tabellen | een tabel zoals Per persoon staat in een kaart zoals een `List`: een rustige kopregel, de namen vast links, en per cel een blok met de naam en de tijden van de shift en daaronder de rol. Twee keer op een dag krijgt een sterkere rand en de regel erbij |
+
+### 3.103 De shifts bij wie erop staat (25-12)
+
+Gebouwd in P.10. De keuzes die nergens stonden, de eenvoudigste:
+
+| Onderwerp | Keuze |
+|---|---|
+| Een functie | `answer-shifts` voor alle antwoorden op shifts, met een veld `action`: answer, change, propose, respond, signOff en keep. Het BOUWPLAN noemt `propose-shift-times`, `respond-to-shift-proposal` en `sign-off` los; het zijn dezelfde sessie, dezelfde grens en dezelfde mails, dus een functie. `respond-to-booking` blijft voor de klus zelf |
+| Per shift accepteren | wat hij uitvinkt, wijst `answer-shifts` af vlak voor `respond-to-booking`. Wordt de klus geaccepteerd, dan worden de shifts die nog gevraagd waren geaccepteerd door een trigger in de database (`booking_takes_shifts`, migratie 0079). Zo kan een klus zonder shifts niet anders werken dan nu |
+| Nieuwe tijden | per shift Akkoord of Kan ik niet (`answer_shift_change`). Kan ik niet op de laatste shift kan niet: dan is het Ik kan toch niet, de hele klus |
+| Begonnen zonder antwoord | `shifts_without_answer` in de herinneringen zet een melding voor de planner, een keer per plek. In Inhuur staat dan Plek houden (`keep_assignment`) of Plek leegmaken |
+| Het voorstel van de zzp'er | `worker_proposals` geeft de open voorstellen van een project, voor Bekijk voorstel in Inhuur. Een tegenvoorstel van het bedrijf op tijden komt later; nu Akkoord of Afwijzen |
+| Een dag toevoegen | in het voorstel van de zzp'er komt later. Nu per shift Zoals gevraagd, Andere tijden of Kan ik niet |
+| De agenda | `my_shifts` geeft zijn eigen shifts. Een klus met shifts staat in de agenda als zijn shifts, elk op zijn dag met de tijd, gestippeld tot de planning is bevestigd. Een kaart met Afmelden. In het agendabestand (H6) staat elke shift met tijden en STATUS TENTATIVE of CONFIRMED |
+| Afmelden | zonder reden, zoals 3.90. In Inhuur zegt Wat op je wacht wie zich afmeldde als zijn plek open is, met Vervanger kiezen |
+| Wat later komt | afmelden als crewlid en het antwoord van een leverancier (P.12 en P.13), de shifts in een uitvraag (D4, P.11) en J12 (P.12) |

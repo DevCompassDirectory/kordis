@@ -2,7 +2,7 @@
 // the planner sees at a glance who stands when and where someone stands twice. Below the groups of TeamPeople; on a
 // telephone the list without the days, so the grid is not there.
 import { useText } from "~/core/i18n/useText";
-import { DayGrid } from "~/core/patterns";
+import { DayGrid, useShiftText } from "~/core/patterns";
 import { type Planning, periodDays } from "~/modules/projects/planning";
 import { gridRows } from "~/modules/projects/team";
 
@@ -14,6 +14,7 @@ export function PersonGrid({
   roleNames: Map<string, string>;
 }) {
   const text = useText();
+  const shiftText = useShiftText();
   const rows = gridRows(planning);
   const days = periodDays(planning.startsOn, planning.endsOn).filter((d) =>
     planning.shifts.some((s) => s.day === d),
@@ -31,24 +32,20 @@ export function PersonGrid({
         cell={(row, day) => {
           const cell = row.cells.get(day) ?? [];
           if (cell.length === 0) return null;
+          // A block per shift: the name and the times, the role under it. Twice on a day gets a stronger edge.
+          const double = cell.length > 1;
           return (
-            <span
-              className="flex flex-col gap-0.5"
-              data-cell={`${row.key}|${day}`}
-            >
+            <span className="flex flex-col gap-1" data-cell={`${row.key}|${day}`}>
               {cell.map(({ shift, person }) => (
-                <span key={person.id}>
-                  {shift.name}{" "}
-                  {text("shift.role", {
-                    role: roleNames.get(person.roleId) ?? "",
-                  })}
+                <span
+                  key={person.id}
+                  className={`flex flex-col rounded-md border bg-surface px-2 py-1 ${double ? "border-border-strong" : "border-border-subtle"}`}
+                >
+                  <span className="font-medium whitespace-nowrap tabular-nums">{shiftText(shift)}</span>
+                  <span className="text-text-secondary">{roleNames.get(person.roleId) ?? ""}</span>
                 </span>
               ))}
-              {cell.length > 1 && (
-                <span className="text-text-secondary">
-                  {text("team.grid.double")}
-                </span>
-              )}
+              {double && <span className="text-[12px] text-text-secondary">{text("team.grid.double")}</span>}
             </span>
           );
         }}

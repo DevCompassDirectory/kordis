@@ -6,12 +6,14 @@ import { useText } from "~/core/i18n/useText";
 import { checkTerms, emptyTerms, TermsForm } from "~/core/patterns";
 import type { TermsValues } from "~/core/patterns/types";
 import { Button, ChoiceGroup, Field, InlineNotice, Modal, Textarea } from "~/core/ui";
-import { type Answer, acceptJob, declineJob, type Job, proposeJobTerms } from "~/modules/jobs/jobs";
+import { type Answer, acceptJob, answerShifts, declineJob, type Job, proposeJobTerms } from "~/modules/jobs/jobs";
 
 const OWN = "own";
 
-export function JobActions({ job, answer, onAccepted, onDeclined, onProposed, declineOnly = false }: {
+export function JobActions({ job, answer, onAccepted, onDeclined, onProposed, declineOnly = false, unchecked = [] }: {
   job: Job;
+  /** The shifts he unticked in Je shifts: declined just before accepting (P.10). */
+  unchecked?: string[];
   answer: Answer;
   onAccepted?: (bookingId: string) => void;
   onDeclined: () => void;
@@ -32,9 +34,19 @@ export function JobActions({ job, answer, onAccepted, onDeclined, onProposed, de
   const bookingId = "bookingId" in answer ? answer.bookingId : job.id;
   const termsErrors = tried && choice === OWN ? checkTerms(terms, "counter_proposal") : {};
 
+  const asked = job.shifts.filter((s) => s.state === "invited").length;
+  const checked = asked - unchecked.length;
+
   async function accept() {
     setFailed(false);
     setBusy("accept");
+    if (unchecked.length > 0) {
+      const declined = await answerShifts(job.id, [], unchecked);
+      if (!declined.ok) {
+        setBusy(null);
+        return setFailed(true);
+      }
+    }
     const result = await acceptJob(answer);
     setBusy(null);
     if (!result.ok) return setFailed(true);
@@ -113,10 +125,17 @@ export function JobActions({ job, answer, onAccepted, onDeclined, onProposed, de
         <>
           {job.counter && <InlineNotice title={text("job.propose.back", { orgName: job.orgName })} body={job.counter.note ?? undefined} />}
           <div data-link-action className="flex flex-col items-start gap-3">
-            <Button variant="primary" loading={busy === "accept"} disabled={busy !== null} onClick={() => void accept()}>
-              {text("job.accept")}
-            </Button>
-            <p className="m-0 text-[14px] leading-[21px] text-text-secondary">{text("job.accept.note")}</p>
+            {asked > 0 && checked === 0 ? (
+              <InlineNotice title={text("job.accept.none")} />
+            ) : (
+              <Button variant="primary" loading={busy === "accept"} disabled={busy !== null} onClick={() => void accept()}>
+                {asked > 0 && checked < asked ? text("job.accept.part", { count: checked, total: asked }) : text("job.accept")}
+              </Button>
+            )}
+            <p className="m-0 text-[14px] leading-[21px] text-text-secondary">{text(asked > 0 ? "job.accept.note.shifts" : "job.accept.note")}</p>
+            {asked > 0 && checked < asked && checked > 0 && (
+              <p className="m-0 text-[14px] leading-[21px] text-text-secondary">{text("job.accept.part.note", { orgName: job.orgName })}</p>
+            )}
             <div className="flex flex-wrap gap-3">
               <Button disabled={busy !== null} onClick={() => setProposing(true)}>
                 {text("job.propose")}

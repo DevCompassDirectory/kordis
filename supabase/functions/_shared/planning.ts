@@ -43,6 +43,7 @@ export function planningError(code: string): FunctionError {
     case "open_proposal":
     case "role_not_in_job":
     case "wrong_state":
+    case "started":
     case "conflict":
       return { code: "conflict", reason: code };
     default:

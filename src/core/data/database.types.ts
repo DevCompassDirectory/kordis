@@ -5148,18 +5148,24 @@ export type Database = {
           updated_at: string
           assignment_clash: Json | null
           assignment_ends: string | null
+          assignment_offer_ends: string | null
+          assignment_offer_starts: string | null
           assignment_profile: string | null
           assignment_starts: string | null
           assignment_state: string | null
           is_my_assignment: boolean | null
+          worker_shift_clash: Json | null
         }
         ComputedFields:
           | "assignment_clash"
           | "assignment_ends"
+          | "assignment_offer_ends"
+          | "assignment_offer_starts"
           | "assignment_profile"
           | "assignment_starts"
           | "assignment_state"
           | "is_my_assignment"
+          | "worker_shift_clash"
         Insert: {
           booking_id?: string | null
           confirmed_at?: string | null
@@ -6688,6 +6694,10 @@ export type Database = {
         }
         Returns: string
       }
+      answer_shift_change: {
+        Args: { p_accept: boolean; p_actor: string; p_assignment: string }
+        Returns: Json
+      }
       applicable_country_rules: {
         Args: {
           b: Omit<
@@ -6760,6 +6770,24 @@ export type Database = {
         Returns: Json
       }
       assignment_ends: {
+        Args: {
+          a: Omit<
+            Database["public"]["Tables"]["shift_assignments"]["Row"],
+            Database["public"]["Tables"]["shift_assignments"]["ComputedFields"]
+          >
+        }
+        Returns: string
+      }
+      assignment_offer_ends: {
+        Args: {
+          a: Omit<
+            Database["public"]["Tables"]["shift_assignments"]["Row"],
+            Database["public"]["Tables"]["shift_assignments"]["ComputedFields"]
+          >
+        }
+        Returns: string
+      }
+      assignment_offer_starts: {
         Args: {
           a: Omit<
             Database["public"]["Tables"]["shift_assignments"]["Row"],
@@ -6867,6 +6895,7 @@ export type Database = {
         Returns: boolean
       }
       booking_shift_lines: { Args: { p_booking: string }; Returns: Json }
+      booking_shift_proposals: { Args: { p_booking: string }; Returns: Json }
       booking_signer_counts: {
         Args: { p_booking: string; p_document: string; p_signer: string }
         Returns: boolean
@@ -6926,6 +6955,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      calendar_feed_without_shifts: {
+        Args: { p_token_hash: string }
+        Returns: Json
       }
       calendar_sources_to_fetch: {
         Args: { p_source?: string }
@@ -7856,6 +7889,16 @@ export type Database = {
       }
       job_previous_terms: { Args: { p_proposal: string }; Returns: Json }
       job_proposals: { Args: { p_project: string }; Returns: Json }
+      job_shifts: {
+        Args: {
+          b: Omit<
+            Database["public"]["Tables"]["bookings"]["Row"],
+            Database["public"]["Tables"]["bookings"]["ComputedFields"]
+          >
+          p_worker: string
+        }
+        Returns: Json
+      }
       job_threshold: { Args: { p_day: string }; Returns: Json }
       job_token: {
         Args: { p_token_hash: string }
@@ -7881,6 +7924,16 @@ export type Database = {
         }
         Returns: Json
       }
+      job_view_without_shifts: {
+        Args: {
+          b: Omit<
+            Database["public"]["Tables"]["bookings"]["Row"],
+            Database["public"]["Tables"]["bookings"]["ComputedFields"]
+          >
+          p_worker: string
+        }
+        Returns: Json
+      }
       join_project_documents: {
         Args: {
           b: Omit<
@@ -7889,6 +7942,10 @@ export type Database = {
           >
         }
         Returns: undefined
+      }
+      keep_assignment: {
+        Args: { p_actor: string; p_assignment: string }
+        Returns: Json
       }
       keep_work_role: { Args: { p_role: string }; Returns: string }
       kordis_admin_check: { Args: { p_actor: string }; Returns: boolean }
@@ -8218,6 +8275,29 @@ export type Database = {
         Returns: Json
       }
       planning_mail_rows: {
+        Args: { p_ids: string[] }
+        Returns: {
+          audience: string
+          booking_id: string
+          end_time: string
+          kind: string
+          next_day: boolean
+          notification_id: string
+          org_name: string
+          person_name: string
+          project_id: string
+          project_name: string
+          shift_day: string
+          shift_name: string
+          shifts: Json
+          start_time: string
+          to_email: string
+          was_end: string
+          was_next_day: boolean
+          was_start: string
+        }[]
+      }
+      planning_mail_rows_without_answers: {
         Args: { p_ids: string[] }
         Returns: {
           audience: string
@@ -8901,6 +8981,14 @@ export type Database = {
         Args: { p_day: string; p_ends: string; p_starts: string }
         Returns: Record<string, unknown>
       }
+      shift_proposal_settle: {
+        Args: { p_actor: string; p_proposal: string }
+        Returns: undefined
+      }
+      shifts_without_answer: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       sign_off: {
         Args: { p_actor: string; p_assignments: string[] }
         Returns: Json
@@ -9139,6 +9227,16 @@ export type Database = {
         }[]
       }
       worker_org_of: { Args: { p_profile: string }; Returns: string }
+      worker_proposals: { Args: { p_project: string }; Returns: Json }
+      worker_shift_clash: {
+        Args: {
+          a: Omit<
+            Database["public"]["Tables"]["shift_assignments"]["Row"],
+            Database["public"]["Tables"]["shift_assignments"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
       works_for_org: { Args: { target_org: string }; Returns: boolean }
     }
     Enums: {

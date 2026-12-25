@@ -70,3 +70,30 @@ describe("the calendar file (H6, 3.4)", () => {
     expect(routes.project.path).toBe(feedPaths.project);
   });
 });
+
+describe("the shifts in the calendar file (P.10)", () => {
+  const job = { id: "b1", title: "Festival", location: null, orgName: "Stagelight BV", startsOn: "2027-03-09", endsOn: "2027-03-11", ownJob: true };
+  const shift = {
+    id: "a1", bookingId: "b1", shift: "Opbouw", projectName: "Festival", role: "Rigger", orgName: "Stagelight BV", employee: false,
+    location: null, startsAt: "2027-03-09T07:00:00Z", endsAt: "2027-03-09T16:00:00Z", state: "unconfirmed" as const,
+  };
+
+  it("a job with shifts is its shifts, each with its times and its state", () => {
+    const file = calendarFile({ kind: "person", events: [job], shifts: [shift, { ...shift, id: "a2", state: "confirmed" as const }] }, ORIGIN, NOW);
+    const all = lines(file);
+    expect(all).not.toContain("UID:b1@kordis");
+    expect(all).toContain("UID:a1@kordis");
+    expect(all).toContain("DTSTART:20270309T070000Z");
+    expect(all).toContain("DTEND:20270309T160000Z");
+    expect(all).toContain("STATUS:TENTATIVE");
+    expect(all).toContain("STATUS:CONFIRMED");
+    expect(all).toContain("SUMMARY:Festival\\, Opbouw");
+    expect(file.replace(/\r\n /g, "")).toContain("Opbouw als Rigger. Klus voor Stagelight BV.\\nStand: Nog niet bevestigd.");
+  });
+
+  it("an employee's shift has no company and no link", () => {
+    const file = calendarFile({ kind: "person", events: [], shifts: [{ ...shift, bookingId: null, employee: true }] }, ORIGIN, NOW);
+    expect(file.replace(/\r\n /g, "")).toContain("DESCRIPTION:Opbouw als Rigger.\\nStand: Nog niet bevestigd.");
+    expect(file).not.toContain("URL:");
+  });
+});

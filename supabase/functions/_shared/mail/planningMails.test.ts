@@ -112,3 +112,35 @@ describe("the mails of Planning", () => {
     expect(shiftChangedReminderMail("https://kordis.nl", "z@test.nl", "b1", "A", "B", [])).toBeNull();
   });
 });
+
+describe("the mails about answers on shifts (P.10)", () => {
+  const company: PlanningMailRow = { ...base, audience: "company", person_name: "Sam de Vries", booking_id: "00000000-0000-0000-0000-000000000003" };
+
+  it("sends a proposal of the zzp'er to Inhuur, with his name", () => {
+    const mail = planningMail("https://kordis.nl", { ...company, kind: "shift_proposal", shift_name: "", shift_day: "" });
+    expect(mail?.kind).toBe("shift.proposal");
+    expect(mail?.subject).toContain("Sam de Vries");
+    expect(mail?.text).toContain("https://kordis.nl/projecten/00000000-0000-0000-0000-000000000002/team");
+  });
+
+  it("names one signed-off shift, and counts more", () => {
+    const line = { name: "Opbouw", day: "2027-03-03", start: "09:00", end: "17:00", nextDay: false };
+    const one = planningMail("https://kordis.nl", { ...company, kind: "shift_signed_off", shifts: [line] });
+    expect(one?.kind).toBe("shift.signedOff");
+    const many = planningMail("https://kordis.nl", { ...company, kind: "shift_signed_off", shifts: [line, { ...line, day: "2027-03-04" }] });
+    expect(many?.kind).toBe("shift.signedOffMany");
+    expect(many?.subject).toContain("2 shifts");
+  });
+
+  it("tells the zzp'er the company's answer on his proposal, and the planners nothing", () => {
+    const worker = { ...base, audience: "worker" as const, booking_id: "00000000-0000-0000-0000-000000000003", shift_name: "", shift_day: "" };
+    expect(planningMail("https://kordis.nl", { ...worker, kind: "shift_proposal_accepted" })?.text).toContain("/klussen/00000000-0000-0000-0000-000000000003");
+    expect(planningMail("https://kordis.nl", { ...worker, kind: "shift_proposal_declined" })?.kind).toBe("shift.proposalDeclined");
+    expect(planningMail("https://kordis.nl", { ...company, kind: "shift_proposal_accepted" })).toBeNull();
+  });
+
+  it("mails a shift that began without an answer, never without the shift", () => {
+    expect(planningMail("https://kordis.nl", { ...company, kind: "shift_no_answer" })?.kind).toBe("shift.noAnswer");
+    expect(planningMail("https://kordis.nl", { ...company, kind: "shift_times_declined", shift_name: "", shift_day: "" })).toBeNull();
+  });
+});

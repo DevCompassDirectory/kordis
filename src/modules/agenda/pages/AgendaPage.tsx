@@ -12,12 +12,13 @@ import { useText } from "~/core/i18n/useText";
 import { PageShell } from "~/core/layout";
 import { href } from "~/core/routing/paths";
 import { Button, ErrorState, Skeleton } from "~/core/ui";
-import { type AgendaItem, type AgendaViewer, agendaItems, fetchAgenda, periodOf, type Show, stepAnchor, weekNumber } from "~/modules/agenda/agenda";
+import { type AgendaItem, type AgendaShift, type AgendaViewer, agendaItems, fetchAgenda, fetchMyShifts, periodOf, type Show, stepAnchor, weekNumber } from "~/modules/agenda/agenda";
 import { monthOf } from "~/modules/agenda/calendar";
 import { AgendaHeader } from "~/modules/agenda/components/AgendaHeader";
 import { ListView } from "~/modules/agenda/components/ListView";
 import { MonthView } from "~/modules/agenda/components/MonthView";
 import { ProjectDialog } from "~/modules/agenda/components/ProjectDialog";
+import { ShiftDialog } from "~/modules/agenda/components/ShiftDialog";
 import { WeekView } from "~/modules/agenda/components/WeekView";
 import { useAgendaShow, useAgendaView } from "~/modules/agenda/useAgendaView";
 
@@ -37,11 +38,20 @@ export default function AgendaPage() {
   const [chosenShow, setShow] = useAgendaShow();
   const [anchor, setAnchor] = useState(today);
   const [project, setProject] = useState<AgendaItem | null>(null);
+  const [shift, setShift] = useState<AgendaShift | null>(null);
+  const open = (item: AgendaItem) => (item.kind === "shift" ? setShift(item.shift ?? null) : setProject(item));
 
   const period = periodOf(view, anchor);
   const agenda = useQuery({
     queryKey: ["agenda", party?.orgId, period.from, period.to],
     queryFn: () => fetchAgenda(party!.orgId, period.from, period.to),
+    enabled: party !== null,
+    placeholderData: keepPreviousData,
+  });
+  // His own shifts, with their times (P.10): a job with shifts shows as its shifts.
+  const shifts = useQuery({
+    queryKey: ["myShifts", period.from, period.to],
+    queryFn: () => fetchMyShifts(period.from, period.to),
     enabled: party !== null,
     placeholderData: keepPreviousData,
   });
@@ -69,7 +79,7 @@ export default function AgendaPage() {
   // A sole trader who hires chooses what he sees (G1 5).
   const hires = worker && !!party?.canHostProjects;
   const show: Show = hires ? chosenShow : "both";
-  const items = agendaItems(data, show);
+  const items = agendaItems(data, show, shifts.data ?? []);
   const shown = items.filter((item) => item.startsOn <= period.to && item.endsOn >= period.from);
   const periodText = text("agenda.period", { from: formatShortDay(period.from), to: formatShortDay(period.to) });
 
@@ -86,8 +96,8 @@ export default function AgendaPage() {
           show={hires ? show : undefined}
           onShow={hires ? setShow : undefined}
         />
-        {view === "month" && <MonthView month={monthOf(anchor)} items={items} today={today} linkJobs={worker} onProject={setProject} />}
-        {view === "week" && <WeekView anchor={anchor} items={items} today={today} linkJobs={worker} onProject={setProject} />}
+        {view === "month" && <MonthView month={monthOf(anchor)} items={items} today={today} linkJobs={worker} onProject={open} />}
+        {view === "week" && <WeekView anchor={anchor} items={items} today={today} linkJobs={worker} onProject={open} />}
         {view === "list" && <ListView from={period.from} items={items} linkJobs={worker} />}
         {shown.length === 0 && (
           <p data-agenda-empty="" className="m-0 text-[14px] text-text-secondary">
@@ -109,6 +119,7 @@ export default function AgendaPage() {
         </div>
       </div>
       <ProjectDialog project={project} onClose={() => setProject(null)} />
+      <ShiftDialog shift={shift} onClose={() => setShift(null)} onChanged={() => void shifts.refetch()} />
     </PageShell>
   );
 }

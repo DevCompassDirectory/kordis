@@ -134,6 +134,13 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | `projects.period` | Maand |
 | `projects.period.all` | Alle maanden |
 | `projects.row.lead` | Projectleider: {name} |
+| `projects.row.open` | Project openen |
+| `projects.row.label.places` | Plekken |
+| `projects.row.label.dossiers` | Dossiers |
+| `projects.row.label.waiting` | Wacht op jou |
+| `projects.row.label.lead` | Projectleider |
+| `projects.row.places.none` | Nog niemand ingehuurd |
+| `projects.row.dossiers.none` | Nog geen dossiers |
 | `projects.empty.title` | Nog geen projecten |
 | `projects.empty.body` | Een project is de plek waar je de mensen voor een klus bij elkaar zet: de rollen die je nodig hebt, wie je inhuurt en wat jullie afspreken. |
 | `projects.empty.lead` | Je ziet hier de projecten waar jij leider van bent. Dat zijn er nog geen. |

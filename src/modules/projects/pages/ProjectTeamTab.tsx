@@ -25,6 +25,7 @@ import { CancelDialog } from "~/modules/projects/components/CancelDialog";
 import { MessagesDialog } from "~/modules/projects/components/MessagesDialog";
 import { PersonPanel } from "~/modules/projects/components/team/PersonPanel";
 import { TeamPeople } from "~/modules/projects/components/team/TeamPeople";
+import { TimesProposalDialog } from "~/modules/projects/components/team/TimesProposalDialog";
 import { fetchPeople, type PeoplePerson, remindBooking } from "~/modules/projects/people";
 import { useProjectOutlet } from "~/modules/projects/pages/ProjectPage";
 import { planningTotals, type PlanningShift } from "~/modules/projects/planning";
@@ -41,7 +42,12 @@ import {
   type StaffCandidate,
   type TeamPerson,
   teamPeople,
+  fetchWorkerProposals,
+  keepAssignment,
+  waitingNoAnswer,
   waitingOnTimes,
+  waitingSignedOff,
+  type WorkerProposal,
 } from "~/modules/projects/team";
 import { projectKey } from "~/modules/projects/useProject";
 import { planningKey, usePlanning } from "~/modules/projects/usePlanning";
@@ -69,6 +75,8 @@ export default function ProjectTeamTab() {
   const [over, setOver] = useState<{ shift: PlanningShift; roleId: string; remove: Set<string> } | null>(null);
   const [confirming, setConfirming] = useState(false);
   const people = useQuery({ queryKey: ["projectPeople", project.id], queryFn: () => fetchPeople(project.id) });
+  const timesProposals = useQuery({ queryKey: ["workerProposals", project.id], queryFn: () => fetchWorkerProposals(project.id) });
+  const [viewing, setViewing] = useState<WorkerProposal | null>(null);
   // ?persoon= from a dossier opens his panel on Per persoon (E4.1 4); closing it takes the word off the address.
   const asked = params.get("persoon");
   const [chosen, setPanel] = useState<PeoplePerson | null>(null);
@@ -94,6 +102,7 @@ export default function ProjectTeamTab() {
     await queryClient.invalidateQueries({ queryKey: projectKey(project.id) });
     await queryClient.invalidateQueries({ queryKey: ["teamCandidates", project.id] });
     await queryClient.invalidateQueries({ queryKey: ["projectPeople", project.id] });
+    await queryClient.invalidateQueries({ queryKey: ["workerProposals", project.id] });
   };
 
   const problem = (error: Parameters<typeof errorText>[0]) => {
@@ -263,6 +272,54 @@ export default function ProjectTeamTab() {
     ) : null,
   }));
 
+  // P.10: a proposal on days and times, a sign-off with a place open, and a changed shift that began unanswered.
+  const proposalsWaiting = (timesProposals.data ?? []).map((p) => ({
+    key: `times-${p.proposal.id}`,
+    text: text("team.waiting.proposal", { name: p.name }),
+    action: canEdit ? (
+      <Button size="sm" onClick={() => setViewing(p)}>
+        {text("team.waiting.proposal.action")}
+      </Button>
+    ) : null,
+  }));
+  const signedOffWaiting = waitingSignedOff(plan).map(({ person, shift }) => ({
+    key: `off-${person.id}`,
+    text: text("team.waiting.signedOff", { name: person.name ?? "", shift: shift.name }),
+    action: canEdit ? (
+      <Button
+        size="sm"
+        onClick={() => {
+          setView("day");
+          toggle([{ shiftId: shift.id, roleId: person.roleId }], true);
+          setWho(true);
+        }}
+      >
+        {text("team.waiting.signedOff.action")}
+      </Button>
+    ) : null,
+  }));
+  const noAnswerWaiting = waitingNoAnswer(plan).map(({ person, shift }) => ({
+    key: `late-${person.id}`,
+    text: text("team.waiting.noAnswer", { name: person.name ?? "", shift: shift.name }),
+    action: canEdit ? (
+      <div className="flex flex-wrap gap-2">
+        <Button
+          size="sm"
+          onClick={async () => {
+            const result = await keepAssignment(person.id);
+            if (!result.ok) return problem(result.error);
+            await refresh();
+          }}
+        >
+          {text("team.waiting.noAnswer.keep")}
+        </Button>
+        <Button size="sm" variant="ghost" onClick={() => setClearing({ person, shift, last: isLast(person) })}>
+          {text("team.waiting.noAnswer.clear")}
+        </Button>
+      </div>
+    ) : null,
+  }));
+
   const chosenShifts = slots
     .map((s) => {
       const shift = plan.shifts.find((x) => x.id === s.shiftId);
@@ -291,7 +348,7 @@ export default function ProjectTeamTab() {
       {plan.changedSinceConfirm && <InlineNotice variant="neutral" title={text("team.confirmed.changed")} />}
       {canEdit && totals.count.open === 0 && totals.count.asked === 0 && !plan.confirmedAt && <InlineNotice variant="neutral" title={text("team.allFilled")} />}
 
-      <WaitingList title={text("team.waiting.title")} items={[...jobWaiting, ...timesWaiting]} />
+      <WaitingList title={text("team.waiting.title")} items={[...jobWaiting, ...proposalsWaiting, ...signedOffWaiting, ...noAnswerWaiting, ...timesWaiting]} />
       {canHire && <JobProposals projectId={project.id} />}
 
       <div className="flex flex-col gap-3">
@@ -337,6 +394,15 @@ export default function ProjectTeamTab() {
         />
       )}
 
+      <TimesProposalDialog
+        proposal={viewing}
+        onClose={() => setViewing(null)}
+        onDone={(message) => {
+          setViewing(null);
+          toast.confirm(message);
+          void refresh();
+        }}
+      />
       {clearing?.last && (
         <Modal open onClose={() => setClearing(null)} title={text("team.clear.title", { name: clearing.person.name ?? "", shift: clearing.shift.name })}>
           <div className="flex flex-col gap-4" data-clear-last="">
