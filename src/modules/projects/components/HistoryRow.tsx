@@ -64,7 +64,7 @@ export function HistoryRow({ row, projectId }: { row: Row; projectId: string }) 
         {(row.bookingId || row.dossierId) && (
           <div className="flex flex-wrap gap-2">
             {row.bookingId && (
-              <Button variant="ghost" size="sm" href={href("projectPeople", { id: projectId })}>
+              <Button variant="ghost" size="sm" href={`${href("projectTeam", { id: projectId })}?persoon=${row.bookingId}`}>
                 {text("history.open.job")}
               </Button>
             )}

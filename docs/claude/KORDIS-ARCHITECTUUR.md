@@ -1817,3 +1817,12 @@ Bij P.9a. Pascal vond het project rommelig: je zag slecht wat je aan het doen wa
 | De oude adressen | `/mensen` opent Dossiers, `/documenten`, `/buitenland` en `/keten` openen Dossiers bij hun onderdeel, `/dagen` opent Opzet bij Dagen en shifts. Ze blijven werken, omdat er mails mee zijn verstuurd (CLAUDE.md). Nieuwe mails linken in P.9b naar de nieuwe adressen; de tekst van de knoppen blijft |
 | De teksten | de nieuwe sleutels staan in MPA 1, onder Het project in drie stappen, met wat ze vervangen. De oude blijven tot P.9b, zodat `npm run texts` klopt. De naamruimten `people` (Dossiers) en `team` (Inhuur) blijven |
 | Inhuren voor een rol | gebeurt in Inhuur, op de plekken van die rol. De knop Persoon inhuren voor deze rol op een rol vervalt, en de rij van een rol zegt alleen hoeveel er nodig zijn |
+| Gebouwd in P.9b (25-12) | de keuzes die nergens stonden, de eenvoudigste: |
+| De plekken op E2 | uit een nieuwe leesfunctie `project_places` (migratie 0078): per project het totaal van de plekken en hoeveel er bezet zijn, per shift en rol nooit meer dan nodig. `project_overview` blijft zoals hij is, omdat `project_detail` erop leunt |
+| De rekenregels van de tegels | op een plek, `modules/projects/projectSteps.ts`: wat elke tegel telt, wat op je wacht en waar het project opent. De kop, de opening en de rij op E2 tellen zo hetzelfde |
+| Het paneel van een persoon | een venster boven Inhuur, zoals Persoon inhuren. Vanuit een dossier, Historie of een melding opent het met `?persoon=` |
+| Per persoon | de groepen als lijst met de stand en de knop, daaronder de dagen als kolommen met Staat op deze dag twee keer. Op een telefoon zonder de dagen. De groep Crew van een leverancier komt met de pagina's van crew (P.12) |
+| De oude tabs | Documenten, Buitenland en Keten blijven als bestand en zijn de onderdelen van Dossiers. Wat erin werkt, hoeft zo niet opnieuw. Mensen en het oude raster zijn weg; de rij van een persoon is een bouwsteen, `PersonRow`, voor Inhuur en Dossiers |
+| Afronden en Vastleggen | staan in Wat op je wacht en als knop op de rij van die persoon. Het is dezelfde handeling |
+| De oude adressen | een route, `ProjectRedirect`, voor alle vijf; hij houdt `?afgerond=` |
+| Een rol op het project (E11) | houdt Persoon inhuren voor deze rol, zoals E11 zegt. Alleen het menu op de rij in Opzet verliest het |

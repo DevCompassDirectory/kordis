@@ -26,6 +26,9 @@ export interface PersonStepRowProps {
   /** A menu after the action: Klus bekijken, Bericht sturen, Annuleren. */
   menu?: ReactNode;
   viewer?: PersonStepInput["viewer"];
+  /** The words of where it stands when a page shows another side of the job, such as Geaccepteerd in Inhuur
+   * (J2 3). Then the step has no action here; the page may still give a menu. */
+  stateText?: string;
 }
 
 /**
@@ -46,6 +49,7 @@ export function PersonStepRow({
   notes = [],
   menu,
   viewer = "manager",
+  stateText,
 }: PersonStepRowProps) {
   const text = useText();
   const words = personStepText(step, viewer);
@@ -83,7 +87,7 @@ export function PersonStepRow({
 
   const where = (
     <span key="step" data-step={step} className="flex flex-col">
-      <span className="sm:text-text-primary">{text(words.label, values)}</span>
+      <span className="sm:text-text-primary">{stateText ?? text(words.label, values)}</span>
       {missingRequired > 0 && (
         <span data-missing="" className="text-[12px] leading-[18px] text-text-muted">
           {text("status.step.missing", { count: missingRequired })}
@@ -97,7 +101,7 @@ export function PersonStepRow({
     </span>
   );
   const action =
-    words.action && (actionHref || onAction) ? (
+    !stateText && words.action && (actionHref || onAction) ? (
       <Button variant="secondary" size="sm" href={actionHref} onClick={actionHref ? undefined : onAction} loading={actionBusy}>
         {text(words.action)}
       </Button>

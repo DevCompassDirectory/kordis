@@ -11,7 +11,7 @@ export function feedText(key: FeedKey, values: Record<string, string> = {}): str
 }
 
 /** The paths the events link to. Kept equal to src/core/routing/paths.ts by a test. */
-export const feedPaths = { job: "/klussen/:id", projectPeople: "/projecten/:id/mensen" } as const;
+export const feedPaths = { job: "/klussen/:id", project: "/projecten/:id" } as const;
 
 export interface PersonEvent {
   id: string;
@@ -116,7 +116,7 @@ export function calendarFile(feed: Feed, origin: string, now: Date): string {
     }
   } else {
     for (const e of feed.events) {
-      const url = `${origin}${feedPaths.projectPeople.replace(":id", e.projectId)}`;
+      const url = `${origin}${feedPaths.project.replace(":id", e.projectId)}`;
       event(
         lines,
         {

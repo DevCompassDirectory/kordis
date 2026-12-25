@@ -8358,6 +8358,14 @@ export type Database = {
         }[]
       }
       project_people: { Args: { p_project: string }; Returns: Json }
+      project_places: {
+        Args: { p_org: string }
+        Returns: {
+          filled: number
+          project_id: string
+          total: number
+        }[]
+      }
       project_planning: { Args: { p_project: string }; Returns: Json }
       project_role_certificates_json: {
         Args: { p_role: string }

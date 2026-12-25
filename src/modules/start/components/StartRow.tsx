@@ -64,8 +64,8 @@ export function rowHref(row: Row): string | null {
     case "lock_lead":
       return href("dossier", { id: row.dossierId });
     case "proposal":
-      // Where the company answers a proposal of the worker today: the proposals on the tab Mensen.
-      return `${href("projectPeople", { id: row.projectId })}#voorstellen`;
+      // Where the company answers a proposal of the worker: the proposals in Inhuur (J2 3).
+      return `${href("projectTeam", { id: row.projectId })}#voorstellen`;
     case "agreement":
       return href("networkPerson", { id: row.connectionId });
     case "assign":
@@ -73,15 +73,16 @@ export function rowHref(row: Row): string | null {
       return href("inquiry", { id: row.inquiryId });
     case "sign":
       return href("signingDocument", { id: row.requestId });
+    case "noAnswer":
+      return href("projectTeam", { id: row.projectId });
     case "certificate":
     case "intake":
-    case "noAnswer":
-      return href("projectPeople", { id: row.projectId });
+      return href("projectDossiers", { id: row.projectId });
     case "abroad":
-      return href("projectAbroad", { id: row.projectId });
+      return `${href("projectDossiers", { id: row.projectId })}#buitenland`;
     case "noSignature":
       // A standing agreement has no project: then the document itself, where Herinner is too.
-      return row.projectId ? href("projectPeople", { id: row.projectId }) : href("signingDocument", { id: row.requestId });
+      return row.projectId ? `${href("projectDossiers", { id: row.projectId })}#documenten` : href("signingDocument", { id: row.requestId });
     case "project":
       return href("project", { id: row.projectId });
   }

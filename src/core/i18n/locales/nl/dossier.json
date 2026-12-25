@@ -98,7 +98,6 @@
   "lock.error.template": "Vastleggen kan nog niet: de tekst van de opdrachtbevestiging staat nog niet klaar.",
   "lock.pending": "Het dossier is vastgelegd. De opdrachtbevestiging is nog niet klaar.",
   "lock.retry": "Opnieuw proberen",
-  "lock.unmailed": "Het dossier is vastgelegd. De mail aan {name} is niet aangekomen. Probeer het later opnieuw vanaf de tab Mensen.",
   "locked.hash": "Kenmerk {hash}",
   "documents.empty": "Er zijn nog geen documenten.",
   "documents.open": "Openen",
@@ -184,5 +183,6 @@
   "bundle.check.morning": "Wie {name} 's ochtends zegt wat er gebeurt: {answer}",
   "bundle.check.report": "Bij wie {name} zich meldt als iets niet lukt: {answer}",
   "bundle.check.own": "de opdrachtnemer die {name} meenam",
-  "bundle.check.end_client": "{orgName}"
+  "bundle.check.end_client": "{orgName}",
+  "lock.unmailed.dossiers": "Het dossier is vastgelegd. De mail aan {name} is niet aangekomen. Probeer het later opnieuw met Herinner in Dossiers."
 }

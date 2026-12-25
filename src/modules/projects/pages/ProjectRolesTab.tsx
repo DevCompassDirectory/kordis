@@ -77,7 +77,7 @@ export default function ProjectRolesTab() {
           )}
           <List columns={["minmax(0,1fr)", "auto"]}>
             {roles.data.map((role) => (
-              <RoleRow key={role.id} projectId={project.id} role={role} names={names} onRemove={setRemoving} canHire={canAdd} />
+              <RoleRow key={role.id} projectId={project.id} role={role} names={names} onRemove={setRemoving} />
             ))}
           </List>
           {roles.data.some((role) => questionsOpen(role) > 0) && <InlineNotice variant="neutral" title={text("roles.questions.note")} />}

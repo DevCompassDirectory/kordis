@@ -5,7 +5,7 @@ import texts from "./nl.json" with { type: "json" };
 import { mailText, render } from "./templates.ts";
 
 /** Equal to the register in src/core/routing/paths.ts; a test keeps them equal. */
-export const jobPaths = { job: "/klus/", myJob: "/klussen/", project: "/projecten/", people: "/mensen" } as const;
+export const jobPaths = { job: "/klus/", myJob: "/klussen/", project: "/projecten/", team: "/team" } as const;
 
 const footer = () => [mailText("footer.what"), mailText("footer.who"), mailText("footer.notYou")];
 
@@ -59,15 +59,15 @@ function answer(key: AnswerKey, to: string, url: string, values: Record<string, 
 }
 
 /** The tab Mensen of the project, where the company sees the job. */
-export const projectPeopleUrl = (origin: string, projectId: string) => `${origin}${jobPaths.project}${projectId}${jobPaths.people}`;
+export const projectTeamUrl = (origin: string, projectId: string) => `${origin}${jobPaths.project}${projectId}${jobPaths.team}`;
 
 /** To the company: he accepted the job and its terms. */
 export const jobAcceptedMail = (origin: string, to: string, projectId: string, name: string, projectName: string) =>
-  answer("job.accepted", to, projectPeopleUrl(origin, projectId), { name, projectName });
+  answer("job.accepted", to, projectTeamUrl(origin, projectId), { name, projectName });
 
 /** To the company: he does not do this job. The reason stays in Kordis. */
 export const jobDeclinedMail = (origin: string, to: string, projectId: string, name: string, projectName: string) =>
-  answer("job.declined", to, projectPeopleUrl(origin, projectId), { name, projectName });
+  answer("job.declined", to, projectTeamUrl(origin, projectId), { name, projectName });
 
 /** A proposal of other terms: to the company at its project, or to the zzp'er at his job. Never the terms. */
 export const jobProposalMail = (origin: string, to: string, url: string, name: string, projectName: string) =>
@@ -101,7 +101,7 @@ export const jobCancelledMail = (origin: string, to: string, url: string, orgNam
 
 /** The zzp'er cannot after all. His message stands at the job. */
 export const jobWithdrewMail = (origin: string, to: string, projectId: string, name: string, projectName: string) =>
-  notice("job.withdrew", to, projectPeopleUrl(origin, projectId), { name, projectName });
+  notice("job.withdrew", to, projectTeamUrl(origin, projectId), { name, projectName });
 
 /** A new message at a job. Never the text. */
 export const jobMessageMail = (to: string, url: string, name: string, projectName: string) =>

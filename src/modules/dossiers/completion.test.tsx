@@ -11,7 +11,7 @@ import { setSupabaseForTest } from "~/core/data/supabase";
 import { completionFrom } from "~/modules/dossiers/completion";
 import CompletePage from "~/modules/dossiers/pages/CompletePage";
 import ProjectPage from "~/modules/projects/pages/ProjectPage";
-import ProjectPeopleTab from "~/modules/projects/pages/ProjectPeopleTab";
+import ProjectDossiersTab from "~/modules/projects/pages/ProjectDossiersTab";
 import { fakeSupabase, membership } from "~/test/fakeSupabase";
 
 const options = [
@@ -93,7 +93,16 @@ function open(path: string, rpc: Record<string, unknown>) {
       organizations: [{ id: "a", free_dossiers_used: 0 }],
       org_entitlements: [{ org_id: "a", module_key: "core", is_active: true, source: "pilot", valid_until: "2099-12-31" }],
     },
-    rpc: { admin_step: "none", project_detail: [project], job_proposals: [], booking_messages_for: [], ...rpc },
+    rpc: {
+      admin_step: "none",
+      project_detail: [project],
+      job_proposals: [],
+      booking_messages_for: [],
+      project_documents: [],
+      project_abroad: { active: false, countries: [], people: [] },
+      project_chain: { roots: [], referrals: [] },
+      ...rpc,
+    },
   });
   const router = createMemoryRouter(
     [
@@ -101,7 +110,7 @@ function open(path: string, rpc: Record<string, unknown>) {
         Component: AppLayout,
         children: [
           { path: "/dossiers/:id/afronden", Component: CompletePage },
-          { path: "/projecten/:id", Component: ProjectPage, children: [{ path: "mensen", Component: ProjectPeopleTab }] },
+          { path: "/projecten/:id", Component: ProjectPage, children: [{ path: "dossiers", Component: ProjectDossiersTab }] },
           { path: "/projecten/:id/rollen/:roleId", Component: () => <p>rol</p> },
         ],
       },
@@ -179,7 +188,7 @@ describe("E9 Afronden per persoon", () => {
     await waitFor(() => expect(calls.at(-1)).toEqual({ name: "remind-booking", body: { bookingId: "b1" } }));
   });
 
-  it("alles bevestigd: Bekijk de uitkomst telt, en terug naar Mensen met de volgende", async () => {
+  it("alles bevestigd: Bekijk de uitkomst telt, en terug naar Dossiers met de volgende", async () => {
     const calls = functions(() => ({ ok: true, data: { dossierId: "d1", bookingId: "b1", projectId: "p1" } }));
     const confirmed = { value: "a", note: null, source: "role", confirmed: true };
     const all = completion({
@@ -198,7 +207,7 @@ describe("E9 Afronden per persoon", () => {
     expect(await screen.findByText("3 van 3 vragen bevestigd")).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Bekijk de uitkomst" }));
     await waitFor(() => expect(calls.at(-1)).toEqual({ name: "evaluate-dossier", body: { dossierId: "d1" } }));
-    await waitFor(() => expect(router.state.location.pathname + router.state.location.search).toBe("/projecten/p1/mensen?afgerond=b1"));
+    await waitFor(() => expect(router.state.location.pathname + router.state.location.search).toBe("/projecten/p1/dossiers?afgerond=b1"));
     expect(await screen.findByText("De uitkomst staat klaar. Je bekijkt en legt hem vast in het dossier.")).toBeTruthy();
   });
 

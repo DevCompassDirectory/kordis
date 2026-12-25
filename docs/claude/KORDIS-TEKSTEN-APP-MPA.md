@@ -35,7 +35,6 @@ Tussen accolades staat wat de app invult: `{name}`, `{date}`, `{start}`, `{end}`
 | Sleutel | Tekst |
 |---|---|
 | `project.steps.label` | Stappen van dit project |
-| `project.steps.project` | Project |
 | `project.steps.team` | Inhuur |
 | `project.steps.roles.done_one` | {count} rol |
 | `project.steps.roles.done_other` | {count} rollen |
@@ -43,7 +42,6 @@ Tussen accolades staat wat de app invult: `{name}`, `{date}`, `{start}`, `{end}`
 | `project.steps.project.done` | {roles}, {days} met {shifts} |
 | `project.steps.project.noShifts` | {roles}, nog geen shifts |
 | `project.steps.team.done` | {filled} van de {total} plekken bezet |
-| `project.steps.team.empty` | Nog niemand ingepland |
 | `project.steps.next.team` | Volgende: inhuur |
 | `project.steps.confirmed` | Planning bevestigd op {date} |
 | `project.steps.confirmed.link` | Naar Inhuur |
@@ -52,18 +50,14 @@ Tussen accolades staat wat de app invult: `{name}`, `{date}`, `{start}`, `{end}`
 
 | Sleutel | Tekst |
 |---|---|
-| `project.tab.project` | Project |
 | `project.tab.team` | Inhuur |
 | `project.section.roles` | Rollen |
 | `project.section.days` | Dagen en shifts |
 | `project.tab.chat` | Chat |
-| `project.action.roles` | Rollen toevoegen |
-| `project.action.days` | Dagen invullen |
 | `project.action.plan` | Iemand inplannen |
 | `project.count.slots` | {filled} van de {total} plekken bezet, {asked} gevraagd, {open} open |
 | `project.count.slots.none` | Nog geen plekken |
 | `project.menu.duplicate` | Dupliceren |
-| `project.menu.hire` | Persoon inhuren zonder shifts |
 
 `project.count` blijft voor de dossiers. Bij een project met shifts staan de twee tellingen naast elkaar, zonder kleur.
 
@@ -121,6 +115,7 @@ De knoppen Afronden, Bekijk en leg vast, Herinner en Dossier, en de standen, zij
 | `team.person.group.staff` | Eigen medewerkers | |
 | `team.person.group.hired` | Ingehuurd | |
 | `team.person.toDossiers` | Naar Dossiers | |
+| `team.person.open` | Shifts en klus | |
 | `team.person.closed` | Afgewezen en geannuleerd | |
 | `team.person.empty` | Nog niemand op dit project. | `team.grid.empty` |
 | `team.noDays.link.setup` | Naar Opzet | `team.noDays.link` |
@@ -321,7 +316,6 @@ Voor de zzp'er (D2, F4), de medewerker en het crewlid (G1). De woorden volgen F4
 | `team.select.count_other` | {count} plekken gekozen |
 | `team.select.clear` | Keuze wissen |
 | `team.noDays` | Eerst de dagen: zet de shifts erin, dan zie je hier de open plekken. |
-| `team.noDays.link` | Naar Dagen |
 | `team.noRoles` | Eerst de rollen: welke mensen heb je nodig? |
 | `team.noRoles.link` | Naar Rollen |
 | `team.allFilled` | Alle plekken zijn bezet. Bevestig de planning, dan weet iedereen dat zijn shifts vaststaan. |
@@ -368,7 +362,6 @@ Voor de zzp'er (D2, F4), de medewerker en het crewlid (G1). De woorden volgen F4
 | Sleutel | Tekst |
 |---|---|
 | `team.grid.person` | Wie |
-| `team.grid.empty` | Nog niemand ingepland. |
 | `team.grid.double` | Staat op deze dag twee keer |
 
 ### Wie (het paneel)
@@ -802,7 +795,6 @@ Naamruimte `people`. De shifts van iemand staan kort als `shift.days`, en openge
 
 | Sleutel | Tekst | Vervangt bij de bouw |
 |---|---|---|
-| `people.empty.body.planning` | Hier staat iedereen met een klus op dit project, met zijn dossier. Iemand inplannen doe je in Inhuur. | `people.empty.body` |
 | `people.cancel.body.shifts` | {name} gaat van al zijn shifts op dit project af. Open verzoeken om te tekenen vervallen. Een vastgelegd dossier wordt ingetrokken. {name} krijgt een bericht met je reden. | `people.cancel.body` |
 
 ---

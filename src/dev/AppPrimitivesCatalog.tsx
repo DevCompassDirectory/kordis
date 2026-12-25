@@ -15,6 +15,7 @@ import {
   Skeleton,
   Switch,
   tabPanelProps,
+  StepTabs,
   Tabs,
   ToastProvider,
   useToast,
@@ -174,6 +175,18 @@ export function AppPrimitivesCatalog() {
         <div {...tabPanelProps(tab)} className="rounded-sm text-[14px] text-text-secondary">
           Het tabblad {tab}.
         </div>
+      </Section>
+
+      <Section title="StepTabs">
+        <StepTabs
+          label="Stappen van dit project"
+          current="team"
+          steps={[
+            { key: "setup", number: 1, label: "Opzet", question: "Wat heb je nodig?", state: "3 rollen, 4 dagen met 9 shifts", href: "#opzet" },
+            { key: "team", number: 2, label: "Inhuur", question: "Wie komt er?", state: "18 van de 42 plekken bezet", waiting: { count: 2, label: "2 wachten op jou" }, href: "#inhuur" },
+            { key: "dossiers", number: 3, label: "Dossiers", question: "Is het geregeld?", state: "4 van de 12 dossiers compleet", waiting: { count: 1, label: "1 wacht op jou" }, href: "#dossiers" },
+          ]}
+        />
       </Section>
 
       <Section title="Switch">

@@ -110,8 +110,6 @@ De regels zelf, met hun bron, staan in de database en komen uit DOSSIER hoofdstu
 | `abroad.people.reference` | Kenmerk: {reference} |
 | `abroad.own.none` | Jullie hoeven hier zelf niets te regelen. |
 | `abroad.own.saved` | Opgeslagen als geregeld. |
-| `abroad.none.title` | Niemand werkt in het buitenland |
-| `abroad.none.body` | Deze tab vult zich zodra een rol op dit project buiten Nederland werkt. |
 
 ---
 
@@ -189,7 +187,6 @@ De regels zelf, met hun bron, staan in de database en komen uit DOSSIER hoofdstu
 | `chain.readonly` | In een keten kun je niets wijzigen. De schakels daaronder zijn van {name}. |
 | `chain.days` | {from} tot en met {to} |
 | `chain.own` | Jullie klus met {name} |
-| `chain.open` | Bekijk op Mensen |
 | `chain.unit.hour` | per uur |
 | `chain.unit.day` | per dag |
 | `chain.unit.fixed` | voor de klus |

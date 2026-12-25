@@ -41,5 +41,5 @@
   "done": "De uitkomst staat klaar. Je bekijkt en legt hem vast in het dossier.",
   "error.incomplete": "Nog {count} vragen zonder bevestiging. Bevestig ze eerst.",
   "locked": "Dit dossier is vastgelegd. Afronden kan niet meer.",
-  "back": "Naar Mensen"
+  "back.dossiers": "Naar Dossiers"
 }

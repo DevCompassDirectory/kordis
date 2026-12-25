@@ -1,11 +1,9 @@
 {
   "add": "Rol toevoegen",
-  "row.count": "{hired} van {needed} ingehuurd",
   "row.questions.done": "De elf vragen zijn beantwoord",
   "row.questions.open": "Nog {count} vragen open",
   "row.certificates.none": "Geen vereiste certificaten",
   "row.open": "Openen",
-  "row.hire": "Persoon inhuren voor deze rol",
   "add.title": "Rol toevoegen",
   "add.new": "Een nieuwe rol",
   "add.new.body": "Met een eigen naam en eigen eisen.",
@@ -25,5 +23,6 @@
   "pick.own.body": "De naam en de eisen gaan mee. Je vult alleen in wat bij dit project hoort.",
   "pick.examples": "Voorbeelden",
   "pick.answers": "Antwoorden gaan mee als voorstel",
-  "pick.newButton": "Nieuwe rol maken"
+  "pick.newButton": "Nieuwe rol maken",
+  "row.needed": "{count} nodig"
 }

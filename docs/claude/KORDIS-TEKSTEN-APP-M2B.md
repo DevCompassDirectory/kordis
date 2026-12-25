@@ -160,7 +160,6 @@ De stand van een klus op Klussen (F3) gebruikt de woorden `status.step.worker.*`
 
 | Sleutel | Tekst |
 |---|---|
-| `people.filter.all` | Alle rollen |
 
 De stand `proposal_back` (TEKSTEN-APP-M2A, `status.step`) is erbij gekomen: het bedrijf stelde iets anders voor na een voorstel van de zzp'er. Voor het bedrijf heet hij Wacht op {name}, met Herinner; voor de zzp'er Jij: voorstel van {orgName}.
 
@@ -172,8 +171,6 @@ Sinds 25-12 is dit stap 3 van het project, Dossiers, en staat de klus per persoo
 
 | Sleutel | Tekst |
 |---|---|
-| `people.filter.role` | Rol |
-| `people.filter.mine` | Alleen wat op mij wacht |
 | `people.role.open` | Nog {count} open |
 | `people.role.hire` | Persoon inhuren voor {role} |
 | `people.also` | Ook: {roles} |
@@ -182,8 +179,6 @@ Sinds 25-12 is dit stap 3 van het project, Dossiers, en staat de klus per persoo
 | `people.menu.cancel` | Annuleren |
 | `people.closed` | Afgewezen en geannuleerd |
 | `people.withdrew` | {name} heeft zich teruggetrokken: {message} |
-| `people.empty.title` | Nog niemand ingehuurd |
-| `people.empty.body` | Huur de eerste persoon in voor dit project. |
 | `people.empty.noRoles` | Begin bij de rollen. Daarna huur je mensen in. |
 | `people.updated` | Er is iets veranderd. De lijst is bijgewerkt. |
 | `people.cancel.title` | De klus van {name} annuleren |
@@ -265,7 +260,6 @@ Sinds 25-12 is dit stap 3 van het project, Dossiers, en staat de klus per persoo
 | `complete.done` | De uitkomst staat klaar. Je bekijkt en legt hem vast in het dossier. |
 | `complete.error.incomplete` | Nog {count} vragen zonder bevestiging. Bevestig ze eerst. |
 | `complete.locked` | Dit dossier is vastgelegd. Afronden kan niet meer. |
-| `complete.back` | Naar Mensen |
 
 ---
 
@@ -382,7 +376,6 @@ Sinds 25-12 is dit stap 3 van het project, Dossiers, en staat de klus per persoo
 | `dossier.lock.error.template` | Vastleggen kan nog niet: de tekst van de opdrachtbevestiging staat nog niet klaar. |
 | `dossier.lock.pending` | Het dossier is vastgelegd. De opdrachtbevestiging is nog niet klaar. |
 | `dossier.lock.retry` | Opnieuw proberen |
-| `dossier.lock.unmailed` | Het dossier is vastgelegd. De mail aan {name} is niet aangekomen. Probeer het later opnieuw vanaf de tab Mensen. |
 | `dossier.locked.hash` | Kenmerk {hash} |
 | `dossier.documents.empty` | Er zijn nog geen documenten. |
 | `dossier.documents.open` | Openen |

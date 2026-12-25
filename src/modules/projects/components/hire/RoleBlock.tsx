@@ -135,7 +135,7 @@ export function RoleBlock({
           </div>
         )}
 
-        {country && country !== "NL" && <InlineNotice title={text("hire.role.abroad", { country: text(countryKey(country)) })} />}
+        {country && country !== "NL" && <InlineNotice title={text("hire.role.abroad.dossiers", { country: text(countryKey(country)) })} />}
       </div>
     </Card>
   );

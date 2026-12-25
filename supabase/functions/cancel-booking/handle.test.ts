@@ -57,7 +57,7 @@ describe("cancel-booking", () => {
     await handle(post({ bookingId: BOOKING, reason: "Ik ben ziek" }), deps);
     expect(mails.map((m) => m.to)).toEqual(["petra@podium.nl", "lars@podium.nl"]);
     expect(mails[0]!.kind).toBe("job.withdrew");
-    expect(mails[0]!.text).toContain(`${ORIGIN}/projecten/${PROJECT}/mensen`);
+    expect(mails[0]!.text).toContain(`${ORIGIN}/projecten/${PROJECT}/team`);
     expect(mails[0]!.text).not.toContain("ziek");
   });
 

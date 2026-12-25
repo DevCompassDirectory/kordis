@@ -195,11 +195,11 @@ export function targetOf(item: NotificationItem): string | null {
     case "deadline_intake":
       return href("intake");
     case "deadline_certificate_other":
-      return t.projectId ? href("projectPeople", { id: t.projectId }) : null;
+      return t.projectId ? href("projectDossiers", { id: t.projectId }) : null;
     case "deadline_abroad":
     case "deadline_abroad_other":
       if (worker && t.bookingId) return href("job", { id: t.bookingId });
-      return t.projectId ? href("projectAbroad", { id: t.projectId }) : null;
+      return t.projectId ? `${href("projectDossiers", { id: t.projectId })}#buitenland` : null;
     case "export_ready":
       return `${href("dossiers")}?export=ready`;
     case "copy_ready":
@@ -215,9 +215,9 @@ export function targetOf(item: NotificationItem): string | null {
   if (t.inquiryId) return worker ? href("myInquiry", { id: t.inquiryId }) : href("inquiry", { id: t.inquiryId });
   if (t.connectionId && !t.projectId) return worker ? href("client", { id: t.connectionId }) : href("networkPerson", { id: t.connectionId });
   if (t.dossierId && !worker) return href("dossier", { id: t.dossierId });
-  if (t.documentId && t.projectId) return href("projectDocuments", { id: t.projectId });
+  if (t.documentId && t.projectId) return `${href("projectDossiers", { id: t.projectId })}#documenten`;
   if (worker && t.bookingId) return href("job", { id: t.bookingId });
-  if (t.projectId) return t.bookingId ? href("projectPeople", { id: t.projectId }) : href("project", { id: t.projectId });
+  if (t.projectId) return t.bookingId ? `${href("projectTeam", { id: t.projectId })}?persoon=${t.bookingId}` : href("project", { id: t.projectId });
   return null;
 }
 

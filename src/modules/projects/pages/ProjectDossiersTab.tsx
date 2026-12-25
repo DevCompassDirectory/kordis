@@ -1,0 +1,242 @@
+// E4.1 Dossiers, step 3 of the project (ARCHITECTUUR 3.101): is it arranged? On top what waits on you, Afronden
+// and Vastleggen; then everyone who accepted, per role, with where his dossier stands and the one next action;
+// then the parts for everyone: Documenten, and Buitenland and Keten when they apply. Who has not answered,
+// employees and crew stand in Inhuur (J2). The list refreshes itself: a change of a job is a signal.
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useLocation, useSearchParams } from "react-router";
+import "~/core/i18n/projects";
+import { useText } from "~/core/i18n/useText";
+import { WaitingList } from "~/core/patterns";
+import { href } from "~/core/routing/paths";
+import { Button, EmptyState, ErrorState, InlineNotice, List, ListGroup, Skeleton, useToast } from "~/core/ui";
+import { fetchProjectAbroad } from "~/modules/projects/abroad";
+import { fetchProjectChain, hasChain } from "~/modules/projects/chain";
+import { MessagesDialog } from "~/modules/projects/components/MessagesDialog";
+import { PersonRow } from "~/modules/projects/components/PersonRow";
+import { fetchPeople, groupByRole, type People, type PeoplePerson, watchProject } from "~/modules/projects/people";
+import ProjectAbroadTab from "~/modules/projects/pages/ProjectAbroadTab";
+import ProjectChainTab, { chainKey } from "~/modules/projects/pages/ProjectChainTab";
+import ProjectDocumentsTab from "~/modules/projects/pages/ProjectDocumentsTab";
+import { useProjectOutlet } from "~/modules/projects/pages/ProjectPage";
+import { dossierSections } from "~/modules/projects/projectSteps";
+import { projectKey } from "~/modules/projects/useProject";
+import { useOpenDossier } from "~/modules/projects/useOpenDossier";
+
+const [documentsAnchor, abroadAnchor, chainAnchor] = dossierSections;
+
+export default function ProjectDossiersTab() {
+  const text = useText();
+  const toast = useToast();
+  const queryClient = useQueryClient();
+  const { project } = useProjectOutlet();
+  const people = useQuery({ queryKey: ["projectPeople", project.id], queryFn: () => fetchPeople(project.id) });
+  // The same queries as the parts, so a part that does not apply is not there (E4.1 3).
+  const abroad = useQuery({ queryKey: ["projectAbroad", project.id], queryFn: () => fetchProjectAbroad(project.id) });
+  const chain = useQuery({ queryKey: chainKey(project.id), queryFn: () => fetchProjectChain(project.id) });
+  const { refetch } = people;
+  const [messaging, setMessaging] = useState<PeoplePerson | null>(null);
+
+  useEffect(
+    () =>
+      watchProject(project.id, () => {
+        void refetch().then(() => toast.confirm(text("people.updated")));
+        void queryClient.invalidateQueries({ queryKey: projectKey(project.id) });
+      }),
+    [project.id, refetch, toast, text, queryClient],
+  );
+  const refresh = () => {
+    void refetch();
+    void queryClient.invalidateQueries({ queryKey: projectKey(project.id) });
+  };
+
+  // An old address such as /documenten arrives with its part as anchor (E4 6).
+  const location = useLocation();
+  const sections = useRef<HTMLDivElement>(null);
+  const ready = people.isSuccess && abroad.isSuccess && chain.isSuccess;
+  useEffect(() => {
+    const id = location.hash.slice(1);
+    if (ready && id) sections.current?.querySelector(`#${CSS.escape(id)}`)?.scrollIntoView?.({ block: "start" });
+  }, [ready, location.hash]);
+
+  let body;
+  if (people.isError) {
+    body = <ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={refresh} />;
+  } else if (people.isPending) {
+    body = (
+      <div aria-hidden="true" className="flex flex-col gap-3">
+        <Skeleton shape="row" />
+        <Skeleton shape="row" />
+      </div>
+    );
+  } else if (!people.data) {
+    body = <EmptyState title={text("common.error.notFound")} />;
+  } else {
+    body = <DossierPeople projectId={project.id} data={people.data} onMessage={setMessaging} onChanged={refresh} />;
+  }
+
+  return (
+    <div data-tab="dossiers" className="flex flex-col gap-8">
+      {people.data && <CompletedNotice data={people.data} />}
+      {body}
+      <div ref={sections} className="flex flex-col gap-8">
+        <Section id={documentsAnchor} title={text("project.section.documents")}>
+          <ProjectDocumentsTab />
+        </Section>
+        {abroad.data?.active && (
+          <Section id={abroadAnchor} title={text("project.section.abroad")}>
+            <ProjectAbroadTab />
+          </Section>
+        )}
+        {hasChain(chain.data) && (
+          <Section id={chainAnchor} title={text("project.section.chain")}>
+            <ProjectChainTab />
+          </Section>
+        )}
+      </div>
+      {messaging && <MessagesDialog person={messaging} onClose={() => setMessaging(null)} onSent={refresh} />}
+    </div>
+  );
+}
+
+function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section id={id} aria-labelledby={`${id}-title`} className="flex scroll-mt-6 flex-col gap-4">
+      <h2 id={`${id}-title`} className="m-0 text-[19px] leading-7 font-semibold">
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+/** Wat op je wacht and the dossiers per role (E4.1 3). Only who accepted: he comes, and has a dossier. */
+function DossierPeople({
+  projectId,
+  data,
+  onMessage,
+  onChanged,
+}: {
+  projectId: string;
+  data: People;
+  onMessage: (person: PeoplePerson) => void;
+  onChanged: () => void;
+}) {
+  const text = useText();
+  const openComplete = useOpenDossier();
+  const [busy, setBusy] = useState<string | null>(null);
+  const accepted = data.people.filter((p) => p.accepted && p.step !== "cancelled" && p.step !== "declined");
+  const roleName = (id: string) => data.roles.find((r) => r.id === id)?.name ?? "";
+  const others = data.people.some((p) => !p.accepted && p.step !== "cancelled" && p.step !== "declined");
+
+  const open = async (person: PeoplePerson, page: "complete" | "dossier") => {
+    setBusy(person.id);
+    await openComplete(person.id, page);
+    setBusy(null);
+  };
+  // A project lead locks nothing: his step there is Wacht op planner (E4.1 3).
+  const waiting = accepted
+    .filter((p) => p.step === "you_complete" || p.step === "you_lock")
+    .map((p) => ({
+      key: p.id,
+      text: text(p.step === "you_complete" ? "people.waiting.complete" : "people.waiting.lock", { name: p.personName }),
+      action: (
+        <Button variant="secondary" size="sm" loading={busy === p.id} onClick={() => void open(p, p.step === "you_complete" ? "complete" : "dossier")}>
+          {text(p.step === "you_complete" ? "status.step.action.you_complete" : "status.step.action.you_lock")}
+        </Button>
+      ),
+    }));
+
+  const notHere = others ? (
+    <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] leading-[22px] text-text-secondary">
+      {text("people.notHere")}
+      <Button variant="ghost" size="sm" href={href("projectTeam", { id: projectId })}>
+        {text("people.notHere.link")}
+      </Button>
+    </p>
+  ) : null;
+
+  if (accepted.length === 0) {
+    return (
+      <div className="flex flex-col gap-4">
+        <EmptyState
+          title={text("people.empty.dossiers.title")}
+          body={text("people.empty.dossiers.body")}
+          action={
+            <Button variant="secondary" href={href("projectTeam", { id: projectId })}>
+              {text("people.notHere.link")}
+            </Button>
+          }
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div data-dossier-people="" className="flex flex-col gap-6">
+      <WaitingList title={text("people.waiting.title")} items={waiting} />
+      <section aria-labelledby="dossier-people-title" className="flex flex-col gap-5">
+        <h2 id="dossier-people-title" className="m-0 text-[19px] leading-7 font-semibold">
+          {text("project.section.people")}
+        </h2>
+        {groupByRole(accepted, data.roles)
+          .filter((g) => g.people.length > 0)
+          .map(({ role, people }) => (
+            <ListGroup key={role.id} title={role.name} count={people.length}>
+              <List columns={["1fr", "auto"]}>
+                {people.map((person) => (
+                  <PersonRow
+                    key={person.id}
+                    place="dossiers"
+                    projectId={projectId}
+                    person={person}
+                    viewer={data.viewer}
+                    roleName={roleName}
+                    onMessage={() => onMessage(person)}
+                    onChanged={onChanged}
+                  />
+                ))}
+              </List>
+            </ListGroup>
+          ))}
+        {notHere}
+      </section>
+    </div>
+  );
+}
+
+/** After Bekijk de uitkomst on E9 (E9 4): the outcome is ready on the dossier, and the next person to complete. */
+function CompletedNotice({ data }: { data: People }) {
+  const text = useText();
+  const [params] = useSearchParams();
+  const openComplete = useOpenDossier();
+  const [busy, setBusy] = useState(false);
+  const finished = params.get("afgerond");
+  if (!finished) return null;
+  const next = data.people.find((person) => person.step === "you_complete" && person.id !== finished);
+  return (
+    <InlineNotice
+      title={text("complete.done")}
+      action={
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" size="sm" onClick={() => void openComplete(finished, "dossier")}>
+            {text("status.step.action.you_lock")}
+          </Button>
+          {next && (
+            <Button
+              variant="secondary"
+              size="sm"
+              loading={busy}
+              onClick={() => {
+                setBusy(true);
+                void openComplete(next.id).finally(() => setBusy(false));
+              }}
+            >
+              {text("complete.next", { name: next.personName })}
+            </Button>
+          )}
+        </div>
+      }
+    />
+  );
+}

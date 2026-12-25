@@ -3,7 +3,7 @@
 // whom to mail: at most once an hour per job. The mail never carries the text.
 import { z } from "zod";
 import { corsHeaders, type ErrorCode, fail, ok, readObject, siteOrigin } from "../_shared/http.ts";
-import { jobMessageMail, myJobUrl, projectPeopleUrl } from "../_shared/mail/jobMails.ts";
+import { jobMessageMail, myJobUrl, projectTeamUrl } from "../_shared/mail/jobMails.ts";
 import type { SendMail } from "../_shared/mail/send.ts";
 import { type RateLimitHit, limit } from "../_shared/rateLimit.ts";
 import type { GetUser } from "../_shared/session.ts";
@@ -63,7 +63,7 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
       return fail(code === "invalid_input" ? { code, field: "body" } : { code }, headers);
     }
     const site = siteOrigin(origin, deps.origins);
-    const url = result.to_worker ? myJobUrl(site, result.booking_id) : projectPeopleUrl(site, result.project_id ?? "");
+    const url = result.to_worker ? myJobUrl(site, result.booking_id) : projectTeamUrl(site, result.project_id ?? "");
     for (const to of result.mail_to ?? []) {
       await deps.send(jobMessageMail(to, url, result.sender_name ?? "", result.project_name ?? "")).catch(() => undefined);
     }

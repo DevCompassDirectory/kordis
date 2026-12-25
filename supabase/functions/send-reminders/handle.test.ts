@@ -110,7 +110,7 @@ describe("de mails van de herinneringen", () => {
     expect(mine.text).toContain("Deze mail krijg je altijd");
     const theirs = reminderMail(ORIGIN, other)!;
     expect(theirs.subject).toBe("Een certificaat van Sven Bakker verloopt op 8 maart 2027");
-    expect(theirs.text).toContain(`${ORIGIN}/projecten/${PROJECT}/mensen`);
+    expect(theirs.text).toContain(`${ORIGIN}/projecten/${PROJECT}/dossiers`);
   });
 
   it("buitenland, de intake, een uitvraag en reageren op een klus", () => {
@@ -127,7 +127,7 @@ describe("de mails van de herinneringen", () => {
       kind: "deadline_abroad_other",
       vars: { item: "A1-verklaring", name: "Sven", date: "2027-04-01", projectName: "Messe" },
     })!;
-    expect(abroadOther.text).toContain(`${ORIGIN}/projecten/${PROJECT}/buitenland`);
+    expect(abroadOther.text).toContain(`${ORIGIN}/projecten/${PROJECT}/dossiers#buitenland`);
     expect(reminderMail(ORIGIN, { ...certificate, kind: "deadline_intake", vars: { date: "2027-05-01" } })!.text).toContain(
       `${ORIGIN}/paspoort/intake`,
     );
@@ -162,8 +162,7 @@ describe("de mails van de herinneringen", () => {
     expect(routes.passport.path).toBe(reminderPaths.passport);
     expect(routes.intake.path).toBe(reminderPaths.intake);
     expect(routes.job.path).toBe(`${reminderPaths.myJob}:id`);
-    expect(routes.projectPeople.path).toBe(`${reminderPaths.project}:id${reminderPaths.people}`);
-    expect(routes.projectAbroad.path).toBe(`${reminderPaths.project}:id${reminderPaths.abroad}`);
+    expect(routes.projectDossiers.path).toBe(`${reminderPaths.project}:id${reminderPaths.dossiers}`);
     expect(routes.inquiry.path).toBe(`${reminderPaths.inquiry}:id`);
   });
 

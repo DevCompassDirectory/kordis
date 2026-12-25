@@ -1,5 +1,5 @@
-// The tab Mensen (E4.1, ARCHITECTUUR 3.69): the roles of a project and every job on it, read through
-// project_people. The step comes from personStep on the same facts the zzp'er gets, so the planner, the
+// The jobs of a project, read through project_people (ARCHITECTUUR 3.69). Inhuur shows every job (J2), Dossiers
+// the accepted ones with their dossier (E4.1, 3.101). The step comes from personStep on the same facts the zzp'er gets, so the planner, the
 // project lead and the zzp'er see one event. Herinner, Annuleren and a message go through functions.
 import { callWithSession } from "~/core/auth/session";
 import type { FunctionResult } from "~/core/data/callFunction";
@@ -35,6 +35,8 @@ export interface PeoplePerson {
   invitedOn: string | null;
   remindedToday: boolean;
   step: PersonStep;
+  /** Accepted: he comes, and has a dossier (E4.1). Before that, only Inhuur shows him (J2). */
+  accepted: boolean;
   /** Which required certificates are missing; null when he did not accept and does not share his passport. */
   missing: string[] | null;
   cancelledAt: string | null;
@@ -79,6 +81,7 @@ export function peopleFrom(raw: unknown): People | null {
       invitedOn: typeof p.invitedAt === "string" ? dutchDay(p.invitedAt) : null,
       remindedToday: p.remindedToday === true,
       step: personStep(stepInput(p.step as StepFacts, viewer)),
+      accepted: (p.step as StepFacts | undefined)?.booking_state === "accepted",
       missing: Array.isArray(p.missing) ? (p.missing as string[]) : null,
       cancelledAt: typeof p.cancelledAt === "string" ? p.cancelledAt : null,
       cancelledBySide: p.cancelledBySide === "worker" || p.cancelledBySide === "hiring_org" ? p.cancelledBySide : null,
@@ -94,9 +97,6 @@ export async function fetchPeople(projectId: string): Promise<People | null> {
   if (error) throw error;
   return peopleFrom(data);
 }
-
-/** The steps where the next action is the planner's own: Alleen wat op mij wacht (E4.1 3). */
-export const mine: PersonStep[] = ["draft", "proposal", "you_complete", "you_lock"];
 
 /** Declined and cancelled stand at the bottom, folded in (E4.1 3). */
 export const isClosed = (step: PersonStep) => step === "declined" || step === "cancelled";

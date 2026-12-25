@@ -11,6 +11,7 @@ import { authorityOf, jobAbroadFrom, rulesFor } from "~/core/data/abroad";
 import { setSupabaseForTest } from "~/core/data/supabase";
 import { documentsFrom } from "~/modules/projects/documents";
 import ProjectAbroadTab from "~/modules/projects/pages/ProjectAbroadTab";
+import ProjectDossiersTab from "~/modules/projects/pages/ProjectDossiersTab";
 import ProjectDocumentsTab from "~/modules/projects/pages/ProjectDocumentsTab";
 import ProjectPage from "~/modules/projects/pages/ProjectPage";
 import { fakeSupabase, membership } from "~/test/fakeSupabase";
@@ -110,7 +111,7 @@ function open(path: string, rpc: Record<string, unknown> = {}) {
       organizations: [{ id: "a", free_dossiers_used: 0 }],
       org_entitlements: [{ org_id: "a", module_key: "core", is_active: true, source: "pilot", valid_until: "2099-12-31" }],
     },
-    rpc: { admin_step: "none", project_detail: [project], project_abroad: abroad, project_documents: documents, ...rpc },
+    rpc: { admin_step: "none", project_detail: [project], project_abroad: abroad, project_documents: documents, project_chain: { roots: [], referrals: [] }, project_people: { viewer: "manager", roles: [], people: [] }, job_proposals: [], booking_messages_for: [], ...rpc },
   });
   const router = createMemoryRouter(
     [
@@ -123,6 +124,7 @@ function open(path: string, rpc: Record<string, unknown> = {}) {
             children: [
               { path: "documenten", Component: ProjectDocumentsTab },
               { path: "buitenland", Component: ProjectAbroadTab },
+              { path: "dossiers", Component: ProjectDossiersTab },
             ],
           },
         ],
@@ -160,7 +162,7 @@ describe("de regels van een land", () => {
 });
 
 describe("E4.3 Buitenland", () => {
-  it("per land de regels met bron, Zelf nagaan met het loket, en de tab alleen bij werk buiten Nederland", async () => {
+  it("per land de regels met bron, en Zelf nagaan met het loket", async () => {
     open("/projecten/p1/buitenland");
     const rules = await screen.findByText("Wat er voor Zwitserland geldt");
     const card = rules.closest("section")!;
@@ -168,7 +170,6 @@ describe("E4.3 Buitenland", () => {
     expect(within(card).getByText(/Uiterlijk 8 dagen voor de klus begint/)).toBeTruthy();
     expect(within(card).getByText(/Om te weten, niets in te dienen/)).toBeTruthy();
     expect(within(card).getByText(/Ga het zelf na bij zoll\.de/)).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Buitenland" })).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/Niet nodig/);
   });
 
@@ -223,10 +224,14 @@ describe("E4.3 Buitenland", () => {
     expect(await within(dialog).findByText("Je hebt vandaag al tien meldingen gestuurd. Morgen kan het weer.")).toBeTruthy();
   });
 
-  it("zonder werk in het buitenland: geen tab en een lege staat", async () => {
-    open("/projecten/p1/buitenland", { project_abroad: { active: false, countries: [], people: [] } });
-    expect(await screen.findByText("Niemand werkt in het buitenland")).toBeTruthy();
-    expect(screen.queryByRole("link", { name: "Buitenland" })).toBeNull();
+  it("in Dossiers: het deel Buitenland alleen bij werk buiten Nederland (3.101)", async () => {
+    open("/projecten/p1/dossiers");
+    expect(await screen.findByRole("heading", { name: "Buitenland" })).toBeTruthy();
+    expect(await screen.findByText("Wat er voor Zwitserland geldt")).toBeTruthy();
+    document.body.innerHTML = "";
+    open("/projecten/p1/dossiers", { project_abroad: { active: false, countries: [], people: [] } });
+    expect(await screen.findByRole("heading", { name: "Documenten" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Buitenland" })).toBeNull();
   });
 });
 

@@ -31,7 +31,7 @@ export function LockDialog({ dossierId, actor, name, onClose, onDone }: { dossie
       return;
     }
     if (result.data.mailed) toast.confirm(text("dossier.lock.done", { name }));
-    else toast.problem(text("dossier.lock.unmailed", { name }));
+    else toast.problem(text("dossier.lock.unmailed.dossiers", { name }));
     onDone();
   }
 

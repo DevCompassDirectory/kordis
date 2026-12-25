@@ -103,7 +103,7 @@ describe("propose-terms", () => {
     expect(body.bookingId).toBe("b-1");
     expect((calls[0] as { input: { bookingId: string } }).input.bookingId).toBe("44444444-4444-4444-8444-444444444444");
     expect(mails[0]!.subject).toBe("Sven de Vries stelt andere afspraken voor bij Zomerfestival");
-    expect(mails[0]!.text).toContain(`${ORIGIN}/projecten/pr-1/mensen`);
+    expect(mails[0]!.text).toContain(`${ORIGIN}/projecten/pr-1/team`);
     expect(mails[0]!.text).not.toContain("45");
   });
 

@@ -16,7 +16,6 @@
   "role.days": "Andere dagen dan de rol",
   "role.certificates": "Wat jullie voor deze rollen vragen",
   "role.certificates.unknown": "Wat {name} heeft, zie je nadat hij accepteert.",
-  "role.abroad": "Werkland: {country}. Na het versturen zie je op de tab Buitenland wat er geregeld moet worden.",
   "role.legal": "Voor dit werk zegt de wet iets over inhuren.",
   "terms.title": "De afspraken",
   "terms.standing": "Jullie vaste afspraak {name}",
@@ -131,5 +130,14 @@
   "send.done.shifts": "De uitnodiging is verstuurd naar {name}. De plekken staan in Inhuur op Uitgenodigd.",
   "backToTeam": "Terug naar Inhuur",
   "terms.perJob": "De afspraken gelden voor de hele klus, voor alle shifts samen. Een shift heeft geen eigen prijs.",
-  "summary.shifts": "Shifts"
+  "summary.shifts": "Shifts",
+  "role.abroad.dossiers": "Werkland: {country}. Na het versturen zie je bij Dossiers, onder Buitenland, wat er geregeld moet worden.",
+  "crewRequest.title": "Je huurt iemand in voor de aanvraag van {orgName}",
+  "crewRequest.body": "Jij bent de opdrachtgever van {name}. Jij maakt het dossier. {orgName} ziet alleen de naam van {name} en of er een vereist certificaat ontbreekt, voor de shifts die hij accepteert. Geen prijs en geen dossier.",
+  "crewRequest.contract": "Je levert via een aanvraag, dus jij sluit de overeenkomst met {name}. Wil je iemand alleen aanbrengen, zet de plek dan op Niet te leveren. Dan nodigt {orgName} hem zelf uit.",
+  "crewRequest.role": "Jouw rol: {role}",
+  "crewRequest.certificates": "Wat {orgName} voor deze plekken vraagt",
+  "crewRequest.terms": "Deze afspraken zijn tussen jou en {name}. {orgName} ziet ze niet.",
+  "crewRequest.done": "De uitnodiging is verstuurd naar {name}. {orgName} ziet zijn naam voor de shifts die hij accepteert.",
+  "crewRequest.back": "Terug naar de aanvraag"
 }

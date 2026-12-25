@@ -12,7 +12,7 @@ import NetworkPersonPage from "~/modules/network/pages/NetworkPersonPage";
 import { covers, defaultDeadline, requirementsOf } from "~/modules/projects/hire";
 import HirePage from "~/modules/projects/pages/HirePage";
 import ProjectPage from "~/modules/projects/pages/ProjectPage";
-import ProjectPeopleTab from "~/modules/projects/pages/ProjectPeopleTab";
+import ProjectTeamTab from "~/modules/projects/pages/ProjectTeamTab";
 import { fakeSupabase, membership } from "~/test/fakeSupabase";
 
 const project = {
@@ -115,6 +115,7 @@ function open(path: string, { orgRole = "planner", rpc = {} as Record<string, un
       hire_context: context(),
       save_booking_draft: [{ code: "ok", field: null, booking_id: "b1" }],
       booking_draft: null,
+      project_planning: { projectId: "p1", startsOn: "2099-06-10", endsOn: "2099-06-14", confirmedAt: null, open: true, changedSinceConfirm: false, shifts: [] },
       project_people: { viewer: "manager", roles: [{ id: "r1", name: "Rigger", headcount: 2, startsOn: "2099-06-11", endsOn: "2099-06-13", hired: 0 }], people: [] },
       project_overview: [project],
       network_person: {
@@ -148,7 +149,7 @@ function open(path: string, { orgRole = "planner", rpc = {} as Record<string, un
             path: "/projecten/:id",
             Component: ProjectPage,
             children: [
-              { path: "mensen", Component: ProjectPeopleTab },
+              { path: "team", Component: ProjectTeamTab },
               { path: "inhuren", Component: HirePage },
             ],
           },
@@ -187,23 +188,23 @@ describe("E6 Persoon inhuren", () => {
     expect(screen.getAllByText("Jullie vaste afspraak Seizoen 2099").length).toBeGreaterThan(0);
 
     await page.user.click(screen.getByRole("button", { name: "Uitnodiging versturen" }));
-    await waitFor(() => expect(page.router.state.location.pathname).toBe("/projecten/p1/mensen"));
+    await waitFor(() => expect(page.router.state.location.pathname).toBe("/projecten/p1/team"));
     const save = page.calls.find((c) => c.name === "save_booking_draft")?.args as Record<string, unknown>;
     expect(save).toMatchObject({ p_project: "p1", p_connection: "c1", p_email: null, p_roles: ["r1"], p_starts: "2099-06-11", p_ends: "2099-06-13", p_agreement: "sa1", p_terms: null });
     expect(sent).toEqual([{ name: "send-booking-invite", body: { bookingId: "b1" } }]);
     expect(await screen.findByText("De uitnodiging is verstuurd naar Sven de Vries.")).toBeTruthy();
   });
 
-  it("after sending, the tab Mensen asks again, also when it was open just before (found by the main flow)", async () => {
+  it("after sending, Inhuur asks again, also when it was open just before (found by the main flow)", async () => {
     functions(() => ({ ok: true, data: { bookingId: "b1", mailed: true } }));
-    const page = open("/projecten/p1/mensen");
-    await page.user.click(await screen.findByRole("link", { name: "Persoon inhuren" }));
+    const page = open("/projecten/p1/team");
+    await page.user.click((await screen.findAllByRole("link", { name: "Persoon inhuren zonder shifts" }))[0]!);
     await page.user.type(await screen.findByLabelText("Zoek in je netwerk, of vul een e-mailadres in"), "sven");
     await page.user.click(screen.getByText("Sven de Vries"));
     await page.user.click(screen.getByText("Rigger"));
     const before = page.calls.filter((c) => c.name === "project_people").length;
     await page.user.click(screen.getByRole("button", { name: "Uitnodiging versturen" }));
-    await waitFor(() => expect(page.router.state.location.pathname).toBe("/projecten/p1/mensen"));
+    await waitFor(() => expect(page.router.state.location.pathname).toBe("/projecten/p1/team"));
     await waitFor(() => expect(page.calls.filter((c) => c.name === "project_people").length).toBeGreaterThan(before));
   });
 
@@ -248,17 +249,17 @@ describe("E6 Persoon inhuren", () => {
   });
 });
 
-describe("E4.1 Mensen", () => {
-  it("has the way to Persoon inhuren for a planner", async () => {
-    open("/projecten/p1/mensen");
-    const link = await screen.findByRole("link", { name: "Persoon inhuren" });
+describe("J2 Inhuur without shifts", () => {
+  it("has the way to Persoon inhuren zonder shifts for a planner", async () => {
+    open("/projecten/p1/team");
+    const link = (await screen.findAllByRole("link", { name: "Persoon inhuren zonder shifts" }))[0]!;
     expect(link.getAttribute("href")).toBe("/projecten/p1/inhuren");
   });
 
   it("not for an employee", async () => {
-    open("/projecten/p1/mensen", { orgRole: "employee" });
+    open("/projecten/p1/team", { orgRole: "employee" });
     await screen.findByText("Festival Noord");
-    expect(screen.queryByRole("link", { name: "Persoon inhuren" })).toBeNull();
+    expect(screen.queryByRole("link", { name: /Persoon inhuren/ })).toBeNull();
   });
 });
 

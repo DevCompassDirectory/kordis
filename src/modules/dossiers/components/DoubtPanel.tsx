@@ -45,7 +45,7 @@ export function DoubtPanel({ dossier, onSaved }: { dossier: Dossier; onSaved: ()
       setBusy(false);
       if (!cancelled.ok) return toast.problem(text("common.state.failed.title"));
       toast.confirm(text("dossier.doubt.saved"));
-      return void navigate(href("projectPeople", { id: dossier.projectId }));
+      return void navigate(href("projectDossiers", { id: dossier.projectId }));
     }
     setBusy(false);
     toast.confirm(text("dossier.doubt.saved"));

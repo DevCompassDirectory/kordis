@@ -34,7 +34,7 @@ describe("post-booking-message", () => {
     const res = await (await handle(post({ bookingId: BOOKING, body: "Ik neem mijn harnas mee" }), deps)).json();
     expect(res).toEqual({ ok: true, data: { bookingId: BOOKING } });
     expect(mails[0]!.subject).toBe("Een bericht van Sven de Vries bij Zomerfestival");
-    expect(mails[0]!.text).toContain(`${ORIGIN}/projecten/${PROJECT}/mensen`);
+    expect(mails[0]!.text).toContain(`${ORIGIN}/projecten/${PROJECT}/team`);
     expect(mails[0]!.text).not.toContain("harnas");
   });
 

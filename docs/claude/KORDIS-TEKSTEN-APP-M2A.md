@@ -133,8 +133,6 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | `projects.search` | Zoek op naam of referentie |
 | `projects.period` | Maand |
 | `projects.period.all` | Alle maanden |
-| `projects.row.people` | {count} mensen, {complete} dossiers compleet |
-| `projects.row.waiting` | {count} wachten op jou |
 | `projects.row.lead` | Projectleider: {name} |
 | `projects.empty.title` | Nog geen projecten |
 | `projects.empty.body` | Een project is de plek waar je de mensen voor een klus bij elkaar zet: de rollen die je nodig hebt, wie je inhuurt en wat jullie afspreken. |
@@ -185,17 +183,12 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 
 | Sleutel | Tekst |
 |---|---|
-| `project.count` | {complete} van de {total} dossiers compleet |
 | `project.count.none` | Nog niemand ingehuurd |
 | `project.hire` | Persoon inhuren |
 | `project.menu.edit` | Bewerken |
 | `project.menu.archive` | Archiveren |
 | `project.menu.unarchive` | Uit het archief halen |
 | `project.menu.export` | Exporteer alle dossiers |
-| `project.tab.people` | Mensen |
-| `project.tab.documents` | Documenten |
-| `project.tab.abroad` | Buitenland |
-| `project.tab.chain` | Keten |
 | `project.tab.history` | Historie |
 | `project.archive.title` | Project archiveren |
 | `project.archive.body` | Het project gaat naar het archief. Alles blijft te lezen. |
@@ -223,12 +216,10 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | Sleutel | Tekst |
 |---|---|
 | `roles.add` | Rol toevoegen |
-| `roles.row.count` | {hired} van {needed} ingehuurd |
 | `roles.row.questions.done` | De elf vragen zijn beantwoord |
 | `roles.row.questions.open` | Nog {count} vragen open |
 | `roles.row.certificates.none` | Geen vereiste certificaten |
 | `roles.row.open` | Openen |
-| `roles.row.hire` | Persoon inhuren voor deze rol |
 | `roles.add.title` | Rol toevoegen |
 | `roles.add.new` | Een nieuwe rol |
 | `roles.add.new.body` | Met een eigen naam en eigen eisen. |
@@ -586,7 +577,6 @@ Deze teksten staan aan beide kanten: op E12 en op F9.
 | `hire.role.days` | Andere dagen dan de rol |
 | `hire.role.certificates` | Wat jullie voor deze rollen vragen |
 | `hire.role.certificates.unknown` | Wat {name} heeft, zie je nadat hij accepteert. |
-| `hire.role.abroad` | Werkland: {country}. Na het versturen zie je op de tab Buitenland wat er geregeld moet worden. |
 | `hire.role.legal` | Voor dit werk zegt de wet iets over inhuren. |
 | `hire.terms.title` | De afspraken |
 | `hire.terms.standing` | Jullie vaste afspraak {name} |

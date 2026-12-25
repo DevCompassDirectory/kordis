@@ -4,8 +4,7 @@
 import { callWithSession } from "~/core/auth/session";
 import type { FunctionResult } from "~/core/data/callFunction";
 import { getSupabase } from "~/core/data/supabase";
-import type { PersonStep } from "~/core/status/enums";
-import { personStep, type PersonStepInput, type StepFacts, stepInput } from "~/core/status/personStep";
+import { type PersonStepInput, type StepFacts, stepInput } from "~/core/status/personStep";
 
 function client() {
   const c = getSupabase();
@@ -46,6 +45,8 @@ export interface Project {
   /** One per job that was not declined or cancelled, as personStep wants it. */
   people: PersonStepInput[];
   viewer: Viewer;
+  /** The places of the shifts, filled never more than needed (0078). Only the list gives them; null without. */
+  places: { total: number; filled: number } | null;
 }
 
 export interface ProjectContact {
@@ -105,13 +106,19 @@ function toProject(row: ProjectRow): Project {
     contact: contactFrom(row.contact),
     people: people.map((p) => stepInput(p, viewer)),
     viewer,
+    places: null,
   };
 }
 
 export async function fetchProjects(orgId: string): Promise<Project[]> {
-  const { data, error } = await client().rpc("project_overview", { p_org: orgId });
-  if (error) throw error;
-  return ((data ?? []) as ProjectRow[]).map(toProject);
+  const [overview, places] = await Promise.all([
+    client().rpc("project_overview", { p_org: orgId }),
+    client().rpc("project_places", { p_org: orgId }),
+  ]);
+  if (overview.error) throw overview.error;
+  if (places.error) throw places.error;
+  const byProject = new Map((places.data ?? []).map((p) => [p.project_id, { total: p.total, filled: p.filled }]));
+  return ((overview.data ?? []) as ProjectRow[]).map((row) => ({ ...toProject(row), places: byProject.get(row.id) ?? null }));
 }
 
 /** Null when it does not exist or may not be seen: one answer (I1). */
@@ -211,19 +218,6 @@ export async function setArchived(id: string, archived: boolean): Promise<Archiv
   const { data, error } = await client().rpc("set_project_archived", { p_project: id, p_archived: archived });
   if (error) throw error;
   return data as ArchiveOutcome;
-}
-
-/** The steps that wait on the company: complete the dossier, or lock it (E00 3). */
-const waitingSteps: PersonStep[] = ["you_complete", "you_lock"];
-
-/** The count of a project: it counts, it never judges (E4 8). */
-export function projectCount(project: Pick<Project, "people">) {
-  const steps = project.people.map(personStep);
-  return {
-    total: steps.length,
-    complete: steps.filter((s) => s === "complete").length,
-    waiting: steps.filter((s) => waitingSteps.includes(s)).length,
-  };
 }
 
 export type ProjectTab = "current" | "past" | "archive";

@@ -47,7 +47,7 @@ describe("the calendar file (H6, 3.4)", () => {
     );
     expect(lines(file)).toContain("X-WR-CALNAME:Festival\\; dag 1");
     expect(lines(file)).toContain("SUMMARY:Licht\\, Rigger: Mark de Wit");
-    expect(lines(file)).toContain("URL:https://kordis-iota.vercel.app/projecten/p1/mensen");
+    expect(lines(file)).toContain("URL:https://kordis-iota.vercel.app/projecten/p1");
   });
 
   it("an empty calendar is still a calendar", () => {
@@ -67,6 +67,6 @@ describe("the calendar file (H6, 3.4)", () => {
 
   it("the links are the routes of the app", () => {
     expect(routes.job.path).toBe(feedPaths.job);
-    expect(routes.projectPeople.path).toBe(feedPaths.projectPeople);
+    expect(routes.project.path).toBe(feedPaths.project);
   });
 });

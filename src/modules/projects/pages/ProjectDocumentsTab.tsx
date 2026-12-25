@@ -1,4 +1,4 @@
-// E4.2 Documenten (step 2.13, ARCHITECTUUR 3.74): documents for everyone on the project, such as a
+// E4.2 Documenten (step 2.13, ARCHITECTUUR 3.74), a part of Dossiers since 25-12 (3.101): documents for everyone on the project, such as a
 // werkinstructie or a huisreglement. Ter informatie, or everyone signs: then a request per person who
 // accepted, and whoever comes later gets one by himself. Herinner, Herinner iedereen and Intrekken.
 import { useQuery } from "@tanstack/react-query";

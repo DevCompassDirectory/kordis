@@ -18,7 +18,6 @@
   "readonly": "In een keten kun je niets wijzigen. De schakels daaronder zijn van {name}.",
   "days": "{from} tot en met {to}",
   "own": "Jullie klus met {name}",
-  "open": "Bekijk op Mensen",
   "unit.hour": "per uur",
   "unit.day": "per dag",
   "unit.fixed": "voor de klus",
@@ -27,5 +26,6 @@
   "fee.day": "{amount} per dag",
   "fee.fixed": "{amount}",
   "fee.percent": "{value} procent",
-  "payer.org": "jullie"
+  "payer.org": "jullie",
+  "open.team": "Bekijk in Inhuur"
 }

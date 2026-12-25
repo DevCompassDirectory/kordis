@@ -64,7 +64,7 @@ describe("respond-to-booking", () => {
     await handle(post({ action: "accept", token: TOKEN }), deps);
     expect(mails[0]!.to).toBe("petra@podium.nl");
     expect(mails[0]!.subject).toBe("Sven de Vries heeft de klus op Zomerfestival geaccepteerd");
-    expect(mails[0]!.text).toContain(`${ORIGIN}/projecten/${PROJECT}/mensen`);
+    expect(mails[0]!.text).toContain(`${ORIGIN}/projecten/${PROJECT}/team`);
     expect(mails[0]!.text).not.toMatch(/€|\d+,\d{2}/);
   });
 

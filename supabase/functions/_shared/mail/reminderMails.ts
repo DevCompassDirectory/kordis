@@ -10,8 +10,8 @@ export const reminderPaths = {
   intake: "/paspoort/intake",
   myJob: "/klussen/",
   project: "/projecten/",
-  people: "/mensen",
-  abroad: "/buitenland",
+  dossiers: "/dossiers",
+  abroad: "#buitenland",
   inquiry: "/uitvragen/",
 } as const;
 
@@ -81,7 +81,7 @@ export function reminderMail(origin: string, reminder: Reminder): Mail | null {
       return build("deadline.certificate", to, toName, `${origin}${reminderPaths.passport}`, values, reminder.id);
     case "deadline_certificate_other":
       return t.projectId
-        ? build("deadline.certificateOther", to, toName, `${origin}${reminderPaths.project}${t.projectId}${reminderPaths.people}`, values, reminder.id)
+        ? build("deadline.certificateOther", to, toName, `${origin}${reminderPaths.project}${t.projectId}${reminderPaths.dossiers}`, values, reminder.id)
         : null;
     case "deadline_intake":
       return build("deadline.intake", to, toName, `${origin}${reminderPaths.intake}`, values, reminder.id);
@@ -89,7 +89,7 @@ export function reminderMail(origin: string, reminder: Reminder): Mail | null {
       return t.bookingId ? build("deadline.abroad", to, toName, `${origin}${reminderPaths.myJob}${t.bookingId}`, values, reminder.id) : null;
     case "deadline_abroad_other":
       return t.projectId
-        ? build("deadline.abroadOther", to, toName, `${origin}${reminderPaths.project}${t.projectId}${reminderPaths.abroad}`, values, reminder.id)
+        ? build("deadline.abroadOther", to, toName, `${origin}${reminderPaths.project}${t.projectId}${reminderPaths.dossiers}${reminderPaths.abroad}`, values, reminder.id)
         : null;
     case "deadline_inquiry":
       return t.inquiryId ? build("deadline.inquiry", to, toName, `${origin}${reminderPaths.inquiry}${t.inquiryId}`, values, reminder.id) : null;

@@ -74,7 +74,7 @@ export function AnswerCard({
       {alsoYes.length > 0 && <p className="m-0 text-[13px] leading-5 text-text-secondary">{text("inquiry.answer.also", { lines: alsoYes.join(", ") })}</p>}
       {response?.outcome === "assigned" && (
         <div>
-          <Button variant="ghost" href={href("projectPeople", { id: item.projectId })}>
+          <Button variant="ghost" href={href("projectTeam", { id: item.projectId })}>
             {text("inquiry.assign.toJob")}
           </Button>
         </div>

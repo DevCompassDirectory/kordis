@@ -64,6 +64,8 @@ export const paths = {
   projects: { path: "/projecten", page: "E2", kind: "app" },
   projectNew: { path: "/projecten/nieuw", page: "E3", kind: "app" },
   project: { path: "/projecten/:id", page: "E4", kind: "app" },
+  projectDossiers: { path: "/projecten/:id/dossiers", page: "E4.1", kind: "app" },
+  // The old addresses: they open the right step (E4 6). They never change, mails were sent with them.
   projectPeople: { path: "/projecten/:id/mensen", page: "E4.1", kind: "app" },
   projectDocuments: { path: "/projecten/:id/documenten", page: "E4.2", kind: "app" },
   projectAbroad: { path: "/projecten/:id/buitenland", page: "E4.3", kind: "app" },

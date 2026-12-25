@@ -4,7 +4,7 @@
 // values, and makes a new set every time: a set never changes. The other side gets a mail, never the terms.
 import { z } from "zod";
 import { type AgreementDeps, type AgreementResult, handleAgreement } from "../_shared/agreement.ts";
-import { jobPaths, jobProposalMail, projectPeopleUrl } from "../_shared/mail/jobMails.ts";
+import { jobPaths, jobProposalMail, projectTeamUrl } from "../_shared/mail/jobMails.ts";
 import { termsProposedMail } from "../_shared/mail/termsMails.ts";
 
 export interface Proposed extends AgreementResult {
@@ -52,7 +52,7 @@ export const isJob = (input: ProposeInput): input is z.infer<typeof jobSchema> =
 export const handle = (request: Request, deps: Deps) =>
   handleAgreement(request, deps, "propose-terms", schema, (site, to, r) => {
     if (r.booking_id) {
-      const url = r.side === "worker" ? projectPeopleUrl(site, r.project_id ?? "") : `${site}${jobPaths.myJob}${r.booking_id}`;
+      const url = r.side === "worker" ? projectTeamUrl(site, r.project_id ?? "") : `${site}${jobPaths.myJob}${r.booking_id}`;
       return jobProposalMail(site, to, url, r.sender_name ?? "", r.project_name ?? "");
     }
     if (!r.connection_id || !r.recipient_side) return null;

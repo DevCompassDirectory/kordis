@@ -103,7 +103,7 @@ function open(rpc: Record<string, unknown>) {
         Component: AppLayout,
         children: [
           { path: "/dossiers/:id", Component: DossierPage },
-          { path: "/projecten/:id/mensen", Component: () => <p>mensen</p> },
+          { path: "/projecten/:id/dossiers", Component: () => <p>dossiers</p> },
         ],
       },
     ],
@@ -179,7 +179,7 @@ describe("E8 Dossierdetail", () => {
     await user.type(screen.getByLabelText("Motivering"), "Te veel in dienst");
     await user.click(screen.getByRole("button", { name: "Besluit vastleggen" }));
     await waitFor(() => expect(fns.at(-1)).toEqual({ name: "cancel-booking", body: { bookingId: "b1", reason: "Te veel in dienst" } }));
-    await waitFor(() => expect(router.state.location.pathname).toBe("/projecten/p1/mensen"));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/projecten/p1/dossiers"));
   });
 
   it("de projectleider ziet alles, maar beslist en trekt niet in", async () => {

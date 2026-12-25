@@ -51,7 +51,7 @@ export default function CompletePage() {
       <PageShell
         title={draft ? text("complete.title", { name: draft.personName }) : null}
         subtitle={draft ? draft.projectName : undefined}
-        back={draft ? { label: text("complete.back"), href: href("projectPeople", { id: draft.projectId }) } : undefined}
+        back={draft ? { label: text("complete.back.dossiers"), href: href("projectDossiers", { id: draft.projectId }) } : undefined}
         primaryAction={null}
         width="content"
       >
@@ -116,7 +116,7 @@ function CompletionBody({ completion }: { completion: Completion }) {
     setEvaluating(false);
     if (result.ok) {
       await queryClient.invalidateQueries({ queryKey: ["projectPeople", completion.projectId] });
-      void navigate(`${href("projectPeople", { id: completion.projectId })}?afgerond=${completion.bookingId}`);
+      void navigate(`${href("projectDossiers", { id: completion.projectId })}?afgerond=${completion.bookingId}`);
       return;
     }
     const left = /^incomplete:(\d+)$/.exec(result.error.reason ?? "");
@@ -179,7 +179,7 @@ function CompletionBody({ completion }: { completion: Completion }) {
             <span className="text-[12px] text-text-muted">{text("complete.outcome.note")}</span>
           </div>
           <div className="flex flex-col gap-1">
-            <Button variant="secondary" href={href("projectPeople", { id: completion.projectId })}>
+            <Button variant="secondary" href={href("projectDossiers", { id: completion.projectId })}>
               {text("complete.later")}
             </Button>
             <span className="text-[12px] text-text-muted">{text("complete.later.note")}</span>

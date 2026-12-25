@@ -11,11 +11,12 @@ import ProjectEditPage from "~/modules/projects/pages/ProjectEditPage";
 import ProjectIndex from "~/modules/projects/pages/ProjectIndex";
 import ProjectNewPage from "~/modules/projects/pages/ProjectNewPage";
 import ProjectPage from "~/modules/projects/pages/ProjectPage";
-import ProjectPeopleTab from "~/modules/projects/pages/ProjectPeopleTab";
-import ProjectDaysRedirect from "~/modules/projects/pages/ProjectDaysRedirect";
+import ProjectDossiersTab from "~/modules/projects/pages/ProjectDossiersTab";
+import ProjectRedirect from "~/modules/projects/pages/ProjectRedirect";
 import ProjectPlanTab from "~/modules/projects/pages/ProjectPlanTab";
 import ProjectsPage from "~/modules/projects/pages/ProjectsPage";
-import { filterProjects, type Project, projectCount, projectMonths, projectTab } from "~/modules/projects/projects";
+import { filterProjects, type Project, projectMonths, projectTab } from "~/modules/projects/projects";
+import { openingStep, stepFigures } from "~/modules/projects/projectSteps";
 import { fakeSupabase, membership } from "~/test/fakeSupabase";
 
 const user = { id: "u1", email: "sanne@podiumbouw.nl" };
@@ -78,6 +79,14 @@ function open(path: string, { role = "planner", rpc = {} as Record<string, unkno
       create_project: "p9",
       update_project: [{ outcome: "ok", names: null }],
       set_project_archived: "ok",
+      project_places: [{ project_id: "p1", total: 6, filled: 2 }],
+      // Festival Noord has a role and no shifts yet; Beurs Zuid has nothing yet.
+      project_roles_overview: (args: { p_project: string }) => (args.p_project === "p1" ? [{ id: "r1", name: "Rigger", headcount: 2, hired: 2, questions: 11, answered: 11, proposals: 0 }] : []),
+      project_planning: (args: { p_project: string }) => ({ projectId: args.p_project, startsOn: "2099-06-10", endsOn: "2099-06-14", confirmedAt: null, open: true, changedSinceConfirm: false, shifts: [] }),
+      project_people: { viewer: "manager", roles: [], people: [] },
+      project_documents: [],
+      project_abroad: { active: false, countries: [], people: [] },
+      project_chain: { roots: [], referrals: [] },
       ...rpc,
     },
   });
@@ -95,9 +104,12 @@ function open(path: string, { role = "planner", rpc = {} as Record<string, unkno
             ErrorBoundary: NotFoundProbe,
             children: [
               { index: true, Component: ProjectIndex },
-              { path: "mensen", Component: ProjectPeopleTab },
+              { path: "dossiers", Component: ProjectDossiersTab },
               { path: "rollen", Component: ProjectPlanTab },
-              { path: "dagen", Component: ProjectDaysRedirect },
+              { path: "team", Component: () => <p>inhuur</p> },
+              { path: "mensen", Component: ProjectRedirect },
+              { path: "dagen", Component: ProjectRedirect },
+              { path: "documenten", Component: ProjectRedirect },
             ],
           },
         ],
@@ -121,16 +133,32 @@ const asProject = (r: ReturnType<typeof row>) =>
   ({ ...r, startsOn: r.starts_on, endsOn: r.ends_on, archivedAt: r.archived_at, people: [] }) as unknown as Project;
 
 describe("the count and the lists (2.2)", () => {
-  it("counts people, complete dossiers and what waits on the company, with the same rule as everywhere", () => {
+  it("counts per step what waits on you, with the same rule as everywhere (3.101)", () => {
+    const base = { hasOpenProposal: false, missingRequired: 0, hasValidIntake: true, dossierState: null, dossierHasOutcome: false, agreementState: null, viewer: "manager" };
     const people = [
-      { bookingState: "accepted", hasOpenProposal: false, missingRequired: 0, hasValidIntake: true, dossierState: "locked", dossierHasOutcome: true, agreementState: "signed", viewer: "manager" },
-      { bookingState: "accepted", hasOpenProposal: false, missingRequired: 0, hasValidIntake: true, dossierState: null, dossierHasOutcome: false, agreementState: null, viewer: "manager" },
-      { bookingState: "sent", hasOpenProposal: false, missingRequired: 0, hasValidIntake: true, dossierState: null, dossierHasOutcome: false, agreementState: null, viewer: "manager" },
+      { ...base, bookingState: "accepted", dossierState: "locked", dossierHasOutcome: true, agreementState: "signed" },
+      { ...base, bookingState: "accepted" },
+      { ...base, bookingState: "sent" },
+      { ...base, bookingState: "draft" },
+      { ...base, bookingState: "sent", hasOpenProposal: true, proposalSide: "worker" },
     ] as Project["people"];
-    expect(projectCount({ people })).toEqual({ total: 3, complete: 1, waiting: 1 });
+    const figures = stepFigures(people);
+    // A concept and a proposal wait in Inhuur; who has not answered waits on someone else.
+    expect(figures).toEqual({ hired: 2, teamWaiting: 2, dossiers: { total: 2, complete: 1 }, dossiersWaiting: 1, jobs: 5 });
     // A project lead waits on the planner to lock: that is not his.
     const lead = [{ ...people[1]!, dossierState: "draft", dossierHasOutcome: true, viewer: "project_lead" }] as Project["people"];
-    expect(projectCount({ people: lead }).waiting).toBe(0);
+    expect(stepFigures(lead).dossiersWaiting).toBe(0);
+  });
+
+  it("opens where the work is: Opzet, then where something waits, Inhuur first (E4 5)", () => {
+    const none = stepFigures([]);
+    expect(openingStep({ roles: 0, shifts: 0, figures: none })).toBe("setup");
+    expect(openingStep({ roles: 2, shifts: 0, figures: none })).toBe("setup");
+    expect(openingStep({ roles: 2, shifts: 4, figures: none })).toBe("team");
+    expect(openingStep({ roles: 2, shifts: 4, figures: { ...none, jobs: 1, dossiersWaiting: 1 } })).toBe("dossiers");
+    expect(openingStep({ roles: 2, shifts: 4, figures: { ...none, jobs: 2, teamWaiting: 1, dossiersWaiting: 1 } })).toBe("team");
+    // Hired for whole days, without shifts: past Opzet.
+    expect(openingStep({ roles: 2, shifts: 0, figures: { ...none, jobs: 1 } })).toBe("team");
   });
 
   it("puts a project in a tab by its last day, and sorts the next first or the latest first", () => {
@@ -151,8 +179,9 @@ describe("E2 Projecten", () => {
     expect(first.getAttribute("href")).toBe("/projecten/p1");
     expect(within(first).getByText("PN-12")).toBeTruthy();
     expect(within(first).getByText("10-06-2099 tot en met 14-06-2099 · Groningen")).toBeTruthy();
-    expect(within(first).getByText("3 mensen, 1 dossiers compleet")).toBeTruthy();
-    expect(within(first).getByText("1 wachten op jou")).toBeTruthy();
+    expect(within(first).getByText("2 van de 6 plekken bezet")).toBeTruthy();
+    expect(within(first).getByText("1 van de 2 dossiers compleet")).toBeTruthy();
+    expect(within(first).getByText("1 wacht op jou")).toBeTruthy();
     expect(within(first).getByText("Projectleider: Lotte Bos")).toBeTruthy();
     expect(screen.getByText(/Duitsland/)).toBeTruthy();
     expect(screen.queryByText("Kerstmarkt")).toBeNull();
@@ -242,30 +271,44 @@ describe("E3 Project aanmaken", () => {
 });
 
 describe("E4 Het project", () => {
-  it("shows the head with the count in words and the tabs, and opens on Mensen when there are people", async () => {
+  it("shows the head with the facts and three steps, and opens where something waits on you", async () => {
     const page = open("/projecten/p1");
-    await waitFor(() => expect(page.router.state.location.pathname).toBe("/projecten/p1/mensen"));
-    expect(await screen.findByText("1 van de 3 dossiers compleet")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Project" }).getAttribute("href")).toBe("/projecten/p1/rollen");
+    await waitFor(() => expect(page.router.state.location.pathname).toBe("/projecten/p1/dossiers"));
+    const steps = await screen.findByRole("navigation", { name: "Stappen van dit project" });
+    expect(within(steps).getByRole("link", { name: /Opzet/ }).getAttribute("href")).toBe("/projecten/p1/rollen");
+    expect(within(steps).getByRole("link", { name: /Inhuur/ }).getAttribute("href")).toBe("/projecten/p1/team");
+    const dossiers = within(steps).getByRole("link", { name: /Dossiers/ });
+    expect(dossiers.getAttribute("aria-current")).toBe("step");
+    expect(within(dossiers).getByText("1 van de 2 dossiers compleet")).toBeTruthy();
+    expect(within(steps).getByText("2 mensen ingehuurd")).toBeTruthy();
+    // The head counts nothing: the tiles do.
+    expect(document.querySelector("[data-project-count]")).toBeNull();
   });
 
-  it("the tab Project holds the roles and the days; /dagen opens it at Dagen en shifts", async () => {
+  it("the old addresses open the right step: /mensen Dossiers, /documenten its part, /dagen Opzet at Dagen en shifts", async () => {
+    const people = open("/projecten/p1/mensen?afgerond=b1");
+    await waitFor(() => expect(people.router.state.location.pathname).toBe("/projecten/p1/dossiers"));
+    expect(people.router.state.location.search).toBe("?afgerond=b1");
+    document.body.innerHTML = "";
+    const documents = open("/projecten/p1/documenten");
+    await waitFor(() => expect(documents.router.state.location.pathname).toBe("/projecten/p1/dossiers"));
+    expect(documents.router.state.location.hash).toBe("#documenten");
+    document.body.innerHTML = "";
     const page = open("/projecten/p2/dagen");
     await waitFor(() => expect(page.router.state.location.pathname).toBe("/projecten/p2/rollen"));
     expect(page.router.state.location.hash).toBe("#dagen");
     expect(await screen.findByRole("heading", { name: "Rollen" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Dagen en shifts" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Project" }).getAttribute("aria-current")).toBe("page");
   });
 
   it("the head shows the projectleider op locatie with phone and e-mail", async () => {
-    open("/projecten/p1/mensen", {
+    open("/projecten/p1/dossiers", {
       rpc: { project_detail: [{ ...festival, contact: { name: "Mila de Groot", phone: "06 1234 5678", email: "mila@podium.nl" } }] },
     });
     expect(await screen.findByText("Op locatie: Mila de Groot, 06 1234 5678, mila@podium.nl")).toBeTruthy();
   });
 
-  it("a new project without people opens on Rollen with the first step", async () => {
+  it("a new project without roles opens on Opzet, with Rol toevoegen", async () => {
     const page = open("/projecten/p2");
     await waitFor(() => expect(page.router.state.location.pathname).toBe("/projecten/p2/rollen"));
     expect(await screen.findByText("Welke rollen heb je nodig?")).toBeTruthy();
@@ -275,12 +318,12 @@ describe("E4 Het project", () => {
   });
 
   it("a project you may not see is the same as one that does not exist", async () => {
-    open("/projecten/p-other/mensen");
+    open("/projecten/p-other/dossiers");
     expect(await screen.findByText("niet gevonden")).toBeTruthy();
   });
 
   it("archiving that waits for a running job says why", async () => {
-    const page = open("/projecten/p1/mensen", { rpc: { set_project_archived: "busy" } });
+    const page = open("/projecten/p1/dossiers", { rpc: { set_project_archived: "busy" } });
     await page.user.click(await screen.findByRole("button", { name: "Meer" }));
     await page.user.click(screen.getByRole("menuitem", { name: "Archiveren" }));
     await page.user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Archiveren" }));

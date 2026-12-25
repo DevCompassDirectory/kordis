@@ -1,9 +1,12 @@
-// J2 Inhuur (BOUWPLAN P.9, ARCHITECTUUR 3.100): people on the places of the project. The count, what waits, the
-// planning per day or per person, and Overzicht en bevestigen. The planner chooses open places; Wie puts his own
+// J2 Inhuur, step 2 of the project (BOUWPLAN P.9, ARCHITECTUUR 3.100, 3.101): who comes. What waits on you
+// (a concept, a proposal about the terms, tijden to agree), the planning per day, the people per person with
+// their panel, and Overzicht en bevestigen. The planner chooses open places; Wie puts his own
 // people on at once, or invites someone from his network with Persoon inhuren as a panel. Kordis fills nothing by
 // itself and ranks nobody (J2 8). Archived or after the subscription ends: everything readable, nothing changeable.
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router";
+import { hasPermission } from "~/core/auth/permissions";
 import { useActiveParty } from "~/core/auth/activeParty";
 import { errorText } from "~/core/data/functionError";
 import { formatMomentDate } from "~/core/i18n/format";
@@ -13,12 +16,16 @@ import { WaitingList } from "~/core/patterns";
 import { href } from "~/core/routing/paths";
 import { Button, ConfirmDialog, ErrorState, InlineNotice, Modal, Select, Skeleton, Tabs, tabPanelProps, useToast } from "~/core/ui";
 import { DayView } from "~/modules/projects/components/team/DayView";
-import { PersonGrid } from "~/modules/projects/components/team/PersonGrid";
 import { SelectionBar } from "~/modules/projects/components/team/SelectionBar";
 import { TeamHire } from "~/modules/projects/components/team/TeamHire";
 import { TeamOverview } from "~/modules/projects/components/team/TeamOverview";
 import { WhoPanel } from "~/modules/projects/components/team/WhoPanel";
-import { remindBooking } from "~/modules/projects/people";
+import { JobProposals } from "~/modules/jobs";
+import { CancelDialog } from "~/modules/projects/components/CancelDialog";
+import { MessagesDialog } from "~/modules/projects/components/MessagesDialog";
+import { PersonPanel } from "~/modules/projects/components/team/PersonPanel";
+import { TeamPeople } from "~/modules/projects/components/team/TeamPeople";
+import { fetchPeople, type PeoplePerson, remindBooking } from "~/modules/projects/people";
 import { useProjectOutlet } from "~/modules/projects/pages/ProjectPage";
 import { planningTotals, type PlanningShift } from "~/modules/projects/planning";
 import {
@@ -52,7 +59,8 @@ export default function ProjectTeamTab() {
   const orgId = party.status === "ready" ? party.party.orgId : null;
   const planning = usePlanning(project.id);
   const roles = useProjectRoles(project.id, orgId);
-  const [view, setView] = useState<View>("day");
+  const [params, setParams] = useSearchParams();
+  const [view, setView] = useState<View>(params.get("persoon") ? "person" : "day");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [who, setWho] = useState(false);
   const [hiring, setHiring] = useState<NetworkCandidate | null>(null);
@@ -60,6 +68,24 @@ export default function ProjectTeamTab() {
   const [roleOf, setRoleOf] = useState<{ person: TeamPerson; shift: PlanningShift; roleId: string } | null>(null);
   const [over, setOver] = useState<{ shift: PlanningShift; roleId: string; remove: Set<string> } | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const people = useQuery({ queryKey: ["projectPeople", project.id], queryFn: () => fetchPeople(project.id) });
+  // ?persoon= from a dossier opens his panel on Per persoon (E4.1 4); closing it takes the word off the address.
+  const asked = params.get("persoon");
+  const [chosen, setPanel] = useState<PeoplePerson | null>(null);
+  const panel = chosen ?? (asked ? (people.data?.people.find((p) => p.id === asked) ?? null) : null);
+  const closePanel = () => {
+    setPanel(null);
+    if (asked) {
+      setParams((current) => {
+        const next = new URLSearchParams(current);
+        next.delete("persoon");
+        return next;
+      }, { replace: true });
+    }
+  };
+  const [messaging, setMessaging] = useState<PeoplePerson | null>(null);
+  const [cancelling, setCancelling] = useState<PeoplePerson | null>(null);
+  const canHire = party.status === "ready" && hasPermission(party.party.role, "booking.create", { isProjectLead: project.viewer === "project_lead" });
 
   const roleNames = useMemo(() => new Map((roles.data ?? []).map((r) => [r.id, r.name])), [roles.data]);
 
@@ -95,11 +121,90 @@ export default function ProjectTeamTab() {
 
   const plan = planning.data;
   const canEdit = plan.open && !project.archivedAt;
+  const hire = href("projectHire", { id: project.id });
+  const refreshPeople = () => void refresh();
+  const dialogs = (
+    <>
+      {panel && (
+        <PersonPanel
+          projectId={project.id}
+          person={panel}
+          planning={plan}
+          roleNames={roleNames}
+          canEdit={canEdit}
+          onClose={closePanel}
+          onMessage={() => {
+            setMessaging(panel);
+            closePanel();
+          }}
+          onCancel={() => {
+            setCancelling(panel);
+            closePanel();
+          }}
+          onChanged={refreshPeople}
+        />
+      )}
+      {messaging && <MessagesDialog person={messaging} onClose={() => setMessaging(null)} onSent={refreshPeople} />}
+      {cancelling && (
+        <CancelDialog
+          projectId={project.id}
+          person={cancelling}
+          onClose={() => setCancelling(null)}
+          onDone={() => {
+            setCancelling(null);
+            refreshPeople();
+          }}
+        />
+      )}
+    </>
+  );
+  const teamPeopleList = people.data ? (
+    <TeamPeople
+      projectId={project.id}
+      planning={plan}
+      people={people.data}
+      roleNames={roleNames}
+      onOpen={setPanel}
+      onMessage={setMessaging}
+      onCancel={setCancelling}
+      onChanged={refreshPeople}
+    />
+  ) : null;
+  // A concept and a proposal about the terms wait on you here (J2 3); a reminder waits on someone else.
+  const jobWaiting = (people.data?.people ?? [])
+    .filter((p) => p.step === "draft" || p.step === "proposal")
+    .map((p) => ({
+      key: `job-${p.id}`,
+      text: text(p.step === "draft" ? "team.waiting.draft" : "team.waiting.termsProposal", { name: p.personName }),
+      action: (
+        <Button size="sm" href={p.step === "draft" ? `${hire}?concept=${p.id}` : "#voorstellen"}>
+          {text(p.step === "draft" ? "team.waiting.draft.action" : "status.step.action.proposal")}
+        </Button>
+      ),
+    }));
   if (roles.data.length === 0) {
     return <InlineNotice variant="neutral" title={text("team.noRoles")} action={<Button size="sm" href={href("projectRoles", { id: project.id })}>{text("team.noRoles.link")}</Button>} />;
   }
   if (plan.shifts.length === 0) {
-    return <InlineNotice variant="neutral" title={text("team.noDays")} action={<Button size="sm" href={href("projectDays", { id: project.id })}>{text("team.noDays.link")}</Button>} />;
+    // Without shifts you hire for whole days (J2 3): Persoon inhuren zonder shifts is the action of the step.
+    return (
+      <div data-tab="team" className="flex flex-col gap-5">
+        <InlineNotice
+          variant="neutral"
+          title={text("team.noDays")}
+          action={
+            <Button size="sm" href={href("projectRoles", { id: project.id })}>
+              {text("team.noDays.link.setup")}
+            </Button>
+          }
+        />
+        {canHire && canEdit && <p className="m-0 text-[14px] leading-[22px] text-text-secondary">{text("team.noDays.hire")}</p>}
+        <WaitingList title={text("team.waiting.title")} items={jobWaiting} />
+        {canHire && <JobProposals projectId={project.id} />}
+        {teamPeopleList}
+        {dialogs}
+      </div>
+    );
   }
 
   const totals = planningTotals(plan);
@@ -140,7 +245,7 @@ export default function ProjectTeamTab() {
     setHiring(person);
   };
 
-  const waiting = waitingOnTimes(plan).map(({ person, shift }) => ({
+  const timesWaiting = waitingOnTimes(plan).map(({ person, shift }) => ({
     key: person.id,
     text: text("team.waiting.changed", { name: person.name ?? "", shift: shift.name }),
     action: canEdit ? (
@@ -186,7 +291,8 @@ export default function ProjectTeamTab() {
       {plan.changedSinceConfirm && <InlineNotice variant="neutral" title={text("team.confirmed.changed")} />}
       {canEdit && totals.count.open === 0 && totals.count.asked === 0 && !plan.confirmedAt && <InlineNotice variant="neutral" title={text("team.allFilled")} />}
 
-      <WaitingList title={text("team.waiting.title")} items={waiting} />
+      <WaitingList title={text("team.waiting.title")} items={[...jobWaiting, ...timesWaiting]} />
+      {canHire && <JobProposals projectId={project.id} />}
 
       <div className="flex flex-col gap-3">
         <Tabs
@@ -210,7 +316,7 @@ export default function ProjectTeamTab() {
               onOver={(shift, roleId) => setOver({ shift, roleId, remove: new Set() })}
             />
           ) : (
-            <PersonGrid planning={plan} roleNames={roleNames} />
+            teamPeopleList
           )}
         </div>
         {canEdit && view === "day" && <SelectionBar count={selected.size} onClear={() => setSelected(new Set())} onPlan={() => setWho(true)} />}
@@ -236,7 +342,16 @@ export default function ProjectTeamTab() {
           <div className="flex flex-col gap-4" data-clear-last="">
             <p className="m-0 text-[14px] leading-[22px]">{text("team.clear.last", { name: clearing.person.name ?? "" })}</p>
             <div>
-              <Button variant="primary" href={href("projectPeople", { id: project.id })}>{text("project.tab.people")}</Button>
+              <Button
+                variant="primary"
+                onClick={() => {
+                  const person = people.data?.people.find((p) => p.id === clearing.person.bookingId);
+                  setClearing(null);
+                  if (person) setPanel(person);
+                }}
+              >
+                {text("team.person.open")}
+              </Button>
             </div>
           </div>
         </Modal>
@@ -251,7 +366,7 @@ export default function ProjectTeamTab() {
           variant="danger"
           onConfirm={async () => {
             const result = await clearAssignment(clearing.person.id);
-            // The database knows best: a last shift after all goes to Annuleren in Mensen.
+            // The database knows best: a last shift after all is Annuleren, in the panel of the person.
             if (!result.ok && result.error.reason === "last_shift") {
               setClearing({ ...clearing, last: true });
               return;
@@ -342,6 +457,15 @@ export default function ProjectTeamTab() {
           </div>
         </Modal>
       )}
+
+      {canHire && canEdit && (
+        <p className="m-0">
+          <Button variant="ghost" size="sm" href={hire}>
+            {text("team.hireWithoutShifts")}
+          </Button>
+        </p>
+      )}
+      {dialogs}
 
       <ConfirmDialog
         open={confirming}

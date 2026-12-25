@@ -81,7 +81,8 @@ function open(groups: Groups = rows, { orgRole = "planner", projects = [{ id: "p
         children: [
           { path: "/start", Component: StartPage },
           { path: "/projecten/nieuw", Component: () => <p>nieuw</p> },
-          { path: "/projecten/:id/mensen", Component: () => <p>mensen</p> },
+          { path: "/projecten/:id/team", Component: () => <p>inhuur</p> },
+          { path: "/projecten/:id/dossiers", Component: () => <p>dossiers</p> },
           { path: "/dossiers/:id/afronden", Component: () => <p>afronden</p> },
         ],
       },
@@ -137,12 +138,12 @@ describe("E1 Startpunt", () => {
     await screen.findByText("Dossier van Sven de Vries afronden, Festival Noord");
     expect(link("Dossier van Sven de Vries afronden, Festival Noord")).toBe("/dossiers/d1/afronden");
     expect(link("Dossier van Iris Bakker vastleggen, Festival Noord")).toBe("/dossiers/d2");
-    expect(link("Tom Smit stelt andere afspraken voor")).toBe("/projecten/p1/mensen#voorstellen");
+    expect(link("Tom Smit stelt andere afspraken voor")).toBe("/projecten/p1/team#voorstellen");
     expect(link("Lars Jansen stelt een andere vaste afspraak voor")).toBe("/netwerk/c1");
     expect(link("2 antwoorden om toe te wijzen in Riggers juni")).toBe("/uitvragen/i1");
     expect(link("Overeenkomst van opdracht tekenen")).toBe("/ondertekenen/document/s1");
-    expect(link("A1-verklaring")).toBe("/projecten/p1/buitenland");
-    expect(link("Noor Visser heeft nog niet geantwoord, sinds 01-06-2099")).toBe("/projecten/p1/mensen");
+    expect(link("A1-verklaring")).toBe("/projecten/p1/dossiers#buitenland");
+    expect(link("Noor Visser heeft nog niet geantwoord, sinds 01-06-2099")).toBe("/projecten/p1/team");
     expect(link("Festival Noord begint over 2 dagen. 3 van de 5 dossiers compleet.")).toBe("/projecten/p1");
   });
 

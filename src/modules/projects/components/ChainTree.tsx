@@ -74,8 +74,8 @@ export function ChainTree({ root, projectId, onMessage }: { root: ChainRoot; pro
             <Button variant="secondary" onClick={onMessage}>
               {text("chain.message", { name: root.name })}
             </Button>
-            <Button variant="ghost" href={href("projectPeople", { id: projectId })}>
-              {text("chain.open")}
+            <Button variant="ghost" href={href("projectTeam", { id: projectId })}>
+              {text("chain.open.team")}
             </Button>
           </div>
         </div>

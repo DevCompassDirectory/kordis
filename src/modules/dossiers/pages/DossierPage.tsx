@@ -54,7 +54,7 @@ export default function DossierPage() {
       <PageShell
         title={d ? text("dossier.title", { name: d.personName, projectName: d.projectName }) : null}
         subtitle={d ? text("dossier.subtitle", { projectName: d.projectName, from: formatDay(d.startsOn), to: formatDay(d.endsOn) }) : undefined}
-        back={d && d.viewer !== "worker" ? { label: text("complete.back"), href: href("projectPeople", { id: d.projectId }) } : undefined}
+        back={d && d.viewer !== "worker" ? { label: text("complete.back.dossiers"), href: href("projectDossiers", { id: d.projectId }) } : undefined}
         primaryAction={
           d && d.viewer === "manager" && d.state === "draft" && d.outcome !== null
             ? { label: text("dossier.lock"), onClick: () => setLocking(true) }

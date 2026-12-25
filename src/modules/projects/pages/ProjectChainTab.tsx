@@ -1,4 +1,5 @@
-// E4.5 Keten (step 2.15, DOSSIER 7, FLOWS KE-5, ARCHITECTUUR 3.77). Who works on the project through someone
+// E4.5 Keten (step 2.15, DOSSIER 7, FLOWS KE-5, ARCHITECTUUR 3.77), a part of Dossiers since 25-12 (3.101): only
+// when someone brings people along. Who works on the project through someone
 // else: per person who brings people along his own job and his people, as a tree. The company sees of every
 // link the name, the roles, the days, the price, a number of missing certificates and yes or no for a locked
 // dossier; never an outcome. It can send a message to the main contractor and changes nothing.
@@ -7,7 +8,7 @@ import { useState } from "react";
 import { formatMoney } from "~/core/i18n/format";
 import "~/core/i18n/projects";
 import { useText } from "~/core/i18n/useText";
-import { Card, EmptyState, ErrorState, Skeleton } from "~/core/ui";
+import { Card, ErrorState, Skeleton } from "~/core/ui";
 import { fetchProjectChain, hasChain, type Referral } from "~/modules/projects/chain";
 import { ChainTree } from "~/modules/projects/components/ChainTree";
 import { MessagesDialog } from "~/modules/projects/components/MessagesDialog";
@@ -38,7 +39,7 @@ export default function ProjectChainTab() {
     );
   }
   const data = chain.data;
-  if (!data || !hasChain(data)) return <EmptyState title={text("common.error.notFound")} />;
+  if (!data || !hasChain(data)) return null;
 
   return (
     <div data-tab="chain" className="flex max-w-[760px] flex-col gap-6">

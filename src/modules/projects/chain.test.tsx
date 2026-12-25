@@ -12,6 +12,7 @@ import JobPage from "~/modules/jobs/pages/JobPage";
 import { chainAnswered, difference, emptyChainAnswers, pointsAtClient, projectChainFrom } from "~/modules/projects/chain";
 import CrewHirePage from "~/modules/projects/pages/CrewHirePage";
 import ProjectChainTab from "~/modules/projects/pages/ProjectChainTab";
+import ProjectDossiersTab from "~/modules/projects/pages/ProjectDossiersTab";
 import ProjectPage from "~/modules/projects/pages/ProjectPage";
 import { fakeSupabase, membership } from "~/test/fakeSupabase";
 
@@ -90,10 +91,10 @@ function openCompany(path: string, rpc: Record<string, unknown> = {}) {
       organizations: [{ id: "a", free_dossiers_used: 0 }],
       org_entitlements: [{ org_id: "a", module_key: "core", is_active: true, source: "pilot", valid_until: "2099-12-31" }],
     },
-    rpc: { admin_step: "none", project_detail: [project], project_abroad: { active: false, countries: [], people: [] }, project_chain: chain, ...rpc },
+    rpc: { admin_step: "none", project_detail: [project], project_abroad: { active: false, countries: [], people: [] }, project_chain: chain, project_documents: [], project_people: { viewer: "manager", roles: [], people: [] }, job_proposals: [], booking_messages_for: [], ...rpc },
   });
   const router = createMemoryRouter(
-    [{ Component: AppLayout, children: [{ path: "/projecten/:id", Component: ProjectPage, children: [{ path: "keten", Component: ProjectChainTab }] }] }],
+    [{ Component: AppLayout, children: [{ path: "/projecten/:id", Component: ProjectPage, children: [{ path: "keten", Component: ProjectChainTab }, { path: "dossiers", Component: ProjectDossiersTab }] }] }],
     { initialEntries: [path] },
   );
   render(<RouterProvider router={router} />);
@@ -235,7 +236,6 @@ describe("E4.5 Keten", () => {
   it("de boom met per schakel de prijs, het verschil, een aantal en ja of nee; nooit een uitkomst", async () => {
     openCompany("/projecten/p1/keten");
     const tree = (await screen.findByText("Via Sven de Vries")).closest("section")!;
-    expect(screen.getByRole("link", { name: "Keten" })).toBeTruthy();
     const anna = tree.querySelector('[data-chain-link="b2"]') as HTMLElement;
     expect(within(anna).getByText(/€\s?28,00 per uur/)).toBeTruthy();
     expect(within(anna).getByText(/Verschil: €\s?7,00 per uur/)).toBeTruthy();
@@ -248,13 +248,16 @@ describe("E4.5 Keten", () => {
     expect(within(mo).getByText("Heeft een vastgelegd dossier")).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/Zelfstandig|Aandachtspunten|Twijfel|marge/i);
     expect(within(tree).getByRole("button", { name: "Bericht aan Sven de Vries" })).toBeTruthy();
-    expect(within(tree).getByRole("link", { name: "Bekijk op Mensen" }).getAttribute("href")).toBe("/projecten/p1/mensen");
+    expect(within(tree).getByRole("link", { name: "Bekijk in Inhuur" }).getAttribute("href")).toBe("/projecten/p1/team");
   });
 
-  it("zonder keten geen tab", async () => {
-    openCompany("/projecten/p1/keten", { project_chain: { roots: [], referrals: [] } });
-    expect(await screen.findByText("Festival Noord")).toBeTruthy();
-    await waitFor(() => expect(screen.queryByRole("link", { name: "Keten" })).toBeNull());
+  it("in Dossiers: het deel Keten alleen als iemand mensen meebrengt (3.101)", async () => {
+    openCompany("/projecten/p1/dossiers");
+    expect(await screen.findByRole("heading", { name: "Keten" })).toBeTruthy();
+    document.body.innerHTML = "";
+    openCompany("/projecten/p1/dossiers", { project_chain: { roots: [], referrals: [] } });
+    expect(await screen.findByRole("heading", { name: "Documenten" })).toBeTruthy();
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "Keten" })).toBeNull());
   });
 });
 

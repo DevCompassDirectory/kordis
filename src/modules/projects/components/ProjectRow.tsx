@@ -5,7 +5,8 @@ import { formatDay } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { href } from "~/core/routing/paths";
 import { ListRow } from "~/core/ui";
-import { countryKey, isWorkCountry, leadName, type Project, projectCount } from "~/modules/projects/projects";
+import { countryKey, isWorkCountry, leadName, type Project } from "~/modules/projects/projects";
+import { stepFigures } from "~/modules/projects/projectSteps";
 
 export function useProjectPlace() {
   const text = useText();
@@ -22,7 +23,9 @@ export function useProjectPlace() {
 export function ProjectRow({ project }: { project: Project }) {
   const text = useText();
   const place = useProjectPlace()(project);
-  const count = projectCount(project);
+  const figures = stepFigures(project.people);
+  const waiting = figures.teamWaiting + figures.dossiersWaiting;
+  const places = project.places;
   const period = text("common.period", { from: formatDay(project.startsOn), to: formatDay(project.endsOn) });
   return (
     <ListRow
@@ -36,8 +39,14 @@ export function ProjectRow({ project }: { project: Project }) {
       }
       secondary={[
         place ? `${period} · ${place}` : period,
-        count.total > 0 ? text("projects.row.people", { count: count.total, complete: count.complete }) : text("project.count.none"),
-        count.waiting > 0 ? text("projects.row.waiting", { count: count.waiting }) : "",
+        // Places when the project has shifts, otherwise who was hired; then the dossiers (E2 3, ARCHITECTUUR 3.101).
+        places && places.total > 0
+          ? text("projects.row.slots", { filled: places.filled, total: places.total })
+          : figures.hired > 0
+            ? text("projects.row.hired", { count: figures.hired })
+            : "",
+        figures.dossiers.total > 0 ? text("projects.row.dossiers", { complete: figures.dossiers.complete, total: figures.dossiers.total }) : "",
+        waiting > 0 ? text("projects.row.waiting", { count: waiting }) : "",
         project.leads.length > 0 ? text("projects.row.lead", { name: project.leads.map(leadName).join(", ") }) : "",
       ]}
     />

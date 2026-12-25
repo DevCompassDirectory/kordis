@@ -61,7 +61,7 @@ function open(planning: Planning, roles = [roleRow("r1", "Stagehand")], found: u
       organizations: [{ id: "a", free_dossiers_used: 0 }],
       org_entitlements: [{ org_id: "a", module_key: "core", is_active: true, source: "pilot", valid_until: "2099-12-31" }],
     },
-    rpc: { admin_step: "none", project_detail: [project], project_planning: planning, project_roles_overview: roles, team_candidates: found },
+    rpc: { admin_step: "none", project_detail: [project], project_planning: planning, project_roles_overview: roles, team_candidates: found, project_people: { viewer: "manager", roles: [], people: [] }, job_proposals: [] },
   });
   const router = createMemoryRouter(
     [{ Component: AppLayout, children: [{ path: "/projecten/:id", Component: ProjectPage, children: [{ path: "team", Component: ProjectTeamTab }] }] }],
@@ -122,7 +122,8 @@ describe("J2 Inhuur, the tab", () => {
 
   it("counts in words, shows who stands and the open places, never a price", async () => {
     open(plan([shift("s1", "2099-06-10", "Opbouw", [person("a1", { clash: { kind: "busy" } })])]));
-    expect((await screen.findAllByText("1 van de 2 plekken bezet, 0 gevraagd, 1 open")).length).toBeGreaterThan(0);
+    // The count stands in the tile of Inhuur, in words (E4 7).
+    expect(await screen.findByText("1 van de 2 plekken bezet")).toBeTruthy();
     expect(screen.getByText("Eva de Vries")).toBeTruthy();
     expect(screen.getAllByText("Medewerker").length).toBeGreaterThan(0);
     // A clash of someone outside the company never says why.

@@ -1,5 +1,5 @@
-// E4.3 Buitenland (step 2.13, DOSSIER 9, ARCHITECTUUR 3.74): only when a role works outside the
-// Netherlands. Per country the rules with their source and when Kordis last checked them; per person the
+// E4.3 Buitenland (step 2.13, DOSSIER 9, ARCHITECTUUR 3.74), a part of Dossiers since 25-12 (3.101): only when
+// a role works outside the Netherlands; otherwise the part is not there. Per country the rules with their source and when Kordis last checked them; per person the
 // questions, the items with Bewijs bekijken and Herinner, and what the company arranges itself. Kordis
 // submits nothing: it keeps track of whether it happened.
 import { useQuery } from "@tanstack/react-query";
@@ -31,7 +31,7 @@ export default function ProjectAbroadTab() {
   }
   const data = abroad.data;
   if (!data) return <EmptyState title={text("common.error.notFound")} />;
-  if (!data.active) return <EmptyState title={text("abroad.none.title")} body={text("abroad.none.body")} />;
+  if (!data.active) return null;
 
   return (
     <div data-tab="abroad" className="flex flex-col gap-6">

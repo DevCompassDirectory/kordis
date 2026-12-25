@@ -217,14 +217,14 @@ describe("the sentences and the places (3.3)", () => {
   });
 
   it("each side lands on its own page", () => {
-    expect(targetOf(item({ kind: "job_accepted", target: { side: "hiring", bookingId: "b1", projectId: "p1" } }))).toBe("/projecten/p1/mensen");
+    expect(targetOf(item({ kind: "job_accepted", target: { side: "hiring", bookingId: "b1", projectId: "p1" } }))).toBe("/projecten/p1/team?persoon=b1");
     expect(targetOf(item({ kind: "connection_accepted", target: { side: "hiring", connectionId: "c1" } }))).toBe("/netwerk/c1");
     expect(targetOf(item({ kind: "connection_accepted", target: { side: "worker", connectionId: "c1" } }))).toBe("/opdrachtgevers/c1");
     expect(targetOf(item({ kind: "inquiry_answered", target: { side: "hiring", inquiryId: "i1" } }))).toBe("/uitvragen/i1");
     expect(targetOf(item({ kind: "signature_requested", target: { side: "signer", documentId: "d1" } }))).toBe("/ondertekenen/document/d1");
-    expect(targetOf(item({ kind: "document_signed", target: { side: "hiring", documentId: "d1", projectId: "p1" } }))).toBe("/projecten/p1/documenten");
+    expect(targetOf(item({ kind: "document_signed", target: { side: "hiring", documentId: "d1", projectId: "p1" } }))).toBe("/projecten/p1/dossiers#documenten");
     expect(targetOf(item({ kind: "dossier_withdrawn", target: { side: "hiring", bookingId: "b1", dossierId: "ds1" } }))).toBe("/dossiers/ds1");
-    expect(targetOf(item({ kind: "deadline_abroad_other", target: { side: "hiring", bookingId: "b1", projectId: "p1" } }))).toBe("/projecten/p1/buitenland");
+    expect(targetOf(item({ kind: "deadline_abroad_other", target: { side: "hiring", bookingId: "b1", projectId: "p1" } }))).toBe("/projecten/p1/dossiers#buitenland");
     expect(targetOf(item({ kind: "export_ready", target: {} }))).toBe("/dossiers?export=ready");
   });
 

@@ -937,17 +937,18 @@ interface PageShellProps {
 
 interface PageTabsProps { tabs: Array<{ key: string; label: string; count?: number; href: string }>; }
 
-interface StepTabsProps {          // de drie stappen van het project (E4, P.9a)
+interface StepTabsProps {          // de drie stappen van het project (E4, P.9a, gebouwd in P.9b)
+  label: string;                   // de naam van de navigatie: Stappen van dit project
   steps: Array<{
     key: string;
     number: number;
     label: string;                 // Opzet, Inhuur, Dossiers
     question: string;              // Wat heb je nodig?
     state: string;                 // de stand in woorden: 30 van de 42 plekken bezet
-    waiting?: number;              // wat op jou wacht; geen getal als het 0 is
+    waiting?: { count: number; label: string };  // wat op jou wacht: het getal, en 2 wachten op jou; weg als het 0 is
     href: string;
   }>;
-  current: string;
+  current: string | null;          // null op Historie of een oud adres
 }
 ```
 

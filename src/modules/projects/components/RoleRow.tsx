@@ -17,10 +17,9 @@ interface Props {
   role: ProjectRole;
   names: Map<string, string>;
   onRemove: (role: ProjectRole) => void;
-  canHire: boolean;
 }
 
-export function RoleRow({ projectId, role, names, onRemove, canHire }: Props) {
+export function RoleRow({ projectId, role, names, onRemove }: Props) {
   const text = useText();
   const navigate = useNavigate();
   const open = questionsOpen(role);
@@ -46,7 +45,7 @@ export function RoleRow({ projectId, role, names, onRemove, canHire }: Props) {
             </span>
           </span>
           <span className="text-[13px] leading-5 font-normal text-text-secondary tabular-nums">
-            {`${text("common.period", { from: formatDay(role.startsOn), to: formatDay(role.endsOn) })} · ${country} · ${text("roles.row.count", { hired: role.hired, needed: role.headcount })}`}
+            {`${text("common.period", { from: formatDay(role.startsOn), to: formatDay(role.endsOn) })} · ${country} · ${text("roles.row.needed", { count: role.headcount })}`}
           </span>
           <RoleCertificates certificates={role.certificates} names={names} showNone={false} />
         </span>
@@ -57,14 +56,6 @@ export function RoleRow({ projectId, role, names, onRemove, canHire }: Props) {
           trigger={text("common.more")}
           items={[
             { label: text("roles.row.open"), onSelect: () => void navigate(to) },
-            ...(canHire
-              ? [
-                  {
-                    label: text("roles.row.hire"),
-                    onSelect: () => void navigate(`${href("projectHire", { id: projectId })}?rol=${role.id}`),
-                  },
-                ]
-              : []),
             { label: text("roles.delete"), danger: true, onSelect: () => onRemove(role) },
           ]}
         />

@@ -149,7 +149,7 @@ describe("E4.6 Rollen", () => {
     open("/projecten/p1/rollen");
     const link = await screen.findByRole("link", { name: "Rigger" });
     expect(link.getAttribute("href")).toBe("/projecten/p1/rollen/r1");
-    expect(screen.getByText("11-06-2099 tot en met 13-06-2099 · Duitsland · 1 van 4 ingehuurd")).toBeTruthy();
+    expect(screen.getByText("11-06-2099 tot en met 13-06-2099 · Duitsland · 4 nodig")).toBeTruthy();
     const labels = document.querySelector("[data-certificates]") as HTMLElement;
     expect(await within(labels).findByText("VCA Basis")).toBeTruthy();
     expect(within(labels).getByText("Eigen pas")).toBeTruthy();

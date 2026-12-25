@@ -139,9 +139,9 @@ describe("E4.4 Historie", () => {
       expect(line.textContent).toContain("01-06-2099");
     }
     expect(document.querySelector('[data-history="r-null"]')!.textContent).toContain("Iemand archiveerde het project");
-    // The click-through: the job to Mensen, the dossier to E8.
+    // The click-through: the job to his panel in Inhuur, the dossier to E8.
     const sent = within(document.querySelector('[data-history="r-booking.sent"]') as HTMLElement);
-    expect(sent.getByRole("link", { name: "Naar de klus" }).getAttribute("href")).toBe("/projecten/p1/mensen");
+    expect(sent.getByRole("link", { name: "Naar de klus" }).getAttribute("href")).toMatch(/^\/projecten\/p1\/team\?persoon=/);
     const locked = within(document.querySelector('[data-history="r-dossier.locked"]') as HTMLElement);
     expect(locked.getByRole("link", { name: "Naar het dossier" }).getAttribute("href")).toBe("/dossiers/d1");
     expect(screen.getByText(history.note)).toBeTruthy();

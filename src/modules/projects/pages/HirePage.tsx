@@ -325,7 +325,7 @@ export function HireForms({
     await queryClient.invalidateQueries({ queryKey: projectKey(project.id) });
     await queryClient.invalidateQueries({ queryKey: ["projectPeople", project.id] });
     await queryClient.invalidateQueries({ queryKey: ["hireContext", project.id] });
-    void navigate(href("projectPeople", { id: project.id }));
+    void navigate(href("projectTeam", { id: project.id }));
   }
 
   async function newRole(roleName: string): Promise<string | null> {

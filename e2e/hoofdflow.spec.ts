@@ -79,10 +79,13 @@ async function freshContext(browser: Browser): Promise<BrowserContext> {
   return browser.newContext({ baseURL: use.baseURL, locale: use.locale, timezoneId: use.timezoneId });
 }
 
-/** The row of a person on the tab Mensen (E4.1). */
-/** The row of the person himself: the list of a role holds his row, so the item without a list inside. */
+/**
+ * The row of a person in Inhuur (J2) or in Dossiers (E4.1): in the list of people, not in Wat op je wacht. The
+ * list of a group holds his row, so the item without a list inside.
+ */
 function personRow(page: Page, person: Account): Locator {
-  return page.getByRole("listitem").filter({ hasText: person.lastName }).filter({ hasNot: page.getByRole("listitem") });
+  const list = page.locator("[data-team-people], section[aria-labelledby='dossier-people-title']");
+  return list.getByRole("listitem").filter({ hasText: person.lastName }).filter({ hasNot: page.getByRole("listitem") });
 }
 
 /** A radio button that only turns on once the answer is saved: click, then wait until it is on. */
@@ -163,9 +166,10 @@ test("de hoofdflow: van project tot twee handtekeningen", async ({ page, browser
   });
 
   await test.step("A: de planner huurt de zzp'er in op zijn e-mailadres, met afspraken", async () => {
-    await page.getByRole("navigation", { name: projectName }).getByRole("link", { name: t("project:tab.people"), exact: true }).click();
-    await expect(page).toHaveURL(route("projectPeople"));
-    await page.getByRole("link", { name: t("project:hire"), exact: true }).click();
+    // The project has roles and no shifts: Inhuur, and there Persoon inhuren zonder shifts (E4 4, J2 3).
+    await page.getByRole("navigation", { name: t("project:steps.label") }).getByRole("link", { name: new RegExp(t("project:steps.team")) }).click();
+    await expect(page).toHaveURL(route("projectTeam"));
+    await page.getByRole("link", { name: t("team:hireWithoutShifts"), exact: true }).first().click();
     await expect(page).toHaveURL(route("projectHire"));
     await expect(page.getByRole("heading", { name: t("hire:title"), exact: true })).toBeVisible();
 
@@ -182,7 +186,7 @@ test("de hoofdflow: van project tot twee handtekeningen", async ({ page, browser
 
     const since = mailSince();
     await page.getByRole("button", { name: t("hire:send.submit"), exact: true }).click();
-    await expect(page).toHaveURL(route("projectPeople"));
+    await expect(page).toHaveURL(route("projectTeam"));
     await expect(personRow(page, zzp)).toBeVisible();
 
     const mail = await waitForMail(zzp.email, "job.invite", since);
@@ -259,7 +263,7 @@ test("de hoofdflow: van project tot twee handtekeningen", async ({ page, browser
   });
 
   await test.step("A: de planner rondt het dossier af en bekijkt de uitkomst", async () => {
-    await page.goto(href("projectPeople", { id: projectId }));
+    await page.goto(href("projectDossiers", { id: projectId }));
     const row = personRow(page, zzp);
     await expect(row.getByText(t("status:step.you_complete"), { exact: true })).toBeVisible();
     await row.getByRole("button", { name: t("status:step.action.you_complete"), exact: true }).click();
@@ -295,7 +299,7 @@ test("de hoofdflow: van project tot twee handtekeningen", async ({ page, browser
     await expect(page.getByText(t("complete:progress", { done: total, total }), { exact: true })).toBeVisible();
 
     await page.getByRole("button", { name: t("complete:outcome"), exact: true }).click();
-    await expect(page).toHaveURL(route("projectPeople"));
+    await expect(page).toHaveURL(route("projectDossiers"));
     await expect(page.getByText(t("complete:done"), { exact: true })).toBeVisible();
     await personRow(page, zzp).getByRole("button", { name: t("status:step.action.you_lock"), exact: true }).click();
     await expect(page).toHaveURL(route("dossier"));
@@ -356,7 +360,7 @@ test("de hoofdflow: van project tot twee handtekeningen", async ({ page, browser
   });
 
   await test.step("A: de persoon staat op Compleet, met twee handtekeningen", async () => {
-    await page.goto(href("projectPeople", { id: projectId }));
+    await page.goto(href("projectDossiers", { id: projectId }));
     const row = personRow(page, zzp);
     await expect(row.getByText(t("status:step.complete"), { exact: true })).toBeVisible();
     await row.getByRole("button", { name: t("status:step.action.complete"), exact: true }).click();

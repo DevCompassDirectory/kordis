@@ -4981,6 +4981,13 @@ select test.ok('N545 Wie: de eigen mensen met rol en of ze kunnen, zonder uurtar
   and test.got('n545')::text not ilike '%rate%' and test.got('n545')::text not ilike '%cents%');
 select test.ok('N546 Wie is niet voor wie het project niet plant',
   (select team_candidates(test.id('prP4'), array[test.id('shA')], array[test.id('rP4')]) from (select test.as('X')) x) is null);
+select test.keep('n548', (select to_jsonb(r) from (select test.as('P')) x, project_places(test.id('A')) r where r.project_id = test.id('prP4')));
+select test.ok('N548 de plekken van een project: wat de shifts nodig hebben, en een medewerker bezet er een; een concept niet',
+  (test.got('n548') ->> 'total')::int = (select sum(n.headcount) from shift_needs n join shifts s on s.id = n.shift_id
+                                            where s.project_id = test.id('prP4') and s.removed_at is null)
+  and (test.got('n548') ->> 'filled')::int = 1);
+select test.ok('N549 een ander bedrijf ziet geen plekken',
+  not exists (select 1 from (select test.as('X')) x, project_places(test.id('A'))));
 reset role;
 select test.ok('N540 de uitnodiging toont de shifts van de klus', jsonb_array_length(booking_shift_lines(test.id('bP4'))) >= 1);
 select test.ok('N316 een rol die niet bij de klus hoort kan niet',
