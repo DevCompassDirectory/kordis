@@ -2134,6 +2134,13 @@ Een gepubliceerde versie wordt **nooit** gewijzigd. Wijzigt de wet, dan komt er 
 
 Sinds 2.9 (migratie 0047, ARCHITECTUUR 3.70): `dossier_answers.confirmed_at` (een antwoord is bevestigd op E9) en `dossiers.role_answers_taken_at` (wanneer de antwoorden van de rollen zijn overgenomen). E9 leest via `dossier_completion`, opent via `open_dossier` en neemt een gewijzigde rol over via `adopt_role_answers`. `checklist_questions` is niet meer rechtstreeks te lezen.
 
+Sinds P.11a (migratie 0081, ARCHITECTUUR 3.105): `dossier_answers.confirmed_how text not null default 'single'`, met een check op `single`, `all_person` en `all_role`, en `dossier_answers.facts_seen jsonb` (bij vraag 7, 8 en 9 de feiten uit `booking_terms_facts` die op het scherm stonden). `set_dossier_answer` schrijft `single`, en krijgt bij vraag 7, 8 en 9 de vingerafdruk van de afspraak op het scherm mee (`shown_facts`): is de afspraak intussen anders, dan weigert hij. Verandert alleen de toelichting van een rol, dan zet `reset_role_note` het antwoord met de oude toelichting weer open in een concept-dossier van een klus met alleen die rol. Twee functies, security definer, voor authenticated:
+
+- `confirm_role_answers(p_dossier uuid) returns integer`: Ik heb alles gelezen. Bevestigt in een concept-dossier de onbevestigde antwoorden die gelijk zijn aan de rol, ook 7, 8 en 9 met `facts_seen`, met `all_person`. Controleert `manages_booking`.
+- `confirm_role_answers_for_role(p_role uuid, p_bookings uuid[], p_role_answered_at timestamptz, p_facts text) returns table(booking_id uuid, result text)`: hetzelfde voor meer mensen van een rol, met `all_role`. Opent waar nodig het dossier. 7, 8 en 9 alleen als de vingerafdruk van `booking_terms_facts` gelijk is aan `p_facts`. Weigert per persoon met `multi_role`, `role_open`, `not_accepted`, `locked` of `stale`.
+
+`answer_role_question` laat `answered_at` staan als het antwoord en de toelichting niet veranderen. `adopt_role_answers` zet alleen de rijen opnieuw klaar waarvan het antwoord van de rol veranderde. Verandert de afspraak na het bevestigen, dan staan 7, 8 en 9 in een concept weer open.
+
 ```sql
 create table dossiers (
   id                   uuid primary key default gen_random_uuid(),
@@ -2409,7 +2416,7 @@ end $$;
 
 **Wat er in de snapshot komt.** `lock-dossier` bevriest in een keer alles wat bij een controle wordt gevraagd:
 
-- de vragen in de Nederlandse tekst en de antwoorden, met per antwoord de herkomst en de antwoorden van de rollen
+- de vragen in de Nederlandse tekst en de antwoorden, met per antwoord de herkomst en de antwoorden van de rollen, hoe het bevestigd is (`confirmed_how`) en bij 7, 8 en 9 de feiten die op het scherm stonden (`facts_seen`)
 - de rollen op deze klus met hun vereiste certificaten
 - de stand van de certificaten en de intake op dat moment
 - de afspraken van deze klus, de vaste afspraak waar ze uit komen, en het spoor van voorstellen

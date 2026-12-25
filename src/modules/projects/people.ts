@@ -37,6 +37,8 @@ export interface PeoplePerson {
   step: PersonStep;
   /** Accepted: he comes, and has a dossier (E4.1). Before that, only Inhuur shows him (J2). */
   accepted: boolean;
+  /** Every question of the role is confirmed in his draft dossier: only 12 and 13 are left (P.11a). */
+  roleDone: boolean;
   /** Which required certificates are missing; null when he did not accept and does not share his passport. */
   missing: string[] | null;
   cancelledAt: string | null;
@@ -82,6 +84,7 @@ export function peopleFrom(raw: unknown): People | null {
       remindedToday: p.remindedToday === true,
       step: personStep(stepInput(p.step as StepFacts, viewer)),
       accepted: (p.step as StepFacts | undefined)?.booking_state === "accepted",
+      roleDone: (p.step as Raw | undefined)?.dossier_role_done === true,
       missing: Array.isArray(p.missing) ? (p.missing as string[]) : null,
       cancelledAt: typeof p.cancelledAt === "string" ? p.cancelledAt : null,
       cancelledBySide: p.cancelledBySide === "worker" || p.cancelledBySide === "hiring_org" ? p.cancelledBySide : null,

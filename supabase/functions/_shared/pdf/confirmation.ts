@@ -13,7 +13,7 @@ export function text(key: string, values: Values = {}): string {
   return template.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? ""));
 }
 
-const money = (cents: number) =>
+export const money = (cents: number) =>
   `€ ${(cents / 100).toLocaleString("nl-NL", { minimumFractionDigits: cents % 100 === 0 ? 0 : 2, maximumFractionDigits: 2 })}`;
 export const day = (value: string | null | undefined) => (value ? value.slice(0, 10).split("-").reverse().join("-") : "");
 
@@ -133,6 +133,7 @@ export function confirmationFields(snapshot: Json, lock: { lockedBy: string; loc
   };
   const conditions: Record<string, boolean> = {
     vaste_afspraak: Boolean(terms.agreementName),
+    volgens_afspraak: Boolean(terms.agreementName) && snapshot.deviates !== true,
     geen_vaste_afspraak: !terms.agreementName,
     afwijkingen: Boolean(terms.agreementName) && snapshot.deviates === true,
     uitvraag: Boolean(snapshot.inquiry),

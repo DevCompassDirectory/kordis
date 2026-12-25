@@ -111,8 +111,8 @@ Gevonden of besloten bij het uitwerken van de pagina's. **Alle veertien zijn op 
 
 ### Het bedrijf
 
-33. Bij het afronden is er geen knop Alles bevestigen. De planner bevestigt per vraag. Wij vragen de pilotbedrijven en de jurist of bevestigen per gezichtspunt verantwoord is.
-34. Niet meer mensen tegelijk afronden. Wel na elk dossier de knop Volgende.
+33. Bij het afronden bevestigt de planner na lezen, met Ik heb alles gelezen (25-12, in plaats van per vraag). Wij vragen de pilotbedrijven en de jurist of bevestigen na lezen verantwoord is, per persoon en per rol (DOSSIER 11.4).
+34. De antwoorden van de rol kunnen voor meer mensen van een rol tegelijk bevestigd worden (25-12). Vraag 12 en 13, de uitkomst en het vastleggen blijven per persoon, met na elk dossier de knop Volgende.
 35. Een projectleider maakt geen uitvraag en leest de vaste afspraken niet. Hij ziet wel de afspraken van een klus op zijn eigen project.
 36. In een keten staat het verschil als bedrag alleen als beide prijzen dezelfde eenheid hebben. Anders de twee prijzen naast elkaar.
 37. Het bedrijf ziet of een schakel in de keten een vastgelegd dossier heeft: ja of nee, zonder uitkomst.

@@ -217,24 +217,25 @@ De dertien vragen worden in twee stappen beantwoord (FLOWS KE-3).
 | Stap | Wie | Welke vragen | Wanneer |
 |---|---|---|---|
 | 1. Per rol op het project | planner of projectleider | vraag 1 tot en met 11 | bij het opzetten van het project, een keer per rol |
-| 2. Afronden per persoon | planner of projectleider | vraag 1 tot en met 11 bevestigen of per vraag afwijken, en vraag 12 en 13 beantwoorden | nadat de persoon de klus heeft geaccepteerd en er een geldige intake is |
+| 2. Afronden per persoon | planner of projectleider | vraag 1 tot en met 11 lezen en in een keer bevestigen, of per vraag afwijken, en vraag 12 en 13 beantwoorden | nadat de persoon de klus heeft geaccepteerd en er een geldige intake is |
 
 Twaalf riggers kosten dus geen twaalf keer dertien vragen, maar een keer elf en daarna per persoon twee.
 
 - **De antwoorden van de rol zijn een uitgangspunt, geen dossier.** Een uitkomst bestaat pas na stap 2, en altijd per persoon.
-- **Bevestigen is een handeling per persoon.** De naam van wie bevestigt en het tijdstip staan in elk dossier apart.
+- **Bevestigen geldt per persoon.** Ook als de planner voor meer mensen tegelijk bevestigt, krijgt elk dossier zijn eigen antwoorden, met de naam van wie bevestigt, het tijdstip en hoe het bevestigd is: per vraag, met Ik heb alles gelezen, of voor meer mensen van de rol tegelijk (`confirmed_how`, ARCHITECTUUR 3.105).
 - **Afwijken kan per vraag.** Een afwijking geldt alleen voor deze persoon en krijgt een toelichting. De antwoorden van de rol blijven staan.
-- **In het dossier staat per antwoord waar het vandaan komt:** overgenomen van de rol, of afgeweken.
+- **In het dossier staat per antwoord waar het vandaan komt:** overgenomen van de rol, of afgeweken, en hoe het bevestigd is.
+- **Wat na het bevestigen verandert, wordt nooit stil bevestigd.** Wijzigt een antwoord van de rol of de afspraak met een persoon nadat hij bevestigd is, dan staan in zijn dossier alleen de geraakte antwoorden weer open, zolang het dossier niet is vastgelegd. Een antwoord van de rol dat ongewijzigd wordt bewaard, telt niet als wijziging.
 - **Een rol aanpassen raakt geen afgerond dossier.** Wijzigt de planner de antwoorden van een rol, dan geldt dat alleen voor wie nog niet is afgerond.
 - **Bij een hergebruikt project gaan de antwoorden mee als voorstel** (FLOWS PL-12). De planner bevestigt ze opnieuw voor het nieuwe project.
 - **Wie een persoon inhuurt, merkt de twee stappen niet.** Hij maakt de rol in dezelfde handeling aan en ziet dertien vragen achter elkaar.
 - **Vastleggen blijft van planner en eigenaar.** Een projectleider kan alles voorbereiden tot en met de uitkomst.
 
-**Drie vragen gaan over de afspraak en niet over de rol.** Vraag 7 (hoe de afspraken tot stand kwamen), vraag 8 (hoe de beloning wordt bepaald en betaald) en vraag 9 (de hoogte van de beloning) hangen af van wat er met deze ene persoon is afgesproken. Afspraken staan los van de rol. De planner beantwoordt ze per rol zoals het bij die rol meestal gaat. Bij het afronden staan deze drie altijd opengeklapt, met de feiten van de afspraak erbij (3.5). De andere acht staan ingeklapt met het antwoord van de rol en zijn een voor een te openen.
+**Drie vragen gaan over de afspraak en niet over de rol.** Vraag 7 (hoe de afspraken tot stand kwamen), vraag 8 (hoe de beloning wordt bepaald en betaald) en vraag 9 (de hoogte van de beloning) hangen af van wat er met deze ene persoon is afgesproken. Afspraken staan los van de rol. De planner beantwoordt ze per rol zoals het bij die rol meestal gaat. Bij het afronden staan deze drie altijd open: het antwoord van de rol staat naast de feiten van de afspraak met deze persoon, hoe de voorwaarden tot stand kwamen, per wat de prijs is en de prijs zelf (3.5). De andere acht staan als regels om te lezen, met het antwoord van de rol en een knop Wijzigen. Welke feiten op het scherm stonden, wordt bij het antwoord bewaard (`facts_seen`).
 
-Akkoord op 19-12. Het blijft bij elf en twee, maar het voorkomt dat een antwoord over de prijs van de een ongezien voor de ander geldt. Het gaat mee naar de jurist.
+Akkoord op 19-12, aangepast op 25-12. Het blijft bij elf en twee, en een antwoord over de prijs van de een geldt nooit ongezien voor de ander: de feiten van zijn eigen afspraak staan ernaast. Het gaat mee naar de jurist.
 
-**Er is geen knop Alles bevestigen.** Besloten op 19-12. De planner bevestigt per vraag. Dat is de keuze die de planner het meeste werk kost. Wij leggen aan de pilotbedrijven en de jurist voor of bevestigen per gezichtspunt verantwoord is. Meer mensen tegelijk afronden kan niet. Wel staat er na elk dossier een knop naar de volgende.
+**Ik heb alles gelezen.** Besloten op 25-12, in plaats van de keuze van 19-12 dat er geen knop Alles bevestigen is. De knop bevestigt voor een persoon de antwoorden van de rol die nog gelijk zijn aan de rol, met de feiten van de afspraak erbij. Hetzelfde kan voor meer mensen van een rol tegelijk, met hun namen en hun feiten op het scherm. Vraag 7, 8 en 9 gaan dan alleen mee voor wie dezelfde afspraak heeft als de persoon op het scherm; bij de anderen blijven ze open. Afwijkingen, vragen waar de rollen van een persoon een ander antwoord hebben, vraag 12 en 13, de uitkomst en het vastleggen blijven per persoon. Na elk dossier staat er een knop naar de volgende. Wij leggen aan de pilotbedrijven en de jurist voor of bevestigen na lezen verantwoord is (11.4).
 
 ### 3.5 Feiten die Kordis erbij toont
 
@@ -824,7 +825,7 @@ Het risico waar de jurist naar kijkt: een doorlopende afspraak mag niet de indru
 | 1 | Partijen | `org_cards` van beide ondernemingen |
 | 2 | De opdracht: project, de rollen, omschrijving van het resultaat | project, rollen, toelichting bij vraag 1 |
 | 3 | Periode en plaats | boeking |
-| 4 | De afspraken: een verwijzing naar de vaste afspraak met naam, ingangsdatum en datum van tekenen. Is er geen, dan de volledige set uit 10.2. Daaronder wat voor deze klus anders is | afspraak, klus |
+| 4 | De afspraken: de vaste afspraak met naam, ingangsdatum en datum van tekenen, en daaronder wat er in die afspraak is afgesproken. Is er geen, dan de volledige set uit 10.2. Is er voor deze klus iets anders afgesproken, dan staat alleen wat voor deze klus geldt | afspraak, klus |
 | 5 | Hoe deze klus tot stand kwam: uit een uitvraag van [datum] waarin de opdrachtnemer dit project koos, of een rechtstreekse uitnodiging | uitvraag of uitnodiging |
 | 6 | Uitvoering: de opdrachtnemer bepaalt de werkwijze binnen veiligheid, planning en resultaat | vast |
 | 7 | Vervanging | de keuze uit vraag 6 |
@@ -837,7 +838,7 @@ Het risico waar de jurist naar kijkt: een doorlopende afspraak mag niet de indru
 
 - **Onderdeel 12 noemt de uitkomst in de lange vorm** ("Twee gezichtspunten wijzen richting dienstbetrekking: ..."), nooit alleen het label.
 - **Heeft iemand meer rollen, dan staan ze allemaal in onderdeel 2.** Bij onderdeel 7 en 8 staat het antwoord dat voor deze persoon is gekozen (3.6).
-- **Met een vaste afspraak is dit een kort document.** Niemand leest dezelfde voorwaarden bij elke klus opnieuw.
+- **Met een vaste afspraak staat de afspraak er ook in (25-12, vervangt het korte document).** Wie de opdrachtbevestiging leest of tekent, ziet de prijs per uur of per dag, de toeslagen, de reiskosten, het verblijf, de maaltijden, de betaaltermijn, annuleren en de opmerking, zonder de vaste afspraak erbij te pakken. Sinds versie 2027.1.1 van het sjabloon.
 - **Is een van beide partijen in een ander land gevestigd, dan staat bij onderdeel 12 een regel:** het kader van dit dossier is Nederlands, en de gebruiker gaat zelf na wat er voor zijn situatie geldt. Welk kader dan echt geldt, is een vraag voor de jurist.
 
 ### 10.5 De volgorde van tekenen
@@ -938,7 +939,7 @@ Niets meer. De vier punten die hier stonden zijn op 19-12 besloten: de soorten c
 - De tekst van de opdrachtbevestiging en de clausules (10.4 en 10.7).
 - De tekst van de melding over het ter beschikking stellen van arbeid (7.4), en of een zzp'er die af en toe iemand meebrengt onder de ontheffing valt.
 - Wat tot de beloning per uur telt bij het rechtsvermoeden, en het omrekenen van een dagprijs (hoofdstuk 8).
-- Of bevestigen per gezichtspunt bij het afronden verantwoord is (3.4).
+- Of bevestigen na lezen bij het afronden verantwoord is, per persoon en per rol voor een lijst met namen, met de feiten van de afspraak erbij (3.4).
 - Of de zzp'er de besluiten van het bedrijf bij Twijfel ziet (4.6).
 - Welk kader geldt als een van beide partijen een Belgische of Duitse onderneming is (10.4).
 

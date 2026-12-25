@@ -189,6 +189,14 @@ Sinds 25-12 is dit stap 3 van het project, Dossiers, en staat de klus per persoo
 | `people.cancel.submit` | Klus annuleren |
 | `people.cancel.done` | De klus van {name} is geannuleerd. |
 
+### Bij het bouwen erbij (P.11a)
+
+Onder de stand Jij: afronden, als stap 1 al bevestigd is (E4.1 3, ARCHITECTUUR 3.105). De sleutel staat in `dossiers`, zodat het overzicht van dossiers (E7) dezelfde woorden kan gebruiken.
+
+| Sleutel | Tekst |
+|---|---|
+| `dossiers.filter.personLeft` | Nog vraag 12 en 13 |
+
 ---
 
 ## 3. Afronden per persoon (E9)
@@ -237,7 +245,6 @@ Sinds 25-12 is dit stap 3 van het project, Dossiers, en staat de klus per persoo
 | `complete.later.note` | Elk antwoord is bewaard. |
 | `complete.outcome` | Bekijk de uitkomst |
 | `complete.outcome.note` | Daarmee staat jouw naam onder deze antwoorden. Vastleggen doe je daarna. |
-| `complete.noAll` | Je bevestigt elke vraag apart. Dat is met opzet: bij een controle wordt er per persoon gekeken. |
 | `complete.blocked.role` | De rol {role} heeft nog {count} open vragen. Beantwoord die eerst. |
 | `complete.blocked.role.link` | Naar de rol |
 | `complete.blocked.intake` | {name} heeft geen geldige intake. Stap 1 kan. Stap 2 kan pas als de intake er is. |
@@ -260,6 +267,42 @@ Sinds 25-12 is dit stap 3 van het project, Dossiers, en staat de klus per persoo
 | `complete.done` | De uitkomst staat klaar. Je bekijkt en legt hem vast in het dossier. |
 | `complete.error.incomplete` | Nog {count} vragen zonder bevestiging. Bevestig ze eerst. |
 | `complete.locked` | Dit dossier is vastgelegd. Afronden kan niet meer. |
+
+### Afronden in een keer (P.11a)
+
+Stap 1 is een lijst om te lezen, met een knop eronder (DOSSIER 3.4, ARCHITECTUUR 3.105). `complete.noAll` vervalt: er is nu wel een knop voor alles wat van de rol komt.
+
+| Sleutel | Tekst |
+|---|---|
+| `complete.step1.lead` | Lees de antwoorden van de rol. Klopt iets niet voor {name}, kies dan Wijzigen. |
+| `complete.row.source` | Van de rol {role}, beantwoord door {name} op {date} |
+| `complete.facts.row` | Wat er met {name} is afgesproken |
+| `complete.allRead` | Ik heb alles gelezen. De antwoorden van de rol gelden ook voor {name} |
+| `complete.allRead.note_one` | Je bevestigt een antwoord voor {name}, onder jouw naam. |
+| `complete.allRead.note_other` | Je bevestigt {count} antwoorden voor {name}, onder jouw naam. |
+| `complete.allRead.done` | Stap 1 bevestigd door {name} op {date} |
+| `complete.allRead.view` | Bekijken of wijzigen |
+| `complete.others_one` | Ook voor de andere persoon van {role} |
+| `complete.others_other` | Ook voor de andere {count} van {role} |
+| `complete.others.title` | Dezelfde antwoorden voor {role} |
+| `complete.others.note` | Je bevestigt voor ieder apart, onder jouw naam. Elk dossier krijgt zijn eigen antwoorden. Vraag 12 en 13 doe je daarna per persoon. |
+| `complete.others.group.same` | Dezelfde afspraak als {name} |
+| `complete.others.group.other` | Een andere afspraak dan {name} |
+| `complete.others.group.excluded` | Niet in deze bevestiging |
+| `complete.others.factsDiffer` | Vraag 7, 8 en 9 blijven open voor {name}. De afspraak met {name} is anders. |
+| `complete.others.multiRole` | {name} heeft meer rollen met een ander antwoord. Rond {name} apart af. |
+| `complete.others.proposal` | Een rol van {name} heeft nog open vragen of een voorstel. Beantwoord die eerst op de rol. |
+| `complete.others.notAccepted` | {name} heeft de klus nog niet geaccepteerd. |
+| `complete.others.locked` | Het dossier van {name} is al vastgelegd. |
+| `complete.others.confirm_one` | Bevestig voor een persoon |
+| `complete.others.confirm_other` | Bevestig voor {count} mensen |
+| `complete.others.done_one` | Voor een persoon bevestigd. Daar staan nog vraag 12 en 13. |
+| `complete.others.done_other` | Voor {count} mensen bevestigd. Bij ieder staan nog vraag 12 en 13. |
+| `complete.others.withoutTerms_one` | Bij een persoon blijven vraag 7, 8 en 9 open, omdat de afspraak anders is. |
+| `complete.others.withoutTerms_other` | Bij {count} mensen blijven vraag 7, 8 en 9 open, omdat de afspraak anders is. |
+| `complete.others.stale_one` | Bij een persoon is er iets veranderd sinds je keek. Die is niet bevestigd. Bekijk de lijst opnieuw. |
+| `complete.others.stale_other` | Bij {count} mensen is er iets veranderd sinds je keek. Zij zijn niet bevestigd. Bekijk de lijst opnieuw. |
+| `complete.stale` | Er is iets veranderd aan de rol of de afspraak sinds je keek. Er is niets bevestigd. Lees de antwoorden opnieuw. |
 
 ---
 
@@ -473,6 +516,17 @@ De bundel als pdf (E8 7, ARCHITECTUUR 3.78). De koppen en zinnen in de pdf, en w
 | `dossier.bundle.project.count_other` | {count} vastgelegde dossiers. |
 | `dossier.export.done` | De bundel staat klaar. |
 | `dossier.export.error.tooLarge` | De bundel is te groot voor een bestand. Neem contact met ons op. |
+
+### Bij het bouwen erbij (P.11a)
+
+Bij elk antwoord in het dossier, de momentopname en de bundel: hoe het bevestigd is (`confirmed_how`, ARCHITECTUUR 3.105). Bij vraag 7, 8 en 9 staat erbij welke afspraak op het scherm stond (`facts_seen`), in de zinnen van `complete.facts`.
+
+| Sleutel | Tekst |
+|---|---|
+| `dossier.confirmedHow.single` | Per vraag bevestigd door {name} op {date} |
+| `dossier.confirmedHow.all_person` | Bevestigd met Ik heb alles gelezen, door {name} op {date} |
+| `dossier.confirmedHow.all_role` | Bevestigd voor meer mensen van de rol {role} tegelijk, door {name} op {date} |
+| `dossier.factsSeen` | Op het scherm stond de afspraak: {facts} |
 
 ---
 

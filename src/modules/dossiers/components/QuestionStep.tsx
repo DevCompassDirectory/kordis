@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useText } from "~/core/i18n/useText";
 import { QuestionCard } from "~/core/patterns/questions/QuestionCard";
 import { Button, Card } from "~/core/ui";
-import { type Completion, type CompletionQuestion, sharedRoleAnswer } from "~/modules/dossiers/completion";
+import { type Completion, type CompletionQuestion, rolesDiffer as differ, sharedRoleAnswer } from "~/modules/dossiers/completion";
 import { CompletionFacts } from "~/modules/dossiers/components/CompletionFacts";
 
 export interface QuestionStepProps {
@@ -10,31 +10,38 @@ export interface QuestionStepProps {
   question: CompletionQuestion;
   total: number;
   onSave: (value: string, note: string | null) => Promise<"ok" | "note_required" | "failed">;
+  /** From Wijzigen on a row of step 1 (P.11a): the question at once, with the answer as it stands chosen. */
+  startEditing?: boolean;
+  /** After saving or Annuleren from a row. */
+  onDone?: () => void;
 }
 
 /**
  * One question of E9 (E9 3). A question the role answered and that is not open asks one tap: it holds for
  * this person too, or it is different, with the three situations and a note. Question 7, 8 and 9, a
  * question where the roles differ and the questions per person show the three situations at once.
- * Every answer is saved and confirmed when it is given. Nothing is confirmed for the planner.
+ * Every answer is saved and confirmed when it is given. Nothing is confirmed for the planner. From Wijzigen
+ * the answer as it stands is chosen, so Opslaan with the same answer confirms it (P.11a, replacing the empty
+ * start found by the test, 2.19).
  */
-export function QuestionStep({ completion, question, total, onSave }: QuestionStepProps) {
+export function QuestionStep({ completion, question, total, onSave, startEditing = false, onDone }: QuestionStepProps) {
   const text = useText();
   const name = completion.personName;
   const shared = sharedRoleAnswer(question);
-  const rolesDiffer = question.scope === "role" && (question.roleAnswers?.length ?? 0) > 1 && !shared;
+  const rolesDiffer = differ(question);
   const confirmed = question.answer?.confirmed === true;
   const tapOnly = question.scope === "role" && !question.open && shared !== null;
-  const [editing, setEditing] = useState(false);
-  // An open question (7, 8 and 9) comes with the role's answer filled in but not confirmed. It starts empty,
-  // with that answer above it: choosing the same one is then a choice that saves (found by the test, 2.19).
-  const openFromRole = question.open && !confirmed;
-  const [value, setValue] = useState<string | null>(openFromRole ? null : (question.answer?.value ?? null));
+  const [editing, setEditing] = useState(startEditing);
+  // What stands now, or else the answer of the role: chosen, and saved with Opslaan.
+  const initial = question.answer?.value ?? shared?.value ?? null;
+  const [value, setValue] = useState<string | null>(initial);
   const [note, setNote] = useState(question.answer?.note ?? "");
   const [busy, setBusy] = useState(false);
   const [needsNote, setNeedsNote] = useState(false);
 
   const noteRequired = question.scope === "role" && (rolesDiffer || (shared !== null && value !== null && value !== shared.value));
+  // A choice that needs a note, or the answer that already stands: a click on a chosen option changes nothing.
+  const showSave = value !== null && (noteRequired || needsNote || value === initial);
   const labelOf = (v: string) => question.options.find((o) => o.value === v)?.label ?? "";
 
   async function save(nextValue: string, nextNote: string | null) {
@@ -42,7 +49,10 @@ export function QuestionStep({ completion, question, total, onSave }: QuestionSt
     const result = await onSave(nextValue, nextNote);
     setBusy(false);
     setNeedsNote(result === "note_required");
-    if (result === "ok") setEditing(false);
+    if (result === "ok") {
+      setEditing(false);
+      onDone?.();
+    }
   }
 
   function choose(next: string) {
@@ -97,7 +107,7 @@ export function QuestionStep({ completion, question, total, onSave }: QuestionSt
   return (
     <div data-question={question.number} className="flex flex-col gap-2">
       {question.open && <p className="m-0 text-[13px] leading-5 text-text-secondary">{text("complete.open", { name })}</p>}
-      {openFromRole && shared && !rolesDiffer && (
+      {question.open && shared && !rolesDiffer && (
         <p className="m-0 text-[13px] leading-5">
           <span className="text-text-muted">{text("complete.roleAnswer", { role: shared.roleName })}: </span>
           {labelOf(shared.value)}
@@ -129,11 +139,18 @@ export function QuestionStep({ completion, question, total, onSave }: QuestionSt
         facts={question.fact ? <CompletionFacts fact={question.fact} completion={completion} /> : undefined}
         source={completion.source}
       />
-      {(noteRequired || needsNote) && value !== null && (
-        <div>
-          <Button loading={busy} disabled={!note.trim()} onClick={() => void save(value, note.trim())}>
-            {text("common.save")}
-          </Button>
+      {(showSave || onDone) && (
+        <div className="flex flex-wrap gap-2">
+          {showSave && value !== null && (
+            <Button loading={busy} disabled={(noteRequired || needsNote) && !note.trim()} onClick={() => void save(value, note.trim() || null)}>
+              {text("common.save")}
+            </Button>
+          )}
+          {onDone && (
+            <Button variant="ghost" onClick={onDone}>
+              {text("common.cancel")}
+            </Button>
+          )}
         </div>
       )}
     </div>

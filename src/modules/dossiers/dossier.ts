@@ -6,7 +6,7 @@ import { getSupabase } from "~/core/data/supabase";
 import { fromRow, type TermsRow } from "~/core/patterns/terms/termsSchema";
 import type { SourceRef, TermsValues, ViewpointDirection } from "~/core/patterns/types";
 import type { DossierOutcome, DossierState } from "~/core/status/enums";
-import type { IntakeSummary } from "~/modules/dossiers/completion";
+import { type Fact, type IntakeSummary, type TermsFacts, termsFactsFrom } from "~/modules/dossiers/completion";
 
 function client() {
   const c = getSupabase();
@@ -25,6 +25,13 @@ export interface DossierAnswer {
   source: "role" | "deviation" | "chosen" | "person";
   roleName: string | null;
   roleValues: Array<{ roleName: string; label: string }>;
+  /** How it was confirmed (P.11a); null in a dossier from before. */
+  confirmedHow: "single" | "all_person" | "all_role" | null;
+  confirmedBy: string | null;
+  confirmedAt: string | null;
+  /** At question 7, 8 and 9: which fact it shows, and the agreement that was on the screen. */
+  fact: Fact | null;
+  factsSeen: TermsFacts | null;
 }
 
 export interface DossierViewpoint extends ViewpointDirection {
@@ -146,6 +153,11 @@ export function dossierFrom(raw: unknown): Dossier | null {
         source: q.source as DossierAnswer["source"],
         roleName: str(q.roleName),
         roleValues: Array.isArray(q.roleValues) ? (q.roleValues as DossierAnswer["roleValues"]) : [],
+        confirmedHow: q.confirmedHow === "single" || q.confirmedHow === "all_person" || q.confirmedHow === "all_role" ? q.confirmedHow : null,
+        confirmedBy: str(q.confirmedBy),
+        confirmedAt: str(q.confirmedAt),
+        fact: (str(q.fact) as Fact | null) ?? null,
+        factsSeen: q.factsSeen && typeof q.factsSeen === "object" ? termsFactsFrom(q.factsSeen) : null,
       })),
     })),
   };

@@ -175,6 +175,40 @@ describe("de bundel", () => {
     expect(endClient).toContain("Leiding en toezicht: onder die van Festival Groep");
   });
 
+  it("bij elk antwoord hoe het bevestigd is, en bij 7, 8 en 9 welke afspraak op het scherm stond (P.11a)", () => {
+    const base = bundle();
+    const content = base.snapshot.content as { viewpoints: Array<Record<string, unknown>> };
+    const confirmed = { confirmedBy: "Petra Jansen", confirmedAt: "2099-06-01T14:00:00Z" };
+    const viewpoints = [
+      {
+        name: "Aard en duur",
+        direction: "independent",
+        questions: [
+          { number: 1, question: "Wat is de opdracht?", answer: "Een afgebakend resultaat", note: null, source: "role", roleName: "Rigger", roleValues: [], confirmedHow: "all_role", ...confirmed },
+          {
+            number: 7, question: "Hoe kwamen de voorwaarden tot stand?", answer: "Hij bracht ze in", note: null, source: "role", roleName: "Rigger", roleValues: [],
+            confirmedHow: "all_person", fact: "terms_origin", factsSeen: { termsBy: "Sven de Vries", adjustedBy: null, deviates: false, rateUnit: "day", rateCents: 36000, fingerprint: "x" }, ...confirmed,
+          },
+          {
+            number: 9, question: "Wie bepaalt de prijs?", answer: "Hij", note: null, source: "role", roleName: "Rigger", roleValues: [],
+            confirmedHow: "single", fact: "rate", factsSeen: { termsBy: "Sven de Vries", adjustedBy: null, deviates: false, rateUnit: "day", rateCents: 36000, fingerprint: "x" }, ...confirmed,
+          },
+        ],
+      },
+      content.viewpoints[1]!,
+    ];
+    const md = bundleMarkdown(bundle({ snapshot: { ...base.snapshot, content: { ...content, viewpoints } } }), [], made);
+    expect(md).toContain("Bevestigd voor meer mensen van de rol Rigger tegelijk, door Petra Jansen op 01-06-2099");
+    expect(md).toContain("Bevestigd met Ik heb alles gelezen, door Petra Jansen op 01-06-2099");
+    expect(md).toContain("Op het scherm stond de afspraak: De voorwaarden zijn ingebracht door Sven de Vries. De ander heeft ze niet aangepast.");
+    expect(md).toContain("Per vraag bevestigd door Petra Jansen op 01-06-2099");
+    expect(md).toContain("Op het scherm stond de afspraak: De prijs is € 360.");
+    // A snapshot from before 0081 has no confirmedHow: then no line.
+    const before = bundleMarkdown(base, [], made);
+    expect(before).not.toContain("Per vraag bevestigd");
+    expect(before).not.toContain("Op het scherm stond");
+  });
+
   it("een ingetrokken document staat als ingetrokken, ook als het geen afspraak is", () => {
     const b = bundle();
     const md = bundleMarkdown(bundle({ documents: [{ ...b.documents[1]!, kind: "safety", state: "awaiting_signature", withdrawnAt: "2099-06-04T10:00:00Z" }] }), [], made);

@@ -2825,7 +2825,9 @@ export type Database = {
           answered_at: string
           answered_by: string
           confirmed_at: string | null
+          confirmed_how: string
           dossier_id: string
+          facts_seen: Json | null
           id: string
           note: string | null
           project_role_id: string | null
@@ -2841,7 +2843,9 @@ export type Database = {
           answered_at?: string
           answered_by: string
           confirmed_at?: string | null
+          confirmed_how?: string
           dossier_id: string
+          facts_seen?: Json | null
           id?: string
           note?: string | null
           project_role_id?: string | null
@@ -2856,7 +2860,9 @@ export type Database = {
           answered_at?: string
           answered_by?: string
           confirmed_at?: string | null
+          confirmed_how?: string
           dossier_id?: string
+          facts_seen?: Json | null
           id?: string
           note?: string | null
           project_role_id?: string | null
@@ -6963,6 +6969,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      booking_role_answered_at: { Args: { p_booking: string }; Returns: string }
       booking_shift_lines: { Args: { p_booking: string }; Returns: Json }
       booking_shift_proposals: { Args: { p_booking: string }; Returns: Json }
       booking_signer_counts: {
@@ -6980,6 +6987,7 @@ export type Database = {
           rate_unit: string
         }[]
       }
+      booking_terms_seen: { Args: { target_booking: string }; Returns: Json }
       booking_timeline: {
         Args: { p_booking: string; p_dossier: string }
         Returns: Json
@@ -7156,6 +7164,32 @@ export type Database = {
       confirm_planning: {
         Args: { p_actor: string; p_project: string }
         Returns: Json
+      }
+      confirm_role_answers: {
+        Args: {
+          p_dossier: string
+          p_facts?: string
+          p_role_answered_at?: string
+        }
+        Returns: Json
+      }
+      confirm_role_answers_for_role: {
+        Args: {
+          p_bookings: string[]
+          p_facts: string
+          p_role: string
+          p_role_answered_at: string
+        }
+        Returns: {
+          booking_id: string
+          confirmed: number
+          dossier_id: string
+          result: string
+        }[]
+      }
+      confirm_role_rows: {
+        Args: { p_dossier: string; p_how: string; p_with_terms: boolean }
+        Returns: number
       }
       connected_worker: { Args: { target_profile: string }; Returns: boolean }
       connected_worker_org: { Args: { target_org: string }; Returns: boolean }
@@ -8905,6 +8939,15 @@ export type Database = {
         }
         Returns: undefined
       }
+      reset_role_note: {
+        Args: { p_old_note: string; p_question: string; p_role: string }
+        Returns: undefined
+      }
+      reset_role_question: {
+        Args: { p_question: string; p_role: string }
+        Returns: undefined
+      }
+      reset_terms_answers: { Args: { p_booking: string }; Returns: undefined }
       respond_job_terms: {
         Args: { p_action: string; p_actor: string; p_proposal: string }
         Returns: Record<string, unknown>
@@ -8970,6 +9013,22 @@ export type Database = {
         Args: { target_grant: string }
         Returns: undefined
       }
+      role_agreed_answers: {
+        Args: { p_booking: string }
+        Returns: {
+          answered_at: string
+          answered_by: string
+          note: string
+          project_role_id: string
+          question_id: string
+          value: string
+        }[]
+      }
+      role_answered_at: { Args: { p_role: string }; Returns: string }
+      role_booking_reason: {
+        Args: { p_booking: string; p_role: string }
+        Returns: string
+      }
       role_certificate_rows: {
         Args: { p: Json }
         Returns: {
@@ -8978,7 +9037,9 @@ export type Database = {
         }[]
       }
       role_certificates_valid: { Args: { p: Json }; Returns: boolean }
+      role_others: { Args: { p_except: string; p_role: string }; Returns: Json }
       run_reminders: { Args: Record<PropertyKey, never>; Returns: Json }
+      same_moment: { Args: { a: string; b: string }; Returns: boolean }
       save_booking_draft: {
         Args: {
           p_agreement?: string
@@ -9142,6 +9203,7 @@ export type Database = {
         Args: {
           new_note?: string
           new_value: string
+          shown_facts?: string
           target_dossier: string
           target_question: string
         }
@@ -9388,6 +9450,17 @@ export type Database = {
           role: Database["public"]["Enums"]["org_role"]
         }[]
       }
+      terms_facts_of: {
+        Args: { target_booking: string }
+        Returns: {
+          both_sides_proposed: boolean
+          deviates_from_standing: boolean
+          first_side: string
+          proposals: number
+          rate_unit: string
+        }[]
+      }
+      terms_fingerprint: { Args: { target_booking: string }; Returns: string }
       terms_hourly_equivalent: {
         Args: {
           target_terms: Omit<

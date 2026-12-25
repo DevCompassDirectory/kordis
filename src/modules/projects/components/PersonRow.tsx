@@ -4,6 +4,7 @@
 // never a price (E4.1 8). The menu holds what is not the one next action.
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import "~/core/i18n/dossiers";
 import { useText } from "~/core/i18n/useText";
 import { PersonStepRow } from "~/core/patterns/status/PersonStepRow";
 import { href } from "~/core/routing/paths";
@@ -52,6 +53,7 @@ export function PersonRow({
     notes.push(person.declineReason);
   }
   if (remindable.includes(person.step) && person.remindedToday) notes.push(text("status.step.remindLimit"));
+  if (place === "dossiers" && person.step === "you_complete" && person.roleDone) notes.push(text("dossiers.filter.personLeft"));
 
   async function remind() {
     setBusy(true);

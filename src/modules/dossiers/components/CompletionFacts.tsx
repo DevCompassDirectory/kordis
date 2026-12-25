@@ -1,12 +1,12 @@
 import { useText } from "~/core/i18n/useText";
 import { formatMoney } from "~/core/i18n/format";
-import type { Completion, Fact } from "~/modules/dossiers/completion";
+import type { Completion, Fact, TermsFacts } from "~/modules/dossiers/completion";
 import { IntakeSummary } from "~/modules/dossiers/components/IntakeSummary";
 
-/** What Kordis knows at question 7, 8, 9, 12 and 13 (E9 3). Facts from the job; they choose no answer. */
-export function CompletionFacts({ fact, completion }: { fact: Fact; completion: Completion }) {
-  const text = useText();
-  const { facts, personName } = completion;
+type Text = ReturnType<typeof useText>;
+
+/** The sentences of the agreement at question 7, 8 and 9, for this person or for someone else of the role (P.11a). */
+export function termsFactLines(text: Text, fact: Fact | null, facts: TermsFacts): string[] {
   const lines: string[] = [];
   if (fact === "terms_origin") {
     if (facts.termsBy) {
@@ -20,7 +20,21 @@ export function CompletionFacts({ fact, completion }: { fact: Fact; completion: 
     if (facts.rateUnit) lines.push(text(`complete.facts.rate.${facts.rateUnit}`));
   } else if (fact === "rate") {
     if (facts.rateCents !== null) lines.push(text("complete.facts.price", { price: formatMoney(facts.rateCents) }));
-  } else if (fact === "intake_and_inquiries" && facts.inquiries) {
+  }
+  return lines;
+}
+
+/** All three, for a person in Ook voor de andere: how the terms came about, per what, and the price. */
+export function allTermsFactLines(text: Text, facts: TermsFacts): string[] {
+  return [...termsFactLines(text, "terms_origin", facts), ...termsFactLines(text, "rate_unit", facts), ...termsFactLines(text, "rate", facts)];
+}
+
+/** What Kordis knows at question 7, 8, 9, 12 and 13 (E9 3). Facts from the job; they choose no answer. */
+export function CompletionFacts({ fact, completion }: { fact: Fact; completion: Completion }) {
+  const text = useText();
+  const { facts, personName } = completion;
+  const lines = termsFactLines(text, fact, facts);
+  if (fact === "intake_and_inquiries" && facts.inquiries) {
     lines.push(text("complete.facts.inquiries", { name: personName, asked: facts.inquiries.asked, declined: facts.inquiries.declined }));
   }
   const showIntake = (fact === "intake" || fact === "intake_and_inquiries") && completion.intake;

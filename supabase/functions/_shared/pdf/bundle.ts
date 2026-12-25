@@ -5,7 +5,7 @@
 // the snapshot of the moment the dossier was locked, and around it what stays live. Kordis judges nothing:
 // the outcome is the count of the company's own answers, in its long form, never only a label.
 import { PDFDocument } from "pdf-lib";
-import { day, dayOf, outcomeLine, partyCard, termsLines, text as fill, time } from "./confirmation.ts";
+import { day, dayOf, money, outcomeLine, partyCard, termsLines, text as fill, time } from "./confirmation.ts";
 import { appendPdf, embedFonts, numberPages, winAnsi, writeMarkdown } from "./layout.ts";
 
 type Json = Record<string, unknown>;
@@ -169,6 +169,35 @@ function origin(q: Json): string {
   }
 }
 
+/** The agreement that was on the screen at question 7, 8 or 9, in the sentences of E9 (complete.facts). */
+function factsSeenLines(fact: string, seen: Json): string[] {
+  const lines: string[] = [];
+  if (fact === "terms_origin") {
+    if (seen.termsBy) {
+      lines.push(text("complete.facts.terms.by", { name: str(seen.termsBy) }));
+      lines.push(seen.adjustedBy ? text("complete.facts.terms.adjusted", { name: str(seen.adjustedBy) }) : text("complete.facts.terms.notAdjusted"));
+    } else lines.push(text("complete.facts.none"));
+    if (seen.deviates === true) lines.push(text("complete.facts.terms.deviates"));
+  } else if (fact === "rate_unit") {
+    const unit = str(seen.rateUnit);
+    if (unit === "hour" || unit === "day" || unit === "fixed") lines.push(text(`complete.facts.rate.${unit}`));
+  } else if (fact === "rate") {
+    if (typeof seen.rateCents === "number") lines.push(text("complete.facts.price", { price: money(seen.rateCents) }));
+  }
+  return lines;
+}
+
+/** How an answer was confirmed (P.11a), and at 7, 8 and 9 the agreement on the screen. Nothing before 0081. */
+export function confirmedLines(q: Json): string[] {
+  const how = str(q.confirmedHow);
+  if (how !== "single" && how !== "all_person" && how !== "all_role") return [];
+  const out = [text(`dossier.confirmedHow.${how}`, { name: str(q.confirmedBy), date: q.confirmedAt ? dayOf(str(q.confirmedAt)) : "", role: str(q.roleName) })];
+  const seen = q.factsSeen ? obj(q.factsSeen) : null;
+  const facts = seen ? factsSeenLines(str(q.fact), seen) : [];
+  if (facts.length) out.push(text("dossier.factsSeen", { facts: facts.join(" ") }));
+  return out;
+}
+
 function reviewSection(snapshot: Json): string[] {
   const content = obj(snapshot.content);
   const viewpoints = list(content.viewpoints);
@@ -189,7 +218,7 @@ function reviewSection(snapshot: Json): string[] {
     out.push(heading(3, str(v.name)), text(`dossier.viewpoint.${str(v.direction)}`));
     for (const q of list(v.questions)) {
       out.push(`${text("dossier.question.number", { number: str(q.number) })}: ${str(q.question)}`);
-      out.push([str(q.answer), origin(q), str(q.note)].filter(Boolean).join("\n"));
+      out.push([str(q.answer), origin(q), str(q.note), ...confirmedLines(q)].filter(Boolean).join("\n"));
     }
   }
 

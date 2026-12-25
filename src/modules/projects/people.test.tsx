@@ -267,6 +267,19 @@ describe("E4.1 Dossiers", () => {
     await waitFor(() => expect(calls.at(-1)).toEqual({ name: "post-booking-message", body: { bookingId: "b1", body: "Neem je harnas mee" } }));
   });
 
+  it("stap 1 al bevestigd: onder Jij: afronden staat Nog vraag 12 en 13 (P.11a)", async () => {
+    open(
+      list([
+        person("b1", "Sven de Vries", { step: facts({ dossier_state: "draft", dossier_role_done: true }) }),
+        person("b2", "Anna Bakker", { step: facts({ dossier_state: "draft", dossier_role_done: false }) }),
+      ]),
+    );
+    await screen.findAllByText("Sven de Vries");
+    const rows = document.querySelector("[data-dossier-people]") as HTMLElement;
+    expect(within(rows).getAllByText("Nog vraag 12 en 13")).toHaveLength(1);
+    expect(peopleFrom(list([person("b1", "Sven de Vries", { step: facts({ dossier_role_done: true }) })]))!.people[0]!.roleDone).toBe(true);
+  });
+
   it("de projectleider: Wacht op planner, zonder knop", async () => {
     open(list([person("b1", "Sven de Vries", { step: facts({ dossier_state: "draft", dossier_has_outcome: true }) })], { viewer: "project_lead" }));
     expect(await screen.findByText("Wacht op planner")).toBeTruthy();

@@ -7171,6 +7171,226 @@ select test.ok('N602 de termijn van een uitvraag van de projectleider komt bij h
   test.got('n602s') ->> 'code' = 'ok' and test.got('n602a') ->> 'code' = 'ok'
   and (select count(*) from notifications where profile_id = test.id('L') and kind = 'deadline_inquiry' and subject_id = test.id('inqL2')) = 1);
 
+-- P.11a (0081): Afronden in een keer per persoon en per rol. Ik heb alles gelezen confirms what still equals the role,
+-- with the facts of the agreement at 7, 8 and 9; Ook voor de andere does it for a list, 7 to 9 only for the same agreement.
+select test.as('P');
+select test.put('pr81', create_project(test.id('A'), 'In een keer', current_date + 60, current_date + 61));
+select test.put('r81', create_project_role(test.id('pr81'), test.id('A'), 'new', null, 'Stagehand', 5::smallint, current_date + 60, current_date + 61, 'NL', '[]'));
+select test.put('r81b', create_project_role(test.id('pr81'), test.id('A'), 'new', null, 'Lichtman', 1::smallint, current_date + 60, current_date + 61, 'NL', '[]'));
+select answer_role_question(test.id('r81'), test.q(n), case when n = 6 then 'b' else 'a' end, case when n = 1 then 'Per dag' end) from generate_series(1, 11) n;
+select answer_role_question(test.id('r81b'), test.q(n), case when n in (3, 6) then 'b' else 'a' end) from generate_series(1, 11) n;
+reset role;
+with x as (insert into terms_sets (authored_by_org_id, authored_by, rate_cents, rate_unit, hours_per_day)
+  values (test.id('A'), test.id('P'), 30000, 'day', 8) returning id) select test.put('ts81', id) from x;
+create function test.job81(k text, p_worker text, p_state booking_state, p_terms text, p_roles text[]) returns uuid
+language plpgsql security definer as $$
+declare bid uuid;
+begin
+  insert into public.bookings (project_id, hiring_org_id, worker_profile_id, worker_org_id, connection_id, starts_on, ends_on,
+                               terms_set_id, state, invited_at, responded_at)
+  values (test.id('pr81'), test.id('A'), test.id(p_worker), test.id(p_worker || 'org'),
+          case when p_worker = 'Z1' then test.id('cA1') end, current_date + 60, current_date + 61, test.id(p_terms), p_state,
+          now(), case when p_state = 'accepted' then now() end)
+  returning id into bid;
+  insert into public.booking_roles select bid, test.id(r) from unnest(p_roles) r;
+  return test.put(k, bid);
+end $$;
+select test.job81('b81a', 'Z1', 'accepted', 'tsA', array['r81']);          -- the person on the screen
+select test.job81('b81b', 'Z2', 'accepted', 'tsA', array['r81']);          -- the same agreement
+select test.job81('b81c', 'Z1', 'accepted', 'ts81', array['r81']);         -- another price
+select test.job81('b81d', 'Z2', 'sent', 'tsA', array['r81']);              -- not accepted yet
+select test.job81('b81e', 'Z2', 'accepted', 'tsA', array['r81', 'r81b']);  -- two roles that answer 3 differently
+select test.job81('b81f', 'Z1', 'accepted', 'tsA', array['r81']);          -- locked
+select test.as('P');
+select test.put('d81a', (open_dossier(test.id('b81a')) ->> 'dossierId')::uuid);
+select test.put('d81e', (open_dossier(test.id('b81e')) ->> 'dossierId')::uuid);
+select test.put('d81f', (open_dossier(test.id('b81f')) ->> 'dossierId')::uuid);
+reset role;
+update dossiers set state = 'locked', locked_at = now(), locked_by = test.id('P'), snapshot = '{}', snapshot_hash = 'x',
+                   answers_confirmed_by = test.id('P'), answers_confirmed_at = now() where id = test.id('d81f');
+select test.as('P');
+select test.keep('n603c', dossier_completion(test.id('d81a')));
+select test.keep('n603m', jsonb_build_object('role', role_answered_at(test.id('r81')), 'q1', (select answered_at from project_role_answers
+  where project_role_id = test.id('r81') and question_id = test.q(1))));
+create function test.other81(k text) returns jsonb language sql stable security definer as $$
+  select p from jsonb_array_elements(test.got('n603c') -> 'others') g, jsonb_array_elements(g -> 'people') p
+   where g ->> 'roleId' = test.id('r81')::text and p ->> 'bookingId' = test.id(k)::text $$;
+select test.ok('N603 E9 geeft de andere mensen van de rol, met hun afspraak en waarom iemand niet mee kan',
+  test.got('n603c') ->> 'termsFingerprint' = terms_fingerprint(test.id('b81a'))
+  and same_moment((test.got('n603c') ->> 'roleAnsweredAt')::timestamptz, (test.got('n603m') ->> 'role')::timestamptz)
+  and jsonb_array_length(test.got('n603c') -> 'others') = 1
+  and jsonb_array_length(test.got('n603c') -> 'others' -> 0 -> 'people') = 5
+  and test.other81('b81a') is null
+  and test.other81('b81b') -> 'reason' = 'null'::jsonb and (test.other81('b81b') ->> 'sameFacts')::boolean
+  and test.other81('b81c') -> 'reason' = 'null'::jsonb and not (test.other81('b81c') ->> 'sameFacts')::boolean
+  and (test.other81('b81c') -> 'facts' ->> 'rateCents')::int = 30000
+  and test.other81('b81d') ->> 'reason' = 'not_accepted' and test.other81('b81e') ->> 'reason' = 'multi_role'
+  and test.other81('b81f') ->> 'reason' = 'locked'
+  and terms_fingerprint(test.id('b81a')) = terms_fingerprint(test.id('b81b'))
+  and terms_fingerprint(test.id('b81a')) <> terms_fingerprint(test.id('b81c'))
+  and (select (q -> 'roleAnswers' -> 0 ->> 'answeredBy') <> '' from jsonb_array_elements(test.got('n603c') -> 'questions') q
+        where (q ->> 'number')::int = 1));
+
+-- Saved unchanged is no change: the moment stays, no dossier sees the role as changed.
+select answer_role_question(test.id('r81'), test.q(1), 'a', ' Per dag ');
+select answer_role_question(test.id('r81'), test.q(2), 'a');
+select test.ok('N604 een rolantwoord dat ongewijzigd wordt bewaard, is geen wijziging',
+  (select answered_at = (test.got('n603m') ->> 'q1')::timestamptz from project_role_answers
+    where project_role_id = test.id('r81') and question_id = test.q(1))
+  and same_moment(role_answered_at(test.id('r81')), (test.got('n603m') ->> 'role')::timestamptz)
+  and not (dossier_completion(test.id('d81a')) ->> 'roleChanged')::boolean);
+
+-- Ik heb alles gelezen: a deviation stays, the rest is confirmed under the name of who confirms, 7 to 9 with the facts.
+select set_dossier_answer(test.id('d81a'), test.q(2), 'b', 'Hier werkt hij anders');
+select test.keep('n605', jsonb_build_object(
+  'staleRole', confirm_role_answers(test.id('d81a'), now() - interval '1 day', test.got('n603c') ->> 'termsFingerprint'),
+  'staleFacts', confirm_role_answers(test.id('d81a'), (test.got('n603c') ->> 'roleAnsweredAt')::timestamptz, 'side:none'),
+  'ok', confirm_role_answers(test.id('d81a'), (test.got('n603c') ->> 'roleAnsweredAt')::timestamptz, test.got('n603c') ->> 'termsFingerprint')));
+select test.ok('N605 ik heb alles gelezen bevestigt in een keer wat gelijk is aan de rol, met de feiten bij 7, 8 en 9; een afwijking blijft',
+  test.got('n605') -> 'staleRole' ->> 'code' = 'stale' and test.got('n605') -> 'staleFacts' ->> 'code' = 'stale'
+  and test.got('n605') -> 'ok' ->> 'code' = 'ok' and (test.got('n605') -> 'ok' ->> 'count')::int = 10
+  and (select count(*) from dossier_answers where dossier_id = test.id('d81a') and confirmed_at is not null
+         and confirmed_how = 'all_person' and source = 'role' and answered_by = test.id('P')) = 10
+  and (select source = 'deviation' and confirmed_how = 'single' and note = 'Hier werkt hij anders' from dossier_answers
+        where dossier_id = test.id('d81a') and question_id = test.q(2))
+  and (select count(*) from dossier_answers a join checklist_questions q on q.id = a.question_id
+        where a.dossier_id = test.id('d81a') and q.review_at_completion
+          and a.facts_seen ->> 'fingerprint' = terms_fingerprint(test.id('b81a'))
+          and (a.facts_seen ->> 'rateCents')::int = 36000) = 3
+  and (select count(*) from dossier_answers a join checklist_questions q on q.id = a.question_id
+        where a.dossier_id = test.id('d81a') and not q.review_at_completion and a.facts_seen is not null) = 0
+  and not exists (select 1 from dossier_answers where dossier_id = test.id('d81a') and question_id in (test.q(12), test.q(13)))
+  and (select (q -> 'answer' ->> 'confirmedHow') = 'all_person' and (q -> 'answer' ->> 'confirmedBy') <> ''
+         from jsonb_array_elements(dossier_completion(test.id('d81a')) -> 'questions') q where (q ->> 'number')::int = 1)
+  and (booking_step_inputs(test.id('b81a')) ->> 'dossier_role_done')::boolean);
+
+-- Two roles that answer differently: that question stays a choice per person, the button leaves it.
+select test.keep('n606', confirm_role_answers(test.id('d81e')));
+select set_dossier_answer(test.id('d81e'), test.q(3), 'b', 'Hij doet hier het licht');
+select test.ok('N606 een keuze tussen rollen valt niet onder de knop',
+  test.got('n606') ->> 'code' = 'ok' and (test.got('n606') ->> 'count')::int = 10
+  and (select source = 'chosen' and confirmed_how = 'single' from dossier_answers where dossier_id = test.id('d81e') and question_id = test.q(3))
+  and (select count(*) from dossier_answers where dossier_id = test.id('d81e') and confirmed_how = 'all_person') = 10);
+
+-- Who may: only who manages the jobs.
+select test.as('L');
+select test.keep('n607', jsonb_build_object(
+  'one', confirm_role_answers(test.id('d81a')),
+  'role', (select jsonb_agg(result) from confirm_role_answers_for_role(test.id('r81'), array[test.id('b81b')],
+             (test.got('n603c') ->> 'roleAnsweredAt')::timestamptz, test.got('n603c') ->> 'termsFingerprint')),
+  'view', dossier_completion(test.id('d81a'))));
+select test.as('Z1');
+select test.keep('n607z', jsonb_build_object(
+  'one', confirm_role_answers(test.id('d81a')),
+  'role', (select jsonb_agg(result) from confirm_role_answers_for_role(test.id('r81'), array[test.id('b81c')],
+             (test.got('n603c') ->> 'roleAnsweredAt')::timestamptz, test.got('n603c') ->> 'termsFingerprint'))));
+select test.as('P');
+select test.ok('N607 alleen wie de klussen beheert, bevestigt voor een persoon of voor de rol',
+  test.got('n607') -> 'one' ->> 'code' = 'not_found' and test.got('n607') -> 'role' = '["not_found"]'::jsonb
+  and test.got('n607') -> 'view' = 'null'::jsonb
+  and test.got('n607z') -> 'one' ->> 'code' = 'not_found' and test.got('n607z') -> 'role' = '["not_found"]'::jsonb
+  and not exists (select 1 from dossiers where booking_id in (test.id('b81b'), test.id('b81c'))));
+
+-- Ook voor de andere: one call for the list. 7 to 9 only for the same agreement; who cannot, gets why.
+select test.keep('n608', (select jsonb_object_agg(r.booking_id::text, jsonb_build_object('result', r.result, 'n', r.confirmed, 'd', r.dossier_id))
+  from confirm_role_answers_for_role(test.id('r81'),
+         array[test.id('b81b'), test.id('b81c'), test.id('b81d'), test.id('b81e'), test.id('b81f'), test.id('bk29'), test.id('b81b')],
+         role_answered_at(test.id('r81')), test.got('n603c') ->> 'termsFingerprint') r));
+select test.put('d81b', (test.got('n608') -> test.id('b81b')::text ->> 'd')::uuid);
+select test.put('d81c', (test.got('n608') -> test.id('b81c')::text ->> 'd')::uuid);
+select test.ok('N608 ook voor de andere van de rol: elk een eigen dossier, 7, 8 en 9 alleen bij dezelfde afspraak',
+  (select count(*) from jsonb_object_keys(test.got('n608'))) = 6
+  and test.got('n608') -> test.id('b81b')::text ->> 'result' = 'ok' and (test.got('n608') -> test.id('b81b')::text ->> 'n')::int = 11
+  and test.got('n608') -> test.id('b81c')::text ->> 'result' = 'ok_without_terms' and (test.got('n608') -> test.id('b81c')::text ->> 'n')::int = 8
+  and test.got('n608') -> test.id('b81d')::text ->> 'result' = 'not_accepted'
+  and test.got('n608') -> test.id('b81e')::text ->> 'result' = 'multi_role'
+  and test.got('n608') -> test.id('b81f')::text ->> 'result' = 'locked'
+  and test.got('n608') -> test.id('bk29')::text ->> 'result' = 'not_found'
+  and (select role_answers_taken_at is not null and state = 'draft' from dossiers where id = test.id('d81b'))
+  and (select count(*) from dossier_answers where dossier_id = test.id('d81b') and confirmed_how = 'all_role' and confirmed_at is not null
+         and answered_by = test.id('P')) = 11
+  and (select count(*) from dossier_answers a join checklist_questions q on q.id = a.question_id
+        where a.dossier_id = test.id('d81c') and q.review_at_completion and a.confirmed_at is null and a.facts_seen is null) = 3
+  and not exists (select 1 from dossiers where booking_id = test.id('b81d'))
+  and (select count(*) from dossier_answers where dossier_id = test.id('d81e') and confirmed_how = 'all_role') = 0
+  and jsonb_array_length(dossier_completion(test.id('d81a')) -> 'others' -> 0 -> 'people') = 4);
+
+-- The role changes after the screen loaded: refused as stale; the changed question is open again, the rest stays.
+select test.job81('b81g', 'Z2', 'accepted', 'tsA', array['r81']);
+select answer_role_question(test.id('r81'), test.q(5), 'b');
+select test.keep('n609', (select jsonb_agg(r.result) from confirm_role_answers_for_role(test.id('r81'), array[test.id('b81g')],
+         (test.got('n603c') ->> 'roleAnsweredAt')::timestamptz, test.got('n603c') ->> 'termsFingerprint') r));
+select test.ok('N609 een rol die veranderde nadat het scherm laadde: geweigerd, en alleen die vraag is weer open',
+  test.got('n609') = '["stale"]'::jsonb and not exists (select 1 from dossiers where booking_id = test.id('b81g'))
+  and (select value = 'b' and confirmed_at is null and source = 'role' from dossier_answers where dossier_id = test.id('d81a') and question_id = test.q(5))
+  and (select value = 'b' and confirmed_at is null from dossier_answers where dossier_id = test.id('d81b') and question_id = test.q(5))
+  and (select count(*) from dossier_answers where dossier_id = test.id('d81a') and confirmed_at is not null) = 10
+  and (select count(*) from dossier_answers where dossier_id = test.id('d81b') and confirmed_at is not null) = 10
+  and not exists (select 1 from dossier_answers where dossier_id = test.id('d81e') and question_id = test.q(5) and confirmed_at is not null));
+
+-- Taking over the role keeps what still equals the role.
+select test.keep('n610', jsonb_build_object('adopt', adopt_role_answers(test.id('d81a'))));
+select test.ok('N610 de nieuwe antwoorden overnemen laat staan wat nog gelijk is aan de rol',
+  test.got('n610') ->> 'adopt' = 'ok'
+  and (select count(*) from dossier_answers where dossier_id = test.id('d81a') and confirmed_at is not null and confirmed_how = 'all_person') = 9
+  and (select confirmed_at is not null from dossier_answers where dossier_id = test.id('d81a') and question_id = test.q(2))
+  and not (dossier_completion(test.id('d81a')) ->> 'roleChanged')::boolean);
+
+-- Another agreement after confirming: 7, 8 and 9 are open again, nothing else.
+update bookings set terms_set_id = test.id('ts81') where id = test.id('b81b');
+select test.ok('N611 een andere afspraak na het bevestigen zet 7, 8 en 9 weer open',
+  (select count(*) from dossier_answers a join checklist_questions q on q.id = a.question_id
+    where a.dossier_id = test.id('d81b') and q.review_at_completion and a.confirmed_at is null) = 3
+  and (select count(*) from dossier_answers where dossier_id = test.id('d81b') and confirmed_at is not null) = 7
+  and (select count(*) from dossier_answers a join checklist_questions q on q.id = a.question_id
+        where a.dossier_id = test.id('d81a') and q.review_at_completion and a.confirmed_at is not null) = 3);
+
+-- After the button the outcome works as before, and the dossier says how each answer was confirmed.
+select test.keep('n612a', confirm_role_answers(test.id('d81a')));
+select set_dossier_answer(test.id('d81a'), test.q(12), 'a'), set_dossier_answer(test.id('d81a'), test.q(13), 'a');
+select test.keep('n612', jsonb_build_object('code', (select code from evaluate_dossier_as(test.id('P'), test.id('d81a')))));
+select test.keep('n612v', dossier_view(test.id('d81a')));
+select test.keep('n612s', dossier_snapshot(test.id('d81a')));
+create function test.q81(k text, n int) returns jsonb language sql stable security definer as $$
+  select q from jsonb_array_elements(test.got(k) -> 'viewpoints') v, jsonb_array_elements(v -> 'questions') q
+   where (q ->> 'number')::int = n $$;
+select test.ok('N612 daarna gaat de uitkomst als altijd, en het dossier zegt per antwoord hoe het is bevestigd',
+  (test.got('n612a') ->> 'count')::int = 1 and test.got('n612') ->> 'code' = 'ok'
+  and (select outcome is not null from dossiers where id = test.id('d81a'))
+  and test.q81('n612v', 1) ->> 'confirmedHow' = 'all_person' and test.q81('n612v', 1) ->> 'confirmedBy' <> ''
+  and test.q81('n612v', 1) ->> 'roleName' = 'Stagehand' and test.q81('n612v', 1) ->> 'confirmedAt' is not null
+  and test.q81('n612v', 2) ->> 'confirmedHow' = 'single' and test.q81('n612v', 12) ->> 'confirmedHow' = 'single'
+  and test.q81('n612v', 7) -> 'factsSeen' ->> 'fingerprint' = terms_fingerprint(test.id('b81a'))
+  and (select q -> 'factsSeen' ->> 'rateUnit' = 'day' from jsonb_array_elements(test.got('n612s') -> 'content' -> 'viewpoints') v,
+         jsonb_array_elements(v -> 'questions') q where (q ->> 'number')::int = 8)
+  and exists (select 1 from jsonb_array_elements(test.got('n612s') -> 'content' -> 'viewpoints') v, jsonb_array_elements(v -> 'questions') q
+               where q ->> 'confirmedHow' = 'all_person'));
+-- A tap per question records the facts as well; the role path still confirms the person who is left.
+select set_dossier_answer(test.id('d81c'), test.q(7), 'a');
+select test.ok('N613 ook een antwoord per vraag bij 7, 8 en 9 bewaart de feiten die er stonden',
+  (select confirmed_how = 'single' and facts_seen ->> 'fingerprint' = terms_fingerprint(test.id('b81c'))
+          and (facts_seen ->> 'rateCents')::int = 30000
+     from dossier_answers where dossier_id = test.id('d81c') and question_id = test.q(7))
+  and (select facts_seen is null from dossier_answers where dossier_id = test.id('d81c') and question_id = test.q(1)));
+
+-- An answer at 7, 8 or 9 with the agreement of before on the screen is refused; with the one that holds it is saved.
+select test.keep('n614', jsonb_build_object(
+  'stale', test.throws(format('select set_dossier_answer(%L, %L, ''a'', null, %L)', test.id('d81c'), test.q(8), terms_fingerprint(test.id('b81a')))),
+  'ok', set_dossier_answer(test.id('d81c'), test.q(8), 'a', null, terms_fingerprint(test.id('b81c')))));
+select test.ok('N614 een antwoord bij 7, 8 of 9 met een afspraak die intussen veranderde, wordt niet bewaard',
+  (test.got('n614') ->> 'stale')::boolean and test.got('n614') ->> 'ok' = 'role'
+  and (select confirmed_at is not null and facts_seen ->> 'fingerprint' = terms_fingerprint(test.id('b81c'))
+         from dossier_answers where dossier_id = test.id('d81c') and question_id = test.q(8))
+  and (select confirmed_at is null from dossier_answers where dossier_id = test.id('d81c') and question_id = test.q(9)));
+
+-- Only the note of the role changed: the answer that carried the old note is open again with the new one.
+select answer_role_question(test.id('r81'), test.q(1), 'a', 'Per dag, met reiskosten');
+select test.ok('N615 een andere toelichting op de rol zet het antwoord dat de oude toelichting had weer open',
+  (select note = 'Per dag, met reiskosten' and confirmed_at is null and source = 'role' from dossier_answers
+    where dossier_id = test.id('d81b') and question_id = test.q(1))
+  and (select confirmed_at is not null from dossier_answers where dossier_id = test.id('d81b') and question_id = test.q(2))
+  and (select confirmed_at is not null and note is null from dossier_answers where dossier_id = test.id('d81e') and question_id = test.q(1)));
+
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

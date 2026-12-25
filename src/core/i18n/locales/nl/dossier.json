@@ -184,5 +184,9 @@
   "bundle.check.report": "Bij wie {name} zich meldt als iets niet lukt: {answer}",
   "bundle.check.own": "de opdrachtnemer die {name} meenam",
   "bundle.check.end_client": "{orgName}",
-  "lock.unmailed.dossiers": "Het dossier is vastgelegd. De mail aan {name} is niet aangekomen. Probeer het later opnieuw met Herinner in Dossiers."
+  "lock.unmailed.dossiers": "Het dossier is vastgelegd. De mail aan {name} is niet aangekomen. Probeer het later opnieuw met Herinner in Dossiers.",
+  "confirmedHow.single": "Per vraag bevestigd door {name} op {date}",
+  "confirmedHow.all_person": "Bevestigd met Ik heb alles gelezen, door {name} op {date}",
+  "confirmedHow.all_role": "Bevestigd voor meer mensen van de rol {role} tegelijk, door {name} op {date}",
+  "factsSeen": "Op het scherm stond de afspraak: {facts}"
 }

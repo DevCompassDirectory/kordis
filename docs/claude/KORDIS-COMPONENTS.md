@@ -1318,6 +1318,8 @@ trackCta(placement: string): void;
 | Wat | Bij | Gebruikt wel |
 |---|---|---|
 | De keuze geldt ook of is anders, en de voortgang van het afronden | E9 | `QuestionCard`, `Disclosure`, `AutosaveStatus` |
+| `RoleAnswerRow` (P.11a): een vraag van de rol als regel om te lezen, met het antwoord van de rol, de toelichting, van welke rol, van wie en van wanneer, bij 7, 8 en 9 de feiten van de afspraak ernaast, en Wijzigen dat `QuestionStep` opent. Props: de vraag uit `dossier_completion`, de feiten, `onChange` | E9, in `modules/dossiers/components` | `Attribution`, `TermsSummary`, `Button` |
+| `ConfirmOthersSheet` (P.11a): Ook voor de andere van een rol. Per persoon de naam, de feiten van zijn afspraak en een vinkje, gegroepeerd op dezelfde afspraak, een andere afspraak en wie niet mee kan met de reden. Een knop Bevestig voor {count} mensen, een aanroep `confirm_role_answers_for_role`. Props: de rol, de open mensen met hun vingerafdruk, de vingerafdruk van de persoon op het scherm, `onDone` | E9, in `modules/dossiers/components` | `Modal` met `wide`, `Checkbox`, `PartyLine` |
 | De feiten bij vraag 7, 8, 9, 12 en 13 | E9 | `TermsSummary`, `PresumptionNotice`, `Attribution` |
 | De vier blokken van Persoon inhuren en de samenvatting die meeloopt | E6 | `TermsForm`, `DeadlineRow`, `HireGate`, `PartyCard` |
 | De kop van het dossier en de knoppen per stand | E8 | `OutcomeSummary`, `StatusChip`, `CommitDialog` |
@@ -1366,7 +1368,6 @@ De blokken van de klus, de uitvraag en het tekenen staan op twee pagina's: de li
 | Een status van een project in kleur | een project telt op, het oordeelt niet |
 | Een score, percentage of balk bij een dossier | een getal suggereert een rangorde |
 | Een uitkomst in een lijst van mensen, in het netwerk of in een keten | de uitkomst hoort bij een dossier |
-| Een knop Alles bevestigen bij het afronden | besloten op 19-12 |
 | Een starttarief, een voorbeeldbedrag of een suggestie voor een prijs | Kordis stelt nooit een prijs voor |
 | Een veld om een marge of vergoeding te verbergen | bestaat ook in de database niet |
 | Een zoekveld over alle gebruikers | je vindt alleen wie in je netwerk zit |

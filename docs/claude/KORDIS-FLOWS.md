@@ -256,7 +256,7 @@ Deel 2, per persoon:
 7. Zzp'er wijst af, wat zonder account kan, of wil accepteren (D2)
 8. Accepteren vraagt een account. Zzp'er zonder account maakt er nu een aan, met naam en wachtwoord, en accepteert daarna. Wie er al een heeft, logt in (D2)
 9. Zzp'er levert aan wat ontbreekt: certificaten, en de intake als die ontbreekt of verlopen is (D2, F1, F2)
-10. Planner rondt af: hij bevestigt dat de antwoorden van de rol ook voor deze persoon gelden, of wijkt af, en beantwoordt de twee vragen over ondernemerschap met de intake erbij. Heeft de persoon twee rollen en verschillen de antwoorden, dan ziet de planner alleen die verschillen en kiest hij per vraag wat voor deze persoon geldt (E9)
+10. Planner rondt af: hij leest de antwoorden van de rol, met bij vraag 7, 8 en 9 de feiten van de afspraak met deze persoon, en bevestigt ze met Ik heb alles gelezen, of wijkt per vraag af. Staan er van dezelfde rol nog mensen open, dan kan hij de antwoorden van de rol voor hen tegelijk bevestigen, met hun namen en hun afspraak op het scherm (P.11a). Daarna beantwoordt hij per persoon de twee vragen over ondernemerschap met de intake erbij. Heeft de persoon twee rollen en verschillen de antwoorden, dan ziet de planner alleen die verschillen en kiest hij per vraag wat voor deze persoon geldt (E9)
 11. Planner ziet de uitkomst met onderbouwing (E8)
 12. Bij Twijfel kiest de planner een uitweg of legt vast waarom hij doorgaat (E8)
 13. Planner of eigenaar drukt op een knop: vastleggen en bevestiging versturen. Daarbij zet hij zijn eigen handtekening (E8)
@@ -268,7 +268,7 @@ Klaar wanneer: het dossier is vastgelegd en de bevestiging door beiden is geteke
 Wat dit voor de planner betekent:
 
 - **Een status en een knop per persoon.** Op het project staat bij elke naam waar het op wacht: in Inhuur of hij komt (Uitgenodigd, Geaccepteerd), in Dossiers zijn dossier (Wacht op Mark, Jij: afronden, Wacht op handtekening, Compleet) (J2, E4.1).
-- **Twaalf riggers kosten geen twaalf keer dertien vragen**, maar een keer elf en daarna per persoon twee.
+- **Twaalf riggers kosten geen twaalf keer dertien vragen**, maar een keer elf en daarna per persoon twee. De elf van de rol bevestigt hij met een knop, voor een persoon of voor meer mensen van de rol tegelijk. Per persoon blijven vraag 12 en 13 en de uitkomst.
 - **Een persoon inhuren blijft een handeling.** Wie maar een iemand inhuurt, maakt de rol in dezelfde stap aan. Hij merkt niet dat er een rol onder zit.
 - **Een projectleider kan alles voorbereiden tot en met stap 12.** Vastleggen blijft van planner en eigenaar (PAGES 9).
 
@@ -291,7 +291,7 @@ Over afspraken:
 
 Waarom vastleggen voor het tekenen komt: de bevestiging wordt gemaakt uit de antwoorden. Die mogen daarna niet meer veranderen. Een document toevoegen aan een vastgelegd dossier kan al (PAGES, Dossierdetail).
 
-Een risico dat bij het juridisch consult hoort: de Belastingdienst kijkt per persoon, en antwoorden per rol overnemen nodigt uit tot doorklikken. Daarom bevestigt de planner per persoon, kan hij per vraag afwijken, en staat zijn naam onder elk dossier apart.
+Een risico dat bij het juridisch consult hoort: de Belastingdienst kijkt per persoon, en antwoorden per rol overnemen nodigt uit tot doorklikken. Daarom bevestigt de planner pas na lezen, met de feiten van de afspraak bij vraag 7, 8 en 9, kan hij per vraag afwijken, en staan zijn naam en hoe hij bevestigde onder elk dossier apart. Of bevestigen voor meer mensen van een rol tegelijk verantwoord is, gaat naar de jurist (DOSSIER 11.4).
 
 **KE-3b De snelle route voor bekenden**
 

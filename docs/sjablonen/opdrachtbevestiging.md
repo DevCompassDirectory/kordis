@@ -1,5 +1,5 @@
 <!--
-Concept, versie 2027.1 (DOSSIER 10.4). Eerst leest Pascal dit, daarna de jurist. Wat tussen {{ }} staat, vult
+Concept, versie 2027.1.1 (DOSSIER 10.4). Versie 2027.1 staat in docs/sjablonen/2027.1: bij 4 nu ook wat er in de vaste afspraak is afgesproken. Eerst leest Pascal dit, daarna de jurist. Wat tussen {{ }} staat, vult
 generate-agreement in uit de klus, de afspraak en het vastgelegde dossier (stap 2.12). Een blok tussen
 {{#als ...}} en {{/als}} staat er alleen als het geldt. Kopjes met een nummer volgen de tabel in DOSSIER 10.4.
 De clausules bij Aandachtspunten (DOSSIER 10.7) komen bij {{clausules}}, alleen de opgenomen.
@@ -36,6 +36,13 @@ Van {{klus.van}} tot en met {{klus.tot}}, in {{klus.plaats}}.
 {{#als vaste_afspraak}}
 Voor deze klus geldt de vaste afspraak {{afspraak.naam}}, met ingang van {{afspraak.ingangsdatum}}, getekend op {{afspraak.getekend}}.
 {{/als}}
+{{#als volgens_afspraak}}
+Daarin is afgesproken:
+
+{{klus.voorwaarden}}
+
+Alle bedragen zijn zonder btw.
+{{/als}}
 {{#als geen_vaste_afspraak}}
 {{klus.voorwaarden}}
 
@@ -45,6 +52,8 @@ Alle bedragen zijn zonder btw.
 Voor deze klus is anders afgesproken:
 
 {{klus.afwijkingen}}
+
+Alle bedragen zijn zonder btw.
 {{/als}}
 
 ## 5. Hoe deze klus tot stand kwam

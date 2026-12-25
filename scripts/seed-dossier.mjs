@@ -1,6 +1,6 @@
 // The reference data of the dossier comes from KORDIS-DOSSIER, word for word (BOUWPLAN 2.1, ARCHITECTUUR 3.61).
 //
-//   node scripts/seed-dossier.mjs write   writes the three migrations from the document and docs/sjablonen
+//   node scripts/seed-dossier.mjs write   writes the four migrations from the document and docs/sjablonen
 //   node scripts/seed-dossier.mjs check   fails when a migration differs from what the document gives
 //
 // From DOSSIER: the nine viewpoints (3.2), the thirteen questions with their three answers and directions
@@ -15,13 +15,17 @@ const certificatesFile = join(root, "supabase", "migrations", "0029_certificate_
 export const checklistFile = join(root, "supabase", "migrations", "0036_checklist_2027_1.sql");
 export const rolesFile = join(root, "supabase", "migrations", "0037_example_roles.sql");
 export const templatesFile = join(root, "supabase", "migrations", "0049_agreement_templates.sql");
+export const confirmation2File = join(root, "supabase", "migrations", "0082_confirmation_terms.sql");
 const templatesDir = join(root, "docs", "sjablonen");
 
 // The two documents (DOSSIER 10.1) and the viewpoint of each clause (DOSSIER 10.7). The keys are code.
+// A version is never changed: 2027.1 of the opdrachtbevestiging is kept in docs/sjablonen/2027.1, and the
+// file in docs/sjablonen is the newest version (ARCHITECTUUR 3.106).
 const templates = [
   { key: "standing_agreement", file: "vaste-afspraak.md", name: "Vaste afspraak" },
-  { key: "assignment_confirmation", file: "opdrachtbevestiging.md", name: "Opdrachtbevestiging" },
+  { key: "assignment_confirmation", file: "2027.1/opdrachtbevestiging.md", name: "Opdrachtbevestiging" },
 ];
+const confirmation2 = { key: "assignment_confirmation", file: "opdrachtbevestiging.md", name: "Opdrachtbevestiging", version: "2027.1.1" };
 const clauseViewpoints = {
   result: "nature_duration",
   instructions: "work_and_hours",
@@ -253,6 +257,24 @@ export function templatesSql(clauses) {
   return out.join("\n");
 }
 
+/** 2027.1.1 of the opdrachtbevestiging: section 4 also says what the standing agreement holds. */
+export function confirmation2Sql(clauses) {
+  const t = confirmation2;
+  const body = readFileSync(join(templatesDir, t.file), "utf8").replace(/^<!--[\s\S]*?-->\n+/, "");
+  return [
+    `-- Version ${t.version} of the opdrachtbevestiging (ARCHITECTUUR 3.106). Made by scripts/seed-dossier.mjs from`,
+    "-- docs/sjablonen/opdrachtbevestiging.md: change that and run `node scripts/seed-dossier.mjs write`, never this file.",
+    "-- Version 2027.1 stays as it is: a document made with it keeps its own text.",
+    "",
+    `update agreement_templates set is_current = false where key = ${sql(t.key)} and is_current;`,
+    "",
+    "insert into agreement_templates (key, version, name, body_md, clauses, is_current, source_note)",
+    `values (${sql(t.key)}, ${sql(t.version)}, ${nl(t.name)}, ${sql(body)},`,
+    `        ${sql(JSON.stringify(clauses))}, true, ${sql("Concept, KORDIS-DOSSIER 10")});`,
+    "",
+  ].join("\n");
+}
+
 const isMain = process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href;
 if (isMain) {
   const mode = process.argv[2];
@@ -261,6 +283,7 @@ if (isMain) {
     [checklistFile, checklistSql(data)],
     [rolesFile, rolesSql(data)],
     [templatesFile, templatesSql(readClauses())],
+    [confirmation2File, confirmation2Sql(readClauses())],
   ];
   if (mode === "write") {
     for (const [file, content] of wanted) writeFileSync(file, content);

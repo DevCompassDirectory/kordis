@@ -20,10 +20,13 @@ Van de knop Afronden bij een persoon (E4.1), van het Startpunt, of vanuit het in
 ## 3. Wat erop staat
 
 1. **Kop.** De persoon, de rol of rollen, het project. En een regel: je bevestigt voor deze persoon, onder jouw naam.
-2. **Stap 1: de antwoorden van de rol.** De vragen 1 tot en met 11 onder elkaar, elk met het antwoord van de rol. Per vraag twee keuzes: Geldt ook voor deze persoon, of Voor deze persoon is het anders.
-   - Kiest hij anders: de drie antwoorden van de vraag, en een verplichte toelichting.
-   - Vraag 7, 8 en 9 gaan over de afspraak met deze persoon. Die staan altijd open: de planner kiest zelf, met het antwoord van de rol als uitgangspunt en de feiten erbij.
-3. **Bij meer rollen met verschillende antwoorden:** alleen de vragen waar de rollen verschillen, met de antwoorden van elke rol naast elkaar. Hij kiest wat voor deze persoon op deze klus geldt, met een toelichting.
+2. **Stap 1: de antwoorden van de rol, om te lezen** (P.11a, ARCHITECTUUR 3.105). Bovenaan een regel: lees de antwoorden van de rol, klopt iets niet voor deze persoon, kies dan Wijzigen. Daaronder de vragen 1 tot en met 11 als regels (`RoleAnswerRow`): de vraag, het antwoord van de rol met zijn toelichting, en van welke rol, van wie en van wanneer.
+   - **Wijzigen** opent de vraag zoals op E11, met het antwoord van de rol gekozen. Kiest hij een ander antwoord, dan is dat een afwijking met een verplichte toelichting. Kiest hij hetzelfde antwoord, dan is die vraag bevestigd.
+   - **Vraag 7, 8 en 9** gaan over de afspraak met deze persoon en staan altijd open: naast het antwoord van de rol staan de feiten van zijn eigen afspraak, hoe de voorwaarden tot stand kwamen, per wat de prijs is en de prijs.
+   - **Onderaan de knop Ik heb alles gelezen. De antwoorden van de rol gelden ook voor naam.** Eronder hoeveel antwoorden hij bevestigt, onder zijn naam. De knop bevestigt alle antwoorden die nog gelijk zijn aan de rol, ook 7, 8 en 9 met de feiten die op het scherm stonden. Afwijkingen en gekozen vragen laat hij staan.
+   - **Daarna klapt stap 1 in:** Stap 1 bevestigd door naam op datum, met Bekijken of wijzigen. Elk gezichtspunt heeft altijd Wijzigen, ook na bevestigen.
+   - **Ook voor de andere aantal van rol**, als er van dezelfde rol nog mensen open staan. Dat opent een paneel (`ConfirmOthersSheet`) met per persoon de naam, de feiten van zijn afspraak en een vinkje, aan. De mensen staan gegroepeerd: dezelfde afspraak als de persoon op het scherm, een andere afspraak, en wie niet mee kan met de reden. Bij een andere afspraak blijven vraag 7, 8 en 9 open voor die persoon; de rest gaat mee. Niet mee kunnen: wie meer rollen met een ander antwoord heeft, wie een rol met open vragen of een voorstel heeft, wie de klus nog niet accepteerde en wie al is vastgelegd. De knop Bevestig voor aantal mensen doet een aanroep voor allemaal.
+3. **Bij meer rollen met verschillende antwoorden:** alleen de vragen waar de rollen verschillen staan bovenaan als volle vraag, met de antwoorden van elke rol naast elkaar. Hij kiest wat voor deze persoon op deze klus geldt, met een toelichting. De knop Ik heb alles gelezen dekt deze vragen niet.
 4. **Stap 2: deze persoon als ondernemer.** Vraag 12 en 13, een per scherm, met de samenvatting van zijn intake erbij.
 5. **De feiten die Kordis erbij toont**, bij de vragen waar dat geldt:
 
@@ -41,7 +44,9 @@ Van de knop Afronden bij een persoon (E4.1), van het Startpunt, of vanuit het in
 
 | Handeling | Wat er gebeurt |
 |---|---|
-| Een antwoord bevestigen of wijzigen | `set_dossier_answer`. De database bepaalt zelf of het overgenomen, afgeweken of gekozen is |
+| Een antwoord bevestigen of wijzigen | `set_dossier_answer`. De database bepaalt zelf of het overgenomen, afgeweken of gekozen is. Hoe: `single` |
+| Ik heb alles gelezen | `confirm_role_answers`: bevestigt in een keer de antwoorden die gelijk zijn aan de rol, met de feiten bij 7, 8 en 9. Hoe: `all_person` |
+| Bevestig voor aantal mensen | `confirm_role_answers_for_role`: opent waar nodig hun dossier en bevestigt per persoon hetzelfde, 7, 8 en 9 alleen bij dezelfde afspraak. Hoe: `all_role`. Is er bij iemand iets veranderd sinds het paneel opende, dan slaat de database hem over en zegt de pagina het. Daarna staan bij ieder nog vraag 12 en 13 |
 | Een toelichting schrijven | kan bij elk antwoord, en komt in het dossier |
 | Bekijk de uitkomst | `evaluate-dossier`: controleert dat elke vraag een antwoord heeft, zet zijn naam en het tijdstip, bepaalt de uitkomst. Daarna naar E8 |
 | Later verder | alles is bewaard. De persoon staat op Jij: afronden |
@@ -56,16 +61,18 @@ Van de knop Afronden bij een persoon (E4.1), van het Startpunt, of vanuit het in
 - **Vastgelegd.** Deze pagina bestaat niet meer voor dit dossier. Hij stuurt door naar E8.
 - **De antwoorden van de rol zijn gewijzigd nadat dit dossier begon.** Dit dossier houdt de antwoorden van toen. De pagina zegt dat de rol is aangepast en biedt aan om de nieuwe antwoorden over te nemen.
 - **Weggegaan halverwege.** Niets kwijt: elk antwoord is meteen bewaard.
+- **Stap 1 al bevestigd**, met de knop of vanuit een ander dossier van de rol. Stap 1 staat ingeklapt en de pagina begint bij stap 2. Volgende: naam vanaf E4.1 komt hier terecht.
+- **Na het bevestigen veranderd.** Wijzigt een antwoord van de rol, of de afspraak met deze persoon, dan staan alleen de geraakte antwoorden weer open, en bevestigt de planner ze opnieuw met dezelfde knop. Een vastgelegd dossier houdt zijn momentopname.
 
 ## 6. Gegevens
 
-`start_dossier` en `prefill_dossier_answers` zetten de antwoorden klaar. `dossier_answers` met `source`, `role_values` en de toelichting. `project_role_answers`, `checklist_questions` met `scope` en `shows_fact`, `checklist_question_hints` voor de voorbeelden per sector, `profile_intakes`, `booking_terms_facts`, `inquiry_history` (DATABASE 6.2 en 6.3).
+`start_dossier` en `prefill_dossier_answers` zetten de antwoorden klaar. `dossier_answers` met `source`, `role_values`, de toelichting, `confirmed_how` en bij 7, 8 en 9 `facts_seen`. `dossier_completion` geeft ook de andere open mensen van de rol met de vingerafdruk van hun afspraak. `project_role_answers`, `checklist_questions` met `scope` en `shows_fact`, `checklist_question_hints` voor de voorbeelden per sector, `profile_intakes`, `booking_terms_facts`, `inquiry_history` (DATABASE 6.2 en 6.3).
 
 ## 8. Wat verder belangrijk is
 
 - **Elk antwoord beschrijft een situatie.** Geen ja of nee. De richting van een antwoord is tijdens het invullen niet zichtbaar: geen kleur, geen teken.
 - **Klaarzetten is geen bevestigen.** De antwoorden van de rol staan er als voorstel. Pas met Bekijk de uitkomst staat de naam van de planner eronder.
-- **Bevestigen kost een handeling per vraag.** Er is geen knop Alles bevestigen. Dat is met opzet: de Belastingdienst kijkt per persoon, en overnemen nodigt uit tot doorklikken. Om het vlot te houden staat het antwoord van de rol er voluit, en is bevestigen een tik.
+- **Bevestigen na lezen, en nooit ongezien** (25-12, in plaats van de keuze van 19-12). Het antwoord van de rol staat er voluit, de feiten van de afspraak staan bij 7, 8 en 9, en de knop zegt wat hij doet en voor wie. Elk dossier krijgt zijn eigen antwoorden met naam, tijdstip en hoe het bevestigd is (`confirmed_how`). Vraag 12 en 13, de uitkomst en het vastleggen blijven per persoon.
 - **De feiten kiezen nooit een antwoord.** Ze staan naast de vraag. Geen antwoord is vooraf aangevinkt op grond van een feit.
 - **Wat er bij vraag 13 over uitvragen staat, gaat alleen over dit bedrijf en deze persoon.**
 - **De voorbeelden bij een vraag** passen bij de sector van het bedrijf.
@@ -74,9 +81,9 @@ Van de knop Afronden bij een persoon (E4.1), van het Startpunt, of vanuit het in
 
 ## 9. Open punten
 
-1. **Geen knop Alles bevestigen.** Dit is de keuze die het meeste werk kost voor de planner. Elf tikken per persoon, bij twaalf riggers 132. Ons voorstel houdt het zo voor de pilot, en we vragen de pilotbedrijven en de jurist of een lichtere vorm verantwoord is: bijvoorbeeld bevestigen per gezichtspunt, zes tikken in plaats van elf.
-2. **Vraag 7, 8 en 9 altijd open.** Dit is ons voorstel uit DOSSIER 3.4 en wacht op jullie akkoord.
-3. **De uitvragen bij vraag 13.** Ons voorstel uit DOSSIER 3.5, wacht op jullie akkoord.
+1. **Alles bevestigen.** Besloten op 25-12 (P.11a): Ik heb alles gelezen per persoon, en Ook voor de andere van een rol. Een persoon kost vier klikken: de knop, vraag 12, vraag 13 en de uitkomst. Wij leggen aan de pilotbedrijven en de jurist voor of bevestigen na lezen verantwoord is (DOSSIER 11.4).
+2. **Vraag 7, 8 en 9 altijd open.** Besloten op 19-12, aangepast op 25-12: open met het antwoord van de rol en de feiten van de afspraak ernaast, niet leeg.
+3. **De uitvragen bij vraag 13.** Besloten op 19-12 (DOSSIER 3.5).
 
 ## Klaar wanneer
 

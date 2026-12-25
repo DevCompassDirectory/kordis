@@ -270,23 +270,14 @@ test("de hoofdflow: van project tot twee handtekeningen", async ({ page, browser
     await expect(page).toHaveURL(route("dossierComplete"));
     await expect(page.getByRole("heading", { name: tPattern("complete:title"), level: 1 })).toBeVisible();
 
-    // Step 1: every answer of the role holds for him too. Each question is confirmed on its own.
+    // Step 1: the answers of the role to read, with the facts of his agreement at 7, 8 and 9 (P.11a). One
+    // button confirms them for him, under the planner's name; then step 1 folds.
     const step1 = page.locator("section").filter({ has: page.getByRole("heading", { name: t("complete:step1"), exact: true }) });
-    const same = step1.getByRole("button", { name: tPattern("complete:same") });
-    await expect(same.first()).toBeVisible();
-    for (let left = await same.count(); left > 0; left -= 1) {
-      await same.first().click();
-      await expect(same).toHaveCount(left - 1);
-    }
-    // Question 7, 8 and 9 stand open, empty, with the role's answer above them (DOSSIER 3.4): the planner
-    // chooses what holds for him, which saves and confirms it.
-    const open = step1.getByRole("radiogroup");
-    for (let left = await open.count(); left > 0; left -= 1) {
-      const card = step1.locator("[data-question]").filter({ has: page.getByRole("radiogroup") }).first();
-      const number = Number(await card.getAttribute("data-question"));
-      await card.getByRole("radio").nth(roleAnswers[number - 1] ?? 0).click();
-      await expect(open).toHaveCount(left - 1);
-    }
+    await expect(step1.locator("[data-row]")).toHaveCount(roleAnswers.length);
+    await expect(step1.getByText(tPattern("complete:facts.row")).first()).toBeVisible();
+    await step1.getByRole("button", { name: tPattern("complete:allRead") }).click();
+    await expect(step1.getByText(tPattern("complete:allRead.done"))).toBeVisible();
+    await expect(page.getByText(t("complete:progress", { done: roleAnswers.length, total: roleAnswers.length + personAnswers.length }), { exact: true })).toBeVisible();
 
     // Step 2: the two questions about him as an entrepreneur, one after the other, with his intake.
     const total = roleAnswers.length + personAnswers.length;

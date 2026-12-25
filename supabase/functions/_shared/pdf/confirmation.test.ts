@@ -68,6 +68,45 @@ describe("de opdrachtbevestiging", () => {
     expect(filled).not.toContain("## 10. Bemiddeling");
   });
 
+  it("bij een vaste afspraak staat ook wat er in die afspraak is afgesproken", () => {
+    const standing = {
+      ...snapshot,
+      deviates: false,
+      content: {
+        ...snapshot.content,
+        terms: {
+          agreementName: "Podium Bouw",
+          agreementFrom: "2099-01-01",
+          agreementSignedAt: "2098-12-20T10:00:00Z",
+          values: { rate_cents: 4500, rate_unit: "hour", payment_term_days: 14, surcharge_holiday_pct: 175, travel_cost_kind: "per_km", travel_cost_cents_per_km: 23, lodging: "hotel", meal_lunch: true },
+        },
+      },
+    };
+    const { fields, conditions } = confirmationFields(standing, lock);
+    const filled = fillTemplate(body, fields, conditions);
+    expect(filled).not.toMatch(/\{\{|\}\}/);
+    expect(filled).toContain("Voor deze klus geldt de vaste afspraak Podium Bouw, met ingang van 01-01-2099");
+    expect(filled).toContain("Daarin is afgesproken:");
+    expect(filled).toContain("€ 45 per uur, zonder btw");
+    for (const line of termsLines(standing.content.terms.values)) expect(filled).toContain(line);
+    expect(filled).not.toContain("Voor deze klus is anders afgesproken");
+
+    // Another agreement for this job: what holds is the job's own terms, once.
+    const other = confirmationFields({ ...standing, deviates: true }, lock);
+    const deviating = fillTemplate(body, other.fields, other.conditions);
+    expect(deviating).not.toContain("Daarin is afgesproken:");
+    expect(deviating).toContain("Voor deze klus is anders afgesproken:");
+    expect(deviating.split("€ 45 per uur").length - 1).toBe(1);
+  });
+
+  it("versie 2027.1 van het sjabloon vult nog steeds, zonder de nieuwe regels", () => {
+    const old = readFileSync(join(root, "docs", "sjablonen", "2027.1", "opdrachtbevestiging.md"), "utf8").replace(/^<!--[\s\S]*?-->\n+/, "");
+    const { fields, conditions } = confirmationFields({ ...snapshot, content: { ...snapshot.content, terms: { ...snapshot.content.terms, agreementName: "Podium Bouw" } } }, lock);
+    const filled = fillTemplate(old, fields, conditions);
+    expect(filled).not.toMatch(/\{\{|\}\}/);
+    expect(filled).not.toContain("Daarin is afgesproken:");
+  });
+
   it("een onbekend veld is een fout, geen lege plek", () => {
     expect(() => fillTemplate("{{bestaat.niet}}", {}, {})).toThrow();
   });

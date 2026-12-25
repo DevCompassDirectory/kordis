@@ -48,7 +48,7 @@ De standen en hun knop:
 |---|---|---|
 | Wacht op naam | geaccepteerd, maar een vereist certificaat of de intake ontbreekt | Herinner |
 | Voorstel van naam | na het accepteren stelt de zzp'er andere afspraken voor. Het voorstel staat in Inhuur, bij Wat op je wacht | Bekijk voorstel |
-| Jij: afronden | alles is er, de planner bevestigt de antwoorden | Afronden |
+| Jij: afronden | alles is er, de planner bevestigt de antwoorden. Is stap 1 al bevestigd, dan staat eronder Nog vraag 12 en 13 (P.11a) | Afronden |
 | Jij: vastleggen | afgerond, de uitkomst is er | Bekijk en leg vast |
 | Wacht op planner | voor de projectleider, in plaats van Jij: vastleggen | geen |
 | Wacht op handtekening | vastgelegd, de zzp'er moet tekenen | Herinner |
@@ -68,14 +68,14 @@ Elk onderdeel heeft een kop. `/projecten/:id/documenten`, `/buitenland` en `/ket
 | Herinner | een herinnering per mail. Hooguit een per dag |
 | Bericht sturen | een bericht bij deze klus |
 | Naar Inhuur | het paneel van deze persoon in Inhuur, met zijn shifts, zijn klus en Annuleren (J2) |
-| Meer mensen afronden | zie open punt 1 |
+| Meer mensen afronden | op E9, met Ook voor de andere van een rol (P.11a). Hier blijft het per persoon: Afronden, en daarna Volgende |
 
 Annuleren staat hier niet: dat gaat over of iemand komt, en staat in Inhuur. De handelingen van Documenten, Buitenland en Keten staan in hun eigen document.
 
 ## 5. Standen
 
 - **Nog geen dossiers.** Een dossier begint als iemand de klus accepteert. De uitleg, met de link naar Inhuur.
-- **Na Afronden per persoon** (E9). Bovenaan staat dat de uitkomst klaarstaat, met Bekijk en leg vast, en Volgende: naam naar de volgende persoon op Jij: afronden.
+- **Na Afronden per persoon** (E9). Bovenaan staat dat de uitkomst klaarstaat, met Bekijk en leg vast, en Volgende: naam naar de volgende persoon op Jij: afronden. Is zijn stap 1 al bevestigd, dan begint E9 bij stap 2.
 - **Projectleider.** Jij: vastleggen heet voor hem Wacht op planner, zonder knop.
 - **Geannuleerd.** Wie geannuleerd is, staat hier niet meer. Een vastgelegd dossier is dan ingetrokken en blijft te zien bij het dossier (E8), in het overzicht van dossiers (E7) en in Historie (E4.4). In Inhuur staat hij onder Afgewezen en geannuleerd.
 - **Laden en mislukt** volgens de leeswijzer. Mislukt een onderdeel, dan blijven de andere staan.
@@ -95,7 +95,7 @@ Annuleren staat hier niet: dat gaat over of iemand komt, en staat in Inhuur. De 
 
 ## 9. Open punten
 
-1. **Meer mensen tegelijk afronden.** Twaalf riggers met dezelfde rol en dezelfde antwoorden: mag de planner ze in een handeling bevestigen? Het scheelt werk, maar het is precies het doorklikken waar de jurist naar gaat kijken. Ons voorstel: niet in de kern. Wel na elk afgerond dossier meteen de knop Volgende.
+1. **Meer mensen tegelijk afronden.** Besloten op 25-12 (P.11a, ARCHITECTUUR 3.105): de antwoorden van de rol bevestigt de planner op E9 voor meer mensen van een rol tegelijk, met hun namen en de feiten van hun afspraak op het scherm. Vraag 12 en 13, de uitkomst en het vastleggen blijven per persoon, met na elk dossier de knop Volgende. In deze lijst staat bij wie stap 1 al bevestigd is: Nog vraag 12 en 13. De vraag of dit verantwoord is, gaat naar de jurist (DOSSIER 11.4).
 
 ## 10. Wat uit Mensen naar Inhuur ging (25-12)
 

@@ -158,6 +158,24 @@ describe("E8 Dossierdetail", () => {
     );
   });
 
+  it("bij elk antwoord hoe het bevestigd is, en bij vraag 7 welke afspraak op het scherm stond (P.11a)", async () => {
+    const seen = { termsBy: "Sven de Vries", adjustedBy: "Podium Noord", deviates: false, rateUnit: "day", rateCents: 36000, fingerprint: "x" };
+    const by = { confirmedBy: "Petra Jansen", confirmedAt: "2099-06-01T10:00:00Z" };
+    const viewpoints = [
+      {
+        key: "nature_duration", name: "Aard en duur", direction: "independent", note: null, includeClause: false, clause: null,
+        questions: [answer(1, { confirmedHow: "all_role", ...by }), answer(7, { confirmedHow: "all_person", fact: "terms_origin", factsSeen: seen, ...by })],
+      },
+      { key: "entrepreneurship", name: "Ondernemerschap", direction: "independent", note: null, includeClause: false, clause: null, questions: [answer(12, { source: "person", roleName: null })] },
+    ];
+    open({ dossier_view: dossier({ viewpoints }) });
+    expect(await screen.findByText(/^Bevestigd voor meer mensen van de rol Rigger tegelijk, door Petra Jansen op/)).toBeTruthy();
+    expect(screen.getByText(/^Bevestigd met Ik heb alles gelezen, door Petra Jansen op/)).toBeTruthy();
+    expect(screen.getByText("Op het scherm stond de afspraak: De voorwaarden zijn ingebracht door Sven de Vries. Podium Noord heeft ze aangepast.")).toBeTruthy();
+    // An answer from before P.11a says nothing about how.
+    expect(document.querySelectorAll("[data-confirmed-how]")).toHaveLength(2);
+  });
+
   it("twijfel: een besluit kan pas met een motivering", async () => {
     const { user, calls } = open({ dossier_view: dossier({ outcome: "doubt" }), record_dossier_decision: "ok" });
     expect(await screen.findByText("Er is eerst een besluit nodig")).toBeTruthy();

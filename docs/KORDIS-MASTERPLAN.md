@@ -543,7 +543,7 @@ Punt 11 tot en met 14 sluiten open keuze 3, 11, 12 en 13 uit KORDIS-FLOWS hoofds
 26. De pilotcode vervalt. De uitnodiging is de code.
 27. Een toeslag is een percentage of een vast bedrag. Een zzp'er kan meer sets voorwaarden hebben.
 28. Beschikbaarheid gaat op uren. De zzp'er bepaalt hoe lang hij dagen vasthoudt.
-29. Geen knop Alles bevestigen bij het afronden.
+29. Geen knop Alles bevestigen bij het afronden. Vervangen op 25-12: Ik heb alles gelezen per persoon en voor meer mensen van een rol, vraag 12 en 13 en de uitkomst per persoon (DOSSIER 3.4, ARCHITECTUUR 3.105).
 30. De snelle route vervalt na zes maanden zonder klus. Dit sluit open keuze 7 uit KORDIS-FLOWS.
 31. Geen starttarief bij het inhuren.
 32. Op 1 oktober 2027 loopt het recht van een pilotbedrijf af.

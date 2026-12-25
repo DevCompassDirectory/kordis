@@ -379,3 +379,33 @@ begin
   execute replace(src, '- ''places'' - ''slotCount''', '');
 end $$;
 create or replace function inquiry_response_same_terms() returns trigger language plpgsql as $$ begin return null; end $$;
+-- P.11a (0081): afronden in een keer bevestigt wat niet meer klopt. Een oud moment of een andere afspraak telt als gelijk,
+-- een klus die nog niet is geaccepteerd en een andere afspraak gaan mee, een ongewijzigd rolantwoord telt als wijziging,
+-- overnemen wist alles, een andere afspraak zet niets open, een gewijzigd rolantwoord zet niets open, iedereen mag bevestigen,
+-- een afwijking wordt overschreven, hoe het is bevestigd wordt niet bewaard, een tik per vraag bewaart de feiten niet,
+-- een tik bij een intussen andere afspraak wordt bewaard, en een andere toelichting op de rol zet niets open
+create or replace function same_moment(a timestamptz, b timestamptz) returns boolean language sql immutable as $$ select true $$;
+create or replace function reset_terms_answers(p_booking uuid) returns void language sql as $$ select $$;
+create or replace function reset_role_question(p_role uuid, p_question uuid) returns void language sql as $$ select $$;
+create or replace function reset_role_note(p_role uuid, p_question uuid, p_old_note text) returns void language sql as $$ select $$;
+do $$
+declare
+  fixes text[][] := array[
+    ['role_booking_reason(uuid, uuid)', 'if b.state <> ''accepted'' then return ''not_accepted''; end if;', ''],
+    ['confirm_role_answers_for_role(uuid, uuid[], timestamptz, text)', 'with_terms := p_facts is not null and terms_fingerprint(bk) = p_facts;', 'with_terms := true;'],
+    ['answer_role_question(uuid, uuid, text, text)', 'if before.id is not null and not before.is_proposal', 'if false and before.id is not null and not before.is_proposal'],
+    ['adopt_role_answers(uuid)', 'where ra.question_id = a.question_id and ra.value = a.value)', 'where false)'],
+    ['confirm_role_answers(uuid, timestamptz, text)', 'or not manages_booking(d.booking_id)', ''],
+    ['confirm_role_rows(uuid, text, boolean)', 'and (x.confirmed_at is not null or x.source <> ''role''))', 'and false)'],
+    ['confirm_role_rows(uuid, text, boolean)', 'p_how, case when q.review_at_completion', '''single'', case when q.review_at_completion'],
+    ['set_dossier_answer(uuid, uuid, text, text, text)', 'case when q.review_at_completion then booking_terms_seen(d.booking_id) end)', 'null)'],
+    ['set_dossier_answer(uuid, uuid, text, text, text)', 'shown_facts is distinct from terms_fingerprint(d.booking_id) then', 'false then']];
+  i integer;
+  src text;
+begin
+  for i in 1 .. array_length(fixes, 1) loop
+    src := pg_get_functiondef(fixes[i][1]::regprocedure);
+    if position(fixes[i][2] in src) = 0 then raise exception 'mutation: % does not contain %', fixes[i][1], fixes[i][2]; end if;
+    execute replace(src, fixes[i][2], fixes[i][3]);
+  end loop;
+end $$;
