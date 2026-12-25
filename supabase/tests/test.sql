@@ -4973,6 +4973,16 @@ select test.keep('n315', set_booking_shifts(test.id('P'), test.id('bP4'), jsonb_
 select test.ok('N315 een concept krijgt zijn shifts, maar houdt nog geen plek vast',
   test.got('n315') ->> 'added' = '2'
   and (select count(*) from shift_assignments a where a.booking_id = test.id('bP4') and assignment_state(a) is null) = 2);
+select test.keep('n545', (select team_candidates(test.id('prP4'), array[test.id('shA')], array[test.id('rP4')]) from (select test.as('P')) x));
+select test.ok('N545 Wie: de eigen mensen met rol en of ze kunnen, zonder uurtarief',
+  jsonb_array_length(test.got('n545') -> 'staff') >= 1
+  and exists (select 1 from jsonb_array_elements(test.got('n545') -> 'staff') s
+               where s ->> 'availability' in ('can', 'busy', 'unknown') and s ? 'hasRole')
+  and test.got('n545')::text not ilike '%rate%' and test.got('n545')::text not ilike '%cents%');
+select test.ok('N546 Wie is niet voor wie het project niet plant',
+  (select team_candidates(test.id('prP4'), array[test.id('shA')], array[test.id('rP4')]) from (select test.as('X')) x) is null);
+reset role;
+select test.ok('N540 de uitnodiging toont de shifts van de klus', jsonb_array_length(booking_shift_lines(test.id('bP4'))) >= 1);
 select test.ok('N316 een rol die niet bij de klus hoort kan niet',
   set_booking_shifts(test.id('P'), test.id('bP4'), jsonb_build_array(
     jsonb_build_object('shiftId', test.id('shA'), 'roleId', test.id('rP4b')))) ->> 'code' = 'role_not_in_job');
@@ -4991,6 +5001,12 @@ select test.put('aZ1', id) from shift_assignments where booking_id = test.id('bP
 select test.ok('N320 wat hij nam is bezet, wat hij niet nam komt open',
   (select assignment_state(a) from shift_assignments a where a.id = test.id('aZ1')) = 'accepted'
   and (select assignment_state(a) from shift_assignments a where a.booking_id = test.id('bP4') and a.shift_id = test.id('shA31')) is null);
+set role authenticated;
+select test.as('P');
+select test.ok('N547 een klus op het project zelf maakt hem voor dat project niet bezet',
+  (select is_available from network_availability(test.id('Z1'), current_date + 31, current_date + 31)) is false
+  and (select answer from shift_availability(test.id('shA31'), array[test.id('Z1')])) <> 'busy');
+reset role;
 set role authenticated;
 select test.as('Z1');
 select test.ok('N321 de zzp''er leest zijn eigen plekken, niet die van de medewerker',
@@ -5015,6 +5031,17 @@ select test.ok('N517 een gewijzigde shift: de medewerker de nieuwe tijden, de zz
   and exists (select 1 from planning_mail_rows(array(select jsonb_array_elements_text(test.got('n322') -> 'notificationIds'))::uuid[]) r
                where r.kind = 'shift_change_proposed' and r.audience = 'worker' and r.booking_id is not null
                  and r.start_time = '09:00' and r.was_start = '08:00' and r.was_end = '17:00'));
+select test.ok('N539 Je bent ingepland: de mail kent de shifts van de medewerker op het project, zonder prijs',
+  exists (select 1 from planning_mail_rows(array(select jsonb_array_elements_text(test.got('n310') -> 'notificationIds'))::uuid[]) r
+           where r.kind = 'shift_planned' and r.audience = 'staff' and r.project_name is not null
+             and jsonb_array_length(r.shifts) >= 1 and r.shifts -> 0 ->> 'start' = '09:00'
+             and not (r.shifts::text ilike '%cents%' or r.shifts::text ilike '%rate%')));
+update bookings set reminded_at = null where id = test.id('bP4');
+select test.keep('n541', (select to_jsonb(r) from remind_booking(test.id('P'), test.id('bP4'), 'hash-bP4-times') r));
+select test.ok('N541 Herinner bij nieuwe tijden: soort times, met was en wordt per shift',
+  test.got('n541') ->> 'code' = 'ok' and test.got('n541') ->> 'kind' = 'times'
+  and test.got('n541') -> 'shifts' -> 0 ->> 'wasStart' = '08:00' and test.got('n541') -> 'shifts' -> 0 ->> 'start' = '09:00');
+update bookings set reminded_at = null where id = test.id('bP4');
 select test.put('spP4', id) from shift_proposals where booking_id = test.id('bP4') and side = 'hiring_org' and state = 'open';
 select test.ok('N323 alleen de zzp''er beantwoordt het voorstel van het bedrijf',
   respond_to_shift_proposal(test.id('P'), test.id('spP4'), true) ->> 'code' = 'not_allowed');
@@ -5065,6 +5092,9 @@ select test.ok('N331 bevestigen: wie erop staat hoort het, een projectleider van
   test.got('n331l') ->> 'code' = 'not_allowed' and test.got('n331') ->> 'code' = 'ok'
   and (select count(*) from notifications where profile_id = test.id('E2') and kind = 'planning_confirmed') = 1
   and (select confirmed_at is not null from shift_assignments where id = test.id('aE2')));
+select test.ok('N542 De planning is bevestigd: een mail per persoon, de medewerker naar zijn agenda',
+  exists (select 1 from planning_mail_rows(array(select jsonb_array_elements_text(test.got('n331') -> 'notificationIds'))::uuid[]) r
+           where r.kind = 'planning_confirmed' and r.audience = 'staff' and r.booking_id is null and r.project_name is not null));
 select save_shift(test.id('P'), test.id('prP4'), test.id('shB'), current_date + 30, 'Show', '13:00', '20:00',
   jsonb_build_array(jsonb_build_object('roleId', test.id('rP4b'), 'count', 1)));
 select test.ok('N332 na een wijziging zegt de planning dat er iets veranderde',
@@ -5088,6 +5118,15 @@ update org_members set is_active = false where id = test.id('mE2');
 select test.ok('N336 toegang ingetrokken: zijn komende shifts komen open en de planners horen het',
   (select count(*) from shift_assignments where org_member_id = test.id('mE2')) = 0
   and (select count(*) from notifications where profile_id = test.id('P') and kind = 'staff_slots_opened') = 1);
+select test.ok('N543 de mail over open shifts gaat via send-reminders, met de naam en het project',
+  (select n.id from notifications n where n.profile_id = test.id('P') and n.kind = 'staff_slots_opened') = any(pending_planning_mails())
+  and exists (select 1 from planning_mail_rows(pending_planning_mails()) r
+               where r.kind = 'staff_slots_opened' and r.person_name is not null and r.project_name is not null));
+select test.ok('N544 de rijen van een mail en wat send-reminders leest, zijn niet voor de browser',
+  not has_function_privilege('authenticated', 'planning_mail_rows(uuid[])', 'execute')
+  and not has_function_privilege('authenticated', 'pending_planning_mails()', 'execute')
+  and not has_function_privilege('authenticated', 'booking_shift_lines(uuid)', 'execute')
+  and not has_function_privilege('anon', 'remind_booking(uuid, uuid, text)', 'execute'));
 
 set role authenticated;
 select test.as('O');

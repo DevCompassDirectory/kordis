@@ -24,7 +24,12 @@ export interface JobInvite {
   deadline: string;
 }
 
-export function jobInviteMail(origin: string, to: string, token: string, job: JobInvite): Mail {
+/**
+ * The invitation to a job. With shifts (from Inhuur, J2) it is mail.job.inviteShifts, with a line per shift under
+ * the text; without, mail.job.invite (TEKSTEN-MAILS 8b).
+ */
+export function jobInviteMail(origin: string, to: string, token: string, job: JobInvite, shiftRows: Array<[string, string]> = []): Mail {
+  const key = shiftRows.length > 0 ? "job.inviteShifts" : "job.invite";
   const values = {
     name: job.name,
     orgName: job.orgName,
@@ -34,11 +39,12 @@ export function jobInviteMail(origin: string, to: string, token: string, job: Jo
     deadline: mailDate(job.deadline),
   };
   const { text, html } = render({
-    paragraphs: [mailText("job.invite", "body", values)],
-    button: { label: mailText("job.invite", "button", values), url: `${origin}${jobPaths.job}${token}` },
+    paragraphs: [mailText(key, "body", values)],
+    ...(shiftRows.length > 0 ? { rows: shiftRows } : {}),
+    button: { label: mailText(key, "button", values), url: `${origin}${jobPaths.job}${token}` },
     footer: footer(),
   });
-  return { kind: "job.invite", to, subject: mailText("job.invite", "subject", values), text, html };
+  return { kind: key, to, subject: mailText(key, "subject", values), text, html };
 }
 
 type AnswerKey = "job.accepted" | "job.declined" | "job.proposal";

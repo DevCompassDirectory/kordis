@@ -94,4 +94,21 @@ describe("send-booking-invite", () => {
     expect(mailDate("2027-01-01")).toBe("1 januari 2027");
     expect(mailDate("2026-12-31T23:30:00Z")).toBe("1 januari 2027");
   });
+
+  it("vanuit Inhuur: de shifts gaan eerst op het concept, en staan onder de mail", async () => {
+    const { deps, mails } = setup();
+    const set: unknown[] = [];
+    const slots = [{ shiftId: "44444444-4444-4444-8444-444444444444", roleId: "55555555-5555-4555-8555-555555555555" }];
+    deps.setShifts = async (actor, bookingId, s) => {
+      set.push({ actor, bookingId, s });
+      return { code: "ok" };
+    };
+    deps.shiftLines = async () => [{ name: "Opbouw", day: "2027-03-03", start: "08:00", end: "17:00", nextDay: false }];
+    expect((await handle(post({ bookingId: BOOKING, slots }), deps)).status).toBe(200);
+    expect(set).toEqual([{ actor: "planner-1", bookingId: BOOKING, s: slots }]);
+    expect(mails[0]!.kind).toBe("job.inviteShifts");
+    expect(mails[0]!.text).toContain("Opbouw, 08:00 tot 17:00");
+    deps.setShifts = async () => ({ code: "role_not_in_job" });
+    expect((await (await handle(post({ bookingId: BOOKING, slots }), deps)).json()).error).toEqual({ code: "conflict", reason: "role_not_in_job" });
+  });
 });

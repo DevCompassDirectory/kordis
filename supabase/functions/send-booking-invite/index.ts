@@ -3,6 +3,8 @@
 import { createDb, rateLimitHit } from "../_shared/db.ts";
 import { allowedOrigins } from "../_shared/http.ts";
 import { brevoSender, loggedSender } from "../_shared/mail/send.ts";
+import type { ShiftLine } from "../_shared/mail/planningMails.ts";
+import type { PlanningResult } from "../_shared/planning.ts";
 import { sessionUser } from "../_shared/session.ts";
 import { handle, type Sent } from "./handle.ts";
 
@@ -21,6 +23,9 @@ Deno.serve((request) =>
     hit: rateLimitHit(db),
     sendInvite: async (actor, bookingId, tokenHash) =>
       first(await db.rpc<Sent | Sent[]>("send_booking_invite", { p_actor: actor, p_booking: bookingId, p_token_hash: tokenHash })) ?? none,
+    setShifts: (actor, bookingId, slots) =>
+      db.rpc<PlanningResult>("set_booking_shifts", { p_actor: actor, p_booking: bookingId, p_slots: slots }),
+    shiftLines: (bookingId) => db.rpc<ShiftLine[]>("booking_shift_lines", { p_booking: bookingId }),
     send: loggedSender(brevoSender(Deno.env.get("MAIL_API_KEY"), Deno.env.get("MAIL_FROM")), db),
     origins: allowedOrigins(Deno.env.get("SITE_ORIGINS")),
     now: () => new Date(),

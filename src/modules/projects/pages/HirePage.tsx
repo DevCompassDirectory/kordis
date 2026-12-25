@@ -1,6 +1,8 @@
 // E6 Persoon inhuren (ARCHITECTUUR 3.67): who, in which role, when and under which terms, as one action.
 // Four blocks under each other and a summary; what is known stands filled in. A concept opens with
 // ?concept=, a person from the network with ?verbinding=, a cancelled job again with ?opnieuw= (2.8). After sending back to the tab Mensen.
+// From Inhuur (J2, P.9) HireForms is a panel with the chosen shifts: the roles and the days follow from them, the
+// invitation carries them, and after sending the panel closes over Inhuur (ARCHITECTUUR 3.100).
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
@@ -28,6 +30,7 @@ import {
 } from "~/modules/projects/chain";
 import { ChainQuestions } from "~/modules/projects/components/hire/ChainQuestions";
 import { RoleBlock } from "~/modules/projects/components/hire/RoleBlock";
+import { type ChosenShift, ShiftsBlock } from "~/modules/projects/components/hire/ShiftsBlock";
 import { SendBlock } from "~/modules/projects/components/hire/SendBlock";
 import { TermsBlock } from "~/modules/projects/components/hire/TermsBlock";
 import { WhoBlock } from "~/modules/projects/components/hire/WhoBlock";
@@ -106,7 +109,13 @@ function Hire({ party }: { party: Parameters<typeof useHireState>[0] }) {
   );
 }
 
-type Errors = Partial<Record<"who" | "roles" | "dates" | "terms" | "note" | "deadline" | "supervision", string>>;
+type Errors = Partial<Record<"who" | "roles" | "dates" | "terms" | "note" | "deadline" | "supervision" | "shifts", string>>;
+
+/** From Inhuur: the chosen shifts, and what happens after sending. */
+export interface HireShifts {
+  shifts: ChosenShift[];
+  onSent: () => void;
+}
 
 /** E6 in een keten (ARCHITECTUUR 3.77): under his own job, for the company above, with the two questions. */
 export interface HireChain {
@@ -136,8 +145,10 @@ export function HireForms({
   connectionId,
   roleId,
   gapMonths,
+  shifts = null,
 }: {
   chain?: HireChain | null;
+  shifts?: HireShifts | null;
   context: HireContext;
   roles: ProjectRole[];
   types: CertificateType[];
@@ -156,13 +167,18 @@ export function HireForms({
   const project = context.project;
   const startCandidate = connectionId ? context.candidates.find((c) => c.connectionId === connectionId) : undefined;
   const [bookingId, setBookingId] = useState<string | null>(draft?.id ?? null);
+  const [chosen, setChosen] = useState<ChosenShift[]>(shifts?.shifts ?? []);
   const [form, setForm] = useState<HireForm>(
     () =>
       draft?.form ?? {
         who: startCandidate ? { kind: "connection", connectionId: startCandidate.connectionId } : null,
-        roleIds: roleId && roles.some((r) => r.id === roleId) ? [roleId] : [],
-        startsOn: null,
-        endsOn: null,
+        roleIds: shifts
+          ? [...new Set(shifts.shifts.map((s) => s.roleId))]
+          : roleId && roles.some((r) => r.id === roleId)
+            ? [roleId]
+            : [],
+        startsOn: shifts?.shifts.map((s) => s.day).sort()[0] ?? null,
+        endsOn: shifts?.shifts.map((s) => s.day).sort().at(-1) ?? null,
         agreementId: null,
         deviate: false,
         terms: emptyTerms(),
@@ -215,6 +231,7 @@ export function HireForms({
     if (agreement && form.deviate && form.note.trim() === "") e.note = text("hire.terms.deviate.error");
     if (!deadline || deadline < today() || (form.startsOn !== null && deadline >= form.startsOn)) e.deadline = text("hire.send.deadline.error");
     if (chain && !chainAnswered(chainAnswers)) e.supervision = text("hire.chain.error");
+    if (shifts && chosen.length === 0) e.shifts = text("hire.shifts.error");
     return e;
   }
 
@@ -237,7 +254,8 @@ export function HireForms({
       }
       if (outcome.bookingId !== bookingId) {
         setBookingId(outcome.bookingId);
-        setParams((p) => {
+        // In the panel over Inhuur the address of the tab stays as it is.
+        if (!shifts) setParams((p) => {
           p.set("concept", outcome.bookingId);
           p.delete("verbinding");
           return p;
@@ -283,10 +301,19 @@ export function HireForms({
       setBusy(null);
       return;
     }
-    const result = chain ? await createSubBooking(id) : await sendBookingInvite(id);
+    const result = chain
+      ? await createSubBooking(id)
+      : await sendBookingInvite(id, shifts ? chosen.map((s) => ({ shiftId: s.shiftId, roleId: s.roleId })) : []);
     setBusy(null);
     if (!result.ok) {
       setFailed(result.error.code === "unavailable" ? text("hire.send.failed") : problemOf(result.error.code, result.error.field ?? null));
+      return;
+    }
+    if (shifts) {
+      toast.confirm(text("hire.send.done.shifts", { name }));
+      await queryClient.invalidateQueries({ queryKey: ["projectPeople", project.id] });
+      await queryClient.invalidateQueries({ queryKey: ["hireContext", project.id] });
+      shifts.onSent();
       return;
     }
     toast.confirm(result.data.mailed ? text("hire.send.done", { name }) : text("hire.send.doneNoMail", { name }));
@@ -330,7 +357,7 @@ export function HireForms({
             {text("hire.chain.body", { name: name || text("hire.chain.someone"), orgName: chain.orgName })}
           </p>
         </div>
-      ) : (
+      ) : shifts ? null : (
         <h2 className="m-0 text-[17px] leading-[26px] font-semibold">{text("hire.title")}</h2>
       )}
       <WhoBlock
@@ -349,6 +376,18 @@ export function HireForms({
           orgName={chain.orgName}
           lendingStatus={chain.lendingStatus}
           error={errors.supervision}
+        />
+      )}
+      {shifts && (
+        <ShiftsBlock
+          shifts={chosen}
+          error={errors.shifts}
+          onRemove={(shiftId, roleId) => {
+            const next = chosen.filter((s) => !(s.shiftId === shiftId && s.roleId === roleId));
+            setChosen(next);
+            const days = next.map((s) => s.day).sort();
+            update({ roleIds: [...new Set(next.map((s) => s.roleId))], startsOn: days[0] ?? null, endsOn: days.at(-1) ?? null });
+          }}
         />
       )}
       {chain && chainAnswers.contract === "direct" ? null : (
@@ -406,6 +445,7 @@ export function HireForms({
         onDraft={() => void saveDraft()}
         onSend={() => void send()}
         failed={failed}
+        withShifts={shifts !== null}
       />
         </>
       )}

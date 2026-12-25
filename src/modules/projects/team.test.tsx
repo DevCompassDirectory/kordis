@@ -1,0 +1,184 @@
+// J2 Inhuur (P.9, ARCHITECTUUR 3.100), inside the shell of the app, with a pretend Supabase and pretend functions.
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { createMemoryRouter, RouterProvider } from "react-router";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import AppLayout from "~/app/AppLayout";
+import { resetSessionForTest } from "~/core/auth/session";
+import { setSupabaseForTest } from "~/core/data/supabase";
+import ProjectPage from "~/modules/projects/pages/ProjectPage";
+import ProjectTeamTab from "~/modules/projects/pages/ProjectTeamTab";
+import type { Planning } from "~/modules/projects/planning";
+import { filterCandidates, gridRows, overviewRows, slotsOfRoleOnDay, slotsOnAllDays, waitingOnTimes } from "~/modules/projects/team";
+import { fakeSupabase, membership } from "~/test/fakeSupabase";
+
+const project = {
+  id: "p1", org_id: "a", name: "Festival Noord", reference: null, starts_on: "2099-06-10", ends_on: "2099-06-11",
+  location_name: null, city: null, country_code: "NL", client_name: null, is_auto_created: false, archived_at: null,
+  leads: [], people: [], viewer: "manager",
+};
+const roleRow = (id: string, name: string) => ({
+  id, name, headcount: 2, hired: 0, starts_on: "2099-06-10", ends_on: "2099-06-11", country_code: "NL", certificates: [],
+  answered: 11, proposals: 0, questions: 0, has_invites: false,
+});
+const person = (id: string, extra: Record<string, unknown> = {}) => ({
+  id, kind: "employee", roleId: "r1", state: "employee", name: "Eva de Vries", bookingId: null, memberId: "m1",
+  startsAt: null, endsAt: null, missing: false, clash: null, ...extra,
+});
+const shift = (id: string, day: string, name: string, people: unknown[] = [], count = 2) => ({
+  id, day, name, startsAt: `${day}T06:00:00Z`, endsAt: `${day}T15:00:00Z`, updatedAt: `${day}T00:00:00Z`,
+  needs: [{ roleId: "r1", count, inquired: 0 }], people,
+});
+const plan = (shifts: unknown[], extra: Record<string, unknown> = {}) =>
+  ({ projectId: "p1", startsOn: "2099-06-10", endsOn: "2099-06-11", confirmedAt: null, open: true, changedSinceConfirm: false, shifts, ...extra }) as Planning;
+
+const candidates = {
+  staff: [
+    { memberId: "m2", profileId: "e2", name: "Bram Akkers", roles: ["Stagehand"], hasRole: true, certificates: "ok", availability: "can" },
+    { memberId: "m3", profileId: "e3", name: "Anna Zijl", roles: [], hasRole: false, certificates: "not_shared", availability: "busy" },
+  ],
+  network: [{ connectionId: "c1", profileId: "z1", name: "Sven Rigging", businessName: null, certificates: "missing", availability: "unknown", job: null }],
+};
+
+function functions(answer: (name: string, body: Record<string, unknown>) => unknown) {
+  const calls: Array<{ name: string; body: Record<string, unknown> }> = [];
+  vi.stubEnv("VITE_SUPABASE_URL", "https://proef.supabase.co");
+  vi.stubEnv("VITE_SUPABASE_PUBLISHABLE_KEY", "sb_publishable_proef");
+  vi.stubGlobal("fetch", vi.fn(async (url: string, init: RequestInit) => {
+    const name = url.split("/").pop()!;
+    const body = JSON.parse(String(init.body)) as Record<string, unknown>;
+    calls.push({ name, body });
+    return new Response(JSON.stringify(answer(name, body)));
+  }));
+  return calls;
+}
+
+function open(planning: Planning, roles = [roleRow("r1", "Stagehand")], found: unknown = candidates) {
+  const fake = fakeSupabase({
+    user: { id: "u1", email: "petra@podium.nl" },
+    tables: {
+      org_members: [membership("a", "Podium Noord", "company", "planner")],
+      organizations: [{ id: "a", free_dossiers_used: 0 }],
+      org_entitlements: [{ org_id: "a", module_key: "core", is_active: true, source: "pilot", valid_until: "2099-12-31" }],
+    },
+    rpc: { admin_step: "none", project_detail: [project], project_planning: planning, project_roles_overview: roles, team_candidates: found },
+  });
+  const router = createMemoryRouter(
+    [{ Component: AppLayout, children: [{ path: "/projecten/:id", Component: ProjectPage, children: [{ path: "team", Component: ProjectTeamTab }] }] }],
+    { initialEntries: ["/projecten/p1/team"] },
+  );
+  render(<RouterProvider router={router} />);
+  return { ...fake, router, user: userEvent.setup() };
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+  resetSessionForTest();
+  setSupabaseForTest(undefined);
+  document.body.innerHTML = "";
+  localStorage.clear();
+  sessionStorage.clear();
+});
+
+describe("J2 Inhuur, the sums", () => {
+  const p = plan([
+    shift("s1", "2099-06-10", "Opbouw", [person("a1")]),
+    shift("s2", "2099-06-10", "Show"),
+    shift("s3", "2099-06-11", "Opbouw", [person("a2", { kind: "booking", state: "awaiting_times", bookingId: "b1", memberId: null, name: "Sven" })]),
+  ]);
+
+  it("chooses the open places of a role on a day, and the same place on all days", () => {
+    expect(slotsOfRoleOnDay(p, "2099-06-10", "r1")).toEqual([{ shiftId: "s1", roleId: "r1" }, { shiftId: "s2", roleId: "r1" }]);
+    expect(slotsOnAllDays(p, "s1", "r1")).toEqual([{ shiftId: "s1", roleId: "r1" }, { shiftId: "s3", roleId: "r1" }]);
+  });
+
+  it("knows who has not answered new times, and builds the grid by name", () => {
+    expect(waitingOnTimes(p, new Date("2099-01-01")).map((w) => w.person.id)).toEqual(["a2"]);
+    expect(waitingOnTimes(p, new Date("2099-12-01"))).toEqual([]);
+    expect(gridRows(p).map((r) => r.name)).toEqual(["Eva de Vries", "Sven"]);
+  });
+
+  it("the overview counts needed against planned per day and role", () => {
+    expect(overviewRows(p)).toEqual([
+      { day: "2099-06-10", roleId: "r1", needed: 4, planned: 1, clashes: 0 },
+      { day: "2099-06-11", roleId: "r1", needed: 2, planned: 1, clashes: 0 },
+    ]);
+  });
+
+  it("filters, and keeps the order of the name: Kordis ranks nobody", () => {
+    const list = candidates.staff as Parameters<typeof filterCandidates>[0];
+    expect(filterCandidates(list, { search: "", role: false, free: false, certificates: false }).map((c) => c.name)).toEqual(["Bram Akkers", "Anna Zijl"]);
+    expect(filterCandidates(list, { search: "", role: true, free: true, certificates: true }).map((c) => c.name)).toEqual(["Bram Akkers"]);
+    expect(filterCandidates(list, { search: "anna", role: false, free: false, certificates: false }).map((c) => c.name)).toEqual(["Anna Zijl"]);
+  });
+});
+
+describe("J2 Inhuur, the tab", () => {
+  it("without roles or without days says what comes first", async () => {
+    open(plan([]), []);
+    expect(await screen.findByText("Eerst de rollen: welke mensen heb je nodig?")).toBeTruthy();
+  });
+
+  it("counts in words, shows who stands and the open places, never a price", async () => {
+    open(plan([shift("s1", "2099-06-10", "Opbouw", [person("a1", { clash: { kind: "busy" } })])]));
+    expect((await screen.findAllByText("1 van de 2 plekken bezet, 0 gevraagd, 1 open")).length).toBeGreaterThan(0);
+    expect(screen.getByText("Eva de Vries")).toBeTruthy();
+    expect(screen.getAllByText("Medewerker").length).toBeGreaterThan(0);
+    // A clash of someone outside the company never says why.
+    expect(screen.getAllByText("Bezet op deze tijd").length).toBeGreaterThan(0);
+    expect(screen.getByRole("checkbox", { name: "Open plek, Stagehand" })).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/€/);
+  });
+
+  it("plans an own person on the chosen places through plan-member", async () => {
+    const calls = functions(() => ({ ok: true, data: { planned: 1, mailed: 1 } }));
+    const { user } = open(plan([shift("s1", "2099-06-10", "Opbouw")]));
+    await user.click(await screen.findByRole("checkbox", { name: "Open plek, Stagehand" }));
+    expect(document.querySelector("[data-selection='1']")?.textContent).toContain("1 plek gekozen");
+    await user.click(screen.getAllByRole("button", { name: "Iemand inplannen" }).at(-1)!);
+    const panel = await screen.findByRole("dialog", { name: "Wie zet je op deze plekken" });
+    // By name, with the roles and whether he can; never a rate.
+    const rows = within(panel).getAllByText(/Bram Akkers|Anna Zijl/).map((e) => e.textContent);
+    expect(rows).toEqual(["Bram Akkers", "Anna Zijl"]);
+    expect(panel.textContent).not.toMatch(/uurtarief|€/);
+    await user.click(within(panel).getAllByRole("button", { name: "Inplannen" })[0]!);
+    expect(calls.find((c) => c.name === "plan-member")?.body).toEqual({ memberId: "m2", slots: [{ shiftId: "s1", roleId: "r1" }] });
+    expect(await screen.findByText("Bram Akkers staat op 1 shift.")).toBeTruthy();
+  });
+
+  it("someone from the network with a job on the project gets the shifts at his job", async () => {
+    const calls = functions(() => ({ ok: true, data: { added: 1, mailed: 1 } }));
+    const withJob = { ...candidates, network: [{ ...candidates.network[0], job: { id: "b7", state: "accepted" } }] };
+    const { user } = open(plan([shift("s1", "2099-06-10", "Opbouw")]), [roleRow("r1", "Stagehand")], withJob);
+    await user.click(await screen.findByRole("checkbox", { name: "Open plek, Stagehand" }));
+    await user.click(screen.getAllByRole("button", { name: "Iemand inplannen" }).at(-1)!);
+    const panel = await screen.findByRole("dialog", { name: "Wie zet je op deze plekken" });
+    await user.click(within(panel).getByRole("tab", { name: "Netwerk" }));
+    expect(await within(panel).findByText(/heeft al een klus op dit project/)).toBeTruthy();
+    await user.click(within(panel).getByRole("button", { name: "Uitnodigen" }));
+    expect(calls.find((c) => c.name === "add-booking-shifts")?.body).toEqual({ bookingId: "b7", slots: [{ shiftId: "s1", roleId: "r1" }] });
+  });
+
+  it("Herinner for new times without an answer; bevestigen through confirm-planning", async () => {
+    const calls = functions((name) => ({ ok: true, data: name === "remind-booking" ? { bookingId: "b1", kind: "times", mailed: true } : { mailed: 1 } }));
+    const { user } = open(
+      plan([shift("s1", "2099-06-10", "Opbouw", [person("a2", { kind: "booking", state: "awaiting_times", bookingId: "b1", memberId: null, name: "Sven" })], 1)]),
+    );
+    const waiting = await screen.findByRole("region", { name: "Wat op je wacht" });
+    expect(within(waiting).getByText("Sven heeft nog niet geantwoord op de nieuwe tijden van Opbouw")).toBeTruthy();
+    await user.click(within(waiting).getByRole("button", { name: "Herinner" }));
+    expect(calls.find((c) => c.name === "remind-booking")?.body).toEqual({ bookingId: "b1" });
+    await user.click(screen.getByRole("button", { name: "Planning bevestigen" }));
+    await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Bevestigen" }));
+    expect(calls.find((c) => c.name === "confirm-planning")?.body).toEqual({ projectId: "p1" });
+  });
+
+  it("the grid per person: the people as rows, a sign when someone stands twice on a day", async () => {
+    const { user } = open(
+      plan([shift("s1", "2099-06-10", "Opbouw", [person("a1")]), shift("s2", "2099-06-10", "Show", [person("a3")])]),
+    );
+    await user.click(await screen.findByRole("tab", { name: "Per persoon" }));
+    expect(screen.getAllByText("Staat op deze dag twee keer").length).toBeGreaterThan(0);
+  });
+});

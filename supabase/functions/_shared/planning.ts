@@ -38,6 +38,11 @@ export function planningError(code: string): FunctionError {
       return { code: "invalid_input" };
     case "outside_period":
     case "last_shift":
+    case "crew_slot":
+    case "not_member":
+    case "open_proposal":
+    case "role_not_in_job":
+    case "wrong_state":
     case "conflict":
       return { code: "conflict", reason: code };
     default:

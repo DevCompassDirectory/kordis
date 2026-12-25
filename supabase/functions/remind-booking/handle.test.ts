@@ -66,4 +66,13 @@ describe("remind-booking", () => {
     expect(res.error.code).toBe("not_found");
     expect(calls).toHaveLength(0);
   });
+
+  it("nieuwe tijden zonder antwoord: was en wordt per shift, naar zijn klus", async () => {
+    const shifts = [{ name: "Opbouw", day: "2027-03-03", start: "09:00", end: "17:00", nextDay: false, wasStart: "08:00", wasEnd: "17:00", wasNextDay: false }];
+    const { deps, mails } = setup({ result: { kind: "times", shifts } });
+    await handle(post({ bookingId: BOOKING }), deps);
+    expect(mails[0]!.kind).toBe("shift.changedReminder");
+    expect(mails[0]!.text).toContain("Opbouw, 08:00 tot 17:00");
+    expect(mails[0]!.text).toContain(`${ORIGIN}/klussen/${BOOKING}`);
+  });
 });

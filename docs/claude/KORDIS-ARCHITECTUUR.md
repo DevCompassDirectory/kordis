@@ -1773,6 +1773,27 @@ Bij P.8 (J6). Wat er nog niet in de documenten stond, met de eenvoudigste keuze 
 | Het interne uurtarief | alleen de eigenaar (`staff.rate`, E00 1): in de lijst, in het paneel en in de database (`staff_rate_now` geeft de planner niets). Een bedrag per uur vanaf een dag; dezelfde dag nog eens wijzigt dat bedrag. Kordis stelt niets voor en rekent er niet mee |
 | Rollen | eigenaar en planner kiezen uit Onze rollen (H8) en slaan rechtstreeks op in `member_work_roles`. Een nieuwe rol maak je in Onze rollen, niet hier |
 | Uitnodigen | Medewerker uitnodigen (alleen de eigenaar, zoals H3) opent het venster van H3 met de rol medewerker gekozen (`?uitnodigen=medewerker`). Bij die rol kiest hij ook de rollen op het werk; ze gaan als `workRoles` mee naar `invite-member` en gelden na het accepteren. Bij een andere rol weigert de functie ze |
-| Wat later komt | Bericht sturen met Berichten (P.14). Naar Inhuur met P.9; tot dan leidt een shift in het paneel naar zijn project |
+| Wat later komt | Bericht sturen met Berichten (P.14). Een shift in het paneel leidt sinds P.9 naar Inhuur van zijn project |
 | `CertificateFlag` | krijgt het woord als `children` van de pagina, omdat een bouwsteen geen eigen tekst heeft (COMPONENTS 4) |
 | Privacyverklaring | pilot 0.9: wie wat ziet van een medewerker, en de rijen Projecten (de projectleider op locatie, 3.98) en Eigen personeel. `register-account` en `enable-hiring` lezen de versie en gaan opnieuw naar het project |
+
+### 3.100 Inhuur (25-12)
+
+Bij P.9 (J2, J3 en E6 met shifts). Wat er nog niet in de documenten stond, met de eenvoudigste keuze die erbij past.
+
+| Onderwerp | Keuze |
+|---|---|
+| Waar | de tab Inhuur op `/projecten/:id/team`, na Project en voor Mensen. De stappenbalk linkt naar Inhuur; de primaire actie van het project is Iemand inplannen zolang er een plek open is |
+| Kiezen | per open plek een vinkje, en per rol op een dag Alle open plekken van die rol, en Dezelfde plek op alle dagen (de shifts met dezelfde naam). Een plek is een persoon op een shift in een rol; een persoon vult per shift een plek |
+| Wie | een venster met vier tabs. De gegevens komen uit `team_candidates` (0076), voor iedereen die het project plant, ook de projectleider (J2 7). `staff_overview` bleef voor eigenaar en planner. Geen uurtarief. Op naam; de filters Heeft de rol, Kan op deze shifts en Certificaten in orde. Iemand uit het netwerk ziet de planner alleen als kan, bezet of onbekend; een projectleider ziet bij het netwerk onbekend, zoals `network_availability` |
+| Uitvraag en Crew aanvragen | in P.9 een tab met de uitleg. Uitvraag maken opent Nieuwe uitvraag (E14) zonder ingevulde plekken; dat komt met P.11. Tot dan staat er `team.who.inquiry.untilLinked`, daarna `team.who.inquiry.note`. Crew aanvragen werkt met P.13 |
+| Persoon inhuren | E6 opent als breed venster boven Inhuur (`Modal` met `wide`), met dezelfde blokken als de pagina en een blok Shifts. De rollen en de dagen volgen uit de gekozen shifts. `send-booking-invite` neemt de plekken mee (`slots`): eerst `set_booking_shifts` op het concept, dan versturen met `mail.job.inviteShifts`. Na het versturen sluit het venster |
+| Een klus die er al is | heeft iemand uit het netwerk een geaccepteerde klus op het project, dan zet `add-booking-shifts` de gekozen shifts bij zijn klus (`set_booking_shifts`), met `mail.shift.added`. Een klus die nog op antwoord wacht kan geen shifts erbij; de knop staat dan uit |
+| Een plek leegmaken | via `clear-assignment`, met een bevestiging. De laatste shift van een klus is de klus annuleren: het venster zegt dat en wijst naar Mensen (E4.1), waar Annuleren staat |
+| Te veel mensen | bij een rol met te veel mensen de knop Te veel mensen op {shift}: per persoon Blijft of Gaat eraf, en Opslaan maakt de plekken leeg |
+| Wat op je wacht | in P.9 alleen de nieuwe tijden waar een zzp'er nog niet op antwoordde, met Herinner. `remind_booking` heeft daarvoor de soort `times`, met `mail.shift.changedReminder`, en houdt de grens van een keer per dag. Tegenvoorstellen, afmeldingen en een shift die begon zonder antwoord komen met P.10, antwoorden op een uitvraag met P.11, namen van een leverancier met P.13 |
+| De mails | `planning_mail_rows` (0076) geeft voor de soorten over een project of een klus een lijst shifts en een naam: Je bent ingepland, Meer shifts, De planning is bevestigd en De komende shifts zijn open. Geen prijs, geen uitkomst, geen reden |
+| Open shifts van een medewerker | `staff_slots_opened` schrijft een trigger, dus geen edge function mailt hem. `send-reminders` mailt hem elke ochtend (`pending_planning_mails`, de meldingen van de laatste twee dagen die nog niet gemaild zijn). De knop gaat naar Inhuur van het project tot het Planbord er is (P.15); TEKSTEN-MAILS 8b zegt dat |
+| Beschikbaar voor het eigen project | een geaccepteerde klus maakt iemand bezet op al zijn dagen, maar niet voor de shifts van dat project zelf: daar zijn de shifts de klus. `network_availability` heeft daarvoor een vorm met vier argumenten die de klussen van een project weglaat; `shift_availability` gebruikt die (migratie 0077). Andere klussen, blokkades, vaste regels en agenda's tellen gewoon |
+| Codes | `plan_member` en de andere geven `not_member`, `open_proposal`, `role_not_in_job`, `wrong_state` en `crew_slot`; de browser krijgt ze als `conflict` met die reden |
+

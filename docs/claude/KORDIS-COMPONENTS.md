@@ -879,6 +879,7 @@ interface DayGridProps<Row> {
 - **`WaitingList` staat er alleen als er iets wacht,** met een knop per regel. Hij staat op J2, J5, J11, J12 en F4.
 - **`WeekNav`** heeft Vorige, Volgende en Deze week, en een datum kiezen. Hij staat op J5, J15 en G1.
 - **`DayGrid` rangschikt niet.** De rijen staan op naam of op project, nooit op wie het meest of het minst staat. Hij staat op J2 (per persoon), J5 en J15.
+- **Gebouwd in P.9.** `WaitingList` krijgt ook de kop (`title`), omdat een bouwsteen geen eigen tekst heeft. `DayGrid` krijgt `rowKey`, en `corner` en `label` voor de kop van de eerste kolom en de naam van de tabel. `ShiftAvailability` heeft per shift een `label`. `Modal` heeft `wide` voor een venster met een eigen formulier, zoals Persoon inhuren boven Inhuur (ARCHITECTUUR 3.100).
 
 ### 4.20 Rollen en certificaten bij een persoon (Planning, P.5)
 

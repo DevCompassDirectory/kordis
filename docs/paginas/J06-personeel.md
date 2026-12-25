@@ -83,7 +83,7 @@ Een projectleider ziet de medewerkers alleen in Team van zijn eigen projecten, o
 - **De rollen zijn die van het bedrijf** (H8). Er is geen gedeelde lijst.
 - **Crewleden** van een crew-leverancier staan in Mijn crew (J13), niet hier.
 
-**Gebouwd in P.8 (24-12).** De tab staat op `/netwerk/personeel`, naast Netwerk. Het paneel van een medewerker opent op dezelfde pagina (`?medewerker=`). Bericht sturen komt met Berichten (P.14); tot Inhuur er is (P.9) leidt een shift naar zijn project. Medewerker uitnodigen opent het venster van H3 met de rol medewerker gekozen (ARCHITECTUUR 3.99).
+**Gebouwd in P.8 (24-12).** De tab staat op `/netwerk/personeel`, naast Netwerk. Het paneel van een medewerker opent op dezelfde pagina (`?medewerker=`). Bericht sturen komt met Berichten (P.14); een shift leidt naar Inhuur van zijn project (sinds P.9). Medewerker uitnodigen opent het venster van H3 met de rol medewerker gekozen (ARCHITECTUUR 3.99).
 
 ## 9. Open punten
 

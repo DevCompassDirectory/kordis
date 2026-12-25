@@ -4751,6 +4751,19 @@ create table member_rates (
 
 De rollen die een eigenaar bij het uitnodigen meegeeft (`invite-member`, `workRoles`), staan in de uitnodiging en gelden na het accepteren. Alleen bij de rol medewerker.
 
+**Inhuur (migratie 0076, P.9).** Wat de tab Inhuur (J2) en zijn mails nodig hebben. Geen nieuwe tabel.
+
+| Functie | Wie | Wat |
+|---|---|---|
+| `team_candidates(p_project, p_shifts, p_roles)` | wie het project plant, ook de projectleider | het paneel Wie: de medewerkers met hun rollen, of ze een gekozen rol hebben, de certificaten (`ok`, `missing`, of `not_shared` als het bedrijf het paspoort niet mag lezen) en of ze op alle gekozen shifts kunnen (`can`, `busy`, `unknown`); het netwerk met de certificaten, of ze kunnen en een klus op dit project. Op naam, nooit een uurtarief. Een projectleider ziet uit het netwerk alleen wie al voor zijn projecten werkte |
+| `booking_shift_lines(p_booking)` | service role | de shifts van een klus, voor de regels onder de uitnodiging |
+| `pending_planning_mails()` | service role | de meldingen `staff_slots_opened` van de laatste twee dagen die nog niet gemaild zijn, voor `send-reminders` |
+| `planning_mail_rows(p_ids)` | service role | zoals 0073, en voor `shift_planned`, `shift_added`, `planning_confirmed` en `staff_slots_opened` een lijst shifts (`shifts`) en een naam (`person_name`) |
+
+`network_availability(target, from, to, except_project)` (0077) laat de geaccepteerde klussen van een project weg; alleen voor de functies die hem lezen. `shift_availability` geeft het project van de shift mee, zodat een klus op dat project hem daar niet bezet maakt. De vorm met drie argumenten blijft zoals hij was.
+
+`remind_booking` heeft de soort `times`: een geaccepteerde klus met een shift op nieuwe tijden die nog niet begon en waar hij niet op antwoordde. Hij geeft de shifts met de oude en de nieuwe tijden. De grens van een keer per dag blijft.
+
 ### 15.4a Lezen
 
 | Functie | Wie | Wat |

@@ -11,9 +11,10 @@ import type {
   StandingAgreementState,
 } from "~/core/status/enums";
 import { statusLabelKey } from "~/core/status/labels";
+import type { SlotState } from "~/core/status/slot";
 import { cx } from "~/core/ui";
 
-/** Eight kinds, one chip. The type keeps the state of a job off a document (COMPONENTS 3.3). */
+/** Nine kinds, one chip. The type keeps the state of a job off a document (COMPONENTS 3.3, 3.7). */
 export type ProcessState =
   | { kind: "dossier"; state: DossierState }
   | { kind: "booking"; state: BookingState }
@@ -22,7 +23,9 @@ export type ProcessState =
   | { kind: "connection"; state: ConnectionState }
   | { kind: "standing_agreement"; state: StandingAgreementState }
   | { kind: "inquiry"; state: InquiryState }
-  | { kind: "inquiry_answer"; state: InquiryAnswerState };
+  | { kind: "inquiry_answer"; state: InquiryAnswerState }
+  /** A place on a shift, for the company (J2, J5, E4). */
+  | { kind: "slot"; state: SlotState };
 
 export interface StatusChipProps {
   status: ProcessState;
@@ -42,6 +45,7 @@ const register = {
 } as const;
 
 export function statusChipKey(status: ProcessState): TextKey {
+  if (status.kind === "slot") return `status.slot.${status.state}` as TextKey;
   return (register[status.kind] as Readonly<Record<string, TextKey>>)[status.state]!;
 }
 

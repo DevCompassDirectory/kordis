@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { paths as routes } from "../../../../src/core/routing/paths.ts";
-import { type PlanningMailRow, planningMail, planningPaths, shiftRow } from "./planningMails.ts";
+import { type PlanningMailRow, planningMail, planningPaths, shiftChangedReminderMail, shiftRow } from "./planningMails.ts";
 import { mailGroup } from "./send.ts";
 
 const base: PlanningMailRow = {
@@ -67,8 +67,48 @@ describe("the mails of Planning", () => {
   });
 
   it("puts the mails in the group Planning of the preferences", () => {
-    for (const kind of ["shift.changed", "shift.changedStaff", "shift.removed", "shift.removedStaff"]) {
+    for (const kind of ["shift.changed", "shift.changedStaff", "shift.removed", "shift.removedStaff", "shift.planned", "shift.added", "shift.confirmed", "staff.slotsOpened"]) {
       expect(mailGroup(kind)).toBe("planning");
     }
+  });
+
+  const many = { ...base, shift_name: "", shift_day: "", start_time: "", end_time: "", next_day: false };
+  const lines = [
+    { name: "Opbouw", day: "2027-03-03", start: "08:00", end: "17:00", nextDay: false },
+    { name: "Afbouw", day: "2027-03-05", start: "22:00", end: "04:00", nextDay: true },
+  ];
+
+  it("Je bent ingepland: every shift with its day, to the agenda", () => {
+    const mail = planningMail("https://kordis.nl", { ...many, kind: "shift_planned", shifts: lines });
+    expect(mail?.kind).toBe("shift.planned");
+    expect(mail?.text).toContain("Opbouw, 08:00 tot 17:00");
+    expect(mail?.text).toContain("Afbouw, 22:00 tot 04:00 de volgende dag");
+    expect(mail?.text).toContain("https://kordis.nl/agenda");
+  });
+
+  it("Meer shifts: to his job; bevestigd: to the agenda", () => {
+    const added = planningMail("https://kordis.nl", { ...many, kind: "shift_added", audience: "worker", booking_id: "b1", shifts: lines });
+    expect(added?.kind).toBe("shift.added");
+    expect(added?.text).toContain("https://kordis.nl/klussen/b1");
+    expect(planningMail("https://kordis.nl", { ...many, kind: "planning_confirmed" })?.kind).toBe("shift.confirmed");
+  });
+
+  it("open shifts of an employee: his name and the way to Inhuur of the project", () => {
+    const mail = planningMail("https://kordis.nl", { ...many, kind: "staff_slots_opened", person_name: "Eva de Vries" });
+    expect(mail?.subject).toContain("Eva de Vries");
+    expect(mail?.text).toContain(`https://kordis.nl/projecten/${base.project_id}/team`);
+    expect(routes.projectTeam.path).toBe(`${planningPaths.projects}:id${planningPaths.team}`);
+    expect(planningMail("https://kordis.nl", { ...many, kind: "staff_slots_opened", person_name: null })).toBeNull();
+  });
+
+  it("Herinner on new times: was and becomes per shift, never a price", () => {
+    const mail = shiftChangedReminderMail("https://kordis.nl", "z@test.nl", "b1", "A Licht", "Zomerfestival", [
+      { ...lines[0]!, start: "09:00", wasStart: "08:00", wasEnd: "17:00", wasNextDay: false },
+    ]);
+    expect(mail?.kind).toBe("shift.changedReminder");
+    expect(mail?.text).toContain("Opbouw, 08:00 tot 17:00");
+    expect(mail?.text).toContain("Opbouw, 09:00 tot 17:00");
+    expect(mail?.text).not.toMatch(/€|euro|tarief/i);
+    expect(shiftChangedReminderMail("https://kordis.nl", "z@test.nl", "b1", "A", "B", [])).toBeNull();
   });
 });

@@ -429,6 +429,36 @@
       "subject": "Een shift op {projectName} is vervallen",
       "body": "{orgName} heeft {shift} weggehaald. Je andere shifts blijven staan.",
       "button": "Naar je agenda"
+    },
+    "job.inviteShifts": {
+      "subject": "{orgName} nodigt je uit voor {projectName}",
+      "body": "{name} van {orgName} nodigt je uit voor een klus met shifts, van {from} tot en met {to}. Bekijk de shifts en de afspraken, en zeg per shift of je komt. Reageren kan tot {deadline}.",
+      "button": "Klus bekijken"
+    },
+    "shift.added": {
+      "subject": "{orgName} vraagt je voor meer shifts op {projectName}",
+      "body": "{orgName} vraagt je ook voor de shifts hieronder, bij je klus. Zeg per shift of je komt. Je afspraken blijven zoals ze zijn.",
+      "button": "Shifts bekijken"
+    },
+    "shift.confirmed": {
+      "subject": "De planning van {projectName} is bevestigd",
+      "body": "{orgName} heeft de planning bevestigd. In je agenda staan je shifts nu als Bevestigd.",
+      "button": "Naar je agenda"
+    },
+    "shift.changedReminder": {
+      "subject": "Herinnering: {orgName} wacht op je antwoord over nieuwe tijden",
+      "body": "Je hebt nog niet geantwoord op de nieuwe tijden van {shift} bij {projectName}. Antwoorden kan tot de shift begint.",
+      "button": "Nieuwe tijden bekijken"
+    },
+    "shift.planned": {
+      "subject": "Je bent ingepland op {projectName}",
+      "body": "{orgName} heeft je ingepland op {projectName}. Je shifts staan hieronder en in je agenda.",
+      "button": "Naar je agenda"
+    },
+    "staff.slotsOpened": {
+      "subject": "De komende shifts van {name} zijn open",
+      "body": "De toegang van {name} tot {orgName} is ingetrokken. De plekken waar hij op stond, zijn weer open. In Inhuur van {projectName} zie je welke het zijn.",
+      "button": "Naar Inhuur"
     }
   },
   "shared": {

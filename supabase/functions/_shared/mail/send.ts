@@ -120,6 +120,10 @@ const groups: Record<string, MailGroup> = {
   "shift.changedStaff": "planning",
   "shift.removed": "planning",
   "shift.removedStaff": "planning",
+  "shift.planned": "planning",
+  "shift.added": "planning",
+  "shift.confirmed": "planning",
+  "staff.slotsOpened": "planning",
   "member.declined": "account",
   "link.requested": "account",
 };

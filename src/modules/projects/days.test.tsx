@@ -87,18 +87,18 @@ describe("J1 Dagen", () => {
     expect((await screen.findAllByText("Nog geen shifts")).length).toBeGreaterThan(0);
     expect(screen.getAllByText("Geen werk op deze dag")).toHaveLength(3);
     expect(screen.getByText(/Zet de shifts van een dag erin/)).toBeTruthy();
-    // The step bar has two steps: Project and Inhuur. Inhuur comes with P.9, so it is no link yet.
+    // The step bar has two steps, both links: Project and Inhuur (P.9).
     const steps = document.querySelector("[data-project-steps]") as HTMLElement;
     expect(within(steps).getByRole("link", { name: /Project/ })).toBeTruthy();
-    expect(within(steps).getByText(/Inhuur/)).toBeTruthy();
-    expect(within(steps).getAllByRole("link")).toHaveLength(1);
+    expect(within(steps).getByRole("link", { name: /Inhuur/ })).toBeTruthy();
+    expect(within(steps).getAllByRole("link")).toHaveLength(2);
   });
 
-  it("the tabs follow the work: Project with the roles and the days, then Mensen; no tab Dagen", async () => {
+  it("the tabs follow the work: Project with the roles and the days, then Inhuur and Mensen; no tab Dagen", async () => {
     open(plan([]));
     const tabs = await screen.findByRole("navigation", { name: "Festival Noord" });
     const names = within(tabs).getAllByRole("link").map((l) => l.textContent);
-    expect(names.slice(0, 2)).toEqual(["Project", "Mensen"]);
+    expect(names.slice(0, 3)).toEqual(["Project", "Inhuur", "Mensen"]);
     expect(names).not.toContain("Dagen");
     expect(names).not.toContain("Rollen");
   });

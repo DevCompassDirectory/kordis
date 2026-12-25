@@ -5,6 +5,8 @@
 import { z } from "zod";
 import { corsHeaders, type ErrorCode, fail, ok, readObject, siteOrigin } from "./http.ts";
 import { jobInviteMail } from "./mail/jobMails.ts";
+import { type ShiftLine, shiftRows } from "./mail/planningMails.ts";
+import { type PlanningResult, planningError } from "./planning.ts";
 import type { SendMail } from "./mail/send.ts";
 import { type RateLimitHit, limit } from "./rateLimit.ts";
 import type { GetUser } from "./session.ts";
@@ -33,9 +35,19 @@ export interface Deps {
   origins: string[];
   now: () => Date;
   newToken?: () => string;
+  /** From Inhuur (J2): the shifts go on the concept before it is sent (set_booking_shifts, 0068). */
+  setShifts?: (actor: string, bookingId: string, slots: Slot[]) => Promise<PlanningResult>;
+  /** The shifts of the job, for the lines under the mail (booking_shift_lines, 0076). */
+  shiftLines?: (bookingId: string) => Promise<ShiftLine[]>;
 }
 
-export const schema = z.object({ bookingId: z.string().uuid() });
+export interface Slot {
+  shiftId: string;
+  roleId: string;
+}
+
+const slot = z.object({ shiftId: z.string().uuid(), roleId: z.string().uuid() });
+export const schema = z.object({ bookingId: z.string().uuid(), slots: z.array(slot).min(1).max(500).optional() });
 
 const known: ErrorCode[] = ["not_found", "invalid_input", "cannot_hire"];
 
@@ -62,9 +74,18 @@ export async function handleInvite(request: Request, deps: Deps, action: string)
   }
 
   const parsed = schema.safeParse((await readObject(request)) ?? {});
-  if (!parsed.success) return fail({ code: "invalid_input", field: "bookingId" }, headers);
+  if (!parsed.success) {
+    const field = parsed.error.issues[0]?.path[0];
+    return fail({ code: "invalid_input", field: typeof field === "string" ? field : "bookingId" }, headers);
+  }
 
   try {
+    const slots = parsed.data.slots ?? [];
+    if (slots.length > 0) {
+      if (!deps.setShifts) return fail({ code: "invalid_input", field: "slots" }, headers);
+      const set = await deps.setShifts(user.id, parsed.data.bookingId, slots);
+      if (set.code !== "ok") return fail(planningError(set.code), headers);
+    }
     const token = (deps.newToken ?? newToken)();
     const sent = await deps.sendInvite(user.id, parsed.data.bookingId, await tokenHash(token));
     if (sent.code !== "ok") {
@@ -80,7 +101,7 @@ export async function handleInvite(request: Request, deps: Deps, action: string)
         from: sent.starts_on ?? "",
         to: sent.ends_on ?? "",
         deadline: sent.response_deadline ?? "",
-      });
+      }, shiftRows(slots.length > 0 && deps.shiftLines ? await deps.shiftLines(parsed.data.bookingId).catch(() => []) : []));
       mailed = await deps.send(mail).then((r) => r.sent, () => false);
     }
     return ok({ bookingId: parsed.data.bookingId, mailed }, headers);

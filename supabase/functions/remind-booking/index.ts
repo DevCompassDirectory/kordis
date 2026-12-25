@@ -10,7 +10,7 @@ const url = Deno.env.get("SUPABASE_URL") ?? "";
 const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const db = createDb(url, serviceKey);
 const first = <T>(value: T | T[] | null): T | null => (Array.isArray(value) ? (value[0] ?? null) : value);
-const none: Reminded = { code: "unavailable", kind: null, email: null, booking_id: null, org_name: null, project_name: null, response_deadline: null };
+const none: Reminded = { code: "unavailable", kind: null, email: null, booking_id: null, org_name: null, project_name: null, response_deadline: null, shifts: null };
 
 Deno.serve((request) =>
   handle(request, {

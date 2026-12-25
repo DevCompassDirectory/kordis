@@ -8,7 +8,7 @@ const devOnly =
   process.env.NODE_ENV === "production" ? [] : [route("_dev/ui", "dev/UiCatalogPage.tsx"), route("_dev/site", "dev/SiteCatalogPage.tsx")];
 
 // A tab of the project is a route under it, so its path is the part after the project (E4 8).
-const tabPath = (key: "projectPeople" | "projectDocuments" | "projectHistory" | "projectAbroad" | "projectChain" | "projectRoles" | "projectDays" | "projectRoleNew" | "projectRole" | "projectHire") => routePath(key).slice(routePath("project").length + 1);
+const tabPath = (key: "projectPeople" | "projectDocuments" | "projectHistory" | "projectAbroad" | "projectChain" | "projectRoles" | "projectDays" | "projectTeam" | "projectRoleNew" | "projectRole" | "projectHire") => routePath(key).slice(routePath("project").length + 1);
 
 export default [
   index("site/pages/HomePage.tsx"),
@@ -67,6 +67,7 @@ export default [
       route(tabPath("projectPeople"), "modules/projects/pages/ProjectPeopleTab.tsx"),
       route(tabPath("projectRoles"), "modules/projects/pages/ProjectPlanTab.tsx"),
       route(tabPath("projectDays"), "modules/projects/pages/ProjectDaysRedirect.tsx"),
+      route(tabPath("projectTeam"), "modules/projects/pages/ProjectTeamTab.tsx"),
       route(tabPath("projectDocuments"), "modules/projects/pages/ProjectDocumentsTab.tsx"),
       route(tabPath("projectAbroad"), "modules/projects/pages/ProjectAbroadTab.tsx"),
       route(tabPath("projectChain"), "modules/projects/pages/ProjectChainTab.tsx"),

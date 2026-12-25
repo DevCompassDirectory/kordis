@@ -1,7 +1,12 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import { renderUi } from "~/test/render";
+import { StatusChip } from "~/core/patterns";
 import { CertificateFlag } from "./CertificateFlag";
+import { ClashMark, type ClashMarkProps } from "./ClashMark";
+import { DayGrid } from "./DayGrid";
+import { ShiftAvailability } from "./ShiftAvailability";
+import { WaitingList } from "./WaitingList";
 import { RoleLabels } from "./RoleLabels";
 import { RolePicker } from "./RolePicker";
 import { ShiftLine, type ShiftLineProps, shiftDayOf } from "./ShiftLine";
@@ -78,5 +83,33 @@ describe("CertificateFlag", () => {
     renderUi(<CertificateFlag state="not_shared">Deelt zijn paspoort niet</CertificateFlag>);
     expect(screen.getByText("Deelt zijn paspoort niet")).toBeTruthy();
     expect(document.querySelector("[data-certificate-flag=not_shared] svg")?.getAttribute("aria-hidden")).toBe("true");
+  });
+});
+
+describe("the patterns of Inhuur", () => {
+  it("a clash for the planner says only busy, or the own project; the type has no reason", () => {
+    renderUi(<ClashMark audience="planner" />);
+    expect(screen.getByText("Bezet op deze tijd")).toBeTruthy();
+    renderUi(<ClashMark audience="planner" ownProject={{ id: "p2", name: "Zomerfestival" }} />);
+    expect(screen.getByText("Staat op deze tijd al op Zomerfestival")).toBeTruthy();
+    expectTypeOf<Extract<ClashMarkProps, { audience: "planner" }>>().not.toHaveProperty("what");
+  });
+
+  it("availability per shift in words, a place in its word, and nothing waits when nothing waits", () => {
+    renderUi(<ShiftAvailability shifts={[{ shiftId: "s1", state: "can" }, { shiftId: "s2", state: "unknown" }]} />);
+    expect(screen.getByText("Kan")).toBeTruthy();
+    expect(screen.getByText("Onbekend")).toBeTruthy();
+    renderUi(<StatusChip status={{ kind: "slot", state: "awaiting_times" }} />);
+    expect(screen.getByText("Wacht op akkoord over tijden")).toBeTruthy();
+    const { container } = renderUi(<WaitingList title="Wat op je wacht" items={[]} />);
+    expect(container.querySelector("[data-waiting-list]")).toBeNull();
+  });
+
+  it("the grid keeps the rows in the order it gets", () => {
+    renderUi(
+      <DayGrid label="Per persoon" corner="Wie" days={["2027-03-03"]} rows={["Zoe", "Anna"]} rowKey={(r) => r} rowLabel={(r) => r} cell={() => "x"} />,
+    );
+    const names = [...document.querySelectorAll("tbody th")].map((th) => th.textContent);
+    expect(names).toEqual(["Zoe", "Anna"]);
   });
 });

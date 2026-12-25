@@ -5,6 +5,11 @@ import { type PlanningDeps, type PlanningResult, planningError } from "./plannin
 import { makeHandle as makeCopy } from "../copy-shifts/handle.ts";
 import { makeHandle as makeRemove } from "../remove-shift/handle.ts";
 import { makeHandle as makeSave } from "../save-shift/handle.ts";
+import { makeHandle as makeAdd } from "../add-booking-shifts/handle.ts";
+import { makeHandle as makeClear } from "../clear-assignment/handle.ts";
+import { makeHandle as makeConfirm } from "../confirm-planning/handle.ts";
+import { makeHandle as makePlan } from "../plan-member/handle.ts";
+import { makeHandle as makeRole } from "../set-assignment-role/handle.ts";
 
 const ORIGIN = "https://kordis-iota.vercel.app";
 const PROJECT = "11111111-1111-4111-8111-111111111111";
@@ -105,5 +110,43 @@ describe("copy-shifts and remove-shift", () => {
   it("maps every code of the database", () => {
     expect(planningError("invalid")).toEqual({ code: "invalid_input" });
     expect(planningError("something_new")).toEqual({ code: "unavailable" });
+  });
+});
+
+describe("the functions of Inhuur", () => {
+  const MEMBER = "55555555-5555-4555-8555-555555555555";
+  const ASSIGNMENT = "66666666-6666-4666-8666-666666666666";
+  const slots = [{ shiftId: SHIFT, roleId: ROLE }];
+
+  it("plans a medewerker with the actor of the session and mails him", async () => {
+    const calls: unknown[] = [];
+    const handle = makePlan(async (actor, input) => {
+      calls.push({ actor, input });
+      return { code: "ok", planned: 1, notificationIds: [row.notification_id] };
+    });
+    const { deps, mails } = setup();
+    expect((await (await handle(post({ memberId: MEMBER, slots }), deps)).json()).data).toEqual({ planned: 1, mailed: 1 });
+    expect(calls[0]).toEqual({ actor: "planner-1", input: { memberId: MEMBER, slots } });
+    expect(mails).toHaveLength(1);
+    expect((await handle(post({ memberId: MEMBER, slots: [] }), deps)).status).toBe(400);
+  });
+
+  it("says when clearing is the last shift of a job, or a crew slot", async () => {
+    const { deps } = setup();
+    for (const reason of ["last_shift", "crew_slot"]) {
+      const res = await makeClear(async () => ({ code: reason }))(post({ assignmentId: ASSIGNMENT }), deps);
+      expect((await res.json()).error).toEqual({ code: "conflict", reason });
+    }
+    const ok = await makeClear(async () => ({ code: "ok", notificationIds: [] }))(post({ assignmentId: ASSIGNMENT }), deps);
+    expect((await ok.json()).data).toEqual({ mailed: 0 });
+  });
+
+  it("confirms, sets a role and adds shifts to a job", async () => {
+    const { deps } = setup();
+    expect((await makeConfirm(async () => ({ code: "ok", notificationIds: [] }))(post({ projectId: PROJECT }), deps)).status).toBe(200);
+    expect((await makeRole(async () => ({ code: "ok" }))(post({ assignmentId: ASSIGNMENT, roleId: ROLE }), deps)).status).toBe(200);
+    const added = await makeAdd(async () => ({ code: "ok", added: 1, notificationIds: [] }))(post({ bookingId: ASSIGNMENT, slots }), deps);
+    expect((await added.json()).data).toEqual({ added: 1, mailed: 0 });
+    expect((await makeConfirm(async () => ({ code: "not_allowed" }))(post({ projectId: PROJECT }), deps)).status).toBe(404);
   });
 });

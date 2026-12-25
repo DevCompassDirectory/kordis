@@ -233,8 +233,12 @@ export async function saveBookingDraft(
   return row.code === "ok" && row.booking_id ? { code: "ok", bookingId: row.booking_id } : { code: row.code, field: row.field };
 }
 
-export async function sendBookingInvite(bookingId: string): Promise<FunctionResult<{ bookingId: string; mailed: boolean }>> {
-  return callWithSession("send-booking-invite", { bookingId });
+/** With slots from Inhuur (J2): the shifts go on the concept first, and the mail shows them (ARCHITECTUUR 3.100). */
+export async function sendBookingInvite(
+  bookingId: string,
+  slots: Array<{ shiftId: string; roleId: string }> = [],
+): Promise<FunctionResult<{ bookingId: string; mailed: boolean }>> {
+  return callWithSession("send-booking-invite", slots.length > 0 ? { bookingId, slots } : { bookingId });
 }
 
 /** The default last day to answer: the days of the setting, and never on or after the first day. */

@@ -42,6 +42,7 @@ export function SendBlock({
   onDraft,
   onSend,
   failed,
+  withShifts = false,
 }: {
   name: string;
   message: string;
@@ -58,6 +59,8 @@ export function SendBlock({
   onDraft: () => void;
   onSend: () => void;
   failed: string | null;
+  /** From Inhuur: he answers per shift (TEKSTEN-APP-MPA 8). */
+  withShifts?: boolean;
 }) {
   const text = useText();
   const empty = text("hire.summary.empty");
@@ -119,7 +122,7 @@ export function SendBlock({
               {text("hire.send.draft")}
             </Button>
           </div>
-          <p className="m-0 text-[13px] leading-5 text-text-secondary">{text("hire.send.note")}</p>
+          <p className="m-0 text-[13px] leading-5 text-text-secondary">{withShifts ? text("hire.send.note.shifts", { name }) : text("hire.send.note")}</p>
         </div>
       </div>
     </Card>

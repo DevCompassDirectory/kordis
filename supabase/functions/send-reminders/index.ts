@@ -3,6 +3,7 @@
 // which the function checks itself in constant time.
 import { createDb } from "../_shared/db.ts";
 import { allowedOrigins, siteOrigin } from "../_shared/http.ts";
+import type { PlanningMailRow } from "../_shared/mail/planningMails.ts";
 import type { Reminder } from "../_shared/mail/reminderMails.ts";
 import { brevoSender, loggedSender } from "../_shared/mail/send.ts";
 import { handle } from "./handle.ts";
@@ -19,5 +20,7 @@ Deno.serve((request) =>
     },
     send: loggedSender(brevoSender(Deno.env.get("MAIL_API_KEY"), Deno.env.get("MAIL_FROM")), db),
     log: (message) => console.error(message),
+    pendingPlanning: () => db.rpc<string[]>("pending_planning_mails", {}),
+    planningRows: (ids) => db.rpc<PlanningMailRow[]>("planning_mail_rows", { p_ids: ids }),
   }),
 );

@@ -137,6 +137,8 @@ Een medewerker ziet deze tab niet.
 - **Een zzp'er beslist zelf.** Uitnodigen is vragen: hij accepteert per shift of wijst af. Alleen eigen mensen plant de planner direct in.
 - **Het raster moet werken met veertig mensen en tien dagen.** Op een telefoon is de weergave per dag een lijst van shifts die je openklapt.
 
+**Gebouwd in P.9 (25-12).** De tab staat op `/projecten/:id/team`. Wie is een venster met vier tabs; Persoon inhuren opent als breed venster boven Inhuur. Uitvraag en Crew aanvragen leggen in P.9 uit wat ze doen en werken met P.11 en P.13. Wat op je wacht heeft in P.9 de nieuwe tijden zonder antwoord; de andere regels komen met P.10, P.11 en P.13 (ARCHITECTUUR 3.100).
+
 ## 9. Open punten
 
 1. **Inplannen na opzeggen.** Besloten door Pascal op 24-12: na opzeggen kan er niets meer gepland worden, ook geen eigen mensen. Wat er al staat, blijft leesbaar.

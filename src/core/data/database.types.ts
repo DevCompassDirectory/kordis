@@ -5416,8 +5416,9 @@ export type Database = {
           removed_at: string | null
           starts_at: string
           updated_at: string
+          shift_mail_line: Json | null
         }
-        ComputedFields: never
+        ComputedFields: "shift_mail_line"
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -6865,6 +6866,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      booking_shift_lines: { Args: { p_booking: string }; Returns: Json }
       booking_signer_counts: {
         Args: { p_booking: string; p_document: string; p_signer: string }
         Returns: boolean
@@ -7997,13 +7999,26 @@ export type Database = {
       my_mail_preferences: { Args: Record<PropertyKey, never>; Returns: Json }
       my_shifts: { Args: { p_from: string; p_to: string }; Returns: Json }
       my_signing: { Args: { p_org: string }; Returns: Json }
-      network_availability: {
-        Args: { from_day: string; target_profile: string; to_day: string }
-        Returns: {
-          day: string
-          is_available: boolean
-        }[]
-      }
+      network_availability:
+        | {
+            Args: { from_day: string; target_profile: string; to_day: string }
+            Returns: {
+              day: string
+              is_available: boolean
+            }[]
+          }
+        | {
+            Args: {
+              except_project: string
+              from_day: string
+              target_profile: string
+              to_day: string
+            }
+            Returns: {
+              day: string
+              is_available: boolean
+            }[]
+          }
       network_overview: {
         Args: { p_org: string }
         Returns: {
@@ -8188,6 +8203,10 @@ export type Database = {
         Args: { target_profile: string }
         Returns: boolean
       }
+      pending_planning_mails: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       pending_signature_requests: { Args: { p_booking: string }; Returns: Json }
       person_name: { Args: { p_profile: string }; Returns: string }
       pilot_invite_check: {
@@ -8208,10 +8227,12 @@ export type Database = {
           next_day: boolean
           notification_id: string
           org_name: string
+          person_name: string
           project_id: string
           project_name: string
           shift_day: string
           shift_name: string
+          shifts: Json
           start_time: string
           to_email: string
           was_end: string
@@ -8859,6 +8880,15 @@ export type Database = {
           profile_id: string
         }[]
       }
+      shift_mail_line: {
+        Args: {
+          s: Omit<
+            Database["public"]["Tables"]["shifts"]["Row"],
+            Database["public"]["Tables"]["shifts"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
       shift_moments: {
         Args: { p_day: string; p_ends: string; p_starts: string }
         Returns: Record<string, unknown>
@@ -8997,6 +9027,18 @@ export type Database = {
       }
       supplies_crew_request: { Args: { p_request: string }; Returns: boolean }
       t: { Args: { field: Json; locale?: string }; Returns: string }
+      team_availability: {
+        Args: { p_profile: string; p_shifts: string[] }
+        Returns: string
+      }
+      team_candidates: {
+        Args: { p_project: string; p_roles: string[]; p_shifts: string[] }
+        Returns: Json
+      }
+      team_certificates: {
+        Args: { p_day: string; p_profile: string; p_roles: string[] }
+        Returns: string
+      }
       team_invites: {
         Args: { p_org: string }
         Returns: {

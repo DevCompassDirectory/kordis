@@ -8,6 +8,8 @@ export interface ModalProps {
   title: string;
   children: ReactNode;
   footer?: ReactNode;
+  /** A panel with a form of its own, such as Persoon inhuren over Inhuur (J2): wider, and it scrolls. */
+  wide?: boolean;
 }
 
 /**
@@ -15,7 +17,7 @@ export interface ModalProps {
  * own dialog: the focus stays inside, Escape closes it and the page behind cannot be used. On closing,
  * the browser puts the focus back on what opened it. On a phone it stands at the bottom, full width.
  */
-export function Modal({ open, onClose, title, children, footer }: ModalProps) {
+export function Modal({ open, onClose, title, children, footer, wide = false }: ModalProps) {
   const t = useText();
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -60,7 +62,8 @@ export function Modal({ open, onClose, title, children, footer }: ModalProps) {
       className={cx(
         "m-0 mt-auto w-full max-w-none rounded-t-xl border border-border-subtle bg-surface-overlay p-0 text-text-primary shadow-md",
         "backdrop:bg-[rgb(17_22_28/0.45)]",
-        "min-[560px]:m-auto min-[560px]:max-w-[440px] min-[560px]:rounded-xl",
+        "min-[560px]:m-auto min-[560px]:rounded-xl",
+        wide ? "max-h-[92vh] overflow-y-auto min-[560px]:max-w-[820px]" : "min-[560px]:max-w-[440px]",
       )}
     >
       <div className="relative p-6">

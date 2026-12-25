@@ -10,6 +10,7 @@ import people from "./locales/nl/people.json";
 import project from "./locales/nl/project.json";
 import projectDocs from "./locales/nl/projectDocs.json";
 import projects from "./locales/nl/projects.json";
+import team from "./locales/nl/team.json";
 import { i18next } from "./i18n";
 
 if (!i18next.hasResourceBundle("nl", "project")) i18next.addResourceBundle("nl", "project", project);
@@ -25,3 +26,5 @@ if (!i18next.hasResourceBundle("nl", "chain")) i18next.addResourceBundle("nl", "
 if (!i18next.hasResourceBundle("nl", "history")) i18next.addResourceBundle("nl", "history", history);
 // The tab Dagen (P.7).
 if (!i18next.hasResourceBundle("nl", "days")) i18next.addResourceBundle("nl", "days", days);
+// The tab Inhuur (P.9).
+if (!i18next.hasResourceBundle("nl", "team")) i18next.addResourceBundle("nl", "team", team);

@@ -326,6 +326,7 @@ Voor de zzp'er (D2, F4), de medewerker en het crewlid (G1). De woorden volgen F4
 | `team.who.network.added` | De shifts staan bij de klus van {name}. Tot hij antwoordt, staan de plekken op Uitgenodigd. |
 | `team.who.inquiry.note` | Vraag meer mensen tegelijk wie kan. De gekozen plekken staan er al in. |
 | `team.who.inquiry.start` | Uitvraag maken |
+| `team.who.inquiry.untilLinked` | Vraag meer mensen tegelijk wie kan. In de uitvraag kies je zelf de dagen en de rollen. |
 
 Bij een botsing staan `status.slot.clash.ownProject` en `status.slot.clash.busy`, zoals in de planning.
 

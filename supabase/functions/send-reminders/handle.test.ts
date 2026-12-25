@@ -166,4 +166,18 @@ describe("de mails van de herinneringen", () => {
     expect(routes.projectAbroad.path).toBe(`${reminderPaths.project}:id${reminderPaths.abroad}`);
     expect(routes.inquiry.path).toBe(`${reminderPaths.inquiry}:id`);
   });
+
+  it("mailt ook de open shifts van een medewerker, en noteert dat ze gingen", async () => {
+    const { deps, mails, emailed } = setup({ reminders: [] });
+    deps.pendingPlanning = async () => ["n9"];
+    deps.planningRows = async () => [{
+      notification_id: "n9", kind: "staff_slots_opened", to_email: "p@licht.nl", audience: "staff",
+      project_id: "p1", project_name: "Zomerfestival", org_name: "A Licht", booking_id: null, shift_name: "",
+      shift_day: "", start_time: "", end_time: "", next_day: false, was_start: null, was_end: null, was_next_day: null,
+      person_name: "Eva de Vries", shifts: [],
+    }];
+    expect(await (await handle(post(`Bearer ${SECRET}`), deps)).json()).toEqual({ ok: true, data: { made: 0, mailed: 1, failed: 0 } });
+    expect(mails[0]!.kind).toBe("staff.slotsOpened");
+    expect(emailed).toEqual(["n9"]);
+  });
 });

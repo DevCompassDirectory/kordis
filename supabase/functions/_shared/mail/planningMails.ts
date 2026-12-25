@@ -6,7 +6,17 @@ import type { Mail } from "./send.ts";
 import { mailText, render } from "./templates.ts";
 
 /** Equal to the register in src/core/routing/paths.ts; a test keeps them equal. */
-export const planningPaths = { myJob: "/klussen/", agenda: "/agenda" } as const;
+/** The team path is /projecten/:id/team, built below as projects + id + team. */
+export const planningPaths = { myJob: "/klussen/", agenda: "/agenda", projects: "/projecten/", team: "/team" } as const;
+
+/** A shift as a line in a mail, from shift_mail_line (0076). */
+export interface ShiftLine {
+  name: string;
+  day: string;
+  start: string;
+  end: string;
+  nextDay: boolean;
+}
 
 export interface PlanningMailRow {
   notification_id: string;
@@ -25,9 +35,20 @@ export interface PlanningMailRow {
   was_start: string | null;
   was_end: string | null;
   was_next_day: boolean | null;
+  /** For the kinds about a project or a job (0076); null for the kinds about one shift. */
+  person_name?: string | null;
+  shifts?: ShiftLine[] | null;
 }
 
-type PlanningKey = "shift.changed" | "shift.changedStaff" | "shift.removed" | "shift.removedStaff";
+type PlanningKey =
+  | "shift.changed"
+  | "shift.changedStaff"
+  | "shift.removed"
+  | "shift.removedStaff"
+  | "shift.planned"
+  | "shift.added"
+  | "shift.confirmed"
+  | "staff.slotsOpened";
 
 const footer = () => [mailText("footer.what"), mailText("footer.who"), mailText("footer.notYou")];
 
@@ -36,11 +57,21 @@ export function shiftRow(name: string, start: string, end: string, nextDay: bool
   return mailText(nextDay ? "shift.row.nextDay" : "shift.row", "body", { shift: name, start, end });
 }
 
+/** The shifts under a mail: a line per shift with the day before it (TEKSTEN-MAILS 8b). */
+export function shiftRows(lines: ShiftLine[]): Array<[string, string]> {
+  return lines.map((l) => [mailDate(l.day), shiftRow(l.name, l.start, l.end, l.nextDay)]);
+}
+
 /** {shift} in a text: the name with the day, as in opbouw op 3 maart. */
 const shiftWithDay = (row: PlanningMailRow) => `${row.shift_name} op ${mailDate(row.shift_day).replace(/ \d{4}$/, "")}`;
 
 function mail(key: PlanningKey, row: PlanningMailRow, url: string, rows: Array<[string, string]>, day?: string): Mail {
-  const values = { orgName: row.org_name, projectName: row.project_name, shift: shiftWithDay(row) };
+  const values = {
+    orgName: row.org_name,
+    projectName: row.project_name,
+    shift: row.shift_name ? shiftWithDay(row) : "",
+    name: row.person_name ?? "",
+  };
   const { text, html } = render({
     paragraphs: [mailText(key, "body", values), ...(day ? [day] : [])],
     rows,
@@ -60,8 +91,9 @@ function mail(key: PlanningKey, row: PlanningMailRow, url: string, rows: Array<[
 
 /** The mail for one notification of Planning, or null when this kind has no mail yet. */
 export function planningMail(origin: string, row: PlanningMailRow): Mail | null {
-  const day = mailDate(row.shift_day);
-  const now = shiftRow(row.shift_name, row.start_time, row.end_time, row.next_day);
+  // The kinds about a project or a job have no single shift (0076).
+  const day = row.shift_day ? mailDate(row.shift_day) : "";
+  const now = row.shift_day ? shiftRow(row.shift_name, row.start_time, row.end_time, row.next_day) : "";
   const job = row.booking_id ? `${origin}${planningPaths.myJob}${row.booking_id}` : `${origin}${planningPaths.agenda}`;
   const agenda = `${origin}${planningPaths.agenda}`;
   switch (row.kind) {
@@ -80,7 +112,40 @@ export function planningMail(origin: string, row: PlanningMailRow): Mail | null 
       return row.audience === "worker"
         ? mail("shift.removed", row, job, [[day, now]])
         : mail("shift.removedStaff", row, agenda, [[day, now]]);
+    case "shift_planned":
+      return mail("shift.planned", row, agenda, shiftRows(row.shifts ?? []));
+    case "shift_added":
+      return mail("shift.added", row, job, shiftRows(row.shifts ?? []));
+    case "planning_confirmed":
+      return mail("shift.confirmed", row, agenda, []);
+    case "staff_slots_opened":
+      return row.person_name ? mail("staff.slotsOpened", row, `${origin}${planningPaths.projects}${row.project_id}${planningPaths.team}`, []) : null;
     default:
       return null;
   }
+}
+
+/** A shift on new times in Herinner (J2 4): the line as it was and as it becomes. */
+export interface ShiftLineChange extends ShiftLine {
+  wasStart: string;
+  wasEnd: string;
+  wasNextDay: boolean;
+}
+
+/** Herinner on new times without an answer: mail.shift.changedReminder, with Was and Wordt per shift. */
+export function shiftChangedReminderMail(origin: string, to: string, bookingId: string, orgName: string, projectName: string, lines: ShiftLineChange[]): Mail | null {
+  const first = lines[0];
+  if (!first) return null;
+  const values = { orgName, projectName, shift: `${first.name} op ${mailDate(first.day).replace(/ \d{4}$/, "")}` };
+  const rows: Array<[string, string]> = lines.flatMap((l): Array<[string, string]> => [
+    [mailText("shift.field.was"), `${mailDate(l.day)}: ${shiftRow(l.name, l.wasStart, l.wasEnd, l.wasNextDay)}`],
+    [mailText("shift.field.becomes"), `${mailDate(l.day)}: ${shiftRow(l.name, l.start, l.end, l.nextDay)}`],
+  ]);
+  const { text, html } = render({
+    paragraphs: [mailText("shift.changedReminder", "body", values)],
+    rows,
+    button: { label: mailText("shift.changedReminder", "button", values), url: `${origin}${planningPaths.myJob}${bookingId}` },
+    footer: footer(),
+  });
+  return { kind: "shift.changedReminder", to, subject: mailText("shift.changedReminder", "subject", values), text, html };
 }

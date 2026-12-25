@@ -1,0 +1,366 @@
+// J2 Inhuur (BOUWPLAN P.9, ARCHITECTUUR 3.100): people on the places of the project. The count, what waits, the
+// planning per day or per person, and Overzicht en bevestigen. The planner chooses open places; Wie puts his own
+// people on at once, or invites someone from his network with Persoon inhuren as a panel. Kordis fills nothing by
+// itself and ranks nobody (J2 8). Archived or after the subscription ends: everything readable, nothing changeable.
+import { useQueryClient } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
+import { useActiveParty } from "~/core/auth/activeParty";
+import { errorText } from "~/core/data/functionError";
+import { formatMomentDate } from "~/core/i18n/format";
+import "~/core/i18n/hire";
+import { useText } from "~/core/i18n/useText";
+import { WaitingList } from "~/core/patterns";
+import { href } from "~/core/routing/paths";
+import { Button, ConfirmDialog, ErrorState, InlineNotice, Modal, Select, Skeleton, Tabs, tabPanelProps, useToast } from "~/core/ui";
+import { DayView } from "~/modules/projects/components/team/DayView";
+import { PersonGrid } from "~/modules/projects/components/team/PersonGrid";
+import { SelectionBar } from "~/modules/projects/components/team/SelectionBar";
+import { TeamHire } from "~/modules/projects/components/team/TeamHire";
+import { TeamOverview } from "~/modules/projects/components/team/TeamOverview";
+import { WhoPanel } from "~/modules/projects/components/team/WhoPanel";
+import { remindBooking } from "~/modules/projects/people";
+import { useProjectOutlet } from "~/modules/projects/pages/ProjectPage";
+import { planningTotals, type PlanningShift } from "~/modules/projects/planning";
+import {
+  addBookingShifts,
+  clearAssignment,
+  confirmPlanning,
+  type NetworkCandidate,
+  planMember,
+  setAssignmentRole,
+  type Slot,
+  slotFromKey,
+  slotKey,
+  type StaffCandidate,
+  type TeamPerson,
+  teamPeople,
+  waitingOnTimes,
+} from "~/modules/projects/team";
+import { projectKey } from "~/modules/projects/useProject";
+import { planningKey, usePlanning } from "~/modules/projects/usePlanning";
+import { useProjectRoles } from "~/modules/projects/useRoles";
+
+type View = "day" | "person";
+type Clearing = { person: TeamPerson; shift: PlanningShift; last: boolean };
+
+export default function ProjectTeamTab() {
+  const text = useText();
+  const toast = useToast();
+  const queryClient = useQueryClient();
+  const { project } = useProjectOutlet();
+  const party = useActiveParty();
+  const orgId = party.status === "ready" ? party.party.orgId : null;
+  const planning = usePlanning(project.id);
+  const roles = useProjectRoles(project.id, orgId);
+  const [view, setView] = useState<View>("day");
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [who, setWho] = useState(false);
+  const [hiring, setHiring] = useState<NetworkCandidate | null>(null);
+  const [clearing, setClearing] = useState<Clearing | null>(null);
+  const [roleOf, setRoleOf] = useState<{ person: TeamPerson; shift: PlanningShift; roleId: string } | null>(null);
+  const [over, setOver] = useState<{ shift: PlanningShift; roleId: string; remove: Set<string> } | null>(null);
+  const [confirming, setConfirming] = useState(false);
+
+  const roleNames = useMemo(() => new Map((roles.data ?? []).map((r) => [r.id, r.name])), [roles.data]);
+
+  const refresh = async () => {
+    await queryClient.invalidateQueries({ queryKey: planningKey(project.id) });
+    await queryClient.invalidateQueries({ queryKey: projectKey(project.id) });
+    await queryClient.invalidateQueries({ queryKey: ["teamCandidates", project.id] });
+    await queryClient.invalidateQueries({ queryKey: ["projectPeople", project.id] });
+  };
+
+  const problem = (error: Parameters<typeof errorText>[0]) => {
+    const t = errorText(error);
+    toast.problem(text(t.key, t.values));
+  };
+
+  if (planning.isError || roles.isError) {
+    return (
+      <ErrorState
+        title={text("common.state.failed.title")}
+        body={text("common.state.failed.body")}
+        onRetry={() => void Promise.all([planning.refetch(), roles.refetch()])}
+      />
+    );
+  }
+  if (!planning.data || !roles.data || !orgId) {
+    return (
+      <div aria-hidden="true" className="flex flex-col gap-3">
+        <Skeleton shape="text" />
+        <Skeleton shape="card" />
+      </div>
+    );
+  }
+
+  const plan = planning.data;
+  const canEdit = plan.open && !project.archivedAt;
+  if (roles.data.length === 0) {
+    return <InlineNotice variant="neutral" title={text("team.noRoles")} action={<Button size="sm" href={href("projectRoles", { id: project.id })}>{text("team.noRoles.link")}</Button>} />;
+  }
+  if (plan.shifts.length === 0) {
+    return <InlineNotice variant="neutral" title={text("team.noDays")} action={<Button size="sm" href={href("projectDays", { id: project.id })}>{text("team.noDays.link")}</Button>} />;
+  }
+
+  const totals = planningTotals(plan);
+  const slots: Slot[] = [...selected].map(slotFromKey);
+  const toggle = (list: Slot[], on: boolean) =>
+    setSelected((current) => {
+      const next = new Set(current);
+      for (const s of list) {
+        if (on) next.add(slotKey(s));
+        else next.delete(slotKey(s));
+      }
+      return next;
+    });
+
+  const doneWithSlots = async () => {
+    setWho(false);
+    setHiring(null);
+    setSelected(new Set());
+    await refresh();
+  };
+
+  const onStaff = async (person: StaffCandidate) => {
+    const result = await planMember(person.memberId, slots);
+    if (!result.ok) return problem(result.error);
+    toast.confirm(text("team.who.staff.done", { name: person.name, count: result.data.planned }));
+    await doneWithSlots();
+  };
+
+  const onNetwork = async (person: NetworkCandidate) => {
+    if (person.job?.state === "accepted") {
+      const result = await addBookingShifts(person.job.id, slots);
+      if (!result.ok) return problem(result.error);
+      toast.confirm(text("team.who.network.added", { name: person.name }));
+      await doneWithSlots();
+      return;
+    }
+    setWho(false);
+    setHiring(person);
+  };
+
+  const waiting = waitingOnTimes(plan).map(({ person, shift }) => ({
+    key: person.id,
+    text: text("team.waiting.changed", { name: person.name ?? "", shift: shift.name }),
+    action: canEdit ? (
+      <Button
+        size="sm"
+        onClick={async () => {
+          const result = await remindBooking(person.bookingId!);
+          if (!result.ok && result.error.code === "rate_limited") return toast.confirm(text("status.step.remindLimit"));
+          if (!result.ok) return problem(result.error);
+          toast.confirm(text("team.remind.done", { name: person.name ?? "" }));
+        }}
+      >
+        {text("team.waiting.changed.action")}
+      </Button>
+    ) : null,
+  }));
+
+  const chosenShifts = slots
+    .map((s) => {
+      const shift = plan.shifts.find((x) => x.id === s.shiftId);
+      return shift
+        ? { shiftId: s.shiftId, roleId: s.roleId, day: shift.day, name: shift.name, startsAt: shift.startsAt, endsAt: shift.endsAt, roleName: roleNames.get(s.roleId) ?? "" }
+        : null;
+    })
+    .filter((s): s is NonNullable<typeof s> => s !== null)
+    .sort((a, b) => (a.startsAt < b.startsAt ? -1 : 1));
+
+  // A job loses its last shift on this project: that is cancelling the job (E4.1).
+  const isLast = (person: TeamPerson) =>
+    person.kind === "booking" &&
+    plan.shifts.filter((s) => teamPeople(s).some((p) => p.bookingId === person.bookingId && p.state !== "signed_off")).length <= 1;
+
+  return (
+    <div data-tab="team" className="flex flex-col gap-5">
+      {/* The count stands in the head of the project (ProjectPage), on every tab. */}
+      {plan.confirmedAt && <p className="m-0 text-[14px] leading-5 text-text-secondary">{text("team.confirmed", { date: formatMomentDate(plan.confirmedAt) })}</p>}
+
+      {project.archivedAt ? (
+        <InlineNotice variant="neutral" title={text("team.archived")} />
+      ) : !plan.open ? (
+        <InlineNotice variant="neutral" title={text("team.closed")} action={<Button size="sm" href={href("settingsModules")}>{text("team.closed.link")}</Button>} />
+      ) : null}
+      {plan.changedSinceConfirm && <InlineNotice variant="neutral" title={text("team.confirmed.changed")} />}
+      {canEdit && totals.count.open === 0 && totals.count.asked === 0 && !plan.confirmedAt && <InlineNotice variant="neutral" title={text("team.allFilled")} />}
+
+      <WaitingList title={text("team.waiting.title")} items={waiting} />
+
+      <div className="flex flex-col gap-3">
+        <Tabs
+          tabs={[
+            { key: "day", label: text("team.view.day") },
+            { key: "person", label: text("team.view.person") },
+          ]}
+          active={view}
+          onChange={(key) => setView(key as View)}
+        />
+        <div {...tabPanelProps(view)}>
+          {view === "day" ? (
+            <DayView
+              planning={plan}
+              roleNames={roleNames}
+              canEdit={canEdit}
+              selected={selected}
+              onToggle={toggle}
+              onClear={(person, shift) => setClearing({ person, shift, last: isLast(person) })}
+              onRole={(person, shift) => setRoleOf({ person, shift, roleId: person.roleId })}
+              onOver={(shift, roleId) => setOver({ shift, roleId, remove: new Set() })}
+            />
+          ) : (
+            <PersonGrid planning={plan} roleNames={roleNames} />
+          )}
+        </div>
+        {canEdit && view === "day" && <SelectionBar count={selected.size} onClear={() => setSelected(new Set())} onPlan={() => setWho(true)} />}
+      </div>
+
+      <TeamOverview planning={plan} roleNames={roleNames} canEdit={canEdit} onConfirm={() => setConfirming(true)} />
+
+      <WhoPanel open={who} projectId={project.id} slots={slots} onClose={() => setWho(false)} onStaff={onStaff} onNetwork={onNetwork} />
+      {hiring && (
+        <TeamHire
+          open
+          projectId={project.id}
+          orgId={orgId}
+          connectionId={hiring.connectionId}
+          shifts={chosenShifts}
+          onClose={() => setHiring(null)}
+          onSent={() => void doneWithSlots()}
+        />
+      )}
+
+      {clearing?.last && (
+        <Modal open onClose={() => setClearing(null)} title={text("team.clear.title", { name: clearing.person.name ?? "", shift: clearing.shift.name })}>
+          <div className="flex flex-col gap-4" data-clear-last="">
+            <p className="m-0 text-[14px] leading-[22px]">{text("team.clear.last", { name: clearing.person.name ?? "" })}</p>
+            <div>
+              <Button variant="primary" href={href("projectPeople", { id: project.id })}>{text("project.tab.people")}</Button>
+            </div>
+          </div>
+        </Modal>
+      )}
+      {clearing && !clearing.last && (
+        <ConfirmDialog
+          open
+          onClose={() => setClearing(null)}
+          title={text("team.clear.title", { name: clearing.person.name ?? "", shift: clearing.shift.name })}
+          body={<p className="m-0">{text(clearing.person.kind === "employee" ? "team.clear.employee" : "team.clear.worker", { name: clearing.person.name ?? "" })}</p>}
+          confirmVerb={text("team.clear.confirm")}
+          variant="danger"
+          onConfirm={async () => {
+            const result = await clearAssignment(clearing.person.id);
+            // The database knows best: a last shift after all goes to Annuleren in Mensen.
+            if (!result.ok && result.error.reason === "last_shift") {
+              setClearing({ ...clearing, last: true });
+              return;
+            }
+            if (!result.ok) throw new Error(result.error.reason ?? result.error.code);
+            toast.confirm(text("team.clear.done"));
+            await refresh();
+          }}
+        />
+      )}
+
+      {roleOf && (
+        <Modal open onClose={() => setRoleOf(null)} title={text("team.slot.role")}>
+          <div className="flex flex-col gap-4">
+            <p className="m-0 text-[14px] leading-[22px] text-text-secondary">{text("team.slot.role.hint", { name: roleOf.person.name ?? "" })}</p>
+            <Select
+              name="assignment-role"
+              value={roleOf.roleId}
+              onChange={(roleId) => setRoleOf({ ...roleOf, roleId: roleId as string })}
+              options={roles.data.map((r) => ({ value: r.id, label: r.name }))}
+            />
+            <div>
+              <Button
+                variant="primary"
+                onClick={async () => {
+                  const result = await setAssignmentRole(roleOf.person.id, roleOf.roleId);
+                  if (!result.ok) return problem(result.error);
+                  setRoleOf(null);
+                  await refresh();
+                }}
+              >
+                {text("team.over.confirm")}
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      {over && (
+        <Modal open onClose={() => setOver(null)} title={text("team.over.title", { shift: over.shift.name })}>
+          <div className="flex flex-col gap-4">
+            <p className="m-0 text-[14px] leading-[22px] text-text-secondary">
+              {text("team.over.body", {
+                count: Math.max(0, teamPeople(over.shift).filter((p) => p.roleId === over.roleId).length - (over.shift.needs.find((n) => n.roleId === over.roleId)?.count ?? 0)),
+              })}
+            </p>
+            <ul className="m-0 flex list-none flex-col gap-2 p-0">
+              {teamPeople(over.shift)
+                .filter((p) => p.roleId === over.roleId && p.kind !== "crew")
+                .map((p) => (
+                  <li key={p.id} className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[14px] font-medium">{p.name}</span>
+                    <Select
+                      name={`over-${p.id}`}
+                      value={over.remove.has(p.id) ? "remove" : "keep"}
+                      onChange={(v) => {
+                        const remove = new Set(over.remove);
+                        if (v === "remove") remove.add(p.id);
+                        else remove.delete(p.id);
+                        setOver({ ...over, remove });
+                      }}
+                      options={[
+                        { value: "keep", label: text("team.over.keep") },
+                        { value: "remove", label: text("team.over.remove") },
+                      ]}
+                    />
+                  </li>
+                ))}
+            </ul>
+            <div>
+              <Button
+                variant="primary"
+                onClick={async () => {
+                  for (const id of over.remove) {
+                    const result = await clearAssignment(id);
+                    if (!result.ok) {
+                      problem(result.error);
+                      break;
+                    }
+                  }
+                  setOver(null);
+                  await refresh();
+                }}
+              >
+                {text("team.over.confirm")}
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      <ConfirmDialog
+        open={confirming}
+        onClose={() => setConfirming(false)}
+        title={text("team.confirm.title")}
+        body={
+          <div className="flex flex-col gap-2">
+            <p className="m-0">{text("team.confirm.body")}</p>
+            {totals.count.open > 0 && <p className="m-0">{text("team.confirm.open", { count: totals.count.open })}</p>}
+          </div>
+        }
+        confirmVerb={text("team.confirm.confirm")}
+        onConfirm={async () => {
+          const result = await confirmPlanning(project.id);
+          if (!result.ok) throw new Error(result.error.code);
+          toast.confirm(text("team.confirm.done"));
+          await refresh();
+        }}
+      />
+    </div>
+  );
+}

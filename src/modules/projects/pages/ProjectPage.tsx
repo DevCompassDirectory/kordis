@@ -2,7 +2,7 @@
 // not exist, or that you may not see, is one answer: I1. The tabs Mensen, Rollen, Documenten and, when a
 // role works abroad, Buitenland; when someone brings people along, Keten (2.15). Historie comes with its step.
 // With Planning (P.7, E4 10): the tabs follow the work. Project holds the roles and the days with their shifts
-// (ARCHITECTUUR 3.98), then Mensen; Inhuur comes with P.9. Under the head the step bar, in the head the count
+// (ARCHITECTUUR 3.98), then Inhuur (J2, P.9), then Mensen. Under the head the step bar, in the head the count
 // of the places and the projectleider op locatie, and as primary action the next step that is not done.
 // The menu has Exporteer alle dossiers for owner and planner (2.16), and Agenda koppelen for whoever manages the
 // jobs of this project (3.4): his own address for this project, in a window.
@@ -66,16 +66,18 @@ export default function ProjectPage() {
   const totals = planning.data ? planningTotals(planning.data) : null;
   const roleCount = roles.data?.length ?? null;
   const tab = location.pathname.split("/")[3] ?? null;
-  const current = tab === "rollen" || tab === "dagen" ? "project" : null;
-  // The next step that is not done (E4 10), when it is not on the tab you are on. Iemand inplannen goes to
-  // Inhuur, with P.9.
+  const current = tab === "rollen" || tab === "dagen" ? "project" : tab === "team" ? "team" : null;
+  // The next step that is not done (E4 10), when it is not on the tab you are on: roles, then days, then
+  // Iemand inplannen in Inhuur while a place is open.
   const primaryAction =
     p && !p.archivedAt && planning.data?.open && roleCount !== null && totals && current !== "project"
       ? roleCount === 0
         ? { label: text("project.action.roles"), href: href("projectRoles", { id: p.id }) }
         : totals.shifts === 0
           ? { label: text("project.action.days"), href: href("projectDays", { id: p.id }) }
-          : null
+          : totals.count.open > 0 && current !== "team"
+            ? { label: text("project.action.plan"), href: href("projectTeam", { id: p.id }) }
+            : null
       : null;
 
   const refresh = async () => {
@@ -128,6 +130,7 @@ export default function ProjectPage() {
               label={p.name}
               tabs={[
                 { key: "project", label: text("project.tab.project"), href: href("projectRoles", { id: p.id }) },
+                { key: "team", label: text("project.tab.team"), href: href("projectTeam", { id: p.id }) },
                 { key: "people", label: text("project.tab.people"), href: href("projectPeople", { id: p.id }) },
                 { key: "documents", label: text("project.tab.documents"), href: href("projectDocuments", { id: p.id }) },
                 ...(abroad.data?.active ? [{ key: "abroad", label: text("project.tab.abroad"), href: href("projectAbroad", { id: p.id }) }] : []),

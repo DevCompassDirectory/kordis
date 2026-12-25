@@ -80,7 +80,7 @@ export function StaffPanel({ memberId, orgId, onClose }: { memberId: string; org
                 {m.shifts.map((s) => (
                   <li key={s.shiftId} className="flex flex-col gap-0.5">
                     <ShiftLine day={s.day} startsAt={s.startsAt} endsAt={s.endsAt} name={s.name} roleName={s.roleName} />
-                    <Link className="w-fit text-[13px]" to={href("projectRoles", { id: s.projectId })}>
+                    <Link className="w-fit text-[13px]" to={href("projectTeam", { id: s.projectId })}>
                       {s.projectName}
                     </Link>
                   </li>

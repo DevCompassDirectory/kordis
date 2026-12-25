@@ -2,6 +2,10 @@
 import { type ReactNode, useState } from "react";
 import {
   CertificateFlag,
+  ClashMark,
+  DayGrid,
+  ShiftAvailability,
+  WaitingList,
   RoleLabels,
   RolePicker,
   ShiftLine,
@@ -228,6 +232,35 @@ export function PatternCatalog() {
           <CertificateFlag state="missing">Voor een van zijn rollen ontbreekt een certificaat</CertificateFlag>
           <CertificateFlag state="not_shared">Deelt zijn paspoort niet</CertificateFlag>
         </div>
+      </Section>
+
+      <Section title="StatusChip slot, ClashMark, ShiftAvailability, WaitingList en DayGrid (Inhuur)">
+        <div className="flex flex-wrap gap-2">
+          {(["open", "invited", "inquired", "requested", "employee", "accepted", "awaiting_times", "crew", "crew_change", "signed_off"] as const).map((state) => (
+            <StatusChip key={state} status={{ kind: "slot", state }} />
+          ))}
+        </div>
+        <div className="flex flex-col gap-1">
+          <ClashMark audience="planner" />
+          <ClashMark audience="planner" ownProject={{ id: "p2", name: "Zomerfestival" }} />
+        </div>
+        <ShiftAvailability
+          shifts={[
+            { shiftId: "s1", label: <span>Opbouw</span>, state: "can" },
+            { shiftId: "s2", label: <span>Show</span>, state: "busy", clash: { audience: "planner" } },
+            { shiftId: "s3", label: <span>Afbouw</span>, state: "unknown" },
+          ]}
+        />
+        <WaitingList title="Wat op je wacht" items={[{ key: "1", text: "Sven heeft nog niet geantwoord op de nieuwe tijden van Opbouw", action: <span>Herinner</span> }]} />
+        <DayGrid
+          label="Per persoon"
+          corner="Wie"
+          days={["2027-03-03", "2027-03-04"]}
+          rows={[{ key: "a", name: "Eva de Vries" }, { key: "b", name: "Sven Rigging" }]}
+          rowKey={(r) => r.key}
+          rowLabel={(r) => r.name}
+          cell={(r, day) => (r.key === "a" || day === "2027-03-04" ? "Opbouw als stagehand" : null)}
+        />
       </Section>
     </>
   );

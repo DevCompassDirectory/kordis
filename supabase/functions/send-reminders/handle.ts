@@ -6,6 +6,7 @@
 import { hasSecret } from "../_shared/admin.ts";
 import { fail, ok } from "../_shared/http.ts";
 import { type Reminder, reminderMail } from "../_shared/mail/reminderMails.ts";
+import { type PlanningMailRow, planningMail } from "../_shared/mail/planningMails.ts";
 import type { SendMail } from "../_shared/mail/send.ts";
 
 export interface Deps {
@@ -15,6 +16,9 @@ export interface Deps {
   emailed: (id: string) => Promise<void>;
   send: SendMail;
   log: (message: string) => void;
+  /** The notifications of Planning that no edge function mails, now staff_slots_opened (0076). */
+  pendingPlanning?: () => Promise<string[]>;
+  planningRows?: (ids: string[]) => Promise<PlanningMailRow[]>;
 }
 
 export async function handle(request: Request, deps: Deps): Promise<Response> {
@@ -43,6 +47,23 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
     }
     mailed++;
     await deps.emailed(reminder.id).catch(() => deps.log(`send-reminders: emailed_at of ${reminder.id} not set`));
+  }
+  // De komende shifts van een medewerker zijn open: written by a trigger when access is taken away (H3).
+  if (deps.pendingPlanning && deps.planningRows) {
+    const ids = await deps.pendingPlanning().catch(() => [] as string[]);
+    const rows = ids.length ? await deps.planningRows(ids).catch(() => [] as PlanningMailRow[]) : [];
+    for (const row of rows) {
+      const mail = planningMail(deps.origin, row);
+      if (!mail) continue;
+      const result = await deps.send(mail);
+      if (!result.sent) {
+        failed++;
+        deps.log(`send-reminders: mail of ${row.notification_id} not sent`);
+        continue;
+      }
+      mailed++;
+      await deps.emailed(row.notification_id).catch(() => deps.log(`send-reminders: emailed_at of ${row.notification_id} not set`));
+    }
   }
   return ok({ made: reminders.length, mailed, failed }, headers);
 }

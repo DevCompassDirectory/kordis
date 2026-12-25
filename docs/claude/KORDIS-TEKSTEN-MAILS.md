@@ -262,11 +262,11 @@ De knop gaat naar Team (J2), waar de regel bij Wat op je wacht staat. Eigenaar, 
 
 `mail.shift.signedOff` en `signedOffMany` gelden ook als een medewerker zich afmeldt. `mail.shift.signedOffMany` is de gebundelde mail, voor twee of meer shifts. `mail.shift.timesDeclined` hoort bij `notification.shift.timesDeclined`: valt die soort weg (TEKSTEN-APP-MPB 4), dan vervalt deze mail ook.
 
-Aan eigenaar en planner, met de knop naar het Planbord (J5), in de groep Planning:
+Aan eigenaar en planner, met de knop naar Inhuur van het project (J2), in de groep Planning. Een mail per project waar hij op stond. Tot het Planbord er is (P.15) gaat de knop naar Inhuur; daarna naar het Planbord (ARCHITECTUUR 3.100):
 
 | Sleutel | Onderwerp | Tekst | Knop |
 |---|---|---|---|
-| `mail.staff.slotsOpened` | De komende shifts van {name} zijn open | De toegang van {name} tot {orgName} is ingetrokken. De plekken waar hij op stond, zijn weer open. Op het Planbord zie je welke het zijn. | Naar het Planbord |
+| `mail.staff.slotsOpened` | De komende shifts van {name} zijn open | De toegang van {name} tot {orgName} is ingetrokken. De plekken waar hij op stond, zijn weer open. In Inhuur van {projectName} zie je welke het zijn. | Naar Inhuur |
 
 ### De chat, berichten en de terugblik
 

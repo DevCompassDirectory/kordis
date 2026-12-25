@@ -1,6 +1,5 @@
 // The steps of the work on a project (E4 10): 1 Project (the roles and the days with their shifts), 2 Inhuur,
-// each with whether it is done, in words. Until the planning is confirmed. Then one line. Inhuur comes with P.9:
-// until then its step is text without a link (ARCHITECTUUR 3.94, 3.98).
+// each with whether it is done, in words. Until the planning is confirmed. Then one line (ARCHITECTUUR 3.98).
 import { Link } from "react-router";
 import { formatMomentDate } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
@@ -45,7 +44,7 @@ export function ProjectSteps({ projectId, roles, totals, confirmedAt, current }:
         totals.count.filled > 0
           ? text("project.steps.team.done", { filled: totals.count.filled, total: totals.slots })
           : text("project.steps.team.empty"),
-      to: null,
+      to: href("projectTeam", { id: projectId }),
     },
   ];
   return (
