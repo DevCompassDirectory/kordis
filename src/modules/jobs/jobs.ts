@@ -112,12 +112,14 @@ export interface JobShift {
 }
 
 export interface ShiftProposalLine {
-  shiftId: string;
-  name: string;
+  lineId: string;
+  /** Empty for a day he adds (P.21): it becomes a shift only when the company says Akkoord. */
+  shiftId: string | null;
+  name: string | null;
   day: string;
-  kind: "times" | "cannot" | "extra";
-  askedStartsAt: string;
-  askedEndsAt: string;
+  kind: "times" | "cannot" | "extra" | "day";
+  askedStartsAt: string | null;
+  askedEndsAt: string | null;
   startsAt: string | null;
   endsAt: string | null;
 }
@@ -221,7 +223,10 @@ export function answerShiftChange(assignmentId: string, accept: boolean) {
   return callWithSession<{ mailed: number }>("answer-shifts", { action: "change", assignmentId, accept });
 }
 
-export type TimesLine = { shiftId: string; kind: "times"; starts: string; ends: string } | { shiftId: string; kind: "cannot" | "extra" };
+export type TimesLine =
+  | { shiftId: string; kind: "times"; starts: string; ends: string }
+  | { shiftId: string; kind: "cannot" | "extra" }
+  | { kind: "day"; day: string; starts: string; ends: string };
 
 /** Andere dagen of tijden voorstellen. */
 export function proposeShiftTimes(bookingId: string, lines: TimesLine[]) {

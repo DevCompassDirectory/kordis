@@ -89,6 +89,10 @@ Gebruik twee eigen accounts, een als bedrijf en een als zzp'er, of het testaccou
     1. Log in als zzp'er, open een klus met shifts en kies Andere dagen of tijden voorstellen. Zet een shift op andere tijden en verstuur.
     2. Log in als planner en open Inhuur van dat project. Kies Bekijk voorstel en dan Ander voorstel. Pas de tijden aan en verstuur.
     3. Log weer in als zzp'er: op de klus staat het voorstel van het bedrijf, met Akkoord en Afwijzen. Na Akkoord staan je shifts op de tijden van het bedrijf.
+32. **Een dag toevoegen in een voorstel** (P.21, 26-12). Migratie 0096 en `answer-shifts` staan sinds 26-12 in het project.
+    1. Log in als zzp'er, open een klus met shifts en kies Andere dagen of tijden voorstellen. Kies Een dag toevoegen, vul een dag, een begin en een eind in en verstuur.
+    2. Log in als planner en open Inhuur van dat project. Bij Bekijk voorstel staat de dag als Dag erbij met de tijden. Kies Akkoord.
+    3. In Dagen staat nu een shift op die dag met de naam van zijn rol, en hij staat erop.
 
 ## 2a. Het nieuwe ontwerp (MD, besloten op 26-12)
 

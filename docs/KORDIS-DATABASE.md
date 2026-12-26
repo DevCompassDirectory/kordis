@@ -4731,9 +4731,10 @@ create table shift_proposals (
 create table shift_proposal_lines (
   id            uuid primary key default gen_random_uuid(),
   proposal_id   uuid not null references shift_proposals(id) on delete cascade,
-  shift_id      uuid not null references shifts(id) on delete cascade,
+  shift_id      uuid references shifts(id) on delete cascade,  -- leeg bij een dag erbij (P.21)
   assignment_id uuid references shift_assignments(id) on delete cascade,
-  kind          text not null check (kind in ('times', 'cannot', 'extra')),
+  kind          text not null check (kind in ('times', 'cannot', 'extra', 'day')),
+  day           date,                                          -- alleen bij een dag erbij
   starts_at     timestamptz,
   ends_at       timestamptz
 );
@@ -4743,6 +4744,7 @@ create table shift_proposal_lines (
 |---|---|
 | `propose_shift_times` | een voorstel van de zzp'er op zijn eigen shifts, of van het bedrijf op de tijden van zijn shifts |
 | `respond_to_shift_proposal` | de andere kant antwoordt. Akkoord: de shifts van zijn klus worden wat er voorgesteld is. Afwijzen van een voorstel van de zzp'er laat alles zoals het was. Zegt de zzp'er nee op nieuwe tijden van het bedrijf, dan komen die plekken open (J1 5) |
+| Een dag erbij (P.21) | een regel `day` van de zzp'er: een dag binnen zijn klus met begin en eind, zonder shift. Pas bij Akkoord van het bedrijf wordt het een shift, met de naam van zijn rol, een plek voor zijn rol en hem erop (`respond_to_shift_proposal`, 0096). Een tegenvoorstel laat hem weg |
 | `counter_shift_proposal` | het bedrijf beantwoordt een open voorstel van de zzp'er met andere tijden per shift (Ander voorstel, P.20). In een stap: het voorstel van het bedrijf wordt gemaakt zoals bij `propose_shift_times`, met dezelfde melding en mail, en dat van de zzp'er krijgt de stand `countered`. Alleen tijden, alleen wie de klus mag beheren (0095) |
 
 ### 15.4 Afmelden, bevestigen en eigen personeel

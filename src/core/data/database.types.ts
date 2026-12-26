@@ -5384,30 +5384,33 @@ export type Database = {
       shift_proposal_lines: {
         Row: {
           assignment_id: string | null
+          day: string | null
           ends_at: string | null
           id: string
           kind: string
           proposal_id: string
-          shift_id: string
+          shift_id: string | null
           starts_at: string | null
         }
         ComputedFields: never
         Insert: {
           assignment_id?: string | null
+          day?: string | null
           ends_at?: string | null
           id?: string
           kind: string
           proposal_id: string
-          shift_id: string
+          shift_id?: string | null
           starts_at?: string | null
         }
         Update: {
           assignment_id?: string | null
+          day?: string | null
           ends_at?: string | null
           id?: string
           kind?: string
           proposal_id?: string
-          shift_id?: string
+          shift_id?: string | null
           starts_at?: string | null
         }
         Relationships: [

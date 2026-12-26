@@ -5105,6 +5105,42 @@ select test.ok('N724 akkoord van de zzp''er: de tijden van het tegenvoorstel gel
   and (select state = 'accepted' and starts_at = ((current_date + 30) + time '11:00') at time zone 'Europe/Amsterdam'
          from shift_assignments where id = test.id('aZ1')));
 update shift_assignments set starts_at = null, ends_at = null where id = test.id('aZ1');
+-- P.21: a day he misses, in his proposal (0096).
+select test.ok('N725 een dag erbij: alleen van de zzp''er, binnen zijn klus, met een eind na het begin',
+  propose_shift_times(test.id('Z1'), test.id('bP4'), jsonb_build_array(jsonb_build_object('kind', 'day', 'day', (select ends_on + 1 from bookings where id = test.id('bP4')),
+    'starts', ((select ends_on + 1 from bookings where id = test.id('bP4')) + time '20:00') at time zone 'Europe/Amsterdam', 'ends', ((select ends_on + 1 from bookings where id = test.id('bP4')) + time '23:00') at time zone 'Europe/Amsterdam'))) ->> 'code' = 'invalid'
+  and propose_shift_times(test.id('P'), test.id('bP4'), jsonb_build_array(jsonb_build_object('kind', 'day', 'day', (select starts_on from bookings where id = test.id('bP4')),
+    'starts', ((select starts_on from bookings where id = test.id('bP4')) + time '20:00') at time zone 'Europe/Amsterdam', 'ends', ((select starts_on from bookings where id = test.id('bP4')) + time '23:00') at time zone 'Europe/Amsterdam'))) ->> 'code' = 'invalid'
+  and propose_shift_times(test.id('Z1'), test.id('bP4'), jsonb_build_array(jsonb_build_object('kind', 'day', 'day', (select starts_on from bookings where id = test.id('bP4')),
+    'starts', ((select starts_on from bookings where id = test.id('bP4')) + time '20:00') at time zone 'Europe/Amsterdam', 'ends', ((select starts_on from bookings where id = test.id('bP4')) + time '19:00') at time zone 'Europe/Amsterdam'))) ->> 'code' = 'invalid'
+  and not exists (select 1 from shift_proposals where booking_id = test.id('bP4') and state = 'open'));
+select test.keep('n726', propose_shift_times(test.id('Z1'), test.id('bP4'), jsonb_build_array(jsonb_build_object('kind', 'day', 'day', (select starts_on from bookings where id = test.id('bP4')),
+    'starts', ((select starts_on from bookings where id = test.id('bP4')) + time '20:00') at time zone 'Europe/Amsterdam', 'ends', ((select starts_on from bookings where id = test.id('bP4')) + time '23:00') at time zone 'Europe/Amsterdam'))));
+select test.ok('N726 een voorgestelde dag is nog geen shift, en staat in het voorstel zonder shift',
+  test.got('n726') ->> 'code' = 'ok'
+  and not exists (select 1 from shifts where project_id = test.id('prP4') and day = (select starts_on from bookings where id = test.id('bP4'))
+                    and starts_at = ((select starts_on from bookings where id = test.id('bP4')) + time '20:00') at time zone 'Europe/Amsterdam')
+  and exists (select 1 from jsonb_array_elements(booking_shift_proposals(test.id('bP4'))) sp,
+                            jsonb_array_elements(sp -> 'lines') x
+               where x ->> 'kind' = 'day' and x ->> 'shiftId' is null and x ->> 'lineId' is not null
+                 and (x ->> 'day')::date = (select starts_on from bookings where id = test.id('bP4'))));
+select test.keep('n727', respond_to_shift_proposal(test.id('P'), (test.got('n726') ->> 'proposalId')::uuid, true));
+select test.put('shDay', id) from shifts where project_id = test.id('prP4') and day = (select starts_on from bookings where id = test.id('bP4'))
+   and starts_at = ((select starts_on from bookings where id = test.id('bP4')) + time '20:00') at time zone 'Europe/Amsterdam';
+select test.ok('N727 akkoord: de dag wordt een shift met de naam van zijn rol, een plek, en hij staat erop',
+  test.got('n727') ->> 'code' = 'ok'
+  and (select s.name = (select name from project_roles where id = test.id('rP4'))
+          and s.ends_at = ((select starts_on from bookings where id = test.id('bP4')) + time '23:00') at time zone 'Europe/Amsterdam'
+         from shifts s where s.id = test.id('shDay'))
+  and exists (select 1 from shift_needs where shift_id = test.id('shDay') and project_role_id = test.id('rP4') and headcount = 1)
+  and exists (select 1 from shift_assignments where shift_id = test.id('shDay') and booking_id = test.id('bP4') and state = 'accepted'));
+delete from shifts where id = test.id('shDay');
+select test.keep('n728', propose_shift_times(test.id('Z1'), test.id('bP4'), jsonb_build_array(jsonb_build_object('kind', 'day', 'day', (select starts_on from bookings where id = test.id('bP4')),
+    'starts', ((select starts_on from bookings where id = test.id('bP4')) + time '20:00') at time zone 'Europe/Amsterdam', 'ends', ((select starts_on from bookings where id = test.id('bP4')) + time '23:00') at time zone 'Europe/Amsterdam'))));
+select respond_to_shift_proposal(test.id('P'), (test.got('n728') ->> 'proposalId')::uuid, false);
+select test.ok('N728 afwijzen: er komt geen shift',
+  not exists (select 1 from shifts where project_id = test.id('prP4') and day = (select starts_on from bookings where id = test.id('bP4'))
+                and starts_at = ((select starts_on from bookings where id = test.id('bP4')) + time '20:00') at time zone 'Europe/Amsterdam'));
 select test.ok('N327 de laatste shift van een klus leeg maken is de klus annuleren',
   clear_assignment(test.id('P'), test.id('aZ1')) ->> 'code' = 'last_shift');
 

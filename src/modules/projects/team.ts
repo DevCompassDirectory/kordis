@@ -180,12 +180,14 @@ export function waitingSignedOff(
 }
 
 export interface WorkerProposalLine {
-  shiftId: string;
-  name: string;
+  lineId: string;
+  /** Empty for a day he adds (P.21): it becomes a shift only when the company says Akkoord. */
+  shiftId: string | null;
+  name: string | null;
   day: string;
-  kind: "times" | "cannot" | "extra";
-  askedStartsAt: string;
-  askedEndsAt: string;
+  kind: "times" | "cannot" | "extra" | "day";
+  askedStartsAt: string | null;
+  askedEndsAt: string | null;
   startsAt: string | null;
   endsAt: string | null;
 }

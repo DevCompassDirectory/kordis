@@ -196,6 +196,15 @@ describe("answer-shifts", () => {
     expect(await last.json()).toMatchObject({ error: { code: "conflict", reason: "last_shift" } });
   });
 
+  it("a day he misses goes along in his proposal, without a shift (P.21)", async () => {
+    const { deps } = setup();
+    calls.length = 0;
+    const lines = [{ kind: "day", day: "2027-03-04", starts: "2027-03-04T20:00:00+01:00", ends: "2027-03-04T23:00:00+01:00" }];
+    expect((await handle(post({ action: "propose", bookingId: BOOKING, lines }), deps)).status).toBe(200);
+    expect(calls).toEqual([["propose_shift_times", { p_actor: "planner-1", p_booking: BOOKING, p_lines: lines }]]);
+    expect((await handle(post({ action: "propose", bookingId: BOOKING, lines: [{ kind: "day", day: "4 maart", starts: lines[0]!.starts, ends: lines[0]!.ends }] }), deps)).status).toBe(400);
+  });
+
   it("a counter-proposal of the planner: only times, to counter_shift_proposal", async () => {
     const { deps } = setup();
     calls.length = 0;

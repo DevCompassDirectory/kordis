@@ -23,6 +23,7 @@ const line = z.discriminatedUnion("kind", [
   timesLine,
   z.object({ shiftId: id, kind: z.literal("cannot") }),
   z.object({ shiftId: id, kind: z.literal("extra") }),
+  z.object({ kind: z.literal("day"), day: z.string().date(), starts: z.string().datetime({ offset: true }), ends: z.string().datetime({ offset: true }) }),
 ]);
 
 export const schema = z.discriminatedUnion("action", [

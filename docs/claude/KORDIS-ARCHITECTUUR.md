@@ -1851,7 +1851,7 @@ Gebouwd in P.10. De keuzes die nergens stonden, de eenvoudigste:
 | Nieuwe tijden | per shift Akkoord of Kan ik niet (`answer_shift_change`). Kan ik niet op de laatste shift kan niet: dan is het Ik kan toch niet, de hele klus |
 | Begonnen zonder antwoord | `shifts_without_answer` in de herinneringen zet een melding voor de planner, een keer per plek. In Inhuur staat dan Plek houden (`keep_assignment`) of Plek leegmaken |
 | Het voorstel van de zzp'er | `worker_proposals` geeft de open voorstellen van een project, voor Bekijk voorstel in Inhuur, met Akkoord, Afwijzen en (sinds P.20, 3.127) Ander voorstel |
-| Een dag toevoegen | in het voorstel van de zzp'er komt later. Nu per shift Zoals gevraagd, Andere tijden of Kan ik niet |
+| Een dag toevoegen | in het voorstel van de zzp'er sinds P.21 (3.128), naast per shift Zoals gevraagd, Andere tijden of Kan ik niet |
 | De agenda | `my_shifts` geeft zijn eigen shifts. Een klus met shifts staat in de agenda als zijn shifts, elk op zijn dag met de tijd, gestippeld tot de planning is bevestigd. Een kaart met Afmelden. In het agendabestand (H6) staat elke shift met tijden en STATUS TENTATIVE of CONFIRMED |
 | Afmelden | zonder reden, zoals 3.90. In Inhuur zegt Wat op je wacht wie zich afmeldde als zijn plek open is, met Vervanger kiezen |
 | Wat later komt | afmelden als crewlid en het antwoord van een leverancier, en J12 (P.13, zoals BOUWPLAN; 3.107). De shifts in een uitvraag kwamen met P.11 (3.104) |
@@ -2387,10 +2387,22 @@ Keuzes waar PL-12 en E3 10 niets over zeggen.
 | Onderwerp | Keuze |
 |---|---|
 | Waar | Bekijk voorstel in Inhuur (J2) krijgt Ander voorstel naast Akkoord en Afwijzen. Per shift uit zijn voorstel een begin en een eind, ingevuld met wat hij voorstelde; waar hij Kan ik niet zei, met wat er gevraagd was. Daarna Voorstel versturen of Annuleren |
-| Wat het bedrijf voorstelt | alleen tijden, op de shifts van zijn voorstel. Een dag erbij komt met P.21. Een regel van een shift die hij erbij wil, heeft nog geen plek: die beantwoordt het bedrijf met Akkoord of Afwijzen |
+| Wat het bedrijf voorstelt | alleen tijden, op de shifts van zijn voorstel. Een dag die hij erbij wil, gaat niet mee (3.128). Een regel van een shift die hij erbij wil, heeft nog geen plek: die beantwoordt het bedrijf met Akkoord of Afwijzen |
 | De database | `counter_shift_proposal` (0095) maakt het voorstel van het bedrijf via `propose_shift_times` en zet dat van de zzp'er op de nieuwe stand `countered`, in een stap. Per klus en kant blijft er hooguit een open voorstel |
 | De functie | `answer-shifts` met de actie `counter`, zoals de andere antwoorden op shifts (3.103) |
 | Bij de zzp'er | niets nieuws: het voorstel van het bedrijf staat al op D2 en F4 met Akkoord en Afwijzen (een verstuurde klus), of per shift als Wacht op je akkoord over tijden (een geaccepteerde klus). Na Afwijzen kan hij een nieuw voorstel doen |
 | In Inhuur | zijn plek blijft staan zoals hij was tot hij antwoordt; geen eigen tekst Wacht op {naam} |
 | De mail | dezelfde als bij elk voorstel van het bedrijf op tijden, zonder prijs |
+
+### 3.128 Een dag toevoegen in een voorstel (26-12, P.21)
+
+| Onderwerp | Keuze |
+|---|---|
+| Bij de zzp'er (D2, F4) | onder de shifts in Andere dagen of tijden voorstellen de knop Een dag toevoegen. Per dag: Dag, Begin, Eind en Dag weghalen. In zijn open voorstel staat de dag als Dag erbij met de tijden |
+| Welke dag | alleen binnen de periode van zijn klus, zodat de periode in de opdrachtbevestiging niet verandert. Het eind na het begin en binnen 24 uur, zoals bij een shift |
+| De database | een regel van de soort `day`, zonder shift, met een dag en tijden (0096). Alleen de zzp'er stelt een dag voor |
+| Akkoord | maakt de shift: op die dag en met die tijden, met de naam van zijn rol (de planner kan hem in Dagen anders noemen), een plek voor zijn rol, en hij staat erop: geaccepteerd als de klus geaccepteerd is, anders gevraagd zoals zijn andere shifts |
+| Afwijzen | er komt geen shift |
+| Ander voorstel | gaat alleen over de bestaande shifts; de dag erbij valt weg. Wil het bedrijf die dag wel, dan gaat het eerst akkoord, of zet de planner de shift zelf in Dagen |
+| Teksten | geen nieuwe: `job.times.addDay`, `.addDay.date`, `.addDay.remove`, `job.times.row.added` en `job.times.row.other` stonden er al |
 

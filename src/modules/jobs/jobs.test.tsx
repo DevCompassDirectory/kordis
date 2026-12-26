@@ -368,6 +368,35 @@ describe("F4 de shifts van de klus (P.10)", () => {
     await waitFor(() => expect(calls.at(-1)).toEqual({ name: "answer-shifts", body: { action: "propose", bookingId: "b1", lines: [{ shiftId: "s2", kind: "cannot" }] } }));
   });
 
+  it("een dag toevoegen (P.21): binnen zijn klus, met tijden, en weghalen kan", async () => {
+    const calls = functions(() => ({ ok: true, data: { proposalId: "sp1", mailed: 1 } }));
+    const { user } = open("/klussen/b1", { rpc: { job_detail: job({ intakeValid: true, step: sent, messages: [], shifts: [shift(1)], shiftProposals: [] }) } });
+    await user.click(await screen.findByRole("button", { name: "Andere dagen of tijden voorstellen" }));
+    await user.click(screen.getByRole("button", { name: "Een dag toevoegen" }));
+    await user.click(screen.getByRole("button", { name: "Een dag toevoegen" }));
+    expect(screen.getAllByRole("button", { name: "Dag weghalen" })).toHaveLength(2);
+    await user.click(screen.getAllByRole("button", { name: "Dag weghalen" })[1]!);
+    const date = screen.getByLabelText("Dag") as HTMLInputElement;
+    expect(date.min).toBe("2099-06-11");
+    expect(date.max).toBe("2099-06-13");
+    await user.click(screen.getByRole("button", { name: "Voorstel versturen" }));
+    expect(await screen.findByText("Vul een begin en een eind in.")).toBeTruthy();
+    const block = document.querySelector('[data-times-day]') as HTMLElement;
+    await user.type(within(block).getByLabelText("Begin"), "20:00");
+    await user.type(within(block).getByLabelText("Eind"), "23:00");
+    await user.click(screen.getByRole("button", { name: "Voorstel versturen" }));
+    await waitFor(() =>
+      expect(calls.at(-1)).toEqual({
+        name: "answer-shifts",
+        body: {
+          action: "propose",
+          bookingId: "b1",
+          lines: [{ kind: "day", day: "2099-06-11", starts: "2099-06-11T18:00:00.000Z", ends: "2099-06-11T21:00:00.000Z" }],
+        },
+      }),
+    );
+  });
+
   it("niets anders dan gevraagd: er gaat geen voorstel weg", async () => {
     const calls = functions(() => ({ ok: true, data: {} }));
     const { user } = open("/klussen/b1", { rpc: { job_detail: job({ intakeValid: true, step: sent, messages: [], shifts: [shift(1)], shiftProposals: [] }) } });

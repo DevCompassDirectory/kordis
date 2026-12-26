@@ -717,6 +717,52 @@ describe("J2 Inhuur, the tab", () => {
       });
     });
 
+    it("a day he adds (P.21): shown with its times, Akkoord answers it, and a counter leaves it out", async () => {
+      const calls = functions(() => ({ ok: true, data: { mailed: 1 } }));
+      const withDay = {
+        ...counterProposal,
+        proposal: {
+          ...counterProposal.proposal,
+          lines: [
+            { ...counterProposal.proposal.lines[0]!, lineId: "l1" },
+            {
+              lineId: "l2",
+              shiftId: null,
+              name: null,
+              day: "2099-06-12",
+              kind: "day",
+              askedStartsAt: null,
+              askedEndsAt: null,
+              startsAt: "2099-06-12T18:00:00Z",
+              endsAt: "2099-06-12T21:00:00Z",
+            },
+          ],
+        },
+      };
+      const { user } = open(
+        plan([shift("s1", "2099-06-10", "Opbouw")]),
+        undefined,
+        undefined,
+        { worker_proposals: [withDay] },
+      );
+      await user.click(
+        await screen.findByRole("button", { name: "Bekijk voorstel" }),
+      );
+      const dialog = await screen.findByRole("dialog");
+      expect(within(dialog).getByText(/Dag erbij/)).toBeTruthy();
+      expect(within(dialog).getByText("20:00 tot 23:00")).toBeTruthy();
+      await user.click(
+        within(dialog).getByRole("button", { name: "Ander voorstel" }),
+      );
+      expect(within(dialog).getAllByLabelText("Begin")).toHaveLength(1);
+      await user.click(
+        within(dialog).getByRole("button", { name: "Voorstel versturen" }),
+      );
+      await screen.findByText("Je voorstel is verstuurd.");
+      const body = calls.at(-1)!.body as { lines: Array<{ shiftId: string }> };
+      expect(body.lines.map((l) => l.shiftId)).toEqual(["s1"]);
+    });
+
     it("refuses an end equal to the begin, and Annuleren goes back to Akkoord and Afwijzen", async () => {
       const { calls, user, dialog } = await openCounter();
       const before = calls.length;

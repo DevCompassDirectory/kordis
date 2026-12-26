@@ -21,13 +21,13 @@ type Times = Record<string, { start: string; end: string }>;
 function startTimes(lines: WorkerProposalLine[]): Times {
   return Object.fromEntries(
     lines.map((l) => [
-      l.shiftId,
+      l.shiftId!,
       {
         start: shiftTimeOf(
-          l.kind === "times" && l.startsAt ? l.startsAt : l.askedStartsAt,
+          l.kind === "times" && l.startsAt ? l.startsAt : l.askedStartsAt!,
         ),
         end: shiftTimeOf(
-          l.kind === "times" && l.endsAt ? l.endsAt : l.askedEndsAt,
+          l.kind === "times" && l.endsAt ? l.endsAt : l.askedEndsAt!,
         ),
       },
     ]),
@@ -52,18 +52,21 @@ export function TimesProposalDialog({
   const [times, setTimes] = useState<Times | null>(null);
   if (!proposal) return null;
   // A shift he wants to add has no place of his yet; the company answers it with Akkoord or Afwijzen only.
-  const counterable = proposal.proposal.lines.filter((l) => l.kind !== "extra");
+  // A day he adds has no shift yet either (P.21): Akkoord makes it one; a counter leaves it out (ARCHITECTUUR 3.128).
+  const counterable = proposal.proposal.lines.filter(
+    (l) => (l.kind === "times" || l.kind === "cannot") && l.shiftId,
+  );
 
   async function counter() {
     if (!times) return;
     const lines = [];
     for (const l of counterable) {
-      const t = times[l.shiftId];
+      const t = times[l.shiftId!];
       if (!t?.start || !t.end) return setError("time");
       if (t.start === t.end) return setError("end");
       const starts = shiftMoment(l.day, t.start);
       lines.push({
-        shiftId: l.shiftId,
+        shiftId: l.shiftId!,
         kind: "times" as const,
         starts,
         ends: shiftMoment(l.day, t.end, starts),
@@ -154,11 +157,23 @@ export function TimesProposalDialog({
       >
         <ul className="m-0 flex list-none flex-col gap-3 p-0">
           {proposal.proposal.lines.map((l) => (
-            <li key={l.shiftId} className="flex flex-col gap-1">
+            <li key={l.lineId ?? l.shiftId} className="flex flex-col gap-1">
               <span className="text-[14px] leading-[22px] font-medium">
-                {formatShortDay(l.day)} {l.name}
+                {formatShortDay(l.day)}{" "}
+                {l.kind === "day" ? text("job.times.row.added") : l.name}
               </span>
-              {l.kind === "times" && l.startsAt && l.endsAt ? (
+              {l.kind === "day" && l.startsAt && l.endsAt ? (
+                <span className="text-[14px] leading-[22px] text-text-secondary">
+                  {text("job.times.row.other", {
+                    start: shiftTimeOf(l.startsAt),
+                    end: shiftTimeOf(l.endsAt),
+                  })}
+                </span>
+              ) : l.kind === "times" &&
+                l.startsAt &&
+                l.endsAt &&
+                l.askedStartsAt &&
+                l.askedEndsAt ? (
                 <TimesChange
                   before={{ startsAt: l.askedStartsAt, endsAt: l.askedEndsAt }}
                   after={{ startsAt: l.startsAt, endsAt: l.endsAt }}
@@ -174,16 +189,16 @@ export function TimesProposalDialog({
                   )}
                 </span>
               )}
-              {times && times[l.shiftId] && (
+              {times && l.shiftId && times[l.shiftId] && (
                 <div className="mt-1 flex flex-wrap gap-3">
                   <Field label={text("job.times.start")}>
                     <TimeInput
                       name={`counter-start-${l.shiftId}`}
-                      value={times[l.shiftId]!.start}
+                      value={times[l.shiftId!]!.start}
                       onChange={(start) =>
                         setTimes((all) => ({
                           ...all,
-                          [l.shiftId]: { ...all![l.shiftId]!, start },
+                          [l.shiftId!]: { ...all![l.shiftId!]!, start },
                         }))
                       }
                     />
@@ -191,11 +206,11 @@ export function TimesProposalDialog({
                   <Field label={text("job.times.end")}>
                     <TimeInput
                       name={`counter-end-${l.shiftId}`}
-                      value={times[l.shiftId]!.end}
+                      value={times[l.shiftId!]!.end}
                       onChange={(end) =>
                         setTimes((all) => ({
                           ...all,
-                          [l.shiftId]: { ...all![l.shiftId]!, end },
+                          [l.shiftId!]: { ...all![l.shiftId!]!, end },
                         }))
                       }
                     />
