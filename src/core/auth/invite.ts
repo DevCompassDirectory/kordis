@@ -3,7 +3,8 @@
 import { type FunctionResult, callFunction } from "~/core/data/callFunction";
 import { accessToken } from "./session";
 
-export type InviteRole = "planner" | "project_lead" | "employee";
+/** crew: a crewlid of a supplier, invited from Mijn crew (J13). */
+export type InviteRole = "planner" | "project_lead" | "employee" | "crew";
 
 export type InviteViewData =
   | {

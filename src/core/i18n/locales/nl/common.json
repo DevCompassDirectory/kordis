@@ -92,5 +92,7 @@
   "filter.all": "Alle",
   "filter.from": "Van",
   "filter.to": "Tot en met",
-  "filter.search": "Zoeken"
+  "filter.search": "Zoeken",
+  "role.crew": "Crewlid",
+  "role.crew.can": "Zijn eigen shifts in de agenda, zijn paspoort, wat hij moet tekenen en Berichten."
 }

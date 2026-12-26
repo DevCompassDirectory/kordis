@@ -57,6 +57,23 @@ describe("the navigation per kind of company (COMPONENTS 5.4)", () => {
     expect(work("crew")).toEqual(["Startpunt", "Agenda", "Paspoort"]);
   });
 
+  it("the group Crew leveren: Aanvragen and Mijn crew for owner and planner, once Crew leveren was on (H4 10)", () => {
+    const crew = (p: ActiveParty) => labels(p).filter(([g]) => g === "crew").map(([, l]) => l);
+    expect(crew(party({}))).toEqual([]);
+    expect(crew(party({ canSupplyCrew: true, crewSupplySince: null }))).toEqual([]);
+    const since = "2026-12-20T10:00:00+00:00";
+    expect(crew(party({ canSupplyCrew: true, crewSupplySince: since }))).toEqual(["Aanvragen", "Mijn crew"]);
+    expect(crew(party({ role: "planner", canSupplyCrew: true, crewSupplySince: since }))).toEqual(["Aanvragen", "Mijn crew"]);
+    // Turned off: the group stays; the pages say it is off.
+    expect(crew(party({ canSupplyCrew: false, crewSupplySince: since }))).toEqual(["Aanvragen", "Mijn crew"]);
+    for (const role of ["project_lead", "employee", "crew"] as const) expect(crew(party({ role, canSupplyCrew: true, crewSupplySince: since }))).toEqual([]);
+    // A sole trader who hires himself has the rights of the owner (E00 1).
+    expect(crew(party({ kind: "sole_trader", canHostProjects: true, canSupplyCrew: true, crewSupplySince: since }))).toEqual(["Aanvragen", "Mijn crew"]);
+    // After Werk, before the rest.
+    expect(buildNavigation(party({ crewSupplySince: since })).map((i) => i.group)).toEqual([...Array(7).fill("work"), "crew", "crew", "everyone", "everyone", "footer"]);
+    expect(visibleNavigation(party({ crewSupplySince: since })).map((i) => i.route)).toContain("crewRequests");
+  });
+
   it("has no group Modules during the pilot, and never the word organisatie for a sole trader", () => {
     for (const p of [party({}), party({ kind: "sole_trader", canHostProjects: true })]) {
       expect(buildNavigation(p).some((i) => i.group === "modules")).toBe(false);

@@ -119,11 +119,11 @@ export const personStepActionKey = {
   cancelled: null,
 } as const satisfies { readonly [K in PersonStep]: TextKey | null };
 
-/** The roles within a company. `crew` gets its word with the module Planning. */
+/** The roles within a company. `crew` is called Crewlid (D1, P.13). */
 export const orgRoleLabelKey = {
   owner: "common.role.owner",
   planner: "common.role.planner",
   project_lead: "common.role.project_lead",
   employee: "common.role.employee",
-  crew: null,
+  crew: "common.role.crew",
 } as const satisfies { readonly [K in OrgRole]: TextKey | null };

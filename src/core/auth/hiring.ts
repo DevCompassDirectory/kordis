@@ -13,6 +13,8 @@ export interface Plan {
   canHostProjects: boolean;
   /** Crew leveren aan (H4 10). */
   canSupplyCrew: boolean;
+  /** Since when Crew leveren was first on (0084); null when it never was. */
+  crewSupplySince: string | null;
   freeLeft: number;
   /** The core module: from the pilot, a subscription or free, and until when. Null: none that holds. */
   core: { source: "pilot" | "subscription" | "free"; validUntil: string | null } | null;
@@ -22,7 +24,7 @@ export async function fetchPlan(orgId: string, today: string = new Date().toISOS
   const client = getSupabase();
   if (!client) throw new Error("Supabase is not configured");
   const [org, rights] = await Promise.all([
-    client.from("organizations").select("kind, can_host_projects, can_supply_crew, free_dossiers_used").eq("id", orgId).single(),
+    client.from("organizations").select("kind, can_host_projects, can_supply_crew, crew_supply_since, free_dossiers_used").eq("id", orgId).single(),
     client.from("org_entitlements").select("source, valid_until").eq("org_id", orgId).eq("module_key", "core").eq("is_active", true),
   ]);
   if (org.error) throw org.error;
@@ -32,6 +34,7 @@ export async function fetchPlan(orgId: string, today: string = new Date().toISOS
     kind: org.data.kind === "sole_trader" ? "sole_trader" : "company",
     canHostProjects: org.data.can_host_projects,
     canSupplyCrew: org.data.can_supply_crew,
+    crewSupplySince: org.data.crew_supply_since ?? null,
     freeLeft: Math.max(0, freeDossiers - org.data.free_dossiers_used),
     core: holds ? { source: holds.source as "pilot" | "subscription" | "free", validUntil: holds.valid_until } : null,
   };

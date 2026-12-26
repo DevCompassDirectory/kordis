@@ -3,8 +3,11 @@
 // their panel, and Overzicht en bevestigen. The planner chooses open places; Wie puts his own
 // people on at once, or invites someone from his network with Persoon inhuren as a panel, or asks more people at
 // once with the panel Uitvraag (P.11); Bekijk antwoorden assigns from it. ?uitvraag=nieuw or ?uitvraag=<id> opens
-// those panels, so /uitvragen/nieuw, /uitvragen/:id and a notification land here. Kordis fills nothing by
-// itself and ranks nobody (J2 8). Archived or after the subscription ends: everything readable, nothing changeable.
+// those panels, so /uitvragen/nieuw, /uitvragen/:id and a notification land here. Crew aanvragen (P.13a) asks a
+// crew supplier for the chosen places; the names it gives wait here with Bekijk namen, and a place or the whole
+// request can be withdrawn. Of crew the company sees only the name and whether a required certificate is missing.
+// Kordis fills nothing by itself and ranks nobody (J2 8). Archived or after the subscription ends: everything
+// readable, nothing changeable.
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
@@ -18,6 +21,8 @@ import { WaitingList } from "~/core/patterns";
 import { href } from "~/core/routing/paths";
 import { Button, ConfirmDialog, ErrorState, InlineNotice, Modal, Select, Skeleton, Tabs, tabPanelProps, useToast } from "~/core/ui";
 import { DayView } from "~/modules/projects/components/team/DayView";
+import { CrewNames } from "~/modules/projects/components/team/CrewNames";
+import { CrewRequestPanel } from "~/modules/projects/components/team/CrewRequestPanel";
 import { SelectionBar } from "~/modules/projects/components/team/SelectionBar";
 import { TeamHire } from "~/modules/projects/components/team/TeamHire";
 import { TeamOverview } from "~/modules/projects/components/team/TeamOverview";
@@ -28,6 +33,7 @@ import { CancelDialog } from "~/modules/projects/components/CancelDialog";
 import { MessagesDialog } from "~/modules/projects/components/MessagesDialog";
 import { PersonPanel } from "~/modules/projects/components/team/PersonPanel";
 import { TeamPeople } from "~/modules/projects/components/team/TeamPeople";
+import { CrewPersonPanel } from "~/modules/projects/components/team/CrewPersonPanel";
 import { TimesProposalDialog } from "~/modules/projects/components/team/TimesProposalDialog";
 import { fetchPeople, type PeoplePerson, remindBooking } from "~/modules/projects/people";
 import { useProjectOutlet } from "~/modules/projects/pages/ProjectPage";
@@ -36,6 +42,13 @@ import {
   addBookingShifts,
   clearAssignment,
   confirmPlanning,
+  type CrewGroup,
+  type CrewPerson,
+  type CrewRequest,
+  crewRequestOf,
+  crewRequestRuns,
+  crewRequestsKey,
+  fetchCrewRequests,
   type NetworkCandidate,
   planMember,
   setAssignmentRole,
@@ -51,8 +64,13 @@ import {
   inquiryWaiting,
   keepAssignment,
   waitingNoAnswer,
+  waitingCrewChanged,
+  waitingCrewNames,
+  waitingCrewSignedOff,
   waitingOnTimes,
   waitingSignedOff,
+  withdrawCrewRequest,
+  withdrawCrewSlot,
   type WorkerProposal,
 } from "~/modules/projects/team";
 import { projectKey } from "~/modules/projects/useProject";
@@ -83,6 +101,13 @@ export default function ProjectTeamTab() {
   const people = useQuery({ queryKey: ["projectPeople", project.id], queryFn: () => fetchPeople(project.id) });
   const timesProposals = useQuery({ queryKey: ["workerProposals", project.id], queryFn: () => fetchWorkerProposals(project.id) });
   const [viewing, setViewing] = useState<WorkerProposal | null>(null);
+  // Crew of a supplier (P.13a): the requests of the project with only the names and the missing certificates.
+  const crew = useQuery({ queryKey: crewRequestsKey(project.id), queryFn: () => fetchCrewRequests(project.id) });
+  const [crewAsking, setCrewAsking] = useState(false);
+  const [namesOf, setNamesOf] = useState<string | null>(null);
+  const [slotWithdraw, setSlotWithdraw] = useState<{ assignmentId: string; request: CrewRequest } | null>(null);
+  const [crewPanel, setCrewPanel] = useState<{ person: CrewPerson; group: CrewGroup } | null>(null);
+  const [requestWithdraw, setRequestWithdraw] = useState<CrewRequest | null>(null);
   // ?persoon= from a dossier opens his panel on Per persoon (E4.1 4); closing it takes the word off the address.
   const asked = params.get("persoon");
   const [chosen, setPanel] = useState<PeoplePerson | null>(null);
@@ -100,6 +125,8 @@ export default function ProjectTeamTab() {
   const [messaging, setMessaging] = useState<PeoplePerson | null>(null);
   const [cancelling, setCancelling] = useState<PeoplePerson | null>(null);
   const canHire = party.status === "ready" && hasPermission(party.party.role, "booking.create", { isProjectLead: project.viewer === "project_lead" });
+  // Crew aanvragen en intrekken: owner and planner. A project lead sees the request and the names, no price (E00 1).
+  const canRequestCrew = party.status === "ready" && hasPermission(party.party.role, "crew_request.manage");
   // The inquiry per shift of this project (P.11): concepts and answers wait here; ?uitvraag= opens a panel.
   const inquiries = useQuery({ queryKey: ["projectInquiries", project.id], queryFn: () => fetchProjectInquiries(project.id) });
   const [inquiryChosen, setInquiry] = useState<(InquiryOpen & { slots?: Slot[] }) | null>(null);
@@ -126,6 +153,7 @@ export default function ProjectTeamTab() {
     await queryClient.invalidateQueries({ queryKey: ["projectPeople", project.id] });
     await queryClient.invalidateQueries({ queryKey: ["workerProposals", project.id] });
     await queryClient.invalidateQueries({ queryKey: ["projectInquiries", project.id] });
+    await queryClient.invalidateQueries({ queryKey: crewRequestsKey(project.id) });
   };
 
   const problem = (error: Parameters<typeof errorText>[0]) => {
@@ -190,6 +218,78 @@ export default function ProjectTeamTab() {
       )}
     </>
   );
+  const namesRequest = namesOf ? (crew.data?.requests.find((r) => r.id === namesOf) ?? null) : null;
+  const crewDialogs = (
+    <>
+      {namesRequest && crew.data && (
+        <CrewNames
+          request={namesRequest}
+          crew={crew.data}
+          lead={!canRequestCrew}
+          onWithdraw={
+            canRequestCrew && canEdit && crewRequestRuns(namesRequest)
+              ? () => {
+                  setNamesOf(null);
+                  setRequestWithdraw(namesRequest);
+                }
+              : undefined
+          }
+          onClose={() => setNamesOf(null)}
+        />
+      )}
+      {crewPanel && crew.data && (
+        <CrewPersonPanel
+          person={crewPanel.person}
+          supplierName={crewPanel.group.supplierName}
+          planning={plan}
+          crew={crew.data}
+          roleNames={roleNames}
+          onWithdraw={(() => {
+            const request = crew.data.requests.find((r) => r.id === crewPanel.person.requestId);
+            return request && canRequestCrew && canEdit && crewRequestRuns(request)
+              ? (assignmentId: string) => {
+                  setCrewPanel(null);
+                  setSlotWithdraw({ assignmentId, request });
+                }
+              : undefined;
+          })()}
+          onClose={() => setCrewPanel(null)}
+        />
+      )}
+      {slotWithdraw && (
+        <ConfirmDialog
+          open
+          onClose={() => setSlotWithdraw(null)}
+          title={text("team.crew.cancelSlot.title")}
+          body={<p className="m-0">{text("team.crew.cancelSlot.body", { supplier: slotWithdraw.request.supplierName })}</p>}
+          confirmVerb={text("team.crew.cancelSlot.confirm")}
+          variant="danger"
+          onConfirm={async () => {
+            const result = await withdrawCrewSlot(slotWithdraw.assignmentId);
+            if (!result.ok) throw new Error(result.error.reason ?? result.error.code);
+            toast.confirm(text("team.crew.cancelSlot.done"));
+            await refresh();
+          }}
+        />
+      )}
+      {requestWithdraw && (
+        <ConfirmDialog
+          open
+          onClose={() => setRequestWithdraw(null)}
+          title={text("team.crew.cancelRequest.title")}
+          body={<p className="m-0">{text("team.crew.cancelRequest.body", { supplier: requestWithdraw.supplierName })}</p>}
+          confirmVerb={text("team.crew.cancelRequest.confirm")}
+          variant="danger"
+          onConfirm={async () => {
+            const result = await withdrawCrewRequest(requestWithdraw.id);
+            if (!result.ok) throw new Error(result.error.reason ?? result.error.code);
+            toast.confirm(text("team.crew.cancelRequest.done"));
+            await refresh();
+          }}
+        />
+      )}
+    </>
+  );
   const teamPeopleList = people.data ? (
     <TeamPeople
       projectId={project.id}
@@ -200,6 +300,8 @@ export default function ProjectTeamTab() {
       onMessage={setMessaging}
       onCancel={setCancelling}
       onChanged={refreshPeople}
+      crew={crew.data}
+      onOpenCrew={(person, group) => setCrewPanel({ person, group })}
     />
   ) : null;
   // A concept and a proposal about the terms wait on you here (J2 3); a reminder waits on someone else.
@@ -343,6 +445,28 @@ export default function ProjectTeamTab() {
     ) : null,
   }));
 
+  // P.13a: names of a supplier, a sign-off of his crew (no button: he chooses), a changed shift he has to answer.
+  const crewNamesWaiting = waitingCrewNames(plan, crew.data).map((r) => ({
+    key: `crew-names-${r.id}`,
+    text: text("team.waiting.names", { supplier: r.supplierName }),
+    action: (
+      <Button size="sm" onClick={() => setNamesOf(r.id)}>
+        {text("team.waiting.names.action")}
+      </Button>
+    ),
+  }));
+  const crewSignedOffWaiting = waitingCrewSignedOff(plan, crew.data).map(({ request, shift, assignmentId }) => ({
+    key: `crew-off-${assignmentId}`,
+    text: text("team.waiting.signedOff.crew", { supplier: request.supplierName, shift: shift.name }),
+    action: null,
+  }));
+  // It waits on the supplier: no button and not in the count of the step (J2 3).
+  const crewChangedWaiting = waitingCrewChanged(plan, crew.data).map(({ request, shift }) => ({
+    key: `crew-changed-${request.id}-${shift.id}`,
+    text: text("team.waiting.changed", { name: request.supplierName, shift: shift.name }),
+    action: null,
+  }));
+
   const inquiryWaitingRows = inquiryWaiting(inquiries.data).map((w) => ({
     key: `inquiry-${w.kind}-${w.id}`,
     text: w.kind === "draft" ? text("team.waiting.inquiryDraft") : text("team.waiting.answers", { count: w.count }),
@@ -395,7 +519,7 @@ export default function ProjectTeamTab() {
       {plan.changedSinceConfirm && <InlineNotice variant="neutral" title={text("team.confirmed.changed")} />}
       {canEdit && totals.count.open === 0 && totals.count.asked === 0 && !plan.confirmedAt && <InlineNotice variant="neutral" title={text("team.allFilled")} />}
 
-      <WaitingList title={text("team.waiting.title")} items={[...jobWaiting, ...inquiryWaitingRows, ...proposalsWaiting, ...signedOffWaiting, ...noAnswerWaiting, ...timesWaiting]} />
+      <WaitingList title={text("team.waiting.title")} items={[...jobWaiting, ...inquiryWaitingRows, ...proposalsWaiting, ...crewNamesWaiting, ...signedOffWaiting, ...crewSignedOffWaiting, ...noAnswerWaiting, ...timesWaiting, ...crewChangedWaiting]} />
       {canHire && <JobProposals projectId={project.id} />}
 
       <div className="flex flex-col gap-3">
@@ -418,6 +542,16 @@ export default function ProjectTeamTab() {
               onClear={(person, shift) => setClearing({ person, shift, last: isLast(person) })}
               onRole={(person, shift) => setRoleOf({ person, shift, roleId: person.roleId })}
               onOver={(shift, roleId) => setOver({ shift, roleId, remove: new Set() })}
+              crewOf={(person) => {
+                const request = crewRequestOf(crew.data, person.id);
+                if (!request) return undefined;
+                const may = canRequestCrew && canEdit && crewRequestRuns(request);
+                return {
+                  supplierName: request.supplierName,
+                  onWithdraw: may ? () => setSlotWithdraw({ assignmentId: person.id, request }) : undefined,
+                  onWithdrawRequest: may ? () => setRequestWithdraw(request) : undefined,
+                };
+              }}
             />
           ) : (
             teamPeopleList
@@ -443,7 +577,32 @@ export default function ProjectTeamTab() {
               }
             : undefined
         }
+        crew={
+          canRequestCrew && canEdit
+            ? {
+                orgId,
+                onRequest: () => {
+                  setWho(false);
+                  setCrewAsking(true);
+                },
+              }
+            : undefined
+        }
       />
+      {crewAsking && (
+        <CrewRequestPanel
+          open
+          orgId={orgId}
+          planning={plan}
+          slots={slots}
+          roleNames={roleNames}
+          onClose={() => setCrewAsking(false)}
+          onSent={() => {
+            setCrewAsking(false);
+            void doneWithSlots();
+          }}
+        />
+      )}
       {inquiryOpen && inquiryOpen.kind !== "answers" && canEdit && (
         <InquiryPanel
           open
@@ -610,6 +769,8 @@ export default function ProjectTeamTab() {
         </p>
       )}
       {dialogs}
+
+      {crewDialogs}
 
       <ConfirmDialog
         open={confirming}

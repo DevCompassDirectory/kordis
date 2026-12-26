@@ -77,7 +77,7 @@ Wat er in zijn eigen agenda's bezet is (H6), staat hier niet: dat heeft hij al i
 
 | Handeling | Wat er gebeurt |
 |---|---|
-| Afmelden | voor een medewerker en een crewlid, op de kaart van een shift (PL-3). Hij kiest deze shift, en zo nodig ook zijn volgende shifts op hetzelfde project. Een bevestiging, zonder veld voor een reden. Daarna staat de shift op Afgemeld. Bij een medewerker komt de plek open in Inhuur (J2), en krijgen eigenaar, planner en de projectleider van het project een melding. Bij een crewlid krijgen eigenaar en planner van zijn leverancier de melding, en kiest de leverancier de vervanger (J12). Het bedrijf van het project krijgt een melding en ziet in Inhuur Afgemeld onder Crew van een leverancier, zonder Vervanger zoeken (J2 3). Terugdraaien doet hij niet zelf: de planner, of bij een crewlid de leverancier, kan hem weer inplannen |
+| Afmelden | voor een medewerker en een crewlid, op de kaart van een shift (PL-3). Hij kiest deze shift, en zo nodig ook zijn volgende shifts op hetzelfde project. Een bevestiging, zonder veld voor een reden. Daarna staat de shift op Afgemeld. Bij een medewerker komt de plek open in Inhuur (J2), en krijgen eigenaar, planner en de projectleider van het project een melding. Bij een crewlid krijgen eigenaar en planner van zijn leverancier de melding, en kiest de leverancier de vervanger (J12). Het bedrijf van het project krijgt een melding en ziet in Inhuur Afgemeld onder Crew van een leverancier, zonder Vervanger kiezen (J2 3). Terugdraaien doet hij niet zelf: de planner, of bij een crewlid de leverancier, kan hem weer inplannen |
 
 Een zzp'er meldt zich af in zijn klus (F4), niet hier.
 

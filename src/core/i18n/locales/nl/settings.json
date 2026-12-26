@@ -174,5 +174,17 @@
   "modules.crew.needsHiring": "Crew leveren kan als Zelf mensen inhuren aanstaat.",
   "modules.crew.needsHiring.action": "Zelf mensen inhuren aanzetten",
   "modules.crew.closed": "Alles van Crew leveren blijft te lezen. Nieuwe aanvragen komen niet binnen.",
-  "modules.hire.disable.crew": "Zet eerst Crew leveren uit. Daarna kun je Zelf mensen inhuren uitzetten."
+  "modules.hire.disable.crew": "Zet eerst Crew leveren uit. Daarna kun je Zelf mensen inhuren uitzetten.",
+  "team.invite.crew": "Een crewlid nodig je uit bij Mijn crew, met zijn rollen op het werk.",
+  "team.invite.crew.link": "Naar Mijn crew",
+  "team.crew.row": "Werkt via jullie bij andere bedrijven",
+  "team.role.crew": "{name} blijft in je crew, met zijn rollen op het werk.",
+  "team.remove.crew": "{name} is crewlid. Na het intrekken staat hij niet meer in je crew.",
+  "team.remove.crewShifts_one": "{name} is crewlid en staat nog op {count} komende shift bij een aanvraag. Daar blijft hij staan tot hij in de aanvraag wordt vervangen. Na het intrekken staat hij niet meer in je crew.",
+  "team.remove.crewShifts_other": "{name} is crewlid en staat nog op {count} komende shifts bij een aanvraag. Daar blijft hij staan tot hij in de aanvraag wordt vervangen. Na het intrekken staat hij niet meer in je crew.",
+  "team.rights.crew": "Een crewlid ziet alleen zijn eigen shifts, zijn paspoort, wat hij moet tekenen en Berichten. Niets van de onderneming.",
+  "team.rights.row.crewAgreements": "Afspraken met crew-leveranciers",
+  "team.rights.row.crewSupply": "Crew leveren: aanvragen beantwoorden en crew beheren",
+  "team.rights.row.crewInvite": "Een crewlid uitnodigen",
+  "team.rights.row.crewRequest": "Crew aanvragen bij een leverancier"
 }

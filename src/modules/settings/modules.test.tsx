@@ -13,7 +13,7 @@ import { HireBlock } from "~/modules/settings/components/modules/HireBlock";
 
 const render = (element: ReactElement) => baseRender(<ToastProvider>{element}</ToastProvider>);
 const orgId = "11111111-1111-4111-8111-111111111111";
-const plan = (extra: Partial<Plan> = {}): Plan => ({ kind: "sole_trader", canHostProjects: false, canSupplyCrew: false, freeLeft: 10, core: null, ...extra });
+const plan = (extra: Partial<Plan> = {}): Plan => ({ kind: "sole_trader", canHostProjects: false, canSupplyCrew: false, crewSupplySince: null, freeLeft: 10, core: null, ...extra });
 
 function fake(options: { rpc?: string } = {}) {
   const calls: Array<{ name: string; body: unknown }> = [];

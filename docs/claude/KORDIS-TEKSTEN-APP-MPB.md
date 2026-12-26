@@ -384,12 +384,13 @@ Voor eigenaar, planner en de projectleider van het project, naar Inhuur (J2). An
 | `notification.shift.signedOffCrew_other` | Iemand van {orgName} heeft zich afgemeld voor {count} shifts bij {projectName} |
 | `notification.shift.proposal` | {name} stelt andere dagen of tijden voor bij {projectName} |
 | `notification.shift.timesDeclined` | {name} kan niet op de nieuwe tijden van de shift op {date} bij {projectName}. De plek is open |
+| `notification.shift.noAnswer` | {name} heeft niet geantwoord op de nieuwe tijden voor {projectName} |
 | `notification.crewRequest.names` | {orgName} heeft namen gegeven voor {projectName} |
 | `notification.crewRequest.newName` | {orgName} heeft een nieuwe naam gegeven voor {projectName} |
 | `notification.crewRequest.unfilled` | {orgName} kan niet alle plekken op {projectName} leveren. Die plekken zijn open |
 | `notification.crewRequest.declined` | {orgName} heeft je aanvraag voor {projectName} afgewezen. De plekken zijn open |
 
-`notification.shift.signedOffCrew_*` noemt geen naam, zoals `team.waiting.signedOff.crew`: de leverancier kiest wie de plek overneemt. `notification.shift.timesDeclined` is voor een zzp'er die nee zegt op nieuwe tijden: zijn plek komt open (J01, J12). G03 10 noemt die soort niet apart; valt hij weg, dan vervallen de sleutel en `mail.shift.timesDeclined`.
+`notification.shift.signedOffCrew_*` noemt geen naam, zoals `team.waiting.signedOff.crew`: de leverancier kiest wie de plek overneemt. `notification.shift.timesDeclined` is voor een zzp'er die nee zegt op nieuwe tijden: zijn plek komt open (J01, J12). G03 10 noemt die soort niet apart; valt hij weg, dan vervallen de sleutel en `mail.shift.timesDeclined`. `notification.shift.noAnswer` is voor een gewijzigde shift die begon zonder antwoord van de zzp'er, zoals `mail.shift.noAnswer`; in Inhuur kies je Plek houden of Plek leegmaken (P.13).
 
 Voor eigenaar en planner, naar het Planbord (J5):
 

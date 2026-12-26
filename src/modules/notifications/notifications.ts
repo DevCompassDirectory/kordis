@@ -20,6 +20,14 @@ export interface NotificationTarget {
   /** A relation with a crew supplier (J10), seen from side hiring or supplier. */
   supplierConnectionId?: string;
   agreementId?: string;
+  /** A crew request, seen from the supplier (J12). */
+  crewRequestId?: string;
+  /** The step of the project: team is Inhuur (J2). */
+  tab?: string;
+  /** The day of a shift in the agenda (G1). */
+  date?: string;
+  /** The Planbord (J5), which comes with P.15. */
+  board?: boolean;
 }
 
 export interface NotificationItem {
@@ -170,7 +178,36 @@ const sentences: Record<string, SentenceKey> = {
   supplier_countered: "notification.supplier.countered",
   supplier_confirmed: "notification.supplier.confirmed",
   supplier_ending: "notification.supplier.ending",
+  // Planning (TEKSTEN-APP-MPB 4): a medewerker or a crewlid in service, to the agenda; a zzp'er, to his job; who
+  // plans, to Inhuur. {orgName} is who gave the shift: the company, or the supplier.
+  shift_planned: "notification.shift.planned",
+  shift_changed: "notification.shift.changed",
+  shift_removed: "notification.shift.removed",
+  planning_confirmed: "notification.planning.confirmed",
+  shift_change_proposed: "notification.shift.changeProposed",
+  shift_proposal_to_worker: "notification.shift.proposalToWorker",
+  shift_proposal_accepted: "notification.shift.proposalAccepted",
+  shift_proposal_declined: "notification.shift.proposalDeclined",
+  shift_added: "notification.shift.added",
+  shift_signed_off: "notification.shift.signedOff",
+  shift_signed_off_crew: "notification.shift.signedOffCrew",
+  shift_proposal: "notification.shift.proposal",
+  shift_times_declined: "notification.shift.timesDeclined",
+  shift_no_answer: "notification.shift.noAnswer",
+  staff_slots_opened: "notification.staff.slotsOpened",
+  // A crew request: to the company that hires (Inhuur) and to the supplier (J12). Never a price, never a message.
+  crew_request_names: "notification.crewRequest.names",
+  crew_request_new_name: "notification.crewRequest.newName",
+  crew_request_unfilled: "notification.crewRequest.unfilled",
+  crew_request_declined: "notification.crewRequest.declined",
+  crew_request_received: "notification.crewRequest.received",
+  crew_request_shift_changed: "notification.crewRequest.shiftChanged",
+  crew_request_cancelled: "notification.crewRequest.cancelled",
+  crew_request_slot_cancelled: "notification.crewRequest.slotCancelled",
 };
+
+/** The sentences with a count of shifts: _one and _other. */
+const counted = new Set<string>(["shift_signed_off", "shift_signed_off_crew"]);
 
 /** A day or a moment, the way the app writes a date. */
 function asDate(value: string): string {
@@ -179,7 +216,7 @@ function asDate(value: string): string {
 
 export interface Sentence {
   key: TextKey;
-  values: Record<string, string>;
+  values: Record<string, string | number>;
 }
 
 /**
@@ -192,7 +229,8 @@ export function sentenceOf(item: NotificationItem, name: (key: TextKey) => strin
   // A proposal on a job reads differently from one for a standing agreement.
   const chosen: TextKey = item.kind === "terms_proposed" && item.target.bookingId ? "notification.booking.proposal" : key;
   const v = item.vars;
-  const values: Record<string, string> = { ...v };
+  const values: Record<string, string | number> = { ...v };
+  if (counted.has(item.kind)) values.count = Math.max(1, Number(v.count ?? 1) || 1);
   if (v.date) values.date = asDate(v.date);
   if (v.role) values.role = name(`common.role.${v.role}` as TextKey).toLowerCase();
   if (v.countryCode) values.country = name(`common.country.${v.countryCode.toLowerCase()}` as TextKey);
@@ -227,6 +265,9 @@ export function targetOf(item: NotificationItem): string | null {
     case "member_role_changed":
       return href("start");
   }
+  // A crew request at the supplier (J12), also the job of a zzp'er he hired for it.
+  if (t.crewRequestId) return href("crewRequest", { id: t.crewRequestId });
+  if (t.board) return href("projects");
   // A crew supplier (J10): the company to Mijn leveranciers, the supplier to Mijn opdrachtgevers, with the agreement
   // open when the line is about one.
   if (t.supplierConnectionId) {
@@ -242,7 +283,11 @@ export function targetOf(item: NotificationItem): string | null {
   if (t.dossierId && !worker) return href("dossier", { id: t.dossierId });
   if (t.documentId && t.projectId) return `${href("projectDossiers", { id: t.projectId })}#documenten`;
   if (worker && t.bookingId) return href("job", { id: t.bookingId });
-  if (t.projectId) return t.bookingId ? `${href("projectTeam", { id: t.projectId })}?persoon=${t.bookingId}` : href("project", { id: t.projectId });
+  if (t.projectId) {
+    if (t.bookingId) return `${href("projectTeam", { id: t.projectId })}?persoon=${t.bookingId}`;
+    return t.tab === "team" ? href("projectTeam", { id: t.projectId }) : href("project", { id: t.projectId });
+  }
+  if (t.side === "member") return href("agenda");
   return null;
 }
 

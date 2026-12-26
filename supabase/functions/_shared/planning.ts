@@ -1,9 +1,13 @@
 // The edge functions of Planning (DATABASE 15, ARCHITECTUUR 3.91 and 3.94). Each calls one write function with
 // a p_actor, with the service role. That function decides who may, writes the notifications and gives their ids
-// back. Then the mails, from planning_mail_rows (0073), following the preferences (loggedSender). A mail that
-// fails never stops the answer.
+// back. Then the mails, from planning_mail_rows (0073), following the preferences (loggedSender). What a crew
+// request gets from it (the supplier, the company about the request, and a crewlid in service with the supplier as
+// the business) comes from crew_request_mail_rows (0084), which planning_mail_rows leaves out: nothing goes twice. A
+// mail that fails never stops the answer.
 import type { z } from "zod";
+import { mailCrewRequests } from "./crew.ts";
 import { corsHeaders, type ErrorCode, type FunctionError, fail, ok, readObject, siteOrigin } from "./http.ts";
+import type { CrewRequestMailRow } from "./mail/crewMails.ts";
 import { type PlanningMailRow, planningMail } from "./mail/planningMails.ts";
 import type { SendMail } from "./mail/send.ts";
 import { type RateLimitHit, limit } from "./rateLimit.ts";
@@ -21,6 +25,8 @@ export interface PlanningDeps {
   hit: RateLimitHit;
   send: SendMail;
   mailRows: (ids: string[]) => Promise<PlanningMailRow[]>;
+  /** The mails of a crew request among the notifications (crew_request_mail_rows). */
+  crewRows?: (ids: string[]) => Promise<CrewRequestMailRow[]>;
   markMailed?: (notificationId: string) => Promise<void>;
   origins: string[];
   now: () => Date;
@@ -52,7 +58,7 @@ export function planningError(code: string): FunctionError {
 }
 
 /** Mails the notifications; returns how many went. */
-export async function mailPlanning(ids: string[], deps: Pick<PlanningDeps, "send" | "mailRows" | "markMailed">, origin: string): Promise<number> {
+export async function mailPlanning(ids: string[], deps: Pick<PlanningDeps, "send" | "mailRows" | "crewRows" | "markMailed">, origin: string): Promise<number> {
   if (ids.length === 0) return 0;
   let sent = 0;
   const rows = await deps.mailRows(ids).catch(() => [] as PlanningMailRow[]);
@@ -64,6 +70,9 @@ export async function mailPlanning(ids: string[], deps: Pick<PlanningDeps, "send
       sent += 1;
       await deps.markMailed?.(row.notification_id).catch(() => undefined);
     }
+  }
+  if (deps.crewRows) {
+    sent += await mailCrewRequests(ids, { send: deps.send, requestRows: deps.crewRows, markMailed: deps.markMailed }, origin).catch(() => 0);
   }
   return sent;
 }

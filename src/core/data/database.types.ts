@@ -4029,6 +4029,7 @@ export type Database = {
           reminder_day: string | null
           subject_id: string | null
           subject_table: string | null
+          crew_staff_project: string | null
           notification_group_of: string | null
           notification_item: Json | null
           notification_item_before_planning: Json | null
@@ -4038,6 +4039,7 @@ export type Database = {
           notification_supplier_side: boolean | null
         }
         ComputedFields:
+          | "crew_staff_project"
           | "notification_group_of"
           | "notification_item"
           | "notification_item_before_planning"
@@ -4300,6 +4302,7 @@ export type Database = {
           city: string | null
           country_code: string
           created_at: string
+          crew_supply_since: string | null
           free_dossiers_used: number
           id: string
           kind: Database["public"]["Enums"]["org_kind"]
@@ -4329,6 +4332,7 @@ export type Database = {
           city?: string | null
           country_code?: string
           created_at?: string
+          crew_supply_since?: string | null
           free_dossiers_used?: number
           id?: string
           kind?: Database["public"]["Enums"]["org_kind"]
@@ -4357,6 +4361,7 @@ export type Database = {
           city?: string | null
           country_code?: string
           created_at?: string
+          crew_supply_since?: string | null
           free_dossiers_used?: number
           id?: string
           kind?: Database["public"]["Enums"]["org_kind"]
@@ -7375,6 +7380,7 @@ export type Database = {
         Args: {
           p_actor: string
           p_email: string
+          p_name?: string
           p_org: string
           p_role: Database["public"]["Enums"]["org_role"]
           p_token_hash: string
@@ -7625,7 +7631,30 @@ export type Database = {
         Returns: undefined
       }
       crew_request_detail: { Args: { p_request: string }; Returns: Json }
+      crew_request_mail_rows: {
+        Args: { p_ids: string[] }
+        Returns: {
+          actor_name: string
+          audience: string
+          crew_request_id: string
+          first_day: string
+          group: string
+          kind: string
+          last_day: string
+          notification_id: string
+          org_name: string
+          person_name: string
+          project_id: string
+          project_name: string
+          shifts: Json
+          to_email: string
+        }[]
+      }
       crew_request_names: { Args: { p_project: string }; Returns: Json }
+      crew_request_names_without_word: {
+        Args: { p_project: string }
+        Returns: Json
+      }
       crew_request_settle: { Args: { p_request: string }; Returns: undefined }
       crew_request_word: {
         Args: {
@@ -7650,6 +7679,15 @@ export type Database = {
       crew_slot_withdraw: {
         Args: { p_actor: string; p_slot: string }
         Returns: string[]
+      }
+      crew_staff_project: {
+        Args: {
+          n: Omit<
+            Database["public"]["Tables"]["notifications"]["Row"],
+            Database["public"]["Tables"]["notifications"]["ComputedFields"]
+          >
+        }
+        Returns: string
       }
       crew_supplier_role: {
         Args: { p_company_role: string; p_request: string }
@@ -8602,6 +8640,29 @@ export type Database = {
           was_start: string
         }[]
       }
+      planning_mail_rows_without_crew: {
+        Args: { p_ids: string[] }
+        Returns: {
+          audience: string
+          booking_id: string
+          end_time: string
+          kind: string
+          next_day: boolean
+          notification_id: string
+          org_name: string
+          person_name: string
+          project_id: string
+          project_name: string
+          shift_day: string
+          shift_name: string
+          shifts: Json
+          start_time: string
+          to_email: string
+          was_end: string
+          was_next_day: boolean
+          was_start: string
+        }[]
+      }
       planning_open: { Args: { p_project: string }; Returns: boolean }
       planning_recipients: { Args: { p_project: string }; Returns: string[] }
       planning_slots_project: {
@@ -9314,6 +9375,17 @@ export type Database = {
       }
       shift_mail_line: {
         Args: {
+          s: Omit<
+            Database["public"]["Tables"]["shifts"]["Row"],
+            Database["public"]["Tables"]["shifts"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
+      shift_mail_line_was: {
+        Args: {
+          p_was_ends: string
+          p_was_starts: string
           s: Omit<
             Database["public"]["Tables"]["shifts"]["Row"],
             Database["public"]["Tables"]["shifts"]["ComputedFields"]

@@ -215,6 +215,12 @@ function MemberInvite({ token, invite }: { token: string; invite: OrgInvite }) {
         <p className="m-0 text-[17px] leading-[27px] font-medium">{text("invite.member.role", { role })}</p>
         <p className="m-0 text-[15px] leading-6 text-text-secondary">{text(`common.role.${invite.role}.can`)}</p>
       </div>
+      {invite.role === "crew" && (
+        <div className="flex flex-col gap-1">
+          <p className="m-0 text-[15px] leading-6 text-text-secondary">{text("invite.member.crew", { orgName: invite.orgName })}</p>
+          <p className="m-0 text-[15px] leading-6 text-text-secondary">{text("invite.member.crew.passport")}</p>
+        </div>
+      )}
       {elsewhere.other && <p className="m-0 text-[15px] leading-6 text-text-secondary">{text("invite.member.secondOrg")}</p>}
       {elsewhere.ownBusiness && <p className="m-0 text-[15px] leading-6 text-text-secondary">{text("invite.member.ownBusiness", { orgName: invite.orgName })}</p>}
       <ValidUntil date={formatMomentDate(invite.expiresAt)} />

@@ -15,6 +15,11 @@ export interface ActiveParty {
   canHostProjects: boolean;
   /** Crew leveren aan (H4 10): organizations.can_supply_crew. Absent counts as off. */
   canSupplyCrew?: boolean;
+  /**
+   * Since when Crew leveren was first turned on (organizations.crew_supply_since, 0084). The group Crew leveren
+   * stays in the menu once it is set, also after turning it off (H4 10). Absent or null: never on.
+   */
+  crewSupplySince?: string | null;
   role: OrgRole;
   /** The modules that are on, by key: core, planning. */
   entitlements: string[];
@@ -78,7 +83,7 @@ export async function fetchMemberships(userId: string, now: Date = new Date()): 
   const [members, entitlements] = await Promise.all([
     client
       .from("org_members")
-      .select("org_id, role, joined_at, organizations(name, kind, can_host_projects, can_supply_crew)")
+      .select("org_id, role, joined_at, organizations(name, kind, can_host_projects, can_supply_crew, crew_supply_since)")
       .eq("profile_id", userId)
       .eq("is_active", true),
     client.from("org_entitlements").select("org_id, module_key, valid_until").eq("is_active", true),
@@ -101,6 +106,7 @@ export async function fetchMemberships(userId: string, now: Date = new Date()): 
         kind: org.kind,
         canHostProjects: org.can_host_projects,
         canSupplyCrew: org.can_supply_crew,
+        crewSupplySince: org.crew_supply_since ?? null,
         role: row.role,
         entitlements: on.get(row.org_id) ?? [],
         joinedAt: row.joined_at,

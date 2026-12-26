@@ -103,6 +103,13 @@ export const paths = {
   clients: { path: "/opdrachtgevers", page: "F9", kind: "app" },
   client: { path: "/opdrachtgevers/:id", page: "F9", kind: "app" },
 
+  // J. Crew leveren (PAGINALIJST, ARCHITECTUUR 3.89). A mail of a request leads to /aanvragen/:id: that path never
+  // changes once a mail is sent with it. Beschikbaarheid (J15) and Persoon inhuren on a phone come with P.13b.
+  crewRequests: { path: "/aanvragen", page: "J11", kind: "app" },
+  crewRequest: { path: "/aanvragen/:id", page: "J12", kind: "app" },
+  crew: { path: "/crew", page: "J13", kind: "app" },
+  crewMember: { path: "/crew/:id", page: "J14", kind: "app" },
+
   // G. For everyone
   agenda: { path: "/agenda", page: "G1", kind: "app" },
   signing: { path: "/ondertekenen", page: "G2", kind: "app" },

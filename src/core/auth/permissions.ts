@@ -31,6 +31,11 @@ export const permissions = {
   "standing_agreement.read": { owner: true, planner: true },
   // Afspraken met crew-leveranciers (J10) on both sides. A project lead sees no tab and no price (E00 open point 2).
   "crew_agreement.manage": { owner: true, planner: true },
+  // Crew aanvragen en intrekken in Inhuur (J2, E00 1). A project lead sees the request and the names, never a price.
+  "crew_request.manage": { owner: true, planner: true },
+  // Crew leveren: answering requests and managing the crew (J11 to J15, E00 1). The role crew has none of these:
+  // only his own shifts, his passport, what he signs and Berichten.
+  "crew.supply": { owner: true, planner: true },
   "inquiry.manage": { owner: true, planner: true },
   "staff.view": { owner: true, planner: true },
   "staff.roles": { owner: true, planner: true },

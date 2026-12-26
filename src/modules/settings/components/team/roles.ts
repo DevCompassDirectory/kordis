@@ -6,13 +6,14 @@ export const roleKey = {
   planner: "common.role.planner",
   project_lead: "common.role.project_lead",
   employee: "common.role.employee",
-  crew: "common.role.employee",
+  crew: "common.role.crew",
 } as const satisfies Record<TeamRole, string>;
 
 export const roleCanKey = {
   planner: "common.role.planner.can",
   project_lead: "common.role.project_lead.can",
   employee: "common.role.employee.can",
+  crew: "common.role.crew.can",
 } as const satisfies Record<InviteRole, string>;
 
 type Cell = "yes" | "no" | "own" | "leadCreate" | "leadNetwork";
@@ -34,6 +35,11 @@ export const rights: Array<{ row: string; cells: [Cell, Cell, Cell, Cell] }> = [
   { row: "networkInvite", cells: ["yes", "yes", "no", "no"] },
   { row: "agreements", cells: ["yes", "yes", "no", "no"] },
   { row: "request", cells: ["yes", "yes", "no", "no"] },
+  // Crew (E00 1, TEKSTEN-APP-MPB 13): yes for owner and planner, no for project lead and employee.
+  { row: "crewRequest", cells: ["yes", "yes", "no", "no"] },
+  { row: "crewAgreements", cells: ["yes", "yes", "no", "no"] },
+  { row: "crewSupply", cells: ["yes", "yes", "no", "no"] },
+  { row: "crewInvite", cells: ["yes", "yes", "no", "no"] },
   { row: "signAll", cells: ["yes", "yes", "own", "no"] },
   { row: "history", cells: ["yes", "yes", "no", "no"] },
   { row: "admin", cells: ["yes", "no", "no", "no"] },

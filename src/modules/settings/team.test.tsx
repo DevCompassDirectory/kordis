@@ -104,6 +104,7 @@ describe("Team en rollen (H3)", () => {
   it("the table of rights follows E00", () => {
     render(<RoleRights />);
     expect(screen.getByText("Team, onderneming, modules en abonnement")).toBeTruthy();
-    expect(screen.getAllByRole("row")).toHaveLength(21);
+    expect(screen.getAllByRole("row")).toHaveLength(25);
+    expect(screen.getByText("Crew leveren: aanvragen beantwoorden en crew beheren")).toBeTruthy();
   });
 });

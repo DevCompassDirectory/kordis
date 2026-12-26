@@ -75,7 +75,7 @@ Nieuw in stap P.4, de namen zijn een voorstel:
 
 - `crew_members`: de onderneming, en iemand in dienst (`org_member_id`) of een zzp'er (`connection_id`), met wie hem toevoegde en wanneer hij eruit ging. Iemand met de rol crew staat er vanzelf in.
 - De rollen: van iemand in dienst in `member_work_roles`, dezelfde als in J6; van een zzp'er in `crew_member_roles`.
-- De uitnodiging draagt de rollen mee in het token (`org_invite` of `intro_invite`), en accepteren zet hem in de crew.
+- Iemand in dienst: de uitnodiging met de rol crew draagt de rollen mee in het token (`org_invite`), en accepteren zet hem in de crew (P.13a). Een zzp'er: `invite-connection` krijgt de rollen mee (`crewRoles`) en roept daarna `add_crew_member` aan op de nieuwe relatie. Het token van de kennismaking blijft zoals het is. Dat komt in P.13b (ARCHITECTUUR 3.108).
 - Een wijziging aan wat er is: `create_org_invite`, die `invite-member` gebruikt, kijkt nu na dat de aanroeper eigenaar is (DATABASE, `invite-member`). Voor de rol crew moet hij ook de planner toelaten. Voor de andere rollen blijft het de eigenaar.
 - De certificaten van iemand in dienst leest de leverancier zoals een bedrijf die van zijn medewerkers (J6): als hij zijn paspoort deelt. Van een zzp'er alleen met `connections.shares_passport`, of tijdens een klus.
 - Functies: `crew_list`, `add_crew_member`, `set_crew_member_roles` en `remove_crew_member`. Elke overgang loopt via een functie.

@@ -1,12 +1,14 @@
-// The edge functions of a crew supplier and its agreement (J10, DATABASE 12, ARCHITECTUUR 3.107). Each calls one
-// write function of 0071 or 0083 with a p_actor, with the service role. That function decides who may, writes the
-// notifications and gives their ids back. Then the mails, from crew_mail_rows (0083), each in the group of the side
-// that gets it (loggedSender). A mail that fails never stops the answer. "Not there" and "not allowed" are the
-// same answer (DATABASE 12.1).
+// The edge functions of a crew supplier, its agreement and its requests (J2, J10 to J14, DATABASE 12, ARCHITECTUUR
+// 3.107 and 3.108). Each calls one write function of 0071, 0083 or 0084 with a p_actor, with the service role. That
+// function decides who may, writes the notifications and gives their ids back. Then the mails: a relation or an
+// agreement from crew_mail_rows (0083), a request from crew_request_mail_rows (0084), each in the group of the side
+// that gets it (loggedSender). After each mail reminder_emailed: the names of a request within an hour are one mail
+// (TEKSTEN-MAILS 0, 11), and that rule reads it. A mail that fails never stops the answer. "Not there" and "not
+// allowed" are the same answer (DATABASE 12.1).
 import type { z } from "zod";
 import { corsHeaders, type FunctionError, fail, ok, readObject, siteOrigin } from "./http.ts";
-import { type CrewMailRow, crewMail } from "./mail/crewMails.ts";
-import type { SendMail } from "./mail/send.ts";
+import { type CrewMailRow, type CrewRequestMailRow, bundleSignedOff, crewMail, crewRequestMail } from "./mail/crewMails.ts";
+import type { Mail, SendMail } from "./mail/send.ts";
 import { type RateLimitHit, limit } from "./rateLimit.ts";
 import type { GetUser } from "./session.ts";
 
@@ -15,7 +17,10 @@ export const MAX_CREW_CALLS_PER_HOUR = 60;
 /** As Iemand uitnodigen (invite-connection). */
 export const MAX_CREW_INVITES_PER_HOUR = 30;
 
-/** What every write function of a relation or an agreement answers. */
+/** As Inplannen (plan-member): a crewlid on many slots at once, one call per choice. */
+export const MAX_CREW_ASSIGNS_PER_HOUR = 300;
+
+/** What every write function of a relation, an agreement or a request answers. */
 export interface CrewResult {
   code: string;
   notificationIds?: string[];
@@ -26,7 +31,10 @@ export interface CrewDeps {
   getUser: GetUser;
   hit: RateLimitHit;
   send: SendMail;
-  mailRows: (ids: string[]) => Promise<CrewMailRow[]>;
+  /** The mails of a relation or an agreement (crew_mail_rows). */
+  mailRows?: (ids: string[]) => Promise<CrewMailRow[]>;
+  /** The mails of a request (crew_request_mail_rows). */
+  requestRows?: (ids: string[]) => Promise<CrewRequestMailRow[]>;
   markMailed?: (notificationId: string) => Promise<void>;
   origins: string[];
   now: () => Date;
@@ -42,6 +50,14 @@ const conflicts = new Set([
   "wrong_state",
   "not_your_turn",
   "overlap",
+  "not_open",
+  "not_empty",
+  "started",
+  "last_shift",
+  "booking_mismatch",
+  "supplier_closed",
+  "not_crew",
+  "not_member",
 ]);
 
 /** The codes of the database, in the words of the browser (functionError). */
@@ -63,25 +79,49 @@ export function crewError(code: string): FunctionError {
   }
 }
 
-/** Mails the notifications; returns how many went. */
-export async function mailCrew(ids: string[], deps: Pick<CrewDeps, "send" | "mailRows" | "markMailed">, origin: string): Promise<number> {
-  if (ids.length === 0) return 0;
+/** Sends each mail and marks its notification as mailed; returns how many went. */
+async function sendAll<R extends { notification_id: string; bundled_ids?: string[] }>(
+  rows: R[],
+  toMail: (row: R) => Mail | null,
+  deps: Pick<CrewDeps, "send" | "markMailed">,
+): Promise<number> {
   let sent = 0;
-  const rows = await deps.mailRows(ids).catch(() => [] as CrewMailRow[]);
   for (const row of rows) {
-    const mail = crewMail(origin, row);
+    const mail = toMail(row);
     if (!mail) continue;
     const result = await deps.send(mail).catch(() => ({ sent: false }));
     if (result.sent) {
       sent += 1;
-      await deps.markMailed?.(row.notification_id).catch(() => undefined);
+      for (const id of [row.notification_id, ...(row.bundled_ids ?? [])]) await deps.markMailed?.(id).catch(() => undefined);
     }
   }
   return sent;
 }
 
+/** Mails the notifications of a request (crew_request_mail_rows); returns how many went. */
+export async function mailCrewRequests(
+  ids: string[],
+  deps: Pick<CrewDeps, "send" | "requestRows" | "markMailed">,
+  origin: string,
+): Promise<number> {
+  if (ids.length === 0 || !deps.requestRows) return 0;
+  const rows = bundleSignedOff(await deps.requestRows(ids).catch(() => [] as CrewRequestMailRow[]));
+  return sendAll(rows, (row) => crewRequestMail(origin, row), deps);
+}
+
+/** Mails the notifications; returns how many went. */
+export async function mailCrew(ids: string[], deps: Pick<CrewDeps, "send" | "mailRows" | "requestRows" | "markMailed">, origin: string): Promise<number> {
+  if (ids.length === 0) return 0;
+  let sent = 0;
+  if (deps.mailRows) {
+    const rows = await deps.mailRows(ids).catch(() => [] as CrewMailRow[]);
+    sent += await sendAll(rows, (row) => crewMail(origin, row), deps);
+  }
+  return sent + (await mailCrewRequests(ids, deps, origin));
+}
+
 /**
- * One handler for a write of J10: a session, a limit per hour, the input, the call, the mails. `answer` picks
+ * One handler for a write of J2 or J10 to J14: a session, a limit per hour, the input, the call, the mails. `answer` picks
  * what the browser gets back from the result of the database, without the notification ids.
  */
 export function crewHandler<S extends z.ZodType>(options: {

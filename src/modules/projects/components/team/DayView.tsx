@@ -8,7 +8,7 @@ import { ShiftLine, useShiftText } from "~/core/patterns";
 import { Accordion, AccordionCount, AccordionItem, Button, Checkbox } from "~/core/ui";
 import { type Planning, type PlanningShift, shiftCount } from "~/modules/projects/planning";
 import { openPlaces, type Slot, slotKey, slotsOfRoleOnDay, slotsOnAllDays, type TeamPerson, teamPeople } from "~/modules/projects/team";
-import { SlotRow } from "./SlotRow";
+import { SlotRow, type SlotRowProps } from "./SlotRow";
 
 export interface DayViewProps {
   planning: Planning;
@@ -19,9 +19,11 @@ export interface DayViewProps {
   onClear: (person: TeamPerson, shift: PlanningShift) => void;
   onRole: (person: TeamPerson, shift: PlanningShift) => void;
   onOver: (shift: PlanningShift, roleId: string) => void;
+  /** A place of crew: its supplier and the withdraws (P.13a). */
+  crewOf?: (person: TeamPerson) => SlotRowProps["crew"];
 }
 
-export function DayView({ planning, roleNames, canEdit, selected, onToggle, onClear, onRole, onOver }: DayViewProps) {
+export function DayView({ planning, roleNames, canEdit, selected, onToggle, onClear, onRole, onOver, crewOf }: DayViewProps) {
   const text = useText();
   const days = [...new Set(planning.shifts.map((s) => s.day))].sort();
   const multiRole = roleNames.size > 1;
@@ -77,6 +79,7 @@ export function DayView({ planning, roleNames, canEdit, selected, onToggle, onCl
                                   canChooseRole={multiRole && p.kind === "booking"}
                                   onClear={() => onClear(p, shift)}
                                   onRole={() => onRole(p, shift)}
+                                  crew={p.kind === "crew" ? crewOf?.(p) : undefined}
                                 />
                               ))}
                             </ul>

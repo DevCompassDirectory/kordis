@@ -422,7 +422,7 @@ function addCounts(counts: SlotCount[]): SlotCount;                          // 
 
 - **De stand volgt uit de database.** `slotState` leest wat `project_planning` per plek geeft (`assignment_state` en de soort). Hij rekent niets zelf uit wat de database al zegt, net als `personStep` (3.5).
 - **Crew is voor het bedrijf altijd `crew` of `crew_change`.** Het type `PlanningSlot` heeft voor het bedrijf geen veld dat zegt of het crewlid in dienst is of zzp'er. Pas de leverancier ziet dat, met `crew.kind.*` (J12).
-- **Afgemeld telt als open.** Bij crew staat er voor het bedrijf geen knop Vervanger zoeken: de leverancier kiest (J12).
+- **Afgemeld telt als open.** Bij crew staat er voor het bedrijf geen knop Vervanger kiezen: de leverancier kiest (J12).
 - **De telling is in woorden.** `status.slot.count` en `status.slot.over`, zonder kleur. Een project telt op, het oordeelt niet (8.2). E4, J2, J5 en J12 tellen zo.
 - **Een shift die vervalt,** blijft voor wie erop stond zichtbaar als `removed`, met de datum.
 - **De kant van de leverancier** (J12) komt met P.13: dan krijgt `slotState` de kijker erbij. Tot dan kijkt alleen het bedrijf (P.7, ARCHITECTUUR 3.94).

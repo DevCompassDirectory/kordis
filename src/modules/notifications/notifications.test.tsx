@@ -256,6 +256,22 @@ describe("the sentences and the places (3.3)", () => {
     }
   });
 
+  it("planning and crew requests (P.13a): every kind has its sentence, never a price, and lands on its page", () => {
+    const kinds = [
+      "shift_planned", "shift_changed", "shift_removed", "planning_confirmed", "shift_change_proposed", "shift_proposal_to_worker",
+      "shift_proposal_accepted", "shift_proposal_declined", "shift_added", "shift_signed_off", "shift_signed_off_crew", "shift_proposal",
+      "shift_times_declined", "shift_no_answer", "staff_slots_opened", "crew_request_names", "crew_request_new_name", "crew_request_unfilled",
+      "crew_request_declined", "crew_request_received", "crew_request_shift_changed", "crew_request_cancelled", "crew_request_slot_cancelled",
+    ];
+    for (const kind of kinds) expect(sentenceOf(item({ kind, group: "planning", vars: { orgName: "Crew C", projectName: "Festival" } }), name as never).key).not.toBe("notifications.gone");
+    expect(sentenceOf(item({ kind: "shift_signed_off", vars: { name: "Jan", count: "3" } }), name as never).values.count).toBe(3);
+    expect(sentenceOf(item({ kind: "shift_signed_off_crew", vars: { name: "Jan" } }), name as never).values.count).toBe(1);
+    expect(targetOf(item({ kind: "crew_request_received", group: "crew", target: { side: "supplier", crewRequestId: "q1" } }))).toBe("/aanvragen/q1");
+    expect(targetOf(item({ kind: "crew_request_names", group: "planning", target: { side: "hiring", projectId: "p1", tab: "team" } }))).toBe("/projecten/p1/team");
+    expect(targetOf(item({ kind: "shift_planned", group: "planning", target: { side: "member", date: "2027-01-05" } }))).toBe("/agenda");
+    expect(targetOf(item({ kind: "shift_added", group: "planning", target: { side: "worker", bookingId: "b1" } }))).toBe("/klussen/b1");
+  });
+
   it("groups per day, newest first", () => {
     expect(groupByDay(week).map((g) => [g.day, g.items.length])).toEqual([
       ["2026-12-24", 2],

@@ -441,3 +441,63 @@ begin
     execute replace(src, fixes[i][2], fixes[i][3]);
   end loop;
 end $$;
+
+-- P.13a (0084): Crew leveren sinds wordt niet gezet, de oude tijden blijven niet staan, Akkoord laat de oude tijden staan,
+-- een vervanger en een open plek houden de oude tijden, een crewlid staat twee keer op een shift, een plek komt op
+-- een ingetrokken aanvraag, de mail aan een crewlid noemt het bedrijf, namen binnen een uur zijn meer mails, de mail
+-- van een crewlid gaat ook via Planning, het bedrijf ziet geen Verlopen en geen plekken die niet te leveren zijn, J12
+-- ziet de oude tijden niet, de browser leest de mails van een aanvraag, en een planner trekt elke uitnodiging in
+drop trigger crew_keep_old_times on shifts;
+create or replace function crew_sync(p_slot uuid)
+returns void language sql security definer set search_path = public as $$
+  update shift_assignments a
+     set state = case when crew_slot_profile(p_slot) is not null then 'crew' else 'requested' end,
+         signed_off_at = null, updated_at = now()
+   where a.crew_request_slot_id = p_slot
+     and (a.state is distinct from case when crew_slot_profile(p_slot) is not null then 'crew' else 'requested' end
+          or a.signed_off_at is not null)
+$$;
+create or replace function planning_mail_rows(p_ids uuid[])
+returns table (
+  notification_id uuid, kind text, to_email text, audience text,
+  project_id uuid, project_name text, org_name text, booking_id uuid,
+  shift_name text, shift_day date, start_time text, end_time text, next_day boolean,
+  was_start text, was_end text, was_next_day boolean,
+  person_name text, shifts jsonb
+)
+language sql stable security definer set search_path = public as $$
+  select * from planning_mail_rows_without_crew(p_ids)
+$$;
+grant execute on function crew_request_mail_rows(uuid[]) to authenticated;
+create or replace function revoke_org_invite(p_org uuid, p_token uuid)
+returns text language plpgsql security definer set search_path = public as $$
+begin
+  if not has_org_role(p_org, array['owner', 'planner']::org_role[]) then return 'not_found'; end if;
+  update access_tokens set revoked_at = now()
+   where id = p_token and org_id = p_org and purpose = 'org_invite' and used_at is null and revoked_at is null;
+  return case when found then 'ok' else 'not_found' end;
+end $$;
+do $$
+declare
+  fixes text[][] := array[
+    ['set_crew_supply(uuid, boolean)', 'crew_supply_since = case when p_on then coalesce(crew_supply_since, now()) else crew_supply_since end,', ''],
+    ['respond_to_crew_shift_change(uuid, uuid, uuid)', 'starts_at = null, ends_at = null, updated_at = now() where id = a.id;', 'updated_at = now() where id = a.id;'],
+    ['assign_crew_member(uuid, uuid[], uuid, uuid)', 'update shift_assignments set starts_at = null, ends_at = null where crew_request_slot_id = s.id and starts_at is not null;', ''],
+    ['assign_crew_member(uuid, uuid[], uuid, uuid)', 'if (select count(distinct s2.shift_id) from crew_request_slots s2 where s2.id = any(p_slots)) <> cardinality(p_slots)', 'if false'],
+    ['assign_crew_member(uuid, uuid[], uuid, uuid)', 'if r.state in (''declined'', ''cancelled'') then return jsonb_build_object(''code'', ''wrong_state''); end if;', ''],
+    ['crew_request_mail_rows(uuid[])', 'when x.staff_project is not null then org_display_name(x.org_id)', 'when x.staff_project is not null then org_display_name(p.org_id)'],
+    ['crew_request_mail_rows(uuid[])', 'and o.emailed_at > now() - interval ''1 hour''', 'and false'],
+    ['crew_request_names(uuid)', '''word'', crew_request_word(r),', '''word'', r.state,'],
+    ['crew_request_names(uuid)', 'and s.state = ''unavailable'' and sh.removed_at is null', 'and false'],
+    ['crew_request_detail(uuid)', '''wasStartsAt'', a.starts_at, ''wasEndsAt'', a.ends_at,', ''],
+    ['decline_crew_slots(uuid, uuid, uuid[], text)', 's2.state in (''open'', ''member'')', 's2.state = ''open'''],
+    ['create_org_invite(uuid, uuid, text, org_role, text, uuid[], text)', 'if not v_owner and exists', 'if false and exists']];
+  i integer;
+  src text;
+begin
+  for i in 1 .. array_length(fixes, 1) loop
+    src := pg_get_functiondef(fixes[i][1]::regprocedure);
+    if position(fixes[i][2] in src) = 0 then raise exception 'mutation: % does not contain %', fixes[i][1], fixes[i][2]; end if;
+    execute replace(src, fixes[i][2], fixes[i][3]);
+  end loop;
+end $$;

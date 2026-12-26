@@ -554,6 +554,61 @@
       "subject": "Jullie afspraak met {orgName} loopt af op {date}",
       "body": "Daarna geldt hij niet meer voor nieuwe aanvragen. Willen jullie verder, dan maken jullie een nieuwe afspraak.",
       "button": "Afspraak bekijken"
+    },
+    "validUntil": {
+      "subject": "",
+      "body": "Deze link is geldig tot {date}.",
+      "button": ""
+    },
+    "crew.requestNew": {
+      "subject": "Nieuwe aanvraag van {orgName} voor {projectName}",
+      "body": "{name} van {orgName} vraagt crew aan voor {projectName}, van {from} tot en met {to}. Kies per plek wie je levert.",
+      "button": "Aanvraag bekijken"
+    },
+    "crew.shiftChanged": {
+      "subject": "{orgName} heeft een shift gewijzigd op {projectName}",
+      "body": "De tijden van {shift} zijn gewijzigd. Kijk of je mensen op de nieuwe tijden kunnen. Tot je antwoordt, gelden voor hen de oude tijden.",
+      "button": "Bekijk wijziging"
+    },
+    "crew.slotCancelled": {
+      "subject": "{orgName} heeft een plek op {projectName} ingetrokken",
+      "body": "Een plek van de aanvraag vervalt. Wie in dienst op die plek stond, is er vanzelf af en krijgt een melding. Stond er een zzp'er op, dan zie je in de aanvraag wat je kunt doen.",
+      "button": "Aanvraag bekijken"
+    },
+    "crew.requestCancelled": {
+      "subject": "{orgName} heeft de aanvraag voor {projectName} ingetrokken",
+      "body": "Alle plekken van de aanvraag vervallen. Wie in dienst op een plek stond, is er vanzelf af en krijgt een melding. Voor een zzp'er zie je in de aanvraag wat je kunt doen.",
+      "button": "Aanvraag bekijken"
+    },
+    "crew.signedOff": {
+      "subject": "{name} heeft zich afgemeld voor {shift} bij {projectName}",
+      "body": "Kies in de aanvraag van {orgName} wie de plek overneemt. Tot dan ziet {orgName} Afgemeld bij de plek.",
+      "button": "Vervanger kiezen"
+    },
+    "crew.signedOffMany": {
+      "subject": "{name} heeft zich afgemeld voor {count} shifts bij {projectName}",
+      "body": "Kies in de aanvraag van {orgName} wie de plekken overneemt. Tot dan ziet {orgName} Afgemeld bij de plekken.",
+      "button": "Vervanger kiezen"
+    },
+    "crew.names": {
+      "subject": "{supplier} heeft namen gegeven voor {projectName}",
+      "body": "In Inhuur zie je wie er op de plekken staat, en of er een vereist certificaat ontbreekt.",
+      "button": "Naar Inhuur"
+    },
+    "crew.notSupplied": {
+      "subject": "{supplier} kan niet alle plekken op {projectName} leveren",
+      "body": "Een deel van de plekken van je aanvraag is weer open. In Inhuur kies je wie je erop zet.",
+      "button": "Naar Inhuur"
+    },
+    "crew.requestDeclined": {
+      "subject": "{supplier} heeft je aanvraag voor {projectName} afgewezen",
+      "body": "De plekken van de aanvraag zijn weer open. In Inhuur kies je wie je erop zet.",
+      "button": "Naar Inhuur"
+    },
+    "invite.crew": {
+      "subject": "{inviter} nodigt je uit als crewlid van {orgName}",
+      "body": "{inviter} wil dat je als crewlid meewerkt in Kordis. {orgName} zet je dan op shifts bij projecten van andere bedrijven, en je ziet je shifts in je agenda.",
+      "button": "Uitnodiging bekijken"
     }
   },
   "shared": {

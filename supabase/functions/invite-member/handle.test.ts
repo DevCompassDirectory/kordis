@@ -83,4 +83,25 @@ describe("invite-member", () => {
     expect((await response.json()).error).toEqual({ code: "invalid_input", field: "role" });
     expect(calls).toHaveLength(0);
   });
+
+  it("een crewlid: de rol crew met zijn rollen, en mail.invite.crew met de dag tot wanneer de link geldt", async () => {
+    const { deps, calls, mails } = setup();
+    const role = "22222222-2222-4222-8222-222222222222";
+    const response = await handle(post({ orgId: ORG, email: "quinten@crew.nl", role: "crew", workRoles: [role] }), deps);
+    expect((await response.json()).ok).toBe(true);
+    expect(calls[0]).toMatchObject({ role: "crew", workRoles: [role] });
+    expect(mails[0]!.kind).toBe("invite.crew");
+    expect(mails[0]!.subject).toBe("Mark de Wit nodigt je uit als crewlid van De Wit Licht");
+    expect(mails[0]!.text).toContain(`Uitnodiging bekijken: ${ORIGIN}/uitnodiging/token-voor-anna-0123456789abcdef\n\nDeze link is geldig tot 3 januari 2027.`);
+    expect(mails[0]!.html).toContain("Deze link is geldig tot 3 januari 2027.");
+    expect(mails[0]!.group).toBeUndefined();
+  });
+
+  it("de naam van Iemand nieuw gaat mee; zonder naam is hij leeg", async () => {
+    const { deps, calls } = setup();
+    await handle(post({ orgId: ORG, email: "quinten@crew.nl", role: "crew", name: "  Quinten de Vries " }), deps);
+    await handle(post({ orgId: ORG, email: "piet@a.nl", role: "planner" }), deps);
+    expect(calls[0]!.name).toBe("Quinten de Vries");
+    expect(calls[1]!.name).toBeNull();
+  });
 });

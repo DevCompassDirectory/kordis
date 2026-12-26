@@ -11,8 +11,9 @@ function client() {
 }
 
 export type TeamRole = "owner" | "planner" | "project_lead" | "employee" | "crew";
-export type InviteRole = "planner" | "project_lead" | "employee";
-export const inviteRoles: InviteRole[] = ["planner", "project_lead", "employee"];
+/** Crew is invited from Mijn crew (J13), not from Team en rollen: it is no choice in H3 (inviteRoles). */
+export type InviteRole = "planner" | "project_lead" | "employee" | "crew";
+export const inviteRoles: Array<Exclude<InviteRole, "crew">> = ["planner", "project_lead", "employee"];
 
 export interface TeamMember {
   profileId: string;
@@ -56,9 +57,14 @@ export async function fetchInvites(orgId: string): Promise<TeamInvite[]> {
   return (data ?? []).map((r) => ({ id: r.id, email: r.email, role: r.role as InviteRole, createdAt: r.created_at, expiresAt: r.expires_at }));
 }
 
-/** Uitnodigen and Opnieuw sturen: invite-member, which revokes an earlier open link for the address. */
-export async function inviteMember(orgId: string, email: string, role: InviteRole, workRoles: string[] = []): Promise<FunctionResult<unknown>> {
-  return callWithSession("invite-member", role === "employee" && workRoles.length > 0 ? { orgId, email, role, workRoles } : { orgId, email, role });
+/**
+ * Uitnodigen and Opnieuw sturen: invite-member, which revokes an earlier open link for the address. Sent again
+ * without roles or name, the new link keeps those of the open invitation with the same role (0084).
+ */
+export async function inviteMember(orgId: string, email: string, role: InviteRole, workRoles: string[] = [], name?: string): Promise<FunctionResult<unknown>> {
+  const withRoles = (role === "employee" || role === "crew") && workRoles.length > 0;
+  const named = name?.trim() ? { name: name.trim() } : {};
+  return callWithSession("invite-member", { orgId, email, role, ...(withRoles ? { workRoles } : {}), ...named });
 }
 
 async function rpcCode(name: "set_member_role" | "remove_member" | "revoke_org_invite", args: Record<string, string>): Promise<boolean> {

@@ -3,6 +3,7 @@
 import { createDb, rateLimitHit } from "../_shared/db.ts";
 import { allowedOrigins } from "../_shared/http.ts";
 import { brevoSender, loggedSender } from "../_shared/mail/send.ts";
+import type { CrewRequestMailRow } from "../_shared/mail/crewMails.ts";
 import type { PlanningMailRow } from "../_shared/mail/planningMails.ts";
 import type { PlanningResult } from "../_shared/planning.ts";
 import { sessionUser } from "../_shared/session.ts";
@@ -25,6 +26,7 @@ Deno.serve((request) =>
     hit: rateLimitHit(db),
     send: loggedSender(brevoSender(Deno.env.get("MAIL_API_KEY"), Deno.env.get("MAIL_FROM")), db),
     mailRows: (ids) => db.rpc<PlanningMailRow[]>("planning_mail_rows", { p_ids: ids }),
+    crewRows: (ids) => db.rpc<CrewRequestMailRow[]>("crew_request_mail_rows", { p_ids: ids }),
     markMailed: (id) => db.rpc<null>("reminder_emailed", { p_id: id }).then(() => undefined),
     origins: allowedOrigins(Deno.env.get("SITE_ORIGINS")),
     now: () => new Date(),

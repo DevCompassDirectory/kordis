@@ -48,6 +48,8 @@ import type daysTexts from "./locales/nl/days.json";
 import type teamTexts from "./locales/nl/team.json";
 import type staffTexts from "./locales/nl/staff.json";
 import type crewAgreementsTexts from "./locales/nl/crewAgreements.json";
+import type crewRequestsTexts from "./locales/nl/crewRequests.json";
+import type crewTexts from "./locales/nl/crew.json";
 import common from "./locales/nl/common.json";
 import dossier from "./locales/nl/dossier.json";
 import question from "./locales/nl/question.json";
@@ -108,6 +110,8 @@ export interface LazyResources {
   team: typeof teamTexts;
   staff: typeof staffTexts;
   crewAgreements: typeof crewAgreementsTexts;
+  crewRequests: typeof crewRequestsTexts;
+  crew: typeof crewTexts;
   history: typeof historyTexts;
   availability: typeof availabilityTexts;
   agenda: typeof agendaTexts;

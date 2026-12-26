@@ -15,6 +15,7 @@ const roleKeys = {
   planner: "common.role.planner",
   project_lead: "common.role.project_lead",
   employee: "common.role.employee",
+  crew: "common.role.crew",
 } as const;
 
 export interface AppRailProps {
@@ -58,6 +59,7 @@ export function AppRail({ party, parties, onSwitch, collapsed, onToggle, counts 
       ? [{ label: text("app.nav.admin"), icon: <ShieldCheck />, href: href("admin"), active: false }]
       : [];
   const work = nav.filter((n) => n.group === "work").map(railItem);
+  const crew = nav.filter((n) => n.group === "crew").map(railItem);
   const everyone = nav.filter((n) => n.group === "everyone").map(railItem);
   return (
     <Rail
@@ -79,6 +81,7 @@ export function AppRail({ party, parties, onSwitch, collapsed, onToggle, counts 
       }
       groups={[
         ...(work.length ? [{ key: "work", label: text("app.nav.group.work"), items: work }] : []),
+        ...(crew.length ? [{ key: "crew", label: text("app.nav.group.crew"), items: crew }] : []),
         ...(everyone.length ? [{ key: "everyone", items: everyone }] : []),
       ]}
       footer={[...adminItem, ...nav.filter((n) => n.group === "footer").map(railItem)]}

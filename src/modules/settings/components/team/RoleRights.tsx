@@ -40,6 +40,7 @@ export function RoleRights() {
           </tbody>
         </table>
       </div>
+      <p className="m-0 mt-3 text-[14px] leading-[22px] text-text-secondary">{text("settings.team.rights.crew")}</p>
     </Disclosure>
   );
 }

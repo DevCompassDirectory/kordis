@@ -48,7 +48,7 @@ export default function TeamPage() {
             <SettingsSection>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="text-[15px] leading-6 text-text-secondary">{worker ? text("settings.team.empty.worker") : null}</span>
-                <InviteMember orgId={ready.orgId} onInvited={refresh} />
+                <InviteMember orgId={ready.orgId} supplies={ready.canSupplyCrew === true} onInvited={refresh} />
               </div>
               <MemberList
                 orgId={ready.orgId}

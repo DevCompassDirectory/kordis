@@ -4,18 +4,20 @@
 import { useText } from "~/core/i18n/useText";
 import { DayGrid, useShiftText } from "~/core/patterns";
 import { type Planning, periodDays } from "~/modules/projects/planning";
-import { gridRows } from "~/modules/projects/team";
+import { type CrewRequests, gridRows } from "~/modules/projects/team";
 
 export function PersonGrid({
   planning,
   roleNames,
+  crew,
 }: {
   planning: Planning;
   roleNames: Map<string, string>;
+  crew?: CrewRequests;
 }) {
   const text = useText();
   const shiftText = useShiftText();
-  const rows = gridRows(planning);
+  const rows = gridRows(planning, crew);
   const days = periodDays(planning.startsOn, planning.endsOn).filter((d) =>
     planning.shifts.some((s) => s.day === d),
   );

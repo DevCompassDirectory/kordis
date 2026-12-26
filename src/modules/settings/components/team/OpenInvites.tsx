@@ -1,4 +1,5 @@
 // Open uitnodigingen (H3 3 point 3): to whom, which role, sent on, valid until. Opnieuw sturen and Intrekken.
+// Opnieuw sturen sends no roles: the new link keeps the roles and the name of the open one (create_org_invite, 0084).
 import { type TeamInvite, inviteMember, revokeInvite } from "~/core/auth/team";
 import { formatMomentDate } from "~/core/i18n/format";
 import "~/core/i18n/settings";

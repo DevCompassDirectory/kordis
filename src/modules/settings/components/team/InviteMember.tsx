@@ -3,18 +3,19 @@
 // this dialog with ?uitnodigen=medewerker, the role chosen.
 import { useQuery } from "@tanstack/react-query";
 import { type FormEvent, useEffect, useState } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { type InviteRole, inviteMember, inviteRoles } from "~/core/auth/team";
 import "~/core/i18n/settings";
 import { useText } from "~/core/i18n/useText";
 import { RolePicker } from "~/core/patterns";
+import { href } from "~/core/routing/paths";
 import { fetchWorkRoles } from "~/core/roles/workRoles";
 import { Button, Field, Modal, Select, TextInput, useToast } from "~/core/ui";
 import { roleCanKey, roleKey } from "~/modules/settings/components/team/roles";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function InviteMember({ orgId, onInvited }: { orgId: string; onInvited: () => void }) {
+export function InviteMember({ orgId, supplies = false, onInvited }: { orgId: string; /** Crew leveren is on: the line to Mijn crew. */ supplies?: boolean; onInvited: () => void }) {
   const text = useText();
   const toast = useToast();
   const [params, setParams] = useSearchParams();
@@ -23,6 +24,7 @@ export function InviteMember({ orgId, onInvited }: { orgId: string; onInvited: (
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<InviteRole>(asked ? "employee" : "planner");
   const [workRoles, setWorkRoles] = useState<string[]>([]);
+  // A crewlid is invited at Mijn crew (J13), with his roles there.
   const roles = useQuery({ queryKey: ["workRoles", orgId], queryFn: () => fetchWorkRoles(orgId), enabled: open && role === "employee" });
 
   // The address asked for the dialog once; it opened with the first render, so take the question away.
@@ -90,6 +92,11 @@ export function InviteMember({ orgId, onInvited }: { orgId: string; onInvited: (
                 </fieldset>
               )}
             </>
+          )}
+          {supplies && (
+            <p className="m-0 text-[13px] leading-5 text-text-secondary">
+              {text("settings.team.invite.crew")} <Link to={href("crew")}>{text("settings.team.invite.crew.link")}</Link>
+            </p>
           )}
           {error.form && (
             <p role="alert" className="m-0 text-[14px] text-danger-fg">

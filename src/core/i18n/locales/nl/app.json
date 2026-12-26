@@ -28,5 +28,8 @@
   "report.note": "Een melding verandert zelf niets. Wij gaan het na bij de bron en antwoorden je per mail.",
   "report.send": "Melding versturen",
   "report.sent": "Je melding is binnen. We gaan het na en antwoorden je per mail.",
-  "report.limited": "Je hebt vandaag al tien meldingen gestuurd. Morgen kan het weer."
+  "report.limited": "Je hebt vandaag al tien meldingen gestuurd. Morgen kan het weer.",
+  "nav.group.crew": "Crew leveren",
+  "nav.crewRequests": "Aanvragen",
+  "nav.crew": "Mijn crew"
 }

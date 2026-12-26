@@ -12,5 +12,7 @@
   "pilot.2": "Voor een bedrijf kost het in die tijd niets. Voor een zzp'er is Kordis altijd gratis.",
   "pilot.3": "Je vertelt ons wat werkt en wat niet.",
   "pilot.submit": "Maak je account",
-  "pilot.usedWhat": "je account gemaakt"
+  "pilot.usedWhat": "je account gemaakt",
+  "member.crew": "{orgName} levert crew aan andere bedrijven. Als crewlid zet {orgName} je op shifts bij projecten van die bedrijven. Je ziet je shifts in je agenda.",
+  "member.crew.passport": "Na het accepteren vul je je paspoort met je certificaten."
 }

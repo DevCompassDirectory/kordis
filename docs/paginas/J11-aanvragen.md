@@ -61,7 +61,7 @@ Op een telefoon is elke aanvraag een gestapelde regel.
 
 ## 6. Gegevens
 
-Nieuw in stap P.4, de namen zijn een voorstel: `crew_requests` met `crew_request_slots`, dezelfde tabellen als in Inhuur (J2). De stand komt uit de enum `crew_request_state`, die er al is (DATABASE 2) en er `cancelled` bij krijgt voor een aanvraag die het bedrijf introk. Bezig met 3 van 6 is geen stand maar een telling van de plekken. De lijst leest via `crew_requests_for_supplier`, Bekeken zet `view_crew_request`. Een nieuwe aanvraag maakt een melding, en daarmee een signaal (ARCHITECTUUR 3.87).
+Nieuw in stap P.4, de namen zijn een voorstel: `crew_requests` met `crew_request_slots`, dezelfde tabellen als in Inhuur (J2). De stand komt uit de enum `crew_request_state`, die er al is (DATABASE 2), met `cancelled` voor een aanvraag die het bedrijf introk (sinds 0071). Bezig, Beantwoord en Verlopen zijn geen standen: `crew_request_word` leidt ze af, en Verlopen wordt nooit opgeslagen. Bezig met 3 van 6 is geen stand maar een telling van de plekken. De lijst leest via `crew_requests_for_supplier`, Bekeken zet `view_crew_request`. Een nieuwe aanvraag maakt een melding, en daarmee een signaal (ARCHITECTUUR 3.87).
 
 ## 7. Wie wat mag
 

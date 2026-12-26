@@ -1,8 +1,9 @@
 // Wie (J2 4): who goes on the chosen places, in four tabs. Eigen mensen go on at once, without an invitation and
 // without a dossier (PL-5). Netwerk opens Persoon inhuren with the shifts, or adds them to a job he already has
-// on the project. Uitvraag opens the panel Uitvraag with the chosen places as lines (P.11); Crew aanvragen comes
-// with P.13: the tab says what it is for. Per person what
-// the planner needs to choose, and the filters; the list stays by name. Kordis puts nobody on top (J2 8).
+// on the project. Uitvraag opens the panel Uitvraag with the chosen places as lines (P.11). Crew aanvragen opens
+// the panel Crew aanvragen (P.13a), or without a crew supplier says so with the link to J10; a project lead does
+// not get the tab (E00 open point 2). Per person what the planner needs to choose, and the filters; the list
+// stays by name. Kordis puts nobody on top (J2 8).
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useText } from "~/core/i18n/useText";
@@ -14,7 +15,9 @@ import {
   type Availability,
   type CandidateFilters,
   type CertificateState,
+  crewSuppliersKey,
   fetchCandidates,
+  fetchCrewSuppliers,
   filterCandidates,
   type NetworkCandidate,
   type Slot,
@@ -32,6 +35,8 @@ export interface WhoPanelProps {
   onNetwork: (person: NetworkCandidate) => Promise<void>;
   /** Uitvraag maken with the chosen places (P.11). Absent: he may not ask. */
   onInquiry?: () => void;
+  /** Crew aanvragen (P.13a), for owner and planner. Absent: no tab. */
+  crew?: { orgId: string; onRequest: () => void };
 }
 
 type TabKey = "staff" | "network" | "inquiry" | "crew";
@@ -49,7 +54,7 @@ function Certificates({ state }: { state: CertificateState }) {
   return <CertificateFlag state="missing">{text("status.slot.missing")}</CertificateFlag>;
 }
 
-export function WhoPanel({ open, projectId, slots, replace = false, onClose, onStaff, onNetwork, onInquiry }: WhoPanelProps) {
+export function WhoPanel({ open, projectId, slots, replace = false, onClose, onStaff, onNetwork, onInquiry, crew }: WhoPanelProps) {
   const text = useText();
   const [tab, setTab] = useState<TabKey>("staff");
   const [filters, setFilters] = useState<CandidateFilters>({ search: "", role: replace, free: replace, certificates: replace });
@@ -58,6 +63,11 @@ export function WhoPanel({ open, projectId, slots, replace = false, onClose, onS
     queryKey: ["teamCandidates", projectId, slots.map((s) => `${s.shiftId}|${s.roleId}`).sort().join(",")],
     queryFn: () => fetchCandidates(projectId, slots),
     enabled: open && slots.length > 0,
+  });
+  const suppliers = useQuery({
+    queryKey: crewSuppliersKey(crew?.orgId ?? ""),
+    queryFn: () => fetchCrewSuppliers(crew!.orgId),
+    enabled: open && tab === "crew" && crew !== undefined,
   });
 
   const run = async (key: string, work: () => Promise<void>) => {
@@ -106,8 +116,28 @@ export function WhoPanel({ open, projectId, slots, replace = false, onClose, onS
         </div>
       );
     }
-    if (tab === "crew") {
-      return <p className="m-0 text-[14px] leading-[22px] text-text-secondary">{text("team.crew.supplier.none")}</p>;
+    if (tab === "crew" && crew) {
+      if (suppliers.isError) {
+        return <ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={() => void suppliers.refetch()} />;
+      }
+      if (!suppliers.data) return <Skeleton shape="card" />;
+      if (suppliers.data.length === 0) {
+        return (
+          <div className="flex flex-col gap-3">
+            <p className="m-0 text-[14px] leading-[22px] text-text-secondary">{text("team.crew.supplier.none")}</p>
+            <div>
+              <Button href={href("networkSuppliers")}>{text("team.crew.supplier.none.link")}</Button>
+            </div>
+          </div>
+        );
+      }
+      return (
+        <div>
+          <Button variant="primary" onClick={crew.onRequest}>
+            {text("team.crew.title")}
+          </Button>
+        </div>
+      );
     }
     if (candidates.isError) {
       return <ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={() => void candidates.refetch()} />;
@@ -204,7 +234,7 @@ export function WhoPanel({ open, projectId, slots, replace = false, onClose, onS
             { key: "staff", label: text("team.who.tab.staff") },
             { key: "network", label: text("team.who.tab.network") },
             { key: "inquiry", label: text("team.who.tab.inquiry") },
-            { key: "crew", label: text("team.who.tab.crew") },
+            ...(crew ? [{ key: "crew", label: text("team.who.tab.crew") }] : []),
           ]}
           active={tab}
           onChange={(key) => setTab(key as TabKey)}

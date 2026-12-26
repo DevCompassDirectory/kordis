@@ -14,6 +14,8 @@ export type NavIcon =
   | "jobs"
   | "clients"
   | "agenda"
+  | "crewRequests"
+  | "crew"
   | "signing"
   | "notifications"
   | "settings";
@@ -22,7 +24,7 @@ export interface NavItem {
   route: RouteKey;
   labelKey: `app.nav.${NavIcon}`;
   icon: NavIcon;
-  group: "work" | "modules" | "everyone" | "footer";
+  group: "work" | "crew" | "modules" | "everyone" | "footer";
   counter?: "signatures" | "notifications" | "dossiers_open" | "inquiries_open";
   permission?: PermissionKey;
 }
@@ -46,6 +48,9 @@ const everyone = [
   item("notifications", "notifications", "everyone", { counter: "notifications" }),
 ];
 const footer = [item("settings", "settings", "footer")];
+// Crew leveren (COMPONENTS 5.4, H4 10): its own group under Werk, for owner and planner of whoever turned it on, a
+// company or a sole trader who hires. It stays once it was on (crewSupplySince); the pages say when it is off.
+const crewGroup = [item("crewRequests", "crewRequests", "crew", { permission: "crew.supply" }), item("crew", "crew", "crew", { permission: "crew.supply" })];
 
 /**
  * Every part of the navigation for this company, in order (the table in COMPONENTS 5.4). A part the role
@@ -66,7 +71,8 @@ export function buildNavigation(party: ActiveParty): NavItem[] {
           item("clients", "clients", "work"),
           agenda,
         ];
-  return [...work, ...everyone, ...footer].filter(
+  const crew = party.crewSupplySince ? crewGroup : [];
+  return [...work, ...crew, ...everyone, ...footer].filter(
     (nav) => !nav.permission || hasPermission(party.role, nav.permission, { isProjectLead: true }),
   );
 }
@@ -75,7 +81,7 @@ export function buildNavigation(party: ActiveParty): NavItem[] {
  * The pages that exist. A part stands in the rail once its page does (COMPONENTS 5.4); a test keeps
  * every key here equal to a route.
  */
-export const builtPages: ReadonlySet<RouteKey> = new Set<RouteKey>(["start", "settings", "passport", "projects", "network", "clients", "jobs", "signing", "inquiries", "myInquiries", "dossiers", "agenda", "notifications"]);
+export const builtPages: ReadonlySet<RouteKey> = new Set<RouteKey>(["start", "settings", "passport", "projects", "network", "clients", "jobs", "signing", "inquiries", "myInquiries", "dossiers", "agenda", "notifications", "crewRequests", "crew"]);
 
 /** What the rail shows: the navigation, without the parts whose page is not built yet. */
 export function visibleNavigation(party: ActiveParty, built: ReadonlySet<RouteKey> = builtPages): NavItem[] {

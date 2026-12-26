@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { CrewRequestMailRow } from "./mail/crewMails.ts";
 import type { PlanningMailRow } from "./mail/planningMails.ts";
 import type { Mail } from "./mail/send.ts";
 import { type PlanningDeps, type PlanningResult, planningError } from "./planning.ts";
@@ -88,6 +89,22 @@ describe("save-shift", () => {
   it("needs a session", async () => {
     const { deps } = setup({ user: false });
     expect((await makeSave(async () => ({ code: "ok" }))(post(shift), deps)).status).toBe(404);
+  });
+  it("also mails a crew request: the supplier gets Bekijk wijziging with Was and Wordt (crew_request_mail_rows)", async () => {
+    const crew: CrewRequestMailRow = {
+      notification_id: "77777777-7777-4777-8777-777777777777", kind: "crew_request_shift_changed", to_email: "qo@crew-c.nl",
+      audience: "supplier", group: "crew", org_name: "A Licht", actor_name: null, person_name: null, project_id: PROJECT,
+      project_name: "Zomerfestival", crew_request_id: "88888888-8888-4888-8888-888888888888", first_day: "2027-03-03",
+      last_day: "2027-03-03", shifts: [{ name: "Opbouw", day: "2027-03-03", start: "10:00", end: "18:00", nextDay: false, wasStart: "09:00", wasEnd: "17:00", wasNextDay: false }],
+    };
+    const { deps, mails, marked } = setup();
+    deps.mailRows = async () => [];
+    deps.crewRows = async (ids) => (ids.includes(crew.notification_id) ? [crew] : []);
+    const handle = makeSave(async () => ({ code: "ok", shiftId: SHIFT, notificationIds: [crew.notification_id] }));
+    expect((await (await handle(post(shift), deps)).json()).data).toEqual({ shiftId: SHIFT, mailed: 1 });
+    expect(mails.map((m) => [m.kind, m.group])).toEqual([["crew.shiftChanged", "crew"]]);
+    expect(mails[0]!.text).toContain("Was: Opbouw, 09:00 tot 17:00");
+    expect(marked).toEqual([crew.notification_id]);
   });
 });
 

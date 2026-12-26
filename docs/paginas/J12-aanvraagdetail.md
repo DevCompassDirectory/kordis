@@ -44,6 +44,8 @@ Van Aanvragen (J11). Van een melding: een nieuwe aanvraag, een gewijzigde shift,
 
 Bij een naam staan, als het speelt: een teken als een vereist certificaat van de rol ontbreekt of verloopt, en een teken bij een botsing. Waarom iemand bezet is, staat er niet.
 
+Onder Wat er gevraagd is de link Bekijk beschikbaarheid (`crewRequests.who.availabilityLink`): hij opent Beschikbaarheid (J15) op de dagen van de aanvraag. Die komt in P.13b, met J15.
+
 6. **Wat het bedrijf ziet.** Een regel: per plek de naam en of een vereist certificaat ontbreekt, en niets meer.
 7. **Onderaan:** De rest kan ik niet leveren, en zolang er niemand op staat Aanvraag afwijzen.
 

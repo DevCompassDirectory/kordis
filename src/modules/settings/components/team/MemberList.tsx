@@ -56,6 +56,7 @@ export function MemberList({ orgId, orgName, me, email, members, onChanged, onTr
                     {" · "}
                     {member.lastSignInAt ? text("settings.team.lastSeen", { date: formatMomentDate(member.lastSignInAt) }) : text("settings.team.neverSeen")}
                   </span>
+                  {member.role === "crew" && <span className="text-[13px] leading-5 text-text-secondary">{text("settings.team.crew.row")}</span>}
                   {lead && <span className="text-[13px] leading-5 text-text-secondary">{text("settings.team.leadNoProject", { name: member.firstName })}</span>}
                 </span>
               }
@@ -68,7 +69,8 @@ export function MemberList({ orgId, orgName, me, email, members, onChanged, onTr
                     name={`role-${member.profileId}`}
                     value={member.role as InviteRole}
                     onChange={(role) => void changeRole(member, role)}
-                    options={inviteRoles.map((value) => ({ value, label: text(roleKey[value]) }))}
+                    // A crewlid keeps his role until the owner gives him another (H3, J13 7).
+                    options={[...inviteRoles, ...(member.role === "crew" ? (["crew"] as const) : [])].map((value) => ({ value, label: text(roleKey[value]) }))}
                   />
                 ),
               ]}

@@ -23,6 +23,7 @@ const e00: Array<[string, PermissionKey[], boolean, boolean, Lead]> = [
   ["Uitnodigen voor het netwerk, vaste afspraken maken", ["network.manage"], true, true, "no"],
   ["Vaste afspraken lezen", ["standing_agreement.read"], true, true, "no"],
   ["Afspraken met crew-leveranciers (J10)", ["crew_agreement.manage"], true, true, "no"],
+  ["Crew leveren: aanvragen beantwoorden, crew beheren (J11 tot J14)", ["crew.supply", "crew_request.manage"], true, true, "no"],
   ["Uitvraag maken, versturen, toewijzen", ["inquiry.manage"], true, true, "no"],
   ["Eigen personeel zien (J6)", ["staff.view"], true, true, "no"],
   ["Een medewerker de rollen van het bedrijf geven (J6)", ["staff.roles"], true, true, "no"],
