@@ -20,6 +20,7 @@ import ProjectRedirect from "~/modules/projects/pages/ProjectRedirect";
 import ProjectPlanTab from "~/modules/projects/pages/ProjectPlanTab";
 import ProjectsPage from "~/modules/projects/pages/ProjectsPage";
 import {
+  daysOutside,
   filterProjects,
   type Project,
   projectMonths,
@@ -618,6 +619,109 @@ describe("E4 Het project", () => {
         "Archiveren kan niet zolang er een klus loopt of op een antwoord wacht.",
       ),
     ).toBeTruthy();
+  });
+});
+
+describe("P.18 Een project hergebruiken (PL-12)", () => {
+  const source = {
+    startsOn: "2099-06-10",
+    roles: 1,
+    shiftDays: ["2099-06-10", "2099-06-14"],
+  };
+
+  it("counts the days that fall outside the new period once everything shifts to the new first day", () => {
+    expect(daysOutside(source, "2100-06-10", "2100-06-14")).toBe(0);
+    expect(daysOutside(source, "2100-06-10", "2100-06-12")).toBe(1);
+    expect(daysOutside(source, "", "")).toBe(0);
+  });
+
+  it("Dupliceren in the menu of the project opens Project aanmaken from that project", async () => {
+    const page = open("/projecten/p1/dossiers", {
+      rpc: { project_duplicate_source: source },
+    });
+    await page.user.click(await screen.findByRole("button", { name: "Meer" }));
+    await page.user.click(screen.getByRole("menuitem", { name: "Dupliceren" }));
+    await waitFor(() =>
+      expect(page.router.state.location.search).toBe("?van=p1"),
+    );
+    expect(page.router.state.location.pathname).toBe("/projecten/nieuw");
+  });
+
+  it("fills in everything but the period, says what goes along and never the names, and goes to Inhuur", async () => {
+    const page = open("/projecten/nieuw?van=p1", {
+      rpc: { project_duplicate_source: source, duplicate_project: "p9" },
+    });
+    expect(
+      await screen.findByText("Nieuw project uit Festival Noord"),
+    ).toBeTruthy();
+    expect((screen.getByLabelText("Naam") as HTMLInputElement).value).toBe(
+      "Festival Noord",
+    );
+    expect(
+      (screen.getByLabelText("Eerste dag") as HTMLInputElement).value,
+    ).toBe("");
+    expect(
+      screen.getByText(
+        "Namen, klussen en dossiers gaan nooit mee. Het nieuwe project begint met alleen open plekken.",
+      ),
+    ).toBeTruthy();
+    await page.user.type(screen.getByLabelText("Eerste dag"), "2100-06-10");
+    await page.user.type(screen.getByLabelText("Laatste dag"), "2100-06-12");
+    expect(
+      screen.getByText("1 dag valt buiten de nieuwe periode en gaat niet mee."),
+    ).toBeTruthy();
+    await page.user.click(
+      screen.getByRole("checkbox", {
+        name: "De dagen en de shifts, met hoeveel mensen je per rol nodig hebt",
+      }),
+    );
+    await page.user.click(
+      screen.getAllByRole("button", { name: "Project aanmaken" })[0]!,
+    );
+    await waitFor(() =>
+      expect(page.router.state.location.pathname).toBe("/projecten/p9/team"),
+    );
+    const call = page.calls.find((c) => c.name === "duplicate_project");
+    expect(call?.args).toMatchObject({
+      p_source: "p1",
+      project_name: "Festival Noord",
+      starts: "2100-06-10",
+      ends: "2100-06-12",
+      reference_code: "PN-12",
+      p_roles: true,
+      p_days: false,
+    });
+    expect(page.calls.some((c) => c.name === "create_project")).toBe(false);
+  });
+
+  it("an old project without roles or shifts says so, and nothing goes along", async () => {
+    const page = open("/projecten/nieuw?van=p2", {
+      rpc: {
+        project_duplicate_source: {
+          startsOn: "2099-09-01",
+          roles: 0,
+          shiftDays: [],
+        },
+        duplicate_project: "p9",
+      },
+    });
+    expect(
+      await screen.findByText("Beurs Zuid heeft nog geen rollen."),
+    ).toBeTruthy();
+    expect(screen.getByText("Beurs Zuid heeft nog geen shifts.")).toBeTruthy();
+    expect(
+      screen.queryAllByRole("checkbox", { name: /De rollen/ }),
+    ).toHaveLength(0);
+    await page.user.type(screen.getByLabelText("Eerste dag"), "2100-09-01");
+    await page.user.type(screen.getByLabelText("Laatste dag"), "2100-09-03");
+    await page.user.click(
+      screen.getAllByRole("button", { name: "Project aanmaken" })[0]!,
+    );
+    await waitFor(() =>
+      expect(
+        page.calls.find((c) => c.name === "duplicate_project")?.args,
+      ).toMatchObject({ p_roles: false, p_days: false }),
+    );
   });
 });
 

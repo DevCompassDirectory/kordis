@@ -220,6 +220,11 @@ export default function ProjectPage() {
                 label: text("project.menu.unarchive"),
                 onSelect: () => void unarchive(),
               },
+              {
+                label: text("project.menu.duplicate"),
+                onSelect: () =>
+                  void navigate(`${href("projectNew")}?van=${p.id}`),
+              },
               ...(canExport
                 ? [
                     {
@@ -234,6 +239,11 @@ export default function ProjectPage() {
                 label: text("project.menu.edit"),
                 onSelect: () =>
                   void navigate(href("projectEdit", { id: p.id })),
+              },
+              {
+                label: text("project.menu.duplicate"),
+                onSelect: () =>
+                  void navigate(`${href("projectNew")}?van=${p.id}`),
               },
               ...(canExport
                 ? [

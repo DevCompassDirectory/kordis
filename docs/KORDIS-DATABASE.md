@@ -4669,6 +4669,13 @@ create table shift_needs (
 | `copy_shifts` | shifts met wat ze nodig hebben naar andere dagen van de periode. Wat er al stond, blijft staan. Geen mensen |
 | `remove_shift` | een shift weghalen. Hij blijft bewaard met `removed_at`: de klus van een zzp'er toont hem als Vervallen, en de melding noemt de dag en de tijden. Wie erop staat, krijgt een melding. Is het de laatste shift van een klus, dan is dat de klus annuleren (E4.1), en zegt de functie `last_shift` |
 
+### 15.1a Een project hergebruiken (PL-12, migratie 0094)
+
+| Functie | Wat |
+|---|---|
+| `project_duplicate_source(p_project)` | voor wie het project mag beheren: de eerste dag, het aantal rollen en de dagen met shifts. Anders null |
+| `duplicate_project(p_source, …de velden van create_project…, p_roles, p_days)` | maakt in een stap het nieuwe project met `create_project` (dezelfde rechten) en neemt mee wat is aangevinkt: de rollen van het eigen bedrijf met hun certificaten en hun antwoorden als voorstel, en de shifts met wat nodig is. Alles schuift evenveel dagen als het verschil tussen de oude en de nieuwe eerste dag, op dezelfde kloktijd in Amsterdam. Een dag buiten de nieuwe periode gaat niet mee; de periode van een rol wordt ingekort tot de nieuwe periode. Nooit mee: klussen, plekken, uitvragen, crew, dossiers, chat, documenten en de bevestiging van de planning. Controles N717 tot en met N720 |
+
 ### 15.2 Wie op een plek staat
 
 Een plek is een van de aantallen in `shift_needs`. Wie erop staat, is een rij in `shift_assignments`: een medewerker van het bedrijf, een klus van een zzp'er, of een plek van een crewaanvraag (15.10).

@@ -42,6 +42,8 @@ interface Props {
   onBusyChange?: (busy: boolean) => void;
   /** Lines over the button, such as what a change of country does. They see the values as they are filled in. */
   notes?: (values: ProjectValues) => ReactNode;
+  /** The hint under Periode; a duplicate says that the days shift along (E3 10). */
+  periodHint?: string;
   /** Saves; returns an error line to show, or nothing when it is done. */
   onSubmit: (values: ProjectValues) => Promise<string | null>;
 }
@@ -65,6 +67,7 @@ export function ProjectForm({
   candidates,
   onBusyChange,
   notes,
+  periodHint,
   onSubmit,
 }: Props) {
   const text = useText();
@@ -174,7 +177,7 @@ export function ProjectForm({
           </Field>
           <fieldset className="m-0 flex min-w-0 flex-col border-0 p-0">
             {legend(text("project.period"))}
-            {groupHint(text("project.period.hint"))}
+            {groupHint(periodHint ?? text("project.period.hint"))}
             {/* Two equal columns, so both days end on the same right edge as Naam above them. */}
             <div className="grid gap-4 sm:grid-cols-2">
               <Field

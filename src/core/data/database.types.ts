@@ -7890,6 +7890,24 @@ export type Database = {
       dossier_signature_state: { Args: { p_dossier: string }; Returns: Json }
       dossier_snapshot: { Args: { p_dossier: string }; Returns: Json }
       dossier_view: { Args: { p_dossier: string }; Returns: Json }
+      duplicate_project: {
+        Args: {
+          client?: string
+          contact?: Json
+          country?: string
+          ends: string
+          leads?: string[]
+          location?: string
+          p_days?: boolean
+          p_roles?: boolean
+          p_source: string
+          project_city?: string
+          project_name: string
+          reference_code?: string
+          starts: string
+        }
+        Returns: string
+      }
       dutch_today: { Args: Record<PropertyKey, never>; Returns: string }
       enable_hiring: { Args: { target_org: string }; Returns: undefined }
       end_connection: {
@@ -8926,6 +8944,7 @@ export type Database = {
         }[]
       }
       project_documents: { Args: { p_project: string }; Returns: Json }
+      project_duplicate_source: { Args: { p_project: string }; Returns: Json }
       project_history: {
         Args: { p_before: Json; p_filters: Json; p_project: string }
         Returns: Json

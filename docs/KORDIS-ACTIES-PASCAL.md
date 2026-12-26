@@ -76,6 +76,11 @@ Gebruik twee eigen accounts, een als bedrijf en een als zzp'er, of het testaccou
     3. Kijk als planner in Inhuur: bij die persoon staat alleen bezet, nooit wat het is.
     4. Zet de agenda uit: de bezette tijden zijn meteen weg. Verwijder hem: het adres is weg.
     5. Lees de nieuwe privacyverklaring (pilot 1.2) op `/privacy`.
+29. **Een project hergebruiken** (P.18, 26-12). Migratie 0094 staat sinds 26-12 in het project.
+    1. Open Andre Rieu, kies Meer en Dupliceren. Alles staat ingevuld behalve de periode.
+    2. Kies een periode van een jaar later. Bij Wat gaat mee zie je of er dagen buiten de nieuwe periode vallen.
+    3. Maak het project. Je staat in Inhuur, met alleen open plekken: geen namen, geen klussen, geen dossiers.
+    4. Open Opzet: de rollen staan er, met hun antwoorden als voorstel. Bevestig ze per rol in een keer.
 
 ## 2a. Het nieuwe ontwerp (MD, besloten op 26-12)
 

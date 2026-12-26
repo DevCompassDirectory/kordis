@@ -240,6 +240,78 @@ export async function createProject(
   return data as string;
 }
 
+/** What a duplicate needs besides the fields of the old project (0094): its first day, its roles and the days
+ * with shifts, so the page counts the days that fall outside the new period. Null when he may not manage it. */
+export interface DuplicateSource {
+  startsOn: string;
+  roles: number;
+  shiftDays: string[];
+}
+
+export async function fetchDuplicateSource(
+  id: string,
+): Promise<DuplicateSource | null> {
+  const { data, error } = await client().rpc("project_duplicate_source", {
+    p_project: id,
+  });
+  if (error) throw error;
+  if (!data) return null;
+  const row = data as {
+    startsOn: string;
+    roles: number;
+    shiftDays: string[] | null;
+  };
+  return {
+    startsOn: row.startsOn,
+    roles: Number(row.roles) || 0,
+    shiftDays: row.shiftDays ?? [],
+  };
+}
+
+/** The days with shifts that fall outside the new period once everything shifts to the new first day (E3 10). */
+export function daysOutside(
+  source: DuplicateSource,
+  startsOn: string,
+  endsOn: string,
+): number {
+  if (!startsOn || !endsOn || endsOn < startsOn) return 0;
+  const day = (iso: string) =>
+    Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));
+  const shift = day(startsOn) - day(source.startsOn);
+  const from = day(startsOn);
+  const to = day(endsOn);
+  return source.shiftDays.filter((d) => {
+    const moved = day(d) + shift;
+    return moved < from || moved > to;
+  }).length;
+}
+
+/** A new project from an old one, in one step (0094). Names, jobs and dossiers never go along. */
+export async function duplicateProject(
+  sourceId: string,
+  values: ProjectValues,
+  assignLeads: boolean,
+  what: { roles: boolean; days: boolean },
+): Promise<string> {
+  const { data, error } = await client().rpc("duplicate_project", {
+    p_source: sourceId,
+    project_name: values.name,
+    starts: values.startsOn,
+    ends: values.endsOn,
+    location: values.locationName,
+    project_city: values.city,
+    country: values.countryCode,
+    reference_code: values.reference,
+    client: values.clientName,
+    leads: assignLeads ? values.leads : (null as unknown as string[]),
+    contact: contactOf(values),
+    p_roles: what.roles,
+    p_days: what.days,
+  });
+  if (error) throw error;
+  return data as string;
+}
+
 export type UpdateOutcome =
   | { outcome: "ok" }
   | { outcome: "outside_period"; names: string[] }

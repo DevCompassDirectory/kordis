@@ -9508,6 +9508,60 @@ select test.ok('N716 een agenda die niet meetelt staat niet in de kalender, en z
   and not exists (select 1 from calendar_busy_times where source_id = test.id('csP17')));
 delete from calendar_sources where id = test.id('csP17');
 
+-- ------------------------------------------------------------------ P.18 een project hergebruiken (0094)
+-- The source is prSF (D.7c): role rSF, shifts on day 3 (3 needed, one own person on it) and day 20 (2 needed).
+insert into project_role_answers (project_role_id, question_id, value, note, answered_by, is_proposal)
+select test.id('rSF'), q.id, 'yes', 'Toelichting', test.id('O'), false
+  from checklist_questions q join checklist_versions v on v.id = q.checklist_version_id and v.is_current
+ order by q.sort_order limit 2
+on conflict (project_role_id, question_id) do nothing;
+set role authenticated;
+select test.as('P');
+select test.keep('n717s', project_duplicate_source(test.id('prSF')));
+-- New period starts 7 days later and is 10 days long: day 3 becomes day 10, day 20 becomes 27 and falls outside.
+select test.put('prDup', duplicate_project(test.id('prSF'), 'Cijfers 2027', current_date + 9, current_date + 18,
+  'Hal 1', 'Utrecht', 'NL', null, null, null, null, true, true));
+select test.put('prDupR', duplicate_project(test.id('prSF'), 'Alleen rollen', current_date + 30, current_date + 40,
+  null, null, 'NL', null, null, null, null, true, false));
+select test.as('E');
+select test.keep('n720e', to_jsonb(test.throws($$select duplicate_project(test.id('prSF'), 'x', current_date, current_date)$$)));
+select test.keep('n720es', coalesce(project_duplicate_source(test.id('prSF')), 'null'::jsonb));
+select test.as('L');
+select test.keep('n720l', to_jsonb(test.throws($$select duplicate_project(test.id('prSF'), 'x', current_date, current_date)$$)));
+select test.keep('n720l2', to_jsonb(test.throws($$select duplicate_project(test.id('pr2'), 'Beurs 2', current_date + 60, current_date + 62)$$)));
+select test.as('X');
+select test.keep('n720x', to_jsonb(test.throws($$select duplicate_project(test.id('prSF'), 'x', current_date, current_date)$$)));
+reset role;
+select test.ok('N717 de bron geeft de eerste dag, het aantal rollen en de dagen met shifts',
+  (test.got('n717s') ->> 'startsOn')::date = current_date + 2
+  and (test.got('n717s') ->> 'roles')::int = 1
+  and test.got('n717s') -> 'shiftDays' = jsonb_build_array(current_date + 3, current_date + 20));
+select test.ok('N718 rollen, certificaten, antwoorden als voorstel, shifts en wat nodig is gaan mee, verschoven; een dag buiten de periode niet',
+  (select count(*) from project_roles where project_id = test.id('prDup')) = 1
+  and (select starts_on = current_date + 9 and ends_on = current_date + 18 and name = (select name from project_roles where id = test.id('rSF'))
+         from project_roles where project_id = test.id('prDup'))
+  and (select count(*) from project_role_certificates c join project_roles r on r.id = c.project_role_id where r.project_id = test.id('prDup'))
+      = (select count(*) from project_role_certificates where project_role_id = test.id('rSF'))
+  and (select count(*) = 2 and bool_and(a.is_proposal) and bool_and(a.note = 'Toelichting')
+         from project_role_answers a join project_roles r on r.id = a.project_role_id where r.project_id = test.id('prDup'))
+  and (select count(*) from shifts where project_id = test.id('prDup')) = 1
+  and (select day = current_date + 10 and name = 'Opbouw'
+              and (starts_at at time zone 'Europe/Amsterdam')::time = '08:00'
+              and (ends_at at time zone 'Europe/Amsterdam')::time = '16:00'
+         from shifts where project_id = test.id('prDup'))
+  and (select n.headcount = 3 from shift_needs n join shifts s on s.id = n.shift_id where s.project_id = test.id('prDup'))
+  and (select location_name = 'Hal 1' and city = 'Utrecht' from projects where id = test.id('prDup')));
+select test.ok('N719 namen, klussen en de bevestiging gaan nooit mee; zonder dagen alleen de rollen',
+  not exists (select 1 from shift_assignments a join shifts s on s.id = a.shift_id where s.project_id in (test.id('prDup'), test.id('prDupR')))
+  and not exists (select 1 from bookings where project_id in (test.id('prDup'), test.id('prDupR')))
+  and (select planning_confirmed_at is null from projects where id = test.id('prDup'))
+  and (select count(*) from project_roles where project_id = test.id('prDupR')) = 1
+  and not exists (select 1 from shifts where project_id = test.id('prDupR')));
+select test.ok('N720 een medewerker, een projectleider van een ander project en een ander bedrijf dupliceren niet; een leider wel zijn eigen project',
+  test.got('n720e') = 'true' and test.got('n720es') = 'null'::jsonb
+  and test.got('n720l') = 'true' and test.got('n720l2') = 'false'
+  and test.got('n720x') = 'true');
+
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

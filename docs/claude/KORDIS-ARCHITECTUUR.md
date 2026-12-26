@@ -2356,3 +2356,18 @@ Keuzes waar H6 10 en F5 10 niets over zeggen.
 | Privacyverklaring | pilot 1.2 met de eigen agenda's (JURIDISCH 14) |
 | Nog open | DNS-rebinding is kleiner gemaakt maar niet helemaal dicht: het adres wordt voor elk ophalen nagekeken, niet tijdens de verbinding |
 
+### 3.125 Een project hergebruiken (26-12, P.18)
+
+Keuzes waar PL-12 en E3 10 niets over zeggen.
+
+| Onderwerp | Keuze |
+|---|---|
+| Het adres | `/projecten/nieuw?van=<id>`, zodat er geen nieuwe route bij komt. Een project dat er niet is of dat hij niet mag beheren, geeft een gewoon nieuw project |
+| Een functie in de database | `duplicate_project` (0094), geen edge function: er gaat geen mail uit en er staat niemand op het nieuwe project. Hij roept `create_project` aan, dus dezelfde rechten en het recht om in te huren |
+| Wie | eigenaar en planner bij elk project, een projectleider bij zijn eigen projecten; ook vanuit het archief. Dupliceren staat in het menu Meer van het project |
+| Verschuiven | alles evenveel dagen als het verschil tussen de oude en de nieuwe eerste dag, op dezelfde kloktijd in Amsterdam, ook over de zomertijd heen. Een dag met shifts buiten de nieuwe periode gaat niet mee; de pagina telt ze vooraf |
+| Een rol | de naam, de rol uit Onze rollen, het aantal, het werkland en de vereiste certificaten. De periode schuift mee en wordt ingekort tot de nieuwe periode, of wordt de hele nieuwe periode als hij erbuiten valt. De huidige versie van de vragenlijst; een antwoord op een vraag die daarin niet meer staat, gaat niet mee |
+| De antwoorden | komen mee als voorstel, net als bij een rol die je overneemt (0039). De planner bevestigt ze per rol in een keer (3.96), want ze gaan over het nieuwe project |
+| Wat gaat mee | twee vinkjes, allebei aan. Zonder rollen gaan de shifts mee zonder wat nodig is. Heeft het oude project geen rollen of shifts, dan staat er dat, zonder vinkje |
+| Na opslaan | naar Inhuur van het nieuwe project, met `project.duplicate.done` |
+
