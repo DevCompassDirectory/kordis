@@ -1159,7 +1159,7 @@ Pascal gaf op 22-12 akkoord op de negen voorstellen voor 2.5.
 | De functies | `propose-terms`, `respond-to-terms` en `end-standing-agreement`, met sessie, delen `_shared/agreement.ts`. Niet mogen en niet bestaan geven hetzelfde antwoord; een voorstel dat intussen veranderde geeft `conflict` met reden `turn` |
 | De module | `modules/network/agreements.ts` en `components/agreements/`. De eigen voorwaarden komen via `modules/passport` (index) |
 | Databasetests | N114 tot en met N119. De tegenproef geeft nog steeds 23 fouten |
-| Later | Pascal wil op 22-12 dat de zzp'er op F9 ook zelf een nieuwe afspraak kan invullen, naast een set uit Mijn voorwaarden kiezen, en hetzelfde bij Opdrachtgever uitnodigen. De database en de functies kunnen het al; alleen F9, de uitnodiging en een tekst voor de zzp'er boven het formulier. Nog niet gebouwd |
+| Zelf invullen door de zzp'er | Pascal wilde op 22-12 dat de zzp'er op F9 ook zelf een nieuwe afspraak kan invullen, naast een set uit Mijn voorwaarden kiezen, en hetzelfde bij Opdrachtgever uitnodigen. Gebouwd in P.19 op 26-12 (3.126) |
 
 
 ### 3.67 Persoon inhuren (22-12)
@@ -2370,4 +2370,15 @@ Keuzes waar PL-12 en E3 10 niets over zeggen.
 | De antwoorden | komen mee als voorstel, net als bij een rol die je overneemt (0039). De planner bevestigt ze per rol in een keer (3.96), want ze gaan over het nieuwe project |
 | Wat gaat mee | twee vinkjes, allebei aan. Zonder rollen gaan de shifts mee zonder wat nodig is. Heeft het oude project geen rollen of shifts, dan staat er dat, zonder vinkje |
 | Na opslaan | naar Inhuur van het nieuwe project, met `project.duplicate.done` |
+
+### 3.126 De zzp'er maakt zelf een vaste afspraak (26-12, P.19)
+
+| Onderwerp | Keuze |
+|---|---|
+| F9 | Mijn voorwaarden aanbieden opent eerst Hoe stel je de afspraak voor?, met Een set uit Mijn voorwaarden (eerst gekozen) en Zelf invullen. Zelf invullen is hetzelfde formulier als bij het bedrijf (AgreementForm), met `agreement.form.worker` erboven |
+| Zonder eigen sets | geen keuze en geen regel dat hij eerst voorwaarden moet vastleggen: hij vult meteen zelf in. De lege stand zegt `clients.agreements.empty`; `clients.empty.noTerms` blijft voor de lege lijst van opdrachtgevers |
+| Opdrachtgever uitnodigen | de keuze Welke voorwaarden stuur je mee? krijgt Zelf invullen erbij, die dezelfde velden toont als bij het bedrijf |
+| `invite-connection` | een eigen set blijft alleen voor de zzp'er; zelf ingevulde voorwaarden mogen beide kanten meesturen. De database kon het al (0042) |
+| Teksten | vijf nieuw in TEKSTEN-APP-M2A: `agreement.offer.how`, `.set`, `.own`, `agreement.form.worker` en `clients.agreements.empty` |
+| De mail | dezelfde als bij elk voorstel, zonder prijs |
 

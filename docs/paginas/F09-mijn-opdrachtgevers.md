@@ -36,8 +36,8 @@ Uit het menu, of na het accepteren van een kennismaking (D5). Vanaf hier naar he
 
 | Handeling | Wat er gebeurt |
 |---|---|
-| Opdrachtgever uitnodigen | het e-mailadres van het bedrijf en een keuze welke van zijn voorwaarden hij meestuurt. `invite-connection`. Het bedrijf krijgt de link naar D5 |
-| Mijn voorwaarden aanbieden | aan een bedrijf dat al in zijn netwerk staat. `propose-terms` |
+| Opdrachtgever uitnodigen | het e-mailadres van het bedrijf en een keuze welke van zijn voorwaarden hij meestuurt, of zelf invullen (P.19). `invite-connection`. Het bedrijf krijgt de link naar D5 |
+| Mijn voorwaarden aanbieden | aan een bedrijf dat al in zijn netwerk staat: een set uit Mijn voorwaarden, of zelf invullen wat ze bespraken (P.19, ARCHITECTUUR 3.126). `propose-terms` |
 | Reageren op een voorstel | akkoord, een tegenvoorstel, of afwijzen. `respond-to-terms` |
 | Tekenen | zodra beide hetzelfde hebben staan en het bedrijf de afspraak ter tekening heeft klaargezet |
 | Een nieuwe afspraak voorstellen | naast of in plaats van een bestaande, met een datum van ingang. De oude blijft staan bij de klussen die eronder vielen |

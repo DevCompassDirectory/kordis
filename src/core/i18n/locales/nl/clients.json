@@ -26,5 +26,6 @@
   "pending.revoked": "De uitnodiging is ingetrokken.",
   "row.shares": "Je deelt je paspoort",
   "row.noShare": "Je deelt je paspoort niet",
-  "invite.noTerms": "Geen voorwaarden meesturen"
+  "invite.noTerms": "Geen voorwaarden meesturen",
+  "agreements.empty": "Stel een afspraak voor: kies een set uit Mijn voorwaarden, of vul zelf in wat jullie hebben besproken."
 }

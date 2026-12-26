@@ -42,5 +42,9 @@
   "decline.body": "Het voorstel stopt hier. Willen jullie later toch iets afspreken, dan begin je een nieuwe afspraak.",
   "sign.withdraw": "Intrekken",
   "sign.withdraw.body": "Het verzoek om te tekenen vervalt. Daarna kun je de afspraak opnieuw klaarzetten.",
-  "sign.withdrawn": "Ingetrokken. Je kunt de afspraak opnieuw klaarzetten."
+  "sign.withdrawn": "Ingetrokken. Je kunt de afspraak opnieuw klaarzetten.",
+  "offer.how": "Hoe stel je de afspraak voor?",
+  "offer.set": "Een set uit Mijn voorwaarden",
+  "offer.own": "Zelf invullen",
+  "form.worker": "Vul in wat je met {name} hebt besproken. {name} ziet het als jouw voorstel en bevestigt het of past het aan."
 }

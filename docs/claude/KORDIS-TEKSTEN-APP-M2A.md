@@ -458,6 +458,7 @@ De teksten van een vraag zelf (`QuestionCard`) staan in deel 2d, bij het afronde
 | `clients.empty.title` | Nog geen opdrachtgevers |
 | `clients.empty.body` | Stuur je voorwaarden naar een opdrachtgever, of wacht tot een opdrachtgever jou uitnodigt. Daarna staan jullie in elkaars netwerk. |
 | `clients.empty.noTerms` | Leg eerst je voorwaarden vast. Dan heb je iets om aan te bieden. |
+| `clients.agreements.empty` | Stel een afspraak voor: kies een set uit Mijn voorwaarden, of vul zelf in wat jullie hebben besproken. |
 | `clients.invite.title` | Opdrachtgever uitnodigen |
 | `clients.invite.email` | E-mailadres van het bedrijf |
 | `clients.invite.terms` | Welke voorwaarden stuur je mee? |
@@ -569,6 +570,10 @@ Deze teksten staan aan beide kanten: op E12 en op F9.
 | `agreement.note` | Toelichting voor {name} |
 | `agreement.counter.title` | Iets anders voorstellen aan {name} |
 | `agreement.offer.title` | Welke voorwaarden bied je {orgName} aan? |
+| `agreement.offer.how` | Hoe stel je de afspraak voor? |
+| `agreement.offer.set` | Een set uit Mijn voorwaarden |
+| `agreement.offer.own` | Zelf invullen |
+| `agreement.form.worker` | Vul in wat je met {name} hebt besproken. {name} ziet het als jouw voorstel en bevestigt het of past het aan. |
 | `agreement.effectiveFrom.error` | Kies vandaag of een dag daarna. |
 | `agreement.name.error` | Geef de afspraak een naam. |
 | `agreement.turn` | Het voorstel is intussen veranderd. Bekijk het opnieuw. |

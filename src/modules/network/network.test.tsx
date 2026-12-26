@@ -520,6 +520,43 @@ describe("Opdrachtgevers (F9)", () => {
     });
   });
 
+  it("Opdrachtgever uitnodigen (P.19): Zelf invullen toont de velden van een afspraak met de tekst voor de zzp'er", async () => {
+    functions(() => ({ ok: true, data: {} }));
+    const { user } = open("/opdrachtgevers", {
+      kind: "sole_trader",
+      role: "owner",
+      rpc: { client_overview: [] },
+    });
+    await user.click(
+      (
+        await screen.findAllByRole("button", {
+          name: "Opdrachtgever uitnodigen",
+        })
+      )[0]!,
+    );
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog.querySelector("[data-invite-terms]")).toBeNull();
+    await user.type(
+      within(dialog).getByRole("textbox", {
+        name: "E-mailadres van het bedrijf",
+      }),
+      "info@podium.nl",
+    );
+    await user.selectOptions(
+      within(dialog).getByLabelText("Welke voorwaarden stuur je mee?"),
+      "Zelf invullen",
+    );
+    expect(dialog.querySelector("[data-invite-terms]")).toBeTruthy();
+    expect(
+      within(dialog).getByText(
+        /hebt besproken\. .* ziet het als jouw voorstel/,
+      ),
+    ).toBeTruthy();
+    expect(
+      within(dialog).getByRole("textbox", { name: /Naam van de afspraak/ }),
+    ).toBeTruthy();
+  });
+
   it("tijdens de pilot alleen een bedrijf dat met Kordis werkt", async () => {
     functions(() => ({
       ok: false,
@@ -877,6 +914,82 @@ describe("De vaste afspraak (2.5)", () => {
     expect(
       within(row.closest("li") as HTMLElement).getByText(/In gesprek/),
     ).toBeTruthy();
+  });
+
+  const clientWith = (ownTerms: unknown[]) => ({
+    kind: "sole_trader" as const,
+    role: "owner" as const,
+    rpc: {
+      client_detail: {
+        ...company("k1", "Podium Noord"),
+        contact_name: "Petra Jansen",
+        contact_email: "petra@podium.nl",
+        ended_by: null,
+        jobs_count: 0,
+        jobs: [],
+      },
+      connection_agreements: [],
+    },
+    tables: { own_terms: ownTerms },
+  });
+  const standaard = {
+    id: "o1",
+    org_id: "a",
+    name: "Standaard",
+    archived_at: null,
+    updated_at: "2026-12-01T10:00:00Z",
+    created_at: "2026-12-01T10:00:00Z",
+    terms_sets: termsRow(),
+  };
+  const workerIntro =
+    "Vul in wat je met Podium Noord hebt besproken. Podium Noord ziet het als jouw voorstel en bevestigt het of past het aan.";
+
+  it("F9 (P.19): de zzp'er kiest een set of vult zelf in; zelf invullen toont het formulier met zijn tekst erboven", async () => {
+    const calls = functions(() => ({ ok: true, data: {} }));
+    const { user } = open("/opdrachtgever/k1", clientWith([standaard]));
+    expect(
+      await screen.findByText(
+        "Stel een afspraak voor: kies een set uit Mijn voorwaarden, of vul zelf in wat jullie hebben besproken.",
+      ),
+    ).toBeTruthy();
+    await user.click(
+      await screen.findByRole("button", { name: "Mijn voorwaarden aanbieden" }),
+    );
+    expect(
+      await screen.findByLabelText(
+        "Welke voorwaarden bied je Podium Noord aan?",
+      ),
+    ).toBeTruthy();
+    await user.click(screen.getByRole("radio", { name: "Zelf invullen" }));
+    expect(
+      screen.queryByLabelText("Welke voorwaarden bied je Podium Noord aan?"),
+    ).toBeNull();
+    expect(screen.getByText(workerIntro)).toBeTruthy();
+    const form = document.querySelector(
+      "[data-form='agreement']",
+    ) as HTMLElement;
+    await user.click(
+      within(form).getByRole("button", { name: "Voorstel versturen" }),
+    );
+    expect(
+      await within(form).findByText("Geef de afspraak een naam."),
+    ).toBeTruthy();
+    expect(calls).toHaveLength(0);
+  });
+
+  it("F9 (P.19): zonder eigen sets vult de zzp'er meteen zelf in, zonder dat hij eerst voorwaarden moet vastleggen", async () => {
+    const { user } = open("/opdrachtgever/k1", clientWith([]));
+    await user.click(
+      await screen.findByRole("button", { name: "Mijn voorwaarden aanbieden" }),
+    );
+    expect(await screen.findByText(workerIntro)).toBeTruthy();
+    expect(screen.queryByRole("radio", { name: "Zelf invullen" })).toBeNull();
+    expect(
+      screen.queryByText(
+        "Leg eerst je voorwaarden vast. Dan heb je iets om aan te bieden.",
+      ),
+    ).toBeNull();
+    expect(document.querySelector("[data-form='agreement']")).toBeTruthy();
   });
 
   it("F9: de zzp'er biedt een van zijn eigen voorwaarden aan, als kopie", async () => {

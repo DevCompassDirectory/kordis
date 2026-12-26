@@ -81,6 +81,10 @@ Gebruik twee eigen accounts, een als bedrijf en een als zzp'er, of het testaccou
     2. Kies een periode van een jaar later. Bij Wat gaat mee zie je of er dagen buiten de nieuwe periode vallen.
     3. Maak het project. Je staat in Inhuur, met alleen open plekken: geen namen, geen klussen, geen dossiers.
     4. Open Opzet: de rollen staan er, met hun antwoorden als voorstel. Bevestig ze per rol in een keer.
+30. **De zzp'er maakt zelf een vaste afspraak** (P.19, 26-12). `invite-connection` staat sinds 26-12 opnieuw in het project.
+    1. Log in als zzp'er en open een opdrachtgever. Kies Mijn voorwaarden aanbieden en dan Zelf invullen. Vul de afspraak in zoals jullie hem bespraken en verstuur.
+    2. Log in als dat bedrijf: het voorstel staat bij de persoon (E12) als voorstel van de zzp'er, met Akkoord, Iets anders voorstellen en Afwijzen. In de mail staat geen prijs.
+    3. Nodig als zzp'er een opdrachtgever uit en kies bij de voorwaarden Zelf invullen.
 
 ## 2a. Het nieuwe ontwerp (MD, besloten op 26-12)
 
