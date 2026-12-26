@@ -6178,25 +6178,28 @@ select test.ok('N467 de leverancier maakt een klus onder de aanvraag, met zijn e
          from bookings where id = test.id('bZ'))
   and (select pr.hiring_org_id = test.id('S') and pr.work_role_id = test.id('wrS')
          from booking_roles br join project_roles pr on pr.id = br.project_role_id where br.booking_id = test.id('bZ')));
+-- A draft holds no slots (0085): the slots go on the job in the same call that sends it.
 select test.keep('n468', assign_crew_member(test.id('SP'), array[test.id('sl2'), test.id('sl3')], test.id('cmZ2'), test.id('bZ')));
-select test.ok('N468 de zzp''er op de plekken: bij het bedrijf nog aangevraagd, zonder naam',
-  test.got('n468') ->> 'code' = 'ok'
-  and (select count(*) from crew_request_slots where booking_id = test.id('bZ') and worker_state = 'pending') = 2
+select test.ok('N468 een klus in concept houdt geen plekken: de zzp''er staat er pas op als de klus verstuurd wordt',
+  test.got('n468') ->> 'code' = 'booking_mismatch'
+  and not exists (select 1 from crew_request_slots where booking_id = test.id('bZ'))
   and (select count(*) from shift_assignments where id in (test.id('as2'), test.id('as3')) and state = 'requested') = 2
-  and crew_assignment_name(test.id('sl2')) is null
   and assign_crew_member(test.id('SP'), array[test.id('sl1')], test.id('cmZ2'), null) ->> 'code' = 'booking_mismatch');
 select test.keep('n469x', to_jsonb(send_booking_invite(test.id('SP'), test.id('bZ'), 'hash-bz0')));
-select test.keep('n469', to_jsonb(create_sub_booking(test.id('SP'), test.id('bZ'), 'hash-bz')));
-select test.ok('N469 versturen alleen via create-sub-booking',
+select test.keep('n469', to_jsonb(create_sub_booking(test.id('SP'), test.id('bZ'), 'hash-bz', array[test.id('sl2'), test.id('sl3')], test.id('cmZ2'))));
+select test.ok('N469 versturen alleen via create-sub-booking, met de plekken: bij het bedrijf nog aangevraagd, zonder naam',
   test.got('n469x') ->> 'code' = 'not_found' and test.got('n469') ->> 'code' = 'ok'
-  and (select state = 'sent' from bookings where id = test.id('bZ')));
+  and (select state = 'sent' from bookings where id = test.id('bZ'))
+  and (select count(*) from crew_request_slots where booking_id = test.id('bZ') and worker_state = 'pending') = 2
+  and (select count(*) from shift_assignments where id in (test.id('as2'), test.id('as3')) and state = 'requested') = 2
+  and crew_assignment_name(test.id('sl2')) is null);
 select test.keep('n470', answer_crew_job_shifts(test.id('Z2'), test.id('bZ'), array[test.id('shC1')], array[test.id('shC2')]));
-select test.ok('N470 de zzp''er zegt per shift ja of nee; wat hij niet nam komt open bij de leverancier',
+select test.ok('N470 de zzp''er zegt per shift ja of nee; wat hij niet nam komt open bij de leverancier, zonder melding zolang de klus verstuurd is',
   answer_crew_job_shifts(test.id('Z1'), test.id('bZ'), array[test.id('shC1')], null) ->> 'code' = 'not_allowed'
   and test.got('n470') ->> 'code' = 'ok'
   and (select state = 'open' and last_booking_id = test.id('bZ') from crew_request_slots where id = test.id('sl3'))
   and (select state = 'requested' from shift_assignments where id = test.id('as3'))
-  and (select count(*) from notifications where kind = 'shift_times_declined' and subject_id = test.id('bZ') and profile_id = test.id('SP')) = 1);
+  and (select count(*) from notifications where kind in ('shift_times_declined', 'crew_job_shifts_declined') and subject_id = test.id('bZ')) = 0);
 update bookings set state = 'accepted', responded_at = now(), terms_confirmed_at = now() where id = test.id('bZ');
 select test.ok('N471 na het accepteren ziet het bedrijf zijn naam, als crew van een leverancier',
   (select assignment_state(a) = 'crew' from shift_assignments a where a.id = test.id('as2'))
@@ -8236,6 +8239,650 @@ select test.as('-');
 select test.ok('N654 Mijn crew geeft per crewlid dat deelt de soorten certificaat die nu gelden, voor het filter',
   (test.got('n654') ->> 'shared')::boolean and test.got('n654') -> 'types' = '["vca_basic"]'::jsonb
   and (test.got('n654') ->> 'expired')::boolean and test.got('n654n') = '{"shared": false}'::jsonb);
+
+-- ------------------------------------------------------------------ P.13b een zzp'er als crewlid, en Beschikbaarheid (0085)
+-- Q invites QW, a zzp'er, into its crew with invite-connection and crewRoles (J13 4). Company A asks Q for 9 slots
+-- over 3 days on project prW. QE2 and QE3 (in service) and QW fill them: the control of P.13b.
+reset role;
+select test.as('-');
+insert into test.ids select k, gen_random_uuid() from unnest(array['QW','QWorg','QV','QVorg']) k;
+insert into auth.users (id, email) select id, key || '@test.nl' from test.ids where key in ('QW','QV');
+insert into profiles (id, first_name, last_name, email) select id, key, 'Test', key || '@test.nl' from test.ids where key in ('QW','QV');
+insert into organizations (id, kind, name, can_host_projects, country_code, registration_kind, registration_number) values
+  (test.id('QWorg'), 'sole_trader', 'QW Rigging', false, 'NL', 'kvk', '78901234'),
+  (test.id('QVorg'), 'sole_trader', 'QV Licht', false, 'NL', 'kvk', '89012345');
+insert into org_members (org_id, profile_id, role) values (test.id('QWorg'), test.id('QW'), 'owner'), (test.id('QVorg'), test.id('QV'), 'owner');
+create function test.nids(k text) returns uuid[] language sql stable security definer as $$
+  select array(select (x #>> '{}')::uuid from jsonb_array_elements(coalesce(test.got(k) -> 'notification_ids', test.got(k) -> 'notificationIds')) x) $$;
+create function test.plan_of(p_ids uuid[]) returns jsonb language sql stable security definer as $$
+  select coalesce(jsonb_agg(to_jsonb(r)), '[]') from public.planning_mail_rows(p_ids) r $$;
+create function test.req_of(p_ids uuid[]) returns jsonb language sql stable security definer as $$
+  select coalesce(jsonb_agg(to_jsonb(r)), '[]') from public.crew_request_mail_rows(p_ids) r $$;
+-- What the bell shows a person: notification_item as that person.
+create function test.item(p_id uuid) returns jsonb language plpgsql security definer as $$
+declare
+  n public.notifications;
+  v jsonb;
+begin
+  select * into n from public.notifications where id = p_id;
+  perform set_config('request.jwt.claim.sub', n.profile_id::text, true);
+  v := public.notification_item(n) || jsonb_build_object('groupOf', public.notification_group_of(n));
+  perform set_config('request.jwt.claim.sub', '', true);
+  return v;
+end $$;
+
+-- J13 Iemand nieuw als zzp'er: invite-connection makes the introduction, add_crew_member puts it in the crew with
+-- the roles. Until he accepts he is under the invitations and Onbekend; after accepting he is in the crew.
+select test.keep('n655i', to_jsonb(create_connection_invite(test.id('QP'), test.id('Q'), 'hiring_org', 'QW@test.nl', 'Wim Nieuw', 'hash-qw')));
+select test.put('cQW', (test.got('n655i') ->> 'connection_id')::uuid);
+select test.keep('n655a', add_crew_member(test.id('QP'), test.id('Q'), null, test.id('cQW'), array[test.id('wrQ')]));
+select test.put('cmQW', (test.got('n655a') ->> 'crewMemberId')::uuid);
+set role authenticated;
+select test.as('QP');
+select test.keep('n655', jsonb_build_object(
+  'listed', (select m from jsonb_array_elements(crew_list(test.id('Q')) -> 'members') m where m ->> 'id' = test.id('cmQW')::text),
+  'avail', (select answer from crew_availability(test.id('Q'), current_date + 20, current_date + 20) where crew_member_id = test.id('cmQW'))));
+reset role;
+select test.as('-');
+select test.keep('n655c', to_jsonb(accept_connection(test.id('QW'), 'hash-qw')));
+-- QV was invited too, and was in the network by another road when he accepted (conflict): he stays in the crew.
+select test.keep('n655v', to_jsonb(create_connection_invite(test.id('QP'), test.id('Q'), 'hiring_org', 'QV@test.nl', null, 'hash-qv')));
+select test.put('cmQV', (add_crew_member(test.id('QP'), test.id('Q'), null, (test.got('n655v') ->> 'connection_id')::uuid,
+  array[test.id('wrQ')]) ->> 'crewMemberId')::uuid);
+insert into connections (id, hiring_org_id, worker_org_id, worker_profile_id, initiated_by_side, state, accepted_at, created_by)
+values (test.put('cQV', gen_random_uuid()), test.id('Q'), test.id('QVorg'), test.id('QV'), 'hiring_org', 'active', now(), test.id('QP'));
+select test.keep('n655w', to_jsonb(accept_connection(test.id('QV'), 'hash-qv')));
+select test.ok('N655 een nieuwe zzp''er in de crew: tot hij accepteert een uitnodiging en onbekend, daarna crewlid; was hij al in het netwerk, dan blijft hij crewlid',
+  test.got('n655i') ->> 'code' = 'ok' and test.got('n655a') ->> 'code' = 'ok'
+  and (test.got('n655') -> 'listed' ->> 'invited')::boolean and test.got('n655') -> 'listed' ->> 'name' = 'Wim Nieuw'
+  and test.got('n655') -> 'listed' ->> 'email' = 'qw@test.nl' and test.got('n655') ->> 'avail' = 'unknown'
+  and test.got('n655c') ->> 'code' = 'ok'
+  and (select removed_at is null and connection_id = test.id('cQW') from crew_members where id = test.id('cmQW'))
+  and (select state = 'active' and worker_profile_id = test.id('QW') from connections where id = test.id('cQW'))
+  and test.got('n655w') ->> 'code' = 'conflict'
+  and (select removed_at is null and connection_id = test.id('cQV') from crew_members where id = test.id('cmQV'))
+  and (select count(*) from crew_member_roles where crew_member_id = test.id('cmQV') and work_role_id = test.id('wrQ')) = 1);
+
+-- The project of A and the request: 3 shifts, 3 slots each. QE2 and QE3 on two slots of every day.
+select test.as('-');
+set role authenticated;
+select test.as('O');
+select test.put('prW', create_project(test.id('A'), 'Crew P13b', current_date + 20, current_date + 22));
+select test.put('rW', add_project_role(test.id('prW'), test.id('A'), test.id('wrP4')));
+reset role;
+select test.as('-');
+insert into project_role_certificates (project_role_id, type_key) values (test.id('rW'), 'vca_basic');
+select test.put('shW' || x.k, (save_shift(test.id('P'), test.id('prW'), null, current_date + x.d, x.n, '08:00', '17:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('rW'), 'count', 3))) ->> 'shiftId')::uuid)
+  from (values ('a', 20, 'Opbouw'), ('b', 21, 'Show'), ('c', 22, 'Afbouw')) x(k, d, n);
+select test.put('crW', (request_crew(test.id('P'), test.id('scC'), jsonb_build_array(
+  jsonb_build_object('shiftId', test.id('shWa'), 'roleId', test.id('rW'), 'count', 3),
+  jsonb_build_object('shiftId', test.id('shWb'), 'roleId', test.id('rW'), 'count', 3),
+  jsonb_build_object('shiftId', test.id('shWc'), 'roleId', test.id('rW'), 'count', 3)), null) ->> 'requestId')::uuid);
+select test.put('sW' || x.sh || x.n, x.id) from (
+  select s.id, case s.shift_id when test.id('shWa') then 'a' when test.id('shWb') then 'b' else 'c' end as sh,
+         row_number() over (partition by s.shift_id order by s.id) as n
+    from crew_request_slots s where s.crew_request_id = test.id('crW')) x;
+select test.put('aW' || substr(k.key, 3), a.id) from test.ids k join shift_assignments a on a.crew_request_slot_id = k.id
+ where k.key ~ '^sW[abc][123]$';
+select assign_crew_member(test.id('QP'), array[test.id('sWa1'), test.id('sWb1'), test.id('sWc1')], test.id('cmQE2'));
+select assign_crew_member(test.id('QP'), array[test.id('sWa2'), test.id('sWb2'), test.id('sWc2')], test.id('cmQE3'));
+
+-- E6 under the request (J12 4): what the supplier reads, and nobody else.
+set role authenticated;
+select test.as('QP');
+select test.keep('n656', crew_request_hire_context(test.id('crW'), array[test.id('sWa3'), test.id('sWb3'), test.id('sWc3')]));
+select test.as('P');
+select test.keep('n656o', jsonb_build_object('company', crew_request_hire_context(test.id('crW'), null)));
+select test.as('QL');
+select test.keep('n656o', test.got('n656o') || jsonb_build_object('lead', crew_request_hire_context(test.id('crW'), null)));
+select test.as('QP');
+select test.keep('n656o', test.got('n656o') || jsonb_build_object('other', crew_request_hire_context(test.id('crW'), array[test.id('sQa1')])));
+reset role;
+select test.as('-');
+-- A zzp'er who supplies crew sees how many free dossiers he has left.
+insert into supplier_connections (id, hiring_org_id, supplier_org_id, state, accepted_at, created_by)
+values (test.put('scZ', gen_random_uuid()), test.id('A'), test.id('QZorg'), 'active', now(), test.id('P'));
+insert into crew_requests (id, supplier_connection_id, hiring_org_id, supplier_org_id, project_id, sent_by)
+values (test.put('crZ', gen_random_uuid()), test.id('scZ'), test.id('A'), test.id('QZorg'), test.id('prW'), test.id('P'));
+update organizations set free_dossiers_used = 3 where id = test.id('QZorg');
+set role authenticated;
+select test.as('QZ');
+select test.keep('n656z', crew_request_hire_context(test.id('crZ'), null));
+reset role;
+select test.as('-');
+select test.ok('N656 E6 onder een aanvraag: het project met de dagen, de rol van het bedrijf met de certificaten en de rol van de leverancier, de plekken, de zzp''ers met hun afspraak, de toelating en de gratis dossiers',
+  test.got('n656') -> 'project' ->> 'name' = 'Crew P13b' and test.got('n656') -> 'project' ->> 'org_id' = test.id('Q')::text
+  and test.got('n656') -> 'project' ->> 'starts_on' = (current_date + 20)::text
+  and test.got('n656') -> 'project' ->> 'ends_on' = (current_date + 22)::text
+  and jsonb_array_length(test.got('n656') -> 'request' -> 'days') = 3
+  and test.got('n656') -> 'request' ->> 'org_name' = org_display_name(test.id('A'))
+  and test.got('n656') -> 'roles' -> 0 ->> 'company_role_id' = test.id('rW')::text
+  and test.got('n656') -> 'roles' -> 0 -> 'certificates' = '[{"type_key": "vca_basic", "custom_name": null}]'::jsonb
+  and test.got('n656') -> 'roles' -> 0 -> 'supplier_role' ->> 'id' = test.id('wrQ')::text
+  and jsonb_array_length(test.got('n656') -> 'slots') = 3
+  and test.got('n656') -> 'slots' -> 0 ->> 'name' = 'Opbouw' and test.got('n656') -> 'slots' -> 0 ->> 'state' = 'open'
+  and (select count(*) from jsonb_array_elements(test.got('n656') -> 'candidates') c
+        where c ->> 'crew_member_id' = test.id('cmQW')::text and c ->> 'connection_id' = test.id('cQW')::text
+          and c -> 'agreements' = '[]'::jsonb) = 1
+  and (select count(*) from jsonb_array_elements(test.got('n656') -> 'candidates') c where c ->> 'person_name' like 'QE%') = 0
+  and test.got('n656') ->> 'lending_status' = 'none' and test.got('n656') -> 'free_dossiers_left' = 'null'::jsonb
+  and (test.got('n656') ->> 'deadline_days')::int > 0
+  and test.got('n656o') -> 'company' = 'null'::jsonb and test.got('n656o') -> 'lead' = 'null'::jsonb
+  and test.got('n656o') -> 'other' = 'null'::jsonb
+  and (test.got('n656z') ->> 'free_dossiers_left')::int = 7
+  and not has_function_privilege('anon', 'crew_request_hire_context(uuid, uuid[])', 'execute'));
+
+-- The job of QW under the request, in concept. A draft holds no slots: assigning onto it is refused, and sending
+-- that fails leaves nothing behind (choice 1).
+set role authenticated;
+select test.as('QP');
+select test.keep('n657d', to_jsonb(save_booking_draft(test.id('prW'), null, test.id('cQW'), null, null, array[test.id('rW')],
+  current_date + 20, current_date + 22, null, null, null, '{"rate_cents": 3000, "rate_unit": "hour"}', null,
+  null, null, null, test.id('crW'))));
+reset role;
+select test.as('-');
+select test.put('bW', (test.got('n657d') ->> 'booking_id')::uuid);
+select test.keep('n657', jsonb_build_object(
+  'draft', assign_crew_member(test.id('QP'), array[test.id('sWa3')], test.id('cmQW'), test.id('bW')) ->> 'code',
+  'noSlots', (create_sub_booking(test.id('QP'), test.id('bW'), 'hash-bw0')).code,
+  'wrong', (create_sub_booking(test.id('QP'), test.id('bW'), 'hash-bw0', array[test.id('sWa3')], test.id('cmQE2'))).code,
+  'other', (create_sub_booking(test.id('QP'), test.id('bW'), 'hash-bw0', array[test.id('sQb1')], test.id('cmQW'))).code,
+  'lead', (create_sub_booking(test.id('QL'), test.id('bW'), 'hash-bw0', array[test.id('sWa3')], test.id('cmQW'))).code));
+select test.keep('n657f', to_jsonb(create_sub_booking(test.id('QP'), test.id('bW'), 'hash-bw1',
+  array[test.id('sWa3'), test.id('sWb3'), test.id('sWc3')], test.id('cmQW'))));
+select test.ok('N657 een concept houdt geen plekken: toewijzen kan alleen bij versturen, en een versturen dat mislukt laat niets achter',
+  test.got('n657d') ->> 'code' = 'ok' and test.got('n657') ->> 'draft' = 'booking_mismatch'
+  and test.got('n657') ->> 'noSlots' = 'invalid_input' and test.got('n657') ->> 'wrong' = 'invalid'
+  and test.got('n657') ->> 'other' = 'booking_mismatch' and test.got('n657') ->> 'lead' = 'not_allowed'
+  and test.got('n657f') ->> 'code' = 'invalid_input' and test.got('n657f') ->> 'field' = 'supervision'
+  and not exists (select 1 from crew_request_slots where booking_id = test.id('bW'))
+  and (select bool_and(state = 'open' and crew_member_id is null) from crew_request_slots
+        where id in (test.id('sWa3'), test.id('sWb3'), test.id('sWc3')))
+  and (select state = 'draft' from bookings where id = test.id('bW'))
+  and not exists (select 1 from access_tokens where token_hash = 'hash-bw1'));
+
+-- With the answer on leiding en toezicht it goes: the slots point at the job and the job is sent, in one call.
+set role authenticated;
+select test.as('QP');
+select save_booking_draft(test.id('prW'), test.id('bW'), test.id('cQW'), null, null, array[test.id('rW')],
+  current_date + 20, current_date + 22, null, null, null, '{"rate_cents": 3000, "rate_unit": "hour"}', null,
+  null, 'end_client', null, test.id('crW'));
+reset role;
+select test.as('-');
+select test.keep('n658', to_jsonb(create_sub_booking(test.id('QP'), test.id('bW'), 'hash-bw',
+  array[test.id('sWa3'), test.id('sWb3'), test.id('sWc3')], test.id('cmQW'))));
+select test.put('rWq', pr.id) from booking_roles br join project_roles pr on pr.id = br.project_role_id where br.booking_id = test.id('bW');
+set role authenticated;
+select test.as('QP');
+select answer_role_question(test.id('rWq'), test.q(n), 'a') from generate_series(1, 11) n;
+select test.keep('n658o', jsonb_build_object('dossier', open_dossier(test.id('bW'))));
+select test.as('P');
+select test.keep('n658o', test.got('n658o') || jsonb_build_object('company', open_dossier(test.id('bW')),
+  'jobs', (select count(*) from bookings where id = test.id('bW')), 'dossiers', (select count(*) from dossiers where booking_id = test.id('bW'))));
+reset role;
+select test.as('-');
+select test.ok('N658 de zzp''er krijgt een klus met een dossier, met de leverancier als opdrachtgever; het bedrijf leest hem niet',
+  test.got('n658') ->> 'code' = 'ok' and test.got('n658') ->> 'org_name' = 'Crew C' and test.got('n658') ->> 'email' = 'qw@test.nl'
+  and (select state = 'sent' and hiring_org_id = test.id('Q') and worker_profile_id = test.id('QW') and chain_kind = 'subcontract'
+              and crew_request_id = test.id('crW') and supervision = 'end_client'
+         from bookings where id = test.id('bW'))
+  and (select count(*) from crew_request_slots where booking_id = test.id('bW') and state = 'worker' and worker_state = 'pending') = 3
+  and (select count(*) from shift_assignments where id in (test.id('aWa3'), test.id('aWb3'), test.id('aWc3')) and state = 'requested') = 3
+  and (select count(*) from notifications where kind = 'job_invited' and subject_id = test.id('bW') and profile_id = test.id('QW')) = 1
+  and test.got('n658o') -> 'dossier' ->> 'code' = 'ok'
+  and (select d.booking_id = test.id('bW') from dossiers d where d.id = (test.got('n658o') -> 'dossier' ->> 'dossierId')::uuid)
+  and test.got('n658o') -> 'company' ->> 'code' = 'not_found'
+  and (test.got('n658o') ->> 'jobs')::int = 0 and (test.got('n658o') ->> 'dossiers')::int = 0
+  and has_function_privilege('service_role', 'create_sub_booking(uuid, uuid, text, uuid[], uuid)', 'execute')
+  and not has_function_privilege('authenticated', 'create_sub_booking(uuid, uuid, text, uuid[], uuid)', 'execute')
+  and not has_function_privilege('authenticated', 'create_sub_booking_one(uuid, uuid, text)', 'execute'));
+
+-- D2 and the mail of the invitation show his shifts (job_shifts, booking_shift_lines), with the assignment of the
+-- company as the id.
+select test.keep('n659', jsonb_build_object('shifts', job_shifts((select b from bookings b where b.id = test.id('bW')), test.id('QW')),
+  'lines', booking_shift_lines(test.id('bW'))));
+select test.ok('N659 D2, F4 en de mail met de uitnodiging tonen de shifts van de crew-opdracht, met de rol van de leverancier',
+  jsonb_array_length(test.got('n659') -> 'shifts') = 3
+  and test.got('n659') -> 'shifts' -> 0 ->> 'id' = test.id('aWa3')::text
+  and test.got('n659') -> 'shifts' -> 0 ->> 'shiftId' = test.id('shWa')::text
+  and (select bool_and(s ->> 'state' = 'invited' and s ->> 'roleName' = 'Stagehand' and s -> 'newStartsAt' = 'null'::jsonb)
+         from jsonb_array_elements(test.got('n659') -> 'shifts') s)
+  and (test.got('n659') -> 'shifts' -> 0 ->> 'startsAt')::timestamptz = test.at(20, '08:00')
+  and jsonb_array_length(test.got('n659') -> 'lines') = 3 and test.got('n659') -> 'lines' -> 2 ->> 'name' = 'Afbouw'
+  and test.got('n659') -> 'lines' -> 0 ->> 'start' = '08:00');
+
+-- He unticks Afbouw before accepting: that shift opens at the supplier, not at the company, without a notification
+-- while the job is only sent. Accepting takes the rest; the company sees his name for those two shifts only.
+select test.keep('n660a', answer_booking_shifts(test.id('QW'), test.id('bW'), array[test.id('shWa'), test.id('shWb')], array[test.id('shWc')]));
+select test.keep('n660r', to_jsonb(respond_to_booking(test.id('QW'), null, test.id('bW'), 'accept')));
+set role authenticated;
+select test.as('P');
+select test.keep('n660', jsonb_build_object('names', crew_request_names(test.id('prW')), 'only', test.names_only(test.id('prW'))));
+reset role;
+select test.as('-');
+select test.keep('n660m', test.req_of(test.nids('n660r')));
+select test.ok('N660 de controle van P.13b: twee mensen in dienst en een zzp''er, het bedrijf ziet drie namen en of een certificaat ontbreekt, de zzp''er alleen bij de shifts die hij accepteerde; wat hij afwees gaat open bij de leverancier',
+  test.got('n660a') ->> 'code' = 'ok' and jsonb_array_length(test.got('n660a') -> 'notificationIds') = 0
+  and (select state = 'open' and last_booking_id = test.id('bW') and booking_id is null from crew_request_slots where id = test.id('sWc3'))
+  and test.got('n660r') ->> 'code' = 'ok' and test.got('n660r') ->> 'crew_request_id' = test.id('crW')::text
+  and test.got('n660r') ->> 'client_name' = org_display_name(test.id('A'))
+  and (select count(*) from notifications n where n.id = any(test.nids('n660r')) and n.kind = 'job_accepted' and n.org_id = test.id('Q')) = test.managers('Q')
+  and (select count(*) from notifications n where n.id = any(test.nids('n660r')) and n.kind = 'crew_request_new_name')
+      = (select count(*) from planning_recipients(test.id('prW')))
+  and (select count(*) from jsonb_array_elements(test.got('n660m')) e
+        where e ->> 'kind' = 'crew_request_new_name' and e ->> 'audience' = 'hiring' and e ->> 'org_name' = 'Crew C'
+          and e -> 'person_name' = 'null'::jsonb) = (select count(*) from planning_recipients(test.id('prW')))
+  and (test.got('n660') ->> 'only')::boolean and jsonb_array_length(test.got('n660') -> 'names' -> 'slots') = 9
+  and (select array_agg(distinct s ->> 'name' order by s ->> 'name') from jsonb_array_elements(test.got('n660') -> 'names' -> 'slots') s
+        where s ->> 'name' is not null) = array['QE2 Test', 'QE3 Test', 'QW Test']
+  and (select array_agg(s ->> 'assignmentId' order by s ->> 'assignmentId') from jsonb_array_elements(test.got('n660') -> 'names' -> 'slots') s
+        where s ->> 'name' = 'QW Test') = (select array_agg(x::text order by x::text) from unnest(array[test.id('aWa3'), test.id('aWb3')]) x)
+  and (select s ->> 'state' = 'requested' and s -> 'name' = 'null'::jsonb and s -> 'missing' = 'null'::jsonb
+         from jsonb_array_elements(test.got('n660') -> 'names' -> 'slots') s where s ->> 'assignmentId' = test.id('aWc3')::text)
+  and (select (s ->> 'missing')::boolean from jsonb_array_elements(test.got('n660') -> 'names' -> 'slots') s
+        where s ->> 'assignmentId' = test.id('aWa3')::text)
+  and test.got('n660') ->> 'names' not like '%worker%' and test.got('n660') ->> 'names' not like '%3000%'
+  and (select e -> 'unavailable' = '[]'::jsonb from jsonb_array_elements(test.got('n660') -> 'names' -> 'requests') e
+        where e ->> 'id' = test.id('crW')::text)
+  and not exists (select 1 from notifications where kind = 'crew_request_unfilled' and subject_id = test.id('crW')));
+
+-- The bell of the supplier: the zzp'er accepted, in Crew leveren, to the request (J12).
+select test.keep('n661', test.item((select id from notifications where kind = 'job_accepted' and subject_id = test.id('bW')
+                                      and profile_id = test.id('QP'))));
+select test.ok('N661 de bel van de leverancier: de zzp''er accepteerde, in de groep Crew leveren, naar de aanvraag',
+  (test.got('n661') ->> 'ok')::boolean and test.got('n661') ->> 'group' = 'crew' and test.got('n661') ->> 'groupOf' = 'crew'
+  and test.got('n661') -> 'target' = jsonb_build_object('side', 'supplier', 'crewRequestId', test.id('crW'))
+  and test.got('n661') -> 'vars' = jsonb_build_object('projectName', 'Crew P13b', 'name', 'QW Test'));
+
+-- Two changed shifts, Akkoord: QE2 and QE3 get the new times, QW a proposal; he keeps the old times until his yes.
+select save_shift(test.id('P'), test.id('prW'), test.id('shW' || k), current_date + d, n, '10:00', '19:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('rW'), 'count', 3)))
+  from (values ('a', 20, 'Opbouw'), ('b', 21, 'Show')) x(k, d, n);
+select test.keep('n662a', respond_to_crew_shift_change(test.id('QP'), test.id('crW'), test.id('shWa')));
+select test.keep('n662b', respond_to_crew_shift_change(test.id('QP'), test.id('crW'), test.id('shWb')));
+select test.keep('n662', jsonb_build_object('shifts', job_shifts((select b from bookings b where b.id = test.id('bW')), test.id('QW')),
+  'mail', test.plan_of(test.ids_of('n662a')), 'req', test.req_of(test.ids_of('n662a'))));
+set role authenticated;
+select test.as('QW');
+select test.keep('n662', test.got('n662') || jsonb_build_object('agenda',
+  (select x ->> 'startsAt' from jsonb_array_elements(my_shifts(current_date, current_date + 60)) x where x ->> 'id' = test.id('aWa3')::text)));
+reset role;
+select test.as('-');
+select test.ok('N662 akkoord op een gewijzigde shift: iemand in dienst de nieuwe tijden, de zzp''er een voorstel met Was en Wordt, en tot zijn ja de oude tijden',
+  test.got('n662a') ->> 'code' = 'ok' and test.got('n662b') ->> 'code' = 'ok'
+  and test.slot('aWa1') -> 'starts_at' = 'null'::jsonb and test.slot('aWa2') -> 'starts_at' = 'null'::jsonb
+  and (test.slot('aWa3') ->> 'starts_at')::timestamptz = test.at(20, '08:00')
+  and (test.slot('aWa3') ->> 'ends_at')::timestamptz = test.at(20, '17:00')
+  and (select worker_state = 'awaiting_times' from crew_request_slots where id = test.id('sWa3'))
+  and (select s ->> 'state' = 'awaiting_times' and (s ->> 'startsAt')::timestamptz = test.at(20, '08:00')
+              and (s ->> 'newStartsAt')::timestamptz = test.at(20, '10:00') and (s ->> 'newEndsAt')::timestamptz = test.at(20, '19:00')
+         from jsonb_array_elements(test.got('n662') -> 'shifts') s where s ->> 'shiftId' = test.id('shWa')::text)
+  and (test.got('n662') ->> 'agenda')::timestamptz = test.at(20, '08:00')
+  and (select count(*) from jsonb_array_elements(test.got('n662') -> 'mail') e
+        where e ->> 'kind' = 'shift_change_proposed' and e ->> 'audience' = 'worker' and e ->> 'to_email' = 'QW@test.nl'
+          and e ->> 'org_name' = 'Crew C' and e ->> 'booking_id' = test.id('bW')::text and e ->> 'shift_name' = 'Opbouw'
+          and e ->> 'start_time' = '10:00' and e ->> 'end_time' = '19:00' and e ->> 'was_start' = '08:00' and e ->> 'was_end' = '17:00'
+          and e ->> 'project_name' = 'Crew P13b') = 1
+  and (select count(*) from jsonb_array_elements(test.got('n662') -> 'mail') e where e ->> 'to_email' = 'QW@test.nl') = 1
+  and (select count(*) from jsonb_array_elements(test.got('n662') -> 'req') e where e ->> 'to_email' = 'QW@test.nl') = 0
+  and (select count(*) from jsonb_array_elements(test.got('n662') -> 'req') e
+        where e ->> 'kind' = 'shift_changed' and e ->> 'audience' = 'staff') = 2);
+
+-- His answers: declining every shift of an accepted job is last_shift (he withdraws instead). Akkoord takes the new
+-- times; Kan ik niet opens the slot at the supplier, who hears it in Crew leveren.
+select test.keep('n663', jsonb_build_object(
+  'all', answer_booking_shifts(test.id('QW'), test.id('bW'), null, array[test.id('shWa'), test.id('shWb')]) ->> 'code',
+  'other', answer_shift_change(test.id('QV'), test.id('aWa3'), true) ->> 'code',
+  'staff', answer_shift_change(test.id('QE2'), test.id('aWa1'), true) ->> 'code'));
+select test.keep('n663y', answer_shift_change(test.id('QW'), test.id('aWa3'), true));
+select test.keep('n663n', answer_shift_change(test.id('QW'), test.id('aWb3'), false));
+select test.keep('n663', test.got('n663') || jsonb_build_object('again', answer_shift_change(test.id('QW'), test.id('aWa3'), true) ->> 'code',
+  'req', test.req_of(test.ids_of('n663n')), 'plan', test.plan_of(test.ids_of('n663n')),
+  'item', test.item((select n.id from notifications n where n.id = any(test.ids_of('n663n')) and n.profile_id = test.id('QP')))));
+select test.ok('N663 de zzp''er antwoordt: alles afwijzen bij een geaccepteerde klus is last_shift, akkoord neemt de nieuwe tijden, nee opent de plek bij de leverancier',
+  test.got('n663') ->> 'all' = 'last_shift' and test.got('n663') ->> 'other' = 'not_allowed'
+  and test.got('n663') ->> 'staff' = 'not_allowed'
+  and test.got('n663y') ->> 'code' = 'ok' and test.slot('aWa3') -> 'starts_at' = 'null'::jsonb
+  and (select worker_state = 'accepted' from crew_request_slots where id = test.id('sWa3'))
+  and test.got('n663') ->> 'again' = 'wrong_state'
+  and test.got('n663n') ->> 'code' = 'ok'
+  and (select state = 'open' and last_booking_id = test.id('bW') and last_reason = 'times' from crew_request_slots where id = test.id('sWb3'))
+  and test.slot('aWb3') ->> 'state' = 'requested' and test.slot('aWb3') -> 'starts_at' = 'null'::jsonb
+  and (select count(*) from notifications n where n.id = any(test.ids_of('n663n')) and n.kind = 'shift_times_declined'
+         and n.detail_id = test.id('shWb') and n.org_id = test.id('Q')) = test.managers('Q')
+  and jsonb_array_length(test.got('n663') -> 'plan') = 0
+  and (select count(*) from jsonb_array_elements(test.got('n663') -> 'req') e
+        where e ->> 'kind' = 'shift_times_declined' and e ->> 'audience' = 'supplier' and e ->> 'group' = 'crew'
+          and e ->> 'person_name' = 'QW Test' and e ->> 'org_name' = org_display_name(test.id('A'))
+          and e ->> 'crew_request_id' = test.id('crW')::text and e -> 'shifts' -> 0 ->> 'name' = 'Show'
+          and e -> 'shifts' -> 0 ->> 'start' = '10:00') = test.managers('Q')
+  and test.got('n663') -> 'item' ->> 'group' = 'crew' and (test.got('n663') -> 'item' ->> 'ok')::boolean
+  and test.got('n663') -> 'item' -> 'target' = jsonb_build_object('side', 'supplier', 'crewRequestId', test.id('crW'))
+  and test.got('n663') -> 'item' -> 'vars' ->> 'name' = 'QW Test');
+
+-- Shifts erbij on his accepted job, and a no on them: its own kind in the bell of the supplier (choice 3).
+select test.keep('n664a', assign_crew_member(test.id('QP'), array[test.id('sWc3')], test.id('cmQW'), test.id('bW')));
+select test.keep('n664m', test.plan_of(test.ids_of('n664a')));
+select test.keep('n664', answer_booking_shifts(test.id('QW'), test.id('bW'), null, array[test.id('shWc')]));
+select test.keep('n664i', test.item((select n.id from notifications n where n.id = any(test.ids_of('n664')) and n.profile_id = test.id('QP'))));
+select test.ok('N664 shifts erbij: de zzp''er krijgt de mail met de leverancier en de shift; zegt hij nee, dan hoort de leverancier het in Crew leveren',
+  test.got('n664a') ->> 'code' = 'ok'
+  and (select count(*) from notifications n where n.id = any(test.ids_of('n664a')) and n.kind = 'shift_added' and n.profile_id = test.id('QW')) = 1
+  and (select count(*) from jsonb_array_elements(test.got('n664m')) e
+        where e ->> 'kind' = 'shift_added' and e ->> 'audience' = 'worker' and e ->> 'org_name' = 'Crew C'
+          and e ->> 'booking_id' = test.id('bW')::text and jsonb_array_length(e -> 'shifts') = 1
+          and e -> 'shifts' -> 0 ->> 'name' = 'Afbouw') = 1
+  and test.got('n664') ->> 'code' = 'ok'
+  and (select count(*) from notifications n where n.id = any(test.ids_of('n664')) and n.kind = 'crew_job_shifts_declined'
+         and n.subject_id = test.id('bW') and n.org_id = test.id('Q')) = test.managers('Q')
+  and (select state = 'open' and last_booking_id = test.id('bW') and last_reason = 'declined' from crew_request_slots where id = test.id('sWc3'))
+  and (test.got('n664i') ->> 'ok')::boolean and test.got('n664i') ->> 'group' = 'crew'
+  and test.got('n664i') -> 'target' = jsonb_build_object('side', 'supplier', 'crewRequestId', test.id('crW'))
+  and test.got('n664i') -> 'vars' ->> 'name' = 'QW Test' and test.got('n664i') -> 'vars' ->> 'projectName' = 'Crew P13b'
+  and notification_group('crew_job_shifts_declined') = 'planning'
+  and jsonb_array_length(test.req_of(test.ids_of('n664'))) = 0 and jsonb_array_length(test.plan_of(test.ids_of('n664'))) = 0);
+
+-- Niet te leveren on a slot of a zzp'er (J12 4): the shift goes off his job first, he hears it from the supplier.
+select assign_crew_member(test.id('QP'), array[test.id('sWb3')], test.id('cmQW'), test.id('bW'));
+select test.keep('n665', decline_crew_slots(test.id('QP'), test.id('crW'), array[test.id('sWb3')], 'Kan niet'));
+select test.keep('n665m', test.plan_of(test.ids_of('n665')));
+select test.ok('N665 niet te leveren op de plek van een zzp''er: de shift gaat eerst van zijn klus, met een mail van de leverancier; het bedrijf hoort dat het niet lukt',
+  test.got('n665') ->> 'code' = 'ok'
+  and (select state = 'unavailable' and booking_id is null and crew_member_id is null from crew_request_slots where id = test.id('sWb3'))
+  and not exists (select 1 from shift_assignments where crew_request_slot_id = test.id('sWb3'))
+  and (select count(*) from notifications n where n.id = any(test.ids_of('n665')) and n.kind = 'shift_removed'
+         and n.profile_id = test.id('QW') and n.detail_id = test.id('bW')) = 1
+  and (select count(*) from jsonb_array_elements(test.got('n665m')) e
+        where e ->> 'kind' = 'shift_removed' and e ->> 'audience' = 'worker' and e ->> 'org_name' = 'Crew C'
+          and e ->> 'booking_id' = test.id('bW')::text and e ->> 'shift_name' = 'Show' and e ->> 'start_time' = '10:00') = 1
+  and (select count(*) from jsonb_array_elements(test.req_of(test.ids_of('n665'))) e
+        where e ->> 'kind' = 'crew_request_unfilled' and e ->> 'audience' = 'hiring') = (select count(*) from planning_recipients(test.id('prW')))
+  and (select count(*) from jsonb_array_elements(test.req_of(test.ids_of('n665'))) e where e ->> 'to_email' = 'QW@test.nl') = 0
+  and jsonb_array_length(job_shifts((select b from bookings b where b.id = test.id('bW')), test.id('QW'))) = 1);
+
+-- Replacing him on his last shift is cancelling his job: last_shift with the job, for each road. After cancelling,
+-- his slot is open and someone in service goes on it.
+select test.keep('n666', jsonb_build_object(
+  'assign', assign_crew_member(test.id('QP'), array[test.id('sWa3')], test.id('cmQE1')),
+  'unassign', unassign_crew_slot(test.id('QP'), array[test.id('sWa3')]),
+  'decline', decline_crew_slots(test.id('QP'), test.id('crW'), array[test.id('sWa3')], null)));
+select test.keep('n666c', to_jsonb(cancel_booking(test.id('QP'), test.id('bW'), 'Toch iemand in dienst')));
+select test.keep('n666s', (select to_jsonb(s) from crew_request_slots s where s.id = test.id('sWa3')));
+select test.keep('n666a', assign_crew_member(test.id('QP'), array[test.id('sWa3')], test.id('cmQE1')));
+select test.ok('N666 vervangen op zijn laatste shift is de klus annuleren: eerst last_shift met de klus, na annuleren is de plek open',
+  (select bool_and(test.got('n666') -> k ->> 'code' = 'last_shift' and test.got('n666') -> k -> 'bookingIds' = jsonb_build_array(test.id('bW')))
+     from unnest(array['assign', 'unassign', 'decline']) k)
+  and test.got('n666c') ->> 'code' = 'ok' and (select state = 'cancelled' from bookings where id = test.id('bW'))
+  and test.got('n666s') ->> 'state' = 'open' and test.got('n666s') -> 'last_booking_id' = 'null'::jsonb
+  and test.got('n666s') -> 'last_reason' = 'null'::jsonb
+  and test.got('n666a') ->> 'code' = 'ok'
+  and (select state = 'member' and last_booking_id is null and last_reason is null from crew_request_slots where id = test.id('sWa3'))
+  and test.slot('aWa3') ->> 'state' = 'crew');
+
+-- A zzp'er declines his whole job (D2, every shift unticked): the job is declined, the supplier hears it in Crew
+-- leveren with mail.crew.jobDeclined, and the slot opens at the supplier.
+set role authenticated;
+select test.as('QP');
+select test.put('bV', (save_booking_draft(test.id('prW'), null, test.id('cQV'), null, null, array[test.id('rW')],
+  current_date + 22, current_date + 22, null, null, null, '{"rate_cents": 3000, "rate_unit": "hour"}', null,
+  null, 'own', null, test.id('crW'))).booking_id);
+reset role;
+select test.as('-');
+select test.keep('n667s', to_jsonb(create_sub_booking(test.id('QP'), test.id('bV'), 'hash-bv', array[test.id('sWc3')], test.id('cmQV'))));
+select test.keep('n667', answer_booking_shifts(test.id('QV'), test.id('bV'), null, array[test.id('shWc')]));
+select test.keep('n667m', test.req_of(test.ids_of('n667')));
+select test.keep('n667i', test.item((select n.id from notifications n where n.id = any(test.ids_of('n667')) and n.profile_id = test.id('QP'))));
+select test.ok('N667 een zzp''er wijst zijn hele klus af: de klus is afgewezen, de leverancier krijgt mail.crew.jobDeclined in Crew leveren, de plek is open bij hem',
+  test.got('n667s') ->> 'code' = 'ok' and test.got('n667') ->> 'code' = 'ok' and (test.got('n667') ->> 'declined')::boolean
+  and (select state = 'declined' from bookings where id = test.id('bV'))
+  and (select state = 'open' and last_booking_id = test.id('bV') and last_reason = 'declined' from crew_request_slots where id = test.id('sWc3'))
+  and test.slot('aWc3') ->> 'state' = 'requested'
+  and (select count(*) from jsonb_array_elements(test.got('n667m')) e
+        where e ->> 'kind' = 'job_declined' and e ->> 'audience' = 'supplier' and e ->> 'group' = 'crew'
+          and e ->> 'person_name' = 'QV Test' and e ->> 'org_name' = org_display_name(test.id('A'))
+          and e ->> 'project_name' = 'Crew P13b' and e ->> 'crew_request_id' = test.id('crW')::text) = test.managers('Q')
+  and jsonb_array_length(test.plan_of(test.ids_of('n667'))) = 0
+  and test.got('n667i') ->> 'group' = 'crew' and test.got('n667i') ->> 'groupOf' = 'crew' and (test.got('n667i') ->> 'ok')::boolean
+  and test.got('n667i') -> 'target' = jsonb_build_object('side', 'supplier', 'crewRequestId', test.id('crW'))
+  and test.got('n667i') -> 'vars' ->> 'name' = 'QV Test'
+  and exists (select 1 from notifications n join bookings b on b.id = n.subject_id
+               where n.kind = 'job_declined' and n.subject_table = 'bookings' and b.crew_request_id is null)
+  and not exists (select 1 from notifications n join bookings b on b.id = n.subject_id
+                   where n.kind = 'job_declined' and n.subject_table = 'bookings' and b.crew_request_id is null
+                     and notification_group_of(n) <> 'booking'));
+
+-- respond_to_booking declining with the link: the request and the company go along; a job without a request says
+-- nothing more than before.
+set role authenticated;
+select test.as('QP');
+select test.put('bV2', (save_booking_draft(test.id('prW'), null, test.id('cQV'), null, null, array[test.id('rW')],
+  current_date + 22, current_date + 22, null, null, null, '{"rate_cents": 3000, "rate_unit": "hour"}', null,
+  null, 'own', null, test.id('crW'))).booking_id);
+reset role;
+select test.as('-');
+select create_sub_booking(test.id('QP'), test.id('bV2'), 'hash-bv2', array[test.id('sWc3')], test.id('cmQV'));
+select test.keep('n668', to_jsonb(respond_to_booking(null, 'hash-bv2', null, 'decline', 'Geen tijd')));
+select test.ok('N668 afwijzen met de link: respond_to_booking geeft de aanvraag, het bedrijf en de melding voor de leverancier',
+  test.got('n668') ->> 'code' = 'ok' and test.got('n668') ->> 'crew_request_id' = test.id('crW')::text
+  and test.got('n668') ->> 'client_name' = org_display_name(test.id('A'))
+  and (select count(*) from jsonb_array_elements(test.req_of(test.nids('n668'))) e
+        where e ->> 'kind' = 'job_declined' and e ->> 'person_name' = 'QV Test') = test.managers('Q')
+  and (select state = 'open' and last_booking_id = test.id('bV2') from crew_request_slots where id = test.id('sWc3'))
+  and has_function_privilege('service_role', 'respond_to_booking(uuid, text, uuid, text, text)', 'execute')
+  and not has_function_privilege('authenticated', 'respond_to_booking(uuid, text, uuid, text, text)', 'execute')
+  and not has_function_privilege('authenticated', 'respond_to_booking_without_crew(uuid, text, uuid, text, text)', 'execute'));
+
+-- J15 Beschikbaarheid for forty people over a month: W has 39 people in service and a zzp'er in its crew.
+insert into test.ids select 'W' || k, gen_random_uuid() from unnest(array['', 'O', 'Z', 'Zorg']) k;
+insert into test.ids select 'WE' || g, gen_random_uuid() from generate_series(1, 39) g;
+insert into auth.users (id, email) select id, key || '@test.nl' from test.ids where key ~ '^W(O|Z|E[0-9]+)$';
+insert into profiles (id, first_name, last_name, email) select id, key, 'Test', key || '@test.nl' from test.ids where key ~ '^W(O|Z|E[0-9]+)$';
+insert into organizations (id, kind, name, can_host_projects, can_supply_crew, country_code, registration_kind, registration_number) values
+  (test.id('W'), 'company', 'Crew W', true, true, 'NL', 'kvk', '90123456'),
+  (test.id('WZorg'), 'sole_trader', 'WZ Licht', false, false, 'NL', 'kvk', '91234567');
+insert into org_entitlements (org_id, module_key, source, valid_until) values (test.id('W'), 'core', 'pilot', current_date + 400);
+insert into org_members (org_id, profile_id, role) values (test.id('W'), test.id('WO'), 'owner'), (test.id('WZorg'), test.id('WZ'), 'owner');
+insert into org_members (org_id, profile_id, role) select test.id('W'), id, 'employee' from test.ids where key ~ '^WE[0-9]+$';
+insert into crew_members (org_id, org_member_id) select test.id('W'), m.id from org_members m join test.ids k on k.id = m.profile_id
+ where m.org_id = test.id('W') and k.key ~ '^WE[0-9]+$';
+insert into connections (id, hiring_org_id, worker_org_id, worker_profile_id, initiated_by_side, state, accepted_at, created_by)
+values (test.put('cWZ', gen_random_uuid()), test.id('W'), test.id('WZorg'), test.id('WZ'), 'hiring_org', 'active', now(), test.id('WO'));
+insert into crew_members (org_id, connection_id) values (test.id('W'), test.id('cWZ'));
+-- WE1 has an own calendar that is free, WE2 one with a whole day and a few hours busy, WE3 works on a project of W.
+-- The zzp'er blocked one day (F5).
+insert into calendar_sources (id, profile_id, name) values (test.put('csWE1', gen_random_uuid()), test.id('WE1'), 'Werk'),
+  (test.put('csWE2', gen_random_uuid()), test.id('WE2'), 'Werk');
+insert into calendar_busy_times (source_id, starts_at, ends_at, all_day) values
+  (test.id('csWE2'), test.at(31, '00:00'), test.at(32, '00:00'), true),
+  (test.id('csWE2'), test.at(33, '10:00'), test.at(33, '12:00'), false);
+insert into availability_blocks (profile_id, starts_on, ends_on) values (test.id('WZ'), current_date + 34, current_date + 34);
+set role authenticated;
+select test.as('WO');
+select test.put('prWW', create_project(test.id('W'), 'Eigen klus', current_date + 35, current_date + 35));
+select test.put('rWW', add_project_role(test.id('prWW'), test.id('W'), (select id from save_work_role(test.id('W'), null, 'Rigger', '[]'))));
+reset role;
+select test.as('-');
+select test.put('shWW', (save_shift(test.id('WO'), test.id('prWW'), null, current_date + 35, 'Bouw', '08:00', '17:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('rWW'), 'count', 1))) ->> 'shiftId')::uuid);
+select test.keep('n669p', plan_member(test.id('WO'), (select id from org_members where profile_id = test.id('WE3')),
+  jsonb_build_array(jsonb_build_object('shiftId', test.id('shWW'), 'roleId', test.id('rWW')))));
+set role authenticated;
+select test.as('WO');
+create temp table n669 as select * from crew_availability(test.id('W'), current_date + 30, current_date + 60);
+select test.as('P');
+select test.keep('n669o', jsonb_build_object('company', (select count(*) from crew_availability(test.id('W'), current_date + 30, current_date + 60))));
+select test.as('QP');
+select test.keep('n669q', jsonb_build_object(
+  'qe2', (select to_jsonb(x) from crew_availability(test.id('Q'), current_date + 20, current_date + 20) x where x.crew_member_id = test.id('cmQE2')),
+  'long', (select count(*) from crew_availability(test.id('Q'), current_date, current_date + 63))));
+reset role;
+select test.as('-');
+create function test.av(k text, d int) returns text language sql stable as $$
+  select answer from pg_temp.n669 x join public.crew_members c on c.id = x.crew_member_id
+    left join public.org_members m on m.id = c.org_member_id
+   where coalesce(m.profile_id, (select cn.worker_profile_id from public.connections cn where cn.id = c.connection_id)) = test.id(k)
+     and x.day = current_date + d $$;
+select test.ok('N669 Beschikbaarheid: veertig mensen over een maand in een keer, per dag kan, bezet, onbekend of ingezet, zonder reden of uren',
+  (select count(*) from n669) = 40 * 31
+  and (select count(distinct crew_member_id) from n669) = 40 and (select count(distinct day) from n669) = 31
+  and test.av('WE1', 31) = 'can' and test.av('WE4', 31) = 'unknown'
+  and test.av('WE2', 31) = 'busy' and test.av('WE2', 33) = 'can' and test.av('WE2', 30) = 'can'
+  and test.av('WZ', 30) = 'can' and test.av('WZ', 34) = 'busy'
+  and test.got('n669p') ->> 'code' = 'ok' and test.av('WE3', 35) = 'deployed'
+  and (select project_id = test.id('prWW') and request_id is null from n669 x
+        join crew_members c on c.id = x.crew_member_id join org_members m on m.id = c.org_member_id
+       where m.profile_id = test.id('WE3') and x.day = current_date + 35)
+  and (select count(*) from n669 where request_id is not null or (project_id is not null and answer <> 'deployed')) = 0
+  and (test.got('n669o') ->> 'company')::int = 0
+  and test.got('n669q') -> 'qe2' ->> 'answer' = 'deployed' and test.got('n669q') -> 'qe2' ->> 'request_id' = test.id('crW')::text
+  and (test.got('n669q') ->> 'long')::int = 0
+  and (select prolang = (select oid from pg_language where lanname = 'sql') from pg_proc where oid = 'crew_availability(uuid, date, date)'::regprocedure));
+
+-- J12 Kan hij: someone in service with an own calendar that is free can; without one he is unknown.
+select test.ok('N670 kan hij op een shift: iemand in dienst met een vrije eigen agenda kan, zonder agenda onbekend, een zzp''er volgt F5',
+  crew_shift_answer(test.id('WE1'), false, test.id('shWW'), test.id('W')) ->> 'answer' = 'can'
+  and crew_shift_answer(test.id('WE4'), false, test.id('shWW'), test.id('W')) ->> 'answer' = 'unknown'
+  and crew_shift_answer(test.id('WE3'), false, test.id('shWa'), test.id('W')) ->> 'answer' = 'unknown');
+
+-- Who may call what.
+select test.ok('N671 de browser roept de nieuwe functies niet aan, behalve E6 onder een aanvraag',
+  has_function_privilege('authenticated', 'crew_request_hire_context(uuid, uuid[])', 'execute')
+  and not has_function_privilege('authenticated', 'answer_booking_shifts(uuid, uuid, uuid[], uuid[])', 'execute')
+  and has_function_privilege('service_role', 'answer_booking_shifts(uuid, uuid, uuid[], uuid[])', 'execute')
+  and not has_function_privilege('authenticated', 'answer_booking_shifts_without_crew(uuid, uuid, uuid[], uuid[])', 'execute')
+  and has_function_privilege('service_role', 'answer_shift_change(uuid, uuid, boolean)', 'execute')
+  and not has_function_privilege('authenticated', 'answer_shift_change_without_crew(uuid, uuid, boolean)', 'execute')
+  and not has_function_privilege('authenticated', 'planning_mail_rows_without_crew_jobs(uuid[])', 'execute')
+  and not has_function_privilege('authenticated', 'crew_request_mail_rows_without_jobs(uuid[])', 'execute')
+  and has_function_privilege('service_role', 'planning_mail_rows(uuid[])', 'execute')
+  and has_function_privilege('service_role', 'crew_request_mail_rows(uuid[])', 'execute')
+  and not has_function_privilege('authenticated', 'crew_job_of_notification(notifications)', 'execute')
+  and not has_function_privilege('authenticated', 'notification_item(notifications)', 'execute')
+  and has_function_privilege('authenticated', 'crew_availability(uuid, date, date)', 'execute')
+  and not has_function_privilege('anon', 'crew_availability(uuid, date, date)', 'execute'));
+
+-- F4 and the link page know a crew job: job_view gives the request; a normal job gives null.
+select test.ok('N672 job_view geeft bij een crew-opdracht de aanvraag, bij een gewone klus niets',
+  job_view((select b from bookings b where b.id = test.id('bW')), test.id('QW')) ->> 'crewRequestId' = test.id('crW')::text
+  and (select bool_and(job_view(b, b.worker_profile_id) -> 'crewRequestId' = 'null'::jsonb)
+         from bookings b where b.crew_request_id is null and b.worker_profile_id is not null)
+  and not has_function_privilege('authenticated', 'job_view(bookings, uuid)', 'execute')
+  and not has_function_privilege('authenticated', 'job_view_without_crew(bookings, uuid)', 'execute'));
+
+-- After the review of P.13b. A second request of A to Q on prW: Laden (day 21) and Lossen (day 22), two slots each.
+select test.put('shW' || x.k, (save_shift(test.id('P'), test.id('prW'), null, current_date + x.d, x.n, '08:00', '17:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('rW'), 'count', 2))) ->> 'shiftId')::uuid)
+  from (values ('d', 21, 'Laden'), ('e', 22, 'Lossen')) x(k, d, n);
+select test.put('crX', (request_crew(test.id('P'), test.id('scC'), jsonb_build_array(
+  jsonb_build_object('shiftId', test.id('shWd'), 'roleId', test.id('rW'), 'count', 2),
+  jsonb_build_object('shiftId', test.id('shWe'), 'roleId', test.id('rW'), 'count', 2)), null) ->> 'requestId')::uuid);
+select test.put('sX' || x.sh || x.n, x.id) from (
+  select s.id, case s.shift_id when test.id('shWd') then 'd' else 'e' end as sh,
+         row_number() over (partition by s.shift_id order by s.id) as n
+    from crew_request_slots s where s.crew_request_id = test.id('crX')) x;
+select test.put('aX' || substr(k.key, 3), a.id) from test.ids k join shift_assignments a on a.crew_request_slot_id = k.id
+ where k.key ~ '^sX[de][12]$';
+-- A hires QW on prW itself too: hire_candidates of the supplier would show that job, E6 under the request does not
+-- (J12, J15).
+insert into bookings (id, project_id, hiring_org_id, worker_profile_id, worker_org_id, starts_on, ends_on, state, invited_at, terms_set_id)
+values (test.put('bA', gen_random_uuid()), test.id('prW'), test.id('A'), test.id('QW'), test.id('QWorg'),
+        current_date + 20, current_date + 20, 'sent', now(), (select terms_set_id from bookings where id = test.id('bW')));
+set role authenticated;
+select test.as('QP');
+select test.put('bX', (save_booking_draft(test.id('prW'), null, test.id('cQW'), null, null, array[test.id('rW')],
+  current_date + 21, current_date + 22, null, null, null, '{"rate_cents": 3000, "rate_unit": "hour"}', null,
+  null, 'own', null, test.id('crX'))).booking_id);
+reset role;
+select test.as('-');
+select test.keep('n673s', to_jsonb(create_sub_booking(test.id('QP'), test.id('bX'), 'hash-bx', array[test.id('sXd1')], test.id('cmQW'))));
+-- The same zzp'er again under this request: Uitnodigen adds the slot to his job (ARCHITECTUUR 3.109).
+select test.keep('n673', assign_crew_member(test.id('QP'), array[test.id('sXe1')], test.id('cmQW'), test.id('bX')));
+set role authenticated;
+select test.as('QP');
+select test.keep('n673c', crew_request_hire_context(test.id('crX'), array[test.id('sXd2')]));
+select test.keep('n673d', (select s from jsonb_array_elements(crew_request_detail(test.id('crX')) -> 'shifts') sh,
+                                          jsonb_array_elements(sh -> 'slots') s where s ->> 'id' = test.id('sXe1')::text));
+reset role;
+select test.keep('n673h', (select c -> 'on_project' from jsonb_array_elements(hire_candidates(test.id('Q'), test.id('prW'), true)) c
+                            where c ->> 'connection_id' = test.id('cQW')::text));
+select test.as('-');
+select test.ok('N673 dezelfde zzp''er nog eens onder een aanvraag: de plek gaat op zijn klus, zonder tweede klus of dossier; E6 noemt alleen zijn klussen bij de leverancier',
+  test.got('n673s') ->> 'code' = 'ok' and test.got('n673') ->> 'code' = 'ok'
+  and jsonb_array_length(test.got('n673') -> 'notificationIds') = 0
+  and (select count(*) from bookings where crew_request_id = test.id('crX')) = 1
+  and (select state = 'worker' and worker_state = 'pending' and booking_id = test.id('bX') from crew_request_slots where id = test.id('sXe1'))
+  and test.got('n673d') ->> 'bookingStartsOn' = (current_date + 21)::text and test.got('n673d') ->> 'bookingEndsOn' = (current_date + 22)::text
+  and (select c -> 'on_project' from jsonb_array_elements(test.got('n673c') -> 'candidates') c
+        where c ->> 'crew_member_id' = test.id('cmQW')::text)
+      = jsonb_build_array(jsonb_build_object('starts_on', current_date + 21, 'ends_on', current_date + 22))
+  and test.got('n673h') = jsonb_build_array(jsonb_build_object('starts_on', current_date + 20, 'ends_on', current_date + 20)));
+
+-- The company withdraws Lossen while his job is sent: D2 shows it as removed and offers it no more; he accepts the
+-- rest. Until his job is accepted J15 does not say Ingezet.
+select test.keep('n674w', withdraw_crew_slot(test.id('P'), test.id('aXe1')));
+select test.keep('n674', jsonb_build_object('shifts', job_shifts((select b from bookings b where b.id = test.id('bX')), test.id('QW'))));
+select test.keep('n674a', answer_booking_shifts(test.id('QW'), test.id('bX'), array[test.id('shWd')], null));
+set role authenticated;
+select test.as('QP');
+select test.keep('n674', test.got('n674') || jsonb_build_object('sent',
+  (select answer from crew_availability(test.id('Q'), current_date + 21, current_date + 21) where crew_member_id = test.id('cmQW'))));
+reset role;
+select test.as('-');
+select test.keep('n674r', to_jsonb(respond_to_booking(test.id('QW'), null, test.id('bX'), 'accept')));
+set role authenticated;
+select test.as('QP');
+select test.keep('n674', test.got('n674') || jsonb_build_object('accepted',
+  (select answer from crew_availability(test.id('Q'), current_date + 21, current_date + 21) where crew_member_id = test.id('cmQW'))));
+reset role;
+select test.as('-');
+select test.ok('N674 een plek die het bedrijf introk staat in D2 als vervallen; accepteren van de rest lukt; Ingezet pas als de klus geaccepteerd is',
+  test.got('n674w') ->> 'code' = 'ok'
+  and (select s ->> 'state' = 'removed' and s ->> 'removedAt' is not null from jsonb_array_elements(test.got('n674') -> 'shifts') s
+        where s ->> 'shiftId' = test.id('shWe')::text)
+  and (select s ->> 'state' = 'invited' from jsonb_array_elements(test.got('n674') -> 'shifts') s where s ->> 'shiftId' = test.id('shWd')::text)
+  and test.got('n674a') ->> 'code' = 'ok' and test.got('n674r') ->> 'code' = 'ok'
+  and (select state = 'accepted' from bookings where id = test.id('bX'))
+  and (select worker_state = 'accepted' from crew_request_slots where id = test.id('sXd1'))
+  and test.got('n674') ->> 'sent' <> 'deployed' and test.got('n674') ->> 'accepted' = 'deployed');
+
+-- Shifts erbij on his accepted job: shift_added goes to him. Then he signs off from Laden; replacing him there sends
+-- him no shift_removed, he went himself.
+select test.keep('n675a', assign_crew_member(test.id('QP'), array[test.id('sXe2')], test.id('cmQW'), test.id('bX')));
+select answer_booking_shifts(test.id('QW'), test.id('bX'), array[test.id('shWe')], null);
+select test.keep('n675o', sign_off(test.id('QW'), array[test.id('aXd1')]));
+select test.keep('n675', assign_crew_member(test.id('QP'), array[test.id('sXd1')], test.id('cmQE1')));
+select test.ok('N675 shifts erbij op zijn geaccepteerde klus gaan naar hem; wie zich afmeldde en vervangen wordt, krijgt geen melding dat de shift vervalt',
+  test.got('n675a') ->> 'code' = 'ok'
+  and (select count(*) from notifications n where n.id = any(test.ids_of('n675a')) and n.kind = 'shift_added' and n.profile_id = test.id('QW')) = 1
+  and test.got('n675o') ->> 'code' = 'ok' and test.got('n675') ->> 'code' = 'ok'
+  and (select state = 'member' from crew_request_slots where id = test.id('sXd1'))
+  and not exists (select 1 from notifications n where n.id = any(test.ids_of('n675')) and n.profile_id = test.id('QW')));
+
+-- Ik kan toch niet on his crew job: cancel_booking gives the request and the company, and the slot opens as withdrew,
+-- not as declined. Putting someone on it forgets that; so does the supplier cancelling a job himself (N666).
+select test.keep('n676', to_jsonb(cancel_booking(test.id('QW'), test.id('bX'), 'Ziek')));
+set role authenticated;
+select test.as('QP');
+select test.keep('n676d', (select s from jsonb_array_elements(crew_request_detail(test.id('crX')) -> 'shifts') sh,
+                                          jsonb_array_elements(sh -> 'slots') s where s ->> 'id' = test.id('sXe2')::text));
+reset role;
+select test.as('-');
+select test.keep('n676a', assign_crew_member(test.id('QP'), array[test.id('sXe2')], test.id('cmQE2')));
+select test.keep('n676u', unassign_crew_slot(test.id('QP'), array[test.id('sXe2')]));
+select test.ok('N676 ik kan toch niet op een crewklus: de aanvraag en het bedrijf gaan mee, de plek is open als teruggetrokken; wie er daarna op komt, wist dat',
+  test.got('n676') ->> 'code' = 'ok' and test.got('n676') ->> 'side' = 'worker'
+  and test.got('n676') ->> 'crew_request_id' = test.id('crX')::text and test.got('n676') ->> 'client_name' = org_display_name(test.id('A'))
+  and (select count(*) from notifications n where n.kind = 'job_withdrew' and n.subject_id = test.id('bX') and n.org_id = test.id('Q')) = test.managers('Q')
+  and test.got('n676d') ->> 'state' = 'open' and test.got('n676d') ->> 'lastBookingId' = test.id('bX')::text
+  and test.got('n676d') ->> 'lastReason' = 'withdrew'
+  and test.got('n676a') ->> 'code' = 'ok' and test.got('n676u') ->> 'code' = 'ok'
+  and (select state = 'open' and last_booking_id is null and last_reason is null from crew_request_slots where id = test.id('sXe2'))
+  and (select booking_id is null from crew_request_slots where id = test.id('sXe1'))
+  and (select to_jsonb(cancel_booking(test.id('QP'), test.id('bW'), 'x')) -> 'crew_request_id') = 'null'::jsonb
+  and has_function_privilege('service_role', 'cancel_booking(uuid, uuid, text, text)', 'execute')
+  and not has_function_privilege('authenticated', 'cancel_booking(uuid, uuid, text, text)', 'execute')
+  and not has_function_privilege('authenticated', 'cancel_booking_without_crew(uuid, uuid, text, text)', 'execute'));
 
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;

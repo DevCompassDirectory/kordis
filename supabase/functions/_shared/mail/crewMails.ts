@@ -5,7 +5,8 @@
 // notification, with the group of the preferences per side: Crew leveren for the supplier, Planning for the company
 // that hires and for a crewlid in service (H5).
 // mail.crew.supplierInvite is not sent during the pilot (J10 5): there is no link page for it yet. A zzp'er as
-// crewlid and mail.crew.jobDeclined come with P.13b.
+// crewlid (P.13b, 0085): his yes (mail.crew.jobAccepted), his no on the job (mail.crew.jobDeclined) and on new times (mail.crew.timesDeclined) go to
+// the supplier with the button to the request; what goes to him comes from planning_mail_rows.
 import { mailDate } from "./jobMails.ts";
 import { type ShiftLine, shiftRow, shiftRows } from "./planningMails.ts";
 import type { Mail, MailGroup } from "./send.ts";
@@ -139,6 +140,8 @@ type CrewRequestKey =
   | "crew.names"
   | "crew.notSupplied"
   | "crew.requestDeclined"
+  | "crew.jobDeclined"
+  | "crew.timesDeclined"
   | "shift.signedOffCrew"
   | "shift.planned"
   | "shift.changedStaff"
@@ -195,6 +198,8 @@ const sideOf: Record<string, CrewRequestMailRow["audience"]> = {
   crew_request_slot_cancelled: "supplier",
   crew_request_cancelled: "supplier",
   shift_signed_off: "supplier",
+  job_declined: "supplier",
+  shift_times_declined: "supplier",
   crew_request_names: "hiring",
   crew_request_new_name: "hiring",
   crew_request_unfilled: "hiring",
@@ -267,6 +272,12 @@ export function crewRequestMail(origin: string, row: CrewRequestMailRow): Mail |
         return buildRequest("crew.signedOffMany", row, url, { ...values, name: row.person_name, count: String(lines.length) }, shiftRows(lines));
       }
       return buildRequest("crew.signedOff", row, url, { ...values, name: row.person_name, shift: shiftOnDay(first) }, shiftRows(lines));
+    case "job_declined":
+      return row.person_name ? buildRequest("crew.jobDeclined", row, url, { ...values, name: row.person_name }) : null;
+    case "shift_times_declined":
+      return row.person_name && first
+        ? buildRequest("crew.timesDeclined", row, url, { ...values, name: row.person_name, shift: shiftOnDay(first) }, [dayRow(first)])
+        : null;
     case "crew_request_names":
     case "crew_request_new_name":
       return buildRequest("crew.names", row, url, values);
@@ -285,4 +296,47 @@ export function crewRequestMail(origin: string, row: CrewRequestMailRow): Mail |
     default:
       return null;
   }
+}
+
+/**
+ * To the supplier: the zzp'er accepted his job under a request (mail.crew.jobAccepted), with the button to the
+ * request (J12) in the group Crew leveren: the supplier does not manage the project of the company. orgName is the
+ * company of the request.
+ */
+export function crewJobAcceptedMail(
+  origin: string,
+  to: string,
+  crewRequestId: string,
+  name: string,
+  projectName: string,
+  orgName: string,
+): Mail {
+  const values = { name, projectName, orgName };
+  const { text, html } = render({
+    paragraphs: [mailText("crew.jobAccepted", "body", values)],
+    button: { label: mailText("crew.jobAccepted", "button", values), url: `${origin}${crewPaths.request}${crewRequestId}` },
+    footer: footer(),
+  });
+  return { kind: "crew.jobAccepted", to, subject: mailText("crew.jobAccepted", "subject", values), text, html, group: "crew" };
+}
+
+/**
+ * To the supplier: the zzp'er withdrew from his accepted job under a request (Ik kan toch niet, mail.crew.jobWithdrew),
+ * with the button to the request (J12) in the group Crew leveren, as mail.crew.jobAccepted. Never his message.
+ */
+export function crewJobWithdrewMail(
+  origin: string,
+  to: string,
+  crewRequestId: string,
+  name: string,
+  projectName: string,
+  orgName: string,
+): Mail {
+  const values = { name, projectName, orgName };
+  const { text, html } = render({
+    paragraphs: [mailText("crew.jobWithdrew", "body", values)],
+    button: { label: mailText("crew.jobWithdrew", "button", values), url: `${origin}${crewPaths.request}${crewRequestId}` },
+    footer: footer(),
+  });
+  return { kind: "crew.jobWithdrew", to, subject: mailText("crew.jobWithdrew", "subject", values), text, html, group: "crew" };
 }

@@ -114,6 +114,7 @@ export default function JobPage() {
         {j.state === "accepted" && <JobDossierBlock bookingId={j.id} orgName={j.orgName} />}
         {j.state === "accepted" && !j.past && <CrewBlock jobId={j.id} />}
         <JobMessages job={j} onSent={refresh} />
+        {/* The chat of the project (J4) comes with P.14, and never on a crew job (j.crewJob): crewleden do not read along. */}
         {j.state === "accepted" && !j.past && <JobSignOff job={j} onDone={refresh} />}
         {j.state === "accepted" && !j.past && <JobWithdraw job={j} onDone={refresh} />}
       </div>

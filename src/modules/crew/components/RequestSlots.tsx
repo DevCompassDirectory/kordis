@@ -1,8 +1,8 @@
 // Wat er gevraagd is (J12 5): the roles of the company with their required certificates and which role of the
 // supplier goes with each, then per day the shifts with their slots. A slot has the words of Inhuur plus what only the
 // supplier sees: in service or zzp'er, Niet te leveren, a missing certificate, a clash (never why someone is busy).
-// Open slots can be chosen: one slot, all slots of a role on a day, or the same slot on all days. A zzp'er stands
-// here as a line only in P.13a: his job comes with P.13b.
+// Open slots can be chosen: one slot, all slots of a role on a day, or the same slot on all days. A slot with someone
+// on it has Vervangen and Niet te leveren; for a zzp'er (P.13b) that takes the shift off his job.
 import { formatShortDay } from "~/core/i18n/format";
 import "~/core/i18n/crewSupply";
 import "~/core/i18n/planning";

@@ -5,6 +5,7 @@
 import { callWithSession } from "~/core/auth/session";
 import type { FunctionResult } from "~/core/data/callFunction";
 import { getSupabase } from "~/core/data/supabase";
+import type { RoleCertificate } from "~/core/roles/workRoles";
 import { type HireContext, hireContextFrom } from "~/modules/projects/hire";
 
 function client() {
@@ -212,25 +213,126 @@ export async function fetchCrewHireContext(parentId: string): Promise<CrewHireCo
   return crewHireContextFrom(data);
 }
 
-export async function createSubBooking(bookingId: string): Promise<FunctionResult<{ bookingId: string; mailed: boolean }>> {
-  return callWithSession("create-sub-booking", { bookingId });
+/**
+ * Sends a sub-booking. Under a crew request (J12, ARCHITECTUUR 3.109) the chosen slots and the crewlid go along: the
+ * slots point at the job in the same transaction as sending it, so a concept never holds a slot.
+ */
+export async function createSubBooking(
+  bookingId: string,
+  crew: { slotIds: string[]; crewMemberId: string } | null = null,
+): Promise<FunctionResult<{ bookingId: string; mailed: boolean }>> {
+  return callWithSession("create-sub-booking", crew ? { bookingId, slotIds: crew.slotIds, crewMemberId: crew.crewMemberId } : { bookingId });
 }
 
-/** What a sub-booking adds to a concept: the parent and the answer on leiding en toezicht. */
-export interface ChainDraft {
-  parentId: string;
-  answers: ChainAnswers;
-}
+/**
+ * What a sub-booking adds to a concept: the parent (a chain) or the crew request (J12), and the answer on leiding en
+ * toezicht.
+ */
+export type ChainDraft = { parentId: string; answers: ChainAnswers } | { crewRequestId: string; answers: ChainAnswers };
 
 export function chainArgs(chain: ChainDraft | null) {
   if (!chain) return {};
   const a = chain.answers;
   return {
-    p_parent: chain.parentId,
+    ...("parentId" in chain ? { p_parent: chain.parentId } : { p_crew_request: chain.crewRequestId }),
     p_supervision: a.supervision,
     p_supervision_checks: a.supervision === "varies" && a.checks.morning && a.checks.report ? { morning: a.checks.morning, report: a.checks.report } : null,
   };
 }
+
+// ------------------------------------------------------------------ a zzp'er under a crew request (J12, E6 10)
+
+/** A role of the company in the request, with its required certificates and the role of the supplier that goes with it. */
+export interface CrewRequestHireRole {
+  companyRoleId: string;
+  name: string;
+  certificates: RoleCertificate[];
+  supplierRole: { id: string; name: string } | null;
+}
+
+export interface CrewRequestHireSlot {
+  id: string;
+  shiftId: string;
+  name: string;
+  day: string;
+  startsAt: string;
+  endsAt: string;
+  roleId: string;
+  state: string;
+}
+
+/**
+ * E6 for the supplier under a request (crew_request_hire_context, 0085): the project within the days of the request,
+ * the roles of the company, the chosen slots, his zzp'ers from the crew (each with crewMemberId), his lending status for
+ * the notice of DOSSIER 7.4 and, for a supplier who is a zzp'er himself, how many free dossiers are left.
+ */
+export interface CrewRequestHireContext extends HireContext {
+  request: { id: string; orgName: string; firstDay: string | null; lastDay: string | null; days: string[] };
+  roles: CrewRequestHireRole[];
+  slots: CrewRequestHireSlot[];
+  /** Per connection of a candidate, his crewlid. */
+  crewMembers: Record<string, string>;
+  lendingStatus: LendingStatus;
+  freeDossiersLeft: number | null;
+}
+
+type Raw = Record<string, unknown>;
+const rows = (v: unknown): Raw[] => (Array.isArray(v) ? (v as Raw[]) : []);
+const text = (v: unknown) => (typeof v === "string" ? v : "");
+
+export function crewRequestHireContextFrom(raw: unknown): CrewRequestHireContext | null {
+  if (!raw || typeof raw !== "object") return null;
+  const base = hireContextFrom(raw);
+  if (!base) return null;
+  const r = raw as Raw;
+  const req = (r.request ?? {}) as Raw;
+  const crewMembers: Record<string, string> = {};
+  for (const c of rows(r.candidates)) if (typeof c.connection_id === "string" && typeof c.crew_member_id === "string") crewMembers[c.connection_id] = c.crew_member_id;
+  return {
+    ...base,
+    request: {
+      id: text(req.id),
+      orgName: text(req.org_name),
+      firstDay: typeof req.first_day === "string" ? req.first_day : null,
+      lastDay: typeof req.last_day === "string" ? req.last_day : null,
+      days: Array.isArray(req.days) ? (req.days as unknown[]).map(String) : [],
+    },
+    roles: rows(r.roles).map((x) => {
+      const own = x.supplier_role && typeof x.supplier_role === "object" ? (x.supplier_role as Raw) : null;
+      return {
+        companyRoleId: text(x.company_role_id),
+        name: text(x.name),
+        certificates: rows(x.certificates).map((c) => ({ typeKey: text(c.type_key), customName: typeof c.custom_name === "string" ? c.custom_name : null })) as RoleCertificate[],
+        supplierRole: own ? { id: text(own.id), name: text(own.name) } : null,
+      };
+    }),
+    slots: rows(r.slots).map((s) => ({
+      id: text(s.id),
+      shiftId: text(s.shift_id),
+      name: text(s.name),
+      day: text(s.day),
+      startsAt: text(s.starts_at),
+      endsAt: text(s.ends_at),
+      roleId: text(s.role_id),
+      state: text(s.state),
+    })),
+    crewMembers,
+    lendingStatus: (r.lending_status as LendingStatus | null) ?? "none",
+    freeDossiersLeft: typeof r.free_dossiers_left === "number" ? r.free_dossiers_left : null,
+  };
+}
+
+export async function fetchCrewRequestHireContext(requestId: string, slotIds: string[]): Promise<CrewRequestHireContext | null> {
+  const { data, error } = await client().rpc("crew_request_hire_context" as never, { p_request: requestId, p_slots: slotIds } as never);
+  if (error) throw error;
+  return crewRequestHireContextFrom(data);
+}
+
+/** The role of a slot as the zzp'er will read it: the role of the supplier, else the role of the company. */
+export const crewRoleName = (roles: CrewRequestHireRole[], companyRoleId: string) => {
+  const role = roles.find((r) => r.companyRoleId === companyRoleId);
+  return role?.supplierRole?.name ?? role?.name ?? "";
+};
 
 /** A saved concept in a chain gives its answers back (booking_draft). */
 export function chainAnswersFrom(raw: { supervision?: Supervision | null; supervision_checks?: { morning: CheckAnswer; report: CheckAnswer } | null } | null): ChainAnswers | null {

@@ -12,6 +12,8 @@ export interface ChosenShift {
   startsAt: string;
   endsAt: string;
   roleName: string;
+  /** Under a crew request (J12): the slot of the request this shift fills. */
+  slotId?: string;
 }
 
 export function ShiftsBlock({ shifts, onRemove, error }: { shifts: ChosenShift[]; onRemove: (shiftId: string, roleId: string) => void; error?: string }) {

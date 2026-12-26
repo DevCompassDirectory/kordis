@@ -1,6 +1,7 @@
 // decline-crew-slots: Niet te leveren, or De rest kan ik niet leveren (J12 4, ARCHITECTUUR 3.108). Open slots, or with
 // slotIds null every open slot of the request. A chosen slot with someone in service on it too: he goes off it first,
-// with mail.shift.removedStaff (0084). They come open at the company, which gets crew_request_unfilled and
+// with mail.shift.removedStaff (0084). A zzp'er too: the shift goes off his job with mail.shift.removed; his last
+// shift is conflict last_shift with bookingIds, the jobs the supplier cancels first (0085). They come open at the company, which gets crew_request_unfilled and
 // mail.crew.notSupplied. A message may go with it; it shows only on the page, never in the mail (MPB 15.5).
 import { z } from "zod";
 import { type CrewResult, MAX_CREW_CALLS_PER_HOUR, crewHandler } from "../_shared/crew.ts";

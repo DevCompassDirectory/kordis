@@ -425,13 +425,13 @@ declare
     ['crew_agreements_ending()', 'crew_agreement_last_day(a) between current_date and current_date + 30', 'crew_agreement_last_day(a) - current_date between 30 and 31'],
     ['crew_agreements_ending()', 'and x.state = ''confirmed'' and x.valid_from = crew_agreement_last_day(a) + 1', 'and false'],
     ['crew_agreements_ending()', 'where n.profile_id = w.profile_id and n.kind = ''supplier_ending'' and n.subject_id = r.id', 'where false'],
-    ['notification_item(notifications)', 'then greatest(crew_agreement_last_day(a), a.valid_from, a.ended_at::date) else', 'then a.ended_from else'],
+    ['notification_item_without_crew_jobs(notifications)', 'then greatest(crew_agreement_last_day(a), a.valid_from, a.ended_at::date) else', 'then a.ended_from else'],
     ['crew_mail_rows(uuid[])', 'greatest(crew_agreement_last_day(ca), ca.valid_from, ca.ended_at::date)', 'crew_agreement_last_day(ca)'],
     ['crew_mail_rows(uuid[])', 'notification_group_of(n),', 'notification_group(n.kind),'],
     ['crew_agreement_word(uuid, text)', 'where cr.agreement_id = holds.id', 'where false'],
     ['crew_agreement_word(uuid, text)', 'and a.ended_from is not null and a.ended_from <= a.valid_until then', 'and false then'],
     ['crew_agreement_detail(uuid)', 'where (e ->> ''validFrom'')::date < a.valid_from', 'where true'],
-    ['notification_item(notifications)', 'jsonb_build_object(''agreementId'', n.subject_id)', '''{}''::jsonb']];
+    ['notification_item_without_crew_jobs(notifications)', 'jsonb_build_object(''agreementId'', n.subject_id)', '''{}''::jsonb']];
   i integer;
   src text;
 begin
@@ -457,7 +457,7 @@ returns void language sql security definer set search_path = public as $$
      and (a.state is distinct from case when crew_slot_profile(p_slot) is not null then 'crew' else 'requested' end
           or a.signed_off_at is not null)
 $$;
-create or replace function planning_mail_rows(p_ids uuid[])
+create or replace function planning_mail_rows_without_crew_jobs(p_ids uuid[])
 returns table (
   notification_id uuid, kind text, to_email text, audience text,
   project_id uuid, project_name text, org_name text, booking_id uuid,
@@ -481,17 +481,53 @@ do $$
 declare
   fixes text[][] := array[
     ['set_crew_supply(uuid, boolean)', 'crew_supply_since = case when p_on then coalesce(crew_supply_since, now()) else crew_supply_since end,', ''],
-    ['respond_to_crew_shift_change(uuid, uuid, uuid)', 'starts_at = null, ends_at = null, updated_at = now() where id = a.id;', 'updated_at = now() where id = a.id;'],
-    ['assign_crew_member(uuid, uuid[], uuid, uuid)', 'update shift_assignments set starts_at = null, ends_at = null where crew_request_slot_id = s.id and starts_at is not null;', ''],
+    ['respond_to_crew_shift_change(uuid, uuid, uuid)', 'then starts_at end,', 'then starts_at else starts_at end,'],
+    ['respond_to_crew_shift_change(uuid, uuid, uuid)', 'then ends_at end,', 'then ends_at else ends_at end,'],
+    ['assign_crew_member(uuid, uuid[], uuid, uuid)', 'update shift_assignments set starts_at = null, ends_at = null where crew_request_slot_id = s.id and starts_at is not null and s.crew_member_id is distinct from cm.id;', ''],
     ['assign_crew_member(uuid, uuid[], uuid, uuid)', 'if (select count(distinct s2.shift_id) from crew_request_slots s2 where s2.id = any(p_slots)) <> cardinality(p_slots)', 'if false'],
     ['assign_crew_member(uuid, uuid[], uuid, uuid)', 'if r.state in (''declined'', ''cancelled'') then return jsonb_build_object(''code'', ''wrong_state''); end if;', ''],
-    ['crew_request_mail_rows(uuid[])', 'when x.staff_project is not null then org_display_name(x.org_id)', 'when x.staff_project is not null then org_display_name(p.org_id)'],
-    ['crew_request_mail_rows(uuid[])', 'and o.emailed_at > now() - interval ''1 hour''', 'and false'],
+    ['crew_request_mail_rows_without_jobs(uuid[])', 'when x.staff_project is not null then org_display_name(x.org_id)', 'when x.staff_project is not null then org_display_name(p.org_id)'],
+    ['crew_request_mail_rows_without_jobs(uuid[])', 'and o.emailed_at > now() - interval ''1 hour''', 'and false'],
     ['crew_request_names(uuid)', '''word'', crew_request_word(r),', '''word'', r.state,'],
     ['crew_request_names(uuid)', 'and s.state = ''unavailable'' and sh.removed_at is null', 'and false'],
     ['crew_request_detail(uuid)', '''wasStartsAt'', a.starts_at, ''wasEndsAt'', a.ends_at,', ''],
-    ['decline_crew_slots(uuid, uuid, uuid[], text)', 's2.state in (''open'', ''member'')', 's2.state = ''open'''],
+    ['decline_crew_slots(uuid, uuid, uuid[], text)', 's2.state in (''open'', ''member'', ''worker'')', 's2.state = ''open'''],
     ['create_org_invite(uuid, uuid, text, org_role, text, uuid[], text)', 'if not v_owner and exists', 'if false and exists']];
+  i integer;
+  src text;
+begin
+  for i in 1 .. array_length(fixes, 1) loop
+    src := pg_get_functiondef(fixes[i][1]::regprocedure);
+    if position(fixes[i][2] in src) = 0 then raise exception 'mutation: % does not contain %', fixes[i][1], fixes[i][2]; end if;
+    execute replace(src, fixes[i][2], fixes[i][3]);
+  end loop;
+end $$;
+-- P.13b (0085): een concept houdt plekken, een mislukt versturen laat de plekken staan, akkoord neemt de zzp'er zijn
+-- oude tijden af, de shifts van een crew-opdracht ontbreken, E6 onder een aanvraag en Beschikbaarheid voor iedereen,
+-- niet te leveren zonder last_shift, een melding terwijl de klus alleen verstuurd is, de mail van een crew-opdracht
+-- twee keer, en wat de review vond
+do $$
+declare
+  fixes text[][] := array[
+    ['assign_crew_member(uuid, uuid[], uuid, uuid)', 'or (b.state = ''draft'' and current_setting(''kordis.crew_send'', true) is distinct from b.id::text)', ''],
+    ['create_sub_booking(uuid, uuid, text, uuid[], uuid)', 'code := r.code; field := r.field;
+        raise exception ''kordis_sub_booking_undo'';', 'code := r.code; field := r.field; return;'],
+    ['respond_to_crew_shift_change(uuid, uuid, uuid)', 'when s.state = ''worker'' then', 'when false then'],
+    ['job_shifts(bookings, uuid)', 'where sl.booking_id = b.id and sl.state in (''worker'', ''withdrawn'')', 'where false'],
+    ['crew_request_hire_context(uuid, uuid[])', 'if not found or not has_org_role(r.supplier_org_id, array[''owner'', ''planner'']::org_role[])', 'if not found'],
+    ['crew_availability(uuid, date, date)', 'select has_org_role(p_org, array[''owner'', ''planner'']::org_role[]) and p_from', 'select p_from'],
+    ['decline_crew_slots(uuid, uuid, uuid[], text)', 'if cardinality(v_last) > 0 then return', 'if false then return'],
+    ['answer_crew_job_shifts(uuid, uuid, uuid[], uuid[])', 'if b.state = ''accepted'' then
+        if s.worker_state', 'if true then
+        if s.worker_state'],
+    ['planning_mail_rows(uuid[])', 'and crew_job_of_notification(n) is not null', 'and false'],
+    -- After the review: E6 shows where else he works, a withdrawn slot can be answered, J15 Ingezet on a job only
+    -- sent, a mail to a zzp'er who signed off, and J12 says afgewezen after the supplier cancelled the job himself.
+    ['crew_request_hire_context(uuid, uuid[])', 'and b.hiring_org_id = r.supplier_org_id', ''],
+    ['job_shifts(bookings, uuid)', 'when s.removed_at is not null or sl.state = ''withdrawn'' then ''removed''', 'when s.removed_at is not null then ''removed'''],
+    ['crew_availability(uuid, date, date)', 'and exists (select 1 from bookings b where b.id = s.booking_id and b.state = ''accepted'')', ''],
+    ['assign_crew_member(uuid, uuid[], uuid, uuid)', 'and not crew_slot_signed_off(s.id) then', 'then'],
+    ['crew_job_follow()', 'last_booking_id = case when by_him then new.id end,', 'last_booking_id = new.id,']];
   i integer;
   src text;
 begin

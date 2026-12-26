@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { CrewDeps, CrewResult } from "../_shared/crew.ts";
 import type { CrewRequestMailRow } from "../_shared/mail/crewMails.ts";
+import type { PlanningMailRow } from "../_shared/mail/planningMails.ts";
 import type { Mail } from "../_shared/mail/send.ts";
 import { makeHandle } from "./handle.ts";
 
@@ -70,6 +71,16 @@ describe("assign-crew-member", () => {
     expect(marked).toEqual([NOTE]);
   });
 
+  it("a zzp'er who already has a job under the request: the booking goes along, so the slots go on that job", async () => {
+    calls.length = 0;
+    const { deps } = setup();
+    const res = await (await makeHandle(recording({ code: "ok", assigned: 1, notificationIds: [] }))(post({ slotIds: [SLOT], crewMemberId: CREW, bookingId: REQUEST }), deps)).json();
+    expect(res).toEqual({ ok: true, data: { assigned: 1, mailed: 0 } });
+    expect(calls[0]).toEqual({ actor: "petra-1", input: { slotIds: [SLOT], crewMemberId: CREW, bookingId: REQUEST } });
+    const bad = await (await makeHandle(recording({ code: "ok" }))(post({ slotIds: [SLOT], crewMemberId: CREW, bookingId: "x" }), deps)).json();
+    expect(bad.error).toEqual({ code: "invalid_input", field: "bookingId" });
+  });
+
   it("not_open is a conflict with that reason; not yours is not_found", async () => {
     const { deps } = setup();
     const res = await makeHandle(async () => ({ code: "not_open" }))(post({ slotIds: [SLOT, SLOT2], crewMemberId: CREW }), deps);
@@ -85,5 +96,27 @@ describe("assign-crew-member", () => {
     const res = await (await makeHandle(recording({ code: "ok" }))(post({ slotIds: [], crewMemberId: CREW }), setup().deps)).json();
     expect(res.error).toEqual({ code: "invalid_input", field: "slotIds" });
     expect(calls).toHaveLength(0);
+  });
+
+  it("a zzp'er whose shift goes off his job gets mail.shift.removed from planning_mail_rows, to his job", async () => {
+    const { deps, mails, marked } = setup();
+    const worker: PlanningMailRow = {
+      notification_id: NOTE, kind: "shift_removed", to_email: "zoe@zand.nl", audience: "worker", project_id: PROJECT,
+      project_name: "Festival Noord", org_name: "Crew C", booking_id: REQUEST, shift_name: "Opbouw", shift_day: "2027-01-05",
+      start_time: "08:00", end_time: "17:00", next_day: false, was_start: null, was_end: null, was_next_day: null,
+    };
+    deps.planningRows = async (ids) => (ids.includes(NOTE) ? [worker] : []);
+    const res = await (await makeHandle(async () => ({ code: "ok", notificationIds: [NOTE] }))(post({ slotIds: [SLOT], crewMemberId: CREW }), deps)).json();
+    expect(res.data.mailed).toBe(1);
+    expect(mails[0]!.kind).toBe("shift.removed");
+    expect(mails[0]!.text).toContain(`${ORIGIN}/klussen/${REQUEST}`);
+    expect(marked).toEqual([NOTE]);
+  });
+
+  it("the last shift of a zzp'er's job is a conflict with the jobs the supplier cancels first", async () => {
+    const { deps } = setup();
+    const res = await makeHandle(async () => ({ code: "last_shift", bookingIds: [REQUEST] }))(post({ slotIds: [SLOT], crewMemberId: CREW }), deps);
+    expect(res.status).toBe(409);
+    expect((await res.json()).error).toEqual({ code: "conflict", reason: "last_shift", bookingIds: [REQUEST] });
   });
 });

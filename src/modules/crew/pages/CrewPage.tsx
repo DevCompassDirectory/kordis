@@ -1,7 +1,8 @@
 // J13 Mijn crew (step P.13a, ARCHITECTUUR 3.108): the people the supplier delivers, someone in service or a zzp'er
 // from his network, with their roles. Search and filters by role, kind and type of certificate, kept in the address;
 // under Certificaat how many are left out because they do not share their passport. The list on name as an accordion. The open invitations with Herinner and Intrekken. Crewlid toevoegen is the primary action while
-// something new can be made. The tab Beschikbaarheid (J15) comes with P.13b, so there are no tabs yet.
+// something new can be made. The tabs Crew and Beschikbaarheid (J15, P.13b). A zzp'er invited into the crew stands
+// under the open invitations until he accepts.
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { fetchCertificateTypes } from "~/core/data/certificateTypes";
@@ -16,9 +17,10 @@ import { useListParams } from "~/core/routing/useListParams";
 import { Button, EmptyState, ErrorState, Skeleton } from "~/core/ui";
 import { AddCrewMember } from "~/modules/crew/components/AddCrewMember";
 import { CrewList } from "~/modules/crew/components/CrewList";
+import { CrewTabs } from "~/modules/crew/components/CrewTabs";
 import { PendingInvitations } from "~/modules/crew/components/PendingInvitations";
 import { SupplyNotice } from "~/modules/crew/components/SupplyNotice";
-import { type CrewKind, type CrewOverview, fetchCrew, filterCrew, notSharing } from "~/modules/crew/crewMembers";
+import { type CrewKind, type CrewOverview, fetchCrew, filterCrew, invitedWorker, notSharing } from "~/modules/crew/crewMembers";
 import { crewSupplyKeys } from "~/modules/crew/crewRequests";
 
 const paramDefs = [
@@ -46,6 +48,7 @@ export default function CrewPage() {
       <PageShell
         title={text("crew.title")}
         primaryAction={canAdd ? { label: text("crew.add"), onClick: () => setAdding(true) } : null}
+        tabs={allowed ? <CrewTabs /> : undefined}
         width="wide"
       >
         {!allowed ? (
@@ -71,14 +74,17 @@ function Loaded({ party, crew, onAdd, onChanged }: { party: ActiveParty; crew: C
   const text = useText();
   const list = useListParams(paramDefs);
   const types = useQuery({ queryKey: ["certificateTypes"], queryFn: fetchCertificateTypes, staleTime: 60 * 60 * 1000 });
+  const members = useMemo(() => crew.members.filter((m) => !invitedWorker(m)), [crew.members]);
+  // The role filter from the listed crew only: a zzp'er who did not accept yet stands under the invitations.
   const roles = useMemo(
-    () => [...new Map(crew.members.flatMap((m) => m.roles).map((r) => [r.id, r.name])).entries()].sort((a, b) => a[1].localeCompare(b[1], "nl")),
-    [crew.members],
+    () => [...new Map(members.flatMap((m) => m.roles).map((r) => [r.id, r.name])).entries()].sort((a, b) => a[1].localeCompare(b[1], "nl")),
+    [members],
   );
+  const invited = useMemo(() => crew.members.filter(invitedWorker), [crew.members]);
   const kind = list.values.soort === "employee" || list.values.soort === "worker" ? (list.values.soort as CrewKind) : null;
   const filters = { search: list.search, role: list.values.rol ?? null, kind, certificate: list.values.certificaat ?? null };
-  const shown = filterCrew(crew.members, filters);
-  const left = notSharing(crew.members, filters);
+  const shown = filterCrew(members, filters);
+  const left = notSharing(members, filters);
   const empty = crew.members.length === 0 && crew.invitations.length === 0;
 
   return (
@@ -132,7 +138,7 @@ function Loaded({ party, crew, onAdd, onChanged }: { party: ActiveParty; crew: C
             </p>
           )}
           {shown.length === 0 ? list.active ? <FilteredEmpty onReset={list.reset} /> : null : <CrewList rows={shown} />}
-          <PendingInvitations orgId={party.orgId} invitations={crew.invitations} open={crew.open} onChanged={onChanged} />
+          <PendingInvitations orgId={party.orgId} invitations={crew.invitations} workers={invited} open={crew.open} onChanged={onChanged} />
         </>
       )}
     </div>

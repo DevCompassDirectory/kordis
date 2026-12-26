@@ -5,7 +5,7 @@ import { useState } from "react";
 import "~/core/i18n/crewSupply";
 import { useText } from "~/core/i18n/useText";
 import { ConfirmDialog, Field, Textarea, useToast } from "~/core/ui";
-import { declineCrewRequest, declineCrewSlots, requestFailure } from "~/modules/crew/crewRequests";
+import { declineCrewRequest, declineCrewSlots, lastShiftJobs, requestFailure } from "~/modules/crew/crewRequests";
 
 export type DeclineMode = { kind: "slots"; slotIds: string[] } | { kind: "rest"; open: number } | { kind: "request" };
 
@@ -15,9 +15,14 @@ export interface DeclineDialogProps {
   mode: DeclineMode | null;
   onClose: () => void;
   onDone: () => void;
+  /**
+   * Niet te leveren on the last slot of a zzp'er (P.13b): the function names his job, J12 asks to cancel it and then
+   * runs `again`.
+   */
+  onLastShift?: (bookingIds: string[], again: () => Promise<void>) => void;
 }
 
-export function DeclineDialog({ requestId, orgName, mode, onClose, onDone }: DeclineDialogProps) {
+export function DeclineDialog({ requestId, orgName, mode, onClose, onDone, onLastShift }: DeclineDialogProps) {
   const text = useText();
   const toast = useToast();
   const [message, setMessage] = useState("");
@@ -36,6 +41,19 @@ export function DeclineDialog({ requestId, orgName, mode, onClose, onDone }: Dec
   async function confirm() {
     const result =
       mode!.kind === "request" ? await declineCrewRequest(requestId, message) : await declineCrewSlots(requestId, mode!.kind === "slots" ? mode!.slotIds : null, message);
+    const jobs = !result.ok ? lastShiftJobs(result.error) : null;
+    if (jobs && onLastShift && mode!.kind === "slots") {
+      const slotIds = mode!.slotIds;
+      const sent = message;
+      onLastShift(jobs, async () => {
+        const again = await declineCrewSlots(requestId, slotIds, sent);
+        if (!again.ok) return toast.problem(text(requestFailure(again.error)));
+        toast.confirm(text("crewRequests.unavailable.done", { count: slotIds.length, orgName }));
+        onDone();
+      });
+      setMessage("");
+      return;
+    }
     if (!result.ok) {
       toast.problem(text(requestFailure(result.error)));
       return;

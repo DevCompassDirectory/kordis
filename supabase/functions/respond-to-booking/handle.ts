@@ -1,9 +1,14 @@
 // respond-to-booking: Accepteren and Afwijzen (D2 4, F4 4, DATABASE 12, ARCHITECTUUR 3.68). Accepting needs
 // a session, with the account the job went to: by the token from D2, or in the app on F4. Declining works
 // with only the token, or in the app with a session. The company gets a mail either way, never the terms.
+// A job of a zzp'er under a crew request (0085) goes to the supplier: Afwijzen is mail.crew.jobDeclined from
+// crew_request_mail_rows, Accepteren mail.job.accepted with the button to the request (J12), both in Crew leveren; the
+// company that asked gets the names (mail.crew.names), from the notifications respond_to_booking made.
 import { z } from "zod";
 import { clientIp, corsHeaders, fail, ok, readObject, siteOrigin } from "../_shared/http.ts";
 import { asErrorCode, limitLink, linkTokenPattern } from "../_shared/linkToken.ts";
+import { mailCrewRequests } from "../_shared/crew.ts";
+import { type CrewRequestMailRow, crewJobAcceptedMail } from "../_shared/mail/crewMails.ts";
 import { jobAcceptedMail, jobDeclinedMail } from "../_shared/mail/jobMails.ts";
 import { signRequestMail } from "../_shared/mail/signMails.ts";
 import type { SendMail } from "../_shared/mail/send.ts";
@@ -18,6 +23,10 @@ export interface Responded {
   project_name: string | null;
   worker_name: string | null;
   recipients: string[] | null;
+  /** A job under a crew request (0085): the request, the company it is for, and the notifications it made. */
+  crew_request_id?: string | null;
+  client_name?: string | null;
+  notification_ids?: string[] | null;
 }
 
 export interface Deps {
@@ -31,6 +40,9 @@ export interface Deps {
   pendingSignatures?: (bookingId: string) => Promise<string[]>;
   issueSignature?: (requestId: string, tokenHash: string) => Promise<{ code: string; email?: string; title?: string; orgName?: string }>;
   newToken?: () => string;
+  /** The mails of a crew request (crew_request_mail_rows): the supplier on a no, the company with the names. */
+  requestRows?: (ids: string[]) => Promise<CrewRequestMailRow[]>;
+  markMailed?: (notificationId: string) => Promise<void>;
 }
 
 const token = z.string().regex(linkTokenPattern);
@@ -80,9 +92,19 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
     if (result.code === "conflict") return fail({ code: "conflict", reason: "turn" }, headers);
     if (result.code !== "ok" || !result.booking_id) return fail({ code: asErrorCode(result.code) }, headers);
 
-    const mail = input.action === "accept" ? jobAcceptedMail : jobDeclinedMail;
-    for (const to of result.recipients ?? []) {
-      await deps.send(mail(site, to, result.project_id ?? "", result.worker_name ?? "", result.project_name ?? "")).catch(() => undefined);
+    const crewRequestId = result.crew_request_id ?? null;
+    if (crewRequestId) {
+      if (input.action === "accept") {
+        for (const to of result.recipients ?? []) {
+          await deps.send(crewJobAcceptedMail(site, to, crewRequestId, result.worker_name ?? "", result.project_name ?? "", result.client_name ?? "")).catch(() => undefined);
+        }
+      }
+      await mailCrewRequests(result.notification_ids ?? [], deps, site).catch(() => 0);
+    } else {
+      const mail = input.action === "accept" ? jobAcceptedMail : jobDeclinedMail;
+      for (const to of result.recipients ?? []) {
+        await deps.send(mail(site, to, result.project_id ?? "", result.worker_name ?? "", result.project_name ?? "")).catch(() => undefined);
+      }
     }
     if (input.action === "accept" && deps.pendingSignatures && deps.issueSignature) {
       const pending = await deps.pendingSignatures(result.booking_id).catch(() => [] as string[]);
@@ -93,7 +115,7 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
         await deps.send(signRequestMail(site, issued.email, link, issued.orgName ?? "", issued.title ?? "")).catch(() => undefined);
       }
     }
-    return ok({ bookingId: result.booking_id }, headers);
+    return ok({ bookingId: result.booking_id, ...(crewRequestId ? { crewRequestId } : {}) }, headers);
   } catch {
     return fail({ code: "unavailable" }, headers);
   }

@@ -115,6 +115,14 @@ describe("P.13a crew in Inhuur, the sums", () => {
     expect(JSON.stringify(crew)).not.toMatch(/rateCents|employed|member|bookingId|dossier|4200/);
   });
 
+  it("a zzp'er of the supplier reads as any crewlid: no kind, no job, no price, no worker state (P.13b)", async () => {
+    const zzp = { ...slot("a5", "s1", "Wim Werk"), kind: "worker", employed: false, workerState: "accepted", bookingState: "accepted", supervision: "own", rateCents: 2800 };
+    fakeSupabase({ user: { id: "u1", email: "petra@podium.nl" }, rpc: { crew_request_names: names([zzp]) } });
+    const crew = await fetchCrewRequests("p1");
+    expect(crew.slots).toEqual([{ assignmentId: "a5", requestId: "q1", shiftId: "s1", roleId: "r1", state: "crew", name: "Wim Werk", missing: false }]);
+    expect(JSON.stringify(crew)).not.toMatch(/worker|employed|booking|supervision|rateCents|2800|dossier/);
+  });
+
   it("groups crew per supplier by name, and Bekijk namen gives a name once with its mark", async () => {
     fakeSupabase({ user: { id: "u1", email: "petra@podium.nl" }, rpc: { crew_request_names: twoDaysNames } });
     const crew = await fetchCrewRequests("p1");

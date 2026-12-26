@@ -1,7 +1,7 @@
 // Andere dagen of tijden voorstellen (D2, F4, TEKSTEN-APP-MPA 12). Per shift: zoals gevraagd, andere tijden or
 // kan ik niet. One proposal at a time: while one on the terms runs, this waits, and the other way round. His own
 // proposal shows what was asked next to what he offers; one of the company before he accepted gets Akkoord or
-// Afwijzen. Adding a day he misses comes later (ARCHITECTUUR 3.103).
+// Afwijzen. Adding a day he misses comes later (ARCHITECTUUR 3.103). Not on a job of a crew supplier (ARCHITECTUUR 3.109).
 import { useState } from "react";
 import { formatShortDay } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
@@ -51,7 +51,8 @@ export function JobShiftTimes({ job, onChanged }: { job: Job; onChanged: () => v
   const mine = job.shiftProposals.find((p) => p.side === "worker");
   const theirs = job.state === "sent" ? job.shiftProposals.find((p) => p.side === "hiring_org") : undefined;
   const open_ = job.shifts.filter((s) => (s.state === "invited" || s.state === "accepted") && !s.started);
-  if (job.shifts.length === 0 || job.past || (job.state !== "sent" && job.state !== "accepted")) return null;
+  // A crew job (P.13b): his opdrachtgever is the supplier, who answers the company; there is nothing to propose here.
+  if (job.crewJob || job.shifts.length === 0 || job.past || (job.state !== "sent" && job.state !== "accepted")) return null;
 
   async function respond(accept: boolean) {
     if (!theirs) return;

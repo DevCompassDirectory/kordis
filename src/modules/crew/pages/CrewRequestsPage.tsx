@@ -183,8 +183,16 @@ function Waiting({ rows }: { rows: RequestRow[] }) {
       for (const slot of shift.slots) {
         if (slot.companyState === "signed_off" && r.waiting.signedOff)
           items.push({ key: `${slot.id}-off`, text: text("crewRequests.waiting.signedOff", { name: slot.name ?? "", shift: shift.name, project }), action: open(r.id) });
-        if (slot.state === "open" && slot.lastBookingId && r.waiting.declined)
-          items.push({ key: `${slot.id}-declined`, text: text("crewRequests.waiting.declined", { name: slot.lastName ?? "", project }), action: open(r.id) });
+        if (slot.state === "open" && slot.lastBookingId && r.waiting.declined) {
+          const name = slot.lastName ?? "";
+          const said =
+            slot.lastReason === "times"
+              ? text("crewRequests.waiting.timesDeclined", { name, shift: shift.name, project })
+              : slot.lastReason === "withdrew"
+                ? text("crewRequests.waiting.withdrew", { name, project })
+                : text("crewRequests.waiting.declined", { name, project });
+          items.push({ key: `${slot.id}-declined`, text: said, action: open(r.id) });
+        }
         if (slot.state === "withdrawn" && slot.bookingId && r.waiting.cancelled)
           items.push({ key: `${slot.id}-cancelled`, text: text("crewRequests.waiting.cancelled", { orgName: r.clientName, project, name: slot.name ?? "" }), action: open(r.id) });
       }

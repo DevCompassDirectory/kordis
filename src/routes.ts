@@ -91,8 +91,10 @@ export default [
     route(routePath("networkPerson"), "modules/network/pages/NetworkPersonPage.tsx"),
     layout("app/guards/RequireCrewSupply.tsx", [
       route(routePath("crewRequests"), "modules/crew/pages/CrewRequestsPage.tsx"),
+      route(routePath("crewRequestHire"), "modules/crew/pages/CrewRequestHirePage.tsx"),
       route(routePath("crewRequest"), "modules/crew/pages/CrewRequestPage.tsx"),
       route(routePath("crew"), "modules/crew/pages/CrewPage.tsx"),
+      route(routePath("crewAvailability"), "modules/crew/pages/CrewAvailabilityPage.tsx"),
       route(routePath("crewMember"), "modules/crew/pages/CrewMemberPage.tsx"),
     ]),
     route(routePath("clients"), "modules/network/pages/ClientsPage.tsx"),

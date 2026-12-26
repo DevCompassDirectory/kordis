@@ -104,10 +104,13 @@ export const paths = {
   client: { path: "/opdrachtgevers/:id", page: "F9", kind: "app" },
 
   // J. Crew leveren (PAGINALIJST, ARCHITECTUUR 3.89). A mail of a request leads to /aanvragen/:id: that path never
-  // changes once a mail is sent with it. Beschikbaarheid (J15) and Persoon inhuren on a phone come with P.13b.
+  // changes once a mail is sent with it. Persoon inhuren on a phone (E6 under a request) and Beschikbaarheid (J15)
+  // came with P.13b; /crew/beschikbaarheid stands before /crew/:id.
   crewRequests: { path: "/aanvragen", page: "J11", kind: "app" },
+  crewRequestHire: { path: "/aanvragen/:id/inhuren", page: "E6", kind: "app" },
   crewRequest: { path: "/aanvragen/:id", page: "J12", kind: "app" },
   crew: { path: "/crew", page: "J13", kind: "app" },
+  crewAvailability: { path: "/crew/beschikbaarheid", page: "J15", kind: "app" },
   crewMember: { path: "/crew/:id", page: "J14", kind: "app" },
 
   // G. For everyone

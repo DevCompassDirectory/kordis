@@ -2,7 +2,8 @@
 // his kind, his roles, his certificates against the required ones of the company (Niet gedeeld when he does not
 // share) and per chosen shift Kan, Bezet or Onbekend, with a clash mark but never why. Filters Heeft de rol, Kan op
 // deze shifts and Certificaten in orde; on name, Kordis puts nobody first. Someone in service is placed directly
-// (Inplannen). A zzp'er gets a job with a dossier, which comes with P.13b: here he stands as a line without a button.
+// (Inplannen). A zzp'er gets a job with a dossier (P.13b): Uitnodigen opens Persoon inhuren (E6) for the chosen
+// slots. A zzp'er who has not accepted his introduction yet cannot be chosen there, so he has no button.
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import "~/core/i18n/crewSupply";
@@ -24,7 +25,7 @@ export interface CrewWhoPanelProps {
   heading?: { title: string; body?: string; note?: string };
   ownRoles: Array<{ id: string; name: string }>;
   onLink: (role: RequestRole, ownRoleId: string) => void;
-  /** Someone in service was chosen. */
+  /** Someone was chosen: in service is Inplannen, a zzp'er is Uitnodigen. */
   onPick: (candidate: Candidate) => void;
   busy?: boolean;
   onClose: () => void;
@@ -106,6 +107,7 @@ export function CrewWhoPanel({ open, detail, slotIds, allFilters = false, headin
           </ul>
         )}
         <p className="m-0 text-[13px] leading-5 text-text-secondary">{text("crewRequests.who.employee.note")}</p>
+        <p className="m-0 text-[13px] leading-5 text-text-secondary">{text("crewRequests.who.worker.note", { orgName: detail.clientName })}</p>
       </div>
     </Modal>
   );
@@ -149,9 +151,13 @@ function CandidateRow({ candidate: c, detail, busy, onPick }: { candidate: Candi
           })}
         />
       </div>
-      {c.kind === "employee" && (
+      {c.kind === "employee" ? (
         <Button variant="primary" size="sm" loading={busy} onClick={onPick}>
           {text("crewRequests.who.choose.employee")}
+        </Button>
+      ) : c.invited ? null : (
+        <Button variant="primary" size="sm" disabled={busy} onClick={onPick}>
+          {text("crewRequests.who.choose.worker")}
         </Button>
       )}
     </li>

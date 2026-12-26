@@ -1,7 +1,7 @@
 // Crew leveren (J11 to J14, step P.13a, ARCHITECTUUR 3.108), inside the shell of the app with a pretend Supabase and
 // pretend edge functions. That the company never gets the kind, the price or the message of the supplier is checked in
 // supabase/tests; here: the menu and the guard, J11 with its rows, J12 places someone in service through
-// assign-crew-member, a zzp'er slot is a line without a choice, the old times of a change, and J13 with its ways in.
+// assign-crew-member, a zzp'er slot has no checkbox, the old times of a change, and J13 with its ways in.
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
@@ -190,7 +190,7 @@ describe("Crew leveren (P.13a)", () => {
     expect(sent.find((s) => s.name === "assign-crew-member")!.body).toEqual({ slotIds: ["s1"], crewMemberId: "m3" });
   });
 
-  it("J12: a zzp'er slot is a line without a choice, and a changed shift waits with Bekijk wijziging", async () => {
+  it("J12: a zzp'er slot has his name and no checkbox, and a changed shift waits with Bekijk wijziging", async () => {
     open("/aanvragen/q1", "owner");
     const zzp = await waitFor(() => {
       const el = document.querySelector('[data-slot="s3"]');

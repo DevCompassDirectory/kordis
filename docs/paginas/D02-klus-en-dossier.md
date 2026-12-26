@@ -93,7 +93,7 @@ Planning hoort bij de kern (MASTERPLAN besluit 33). Een uitnodiging uit Inhuur (
 
 | Handeling | Wat er gebeurt |
 |---|---|
-| Accepteren | de shifts die zijn aangevinkt. Alles aangevinkt is de hele klus. Bij een deel zegt de knop hoeveel: Accepteer 3 van de 5 shifts. Zonder account eerst naam en wachtwoord. Daarna `respond-to-booking` met de gekozen shifts. De shifts die hij niet nam, komen open in Inhuur, met de aantekening dat hij die niet kon (J2). Niets aangevinkt is geen accepteren: de knop wijst dan naar Afwijzen |
+| Accepteren | de shifts die zijn aangevinkt. Alles aangevinkt is de hele klus. Bij een deel zegt de knop hoeveel: Accepteer 3 van de 5 shifts. Zonder account eerst naam en wachtwoord. Daarna `respond-to-booking` met de gekozen shifts. De shifts die hij niet nam, komen open in Inhuur, met de aantekening dat hij die niet kon (J2). Bij een klus van een crew-leverancier gaan ze open bij de leverancier (J12), niet in Inhuur van het bedrijf. Niets aangevinkt is geen accepteren: de knop wijst dan naar Afwijzen |
 | Andere dagen of tijden voorstellen | PL-4. Vraagt een account, zoals elk voorstel (D00 6). Per shift: zoals gevraagd, andere tijden, of kan ik niet. En zo nodig een dag erbij met tijden. Met een toelichting. Het voorstel komt in Inhuur bij Bekijk voorstel. Het bedrijf gaat akkoord, wijst af of stelt iets anders voor. Akkoord: de klus is geaccepteerd met de shifts uit het voorstel. Afgewezen: de uitnodiging staat weer zoals hij was |
 | Andere afspraken voorstellen | blijft KE-24: over de prijs en de voorwaarden, zoals hierboven. De shifts horen er niet bij |
 | Afwijzen | de hele klus, zoals nu. Al zijn plekken komen open |

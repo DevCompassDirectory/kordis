@@ -201,4 +201,53 @@ describe("answer-shifts", () => {
     expect((await handle(post({ action: "approve", assignmentId: SHIFT }), deps)).status).toBe(400);
     expect((await handle(post({ action: "signOff", assignmentIds: [] }), deps)).status).toBe(400);
   });
+
+  describe("a job of a zzp'er under a crew request (0085)", () => {
+    const REQUEST = "88888888-8888-4888-8888-888888888888";
+    const toSupplier: CrewRequestMailRow = {
+      notification_id: "n-declined", kind: "job_declined", to_email: "qo@crew-c.nl", audience: "supplier", group: "crew",
+      org_name: "A Licht", actor_name: null, person_name: "Zoe Zand", project_id: PROJECT, project_name: "Zomerfestival",
+      crew_request_id: REQUEST, first_day: "2027-03-03", last_day: "2027-03-03", shifts: [],
+    };
+
+    it("no to every shift while the job is only sent: declined, and the supplier gets mail.crew.jobDeclined", async () => {
+      const { deps, mails, marked } = setup();
+      deps.mailRows = async () => [];
+      deps.crewRows = async (ids) => (ids.includes("n-declined") ? [toSupplier] : []);
+      const crew = makeAnswer(async () => ({ code: "ok", declined: true, notificationIds: ["n-declined"] }));
+      const res = await crew(post({ action: "answer", bookingId: BOOKING, accept: [], decline: [SHIFT] }), deps);
+      expect(await res.json()).toEqual({ ok: true, data: { declined: true, mailed: 1 } });
+      expect(mails.map((m) => [m.kind, m.group])).toEqual([["crew.jobDeclined", "crew"]]);
+      expect(mails[0]!.text).toContain(`/aanvragen/${REQUEST}`);
+      expect(marked).toEqual(["n-declined"]);
+    });
+
+    it("a yes on new times and shifts added: the worker rows of planning_mail_rows and the supplier rows both go", async () => {
+      const { deps, mails } = setup();
+      const worker: PlanningMailRow = { ...row, notification_id: "n-added", kind: "shift_added", audience: "worker", booking_id: BOOKING, shifts: [] };
+      deps.mailRows = async (ids) => (ids.includes("n-added") ? [worker] : []);
+      deps.crewRows = async (ids) =>
+        ids.includes("n-times")
+          ? [{ ...toSupplier, notification_id: "n-times", kind: "shift_times_declined", shifts: [{ name: "Opbouw", day: "2027-03-03", start: "10:00", end: "18:00", nextDay: false }] }]
+          : [];
+      const crew = makeAnswer(async () => ({ code: "ok", notificationIds: ["n-added", "n-times"] }));
+      const res = await crew(post({ action: "answer", bookingId: BOOKING, accept: [SHIFT], decline: [] }), deps);
+      expect(await res.json()).toEqual({ ok: true, data: { mailed: 2 } });
+      expect(mails.map((m) => m.kind)).toEqual(["shift.added", "crew.timesDeclined"]);
+    });
+
+    it("the codes of answer_crew_job_shifts in the words of the browser", async () => {
+      const { deps } = setup();
+      for (const [db, error] of [
+        ["not_allowed", { code: "not_found" }],
+        ["wrong_state", { code: "conflict", reason: "wrong_state" }],
+        ["invalid", { code: "invalid_input" }],
+        ["started", { code: "conflict", reason: "started" }],
+        ["last_shift", { code: "conflict", reason: "last_shift" }],
+      ] as const) {
+        const crew = makeAnswer(async () => ({ code: db }));
+        expect((await (await crew(post({ action: "answer", bookingId: BOOKING, accept: [], decline: [SHIFT] }), deps)).json()).error).toEqual(error);
+      }
+    });
+  });
 });

@@ -22,7 +22,8 @@ import { RemoveCrewDialog } from "~/modules/crew/components/RemoveCrewDialog";
 import { SupplyNotice } from "~/modules/crew/components/SupplyNotice";
 import { useCertificateNames } from "~/modules/crew/components/useCertificateNames";
 import { daysUntil } from "~/core/status/certificateStatus";
-import { type CrewDeployment, type CrewMemberDetail, type DayAnswer, fetchCrew, fetchCrewAvailability, fetchCrewMember } from "~/modules/crew/crewMembers";
+import { answerWord, dayCellClass } from "~/modules/crew/components/AvailabilityGrid";
+import { type CrewDeployment, type CrewMemberDetail, crewAvailabilityKey, fetchCrew, fetchCrewAvailability, fetchCrewMember } from "~/modules/crew/crewMembers";
 import { crewSupplyKeys } from "~/modules/crew/crewRequests";
 
 /** The coming weeks of J14 4. */
@@ -205,19 +206,12 @@ function Certificates({ member }: { member: CrewMemberDetail }) {
   );
 }
 
-const answerWord: Record<DayAnswer, TextKey> = {
-  can: "shift.availability.free",
-  busy: "shift.availability.busy",
-  unknown: "shift.availability.unknown",
-  deployed: "crew.availability.deployed",
-};
-
 /** The coming weeks (J14 4), from crew_availability: per day only the word, never why or for whom. */
 function Availability({ orgId, crewMemberId, name }: { orgId: string; crewMemberId: string; name: string }) {
   const text = useText();
   const from = today();
   const to = addDays(from, weeks * 7 - 1);
-  const days = useQuery({ queryKey: crewSupplyKeys.availability(orgId, from), queryFn: () => fetchCrewAvailability(orgId, from, to) });
+  const days = useQuery({ queryKey: crewAvailabilityKey(orgId, from, to), queryFn: () => fetchCrewAvailability(orgId, from, to) });
   const list = days.data?.get(crewMemberId) ?? [];
   return (
     <Card title={text("crew.member.availability.title")}>
@@ -235,7 +229,7 @@ function Availability({ orgId, crewMemberId, name }: { orgId: string; crewMember
                 data-day={d.day}
                 data-answer={d.answer}
                 aria-label={text("crew.availability.cell", { name, date: formatShortDay(d.day), state: text(answerWord[d.answer]) })}
-                className={d.answer === "busy" ? "flex flex-col rounded-md border border-dashed border-border-default px-2 py-1.5 text-[12px] leading-4" : "flex flex-col rounded-md border border-border-subtle bg-surface-sunken px-2 py-1.5 text-[12px] leading-4"}
+                className={`flex flex-col rounded-md px-2 py-1.5 text-[12px] leading-4 ${dayCellClass(d.answer)}`}
               >
                 <span className="font-medium">{formatShortDay(d.day)}</span>
                 <span className="text-text-secondary">{text(answerWord[d.answer])}</span>
@@ -249,6 +243,9 @@ function Availability({ orgId, crewMemberId, name }: { orgId: string; crewMember
           <li>{text("crew.availability.legend.unknown")}</li>
           <li>{text("crew.availability.legend.deployed")}</li>
         </ul>
+        <Link data-availability-all="" to={href("crewAvailability")} className="self-start text-[14px] leading-[22px] font-medium">
+          {text("crew.member.availability.all")}
+        </Link>
       </div>
     </Card>
   );

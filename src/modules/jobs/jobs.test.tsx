@@ -376,6 +376,15 @@ describe("F4 de shifts van de klus (P.10)", () => {
     expect(await screen.findByText(/Je voorstel is gelijk aan wat er gevraagd is/)).toBeTruthy();
     expect(calls.filter((c) => c.name === "answer-shifts")).toHaveLength(0);
   });
+
+  it("een klus van een crew-leverancier: de shifts, zonder andere tijden voorstellen (P.13b)", async () => {
+    functions(() => ({ ok: true, data: {} }));
+    open("/klussen/b1", { rpc: { job_detail: job({ intakeValid: true, step: sent, messages: [], shifts: [shift(1), shift(2)], shiftProposals: [], crewRequestId: "q1" }) } });
+    await waitFor(() => expect(document.querySelectorAll("[data-shift]").length).toBeGreaterThan(0));
+    expect(screen.queryByRole("button", { name: "Andere dagen of tijden voorstellen" })).toBeNull();
+    // The chat of the project (J4) is not built yet (P.14); the messages with his opdrachtgever stay.
+    expect(document.querySelector('[data-job-block="times"]')).toBeNull();
+  });
 });
 
 describe("F3 Klussen", () => {

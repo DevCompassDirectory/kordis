@@ -61,6 +61,19 @@ describe("cancel-booking", () => {
     expect(mails[0]!.text).not.toContain("ziek");
   });
 
+  it("de zzp'er van een crew-aanvraag trekt zich terug: de leverancier krijgt een mail naar de aanvraag, in Crew leveren", async () => {
+    const REQUEST = "77777777-7777-4777-8777-777777777777";
+    const { deps, mails } = setup({
+      result: { side: "worker", org_name: "Crew C", client_name: "Podium Noord", crew_request_id: REQUEST, recipients: ["qo@crew-c.nl"] },
+    });
+    await handle(post({ bookingId: BOOKING, reason: "Ik ben ziek" }), deps);
+    expect(mails.map((m) => [m.kind, m.group, m.to])).toEqual([["crew.jobWithdrew", "crew", "qo@crew-c.nl"]]);
+    expect(mails[0]!.text).toContain(`${ORIGIN}/aanvragen/${REQUEST}`);
+    expect(mails[0]!.text).not.toContain("/projecten/");
+    expect(mails[0]!.text).toContain("Podium Noord");
+    expect(mails[0]!.text).not.toContain("ziek");
+  });
+
   it("zonder reden gaat er niets weg", async () => {
     const { deps, calls } = setup();
     const res = await (await handle(post({ bookingId: BOOKING, reason: "  " }), deps)).json();

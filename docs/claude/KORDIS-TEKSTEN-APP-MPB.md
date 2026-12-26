@@ -426,7 +426,7 @@ De terugblik, voor de zzp'er en bij het bedrijf voor wie de klus verstuurde, of 
 
 ### Crew leveren
 
-Voor eigenaar en planner van de leverancier, alleen met Crew leveren aan (H4). Naar Mijn opdrachtgevers (J10) bij een afspraak, naar de aanvraag (J12) bij de rest. Bij een afspraak gelden ook `notification.supplier.proposed`, `.countered`, `.confirmed` en `.ending` van hierboven. Een crewlid dat zich afmeldde, is `notification.shift.signedOff_*`. Een zzp'er die zijn klus van de leverancier afwees, is `notification.booking.declined`, hier naar de aanvraag.
+Voor eigenaar en planner van de leverancier, alleen met Crew leveren aan (H4). Naar Mijn opdrachtgevers (J10) bij een afspraak, naar de aanvraag (J12) bij de rest. Bij een afspraak gelden ook `notification.supplier.proposed`, `.countered`, `.confirmed` en `.ending` van hierboven. Een crewlid dat zich afmeldde, is `notification.shift.signedOff_*`. Een zzp'er die zijn klus van de leverancier afwees, is `notification.booking.declined`, hier naar de aanvraag. Een zzp'er die een of meer shifts van zijn geaccepteerde klus afwees, is `notification.crewRequest.jobShiftsDeclined`; nee op nieuwe tijden is `notification.shift.timesDeclined`, hier naar de aanvraag.
 
 | Sleutel | Tekst |
 |---|---|
@@ -435,6 +435,7 @@ Voor eigenaar en planner van de leverancier, alleen met Crew leveren aan (H4). N
 | `notification.crewRequest.shiftChanged` | {orgName} heeft de tijden van een shift op {date} bij {projectName} gewijzigd |
 | `notification.crewRequest.cancelled` | {orgName} heeft de aanvraag voor {projectName} ingetrokken |
 | `notification.crewRequest.slotCancelled` | {orgName} heeft een plek op {projectName} ingetrokken |
+| `notification.crewRequest.jobShiftsDeclined` | {name} doet niet alle shifts op {projectName}. Die plekken zijn open |
 
 ---
 
@@ -694,6 +695,8 @@ De periode gebruikt `common.filter.from` en `common.filter.to`.
 | `crewRequests.waiting.changed` | {orgName} heeft een shift gewijzigd op {project}. Zeg of je mensen op de nieuwe tijden kunnen. |
 | `crewRequests.waiting.signedOff` | {name} heeft zich afgemeld voor {shift} bij {project} |
 | `crewRequests.waiting.declined` | {name} heeft zijn klus op {project} afgewezen. De plek is weer open. |
+| `crewRequests.waiting.timesDeclined` | {name} kan niet op de nieuwe tijden van {shift} bij {project}. De plek is weer open. |
+| `crewRequests.waiting.withdrew` | {name} heeft zich teruggetrokken uit zijn klus op {project}. De plek is weer open. |
 | `crewRequests.waiting.cancelled` | {orgName} heeft een plek op {project} ingetrokken waar {name} op staat |
 | `crewRequests.waiting.open` | Openen |
 
@@ -766,11 +769,12 @@ De periode is `common.period`, hoe ver hij is `crewRequests.state.busy`.
 | `crewRequests.detail.waiting.declinedPart_one` | {name} kon {count} shift niet |
 | `crewRequests.detail.waiting.declinedPart_other` | {name} kon {count} shifts niet |
 | `crewRequests.detail.waiting.timesDeclined` | {name} kan niet op de nieuwe tijden van {shift}. De plek is weer open. |
+| `crewRequests.detail.waiting.withdrew` | {name} heeft zich teruggetrokken uit zijn klus. De plekken zijn weer open. |
 | `crewRequests.detail.waiting.declined.action` | Iemand anders kiezen |
 | `crewRequests.detail.waiting.cancelled` | {orgName} heeft een plek ingetrokken waar {name} op staat |
 | `crewRequests.detail.waiting.cancelled.action` | Bekijk plek |
 
-De kop is `crewRequests.waiting.title`. `crewRequests.detail.waiting.timesDeclined` krijgt de knop `crewRequests.detail.waiting.declined.action`.
+De kop is `crewRequests.waiting.title`. `crewRequests.detail.waiting.timesDeclined` en `crewRequests.detail.waiting.withdrew` krijgen de knop `crewRequests.detail.waiting.declined.action`. `crewRequests.detail.waiting.withdrew` is Ik kan toch niet op een geaccepteerde klus. Annuleer je de klus zelf, of zet je iemand anders op de plek, dan staat er niets: dan wees de zzp'er niets af.
 
 ### De afspraak
 
@@ -862,11 +866,13 @@ De standen van een plek zijn die van Inhuur: `status.slot.open`, `status.slot.aw
 | `crewRequests.who.worker.note` | Een zzp'er krijgt van jou een klus met dossier en zegt per shift ja of nee. {orgName} ziet zijn naam voor de shifts die hij accepteert. |
 | `crewRequests.who.employee.done_one` | {name} staat op {count} shift. {orgName} ziet zijn naam. |
 | `crewRequests.who.employee.done_other` | {name} staat op {count} shifts. {orgName} ziet zijn naam. |
+| `crewRequests.who.worker.added_one` | {name} krijgt {count} shift erbij op zijn klus en zegt er ja of nee op. |
+| `crewRequests.who.worker.added_other` | {name} krijgt {count} shifts erbij op zijn klus en zegt per shift ja of nee. |
 | `crewRequests.who.noCrew` | Je crew is nog leeg. Voeg eerst de mensen toe die je levert. |
 | `crewRequests.who.filtered_one` | Niemand past bij de filters. Zonder filters is er {count} crewlid. |
 | `crewRequests.who.filtered_other` | Niemand past bij de filters. Zonder filters zijn er {count} crewleden. |
 
-De rol staat al gekozen als hij dezelfde naam heeft; de keuze krijgt `crewRequests.detail.role.yours.note`. De soort is `crew.kind.*`, kan hij `shift.availability.free`, `shift.availability.busy` of `shift.availability.unknown`. Een botsing buiten het eigen bedrijf is `status.slot.clash.busy`. Bij `crewRequests.who.noCrew` staat `crewRequests.toCrew`, bij een filter zonder uitkomst `common.state.filtered.reset`. Een zzp'er die crew levert, ziet bij Uitnodigen `app.hire.freeLeft`, of `common.error.cannotHire.freeUsed`. De knoppen zijn die van Inhuur (`team.who.staff.choose`, `team.who.network.choose`): het crewlid in dienst krijgt de melding dat hij is ingepland, de zzp'er een uitnodiging.
+De rol staat al gekozen als hij dezelfde naam heeft; de keuze krijgt `crewRequests.detail.role.yours.note`. De soort is `crew.kind.*`, kan hij `shift.availability.free`, `shift.availability.busy` of `shift.availability.unknown`. Een botsing buiten het eigen bedrijf is `status.slot.clash.busy`. Bij `crewRequests.who.noCrew` staat `crewRequests.toCrew`, bij een filter zonder uitkomst `common.state.filtered.reset`. Een zzp'er die crew levert, ziet bij Uitnodigen `app.hire.freeLeft`, of `common.error.cannotHire.freeUsed`. De knoppen zijn die van Inhuur (`team.who.staff.choose`, `team.who.network.choose`): het crewlid in dienst krijgt de melding dat hij is ingepland, de zzp'er een uitnodiging. Heeft de zzp'er onder deze aanvraag al een klus die loopt, en vallen de plekken binnen de dagen van die klus, dan opent Uitnodigen geen Persoon inhuren: de shifts komen op zijn klus, met `crewRequests.who.worker.added_*`. Zo krijgt hij geen tweede klus en geen tweede dossier.
 
 ### Een zzp'er inhuren voor de aanvraag
 

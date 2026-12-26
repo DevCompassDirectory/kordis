@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { CrewRequestMailRow } from "../_shared/mail/crewMails.ts";
 import type { Mail } from "../_shared/mail/send.ts";
 import { type Deps, handle, type Responded } from "./handle.ts";
 
@@ -99,5 +100,49 @@ describe("respond-to-booking", () => {
   it("een link die niet klopt", async () => {
     const { deps } = setup();
     expect((await (await handle(post({ action: "accept", token: "kort" }), deps)).json()).error.code).toBe("token_invalid");
+  });
+
+  describe("een klus van een zzp'er onder een crew-aanvraag", () => {
+    const REQUEST = "55555555-5555-4555-8555-555555555555";
+    const row: CrewRequestMailRow = {
+      notification_id: "n-declined", kind: "job_declined", to_email: "qo@crew-c.nl", audience: "supplier", group: "crew",
+      org_name: "Podium Noord", actor_name: null, person_name: "Sven de Vries", project_id: PROJECT, project_name: "Zomerfestival",
+      crew_request_id: REQUEST, first_day: "2027-03-03", last_day: "2027-03-04", shifts: [],
+    };
+    const names: CrewRequestMailRow = {
+      ...row, notification_id: "n-names", kind: "crew_request_names", to_email: "petra@podium.nl", audience: "hiring",
+      group: "planning", org_name: "Crew C", person_name: null,
+    };
+    const crew = (ids: string[]) => ({
+      recipients: ["qo@crew-c.nl"], crew_request_id: REQUEST, client_name: "Podium Noord", notification_ids: ids,
+    });
+
+    it("afwijzen: de leverancier krijgt mail.crew.jobDeclined naar de aanvraag, niet de gewone mail", async () => {
+      const { deps, mails } = setup({ user: false, result: crew(["n-declined"]) });
+      const marked: string[] = [];
+      deps.requestRows = async (ids) => [row, names].filter((r) => ids.includes(r.notification_id));
+      deps.markMailed = async (id) => void marked.push(id);
+      const body = await (await handle(post({ action: "decline", token: TOKEN }), deps)).json();
+      expect(body.data).toEqual({ bookingId: BOOKING, crewRequestId: REQUEST });
+      expect(mails.map((m) => [m.kind, m.to, m.group])).toEqual([["crew.jobDeclined", "qo@crew-c.nl", "crew"]]);
+      expect(mails[0]!.text).toContain(`${ORIGIN}/aanvragen/${REQUEST}`);
+      expect(marked).toEqual(["n-declined"]);
+    });
+
+    it("accepteren: de leverancier krijgt mail.crew.jobAccepted naar de aanvraag, het bedrijf de namen", async () => {
+      const { deps, mails } = setup({ result: crew(["n-accepted", "n-names"]) });
+      deps.requestRows = async (ids) => [row, names].filter((r) => ids.includes(r.notification_id));
+      await handle(post({ action: "accept", token: TOKEN }), deps);
+      expect(mails.map((m) => [m.kind, m.to, m.group])).toEqual([
+        ["crew.jobAccepted", "qo@crew-c.nl", "crew"],
+        ["crew.names", "petra@podium.nl", "planning"],
+      ]);
+      expect(mails[0]!.subject).toBe("Sven de Vries heeft de klus op Zomerfestival geaccepteerd");
+      expect(mails[0]!.text).toContain(`${ORIGIN}/aanvragen/${REQUEST}`);
+      expect(mails[0]!.text).toContain("In de aanvraag van Podium Noord staat Sven de Vries nu op de plek.");
+      expect(mails[0]!.text).toContain(`Aanvraag bekijken: ${ORIGIN}/aanvragen/${REQUEST}`);
+      expect(mails[0]!.text).not.toContain("/projecten/");
+      expect(mails[0]!.text).not.toContain("Naar het project");
+    });
   });
 });

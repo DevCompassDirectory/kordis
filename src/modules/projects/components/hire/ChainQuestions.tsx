@@ -1,6 +1,8 @@
 // The two questions of a chain on E6 (DOSSIER 7, E6 8, FLOWS KE-5 4, ARCHITECTUUR 3.77): who signs the
 // agreement, and under whose leiding en toezicht the person works. When an answer points at the company above,
 // the notice of DOSSIER 7.4 with its source and the three other ways. Kordis blocks nothing and says not which.
+// Under a crew request (J12 8, ARCHITECTUUR 3.109) the supplier contracts himself: only leiding en toezicht is asked,
+// with a line on how to only bring someone in instead.
 import { useText } from "~/core/i18n/useText";
 import { SourceNote } from "~/core/patterns";
 import type { SourceRef } from "~/core/patterns/types";
@@ -23,6 +25,7 @@ export function ChainQuestions({
   orgName,
   lendingStatus,
   error,
+  supervisionOnly = false,
 }: {
   answers: ChainAnswers;
   onChange: (next: ChainAnswers) => void;
@@ -31,6 +34,8 @@ export function ChainQuestions({
   orgName: string;
   lendingStatus: LendingStatus;
   error?: string;
+  /** Under a crew request: the first question is not asked, he contracts himself (answers.contract is self). */
+  supervisionOnly?: boolean;
 }) {
   const text = useText();
   const values = { name, orgName };
@@ -39,18 +44,24 @@ export function ChainQuestions({
     <section data-chain-questions className="flex flex-col gap-4">
       <Card>
         <div className="flex flex-col gap-5">
-          <Field label={text("hire.chain.q1", values)} error={answers.contract === null ? error : undefined}>
-            <ChoiceGroup<"self" | "direct">
-              name="chain-contract"
-              value={answers.contract}
-              onChange={(contract) => onChange({ ...answers, contract })}
-              options={[
-                { value: "self", label: text("hire.chain.q1.self", values) },
-                { value: "direct", label: text("hire.chain.q1.direct", values) },
-              ]}
-            />
-          </Field>
-          {answers.contract === "direct" && (
+          {supervisionOnly ? (
+            <p data-chain-contract="self" className="m-0 text-[14px] leading-[22px] text-text-secondary">
+              {text("hire.crewRequest.contract", values)}
+            </p>
+          ) : (
+            <Field label={text("hire.chain.q1", values)} error={answers.contract === null ? error : undefined}>
+              <ChoiceGroup<"self" | "direct">
+                name="chain-contract"
+                value={answers.contract}
+                onChange={(contract) => onChange({ ...answers, contract })}
+                options={[
+                  { value: "self", label: text("hire.chain.q1.self", values) },
+                  { value: "direct", label: text("hire.chain.q1.direct", values) },
+                ]}
+              />
+            </Field>
+          )}
+          {!supervisionOnly && answers.contract === "direct" && (
             <InlineNotice title={text("hire.chain.direct.title", values)} body={text("hire.chain.direct.body", values)} />
           )}
           {answers.contract === "self" && (

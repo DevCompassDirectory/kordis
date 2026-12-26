@@ -8,6 +8,7 @@ import type { FunctionError, FunctionResult } from "~/core/data/callFunction";
 import { callWithSession } from "~/core/auth/session";
 import { getSupabase } from "~/core/data/supabase";
 import type { TextKey } from "~/core/i18n/resources";
+import { href } from "~/core/routing/paths";
 import type { RoleCertificate } from "~/core/roles/workRoles";
 import type { SurchargeColumns } from "./crewAgreements";
 
@@ -107,11 +108,16 @@ export interface RequestSlot {
   name: string | null;
   bookingId: string | null;
   bookingState: string | null;
+  /** The days of the job of the zzp'er on it, so that Uitnodigen can add shifts to that job (0085). */
+  bookingStartsOn: string | null;
+  bookingEndsOn: string | null;
   workerState: "pending" | "awaiting_times" | "accepted" | null;
   /** The message with Niet te leveren. */
   message: string | null;
+  /** The job of the zzp'er when the slot opened again because of him, and why (0085); null otherwise. */
   lastBookingId: string | null;
   lastName: string | null;
+  lastReason: "declined" | "times" | "withdrew" | null;
   rateCents: number | null;
   rateUnit: "hour" | "day" | null;
   hoursPerDay: number | null;
@@ -191,10 +197,13 @@ export function detailFrom(raw: unknown): RequestDetail | null {
         name: strOrNull(x.name),
         bookingId: strOrNull(x.bookingId),
         bookingState: strOrNull(x.bookingState),
+        bookingStartsOn: strOrNull(x.bookingStartsOn),
+        bookingEndsOn: strOrNull(x.bookingEndsOn),
         workerState: x.workerState === "pending" || x.workerState === "awaiting_times" || x.workerState === "accepted" ? x.workerState : null,
         message: strOrNull(x.message),
         lastBookingId: strOrNull(x.lastBookingId),
         lastName: strOrNull(x.lastName),
+        lastReason: x.lastReason === "declined" || x.lastReason === "times" || x.lastReason === "withdrew" ? x.lastReason : null,
         rateCents: typeof x.rateCents === "number" ? x.rateCents : null,
         rateUnit: x.rateUnit === "hour" || x.rateUnit === "day" ? x.rateUnit : null,
         hoursPerDay: typeof x.hoursPerDay === "number" ? x.hoursPerDay : x.hoursPerDay == null ? null : Number(x.hoursPerDay),
@@ -274,9 +283,90 @@ export function progress(d: RequestDetail): { filled: number; total: number } {
 export const fillable = (d: RequestDetail, shift: RequestShift, slot: RequestSlot) =>
   d.open && d.word !== "declined" && d.word !== "cancelled" && !shift.started && !shift.removed && slot.state === "open";
 
-/** Someone in service stands on it and the shift has not started: he can be replaced. */
+/** A zzp'er stands on it with a job that runs: sent or accepted (P.13b). */
+export const workerHolds = (slot: Pick<RequestSlot, "state" | "bookingId" | "bookingState">) =>
+  slot.state === "worker" && slot.bookingId !== null && (slot.bookingState === "sent" || slot.bookingState === "accepted");
+
+/**
+ * Someone stands on it and the shift has not started: he can be replaced, or the slot put on Niet te leveren. Someone in
+ * service comes off with a notification; a zzp'er's job loses the shift, and on his last shift the job is cancelled.
+ */
 export const replaceable = (d: RequestDetail, shift: RequestShift, slot: RequestSlot) =>
-  d.open && d.word !== "declined" && d.word !== "cancelled" && !shift.started && !shift.removed && slot.state === "member";
+  d.open && d.word !== "declined" && d.word !== "cancelled" && !shift.started && !shift.removed && (slot.state === "member" || workerHolds(slot));
+
+/** Every slot of the request, withdrawn ones too: a withdrawn slot stays on the job of a zzp'er until the supplier acts. */
+const allSlots = (d: RequestDetail) => d.shifts.flatMap((s) => s.slots.map((x) => ({ shift: s, slot: x })));
+
+/**
+ * Whether these slots are the last of his job: then taking them off is cancelling the job (J12 4, unassign_crew_slot
+ * gives last_shift). The database decides; this only picks the words before asking.
+ */
+export const lastOfJob = (d: RequestDetail, bookingId: string, slotIds: string[]) =>
+  allSlots(d).every(({ slot }) => slot.bookingId !== bookingId || slotIds.includes(slot.id));
+
+/** Bekijk plek (J12 2): the company withdrew a slot with a zzp'er on it whose job still runs. */
+export const withdrawnWithWorker = (d: RequestDetail) =>
+  allSlots(d).filter(({ shift, slot }) => !shift.removed && slot.state === "withdrawn" && slot.bookingId !== null && (slot.bookingState === "sent" || slot.bookingState === "accepted"));
+
+export interface ReopenedByWorker {
+  bookingId: string;
+  name: string;
+  slotIds: string[];
+  /** declined: his job or shifts of it; times: the new times of one shift (shiftName); withdrew: Ik kan toch niet. */
+  reason: "declined" | "times" | "withdrew";
+  /** Declined: another slot of the request still points at that job. */
+  part: boolean;
+  shiftName?: string;
+}
+
+/**
+ * Iemand anders kiezen (J12 2): the slots that opened again because of a zzp'er, per job and why. The database keeps
+ * that only while the slot is open, and not when the supplier cancelled the job himself. A no on new times is per
+ * shift; declining or withdrawing is per job.
+ */
+export function declinedByWorker(d: RequestDetail): ReopenedByWorker[] {
+  const groups = new Map<string, ReopenedByWorker>();
+  for (const { shift, slot } of allSlots(d)) {
+    if (!slot.lastBookingId || !fillable(d, shift, slot)) continue;
+    const reason = slot.lastReason ?? "declined";
+    const key = reason === "times" ? `${slot.lastBookingId}-${slot.id}` : `${slot.lastBookingId}-${reason}`;
+    const group = groups.get(key) ?? {
+      bookingId: slot.lastBookingId,
+      name: slot.lastName ?? "",
+      slotIds: [],
+      reason,
+      part: false,
+      ...(reason === "times" ? { shiftName: shift.name } : {}),
+    };
+    group.slotIds.push(slot.id);
+    groups.set(key, group);
+  }
+  for (const group of groups.values())
+    group.part = group.reason === "declined" && allSlots(d).some(({ slot }) => slot.bookingId === group.bookingId && (slot.state === "worker" || slot.state === "withdrawn"));
+  return [...groups.values()];
+}
+
+/**
+ * Uitnodigen for a zzp'er who already has a job under this request that runs: the slots go on that job (assign-crew-member
+ * with the job), not on a second job with a second dossier. Only when the chosen days are within his job.
+ */
+export function runningJobOf(d: RequestDetail, crewMemberId: string, slotIds: string[]): string | null {
+  const days = allSlots(d).filter(({ slot }) => slotIds.includes(slot.id)).map(({ shift }) => shift.day);
+  const holding = allSlots(d).find(({ slot }) => slot.crewMemberId === crewMemberId && slot.state === "worker" && workerHolds(slot));
+  const job = holding?.slot;
+  if (!job?.bookingId || !job.bookingStartsOn || !job.bookingEndsOn) return null;
+  return days.every((day) => day >= job.bookingStartsOn! && day <= job.bookingEndsOn!) ? job.bookingId : null;
+}
+
+/** The days of the request, for Bekijk beschikbaarheid (J15 on ?van=&tot=). */
+export function requestDays(d: RequestDetail): { from: string; to: string } | null {
+  const days = d.shifts.filter((s) => !s.removed).map((s) => s.day).sort();
+  return days.length > 0 ? { from: days[0]!, to: days.at(-1)! } : null;
+}
+
+/** With last_shift the function names the jobs of a zzp'er to cancel first; otherwise none. */
+export const lastShiftJobs = (error: FunctionError): string[] | null =>
+  (error.reason ?? error.code) === "last_shift" && (error.bookingIds ?? []).length > 0 ? (error.bookingIds ?? []) : null;
 
 // ------------------------------------------------------------------ the Wie panel
 
@@ -350,12 +440,13 @@ export function filterCandidates(list: Candidate[], f: WhoFilters): Candidate[] 
 // ------------------------------------------------------------------ the writes (edge functions)
 
 /** Inplannen: someone in service on the chosen slots, directly; also Vervangen and Vervanger kiezen. */
-export function assignCrewMember(slotIds: string[], crewMemberId: string): Promise<FunctionResult<{ assigned?: number }>> {
-  return callWithSession("assign-crew-member", { slotIds, crewMemberId });
+export function assignCrewMember(slotIds: string[], crewMemberId: string, bookingId?: string): Promise<FunctionResult<{ assigned?: number }>> {
+  return callWithSession("assign-crew-member", bookingId ? { slotIds, crewMemberId, bookingId } : { slotIds, crewMemberId });
 }
 
 /** Someone comes off his slots; they open again at the supplier. */
 export function unassignCrewSlots(slotIds: string[]): Promise<FunctionResult<unknown>> {
+  // For a zzp'er his job loses the shifts, with shift_removed to him; on his last shift: last_shift with bookingIds.
   return callWithSession("unassign-crew-slot", { slotIds });
 }
 
@@ -418,3 +509,18 @@ export const crewSupplyKeys = {
   member: (crewMemberId: string | null) => ["crewMember", crewMemberId] as const,
   availability: (orgId: string | null, from: string) => ["crewAvailability", orgId, from] as const,
 };
+
+/** Persoon inhuren on a phone (/aanvragen/:id/inhuren): the chosen slots and the crewlid go in the address. */
+export const crewHireHref = (requestId: string, slotIds: string[], crewMemberId: string) =>
+  `${href("crewRequestHire", { id: requestId })}?${new URLSearchParams({ plekken: slotIds.join(","), crewlid: crewMemberId }).toString()}`;
+
+/** Bekijk beschikbaarheid: J15 on the days of the request (?van=&tot=), with the way back to it (?aanvraag=). */
+export const availabilityHref = (d: RequestDetail) => {
+  const days = requestDays(d);
+  const params = new URLSearchParams(days ? { van: days.from, tot: days.to, aanvraag: d.id } : { aanvraag: d.id });
+  return `${href("crewAvailability")}?${params.toString()}`;
+};
+
+/** The zzp'er of a job on the request, for the words of cancelling it. */
+export const nameOfJob = (d: RequestDetail, bookingIds: string[]) =>
+  d.shifts.flatMap((s) => s.slots).find((x) => x.bookingId !== null && bookingIds.includes(x.bookingId))?.name ?? "";

@@ -8,6 +8,7 @@
 import type { z } from "zod";
 import { corsHeaders, type FunctionError, fail, ok, readObject, siteOrigin } from "./http.ts";
 import { type CrewMailRow, type CrewRequestMailRow, bundleSignedOff, crewMail, crewRequestMail } from "./mail/crewMails.ts";
+import { type PlanningMailRow, planningMail } from "./mail/planningMails.ts";
 import type { Mail, SendMail } from "./mail/send.ts";
 import { type RateLimitHit, limit } from "./rateLimit.ts";
 import type { GetUser } from "./session.ts";
@@ -35,6 +36,8 @@ export interface CrewDeps {
   mailRows?: (ids: string[]) => Promise<CrewMailRow[]>;
   /** The mails of a request (crew_request_mail_rows). */
   requestRows?: (ids: string[]) => Promise<CrewRequestMailRow[]>;
+  /** The mails to a zzp'er about his job under a request (planning_mail_rows, 0085): shift_added, shift_removed. */
+  planningRows?: (ids: string[]) => Promise<PlanningMailRow[]>;
   markMailed?: (notificationId: string) => Promise<void>;
   origins: string[];
   now: () => Date;
@@ -61,7 +64,10 @@ const conflicts = new Set([
 ]);
 
 /** The codes of the database, in the words of the browser (functionError). */
-export function crewError(code: string): FunctionError {
+export function crewError(code: string, bookingIds?: unknown): FunctionError {
+  if (code === "last_shift" && Array.isArray(bookingIds)) {
+    return { code: "conflict", reason: code, bookingIds: bookingIds.filter((id): id is string => typeof id === "string") };
+  }
   if (conflicts.has(code)) return { code: "conflict", reason: code };
   switch (code) {
     case "not_allowed":
@@ -109,13 +115,21 @@ export async function mailCrewRequests(
   return sendAll(rows, (row) => crewRequestMail(origin, row), deps);
 }
 
-/** Mails the notifications; returns how many went. */
-export async function mailCrew(ids: string[], deps: Pick<CrewDeps, "send" | "mailRows" | "requestRows" | "markMailed">, origin: string): Promise<number> {
+/** Mails the notifications; returns how many went. Each source has its own kinds: nothing goes twice. */
+export async function mailCrew(
+  ids: string[],
+  deps: Pick<CrewDeps, "send" | "mailRows" | "requestRows" | "planningRows" | "markMailed">,
+  origin: string,
+): Promise<number> {
   if (ids.length === 0) return 0;
   let sent = 0;
   if (deps.mailRows) {
     const rows = await deps.mailRows(ids).catch(() => [] as CrewMailRow[]);
     sent += await sendAll(rows, (row) => crewMail(origin, row), deps);
+  }
+  if (deps.planningRows) {
+    const rows = await deps.planningRows(ids).catch(() => [] as PlanningMailRow[]);
+    sent += await sendAll(rows, (row) => planningMail(origin, row), deps);
   }
   return sent + (await mailCrewRequests(ids, deps, origin));
 }
@@ -164,7 +178,7 @@ export function crewHandler<S extends z.ZodType>(options: {
     } catch {
       return fail({ code: "unavailable" }, headers);
     }
-    if (!result || result.code !== "ok") return fail(crewError(result?.code ?? "unavailable"), headers);
+    if (!result || result.code !== "ok") return fail(crewError(result?.code ?? "unavailable", result?.bookingIds), headers);
 
     const mailed = await mailCrew(result.notificationIds ?? [], deps, siteOrigin(origin, deps.origins)).catch(() => 0);
     return ok({ ...(options.answer(result) as object), mailed }, headers);

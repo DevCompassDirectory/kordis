@@ -75,5 +75,6 @@
   "crewRequest.shiftChanged": "{orgName} heeft de tijden van een shift op {date} bij {projectName} gewijzigd",
   "crewRequest.cancelled": "{orgName} heeft de aanvraag voor {projectName} ingetrokken",
   "crewRequest.slotCancelled": "{orgName} heeft een plek op {projectName} ingetrokken",
-  "shift.noAnswer": "{name} heeft niet geantwoord op de nieuwe tijden voor {projectName}"
+  "shift.noAnswer": "{name} heeft niet geantwoord op de nieuwe tijden voor {projectName}",
+  "crewRequest.jobShiftsDeclined": "{name} doet niet alle shifts op {projectName}. Die plekken zijn open"
 }

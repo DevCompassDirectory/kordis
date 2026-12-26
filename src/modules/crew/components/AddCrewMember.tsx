@@ -1,7 +1,8 @@
 // Crewlid toevoegen (J13 4): a panel with the ways in, each with roles. Uit Eigen personeel: a medewerker, who stays
 // medewerker. Uit je netwerk: a zzp'er with an active relation, who stays independent. Iemand nieuw, in dienst: a name
-// and an address, an invitation with the role crew (invite-member), accepted through D1, with the roles that hold after accepting. Adding
-// sends him nothing (J13 8). Iemand nieuw as zzp'er (invite-connection with the roles) comes with P.13b.
+// and an address, an invitation with the role crew (invite-member), accepted through D1, with the roles that hold after accepting.
+// Iemand nieuw, zzp'er: the kennismaking (invite-connection with crewRoles, D5); he stands under Uitnodigingen die
+// openstaan until he accepts, then in the crew with those roles (P.13b, ARCHITECTUUR 3.109). Adding sends him nothing (J13 8).
 import { useQuery } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import "~/core/i18n/crewSupply";
@@ -9,12 +10,13 @@ import { useText } from "~/core/i18n/useText";
 import { RolePicker } from "~/core/patterns";
 import { Button, ChoiceGroup, Field, Modal, Select, Skeleton, TextInput, useToast } from "~/core/ui";
 import { requestFailure } from "~/modules/crew/crewRequests";
-import { addCrewMember, fetchNetworkChoices, fetchStaffChoices, inviteCrewMember, setCrewMemberRoles, splitRoles } from "~/modules/crew/crewMembers";
+import { addCrewMember, fetchNetworkChoices, fetchStaffChoices, inviteCrewMember, inviteCrewWorker, setCrewMemberRoles, splitRoles } from "~/modules/crew/crewMembers";
 import { useOwnRoles } from "./CrewRolesDialog";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 type Way = "staff" | "network" | "new";
+type NewKind = "employee" | "worker";
 
 export interface AddCrewMemberProps {
   open: boolean;
@@ -33,6 +35,7 @@ export function AddCrewMember({ open, orgId, ownEmail, onClose, onAdded }: AddCr
   const [connectionId, setConnectionId] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [newName, setNewName] = useState("");
+  const [newKind, setNewKind] = useState<NewKind>("employee");
   const [roleIds, setRoleIds] = useState<string[]>([]);
   const [error, setError] = useState<{ choice?: string; name?: string; email?: string; form?: string }>({});
   const [busy, setBusy] = useState(false);
@@ -46,6 +49,7 @@ export function AddCrewMember({ open, orgId, ownEmail, onClose, onAdded }: AddCr
     setConnectionId(null);
     setEmail("");
     setNewName("");
+    setNewKind("employee");
     setRoleIds([]);
     setError({});
     roles.reset();
@@ -68,7 +72,22 @@ export function AddCrewMember({ open, orgId, ownEmail, onClose, onAdded }: AddCr
       if (ownEmail && address === ownEmail.toLowerCase()) return setError({ email: text("crew.add.self") });
       setBusy(true);
       // A new name has no id yet: the invitation carries the roles of Onze rollen only.
-      const result = await inviteCrewMember(orgId, address, splitRoles(roleIds).roleIds, newName.trim());
+      const chosen = splitRoles(roleIds).roleIds;
+      if (newKind === "worker") {
+        const result = await inviteCrewWorker(orgId, address, newName.trim(), chosen);
+        setBusy(false);
+        if (!result.ok) {
+          const { code, reason } = result.error;
+          if (code === "conflict" && reason === "connected") return setError({ email: text("crew.add.email.network") });
+          if (code === "invalid_input" && reason === "self") return setError({ email: text("crew.add.self") });
+          return setError({ form: text(requestFailure(result.error)) });
+        }
+        toast.confirm(text("crew.add.invited", { email: address }));
+        close();
+        onAdded();
+        return;
+      }
+      const result = await inviteCrewMember(orgId, address, chosen, newName.trim());
       setBusy(false);
       if (!result.ok) {
         if (result.error.code === "conflict") return setError({ email: text("crew.add.email.member") });
@@ -151,10 +170,22 @@ export function AddCrewMember({ open, orgId, ownEmail, onClose, onAdded }: AddCr
             <Field label={text("crew.add.email")} error={error.email}>
               <TextInput name="add-email" type="email" autoComplete="off" value={email} onChange={setEmail} />
             </Field>
-            <div className="flex flex-col gap-1">
-              <p className="m-0 text-[14px] font-medium">{text("crew.add.kind.employee")}</p>
-              <p className="m-0 text-[13px] leading-5 text-text-secondary">{text("crew.add.kind.employee.note")}</p>
-            </div>
+            <fieldset className="m-0 flex min-w-0 flex-col gap-1.5 border-0 p-0">
+              <legend className="mb-1.5 p-0 text-[13px] leading-5 font-medium">{text("crew.add.kind")}</legend>
+              <ChoiceGroup<NewKind>
+                name="add-kind"
+                value={newKind}
+                onChange={(next) => {
+                  setNewKind(next);
+                  setError({});
+                }}
+                options={[
+                  { value: "employee", label: text("crew.add.kind.employee"), description: text("crew.add.kind.employee.note") },
+                  { value: "worker", label: text("crew.add.kind.worker"), description: text("crew.add.kind.worker.note") },
+                ]}
+              />
+              <p className="m-0 text-[13px] leading-5 text-text-secondary">{text("crew.add.kind.hint")}</p>
+            </fieldset>
           </>
         )}
         <fieldset className="m-0 flex min-w-0 flex-col gap-1.5 border-0 p-0">

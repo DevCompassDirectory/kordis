@@ -7,6 +7,9 @@
 // - respond: Akkoord or Afwijzen on a proposal of the other side (respond_to_shift_proposal);
 // - signOff: afmelden for one or more shifts, without a reason (sign_off);
 // - keep: Plek houden on a shift that began without an answer (keep_assignment).
+// A job of a zzp'er under a crew request (0085) goes the same way: the database hands answer and change to
+// answer_crew_job_shifts. Saying no to every shift of a job that is only sent declines the job: declined true, and
+// the supplier gets mail.crew.jobDeclined (crew_request_mail_rows).
 import { z } from "zod";
 import { type PlanningResult, planningHandler } from "../_shared/planning.ts";
 
@@ -56,5 +59,8 @@ export const makeHandle = (rpc: Rpc) =>
     perHour: MAX_ANSWERS_PER_HOUR,
     schema,
     call: (actor, input) => rpc(...callFor(actor, input)),
-    answer: (result) => (typeof result.proposalId === "string" ? { proposalId: result.proposalId } : {}),
+    answer: (result) => ({
+      ...(typeof result.proposalId === "string" ? { proposalId: result.proposalId } : {}),
+      ...(result.declined === true ? { declined: true } : {}),
+    }),
   });

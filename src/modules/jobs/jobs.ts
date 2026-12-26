@@ -83,6 +83,11 @@ export interface Job {
   shifts: JobShift[];
   /** The open proposals on days and times, of either side. */
   shiftProposals: ShiftProposal[];
+  /**
+   * A job of a crew supplier under a request (J12, P.13b): his opdrachtgever is the supplier, so no other days or times
+   * to propose and no chat of the project (F4 9, J4 7, ARCHITECTUUR 3.109). From job_view (crewRequestId).
+   */
+  crewJob: boolean;
 }
 
 export interface JobShift {
@@ -200,6 +205,7 @@ export function jobFrom(raw: unknown): Job | null {
     messages: Array.isArray(j.messages) ? (j.messages as Message[]) : [],
     shifts: Array.isArray(j.shifts) ? (j.shifts as JobShift[]) : [],
     shiftProposals: Array.isArray(j.shiftProposals) ? (j.shiftProposals as ShiftProposal[]) : [],
+    crewJob: typeof j.crewRequestId === "string" || j.crewJob === true,
   };
 }
 

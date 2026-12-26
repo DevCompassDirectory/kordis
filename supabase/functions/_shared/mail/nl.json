@@ -609,6 +609,26 @@
       "subject": "{inviter} nodigt je uit als crewlid van {orgName}",
       "body": "{inviter} wil dat je als crewlid meewerkt in Kordis. {orgName} zet je dan op shifts bij projecten van andere bedrijven, en je ziet je shifts in je agenda.",
       "button": "Uitnodiging bekijken"
+    },
+    "crew.jobDeclined": {
+      "subject": "{name} heeft de klus op {projectName} afgewezen",
+      "body": "{name} doet deze klus niet. De plek in de aanvraag van {orgName} is weer open voor iemand anders.",
+      "button": "Iemand anders kiezen"
+    },
+    "crew.jobAccepted": {
+      "subject": "{name} heeft de klus op {projectName} geaccepteerd",
+      "body": "{name} heeft de klus en de afspraken bevestigd. In de aanvraag van {orgName} staat {name} nu op de plek.",
+      "button": "Aanvraag bekijken"
+    },
+    "crew.timesDeclined": {
+      "subject": "{name} kan niet op de nieuwe tijden van {shift} bij {projectName}",
+      "body": "Die shift is van de klus van {name} af, en de plek in de aanvraag van {orgName} is weer open. Kies wie hem overneemt.",
+      "button": "Iemand anders kiezen"
+    },
+    "crew.jobWithdrew": {
+      "subject": "{name} heeft zich teruggetrokken uit de klus op {projectName}",
+      "body": "{name} kan toch niet. De plekken in de aanvraag van {orgName} zijn weer open voor iemand anders.",
+      "button": "Iemand anders kiezen"
     }
   },
   "shared": {

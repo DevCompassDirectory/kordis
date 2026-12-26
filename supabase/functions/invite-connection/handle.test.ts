@@ -113,3 +113,46 @@ describe("invite-connection", () => {
     expect(mails).toHaveLength(0);
   });
 });
+
+describe("invite-connection in de crew (J13 4)", () => {
+  const ROLE = "33333333-3333-4333-8333-333333333333";
+  const body = { orgId: ORG, side: "hiring_org", email: "zoe@zand.nl", name: "Zoe", crewRoles: [ROLE, ROLE] };
+
+  it("na de uitnodiging komt de relatie in de crew met de rollen, en dan de mail", async () => {
+    const { deps, mails } = setup();
+    const added: unknown[] = [];
+    deps.addCrewMember = async (actor, orgId, connectionId, roleIds) => {
+      added.push({ actor, orgId, connectionId, roleIds });
+      return { code: "ok", crewMemberId: "cm-1" };
+    };
+    const res = await (await handle(post(body), deps)).json();
+    expect(res.data).toEqual({ connectionId: CONNECTION, email: "zoe@zand.nl", expiresAt: "2027-01-04T10:00:00Z", crewMemberId: "cm-1" });
+    expect(added).toEqual([{ actor: "planner-1", orgId: ORG, connectionId: CONNECTION, roleIds: [ROLE] }]);
+    expect(mails).toHaveLength(1);
+  });
+
+  it("geweigerd door de database: de code in de woorden van de browser, en geen mail", async () => {
+    for (const [db, error] of [
+      ["invalid", { code: "invalid_input", field: "crewRoles" }],
+      ["closed", { code: "locked" }],
+      ["not_allowed", { code: "not_found" }],
+      ["exists", { code: "conflict", reason: "exists" }],
+      ["not_member", { code: "conflict", reason: "not_member" }],
+    ] as const) {
+      const { deps, mails } = setup();
+      deps.addCrewMember = async () => ({ code: db });
+      expect((await (await handle(post(body), deps)).json()).error).toEqual(error);
+      expect(mails).toHaveLength(0);
+    }
+  });
+
+  it("alleen voor wie inhuurt, en niet bij Herinner", async () => {
+    const { deps, calls } = setup();
+    const added: unknown[] = [];
+    deps.addCrewMember = async () => (added.push(1), { code: "ok" });
+    expect((await (await handle(post({ ...body, side: "worker" }), deps)).json()).error).toEqual({ code: "invalid_input", field: "crewRoles" });
+    expect(calls).toHaveLength(0);
+    expect((await handle(post({ connectionId: CONNECTION, crewRoles: [ROLE] }), deps)).status).toBe(200);
+    expect(added).toHaveLength(0);
+  });
+});

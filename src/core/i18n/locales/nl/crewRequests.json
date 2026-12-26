@@ -160,5 +160,10 @@
   "detail.cancelled": "{orgName} heeft deze aanvraag ingetrokken. Alles blijft te lezen.",
   "detail.expired": "Deze aanvraag is verlopen: de eerste shift begon voordat er een plek was ingevuld.",
   "detail.declined": "Afgewezen door {name} op {date} om {time}",
-  "blocked.off": "Crew leveren staat uit. Een crewlid kiezen kan niet."
+  "blocked.off": "Crew leveren staat uit. Een crewlid kiezen kan niet.",
+  "waiting.timesDeclined": "{name} kan niet op de nieuwe tijden van {shift} bij {project}. De plek is weer open.",
+  "waiting.withdrew": "{name} heeft zich teruggetrokken uit zijn klus op {project}. De plek is weer open.",
+  "detail.waiting.withdrew": "{name} heeft zich teruggetrokken uit zijn klus. De plekken zijn weer open.",
+  "who.worker.added_one": "{name} krijgt {count} shift erbij op zijn klus en zegt er ja of nee op.",
+  "who.worker.added_other": "{name} krijgt {count} shifts erbij op zijn klus en zegt per shift ja of nee."
 }

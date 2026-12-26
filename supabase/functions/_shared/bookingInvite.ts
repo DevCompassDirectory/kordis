@@ -2,10 +2,16 @@
 // 5.9 and 12, ARCHITECTUUR 3.67 and 3.77). With a session only. The database checks the rules and the right:
 // "not there" and "not allowed" are the same answer (DATABASE 12.1). The job goes on sent with a new link;
 // then the mail with the link to D2. When the mail fails the job stays sent: the link can be sent again.
+// A job of a zzp'er under a crew request (J12 4, 0085) goes only through create-sub-booking, with slotIds and
+// crewMemberId: the database puts him on the slots and sends the job in one transaction. The mail is
+// mail.job.inviteShifts with his shifts, the supplier as the business. Whoever went off those slots gets his mail from
+// the notifications it made (planning_mail_rows, crew_request_mail_rows).
 import { z } from "zod";
+import { crewError, mailCrew } from "./crew.ts";
+import type { CrewRequestMailRow } from "./mail/crewMails.ts";
 import { corsHeaders, type ErrorCode, fail, ok, readObject, siteOrigin } from "./http.ts";
 import { jobInviteMail } from "./mail/jobMails.ts";
-import { type ShiftLine, shiftRows } from "./mail/planningMails.ts";
+import { type PlanningMailRow, type ShiftLine, shiftRows } from "./mail/planningMails.ts";
 import { type PlanningResult, planningError } from "./planning.ts";
 import type { SendMail } from "./mail/send.ts";
 import { type RateLimitHit, limit } from "./rateLimit.ts";
@@ -25,12 +31,21 @@ export interface Sent {
   starts_on: string | null;
   ends_on: string | null;
   response_deadline: string | null;
+  /** create_sub_booking (0085): what assigning the slots notified, and the jobs of last_shift. */
+  notification_ids?: string[] | null;
+  booking_ids?: string[] | null;
+}
+
+/** The slots of a crew request and the crewlid, for a job of a zzp'er under it (create-sub-booking only). */
+export interface CrewSend {
+  slotIds: string[];
+  crewMemberId: string;
 }
 
 export interface Deps {
   getUser: GetUser;
   hit: RateLimitHit;
-  sendInvite: (actor: string, bookingId: string, tokenHash: string) => Promise<Sent>;
+  sendInvite: (actor: string, bookingId: string, tokenHash: string, crew?: CrewSend) => Promise<Sent>;
   send: SendMail;
   origins: string[];
   now: () => Date;
@@ -39,6 +54,10 @@ export interface Deps {
   setShifts?: (actor: string, bookingId: string, slots: Slot[]) => Promise<PlanningResult>;
   /** The shifts of the job, for the lines under the mail (booking_shift_lines, 0076). */
   shiftLines?: (bookingId: string) => Promise<ShiftLine[]>;
+  /** The mails of what assigning the slots notified: to a zzp'er (planning_mail_rows) and to staff (crew_request_mail_rows). */
+  planningRows?: (ids: string[]) => Promise<PlanningMailRow[]>;
+  requestRows?: (ids: string[]) => Promise<CrewRequestMailRow[]>;
+  markMailed?: (notificationId: string) => Promise<void>;
 }
 
 export interface Slot {
@@ -47,7 +66,15 @@ export interface Slot {
 }
 
 const slot = z.object({ shiftId: z.string().uuid(), roleId: z.string().uuid() });
-export const schema = z.object({ bookingId: z.string().uuid(), slots: z.array(slot).min(1).max(500).optional() });
+export const schema = z
+  .object({
+    bookingId: z.string().uuid(),
+    slots: z.array(slot).min(1).max(500).optional(),
+    slotIds: z.array(z.string().uuid()).min(1).max(500).optional(),
+    crewMemberId: z.string().uuid().optional(),
+  })
+  .refine((v) => (v.slotIds === undefined) === (v.crewMemberId === undefined), { path: ["slotIds"] })
+  .refine((v) => v.slotIds === undefined || v.slots === undefined, { path: ["slots"] });
 
 const known: ErrorCode[] = ["not_found", "invalid_input", "cannot_hire"];
 
@@ -79,6 +106,11 @@ export async function handleInvite(request: Request, deps: Deps, action: string)
     return fail({ code: "invalid_input", field: typeof field === "string" ? field : "bookingId" }, headers);
   }
 
+  const crew: CrewSend | undefined = parsed.data.slotIds && parsed.data.crewMemberId
+    ? { slotIds: [...new Set(parsed.data.slotIds)], crewMemberId: parsed.data.crewMemberId }
+    : undefined;
+  if (crew && action !== "create-sub-booking") return fail({ code: "invalid_input", field: "slotIds" }, headers);
+
   try {
     const slots = parsed.data.slots ?? [];
     if (slots.length > 0) {
@@ -87,21 +119,29 @@ export async function handleInvite(request: Request, deps: Deps, action: string)
       if (set.code !== "ok") return fail(planningError(set.code), headers);
     }
     const token = (deps.newToken ?? newToken)();
-    const sent = await deps.sendInvite(user.id, parsed.data.bookingId, await tokenHash(token));
+    const sent = await deps.sendInvite(user.id, parsed.data.bookingId, await tokenHash(token), crew);
     if (sent.code !== "ok") {
-      const code = (known as string[]).includes(sent.code) ? (sent.code as ErrorCode) : "unavailable";
-      return fail({ code, ...(code === "invalid_input" && sent.field ? { field: sent.field } : {}) }, headers);
+      if ((known as string[]).includes(sent.code) || !crew) {
+        const code = (known as string[]).includes(sent.code) ? (sent.code as ErrorCode) : "unavailable";
+        return fail({ code, ...(code === "invalid_input" && sent.field ? { field: sent.field } : {}) }, headers);
+      }
+      // The codes of assigning the slots (assign_crew_member): booking_mismatch, last_shift with the jobs, invalid.
+      const error = crewError(sent.code, sent.booking_ids);
+      return fail(error.code === "invalid_input" ? { ...error, field: "slotIds" } : error, headers);
     }
+    const site = siteOrigin(origin, deps.origins);
+    await mailCrew(sent.notification_ids ?? [], deps, site).catch(() => 0);
     let mailed = false;
     if (sent.email) {
-      const mail = jobInviteMail(siteOrigin(origin, deps.origins), sent.email, token, {
+      const withShifts = (slots.length > 0 || crew !== undefined) && deps.shiftLines;
+      const mail = jobInviteMail(site, sent.email, token, {
         name: sent.inviter_name ?? "",
         orgName: sent.org_name ?? "",
         projectName: sent.project_name ?? "",
         from: sent.starts_on ?? "",
         to: sent.ends_on ?? "",
         deadline: sent.response_deadline ?? "",
-      }, shiftRows(slots.length > 0 && deps.shiftLines ? await deps.shiftLines(parsed.data.bookingId).catch(() => []) : []));
+      }, shiftRows(withShifts ? await deps.shiftLines!(parsed.data.bookingId).catch(() => []) : []));
       mailed = await deps.send(mail).then((r) => r.sent, () => false);
     }
     return ok({ bookingId: parsed.data.bookingId, mailed }, headers);

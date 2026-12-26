@@ -325,6 +325,11 @@ Groep Crew leveren. De knop gaat naar de aanvraag (J12).
 | `mail.crew.signedOff` | {name} heeft zich afgemeld voor {shift} bij {projectName} | Kies in de aanvraag van {orgName} wie de plek overneemt. Tot dan ziet {orgName} Afgemeld bij de plek. | Vervanger kiezen |
 | `mail.crew.signedOffMany` | {name} heeft zich afgemeld voor {count} shifts bij {projectName} | Kies in de aanvraag van {orgName} wie de plekken overneemt. Tot dan ziet {orgName} Afgemeld bij de plekken. | Vervanger kiezen |
 | `mail.crew.jobDeclined` | {name} heeft de klus op {projectName} afgewezen | {name} doet deze klus niet. De plek in de aanvraag van {orgName} is weer open voor iemand anders. | Iemand anders kiezen |
+| `mail.crew.jobAccepted` | {name} heeft de klus op {projectName} geaccepteerd | {name} heeft de klus en de afspraken bevestigd. In de aanvraag van {orgName} staat {name} nu op de plek. | Aanvraag bekijken |
+| `mail.crew.timesDeclined` | {name} kan niet op de nieuwe tijden van {shift} bij {projectName} | Die shift is van de klus van {name} af, en de plek in de aanvraag van {orgName} is weer open. Kies wie hem overneemt. | Iemand anders kiezen |
+| `mail.crew.jobWithdrew` | {name} heeft zich teruggetrokken uit de klus op {projectName} | {name} kan toch niet. De plekken in de aanvraag van {orgName} zijn weer open voor iemand anders. | Iemand anders kiezen |
+
+`mail.crew.jobAccepted`, `mail.crew.jobDeclined`, `mail.crew.timesDeclined` en `mail.crew.jobWithdrew` gaan over een zzp'er die de leverancier onder de aanvraag inhuurt; `{orgName}` is het bedrijf van de aanvraag. `mail.crew.jobWithdrew` is Ik kan toch niet op een geaccepteerde klus, zoals `mail.job.withdrew`; zijn bericht staat er niet in. Onder de tekst van `mail.crew.timesDeclined` staat de shift met `mail.shift.row`.
 
 Onder de tekst van `mail.crew.shiftChanged` staat de shift met `mail.shift.row`, en daaronder `mail.shift.field.was` en `mail.shift.field.becomes` met de tijden, zoals bij `mail.shift.changed`. `{name}` in `mail.crew.signedOff` en `mail.crew.signedOffMany` is het crewlid dat zich afmeldde. `mail.crew.signedOffMany` is de gebundelde mail, voor twee of meer shifts van een aanvraag in een keer, met de shifts onder de tekst.
 

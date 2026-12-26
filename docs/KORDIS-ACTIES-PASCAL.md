@@ -45,7 +45,13 @@ Gebruik twee eigen accounts, een als bedrijf en een als zzp'er, of het testaccou
     4. Wijzig bij de eerste de tijden van een shift. Bij de tweede staat Bekijk wijziging met de oude en de nieuwe tijden, en in de agenda van het crewlid staan de oude tijden tot de tweede Akkoord geeft. Daarna de nieuwe.
     5. Trek bij de eerste een plek in: het crewlid krijgt een melding en de shift gaat uit zijn agenda. Probeer bij de tweede ook Niet te leveren en, op een nieuwe aanvraag zonder namen, Aanvraag afwijzen.
     6. Log in als projectleider van de eerste: je ziet de namen in Inhuur, maar geen tab Crew aanvragen en nergens een prijs. Lees de regels bij de bel en de mails `mail.crew.*` en `mail.shift.*`: nergens een bedrag.
-    Een zzp'er als crewlid en Beschikbaarheid (J15) komen in P.13b.
+24. **Een zzp'er als crewlid, en Beschikbaarheid** (P.13b, 26-12). 0085 en de functies staan sinds 26-12 in het project. Gebruik dezelfde twee ondernemingen als bij 23, en een zzp'er-account.
+    1. Voeg bij de tweede (de leverancier) bij Mijn crew, Iemand nieuw, een zzp'er toe met een rol. Hij staat bij Uitnodigingen die openstaan. Accepteer als zzp'er de introductie: hij staat nu in de crew.
+    2. Vraag bij de eerste crew aan voor drie plekken. Zet bij de tweede twee mensen in dienst op twee plekken, en kies voor de derde de zzp'er met Uitnodigen. E6 opent als paneel met alleen de vraag over leiding en toezicht, en het aantal gratis dossiers als de leverancier zelf zzp'er is.
+    3. Kijk bij de eerste: twee namen, en op de derde plek nog Aangevraagd.
+    4. Accepteer als zzp'er een deel van de shifts. Bij de eerste staat zijn naam alleen op de shifts die hij nam; de andere staan weer open bij de tweede, niet bij de eerste. De tweede krijgt een melding in de bel.
+    5. Op D2 en F4 van de zzp'er staan de shifts, met de leverancier als opdrachtgever, en in F4 geen chat.
+    6. Open bij de tweede Mijn crew, Beschikbaarheid: per dag Kan, Bezet, Onbekend of Ingezet, zonder reden of uren.
 
 ## 3. Het domein en de mail
 

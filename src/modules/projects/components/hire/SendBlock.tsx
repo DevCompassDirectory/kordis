@@ -43,6 +43,7 @@ export function SendBlock({
   onSend,
   failed,
   withShifts = false,
+  withDraft = true,
 }: {
   name: string;
   message: string;
@@ -61,6 +62,8 @@ export function SendBlock({
   failed: string | null;
   /** From Inhuur: he answers per shift (TEKSTEN-APP-MPA 8). */
   withShifts?: boolean;
+  /** Under a crew request there is no concept to keep: the slots go along only when sending (ARCHITECTUUR 3.109). */
+  withDraft?: boolean;
 }) {
   const text = useText();
   const empty = text("hire.summary.empty");
@@ -118,9 +121,11 @@ export function SendBlock({
             <Button variant="primary" loading={busy === "send"} disabled={busy !== null} onClick={onSend}>
               {text("hire.send.submit")}
             </Button>
-            <Button variant="secondary" loading={busy === "draft"} disabled={busy !== null} onClick={onDraft}>
-              {text("hire.send.draft")}
-            </Button>
+            {withDraft && (
+              <Button variant="secondary" loading={busy === "draft"} disabled={busy !== null} onClick={onDraft}>
+                {text("hire.send.draft")}
+              </Button>
+            )}
           </div>
           <p className="m-0 text-[13px] leading-5 text-text-secondary">{withShifts ? text("hire.send.note.shifts", { name }) : text("hire.send.note")}</p>
         </div>

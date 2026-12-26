@@ -1,12 +1,15 @@
 // J12 Aanvraag (step P.13a, ARCHITECTUUR 3.108): the supplier answers a crew request by picking a crewlid per slot.
-// Someone in service is placed directly, without invitation or dossier. A zzp'er gets a job with a dossier; that comes
-// with P.13b, so a zzp'er slot is a line only. Opening marks a new request Bekeken (view_crew_request). The company
+// Someone in service is placed directly, without invitation or dossier. A zzp'er gets a job with a dossier (P.13b,
+// ARCHITECTUUR 3.109): Uitnodigen opens Persoon inhuren as a panel, on a phone as its own page, and create-sub-booking
+// assigns and sends in one call. Replacing a zzp'er, Niet te leveren on his slot and Bekijk plek take the shift off his
+// job; on his last shift the function says last_shift and the page asks to cancel the job (cancel-booking) first.
+// Opening marks a new request Bekeken (view_crew_request). The company
 // never sees this page: it sees per slot the name and whether a required certificate is missing (crew_request_names).
 // Bericht sturen and Naar de chat come with Berichten (P.14). The DOSSIER 7.4 notice for someone in service is not
 // shown: open point 2 of J12 is with the jurist, and the simplest choice is to show nothing.
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import { type ActiveParty, useActiveParty } from "~/core/auth/activeParty";
 import { hasPermission } from "~/core/auth/permissions";
 import { formatDay, formatMomentDate, formatTime } from "~/core/i18n/format";
@@ -18,29 +21,45 @@ import { WaitingList } from "~/core/patterns";
 import { fetchWorkRoles } from "~/core/roles/workRoles";
 import { href } from "~/core/routing/paths";
 import { Button, Card, DefinitionRow, EmptyState, ErrorState, InlineNotice, Skeleton, useToast } from "~/core/ui";
+import { CancelJobDialog, type CancelJobs } from "~/modules/crew/components/CancelJobDialog";
 import { ChangeDialog } from "~/modules/crew/components/ChangeDialog";
+import { type CrewHire, CrewHirePanel } from "~/modules/crew/components/CrewHirePanel";
 import { CrewWhoPanel } from "~/modules/crew/components/CrewWhoPanel";
 import { DeclineDialog, type DeclineMode } from "~/modules/crew/components/DeclineDialog";
 import { ReplaceDialog } from "~/modules/crew/components/ReplaceDialog";
 import { RequestSlots } from "~/modules/crew/components/RequestSlots";
 import { requestWordText } from "~/modules/crew/components/RequestList";
 import { SupplyNotice } from "~/modules/crew/components/SupplyNotice";
+import { type WithdrawnSlot, WithdrawnSlotDialog } from "~/modules/crew/components/WithdrawnSlotDialog";
 import { rateText, surchargeKinds, surchargesFromColumns, surchargeText } from "~/modules/crew/crewAgreements";
 import {
   assignCrewMember,
+  availabilityHref,
   type Candidate,
+  crewHireHref,
   crewSupplyKeys,
+  declinedByWorker,
   fetchRequest,
   fillable,
+  lastOfJob,
+  lastShiftJobs,
   liveSlots,
+  nameOfJob,
   progress,
   type RequestDetail,
   type RequestRole,
   type RequestShift,
   type RequestSlot,
   requestFailure,
+  runningJobOf,
   setRoleLink,
+  unassignCrewSlots,
+  withdrawnWithWorker,
+  workerHolds,
 } from "~/modules/crew/crewRequests";
+
+/** A phone opens Persoon inhuren as its own page (J12 2). */
+const onPhone = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(max-width: 559px)").matches;
 
 export default function CrewRequestPage() {
   const text = useText();
@@ -80,11 +99,12 @@ export default function CrewRequestPage() {
   );
 }
 
-type Who = { slotIds: string[]; mode: "fill" | "replace" | "signedOff"; name?: string; shiftName?: string };
+type Who = { slotIds: string[]; mode: "fill" | "replace" | "signedOff"; name?: string; shiftName?: string; worker?: { last: boolean } | null };
 
 function Loaded({ party, detail }: { party: ActiveParty; detail: RequestDetail }) {
   const text = useText();
   const toast = useToast();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const ownRoles = useQuery({ queryKey: ["workRoles", party.orgId], queryFn: () => fetchWorkRoles(party.orgId) });
   const roles = (ownRoles.data ?? []).map((r) => ({ id: r.id, name: r.name }));
@@ -94,6 +114,9 @@ function Loaded({ party, detail }: { party: ActiveParty; detail: RequestDetail }
   const [busy, setBusy] = useState(false);
   const [change, setChange] = useState<RequestShift | null>(null);
   const [decline, setDecline] = useState<DeclineMode | null>(null);
+  const [hire, setHire] = useState<CrewHire | null>(null);
+  const [cancel, setCancel] = useState<CancelJobs | null>(null);
+  const [withdrawn, setWithdrawn] = useState<WithdrawnSlot | null>(null);
   const orgName = detail.clientName;
   const live = detail.word !== "declined" && detail.word !== "cancelled";
   const canAct = detail.open && live;
@@ -122,10 +145,31 @@ function Loaded({ party, detail }: { party: ActiveParty; detail: RequestDetail }
     refresh();
   }
 
+  /** A zzp'er on his last shift: ask to cancel his job, then run what asked for it again. */
+  const askCancel = (bookingIds: string[], then?: () => void, replacing = false) =>
+    setCancel({ bookingIds, name: nameOfJob(detail, bookingIds), replacing, then });
+
+  /** Uitnodigen: Persoon inhuren for the chosen slots, as a panel, or on a phone as its own page. */
+  function openHire(candidate: Candidate, slotIds: string[]) {
+    setWho(null);
+    setPicked(null);
+    if (onPhone()) return void navigate(crewHireHref(detail.id, slotIds, candidate.id));
+    setHire({ slotIds, crewMemberId: candidate.id });
+  }
+
   async function assign(candidate: Candidate, slotIds: string[], replacing: boolean) {
+    // A zzp'er who already has a job under this request gets the shifts on that job, not a second job (3.109).
+    const job = candidate.kind === "worker" ? runningJobOf(detail, candidate.id, slotIds) : null;
+    if (candidate.kind === "worker" && !job) return openHire(candidate, slotIds);
     setBusy(true);
-    const result = await assignCrewMember(slotIds, candidate.id);
+    const result = await assignCrewMember(slotIds, candidate.id, job ?? undefined);
     setBusy(false);
+    const jobs = !result.ok ? lastShiftJobs(result.error) : null;
+    if (jobs) {
+      setPicked(null);
+      askCancel(jobs, () => void assign(candidate, slotIds, replacing).catch(() => undefined), true);
+      return;
+    }
     if (!result.ok) {
       toast.problem(text(requestFailure(result.error)));
       throw new Error("not_assigned");
@@ -133,7 +177,9 @@ function Loaded({ party, detail }: { party: ActiveParty; detail: RequestDetail }
     toast.confirm(
       replacing
         ? text("crewRequests.replace.done", { name: candidate.name, orgName })
-        : text("crewRequests.who.employee.done", { name: candidate.name, count: slotIds.length, orgName }),
+        : job
+          ? text("crewRequests.who.worker.added", { name: candidate.name, count: slotIds.length })
+          : text("crewRequests.who.employee.done", { name: candidate.name, count: slotIds.length, orgName }),
     );
     setWho(null);
     setPicked(null);
@@ -148,7 +194,29 @@ function Loaded({ party, detail }: { party: ActiveParty; detail: RequestDetail }
     void assign(candidate, who.slotIds, who.mode === "signedOff").catch(() => undefined);
   }
 
-  const replaceSlot = (shift: RequestShift, slot: RequestSlot) => setWho({ slotIds: [slot.id], mode: "replace", name: slot.name ?? "", shiftName: shift.name });
+  const replaceSlot = (shift: RequestShift, slot: RequestSlot) =>
+    setWho({
+      slotIds: [slot.id],
+      mode: "replace",
+      name: slot.name ?? "",
+      shiftName: shift.name,
+      worker: workerHolds(slot) && slot.bookingId ? { last: lastOfJob(detail, slot.bookingId, [slot.id]) } : null,
+    });
+
+  async function removeWithdrawn(slot: WithdrawnSlot) {
+    setBusy(true);
+    const result = await unassignCrewSlots([slot.slotId]);
+    setBusy(false);
+    const jobs = !result.ok ? lastShiftJobs(result.error) : null;
+    if (jobs) {
+      setWithdrawn(null);
+      return askCancel(jobs, refresh);
+    }
+    if (!result.ok) return toast.problem(text(requestFailure(result.error)));
+    toast.confirm(text("crewRequests.cancelled.removeShift.done", { name: slot.name }));
+    setWithdrawn(null);
+    refresh();
+  }
   const openSlots = liveSlots(detail).filter(({ shift, slot }) => fillable(detail, shift, slot));
   const placed = liveSlots(detail).some(({ slot }) => slot.state === "member" || slot.state === "worker");
 
@@ -177,7 +245,7 @@ function Loaded({ party, detail }: { party: ActiveParty; detail: RequestDetail }
         />
       )}
       {detail.word === "expired" && <InlineNotice title={text("crewRequests.detail.expired")} />}
-      {live && <Waiting detail={detail} onChange={setChange} onWho={setWho} />}
+      {live && <Waiting detail={detail} onChange={setChange} onWho={setWho} onWithdrawn={setWithdrawn} />}
       <Agreement detail={detail} />
       {detail.message && (
         <Card title={text("crewRequests.detail.note.title", { name: detail.sentByName })}>
@@ -194,6 +262,9 @@ function Loaded({ party, detail }: { party: ActiveParty; detail: RequestDetail }
         onReplace={replaceSlot}
         onUnavailable={(ids) => setDecline({ kind: "slots", slotIds: ids })}
       />
+      <Link data-availability-link="" to={availabilityHref(detail)} className="self-start text-[14px] leading-[22px] font-medium">
+        {text("crewRequests.who.availabilityLink")}
+      </Link>
       {selected.size > 0 && canAct && (
         <div data-selection="" className="sticky bottom-4 z-10 flex flex-wrap items-center gap-3 rounded-lg border border-border-default bg-surface p-3 shadow-sm">
           <span className="text-[14px] font-medium">{text("crewRequests.select.count", { count: selected.size })}</span>
@@ -249,6 +320,7 @@ function Loaded({ party, detail }: { party: ActiveParty; detail: RequestDetail }
         open={picked !== null}
         name={who?.name ?? ""}
         orgName={orgName}
+        worker={who?.worker ?? null}
         onClose={() => setPicked(null)}
         onConfirm={() => (picked && who ? assign(picked, who.slotIds, true) : Promise.resolve())}
       />
@@ -271,6 +343,41 @@ function Loaded({ party, detail }: { party: ActiveParty; detail: RequestDetail }
           setSelected(new Set());
           refresh();
         }}
+        onLastShift={(bookingIds, again) => askCancel(bookingIds, () => void again())}
+      />
+      <CrewHirePanel
+        requestId={detail.id}
+        hire={hire}
+        onClose={() => setHire(null)}
+        onSent={() => {
+          setHire(null);
+          setSelected(new Set());
+          refresh();
+        }}
+        onLastShift={(bookingIds, draftId) => {
+          const again = hire ? { ...hire, draftId } : null;
+          setHire(null);
+          askCancel(bookingIds, () => setHire(again), true);
+        }}
+      />
+      <WithdrawnSlotDialog
+        slot={withdrawn}
+        orgName={orgName}
+        busy={busy}
+        onClose={() => setWithdrawn(null)}
+        onRemove={(slot) => void removeWithdrawn(slot)}
+        onCancelJob={(slot) => {
+          setWithdrawn(null);
+          setCancel({ bookingIds: [slot.bookingId], name: slot.name });
+        }}
+      />
+      <CancelJobDialog
+        jobs={cancel}
+        onClose={() => setCancel(null)}
+        onDone={() => {
+          setCancel(null);
+          refresh();
+        }}
       />
     </div>
   );
@@ -278,9 +385,20 @@ function Loaded({ party, detail }: { party: ActiveParty; detail: RequestDetail }
 
 /**
  * Wat op je wacht (J12 2): a changed shift (Bekijk wijziging), a crewlid who signed off (Vervanger kiezen), a zzp'er
- * who declined (Iemand anders kiezen). Bekijk plek for a withdrawn slot with a zzp'er on it comes with his job (P.13b).
+ * who declined his job or a part of it (Iemand anders kiezen, for the slots that opened again), and a withdrawn slot
+ * with a zzp'er on it (Bekijk plek).
  */
-function Waiting({ detail, onChange, onWho }: { detail: RequestDetail; onChange: (shift: RequestShift) => void; onWho: (who: Who) => void }) {
+function Waiting({
+  detail,
+  onChange,
+  onWho,
+  onWithdrawn,
+}: {
+  detail: RequestDetail;
+  onChange: (shift: RequestShift) => void;
+  onWho: (who: Who) => void;
+  onWithdrawn: (slot: WithdrawnSlot) => void;
+}) {
   const text = useText();
   const items: Array<{ key: string; text: string; action: ReactNode }> = [];
   for (const shift of detail.shifts.filter((s) => !s.removed && !s.started)) {
@@ -295,7 +413,7 @@ function Waiting({ detail, onChange, onWho }: { detail: RequestDetail; onChange:
         ),
       });
     for (const slot of shift.slots) {
-      if (slot.companyState === "signed_off" && slot.state === "member")
+      if (slot.companyState === "signed_off" && (slot.state === "member" || slot.state === "worker"))
         items.push({
           key: `${slot.id}-off`,
           text: text("crewRequests.detail.waiting.signedOff", { name: slot.name ?? "", shift: shift.name }),
@@ -305,18 +423,39 @@ function Waiting({ detail, onChange, onWho }: { detail: RequestDetail; onChange:
             </Button>
           ) : null,
         });
-      if (slot.state === "open" && slot.lastBookingId)
-        items.push({
-          key: `${slot.id}-declined`,
-          text: text("crewRequests.detail.waiting.declined", { name: slot.lastName ?? "" }),
-          action: detail.open ? (
-            <Button variant="secondary" size="sm" onClick={() => onWho({ slotIds: [slot.id], mode: "fill" })}>
-              {text("crewRequests.detail.waiting.declined.action")}
-            </Button>
-          ) : null,
-        });
     }
   }
+  for (const group of declinedByWorker(detail))
+    items.push({
+      key: `${group.bookingId}-${group.reason}-${group.slotIds[0]}`,
+      text:
+        group.reason === "times"
+          ? text("crewRequests.detail.waiting.timesDeclined", { name: group.name, shift: group.shiftName ?? "" })
+          : group.reason === "withdrew"
+            ? text("crewRequests.detail.waiting.withdrew", { name: group.name })
+            : group.part
+              ? text("crewRequests.detail.waiting.declinedPart", { name: group.name, count: group.slotIds.length })
+              : text("crewRequests.detail.waiting.declined", { name: group.name }),
+      action: detail.open ? (
+        <Button variant="secondary" size="sm" onClick={() => onWho({ slotIds: group.slotIds, mode: "fill" })}>
+          {text("crewRequests.detail.waiting.declined.action")}
+        </Button>
+      ) : null,
+    });
+  for (const { slot } of withdrawnWithWorker(detail))
+    items.push({
+      key: `${slot.id}-withdrawn`,
+      text: text("crewRequests.detail.waiting.cancelled", { orgName: detail.clientName, name: slot.name ?? "" }),
+      action: (
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => onWithdrawn({ slotId: slot.id, bookingId: slot.bookingId!, name: slot.name ?? "", last: lastOfJob(detail, slot.bookingId!, [slot.id]) })}
+        >
+          {text("crewRequests.detail.waiting.cancelled.action")}
+        </Button>
+      ),
+    });
   return <WaitingList title={text("crewRequests.waiting.title")} items={items} />;
 }
 

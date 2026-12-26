@@ -21,6 +21,8 @@ export interface FunctionError {
   field?: string;
   minutes?: number;
   reason?: string;
+  /** With the reason last_shift of a crew request: the jobs of a zzp'er the supplier cancels first (cancel-booking). */
+  bookingIds?: string[];
 }
 
 const statusOf: Record<ErrorCode, number> = {

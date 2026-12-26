@@ -2,6 +2,8 @@
 // Deployed with the check of Supabase on the token: there is always a session.
 import { createDb, rateLimitHit } from "../_shared/db.ts";
 import { allowedOrigins } from "../_shared/http.ts";
+import type { CrewRequestMailRow } from "../_shared/mail/crewMails.ts";
+import type { PlanningMailRow, ShiftLine } from "../_shared/mail/planningMails.ts";
 import { brevoSender, loggedSender } from "../_shared/mail/send.ts";
 import { sessionUser } from "../_shared/session.ts";
 import { handle, type Sent } from "./handle.ts";
@@ -19,8 +21,18 @@ Deno.serve((request) =>
   handle(request, {
     getUser: sessionUser(url, serviceKey),
     hit: rateLimitHit(db),
-    sendInvite: async (actor, bookingId, tokenHash) =>
-      first(await db.rpc<Sent | Sent[]>("create_sub_booking", { p_actor: actor, p_booking: bookingId, p_token_hash: tokenHash })) ?? none,
+    sendInvite: async (actor, bookingId, tokenHash, crew) =>
+      first(await db.rpc<Sent | Sent[]>("create_sub_booking", {
+        p_actor: actor,
+        p_booking: bookingId,
+        p_token_hash: tokenHash,
+        p_slots: crew?.slotIds ?? null,
+        p_crew_member: crew?.crewMemberId ?? null,
+      })) ?? none,
+    shiftLines: (bookingId) => db.rpc<ShiftLine[]>("booking_shift_lines", { p_booking: bookingId }),
+    planningRows: (ids) => db.rpc<PlanningMailRow[]>("planning_mail_rows", { p_ids: ids }),
+    requestRows: (ids) => db.rpc<CrewRequestMailRow[]>("crew_request_mail_rows", { p_ids: ids }),
+    markMailed: (id) => db.rpc<null>("reminder_emailed", { p_id: id }).then(() => undefined),
     send: loggedSender(brevoSender(Deno.env.get("MAIL_API_KEY"), Deno.env.get("MAIL_FROM")), db),
     origins: allowedOrigins(Deno.env.get("SITE_ORIGINS")),
     now: () => new Date(),

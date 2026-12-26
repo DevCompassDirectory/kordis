@@ -204,6 +204,8 @@ const sentences: Record<string, SentenceKey> = {
   crew_request_shift_changed: "notification.crewRequest.shiftChanged",
   crew_request_cancelled: "notification.crewRequest.cancelled",
   crew_request_slot_cancelled: "notification.crewRequest.slotCancelled",
+  // A zzp'er who said no to one or more shifts of the job the supplier gave him (0085): to the request (J12).
+  crew_job_shifts_declined: "notification.crewRequest.jobShiftsDeclined",
 };
 
 /** The sentences with a count of shifts: _one and _other. */

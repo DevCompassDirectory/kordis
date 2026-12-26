@@ -1,8 +1,11 @@
 // cancel-booking: Annuleren on E4.1 and Ik kan toch niet on F4 (E4.1 4, F4 4, DATABASE 12, ARCHITECTUUR 3.69).
 // With a session only. The company gives a reason, the zzp'er a message; both are required. The database
-// decides the side, withdraws what is open and tells the other side; then the mail, without the reason.
+// decides the side, withdraws what is open and tells the other side; then the mail, without the reason. Ik kan toch
+// niet on a job under a crew request goes to the supplier with the button to the request (mail.crew.jobWithdrew, J12):
+// the supplier does not manage the project of the company.
 import { z } from "zod";
 import { corsHeaders, type ErrorCode, fail, ok, readObject, siteOrigin } from "../_shared/http.ts";
+import { crewJobWithdrewMail } from "../_shared/mail/crewMails.ts";
 import { jobCancelledMail, jobPaths, jobWithdrewMail, myJobUrl } from "../_shared/mail/jobMails.ts";
 import type { SendMail } from "../_shared/mail/send.ts";
 import { type RateLimitHit, limit } from "../_shared/rateLimit.ts";
@@ -22,6 +25,9 @@ export interface Cancelled {
   worker_has_account: boolean | null;
   link_made: boolean | null;
   recipients: string[] | null;
+  /** The request of a crew job (0085), with the company it is for; null for any other job. */
+  crew_request_id?: string | null;
+  client_name?: string | null;
 }
 
 export interface Deps {
@@ -74,7 +80,9 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
     const site = siteOrigin(origin, deps.origins);
     for (const to of result.recipients ?? []) {
       const mail =
-        result.side === "worker"
+        result.side === "worker" && result.crew_request_id
+          ? crewJobWithdrewMail(site, to, result.crew_request_id, result.worker_name ?? "", result.project_name ?? "", result.client_name ?? "")
+          : result.side === "worker"
           ? jobWithdrewMail(site, to, result.project_id ?? "", result.worker_name ?? "", result.project_name ?? "")
           : jobCancelledMail(
               site,

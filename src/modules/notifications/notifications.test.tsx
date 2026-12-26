@@ -272,6 +272,20 @@ describe("the sentences and the places (3.3)", () => {
     expect(targetOf(item({ kind: "shift_added", group: "planning", target: { side: "worker", bookingId: "b1" } }))).toBe("/klussen/b1");
   });
 
+  it("a zzp'er of the supplier who says no to some shifts (P.13b): its own sentence, to the request, never a price", async () => {
+    const crewItems = [
+      item({ id: "c1", kind: "crew_job_shifts_declined", group: "crew", vars: { name: "Jan Smit", projectName: "Festival" }, target: { side: "supplier", crewRequestId: "q1" } }),
+      item({ id: "c2", kind: "job_declined", group: "crew", vars: { name: "Jan Smit", projectName: "Festival" }, target: { side: "supplier", crewRequestId: "q1" } }),
+    ];
+    open("/meldingen", { notification_feed: feed(crewItems) });
+    const line = await screen.findByRole("link", { name: /Jan Smit doet niet alle shifts op Festival\. Die plekken zijn open/ });
+    expect(line.getAttribute("href")).toBe("/aanvragen/q1");
+    expect(line.textContent).not.toMatch(/€|\d+,\d{2}/);
+    for (const kind of ["job_accepted", "job_declined", "job_withdrew"]) {
+      expect(targetOf(item({ kind, group: "crew", target: { side: "supplier", crewRequestId: "q1" } }))).toBe("/aanvragen/q1");
+    }
+  });
+
   it("groups per day, newest first", () => {
     expect(groupByDay(week).map((g) => [g.day, g.items.length])).toEqual([
       ["2026-12-24", 2],

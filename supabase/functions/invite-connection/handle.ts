@@ -3,7 +3,11 @@
 // in create_connection_invite: "not there" and "not allowed" are the same answer (DATABASE 12.1).
 // During the pilot a zzp'er only invites an address of a company that works with Kordis: conflict with
 // reason no_company. Who is already in the network: conflict with reason connected.
+// A crew supplier invites a zzp'er into its crew (J13 4, 0085): crewRoles, only with side hiring_org and not with
+// Herinner. After the invitation add_crew_member puts the invited relation in the crew with those roles; when the
+// database refuses that, no mail goes out, as with the terms.
 import { z } from "zod";
+import { crewError } from "../_shared/crew.ts";
 import { corsHeaders, fail, ok, readObject, siteOrigin } from "../_shared/http.ts";
 import { introFromWorkerMail, introToWorkerMail } from "../_shared/mail/introMails.ts";
 import { introToCompanyMail } from "../_shared/mail/termsMails.ts";
@@ -47,6 +51,8 @@ export type InviteTerms =
   | { ownTermsId: string };
 
 export interface Deps {
+  /** add_crew_member (0071, 0085) on the invited relation. */
+  addCrewMember?: (actor: string, orgId: string, connectionId: string, roleIds: string[]) => Promise<{ code: string; crewMemberId?: string }>;
   propose?: (actor: string, connectionId: string, terms: InviteTerms) => Promise<{ code: string }>;
   getUser: GetUser;
   hit: RateLimitHit;
@@ -74,6 +80,7 @@ const schema = z.union([
         z.object({ ownTermsId: z.string().uuid() }),
       ])
       .optional(),
+    crewRoles: z.array(z.string().uuid()).max(50).optional(),
   }),
   z.object({ connectionId: z.string().uuid() }),
 ]);
@@ -108,6 +115,10 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
   try {
     let input: Omit<CreateArgs, "actor" | "tokenHash">;
     const terms = "connectionId" in parsed.data ? undefined : parsed.data.terms;
+    const crewRoles = "connectionId" in parsed.data ? undefined : parsed.data.crewRoles;
+    if (crewRoles && (parsed.data as { side: Side }).side !== "hiring_org") {
+      return fail({ code: "invalid_input", field: "crewRoles" }, headers);
+    }
     if (terms && ("ownTermsId" in terms) !== ((parsed.data as { side: Side }).side === "worker")) {
       return fail({ code: "invalid_input", field: "terms" }, headers);
     }
@@ -144,6 +155,17 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
       if (proposed.code !== "ok") return fail({ code: proposed.code === "not_found" ? "not_found" : "unavailable" }, headers);
     }
 
+    let crewMemberId: string | null = null;
+    if (crewRoles && created.connection_id) {
+      if (!deps.addCrewMember) return fail({ code: "unavailable" }, headers);
+      const added = await deps.addCrewMember(user.id, input.orgId, created.connection_id, [...new Set(crewRoles)]);
+      if (added.code !== "ok") {
+        const error = crewError(added.code);
+        return fail(error.code === "invalid_input" ? { ...error, field: "crewRoles" } : error, headers);
+      }
+      crewMemberId = added.crewMemberId ?? null;
+    }
+
     const site = siteOrigin(origin, deps.origins);
     const mail =
       input.side === "hiring_org"
@@ -152,7 +174,12 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
           ? introToCompanyMail(site, input.email, token, created.inviter_name ?? "", created.org_name ?? "")
           : introFromWorkerMail(site, input.email, token, created.inviter_name ?? "", created.org_name ?? "");
     await deps.send(mail).catch(() => undefined);
-    return ok({ connectionId: created.connection_id, email: input.email, expiresAt: created.expires_at }, headers);
+    return ok({
+      connectionId: created.connection_id,
+      email: input.email,
+      expiresAt: created.expires_at,
+      ...(crewMemberId ? { crewMemberId } : {}),
+    }, headers);
   } catch {
     return fail({ code: "unavailable" }, headers);
   }

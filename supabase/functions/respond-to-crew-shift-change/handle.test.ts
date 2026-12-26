@@ -1,6 +1,8 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { CrewDeps, CrewResult } from "../_shared/crew.ts";
 import type { CrewRequestMailRow } from "../_shared/mail/crewMails.ts";
+import type { PlanningMailRow } from "../_shared/mail/planningMails.ts";
 import type { Mail } from "../_shared/mail/send.ts";
 import { makeHandle } from "./handle.ts";
 
@@ -83,5 +85,27 @@ describe("respond-to-crew-shift-change", () => {
     const res = await (await makeHandle(recording({ code: "ok" }))(post({ requestId: REQUEST }), setup().deps)).json();
     expect(res.error).toEqual({ code: "invalid_input", field: "shiftId" });
     expect(calls).toHaveLength(0);
+  });
+
+  it("a zzp'er on that shift gets the proposal with Was and Wordt from planning_mail_rows, to his job", async () => {
+    const { deps, mails, marked } = setup();
+    const worker: PlanningMailRow = {
+      notification_id: NOTE, kind: "shift_change_proposed", to_email: "zoe@zand.nl", audience: "worker", project_id: PROJECT,
+      project_name: "Festival Noord", org_name: "Crew C", booking_id: REQUEST, shift_name: "Opbouw", shift_day: "2027-01-05",
+      start_time: "10:00", end_time: "19:00", next_day: false, was_start: "08:00", was_end: "17:00", was_next_day: false,
+    };
+    deps.planningRows = async (ids) => (ids.includes(NOTE) ? [worker] : []);
+    const res = await (await makeHandle(async () => ({ code: "ok", notificationIds: [NOTE] }))(post({ requestId: REQUEST, shiftId: SHIFT }), deps)).json();
+    expect(res.data.mailed).toBe(1);
+    expect(mails[0]!.kind).toBe("shift.changed");
+    expect(mails[0]!.text).toContain("08:00");
+    expect(mails[0]!.text).toContain("10:00");
+    expect(mails[0]!.text).toContain(`${ORIGIN}/klussen/${REQUEST}`);
+    expect(marked).toEqual([NOTE]);
+  });
+
+  it("the entry in Deno reads planning_mail_rows too, so that mail goes", () => {
+    const entry = readFileSync(new URL("./index.ts", import.meta.url), "utf8");
+    expect(entry).toMatch(/planningRows: \(ids\) => db\.rpc<PlanningMailRow\[\]>\("planning_mail_rows"/);
   });
 });

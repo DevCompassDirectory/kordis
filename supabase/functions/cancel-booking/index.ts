@@ -12,7 +12,7 @@ const db = createDb(url, serviceKey);
 const first = <T>(value: T | T[] | null): T | null => (Array.isArray(value) ? (value[0] ?? null) : value);
 const none: Cancelled = {
   code: "unavailable", side: null, booking_id: null, project_id: null, project_name: null, org_name: null,
-  worker_name: null, worker_has_account: null, link_made: null, recipients: null,
+  worker_name: null, worker_has_account: null, link_made: null, recipients: null, crew_request_id: null, client_name: null,
 };
 
 Deno.serve((request) =>

@@ -1,8 +1,8 @@
 // Mijn crew (J13) and a crewlid (J14), step P.13a, ARCHITECTUUR 3.108. Reading goes through crew_list,
 // crew_member_detail and crew_availability (0071), which give nothing to anyone but owner and planner of the supplier.
 // Adding, the roles and Uit de crew halen go through edge functions; a new crewlid in service is an invitation with
-// the role crew (invite-member, D1). Adding someone sends him nothing (J13 8). A zzp'er comes only from the network
-// in P.13a; Iemand nieuw as zzp'er (invite-connection) comes with P.13b.
+// the role crew (invite-member, D1). Adding someone sends him nothing (J13 8). Iemand nieuw as zzp'er (P.13b) is the
+// kennismaking (invite-connection with crewRoles, D5): he stands in the crew as invited until he accepts.
 import type { FunctionResult } from "~/core/data/callFunction";
 import { callWithSession } from "~/core/auth/session";
 import { inviteMember, revokeInvite } from "~/core/auth/team";
@@ -37,6 +37,8 @@ export interface CrewRow {
   invited: boolean;
   invitedAt: string | null;
   roles: Array<{ id: string; name: string }>;
+  /** The relation of a zzp'er: Herinner and Intrekken of his kennismaking go by it. */
+  connectionId: string | null;
   /** types: the types of certificate he holds now, for the filter Certificaat (J13 3). */
   certificates: { shared: false } | { shared: true; types: string[]; expired: boolean; expiring: boolean; missing: boolean };
   nextDay: string | null;
@@ -76,6 +78,7 @@ export function crewFrom(raw: unknown): CrewOverview | null {
         invited: m.invited === true,
         invitedAt: strOrNull(m.invitedAt),
         roles: roles(m.roles),
+        connectionId: strOrNull(m.connectionId),
         certificates: c.shared === true
           ? { shared: true, types: (Array.isArray(c.types) ? c.types : []).map(String), expired: c.expired === true, expiring: c.expiring === true, missing: c.missing === true } : { shared: false },
         nextDay: strOrNull(m.nextDay),
@@ -87,12 +90,21 @@ export function crewFrom(raw: unknown): CrewOverview | null {
 }
 
 export async function fetchCrew(orgId: string): Promise<CrewOverview> {
-  const { data, error } = await client().rpc("crew_list", { p_org: orgId });
-  if (error) throw error;
-  const overview = crewFrom(data);
+  // crew_list gives no relation; crew_members is readable for owner and planner (0071), for Herinner and Intrekken.
+  const [list, links] = await Promise.all([
+    client().rpc("crew_list", { p_org: orgId }),
+    client().from("crew_members").select("id, connection_id").eq("org_id", orgId).is("removed_at", null),
+  ]);
+  if (list.error) throw list.error;
+  const overview = crewFrom(list.data);
   if (!overview) throw new Error("not_found");
+  const byId = new Map(((links.data ?? []) as Array<{ id: string; connection_id: string | null }>).map((r) => [r.id, r.connection_id]));
+  for (const m of overview.members) m.connectionId = m.connectionId ?? byId.get(m.id) ?? null;
   return overview;
 }
+
+/** A zzp'er invited into the crew who did not accept yet: he stands under Uitnodigingen die openstaan (J13 3). */
+export const invitedWorker = (row: CrewRow) => row.kind === "worker" && row.invited;
 
 export interface CrewFilters {
   search: string;
@@ -206,15 +218,39 @@ export async function fetchCrewMember(crewMemberId: string): Promise<CrewMemberD
 /** Per day kan, bezet, onbekend or ingezet bij jou (crew_availability): never why, never hours. */
 export type DayAnswer = Answer | "deployed";
 
-export async function fetchCrewAvailability(orgId: string, from: string, to: string): Promise<Map<string, Array<{ day: string; answer: DayAnswer }>>> {
+/** One day of a crewlid. Ingezet says where: a request of this supplier (J12), or an own project of it (J2). */
+export interface CrewDay {
+  day: string;
+  answer: DayAnswer;
+  requestId: string | null;
+  projectId: string | null;
+}
+
+/** crew_availability takes at most 63 days: a month and a bit (0085). */
+export const availabilityMaxDays = 63;
+
+export const crewAvailabilityKey = (orgId: string | null, from: string, to: string) => ["crewAvailability", orgId, from, to] as const;
+
+export async function fetchCrewAvailability(orgId: string, from: string, to: string): Promise<Map<string, CrewDay[]>> {
   const { data, error } = await client().rpc("crew_availability", { p_org: orgId, p_from: from, p_to: to });
   if (error) throw error;
-  const byMember = new Map<string, Array<{ day: string; answer: DayAnswer }>>();
-  for (const row of (data ?? []) as Array<{ crew_member_id: string; day: string; answer: string }>) {
+  const byMember = new Map<string, CrewDay[]>();
+  for (const row of (data ?? []) as Array<{ crew_member_id: string; day: string; answer: string; request_id?: string | null; project_id?: string | null }>) {
     const answer: DayAnswer = row.answer === "deployed" ? "deployed" : row.answer === "can" ? "can" : row.answer === "busy" ? "busy" : "unknown";
-    byMember.set(row.crew_member_id, [...(byMember.get(row.crew_member_id) ?? []), { day: row.day, answer }]);
+    const day: CrewDay = { day: row.day, answer, requestId: answer === "deployed" ? (row.request_id ?? null) : null, projectId: answer === "deployed" ? (row.project_id ?? null) : null };
+    const list = byMember.get(row.crew_member_id);
+    if (list) list.push(day);
+    else byMember.set(row.crew_member_id, [day]);
   }
   return byMember;
+}
+
+/** The names behind Ingezet: the company of a request, the name of an own project. */
+export async function fetchOwnProjectNames(ids: string[]): Promise<Map<string, string>> {
+  if (ids.length === 0) return new Map();
+  const { data, error } = await client().from("projects").select("id, name").in("id", ids);
+  if (error) throw error;
+  return new Map(((data ?? []) as Array<{ id: string; name: string }>).map((p) => [p.id, p.name]));
 }
 
 // ------------------------------------------------------------------ Crewlid toevoegen
@@ -275,6 +311,22 @@ export function removeCrewMember(crewMemberId: string, revokeAccess: boolean): P
 
 /** Iemand nieuw, in dienst: an invitation with the role crew, his name and his roles, accepted through D1. Herinner is the same call. */
 export const inviteCrewMember = (orgId: string, email: string, roleIds: string[], name?: string) => inviteMember(orgId, email, "crew", roleIds, name);
+
+/** Iemand nieuw, zzp'er: the kennismaking (D5) with the roles, which hold after he accepts (invite-connection, 0085). */
+export function inviteCrewWorker(orgId: string, email: string, name: string, crewRoles: string[]): Promise<FunctionResult<{ connectionId: string; email: string }>> {
+  return callWithSession("invite-connection", { orgId, side: "hiring_org", email, name, crewRoles });
+}
+
+/** Herinner of a kennismaking: invite-connection with the relation, a new link. */
+export function remindCrewWorker(connectionId: string): Promise<FunctionResult<{ connectionId: string; email: string }>> {
+  return callWithSession("invite-connection", { connectionId });
+}
+
+/** Intrekken of a kennismaking (revoke_connection_invite, 0040): the relation ends, so he leaves the crew. */
+export async function revokeCrewWorker(connectionId: string): Promise<boolean> {
+  const { data, error } = await client().rpc("revoke_connection_invite", { p_connection: connectionId });
+  return !error && data === "ok";
+}
 
 /** Intrekken of an open invitation: the planner may, for the role crew (0084). */
 export const revokeCrewInvite = (orgId: string, tokenId: string) => revokeInvite(orgId, tokenId);

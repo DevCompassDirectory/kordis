@@ -1,6 +1,7 @@
 // create-sub-booking shares the sending with send-booking-invite (_shared/bookingInvite.ts). Here only what is
 // its own: its own limit, and that a missing answer on leiding en toezicht comes back as the field.
 import { describe, expect, it } from "vitest";
+import type { PlanningMailRow } from "../_shared/mail/planningMails.ts";
 import type { Mail } from "../_shared/mail/send.ts";
 import { type Deps, handle, type Sent } from "./handle.ts";
 
@@ -51,5 +52,58 @@ describe("create-sub-booking", () => {
     const response = await handle(post({ bookingId: BOOKING }), deps);
     expect(await response.json()).toEqual({ ok: false, error: { code: "invalid_input", field: "supervision" } });
     expect(mails).toHaveLength(0);
+  });
+});
+
+describe("create-sub-booking onder een crew-aanvraag (J12 4)", () => {
+  const SLOT = "55555555-5555-4555-8555-555555555555";
+  const CREW = "66666666-6666-4666-8666-666666666666";
+  const body = { bookingId: BOOKING, slotIds: [SLOT, SLOT], crewMemberId: CREW };
+
+  it("geeft de plekken en het crewlid mee, en de mail heeft zijn shifts", async () => {
+    const { deps, mails } = setup({ org_name: "Crew C" });
+    const asked: unknown[] = [];
+    deps.sendInvite = async (_actor, _booking, _hash, crew) => {
+      asked.push(crew);
+      return { ...okSent, org_name: "Crew C" };
+    };
+    deps.shiftLines = async () => [{ name: "Opbouw", day: "2027-03-03", start: "08:00", end: "17:00", nextDay: false }];
+    const response = await handle(post(body), deps);
+    expect(await response.json()).toEqual({ ok: true, data: { bookingId: BOOKING, mailed: true } });
+    expect(asked).toEqual([{ slotIds: [SLOT], crewMemberId: CREW }]);
+    expect(mails[0]!.subject).toContain("Crew C");
+    expect(mails[0]!.text).toContain("Opbouw, 08:00 tot 17:00");
+  });
+
+  it("wie van de plekken af gaat, krijgt zijn mail uit de meldingen", async () => {
+    const { deps, mails } = setup();
+    deps.sendInvite = async () => ({ ...okSent, notification_ids: ["n-removed"] });
+    const removed: PlanningMailRow = {
+      notification_id: "n-removed", kind: "shift_removed", to_email: "oud@zand.nl", audience: "worker", project_id: "p1",
+      project_name: "Zomerfestival", org_name: "Crew C", booking_id: "b-oud", shift_name: "Opbouw", shift_day: "2027-03-03",
+      start_time: "08:00", end_time: "17:00", next_day: false, was_start: null, was_end: null, was_next_day: null,
+    };
+    deps.planningRows = async (ids) => (ids.includes("n-removed") ? [removed] : []);
+    await handle(post(body), deps);
+    expect(mails.map((m) => [m.kind, m.to])).toEqual([["shift.removed", "oud@zand.nl"], ["job.invite", "anna@podium.nl"]]);
+  });
+
+  it("de codes van de plekken in de woorden van de browser, zonder mail", async () => {
+    for (const [result, error] of [
+      [{ code: "last_shift", booking_ids: ["b-oud"] }, { code: "conflict", reason: "last_shift", bookingIds: ["b-oud"] }],
+      [{ code: "booking_mismatch" }, { code: "conflict", reason: "booking_mismatch" }],
+      [{ code: "invalid" }, { code: "invalid_input", field: "slotIds" }],
+      [{ code: "not_allowed" }, { code: "not_found" }],
+      [{ code: "invalid_input", field: "shifts" }, { code: "invalid_input", field: "shifts" }],
+    ] as const) {
+      const { deps, mails } = setup(result as Partial<Sent>);
+      expect((await (await handle(post(body), deps)).json()).error).toEqual(error);
+      expect(mails).toHaveLength(0);
+    }
+  });
+
+  it("de plekken en het crewlid gaan samen", async () => {
+    const { deps } = setup();
+    expect((await (await handle(post({ bookingId: BOOKING, slotIds: [SLOT] }), deps)).json()).error).toEqual({ code: "invalid_input", field: "slotIds" });
   });
 });

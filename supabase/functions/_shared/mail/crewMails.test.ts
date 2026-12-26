@@ -169,6 +169,24 @@ describe("the mails of a crew request", () => {
     expect(crewRequestMail(ORIGIN, { ...toSupplier, kind: "shift_signed_off" })).toBeNull();
   });
 
+  it("een zzp'er wijst zijn klus of nieuwe tijden af: naar de aanvraag, met zijn naam en het bedrijf, in Crew leveren", () => {
+    const declined = crewRequestMail(ORIGIN, { ...toSupplier, kind: "job_declined", person_name: "Zoe Zand", shifts: [] });
+    expect(declined?.kind).toBe("crew.jobDeclined");
+    expect(declined?.group).toBe("crew");
+    expect(declined?.subject).toBe("Zoe Zand heeft de klus op Crew P13 afgewezen");
+    expect(declined?.text).toContain("De plek in de aanvraag van A Licht is weer open voor iemand anders.");
+    expect(declined?.text).toContain(`Iemand anders kiezen: ${ORIGIN}/aanvragen/${REQUEST}`);
+    const times = crewRequestMail(ORIGIN, { ...toSupplier, kind: "shift_times_declined", person_name: "Zoe Zand" });
+    expect(times?.kind).toBe("crew.timesDeclined");
+    expect(times?.subject).toBe("Zoe Zand kan niet op de nieuwe tijden van Opbouw op 5 januari bij Crew P13");
+    expect(times?.text).toContain("5 januari 2027: Opbouw, 10:00 tot 19:00");
+    expect(times?.text).toContain("de plek in de aanvraag van A Licht is weer open");
+    expect(times?.text).toContain(`Iemand anders kiezen: ${ORIGIN}/aanvragen/${REQUEST}`);
+    expect(times?.text).not.toContain("Inhuur");
+    expect(crewRequestMail(ORIGIN, { ...toSupplier, kind: "shift_times_declined", person_name: "Zoe Zand", shifts: [] })).toBeNull();
+    expect(crewRequestMail(ORIGIN, { ...toCompany, kind: "job_declined", person_name: "Zoe Zand" })).toBeNull();
+  });
+
   it("afgemeld voor 3 shifts in een keer: een mail per adres met de shifts op volgorde, de andere meldingen gaan mee", () => {
     const off = (n: number, day: string, to = "qo@crew-c.nl") => ({
       ...toSupplier,

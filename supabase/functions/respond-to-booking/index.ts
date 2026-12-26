@@ -2,6 +2,7 @@
 // Deployed with --no-verify-jwt: declining works with only the token. Accepting reads the session itself.
 import { createDb, rateLimitHit } from "../_shared/db.ts";
 import { allowedOrigins } from "../_shared/http.ts";
+import type { CrewRequestMailRow } from "../_shared/mail/crewMails.ts";
 import { brevoSender, loggedSender } from "../_shared/mail/send.ts";
 import { sessionUser } from "../_shared/session.ts";
 import { handle, type Responded } from "./handle.ts";
@@ -25,6 +26,8 @@ Deno.serve((request) =>
         p_reason: reason,
       })) ?? none,
     send: loggedSender(brevoSender(Deno.env.get("MAIL_API_KEY"), Deno.env.get("MAIL_FROM")), db),
+    requestRows: (ids) => db.rpc<CrewRequestMailRow[]>("crew_request_mail_rows", { p_ids: ids }),
+    markMailed: (id) => db.rpc<null>("reminder_emailed", { p_id: id }).then(() => undefined),
     origins: allowedOrigins(Deno.env.get("SITE_ORIGINS")),
     now: () => new Date(),
     pendingSignatures: (bookingId) => db.rpc<string[]>("pending_signature_requests", { p_booking: bookingId }),

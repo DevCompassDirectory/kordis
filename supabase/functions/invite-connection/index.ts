@@ -36,6 +36,14 @@ Deno.serve((request) =>
         p_supersedes: null,
         p_note: null,
       })) ?? { code: "unavailable" },
+    addCrewMember: async (actor, orgId, connectionId, roleIds) =>
+      (await db.rpc<{ code: string; crewMemberId?: string }>("add_crew_member", {
+        p_actor: actor,
+        p_org: orgId,
+        p_member: null,
+        p_connection: connectionId,
+        p_roles: roleIds,
+      })) ?? { code: "unavailable" },
     target: async (actor, connectionId) =>
       first(await db.rpc<Target | Target[]>("connection_invite_target", { p_actor: actor, p_connection: connectionId })),
     send: loggedSender(brevoSender(Deno.env.get("MAIL_API_KEY"), Deno.env.get("MAIL_FROM")), db),
