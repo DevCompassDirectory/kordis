@@ -2338,3 +2338,21 @@ Keuzes waar J9, E10, E12, F1 en F9 niets over zeggen.
 | F1 | het blok Terugblik staat alleen bij een zzp'er, na Met wie ik mijn paspoort deel. Twee keer lezen: wat hij kreeg uit `my_reviews`, dan de onderdelen in een keer |
 | Nog niet gebouwd | Meld dit (J9 9.1, wacht op de jurist), `passport.attention.lookback` onder Wat aandacht vraagt en `passport.sharing.on.lookback` (het deelblok heeft nog geen lijst van opdrachtgevers) |
 
+### 3.124 Eigen agenda's, twee kanten op (26-12, P.17)
+
+Keuzes waar H6 10 en F5 10 niets over zeggen.
+
+| Onderwerp | Keuze |
+|---|---|
+| Het geheim | `CALENDAR_SECRET` (32 willekeurige bytes) staat alleen in Supabase. Het adres wordt in de edge function versleuteld met AES-GCM, een nieuwe IV per adres, bewaard als `v1:<iv>:<tekst>`. De database ziet het adres nooit. Zonder geheim antwoordt `save-calendar-source` met `unavailable` en bewaart niets |
+| Welk adres mag | alleen `https`; `webcal://` wordt `https://`, `http://` wordt geweigerd. Geen naam of wachtwoord in het adres, geen andere poort, geen IP-adres, geen `localhost`, `.local` of naam zonder punt. Ook de DNS-antwoorden mogen niet naar een eigen netwerk wijzen; dat wordt voor elk ophalen opnieuw nagekeken, ook na een doorverwijzing (hooguit drie) |
+| Ophalen | 10 seconden in totaal, hooguit 5 MB. 401, 403, 404 en 410 zijn `not_found`, te traag is `timeout`, geen `BEGIN:VCALENDAR` is `invalid` |
+| Wat telt | elke afspraak die bezet is. Niet: `TRANSP:TRANSPARENT`, `STATUS:CANCELLED`, Outlook `X-MICROSOFT-CDO-BUSYSTATUS:FREE`, en afspraken uit Kordis zelf (een UID op `@kordis`, of een bestand van Kordis, dan `own`). Herhalingen met RRULE, RDATE, EXDATE en verplaatste keren, van vandaag tot een jaar vooruit, hooguit 5000. Een hele dag is middernacht tot middernacht in Amsterdam, per dag. Een tijd zonder zone telt als Amsterdam. Een herhaling sneller dan per dag telt alleen de eerste keer |
+| De ronde | elk half uur `fetch-calendars` via pg_cron (0093), zes agenda's tegelijk, geen nieuwe groep na 100 seconden; wat overblijft gaat de volgende ronde voor. Een adres dat niet meer te openen is of geweigerd wordt, telt als `address`. Logboeken noemen alleen het kenmerk van de agenda |
+| Meteen ophalen | na aanzetten roept de app `fetch-calendars` aan met `{sourceId}` en de sessie van de gebruiker; de functie kijkt zelf de sessie na, en of de agenda van hem is en meetelt. 30 per uur. Toevoegen en vervangen gaan via `save-calendar-source`, 20 per uur |
+| Foutcodes | `save-calendar-source` geeft `invalid_input` met `reason` (invalid, not_found, address, too_large, timeout, own), `conflict` met `too_many` bij twintig agenda's, en `unavailable`. Twee teksten erbij in TEKSTEN-APP-MPA 22: `calendar.source.error.tooMany` en `.unavailable` |
+| H6 | het deel Je eigen agenda's in Kordis onder de agendalink, met een kop per deel. Per agenda een rij met de schakelaar Telt mee en een menu (Naam wijzigen, Adres vervangen, Verwijderen na een bevestiging). Waar je het adres vindt als accordeons per dienst. Het adresveld is altijd leeg |
+| F5 | het blok Uit je eigen agenda na de kop, alleen de agenda's die meetellen. In de kalender een teken op een dag met een bezette tijd; een dag openen toont de tijden met de naam van de agenda, nooit een titel. Een hele dag rekent op Amsterdam, een tijd in de tijdzone van de gebruiker. De module agenda leest `my_calendar_sources` zelf, want een module gebruikt geen andere |
+| Privacyverklaring | pilot 1.2 met de eigen agenda's (JURIDISCH 14) |
+| Nog open | DNS-rebinding is kleiner gemaakt maar niet helemaal dicht: het adres wordt voor elk ophalen nagekeken, niet tijdens de verbinding |
+

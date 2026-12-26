@@ -9471,6 +9471,43 @@ select test.ok('N712 de melding Hoe ging het? staat in Planning en opent de teru
   and test.got('n712') -> 'target' ->> 'bookingId' = test.id('bR9')::text
   and test.got('n712') -> 'vars' ->> 'projectName' is not null);
 
+-- ------------------------------------------------------------------ P.17 eigen agenda's op F5 (0093)
+select test.keep('n713s', save_calendar_source(test.id('Z1'), null, 'Prive', 'icloud', 'enc:p17', jsonb_build_array(
+  jsonb_build_object('startsAt', (current_date + 2 + time '10:00') at time zone 'Europe/Amsterdam',
+                     'endsAt', (current_date + 2 + time '12:00') at time zone 'Europe/Amsterdam'),
+  jsonb_build_object('startsAt', (current_date + 5)::timestamp at time zone 'Europe/Amsterdam',
+                     'endsAt', (current_date + 6)::timestamp at time zone 'Europe/Amsterdam', 'allDay', true))));
+select test.put('csP17', (test.got('n713s') ->> 'sourceId')::uuid);
+set role authenticated;
+select test.as('Z1');
+select test.keep('n713z', my_calendar_busy(current_date, current_date + 10));
+select test.keep('n714w', coalesce(my_calendar_busy(current_date, current_date + 400), 'null'::jsonb));
+select test.keep('n715a', to_jsonb(test.throws($$select count(*) from calendar_source_addresses$$)));
+select test.as('Z2');
+select test.keep('n713o', my_calendar_busy(current_date, current_date + 10));
+select test.as('P');
+select test.keep('n715p', to_jsonb((select count(*) from calendar_busy_times) + (select count(*) from calendar_sources)));
+select test.keep('n715pa', to_jsonb(test.throws($$select count(*) from calendar_source_addresses$$)));
+reset role;
+select test.ok('N713 alleen hij ziet zijn bezette tijden met de naam van de agenda, een ander niets van hem',
+  jsonb_array_length(test.got('n713z')) = 2
+  and test.got('n713z') -> 0 ->> 'sourceName' = 'Prive'
+  and (test.got('n713z') -> 1 ->> 'allDay')::boolean
+  and not exists (select 1 from jsonb_array_elements(test.got('n713o')) x where x ->> 'sourceId' = test.id('csP17')::text));
+select test.ok('N714 hooguit een jaar per keer',
+  test.got('n714w') = 'null'::jsonb);
+select test.ok('N715 het adres leest niemand uit de browser, ook hij niet, en een planner leest geen tijden of agenda''s',
+  test.got('n715a') = 'true' and test.got('n715pa') = 'true' and test.got('n715p') = '0');
+set role authenticated;
+select test.as('Z1');
+select test.keep('n716', set_calendar_source(test.id('csP17'), null, false));
+select test.keep('n716z', my_calendar_busy(current_date, current_date + 10));
+reset role;
+select test.ok('N716 een agenda die niet meetelt staat niet in de kalender, en zijn tijden zijn weg',
+  test.got('n716') ->> 'code' = 'ok' and jsonb_array_length(test.got('n716z')) = 0
+  and not exists (select 1 from calendar_busy_times where source_id = test.id('csP17')));
+delete from calendar_sources where id = test.id('csP17');
+
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

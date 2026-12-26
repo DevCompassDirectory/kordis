@@ -8474,6 +8474,10 @@ export type Database = {
           rule: boolean
         }[]
       }
+      my_calendar_busy: {
+        Args: { from_day: string; to_day: string }
+        Returns: Json
+      }
       my_calendar_sources: { Args: Record<PropertyKey, never>; Returns: Json }
       my_conversations: { Args: { p_org: string }; Returns: Json }
       my_conversations_unread: {

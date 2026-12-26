@@ -1553,6 +1553,8 @@ Onder elke fout staat `calendar.source.error.nothingSaved`.
 | `calendar.source.error.tooLarge` | Deze agenda is te groot om op te halen. |
 | `calendar.source.error.timeout` | De agenda reageerde te traag. Probeer het straks opnieuw. |
 | `calendar.source.error.own` | Dit is je agendalink van Kordis. Die telt niet mee: je shifts staan al in Kordis. |
+| `calendar.source.error.tooMany` | Je hebt al twintig agenda's. Verwijder er een voor je een nieuwe toevoegt. |
+| `calendar.source.error.unavailable` | Een agenda koppelen kan nu nog niet. Probeer het later opnieuw. |
 | `calendar.source.error.nothingSaved` | Er is niets bewaard. |
 
 ### Naam wijzigen, adres vervangen, verwijderen

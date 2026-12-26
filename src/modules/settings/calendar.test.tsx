@@ -177,7 +177,7 @@ describe("H6 Agenda koppelen", () => {
       await screen.findByRole("button", { name: "Maak een adres" }),
     ).toBeTruthy();
     expect(
-      screen.getByText(/Je klussen verschijnen in je eigen agenda/),
+      screen.getByText(/Je klussen en shifts verschijnen in je eigen agenda/),
     ).toBeTruthy();
     const how = document.querySelector("[data-calendar-how]")!;
     expect(

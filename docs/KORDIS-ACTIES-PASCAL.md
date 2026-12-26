@@ -10,7 +10,7 @@ Dit zijn de stappen die Claude Code niet kan of mag doen: wat geld kost, een acc
 
 Gedaan op 24-12. De sjablonen zijn gelezen en akkoord; een jurist leest ze nog, met de andere juridische teksten (hoofdstuk 8). `CRON_SECRET` en de twee geheimen in de Vault staan erin, en zijn gelijk. Daarna heeft Claude Code migratie 0049 tot en met 0062 in het project gezet en alle 49 functies gedeployd. De nachtelijke run is een keer met de hand gestart en gaf antwoord 200, zonder iets te verwijderen.
 
-**Voor P.17, de eigen agenda's.** Zet in Supabase een geheim `CALENDAR_SECRET`: Edge Functions, Secrets, Add new secret. Als waarde een lange willekeurige tekst, bijvoorbeeld uit `openssl rand -base64 32` in je terminal. Plak hem alleen daar, nergens anders, en verander hem daarna niet meer: met een ander geheim zijn de opgeslagen adressen niet meer te lezen. Pas nodig als we bij P.17 zijn.
+**Voor P.17, de eigen agenda's.** Gedaan op 26-12: Claude Code heeft `CALENDAR_SECRET` in Supabase gezet met een opdracht die het geheim maakt en meteen bewaart, zonder dat iemand het zag. Verander het nooit: met een ander geheim zijn de opgeslagen adressen niet meer te lezen.
 
 ## 2. Proberen
 
@@ -70,6 +70,12 @@ Gebruik twee eigen accounts, een als bedrijf en een als zzp'er, of het testaccou
     4. Zet als zzp'er op je paspoort Toon op mijn paspoort aan, en kijk als een ander bedrijf waarmee hij zijn paspoort deelt.
     5. Lees de nieuwe privacyverklaring (pilot 1.1) op `/privacy`.
     6. Voor de jurist: een knop Meld dit bij een toelichting die beledigt (J9 9.1). Nog niet gebouwd.
+28. **Eigen agenda's, twee kanten op** (P.17, 26-12). 0093, `save-calendar-source` en `fetch-calendars` staan sinds 26-12 in het project, en `CALENDAR_SECRET` is gezet.
+    1. Ga als zzp'er naar Instellingen, Agenda koppelen, en voeg je iCloud-, Google- of Outlook-agenda toe (de stappen staan op de pagina). Je ziet meteen of het werkt.
+    2. Zet een afspraak in die agenda op je telefoon. Hooguit een half uur later staat de dag in Beschikbaarheid als bezet, met de naam van de agenda en zonder titel.
+    3. Kijk als planner in Inhuur: bij die persoon staat alleen bezet, nooit wat het is.
+    4. Zet de agenda uit: de bezette tijden zijn meteen weg. Verwijder hem: het adres is weg.
+    5. Lees de nieuwe privacyverklaring (pilot 1.2) op `/privacy`.
 
 ## 2a. Het nieuwe ontwerp (MD, besloten op 26-12)
 

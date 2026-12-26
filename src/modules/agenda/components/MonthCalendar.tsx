@@ -4,6 +4,7 @@
 import {
   Ban,
   Briefcase,
+  CalendarClock,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -15,12 +16,13 @@ import {
   formatDay,
   formatMonth,
   formatShortDay,
+  formatTime,
   weekdayName,
 } from "~/core/i18n/format";
 import type { TextFunction } from "~/core/i18n/useText";
 import { useText } from "~/core/i18n/useText";
 import { cx, focusRing } from "~/core/ui";
-import type { DayState } from "~/modules/agenda/availability";
+import type { BusyTime, DayState } from "~/modules/agenda/availability";
 import {
   dragDays,
   inSelection,
@@ -39,6 +41,19 @@ export interface MonthCalendarProps {
   onMonth: (step: -1 | 1) => void;
   /** The month of today: no earlier month, the past cannot be blocked. */
   canGoBack: boolean;
+  /** What is busy in his own calendars, per day (F5 10). Only for himself. */
+  busy?: Map<string, BusyTime[]>;
+}
+
+/** A busy time in his own calendar: begin and end and the name of the calendar, never a title (F5 10). */
+export function busyLabel(text: TextFunction, time: BusyTime): string {
+  return time.allDay
+    ? text("availability.day.busy.allDay", { calendar: time.calendar })
+    : text("availability.day.busy", {
+        calendar: time.calendar,
+        start: formatTime(time.startsAt),
+        end: formatTime(time.endsAt),
+      });
 }
 
 /** What a day holds, in words, for its button and for a screen reader. */
@@ -46,6 +61,7 @@ export function dayLabel(
   text: TextFunction,
   state: DayState | undefined,
   day: string,
+  busy: BusyTime[] = [],
 ): string {
   const parts: string[] = [];
   for (const orgName of state?.jobs ?? [])
@@ -59,6 +75,7 @@ export function dayLabel(
       }),
     );
   if (state?.rule) parts.push(text("availability.day.rule"));
+  for (const time of busy) parts.push(busyLabel(text, time));
   if (parts.length === 0) parts.push(text("availability.day.free"));
   return `${formatShortDay(day)}: ${parts.join(", ")}`;
 }
@@ -72,6 +89,8 @@ const marks: Array<{
   { key: "held", icon: Clock },
   { key: "rule", icon: Repeat },
 ];
+
+const noBusy: BusyTime[] = [];
 
 const stepButton = cx(
   focusRing,
@@ -94,6 +113,7 @@ export function MonthCalendar({
   onSelect,
   onMonth,
   canGoBack,
+  busy,
 }: MonthCalendarProps) {
   const text = useText();
   const byDay = new Map(days.map((d) => [d.day, d]));
@@ -167,6 +187,7 @@ export function MonthCalendar({
               {week.map((day, i) => {
                 if (!day) return <td key={i} />;
                 const state = byDay.get(day);
+                const busyTimes = busy?.get(day) ?? noBusy;
                 const past = day < today;
                 const chosen = inSelection(selection, day);
                 return (
@@ -176,8 +197,9 @@ export function MonthCalendar({
                       data-day={day}
                       disabled={past}
                       aria-pressed={chosen}
-                      aria-label={dayLabel(text, state, day)}
-                      title={dayLabel(text, state, day)}
+                      aria-label={dayLabel(text, state, day, busyTimes)}
+                      title={dayLabel(text, state, day, busyTimes)}
+                      data-busy={busyTimes.length > 0 ? "" : undefined}
                       onClick={() => click(day)}
                       onPointerDown={(event) => {
                         if (event.pointerType === "mouse" && event.button !== 0)
@@ -204,12 +226,18 @@ export function MonthCalendar({
                       )}
                     >
                       <span aria-hidden="true">{Number(day.slice(8))}</span>
-                      <span aria-hidden="true" className="flex gap-0.5">
+                      <span
+                        aria-hidden="true"
+                        className="flex max-w-full gap-0.5 overflow-hidden"
+                      >
                         {marks
                           .filter((m) => has(state, m.key))
                           .map(({ key, icon: Icon }) => (
                             <Icon key={key} className="h-3 w-3" />
                           ))}
+                        {busyTimes.length > 0 && (
+                          <CalendarClock className="h-3 w-3" />
+                        )}
                       </span>
                     </button>
                   </td>
@@ -239,6 +267,12 @@ export function MonthCalendar({
           <Repeat className="h-3 w-3" />
           {text("availability.day.rule")}
         </li>
+        {busy && (
+          <li className="flex items-center gap-1.5">
+            <CalendarClock className="h-3 w-3" />
+            {text("availability.legend.busy")}
+          </li>
+        )}
       </ul>
     </div>
   );

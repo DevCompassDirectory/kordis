@@ -1,9 +1,10 @@
 // F5 Beschikbaarheid on /beschikbaarheid (step 3.1, ARCHITECTUUR 3.82). For a sole trader: the route sits
 // behind SoleTraderLayout. He shows when he cannot, as lightly as possible: his jobs in Kordis are in it
 // on their own, the rest he adds as a block or a fixed rule. A company in his network sees per day only
-// whether he is available, never why (F5 7).
+// whether he is available, never why (F5 7). With P.17 the block Uit je eigen agenda after the head, and in the
+// month what is busy in his own calendars, with begin, end and the name of the calendar (F5 10).
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useSession } from "~/core/auth/session";
 import "~/core/i18n/availability";
 import { today as todayOf } from "~/core/i18n/format";
@@ -14,7 +15,10 @@ import {
   addBlock,
   addRule,
   type Block,
+  busyByDay,
   fetchBlocks,
+  fetchBusy,
+  fetchOwnCalendars,
   fetchDays,
   fetchRules,
   fetchSettings,
@@ -24,11 +28,18 @@ import {
   type Rule,
   saveSetting,
 } from "~/modules/agenda/availability";
-import { addMonths, monthOf, monthRange, type Selection } from "~/modules/agenda/calendar";
+import {
+  addMonths,
+  monthOf,
+  monthRange,
+  type Selection,
+} from "~/modules/agenda/calendar";
 import { AvailabilitySettings } from "~/modules/agenda/components/AvailabilitySettings";
 import { BlockPanel } from "~/modules/agenda/components/BlockPanel";
 import { BlocksList } from "~/modules/agenda/components/BlocksList";
+import { DayBusy } from "~/modules/agenda/components/DayBusy";
 import { MonthCalendar } from "~/modules/agenda/components/MonthCalendar";
+import { OwnCalendarsBlock } from "~/modules/agenda/components/OwnCalendarsBlock";
 import { RulesBlock } from "~/modules/agenda/components/RulesBlock";
 
 export default function AvailabilityPage() {
@@ -44,14 +55,44 @@ export default function AvailabilityPage() {
   const [failed, setFailed] = useState<"block" | "rule" | null>(null);
 
   const range = monthRange(month);
-  const days = useQuery({ queryKey: ["availability", "days", range.from], queryFn: () => fetchDays(range.from, range.to), enabled: userId !== null });
-  const blocks = useQuery({ queryKey: ["availability", "blocks", today], queryFn: () => fetchBlocks(today), enabled: userId !== null });
-  const rules = useQuery({ queryKey: ["availability", "rules", today], queryFn: () => fetchRules(today), enabled: userId !== null });
-  const settings = useQuery({ queryKey: ["availability", "settings", userId], queryFn: () => fetchSettings(userId!), enabled: userId !== null });
-  const queries = [days, blocks, rules, settings];
-  const refresh = () => void queryClient.invalidateQueries({ queryKey: ["availability"] });
+  const days = useQuery({
+    queryKey: ["availability", "days", range.from],
+    queryFn: () => fetchDays(range.from, range.to),
+    enabled: userId !== null,
+  });
+  const blocks = useQuery({
+    queryKey: ["availability", "blocks", today],
+    queryFn: () => fetchBlocks(today),
+    enabled: userId !== null,
+  });
+  const rules = useQuery({
+    queryKey: ["availability", "rules", today],
+    queryFn: () => fetchRules(today),
+    enabled: userId !== null,
+  });
+  const settings = useQuery({
+    queryKey: ["availability", "settings", userId],
+    queryFn: () => fetchSettings(userId!),
+    enabled: userId !== null,
+  });
+  const own = useQuery({
+    queryKey: ["availability", "own"],
+    queryFn: fetchOwnCalendars,
+    enabled: userId !== null,
+  });
+  const busy = useQuery({
+    queryKey: ["availability", "busy", range.from],
+    queryFn: () => fetchBusy(range.from, range.to),
+    enabled: userId !== null,
+  });
+  const queries = [days, blocks, rules, settings, own, busy];
+  const refresh = () =>
+    void queryClient.invalidateQueries({ queryKey: ["availability"] });
 
-  async function block(newBlock: NewBlock, from: "block" | "rule"): Promise<boolean> {
+  async function block(
+    newBlock: NewBlock,
+    from: "block" | "rule",
+  ): Promise<boolean> {
     if (!userId) return false;
     setSaving(from);
     setFailed(null);
@@ -68,7 +109,10 @@ export default function AvailabilityPage() {
     }
   }
 
-  async function rule(weekdays: number[], until: string | null): Promise<boolean> {
+  async function rule(
+    weekdays: number[],
+    until: string | null,
+  ): Promise<boolean> {
     if (!userId) return false;
     setSaving("rule");
     setFailed(null);
@@ -97,17 +141,36 @@ export default function AvailabilityPage() {
 
   const loaded = queries.every((q) => q.data !== undefined);
   const nothingAdded = blocks.data?.length === 0 && rules.data?.length === 0;
+  const busyDays = useMemo(() => busyByDay(busy.data ?? []), [busy.data]);
+  // One day open: what is busy in his own calendars that day.
+  const openDay =
+    selection && (selection.to === null || selection.to === selection.from)
+      ? selection.from
+      : null;
+  const openBusy = openDay ? (busyDays.get(openDay) ?? []) : [];
 
   return (
     <div data-page="availability">
-      <PageShell title={text("availability.title")} subtitle={text("availability.lead")} primaryAction={null} width="content">
+      <PageShell
+        title={text("availability.title")}
+        subtitle={text("availability.lead.shifts")}
+        primaryAction={null}
+        width="content"
+      >
         {queries.some((q) => q.isError) ? (
-          <ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={() => queries.forEach((q) => void q.refetch())} />
+          <ErrorState
+            title={text("common.state.failed.title")}
+            body={text("common.state.failed.body")}
+            onRetry={() => queries.forEach((q) => void q.refetch())}
+          />
         ) : !loaded ? (
           <Skeleton shape="card" count={3} />
         ) : (
           <div className="flex flex-col gap-4">
-            {nothingAdded && <InlineNotice title={text("availability.empty")} />}
+            {nothingAdded && (
+              <InlineNotice title={text("availability.empty")} />
+            )}
+            <OwnCalendarsBlock calendars={own.data!} />
             <MonthCalendar
               month={month}
               days={days.data!}
@@ -119,7 +182,11 @@ export default function AvailabilityPage() {
               }}
               onMonth={(step) => setMonth((m) => addMonths(m, step))}
               canGoBack={month > monthOf(today)}
+              busy={busyDays}
             />
+            {openDay && openBusy.length > 0 && (
+              <DayBusy day={openDay} busy={openBusy} />
+            )}
             {selection && (
               <BlockPanel
                 key={`${selection.from}`}
@@ -131,7 +198,10 @@ export default function AvailabilityPage() {
                 onCancel={() => setSelection(null)}
               />
             )}
-            <BlocksList blocks={blocks.data!} onRemove={(b) => void remove({ block: b })} />
+            <BlocksList
+              blocks={blocks.data!}
+              onRemove={(b) => void remove({ block: b })}
+            />
             <RulesBlock
               rules={rules.data!}
               today={today}
@@ -145,7 +215,9 @@ export default function AvailabilityPage() {
               settings={settings.data!}
               onSave={async (field, value) => {
                 await saveSetting(userId!, field, value);
-                void queryClient.invalidateQueries({ queryKey: ["availability", "days"] });
+                void queryClient.invalidateQueries({
+                  queryKey: ["availability", "days"],
+                });
               }}
             />
           </div>

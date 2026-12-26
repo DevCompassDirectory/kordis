@@ -5029,6 +5029,8 @@ create table calendar_busy_times (
 
 **Per dag.** `network_availability` (9.1) telt erbij: een afspraak van een hele dag in een agenda die meetelt, maakt die dag bezet, bij meer dagen elke dag. Een afspraak met tijden telt per dag niet mee: een uur maakt nog geen dag waarop hij niet kan. Per tijd telt hij wel, in `shift_availability` en de botsing in Inhuur. `connection_availability` en `my_availability` lezen `network_availability` en tellen het dus ook.
 
+**Wat F5 leest en de ronde (P.17, migratie 0093).** `my_calendar_busy(from_day, to_day)` geeft hemzelf de bezette tijden van zijn agenda's die meetellen, met begin, eind, hele dag en de naam van de agenda; hooguit een jaar per keer, nooit aan een ander. Een planner krijgt alleen kan of bezet (`shift_availability`). Elk half uur roept pg_cron `fetch-calendars` aan, met het `cron_secret` uit de Vault, zoals `send-reminders`. Het adres versleutelt de edge function met `CALENDAR_SECRET` (in Supabase gezet op 26-12) voor het in `calendar_source_addresses` komt. Controles N713 tot en met N716.
+
 ### 15.9 De uitvraag per shift (D4 10)
 
 Een regel van een uitvraag heeft een shift (`inquiry_items.shift_id`, 0068) of een periode. Twee triggers op `inquiry_responses`:
