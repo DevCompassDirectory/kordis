@@ -632,6 +632,118 @@ describe("J2 Inhuur, the tab", () => {
     });
   });
 
+  describe("Ander voorstel on a proposal on times (P.20)", () => {
+    const counterProposal = {
+      bookingId: "b1",
+      name: "Sven",
+      proposal: {
+        id: "sp2",
+        createdAt: "2099-05-01T10:00:00Z",
+        lines: [
+          {
+            shiftId: "s1",
+            name: "Opbouw",
+            day: "2099-06-10",
+            kind: "times",
+            askedStartsAt: "2099-06-10T06:00:00Z",
+            askedEndsAt: "2099-06-10T15:00:00Z",
+            startsAt: "2099-06-10T08:00:00Z",
+            endsAt: "2099-06-10T15:00:00Z",
+          },
+          {
+            shiftId: "s2",
+            name: "Show",
+            day: "2099-06-11",
+            kind: "cannot",
+            askedStartsAt: "2099-06-11T16:00:00Z",
+            askedEndsAt: "2099-06-11T21:00:00Z",
+            startsAt: null,
+            endsAt: null,
+          },
+        ],
+      },
+    };
+    async function openCounter() {
+      const calls = functions(() => ({ ok: true, data: { mailed: 1 } }));
+      const { user } = open(
+        plan([
+          shift("s1", "2099-06-10", "Opbouw"),
+          shift("s2", "2099-06-11", "Show"),
+        ]),
+        undefined,
+        undefined,
+        { worker_proposals: [counterProposal] },
+      );
+      await user.click(
+        await screen.findByRole("button", { name: "Bekijk voorstel" }),
+      );
+      const dialog = await screen.findByRole("dialog");
+      await user.click(
+        within(dialog).getByRole("button", { name: "Ander voorstel" }),
+      );
+      return { calls, user, dialog };
+    }
+
+    it("starts from his times, and from what was asked where he cannot; sends only times", async () => {
+      const { calls, user, dialog } = await openCounter();
+      const starts = within(dialog).getAllByLabelText(
+        "Begin",
+      ) as HTMLInputElement[];
+      expect(starts.map((i) => i.value)).toEqual(["10:00", "18:00"]);
+      await user.click(
+        within(dialog).getByRole("button", { name: "Voorstel versturen" }),
+      );
+      expect(await screen.findByText("Je voorstel is verstuurd.")).toBeTruthy();
+      expect(calls.at(-1)).toEqual({
+        name: "answer-shifts",
+        body: {
+          action: "counter",
+          proposalId: "sp2",
+          lines: [
+            {
+              shiftId: "s1",
+              kind: "times",
+              starts: "2099-06-10T08:00:00.000Z",
+              ends: "2099-06-10T15:00:00.000Z",
+            },
+            {
+              shiftId: "s2",
+              kind: "times",
+              starts: "2099-06-11T16:00:00.000Z",
+              ends: "2099-06-11T21:00:00.000Z",
+            },
+          ],
+        },
+      });
+    });
+
+    it("refuses an end equal to the begin, and Annuleren goes back to Akkoord and Afwijzen", async () => {
+      const { calls, user, dialog } = await openCounter();
+      const before = calls.length;
+      const end = within(dialog).getAllByLabelText(
+        "Eind",
+      )[0] as HTMLInputElement;
+      await user.clear(end);
+      await user.type(end, "10:00");
+      await user.click(
+        within(dialog).getByRole("button", { name: "Voorstel versturen" }),
+      );
+      expect(
+        await within(dialog).findByText(
+          "Het eind is gelijk aan het begin. Kies een ander eind.",
+        ),
+      ).toBeTruthy();
+      expect(calls.length).toBe(before);
+      await user.click(
+        within(dialog).getByRole("button", { name: "Annuleren" }),
+      );
+      expect(
+        within(dialog).getByRole("button", { name: "Akkoord" }),
+      ).toBeTruthy();
+      expect(within(dialog).queryAllByLabelText("Begin")).toHaveLength(0);
+    });
+  });
+
   it("the grid per person: the people as rows, a sign when someone stands twice on a day", async () => {
     const { user } = open(
       plan([

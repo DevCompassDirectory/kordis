@@ -112,7 +112,7 @@ In de tabs Eigen mensen en Netwerk staat per persoon wat de planner nodig heeft 
 | Handeling | Wat er gebeurt |
 |---|---|
 | Bekijk antwoorden | het paneel met de antwoorden op de uitvraag voor dit project, zoals in E15: per plek wie kan, met Toewijzen en Dit keer niet. Toegewezen: de persoon staat op de plekken als Geaccepteerd. Gaat de uitvraag ook over andere projecten, dan staat dat erbij, met een link naar die projecten |
-| Bekijk voorstel | het tegenvoorstel van een zzp'er op dagen of tijden naast wat er gevraagd was. Akkoord, afwijzen, of zelf een ander voorstel (PL-4). Akkoord: de shifts van zijn klus worden wat hij voorstelt. Een voorstel over de prijs of de voorwaarden staat ook hier, naast wat er was afgesproken: Akkoord, Afwijzen of een ander voorstel (KE-24) |
+| Bekijk voorstel | het tegenvoorstel van een zzp'er op dagen of tijden naast wat er gevraagd was. Akkoord, afwijzen, of zelf een ander voorstel (PL-4): per shift andere tijden, ingevuld met wat hij voorstelde (P.20, ARCHITECTUUR 3.127). Akkoord: de shifts van zijn klus worden wat hij voorstelt. Een voorstel over de prijs of de voorwaarden staat ook hier, naast wat er was afgesproken: Akkoord, Afwijzen of een ander voorstel (KE-24) |
 | Verder | een klus in concept: Persoon inhuren (E6) met wat al is ingevuld |
 | Vervanger kiezen | bij een afmelding: de plek staat open, en het paneel Wie opent met de filters heeft de rol, kan op deze shifts en certificaten in orde al aan. De planner kiest. Dan verder zoals inplannen (PL-3). Niet bij crew van een leverancier: die kiest zelf de vervanger, en Inhuur toont daarna de nieuwe naam (J12) |
 | Bekijk namen | de namen die een leverancier gaf, met per naam of een vereist certificaat ontbreekt, en niets meer dan dat (PL-2) |

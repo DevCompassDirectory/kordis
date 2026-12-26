@@ -85,6 +85,10 @@ Gebruik twee eigen accounts, een als bedrijf en een als zzp'er, of het testaccou
     1. Log in als zzp'er en open een opdrachtgever. Kies Mijn voorwaarden aanbieden en dan Zelf invullen. Vul de afspraak in zoals jullie hem bespraken en verstuur.
     2. Log in als dat bedrijf: het voorstel staat bij de persoon (E12) als voorstel van de zzp'er, met Akkoord, Iets anders voorstellen en Afwijzen. In de mail staat geen prijs.
     3. Nodig als zzp'er een opdrachtgever uit en kies bij de voorwaarden Zelf invullen.
+31. **Een tegenvoorstel op tijden** (P.20, 26-12). Migratie 0095 en `answer-shifts` staan sinds 26-12 in het project.
+    1. Log in als zzp'er, open een klus met shifts en kies Andere dagen of tijden voorstellen. Zet een shift op andere tijden en verstuur.
+    2. Log in als planner en open Inhuur van dat project. Kies Bekijk voorstel en dan Ander voorstel. Pas de tijden aan en verstuur.
+    3. Log weer in als zzp'er: op de klus staat het voorstel van het bedrijf, met Akkoord en Afwijzen. Na Akkoord staan je shifts op de tijden van het bedrijf.
 
 ## 2a. Het nieuwe ontwerp (MD, besloten op 26-12)
 

@@ -196,6 +196,16 @@ describe("answer-shifts", () => {
     expect(await last.json()).toMatchObject({ error: { code: "conflict", reason: "last_shift" } });
   });
 
+  it("a counter-proposal of the planner: only times, to counter_shift_proposal", async () => {
+    const { deps } = setup();
+    calls.length = 0;
+    const lines = [{ shiftId: SHIFT, kind: "times", starts: "2027-03-03T10:00:00+01:00", ends: "2027-03-03T18:00:00+01:00" }];
+    expect((await handle(post({ action: "counter", proposalId: BOOKING, lines }), deps)).status).toBe(200);
+    expect(calls).toEqual([["counter_shift_proposal", { p_actor: "planner-1", p_proposal: BOOKING, p_lines: lines }]]);
+    expect((await handle(post({ action: "counter", proposalId: BOOKING, lines: [{ shiftId: SHIFT, kind: "cannot" }] }), deps)).status).toBe(400);
+    expect((await handle(post({ action: "counter", proposalId: BOOKING, lines: [] }), deps)).status).toBe(400);
+  });
+
   it("refuses an unknown action and a sign-off without shifts", async () => {
     const { deps } = setup();
     expect((await handle(post({ action: "approve", assignmentId: SHIFT }), deps)).status).toBe(400);

@@ -7403,6 +7403,10 @@ export type Database = {
         Args: { p_actor: string; p_days: string[]; p_shifts: string[] }
         Returns: Json
       }
+      counter_shift_proposal: {
+        Args: { p_actor: string; p_lines: Json; p_proposal: string }
+        Returns: Json
+      }
       country_item_state: {
         Args: {
           i: Omit<

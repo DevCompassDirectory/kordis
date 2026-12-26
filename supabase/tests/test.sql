@@ -5068,6 +5068,43 @@ select test.ok('N326 afwijzen laat alles zoals het was',
   test.got('n326') ->> 'code' = 'ok'
   and (select state = 'accepted' and starts_at is null from shift_assignments where id = test.id('aZ1'))
   and (select count(*) from notifications where profile_id = test.id('Z1') and kind = 'shift_proposal_declined') = 1);
+-- P.20: a counter-proposal of the company on times (0095).
+select propose_shift_times(test.id('Z1'), test.id('bP4'), jsonb_build_array(jsonb_build_object('shiftId', test.id('shA'), 'kind', 'times',
+    'starts', ((current_date + 30) + time '10:00') at time zone 'Europe/Amsterdam',
+    'ends', ((current_date + 30) + time '18:00') at time zone 'Europe/Amsterdam')));
+select test.put('spP4c', id) from shift_proposals where booking_id = test.id('bP4') and side = 'worker' and state = 'open';
+select test.ok('N721 alleen wie de klus beheert doet een tegenvoorstel, de zzp''er zelf niet',
+  counter_shift_proposal(test.id('X'), test.id('spP4c'), jsonb_build_array(jsonb_build_object('shiftId', test.id('shA'), 'kind', 'times',
+    'starts', ((current_date + 30) + time '11:00') at time zone 'Europe/Amsterdam',
+    'ends', ((current_date + 30) + time '19:00') at time zone 'Europe/Amsterdam'))) ->> 'code' = 'not_allowed'
+  and counter_shift_proposal(test.id('Z1'), test.id('spP4c'), jsonb_build_array(jsonb_build_object('shiftId', test.id('shA'), 'kind', 'times',
+    'starts', ((current_date + 30) + time '11:00') at time zone 'Europe/Amsterdam',
+    'ends', ((current_date + 30) + time '19:00') at time zone 'Europe/Amsterdam'))) ->> 'code' = 'not_allowed'
+  and counter_shift_proposal(test.id('P'), test.id('spP4c'), jsonb_build_array(jsonb_build_object('shiftId', test.id('shA'), 'kind', 'cannot'))) ->> 'code' = 'invalid'
+  and (select state from shift_proposals where id = test.id('spP4c')) = 'open');
+select test.keep('n722', counter_shift_proposal(test.id('P'), test.id('spP4c'), jsonb_build_array(jsonb_build_object('shiftId', test.id('shA'), 'kind', 'times',
+    'starts', ((current_date + 30) + time '11:00') at time zone 'Europe/Amsterdam',
+    'ends', ((current_date + 30) + time '19:00') at time zone 'Europe/Amsterdam'))));
+select test.ok('N722 een tegenvoorstel: dat van de zzp''er is gesloten, er staat een open voorstel van het bedrijf, de shift is nog niet veranderd',
+  test.got('n722') ->> 'code' = 'ok'
+  and (select state from shift_proposals where id = test.id('spP4c')) = 'countered'
+  and (select count(*) from shift_proposals where booking_id = test.id('bP4') and state = 'open') = 1
+  and exists (select 1 from shift_proposals where booking_id = test.id('bP4') and state = 'open' and side = 'hiring_org')
+  and (select state = 'awaiting_times' and assignment_starts(a) = ((current_date + 30) + time '09:00') at time zone 'Europe/Amsterdam'
+         from shift_assignments a where a.id = test.id('aZ1'))
+  and (select count(*) from notifications where profile_id = test.id('Z1') and kind = 'shift_proposal_to_worker'
+         and id::text in (select jsonb_array_elements_text(test.got('n722') -> 'notificationIds'))) = 1);
+select test.ok('N723 een gesloten voorstel krijgt geen tweede tegenvoorstel',
+  counter_shift_proposal(test.id('P'), test.id('spP4c'), jsonb_build_array(jsonb_build_object('shiftId', test.id('shA'), 'kind', 'times',
+    'starts', ((current_date + 30) + time '12:00') at time zone 'Europe/Amsterdam',
+    'ends', ((current_date + 30) + time '20:00') at time zone 'Europe/Amsterdam'))) ->> 'code' = 'not_allowed');
+select test.keep('n724', respond_to_shift_proposal(test.id('Z1'),
+  (select id from shift_proposals where booking_id = test.id('bP4') and state = 'open' and side = 'hiring_org'), true));
+select test.ok('N724 akkoord van de zzp''er: de tijden van het tegenvoorstel gelden',
+  test.got('n724') ->> 'code' = 'ok'
+  and (select state = 'accepted' and starts_at = ((current_date + 30) + time '11:00') at time zone 'Europe/Amsterdam'
+         from shift_assignments where id = test.id('aZ1')));
+update shift_assignments set starts_at = null, ends_at = null where id = test.id('aZ1');
 select test.ok('N327 de laatste shift van een klus leeg maken is de klus annuleren',
   clear_assignment(test.id('P'), test.id('aZ1')) ->> 'code' = 'last_shift');
 

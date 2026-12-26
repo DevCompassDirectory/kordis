@@ -222,6 +222,23 @@ export function respondToTimes(
   });
 }
 
+/** Ander voorstel: other times of the company on the shifts of his proposal (answer-shifts, counter_shift_proposal). */
+export function counterTimes(
+  proposalId: string,
+  lines: Array<{
+    shiftId: string;
+    kind: "times";
+    starts: string;
+    ends: string;
+  }>,
+): Promise<FunctionResult<{ mailed: number }>> {
+  return callWithSession("answer-shifts", {
+    action: "counter",
+    proposalId,
+    lines,
+  });
+}
+
 export function keepAssignment(
   assignmentId: string,
 ): Promise<FunctionResult<{ mailed: number }>> {

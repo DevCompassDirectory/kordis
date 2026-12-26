@@ -5,6 +5,7 @@
 // - change: Akkoord or Kan ik niet on one changed shift (answer_shift_change);
 // - propose: other days or times (propose_shift_times);
 // - respond: Akkoord or Afwijzen on a proposal of the other side (respond_to_shift_proposal);
+// - counter: the planner answers a proposal of the zzp'er with other times (counter_shift_proposal, 0095);
 // - signOff: afmelden for one or more shifts, without a reason (sign_off);
 // - keep: Plek houden on a shift that began without an answer (keep_assignment).
 // A job of a zzp'er under a crew request (0085) goes the same way: the database hands answer and change to
@@ -17,8 +18,9 @@ export const MAX_ANSWERS_PER_HOUR = 200;
 
 const id = z.string().uuid();
 const ids = z.array(id).max(200);
+const timesLine = z.object({ shiftId: id, kind: z.literal("times"), starts: z.string().datetime({ offset: true }), ends: z.string().datetime({ offset: true }) });
 const line = z.discriminatedUnion("kind", [
-  z.object({ shiftId: id, kind: z.literal("times"), starts: z.string().datetime({ offset: true }), ends: z.string().datetime({ offset: true }) }),
+  timesLine,
   z.object({ shiftId: id, kind: z.literal("cannot") }),
   z.object({ shiftId: id, kind: z.literal("extra") }),
 ]);
@@ -28,6 +30,7 @@ export const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("change"), assignmentId: id, accept: z.boolean() }),
   z.object({ action: z.literal("propose"), bookingId: id, lines: z.array(line).min(1).max(200) }),
   z.object({ action: z.literal("respond"), proposalId: id, accept: z.boolean() }),
+  z.object({ action: z.literal("counter"), proposalId: id, lines: z.array(timesLine).min(1).max(200) }),
   z.object({ action: z.literal("signOff"), assignmentIds: z.array(id).min(1).max(200) }),
   z.object({ action: z.literal("keep"), assignmentId: id }),
 ]);
@@ -46,6 +49,8 @@ export function callFor(actor: string, input: Input): [string, Record<string, un
       return ["propose_shift_times", { p_actor: actor, p_booking: input.bookingId, p_lines: input.lines }];
     case "respond":
       return ["respond_to_shift_proposal", { p_actor: actor, p_proposal: input.proposalId, p_accept: input.accept }];
+    case "counter":
+      return ["counter_shift_proposal", { p_actor: actor, p_proposal: input.proposalId, p_lines: input.lines }];
     case "signOff":
       return ["sign_off", { p_actor: actor, p_assignments: input.assignmentIds }];
     case "keep":

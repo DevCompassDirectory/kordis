@@ -1,13 +1,38 @@
 // Bekijk voorstel (J2, TEKSTEN-APP-MPA 3): what a zzp'er proposes on days and times, next to what was asked, with
-// Akkoord or Afwijzen. A proposal on the price or the terms goes through Persoon inhuren. A counter-proposal of
-// the company on times comes later (ARCHITECTUUR 3.103).
+// Akkoord, Afwijzen or Ander voorstel: other times of the company per shift, filled with what he proposed (with
+// what was asked where he said Kan ik niet). A proposal on the price or the terms goes through Persoon inhuren
+// (ARCHITECTUUR 3.127).
 import "~/core/i18n/jobs";
 import { useState } from "react";
 import { formatShortDay } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
-import { TimesChange } from "~/core/patterns";
-import { Button, InlineNotice, Modal } from "~/core/ui";
-import { respondToTimes, type WorkerProposal } from "~/modules/projects/team";
+import { shiftMoment, shiftTimeOf, TimesChange } from "~/core/patterns";
+import { Button, Field, InlineNotice, Modal, TimeInput } from "~/core/ui";
+import {
+  counterTimes,
+  respondToTimes,
+  type WorkerProposal,
+  type WorkerProposalLine,
+} from "~/modules/projects/team";
+
+type Times = Record<string, { start: string; end: string }>;
+
+/** What the counter starts from: his times, or what was asked where he cannot. */
+function startTimes(lines: WorkerProposalLine[]): Times {
+  return Object.fromEntries(
+    lines.map((l) => [
+      l.shiftId,
+      {
+        start: shiftTimeOf(
+          l.kind === "times" && l.startsAt ? l.startsAt : l.askedStartsAt,
+        ),
+        end: shiftTimeOf(
+          l.kind === "times" && l.endsAt ? l.endsAt : l.askedEndsAt,
+        ),
+      },
+    ]),
+  );
+}
 
 export function TimesProposalDialog({
   proposal,
@@ -19,9 +44,39 @@ export function TimesProposalDialog({
   onDone: (message: string) => void;
 }) {
   const text = useText();
-  const [busy, setBusy] = useState<"accept" | "decline" | null>(null);
+  const [busy, setBusy] = useState<"accept" | "decline" | "counter" | null>(
+    null,
+  );
   const [failed, setFailed] = useState(false);
+  const [error, setError] = useState<"time" | "end" | null>(null);
+  const [times, setTimes] = useState<Times | null>(null);
   if (!proposal) return null;
+  // A shift he wants to add has no place of his yet; the company answers it with Akkoord or Afwijzen only.
+  const counterable = proposal.proposal.lines.filter((l) => l.kind !== "extra");
+
+  async function counter() {
+    if (!times) return;
+    const lines = [];
+    for (const l of counterable) {
+      const t = times[l.shiftId];
+      if (!t?.start || !t.end) return setError("time");
+      if (t.start === t.end) return setError("end");
+      const starts = shiftMoment(l.day, t.start);
+      lines.push({
+        shiftId: l.shiftId,
+        kind: "times" as const,
+        starts,
+        ends: shiftMoment(l.day, t.end, starts),
+      });
+    }
+    setError(null);
+    setFailed(false);
+    setBusy("counter");
+    const result = await counterTimes(proposal!.proposal.id, lines);
+    setBusy(null);
+    if (!result.ok) return setFailed(true);
+    onDone(text("team.proposal.counter.done"));
+  }
 
   async function answer(accept: boolean) {
     setBusy(accept ? "accept" : "decline");
@@ -43,23 +98,54 @@ export function TimesProposalDialog({
       onClose={onClose}
       title={text("team.proposal.title", { name: proposal.name })}
       footer={
-        <>
-          <Button
-            variant="ghost"
-            disabled={busy !== null}
-            onClick={() => void answer(false)}
-          >
-            {text("team.proposal.decline")}
-          </Button>
-          <Button
-            variant="primary"
-            loading={busy === "accept"}
-            disabled={busy !== null}
-            onClick={() => void answer(true)}
-          >
-            {text("team.proposal.accept")}
-          </Button>
-        </>
+        times ? (
+          <>
+            <Button
+              variant="ghost"
+              disabled={busy !== null}
+              onClick={() => {
+                setTimes(null);
+                setError(null);
+              }}
+            >
+              {text("common.cancel")}
+            </Button>
+            <Button
+              variant="primary"
+              loading={busy === "counter"}
+              disabled={busy !== null}
+              onClick={() => void counter()}
+            >
+              {text("job.propose.submit")}
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button
+              variant="ghost"
+              disabled={busy !== null}
+              onClick={() => void answer(false)}
+            >
+              {text("team.proposal.decline")}
+            </Button>
+            {counterable.length > 0 && (
+              <Button
+                disabled={busy !== null}
+                onClick={() => setTimes(startTimes(counterable))}
+              >
+                {text("team.proposal.counter")}
+              </Button>
+            )}
+            <Button
+              variant="primary"
+              loading={busy === "accept"}
+              disabled={busy !== null}
+              onClick={() => void answer(true)}
+            >
+              {text("team.proposal.accept")}
+            </Button>
+          </>
+        )
       }
     >
       <div
@@ -88,12 +174,48 @@ export function TimesProposalDialog({
                   )}
                 </span>
               )}
+              {times && times[l.shiftId] && (
+                <div className="mt-1 flex flex-wrap gap-3">
+                  <Field label={text("job.times.start")}>
+                    <TimeInput
+                      name={`counter-start-${l.shiftId}`}
+                      value={times[l.shiftId]!.start}
+                      onChange={(start) =>
+                        setTimes((all) => ({
+                          ...all,
+                          [l.shiftId]: { ...all![l.shiftId]!, start },
+                        }))
+                      }
+                    />
+                  </Field>
+                  <Field label={text("job.times.end")}>
+                    <TimeInput
+                      name={`counter-end-${l.shiftId}`}
+                      value={times[l.shiftId]!.end}
+                      onChange={(end) =>
+                        setTimes((all) => ({
+                          ...all,
+                          [l.shiftId]: { ...all![l.shiftId]!, end },
+                        }))
+                      }
+                    />
+                  </Field>
+                </div>
+              )}
             </li>
           ))}
         </ul>
         <p className="m-0 text-[13px] leading-5 text-text-secondary">
           {text("team.proposal.terms")}
         </p>
+        {error && (
+          <div role="alert">
+            <InlineNotice
+              variant="alert"
+              title={text(`job.times.error.${error}`)}
+            />
+          </div>
+        )}
         {failed && (
           <div role="alert">
             <InlineNotice

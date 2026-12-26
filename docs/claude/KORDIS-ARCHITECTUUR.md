@@ -1850,7 +1850,7 @@ Gebouwd in P.10. De keuzes die nergens stonden, de eenvoudigste:
 | Per shift accepteren | wat hij uitvinkt, wijst `answer-shifts` af vlak voor `respond-to-booking`. Wordt de klus geaccepteerd, dan worden de shifts die nog gevraagd waren geaccepteerd door een trigger in de database (`booking_takes_shifts`, migratie 0079). Zo kan een klus zonder shifts niet anders werken dan nu |
 | Nieuwe tijden | per shift Akkoord of Kan ik niet (`answer_shift_change`). Kan ik niet op de laatste shift kan niet: dan is het Ik kan toch niet, de hele klus |
 | Begonnen zonder antwoord | `shifts_without_answer` in de herinneringen zet een melding voor de planner, een keer per plek. In Inhuur staat dan Plek houden (`keep_assignment`) of Plek leegmaken |
-| Het voorstel van de zzp'er | `worker_proposals` geeft de open voorstellen van een project, voor Bekijk voorstel in Inhuur. Een tegenvoorstel van het bedrijf op tijden komt later; nu Akkoord of Afwijzen |
+| Het voorstel van de zzp'er | `worker_proposals` geeft de open voorstellen van een project, voor Bekijk voorstel in Inhuur, met Akkoord, Afwijzen en (sinds P.20, 3.127) Ander voorstel |
 | Een dag toevoegen | in het voorstel van de zzp'er komt later. Nu per shift Zoals gevraagd, Andere tijden of Kan ik niet |
 | De agenda | `my_shifts` geeft zijn eigen shifts. Een klus met shifts staat in de agenda als zijn shifts, elk op zijn dag met de tijd, gestippeld tot de planning is bevestigd. Een kaart met Afmelden. In het agendabestand (H6) staat elke shift met tijden en STATUS TENTATIVE of CONFIRMED |
 | Afmelden | zonder reden, zoals 3.90. In Inhuur zegt Wat op je wacht wie zich afmeldde als zijn plek open is, met Vervanger kiezen |
@@ -2381,4 +2381,16 @@ Keuzes waar PL-12 en E3 10 niets over zeggen.
 | `invite-connection` | een eigen set blijft alleen voor de zzp'er; zelf ingevulde voorwaarden mogen beide kanten meesturen. De database kon het al (0042) |
 | Teksten | vijf nieuw in TEKSTEN-APP-M2A: `agreement.offer.how`, `.set`, `.own`, `agreement.form.worker` en `clients.agreements.empty` |
 | De mail | dezelfde als bij elk voorstel, zonder prijs |
+
+### 3.127 Een tegenvoorstel op tijden (26-12, P.20)
+
+| Onderwerp | Keuze |
+|---|---|
+| Waar | Bekijk voorstel in Inhuur (J2) krijgt Ander voorstel naast Akkoord en Afwijzen. Per shift uit zijn voorstel een begin en een eind, ingevuld met wat hij voorstelde; waar hij Kan ik niet zei, met wat er gevraagd was. Daarna Voorstel versturen of Annuleren |
+| Wat het bedrijf voorstelt | alleen tijden, op de shifts van zijn voorstel. Een dag erbij komt met P.21. Een regel van een shift die hij erbij wil, heeft nog geen plek: die beantwoordt het bedrijf met Akkoord of Afwijzen |
+| De database | `counter_shift_proposal` (0095) maakt het voorstel van het bedrijf via `propose_shift_times` en zet dat van de zzp'er op de nieuwe stand `countered`, in een stap. Per klus en kant blijft er hooguit een open voorstel |
+| De functie | `answer-shifts` met de actie `counter`, zoals de andere antwoorden op shifts (3.103) |
+| Bij de zzp'er | niets nieuws: het voorstel van het bedrijf staat al op D2 en F4 met Akkoord en Afwijzen (een verstuurde klus), of per shift als Wacht op je akkoord over tijden (een geaccepteerde klus). Na Afwijzen kan hij een nieuw voorstel doen |
+| In Inhuur | zijn plek blijft staan zoals hij was tot hij antwoordt; geen eigen tekst Wacht op {naam} |
+| De mail | dezelfde als bij elk voorstel van het bedrijf op tijden, zonder prijs |
 

@@ -4723,7 +4723,7 @@ create table shift_proposals (
   booking_id  uuid not null references bookings(id) on delete cascade,
   side        text not null check (side in ('hiring_org', 'worker')),
   proposed_by uuid references profiles(id) on delete set null,
-  state       text not null default 'open' check (state in ('open', 'accepted', 'declined', 'withdrawn')),
+  state       text not null default 'open' check (state in ('open', 'accepted', 'declined', 'withdrawn', 'countered')),
   answered_by uuid references profiles(id) on delete set null,
   answered_at timestamptz
 );
@@ -4743,6 +4743,7 @@ create table shift_proposal_lines (
 |---|---|
 | `propose_shift_times` | een voorstel van de zzp'er op zijn eigen shifts, of van het bedrijf op de tijden van zijn shifts |
 | `respond_to_shift_proposal` | de andere kant antwoordt. Akkoord: de shifts van zijn klus worden wat er voorgesteld is. Afwijzen van een voorstel van de zzp'er laat alles zoals het was. Zegt de zzp'er nee op nieuwe tijden van het bedrijf, dan komen die plekken open (J1 5) |
+| `counter_shift_proposal` | het bedrijf beantwoordt een open voorstel van de zzp'er met andere tijden per shift (Ander voorstel, P.20). In een stap: het voorstel van het bedrijf wordt gemaakt zoals bij `propose_shift_times`, met dezelfde melding en mail, en dat van de zzp'er krijgt de stand `countered`. Alleen tijden, alleen wie de klus mag beheren (0095) |
 
 ### 15.4 Afmelden, bevestigen en eigen personeel
 
