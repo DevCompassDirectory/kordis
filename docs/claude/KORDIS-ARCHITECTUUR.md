@@ -2406,3 +2406,18 @@ Keuzes waar PL-12 en E3 10 niets over zeggen.
 | Ander voorstel | gaat alleen over de bestaande shifts; de dag erbij valt weg. Wil het bedrijf die dag wel, dan gaat het eerst akkoord, of zet de planner de shift zelf in Dagen |
 | Teksten | geen nieuwe: `job.times.addDay`, `.addDay.date`, `.addDay.remove`, `job.times.row.added` en `job.times.row.other` stonden er al |
 
+### 3.129 De hoofdflow van Planning als test (26-12, P.22)
+
+`e2e/planning.spec.ts` speelt PL-1 na in drie browsers: de planner, de zzp'er en een medewerker. `npm run e2e` draait nu beide tests.
+
+| Onderwerp | Keuze |
+|---|---|
+| Wat de test doet | De planner maakt een project met de rol Rigger en de elf vragen, zet in Opzet een shift Opbouw met twee plekken, plant in Inhuur een eigen medewerker meteen in en nodigt een zzp'er uit zijn netwerk uit voor de andere plek, met een prijs per uur. De zzp'er krijgt de mail `job.inviteShifts`, opent de klus en accepteert. De planner ziet Alle plekken zijn bezet en bevestigt de planning. De zzp'er en de medewerker zien de shift in hun agenda als bevestigd (`data-confirmed="true"`) |
+| Binnen het project | Elk adres waar de planner komt nadat het project er is, begint met het adres van het project. De test faalt als hij ergens anders heen moet |
+| Accounts vooraf | De zzp'er, zijn verbinding met het bedrijf en de medewerker met zijn rol maakt de test vooraf met de service role (`createWorker`, `connect`, `createMember`, `giveRole` in `e2e/support/accounts.ts`), zoals registreren, een kennismaking accepteren en Eigen personeel het doen. Een account maken in de flow test de hoofdflow al. Alleen adressen op `kordis-proef.invalid` |
+| Het dossier | Blijft bij de hoofdflow van 2.19. Deze test gaat over de planning |
+| Gedeeld | `e2e/support/flow.ts` met inloggen, een project maken, een rol met de elf antwoorden toevoegen en een stap van het project openen. Beide tests gebruiken het |
+| De hoofdflow hersteld | Sinds D.7 en P.9b klopte hij niet meer: Rol toevoegen en dan Nieuwe rol, de laatste vraag vouwt de kaart meteen dicht, een dossier zoeken in de kaart Mensen en hun dossier (niet in Wat op je wacht erboven), de 13 bevestigde vragen per vraag tellen, en Compleet: er wordt op niemand meer gewacht (`dossier.locked.complete` bestaat niet meer) |
+| Wachten | `actionTimeout` en `navigationTimeout` van 30 seconden in `playwright.config.ts`, omdat de functies in het project soms traag opstarten |
+| Opruimen | Elke run laat accounts achter in het project. `supabase/admin/e2e-opruimen.sql` ruimt ze op, ook de tabellen van Planning, via de verwijzingen |
+

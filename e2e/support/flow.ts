@@ -1,0 +1,118 @@
+// What the tests in the browser share (steps 2.19 and P.22, ARCHITECTUUR 3.81 and 3.129): the moments and the
+// addresses, a second browser, logging in, and the start of a project: making it, and a role with its eleven
+// questions. Every button and label is found by its text, through t().
+import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from "@playwright/test";
+import { href, paths, type RouteKey } from "../../src/core/routing/paths.ts";
+import type { Account } from "./accounts.ts";
+import { t } from "./texts.ts";
+
+// The answers to the eleven questions of the role, by place: 0 is a, 1 is b, 2 is c. A rigger who works for
+// several clients: his own result and his own tools, the times and the safety rules from the event. Never c,
+// so no viewpoint points towards employment and the outcome is Zelfstandig.
+export const roleAnswers = [0, 1, 1, 0, 1, 1, 0, 0, 0, 0, 0] as const;
+export const roleName = "Rigger";
+
+/** The clock of the laptop and that of the database may differ a little; a mail is looked for from a bit earlier. */
+const clockSlackMs = 30_000;
+
+/** A day without a time, some days from today, as 2027-01-14. */
+export function dayFromToday(days: number): string {
+  const day = new Date();
+  day.setDate(day.getDate() + days);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
+}
+
+/** The moment to look for mails from: just before an action that sends one. */
+export function mailSince(): Date {
+  return new Date(Date.now() - clockSlackMs);
+}
+
+/** The address of a page from the register as a pattern, with a group per parameter, ignoring the query. */
+export function route(key: RouteKey): RegExp {
+  const path = paths[key].path
+    .split(/(:\w+)/)
+    .map((part) => (part.startsWith(":") ? "([^/?#]+)" : part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")))
+    .join("");
+  return new RegExp(`${path}/?(?:[?#].*)?$`);
+}
+
+export function fullName(person: Account): string {
+  return `${person.firstName} ${person.lastName}`;
+}
+
+/** A context of its own, with the options of the project: a second person in a second browser. */
+export async function freshContext(browser: Browser): Promise<BrowserContext> {
+  const use = test.info().project.use;
+  return browser.newContext({ baseURL: use.baseURL, locale: use.locale, timezoneId: use.timezoneId });
+}
+
+/** A radio button that only turns on once the answer is saved: click, then wait until it is on. */
+export async function chooseSaved(radio: Locator): Promise<void> {
+  await radio.click();
+  await expect(radio).toBeChecked();
+}
+
+/** Logs in on C1 and waits for the page the account starts on, or only until he is past the login. */
+export async function logIn(page: Page, person: Account, start?: RouteKey): Promise<void> {
+  await page.goto(href("login"));
+  await page.getByLabel(t("auth:login.email"), { exact: true }).fill(person.email);
+  await page.getByLabel(t("auth:login.password"), { exact: true }).fill(person.password);
+  await page.getByRole("button", { name: t("auth:login.submit"), exact: true }).click();
+  if (start) await expect(page).toHaveURL(route(start));
+  else await expect(page).not.toHaveURL(route("login"));
+}
+
+/** From the start of the planner: Project aanmaken (E3). Lands on Opzet of the new project; gives its id. */
+export async function createProject(page: Page, name: string, startsOn: string, endsOn: string): Promise<string> {
+  await page.getByRole("link", { name: t("start:empty.new.1") }).click();
+  await expect(page).toHaveURL(route("projectNew"));
+  await expect(page.getByRole("heading", { name: t("project:new.title"), level: 1 })).toBeVisible();
+  await page.getByLabel(t("project:name"), { exact: true }).fill(name);
+  await page.getByLabel(t("project:period.from"), { exact: true }).fill(startsOn);
+  await page.getByLabel(t("project:period.to"), { exact: true }).fill(endsOn);
+  await page.getByRole("button", { name: t("project:new.submit"), exact: true }).click();
+  await expect(page).toHaveURL(route("projectRoles"));
+  const id = route("projectRoles").exec(new URL(page.url()).pathname)?.[1] ?? "";
+  expect(id).not.toBe("");
+  await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
+  return id;
+}
+
+/** On Opzet: Rol toevoegen (E11), a new role without certificates, and its eleven questions by place. */
+export async function addRole(page: Page): Promise<void> {
+  await page.getByRole("link", { name: t("roles:add"), exact: true }).first().click();
+  await expect(page).toHaveURL(route("projectRoleNew"));
+  // First the choice: one of our roles, an example, or a new one (E11, ARCHITECTUUR 3.96).
+  await page.getByRole("button", { name: t("roles:pick.newButton"), exact: true }).click();
+  await page.getByLabel(t("role:name"), { exact: true }).fill(roleName);
+  // No required certificates: the picker stays empty, the period and the country come from the project.
+  await page.locator("[data-page='role-new']").getByRole("button", { name: t("roles:add"), exact: true }).click();
+  // The new role opens on its own address; /rollen/nieuw has the same form.
+  await expect(page).not.toHaveURL(route("projectRoleNew"));
+  await expect(page).toHaveURL(route("projectRole"));
+  await expect(page.getByRole("heading", { name: t("role:part2") })).toBeVisible();
+
+  const total = roleAnswers.length;
+  for (const [index, choice] of roleAnswers.entries()) {
+    const number = index + 1;
+    await expect(page.getByText(t("question:progress", { number, total }), { exact: true })).toBeVisible();
+    const radio = page.getByRole("radiogroup").getByRole("radio").nth(choice);
+    // After the last answer the questions fold away at once (E11 3.2): then the radio is gone.
+    if (number === total) await radio.click();
+    else {
+      await chooseSaved(radio);
+      await page.getByRole("button", { name: t("question:next"), exact: true }).click();
+    }
+  }
+  await expect(page.getByText(t("role:part2.done"), { exact: true })).toBeVisible();
+}
+
+/** A step of the project (E4): Opzet, Inhuur or Dossiers, by the key of its text. */
+export async function openStep(page: Page, step: "setup" | "team" | "dossiers", key: RouteKey): Promise<void> {
+  await page
+    .getByRole("navigation", { name: t("project:steps.label") })
+    .getByRole("link", { name: new RegExp(t(`project:steps.${step}`)) })
+    .click();
+  await expect(page).toHaveURL(route(key));
+}

@@ -93,6 +93,9 @@ Gebruik twee eigen accounts, een als bedrijf en een als zzp'er, of het testaccou
     1. Log in als zzp'er, open een klus met shifts en kies Andere dagen of tijden voorstellen. Kies Een dag toevoegen, vul een dag, een begin en een eind in en verstuur.
     2. Log in als planner en open Inhuur van dat project. Bij Bekijk voorstel staat de dag als Dag erbij met de tijden. Kies Akkoord.
     3. In Dagen staat nu een shift op die dag met de naam van zijn rol, en hij staat erop.
+33. **De hoofdflow van Planning als test** (P.22, 26-12).
+    1. Draai `npm run e2e`. Beide tests moeten groen zijn: de hoofdflow en die van Planning.
+    2. Ruim daarna de accounts van de test op met `supabase/admin/e2e-opruimen.sql` in de SQL editor van Supabase.
 
 ## 2a. Het nieuwe ontwerp (MD, besloten op 26-12)
 

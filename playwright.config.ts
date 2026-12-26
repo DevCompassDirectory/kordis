@@ -17,6 +17,9 @@ export default defineConfig({
     baseURL: "http://localhost:5173",
     locale: "nl-NL",
     timezoneId: "Europe/Amsterdam",
+    // One step that waits longer than this has gone wrong: say so soon, not at the end of the five minutes.
+    actionTimeout: 30_000,
+    navigationTimeout: 30_000,
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },

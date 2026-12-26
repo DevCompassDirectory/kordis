@@ -1,7 +1,8 @@
 // The accounts of a run (step 2.19). Every run has its own addresses on the test domain, so what an
 // earlier run left behind never gets in the way. The planner gets a company the way registering with a
 // pilot invitation makes one: through register_account, with the core of the pilot and the acceptances.
-// The zzp'er makes his own account in the flow.
+// In the main flow the zzp'er makes his own account. The test of Planning (P.22) makes its zzp'er and a
+// medewerker of the planner's company here, the way registering and accepting an invitation do.
 import { randomBytes } from "node:crypto";
 import { legalDocuments } from "../../supabase/functions/_shared/legal.ts";
 import { admin, assertTestAddress } from "./admin.ts";
@@ -80,3 +81,78 @@ export async function createPlanner(run: string): Promise<Planner> {
   if (accepted.error) throw new Error(`legal_acceptances: ${accepted.error.message}`);
   return { ...person, userId, orgId, orgName };
 }
+
+/** A user of the test whose address is confirmed. */
+async function createUser(person: Account): Promise<string> {
+  const created = await admin().auth.admin.createUser({ email: person.email, password: person.password, email_confirm: true });
+  if (created.error || !created.data.user) throw new Error(`createUser: ${created.error?.message}`);
+  return created.data.user.id;
+}
+
+/** A zzp'er with his own one-person business, as registering does (register_account, kind sole_trader). */
+export async function createWorker(run: string): Promise<Account & { userId: string; orgId: string }> {
+  const person = account(run, "zzp", "Sven", `Zzp ${run}`);
+  const userId = await createUser(person);
+  const versions = Object.fromEntries(Object.entries(legalDocuments).map(([key, doc]) => [key, doc.version]));
+  const registered = await admin().rpc("register_account", {
+    p_user_id: userId,
+    p_email: person.email,
+    p_first_name: person.firstName,
+    p_last_name: person.lastName,
+    p_kind: "sole_trader",
+    p_org_name: `${person.firstName} ${person.lastName} Rigging`,
+    p_country: "NL",
+    p_registration_kind: "kvk",
+    p_registration_number: "00000000",
+    p_trade_register_number: null,
+    p_vat_number: null,
+    p_sector: "events",
+    p_invite_hash: null,
+    p_versions: versions,
+    p_ip: "127.0.0.1",
+  });
+  const row = (Array.isArray(registered.data) ? registered.data[0] : registered.data) as { code: string; org_id: string } | null;
+  if (registered.error || row?.code !== "ok") throw new Error(`register_account: ${registered.error?.message ?? row?.code}`);
+  return { ...person, userId, orgId: row.org_id };
+}
+
+/** The zzp'er in the network of the planner's company, as accepting an introduction makes it (E10, KE-2). */
+export async function connect(planner: Planner, worker: { userId: string; orgId: string; email: string }): Promise<void> {
+  const made = await admin().from("connections").insert({
+    hiring_org_id: planner.orgId,
+    worker_org_id: worker.orgId,
+    worker_profile_id: worker.userId,
+    invite_email: worker.email,
+    initiated_by_side: "hiring_org",
+    state: "active",
+    accepted_at: new Date().toISOString(),
+    created_by: planner.userId,
+  });
+  if (made.error) throw new Error(`connections: ${made.error.message}`);
+}
+
+/** A medewerker of the planner's company, as accepting an invitation of Eigen personeel makes one (accept_org_invite). */
+export async function createMember(run: string, planner: Planner): Promise<Account & { userId: string; memberId: string }> {
+  const person = account(run, "medewerker", "Mila", `Medewerker ${run}`);
+  const userId = await createUser(person);
+  const db = admin();
+  const profile = await db.from("profiles").insert({ id: userId, first_name: person.firstName, last_name: person.lastName, email: person.email });
+  if (profile.error) throw new Error(`profiles: ${profile.error.message}`);
+  const member = await db
+    .from("org_members")
+    .insert({ org_id: planner.orgId, profile_id: userId, role: "employee", invited_at: new Date().toISOString(), joined_at: new Date().toISOString() })
+    .select("id")
+    .single();
+  if (member.error || !member.data) throw new Error(`org_members: ${member.error?.message}`);
+  return { ...person, userId, memberId: (member.data as { id: string }).id };
+}
+
+/** Gives a medewerker a role of his company by its name, as Eigen personeel does (J6, member_work_roles). */
+export async function giveRole(orgId: string, memberId: string, roleName: string): Promise<void> {
+  const db = admin();
+  const role = await db.from("work_roles").select("id").eq("org_id", orgId).eq("name", roleName).limit(1).single();
+  if (role.error || !role.data) throw new Error(`work_roles: ${role.error?.message}`);
+  const given = await db.from("member_work_roles").insert({ org_id: orgId, org_member_id: memberId, work_role_id: (role.data as { id: string }).id });
+  if (given.error) throw new Error(`member_work_roles: ${given.error.message}`);
+}
+

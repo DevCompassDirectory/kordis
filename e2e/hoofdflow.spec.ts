@@ -7,17 +7,27 @@
 // Every button, label and heading is found by its text from src/core/i18n/locales/nl, through t(). The
 // questions of the checklist and of the intake come from the database: those answers are chosen by their
 // place in the list (a, b, c), never by their Dutch label.
-import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from "@playwright/test";
-import { href, paths, type RouteKey } from "../src/core/routing/paths.ts";
+import { expect, type Locator, type Page, test } from "@playwright/test";
+import { href, paths } from "../src/core/routing/paths.ts";
 import { account, type Account, createPlanner, type Planner, runMark } from "./support/accounts.ts";
 import { removeFiles, runFolders } from "./support/cleanup.ts";
+import {
+  addRole,
+  chooseSaved,
+  createProject,
+  dayFromToday,
+  freshContext,
+  fullName,
+  logIn,
+  mailSince,
+  openStep,
+  roleAnswers,
+  roleName,
+  route,
+} from "./support/flow.ts";
 import { linkIn, waitForMail } from "./support/mailbox.ts";
 import { t, tPattern } from "./support/texts.ts";
 
-// The answers to the eleven questions of the role, by place: 0 is a, 1 is b, 2 is c. A rigger who works for
-// several clients: his own result and his own tools, the times and the safety rules from the event. Never c,
-// so no viewpoint points towards employment and the outcome is Zelfstandig.
-const roleAnswers = [0, 1, 1, 0, 1, 1, 0, 0, 0, 0, 0] as const;
 // Question 12 and 13, about him as an entrepreneur, as his intake says.
 const personAnswers = [0, 0] as const;
 // The intake (F2) by the key of the question: the place of the answer, or the year for a year.
@@ -34,34 +44,9 @@ const intakeAnswers: Record<string, number> = {
   subcontracts: 1,
 };
 
-const roleName = "Rigger";
 const hourlyRate = "65";
 /** A number of eight digits that the KvK never gives out. */
 const kvkNumber = "00000000";
-/** The clock of the laptop and that of the database may differ a little; a mail is looked for from a bit earlier. */
-const clockSlackMs = 30_000;
-
-/** A day without a time, some days from today, as 2027-01-14. */
-function dayFromToday(days: number): string {
-  const day = new Date();
-  day.setDate(day.getDate() + days);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
-}
-
-/** The moment to look for mails from: just before an action that sends one. */
-function mailSince(): Date {
-  return new Date(Date.now() - clockSlackMs);
-}
-
-/** The address of a page from the register as a pattern, with a group per parameter, ignoring the query. */
-function route(key: RouteKey): RegExp {
-  const path = paths[key].path
-    .split(/(:\w+)/)
-    .map((part) => (part.startsWith(":") ? "([^/?#]+)" : part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")))
-    .join("");
-  return new RegExp(`${path}/?(?:[?#].*)?$`);
-}
 
 /** The text of a key with the values the test knows filled in, the rest as a wildcard. */
 function textWith(key: string, values: Record<string, string | number>): RegExp {
@@ -69,29 +54,14 @@ function textWith(key: string, values: Record<string, string | number>): RegExp 
   return new RegExp(parts.join(".+"));
 }
 
-function fullName(person: Account): string {
-  return `${person.firstName} ${person.lastName}`;
-}
-
-/** A context of its own, with the options of the project: a second person in a second browser. */
-async function freshContext(browser: Browser): Promise<BrowserContext> {
-  const use = test.info().project.use;
-  return browser.newContext({ baseURL: use.baseURL, locale: use.locale, timezoneId: use.timezoneId });
-}
-
 /**
  * The row of a person in Inhuur (J2) or in Dossiers (E4.1): in the list of people, not in Wat op je wacht. The
  * list of a group holds his row, so the item without a list inside.
  */
 function personRow(page: Page, person: Account): Locator {
-  const list = page.locator("[data-team-people], section[aria-labelledby='dossier-people-title']");
+  // In Dossiers the card Mensen en hun dossier, not Wat op je wacht above it.
+  const list = page.locator("[data-team-people]").or(page.getByRole("region", { name: t("project:section.people") }));
   return list.getByRole("listitem").filter({ hasText: person.lastName }).filter({ hasNot: page.getByRole("listitem") });
-}
-
-/** A radio button that only turns on once the answer is saved: click, then wait until it is on. */
-async function chooseSaved(radio: Locator): Promise<void> {
-  await radio.click();
-  await expect(radio).toBeChecked();
 }
 
 test.describe.configure({ mode: "serial" });
@@ -123,52 +93,20 @@ test("de hoofdflow: van project tot twee handtekeningen", async ({ page, browser
   const zzpPage = await worker.newPage();
 
   await test.step("A: de planner logt in en komt op het startpunt", async () => {
-    await page.goto(href("login"));
-    await page.getByLabel(t("auth:login.email"), { exact: true }).fill(planner.email);
-    await page.getByLabel(t("auth:login.password"), { exact: true }).fill(planner.password);
-    await page.getByRole("button", { name: t("auth:login.submit"), exact: true }).click();
-    await expect(page).toHaveURL(route("start"));
+    await logIn(page, planner, "start");
   });
 
   await test.step("A: de planner maakt het project aan", async () => {
-    await page.getByRole("link", { name: t("start:empty.new.1") }).click();
-    await expect(page).toHaveURL(route("projectNew"));
-    await expect(page.getByRole("heading", { name: t("project:new.title"), level: 1 })).toBeVisible();
-    await page.getByLabel(t("project:name"), { exact: true }).fill(projectName);
-    await page.getByLabel(t("project:period.from"), { exact: true }).fill(startsOn);
-    await page.getByLabel(t("project:period.to"), { exact: true }).fill(endsOn);
-    await page.getByRole("button", { name: t("project:new.submit"), exact: true }).click();
-    await expect(page).toHaveURL(route("projectRoles"));
-    projectId = route("projectRoles").exec(new URL(page.url()).pathname)?.[1] ?? "";
-    expect(projectId).not.toBe("");
-    await expect(page.getByRole("heading", { name: projectName, level: 1 })).toBeVisible();
+    projectId = await createProject(page, projectName, startsOn, endsOn);
   });
 
   await test.step("A: de planner zet een rol op het project en beantwoordt de elf vragen", async () => {
-    await page.getByRole("button", { name: t("roles:add.new") }).click();
-    await expect(page).toHaveURL(route("projectRoleNew"));
-    await page.getByLabel(t("role:name"), { exact: true }).fill(roleName);
-    // No required certificates: the picker stays empty, the period and the country come from the project.
-    await page.getByRole("button", { name: t("role:save"), exact: true }).click();
-    // The new role opens on its own address; /rollen/nieuw has the same form.
-    await expect(page).not.toHaveURL(route("projectRoleNew"));
-    await expect(page).toHaveURL(route("projectRole"));
-    await expect(page.getByRole("heading", { name: t("role:part2") })).toBeVisible();
-
-    const total = roleAnswers.length;
-    for (const [index, choice] of roleAnswers.entries()) {
-      const number = index + 1;
-      await expect(page.getByText(t("question:progress", { number, total }), { exact: true })).toBeVisible();
-      await chooseSaved(page.getByRole("radiogroup").getByRole("radio").nth(choice));
-      if (number < total) await page.getByRole("button", { name: t("question:next"), exact: true }).click();
-    }
-    await expect(page.getByText(t("role:part2.done"), { exact: true })).toBeVisible();
+    await addRole(page);
   });
 
   await test.step("A: de planner huurt de zzp'er in op zijn e-mailadres, met afspraken", async () => {
     // The project has roles and no shifts: Inhuur, and there Persoon inhuren zonder shifts (E4 4, J2 3).
-    await page.getByRole("navigation", { name: t("project:steps.label") }).getByRole("link", { name: new RegExp(t("project:steps.team")) }).click();
-    await expect(page).toHaveURL(route("projectTeam"));
+    await openStep(page, "team", "projectTeam");
     await page.getByRole("link", { name: t("team:hireWithoutShifts"), exact: true }).first().click();
     await expect(page).toHaveURL(route("projectHire"));
     await expect(page.getByRole("heading", { name: t("hire:title"), exact: true })).toBeVisible();
@@ -277,7 +215,7 @@ test("de hoofdflow: van project tot twee handtekeningen", async ({ page, browser
     await expect(step1.getByText(tPattern("complete:facts.row")).first()).toBeVisible();
     await step1.getByRole("button", { name: tPattern("complete:allRead") }).click();
     await expect(step1.getByText(tPattern("complete:allRead.done"))).toBeVisible();
-    await expect(page.getByText(t("complete:progress", { done: roleAnswers.length, total: roleAnswers.length + personAnswers.length }), { exact: true })).toBeVisible();
+    await expect(page.getByText(t("complete:progress", { done: roleAnswers.length, total: roleAnswers.length + personAnswers.length }), { exact: true }).first()).toBeVisible();
 
     // Step 2: the two questions about him as an entrepreneur, one after the other, with his intake.
     const total = roleAnswers.length + personAnswers.length;
@@ -287,7 +225,9 @@ test("de hoofdflow: van project tot twee handtekeningen", async ({ page, browser
       await expect(step2.getByText(t("question:progress", { number, total }), { exact: true })).toBeVisible();
       await chooseSaved(step2.getByRole("radiogroup").getByRole("radio").nth(choice));
     }
-    await expect(page.getByText(t("complete:progress", { done: total, total }), { exact: true })).toBeVisible();
+    // All thirteen confirmed: each says so, and the outcome can be seen.
+    await expect(step2.getByText(t("complete:confirmed"), { exact: true })).toHaveCount(personAnswers.length);
+    await expect(page.getByRole("button", { name: t("complete:outcome"), exact: true })).toBeEnabled();
 
     await page.getByRole("button", { name: t("complete:outcome"), exact: true }).click();
     await expect(page).toHaveURL(route("projectDossiers"));
@@ -356,7 +296,8 @@ test("de hoofdflow: van project tot twee handtekeningen", async ({ page, browser
     await expect(row.getByText(t("status:step.complete"), { exact: true })).toBeVisible();
     await row.getByRole("button", { name: t("status:step.action.complete"), exact: true }).click();
     await expect(page).toHaveURL(route("dossier"));
-    await expect(page.getByText(t("dossier:locked.complete"), { exact: true })).toBeVisible();
+    // Since D.7 the dossier no longer says it is complete in a line: nobody is waited for any more (ARCHITECTUUR 3.129).
+    await expect(page.getByText(tPattern("dossier:locked.waiting"))).toHaveCount(0);
     await expect(page.getByText(tPattern("dossier:documents.signed"))).toHaveCount(2);
     await expect(page.getByText(textWith("dossier:documents.signed", { name: fullName(planner) }))).toBeVisible();
     await expect(page.getByText(textWith("dossier:documents.signed", { name: fullName(zzp) }))).toBeVisible();
