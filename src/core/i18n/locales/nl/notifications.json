@@ -14,5 +14,6 @@
   "deadlineMark": "Termijn",
   "yesterday": "Gisteren",
   "more": "Oudere meldingen",
-  "unnamedInquiry": "je uitvraag"
+  "unnamedInquiry": "je uitvraag",
+  "empty.unread": "Je hebt alles gelezen."
 }

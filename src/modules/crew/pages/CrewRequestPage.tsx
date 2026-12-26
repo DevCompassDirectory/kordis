@@ -5,7 +5,8 @@
 // job; on his last shift the function says last_shift and the page asks to cancel the job (cancel-booking) first.
 // Opening marks a new request Bekeken (view_crew_request). The company
 // never sees this page: it sees per slot the name and whether a required certificate is missing (crew_request_names).
-// Bericht sturen and Naar de chat come with Berichten (P.14). The DOSSIER 7.4 notice for someone in service is not
+// Bericht sturen opens the conversation between the two companies in Berichten (J8, P.14); once names are given,
+// Naar de chat opens the chat of the project there. The DOSSIER 7.4 notice for someone in service is not
 // shown: open point 2 of J12 is with the jurist, and the simplest choice is to show nothing.
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
@@ -30,6 +31,7 @@ import { ReplaceDialog } from "~/modules/crew/components/ReplaceDialog";
 import { RequestSlots } from "~/modules/crew/components/RequestSlots";
 import { requestWordText } from "~/modules/crew/components/RequestList";
 import { SupplyNotice } from "~/modules/crew/components/SupplyNotice";
+import { MessageButton } from "~/modules/messages";
 import { type WithdrawnSlot, WithdrawnSlotDialog } from "~/modules/crew/components/WithdrawnSlotDialog";
 import { rateText, surchargeKinds, surchargesFromColumns, surchargeText } from "~/modules/crew/crewAgreements";
 import {
@@ -230,6 +232,17 @@ function Loaded({ party, detail }: { party: ActiveParty; detail: RequestDetail }
         <span data-request-word={detail.word} className="font-medium text-text-primary">
           {requestWordText(detail.word, filled, total, text)}
         </span>
+      </div>
+      <div data-request-talk className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <MessageButton label={text("crewRequests.detail.message")} kind="supplier" name={orgName} withId={detail.clientOrgId} />
+        {placed && (
+          <span className="flex flex-col gap-0.5">
+            <Link className="w-fit text-[14px]" to={href("conversation", { soort: "project", id: detail.project.id })}>
+              {text("crewRequests.detail.chat")}
+            </Link>
+            <span className="text-[13px] leading-5 text-text-muted">{text("crewRequests.detail.chat.note")}</span>
+          </span>
+        )}
       </div>
       <SupplyNotice supplies={party.canSupplyCrew === true} open={detail.open} owner={party.role === "owner"} off="crewRequests.blocked.off" closed="crewRequests.closed" />
       {detail.word === "cancelled" && (

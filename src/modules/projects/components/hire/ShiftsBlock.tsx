@@ -1,8 +1,12 @@
-// Blok 2 De shifts (E6, from Inhuur J2): the shifts the planner chose, each with its role, and Weghalen. The days
-// of the job follow from them. A shift has no price of its own: the terms are for the whole job (J1 8).
+// Blok 2 De shifts (E6, from Inhuur J2): the shifts the planner chose, each with its role, and Weghalen on its line.
+// The days of the job follow from them. A shift has no price of its own: the terms are for the whole job (J1 8),
+// which the footer of the card says.
 import { useText } from "~/core/i18n/useText";
-import { ShiftLine } from "~/core/patterns";
-import { Button, Card, InlineNotice } from "~/core/ui";
+import { Button, Card, InlineNotice, List } from "~/core/ui";
+import {
+  ShiftListRow,
+  shiftColumns,
+} from "~/modules/projects/components/team/ShiftListRow";
 
 export interface ChosenShift {
   shiftId: string;
@@ -16,26 +20,57 @@ export interface ChosenShift {
   slotId?: string;
 }
 
-export function ShiftsBlock({ shifts, onRemove, error }: { shifts: ChosenShift[]; onRemove: (shiftId: string, roleId: string) => void; error?: string }) {
+export function ShiftsBlock({
+  shifts,
+  onRemove,
+  error,
+}: {
+  shifts: ChosenShift[];
+  onRemove: (shiftId: string, roleId: string) => void;
+  error?: string;
+}) {
   const text = useText();
   return (
-    <Card title={text("hire.shifts.title")}>
-      <div className="flex flex-col gap-3" data-hire-shifts={shifts.length}>
-        <p className="m-0 text-[14px] leading-[22px] text-text-secondary">{text("hire.shifts.hint")}</p>
-        <ul className="m-0 flex list-none flex-col gap-1 p-0">
+    <Card
+      title={text("hire.shifts.title")}
+      count={shifts.length}
+      flush
+      footer={
+        <p className="m-0 text-[13px] leading-5 text-text-muted">
+          {text("hire.terms.perJob")}
+        </p>
+      }
+    >
+      <div className="flex flex-col" data-hire-shifts={shifts.length}>
+        <div className="flex flex-col gap-3 border-b border-border-subtle px-4 py-3">
+          <p className="m-0 text-[14px] leading-[22px] text-text-secondary">
+            {text("hire.shifts.hint")}
+          </p>
+          {error && <InlineNotice variant="alert" title={error} />}
+        </div>
+        <List bare columns={shiftColumns}>
           {shifts.map((s) => (
-            <li key={`${s.shiftId}|${s.roleId}`} className="flex flex-wrap items-center justify-between gap-2">
-              <ShiftLine day={s.day} startsAt={s.startsAt} endsAt={s.endsAt} name={s.name} roleName={s.roleName} />
-              {shifts.length > 1 && (
-                <Button size="sm" variant="ghost" onClick={() => onRemove(s.shiftId, s.roleId)}>
-                  {text("hire.shifts.remove", { shift: s.name })}
-                </Button>
-              )}
-            </li>
+            <ShiftListRow
+              key={`${s.shiftId}|${s.roleId}`}
+              day={s.day}
+              startsAt={s.startsAt}
+              endsAt={s.endsAt}
+              name={s.name}
+              roleName={s.roleName}
+              trailing={
+                shifts.length > 1 ? (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => onRemove(s.shiftId, s.roleId)}
+                  >
+                    {text("hire.shifts.remove", { shift: s.name })}
+                  </Button>
+                ) : undefined
+              }
+            />
           ))}
-        </ul>
-        <p className="m-0 text-[13px] leading-5 text-text-muted">{text("hire.terms.perJob")}</p>
-        {error && <InlineNotice variant="alert" title={error} />}
+        </List>
       </div>
     </Card>
   );

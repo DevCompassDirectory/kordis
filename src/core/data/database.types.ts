@@ -1705,6 +1705,7 @@ export type Database = {
           profile_a: string | null
           profile_b: string | null
           project_id: string | null
+          supplier_org_id: string | null
           worker_org_id: string | null
           worker_profile_id: string | null
           conversation_closed: string | null
@@ -1721,6 +1722,7 @@ export type Database = {
           profile_a?: string | null
           profile_b?: string | null
           project_id?: string | null
+          supplier_org_id?: string | null
           worker_org_id?: string | null
           worker_profile_id?: string | null
         }
@@ -1734,6 +1736,7 @@ export type Database = {
           profile_a?: string | null
           profile_b?: string | null
           project_id?: string | null
+          supplier_org_id?: string | null
           worker_org_id?: string | null
           worker_profile_id?: string | null
         }
@@ -1799,6 +1802,20 @@ export type Database = {
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_supplier_org_id_fkey"
+            columns: ["supplier_org_id"]
+            isOneToOne: false
+            referencedRelation: "org_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_supplier_org_id_fkey"
+            columns: ["supplier_org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
           {
@@ -7297,6 +7314,7 @@ export type Database = {
         }
         Returns: string
       }
+      conversation_contacts: { Args: { p_org: string }; Returns: Json }
       conversation_item: {
         Args: {
           c: Omit<
@@ -7306,6 +7324,21 @@ export type Database = {
           p_profile: string
         }
         Returns: Json
+      }
+      conversation_mail_rows: {
+        Args: { p_ids: string[] }
+        Returns: {
+          link_id: string
+          mail_group: string
+          name: string
+          notification_id: string
+          org_name: string
+          profile_id: string
+          project_name: string
+          soort: string
+          template: string
+          to_email: string
+        }[]
       }
       conversation_messages_for: {
         Args: { p_conversation: string }
@@ -7353,6 +7386,16 @@ export type Database = {
           p_profile: string
         }
         Returns: boolean
+      }
+      conversation_sender_org: {
+        Args: {
+          c: Omit<
+            Database["public"]["Tables"]["conversations"]["Row"],
+            Database["public"]["Tables"]["conversations"]["ComputedFields"]
+          >
+          p_profile: string
+        }
+        Returns: string
       }
       copy_ready_as: { Args: { p_actor: string }; Returns: Json }
       copy_shifts: {
@@ -8437,6 +8480,7 @@ export type Database = {
         Returns: Json
       }
       my_data_as: { Args: { p_actor: string }; Returns: Json }
+      my_data_as_without_messages: { Args: { p_actor: string }; Returns: Json }
       my_employers: { Args: Record<PropertyKey, never>; Returns: Json }
       my_inquiries: { Args: { p_org: string }; Returns: Json }
       my_inquiry: { Args: { p_inquiry: string }; Returns: Json }
@@ -9623,7 +9667,12 @@ export type Database = {
         Args: { p_actor: string; p_kind: string; p_org: string; p_with: string }
         Returns: Json
       }
+      start_conversation_without_supplier: {
+        Args: { p_actor: string; p_kind: string; p_org: string; p_with: string }
+        Returns: Json
+      }
       start_dossier: { Args: { target_booking: string }; Returns: string }
+      start_figures: { Args: { p_org: string }; Returns: Json }
       start_items: { Args: { p_group: string; p_org: string }; Returns: Json }
       submit_country_item: {
         Args: { p_file_path?: string; p_item: string; p_reference?: string }

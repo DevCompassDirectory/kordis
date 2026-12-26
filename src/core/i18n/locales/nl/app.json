@@ -31,5 +31,19 @@
   "report.limited": "Je hebt vandaag al tien meldingen gestuurd. Morgen kan het weer.",
   "nav.group.crew": "Crew leveren",
   "nav.crewRequests": "Aanvragen",
-  "nav.crew": "Mijn crew"
+  "nav.crew": "Mijn crew",
+  "nav.messages": "Berichten",
+  "top.path": "Waar je bent",
+  "top.new": "Nieuw",
+  "top.new.project": "Project aanmaken",
+  "top.new.inquiry": "Uitvraag maken",
+  "top.menuOpen": "Menu openen",
+  "top.menuClose": "Menu sluiten",
+  "account.label": "Je account",
+  "account.settings": "Instellingen",
+  "account.dark": "Donker",
+  "account.light": "Licht",
+  "account.signOut": "Uitloggen",
+  "nav.planBoard": "Planbord",
+  "account.signedIn": "Ingelogd als"
 }

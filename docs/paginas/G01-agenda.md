@@ -13,7 +13,7 @@ Laten zien wat er wanneer is. Voor de zzp'er: zijn klussen. Voor het bedrijf: zi
 
 ## 3. Wat erop staat
 
-1. **Kop** met de maand, vorige en volgende, Vandaag, en een keuze tussen maand, week en lijst.
+1. **Kop** op een regel: vorige en volgende, Vandaag en de maand of week, met rechts de keuze tussen maand, week en lijst. Op een telefoon zijn het in elke weergave drie regels: vorige, volgende en Vandaag, dan de maand of de week, dan de keuze. Zo springt de kalender niet als je van maand naar week gaat.
 2. **De kalender.**
 
 | Wie | Wat hij ziet |
@@ -22,7 +22,9 @@ Laten zien wat er wanneer is. Voor de zzp'er: zijn klussen. Voor het bedrijf: zi
 | Bedrijf | zijn projecten als balken, met het aantal mensen. Klikken toont wie |
 | Medewerker | de dagen waarop hij op een project staat |
 
-3. **Voor de zzp'er:** een link naar Beschikbaarheid (F5) en naar Agenda koppelen (H6).
+3. **Naast de titel:** voor de zzp'er en de medewerker Agenda koppelen (H6), en voor de zzp'er Beschikbaarheid (F5), allebei als een gewone link. Een bedrijf krijgt Agenda koppelen hier niet: dat adres bevat je eigen klussen, en een project krijgt zijn eigen adres vanaf het project (H6 6). Op een telefoon alleen het icoon, met de naam voor een schermlezer. Onder de kalender staat voor de zzp'er de regel dat de agenda uit zijn klussen volgt.
+
+De week heeft dezelfde vorm als de maand: een kopregel met de dag en de datum, vandaag in een paars blokje, het weekend donkerder. Op een telefoon is elke dag een regel, met de dag links en wat er staat rechts.
 
 ## 4. Wat je er kunt doen
 
@@ -35,7 +37,7 @@ De agenda is om te kijken. Met Planning meldt een medewerker zich hier ook af (h
 
 ## 5. Standen
 
-- **Leeg.** Een lege maand, met een regel: hier staan je klussen zodra je er een accepteert, of je projecten zodra je er een maakt.
+- **Leeg.** Een lege maand of week toont in de kalender zelf de regel Niets in deze periode., voor elk soort account. De lijst zegt het per week. Een regel over wat hier komt te staan zodra je je eerste klus of project hebt, staat hier niet: een bedrijf met een project in een andere maand zou lezen dat het er geen heeft. Het eerste begin hoort bij het Startpunt.
 - **Een zzp'er die zelf inhuurt.** Een schakelaar: Mijn klussen, Mijn projecten, of beide.
 - **Twee klussen op dezelfde dag.** Beide staan er. Dat is geen fout: het kan een ochtend en een avond zijn.
 - **Projectleider.** Alleen zijn eigen projecten.

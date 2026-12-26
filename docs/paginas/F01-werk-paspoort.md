@@ -17,9 +17,9 @@ Na het inloggen, uit het menu, of van de lijst met wat er nog nodig is bij een k
 
 ## 3. Wat erop staat
 
-1. **Kop.** Zijn naam, de naam van zijn onderneming, en een regel over hoe compleet het paspoort is, in woorden: wat er nog ontbreekt.
+1. **Kop.** Boven de titel zijn naam en de naam van zijn onderneming, onder de titel een regel over hoe compleet het paspoort is, in woorden: wat er nog ontbreekt. Certificaat toevoegen is de knop van de pagina: rechtsboven, en op een telefoon in de balk onderaan.
 2. **Wat aandacht vraagt.** Alleen als er iets is: een certificaat dat verloopt, een intake die verlopen is, een klus die op hem wacht. Elke regel met zijn knop.
-3. **Certificaten.** Een lijst, gegroepeerd per groep (veiligheid, hoogte, materieel, vervoer en zo verder). Per certificaat de soort, wie het uitgaf, de vervaldatum en de stand: geldig, verloopt binnenkort, verlopen, of geen vervaldatum. De knop Certificaat toevoegen.
+3. **Certificaten.** Een lijst, gegroepeerd per groep (veiligheid, hoogte, materieel, vervoer en zo verder). Per certificaat de soort, de stand met de datum (geldig, verloopt binnenkort, verlopen, of geen vervaldatum) en daaronder wie het uitgaf, met Meer rechts op de regel. Wie het uitgaf staat in de kolom van de tekst, dus op een telefoon boven Meer. Een verzekering heeft op dezelfde plek de verzekeraar, het polisnummer en het bedrag. De kaart heeft geen eigen knop om toe te voegen: dat is de knop van de pagina. Onderaan de kaart de regel dat Kordis niet controleert of een certificaat echt is. Het archief staat als een eigen kaart eronder die openvouwt, met het aantal.
 4. **Ondernemer.** De stand van de intake: ingevuld op welke datum, geldig tot wanneer. KvK-nummer met of het is gecontroleerd. De knop naar de intake (F2).
 5. **Verzekeringen.** Per verzekering de soort, de verzekeraar en de vervaldatum. De knop Verzekering toevoegen.
 6. **Mijn voorwaarden.** De prijs en de hoofdpunten in twee regels, met de knop naar F6. Of, als ze er nog niet zijn, de uitnodiging om ze vast te leggen.
@@ -29,7 +29,7 @@ Na het inloggen, uit het menu, of van de lijst met wat er nog nodig is bij een k
 
 | Handeling | Wat er gebeurt |
 |---|---|
-| Certificaat toevoegen | een venster: de soort uit de lijst, of Anders met een eigen naam. Wie het uitgaf, het nummer, de datum van afgifte, de vervaldatum en het bestand. De vervaldatum is vooraf ingevuld op wat bij de soort gebruikelijk is, en te wijzigen |
+| Certificaat toevoegen | een venster: de soort uit de lijst, of Anders met een eigen naam. Wie het uitgaf naast het nummer, de datum van afgifte naast de vervaldatum, en het bestand. De vervaldatum is vooraf ingevuld op wat bij de soort gebruikelijk is, en te wijzigen. Onderaan rechts Annuleren en Certificaat toevoegen; het venster voor een verzekering heeft de verzekeraar naast het polisnummer en het bedrag naast de vervaldatum. Op een telefoon staan de velden onder elkaar |
 | Een certificaat vernieuwen | het nieuwe komt erbij, het oude gaat naar het archief. Niets wordt overschreven |
 | Een certificaat bekijken of verwijderen | bekijken opent het bestand. Verwijderen vraagt een bevestiging en kan niet als het certificaat in een vastgelegd dossier is gebruikt: dan gaat het naar het archief |
 | Verzekering toevoegen | soort, verzekeraar, polisnummer, verzekerd bedrag, vervaldatum, bestand |
@@ -37,10 +37,10 @@ Na het inloggen, uit het menu, of van de lijst met wat er nog nodig is bij een k
 
 ## 5. Standen
 
-- **Leeg.** Een nieuw account. De pagina legt in drie stappen uit wat het paspoort is en begint bij het eerste certificaat. Wie via een klus binnenkwam, ziet bovenaan wat die klus van hem vraagt.
+- **Leeg.** Een nieuw account van een zzp'er. De pagina legt in een kaart in drie stappen uit wat het paspoort is en begint bij het eerste certificaat, met de knop in die kaart. Zolang het paspoort leeg is, staat Certificaat toevoegen niet ook nog rechtsboven. Wie via een klus binnenkwam, ziet bovenaan wat die klus van hem vraagt.
 - **Laden en mislukt** volgens de leeswijzer.
 - **Een upload mislukt.** De melding zegt waarom: te groot, verkeerd soort bestand, geen verbinding. Wat is ingevuld blijft staan.
-- **Een medewerker of collega.** Alleen de blokken Kop en Certificaten. Geen intake, geen voorwaarden, geen verzekeringen: die horen bij een onderneming.
+- **Een medewerker of collega.** Alleen de blokken Kop en Certificaten. Bovenaan de kaart Certificaten staat waarom de rest er voor hem niet staat. Heeft hij nog geen certificaat, dan zegt de kaart dat eerst, met de zin waarom de rest er niet staat als tweede regel in hetzelfde blok, en herhaalt de kop het niet. Geen intake, geen voorwaarden, geen verzekeringen: die horen bij een onderneming.
 - **Een zzp'er die zelf inhuurt.** Dezelfde pagina. Zijn projecten staan in het menu.
 
 ## 6. Gegevens

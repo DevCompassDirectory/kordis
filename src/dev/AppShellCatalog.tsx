@@ -7,7 +7,7 @@ import { createQueryClient } from "~/core/data/queryClient";
 import type { ActiveParty } from "~/core/auth/activeParty";
 import { HireGate } from "~/core/auth/HireGate";
 import type { HireState } from "~/core/auth/hire";
-import { PageShell, PageTabs } from "~/core/layout";
+import { AccountMenu, PageShell, PageTabs, ShellProvider, TopBar, usePageTitle } from "~/core/layout";
 import { Button, InlineNotice } from "~/core/ui";
 import { AppRail } from "~/app/AppRail";
 import { buildNavigation } from "~/app/navigation";
@@ -96,6 +96,12 @@ const gates: Array<[string, HireState | null]> = [
   ["laden", null],
 ];
 
+/** Sets a title, as a page does, so the path in the top bar shows two steps. */
+function TitleExample() {
+  usePageTitle("Andre Rieu, Maastricht");
+  return <p className="m-0 p-4 text-[13px] text-text-muted">De pagina zet haar titel in het pad.</p>;
+}
+
 /** AppRail asks whether you may into the admin (B.4); the catalogue gives it a client of its own. */
 const catalogueClient = createQueryClient();
 
@@ -117,6 +123,22 @@ export function AppShellCatalog() {
               </div>
             ))}
           </div>
+        </section>
+        <section className="flex flex-col gap-4">
+          <h2 className="m-0 text-[20px] font-semibold">De bovenbalk (D.5: pad, +, je account)</h2>
+          <ShellProvider>
+            <div className="overflow-visible rounded-lg border border-border-subtle">
+              <TopBar
+                section={{ label: "Projecten", href: "/_dev/ui" }}
+                newActions={[
+                  { label: "Project aanmaken", href: "/_dev/ui" },
+                  { label: "Uitvraag maken", href: "/_dev/ui" },
+                ]}
+                account={<AccountMenu name="Pascal Meers" settingsHref="/_dev/ui" onSignOut={() => undefined} />}
+              />
+              <TitleExample />
+            </div>
+          </ShellProvider>
         </section>
         <section className="flex flex-col gap-4">
           <h2 className="m-0 text-[20px] font-semibold">PageShell</h2>

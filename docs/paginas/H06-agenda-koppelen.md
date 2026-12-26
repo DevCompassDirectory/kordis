@@ -45,6 +45,7 @@ De klussen uit Kordis in de eigen agenda zetten: die van Google, Apple of Outloo
 - **Het bijwerken bepaalt de eigen agenda.** Google haalt soms maar een paar keer per dag op. De pagina zegt dat, zodat niemand denkt dat Kordis traag is.
 - **Twee kanten op**, waarbij de eigen afspraken tellen als niet beschikbaar, komt met Planning, met een adres per agenda (hoofdstuk 10). Het is een extra dienst in de privacyverklaring.
 - **Bij twee kanten op kiest de gebruiker welke agenda's meetellen** (besluit van Pascal, 24-12). Iemand heeft vaak meer agenda's: prive, zijn werk, het werk van zijn partner, een gedeelde agenda met zijn partner. Hij zet per agenda aan of hij meetelt. Een agenda die uit staat, leest Kordis niet.
+- **De opbouw (26-12).** Kaart Je adres: de uitleg met Maak een adres rechts, of de stand met Nieuw adres maken en Uitzetten, en onder een lijn Wat erin staat, met de titel en de uitleg zoals een rij op de andere tabs van Instellingen. Kaart Zo voeg je het toe: de drie agenda's als rijen die openklappen, onderaan dat je agenda zelf bepaalt hoe vaak hij ophaalt.
 
 ## 10. Met Planning (P.2, 24-12)
 

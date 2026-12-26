@@ -33,31 +33,43 @@ export function StepTabs({ label, steps, current }: StepTabsProps) {
                 aria-current={active ? "step" : undefined}
                 data-step={step.key}
                 className={cx(
-                  "flex h-full flex-col gap-1 rounded-lg border px-3 py-2.5 text-text-primary no-underline sm:px-4 sm:py-3",
-                  active ? "border-interactive bg-interactive-subtle" : "border-border-subtle bg-surface hover:border-border-default",
+                  "flex h-full flex-col gap-1 rounded-lg border px-2.5 py-2.5 text-text-primary no-underline sm:px-4 sm:py-3",
+                  active
+                    ? "border-interactive bg-interactive-subtle"
+                    : "border-border-subtle bg-surface hover:border-border-default",
                   focusRing,
                 )}
               >
-                <span className="flex items-center gap-2">
+                <span className="flex min-w-0 items-center gap-2">
                   <span
                     aria-hidden="true"
                     className={cx(
-                      "flex size-6 shrink-0 items-center justify-center rounded-full text-[13px] leading-none font-medium tabular-nums",
-                      active ? "bg-interactive text-on-interactive" : "bg-surface-sunken text-text-secondary",
+                      "flex size-6 shrink-0 items-center justify-center rounded-full text-[13px] max-[420px]:hidden leading-none font-medium tabular-nums",
+                      active
+                        ? "bg-interactive text-on-interactive"
+                        : "bg-surface-sunken text-text-secondary",
                     )}
                   >
                     {step.number}
                   </span>
-                  <span className="truncate text-[15px] leading-5 font-medium">{step.label}</span>
+                  <span className="truncate text-[14px] leading-5 font-semibold">
+                    {step.label}
+                  </span>
                   {step.waiting && step.waiting.count > 0 && (
                     <span className="ml-auto shrink-0 rounded-full border border-border-default bg-surface px-2 py-0.5 text-[12px] leading-4 font-medium tabular-nums">
                       <span className="sm:hidden">{step.waiting.count}</span>
-                      <span className="hidden sm:inline">{step.waiting.label}</span>
+                      <span className="hidden sm:inline">
+                        {step.waiting.label}
+                      </span>
                     </span>
                   )}
                 </span>
-                <span className="hidden text-[13px] leading-5 text-text-secondary sm:block">{step.question}</span>
-                <span className="hidden text-[13px] leading-5 sm:block">{step.state}</span>
+                <span className="hidden text-[13px] leading-5 text-text-secondary sm:block">
+                  {step.question}
+                </span>
+                <span className="hidden text-[13px] leading-5 sm:block">
+                  {step.state}
+                </span>
               </Link>
             </li>
           );

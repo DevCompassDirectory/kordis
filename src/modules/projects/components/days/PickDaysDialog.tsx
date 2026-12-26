@@ -16,7 +16,15 @@ export interface PickDaysDialogProps {
   onConfirm: (days: string[]) => Promise<boolean>;
 }
 
-export function PickDaysDialog({ title, body, confirmVerb, days, allLabel, onClose, onConfirm }: PickDaysDialogProps) {
+export function PickDaysDialog({
+  title,
+  body,
+  confirmVerb,
+  days,
+  allLabel,
+  onClose,
+  onConfirm,
+}: PickDaysDialogProps) {
   const text = useText();
   const [chosen, setChosen] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -43,15 +51,26 @@ export function PickDaysDialog({ title, body, confirmVerb, days, allLabel, onClo
       footer={
         <>
           <Button onClick={onClose}>{text("common.cancel")}</Button>
-          <Button variant="primary" onClick={() => void confirm()} loading={busy} disabled={chosen.length === 0}>
+          <Button
+            variant="primary"
+            onClick={() => void confirm()}
+            loading={busy}
+            disabled={chosen.length === 0}
+          >
             {confirmVerb}
           </Button>
         </>
       }
     >
       <div className="flex flex-col gap-4">
-        <p className="m-0 text-[14px] leading-[22px] text-text-secondary">{body}</p>
-        <Checkbox name="all-days" checked={all} onChange={(on) => setChosen(on ? days : [])}>
+        <p className="m-0 text-[14px] leading-[22px] text-text-secondary">
+          {body}
+        </p>
+        <Checkbox
+          name="all-days"
+          checked={all}
+          onChange={(on) => setChosen(on ? days : [])}
+        >
           {allLabel}
         </Checkbox>
         <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-3">
@@ -60,14 +79,20 @@ export function PickDaysDialog({ title, body, confirmVerb, days, allLabel, onClo
               <Checkbox
                 name={`day-${day}`}
                 checked={chosen.includes(day)}
-                onChange={(on) => setChosen((c) => (on ? [...c, day].sort() : c.filter((d) => d !== day)))}
+                onChange={(on) =>
+                  setChosen((c) =>
+                    on ? [...c, day].sort() : c.filter((d) => d !== day),
+                  )
+                }
               >
                 {formatShortDay(day)}
               </Checkbox>
             </li>
           ))}
         </ul>
-        {failed && <InlineNotice variant="alert" title={text("common.error.generic")} />}
+        {failed && (
+          <InlineNotice variant="alert" title={text("common.error.generic")} />
+        )}
       </div>
     </Modal>
   );

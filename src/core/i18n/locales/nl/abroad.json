@@ -29,5 +29,8 @@
   "people.remindRecent": "Je hebt vandaag al een herinnering gestuurd. Morgen kan het weer.",
   "people.reference": "Kenmerk: {reference}",
   "own.none": "Jullie hoeven hier zelf niets te regelen.",
-  "own.saved": "Opgeslagen als geregeld."
+  "own.saved": "Opgeslagen als geregeld.",
+  "people.worker.title": "Wat {name} regelt",
+  "people.toDo_one": "{count} nog te regelen",
+  "people.toDo_other": "{count} nog te regelen"
 }

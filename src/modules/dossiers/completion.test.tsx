@@ -31,7 +31,16 @@ const question = (number: number, extra: Record<string, unknown> = {}) => ({
   fact: null,
   options,
   hints: [],
-  roleAnswers: [{ roleId: "r1", roleName: "Rigger", value: "a", note: null, answeredBy: "Petra Jansen", answeredAt: "2026-12-20T12:00:00.123456+00:00" }],
+  roleAnswers: [
+    {
+      roleId: "r1",
+      roleName: "Rigger",
+      value: "a",
+      note: null,
+      answeredBy: "Petra Jansen",
+      answeredAt: "2026-12-20T12:00:00.123456+00:00",
+    },
+  ],
   answer: { value: "a", note: null, source: "role", confirmed: false },
   ...extra,
 });
@@ -51,22 +60,49 @@ function completion(extra: Record<string, unknown> = {}) {
     remindedToday: false,
     roleChanged: false,
     roleAnsweredAt: "2026-12-20T12:00:00.123456+00:00",
-    termsFingerprint: "side:worker|adjusted:false|deviates:false|unit:day|rate:36000",
+    termsFingerprint:
+      "side:worker|adjusted:false|deviates:false|unit:day|rate:36000",
     others: [],
     intakeVisible: true,
-    intake: { filledAt: "2099-05-01T10:00:00Z", validUntil: "2100-05-01", clients: ["Drie of meer"], share: ["Minder dan de helft"], acquisition: ["Eigen netwerk"], declines: ["Ja"] },
-    source: { version: "2027.1", note: "Belastingdienst, webmodule", url: null, lastCheckedAt: "2026-12-01" },
-    facts: { termsBy: "Sven de Vries", adjustedBy: null, deviates: false, rateUnit: "day", terms: { rate_cents: 36000, rate_unit: "day" }, inquiries: null },
+    intake: {
+      filledAt: "2099-05-01T10:00:00Z",
+      validUntil: "2100-05-01",
+      clients: ["Drie of meer"],
+      share: ["Minder dan de helft"],
+      acquisition: ["Eigen netwerk"],
+      declines: ["Ja"],
+    },
+    source: {
+      version: "2027.1",
+      note: "Belastingdienst, webmodule",
+      url: null,
+      lastCheckedAt: "2026-12-01",
+    },
+    facts: {
+      termsBy: "Sven de Vries",
+      adjustedBy: null,
+      deviates: false,
+      rateUnit: "day",
+      terms: { rate_cents: 36000, rate_unit: "day" },
+      inquiries: null,
+    },
     questions: [
       question(1),
       question(7, { open: true, fact: "terms_origin" }),
-      question(12, { scope: "person", roleAnswers: null, answer: null, fact: "intake" }),
+      question(12, {
+        scope: "person",
+        roleAnswers: null,
+        answer: null,
+        fact: "intake",
+      }),
     ],
     ...extra,
   };
 }
 
-function functions(answer: (name: string, body: Record<string, unknown>) => unknown) {
+function functions(
+  answer: (name: string, body: Record<string, unknown>) => unknown,
+) {
   const calls: Array<{ name: string; body: Record<string, unknown> }> = [];
   vi.stubEnv("VITE_SUPABASE_URL", "https://proef.supabase.co");
   vi.stubEnv("VITE_SUPABASE_PUBLISHABLE_KEY", "sb_publishable_proef");
@@ -83,9 +119,21 @@ function functions(answer: (name: string, body: Record<string, unknown>) => unkn
 }
 
 const project = {
-  id: "p1", org_id: "a", name: "Festival Noord", reference: null, starts_on: "2099-06-10", ends_on: "2099-06-14",
-  location_name: null, city: null, country_code: "NL", client_name: null, is_auto_created: false, archived_at: null,
-  leads: [], people: [], viewer: "manager",
+  id: "p1",
+  org_id: "a",
+  name: "Festival Noord",
+  reference: null,
+  starts_on: "2099-06-10",
+  ends_on: "2099-06-14",
+  location_name: null,
+  city: null,
+  country_code: "NL",
+  client_name: null,
+  is_auto_created: false,
+  archived_at: null,
+  leads: [],
+  people: [],
+  viewer: "manager",
 };
 
 function open(path: string, rpc: Record<string, unknown>) {
@@ -94,7 +142,15 @@ function open(path: string, rpc: Record<string, unknown>) {
     tables: {
       org_members: [membership("a", "Podium Noord", "company", "planner")],
       organizations: [{ id: "a", free_dossiers_used: 0 }],
-      org_entitlements: [{ org_id: "a", module_key: "core", is_active: true, source: "pilot", valid_until: "2099-12-31" }],
+      org_entitlements: [
+        {
+          org_id: "a",
+          module_key: "core",
+          is_active: true,
+          source: "pilot",
+          valid_until: "2099-12-31",
+        },
+      ],
     },
     rpc: {
       admin_step: "none",
@@ -113,8 +169,15 @@ function open(path: string, rpc: Record<string, unknown>) {
         Component: AppLayout,
         children: [
           { path: "/dossiers/:id/afronden", Component: CompletePage },
-          { path: "/projecten/:id", Component: ProjectPage, children: [{ path: "dossiers", Component: ProjectDossiersTab }] },
-          { path: "/projecten/:id/rollen/:roleId", Component: () => <p>rol</p> },
+          {
+            path: "/projecten/:id",
+            Component: ProjectPage,
+            children: [{ path: "dossiers", Component: ProjectDossiersTab }],
+          },
+          {
+            path: "/projecten/:id/rollen/:roleId",
+            Component: () => <p>rol</p>,
+          },
         ],
       },
     ],
@@ -136,68 +199,136 @@ afterEach(() => {
 
 describe("E9 Afronden per persoon", () => {
   it("leest nooit een richting, ook niet als de database er een meestuurt", () => {
-    const parsed = completionFrom(completion({ questions: [question(1, { options: options.map((o) => ({ ...o, direction: "employment" })) })] }));
+    const parsed = completionFrom(
+      completion({
+        questions: [
+          question(1, {
+            options: options.map((o) => ({ ...o, direction: "employment" })),
+          }),
+        ],
+      }),
+    );
     expect(JSON.stringify(parsed)).not.toMatch(/direction|employment/);
   });
 
   it("stap 1 zijn regels om te lezen: het antwoord van de rol, van wie en wanneer, en bij 7 de afspraak", async () => {
     open("/dossiers/d1/afronden", { dossier_completion: completion() });
-    expect(await screen.findByText("Lees de antwoorden van de rol. Klopt iets niet voor Sven de Vries, kies dan Wijzigen.")).toBeTruthy();
+    expect(
+      await screen.findByText(
+        "Lees de antwoorden van de rol. Klopt iets niet voor Sven de Vries, kies dan Wijzigen.",
+      ),
+    ).toBeTruthy();
     const one = document.querySelector("[data-question='1']") as HTMLElement;
     expect(one.textContent).toContain("Hij bepaalt zelf hoe");
-    expect(one.textContent).toContain("Van de rol Rigger, beantwoord door Petra Jansen op 20-12-2026");
+    expect(one.textContent).toContain(
+      "Van de rol Rigger, beantwoord door Petra Jansen op 20-12-2026",
+    );
     expect(within(one).queryByRole("radio")).toBeNull();
     const seven = document.querySelector("[data-question='7']") as HTMLElement;
-    expect(within(seven).getByText("Wat er met Sven de Vries is afgesproken")).toBeTruthy();
-    expect(within(seven).getByText("De voorwaarden zijn ingebracht door Sven de Vries.")).toBeTruthy();
+    expect(
+      within(seven).getByText("Wat er met Sven de Vries is afgesproken"),
+    ).toBeTruthy();
+    expect(
+      within(seven).getByText(
+        "De voorwaarden zijn ingebracht door Sven de Vries.",
+      ),
+    ).toBeTruthy();
     expect(screen.queryByText(/elke vraag apart/)).toBeNull();
   });
 
   it("Ik heb alles gelezen: een aanroep, met het moment van de rol en de afspraak zoals ze binnenkwamen", async () => {
-    const { user, calls } = open("/dossiers/d1/afronden", { dossier_completion: completion(), confirm_role_answers: { code: "ok", count: 2 } });
-    expect(await screen.findByText("Je bevestigt 2 antwoorden voor Sven de Vries, onder jouw naam.")).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Ik heb alles gelezen. De antwoorden van de rol gelden ook voor Sven de Vries" }));
+    const { user, calls } = open("/dossiers/d1/afronden", {
+      dossier_completion: completion(),
+      confirm_role_answers: { code: "ok", count: 2 },
+    });
+    expect(
+      await screen.findByText(
+        "Daarmee gelden de 2 antwoorden van de rol ook voor Sven de Vries. Je bevestigt ze onder jouw naam.",
+      ),
+    ).toBeTruthy();
+    await user.click(
+      screen.getByRole("button", { name: "Ik heb alles gelezen" }),
+    );
     await waitFor(() =>
-      expect(calls.find((c) => c.name === "confirm_role_answers")?.args).toEqual({
+      expect(
+        calls.find((c) => c.name === "confirm_role_answers")?.args,
+      ).toEqual({
         p_dossier: "d1",
         p_role_answered_at: "2026-12-20T12:00:00.123456+00:00",
-        p_facts: "side:worker|adjusted:false|deviates:false|unit:day|rate:36000",
+        p_facts:
+          "side:worker|adjusted:false|deviates:false|unit:day|rate:36000",
       }),
     );
-    expect(calls.filter((c) => c.name === "set_dossier_answer")).toHaveLength(0);
+    expect(calls.filter((c) => c.name === "set_dossier_answer")).toHaveLength(
+      0,
+    );
   });
 
   it("Ik heb alles gelezen, en intussen is er iets veranderd: niets bevestigd, en dat staat er", async () => {
-    const { user } = open("/dossiers/d1/afronden", { dossier_completion: completion(), confirm_role_answers: { code: "stale" } });
-    await user.click(await screen.findByRole("button", { name: /Ik heb alles gelezen/ }));
-    expect(await screen.findByText("Er is iets veranderd aan de rol of de afspraak sinds je keek. Er is niets bevestigd. Lees de antwoorden opnieuw.")).toBeTruthy();
+    const { user } = open("/dossiers/d1/afronden", {
+      dossier_completion: completion(),
+      confirm_role_answers: { code: "stale" },
+    });
+    await user.click(
+      await screen.findByRole("button", { name: /Ik heb alles gelezen/ }),
+    );
+    expect(
+      await screen.findByText(
+        "Er is iets veranderd aan de rol of de afspraak sinds je keek. Er is niets bevestigd. Lees de antwoorden opnieuw.",
+      ),
+    ).toBeTruthy();
   });
 
   it("Wijzigen: het antwoord van de rol staat gekozen, een ander antwoord vraagt een toelichting", async () => {
-    const { user, calls } = open("/dossiers/d1/afronden", { dossier_completion: completion(), set_dossier_answer: "deviation" });
+    const { user, calls } = open("/dossiers/d1/afronden", {
+      dossier_completion: completion(),
+      set_dossier_answer: "deviation",
+    });
     await screen.findByText(/Lees de antwoorden van de rol/);
     const one = document.querySelector("[data-question='1']") as HTMLElement;
     await user.click(within(one).getByRole("button", { name: "Wijzigen" }));
     const card = document.querySelector("[data-question='1']") as HTMLElement;
-    expect((within(card).getByLabelText("Hij bepaalt zelf hoe") as HTMLInputElement).checked).toBe(true);
+    expect(
+      (within(card).getByLabelText("Hij bepaalt zelf hoe") as HTMLInputElement)
+        .checked,
+    ).toBe(true);
     await user.click(within(card).getByLabelText("Samen afgestemd"));
     expect(calls.some((c) => c.name === "set_dossier_answer")).toBe(false);
     const save = within(card).getByRole("button", { name: "Opslaan" });
     expect((save as HTMLButtonElement).disabled).toBe(true);
-    await user.type(within(card).getByRole("textbox"), "Hij werkt hier in een ploeg");
+    await user.type(
+      within(card).getByRole("textbox"),
+      "Hij werkt hier in een ploeg",
+    );
     await user.click(save);
     await waitFor(() =>
-      expect(calls.find((c) => c.name === "set_dossier_answer")?.args).toMatchObject({ target_question: "q1", new_value: "b", new_note: "Hij werkt hier in een ploeg" }),
+      expect(
+        calls.find((c) => c.name === "set_dossier_answer")?.args,
+      ).toMatchObject({
+        target_question: "q1",
+        new_value: "b",
+        new_note: "Hij werkt hier in een ploeg",
+      }),
     );
   });
 
   it("Wijzigen bij vraag 7: het antwoord van de rol staat gekozen, en Opslaan met hetzelfde bevestigt hem", async () => {
-    const { user, calls } = open("/dossiers/d1/afronden", { dossier_completion: completion(), set_dossier_answer: "role" });
+    const { user, calls } = open("/dossiers/d1/afronden", {
+      dossier_completion: completion(),
+      set_dossier_answer: "role",
+    });
     await screen.findByText(/Lees de antwoorden van de rol/);
-    await user.click(within(document.querySelector("[data-question='7']") as HTMLElement).getByRole("button", { name: "Wijzigen" }));
+    await user.click(
+      within(
+        document.querySelector("[data-question='7']") as HTMLElement,
+      ).getByRole("button", { name: "Wijzigen" }),
+    );
     const seven = document.querySelector("[data-question='7']") as HTMLElement;
     expect(seven.textContent).toContain("Rigger");
-    expect((within(seven).getByLabelText("Hij bepaalt zelf hoe") as HTMLInputElement).checked).toBe(true);
+    expect(
+      (within(seven).getByLabelText("Hij bepaalt zelf hoe") as HTMLInputElement)
+        .checked,
+    ).toBe(true);
     await user.click(within(seven).getByRole("button", { name: "Opslaan" }));
     await waitFor(() =>
       expect(calls.find((c) => c.name === "set_dossier_answer")?.args).toEqual({
@@ -205,7 +336,8 @@ describe("E9 Afronden per persoon", () => {
         target_question: "q7",
         new_value: "a",
         new_note: undefined,
-        shown_facts: "side:worker|adjusted:false|deviates:false|unit:day|rate:36000",
+        shown_facts:
+          "side:worker|adjusted:false|deviates:false|unit:day|rate:36000",
       }),
     );
   });
@@ -213,13 +345,29 @@ describe("E9 Afronden per persoon", () => {
   it("vraag 7 bewaren terwijl de afspraak intussen veranderde: niets bewaard, en dat staat er", async () => {
     const { user, calls } = open("/dossiers/d1/afronden", {
       dossier_completion: completion(),
-      set_dossier_answer: new Error("The agreement changed since the screen loaded"),
+      set_dossier_answer: new Error(
+        "The agreement changed since the screen loaded",
+      ),
     });
     await screen.findByText(/Lees de antwoorden van de rol/);
-    await user.click(within(document.querySelector("[data-question='7']") as HTMLElement).getByRole("button", { name: "Wijzigen" }));
-    await user.click(within(document.querySelector("[data-question='7']") as HTMLElement).getByRole("button", { name: "Opslaan" }));
-    expect(await screen.findByText("Er is iets veranderd aan de rol of de afspraak sinds je keek. Er is niets bevestigd. Lees de antwoorden opnieuw.")).toBeTruthy();
-    expect(calls.filter((c) => c.name === "dossier_completion").length).toBeGreaterThan(1);
+    await user.click(
+      within(
+        document.querySelector("[data-question='7']") as HTMLElement,
+      ).getByRole("button", { name: "Wijzigen" }),
+    );
+    await user.click(
+      within(
+        document.querySelector("[data-question='7']") as HTMLElement,
+      ).getByRole("button", { name: "Opslaan" }),
+    );
+    expect(
+      await screen.findByText(
+        "Er is iets veranderd aan de rol of de afspraak sinds je keek. Er is niets bevestigd. Lees de antwoorden opnieuw.",
+      ),
+    ).toBeTruthy();
+    expect(
+      calls.filter((c) => c.name === "dossier_completion").length,
+    ).toBeGreaterThan(1);
   });
 
   it("rollen met een ander antwoord: die vraag staat bovenaan als volle vraag, en de knop telt hem niet", async () => {
@@ -231,49 +379,160 @@ describe("E9 Afronden per persoon", () => {
       answer: null,
     });
     open("/dossiers/d1/afronden", {
-      dossier_completion: completion({ roles: [{ id: "r1", name: "Rigger" }, { id: "r2", name: "Stagehand" }], questions: [question(1), differ, question(7, { open: true, fact: "terms_origin" })] }),
+      dossier_completion: completion({
+        roles: [
+          { id: "r1", name: "Rigger" },
+          { id: "r2", name: "Stagehand" },
+        ],
+        questions: [
+          question(1),
+          differ,
+          question(7, { open: true, fact: "terms_origin" }),
+        ],
+      }),
     });
-    expect(await screen.findByText("De rollen van Sven de Vries hebben hier een ander antwoord. Kies wat voor hem op deze klus geldt.")).toBeTruthy();
+    expect(
+      await screen.findByText(
+        "De rollen van Sven de Vries hebben hier een ander antwoord. Kies wat voor hem op deze klus geldt.",
+      ),
+    ).toBeTruthy();
     const step1 = document.querySelector("[data-step='1']") as HTMLElement;
     const four = step1.querySelector("[data-question='4']") as HTMLElement;
-    expect(four.compareDocumentPosition(step1.querySelector("[data-rows]")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      four.compareDocumentPosition(step1.querySelector("[data-rows]")!) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     expect(within(four).getAllByRole("radio")).toHaveLength(3);
-    expect(screen.getByText("Je bevestigt 2 antwoorden voor Sven de Vries, onder jouw naam.")).toBeTruthy();
+    expect(
+      screen.getByText(
+        "Daarmee gelden de 2 antwoorden van de rol ook voor Sven de Vries. Je bevestigt ze onder jouw naam.",
+      ),
+    ).toBeTruthy();
   });
   it("stap 1 bevestigd: ingeklapt met wie en wanneer, en Bekijken of wijzigen geeft elk gezichtspunt Wijzigen", async () => {
-    const done = { value: "a", note: null, source: "role", confirmed: true, confirmedHow: "all_person", confirmedBy: "Petra Jansen", confirmedAt: "2026-12-25T10:00:00+00:00" };
+    const done = {
+      value: "a",
+      note: null,
+      source: "role",
+      confirmed: true,
+      confirmedHow: "all_person",
+      confirmedBy: "Petra Jansen",
+      confirmedAt: "2026-12-25T10:00:00+00:00",
+    };
     const { user } = open("/dossiers/d1/afronden", {
-      dossier_completion: completion({ questions: [question(1, { answer: done }), question(7, { open: true, fact: "terms_origin", answer: done }), question(12, { scope: "person", roleAnswers: null, answer: null, fact: "intake" })] }),
+      dossier_completion: completion({
+        questions: [
+          question(1, { answer: done }),
+          question(7, { open: true, fact: "terms_origin", answer: done }),
+          question(12, {
+            scope: "person",
+            roleAnswers: null,
+            answer: null,
+            fact: "intake",
+          }),
+        ],
+      }),
     });
-    expect(await screen.findByText("Stap 1 bevestigd door Petra Jansen op 25-12-2026")).toBeTruthy();
+    expect(
+      await screen.findByText(
+        "Stap 1 bevestigd door Petra Jansen op 25-12-2026",
+      ),
+    ).toBeTruthy();
     expect(document.querySelector("[data-row]")).toBeNull();
-    expect(screen.queryByRole("button", { name: /Ik heb alles gelezen/ })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: /Ik heb alles gelezen/ }),
+    ).toBeNull();
     // Step 2 is there at once: question 12.
-    expect(document.querySelector("[data-step='2'] [data-question='12']")).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Bekijken of wijzigen" }));
+    expect(
+      document.querySelector("[data-step='2'] [data-question='12']"),
+    ).toBeTruthy();
+    await user.click(
+      screen.getByRole("button", { name: "Bekijken of wijzigen" }),
+    );
     expect(document.querySelectorAll("[data-row]")).toHaveLength(2);
-    expect(within(document.querySelector("[data-step='1']") as HTMLElement).getAllByRole("button", { name: "Wijzigen" })).toHaveLength(2);
+    expect(
+      within(
+        document.querySelector("[data-step='1']") as HTMLElement,
+      ).getAllByRole("button", { name: "Wijzigen" }),
+    ).toHaveLength(2);
   });
 
   it("ook vraag 12 en 13 houden Wijzigen nadat ze bevestigd zijn", async () => {
-    const done = { value: "a", note: null, source: "role", confirmed: true, confirmedHow: "all_person", confirmedBy: "Petra Jansen", confirmedAt: "2026-12-25T10:00:00+00:00" };
-    const own = { value: "a", note: null, source: "person", confirmed: true, confirmedHow: "single", confirmedBy: "Petra Jansen", confirmedAt: "2026-12-25T10:05:00+00:00" };
+    const done = {
+      value: "a",
+      note: null,
+      source: "role",
+      confirmed: true,
+      confirmedHow: "all_person",
+      confirmedBy: "Petra Jansen",
+      confirmedAt: "2026-12-25T10:00:00+00:00",
+    };
+    const own = {
+      value: "a",
+      note: null,
+      source: "person",
+      confirmed: true,
+      confirmedHow: "single",
+      confirmedBy: "Petra Jansen",
+      confirmedAt: "2026-12-25T10:05:00+00:00",
+    };
     open("/dossiers/d1/afronden", {
-      dossier_completion: completion({ questions: [question(1, { answer: done }), question(12, { scope: "person", roleAnswers: null, answer: own, fact: "intake" })] }),
+      dossier_completion: completion({
+        questions: [
+          question(1, { answer: done }),
+          question(12, {
+            scope: "person",
+            roleAnswers: null,
+            answer: own,
+            fact: "intake",
+          }),
+        ],
+      }),
     });
     await screen.findByText("Vraag 12");
     const step2 = document.querySelector("[data-step='2']") as HTMLElement;
-    expect(within(step2).getByRole("button", { name: "Wijzigen" })).toBeTruthy();
+    expect(
+      within(step2).getByRole("button", { name: "Wijzigen" }),
+    ).toBeTruthy();
   });
 
   describe("Ook voor de andere van de rol", () => {
-    const done = { value: "a", note: null, source: "role", confirmed: true, confirmedHow: "all_person", confirmedBy: "Petra Jansen", confirmedAt: "2026-12-25T10:00:00+00:00" };
-    const facts = (extra: Record<string, unknown> = {}) => ({ termsBy: "Podium Noord", adjustedBy: null, deviates: false, rateUnit: "day", rateCents: 36000, ...extra });
-    const other = (id: string, name: string, extra: Record<string, unknown> = {}) => ({
-      bookingId: id, dossierId: null, personName: name, facts: facts(), fingerprint: "fp", sameFacts: true, reason: null, ...extra,
+    const done = {
+      value: "a",
+      note: null,
+      source: "role",
+      confirmed: true,
+      confirmedHow: "all_person",
+      confirmedBy: "Petra Jansen",
+      confirmedAt: "2026-12-25T10:00:00+00:00",
+    };
+    const facts = (extra: Record<string, unknown> = {}) => ({
+      termsBy: "Podium Noord",
+      adjustedBy: null,
+      deviates: false,
+      rateUnit: "day",
+      rateCents: 36000,
+      ...extra,
+    });
+    const other = (
+      id: string,
+      name: string,
+      extra: Record<string, unknown> = {},
+    ) => ({
+      bookingId: id,
+      dossierId: null,
+      personName: name,
+      facts: facts(),
+      fingerprint: "fp",
+      sameFacts: true,
+      reason: null,
+      ...extra,
     });
     const withOthers = completion({
-      questions: [question(1, { answer: done }), question(7, { open: true, answer: done })],
+      questions: [
+        question(1, { answer: done }),
+        question(7, { open: true, answer: done }),
+      ],
       others: [
         {
           roleId: "r1",
@@ -281,7 +540,11 @@ describe("E9 Afronden per persoon", () => {
           roleAnsweredAt: "2026-12-20T12:00:00.123456+00:00",
           people: [
             other("b2", "Anna Bakker"),
-            other("b3", "Bram Smit", { sameFacts: false, facts: facts({ rateUnit: "hour", rateCents: 4500 }), fingerprint: "fp2" }),
+            other("b3", "Bram Smit", {
+              sameFacts: false,
+              facts: facts({ rateUnit: "hour", rateCents: 4500 }),
+              fingerprint: "fp2",
+            }),
             other("b4", "Cor Visser", { reason: "locked" }),
             other("b5", "Dirk de Boer", { reason: "multi_role" }),
           ],
@@ -290,23 +553,51 @@ describe("E9 Afronden per persoon", () => {
     });
 
     it("de knop telt wie mee kan; het paneel groepeert, en wie niet mee kan staat er met de reden", async () => {
-      const { user } = open("/dossiers/d1/afronden", { dossier_completion: withOthers });
-      await user.click(await screen.findByRole("button", { name: "Ook voor de andere 2 van Rigger" }));
-      const sheet = await screen.findByRole("dialog", { name: "Dezelfde antwoorden voor Rigger" });
+      const { user } = open("/dossiers/d1/afronden", {
+        dossier_completion: withOthers,
+      });
+      await user.click(
+        await screen.findByRole("button", {
+          name: "Ook voor de andere 2 van Rigger",
+        }),
+      );
+      const sheet = await screen.findByRole("dialog", {
+        name: "Dezelfde antwoorden voor Rigger",
+      });
       const same = sheet.querySelector("[data-group='same']") as HTMLElement;
-      expect(within(same).getByText("Dezelfde afspraak als Sven de Vries")).toBeTruthy();
-      expect((within(same).getByRole("checkbox") as HTMLInputElement).checked).toBe(true);
+      expect(
+        within(same).getByText("Dezelfde afspraak als Sven de Vries"),
+      ).toBeTruthy();
+      expect(
+        (within(same).getByRole("checkbox") as HTMLInputElement).checked,
+      ).toBe(true);
       expect(same.textContent).toContain("Anna Bakker");
       expect(same.textContent).toContain("De prijs is per dag.");
       const differ = sheet.querySelector("[data-group='other']") as HTMLElement;
       expect(differ.textContent).toContain("Bram Smit");
       expect(differ.textContent).toContain("De prijs is per uur.");
-      expect(within(differ).getByText("Vraag 7, 8 en 9 blijven open voor Bram Smit. De afspraak met Bram Smit is anders.")).toBeTruthy();
-      const excluded = sheet.querySelector("[data-group='excluded']") as HTMLElement;
+      expect(
+        within(differ).getByText(
+          "Vraag 7, 8 en 9 blijven open voor Bram Smit. De afspraak met Bram Smit is anders.",
+        ),
+      ).toBeTruthy();
+      const excluded = sheet.querySelector(
+        "[data-group='excluded']",
+      ) as HTMLElement;
       expect(within(excluded).queryByRole("checkbox")).toBeNull();
-      expect(within(excluded).getByText("Het dossier van Cor Visser is al vastgelegd.")).toBeTruthy();
-      expect(within(excluded).getByText("Dirk de Boer heeft meer rollen met een ander antwoord. Rond Dirk de Boer apart af.")).toBeTruthy();
-      expect(within(sheet).getByRole("button", { name: "Bevestig voor 2 mensen" })).toBeTruthy();
+      expect(
+        within(excluded).getByText(
+          "Het dossier van Cor Visser is al vastgelegd.",
+        ),
+      ).toBeTruthy();
+      expect(
+        within(excluded).getByText(
+          "Dirk de Boer heeft meer rollen met een ander antwoord. Rond Dirk de Boer apart af.",
+        ),
+      ).toBeTruthy();
+      expect(
+        within(sheet).getByRole("button", { name: "Bevestig voor 2 mensen" }),
+      ).toBeTruthy();
     });
 
     it("bevestigen: een aanroep voor de aangevinkte mensen, en bij een andere afspraak blijven 7, 8 en 9 open", async () => {
@@ -314,31 +605,74 @@ describe("E9 Afronden per persoon", () => {
         dossier_completion: withOthers,
         confirm_role_answers_for_role: [
           { booking_id: "b2", dossier_id: "d2", result: "ok", confirmed: 11 },
-          { booking_id: "b3", dossier_id: "d3", result: "ok_without_terms", confirmed: 8 },
+          {
+            booking_id: "b3",
+            dossier_id: "d3",
+            result: "ok_without_terms",
+            confirmed: 8,
+          },
         ],
       });
-      await user.click(await screen.findByRole("button", { name: "Ook voor de andere 2 van Rigger" }));
+      await user.click(
+        await screen.findByRole("button", {
+          name: "Ook voor de andere 2 van Rigger",
+        }),
+      );
       const sheet = await screen.findByRole("dialog");
-      await user.click(within(sheet).getByRole("button", { name: "Bevestig voor 2 mensen" }));
+      await user.click(
+        within(sheet).getByRole("button", { name: "Bevestig voor 2 mensen" }),
+      );
       await waitFor(() =>
-        expect(calls.find((c) => c.name === "confirm_role_answers_for_role")?.args).toEqual({
+        expect(
+          calls.find((c) => c.name === "confirm_role_answers_for_role")?.args,
+        ).toEqual({
           p_role: "r1",
           p_bookings: ["b2", "b3"],
           p_role_answered_at: "2026-12-20T12:00:00.123456+00:00",
-          p_facts: "side:worker|adjusted:false|deviates:false|unit:day|rate:36000",
+          p_facts:
+            "side:worker|adjusted:false|deviates:false|unit:day|rate:36000",
         }),
       );
-      expect(await screen.findByText("Voor 2 mensen bevestigd. Bij ieder staan nog vraag 12 en 13.")).toBeTruthy();
-      expect(screen.getByText("Bij een persoon blijven vraag 7, 8 en 9 open, omdat de afspraak anders is.")).toBeTruthy();
+      expect(
+        await screen.findByText(
+          "Voor 2 mensen bevestigd. Bij ieder staan nog vraag 12 en 13.",
+        ),
+      ).toBeTruthy();
+      expect(
+        screen.getByText(
+          "Bij een persoon blijven vraag 7, 8 en 9 open, omdat de afspraak anders is.",
+        ),
+      ).toBeTruthy();
     });
 
     it("een vinkje uit: die persoon gaat niet mee", async () => {
-      const { user, calls } = open("/dossiers/d1/afronden", { dossier_completion: withOthers, confirm_role_answers_for_role: [{ booking_id: "b2", dossier_id: "d2", result: "ok", confirmed: 11 }] });
-      await user.click(await screen.findByRole("button", { name: "Ook voor de andere 2 van Rigger" }));
+      const { user, calls } = open("/dossiers/d1/afronden", {
+        dossier_completion: withOthers,
+        confirm_role_answers_for_role: [
+          { booking_id: "b2", dossier_id: "d2", result: "ok", confirmed: 11 },
+        ],
+      });
+      await user.click(
+        await screen.findByRole("button", {
+          name: "Ook voor de andere 2 van Rigger",
+        }),
+      );
       const sheet = await screen.findByRole("dialog");
-      await user.click(within(sheet.querySelector("[data-group='other']") as HTMLElement).getByRole("checkbox"));
-      await user.click(within(sheet).getByRole("button", { name: "Bevestig voor een persoon" }));
-      await waitFor(() => expect(calls.find((c) => c.name === "confirm_role_answers_for_role")?.args).toMatchObject({ p_bookings: ["b2"] }));
+      await user.click(
+        within(
+          sheet.querySelector("[data-group='other']") as HTMLElement,
+        ).getByRole("checkbox"),
+      );
+      await user.click(
+        within(sheet).getByRole("button", {
+          name: "Bevestig voor een persoon",
+        }),
+      );
+      await waitFor(() =>
+        expect(
+          calls.find((c) => c.name === "confirm_role_answers_for_role")?.args,
+        ).toMatchObject({ p_bookings: ["b2"] }),
+      );
     });
 
     it("intussen veranderd: wie stale is, is niet bevestigd, en dat staat er", async () => {
@@ -349,62 +683,182 @@ describe("E9 Afronden per persoon", () => {
           { booking_id: "b3", dossier_id: null, result: "stale", confirmed: 0 },
         ],
       });
-      await user.click(await screen.findByRole("button", { name: "Ook voor de andere 2 van Rigger" }));
-      await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Bevestig voor 2 mensen" }));
-      expect(await screen.findByText("Voor een persoon bevestigd. Daar staan nog vraag 12 en 13.")).toBeTruthy();
-      expect(screen.getByText("Bij een persoon is er iets veranderd sinds je keek. Die is niet bevestigd. Bekijk de lijst opnieuw.")).toBeTruthy();
+      await user.click(
+        await screen.findByRole("button", {
+          name: "Ook voor de andere 2 van Rigger",
+        }),
+      );
+      await user.click(
+        within(await screen.findByRole("dialog")).getByRole("button", {
+          name: "Bevestig voor 2 mensen",
+        }),
+      );
+      expect(
+        await screen.findByText(
+          "Voor een persoon bevestigd. Daar staan nog vraag 12 en 13.",
+        ),
+      ).toBeTruthy();
+      expect(
+        screen.getByText(
+          "Bij een persoon is er iets veranderd sinds je keek. Die is niet bevestigd. Bekijk de lijst opnieuw.",
+        ),
+      ).toBeTruthy();
     });
 
     it("niemand die mee kan: geen knop", async () => {
       const locked = completion({
         questions: [question(1, { answer: done })],
-        others: [{ roleId: "r1", roleName: "Rigger", roleAnsweredAt: null, people: [other("b4", "Cor Visser", { reason: "locked" })] }],
+        others: [
+          {
+            roleId: "r1",
+            roleName: "Rigger",
+            roleAnsweredAt: null,
+            people: [other("b4", "Cor Visser", { reason: "locked" })],
+          },
+        ],
       });
       open("/dossiers/d1/afronden", { dossier_completion: locked });
       await screen.findByText(/Stap 1 bevestigd/);
-      expect(screen.queryByRole("button", { name: /Ook voor de andere/ })).toBeNull();
+      expect(
+        screen.queryByRole("button", { name: /Ook voor de andere/ }),
+      ).toBeNull();
     });
   });
 
   it("niet geaccepteerd: stap 2 zegt waarom, met Herinner", async () => {
-    const calls = functions(() => ({ ok: true, data: { bookingId: "b1", kind: "reminder", mailed: true } }));
-    const { user } = open("/dossiers/d1/afronden", { dossier_completion: completion({ intakeVisible: false, intake: null }) });
-    expect(await screen.findByText("Sven de Vries heeft de klus nog niet geaccepteerd. Zijn intake is daarom nog niet te zien.")).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Herinner Sven de Vries" }));
-    await waitFor(() => expect(calls.at(-1)).toEqual({ name: "remind-booking", body: { bookingId: "b1" } }));
+    const calls = functions(() => ({
+      ok: true,
+      data: { bookingId: "b1", kind: "reminder", mailed: true },
+    }));
+    const { user } = open("/dossiers/d1/afronden", {
+      dossier_completion: completion({ intakeVisible: false, intake: null }),
+    });
+    expect(
+      await screen.findByText(
+        "Sven de Vries heeft de klus nog niet geaccepteerd. Zijn intake is daarom nog niet te zien.",
+      ),
+    ).toBeTruthy();
+    await user.click(
+      screen.getByRole("button", { name: "Herinner Sven de Vries" }),
+    );
+    await waitFor(() =>
+      expect(calls.at(-1)).toEqual({
+        name: "remind-booking",
+        body: { bookingId: "b1" },
+      }),
+    );
   });
 
   it("alles bevestigd: Bekijk de uitkomst telt, en terug naar Dossiers met de volgende", async () => {
-    const calls = functions(() => ({ ok: true, data: { dossierId: "d1", bookingId: "b1", projectId: "p1" } }));
-    const confirmed = { value: "a", note: null, source: "role", confirmed: true };
+    const calls = functions(() => ({
+      ok: true,
+      data: { dossierId: "d1", bookingId: "b1", projectId: "p1" },
+    }));
+    const confirmed = {
+      value: "a",
+      note: null,
+      source: "role",
+      confirmed: true,
+    };
     const all = completion({
       questions: [
         question(1, { answer: confirmed }),
         question(7, { open: true, answer: confirmed }),
-        question(12, { scope: "person", roleAnswers: null, answer: { ...confirmed, source: "person" } }),
+        question(12, {
+          scope: "person",
+          roleAnswers: null,
+          answer: { ...confirmed, source: "person" },
+        }),
       ],
     });
     const people = {
       viewer: "manager",
-      roles: [{ id: "r1", name: "Rigger", headcount: 2, startsOn: "2099-06-11", endsOn: "2099-06-13", hired: 2 }],
+      roles: [
+        {
+          id: "r1",
+          name: "Rigger",
+          headcount: 2,
+          startsOn: "2099-06-11",
+          endsOn: "2099-06-13",
+          hired: 2,
+        },
+      ],
       people: [],
     };
-    const { user, router } = open("/dossiers/d1/afronden", { dossier_completion: all, project_people: people });
-    expect(await screen.findByText("3 van 3 vragen bevestigd")).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Bekijk de uitkomst" }));
-    await waitFor(() => expect(calls.at(-1)).toEqual({ name: "evaluate-dossier", body: { dossierId: "d1" } }));
-    await waitFor(() => expect(router.state.location.pathname + router.state.location.search).toBe("/projecten/p1/dossiers?afgerond=b1"));
-    expect(await screen.findByText("De uitkomst staat klaar. Je bekijkt en legt hem vast in het dossier.")).toBeTruthy();
+    const { user, router } = open("/dossiers/d1/afronden", {
+      dossier_completion: all,
+      project_people: people,
+    });
+    // Everything is confirmed: the button works, and the count that stood under it while it waited is gone.
+    const outcome = await screen.findAllByRole("button", {
+      name: "Bekijk de uitkomst",
+    });
+    for (const button of outcome)
+      expect((button as HTMLButtonElement).disabled).toBe(false);
+    expect(screen.queryByText(/van 3 vragen bevestigd/)).toBeNull();
+    // Step 2 confirmed: one card with a row per question, no card per question.
+    const step2 = document.querySelector("[data-step='2']") as HTMLElement;
+    expect(step2.querySelectorAll("[data-card]")).toHaveLength(1);
+    expect(
+      step2.querySelector("li [data-question='12'][data-confirmed]"),
+    ).toBeTruthy();
+    // The back link names the project, and goes to its Dossiers.
+    expect(
+      screen
+        .getByRole("link", { name: "Naar Festival Noord" })
+        .getAttribute("href"),
+    ).toBe("/projecten/p1/dossiers");
+    // Under the questions, and on a phone in the bar: the same handling twice in the page.
+    await user.click(
+      screen.getAllByRole("button", { name: "Bekijk de uitkomst" })[0]!,
+    );
+    await waitFor(() =>
+      expect(calls.at(-1)).toEqual({
+        name: "evaluate-dossier",
+        body: { dossierId: "d1" },
+      }),
+    );
+    await waitFor(() =>
+      expect(
+        router.state.location.pathname + router.state.location.search,
+      ).toBe("/projecten/p1/dossiers?afgerond=b1"),
+    );
+    expect(
+      await screen.findByText(
+        "De uitkomst staat klaar. Je bekijkt en legt hem vast in het dossier.",
+      ),
+    ).toBeTruthy();
   });
 
   it("nog niet alles bevestigd: de knop werkt niet", async () => {
     open("/dossiers/d1/afronden", { dossier_completion: completion() });
-    const button = await screen.findByRole("button", { name: "Bekijk de uitkomst" });
-    expect((button as HTMLButtonElement).disabled).toBe(true);
+    const buttons = await screen.findAllByRole("button", {
+      name: "Bekijk de uitkomst",
+    });
+    for (const button of buttons)
+      expect((button as HTMLButtonElement).disabled).toBe(true);
+    // Why it waits stands under the button, under the questions and in the bar on a phone.
+    expect(
+      screen.getAllByText("0 van 3 vragen bevestigd").length,
+    ).toBeGreaterThan(0);
   });
 
   it("vastgelegd: afronden kan niet meer", async () => {
-    open("/dossiers/d1/afronden", { dossier_completion: { state: "locked", id: "d1", bookingId: "b1" } });
-    expect(await screen.findByText("Dit dossier is vastgelegd. Afronden kan niet meer.")).toBeTruthy();
+    open("/dossiers/d1/afronden", {
+      dossier_completion: { state: "locked", id: "d1", bookingId: "b1" },
+    });
+    expect(
+      await screen.findByText(
+        "Dit dossier is vastgelegd. Afronden kan niet meer.",
+      ),
+    ).toBeTruthy();
+    // The page has a title and the way on to the dossier.
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Afronden" }),
+    ).toBeTruthy();
+    for (const link of screen.getAllByRole("link", {
+      name: "Naar het dossier",
+    }))
+      expect(link.getAttribute("href")).toBe("/dossiers/d1");
   });
 });

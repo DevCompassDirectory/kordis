@@ -26,7 +26,8 @@ const doc = (extra: Record<string, unknown> = {}) => ({
   orgName: "Podium Noord",
   projectName: null,
   agreementName: "Geluid",
-  bodyMd: "# Vaste afspraak Geluid\n\n## 1. Partijen\n\nPodium Noord en Sven Rigging. <script>alert(1)</script>",
+  bodyMd:
+    "# Vaste afspraak Geluid\n\n## 1. Partijen\n\nPodium Noord en Sven Rigging. <script>alert(1)</script>",
   fileHash: HASH,
   status: "awaiting_signature",
   signerName: "Sven de Vries",
@@ -38,13 +39,25 @@ const doc = (extra: Record<string, unknown> = {}) => ({
   withdrawnAt: null,
   hasSignedCopy: false,
   signers: [
-    { requestId: "r0", name: "Petra Planner", signedAt: "2099-06-01T10:05:00Z", declinedAt: null },
-    { requestId: "r1", name: "Sven de Vries", signedAt: null, declinedAt: null },
+    {
+      requestId: "r0",
+      name: "Petra Planner",
+      signedAt: "2099-06-01T10:05:00Z",
+      declinedAt: null,
+    },
+    {
+      requestId: "r1",
+      name: "Sven de Vries",
+      signedAt: null,
+      declinedAt: null,
+    },
   ],
   ...extra,
 });
 
-function functions(answer: (name: string, body: Record<string, unknown>) => unknown) {
+function functions(
+  answer: (name: string, body: Record<string, unknown>) => unknown,
+) {
   const calls: Array<{ name: string; body: Record<string, unknown> }> = [];
   vi.stubEnv("VITE_SUPABASE_URL", "https://proef.supabase.co");
   vi.stubEnv("VITE_SUPABASE_PUBLISHABLE_KEY", "sb_publishable_proef");
@@ -60,15 +73,35 @@ function functions(answer: (name: string, body: Record<string, unknown>) => unkn
   return calls;
 }
 
-const openLink = (extra: Record<string, unknown> = {}) => ({ ok: true, data: { state: "open", signing: doc(extra), fileUrl: "https://files/s.pdf" } });
+const openLink = (extra: Record<string, unknown> = {}) => ({
+  ok: true,
+  data: { state: "open", signing: doc(extra), fileUrl: "https://files/s.pdf" },
+});
 
-function open(path: string, { rpc = {} as Record<string, unknown>, user = { id: "u1", email: "sven@rigging.nl" } as { id: string; email: string } | null } = {}) {
+function open(
+  path: string,
+  {
+    rpc = {} as Record<string, unknown>,
+    user = { id: "u1", email: "sven@rigging.nl" } as {
+      id: string;
+      email: string;
+    } | null,
+  } = {},
+) {
   const fake = fakeSupabase({
     user,
     tables: {
       org_members: [membership("a", "Sven Rigging", "sole_trader", "owner")],
       organizations: [{ id: "a", free_dossiers_used: 0 }],
-      org_entitlements: [{ org_id: "a", module_key: "core", is_active: true, source: "pilot", valid_until: "2099-12-31" }],
+      org_entitlements: [
+        {
+          org_id: "a",
+          module_key: "core",
+          is_active: true,
+          source: "pilot",
+          valid_until: "2099-12-31",
+        },
+      ],
     },
     rpc: { admin_step: "none", signing_waiting: 0, ...rpc },
   });
@@ -103,13 +136,31 @@ describe("D3 tekenen met de link", () => {
   it("wie het vraagt, de tekst zelf en wie er tekent staan voor het formulier; HTML in de tekst draait nooit", async () => {
     functions(() => openLink());
     open(`/ondertekenen/${TOKEN}`, { user: null });
-    expect(await screen.findByRole("heading", { name: "Podium Noord vraagt je om te tekenen" })).toBeTruthy();
+    expect(
+      await screen.findByRole("heading", {
+        name: "Podium Noord vraagt je om te tekenen",
+      }),
+    ).toBeTruthy();
     expect(screen.getByRole("heading", { name: "1. Partijen" })).toBeTruthy();
     expect(document.querySelector("[data-sign-text] script")).toBeNull();
     expect(screen.getByText(/<script>/)).toBeTruthy();
-    expect(screen.getByText("Petra Planner, getekend op 01-06-2099")).toBeTruthy();
-    expect(screen.getByText("Sven de Vries, nog niet getekend")).toBeTruthy();
-    expect(document.body.textContent!.indexOf("1. Partijen")).toBeLessThan(document.body.textContent!.indexOf("Ondertekenen"));
+    // A long word, such as the kenmerk of the dossier, breaks inside the card instead of widening a phone.
+    expect(
+      document.querySelector("[data-sign-text] [data-sign-body]")!.className,
+    ).toContain("[overflow-wrap:anywhere]");
+    // Wie er tekent: per person a line with the name and, beside it, signed with the day or not yet.
+    const signers = [
+      ...document.querySelectorAll("[data-signers] [data-list-lead]"),
+    ].map((row) => row.closest("li")!.textContent);
+    expect(signers).toEqual([
+      expect.stringContaining("Petra Planner"),
+      expect.stringContaining("Sven de Vries"),
+    ]);
+    expect(signers[0]).toContain("Getekend op 01-06-2099");
+    expect(signers[1]).toContain("Nog niet getekend");
+    expect(document.body.textContent!.indexOf("1. Partijen")).toBeLessThan(
+      document.body.textContent!.indexOf("Ondertekenen"),
+    );
   });
 
   it("ondertekenen vraagt het vinkje, zegt wat er wordt vastgelegd, en stuurt naam en kenmerk met het token", async () => {
@@ -118,46 +169,91 @@ describe("D3 tekenen met de link", () => {
     const calls = functions((name) => {
       if (name === "submit-signature") {
         signed = true;
-        return { ok: true, data: { signedAt: "2099-06-02T09:00:00Z", complete: true } };
+        return {
+          ok: true,
+          data: { signedAt: "2099-06-02T09:00:00Z", complete: true },
+        };
       }
-      return signed ? openLink({ status: "signed", signedAt: "2099-06-02T09:00:00Z" }) : openLink();
+      return signed
+        ? openLink({ status: "signed", signedAt: "2099-06-02T09:00:00Z" })
+        : openLink();
     });
     const { user } = open(`/ondertekenen/${TOKEN}`, { user: null });
     await screen.findByRole("button", { name: "Ondertekenen" });
-    expect(document.querySelector("[data-record='name']")!.textContent).toBe("Je naam: Sven de Vries");
-    expect(document.querySelector("[data-record='email']")!.textContent).toBe("Je e-mailadres: sven@rigging.nl");
+    expect(document.querySelector("[data-record='name']")!.textContent).toBe(
+      "Je naam: Sven de Vries",
+    );
+    expect(document.querySelector("[data-record='email']")!.textContent).toBe(
+      "Je e-mailadres: sven@rigging.nl",
+    );
     expect(screen.getByText("Het adres van je verbinding")).toBeTruthy();
     expect(screen.getByText("Het kenmerk van het document")).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Ondertekenen" }));
-    expect(await screen.findByText("Vink aan dat je het document hebt gelezen.")).toBeTruthy();
+    expect(
+      await screen.findByText("Vink aan dat je het document hebt gelezen."),
+    ).toBeTruthy();
     expect(calls.some((c) => c.name === "submit-signature")).toBe(false);
     await user.click(screen.getByRole("checkbox"));
     await user.click(screen.getByRole("button", { name: "Ondertekenen" }));
     expect(await screen.findByText("Je hebt getekend")).toBeTruthy();
-    expect(calls.find((c) => c.name === "submit-signature")!.body).toEqual({ token: TOKEN, action: "sign", name: "Sven de Vries", documentHash: HASH });
-    expect(screen.getByRole("button", { name: "Document bewaren" })).toBeTruthy();
+    expect(calls.find((c) => c.name === "submit-signature")!.body).toEqual({
+      token: TOKEN,
+      action: "sign",
+      name: "Sven de Vries",
+      documentHash: HASH,
+    });
+    expect(
+      screen.getByRole("button", { name: "Document bewaren" }),
+    ).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Ondertekenen" })).toBeNull();
   });
 
   it("niet onderaan geweest: de eerste klik vraagt of hij het heeft gelezen", async () => {
-    vi.stubGlobal("IntersectionObserver", class { observe() {} disconnect() {} });
-    const calls = functions((name) => (name === "submit-signature" ? { ok: true, data: { signedAt: "2099-06-02T09:00:00Z", complete: false } } : openLink()));
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+    const calls = functions((name) =>
+      name === "submit-signature"
+        ? {
+            ok: true,
+            data: { signedAt: "2099-06-02T09:00:00Z", complete: false },
+          }
+        : openLink(),
+    );
     const { user } = open(`/ondertekenen/${TOKEN}`, { user: null });
     await user.click(await screen.findByRole("checkbox"));
     await user.click(screen.getByRole("button", { name: "Ondertekenen" }));
-    expect(await screen.findByText("Je bent nog niet onderaan het document geweest. Heb je het gelezen?")).toBeTruthy();
+    expect(
+      await screen.findByText(
+        "Je bent nog niet onderaan het document geweest. Heb je het gelezen?",
+      ),
+    ).toBeTruthy();
     expect(calls.some((c) => c.name === "submit-signature")).toBe(false);
     await user.click(screen.getByRole("button", { name: "Ondertekenen" }));
-    await waitFor(() => expect(calls.some((c) => c.name === "submit-signature")).toBe(true));
+    await waitFor(() =>
+      expect(calls.some((c) => c.name === "submit-signature")).toBe(true),
+    );
   });
 
   it("een veranderd document wordt geweigerd met wat hij moet doen", async () => {
     vi.stubGlobal("IntersectionObserver", undefined);
-    functions((name) => (name === "submit-signature" ? { ok: false, error: { code: "conflict", reason: "changed" } } : openLink()));
+    functions((name) =>
+      name === "submit-signature"
+        ? { ok: false, error: { code: "conflict", reason: "changed" } }
+        : openLink(),
+    );
     const { user } = open(`/ondertekenen/${TOKEN}`, { user: null });
     await user.click(await screen.findByRole("checkbox"));
     await user.click(screen.getByRole("button", { name: "Ondertekenen" }));
-    expect(await screen.findByText("Het document is veranderd sinds je het opende. Laad de pagina opnieuw.")).toBeTruthy();
+    expect(
+      await screen.findByText(
+        "Het document is veranderd sinds je het opende. Laad de pagina opnieuw.",
+      ),
+    ).toBeTruthy();
   });
 
   it("ik teken niet, met een reden die leeg mag blijven", async () => {
@@ -170,23 +266,48 @@ describe("D3 tekenen met de link", () => {
       return openLink(declined ? { declinedAt: "2099-06-02T09:00:00Z" } : {});
     });
     const { user } = open(`/ondertekenen/${TOKEN}`, { user: null });
-    await user.click(await screen.findByRole("button", { name: "Ik teken niet" }));
+    await user.click(
+      await screen.findByRole("button", { name: "Ik teken niet" }),
+    );
     const dialog = await screen.findByRole("dialog");
     await user.type(within(dialog).getByLabelText(/Reden/), "Eerst bellen");
-    await user.click(within(dialog).getByRole("button", { name: "Ik teken niet" }));
-    expect(await screen.findByText("Je hebt niet getekend. Podium Noord krijgt een bericht.")).toBeTruthy();
-    expect(calls.find((c) => c.name === "submit-signature")!.body).toEqual({ token: TOKEN, action: "decline", reason: "Eerst bellen" });
+    await user.click(
+      within(dialog).getByRole("button", { name: "Ik teken niet" }),
+    );
+    expect(
+      await screen.findByText(
+        "Je hebt niet getekend. Podium Noord krijgt een bericht.",
+      ),
+    ).toBeTruthy();
+    expect(calls.find((c) => c.name === "submit-signature")!.body).toEqual({
+      token: TOKEN,
+      action: "decline",
+      reason: "Eerst bellen",
+    });
   });
 
   it("een verlopen of ingetrokken link toont niets van het document", async () => {
-    functions(() => ({ ok: true, data: { state: "expired", sender: "Podium Noord" } }));
+    functions(() => ({
+      ok: true,
+      data: { state: "expired", sender: "Podium Noord" },
+    }));
     open(`/ondertekenen/${TOKEN}`, { user: null });
-    await waitFor(() => expect(document.querySelector("[data-link-state='expired']")).toBeTruthy());
+    await waitFor(() =>
+      expect(
+        document.querySelector("[data-link-state='expired']"),
+      ).toBeTruthy(),
+    );
     expect(document.body.textContent).not.toMatch(/Partijen/);
     document.body.innerHTML = "";
-    functions(() => openLink({ status: "withdrawn", withdrawnAt: "2099-06-02T09:00:00Z" }));
+    functions(() =>
+      openLink({ status: "withdrawn", withdrawnAt: "2099-06-02T09:00:00Z" }),
+    );
     open(`/ondertekenen/${TOKEN}`, { user: null });
-    expect(await screen.findByText("Dit document is ingetrokken. Er valt niets meer te tekenen.")).toBeTruthy();
+    expect(
+      await screen.findByText(
+        "Dit document is ingetrokken. Er valt niets meer te tekenen.",
+      ),
+    ).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Ondertekenen" })).toBeNull();
   });
 });
@@ -194,24 +315,52 @@ describe("D3 tekenen met de link", () => {
 describe("tekenen in de app", () => {
   it("je eigen verzoek: tekenen met de sessie, zonder token", async () => {
     vi.stubGlobal("IntersectionObserver", undefined);
-    const calls = functions(() => ({ ok: true, data: { signedAt: "2099-06-02T09:00:00Z", complete: false } }));
-    const { user } = open("/ondertekenen/document/r1", { rpc: { signing_document: { ...doc(), mine: true } } });
+    const calls = functions(() => ({
+      ok: true,
+      data: { signedAt: "2099-06-02T09:00:00Z", complete: false },
+    }));
+    const { user } = open("/ondertekenen/document/r1", {
+      rpc: { signing_document: { ...doc(), mine: true } },
+    });
     await user.click(await screen.findByRole("checkbox"));
     await user.click(screen.getByRole("button", { name: "Ondertekenen" }));
-    await waitFor(() => expect(calls.find((c) => c.name === "submit-signature")?.body).toEqual({ requestId: "r1", action: "sign", name: "Sven de Vries", documentHash: HASH }));
+    await waitFor(() =>
+      expect(calls.find((c) => c.name === "submit-signature")?.body).toEqual({
+        requestId: "r1",
+        action: "sign",
+        name: "Sven de Vries",
+        documentHash: HASH,
+      }),
+    );
   });
 
   it("wie vroeg: wie tekende, de reden van wie niet tekent, en herinneren", async () => {
     const calls = functions(() => ({ ok: true, data: { mailed: true } }));
     const { user } = open("/ondertekenen/document/r1", {
-      rpc: { signing_document: { ...doc({ declinedAt: "2099-06-02T09:00:00Z", declineReason: "Eerst bellen" }), mine: false, canRemind: true } },
+      rpc: {
+        signing_document: {
+          ...doc({
+            declinedAt: "2099-06-02T09:00:00Z",
+            declineReason: "Eerst bellen",
+          }),
+          mine: false,
+          canRemind: true,
+        },
+      },
     });
     expect(await screen.findByText("Sven de Vries tekent niet.")).toBeTruthy();
     expect(screen.getByText("Reden: Eerst bellen")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Ondertekenen" })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Herinner" }));
-    await waitFor(() => expect(calls.at(-1)).toEqual({ name: "remind-signature", body: { requestId: "r1" } }));
-    expect(await screen.findByText("Herinnering verstuurd aan Sven de Vries.")).toBeTruthy();
+    await waitFor(() =>
+      expect(calls.at(-1)).toEqual({
+        name: "remind-signature",
+        body: { requestId: "r1" },
+      }),
+    );
+    expect(
+      await screen.findByText("Herinnering verstuurd aan Sven de Vries."),
+    ).toBeTruthy();
   });
 });
 
@@ -231,11 +380,21 @@ describe("G2 Te ondertekenen", () => {
 
   it("opent op Wacht op mij met het aantal, en noemt het andere bedrijf", async () => {
     open("/ondertekenen", {
-      rpc: { my_signing: { mine: [row("r1"), row("r2")], others: [row("r3", { from: "Sven de Vries" })], signed: [], otherOrg: "Licht BV" }, signing_waiting: 2 },
+      rpc: {
+        my_signing: {
+          mine: [row("r1"), row("r2")],
+          others: [row("r3", { from: "Sven de Vries" })],
+          signed: [],
+          otherOrg: "Licht BV",
+        },
+        signing_waiting: 2,
+      },
     });
     expect(await screen.findByText("Opdrachtbevestiging r1")).toBeTruthy();
     expect(screen.getByText("2 wachten op jou")).toBeTruthy();
-    expect(screen.getByText("Bij Licht BV wacht ook iets op je handtekening.")).toBeTruthy();
+    expect(
+      screen.getByText("Bij Licht BV wacht ook iets op je handtekening."),
+    ).toBeTruthy();
     expect(screen.getAllByText("Lezen en tekenen")).toHaveLength(2);
     expect(screen.queryByText("Opdrachtbevestiging r3")).toBeNull();
     const link = screen.getByText("Opdrachtbevestiging r1").closest("a")!;
@@ -243,21 +402,37 @@ describe("G2 Te ondertekenen", () => {
   });
 
   it("het getal in het menu komt uit signing_waiting", async () => {
-    open("/ondertekenen", { rpc: { my_signing: { mine: [row("r1")], others: [], signed: [], otherOrg: null }, signing_waiting: 3 } });
+    open("/ondertekenen", {
+      rpc: {
+        my_signing: {
+          mine: [row("r1")],
+          others: [],
+          signed: [],
+          otherOrg: null,
+        },
+        signing_waiting: 3,
+      },
+    });
     const item = await screen.findByRole("link", { name: /Te ondertekenen/ });
     await waitFor(() => expect(item.textContent).toMatch(/3/));
   });
 
   it("niets te tekenen", async () => {
-    open("/ondertekenen", { rpc: { my_signing: { mine: [], others: [], signed: [], otherOrg: null } } });
-    expect(await screen.findByText("Er wacht niets op je handtekening.")).toBeTruthy();
+    open("/ondertekenen", {
+      rpc: { my_signing: { mine: [], others: [], signed: [], otherOrg: null } },
+    });
+    expect(
+      await screen.findByText("Er wacht niets op je handtekening."),
+    ).toBeTruthy();
   });
 });
 
 describe("CommitRecords", () => {
   it("zegt uit het register wat er bij tekenen wordt vastgelegd", () => {
     renderUi(<CommitRecords action="document.sign" />);
-    const items = [...document.querySelectorAll("[data-record]")].map((li) => li.getAttribute("data-record"));
+    const items = [...document.querySelectorAll("[data-record]")].map((li) =>
+      li.getAttribute("data-record"),
+    );
     expect(items).toEqual(["name", "email", "timestamp", "ip", "hash"]);
   });
 });

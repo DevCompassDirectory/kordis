@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KORDIS-DESIGN — levende styleguide</title>
+<title>KORDIS-DESIGN v2, levende styleguide</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
@@ -12,29 +12,43 @@
    1. PRIMITIEVE TOKENS
    ═══════════════════════════════════════════════════════════════ */
 :root {
+  /* Neutraal, met een lila ondertoon (v2, 26-12) */
   --neutral-0:   #FFFFFF;
-  --neutral-50:  #F7F8FA;
-  --neutral-100: #EFF1F5;
-  --neutral-200: #E2E5EC;
-  --neutral-300: #CBD0DA;
-  --neutral-400: #9AA1B1;
-  --neutral-500: #6E7686;
-  --neutral-600: #545C6B;
-  --neutral-700: #3F4653;
-  --neutral-800: #2B313B;
-  --neutral-900: #1B2029;
-  --neutral-950: #12161C;
+  --neutral-50:  #FBFAFF;
+  --neutral-100: #F3F1FE;
+  --neutral-200: #E6E3F5;
+  --neutral-300: #D4D0E8;
+  --neutral-400: #A8A4C2;
+  --neutral-500: #6B6885;
+  --neutral-600: #56536E;
+  --neutral-700: #3F3C58;
+  --neutral-800: #2A2744;
+  --neutral-900: #1B1836;
+  --neutral-950: #110F24;
 
-  --brand-50:  #EEF0FF;
-  --brand-100: #E0E3FF;
-  --brand-200: #C4CAFE;
-  --brand-300: #9EA6FA;
-  --brand-400: #7A81F2;
-  --brand-500: #5B5FE3;
-  --brand-600: #4A4CCB;
-  --brand-700: #3D3EA6;
-  --brand-900: #2B2C68;
+  /* Merk: paars */
+  --brand-50:  #F1EFFE;
+  --brand-100: #E9E5FD;
+  --brand-200: #CDC6FB;
+  --brand-300: #ABA2F8;
+  --brand-400: #8B7FF6;
+  --brand-500: #5B4CF0;
+  --brand-600: #4A3BD9;
+  --brand-700: #3B2FB0;
+  --brand-900: #241C6B;
 
+  /* Accenten: roze, blauw, lila. Nooit voor een fout, een waarschuwing of een uitkomst */
+  --pink-50:  #FDEAF3;
+  --pink-500: #E5488F;
+  --pink-700: #B42A67;
+  --sky-50:   #E6F6FD;
+  --sky-500:  #0EA5E9;
+  --sky-700:  #0369A1;
+  --lila-50:  #F3E8FF;
+  --lila-500: #8B5CF6;
+  --lila-700: #7E22CE;
+
+  /* Signaal: alleen de uitkomst van een dossier, en rood voor actie vereist */
   --signal-green-bg: #E8F5EE;
   --signal-green-br: #A9D8BF;
   --signal-green-fg: #1F7A4C;
@@ -45,11 +59,12 @@
   --signal-red-br:   #EDB4B4;
   --signal-red-fg:   #A32C2C;
 
-  /* ── semantisch: licht ── */
+  /* Semantisch, licht */
   --surface:         var(--neutral-0);
   --surface-sunken:  var(--neutral-50);
   --surface-raised:  var(--neutral-0);
   --surface-overlay: var(--neutral-0);
+  --surface-side:    var(--neutral-100);
 
   --border-subtle:  var(--neutral-200);
   --border-default: var(--neutral-300);
@@ -57,13 +72,21 @@
 
   --text-primary:   var(--neutral-900);
   --text-secondary: var(--neutral-600);
-  --text-muted:     #6B7282; /* V.18: 4.5:1 op surface-sunken */
+  --text-muted:     var(--neutral-500);
   --text-inverse:   var(--neutral-0);
 
   --interactive:        var(--brand-500);
   --interactive-hover:  var(--brand-600);
-  --interactive-subtle: var(--brand-50);
+  --interactive-subtle: var(--brand-100);
+  --on-interactive:     var(--neutral-0);
   --focus-ring:         var(--brand-400);
+
+  --accent-pink-bg: var(--pink-50);  --accent-pink-fg: var(--pink-700);  --accent-pink-solid: var(--pink-500);
+  --accent-sky-bg:  var(--sky-50);   --accent-sky-fg:  var(--sky-700);   --accent-sky-solid:  var(--sky-500);
+  --accent-lila-bg: var(--lila-50);  --accent-lila-fg: var(--lila-700);  --accent-lila-solid: var(--lila-500);
+
+  /* Het verloop: het logo, de kop van een uitnodiging, een banner. Nooit achter lopende tekst */
+  --gradient-brand: linear-gradient(110deg, #5B4CF0 0%, #8B5CF6 55%, #E5488F 100%);
 
   --outcome-independent-bg: var(--signal-green-bg);
   --outcome-independent-br: var(--signal-green-br);
@@ -79,32 +102,41 @@
   --alert-br:  var(--signal-red-br);
   --danger-fg: var(--signal-red-fg);
   --danger-br: var(--signal-red-br);
+  --danger-bg: var(--signal-red-bg);
 
-  --shadow-sm: 0 1px 2px rgba(17, 22, 28, .06), 0 1px 3px rgba(17, 22, 28, .05);
-  --shadow-md: 0 4px 12px rgba(17, 22, 28, .10), 0 2px 4px rgba(17, 22, 28, .06);
+  --shadow-sm: 0 1px 2px rgba(40, 30, 120, .05), 0 1px 3px rgba(40, 30, 120, .04);
+  --shadow-md: 0 10px 28px rgba(40, 30, 120, .12), 0 2px 6px rgba(40, 30, 120, .06);
 
-  --r-sm: 6px;  --r-md: 8px;  --r-lg: 12px;  --r-xl: 16px;  --r-full: 999px;
+  --r-sm: 6px;  --r-md: 8px;  --r-lg: 10px;  --r-xl: 14px;  --r-full: 999px;
 }
 
 [data-theme="dark"] {
-  --surface:         var(--neutral-950);
-  --surface-sunken:  #0D1116;
-  --surface-raised:  var(--neutral-900);
-  --surface-overlay: var(--neutral-800);
+  --surface:         #16142C;
+  --surface-sunken:  #0F0D22;
+  --surface-raised:  #1C1A36;
+  --surface-overlay: #252244;
+  --surface-side:    #131128;
 
-  --border-subtle:  #232935;
-  --border-default: #313947;
-  --border-strong:  #47505F;
+  --border-subtle:  #2A2746;
+  --border-default: #3A3660;
+  --border-strong:  #4E4A78;
 
-  --text-primary:   var(--neutral-100);
-  --text-secondary: var(--neutral-400);
-  --text-muted:     #7F8799; /* V.18: 4.5:1 op surface-raised */
+  --text-primary:   #EEEDF8;
+  --text-secondary: #B6B3CF;
+  --text-muted:     #9895B8;
   --text-inverse:   var(--neutral-950);
 
-  --interactive:        var(--brand-400);
-  --interactive-hover:  var(--brand-300);
-  --interactive-subtle: #1E2140;
-  --focus-ring:         var(--brand-300);
+  --interactive:        #9B90F8;
+  --interactive-hover:  #B4ABFA;
+  --interactive-subtle: #2A2552;
+  --on-interactive:     var(--neutral-950);
+  --focus-ring:         #B4ABFA;
+
+  --accent-pink-bg: #3A1730;  --accent-pink-fg: #F59BC6;  --accent-pink-solid: #EC6AA6;
+  --accent-sky-bg:  #0C2A3E;  --accent-sky-fg:  #7DD0F5;  --accent-sky-solid:  #38BDF8;
+  --accent-lila-bg: #2D1B4D;  --accent-lila-fg: #CDB0FB;  --accent-lila-solid: #A78BFA;
+
+  --gradient-brand: linear-gradient(110deg, #4A3BD9 0%, #7046D8 55%, #C23677 100%);
 
   --outcome-independent-bg: #14291F;
   --outcome-independent-br: #2F5C43;
@@ -120,9 +152,10 @@
   --alert-br:  #6E3232;
   --danger-fg: #E58A8A;
   --danger-br: #6E3232;
+  --danger-bg: #2E1818;
 
   --shadow-sm: none;
-  --shadow-md: none;
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, .45);
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -133,7 +166,7 @@ html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   font-family: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  font-size: 15px; line-height: 24px; font-weight: 400;
+  font-size: 14px; line-height: 22px; font-weight: 400;
   color: var(--text-primary);
   background: var(--surface-sunken);
   -webkit-font-smoothing: antialiased;
@@ -173,7 +206,8 @@ body {
   .doc-nav a:hover { color: var(--text-primary); text-decoration: none; }
   .doc-nav .doc-nav__group { margin-top: 16px; font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .07em; }
 }
-.doc-body { flex: 1; min-width: 0; }
+.doc-body { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.k-list__row > *, .check li > * { min-width: 0; }
 
 .doc-lede {
   font-family: "Instrument Serif", Georgia, serif;
@@ -216,8 +250,9 @@ body {
   color: var(--text-muted); margin: 0 0 10px;
 }
 .demo__label + .demo__row, .demo__label + .demo__stack { margin-bottom: 0; }
-.demo__split { display: grid; gap: 20px; }
-@media (min-width: 720px) { .demo__split { grid-template-columns: 1fr 1fr; } }
+.demo__split { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+.demo__split > * { min-width: 0; }
+@media (min-width: 720px) { .demo__split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 
 /* tokentabellen */
 .tok { display: grid; gap: 2px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
@@ -233,7 +268,8 @@ body {
 .scale-row:last-child { border-bottom: 0; }
 .scale-row__tag { flex: none; width: 92px; font-size: 12px; color: var(--text-muted); }
 .scale-row__spec { flex: none; width: 92px; font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.scale-row__sample { min-width: 0; }
+.scale-row__sample { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 560px) { .scale-row { flex-wrap: wrap; gap: 4px 12px; } .scale-row__sample { flex-basis: 100%; } }
 
 .space-bar { background: var(--interactive-subtle); border: 1px solid var(--brand-200); height: 20px; border-radius: 3px; }
 [data-theme="dark"] .space-bar { border-color: var(--brand-700); }
@@ -245,18 +281,20 @@ body {
 /* 4.1 Knop */
 .k-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  height: 38px; padding: 0 16px;
+  height: 34px; padding: 0 12px;
   border-radius: var(--r-md); border: 1px solid transparent;
-  font-size: 15px; font-weight: 500; line-height: 1;
+  font-size: 13px; font-weight: 500; line-height: 1;
   cursor: pointer; white-space: nowrap;
   transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
 }
-.k-btn--sm { height: 32px; padding: 0 12px; font-size: 13px; border-radius: var(--r-sm); }
-.k-btn--lg { height: 46px; padding: 0 22px; font-size: 17px; }
+.k-btn--sm { height: 28px; padding: 0 10px; font-size: 12px; border-radius: var(--r-sm); }
+.k-btn--lg { height: 40px; padding: 0 16px; font-size: 14px; }
 .k-btn--block { width: 100%; }
-.k-btn--primary { background: var(--interactive); color: #fff; }
+.k-btn--primary { background: var(--interactive); color: var(--on-interactive); box-shadow: 0 1px 2px rgba(91, 76, 240, .35); }
 .k-btn--primary:hover { background: var(--interactive-hover); }
-[data-theme="dark"] .k-btn--primary { color: var(--neutral-950); }
+.k-split { display: inline-flex; }
+.k-split .k-btn:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.k-split .k-btn:last-child { border-top-left-radius: 0; border-bottom-left-radius: 0; border-left: 1px solid rgba(255,255,255,.35); padding: 0 9px; }
 .k-btn--secondary { background: var(--surface); color: var(--text-primary); border-color: var(--border-default); }
 .k-btn--secondary:hover { background: var(--surface-sunken); border-color: var(--border-strong); }
 .k-btn--ghost { background: transparent; color: var(--text-secondary); }
@@ -274,24 +312,37 @@ body {
 /* 4.2 Uitkomstpil */
 .k-outcome {
   display: inline-flex; align-items: center; gap: 7px;
-  height: 26px; padding: 0 12px 0 10px;
+  height: 22px; padding: 0 10px 0 8px;
   border-radius: var(--r-full); border: 1px solid;
-  font-size: 13px; font-weight: 500; line-height: 1;
+  font-size: 12px; font-weight: 500; line-height: 1;
+  white-space: nowrap; flex: none;
 }
 .k-outcome__dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
 .k-outcome--independent { background: var(--outcome-independent-bg); border-color: var(--outcome-independent-br); color: var(--outcome-independent-fg); }
 .k-outcome--attention  { background: var(--outcome-attention-bg);   border-color: var(--outcome-attention-br);   color: var(--outcome-attention-fg); }
 .k-outcome--doubt      { background: var(--outcome-doubt-bg);       border-color: var(--outcome-doubt-br);       color: var(--outcome-doubt-fg); }
-.k-outcome--lg { height: 32px; font-size: 15px; padding: 0 16px 0 13px; }
+.k-outcome--lg { height: 28px; font-size: 14px; padding: 0 14px 0 11px; }
 
 /* 4.3 Statuschip (proces, neutraal) */
 .k-chip {
   display: inline-flex; align-items: center; gap: 6px;
   height: 22px; padding: 0 9px;
-  border-radius: var(--r-sm); border: 1px solid var(--border-subtle);
+  border-radius: var(--r-full); border: 1px solid var(--border-subtle);
   background: var(--surface-sunken); color: var(--text-secondary);
   font-size: 12px; font-weight: 500; line-height: 1;
+  white-space: nowrap; flex: none;
 }
+/* Een label zonder rand: een telling of een soort, in een accentkleur. Nooit een uitkomst. */
+.k-pill { display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 8px; border-radius: var(--r-full); font-size: 11px; font-weight: 500; line-height: 1; white-space: nowrap; flex: none; background: var(--surface-side); color: var(--text-secondary); }
+.k-pill--dot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.k-pill--brand { background: var(--interactive-subtle); color: var(--interactive-hover); }
+[data-theme="dark"] .k-pill--brand { color: var(--interactive); }
+.k-pill--pink { background: var(--accent-pink-bg); color: var(--accent-pink-fg); }
+.k-pill--sky  { background: var(--accent-sky-bg);  color: var(--accent-sky-fg); }
+.k-pill--lila { background: var(--accent-lila-bg); color: var(--accent-lila-fg); }
+.k-badge { display: inline-grid; place-items: center; min-width: 18px; height: 16px; padding: 0 5px; border-radius: var(--r-full); background: var(--accent-pink-solid); color: #fff; font-size: 10px; font-weight: 600; }
+.k-banner { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: var(--r-lg); color: #fff; background: var(--gradient-brand); font-size: 13px; line-height: 20px; }
+.k-banner b { font-weight: 600; }
 .k-chip--solid { background: var(--interactive-subtle); border-color: transparent; color: var(--interactive-hover); }
 [data-theme="dark"] .k-chip--solid { color: var(--interactive); }
 .k-chip--alert { background: transparent; border-color: var(--alert-br); color: var(--alert-fg); }
@@ -301,19 +352,22 @@ body {
   background: var(--surface-raised); border: 1px solid var(--border-subtle);
   border-radius: var(--r-lg); box-shadow: var(--shadow-sm);
 }
-.k-card__head { padding: 16px 20px; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; gap: 12px; }
-.k-card__title { font-size: 17px; font-weight: 500; line-height: 26px; margin: 0; }
-.k-card__body { padding: 20px; }
-.k-card__foot { padding: 12px 20px; border-top: 1px solid var(--border-subtle); display: flex; gap: 8px; align-items: center; }
+.k-card__head { min-height: 48px; padding: 8px 16px; border-bottom: 1px solid var(--border-subtle); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.k-card__count { margin-left: 4px; color: var(--text-muted); font-weight: 400; }
+.k-card__action { margin-left: auto; }
+.k-card__title { font-size: 14px; font-weight: 600; line-height: 20px; margin: 0; }
+.k-card__body { padding: 16px; }
+.k-card__body--flush { padding: 0; }
+.k-card__foot { padding: 10px 16px; border-top: 1px solid var(--border-subtle); display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; }
 
 /* 4.5 Formulier */
-.k-field { display: flex; flex-direction: column; gap: 6px; max-width: 420px; }
-.k-field__label { font-size: 13px; font-weight: 500; line-height: 20px; }
+.k-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.k-field__label { font-size: 13px; font-weight: 500; line-height: 20px; color: var(--text-primary); }
 .k-field__opt { color: var(--text-muted); font-weight: 400; }
 .k-field__help { font-size: 12px; line-height: 16px; color: var(--text-muted); }
 .k-field__error { font-size: 12px; line-height: 16px; color: var(--alert-fg); }
 .k-input {
-  height: 40px; padding: 0 12px; width: 100%;
+  height: 40px; padding: 0 11px; width: 100%;
   background: var(--surface); color: var(--text-primary);
   border: 1px solid var(--border-default); border-radius: var(--r-md);
   transition: border-color 120ms ease-out;
@@ -322,6 +376,7 @@ textarea.k-input { height: auto; padding: 10px 12px; min-height: 88px; resize: v
 select.k-input { appearance: none; padding-right: 34px; cursor: pointer; }
 .k-input::placeholder { color: var(--text-muted); }
 .k-input:hover { border-color: var(--border-strong); }
+.k-input:focus { border-color: var(--interactive); box-shadow: 0 0 0 3px var(--interactive-subtle); outline: none; }
 .k-input[aria-invalid="true"] { border-color: var(--alert-br); }
 .k-input[disabled] { background: var(--surface-sunken); color: var(--text-muted); cursor: not-allowed; }
 .k-select { position: relative; }
@@ -355,12 +410,12 @@ select.k-input { appearance: none; padding-right: 34px; cursor: pointer; }
 
 /* 4.7 Lijst */
 .k-list { border: 1px solid var(--border-subtle); border-radius: var(--r-lg); overflow: hidden; background: var(--surface-raised); }
-.k-list__row { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--border-subtle); }
+.k-list__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--border-subtle); }
 .k-list__row:last-child { border-bottom: 0; }
 .k-list__row:hover { background: var(--surface-sunken); }
 .k-list__primary { font-size: 14px; line-height: 20px; font-weight: 500; }
 .k-list__secondary { font-size: 12px; line-height: 18px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.k-list__head { background: var(--surface-sunken); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); padding: 9px 16px; border-bottom: 1px solid var(--border-subtle); display: grid; grid-template-columns: 1fr auto; }
+.k-list__head { background: var(--surface-sunken); font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--text-muted); padding: 8px 16px; border-bottom: 1px solid var(--border-subtle); display: grid; grid-template-columns: 1fr auto; }
 
 /* 4.8 Staten */
 .k-empty { text-align: center; padding: 40px 24px; }
@@ -372,18 +427,19 @@ select.k-input { appearance: none; padding-right: 34px; cursor: pointer; }
 @keyframes k-shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
 .k-notice { display: flex; gap: 12px; padding: 14px 16px; border: 1px solid var(--border-subtle); border-radius: var(--r-md); background: var(--surface); }
 .k-notice--alert { border-color: var(--alert-br); }
-.k-notice__title { font-size: 14px; font-weight: 500; line-height: 22px; }
+.k-notice__title { font-size: 14px; font-weight: 600; line-height: 22px; }
 .k-notice__text { font-size: 13px; line-height: 20px; color: var(--text-secondary); }
 
 /* 4.9 Modal */
-.k-modal { max-width: 440px; background: var(--surface-overlay); border: 1px solid var(--border-subtle); border-radius: var(--r-xl); box-shadow: var(--shadow-md); }
-.k-modal__body { padding: 24px; }
-.k-modal__title { font-size: 20px; font-weight: 600; line-height: 28px; margin: 0 0 8px; letter-spacing: -.01em; }
+.k-modal { position: relative; max-width: min(460px, 100%); background: var(--surface-overlay); border: 1px solid var(--border-subtle); border-radius: var(--r-xl); box-shadow: var(--shadow-md); }
+.k-modal__body { padding: 20px 24px 24px; }
+.k-modal__title { font-size: 15px; font-weight: 600; line-height: 24px; margin: 0 0 8px; padding-right: 32px; }
+.k-modal__x { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: var(--text-muted); font-size: 13px; }
 .k-modal__foot { padding: 16px 24px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: flex-end; gap: 8px; }
 
 /* 4.10 Tabs */
 .k-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border-subtle); overflow-x: auto; }
-.k-tab { padding: 10px 12px; font-size: 14px; font-weight: 500; color: var(--text-secondary); border: 0; background: none; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.k-tab { padding: 9px 10px; font-size: 13px; font-weight: 500; color: var(--text-secondary); border: 0; background: none; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
 .k-tab:hover { color: var(--text-primary); }
 .k-tab[aria-selected="true"] { color: var(--interactive); border-bottom-color: var(--interactive); }
 .k-tab__count { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
@@ -400,8 +456,10 @@ select.k-input { appearance: none; padding-right: 34px; cursor: pointer; }
 .k-source { font-size: 12px; line-height: 18px; color: var(--text-muted); border-top: 1px solid var(--border-subtle); padding-top: 10px; margin-top: 14px; }
 
 /* 4.13 Avatar & partijwisselaar */
-.k-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--interactive-subtle); color: var(--interactive-hover); display: grid; place-items: center; font-size: 12px; font-weight: 600; flex: none; }
-[data-theme="dark"] .k-avatar { color: var(--interactive); }
+.k-avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--accent-pink-bg); color: var(--accent-pink-fg); display: grid; place-items: center; font-size: 12px; font-weight: 600; flex: none; }
+.k-avatar--sky { background: var(--accent-sky-bg); color: var(--accent-sky-fg); }
+.k-avatar--lila { background: var(--accent-lila-bg); color: var(--accent-lila-fg); }
+.k-mono { width: 22px; height: 22px; border-radius: var(--r-sm); display: grid; place-items: center; font-size: 10px; font-weight: 600; color: #fff; background: var(--gradient-brand); flex: none; }
 .k-switcher { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 1px solid var(--border-subtle); border-radius: var(--r-md); background: var(--surface); cursor: pointer; text-align: left; }
 .k-switcher:hover { border-color: var(--border-default); }
 .k-switcher__name { font-size: 13px; font-weight: 500; line-height: 18px; }
@@ -411,16 +469,18 @@ select.k-input { appearance: none; padding-right: 34px; cursor: pointer; }
    5. SHELL-DEMO
    ═══════════════════════════════════════════════════════════════ */
 .shell { display: flex; border: 1px solid var(--border-subtle); border-radius: var(--r-lg); overflow: hidden; background: var(--surface-sunken); min-height: 320px; }
-.shell__rail { width: 216px; flex: none; background: var(--surface); border-right: 1px solid var(--border-subtle); padding: 12px 10px; display: flex; flex-direction: column; gap: 4px; }
-.shell__brand { font-family: "Instrument Serif", Georgia, serif; font-size: 19px; padding: 4px 8px 12px; }
-.shell__group { font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--text-muted); padding: 14px 8px 4px; }
+.shell__rail { width: 232px; flex: none; background: var(--surface-side); border-right: 1px solid var(--border-subtle); padding: 12px 10px; display: flex; flex-direction: column; gap: 4px; }
+.shell__brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; padding: 4px 6px 12px; }
+.shell__brand::before { content: "K"; width: 22px; height: 22px; border-radius: 6px; background: var(--gradient-brand); color: #fff; display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+.shell__group { font-size: 11px; color: var(--text-muted); padding: 14px 8px 4px; }
 .shell__item { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: var(--r-sm); font-size: 13px; line-height: 20px; color: var(--text-secondary); }
-.shell__item:hover { background: var(--surface-sunken); color: var(--text-primary); text-decoration: none; }
-.shell__item--active { background: var(--interactive-subtle); color: var(--interactive-hover); font-weight: 500; }
-[data-theme="dark"] .shell__item--active { color: var(--interactive); }
+.shell__item:hover { background: var(--interactive-subtle); color: var(--text-primary); text-decoration: none; }
+.shell__item--active { background: var(--surface); color: var(--interactive); font-weight: 600; box-shadow: 0 1px 2px rgba(60, 40, 160, .08); }
+[data-theme="dark"] .shell__item--active { background: var(--surface-raised); }
 .shell__item--locked { color: var(--text-muted); }
 .shell__item--locked:hover { background: var(--surface-sunken); }
-.shell__badge { margin-left: auto; font-size: 11px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.shell__lock { margin-left: auto; font-size: 11px; opacity: .7; }
+.shell__badge { margin-left: auto; font-size: 10px; font-weight: 600; color: #fff; background: var(--accent-pink-solid); border-radius: var(--r-full); padding: 1px 6px; font-variant-numeric: tabular-nums; }
 .shell__main { flex: 1; min-width: 0; padding: 20px; }
 .shell__dot { width: 16px; height: 16px; flex: none; display: grid; place-items: center; color: currentColor; opacity: .75; }
 @media (max-width: 640px) { .shell__rail { width: 52px; padding: 12px 6px; } .shell__label, .shell__group, .shell__brand, .shell__badge { display: none; } .shell__item { justify-content: center; } }
@@ -470,6 +530,118 @@ select.k-input { appearance: none; padding-right: 34px; cursor: pointer; }
 .ctr__box { padding: 10px 12px; border-radius: var(--r-sm); border: 1px solid var(--border-subtle); font-size: 13px; line-height: 20px; }
 .ctr__ratio { display: block; font-size: 11px; opacity: .75; font-variant-numeric: tabular-nums; }
 
+/* ═══════════════════════════════════════════════════════════════
+   11. PATRONEN (v2, naar Bonsai)
+   ═══════════════════════════════════════════════════════════════ */
+.pt-frame { border: 1px solid var(--border-subtle); border-radius: var(--r-lg); overflow: hidden; background: var(--surface-sunken); }
+.pt-top { height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid var(--border-subtle); background: var(--surface); font-size: 13px; }
+.pt-top__path { color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.pt-top__path b { color: var(--text-primary); font-weight: 600; }
+.pt-top__r { margin-left: auto; display: flex; gap: 8px; align-items: center; flex: none; }
+.pt-icon { width: 28px; height: 28px; border: 1px solid var(--border-subtle); border-radius: var(--r-md); display: grid; place-items: center; color: var(--text-secondary); background: var(--surface); font-size: 14px; flex: none; }
+.pt-body { padding: 16px; }
+.pt-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 720px) { .pt-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pt-stat { padding: 12px 14px; }
+.pt-stat__l { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-secondary); }
+.pt-tile { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font-size: 12px; flex: none; }
+.pt-tile--brand { background: var(--interactive-subtle); color: var(--interactive); }
+.pt-tile--pink { background: var(--accent-pink-bg); color: var(--accent-pink-fg); }
+.pt-tile--sky { background: var(--accent-sky-bg); color: var(--accent-sky-fg); }
+.pt-tile--lila { background: var(--accent-lila-bg); color: var(--accent-lila-fg); }
+.pt-stat__v { font-size: 24px; line-height: 30px; font-weight: 600; letter-spacing: -.02em; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.pt-stat__s { font-size: 12px; color: var(--text-muted); }
+.pt-toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+.pt-search { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 10px; min-width: 180px; border: 1px solid var(--border-subtle); border-radius: var(--r-md); background: var(--surface); color: var(--text-muted); font-size: 13px; }
+.pt-toolbar__r { margin-left: auto; display: flex; gap: 8px; }
+.pt-count { display: inline-grid; place-items: center; min-width: 16px; height: 16px; border-radius: var(--r-full); background: var(--interactive-subtle); color: var(--interactive); font-size: 10px; font-weight: 600; padding: 0 4px; }
+.pt-table { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--surface-raised); }
+.pt-table th { text-align: left; font-weight: 500; font-size: 12px; color: var(--text-muted); padding: 8px 12px; border-bottom: 1px solid var(--border-subtle); white-space: nowrap; }
+.pt-table td { padding: 10px 12px; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; }
+.pt-table tr:last-child td { border-bottom: 0; }
+.pt-table tr:hover td { background: var(--surface-sunken); }
+@media (max-width: 720px) { .pt-table .pt-hide { display: none; } }
+.pt-name { display: flex; align-items: center; gap: 8px; font-weight: 500; min-width: 0; }
+.pt-name span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pt-table { table-layout: fixed; }
+.pt-table td:first-child { max-width: 0; }
+.pt-table th:first-child { width: 42%; }
+.pt-more { color: var(--text-muted); text-align: right; width: 28px; }
+.pt-track { height: 6px; border-radius: var(--r-full); background: var(--interactive-subtle); overflow: hidden; min-width: 60px; }
+.pt-track i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--brand-500), var(--brand-400)); }
+.pt-detail__head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pt-detail__title { font-size: 24px; line-height: 32px; font-weight: 600; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.pt-detail__r { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.pt-cols { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 16px; margin-top: 14px; }
+@media (max-width: 720px) { .pt-cols { grid-template-columns: minmax(0, 1fr); } }
+.pt-props { font-size: 13px; }
+.pt-props__h { display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 8px 16px; font-weight: 600; border-bottom: 1px solid var(--border-subtle); }
+.pt-props__h span { margin-left: auto; color: var(--text-muted); font-weight: 400; }
+.pt-props dl { display: grid; grid-template-columns: minmax(0, 96px) minmax(0, 1fr); gap: 8px 10px; margin: 0; padding: 12px 16px; }
+.pt-props dt { color: var(--text-muted); }
+.pt-props dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.pt-feed { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+.pt-feed li { display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid var(--border-subtle); }
+.pt-feed li:first-child { border-top: 0; }
+.pt-feed__dot { width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--brand-400); margin-top: 6px; flex: none; }
+.pt-feed__b { flex: 1; min-width: 0; }
+.pt-feed__w { color: var(--text-muted); font-size: 12px; }
+.pt-overlay { position: relative; border-radius: var(--r-lg); background: rgba(17, 15, 36, .45); padding: 28px 16px; display: grid; place-items: center; }
+.pt-modal { position: relative; width: 100%; max-width: 380px; background: var(--surface-overlay); border-radius: var(--r-xl); box-shadow: var(--shadow-md); overflow: hidden; }
+.pt-modal__b { padding: 20px 24px 24px; }
+.pt-modal__f { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 24px; border-top: 1px solid var(--border-subtle); }
+.pt-modal__t { font-size: 15px; font-weight: 600; line-height: 24px; margin: 0 0 16px; padding-right: 32px; }
+.pt-modal__x { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 50%; color: var(--text-muted); display: grid; place-items: center; font-size: 13px; }
+.pt-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--border-subtle); min-height: 200px; }
+.pt-panel__dim { background: rgba(17, 15, 36, .30); }
+.pt-panel__side { background: var(--surface-overlay); box-shadow: var(--shadow-md); padding: 16px; }
+.pt-toast { display: flex; align-items: center; gap: 10px; max-width: 360px; padding: 12px 14px; border-radius: var(--r-md); background: var(--surface-overlay); border: 1px solid var(--border-subtle); border-top: 3px solid var(--interactive); box-shadow: var(--shadow-md); font-size: 13px; }
+.pt-toast__x { margin-left: auto; color: var(--text-muted); }
+.pt-tip { display: inline-block; background: var(--neutral-950); color: #fff; border-radius: var(--r-md); padding: 8px 10px; font-size: 12px; line-height: 18px; }
+[data-theme="dark"] .pt-tip { background: var(--neutral-0); color: var(--neutral-950); }
+.pt-tip dl { display: grid; grid-template-columns: auto auto; gap: 2px 16px; margin: 0; }
+.pt-tip dt { font-weight: 600; }
+.pt-tip dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.pt-empty { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: center; padding: 24px; }
+@media (max-width: 720px) { .pt-empty { grid-template-columns: minmax(0, 1fr); } }
+.pt-sketch { border-radius: var(--r-xl); background: var(--surface-sunken); padding: 20px; display: grid; gap: 8px; }
+.pt-sketch i { display: block; height: 10px; border-radius: var(--r-full); background: var(--border-subtle); }
+.pt-sketch i.b { background: var(--brand-200); width: 60%; }
+.pt-checks { list-style: none; margin: 10px 0 16px; padding: 0; font-size: 13px; display: grid; gap: 6px; }
+.pt-checks li::before { content: "✓"; color: var(--interactive); font-weight: 700; margin-right: 8px; }
+.pt-settings { display: grid; grid-template-columns: 180px minmax(0, 1fr); min-height: 220px; }
+@media (max-width: 720px) { .pt-settings { grid-template-columns: minmax(0, 1fr); } .pt-settings__side { display: none; } }
+.pt-settings__side { background: var(--surface-side); border-right: 1px solid var(--border-subtle); padding: 12px 10px; font-size: 13px; display: grid; align-content: start; gap: 2px; }
+.pt-settings__side a { padding: 6px 8px; border-radius: var(--r-sm); color: var(--text-primary); }
+.pt-settings__side a.on { background: var(--surface); color: var(--interactive); font-weight: 600; }
+.pt-settings__main { background: var(--surface); }
+.pt-block { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--border-subtle); }
+.pt-block h4 { margin: 0; font-size: 14px; font-weight: 600; }
+.pt-block p { margin: 2px 0 0; color: var(--text-secondary); font-size: 13px; line-height: 20px; }
+.pt-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border: 1px solid var(--border-subtle); border-radius: var(--r-lg); overflow: hidden; background: var(--surface-raised); font-size: 12px; }
+.pt-cal > div { min-height: 64px; border-right: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); padding: 6px; position: relative; min-width: 0; }
+.pt-cal > div:nth-child(7n) { border-right: 0; }
+.pt-cal .h { min-height: 0; font-weight: 600; color: var(--text-secondary); padding: 6px; }
+.pt-cal .we { background: var(--surface-sunken); }
+.pt-cal .today b { background: var(--interactive); color: var(--on-interactive); border-radius: 5px; padding: 0 5px; }
+.pt-bar { display: block; margin-top: 4px; padding: 2px 6px; border-radius: 5px; font-size: 11px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-left: 3px solid; }
+.pt-bar--brand { background: var(--interactive-subtle); color: var(--interactive-hover); border-color: var(--interactive); }
+.pt-bar--pink { background: var(--accent-pink-bg); color: var(--accent-pink-fg); border-color: var(--accent-pink-solid); }
+.pt-bar--sky { background: var(--accent-sky-bg); color: var(--accent-sky-fg); border-color: var(--accent-sky-solid); }
+[data-theme="dark"] .pt-bar--brand { color: var(--interactive); }
+.pt-sign { border: 1px solid var(--border-subtle); border-radius: var(--r-md); height: 110px; display: grid; place-items: center; font-size: 34px; font-style: italic; color: var(--text-primary); background: var(--surface); position: relative; }
+.pt-sign span { position: absolute; right: 10px; bottom: 8px; font-size: 12px; font-style: normal; color: var(--text-muted); }
+.pt-seg { display: inline-flex; border: 1px solid var(--border-subtle); border-radius: var(--r-md); padding: 2px; background: var(--surface-sunken); gap: 2px; }
+.pt-seg span { padding: 5px 10px; border-radius: var(--r-sm); font-size: 13px; font-weight: 500; color: var(--text-secondary); }
+.pt-seg span.on { background: var(--surface); color: var(--interactive); box-shadow: var(--shadow-sm); border: 1px solid var(--interactive); }
+.pt-auth { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 260px; border: 1px solid var(--border-subtle); border-radius: var(--r-lg); overflow: hidden; }
+@media (max-width: 720px) { .pt-auth { grid-template-columns: minmax(0, 1fr); } .pt-auth__r { display: none; } }
+.pt-auth__l { background: var(--surface); padding: 24px; display: grid; align-content: center; gap: 12px; }
+.pt-auth__r { background: var(--surface-side); display: grid; place-items: center; padding: 24px; }
+.pt-dots { display: flex; gap: 4px; }
+.pt-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--border-default); }
+.pt-dots i.on { width: 16px; border-radius: var(--r-full); background: var(--interactive); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }
@@ -480,7 +652,7 @@ select.k-input { appearance: none; padding-right: 34px; cursor: pointer; }
 <header class="doc-top">
   <div>
     <div class="doc-top__mark">Kordis</div>
-    <div class="doc-top__meta">KORDIS-DESIGN · v1.3 · §1–§10 compleet</div>
+    <div class="doc-top__meta">KORDIS-DESIGN · v2 · 26-12 · §1 tot en met §11</div>
   </div>
   <div class="doc-top__spacer"></div>
   <button class="k-btn k-btn--secondary k-btn--sm" id="themeBtn" aria-pressed="false">
@@ -501,6 +673,7 @@ select.k-input { appearance: none; padding-right: 34px; cursor: pointer; }
     <a href="#s8">8 · Schrijfregels</a>
     <a href="#s9">9 · Toegankelijkheid</a>
     <a href="#s10">10 · Grenzen</a>
+    <a href="#s11">11 · Patronen</a>
     <div class="doc-nav__group">Primitives</div>
     <a href="#p-btn">Knoppen</a>
     <a href="#p-outcome">Uitkomst &amp; status</a>
@@ -518,6 +691,19 @@ select.k-input { appearance: none; padding-right: 34px; cursor: pointer; }
     <a href="#p-commit">Bevestigen</a>
     <a href="#p-rate">Tariefblok</a>
     <a href="#p-help">Helpverwijzing</a>
+    <div class="doc-nav__group">Patronen</div>
+    <a href="#pt-shell">De schil</a>
+    <a href="#pt-overview">Overzicht</a>
+    <a href="#pt-list">Lijst</a>
+    <a href="#pt-detail">Detailpagina</a>
+    <a href="#pt-windows">Vensters</a>
+    <a href="#pt-toast">Meldingen</a>
+    <a href="#pt-form">Formulieren</a>
+    <a href="#pt-empty">Leeg en uit</a>
+    <a href="#pt-settings">Instellingen</a>
+    <a href="#pt-calendar">Agenda</a>
+    <a href="#pt-sign">Tekenen</a>
+    <a href="#pt-auth">Aanmelden</a>
   </nav>
 
   <main class="doc-body">
@@ -555,13 +741,13 @@ select.k-input { appearance: none; padding-right: 34px; cursor: pointer; }
       </div>
 
       <h3 class="doc-h3">2.1 Neutraal</h3>
-      <p class="doc-p">Koel, met een lichte blauwe ondertoon zodat het merkindigo er niet vreemd op staat.</p>
+      <p class="doc-p">Met een lichte lila ondertoon, zodat het paars er thuis op staat. 50 is de ondergrond van de app, 100 de zijbalk, 200 de dunne lijnen.</p>
       <div class="demo">
         <div class="tok" id="tokNeutral"></div>
       </div>
 
       <h3 class="doc-h3">2.2 Merk</h3>
-      <p class="doc-p">Diep indigo, hue ≈245. Bewust op maximale afstand van de drie signaalkleuren, zodat merk en betekenis elkaar nergens raken. Blauw leest bovendien als klikbaar — merk en interactie vallen samen, wat één kleur bespaart.</p>
+      <p class="doc-p">Paars, <code>#5B4CF0</code>, gekozen op 26-12 met Bonsai als voorbeeld. Merk en interactie vallen samen: een knop, een link, het actieve menu en de focus zijn paars. Paars staat op afstand van groen, oranje en rood, zodat merk en uitkomst elkaar nergens raken.</p>
       <div class="demo">
         <div class="tok" id="tokBrand"></div>
       </div>
@@ -610,6 +796,21 @@ select.k-input { appearance: none; padding-right: 34px; cursor: pointer; }
         </div>
       </div>
       <div class="doc-rulebox">Groen en oranje blijven exclusief van de uitkomst. <b>Certificaten zijn in orde door neutraal te zijn</b> — geen groen vinkje, want dan staat een dossierpagina vol met drie soorten oranje die verschillende dingen betekenen.</div>
+
+      <h3 class="doc-h3">2.6 Accenten en het verloop</h3>
+      <p class="doc-p">Roze, blauw en lila maken de app vrolijk zonder iets te betekenen. Ze kleuren een cijfer, een tegel met een icoon, een monogram, een label voor een telling of een soort. <strong>Nooit</strong> voor een fout, een waarschuwing of een uitkomst: dat blijft rood, oranje en groen. Roze heeft daarom nooit een rand, en een uitkomst altijd.</p>
+      <div class="demo">
+        <div class="tok" id="tokAccent"></div>
+        <div class="demo__row" style="margin-top:16px">
+          <span class="k-pill k-pill--pink">3 open</span>
+          <span class="k-pill k-pill--sky">Uitgenodigd</span>
+          <span class="k-pill k-pill--lila">Via leverancier</span>
+          <span class="k-pill">Concept</span>
+          <span class="k-outcome k-outcome--doubt"><span class="k-outcome__dot"></span>Twijfel</span>
+        </div>
+        <div class="k-banner" style="margin-top:16px"><div><b>Het verloop</b><br>Voor het logo, de kop van een uitnodiging en een enkele banner. Tekst erop is wit en kort.</div></div>
+      </div>
+      <div class="doc-rulebox">Het verloop staat nooit achter lopende tekst, een formulier of een tabel. Hooguit een verloop per scherm.</div>
     </section>
 
     <hr class="doc-rule">
@@ -618,16 +819,17 @@ select.k-input { appearance: none; padding-right: 34px; cursor: pointer; }
     <section class="doc-section" id="s3">
       <div class="doc-section__num">Sectie 3</div>
       <h2 class="doc-h2">Typografie, ruimte, vorm</h2>
-      <p class="doc-p"><strong>Instrument Sans</strong> voor de hele applicatie — genoeg karakter om niet als standaard-SaaS te lezen, rustig genoeg voor lange formulieren. <strong>Instrument Serif</strong> is gereserveerd voor het woordmerk, de marketingsite en de omslag van de pdf-export. In de app komt de serif niet voor.</p>
+      <p class="doc-p"><strong>Instrument Sans</strong> voor de hele applicatie, rustig genoeg voor lange formulieren. Sinds v2 is de app iets compacter, zoals Bonsai: tekst op 14, lijsten en labels op 13 en 12. <strong>Instrument Serif</strong> is gereserveerd voor het woordmerk, de marketingsite en de omslag van de pdf-export. In de app komt de serif niet voor.</p>
 
       <div class="demo">
-        <div class="scale-row"><span class="scale-row__tag">text-2xl</span><span class="scale-row__spec">30 / 38 · 600</span><span class="scale-row__sample" style="font-size:30px;line-height:38px;font-weight:600;letter-spacing:-.015em">Dossier Mark de Wit</span></div>
-        <div class="scale-row"><span class="scale-row__tag">text-xl</span><span class="scale-row__spec">24 / 32 · 600</span><span class="scale-row__sample" style="font-size:24px;line-height:32px;font-weight:600;letter-spacing:-.01em">Dossier Mark de Wit</span></div>
-        <div class="scale-row"><span class="scale-row__tag">text-lg</span><span class="scale-row__spec">20 / 28 · 600</span><span class="scale-row__sample" style="font-size:20px;line-height:28px;font-weight:600">Ondernemers-intake</span></div>
-        <div class="scale-row"><span class="scale-row__tag">text-md</span><span class="scale-row__spec">17 / 26 · 500</span><span class="scale-row__sample" style="font-size:17px;line-height:26px;font-weight:500">Certificaten en verzekeringen</span></div>
-        <div class="scale-row"><span class="scale-row__tag">text-base</span><span class="scale-row__spec">15 / 24 · 400</span><span class="scale-row__sample">Beantwoord de vragen zoals de werkwijze feitelijk is.</span></div>
+        <div class="scale-row"><span class="scale-row__tag">text-2xl</span><span class="scale-row__spec">28 / 36 · 600</span><span class="scale-row__sample" style="font-size:28px;line-height:36px;font-weight:600;letter-spacing:-.015em">Goedemorgen, Pascal</span></div>
+        <div class="scale-row"><span class="scale-row__tag">text-xl</span><span class="scale-row__spec">22 / 30 · 600</span><span class="scale-row__sample" style="font-size:22px;line-height:30px;font-weight:600;letter-spacing:-.01em">Andre Rieu, Maastricht</span></div>
+        <div class="scale-row"><span class="scale-row__tag">text-lg</span><span class="scale-row__spec">17 / 24 · 600</span><span class="scale-row__sample" style="font-size:17px;line-height:24px;font-weight:600">Ondernemers-intake</span></div>
+        <div class="scale-row"><span class="scale-row__tag">text-md</span><span class="scale-row__spec">14 / 20 · 600</span><span class="scale-row__sample" style="font-size:14px;line-height:20px;font-weight:600">Wat op je wacht</span></div>
+        <div class="scale-row"><span class="scale-row__tag">text-base</span><span class="scale-row__spec">14 / 22 · 400</span><span class="scale-row__sample">Beantwoord de vragen zoals de werkwijze feitelijk is.</span></div>
         <div class="scale-row"><span class="scale-row__tag">text-sm</span><span class="scale-row__spec">13 / 20 · 400</span><span class="scale-row__sample" style="font-size:13px;line-height:20px">Beantwoord de vragen zoals de werkwijze feitelijk is.</span></div>
         <div class="scale-row"><span class="scale-row__tag">text-xs</span><span class="scale-row__spec">12 / 16 · 500</span><span class="scale-row__sample" style="font-size:12px;line-height:16px;font-weight:500">Vastgelegd door Pascal Vermeer · 11-08-2026 14:22</span></div>
+        <div class="scale-row"><span class="scale-row__tag">text-stat</span><span class="scale-row__spec">24 / 30 · 600</span><span class="scale-row__sample num" style="font-size:24px;line-height:30px;font-weight:600;letter-spacing:-.02em">13 van 16</span></div>
       </div>
       <div class="doc-rulebox">Drie gewichten: 400, 500, 600. Geen 700 in de app. Alle datums, tarieven, uren en bedragen krijgen <code>font-variant-numeric: tabular-nums</code> — <span class="num">€ 47,50</span> · <span class="num">14-03-2026</span> · <span class="num">08:00–17:30</span>.</div>
 
@@ -637,17 +839,17 @@ select.k-input { appearance: none; padding-right: 34px; cursor: pointer; }
         <div class="demo__stack" style="gap:8px" id="spaceScale"></div>
       </div>
       <div class="doc-rulebox">
-        Content <b>max-w-4xl</b> · formulieren <b>max-w-xl</b> (een invoerveld van 900px leest niemand prettig) · tabellen tot <b>max-w-6xl</b> · zijbalk <b>52px</b> ingeklapt en <b>240px</b> uitgeklapt · paginapadding 16 / 24 / 32.
+        Content tot <b>1180px</b> · lezen <b>720px</b> en formulieren <b>560px</b>, links in dat kader (een invoerveld van 900px leest niemand prettig) · zijbalk <b>52px</b> ingeklapt en <b>232px</b> uitgeklapt · bovenbalk <b>44px</b> · paginapadding 16 / 24 · ruimte tussen kaarten en blokken in een kolom 16, tussen de kop en de inhoud 24, tussen de delen van een tab 32.
       </div>
 
       <h3 class="doc-h3">3.3 Vorm en hoogte</h3>
       <div class="demo">
-        <p class="demo__label">Radii</p>
+        <p class="demo__label">Radii: 6 een label en een klein veld, 8 een knop en een veld, 10 een kaart, 14 een venster en een groot vlak</p>
         <div class="demo__row" style="margin-bottom:24px">
           <div style="width:72px;height:52px;background:var(--surface-sunken);border:1px solid var(--border-subtle);border-radius:6px;display:grid;place-items:center;font-size:12px;color:var(--text-muted)">6</div>
           <div style="width:72px;height:52px;background:var(--surface-sunken);border:1px solid var(--border-subtle);border-radius:8px;display:grid;place-items:center;font-size:12px;color:var(--text-muted)">8</div>
-          <div style="width:72px;height:52px;background:var(--surface-sunken);border:1px solid var(--border-subtle);border-radius:12px;display:grid;place-items:center;font-size:12px;color:var(--text-muted)">12</div>
-          <div style="width:72px;height:52px;background:var(--surface-sunken);border:1px solid var(--border-subtle);border-radius:16px;display:grid;place-items:center;font-size:12px;color:var(--text-muted)">16</div>
+          <div style="width:72px;height:52px;background:var(--surface-sunken);border:1px solid var(--border-subtle);border-radius:10px;display:grid;place-items:center;font-size:12px;color:var(--text-muted)">10</div>
+          <div style="width:72px;height:52px;background:var(--surface-sunken);border:1px solid var(--border-subtle);border-radius:14px;display:grid;place-items:center;font-size:12px;color:var(--text-muted)">14</div>
           <div style="width:72px;height:52px;background:var(--surface-sunken);border:1px solid var(--border-subtle);border-radius:999px;display:grid;place-items:center;font-size:12px;color:var(--text-muted)">vol</div>
         </div>
         <p class="demo__label">Elevatie — drie niveaus, in donkere modus doet de oppervlaktetrap het werk</p>
@@ -675,7 +877,7 @@ select.k-input { appearance: none; padding-right: 34px; cursor: pointer; }
         <div class="demo__row" style="margin-bottom:24px">
           <button class="k-btn k-btn--primary">Dossier vastleggen</button>
           <button class="k-btn k-btn--secondary">Concept opslaan</button>
-          <button class="k-btn k-btn--ghost">Annuleren</button>
+          <button class="k-btn k-btn--secondary">Annuleren</button>
           <button class="k-btn k-btn--danger">Boeking verwijderen</button>
         </div>
         <p class="demo__label">Maten</p>
@@ -785,21 +987,16 @@ select.k-input { appearance: none; padding-right: 34px; cursor: pointer; }
         <div class="demo__split">
           <div class="k-card">
             <div class="k-card__head">
-              <h4 class="k-card__title">Boeking</h4>
-              <span class="k-chip" style="margin-left:auto">Concept</span>
+              <h4 class="k-card__title">Wat op je wacht <span class="k-card__count num">3</span></h4>
             </div>
-            <div class="k-card__body">
-              <div style="display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:14px;line-height:22px">
-                <span style="color:var(--text-muted)">Persoon</span><span>Mark de Wit</span>
-                <span style="color:var(--text-muted)">Functie</span><span>Lichttechnicus</span>
-                <span style="color:var(--text-muted)">Periode</span><span class="num">17 – 19 augustus 2026</span>
-                <span style="color:var(--text-muted)">Tarief</span><span class="num">€ 47,50 per uur</span>
-                <span style="color:var(--text-muted)">Werkland</span><span>Nederland</span>
-              </div>
+            <div class="k-card__body k-card__body--flush">
+              <div class="k-list__row"><div><div class="k-list__primary">Mark de Wit, Lichttechnicus</div><div class="k-list__secondary">Jij: vastleggen</div></div><button class="k-btn k-btn--secondary k-btn--sm">Bekijk en leg vast</button></div>
+              <div class="k-list__row"><div><div class="k-list__primary">Sanne Bakker, Rigger</div><div class="k-list__secondary">Wacht op handtekening</div></div><button class="k-btn k-btn--secondary k-btn--sm">Herinner</button></div>
+              <div class="k-list__row" style="border-bottom:0"><div><div class="k-list__primary">Tim Smit, Stagehand</div><div class="k-list__secondary">Wacht op Tim</div></div><button class="k-btn k-btn--secondary k-btn--sm">Herinner</button></div>
             </div>
             <div class="k-card__foot">
-              <button class="k-btn k-btn--primary k-btn--sm">Naar het dossier</button>
-              <button class="k-btn k-btn--ghost k-btn--sm">Bewerken</button>
+              <a href="#p-card" style="font-size:13px;font-weight:500;color:var(--interactive)">Alles bekijken</a>
+              <span class="num" style="font-size:12px;color:var(--text-muted)">3 taken</span>
             </div>
           </div>
           <div class="k-card">
@@ -811,6 +1008,7 @@ select.k-input { appearance: none; padding-right: 34px; cursor: pointer; }
           </div>
         </div>
       </div>
+      <div class="doc-rulebox"><b>Elke kaart is een kaart van het Startpunt.</b> Een kopband van minstens 48 pixels met de titel op 14/20 semibold, het aantal gedempt ernaast en de handeling van de kaart rechts; zonder ruimte gaat die onder de titel. De body heeft 16 pixels padding, of geen: dan lopen de rijen van rand tot rand. De voet staat onder een lijn en is voor Alles bekijken, een aantal of Meer laden, het een links en het ander rechts. Geen kaart in een kaart, en geen lijst met een eigen kader in een kaart.</div>
       <div class="doc-rulebox"><b>Een project telt op, het oordeelt niet.</b> Er bestaat geen projectstatus groen of rood — dat zou de individuele beoordeling verbergen waar de Belastingdienst juist naar kijkt. Een projectkaart mag daarom nooit een uitkomstpil tonen.</div>
 
       <!-- formulier -->
@@ -840,11 +1038,11 @@ select.k-input { appearance: none; padding-right: 34px; cursor: pointer; }
                 <span class="k-affix__unit">€</span>
                 <input class="k-input num" id="f3" value="47,50" inputmode="decimal">
               </div>
-              <span class="k-field__help">fairPACCT-starttarief voor dit profiel: <span class="num">€ 42,00</span>.</span>
             </div>
             <div class="k-field">
-              <label class="k-field__label" for="f4">Toelichting <span class="k-field__opt">— optioneel</span></label>
-              <textarea class="k-input" id="f4" placeholder="Wat is er afgesproken over de werkwijze?"></textarea>
+              <label class="k-field__label" for="f4">Toelichting <span class="k-field__opt">(optioneel)</span></label>
+              <textarea class="k-input" id="f4"></textarea>
+              <span class="k-field__help">Wat is er afgesproken over de werkwijze?</span>
             </div>
           </div>
           <div class="demo__stack" style="gap:20px">
@@ -870,7 +1068,8 @@ select.k-input { appearance: none; padding-right: 34px; cursor: pointer; }
         </div>
       </div>
       <div class="doc-rulebox">
-        <b>Verplicht is de norm, optioneel wordt gemarkeerd</b> — met het woord "optioneel", niet met een asterisk. In een compliance-product is het aantal optionele velden klein genoeg dat dit de rustigste keuze is.<br>
+        <b>Verplicht is de norm, optioneel wordt gemarkeerd</b>, met (optioneel) achter het label en niet met een asterisk. In een compliance-product is het aantal optionele velden klein genoeg dat dit de rustigste keuze is.<br>
+        <b>Een veld heeft geen vaste breedte.</b> Het vult zijn cel, en het formulier kiest de kolommen, twee naast elkaar vanaf 560 pixels, zodat de rechterranden gelijk liggen. Een veld en een select zijn 40 pixels hoog, en een knop op de regel van een veld is even hoog. Een label herhaalt nooit de titel van zijn groep: dan is het label er alleen voor een schermlezer.<br>
         <b>Hulptekst staat onder het veld, nooit als placeholder.</b> Een placeholder verdwijnt precies wanneer je hem nodig hebt.<br>
         <b>Foutmeldingen zeggen wat er moet gebeuren</b>, niet wat er mis is. "Een KvK-nummer heeft acht cijfers", niet "Ongeldige invoer".
       </div>
@@ -893,8 +1092,9 @@ select.k-input { appearance: none; padding-right: 34px; cursor: pointer; }
               <label class="k-choice"><input type="radio" name="demo-q"><span class="k-choice__text">Ja, hetzelfde werk als eigen medewerkers</span></label>
             </div>
             <div class="k-field" style="max-width:none;margin-top:16px">
-              <label class="k-field__label" for="q-note">Toelichting <span class="k-field__opt">— optioneel, komt in het dossier</span></label>
-              <textarea class="k-input" id="q-note" style="min-height:64px" placeholder="Bijvoorbeeld: eigen technici doen de basisopbouw, ingehuurde riggers de hoogtewerkzaamheden."></textarea>
+              <label class="k-field__label" for="q-note">Toelichting <span class="k-field__opt">(optioneel)</span></label>
+              <textarea class="k-input" id="q-note" style="min-height:64px"></textarea>
+              <span class="k-field__help">Komt in het dossier. Bijvoorbeeld: eigen technici doen de basisopbouw, ingehuurde riggers de hoogtewerkzaamheden.</span>
             </div>
             <div class="k-source">Vraag uit het afwegingskader Beoordeling arbeidsrelaties, versie 16-04-2026 · <a href="#p-question">bron</a></div>
           </div>
@@ -985,12 +1185,13 @@ select.k-input { appearance: none; padding-right: 34px; cursor: pointer; }
       <div class="demo demo--sunken">
         <div class="demo__split">
           <div class="k-modal">
+            <span class="k-modal__x" aria-hidden="true">✕</span>
             <div class="k-modal__body">
               <h4 class="k-modal__title">Dossier vastleggen?</h4>
               <p style="margin:0;font-size:14px;line-height:22px;color:var(--text-secondary)">De antwoorden worden onwijzigbaar vastgelegd met jouw naam en het huidige tijdstip. Je kunt hierna nog wel documenten toevoegen.</p>
             </div>
             <div class="k-modal__foot">
-              <button class="k-btn k-btn--ghost">Annuleren</button>
+              <button class="k-btn k-btn--secondary">Annuleren</button>
               <button class="k-btn k-btn--primary">Vastleggen</button>
             </div>
           </div>
@@ -1005,7 +1206,7 @@ select.k-input { appearance: none; padding-right: 34px; cursor: pointer; }
           </div>
         </div>
       </div>
-      <div class="doc-rulebox"><b>De bevestigingsknop herhaalt het werkwoord uit de titel.</b> "Vastleggen", niet "Bevestigen" of "OK". <b>Een modal onderbreekt alleen voor iets onomkeerbaars</b> — alles wat je terug kunt draaien gebeurt zonder tussenscherm, met een melding achteraf.</div>
+      <div class="doc-rulebox"><b>De bevestigingsknop herhaalt het werkwoord uit de titel.</b> "Vastleggen", niet "Bevestigen" of "OK". <b>Een modal onderbreekt alleen voor iets onomkeerbaars</b>: alles wat je terug kunt draaien gebeurt zonder tussenscherm, met een melding achteraf.<br><b>De titel staat links op 15/24 semibold</b>, met ✕ rechtsboven in het venster. De knoppen staan rechts onder een lijn: Annuleren (secondary) en dan de handeling. Alleen de inhoud schuift; de knoppen blijven altijd in beeld. Een venster is 460 pixels breed, of 820 als het breed is.</div>
 
       <!-- documenten -->
       <h3 class="doc-h3" id="p-docs">4.10 Documenten</h3>
@@ -1060,31 +1261,20 @@ select.k-input { appearance: none; padding-right: 34px; cursor: pointer; }
       <h3 class="doc-h3" id="p-filter">4.12 Zoek- en filterbalk</h3>
       <div class="demo demo--sunken">
         <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:14px">
-          <div class="k-field" style="flex:1;min-width:200px;max-width:none">
-            <label class="k-field__label" for="fb-q">Zoek op persoon of project</label>
+          <div class="k-field" style="flex:1 1 200px;max-width:260px">
+            <label class="k-field__label" for="fb-q">Zoeken</label>
             <input class="k-input" id="fb-q" value="Lowlands">
           </div>
-          <div class="k-field" style="width:180px">
-            <label class="k-field__label" for="fb-o">Uitkomst</label>
-            <div class="k-select">
-              <select class="k-input" id="fb-o"><option>Twijfel</option><option>Alle uitkomsten</option><option>Zelfstandig</option><option>Aandachtspunten</option></select>
-              <span class="k-select__caret" aria-hidden="true">▾</span>
-            </div>
-          </div>
-          <div class="k-field" style="width:160px">
-            <label class="k-field__label" for="fb-s">Status</label>
-            <div class="k-select">
-              <select class="k-input" id="fb-s"><option>Alle statussen</option><option>Concept</option><option>Vastgelegd</option></select>
-              <span class="k-select__caret" aria-hidden="true">▾</span>
-            </div>
+          <div style="display:flex;gap:8px;align-items:flex-end;flex:none">
+            <button class="k-btn k-btn--secondary k-btn--lg" type="button">Filter <span class="k-pill k-pill--brand num">1</span></button>
+            <button class="k-btn k-btn--ghost k-btn--lg" type="button">Wis de filters</button>
           </div>
         </div>
         <div class="k-card">
           <div class="k-card__body">
             <div class="k-empty" style="padding:24px">
-              <p class="k-empty__title">Geen dossiers met deze filters</p>
-              <p class="k-empty__text">Wis de filters om alle dossiers te zien.</p>
-              <button class="k-btn k-btn--secondary k-btn--sm">Filters wissen</button>
+              <p class="k-empty__title">Niets gevonden met deze filters</p>
+              <button class="k-btn k-btn--secondary k-btn--sm">Wis de filters</button>
             </div>
           </div>
         </div>
@@ -1093,7 +1283,7 @@ select.k-input { appearance: none; padding-right: 34px; cursor: pointer; }
         <b>De balk bewaart niets.</b> Zoekterm en filters staan in de URL, zodat teruggaan en een gedeelde link dezelfde lijst geven.<br>
         <b>Filteren op uitkomst bestaat alleen op het dossieroverzicht.</b> Een uitkomstfilter in het netwerk of op projecten zou een label op een persoon of een project zijn.<br>
         <b>Niets gevonden is een andere lege staat dan nog niets.</b> De eerste biedt één handeling: filters wissen. De tweede legt uit hoe je begint (§4.8).<br>
-        <b>Onder 640px</b> krijgt het zoekveld de volle breedte en zitten de filters achter één knop met een teller. Een getal, geen bol.
+        <b>De filters staan achter een knop Filter</b> met het aantal dat aan staat. Alles in de balk is 40 pixels hoog. Filter en Wis de filters gaan samen naar de volgende regel; het zoekveld is hooguit 260 pixels en wordt eerst smaller, tot 200. Onder 560px krijgt het zoekveld de volle breedte. Het paneel van Filter blijft binnen de balk.
       </div>
 
       <!-- automatisch bewaren -->
@@ -1126,7 +1316,7 @@ select.k-input { appearance: none; padding-right: 34px; cursor: pointer; }
               </ul>
             </div>
             <div class="k-modal__foot">
-              <button class="k-btn k-btn--ghost">Annuleren</button>
+              <button class="k-btn k-btn--secondary">Annuleren</button>
               <button class="k-btn k-btn--primary">Vastleggen</button>
             </div>
           </div>
@@ -1134,14 +1324,14 @@ select.k-input { appearance: none; padding-right: 34px; cursor: pointer; }
             <div class="k-modal__body">
               <h4 class="k-modal__title">Dossier intrekken?</h4>
               <p style="margin:0 0 12px;font-size:14px;line-height:22px;color:var(--text-secondary)">Het dossier blijft bewaard en leesbaar, met jouw naam en het tijdstip van intrekken erbij.</p>
-              <div class="k-field" style="max-width:none">
+              <div class="k-field">
                 <label class="k-field__label" for="cd-r">Reden</label>
                 <textarea class="k-input" id="cd-r" style="min-height:64px"></textarea>
                 <span class="k-field__help">Komt in het dossier te staan.</span>
               </div>
             </div>
             <div class="k-modal__foot">
-              <button class="k-btn k-btn--ghost">Annuleren</button>
+              <button class="k-btn k-btn--secondary">Annuleren</button>
               <button class="k-btn k-btn--danger" disabled>Intrekken</button>
             </div>
           </div>
@@ -1219,8 +1409,7 @@ select.k-input { appearance: none; padding-right: 34px; cursor: pointer; }
             <a href="#s5" class="shell__item"><span class="shell__dot" aria-hidden="true">◷</span><span class="shell__label">Agenda</span></a>
             <a href="#s5" class="shell__item"><span class="shell__dot" aria-hidden="true">✎</span><span class="shell__label">Te ondertekenen</span><span class="shell__badge num">3</span></a>
             <div class="shell__group">Modules</div>
-            <a href="#s5" class="shell__item shell__item--locked"><span class="shell__dot" aria-hidden="true">⬚</span><span class="shell__label">Planning</span><span class="shell__badge" aria-hidden="true">🔒</span></a>
-            <a href="#s5" class="shell__item shell__item--locked"><span class="shell__dot" aria-hidden="true">⬚</span><span class="shell__label">Uren</span><span class="shell__badge" aria-hidden="true">🔒</span></a>
+            <a href="#s5" class="shell__item shell__item--locked"><span class="shell__dot" aria-hidden="true">⬚</span><span class="shell__label">Uren</span><span class="shell__lock" aria-hidden="true">🔒</span></a>
             <div style="margin-top:auto">
               <a href="#s5" class="shell__item"><span class="shell__dot" aria-hidden="true">⚙</span><span class="shell__label">Instellingen</span></a>
             </div>
@@ -1272,7 +1461,7 @@ select.k-input { appearance: none; padding-right: 34px; cursor: pointer; }
       <div class="doc-rulebox"><b>De zzp-kant toont nooit een risico-uitkomst over zichzelf.</b> Uitkomsten zijn privé tussen de partijen in één keten — een publiek label op iemands profiel zou ervoor zorgen dat niemand nog eerlijk een checklist invult. De zzp'er ziet wél zijn eigen dossier per boeking.</div>
 
       <h3 class="doc-h3">5.3 Crew-provider</h3>
-      <div class="doc-rulebox"><b>Ontwerp, nog niet in de bouw.</b> De crew-provider en deze shell komen met de planningsmodule (MASTERPLAN §5, principe 9). De kern bouwt twee shells: bedrijf en zzp'er. Dit voorbeeld blijft staan als ontwerp voor later en bindt de bouw van M0 tot en met M4 niet.</div>
+      <div class="doc-rulebox"><b>Gebouwd in P.12 en P.13.</b> Een bedrijf dat Crew leveren aan heeft, krijgt in hetzelfde menu de groep Crew leveren: Aanvragen, Mijn crew en Beschikbaarheid. Het is geen eigen schil meer, maar een groep in die van het bedrijf (ARCHITECTUUR 3.107).</div>
       <div class="demo demo--sunken">
         <div class="shell">
           <div class="shell__rail">
@@ -1300,9 +1489,10 @@ select.k-input { appearance: none; padding-right: 34px; cursor: pointer; }
 
       <h3 class="doc-h3">5.4 Regels voor alle drie</h3>
       <div class="doc-rulebox">
-        <b>De rail is 240px uitgeklapt en 52px ingeklapt</b> (alleen iconen, label als tooltip). Onder 640px is hij altijd ingeklapt. Verklein dit venster om het te controleren.<br>
+        <b>De rail is 232px uitgeklapt en 52px ingeklapt</b> (alleen iconen, label als tooltip). Onder 560px is hij weg en schuift hij als menu in van links, met de knop ☰ in de bovenbalk. Het voorbeeld hierboven klapt onder 640px in.<br>
         <b>De partijwisselaar staat bovenaan de rail</b>, nooit verstopt in het avatar-menu. Wie twee partijen heeft, wisselt vaak.<br>
-        <b>Tellers zijn feitelijk, niet alarmerend.</b> Een getal, geen rode bol — behalve wanneer er een termijn verstreken is.<br>
+        <b>Tellers zijn feitelijk, niet alarmerend.</b> Een getal in een klein roze bolletje, nooit rood. Rood alleen wanneer er een termijn verstreken is.<br>
+        <b>De bovenbalk is 44px.</b> Links het pad (Projecten / Andre Rieu), rechts de knop + voor iets nieuws, de bel en je avatar met het menu van je account. Op de pagina van het onderdeel zelf staat alleen het onderdeel, zoals Projecten. Op een telefoon hebben ☰ en + dezelfde vorm: 32px, een dunne rand.<br>
         <b>Agenda en Te ondertekenen komen in alle drie de shells voor</b> en werken overal hetzelfde. Dat zijn de gedeelde ankers.
       </div>
     </section>
@@ -1319,16 +1509,19 @@ select.k-input { appearance: none; padding-right: 34px; cursor: pointer; }
       <div class="demo">
         <div class="demo__split">
           <div class="anat">
-            <div class="anat__zone anat--optional"><span class="anat__tag">Terug — optioneel, alleen op detailpagina's</span></div>
+            <div class="anat__zone anat--optional"><span class="anat__tag">Terug, optioneel, alleen op detailpagina's</span></div>
+            <div class="anat__zone anat--optional"><span class="anat__tag">Eyebrow, een kleine regel boven de titel, optioneel</span></div>
             <div class="anat__zone">
-              <span class="anat__tag">Titel + primaire actie · verplicht</span>
+              <span class="anat__tag">Tegeltje en titel, Meer en de primaire actie · verplicht</span>
               <div style="display:flex;align-items:center;gap:10px">
+                <div style="width:26px;height:26px;background:var(--accent-sky-bg);border-radius:6px;flex:none"></div>
                 <div class="anat__fill" style="width:38%"></div>
                 <div style="margin-left:auto;width:96px;height:26px;background:var(--interactive-subtle);border-radius:6px"></div>
               </div>
             </div>
-            <div class="anat__zone anat--optional"><span class="anat__tag">Ondertitel — één zin, optioneel</span></div>
-            <div class="anat__zone anat--optional"><span class="anat__tag">Tabs — alleen als modules of secties dat vragen</span></div>
+            <div class="anat__zone anat--optional"><span class="anat__tag">Ondertitel, de feiten op een regel, optioneel</span></div>
+            <div class="anat__zone anat--optional"><span class="anat__tag">Notice, de stand van het geheel, optioneel</span></div>
+            <div class="anat__zone anat--optional"><span class="anat__tag">Tabs, alleen als modules of secties dat vragen</span></div>
             <div class="anat__zone" style="padding-bottom:20px">
               <span class="anat__tag">Inhoud · één kolom</span>
               <div class="anat__fill" style="margin-bottom:6px"></div>
@@ -1341,7 +1534,8 @@ select.k-input { appearance: none; padding-right: 34px; cursor: pointer; }
             <p class="doc-p" style="margin-top:0">De gearceerde zones zijn optioneel; de twee effen zones zijn er altijd. Een pagina zonder duidelijke primaire actie is een pagina die nog niet af is gedacht — dan is de vraag niet welke knop erbij moet, maar wat de gebruiker hier eigenlijk komt doen.</p>
             <div class="doc-rulebox" style="margin-top:16px">
               <b>Eén primaire actie per pagina</b>, rechtsboven op desktop.<br>
-              <b>Op mobiel verhuist die naar een vastgeplakte balk onderaan</b> — duimbereik, en hij blijft zichtbaar tijdens het scrollen door een lange checklist.<br>
+              <b>Op mobiel verhuist die naar een vastgeplakte balk onderaan</b>, onder 560px: duimbereik, en hij blijft zichtbaar tijdens het scrollen door een lange checklist. Met een tweede handeling staan ze even breed naast elkaar, de primaire rechts.<br>
+              <b>De volgorde ligt vast:</b> terug, eyebrow, de titel met het tegeltje, de ondertitel, dan de notice en dan de tabs. Wat iets beëindigt of zelden nodig is, zoals Archiveren of Intrekken, staat als laatste in Meer naast de titel, met een lijn erboven, en nooit los onderaan de pagina.<br>
               <b>Afsluitende acties staan links uitgelijnd onder het formulier</b>, primair eerst. Nooit dubbel: als de knop onderaan staat, staat hij niet ook bovenaan.
             </div>
           </div>
@@ -1354,18 +1548,20 @@ select.k-input { appearance: none; padding-right: 34px; cursor: pointer; }
           <table class="tbl">
             <thead><tr><th>Context</th><th>Breedte</th><th>Waarom</th></tr></thead>
             <tbody>
-              <tr><td>Standaardinhoud</td><td><code>max-w-4xl</code> · 896px</td><td>De werkbreedte van het hele dashboard</td></tr>
-              <tr><td>Formulier</td><td><code>max-w-xl</code> · 576px</td><td>Een invoerveld van 900px leest niemand prettig</td></tr>
-              <tr><td>Lijst met veel kolommen</td><td><code>max-w-6xl</code> · 1152px</td><td>Alleen waar de data het echt vraagt</td></tr>
+              <tr><td>Het kader</td><td>1180px</td><td>De werkbreedte van de app; elke pagina staat erin, zodat de titel nooit verspringt</td></tr>
+              <tr><td>Lezen</td><td>720px, links in het kader</td><td>Een detail of een overzicht met een kolom</td></tr>
+              <tr><td>Formulier</td><td>560px, links in het kader</td><td>Een invoerveld van 900px leest niemand prettig</td></tr>
+              <tr><td>Breed</td><td>het hele kader</td><td>Een lijst met veel kolommen, of werk met een zijkolom van 260px (300 als hij breed is)</td></tr>
               <tr><td>Leesbare tekst</td><td>68 tekens</td><td>Uitleg, hulpartikelen, e-mailteksten</td></tr>
-              <tr><td>Modal</td><td>440px</td><td>Past op elk scherm zonder te schuiven</td></tr>
+              <tr><td>Modal</td><td>460px, breed 820px</td><td>Past op elk scherm; onder 560px staat hij onderaan</td></tr>
+              <tr><td>Paneel</td><td>480px, breed 720px</td><td>Van rechts, de hele hoogte; onder 560px de hele breedte</td></tr>
             </tbody>
           </table>
         </div>
       </div>
       <div class="doc-rulebox">
-        Breekpunten: <b>640</b> (rail klapt in, lijsten stapelen), <b>768</b> (twee kolommen worden mogelijk), <b>1024</b> (rail uitgeklapt, volledige tabellen), <b>1280</b> (maximale inhoudsbreedte bereikt).<br>
-        Paginapadding schaalt mee: <b>16 · 24 · 32</b>.
+        Breekpunten: <b>560</b> (de rail wordt een menu dat inschuift, lijsten stapelen, de balk onderaan verdwijnt, velden twee naast elkaar), <b>820</b> (meer kolommen worden mogelijk), <b>980</b> (een zijkolom naast het werk, brede lijsten als raster, kaarten twee naast elkaar).<br>
+        Paginapadding schaalt mee: <b>16 · 24</b>.
       </div>
 
       <h3 class="doc-h3">6.3 Twee harde bouwregels</h3>
@@ -1593,19 +1789,165 @@ select.k-input { appearance: none; padding-right: 34px; cursor: pointer; }
             <thead><tr><th>Sectie</th><th>Staat</th></tr></thead>
             <tbody>
               <tr><td>1 · Uitgangspunten</td><td>Vastgelegd</td></tr>
-              <tr><td>2 · Kleurtokens</td><td>Vastgelegd — inclusief de vormregel voor dubbel rood</td></tr>
-              <tr><td>3 · Typografie &amp; ruimte</td><td>Vastgelegd — Instrument Sans + Instrument Serif</td></tr>
+              <tr><td>2 · Kleurtokens</td><td>v2 op 26-12: paars, roze, blauw en lila; de vormregel voor dubbel rood blijft</td></tr>
+              <tr><td>3 · Typografie &amp; ruimte</td><td>v2 op 26-12: Instrument Sans, compacter, tekst op 14</td></tr>
               <tr><td>4 · Primitives</td><td>Vastgelegd, met de vijf patronen uit COMPONENTS in 4.12 tot en met 4.16</td></tr>
-              <tr><td>5 · De drie shells</td><td>Vastgelegd, de crew-provider volgt met de planningsmodule</td></tr>
+              <tr><td>5 · De drie shells</td><td>v2 op 26-12: de zijbalk van Bonsai, de bovenbalk, Crew leveren als groep</td></tr>
               <tr><td>6 · Layout &amp; anatomie</td><td>Vastgelegd</td></tr>
               <tr><td>7 · Statuspatronen</td><td>Vastgelegd — enums gaan één op één naar DATABASE</td></tr>
               <tr><td>8 · Schrijfregels</td><td>Vastgelegd</td></tr>
               <tr><td>9 · Toegankelijkheid</td><td>Vastgelegd — controlelijst loopt mee per pagina</td></tr>
               <tr><td>10 · Grenzen</td><td>Vastgelegd</td></tr>
+              <tr><td>11 · Patronen</td><td>Nieuw in v2 op 26-12, naar Bonsai</td></tr>
             </tbody>
           </table>
         </div>
-        <p class="doc-p" style="margin:16px 0 0">Volgende document in de docset: <strong>KORDIS-DOSSIER</strong>, met de functieprofielen, de checklistvragen en de landenregels. DATABASE, PAGES en COMPONENTS zijn vastgelegd.</p>
+        <p class="doc-p" style="margin:16px 0 0">De vorige versie staat in <code>docs/archief/KORDIS-DESIGN-v1-2026-12.html</code>. De app volgt v2 vanaf D.4 (BOUWPLAN MD).</p>
+      </div>
+    </section>
+
+
+    <hr class="doc-rule">
+
+    <!-- ═══════════ §11 ═══════════ -->
+    <section class="doc-section" id="s11">
+      <div class="doc-section__num">Sectie 11</div>
+      <h2 class="doc-h2">Patronen</h2>
+      <p class="doc-p">Hoe een scherm is opgebouwd, sinds v2 naar de webapp van Bonsai (BOUWPLAN MD, ARCHITECTUUR 3.111). We nemen de vorm over, niet de functies. Een patroon is opgebouwd uit de primitives van sectie 4; de proeven in <code>docs/ontwerp/</code> laten ze samen zien.</p>
+      <div class="doc-rulebox"><b>Bij elk patroon geldt:</b> geen label of pill die over twee regels breekt, geen tekst die over iets anders valt, en geen scherm dat verspringt als een dropdown, paneel of melding opengaat. Een rij met een naam heeft <code>min-width: 0</code> en kapt af met een beletselteken; een raster gebruikt <code>minmax(0, 1fr)</code>; een pagina met een schuifbalk houdt de ruimte vast (<code>scrollbar-gutter: stable</code>).</div>
+
+      <h3 class="doc-h3" id="pt-shell">11.1 De schil</h3>
+      <p class="doc-p">Een lichte zijbalk (sectie 5) en daarboven, naast de inhoud, de bovenbalk. Links het pad, rechts de knop + met de acties die er zijn, de bel en je avatar.</p>
+      <div class="pt-frame">
+        <div class="pt-top">
+          <span class="pt-top__path">Projecten / <b>Andre Rieu, Maastricht</b></span>
+          <span class="pt-top__r"><span class="pt-icon" aria-hidden="true">+</span><span class="pt-icon" aria-hidden="true">🔔</span><span class="k-avatar">PM</span></span>
+        </div>
+        <div class="pt-body" style="color:var(--text-muted);font-size:13px">De inhoud, tot 1180px breed.</div>
+      </div>
+      <div class="doc-rulebox">De knop + toont alleen wat je rol mag. Het menu van je account begint met Ingelogd als en je naam, en bevat dan Instellingen, Licht of Donker, en als laatste Uitloggen, met een lijn erboven. Op de pagina van het onderdeel zelf zegt het pad alleen het onderdeel.</div>
+
+      <h3 class="doc-h3" id="pt-overview">11.2 Een overzicht</h3>
+      <p class="doc-p">De datum en een begroeting, een rij van vier cijfers met een gekleurde tegel, daaronder kaarten in twee kolommen met een kop en zo nodig een keuze voor de periode.</p>
+      <div class="pt-stats">
+        <div class="k-card pt-stat"><div class="pt-stat__l"><span class="pt-tile pt-tile--brand" aria-hidden="true">▦</span>Lopende projecten</div><div class="pt-stat__v">6</div><div class="pt-stat__s">2 deze week</div></div>
+        <div class="k-card pt-stat"><div class="pt-stat__l"><span class="pt-tile pt-tile--pink" aria-hidden="true">◎</span>Open plekken</div><div class="pt-stat__v">9</div><div class="pt-stat__s">in 3 projecten</div></div>
+        <div class="k-card pt-stat"><div class="pt-stat__l"><span class="pt-tile pt-tile--sky" aria-hidden="true">▤</span>Dossiers niet compleet</div><div class="pt-stat__v">4</div><div class="pt-stat__s">van 31</div></div>
+        <div class="k-card pt-stat"><div class="pt-stat__l"><span class="pt-tile pt-tile--lila" aria-hidden="true">✎</span>Te ondertekenen</div><div class="pt-stat__v">2</div><div class="pt-stat__s">voor jou</div></div>
+      </div>
+      <div class="doc-rulebox">Een cijfer telt op, het oordeelt niet (4.4). Geen bedrag in een overzicht dat iemand anders dan de eigenaar ziet.</div>
+
+      <h3 class="doc-h3" id="pt-list">11.3 Een lijst</h3>
+      <p class="doc-p">Boven de lijst zoeken, Filter met het aantal filters en Sorteren; rechts de hoofdactie, zo nodig met een pijltje voor de andere keuzes. De tabel heeft dunne lijnen, de stand als label en een menu ⋯ per rij.</p>
+      <div class="pt-toolbar">
+        <span class="pt-search">⌕ Zoek een project</span>
+        <button class="k-btn k-btn--secondary" type="button">Filter <span class="pt-count">1</span></button>
+        <button class="k-btn k-btn--secondary" type="button">Sorteren</button>
+        <span class="pt-toolbar__r"><span class="k-split"><button class="k-btn k-btn--primary" type="button">Project toevoegen</button><button class="k-btn k-btn--primary" type="button" aria-label="Meer keuzes">⌄</button></span></span>
+      </div>
+      <div class="k-card" style="overflow:hidden">
+        <table class="pt-table">
+          <thead><tr><th>Project</th><th class="pt-hide">Datum</th><th class="pt-hide">Bezetting</th><th>Stand</th><th></th></tr></thead>
+          <tbody>
+            <tr><td><span class="pt-name"><span class="k-mono">AR</span><span>Andre Rieu, Maastricht</span></span></td><td class="num pt-hide">10 tot 13 jul</td><td class="pt-hide"><div class="pt-track"><i style="width:81%"></i></div></td><td><span class="k-pill k-pill--brand k-pill--dot">Loopt</span></td><td class="pt-more">⋯</td></tr>
+            <tr><td><span class="pt-name"><span class="k-mono">LL</span><span>Lowlands 2027, Biddinghuizen</span></span></td><td class="num pt-hide">20 tot 22 aug</td><td class="pt-hide"><div class="pt-track"><i style="width:40%"></i></div></td><td><span class="k-pill k-pill--sky k-pill--dot">Gepland</span></td><td class="pt-more">⋯</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="doc-rulebox">Een lijst met veel gegevens per item wordt een accordeon (ARCHITECTUUR 3.102). Op een telefoon geen tabel, maar gestapelde regels (4.7).</div>
+
+      <h3 class="doc-h3" id="pt-detail">11.4 Een detailpagina</h3>
+      <p class="doc-p">Een kop met een gekleurd blokje, de naam, de stand en ⋯; tabs eronder. Links het werk, rechts een smalle kolom met eigenschappen in blokken die inklappen, met een potlood om te wijzigen. De zijkolom is 260px, of 300 als hij breed is, en staat pas vanaf 980px naast het werk; smaller staat hij eronder. De labels staan in een kolom van 96px, of bij een blok met korte labels zo smal als het langste label.</p>
+      <div class="pt-detail__head">
+        <span class="k-mono" style="width:30px;height:30px;font-size:12px">AR</span>
+        <h4 class="pt-detail__title">Andre Rieu, Maastricht</h4>
+        <span class="k-pill k-pill--brand k-pill--dot">Loopt</span>
+        <span class="pt-detail__r"><button class="k-btn k-btn--secondary k-btn--sm" type="button">Chat <span class="k-badge">2</span></button><span class="pt-icon" aria-hidden="true">⋯</span></span>
+      </div>
+      <div class="k-tabs" role="tablist" style="margin-top:10px"><button class="k-tab" role="tab" aria-selected="false">Opzet</button><button class="k-tab" role="tab" aria-selected="true">Inhuur</button><button class="k-tab" role="tab" aria-selected="false">Dossiers</button><button class="k-tab" role="tab" aria-selected="false">Historie</button></div>
+      <div class="pt-cols">
+        <div class="k-card k-card__body">
+          <ul class="pt-feed">
+            <li><span class="pt-feed__dot"></span><div class="pt-feed__b">Tim Smit accepteerde 4 van de 5 shifts<div class="pt-feed__w">Vandaag 14:02</div></div></li>
+            <li><span class="pt-feed__dot"></span><div class="pt-feed__b">Je nodigde Sanne de Vries uit als Rigger<div class="pt-feed__w">Gisteren 09:40</div></div></li>
+          </ul>
+        </div>
+        <div class="k-card pt-props">
+          <div class="pt-props__h">Eigenschappen <span>✎</span></div>
+          <dl><dt>Klant</dt><dd>Stagelight BV</dd><dt>Plaats</dt><dd>Vrijthof, Maastricht</dd><dt>Projectleider</dt><dd>Mark de Wit</dd></dl>
+        </div>
+      </div>
+
+      <h3 class="doc-h3" id="pt-windows">11.5 Vensters en panelen</h3>
+      <p class="doc-p">Een venster in het midden voor iets korts: de titel links op 15/24 semibold, ✕ rechtsboven in het venster, de velden, en onderaan onder een lijn de knoppen rechts, Annuleren en dan de handeling. Een paneel van rechts voor iets langers, zoals Persoon inhuren of een shift; de pagina erachter blijft zichtbaar. In beide schuift alleen de inhoud, en de knoppen blijven altijd in beeld.</p>
+      <div class="demo__split" style="margin-top:12px">
+        <div class="pt-overlay">
+          <div class="pt-modal">
+            <span class="pt-modal__x" aria-hidden="true">✕</span>
+            <div class="pt-modal__b">
+              <p class="pt-modal__t">Collega uitnodigen</p>
+              <div class="k-field"><label class="k-field__label" for="pt-m1">E-mailadres van je collega</label><input class="k-input" id="pt-m1" value="sanne@stagelight.nl"></div>
+            </div>
+            <div class="pt-modal__f"><button class="k-btn k-btn--secondary" type="button">Annuleren</button><button class="k-btn k-btn--primary" type="button">Uitnodiging versturen</button></div>
+          </div>
+        </div>
+        <div class="pt-panel"><div class="pt-panel__dim"></div><div class="pt-panel__side"><b style="font-size:14px">Persoon inhuren</b><p style="margin:6px 0 0;color:var(--text-muted);font-size:13px">Het paneel schuift in 200ms in, met de pagina erachter gedimd. Esc en ✕ sluiten het.</p></div></div>
+      </div>
+      <div class="doc-rulebox">Wat onomkeerbaar is, vraagt een bevestiging met het werkwoord uit de titel (4.9, 4.14). Een venster of paneel duwt de pagina nooit opzij. In een paneel met meer knoppen staat de volgende stap rechts en wat iets beëindigt links; op een telefoon over de hele breedte. Een venster is 460px en een paneel 480px, breed 820 en 720.</div>
+
+      <h3 class="doc-h3" id="pt-toast">11.6 Meldingen en uitleg</h3>
+      <p class="doc-p">Een melding rechtsonder, op een telefoon onderaan, met een paarse rand bovenaan. Nooit groen en nooit een vinkje: groen is van de uitkomst. Uitleg bij een getal of een balk in een donkere tooltip.</p>
+      <div class="demo__row">
+        <div class="pt-toast" role="status">De uitnodiging is verstuurd aan Sanne de Vries.<span class="pt-toast__x" aria-hidden="true">✕</span></div>
+        <div class="pt-tip"><dl><dt>Nodig</dt><dd>16</dd><dt>Bezet</dt><dd>13</dd><dt>Open</dt><dd>3</dd></dl></div>
+      </div>
+
+      <h3 class="doc-h3" id="pt-form">11.7 Formulieren</h3>
+      <p class="doc-p">Het label boven het veld, dunne randen, bij focus een rand in paars met een zachte gloed, een fout in rood eronder. Een knop die nog niet kan, is lichter. Een keuze uit een paar opties is een rij knoppen naast elkaar.</p>
+      <div class="demo"><div class="demo__split">
+        <div class="k-field"><label class="k-field__label" for="pt-f1">Naam van het team</label><input class="k-input" id="pt-f1" aria-invalid="true"><span class="k-field__error">Vul een naam in.</span></div>
+        <div class="k-field"><span class="k-field__label">Hoe betaal je</span><span class="pt-seg"><span>Per dag</span><span class="on">Per uur</span><span>Vast bedrag</span></span></div>
+      </div></div>
+
+      <h3 class="doc-h3" id="pt-empty">11.8 Leeg en uit</h3>
+      <p class="doc-p">Een lege lijst krijgt een schets van wat er komt, een titel, een zin en een knop. Een module die uit staat, toont een kort lijstje van wat hij doet en een knop naar Modules en abonnement. Geen prijs en geen datum.</p>
+      <div class="k-card pt-empty">
+        <div class="pt-sketch" aria-hidden="true"><i class="b"></i><i></i><i style="width:80%"></i><i style="width:50%"></i></div>
+        <div><b style="font-size:15px">Uren</b><ul class="pt-checks"><li>Uren schrijven per shift</li><li>Akkoord van de planner</li><li>Een overzicht per project</li></ul><button class="k-btn k-btn--primary" type="button">Bekijk in Modules</button></div>
+      </div>
+
+      <h3 class="doc-h3" id="pt-settings">11.9 Instellingen</h3>
+      <p class="doc-p">Een eigen zijbalk met ← terug naar het startpunt, tabs bovenaan, en per blok een titel met uitleg. De titel staat op 14/20 semibold, de uitleg op 13/20 in de tweede tekstkleur. De knop of de schakelaar staat rechts: bovenaan bij een uitleg, midden naast de titel zonder uitleg. Op een telefoon gaat een knop onder de tekst, een schakelaar blijft ernaast. Opslaan staat onder de kaarten van het formulier, op een telefoon in de balk onderaan, en is pas te kiezen als er iets veranderd is.</p>
+      <div class="pt-frame pt-settings">
+        <nav class="pt-settings__side" aria-label="Instellingen"><a>← Instellingen</a><a class="on">Onderneming</a><a>Team en rollen</a><a>Modules</a><a>Meldingen</a></nav>
+        <div class="pt-settings__main">
+          <div class="pt-block"><div><h4>Gegevens van de onderneming</h4><p>Naam, KvK-nummer en adres, zoals ze in een dossier komen.</p></div></div>
+          <div class="pt-block"><div><h4>Account verwijderen</h4><p>Lees eerst wat er weggaat en wat blijft.</p></div><button class="k-btn k-btn--danger" type="button">Verwijderen</button></div>
+        </div>
+      </div>
+
+      <h3 class="doc-h3" id="pt-calendar">11.10 Agenda</h3>
+      <p class="doc-p">Een maand als raster, het weekend iets donkerder, vandaag als paars blokje. Een klus is een balk met een gekleurde rand links; wat nog wacht, is gestippeld.</p>
+      <div class="pt-cal">
+        <div class="h">ma</div><div class="h">di</div><div class="h">wo</div><div class="h">do</div><div class="h">vr</div><div class="h we">za</div><div class="h we">zo</div>
+        <div>6</div><div>7</div><div class="today"><b>8</b></div><div>9</div><div>10<span class="pt-bar pt-bar--brand">Andre Rieu, opbouw</span></div><div class="we">11<span class="pt-bar pt-bar--brand">Andre Rieu</span></div><div class="we">12<span class="pt-bar pt-bar--pink">Bezet</span></div>
+      </div>
+
+      <h3 class="doc-h3" id="pt-sign">11.11 Tekenen</h3>
+      <p class="doc-p">Tekenen of typen, als twee knoppen bovenaan, een vlak om te tekenen met Wissen, de zin wat je tekent, en een knop over de hele breedte.</p>
+      <div class="pt-overlay"><div class="pt-modal pt-modal__b" style="max-width:420px">
+        <p class="pt-modal__t">Ondertekenen</p>
+        <span class="pt-seg"><span class="on">Tekenen</span><span>Typen</span></span>
+        <div class="pt-sign" style="margin-top:12px">P. Meers<span>Wissen</span></div>
+        <p style="font-size:12px;color:var(--text-muted);margin:10px 0 14px">Je tekent de opdrachtbevestiging voor Andre Rieu, Maastricht.</p>
+        <button class="k-btn k-btn--primary k-btn--block" type="button">Ondertekenen</button>
+      </div></div>
+
+      <h3 class="doc-h3" id="pt-auth">11.12 Aanmelden en inloggen</h3>
+      <p class="doc-p">Een scherm in twee helften: links het formulier met stippen voor de stap, rechts een voorbeeld van de app. Op een telefoon alleen het formulier.</p>
+      <div class="pt-auth">
+        <div class="pt-auth__l"><span class="pt-dots"><i></i><i class="on"></i><i></i></span><b style="font-size:20px">Wat voor werk doe je?</b><span class="pt-seg"><span class="on">Ik huur in</span><span>Ik ben zzp'er</span></span><button class="k-btn k-btn--primary k-btn--block" type="button">Verder</button></div>
+        <div class="pt-auth__r"><div class="k-card k-card__body" style="width:100%;max-width:240px"><div class="pt-stat__l"><span class="pt-tile pt-tile--pink" aria-hidden="true">◎</span>Open plekken</div><div class="pt-stat__v">9</div></div></div>
       </div>
     </section>
 
@@ -1653,12 +1995,17 @@ select.k-input { appearance: none; padding-right: 34px; cursor: pointer; }
     ['--signal-red-bg','rood · vlak'],['--signal-red-br','rood · rand'],['--signal-red-fg','rood · tekst']
   ]);
   paint('tokSurface', [
-    ['--surface-sunken','sunken'],['--surface','surface'],['--surface-raised','raised'],['--surface-overlay','overlay'],
+    ['--surface-sunken','sunken'],['--surface','surface'],['--surface-raised','raised'],['--surface-overlay','overlay'],['--surface-side','zijbalk'],
     ['--border-subtle','subtle'],['--border-default','default'],['--border-strong','strong']
   ]);
   paint('tokText', [
     ['--text-primary','primary'],['--text-secondary','secondary'],['--text-muted','muted'],
-    ['--interactive','interactive'],['--interactive-hover','hover'],['--interactive-subtle','subtle'],['--focus-ring','focus']
+    ['--interactive','interactive'],['--interactive-hover','hover'],['--interactive-subtle','subtle'],['--on-interactive','op paars'],['--focus-ring','focus']
+  ]);
+  paint('tokAccent', [
+    ['--accent-pink-bg','roze · vlak'],['--accent-pink-fg','roze · tekst'],['--accent-pink-solid','roze · vol'],
+    ['--accent-sky-bg','blauw · vlak'],['--accent-sky-fg','blauw · tekst'],['--accent-sky-solid','blauw · vol'],
+    ['--accent-lila-bg','lila · vlak'],['--accent-lila-fg','lila · tekst'],['--accent-lila-solid','lila · vol']
   ]);
 
   // ── ruimteschaal ──

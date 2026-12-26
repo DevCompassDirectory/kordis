@@ -15,8 +15,18 @@ export const projectSchema = z
     clientName: z.string(),
     leads: z.array(z.string()),
     contactName: z.string().trim().max(100),
-    contactPhone: z.string().trim().refine((v) => v === "" || /^\+?[0-9 ()-]{6,20}$/.test(v), "phone"),
-    contactEmail: z.string().trim().refine((v) => v === "" || (v.length <= 254 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)), "email"),
+    contactPhone: z
+      .string()
+      .trim()
+      .refine((v) => v === "" || /^\+?[0-9 ()-]{6,20}$/.test(v), "phone"),
+    contactEmail: z
+      .string()
+      .trim()
+      .refine(
+        (v) =>
+          v === "" || (v.length <= 254 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)),
+        "email",
+      ),
   })
   .superRefine((value, ctx) => {
     if (value.startsOn && value.endsOn && value.endsOn < value.startsOn) {

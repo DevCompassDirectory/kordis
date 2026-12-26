@@ -143,6 +143,7 @@ Een periode bij Regel toevoegen (`availability.rules.period`) wordt een blokkade
 | `notifications.markAll` | Alles gelezen |
 | `notifications.settings` | Kies wat je per mail krijgt |
 | `notifications.empty` | Geen meldingen. |
+| `notifications.empty.unread` | Je hebt alles gelezen. |
 | `notifications.otherOrg` | Bij {orgName} zijn er ook nieuwe meldingen. |
 | `notifications.gone` | Dit bestaat niet meer, of je kunt er niet meer bij. |
 
@@ -198,6 +199,7 @@ Een melding bevat een soort en een verwijzing. De zin maakt de app, met wat de g
 |---|---|
 | `notifSettings.title` | Meldingen |
 | `notifSettings.lead` | In de app zie je alles. Hier kies je wat je ook per mail krijgt. |
+| `notifSettings.byMail` | Per mail |
 | `notifSettings.group.booking` | Klus |
 | `notifSettings.group.dossier` | Dossier en documenten |
 | `notifSettings.group.network` | Netwerk en afspraken |

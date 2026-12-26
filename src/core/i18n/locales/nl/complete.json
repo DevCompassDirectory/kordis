@@ -40,13 +40,12 @@
   "done": "De uitkomst staat klaar. Je bekijkt en legt hem vast in het dossier.",
   "error.incomplete": "Nog {count} vragen zonder bevestiging. Bevestig ze eerst.",
   "locked": "Dit dossier is vastgelegd. Afronden kan niet meer.",
-  "back.dossiers": "Naar Dossiers",
   "step1.lead": "Lees de antwoorden van de rol. Klopt iets niet voor {name}, kies dan Wijzigen.",
   "row.source": "Van de rol {role}, beantwoord door {name} op {date}",
   "facts.row": "Wat er met {name} is afgesproken",
-  "allRead": "Ik heb alles gelezen. De antwoorden van de rol gelden ook voor {name}",
-  "allRead.note_one": "Je bevestigt een antwoord voor {name}, onder jouw naam.",
-  "allRead.note_other": "Je bevestigt {count} antwoorden voor {name}, onder jouw naam.",
+  "allRead": "Ik heb alles gelezen",
+  "allRead.note_one": "Daarmee geldt het antwoord van de rol ook voor {name}. Je bevestigt het onder jouw naam.",
+  "allRead.note_other": "Daarmee gelden de {count} antwoorden van de rol ook voor {name}. Je bevestigt ze onder jouw naam.",
   "allRead.done": "Stap 1 bevestigd door {name} op {date}",
   "allRead.view": "Bekijken of wijzigen",
   "others.title": "Dezelfde antwoorden voor {role}",
@@ -69,5 +68,7 @@
   "others.stale_other": "Bij {count} mensen is er iets veranderd sinds je keek. Zij zijn niet bevestigd. Bekijk de lijst opnieuw.",
   "others_one": "Ook voor de andere persoon van {role}",
   "others_other": "Ook voor de andere {count} van {role}",
-  "stale": "Er is iets veranderd aan de rol of de afspraak sinds je keek. Er is niets bevestigd. Lees de antwoorden opnieuw."
+  "stale": "Er is iets veranderd aan de rol of de afspraak sinds je keek. Er is niets bevestigd. Lees de antwoorden opnieuw.",
+  "locked.title": "Afronden",
+  "locked.link": "Naar het dossier"
 }

@@ -113,14 +113,16 @@ Geen gesprekken met deze filters: `common.state.filtered.*`. Laden en mislukt: `
 | `messages.filter.orgs` | Bedrijven |
 | `messages.filter.unread` | Ongelezen |
 | `messages.search` | Zoek op naam of project |
+| `messages.list` | Gesprekken |
+| `messages.filter` | Welke gesprekken |
 | `messages.count_one` | {count} gesprek met ongelezen berichten |
 | `messages.count_other` | {count} gesprekken met ongelezen berichten |
 | `messages.otherOrg` | Bij {orgName} zijn er ook ongelezen berichten. |
-| `messages.pick` | Kies een gesprek uit de lijst. |
+| `messages.pick` | Kies een gesprek uit de lijst |
 | `messages.back` | Alle gesprekken |
 | `messages.all` | Alle berichten |
 
-`messages.count_*` is het getal bij Berichten in het menu, voor een schermlezer. `messages.back` staat op een telefoon boven een open gesprek. `messages.all` is de link vanaf een klus (F4) naar Berichten.
+`messages.count_*` is het getal bij Berichten in het menu, voor een schermlezer. `messages.list` is de kop boven de lijst, met het aantal ernaast; `messages.filter` is de naam van de keuze Alles, Projecten en verder in die kop, voor een schermlezer. `messages.back` staat boven een open gesprek als de lijst er niet naast staat, op een telefoon en op een scherm smaller dan 1024 pixels. `messages.all` is de link vanaf een klus (F4) naar Berichten.
 
 ### Een gesprek in de lijst
 
@@ -179,6 +181,7 @@ De regel over werkinstructies staat bij elk gesprek met een zzp'er, ook bij de b
 | Sleutel | Tekst |
 |---|---|
 | `messages.field.label` | Bericht aan {name} |
+| `messages.field.labelPlain` | Bericht |
 | `messages.field.hint` | Alleen tekst, tot 4000 tekens. Na het versturen is een bericht niet te wijzigen of te verwijderen. |
 | `messages.field.left_one` | Nog {count} teken |
 | `messages.field.left_other` | Nog {count} tekens |
@@ -1275,8 +1278,9 @@ De rechten van Planning in de tabel, in de volgorde van E00 1. Een uitvraag vanu
 | `settings.team.rights.row.messages` | Berichten |
 | `settings.team.rights.row.lookback` | Terugblik invullen en lezen |
 | `settings.team.rights.row.ownShifts` | Eigen shifts zien en zich afmelden |
+| `settings.team.rights.onProject` | Als hij erop staat |
 
-In de lijst staat bij een crewlid de rol `common.role.crew`, met `settings.team.crew.row` eronder. `settings.team.invite.crew` staat in het venster Collega uitnodigen als Crew leveren aan staat. `settings.team.role.crew` staat bij het wijzigen van de rol van een crewlid, `settings.team.remove.crew` en `settings.team.remove.crewShifts_*` onder `settings.team.remove.body`. De drie rijen van Wat een rol mag hebben ja voor eigenaar en planner en nee voor projectleider en medewerker (E00 1), met `settings.team.rights.yes` en `settings.team.rights.no`; `settings.team.rights.crew` staat onder de tabel.
+In de lijst staat bij een crewlid de rol `common.role.crew`, met `settings.team.crew.row` eronder. `settings.team.invite.crew` staat in het venster Collega uitnodigen als Crew leveren aan staat. `settings.team.role.crew` staat bij het wijzigen van de rol van een crewlid, `settings.team.remove.crew` en `settings.team.remove.crewShifts_*` onder `settings.team.remove.body`. De drie rijen van Wat een rol mag hebben ja voor eigenaar en planner en nee voor projectleider en medewerker (E00 1), met `settings.team.rights.yes` en `settings.team.rights.no`; `settings.team.rights.crew` staat onder de tabel. `settings.team.rights.onProject` staat in de rij van de chat bij de medewerker (E00 1).
 
 | Sleutel | Tekst | Vervangt bij de bouw |
 |---|---|---|
@@ -1286,7 +1290,7 @@ In de lijst staat bij een crewlid de rol `common.role.crew`, met `settings.team.
 
 ## 14. Modules en abonnement, met Planning (H4)
 
-Het blok Crew leveren staat voor een bedrijf onder Wat je hebt, voor een zzp'er onder Zelf mensen inhuren.
+Het blok Crew leveren staat onder `settings.modules.have` als het aan staat en onder `settings.modules.more` als het uit staat, voor een zzp'er na Zelf mensen inhuren.
 
 | Sleutel | Tekst |
 |---|---|

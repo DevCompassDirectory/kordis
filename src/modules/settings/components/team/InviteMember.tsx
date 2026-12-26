@@ -15,7 +15,15 @@ import { roleCanKey, roleKey } from "~/modules/settings/components/team/roles";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function InviteMember({ orgId, supplies = false, onInvited }: { orgId: string; /** Crew leveren is on: the line to Mijn crew. */ supplies?: boolean; onInvited: () => void }) {
+export function InviteMember({
+  orgId,
+  supplies = false,
+  onInvited,
+}: {
+  orgId: string;
+  /** Crew leveren is on: the line to Mijn crew. */ supplies?: boolean;
+  onInvited: () => void;
+}) {
   const text = useText();
   const toast = useToast();
   const [params, setParams] = useSearchParams();
@@ -25,7 +33,11 @@ export function InviteMember({ orgId, supplies = false, onInvited }: { orgId: st
   const [role, setRole] = useState<InviteRole>(asked ? "employee" : "planner");
   const [workRoles, setWorkRoles] = useState<string[]>([]);
   // A crewlid is invited at Mijn crew (J13), with his roles there.
-  const roles = useQuery({ queryKey: ["workRoles", orgId], queryFn: () => fetchWorkRoles(orgId), enabled: open && role === "employee" });
+  const roles = useQuery({
+    queryKey: ["workRoles", orgId],
+    queryFn: () => fetchWorkRoles(orgId),
+    enabled: open && role === "employee",
+  });
 
   // The address asked for the dialog once; it opened with the first render, so take the question away.
   useEffect(() => {
@@ -45,9 +57,17 @@ export function InviteMember({ orgId, supplies = false, onInvited }: { orgId: st
   async function submit(event: FormEvent) {
     event.preventDefault();
     const address = email.trim();
-    if (!emailPattern.test(address)) return setError({ email: text(address ? "common.field.email" : "common.field.required") });
+    if (!emailPattern.test(address))
+      return setError({
+        email: text(address ? "common.field.email" : "common.field.required"),
+      });
     setBusy(true);
-    const result = await inviteMember(orgId, address, role, role === "employee" ? workRoles : []);
+    const result = await inviteMember(
+      orgId,
+      address,
+      role,
+      role === "employee" ? workRoles : [],
+    );
     setBusy(false);
     if (result.ok) {
       toast.confirm(text("settings.team.invite.sent", { email: address }));
@@ -55,7 +75,8 @@ export function InviteMember({ orgId, supplies = false, onInvited }: { orgId: st
       onInvited();
       return;
     }
-    if (result.error.code === "conflict") return setError({ email: text("settings.team.invite.conflict") });
+    if (result.error.code === "conflict")
+      return setError({ email: text("settings.team.invite.conflict") });
     setError({ form: text("common.error.generic") });
   }
 
@@ -64,28 +85,71 @@ export function InviteMember({ orgId, supplies = false, onInvited }: { orgId: st
       <Button variant="primary" onClick={() => setOpen(true)}>
         {text("settings.team.invite")}
       </Button>
-      <Modal open={open} onClose={close} title={text("settings.team.invite")}>
-        <form id="invite-member" noValidate onSubmit={(event) => void submit(event)} className="flex flex-col gap-4">
+      <Modal
+        open={open}
+        onClose={close}
+        title={text("settings.team.invite")}
+        footer={
+          <>
+            <Button onClick={close}>{text("common.cancel")}</Button>
+            <Button
+              variant="primary"
+              loading={busy}
+              type="submit"
+              form="invite-member"
+            >
+              {text("settings.team.invite.submit")}
+            </Button>
+          </>
+        }
+      >
+        <form
+          id="invite-member"
+          noValidate
+          onSubmit={(event) => void submit(event)}
+          className="flex flex-col gap-4"
+        >
           <Field label={text("settings.team.invite.email")} error={error.email}>
-            <TextInput name="email" type="email" autoComplete="off" value={email} onChange={setEmail} />
+            <TextInput
+              name="email"
+              type="email"
+              autoComplete="off"
+              value={email}
+              onChange={setEmail}
+            />
           </Field>
-          <Field label={text("settings.team.invite.role")} hint={text(roleCanKey[role])}>
+          <Field
+            label={text("settings.team.invite.role")}
+            hint={text(roleCanKey[role])}
+          >
             <Select<InviteRole>
               name="role"
               value={role}
               onChange={setRole}
-              options={inviteRoles.map((value) => ({ value, label: text(roleKey[value]) }))}
+              options={inviteRoles.map((value) => ({
+                value,
+                label: text(roleKey[value]),
+              }))}
             />
           </Field>
           {role === "employee" && (
             <>
-              <p className="m-0 text-[13px] leading-5 text-text-secondary">{text("settings.team.invite.employee")}</p>
+              <p className="m-0 text-[13px] leading-5 text-text-secondary">
+                {text("settings.team.invite.employee")}
+              </p>
               {(roles.data ?? []).length > 0 && (
                 <fieldset className="m-0 flex min-w-0 flex-col gap-1.5 border-0 p-0">
-                  <legend className="mb-1.5 p-0 text-[13px] leading-5 font-medium">{text("settings.team.invite.workRoles")}</legend>
-                  <p className="m-0 text-[13px] leading-5 text-text-secondary">{text("settings.team.invite.workRoles.hint")}</p>
+                  <legend className="mb-1.5 p-0 text-[13px] leading-5 font-medium">
+                    {text("settings.team.invite.workRoles")}
+                  </legend>
+                  <p className="m-0 text-[13px] leading-5 text-text-secondary">
+                    {text("settings.team.invite.workRoles.hint")}
+                  </p>
                   <RolePicker
-                    roles={(roles.data ?? []).map((r) => ({ id: r.id, name: r.name }))}
+                    roles={(roles.data ?? []).map((r) => ({
+                      id: r.id,
+                      name: r.name,
+                    }))}
                     value={workRoles}
                     onChange={setWorkRoles}
                   />
@@ -95,7 +159,10 @@ export function InviteMember({ orgId, supplies = false, onInvited }: { orgId: st
           )}
           {supplies && (
             <p className="m-0 text-[13px] leading-5 text-text-secondary">
-              {text("settings.team.invite.crew")} <Link to={href("crew")}>{text("settings.team.invite.crew.link")}</Link>
+              {text("settings.team.invite.crew")}{" "}
+              <Link to={href("crew")}>
+                {text("settings.team.invite.crew.link")}
+              </Link>
             </p>
           )}
           {error.form && (
@@ -103,14 +170,6 @@ export function InviteMember({ orgId, supplies = false, onInvited }: { orgId: st
               {error.form}
             </p>
           )}
-          <div className="flex gap-2">
-            <Button type="submit" variant="primary" loading={busy}>
-              {text("settings.team.invite.submit")}
-            </Button>
-            <Button variant="ghost" onClick={close}>
-              {text("common.cancel")}
-            </Button>
-          </div>
         </form>
       </Modal>
     </>

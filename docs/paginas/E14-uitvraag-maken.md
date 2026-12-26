@@ -44,6 +44,8 @@ Drie blokken onder elkaar, en een samenvatting die meeloopt.
 - Tot wanneer hij terugkoppelt. Staat op vijf dagen vanaf nu. Erbij staat dat een zzp'er zelf bepaalt hoe lang hij dagen vasthoudt, en dat een toezegging dus eerder kan vervallen dan deze datum.
 - De samenvatting: zoveel regels naar zoveel mensen.
 
+Opmaak (ronde twee, 26-12): de titel en de datum staan naast elkaar, elk op de halve breedte van de kaart, en het bericht eronder over de hele breedte, zodat de rechterranden gelijk liggen.
+
 ## 4. Wat je er kunt doen
 
 | Handeling | Wat er gebeurt |

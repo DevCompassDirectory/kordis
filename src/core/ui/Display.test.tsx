@@ -12,19 +12,74 @@ import { Button } from "./Button";
 describe("Card and DefinitionRow", () => {
   it("a card has its title as a heading, and the action in it is reached with Tab", async () => {
     const { user } = renderUi(
-      <Card title="Boeking" action={<Button size="sm">Bewerken</Button>} footer={<Button>Naar het dossier</Button>}>
+      <Card
+        title="Boeking"
+        action={<Button size="sm">Bewerken</Button>}
+        footer={<Button>Naar het dossier</Button>}
+      >
         <dl>
           <DefinitionRow label="Persoon">Mark de Wit</DefinitionRow>
         </dl>
       </Card>,
     );
-    expect(screen.getByRole("heading", { name: "Boeking" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Boeking" }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("term")).toHaveTextContent("Persoon");
     expect(screen.getByRole("definition")).toHaveTextContent("Mark de Wit");
     await user.tab();
     expect(screen.getByRole("button", { name: "Bewerken" })).toHaveFocus();
     await user.tab();
-    expect(screen.getByRole("button", { name: "Naar het dossier" })).toHaveFocus();
+    expect(
+      screen.getByRole("button", { name: "Naar het dossier" }),
+    ).toHaveFocus();
+  });
+
+  it("is the card of the Startpunt: a header band, a count in the heading, and a footer under a line", () => {
+    const { container } = renderUi(
+      <Card title="Klussen bij jullie" count={3} footer={<span>Meer</span>}>
+        <p>Inhoud</p>
+      </Card>,
+    );
+    const heading = screen.getByRole("heading", { level: 3 });
+    expect(heading).toHaveTextContent("Klussen bij jullie 3");
+    expect(heading.querySelector("[data-card-count]")).toHaveClass(
+      "text-text-muted",
+      "tabular-nums",
+    );
+    expect(container.querySelector("header")).toHaveClass(
+      "min-h-12",
+      "px-4",
+      "py-2",
+      "border-b",
+    );
+    expect(container.querySelector("[data-card-body]")).toHaveClass("p-4");
+    expect(container.querySelector("footer")).toHaveClass(
+      "px-4",
+      "py-2.5",
+      "border-t",
+    );
+    // Not a named region unless asked, so a wrapper with its own name is not named twice.
+    expect(screen.queryByRole("region")).toBeNull();
+  });
+
+  it("can be an h2 and a named region, and flush lets the rows run to the edge", () => {
+    const { container } = renderUi(
+      <Card title="Komende projecten" as="h2" region flush>
+        <ul>
+          <li>Andre Rieu</li>
+        </ul>
+      </Card>,
+    );
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Komende projecten" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "Komende projecten" }),
+    ).toBeInTheDocument();
+    const body = container.querySelector("[data-card-body]")!;
+    expect(body).not.toHaveClass("p-4");
+    expect(body).toHaveClass("overflow-hidden", "rounded-b-[7px]");
   });
 });
 
@@ -32,7 +87,9 @@ describe("Disclosure", () => {
   // Enter and Space on a summary are native browser behaviour that happy-dom does not have;
   // they are checked in a real browser on /_dev/ui (ARCHITECTUUR 3.15). Here: a click.
   it("is reached with Tab, has the focus ring, and opens and shuts", async () => {
-    const { user, container } = renderUi(<Disclosure summary="Bekijk de onderbouwing">De werktijden</Disclosure>);
+    const { user, container } = renderUi(
+      <Disclosure summary="Bekijk de onderbouwing">De werktijden</Disclosure>,
+    );
     const details = container.querySelector("details")!;
     expect(details.open).toBe(false);
     await user.tab();
@@ -53,6 +110,23 @@ describe("Disclosure", () => {
     );
     expect(container.querySelector("details")!.open).toBe(true);
   });
+
+  it("keeps the colour of the text around it, and flush drops the indent under the chevron", () => {
+    const { container } = renderUi(
+      <>
+        <Disclosure summary="Waarom vragen we dit">Omdat het telt.</Disclosure>
+        <Disclosure summary="Hoe het werkt" flush>
+          Zo werkt het.
+        </Disclosure>
+      </>,
+    );
+    const [indented, flush] = [
+      ...container.querySelectorAll("[data-disclosure-content]"),
+    ];
+    expect(indented!.className).not.toContain("text-text-secondary");
+    expect(indented!.className).toContain("pl-5");
+    expect(flush!.className).not.toContain("pl-5");
+  });
 });
 
 describe("InlineNotice", () => {
@@ -60,20 +134,32 @@ describe("InlineNotice", () => {
     const { container } = renderUi(
       <>
         <InlineNotice title="Twee certificaten verlopen" />
-        <InlineNotice variant="alert" title="Termijn verstreken" body="Stuur een herinnering." />
+        <InlineNotice
+          variant="alert"
+          title="Termijn verstreken"
+          body="Stuur een herinnering."
+        />
       </>,
     );
     const notices = container.querySelectorAll("[data-variant]");
     expect(notices[0]!.className).toContain("border-border-subtle");
     expect(notices[1]!.className).toContain("border-alert-br");
-    for (const notice of notices) expect(notice.className).not.toMatch(/outcome|independent|green/);
+    for (const notice of notices)
+      expect(notice.className).not.toMatch(/outcome|independent|green/);
     expect(screen.getByText("Stuur een herinnering.")).toBeInTheDocument();
   });
 
   it("the action in it is reached with Tab", async () => {
-    const { user } = renderUi(<InlineNotice title="Niet geladen" action={<Button>Probeer het opnieuw</Button>} />);
+    const { user } = renderUi(
+      <InlineNotice
+        title="Niet geladen"
+        action={<Button>Probeer het opnieuw</Button>}
+      />,
+    );
     await user.tab();
-    expect(screen.getByRole("button", { name: "Probeer het opnieuw" })).toHaveFocus();
+    expect(
+      screen.getByRole("button", { name: "Probeer het opnieuw" }),
+    ).toHaveFocus();
   });
 });
 
@@ -91,7 +177,8 @@ describe("Avatar", () => {
         <Avatar name="Sanne Bakker" src="/foto.jpg" />
       </>,
     );
-    for (const avatar of container.querySelectorAll("span, img")) expect(avatar).toHaveAttribute("aria-hidden", "true");
+    for (const avatar of container.querySelectorAll("span, img"))
+      expect(avatar).toHaveAttribute("aria-hidden", "true");
     expect(container.querySelector("img")).toHaveAttribute("alt", "");
     await user.tab();
     expect(document.body).toHaveFocus();
@@ -104,7 +191,8 @@ describe("Skeleton", () => {
     expect(container.querySelector("[aria-busy='true']")).not.toBeNull();
     const shapes = container.querySelectorAll("[data-skeleton='row']");
     expect(shapes).toHaveLength(3);
-    for (const shape of shapes) expect(shape).toHaveAttribute("aria-hidden", "true");
+    for (const shape of shapes)
+      expect(shape).toHaveAttribute("aria-hidden", "true");
     expect(container.textContent).toBe("");
     await user.tab();
     expect(document.body).toHaveFocus();

@@ -2,7 +2,11 @@
 // project_role_detail and project_role_questions; changed through create_project_role, save_project_role,
 // remove_project_role, add_role_requirement, answer_role_question and keep_work_role (0039_roles.sql).
 import { getSupabase } from "~/core/data/supabase";
-import { certificatesFromRows, certificatesToRows, type RoleCertificate } from "~/core/roles/workRoles";
+import {
+  certificatesFromRows,
+  certificatesToRows,
+  type RoleCertificate,
+} from "~/core/roles/workRoles";
 
 function client() {
   const c = getSupabase();
@@ -58,7 +62,12 @@ export interface RoleQuestion {
   options: Array<{ value: string; label: string }>;
   reviewAtCompletion: boolean;
   hints: string[];
-  source: { note: string; version: string; lastCheckedAt: string; url: string | null };
+  source: {
+    note: string;
+    version: string;
+    lastCheckedAt: string;
+    url: string | null;
+  };
 }
 
 export interface RoleValues {
@@ -71,13 +80,22 @@ export interface RoleValues {
 }
 
 export type RoleSource = "new" | "own" | "example";
-export type SaveRoleOutcome = "ok" | "not_found" | "not_allowed" | "invalid" | "outside_project" | "locked";
+export type SaveRoleOutcome =
+  "ok" | "not_found" | "not_allowed" | "invalid" | "outside_project" | "locked";
 
 /** The eleven questions are done when each has an answer that is not a proposal. */
-export const questionsOpen = (role: Pick<ProjectRole, "questions" | "answered">) => Math.max(0, role.questions - role.answered);
+export const questionsOpen = (
+  role: Pick<ProjectRole, "questions" | "answered">,
+) => Math.max(0, role.questions - role.answered);
 
-export async function fetchProjectRoles(projectId: string, orgId: string): Promise<ProjectRole[]> {
-  const { data, error } = await client().rpc("project_roles_overview", { p_project: projectId, p_org: orgId });
+export async function fetchProjectRoles(
+  projectId: string,
+  orgId: string,
+): Promise<ProjectRole[]> {
+  const { data, error } = await client().rpc("project_roles_overview", {
+    p_project: projectId,
+    p_org: orgId,
+  });
   if (error) throw error;
   return (data ?? []).map((row) => ({
     id: row.id,
@@ -96,7 +114,9 @@ export async function fetchProjectRoles(projectId: string, orgId: string): Promi
 }
 
 export async function fetchRole(roleId: string): Promise<RoleDetail | null> {
-  const { data, error } = await client().rpc("project_role_detail", { p_role: roleId });
+  const { data, error } = await client().rpc("project_role_detail", {
+    p_role: roleId,
+  });
   if (error) throw error;
   const row = (data ?? [])[0];
   if (!row) return null;
@@ -110,7 +130,14 @@ export async function fetchRole(roleId: string): Promise<RoleDetail | null> {
     endsOn: row.ends_on,
     countryCode: row.country_code,
     certificates: certificatesFromRows(row.certificates),
-    answers: ((row.answers as Array<{ question_id: string; value: string; note: string | null; is_proposal: boolean }> | null) ?? []).map((a) => ({
+    answers: (
+      (row.answers as Array<{
+        question_id: string;
+        value: string;
+        note: string | null;
+        is_proposal: boolean;
+      }> | null) ?? []
+    ).map((a) => ({
       questionId: a.question_id,
       value: a.value,
       note: a.note,
@@ -123,8 +150,12 @@ export async function fetchRole(roleId: string): Promise<RoleDetail | null> {
   };
 }
 
-export async function fetchRoleQuestions(roleId: string): Promise<RoleQuestion[]> {
-  const { data, error } = await client().rpc("project_role_questions", { p_role: roleId });
+export async function fetchRoleQuestions(
+  roleId: string,
+): Promise<RoleQuestion[]> {
+  const { data, error } = await client().rpc("project_role_questions", {
+    p_role: roleId,
+  });
   if (error) throw error;
   return (data ?? []).map((row) => ({
     id: row.id,
@@ -132,15 +163,27 @@ export async function fetchRoleQuestions(roleId: string): Promise<RoleQuestion[]
     viewpointName: row.viewpoint_name,
     question: row.question,
     help: row.help,
-    options: (row.options as Array<{ value: string; label: string }> | null) ?? [],
+    options:
+      (row.options as Array<{ value: string; label: string }> | null) ?? [],
     reviewAtCompletion: row.review_at_completion,
     hints: row.hints ?? [],
-    source: { note: row.source_note, version: row.version, lastCheckedAt: row.last_checked_at, url: row.source_url },
+    source: {
+      note: row.source_note,
+      version: row.version,
+      lastCheckedAt: row.last_checked_at,
+      url: row.source_url,
+    },
   }));
 }
 
 /** Put a role on the project. A new role brings its values; one used before and an example bring their own. */
-export async function createRole(projectId: string, orgId: string, source: RoleSource, ref: string | null, values?: RoleValues): Promise<string> {
+export async function createRole(
+  projectId: string,
+  orgId: string,
+  source: RoleSource,
+  ref: string | null,
+  values?: RoleValues,
+): Promise<string> {
   const { data, error } = await client().rpc("create_project_role", {
     p_project: projectId,
     p_org: orgId,
@@ -151,7 +194,9 @@ export async function createRole(projectId: string, orgId: string, source: RoleS
     p_starts: values?.startsOn as string,
     p_ends: values?.endsOn as string,
     p_country: values?.countryCode as string,
-    p_certificates: (values ? certificatesToRows(values.certificates) : null) as never,
+    p_certificates: (values
+      ? certificatesToRows(values.certificates)
+      : null) as never,
   });
   if (error) throw error;
   return data as string;
@@ -166,7 +211,13 @@ export interface TakeValues {
 }
 
 /** Put a role from Onze rollen or an example on the project, with only what differs per project. */
-export async function takeRole(projectId: string, orgId: string, source: "own" | "example", ref: string, values: TakeValues): Promise<string> {
+export async function takeRole(
+  projectId: string,
+  orgId: string,
+  source: "own" | "example",
+  ref: string,
+  values: TakeValues,
+): Promise<string> {
   const { data, error } = await client().rpc("create_project_role", {
     p_project: projectId,
     p_org: orgId,
@@ -181,7 +232,11 @@ export async function takeRole(projectId: string, orgId: string, source: "own" |
   return data as string;
 }
 
-export async function saveRole(roleId: string, values: RoleValues, withCertificates: boolean): Promise<SaveRoleOutcome> {
+export async function saveRole(
+  roleId: string,
+  values: RoleValues,
+  withCertificates: boolean,
+): Promise<SaveRoleOutcome> {
   const { data, error } = await client().rpc("save_project_role", {
     p_role: roleId,
     p_name: values.name,
@@ -189,19 +244,28 @@ export async function saveRole(roleId: string, values: RoleValues, withCertifica
     p_starts: values.startsOn,
     p_ends: values.endsOn,
     p_country: values.countryCode,
-    p_certificates: (withCertificates ? certificatesToRows(values.certificates) : null) as never,
+    p_certificates: (withCertificates
+      ? certificatesToRows(values.certificates)
+      : null) as never,
   });
   if (error) throw error;
   return data as SaveRoleOutcome;
 }
 
-export async function removeRole(roleId: string): Promise<"ok" | "not_found" | "not_allowed" | "invited"> {
-  const { data, error } = await client().rpc("remove_project_role", { p_role: roleId });
+export async function removeRole(
+  roleId: string,
+): Promise<"ok" | "not_found" | "not_allowed" | "invited"> {
+  const { data, error } = await client().rpc("remove_project_role", {
+    p_role: roleId,
+  });
   if (error) throw error;
   return data as "ok" | "not_found" | "not_allowed" | "invited";
 }
 
-export async function addRequirement(roleId: string, certificate: RoleCertificate): Promise<{ outcome: string; notified: number }> {
+export async function addRequirement(
+  roleId: string,
+  certificate: RoleCertificate,
+): Promise<{ outcome: string; notified: number }> {
   const { data, error } = await client().rpc("add_role_requirement", {
     p_role: roleId,
     p_type: certificate.typeKey,
@@ -212,14 +276,28 @@ export async function addRequirement(roleId: string, certificate: RoleCertificat
   return { outcome: row?.outcome ?? "invalid", notified: row?.notified ?? 0 };
 }
 
-export async function answerQuestion(roleId: string, questionId: string, value: string, note: string): Promise<string> {
-  const { data, error } = await client().rpc("answer_role_question", { p_role: roleId, p_question: questionId, p_value: value, p_note: note });
+export async function answerQuestion(
+  roleId: string,
+  questionId: string,
+  value: string,
+  note: string,
+): Promise<string> {
+  const { data, error } = await client().rpc("answer_role_question", {
+    p_role: roleId,
+    p_question: questionId,
+    p_value: value,
+    p_note: note,
+  });
   if (error) throw error;
   return data as string;
 }
 
-export async function keepRole(roleId: string): Promise<"ok" | "not_found" | "not_allowed" | "name_taken"> {
-  const { data, error } = await client().rpc("keep_work_role", { p_role: roleId });
+export async function keepRole(
+  roleId: string,
+): Promise<"ok" | "not_found" | "not_allowed" | "name_taken"> {
+  const { data, error } = await client().rpc("keep_work_role", {
+    p_role: roleId,
+  });
   if (error) throw error;
   return data as "ok" | "not_found" | "not_allowed" | "name_taken";
 }

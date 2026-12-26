@@ -9,7 +9,11 @@ import "~/core/i18n/hire";
 import "~/core/i18n/roles";
 import { useText } from "~/core/i18n/useText";
 import { EmptyState, ErrorState, Skeleton } from "~/core/ui";
-import { type CrewRequestHireContext, crewRoleName, fetchCrewRequestHireContext } from "~/modules/projects/chain";
+import {
+  type CrewRequestHireContext,
+  crewRoleName,
+  fetchCrewRequestHireContext,
+} from "~/modules/projects/chain";
 import type { ChosenShift } from "~/modules/projects/components/hire/ShiftsBlock";
 import { fetchGapMonths } from "~/modules/projects/hire";
 import { HireForms } from "~/modules/projects/pages/HirePage";
@@ -28,7 +32,8 @@ export interface CrewRequestHireProps {
   onLastShift?: (bookingIds: string[], draftId: string) => void;
 }
 
-export const crewRequestHireKey = (requestId: string, slotIds: string[]) => ["crewRequestHireContext", requestId, [...slotIds].sort().join(",")] as const;
+export const crewRequestHireKey = (requestId: string, slotIds: string[]) =>
+  ["crewRequestHireContext", requestId, [...slotIds].sort().join(",")] as const;
 
 /** The roles of the company on the request as the form reads them: the name is the role of the supplier. */
 function rolesOf(ctx: CrewRequestHireContext): ProjectRole[] {
@@ -48,7 +53,14 @@ function rolesOf(ctx: CrewRequestHireContext): ProjectRole[] {
   }));
 }
 
-export function CrewRequestHire({ requestId, slotIds, crewMemberId, draftId = null, onSent, onLastShift }: CrewRequestHireProps) {
+export function CrewRequestHire({
+  requestId,
+  slotIds,
+  crewMemberId,
+  draftId = null,
+  onSent,
+  onLastShift,
+}: CrewRequestHireProps) {
   const text = useText();
   const context = useQuery({
     queryKey: crewRequestHireKey(requestId, slotIds),
@@ -56,17 +68,32 @@ export function CrewRequestHire({ requestId, slotIds, crewMemberId, draftId = nu
     enabled: requestId !== "" && slotIds.length > 0,
   });
   const types = useCertificateTypes();
-  const gap = useQuery({ queryKey: ["setting", "fast_route_max_gap_months"], queryFn: fetchGapMonths, staleTime: 60 * 60 * 1000 });
+  const gap = useQuery({
+    queryKey: ["setting", "fast_route_max_gap_months"],
+    queryFn: fetchGapMonths,
+    staleTime: 60 * 60 * 1000,
+  });
 
   if (context.isError || types.isError) {
-    return <ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={() => void context.refetch()} />;
+    return (
+      <ErrorState
+        title={text("common.state.failed.title")}
+        body={text("common.state.failed.body")}
+        onRetry={() => void context.refetch()}
+      />
+    );
   }
-  if (context.isSuccess && context.data === null) return <EmptyState title={text("common.error.notFound")} />;
+  if (context.isSuccess && context.data === null)
+    return <EmptyState title={text("common.error.notFound")} />;
   const ctx = context.data;
   if (!ctx || !types.data) return <Skeleton shape="card" />;
   // The zzp'er as a relation of the supplier: crew_request_hire_context gives the crewlid of each candidate.
-  const connectionId = Object.entries(ctx.crewMembers).find(([, member]) => member === crewMemberId)?.[0] ?? null;
-  if (!connectionId) return <EmptyState title={text("common.error.notFound")} />;
+  const connectionId =
+    Object.entries(ctx.crewMembers).find(
+      ([, member]) => member === crewMemberId,
+    )?.[0] ?? null;
+  if (!connectionId)
+    return <EmptyState title={text("common.error.notFound")} />;
   const shifts: ChosenShift[] = ctx.slots.map((s) => ({
     shiftId: s.shiftId,
     roleId: s.roleId,

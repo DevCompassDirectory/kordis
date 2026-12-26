@@ -28,19 +28,9 @@ Van Projecten (E2), het Startpunt (E1), een melding of een mail. Na Project aanm
 ## 3. Wat erop staat
 
 1. **De kop.** De naam, en een regel met de feiten: de periode, de plaats met het werkland als dat niet Nederland is, de eigen referentie en de eindklant als die er zijn, en de projectleider. Daaronder de projectleider op locatie als die is ingevuld: Op locatie, met de naam, de telefoon en het e-mailadres (ARCHITECTUUR 3.98). Rechts het menu Meer (4). De kop telt niets en heeft geen eigen primaire actie.
-2. **De drie stappen**, als drie tegels naast elkaar onder de kop. Dit is de navigatie van het project. Per tegel:
+2. **De drie stappen**, als de eerste tabs onder de kop: Opzet, Inhuur en Dossiers (ARCHITECTUUR 3.116). Dit is de navigatie van het project. De gekozen tab is onderstreept. Wacht er in een stap iets op je, dan staat er een roze stip met het aantal, met voor een schermlezer "2 wachten op jou". Een tab heeft nooit de kleur van een uitkomst.
 
-| Onderdeel | Opmerking |
-|---|---|
-| Het nummer | 1, 2 of 3 |
-| De naam | Opzet, Inhuur, Dossiers |
-| De vraag | Wat heb je nodig? Wie komt er? Is het geregeld? |
-| De stand | in woorden, de telling van die stap (7) |
-| Een getal | als er in die stap iets op je wacht: 2 wachten op jou. Leeg als er niets is |
-
-De gekozen stap heeft een rand. Een tegel heeft nooit de kleur van een uitkomst.
-
-3. **De tabs naast de stappen**, klein en rustig, onder de tegels: Chat (J4, met het aantal ongelezen) en Historie (E4.4, alleen voor eigenaar en planner). Hier komen ook de tabs van een module: Uren, Materiaal, Verblijf, Accreditatie, Tickets, Paklijst. Zo blijven de drie stappen het werk, en staat al het andere ernaast.
+3. **De tabs naast de stappen**, na een dun streepje: Chat (J4, met het aantal ongelezen) en Historie (E4.4, alleen voor eigenaar en planner). Hier komen ook de tabs van een module: Uren, Materiaal, Verblijf. Op een telefoon dezelfde rij tabs.
 4. **De inhoud van de gekozen stap of tab.** Elke stap begint met Wat op je wacht, als daar iets is. Daaronder de inhoud, in het document van die stap.
 
 ## 4. Wat je er kunt doen
@@ -77,7 +67,7 @@ Iemand inhuren gebeurt op een plek: in Inhuur (J2). Ook zonder shifts.
 - **Projectleider van een ander project.** De pagina bestaat voor hem niet (I1).
 - **Gearchiveerd.** Een regel bovenaan. Alles leesbaar, geen knoppen die iets maken.
 - **Na opzeggen.** Alles leesbaar, exporteren kan. Wat iets maakt, is uitgeschakeld met de uitleg (H4).
-- **Laden, mislukt en niet gevonden** volgens de leeswijzer. Laadt een stap niet, dan blijven de kop en de andere tegels staan.
+- **Laden, mislukt en niet gevonden** volgens de leeswijzer. Laadt een stap niet, dan blijven de kop en de tabs staan.
 
 ## 6. Adressen
 
@@ -101,7 +91,7 @@ De rol (E11), Rol toevoegen en Persoon inhuren (E6) blijven eigen pagina's onder
 
 ## 7. De telling van elke stap
 
-Elke telling staat op een plek: bij de stap waar hij hoort, in de tegel en bovenaan die stap. Zo lijken twee tellingen nooit op elkaar.
+Elke telling staat op een plek: bovenaan de stap waar hij hoort. Zo lijken twee tellingen nooit op elkaar.
 
 | Stap | Wat hij telt | Voorbeeld |
 |---|---|---|
@@ -109,7 +99,7 @@ Elke telling staat op een plek: bij de stap waar hij hoort, in de tegel en boven
 | Inhuur | plekken, met de standen van een plek (J2 3) | 30 van de 42 plekken bezet. Na bevestigen ook: Planning bevestigd op 12-03. Zonder shifts: 2 mensen ingehuurd, of: Nog niemand ingehuurd |
 | Dossiers | dossiers van wie de klus accepteerde | 10 van de 14 dossiers compleet. Of: Nog geen dossiers |
 
-**Het getal bij een tegel** telt wat jij moet doen in die stap: in Inhuur de regels van Wat op je wacht (J2 3), in Dossiers de dossiers om af te ronden en vast te leggen (E4.1 3). Een regel met Herinner telt niet mee: die wacht op een ander. Bij Opzet staat geen getal. Dit telt zoals de groep Wacht op jou op het Startpunt (E1).
+**Het getal bij een tab** telt wat jij moet doen in die stap: in Inhuur de regels van Wat op je wacht (J2 3), in Dossiers de dossiers om af te ronden en vast te leggen (E4.1 3). Een regel met Herinner telt niet mee: die wacht op een ander. Bij Opzet staat geen getal. Dit telt zoals de groep Wacht op jou op het Startpunt (E1).
 
 ## 8. Wat verder belangrijk is
 

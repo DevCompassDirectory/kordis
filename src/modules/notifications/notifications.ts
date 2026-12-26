@@ -10,7 +10,10 @@ import { href } from "~/core/routing/paths";
 export type NotificationGroup = "booking" | "dossier" | "network" | "inquiry" | "planning" | "messages" | "crew" | "account" | "deadline" | "signing";
 
 export interface NotificationTarget {
-  side?: "worker" | "hiring" | "signer" | "member" | "owner" | "supplier";
+  side?: "worker" | "hiring" | "signer" | "member" | "owner" | "supplier" | "messages";
+  /** A conversation in Berichten (J8), with its kind. */
+  conversationId?: string;
+  kind?: "project" | "connection" | "colleague" | "supplier";
   bookingId?: string;
   projectId?: string;
   documentId?: string;
@@ -62,10 +65,10 @@ export interface NotificationCount {
 
 /**
  * The groups of H5 that can be turned off, in the order of the page: Planning and Crew leveren after Uitvraag and
- * before Account (H5 10). Berichten comes with its step. Crew leveren is there only for who supplies crew:
+ * before Account (H5 10), with Berichten between them since P.14 (TEKSTEN-APP-MPB 5). Crew leveren is there only for who supplies crew:
  * my_mail_preferences leaves it out otherwise, and so does fetchPreferences.
  */
-export const mailGroups = ["booking", "dossier", "network", "inquiry", "planning", "crew", "account"] as const;
+export const mailGroups = ["booking", "dossier", "network", "inquiry", "planning", "messages", "crew", "account"] as const;
 export type MailGroup = (typeof mailGroups)[number];
 export type MailPreferences = Partial<Record<MailGroup, boolean>>;
 
@@ -206,6 +209,9 @@ const sentences: Record<string, SentenceKey> = {
   crew_request_slot_cancelled: "notification.crewRequest.slotCancelled",
   // A zzp'er who said no to one or more shifts of the job the supplier gave him (0085): to the request (J12).
   crew_job_shifts_declined: "notification.crewRequest.jobShiftsDeclined",
+  // Berichten (J8, P.14): never the text of a message. {name} is the other, as Berichten calls him.
+  chat_new: "notification.chat.new",
+  message_new: "notification.message.new",
 };
 
 /** The sentences with a count of shifts: _one and _other. */
@@ -266,6 +272,12 @@ export function targetOf(item: NotificationItem): string | null {
       return href("settingsTeam");
     case "member_role_changed":
       return href("start");
+  }
+  // Berichten (J8): the chat by its project, which works for everyone; a person or a company by the conversation.
+  if (t.side === "messages") {
+    if (t.kind === "project") return t.projectId ? href("conversation", { soort: "project", id: t.projectId }) : href("messages");
+    if (!t.conversationId) return href("messages");
+    return href("conversation", { soort: t.kind === "supplier" ? "bedrijf" : "persoon", id: t.conversationId });
   }
   // A crew request at the supplier (J12), also the job of a zzp'er he hired for it.
   if (t.crewRequestId) return href("crewRequest", { id: t.crewRequestId });

@@ -42,6 +42,8 @@ Een projectleider krijgt geen regel om vast te leggen: dat ligt bij een planner,
 
 Iemand met meer rollen staat een keer, onder zijn eerste rol, met de andere rollen erbij genoemd. Onder de lijst staat, als het speelt, een regel: wie nog niet antwoordde, eigen medewerkers en crew van een leverancier staan in Inhuur, met de link.
 
+**Hoe het deel staat (26-12, naar het Startpunt).** Mensen en hun dossier is een kaart. In de kopband rechts de telling in woorden: 1 van de 1 dossiers compleet. De rollen zijn groepen in een lijst in die kaart, met per persoon de stand, de knop en Meer in eigen kolommen rechts. De regel over Inhuur staat in de voet van de kaart. Nog niemand geaccepteerd: de lege staat staat in de kaart, met Naar Inhuur. Documenten is ook een kaart, met Document toevoegen rechts in de kopband, per document een rij met Openen en Meer rechts, en de regel over een nieuwe versie in de voet. Buitenland en Keten houden een kop van 15px boven hun kaarten, zoals de delen van Opzet.
+
 De standen en hun knop:
 
 | Stand | Wanneer | Knop |

@@ -16,7 +16,7 @@ De mensen waar het bedrijf mee werkt. Hier nodigt het iemand uit om kennis te ma
 ## 3. Wat erop staat
 
 1. **Kop** met de knop Iemand uitnodigen.
-2. **Zoeken en filteren:** op naam, op groep, op een soort certificaat, en op beschikbaar in een periode.
+2. **Zoeken en filteren:** op naam, op groep, op een soort certificaat, en op beschikbaar in een periode. Sinds de herziening van de opmaak (26-12) staat dit in de FilterBar (COMPONENTS 4.12): het zoekveld en een knop Filter met een paneel, met Crew-leveranciers als vinkje. De stand staat in het adres (`?zoek=`, `?groep=`, `?certificaat=`, `?periode.van=`, `?periode.tot=`, `?leveranciers=1`).
 3. **Groepen**, als tabs of labels: de vaste groepen die het bedrijf zelf maakt, bijvoorbeeld Riggers of Vaste ploeg.
 4. **De lijst.** Per persoon:
 
@@ -29,7 +29,9 @@ De mensen waar het bedrijf mee werkt. Hier nodigt het iemand uit om kennis te ma
 | Laatste klus | wanneer |
 | Beschikbaar | alleen als er een periode is gekozen: ja of nee |
 
-5. **Uitnodigingen** die open staan, verstuurd en gekregen.
+5. **Uitnodigingen** die open staan, verstuurd en gekregen, in een kaart met het aantal boven de lijst.
+
+Sinds de herziening van de opmaak (26-12): personen en crew-leveranciers staan in een lijst met dezelfde kolommen, elk met een avatar voor de naam en de onderneming en de plaats op de regel eronder. Een filter op groep of certificaat laat de leveranciers weg: die hebben geen groepen en geen certificaten. Een lege lijst staat in een kaart, zonder tweede knop Iemand uitnodigen. De zin voor een projectleider staat onder de kop. Vanaf 980 pixels breed heeft de lijst een kolom per waarde, met koppen (ronde twee: ook met alle zes kolommen, dan loopt een korte waarde zoals Deelt zijn paspoort soms door op een tweede regel in zijn eigen kolom; een datum blijft heel): Naam, Paspoort, Afspraak, Laatste klus, Groepen en, met een periode, Beschikbaar. Onder Laatste klus staat dan alleen de datum. Groepen staat er alleen als het bedrijf groepen heeft, Afspraak niet voor een projectleider. Elke kolom krijgt een deel van de ruimte na de naam, zodat de kolommen op dezelfde plek blijven bij elk filter; een lange waarde loopt door op een tweede regel in zijn eigen kolom. Onder 980 pixels staan de waarden onder de naam, een per regel en ingesprongen met de avatar, zoals op een telefoon, elk met wat het is (Laatste klus: 18-01-2027). Een lege waarde laat geen regel open. Wat beschikbaar betekent, staat als een rustige regel direct boven de lijst, zoals op E12. Open uitnodigingen hebben dezelfde avatar als de andere rijen.
 
 ## 4. Wat je er kunt doen
 
@@ -47,7 +49,7 @@ De mensen waar het bedrijf mee werkt. Hier nodigt het iemand uit om kennis te ma
 - **Filter op beschikbaar.** Wie niets heeft ingevuld en geen klus heeft, telt als beschikbaar. De pagina zegt dat beschikbaar betekent: je kunt hem vragen.
 - **Filter op een certificaat.** Toont alleen wie zijn paspoort deelt. De pagina zegt hoeveel mensen niet delen en dus niet in de uitkomst zitten.
 - **Projectleider.** Alleen de mensen op zijn eigen projecten, zonder de afspraken.
-- **De relatie is beeindigd.** Onder een filter Eerder.
+- **De relatie is beeindigd.** Onder Eerder, ingeklapt met het aantal, met de dag waarop hij eindigde.
 - **Laden en mislukt** volgens de leeswijzer.
 
 ## 6. Gegevens

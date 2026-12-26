@@ -26,7 +26,8 @@ export interface ViewpointDirection {
 }
 
 /** A draft has no name yet. A locked dossier always names who locked it. */
-export type Assessment = { state: "draft" } | { state: "locked"; by: PartyRef; at: string };
+export type Assessment =
+  { state: "draft" } | { state: "locked"; by: PartyRef; at: string };
 
 export type RateUnit = "hour" | "day" | "fixed";
 
@@ -43,7 +44,10 @@ export interface TermsValues {
   surcharges: Record<"night" | "weekend" | "holiday", Surcharge>;
   travelTimeOwnMinutes: number | null;
   travelTimePaidPct: number | null;
-  travelCost: { kind: "none" } | { kind: "per_km"; centsPerKm: number } | { kind: "actual" };
+  travelCost:
+    | { kind: "none" }
+    | { kind: "per_km"; centsPerKm: number }
+    | { kind: "actual" };
   lodging: "none" | "hotel" | "holiday_home" | "other";
   meals: { breakfast: boolean; lunch: boolean; dinner: boolean };
   cancellation: string;

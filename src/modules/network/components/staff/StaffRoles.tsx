@@ -9,9 +9,16 @@ import "~/core/i18n/network";
 import { useText } from "~/core/i18n/useText";
 import { href } from "~/core/routing/paths";
 import { Button, InlineNotice, useToast } from "~/core/ui";
+import { PanelPart } from "~/modules/network/components/staff/PanelPart";
 import { saveStaffRoles, type StaffMember } from "~/modules/network/staff";
 
-export function StaffRoles({ member, orgId }: { member: StaffMember; orgId: string }) {
+export function StaffRoles({
+  member,
+  orgId,
+}: {
+  member: StaffMember;
+  orgId: string;
+}) {
   const text = useText();
   const toast = useToast();
   const queryClient = useQueryClient();
@@ -20,7 +27,11 @@ export function StaffRoles({ member, orgId }: { member: StaffMember; orgId: stri
   const [value, setValue] = useState<string[]>(current);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  const roles = useQuery({ queryKey: ["workRoles", orgId], queryFn: () => fetchWorkRoles(orgId), enabled: editing });
+  const roles = useQuery({
+    queryKey: ["workRoles", orgId],
+    queryFn: () => fetchWorkRoles(orgId),
+    enabled: editing,
+  });
 
   async function save() {
     setBusy(true);
@@ -41,12 +52,14 @@ export function StaffRoles({ member, orgId }: { member: StaffMember; orgId: stri
   }
 
   return (
-    <section data-staff-roles="" className="flex flex-col gap-2">
-      <div className="flex items-center justify-between gap-3">
-        <h3 className="m-0 text-[15px] font-semibold">{text("staff.panel.roles")}</h3>
-        {!editing && member.active && (
+    <PanelPart
+      data-staff-roles=""
+      title={text("staff.panel.roles")}
+      action={
+        !editing && member.active ? (
           <Button
             variant="ghost"
+            size="sm"
             onClick={() => {
               setValue(current);
               setEditing(true);
@@ -54,24 +67,43 @@ export function StaffRoles({ member, orgId }: { member: StaffMember; orgId: stri
           >
             {text("staff.panel.roles.edit")}
           </Button>
-        )}
-      </div>
+        ) : undefined
+      }
+    >
       {!editing ? (
         member.roles.length === 0 ? (
-          <p className="m-0 text-[14px] text-text-secondary">{text("staff.panel.roles.none")}</p>
+          <p className="m-0">{text("staff.panel.roles.none")}</p>
         ) : (
           <RoleLabels roles={member.roles.map((r) => r.name)} />
         )
       ) : (
         <div className="flex flex-col gap-3">
-          <p className="m-0 text-[13px] leading-5 text-text-secondary">{text("staff.panel.roles.hint")}</p>
-          <RolePicker roles={(roles.data ?? []).map((r) => ({ id: r.id, name: r.name }))} value={value} onChange={setValue} />
-          <p className="m-0 text-[13px] leading-5 text-text-secondary">
-            {text("staff.panel.roles.own")} <Link to={href("settingsRoles")}>{text("staff.panel.roles.own.link")}</Link>
+          <p className="m-0 text-[13px] leading-5">
+            {text("staff.panel.roles.hint")}
           </p>
-          {failed && <InlineNotice variant="alert" title={text("common.error.generic")} />}
-          <div className="flex gap-3">
-            <Button variant="primary" loading={busy} onClick={() => void save()}>
+          <RolePicker
+            roles={(roles.data ?? []).map((r) => ({ id: r.id, name: r.name }))}
+            value={value}
+            onChange={setValue}
+          />
+          <p className="m-0 text-[13px] leading-5">
+            {text("staff.panel.roles.own")}{" "}
+            <Link to={href("settingsRoles")}>
+              {text("staff.panel.roles.own.link")}
+            </Link>
+          </p>
+          {failed && (
+            <InlineNotice
+              variant="alert"
+              title={text("common.error.generic")}
+            />
+          )}
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="primary"
+              loading={busy}
+              onClick={() => void save()}
+            >
               {text("common.save")}
             </Button>
             <Button variant="ghost" onClick={() => setEditing(false)}>
@@ -80,6 +112,6 @@ export function StaffRoles({ member, orgId }: { member: StaffMember; orgId: stri
           </div>
         </div>
       )}
-    </section>
+    </PanelPart>
   );
 }

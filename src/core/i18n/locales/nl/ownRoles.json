@@ -6,7 +6,6 @@
   "saved": "De rol is opgeslagen.",
   "archived": "De rol is gearchiveerd.",
   "row.answers.none": "Nog geen antwoorden",
-  "row.used": "Gebruikt op {count} projecten",
   "row.answers": "Met antwoorden als voorstel",
   "edit.note": "De wijziging geldt voor projecten waar de rol hierna op komt. Op {count} projecten blijft de oude versie staan.",
   "archive": "Archiveren",
@@ -18,5 +17,7 @@
   "types.title": "Soorten certificaten",
   "types.missing": "Mis je een soort? Kies bij een rol Anders en geef hem een naam. Komt hij vaker voor, dan voegen wij hem toe.",
   "empty": "Jullie hebben nog geen eigen rollen. Neem een voorbeeld over, of maak je eigen.",
-  "readonly": "Je kunt deze rollen kiezen op je projecten. Wijzigen doet de eigenaar of een planner."
+  "readonly": "Je kunt deze rollen kiezen op je projecten. Wijzigen doet de eigenaar of een planner.",
+  "row.used_one": "Gebruikt op {count} project",
+  "row.used_other": "Gebruikt op {count} projecten"
 }

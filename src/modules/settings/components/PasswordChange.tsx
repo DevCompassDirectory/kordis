@@ -5,6 +5,7 @@ import { loginBlockMinutes } from "~/core/auth/signIn";
 import "~/core/i18n/auth";
 import "~/core/i18n/settings";
 import { useText } from "~/core/i18n/useText";
+import { SettingsBlock } from "~/core/patterns";
 import { Button, Field, PasswordField, passwordStrength } from "~/core/ui";
 
 export function PasswordChange({ email }: { email: string }) {
@@ -59,79 +60,84 @@ export function PasswordChange({ email }: { email: string }) {
     else setErrors({ form: text("common.error.generic") });
   }
 
-  return (
-    <div className="flex flex-col gap-4">
-      {done && (
-        <p
-          role="status"
-          className="m-0 text-[14px] leading-[22px] text-text-secondary"
+  const below = open ? (
+    <form
+      noValidate
+      onSubmit={(event) => void submit(event)}
+      className="flex flex-col gap-4"
+    >
+      <input
+        type="text"
+        name="username"
+        autoComplete="username"
+        value={email}
+        readOnly
+        hidden
+      />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field
+          label={text("settings.account.password.current")}
+          error={errors.current}
         >
-          {text("settings.account.password.done")}
+          <PasswordField
+            name="current-password"
+            autoComplete="current-password"
+            value={current}
+            onChange={setCurrent}
+          />
+        </Field>
+        <Field
+          label={text("settings.account.password.new")}
+          error={errors.next}
+        >
+          <PasswordField
+            name="new-password"
+            autoComplete="new-password"
+            value={next}
+            onChange={setNext}
+            strength
+          />
+        </Field>
+      </div>
+      {errors.form && (
+        <p role="alert" className="m-0 text-[14px] text-danger-fg">
+          {errors.form}
         </p>
       )}
-      {!open ? (
-        <Button
-          variant="secondary"
-          className="self-start"
-          onClick={() => {
-            setOpen(true);
-            setDone(false);
-          }}
-        >
-          {text("settings.account.password.change")}
+      <div className="flex gap-2">
+        <Button type="submit" variant="primary" loading={busy}>
+          {text("common.save")}
         </Button>
-      ) : (
-        <form
-          noValidate
-          onSubmit={(event) => void submit(event)}
-          className="flex max-w-[420px] flex-col gap-4"
-        >
-          <input
-            type="text"
-            name="username"
-            autoComplete="username"
-            value={email}
-            readOnly
-            hidden
-          />
-          <Field
-            label={text("settings.account.password.current")}
-            error={errors.current}
+        <Button variant="ghost" onClick={close}>
+          {text("common.cancel")}
+        </Button>
+      </div>
+    </form>
+  ) : done ? (
+    <p role="status" className="m-0 text-[13px] leading-5 text-text-secondary">
+      {text("settings.account.password.done")}
+    </p>
+  ) : undefined;
+
+  // A block of Account (KORDIS-DESIGN 11.9): Wijzigen on the right, the form under the title once it opens.
+  return (
+    <SettingsBlock
+      title={text("settings.account.password")}
+      control={
+        !open ? (
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setOpen(true);
+              setDone(false);
+            }}
           >
-            <PasswordField
-              name="current-password"
-              autoComplete="current-password"
-              value={current}
-              onChange={setCurrent}
-            />
-          </Field>
-          <Field
-            label={text("settings.account.password.new")}
-            error={errors.next}
-          >
-            <PasswordField
-              name="new-password"
-              autoComplete="new-password"
-              value={next}
-              onChange={setNext}
-              strength
-            />
-          </Field>
-          {errors.form && (
-            <p role="alert" className="m-0 text-[14px] text-danger-fg">
-              {errors.form}
-            </p>
-          )}
-          <div className="flex gap-2">
-            <Button type="submit" variant="primary" loading={busy}>
-              {text("common.save")}
-            </Button>
-            <Button variant="ghost" onClick={close}>
-              {text("common.cancel")}
-            </Button>
-          </div>
-        </form>
-      )}
-    </div>
+            {text("settings.account.password.change")}
+          </Button>
+        ) : undefined
+      }
+    >
+      {below}
+    </SettingsBlock>
   );
 }

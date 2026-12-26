@@ -8,7 +8,10 @@ export function RoleLabels({ roles }: RoleLabelsProps) {
   if (roles.length === 0) return null;
   const sorted = [...roles].sort((a, b) => a.localeCompare(b, "nl"));
   return (
-    <ul data-role-labels="" className="m-0 flex list-none flex-wrap gap-1.5 p-0">
+    <ul
+      data-role-labels=""
+      className="m-0 flex list-none flex-wrap gap-1.5 p-0"
+    >
       {sorted.map((name) => (
         <li
           key={name}

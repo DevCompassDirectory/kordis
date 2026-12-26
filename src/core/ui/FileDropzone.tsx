@@ -20,7 +20,18 @@ export interface FileDropzoneProps {
  * Choose a file, take a photo, or drop one (COMPONENTS 2, ARCHITECTUUR 3.56). The type and the size are
  * checked here as well as in the bucket. The name of the file is never shown.
  */
-export function FileDropzone({ chooseLabel, dropLabel, formatsLabel, accept, maxBytes, disabled, invalid, describedBy, onSelect, onReject }: FileDropzoneProps) {
+export function FileDropzone({
+  chooseLabel,
+  dropLabel,
+  formatsLabel,
+  accept,
+  maxBytes,
+  disabled,
+  invalid,
+  describedBy,
+  onSelect,
+  onReject,
+}: FileDropzoneProps) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
@@ -48,7 +59,9 @@ export function FileDropzone({ chooseLabel, dropLabel, formatsLabel, accept, max
       className={cx(
         "flex flex-col items-center gap-1 rounded-md border border-dashed px-4 py-6 text-center",
         "transition-colors duration-[120ms] ease-out",
-        over ? "border-border-strong bg-surface-sunken" : "border-border-default bg-surface",
+        over
+          ? "border-border-strong bg-surface-sunken"
+          : "border-border-default bg-surface",
         invalid && "border-alert-br",
         disabled && "opacity-60",
       )}
@@ -67,7 +80,14 @@ export function FileDropzone({ chooseLabel, dropLabel, formatsLabel, accept, max
           event.target.value = "";
         }}
       />
-      <label htmlFor={id} className={cx("cursor-pointer rounded-sm text-[15px] font-medium text-text-primary underline underline-offset-2", focusRing, disabled && "cursor-not-allowed")}>
+      <label
+        htmlFor={id}
+        className={cx(
+          "cursor-pointer rounded-sm text-[14px] font-medium text-text-primary underline underline-offset-2",
+          focusRing,
+          disabled && "cursor-not-allowed",
+        )}
+      >
         {chooseLabel}
       </label>
       <span className="text-[14px] text-text-secondary">{dropLabel}</span>

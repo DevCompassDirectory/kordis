@@ -1,7 +1,7 @@
 // F4 Klusdetail, /klussen/:id (F4, ARCHITECTUUR 3.68). The same job as D2, in the app: on top what is asked
 // of him now, then the job, the terms, the certificates and the messages. While the job waits on his answer,
 // the buttons of D2 stand on top. A job of someone else does not exist for him (F4 5). The dossier links to
-// E8 after locking (2.11). Abroad came with 2.13; his own people come with their step. Ik kan toch niet came with 2.8 (ARCHITECTUUR 3.69).
+// E8 after locking (2.11). The chat of the project (J4) follows the messages since P.14. Abroad came with 2.13; his own people come with their step. Ik kan toch niet came with 2.8 (ARCHITECTUUR 3.69).
 import "~/core/i18n/jobs";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -26,7 +26,8 @@ import { JobTodo } from "~/modules/jobs/components/JobTodo";
 import { JobWhat } from "~/modules/jobs/components/JobWhat";
 import { JobWithdraw } from "~/modules/jobs/components/JobWithdraw";
 import { fetchJobAbroad } from "~/core/data/abroad";
-import { fetchJob, stageWords } from "~/modules/jobs/jobs";
+import { chatOpen, fetchJob, stageWords } from "~/modules/jobs/jobs";
+import { JobChat } from "~/modules/messages";
 
 export default function JobPage() {
   const { id } = useParams();
@@ -114,7 +115,8 @@ export default function JobPage() {
         {j.state === "accepted" && <JobDossierBlock bookingId={j.id} orgName={j.orgName} />}
         {j.state === "accepted" && !j.past && <CrewBlock jobId={j.id} />}
         <JobMessages job={j} onSent={refresh} />
-        {/* The chat of the project (J4) comes with P.14, and never on a crew job (j.crewJob): crewleden do not read along. */}
+        {/* The chat of the project (J4), never on a crew job: crewleden do not read along (J4 7). */}
+        {!j.crewJob && (j.state === "sent" || j.state === "accepted") && <JobChat projectId={j.projectId} readable={j.state === "accepted" && chatOpen(j)} />}
         {j.state === "accepted" && !j.past && <JobSignOff job={j} onDone={refresh} />}
         {j.state === "accepted" && !j.past && <JobWithdraw job={j} onDone={refresh} />}
       </div>

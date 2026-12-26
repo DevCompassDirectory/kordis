@@ -23,7 +23,12 @@ export function listWithoutEmpty(list: List) {
 
 export function fine(list: List) {
   return (
-    <Async query={list} skeleton={null} isEmpty={(items) => items.length === 0} empty={null}>
+    <Async
+      query={list}
+      skeleton={null}
+      isEmpty={(items) => items.length === 0}
+      empty={null}
+    >
       {(items) => items.length}
     </Async>
   );

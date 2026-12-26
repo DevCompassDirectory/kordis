@@ -13,9 +13,18 @@ export interface FakeOptions {
   mfa?: Record<string, unknown>;
   /** Storage: an upload fails with this message when set (the passport, step 1.2). */
   uploadError?: string;
+  /** Realtime channels (channel, removeChannel): off unless a test listens. Each channel opened is in channels. */
+  realtime?: boolean;
 }
 
-export function fakeSupabase({ user = null, tables = {}, rpc = {}, mfa = {}, uploadError }: FakeOptions) {
+export interface FakeChannel {
+  name: string;
+  /** What it listens for, and the callback to call as if a row came in. */
+  listens: Array<{ event: string; filter: unknown; callback: (payload: unknown) => void }>;
+  removed: boolean;
+}
+
+export function fakeSupabase({ user = null, tables = {}, rpc = {}, mfa = {}, uploadError, realtime = false }: FakeOptions) {
   let listener: Listener = () => undefined;
   const calls: Array<{ name: string; args: unknown }> = [];
   const files: Array<{ bucket: string; action: "upload" | "remove" | "link"; path: string }> = [];
@@ -102,8 +111,31 @@ export function fakeSupabase({ user = null, tables = {}, rpc = {}, mfa = {}, upl
       return { data: data ?? null, error: null };
     },
   };
-  setSupabaseForTest(client as unknown as KordisClient);
-  return { signOut: () => listener("SIGNED_OUT", null), calls, files, writes };
+  const channels: FakeChannel[] = [];
+  const live = realtime
+    ? {
+        channel: (name: string) => {
+          const made: FakeChannel = { name, listens: [], removed: false };
+          channels.push(made);
+          const self = {
+            on: (event: string, filter: unknown, callback: (payload: unknown) => void) => {
+              made.listens.push({ event, filter, callback });
+              return self;
+            },
+            subscribe: () => self,
+            made,
+          };
+          return self;
+        },
+        removeChannel: async (channel: { made?: FakeChannel }) => {
+          if (channel.made) channel.made.removed = true;
+          return "ok";
+        },
+        realtime: { setAuth: async () => undefined },
+      }
+    : {};
+  setSupabaseForTest({ ...client, ...live } as unknown as KordisClient);
+  return { signOut: () => listener("SIGNED_OUT", null), calls, files, writes, channels };
 }
 
 /** A membership as fetchMemberships reads it. */

@@ -34,11 +34,25 @@ export function Async<T>(props: AsyncProps<T>) {
   const { query } = props;
   if (query.isPending) return <>{props.skeleton}</>;
   if (query.isError) {
-    return <ErrorState title={t("common.state.failed.title")} body={t("common.state.failed.body")} onRetry={() => void query.refetch()} />;
+    return (
+      <ErrorState
+        title={t("common.state.failed.title")}
+        body={t("common.state.failed.body")}
+        onRetry={() => void query.refetch()}
+      />
+    );
   }
   const data = query.data;
   if (data === null || data === undefined) {
-    return <>{props.notFound ?? <p className="m-0 text-[15px] leading-6 text-text-secondary">{t("common.error.notFound")}</p>}</>;
+    return (
+      <>
+        {props.notFound ?? (
+          <p className="m-0 text-[14px] leading-[22px] text-text-secondary">
+            {t("common.error.notFound")}
+          </p>
+        )}
+      </>
+    );
   }
   if (props.isEmpty?.(data)) return <>{props.empty}</>;
   return <>{props.children(data)}</>;

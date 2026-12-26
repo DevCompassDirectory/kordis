@@ -1,6 +1,7 @@
-// Vaste afspraken on E12 and F9 (ARCHITECTUUR 3.66): the agreements of one relation, each with its state.
-// The company fills in what was discussed; the zzp'er offers one of his own sets, as a copy. Ended ones
-// fold away under Eerdere afspraken. A project lead never gets this block: the page leaves it out.
+// Vaste afspraken on E12 and F9 (ARCHITECTUUR 3.66): the agreements of one relation, each with its state, as an
+// accordion in one card (ARCHITECTUUR 3.102), the ended ones last. The company fills in what was discussed; the
+// zzp'er offers one of his own sets, as a copy. A project lead never gets this block: the page leaves it out. An
+// ended relation without agreements has no block at all.
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import "~/core/i18n/agreement";
@@ -8,11 +9,22 @@ import { today } from "~/core/i18n/format";
 import "~/core/i18n/passport";
 import { useText } from "~/core/i18n/useText";
 import { href } from "~/core/routing/paths";
-import { Button, Card, Disclosure, EmptyState, ErrorState, Field, InlineNotice, Select, Skeleton, useToast } from "~/core/ui";
+import {
+  Accordion,
+  Button,
+  Card,
+  EmptyState,
+  ErrorState,
+  Field,
+  InlineNotice,
+  Select,
+  Skeleton,
+  useToast,
+} from "~/core/ui";
 import { fetchAgreements, proposeTerms } from "~/modules/network/agreements";
 import type { Side } from "~/modules/network/network";
 import { fetchOwnTerms } from "~/modules/passport";
-import { AgreementCard } from "./AgreementCard";
+import { AgreementItem } from "./AgreementCard";
 import { AgreementForm } from "./AgreementForm";
 import { failureText } from "./failure";
 
@@ -32,9 +44,16 @@ export function AgreementsBlock({
 }) {
   const text = useText();
   const toast = useToast();
-  const agreements = useQuery({ queryKey: ["agreements", connectionId], queryFn: () => fetchAgreements(connectionId) });
+  const agreements = useQuery({
+    queryKey: ["agreements", connectionId],
+    queryFn: () => fetchAgreements(connectionId),
+  });
   const worker = side === "worker";
-  const own = useQuery({ queryKey: ["ownTerms", workerOrgId], queryFn: () => fetchOwnTerms(workerOrgId!), enabled: worker && Boolean(workerOrgId) });
+  const own = useQuery({
+    queryKey: ["ownTerms", workerOrgId],
+    queryFn: () => fetchOwnTerms(workerOrgId!),
+    enabled: worker && Boolean(workerOrgId),
+  });
   const [adding, setAdding] = useState(false);
   const [chosen, setChosen] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -43,26 +62,38 @@ export function AgreementsBlock({
   if (agreements.isError) {
     return (
       <Card title={text("person.agreements.title")}>
-        <ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={refresh} />
+        <ErrorState
+          title={text("common.state.failed.title")}
+          body={text("common.state.failed.body")}
+          onRetry={refresh}
+        />
       </Card>
     );
   }
   if (agreements.isPending) {
     return (
       <Card title={text("person.agreements.title")}>
-        <Skeleton shape="row" />
+        <div aria-hidden="true">
+          <Skeleton shape="row" />
+        </div>
       </Card>
     );
   }
   const list = agreements.data;
   const current = list.filter((a) => a.state !== "ended");
   const earlier = list.filter((a) => a.state === "ended");
+  if (list.length === 0 && !active) return null;
 
   async function offer() {
     if (!chosen) return;
     setBusy(true);
     const set = own.data?.find((s) => s.id === chosen);
-    const result = await proposeTerms({ connectionId, ownTermsId: chosen, name: set?.name, effectiveFrom: today() });
+    const result = await proposeTerms({
+      connectionId,
+      ownTermsId: chosen,
+      name: set?.name,
+      effectiveFrom: today(),
+    });
     setBusy(false);
     if (!result.ok) return toast.problem(failureText(result.error, text));
     toast.confirm(text("agreement.proposed", { name: otherName }));
@@ -71,29 +102,56 @@ export function AgreementsBlock({
     refresh();
   }
 
-  const addLabel = worker ? text(current.length === 0 ? "client.offer" : "client.propose") : text(current.length === 0 ? "person.agreements.add" : "person.agreements.addAnother");
+  const addLabel = worker
+    ? text(current.length === 0 ? "client.offer" : "client.propose")
+    : text(
+        current.length === 0
+          ? "person.agreements.add"
+          : "person.agreements.addAnother",
+      );
 
+  const empty = current.length === 0 && !adding && active;
   return (
-    <Card title={text("person.agreements.title")} action={active && !adding ? <Button onClick={() => setAdding(true)}>{addLabel}</Button> : undefined}>
-      <div data-agreements className="flex flex-col gap-4">
+    <Card
+      title={text("person.agreements.title")}
+      count={list.length > 0 ? list.length : undefined}
+      flush
+      action={
+        active && !adding ? (
+          <Button onClick={() => setAdding(true)}>{addLabel}</Button>
+        ) : undefined
+      }
+    >
+      <div
+        data-agreements=""
+        className="flex flex-col divide-y divide-border-subtle"
+      >
         {adding && !worker && (
-          <AgreementForm
-            mode="new"
-            otherName={otherName}
-            intro={text("agreement.form.company", { name: otherName })}
-            onCancel={() => setAdding(false)}
-            onSubmit={async (draft) => {
-              const result = await proposeTerms({ connectionId, name: draft.name, effectiveFrom: draft.effectiveFrom ?? undefined, terms: draft.terms, note: draft.note || undefined });
-              if (!result.ok) return failureText(result.error, text);
-              toast.confirm(text("agreement.proposed", { name: otherName }));
-              setAdding(false);
-              refresh();
-              return null;
-            }}
-          />
+          <div className="p-4">
+            <AgreementForm
+              mode="new"
+              otherName={otherName}
+              intro={text("agreement.form.company", { name: otherName })}
+              onCancel={() => setAdding(false)}
+              onSubmit={async (draft) => {
+                const result = await proposeTerms({
+                  connectionId,
+                  name: draft.name,
+                  effectiveFrom: draft.effectiveFrom ?? undefined,
+                  terms: draft.terms,
+                  note: draft.note || undefined,
+                });
+                if (!result.ok) return failureText(result.error, text);
+                toast.confirm(text("agreement.proposed", { name: otherName }));
+                setAdding(false);
+                refresh();
+                return null;
+              }}
+            />
+          </div>
         )}
         {adding && worker && (
-          <div data-offer className="flex flex-col gap-4 rounded-[10px] border border-border-subtle p-4">
+          <div data-offer="" className="flex flex-col gap-4 p-4">
             {own.data && own.data.length === 0 ? (
               <InlineNotice
                 title={text("clients.empty.noTerms")}
@@ -104,15 +162,30 @@ export function AgreementsBlock({
                 }
               />
             ) : (
-              <div className="max-w-[420px]">
-                <Field label={text("agreement.offer.title", { orgName: otherName })}>
-                  <Select name="own-terms" value={chosen} onChange={setChosen} options={(own.data ?? []).map((s) => ({ value: s.id, label: s.name }))} />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field
+                  label={text("agreement.offer.title", { orgName: otherName })}
+                >
+                  <Select
+                    name="own-terms"
+                    value={chosen}
+                    onChange={setChosen}
+                    options={(own.data ?? []).map((s) => ({
+                      value: s.id,
+                      label: s.name,
+                    }))}
+                  />
                 </Field>
               </div>
             )}
             <div className="flex flex-wrap gap-2">
               {own.data && own.data.length > 0 && (
-                <Button variant="primary" loading={busy} disabled={!chosen} onClick={() => void offer()}>
+                <Button
+                  variant="primary"
+                  loading={busy}
+                  disabled={!chosen}
+                  onClick={() => void offer()}
+                >
                   {text("agreement.propose")}
                 </Button>
               )}
@@ -122,20 +195,32 @@ export function AgreementsBlock({
             </div>
           </div>
         )}
-        {current.length === 0 && !adding && active && (
-          <EmptyState title={text("person.agreements.empty.title")} body={worker ? text("clients.empty.noTerms") : text("person.agreements.empty.body", { name: otherName })} />
+        {empty && (
+          <EmptyState
+            title={text("person.agreements.empty.title")}
+            body={
+              worker
+                ? text("clients.empty.noTerms")
+                : text("person.agreements.empty.body", { name: otherName })
+            }
+          />
         )}
-        {current.map((a) => (
-          <AgreementCard key={a.id} agreement={a} otherName={otherName} connectionId={connectionId} onChanged={refresh} active={active} />
-        ))}
-        {earlier.length > 0 && (
-          <Disclosure summary={text("agreement.earlier")}>
-            <div className="flex flex-col gap-3 pt-3">
-              {earlier.map((a) => (
-                <AgreementCard key={a.id} agreement={a} otherName={otherName} connectionId={connectionId} onChanged={refresh} active={false} />
+        {list.length > 0 && (
+          // The accordion lies in the card without a frame of its own: its rows run from edge to edge.
+          <div className="[&>ul]:rounded-none [&>ul]:border-0">
+            <Accordion>
+              {[...current, ...earlier].map((a) => (
+                <AgreementItem
+                  key={a.id}
+                  agreement={a}
+                  otherName={otherName}
+                  connectionId={connectionId}
+                  onChanged={refresh}
+                  active={active && a.state !== "ended"}
+                />
               ))}
-            </div>
-          </Disclosure>
+            </Accordion>
+          </div>
         )}
       </div>
     </Card>

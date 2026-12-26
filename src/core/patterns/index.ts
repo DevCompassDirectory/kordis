@@ -7,7 +7,11 @@ export { commitActions } from "./commit/commitActions";
 export type { CommitAction, CommitRecord } from "./commit/commitActions";
 export { DocumentRow, megabytes } from "./documents/DocumentRow";
 export type { DocumentRowProps } from "./documents/DocumentRow";
-export { UploadField, uploadMaxBytes, uploadTypes } from "./documents/UploadField";
+export {
+  UploadField,
+  uploadMaxBytes,
+  uploadTypes,
+} from "./documents/UploadField";
 export type { UploadFieldProps, UploadReason } from "./documents/UploadField";
 export { FilterBar } from "./FilterBar";
 export type { FilterBarProps, FilterDef } from "./FilterBar";
@@ -15,6 +19,8 @@ export { FilteredEmpty } from "./FilteredEmpty";
 export type { FilteredEmptyProps } from "./FilteredEmpty";
 export { cleanDay, joinPeriod, splitPeriod, toggleOn } from "./filterValues";
 export { LineChart } from "./chart/LineChart";
+export { PairedBarChart } from "./chart/PairedBarChart";
+export type { PairedBarChartProps } from "./chart/PairedBarChart";
 export type { LineChartProps } from "./chart/LineChart";
 export { ShareBar } from "./chart/ShareBar";
 export { Attribution } from "./evidence/Attribution";
@@ -36,7 +42,11 @@ export { DeadlineRow } from "./status/DeadlineRow";
 export type { DeadlineRowProps } from "./status/DeadlineRow";
 export { OutcomePill } from "./status/OutcomePill";
 export type { OutcomePillProps } from "./status/OutcomePill";
-export { PersonStepRow } from "./status/PersonStepRow";
+export {
+  Period,
+  PersonStepRow,
+  personStepColumns,
+} from "./status/PersonStepRow";
 export type { PersonStepRowProps } from "./status/PersonStepRow";
 export { StatusChip, statusChipKey } from "./status/StatusChip";
 export type { ProcessState, StatusChipProps } from "./status/StatusChip";
@@ -47,19 +57,53 @@ export { TermsForm } from "./terms/TermsForm";
 export { TermsChanges, termsLines } from "./terms/TermsChanges";
 export type { TermsChangesProps } from "./terms/TermsChanges";
 export type { TermsFormProps } from "./terms/TermsForm";
-export { checkTerms, completeTerms, emptyTerms, fromRow, termsSchema, toRow, unitsFor } from "./terms/termsSchema";
-export type { TermsContext, TermsErrorKey, TermsErrors, TermsRow } from "./terms/termsSchema";
+export {
+  checkTerms,
+  completeTerms,
+  emptyTerms,
+  fromRow,
+  termsSchema,
+  toRow,
+  unitsFor,
+} from "./terms/termsSchema";
+export type {
+  TermsContext,
+  TermsErrorKey,
+  TermsErrors,
+  TermsRow,
+} from "./terms/termsSchema";
 export type { TermsSummaryProps } from "./terms/TermsSummary";
-export type { Assessment, PartyRef, PresumptionInput, RateUnit, SourceRef, Surcharge, TermsValues, ViewpointDirection } from "./types";
+export type {
+  Assessment,
+  PartyRef,
+  PresumptionInput,
+  RateUnit,
+  SourceRef,
+  Surcharge,
+  TermsValues,
+  ViewpointDirection,
+} from "./types";
 export * from "./system";
 export { CertificatePicker } from "./certificates/CertificatePicker";
-export type { CertificatePickerGroup, CertificatePickerProps, CertificatePickerType, CertificatePickerValue } from "./certificates/CertificatePicker";
+export type {
+  CertificatePickerGroup,
+  CertificatePickerProps,
+  CertificatePickerType,
+  CertificatePickerValue,
+} from "./certificates/CertificatePicker";
 export { CountryRules, countryLabel } from "./abroad/CountryRules";
 export type { CountryRulesProps } from "./abroad/CountryRules";
 export { SubmitItemDialog } from "./abroad/SubmitItemDialog";
 export { AvailabilityStrip } from "./availability/AvailabilityStrip";
 export type { AvailabilityStripProps } from "./availability/AvailabilityStrip";
-export { ShiftLine, shiftDayOf, shiftMoment, shiftTimeOf, shiftTimeZone, useShiftText } from "./planning/ShiftLine";
+export {
+  ShiftLine,
+  shiftDayOf,
+  shiftMoment,
+  shiftTimeOf,
+  shiftTimeZone,
+  useShiftText,
+} from "./planning/ShiftLine";
 export type { ShiftLineProps } from "./planning/ShiftLine";
 export { RolePicker } from "./planning/RolePicker";
 export type { RolePickerProps } from "./planning/RolePicker";
@@ -70,14 +114,52 @@ export type { CertificateFlagProps } from "./planning/CertificateFlag";
 export { ClashMark } from "./planning/ClashMark";
 export type { ClashMarkProps } from "./planning/ClashMark";
 export { ShiftAvailability } from "./planning/ShiftAvailability";
-export type { ShiftAvailabilityProps, ShiftAvailabilityState } from "./planning/ShiftAvailability";
+export type {
+  ShiftAvailabilityProps,
+  ShiftAvailabilityState,
+} from "./planning/ShiftAvailability";
 export { WaitingList } from "./planning/WaitingList";
 export type { WaitingListProps } from "./planning/WaitingList";
-export { DayGrid } from "./planning/DayGrid";
-export type { DayGridProps } from "./planning/DayGrid";
+export { DayGrid, DayGridEntry } from "./planning/DayGrid";
+export type { DayGridEntryProps, DayGridProps } from "./planning/DayGrid";
 export { ShiftAnswer } from "./planning/ShiftAnswer";
 export type { ShiftAnswerProps } from "./planning/ShiftAnswer";
 export { TimesChange } from "./planning/TimesChange";
 export type { TimesChangeProps } from "./planning/TimesChange";
 export { SignOffDialog } from "./planning/SignOffDialog";
 export type { SignOffDialogProps } from "./planning/SignOffDialog";
+export {
+  MessageThread,
+  firstUnread,
+  groupPerDay,
+  messageMaxLength,
+} from "./messages/MessageThread";
+export type {
+  MessageThreadProps,
+  ThreadMessage,
+} from "./messages/MessageThread";
+export { ReaderCount } from "./messages/ReaderCount";
+export type {
+  ReaderCountProps,
+  ReaderGroup,
+  ReaderName,
+} from "./messages/ReaderCount";
+export { ThreadNotice } from "./messages/ThreadNotice";
+export type { ThreadNoticeProps } from "./messages/ThreadNotice";
+export { StatCard, StatRow } from "./overview/StatCard";
+export type { StatCardProps } from "./overview/StatCard";
+export { ChartCard } from "./overview/ChartCard";
+export type { ChartCardProps } from "./overview/ChartCard";
+export { DetailHeader } from "./detail/DetailHeader";
+export type { DetailHeaderProps } from "./detail/DetailHeader";
+export { DetailLayout } from "./detail/DetailLayout";
+export type { DetailLayoutProps } from "./detail/DetailLayout";
+export { PropertiesPanel } from "./detail/PropertiesPanel";
+export type {
+  PropertiesBlock,
+  PropertiesPanelProps,
+} from "./detail/PropertiesPanel";
+export { SettingsBlock } from "./settings/SettingsBlock";
+export type { SettingsBlockProps } from "./settings/SettingsBlock";
+export { MonthGrid } from "./calendar/MonthGrid";
+export type { MonthGridBar, MonthGridProps } from "./calendar/MonthGrid";

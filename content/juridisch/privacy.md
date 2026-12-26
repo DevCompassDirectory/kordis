@@ -1,7 +1,7 @@
 ---
 title: Privacyverklaring
-version: pilot 0.9
-effectiveFrom: 2026-12-24
+version: pilot 1.0
+effectiveFrom: 2026-12-26
 ---
 
 | Gegeven | Wie het ziet |
@@ -10,6 +10,10 @@ effectiveFrom: 2026-12-24
 | Je prijs en voorwaarden | jij, en de opdrachtgever aan wie je ze aanbiedt of met wie je ze hebt afgesproken |
 | Een dossier | de twee partijen van die klus |
 | Als medewerker van een bedrijf | de eigenaar en de planners van dat bedrijf zien je rollen en je shifts. Je certificaten alleen als je je paspoort met dat bedrijf deelt; dat zet je zelf aan en uit. Het interne uurtarief dat het bedrijf voor je invult, ziet alleen de eigenaar, jij niet |
+| De chat van een project | wie op het project staat, per groep: de eigenaar en de planners, de leiders van het project, de medewerkers met een shift, de zzp'ers met een geaccepteerde shift en de leveranciers die er mensen voor leveren. Dat wordt elke keer opnieuw uitgerekend uit de planning: wie eraf gaat, leest niet meer mee. Wie het project beheert, ziet wie er meelezen; de anderen zien alleen hoeveel. Niets uit de chat komt in een dossier, in de geschiedenis of in de export van een dossier |
+| Een gesprek met iemand uit het netwerk | jij en het bedrijf. Aan de kant van het bedrijf lezen de eigenaar en de planners mee |
+| Een gesprek met een collega | alleen jullie twee |
+| Een gesprek tussen twee bedrijven | de eigenaar en de planners van beide bedrijven |
 | In een keten | het bedrijf erboven ziet dat je er bent, in welke rol, op welke dagen, voor welke prijs en of er een vereist certificaat ontbreekt. Niet je dossier, niet de rest van je afspraken en niet je paspoort |
 | Wij | niets van de inhoud, tenzij jij toestemming geeft om mee te kijken. Wat we dan openen, wordt vastgelegd en kun je zien |
 
@@ -39,7 +43,7 @@ Legt een bedrijf in {{handelsnaam}} iets vast over de mensen die het inhuurt, zo
 | Eigen personeel | de rollen van een medewerker, zijn shifts en een intern uurtarief | in opdracht van het bedrijf dat hem inplant | zie de verwerkersovereenkomst |
 | Dossiers | antwoorden, uitkomst, besluiten | in opdracht van het bedrijf | zie de verwerkersovereenkomst |
 | Handtekeningen | naam, e-mailadres, tijdstip, het adres van je verbinding, een kenmerk van het document | bewijs dat er is getekend | uitvoering van de overeenkomst en gerechtvaardigd belang |
-| Berichten | wat je bij een klus schrijft | afstemming | uitvoering van de overeenkomst |
+| Berichten | wat je bij een klus, in de chat van een project of in een gesprek schrijft, wie het schreef en wanneer. Per gesprek ook tot waar je las en of je het stil zette | afstemming | uitvoering van de overeenkomst |
 | Contact en de pilot | naam, e-mailadres, bedrijfsnaam, je bericht | reageren op je vraag of je aanmelding | je verzoek |
 | Meldingen over regels en bronnen | je e-mailadres, de regel of bron, de pagina waar je hem zag, je bericht en ons antwoord | nagaan of het nog klopt en je antwoorden | gerechtvaardigd belang |
 | Nieuwsbrief | e-mailadres, en wanneer en vanaf welk adres je je aanmelding bevestigde | nieuws sturen | je toestemming |
@@ -54,6 +58,7 @@ Legt een bedrijf in {{handelsnaam}} iets vast over de mensen die het inhuurt, zo
 |---|---|
 | Account en paspoort | tot je je account verwijdert. Na je aanvraag is er een bedenktijd van veertien dagen |
 | Een kopie van je gegevens | zeven dagen |
+| Berichten, in de chat en in gesprekken | zolang het project of de relatie bestaat, zoals de berichten bij een klus. Er wordt niets vanzelf gewist |
 | Vastgelegde dossiers en getekende documenten | zolang het account van de opdrachtgever bestaat. Wat er daarna gebeurt, legt een jurist vast voordat er voor {{handelsnaam}} betaald wordt |
 | Een vraag via Contact of een aanmelding voor de pilot | een jaar |
 | Een melding over een regel of bron | een jaar |
@@ -85,13 +90,13 @@ De database van {{handelsnaam}} staat in Frankfurt.
 
 ## 7. Je rechten
 
-Je kunt je gegevens inzien, verbeteren, meenemen en laten verwijderen. Je kunt bezwaar maken tegen een verwerking en een toestemming intrekken. Veel hiervan doe je zelf, in de instellingen van je account. Voor de rest mail je naar [{{email}}](mailto:{{email}}). We reageren binnen een maand.
+Je kunt je gegevens inzien, verbeteren, meenemen en laten verwijderen. Je kunt bezwaar maken tegen een verwerking en een toestemming intrekken. Veel hiervan doe je zelf, in de instellingen van je account. In de kopie van je gegevens staan ook de berichten die je zelf schreef, met wanneer en waar. Voor de rest mail je naar [{{email}}](mailto:{{email}}). We reageren binnen een maand.
 
 Ben je het niet met ons eens, dan kun je een klacht indienen bij de toezichthouder in je eigen land. In Nederland is dat de Autoriteit Persoonsgegevens.
 
 ## 8. Je account verwijderen
 
-Verwijder je je account, dan gaan je paspoort, je certificaten, je intake en je voorwaarden weg. Vastgelegde dossiers en getekende documenten waarin je voorkomt, blijven bij de andere partij. Die moet ze kunnen laten zien. Je naam blijft daarin staan. Een getekend dossier is van twee partijen.
+Verwijder je je account, dan gaan je paspoort, je certificaten, je intake en je voorwaarden weg. Vastgelegde dossiers en getekende documenten waarin je voorkomt, blijven bij de andere partij. Die moet ze kunnen laten zien. Je naam blijft daarin staan. Een getekend dossier is van twee partijen. Wat je in de chat of in een gesprek schreef, blijft staan met je naam, zodat het gesprek voor de anderen te volgen blijft.
 
 Verwijderen gebeurt na een bedenktijd van veertien dagen. Tot die dag kun je het in je instellingen terugdraaien. Loopt er dan nog een klus, dan wachten we tot die is afgerond. Daarna kun je niet meer inloggen. Van een eenmanszaak in {{handelsnaam}} gaan het adres, het telefoonnummer en het e-mailadres weg; de naam, het KvK-nummer en het btw-nummer blijven, omdat dossiers en documenten ernaar verwijzen. Wat je eerder ergens mee akkoord ging, en wie wat wanneer deed, bewaren we zonder de inhoud van je certificaten en je intake.
 

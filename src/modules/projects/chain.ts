@@ -142,8 +142,13 @@ export function projectChainFrom(raw: unknown): ProjectChain | null {
   };
 }
 
-export async function fetchProjectChain(projectId: string): Promise<ProjectChain | null> {
-  const { data, error } = await client().rpc("project_chain" as never, { p_project: projectId } as never);
+export async function fetchProjectChain(
+  projectId: string,
+): Promise<ProjectChain | null> {
+  const { data, error } = await client().rpc(
+    "project_chain" as never,
+    { p_project: projectId } as never,
+  );
   if (error) throw error;
   return projectChainFrom(data);
 }
@@ -156,20 +161,32 @@ export const hasChain = (chain: ProjectChain | null | undefined) =>
  * The difference between what is paid above and below (E4.5 open point 2): only with the same unit, and with
  * a day price only when the hours are the same too. Otherwise null: the two prices stand next to each other.
  */
-export function difference(above: Rate, below: Rate): { cents: number; unit: RateUnit } | null {
-  if (above.cents === null || below.cents === null || above.unit === null || above.unit !== below.unit) return null;
-  if (above.unit === "day" && above.hoursPerDay !== below.hoursPerDay) return null;
+export function difference(
+  above: Rate,
+  below: Rate,
+): { cents: number; unit: RateUnit } | null {
+  if (
+    above.cents === null ||
+    below.cents === null ||
+    above.unit === null ||
+    above.unit !== below.unit
+  )
+    return null;
+  if (above.unit === "day" && above.hoursPerDay !== below.hoursPerDay)
+    return null;
   return { cents: above.cents - below.cents, unit: above.unit };
 }
 
 /** The links straight under one booking, in the order of the chain. */
-export const linksUnder = (links: ChainLink[], parentId: string) => links.filter((l) => l.parentId === parentId);
+export const linksUnder = (links: ChainLink[], parentId: string) =>
+  links.filter((l) => l.parentId === parentId);
 
 // ------------------------------------------------------------------ taking someone along
 
 export type Supervision = "own" | "end_client" | "varies";
 export type CheckAnswer = "own" | "end_client";
-export type LendingStatus = "none" | "registered" | "applied" | "admitted" | "exempt";
+export type LendingStatus =
+  "none" | "registered" | "applied" | "admitted" | "exempt";
 
 export interface ChainAnswers {
   /** Wie sluit de overeenkomst (DOSSIER 7.2): self is onderaanneming, direct is bemiddeling. */
@@ -178,17 +195,28 @@ export interface ChainAnswers {
   checks: { morning: CheckAnswer | null; report: CheckAnswer | null };
 }
 
-export const emptyChainAnswers = (): ChainAnswers => ({ contract: null, supervision: null, checks: { morning: null, report: null } });
+export const emptyChainAnswers = (): ChainAnswers => ({
+  contract: null,
+  supervision: null,
+  checks: { morning: null, report: null },
+});
 
 /** The notice of DOSSIER 7.4 appears when an answer points at the company above. It blocks nothing. */
 export function pointsAtClient(a: ChainAnswers): boolean {
-  return a.supervision === "end_client" || (a.supervision === "varies" && (a.checks.morning === "end_client" || a.checks.report === "end_client"));
+  return (
+    a.supervision === "end_client" ||
+    (a.supervision === "varies" &&
+      (a.checks.morning === "end_client" || a.checks.report === "end_client"))
+  );
 }
 
 /** Whether a sub-booking can go out: onderaanneming, with leiding en toezicht answered. */
 export function chainAnswered(a: ChainAnswers): boolean {
   if (a.contract !== "self" || a.supervision === null) return false;
-  return a.supervision !== "varies" || (a.checks.morning !== null && a.checks.report !== null);
+  return (
+    a.supervision !== "varies" ||
+    (a.checks.morning !== null && a.checks.report !== null)
+  );
 }
 
 export interface CrewHireContext extends HireContext {
@@ -199,16 +227,34 @@ export interface CrewHireContext extends HireContext {
 export function crewHireContextFrom(raw: unknown): CrewHireContext | null {
   const base = hireContextFrom(raw);
   if (!base) return null;
-  const r = raw as { parent: { id: string; org_name: string | null; starts_on: string; ends_on: string }; lending_status: LendingStatus | null };
+  const r = raw as {
+    parent: {
+      id: string;
+      org_name: string | null;
+      starts_on: string;
+      ends_on: string;
+    };
+    lending_status: LendingStatus | null;
+  };
   return {
     ...base,
-    parent: { id: r.parent.id, orgName: r.parent.org_name ?? "", startsOn: r.parent.starts_on, endsOn: r.parent.ends_on },
+    parent: {
+      id: r.parent.id,
+      orgName: r.parent.org_name ?? "",
+      startsOn: r.parent.starts_on,
+      endsOn: r.parent.ends_on,
+    },
     lendingStatus: r.lending_status ?? "none",
   };
 }
 
-export async function fetchCrewHireContext(parentId: string): Promise<CrewHireContext | null> {
-  const { data, error } = await client().rpc("crew_hire_context" as never, { p_parent: parentId } as never);
+export async function fetchCrewHireContext(
+  parentId: string,
+): Promise<CrewHireContext | null> {
+  const { data, error } = await client().rpc(
+    "crew_hire_context" as never,
+    { p_parent: parentId } as never,
+  );
   if (error) throw error;
   return crewHireContextFrom(data);
 }
@@ -221,22 +267,34 @@ export async function createSubBooking(
   bookingId: string,
   crew: { slotIds: string[]; crewMemberId: string } | null = null,
 ): Promise<FunctionResult<{ bookingId: string; mailed: boolean }>> {
-  return callWithSession("create-sub-booking", crew ? { bookingId, slotIds: crew.slotIds, crewMemberId: crew.crewMemberId } : { bookingId });
+  return callWithSession(
+    "create-sub-booking",
+    crew
+      ? { bookingId, slotIds: crew.slotIds, crewMemberId: crew.crewMemberId }
+      : { bookingId },
+  );
 }
 
 /**
  * What a sub-booking adds to a concept: the parent (a chain) or the crew request (J12), and the answer on leiding en
  * toezicht.
  */
-export type ChainDraft = { parentId: string; answers: ChainAnswers } | { crewRequestId: string; answers: ChainAnswers };
+export type ChainDraft =
+  | { parentId: string; answers: ChainAnswers }
+  | { crewRequestId: string; answers: ChainAnswers };
 
 export function chainArgs(chain: ChainDraft | null) {
   if (!chain) return {};
   const a = chain.answers;
   return {
-    ...("parentId" in chain ? { p_parent: chain.parentId } : { p_crew_request: chain.crewRequestId }),
+    ...("parentId" in chain
+      ? { p_parent: chain.parentId }
+      : { p_crew_request: chain.crewRequestId }),
     p_supervision: a.supervision,
-    p_supervision_checks: a.supervision === "varies" && a.checks.morning && a.checks.report ? { morning: a.checks.morning, report: a.checks.report } : null,
+    p_supervision_checks:
+      a.supervision === "varies" && a.checks.morning && a.checks.report
+        ? { morning: a.checks.morning, report: a.checks.report }
+        : null,
   };
 }
 
@@ -267,7 +325,13 @@ export interface CrewRequestHireSlot {
  * the notice of DOSSIER 7.4 and, for a supplier who is a zzp'er himself, how many free dossiers are left.
  */
 export interface CrewRequestHireContext extends HireContext {
-  request: { id: string; orgName: string; firstDay: string | null; lastDay: string | null; days: string[] };
+  request: {
+    id: string;
+    orgName: string;
+    firstDay: string | null;
+    lastDay: string | null;
+    days: string[];
+  };
   roles: CrewRequestHireRole[];
   slots: CrewRequestHireSlot[];
   /** Per connection of a candidate, his crewlid. */
@@ -280,14 +344,21 @@ type Raw = Record<string, unknown>;
 const rows = (v: unknown): Raw[] => (Array.isArray(v) ? (v as Raw[]) : []);
 const text = (v: unknown) => (typeof v === "string" ? v : "");
 
-export function crewRequestHireContextFrom(raw: unknown): CrewRequestHireContext | null {
+export function crewRequestHireContextFrom(
+  raw: unknown,
+): CrewRequestHireContext | null {
   if (!raw || typeof raw !== "object") return null;
   const base = hireContextFrom(raw);
   if (!base) return null;
   const r = raw as Raw;
   const req = (r.request ?? {}) as Raw;
   const crewMembers: Record<string, string> = {};
-  for (const c of rows(r.candidates)) if (typeof c.connection_id === "string" && typeof c.crew_member_id === "string") crewMembers[c.connection_id] = c.crew_member_id;
+  for (const c of rows(r.candidates))
+    if (
+      typeof c.connection_id === "string" &&
+      typeof c.crew_member_id === "string"
+    )
+      crewMembers[c.connection_id] = c.crew_member_id;
   return {
     ...base,
     request: {
@@ -298,11 +369,17 @@ export function crewRequestHireContextFrom(raw: unknown): CrewRequestHireContext
       days: Array.isArray(req.days) ? (req.days as unknown[]).map(String) : [],
     },
     roles: rows(r.roles).map((x) => {
-      const own = x.supplier_role && typeof x.supplier_role === "object" ? (x.supplier_role as Raw) : null;
+      const own =
+        x.supplier_role && typeof x.supplier_role === "object"
+          ? (x.supplier_role as Raw)
+          : null;
       return {
         companyRoleId: text(x.company_role_id),
         name: text(x.name),
-        certificates: rows(x.certificates).map((c) => ({ typeKey: text(c.type_key), customName: typeof c.custom_name === "string" ? c.custom_name : null })) as RoleCertificate[],
+        certificates: rows(x.certificates).map((c) => ({
+          typeKey: text(c.type_key),
+          customName: typeof c.custom_name === "string" ? c.custom_name : null,
+        })) as RoleCertificate[],
         supplierRole: own ? { id: text(own.id), name: text(own.name) } : null,
       };
     }),
@@ -318,28 +395,46 @@ export function crewRequestHireContextFrom(raw: unknown): CrewRequestHireContext
     })),
     crewMembers,
     lendingStatus: (r.lending_status as LendingStatus | null) ?? "none",
-    freeDossiersLeft: typeof r.free_dossiers_left === "number" ? r.free_dossiers_left : null,
+    freeDossiersLeft:
+      typeof r.free_dossiers_left === "number" ? r.free_dossiers_left : null,
   };
 }
 
-export async function fetchCrewRequestHireContext(requestId: string, slotIds: string[]): Promise<CrewRequestHireContext | null> {
-  const { data, error } = await client().rpc("crew_request_hire_context" as never, { p_request: requestId, p_slots: slotIds } as never);
+export async function fetchCrewRequestHireContext(
+  requestId: string,
+  slotIds: string[],
+): Promise<CrewRequestHireContext | null> {
+  const { data, error } = await client().rpc(
+    "crew_request_hire_context" as never,
+    { p_request: requestId, p_slots: slotIds } as never,
+  );
   if (error) throw error;
   return crewRequestHireContextFrom(data);
 }
 
 /** The role of a slot as the zzp'er will read it: the role of the supplier, else the role of the company. */
-export const crewRoleName = (roles: CrewRequestHireRole[], companyRoleId: string) => {
+export const crewRoleName = (
+  roles: CrewRequestHireRole[],
+  companyRoleId: string,
+) => {
   const role = roles.find((r) => r.companyRoleId === companyRoleId);
   return role?.supplierRole?.name ?? role?.name ?? "";
 };
 
 /** A saved concept in a chain gives its answers back (booking_draft). */
-export function chainAnswersFrom(raw: { supervision?: Supervision | null; supervision_checks?: { morning: CheckAnswer; report: CheckAnswer } | null } | null): ChainAnswers | null {
+export function chainAnswersFrom(
+  raw: {
+    supervision?: Supervision | null;
+    supervision_checks?: { morning: CheckAnswer; report: CheckAnswer } | null;
+  } | null,
+): ChainAnswers | null {
   if (!raw?.supervision) return null;
   return {
     contract: "self",
     supervision: raw.supervision,
-    checks: { morning: raw.supervision_checks?.morning ?? null, report: raw.supervision_checks?.report ?? null },
+    checks: {
+      morning: raw.supervision_checks?.morning ?? null,
+      report: raw.supervision_checks?.report ?? null,
+    },
   };
 }

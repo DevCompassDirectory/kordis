@@ -15,7 +15,7 @@ De mensen die bij het bedrijf in dienst zijn: wie ze zijn, welke rollen ze kunne
 
 ## 2. Hoe je hier komt en waar je heen gaat
 
-Via de tab Eigen personeel in Netwerk (E10). Vanuit Inhuur (J2), met de link bij Eigen mensen. Een medewerker uitnodigen gaat naar Team en rollen (H3). Een medewerker openen toont een paneel op deze pagina. Vanuit het paneel naar Inhuur van een project waar hij op staat, of naar Berichten (J8).
+Via de tab Eigen personeel in Netwerk (E10). Vanuit Inhuur (J2), met de link bij Eigen mensen. Een medewerker uitnodigen gaat naar Team en rollen (H3). Een medewerker openen toont een paneel van rechts over de lijst (een SidePanel, sinds de herziening van de opmaak, 26-12), met Bericht sturen in de voet. Vanuit het paneel naar Inhuur van een project waar hij op staat, of naar Berichten (J8).
 
 ## 3. Wat erop staat
 
@@ -32,7 +32,9 @@ Via de tab Eigen personeel in Netwerk (E10). Vanuit Inhuur (J2), met de link bij
 | Intern uurtarief | alleen voor de eigenaar: het bedrag per uur, of leeg |
 
 4. **Uitgenodigd.** Wie de uitnodiging nog niet accepteerde: naam, e-mailadres, sinds wanneer. De uitnodiging zelf beheer je in H3.
-5. **Eerder**, onder een filter: wie geen toegang meer heeft.
+5. **Eerder**, ingeklapt met het aantal: wie geen toegang meer heeft.
+
+Sinds de herziening van de opmaak (26-12) staan zoeken en de rol in de FilterBar, met de stand in het adres (`?zoek=`, `?rol=`). Uitgenodigd is een kaart met het aantal, met Uitnodiging beheren in de kop van die kaart. In het paneel heeft elk deel een kop met zijn knop rechts: Rollen kiezen bij Rollen, Uurtarief invullen of wijzigen bij Intern uurtarief. Een lege lijst staat in een kaart, zonder tweede knop Medewerker uitnodigen. De lijst heeft vanaf 980 pixels breed een kolom per waarde onder een kop, ook voor de eigenaar met het uurtarief. Vanaf 1000 pixels staat elke waarde op een regel; daaronder loopt een korte waarde zoals Nog geen rol soms door op een tweede regel in zijn eigen kolom. Onder 980 pixels staan de waarden onder de naam, een per regel, zoals op een telefoon, zonder koppen en zonder een leeg uurtarief.
 
 **Het paneel van een medewerker:** zijn rollen, zijn certificaten met de vervaldatum en de stand als hij zijn paspoort deelt, zijn shifts in de komende vier weken met het project, de knop Bericht sturen, en voor de eigenaar het uurtarief.
 
@@ -83,7 +85,7 @@ Een projectleider ziet de medewerkers alleen in Inhuur van zijn eigen projecten,
 - **De rollen zijn die van het bedrijf** (H8). Er is geen gedeelde lijst.
 - **Crewleden** van een crew-leverancier staan in Mijn crew (J13), niet hier.
 
-**Gebouwd in P.8 (24-12).** De tab staat op `/netwerk/personeel`, naast Netwerk. Het paneel van een medewerker opent op dezelfde pagina (`?medewerker=`). Bericht sturen komt met Berichten (P.14); een shift leidt naar Inhuur van zijn project (sinds P.9). Medewerker uitnodigen opent het venster van H3 met de rol medewerker gekozen (ARCHITECTUUR 3.99).
+**Gebouwd in P.8 (24-12).** De tab staat op `/netwerk/personeel`, naast Netwerk. Het paneel van een medewerker opent op dezelfde pagina (`?medewerker=`). Bericht sturen opent sinds P.14 het gesprek met de collega in Berichten (J8); een shift leidt naar Inhuur van zijn project (sinds P.9). Medewerker uitnodigen opent het venster van H3 met de rol medewerker gekozen (ARCHITECTUUR 3.99).
 
 ## 9. Open punten
 

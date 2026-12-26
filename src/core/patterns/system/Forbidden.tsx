@@ -4,7 +4,12 @@ import { SystemMessage } from "./SystemMessage";
 
 export type ForbiddenReason =
   | { kind: "role"; orgName: string; ownerName: string }
-  | { kind: "otherOrg"; orgName: string; activeOrgName: string; onSwitch: () => void }
+  | {
+      kind: "otherOrg";
+      orgName: string;
+      activeOrgName: string;
+      onSwitch: () => void;
+    }
   | { kind: "hiring"; modulesHref: string }
   | { kind: "module"; moduleName: string; modulesHref: string };
 
@@ -20,20 +25,31 @@ export interface ForbiddenProps {
 export function Forbidden({ reason, startHref }: ForbiddenProps) {
   const text = useText();
   const start = (
-    <Button variant={reason.kind === "role" ? "primary" : "secondary"} href={startHref}>
+    <Button
+      variant={reason.kind === "role" ? "primary" : "secondary"}
+      href={startHref}
+    >
       {text("system.notFound.start")}
     </Button>
   );
   const body = (() => {
     switch (reason.kind) {
       case "role":
-        return text("system.forbidden.role", { orgName: reason.orgName, ownerName: reason.ownerName });
+        return text("system.forbidden.role", {
+          orgName: reason.orgName,
+          ownerName: reason.ownerName,
+        });
       case "otherOrg":
-        return text("system.forbidden.otherOrg", { orgName: reason.orgName, activeOrgName: reason.activeOrgName });
+        return text("system.forbidden.otherOrg", {
+          orgName: reason.orgName,
+          activeOrgName: reason.activeOrgName,
+        });
       case "hiring":
         return text("system.forbidden.hiring");
       case "module":
-        return text("system.forbidden.module", { moduleName: reason.moduleName });
+        return text("system.forbidden.module", {
+          moduleName: reason.moduleName,
+        });
     }
   })();
   const primary =

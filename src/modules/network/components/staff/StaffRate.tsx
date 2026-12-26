@@ -5,26 +5,49 @@ import { useState } from "react";
 import { formatDay, formatMoney, today } from "~/core/i18n/format";
 import "~/core/i18n/network";
 import { useText } from "~/core/i18n/useText";
-import { AmountInput, Button, DateInput, Field, InlineNotice, useToast } from "~/core/ui";
+import {
+  AmountInput,
+  Button,
+  DateInput,
+  Field,
+  InlineNotice,
+  useToast,
+} from "~/core/ui";
+import { PanelPart } from "~/modules/network/components/staff/PanelPart";
 import { saveStaffRate, type StaffMember } from "~/modules/network/staff";
 
-export function StaffRate({ member, orgId }: { member: StaffMember; orgId: string }) {
+export function StaffRate({
+  member,
+  orgId,
+}: {
+  member: StaffMember;
+  orgId: string;
+}) {
   const text = useText();
   const toast = useToast();
   const queryClient = useQueryClient();
   const day = today();
   const rates = member.rates ?? [];
   const now = rates.find((r) => r.validFrom <= day) ?? null;
-  const coming = rates.filter((r) => r.validFrom > day).sort((a, b) => a.validFrom.localeCompare(b.validFrom));
+  const coming = rates
+    .filter((r) => r.validFrom > day)
+    .sort((a, b) => a.validFrom.localeCompare(b.validFrom));
   const [editing, setEditing] = useState(false);
   const [amount, setAmount] = useState<number | null>(null);
   const [from, setFrom] = useState<string | null>(day);
-  const [errors, setErrors] = useState<{ amount?: string; from?: string; form?: string }>({});
+  const [errors, setErrors] = useState<{
+    amount?: string;
+    from?: string;
+    form?: string;
+  }>({});
   const [busy, setBusy] = useState(false);
 
   async function save() {
     const found = {
-      amount: amount === null || amount <= 0 ? text("staff.panel.rate.amount.error") : undefined,
+      amount:
+        amount === null || amount <= 0
+          ? text("staff.panel.rate.amount.error")
+          : undefined,
       from: from ? undefined : text("staff.panel.rate.from.error"),
     };
     if (found.amount || found.from) return setErrors(found);
@@ -46,43 +69,68 @@ export function StaffRate({ member, orgId }: { member: StaffMember; orgId: strin
   }
 
   return (
-    <section data-staff-rate-panel="" className="flex flex-col gap-2">
-      <h3 className="m-0 text-[15px] font-semibold">{text("staff.panel.rate")}</h3>
-      <p className="m-0 text-[13px] leading-5 text-text-secondary">{text("staff.panel.rate.note", { name: member.name })}</p>
-      <p className="m-0 text-[14px] tabular-nums">
-        {now
-          ? text("staff.panel.rate.current", { amount: formatMoney(now.rateCents), date: formatDay(now.validFrom) })
-          : text("staff.panel.rate.none")}
-      </p>
-      {coming.map((r) => (
-        <p key={r.id} className="m-0 text-[14px] text-text-secondary tabular-nums">
-          {text("staff.panel.rate.next", { amount: formatMoney(r.rateCents), date: formatDay(r.validFrom) })}
-        </p>
-      ))}
-      {!editing ? (
-        member.active && (
+    <PanelPart
+      data-staff-rate-panel=""
+      title={text("staff.panel.rate")}
+      action={
+        !editing && member.active ? (
           <Button
-            className="w-fit"
+            variant="ghost"
+            size="sm"
             onClick={() => {
               setAmount(null);
               setFrom(day);
               setEditing(true);
             }}
           >
-            {text(rates.length > 0 ? "staff.panel.rate.change" : "staff.panel.rate.add")}
+            {text(
+              rates.length > 0
+                ? "staff.panel.rate.change"
+                : "staff.panel.rate.add",
+            )}
           </Button>
-        )
-      ) : (
-        <div className="flex flex-col gap-3">
-          <Field label={text("staff.panel.rate.amount")} error={errors.amount}>
-            <AmountInput name="rate" value={amount} onChange={setAmount} />
-          </Field>
-          <Field label={text("staff.panel.rate.from")} error={errors.from}>
-            <DateInput name="rateFrom" value={from} onChange={setFrom} />
-          </Field>
+        ) : undefined
+      }
+    >
+      <p className="m-0 text-text-primary tabular-nums">
+        {now
+          ? text("staff.panel.rate.current", {
+              amount: formatMoney(now.rateCents),
+              date: formatDay(now.validFrom),
+            })
+          : text("staff.panel.rate.none")}
+      </p>
+      {coming.map((r) => (
+        <p key={r.id} className="m-0 tabular-nums">
+          {text("staff.panel.rate.next", {
+            amount: formatMoney(r.rateCents),
+            date: formatDay(r.validFrom),
+          })}
+        </p>
+      ))}
+      <p className="m-0 text-[13px] leading-5">
+        {text("staff.panel.rate.note", { name: member.name })}
+      </p>
+      {editing && (
+        <div className="flex flex-col gap-4 pt-2">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field
+              label={text("staff.panel.rate.amount")}
+              error={errors.amount}
+            >
+              <AmountInput name="rate" value={amount} onChange={setAmount} />
+            </Field>
+            <Field label={text("staff.panel.rate.from")} error={errors.from}>
+              <DateInput name="rateFrom" value={from} onChange={setFrom} />
+            </Field>
+          </div>
           {errors.form && <InlineNotice variant="alert" title={errors.form} />}
-          <div className="flex gap-3">
-            <Button variant="primary" loading={busy} onClick={() => void save()}>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="primary"
+              loading={busy}
+              onClick={() => void save()}
+            >
               {text("common.save")}
             </Button>
             <Button variant="ghost" onClick={() => setEditing(false)}>
@@ -91,6 +139,6 @@ export function StaffRate({ member, orgId }: { member: StaffMember; orgId: strin
           </div>
         </div>
       )}
-    </section>
+    </PanelPart>
   );
 }

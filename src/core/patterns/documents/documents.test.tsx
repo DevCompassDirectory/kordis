@@ -18,30 +18,79 @@ describe("UploadField", () => {
   it("always says why, per reason", () => {
     renderUi(
       <>
-        <UploadField label="A" reason={{ kind: "passport" }} onSelect={() => undefined} />
-        <UploadField label="B" reason={{ kind: "role", orgName: "Lichtwerk", roleNames: ["Rigger", "Stagehand"] }} onSelect={() => undefined} />
-        <UploadField label="C" reason={{ kind: "country", countryName: "Duitsland", daysBefore: 14 }} onSelect={() => undefined} />
+        <UploadField
+          label="A"
+          reason={{ kind: "passport" }}
+          onSelect={() => undefined}
+        />
+        <UploadField
+          label="B"
+          reason={{
+            kind: "role",
+            orgName: "Lichtwerk",
+            roleNames: ["Rigger", "Stagehand"],
+          }}
+          onSelect={() => undefined}
+        />
+        <UploadField
+          label="C"
+          reason={{ kind: "country", countryName: "Duitsland", daysBefore: 14 }}
+          onSelect={() => undefined}
+        />
       </>,
     );
-    expect(screen.getByText("Voor je paspoort. Je bepaalt zelf wie het ziet.")).toBeTruthy();
-    expect(screen.getByText("Lichtwerk vraagt dit voor de rol Rigger, Stagehand.")).toBeTruthy();
-    expect(screen.getByText("Nodig voor werk in Duitsland, uiterlijk 14 dagen voor de klus begint.")).toBeTruthy();
+    expect(
+      screen.getByText("Voor je paspoort. Je bepaalt zelf wie het ziet."),
+    ).toBeTruthy();
+    expect(
+      screen.getByText("Lichtwerk vraagt dit voor de rol Rigger, Stagehand."),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(
+        "Nodig voor werk in Duitsland, uiterlijk 14 dagen voor de klus begint.",
+      ),
+    ).toBeTruthy();
   });
 
   it("refuses a wrong type or size in words, and never shows the name of the file", () => {
     const chosen: File[] = [];
-    renderUi(<UploadField label="VCA" reason={{ kind: "passport" }} onSelect={(f) => chosen.push(f)} />);
+    renderUi(
+      <UploadField
+        label="VCA"
+        reason={{ kind: "passport" }}
+        onSelect={(f) => chosen.push(f)}
+      />,
+    );
     const input = screen.getByLabelText("Kies een bestand of maak een foto");
-    fireEvent.change(input, { target: { files: [new File(["x"], "mijn-diploma.gif", { type: "image/gif" })] } });
-    expect(screen.getByRole("alert").textContent).toBe("Kies een pdf, jpg of png.");
-    fireEvent.change(input, { target: { files: [new File(["x"], "mijn-diploma.pdf", { type: "application/pdf" })] } });
+    fireEvent.change(input, {
+      target: {
+        files: [new File(["x"], "mijn-diploma.gif", { type: "image/gif" })],
+      },
+    });
+    expect(screen.getByRole("alert").textContent).toBe(
+      "Kies een pdf, jpg of png.",
+    );
+    fireEvent.change(input, {
+      target: {
+        files: [
+          new File(["x"], "mijn-diploma.pdf", { type: "application/pdf" }),
+        ],
+      },
+    });
     expect(screen.queryByRole("alert")).toBeNull();
     expect(chosen).toHaveLength(1);
     expect(document.body.textContent).not.toContain("mijn-diploma");
   });
 
   it("shows that it is busy", () => {
-    renderUi(<UploadField label="VCA" reason={{ kind: "passport" }} uploading onSelect={() => undefined} />);
+    renderUi(
+      <UploadField
+        label="VCA"
+        reason={{ kind: "passport" }}
+        uploading
+        onSelect={() => undefined}
+      />,
+    );
     expect(screen.getByText("Bezig met uploaden")).toBeTruthy();
   });
 });
@@ -63,8 +112,12 @@ describe("DocumentRow", () => {
       />,
     );
     const row = document.querySelector("[data-document=agreement]")!;
-    expect(row.textContent).toContain("Opdrachtbevestiging · Toegevoegd op 02-03-2027 · 0,2 MB");
-    expect(row.textContent).toContain("Getekend door Sanne Jacobs op 02-03-2027 om 14:20");
+    expect(row.textContent).toContain(
+      "Opdrachtbevestiging · Toegevoegd op 02-03-2027 · 0,2 MB",
+    );
+    expect(row.textContent).toContain(
+      "Getekend door Sanne Jacobs op 02-03-2027 om 14:20",
+    );
     expect(row.textContent).toContain("Wacht op Mark de Vries");
     expect(row.textContent).toContain("Wacht op handtekening");
   });
@@ -83,8 +136,12 @@ describe("AutosaveStatus", () => {
     rerender(<AutosaveStatus state="saved" />);
     expect(screen.getByRole("status").textContent).toBe("Opgeslagen");
     rerender(<AutosaveStatus state="failed" onRetry={() => retried++} />);
-    expect(screen.getByRole("alert").textContent).toContain("Opslaan is niet gelukt.");
-    await user.click(screen.getByRole("button", { name: "Probeer het opnieuw" }));
+    expect(screen.getByRole("alert").textContent).toContain(
+      "Opslaan is niet gelukt.",
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Probeer het opnieuw" }),
+    );
     expect(retried).toBe(1);
   });
 });

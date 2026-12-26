@@ -17,10 +17,21 @@ export function useOpenDossier() {
     async (bookingId: string, page: "complete" | "dossier" = "complete") => {
       const result = await openDossier(bookingId);
       if (result.code === "ok") {
-        void navigate(href(page === "complete" ? "dossierComplete" : "dossier", { id: result.dossierId }));
+        void navigate(
+          href(page === "complete" ? "dossierComplete" : "dossier", {
+            id: result.dossierId,
+          }),
+        );
       } else if (result.code === "role_open") {
-        toast.problem(text("complete.blocked.role", { role: result.roleName, count: result.count }));
-        void navigate(href("projectRole", { id: result.projectId, roleId: result.roleId }));
+        toast.problem(
+          text("complete.blocked.role", {
+            role: result.roleName,
+            count: result.count,
+          }),
+        );
+        void navigate(
+          href("projectRole", { id: result.projectId, roleId: result.roleId }),
+        );
       } else {
         toast.problem(text("common.state.failed.title"));
       }

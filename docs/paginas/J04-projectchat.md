@@ -17,14 +17,16 @@ Niets uit de chat komt in een dossier.
 
 ## 2. Hoe je hier komt en waar je heen gaat
 
-Het bedrijf via de tab Chat van het project (E4). Iedereen via Berichten (J8), waar de chat tussen de andere gesprekken staat. Een zzp'er ook vanuit zijn klus (F4), een medewerker vanuit zijn shift in de agenda (G1), een leverancier vanuit de aanvraag (J12). Een melding of mail over de chat opent `/berichten/project/:id`, omdat dat adres voor iedereen werkt.
+Het bedrijf via de tab Chat van het project (E4). Iedereen via Berichten (J8), waar de chat tussen de andere gesprekken staat. Een zzp'er ook vanuit zijn klus (F4), een medewerker vanuit zijn shift in de agenda (G1), een leverancier vanuit de aanvraag (J12). Een melding of mail over de chat opent `/berichten/project/:id`, omdat dat adres voor iedereen werkt. Het `:id` is het id van het project, in beide adressen.
 
 ## 3. Wat erop staat
 
 1. **De regel bovenaan**, altijd: dit is voor praktische zaken. Werkinstructies horen in de opdracht, niet in de chat, en niets hiervan komt in een dossier.
 2. **Wie meeleest**, in woorden: 23 mensen lezen mee. Eigenaar, planner en projectleider openen de lijst met namen, gegroepeerd zoals in Inhuur: het bedrijf, medewerkers, zzp'ers, leveranciers. De anderen zien alleen het aantal.
-3. **De berichten**, het nieuwste onderaan, gegroepeerd per dag. Per bericht de naam uit de kaart en de tijd. Bij eigenaar, planner en projectleider staat die rol erbij, zodat iedereen weet wie het project leidt. Wat je nog niet las, begint onder een streep.
+3. **De berichten**, het nieuwste onderaan, gegroepeerd per dag. Per bericht de naam uit de kaart en de tijd. Bij een bericht van de eigenaar, een planner of de projectleider staat die rol erbij, maar alleen voor wie zelf eigenaar, planner of projectleider is. Een zzp'er en een medewerker zien de naam zonder rol (8). Wat je nog niet las, begint onder een streep.
 4. **Het veld**, onderaan, met Versturen.
+
+Alles staat in een kaart zoals op het Startpunt, over de breedte van de pagina. In de kop Chat van het project, met Stil zetten rechts. Wie meeleest staat als een korte regel direct onder de kop, met Wie leest mee als tekstknop in die regel; in het venster staat elke groep als een klein label boven de namen. Daaronder de regel en de berichten. Het veld is de voet van de kaart, onder een lijn, een gewone tussenruimte onder het laatste bericht, met de uitleg links en Bericht versturen rechts. Op een telefoon blijft het veld onderaan in beeld staan.
 
 ## 4. Wat je er kunt doen
 
@@ -82,3 +84,5 @@ Wie via een ander op het project staat, leest niet mee: de crewleden van een lev
 ## Klaar wanneer
 
 Een planner zet in de chat waar iedereen parkeert en hoe laat de poort opengaat, en de medewerkers, de zzp'ers en de leverancier op het project lezen het op hun telefoon, zonder dat hij iemand apart hoeft te schrijven.
+
+**Gebouwd in P.14 (26-12).** De tab Chat staat naast Historie, ook voor de projectleider, op `/projecten/:id/chat`, en dezelfde chat op `/berichten/project/:id`, met het id van het project. De rol naast een naam ziet alleen wie eigenaar, planner of projectleider is. Een nieuw bericht komt erbij via Realtime op `conversation_messages` (ARCHITECTUUR 3.91). Een melding gaat naar alle lezers behalve de schrijver, hooguit een per uur per chat; een mail hooguit een per uur, geteld vanaf de laatste mail die verstuurd is. De keuzes staan in ARCHITECTUUR 3.110, de functies in DATABASE 15.5.

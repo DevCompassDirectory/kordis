@@ -17,17 +17,30 @@ export interface RolePickerProps {
  * Choose roles from Onze rollen, and make a new one with only a name where the page allows it (COMPONENTS
  * 4.20). A role name never gets a plural. The texts of the field come from the page, as with a Field.
  */
-export function RolePicker({ roles, value, onChange, onCreate, createLabel, createHint }: RolePickerProps) {
+export function RolePicker({
+  roles,
+  value,
+  onChange,
+  onCreate,
+  createLabel,
+  createHint,
+}: RolePickerProps) {
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const id = useId();
   const toggle = (roleId: string, on: boolean) =>
-    onChange(on ? [...value.filter((v) => v !== roleId), roleId] : value.filter((v) => v !== roleId));
+    onChange(
+      on
+        ? [...value.filter((v) => v !== roleId), roleId]
+        : value.filter((v) => v !== roleId),
+    );
 
   async function create() {
     const clean = name.trim();
     if (!onCreate || clean === "") return;
-    const existing = roles.find((r) => r.name.toLocaleLowerCase("nl") === clean.toLocaleLowerCase("nl"));
+    const existing = roles.find(
+      (r) => r.name.toLocaleLowerCase("nl") === clean.toLocaleLowerCase("nl"),
+    );
     if (existing) {
       toggle(existing.id, true);
       setName("");
@@ -49,7 +62,11 @@ export function RolePicker({ roles, value, onChange, onCreate, createLabel, crea
         <ul className="flex flex-wrap gap-x-5 gap-y-2">
           {roles.map((role) => (
             <li key={role.id}>
-              <Checkbox name={`${id}-${role.id}`} checked={value.includes(role.id)} onChange={(on) => toggle(role.id, on)}>
+              <Checkbox
+                name={`${id}-${role.id}`}
+                checked={value.includes(role.id)}
+                onChange={(on) => toggle(role.id, on)}
+              >
                 {role.name}
               </Checkbox>
             </li>
@@ -57,16 +74,23 @@ export function RolePicker({ roles, value, onChange, onCreate, createLabel, crea
         </ul>
       )}
       {onCreate && createLabel && (
-        <div className="flex items-end gap-2">
-          <div className="min-w-0 flex-1">
-            <Field label={createLabel} hint={createHint}>
-              <TextInput name={`${id}-new`} value={name} onChange={setName} />
-            </Field>
-          </div>
-          <Button onClick={() => void create()} loading={busy} disabled={name.trim() === ""}>
-            {createLabel}
-          </Button>
-        </div>
+        // The button on the line of the field, as high as the field; the hint under the whole row.
+        <Field
+          label={createLabel}
+          hint={createHint}
+          action={
+            <Button
+              size="lg"
+              onClick={() => void create()}
+              loading={busy}
+              disabled={name.trim() === ""}
+            >
+              {createLabel}
+            </Button>
+          }
+        >
+          <TextInput name={`${id}-new`} value={name} onChange={setName} />
+        </Field>
       )}
     </div>
   );

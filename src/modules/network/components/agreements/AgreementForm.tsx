@@ -9,7 +9,14 @@ import { useText } from "~/core/i18n/useText";
 import { checkTerms, emptyTerms, TermsForm } from "~/core/patterns";
 import type { TermsValues } from "~/core/patterns/types";
 import { href } from "~/core/routing/paths";
-import { Button, DateInput, Field, InlineNotice, Textarea, TextInput } from "~/core/ui";
+import {
+  Button,
+  DateInput,
+  Field,
+  InlineNotice,
+  Textarea,
+  TextInput,
+} from "~/core/ui";
 import { fetchPresumption } from "~/modules/passport";
 
 export interface AgreementDraft {
@@ -38,7 +45,11 @@ export function AgreementForm({
 }) {
   const text = useText();
   const day = today();
-  const presumption = useQuery({ queryKey: ["presumption", day], queryFn: () => fetchPresumption(day), staleTime: 60 * 60 * 1000 });
+  const presumption = useQuery({
+    queryKey: ["presumption", day],
+    queryFn: () => fetchPresumption(day),
+    staleTime: 60 * 60 * 1000,
+  });
   const [draft, setDraft] = useState<AgreementDraft>({
     name: start?.name ?? "",
     effectiveFrom: start?.effectiveFrom ?? null,
@@ -48,48 +59,100 @@ export function AgreementForm({
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
-  const context = mode === "counter" ? "counter_proposal" : "standing_agreement";
+  const context =
+    mode === "counter" ? "counter_proposal" : "standing_agreement";
 
-  const nameError = tried && mode === "new" && draft.name.trim() === "" ? text("agreement.name.error") : undefined;
+  const nameError =
+    tried && mode === "new" && draft.name.trim() === ""
+      ? text("agreement.name.error")
+      : undefined;
   const dateError =
-    tried && (mode === "new" ? draft.effectiveFrom === null || draft.effectiveFrom < day : draft.effectiveFrom !== null && draft.effectiveFrom < day && draft.effectiveFrom !== start?.effectiveFrom)
+    tried &&
+    (mode === "new"
+      ? draft.effectiveFrom === null || draft.effectiveFrom < day
+      : draft.effectiveFrom !== null &&
+        draft.effectiveFrom < day &&
+        draft.effectiveFrom !== start?.effectiveFrom)
       ? text("agreement.effectiveFrom.error")
       : undefined;
-  const termsErrors = tried ? checkTerms(draft.terms, "standing_agreement") : {};
+  const termsErrors = tried
+    ? checkTerms(draft.terms, "standing_agreement")
+    : {};
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     setTried(true);
     setFailed(null);
     const nameBad = mode === "new" && draft.name.trim() === "";
-    const dateBad = mode === "new" ? draft.effectiveFrom === null || draft.effectiveFrom < day : false;
-    if (nameBad || dateBad || Object.keys(checkTerms(draft.terms, "standing_agreement")).length > 0) return;
+    const dateBad =
+      mode === "new"
+        ? draft.effectiveFrom === null || draft.effectiveFrom < day
+        : false;
+    if (
+      nameBad ||
+      dateBad ||
+      Object.keys(checkTerms(draft.terms, "standing_agreement")).length > 0
+    )
+      return;
     setBusy(true);
-    const problem = await onSubmit({ ...draft, name: draft.name.trim(), note: draft.note.trim() });
+    const problem = await onSubmit({
+      ...draft,
+      name: draft.name.trim(),
+      note: draft.note.trim(),
+    });
     setBusy(false);
     setFailed(problem);
   }
 
   return (
-    <form noValidate data-form="agreement" className="flex flex-col gap-5" onSubmit={(event) => void submit(event)}>
-      {intro && <p className="m-0 text-[14px] leading-[21px] text-text-secondary">{intro}</p>}
+    <form
+      noValidate
+      data-form="agreement"
+      className="flex flex-col gap-5"
+      onSubmit={(event) => void submit(event)}
+    >
+      {intro && (
+        <p className="m-0 text-[14px] leading-[22px] text-text-secondary">
+          {intro}
+        </p>
+      )}
       <div className="grid max-w-[560px] gap-4 sm:grid-cols-2">
-        <Field label={text("agreement.name")} hint={text("agreement.name.hint")} error={nameError}>
-          <TextInput name="agreement-name" value={draft.name} onChange={(name) => setDraft({ ...draft, name })} />
+        <Field
+          label={text("agreement.name")}
+          hint={text("agreement.name.hint")}
+          error={nameError}
+        >
+          <TextInput
+            name="agreement-name"
+            value={draft.name}
+            onChange={(name) => setDraft({ ...draft, name })}
+          />
         </Field>
         <Field label={text("agreement.effectiveFrom")} error={dateError}>
-          <DateInput name="agreement-effective-from" value={draft.effectiveFrom} min={day} onChange={(effectiveFrom) => setDraft({ ...draft, effectiveFrom })} />
+          <DateInput
+            name="agreement-effective-from"
+            value={draft.effectiveFrom}
+            min={day}
+            onChange={(effectiveFrom) => setDraft({ ...draft, effectiveFrom })}
+          />
         </Field>
       </div>
       <TermsForm
         value={draft.terms}
         onChange={(terms) => setDraft({ ...draft, terms })}
         context={context}
+        // A block has one intro (redesign rule 11): with the words of the company above, TermsForm leaves out its own.
+        intro={!intro}
         errors={termsErrors}
         presumption={presumption.data}
         presumptionMore={
           learnTitle("rechtsvermoeden") ? (
-            <a href={href("blogPost", { slug: "rechtsvermoeden" })} target="_blank" rel="noopener" className="underline underline-offset-2">
+            <a
+              href={href("blogPost", { slug: "rechtsvermoeden" })}
+              target="_blank"
+              rel="noopener"
+              className="underline underline-offset-2"
+            >
               {text("terms.presumption.more")}
             </a>
           ) : undefined
@@ -97,7 +160,12 @@ export function AgreementForm({
       />
       <div className="max-w-[560px]">
         <Field label={text("agreement.note", { name: otherName })} optional>
-          <Textarea name="agreement-note" value={draft.note} onChange={(note) => setDraft({ ...draft, note })} rows={3} />
+          <Textarea
+            name="agreement-note"
+            value={draft.note}
+            onChange={(note) => setDraft({ ...draft, note })}
+            rows={3}
+          />
         </Field>
       </div>
       {failed && <InlineNotice variant="alert" title={failed} />}

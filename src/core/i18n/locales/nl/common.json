@@ -94,5 +94,8 @@
   "filter.to": "Tot en met",
   "filter.search": "Zoeken",
   "role.crew": "Crewlid",
-  "role.crew.can": "Zijn eigen shifts in de agenda, zijn paspoort, wat hij moet tekenen en Berichten."
+  "role.crew.can": "Zijn eigen shifts in de agenda, zijn paspoort, wat hij moet tekenen en Berichten.",
+  "filter.open": "Filter",
+  "filter.count": "{count} aan",
+  "role.employee.can.planning": "Zijn eigen shifts in de agenda, wat hij moet tekenen en Berichten."
 }

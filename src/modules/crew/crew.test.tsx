@@ -201,6 +201,22 @@ describe("Afspraken met crew-leveranciers (J10)", () => {
     expect(within(panel).queryByRole("button", { name: "Bevestigen" })).toBeNull();
   });
 
+  it("the panel opens once, the same while loading and loaded, and what ends comes last in the order of the page", async () => {
+    open("/netwerk/afspraken?afspraak=a1", "planner");
+    const first = await waitFor(() => {
+      const dialog = document.querySelector("dialog[open]");
+      expect(dialog).toBeTruthy();
+      return dialog!;
+    });
+    const panel = (await screen.findByText("Afspraak met Crew Compagnie", { selector: "[data-agreement-panel] *" })).closest("[data-agreement-panel]") as HTMLElement;
+    expect(panel.querySelector("dialog[open]")).toBe(first);
+    const names = within(panel)
+      .getAllByRole("button")
+      .map((b) => b.textContent);
+    expect(names.indexOf("Vervangen door een nieuwe afspraak")).toBeLessThan(names.indexOf("Afspraak beeindigen"));
+    expect(document.activeElement?.textContent).not.toBe("Afspraak beeindigen");
+  });
+
   it("the supplier answers a proposal of the company: Bevestigen through respond-to-crew-agreement", async () => {
     const sent = edge();
     const { user } = open("/netwerk/afspraken?tab=opdrachtgevers&afspraak=a1", "owner", {

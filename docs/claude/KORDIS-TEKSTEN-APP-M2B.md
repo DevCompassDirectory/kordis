@@ -71,7 +71,6 @@ De regels uit de eerdere delen gelden. Daarbij voor dit deel:
 | `job.messages.title` | Berichten |
 | `job.messages.placeholder` | Bericht aan {orgName} |
 | `job.messages.send` | Bericht versturen |
-| `job.messages.note` | Berichten zijn voor afstemming. Ze komen niet in het dossier. |
 | `job.cancelled.byOrg` | {orgName} heeft deze klus geannuleerd op {date}. |
 | `job.cancelled.byOrg.reason` | Reden: {reason} |
 | `job.cancelled.byYou` | Je hebt je op {date} teruggetrokken uit deze klus. |
@@ -84,6 +83,8 @@ De regels uit de eerdere delen gelden. Daarbij voor dit deel:
 | `job.withdraw.message` | Bericht aan {orgName} |
 | `job.withdraw.message.error` | Schrijf een bericht, zodat {orgName} weet waar het aan toe is. |
 | `job.withdraw.submit` | Terugtrekken |
+
+`job.messages.note` vervalt: sinds P.14 staat daar `messages.rule.worker` (TEKSTEN-APP-MPB 2), op de klus en in Berichten.
 
 ### De snelle route
 
@@ -267,6 +268,8 @@ Onder de stand Jij: afronden, als stap 1 al bevestigd is (E4.1 3, ARCHITECTUUR 3
 | `complete.done` | De uitkomst staat klaar. Je bekijkt en legt hem vast in het dossier. |
 | `complete.error.incomplete` | Nog {count} vragen zonder bevestiging. Bevestig ze eerst. |
 | `complete.locked` | Dit dossier is vastgelegd. Afronden kan niet meer. |
+| `complete.locked.title` | Afronden |
+| `complete.locked.link` | Naar het dossier |
 
 ### Afronden in een keer (P.11a)
 
@@ -277,9 +280,9 @@ Stap 1 is een lijst om te lezen, met een knop eronder (DOSSIER 3.4, ARCHITECTUUR
 | `complete.step1.lead` | Lees de antwoorden van de rol. Klopt iets niet voor {name}, kies dan Wijzigen. |
 | `complete.row.source` | Van de rol {role}, beantwoord door {name} op {date} |
 | `complete.facts.row` | Wat er met {name} is afgesproken |
-| `complete.allRead` | Ik heb alles gelezen. De antwoorden van de rol gelden ook voor {name} |
-| `complete.allRead.note_one` | Je bevestigt een antwoord voor {name}, onder jouw naam. |
-| `complete.allRead.note_other` | Je bevestigt {count} antwoorden voor {name}, onder jouw naam. |
+| `complete.allRead` | Ik heb alles gelezen |
+| `complete.allRead.note_one` | Daarmee geldt het antwoord van de rol ook voor {name}. Je bevestigt het onder jouw naam. |
+| `complete.allRead.note_other` | Daarmee gelden de {count} antwoorden van de rol ook voor {name}. Je bevestigt ze onder jouw naam. |
 | `complete.allRead.done` | Stap 1 bevestigd door {name} op {date} |
 | `complete.allRead.view` | Bekijken of wijzigen |
 | `complete.others_one` | Ook voor de andere persoon van {role} |
@@ -359,7 +362,6 @@ Stap 1 is een lijst om te lezen, met een knop eronder (DOSSIER 3.4, ARCHITECTUUR
 | `dossier.lock.done` | Het dossier is vastgelegd. {name} heeft het verzoek om te tekenen gekregen. |
 | `dossier.locked.notice` | Vastgelegd door {actor} op {date}. |
 | `dossier.locked.waiting` | Wacht op de handtekening van {name}. |
-| `dossier.locked.complete` | Vastgelegd en door jullie allebei getekend. |
 | `dossier.lead.note` | Vastleggen, intrekken en exporteren doet een planner of de eigenaar. |
 | `dossier.withdraw` | Dossier intrekken |
 | `dossier.withdraw.title` | Dossier intrekken |
@@ -381,7 +383,7 @@ Stap 1 is een lijst om te lezen, met een knop eronder (DOSSIER 3.4, ARCHITECTUUR
 
 | Sleutel | Tekst |
 |---|---|
-| `dossier.subtitle` | {projectName}, {from} tot en met {to} |
+| `dossier.subtitle` | {roles} · {period} |
 | `dossier.decision.adjust` | De werkwijze aanpassen |
 | `dossier.decision.adjust.body` | De afspraken of de aansturing veranderen echt. Daarna vul je de vragen opnieuw in, in een nieuw dossier. |
 | `dossier.decision.switch_to_agency` | Via een uitzendbureau |
@@ -398,7 +400,6 @@ Stap 1 is een lijst om te lezen, met een knop eronder (DOSSIER 3.4, ARCHITECTUUR
 | `dossier.decision.by` | {name} op {date} |
 | `dossier.doubt.choose` | Kies een weg |
 | `dossier.doubt.saved` | Het besluit staat in het dossier. |
-| `dossier.doubt.decided` | Er is besloten om door te gaan. Vastleggen kan. |
 | `dossier.attention.lead` | Schrijf bij elk gezichtspunt dat aandacht vraagt hoe het bij deze klus zit. |
 | `dossier.attention.clause.brackets` | Vul in wat tussen haken staat. Daarna kun je de afspraak opnemen. |
 | `dossier.attention.clause.none` | Voor dit gezichtspunt stelt Kordis geen afspraak voor. |
@@ -406,6 +407,8 @@ Stap 1 is een lijst om te lezen, met een knop eronder (DOSSIER 3.4, ARCHITECTUUR
 | `dossier.terms.agreement` | Uit de vaste afspraak {name}, getekend op {date}. |
 | `dossier.terms.job` | Afgesproken bij deze klus. |
 | `dossier.terms.none` | Voor deze klus zijn geen afspraken vastgelegd. |
+| `dossier.aside.title` | Dit dossier |
+| `dossier.aside.state` | Stand |
 | `dossier.decisions.empty` | Er zijn nog geen besluiten. |
 | `dossier.withdraw.reason.error` | Schrijf een reden. Zonder kan het dossier niet worden ingetrokken. |
 | `dossier.question.number` | Vraag {number} |
@@ -419,7 +422,6 @@ Stap 1 is een lijst om te lezen, met een knop eronder (DOSSIER 3.4, ARCHITECTUUR
 | `dossier.lock.error.template` | Vastleggen kan nog niet: de tekst van de opdrachtbevestiging staat nog niet klaar. |
 | `dossier.lock.pending` | Het dossier is vastgelegd. De opdrachtbevestiging is nog niet klaar. |
 | `dossier.lock.retry` | Opnieuw proberen |
-| `dossier.locked.hash` | Kenmerk {hash} |
 | `dossier.documents.empty` | Er zijn nog geen documenten. |
 | `dossier.documents.open` | Openen |
 | `dossier.documents.signed` | {name} tekende op {date} |
@@ -528,6 +530,26 @@ Bij elk antwoord in het dossier, de momentopname en de bundel: hoe het bevestigd
 | `dossier.confirmedHow.all_role` | Bevestigd voor meer mensen van de rol {role} tegelijk, door {name} op {date} |
 | `dossier.factsSeen` | Op het scherm stond de afspraak: {facts} |
 
+### De pagina in kaarten (26-12)
+
+Elk deel van het dossier is een kaart met de titel in de kop, zoals op het Startpunt. De negen gezichtspunten klappen open; alleen wat richting dienstbetrekking wijst staat open. De kop zegt de rollen en de dagen, want de persoon en het project staan in de titel. Dossier intrekken staat in Meer naast de titel.
+
+| Sleutel | Tekst |
+|---|---|
+| `dossier.outcome.title` | De uitkomst |
+| `dossier.viewpoint.questions_one` | Een vraag |
+| `dossier.viewpoint.questions_other` | {count} vragen |
+| `dossier.snapshot.passport` | In het paspoort |
+| `dossier.aside.hash` | Kenmerk |
+
+De terug-link noemt het project, want Dossiers bovenaan gaat naar het overzicht van alle dossiers. Elk deel van Certificaten en intake begint met een label, als er iets staat; staat er niets, dan zegt de zin zelf waarover hij gaat. De kop zegt de dagen als `common.period`, kort.
+
+| Sleutel | Tekst |
+|---|---|
+| `dossier.back.project` | Naar {project} |
+| `dossier.snapshot.roles` | Rollen |
+| `dossier.snapshot.intakeLabel` | Ondernemers-intake |
+
 ---
 
 ## 5. Tekenen (D3 en G2)
@@ -542,8 +564,6 @@ Bij elk antwoord in het dossier, de momentopname en de bundel: hoe het bevestigd
 | `sign.belongs.standing` | Hoort bij jullie vaste afspraak {name} |
 | `sign.summary.title` | In het kort |
 | `sign.others.title` | Wie er tekent |
-| `sign.others.signed` | {name}, getekend op {date} |
-| `sign.others.waiting` | {name}, nog niet getekend |
 | `sign.name` | Je naam |
 | `sign.name.hint` | Verbeter hem als hij verkeerd is gespeld. |
 | `sign.agree` | Ik heb het document gelezen en ga ermee akkoord. |
@@ -592,7 +612,6 @@ Bij elk antwoord in het dossier, de momentopname en de bundel: hoe het bevestigd
 | `sign.done.complete` | Iedereen heeft getekend. |
 | `sign.error.changed` | Het document is veranderd sinds je het opende. Laad de pagina opnieuw. |
 | `sign.error.used` | Dit document heb je al getekend. |
-| `sign.decline.optional` | Mag leeg blijven. |
 | `sign.view.declined` | {name} tekent niet. |
 | `sign.view.reason` | Reden: {reason} |
 | `sign.remind` | Herinner |
@@ -601,6 +620,9 @@ Bij elk antwoord in het dossier, de momentopname en de bundel: hoe het bevestigd
 | `signing.row.declined` | Tekent niet |
 | `signing.row.waitingOn` | Wacht op {name} |
 | `signing.row.signed` | Getekend op {date} |
+| `signing.empty.others` | Er wacht niets op de handtekening van een ander. |
+| `signing.empty.signed` | Je hebt nog niets getekend. |
+| `sign.others.notYet` | Nog niet getekend |
 | `agreement.sign.withdraw` | Intrekken |
 | `agreement.sign.withdraw.body` | Het verzoek om te tekenen vervalt. Daarna kun je de afspraak opnieuw klaarzetten. |
 | `agreement.sign.withdrawn` | Ingetrokken. Je kunt de afspraak opnieuw klaarzetten. |
@@ -750,6 +772,10 @@ Bij elk antwoord in het dossier, de momentopname en de bundel: hoe het bevestigd
 | `inquiries.toNetwork` | Naar je netwerk |
 | `inquiries.toProjects` | Naar je projecten |
 | `inquiries.empty.tab` | In deze tab staat nu niets. |
+| `inquiries.row.lapsed.short` | Termijn voorbij |
+| `inquiries.row.label.answers` | Antwoorden |
+| `inquiries.row.label.places` | Plekken |
+| `inquiries.row.open` | Uitvraag openen |
 | `inquiry.new.edit` | Concept bewerken |
 | `inquiry.new.places` | Plekken |
 | `inquiry.new.from` | Van |

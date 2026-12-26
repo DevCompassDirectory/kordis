@@ -26,7 +26,13 @@ export const uploadMaxBytes = 10 * 1024 * 1024;
  * Asking for a file, always with its reason (COMPONENTS 4.9, ARCHITECTUUR 3.56). The name of the file of
  * the user is shown nowhere. Uploading itself is up to the page.
  */
-export function UploadField({ label, reason, uploading = false, error, onSelect }: UploadFieldProps) {
+export function UploadField({
+  label,
+  reason,
+  uploading = false,
+  error,
+  onSelect,
+}: UploadFieldProps) {
   const text = useText();
   const ids = { reason: useId(), error: useId() };
   const [rejected, setRejected] = useState<"type" | "size" | null>(null);
@@ -35,9 +41,15 @@ export function UploadField({ label, reason, uploading = false, error, onSelect 
     reason.kind === "passport"
       ? text("upload.reason.passport")
       : reason.kind === "role"
-        ? text("upload.reason.role", { orgName: reason.orgName, roles: reason.roleNames.join(", ") })
+        ? text("upload.reason.role", {
+            orgName: reason.orgName,
+            roles: reason.roleNames.join(", "),
+          })
         : reason.daysBefore
-          ? text("upload.reason.countryBefore", { country: reason.countryName, days: reason.daysBefore })
+          ? text("upload.reason.countryBefore", {
+              country: reason.countryName,
+              days: reason.daysBefore,
+            })
           : text("upload.reason.country", { country: reason.countryName });
   return (
     <div className="flex flex-col gap-2" data-upload={reason.kind}>
@@ -61,7 +73,11 @@ export function UploadField({ label, reason, uploading = false, error, onSelect 
         }}
       />
       {problem && (
-        <p id={ids.error} role="alert" className="m-0 text-[12px] leading-4 text-alert-fg">
+        <p
+          id={ids.error}
+          role="alert"
+          className="m-0 text-[12px] leading-4 text-alert-fg"
+        >
           {problem}
         </p>
       )}

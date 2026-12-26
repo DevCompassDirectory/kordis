@@ -11,7 +11,10 @@ export interface DateInputProps {
   max?: string;
 }
 
-/** The date field of the browser: on a phone its own wheel, with the day in the right order (COMPONENTS 2). */
+/**
+ * The date field of the browser: on a phone its own wheel, with the day in the right order (COMPONENTS 2).
+ * It fills its cell; the form chooses the columns, such as `grid gap-4 sm:grid-cols-2` for Van and Tot en met.
+ */
 export function DateInput({ name, value, onChange, min, max }: DateInputProps) {
   const field = useField();
   return (
@@ -22,11 +25,13 @@ export function DateInput({ name, value, onChange, min, max }: DateInputProps) {
       value={value ?? ""}
       min={min}
       max={max}
-      onChange={(event) => onChange(event.target.value === "" ? null : event.target.value)}
+      onChange={(event) =>
+        onChange(event.target.value === "" ? null : event.target.value)
+      }
       readOnly={field?.locked}
       aria-invalid={field?.invalid || undefined}
       aria-describedby={field?.describedBy}
-      className={cx(inputClass, "h-10 max-w-[200px] px-3 tabular-nums")}
+      className={cx(inputClass, "h-10 min-w-0 px-3 tabular-nums")}
     />
   );
 }

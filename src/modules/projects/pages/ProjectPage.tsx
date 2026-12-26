@@ -1,32 +1,68 @@
 // E4 Het project (ARCHITECTUUR 3.101): the head with the facts, then three steps as tiles, 1 Opzet, 2 Inhuur and
 // 3 Dossiers, each with its question, its state in words and what waits on you there. Beside them the quiet tabs:
-// Historie for owner and planner, Chat when it is built (P.14). A project that does not exist, or that you may
+// Chat for whoever opens the project (owner, planner, project lead; P.14), Historie for owner and planner. On a phone
+// they stand under the steps as links (E4 8). A project that does not exist, or that you may
 // not see, is one answer: I1. The primary action belongs to the step you are on (E4 4). The menu has Exporteer
 // alle dossiers for owner and planner (2.16), and Agenda koppelen for whoever manages the jobs of this project.
+// Persoon inhuren gives its buttons to the page on a phone, so they stand in the bar at the bottom (rule 3).
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Outlet, useLocation, useNavigate, useOutletContext, useParams } from "react-router";
+import {
+  Outlet,
+  useLocation,
+  useNavigate,
+  useOutletContext,
+  useParams,
+} from "react-router";
 import { formatMomentDate } from "~/core/i18n/format";
 import "~/core/i18n/projects";
 import { useActiveParty } from "~/core/auth/activeParty";
 import { hasPermission } from "~/core/auth/permissions";
 import { useText } from "~/core/i18n/useText";
-import { PageShell, PageTabs } from "~/core/layout";
+import { type PageAction, PageShell, PageTabs } from "~/core/layout";
 import { notFound } from "~/core/routing/notFound";
 import { href } from "~/core/routing/paths";
 import "~/core/i18n/calendar";
-import { ConfirmDialog, Dropdown, ErrorState, InlineNotice, Modal, Skeleton, StepTabs, useToast } from "~/core/ui";
+import {
+  ConfirmDialog,
+  Dropdown,
+  ErrorState,
+  InlineNotice,
+  Modal,
+  Skeleton,
+  useToast,
+} from "~/core/ui";
+import { initials } from "~/modules/projects/components/ProjectRow";
 import { ProjectHeader } from "~/modules/projects/components/ProjectHeader";
-import { planningTotals, type PlanningTotals } from "~/modules/projects/planning";
-import { filledPlaces, type ProjectStep, type StepFigures, stepFigures } from "~/modules/projects/projectSteps";
+import { planningTotals } from "~/modules/projects/planning";
+import { type ProjectStep, stepFigures } from "~/modules/projects/projectSteps";
 import { usePlanning } from "~/modules/projects/usePlanning";
 import { useProjectRoles } from "~/modules/projects/useRoles";
-import { exportProject, type Project, setArchived } from "~/modules/projects/projects";
+import {
+  exportProject,
+  type Project,
+  setArchived,
+} from "~/modules/projects/projects";
 import { projectKey, useProject } from "~/modules/projects/useProject";
-import { CalendarFeedBlock, HowToAdd, useCalendarFeedStatus } from "~/modules/settings";
+import {
+  CalendarFeedBlock,
+  HowToAdd,
+  useCalendarFeedStatus,
+} from "~/modules/settings";
+import { useProjectChatUnread } from "~/modules/messages";
+
+/** The handlings a tab hands to the bar at the bottom on a phone, and only there: Persoon inhuren (rule 3, E6 3). */
+export interface PhoneActions {
+  primary: PageAction;
+  secondary?: PageAction;
+}
 
 export function useProjectOutlet() {
-  return useOutletContext<{ project: Project }>();
+  return useOutletContext<{
+    project: Project;
+    /** Puts the handlings of the tab in the bar at the bottom, or takes them away with null. */
+    setPhoneActions?: (actions: PhoneActions | null) => void;
+  }>();
 }
 
 export default function ProjectPage() {
@@ -39,39 +75,123 @@ export default function ProjectPage() {
   const [archiving, setArchiving] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [calendar, setCalendar] = useState(false);
+  const [phoneActions, setPhoneActions] = useState<PhoneActions | null>(null);
   const party = useActiveParty();
-  const canExport = party.status === "ready" && hasPermission(party.party.role, "dossier.export");
+  const canExport =
+    party.status === "ready" &&
+    hasPermission(party.party.role, "dossier.export");
   // Historie only for owner and planner (E4.4); a project lead has no tab.
-  const canHistory = party.status === "ready" && hasPermission(party.party.role, "project.history");
+  const canHistory =
+    party.status === "ready" &&
+    hasPermission(party.party.role, "project.history");
   // Agenda koppelen only when the database says the address is his to make: a lead only on his own project.
-  const mayLink = party.status === "ready" && hasPermission(party.party.role, "project.create");
-  const calendarStatus = useCalendarFeedStatus(id ?? null, mayLink && Boolean(id));
+  const mayLink =
+    party.status === "ready" &&
+    hasPermission(party.party.role, "project.create");
+  const chatUnread = useProjectChatUnread(
+    party.status === "ready" ? party.party.orgId : null,
+    id ?? null,
+  );
+  const calendarStatus = useCalendarFeedStatus(
+    id ?? null,
+    mayLink && Boolean(id),
+  );
   const canCalendar = mayLink && Boolean(calendarStatus.data);
   // The tiles and the primary action: the same queries as Opzet and Inhuur.
   const location = useLocation();
   const planning = usePlanning(id);
-  const roles = useProjectRoles(id ?? "", party.status === "ready" ? party.party.orgId : null);
+  const roles = useProjectRoles(
+    id ?? "",
+    party.status === "ready" ? party.party.orgId : null,
+  );
 
   if (project.isSuccess && project.data === null) notFound();
   const p = project.data ?? null;
   const totals = planning.data ? planningTotals(planning.data) : null;
   const roleCount = roles.data?.length ?? null;
   const tab = location.pathname.split("/")[3] ?? null;
-  const current: ProjectStep | null = tab === "rollen" ? "setup" : tab === "team" ? "team" : tab === "dossiers" ? "dossiers" : null;
   const figures = p ? stepFigures(p.people) : null;
-  const mayHire = party.status === "ready" && hasPermission(party.party.role, "booking.create", { isProjectLead: p?.viewer === "project_lead" });
+  const waiting = (count: number) =>
+    count > 0
+      ? { count, label: text("project.steps.waiting", { count }) }
+      : undefined;
+  // The three steps are the first tabs, Chat and Historie after a thin line (D.7, E4 2 and 3).
+  const stepTabs = p
+    ? [
+        {
+          key: "setup",
+          label: text("project.steps.setup"),
+          href: href("projectRoles", { id: p.id }),
+        },
+        {
+          key: "team",
+          label: text("project.steps.team"),
+          href: href("projectTeam", { id: p.id }),
+          waiting: figures ? waiting(figures.teamWaiting) : undefined,
+        },
+        {
+          key: "dossiers",
+          label: text("project.steps.dossiers"),
+          href: href("projectDossiers", { id: p.id }),
+          waiting: figures ? waiting(figures.dossiersWaiting) : undefined,
+        },
+      ]
+    : [];
+  const quietTabs = p
+    ? [
+        {
+          key: "chat",
+          separated: true,
+          label: text("project.tab.chat"),
+          href: href("projectChat", { id: p.id }),
+          ...(chatUnread > 0 ? { count: chatUnread } : {}),
+        },
+        ...(canHistory
+          ? [
+              {
+                key: "history",
+                label: text("project.tab.history"),
+                href: href("projectHistory", { id: p.id }),
+              },
+            ]
+          : []),
+      ]
+    : [];
+  // Persoon inhuren is part of Inhuur: that step stays marked, so you see where you are and how to get back.
+  const current: ProjectStep | null =
+    tab === "rollen"
+      ? "setup"
+      : tab === "team" || tab === "inhuren"
+        ? "team"
+        : tab === "dossiers"
+          ? "dossiers"
+          : null;
+  const mayHire =
+    party.status === "ready" &&
+    hasPermission(party.party.role, "booking.create", {
+      isProjectLead: p?.viewer === "project_lead",
+    });
   // The primary action of the step you are on (E4 4). Iemand inplannen and Planning bevestigen act on what you
   // chose in Inhuur, so they stay on the page itself: the selection bar and the overview (ARCHITECTUUR 3.101).
   const primaryAction =
     p && !p.archivedAt && planning.data?.open && roleCount !== null && totals
       ? current === "setup"
         ? roleCount === 0
-          ? { label: text("project.action.addRole"), href: href("projectRoleNew", { id: p.id }) }
+          ? {
+              label: text("project.action.addRole"),
+              href: href("projectRoleNew", { id: p.id }),
+            }
           : totals.shifts > 0
-            ? { label: text("project.steps.next.team"), href: href("projectTeam", { id: p.id }) }
+            ? {
+                label: text("project.steps.next.team"),
+                href: href("projectTeam", { id: p.id }),
+              }
             : null
-        : current === "team" && totals.shifts === 0 && roleCount > 0 && mayHire
-          ? { label: text("team.hireWithoutShifts"), href: href("projectHire", { id: p.id }) }
+        : tab === "team" && totals.shifts === 0 && roleCount > 0 && mayHire
+          ? {
+              label: text("team.hireWithoutShifts"),
+              href: href("projectHire", { id: p.id }),
+            }
           : null
       : null;
 
@@ -96,16 +216,45 @@ export default function ProjectPage() {
       items={
         p.archivedAt
           ? [
-              { label: text("project.menu.unarchive"), onSelect: () => void unarchive() },
-              ...(canExport ? [{ label: text("project.menu.export"), onSelect: () => setExporting(true) }] : []),
+              {
+                label: text("project.menu.unarchive"),
+                onSelect: () => void unarchive(),
+              },
+              ...(canExport
+                ? [
+                    {
+                      label: text("project.menu.export"),
+                      onSelect: () => setExporting(true),
+                    },
+                  ]
+                : []),
             ]
           : [
-              { label: text("project.menu.edit"), onSelect: () => void navigate(href("projectEdit", { id: p.id })) },
-              ...(canExport ? [{ label: text("project.menu.export"), onSelect: () => setExporting(true) }] : []),
-              ...(canCalendar ? [{ label: text("calendar.title"), onSelect: () => setCalendar(true) }] : []),
+              {
+                label: text("project.menu.edit"),
+                onSelect: () =>
+                  void navigate(href("projectEdit", { id: p.id })),
+              },
+              ...(canExport
+                ? [
+                    {
+                      label: text("project.menu.export"),
+                      onSelect: () => setExporting(true),
+                    },
+                  ]
+                : []),
+              ...(canCalendar
+                ? [
+                    {
+                      label: text("calendar.title"),
+                      onSelect: () => setCalendar(true),
+                    },
+                  ]
+                : []),
               {
                 label: text("project.menu.archive"),
                 onSelect: () => setArchiving(true),
+                divider: true,
               },
             ]
       }
@@ -116,17 +265,62 @@ export default function ProjectPage() {
     <div data-page="project">
       <PageShell
         title={p?.name ?? null}
-        primaryAction={primaryAction}
+        mark={
+          p ? (
+            <span
+              aria-hidden="true"
+              className="grid size-8 place-items-center rounded-lg bg-[image:var(--gradient-brand)] text-[12px] font-bold text-on-gradient"
+            >
+              {initials(p.name)}
+            </span>
+          ) : undefined
+        }
+        titleAside={menu ?? undefined}
+        // Persoon inhuren shows its buttons in its summary from 640 pixels, so the page puts them only in the bar
+        // at the bottom of a phone (rule 3), never a second time in the head.
+        actionPlacement={tab === "inhuren" && phoneActions ? "bar" : "header"}
+        primaryAction={
+          tab === "inhuren" && phoneActions
+            ? phoneActions.primary
+            : primaryAction
+        }
+        secondaryAction={
+          tab === "inhuren" ? phoneActions?.secondary : undefined
+        }
         width="wide"
-        notice={p?.archivedAt ? <InlineNotice variant="neutral" title={text("project.archived.notice", { date: formatMomentDate(p.archivedAt) })} /> : undefined}
+        notice={
+          p?.archivedAt ? (
+            <InlineNotice
+              variant="neutral"
+              title={text("project.archived.notice", {
+                date: formatMomentDate(p.archivedAt),
+              })}
+            />
+          ) : undefined
+        }
         tabs={
-          p && canHistory ? (
-            <PageTabs label={p.name} tabs={[{ key: "history", label: text("project.tab.history"), href: href("projectHistory", { id: p.id }) }]} />
+          p ? (
+            <PageTabs
+              label={text("project.steps.label")}
+              tabs={[...stepTabs, ...quietTabs]}
+              current={
+                current ??
+                (tab === "chat" || tab === "historie"
+                  ? tab === "chat"
+                    ? "chat"
+                    : "history"
+                  : undefined)
+              }
+            />
           ) : undefined
         }
       >
         {project.isError ? (
-          <ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={() => void project.refetch()} />
+          <ErrorState
+            title={text("common.state.failed.title")}
+            body={text("common.state.failed.body")}
+            onRetry={() => void project.refetch()}
+          />
         ) : !p ? (
           <div aria-hidden="true" className="flex flex-col gap-3">
             <Skeleton shape="text" />
@@ -134,22 +328,31 @@ export default function ProjectPage() {
           </div>
         ) : (
           <div className="flex flex-col gap-6">
-            <div className="flex flex-wrap items-start justify-between gap-4">
+            {/* Next to Opzet the properties show these facts from 1024 pixels, so the line goes there (D.7). */}
+            <div
+              className={current === "setup" ? "min-w-0 lg:hidden" : "min-w-0"}
+            >
               <ProjectHeader project={p} />
-              {menu}
             </div>
-            {figures && <ProjectTiles projectId={p.id} roles={roleCount} totals={totals} confirmedAt={planning.data?.confirmedAt ?? null} figures={figures} current={current} />}
-            <Outlet context={{ project: p }} />
+            <Outlet context={{ project: p, setPhoneActions }} />
           </div>
         )}
       </PageShell>
       {p && canCalendar && (
-        <Modal open={calendar} onClose={() => setCalendar(false)} title={text("calendar.project.title")}>
+        <Modal
+          open={calendar}
+          onClose={() => setCalendar(false)}
+          title={text("calendar.project.title")}
+        >
           <div className="flex flex-col gap-5">
-            <p className="m-0 text-[14px] leading-[22px] text-text-secondary">{text("calendar.project.lead")}</p>
+            <p className="m-0 text-[14px] leading-[22px] text-text-secondary">
+              {text("calendar.project.lead")}
+            </p>
             <CalendarFeedBlock projectId={p.id} />
             <HowToAdd />
-            <p className="m-0 text-[13px] leading-5 text-text-muted">{text("calendar.delay")}</p>
+            <p className="m-0 text-[13px] leading-5 text-text-muted">
+              {text("calendar.delay")}
+            </p>
           </div>
         </Modal>
       )}
@@ -162,9 +365,16 @@ export default function ProjectPage() {
           confirmVerb={text("project.menu.export")}
           onConfirm={async () => {
             const result = await exportProject(p.id);
-            if (!result.ok && result.error.reason === "empty") return toast.problem(text("project.export.empty"));
-            if (!result.ok && result.error.reason === "too_large") return toast.problem(text("project.export.error.tooLarge"));
-            if (!result.ok && result.error.code === "rate_limited") return toast.problem(text("common.error.tooMany", { minutes: result.error.minutes ?? 60 }));
+            if (!result.ok && result.error.reason === "empty")
+              return toast.problem(text("project.export.empty"));
+            if (!result.ok && result.error.reason === "too_large")
+              return toast.problem(text("project.export.error.tooLarge"));
+            if (!result.ok && result.error.code === "rate_limited")
+              return toast.problem(
+                text("common.error.tooMany", {
+                  minutes: result.error.minutes ?? 60,
+                }),
+              );
             if (!result.ok) throw new Error(result.error.code);
             window.location.assign(result.data.url);
             toast.confirm(text("project.export.done"));
@@ -181,7 +391,8 @@ export default function ProjectPage() {
           onConfirm={async () => {
             const outcome = await setArchived(p.id, true);
             // A job runs or waits for an answer: the dialog closes and says why (E4 4).
-            if (outcome === "busy") return toast.problem(text("project.archive.blocked"));
+            if (outcome === "busy")
+              return toast.problem(text("project.archive.blocked"));
             if (outcome !== "ok") throw new Error(outcome);
             toast.confirm(text("project.archive.done"));
             await refresh();
@@ -189,58 +400,5 @@ export default function ProjectPage() {
         />
       )}
     </div>
-  );
-}
-
-/** The three tiles (E4 3, 7). Each count stands here and only here. */
-function ProjectTiles({ projectId, roles, totals, confirmedAt, figures, current }: {
-  projectId: string;
-  roles: number | null;
-  totals: PlanningTotals | null;
-  confirmedAt: string | null;
-  figures: StepFigures;
-  current: ProjectStep | null;
-}) {
-  const text = useText();
-  const waiting = (count: number) => (count > 0 ? { count, label: text("project.steps.waiting", { count }) } : undefined);
-  const roleWords = text("project.steps.roles.done", { count: roles ?? 0 });
-  const setupState =
-    roles === null || !totals
-      ? ""
-      : roles === 0
-        ? text("project.steps.roles.empty")
-        : totals.shifts === 0
-          ? text("project.steps.project.noShifts", { roles: roleWords })
-          : text("project.steps.project.done", {
-              roles: roleWords,
-              days: text("days.count.days", { count: totals.days }),
-              shifts: text("shift.count", { count: totals.shifts }),
-            });
-  const teamState = !totals
-    ? ""
-    : totals.shifts > 0
-      ? [
-          text("project.steps.team.done", { filled: filledPlaces(totals.count), total: totals.slots }),
-          confirmedAt ? text("project.steps.confirmed", { date: formatMomentDate(confirmedAt) }) : null,
-        ]
-          .filter(Boolean)
-          .join(". ")
-      : figures.hired > 0
-        ? text("project.steps.team.hired", { count: figures.hired })
-        : text("project.steps.team.nobody");
-  const dossierState =
-    figures.dossiers.total > 0
-      ? text("project.steps.dossiers.done", { complete: figures.dossiers.complete, total: figures.dossiers.total })
-      : text("project.steps.dossiers.none");
-  return (
-    <StepTabs
-      label={text("project.steps.label")}
-      current={current}
-      steps={[
-        { key: "setup", number: 1, label: text("project.steps.setup"), question: text("project.steps.setup.question"), state: setupState, href: href("projectRoles", { id: projectId }) },
-        { key: "team", number: 2, label: text("project.steps.team"), question: text("project.steps.team.question"), state: teamState, waiting: waiting(figures.teamWaiting), href: href("projectTeam", { id: projectId }) },
-        { key: "dossiers", number: 3, label: text("project.steps.dossiers"), question: text("project.steps.dossiers.question"), state: dossierState, waiting: waiting(figures.dossiersWaiting), href: href("projectDossiers", { id: projectId }) },
-      ]}
-    />
   );
 }

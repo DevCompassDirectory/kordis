@@ -8,7 +8,7 @@ const devOnly =
   process.env.NODE_ENV === "production" ? [] : [route("_dev/ui", "dev/UiCatalogPage.tsx"), route("_dev/site", "dev/SiteCatalogPage.tsx")];
 
 // A tab of the project is a route under it, so its path is the part after the project (E4 8).
-const tabPath = (key: "projectDossiers" | "projectPeople" | "projectDocuments" | "projectHistory" | "projectAbroad" | "projectChain" | "projectRoles" | "projectDays" | "projectTeam" | "projectRoleNew" | "projectRole" | "projectHire") => routePath(key).slice(routePath("project").length + 1);
+const tabPath = (key: "projectDossiers" | "projectPeople" | "projectDocuments" | "projectHistory" | "projectAbroad" | "projectChain" | "projectRoles" | "projectDays" | "projectTeam" | "projectRoleNew" | "projectRole" | "projectHire" | "projectChat") => routePath(key).slice(routePath("project").length + 1);
 
 export default [
   index("site/pages/HomePage.tsx"),
@@ -49,6 +49,11 @@ export default [
     route(routePath("passport"), "modules/passport/pages/PassportPage.tsx"),
     route(routePath("agenda"), "modules/agenda/pages/AgendaPage.tsx"),
     route(routePath("notifications"), "modules/notifications/pages/NotificationsPage.tsx"),
+    // Berichten (J8): the list stays while a conversation opens beside it, so the conversation is a route under it.
+    route(routePath("messages"), "modules/messages/pages/MessagesPage.tsx", [
+      index("modules/messages/pages/MessagesIndex.tsx"),
+      route(routePath("conversation").slice(routePath("messages").length + 1), "modules/messages/pages/ConversationPage.tsx"),
+    ]),
     layout("app/guards/SoleTraderLayout.tsx", [
       route(routePath("intake"), "modules/passport/pages/IntakePage.tsx"),
       route(routePath("ownTerms"), "modules/passport/pages/OwnTermsPage.tsx"),
@@ -72,6 +77,7 @@ export default [
         route(tabPath(key), "modules/projects/pages/ProjectRedirect.tsx", { id: `redirect-${key}` }),
       ),
       route(tabPath("projectHistory"), "modules/projects/pages/ProjectHistoryTab.tsx"),
+      route(tabPath("projectChat"), "modules/projects/pages/ProjectChatTab.tsx"),
       route(tabPath("projectRoleNew"), "modules/projects/pages/ProjectRoleNewPage.tsx"),
       route(tabPath("projectRole"), "modules/projects/pages/ProjectRolePage.tsx"),
       route(tabPath("projectHire"), "modules/projects/pages/HirePage.tsx"),

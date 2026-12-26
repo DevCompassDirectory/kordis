@@ -89,10 +89,17 @@ describe("the fields", () => {
   it("NumberInput shows its suffix and reads its error from the Field", () => {
     renderUi(
       <Field label="Uren" error="Vul een heel getal in.">
-        <NumberInput name="h" value={8} onChange={() => undefined} suffix="uur" />
+        <NumberInput
+          name="h"
+          value={8}
+          onChange={() => undefined}
+          suffix="uur"
+        />
       </Field>,
     );
-    expect(screen.getByLabelText("Uren").getAttribute("aria-invalid")).toBe("true");
+    expect(screen.getByLabelText("Uren").getAttribute("aria-invalid")).toBe(
+      "true",
+    );
     expect(screen.getByText("uur")).toBeTruthy();
   });
 
@@ -139,10 +146,15 @@ describe("the fields", () => {
       />,
     );
     const input = screen.getByLabelText("Kies");
-    const file = (type: string, size: number) => new File(["x".repeat(size)], "eigen-naam.pdf", { type });
+    const file = (type: string, size: number) =>
+      new File(["x".repeat(size)], "eigen-naam.pdf", { type });
     fireEvent.change(input, { target: { files: [file("image/gif", 3)] } });
-    fireEvent.change(input, { target: { files: [file("application/pdf", 11)] } });
-    fireEvent.change(input, { target: { files: [file("application/pdf", 5)] } });
+    fireEvent.change(input, {
+      target: { files: [file("application/pdf", 11)] },
+    });
+    fireEvent.change(input, {
+      target: { files: [file("application/pdf", 5)] },
+    });
     expect(seen).toEqual(["type", "size", "ok 5"]);
   });
 });

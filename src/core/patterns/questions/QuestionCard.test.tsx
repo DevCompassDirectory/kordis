@@ -49,18 +49,24 @@ describe("QuestionCard", () => {
 
   it("names the group with the question, and the arrow keys move between the options", async () => {
     const { user } = renderUi(<Question />);
-    const group = screen.getByRole("radiogroup", { name: /hetzelfde werk als mensen in loondienst/ });
+    const group = screen.getByRole("radiogroup", {
+      name: /hetzelfde werk als mensen in loondienst/,
+    });
     expect(group).toBeInTheDocument();
     await user.click(screen.getByRole("radio", { name: options[0]!.label }));
     await user.keyboard("{ArrowDown}");
-    expect(screen.getByRole("radio", { name: options[1]!.label })).toBeChecked();
+    expect(
+      screen.getByRole("radio", { name: options[1]!.label }),
+    ).toBeChecked();
   });
 
   it("has the progress, the viewpoint, the help about practice and the source", () => {
     renderUi(<Question />);
     expect(screen.getByText("Vraag 4 van 13")).toBeInTheDocument();
     expect(screen.getByText("Gezichtspunt: Inbedding")).toBeInTheDocument();
-    expect(screen.getByText(/Niet hoe het op papier staat/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Niet hoe het op papier staat/),
+    ).toBeInTheDocument();
     expect(screen.getByText(/versie 2026.1/)).toBeInTheDocument();
   });
 
@@ -70,6 +76,8 @@ describe("QuestionCard", () => {
     unmount();
     renderUi(<Question noteRequired />);
     expect(screen.getByText("Toelichting")).not.toHaveTextContent("optioneel");
-    expect(screen.getByText(/Leg uit waarom het voor deze persoon anders is/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Leg uit waarom het voor deze persoon anders is/),
+    ).toBeInTheDocument();
   });
 });

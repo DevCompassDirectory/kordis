@@ -12,7 +12,17 @@ export default function ProjectRedirect() {
   const { pathname, search } = useLocation();
   const segment = pathname.split("/")[3] ?? "";
   const id = project.id;
-  if (segment === "dagen") return <Navigate replace to={`${href("projectRoles", { id })}#${daysAnchor}`} />;
-  const section = (dossierSections as readonly string[]).includes(segment) ? `#${segment}` : "";
-  return <Navigate replace to={`${href("projectDossiers", { id })}${search}${section}`} />;
+  if (segment === "dagen")
+    return (
+      <Navigate replace to={`${href("projectRoles", { id })}#${daysAnchor}`} />
+    );
+  const section = (dossierSections as readonly string[]).includes(segment)
+    ? `#${segment}`
+    : "";
+  return (
+    <Navigate
+      replace
+      to={`${href("projectDossiers", { id })}${search}${section}`}
+    />
+  );
 }

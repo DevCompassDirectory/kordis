@@ -382,8 +382,45 @@ describe("F4 de shifts van de klus (P.10)", () => {
     open("/klussen/b1", { rpc: { job_detail: job({ intakeValid: true, step: sent, messages: [], shifts: [shift(1), shift(2)], shiftProposals: [], crewRequestId: "q1" }) } });
     await waitFor(() => expect(document.querySelectorAll("[data-shift]").length).toBeGreaterThan(0));
     expect(screen.queryByRole("button", { name: "Andere dagen of tijden voorstellen" })).toBeNull();
-    // The chat of the project (J4) is not built yet (P.14); the messages with his opdrachtgever stay.
     expect(document.querySelector('[data-job-block="times"]')).toBeNull();
+    // No chat of the project on a crew job: crewleden do not read along (J4 7). The messages with his opdrachtgever stay.
+    expect(document.querySelector('[data-job-block="chat"]')).toBeNull();
+    expect(document.querySelector('[data-job-block="messages"]')).not.toBeNull();
+  });
+
+  it("de chat van het project (P.14): eerst chat.notYet, na zijn eerste geaccepteerde shift de chat, met Alle berichten", async () => {
+    functions(() => ({ ok: true, data: {} }));
+    open("/klussen/b1", { rpc: { job_detail: job({ intakeValid: true, step: sent, messages: [], shifts: [shift(1)], shiftProposals: [] }) } });
+    const block = await waitFor(() => {
+      const el = document.querySelector('[data-job-block="chat"]');
+      if (!el) throw new Error("no chat block");
+      return el as HTMLElement;
+    });
+    expect(within(block).getByText("De chat van het project lees je zodra je een shift hebt geaccepteerd.")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Alle berichten" }).getAttribute("href")).toBe("/berichten");
+    expect(screen.getByText(/Werkinstructies horen in de opdracht, niet in een bericht/)).toBeTruthy();
+  });
+
+  it("de chat van het project op een geaccepteerde klus: de namen zonder rollen en zonder lijst van wie meeleest", async () => {
+    functions(() => ({ ok: true, data: {} }));
+    const accepted = job({ state: "accepted", termsConfirmedAt: "2099-06-01T10:00:00Z", intakeValid: true, step: facts(), messages: [], shifts: [shift(1, { state: "accepted" })], shiftProposals: [] });
+    open("/klussen/b1", {
+      rpc: {
+        job_detail: accepted,
+        conversation_messages_for: {
+          id: "c1", kind: "project", projectId: "p1", projectName: "Festival Noord", name: "Festival Noord", side: null, orgName: "Podium Noord",
+          closed: null, canWrite: true, muted: false, readUntil: null, readerCount: 12, readers: null,
+          messages: [{ id: "m1", body: "Parkeren bij poort 3", createdAt: "2099-06-01T08:00:00Z", mine: false, senderName: "Petra Jansen", senderRole: null, senderOrgName: null }],
+        },
+      },
+      tables: { conversations: [{ id: "c1", kind: "project", project_id: "p1" }] },
+    });
+    expect(await screen.findByText("Parkeren bij poort 3")).toBeTruthy();
+    const block = document.querySelector('[data-job-block="chat"]') as HTMLElement;
+    expect(within(block).getByText("12 mensen lezen mee")).toBeTruthy();
+    expect(within(block).queryByRole("button", { name: "Wie leest mee" })).toBeNull();
+    expect(within(block).queryByText(/Zzp'ers lezen mee/)).toBeNull();
+    expect(within(block).getByLabelText("Bericht aan iedereen in de chat")).toBeTruthy();
   });
 });
 

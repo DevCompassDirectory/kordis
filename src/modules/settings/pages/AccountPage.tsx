@@ -1,5 +1,6 @@
 // H1 Instellingen, Account (ARCHITECTUUR 3.42). Naam, e-mailadres, wachtwoord, telefoonnummer, taal,
-// weergave, ondernemingen en uitloggen. Also the entry of Instellingen, with its menu.
+// weergave, ondernemingen en uitloggen. Also the entry of Instellingen, with its menu. Four cards: the fields
+// of the person, signing in (with Uitloggen), the preferences, and the companies he works for.
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router";
@@ -13,16 +14,21 @@ import { forgetParty, useActiveParty } from "~/core/auth/activeParty";
 import { useSession } from "~/core/auth/session";
 import "~/core/i18n/settings";
 import { useText } from "~/core/i18n/useText";
+import { SettingsBlock } from "~/core/patterns";
 import { href } from "~/core/routing/paths";
-import { Button, ErrorState, InlineNotice, Skeleton } from "~/core/ui";
+import {
+  Button,
+  Card,
+  ErrorState,
+  Field,
+  InlineNotice,
+  Skeleton,
+} from "~/core/ui";
 import { EmailChange } from "~/modules/settings/components/EmailChange";
 import { MyParties } from "~/modules/settings/components/MyParties";
 import { NameFields } from "~/modules/settings/components/NameFields";
 import { PasswordChange } from "~/modules/settings/components/PasswordChange";
-import {
-  SettingsSection,
-  SettingsShell,
-} from "~/modules/settings/components/SettingsShell";
+import { SettingsShell } from "~/modules/settings/components/SettingsShell";
 import { ThemeChoice } from "~/modules/settings/components/ThemeChoice";
 
 export default function AccountPage() {
@@ -64,9 +70,7 @@ export default function AccountPage() {
     <div data-page="settings-account">
       <SettingsShell title={text("settings.account.title")}>
         {changed && (
-          <div className="mb-6">
-            <InlineNotice title={text("settings.account.email.done")} />
-          </div>
+          <InlineNotice title={text("settings.account.email.done")} />
         )}
         {profile.isError ? (
           <ErrorState
@@ -81,56 +85,72 @@ export default function AccountPage() {
           </div>
         ) : (
           <>
-            <SettingsSection title={text("settings.account.name")}>
+            <Card title={text("settings.account.details")} as="h2">
               <NameFields
                 userId={userId!}
                 profile={profile.data}
                 soleTrader={party.party.kind === "sole_trader"}
                 onSaved={setProfile}
               />
-            </SettingsSection>
-            <SettingsSection title={text("settings.account.email")}>
+            </Card>
+            <Card title={text("settings.account.signIn")} as="h2">
               <EmailChange
                 email={profile.data.email}
                 pending={pending.data ?? null}
                 onPending={setPending}
               />
-            </SettingsSection>
-            <SettingsSection title={text("settings.account.password")}>
               <PasswordChange email={profile.data.email} />
-            </SettingsSection>
-            <SettingsSection title={text("settings.account.language")}>
-              <p className="m-0 text-[15px] leading-6">
-                {text("settings.account.language.nl")}
-              </p>
-            </SettingsSection>
-            <SettingsSection
-              title={text("settings.account.theme")}
-              headingId="theme-heading"
+              <SettingsBlock
+                title={text("settings.account.logout")}
+                control={
+                  // Both framed, so their edges line up with the other buttons of the card, also on a phone. The
+                  // title says Uitloggen; the buttons only say where, and the group carries the title along.
+                  <div
+                    role="group"
+                    aria-label={text("settings.account.logout")}
+                    className="flex flex-wrap gap-2"
+                  >
+                    <Button
+                      variant="secondary"
+                      loading={busy === "local"}
+                      onClick={() => void leave("local")}
+                    >
+                      {text("settings.account.logout.here")}
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      loading={busy === "global"}
+                      onClick={() => void leave("global")}
+                    >
+                      {text("settings.account.logout.everywhere")}
+                    </Button>
+                  </div>
+                }
+              />
+            </Card>
+            <Card title={text("settings.account.preferences")} as="h2">
+              <SettingsBlock
+                title={text("settings.account.language")}
+                description={text("settings.account.language.nl")}
+              />
+              <SettingsBlock
+                title={text("settings.account.theme")}
+                control={
+                  // The title of the block names the choice; the Field gives it that name for a screen reader.
+                  <Field label={text("settings.account.theme")} hideLabel>
+                    <ThemeChoice />
+                  </Field>
+                }
+              />
+            </Card>
+            <Card
+              title={text("settings.account.orgs")}
+              count={party.parties.length}
+              as="h2"
+              flush
             >
-              <ThemeChoice labelledBy="theme-heading" />
-            </SettingsSection>
-            <SettingsSection title={text("settings.account.orgs")}>
               <MyParties party={party.party} parties={party.parties} />
-            </SettingsSection>
-            <SettingsSection title={text("settings.account.logout")}>
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  variant="secondary"
-                  loading={busy === "local"}
-                  onClick={() => void leave("local")}
-                >
-                  {text("settings.account.logout")}
-                </Button>
-                <Button
-                  variant="ghost"
-                  loading={busy === "global"}
-                  onClick={() => void leave("global")}
-                >
-                  {text("settings.account.logoutAll")}
-                </Button>
-              </div>
-            </SettingsSection>
+            </Card>
           </>
         )}
       </SettingsShell>

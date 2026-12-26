@@ -2,12 +2,12 @@ import { useQuery } from "@tanstack/react-query";
 import { ShieldCheck } from "lucide-react";
 import { useLocation } from "react-router";
 import { fetchAdminStep } from "~/core/auth/admin";
+import "~/core/i18n/messages";
 import type { ActiveParty } from "~/core/auth/activeParty";
 import { useText } from "~/core/i18n/useText";
 import { PartySwitcher, Rail, type RailItemProps, type SwitcherParty } from "~/core/layout";
 import { href, paths } from "~/core/routing/paths";
 import { type NavItem, startOf, visibleNavigation } from "~/app/navigation";
-import { NotificationBell } from "~/modules/notifications";
 import { navIcons } from "~/app/navIcons";
 
 const roleKeys = {
@@ -30,6 +30,11 @@ export interface AppRailProps {
   items?: NavItem[];
 }
 
+/** Whether a page belongs to this part of the menu: the part itself, or a page below it. */
+export function isActive(path: string, pathname: string): boolean {
+  return pathname === path || pathname.startsWith(`${path}/`);
+}
+
 /** The rail with the data of the company you work for (COMPONENTS 5.1: the version that reads data). */
 export function AppRail({ party, parties, onSwitch, collapsed, onToggle, counts = {}, items }: AppRailProps) {
   const text = useText();
@@ -47,8 +52,10 @@ export function AppRail({ party, parties, onSwitch, collapsed, onToggle, counts 
       label: text(nav.labelKey),
       icon: navIcons[nav.icon],
       href: path,
-      active: pathname === path || pathname.startsWith(`${path}/`),
+      active: isActive(path, pathname),
       count: nav.counter ? counts[nav.counter] : undefined,
+      // Berichten counts conversations, not messages: the screen reader hears it (messages.count_*).
+      countLabel: nav.counter === "messages" && counts.messages ? text("messages.count", { count: counts.messages }) : undefined,
     };
   };
   // The way into our own admin, only for the admin of Kordis (ARCHITECTUUR 3.49). For anyone else the
@@ -67,17 +74,13 @@ export function AppRail({ party, parties, onSwitch, collapsed, onToggle, counts 
       collapsed={collapsed}
       onToggle={onToggle}
       switcher={
-        <div className={collapsed ? "flex flex-col items-center gap-1" : "flex flex-col gap-1 max-sm:items-center sm:flex-row sm:items-center"}>
-          <div className="min-w-0 sm:flex-1">
-            <PartySwitcher
-              parties={parties.map(toSwitcher)}
-              active={toSwitcher(party)}
-              onSwitch={(p) => onSwitch(p.orgId)}
-              collapsed={collapsed}
-            />
-          </div>
-          {!items && <NotificationBell orgId={party.orgId} collapsed={collapsed} />}
-        </div>
+        // The bell stands in the top bar since D.5 (DESIGN 5.4).
+        <PartySwitcher
+          parties={parties.map(toSwitcher)}
+          active={toSwitcher(party)}
+          onSwitch={(p) => onSwitch(p.orgId)}
+          collapsed={collapsed}
+        />
       }
       groups={[
         ...(work.length ? [{ key: "work", label: text("app.nav.group.work"), items: work }] : []),

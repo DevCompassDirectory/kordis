@@ -7,9 +7,14 @@ import { Card } from "~/core/ui";
 export function AgreedBlock() {
   const text = useText();
   return (
-    <Card title={text("ownTerms.agreed.title")}>
-      <div className="flex flex-col gap-2 text-[14px]" data-block="agreed">
-        <p className="m-0 text-text-secondary">{text("ownTerms.agreed.lead")}</p>
+    <Card title={text("ownTerms.agreed.title")} as="h2">
+      <div
+        className="flex flex-col gap-2 text-[14px] leading-[22px]"
+        data-block="agreed"
+      >
+        <p className="m-0 text-text-secondary">
+          {text("ownTerms.agreed.lead")}
+        </p>
         <p className="m-0">{text("ownTerms.agreed.empty")}</p>
       </div>
     </Card>

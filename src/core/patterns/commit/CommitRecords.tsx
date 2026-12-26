@@ -1,6 +1,10 @@
 import "~/core/i18n/signing";
 import { useText } from "~/core/i18n/useText";
-import { type CommitAction, commitActions, type CommitRecord } from "./commitActions";
+import {
+  type CommitAction,
+  commitActions,
+  type CommitRecord,
+} from "./commitActions";
 
 export interface CommitRecordsProps {
   action: CommitAction;
@@ -24,12 +28,16 @@ export function CommitRecords({ action, values = {} }: CommitRecordsProps) {
   if (records.length === 0) return null;
   return (
     <div data-commit-records={action} className="flex flex-col gap-2">
-      <p className="m-0 text-[13px] leading-5 font-semibold text-text-primary">{text("sign.record.title")}</p>
+      <p className="m-0 text-[13px] leading-5 font-semibold text-text-primary">
+        {text("sign.record.title")}
+      </p>
       <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[14px] leading-[22px] text-text-secondary">
         {records.map((record) => (
           <li key={record} data-record={record}>
             {text(label[record])}
-            {values[record] && <span className="text-text-primary">: {values[record]}</span>}
+            {values[record] && (
+              <span className="text-text-primary">: {values[record]}</span>
+            )}
           </li>
         ))}
       </ul>

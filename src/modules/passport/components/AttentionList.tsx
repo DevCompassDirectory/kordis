@@ -1,4 +1,4 @@
-// Dit vraagt aandacht (F1 3): only when there is something. Each line with its button.
+// Dit vraagt aandacht (F1 3): only when there is something. Each line with its button on the right.
 import { formatDay, today } from "~/core/i18n/format";
 import "~/core/i18n/intake";
 import { useText } from "~/core/i18n/useText";
@@ -16,12 +16,22 @@ export interface AttentionListProps {
   onAddInsurance: () => void;
 }
 
-export function AttentionList({ items, types, onRenew, onAddInsurance }: AttentionListProps) {
+export function AttentionList({
+  items,
+  types,
+  onRenew,
+  onAddInsurance,
+}: AttentionListProps) {
   const text = useText();
   if (items.length === 0) return null;
   return (
-    <Card title={text("passport.attention.title")}>
-      <div className="flex flex-col gap-2" data-block="attention">
+    <Card
+      title={text("passport.attention.title")}
+      count={items.length}
+      as="h2"
+      flush
+    >
+      <div className="px-4" data-block="attention">
         {items.map((item) =>
           item.kind === "certificate" ? (
             <DeadlineRow
@@ -31,7 +41,11 @@ export function AttentionList({ items, types, onRenew, onAddInsurance }: Attenti
               held
               date={item.certificate.validUntil}
               action={
-                <Button size="sm" variant="secondary" onClick={() => onRenew(item.certificate)}>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => onRenew(item.certificate)}
+                >
                   {text("status.certificate.renew")}
                 </Button>
               }
@@ -50,8 +64,19 @@ export function AttentionList({ items, types, onRenew, onAddInsurance }: Attenti
               }
             />
           ) : (
-            <div key="intake" className="flex flex-wrap items-center justify-between gap-2" data-attention="intake">
-              <p className="m-0 text-[15px]">{text(item.validUntil < today() ? "intake.renew.notice.expired" : "intake.renew.notice.soon", { date: formatDay(item.validUntil) })}</p>
+            <div
+              key="intake"
+              className="flex flex-wrap items-center justify-between gap-x-3.5 gap-y-2 border-b border-border-subtle py-3.5 last:border-b-0"
+              data-attention="intake"
+            >
+              <p className="m-0 min-w-0 flex-1 text-[14px] leading-5">
+                {text(
+                  item.validUntil < today()
+                    ? "intake.renew.notice.expired"
+                    : "intake.renew.notice.soon",
+                  { date: formatDay(item.validUntil) },
+                )}
+              </p>
               <Button size="sm" variant="secondary" href={href("intake")}>
                 {text("passport.business.intake.open")}
               </Button>

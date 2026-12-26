@@ -1,0 +1,159 @@
+# KORDIS-DESIGN-SITE
+
+**Versie:** 1.0 | **Datum:** 19-12-2026 | **Status:** de richting is goedgekeurd op 19-12, aan de hand van het voorbeeld van Home
+
+Dit document legt het ontwerp van de publieke site vast. KORDIS-DESIGN beschrijft de app. Dit document is het hoofdstuk Site daarbij, en hoort bij dezelfde tokens en dezelfde regels.
+
+**De maat is het voorbeeld.** Het artifact Kordis home, voorbeeld (versie van 19-12, met het blok over Planning en de modules) is goedgekeurd als ontwerp. Waar dit document en het voorbeeld verschillen, geldt het voorbeeld, behalve op de punten in hoofdstuk 9. Elke andere pagina van de site wordt gebouwd uit de blokken van dit voorbeeld.
+
+---
+
+## 1. Wat de site moet zijn
+
+- **Modern, met beweging en voorbeelden.** Geen lap tekst van boven naar beneden.
+- **Elk blok heeft een andere opbouw dan het vorige.**
+- **De uitleg blijft op volle lengte.** Het ontwerp maakt hem leesbaar, het kort hem niet in.
+- **Voorbeelden uit de app, getekend in code.** Geen foto's van schermen, geen video.
+- **Eerlijk over wat er is.** Wat er nog niet is, ziet er anders uit dan wat er is.
+
+---
+
+## 2. Kleur, letter en maat
+
+De tokens zijn die van KORDIS-DESIGN hoofdstuk 2. De site voegt geen kleuren toe.
+
+| Wat | Waarde |
+|---|---|
+| Letter | Instrument Sans, voor koppen en tekst. Geen schreefletter. In de bouw van onze eigen server, niet van Google |
+| Tekst | 16 pixels, regelhoogte 1,6. Een inleiding onder een kop: 18 of 19 |
+| Kop 1 | 36 tot 60 pixels, meeschalend, gewicht 650, letterafstand iets krap |
+| Kop 2 | 28 tot 40 pixels, meeschalend |
+| Kop 3 | 19 pixels |
+| Het kleine opschrift boven een kop | 13 pixels, hoofdletters, in de merkkleur |
+| Breedte | 1120 pixels, met 24 pixels marge aan de zijkant |
+| Ruimte per blok | 88 pixels boven en onder, 60 op een telefoon |
+| Hoeken | 8 voor een knop, 10 tot 14 voor een kaart, 16 tot 18 voor een groot vlak |
+| Licht en donker | allebei, volgt het apparaat, met een schakelaar in de kop |
+
+Koppen breken in balans over de regels. De merkkleur in een kop is voor een paar woorden, niet voor de hele kop.
+
+---
+
+## 3. De kop en de voet
+
+**De kop** blijft bovenaan staan bij het scrollen, half doorzichtig met een vervaging erachter en een lijn eronder. Van links naar rechts: het woordmerk met het teken, de links, de schakelaar voor licht en donker, de primaire actie als gevulde knop. Onder 980 pixels verdwijnen de links achter een knop Menu. Functies opent een groot menu met alle functies en hun iconen, Voor wie een klein menu met icoon en korte regel per pagina (ARCHITECTUUR 3.21).
+
+**Het woordmerk** is het woord Kordis in dezelfde letter, gewicht 700, met ervoor een vierkant teken in de merkkleur met een hoek erin.
+
+**De voet** is rustig: links wie erachter zit en de gegevens van de onderneming, rechts de vijf juridische pagina's.
+
+---
+
+## 4. De blokken
+
+Dit zijn de opbouwen van `Section` uit COMPONENTS 7.2, zoals ze in het voorbeeld staan. Twee blokken na elkaar hebben nooit dezelfde opbouw en nooit dezelfde achtergrond.
+
+| Opbouw | Hoe het eruitziet | In het voorbeeld |
+|---|---|---|
+| Opening | twee kolommen: links opschrift, kop, inleiding, twee knoppen en een regel klein. Rechts een voorbeeld uit de app. Een zachte gloed in de merkkleur rechtsboven | de opening |
+| Donkere band | de donkere achtergrond, ook in de lichte stand. Een kop, en eronder drie feiten naast elkaar, gescheiden door lijnen. Elk feit met zijn bron klein eronder | het probleem, de afsluiting |
+| Tijdlijn | een kop met inleiding, en eronder vier stappen op een lijn. Elke stap: een rond cijfer, een kop, een alinea en een klein voorbeeld | zo werkt het |
+| Twee helften | verzonken achtergrond met een lijn boven en onder. Twee kaarten naast elkaar, even groot | het dossier |
+| Rustig | veel ruimte, alles in het midden, een grote kop in twee tinten en een alinea. Niets anders | Jij beoordeelt, Kordis legt vast |
+| Raster | de kop links en een knop rechts, en eronder drie kaarten per rij. Elke kaart: een klein beeld, een kop, een alinea | wat er nog meer in zit |
+| Richting | een regel met de standen, een groot vlak met tekst links en een schets rechts, en eronder rustige kaarten | waar Kordis naartoe gaat |
+| Twee ingangen | twee grote vlakken naast elkaar, even groot. Het ene gevuld in de merkkleur, het andere verzonken | voor bedrijven, voor zzp'ers |
+| Persoon | verzonken, smal. Links een foto, rechts opschrift, kop en alinea | wie erachter zit |
+| Een zin | in het midden: een kop met het bedrag in de merkkleur, een alinea en een knop | de prijs |
+
+Op een telefoon staan kolommen onder elkaar. Drie kaarten per rij worden twee en dan een.
+
+---
+
+## 5. Voorbeelden uit de app
+
+- **Een voorbeeld is een kaart** met een lijn, afgeronde hoeken en een zachte schaduw. Bovenin een balk met de naam van het project en de dagen.
+- **Erin staan de echte bouwstenen** uit COMPONENTS, met vaste gegevens en verzonnen namen.
+- **Het woord voorbeeld staat erbij**, klein en gedempt.
+- **De kleine beelden op een kaart** zijn een paar chips, labels en balken op een verzonken vlak van 74 pixels hoog. Ze laten de vorm van de functie zien, geen scherm.
+
+---
+
+## 6. Wat er is en wat er komt
+
+De vier standen verschillen in woord en in vorm, zonder groen, oranje of rood.
+
+| Stand | Vorm |
+|---|---|
+| Beschikbaar in de pilot | een rechthoekig label, gevuld in de merkkleur |
+| Hier werken we aan | een label met een rand in de merkkleur en een lichte vulling |
+| Volgende stap | een label met een rand in de merkkleur, zonder vulling |
+| Komt later | een label met een stippelrand, in gedempt grijs |
+
+- **Een schets is geen voorbeeld.** Een schets van iets wat er nog niet is, heeft een stippelrand, een verzonken achtergrond en het onderschrift schets, nog niet in de app.
+- **Een module die later komt** is een kaart met een stippelrand en een gedempte kop, zonder beeld.
+- **Nergens een datum, nergens een prijs** bij wat er nog niet is.
+
+---
+
+## 7. Beweging
+
+- **Het voorbeeld in de opening loopt door**: de standen van de mensen veranderen om de paar seconden, zoals bij een echt project.
+- **De tijdlijn licht stap voor stap op** zodra hij in beeld komt.
+- **Een knop en een kaart bewegen een of twee pixels omhoog** bij aanwijzen.
+- **Blokken verschijnen rustig bij het scrollen.**
+- **Wie minder beweging heeft ingesteld, ziet alles stilstaan**, met alle stappen zichtbaar.
+
+Beweging laat zien hoe iets werkt. Beweging om de beweging komt er niet in.
+
+---
+
+## 8. Knoppen en links
+
+| Wat | Vorm |
+|---|---|
+| De primaire actie | gevuld in de merkkleur. Een per blok, hooguit |
+| De tweede actie | een rand, zonder vulling |
+| Een knop op een gevuld vlak | wit, met tekst in de donkere merkkleur |
+| Een tekstlink | de merkkleur, gewicht 600, zonder streep |
+| Focus | een rand van twee pixels in de merkkleur, altijd zichtbaar |
+
+---
+
+## 9. Waar het voorbeeld nog afwijkt
+
+Het voorbeeld is goedgekeurd als ontwerp. Op deze punten volgt de bouw niet het voorbeeld.
+
+1. **De letter komt van onze eigen server.** Het voorbeeld laadt hem van Google.
+2. **De teksten zijn voorbeeldteksten.** De echte komen uit KORDIS-TEKSTEN.
+3. **De feiten in het probleem hebben nog geen controledatum.**
+4. **De links in het voorbeeld gaan naar plekken op dezelfde pagina.** In de bouw gaan ze naar hun eigen pagina.
+
+**Besloten: weg A.** In het voorbeeld is Compleet groen en Wacht op Mark oranje. KORDIS-DESIGN zegt dat groen en oranje alleen bij de uitkomst van een dossier horen, en COMPONENTS volgt dat. Twee wegen:
+
+| Weg | Wat het betekent |
+|---|---|
+| A. De regel blijft | Compleet wordt gevuld in de merkkleur, Jij: afronden krijgt een rand in de merkkleur, Wacht op Mark wordt neutraal. Het voorbeeld in de opening verandert een beetje van kleur |
+| B. De regel verandert | groen mag ook bij Compleet, oranje bij wachten. De app en de site zien eruit als het voorbeeld. DESIGN en COMPONENTS worden aangepast |
+
+De regel uit CLAUDE.md blijft, dus weg A geldt (ARCHITECTUUR 3.17). Groen zegt in Kordis een ding: dit dossier wijst op zelfstandig. Staat groen ook bij Compleet, dan leest een planner een compleet dossier als een goed dossier, en dat is precies wat Kordis niet zegt.
+
+---
+
+## 10. De woorden bij de standen
+
+Voor KORDIS-DESIGN 7.2 en het register in COMPONENTS 1.6. Wat uit een paginadocument komt, staat vast. De rest is ons voorstel.
+
+| Wat | Woorden | Herkomst |
+|---|---|---|
+| De stand per persoon | Concept, Uitgenodigd, Voorstel, Wacht op de naam, Jij: afronden, Jij: vastleggen, Wacht op planner, Wacht op handtekening, Compleet, Afgewezen, Geannuleerd | E00 en E4.1 |
+| De tijdlijn | Beschikbaar in de pilot, Hier werken we aan, Volgende stap, Komt later | besluit 19-12 |
+| Een melding voor het buitenland | Zelf nagaan, naast de bestaande woorden | DOSSIER |
+| De relatie | Uitgenodigd, In je netwerk, Beeindigd | voorstel |
+| De vaste afspraak | Concept, Voorgesteld, Wacht op handtekening, Getekend, Beeindigd | voorstel |
+| De uitvraag | Concept, Verstuurd, Gesloten, Ingetrokken | voorstel |
+| Een antwoord op een uitvraag | Wacht op antwoord, Toegewezen, Dit keer niet, Verlopen | voorstel |
+
+---
+
+*Dit document volgt het voorbeeld. Verandert het voorbeeld, dan verandert dit document mee.*

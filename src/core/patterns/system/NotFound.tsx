@@ -15,7 +15,12 @@ export interface NotFoundProps {
  * exists is information too, so a record of someone else gives this page and never I2. The address
  * stays in the bar, so a typo can be corrected.
  */
-export function NotFound({ signedIn, startHref, homeHref, contactHref }: NotFoundProps) {
+export function NotFound({
+  signedIn,
+  startHref,
+  homeHref,
+  contactHref,
+}: NotFoundProps) {
   const text = useText();
   return (
     <SystemMessage
@@ -27,7 +32,9 @@ export function NotFound({ signedIn, startHref, homeHref, contactHref }: NotFoun
           {text(signedIn ? "system.notFound.start" : "system.notFound.home")}
         </Button>
       }
-      secondary={[{ label: text("system.notFound.contact"), href: contactHref }]}
+      secondary={[
+        { label: text("system.notFound.contact"), href: contactHref },
+      ]}
     />
   );
 }

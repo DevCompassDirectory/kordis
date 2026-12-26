@@ -4,10 +4,31 @@ import { useState } from "react";
 import "~/core/i18n/crew";
 import { formatDay, today } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
-import { Button, DateInput, Field, InlineNotice, Modal, useToast } from "~/core/ui";
-import { type AgreementDetail, crewFailure, endCrewAgreement } from "~/modules/crew/crewAgreements";
+import {
+  Button,
+  DateInput,
+  Field,
+  InlineNotice,
+  Modal,
+  useToast,
+} from "~/core/ui";
+import {
+  type AgreementDetail,
+  crewFailure,
+  endCrewAgreement,
+} from "~/modules/crew/crewAgreements";
 
-export function EndAgreementDialog({ agreement, open, onClose, onEnded }: { agreement: AgreementDetail; open: boolean; onClose: () => void; onEnded: () => void }) {
+export function EndAgreementDialog({
+  agreement,
+  open,
+  onClose,
+  onEnded,
+}: {
+  agreement: AgreementDetail;
+  open: boolean;
+  onClose: () => void;
+  onEnded: () => void;
+}) {
   const text = useText();
   const toast = useToast();
   const day = today();
@@ -48,17 +69,37 @@ export function EndAgreementDialog({ agreement, open, onClose, onEnded }: { agre
           <Button onClick={close} disabled={busy}>
             {text("common.cancel")}
           </Button>
-          <Button variant="danger" loading={busy} onClick={() => void confirm()}>
+          <Button
+            variant="danger"
+            loading={busy}
+            onClick={() => void confirm()}
+          >
             {text("crewAgreements.end.confirm")}
           </Button>
         </>
       }
     >
       <div className="flex flex-col gap-4">
-        <p className="m-0 text-[15px] leading-6">{text("crewAgreements.end.body")}</p>
-        <Field label={text("crewAgreements.end.date")} error={tried && bad ? text("crewAgreements.end.date.error") : undefined}>
-          <DateInput name="end-from" value={from} min={day} max={agreement.validUntil} onChange={setFrom} />
-        </Field>
+        <p className="m-0 text-[14px] leading-[22px]">
+          {text("crewAgreements.end.body")}
+        </p>
+        {/* A date is narrow: half the dialog from 640px, on the grid of the fields (redesign rule 12). */}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field
+            label={text("crewAgreements.end.date")}
+            error={
+              tried && bad ? text("crewAgreements.end.date.error") : undefined
+            }
+          >
+            <DateInput
+              name="end-from"
+              value={from}
+              min={day}
+              max={agreement.validUntil}
+              onChange={setFrom}
+            />
+          </Field>
+        </div>
         {failed && (
           <div role="alert">
             <InlineNotice variant="alert" title={failed} />

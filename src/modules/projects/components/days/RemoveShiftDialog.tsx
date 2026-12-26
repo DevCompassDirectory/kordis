@@ -4,9 +4,19 @@ import { useText } from "~/core/i18n/useText";
 import { ConfirmDialog } from "~/core/ui";
 import type { PlanningShift } from "~/modules/projects/planning";
 
-export function RemoveShiftDialog({ shift, onClose, onConfirm }: { shift: PlanningShift; onClose: () => void; onConfirm: () => Promise<void> }) {
+export function RemoveShiftDialog({
+  shift,
+  onClose,
+  onConfirm,
+}: {
+  shift: PlanningShift;
+  onClose: () => void;
+  onConfirm: () => Promise<void>;
+}) {
   const text = useText();
-  const names = shift.people.map((p) => p.name).filter((n): n is string => Boolean(n));
+  const names = shift.people
+    .map((p) => p.name)
+    .filter((n): n is string => Boolean(n));
   return (
     <ConfirmDialog
       open
@@ -15,7 +25,11 @@ export function RemoveShiftDialog({ shift, onClose, onConfirm }: { shift: Planni
       body={
         <div className="flex flex-col gap-2">
           <p className="m-0">{text("days.remove.body")}</p>
-          {names.length > 0 && <p className="m-0">{text("days.remove.people", { names: formatList(names) })}</p>}
+          {names.length > 0 && (
+            <p className="m-0">
+              {text("days.remove.people", { names: formatList(names) })}
+            </p>
+          )}
         </div>
       }
       confirmVerb={text("days.remove.confirm")}

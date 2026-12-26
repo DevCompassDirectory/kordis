@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Route | `/berichten`, een gesprek op `/berichten/:soort/:id`, met als soort `project`, `klus`, `persoon` of `bedrijf` |
+| Route | `/berichten`, een gesprek op `/berichten/:soort/:id`, met als soort `project`, `klus`, `persoon` of `bedrijf`. Het `:id` is bij `project` het id van het project, bij `klus` het id van de klus (`bookings`), bij `persoon` en `bedrijf` het id van het gesprek (`conversations`). Een persoon is iemand uit het netwerk of een collega. Deze adressen gaan in mails en veranderen niet meer |
 | Voor wie | iedereen met een account: het bedrijf, de zzp'er, de medewerker, de crew-leverancier |
 | Fase | MP, Planning in de kern. Nieuw |
 | Flows | PL-7, KE-20 |
@@ -26,12 +26,16 @@ Uit het menu: Berichten, voor iedereen, voor Te ondertekenen. Het getal zegt hoe
 
 ## 3. Wat erop staat
 
-1. **Kop** met de knop Nieuw bericht.
-2. **Filters:** Alles, Projecten, Klussen, Personen, Bedrijven, en Ongelezen. Zoeken op naam of project.
+1. **Kop** met de knop Nieuw bericht, rechtsboven. Op een telefoon staat hij in de balk onderaan, behalve als er een gesprek open is: dan zou de balk over het veld vallen.
+2. **Filters:** Alles, Projecten, Klussen, Personen, Bedrijven, en Ongelezen. Zoeken op naam of project. In de kop van de lijst staat Gesprekken met het aantal, en rechts een keuze welke gesprekken je ziet, zoals Wat op je wacht op het Startpunt. Zoeken staat in een eigen rij eronder.
 3. **De gesprekken**, het gesprek met het laatste bericht bovenaan. Per gesprek: de naam (het project; bij een klus het project en de ander; bij een persoon de ander), de eerste regel van het laatste bericht, wanneer, en hoeveel ongelezen.
 4. **Het open gesprek**, naast de lijst. Een kop met de naam en de link naar de plek. De berichten met de naam uit de kaart en de tijd. Bij een gesprek met een zzp'er de regel over werkinstructies. Het veld, onderaan.
 
-De ander is bij een gesprek met iemand uit het netwerk voor het bedrijf de persoon, en voor de zzp'er het bedrijf. Op een telefoon eerst de lijst, en het gesprek als eigen scherm.
+De lijst en het gesprek staan samen in een kaart, met een lijn ertussen. De kop van de lijst en de kop van het gesprek zijn even hoog, zodat hun lijnen doorlopen. Is er geen gesprek gekozen, dan staat rechts in het midden Kies een gesprek uit de lijst. Het veld is de voet van het gesprek, onder een lijn, met Bericht versturen rechts. Zijn er nog geen gesprekken, dan is de kaart een enkele lege staat.
+
+Naast elkaar staan de lijst en het gesprek pas vanaf 1024 pixels. Op een smaller scherm, een telefoon of een tablet met het menu open, is er naast de lijst te weinig ruimte voor de tekst van het gesprek. Dan staat in de kaart eerst de lijst, en het gesprek als eigen scherm in de plaats van de lijst, met boven het gesprek Alle gesprekken, terug naar de lijst. Op een tablet blijft Nieuw bericht rechtsboven in de kop.
+
+De ander is bij een gesprek met iemand uit het netwerk voor het bedrijf de persoon, en voor de zzp'er het bedrijf.
 
 ## 4. Wat je er kunt doen
 
@@ -54,7 +58,7 @@ Een bericht is niet te wijzigen en niet te verwijderen, bij alle soorten (DATABA
 ## 5. Standen
 
 - **Nog geen gesprekken.** De uitleg: hier komen de chats van je projecten, de berichten bij je klussen en je gesprekken met mensen.
-- **Een gesprek dat dicht is.** De relatie is beeindigd of de collega heeft geen toegang meer. Het blijft leesbaar voor wie er nog bij hoort, met een regel waarom er niet meer geschreven kan worden.
+- **Een gesprek dat dicht is.** Het project is gearchiveerd, de relatie is beeindigd (ook die met een crew-leverancier) of de collega heeft geen toegang meer. Het blijft leesbaar voor wie er nog bij hoort, met een regel waarom er niet meer geschreven kan worden.
 - **Van een project af.** De chat van dat project staat niet meer in de lijst (J4 5).
 - **Een geannuleerde of afgewezen klus.** De berichten blijven leesbaar, zoals op F4.
 - **Werken voor twee ondernemingen.** De gesprekken van de onderneming waarvoor je nu werkt. Het getal in het menu zegt of er in de andere ook iets is, zoals bij Meldingen (G3).
@@ -66,7 +70,7 @@ Een bericht is niet te wijzigen en niet te verwijderen, bij alle soorten (DATABA
 
 Bestaand: `booking_messages` met `booking_messages_for` en `post-booking-message` (DATABASE 9.2, ARCHITECTUUR 3.69). Die blijven zoals ze zijn.
 
-Nieuw in stap P.4, de namen zijn een voorstel: dezelfde `conversations`, `conversation_messages` en `conversation_reads` als de chat (J4), met de soorten `project`, `connection` (het bedrijf en iemand uit zijn netwerk, aan een relatie in `connections`, of twee bedrijven aan een relatie in `supplier_connections`, J10) en `colleague` (twee leden van hetzelfde bedrijf). `conversation_reads` houdt ook bij tot waar iemand de berichten bij een klus las. Een functie `my_conversations(p_org)` geeft alle soorten bij elkaar, met het laatste bericht en het aantal ongelezen, onder de rechten van de gebruiker. Een gesprek begint via `start-conversation`, die controleert of er een actieve relatie is of dat beiden lid zijn van het bedrijf. Een bericht gaat via `post-conversation-message`. Rechtstreeks schrijven kan niet.
+Nieuw in stap P.4, de namen zijn een voorstel: dezelfde `conversations`, `conversation_messages` en `conversation_reads` als de chat (J4), met de soorten `project`, `connection` (het bedrijf en iemand uit zijn netwerk), `colleague` (twee leden van hetzelfde bedrijf) en `supplier` (twee bedrijven met een relatie in `supplier_connections`, J10). Een gesprek met iemand uit het netwerk hangt aan het bedrijf, de onderneming en de persoon, niet aan een rij in `connections`: begint de relatie opnieuw, dan is het hetzelfde gesprek. Een actieve relatie is alleen nodig om te beginnen en te schrijven. `conversation_reads` houdt ook bij tot waar iemand de berichten bij een klus las. Een functie `my_conversations(p_org)` geeft alle soorten bij elkaar, met het laatste bericht en het aantal ongelezen, onder de rechten van de gebruiker. Een gesprek begint via `start-conversation`, die controleert of er een actieve relatie is of dat beiden lid zijn van het bedrijf. Een bericht gaat via `post-conversation-message`. Rechtstreeks schrijven kan niet.
 
 ## 7. Wie wat mag
 
@@ -82,9 +86,11 @@ Nieuw in stap P.4, de namen zijn een voorstel: dezelfde `conversations`, `conver
 - **Geen werkinstructies aan zzp'ers.** Bij het begin van elk gesprek met een zzp'er staat de regel uit KE-20: werkinstructies horen in de opdracht, niet in berichten.
 - **Een afspraak hoort niet in een bericht.** Bij een klus zet de planner een afspraak over prijs, periode of resultaat om naar een nieuwe uitnodiging (KE-20, KE-15). Met iemand uit het netwerk wordt het een vaste afspraak (E12).
 - **Niets komt in een dossier.** Niet in de momentopname, niet in de export, ook niet als een gesprek over een klus gaat.
-- **Meldingen.** Een bericht bij een klus en een bericht in een gesprek met een persoon geven de ander een melding (G3), met hooguit een mail per uur per gesprek. De chat van een project bundelt: hooguit een melding per uur per chat (J4). De mail zegt nooit wat er staat. Voor de mail komt in H5 een groep Berichten; de berichten bij een klus blijven bij de groep Klus.
+- **Meldingen.** Een bericht bij een klus geeft de ander een melding (G3), zoals nu. Een bericht in een gesprek met een persoon of tussen twee bedrijven geeft alleen de andere kant een melding, niet de collega's van wie schreef. Een mail hooguit een per uur per gesprek, geteld vanaf de laatste mail die verstuurd is. De chat van een project bundelt: hooguit een melding per uur per chat (J4). De mail zegt nooit wat er staat. Voor de mail komt in H5 een groep Berichten; de berichten bij een klus blijven bij de groep Klus.
 - **De privacyverklaring** krijgt een nieuwe versie als dit gebouwd wordt: berichten tussen collega's en met iemand uit het netwerk, naast die bij een klus (B2).
 
 ## Klaar wanneer
 
 Een planner, een zzp'er en een medewerker vinden elk op een plek alle gesprekken die voor hen lopen, zien wat ongelezen is, en komen vanuit een gesprek met een klik bij het project, de klus of de persoon.
+
+**Gebouwd in P.14 (26-12).** De vier soorten: `project` (`/berichten/project/:id`, het id van het project), `klus` (het id van de klus, met `booking_messages` zoals ze waren), `persoon` (een gesprek met iemand uit het netwerk of een collega) en `bedrijf` (het gesprek tussen een bedrijf en zijn crew-leverancier), beide met het id van het gesprek. Nieuw bericht leest `conversation_contacts`. Een melding bij een persoon of een bedrijf gaat alleen naar de andere kant; een mail hooguit een per uur per gesprek, geteld vanaf de laatste mail die verstuurd is. Een nieuw bericht komt erbij via Realtime op `conversation_messages` (ARCHITECTUUR 3.91). De projectleider begint alleen een gesprek met een collega. De keuzes staan in ARCHITECTUUR 3.110, de functies in DATABASE 15.5.

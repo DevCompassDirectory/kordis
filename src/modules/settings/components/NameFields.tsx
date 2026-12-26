@@ -1,4 +1,4 @@
-// Naam en telefoonnummer (H1 3). Each field is saved when it is left, if it changed. A new name does not
+// Naam en telefoonnummer (H1 3), the first card of Account. Each field is saved when it is left, if it changed. A new name does not
 // change a signed document (H1 8): the note says so.
 import { useState } from "react";
 import {
@@ -79,32 +79,29 @@ export function NameFields({ userId, profile, soleTrader, onSaved }: Props) {
     );
   }
 
+  // One grid, so the right edges of the fields line up: the name side by side, the note under it, the
+  // phone in the first column.
   return (
-    <div className="flex flex-col gap-4">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="flex flex-col gap-1">
-          <Field
-            label={text("auth.register.firstName")}
-            error={errors.first_name}
-          >
-            {input("first_name", "text", "given-name")}
-          </Field>
-          <SavedNote shown={saved === "first_name"} />
-        </div>
-        <div className="flex flex-col gap-1">
-          <Field
-            label={text("auth.register.lastName")}
-            error={errors.last_name}
-          >
-            {input("last_name", "text", "family-name")}
-          </Field>
-          <SavedNote shown={saved === "last_name"} />
-        </div>
+    <div className="grid gap-4 sm:grid-cols-2">
+      <div className="flex flex-col gap-1">
+        <Field
+          label={text("auth.register.firstName")}
+          error={errors.first_name}
+        >
+          {input("first_name", "text", "given-name")}
+        </Field>
+        <SavedNote shown={saved === "first_name"} />
       </div>
-      <p className="m-0 text-[13px] leading-5 text-text-secondary">
+      <div className="flex flex-col gap-1">
+        <Field label={text("auth.register.lastName")} error={errors.last_name}>
+          {input("last_name", "text", "family-name")}
+        </Field>
+        <SavedNote shown={saved === "last_name"} />
+      </div>
+      <p className="m-0 text-[13px] leading-5 text-text-secondary sm:col-span-2">
         {text("settings.account.name.note")}
       </p>
-      <div className="flex max-w-[360px] flex-col gap-1">
+      <div className="flex flex-col gap-1">
         <Field
           label={text("settings.account.phone")}
           optional

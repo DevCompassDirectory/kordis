@@ -57,6 +57,7 @@ Bij verwijderen zegt de pagina:
 - **De kopie bevat alleen zijn eigen gegevens.** Niet de antwoorden van een bedrijf in een dossier dat niet is vastgelegd, en niets van anderen.
 - **Meekijken door ons** is de belofte van de site: wij zien de inhoud niet, tenzij jij toestemming geeft, en het wordt vastgelegd. Dat blok maakt de belofte controleerbaar. Toestemming geef je per keer, voor een tot zeven dagen (`support_access_grants`, DATABASE 3.9).
 - **Wat er precies blijft en hoe lang**, is een vraag voor de jurist (MASTERPLAN 11.3). Tot dan zegt de pagina wat hierboven staat.
+- **De opbouw (26-12).** Elk deel is een kaart. Vraag een kopie en Verwijderen staan rechts naast hun uitleg, op een telefoon eronder. Bij Meekijken staan de dagen en Toestemming geven op een regel. De knop heet Verwijderen, de kaart Account verwijderen. In het venster staan Annuleren en Verwijderen aanvragen onderaan rechts onder een lijn. Verwijderen aanvragen hoort bij het formulier: Enter in het wachtwoord verstuurt het ook, zodra de bevestiging is aangevinkt. De tab heet Privacy; de pagina heet Gegevens en privacy.
 
 ## 9. Open punten
 

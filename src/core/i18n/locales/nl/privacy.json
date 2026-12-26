@@ -29,7 +29,7 @@
   "support.log.row": "{date}: {what}",
   "support.log.empty": "We hebben niets geopend.",
   "delete.title": "Account verwijderen",
-  "delete.open": "Account verwijderen",
+  "delete.open": "Verwijderen",
   "delete.lead": "Lees eerst wat er weggaat en wat blijft.",
   "delete.gone.passport": "Je paspoort, certificaten, intake en voorwaarden gaan weg.",
   "delete.gone.account": "Je account en je toegang gaan weg.",

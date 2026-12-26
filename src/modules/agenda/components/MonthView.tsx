@@ -1,9 +1,8 @@
 // The month of the agenda (G1 3.2): whole weeks, Monday first, the items as bars over their days. Two items
 // on one day stand under each other: that is no error, it can be a morning and an evening (G1 5).
-import { formatShortDay, weekdayName } from "~/core/i18n/format";
-import { cx } from "~/core/ui";
+// The grid itself is the pattern MonthGrid (KORDIS-DESIGN 11.10, D.6).
+import { MonthGrid, type MonthGridBar } from "~/core/patterns";
 import { type AgendaItem, monthGrid, weekBars } from "~/modules/agenda/agenda";
-import { weekdaysFromMonday } from "~/modules/agenda/calendar";
 import { AgendaChip } from "~/modules/agenda/components/AgendaChip";
 
 export interface MonthViewProps {
@@ -12,53 +11,70 @@ export interface MonthViewProps {
   today: string;
   linkJobs: boolean;
   onProject: (item: AgendaItem) => void;
+  /** Nothing in this month: the line stands in the grid, where the bars would be (G1 5). */
+  empty?: string;
 }
 
-export function MonthView({ month, items, today, linkJobs, onProject }: MonthViewProps) {
+export function MonthView({
+  month,
+  items,
+  today,
+  linkJobs,
+  onProject,
+  empty,
+}: MonthViewProps) {
+  const weeks = monthGrid(month);
+  // The week in the middle carries the empty line, under its day numbers and across its seven days.
+  const middle = weeks[Math.floor((weeks.length - 1) / 2)]?.[0];
   return (
-    <div data-agenda-view="month" className="overflow-hidden rounded-lg border border-border-subtle bg-surface-raised">
-      <div aria-hidden="true" className="grid grid-cols-7 border-b border-border-subtle bg-surface-sunken">
-        {weekdaysFromMonday.map((weekday) => (
-          <div key={weekday} className="px-2 py-1.5 text-[12px] font-medium text-text-muted">
-            {weekdayName(weekday, "short")}
-          </div>
-        ))}
-      </div>
-      {monthGrid(month).map((week) => {
-        const bars = weekBars(items, week);
-        return (
-          <div key={week[0]} data-week={week[0]} className="relative grid min-h-24 grid-cols-7 content-start gap-y-1 border-b border-border-subtle pb-2 last:border-b-0">
-            {/* The lines between the days, behind the bars. */}
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 grid grid-cols-7">
-              {week.map((day, i) => (
-                <div key={day} className={cx(i > 0 && "border-l border-border-subtle")} />
-              ))}
-            </div>
-            {week.map((day, i) => (
-              <div key={day} className="relative px-2 pt-1.5" style={{ gridColumnStart: i + 1, gridRow: 1 }}>
-                <span
-                  aria-label={formatShortDay(day)}
-                  className={cx(
-                    "inline-flex h-6 min-w-6 items-center justify-center rounded-full text-[12px] tabular-nums",
-                    day === today ? "bg-interactive font-semibold text-on-interactive" : day.slice(0, 7) === month ? "text-text-primary" : "text-text-muted",
-                  )}
-                >
-                  {Number(day.slice(8))}
-                </span>
-              </div>
-            ))}
-            {bars.map((bar) => (
-              <div
-                key={`${bar.item.key}-${week[0]}`}
-                className={cx("relative min-w-0", !bar.before && "pl-1", !bar.after && "pr-1")}
-                style={{ gridColumn: `${bar.start + 1} / span ${bar.span}`, gridRow: bar.lane + 2 }}
-              >
-                <AgendaChip item={bar.item} linkJobs={linkJobs} onProject={onProject} before={bar.before} after={bar.after} />
-              </div>
-            ))}
-          </div>
-        );
-      })}
+    <div data-agenda-view="month">
+      <MonthGrid
+        month={month}
+        weeks={weeks}
+        today={today}
+        bars={(week): MonthGridBar[] => {
+          if (empty)
+            return week[0] === middle
+              ? [
+                  {
+                    key: "empty",
+                    start: 0,
+                    span: 7,
+                    lane: 0,
+                    children: (
+                      <p
+                        data-agenda-empty=""
+                        className="m-0 flex justify-center py-1"
+                      >
+                        <span className="rounded-md bg-surface-raised px-2.5 py-0.5 text-[13px] leading-5 text-text-secondary">
+                          {empty}
+                        </span>
+                      </p>
+                    ),
+                  },
+                ]
+              : [];
+          return weekBars(items, week).map((bar) => ({
+            key: `${bar.item.key}-${week[0]}`,
+            start: bar.start,
+            span: bar.span,
+            lane: bar.lane,
+            // The bar keeps a little room at the outer edges of the grid, also when it goes on in the week
+            // before or after: its square corner says that. So a bar never touches the line of the grid.
+            before: false,
+            after: false,
+            children: (
+              <AgendaChip
+                item={bar.item}
+                linkJobs={linkJobs}
+                onProject={onProject}
+                before={bar.before}
+                after={bar.after}
+              />
+            ),
+          }));
+        }}
+      />
     </div>
   );
 }

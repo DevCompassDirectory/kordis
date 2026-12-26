@@ -31,7 +31,7 @@ Een tab van Netwerk (E10). Van een melding: een leverancier accepteerde, er ligt
 | Onderdeel | Opmerking |
 |---|---|
 | Naam en plaats | uit de kaart (`org_cards`) |
-| De relatie | uitgenodigd of actief. Beeindigd staat onder een filter Eerder |
+| De relatie | uitgenodigd of actief. Beeindigd staat onder Eerder, ingeklapt met het aantal |
 | De afspraak | geen, in gesprek (met bij wie het voorstel ligt), bevestigd met de dag waarop hij ingaat, bevestigd tot en met een datum, loopt af (de laatste 30 dagen, met de laatste dag), verlopen, beeindigd op een datum. Zoals `crewAgreements.state.*` en `crew_agreement_word` |
 | Rollen | hoeveel rollen een prijs hebben |
 | Laatste aanvraag | wanneer |
@@ -43,6 +43,10 @@ Een tab van Netwerk (E10). Van een melding: een leverancier accepteerde, er ligt
    - een opmerking, als die er is;
    - wie wat voorstelde en wanneer, met wat er anders is dan het vorige voorstel;
    - eerdere afspraken met deze leverancier, onder een kop.
+
+**Opmaak (26-12).** De lijst is een accordeon (ARCHITECTUUR 3.102). Dicht: de naam, de plaats, en rechts de afspraak (of sinds wanneer uitgenodigd). Open: hoeveel rollen een prijs hebben en de laatste aanvraag, en de knoppen; De relatie beeindigen staat apart rechts. Wat dicht al staat, staat open niet nog eens. De twee tabs Mijn leveranciers en Mijn opdrachtgevers zijn een gesegmenteerde keuze, onder de tabs van Netwerk. Het paneel van een afspraak komt van rechts over de lijst (een SidePanel), met de knoppen in de voet: Afwijzen of Afspraak beeindigen links, Tegenvoorstel doen, Bevestigen of Vervangen rechts; op een telefoon onder elkaar over de hele breedte, met wat doorgaat bovenaan en wat eindigt onderaan. In de volgorde van de pagina komt wat eindigt als laatste, zodat de focus bij openen er nooit op staat. Het paneel opent een keer, op zijn eigen breedte: tijdens het laden en als het niet lukt is het hetzelfde paneel, alleen de inhoud en de voet wisselen. Een lege lijst staat in een kaart, zonder tweede knop Leverancier toevoegen. De kop Afspraken met crew-leveranciers staat er niet nog eens onder de tab.
+
+**Opmaak, ronde twee (26-12).** In het paneel zijn Prijs per rol, Toeslagen, Opmerking en Wat er anders is koppen van 14 pixels, net als Wie wat voorstelde. Afspraak invullen staat in de open rij als gewone knop (secondary): de pagina heeft een primaire knop, Leverancier toevoegen. In het formulier van een afspraak staan de velden op een raster van twee gelijke kolommen: Gaat in op en Geldt tot en met naast elkaar, per rol eerst per uur of per dag als korte keuze naast elkaar, dan het bedrag en bij een dag de uren ernaast. Bij een toeslag staat de soort links en het percentage of het bedrag rechts. Het venster Afspraak beeindigen zet de datum op een halve breedte.
 
 ## 4. Wat je er kunt doen
 

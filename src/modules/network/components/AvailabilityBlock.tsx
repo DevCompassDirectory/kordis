@@ -11,11 +11,20 @@ import { fetchAvailability } from "~/modules/network/network";
 /** Four weeks from today. */
 export const personWeeks = 4;
 
-export function AvailabilityBlock({ connectionId, name }: { connectionId: string; name: string }) {
+export function AvailabilityBlock({
+  connectionId,
+  name,
+}: {
+  connectionId: string;
+  name: string;
+}) {
   const text = useText();
   const from = todayOf();
   const to = addDays(from, personWeeks * 7 - 1);
-  const days = useQuery({ queryKey: ["networkAvailability", connectionId, from], queryFn: () => fetchAvailability([connectionId], from, to) });
+  const days = useQuery({
+    queryKey: ["networkAvailability", connectionId, from],
+    queryFn: () => fetchAvailability([connectionId], from, to),
+  });
   const list = days.data?.get(connectionId) ?? [];
   // No days: the database gives none to whom may not see them, such as a project lead without a job of
   // his on this person. Then there is no block.
@@ -24,9 +33,13 @@ export function AvailabilityBlock({ connectionId, name }: { connectionId: string
     <Card title={text("person.availability.title")}>
       <div data-block="availability">
         {days.isPending ? (
-          <Skeleton shape="row" />
+          <div aria-hidden="true">
+            <Skeleton shape="row" />
+          </div>
         ) : days.isError ? (
-          <p className="m-0 text-[15px] text-text-muted">{text("common.state.failed.body")}</p>
+          <p className="m-0 text-[14px] leading-[22px] text-text-secondary">
+            {text("common.state.failed.body")}
+          </p>
         ) : (
           <AvailabilityStrip days={list} name={name} />
         )}

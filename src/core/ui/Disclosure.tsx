@@ -5,10 +5,22 @@ export interface DisclosureProps {
   summary: ReactNode;
   defaultOpen?: boolean;
   children: ReactNode;
+  /** The content without the indent under the chevron, so it lines up with the summary's left edge. */
+  flush?: boolean;
 }
 
-/** Something that folds open and shut: a native details element, so Enter and Space work as everywhere. */
-export function Disclosure({ summary, defaultOpen = false, children }: DisclosureProps) {
+/**
+ * An explanation that folds open and shut, such as why a question is asked: a native details element, so
+ * Enter and Space work as everywhere. It is for a sentence or two, never for a list: a list folds with
+ * Accordion, which is a card that lines up with the cards around it (ARCHITECTUUR 3.102). The content
+ * keeps the colour of the text around it; a quieter line gives itself its colour.
+ */
+export function Disclosure({
+  summary,
+  defaultOpen = false,
+  children,
+  flush = false,
+}: DisclosureProps) {
   return (
     <details open={defaultOpen} className="group">
       <summary
@@ -22,11 +34,21 @@ export function Disclosure({ summary, defaultOpen = false, children }: Disclosur
           viewBox="0 0 12 12"
           className="size-3 flex-none text-text-muted transition-transform duration-[120ms] ease-out group-open:rotate-90"
         >
-          <path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+          <path
+            d="M4.5 2.5 8 6l-3.5 3.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          />
         </svg>
         {summary}
       </summary>
-      <div className="pt-2 pl-5 text-[14px] leading-[22px] text-text-secondary">{children}</div>
+      <div
+        data-disclosure-content=""
+        className={cx("pt-2 text-[14px] leading-[22px]", !flush && "pl-5")}
+      >
+        {children}
+      </div>
     </details>
   );
 }

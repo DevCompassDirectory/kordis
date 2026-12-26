@@ -14,12 +14,27 @@ export function PartyLine({ party, size = "md" }: PartyLineProps) {
   const detail = [party.orgName, party.city].filter(Boolean).join(", ");
   return (
     <span className="inline-flex min-w-0 items-center gap-2.5">
-      <Avatar name={party.name} src={party.avatarUrl} size={size === "sm" ? "sm" : "md"} />
+      <Avatar
+        name={party.name}
+        src={party.avatarUrl}
+        size={size === "sm" ? "sm" : "md"}
+      />
       <span className="min-w-0">
-        <span className={cx("block truncate font-medium", size === "sm" ? "text-[13px] leading-[18px]" : "text-[14px] leading-5")}>
+        <span
+          className={cx(
+            "block truncate font-medium",
+            size === "sm"
+              ? "text-[13px] leading-[18px]"
+              : "text-[14px] leading-5",
+          )}
+        >
           {party.name}
         </span>
-        {detail && <span className="block truncate text-[12px] leading-4 text-text-muted">{detail}</span>}
+        {detail && (
+          <span className="block truncate text-[12px] leading-4 text-text-muted">
+            {detail}
+          </span>
+        )}
       </span>
     </span>
   );

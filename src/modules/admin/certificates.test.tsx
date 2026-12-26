@@ -53,7 +53,7 @@ describe("T3 Soorten certificaten (B.5)", () => {
     expect(screen.getByText("1 keer gekozen")).toBeTruthy();
     expect(document.querySelector("[data-group=safety]")!.textContent).toContain("VCA Basis · meestal 120 maanden geldig");
     expect(document.querySelector("[data-type=vca_basic]")!.textContent).toContain("7 in gebruik");
-    expect(screen.getByRole("link", { name: /Certificaten/ })).toBeTruthy();
+    expect(within(document.querySelector("aside")!).getByRole("link", { name: /Certificaten/ })).toBeTruthy();
   });
 
   it("links an own name to a kind in the list, and the name leaves the list", async () => {

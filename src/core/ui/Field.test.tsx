@@ -9,7 +9,12 @@ import { Select } from "./Select";
 import { Textarea } from "./Textarea";
 import { TextInput } from "./TextInput";
 
-function Name(props: { error?: string; hint?: string; locked?: string; optional?: boolean }) {
+function Name(props: {
+  error?: string;
+  hint?: string;
+  locked?: string;
+  optional?: boolean;
+}) {
   const [value, setValue] = useState("");
   return (
     <Field label="Naam" {...props}>
@@ -38,7 +43,9 @@ describe("Field with TextInput", () => {
     renderUi(<Name error="Vul dit in." hint="Zoals op je paspoort." />);
     const input = screen.getByLabelText("Naam");
     expect(input).toHaveAttribute("aria-invalid", "true");
-    expect(input).toHaveAccessibleDescription("Vul dit in. Zoals op je paspoort.");
+    expect(input).toHaveAccessibleDescription(
+      "Vul dit in. Zoals op je paspoort.",
+    );
     expect(screen.getByRole("alert")).toHaveTextContent("Vul dit in.");
   });
 
@@ -50,10 +57,14 @@ describe("Field with TextInput", () => {
   });
 
   it("locked: says why, and the value cannot be changed", async () => {
-    const { user } = renderUi(<Name locked="Vastgelegd bij het ondertekenen." />);
+    const { user } = renderUi(
+      <Name locked="Vastgelegd bij het ondertekenen." />,
+    );
     const input = screen.getByLabelText("Naam");
     expect(input).toHaveAttribute("readonly");
-    expect(input).toHaveAccessibleDescription("Vastgelegd bij het ondertekenen.");
+    expect(input).toHaveAccessibleDescription(
+      "Vastgelegd bij het ondertekenen.",
+    );
     await user.click(input);
     await user.keyboard("x");
     expect(input).toHaveValue("");
@@ -110,7 +121,10 @@ describe("Select", () => {
     expect(hasFocusRing(select)).toBe(true);
     await user.selectOptions(select, "Geluidstechnicus");
     expect(chosen).toBe("sound");
-    expect(container.querySelector("optgroup")).toHaveAttribute("label", "Techniek");
+    expect(container.querySelector("optgroup")).toHaveAttribute(
+      "label",
+      "Techniek",
+    );
   });
 });
 
@@ -145,7 +159,11 @@ describe("ChoiceGroup", () => {
             value={value}
             onChange={setValue}
             options={[
-              { value: "own", label: "Zelfstandig", description: "Met een eigen werkwijze" },
+              {
+                value: "own",
+                label: "Zelfstandig",
+                description: "Met een eigen werkwijze",
+              },
               { value: "instructed", label: "Volgens instructies" },
             ]}
           />
@@ -153,7 +171,11 @@ describe("ChoiceGroup", () => {
       );
     }
     const { user } = renderUi(<Way />);
-    expect(screen.getByRole("radiogroup", { name: "Hoe wordt de opdracht uitgevoerd?" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("radiogroup", {
+        name: "Hoe wordt de opdracht uitgevoerd?",
+      }),
+    ).toBeInTheDocument();
     await user.tab();
     const own = screen.getByRole("radio", { name: /Zelfstandig/ });
     expect(own).toHaveFocus();
@@ -162,6 +184,8 @@ describe("ChoiceGroup", () => {
     await user.keyboard(" ");
     expect(own).toBeChecked();
     await user.keyboard("{ArrowDown}");
-    expect(screen.getByRole("radio", { name: "Volgens instructies" })).toBeChecked();
+    expect(
+      screen.getByRole("radio", { name: "Volgens instructies" }),
+    ).toBeChecked();
   });
 });

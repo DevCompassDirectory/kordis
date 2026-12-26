@@ -9,6 +9,8 @@ describe("shift times in Dutch time", () => {
   });
 
   it("puts an end before the start on the next day", () => {
-    expect(shiftMoment("2027-07-03", "02:00", "2027-07-03T20:00:00.000Z")).toBe("2027-07-04T00:00:00.000Z");
+    expect(shiftMoment("2027-07-03", "02:00", "2027-07-03T20:00:00.000Z")).toBe(
+      "2027-07-04T00:00:00.000Z",
+    );
   });
 });

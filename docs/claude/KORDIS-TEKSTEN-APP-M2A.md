@@ -165,6 +165,9 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | `project.reference.hint` | Jullie eigen projectnummer. |
 | `project.endClient` | Eindklant |
 | `project.endClient.hint` | Alleen voor jullie zelf. |
+| `project.form.what` | Het project |
+| `project.form.where` | Waar |
+| `project.form.who` | Wie er leidt |
 | `project.leads` | Projectleider |
 | `project.leads.hint` | Een of meer collega's. Een projectleider ziet alleen de projecten waar hij leider van is. |
 | `project.contact` | Projectleider op locatie |
@@ -319,7 +322,8 @@ De teksten van een vraag zelf (`QuestionCard`) staan in deel 2d, bij het afronde
 | `ownRoles.saved` | De rol is opgeslagen. |
 | `ownRoles.archived` | De rol is gearchiveerd. |
 | `ownRoles.row.answers.none` | Nog geen antwoorden |
-| `ownRoles.row.used` | Gebruikt op {count} projecten |
+| `ownRoles.row.used_one` | Gebruikt op {count} project |
+| `ownRoles.row.used_other` | Gebruikt op {count} projecten |
 | `ownRoles.row.answers` | Met antwoorden als voorstel |
 | `ownRoles.edit.note` | De wijziging geldt voor projecten waar de rol hierna op komt. Op {count} projecten blijft de oude versie staan. |
 | `ownRoles.archive` | Archiveren |
@@ -378,6 +382,7 @@ De teksten van een vraag zelf (`QuestionCard`) staan in deel 2d, bij het afronde
 | `network.filter.anyCertificate` | Alle certificaten |
 | `network.row.expiring` | Een certificaat verloopt binnenkort |
 | `network.row.invited` | Uitgenodigd op {date} |
+| `network.row.ended` | Beeindigd op {date} |
 | `network.pending.accept` | Accepteren |
 | `network.pending.decline` | Dit is niet voor ons |
 | `network.pending.accepted` | {name} staat nu in je netwerk. |
@@ -386,6 +391,12 @@ De teksten van een vraag zelf (`QuestionCard`) staan in deel 2d, bij het afronde
 | `network.group.exists` | Er is al een groep met deze naam. |
 | `network.lead.note` | Je ziet de mensen op je eigen projecten. |
 | `network.filtered.empty` | Niemand in je netwerk past bij dit filter. |
+| `network.col.name` | Naam |
+| `network.col.passport` | Paspoort |
+| `network.col.agreement` | Afspraak |
+| `network.col.lastJob` | Laatste klus |
+| `network.col.groups` | Groepen |
+| `network.col.available` | Beschikbaar |
 
 ### Een persoon in het netwerk (E12)
 
@@ -426,6 +437,12 @@ De teksten van een vraag zelf (`QuestionCard`) staan in deel 2d, bij het afronde
 | `person.groups.none` | In geen groep. |
 | `person.groups.edit` | Groepen kiezen |
 | `person.groups.saved` | De groepen zijn bijgewerkt. |
+| `person.groups.member` | Staat in |
+| `person.groups.member.none` | Geen groep |
+| `person.contact.title` | Contact |
+| `person.contact.email` | E-mail |
+| `person.contact.phone` | Telefoon |
+| `person.passport.intake` | Intake |
 | `person.pending.reminded` | De uitnodiging is opnieuw verstuurd naar {email}. |
 | `person.pending.revoked` | De uitnodiging is ingetrokken. |
 
@@ -577,8 +594,6 @@ Deze teksten staan aan beide kanten: op E12 en op F9.
 | `hire.who.already` | {name} staat in deze periode al op dit project. Een rol erbij is dezelfde klus met meer rollen, geen tweede klus. |
 | `hire.who.intake.valid` | Intake geldig tot {date} |
 | `hire.who.intake.missing` | Nog geen geldige intake |
-| `hire.who.agreement` | Vaste afspraak: {names} |
-| `hire.who.noAgreement` | Geen vaste afspraak. Bij De afspraken vul je in wat jullie hebben besproken. |
 | `hire.role.title` | De rol |
 | `hire.role.choose` | Kies een of meer rollen |
 | `hire.role.new` | Een nieuwe rol |
@@ -594,7 +609,8 @@ Deze teksten staan aan beide kanten: op E12 en op F9.
 | `hire.terms.deviate.note` | Toelichting |
 | `hire.terms.deviate.hint` | Wat er voor deze klus anders is, en waarom. |
 | `hire.terms.spoken` | Vul in wat jullie hebben afgesproken, bijvoorbeeld aan de telefoon. {name} bevestigt het of stelt iets anders voor. |
-| `hire.send.title` | Versturen |
+| `hire.terms.spoken.someone` | Vul in wat jullie hebben afgesproken, bijvoorbeeld aan de telefoon. Wie je uitnodigt, bevestigt het of stelt iets anders voor. |
+| `hire.send.title` | Uitnodiging |
 | `hire.send.message` | Bericht aan {name} |
 | `hire.send.deadline` | Reageren kan tot |
 | `hire.send.deadline.error` | Kies een dag voor de klus begint. |

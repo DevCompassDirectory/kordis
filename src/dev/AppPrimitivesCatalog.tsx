@@ -8,6 +8,13 @@ import {
   AccordionCount,
   AccordionItem,
   Async,
+  Avatar,
+  Badge,
+  ChoiceGroup,
+  Pill,
+  SidePanel,
+  SplitButton,
+  Tooltip,
   BlockBoundary,
   Button,
   DefinitionRow,
@@ -106,9 +113,69 @@ export function AppPrimitivesCatalog() {
   const [tab, setTab] = useState("checklist");
   const [remind, setRemind] = useState(true);
   const [pick, setPick] = useState("niets");
+  const [panel, setPanel] = useState(false);
+  const [pay, setPay] = useState("uur");
 
   return (
     <ToastProvider>
+      <Section title="v2: Pill, Badge, Avatar (DESIGN 2.6, 4.3, 4.13, 5.4)">
+        <div className={row}>
+          <Pill tone="brand" dot>Loopt</Pill>
+          <Pill tone="sky" dot>Gepland</Pill>
+          <Pill tone="pink">Vraagt aandacht</Pill>
+          <Pill tone="lila">Crew</Pill>
+          <Pill>Concept</Pill>
+          <span className="inline-flex w-[120px]">
+            <Pill tone="pink">Een heel lang label dat afkapt</Pill>
+          </span>
+          <Badge count={3} label="3 ongelezen" />
+          <Badge count={140} label="140 ongelezen" />
+          <Avatar name="Pascal Meers" />
+          <Avatar name="Sanne de Vries" tone="sky" />
+          <Avatar name="Tim Smit" tone="lila" />
+        </div>
+      </Section>
+
+      <Section title="v2: SplitButton, Tooltip, ChoiceGroup als rij (DESIGN 4.1, 11.6, 11.7)">
+        <div className={row}>
+          <SplitButton
+            label="Project toevoegen"
+            onClick={() => setPick("Project toevoegen")}
+            items={[{ label: "Project hergebruiken", onSelect: () => setPick("Project hergebruiken") }]}
+          />
+          <Tooltip content="16 nodig, 13 bezet, 3 open">
+            <Button size="sm">Bezetting</Button>
+          </Tooltip>
+          <ChoiceGroup
+            name="pay"
+            layout="row"
+            value={pay}
+            onChange={setPay}
+            options={[
+              { value: "dag", label: "Per dag" },
+              { value: "uur", label: "Per uur" },
+              { value: "vast", label: "Vast bedrag" },
+            ]}
+            labelledBy="pay-label"
+          />
+          <span id="pay-label" className="sr-only">Hoe betaal je</span>
+        </div>
+      </Section>
+
+      <Section title="v2: SidePanel (DESIGN 11.5)">
+        <div className={row}>
+          <Button onClick={() => setPanel(true)}>Persoon inhuren</Button>
+        </div>
+        <SidePanel
+          open={panel}
+          onClose={() => setPanel(false)}
+          title="Persoon inhuren"
+          footer={<Button variant="primary" onClick={() => setPanel(false)}>Uitnodigen</Button>}
+        >
+          Een paneel van rechts voor iets langers. De pagina erachter blijft zichtbaar, gedimd.
+        </SidePanel>
+      </Section>
+
       <Section title="Async (laden, mislukt, leeg, inhoud, bestaat niet)">
         <AsyncDemo />
       </Section>

@@ -16,3 +16,8 @@ export { Rail } from "./Rail";
 export type { RailProps } from "./Rail";
 export { RailItem } from "./RailItem";
 export type { RailItemProps } from "./RailItem";
+export { AccountMenu } from "./AccountMenu";
+export type { AccountMenuProps } from "./AccountMenu";
+export { TopBar } from "./TopBar";
+export type { TopBarProps } from "./TopBar";
+export { ShellProvider, usePageTitle, useShell } from "./shell";

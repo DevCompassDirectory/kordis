@@ -13,10 +13,10 @@ Zeggen wat er is gebeurd sinds de laatste keer. Een melding is een bericht dat e
 
 ## 3. Wat erop staat
 
-1. **De bel in de kop**, met een getal voor wat ongelezen is. Een klik opent een paneel met de laatste tien.
-2. **De pagina:** alle meldingen, het nieuwste bovenaan, gegroepeerd per dag. Een filter Ongelezen.
+1. **De bel in de kop**, met een getal voor wat ongelezen is. Een klik opent een paneel met de laatste tien. Op een telefoon is het paneel zo breed als het scherm, met een kleine rand, direct onder de kop.
+2. **De pagina:** alle meldingen, het nieuwste bovenaan, per dag een kaart met de dag als kop, zoals Recent op het Startpunt. De tabs Alle meldingen en Ongelezen.
 3. **Per melding:** wat er gebeurde in een zin, bij welk project of welke persoon, en wanneer. Een melding over een termijn heeft een eigen teken.
-4. **De knop Alles gelezen**, en een link naar Meldingsvoorkeuren (H5).
+4. **Alles gelezen en de link naar Meldingsvoorkeuren (H5)** staan rechts op de regel van de tabs, rustig, als handeling van de lijst. Alles gelezen staat er alleen als er iets ongelezen is. Op een telefoon staat de link onder de lijst. De pagina heeft geen eigen knop rechtsboven.
 
 De soorten meldingen in de kern:
 
@@ -39,9 +39,9 @@ De soorten meldingen in de kern:
 
 ## 5. Standen
 
-- **Leeg.** Geen meldingen.
+- **Leeg.** In een kaart, met de bel: Geen meldingen. Op Ongelezen: Je hebt alles gelezen.
 - **De plek bestaat niet meer of hij mag er niet meer bij.** De melding blijft staan, de link leidt naar de uitleg (I2).
-- **Werken voor twee ondernemingen.** De meldingen van de onderneming waarvoor hij nu werkt. De bel zegt of er in de andere ook iets is.
+- **Werken voor twee ondernemingen.** De meldingen van de onderneming waarvoor hij nu werkt. De bel zegt of er in de andere ook iets is, en op de pagina staat dat als melding onder de kop.
 - **Een nieuwe melding terwijl hij kijkt.** Het getal loopt op zonder de pagina te verversen.
 
 ## 6. Gegevens

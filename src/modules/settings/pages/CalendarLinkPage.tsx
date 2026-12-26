@@ -6,36 +6,55 @@ import { hasPermission } from "~/core/auth/permissions";
 import "~/core/i18n/calendar";
 import "~/core/i18n/settings";
 import { useText } from "~/core/i18n/useText";
+import { SettingsBlock } from "~/core/patterns";
+import { Card } from "~/core/ui";
 import { CalendarFeedBlock } from "~/modules/settings/components/calendar/CalendarFeedBlock";
 import { HowToAdd } from "~/modules/settings/components/calendar/HowToAdd";
-import { SettingsSection, SettingsShell } from "~/modules/settings/components/SettingsShell";
+import { SettingsShell } from "~/modules/settings/components/SettingsShell";
 
 export default function CalendarLinkPage() {
   const text = useText();
   const party = useActiveParty();
-  const managesProjects = party.status === "ready" && party.party.canHostProjects && hasPermission(party.party.role, "project.create");
+  const managesProjects =
+    party.status === "ready" &&
+    party.party.canHostProjects &&
+    hasPermission(party.party.role, "project.create");
 
   return (
     <div data-page="settings-calendar">
       <SettingsShell title={text("calendar.title")}>
-        <p className="m-0 mb-6 text-[14px] leading-[22px] text-text-secondary">{text("calendar.lead")}</p>
-        <SettingsSection>
-          <CalendarFeedBlock />
-        </SettingsSection>
-        <SettingsSection title={text("calendar.how.title")}>
-          <HowToAdd />
-          <p className="m-0 text-[13px] leading-5 text-text-muted">{text("calendar.delay")}</p>
-        </SettingsSection>
-        <SettingsSection title={text("calendar.contains.title")}>
-          <p className="m-0 text-[14px] leading-[22px] text-text-secondary">{text("calendar.contains.body")}</p>
-        </SettingsSection>
-        {managesProjects && (
-          <SettingsSection>
-            <p data-calendar-project-note="" className="m-0 text-[14px] leading-[22px] text-text-secondary">
-              {text("calendar.project")}
+        {/* The address with what it does on the left of its button, and under a line what the agenda gets
+            from it, as a block of a settings card (KORDIS-DESIGN 11.9). */}
+        <Card title={text("calendar.address.title")} as="h2">
+          <div className="border-b border-border-subtle pb-4">
+            <CalendarFeedBlock intro={text("calendar.lead")} />
+          </div>
+          <SettingsBlock
+            title={text("calendar.contains.title")}
+            description={text("calendar.contains.body")}
+          >
+            {managesProjects && (
+              <p
+                data-calendar-project-note=""
+                className="m-0 text-[13px] leading-5 text-text-secondary"
+              >
+                {text("calendar.project")}
+              </p>
+            )}
+          </SettingsBlock>
+        </Card>
+        <Card
+          title={text("calendar.how.title")}
+          as="h2"
+          flush
+          footer={
+            <p className="m-0 text-[13px] leading-5 text-text-muted">
+              {text("calendar.delay")}
             </p>
-          </SettingsSection>
-        )}
+          }
+        >
+          <HowToAdd bare />
+        </Card>
       </SettingsShell>
     </div>
   );

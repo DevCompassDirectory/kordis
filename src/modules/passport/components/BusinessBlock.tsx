@@ -8,7 +8,13 @@ import { Button, Card } from "~/core/ui";
 
 const kinds = ["kvk", "kbo", "ust_id", "tax_number", "other"] as const;
 
-export function BusinessBlock({ org, intake }: { org: Organization; intake: { validUntil: string; filledAt: string } | null }) {
+export function BusinessBlock({
+  org,
+  intake,
+}: {
+  org: Organization;
+  intake: { validUntil: string; filledAt: string } | null;
+}) {
   const text = useText();
   const status = intakeStatus(intake?.validUntil ?? null);
   const intakeLine =
@@ -18,30 +24,56 @@ export function BusinessBlock({ org, intake }: { org: Organization; intake: { va
         ? text("status.intake.expired", { date: formatDay(intake.validUntil) })
         : status === "renew"
           ? text("status.intake.renew", { until: formatDay(intake.validUntil) })
-          : text("status.intake.filled", { date: formatMomentDate(intake.filledAt), until: formatDay(intake.validUntil) });
-  const kind = (kinds as readonly string[]).includes(org.registrationKind) ? (org.registrationKind as (typeof kinds)[number]) : "other";
+          : text("status.intake.filled", {
+              date: formatMomentDate(intake.filledAt),
+              until: formatDay(intake.validUntil),
+            });
+  const kind = (kinds as readonly string[]).includes(org.registrationKind)
+    ? (org.registrationKind as (typeof kinds)[number])
+    : "other";
   return (
-    <Card title={text("passport.business.title")}>
-      <div className="flex flex-col gap-3" data-block="business">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="m-0 text-[15px]" data-intake={status}>
+    <Card
+      title={text("passport.business.title")}
+      as="h2"
+      action={
+        <Button size="sm" variant="ghost" href={href("settingsOrg")}>
+          {text("passport.business.settings")}
+        </Button>
+      }
+    >
+      <div className="flex flex-col gap-4" data-block="business">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <p
+            className="m-0 min-w-0 flex-1 text-[14px] leading-5"
+            data-intake={status}
+          >
             {intakeLine}
           </p>
-          <Button size="sm" variant={status === "filled" ? "ghost" : "secondary"} href={href("intake")}>
-            {text(status === "missing" ? "passport.business.intake.fill" : "passport.business.intake.open")}
+          <Button size="sm" variant="secondary" href={href("intake")}>
+            {text(
+              status === "missing"
+                ? "passport.business.intake.fill"
+                : "passport.business.intake.open",
+            )}
           </Button>
         </div>
         {org.registrationNumber && (
-          <div className="flex flex-col gap-0.5">
-            <p className="m-0 text-[15px] tabular-nums">{text("passport.business.registration", { kind: text(`passport.business.kind.${kind}`), number: org.registrationNumber })}</p>
-            <p className="m-0 text-[13px] text-text-secondary">
-              {org.registrationVerifiedAt ? text("passport.business.verified", { date: formatMomentDate(org.registrationVerifiedAt) }) : text("passport.business.unverified")}
+          <div className="flex flex-col gap-0.5 border-t border-border-subtle pt-4">
+            <p className="m-0 text-[14px] leading-5 tabular-nums">
+              {text("passport.business.registration", {
+                kind: text(`passport.business.kind.${kind}`),
+                number: org.registrationNumber,
+              })}
+            </p>
+            <p className="m-0 text-[13px] leading-5 text-text-secondary">
+              {org.registrationVerifiedAt
+                ? text("passport.business.verified", {
+                    date: formatMomentDate(org.registrationVerifiedAt),
+                  })
+                : text("passport.business.unverified")}
             </p>
           </div>
         )}
-        <Button size="sm" variant="ghost" className="self-start" href={href("settingsOrg")}>
-          {text("passport.business.settings")}
-        </Button>
       </div>
     </Card>
   );

@@ -12,14 +12,20 @@ export function cleanDay(value: string | null | undefined): string | null {
 }
 
 /** The two days of a period value. A side that is empty or not a day is null. */
-export function splitPeriod(value: string | null | undefined): { from: string | null; to: string | null } {
+export function splitPeriod(value: string | null | undefined): {
+  from: string | null;
+  to: string | null;
+} {
   if (!value) return { from: null, to: null };
   const [from, to] = value.split("|");
   return { from: cleanDay(from), to: cleanDay(to) };
 }
 
 /** One period value from two days, or null when both are empty. */
-export function joinPeriod(from: string | null | undefined, to: string | null | undefined): string | null {
+export function joinPeriod(
+  from: string | null | undefined,
+  to: string | null | undefined,
+): string | null {
   const start = cleanDay(from);
   const end = cleanDay(to);
   return start || end ? `${start ?? ""}|${end ?? ""}` : null;

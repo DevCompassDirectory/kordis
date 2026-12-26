@@ -23,7 +23,10 @@ export function Checkbox({ name, checked, onChange, children }: CheckboxProps) {
         disabled={field?.locked}
         aria-invalid={field?.invalid || undefined}
         aria-describedby={field?.describedBy}
-        className={cx("mt-[3px] size-4 flex-none accent-interactive", focusRing)}
+        className={cx(
+          "mt-[3px] size-4 flex-none accent-interactive",
+          focusRing,
+        )}
       />
       <span>{children}</span>
     </label>

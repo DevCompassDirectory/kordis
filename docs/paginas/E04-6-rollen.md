@@ -29,7 +29,7 @@ De rollen die het bedrijf op dit project nodig heeft. Hier begint het werk: eers
 | De elf vragen | beantwoord, of hoeveel nog open staan |
 | De knop | Openen |
 
-De rij heeft drie regels: de naam met rechts de stand van de vragen als label, dan de periode, het werkland en hoeveel er nodig zijn, en dan de eisen als labels. Zonder eisen blijft de derde regel weg.
+De rij heeft drie regels: de naam met rechts de stand van de vragen als label, dan de periode, het werkland en hoeveel er nodig zijn, en dan de eisen als labels. Heeft het project shifts, dan staat er hoeveel plekken de rol in de shifts heeft, want de shifts bepalen het (J1, ARCHITECTUUR 3.116); zonder shifts het aantal van de rol. Zonder eisen blijft de derde regel weg.
 
 ## 4. Wat je er kunt doen
 

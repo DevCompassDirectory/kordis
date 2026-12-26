@@ -7,7 +7,17 @@ import { href } from "~/core/routing/paths";
 import { Button, Checkbox, Field, Modal, Textarea, useToast } from "~/core/ui";
 import { cancelBooking, type PeoplePerson } from "~/modules/projects/people";
 
-export function CancelDialog({ projectId, person, onClose, onDone }: { projectId: string; person: PeoplePerson; onClose: () => void; onDone: () => void }) {
+export function CancelDialog({
+  projectId,
+  person,
+  onClose,
+  onDone,
+}: {
+  projectId: string;
+  person: PeoplePerson;
+  onClose: () => void;
+  onDone: () => void;
+}) {
   const text = useText();
   const toast = useToast();
   const navigate = useNavigate();
@@ -25,7 +35,10 @@ export function CancelDialog({ projectId, person, onClose, onDone }: { projectId
     if (!result.ok) return toast.problem(text("common.state.failed.title"));
     toast.confirm(text("people.cancel.done", { name }));
     onDone();
-    if (again) navigate(`${href("projectHire", { id: projectId })}?opnieuw=${person.id}`);
+    if (again)
+      navigate(
+        `${href("projectHire", { id: projectId })}?opnieuw=${person.id}`,
+      );
     else onClose();
   }
 
@@ -46,8 +59,15 @@ export function CancelDialog({ projectId, person, onClose, onDone }: { projectId
       }
     >
       <div className="flex flex-col gap-4">
-        <p className="m-0 text-[15px] leading-6">{text("people.cancel.body", { name })}</p>
-        <Field label={text("people.cancel.reason")} error={error ? text("people.cancel.reason.error", { name }) : undefined}>
+        <p className="m-0 text-[14px] leading-[22px]">
+          {text("people.cancel.body", { name })}
+        </p>
+        <Field
+          label={text("people.cancel.reason")}
+          error={
+            error ? text("people.cancel.reason.error", { name }) : undefined
+          }
+        >
           <Textarea
             name="people-cancel-reason"
             value={reason}
@@ -58,7 +78,11 @@ export function CancelDialog({ projectId, person, onClose, onDone }: { projectId
             rows={3}
           />
         </Field>
-        <Checkbox name="people-cancel-again" checked={again} onChange={setAgain}>
+        <Checkbox
+          name="people-cancel-again"
+          checked={again}
+          onChange={setAgain}
+        >
           {text("people.cancel.again")}
         </Checkbox>
       </div>

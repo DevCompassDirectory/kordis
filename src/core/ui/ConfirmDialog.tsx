@@ -20,7 +20,15 @@ export interface ConfirmDialogProps {
  * The confirmation of something that cannot be undone. While it runs both buttons wait. If it fails,
  * the dialog stays open and says so inside (COMPONENTS 6.2); on success it closes.
  */
-export function ConfirmDialog({ open, onClose, title, body, confirmVerb, variant = "default", onConfirm }: ConfirmDialogProps) {
+export function ConfirmDialog({
+  open,
+  onClose,
+  title,
+  body,
+  confirmVerb,
+  variant = "default",
+  onConfirm,
+}: ConfirmDialogProps) {
   const t = useText();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -56,7 +64,11 @@ export function ConfirmDialog({ open, onClose, title, body, confirmVerb, variant
           <Button onClick={close} disabled={busy}>
             {t("common.cancel")}
           </Button>
-          <Button variant={variant === "danger" ? "danger" : "primary"} loading={busy} onClick={() => void confirm()}>
+          <Button
+            variant={variant === "danger" ? "danger" : "primary"}
+            loading={busy}
+            onClick={() => void confirm()}
+          >
             {confirmVerb}
           </Button>
         </>

@@ -4,11 +4,20 @@ import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import "~/core/i18n/roles";
 import { useText } from "~/core/i18n/useText";
-import { type ExampleRole, fetchExampleRoles, fetchWorkRoles, type RoleCertificate, type WorkRole } from "~/core/roles/workRoles";
+import {
+  type ExampleRole,
+  fetchExampleRoles,
+  fetchWorkRoles,
+  type RoleCertificate,
+  type WorkRole,
+} from "~/core/roles/workRoles";
 import { Button, ErrorState, Skeleton } from "~/core/ui";
 import { RoleCertificates } from "~/modules/projects/components/RoleCertificates";
 
-export type RolePick = { source: "own"; role: WorkRole } | { source: "example"; role: ExampleRole } | { source: "new" };
+export type RolePick =
+  | { source: "own"; role: WorkRole }
+  | { source: "example"; role: ExampleRole }
+  | { source: "new" };
 
 export const exampleCertificates = (role: ExampleRole): RoleCertificate[] =>
   role.certificates.map((typeKey) => ({ typeKey, customName: null }));
@@ -18,7 +27,8 @@ export const useOwnRoles = (orgId: string) =>
     queryKey: ["workRoles", orgId],
     queryFn: () => fetchWorkRoles(orgId),
   });
-export const useExampleRoles = () => useQuery({ queryKey: ["exampleRoles"], queryFn: fetchExampleRoles });
+export const useExampleRoles = () =>
+  useQuery({ queryKey: ["exampleRoles"], queryFn: fetchExampleRoles });
 
 interface Props {
   orgId: string;
@@ -54,9 +64,15 @@ export function RolePickList({ orgId, names, onPick }: Props) {
 
   return (
     <div data-role-pick="" className="flex flex-col gap-8">
-      <PickGroup title={text("roles.pick.own")} body={text("roles.pick.own.body")} group="own">
+      <PickGroup
+        title={text("roles.pick.own")}
+        body={text("roles.pick.own.body")}
+        group="own"
+      >
         {own.data.length === 0 ? (
-          <p className="m-0 text-[14px] leading-5 text-text-secondary">{text("roles.add.own.empty")}</p>
+          <p className="m-0 text-[14px] leading-5 text-text-secondary">
+            {text("roles.add.own.empty")}
+          </p>
         ) : (
           own.data.map((role) => (
             <PickRow
@@ -70,7 +86,11 @@ export function RolePickList({ orgId, names, onPick }: Props) {
           ))
         )}
       </PickGroup>
-      <PickGroup title={text("roles.pick.examples")} body={text("roles.add.example.body")} group="example">
+      <PickGroup
+        title={text("roles.pick.examples")}
+        body={text("roles.add.example.body")}
+        group="example"
+      >
         {examples.data.map((role) => (
           <PickRow
             key={role.key}
@@ -82,20 +102,42 @@ export function RolePickList({ orgId, names, onPick }: Props) {
           />
         ))}
       </PickGroup>
-      <PickGroup title={text("roles.add.new")} body={text("roles.add.new.body")} group="new">
+      <PickGroup
+        title={text("roles.add.new")}
+        body={text("roles.add.new.body")}
+        group="new"
+      >
         <div>
-          <Button onClick={() => onPick({ source: "new" })}>{text("roles.pick.newButton")}</Button>
+          <Button onClick={() => onPick({ source: "new" })}>
+            {text("roles.pick.newButton")}
+          </Button>
         </div>
       </PickGroup>
     </div>
   );
 }
 
-function PickGroup({ title, body, group, children }: { title: string; body: string; group: string; children: ReactNode }) {
+function PickGroup({
+  title,
+  body,
+  group,
+  children,
+}: {
+  title: string;
+  body: string;
+  group: string;
+  children: ReactNode;
+}) {
   return (
-    <section data-pick-group={group} aria-label={title} className="flex flex-col gap-3">
+    <section
+      data-pick-group={group}
+      aria-label={title}
+      className="flex flex-col gap-3"
+    >
       <div className="flex flex-col gap-1">
-        <h2 className="m-0 text-[17px] leading-[26px] font-semibold">{title}</h2>
+        <h2 className="m-0 text-[17px] leading-[26px] font-semibold">
+          {title}
+        </h2>
         <p className="m-0 text-[13px] leading-5 text-text-secondary">{body}</p>
       </div>
       <div className="flex flex-col gap-2">{children}</div>
@@ -114,11 +156,22 @@ interface RowProps {
 function PickRow({ name, certificates, names, note, onChoose }: RowProps) {
   const text = useText();
   return (
-    <div data-pick-row="" className="flex items-center gap-4 rounded-md border border-border-subtle bg-surface-raised px-4 py-3">
+    <div
+      data-pick-row=""
+      className="flex items-center gap-4 rounded-md border border-border-subtle bg-surface-raised px-4 py-3"
+    >
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <span className="text-[15px] leading-6 font-medium">{name}</span>
-        <RoleCertificates certificates={certificates} names={names} showNone={false} />
-        {note && <span className="text-[13px] leading-5 text-text-secondary">{note}</span>}
+        <span className="text-[14px] leading-[22px] font-medium">{name}</span>
+        <RoleCertificates
+          certificates={certificates}
+          names={names}
+          showNone={false}
+        />
+        {note && (
+          <span className="text-[13px] leading-5 text-text-secondary">
+            {note}
+          </span>
+        )}
       </div>
       <Button onClick={onChoose}>{text("roles.add.choose")}</Button>
     </div>

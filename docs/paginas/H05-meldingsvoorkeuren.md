@@ -33,6 +33,7 @@ Kiezen welke meldingen ook per mail komen. In de app komt alles.
 - **Per groep, niet per soort.** Dertig schakelaars zet niemand goed.
 - **Elke mail heeft onderaan een link hierheen.**
 - **Geen nieuwsbrief en geen reclame** via deze weg. Kordis mailt alleen over wat er in het account gebeurt. Nieuws over het product is een aparte keuze, die uit staat.
+- **De opbouw (26-12).** Een kaart Per mail met een rij per groep: de groep en wat erin zit links, de schakelaar rechts, ook op een telefoon, zodat de pagina daar niet twee keer zo lang wordt. Opgeslagen verschijnt links van de schakelaar, op de regel van de groep, zonder dat er iets verschuift. Termijnen en Verzoeken om te tekenen hebben Altijd per mail op de plek van de schakelaar, ook op een telefoon. Dat de keuzes voor elke onderneming gelden en dat Kordis geen nieuws mailt, staat onderaan in de kaart, zoals bij Agenda koppelen.
 
 ## 10. Met Planning (P.2, 24-12)
 

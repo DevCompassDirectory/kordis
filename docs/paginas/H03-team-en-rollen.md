@@ -46,6 +46,7 @@ Collega's toegang geven en bepalen wat ze mogen. Met rollen zijn hier de rechten
 - **Geen prijs per collega en geen grens aan het aantal.** Het abonnement is een bedrag. Besloten op 19-12.
 - **Een medewerker uitnodigen (P.8).** Bij de rol medewerker kiest de eigenaar ook zijn rollen op het werk uit Onze rollen. Ze gaan mee in de uitnodiging en gelden na het accepteren. Eigen personeel (J6) opent dit venster met `?uitnodigen=medewerker`.
 - **Een collega die zelf zzp'er is**, houdt zijn eigen onderneming gescheiden. De eigenaar ziet hier niets van zijn paspoort of klussen.
+- **De opbouw (26-12).** Je team is een kaart met het aantal en Collega uitnodigen rechts in de kop. Per collega de avatar naast de naam met het e-mailadres, de twee data (Lid sinds, Laatst ingelogd) onder elkaar in een eigen kolom, de rol als keuze en het menu ⋯ met Eigenaarschap overdragen en, onder een lijn, Toegang intrekken. Je eigen rol staat als woord op de plek waar bij de anderen de keuze staat, met de tekst op dezelfde lijn. Bij een crewlid staat onder de rol wat dat betekent. Op een telefoon staat alles onder de naam. Open uitnodigingen is een eigen kaart, met dezelfde kolommen: het adres, de data, de rol, en Opnieuw sturen en Intrekken. In de vensters Collega uitnodigen en Eigenaarschap overdragen staan de knoppen onderaan rechts onder een lijn: Annuleren, dan de handeling. De handeling hoort bij het formulier, dus Enter in een veld verstuurt het ook. Wat een rol mag is een dichtgevouwen kaart.
 
 ## 9. Open punten
 

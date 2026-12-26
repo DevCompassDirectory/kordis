@@ -23,7 +23,9 @@ describe("Button", () => {
         <Button variant="danger">Verwijderen</Button>
       </>,
     );
-    expect(screen.getByRole("button", { name: "Standaard" }).className).toContain("border-border-default");
+    expect(
+      screen.getByRole("button", { name: "Standaard" }).className,
+    ).toContain("border-border-default");
     const danger = screen.getByRole("button", { name: "Verwijderen" });
     expect(danger.className).toContain("bg-transparent");
     expect(danger.className).not.toContain("bg-interactive");
@@ -55,8 +57,36 @@ describe("Button", () => {
     );
     await user.tab();
     expect(screen.getByRole("link", { name: "Startpunt" })).toHaveFocus();
-    expect(screen.getByRole("link", { name: "Startpunt" })).toHaveAttribute("href", "/start");
-    expect(screen.getByRole("link", { name: "Buiten" })).toHaveAttribute("href", "https://example.com");
-    expect(screen.getByRole("link", { name: "Buiten" })).not.toHaveAttribute("target");
+    expect(screen.getByRole("link", { name: "Startpunt" })).toHaveAttribute(
+      "href",
+      "/start",
+    );
+    expect(screen.getByRole("link", { name: "Buiten" })).toHaveAttribute(
+      "href",
+      "https://example.com",
+    );
+    expect(screen.getByRole("link", { name: "Buiten" })).not.toHaveAttribute(
+      "target",
+    );
+  });
+
+  it("can belong to a form it does not stand in, such as Opslaan in the footer of a Modal", () => {
+    renderUi(
+      <>
+        <form id="invite-member" />
+        <Button type="submit" form="invite-member">
+          Uitnodigen
+        </Button>
+        <Button href="/start" form="invite-member">
+          Naar het Startpunt
+        </Button>
+      </>,
+    );
+    const submit = screen.getByRole("button", { name: "Uitnodigen" });
+    expect(submit).toHaveAttribute("form", "invite-member");
+    expect((submit as HTMLButtonElement).form?.id).toBe("invite-member");
+    expect(
+      screen.getByRole("link", { name: "Naar het Startpunt" }),
+    ).not.toHaveAttribute("form");
   });
 });

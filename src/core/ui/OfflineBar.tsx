@@ -28,7 +28,11 @@ export function OfflineBar() {
   const text = useText();
   if (online) return null;
   return (
-    <div role="status" data-offline className="sticky top-0 z-40 border-b border-alert-br bg-surface-sunken px-4 py-2 text-center text-[14px] leading-[22px] text-text">
+    <div
+      role="status"
+      data-offline
+      className="sticky top-0 z-40 border-b border-alert-br bg-surface-sunken px-4 py-2 text-center text-[14px] leading-[22px] text-text"
+    >
       {text("common.state.offline")}
     </div>
   );

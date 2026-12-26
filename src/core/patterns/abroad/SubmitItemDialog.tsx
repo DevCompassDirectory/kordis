@@ -7,12 +7,29 @@ import "~/core/i18n/upload";
 import type { CountryItem } from "~/core/status/abroad";
 import { formatDay } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
-import { Button, Field, FileDropzone, Modal, TextInput, useToast } from "~/core/ui";
+import {
+  Button,
+  Field,
+  FileDropzone,
+  Modal,
+  TextInput,
+  useToast,
+} from "~/core/ui";
 
 /** Is geregeld, with an optional file and reference (E4.3 4). The company marks only its own items. */
-export function SubmitItemDialog({ item, submit: send, title, requireFile = false, onClose, onDone }: {
+export function SubmitItemDialog({
+  item,
+  submit: send,
+  title,
+  requireFile = false,
+  onClose,
+  onDone,
+}: {
   item: CountryItem;
-  submit: (file: File | null, reference: string) => Promise<{ ok: true } | { ok: false; error: { code: string } }>;
+  submit: (
+    file: File | null,
+    reference: string,
+  ) => Promise<{ ok: true } | { ok: false; error: { code: string } }>;
   title?: string;
   requireFile?: boolean;
   onClose: () => void;
@@ -49,14 +66,24 @@ export function SubmitItemDialog({ item, submit: send, title, requireFile = fals
             {text("common.cancel")}
           </Button>
           <Button loading={busy} onClick={() => void submit()}>
-            {requireFile ? text("job.abroad.submit") : text("abroad.own.markDone")}
+            {requireFile
+              ? text("job.abroad.submit")
+              : text("abroad.own.markDone")}
           </Button>
         </>
       }
     >
       <div className="flex flex-col gap-4">
-        {item.dueOn && <p className="m-0 text-[14px] text-text-secondary">{text("status.foreign.to_submit", { date: formatDay(item.dueOn) })}</p>}
-        <Field label={text("abroad.own.file")} optional={!requireFile} error={fileError ? text("upload.failed.type") : undefined}>
+        {item.dueOn && (
+          <p className="m-0 text-[14px] text-text-secondary">
+            {text("status.foreign.to_submit", { date: formatDay(item.dueOn) })}
+          </p>
+        )}
+        <Field
+          label={text("abroad.own.file")}
+          optional={!requireFile}
+          error={fileError ? text("upload.failed.type") : undefined}
+        >
           <FileDropzone
             chooseLabel={file ? text("upload.replace") : text("upload.choose")}
             dropLabel={text("upload.drop")}
@@ -71,10 +98,18 @@ export function SubmitItemDialog({ item, submit: send, title, requireFile = fals
               setFileError(false);
             }}
           />
-          {file && <p className="m-0 mt-2 text-[13px] text-text-secondary">{text("upload.done")}</p>}
+          {file && (
+            <p className="m-0 mt-2 text-[13px] text-text-secondary">
+              {text("upload.done")}
+            </p>
+          )}
         </Field>
         <Field label={text("job.abroad.reference")} optional>
-          <TextInput name={`abroad-reference-${item.itemId}`} value={reference} onChange={setReference} />
+          <TextInput
+            name={`abroad-reference-${item.itemId}`}
+            value={reference}
+            onChange={setReference}
+          />
         </Field>
       </div>
     </Modal>

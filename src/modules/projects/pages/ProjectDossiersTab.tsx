@@ -7,18 +7,37 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router";
 import "~/core/i18n/projects";
 import { useText } from "~/core/i18n/useText";
-import { WaitingList } from "~/core/patterns";
+import { personStepColumns, WaitingList } from "~/core/patterns";
 import { href } from "~/core/routing/paths";
-import { Button, EmptyState, ErrorState, InlineNotice, List, ListGroup, Skeleton, useToast } from "~/core/ui";
+import {
+  Button,
+  Card,
+  EmptyState,
+  ErrorState,
+  InlineNotice,
+  List,
+  ListGroup,
+  Skeleton,
+  useToast,
+} from "~/core/ui";
 import { fetchProjectAbroad } from "~/modules/projects/abroad";
 import { fetchProjectChain, hasChain } from "~/modules/projects/chain";
 import { MessagesDialog } from "~/modules/projects/components/MessagesDialog";
 import { PersonRow } from "~/modules/projects/components/PersonRow";
-import { fetchPeople, groupByRole, type People, type PeoplePerson, watchProject } from "~/modules/projects/people";
+import {
+  fetchPeople,
+  groupByRole,
+  type People,
+  type PeoplePerson,
+  watchProject,
+} from "~/modules/projects/people";
 import ProjectAbroadTab from "~/modules/projects/pages/ProjectAbroadTab";
-import ProjectChainTab, { chainKey } from "~/modules/projects/pages/ProjectChainTab";
+import ProjectChainTab, {
+  chainKey,
+} from "~/modules/projects/pages/ProjectChainTab";
 import ProjectDocumentsTab from "~/modules/projects/pages/ProjectDocumentsTab";
 import { useProjectOutlet } from "~/modules/projects/pages/ProjectPage";
+import { stepFigures } from "~/modules/projects/projectSteps";
 import { dossierSections } from "~/modules/projects/projectSteps";
 import { projectKey } from "~/modules/projects/useProject";
 import { useOpenDossier } from "~/modules/projects/useOpenDossier";
@@ -30,10 +49,20 @@ export default function ProjectDossiersTab() {
   const toast = useToast();
   const queryClient = useQueryClient();
   const { project } = useProjectOutlet();
-  const people = useQuery({ queryKey: ["projectPeople", project.id], queryFn: () => fetchPeople(project.id) });
+  const dossierCount = stepFigures(project.people).dossiers;
+  const people = useQuery({
+    queryKey: ["projectPeople", project.id],
+    queryFn: () => fetchPeople(project.id),
+  });
   // The same queries as the parts, so a part that does not apply is not there (E4.1 3).
-  const abroad = useQuery({ queryKey: ["projectAbroad", project.id], queryFn: () => fetchProjectAbroad(project.id) });
-  const chain = useQuery({ queryKey: chainKey(project.id), queryFn: () => fetchProjectChain(project.id) });
+  const abroad = useQuery({
+    queryKey: ["projectAbroad", project.id],
+    queryFn: () => fetchProjectAbroad(project.id),
+  });
+  const chain = useQuery({
+    queryKey: chainKey(project.id),
+    queryFn: () => fetchProjectChain(project.id),
+  });
   const { refetch } = people;
   const [messaging, setMessaging] = useState<PeoplePerson | null>(null);
 
@@ -41,7 +70,9 @@ export default function ProjectDossiersTab() {
     () =>
       watchProject(project.id, () => {
         void refetch().then(() => toast.confirm(text("people.updated")));
-        void queryClient.invalidateQueries({ queryKey: projectKey(project.id) });
+        void queryClient.invalidateQueries({
+          queryKey: projectKey(project.id),
+        });
       }),
     [project.id, refetch, toast, text, queryClient],
   );
@@ -56,12 +87,21 @@ export default function ProjectDossiersTab() {
   const ready = people.isSuccess && abroad.isSuccess && chain.isSuccess;
   useEffect(() => {
     const id = location.hash.slice(1);
-    if (ready && id) sections.current?.querySelector(`#${CSS.escape(id)}`)?.scrollIntoView?.({ block: "start" });
+    if (ready && id)
+      sections.current
+        ?.querySelector(`#${CSS.escape(id)}`)
+        ?.scrollIntoView?.({ block: "start" });
   }, [ready, location.hash]);
 
   let body;
   if (people.isError) {
-    body = <ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={refresh} />;
+    body = (
+      <ErrorState
+        title={text("common.state.failed.title")}
+        body={text("common.state.failed.body")}
+        onRetry={refresh}
+      />
+    );
   } else if (people.isPending) {
     body = (
       <div aria-hidden="true" className="flex flex-col gap-3">
@@ -72,7 +112,23 @@ export default function ProjectDossiersTab() {
   } else if (!people.data) {
     body = <EmptyState title={text("common.error.notFound")} />;
   } else {
-    body = <DossierPeople projectId={project.id} data={people.data} onMessage={setMessaging} onChanged={refresh} />;
+    body = (
+      <DossierPeople
+        projectId={project.id}
+        data={people.data}
+        // The count of Dossiers stands in words at the top of its card (E4 7); the steps are tabs without counts (D.7).
+        count={
+          dossierCount.total > 0
+            ? text("project.steps.dossiers.done", {
+                complete: dossierCount.complete,
+                total: dossierCount.total,
+              })
+            : null
+        }
+        onMessage={setMessaging}
+        onChanged={refresh}
+      />
+    );
   }
 
   return (
@@ -80,7 +136,8 @@ export default function ProjectDossiersTab() {
       {people.data && <CompletedNotice data={people.data} />}
       {body}
       <div ref={sections} className="flex flex-col gap-8">
-        <Section id={documentsAnchor} title={text("project.section.documents")}>
+        {/* Documenten is one card with its title in the header; the part keeps its anchor. */}
+        <Section id={documentsAnchor}>
           <ProjectDocumentsTab />
         </Section>
         {abroad.data?.active && (
@@ -94,17 +151,50 @@ export default function ProjectDossiersTab() {
           </Section>
         )}
       </div>
-      {messaging && <MessagesDialog person={messaging} onClose={() => setMessaging(null)} onSent={refresh} />}
+      {messaging && (
+        <MessagesDialog
+          person={messaging}
+          onClose={() => setMessaging(null)}
+          onSent={refresh}
+        />
+      )}
     </div>
   );
 }
 
-function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+/**
+ * A part of Dossiers with its anchor (E4 6). Buitenland and Keten hold more cards, so their title stands above
+ * them, as the parts of Opzet (rule 5). Without a title the part is one card that names itself.
+ */
+function Section({
+  id,
+  title,
+  children,
+}: {
+  id: string;
+  title?: string;
+  children: ReactNode;
+}) {
+  if (!title)
+    return (
+      <div id={id} className="scroll-mt-6">
+        {children}
+      </div>
+    );
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="flex scroll-mt-6 flex-col gap-4">
-      <h2 id={`${id}-title`} className="m-0 text-[19px] leading-7 font-semibold">
-        {title}
-      </h2>
+    <section
+      id={id}
+      aria-labelledby={`${id}-title`}
+      className="flex scroll-mt-6 flex-col gap-4"
+    >
+      <div className="flex min-h-[34px] flex-wrap items-center justify-between gap-3">
+        <h2
+          id={`${id}-title`}
+          className="m-0 text-[15px] leading-6 font-semibold"
+        >
+          {title}
+        </h2>
+      </div>
       {children}
     </section>
   );
@@ -114,20 +204,28 @@ function Section({ id, title, children }: { id: string; title: string; children:
 function DossierPeople({
   projectId,
   data,
+  count,
   onMessage,
   onChanged,
 }: {
   projectId: string;
   data: People;
+  /** How many dossiers are complete, in words, on the right of the header. */
+  count: string | null;
   onMessage: (person: PeoplePerson) => void;
   onChanged: () => void;
 }) {
   const text = useText();
   const openComplete = useOpenDossier();
   const [busy, setBusy] = useState<string | null>(null);
-  const accepted = data.people.filter((p) => p.accepted && p.step !== "cancelled" && p.step !== "declined");
-  const roleName = (id: string) => data.roles.find((r) => r.id === id)?.name ?? "";
-  const others = data.people.some((p) => !p.accepted && p.step !== "cancelled" && p.step !== "declined");
+  const accepted = data.people.filter(
+    (p) => p.accepted && p.step !== "cancelled" && p.step !== "declined",
+  );
+  const roleName = (id: string) =>
+    data.roles.find((r) => r.id === id)?.name ?? "";
+  const others = data.people.some(
+    (p) => !p.accepted && p.step !== "cancelled" && p.step !== "declined",
+  );
 
   const open = async (person: PeoplePerson, page: "complete" | "dossier") => {
     setBusy(person.id);
@@ -139,51 +237,92 @@ function DossierPeople({
     .filter((p) => p.step === "you_complete" || p.step === "you_lock")
     .map((p) => ({
       key: p.id,
-      text: text(p.step === "you_complete" ? "people.waiting.complete" : "people.waiting.lock", { name: p.personName }),
+      text: text(
+        p.step === "you_complete"
+          ? "people.waiting.complete"
+          : "people.waiting.lock",
+        { name: p.personName },
+      ),
       action: (
-        <Button variant="secondary" size="sm" loading={busy === p.id} onClick={() => void open(p, p.step === "you_complete" ? "complete" : "dossier")}>
-          {text(p.step === "you_complete" ? "status.step.action.you_complete" : "status.step.action.you_lock")}
+        <Button
+          variant="secondary"
+          size="sm"
+          loading={busy === p.id}
+          onClick={() =>
+            void open(p, p.step === "you_complete" ? "complete" : "dossier")
+          }
+        >
+          {text(
+            p.step === "you_complete"
+              ? "status.step.action.you_complete"
+              : "status.step.action.you_lock",
+          )}
         </Button>
       ),
     }));
 
+  // Who is not here stands in Inhuur: a line under the people, with the way there (E4.1 3).
   const notHere = others ? (
-    <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] leading-[22px] text-text-secondary">
+    <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] leading-5 text-text-secondary">
       {text("people.notHere")}
-      <Button variant="ghost" size="sm" href={href("projectTeam", { id: projectId })}>
+      <Button
+        variant="ghost"
+        size="sm"
+        href={href("projectTeam", { id: projectId })}
+      >
         {text("people.notHere.link")}
       </Button>
     </p>
-  ) : null;
+  ) : undefined;
 
-  if (accepted.length === 0) {
-    return (
-      <div className="flex flex-col gap-4">
-        <EmptyState
-          title={text("people.empty.dossiers.title")}
-          body={text("people.empty.dossiers.body")}
-          action={
-            <Button variant="secondary" href={href("projectTeam", { id: projectId })}>
-              {text("people.notHere.link")}
-            </Button>
-          }
-        />
-      </div>
-    );
-  }
-
+  const groups = groupByRole(accepted, data.roles).filter(
+    (g) => g.people.length > 0,
+  );
   return (
-    <div data-dossier-people="" className="flex flex-col gap-6">
+    <div data-dossier-people="" className="flex flex-col gap-4">
       <WaitingList title={text("people.waiting.title")} items={waiting} />
-      <section aria-labelledby="dossier-people-title" className="flex flex-col gap-5">
-        <h2 id="dossier-people-title" className="m-0 text-[19px] leading-7 font-semibold">
-          {text("project.section.people")}
-        </h2>
-        {groupByRole(accepted, data.roles)
-          .filter((g) => g.people.length > 0)
-          .map(({ role, people }) => (
-            <ListGroup key={role.id} title={role.name} count={people.length}>
-              <List columns={["1fr", "auto"]}>
+      {/* One card, a group per role inside one list, as on Projecten (rule 4). */}
+      <Card
+        title={text("project.section.people")}
+        as="h2"
+        region
+        flush
+        action={
+          count ? (
+            <span
+              data-dossiers-count=""
+              className="text-[13px] leading-5 text-text-secondary tabular-nums"
+            >
+              {count}
+            </span>
+          ) : undefined
+        }
+        // With nobody here yet the empty state already gives the way to Inhuur.
+        footer={groups.length > 0 ? notHere : undefined}
+      >
+        {groups.length === 0 ? (
+          // The empty state stands where the people would be, with the way to Inhuur (rule 10).
+          <EmptyState
+            title={text("people.empty.dossiers.title")}
+            body={text("people.empty.dossiers.body")}
+            action={
+              <Button
+                variant="secondary"
+                href={href("projectTeam", { id: projectId })}
+              >
+                {text("people.notHere.link")}
+              </Button>
+            }
+          />
+        ) : (
+          <List bare columns={personStepColumns}>
+            {groups.map(({ role, people }) => (
+              <ListGroup
+                key={role.id}
+                heading="h3"
+                title={role.name}
+                count={people.length}
+              >
                 {people.map((person) => (
                   <PersonRow
                     key={person.id}
@@ -196,11 +335,11 @@ function DossierPeople({
                     onChanged={onChanged}
                   />
                 ))}
-              </List>
-            </ListGroup>
-          ))}
-        {notHere}
-      </section>
+              </ListGroup>
+            ))}
+          </List>
+        )}
+      </Card>
     </div>
   );
 }
@@ -213,13 +352,20 @@ function CompletedNotice({ data }: { data: People }) {
   const [busy, setBusy] = useState(false);
   const finished = params.get("afgerond");
   if (!finished) return null;
-  const next = data.people.find((person) => person.step === "you_complete" && person.id !== finished);
+  const next = data.people.find(
+    (person) => person.step === "you_complete" && person.id !== finished,
+  );
   return (
     <InlineNotice
+      variant="neutral"
       title={text("complete.done")}
       action={
         <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" size="sm" onClick={() => void openComplete(finished, "dossier")}>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => void openComplete(finished, "dossier")}
+          >
             {text("status.step.action.you_lock")}
           </Button>
           {next && (

@@ -131,6 +131,8 @@ De woorden zelf komen in KORDIS-TEKSTEN en in DESIGN 7.2. Voor de relatie, de va
 
 Een primitive mag `useTranslation('common')` gebruiken, voor woorden als Sluiten en optioneel.
 
+**Een datum breekt nooit midden in.** `wholeDates(sentence: string): ReactNode[]` in `core/i18n/wholeDates.tsx` geeft een zin terug waarin elke datum als dd-mm-jjjj een eigen span heeft die niet breekt. De tekst zelf verandert niet. Elke module gebruikt hem voor een zin met een datum, zoals Getekend op 26-12-2026. Er is geen `index.ts` in `core/i18n`: de import gaat naar het bestand. Voor de dagen van een klus is er `Period` (3.5), en in een document doet `documentHtml` het zelf (7.3).
+
 ### 1.7 De drie standen zijn verplicht
 
 ```ts
@@ -166,19 +168,30 @@ Wat op een pagina staat, blijft bij die pagina. Ook daar geldt: kleine bestanden
 ```ts
 interface ButtonProps {
   variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'inverse';   // standaard: secondary. inverse: op een vlak in de merkkleur
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg';  // 28, 34 en 40 pixels hoog; lg is even hoog als een veld
   type?: 'button' | 'submit';
+  form?: string;              // het id van het formulier, voor een knop die erbuiten staat, zoals in de footer van een Modal
   block?: boolean;
   loading?: boolean;          // de enige plek waar een draaiend teken mag
   icon?: ReactNode;
-  href?: string;              // maakt er een link van
+  href?: string;              // maakt er een link van; form telt dan niet
   disabled?: boolean;
   onClick?: () => void;
   className?: string;
   children: ReactNode;
 }
 
-interface CardProps { title?: string; action?: ReactNode; footer?: ReactNode; className?: string; children: ReactNode; }
+interface CardProps {
+  title?: string;
+  count?: number | string;    // gedempt achter de titel, als deel van de kop
+  as?: 'h2' | 'h3';           // standaard h3; h2 voor een kaart direct onder de titel van de pagina
+  region?: boolean;           // de kaart is een gebied met de titel als naam, zoals op het Startpunt
+  action?: ReactNode;         // rechts in de kop; zonder ruimte onder de titel
+  flush?: boolean;            // de body zonder padding: rijen lopen van rand tot rand
+  footer?: ReactNode;         // onder een lijn: Alles bekijken, een aantal of Meer laden
+  className?: string;
+  children: ReactNode;
+}
 interface DefinitionRowProps { label: string; children: ReactNode; }
 
 interface FieldProps {
@@ -188,45 +201,65 @@ interface FieldProps {
   optional?: boolean;         // toont het woord optioneel
   locked?: string;            // waarom het vastligt
   variant?: 'default' | 'question';   // een vraag: groter label, hele breedte (ARCHITECTUUR 3.16)
+  action?: ReactNode;         // een knop op de regel van het veld, size lg; hulp en fout staan onder de hele rij
+  hideLabel?: boolean;        // het label alleen voor een schermlezer, als de titel van de groep erboven het veld al noemt
+  wide?: boolean;             // vervallen: doet niets meer, een Field vult altijd zijn cel
   children: ReactNode;        // het veld leest fout, hulp en vergrendeling uit zijn Field
 }
 
 interface TextInputProps   { name: string; type?: 'text' | 'email' | 'password' | 'tel'; autoComplete?: string; value: string; onChange: (v: string) => void; }
 interface TextareaProps    { name: string; value: string; onChange: (v: string) => void; rows?: number; }
-interface AmountInputProps { name: string; value: number | null; onChange: (cents: number | null) => void; suffix?: string; }
-interface NumberInputProps { name: string; value: number | null; onChange: (v: number | null) => void; min?: number; max?: number; step?: number; suffix?: string; }
+interface AmountInputProps { name: string; value: number | null; onChange: (cents: number | null) => void; suffix?: string; }   // het teken € links in het veld, suffix rechts erin
+interface NumberInputProps { name: string; value: number | null; onChange: (v: number | null) => void; min?: number; max?: number; step?: number; suffix?: string; }   // suffix tot drie tekens in het veld, langer ernaast
 interface TimeInputProps { name: string; value: string; onChange: (v: string) => void; }   // het tijdveld van de browser, 24 uur (P.7)
 interface DateInputProps   { name: string; value: string | null; onChange: (v: string | null) => void; min?: string; max?: string; }
-interface SwitchProps      { name: string; checked: boolean; onChange: (v: boolean) => void; label: string; }
+interface SwitchProps      { name: string; checked: boolean; onChange: (v: boolean) => void; label: string; hideLabel?: boolean; }   // hideLabel: de naam staat er al naast, zoals de titel van een SettingsBlock
 interface CheckboxProps    { name: string; checked: boolean; onChange: (v: boolean) => void; children: ReactNode; }
 interface SelectProps<T>      { name: string; value: T | null; onChange: (v: T) => void; options: Array<{ value: T; label: string; group?: string }>; }
-interface ChoiceGroupProps<T> { name: string; value: T | null; onChange: (v: T) => void; options: Array<{ value: T; label: string; description?: string }>; }
+interface ChoiceGroupProps<T> { name: string; value: T | null; onChange: (v: T) => void; options: Array<{ value: T; label: string; description?: string }>; labelledBy?: string; layout?: 'list' | 'row'; columns?: 1 | 2; }
+// row: een paar korte keuzes als knoppen naast elkaar (DESIGN 11.7, D.4). columns 2: een lijst van vier korte keuzes in twee kolommen vanaf 560 pixels. labelledBy: de id van de kop die de groep noemt, in plaats van een Field
 
-interface ListProps    { columns: string[]; header?: string[]; children: ReactNode; }
-interface ListRowProps { primary: ReactNode; secondary?: ReactNode[]; trailing?: ReactNode; href?: string; stackOnPhone?: boolean; }
-interface ListGroupProps { title: string; count?: number; action?: ReactNode; children: ReactNode; }
+type ListStack = 'sm' | 'lg';   // vanaf 560 of vanaf 980 pixels een raster
+interface ListProps    { columns: readonly string[]; header?: string[]; bare?: boolean; stackBelow?: ListStack; children: ReactNode; }
+// columns: een kolom per cel van een rij, de primary eerst en de trailing laatst. bare: zonder eigen kader, in een kaart
+interface ListRowProps { lead?: ReactNode; primary: ReactNode; secondary?: ReactNode[]; trailing?: ReactNode; href?: string; stackOnPhone?: boolean; }
+// lead: de Avatar voor de naam, in de eerste kolom. secondary: een waarde per kolom. trailing: altijd in de laatste kolom
+interface ListGroupProps { title: string; count?: number; action?: ReactNode; heading?: 'h3' | 'h4' | 'p'; children: ReactNode; }   // heading p: in een voorbeeld op de site
+// useListContext() geeft een rij en een groep het aantal kolommen van hun List, stackBelow en de klassen van het subgrid
 
 interface EmptyStateProps   { icon?: ReactNode; title: string; body?: string; action?: ReactNode; }
 interface ErrorStateProps   { title: string; body?: string; onRetry?: () => void; }
 interface SkeletonProps     { shape: 'row' | 'card' | 'text' | 'pill'; count?: number; }
 interface InlineNoticeProps { variant?: 'neutral' | 'alert'; title: string; body?: ReactNode; action?: ReactNode; }
 
-interface ModalProps         { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; }
+interface ModalProps         { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; wide?: boolean; placement?: 'center' | 'side'; }
+type SidePanelProps = Omit<ModalProps, 'placement'>;   // een paneel van rechts, de hele hoogte (DESIGN 11.5, D.4)
+interface SplitButtonProps   { label: string; onClick: () => void; items: DropdownProps['items']; disabled?: boolean; }   // de hoofdactie met een pijltje voor de andere keuzes (D.4)
+interface TooltipProps       { content: ReactNode; children: ReactElement; side?: 'top' | 'bottom'; }   // donker, bij aanwijzen en focus, Esc sluit (DESIGN 11.6, D.4)
+interface PillProps          { tone?: 'neutral' | 'brand' | 'pink' | 'sky' | 'lila'; dot?: boolean; className?: string; children: ReactNode; }   // een label dat nooit breekt (D.4)
+interface BadgeProps         { count: number; label?: string; }   // het roze getal, nooit rood; niets bij nul, 99+ (DESIGN 5.4, D.4)
 interface ConfirmDialogProps { open: boolean; onClose: () => void; title: string; body: ReactNode; confirmVerb: string; variant?: 'default' | 'danger'; onConfirm: () => Promise<void>; }
-interface TabsProps          { tabs: Array<{ key: string; label: string; count?: number }>; active: string; onChange: (key: string) => void; }
-// tabPanelProps(key) geeft het paneel onder Tabs de id, de rol en de koppeling met zijn tabblad (stap 0.1)
-interface DropdownProps      { trigger: ReactNode; items: Array<{ label: string; onSelect: () => void; danger?: boolean }>; align?: "start" | "end"; }
-interface DisclosureProps    { summary: ReactNode; defaultOpen?: boolean; children: ReactNode; }
-interface AccordionItemProps { title: ReactNode; meta?: ReactNode; aside?: ReactNode; defaultOpen?: boolean; children: ReactNode; }
-// Accordion is de lijst eromheen; AccordionCount is het getal met een woord rechts, neutraal (ARCHITECTUUR 3.102)
+interface TabsProps          { tabs: Array<{ key: string; label: string; count?: number }>; active: string; onChange: (key: string) => void; variant?: 'line' | 'segmented'; end?: ReactNode; }
+// tabPanelProps(key) geeft het paneel onder Tabs de id, de rol en de koppeling met zijn tabblad (stap 0.1). end: alleen bij line
+function useTabOverflow<T extends HTMLElement>(current: unknown): { ref: RefObject<T | null>; fade: string };   // voor elke rij tabs die misschien niet past
+interface DropdownItem       { label: string; onSelect: () => void; danger?: boolean; divider?: boolean; }   // divider: een lijn boven dit item
+interface DropdownProps      { trigger: ReactNode; items: DropdownItem[]; align?: 'start' | 'end'; block?: boolean; buttonClassName?: string; header?: ReactNode; }
+// header: een deel bovenaan dat je niet kunt kiezen en dat het menu zijn naam geeft, zoals wie er is ingelogd
+interface DisclosureProps    { summary: ReactNode; defaultOpen?: boolean; flush?: boolean; children: ReactNode; }   // flush: zonder inspringen onder het pijltje
+interface AccordionProps     { separate?: boolean; children: ReactNode; }   // separate: elk item een eigen kaart, met ruimte ertussen, zoals Per dag
+interface AccordionItemProps { title: ReactNode; meta?: ReactNode; aside?: ReactNode; asideInline?: boolean; defaultOpen?: boolean; onToggle?: (open: boolean) => void; flush?: boolean; children: ReactNode; }
+// asideInline: aside blijft op de regel van de titel. flush: het open deel zonder padding, voor een List bare
+// AccordionCount is het getal met een woord rechts, neutraal (ARCHITECTUUR 3.102)
 
 interface FileDropzoneProps { accept: Array<'pdf' | 'jpg' | 'png'>; maxSizeMb?: number; onSelect: (file: File) => void; reason?: string; uploading?: boolean; }
-interface AvatarProps       { name: string; src?: string | null; size?: 'sm' | 'md' | 'lg'; }
+interface AvatarProps       { name: string; src?: string | null; size?: 'sm' | 'md' | 'lg'; tone?: 'pink' | 'sky' | 'lila'; }   // 20, 28 en 40 pixels; de kleur zegt niets over de persoon
 
 // core/ui/useToast.ts
 toast.confirm('...');                 // stil, verdwijnt vanzelf
 toast.problem('...', { onRetry });
 ```
+
+`useTabOverflow`, `DropdownItem` en `ListStack` komen uit `core/ui`; `useListContext`, `listWide` en `subgridRow` uit `core/ui/List`.
 
 De regels die hier gelden:
 
@@ -235,16 +268,37 @@ De regels die hier gelden:
 - **Optioneel staat tussen haakjes achter het label**: "Toelichting (optioneel)", zonder gedachtestreepje (ARCHITECTUUR 3.15).
 - **`danger` krijgt bij hover `--danger-bg`**, nooit de kleur van een uitkomst.
 - **`AmountInput` werkt in centen** en toont € 47,50. Het veld is leeg tot iemand typt. Er bestaat geen prop voor een voorbeeldbedrag (4.5).
-- **`List` is een raster met vaste kolommen**, geen flexbox. Elke rij is een `subgrid` van de lijst, zodat de kolommen in elke rij gelijk staan. Onder 560 pixels, het eerste breekpunt uit ARCHITECTUUR 3.3, wordt een rij een gestapelde regel.
-- **`ListGroup`** is nieuw: een kop met een telling boven een deel van een lijst. Dossiers (E4.1) groepeert per rol, Inhuur per soort (eigen medewerkers, ingehuurd, crew), het blog per maand, de uitvraag per maand.
-- **`Accordion`** is nieuw (ARCHITECTUUR 3.102): een lijst waarin elk item openklapt. Dicht is het een nette regel met de naam, een regel eronder en rechts wat aandacht vraagt; open staan de gegevens en de weg verder. Voor elke lijst van dingen met meer dan twee gegevens, zoals de projecten op E2.
-- **`Disclosure`** is nieuw: iets wat in- en uitklapt. De uitleg bij de uitkomst, Afgewezen en geannuleerd, de acht ingeklapte vragen bij het afronden.
+- **Een `Field` heeft geen vaste breedte.** Hij vult zijn cel, en het formulier kiest de kolommen: `grid gap-4 sm:grid-cols-2`, zodat de rechterranden van de velden gelijk liggen. `TextInput`, `DateInput`, `NumberInput`, `AmountInput` en `Select` vullen hun cel ook. Een veld dat smal moet zijn, krijgt een cel of een wrapper met een breedte. Een kort veld met een lange hulptekst, zoals Aantal mensen, beslaat de hele rij met het veld in `sm:w-[calc(50%-0.5rem)]`: het veld eindigt dan op de eerste kolom van het raster eronder en de hulp houdt de volle breedte. `wide` doet niets meer.
+- **Velden en selects zijn 40 pixels hoog.** Een knop op de regel van een veld, zoals Kopieer of Nieuwe rol, staat in `Field.action` en is `size="lg"`, even hoog als het veld. De hulp en de fout staan dan onder de hele rij.
+- **`hideLabel`** is voor een veld dat de titel van zijn groep erboven al noemt: een label herhaalt nooit de titel van zijn groep. Het label blijft er voor een schermlezer. `Switch` heeft hetzelfde, voor een schakelaar naast de titel van een `SettingsBlock`.
+- **Vergrendeld ziet er alleen bij een invoerveld en een tekstvak verzonken en gedempt uit** (read-only). Een select is in CSS altijd `:read-only`; een vergrendelde `Select` is daarom uitgeschakeld via `Field.locked`, en een gewone `Select` heeft de gewone kleur van tekst.
+- **De suffix van `NumberInput`** staat tot drie tekens (%, km, uur) rechts in het veld, en langer (minuten, dagen) naast een veld van 96 pixels. Zo dekt hij het getal nooit af en leest hij nooit als een placeholder. Hij hoort bij de naam van het veld voor een schermlezer.
+- **`ChoiceGroup` met `layout="row"`** houdt zijn eigen breedte. Op een telefoon vult een rij die breekt zijn regels gelijk. Een keuze uit twee tot vier korte opties is een rij; vier korte opties in een lijst krijgen `columns={2}`.
+- **`Card` is de kaart van het Startpunt.** Een kopband van minstens 48 pixels met de titel op 14/20 semibold, het aantal gedempt ernaast (`count`) en de handeling van de kaart rechts, die onder de titel gaat als er geen ruimte is. De body heeft 16 pixels padding, of geen met `flush`: dan lopen een `List bare`, rijen of een accordeon van rand tot rand, en houdt de kaart zijn ronde hoeken. De voet staat onder een lijn, voor Alles bekijken, een aantal of Meer laden; zijn delen staan uit elkaar, het laatste rechts. Geen kaart in een kaart, en geen `List` met een eigen kader in een kaart. Een kaart geeft geen `data-` attributen door: wie ze nodig heeft, zet ze op een div eromheen.
+- **`List` is een raster met vaste kolommen**, geen flexbox. Elke rij is een `subgrid` van de lijst, zodat de kolommen in elke rij gelijk staan. Onder 560 pixels, het eerste breekpunt uit ARCHITECTUUR 3.3, wordt een rij een gestapelde regel: de naam boven, de waarden op een regel met een punt ertussen, of elk op een eigen regel met `stackOnPhone`.
+- **Een kolom per cel.** De primary, elke secondary en de trailing hebben elk een kolom; `trailing` staat altijd in de laatste, ook als een rij minder waarden heeft. `lead`, de Avatar op md (28 pixels), deelt de eerste kolom met de primary en vraagt geen eigen kolom. Heeft een rij meer cellen dan de lijst kolommen, dan zegt de app dat bij de ontwikkeling een keer per lijst met `console.error`, en breekt de trailing naar een eigen regel in plaats van een waarde af te dekken. Hij gooit nooit een fout, zodat een pagina met oude kolommen blijft werken.
+- **Gestapeld begint alles onder de naam.** Met een `lead` springen de waarden en de trailing in met de breedte van de avatar plus de gap, en krijgt de trailing een eigen regel onder de waarden, zodat een knop de naam nooit tot een paar woorden per regel perst. Een lege waarde (`""`) houdt zijn kolom in het raster en valt weg uit de gestapelde regel, zonder punt en zonder gat.
+- **`stackBelow="lg"`** houdt een rij gestapeld tot 980 pixels, de lg van dit project. Dat is voor een brede lijst met vijf of zes kolommen naast het menu van 232 pixels, die tot dan maar 280 tot 700 pixels heeft. Een waarde die gestapeld anders luidt dan in een kolom, geeft beide: een span met `lg:hidden` en een met `max-lg:hidden`.
+- **Kolommen zijn delen van de ruimte** (`minmax(0,Nfr)`), met een vaste ondergrens alleen voor de naam, zodat de kolommen blijven staan welk filter er ook aan is. Een kolom op `max-content` is alleen voor een korte laatste waarde, zoals het tarief. De eerste en de laatste kolom houden ook de padding van de rij (16 pixels), en de eerste ook de avatar met zijn gap (40 pixels): een naamkolom van 13rem laat 152 pixels voor de naam.
+- **`ListGroup`** is een kop met een telling boven een deel van een lijst, en hoort in een `List`: `<List><ListGroup>rijen</ListGroup></List>`. Hij volgt de `stackBelow` van zijn lijst. Buiten een lijst zegt hij dat bij de ontwikkeling met `console.error`. Een groep die los op de pagina zou staan, is een `Card` met de titel en het aantal en een `List bare` erin. Dossiers (E4.1) groepeert per rol, de lijst van de Agenda per week, en het voorbeeld op de site. Inhuur heeft per soort een kaart.
+- **`Accordion`** (ARCHITECTUUR 3.102): een lijst waarin elk item openklapt. Dicht is het een nette regel met de naam, een regel eronder en rechts wat aandacht vraagt; open staan de gegevens en de weg verder. Voor elke lijst van dingen met meer dan twee gegevens, zoals de projecten op E2. `separate` maakt van elk item een eigen kaart, voor grote items zoals de dagen van Per dag.
+- **De aside van een `AccordionItem`.** Een kort ding blijft op elke breedte rechts op de regel van de titel: een `AccordionCount` met alleen een getal doet dat vanzelf, voor iets anders kort is er `asideInline`. Een aside met woorden, zoals 2 wachten op jou, gaat op een telefoon onder de titel, zodat hij de titel nooit perst.
+- **`flush` op een `AccordionItem`** haalt de padding van het open deel weg, voor een `List bare` met rijen van rand tot rand. Een archief onder een kaart, zoals Afgewezen en geannuleerd of Eerdere intakes, is `<Accordion separate><AccordionItem flush aside={<AccordionCount>…}>` direct onder die kaart, nooit een `Disclosure` erin. In een `Card flush` staat een `AccordionItem` in een gewone `ul`, zonder het kader van `Accordion`, zoals de negen gezichtspunten op E8.
+- **`Disclosure`** klapt een uitleg in en uit: een zin of twee, nooit een lijst. Een lijst klapt in met `Accordion`. De inhoud houdt de kleur van de tekst eromheen; een stillere regel geeft zichzelf zijn kleur. `flush` haalt het inspringen onder het pijltje weg. De uitleg bij de uitkomst, de voorbeelden bij een vraag, de uitleg bij een vraag van de intake, en de vragen op de site.
 - **Een modal onderbreekt alleen voor iets wat niet terug te draaien is.**
+- **De titel van een `Modal` en een `SidePanel`** staat op 15/24 semibold, als een deel van een pagina. Open is het venster een kolom: alleen de body schuift, en de footer met de knoppen blijft altijd in beeld, ook bij een paneel op een telefoon. Alleen open zet het de weergave, zodat een gesloten venster verborgen blijft. Een venster in het midden is 460 pixels breed, met `wide` 820; een paneel 480, met `wide` 720. Onder 560 pixels staat een venster onderaan en een paneel over de hele breedte.
+- **De knoppen van een venster staan in `footer`**, rechts onder een lijn: Annuleren (secondary) en dan de handeling (primary of danger). In een paneel met meer knoppen staat de volgende stap rechts en wat iets beëindigt, zoals Annuleren of Aanvraag intrekken, links; op een telefoon over de hele breedte. Een formulier in de body wordt verstuurd met `<Button type="submit" form="id-van-het-formulier">` in de footer. De browser ziet die knop dan als de knop van het formulier, dus Enter in een veld kiest hem ook. Het id is uniek op de pagina.
+- **Een venster waarvan de inhoud laadt, houdt zijn hoogte.** De vaste delen, zoals de uitleg en het zoekveld, staan er meteen, en het skelet en de lijst delen een wrapper met een minimale hoogte.
 - **De maximale grootte van een bestand is tien megabyte.**
-- **Geen groen bij een melding.** Groen bestaat op een plek: de uitkomst Zelfstandig.
-- **De titel van een melding** staat op 15 met gewicht 500.
+- **Geen groen bij een melding.** Groen bestaat op een plek: de uitkomst Zelfstandig. Een melding heeft een paarse rand bovenaan, bij een probleem een rode (DESIGN 11.6).
+- **De titel van een melding** staat op 14 met gewicht 600 (DESIGN v2).
+- **`InlineNotice`** geeft de zin een basis van 16rem: een handeling in `action` die er niet naast past, gaat eronder.
+- **`Pill` heeft nooit een rand en breekt nooit**, in geen enkele toon: een lange tekst kapt af met een beletselteken. Neutraal staat op `bg-surface-side` (neutral-100 in licht, #131128 in donker), omdat `surface-sunken` (#fbfaff) op een witte kaart bijna onzichtbaar was (DESIGN `.k-pill`). Een uitkomst is altijd een `OutcomePill`, met een rand. Roze, blauw en lila zijn nooit voor een fout, een waarschuwing of een uitkomst.
+- **`Tabs` heeft twee varianten.** `line` voor tabs op een pagina, met 10 pixels aan elke kant op een telefoon en 12 vanaf 560; `segmented` voor twee of drie keuzes in een blok, zoals Per dag en Per persoon, of een tweede rij onder `PageTabs`. `end` zet iets rechts op dezelfde onderlijn, zoals een link of een ghost-knop; de lijn loopt onder de tabs en `end` samen door.
+- **`useTabOverflow` is de enige plek voor tabs die niet passen** (ARCHITECTUUR 3.119). De rij schuift opzij zonder schuifbalk, de rand waar er meer is vervaagt over 32 pixels, en de tab waar je bent (`aria-current="page"` of `aria-selected="true"`) blijft 32 pixels van die rand: na het laden, na een wissel, als de rij of een tab van maat verandert, en na `document.fonts.ready`. `PageTabs` en de line-variant van `Tabs` gebruiken hem; een eigen rij tabs ook.
+- **`Dropdown`**: een handeling die iets beëindigt, zoals Archiveren, Intrekken of Uitloggen, staat als laatste in Meer, met `divider` erboven. `header` geeft het menu een naam; zonder header heet het menu naar zijn knop. Escape sluit het menu, ook als de focus nog op de knop staat. Na een klik gaat de focus naar het eerste item zodra het menu staat, zodat de pijltjes meteen werken.
 
-Tokens die sinds 1.3 van DESIGN zijn bijgekomen en die we houden: `--elevation-sm` en `--elevation-md` in plaats van de schaduwen, en `--danger-bg`. De lettertypen staan op onze eigen server. Er is geen schreefletter, ook niet op de site.
+Tokens die sinds 1.3 van DESIGN zijn bijgekomen en die we houden: `--elevation-sm` en `--elevation-md` in plaats van de schaduwen, en `--danger-bg`. De lettertypen staan op onze eigen server. Er is geen schreefletter, ook niet op de site. Sinds DESIGN v2 (26-12) komen daar `--surface-side`, `--on-interactive`, de accenten roze, blauw en lila en `--gradient-brand` bij; ze gaan in D.4 naar `src/index.css` (ARCHITECTUUR 3.112).
 
 ---
 
@@ -299,7 +353,9 @@ Een chip voor tien soorten. Het type voorkomt dat de status van een klus op een 
 interface DeadlineRowBase {
   title: string;
   requiredFor?: { orgName: string; roles: string[] };   // wie dit vraagt, voor welke rollen
+  detail?: ReactNode;               // een stille regel onder de datum, zoals de uitgever of de verzekeraar
   action?: ReactNode;
+  now?: Date;                       // voor een test of een voorbeeld: het moment dat als nu telt
 }
 
 type DeadlineRowProps = DeadlineRowBase & (
@@ -314,6 +370,8 @@ Een bouwsteen voor vier soorten, zoals besloten. Wat er sinds 1.2 bij is:
 - **`self_check`** bij een melding voor het buitenland toont Zelf nagaan, neutraal, met de link naar de instantie. Geen verplichting en geen vrijstelling.
 - **`startsOn`** bij een certificaat: verloopt het voor de eerste dag van de klus, dan zegt de regel dat. Een certificaat dat vandaag geldig is en voor de klus verloopt, telt als ontbrekend (DATABASE 6.1).
 - **`requiredFor`** zegt voor welke rol het bedrijf dit vraagt. Kordis zegt niet dat het wettelijk verplicht is.
+- **`detail`** is een regel van 12/18 gedempt, direct onder de datum in de kolom van de tekst. Wat een regel van een certificaat of een verzekering erbij geeft, zoals de uitgever, of de verzekeraar met het polisnummer en het bedrag, staat hier, nooit in een wrapper onder de regel met een eigen inspringing.
+- **Op een telefoon gaat `action` onder de tekst**, ingesprongen met het vierkantje plus de gap (50 pixels), zodat hij gelijk staat met de tekst.
 
 De regels blijven: geldig is neutraal, Ontbreekt is geen fout, elke regel toont een datum.
 
@@ -355,14 +413,25 @@ export function personStepText(step: PersonStep, viewer: PersonStepInput['viewer
 interface PersonStepRowProps {
   person: PartyRef;                 // 4.3
   step: PersonStep;
-  waitingOn?: string;               // de voornaam bij "Wacht op Mark"
-  since?: string;
+  onOpen?: () => void;              // de naam opent de persoon, zoals zijn paneel in Inhuur; de naam is dan een knop
+  avatarTone?: AvatarProps['tone']; // het accent van de avatar, zoals sky voor de mensen in Inhuur; zegt niets
+  waitingOn?: string;               // de voornaam bij "Wacht op Mark", of het bedrijf voor de zzp'er
+  since?: string;                   // een dag, voor "Uitgenodigd, sinds"
   roles?: string[];
+  hideRole?: boolean;               // de rol niet onder de naam, als de groep erboven hem al noemt
   days?: { from: string; to: string };
   missingRequired?: number;
-  action?: PageAction;              // de ene handeling
-  menu?: DropdownProps['items'];
+  actionHref?: string;              // waar de ene handeling heen gaat; het woord komt uit de stand
+  onAction?: () => void;            // of de handeling op de pagina zelf, zoals Herinner (E4.1 4)
+  actionBusy?: boolean;
+  notes?: string[];                 // regels onder de stand: wat ontbreekt, de andere rollen, een bericht
+  menu?: ReactNode;                 // een menu na de handeling: Klus bekijken, Bericht sturen, Annuleren
+  viewer?: PersonStepInput['viewer'];
+  stateText?: string;               // de woorden van de stand als een pagina een andere kant toont, zoals Geaccepteerd in Inhuur (J2 3); dan geen handeling
 }
+
+export const personStepColumns = ['minmax(0,1fr)', 'auto', 'auto'] as const;   // wie, de stand, de handeling met het menu
+export function Period({ days }: { days: { from: string; to: string } }): ReactNode;   // common.period, '11-01 tot en met 18-01-2027'
 ```
 
 | Stand | In woorden | De handeling |
@@ -382,6 +451,10 @@ interface PersonStepRowProps {
 - **Er staat nooit een uitkomst in deze regel.** Hier staat of het compleet is.
 - **Bij ontbrekende certificaten staat een teken met het aantal.** Welke het zijn, toont de pagina alleen als de persoon de klus heeft geaccepteerd of zijn paspoort deelt.
 - **Een projectleider ziet `waiting_planner`** waar een planner `you_lock` ziet.
+- **De avatar is de `lead` van de rij,** op md (28 pixels), zodat op een telefoon de stand en de handeling onder de naam beginnen. De naam staat op 14/20 medium, met een regel van 12/18 gedempt eronder: de rol en de dagen, of zonder die het bedrijf. Die regel breekt tussen zijn delen, nooit in een datum.
+- **Elke lijst van deze rijen gebruikt `personStepColumns`**, zodat de handeling nooit onder de stand valt: `<List bare columns={personStepColumns}>`.
+- **`Period` is de enige manier om de dagen van een klus te tonen.** Het jaar staat er een keer als beide dagen erin vallen, een dag als het een dag is, en een datum breekt nooit. Elke periode in een regel van de app gebruikt hem, en is altijd `common.period`.
+- **`hideRole`** als de groep erboven de rol al noemt, zoals de dossiers per rol op E4.1. **`onOpen`** maakt de naam de weg naar het paneel van de persoon, zoals in Inhuur; dan hoort er in Meer geen apart item voor.
 
 ### 3.6 De keten
 
@@ -551,6 +624,7 @@ interface TermsFormProps {
   presumptionMore?: ReactNode;      // de link onder de melding, van de pagina
   preview?: boolean;                // toont TermsSummary ernaast, zoals de ander het ziet
   errors?: TermsErrors;             // uit checkTerms, per plek
+  intro?: boolean;                  // de zin voor de plek boven het formulier (terms.context.*); standaard aan
 }
 ```
 
@@ -562,6 +636,8 @@ Het formulier wordt een keer gebouwd en op vijf plekken gebruikt: Mijn voorwaard
 - **Zonder btw, en dat staat bij de prijs.**
 - **`context` verandert de uitleg boven het formulier.** Bij het bedrijf staat: vul in wat jullie hebben besproken. De velden zijn dezelfde, met een uitzondering: bij je eigen voorwaarden en bij een vaste afspraak is er geen vast bedrag voor de klus, alleen per uur en per dag (ARCHITECTUUR 3.60).
 - **Het schema is `termsSchema`** en zet de waarden om naar de kolommen van `terms_sets`. Een set wordt nooit gewijzigd: opslaan maakt een nieuwe.
+- **Een blok heeft een intro.** Legt de pagina het er al vlak boven uit, zoals Persoon inhuren, dan krijgt het formulier `intro={false}`.
+- **De opbouw.** Elke groep heeft een kop van 14/20 semibold. Een groep met een veld gebruikt zijn titel als label: het veld krijgt `hideLabel`, en (optioneel) staat achter de titel van de groep. Dat staat er bij elke groep waarin alles optioneel is: Toeslagen, Reisuren, Annuleren, Betaaltermijn en Overig. Prijs, Reiskosten en de eenheid van een vast bedrag als toeslag zijn een rij knoppen (`ChoiceGroup layout="row"`), met het bedrag en de uren op `sm:grid-cols-2` eronder. Verblijf heeft twee kolommen en de maaltijden staan naast elkaar. De toeslagen staan in drie kolommen zolang ze alle drie Geen zijn, en in een rij per soort zodra er een is gekozen; het zijn dezelfde elementen, dus de focus blijft staan. Een ander formulier met een prijs per eenheid, zoals de afspraak met een crew-leverancier, volgt dezelfde opbouw.
 
 ### 4.6 De afspraken lezen, en wat er is veranderd
 
@@ -573,6 +649,7 @@ interface TermsSummaryProps {
   referral?: { orgName: string; feeCents: number; unit: 'hour' | 'day' | 'fixed' | 'percent'; payer: 'hiring_org' | 'worker' };
   presumption?: PresumptionInput;
   density?: 'full' | 'headline';    // headline: alleen prijs, eenheid en toeslagen
+  heading?: boolean;                // de titel De afspraken boven het volle blok; standaard aan
 }
 
 interface TermsChangesProps {
@@ -585,6 +662,7 @@ interface TermsChangesProps {
 ```
 
 - **Beide kanten zien hetzelfde blok.** Er is geen prop voor wie er kijkt.
+- **`heading={false}`** waar de kaart, het paneel of het accordeon eromheen De afspraken al zegt. De titel staat op 14/20 semibold, nooit groter dan de kop van de kaart. De regels hebben een lijn erboven en ertussen, en geen eronder, zodat de laatste op de padding van de kaart eindigt.
 - **Een vergoeding voor bemiddeling is niet te verbergen.** Staat hij in de klus, dan staat hij hier.
 - **Wie geen prijzen mag zien, krijgt het blok niet.** Een gemaskeerd bedrag bestaat niet.
 - **`TermsChanges` toont alleen wat anders is**, met het oude en het nieuwe naast elkaar. Wie voor de derde keer een voorstel krijgt, leest niet alles opnieuw.
@@ -731,12 +809,12 @@ Staat op E10, E12 en E14. De kalender waarin de zzp'er zelf blokkeert (F5) toont
 
 ```ts
 type FilterDef =
-  | { key: string; kind: 'select'; label: string; options: Array<{ value: string; label: string }> }
+  | { key: string; kind: 'select'; label: string; options: Array<{ value: string; label: string }>; allLabel?: string }   // allLabel: de eerste keuze, standaard Alle
   | { key: string; kind: 'period'; label: string }
   | { key: string; kind: 'toggle'; label: string };
 
-interface FilterBarProps { searchLabel?: string; search?: string; onSearch?: (v: string) => void; filters?: FilterDef[]; values: Record<string, string | null>; onChange: (key: string, value: string | null) => void; onReset: () => void; }
-interface FilteredEmptyProps { subject: 'projects' | 'dossiers' | 'jobs' | 'network' | 'inquiries' | 'people'; onReset: () => void; }
+interface FilterBarProps { searchLabel?: string; search?: string; onSearch?: (v: string) => void; filters?: FilterDef[]; values: Record<string, string | null>; onChange: (key: string, value: string | null) => void; onReset: () => void; action?: ReactNode; }
+interface FilteredEmptyProps { onReset: () => void; }   // een tekst voor elke lijst: de TEKSTEN hebben geen tekst per onderwerp
 
 interface HelpLinkProps { article: LearnSlug; }
 
@@ -747,6 +825,9 @@ interface HireGateProps {
 ```
 
 - **De balk bewaart niets.** De stand staat in het adres, via `useListParams`.
+- **Sinds D.6 staan de filters achter een knop Filter** (DESIGN 11.3). Het zoekveld staat in de balk, de knop zegt hoeveel filters aan staan, en telt alleen een echte keuze. Het paneel ligt over de lijst en verschuift niets; Esc en een klik ernaast sluiten het. `action` zet de hoofdactie rechts.
+- **Alles in de balk is 40 pixels hoog.** Filter is zo hoog als het zoekveld, en Wis de filters en de hoofdactie zijn `size="lg"`: een pagina geeft `action={<Button size="lg">…</Button>}` mee. In het paneel staat de periode op twee kolommen.
+- **Filter en Wis de filters zijn een groep** (`data-filter-group`) die als geheel naar de volgende regel gaat. Het zoekveld is hooguit 260 pixels en wordt eerst smaller, tot 200, voor die groep zijn regel verlaat. Op een telefoon heeft het zoekveld de volle breedte. Het paneel van Filter blijft binnen de balk: het schuift naar links zover als nodig, nooit voorbij de linkerrand van de balk.
 - **Filteren op uitkomst kan alleen in het overzicht van dossiers** (E7).
 - **`toggle` is nieuw**, voor Alleen wat op mij wacht.
 - **`HelpLink` toont niets** bij een artikel dat nog niet is gepubliceerd.
@@ -762,10 +843,29 @@ DESIGN zegt niets over grafieken. Besloten bij B.3 (ARCHITECTUUR 3.48):
 | Patroon | Props | Wat het doet |
 |---|---|---|
 | `LineChart` | `data` (dag en aantal), `label` | een lijn over dagen in SVG, zonder pakket. De lijn in de kleur van de knoppen, lichte lijnen erachter, de dagen in de gedempte tekst. Elke dag ook als tekst voor een schermlezer. Licht en donker |
+| `PairedBarChart` | `groups` (label, twee getallen, titel), `firstLabel`, `secondLabel`, `label` | twee staven per groep, zoals bezet tegenover nodig per week (E1, D.7c). De eerste in de kleur van de knoppen, de tweede in lila, met een legenda. Elke groep ook als tekst voor een schermlezer. Nooit groen of oranje |
 | `ShareBar` | `share` | een smalle balk achter een getal voor een aandeel, in de kleur van de knoppen |
 
 Nooit groen of oranje: die zijn voor de uitkomst van een dossier.
 
+
+### 4.12b Overzicht, detailpagina, instellingen en kalender (stap D.6)
+
+De patronen van DESIGN 11 die nog niet bestonden. Ze halen niets op en hebben geen eigen tekst, behalve Wijzigen.
+
+| Patroon | Props | Wat het doet |
+|---|---|---|
+| `StatCard`, `StatRow` | `label`, `value`, `note`, `icon`, `tone`, `href` | een getal op een overzicht (11.2). Vier naast elkaar, twee op een telefoon. Een getal telt, het oordeelt niet: de kleur van het tegeltje zegt niets |
+| `ChartCard` | `title`, `control` | een kaart met een kop en rechts een keuze, zoals de periode |
+| `DetailHeader` | `name`, `mono`, `stand`, `actions`, `meta`, `as` | het tegeltje in het verloop met de letters, de naam, de stand en de knoppen (11.4) |
+| `DetailLayout` | `aside`, `wide`, `asideFirstOnPhone` | het werk links, 260 pixels eigenschappen rechts (300 met `wide`, zoals Inhuur), vanaf 980 pixels; smaller staat de zijkolom onder het werk. Met `asideFirstOnPhone` staat hij dan erboven, voor een pagina waar de eigenschappen het eerste antwoord zijn, zoals E12; in de DOM blijft het werk eerst |
+| `PropertiesPanel` | `blocks`, `labelWidth` | blokken die inklappen, met Wijzigen alleen waar de rol het mag. Een lange waarde breekt af binnen de kolom. De labels staan in een kolom van 96 pixels (`fixed`, standaard), of met `auto` zo smal als het langste label, tot 96: voor een blok met korte labels, zoals Ritme en Dagen |
+| `SettingsBlock` | `title`, `description`, `control`, `inline` | titel en uitleg links, de knop rechts; op een telefoon eronder, of met `inline` ook daar ernaast, voor een schakelaar (11.9) |
+| `MonthGrid` | `month`, `weeks`, `today`, `bars` | een maand als raster (11.10): maandag eerst, het weekend iets donkerder, vandaag paars. Wat er in een balk staat, komt van de module. De maand van de Agenda staat erop |
+
+- **`SettingsBlock`.** De titel staat op 14/20 semibold, de uitleg op 13/20 in `text-secondary`. Zonder uitleg staat de knop midden naast de titel, met een uitleg bovenaan. Een blok heeft een lijn eronder en 16 pixels boven en onder, behalve het eerste bovenaan en het laatste onderaan, zodat een kaart met blokken alleen zijn eigen padding houdt. Een `Switch` als `control` krijgt `hideLabel`: de titel noemt hem al.
+
+`EmptyState` heeft sinds D.6 `points`, een lijst voor een module die uit staat, en `sketch`, met de tekst links en de schets rechts (11.8).
 
 ### 4.13 Berichten in het beheer (stap B.4)
 
@@ -855,37 +955,49 @@ interface SignOffDialogProps {
 `core/patterns/messages/`.
 
 ```ts
+interface ThreadMessage { id: string; body: string; sentAt: string; own: boolean; name: string; role?: string; orgName?: string; }
 interface MessageThreadProps {
-  messages: Array<{ id: string; author: PartyLineProps; sentAt: string; body: string; own: boolean }>;
+  space: 'chat' | 'messages';             // welke teksten: de projectchat of Berichten
+  messages: ThreadMessage[];
   lastReadAt: string | null;
-  closed?: 'archived' | 'left' | 'ended' | 'no_access';   // leesbaar, schrijven kan niet
-  onSend?: (body: string) => Promise<void>;               // ontbreekt als het gesprek dicht is
+  fieldLabel: string;                     // de naam van het veld, van de pagina
+  empty?: string;                         // de zin als er nog niets is
+  notice?: ReactNode;                     // ThreadNotice, bovenaan
+  onSend?: (body: string) => Promise<true | string>;   // true als het verstuurd is, anders de tekst van de fout; ontbreekt als het gesprek dicht is
 }
-interface ReaderCountProps { count: number; names?: PartyLineProps[] }   // names alleen voor eigenaar, planner en projectleider
+export const messageMaxLength = 4000;
+
+interface ReaderCountProps { count: number; names?: Array<{ name: string; group: ReaderGroup; orgName?: string }> | null; projectName: string; }
+// ReaderGroup: 'org' | 'employees' | 'workers' | 'suppliers'. names alleen voor eigenaar, planner en projectleider
+interface ThreadNoticeProps { rules: string[]; closed?: string | null; }   // closed: de zin waarom het gesprek dicht is, uit conversation_closed
 ```
 
 - **Een bericht is niet te bewerken of weg te halen.** Er is geen prop voor.
-- **Per dag gegroepeerd, het nieuwste onderaan,** met een streep bij het eerste ongelezen bericht. Een nieuw bericht komt erbij zonder herladen, via `useSignal` (5.5).
+- **Per dag gegroepeerd, het nieuwste onderaan,** met een streep bij het eerste ongelezen bericht. Een nieuw bericht komt erbij zonder herladen, via Realtime, op nieuwe rijen in `conversation_messages` met een filter op `conversation_id` (ARCHITECTUUR 3.91), niet via `useSignal`. De teller bij Berichten ververst op het signaal van `message_new` en bij het openen.
 - **Het veld houdt maximaal 4000 tekens.** Mislukt het versturen, dan blijft de tekst staan.
-- **`ThreadNotice`** is de vaste regel boven het veld: alleen praktische zaken, werkinstructies horen in de opdracht, niets gaat naar een dossier. Bij een gesloten gesprek zegt hij waarom.
-- **Anderen zien alleen hoeveel er meelezen.** `ReaderCount` krijgt de namen alleen als de functie ze geeft.
+- **`ThreadNotice`** is de vaste regel: alleen praktische zaken, werkinstructies horen in de opdracht, niets gaat naar een dossier. Bij een gesloten gesprek zegt hij waarom. Hij staat bovenaan, boven de berichten, met de regels op 14/22.
+- **De opbouw.** De berichten op 14/22, de regel met de naam op 12/18. Het veld staat 16 pixels onder het laatste bericht, met de hulp links en Versturen (primary) rechts. Op een telefoon blijft het veld onderaan in beeld; vanaf 560 pixels staat het gewoon onder de berichten.
+- **Anderen zien alleen hoeveel er meelezen.** `ReaderCount` krijgt de namen alleen als de functie ze geeft. Het aantal is dan een tekstknop van 13 pixels in de kleur van een link, die een venster opent met de namen per groep.
 
-Staat op J4, J8 en F4. Het blok van de chat op F4 laadt los: mislukt het, dan werkt de rest van de klus.
+Staat op J4, J8 en F4. Het blok van de chat op F4 laadt los: mislukt het, dan werkt de rest van de klus. Gebouwd in P.14 (ARCHITECTUUR 3.110).
 
 ### 4.19 Wat op je wacht, week en raster (Planning, P.5)
 
 ```ts
-interface WaitingListProps { items: Array<{ key: string; text: string; action: ReactNode }> }   // niets in beeld als items leeg is
+interface WaitingListProps { title: string; items: Array<{ key: string; text: string; action: ReactNode }> }   // niets in beeld als items leeg is
 interface WeekNavProps { from: string; unit: 'week' | 'month'; onChange: (from: string) => void }
-interface DayGridProps<Row> {
-  days: string[]; rows: Row[]; rowLabel: (row: Row) => ReactNode;
-  cell: (row: Row, day: string) => ReactNode;    // op een telefoon een lijst per dag
-}
+type DayGridProps<Row> = {
+  days: string[]; rows: Row[]; rowKey: (row: Row) => string; rowLabel: (row: Row) => ReactNode;
+  cell: (row: Row, day: string) => ReactNode;    // een DayGridEntry per shift, of niets; op een telefoon een lijst per dag
+  corner: string;                                // de kop van de eerste kolom, zoals Wie
+} & ({ title: string; label?: string } | { title?: undefined; label: string });   // een van de twee is verplicht
+interface DayGridEntryProps { time: ReactNode; detail?: ReactNode; title?: string; strong?: boolean; }
+// een blokje in een cel: de tijden, de rol gedempt eronder, de naam van de shift in title; strong voor een tweede shift op dezelfde dag
 ```
 
-- **`WaitingList` staat er alleen als er iets wacht,** met een knop per regel. Hij staat op J2, E4.1, J5, J11, J12 en F4.
+- **`WaitingList` staat er alleen als er iets wacht,** met een knop per regel. Het is een kaart van het Startpunt: de titel in de kopband, als h2 en als naam van het gebied, en de regels van rand tot rand op 14/22. Hij staat op J2, E4.1, J5, J11, J12 en F4.
 - **`WeekNav`** heeft Vorige, Volgende en Deze week, en een datum kiezen. Hij staat op J5, J15 en G1.
-- **`DayGrid` staat in een kaart** met een rustige kopregel en de eerste kolom vast links (ARCHITECTUUR 3.102).
+- **`DayGrid` staat in een kaart** met een rustige kopregel en de eerste kolom vast links (ARCHITECTUUR 3.102). Met `title` heeft het raster zelf de kopband van een `Card` (48 pixels, de titel als h2 op 14/20 semibold) en zijn schaduw; zet het dan niet nog in een kaart. Zonder `title` noemt `label` het raster voor een schermlezer. Een dagkolom is zo'n 7rem breed, met een `DayGridEntry` per shift, zodat er veel dagen naast elkaar passen. Zolang er rechts meer is, vervaagt die rand.
 - **`DayGrid` rangschikt niet.** De rijen staan op naam of op project, nooit op wie het meest of het minst staat. Hij staat op J2 (per persoon), J5 en J15.
 - **Gebouwd in P.9.** `WaitingList` krijgt ook de kop (`title`), omdat een bouwsteen geen eigen tekst heeft. `DayGrid` krijgt `rowKey`, en `corner` en `label` voor de kop van de eerste kolom en de naam van de tabel. `ShiftAvailability` heeft per shift een `label`. `Modal` heeft `wide` voor een venster met een eigen formulier, zoals Persoon inhuren boven Inhuur (ARCHITECTUUR 3.100).
 
@@ -902,9 +1014,11 @@ interface RolePickerProps {
 interface CertificateFlagProps { state: 'missing' | 'expiring' | 'expired' | 'not_shared'; children: ReactNode }
 ```
 
+- **Nieuwe rol staat op de regel van het veld**, in `Field.action` met een knop `size="lg"`; de hulp staat onder de hele rij.
+
 - **Een rolnaam krijgt geen meervoud.** Een aantal staat als 4 × stagehand.
 - **Een naam die al een rol is,** vinkt die rol aan in plaats van een tweede te maken (P.7).
-- **`CertificateFlag` is een teken met een woord**, uit `certificateStatus` (V.2). Het woord geeft de pagina mee als `children`, uit haar eigen teksten (P.8). Bij crew van een leverancier ziet het bedrijf alleen `missing` (J12).
+- **`CertificateFlag` is een teken met een woord**, uit `certificateStatus` (V.2). Het woord geeft de pagina mee als `children`, uit haar eigen teksten (P.8). Bij crew van een leverancier ziet het bedrijf alleen `missing` (J12). Vanaf 560 pixels staat hij op 13/20 met een teken van 16 pixels en breekt het woord niet; op een telefoon op 12/18 met een teken van 12, zodat hij in een gestapelde regel past.
 
 `RoleLabels` en `CertificateFlag` staan op E4.1, J6, J12, J13 en J14. `RolePicker` staat op J1, J6, J13 en J14.
 
@@ -917,10 +1031,13 @@ interface CertificateFlagProps { state: 'missing' | 'expiring' | 'expired' | 'no
 | `SiteFrame` | groep A en B | de kop en de voettekst van de site, en de telling van bezoek |
 | `AuthFrame` | groep C | een smalle kaart in het midden, met de kop en de voet van de site eromheen (ARCHITECTUUR 3.38) |
 | `LinkPageFrame` | groep D | het woordmerk, de naam als hij is ingelogd, de vaste voettekst. Geen menu |
-| `AppFrame` | groep E tot en met H | de rail met de wisselaar, de teller van de meldingen |
+| `AppFrame` | groep E tot en met H | de rail met de wisselaar, en sinds D.5 de bovenbalk (`TopBar`): het pad, de knop + (`app/newActions.ts`), de bel en het menu van je account (`AccountMenu`). Onder 560 pixels schuift de rail als menu in van links (ARCHITECTUUR 3.114) |
 | `AdminFrame` | groep T, ons eigen beheer | de schil van `AppFrame` met een eigen menu en een link naar je startpunt. Geen wisselaar, want het beheer hoort bij Kordis en niet bij een onderneming (ARCHITECTUUR 3.46). `app/AdminLayout.tsx` toont I1 aan iedereen behalve de beheerder, en vraagt eerst de code uit een app (`MfaEnroll`, `MfaVerify`, ARCHITECTUUR 3.47) |
 
-De schillen in `core/layout/` krijgen alles als props. De versies die gegevens lezen staan in `app/`.
+De schillen in `core/layout/` krijgen alles als props. De versies die gegevens lezen staan in `app/`. `PageShell` geeft zijn titel door aan het pad in de bovenbalk met `usePageTitle` (`core/layout/shell.tsx`).
+
+- **`TopBar`** (`section`, `newActions`, `bell`, `account`) is 44 pixels hoog. Het pad is het onderdeel en dan de pagina; op de pagina van het onderdeel zelf staat alleen het onderdeel, zonder het nog eens te herhalen. Op een telefoon hebben de knop van het menu en de knop + dezelfde vorm: 32 pixels, een dunne rand en de kleur van het vlak.
+- **`AccountMenu`** (`name`, `settingsHref`, `onSignOut`) is een `Dropdown` met een `header`: Ingelogd als, op 12/18 gedempt, en de naam eronder op 14/20 semibold. Dan Instellingen, Licht of Donker, en Uitloggen als laatste met een lijn erboven.
 
 ### 5.2 De pagina
 
@@ -932,18 +1049,27 @@ interface PageShellProps {
   title: string | null;             // leeg terwijl de gegevens laden
   primaryAction: PageAction | null; // verplicht. Leeg is de vaststelling dat er geen is
   secondaryAction?: PageAction;
-  actionPlacement?: 'header' | 'form';
+  actionPlacement?: 'header' | 'form' | 'bar';   // header: rechtsboven; form: onder het formulier; bar: alleen de balk onderaan
   back?: { label: string; href: string };
   subtitle?: string;
+  eyebrow?: string;                 // een kleine regel boven de titel, zoals de datum op het Startpunt (D.7c)
+  pageName?: string;                // de naam in de bovenbalk en de tab als de titel een begroeting is (D.7c)
+  mark?: ReactNode;                 // voor de titel, zoals het gekleurde tegeltje van een detailpagina (D.7)
+  titleAside?: ReactNode;           // rechts in de rij van de titel, zoals het menu van een detailpagina
   tabs?: ReactNode;
-  width?: 'content' | 'form' | 'wide';
-  help?: LearnSlug;                 // komt met HelpLink, bij de eerste pagina die het nodig heeft (ARCHITECTUUR 3.40)
+  width?: 'content' | 'form' | 'wide';   // 720, 560 of het hele kader van 1180 pixels; de kolom staat links
   status?: ReactNode;               // AutosaveStatus
   notice?: ReactNode;               // een regel bovenaan: ingetrokken, opgezegd, verwijderen aangevraagd
   children: ReactNode;
 }
 
-interface PageTabsProps { tabs: Array<{ key: string; label: string; count?: number; href: string }>; }
+interface PageTabsProps {
+  tabs: Array<{ key: string; label: string; count?: number; waiting?: { count: number; label: string }; separated?: boolean; href: string }>;
+  label: string;                   // de naam van de navigatie
+  current?: string | null;         // de key van de tab waar je bent
+  end?: ReactNode;                 // rechts op de onderlijn, zoals bij Tabs
+}
+// waiting: het roze getal van wat op jou wacht. separated: een dunne lijn voor deze tab, zoals voor Chat en Historie
 
 interface StepTabsProps {          // de drie stappen van het project (E4, P.9a, gebouwd in P.9b)
   label: string;                   // de naam van de navigatie: Stappen van dit project
@@ -961,10 +1087,14 @@ interface StepTabsProps {          // de drie stappen van het project (E4, P.9a,
 ```
 
 - **`primaryAction` is verplicht en mag leeg zijn.**
-- **De handeling is gegevens, geen knop.** De schil bepaalt de plek: rechtsboven, of op een telefoon in de balk onderaan. Nooit op twee plekken.
+- **De handeling is gegevens, geen knop.** De schil bepaalt de plek. Met `header` staan beide handelingen vanaf 560 pixels rechtsboven, de tweede eerst. Met `form` staan ze onder de inhoud, links, de primaire eerst, zoals Opslaan onder de kaarten van een formulier. Op een telefoon staan ze in elke plaatsing in de balk onderaan, en `bar` zet ze alleen daar. In de balk staan de twee even breed naast elkaar, de tweede links en de primaire rechts; past dat niet, dan onder elkaar. Nooit op twee plekken tegelijk in beeld.
+- **`secondaryAction`** gaat mee naar de balk; een pagina zet hem nooit zelf onder de inhoud. Een handeling die iets beëindigt, zoals Archiveren of Intrekken, is geen `secondaryAction` maar staat als laatste in Meer, naast de titel in `titleAside`.
+- **De opbouw van de kop** is altijd dezelfde: terug, dan de kop (de `eyebrow`, de titel met `mark` en `titleAside` rechts, en de `subtitle`), dan `notice`, dan `tabs`, dan de inhoud. De titel staat op 24/32 semibold, de subtitel op 14/22 in `text-secondary`. Met een `mark` staan het tegeltje en de titel in een raster: de subtitel begint onder de titel, niet onder het tegeltje. Onder de kop staat 16 pixels als er een notice of tabs volgen, anders 24.
+- **De breedte.** Het kader is hooguit 1180 pixels, met 16 pixels aan de zijkant en 24 vanaf 560. `content` is 720, `form` 560, en `wide` vult het kader. De kolom staat links, nooit gecentreerd in een breed scherm. Een tweede kolom, zoals de zijkolom van een detailpagina, komt met `DetailLayout`.
 - **`disabledReason`** staat als tekst bij de knop, niet in een tooltip.
 - **De schil bezit de `h1`**, en de titel in de tab van de browser.
-- **`notice`** is nieuw. Veel pagina's hebben een regel bovenaan die zegt in welke toestand het geheel is.
+- **`notice`** is een regel bovenaan die zegt in welke toestand het geheel is, zoals ingetrokken of opgezegd. Hij staat onder de kop en boven de tabs, zodat hij bij elke tab hoort.
+- **Tabs die niet passen** schuiven opzij zonder balk; de rand waar er meer is vervaagt, en de tab waar je bent staat in beeld (D.7e, ARCHITECTUUR 3.119). `PageTabs` doet dat met `useTabOverflow` (2).
 - **Een tab is een route**, geen parameter. Het project heeft drie stappen en de tabs Chat en Historie, elk met een eigen adres (E4 6). `PageTabs` krijgt daarom adressen; de stappen gebruiken `StepTabs` (hieronder).
 
 - **`StepTabs` is nieuw (P.9a, ARCHITECTUUR 3.101),** in `core/ui`. Drie grote tegels naast elkaar, op een telefoon onder elkaar zo klein dat ze samen een regel zijn: het nummer en de naam, met het getal. Elke tegel is een link met `aria-current` op de gekozen stap. De stand en het getal zijn tekst die de pagina meegeeft; de tegel kleurt niet groen of oranje, en een stap is nooit op slot. `PageTabs` staat er rustig naast voor Chat en Historie, en later de tabs van een module.
@@ -1054,6 +1184,8 @@ export function buildNavigation(party: ActiveParty): NavItem[];
 - **Wisselen is voor wie bij twee ondernemingen hoort**, bijvoorbeeld zzp'er met een eigen zaak en ook planner bij een bedrijf. Met een onderneming is de wisselaar geen knop.
 - **Uitvragen heeft bij wie inhuurt en ook wordt gevraagd twee tabs** onder een kop.
 - **Tijdens de pilot is er geen groep Modules** in de rail. Er is niets te koop.
+- **De bel staat sinds D.5 in de bovenbalk**, niet meer in de rail. Een getal in de rail is een klein roze bolletje (`Badge`); rood alleen als een termijn verstreken is.
+- **De knop + toont alleen wat de rol mag maken**: Project aanmaken voor wie projecten beheert, Uitvraag maken voor wie uitvragen beheert in een bedrijf. Een projectleider, een medewerker en crew krijgen geen knop.
 - **Een onderdeel staat in de rail zodra zijn pagina bestaat.**
 - **In de navigatie van een zzp'er komt het woord organisatie niet voor.**
 
@@ -1245,7 +1377,11 @@ interface PriceLineProps { labelKey: string; amountCents: number | null; per?: '
 `Prose` en `ProseParts` staan sinds B.4 in `core/content/Prose.tsx`, zodat het voorbeeld in T5 dezelfde opmaak gebruikt als de site (ARCHITECTUUR 3.49).
 
 ```ts
-interface ProseProps { children: ReactNode; }           // leesbare breedte, koppen, lijsten, tabellen
+interface ProseProps { children: ReactNode; size?: 'site' | 'app'; }   // leesbare breedte, koppen, lijsten, tabellen
+// app: een document in de app, zoals een opdrachtbevestiging. Tekst op 14/22, de h1 alleen voor een schermlezer (de pagina heeft de titel), h2 op 14/20 semibold, h3 op 13/20, code en tabellen op 13
+
+// core/content/documentMarkdown.ts
+function documentHtml(markdown: string): string;   // een document als HTML voor Prose, met een regeleinde als regeleinde; een datum als dd-mm-jjjj breekt niet
 
 interface ArticleHeaderProps {
   kind: 'learn' | 'post' | 'legal';
@@ -1271,6 +1407,7 @@ Leren, het blog en de juridische pagina's zijn Markdown in `content/`, met een k
 
 - **Een artikel in Leren toont altijd zijn bron, versie en controledatum.**
 - **Een juridische tekst toont zijn versie.** Dat is de versie die bij een akkoord wordt vastgelegd.
+- **Een document in de app staat in `<Prose size="app">`**, met de HTML uit `documentHtml`. Die zet een datum in een span die niet breekt, alleen in wat je ziet: de Markdown die is vastgelegd en zijn hash blijven gelijk.
 - **Een categorie zonder berichten staat er niet.**
 - **De publieke pagina's worden vooraf naar vaste HTML gebouwd**, voor de vindbaarheid. Daarbij horen een lijst van alle pagina's voor zoekmachines en een feed.
 

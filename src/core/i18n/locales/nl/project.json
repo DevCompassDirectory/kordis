@@ -110,5 +110,8 @@
   "edit.shorten.empty.title": "Dagen met shifts vallen weg",
   "edit.shorten.empty.body_one": "Op de dagen die wegvallen staat {count} shift, zonder mensen. Die gaat weg met de dagen.",
   "edit.shorten.empty.body_other": "Op de dagen die wegvallen staan {count} shifts, zonder mensen. Die gaan weg met de dagen.",
-  "edit.shorten.empty.confirm": "Periode aanpassen"
+  "edit.shorten.empty.confirm": "Periode aanpassen",
+  "form.what": "Het project",
+  "form.where": "Waar",
+  "form.who": "Wie er leidt"
 }

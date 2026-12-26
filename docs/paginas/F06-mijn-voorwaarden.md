@@ -66,6 +66,7 @@ Alleen de zzp'er. Een bedrijf ziet een set pas als de zzp'er hem aanbiedt, en da
 - **Het wijzigen van zijn prijslijst wijzigt geen afspraak.** Wat is getekend, blijft. Dat is waarom een set nooit wordt overschreven.
 - **Dezelfde velden als bij een klus en een vaste afspraak.** Het formulier wordt een keer gebouwd en op drie plekken gebruikt: hier, bij het bedrijf (E12, E6) en bij een ander voorstel (D2, F8).
 - **De regel over de wettelijke grens** wacht op het officiele bedrag.
+- **De opbouw (26-12).** Elk deel is een kaart. Zonder sets staat op de plek van de lijst een kaart die zegt dat hij er nog geen heeft; met sets de lijst, met Set toevoegen rechts in de kop. De set staat in een kaart met de naam als kop, het veld voor de naam in een cel van het raster, Opslaan als de knop van het formulier en Verwijderen aan de andere kant. Daaronder Wat ik met wie heb afgesproken.
 
 ## 9. Open punten
 

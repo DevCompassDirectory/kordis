@@ -23,7 +23,9 @@ Alles wat het bedrijf met een persoon heeft: de vaste afspraken, wat hij deelt, 
 6. **Klussen** bij dit bedrijf: het project, de rol, de dagen en de stand. Met een link naar het dossier.
 7. **Uitvragen** aan deze persoon: de lijst van wat er is gevraagd en wat hij antwoordde, zonder optelling.
 8. **Groepen** waar hij in staat.
-9. **Onderaan:** De relatie beeindigen.
+9. **De relatie beeindigen** staat in Meer in de kop, met een lijn erboven (sinds de herziening van de opmaak, 26-12; eerder onderaan).
+
+**Opmaak (26-12).** E12 is een detailpagina (DESIGN 11.4): links het werk, rechts een kolom. In de kop de naam met de avatar, eronder de onderneming, de plaats en sinds wanneer in het netwerk. Rechtsboven Bericht sturen en Inhuren, en Meer. Links staan Vaste afspraken, Klussen bij jullie, Beschikbaarheid en Paspoort, elk een kaart. Vaste afspraken is een accordeon in een kaart (ARCHITECTUUR 3.102): dicht de naam, de dag van ingang en de stand; open de afspraak met de handtekeningen. Een voorstel of een afspraak die op een handtekening wacht, staat open. Beeindigde afspraken staan onderaan in hetzelfde accordeon. Rechts staan Contact (e-mail en telefoon) en Groepen, met Wijzigen dat het venster Groepen kiezen opent. Die kolom is 300 pixels breed en de labels zijn zo breed als het langste label, zodat een e-mailadres als info@meers-eventsupport.nl op een regel past (ronde twee). Op een telefoon en een tablet staat Contact boven het werk: je zoekt hem daar eerst. Groepen staat er alleen als het bedrijf groepen heeft: ze worden gemaakt in Netwerk. Een open uitnodiging (met Herinner) en een beeindigde relatie zijn een melding onder de kop. Na opzeggen is er geen Inhuren en geen lege kaart Vaste afspraken. Bij Nog een afspraak staat boven het formulier een intro, die van het bedrijf; het formulier van de voorwaarden laat zijn eigen zin dan weg. In Klussen bij jullie blijft de periode heel: naast de stand gaat hij als geheel naar een regel onder de rol.
 
 ## 4. Wat je er kunt doen
 
@@ -80,7 +82,7 @@ Het bedrijf ziet de afspraken die het zelf met deze persoon heeft. Nooit wat hij
 - **Favoriet.** Een markering voor het hele bedrijf (E10 hoofdstuk 10). De persoon ziet hem niet.
 - **Een eigen notitie.** Een blok met een tekst van het bedrijf over deze persoon, met wie hem het laatst wijzigde en wanneer. Eigenaar en planner lezen en schrijven hem. De persoon ziet hem nooit, en hij komt nooit in een dossier, een klus of een uitvraag. Onder het veld: schrijf alleen wat je ook aan hem zou laten lezen. Bij een verzoek om inzage kan de notitie horen bij wat het bedrijf moet geven.
 - **Terugblikken** (J9). Een blok met per afgeronde klus wat het bedrijf gaf en wat de persoon over het bedrijf gaf, zodra het te lezen is, met een link naar J9. Zet de persoon terugblikken op zijn paspoort en deelt hij het, dan staan in blok 4 ook die van andere bedrijven, zonder hun naam, het project en de datum (F1 hoofdstuk 10). Geen gemiddelde en geen optelling.
-- **Projectleider.** Inplannen op zijn eigen projecten, de terugblikken van klussen op zijn eigen projecten. Geen notitie en geen favoriet.
+- **Projectleider.** Inplannen op zijn eigen projecten, de terugblikken van klussen op zijn eigen projecten. Geen notitie en geen favoriet. Geen Bericht sturen: een gesprek met iemand uit het netwerk is van eigenaar en planners (J8 7), en een projectleider begint alleen een gesprek met een collega (P.14).
 - **Een crew-leverancier** heeft geen pagina hier. Hij opent in de tab Afspraken met crew-leveranciers (J10).
 - **Gegevens.** Bestaand: zoals in hoofdstuk 6. Nieuw in stap P.4, de namen zijn een voorstel: `connection_notes` (E10 hoofdstuk 10), `reviews` (J9), de tabellen van J1 en J2 voor de shifts en de open plekken, en voor bezet alleen ja of nee, zoals in Inhuur.
 

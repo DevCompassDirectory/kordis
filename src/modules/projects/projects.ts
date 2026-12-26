@@ -4,7 +4,11 @@
 import { callWithSession } from "~/core/auth/session";
 import type { FunctionResult } from "~/core/data/callFunction";
 import { getSupabase } from "~/core/data/supabase";
-import { type PersonStepInput, type StepFacts, stepInput } from "~/core/status/personStep";
+import {
+  type PersonStepInput,
+  type StepFacts,
+  stepInput,
+} from "~/core/status/personStep";
 
 function client() {
   const c = getSupabase();
@@ -13,17 +17,28 @@ function client() {
 }
 
 /** Nederland and the six countries with rules (DOSSIER 9), in this order. */
-export const workCountries = ["NL", "BE", "DE", "FR", "AT", "CH", "GB"] as const;
+export const workCountries = [
+  "NL",
+  "BE",
+  "DE",
+  "FR",
+  "AT",
+  "CH",
+  "GB",
+] as const;
 export type WorkCountry = (typeof workCountries)[number];
-export const countryKey = (code: string) => `common.country.${code.toLowerCase()}` as `common.country.${Lowercase<WorkCountry>}`;
-export const isWorkCountry = (code: string): code is WorkCountry => (workCountries as readonly string[]).includes(code);
+export const countryKey = (code: string) =>
+  `common.country.${code.toLowerCase()}` as `common.country.${Lowercase<WorkCountry>}`;
+export const isWorkCountry = (code: string): code is WorkCountry =>
+  (workCountries as readonly string[]).includes(code);
 
 export interface Lead {
   profileId: string;
   firstName: string;
   lastName: string;
 }
-export const leadName = (lead: Pick<Lead, "firstName" | "lastName">) => `${lead.firstName} ${lead.lastName}`.trim();
+export const leadName = (lead: Pick<Lead, "firstName" | "lastName">) =>
+  `${lead.firstName} ${lead.lastName}`.trim();
 
 export type Viewer = "manager" | "project_lead";
 
@@ -78,17 +93,28 @@ interface ProjectRow {
 export function contactFrom(raw: unknown): ProjectContact | null {
   if (!raw || typeof raw !== "object") return null;
   const c = raw as Record<string, unknown>;
-  const field = (v: unknown) => (typeof v === "string" && v.trim() !== "" ? v : null);
-  const contact = { name: field(c.name), phone: field(c.phone), email: field(c.email) };
+  const field = (v: unknown) =>
+    typeof v === "string" && v.trim() !== "" ? v : null;
+  const contact = {
+    name: field(c.name),
+    phone: field(c.phone),
+    email: field(c.email),
+  };
   return contact.name || contact.phone || contact.email ? contact : null;
 }
 
 /** The contact in one line, as the head of the project and the job show it: name, phone and e-mail. */
-export const contactLine = (c: ProjectContact) => [c.name, c.phone, c.email].filter(Boolean).join(", ");
+export const contactLine = (c: ProjectContact) =>
+  [c.name, c.phone, c.email].filter(Boolean).join(", ");
 
 function toProject(row: ProjectRow): Project {
   const viewer: Viewer = row.viewer === "manager" ? "manager" : "project_lead";
-  const leads = (row.leads as Array<{ profile_id: string; first_name: string | null; last_name: string | null }>) ?? [];
+  const leads =
+    (row.leads as Array<{
+      profile_id: string;
+      first_name: string | null;
+      last_name: string | null;
+    }>) ?? [];
   const people = (row.people as StepRow[]) ?? [];
   return {
     id: row.id,
@@ -102,7 +128,11 @@ function toProject(row: ProjectRow): Project {
     clientName: row.client_name,
     isAutoCreated: row.is_auto_created,
     archivedAt: row.archived_at,
-    leads: leads.map((l) => ({ profileId: l.profile_id, firstName: l.first_name ?? "", lastName: l.last_name ?? "" })),
+    leads: leads.map((l) => ({
+      profileId: l.profile_id,
+      firstName: l.first_name ?? "",
+      lastName: l.last_name ?? "",
+    })),
     contact: contactFrom(row.contact),
     people: people.map((p) => stepInput(p, viewer)),
     viewer,
@@ -117,22 +147,38 @@ export async function fetchProjects(orgId: string): Promise<Project[]> {
   ]);
   if (overview.error) throw overview.error;
   if (places.error) throw places.error;
-  const byProject = new Map((places.data ?? []).map((p) => [p.project_id, { total: p.total, filled: p.filled }]));
-  return ((overview.data ?? []) as ProjectRow[]).map((row) => ({ ...toProject(row), places: byProject.get(row.id) ?? null }));
+  const byProject = new Map(
+    (places.data ?? []).map((p) => [
+      p.project_id,
+      { total: p.total, filled: p.filled },
+    ]),
+  );
+  return ((overview.data ?? []) as ProjectRow[]).map((row) => ({
+    ...toProject(row),
+    places: byProject.get(row.id) ?? null,
+  }));
 }
 
 /** Null when it does not exist or may not be seen: one answer (I1). */
 export async function fetchProject(id: string): Promise<Project | null> {
-  const { data, error } = await client().rpc("project_detail", { p_project: id });
+  const { data, error } = await client().rpc("project_detail", {
+    p_project: id,
+  });
   if (error) throw error;
   const row = ((data ?? []) as ProjectRow[])[0];
   return row ? toProject(row) : null;
 }
 
 export async function fetchLeadCandidates(orgId: string): Promise<Lead[]> {
-  const { data, error } = await client().rpc("project_lead_candidates", { p_org: orgId });
+  const { data, error } = await client().rpc("project_lead_candidates", {
+    p_org: orgId,
+  });
   if (error) throw error;
-  return (data ?? []).map((r) => ({ profileId: r.profile_id, firstName: r.first_name ?? "", lastName: r.last_name ?? "" }));
+  return (data ?? []).map((r) => ({
+    profileId: r.profile_id,
+    firstName: r.first_name ?? "",
+    lastName: r.last_name ?? "",
+  }));
 }
 
 export interface ProjectValues {
@@ -165,10 +211,18 @@ export const projectValues = (project: Project): ProjectValues => ({
   contactEmail: project.contact?.email ?? "",
 });
 
-const contactOf = (values: ProjectValues) => ({ name: values.contactName, phone: values.contactPhone, email: values.contactEmail });
+const contactOf = (values: ProjectValues) => ({
+  name: values.contactName,
+  phone: values.contactPhone,
+  email: values.contactEmail,
+});
 
 /** `leads` only for owner and planner, who may assign them. */
-export async function createProject(orgId: string, values: ProjectValues, assignLeads: boolean): Promise<string> {
+export async function createProject(
+  orgId: string,
+  values: ProjectValues,
+  assignLeads: boolean,
+): Promise<string> {
   const { data, error } = await client().rpc("create_project", {
     target_org: orgId,
     project_name: values.name,
@@ -191,7 +245,11 @@ export type UpdateOutcome =
   | { outcome: "outside_period"; names: string[] }
   | { outcome: "not_allowed" | "not_found" | "archived" | "invalid" };
 
-export async function updateProject(id: string, values: ProjectValues, assignLeads: boolean): Promise<UpdateOutcome> {
+export async function updateProject(
+  id: string,
+  values: ProjectValues,
+  assignLeads: boolean,
+): Promise<UpdateOutcome> {
   const { data, error } = await client().rpc("update_project", {
     p_project: id,
     p_name: values.name,
@@ -207,15 +265,25 @@ export async function updateProject(id: string, values: ProjectValues, assignLea
   });
   if (error) throw error;
   const row = (data ?? [])[0];
-  if (row?.outcome === "outside_period") return { outcome: "outside_period", names: row.names ?? [] };
+  if (row?.outcome === "outside_period")
+    return { outcome: "outside_period", names: row.names ?? [] };
   if (row?.outcome === "ok") return { outcome: "ok" };
-  return { outcome: (row?.outcome ?? "invalid") as "not_allowed" | "not_found" | "archived" | "invalid" };
+  return {
+    outcome: (row?.outcome ?? "invalid") as
+      "not_allowed" | "not_found" | "archived" | "invalid",
+  };
 }
 
 export type ArchiveOutcome = "ok" | "busy" | "not_allowed" | "not_found";
 
-export async function setArchived(id: string, archived: boolean): Promise<ArchiveOutcome> {
-  const { data, error } = await client().rpc("set_project_archived", { p_project: id, p_archived: archived });
+export async function setArchived(
+  id: string,
+  archived: boolean,
+): Promise<ArchiveOutcome> {
+  const { data, error } = await client().rpc("set_project_archived", {
+    p_project: id,
+    p_archived: archived,
+  });
   if (error) throw error;
   return data as ArchiveOutcome;
 }
@@ -223,20 +291,31 @@ export async function setArchived(id: string, archived: boolean): Promise<Archiv
 export type ProjectTab = "current" | "past" | "archive";
 
 /** Which list a project is in: the archive, or by its last day against today. */
-export function projectTab(project: Pick<Project, "archivedAt" | "endsOn">, today: string): ProjectTab {
+export function projectTab(
+  project: Pick<Project, "archivedAt" | "endsOn">,
+  today: string,
+): ProjectTab {
   if (project.archivedAt) return "archive";
   return project.endsOn < today ? "past" : "current";
 }
 
 /** A month as 2027-06: the project runs in it on at least one day. */
-export const inMonth = (project: Pick<Project, "startsOn" | "endsOn">, month: string) =>
+export const inMonth = (
+  project: Pick<Project, "startsOn" | "endsOn">,
+  month: string,
+) =>
   project.startsOn.slice(0, 7) <= month && project.endsOn.slice(0, 7) >= month;
 
 /** The months the projects of a list run in, in order. */
-export function projectMonths(projects: Array<Pick<Project, "startsOn" | "endsOn">>): string[] {
+export function projectMonths(
+  projects: Array<Pick<Project, "startsOn" | "endsOn">>,
+): string[] {
   const months = new Set<string>();
   for (const p of projects) {
-    let [y, m] = p.startsOn.slice(0, 7).split("-").map(Number) as [number, number];
+    let [y, m] = p.startsOn.slice(0, 7).split("-").map(Number) as [
+      number,
+      number,
+    ];
     const end = p.endsOn.slice(0, 7);
     for (let guard = 0; guard < 60; guard++) {
       const month = `${y}-${String(m).padStart(2, "0")}`;
@@ -259,18 +338,30 @@ export interface ProjectFilter {
 }
 
 /** The list of a tab. Lopend en komend: the next first. Geweest and Archief: the latest first (ARCHITECTUUR 3.62). */
-export function filterProjects(projects: Project[], filter: ProjectFilter, today: string): Project[] {
+export function filterProjects(
+  projects: Project[],
+  filter: ProjectFilter,
+  today: string,
+): Project[] {
   const query = filter.search.trim().toLowerCase();
   const list = projects.filter(
     (p) =>
       projectTab(p, today) === filter.tab &&
       (filter.month === null || inMonth(p, filter.month)) &&
-      (query === "" || p.name.toLowerCase().includes(query) || (p.reference ?? "").toLowerCase().includes(query)),
+      (query === "" ||
+        p.name.toLowerCase().includes(query) ||
+        (p.reference ?? "").toLowerCase().includes(query)),
   );
-  return list.sort((a, b) => (filter.tab === "current" ? a.startsOn.localeCompare(b.startsOn) : b.startsOn.localeCompare(a.startsOn)));
+  return list.sort((a, b) =>
+    filter.tab === "current"
+      ? a.startsOn.localeCompare(b.startsOn)
+      : b.startsOn.localeCompare(a.startsOn),
+  );
 }
 
 /** Exporteer alle dossiers (E4 3, step 2.16): one pdf with a bundle per locked dossier, as a link of five minutes. */
-export function exportProject(projectId: string): Promise<FunctionResult<{ url: string; fileName: string }>> {
+export function exportProject(
+  projectId: string,
+): Promise<FunctionResult<{ url: string; fileName: string }>> {
   return callWithSession("export-dossier", { projectId });
 }

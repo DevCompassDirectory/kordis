@@ -39,7 +39,14 @@ export const historyKinds = [
 export type HistoryKind = (typeof historyKinds)[number];
 
 /** The groups of the filter Soort gebeurtenis, in the order of history.kind.*. */
-export const historyGroups = ["project", "role", "booking", "terms", "dossier", "document"] as const;
+export const historyGroups = [
+  "project",
+  "role",
+  "booking",
+  "terms",
+  "dossier",
+  "document",
+] as const;
 export type HistoryGroup = (typeof historyGroups)[number];
 export const isHistoryGroup = (value: string | null): value is HistoryGroup =>
   value !== null && (historyGroups as readonly string[]).includes(value);
@@ -51,10 +58,26 @@ export type HistoryField = (typeof historyFields)[number];
 const period = z.object({ from: z.string(), to: z.string() });
 
 const change = z.discriminatedUnion("field", [
-  z.object({ field: z.literal("name"), was: z.string().nullable(), becomes: z.string().nullable() }),
-  z.object({ field: z.literal("period"), was: period.nullable(), becomes: period.nullable() }),
-  z.object({ field: z.literal("location"), was: z.string().nullable(), becomes: z.string().nullable() }),
-  z.object({ field: z.literal("country"), was: z.string().nullable(), becomes: z.string().nullable() }),
+  z.object({
+    field: z.literal("name"),
+    was: z.string().nullable(),
+    becomes: z.string().nullable(),
+  }),
+  z.object({
+    field: z.literal("period"),
+    was: period.nullable(),
+    becomes: period.nullable(),
+  }),
+  z.object({
+    field: z.literal("location"),
+    was: z.string().nullable(),
+    becomes: z.string().nullable(),
+  }),
+  z.object({
+    field: z.literal("country"),
+    was: z.string().nullable(),
+    becomes: z.string().nullable(),
+  }),
 ]);
 export type HistoryChange = z.infer<typeof change>;
 
@@ -69,8 +92,16 @@ const rowSchema = z.object({
   certificate: z.string().nullable().optional().default(null),
   document: z.string().nullable().optional().default(null),
   reason: z.string().nullable().optional().default(null),
-  fields: z.array(z.enum(historyFields)).nullable().optional().transform((v) => v ?? []),
-  changes: z.array(change).nullable().optional().transform((v) => v ?? []),
+  fields: z
+    .array(z.enum(historyFields))
+    .nullable()
+    .optional()
+    .transform((v) => v ?? []),
+  changes: z
+    .array(change)
+    .nullable()
+    .optional()
+    .transform((v) => v ?? []),
   bookingId: z.string().nullable().optional().default(null),
   dossierId: z.string().nullable().optional().default(null),
 });
@@ -82,7 +113,11 @@ export type HistoryCursor = z.infer<typeof cursor>;
 const envelope = z.object({
   rows: z.array(z.unknown()),
   next: cursor.nullable().optional().default(null),
-  people: z.array(z.object({ id: z.string(), name: z.string() })).nullable().optional().transform((v) => v ?? []),
+  people: z
+    .array(z.object({ id: z.string(), name: z.string() }))
+    .nullable()
+    .optional()
+    .transform((v) => v ?? []),
 });
 
 export interface HistoryPage {
@@ -99,7 +134,12 @@ export interface HistoryFilters {
   to: string | null;
 }
 
-export const noHistoryFilters: HistoryFilters = { person: null, group: null, from: null, to: null };
+export const noHistoryFilters: HistoryFilters = {
+  person: null,
+  group: null,
+  from: null,
+  to: null,
+};
 
 /**
  * One page of the history. Null is not allowed (not owner or planner of the company of the project). A row
@@ -120,23 +160,42 @@ export function historyPageFrom(raw: unknown): HistoryPage | null {
 }
 
 /** Only the filters that are set go to the database. */
-export function historyFilterArgs(filters: HistoryFilters): Record<string, string> {
-  return Object.fromEntries(Object.entries(filters).filter((entry): entry is [string, string] => entry[1] !== null));
+export function historyFilterArgs(
+  filters: HistoryFilters,
+): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(filters).filter(
+      (entry): entry is [string, string] => entry[1] !== null,
+    ),
+  );
 }
 
-export async function projectHistory(projectId: string, before: HistoryCursor | null, filters: HistoryFilters): Promise<HistoryPage | null> {
+export async function projectHistory(
+  projectId: string,
+  before: HistoryCursor | null,
+  filters: HistoryFilters,
+): Promise<HistoryPage | null> {
   const { data, error } = await client().rpc(
     "project_history" as never,
-    { p_project: projectId, p_before: before, p_filters: historyFilterArgs(filters) } as never,
+    {
+      p_project: projectId,
+      p_before: before,
+      p_filters: historyFilterArgs(filters),
+    } as never,
   );
   if (error) throw error;
   return historyPageFrom(data);
 }
 
-export const historyKey = (projectId: string, filters: HistoryFilters) => ["projectHistory", projectId, filters] as const;
+export const historyKey = (projectId: string, filters: HistoryFilters) =>
+  ["projectHistory", projectId, filters] as const;
 
 /** The pages, fifty rows each; the next page starts after the last row of the one before. */
-export function useProjectHistory(projectId: string, filters: HistoryFilters, enabled = true) {
+export function useProjectHistory(
+  projectId: string,
+  filters: HistoryFilters,
+  enabled = true,
+) {
   return useInfiniteQuery({
     queryKey: historyKey(projectId, filters),
     queryFn: ({ pageParam }) => projectHistory(projectId, pageParam, filters),

@@ -11,14 +11,31 @@ import { dayOfWeek, formatDay, weekdayName } from "~/core/i18n/format";
 import type { TextKey } from "~/core/i18n/resources";
 import { useText } from "~/core/i18n/useText";
 import { href } from "~/core/routing/paths";
-import { Button, ConfirmDialog, ErrorState, InlineNotice, Skeleton, useToast } from "~/core/ui";
+import {
+  Button,
+  ConfirmDialog,
+  ErrorState,
+  InlineNotice,
+  Skeleton,
+  useToast,
+} from "~/core/ui";
 import { DayCard } from "~/modules/projects/components/days/DayCard";
 import { PickDaysDialog } from "~/modules/projects/components/days/PickDaysDialog";
 import { ChangeTimesDialog } from "~/modules/projects/components/days/ChangeTimesDialog";
 import { RemoveShiftDialog } from "~/modules/projects/components/days/RemoveShiftDialog";
-import { ShiftForm, shiftKinds } from "~/modules/projects/components/days/ShiftForm";
+import {
+  ShiftForm,
+  shiftKinds,
+} from "~/modules/projects/components/days/ShiftForm";
 import { useProjectOutlet } from "~/modules/projects/pages/ProjectPage";
-import { copyShifts, periodDays, planningTotals, type PlanningShift, removeShift, saveShift } from "~/modules/projects/planning";
+import {
+  copyShifts,
+  periodDays,
+  planningTotals,
+  type PlanningShift,
+  removeShift,
+  saveShift,
+} from "~/modules/projects/planning";
 import { createRole } from "~/modules/projects/roles";
 import type { ShiftValues } from "~/modules/projects/shiftSchema";
 import { projectKey } from "~/modules/projects/useProject";
@@ -44,14 +61,26 @@ export default function ProjectDaysTab() {
   const planning = usePlanning(project.id);
   const roles = useProjectRoles(project.id, orgId);
   const [editing, setEditing] = useState<Editing | null>(null);
-  const [pending, setPending] = useState<{ values: ShiftValues; editing: Editing } | null>(null);
-  const [copying, setCopying] = useState<{ from: string; shifts: PlanningShift[] } | null>(null);
+  const [pending, setPending] = useState<{
+    values: ShiftValues;
+    editing: Editing;
+  } | null>(null);
+  const [copying, setCopying] = useState<{
+    from: string;
+    shifts: PlanningShift[];
+  } | null>(null);
   const [everyDay, setEveryDay] = useState<PlanningShift | null>(null);
   const [removing, setRemoving] = useState<PlanningShift | null>(null);
   const [outside, setOutside] = useState(false);
 
-  const roleList = useMemo(() => (roles.data ?? []).map((r) => ({ id: r.id, name: r.name })), [roles.data]);
-  const roleNames = useMemo(() => new Map(roleList.map((r) => [r.id, r.name])), [roleList]);
+  const roleList = useMemo(
+    () => (roles.data ?? []).map((r) => ({ id: r.id, name: r.name })),
+    [roles.data],
+  );
+  const roleNames = useMemo(
+    () => new Map(roleList.map((r) => [r.id, r.name])),
+    [roleList],
+  );
 
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: planningKey(project.id) });
@@ -82,18 +111,37 @@ export default function ProjectDaysTab() {
   const days = periodDays(plan.startsOn, plan.endsOn);
   const totals = planningTotals(plan);
   const shiftsOn = (day: string) => plan.shifts.filter((s) => s.day === day);
-  const dayTitle = (day: string) => text("days.day.title", { weekday: weekdayName(dayOfWeek(day)), date: formatDay(day) });
+  const dayTitle = (day: string) =>
+    text("days.day.title", {
+      weekday: weekdayName(dayOfWeek(day)),
+      date: formatDay(day),
+    });
 
   const createNamedRole = async (name: string) => {
     const id = await createRole(project.id, orgId, "new", null, {
-      name, headcount: 1, startsOn: project.startsOn, endsOn: project.endsOn, countryCode: project.countryCode, certificates: [],
+      name,
+      headcount: 1,
+      startsOn: project.startsOn,
+      endsOn: project.endsOn,
+      countryCode: project.countryCode,
+      certificates: [],
     });
-    await queryClient.invalidateQueries({ queryKey: ["projectRoles", project.id] });
+    await queryClient.invalidateQueries({
+      queryKey: ["projectRoles", project.id],
+    });
     return { id };
   };
 
-  const save = async (values: ShiftValues, at: Editing): Promise<TextKey | null> => {
-    const result = await saveShift({ projectId: project.id, shiftId: at.shift?.id ?? null, day: at.day, ...values });
+  const save = async (
+    values: ShiftValues,
+    at: Editing,
+  ): Promise<TextKey | null> => {
+    const result = await saveShift({
+      projectId: project.id,
+      shiftId: at.shift?.id ?? null,
+      day: at.day,
+      ...values,
+    });
     if (!result.ok) {
       if (result.error.reason === "outside_period") {
         setEditing(null);
@@ -102,7 +150,8 @@ export default function ProjectDaysTab() {
       }
       return problemOf(result.error);
     }
-    if (!at.shift || at.shift.people.length === 0) toast.confirm(text("days.shift.save.done"));
+    if (!at.shift || at.shift.people.length === 0)
+      toast.confirm(text("days.shift.save.done"));
     setEditing(null);
     await refresh();
     return null;
@@ -111,7 +160,9 @@ export default function ProjectDaysTab() {
   return (
     <div data-tab="days" className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
-        <p className="m-0 text-[14px] leading-[22px] text-text-secondary">{text("days.lead")}</p>
+        <p className="m-0 text-[14px] leading-[22px] text-text-secondary">
+          {text("days.lead")}
+        </p>
         <p className="m-0 text-[14px] leading-5 font-medium" data-days-count="">
           {totals.shifts === 0
             ? text("days.count.none")
@@ -129,12 +180,24 @@ export default function ProjectDaysTab() {
         <InlineNotice
           variant="neutral"
           title={text("days.closed")}
-          action={<Button size="sm" href={href("settingsModules")}>{text("days.closed.link")}</Button>}
+          action={
+            <Button size="sm" href={href("settingsModules")}>
+              {text("days.closed.link")}
+            </Button>
+          }
         />
       ) : null}
-      {plan.confirmedAt && <InlineNotice variant="neutral" title={text("days.confirmedChange")} />}
-      {canEdit && totals.shifts === 0 && <p className="m-0 text-[14px] leading-[22px] text-text-secondary">{text("days.empty")}</p>}
-      {canEdit && roleList.length === 0 && <InlineNotice variant="neutral" title={text("days.noRoles")} />}
+      {plan.confirmedAt && (
+        <InlineNotice variant="neutral" title={text("days.confirmedChange")} />
+      )}
+      {canEdit && totals.shifts === 0 && (
+        <p className="m-0 text-[14px] leading-[22px] text-text-secondary">
+          {text("days.empty")}
+        </p>
+      )}
+      {canEdit && roleList.length === 0 && (
+        <InlineNotice variant="neutral" title={text("days.noRoles")} />
+      )}
 
       <div className="flex flex-col gap-3">
         {days.map((day) => (
@@ -164,7 +227,11 @@ export default function ProjectDaysTab() {
           onCreateRole={createNamedRole}
           earlier={shiftKinds(planning.data?.shifts ?? [])}
           onSave={async (values, timesChanged) => {
-            if (timesChanged && editing.shift && editing.shift.people.length > 0) {
+            if (
+              timesChanged &&
+              editing.shift &&
+              editing.shift.people.length > 0
+            ) {
               setPending({ values, editing });
               setEditing(null);
               return null;
@@ -194,7 +261,10 @@ export default function ProjectDaysTab() {
           allLabel={text("days.shift.everyDay.all")}
           onClose={() => setCopying(null)}
           onConfirm={async (chosen) => {
-            const result = await copyShifts(copying.shifts.map((s) => s.id), chosen);
+            const result = await copyShifts(
+              copying.shifts.map((s) => s.id),
+              chosen,
+            );
             if (!result.ok) return false;
             toast.confirm(text("days.copy.done", { count: chosen.length }));
             setCopying(null);
@@ -214,7 +284,9 @@ export default function ProjectDaysTab() {
           onConfirm={async (chosen) => {
             const result = await copyShifts([everyDay.id], chosen);
             if (!result.ok) return false;
-            toast.confirm(text("days.shift.everyDay.done", { count: chosen.length }));
+            toast.confirm(
+              text("days.shift.everyDay.done", { count: chosen.length }),
+            );
             setEveryDay(null);
             await refresh();
             return true;
@@ -227,7 +299,8 @@ export default function ProjectDaysTab() {
           onClose={() => setRemoving(null)}
           onConfirm={async () => {
             const result = await removeShift(removing.id);
-            if (!result.ok) throw new Error(result.error.reason ?? result.error.code);
+            if (!result.ok)
+              throw new Error(result.error.reason ?? result.error.code);
             toast.confirm(text("days.remove.done"));
             await refresh();
           }}
@@ -237,7 +310,14 @@ export default function ProjectDaysTab() {
         open={outside}
         onClose={() => setOutside(false)}
         title={text("days.outside.title")}
-        body={<p className="m-0">{text("days.outside.body", { from: formatDay(plan.startsOn), to: formatDay(plan.endsOn) })}</p>}
+        body={
+          <p className="m-0">
+            {text("days.outside.body", {
+              from: formatDay(plan.startsOn),
+              to: formatDay(plan.endsOn),
+            })}
+          </p>
+        }
         confirmVerb={text("days.outside.confirm")}
         onConfirm={async () => {
           void navigate(href("projectEdit", { id: project.id }));

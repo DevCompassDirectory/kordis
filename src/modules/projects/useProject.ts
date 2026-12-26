@@ -5,5 +5,9 @@ import { fetchProject } from "~/modules/projects/projects";
 export const projectKey = (id: string | undefined) => ["project", id];
 
 export function useProject(id: string | undefined) {
-  return useQuery({ queryKey: projectKey(id), queryFn: () => fetchProject(id!), enabled: Boolean(id) });
+  return useQuery({
+    queryKey: projectKey(id),
+    queryFn: () => fetchProject(id!),
+    enabled: Boolean(id),
+  });
 }

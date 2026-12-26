@@ -16,6 +16,7 @@ export type NavIcon =
   | "agenda"
   | "crewRequests"
   | "crew"
+  | "messages"
   | "signing"
   | "notifications"
   | "settings";
@@ -25,7 +26,7 @@ export interface NavItem {
   labelKey: `app.nav.${NavIcon}`;
   icon: NavIcon;
   group: "work" | "crew" | "modules" | "everyone" | "footer";
-  counter?: "signatures" | "notifications" | "dossiers_open" | "inquiries_open";
+  counter?: "messages" | "signatures" | "notifications" | "dossiers_open" | "inquiries_open";
   permission?: PermissionKey;
 }
 
@@ -43,7 +44,9 @@ const network = item("network", "network", "work", { permission: "network.view" 
 const agenda = item("agenda", "agenda", "work");
 // Everyone has an own passport for his certificates (E00 1, F1 5); in a company it comes after Agenda.
 const passport = item("passport", "passport", "work");
+// Berichten for everyone, before Te ondertekenen (J8 2); the number counts conversations with something unread.
 const everyone = [
+  item("messages", "messages", "everyone", { counter: "messages" }),
   item("signing", "signing", "everyone", { counter: "signatures" }),
   item("notifications", "notifications", "everyone", { counter: "notifications" }),
 ];
@@ -81,7 +84,7 @@ export function buildNavigation(party: ActiveParty): NavItem[] {
  * The pages that exist. A part stands in the rail once its page does (COMPONENTS 5.4); a test keeps
  * every key here equal to a route.
  */
-export const builtPages: ReadonlySet<RouteKey> = new Set<RouteKey>(["start", "settings", "passport", "projects", "network", "clients", "jobs", "signing", "inquiries", "myInquiries", "dossiers", "agenda", "notifications", "crewRequests", "crew"]);
+export const builtPages: ReadonlySet<RouteKey> = new Set<RouteKey>(["start", "settings", "passport", "projects", "network", "clients", "jobs", "signing", "inquiries", "myInquiries", "dossiers", "agenda", "notifications", "crewRequests", "crew", "messages"]);
 
 /** What the rail shows: the navigation, without the parts whose page is not built yet. */
 export function visibleNavigation(party: ActiveParty, built: ReadonlySet<RouteKey> = builtPages): NavItem[] {

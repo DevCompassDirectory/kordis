@@ -7,7 +7,7 @@ import { useSession } from "~/core/auth/session";
 import "~/core/i18n/privacy";
 import "~/core/i18n/settings";
 import { useText } from "~/core/i18n/useText";
-import { ErrorState, Skeleton } from "~/core/ui";
+import { Card, ErrorState, Skeleton } from "~/core/ui";
 import { AcceptedList } from "~/modules/settings/components/privacy/AcceptedList";
 import { CopyBlock } from "~/modules/settings/components/privacy/CopyBlock";
 import { DeleteAccount } from "~/modules/settings/components/privacy/DeleteAccount";
@@ -15,8 +15,14 @@ import { DeletionNotice } from "~/modules/settings/components/privacy/DeletionNo
 import { HaveList } from "~/modules/settings/components/privacy/HaveList";
 import { SeesList } from "~/modules/settings/components/privacy/SeesList";
 import { SupportAccess } from "~/modules/settings/components/privacy/SupportAccess";
-import { SettingsSection, SettingsShell } from "~/modules/settings/components/SettingsShell";
-import { type CopyBusy, copyIsBusy, copyWaitMs, pendingDeletion, usePrivacyOverview } from "~/modules/settings/privacy";
+import { SettingsShell } from "~/modules/settings/components/SettingsShell";
+import {
+  type CopyBusy,
+  copyIsBusy,
+  copyWaitMs,
+  pendingDeletion,
+  usePrivacyOverview,
+} from "~/modules/settings/privacy";
 
 export default function PrivacyPage() {
   const text = useText();
@@ -26,7 +32,12 @@ export default function PrivacyPage() {
   const email = session.status === "signed_in" ? (session.email ?? "") : "";
   const orgId = party.status === "ready" ? party.party.orgId : null;
   const [copyBusy, setCopyBusy] = useState<CopyBusy>(null);
-  const overview = usePrivacyOverview(userId, orgId, party.status === "ready", copyBusy);
+  const overview = usePrivacyOverview(
+    userId,
+    orgId,
+    party.status === "ready",
+    copyBusy,
+  );
   const data = overview.data ?? null;
   const busy = copyIsBusy(copyBusy, data);
   // No newer copy after two minutes: stop asking, say it did not work, and Vraag een kopie works again. The
@@ -48,7 +59,11 @@ export default function PrivacyPage() {
     <div data-page="settings-privacy">
       <SettingsShell title={text("privacy.title")}>
         {overview.isError || (overview.isSuccess && data === null) ? (
-          <ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={refresh} />
+          <ErrorState
+            title={text("common.state.failed.title")}
+            body={text("common.state.failed.body")}
+            onRetry={refresh}
+          />
         ) : !data ? (
           <div aria-hidden="true" className="flex flex-col gap-4">
             <Skeleton shape="card" />
@@ -57,38 +72,44 @@ export default function PrivacyPage() {
         ) : (
           <>
             {pending && (
-              <div className="mb-6">
-                <DeletionNotice dueOn={pending.dueOn} blockers={data.blockers} onCancelled={refresh} />
-              </div>
-            )}
-            <SettingsSection title={text("privacy.have.title")}>
-              <HaveList />
-            </SettingsSection>
-            <SettingsSection title={text("privacy.sees.title")}>
-              <SeesList rows={data.sharing} />
-            </SettingsSection>
-            <SettingsSection title={text("privacy.copy.title")}>
-              <CopyBlock
-                copy={data.copy}
-                busy={busy}
-                failed={failed}
-                onRequested={() => {
-                  setCopyFailed(null);
-                  setCopyBusy({ since: data.copy?.createdAt ?? null });
-                  refresh();
-                }}
+              <DeletionNotice
+                dueOn={pending.dueOn}
+                blockers={data.blockers}
+                onCancelled={refresh}
               />
-            </SettingsSection>
-            <SettingsSection title={text("privacy.accepted.title")}>
+            )}
+            <Card title={text("privacy.have.title")} as="h2">
+              <HaveList />
+            </Card>
+            <Card title={text("privacy.sees.title")} as="h2" flush>
+              <SeesList rows={data.sharing} />
+            </Card>
+            <CopyBlock
+              copy={data.copy}
+              busy={busy}
+              failed={failed}
+              onRequested={() => {
+                setCopyFailed(null);
+                setCopyBusy({ since: data.copy?.createdAt ?? null });
+                refresh();
+              }}
+            />
+            <Card title={text("privacy.accepted.title")} as="h2">
               <AcceptedList rows={data.accepted} />
-            </SettingsSection>
-            <SettingsSection title={text("privacy.support.title")}>
-              <SupportAccess support={data.support} orgId={orgId} onChanged={refresh} />
-            </SettingsSection>
+            </Card>
+            <Card title={text("privacy.support.title")} as="h2">
+              <SupportAccess
+                support={data.support}
+                orgId={orgId}
+                onChanged={refresh}
+              />
+            </Card>
             {!pending && (
-              <SettingsSection title={text("privacy.delete.title")}>
-                <DeleteAccount email={email} blockers={data.blockers} onChanged={refresh} />
-              </SettingsSection>
+              <DeleteAccount
+                email={email}
+                blockers={data.blockers}
+                onChanged={refresh}
+              />
             )}
           </>
         )}

@@ -9,7 +9,15 @@ import { TimesChange } from "~/core/patterns";
 import { Button, InlineNotice, Modal } from "~/core/ui";
 import { respondToTimes, type WorkerProposal } from "~/modules/projects/team";
 
-export function TimesProposalDialog({ proposal, onClose, onDone }: { proposal: WorkerProposal | null; onClose: () => void; onDone: (message: string) => void }) {
+export function TimesProposalDialog({
+  proposal,
+  onClose,
+  onDone,
+}: {
+  proposal: WorkerProposal | null;
+  onClose: () => void;
+  onDone: (message: string) => void;
+}) {
   const text = useText();
   const [busy, setBusy] = useState<"accept" | "decline" | null>(null);
   const [failed, setFailed] = useState(false);
@@ -21,7 +29,12 @@ export function TimesProposalDialog({ proposal, onClose, onDone }: { proposal: W
     const result = await respondToTimes(proposal!.proposal.id, accept);
     setBusy(null);
     if (!result.ok) return setFailed(true);
-    onDone(text(accept ? "team.proposal.accept.done" : "team.proposal.decline.done", { name: proposal!.name }));
+    onDone(
+      text(
+        accept ? "team.proposal.accept.done" : "team.proposal.decline.done",
+        { name: proposal!.name },
+      ),
+    );
   }
 
   return (
@@ -31,20 +44,32 @@ export function TimesProposalDialog({ proposal, onClose, onDone }: { proposal: W
       title={text("team.proposal.title", { name: proposal.name })}
       footer={
         <>
-          <Button variant="ghost" disabled={busy !== null} onClick={() => void answer(false)}>
+          <Button
+            variant="ghost"
+            disabled={busy !== null}
+            onClick={() => void answer(false)}
+          >
             {text("team.proposal.decline")}
           </Button>
-          <Button variant="primary" loading={busy === "accept"} disabled={busy !== null} onClick={() => void answer(true)}>
+          <Button
+            variant="primary"
+            loading={busy === "accept"}
+            disabled={busy !== null}
+            onClick={() => void answer(true)}
+          >
             {text("team.proposal.accept")}
           </Button>
         </>
       }
     >
-      <div data-times-proposal={proposal.proposal.id} className="flex flex-col gap-4">
+      <div
+        data-times-proposal={proposal.proposal.id}
+        className="flex flex-col gap-4"
+      >
         <ul className="m-0 flex list-none flex-col gap-3 p-0">
           {proposal.proposal.lines.map((l) => (
             <li key={l.shiftId} className="flex flex-col gap-1">
-              <span className="text-[14px] leading-[21px] font-medium">
+              <span className="text-[14px] leading-[22px] font-medium">
                 {formatShortDay(l.day)} {l.name}
               </span>
               {l.kind === "times" && l.startsAt && l.endsAt ? (
@@ -55,15 +80,26 @@ export function TimesProposalDialog({ proposal, onClose, onDone }: { proposal: W
                   afterLabel={text("team.proposal.offered")}
                 />
               ) : (
-                <span className="text-[14px] leading-[21px] text-text-secondary">{text(l.kind === "cannot" ? "job.times.option.cannot" : "job.times.row.added")}</span>
+                <span className="text-[14px] leading-[22px] text-text-secondary">
+                  {text(
+                    l.kind === "cannot"
+                      ? "job.times.option.cannot"
+                      : "job.times.row.added",
+                  )}
+                </span>
               )}
             </li>
           ))}
         </ul>
-        <p className="m-0 text-[13px] leading-5 text-text-secondary">{text("team.proposal.terms")}</p>
+        <p className="m-0 text-[13px] leading-5 text-text-secondary">
+          {text("team.proposal.terms")}
+        </p>
         {failed && (
           <div role="alert">
-            <InlineNotice variant="alert" title={text("common.error.generic")} />
+            <InlineNotice
+              variant="alert"
+              title={text("common.error.generic")}
+            />
           </div>
         )}
       </div>

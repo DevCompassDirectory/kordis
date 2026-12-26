@@ -51,5 +51,12 @@
   "row.supplier": "Crew-leverancier",
   "filter.suppliers": "Crew-leveranciers",
   "suppliers.empty": "Je werkt nog met geen enkele crew-leverancier. Voeg er een toe bij Afspraken met crew-leveranciers.",
-  "suppliers.empty.link": "Naar Afspraken met crew-leveranciers"
+  "suppliers.empty.link": "Naar Afspraken met crew-leveranciers",
+  "row.ended": "Beeindigd op {date}",
+  "col.name": "Naam",
+  "col.passport": "Paspoort",
+  "col.agreement": "Afspraak",
+  "col.lastJob": "Laatste klus",
+  "col.groups": "Groepen",
+  "col.available": "Beschikbaar"
 }

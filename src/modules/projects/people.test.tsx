@@ -45,9 +45,25 @@ const facts = (extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
-const role = (id: string, name: string, extra: Record<string, unknown> = {}) => ({ id, name, headcount: 2, startsOn: "2099-06-11", endsOn: "2099-06-13", hired: 1, ...extra });
+const role = (
+  id: string,
+  name: string,
+  extra: Record<string, unknown> = {},
+) => ({
+  id,
+  name,
+  headcount: 2,
+  startsOn: "2099-06-11",
+  endsOn: "2099-06-13",
+  hired: 1,
+  ...extra,
+});
 
-const person = (id: string, name: string, extra: Record<string, unknown> = {}) => ({
+const person = (
+  id: string,
+  name: string,
+  extra: Record<string, unknown> = {},
+) => ({
   id,
   personName: name,
   businessName: null,
@@ -73,7 +89,9 @@ const list = (people: unknown[], extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
-function functions(answer: (name: string, body: Record<string, unknown>) => unknown) {
+function functions(
+  answer: (name: string, body: Record<string, unknown>) => unknown,
+) {
   const calls: Array<{ name: string; body: Record<string, unknown> }> = [];
   vi.stubEnv("VITE_SUPABASE_URL", "https://proef.supabase.co");
   vi.stubEnv("VITE_SUPABASE_PUBLISHABLE_KEY", "sb_publishable_proef");
@@ -90,15 +108,38 @@ function functions(answer: (name: string, body: Record<string, unknown>) => unkn
 }
 
 // A project without shifts: Inhuur shows who was hired for whole days, with Per persoon at once (J2 3).
-const planning = { projectId: "p1", startsOn: "2099-06-10", endsOn: "2099-06-14", confirmedAt: null, open: true, changedSinceConfirm: false, shifts: [] };
+const planning = {
+  projectId: "p1",
+  startsOn: "2099-06-10",
+  endsOn: "2099-06-14",
+  confirmedAt: null,
+  open: true,
+  changedSinceConfirm: false,
+  shifts: [],
+};
 
-function open(people: unknown, { orgRole = "planner", rpc = {} as Record<string, unknown>, at = "/projecten/p1/dossiers" } = {}) {
+function open(
+  people: unknown,
+  {
+    orgRole = "planner",
+    rpc = {} as Record<string, unknown>,
+    at = "/projecten/p1/dossiers",
+  } = {},
+) {
   const fake = fakeSupabase({
     user: { id: "u1", email: "petra@podium.nl" },
     tables: {
       org_members: [membership("a", "Podium Noord", "company", orgRole)],
       organizations: [{ id: "a", free_dossiers_used: 0 }],
-      org_entitlements: [{ org_id: "a", module_key: "core", is_active: true, source: "pilot", valid_until: "2099-12-31" }],
+      org_entitlements: [
+        {
+          org_id: "a",
+          module_key: "core",
+          is_active: true,
+          source: "pilot",
+          valid_until: "2099-12-31",
+        },
+      ],
     },
     rpc: {
       admin_step: "none",
@@ -128,7 +169,10 @@ function open(people: unknown, { orgRole = "planner", rpc = {} as Record<string,
             ],
           },
           { path: "/projecten/:id/inhuren", Component: () => <p>inhuren</p> },
-          { path: "/projecten/:id/rollen/:roleId", Component: () => <p>rol</p> },
+          {
+            path: "/projecten/:id/rollen/:roleId",
+            Component: () => <p>rol</p>,
+          },
           { path: "/dossiers/:id/afronden", Component: () => <p>afronden</p> },
         ],
       },
@@ -151,35 +195,87 @@ afterEach(() => {
 
 describe("E4.1 Dossiers", () => {
   it("Jij: afronden opent het dossier van deze klus (E9)", async () => {
-    const { user, router, calls } = open(list([person("b1", "Sven de Vries")]), { rpc: { open_dossier: { code: "ok", dossierId: "d1" } } });
-    await user.click((await screen.findAllByRole("button", { name: "Afronden" }))[0]!);
-    await waitFor(() => expect(router.state.location.pathname).toBe("/dossiers/d1/afronden"));
-    expect(calls.find((c) => c.name === "open_dossier")?.args).toEqual({ p_booking: "b1" });
+    const { user, router, calls } = open(
+      list([person("b1", "Sven de Vries")]),
+      { rpc: { open_dossier: { code: "ok", dossierId: "d1" } } },
+    );
+    await user.click(
+      (await screen.findAllByRole("button", { name: "Afronden" }))[0]!,
+    );
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe("/dossiers/d1/afronden"),
+    );
+    expect(calls.find((c) => c.name === "open_dossier")?.args).toEqual({
+      p_booking: "b1",
+    });
   });
 
   it("een rol met open vragen: eerst naar die rol, met waarom", async () => {
     const { user, router } = open(list([person("b1", "Sven de Vries")]), {
-      rpc: { open_dossier: { code: "role_open", roleId: "r1", roleName: "Rigger", projectId: "p1", count: 2 } },
+      rpc: {
+        open_dossier: {
+          code: "role_open",
+          roleId: "r1",
+          roleName: "Rigger",
+          projectId: "p1",
+          count: 2,
+        },
+      },
     });
-    await user.click((await screen.findAllByRole("button", { name: "Afronden" }))[0]!);
-    await waitFor(() => expect(router.state.location.pathname).toBe("/projecten/p1/rollen/r1"));
-    expect(await screen.findByText("De rol Rigger heeft nog 2 open vragen. Beantwoord die eerst.")).toBeTruthy();
+    await user.click(
+      (await screen.findAllByRole("button", { name: "Afronden" }))[0]!,
+    );
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe("/projecten/p1/rollen/r1"),
+    );
+    expect(
+      await screen.findByText(
+        "De rol Rigger heeft nog 2 open vragen. Beantwoord die eerst.",
+      ),
+    ).toBeTruthy();
   });
 
   it("Inhuur: wie er gevraagd is, met de stand en de ene knop: Herinner bij een uitnodiging", async () => {
-    const calls = functions(() => ({ ok: true, data: { bookingId: "b1", kind: "reminder", mailed: true } }));
-    const { user } = open(list([person("b1", "Sven de Vries", { step: facts({ booking_state: "sent" }) })]), { at: "/projecten/p1/team" });
+    const calls = functions(() => ({
+      ok: true,
+      data: { bookingId: "b1", kind: "reminder", mailed: true },
+    }));
+    const { user } = open(
+      list([
+        person("b1", "Sven de Vries", {
+          step: facts({ booking_state: "sent" }),
+        }),
+      ]),
+      { at: "/projecten/p1/team" },
+    );
     expect(await screen.findByText("Sven de Vries")).toBeTruthy();
     expect(screen.getByText("Uitgenodigd, sinds 01-06-2099")).toBeTruthy();
     expect(screen.getByRole("heading", { name: /Ingehuurd/ })).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Herinner" }));
-    await waitFor(() => expect(calls.at(-1)).toEqual({ name: "remind-booking", body: { bookingId: "b1" } }));
-    expect(await screen.findByText("Herinnering verstuurd. Morgen kan het opnieuw.")).toBeTruthy();
+    await waitFor(() =>
+      expect(calls.at(-1)).toEqual({
+        name: "remind-booking",
+        body: { bookingId: "b1" },
+      }),
+    );
+    expect(
+      await screen.findByText("Herinnering verstuurd. Morgen kan het opnieuw."),
+    ).toBeTruthy();
   });
 
   it("vandaag al herinnerd: geen knop, wel waarom", async () => {
-    open(list([person("b1", "Sven de Vries", { step: facts({ booking_state: "sent" }), remindedToday: true })]), { at: "/projecten/p1/team" });
-    expect(await screen.findByText("Vandaag is er al een herinnering verstuurd.")).toBeTruthy();
+    open(
+      list([
+        person("b1", "Sven de Vries", {
+          step: facts({ booking_state: "sent" }),
+          remindedToday: true,
+        }),
+      ]),
+      { at: "/projecten/p1/team" },
+    );
+    expect(
+      await screen.findByText("Vandaag is er al een herinnering verstuurd."),
+    ).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Herinner" })).toBeNull();
   });
 
@@ -200,96 +296,224 @@ describe("E4.1 Dossiers", () => {
   });
 
   it("wie nog niet antwoordde staat niet hier, maar in Inhuur; wat op je wacht staat bovenaan", async () => {
-    open(list([person("b1", "Sven de Vries"), person("b2", "Anna Bakker", { step: facts({ booking_state: "sent" }) })]));
-    const waiting = await screen.findByRole("region", { name: "Wat op je wacht" });
-    expect(within(waiting).getByText("Rond het dossier van Sven de Vries af")).toBeTruthy();
+    open(
+      list([
+        person("b1", "Sven de Vries"),
+        person("b2", "Anna Bakker", { step: facts({ booking_state: "sent" }) }),
+      ]),
+    );
+    const waiting = await screen.findByRole("region", {
+      name: "Wat op je wacht",
+    });
+    expect(
+      within(waiting).getByText("Rond het dossier van Sven de Vries af"),
+    ).toBeTruthy();
     expect(screen.queryByText("Anna Bakker")).toBeNull();
-    expect(screen.getByText("Wie nog niet antwoordde, eigen medewerkers en crew van een leverancier zie je in Inhuur.")).toBeTruthy();
-    expect(screen.getAllByRole("link", { name: "Naar Inhuur" })[0]!.getAttribute("href")).toBe("/projecten/p1/team");
+    expect(
+      screen.getByText(
+        "Wie nog niet antwoordde, eigen medewerkers en crew van een leverancier zie je in Inhuur.",
+      ),
+    ).toBeTruthy();
+    expect(
+      screen
+        .getAllByRole("link", { name: "Naar Inhuur" })[0]!
+        .getAttribute("href"),
+    ).toBe("/projecten/p1/team");
   });
 
   it("Inhuur: wat op je wacht is een concept en een voorstel, niet wie op de zzp'er wacht", async () => {
     open(
       list([
-        person("b1", "Sven de Vries", { step: facts({ booking_state: "sent" }) }),
-        person("b2", "Anna Bakker", { step: facts({ booking_state: "draft" }) }),
-        person("b3", "Tom Smit", { step: facts({ booking_state: "sent", has_open_proposal: true, proposal_side: "worker" }) }),
+        person("b1", "Sven de Vries", {
+          step: facts({ booking_state: "sent" }),
+        }),
+        person("b2", "Anna Bakker", {
+          step: facts({ booking_state: "draft" }),
+        }),
+        person("b3", "Tom Smit", {
+          step: facts({
+            booking_state: "sent",
+            has_open_proposal: true,
+            proposal_side: "worker",
+          }),
+        }),
       ]),
       { at: "/projecten/p1/team" },
     );
-    const waiting = await screen.findByRole("region", { name: "Wat op je wacht" });
+    const waiting = await screen.findByRole("region", {
+      name: "Wat op je wacht",
+    });
     expect(within(waiting).queryByText(/Sven de Vries/)).toBeNull();
-    expect(within(waiting).getByText("De klus van Anna Bakker staat nog in concept")).toBeTruthy();
-    expect(within(waiting).getByText("Tom Smit stelt andere afspraken voor")).toBeTruthy();
-    expect(within(waiting).getByRole("link", { name: "Verder" }).getAttribute("href")).toBe("/projecten/p1/inhuren?concept=b2");
-    expect(within(waiting).getByRole("link", { name: "Bekijk voorstel" }).getAttribute("href")).toBe("#voorstellen");
+    expect(
+      within(waiting).getByText("De klus van Anna Bakker staat nog in concept"),
+    ).toBeTruthy();
+    expect(
+      within(waiting).getByText("Tom Smit stelt andere afspraken voor"),
+    ).toBeTruthy();
+    expect(
+      within(waiting)
+        .getByRole("link", { name: "Verder" })
+        .getAttribute("href"),
+    ).toBe("/projecten/p1/inhuren?concept=b2");
+    expect(
+      within(waiting)
+        .getByRole("link", { name: "Bekijk voorstel" })
+        .getAttribute("href"),
+    ).toBe("#voorstellen");
   });
 
   it("afgewezen en geannuleerd staan onderaan, met het bericht van wie zich terugtrok", async () => {
     open(
       list([
         person("b1", "Sven de Vries"),
-        person("b2", "Kees Smit", { step: facts({ booking_state: "cancelled" }), cancelledBySide: "worker", cancelReason: "Ik ben ziek" }),
+        person("b2", "Kees Smit", {
+          step: facts({ booking_state: "cancelled" }),
+          cancelledBySide: "worker",
+          cancelReason: "Ik ben ziek",
+        }),
       ]),
       { at: "/projecten/p1/team" },
     );
     expect(await screen.findByText("Afgewezen en geannuleerd")).toBeTruthy();
-    expect(screen.getByText("Kees Smit heeft zich teruggetrokken: Ik ben ziek")).toBeTruthy();
+    expect(
+      screen.getByText("Kees Smit heeft zich teruggetrokken: Ik ben ziek"),
+    ).toBeTruthy();
   });
 
   it("annuleren vraagt een reden, en kan daarna opnieuw uitnodigen", async () => {
-    const calls = functions(() => ({ ok: true, data: { bookingId: "b1", side: "hiring_org" } }));
-    const { user, router } = open(list([person("b1", "Sven de Vries", { step: facts({ booking_state: "sent" }) })]), { at: "/projecten/p1/team" });
+    const calls = functions(() => ({
+      ok: true,
+      data: { bookingId: "b1", side: "hiring_org" },
+    }));
+    const { user, router } = open(
+      list([
+        person("b1", "Sven de Vries", {
+          step: facts({ booking_state: "sent" }),
+        }),
+      ]),
+      { at: "/projecten/p1/team" },
+    );
     await screen.findByText("Sven de Vries");
-    await user.click(within(document.querySelector("[data-team-people]") as HTMLElement).getByRole("button", { name: "Meer" }));
-    await user.click(await screen.findByRole("menuitem", { name: "Annuleren" }));
+    await user.click(
+      within(
+        document.querySelector("[data-team-people]") as HTMLElement,
+      ).getByRole("button", { name: "Meer" }),
+    );
+    await user.click(
+      await screen.findByRole("menuitem", { name: "Annuleren" }),
+    );
     const dialog = await screen.findByRole("dialog");
-    await user.click(within(dialog).getByRole("button", { name: "Klus annuleren" }));
-    expect(await within(dialog).findByText("Geef een reden. Sven de Vries leest hem.")).toBeTruthy();
+    await user.click(
+      within(dialog).getByRole("button", { name: "Klus annuleren" }),
+    );
+    expect(
+      await within(dialog).findByText(
+        "Geef een reden. Sven de Vries leest hem.",
+      ),
+    ).toBeTruthy();
     expect(calls.filter((c) => c.name === "cancel-booking")).toHaveLength(0);
-    await user.type(within(dialog).getByLabelText("Reden"), "Het podium gaat niet door");
-    await user.click(within(dialog).getByLabelText("Daarna een nieuwe uitnodiging beginnen met dezelfde gegevens"));
-    await user.click(within(dialog).getByRole("button", { name: "Klus annuleren" }));
-    await waitFor(() => expect(calls.at(-1)).toEqual({ name: "cancel-booking", body: { bookingId: "b1", reason: "Het podium gaat niet door" } }));
-    await waitFor(() => expect(router.state.location.search).toBe("?opnieuw=b1"));
+    await user.type(
+      within(dialog).getByLabelText("Reden"),
+      "Het podium gaat niet door",
+    );
+    await user.click(
+      within(dialog).getByLabelText(
+        "Daarna een nieuwe uitnodiging beginnen met dezelfde gegevens",
+      ),
+    );
+    await user.click(
+      within(dialog).getByRole("button", { name: "Klus annuleren" }),
+    );
+    await waitFor(() =>
+      expect(calls.at(-1)).toEqual({
+        name: "cancel-booking",
+        body: { bookingId: "b1", reason: "Het podium gaat niet door" },
+      }),
+    );
+    await waitFor(() =>
+      expect(router.state.location.search).toBe("?opnieuw=b1"),
+    );
   });
 
   it("een bericht sturen bij een klus", async () => {
     const calls = functions(() => ({ ok: true, data: { bookingId: "b1" } }));
     const { user } = open(list([person("b1", "Sven de Vries")]));
     await screen.findByText("Sven de Vries");
-    await user.click(within(document.querySelector("[data-dossier-people]") as HTMLElement).getByRole("button", { name: "Meer" }));
-    await user.click(await screen.findByRole("menuitem", { name: "Bericht sturen" }));
+    await user.click(
+      within(
+        document.querySelector("[data-dossier-people]") as HTMLElement,
+      ).getByRole("button", { name: "Meer" }),
+    );
+    await user.click(
+      await screen.findByRole("menuitem", { name: "Bericht sturen" }),
+    );
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText("Nog geen berichten.")).toBeTruthy();
-    await user.type(within(dialog).getByLabelText("Bericht aan Sven de Vries"), "Neem je harnas mee");
-    await user.click(within(dialog).getByRole("button", { name: "Bericht versturen" }));
-    await waitFor(() => expect(calls.at(-1)).toEqual({ name: "post-booking-message", body: { bookingId: "b1", body: "Neem je harnas mee" } }));
+    await user.type(
+      within(dialog).getByLabelText("Bericht aan Sven de Vries"),
+      "Neem je harnas mee",
+    );
+    await user.click(
+      within(dialog).getByRole("button", { name: "Bericht versturen" }),
+    );
+    await waitFor(() =>
+      expect(calls.at(-1)).toEqual({
+        name: "post-booking-message",
+        body: { bookingId: "b1", body: "Neem je harnas mee" },
+      }),
+    );
   });
 
   it("stap 1 al bevestigd: onder Jij: afronden staat Nog vraag 12 en 13 (P.11a)", async () => {
     open(
       list([
-        person("b1", "Sven de Vries", { step: facts({ dossier_state: "draft", dossier_role_done: true }) }),
-        person("b2", "Anna Bakker", { step: facts({ dossier_state: "draft", dossier_role_done: false }) }),
+        person("b1", "Sven de Vries", {
+          step: facts({ dossier_state: "draft", dossier_role_done: true }),
+        }),
+        person("b2", "Anna Bakker", {
+          step: facts({ dossier_state: "draft", dossier_role_done: false }),
+        }),
       ]),
     );
     await screen.findAllByText("Sven de Vries");
     const rows = document.querySelector("[data-dossier-people]") as HTMLElement;
     expect(within(rows).getAllByText("Nog vraag 12 en 13")).toHaveLength(1);
-    expect(peopleFrom(list([person("b1", "Sven de Vries", { step: facts({ dossier_role_done: true }) })]))!.people[0]!.roleDone).toBe(true);
+    expect(
+      peopleFrom(
+        list([
+          person("b1", "Sven de Vries", {
+            step: facts({ dossier_role_done: true }),
+          }),
+        ]),
+      )!.people[0]!.roleDone,
+    ).toBe(true);
   });
 
   it("de projectleider: Wacht op planner, zonder knop", async () => {
-    open(list([person("b1", "Sven de Vries", { step: facts({ dossier_state: "draft", dossier_has_outcome: true }) })], { viewer: "project_lead" }));
+    open(
+      list(
+        [
+          person("b1", "Sven de Vries", {
+            step: facts({ dossier_state: "draft", dossier_has_outcome: true }),
+          }),
+        ],
+        { viewer: "project_lead" },
+      ),
+    );
     expect(await screen.findByText("Wacht op planner")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Bekijk en leg vast" })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Bekijk en leg vast" }),
+    ).toBeNull();
   });
 
   it("nog niemand geaccepteerd: nog geen dossiers, en de weg naar Inhuur", async () => {
     open(list([]));
-    expect(await screen.findByText("Nog geen dossiers", { selector: "h2, h3, p" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Naar Inhuur" }).getAttribute("href")).toBe("/projecten/p1/team");
+    expect(
+      await screen.findByText("Nog geen dossiers", { selector: "h2, h3, p" }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "Naar Inhuur" }).getAttribute("href"),
+    ).toBe("/projecten/p1/team");
   });
 });
 
@@ -297,8 +521,16 @@ describe("de stand op een plek", () => {
   const cases = [
     facts({ booking_state: "draft" }),
     facts({ booking_state: "sent" }),
-    facts({ booking_state: "sent", has_open_proposal: true, proposal_side: "worker" }),
-    facts({ booking_state: "sent", has_open_proposal: true, proposal_side: "hiring_org" }),
+    facts({
+      booking_state: "sent",
+      has_open_proposal: true,
+      proposal_side: "worker",
+    }),
+    facts({
+      booking_state: "sent",
+      has_open_proposal: true,
+      proposal_side: "hiring_org",
+    }),
     facts({ missing_required: 2 }),
     facts({ has_valid_intake: false }),
     facts(),
@@ -320,7 +552,12 @@ describe("de stand op een plek", () => {
   });
 
   it("de lijst per rol en het omzetten", () => {
-    const data = peopleFrom(list([person("b1", "Sven", { roleIds: ["r2", "r1"] }), person("b2", "Anna", { roleIds: ["gone"] })]))!;
+    const data = peopleFrom(
+      list([
+        person("b1", "Sven", { roleIds: ["r2", "r1"] }),
+        person("b2", "Anna", { roleIds: ["gone"] }),
+      ]),
+    )!;
     const groups = groupByRole(data.people, data.roles);
     expect(groups.map((g) => [g.role.id, g.people.map((p) => p.id)])).toEqual([
       ["r1", ["b2"]],

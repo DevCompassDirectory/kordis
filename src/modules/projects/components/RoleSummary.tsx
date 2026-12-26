@@ -17,9 +17,17 @@ interface Props {
   onAddRequirement: () => void;
 }
 
-export function RoleSummary({ role, names, canEdit, onEdit, onAddRequirement }: Props) {
+export function RoleSummary({
+  role,
+  names,
+  canEdit,
+  onEdit,
+  onAddRequirement,
+}: Props) {
   const text = useText();
-  const country = isWorkCountry(role.countryCode) ? text(countryKey(role.countryCode)) : role.countryCode;
+  const country = isWorkCountry(role.countryCode)
+    ? text(countryKey(role.countryCode))
+    : role.countryCode;
   return (
     <section data-role-summary="" aria-label={role.name}>
       <Card
@@ -27,16 +35,28 @@ export function RoleSummary({ role, names, canEdit, onEdit, onAddRequirement }: 
         action={
           canEdit ? (
             <div className="flex flex-wrap items-center gap-2">
-              {role.hasInvites && <Button onClick={onAddRequirement}>{text("role.addRequirement")}</Button>}
+              {role.hasInvites && (
+                <Button onClick={onAddRequirement}>
+                  {text("role.addRequirement")}
+                </Button>
+              )}
               <Button onClick={onEdit}>{text("common.edit")}</Button>
             </div>
           ) : undefined
         }
       >
         <div className="flex flex-col gap-3">
-          {role.hasInvites && <InlineNotice variant="neutral" title={text("role.locked.title")} body={text("role.locked.body")} />}
+          {role.hasInvites && (
+            <InlineNotice
+              variant="neutral"
+              title={text("role.locked.title")}
+              body={text("role.locked.body")}
+            />
+          )}
           <dl className="m-0">
-            <DefinitionRow label={text("role.headcount")}>{text("role.summary.headcount", { count: role.headcount })}</DefinitionRow>
+            <DefinitionRow label={text("role.headcount")}>
+              {text("role.summary.headcount", { count: role.headcount })}
+            </DefinitionRow>
             <DefinitionRow label={text("role.period")}>
               {text("role.take.where", {
                 period: text("common.period", {
@@ -47,7 +67,10 @@ export function RoleSummary({ role, names, canEdit, onEdit, onAddRequirement }: 
               })}
             </DefinitionRow>
             <DefinitionRow label={text("role.certificates")}>
-              <RoleCertificates certificates={role.certificates} names={names} />
+              <RoleCertificates
+                certificates={role.certificates}
+                names={names}
+              />
             </DefinitionRow>
           </dl>
         </div>

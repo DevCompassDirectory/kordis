@@ -17,14 +17,24 @@ interface Props {
   role: ProjectRole;
   names: Map<string, string>;
   onRemove: (role: ProjectRole) => void;
+  /** The places of this role in the shifts. Null while the project has no shifts: then the number on the role. */
+  places?: number | null;
 }
 
-export function RoleRow({ projectId, role, names, onRemove }: Props) {
+export function RoleRow({
+  projectId,
+  role,
+  names,
+  onRemove,
+  places = null,
+}: Props) {
   const text = useText();
   const navigate = useNavigate();
   const open = questionsOpen(role);
   const to = href("projectRole", { id: projectId, roleId: role.id });
-  const country = isWorkCountry(role.countryCode) ? text(countryKey(role.countryCode)) : role.countryCode;
+  const country = isWorkCountry(role.countryCode)
+    ? text(countryKey(role.countryCode))
+    : role.countryCode;
   return (
     <ListRow
       primary={
@@ -33,7 +43,10 @@ export function RoleRow({ projectId, role, names, onRemove }: Props) {
             <Link
               to={to}
               data-role={role.id}
-              className={cx("text-[15px] leading-6 font-medium text-text-primary no-underline hover:underline", focusRing)}
+              className={cx(
+                "text-[14px] leading-[22px] font-medium text-text-primary no-underline hover:underline",
+                focusRing,
+              )}
             >
               {role.name}
             </Link>
@@ -41,13 +54,19 @@ export function RoleRow({ projectId, role, names, onRemove }: Props) {
               data-questions={open === 0 ? "done" : "open"}
               className="inline-flex h-[22px] items-center rounded-sm border border-border-subtle bg-surface-sunken px-2 text-[12px] leading-none font-normal text-text-secondary"
             >
-              {open === 0 ? text("roles.row.questions.done") : text("roles.row.questions.open", { count: open })}
+              {open === 0
+                ? text("roles.row.questions.done")
+                : text("roles.row.questions.open", { count: open })}
             </span>
           </span>
           <span className="text-[13px] leading-5 font-normal text-text-secondary tabular-nums">
-            {`${text("common.period", { from: formatDay(role.startsOn), to: formatDay(role.endsOn) })} · ${country} · ${text("roles.row.needed", { count: role.headcount })}`}
+            {`${text("common.period", { from: formatDay(role.startsOn), to: formatDay(role.endsOn) })} · ${country} · ${places === null ? text("roles.row.needed", { count: role.headcount }) : places === 0 ? text("project.count.slots.none") : text("days.count.slots", { count: places })}`}
           </span>
-          <RoleCertificates certificates={role.certificates} names={names} showNone={false} />
+          <RoleCertificates
+            certificates={role.certificates}
+            names={names}
+            showNone={false}
+          />
         </span>
       }
       trailing={
@@ -55,8 +74,15 @@ export function RoleRow({ projectId, role, names, onRemove }: Props) {
           align="end"
           trigger={text("common.more")}
           items={[
-            { label: text("roles.row.open"), onSelect: () => void navigate(to) },
-            { label: text("roles.delete"), danger: true, onSelect: () => onRemove(role) },
+            {
+              label: text("roles.row.open"),
+              onSelect: () => void navigate(to),
+            },
+            {
+              label: text("roles.delete"),
+              danger: true,
+              onSelect: () => onRemove(role),
+            },
           ]}
         />
       }

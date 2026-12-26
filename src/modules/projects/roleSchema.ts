@@ -10,17 +10,27 @@ export function roleSchema(project: { startsOn: string; endsOn: string }) {
       startsOn: z.string().min(1, "required"),
       endsOn: z.string().min(1, "required"),
       countryCode: z.string().length(2),
-      certificates: z.array(z.object({ typeKey: z.string(), customName: z.string().nullable() })),
+      certificates: z.array(
+        z.object({ typeKey: z.string(), customName: z.string().nullable() }),
+      ),
     })
     .superRefine((values, ctx) => {
       if (!values.startsOn || !values.endsOn) return;
-      if (values.endsOn < values.startsOn || values.startsOn < project.startsOn || values.endsOn > project.endsOn) {
+      if (
+        values.endsOn < values.startsOn ||
+        values.startsOn < project.startsOn ||
+        values.endsOn > project.endsOn
+      ) {
         ctx.addIssue({ code: "custom", path: ["endsOn"], message: "period" });
       }
     });
 }
 
-export const roleValuesFrom = (project: { startsOn: string; endsOn: string; countryCode: string }): RoleValues => ({
+export const roleValuesFrom = (project: {
+  startsOn: string;
+  endsOn: string;
+  countryCode: string;
+}): RoleValues => ({
   name: "",
   headcount: 1,
   startsOn: project.startsOn,

@@ -48,6 +48,7 @@ De gegevens van de onderneming, zoals ze in documenten en bij anderen verschijne
 - **Wij betalen per controle bij de KvK.** De knop is er een keer per dag per onderneming.
 - **Geen logo bij de start.** De documenten zijn sober. Een logo op de opdrachtbevestiging kan later.
 - **Of een onderneming mensen ter beschikking stelt** en daarvoor is geregistreerd, vraagt de app bij een keten, niet hier (DOSSIER hoofdstuk 7).
+- **De opbouw (26-12).** Vijf kaarten: Gegevens van de onderneming (naam, handelsnaam, het nummer met zijn controle, btw-nummer), Adres, Contact voor zaken, Wie tekent namens de onderneming, en Zo zien anderen je onderneming. De velden staan op twee gelijke kolommen. Opslaan staat onder de kaarten, op een telefoon in de balk onderaan, en kan pas na een wijziging. Neem de naam en het adres over zet ze in het formulier; Opslaan bewaart ze. Land of nummer wijzigen opent zijn formulier onder het nummer, met een lijn erboven en eronder, zodat het btw-nummer er niet bij lijkt te horen.
 
 ## 9. Open punten
 

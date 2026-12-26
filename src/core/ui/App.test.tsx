@@ -14,12 +14,23 @@ import { tabPanelProps, Tabs } from "./Tabs";
 import { ToastProvider, toastDuration, useToast } from "./useToast";
 
 function query<T>(state: Partial<UseQueryResult<T>>): UseQueryResult<T> {
-  return { isPending: false, isError: false, data: undefined, refetch: vi.fn(), ...state } as unknown as UseQueryResult<T>;
+  return {
+    isPending: false,
+    isError: false,
+    data: undefined,
+    refetch: vi.fn(),
+    ...state,
+  } as unknown as UseQueryResult<T>;
 }
 
 describe("Async", () => {
   const list = (q: UseQueryResult<string[]>) => (
-    <Async query={q} skeleton={<p>laden</p>} isEmpty={(items) => items.length === 0} empty={<EmptyState title="Nog niets" />}>
+    <Async
+      query={q}
+      skeleton={<p>laden</p>}
+      isEmpty={(items) => items.length === 0}
+      empty={<EmptyState title="Nog niets" />}
+    >
       {(items) => <p>{items.join(",")}</p>}
     </Async>
   );
@@ -32,8 +43,12 @@ describe("Async", () => {
   it("shows the failed state with the fixed text, and retry fetches again", async () => {
     const q = query<string[]>({ isError: true });
     const { user } = renderUi(list(q));
-    expect(screen.getByRole("alert")).toHaveTextContent("Dit kon niet worden geladen");
-    await user.click(screen.getByRole("button", { name: "Probeer het opnieuw" }));
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Dit kon niet worden geladen",
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Probeer het opnieuw" }),
+    );
     expect(q.refetch).toHaveBeenCalledOnce();
   });
 
@@ -51,7 +66,9 @@ describe("Async", () => {
         {(value) => value}
       </Async>,
     );
-    expect(screen.getByText("Dit bestaat niet, of je kunt er niet bij.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Dit bestaat niet, of je kunt er niet bij."),
+    ).toBeInTheDocument();
   });
 });
 
@@ -60,7 +77,11 @@ function ModalDemo() {
   return (
     <>
       <button onClick={() => setOpen(true)}>Open</button>
-      <Modal open={open} onClose={() => setOpen(false)} title="Dossier vastleggen?">
+      <Modal
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Dossier vastleggen?"
+      >
         <p>Tekst</p>
       </Modal>
     </>
@@ -79,7 +100,9 @@ describe("Modal", () => {
     expect(dialog).not.toHaveAttribute("open");
     expect(opener).toHaveFocus();
     await user.click(screen.getByRole("button", { name: "Open" }));
-    await user.click(screen.getByRole("button", { name: "Sluiten", hidden: true }));
+    await user.click(
+      screen.getByRole("button", { name: "Sluiten", hidden: true }),
+    );
     expect(dialog).not.toHaveAttribute("open");
   });
 });
@@ -111,11 +134,15 @@ describe("ConfirmDialog", () => {
   });
 
   it("stays open and says so when it fails", async () => {
-    const { user } = renderUi(<ConfirmDemo onConfirm={() => Promise.reject(new Error("x"))} />);
+    const { user } = renderUi(
+      <ConfirmDemo onConfirm={() => Promise.reject(new Error("x"))} />,
+    );
     const dialog = screen.getByRole("dialog");
     await user.click(screen.getByRole("button", { name: "Vastleggen" }));
     expect(dialog).toHaveAttribute("open");
-    expect(screen.getByRole("alert")).toHaveTextContent("Dat is niet gelukt. Probeer het opnieuw.");
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Dat is niet gelukt. Probeer het opnieuw.",
+    );
   });
 });
 
@@ -149,7 +176,10 @@ describe("Dropdown", () => {
   it("closes on Escape with the focus on the button, and when the focus leaves", async () => {
     const { user } = renderUi(
       <>
-        <Dropdown trigger="Meer" items={[{ label: "Bewerken", onSelect: vi.fn() }]} />
+        <Dropdown
+          trigger="Meer"
+          items={[{ label: "Bewerken", onSelect: vi.fn() }]}
+        />
         <button>Verder</button>
       </>,
     );
@@ -160,6 +190,50 @@ describe("Dropdown", () => {
     await user.keyboard("{Enter}");
     await user.tab();
     expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("puts the focus on the first item after a click, and closes on Escape while the focus is on the button", async () => {
+    const { user } = renderUi(
+      <Dropdown
+        trigger="Meer"
+        items={[
+          { label: "Bewerken", onSelect: vi.fn() },
+          { label: "Exporteren", onSelect: vi.fn() },
+        ]}
+      />,
+    );
+    const button = screen.getByRole("button", { name: "Meer" });
+    await user.click(button);
+    expect(screen.getByRole("menuitem", { name: "Bewerken" })).toHaveFocus();
+    await user.keyboard("{ArrowDown}");
+    expect(screen.getByRole("menuitem", { name: "Exporteren" })).toHaveFocus();
+    act(() => button.focus());
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(button).toHaveFocus();
+  });
+
+  it("shows a header you cannot choose, which names the menu, and a line above an item", async () => {
+    const out = vi.fn();
+    const { user } = renderUi(
+      <Dropdown
+        trigger="Je account"
+        header={<p>Pascal Meers</p>}
+        items={[
+          { label: "Instellingen", onSelect: vi.fn() },
+          { label: "Uitloggen", onSelect: out, divider: true },
+        ]}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Je account" }));
+    const menu = screen.getByRole("menu", { name: "Pascal Meers" });
+    expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Instellingen", "Uitloggen"]);
+    const line = screen.getByRole("separator");
+    expect(menu.contains(line)).toBe(true);
+    expect(line.nextElementSibling).toBe(screen.getByRole("menuitem", { name: "Uitloggen" }));
+    await user.keyboard("{End}{Enter}");
+    expect(out).toHaveBeenCalledOnce();
   });
 });
 
@@ -192,7 +266,9 @@ describe("Tabs", () => {
     const docs = screen.getByRole("tab", { name: "Documenten 3" });
     expect(docs).toHaveFocus();
     expect(docs).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByRole("tabpanel", { name: "Documenten 3" })).toHaveTextContent("docs");
+    expect(
+      screen.getByRole("tabpanel", { name: "Documenten 3" }),
+    ).toHaveTextContent("docs");
     await user.keyboard("{End}");
     expect(screen.getByRole("tab", { name: "Historie" })).toHaveFocus();
     await user.keyboard("{ArrowRight}");
@@ -200,12 +276,38 @@ describe("Tabs", () => {
     await user.tab();
     expect(screen.getByRole("tabpanel")).toHaveFocus();
   });
+
+  it("puts something at the end on the same bottom line, outside the tabs", () => {
+    renderUi(
+      <Tabs
+        tabs={[
+          { key: "all", label: "Alle meldingen" },
+          { key: "unread", label: "Ongelezen" },
+        ]}
+        active="all"
+        onChange={vi.fn()}
+        end={<a href="/instellingen/meldingen">Kies wat je per mail krijgt</a>}
+      />,
+    );
+    const list = screen.getByRole("tablist");
+    const link = screen.getByRole("link", { name: "Kies wat je per mail krijgt" });
+    expect(list.contains(link)).toBe(false);
+    expect(list.parentElement!.contains(link)).toBe(true);
+    expect(list.parentElement!.className).toContain("border-b");
+  });
 });
 
 describe("Switch", () => {
   function SwitchDemo() {
     const [on, setOn] = useState(false);
-    return <Switch name="remind" checked={on} onChange={setOn} label="Herinneringen sturen" />;
+    return (
+      <Switch
+        name="remind"
+        checked={on}
+        onChange={setOn}
+        label="Herinneringen sturen"
+      />
+    );
   }
 
   it("is a switch with its label, Space and a click on the label turn it", async () => {
@@ -229,7 +331,11 @@ describe("useToast", () => {
     return (
       <>
         <button onClick={() => toast.confirm("Vastgelegd")}>Goed</button>
-        <button onClick={() => toast.problem("Opslaan is niet gelukt.", { onRetry })}>Fout</button>
+        <button
+          onClick={() => toast.problem("Opslaan is niet gelukt.", { onRetry })}
+        >
+          Fout
+        </button>
       </>
     );
   }
@@ -260,7 +366,9 @@ describe("useToast", () => {
     await user.click(screen.getByRole("button", { name: "Fout" }));
     const region = screen.getByRole("region", { name: "Meldingen" });
     expect(region).toHaveTextContent("Opslaan is niet gelukt.");
-    await user.click(screen.getByRole("button", { name: "Probeer het opnieuw" }));
+    await user.click(
+      screen.getByRole("button", { name: "Probeer het opnieuw" }),
+    );
     expect(onRetry).toHaveBeenCalledOnce();
     expect(region).not.toHaveTextContent("Opslaan is niet gelukt.");
   });
@@ -271,7 +379,8 @@ describe("useToast", () => {
         <ToastDemo onRetry={vi.fn()} />
       </ToastProvider>,
     );
-    for (let i = 0; i < 5; i++) await user.click(screen.getByRole("button", { name: "Fout" }));
+    for (let i = 0; i < 5; i++)
+      await user.click(screen.getByRole("button", { name: "Fout" }));
     expect(document.querySelectorAll("[data-toast]")).toHaveLength(3);
   });
 });

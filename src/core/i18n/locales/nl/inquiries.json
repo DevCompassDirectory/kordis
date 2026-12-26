@@ -28,5 +28,9 @@
   "choose.project": "Project",
   "choose.none": "Je hebt geen project met dagen en open plekken. Zet eerst de dagen en de shifts van een project klaar.",
   "choose.submit": "Naar Inhuur",
-  "empty.body.planning": "Een uitvraag begin je in Inhuur van een project, met de open plekken. Hier zie je al je uitvragen bij elkaar."
+  "empty.body.planning": "Een uitvraag begin je in Inhuur van een project, met de open plekken. Hier zie je al je uitvragen bij elkaar.",
+  "row.lapsed.short": "Termijn voorbij",
+  "row.label.answers": "Antwoorden",
+  "row.label.places": "Plekken",
+  "row.open": "Uitvraag openen"
 }

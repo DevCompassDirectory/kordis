@@ -15,13 +15,28 @@ const paths: Record<CertificateFlagProps["state"], string> = {
   not_shared: "M5 7V5.5a3 3 0 0 1 6 0V7M4 7h8v6H4z",
 };
 
+/**
+ * On a phone, where the flag stands in the column under a name, it has the 12/18 of the other quiet values of the
+ * row, with a smaller icon. From 640 pixels the words never break, so a row never squeezes them; on a phone they
+ * may, only when the column is narrower than the words, and the icon stays on the first line.
+ */
 export function CertificateFlag({ state, children }: CertificateFlagProps) {
   return (
-    <span data-certificate-flag={state} className="inline-flex items-center gap-1.5 text-[13px] leading-5 text-text-secondary">
-      <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5">
+    <span
+      data-certificate-flag={state}
+      className="inline-flex items-start gap-1.5 text-[13px] leading-5 text-text-secondary max-sm:text-[12px] max-sm:leading-[18px]"
+    >
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 16 16"
+        className="mt-[3px] size-3 shrink-0 sm:mt-0.5 sm:size-4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      >
         <path d={paths[state]} strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-      <span>{children}</span>
+      <span className="min-w-0 sm:whitespace-nowrap">{children}</span>
     </span>
   );
 }

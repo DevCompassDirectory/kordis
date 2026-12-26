@@ -5,7 +5,12 @@ import { callWithSession } from "~/core/auth/session";
 import type { FunctionResult } from "~/core/data/callFunction";
 import { getSupabase } from "~/core/data/supabase";
 import { addDays } from "~/core/i18n/format";
-import { addCounts, type SlotCount, slotCount, slotState } from "~/core/status/slot";
+import {
+  addCounts,
+  type SlotCount,
+  slotCount,
+  slotState,
+} from "~/core/status/slot";
 
 export interface PlanningNeed {
   roleId: string;
@@ -42,10 +47,14 @@ export interface Planning {
   shifts: PlanningShift[];
 }
 
-export async function fetchPlanning(projectId: string): Promise<Planning | null> {
+export async function fetchPlanning(
+  projectId: string,
+): Promise<Planning | null> {
   const client = getSupabase();
   if (!client) throw new Error("Supabase is not configured");
-  const { data, error } = await client.rpc("project_planning", { p_project: projectId });
+  const { data, error } = await client.rpc("project_planning", {
+    p_project: projectId,
+  });
   if (error) throw error;
   return (data as Planning | null) ?? null;
 }
@@ -53,7 +62,12 @@ export async function fetchPlanning(projectId: string): Promise<Planning | null>
 /** Every day of the period, from the first to the last. */
 export function periodDays(startsOn: string, endsOn: string): string[] {
   const days: string[] = [];
-  for (let day = startsOn; day <= endsOn && days.length < 400; day = addDays(day, 1)) days.push(day);
+  for (
+    let day = startsOn;
+    day <= endsOn && days.length < 400;
+    day = addDays(day, 1)
+  )
+    days.push(day);
   return days;
 }
 
@@ -61,7 +75,13 @@ export function periodDays(startsOn: string, endsOn: string): string[] {
 export function shiftCount(shift: PlanningShift): SlotCount {
   return addCounts(
     shift.needs.map((need) =>
-      slotCount(need.count, shift.people.filter((p) => p.roleId === need.roleId).map((p) => slotState(p)), need.inquired),
+      slotCount(
+        need.count,
+        shift.people
+          .filter((p) => p.roleId === need.roleId)
+          .map((p) => slotState(p)),
+        need.inquired,
+      ),
     ),
   );
 }
@@ -78,7 +98,10 @@ export function planningTotals(planning: Planning): PlanningTotals {
   return {
     days: new Set(planning.shifts.map((s) => s.day)).size,
     shifts: planning.shifts.length,
-    slots: planning.shifts.reduce((sum, s) => sum + s.needs.reduce((n, need) => n + need.count, 0), 0),
+    slots: planning.shifts.reduce(
+      (sum, s) => sum + s.needs.reduce((n, need) => n + need.count, 0),
+      0,
+    ),
     count: addCounts(planning.shifts.map(shiftCount)),
   };
 }
@@ -93,14 +116,21 @@ export interface ShiftInput {
   needs: Array<{ roleId: string; count: number }>;
 }
 
-export function saveShift(input: ShiftInput): Promise<FunctionResult<{ shiftId: string; mailed: number }>> {
+export function saveShift(
+  input: ShiftInput,
+): Promise<FunctionResult<{ shiftId: string; mailed: number }>> {
   return callWithSession("save-shift", { ...input, name: input.name.trim() });
 }
 
-export function copyShifts(shiftIds: string[], days: string[]): Promise<FunctionResult<{ made: number; mailed: number }>> {
+export function copyShifts(
+  shiftIds: string[],
+  days: string[],
+): Promise<FunctionResult<{ made: number; mailed: number }>> {
   return callWithSession("copy-shifts", { shiftIds, days });
 }
 
-export function removeShift(shiftId: string): Promise<FunctionResult<{ mailed: number }>> {
+export function removeShift(
+  shiftId: string,
+): Promise<FunctionResult<{ mailed: number }>> {
   return callWithSession("remove-shift", { shiftId });
 }

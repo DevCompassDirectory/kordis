@@ -45,6 +45,7 @@ De rollen die het bedrijf steeds opnieuw gebruikt, met hun naam en hun eisen. Ee
 - **De antwoorden bij een rol zijn een voorstel** voor een volgend project. De planner bevestigt ze daar opnieuw.
 - **Geen prijs bij een rol.**
 - **De aantekening bij een soort certificaat** is leeg tot wij de regel bij de bron hebben gelezen.
+- **De opbouw (26-12).** De uitleg staat boven de lijst. Onze rollen is een kaart met het aantal en Rol toevoegen rechts in de kop; per rol de eisen als labels, waar hij is gebruikt, en het menu ⋯ met Wijzigen en, onder een lijn, Archiveren. Voorbeeldrollen en Soorten certificaten zijn dichtgevouwen; de voorbeelden staan open zolang er nog geen eigen rol is. Een voorbeeld met de naam van een eigen rol staat er niet meer bij. Overnemen staat rechts in de rij, op een telefoon onder de labels, zodat de labels niet worden afgekapt.
 
 ## 9. Open punten
 

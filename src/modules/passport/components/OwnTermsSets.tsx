@@ -13,12 +13,28 @@ export interface OwnTermsSetsProps {
   onAdd: () => void;
 }
 
-export function OwnTermsSets({ sets, selected, onSelect, onAdd }: OwnTermsSetsProps) {
+export function OwnTermsSets({
+  sets,
+  selected,
+  onSelect,
+  onAdd,
+}: OwnTermsSetsProps) {
   const text = useText();
   return (
-    <Card title={text("ownTerms.sets.title")} action={<Button size="sm" variant="secondary" onClick={onAdd}>{text("ownTerms.set.add")}</Button>}>
+    <Card
+      title={text("ownTerms.sets.title")}
+      count={sets.length}
+      as="h2"
+      action={
+        <Button size="sm" variant="secondary" onClick={onAdd}>
+          {text("ownTerms.set.add")}
+        </Button>
+      }
+    >
       <div className="flex flex-col gap-3" data-block="own-terms-sets">
-        <p className="m-0 text-[14px] text-text-secondary">{text("ownTerms.sets.lead")}</p>
+        <p className="m-0 text-[14px] leading-[22px] text-text-secondary">
+          {text("ownTerms.sets.lead")}
+        </p>
         <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2">
           {sets.map((set) => (
             <li key={set.id}>
@@ -29,11 +45,15 @@ export function OwnTermsSets({ sets, selected, onSelect, onAdd }: OwnTermsSetsPr
                 data-set={set.name}
                 className={cx(
                   "flex w-full flex-col gap-1.5 rounded-md border px-3.5 py-3 text-left",
-                  selected === set.id ? "border-interactive bg-interactive-subtle" : "border-border-subtle bg-surface hover:border-border-default",
+                  selected === set.id
+                    ? "border-interactive bg-interactive-subtle"
+                    : "border-border-subtle bg-surface hover:border-border-default",
                   focusRing,
                 )}
               >
-                <span className="text-[15px] leading-[22px] font-medium">{set.name}</span>
+                <span className="text-[14px] leading-5 font-medium">
+                  {set.name}
+                </span>
                 <TermsSummary terms={set.terms} density="headline" />
               </button>
             </li>

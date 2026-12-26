@@ -199,7 +199,7 @@ function SlotItem({
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {canFill && allDays.length > 1 && (
-          <Button variant="ghost" size="sm" onClick={() => onSelect(allDays, true)}>
+          <Button variant="ghost" onClick={() => onSelect(allDays, true)}>
             {text("crewRequests.select.allDays")}
           </Button>
         )}

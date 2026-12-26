@@ -629,6 +629,21 @@
       "subject": "{name} heeft zich teruggetrokken uit de klus op {projectName}",
       "body": "{name} kan toch niet. De plekken in de aanvraag van {orgName} zijn weer open voor iemand anders.",
       "button": "Iemand anders kiezen"
+    },
+    "chat.new": {
+      "subject": "Nieuwe berichten in de chat van {projectName}",
+      "body": "Er staan nieuwe berichten in de chat van {projectName}. Wat er staat, lees je in Kordis. Je krijgt hooguit een mail per uur over deze chat.",
+      "button": "Chat lezen"
+    },
+    "message.new": {
+      "subject": "Een bericht van {name}",
+      "body": "{name} heeft je een bericht gestuurd. Wat er staat, lees je in Kordis. Je krijgt hooguit een mail per uur over dit gesprek.",
+      "button": "Bericht lezen"
+    },
+    "message.toOrg": {
+      "subject": "Een bericht van {name} voor {orgName}",
+      "body": "{name} heeft {orgName} een bericht gestuurd. De eigenaar en de planners van {orgName} lezen het. Wat er staat, lees je in Kordis. Je krijgt hooguit een mail per uur over dit gesprek.",
+      "button": "Bericht lezen"
     }
   },
   "shared": {

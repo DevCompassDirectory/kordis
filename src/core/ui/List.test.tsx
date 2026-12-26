@@ -1,16 +1,30 @@
 import { screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { MemoryRouter } from "react-router";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { hasFocusRing, renderUi } from "~/test/render";
+import { Avatar } from "./Avatar";
 import { List } from "./List";
 import { ListGroup } from "./ListGroup";
 import { ListRow } from "./ListRow";
 
 function Bookings() {
   return (
-    <List columns={["2fr", "1fr", "1fr", "auto"]} header={["Boeking", "Periode", "Tarief", "Dossier"]}>
+    <List
+      columns={["2fr", "1fr", "1fr", "auto"]}
+      header={["Boeking", "Periode", "Tarief", "Dossier"]}
+    >
       <ListGroup title="Augustus" count={2}>
-        <ListRow primary="Mark de Wit" secondary={["17 – 19 aug", "€ 47,50"]} trailing="Concept" href="/start" />
-        <ListRow primary="Sanne Bakker" secondary={["16 – 20 aug", "€ 52,00"]} trailing="Concept" />
+        <ListRow
+          primary="Mark de Wit"
+          secondary={["17 – 19 aug", "€ 47,50"]}
+          trailing="Concept"
+          href="/start"
+        />
+        <ListRow
+          primary="Sanne Bakker"
+          secondary={["16 – 20 aug", "€ 52,00"]}
+          trailing="Concept"
+        />
       </ListGroup>
     </List>
   );
@@ -20,12 +34,16 @@ describe("List", () => {
   it("is one grid with the fixed columns from its props, and every row a subgrid of it, not flexbox", () => {
     const { container } = renderUi(<Bookings />);
     const list = container.querySelector("[data-list]") as HTMLElement;
-    expect(list.style.getPropertyValue("--list-columns")).toBe("2fr 1fr 1fr auto");
+    expect(list.style.getPropertyValue("--list-columns")).toBe(
+      "2fr 1fr 1fr auto",
+    );
     expect(list.className).toContain("sm:grid-cols-(--list-columns)");
     const row = screen.getByText("Sanne Bakker").parentElement!;
     expect(row.className).toContain("sm:grid-cols-subgrid");
     expect(row.className).not.toMatch(/(^| )flex( |$)/);
-    expect(container.querySelector("[data-list-header]")!.className).toContain("sm:grid-cols-subgrid");
+    expect(container.querySelector("[data-list-header]")!.className).toContain(
+      "sm:grid-cols-subgrid",
+    );
   });
 
   it("below 560 pixels a row is a stacked line: the header is hidden and the values are joined by a dot", () => {
@@ -37,7 +55,9 @@ describe("List", () => {
     expect(secondary.className).toContain("row-start-2");
     expect(secondary.className).toContain("sm:contents");
     expect(secondary.children[1]!.className).toContain("before:content-['·']");
-    expect(secondary.children[1]!.className).toContain("sm:before:content-none");
+    expect(secondary.children[1]!.className).toContain(
+      "sm:before:content-none",
+    );
   });
 
   it("a row with href is one link, reached with Tab, with the focus ring", async () => {
@@ -53,7 +73,229 @@ describe("List", () => {
 
   it("a group has a heading with its count", () => {
     renderUi(<Bookings />);
-    expect(screen.getByRole("heading", { name: "Augustus 2" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Augustus 2" }),
+    ).toBeInTheDocument();
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
+  });
+});
+
+describe("ListRow columns", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("puts trailing in the last column, also when the row has fewer values than the List has columns", () => {
+    const { container } = renderUi(
+      <List columns={["minmax(0,1fr)", "auto", "auto", "auto"]}>
+        <ListRow
+          primary="Opbouw"
+          secondary={["Podium Noord"]}
+          trailing="Meer"
+        />
+      </List>,
+    );
+    const trailing = container.querySelector("[data-list-trailing]")!;
+    expect(trailing).toHaveTextContent("Meer");
+    expect(trailing.className).toContain("sm:-col-end-1");
+    expect(trailing.className).toContain("sm:row-1");
+  });
+
+  it("in development says once per List that a row has more cells than columns, and lets trailing wrap instead of covering a value", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { container } = renderUi(
+      <List columns={["1fr", "auto"]}>
+        <ListRow
+          primary="Mark de Wit"
+          secondary={["Geaccepteerd"]}
+          trailing="Meer"
+        />
+        <ListRow
+          primary="Sanne Bakker"
+          secondary={["Geaccepteerd"]}
+          trailing="Meer"
+        />
+      </List>,
+    );
+    expect(error).toHaveBeenCalledTimes(1);
+    expect(error.mock.calls[0]![0]).toMatch(/3 cells .* 2 columns/);
+    const trailing = container.querySelector("[data-list-trailing]")!;
+    expect(trailing.className).not.toContain("sm:-col-end-1");
+    expect(trailing.className).toContain("sm:row-span-1");
+  });
+
+  it("says nothing when every cell has a column", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    renderUi(<Bookings />);
+    expect(error).not.toHaveBeenCalled();
+  });
+});
+
+describe("ListRow lead", () => {
+  function People() {
+    return (
+      <List columns={["minmax(0,1fr)", "auto", "auto"]}>
+        <ListRow
+          lead={<Avatar name="Mark de Wit" />}
+          primary="Mark de Wit"
+          secondary={["Geaccepteerd"]}
+          trailing="Meer"
+          stackOnPhone
+        />
+        <ListRow
+          lead={<Avatar name="Sanne Bakker" />}
+          primary="Sanne Bakker"
+          trailing="Meer"
+        />
+      </List>
+    );
+  }
+
+  it("has a column of its own before primary, inside the first column of the List", () => {
+    const { container } = renderUi(<People />);
+    const lead = container.querySelector("[data-list-lead]")!;
+    expect(lead.className).toContain("sm:col-start-1");
+    expect(lead.className).toContain("sm:grid-cols-[auto_minmax(0,1fr)]");
+    expect(lead.children[0]).toHaveTextContent("MW");
+    expect(lead.children[0]!.className).toContain("col-start-1");
+    expect(lead.children[1]).toHaveTextContent("Mark de Wit");
+    expect(lead.children[1]!.className).toContain("col-start-2");
+  });
+
+  it("below 560 pixels starts the values and trailing under the name, not under the avatar, with trailing on a line of its own", () => {
+    const { container } = renderUi(<People />);
+    const [first, second] = [...container.querySelectorAll("li > div")];
+    expect(first!.className).toContain("grid-cols-[auto_minmax(0,1fr)]");
+    const secondary = first!.querySelector("[data-list-secondary]")!;
+    expect(secondary.className).toContain("col-start-2");
+    expect(secondary.className).toContain("row-start-2");
+    const trailing = first!.querySelector("[data-list-trailing]")!;
+    expect(trailing.className).toContain("col-start-2");
+    expect(trailing.className).toContain("row-start-3");
+    expect(trailing.className).toContain("justify-self-start");
+    // Without values, trailing comes right under the name.
+    expect(second!.querySelector("[data-list-trailing]")!.className).toContain(
+      "row-start-2",
+    );
+  });
+});
+
+describe("List stackBelow", () => {
+  function Wide({ stackBelow }: { stackBelow?: "sm" | "lg" }) {
+    return (
+      <List
+        columns={[
+          "minmax(13rem,1.4fr)",
+          "minmax(0,1fr)",
+          "minmax(0,1fr)",
+          "auto",
+        ]}
+        header={["Naam", "Paspoort", "Laatste klus", ""]}
+        stackBelow={stackBelow}
+      >
+        <ListRow
+          lead={<Avatar name="Mark de Wit" />}
+          primary="Mark de Wit"
+          secondary={["Deelt zijn paspoort", "18-01-2027"]}
+          trailing="Meer"
+          stackOnPhone
+        />
+        <ListRow
+          primary="Sanne Bakker"
+          secondary={["Deelt zijn paspoort", "18-01-2027"]}
+        />
+      </List>
+    );
+  }
+
+  /** Every class of the List, its header, its rows and their cells. */
+  const classes = (root: Element) =>
+    [root, ...root.querySelectorAll("*")]
+      .flatMap((element) => element.className.toString().split(/\s+/))
+      .filter(Boolean);
+
+  it("lg keeps the stacked phone layout up to 980 pixels: every grid class starts at lg, none at sm", () => {
+    const { container } = renderUi(<Wide stackBelow="lg" />);
+    const list = container.querySelector<HTMLElement>("[data-list]")!;
+    expect(list.dataset.listStack).toBe("lg");
+    expect(list.className).toContain("lg:grid-cols-(--list-columns)");
+    expect(container.querySelector("[data-list-header]")!.className).toContain(
+      "lg:grid-cols-subgrid",
+    );
+    const all = classes(list);
+    expect(all.filter((name) => name.startsWith("sm:"))).toEqual([]);
+    for (const name of [
+      "lg:grid",
+      "lg:col-span-full",
+      "lg:grid-cols-subgrid",
+      "lg:contents",
+      "lg:row-start-1",
+      "lg:before:content-none",
+      "lg:-col-end-1",
+      "lg:row-1",
+      "lg:col-start-1",
+    ])
+      expect(all).toContain(name);
+    // Stacked, the values and trailing still start under the name, as on a phone.
+    const secondary = list.querySelector("[data-list-secondary]")!;
+    expect(secondary.className).toContain("col-start-2");
+    expect(secondary.className).toContain("row-start-2");
+  });
+
+  it("sm, the default, is the grid from 560 pixels as before, without a single lg class", () => {
+    const { container } = renderUi(<Wide />);
+    const list = container.querySelector<HTMLElement>("[data-list]")!;
+    expect(list.dataset.listStack).toBeUndefined();
+    expect(list.className).toContain("sm:grid-cols-(--list-columns)");
+    const all = classes(list);
+    expect(all.filter((name) => name.startsWith("lg:"))).toEqual([]);
+    expect(all).toContain("sm:-col-end-1");
+  });
+});
+
+describe("ListRow empty values", () => {
+  it("keep their column in the grid, and are left out of the stacked line, so they leave no dot or gap", () => {
+    const { container, rerender } = renderUi(
+      <List columns={["minmax(0,1fr)", "auto", "auto", "auto"]}>
+        <ListRow
+          primary="Mark de Wit"
+          secondary={["Deelt zijn paspoort", "", "18-01-2027"]}
+        />
+      </List>,
+    );
+    const values = () => [
+      ...container.querySelector("[data-list-secondary]")!.children,
+    ];
+    expect(values()).toHaveLength(3);
+    expect(values()[1]).toBeEmptyDOMElement();
+    expect(values()[1]!.className).toContain("max-sm:empty:hidden");
+    rerender(
+      <MemoryRouter>
+        <List
+          columns={["minmax(0,1fr)", "auto", "auto", "auto"]}
+          stackBelow="lg"
+        >
+          <ListRow
+            primary="Mark de Wit"
+            secondary={["Deelt zijn paspoort", "", "18-01-2027"]}
+          />
+        </List>
+      </MemoryRouter>,
+    );
+    expect(values()[1]!.className).toContain("max-lg:empty:hidden");
+    expect(values()[1]!.className).not.toContain("max-sm:");
+  });
+});
+
+describe("ListGroup", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("in development says when it stands outside a List", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    renderUi(
+      <ListGroup title="Ingehuurd" count={1}>
+        <ListRow primary="Mark de Wit" />
+      </ListGroup>,
+    );
+    expect(error).toHaveBeenCalledTimes(1);
+    expect(error.mock.calls[0]![0]).toMatch(/outside a List/);
   });
 });

@@ -537,3 +537,38 @@ begin
     execute replace(src, fixes[i][2], fixes[i][3]);
   end loop;
 end $$;
+-- P.14 (0086): een projectleider en een crewlid lezen het gesprek tussen twee bedrijven, de browser leest de mailrijen,
+-- de eigen kant hoort een bericht, de mailpoort kijkt naar de melding in plaats van de mail, iedereen ziet de rollen
+-- in de chat, de mailrijen negeren stil en de groep Berichten, een bericht van het andere bedrijf zonder zijn naam,
+-- een projectleider kiest uit het netwerk, de kopie heeft de berichten van een ander, een projectleider begint een
+-- gesprek tussen bedrijven, de mail tussen bedrijven is message.new, een chat_new zonder project, de rollen van
+-- collega's voor iedereen, en wie in beide bedrijven zit schrijft van de kant waar hij lid is
+grant execute on function conversation_mail_rows(uuid[]) to authenticated;
+do $$
+declare
+  fixes text[][] := array[
+    ['conversation_readers(conversations)', 'and m.org_id in (c.org_id, c.supplier_org_id) and m.is_active and m.role in (''owner'', ''planner'')', 'and m.org_id in (c.org_id, c.supplier_org_id) and m.is_active'],
+    ['post_conversation_message(uuid, uuid, text)', 'and (c.kind in (''project'', ''colleague'') or conversation_reader_org(c, r) is distinct from v_side)', ''],
+    ['post_conversation_message(uuid, uuid, text)', 'and n.subject_id = c.id and n.emailed_at > now() - interval ''1 hour''', 'and n.subject_id = c.id and n.created_at > now() - interval ''1 hour'''],
+    ['conversation_messages_for(uuid)', 'when c.kind = ''project'' and manager then', 'when c.kind = ''project'' then'],
+    ['conversation_mail_rows(uuid[])', 'and mail_wanted(pr.email, ''messages'')', ''],
+    ['conversation_mail_rows(uuid[])', 'cr.profile_id = n.profile_id and cr.muted', 'cr.profile_id = n.profile_id and false'],
+    ['conversation_mail_rows(uuid[])', 'when c.kind = ''supplier'' then ''message.toOrg''', 'when c.kind = ''supplier'' then ''message.new'''],
+    ['conversation_messages_for(uuid)', 'when c.kind = ''supplier'' and conversation_sender_org(c, m.sender_profile_id) <> my_org', 'when false'],
+    ['conversation_contacts(uuid)', '''people'', case when not manager then', '''people'', case when false then'],
+    ['my_data_as(uuid)', 'where m.sender_profile_id = p_actor', 'where true'],
+    ['start_conversation(uuid, uuid, text, uuid)', 'if not is_org_manager_as(p_actor, p_org) then', 'if false then'],
+    -- After the review: a chat_new without its project, the roles of colleagues for everyone, and the side of
+    -- someone in both companies from where he is a member.
+    ['notification_item(notifications)', 'then jsonb_set(i.x, ''{target,projectId}'', to_jsonb(c.project_id)) else i.x end', 'then i.x else i.x end'],
+    ['conversation_contacts(uuid)', '|| case when manager then jsonb_build_object(''role'', m.role)', '|| case when true then jsonb_build_object(''role'', m.role)'],
+    ['conversation_sender_org(conversations, uuid)', 'when is_org_manager_as(p_profile, c.supplier_org_id) then c.supplier_org_id', 'when false then c.supplier_org_id']];
+  i integer;
+  src text;
+begin
+  for i in 1 .. array_length(fixes, 1) loop
+    src := pg_get_functiondef(fixes[i][1]::regprocedure);
+    if position(fixes[i][2] in src) = 0 then raise exception 'mutation: % does not contain %', fixes[i][1], fixes[i][2]; end if;
+    execute replace(src, fixes[i][2], fixes[i][3]);
+  end loop;
+end $$;

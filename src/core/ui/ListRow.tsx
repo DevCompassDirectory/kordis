@@ -1,31 +1,117 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 import { Link } from "react-router";
 import { cx, focusRing } from "./focus";
-import { subgridRow } from "./List";
+import { listWide, useListContext } from "./List";
 
 export interface ListRowProps {
+  /**
+   * An Avatar before primary, in a column of its own inside the first column of the List, so the List needs
+   * no extra column for it. Below 560 pixels (or below the stackBelow of the List) the values and trailing
+   * start under the name, not under the avatar, and trailing gets a line of its own under the values.
+   */
+  lead?: ReactNode;
   primary: ReactNode;
-  /** One value per column. Below 560 pixels they form one line, separated by a dot. */
+  /**
+   * One value per column. Stacked (below 560 pixels, or the stackBelow of the List) one line with dots. An
+   * empty value ("") keeps its column in the grid, and stacked it is left out, so it leaves no dot and no gap.
+   */
   secondary?: ReactNode[];
+  /** Always in the last column of the List, also when the row has fewer values than the List has columns. */
   trailing?: ReactNode;
   /** Makes the whole row a link. */
   href?: string;
-  /** Below 560 pixels each value gets its own line instead of one line with dots. */
+  /** Stacked, each value gets its own line instead of one line with dots. */
   stackOnPhone?: boolean;
 }
 
-const grid = cx("grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-0.5 px-4 py-3.5", subgridRow);
+const grid = "items-center gap-x-3 gap-y-0.5 px-4 py-3.5";
 
-export function ListRow({ primary, secondary = [], trailing, href, stackOnPhone = false }: ListRowProps) {
-  const cells = (
+/**
+ * The classes that place the cells in the columns of the List, from the width where the List is a grid
+ * (stackBelow). Below it they do nothing and the row is the stacked line. Written out per breakpoint, so
+ * Tailwind finds every class; both sets are the same apart from the prefix.
+ */
+const wideCells = {
+  sm: {
+    subgrid: listWide.sm.subgrid,
+    lead: "sm:col-start-1 sm:row-start-1 sm:grid sm:min-w-0 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-x-3",
+    secondary: "sm:contents",
+    value:
+      "sm:row-start-1 sm:text-[14px] sm:leading-5 sm:text-text-secondary max-sm:empty:hidden",
+    noDot: "sm:before:content-none",
+    trailing: "sm:col-start-auto sm:justify-self-end",
+    trailingFits: "sm:row-1 sm:-col-end-1",
+    trailingWraps: "sm:row-span-1",
+    trailingUnder: "sm:mt-0",
+  },
+  lg: {
+    subgrid: listWide.lg.subgrid,
+    lead: "lg:col-start-1 lg:row-start-1 lg:grid lg:min-w-0 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-center lg:gap-x-3",
+    secondary: "lg:contents",
+    value:
+      "lg:row-start-1 lg:text-[14px] lg:leading-5 lg:text-text-secondary max-lg:empty:hidden",
+    noDot: "lg:before:content-none",
+    trailing: "lg:col-start-auto lg:justify-self-end",
+    trailingFits: "lg:row-1 lg:-col-end-1",
+    trailingWraps: "lg:row-span-1",
+    trailingUnder: "lg:mt-0",
+  },
+} as const;
+
+export function ListRow({
+  lead,
+  primary,
+  secondary = [],
+  trailing,
+  href,
+  stackOnPhone = false,
+}: ListRowProps) {
+  const list = useListContext();
+  const wide = wideCells[list?.stackBelow ?? "sm"];
+  const hasLead = Boolean(lead);
+  const hasTrailing = Boolean(trailing);
+  const cells = 1 + secondary.length + (hasTrailing ? 1 : 0);
+  const fits = !list || cells <= list.columns;
+
+  // One column per cell (COMPONENTS 2). A cell more than the List has columns is a mistake in the page,
+  // not in the data: said in development, never thrown.
+  useEffect(() => {
+    if (!import.meta.env.DEV || fits || !list) return;
+    list.warnOnce(
+      `ListRow: ${cells} cells (primary, ${secondary.length} secondary${hasTrailing ? ", trailing" : ""}) in a List of ${list.columns} columns. Give the List one column per cell.`,
+    );
+  }, [list, fits, cells, secondary.length, hasTrailing]);
+
+  const primaryCell = (
+    <div
+      className={cx(
+        "row-start-1 min-w-0 text-[14px] leading-5 font-medium",
+        hasLead ? "col-start-2" : "col-start-1",
+      )}
+    >
+      {primary}
+    </div>
+  );
+
+  const cellsOfRow = (
     <>
-      {/* Primary is fixed in the first cell, so the values flow into the columns after it. */}
-      <div className="col-start-1 row-start-1 min-w-0 text-[14px] leading-5 font-medium">{primary}</div>
+      {/* Primary is fixed in the first cell, so the values flow into the columns after it. With a lead
+          the two share that cell from 560 pixels; below it they are the two columns of the row itself. */}
+      {hasLead ? (
+        <div data-list-lead="" className={cx("contents", wide.lead)}>
+          <div className="col-start-1 row-start-1 flex">{lead}</div>
+          {primaryCell}
+        </div>
+      ) : (
+        primaryCell
+      )}
       {secondary.length > 0 && (
         <div
           data-list-secondary=""
           className={cx(
-            "col-start-1 row-start-2 flex min-w-0 text-[12px] leading-[18px] text-text-muted tabular-nums sm:contents",
+            "row-start-2 flex min-w-0 text-[12px] leading-[18px] text-text-muted tabular-nums",
+            wide.secondary,
+            hasLead ? "col-start-2" : "col-start-1",
             stackOnPhone ? "flex-col gap-0.5" : "flex-wrap",
           )}
         >
@@ -33,8 +119,10 @@ export function ListRow({ primary, secondary = [], trailing, href, stackOnPhone 
             <span
               key={index}
               className={cx(
-                "sm:row-start-1 sm:text-[14px] sm:leading-5 sm:text-text-secondary",
-                index > 0 && !stackOnPhone && "before:px-1 before:content-['·'] sm:before:content-none",
+                wide.value,
+                index > 0 &&
+                  !stackOnPhone &&
+                  cx("before:px-1 before:content-['·']", wide.noDot),
               )}
             >
               {value}
@@ -42,22 +130,60 @@ export function ListRow({ primary, secondary = [], trailing, href, stackOnPhone 
           ))}
         </div>
       )}
-      {trailing && (
-        <div className="col-start-2 row-span-2 row-start-1 justify-self-end text-[13px] leading-5 text-text-secondary sm:col-start-auto sm:row-span-1">
+      {hasTrailing && (
+        <div
+          data-list-trailing=""
+          className={cx(
+            "text-[13px] leading-5 text-text-secondary",
+            wide.trailing,
+            // As a grid: in the first line and the last column. In a List with too few columns it follows
+            // the values as before, so it wraps to a line of its own instead of covering one.
+            fits ? wide.trailingFits : wide.trailingWraps,
+            // Without a lead it stands on the right of the stacked line; with one it goes under the values,
+            // so a button never squeezes the name and its line to a few words.
+            hasLead
+              ? cx(
+                  "col-start-2 mt-2 justify-self-start",
+                  wide.trailingUnder,
+                  secondary.length > 0 ? "row-start-3" : "row-start-2",
+                )
+              : "col-start-2 row-span-2 row-start-1 justify-self-end",
+          )}
+        >
           {trailing}
         </div>
       )}
     </>
   );
 
+  const rowGrid = cx(
+    "grid",
+    hasLead ? "grid-cols-[auto_minmax(0,1fr)]" : "grid-cols-[1fr_auto]",
+    grid,
+    wide.subgrid,
+  );
+
   return (
-    <li className={cx("border-b border-border-subtle last:border-b-0", subgridRow)}>
+    <li
+      className={cx(
+        "border-b border-border-subtle last:border-b-0",
+        wide.subgrid,
+      )}
+    >
       {href ? (
-        <Link to={href} className={cx(grid, "text-inherit no-underline hover:bg-surface-sunken", focusRing, "focus-visible:-outline-offset-2")}>
-          {cells}
+        <Link
+          to={href}
+          className={cx(
+            rowGrid,
+            "text-inherit no-underline hover:bg-surface-sunken",
+            focusRing,
+            "focus-visible:-outline-offset-2",
+          )}
+        >
+          {cellsOfRow}
         </Link>
       ) : (
-        <div className={grid}>{cells}</div>
+        <div className={rowGrid}>{cellsOfRow}</div>
       )}
     </li>
   );

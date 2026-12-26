@@ -17,7 +17,11 @@ export function SourceNote({ source, context, report }: SourceNoteProps) {
   return (
     <p className="m-0 border-t border-border-subtle pt-2.5 text-[12px] leading-[18px] text-text-muted">
       {context && <>{context} </>}
-      {text("common.source", { note: source.note, version: source.version, date: formatDay(source.lastCheckedAt) })}
+      {text("common.source", {
+        note: source.note,
+        version: source.version,
+        date: formatDay(source.lastCheckedAt),
+      })}
       {source.url && (
         <>
           {" "}
@@ -26,7 +30,16 @@ export function SourceNote({ source, context, report }: SourceNoteProps) {
           </a>
         </>
       )}{" "}
-      <ReportButton subject={report ?? { kind: "source", note: source.note, version: source.version, url: source.url }} />
+      <ReportButton
+        subject={
+          report ?? {
+            kind: "source",
+            note: source.note,
+            version: source.version,
+            url: source.url,
+          }
+        }
+      />
     </p>
   );
 }

@@ -5353,11 +5353,11 @@ select test.as('CE');
 select test.ok('N356 in Berichten staat de chat met het laatste bericht en hoeveel ongelezen',
   (select (i ->> 'unread')::int = 2 and i ->> 'name' = 'Chatproject' and not (i ->> 'lastMine')::boolean
      from jsonb_array_elements(my_conversations(test.id('A'))) i where i ->> 'id' = test.id('convC')::text));
-select test.ok('N357 een medewerker ziet het aantal dat meeleest, niet de namen, en de rol van de planner',
+select test.ok('N357 een medewerker ziet het aantal dat meeleest, niet de namen en geen rollen (0086)',
   conversation_messages_for(test.id('convC')) -> 'readerCount' = test.got('readersC')
   and conversation_messages_for(test.id('convC')) -> 'readers' = 'null'::jsonb
-  and (select m ->> 'senderRole' from jsonb_array_elements(conversation_messages_for(test.id('convC')) -> 'messages') m
-        where m ->> 'body' like 'Op P3%') = 'planner'
+  and (select m -> 'senderRole' from jsonb_array_elements(conversation_messages_for(test.id('convC')) -> 'messages') m
+        where m ->> 'body' like 'Op P3%') = 'null'::jsonb
   and (select m -> 'senderRole' from jsonb_array_elements(conversation_messages_for(test.id('convC')) -> 'messages') m
         where m ->> 'body' like 'Waar%') = 'null'::jsonb);
 select test.ok('N358 gelezen zetten: niets meer ongelezen',
@@ -5366,8 +5366,10 @@ select test.ok('N359 na het lezen telt de chat niet meer bij ongelezen',
   (select (i ->> 'unread')::int from jsonb_array_elements(my_conversations(test.id('A'))) i where i ->> 'id' = test.id('convC')::text) = 0
   and conversation_messages_for(test.id('convC')) ->> 'readUntil' is not null);
 select test.as('P');
-select test.ok('N360 de planner opent de namen, gegroepeerd',
-  (select g ->> 'group' from jsonb_array_elements(conversation_messages_for(test.id('convC')) -> 'readers') g
+select test.ok('N360 de planner opent de namen, gegroepeerd, en ziet de rol van de planner',
+  (select m ->> 'senderRole' from jsonb_array_elements(conversation_messages_for(test.id('convC')) -> 'messages') m
+        where m ->> 'body' like 'Op P3%') = 'planner'
+  and (select g ->> 'group' from jsonb_array_elements(conversation_messages_for(test.id('convC')) -> 'readers') g
     where g ->> 'profileId' = test.id('CW1')::text) = 'workers'
   and (select g ->> 'group' from jsonb_array_elements(conversation_messages_for(test.id('convC')) -> 'readers') g
     where g ->> 'profileId' = test.id('CE')::text) = 'employees'
@@ -5455,12 +5457,14 @@ select test.ok('N373 zonder actieve relatie geen gesprek',
   and start_conversation(test.id('P'), test.id('A'), 'project', test.id('prC')) ->> 'code' = 'invalid');
 
 select test.keep('n374', post_conversation_message(test.id('P'), test.id('convN'), 'Heb je in maart tijd?'));
-select test.ok('N374 een bericht aan de persoon: hij en de eigenaar krijgen message_new, elk in zijn eigen onderneming',
+select test.ok('N374 een bericht aan de persoon: alleen hij krijgt message_new, in zijn eigen onderneming; de eigen kant niet (0086)',
   test.got('n374') ->> 'code' = 'ok'
   and (select org_id from notifications where kind = 'message_new' and profile_id = test.id('CN') and subject_id = test.id('convN')) = test.id('CNorg')
-  and (select org_id from notifications where kind = 'message_new' and profile_id = test.id('O') and subject_id = test.id('convN')) = test.id('A')
+  and not exists (select 1 from notifications where kind = 'message_new' and profile_id = test.id('O') and subject_id = test.id('convN'))
   and not exists (select 1 from notifications where kind = 'message_new' and profile_id = test.id('P'))
   and test.got('n374') -> 'mailIds' = test.got('n374') -> 'notificationIds');
+-- The edge function mailed it (reminder_emailed): within the hour no second mail.
+select reminder_emailed((x #>> '{}')::uuid) from jsonb_array_elements(test.got('n374') -> 'mailIds') x;
 select test.keep('n375', post_conversation_message(test.id('P'), test.id('convN'), 'Het gaat om drie dagen.'));
 select test.ok('N375 elk bericht een melding, hooguit een mail per uur per gesprek',
   (select count(*) from notifications where kind = 'message_new' and profile_id = test.id('CN')) = 2
@@ -5480,10 +5484,11 @@ select test.ok('N377 de persoon ziet het gesprek bij zijn eigen onderneming, met
   and (select (x ->> 'count')::int from jsonb_array_elements(my_conversations_unread()) x where x ->> 'orgId' = test.id('CNorg')::text) = 0);
 reset role;
 select test.keep('n378', post_conversation_message(test.id('O'), test.id('convN'), 'Laat maar weten.'));
-select test.ok('N378 wie stil zette, krijgt geen melding; de planner wel',
+select test.ok('N378 wie stil zette, krijgt geen melding; de planner aan dezelfde kant ook niet (0086)',
   test.got('n378') ->> 'code' = 'ok'
   and (select count(*) from notifications where kind = 'message_new' and profile_id = test.id('CN')) = 2
-  and (select count(*) from notifications where kind = 'message_new' and profile_id = test.id('P') and subject_id = test.id('convN')) = 1);
+  and (select count(*) from notifications where kind = 'message_new' and profile_id = test.id('P') and subject_id = test.id('convN')) = 0
+  and jsonb_array_length(test.got('n378') -> 'notificationIds') = 0);
 set role authenticated;
 select test.as('CL');
 select test.ok('N379 een projectleider en een medewerker lezen het gesprek met het netwerk niet',
@@ -8883,6 +8888,398 @@ select test.ok('N676 ik kan toch niet op een crewklus: de aanvraag en het bedrij
   and has_function_privilege('service_role', 'cancel_booking(uuid, uuid, text, text)', 'execute')
   and not has_function_privilege('authenticated', 'cancel_booking(uuid, uuid, text, text)', 'execute')
   and not has_function_privilege('authenticated', 'cancel_booking_without_crew(uuid, uuid, text, text)', 'execute'));
+
+-- ------------------------------------------------------------------ P.14 Chat en Berichten (0086)
+-- S1 hires crew from S2 (supplier_connections, active). S1O owner, S1P planner, S1L project lead, S1E employee;
+-- S2O owner, S2P planner, S2C crew. ZS is a zzp'er in the network of S1. S3 has no relation with anyone.
+reset role;
+select test.as('-');
+insert into test.ids select k, gen_random_uuid()
+  from unnest(array['S1','S1O','S1P','S1L','S1E','S2','S2O','S2P','S2C','ZS','ZSorg','S3','S3O']) k;
+insert into auth.users (id, email) select id, key || '@test.nl' from test.ids
+ where key in ('S1O','S1P','S1L','S1E','S2O','S2P','S2C','ZS','S3O');
+insert into profiles (id, first_name, last_name, email) select id, key, 'Test', key || '@test.nl' from test.ids
+ where key in ('S1O','S1P','S1L','S1E','S2O','S2P','S2C','ZS','S3O');
+insert into organizations (id, kind, name, can_host_projects, country_code, registration_kind, registration_number) values
+  (test.id('S1'), 'company', 'Bedrijf S1', true, 'NL', 'kvk', '78901234'),
+  (test.id('S2'), 'company', 'Crew S2', true, 'NL', 'kvk', '89012345'),
+  (test.id('ZSorg'), 'sole_trader', 'ZS Geluid', false, 'NL', 'kvk', '90123456'),
+  (test.id('S3'), 'company', 'Bedrijf S3', true, 'NL', 'kvk', '91234567');
+insert into org_members (org_id, profile_id, role) values
+  (test.id('S1'), test.id('S1O'), 'owner'), (test.id('S1'), test.id('S1P'), 'planner'),
+  (test.id('S1'), test.id('S1L'), 'project_lead'), (test.id('S1'), test.id('S1E'), 'employee'),
+  (test.id('S2'), test.id('S2O'), 'owner'), (test.id('S2'), test.id('S2P'), 'planner'), (test.id('S2'), test.id('S2C'), 'crew'),
+  (test.id('ZSorg'), test.id('ZS'), 'owner'), (test.id('S3'), test.id('S3O'), 'owner');
+insert into supplier_connections (id, hiring_org_id, supplier_org_id, state, accepted_at)
+values (test.put('scS', gen_random_uuid()), test.id('S1'), test.id('S2'), 'active', now());
+insert into connections (id, hiring_org_id, worker_org_id, worker_profile_id, initiated_by_side, state, accepted_at)
+values (test.put('cZS', gen_random_uuid()), test.id('S1'), test.id('ZSorg'), test.id('ZS'), 'hiring_org', 'active', now());
+
+-- Starting a conversation between two companies.
+select test.keep('n677', jsonb_build_object(
+  'p', start_conversation(test.id('S1P'), test.id('S1'), 'supplier', test.id('S2')),
+  'o', start_conversation(test.id('S2O'), test.id('S2'), 'supplier', test.id('S1')),
+  'lead', start_conversation(test.id('S1L'), test.id('S1'), 'supplier', test.id('S2')),
+  'crew', start_conversation(test.id('S2C'), test.id('S2'), 'supplier', test.id('S1')),
+  'none', start_conversation(test.id('S1P'), test.id('S1'), 'supplier', test.id('S3')),
+  'self', start_conversation(test.id('S1P'), test.id('S1'), 'supplier', test.id('S1')),
+  'outside', start_conversation(test.id('S3O'), test.id('S1'), 'supplier', test.id('S2'))));
+select test.put('convS', (test.got('n677') -> 'p' ->> 'conversationId')::uuid);
+select test.ok('N677 een planner begint een gesprek met zijn crew-leverancier; de leverancier opent hetzelfde; een projectleider, een crewlid of zonder relatie niet',
+  test.got('n677') -> 'p' ->> 'code' = 'ok' and (test.got('n677') -> 'p' ->> 'created')::boolean
+  and test.got('n677') -> 'o' ->> 'conversationId' = test.id('convS')::text and not (test.got('n677') -> 'o' ->> 'created')::boolean
+  and test.got('n677') -> 'lead' ->> 'code' = 'not_allowed' and test.got('n677') -> 'crew' ->> 'code' = 'not_allowed'
+  and test.got('n677') -> 'none' ->> 'code' = 'no_relation' and test.got('n677') -> 'self' ->> 'code' = 'invalid'
+  and test.got('n677') -> 'outside' ->> 'code' = 'not_allowed'
+  and (select org_id = test.id('S1') and supplier_org_id = test.id('S2') and kind = 'supplier' from conversations where id = test.id('convS'))
+  and (select count(*) from conversations where kind = 'supplier' and test.id('S1') in (org_id, supplier_org_id)) = 1);
+
+select test.keep('n678a', post_conversation_message(test.id('S1P'), test.id('convS'), 'Hebben jullie in mei zes man?'));
+select test.keep('n678b', post_conversation_message(test.id('S2P'), test.id('convS'), 'Ja, laat het weten via de aanvraag.'));
+select test.ok('N678 beide kanten lezen en schrijven: de eigenaar en de planners van het bedrijf en van de leverancier',
+  test.got('n678a') ->> 'code' = 'ok' and test.got('n678b') ->> 'code' = 'ok'
+  and (select array_agg(r order by r) from conversation_readers((select c from conversations c where c.id = test.id('convS'))) r)
+      = (select array_agg(x order by x) from unnest(array[test.id('S1O'), test.id('S1P'), test.id('S2O'), test.id('S2P')]) x));
+
+select test.ok('N679 een bericht tussen twee bedrijven gaat alleen naar de andere kant, elk in zijn eigen onderneming',
+  (select array_agg(n.profile_id order by n.profile_id) from notifications n where n.id = any(test.ids_of('n678a')))
+    = (select array_agg(x order by x) from unnest(array[test.id('S2O'), test.id('S2P')]) x)
+  and (select bool_and(n.org_id = test.id('S2') and n.kind = 'message_new') from notifications n where n.id = any(test.ids_of('n678a')))
+  and (select array_agg(n.profile_id order by n.profile_id) from notifications n where n.id = any(test.ids_of('n678b')))
+    = (select array_agg(x order by x) from unnest(array[test.id('S1O'), test.id('S1P')]) x)
+  and (select bool_and(n.org_id = test.id('S1')) from notifications n where n.id = any(test.ids_of('n678b')))
+  and test.got('n678a') -> 'mailIds' = test.got('n678a') -> 'notificationIds');
+
+set role authenticated;
+select test.as('S1O');
+select test.keep('n680h', jsonb_build_object(
+  'item', (select i from jsonb_array_elements(my_conversations(test.id('S1'))) i where i ->> 'id' = test.id('convS')::text),
+  'open', conversation_messages_for(test.id('convS')),
+  'rows', (select count(*) from conversation_messages where conversation_id = test.id('convS'))));
+select test.as('S2O');
+select test.keep('n680s', jsonb_build_object(
+  'item', (select i from jsonb_array_elements(my_conversations(test.id('S2'))) i where i ->> 'id' = test.id('convS')::text),
+  'open', conversation_messages_for(test.id('convS'))));
+reset role;
+select test.ok('N680 aan beide kanten in Berichten met het andere bedrijf als naam; een bericht van de andere kant draagt de naam van dat bedrijf',
+  test.got('n680h') -> 'item' ->> 'kind' = 'supplier' and test.got('n680h') -> 'item' ->> 'name' = 'Crew S2'
+  and test.got('n680h') -> 'item' ->> 'otherOrgId' = test.id('S2')::text and (test.got('n680h') -> 'item' ->> 'unread')::int = 2
+  and test.got('n680h') -> 'open' ->> 'side' = 'hiring' and (test.got('n680h') ->> 'rows')::int = 2
+  and (select m ->> 'senderOrgName' from jsonb_array_elements(test.got('n680h') -> 'open' -> 'messages') m
+        where m ->> 'body' like 'Ja, laat%') = 'Crew S2'
+  and (select m -> 'senderOrgName' from jsonb_array_elements(test.got('n680h') -> 'open' -> 'messages') m
+        where m ->> 'body' like 'Hebben%') = 'null'::jsonb
+  and test.got('n680s') -> 'item' ->> 'name' = 'Bedrijf S1' and test.got('n680s') -> 'item' ->> 'otherOrgId' = test.id('S1')::text
+  and test.got('n680s') -> 'open' ->> 'side' = 'supplier'
+  and (select m ->> 'senderOrgName' from jsonb_array_elements(test.got('n680s') -> 'open' -> 'messages') m
+        where m ->> 'body' like 'Hebben%') = 'Bedrijf S1');
+
+set role authenticated;
+select test.as('S1L');
+select test.keep('n681', jsonb_build_object('lead', conversation_messages_for(test.id('convS')),
+  'leadRows', (select count(*) from conversations where id = test.id('convS')),
+  'leadList', (select count(*) from jsonb_array_elements(my_conversations(test.id('S1'))) i where i ->> 'id' = test.id('convS')::text)));
+select test.as('S2C');
+select test.keep('n681', test.got('n681') || jsonb_build_object('crew', conversation_messages_for(test.id('convS')),
+  'crewRows', (select count(*) from conversation_messages where conversation_id = test.id('convS'))));
+reset role;
+select test.ok('N681 een projectleider, een medewerker of een crewlid leest en schrijft het gesprek tussen twee bedrijven niet',
+  test.got('n681') -> 'lead' = 'null'::jsonb and (test.got('n681') ->> 'leadRows')::int = 0
+  and (test.got('n681') ->> 'leadList')::int = 0
+  and test.got('n681') -> 'crew' = 'null'::jsonb and (test.got('n681') ->> 'crewRows')::int = 0
+  and post_conversation_message(test.id('S1L'), test.id('convS'), 'x') ->> 'code' = 'not_found'
+  and post_conversation_message(test.id('S1E'), test.id('convS'), 'x') ->> 'code' = 'not_found'
+  and post_conversation_message(test.id('S2C'), test.id('convS'), 'x') ->> 'code' = 'not_found');
+
+select test.ok('N682 de mail tussen twee bedrijven is message.toOrg, met het andere bedrijf, naar bedrijf, nooit de tekst',
+  (select count(*) = 2 and bool_and(r.template = 'message.toOrg' and r.name = 'Bedrijf S1' and r.org_name = 'Crew S2'
+                                     and r.soort = 'bedrijf' and r.link_id = test.id('convS') and r.mail_group = 'messages'
+                                     and r.project_name is null and r.to_email in ('S2O@test.nl', 'S2P@test.nl'))
+     from conversation_mail_rows(test.ids_of('n678a')) r)
+  and (select bool_and(position('mei' in to_jsonb(r)::text) = 0) from conversation_mail_rows(test.ids_of('n678a')) r));
+
+-- A conversation with someone in the network.
+select test.keep('n683s', start_conversation(test.id('S1P'), test.id('S1'), 'connection', test.id('ZS')));
+select test.put('convZ', (test.got('n683s') ->> 'conversationId')::uuid);
+select test.keep('n683', post_conversation_message(test.id('S1P'), test.id('convZ'), 'Kun je de zeventiende?'));
+select test.keep('n683z', post_conversation_message(test.id('ZS'), test.id('convZ'), 'Dat kan, tot zes uur.'));
+select test.ok('N683 met iemand uit het netwerk: hij krijgt message.new met het bedrijf; het bedrijf krijgt message.toOrg met zijn naam',
+  (select array_agg(n.profile_id) from notifications n where n.id = any(test.ids_of('n683'))) = array[test.id('ZS')]
+  and test.got('n683') -> 'mailIds' = test.got('n683') -> 'notificationIds'
+  and (select r.template = 'message.new' and r.name = 'Bedrijf S1' and r.org_name = 'ZS Geluid' and r.soort = 'persoon'
+              and r.link_id = test.id('convZ') and r.profile_id = test.id('ZS') and r.to_email = 'ZS@test.nl'
+         from conversation_mail_rows(test.ids_of('n683')) r)
+  and (select array_agg(n.profile_id order by n.profile_id) from notifications n where n.id = any(test.ids_of('n683z')))
+    = (select array_agg(x order by x) from unnest(array[test.id('S1O'), test.id('S1P')]) x)
+  and (select count(*) = 2 and bool_and(r.template = 'message.toOrg' and r.name = 'ZS Test' and r.org_name = 'Bedrijf S1')
+         from conversation_mail_rows(test.ids_of('n683z')) r));
+
+-- The mail goes; within the hour no second one, also when the notification itself is older (the 50 minutes).
+select reminder_emailed((x #>> '{}')::uuid) from jsonb_array_elements(test.got('n683') -> 'mailIds') x;
+select test.keep('n684a', post_conversation_message(test.id('S1P'), test.id('convZ'), 'En de achttiende?'));
+update notifications set created_at = now() - interval '70 minutes', emailed_at = now() - interval '50 minutes'
+ where id = any(test.ids_of('n683'));
+update notifications set created_at = now() - interval '65 minutes' where id = any(test.ids_of('n684a'));
+select test.keep('n684b', post_conversation_message(test.id('S1P'), test.id('convZ'), 'Laat maar weten.'));
+update notifications set emailed_at = now() - interval '61 minutes' where id = any(test.ids_of('n683'));
+select test.keep('n684c', post_conversation_message(test.id('S1P'), test.id('convZ'), 'Nog een vraag.'));
+select test.ok('N684 elk bericht een melding; een mail pas als er in het laatste uur geen mail van dit gesprek ging, ook na 50 minuten niet',
+  jsonb_array_length(test.got('n684a') -> 'notificationIds') = 1 and jsonb_array_length(test.got('n684a') -> 'mailIds') = 0
+  and jsonb_array_length(test.got('n684b') -> 'notificationIds') = 1 and jsonb_array_length(test.got('n684b') -> 'mailIds') = 0
+  and jsonb_array_length(test.got('n684c') -> 'mailIds') = 1
+  and test.got('n684c') -> 'mailIds' = test.got('n684c') -> 'notificationIds');
+
+-- Who muted it or turned the group Berichten off gets no mail row; a chat has chat.new to the project.
+set role authenticated;
+select test.as('ZS');
+select set_conversation_muted(test.id('convZ'), null, true);
+reset role;
+insert into notification_preferences (profile_id, kind, by_email) values (test.id('S1O'), 'messages', false);
+select test.ok('N685 geen mail voor wie stil zette of de groep Berichten uitzette; de chat geeft chat.new naar het project',
+  not exists (select 1 from conversation_mail_rows(test.ids_of('n684c')))
+  and (select array_agg(r.profile_id) from conversation_mail_rows(test.ids_of('n683z')) r) = array[test.id('S1P')]
+  and (select r.template = 'chat.new' and r.soort = 'project' and r.link_id = test.id('prC') and r.project_name = 'Chatproject'
+              and r.name = 'Chatproject' and r.org_name = (test.got('nameA') #>> '{}')
+         from conversation_mail_rows(array(select n.id from notifications n where n.kind = 'chat_new'
+                                             and n.subject_id = test.id('convC') and n.profile_id = test.id('O'))) r)
+  and not exists (select 1 from conversation_mail_rows(array(select n.id from notifications n where n.kind <> 'chat_new'
+                                                               and n.kind <> 'message_new' limit 20)))
+  and (select bool_and(position(m.body in to_jsonb(r)::text) = 0)
+         from conversation_mail_rows(array(select id from notifications where kind in ('chat_new', 'message_new'))) r,
+              conversation_messages m where length(m.body) > 8 and m.body not like 'a%'));
+delete from notification_preferences where profile_id = test.id('S1O') and kind = 'messages';
+
+-- Nieuw bericht per rol.
+set role authenticated;
+select test.as('S1P');
+select test.keep('n686', jsonb_build_object('planner', conversation_contacts(test.id('S1'))));
+select test.as('S1L');
+select test.keep('n686', test.got('n686') || jsonb_build_object('lead', conversation_contacts(test.id('S1'))));
+select test.as('S1E');
+select test.keep('n686', test.got('n686') || jsonb_build_object('employee', conversation_contacts(test.id('S1'))));
+select test.as('S2O');
+select test.keep('n686', test.got('n686') || jsonb_build_object('supplier', conversation_contacts(test.id('S2'))));
+select test.as('S2C');
+select test.keep('n686', test.got('n686') || jsonb_build_object('crew', conversation_contacts(test.id('S2'))));
+select test.as('ZS');
+select test.keep('n686', test.got('n686') || jsonb_build_object('zzp', conversation_contacts(test.id('ZSorg')),
+                                                                 'outside', conversation_contacts(test.id('S1'))));
+reset role;
+select test.ok('N686 Nieuw bericht: eigenaar en planner kiezen uit netwerk, bedrijven en collega''s; projectleider en medewerker alleen collega''s; een crewlid zijn collega''s bij de leverancier; de zzp''er zijn opdrachtgevers',
+  (select p -> 'people' = jsonb_build_array(jsonb_build_object('kind', 'connection', 'withId', test.id('ZS'), 'name', 'ZS Test',
+                                                             'conversationId', test.id('convZ')))
+          and p -> 'companies' = jsonb_build_array(jsonb_build_object('kind', 'supplier', 'withId', test.id('S2'), 'name', 'Crew S2',
+                                                                     'relation', 'supplier', 'conversationId', test.id('convS')))
+          and p -> 'clients' = '[]'::jsonb
+          and (select array_agg(c ->> 'withId' order by c ->> 'withId') from jsonb_array_elements(p -> 'colleagues') c)
+              = (select array_agg(x::text order by x::text) from unnest(array[test.id('S1O'), test.id('S1L'), test.id('S1E')]) x)
+          and (select bool_and(c ->> 'kind' = 'colleague' and c -> 'conversationId' = 'null'::jsonb) from jsonb_array_elements(p -> 'colleagues') c)
+     from (select test.got('n686') -> 'planner' p) x)
+  and test.got('n686') -> 'lead' -> 'people' = '[]'::jsonb and test.got('n686') -> 'lead' -> 'companies' = '[]'::jsonb
+  and jsonb_array_length(test.got('n686') -> 'lead' -> 'colleagues') = 3
+  and test.got('n686') -> 'employee' -> 'people' = '[]'::jsonb and jsonb_array_length(test.got('n686') -> 'employee' -> 'colleagues') = 3
+  and (select c ->> 'relation' = 'client' and c ->> 'withId' = test.id('S1')::text and c ->> 'name' = 'Bedrijf S1'
+         from jsonb_array_elements(test.got('n686') -> 'supplier' -> 'companies') c)
+  and test.got('n686') -> 'crew' -> 'companies' = '[]'::jsonb and test.got('n686') -> 'crew' -> 'people' = '[]'::jsonb
+  and (select array_agg(c ->> 'withId' order by c ->> 'withId') from jsonb_array_elements(test.got('n686') -> 'crew' -> 'colleagues') c)
+      = (select array_agg(x::text order by x::text) from unnest(array[test.id('S2O'), test.id('S2P')]) x)
+  and test.got('n686') -> 'zzp' -> 'clients' = jsonb_build_array(jsonb_build_object('kind', 'connection', 'withId', test.id('S1'),
+                                                                                  'name', 'Bedrijf S1', 'conversationId', test.id('convZ')))
+  and test.got('n686') -> 'zzp' -> 'colleagues' = '[]'::jsonb and test.got('n686') -> 'zzp' -> 'people' = '[]'::jsonb
+  and test.got('n686') -> 'outside' = 'null'::jsonb
+  and start_conversation(test.id('ZS'), test.id('ZSorg'), 'connection', test.id('S1')) ->> 'conversationId' = test.id('convZ')::text);
+
+-- The relation ends: readable on both sides, closed for writing, and no longer to pick.
+update supplier_connections set state = 'ended', ended_at = now(), ended_by_side = 'supplier' where id = test.id('scS');
+select test.keep('n687', post_conversation_message(test.id('S2P'), test.id('convS'), 'Nog iets?'));
+set role authenticated;
+select test.as('S2P');
+select test.keep('n687o', conversation_messages_for(test.id('convS')));
+select test.as('S1P');
+select test.keep('n687i', (select i from jsonb_array_elements(my_conversations(test.id('S1'))) i where i ->> 'id' = test.id('convS')::text));
+select test.keep('n687c', conversation_contacts(test.id('S1')) -> 'companies');
+reset role;
+select test.ok('N687 na het einde van de relatie blijft het gesprek tussen twee bedrijven leesbaar en dicht (supplier_ended)',
+  test.got('n687') ->> 'code' = 'closed' and test.got('n687') ->> 'reason' = 'supplier_ended'
+  and test.got('n687o') ->> 'closed' = 'supplier_ended' and not (test.got('n687o') ->> 'canWrite')::boolean
+  and jsonb_array_length(test.got('n687o') -> 'messages') = 2
+  and test.got('n687i') ->> 'closed' = 'supplier_ended'
+  and test.got('n687c') = '[]'::jsonb
+  and start_conversation(test.id('S1P'), test.id('S1'), 'supplier', test.id('S2')) ->> 'code' = 'no_relation');
+
+-- A project chat with a supplier reading along: the first crew request of the tests that gave names.
+select test.put('prS', coalesce((select r.project_id from crew_requests r
+                         where exists (select 1 from crew_project_readers(r.project_id) x
+                                        where x not in (select planning_recipients(r.project_id)))
+                         order by r.sent_at limit 1), gen_random_uuid()));
+select test.put('convPS', coalesce((select id from conversations where kind = 'project' and project_id = test.id('prS')), gen_random_uuid()));
+select test.put('supR', coalesce((select x from crew_project_readers(test.id('prS')) x
+                          where x not in (select planning_recipients(test.id('prS'))) limit 1), gen_random_uuid()));
+select test.put('mgrS', coalesce((select m.profile_id from projects p join org_members m on m.org_id = p.org_id and m.is_active and m.role = 'planner'
+                          where p.id = test.id('prS') limit 1), gen_random_uuid()));
+select test.as('-');
+update projects set archived_at = null where id = test.id('prS');
+select test.keep('n688p', post_conversation_message(test.id('mgrS'), test.id('convPS'), 'Iedereen om zeven uur bij de poort.'));
+set role authenticated;
+select test.as('supR');
+select test.keep('n688s', conversation_messages_for(test.id('convPS')));
+select test.as('mgrS');
+select test.keep('n688m', conversation_messages_for(test.id('convPS')));
+reset role;
+select test.ok('N688 een leverancier in de chat ziet alleen het aantal en geen rollen; wie het project beheert ziet zijn bedrijf bij de namen',
+  test.got('n688p') ->> 'code' = 'ok'
+  and test.got('n688s') -> 'readers' = 'null'::jsonb and (test.got('n688s') ->> 'readerCount')::int > 1
+  and (select bool_and(m -> 'senderRole' = 'null'::jsonb) from jsonb_array_elements(test.got('n688s') -> 'messages') m)
+  and (select m ->> 'senderRole' from jsonb_array_elements(test.got('n688m') -> 'messages') m
+        where m ->> 'body' like 'Iedereen%') = 'planner'
+  and (select g ->> 'group' = 'suppliers'
+              and g ->> 'orgName' = org_display_name((select r.supplier_org_id from crew_requests r where r.project_id = test.id('prS')
+                                                        and test.id('supR') = any (org_managers(r.supplier_org_id)) limit 1))
+         from jsonb_array_elements(test.got('n688m') -> 'readers') g where g ->> 'profileId' = test.id('supR')::text)
+  and (select bool_and(g -> 'orgName' = 'null'::jsonb) from jsonb_array_elements(test.got('n688m') -> 'readers') g
+        where g ->> 'group' <> 'suppliers'));
+
+-- An archived project: the chat stands in Berichten as closed.
+select test.as('-');
+update projects set archived_at = now() where id = test.id('prC');
+set role authenticated;
+select test.as('P');
+select test.keep('n689', (select i from jsonb_array_elements(my_conversations(test.id('A'))) i where i ->> 'id' = test.id('convC')::text));
+reset role;
+update projects set archived_at = null where id = test.id('prC');
+select test.ok('N689 een gearchiveerd project: de chat staat in Berichten als dicht',
+  test.got('n689') ->> 'closed' = 'archived' and test.got('n689') ->> 'kind' = 'project');
+
+-- The own copy: what he wrote himself, with when and where, and nothing of anyone else.
+select test.keep('n690', jsonb_build_object('s1p', my_data_as(test.id('S1P')) -> 'messages', 'cw1', my_data_as(test.id('CW1')) -> 'messages'));
+select test.ok('N690 de kopie heeft de berichten die hij zelf schreef, met wanneer en waar, en niet die van een ander',
+  (select count(*) from jsonb_array_elements(test.got('n690') -> 's1p') m) = 5
+  and exists (select 1 from jsonb_array_elements(test.got('n690') -> 's1p') m
+               where m ->> 'kind' = 'supplier' and m ->> 'orgName' = 'Crew S2' and m ->> 'body' like 'Hebben%' and m ->> 'at' is not null)
+  and exists (select 1 from jsonb_array_elements(test.got('n690') -> 's1p') m
+               where m ->> 'kind' = 'connection' and m ->> 'orgName' = 'Bedrijf S1')
+  and position('Ja, laat' in (test.got('n690') -> 's1p')::text) = 0 and position('Dat kan' in (test.got('n690') -> 's1p')::text) = 0
+  and position('ZS Test' in (test.got('n690') -> 's1p')::text) = 0
+  and exists (select 1 from jsonb_array_elements(test.got('n690') -> 'cw1') m
+               where m ->> 'kind' = 'job' and m ->> 'projectName' = 'Chatproject' and m ->> 'orgName' = (test.got('nameA') #>> '{}')
+                 and m ->> 'body' = 'Ik kom met de bus.')
+  and exists (select 1 from jsonb_array_elements(test.got('n690') -> 'cw1') m
+               where m ->> 'kind' = 'project' and m ->> 'projectName' = 'Chatproject' and m ->> 'body' = 'Waar parkeren we?')
+  and position('Op P3' in (test.got('n690') -> 'cw1')::text) = 0
+  and my_data_as(test.id('S1P')) ? 'profile');
+
+set role authenticated;
+select test.as('S1P');
+select test.ok('N691 de browser schrijft geen gesprek tussen bedrijven en roept de mailrijen niet aan; Nieuw bericht wel',
+  test.throws($$insert into conversations (kind, org_id, supplier_org_id) values ('supplier', test.id('S1'), test.id('S3'))$$)
+  and test.throws($$select * from conversation_mail_rows(array[gen_random_uuid()])$$)
+  and test.throws($$select start_conversation(auth.uid(), test.id('S1'), 'supplier', test.id('S2'))$$)
+  and not test.throws($$select conversation_contacts(test.id('S1'))$$));
+reset role;
+select test.ok('N692 wie wat mag aanroepen: de mailrijen alleen de service role, de oude functies niemand',
+  has_function_privilege('service_role', 'conversation_mail_rows(uuid[])', 'execute')
+  and not has_function_privilege('authenticated', 'conversation_mail_rows(uuid[])', 'execute')
+  and not has_function_privilege('anon', 'conversation_mail_rows(uuid[])', 'execute')
+  and has_function_privilege('authenticated', 'conversation_contacts(uuid)', 'execute')
+  and not has_function_privilege('anon', 'conversation_contacts(uuid)', 'execute')
+  and has_function_privilege('service_role', 'start_conversation(uuid, uuid, text, uuid)', 'execute')
+  and not has_function_privilege('authenticated', 'start_conversation(uuid, uuid, text, uuid)', 'execute')
+  and not has_function_privilege('authenticated', 'start_conversation_without_supplier(uuid, uuid, text, uuid)', 'execute')
+  and not has_function_privilege('service_role', 'start_conversation_without_supplier(uuid, uuid, text, uuid)', 'execute')
+  and not has_function_privilege('authenticated', 'conversation_sender_org(conversations, uuid)', 'execute')
+  and has_function_privilege('service_role', 'my_data_as(uuid)', 'execute')
+  and not has_function_privilege('authenticated', 'my_data_as(uuid)', 'execute')
+  and not has_function_privilege('service_role', 'my_data_as_without_messages(uuid)', 'execute')
+  and not has_function_privilege('authenticated', 'my_data_as_without_messages(uuid)', 'execute'));
+
+-- After the review: G3 goes to the chat by its project, the roles of colleagues only for a manager, and the side of
+-- someone in both companies.
+set role authenticated;
+select test.as('O');
+select test.keep('n693', (select e from jsonb_array_elements(notification_feed(test.id('A'), null, false, 100) -> 'items') e
+                           where e ->> 'kind' = 'chat_new' and e -> 'target' ->> 'conversationId' = test.id('convC')::text));
+select test.as('S1P');
+select test.keep('n693m', (select e from jsonb_array_elements(notification_feed(test.id('S1'), null, false, 100) -> 'items') e
+                            where e ->> 'kind' = 'message_new' limit 1));
+reset role;
+select test.ok('N693 een chat_new in G3 heeft het project in zijn doel, een message_new het gesprek',
+  test.got('n693') -> 'target' ->> 'side' = 'messages' and test.got('n693') -> 'target' ->> 'kind' = 'project'
+  and test.got('n693') -> 'target' ->> 'projectId' = test.id('prC')::text
+  and test.got('n693m') -> 'target' ->> 'side' = 'messages' and test.got('n693m') -> 'target' ->> 'conversationId' is not null
+  and not (test.got('n693m') -> 'target' ? 'projectId'));
+
+select test.ok('N694 Nieuw bericht: de rol van een collega alleen voor de eigenaar en de planners',
+  (select bool_and(c ? 'role') from jsonb_array_elements(test.got('n686') -> 'planner' -> 'colleagues') c)
+  and (select c ->> 'role' from jsonb_array_elements(test.got('n686') -> 'planner' -> 'colleagues') c
+        where c ->> 'withId' = test.id('S1E')::text) = 'employee'
+  and (select bool_and(not (c ? 'role')) from jsonb_array_elements(test.got('n686') -> 'lead' -> 'colleagues') c)
+  and (select bool_and(not (c ? 'role')) from jsonb_array_elements(test.got('n686') -> 'employee' -> 'colleagues') c)
+  and (select bool_and(not (c ? 'role')) from jsonb_array_elements(test.got('n686') -> 'crew' -> 'colleagues') c));
+
+-- S2P, planner at the supplier, is also an employee of the company: he writes and reads as the supplier.
+insert into org_members (org_id, profile_id, role) values (test.id('S1'), test.id('S2P'), 'employee');
+set role authenticated;
+select test.as('S1O');
+select test.keep('n695', conversation_messages_for(test.id('convS')));
+reset role;
+select test.ok('N695 wie in beide bedrijven zit, schrijft van de kant waar hij eigenaar of planner is, zoals hij leest',
+  (select conversation_sender_org(c, test.id('S2P')) = test.id('S2') and conversation_reader_org(c, test.id('S2P')) = test.id('S2')
+     from conversations c where c.id = test.id('convS'))
+  and (select m ->> 'senderOrgName' from jsonb_array_elements(test.got('n695') -> 'messages') m
+        where m ->> 'body' like 'Ja, laat%') = 'Crew S2');
+delete from org_members where org_id = test.id('S1') and profile_id = test.id('S2P');
+
+-- ------------------------------------------------------------------ D.7c het Startpunt met cijfers (0087)
+set role authenticated;
+select test.as('P');
+select test.keep('n696a', start_figures(test.id('A')));
+reset role;
+select test.as('nobody');
+with x as (insert into projects (org_id, name, starts_on, ends_on) values (test.id('A'), 'Cijfers', current_date + 2, current_date + 25) returning id)
+select test.put('prSF', id) from x;
+set role authenticated;
+select test.as('O');
+select test.put('rSF', add_project_role(test.id('prSF'), test.id('A'), test.id('wrP4')));
+reset role;
+with x as (insert into shifts (project_id, org_id, day, name, starts_at, ends_at)
+           values (test.id('prSF'), test.id('A'), current_date + 3, 'Opbouw',
+                   (current_date + 3 + time '08:00') at time zone 'Europe/Amsterdam',
+                   (current_date + 3 + time '16:00') at time zone 'Europe/Amsterdam') returning id)
+select test.put('shSF1', id) from x;
+with x as (insert into shifts (project_id, org_id, day, name, starts_at, ends_at)
+           values (test.id('prSF'), test.id('A'), current_date + 20, 'Show',
+                   (current_date + 20 + time '08:00') at time zone 'Europe/Amsterdam',
+                   (current_date + 20 + time '16:00') at time zone 'Europe/Amsterdam') returning id)
+select test.put('shSF2', id) from x;
+insert into shift_needs (shift_id, project_role_id, headcount) values (test.id('shSF1'), test.id('rSF'), 3), (test.id('shSF2'), test.id('rSF'), 2);
+-- One own person on the first shift, and two more than needed would never count above the need.
+insert into shift_assignments (shift_id, project_role_id, kind, org_member_id, state)
+select test.id('shSF1'), test.id('rSF'), 'employee', m.id, 'planned'
+  from org_members m where m.org_id = test.id('A') and m.is_active order by m.created_at limit 1;
+set role authenticated;
+select test.as('P');
+select test.keep('n696b', start_figures(test.id('A')));
+select test.as('X');
+select test.keep('n697x', coalesce(start_figures(test.id('A')), 'null'::jsonb));
+reset role;
+
+create function test.weeksum(j jsonb, f text) returns int language sql immutable as $$
+  select coalesce(sum((w ->> f)::int), 0)::int from jsonb_array_elements(j -> 'weeks') w
+$$;
+
+select test.ok('N696 Startpunt in cijfers: een nieuw project telt als lopend, met zijn open plekken in de komende 30 dagen en per week nodig tegenover bezet',
+  (test.got('n696b') ->> 'running')::int = (test.got('n696a') ->> 'running')::int + 1
+  and (test.got('n696b') ->> 'openPlaces')::int = (test.got('n696a') ->> 'openPlaces')::int + 4
+  and (test.got('n696b') ->> 'openProjects')::int = (test.got('n696a') ->> 'openProjects')::int + 1
+  and test.weeksum(test.got('n696b'), 'needed') = test.weeksum(test.got('n696a'), 'needed') + 5
+  and test.weeksum(test.got('n696b'), 'filled') = test.weeksum(test.got('n696a'), 'filled') + 1
+  and test.weeksum(test.got('n696b'), 'shifts') = test.weeksum(test.got('n696a'), 'shifts') + 2
+  and jsonb_array_length(test.got('n696b') -> 'weeks') = 6
+  and jsonb_array_length(test.got('n696b') -> 'upcoming') <= 5);
+
+select test.ok('N697 wie geen eigenaar, planner of projectleider van het bedrijf is, krijgt geen cijfers, en er staat nergens een prijs',
+  test.got('n697x') = 'null'::jsonb
+  and test.got('n696b')::text !~ '(cents|rate|price|outcome)');
 
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;

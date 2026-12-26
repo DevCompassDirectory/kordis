@@ -43,7 +43,6 @@
   "messages.title": "Berichten",
   "messages.placeholder": "Bericht aan {orgName}",
   "messages.send": "Bericht versturen",
-  "messages.note": "Berichten zijn voor afstemming. Ze komen niet in het dossier.",
   "cancelled.byOrg": "{orgName} heeft deze klus geannuleerd op {date}.",
   "cancelled.byOrg.reason": "Reden: {reason}",
   "cancelled.byYou": "Je hebt je op {date} teruggetrokken uit deze klus.",

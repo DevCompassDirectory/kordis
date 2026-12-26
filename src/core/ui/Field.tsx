@@ -1,5 +1,6 @@
 import { type ReactNode, createContext, useContext, useId } from "react";
 import { useText } from "~/core/i18n/useText";
+import { cx } from "./focus";
 
 export interface FieldProps {
   label: string;
@@ -13,8 +14,22 @@ export interface FieldProps {
   locked?: string;
   /** A question is a field with a larger label, over the full width (KORDIS-DESIGN 4.6). */
   variant?: "default" | "question";
-  /** Over the full width, for a long text such as an article (T5). Default: 420 wide. */
+  /**
+   * No longer does anything: a Field always fills its cell, and the form chooses the columns
+   * (`grid gap-4 sm:grid-cols-2`). Kept so the places that pass it keep working.
+   * @deprecated
+   */
   wide?: boolean;
+  /**
+   * A button on the same line as the field, such as Kopieer or Nieuwe rol. Give it size lg, so it is as
+   * high as the field (h-10). The hint and the error stand under the whole row.
+   */
+  action?: ReactNode;
+  /**
+   * The label is there for a screen reader only, because the name of the field already stands as the
+   * title of its group right above it (rule 11: a label never repeats the title of its group).
+   */
+  hideLabel?: boolean;
   /** The field reads its error, hint and lock from its Field. */
   children: ReactNode;
 }
@@ -35,11 +50,30 @@ export function useField(): FieldContext | null {
 }
 
 // KORDIS-DESIGN 4.5. Optional is marked with the word, in brackets: no dash (CLAUDE.md).
-export function Field({ label, hint, error, optional = false, locked, variant = "default", wide = false, children }: FieldProps) {
+export function Field({
+  label,
+  hint,
+  error,
+  optional = false,
+  locked,
+  variant = "default",
+  action,
+  hideLabel = false,
+  children,
+}: FieldProps) {
   const t = useText();
   const id = useId();
-  const ids = { input: `${id}input`, label: `${id}label`, hint: `${id}hint`, error: `${id}error`, locked: `${id}locked` };
-  const describedBy = [error && ids.error, locked && ids.locked, hint && ids.hint].filter(Boolean).join(" ") || undefined;
+  const ids = {
+    input: `${id}input`,
+    label: `${id}label`,
+    hint: `${id}hint`,
+    error: `${id}error`,
+    locked: `${id}locked`,
+  };
+  const describedBy =
+    [error && ids.error, locked && ids.locked, hint && ids.hint]
+      .filter(Boolean)
+      .join(" ") || undefined;
   const context: FieldContext = {
     inputId: ids.input,
     labelId: ids.label,
@@ -48,24 +82,53 @@ export function Field({ label, hint, error, optional = false, locked, variant = 
     locked: Boolean(locked),
   };
 
+  const control = (
+    <Context.Provider value={context}>{children}</Context.Provider>
+  );
+
+  // The Field fills its cell: no fixed width, so the right edges of the fields in a form line up.
   return (
-    <div className={variant === "question" || wide ? "flex flex-col gap-1.5" : "flex max-w-[420px] flex-col gap-1.5"}>
+    <div className="flex min-w-0 flex-col gap-1.5">
       <label
         id={ids.label}
         htmlFor={ids.input}
-        className={variant === "question" ? "text-[17px] leading-[26px] font-medium" : "text-[13px] leading-5 font-medium"}
+        className={cx(
+          variant === "question"
+            ? "text-[15px] leading-6 font-semibold"
+            : "text-[13px] leading-5 font-medium",
+          hideLabel && "sr-only",
+        )}
       >
         {label}
-        {optional && <span className="font-normal text-text-muted"> ({t("common.optional")})</span>}
+        {optional && (
+          <span className="font-normal text-text-muted">
+            {" "}
+            ({t("common.optional")})
+          </span>
+        )}
       </label>
-      <Context.Provider value={context}>{children}</Context.Provider>
+      {action ? (
+        <div data-field-row="" className="flex items-start gap-2">
+          <div className="min-w-0 flex-1">{control}</div>
+          <div className="flex flex-none items-center">{action}</div>
+        </div>
+      ) : (
+        control
+      )}
       {error && (
-        <p id={ids.error} role="alert" className="m-0 text-[12px] leading-4 text-alert-fg">
+        <p
+          id={ids.error}
+          role="alert"
+          className="m-0 text-[12px] leading-4 text-alert-fg"
+        >
           {error}
         </p>
       )}
       {locked && (
-        <p id={ids.locked} className="m-0 text-[12px] leading-4 text-text-muted">
+        <p
+          id={ids.locked}
+          className="m-0 text-[12px] leading-4 text-text-muted"
+        >
           {locked}
         </p>
       )}

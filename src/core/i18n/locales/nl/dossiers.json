@@ -31,5 +31,9 @@
   "export.error.tooLarge": "Deze dossiers samen zijn te groot voor een bestand. Maak de selectie kleiner.",
   "export.fetch": "Export ophalen",
   "export.gone": "Deze export is er niet meer. Exporteer opnieuw.",
-  "filter.personLeft": "Nog vraag 12 en 13"
+  "filter.personLeft": "Nog vraag 12 en 13",
+  "col.person": "Persoon",
+  "col.project": "Project en dagen",
+  "col.state": "Stand",
+  "col.outcome": "Uitkomst"
 }

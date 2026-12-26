@@ -76,5 +76,7 @@
   "crewRequest.cancelled": "{orgName} heeft de aanvraag voor {projectName} ingetrokken",
   "crewRequest.slotCancelled": "{orgName} heeft een plek op {projectName} ingetrokken",
   "shift.noAnswer": "{name} heeft niet geantwoord op de nieuwe tijden voor {projectName}",
-  "crewRequest.jobShiftsDeclined": "{name} doet niet alle shifts op {projectName}. Die plekken zijn open"
+  "crewRequest.jobShiftsDeclined": "{name} doet niet alle shifts op {projectName}. Die plekken zijn open",
+  "chat.new": "Nieuwe berichten in de chat van {projectName}",
+  "message.new": "Een bericht van {name}"
 }

@@ -21,6 +21,8 @@ Laten zien wat er op het project is gebeurd, door wie en wanneer. Niets wordt ge
 2. **De lijst**, het nieuwste bovenaan. Per regel: het tijdstip, wie het deed, en wat er gebeurde in een zin. Bijvoorbeeld: uitgenodigd, geaccepteerd, andere afspraken voorgesteld, afgerond, vastgelegd, getekend, ingetrokken met de reden, geannuleerd met de reden, project bewerkt met wat er veranderde.
 3. **Een regel uitgeklapt** toont de oude en de nieuwe waarde, waar dat van toepassing is.
 
+De lijst staat in een kaart over de breedte van de pagina, gegroepeerd per dag: een smalle band met Vandaag, Gisteren of de datum, en per regel alleen de tijd. De wegen naar de klus en het dossier staan als links onder de zin, op de lijn van de zin. De uitleg dat de historie een gewijzigd antwoord noemt maar niet het antwoord zelf, staat naast Filter. Toon eerdere gebeurtenissen staat in de voet van de kaart.
+
 ## 4. Wat je er kunt doen
 
 Lezen, filteren, en doorklikken naar de klus of het dossier waar de regel over gaat. Verder niets: de historie is niet te wijzigen.

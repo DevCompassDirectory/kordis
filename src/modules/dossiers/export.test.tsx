@@ -36,8 +36,18 @@ function dossier(extra: Record<string, unknown> = {}) {
     withdrawnReason: null,
     newDossierId: null,
     proceeded: false,
-    source: { version: "2027.1", note: "Belastingdienst", url: null, lastCheckedAt: "2026-12-01" },
-    terms: { values: null, agreementName: null, agreementFrom: null, agreementSignedAt: null },
+    source: {
+      version: "2027.1",
+      note: "Belastingdienst",
+      url: null,
+      lastCheckedAt: "2026-12-01",
+    },
+    terms: {
+      values: null,
+      agreementName: null,
+      agreementFrom: null,
+      agreementSignedAt: null,
+    },
     decisions: [],
     viewerName: "Petra Jansen",
     snapshotHash: "a".repeat(64),
@@ -48,14 +58,23 @@ function dossier(extra: Record<string, unknown> = {}) {
   };
 }
 
-function open(view: Record<string, unknown>, answer: unknown = { ok: true, data: { url: "https://storage/bundel.pdf", fileName: "dossier.pdf" } }) {
+function open(
+  view: Record<string, unknown>,
+  answer: unknown = {
+    ok: true,
+    data: { url: "https://storage/bundel.pdf", fileName: "dossier.pdf" },
+  },
+) {
   const calls: Array<{ name: string; body: Record<string, unknown> }> = [];
   vi.stubEnv("VITE_SUPABASE_URL", "https://proef.supabase.co");
   vi.stubEnv("VITE_SUPABASE_PUBLISHABLE_KEY", "sb_publishable_proef");
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string, init: RequestInit) => {
-      calls.push({ name: url.split("/").pop()!, body: JSON.parse(String(init.body)) as Record<string, unknown> });
+      calls.push({
+        name: url.split("/").pop()!,
+        body: JSON.parse(String(init.body)) as Record<string, unknown>,
+      });
       return new Response(JSON.stringify(answer));
     }),
   );
@@ -67,11 +86,27 @@ function open(view: Record<string, unknown>, answer: unknown = { ok: true, data:
       org_members: [membership("a", "Podium Noord", "company", "planner")],
       organizations: [{ id: "a", free_dossiers_used: 0 }],
       // The subscription has ended: reading and exporting stay (E8 5).
-      org_entitlements: [{ org_id: "a", module_key: "core", is_active: false, source: "pilot", valid_until: "2020-01-01" }],
+      org_entitlements: [
+        {
+          org_id: "a",
+          module_key: "core",
+          is_active: false,
+          source: "pilot",
+          valid_until: "2020-01-01",
+        },
+      ],
     },
     rpc: { admin_step: "none", dossier_view: view },
   });
-  const router = createMemoryRouter([{ Component: AppLayout, children: [{ path: "/dossiers/:id", Component: DossierPage }] }], { initialEntries: ["/dossiers/d1"] });
+  const router = createMemoryRouter(
+    [
+      {
+        Component: AppLayout,
+        children: [{ path: "/dossiers/:id", Component: DossierPage }],
+      },
+    ],
+    { initialEntries: ["/dossiers/d1"] },
+  );
   render(<RouterProvider router={router} />);
   return { calls, assign, user: userEvent.setup() };
 }
@@ -89,36 +124,79 @@ afterEach(() => {
 describe("Exporteren op E8", () => {
   it("een vastgelegd dossier: de bundel via export-dossier, ook na opzeggen, en de browser haalt hem op", async () => {
     const { calls, assign, user } = open(dossier());
-    await user.click(await screen.findByRole("button", { name: "Exporteren" }));
-    await waitFor(() => expect(assign).toHaveBeenCalledWith("https://storage/bundel.pdf"));
-    expect(calls.filter((c) => c.name === "export-dossier")).toEqual([{ name: "export-dossier", body: { dossierId: "d1" } }]);
+    // Top right, and on a phone in the bar: the same handling twice in the page.
+    await user.click(
+      (await screen.findAllByRole("button", { name: "Exporteren" }))[0]!,
+    );
+    await waitFor(() =>
+      expect(assign).toHaveBeenCalledWith("https://storage/bundel.pdf"),
+    );
+    expect(calls.filter((c) => c.name === "export-dossier")).toEqual([
+      { name: "export-dossier", body: { dossierId: "d1" } },
+    ]);
     expect(await screen.findByText("De bundel staat klaar.")).toBeTruthy();
   });
 
   it("een ingetrokken dossier dat vastgelegd was, gaat ook; intrekken staat er dan niet meer", async () => {
-    open(dossier({ state: "withdrawn", withdrawnBy: "Omar", withdrawnAt: "2099-06-05T10:00:00Z", withdrawnReason: "Andere afspraken" }));
-    expect(await screen.findByRole("button", { name: "Exporteren" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Dossier intrekken" })).toBeNull();
+    open(
+      dossier({
+        state: "withdrawn",
+        withdrawnBy: "Omar",
+        withdrawnAt: "2099-06-05T10:00:00Z",
+        withdrawnReason: "Andere afspraken",
+      }),
+    );
+    expect(
+      (await screen.findAllByRole("button", { name: "Exporteren" })).length,
+    ).toBeGreaterThan(0);
+    expect(screen.queryByRole("button", { name: "Meer" })).toBeNull();
+    expect(
+      screen.queryByRole("menuitem", { name: "Dossier intrekken" }),
+    ).toBeNull();
   });
 
   it("te groot: zegt het, en de browser gaat nergens heen", async () => {
-    const { assign, user } = open(dossier(), { ok: false, error: { code: "conflict", reason: "too_large" } });
-    await user.click(await screen.findByRole("button", { name: "Exporteren" }));
-    expect(await screen.findByText("De bundel is te groot voor een bestand. Neem contact met ons op.")).toBeTruthy();
+    const { assign, user } = open(dossier(), {
+      ok: false,
+      error: { code: "conflict", reason: "too_large" },
+    });
+    // Top right, and on a phone in the bar: the same handling twice in the page.
+    await user.click(
+      (await screen.findAllByRole("button", { name: "Exporteren" }))[0]!,
+    );
+    expect(
+      await screen.findByText(
+        "De bundel is te groot voor een bestand. Neem contact met ons op.",
+      ),
+    ).toBeTruthy();
     expect(assign).not.toHaveBeenCalled();
   });
 
   it("geen knop bij een concept, voor de projectleider of voor de zzp'er", async () => {
-    open(dossier({ state: "draft", lockedBy: null, lockedAt: null, snapshotHash: null }));
-    expect(await screen.findByRole("button", { name: "Dossier intrekken" })).toBeTruthy();
+    const { user } = open(
+      dossier({
+        state: "draft",
+        lockedBy: null,
+        lockedAt: null,
+        snapshotHash: null,
+      }),
+    );
+    await user.click(await screen.findByRole("button", { name: "Meer" }));
+    expect(
+      screen.getByRole("menuitem", { name: "Dossier intrekken" }),
+    ).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Exporteren" })).toBeNull();
     document.body.innerHTML = "";
     open(dossier({ viewer: "project_lead" }));
-    expect(await screen.findByText("Podium Noord", { exact: false })).toBeTruthy();
+    expect(
+      await screen.findByText("Podium Noord", { exact: false }),
+    ).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Exporteren" })).toBeNull();
     document.body.innerHTML = "";
     open(dossier({ viewer: "worker" }));
-    expect(await screen.findByText("Je leest hier hetzelfde als Podium Noord.")).toBeTruthy();
+    expect(
+      await screen.findByText("Je leest hier hetzelfde als Podium Noord."),
+    ).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Exporteren" })).toBeNull();
   });
 });

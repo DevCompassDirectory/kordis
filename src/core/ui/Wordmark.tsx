@@ -19,8 +19,11 @@ export function Wordmark({ to }: WordmarkProps) {
         focusRing,
       )}
     >
-      <span aria-hidden="true" className="relative block size-[22px] rounded-sm bg-interactive">
-        <span className="absolute inset-[6px_6px_6px_9px] rounded-bl-[3px] border-b-[3px] border-l-[3px] border-on-interactive" />
+      <span
+        aria-hidden="true"
+        className="grid size-[22px] place-items-center rounded-[7px] bg-[image:var(--gradient-brand)] text-[12px] leading-none font-bold text-on-gradient"
+      >
+        {text("site.brand").charAt(0)}
       </span>
       {text("site.brand")}
     </Link>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · De klus op een telefoon (proef in nieuwe stijl)</title>
+<style>
+  :root{
+    --bg:#fbfaff; --line:#e6e3f5; --line-2:#efedf8;
+    --ink:#1b1836; --ink-2:#56536e; --ink-3:#8b88a3;
+    --brand:#5b4cf0; --brand-2:#7b6ff7; --brand-bg:#ece9fe;
+    --pink:#e5488f; --pink-bg:#fdeaf3; --sky:#0284c7; --sky-bg:#e6f6fd;
+  }
+  *{box-sizing:border-box}
+  html{scrollbar-gutter:stable}
+  body{margin:0;font:14px/1.45 "Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#e9e6f7;-webkit-font-smoothing:antialiased}
+  .stage{min-height:100vh;display:flex;gap:40px;justify-content:center;align-items:flex-start;padding:32px 16px}
+  .phone{width:390px;flex:none;background:var(--bg);border-radius:44px;border:10px solid #15132a;box-shadow:0 30px 60px rgba(30,20,90,.25);overflow:hidden;position:relative}
+  .status{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-weight:600;font-size:13px}
+  .notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:110px;height:30px;background:#15132a;border-radius:20px}
+  .scroll{height:780px;overflow-y:auto;padding-bottom:210px}
+  .top{display:flex;align-items:center;gap:10px;padding:6px 16px 10px}
+  .back{width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--ink-2);flex:none}
+  .top .t{font-weight:600;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .logo{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--brand),var(--pink));color:#fff;font-weight:700;font-size:12px;display:grid;place-items:center;flex:none}
+
+  .hero{margin:4px 12px 12px;border-radius:18px;padding:16px;color:#fff;background:linear-gradient(120deg,var(--brand) 0%,#8b5cf6 60%,var(--pink) 100%)}
+  .hero .from{display:flex;align-items:center;gap:8px;font-size:12px;opacity:.92}
+  .hero .org{width:22px;height:22px;border-radius:7px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:10px;font-weight:700;flex:none}
+  .hero h1{font-size:22px;line-height:1.2;margin:10px 0 2px;letter-spacing:-.01em}
+  .hero .role{opacity:.9}
+  .facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .fact{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:rgba(255,255,255,.18);border-radius:99px;padding:4px 10px;font-size:12px}
+  .fact svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2}
+
+  .ask{margin:0 12px 12px;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid var(--line);color:var(--ink-2)}
+  .card{margin:0 12px 12px;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(40,30,120,.04);overflow:hidden}
+  .ch{display:flex;align-items:center;gap:8px;padding:14px 14px 8px}
+  .ch h2{font-size:15px;margin:0;flex:1}
+  .count{white-space:nowrap;font-size:12px;color:var(--brand);background:var(--brand-bg);padding:2px 9px;border-radius:99px;font-weight:600;flex:none}
+  .lead{padding:0 14px 8px;color:var(--ink-3);font-size:13px}
+
+  .shift{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line-2)}
+  .box{width:24px;height:24px;border-radius:8px;border:2px solid #c9c3f5;display:grid;place-items:center;flex:none;background:#fff}
+  .box.on{background:var(--brand);border-color:var(--brand);color:#fff;font-size:13px;font-weight:700}
+  .date{width:44px;flex:none;text-align:center;border-radius:10px;background:var(--brand-bg);padding:4px 0}
+  .date .d{font-size:10px;text-transform:uppercase;color:var(--brand);font-weight:700;letter-spacing:.04em}
+  .date .n{font-size:17px;font-weight:700;line-height:1.1}
+  .sinfo{flex:1;min-width:0}
+  .sinfo .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sinfo .tm{color:var(--ink-3);font-size:12px;white-space:nowrap}
+  .clash{display:flex;gap:6px;align-items:flex-start;margin-top:4px;color:var(--pink);font-size:12px}
+  .shift.off .nm,.shift.off .tm{color:var(--ink-3)}
+  .shift.off .date{background:#f1eff8}.shift.off .date .d{color:var(--ink-3)}
+  .allrow{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-top:1px solid var(--line-2);font-size:13px}
+  .allrow a{color:var(--brand);font-weight:600;text-decoration:none;white-space:nowrap}
+
+  .kv{display:flex;justify-content:space-between;gap:12px;padding:11px 14px;border-top:1px solid var(--line-2)}
+  .kv span{color:var(--ink-2)} .kv b{text-align:right;font-weight:600}
+  .chip{display:inline-flex;white-space:nowrap;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--sky-bg);color:var(--sky);margin-left:6px;vertical-align:1px}
+  .link{display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--line-2);color:var(--ink);text-decoration:none}
+  .link .ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none}
+  .link .ic svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8}
+  .link .lt{flex:1;min-width:0}.link .lt div:last-child{color:var(--ink-3);font-size:12px}
+  .link .ar{color:var(--ink-3);flex:none}
+
+  .sheet{position:absolute;left:0;right:0;bottom:0;padding:12px 14px 26px;background:rgba(251,250,255,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+  .note{font-size:12px;color:var(--ink-3);margin:0 2px 10px;text-align:center}
+  .btn{display:flex;align-items:center;justify-content:center;width:100%;height:48px;border-radius:14px;font:inherit;font-weight:600;font-size:15px;border:1px solid var(--line);background:#fff;color:var(--ink);white-space:nowrap}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 4px 12px rgba(91,76,240,.3)}
+  .row2{display:flex;gap:8px;margin-top:8px}
+  .row2 .btn{height:42px;font-size:13px;font-weight:500}
+  .home{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:130px;height:5px;border-radius:99px;background:#15132a}
+
+  .side{max-width:320px;padding-top:40px;color:var(--ink-2)}
+  .side h3{color:var(--ink);margin:0 0 8px;font-size:16px}
+  .side li{margin-bottom:6px}
+  @media (max-width:760px){.side{display:none}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="status"><span>9:41</span><span>●●● 100%</span></div>
+    <div class="scroll">
+      <div class="top">
+        <span class="back">‹</span>
+        <span class="t">Uitnodiging</span>
+        <span class="logo">K</span>
+      </div>
+
+      <div class="hero">
+        <div class="from"><span class="org">ME</span>Meers EventSupport nodigt je uit</div>
+        <h1>Andre Rieu</h1>
+        <div class="role">Rigger</div>
+        <div class="facts">
+          <span class="fact"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>11-01 tot en met 15-01</span>
+          <span class="fact"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>MECC, Maastricht</span>
+          <span class="fact">5 shifts</span>
+        </div>
+      </div>
+
+      <div class="ask">Bekijk je shifts en de afspraken, en zeg per shift of je komt.</div>
+
+      <section class="card">
+        <div class="ch"><h2>Je shifts</h2><span class="count">4 van de 5</span></div>
+        <div class="lead">De uitnodiging vraagt al deze shifts. Kan je er een niet, vink hem dan uit.</div>
+        <div class="shift"><span class="box on">✓</span><div class="date"><div class="d">ma</div><div class="n">11</div></div><div class="sinfo"><div class="nm">Opbouw</div><div class="tm">08:00 tot 19:00</div></div></div>
+        <div class="shift"><span class="box on">✓</span><div class="date"><div class="d">di</div><div class="n">12</div></div><div class="sinfo"><div class="nm">Opbouw</div><div class="tm">08:00 tot 19:00</div></div></div>
+        <div class="shift off"><span class="box"></span><div class="date"><div class="d">wo</div><div class="n">13</div></div><div class="sinfo"><div class="nm">Show</div><div class="tm">14:00 tot 23:30</div><div class="clash">● Botst met een afspraak in Privé. Alleen jij ziet dit.</div></div></div>
+        <div class="shift"><span class="box on">✓</span><div class="date"><div class="d">do</div><div class="n">14</div></div><div class="sinfo"><div class="nm">Show</div><div class="tm">14:00 tot 23:30</div></div></div>
+        <div class="shift"><span class="box on">✓</span><div class="date"><div class="d">vr</div><div class="n">15</div></div><div class="sinfo"><div class="nm">Afbouw</div><div class="tm">22:00 tot 04:00</div><div class="tm">Eindigt de volgende dag.</div></div></div>
+        <div class="allrow"><span>4 van de 5 shifts aangevinkt</span><a href="#">Alles aanvinken</a></div>
+      </section>
+
+      <section class="card">
+        <div class="ch"><h2>De afspraken</h2></div>
+        <div class="kv"><span>Hoe</span><b>Vaste afspraak<span class="chip">getekend</span></b></div>
+        <div class="kv"><span>Betaling</span><b>Per uur</b></div>
+        <div class="kv"><span>Tarief</span><b>€ 42,00</b></div>
+        <div class="kv"><span>Nacht en weekend</span><b>+ 25%</b></div>
+        <div class="kv"><span>Betaaltermijn</span><b>30 dagen</b></div>
+        <a class="link" href="#"><span class="ic" style="background:var(--brand-bg);color:var(--brand)"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg></span><div class="lt"><div>De vaste afspraak bekijken</div><div>Getekend op 02-12-2026</div></div><span class="ar">›</span></a>
+      </section>
+
+      <section class="card">
+        <div class="ch"><h2>Op de dag zelf</h2></div>
+        <a class="link" href="#"><span class="ic" style="background:var(--pink-bg);color:var(--pink)"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><div class="lt"><div>Henk Projectleider</div><div>Je aanspreekpunt op locatie</div></div><span class="ar">›</span></a>
+        <a class="link" href="#"><span class="ic" style="background:var(--sky-bg);color:var(--sky)"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div class="lt"><div>MECC, Forum 100, Maastricht</div><div>Ingang leveranciers, poort 3</div></div><span class="ar">›</span></a>
+      </section>
+    </div>
+
+    <div class="sheet">
+      <p class="note">De shift die je niet aanvinkt, komt open voor iemand anders.</p>
+      <button class="btn primary">Accepteer 4 van de 5 shifts</button>
+      <div class="row2"><button class="btn">Andere tijden voorstellen</button><button class="btn">Afwijzen</button></div>
+    </div>
+    <div class="home"></div>
+  </div>
+
+  <div class="side">
+    <h3>Proef: de klus op een telefoon</h3>
+    <p>Zo ziet een zzp'er de uitnodiging uit de mail. Bovenaan wie hem uitnodigt en waarvoor, daarna per shift een vinkje, de afspraken en wie hij op de dag zelf zoekt.</p>
+    <ul>
+      <li>De knoppen blijven onderaan staan, onder je duim.</li>
+      <li>Een botsing met je eigen agenda zie alleen jij.</li>
+      <li>Geen groen of oranje: dit is geen uitkomst van een dossier.</li>
+    </ul>
+    <p>Alle namen en cijfers zijn verzonnen.</p>
+  </div>
+</div>
+</body>
+</html>

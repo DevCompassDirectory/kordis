@@ -13,11 +13,12 @@
     "lint": "eslint .",
     "test": "vitest run",
     "texts": "node scripts/texts.mjs check",
+    "contrast": "node scripts/contrast.mjs && node scripts/contrast.mjs src/index.css",
     "db:test": "bash supabase/tests/run.sh",
     "db:types": "supabase gen types typescript --remote > src/core/data/database.types.ts",
     "e2e": "playwright test",
     "e2e:install": "playwright install chromium",
-    "check": "npm run typecheck && npm run lint && npm run texts && npm run test && npm run build && npm run check:build",
+    "check": "npm run typecheck && npm run lint && npm run texts && npm run contrast && npm run test && npm run build && npm run check:build",
     "check:build": "node scripts/check-build.mjs"
   },
   "dependencies": {

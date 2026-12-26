@@ -1,4 +1,5 @@
-// Weergave (H1 3): licht, donker, of zoals het apparaat. Kept in this browser (core/ui/theme).
+// Weergave (H1 3): licht, donker, of zoals het apparaat. Kept in this browser (core/ui/theme). Three short
+// options, so a row of buttons side by side (KORDIS-DESIGN 11.7).
 import { useState } from "react";
 import "~/core/i18n/settings";
 import { useText } from "~/core/i18n/useText";
@@ -9,13 +10,16 @@ import {
   type ThemeChoice as Choice,
 } from "~/core/ui";
 
-/** Named by the heading of its section (labelledBy), so the word Weergave does not stand twice. */
-export function ThemeChoice({ labelledBy }: { labelledBy: string }) {
+/**
+ * Named by the Field around it, or by a heading (labelledBy), so the word Weergave does not stand twice.
+ */
+export function ThemeChoice({ labelledBy }: { labelledBy?: string }) {
   const text = useText();
   const [value, setValue] = useState<Choice>(() => readTheme());
   return (
     <ChoiceGroup<Choice>
       name="theme"
+      layout="row"
       labelledBy={labelledBy}
       value={value}
       onChange={(next) => {

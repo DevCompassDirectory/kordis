@@ -1,53 +1,144 @@
-// Overzicht en bevestigen (J3, J2 3 punt 5): per day and role what is needed against who stands, too many or too
-// few, and the clashes. Under it Planning bevestigen, again after a change. Kordis judges nothing: words, no colour.
-import { dayOfWeek, formatDay, weekdayName } from "~/core/i18n/format";
+// Overzicht en bevestigen (J3, D.7b): how many of the places are filled, as a large number and a bar, split into
+// geaccepteerd, via leveranciers, gevraagd and open. Under it Planning bevestigen, with a line that says what is
+// still open; once confirmed the day of it, and after a change Opnieuw bevestigen with the line that something
+// changed right under it (rule 10). Too many, too few and clashes per day and role stand on the days themselves.
+// Kordis judges nothing: words and purple, never green or orange.
+import { formatMomentDate } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
-import { Button, Card } from "~/core/ui";
+import { Button } from "~/core/ui";
 import type { Planning } from "~/modules/projects/planning";
-import { overviewRows } from "~/modules/projects/team";
+import { placeBreakdown } from "~/modules/projects/team";
 
 export interface TeamOverviewProps {
   planning: Planning;
-  roleNames: Map<string, string>;
   canEdit: boolean;
   onConfirm: () => void;
 }
 
-export function TeamOverview({ planning, roleNames, canEdit, onConfirm }: TeamOverviewProps) {
+export function TeamOverview({
+  planning,
+  canEdit,
+  onConfirm,
+}: TeamOverviewProps) {
   const text = useText();
-  const rows = overviewRows(planning);
-  const days = [...new Set(rows.map((r) => r.day))];
+  const places = placeBreakdown(planning);
   const again = planning.confirmedAt !== null;
+  const share =
+    places.total > 0
+      ? Math.min(100, Math.round((places.filled / places.total) * 100))
+      : 0;
+  const rows = [
+    {
+      key: "accepted",
+      label: text("team.overview.accepted"),
+      value: places.accepted,
+    },
+    { key: "crew", label: text("team.overview.crew"), value: places.crew },
+    { key: "asked", label: text("team.overview.asked"), value: places.asked },
+    { key: "open", label: text("team.overview.open"), value: places.open },
+  ];
   return (
-    <section aria-label={text("team.overview.title")} data-overview="">
-      <Card title={text("team.overview.title")}>
-        <div className="flex flex-col gap-3">
-          {days.map((day) => (
-            <div key={day}>
-              <h3 className="m-0 text-[14px] leading-5 font-medium">{text("days.day.title", { weekday: weekdayName(dayOfWeek(day)), date: formatDay(day) })}</h3>
-              <ul className="m-0 list-none p-0">
-                {rows
-                  .filter((r) => r.day === day)
-                  .map((r) => (
-                    <li key={r.roleId} data-overview-row={`${day}|${r.roleId}`} className="flex flex-wrap gap-x-3 text-[14px] leading-[22px]">
-                      <span>{text("team.overview.row", { role: roleNames.get(r.roleId) ?? "", needed: r.needed, planned: r.planned })}</span>
-                      {r.planned > r.needed && <span className="text-text-secondary">{text("team.overview.over", { count: r.planned - r.needed })}</span>}
-                      {r.planned < r.needed && <span className="text-text-secondary">{text("team.overview.short", { count: r.needed - r.planned })}</span>}
-                      {r.clashes > 0 && <span className="text-text-secondary">{text("team.overview.clash", { count: r.clashes })}</span>}
-                    </li>
-                  ))}
-              </ul>
+    <section
+      aria-labelledby="team-overview-title"
+      data-overview=""
+      className="rounded-lg border border-border-subtle bg-surface-raised shadow-sm"
+    >
+      <h2
+        id="team-overview-title"
+        className="m-0 flex min-h-12 items-center border-b border-border-subtle px-4 py-2 text-[14px] leading-5 font-semibold"
+      >
+        {text("team.overview.title")}
+      </h2>
+      <div className="flex flex-col gap-3 px-4 py-4">
+        <p
+          className="m-0 flex items-baseline gap-2"
+          data-overview-filled={places.filled}
+        >
+          <span className="text-[28px] leading-8 font-semibold tabular-nums">
+            {places.filled}
+          </span>
+          <span className="text-[14px] leading-5 text-text-secondary">
+            {text("team.overview.places", { total: places.total })}
+          </span>
+        </p>
+        <span
+          aria-hidden="true"
+          className="block h-2 overflow-hidden rounded-full bg-surface-sunken"
+        >
+          <span
+            className="block h-full rounded-full bg-interactive"
+            style={{ width: `${share}%` }}
+          />
+        </span>
+        <dl className="m-0 flex flex-col">
+          {rows.map((row) => (
+            <div
+              key={row.key}
+              data-overview-part={row.key}
+              className="flex items-center justify-between gap-3 border-b border-border-subtle py-2 last:border-b-0"
+            >
+              <dt className="text-[14px] leading-5 text-text-secondary">
+                {row.label}
+              </dt>
+              <dd
+                className={
+                  row.key === "open" && row.value > 0
+                    ? "m-0 text-[14px] leading-5 font-semibold text-accent-pink-fg tabular-nums"
+                    : "m-0 text-[14px] leading-5 font-semibold tabular-nums"
+                }
+              >
+                {row.value}
+              </dd>
             </div>
           ))}
-          {canEdit && (!again || planning.changedSinceConfirm) && (
-            <div>
-              <Button variant={again ? "secondary" : "primary"} onClick={onConfirm}>
-                {text(again ? "team.confirm.again" : "team.confirm")}
-              </Button>
-            </div>
-          )}
-        </div>
-      </Card>
+        </dl>
+        {canEdit && (!again || planning.changedSinceConfirm) ? (
+          <div className="flex flex-col gap-2">
+            <Button
+              variant={again ? "secondary" : "primary"}
+              onClick={onConfirm}
+              block
+            >
+              {text(again ? "team.confirm.again" : "team.confirm")}
+            </Button>
+            {/* Under the button what it is about: after a change since confirming, that, with the day of the
+                confirmation; before, what is still open (the dialog says that again). */}
+            <p
+              data-team-confirmed={again ? "" : undefined}
+              className="m-0 flex flex-col text-center text-[12px] leading-4 text-text-secondary"
+            >
+              {again ? (
+                <>
+                  <span>{text("team.confirmed.changed")}</span>
+                  <span className="text-text-muted">
+                    {text("team.confirmed", {
+                      date: formatMomentDate(planning.confirmedAt!),
+                    })}
+                  </span>
+                </>
+              ) : places.open > 0 ? (
+                text("team.confirm.open", { count: places.open })
+              ) : (
+                text("team.overview.allFilled")
+              )}
+            </p>
+          </div>
+        ) : again ? (
+          <p
+            data-team-confirmed=""
+            className="m-0 flex flex-col text-center text-[12px] leading-4 text-text-secondary"
+          >
+            {planning.changedSinceConfirm && (
+              <span>{text("team.confirmed.changed")}</span>
+            )}
+            <span>
+              {text("team.confirmed", {
+                date: formatMomentDate(planning.confirmedAt!),
+              })}
+            </span>
+          </p>
+        ) : null}
+      </div>
     </section>
   );
 }

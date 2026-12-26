@@ -23,7 +23,7 @@ export function ReportButton({ subject }: { subject: ReportSubject }) {
       type="button"
       data-report={subject.kind}
       onClick={() => offer(subject)}
-      className="ml-1 cursor-pointer border-0 bg-transparent p-0 text-[12px] leading-[18px] text-text-muted underline underline-offset-2 hover:text-text-primary"
+      className="cursor-pointer border-0 bg-transparent p-0 text-[12px] leading-[18px] text-text-muted underline underline-offset-2 hover:text-text-primary"
     >
       {text("common.source.report")}
     </button>

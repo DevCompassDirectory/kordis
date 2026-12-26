@@ -1,6 +1,6 @@
 /*
  * The design tokens of Kordis: the only source of colour.
- * Values from KORDIS-DESIGN chapter 2 and the approved example of Home (KORDIS-DESIGN-SITE 2).
+ * Values from KORDIS-DESIGN v2 chapter 2 (26-12, after Bonsai, ARCHITECTUUR 3.111 and 3.112).
  * Green and amber exist only as outcome tokens (ARCHITECTUUR 3.3).
  */
 @import "tailwindcss";
@@ -22,8 +22,8 @@
 
   --radius-sm: 6px;
   --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
   --radius-full: 999px;
 
   /* KORDIS-DESIGN 4.8: a skeleton shimmers. Everything stops with prefers-reduced-motion (base layer). */
@@ -40,6 +40,7 @@
   --color-surface-sunken: var(--surface-sunken);
   --color-surface-raised: var(--surface-raised);
   --color-surface-overlay: var(--surface-overlay);
+  --color-surface-side: var(--surface-side);
 
   --color-border-subtle: var(--border-subtle);
   --color-border-default: var(--border-default);
@@ -55,6 +56,19 @@
   --color-interactive-subtle: var(--interactive-subtle);
   --color-on-interactive: var(--on-interactive);
   --color-focus-ring: var(--focus-ring);
+
+  /* Accents: never for an error, a warning or an outcome (DESIGN 2.6). */
+  --color-accent-pink-bg: var(--accent-pink-bg);
+  --color-accent-pink-fg: var(--accent-pink-fg);
+  --color-accent-pink-solid: var(--accent-pink-solid);
+  --color-accent-sky-bg: var(--accent-sky-bg);
+  --color-accent-sky-fg: var(--accent-sky-fg);
+  --color-accent-sky-solid: var(--accent-sky-solid);
+  --color-accent-lila-bg: var(--accent-lila-bg);
+  --color-accent-lila-fg: var(--accent-lila-fg);
+  --color-accent-lila-solid: var(--accent-lila-solid);
+  /* Text on the gradient: white in light and dark. */
+  --color-on-gradient: var(--neutral-0);
 
   --color-outcome-independent-bg: var(--outcome-independent-bg);
   --color-outcome-independent-br: var(--outcome-independent-br);
@@ -88,28 +102,39 @@
 
 /* Primitive tokens. Never used directly in a component. */
 :root {
+  /* Neutral, with a lilac undertone. */
   --neutral-0: #ffffff;
-  --neutral-50: #f7f8fa;
-  --neutral-100: #eff1f5;
-  --neutral-200: #e2e5ec;
-  --neutral-300: #cbd0da;
-  --neutral-400: #9aa1b1;
-  --neutral-500: #6e7686;
-  --neutral-600: #545c6b;
-  --neutral-700: #3f4653;
-  --neutral-800: #2b313b;
-  --neutral-900: #1b2029;
-  --neutral-950: #12161c;
+  --neutral-50: #fbfaff;
+  --neutral-100: #f3f1fe;
+  --neutral-200: #e6e3f5;
+  --neutral-300: #d4d0e8;
+  --neutral-400: #a8a4c2;
+  --neutral-500: #6b6885;
+  --neutral-600: #56536e;
+  --neutral-700: #3f3c58;
+  --neutral-800: #2a2744;
+  --neutral-900: #1b1836;
+  --neutral-950: #110f24;
 
-  --brand-50: #eef0ff;
-  --brand-100: #e0e3ff;
-  --brand-200: #c4cafe;
-  --brand-300: #9ea6fa;
-  --brand-400: #7a81f2;
-  --brand-500: #5b5fe3;
-  --brand-600: #4a4ccb;
-  --brand-700: #3d3ea6;
-  --brand-900: #2b2c68;
+  --brand-50: #f1effe;
+  --brand-100: #e9e5fd;
+  --brand-200: #cdc6fb;
+  --brand-300: #aba2f8;
+  --brand-400: #8b7ff6;
+  --brand-500: #5b4cf0;
+  --brand-600: #4a3bd9;
+  --brand-700: #3b2fb0;
+  --brand-900: #241c6b;
+
+  --pink-50: #fdeaf3;
+  --pink-500: #e5488f;
+  --pink-700: #b42a67;
+  --sky-50: #e6f6fd;
+  --sky-500: #0ea5e9;
+  --sky-700: #0369a1;
+  --lila-50: #f3e8ff;
+  --lila-500: #8b5cf6;
+  --lila-700: #7e22ce;
 
   --signal-green-bg: #e8f5ee;
   --signal-green-br: #a9d8bf;
@@ -130,6 +155,7 @@
   --surface-sunken: var(--neutral-50);
   --surface-raised: var(--neutral-0);
   --surface-overlay: var(--neutral-0);
+  --surface-side: var(--neutral-100);
 
   --border-subtle: var(--neutral-200);
   --border-default: var(--neutral-300);
@@ -137,15 +163,28 @@
 
   --text-primary: var(--neutral-900);
   --text-secondary: var(--neutral-600);
-  /* A tint darker than neutral-500, for 4.5:1 on surface-sunken (ARCHITECTUUR 3.33). */
-  --text-muted: #6b7282;
+  /* 4.5:1 on every surface, the sidebar included (ARCHITECTUUR 3.112). */
+  --text-muted: var(--neutral-500);
   --text-inverse: var(--neutral-0);
 
   --interactive: var(--brand-500);
   --interactive-hover: var(--brand-600);
-  --interactive-subtle: var(--brand-50);
+  --interactive-subtle: var(--brand-100);
   --on-interactive: var(--neutral-0);
   --focus-ring: var(--brand-400);
+
+  --accent-pink-bg: var(--pink-50);
+  --accent-pink-fg: var(--pink-700);
+  --accent-pink-solid: var(--pink-500);
+  --accent-sky-bg: var(--sky-50);
+  --accent-sky-fg: var(--sky-700);
+  --accent-sky-solid: var(--sky-500);
+  --accent-lila-bg: var(--lila-50);
+  --accent-lila-fg: var(--lila-700);
+  --accent-lila-solid: var(--lila-500);
+
+  /* The logo, the head of an invitation, a banner. Never behind running text. */
+  --gradient-brand: linear-gradient(110deg, #5b4cf0 0%, #8b5cf6 55%, #e5488f 100%);
 
   --outcome-independent-bg: var(--signal-green-bg);
   --outcome-independent-br: var(--signal-green-br);
@@ -170,8 +209,8 @@
   --ink-border: #313947;
   --ink-accent: var(--brand-300);
 
-  --elevation-sm: 0 1px 2px rgb(17 22 28 / 0.06), 0 1px 3px rgb(17 22 28 / 0.05);
-  --elevation-md: 0 4px 12px rgb(17 22 28 / 0.1), 0 2px 4px rgb(17 22 28 / 0.06);
+  --elevation-sm: 0 1px 2px rgb(40 30 120 / 0.05), 0 1px 3px rgb(40 30 120 / 0.04);
+  --elevation-md: 0 10px 28px rgb(40 30 120 / 0.12), 0 2px 6px rgb(40 30 120 / 0.06);
 }
 
 /*
@@ -182,25 +221,38 @@
   :root:not([data-theme="light"]) {
     color-scheme: dark;
 
-    --surface: var(--neutral-950);
-    --surface-sunken: #0d1116;
-    --surface-raised: var(--neutral-900);
-    --surface-overlay: var(--neutral-800);
+    --surface: #16142c;
+    --surface-sunken: #0f0d22;
+    --surface-raised: #1c1a36;
+    --surface-overlay: #252244;
+    --surface-side: #131128;
 
-    --border-subtle: #232935;
-    --border-default: #313947;
-    --border-strong: #47505f;
+    --border-subtle: #2a2746;
+    --border-default: #3a3660;
+    --border-strong: #4e4a78;
 
-    --text-primary: var(--neutral-100);
-    --text-secondary: var(--neutral-400);
-    --text-muted: #7f8799;
+    --text-primary: #eeedf8;
+    --text-secondary: #b6b3cf;
+    --text-muted: #9895b8;
     --text-inverse: var(--neutral-950);
 
-    --interactive: var(--brand-400);
-    --interactive-hover: var(--brand-300);
-    --interactive-subtle: #1e2140;
+    --interactive: #9b90f8;
+    --interactive-hover: #b4abfa;
+    --interactive-subtle: #2a2552;
     --on-interactive: var(--neutral-950);
-    --focus-ring: var(--brand-300);
+    --focus-ring: #b4abfa;
+
+    --accent-pink-bg: #3a1730;
+    --accent-pink-fg: #f59bc6;
+    --accent-pink-solid: #ec6aa6;
+    --accent-sky-bg: #0c2a3e;
+    --accent-sky-fg: #7dd0f5;
+    --accent-sky-solid: #38bdf8;
+    --accent-lila-bg: #2d1b4d;
+    --accent-lila-fg: #cdb0fb;
+    --accent-lila-solid: #a78bfa;
+
+    --gradient-brand: linear-gradient(110deg, #4a3bd9 0%, #7046d8 55%, #c23677 100%);
 
     --outcome-independent-bg: #14291f;
     --outcome-independent-br: #2f5c43;
@@ -218,35 +270,48 @@
     --danger-br: #6e3232;
     --danger-bg: #2e1818;
 
-    --ink: #0d1116;
+    --ink: #0f0d22;
 
     --elevation-sm: none;
-    --elevation-md: none;
+    --elevation-md: 0 10px 28px rgb(0 0 0 / 0.45);
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --surface: var(--neutral-950);
-  --surface-sunken: #0d1116;
-  --surface-raised: var(--neutral-900);
-  --surface-overlay: var(--neutral-800);
+  --surface: #16142c;
+  --surface-sunken: #0f0d22;
+  --surface-raised: #1c1a36;
+  --surface-overlay: #252244;
+  --surface-side: #131128;
 
-  --border-subtle: #232935;
-  --border-default: #313947;
-  --border-strong: #47505f;
+  --border-subtle: #2a2746;
+  --border-default: #3a3660;
+  --border-strong: #4e4a78;
 
-  --text-primary: var(--neutral-100);
-  --text-secondary: var(--neutral-400);
-  --text-muted: #7f8799;
+  --text-primary: #eeedf8;
+  --text-secondary: #b6b3cf;
+  --text-muted: #9895b8;
   --text-inverse: var(--neutral-950);
 
-  --interactive: var(--brand-400);
-  --interactive-hover: var(--brand-300);
-  --interactive-subtle: #1e2140;
+  --interactive: #9b90f8;
+  --interactive-hover: #b4abfa;
+  --interactive-subtle: #2a2552;
   --on-interactive: var(--neutral-950);
-  --focus-ring: var(--brand-300);
+  --focus-ring: #b4abfa;
+
+  --accent-pink-bg: #3a1730;
+  --accent-pink-fg: #f59bc6;
+  --accent-pink-solid: #ec6aa6;
+  --accent-sky-bg: #0c2a3e;
+  --accent-sky-fg: #7dd0f5;
+  --accent-sky-solid: #38bdf8;
+  --accent-lila-bg: #2d1b4d;
+  --accent-lila-fg: #cdb0fb;
+  --accent-lila-solid: #a78bfa;
+
+  --gradient-brand: linear-gradient(110deg, #4a3bd9 0%, #7046d8 55%, #c23677 100%);
 
   --outcome-independent-bg: #14291f;
   --outcome-independent-br: #2f5c43;
@@ -264,18 +329,18 @@
   --danger-br: #6e3232;
   --danger-bg: #2e1818;
 
-  --ink: #0d1116;
+  --ink: #0f0d22;
 
   --elevation-sm: none;
-  --elevation-md: none;
+  --elevation-md: 0 10px 28px rgb(0 0 0 / 0.45);
 }
 
 @layer base {
   body {
     margin: 0;
     font-family: var(--font-sans);
-    font-size: 16px;
-    line-height: 1.6;
+    font-size: 14px;
+    line-height: 22px;
     color: var(--text-primary);
     background: var(--surface);
     -webkit-font-smoothing: antialiased;

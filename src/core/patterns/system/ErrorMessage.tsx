@@ -15,20 +15,37 @@ export interface ErrorMessageProps {
 }
 
 /** I3: something went wrong that we did not expect. It is our fault, and it says what may be lost. */
-export function ErrorMessage({ onRetry, saved = false, reference, signedIn, startHref, homeHref, contactHref }: ErrorMessageProps) {
+export function ErrorMessage({
+  onRetry,
+  saved = false,
+  reference,
+  signedIn,
+  startHref,
+  homeHref,
+  contactHref,
+}: ErrorMessageProps) {
   const text = useText();
   return (
     <SystemMessage
       page="error"
       title={text("system.error.title")}
-      body={<p className="m-0">{text(saved ? "system.error.body.saved" : "system.error.body.unsure")}</p>}
+      body={
+        <p className="m-0">
+          {text(saved ? "system.error.body.saved" : "system.error.body.unsure")}
+        </p>
+      }
       primary={
         <Button variant="primary" onClick={onRetry}>
           {text("common.retry")}
         </Button>
       }
       secondary={[
-        { label: text(signedIn ? "system.notFound.start" : "system.notFound.home"), href: signedIn ? startHref : homeHref },
+        {
+          label: text(
+            signedIn ? "system.notFound.start" : "system.notFound.home",
+          ),
+          href: signedIn ? startHref : homeHref,
+        },
         { label: text("system.notFound.contact"), href: contactHref },
       ]}
       small={text("system.error.reference", { reference })}

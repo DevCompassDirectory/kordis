@@ -35,5 +35,12 @@
   "groups.edit": "Groepen kiezen",
   "groups.saved": "De groepen zijn bijgewerkt.",
   "pending.reminded": "De uitnodiging is opnieuw verstuurd naar {email}.",
-  "pending.revoked": "De uitnodiging is ingetrokken."
+  "pending.revoked": "De uitnodiging is ingetrokken.",
+  "message": "Bericht sturen",
+  "groups.member": "Staat in",
+  "groups.member.none": "Geen groep",
+  "contact.title": "Contact",
+  "passport.intake": "Intake",
+  "contact.email": "E-mail",
+  "contact.phone": "Telefoon"
 }

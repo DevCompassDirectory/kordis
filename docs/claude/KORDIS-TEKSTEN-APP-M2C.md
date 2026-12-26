@@ -110,6 +110,11 @@ De regels zelf, met hun bron, staan in de database en komen uit DOSSIER hoofdstu
 | `abroad.people.reference` | Kenmerk: {reference} |
 | `abroad.own.none` | Jullie hoeven hier zelf niets te regelen. |
 | `abroad.own.saved` | Opgeslagen als geregeld. |
+| `abroad.people.worker.title` | Wat {name} regelt |
+| `abroad.people.toDo_one` | {count} nog te regelen |
+| `abroad.people.toDo_other` | {count} nog te regelen |
+
+`abroad.people.worker.title` is de kop boven wat de zzp'er zelf indient, naast `abroad.own.title`. `abroad.people.toDo_*` staat neutraal rechts in de dichte rij van een persoon in Per persoon: wat nog ingediend of geregeld moet worden, van hem en van jullie samen.
 
 ---
 
@@ -242,6 +247,63 @@ De regels zelf, met hun bron, staan in de database en komen uit DOSSIER hoofdstu
 | `start.row.agreement` | {name} stelt een andere vaste afspraak voor |
 | `start.employee` | Hier staat wat jij moet tekenen. |
 
+### Het Startpunt met cijfers (D.7c)
+
+Zoals `docs/ontwerp/proef-startpunt.html` (ARCHITECTUUR 3.118). Nergens een prijs of een uitkomst.
+
+| Sleutel | Tekst |
+|---|---|
+| `start.hello.morning` | Goedemorgen, {name}. |
+| `start.hello.afternoon` | Goedemiddag, {name}. |
+| `start.hello.evening` | Goedenavond, {name}. |
+| `start.banner.open_one` | {projectName} heeft nog {count} open plek. |
+| `start.banner.open_other` | {projectName} heeft nog {count} open plekken. |
+| `start.banner.body` | Vraag je netwerk of een leverancier, zonder het project te verlaten. |
+| `start.banner.action` | Naar Inhuur |
+| `start.stat.label` | Cijfers |
+| `start.stat.running` | Lopende projecten |
+| `start.stat.running.note` | waarvan {count} deze week |
+| `start.stat.running.none` | geen begint deze week |
+| `start.stat.open` | Open plekken |
+| `start.stat.open.note_one` | op {count} project, komende 30 dagen |
+| `start.stat.open.note_other` | op {count} projecten, komende 30 dagen |
+| `start.stat.open.none` | komende 30 dagen |
+| `start.stat.dossiers` | Dossiers niet compleet |
+| `start.stat.dossiers.note` | van {total} dossiers |
+| `start.stat.sign` | Te ondertekenen |
+| `start.stat.sign.note` | wacht op jouw handtekening |
+| `start.chart.title` | Bezetting |
+| `start.chart.period` | Komende 6 weken |
+| `start.chart.filled` | Bezet |
+| `start.chart.needed` | Nodig |
+| `start.chart.week` | wk {week} |
+| `start.chart.bar` | Week {week}: {filled} van de {needed} plekken bezet |
+| `start.chart.shifts` | Shifts |
+| `start.chart.open` | Open |
+| `start.chart.crew` | Via leveranciers |
+| `start.chart.empty` | Er staan nog geen shifts in de komende zes weken. |
+| `start.waiting.title` | Wat op je wacht |
+| `start.waiting.filter` | Welke taken |
+| `start.waiting.filter.all` | Alles |
+| `start.waiting.all` | Alles bekijken |
+| `start.waiting.less` | Minder tonen |
+| `start.waiting.count_one` | {count} taak |
+| `start.waiting.count_other` | {count} taken |
+| `start.tag.you` | Jij |
+| `start.tag.sign` | Tekenen |
+| `start.tag.expiring` | Loopt af |
+| `start.tag.others` | Wacht op ander |
+| `start.upcoming.title` | Komende projecten |
+| `start.upcoming.places` | {filled} van de {total} plekken bezet |
+| `start.upcoming.noShifts` | Nog geen shifts |
+| `start.upcoming.all` | Alle projecten |
+| `start.upcoming.count_one` | {count} lopend en komend |
+| `start.upcoming.count_other` | {count} lopend en komend |
+| `start.upcoming.empty` | Er zijn geen lopende of komende projecten. |
+| `start.recent.title` | Recent |
+| `start.recent.all` | Alle meldingen |
+| `start.recent.empty` | Hier komt te staan wat er gebeurde. |
+
 ---
 
 ## 6. Dossiers, overzicht (E7)
@@ -286,6 +348,17 @@ De regels zelf, met hun bron, staan in de database en komen uit DOSSIER hoofdstu
 | `dossiers.export.fetch` | Export ophalen |
 | `dossiers.export.gone` | Deze export is er niet meer. Exporteer opnieuw. |
 
+### De kop van de lijst (26-12)
+
+De lijst heeft een rustige kop met de kolommen, vanaf 560 pixels.
+
+| Sleutel | Tekst |
+|---|---|
+| `dossiers.col.person` | Persoon |
+| `dossiers.col.project` | Project en dagen |
+| `dossiers.col.state` | Stand |
+| `dossiers.col.outcome` | Uitkomst |
+
 ---
 
 ## 7. Gegevens en privacy (H7)
@@ -322,7 +395,7 @@ De regels zelf, met hun bron, staan in de database en komen uit DOSSIER hoofdstu
 | `privacy.support.log.row` | {date}: {what} |
 | `privacy.support.log.empty` | We hebben niets geopend. |
 | `privacy.delete.title` | Account verwijderen |
-| `privacy.delete.open` | Account verwijderen |
+| `privacy.delete.open` | Verwijderen |
 | `privacy.delete.lead` | Lees eerst wat er weggaat en wat blijft. |
 | `privacy.delete.gone.passport` | Je paspoort, certificaten, intake en voorwaarden gaan weg. |
 | `privacy.delete.gone.account` | Je account en je toegang gaan weg. |

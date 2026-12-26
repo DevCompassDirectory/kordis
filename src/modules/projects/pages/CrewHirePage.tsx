@@ -17,7 +17,10 @@ import { Button, ErrorState, Skeleton } from "~/core/ui";
 import { fetchCrewHireContext } from "~/modules/projects/chain";
 import { fetchBookingDraft, fetchGapMonths } from "~/modules/projects/hire";
 import { HireForms } from "~/modules/projects/pages/HirePage";
-import { useCertificateTypes, useProjectRoles } from "~/modules/projects/useRoles";
+import {
+  useCertificateTypes,
+  useProjectRoles,
+} from "~/modules/projects/useRoles";
 
 export default function CrewHirePage() {
   const party = useActiveParty();
@@ -31,11 +34,22 @@ function CrewHire({ party }: { party: Parameters<typeof useHireState>[0] }) {
   const [params] = useSearchParams();
   const conceptId = params.get("concept");
   const hire = useHireState(party);
-  const context = useQuery({ queryKey: ["crewHireContext", id], queryFn: () => fetchCrewHireContext(id!), enabled: Boolean(id) });
+  const context = useQuery({
+    queryKey: ["crewHireContext", id],
+    queryFn: () => fetchCrewHireContext(id!),
+    enabled: Boolean(id),
+  });
   const ctx = context.data ?? null;
-  const roles = useProjectRoles(ctx?.project.id ?? "", ctx?.project.orgId ?? null);
+  const roles = useProjectRoles(
+    ctx?.project.id ?? "",
+    ctx?.project.orgId ?? null,
+  );
   const types = useCertificateTypes();
-  const gap = useQuery({ queryKey: ["setting", "fast_route_max_gap_months"], queryFn: fetchGapMonths, staleTime: 60 * 60 * 1000 });
+  const gap = useQuery({
+    queryKey: ["setting", "fast_route_max_gap_months"],
+    queryFn: fetchGapMonths,
+    staleTime: 60 * 60 * 1000,
+  });
   const draft = useQuery({
     queryKey: ["bookingDraft", conceptId, null],
     queryFn: () => fetchBookingDraft(conceptId!, emptyTerms),
@@ -43,13 +57,28 @@ function CrewHire({ party }: { party: Parameters<typeof useHireState>[0] }) {
   });
 
   if (context.isSuccess && context.data === null) notFound();
-  const back = { label: text("hire.chain.back"), href: href("job", { id: id ?? "" }) };
-  const failed = context.isError || roles.isError || types.isError || draft.isError;
+  const back = {
+    label: text("hire.chain.back"),
+    href: href("job", { id: id ?? "" }),
+  };
+  const failed =
+    context.isError || roles.isError || types.isError || draft.isError;
 
   let body;
   if (failed) {
-    body = <ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={() => void context.refetch()} />;
-  } else if (!ctx || !roles.data || !types.data || (conceptId !== null && draft.data === undefined)) {
+    body = (
+      <ErrorState
+        title={text("common.state.failed.title")}
+        body={text("common.state.failed.body")}
+        onRetry={() => void context.refetch()}
+      />
+    );
+  } else if (
+    !ctx ||
+    !roles.data ||
+    !types.data ||
+    (conceptId !== null && draft.data === undefined)
+  ) {
     body = <Skeleton shape="card" />;
   } else if (conceptId === null && hire && !hire.canHire) {
     // A new job asks the right to hire of his own business; a concept can always be opened (E00 2).
@@ -62,7 +91,11 @@ function CrewHire({ party }: { party: Parameters<typeof useHireState>[0] }) {
     body = (
       <HireForms
         key={conceptId ?? "new"}
-        chain={{ parentId: ctx.parent.id, orgName: ctx.parent.orgName, lendingStatus: ctx.lendingStatus }}
+        chain={{
+          parentId: ctx.parent.id,
+          orgName: ctx.parent.orgName,
+          lendingStatus: ctx.lendingStatus,
+        }}
         context={ctx}
         roles={roles.data}
         types={types.data}
@@ -75,7 +108,11 @@ function CrewHire({ party }: { party: Parameters<typeof useHireState>[0] }) {
   }
 
   return (
-    <PageShell title={ctx?.project.name ?? null} primaryAction={null} back={back}>
+    <PageShell
+      title={ctx?.project.name ?? null}
+      primaryAction={null}
+      back={back}
+    >
       {body}
     </PageShell>
   );

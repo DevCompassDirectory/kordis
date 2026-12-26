@@ -24,9 +24,9 @@ export interface PartySwitcherProps {
 export function PartySwitcher({ parties, active, onSwitch, collapsed }: PartySwitcherProps) {
   const text = useText();
   const others = parties.filter((party) => party.orgId !== active.orgId);
-  const hidden = collapsed ? "sr-only" : "max-sm:sr-only";
+  const hidden = collapsed ? "sr-only" : "";
   const face = (
-    <span className={cx("flex w-full min-w-0 items-center gap-2.5 text-left", collapsed ? "justify-center" : "max-sm:justify-center")}>
+    <span className={cx("flex w-full min-w-0 items-center gap-2.5 text-left", collapsed && "justify-center")}>
       <Avatar name={active.name} size="sm" />
       <span className={cx("flex min-w-0 flex-col", hidden)}>
         <span className="sr-only">{text("app.switcher.label")} </span>
@@ -36,7 +36,7 @@ export function PartySwitcher({ parties, active, onSwitch, collapsed }: PartySwi
       {others.length > 0 && <ChevronsUpDown aria-hidden="true" className={cx("ml-auto size-3.5 flex-none text-text-muted", hidden)} />}
     </span>
   );
-  const frame = "rounded-md border border-border-subtle bg-surface px-2.5 py-2";
+  const frame = "rounded-lg border border-border-subtle bg-surface px-2.5 py-2 shadow-sm";
 
   if (others.length === 0) {
     return (

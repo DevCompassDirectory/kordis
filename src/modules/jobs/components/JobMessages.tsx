@@ -1,8 +1,12 @@
 // Berichten (F4, FLOWS KE-20): for agreeing on the job between the two parties. They never enter the
-// dossier. A message goes through post_booking_message, so the other side gets a notification.
+// dossier. A message goes through post_booking_message, so the other side gets a notification. The rule is
+// messages.rule.worker since P.14, with the link Alle berichten to Berichten (J8).
+import "~/core/i18n/messages";
 import { useState } from "react";
+import { Link } from "react-router";
 import { formatMomentDate, formatTime } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
+import { href } from "~/core/routing/paths";
 import { Button, Field, Textarea } from "~/core/ui";
 import { type Job, postMessage } from "~/modules/jobs/jobs";
 
@@ -31,7 +35,7 @@ export function JobMessages({ job, onSent }: { job: Job; onSent: () => void }) {
   return (
     <section data-job-block="messages" className="flex flex-col gap-3">
       <h2 className="m-0 text-[17px] leading-6 font-medium">{text("job.messages.title")}</h2>
-      <p className="m-0 text-[14px] leading-[21px] text-text-secondary">{text("job.messages.note")}</p>
+      <p className="m-0 text-[14px] leading-[21px] text-text-secondary">{text("messages.rule.worker")}</p>
       {job.messages.length === 0 ? (
         <p className="m-0 text-[15px] leading-6 text-text-secondary">{text("job.messages.empty")}</p>
       ) : (
@@ -54,6 +58,10 @@ export function JobMessages({ job, onSent }: { job: Job; onSent: () => void }) {
           {text("job.messages.send")}
         </Button>
       </div>
+      {/* The same messages stand in Berichten (J8), with his other conversations (F4 10). */}
+      <Link className="w-fit text-[14px]" to={href("messages")}>
+        {text("messages.all")}
+      </Link>
     </section>
   );
 }

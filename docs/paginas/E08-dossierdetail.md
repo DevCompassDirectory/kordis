@@ -32,6 +32,19 @@ Na het afronden (E9), van Dossiers van het project (E4.1), van het overzicht (E7
 11. **Besluiten.** Wat er bij dit dossier is besloten, door wie en wanneer.
 12. **De knoppen**, afhankelijk van de stand.
 
+**Hoe de pagina staat (26-12, naar het Startpunt).** Elk deel is een kaart met zijn titel in de kopband: De uitkomst, Wat aandacht vraagt of Er is eerst een besluit nodig, De negen gezichtspunten, De afspraken, Certificaten en intake, Documenten en Besluiten. Eén kopmaat, geen losse koppen op de pagina.
+
+- **Kop.** De terug-link noemt het project (Naar Andre Rieu) en gaat naar Dossiers van het project; Dossiers bovenaan gaat naar het overzicht van alle dossiers, dus twee links met dezelfde naam zouden naar verschillende plekken gaan. De titel noemt de persoon en het project, de regel eronder de rollen en de dagen, kort zoals overal: Podiumbouwer · 11-01 tot en met 18-01-2027. Rechtsboven Vastleggen bij een afgerond concept, Naar afronden bij een concept zonder uitkomst, of Exporteren zodra het is vastgelegd. Dossier intrekken staat in Meer naast de titel, met een lijn erboven: het beëindigt het dossier en is zelden nodig. Op een telefoon staan Vastleggen en Exporteren in de balk onderaan.
+- **De stand van het geheel** staat als melding onder de kop: ingetrokken met de link naar het nieuwe dossier, op wiens handtekening het wacht, of dat het nog niet is afgerond. Voor de projectleider bij Twijfel zonder besluit ook dat vastleggen pas kan na een besluit; de planner leest dat onder Vastleggen. Bij een partij buiten Nederland de regel welke regels het dossier volgt. Voor de zzp'er en de projectleider staat daar ook hoe zij het lezen. Wie vastlegde en wanneer staat bij de uitkomst, dat jullie allebei tekenden bij het document en de stand rechts, dus een vastgelegd en getekend dossier heeft geen melding. Er staat geen melding los tussen de kaarten.
+- **De uitkomst** met Antwoorden aanpassen rechts in de kopband, bij een concept. Onder de uitkomst de versie van de vragen, zonder de rollen: die staan al onder de titel.
+- **Er is eerst een besluit nodig** alleen voor de eigenaar en de planner, zolang er geen besluit is. Is er besloten door te gaan, dan staat dat bij Besluiten en is Vastleggen rechtsboven actief; er komt geen losse regel bij.
+- **De negen gezichtspunten** als accordeon in de kaart: dicht een rij met de naam, de kant en het aantal vragen. Alleen wat richting dienstbetrekking wijst staat open.
+- **De afspraken** zonder tweede kop: eerst waar ze uit komen, dan de prijs en de regels.
+- **Certificaten en intake** in drie delen onder elkaar, elk met hetzelfde kleine label erboven: Rollen, In het paspoort, Ondernemers-intake. Staat er in een deel niets, dan zegt de zin zelf waarover hij gaat, zonder label dat hetzelfde zegt.
+- **Documenten**: per document een rij, links de titel en wie tekende, rechts de stand en Openen. Intrekken staat in Meer.
+- **Besluiten** alleen als er een besluit is, of als de uitkomst er een vraagt. Na Documenten.
+- **Rechts** een blok Dit dossier: de stand en het kenmerk. De rollen en de dagen staan al onder de titel.
+
 ## 4. Wat je er kunt doen
 
 | Handeling | Wie | Wat er gebeurt |

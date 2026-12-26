@@ -16,7 +16,7 @@ export const roleCanKey = {
   crew: "common.role.crew.can",
 } as const satisfies Record<InviteRole, string>;
 
-type Cell = "yes" | "no" | "own" | "leadCreate" | "leadNetwork";
+type Cell = "yes" | "no" | "own" | "onProject" | "leadCreate" | "leadNetwork";
 // The rows of E00 1, in its order: owner, planner, project lead, employee.
 export const rights: Array<{ row: string; cells: [Cell, Cell, Cell, Cell] }> = [
   { row: "projectCreate", cells: ["yes", "yes", "leadCreate", "no"] },
@@ -40,6 +40,10 @@ export const rights: Array<{ row: string; cells: [Cell, Cell, Cell, Cell] }> = [
   { row: "crewAgreements", cells: ["yes", "yes", "no", "no"] },
   { row: "crewSupply", cells: ["yes", "yes", "no", "no"] },
   { row: "crewInvite", cells: ["yes", "yes", "no", "no"] },
+  // Berichten (E00 1, P.14): the chat of a project for the leader on his own projects, for an employee the projects he
+  // stands on (Als hij erop staat); Berichten for everyone.
+  { row: "chat", cells: ["yes", "yes", "own", "onProject"] },
+  { row: "messages", cells: ["yes", "yes", "yes", "yes"] },
   { row: "signAll", cells: ["yes", "yes", "own", "no"] },
   { row: "history", cells: ["yes", "yes", "no", "no"] },
   { row: "admin", cells: ["yes", "no", "no", "no"] },

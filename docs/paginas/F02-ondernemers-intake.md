@@ -54,6 +54,7 @@ Alleen de zzp'er vult in en leest alles. Een bedrijf ziet de antwoorden van de i
 - **Geen bedragen die niet nodig zijn.** De vragen gaan over aantallen en verhoudingen, niet over zijn omzet in euro's. Wat er precies gevraagd wordt, staat in DOSSIER.
 - **De snelle route leunt hierop.** Bij een klus via de snelle route bevestigt de zzp'er met een vinkje dat zijn intake nog klopt. Klopt hij niet, dan komt hij hier.
 - **Een intake die bij een vastgelegd dossier hoort, is bewijs.** Daarom wordt er nooit een gewijzigd.
+- **De opbouw (26-12).** Onder de kop de drie zinnen over wat de intake is. Is hij geldig, dan is de datum de kop van een kaart met Opnieuw invullen rechts, en staan de antwoorden onder hun vraag (de vraag in 13px, het antwoord eronder). Verloopt hij binnenkort of is hij verlopen, dan zegt een melding onder de kop dat, en staat de stand niet nog eens los op de pagina. Eerdere intakes vouwen open als een Accordion, elk met de datum. Intake vastleggen is de knop van het formulier.
 
 ## 9. Open punten
 

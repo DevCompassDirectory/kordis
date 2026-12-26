@@ -9,15 +9,30 @@ import "~/core/i18n/roles";
 import { useText } from "~/core/i18n/useText";
 import { notFound } from "~/core/routing/notFound";
 import { href } from "~/core/routing/paths";
-import { Button, ErrorState, InlineNotice, Skeleton, useToast } from "~/core/ui";
+import {
+  Button,
+  ErrorState,
+  InlineNotice,
+  Skeleton,
+  useToast,
+} from "~/core/ui";
 import { AddRequirementDialog } from "~/modules/projects/components/AddRequirementDialog";
 import { RoleEditDialog } from "~/modules/projects/components/RoleEditDialog";
 import { RoleQuestions } from "~/modules/projects/components/RoleQuestions";
 import { RoleSummary } from "~/modules/projects/components/RoleSummary";
 import { useProjectOutlet } from "~/modules/projects/pages/ProjectPage";
-import { fetchRoleQuestions, keepRole, type RoleDetail, saveRole } from "~/modules/projects/roles";
+import {
+  fetchRoleQuestions,
+  keepRole,
+  type RoleDetail,
+  saveRole,
+} from "~/modules/projects/roles";
 import { projectKey } from "~/modules/projects/useProject";
-import { roleKey, useCertificateTypes, useRole } from "~/modules/projects/useRoles";
+import {
+  roleKey,
+  useCertificateTypes,
+  useRole,
+} from "~/modules/projects/useRoles";
 
 export default function ProjectRolePage() {
   const text = useText();
@@ -31,7 +46,11 @@ export default function ProjectRolePage() {
     enabled: Boolean(roleId),
   });
 
-  if (role.isSuccess && (role.data === null || role.data.projectId !== project.id)) notFound();
+  if (
+    role.isSuccess &&
+    (role.data === null || role.data.projectId !== project.id)
+  )
+    notFound();
   const failed = role.isError || types.isError || questions.isError;
   if (failed) {
     return (
@@ -68,12 +87,17 @@ function RoleScreen({ role }: { role: RoleDetail }) {
     queryKey: ["roleQuestions", role.id],
     queryFn: () => fetchRoleQuestions(role.id),
   });
-  const names = useMemo(() => new Map((types.data ?? []).map((t) => [t.key, t.name])), [types.data]);
+  const names = useMemo(
+    () => new Map((types.data ?? []).map((t) => [t.key, t.name])),
+    [types.data],
+  );
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState(false);
   const [keeping, setKeeping] = useState(false);
   const [keepProblem, setKeepProblem] = useState<string | null>(null);
-  const canKeep = party.status === "ready" && (party.party.role === "owner" || party.party.role === "planner");
+  const canKeep =
+    party.status === "ready" &&
+    (party.party.role === "owner" || party.party.role === "planner");
 
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: roleKey(role.id) });
@@ -88,7 +112,8 @@ function RoleScreen({ role }: { role: RoleDetail }) {
     setKeepProblem(null);
     try {
       const outcome = await keepRole(role.id);
-      if (outcome === "name_taken") return setKeepProblem(text("role.nameTaken"));
+      if (outcome === "name_taken")
+        return setKeepProblem(text("role.nameTaken"));
       if (outcome !== "ok") return setKeepProblem(text("common.error.generic"));
       toast.confirm(text("role.kept"));
       await queryClient.invalidateQueries({ queryKey: ["workRoles"] });
@@ -104,7 +129,13 @@ function RoleScreen({ role }: { role: RoleDetail }) {
 
   return (
     <div data-page="role" className="flex max-w-[640px] flex-col gap-8">
-      <RoleSummary role={role} names={names} canEdit={canEdit} onEdit={() => setEditing(true)} onAddRequirement={() => setAdding(true)} />
+      <RoleSummary
+        role={role}
+        names={names}
+        canEdit={canEdit}
+        onEdit={() => setEditing(true)}
+        onAddRequirement={() => setAdding(true)}
+      />
       {questions.data && questions.data.length > 0 && (
         <RoleQuestions
           roleId={role.id}
@@ -119,9 +150,15 @@ function RoleScreen({ role }: { role: RoleDetail }) {
         />
       )}
       {canEdit && (
-        <div data-role-actions="" className="flex flex-col items-start gap-3 border-t border-border-subtle pt-5">
+        <div
+          data-role-actions=""
+          className="flex flex-col items-start gap-3 border-t border-border-subtle pt-5"
+        >
           <div className="flex flex-wrap items-center gap-3">
-            <Button variant="primary" href={`${href("projectHire", { id: project.id })}?rol=${role.id}`}>
+            <Button
+              variant="primary"
+              href={`${href("projectHire", { id: project.id })}?rol=${role.id}`}
+            >
               {text("role.hire")}
             </Button>
             {canKeep && !role.workRoleListed && (
@@ -130,7 +167,11 @@ function RoleScreen({ role }: { role: RoleDetail }) {
               </Button>
             )}
           </div>
-          {canKeep && !role.workRoleListed && <p className="m-0 text-[13px] leading-5 text-text-secondary">{text("role.keep.hint")}</p>}
+          {canKeep && !role.workRoleListed && (
+            <p className="m-0 text-[13px] leading-5 text-text-secondary">
+              {text("role.keep.hint")}
+            </p>
+          )}
           {keepProblem && (
             <div role="alert">
               <InlineNotice variant="alert" title={keepProblem} />

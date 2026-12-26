@@ -7,12 +7,12 @@ import { startOfParty } from "~/core/auth/signIn";
 import { fetchInvites, fetchTeam } from "~/core/auth/team";
 import "~/core/i18n/settings";
 import { useText } from "~/core/i18n/useText";
-import { EmptyState, ErrorState, Skeleton } from "~/core/ui";
+import { Card, ErrorState, Skeleton } from "~/core/ui";
 import { InviteMember } from "~/modules/settings/components/team/InviteMember";
 import { MemberList } from "~/modules/settings/components/team/MemberList";
 import { OpenInvites } from "~/modules/settings/components/team/OpenInvites";
 import { RoleRights } from "~/modules/settings/components/team/RoleRights";
-import { SettingsSection, SettingsShell } from "~/modules/settings/components/SettingsShell";
+import { SettingsShell } from "~/modules/settings/components/SettingsShell";
 
 export default function TeamPage() {
   const text = useText();
@@ -22,8 +22,16 @@ export default function TeamPage() {
   const navigate = useNavigate();
   const ready = party.status === "ready" ? party.party : null;
   const orgId = ready?.orgId ?? null;
-  const team = useQuery({ queryKey: ["team", orgId], queryFn: () => fetchTeam(orgId!), enabled: orgId !== null });
-  const invites = useQuery({ queryKey: ["teamInvites", orgId], queryFn: () => fetchInvites(orgId!), enabled: orgId !== null });
+  const team = useQuery({
+    queryKey: ["team", orgId],
+    queryFn: () => fetchTeam(orgId!),
+    enabled: orgId !== null,
+  });
+  const invites = useQuery({
+    queryKey: ["teamInvites", orgId],
+    queryFn: () => fetchInvites(orgId!),
+    enabled: orgId !== null,
+  });
   const refresh = () => {
     void team.refetch();
     void invites.refetch();
@@ -42,14 +50,33 @@ export default function TeamPage() {
             <Skeleton shape="card" />
           </div>
         ) : team.isError ? (
-          <ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={refresh} />
+          <ErrorState
+            title={text("common.state.failed.title")}
+            body={text("common.state.failed.body")}
+            onRetry={refresh}
+          />
         ) : (
           <>
-            <SettingsSection>
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="text-[15px] leading-6 text-text-secondary">{worker ? text("settings.team.empty.worker") : null}</span>
-                <InviteMember orgId={ready.orgId} supplies={ready.canSupplyCrew === true} onInvited={refresh} />
-              </div>
+            {/* The team as the Startpunt has its lists: a card with the count, Collega uitnodigen on the right of
+                its header, the rows from edge to edge. */}
+            <Card
+              title={text("settings.team.members")}
+              count={team.data.length}
+              as="h2"
+              flush
+              action={
+                <InviteMember
+                  orgId={ready.orgId}
+                  supplies={ready.canSupplyCrew === true}
+                  onInvited={refresh}
+                />
+              }
+            >
+              {worker && (
+                <p className="m-0 border-b border-border-subtle px-4 py-3 text-[13px] leading-5 text-text-secondary">
+                  {text("settings.team.empty.worker")}
+                </p>
+              )}
               <MemberList
                 orgId={ready.orgId}
                 orgName={ready.name}
@@ -58,20 +85,41 @@ export default function TeamPage() {
                 members={team.data}
                 onChanged={refresh}
                 onTransferred={() => {
-                  void queryClient.invalidateQueries({ queryKey: ["memberships"] });
+                  void queryClient.invalidateQueries({
+                    queryKey: ["memberships"],
+                  });
                   void navigate(startOfParty(ready));
                 }}
               />
-              {alone && <EmptyState title={text("settings.team.empty.title")} body={text("settings.team.empty.body")} />}
-            </SettingsSection>
+              {alone && (
+                <div
+                  data-team-alone=""
+                  className="border-t border-border-subtle px-4 py-3.5"
+                >
+                  <p className="m-0 text-[14px] leading-[22px] font-semibold">
+                    {text("settings.team.empty.title")}
+                  </p>
+                  <p className="m-0 text-[13px] leading-5 text-text-secondary">
+                    {text("settings.team.empty.body")}
+                  </p>
+                </div>
+              )}
+            </Card>
             {invites.data && invites.data.length > 0 && (
-              <SettingsSection title={text("settings.team.open")}>
-                <OpenInvites orgId={ready.orgId} invites={invites.data} onChanged={refresh} />
-              </SettingsSection>
+              <Card
+                title={text("settings.team.open")}
+                count={invites.data.length}
+                as="h2"
+                flush
+              >
+                <OpenInvites
+                  orgId={ready.orgId}
+                  invites={invites.data}
+                  onChanged={refresh}
+                />
+              </Card>
             )}
-            <SettingsSection>
-              <RoleRights />
-            </SettingsSection>
+            <RoleRights />
           </>
         )}
       </SettingsShell>

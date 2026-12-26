@@ -1,6 +1,16 @@
 // The patterns of V.2 on /_dev/ui, with their states. Only in development; the values are made up.
 import { type ReactNode, useState } from "react";
+import { CalendarDays, FolderKanban, Users } from "lucide-react";
+import { Button, EmptyState, Pill, Switch } from "~/core/ui";
 import {
+  ChartCard,
+  DetailHeader,
+  DetailLayout,
+  MonthGrid,
+  PropertiesPanel,
+  SettingsBlock,
+  StatCard,
+  StatRow,
   CertificateFlag,
   ClashMark,
   DayGrid,
@@ -68,6 +78,7 @@ function FilterExample() {
         values={list.values}
         onChange={list.set}
         onReset={list.reset}
+        action={<Button>Dossier toevoegen</Button>}
       />
       <Card>{list.active ? <FilteredEmpty onReset={list.reset} /> : <p className="m-0 text-text-muted">Kies een filter.</p>}</Card>
     </>
@@ -203,7 +214,7 @@ export function PatternCatalog() {
         />
       </Section>
 
-      <Section title="FilterBar en FilteredEmpty (smaller dan 640 pixels: gestapeld)">
+      <Section title="FilterBar en FilteredEmpty (de filters achter de knop Filter)">
         <FilterExample />
       </Section>
 
@@ -260,6 +271,73 @@ export function PatternCatalog() {
           rowKey={(r) => r.key}
           rowLabel={(r) => r.name}
           cell={(r, day) => (r.key === "a" || day === "2027-03-04" ? "Opbouw als stagehand" : null)}
+        />
+      </Section>
+
+      <Section title="v2: Overzicht, StatCard, StatRow en ChartCard (11.2)">
+        <StatRow>
+          <StatCard label="Lopende projecten" value="4" note="2 deze week" icon={<FolderKanban />} />
+          <StatCard label="Open plekken" value="7" note="op 3 projecten" icon={<Users />} tone="pink" />
+          <StatCard label="Te ondertekenen" value="2" icon={<CalendarDays />} tone="sky" />
+          <StatCard label="Dossiers vastgelegd deze maand" value="12" tone="lila" icon={<FolderKanban />} />
+        </StatRow>
+        <ChartCard title="Bezetting per week" control={<Pill tone="neutral">Laatste 8 weken</Pill>}>
+          <p className="m-0 text-[13px] text-text-muted">Hier komt de grafiek van het Startpunt (D.7).</p>
+        </ChartCard>
+      </Section>
+
+      <Section title="v2: Detailpagina, DetailHeader, DetailLayout en PropertiesPanel (11.4)">
+        <DetailLayout
+          aside={
+            <PropertiesPanel
+              blocks={[
+                { key: "waar", title: "Waar en wanneer", rows: [{ label: "Plaats", value: "MECC, Maastricht" }, { label: "Dagen", value: "11 tot en met 18 januari 2027" }], onEdit: () => undefined },
+                { key: "leider", title: "Projectleider", rows: [{ label: "Naam", value: "Henk Projectleider" }, { label: "Telefoon", value: "06 12345678" }] },
+                { key: "lang", title: "Een lange waarde", rows: [{ label: "Notitie", value: "Laadperronbreedtebeperkingsafspraakvoorwaarden zonder spatie" }], defaultOpen: false },
+              ]}
+            />
+          }
+        >
+          <DetailHeader
+            name="Andre Rieu, Maastricht"
+            stand={<Pill tone="brand" dot>Lopend</Pill>}
+            actions={<Button size="sm" variant="secondary">Chat</Button>}
+            meta="11-01-2027 tot en met 18-01-2027 · MECC, Maastricht"
+          />
+        </DetailLayout>
+      </Section>
+
+      <Section title="v2: Leeg en uit, EmptyState met punten en een schets (11.8)">
+        <EmptyState
+          title="Crew leveren staat uit"
+          body="Zet het aan als je zelf crew levert aan andere bedrijven."
+          points={["Aanvragen van bedrijven op een plek", "Je eigen mensen op een plek zetten", "Afspraken per bedrijf"]}
+          action={<Button>Aanzetten</Button>}
+          sketch={<div className="h-32 rounded-lg border border-dashed border-border-default bg-surface-sunken" />}
+        />
+      </Section>
+
+      <Section title="v2: Instellingen, SettingsBlock (11.9)">
+        <div className="rounded-lg border border-border-subtle bg-surface-raised px-4">
+          <SettingsBlock title="Mail bij een nieuwe melding" description="Je krijgt een mail als iemand op je wacht." control={<Switch name="mail" checked onChange={() => undefined} label="Aan" />} />
+          <SettingsBlock title="Donker" description="De app in donkere kleuren." control={<Switch name="dark" checked={false} onChange={() => undefined} label="Uit" />} />
+        </div>
+      </Section>
+
+      <Section title="v2: Kalender, MonthGrid (11.10)">
+        <MonthGrid
+          month="2027-01"
+          weeks={[
+            ["2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03"],
+            ["2027-01-04", "2027-01-05", "2027-01-06", "2027-01-07", "2027-01-08", "2027-01-09", "2027-01-10"],
+            ["2027-01-11", "2027-01-12", "2027-01-13", "2027-01-14", "2027-01-15", "2027-01-16", "2027-01-17"],
+          ]}
+          today="2027-01-06"
+          bars={(week) =>
+            week[0] === "2027-01-11"
+              ? [{ key: "rieu", start: 0, span: 7, lane: 0, after: true, children: <span className="block truncate rounded-l-md bg-interactive-subtle px-2 py-0.5 text-[12px] text-interactive">Andre Rieu, opbouw</span> }]
+              : []
+          }
         />
       </Section>
     </>

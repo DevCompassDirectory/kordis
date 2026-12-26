@@ -9,18 +9,29 @@ import { openingStep, stepFigures } from "~/modules/projects/projectSteps";
 import { usePlanning } from "~/modules/projects/usePlanning";
 import { useProjectRoles } from "~/modules/projects/useRoles";
 
-const stepRoute = { setup: "projectRoles", team: "projectTeam", dossiers: "projectDossiers" } as const;
+const stepRoute = {
+  setup: "projectRoles",
+  team: "projectTeam",
+  dossiers: "projectDossiers",
+} as const;
 
 export default function ProjectIndex() {
   const { project } = useProjectOutlet();
   const party = useActiveParty();
   const planning = usePlanning(project.id);
-  const roles = useProjectRoles(project.id, party.status === "ready" ? party.party.orgId : null);
+  const roles = useProjectRoles(
+    project.id,
+    party.status === "ready" ? party.party.orgId : null,
+  );
   // Until both are read the head and the tiles are already there; a failed read opens Inhuur, which says why.
   if (planning.isPending || roles.isPending) return null;
   const step =
     planning.data && roles.data
-      ? openingStep({ roles: roles.data.length, shifts: planningTotals(planning.data).shifts, figures: stepFigures(project.people) })
+      ? openingStep({
+          roles: roles.data.length,
+          shifts: planningTotals(planning.data).shifts,
+          figures: stepFigures(project.people),
+        })
       : "team";
   return <Navigate replace to={href(stepRoute[step], { id: project.id })} />;
 }

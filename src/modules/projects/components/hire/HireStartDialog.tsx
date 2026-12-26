@@ -9,7 +9,16 @@ import "~/core/i18n/projects";
 import { today } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { href } from "~/core/routing/paths";
-import { Button, ChoiceGroup, DateInput, Field, InlineNotice, Modal, Skeleton, TextInput } from "~/core/ui";
+import {
+  Button,
+  ChoiceGroup,
+  DateInput,
+  Field,
+  InlineNotice,
+  Modal,
+  Skeleton,
+  TextInput,
+} from "~/core/ui";
 import { createProject, fetchProjects } from "~/modules/projects/projects";
 
 const NEW = "new";
@@ -30,8 +39,14 @@ export function HireStartDialog({
   const text = useText();
   const navigate = useNavigate();
   const day = today();
-  const projects = useQuery({ queryKey: ["projects", orgId], queryFn: () => fetchProjects(orgId), enabled: open });
-  const running = (projects.data ?? []).filter((p) => p.archivedAt === null && p.endsOn >= day);
+  const projects = useQuery({
+    queryKey: ["projects", orgId],
+    queryFn: () => fetchProjects(orgId),
+    enabled: open,
+  });
+  const running = (projects.data ?? []).filter(
+    (p) => p.archivedAt === null && p.endsOn >= day,
+  );
   const [choice, setChoice] = useState<string | null>(null);
   const [startsOn, setStartsOn] = useState<string | null>(null);
   const [endsOn, setEndsOn] = useState<string | null>(null);
@@ -41,7 +56,10 @@ export function HireStartDialog({
   const projectName = text("hire.quick.defaultName", { name: personName });
   const picked = choice ?? (running.length === 0 ? NEW : null);
 
-  const goTo = (projectId: string) => void navigate(`${href("projectHire", { id: projectId })}?verbinding=${connectionId}`);
+  const goTo = (projectId: string) =>
+    void navigate(
+      `${href("projectHire", { id: projectId })}?verbinding=${connectionId}`,
+    );
 
   async function next() {
     setError(null);
@@ -55,7 +73,20 @@ export function HireStartDialog({
     try {
       const id = await createProject(
         orgId,
-        { name: projectName, startsOn, endsOn, locationName: "", city: city.trim(), countryCode: "NL", reference: "", clientName: "", leads: [], contactName: "", contactPhone: "", contactEmail: "" },
+        {
+          name: projectName,
+          startsOn,
+          endsOn,
+          locationName: "",
+          city: city.trim(),
+          countryCode: "NL",
+          reference: "",
+          clientName: "",
+          leads: [],
+          contactName: "",
+          contactPhone: "",
+          contactEmail: "",
+        },
         false,
       );
       goTo(id);
@@ -76,7 +107,12 @@ export function HireStartDialog({
           <Button variant="ghost" onClick={onClose}>
             {text("common.cancel")}
           </Button>
-          <Button variant="primary" loading={busy} disabled={picked === null} onClick={() => void next()}>
+          <Button
+            variant="primary"
+            loading={busy}
+            disabled={picked === null}
+            onClick={() => void next()}
+          >
             {text("hire.quick.submit")}
           </Button>
         </div>
@@ -93,22 +129,46 @@ export function HireStartDialog({
               onChange={setChoice}
               options={[
                 ...running.map((p) => ({ value: p.id, label: p.name })),
-                { value: NEW, label: text("hire.quick.new"), description: text("hire.quick.new.hint", { project: projectName }) },
+                {
+                  value: NEW,
+                  label: text("hire.quick.new"),
+                  description: text("hire.quick.new.hint", {
+                    project: projectName,
+                  }),
+                },
               ]}
             />
           </Field>
         )}
-        {!projects.isPending && running.length === 0 && <p className="m-0 text-[13px] leading-5 text-text-secondary">{text("hire.quick.none")}</p>}
+        {!projects.isPending && running.length === 0 && (
+          <p className="m-0 text-[13px] leading-5 text-text-secondary">
+            {text("hire.quick.none")}
+          </p>
+        )}
         {picked === NEW && (
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={text("project.period.from")}>
-              <DateInput name="hire-quick-from" value={startsOn} min={day} onChange={setStartsOn} />
+              <DateInput
+                name="hire-quick-from"
+                value={startsOn}
+                min={day}
+                onChange={setStartsOn}
+              />
             </Field>
             <Field label={text("project.period.to")}>
-              <DateInput name="hire-quick-to" value={endsOn} min={startsOn ?? day} onChange={setEndsOn} />
+              <DateInput
+                name="hire-quick-to"
+                value={endsOn}
+                min={startsOn ?? day}
+                onChange={setEndsOn}
+              />
             </Field>
             <Field label={text("project.city")} optional>
-              <TextInput name="hire-quick-city" value={city} onChange={setCity} />
+              <TextInput
+                name="hire-quick-city"
+                value={city}
+                onChange={setCity}
+              />
             </Field>
           </div>
         )}

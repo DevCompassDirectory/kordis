@@ -32,8 +32,12 @@ export function stepFigures(people: PersonStepInput[]): StepFigures {
   return {
     hired: accepted.length,
     teamWaiting: rows.filter((r) => teamWaitingSteps.includes(r.step)).length,
-    dossiers: { total: accepted.length, complete: accepted.filter((r) => r.step === "complete").length },
-    dossiersWaiting: rows.filter((r) => dossierWaitingSteps.includes(r.step)).length,
+    dossiers: {
+      total: accepted.length,
+      complete: accepted.filter((r) => r.step === "complete").length,
+    },
+    dossiersWaiting: rows.filter((r) => dossierWaitingSteps.includes(r.step))
+      .length,
     jobs: rows.length,
   };
 }
@@ -45,7 +49,11 @@ export const filledPlaces = (count: SlotCount) => count.filled - count.over;
  * Where the project opens (E4 5): Opzet while there is nothing to hire for, then the step where something waits
  * on you, Inhuur before Dossiers, and otherwise Inhuur.
  */
-export function openingStep(input: { roles: number; shifts: number; figures: StepFigures }): ProjectStep {
+export function openingStep(input: {
+  roles: number;
+  shifts: number;
+  figures: StepFigures;
+}): ProjectStep {
   const { roles, shifts, figures } = input;
   if (roles === 0 || (shifts === 0 && figures.jobs === 0)) return "setup";
   if (figures.teamWaiting > 0) return "team";

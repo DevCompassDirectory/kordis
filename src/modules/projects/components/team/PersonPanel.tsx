@@ -1,15 +1,44 @@
-// The panel of a person in Inhuur (J2 3): his shifts on this project with what each place is, and what you can do
-// with his job: Herinner while he has not answered, Bericht sturen, Annuleren, and Naar Dossiers once he
-// accepted. A concept only has Verder. Opens from Per persoon, or with ?persoon= from a dossier (E4.1 4).
+// The panel of a person in Inhuur (J2 3): under his name the company and where his job stands, once; then his shifts
+// on this project, where a shift only says what its place is when that is something else, such as Afgemeld (rule 10,
+// as CrewPersonPanel). What you can do with his job stands in the footer of the panel: Herinner while he has not
+// answered, Bericht sturen, Annuleren, and Naar Dossiers once he accepted. A concept only has Verder. Opens from
+// Per persoon, or with ?persoon= from a dossier (E4.1 4).
 import { useState } from "react";
 import { useText } from "~/core/i18n/useText";
-import { ShiftLine } from "~/core/patterns";
 import { href } from "~/core/routing/paths";
 import type { TextKey } from "~/core/i18n/resources";
-import { Button, Modal, useToast } from "~/core/ui";
-import { isClosed, type PeoplePerson, remindable, remindBooking } from "~/modules/projects/people";
+import type { SlotState } from "~/core/status/slot";
+import { Button, List, SidePanel, useToast } from "~/core/ui";
+import {
+  ShiftListRow,
+  shiftColumns,
+} from "~/modules/projects/components/team/ShiftListRow";
+import {
+  isClosed,
+  type PeoplePerson,
+  remindable,
+  remindBooking,
+} from "~/modules/projects/people";
 import type { Planning } from "~/modules/projects/planning";
-import { teamPeople } from "~/modules/projects/team";
+import { personSlot, teamPeople } from "~/modules/projects/team";
+
+/**
+ * Where his job stands, as the word of his places: Geaccepteerd once he accepted, otherwise the word most of his
+ * places have, such as Uitgenodigd. Null when no place has a word.
+ */
+export function jobPlaceState(
+  accepted: boolean,
+  states: Array<SlotState | null>,
+): SlotState | null {
+  if (accepted) return "accepted";
+  const counts = new Map<SlotState, number>();
+  for (const state of states)
+    if (state) counts.set(state, (counts.get(state) ?? 0) + 1);
+  let best: SlotState | null = null;
+  for (const [state, count] of counts)
+    if (best === null || count > (counts.get(best) ?? 0)) best = state;
+  return best;
+}
 
 export function PersonPanel({
   projectId,
@@ -38,8 +67,16 @@ export function PersonPanel({
   const shifts = (planning?.shifts ?? []).flatMap((shift) =>
     teamPeople(shift)
       .filter((p) => p.bookingId === person.id && p.state !== null)
-      .map((p) => ({ shift, place: p })),
+      .map((p) => ({ shift, place: p, state: personSlot(p) })),
   );
+  const jobState = jobPlaceState(
+    person.accepted,
+    shifts.map((s) => s.state),
+  );
+  const line = [
+    person.businessName,
+    jobState ? text(`status.slot.${jobState}` as TextKey) : null,
+  ].filter(Boolean);
 
   async function remind() {
     setBusy(true);
@@ -56,49 +93,89 @@ export function PersonPanel({
   }
 
   const draft = person.step === "draft";
+  const mayRemind =
+    canEdit && remindable.includes(person.step) && !person.remindedToday;
+  const mayCancel = canEdit && !isClosed(person.step);
+  // The next step first: on the right from 560 pixels, on top on a phone, where the buttons stand under each
+  // other at the same width. Annuleren, which ends the job, comes last and stands apart on the left.
+  const wide = "max-sm:w-full";
+  const footer = draft ? (
+    <Button
+      variant="primary"
+      className={wide}
+      href={`${href("projectHire", { id: projectId })}?concept=${person.id}`}
+    >
+      {text("status.step.action.draft")}
+    </Button>
+  ) : (
+    <div className="flex w-full flex-col gap-2 sm:flex-row-reverse sm:flex-wrap">
+      {mayRemind && (
+        <Button
+          variant="secondary"
+          className={wide}
+          loading={busy}
+          onClick={() => void remind()}
+        >
+          {text("status.step.action.invited")}
+        </Button>
+      )}
+      {person.accepted && (
+        <Button
+          variant="secondary"
+          className={wide}
+          href={href("projectDossiers", { id: projectId })}
+        >
+          {text("team.person.toDossiers")}
+        </Button>
+      )}
+      <Button variant="secondary" className={wide} onClick={onMessage}>
+        {text("people.menu.message")}
+      </Button>
+      {mayCancel && (
+        <Button
+          variant="danger"
+          className={`${wide} sm:mr-auto`}
+          onClick={onCancel}
+        >
+          {text("people.menu.cancel")}
+        </Button>
+      )}
+    </div>
+  );
+
   return (
-    <Modal open onClose={onClose} title={person.personName}>
-      <div className="flex flex-col gap-5" data-person-panel={person.id}>
-        {person.businessName && <p className="m-0 text-[14px] leading-[22px] text-text-secondary">{person.businessName}</p>}
-        {shifts.length > 0 && (
-          <ul className="m-0 flex list-none flex-col gap-2 p-0">
-            {shifts.map(({ shift, place }) => (
-              <li key={place.id} className="flex flex-wrap items-baseline justify-between gap-x-3">
-                <ShiftLine day={shift.day} startsAt={place.startsAt ?? shift.startsAt} endsAt={place.endsAt ?? shift.endsAt} name={shift.name} roleName={roleNames.get(place.roleId)} />
-                <span className="text-[13px] leading-5 text-text-secondary">{text(`status.slot.${place.state}` as TextKey)}</span>
-              </li>
-            ))}
-          </ul>
+    <SidePanel open onClose={onClose} title={person.personName} footer={footer}>
+      <div className="flex flex-col gap-4" data-person-panel={person.id}>
+        {line.length > 0 && (
+          <p
+            data-job-state={jobState ?? undefined}
+            className="m-0 text-[14px] leading-[22px] text-text-secondary"
+          >
+            {line.join(" · ")}
+          </p>
         )}
-        <div className="flex flex-wrap gap-2">
-          {draft ? (
-            <Button variant="primary" href={`${href("projectHire", { id: projectId })}?concept=${person.id}`}>
-              {text("status.step.action.draft")}
-            </Button>
-          ) : (
-            <>
-              {canEdit && remindable.includes(person.step) && !person.remindedToday && (
-                <Button variant="secondary" loading={busy} onClick={() => void remind()}>
-                  {text("status.step.action.invited")}
-                </Button>
-              )}
-              <Button variant="secondary" onClick={onMessage}>
-                {text("people.menu.message")}
-              </Button>
-              {person.accepted && (
-                <Button variant="secondary" href={href("projectDossiers", { id: projectId })}>
-                  {text("team.person.toDossiers")}
-                </Button>
-              )}
-              {canEdit && !isClosed(person.step) && (
-                <Button variant="danger" onClick={onCancel}>
-                  {text("people.menu.cancel")}
-                </Button>
-              )}
-            </>
-          )}
-        </div>
+        {shifts.length > 0 && (
+          <List columns={shiftColumns}>
+            {shifts.map(({ shift, place, state }) => (
+              <ShiftListRow
+                key={place.id}
+                day={shift.day}
+                startsAt={place.startsAt ?? shift.startsAt}
+                endsAt={place.endsAt ?? shift.endsAt}
+                name={shift.name}
+                roleName={roleNames.get(place.roleId)}
+                trailing={
+                  state && state !== jobState ? (
+                    <span data-place-state={state}>
+                      {text(`status.slot.${state}` as TextKey)}
+                    </span>
+                  ) : undefined
+                }
+              />
+            ))}
+          </List>
+        )}
       </div>
-    </Modal>
+    </SidePanel>
   );
 }

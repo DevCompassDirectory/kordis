@@ -13,5 +13,7 @@
   "otherOrg": "Bij {orgName} wacht ook iets op je handtekening.",
   "row.declined": "Tekent niet",
   "row.waitingOn": "Wacht op {name}",
-  "row.signed": "Getekend op {date}"
+  "row.signed": "Getekend op {date}",
+  "empty.others": "Er wacht niets op de handtekening van een ander.",
+  "empty.signed": "Je hebt nog niets getekend."
 }

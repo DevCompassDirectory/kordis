@@ -61,6 +61,7 @@ Laten zien wat de onderneming heeft en wat het kost, en de plek waar iets aan of
 - **Kaartgegevens komen nooit in Kordis.** Betalen en de betaalwijze wijzigen gebeurt op de pagina van de betaaldienst.
 - **Een zzp'er die Zelf mensen inhuren aanzet, gaat akkoord met de verwerkersovereenkomst.** Hij legt dan gegevens van anderen vast.
 - **Een module uitzetten** laat staan wat ermee is gemaakt.
+- **De opbouw (26-12).** Wat aan staat, staat onder Wat je hebt; wat uit staat, onder Wat je kunt aanzetten. Een bedrijf ziet bij Wat je hebt Mensen en dossiers met de pilot, en Crew leveren zodra dat aan staat, met Uitzetten rechts. Staat Crew leveren uit, dan staat het met Aanzetten in Wat je kunt aanzetten. Een zzp'er ziet eerst Je account is gratis; Zelf mensen inhuren en Crew leveren staan in de kaart die bij hun stand hoort, Zelf mensen inhuren eerst. Aanzetten opent een venster om te bevestigen, met de knoppen onderaan rechts onder een lijn: Annuleren, dan Aanzetten. De tab heet Modules; de pagina heet Modules en abonnement.
 
 ## 9. Open punten
 
@@ -72,7 +73,7 @@ Laten zien wat de onderneming heeft en wat het kost, en de plek waar iets aan of
 Planning hoort bij de kern (MASTERPLAN besluit 33), en crew leveren hoort daarbij. Op deze pagina komt de optie Crew leveren (PL-10).
 
 - **Voor wie.** Een bedrijf, en een zzp'er die Zelf mensen inhuren aan heeft. Staat dat bij een zzp'er uit, dan zegt het blok dat Crew leveren daarna kan, met de knop voor Zelf mensen inhuren.
-- **Het blok Crew leveren.** Voor een bedrijf onder Wat je hebt, voor een zzp'er onder Zelf mensen inhuren. Wat het is: je levert mensen aan bedrijven die bij je aanvragen, zowel wie bij je in dienst is als zzp'ers uit je netwerk. Dat het bij de kern hoort en geen eigen prijs heeft. De knop Aanzetten.
+- **Het blok Crew leveren.** Onder Wat je hebt als het aan staat, onder Wat je kunt aanzetten als het uit staat, voor een zzp'er na Zelf mensen inhuren. Wat het is: je levert mensen aan bedrijven die bij je aanvragen, zowel wie bij je in dienst is als zzp'ers uit je netwerk. Dat het bij de kern hoort en geen eigen prijs heeft. De knop Aanzetten.
 - **Aanzetten.** Een bevestiging die zegt wat er verandert: in je menu komt de groep Crew leveren met Aanvragen (J11) en Mijn crew (J13); bedrijven die jou als leverancier toevoegen, kunnen crew bij je aanvragen; bij Netwerk, tab Afspraken met crew-leveranciers, zie je ook Mijn opdrachtgevers (J10). Er komt geen nieuw akkoord bij: de verwerkersovereenkomst is er al, voor een bedrijf vanaf registreren (C3) en voor een zzp'er vanaf Zelf mensen inhuren.
 - **Uitzetten.** Kan als er geen aanvraag openstaat en er geen crewlid van je op een shift staat die nog moet komen. Nieuwe aanvragen komen dan niet meer binnen. Wat er was, blijft leesbaar: de groep blijft in het menu, met bovenaan een regel dat Crew leveren uit staat.
 - **Zelf mensen inhuren uitzetten** kan pas als Crew leveren uit staat.

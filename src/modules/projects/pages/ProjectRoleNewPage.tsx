@@ -10,10 +10,20 @@ import { useText } from "~/core/i18n/useText";
 import { href } from "~/core/routing/paths";
 import { Button, ErrorState, Skeleton, useToast } from "~/core/ui";
 import { RoleForm } from "~/modules/projects/components/RoleForm";
-import { exampleCertificates, type RolePick, RolePickList, useExampleRoles, useOwnRoles } from "~/modules/projects/components/RolePickList";
+import {
+  exampleCertificates,
+  type RolePick,
+  RolePickList,
+  useExampleRoles,
+  useOwnRoles,
+} from "~/modules/projects/components/RolePickList";
 import { RoleTake } from "~/modules/projects/components/RoleTake";
 import { useProjectOutlet } from "~/modules/projects/pages/ProjectPage";
-import { createRole, takeRole, type TakeValues } from "~/modules/projects/roles";
+import {
+  createRole,
+  takeRole,
+  type TakeValues,
+} from "~/modules/projects/roles";
 import { roleValuesFrom } from "~/modules/projects/roleSchema";
 import { projectKey } from "~/modules/projects/useProject";
 import { useCertificateTypes } from "~/modules/projects/useRoles";
@@ -23,19 +33,30 @@ export default function ProjectRoleNewPage() {
   const party = useActiveParty();
   const types = useCertificateTypes();
   const orgId = party.status === "ready" ? party.party.orgId : null;
-  const names = useMemo(() => new Map((types.data ?? []).map((t) => [t.key, t.name])), [types.data]);
+  const names = useMemo(
+    () => new Map((types.data ?? []).map((t) => [t.key, t.name])),
+    [types.data],
+  );
   const [params, setParams] = useSearchParams();
 
   if (types.isError) {
     return (
-      <ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={() => void types.refetch()} />
+      <ErrorState
+        title={text("common.state.failed.title")}
+        body={text("common.state.failed.body")}
+        onRetry={() => void types.refetch()}
+      />
     );
   }
   if (!types.data || !orgId) return <Skeleton shape="card" />;
 
   const pick = (choice: RolePick) =>
     setParams(
-      choice.source === "new" ? { nieuw: "1" } : choice.source === "own" ? { rol: choice.role.id } : { voorbeeld: choice.role.key },
+      choice.source === "new"
+        ? { nieuw: "1" }
+        : choice.source === "own"
+          ? { rol: choice.role.id }
+          : { voorbeeld: choice.role.key },
     );
   const other = () => setParams({});
   const own = params.get("rol");
@@ -46,10 +67,18 @@ export default function ProjectRoleNewPage() {
       {params.get("nieuw") ? (
         <NewRole orgId={orgId} types={types.data} onOther={other} />
       ) : own || example ? (
-        <TakeRole orgId={orgId} names={names} own={own} example={example} onOther={other} />
+        <TakeRole
+          orgId={orgId}
+          names={names}
+          own={own}
+          example={example}
+          onOther={other}
+        />
       ) : (
         <>
-          <h2 className="m-0 text-[20px] leading-7 font-semibold">{text("roles.add.title")}</h2>
+          <h2 className="m-0 text-[20px] leading-7 font-semibold">
+            {text("roles.add.title")}
+          </h2>
           <RolePickList orgId={orgId} names={names} onPick={pick} />
         </>
       )}
@@ -73,14 +102,24 @@ function useAfterCreate() {
   };
 }
 
-function NewRole({ orgId, types, onOther }: { orgId: string; types: Parameters<typeof RoleForm>[0]["types"]; onOther: () => void }) {
+function NewRole({
+  orgId,
+  types,
+  onOther,
+}: {
+  orgId: string;
+  types: Parameters<typeof RoleForm>[0]["types"];
+  onOther: () => void;
+}) {
   const text = useText();
   const { project } = useProjectOutlet();
   const done = useAfterCreate();
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="m-0 text-[20px] leading-7 font-semibold">{text("role.title.new")}</h2>
+        <h2 className="m-0 text-[20px] leading-7 font-semibold">
+          {text("role.title.new")}
+        </h2>
         <Button variant="ghost" onClick={onOther}>
           {text("role.take.other")}
         </Button>
@@ -94,7 +133,9 @@ function NewRole({ orgId, types, onOther }: { orgId: string; types: Parameters<t
         cancelHref={href("projectRoles", { id: project.id })}
         onSubmit={async (values) => {
           try {
-            await done(await createRole(project.id, orgId, "new", null, values));
+            await done(
+              await createRole(project.id, orgId, "new", null, values),
+            );
             return null;
           } catch {
             return text("common.error.generic");
@@ -120,7 +161,9 @@ function TakeRole({ orgId, names, own, example, onOther }: TakeProps) {
   const examples = useExampleRoles();
   const done = useAfterCreate();
   const list = own ? ownRoles : examples;
-  const chosen = own ? (ownRoles.data ?? []).find((r) => r.id === own) : (examples.data ?? []).find((r) => r.key === example);
+  const chosen = own
+    ? (ownRoles.data ?? []).find((r) => r.id === own)
+    : (examples.data ?? []).find((r) => r.key === example);
   const gone = Boolean(list.data) && !chosen;
   // A role that is gone (archived, or an old address): back to the choice.
   useEffect(() => {
@@ -129,7 +172,11 @@ function TakeRole({ orgId, names, own, example, onOther }: TakeProps) {
 
   if (list.isError) {
     return (
-      <ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={() => void list.refetch()} />
+      <ErrorState
+        title={text("common.state.failed.title")}
+        body={text("common.state.failed.body")}
+        onRetry={() => void list.refetch()}
+      />
     );
   }
   if (!list.data) return <Skeleton shape="card" />;
@@ -138,7 +185,15 @@ function TakeRole({ orgId, names, own, example, onOther }: TakeProps) {
   const isExample = !own;
   const take = async (values: TakeValues) => {
     try {
-      await done(await takeRole(project.id, orgId, isExample ? "example" : "own", own ?? example!, values));
+      await done(
+        await takeRole(
+          project.id,
+          orgId,
+          isExample ? "example" : "own",
+          own ?? example!,
+          values,
+        ),
+      );
       return null;
     } catch {
       return text("common.error.generic");
@@ -149,7 +204,9 @@ function TakeRole({ orgId, names, own, example, onOther }: TakeProps) {
     <RoleTake
       project={project}
       name={chosen.name}
-      certificates={"id" in chosen ? chosen.certificates : exampleCertificates(chosen)}
+      certificates={
+        "id" in chosen ? chosen.certificates : exampleCertificates(chosen)
+      }
       names={names}
       isExample={isExample}
       hasAnswers={"id" in chosen && chosen.hasAnswers}

@@ -37,7 +37,12 @@ export interface ProjectDocument {
 
 type Raw = Record<string, unknown>;
 const str = (v: unknown) => (typeof v === "string" ? v : null);
-const signerStates: SignerState[] = ["signed", "declined", "expired", "waiting"];
+const signerStates: SignerState[] = [
+  "signed",
+  "declined",
+  "expired",
+  "waiting",
+];
 
 export function documentsFrom(raw: unknown): ProjectDocument[] | null {
   if (!Array.isArray(raw)) return null;
@@ -50,19 +55,28 @@ export function documentsFrom(raw: unknown): ProjectDocument[] | null {
     filePath: String(d.filePath ?? ""),
     signed: Number(d.signed ?? 0),
     total: Number(d.total ?? 0),
-    signers: (Array.isArray(d.signers) ? (d.signers as Raw[]) : []).map((s) => ({
-      requestId: String(s.requestId),
-      name: String(s.name ?? ""),
-      state: signerStates.includes(s.state as SignerState) ? (s.state as SignerState) : "waiting",
-      signedAt: str(s.signedAt),
-      declineReason: str(s.declineReason),
-      canRemind: s.canRemind === true,
-    })),
+    signers: (Array.isArray(d.signers) ? (d.signers as Raw[]) : []).map(
+      (s) => ({
+        requestId: String(s.requestId),
+        name: String(s.name ?? ""),
+        state: signerStates.includes(s.state as SignerState)
+          ? (s.state as SignerState)
+          : "waiting",
+        signedAt: str(s.signedAt),
+        declineReason: str(s.declineReason),
+        canRemind: s.canRemind === true,
+      }),
+    ),
   }));
 }
 
-export async function fetchProjectDocuments(projectId: string): Promise<ProjectDocument[] | null> {
-  const { data, error } = await client().rpc("project_documents" as never, { p_project: projectId } as never);
+export async function fetchProjectDocuments(
+  projectId: string,
+): Promise<ProjectDocument[] | null> {
+  const { data, error } = await client().rpc(
+    "project_documents" as never,
+    { p_project: projectId } as never,
+  );
   if (error) throw error;
   return documentsFrom(data);
 }
@@ -70,34 +84,59 @@ export async function fetchProjectDocuments(projectId: string): Promise<ProjectD
 export const documentMaxBytes = 10 * 1024 * 1024;
 
 /** Upload and add. The file goes under the company; a pdf only. */
-export async function addProjectDocument(
-  input: { orgId: string; projectId: string; title: string; file: File; sign: boolean },
-): Promise<FunctionResult<{ documentId: string; requested: number; mailed: number }>> {
+export async function addProjectDocument(input: {
+  orgId: string;
+  projectId: string;
+  title: string;
+  file: File;
+  sign: boolean;
+}): Promise<
+  FunctionResult<{ documentId: string; requested: number; mailed: number }>
+> {
   const path = `${input.orgId}/project-${input.projectId}-${crypto.randomUUID()}.pdf`;
-  const { error } = await client().storage.from("documents").upload(path, input.file, { contentType: "application/pdf", upsert: false });
+  const { error } = await client()
+    .storage.from("documents")
+    .upload(path, input.file, {
+      contentType: "application/pdf",
+      upsert: false,
+    });
   if (error) return { ok: false, error: { code: "unavailable" } };
-  const result = await callWithSession<{ documentId: string; requested: number; mailed: number }>("request-signature", {
+  const result = await callWithSession<{
+    documentId: string;
+    requested: number;
+    mailed: number;
+  }>("request-signature", {
     projectId: input.projectId,
     title: input.title.trim(),
     path,
     sign: input.sign,
   });
-  if (!result.ok) await client().storage.from("documents").remove([path]).catch(() => undefined);
+  if (!result.ok)
+    await client()
+      .storage.from("documents")
+      .remove([path])
+      .catch(() => undefined);
   return result;
 }
 
-export function remindSigner(requestId: string): Promise<FunctionResult<{ mailed: boolean }>> {
+export function remindSigner(
+  requestId: string,
+): Promise<FunctionResult<{ mailed: boolean }>> {
   return callWithSession("remind-signature", { requestId });
 }
 
-export function withdrawDocument(documentId: string): Promise<FunctionResult<unknown>> {
+export function withdrawDocument(
+  documentId: string,
+): Promise<FunctionResult<unknown>> {
   return callWithSession("withdraw-agreement", { documentId });
 }
 
 /** Opens the file in a new tab with a link that holds a minute. */
 export async function openDocument(path: string): Promise<void> {
   const opened = window.open("", "_blank");
-  const { data, error } = await client().storage.from("documents").createSignedUrl(path, 60);
+  const { data, error } = await client()
+    .storage.from("documents")
+    .createSignedUrl(path, 60);
   if (error || !data) {
     opened?.close();
     throw error ?? new Error("no link");

@@ -15,7 +15,10 @@ export function AutosaveStatus({ state, onRetry }: AutosaveStatusProps) {
   if (state === "idle") return <span role="status" aria-live="polite" />;
   if (state === "failed")
     return (
-      <div role="alert" className="flex flex-wrap items-center gap-2 text-[13px] font-medium text-alert-fg">
+      <div
+        role="alert"
+        className="flex flex-wrap items-center gap-2 text-[13px] font-medium text-alert-fg"
+      >
         <span>{text("common.autosave.failed")}</span>
         {onRetry && (
           <Button variant="secondary" size="sm" onClick={onRetry}>
@@ -25,8 +28,14 @@ export function AutosaveStatus({ state, onRetry }: AutosaveStatusProps) {
       </div>
     );
   return (
-    <span role="status" aria-live="polite" className="text-[13px] text-text-muted">
-      {text(state === "saving" ? "common.autosave.saving" : "common.autosave.saved")}
+    <span
+      role="status"
+      aria-live="polite"
+      className="text-[13px] text-text-muted"
+    >
+      {text(
+        state === "saving" ? "common.autosave.saving" : "common.autosave.saved",
+      )}
     </span>
   );
 }

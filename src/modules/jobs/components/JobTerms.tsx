@@ -10,23 +10,48 @@ import type { Job } from "~/modules/jobs/jobs";
 export function JobTerms({ job }: { job: Job }) {
   const text = useText();
   if (!job.terms) return null;
-  const origin = job.agreement ? { kind: "standing_agreement" as const, name: job.agreement.name, signedAt: job.agreement.signedAt } : { kind: "job" as const };
+  const origin = job.agreement
+    ? {
+        kind: "standing_agreement" as const,
+        name: job.agreement.name,
+        signedAt: job.agreement.signedAt,
+      }
+    : { kind: "job" as const };
   return (
     <section data-job-block="terms" className="flex flex-col gap-3">
-      <h2 className="m-0 text-[17px] leading-6 font-medium">{text("job.terms.title")}</h2>
-      <TermsSummary terms={job.terms} origin={origin} deviatesFromStanding={job.agreement?.deviates ?? false} />
+      <h2 className="m-0 text-[17px] leading-6 font-medium">
+        {text("job.terms.title")}
+      </h2>
+      {/* The h2 above already says De afspraken. */}
+      <TermsSummary
+        terms={job.terms}
+        origin={origin}
+        deviatesFromStanding={job.agreement?.deviates ?? false}
+        heading={false}
+      />
       <PresumptionNotice
         terms={job.terms}
         input={job.presumption}
         more={
           learnTitle("rechtsvermoeden") ? (
-            <a href={href("blogPost", { slug: "rechtsvermoeden" })} target="_blank" rel="noopener" className="underline underline-offset-2">
+            <a
+              href={href("blogPost", { slug: "rechtsvermoeden" })}
+              target="_blank"
+              rel="noopener"
+              className="underline underline-offset-2"
+            >
               {text("terms.presumption.more")}
             </a>
           ) : undefined
         }
       />
-      {job.termsConfirmedAt && <p className="m-0 text-[14px] leading-[21px] text-text-secondary">{text("job.terms.confirmed", { date: formatMomentDate(job.termsConfirmedAt) })}</p>}
+      {job.termsConfirmedAt && (
+        <p className="m-0 text-[14px] leading-[21px] text-text-secondary">
+          {text("job.terms.confirmed", {
+            date: formatMomentDate(job.termsConfirmedAt),
+          })}
+        </p>
+      )}
     </section>
   );
 }

@@ -1,12 +1,14 @@
 // Mijn ondernemingen (H1 3 and 4): each company with your role, and the button to work for another.
-// Switching changes the menu and all data, and goes to the start of that company.
+// Switching changes the menu and all data, and goes to the start of that company. The rows run from edge to
+// edge in their card (List bare), with the avatar of the switcher before the name, so on a phone the button
+// goes under the name instead of squeezing it.
 import { useNavigate } from "react-router";
 import { type ActiveParty, useSwitchParty } from "~/core/auth/activeParty";
 import { startOfParty } from "~/core/auth/signIn";
 import "~/core/i18n/app";
 import "~/core/i18n/settings";
 import { useText } from "~/core/i18n/useText";
-import { Button, List, ListRow } from "~/core/ui";
+import { Avatar, Button, List, ListRow } from "~/core/ui";
 
 const roleKeys = {
   owner: "common.role.owner",
@@ -26,10 +28,11 @@ export function MyParties({
   const switchParty = useSwitchParty();
   const navigate = useNavigate();
   return (
-    <List columns={["minmax(0,1fr)", "auto"]}>
+    <List bare columns={["minmax(0,1fr)", "auto", "auto"]}>
       {parties.map((item) => (
         <ListRow
           key={item.orgId}
+          lead={<Avatar name={item.name} size="md" />}
           primary={item.name}
           secondary={
             item.role in roleKeys

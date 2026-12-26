@@ -6,10 +6,14 @@ import { Card } from "~/core/ui";
 export function SharingBlock() {
   const text = useText();
   return (
-    <Card title={text("passport.sharing.title")}>
+    <Card title={text("passport.sharing.title")} as="h2">
       <div className="flex flex-col gap-2" data-block="sharing">
-        <p className="m-0 text-[15px] text-text-secondary">{text("passport.sharing.empty")}</p>
-        <p className="m-0 text-[13px] text-text-secondary">{text("passport.sharing.never")}</p>
+        <p className="m-0 text-[14px] leading-[22px] text-text-secondary">
+          {text("passport.sharing.empty")}
+        </p>
+        <p className="m-0 text-[13px] leading-5 text-text-muted">
+          {text("passport.sharing.never")}
+        </p>
       </div>
     </Card>
   );

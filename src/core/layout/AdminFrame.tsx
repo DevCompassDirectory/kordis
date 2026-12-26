@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { AppFrame } from "./AppFrame";
 import { Rail } from "./Rail";
 import type { RailItemProps } from "./RailItem";
+import { TopBar } from "./TopBar";
 
 export interface AdminFrameProps {
   /** Where the word Kordis leads. */
@@ -22,9 +23,13 @@ export interface AdminFrameProps {
  */
 export function AdminFrame({ home, navLabel, items, footer, children }: AdminFrameProps) {
   const [collapsed, setCollapsed] = useState(false);
+  const active = items.find((item) => item.active);
   return (
     <div data-frame="admin">
       <AppFrame
+        // The path and, on a phone, the button for the menu. No + and no bell: the admin makes nothing new
+        // from the top bar and has no notifications of its own (ARCHITECTUUR 3.114).
+        topBar={<TopBar section={active ? { label: active.label, href: active.href } : undefined} />}
         rail={
           <Rail
             home={home}

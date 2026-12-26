@@ -5,9 +5,31 @@ import { describe, expect, it } from "vitest";
 import { StepTabs } from "./StepTabs";
 
 const steps = [
-  { key: "setup", number: 1, label: "Opzet", question: "Wat heb je nodig?", state: "3 rollen", href: "/p/rollen" },
-  { key: "team", number: 2, label: "Inhuur", question: "Wie komt er?", state: "2 van de 4 plekken bezet", waiting: { count: 2, label: "2 wachten op jou" }, href: "/p/team" },
-  { key: "dossiers", number: 3, label: "Dossiers", question: "Is het geregeld?", state: "Nog geen dossiers", href: "/p/dossiers" },
+  {
+    key: "setup",
+    number: 1,
+    label: "Opzet",
+    question: "Wat heb je nodig?",
+    state: "3 rollen",
+    href: "/p/rollen",
+  },
+  {
+    key: "team",
+    number: 2,
+    label: "Inhuur",
+    question: "Wie komt er?",
+    state: "2 van de 4 plekken bezet",
+    waiting: { count: 2, label: "2 wachten op jou" },
+    href: "/p/team",
+  },
+  {
+    key: "dossiers",
+    number: 3,
+    label: "Dossiers",
+    question: "Is het geregeld?",
+    state: "Nog geen dossiers",
+    href: "/p/dossiers",
+  },
 ];
 
 describe("StepTabs", () => {
@@ -19,10 +41,20 @@ describe("StepTabs", () => {
     );
     const nav = screen.getByRole("navigation", { name: "Stappen" });
     const links = within(nav).getAllByRole("link");
-    expect(links.map((l) => l.getAttribute("href"))).toEqual(["/p/rollen", "/p/team", "/p/dossiers"]);
-    expect(links.map((l) => l.getAttribute("aria-current"))).toEqual([null, "step", null]);
+    expect(links.map((l) => l.getAttribute("href"))).toEqual([
+      "/p/rollen",
+      "/p/team",
+      "/p/dossiers",
+    ]);
+    expect(links.map((l) => l.getAttribute("aria-current"))).toEqual([
+      null,
+      "step",
+      null,
+    ]);
     expect(within(links[1]!).getByText("2 wachten op jou")).toBeTruthy();
-    expect(within(links[1]!).getByText("2 van de 4 plekken bezet")).toBeTruthy();
+    expect(
+      within(links[1]!).getByText("2 van de 4 plekken bezet"),
+    ).toBeTruthy();
     // Nothing waits on Opzet: no count there.
     expect(within(links[0]!).queryByText(/wacht/)).toBeNull();
   });

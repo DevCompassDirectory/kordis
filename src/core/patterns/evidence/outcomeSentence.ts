@@ -9,12 +9,26 @@ export function outcomeSentence(viewpoints: ViewpointDirection[]): {
   countKey?: TextKey;
   named: ViewpointDirection[];
 } {
-  const employment = viewpoints.filter((viewpoint) => viewpoint.direction === "employment");
+  const employment = viewpoints.filter(
+    (viewpoint) => viewpoint.direction === "employment",
+  );
   if (employment.length === 0) {
-    const all = viewpoints.length > 0 && viewpoints.every((viewpoint) => viewpoint.direction === "independent");
-    return { key: all ? "dossier.outcome.sentence.all" : "dossier.outcome.sentence.none", named: [] };
+    const all =
+      viewpoints.length > 0 &&
+      viewpoints.every((viewpoint) => viewpoint.direction === "independent");
+    return {
+      key: all
+        ? "dossier.outcome.sentence.all"
+        : "dossier.outcome.sentence.none",
+      named: [],
+    };
   }
-  if (employment.length === 1) return { key: "dossier.outcome.sentence.one", named: employment };
+  if (employment.length === 1)
+    return { key: "dossier.outcome.sentence.one", named: employment };
   const count = Math.min(employment.length, 9);
-  return { key: "dossier.outcome.sentence.many", countKey: `common.count.${count}` as TextKey, named: employment };
+  return {
+    key: "dossier.outcome.sentence.many",
+    countKey: `common.count.${count}` as TextKey,
+    named: employment,
+  };
 }

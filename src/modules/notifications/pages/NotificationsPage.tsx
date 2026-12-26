@@ -11,11 +11,25 @@ import "~/core/i18n/notifications";
 import { useText } from "~/core/i18n/useText";
 import { PageShell } from "~/core/layout";
 import { href } from "~/core/routing/paths";
-import { EmptyState, ErrorState, Skeleton, Tabs, tabPanelProps } from "~/core/ui";
-import { Button } from "~/core/ui";
+import {
+  Button,
+  Card,
+  EmptyState,
+  ErrorState,
+  InlineNotice,
+  Skeleton,
+  Tabs,
+  tabPanelProps,
+} from "~/core/ui";
 import { cx, focusRing } from "~/core/ui/focus";
 import { NotificationRow } from "~/modules/notifications/components/NotificationRow";
-import { fetchFeed, groupByDay, type NotificationFeed, notificationKeys, pageSize } from "~/modules/notifications/notifications";
+import {
+  fetchFeed,
+  groupByDay,
+  type NotificationFeed,
+  notificationKeys,
+  pageSize,
+} from "~/modules/notifications/notifications";
 import { useMarkRead } from "~/modules/notifications/useNotifications";
 
 type Filter = "all" | "unread";
@@ -28,9 +42,15 @@ export default function NotificationsPage() {
   const unreadOnly = filter === "unread";
   const feed = useInfiniteQuery({
     queryKey: notificationKeys.feed(orgId, unreadOnly),
-    queryFn: ({ pageParam }) => fetchFeed(orgId!, { before: pageParam ?? undefined, unread: unreadOnly, limit: pageSize }),
+    queryFn: ({ pageParam }) =>
+      fetchFeed(orgId!, {
+        before: pageParam ?? undefined,
+        unread: unreadOnly,
+        limit: pageSize,
+      }),
     initialPageParam: null as string | null,
-    getNextPageParam: (last: NotificationFeed) => (last.more ? (last.items.at(-1)?.createdAt ?? null) : null),
+    getNextPageParam: (last: NotificationFeed) =>
+      last.more ? (last.items.at(-1)?.createdAt ?? null) : null,
     enabled: orgId !== null,
   });
   const mark = useMarkRead(orgId);
@@ -40,41 +60,85 @@ export default function NotificationsPage() {
   const unread = first?.unread ?? 0;
   const today = todayOf();
   const dayTitle = (day: string) => {
-    if (day === today) return text("common.today").replace(/^./, (c) => c.toUpperCase());
+    if (day === today)
+      return text("common.today").replace(/^./, (c) => c.toUpperCase());
     if (day === addDays(today, -1)) return text("notifications.yesterday");
     return formatShortDay(day).replace(/^./, (c) => c.toUpperCase());
   };
+
+  const settings = (
+    <Link
+      to={href("settingsNotifications")}
+      className={cx(
+        "rounded-sm text-[13px] leading-5 font-medium whitespace-nowrap text-interactive no-underline hover:text-interactive-hover",
+        focusRing,
+      )}
+    >
+      {text("notifications.settings")}
+    </Link>
+  );
+  const others = first?.otherOrgs ?? [];
 
   return (
     <div data-page="notifications">
       <PageShell
         title={text("notifications.title")}
-        primaryAction={unread > 0 ? { label: text("notifications.markAll"), onClick: () => mark.mutate(undefined), loading: mark.isPending } : null}
+        primaryAction={null}
         width="content"
+        notice={
+          others.length > 0 ? (
+            <div className="flex flex-col gap-2">
+              {others.map((other) => (
+                <div key={other.orgId} data-other-org="">
+                  <InlineNotice
+                    title={text("notifications.otherOrg", {
+                      orgName: other.orgName,
+                    })}
+                  />
+                </div>
+              ))}
+            </div>
+          ) : undefined
+        }
+        tabs={
+          // Alles gelezen is a handling of the list, quiet next to the tabs, as in the panel behind the bell.
+          // The way to the preferences stands there too; on a phone under the list, where it has room.
+          <Tabs
+            tabs={[
+              { key: "all", label: text("notifications.all") },
+              {
+                key: "unread",
+                label: text("notifications.unread"),
+                count: unread > 0 ? unread : undefined,
+              },
+            ]}
+            active={filter}
+            onChange={(key) => setFilter(key as Filter)}
+            end={
+              <>
+                {unread > 0 && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => mark.mutate(undefined)}
+                    loading={mark.isPending}
+                  >
+                    {text("notifications.markAll")}
+                  </Button>
+                )}
+                <span className="max-sm:hidden">{settings}</span>
+              </>
+            }
+          />
+        }
       >
-        <div className="mb-4 flex flex-wrap items-center gap-3">
-          <div className="flex-1">
-            <Tabs
-              tabs={[
-                { key: "all", label: text("notifications.all") },
-                { key: "unread", label: text("notifications.unread"), count: unread > 0 ? unread : undefined },
-              ]}
-              active={filter}
-              onChange={(key) => setFilter(key as Filter)}
-            />
-          </div>
-          <Link to={href("settingsNotifications")} className={cx("text-[13px] leading-5 font-medium text-interactive", focusRing)}>
-            {text("notifications.settings")}
-          </Link>
-        </div>
-        <div {...tabPanelProps(filter)}>
-          {(first?.otherOrgs ?? []).map((other) => (
-            <p key={other.orgId} data-other-org="" className="m-0 mb-3 rounded-md bg-surface-sunken px-4 py-2 text-[13px] leading-5 text-text-secondary">
-              {text("notifications.otherOrg", { orgName: other.orgName })}
-            </p>
-          ))}
+        <div {...tabPanelProps(filter)} className="flex flex-col gap-4">
           {feed.isError ? (
-            <ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={() => void feed.refetch()} />
+            <ErrorState
+              title={text("common.state.failed.title")}
+              body={text("common.state.failed.body")}
+              onRetry={() => void feed.refetch()}
+            />
           ) : feed.isPending ? (
             <div aria-hidden="true" className="flex flex-col gap-2">
               <Skeleton shape="row" />
@@ -82,28 +146,47 @@ export default function NotificationsPage() {
               <Skeleton shape="row" />
             </div>
           ) : items.length === 0 ? (
-            <EmptyState icon={<Bell />} title={text("notifications.empty")} />
+            <Card flush>
+              <EmptyState
+                icon={<Bell className="size-5" />}
+                title={text(
+                  unreadOnly
+                    ? "notifications.empty.unread"
+                    : "notifications.empty",
+                )}
+              />
+            </Card>
           ) : (
-            <div className="flex flex-col gap-4">
+            <>
+              {/* Per day a card, as Recent on the Startpunt. */}
               {groupByDay(items).map((group) => (
-                <section key={group.day} data-day={group.day} className="overflow-hidden rounded-lg border border-border-subtle bg-surface">
-                  <h2 className="m-0 border-b border-border-subtle bg-surface-sunken px-4 py-2 text-[13px] leading-5 font-medium">{dayTitle(group.day)}</h2>
-                  <ul className="m-0 list-none p-0">
-                    {group.items.map((item) => (
-                      <NotificationRow key={item.id} item={item} onOpen={(row) => !row.read && mark.mutate(row.id)} />
-                    ))}
-                  </ul>
-                </section>
+                <div key={group.day} data-day={group.day}>
+                  <Card title={dayTitle(group.day)} as="h2" flush>
+                    <ul className="m-0 list-none p-0">
+                      {group.items.map((item) => (
+                        <NotificationRow
+                          key={item.id}
+                          item={item}
+                          onOpen={(row) => !row.read && mark.mutate(row.id)}
+                        />
+                      ))}
+                    </ul>
+                  </Card>
+                </div>
               ))}
               {feed.hasNextPage && (
                 <div>
-                  <Button onClick={() => void feed.fetchNextPage()} loading={feed.isFetchingNextPage}>
+                  <Button
+                    onClick={() => void feed.fetchNextPage()}
+                    loading={feed.isFetchingNextPage}
+                  >
                     {text("notifications.more")}
                   </Button>
                 </div>
               )}
-            </div>
+            </>
           )}
+          <p className="m-0 sm:hidden">{settings}</p>
         </div>
       </PageShell>
     </div>

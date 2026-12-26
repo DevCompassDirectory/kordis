@@ -1,6 +1,6 @@
 # Wat Pascal zelf nog moet doen
 
-**Bijgewerkt:** 26-12-2026, na stap P.13a
+**Bijgewerkt:** 26-12-2026, na D.7f, het nalopen van de bedrijfspagina's
 
 Dit zijn de stappen die Claude Code niet kan of mag doen: wat geld kost, een account, een sleutel, of een keuze die bij Pascal ligt. Is een stap gedaan, zeg het dan in de sessie. Claude Code kijkt hem na waar dat kan en zet hem bij 10, Wat al staat. Daar kijkt Claude Code ook bij de volgende stappen.
 
@@ -52,6 +52,22 @@ Gebruik twee eigen accounts, een als bedrijf en een als zzp'er, of het testaccou
     4. Accepteer als zzp'er een deel van de shifts. Bij de eerste staat zijn naam alleen op de shifts die hij nam; de andere staan weer open bij de tweede, niet bij de eerste. De tweede krijgt een melding in de bel.
     5. Op D2 en F4 van de zzp'er staan de shifts, met de leverancier als opdrachtgever, en in F4 geen chat.
     6. Open bij de tweede Mijn crew, Beschikbaarheid: per dag Kan, Bezet, Onbekend of Ingezet, zonder reden of uren.
+25. **Chat en Berichten** (P.14, 26-12). 0086 en de functies staan sinds 26-12 in het project. Gebruik de twee ondernemingen van 23 en 24, een medewerker en de zzp'er.
+    1. Open bij de eerste een project met mensen erop, de tab Chat. Schrijf iets. Je ziet hoeveel er meelezen en, als eigenaar of planner, wie.
+    2. Open als medewerker of zzp'er de chat (F4 of Berichten): alleen het aantal, geen namen en geen rollen. Hij krijgt een melding, hooguit een per uur.
+    3. Stuur vanaf E12 een persoon in je netwerk een bericht, en antwoord als die persoon. Je eigen collega's krijgen geen melding; de mail heeft geen tekst van het bericht.
+    4. Stuur vanaf J12 de leverancier een bericht, en antwoord bij de leverancier. Archiveer daarna het project: de chat is leesbaar, zonder veld.
+    5. Lees de nieuwe privacyverklaring (pilot 1.0) op `/privacy`.
+
+## 2a. Het nieuwe ontwerp (MD, besloten op 26-12)
+
+Af op 26-12: het betaalde abonnement op Mobbin, de keuze voor Bonsai als voorbeeld, en je akkoord op de vier proeven in `docs/ontwerp/`. Een eigen collectie is niet meer nodig.
+
+1. **Elk scherm van MD nakijken** als het af is, op een laptop en een telefoon. De schermen van het bedrijf bekeek je op 26-12, na het nalopen (D.7f, ARCHITECTUUR 3.120).
+2. **Later bekijken:** wat Bonsai heeft en Kordis niet (een timer, opgeslagen weergaven, een Gantt, zoeken met ⌘K). Die nemen we niet mee in MD. Wil je er een, dan wordt het een eigen stap.
+3. **De nummers in de opdrachtbevestiging** (D.7f, Te ondertekenen): in `docs/sjablonen/opdrachtbevestiging.md` springen de kopjes van 8 naar 12 als 9 tot en met 11 niet gelden. Kies: nummeren bij het invullen, in een nieuwe versie van het sjabloon, of de nummers weg. Getekende documenten blijven zoals ze zijn.
+4. **De regels over eerste gebruik in een lege agenda** (D.7f, G1): de eerste ronde haalde ze weg, en een lege maand of week zegt nu voor iedereen Niets in deze periode. Mogen `agenda.empty.worker`, `agenda.empty.company`, `agenda.empty.member` en `agenda.empty.both` uit TEKSTEN-APP-M3, `agenda.empty.staff` uit MPA, en alle vijf uit `agenda.json`? Tot je ja blijven ze staan.
+5. **De rand van de uitkomstpil en de statuschips** (D.7f, ARCHITECTUUR 3.120): een `Pill` heeft geen rand meer; `OutcomePill`, `StatusChip` en `AccordionCount` hebben er nog een, zoals DESIGN 4.2 en 4.3. ARCHITECTUUR 3.112 zegt dat een uitkomst altijd een rand heeft. Zeg of de uitkomstpil en de statuschips hun rand houden.
 
 ## 3. Het domein en de mail
 
@@ -98,6 +114,7 @@ Zonder koppeling staat een KvK-nummer op Nog niet gecontroleerd. Verder werkt al
 7. **De landenregels nakijken** (2.13), in `supabase/migrations/0053_country_rules_v1.sql`: zeg per regel bevestigd of bewust zo gelaten. gov.uk noemt de ETA voor het VK als vereiste; zeg of hij een regel wordt. De SVB noemt bij de A1 minstens twee maanden werk als zelfstandige in Nederland.
 8. **Planning in de kern (24-12).** Besloten: heel Planning hoort bij de kern en komt voor de pilot, en de kern kost € 49,50. Wat jij nog doet: de paginadocumenten van Planning nakijken (BOUWPLAN P.2, ze staan er sinds 24-12, de keuzes in ARCHITECTUUR 3.89), en daarna zeggen of de pilot in april blijft. De nieuwe voorwaarden en pilotafspraak lees je in P.1.
 9. **De linkpagina voor een nieuwe leverancier** (P.12, ARCHITECTUUR 3.107), voor de pilot afloopt. Tijdens de pilot gaat `mail.crew.supplierInvite` niet: je voegt alleen een leverancier toe die al met Kordis werkt en Crew leveren aan heeft. Na de pilot krijgt een ander adres een mail met Uitnodiging bekijken. Kies dan waar die knop heen gaat: welke pagina, met registreren als bedrijf en daarna Crew leveren aan. Een route van een linkpagina verandert nooit meer nadat er een mail mee is verstuurd, dus deze keuze is moeilijk terug te draaien.
+10. ~~**Het Startpunt: cijfers of niet.**~~ Besloten op 26-12: het Startpunt krijgt cijfers zoals de proef. Dat wordt stap D.7c, met een nieuwe E1.
 
 ## 8. Juridisch
 
@@ -109,6 +126,7 @@ Zonder koppeling staat een KvK-nummer op Nog niet gecontroleerd. Verder werkt al
 6. **Planning, voor de jurist** (P.2). Of afmelden voor een shift, zonder reden, nog een gegeven over gezondheid is (F4; in P.3 werd Ziek melden Afmelden, zodat Kordis geen reden vastlegt); of de eigen notitie bij iemand in het netwerk onder een verzoek om inzage valt (E10); hoe iemand een terugblik kan melden (J9); of de opdrachtbevestiging de afgesproken shifts moet noemen in plaats van alleen de periode (D2); en wat een crew-leverancier moet weten als hij mensen in dienst ter beschikking stelt (J12, open punt 2). Dit gaat mee met de nieuwe privacyverklaring als Planning gebouwd wordt.
 7. **Afronden in een keer, voor de jurist en de pilotbedrijven** (P.11a, 25-12). Besloten: Ik heb alles gelezen bevestigt voor een persoon de antwoorden van de rol, met bij vraag 7, 8 en 9 de feiten van zijn eigen afspraak ernaast, en Ook voor de andere doet hetzelfde voor meer mensen van een rol tegelijk, met hun namen en hun afspraak op het scherm. Vraag 12 en 13, de uitkomst en het vastleggen blijven per persoon, en elk dossier zegt hoe het bevestigd is. De vraag aan de jurist en de pilotbedrijven: is bevestigen na lezen verantwoord, per persoon en per rol voor een lijst met namen (DOSSIER 11.4). Dit vervangt de vraag of bevestigen per gezichtspunt verantwoord is.
 8. **Iemand in dienst bij een leverancier, voor de jurist** (P.13a, J12 open punt 2). Werkt iemand in dienst van een leverancier onder leiding van het bedrijf, dan is dat ter beschikking stellen van arbeid (DOSSIER 7.4). Voorstel in J12: de neutrale melding van DOSSIER 7.4 bij de leverancier als hij iemand in dienst kiest en er bij zijn onderneming geen toelating staat. Tot de jurist antwoordt, toont P.13a niets. Vraag er ook bij of een bedrijf vanaf 2028 moet kunnen zien of zijn leverancier is toegelaten.
+9. **Berichten, voor de jurist** (P.14, J4 open punt). Hoe lang de chat en de berichten blijven: nu zolang het project of de relatie bestaat, en Kordis wist niets vanzelf; de privacyverklaring pilot 1.0 zegt dat. Of het bedrijf voor de gesprekken met een collega verwerkingsverantwoordelijke is, nu de eigenaar ze niet leest. En: de verklaring belooft dat wie een account heeft bericht krijgt van een nieuwe versie; daar is nog niets voor gebouwd. Dat moet er zijn voor de pilot.
 
 ## 9. De laptop
 

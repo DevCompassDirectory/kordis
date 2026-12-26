@@ -1,4 +1,13 @@
-import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import {
+  createContext,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useText } from "~/core/i18n/useText";
 import { cx, focusRing } from "./focus";
 
@@ -32,7 +41,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
   const next = useRef(0);
 
-  const dismiss = useCallback((id: number) => setItems((list) => list.filter((item) => item.id !== id)), []);
+  const dismiss = useCallback(
+    (id: number) => setItems((list) => list.filter((item) => item.id !== id)),
+    [],
+  );
   const add = useCallback((item: Omit<ToastItem, "id">) => {
     next.current += 1;
     const id = next.current;
@@ -42,7 +54,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const toast = useMemo<Toast>(
     () => ({
       confirm: (text) => add({ kind: "confirm", text }),
-      problem: (text, options) => add({ kind: "problem", text, onRetry: options?.onRetry }),
+      problem: (text, options) =>
+        add({ kind: "problem", text, onRetry: options?.onRetry }),
     }),
     [add],
   );
@@ -62,7 +75,13 @@ export function useToast(): Toast {
   return toast;
 }
 
-function ToastRegion({ items, onDismiss }: { items: ToastItem[]; onDismiss: (id: number) => void }) {
+function ToastRegion({
+  items,
+  onDismiss,
+}: {
+  items: ToastItem[];
+  onDismiss: (id: number) => void;
+}) {
   const t = useText();
   return (
     <section
@@ -71,13 +90,23 @@ function ToastRegion({ items, onDismiss }: { items: ToastItem[]; onDismiss: (id:
       className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex flex-col items-stretch gap-2 p-4 min-[560px]:inset-x-auto min-[560px]:right-0 min-[560px]:w-[380px]"
     >
       {items.map((item) => (
-        <ToastCard key={item.id} item={item} onDismiss={() => onDismiss(item.id)} />
+        <ToastCard
+          key={item.id}
+          item={item}
+          onDismiss={() => onDismiss(item.id)}
+        />
       ))}
     </section>
   );
 }
 
-function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: () => void }) {
+function ToastCard({
+  item,
+  onDismiss,
+}: {
+  item: ToastItem;
+  onDismiss: () => void;
+}) {
   const t = useText();
   const [paused, setPaused] = useState(false);
 
@@ -96,11 +125,14 @@ function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: () => void
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
       className={cx(
-        "pointer-events-auto flex items-start gap-3 rounded-md border bg-surface-overlay px-4 py-3 shadow-md",
-        item.kind === "problem" ? "border-alert-br" : "border-border-subtle",
+        "pointer-events-auto flex items-start gap-3 rounded-md border border-t-[3px] bg-surface-overlay px-4 py-3 shadow-md",
+        // DESIGN 11.6: a purple edge on top, never green and never a check mark; red for a problem.
+        item.kind === "problem"
+          ? "border-alert-br border-t-alert-fg"
+          : "border-border-subtle border-t-interactive",
       )}
     >
-      <p className="m-0 min-w-0 flex-1 text-[14px] leading-[22px]">{item.text}</p>
+      <p className="m-0 min-w-0 flex-1 text-[13px] leading-5">{item.text}</p>
       {item.onRetry && (
         <button
           type="button"
@@ -108,7 +140,10 @@ function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: () => void
             onDismiss();
             item.onRetry?.();
           }}
-          className={cx("shrink-0 rounded-sm text-[14px] leading-[22px] font-medium text-interactive hover:text-interactive-hover", focusRing)}
+          className={cx(
+            "shrink-0 rounded-sm text-[14px] leading-[22px] font-medium text-interactive hover:text-interactive-hover",
+            focusRing,
+          )}
         >
           {t("common.retry")}
         </button>
@@ -117,9 +152,20 @@ function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: () => void
         type="button"
         onClick={onDismiss}
         aria-label={t("common.close")}
-        className={cx("grid size-[22px] shrink-0 place-items-center rounded-sm text-text-muted hover:text-text-primary", focusRing)}
+        className={cx(
+          "grid size-[22px] shrink-0 place-items-center rounded-sm text-text-muted hover:text-text-primary",
+          focusRing,
+        )}
       >
-        <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 16 16"
+          className="size-3.5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        >
           <path d="M4 4l8 8M12 4l-8 8" />
         </svg>
       </button>

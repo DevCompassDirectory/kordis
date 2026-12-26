@@ -10,7 +10,12 @@ export interface InlineNoticeProps {
 }
 
 // KORDIS-DESIGN 4.8. The title is 15 with weight 500 (COMPONENTS 2).
-export function InlineNotice({ variant = "neutral", title, body, action }: InlineNoticeProps) {
+export function InlineNotice({
+  variant = "neutral",
+  title,
+  body,
+  action,
+}: InlineNoticeProps) {
   return (
     <div
       data-variant={variant}
@@ -19,9 +24,14 @@ export function InlineNotice({ variant = "neutral", title, body, action }: Inlin
         variant === "alert" ? "border-alert-br" : "border-border-subtle",
       )}
     >
-      <div className="min-w-0 flex-1">
-        <p className="m-0 text-[15px] leading-[22px] font-medium">{title}</p>
-        {body && <div className="mt-0.5 text-[13px] leading-5 text-text-secondary">{body}</div>}
+      {/* A basis of 16rem: an action that does not fit next to the sentence drops under it (rule 11). */}
+      <div className="min-w-0 flex-[1_1_16rem]">
+        <p className="m-0 text-[14px] leading-[22px] font-semibold">{title}</p>
+        {body && (
+          <div className="mt-0.5 text-[13px] leading-5 text-text-secondary">
+            {body}
+          </div>
+        )}
       </div>
       {action}
     </div>

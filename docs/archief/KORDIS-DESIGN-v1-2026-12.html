@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="nl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KORDIS-DESIGN — levende styleguide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   1. PRIMITIEVE TOKENS
+   ═══════════════════════════════════════════════════════════════ */
+:root {
+  --neutral-0:   #FFFFFF;
+  --neutral-50:  #F7F8FA;
+  --neutral-100: #EFF1F5;
+  --neutral-200: #E2E5EC;
+  --neutral-300: #CBD0DA;
+  --neutral-400: #9AA1B1;
+  --neutral-500: #6E7686;
+  --neutral-600: #545C6B;
+  --neutral-700: #3F4653;
+  --neutral-800: #2B313B;
+  --neutral-900: #1B2029;
+  --neutral-950: #12161C;
+
+  --brand-50:  #EEF0FF;
+  --brand-100: #E0E3FF;
+  --brand-200: #C4CAFE;
+  --brand-300: #9EA6FA;
+  --brand-400: #7A81F2;
+  --brand-500: #5B5FE3;
+  --brand-600: #4A4CCB;
+  --brand-700: #3D3EA6;
+  --brand-900: #2B2C68;
+
+  --signal-green-bg: #E8F5EE;
+  --signal-green-br: #A9D8BF;
+  --signal-green-fg: #1F7A4C;
+  --signal-amber-bg: #FDF3E3;
+  --signal-amber-br: #EBC78A;
+  --signal-amber-fg: #96591A;
+  --signal-red-bg:   #FCECEC;
+  --signal-red-br:   #EDB4B4;
+  --signal-red-fg:   #A32C2C;
+
+  /* ── semantisch: licht ── */
+  --surface:         var(--neutral-0);
+  --surface-sunken:  var(--neutral-50);
+  --surface-raised:  var(--neutral-0);
+  --surface-overlay: var(--neutral-0);
+
+  --border-subtle:  var(--neutral-200);
+  --border-default: var(--neutral-300);
+  --border-strong:  var(--neutral-400);
+
+  --text-primary:   var(--neutral-900);
+  --text-secondary: var(--neutral-600);
+  --text-muted:     #6B7282; /* V.18: 4.5:1 op surface-sunken */
+  --text-inverse:   var(--neutral-0);
+
+  --interactive:        var(--brand-500);
+  --interactive-hover:  var(--brand-600);
+  --interactive-subtle: var(--brand-50);
+  --focus-ring:         var(--brand-400);
+
+  --outcome-independent-bg: var(--signal-green-bg);
+  --outcome-independent-br: var(--signal-green-br);
+  --outcome-independent-fg: var(--signal-green-fg);
+  --outcome-attention-bg:   var(--signal-amber-bg);
+  --outcome-attention-br:   var(--signal-amber-br);
+  --outcome-attention-fg:   var(--signal-amber-fg);
+  --outcome-doubt-bg:       var(--signal-red-bg);
+  --outcome-doubt-br:       var(--signal-red-br);
+  --outcome-doubt-fg:       var(--signal-red-fg);
+
+  --alert-fg:  var(--signal-red-fg);
+  --alert-br:  var(--signal-red-br);
+  --danger-fg: var(--signal-red-fg);
+  --danger-br: var(--signal-red-br);
+
+  --shadow-sm: 0 1px 2px rgba(17, 22, 28, .06), 0 1px 3px rgba(17, 22, 28, .05);
+  --shadow-md: 0 4px 12px rgba(17, 22, 28, .10), 0 2px 4px rgba(17, 22, 28, .06);
+
+  --r-sm: 6px;  --r-md: 8px;  --r-lg: 12px;  --r-xl: 16px;  --r-full: 999px;
+}
+
+[data-theme="dark"] {
+  --surface:         var(--neutral-950);
+  --surface-sunken:  #0D1116;
+  --surface-raised:  var(--neutral-900);
+  --surface-overlay: var(--neutral-800);
+
+  --border-subtle:  #232935;
+  --border-default: #313947;
+  --border-strong:  #47505F;
+
+  --text-primary:   var(--neutral-100);
+  --text-secondary: var(--neutral-400);
+  --text-muted:     #7F8799; /* V.18: 4.5:1 op surface-raised */
+  --text-inverse:   var(--neutral-950);
+
+  --interactive:        var(--brand-400);
+  --interactive-hover:  var(--brand-300);
+  --interactive-subtle: #1E2140;
+  --focus-ring:         var(--brand-300);
+
+  --outcome-independent-bg: #14291F;
+  --outcome-independent-br: #2F5C43;
+  --outcome-independent-fg: #6FCB99;
+  --outcome-attention-bg:   #2C2113;
+  --outcome-attention-br:   #6B4E1F;
+  --outcome-attention-fg:   #E2AC5F;
+  --outcome-doubt-bg:       #2E1818;
+  --outcome-doubt-br:       #6E3232;
+  --outcome-doubt-fg:       #E58A8A;
+
+  --alert-fg:  #E58A8A;
+  --alert-br:  #6E3232;
+  --danger-fg: #E58A8A;
+  --danger-br: #6E3232;
+
+  --shadow-sm: none;
+  --shadow-md: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   2. BASIS
+   ═══════════════════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 15px; line-height: 24px; font-weight: 400;
+  color: var(--text-primary);
+  background: var(--surface-sunken);
+  -webkit-font-smoothing: antialiased;
+}
+:where(a) { color: var(--interactive); text-decoration: none; }
+:where(a):hover { text-decoration: underline; }
+:where(button, input, select, textarea) { font: inherit; color: inherit; }
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--r-sm);
+}
+.num { font-variant-numeric: tabular-nums; }
+
+/* ═══════════════════════════════════════════════════════════════
+   3. DOCUMENT-CHROOM (alleen deze pagina, geen productcomponent)
+   ═══════════════════════════════════════════════════════════════ */
+.doc-top {
+  position: sticky; top: 0; z-index: 40;
+  display: flex; align-items: center; gap: 16px;
+  padding: 12px 24px;
+  background: var(--surface); border-bottom: 1px solid var(--border-subtle);
+}
+.doc-top__mark {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: 22px; letter-spacing: .01em; line-height: 1;
+}
+.doc-top__meta { font-size: 12px; color: var(--text-muted); line-height: 16px; }
+.doc-top__spacer { flex: 1; }
+
+.doc-shell { display: flex; gap: 40px; max-width: 1200px; margin: 0 auto; padding: 32px 24px 96px; }
+.doc-nav { display: none; }
+@media (min-width: 1024px) {
+  .doc-nav {
+    display: block; position: sticky; top: 84px; align-self: flex-start;
+    width: 180px; flex: none; font-size: 13px; line-height: 20px;
+  }
+  .doc-nav a { display: block; padding: 5px 0; color: var(--text-secondary); }
+  .doc-nav a:hover { color: var(--text-primary); text-decoration: none; }
+  .doc-nav .doc-nav__group { margin-top: 16px; font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .07em; }
+}
+.doc-body { flex: 1; min-width: 0; }
+
+.doc-lede {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: 28px; line-height: 38px; font-style: italic;
+  color: var(--text-secondary); margin: 0 0 40px; max-width: 34ch;
+}
+.doc-h1 { font-size: 30px; line-height: 38px; font-weight: 600; letter-spacing: -.015em; margin: 0 0 8px; }
+.doc-h2 {
+  font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -.01em;
+  margin: 0 0 4px; scroll-margin-top: 88px;
+}
+.doc-h3 { font-size: 17px; line-height: 26px; font-weight: 500; margin: 32px 0 8px; }
+.doc-section { margin-top: 64px; }
+.doc-section__num {
+  font-size: 12px; line-height: 16px; font-weight: 500;
+  letter-spacing: .09em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px;
+}
+.doc-p { color: var(--text-secondary); margin: 0 0 12px; max-width: 68ch; }
+.doc-p strong { color: var(--text-primary); font-weight: 500; }
+.doc-rule { border: 0; border-top: 1px solid var(--border-subtle); margin: 48px 0 0; }
+
+/* het regelblok: de norm onder het voorbeeld */
+.doc-rulebox {
+  border-left: 2px solid var(--border-default);
+  padding: 2px 0 2px 14px; margin: 12px 0 0;
+  font-size: 13px; line-height: 20px; color: var(--text-secondary); max-width: 68ch;
+}
+.doc-rulebox b { color: var(--text-primary); font-weight: 500; }
+
+/* demo-oppervlak */
+.demo {
+  background: var(--surface); border: 1px solid var(--border-subtle);
+  border-radius: var(--r-lg); padding: 24px; margin-top: 12px;
+}
+.demo--sunken { background: var(--surface-sunken); }
+.demo__row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.demo__stack { display: flex; flex-direction: column; gap: 12px; }
+.demo__label {
+  font-size: 12px; line-height: 16px; letter-spacing: .07em; text-transform: uppercase;
+  color: var(--text-muted); margin: 0 0 10px;
+}
+.demo__label + .demo__row, .demo__label + .demo__stack { margin-bottom: 0; }
+.demo__split { display: grid; gap: 20px; }
+@media (min-width: 720px) { .demo__split { grid-template-columns: 1fr 1fr; } }
+
+/* tokentabellen */
+.tok { display: grid; gap: 2px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.tok__cell { border-radius: var(--r-sm); overflow: hidden; }
+.tok__chip { height: 44px; border: 1px solid var(--border-subtle); border-radius: var(--r-sm); }
+.tok__name { font-size: 12px; line-height: 16px; margin-top: 5px; color: var(--text-primary); }
+.tok__val { font-size: 12px; line-height: 16px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+.scale-row {
+  display: flex; align-items: baseline; gap: 16px;
+  padding: 10px 0; border-bottom: 1px solid var(--border-subtle);
+}
+.scale-row:last-child { border-bottom: 0; }
+.scale-row__tag { flex: none; width: 92px; font-size: 12px; color: var(--text-muted); }
+.scale-row__spec { flex: none; width: 92px; font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.scale-row__sample { min-width: 0; }
+
+.space-bar { background: var(--interactive-subtle); border: 1px solid var(--brand-200); height: 20px; border-radius: 3px; }
+[data-theme="dark"] .space-bar { border-color: var(--brand-700); }
+
+/* ═══════════════════════════════════════════════════════════════
+   4. PRODUCTPRIMITIVES  (dit is de echte inventaris)
+   ═══════════════════════════════════════════════════════════════ */
+
+/* 4.1 Knop */
+.k-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 38px; padding: 0 16px;
+  border-radius: var(--r-md); border: 1px solid transparent;
+  font-size: 15px; font-weight: 500; line-height: 1;
+  cursor: pointer; white-space: nowrap;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
+}
+.k-btn--sm { height: 32px; padding: 0 12px; font-size: 13px; border-radius: var(--r-sm); }
+.k-btn--lg { height: 46px; padding: 0 22px; font-size: 17px; }
+.k-btn--block { width: 100%; }
+.k-btn--primary { background: var(--interactive); color: #fff; }
+.k-btn--primary:hover { background: var(--interactive-hover); }
+[data-theme="dark"] .k-btn--primary { color: var(--neutral-950); }
+.k-btn--secondary { background: var(--surface); color: var(--text-primary); border-color: var(--border-default); }
+.k-btn--secondary:hover { background: var(--surface-sunken); border-color: var(--border-strong); }
+.k-btn--ghost { background: transparent; color: var(--text-secondary); }
+.k-btn--ghost:hover { background: var(--surface-sunken); color: var(--text-primary); }
+.k-btn--danger { background: transparent; color: var(--danger-fg); border-color: var(--danger-br); }
+.k-btn--danger:hover { background: var(--outcome-doubt-bg); }
+.k-btn[disabled] { opacity: .45; cursor: not-allowed; }
+.k-btn__spin {
+  width: 14px; height: 14px; border-radius: 50%;
+  border: 2px solid currentColor; border-top-color: transparent;
+  animation: k-spin 700ms linear infinite;
+}
+@keyframes k-spin { to { transform: rotate(360deg); } }
+
+/* 4.2 Uitkomstpil */
+.k-outcome {
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 26px; padding: 0 12px 0 10px;
+  border-radius: var(--r-full); border: 1px solid;
+  font-size: 13px; font-weight: 500; line-height: 1;
+}
+.k-outcome__dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+.k-outcome--independent { background: var(--outcome-independent-bg); border-color: var(--outcome-independent-br); color: var(--outcome-independent-fg); }
+.k-outcome--attention  { background: var(--outcome-attention-bg);   border-color: var(--outcome-attention-br);   color: var(--outcome-attention-fg); }
+.k-outcome--doubt      { background: var(--outcome-doubt-bg);       border-color: var(--outcome-doubt-br);       color: var(--outcome-doubt-fg); }
+.k-outcome--lg { height: 32px; font-size: 15px; padding: 0 16px 0 13px; }
+
+/* 4.3 Statuschip (proces, neutraal) */
+.k-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 22px; padding: 0 9px;
+  border-radius: var(--r-sm); border: 1px solid var(--border-subtle);
+  background: var(--surface-sunken); color: var(--text-secondary);
+  font-size: 12px; font-weight: 500; line-height: 1;
+}
+.k-chip--solid { background: var(--interactive-subtle); border-color: transparent; color: var(--interactive-hover); }
+[data-theme="dark"] .k-chip--solid { color: var(--interactive); }
+.k-chip--alert { background: transparent; border-color: var(--alert-br); color: var(--alert-fg); }
+
+/* 4.4 Kaart */
+.k-card {
+  background: var(--surface-raised); border: 1px solid var(--border-subtle);
+  border-radius: var(--r-lg); box-shadow: var(--shadow-sm);
+}
+.k-card__head { padding: 16px 20px; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; gap: 12px; }
+.k-card__title { font-size: 17px; font-weight: 500; line-height: 26px; margin: 0; }
+.k-card__body { padding: 20px; }
+.k-card__foot { padding: 12px 20px; border-top: 1px solid var(--border-subtle); display: flex; gap: 8px; align-items: center; }
+
+/* 4.5 Formulier */
+.k-field { display: flex; flex-direction: column; gap: 6px; max-width: 420px; }
+.k-field__label { font-size: 13px; font-weight: 500; line-height: 20px; }
+.k-field__opt { color: var(--text-muted); font-weight: 400; }
+.k-field__help { font-size: 12px; line-height: 16px; color: var(--text-muted); }
+.k-field__error { font-size: 12px; line-height: 16px; color: var(--alert-fg); }
+.k-input {
+  height: 40px; padding: 0 12px; width: 100%;
+  background: var(--surface); color: var(--text-primary);
+  border: 1px solid var(--border-default); border-radius: var(--r-md);
+  transition: border-color 120ms ease-out;
+}
+textarea.k-input { height: auto; padding: 10px 12px; min-height: 88px; resize: vertical; line-height: 22px; }
+select.k-input { appearance: none; padding-right: 34px; cursor: pointer; }
+.k-input::placeholder { color: var(--text-muted); }
+.k-input:hover { border-color: var(--border-strong); }
+.k-input[aria-invalid="true"] { border-color: var(--alert-br); }
+.k-input[disabled] { background: var(--surface-sunken); color: var(--text-muted); cursor: not-allowed; }
+.k-select { position: relative; }
+.k-select__caret { position: absolute; right: 13px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--text-muted); }
+.k-affix { position: relative; }
+.k-affix__unit { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+.k-affix .k-input { padding-left: 28px; }
+.k-affix__suffix { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 13px; }
+
+.k-choice { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--border-subtle); border-radius: var(--r-md); cursor: pointer; background: var(--surface); }
+.k-choice:hover { border-color: var(--border-default); background: var(--surface-sunken); }
+.k-choice input { margin: 3px 0 0; accent-color: var(--interactive); width: 16px; height: 16px; flex: none; }
+.k-choice__text { font-size: 14px; line-height: 22px; }
+.k-choice__note { display: block; font-size: 12px; line-height: 16px; color: var(--text-muted); }
+.k-choice:has(input:checked) { border-color: var(--interactive); background: var(--interactive-subtle); }
+
+/* 4.6 Certificaatregel — bewust géén groen */
+.k-cert { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border-subtle); }
+.k-cert:last-child { border-bottom: 0; }
+.k-cert__icon {
+  width: 32px; height: 32px; flex: none; border-radius: var(--r-sm);
+  background: var(--surface-sunken); border: 1px solid var(--border-subtle);
+  display: grid; place-items: center; color: var(--text-muted);
+}
+.k-cert__main { flex: 1; min-width: 0; }
+.k-cert__name { font-size: 14px; line-height: 20px; font-weight: 500; }
+.k-cert__meta { font-size: 12px; line-height: 16px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.k-cert--soon .k-cert__meta { color: var(--text-secondary); }
+.k-cert--expired .k-cert__icon { border-color: var(--alert-br); color: var(--alert-fg); background: transparent; }
+.k-cert--expired .k-cert__meta { color: var(--alert-fg); }
+
+/* 4.7 Lijst */
+.k-list { border: 1px solid var(--border-subtle); border-radius: var(--r-lg); overflow: hidden; background: var(--surface-raised); }
+.k-list__row { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--border-subtle); }
+.k-list__row:last-child { border-bottom: 0; }
+.k-list__row:hover { background: var(--surface-sunken); }
+.k-list__primary { font-size: 14px; line-height: 20px; font-weight: 500; }
+.k-list__secondary { font-size: 12px; line-height: 18px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.k-list__head { background: var(--surface-sunken); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); padding: 9px 16px; border-bottom: 1px solid var(--border-subtle); display: grid; grid-template-columns: 1fr auto; }
+
+/* 4.8 Staten */
+.k-empty { text-align: center; padding: 40px 24px; }
+.k-empty__icon { width: 44px; height: 44px; margin: 0 auto 14px; border-radius: var(--r-lg); background: var(--surface-sunken); border: 1px solid var(--border-subtle); display: grid; place-items: center; color: var(--text-muted); }
+.k-empty__title { font-size: 17px; font-weight: 500; line-height: 26px; margin: 0 0 4px; }
+.k-empty__text { font-size: 14px; line-height: 22px; color: var(--text-secondary); margin: 0 auto 16px; max-width: 40ch; }
+.k-skel { background: var(--surface-sunken); border-radius: var(--r-sm); position: relative; overflow: hidden; }
+.k-skel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(128,138,160,.14), transparent); animation: k-shimmer 1400ms ease-in-out infinite; }
+@keyframes k-shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+.k-notice { display: flex; gap: 12px; padding: 14px 16px; border: 1px solid var(--border-subtle); border-radius: var(--r-md); background: var(--surface); }
+.k-notice--alert { border-color: var(--alert-br); }
+.k-notice__title { font-size: 14px; font-weight: 500; line-height: 22px; }
+.k-notice__text { font-size: 13px; line-height: 20px; color: var(--text-secondary); }
+
+/* 4.9 Modal */
+.k-modal { max-width: 440px; background: var(--surface-overlay); border: 1px solid var(--border-subtle); border-radius: var(--r-xl); box-shadow: var(--shadow-md); }
+.k-modal__body { padding: 24px; }
+.k-modal__title { font-size: 20px; font-weight: 600; line-height: 28px; margin: 0 0 8px; letter-spacing: -.01em; }
+.k-modal__foot { padding: 16px 24px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: flex-end; gap: 8px; }
+
+/* 4.10 Tabs */
+.k-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border-subtle); overflow-x: auto; }
+.k-tab { padding: 10px 12px; font-size: 14px; font-weight: 500; color: var(--text-secondary); border: 0; background: none; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.k-tab:hover { color: var(--text-primary); }
+.k-tab[aria-selected="true"] { color: var(--interactive); border-bottom-color: var(--interactive); }
+.k-tab__count { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+/* 4.11 Documentregel */
+.k-doc { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--border-subtle); border-radius: var(--r-md); background: var(--surface); }
+.k-doc__icon { width: 34px; height: 40px; flex: none; border: 1px solid var(--border-subtle); border-radius: 4px; background: var(--surface-sunken); display: grid; place-items: center; font-size: 10px; font-weight: 600; color: var(--text-muted); letter-spacing: .04em; }
+.k-drop { border: 1px dashed var(--border-default); border-radius: var(--r-md); padding: 24px; text-align: center; background: var(--surface-sunken); }
+
+/* 4.12 Attributie & bron */
+.k-attrib { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.k-attrib__avatar { width: 20px; height: 20px; border-radius: 50%; background: var(--interactive-subtle); color: var(--interactive-hover); display: grid; place-items: center; font-size: 10px; font-weight: 600; flex: none; }
+[data-theme="dark"] .k-attrib__avatar { color: var(--interactive); }
+.k-source { font-size: 12px; line-height: 18px; color: var(--text-muted); border-top: 1px solid var(--border-subtle); padding-top: 10px; margin-top: 14px; }
+
+/* 4.13 Avatar & partijwisselaar */
+.k-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--interactive-subtle); color: var(--interactive-hover); display: grid; place-items: center; font-size: 12px; font-weight: 600; flex: none; }
+[data-theme="dark"] .k-avatar { color: var(--interactive); }
+.k-switcher { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 1px solid var(--border-subtle); border-radius: var(--r-md); background: var(--surface); cursor: pointer; text-align: left; }
+.k-switcher:hover { border-color: var(--border-default); }
+.k-switcher__name { font-size: 13px; font-weight: 500; line-height: 18px; }
+.k-switcher__role { font-size: 11px; line-height: 14px; color: var(--text-muted); }
+
+/* ═══════════════════════════════════════════════════════════════
+   5. SHELL-DEMO
+   ═══════════════════════════════════════════════════════════════ */
+.shell { display: flex; border: 1px solid var(--border-subtle); border-radius: var(--r-lg); overflow: hidden; background: var(--surface-sunken); min-height: 320px; }
+.shell__rail { width: 216px; flex: none; background: var(--surface); border-right: 1px solid var(--border-subtle); padding: 12px 10px; display: flex; flex-direction: column; gap: 4px; }
+.shell__brand { font-family: "Instrument Serif", Georgia, serif; font-size: 19px; padding: 4px 8px 12px; }
+.shell__group { font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--text-muted); padding: 14px 8px 4px; }
+.shell__item { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: var(--r-sm); font-size: 13px; line-height: 20px; color: var(--text-secondary); }
+.shell__item:hover { background: var(--surface-sunken); color: var(--text-primary); text-decoration: none; }
+.shell__item--active { background: var(--interactive-subtle); color: var(--interactive-hover); font-weight: 500; }
+[data-theme="dark"] .shell__item--active { color: var(--interactive); }
+.shell__item--locked { color: var(--text-muted); }
+.shell__item--locked:hover { background: var(--surface-sunken); }
+.shell__badge { margin-left: auto; font-size: 11px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.shell__main { flex: 1; min-width: 0; padding: 20px; }
+.shell__dot { width: 16px; height: 16px; flex: none; display: grid; place-items: center; color: currentColor; opacity: .75; }
+@media (max-width: 640px) { .shell__rail { width: 52px; padding: 12px 6px; } .shell__label, .shell__group, .shell__brand, .shell__badge { display: none; } .shell__item { justify-content: center; } }
+
+/* ═══════════════════════════════════════════════════════════════
+   6. DOCUMENTATIEPATRONEN (§6–§10)
+   ═══════════════════════════════════════════════════════════════ */
+.tbl { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 20px; }
+.tbl th {
+  text-align: left; font-weight: 500; font-size: 12px; letter-spacing: .05em;
+  text-transform: uppercase; color: var(--text-muted);
+  padding: 0 12px 8px 0; border-bottom: 1px solid var(--border-default); white-space: nowrap;
+}
+.tbl td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--border-subtle); vertical-align: top; color: var(--text-secondary); }
+.tbl td:first-child { color: var(--text-primary); font-weight: 500; white-space: nowrap; }
+.tbl tr:last-child td { border-bottom: 0; }
+.tbl code { font-size: 12px; color: var(--text-primary); }
+.tbl-wrap { overflow-x: auto; }
+
+/* pagina-anatomie */
+.anat { border: 1px solid var(--border-default); border-radius: var(--r-md); overflow: hidden; max-width: 520px; }
+.anat__zone { padding: 12px 14px; border-bottom: 1px dashed var(--border-default); position: relative; }
+.anat__zone:last-child { border-bottom: 0; }
+.anat__tag {
+  font-size: 11px; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--text-muted); display: block; margin-bottom: 4px;
+}
+.anat__fill { background: var(--surface-sunken); border-radius: 4px; height: 10px; }
+.anat--optional { background: repeating-linear-gradient(135deg, transparent, transparent 6px, var(--surface-sunken) 6px, var(--surface-sunken) 12px); }
+
+/* zeg dit / niet dat */
+.say { display: grid; gap: 1px; background: var(--border-subtle); border: 1px solid var(--border-subtle); border-radius: var(--r-md); overflow: hidden; }
+@media (min-width: 640px) { .say { grid-template-columns: 1fr 1fr; } }
+.say__cell { background: var(--surface); padding: 12px 14px; font-size: 14px; line-height: 22px; }
+.say__head { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); display: block; margin-bottom: 4px; }
+.say__no { color: var(--text-muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+
+/* controlelijst */
+.check { list-style: none; margin: 0; padding: 0; font-size: 14px; line-height: 22px; }
+.check li { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border-subtle); color: var(--text-secondary); }
+.check li:last-child { border-bottom: 0; }
+.check li::before { content: "☐"; color: var(--text-muted); flex: none; }
+.check b { color: var(--text-primary); font-weight: 500; }
+
+/* contrastdemo */
+.ctr { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+.ctr__box { padding: 10px 12px; border-radius: var(--r-sm); border: 1px solid var(--border-subtle); font-size: 13px; line-height: 20px; }
+.ctr__ratio { display: block; font-size: 11px; opacity: .75; font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="doc-top">
+  <div>
+    <div class="doc-top__mark">Kordis</div>
+    <div class="doc-top__meta">KORDIS-DESIGN · v1.3 · §1–§10 compleet</div>
+  </div>
+  <div class="doc-top__spacer"></div>
+  <button class="k-btn k-btn--secondary k-btn--sm" id="themeBtn" aria-pressed="false">
+    <span id="themeIcon" aria-hidden="true">◐</span><span id="themeLabel">Donker</span>
+  </button>
+</header>
+
+<div class="doc-shell">
+  <nav class="doc-nav" aria-label="Inhoud">
+    <div class="doc-nav__group" style="margin-top:0">Document</div>
+    <a href="#s1">1 · Uitgangspunten</a>
+    <a href="#s2">2 · Kleurtokens</a>
+    <a href="#s3">3 · Typografie &amp; ruimte</a>
+    <a href="#s4">4 · Primitives</a>
+    <a href="#s5">5 · De drie shells</a>
+    <a href="#s6">6 · Layout &amp; anatomie</a>
+    <a href="#s7">7 · Statuspatronen</a>
+    <a href="#s8">8 · Schrijfregels</a>
+    <a href="#s9">9 · Toegankelijkheid</a>
+    <a href="#s10">10 · Grenzen</a>
+    <div class="doc-nav__group">Primitives</div>
+    <a href="#p-btn">Knoppen</a>
+    <a href="#p-outcome">Uitkomst &amp; status</a>
+    <a href="#p-cert">Certificaten</a>
+    <a href="#p-card">Kaarten</a>
+    <a href="#p-form">Formuliervelden</a>
+    <a href="#p-question">Checklistvraag</a>
+    <a href="#p-list">Lijsten</a>
+    <a href="#p-states">Leeg, laden, fout</a>
+    <a href="#p-modal">Modal &amp; tabs</a>
+    <a href="#p-docs">Documenten</a>
+    <a href="#p-attrib">Attributie &amp; bron</a>
+    <a href="#p-filter">Zoeken &amp; filteren</a>
+    <a href="#p-autosave">Automatisch bewaren</a>
+    <a href="#p-commit">Bevestigen</a>
+    <a href="#p-rate">Tariefblok</a>
+    <a href="#p-help">Helpverwijzing</a>
+  </nav>
+
+  <main class="doc-body">
+
+    <p class="doc-lede">Een interface die mensen iets vertelt over hun fiscale risico moet vooral één ding doen: kalm blijven.</p>
+
+    <!-- ═══════════ §1 ═══════════ -->
+    <section class="doc-section" id="s1" style="margin-top:0">
+      <div class="doc-section__num">Sectie 1</div>
+      <h2 class="doc-h2">Uitgangspunten</h2>
+      <p class="doc-p">Zeven regels waar elke latere beslissing aan getoetst wordt. Bij twijfel wint de regel, niet de smaak.</p>
+
+      <div class="demo">
+        <div class="demo__stack" style="gap:18px">
+          <div><strong>1 · Rust boven signaal.</strong><br><span style="color:var(--text-secondary)">Het overgrote deel van het scherm is neutraal. Kleur is schaars en juist daarom leesbaar.</span></div>
+          <div><strong>2 · Tekst draagt de betekenis, kleur bevestigt hem.</strong><br><span style="color:var(--text-secondary)">Nooit kleur als enige drager. "Aandachtspunten" staat er als woord; oranje is de echo.</span></div>
+          <div><strong>3 · Groen bestaat op één plek.</strong><br><span style="color:var(--text-secondary)">Uitsluitend de uitkomst <em>Zelfstandig</em>. Geen groene opslaan-knop, geen groene succesmelding, geen groen vinkje bij een geldig certificaat.</span></div>
+          <div><strong>4 · Aantoonbaarheid is zichtbaar.</strong><br><span style="color:var(--text-secondary)">Elk vastgelegd feit toont wie en wanneer. Dat is geen metadata, dat is het product.</span></div>
+          <div><strong>5 · Eén kolom, één taak.</strong><br><span style="color:var(--text-secondary)">Mensen vullen dit in op een laadperron. Elke pagina heeft één primaire handeling.</span></div>
+          <div><strong>6 · Het product beschrijft, het oordeelt niet.</strong><br><span style="color:var(--text-secondary)">Geen goedgekeurd, afgekeurd, onveilig of fout. De beoordelaar is altijd een mens met een naam.</span></div>
+          <div><strong>7 · Leeg is een staat, geen ongeluk.</strong><br><span style="color:var(--text-secondary)">Elke lege lijst legt uit wat er komt en hoe je begint.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="doc-rule">
+
+    <!-- ═══════════ §2 ═══════════ -->
+    <section class="doc-section" id="s2">
+      <div class="doc-section__num">Sectie 2</div>
+      <h2 class="doc-h2">Kleurtokens</h2>
+      <p class="doc-p">Componenten raken <strong>nooit</strong> een ruwe kleurwaarde aan — alleen semantische tokens. Dat is de enige manier waarop donkere modus niet ontaardt in honderd uitzonderingen, en de enige manier waarop regel 3 afdwingbaar blijft.</p>
+      <div class="doc-rulebox">
+        <b>primitief</b> <code>--neutral-700</code> → <b>semantisch</b> <code>--text-secondary</code> → <b>component</b> <code>color: var(--text-secondary)</code>
+      </div>
+
+      <h3 class="doc-h3">2.1 Neutraal</h3>
+      <p class="doc-p">Koel, met een lichte blauwe ondertoon zodat het merkindigo er niet vreemd op staat.</p>
+      <div class="demo">
+        <div class="tok" id="tokNeutral"></div>
+      </div>
+
+      <h3 class="doc-h3">2.2 Merk</h3>
+      <p class="doc-p">Diep indigo, hue ≈245. Bewust op maximale afstand van de drie signaalkleuren, zodat merk en betekenis elkaar nergens raken. Blauw leest bovendien als klikbaar — merk en interactie vallen samen, wat één kleur bespaart.</p>
+      <div class="demo">
+        <div class="tok" id="tokBrand"></div>
+      </div>
+
+      <h3 class="doc-h3">2.3 Signaal</h3>
+      <p class="doc-p">Gedempt, niet fluoriserend. Elk met drie stops: zachte achtergrond, rand, en een voorgrond die ≥4.5:1 haalt.</p>
+      <div class="demo">
+        <div class="tok" id="tokSignal"></div>
+      </div>
+
+      <h3 class="doc-h3">2.4 De semantische laag</h3>
+      <div class="demo">
+        <div class="demo__split">
+          <div>
+            <p class="demo__label">Oppervlak &amp; rand</p>
+            <div class="tok" id="tokSurface"></div>
+          </div>
+          <div>
+            <p class="demo__label">Tekst &amp; interactie</p>
+            <div class="tok" id="tokText"></div>
+          </div>
+        </div>
+      </div>
+      <div class="doc-rulebox" style="margin-top:16px">
+        <b>Donkere modus is geen omkering.</b> Hoogte wordt licht in plaats van schaduw — <code>surface-sunken</code> → <code>surface</code> → <code>surface-raised</code> → <code>surface-overlay</code> — en de signaalkleuren worden ontzadigd én opgelicht, want verzadigd rood op donker leest als een storing. Schaduwen staan uit.
+      </div>
+
+      <h3 class="doc-h3">2.5 De regel die dit bewaakt</h3>
+      <p class="doc-p">Rood komt op twee plekken voor: de uitkomst <em>Twijfel</em> en "actie vereist" (verlopen certificaat, verstreken termijn). Dat is bewust — voor de gebruiker betekenen ze hetzelfde: er moet iets gebeuren. <strong>Het onderscheid zit in de vorm, niet in de kleur.</strong></p>
+      <div class="demo">
+        <div class="demo__split">
+          <div>
+            <p class="demo__label">Uitkomst = altijd een pil met woord</p>
+            <span class="k-outcome k-outcome--doubt"><span class="k-outcome__dot"></span>Twijfel</span>
+          </div>
+          <div>
+            <p class="demo__label">Actie vereist = altijd een regel met datum</p>
+            <div class="k-cert k-cert--expired" style="border-bottom:0;padding:0">
+              <div class="k-cert__icon" aria-hidden="true">!</div>
+              <div class="k-cert__main">
+                <div class="k-cert__name">VCA Basis</div>
+                <div class="k-cert__meta">Verlopen op 14-03-2026</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="doc-rulebox">Groen en oranje blijven exclusief van de uitkomst. <b>Certificaten zijn in orde door neutraal te zijn</b> — geen groen vinkje, want dan staat een dossierpagina vol met drie soorten oranje die verschillende dingen betekenen.</div>
+    </section>
+
+    <hr class="doc-rule">
+
+    <!-- ═══════════ §3 ═══════════ -->
+    <section class="doc-section" id="s3">
+      <div class="doc-section__num">Sectie 3</div>
+      <h2 class="doc-h2">Typografie, ruimte, vorm</h2>
+      <p class="doc-p"><strong>Instrument Sans</strong> voor de hele applicatie — genoeg karakter om niet als standaard-SaaS te lezen, rustig genoeg voor lange formulieren. <strong>Instrument Serif</strong> is gereserveerd voor het woordmerk, de marketingsite en de omslag van de pdf-export. In de app komt de serif niet voor.</p>
+
+      <div class="demo">
+        <div class="scale-row"><span class="scale-row__tag">text-2xl</span><span class="scale-row__spec">30 / 38 · 600</span><span class="scale-row__sample" style="font-size:30px;line-height:38px;font-weight:600;letter-spacing:-.015em">Dossier Mark de Wit</span></div>
+        <div class="scale-row"><span class="scale-row__tag">text-xl</span><span class="scale-row__spec">24 / 32 · 600</span><span class="scale-row__sample" style="font-size:24px;line-height:32px;font-weight:600;letter-spacing:-.01em">Dossier Mark de Wit</span></div>
+        <div class="scale-row"><span class="scale-row__tag">text-lg</span><span class="scale-row__spec">20 / 28 · 600</span><span class="scale-row__sample" style="font-size:20px;line-height:28px;font-weight:600">Ondernemers-intake</span></div>
+        <div class="scale-row"><span class="scale-row__tag">text-md</span><span class="scale-row__spec">17 / 26 · 500</span><span class="scale-row__sample" style="font-size:17px;line-height:26px;font-weight:500">Certificaten en verzekeringen</span></div>
+        <div class="scale-row"><span class="scale-row__tag">text-base</span><span class="scale-row__spec">15 / 24 · 400</span><span class="scale-row__sample">Beantwoord de vragen zoals de werkwijze feitelijk is.</span></div>
+        <div class="scale-row"><span class="scale-row__tag">text-sm</span><span class="scale-row__spec">13 / 20 · 400</span><span class="scale-row__sample" style="font-size:13px;line-height:20px">Beantwoord de vragen zoals de werkwijze feitelijk is.</span></div>
+        <div class="scale-row"><span class="scale-row__tag">text-xs</span><span class="scale-row__spec">12 / 16 · 500</span><span class="scale-row__sample" style="font-size:12px;line-height:16px;font-weight:500">Vastgelegd door Pascal Vermeer · 11-08-2026 14:22</span></div>
+      </div>
+      <div class="doc-rulebox">Drie gewichten: 400, 500, 600. Geen 700 in de app. Alle datums, tarieven, uren en bedragen krijgen <code>font-variant-numeric: tabular-nums</code> — <span class="num">€ 47,50</span> · <span class="num">14-03-2026</span> · <span class="num">08:00–17:30</span>.</div>
+
+      <h3 class="doc-h3">3.2 Ruimte</h3>
+      <p class="doc-p">Basis 4px. Toegestaan: 4, 8, 12, 16, 20, 24, 32, 40, 48, 64. Niets ertussen.</p>
+      <div class="demo">
+        <div class="demo__stack" style="gap:8px" id="spaceScale"></div>
+      </div>
+      <div class="doc-rulebox">
+        Content <b>max-w-4xl</b> · formulieren <b>max-w-xl</b> (een invoerveld van 900px leest niemand prettig) · tabellen tot <b>max-w-6xl</b> · zijbalk <b>52px</b> ingeklapt en <b>240px</b> uitgeklapt · paginapadding 16 / 24 / 32.
+      </div>
+
+      <h3 class="doc-h3">3.3 Vorm en hoogte</h3>
+      <div class="demo">
+        <p class="demo__label">Radii</p>
+        <div class="demo__row" style="margin-bottom:24px">
+          <div style="width:72px;height:52px;background:var(--surface-sunken);border:1px solid var(--border-subtle);border-radius:6px;display:grid;place-items:center;font-size:12px;color:var(--text-muted)">6</div>
+          <div style="width:72px;height:52px;background:var(--surface-sunken);border:1px solid var(--border-subtle);border-radius:8px;display:grid;place-items:center;font-size:12px;color:var(--text-muted)">8</div>
+          <div style="width:72px;height:52px;background:var(--surface-sunken);border:1px solid var(--border-subtle);border-radius:12px;display:grid;place-items:center;font-size:12px;color:var(--text-muted)">12</div>
+          <div style="width:72px;height:52px;background:var(--surface-sunken);border:1px solid var(--border-subtle);border-radius:16px;display:grid;place-items:center;font-size:12px;color:var(--text-muted)">16</div>
+          <div style="width:72px;height:52px;background:var(--surface-sunken);border:1px solid var(--border-subtle);border-radius:999px;display:grid;place-items:center;font-size:12px;color:var(--text-muted)">vol</div>
+        </div>
+        <p class="demo__label">Elevatie — drie niveaus, in donkere modus doet de oppervlaktetrap het werk</p>
+        <div class="demo__row">
+          <div style="width:120px;height:56px;background:var(--surface);border:1px solid var(--border-subtle);border-radius:12px;display:grid;place-items:center;font-size:12px;color:var(--text-muted)">vlak</div>
+          <div style="width:120px;height:56px;background:var(--surface-raised);border:1px solid var(--border-subtle);border-radius:12px;box-shadow:var(--shadow-sm);display:grid;place-items:center;font-size:12px;color:var(--text-muted)">kaart</div>
+          <div style="width:120px;height:56px;background:var(--surface-overlay);border:1px solid var(--border-subtle);border-radius:12px;box-shadow:var(--shadow-md);display:grid;place-items:center;font-size:12px;color:var(--text-muted)">overlay</div>
+        </div>
+      </div>
+      <div class="doc-rulebox">Focus is altijd zichtbaar: 2px <code>--focus-ring</code> met 2px offset. Beweging: 120ms micro, 200ms overlays, <code>ease-out</code>, en alles uit bij <code>prefers-reduced-motion</code>. Tab door deze pagina om het te controleren.</div>
+    </section>
+
+    <hr class="doc-rule">
+
+    <!-- ═══════════ §4 ═══════════ -->
+    <section class="doc-section" id="s4">
+      <div class="doc-section__num">Sectie 4</div>
+      <h2 class="doc-h2">Primitives</h2>
+      <p class="doc-p">De volledige inventaris waar KORDIS-COMPONENTS straks op voortbouwt. Alles hieronder is echt gerenderd, niet beschreven.</p>
+
+      <!-- knoppen -->
+      <h3 class="doc-h3" id="p-btn">4.1 Knoppen</h3>
+      <div class="demo">
+        <p class="demo__label">Varianten</p>
+        <div class="demo__row" style="margin-bottom:24px">
+          <button class="k-btn k-btn--primary">Dossier vastleggen</button>
+          <button class="k-btn k-btn--secondary">Concept opslaan</button>
+          <button class="k-btn k-btn--ghost">Annuleren</button>
+          <button class="k-btn k-btn--danger">Boeking verwijderen</button>
+        </div>
+        <p class="demo__label">Maten</p>
+        <div class="demo__row" style="margin-bottom:24px">
+          <button class="k-btn k-btn--primary k-btn--sm">Klein</button>
+          <button class="k-btn k-btn--primary">Standaard</button>
+          <button class="k-btn k-btn--primary k-btn--lg">Groot</button>
+        </div>
+        <p class="demo__label">Staten</p>
+        <div class="demo__row">
+          <button class="k-btn k-btn--primary" disabled>Uitgeschakeld</button>
+          <button class="k-btn k-btn--primary"><span class="k-btn__spin" aria-hidden="true"></span>Bezig met vastleggen</button>
+          <button class="k-btn k-btn--secondary"><span aria-hidden="true">↓</span>Pdf downloaden</button>
+        </div>
+      </div>
+      <div class="doc-rulebox">
+        <b>Eén primaire knop per scherm.</b> Nooit twee gevulde knoppen naast elkaar — dan is er geen primaire handeling meer.<br>
+        <b>Destructief is nooit gevuld.</b> Rand en tekst in rood, meer niet; een groot rood vlak schreeuwt harder dan de handeling verdient, en gevuld rood zou concurreren met de uitkomstpil.<br>
+        <b>Het werkwoord blijft hetzelfde door de hele flow.</b> Knop "Vastleggen" → melding "Vastgelegd". Nooit "Verzenden" op een knop die iets opslaat.
+      </div>
+
+      <!-- uitkomst -->
+      <h3 class="doc-h3" id="p-outcome">4.2 Uitkomstpil &amp; statuschip</h3>
+      <div class="demo">
+        <p class="demo__label">Uitkomst — de enige plek in het product waar groen en oranje voorkomen</p>
+        <div class="demo__row" style="margin-bottom:10px">
+          <span class="k-outcome k-outcome--independent"><span class="k-outcome__dot"></span>Zelfstandig</span>
+          <span class="k-outcome k-outcome--attention"><span class="k-outcome__dot"></span>Aandachtspunten</span>
+          <span class="k-outcome k-outcome--doubt"><span class="k-outcome__dot"></span>Twijfel</span>
+        </div>
+        <div class="demo__row" style="margin-bottom:24px">
+          <span class="k-outcome k-outcome--attention k-outcome--lg"><span class="k-outcome__dot"></span>Aandachtspunten</span>
+          <span style="font-size:13px;color:var(--text-muted)">— grote variant, alleen bovenaan een dossier</span>
+        </div>
+        <p class="demo__label">Statuschip — procesvoortgang, altijd neutraal</p>
+        <div class="demo__row">
+          <span class="k-chip">Concept</span>
+          <span class="k-chip">Wacht op antwoord</span>
+          <span class="k-chip k-chip--solid">Ondertekend</span>
+          <span class="k-chip">Ingetrokken</span>
+          <span class="k-chip k-chip--alert">Termijn verstreken</span>
+        </div>
+      </div>
+      <div class="doc-rulebox">
+        <b>Een uitkomstpil staat nooit alleen.</b> Direct ernaast of eronder staat de onderbouwing — welke gezichtspunten, welke checklistversie — één klik verderop. Een kleur zonder herleidbaarheid is een oordeel, en dat mag Kordis niet vellen.<br>
+        <b>De onderbouwing is een telling, nooit een cijfer.</b> Geen score, geen percentage, geen voortgangsbalk, geen "7 van de 9". De Hoge Raad heeft bepaald dat er tussen de gezichtspunten geen rangorde bestaat; een getal zou er een suggereren. De onderbouwing benoemt dus welke gezichtspunten de andere kant op wijzen, bij naam.<br>
+        <b>Statuschips gebruiken nooit signaalkleuren</b>, met één uitzondering: een verstreken termijn, en die krijgt alleen rand en tekst.
+      </div>
+
+      <div class="demo demo--sunken" style="margin-top:16px">
+        <p class="demo__label">Samengesteld: de uitkomst met zijn onderbouwing</p>
+        <div class="k-card" style="max-width:520px">
+          <div class="k-card__body">
+            <div style="display:flex;align-items:flex-start;gap:14px">
+              <span class="k-outcome k-outcome--attention k-outcome--lg" style="margin-top:2px"><span class="k-outcome__dot"></span>Aandachtspunten</span>
+            </div>
+            <p style="margin:14px 0 4px;font-size:14px;line-height:22px;color:var(--text-secondary)">Twee gezichtspunten wijzen richting dienstbetrekking:</p>
+            <ul style="margin:0 0 14px;padding-left:18px;font-size:14px;line-height:22px;color:var(--text-secondary)">
+              <li>De werktijden worden door de opdrachtgever bepaald</li>
+              <li>Er wordt gewerkt met materiaal van de opdrachtgever</li>
+            </ul>
+            <a href="#p-outcome" style="font-size:14px">Bekijk de volledige onderbouwing</a>
+            <div class="k-source">Checklist 2026.1 · functieprofiel Licht­technicus · afwegingskader Belastingdienst, versie 16-04-2026</div>
+            <div class="k-attrib" style="margin-top:10px"><span class="k-attrib__avatar">PV</span>Beoordeeld door Pascal Vermeer · 11-08-2026 14:22</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- certificaten -->
+      <h3 class="doc-h3" id="p-cert">4.3 Certificaatregel</h3>
+      <div class="demo">
+        <div style="max-width:480px">
+          <div class="k-cert">
+            <div class="k-cert__icon" aria-hidden="true">▤</div>
+            <div class="k-cert__main">
+              <div class="k-cert__name">VCA Basis</div>
+              <div class="k-cert__meta">Geldig tot 02-11-2028</div>
+            </div>
+            <button class="k-btn k-btn--ghost k-btn--sm">Bekijken</button>
+          </div>
+          <div class="k-cert k-cert--soon">
+            <div class="k-cert__icon" aria-hidden="true">▤</div>
+            <div class="k-cert__main">
+              <div class="k-cert__name">Heftruckcertificaat</div>
+              <div class="k-cert__meta">Verloopt over 23 dagen · 05-09-2026</div>
+            </div>
+            <button class="k-btn k-btn--secondary k-btn--sm">Vernieuwen</button>
+          </div>
+          <div class="k-cert k-cert--expired">
+            <div class="k-cert__icon" aria-hidden="true">!</div>
+            <div class="k-cert__main">
+              <div class="k-cert__name">BHV</div>
+              <div class="k-cert__meta">Verlopen op 14-03-2026</div>
+            </div>
+            <button class="k-btn k-btn--secondary k-btn--sm">Uploaden</button>
+          </div>
+        </div>
+      </div>
+      <div class="doc-rulebox">
+        <b>Geldig is neutraal.</b> Geen groen vinkje — de afwezigheid van signaal ís het signaal. Alleen wat aandacht vraagt krijgt nadruk, en alleen wat verlopen is krijgt kleur.<br>
+        <b>Elke regel toont een datum</b>, ook de geldige. Dat is de vorm die deze status onderscheidt van een uitkomst (§2.5).
+      </div>
+
+      <!-- kaarten -->
+      <h3 class="doc-h3" id="p-card">4.4 Kaart</h3>
+      <div class="demo demo--sunken">
+        <div class="demo__split">
+          <div class="k-card">
+            <div class="k-card__head">
+              <h4 class="k-card__title">Boeking</h4>
+              <span class="k-chip" style="margin-left:auto">Concept</span>
+            </div>
+            <div class="k-card__body">
+              <div style="display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:14px;line-height:22px">
+                <span style="color:var(--text-muted)">Persoon</span><span>Mark de Wit</span>
+                <span style="color:var(--text-muted)">Functie</span><span>Lichttechnicus</span>
+                <span style="color:var(--text-muted)">Periode</span><span class="num">17 – 19 augustus 2026</span>
+                <span style="color:var(--text-muted)">Tarief</span><span class="num">€ 47,50 per uur</span>
+                <span style="color:var(--text-muted)">Werkland</span><span>Nederland</span>
+              </div>
+            </div>
+            <div class="k-card__foot">
+              <button class="k-btn k-btn--primary k-btn--sm">Naar het dossier</button>
+              <button class="k-btn k-btn--ghost k-btn--sm">Bewerken</button>
+            </div>
+          </div>
+          <div class="k-card">
+            <div class="k-card__head"><h4 class="k-card__title">Project Lowlands 2026</h4></div>
+            <div class="k-card__body">
+              <div style="font-size:30px;line-height:38px;font-weight:600;letter-spacing:-.015em" class="num">12 <span style="font-size:17px;font-weight:400;color:var(--text-muted)">van de 14 dossiers compleet</span></div>
+              <p style="margin:8px 0 0;font-size:13px;line-height:20px;color:var(--text-secondary)">Twee boekingen wachten nog op ondertekening.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="doc-rulebox"><b>Een project telt op, het oordeelt niet.</b> Er bestaat geen projectstatus groen of rood — dat zou de individuele beoordeling verbergen waar de Belastingdienst juist naar kijkt. Een projectkaart mag daarom nooit een uitkomstpil tonen.</div>
+
+      <!-- formulier -->
+      <h3 class="doc-h3" id="p-form">4.5 Formuliervelden</h3>
+      <div class="demo">
+        <div class="demo__split">
+          <div class="demo__stack" style="gap:20px">
+            <div class="k-field">
+              <label class="k-field__label" for="f1">Naam van het project</label>
+              <input class="k-input" id="f1" value="Lowlands 2026">
+            </div>
+            <div class="k-field">
+              <label class="k-field__label" for="f2">Functieprofiel</label>
+              <div class="k-select">
+                <select class="k-input" id="f2">
+                  <option>Lichttechnicus</option>
+                  <option>Geluidstechnicus</option>
+                  <option>Rigger</option>
+                </select>
+                <span class="k-select__caret" aria-hidden="true">▾</span>
+              </div>
+              <span class="k-field__help">Bepaalt welke checklistvragen gelden en welke certificaten vereist zijn.</span>
+            </div>
+            <div class="k-field">
+              <label class="k-field__label" for="f3">Uurtarief</label>
+              <div class="k-affix">
+                <span class="k-affix__unit">€</span>
+                <input class="k-input num" id="f3" value="47,50" inputmode="decimal">
+              </div>
+              <span class="k-field__help">fairPACCT-starttarief voor dit profiel: <span class="num">€ 42,00</span>.</span>
+            </div>
+            <div class="k-field">
+              <label class="k-field__label" for="f4">Toelichting <span class="k-field__opt">— optioneel</span></label>
+              <textarea class="k-input" id="f4" placeholder="Wat is er afgesproken over de werkwijze?"></textarea>
+            </div>
+          </div>
+          <div class="demo__stack" style="gap:20px">
+            <div class="k-field">
+              <label class="k-field__label" for="f5">KvK-nummer</label>
+              <input class="k-input num" id="f5" value="8123456" aria-invalid="true" aria-describedby="f5e">
+              <span class="k-field__error" id="f5e">Een KvK-nummer heeft acht cijfers.</span>
+            </div>
+            <div class="k-field">
+              <label class="k-field__label" for="f6">Werkland</label>
+              <input class="k-input" id="f6" value="Nederland" disabled>
+              <span class="k-field__help">Vastgelegd bij het ondertekenen en niet meer te wijzigen.</span>
+            </div>
+            <div class="k-field">
+              <span class="k-field__label">Hoe wordt de opdracht uitgevoerd?</span>
+              <label class="k-choice"><input type="radio" name="demo-r" checked><span class="k-choice__text">Zelfstandig, met eigen werkwijze<span class="k-choice__note">De opdrachtnemer bepaalt hoe het werk wordt gedaan</span></span></label>
+              <label class="k-choice"><input type="radio" name="demo-r"><span class="k-choice__text">Volgens instructies van de opdrachtgever<span class="k-choice__note">Er wordt aangestuurd op de uitvoering</span></span></label>
+            </div>
+            <div class="k-field">
+              <label class="k-choice"><input type="checkbox" checked><span class="k-choice__text">Stuur een herinnering 30 dagen voor de vervaldatum</span></label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="doc-rulebox">
+        <b>Verplicht is de norm, optioneel wordt gemarkeerd</b> — met het woord "optioneel", niet met een asterisk. In een compliance-product is het aantal optionele velden klein genoeg dat dit de rustigste keuze is.<br>
+        <b>Hulptekst staat onder het veld, nooit als placeholder.</b> Een placeholder verdwijnt precies wanneer je hem nodig hebt.<br>
+        <b>Foutmeldingen zeggen wat er moet gebeuren</b>, niet wat er mis is. "Een KvK-nummer heeft acht cijfers", niet "Ongeldige invoer".
+      </div>
+
+      <!-- checklistvraag -->
+      <h3 class="doc-h3" id="p-question">4.6 De checklistvraag</h3>
+      <p class="doc-p">Het belangrijkste samengestelde onderdeel van het product. Hier wordt de data gemaakt waar het hele dossier op rust.</p>
+      <div class="demo demo--sunken">
+        <div class="k-card" style="max-width:560px">
+          <div class="k-card__body">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+              <span class="k-chip">Vraag 4 van 13</span>
+              <span style="font-size:12px;color:var(--text-muted)">Gezichtspunt: inbedding in de organisatie</span>
+            </div>
+            <p style="margin:0 0 4px;font-size:17px;line-height:26px;font-weight:500">Doet de opdrachtnemer hetzelfde werk als mensen in loondienst bij jou?</p>
+            <p style="margin:0 0 16px;font-size:13px;line-height:20px;color:var(--text-muted)">Beantwoord zoals het feitelijk gaat, niet zoals het op papier staat.</p>
+            <div class="demo__stack" style="gap:8px;max-width:none">
+              <label class="k-choice"><input type="radio" name="demo-q"><span class="k-choice__text">Nee, dit werk wordt alleen door ingehuurde specialisten gedaan</span></label>
+              <label class="k-choice"><input type="radio" name="demo-q" checked><span class="k-choice__text">Deels — er zijn eigen medewerkers met een vergelijkbare taak</span></label>
+              <label class="k-choice"><input type="radio" name="demo-q"><span class="k-choice__text">Ja, hetzelfde werk als eigen medewerkers</span></label>
+            </div>
+            <div class="k-field" style="max-width:none;margin-top:16px">
+              <label class="k-field__label" for="q-note">Toelichting <span class="k-field__opt">— optioneel, komt in het dossier</span></label>
+              <textarea class="k-input" id="q-note" style="min-height:64px" placeholder="Bijvoorbeeld: eigen technici doen de basisopbouw, ingehuurde riggers de hoogtewerkzaamheden."></textarea>
+            </div>
+            <div class="k-source">Vraag uit het afwegingskader Beoordeling arbeidsrelaties, versie 16-04-2026 · <a href="#p-question">bron</a></div>
+          </div>
+          <div class="k-card__foot" style="justify-content:space-between">
+            <button class="k-btn k-btn--ghost k-btn--sm">Vorige</button>
+            <div style="display:flex;gap:8px;align-items:center">
+              <span style="font-size:12px;color:var(--text-muted)">Automatisch bewaard</span>
+              <button class="k-btn k-btn--primary k-btn--sm">Volgende vraag</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="doc-rulebox">
+        <b>Eén vraag per scherm.</b> Negen gezichtspunten onder elkaar nodigt uit tot doorklikken; los gesteld nodigt elke vraag uit tot nadenken — en de kwaliteit van deze antwoorden is de waarde van het dossier.<br>
+        <b>Elke vraag toont zijn herkomst.</b> Bron, versie en datum staan eronder, niet in een aparte hulppagina.<br>
+        <b>De uitkomst verschijnt pas na de laatste vraag</b>, nooit live meelopend — anders leert de gebruiker welke antwoorden groen opleveren.
+      </div>
+
+      <!-- lijst -->
+      <h3 class="doc-h3" id="p-list">4.7 Lijst</h3>
+      <div class="demo demo--sunken">
+        <div class="k-list">
+          <div class="k-list__head"><span>Boeking</span><span>Dossier</span></div>
+          <div class="k-list__row">
+            <div><div class="k-list__primary">Mark de Wit · Lichttechnicus</div><div class="k-list__secondary">17 – 19 aug 2026 · € 47,50 p/u · Nederland</div></div>
+            <span class="k-outcome k-outcome--independent"><span class="k-outcome__dot"></span>Zelfstandig</span>
+          </div>
+          <div class="k-list__row">
+            <div><div class="k-list__primary">Sanne Bakker · Rigger</div><div class="k-list__secondary">16 – 20 aug 2026 · € 52,00 p/u · Nederland</div></div>
+            <span class="k-outcome k-outcome--attention"><span class="k-outcome__dot"></span>Aandachtspunten</span>
+          </div>
+          <div class="k-list__row">
+            <div><div class="k-list__primary">Youssef el Amrani · Stagehand</div><div class="k-list__secondary">17 aug 2026 · € 28,00 p/u · Nederland</div></div>
+            <span class="k-outcome k-outcome--doubt"><span class="k-outcome__dot"></span>Twijfel</span>
+          </div>
+          <div class="k-list__row">
+            <div><div class="k-list__primary">Lotte Jansen · Geluidstechnicus</div><div class="k-list__secondary">18 – 19 aug 2026 · € 49,00 p/u · België</div></div>
+            <span class="k-chip">Wacht op antwoord</span>
+          </div>
+        </div>
+      </div>
+      <div class="doc-rulebox"><b>Geen tabellen op mobiel.</b> Dezelfde data wordt een gestapelde regel: primaire tekst boven, alle secundaire waarden op één regel eronder gescheiden door <code>·</code>. Verklein dit venster om het te zien.</div>
+
+      <!-- staten -->
+      <h3 class="doc-h3" id="p-states">4.8 Leeg, laden, fout</h3>
+      <p class="doc-p">Elke pagina die data ophaalt levert alle drie deze staten. Ze horen bij het bouwplan van een pagina, niet bij de afwerking.</p>
+      <div class="demo demo--sunken">
+        <div class="demo__split">
+          <div class="k-card">
+            <div class="k-card__body">
+              <div class="k-empty">
+                <div class="k-empty__icon" aria-hidden="true">▤</div>
+                <p class="k-empty__title">Nog geen boekingen</p>
+                <p class="k-empty__text">Voeg de eerste persoon toe aan dit project. Het dossier wordt automatisch aangemaakt.</p>
+                <button class="k-btn k-btn--primary k-btn--sm">Persoon toevoegen</button>
+              </div>
+            </div>
+          </div>
+          <div class="demo__stack">
+            <div class="k-card">
+              <div class="k-card__body">
+                <div class="k-skel" style="height:14px;width:45%;margin-bottom:10px"></div>
+                <div class="k-skel" style="height:12px;width:70%;margin-bottom:18px"></div>
+                <div class="k-skel" style="height:14px;width:38%;margin-bottom:10px"></div>
+                <div class="k-skel" style="height:12px;width:62%"></div>
+              </div>
+            </div>
+            <div class="k-notice k-notice--alert">
+              <div>
+                <div class="k-notice__title">De boekingen konden niet worden geladen</div>
+                <div class="k-notice__text">Controleer je verbinding en probeer het opnieuw. Blijft het misgaan, stuur ons dan een bericht.</div>
+                <button class="k-btn k-btn--secondary k-btn--sm" style="margin-top:10px">Opnieuw proberen</button>
+              </div>
+            </div>
+            <div class="k-notice">
+              <div>
+                <div class="k-notice__title">Twee certificaten verlopen binnen 30 dagen</div>
+                <div class="k-notice__text">Mark de Wit en Sanne Bakker hebben een herinnering ontvangen.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="doc-rulebox"><b>Skeletten, geen spinners</b>, voor alles wat een vorm heeft. Een spinner hoort alleen in een knop, waar de vorm al vaststaat. <b>Foutmeldingen verontschuldigen zich niet</b> en zijn nooit vaag over wat er gebeurde.</div>
+
+      <!-- modal & tabs -->
+      <h3 class="doc-h3" id="p-modal">4.9 Modal &amp; tabs</h3>
+      <div class="demo demo--sunken">
+        <div class="demo__split">
+          <div class="k-modal">
+            <div class="k-modal__body">
+              <h4 class="k-modal__title">Dossier vastleggen?</h4>
+              <p style="margin:0;font-size:14px;line-height:22px;color:var(--text-secondary)">De antwoorden worden onwijzigbaar vastgelegd met jouw naam en het huidige tijdstip. Je kunt hierna nog wel documenten toevoegen.</p>
+            </div>
+            <div class="k-modal__foot">
+              <button class="k-btn k-btn--ghost">Annuleren</button>
+              <button class="k-btn k-btn--primary">Vastleggen</button>
+            </div>
+          </div>
+          <div>
+            <div class="k-tabs" role="tablist">
+              <button class="k-tab" role="tab" aria-selected="true">Checklist</button>
+              <button class="k-tab" role="tab" aria-selected="false">Documenten <span class="k-tab__count">3</span></button>
+              <button class="k-tab" role="tab" aria-selected="false">Buitenland</button>
+              <button class="k-tab" role="tab" aria-selected="false">Historie</button>
+            </div>
+            <p style="margin:14px 0 0;font-size:13px;line-height:20px;color:var(--text-muted)">Modules voegen tabs toe aan een bestaand record — nooit een eigen omgeving.</p>
+          </div>
+        </div>
+      </div>
+      <div class="doc-rulebox"><b>De bevestigingsknop herhaalt het werkwoord uit de titel.</b> "Vastleggen", niet "Bevestigen" of "OK". <b>Een modal onderbreekt alleen voor iets onomkeerbaars</b> — alles wat je terug kunt draaien gebeurt zonder tussenscherm, met een melding achteraf.</div>
+
+      <!-- documenten -->
+      <h3 class="doc-h3" id="p-docs">4.10 Documenten</h3>
+      <div class="demo">
+        <div class="demo__stack" style="max-width:480px">
+          <div class="k-doc">
+            <div class="k-doc__icon" aria-hidden="true">PDF</div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:14px;line-height:20px;font-weight:500">Opdrachtbevestiging — Mark de Wit</div>
+              <div style="font-size:12px;line-height:16px;color:var(--text-muted)" class="num">Ondertekend 11-08-2026 · 148 kB</div>
+            </div>
+            <span class="k-chip k-chip--solid">Ondertekend</span>
+          </div>
+          <div class="k-doc">
+            <div class="k-doc__icon" aria-hidden="true">PDF</div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:14px;line-height:20px;font-weight:500">Veiligheidsinstructies terrein</div>
+              <div style="font-size:12px;line-height:16px;color:var(--text-muted)" class="num">Toegevoegd 09-08-2026 · 2,1 MB</div>
+            </div>
+            <span class="k-chip">Wacht op handtekening</span>
+          </div>
+          <div class="k-drop">
+            <p style="margin:0 0 4px;font-size:14px;line-height:22px;font-weight:500">Sleep een bestand hierheen</p>
+            <p style="margin:0 0 12px;font-size:12px;line-height:16px;color:var(--text-muted)">Pdf, jpg of png · tot 10 MB</p>
+            <button class="k-btn k-btn--secondary k-btn--sm">Bestand kiezen</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- attributie -->
+      <h3 class="doc-h3" id="p-attrib">4.11 Attributie &amp; bronvermelding</h3>
+      <p class="doc-p">Twee kleine patronen die overal terugkomen en samen regel 4 en regel 6 dragen. Ze zien er onopvallend uit, en dat is precies goed — maar ze staan er altijd.</p>
+      <div class="demo">
+        <div class="demo__split">
+          <div>
+            <p class="demo__label">Attributie — bij elk vastgelegd feit</p>
+            <div class="demo__stack" style="gap:10px">
+              <div class="k-attrib"><span class="k-attrib__avatar">PV</span>Beoordeeld door Pascal Vermeer · 11-08-2026 14:22</div>
+              <div class="k-attrib"><span class="k-attrib__avatar">MW</span>Ondertekend door Mark de Wit · 11-08-2026 16:04 · IP 84.24.11.203</div>
+            </div>
+          </div>
+          <div>
+            <p class="demo__label">Bronvermelding — bij alles over wet- en regelgeving</p>
+            <div class="k-source" style="border-top:0;padding-top:0;margin-top:0">Afwegingskader Beoordeling arbeidsrelaties, versie 16-04-2026 · gecontroleerd op 01-08-2026 · <a href="#p-attrib">bron</a></div>
+            <div class="k-source">Landenregel België — Limosa · regelversie 2.1 · gecontroleerd op 12-07-2026 · <a href="#p-attrib">bron</a></div>
+          </div>
+        </div>
+      </div>
+      <div class="doc-rulebox"><b>Kordis staat nooit als beoordelaar in een dossier.</b> Er staat altijd een mens met een naam. Waar het product informatie geeft over wetgeving staat de bron, de versie en de datum van laatste controle erbij — geen uitzonderingen.</div>
+
+      <!-- zoek- en filterbalk -->
+      <h3 class="doc-h3" id="p-filter">4.12 Zoek- en filterbalk</h3>
+      <div class="demo demo--sunken">
+        <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:14px">
+          <div class="k-field" style="flex:1;min-width:200px;max-width:none">
+            <label class="k-field__label" for="fb-q">Zoek op persoon of project</label>
+            <input class="k-input" id="fb-q" value="Lowlands">
+          </div>
+          <div class="k-field" style="width:180px">
+            <label class="k-field__label" for="fb-o">Uitkomst</label>
+            <div class="k-select">
+              <select class="k-input" id="fb-o"><option>Twijfel</option><option>Alle uitkomsten</option><option>Zelfstandig</option><option>Aandachtspunten</option></select>
+              <span class="k-select__caret" aria-hidden="true">▾</span>
+            </div>
+          </div>
+          <div class="k-field" style="width:160px">
+            <label class="k-field__label" for="fb-s">Status</label>
+            <div class="k-select">
+              <select class="k-input" id="fb-s"><option>Alle statussen</option><option>Concept</option><option>Vastgelegd</option></select>
+              <span class="k-select__caret" aria-hidden="true">▾</span>
+            </div>
+          </div>
+        </div>
+        <div class="k-card">
+          <div class="k-card__body">
+            <div class="k-empty" style="padding:24px">
+              <p class="k-empty__title">Geen dossiers met deze filters</p>
+              <p class="k-empty__text">Wis de filters om alle dossiers te zien.</p>
+              <button class="k-btn k-btn--secondary k-btn--sm">Filters wissen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="doc-rulebox">
+        <b>De balk bewaart niets.</b> Zoekterm en filters staan in de URL, zodat teruggaan en een gedeelde link dezelfde lijst geven.<br>
+        <b>Filteren op uitkomst bestaat alleen op het dossieroverzicht.</b> Een uitkomstfilter in het netwerk of op projecten zou een label op een persoon of een project zijn.<br>
+        <b>Niets gevonden is een andere lege staat dan nog niets.</b> De eerste biedt één handeling: filters wissen. De tweede legt uit hoe je begint (§4.8).<br>
+        <b>Onder 640px</b> krijgt het zoekveld de volle breedte en zitten de filters achter één knop met een teller. Een getal, geen bol.
+      </div>
+
+      <!-- automatisch bewaren -->
+      <h3 class="doc-h3" id="p-autosave">4.13 Automatisch bewaren</h3>
+      <div class="demo">
+        <div class="demo__row" style="gap:32px;align-items:flex-start">
+          <div><p class="demo__label">Bezig</p><span style="font-size:12px;line-height:16px;color:var(--text-muted)">Bezig met bewaren</span></div>
+          <div><p class="demo__label">Bewaard</p><span style="font-size:12px;line-height:16px;color:var(--text-muted)">Automatisch bewaard</span></div>
+          <div><p class="demo__label">Mislukt</p><span style="display:inline-flex;align-items:center;gap:10px;font-size:12px;line-height:16px;color:var(--alert-fg);border:1px solid var(--alert-br);border-radius:var(--r-sm);padding:5px 6px 5px 10px">Niet bewaard <button class="k-btn k-btn--secondary k-btn--sm" style="height:26px">Opnieuw proberen</button></span></div>
+        </div>
+      </div>
+      <div class="doc-rulebox">
+        <b>Stil betekent: geen toast, geen vinkje, geen groen.</b> De tekst staat op een vaste plek naast de primaire knop en vraagt geen aandacht.<br>
+        <b>Mislukt is nooit stil.</b> Het is de enige staat met nadruk, hij verdwijnt niet vanzelf en hij blokkeert de volgende stap tot het antwoord bewaard is.<br>
+        <b>Het werkwoord is bewaren.</b> Vastleggen is gereserveerd voor wat onomkeerbaar is.
+      </div>
+
+      <!-- bevestiging bij onomkeerbare handelingen -->
+      <h3 class="doc-h3" id="p-commit">4.14 Bevestiging bij onomkeerbare handelingen</h3>
+      <div class="demo demo--sunken">
+        <div class="demo__split">
+          <div class="k-modal">
+            <div class="k-modal__body">
+              <h4 class="k-modal__title">Dossier vastleggen?</h4>
+              <p style="margin:0 0 12px;font-size:14px;line-height:22px;color:var(--text-secondary)">De antwoorden zijn hierna niet meer te wijzigen. Dit wordt vastgelegd:</p>
+              <ul style="margin:0;padding-left:18px;font-size:14px;line-height:22px;color:var(--text-secondary)">
+                <li>Jouw naam, Pascal Vermeer</li>
+                <li>Het tijdstip van nu</li>
+                <li>Een controlegetal over alle antwoorden</li>
+              </ul>
+            </div>
+            <div class="k-modal__foot">
+              <button class="k-btn k-btn--ghost">Annuleren</button>
+              <button class="k-btn k-btn--primary">Vastleggen</button>
+            </div>
+          </div>
+          <div class="k-modal">
+            <div class="k-modal__body">
+              <h4 class="k-modal__title">Dossier intrekken?</h4>
+              <p style="margin:0 0 12px;font-size:14px;line-height:22px;color:var(--text-secondary)">Het dossier blijft bewaard en leesbaar, met jouw naam en het tijdstip van intrekken erbij.</p>
+              <div class="k-field" style="max-width:none">
+                <label class="k-field__label" for="cd-r">Reden</label>
+                <textarea class="k-input" id="cd-r" style="min-height:64px"></textarea>
+                <span class="k-field__help">Komt in het dossier te staan.</span>
+              </div>
+            </div>
+            <div class="k-modal__foot">
+              <button class="k-btn k-btn--ghost">Annuleren</button>
+              <button class="k-btn k-btn--danger" disabled>Intrekken</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="doc-rulebox">
+        <b>Er staat wat er wordt vastgelegd, voordat het gebeurt.</b> Naam, tijdstip en bij ondertekenen ook e-mailadres en IP-adres. Een handtekening waarvan de ondertekenaar niet wist wat eraan hangt, is een zwakke handtekening.<br>
+        <b>Eén werkwoord door de hele flow.</b> Knop, titel, bevestigknop en melding achteraf: Vastleggen, "Dossier vastleggen?", Vastleggen, Vastgelegd.<br>
+        <b>Waar een reden verplicht is, blijft de knop uit tot hij is ingevuld.</b><br>
+        <b>Mislukt het, dan blijft de dialoog open</b> met de melding erin. Er is geen moment waarop iemand denkt dat iets is vastgelegd terwijl dat niet zo is.
+      </div>
+
+      <!-- tariefblok -->
+      <h3 class="doc-h3" id="p-rate">4.15 Tariefblok</h3>
+      <div class="demo demo--sunken">
+        <div class="k-card" style="max-width:520px">
+          <div class="k-card__body">
+            <div style="display:grid;grid-template-columns:170px 1fr;gap:6px 16px;font-size:14px;line-height:22px">
+              <span style="color:var(--text-muted)">Bevestigd tarief</span><span class="num">€ 28,00 per uur</span>
+              <span style="color:var(--text-muted)">Starttarief sector</span><span class="num">€ 34,00 per uur <span style="color:var(--text-muted)">(fairPACCT)</span></span>
+              <span style="color:var(--text-muted)">Bemiddeling</span><span class="num">€ 2,50 per uur aan Crewlink BV, betaald door de opdrachtgever</span>
+            </div>
+            <div class="k-notice" style="margin-top:16px">
+              <div>
+                <div class="k-notice__title">Dit tarief ligt op of onder de grens van het rechtsvermoeden</div>
+                <div class="k-notice__text">Bij een uurtarief tot en met die grens kan de opdrachtnemer zich beroepen op een rechtsvermoeden van werknemerschap. De grens die voor deze klus geldt, staat in de bron hieronder.</div>
+              </div>
+            </div>
+            <div class="k-source">Grens rechtsvermoeden van werknemerschap, versie 2027.1, gecontroleerd op 02-01-2027, <a href="#p-rate">bron</a></div>
+          </div>
+        </div>
+      </div>
+      <div class="doc-rulebox">
+        <b>Beide partijen zien hetzelfde blok.</b> Opdrachtgever en zzp'er krijgen dezelfde regels en dezelfde melding. Het platform beschermt ook de zwakke partij door beide kanten hetzelfde te tonen.<br>
+        <b>De melding beschrijft en adviseert niet.</b> Geen "te laag", geen "verhoog het tarief". Neutrale vorm: geen oranje, want oranje is van de uitkomst.<br>
+        <b>Het starttarief is een referentie, geen voorstel.</b> Het wordt nooit vooringevuld. Kordis zet geen tarieven.<br>
+        <b>De bemiddelingsvergoeding is niet te verbergen.</b> Staat hij in de boeking, dan staat hij hier, met wie hem ontvangt en wie hem betaalt.<br>
+        <b>Wie geen tarieven mag zien, ziet het hele blok niet.</b> Een gemaskeerd bedrag bestaat niet. Het voorbeeldbedrag van de grens staat hier bewust niet: dat komt uit de data, met zijn bron.
+      </div>
+
+      <!-- helpverwijzing -->
+      <h3 class="doc-h3" id="p-help">4.16 Helpverwijzing</h3>
+      <div class="demo">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:17px;line-height:26px;font-weight:500">Buitenland</span>
+          <a href="#p-help" aria-label="Uitleg: Werken in het buitenland, opent in een nieuw tabblad" style="display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid var(--border-default);color:var(--text-secondary);font-size:12px;font-weight:600;text-decoration:none">?</a>
+        </div>
+      </div>
+      <div class="doc-rulebox">
+        <b>Alleen naar een artikel onder Leren.</b> Het vraagteken heeft een tekstalternatief met de titel van het artikel en opent in een nieuw tabblad, zodat niemand halverwege een checklist zijn plek kwijtraakt.<br>
+        <b>Bestaat het artikel nog niet, dan staat er geen vraagteken.</b> Geen dode links.<br>
+        <b>Het vervangt geen hulptekst.</b> Wat iemand nodig heeft om een veld in te vullen staat onder het veld.
+      </div>
+    </section>
+
+    <hr class="doc-rule">
+
+    <!-- ═══════════ §5 ═══════════ -->
+    <section class="doc-section" id="s5">
+      <div class="doc-section__num">Sectie 5</div>
+      <h2 class="doc-h2">De drie shells</h2>
+      <p class="doc-p">De partij bepaalt de navigatie, niet de rol. Wie binnen een bedrijf eigenaar, planner of projectleider is, bepaalt alleen wat er <em>binnen</em> de shell zichtbaar is. Iemand die meerdere partijen heeft, wisselt bovenin — en wisselt daarmee van shell.</p>
+
+      <h3 class="doc-h3">5.1 Bedrijf</h3>
+      <div class="demo demo--sunken">
+        <div class="shell">
+          <div class="shell__rail">
+            <div class="shell__brand">Kordis</div>
+            <button class="k-switcher"><span class="k-avatar" style="width:26px;height:26px;font-size:11px">SL</span><span><span class="shell__label"><span class="k-switcher__name">Stagelight BV</span><span class="k-switcher__role">Opdrachtgever</span></span></span><span class="shell__badge" aria-hidden="true">⇅</span></button>
+            <div class="shell__group">Werk</div>
+            <a href="#s5" class="shell__item"><span class="shell__dot" aria-hidden="true">⌂</span><span class="shell__label">Start</span></a>
+            <a href="#s5" class="shell__item shell__item--active"><span class="shell__dot" aria-hidden="true">▦</span><span class="shell__label">Projecten</span></a>
+            <a href="#s5" class="shell__item"><span class="shell__dot" aria-hidden="true">▤</span><span class="shell__label">Dossiers</span><span class="shell__badge num">2</span></a>
+            <a href="#s5" class="shell__item"><span class="shell__dot" aria-hidden="true">◎</span><span class="shell__label">Netwerk</span></a>
+            <a href="#s5" class="shell__item"><span class="shell__dot" aria-hidden="true">◷</span><span class="shell__label">Agenda</span></a>
+            <a href="#s5" class="shell__item"><span class="shell__dot" aria-hidden="true">✎</span><span class="shell__label">Te ondertekenen</span><span class="shell__badge num">3</span></a>
+            <div class="shell__group">Modules</div>
+            <a href="#s5" class="shell__item shell__item--locked"><span class="shell__dot" aria-hidden="true">⬚</span><span class="shell__label">Planning</span><span class="shell__badge" aria-hidden="true">🔒</span></a>
+            <a href="#s5" class="shell__item shell__item--locked"><span class="shell__dot" aria-hidden="true">⬚</span><span class="shell__label">Uren</span><span class="shell__badge" aria-hidden="true">🔒</span></a>
+            <div style="margin-top:auto">
+              <a href="#s5" class="shell__item"><span class="shell__dot" aria-hidden="true">⚙</span><span class="shell__label">Instellingen</span></a>
+            </div>
+          </div>
+          <div class="shell__main">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+              <h4 style="margin:0;font-size:24px;line-height:32px;font-weight:600;letter-spacing:-.01em">Projecten</h4>
+              <button class="k-btn k-btn--primary k-btn--sm" style="margin-left:auto">Project toevoegen</button>
+            </div>
+            <div class="k-list">
+              <div class="k-list__row"><div><div class="k-list__primary">Lowlands 2026</div><div class="k-list__secondary">16 – 21 aug · Biddinghuizen · <span class="num">12 van de 14</span> dossiers compleet</div></div><span class="k-chip">Loopt</span></div>
+              <div class="k-list__row"><div><div class="k-list__primary">Bedrijfsfeest ING</div><div class="k-list__secondary">04 sep · Amsterdam · <span class="num">3 van de 3</span> dossiers compleet</div></div><span class="k-chip">Gepland</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="doc-rulebox"><b>Vergrendelde modules blijven staan.</b> Ze zijn zichtbaar maar gedimd, en klikken leidt naar Instellingen met de uitleg. Geen pop-ups, geen banners — de upsell is passief. Wat je nog niet hebt, zie je wel.</div>
+
+      <h3 class="doc-h3">5.2 Zzp'er</h3>
+      <div class="demo demo--sunken">
+        <div class="shell">
+          <div class="shell__rail">
+            <div class="shell__brand">Kordis</div>
+            <button class="k-switcher"><span class="k-avatar" style="width:26px;height:26px;font-size:11px">MW</span><span><span class="shell__label"><span class="k-switcher__name">Mark de Wit</span><span class="k-switcher__role">Zzp'er</span></span></span><span class="shell__badge" aria-hidden="true">⇅</span></button>
+            <div class="shell__group">Mijn werk</div>
+            <a href="#s5" class="shell__item shell__item--active"><span class="shell__dot" aria-hidden="true">▣</span><span class="shell__label">Werk-paspoort</span></a>
+            <a href="#s5" class="shell__item"><span class="shell__dot" aria-hidden="true">▦</span><span class="shell__label">Klussen</span></a>
+            <a href="#s5" class="shell__item"><span class="shell__dot" aria-hidden="true">▥</span><span class="shell__label">Beschikbaarheid</span></a>
+            <a href="#s5" class="shell__item"><span class="shell__dot" aria-hidden="true">◷</span><span class="shell__label">Agenda</span></a>
+            <a href="#s5" class="shell__item"><span class="shell__dot" aria-hidden="true">✎</span><span class="shell__label">Te ondertekenen</span><span class="shell__badge num">1</span></a>
+            <div style="margin-top:auto">
+              <a href="#s5" class="shell__item"><span class="shell__dot" aria-hidden="true">⚙</span><span class="shell__label">Instellingen</span></a>
+            </div>
+          </div>
+          <div class="shell__main">
+            <h4 style="margin:0 0 4px;font-size:24px;line-height:32px;font-weight:600;letter-spacing:-.01em">Werk-paspoort</h4>
+            <p style="margin:0 0 16px;font-size:14px;line-height:22px;color:var(--text-secondary)">Eén keer bijhouden, zichtbaar voor opdrachtgevers waar je een klus voor hebt geaccepteerd.</p>
+            <div class="k-notice" style="margin-bottom:14px">
+              <div>
+                <div class="k-notice__title">Je ondernemers-intake is bijna een jaar oud</div>
+                <div class="k-notice__text">Vernieuw hem om je paspoort compleet te houden. Kost ongeveer vijf minuten.</div>
+              </div>
+            </div>
+            <div class="k-cert"><div class="k-cert__icon" aria-hidden="true">▤</div><div class="k-cert__main"><div class="k-cert__name">VCA Basis</div><div class="k-cert__meta">Geldig tot 02-11-2028</div></div></div>
+            <div class="k-cert k-cert--expired"><div class="k-cert__icon" aria-hidden="true">!</div><div class="k-cert__main"><div class="k-cert__name">BHV</div><div class="k-cert__meta">Verlopen op 14-03-2026</div></div><button class="k-btn k-btn--secondary k-btn--sm">Uploaden</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="doc-rulebox"><b>De zzp-kant toont nooit een risico-uitkomst over zichzelf.</b> Uitkomsten zijn privé tussen de partijen in één keten — een publiek label op iemands profiel zou ervoor zorgen dat niemand nog eerlijk een checklist invult. De zzp'er ziet wél zijn eigen dossier per boeking.</div>
+
+      <h3 class="doc-h3">5.3 Crew-provider</h3>
+      <div class="doc-rulebox"><b>Ontwerp, nog niet in de bouw.</b> De crew-provider en deze shell komen met de planningsmodule (MASTERPLAN §5, principe 9). De kern bouwt twee shells: bedrijf en zzp'er. Dit voorbeeld blijft staan als ontwerp voor later en bindt de bouw van M0 tot en met M4 niet.</div>
+      <div class="demo demo--sunken">
+        <div class="shell">
+          <div class="shell__rail">
+            <div class="shell__brand">Kordis</div>
+            <button class="k-switcher"><span class="k-avatar" style="width:26px;height:26px;font-size:11px">CR</span><span><span class="shell__label"><span class="k-switcher__name">CrewRent Zuid</span><span class="k-switcher__role">Crew-provider</span></span></span><span class="shell__badge" aria-hidden="true">⇅</span></button>
+            <div class="shell__group">Werk</div>
+            <a href="#s5" class="shell__item shell__item--active"><span class="shell__dot" aria-hidden="true">↓</span><span class="shell__label">Aanvragen</span><span class="shell__badge num">4</span></a>
+            <a href="#s5" class="shell__item"><span class="shell__dot" aria-hidden="true">▤</span><span class="shell__label">Mijn crew</span></a>
+            <a href="#s5" class="shell__item"><span class="shell__dot" aria-hidden="true">◷</span><span class="shell__label">Agenda</span></a>
+            <a href="#s5" class="shell__item"><span class="shell__dot" aria-hidden="true">✎</span><span class="shell__label">Te ondertekenen</span></a>
+            <div style="margin-top:auto">
+              <a href="#s5" class="shell__item"><span class="shell__dot" aria-hidden="true">⚙</span><span class="shell__label">Instellingen</span></a>
+            </div>
+          </div>
+          <div class="shell__main">
+            <h4 style="margin:0 0 16px;font-size:24px;line-height:32px;font-weight:600;letter-spacing:-.01em">Aanvragen</h4>
+            <div class="k-list">
+              <div class="k-list__row"><div><div class="k-list__primary">Stagelight BV — Lowlands 2026</div><div class="k-list__secondary">4 riggers · 16 – 18 aug · reageren voor <span class="num">14-08 17:00</span></div></div><button class="k-btn k-btn--primary k-btn--sm">Bekijken</button></div>
+              <div class="k-list__row"><div><div class="k-list__primary">Eventpartners — Bedrijfsfeest ING</div><div class="k-list__secondary">2 stagehands · 04 sep · reageren voor <span class="num">20-08 12:00</span></div></div><span class="k-chip">Toegewezen</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="doc-rulebox"><b>De aanvragen-inbox is het startpunt</b>, niet een dashboard. Een crew-provider opent Kordis om te reageren op wat binnenkomt; alles daarbuiten is secundair.</div>
+
+      <h3 class="doc-h3">5.4 Regels voor alle drie</h3>
+      <div class="doc-rulebox">
+        <b>De rail is 240px uitgeklapt en 52px ingeklapt</b> (alleen iconen, label als tooltip). Onder 640px is hij altijd ingeklapt. Verklein dit venster om het te controleren.<br>
+        <b>De partijwisselaar staat bovenaan de rail</b>, nooit verstopt in het avatar-menu. Wie twee partijen heeft, wisselt vaak.<br>
+        <b>Tellers zijn feitelijk, niet alarmerend.</b> Een getal, geen rode bol — behalve wanneer er een termijn verstreken is.<br>
+        <b>Agenda en Te ondertekenen komen in alle drie de shells voor</b> en werken overal hetzelfde. Dat zijn de gedeelde ankers.
+      </div>
+    </section>
+
+    <hr class="doc-rule">
+
+    <!-- ═══════════ §6 ═══════════ -->
+    <section class="doc-section" id="s6">
+      <div class="doc-section__num">Sectie 6</div>
+      <h2 class="doc-h2">Layout &amp; pagina-anatomie</h2>
+      <p class="doc-p">Elke pagina in Kordis heeft dezelfde botten. Dat is geen beperking maar een besparing: wie de anatomie kent, hoeft nooit meer te bedenken waar de primaire knop staat.</p>
+
+      <h3 class="doc-h3">6.1 De anatomie</h3>
+      <div class="demo">
+        <div class="demo__split">
+          <div class="anat">
+            <div class="anat__zone anat--optional"><span class="anat__tag">Terug — optioneel, alleen op detailpagina's</span></div>
+            <div class="anat__zone">
+              <span class="anat__tag">Titel + primaire actie · verplicht</span>
+              <div style="display:flex;align-items:center;gap:10px">
+                <div class="anat__fill" style="width:38%"></div>
+                <div style="margin-left:auto;width:96px;height:26px;background:var(--interactive-subtle);border-radius:6px"></div>
+              </div>
+            </div>
+            <div class="anat__zone anat--optional"><span class="anat__tag">Ondertitel — één zin, optioneel</span></div>
+            <div class="anat__zone anat--optional"><span class="anat__tag">Tabs — alleen als modules of secties dat vragen</span></div>
+            <div class="anat__zone" style="padding-bottom:20px">
+              <span class="anat__tag">Inhoud · één kolom</span>
+              <div class="anat__fill" style="margin-bottom:6px"></div>
+              <div class="anat__fill" style="width:82%;margin-bottom:6px"></div>
+              <div class="anat__fill" style="width:64%"></div>
+            </div>
+            <div class="anat__zone anat--optional"><span class="anat__tag">Afsluitende acties — alleen bij formulieren</span></div>
+          </div>
+          <div>
+            <p class="doc-p" style="margin-top:0">De gearceerde zones zijn optioneel; de twee effen zones zijn er altijd. Een pagina zonder duidelijke primaire actie is een pagina die nog niet af is gedacht — dan is de vraag niet welke knop erbij moet, maar wat de gebruiker hier eigenlijk komt doen.</p>
+            <div class="doc-rulebox" style="margin-top:16px">
+              <b>Eén primaire actie per pagina</b>, rechtsboven op desktop.<br>
+              <b>Op mobiel verhuist die naar een vastgeplakte balk onderaan</b> — duimbereik, en hij blijft zichtbaar tijdens het scrollen door een lange checklist.<br>
+              <b>Afsluitende acties staan links uitgelijnd onder het formulier</b>, primair eerst. Nooit dubbel: als de knop onderaan staat, staat hij niet ook bovenaan.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="doc-h3">6.2 Breedtes en breekpunten</h3>
+      <div class="demo">
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Context</th><th>Breedte</th><th>Waarom</th></tr></thead>
+            <tbody>
+              <tr><td>Standaardinhoud</td><td><code>max-w-4xl</code> · 896px</td><td>De werkbreedte van het hele dashboard</td></tr>
+              <tr><td>Formulier</td><td><code>max-w-xl</code> · 576px</td><td>Een invoerveld van 900px leest niemand prettig</td></tr>
+              <tr><td>Lijst met veel kolommen</td><td><code>max-w-6xl</code> · 1152px</td><td>Alleen waar de data het echt vraagt</td></tr>
+              <tr><td>Leesbare tekst</td><td>68 tekens</td><td>Uitleg, hulpartikelen, e-mailteksten</td></tr>
+              <tr><td>Modal</td><td>440px</td><td>Past op elk scherm zonder te schuiven</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="doc-rulebox">
+        Breekpunten: <b>640</b> (rail klapt in, lijsten stapelen), <b>768</b> (twee kolommen worden mogelijk), <b>1024</b> (rail uitgeklapt, volledige tabellen), <b>1280</b> (maximale inhoudsbreedte bereikt).<br>
+        Paginapadding schaalt mee: <b>16 · 24 · 32</b>.
+      </div>
+
+      <h3 class="doc-h3">6.3 Twee harde bouwregels</h3>
+      <div class="doc-rulebox">
+        <b>Meerregelige lijsten krijgen een grid met vaste kolombreedtes, geen flexbox.</b> Flexbox laat kolommen per rij anders uitvallen zodra de inhoud verschilt — bij lijsten met datums, tarieven en statussen naast elkaar is dat direct zichtbaar als rommel. Grid met expliciete kolommen houdt alles uitgelijnd, ook als een naam lang is.<br>
+        <b>Elke pagina die data ophaalt levert alle drie de staten</b> uit §4.8. Ze staan in het bouwplan van de pagina, niet in de afwerking — anders worden ze vergeten en zie je een half seconde lang een leeg scherm dat eruitziet als een fout.
+      </div>
+    </section>
+
+    <hr class="doc-rule">
+
+    <!-- ═══════════ §7 ═══════════ -->
+    <section class="doc-section" id="s7">
+      <div class="doc-section__num">Sectie 7</div>
+      <h2 class="doc-h2">Statuspatronen</h2>
+      <p class="doc-p">Kordis toont drie soorten status door elkaar heen op één scherm. Ze mogen nooit op elkaar lijken, want ze betekenen totaal verschillende dingen: een <em>oordeel over een werkrelatie</em>, een <em>plek in een proces</em>, en een <em>termijn die verstrijkt</em>.</p>
+
+      <h3 class="doc-h3">7.1 De drie families</h3>
+      <div class="demo">
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Familie</th><th>Vorm</th><th>Kleur</th><th>Waar</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>Uitkomst</td>
+                <td>Ronde pil met woord en stip</td>
+                <td>Groen · oranje · rood</td>
+                <td>Alleen op een dossier of een boekingsregel</td>
+              </tr>
+              <tr>
+                <td>Proces</td>
+                <td>Rechthoekig chip</td>
+                <td>Neutraal, of merkkleur bij afgerond</td>
+                <td>Overal waar iets een levenscyclus heeft</td>
+              </tr>
+              <tr>
+                <td>Termijn</td>
+                <td>Regel met een datum</td>
+                <td>Neutraal, rood alleen bij verstreken</td>
+                <td>Certificaten, verzekeringen, buitenlandmeldingen, reactietermijnen</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="demo__row" style="margin-top:20px">
+          <span class="k-outcome k-outcome--attention"><span class="k-outcome__dot"></span>Aandachtspunten</span>
+          <span class="k-chip">Wacht op antwoord</span>
+          <span style="font-size:13px;color:var(--text-muted)" class="num">Verloopt over 23 dagen · 05-09-2026</span>
+        </div>
+      </div>
+      <div class="doc-rulebox"><b>Per entiteit is er hooguit één status van elke familie zichtbaar.</b> Een boekingsregel met een uitkomstpil én een proceschip én een termijnwaarschuwing is drie keer te veel — dan tonen we de meest handelingsgerichte en zetten de rest op de detailpagina.</div>
+
+      <h3 class="doc-h3">7.2 Het volledige vocabulaire</h3>
+      <p class="doc-p">Deze woorden liggen vast. Ze komen zo ook in de database-enums te staan, zodat UI en schema dezelfde taal spreken.</p>
+      <div class="demo">
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Entiteit</th><th>Statussen</th><th>Familie</th></tr></thead>
+            <tbody>
+              <tr><td>Dossier</td><td>Zelfstandig · Aandachtspunten · Twijfel</td><td>Uitkomst</td></tr>
+              <tr><td>Dossier (voortgang)</td><td>Concept · Vastgelegd · Ingetrokken</td><td>Proces</td></tr>
+              <tr><td>Boeking</td><td>Concept · Verstuurd · Geaccepteerd · Afgewezen · Geannuleerd</td><td>Proces</td></tr>
+              <tr><td>Opdrachtbevestiging</td><td>Concept · Wacht op handtekening · Ondertekend · Ingetrokken</td><td>Proces</td></tr>
+              <tr><td>Certificaat</td><td>Geldig tot <span class="num">dd-mm-jjjj</span> · Geen vervaldatum · Verloopt over <span class="num">n</span> dagen · Verlopen op <span class="num">dd-mm-jjjj</span> · Ontbreekt</td><td>Termijn</td></tr>
+              <tr><td>Ondernemers-intake</td><td>Ingevuld op <span class="num">dd-mm-jjjj</span> · Vernieuwen · Ontbreekt</td><td>Termijn</td></tr>
+              <tr><td>Buitenlandmelding</td><td>Nog niet nodig · Indienen voor <span class="num">dd-mm-jjjj</span> · Ingediend · Termijn verstreken</td><td>Termijn</td></tr>
+              <tr><td>Aanvraag (crew-provider)</td><td>Nieuw · Bekeken · Toegewezen · Afgewezen · Verlopen</td><td>Proces</td></tr>
+              <tr><td>Document</td><td>Toegevoegd · Wacht op handtekening · Ondertekend</td><td>Proces</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="doc-rulebox">
+        <b>"Ontbreekt" is geen fout.</b> Een leeg certificaatveld krijgt geen rood; het staat neutraal in de lijst met een uploadknop ernaast. Rood is voor iets dat verlopen is — dus voor iets dat ooit goed was en nu niet meer.<br>
+        <b>Eén uitzondering, en die is bewust:</b> een ontbrekend <em>vereist</em> certificaat is wél zichtbaar voor de eindopdrachtgever, ook wanneer een crew-provider de persoon levert. Dat is een harde eis van de klus, geen oordeel over de persoon — de overige paspoortgegevens blijven onzichtbaar voor partijen verderop in de keten.
+      </div>
+    </section>
+
+    <hr class="doc-rule">
+
+    <!-- ═══════════ §8 ═══════════ -->
+    <section class="doc-section" id="s8">
+      <div class="doc-section__num">Sectie 8</div>
+      <h2 class="doc-h2">Schrijfregels</h2>
+      <p class="doc-p">In dit product is copy geen afwerking maar aansprakelijkheid. Eén verkeerd woord — "goedgekeurd" — verandert wat Kordis juridisch beweert. Deze sectie is daarom net zo bindend als de kleurregels.</p>
+
+      <h3 class="doc-h3">8.1 De verboden woorden</h3>
+      <p class="doc-p">Deze komen nergens in de interface, de e-mails, de pdf-export of de marketingsite voor:</p>
+      <div class="demo">
+        <div class="demo__row">
+          <span class="k-chip">goedgekeurd</span><span class="k-chip">afgekeurd</span><span class="k-chip">gecertificeerd</span>
+          <span class="k-chip">gegarandeerd</span><span class="k-chip">risicovrij</span><span class="k-chip">veilig</span>
+          <span class="k-chip">illegaal</span><span class="k-chip">schijnzelfstandig</span><span class="k-chip">conform de Belastingdienst</span>
+        </div>
+        <p class="doc-p" style="margin:16px 0 0">Het product beoordeelt niet en het belooft geen uitkomst. Het legt vast, het toont richting, en het noemt de mens die het oordeel velde.</p>
+      </div>
+
+      <h3 class="doc-h3">8.2 Zeg dit, niet dat</h3>
+      <div class="demo">
+        <div class="say">
+          <div class="say__cell"><span class="say__head">Wel</span>De antwoorden wijzen op zelfstandig ondernemerschap</div>
+          <div class="say__cell"><span class="say__head">Niet</span><span class="say__no">Deze inhuur is goedgekeurd</span></div>
+          <div class="say__cell"><span class="say__head">Wel</span>Twee gezichtspunten wijzen richting dienstbetrekking</div>
+          <div class="say__cell"><span class="say__head">Niet</span><span class="say__no">Deze constructie is riskant</span></div>
+          <div class="say__cell"><span class="say__head">Wel</span>Een KvK-nummer heeft acht cijfers</div>
+          <div class="say__cell"><span class="say__head">Niet</span><span class="say__no">Ongeldige invoer</span></div>
+          <div class="say__cell"><span class="say__head">Wel</span>Voeg de eerste persoon toe aan dit project</div>
+          <div class="say__cell"><span class="say__head">Niet</span><span class="say__no">Er zijn geen resultaten gevonden</span></div>
+          <div class="say__cell"><span class="say__head">Wel</span>Dossier vastleggen</div>
+          <div class="say__cell"><span class="say__head">Niet</span><span class="say__no">Verzenden</span></div>
+          <div class="say__cell"><span class="say__head">Wel</span>De boekingen konden niet worden geladen</div>
+          <div class="say__cell"><span class="say__head">Niet</span><span class="say__no">Oeps! Er ging iets mis 😅</span></div>
+        </div>
+      </div>
+
+      <h3 class="doc-h3">8.3 Vaste conventies</h3>
+      <div class="demo">
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Onderwerp</th><th>Regel</th><th>Voorbeeld</th></tr></thead>
+            <tbody>
+              <tr><td>Aanspreekvorm</td><td>Altijd "je", nooit "u" — ook in e-mails en de pdf-omslag</td><td>Je dossier is vastgelegd</td></tr>
+              <tr><td>Hoofdletters</td><td>Zinsstijl, overal. Ook in knoppen, koppen en tabs</td><td>Persoon toevoegen</td></tr>
+              <tr><td>Knoptekst</td><td>Werkwoord + object, en hetzelfde werkwoord door de hele flow</td><td>Vastleggen → Vastgelegd</td></tr>
+              <tr><td>Project vs. boeking</td><td>In de UI heet alles project. "Boeking" komt alleen in de data voor</td><td>Persoon toevoegen aan project</td></tr>
+              <tr><td>Datum</td><td><span class="num">dd-mm-jjjj</span>; in lopende tekst voluit</td><td><span class="num">14-03-2026</span> · 14 maart 2026</td></tr>
+              <tr><td>Tijd</td><td>24-uurs, en-streepje bij een reeks</td><td><span class="num">08:00–17:30</span></td></tr>
+              <tr><td>Bedrag</td><td>Euroteken, spatie, komma als decimaal</td><td><span class="num">€ 47,50</span> per uur</td></tr>
+              <tr><td>Aantallen</td><td>Voluit tot tien, daarna cijfers — behalve in tabellen</td><td>vier riggers · <span class="num">12</span> dossiers</td></tr>
+              <tr><td>Lege staat</td><td>Wat er komt + hoe je begint. Nooit alleen constateren</td><td>Nog geen boekingen</td></tr>
+              <tr><td>Foutmelding</td><td>Wat er gebeurde en wat je nu doet. Geen excuses, geen emoji</td><td>Controleer je verbinding en probeer het opnieuw</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="doc-rulebox"><b>Elk element doet één ding.</b> Een label labelt, een voorbeeld demonstreert, hulptekst helpt. Niets doet stilletjes dubbel werk — dat is precies hoe formulieren onbetrouwbaar worden ingevuld.</div>
+    </section>
+
+    <hr class="doc-rule">
+
+    <!-- ═══════════ §9 ═══════════ -->
+    <section class="doc-section" id="s9">
+      <div class="doc-section__num">Sectie 9</div>
+      <h2 class="doc-h2">Toegankelijkheid</h2>
+      <p class="doc-p">Doel is <strong>WCAG 2.1 niveau AA</strong>. Dat is hier geen keurmerk maar eigenbelang: onze kleuren dragen betekenis, dus elke tekortkoming in contrast of kleurblindheid is meteen een tekortkoming in het product zelf.</p>
+
+      <h3 class="doc-h3">9.1 Contrast</h3>
+      <div class="demo">
+        <div class="ctr">
+          <div class="ctr__box" style="background:var(--outcome-independent-bg);border-color:var(--outcome-independent-br);color:var(--outcome-independent-fg)">Zelfstandig<span class="ctr__ratio">groen op eigen vlak · ≥ 4.5:1</span></div>
+          <div class="ctr__box" style="background:var(--outcome-attention-bg);border-color:var(--outcome-attention-br);color:var(--outcome-attention-fg)">Aandachtspunten<span class="ctr__ratio">oranje op eigen vlak · ≥ 4.5:1</span></div>
+          <div class="ctr__box" style="background:var(--outcome-doubt-bg);border-color:var(--outcome-doubt-br);color:var(--outcome-doubt-fg)">Twijfel<span class="ctr__ratio">rood op eigen vlak · ≥ 4.5:1</span></div>
+          <div class="ctr__box" style="color:var(--text-secondary)">Secundaire tekst<span class="ctr__ratio">op surface · ≥ 4.5:1</span></div>
+          <div class="ctr__box" style="color:var(--text-muted)">Metadata<span class="ctr__ratio">op surface · ≥ 4.5:1</span></div>
+          <div class="ctr__box" style="background:var(--interactive);color:#fff;border-color:transparent">Primaire knop<span class="ctr__ratio">wit op indigo · ≥ 4.5:1</span></div>
+        </div>
+      </div>
+      <div class="doc-rulebox">
+        Tekst <b>≥ 4.5:1</b>, grote tekst en iconen <b>≥ 3:1</b>, randen van formuliervelden en focusringen <b>≥ 3:1</b> tegen hun achtergrond. Schakel naar donkere modus en controleer opnieuw — <b>elk token wordt in beide thema's getoetst</b>, niet alleen in licht.
+      </div>
+
+      <h3 class="doc-h3">9.2 Kleur is nooit de enige drager</h3>
+      <p class="doc-p">Ongeveer één op de twaalf mannen ziet rood en groen niet als verschillende kleuren. In een product waar rood en groen tegengestelde uitkomsten betekenen is dat geen randgeval maar een ontwerpeis.</p>
+      <div class="demo">
+        <div class="demo__row">
+          <span class="k-outcome k-outcome--independent"><span class="k-outcome__dot"></span>Zelfstandig</span>
+          <span class="k-outcome k-outcome--doubt"><span class="k-outcome__dot"></span>Twijfel</span>
+          <span style="font-size:13px;color:var(--text-secondary);max-width:34ch">Het woord staat er altijd bij. Verwijder in gedachten de kleur — de betekenis blijft volledig overeind.</span>
+        </div>
+      </div>
+
+      <h3 class="doc-h3">9.3 Controlelijst per pagina</h3>
+      <p class="doc-p">Deze lijst loopt mee met elke pagina uit KORDIS-PAGES. Een pagina is niet af zolang er een vakje open staat.</p>
+      <div class="demo">
+        <ul class="check">
+          <li><b>Toetsenbord.</b> Elke handeling is bereikbaar zonder muis, in een logische volgorde, met zichtbare focus.</li>
+          <li><b>Modals.</b> Focus springt naar binnen, blijft binnen, keert bij sluiten terug naar de knop die hem opende. Escape sluit.</li>
+          <li><b>Labels.</b> Elk formulierveld heeft een echt <code>&lt;label&gt;</code>. Placeholder is nooit het label.</li>
+          <li><b>Fouten.</b> Gekoppeld via <code>aria-describedby</code> en aangekondigd, niet alleen rood gekleurd.</li>
+          <li><b>Statussen.</b> Uitkomstpil en chip bevatten leesbare tekst; iconen zijn <code>aria-hidden</code> met een tekstalternatief ernaast.</li>
+          <li><b>Aanraakvlakken.</b> Minimaal 44 × 44 px op mobiel, ook voor pictogramknoppen in lijstregels.</li>
+          <li><b>Koppen.</b> Eén <code>h1</code> per pagina, geen niveaus overgeslagen.</li>
+          <li><b>Laden.</b> Skeletten zijn <code>aria-busy</code>; nieuwe inhoud wordt aangekondigd via een live-regio.</li>
+          <li><b>Beweging.</b> Alles respecteert <code>prefers-reduced-motion</code>.</li>
+          <li><b>Taal.</b> <code>lang="nl"</code> staat er; losse Engelse termen krijgen hun eigen <code>lang</code>.</li>
+          <li><b>Zoomen.</b> Bij 200% vergroting blijft alles bruikbaar en verdwijnt er geen inhoud.</li>
+        </ul>
+      </div>
+    </section>
+
+    <hr class="doc-rule">
+
+    <!-- ═══════════ §10 ═══════════ -->
+    <section class="doc-section" id="s10">
+      <div class="doc-section__num">Sectie 10</div>
+      <h2 class="doc-h2">Grenzen &amp; onderhoud</h2>
+
+      <h3 class="doc-h3">10.1 Wat waar thuishoort</h3>
+      <div class="demo">
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Document</th><th>Beantwoordt</th><th>Nooit</th></tr></thead>
+            <tbody>
+              <tr><td>KORDIS-DESIGN</td><td>Hoe ziet het eruit en hoe klinkt het?</td><td>Welke pagina's er zijn, of welke props een component heeft</td></tr>
+              <tr><td>KORDIS-PAGES</td><td>Welke pagina's bestaan, wat elk scherm doet, welke data en rechten</td><td>Hoe een knop eruitziet</td></tr>
+              <tr><td>KORDIS-COMPONENTS</td><td>Welke componenten er zijn, hun props en vindplaats</td><td>Nieuwe tokens of nieuwe kleuren introduceren</td></tr>
+              <tr><td>KORDIS-DATABASE</td><td>Tabellen, enums, RLS, edge functions</td><td>Statuswoorden verzinnen die hier niet staan</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="doc-rulebox"><b>De statusenums in §7.2 zijn de brug.</b> DATABASE neemt die woorden letterlijk over, COMPONENTS rendert ze via de tokens uit §2. Wijkt er ergens iets af, dan is dit document leidend en wordt de andere kant aangepast.</div>
+
+      <h3 class="doc-h3">10.2 Wanneer dit document wijzigt</h3>
+      <div class="doc-rulebox">
+        <b>Een nieuwe kleur toevoegen is een beslissing, geen implementatiedetail.</b> Wie een component bouwt en een kleur mist, komt hier terug — hij verzint er geen in het componentbestand.<br>
+        <b>Committed is committed.</b> Wat hier staat wordt niet stilzwijgend herzien tijdens het bouwen; een wijziging is een expliciet gesprek en daarna een nieuwe versie van dit document.<br>
+        <b>Elke afgeronde fase actualiseert dit document.</b> Nieuwe primitives die tijdens M0–M5 ontstaan worden hier toegevoegd, zodat de styleguide nooit achterloopt op de code.
+      </div>
+
+      <h3 class="doc-h3">10.3 Status</h3>
+      <div class="demo">
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Sectie</th><th>Staat</th></tr></thead>
+            <tbody>
+              <tr><td>1 · Uitgangspunten</td><td>Vastgelegd</td></tr>
+              <tr><td>2 · Kleurtokens</td><td>Vastgelegd — inclusief de vormregel voor dubbel rood</td></tr>
+              <tr><td>3 · Typografie &amp; ruimte</td><td>Vastgelegd — Instrument Sans + Instrument Serif</td></tr>
+              <tr><td>4 · Primitives</td><td>Vastgelegd, met de vijf patronen uit COMPONENTS in 4.12 tot en met 4.16</td></tr>
+              <tr><td>5 · De drie shells</td><td>Vastgelegd, de crew-provider volgt met de planningsmodule</td></tr>
+              <tr><td>6 · Layout &amp; anatomie</td><td>Vastgelegd</td></tr>
+              <tr><td>7 · Statuspatronen</td><td>Vastgelegd — enums gaan één op één naar DATABASE</td></tr>
+              <tr><td>8 · Schrijfregels</td><td>Vastgelegd</td></tr>
+              <tr><td>9 · Toegankelijkheid</td><td>Vastgelegd — controlelijst loopt mee per pagina</td></tr>
+              <tr><td>10 · Grenzen</td><td>Vastgelegd</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="doc-p" style="margin:16px 0 0">Volgende document in de docset: <strong>KORDIS-DOSSIER</strong>, met de functieprofielen, de checklistvragen en de landenregels. DATABASE, PAGES en COMPONENTS zijn vastgelegd.</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+(function () {
+  // ── thema ──
+  var root = document.documentElement,
+      btn = document.getElementById('themeBtn'),
+      icon = document.getElementById('themeIcon'),
+      label = document.getElementById('themeLabel');
+  btn.addEventListener('click', function () {
+    var dark = root.getAttribute('data-theme') === 'dark';
+    root.setAttribute('data-theme', dark ? 'light' : 'dark');
+    btn.setAttribute('aria-pressed', String(!dark));
+    icon.textContent = dark ? '◐' : '◑';
+    label.textContent = dark ? 'Donker' : 'Licht';
+  });
+
+  // ── tokenrasters ──
+  function paint(id, items) {
+    var host = document.getElementById(id);
+    if (!host) return;
+    host.innerHTML = items.map(function (t) {
+      return '<div class="tok__cell">' +
+             '<div class="tok__chip" style="background:var(' + t[0] + ')"></div>' +
+             '<div class="tok__name">' + t[1] + '</div>' +
+             '<div class="tok__val">' + t[0] + '</div></div>';
+    }).join('');
+  }
+  paint('tokNeutral', [
+    ['--neutral-0','0'],['--neutral-50','50'],['--neutral-100','100'],['--neutral-200','200'],
+    ['--neutral-300','300'],['--neutral-400','400'],['--neutral-500','500'],['--neutral-600','600'],
+    ['--neutral-700','700'],['--neutral-800','800'],['--neutral-900','900'],['--neutral-950','950']
+  ]);
+  paint('tokBrand', [
+    ['--brand-50','50'],['--brand-100','100'],['--brand-200','200'],['--brand-300','300'],
+    ['--brand-400','400'],['--brand-500','500 · basis'],['--brand-600','600'],['--brand-700','700'],['--brand-900','900']
+  ]);
+  paint('tokSignal', [
+    ['--signal-green-bg','groen · vlak'],['--signal-green-br','groen · rand'],['--signal-green-fg','groen · tekst'],
+    ['--signal-amber-bg','oranje · vlak'],['--signal-amber-br','oranje · rand'],['--signal-amber-fg','oranje · tekst'],
+    ['--signal-red-bg','rood · vlak'],['--signal-red-br','rood · rand'],['--signal-red-fg','rood · tekst']
+  ]);
+  paint('tokSurface', [
+    ['--surface-sunken','sunken'],['--surface','surface'],['--surface-raised','raised'],['--surface-overlay','overlay'],
+    ['--border-subtle','subtle'],['--border-default','default'],['--border-strong','strong']
+  ]);
+  paint('tokText', [
+    ['--text-primary','primary'],['--text-secondary','secondary'],['--text-muted','muted'],
+    ['--interactive','interactive'],['--interactive-hover','hover'],['--interactive-subtle','subtle'],['--focus-ring','focus']
+  ]);
+
+  // ── ruimteschaal ──
+  var host = document.getElementById('spaceScale');
+  if (host) {
+    host.innerHTML = [4,8,12,16,20,24,32,40,48,64].map(function (n) {
+      return '<div style="display:flex;align-items:center;gap:14px">' +
+             '<span class="num" style="width:34px;font-size:12px;color:var(--text-muted);text-align:right">' + n + '</span>' +
+             '<span class="space-bar" style="width:' + n + 'px"></span></div>';
+    }).join('');
+  }
+
+  // ── tabs ──
+  document.querySelectorAll('.k-tabs').forEach(function (group) {
+    group.addEventListener('click', function (e) {
+      var t = e.target.closest('.k-tab');
+      if (!t) return;
+      group.querySelectorAll('.k-tab').forEach(function (x) { x.setAttribute('aria-selected', 'false'); });
+      t.setAttribute('aria-selected', 'true');
+    });
+  });
+})();
+</script>
+</body>
+</html>

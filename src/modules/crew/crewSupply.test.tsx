@@ -124,6 +124,7 @@ function open(path: string, role: "owner" | "planner" | "project_lead", options:
             ],
           },
           { path: "/instellingen/modules", Component: () => <p>H4</p> },
+          { path: "/berichten/:soort/:id", Component: () => <p>gesprek geopend</p> },
         ],
       },
     ],
@@ -188,6 +189,32 @@ describe("Crew leveren (P.13a)", () => {
     await user.click(within(panel).getByRole("button", { name: "Inplannen" }));
     await waitFor(() => expect(sent.find((s) => s.name === "assign-crew-member")).toBeTruthy());
     expect(sent.find((s) => s.name === "assign-crew-member")!.body).toEqual({ slotIds: ["s1"], crewMemberId: "m3" });
+  });
+
+  it("J12 (P.14): Bericht sturen to the company, and once names are given Naar de chat of the project", async () => {
+    const sent = edge({ ok: true, data: { conversationId: "k3", created: true } });
+    const { user, router } = open("/aanvragen/q1", "planner");
+    const talk = await waitFor(() => {
+      const el = document.querySelector("[data-request-talk]");
+      if (!el) throw new Error("no head");
+      return el as HTMLElement;
+    });
+    expect(within(talk).getByRole("link", { name: "Naar de chat" }).getAttribute("href")).toBe("/berichten/project/p1");
+    expect(within(talk).getByText("Je leest de chat van het project in Berichten.")).toBeTruthy();
+    await user.click(within(talk).getByRole("button", { name: "Bericht sturen" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/berichten/bedrijf/k3"));
+    expect(sent.find((x) => x.name === "start-conversation")!.body).toEqual({ orgId: "s", kind: "supplier", withId: "c" });
+  });
+
+  it("J12 (P.14): no Naar de chat before any name is given", async () => {
+    open("/aanvragen/q1", "owner", { rpc: { crew_request_detail: detail({ shifts: [{ ...detail().shifts[0], slots: [slot({})] }] }), view_crew_request: detail({ shifts: [{ ...detail().shifts[0], slots: [slot({})] }] }) } });
+    const talk = await waitFor(() => {
+      const el = document.querySelector("[data-request-talk]");
+      if (!el) throw new Error("no head");
+      return el as HTMLElement;
+    });
+    expect(within(talk).getByRole("button", { name: "Bericht sturen" })).toBeTruthy();
+    expect(within(talk).queryByRole("link", { name: "Naar de chat" })).toBeNull();
   });
 
   it("J12: a zzp'er slot has his name and no checkbox, and a changed shift waits with Bekijk wijziging", async () => {

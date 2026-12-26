@@ -74,6 +74,8 @@ export const paths = {
   projectRoles: { path: "/projecten/:id/rollen", page: "E4.6", kind: "app" },
   projectDays: { path: "/projecten/:id/dagen", page: "J1", kind: "app" },
   projectTeam: { path: "/projecten/:id/team", page: "J2", kind: "app" },
+  // The chat of a project (J4, P.14): a quiet tab beside the steps, for whoever opens the project as the company.
+  projectChat: { path: "/projecten/:id/chat", page: "J4", kind: "app" },
   projectEdit: { path: "/projecten/:id/bewerken", page: "E5", kind: "app" },
   projectHire: { path: "/projecten/:id/inhuren", page: "E6", kind: "app" },
   dossiers: { path: "/dossiers", page: "E7", kind: "app" },
@@ -118,6 +120,10 @@ export const paths = {
   signing: { path: "/ondertekenen", page: "G2", kind: "app" },
   signingDocument: { path: "/ondertekenen/document/:id", page: "G2", kind: "app" },
   notifications: { path: "/meldingen", page: "G3", kind: "app" },
+  // Berichten (J8, P.14). A notification and a mail lead to /berichten/:soort/:id, with soort project (the project id),
+  // klus (the booking id), persoon or bedrijf (the conversation id). These paths never change once a mail is sent.
+  messages: { path: "/berichten", page: "J8", kind: "app" },
+  conversation: { path: "/berichten/:soort/:id", page: "J8", kind: "app" },
 
   // H. Settings
   settings: { path: "/instellingen", page: "H1", kind: "app" },

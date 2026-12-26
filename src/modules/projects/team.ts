@@ -7,7 +7,11 @@ import type { FunctionResult } from "~/core/data/callFunction";
 import { getSupabase } from "~/core/data/supabase";
 import { type SlotState, slotCount, slotState } from "~/core/status/slot";
 import type { ProjectInquiries } from "~/modules/inquiries";
-import { type Planning, type PlanningShift, shiftCount } from "~/modules/projects/planning";
+import {
+  type Planning,
+  type PlanningShift,
+  shiftCount,
+} from "~/modules/projects/planning";
 
 /** One place to fill: one person on one shift in one role. */
 export interface Slot {
@@ -33,7 +37,10 @@ export interface TeamPerson {
   startsAt: string | null;
   endsAt: string | null;
   missing: boolean | null;
-  clash: { kind: "own_project"; projectId: string; projectName: string } | { kind: "busy" } | null;
+  clash:
+    | { kind: "own_project"; projectId: string; projectName: string }
+    | { kind: "busy" }
+    | null;
 }
 
 export function teamPeople(shift: PlanningShift): TeamPerson[] {
@@ -54,62 +61,104 @@ export function openPlaces(shift: PlanningShift, roleId: string): number {
 }
 
 /** The open places of a role on a day, one per shift: Alle open plekken van {role} op deze dag. */
-export function slotsOfRoleOnDay(planning: Planning, day: string, roleId: string): Slot[] {
-  return planning.shifts.filter((s) => s.day === day && openPlaces(s, roleId) > 0).map((s) => ({ shiftId: s.id, roleId }));
+export function slotsOfRoleOnDay(
+  planning: Planning,
+  day: string,
+  roleId: string,
+): Slot[] {
+  return planning.shifts
+    .filter((s) => s.day === day && openPlaces(s, roleId) > 0)
+    .map((s) => ({ shiftId: s.id, roleId }));
 }
 
 /** The same place on all days: the shifts with the same name and an open place for the role. */
-export function slotsOnAllDays(planning: Planning, shiftId: string, roleId: string): Slot[] {
+export function slotsOnAllDays(
+  planning: Planning,
+  shiftId: string,
+  roleId: string,
+): Slot[] {
   const name = planning.shifts.find((s) => s.id === shiftId)?.name ?? "";
-  return planning.shifts.filter((s) => s.name === name && openPlaces(s, roleId) > 0).map((s) => ({ shiftId: s.id, roleId }));
+  return planning.shifts
+    .filter((s) => s.name === name && openPlaces(s, roleId) > 0)
+    .map((s) => ({ shiftId: s.id, roleId }));
 }
 
 /** What waits in Inhuur from the inquiry per shift (J2 3, P.11): a concept, and the yes answers still to decide. */
-export type InquiryWaiting = { kind: "draft"; id: string } | { kind: "answers"; id: string; count: number };
+export type InquiryWaiting =
+  | { kind: "draft"; id: string }
+  | { kind: "answers"; id: string; count: number };
 
-export function inquiryWaiting(data: ProjectInquiries | undefined): InquiryWaiting[] {
+export function inquiryWaiting(
+  data: ProjectInquiries | undefined,
+): InquiryWaiting[] {
   if (!data) return [];
   return [
     ...data.drafts.map((d) => ({ kind: "draft" as const, id: d.id })),
-    ...data.sent.filter((s) => s.waiting > 0).map((s) => ({ kind: "answers" as const, id: s.id, count: s.waiting })),
+    ...data.sent
+      .filter((s) => s.waiting > 0)
+      .map((s) => ({ kind: "answers" as const, id: s.id, count: s.waiting })),
   ];
 }
 
 /** Which panel ?uitvraag= opens: nieuw makes one, a concept goes on, a sent one shows its answers (E13 10, E15 10). */
-export type InquiryOpen = { kind: "new" } | { kind: "draft"; id: string } | { kind: "answers"; id: string };
+export type InquiryOpen =
+  | { kind: "new" }
+  | { kind: "draft"; id: string }
+  | { kind: "answers"; id: string };
 
-export function inquiryFromAddress(word: string | null, data: ProjectInquiries | undefined): InquiryOpen | null {
+export function inquiryFromAddress(
+  word: string | null,
+  data: ProjectInquiries | undefined,
+): InquiryOpen | null {
   if (!word) return null;
   if (word === "nieuw") return { kind: "new" };
   // Wait for the list: only then is it known whether it is a concept.
   if (!data) return null;
-  return data.drafts.some((d) => d.id === word) ? { kind: "draft", id: word } : { kind: "answers", id: word };
+  return data.drafts.some((d) => d.id === word)
+    ? { kind: "draft", id: word }
+    : { kind: "answers", id: word };
 }
 
 /** Rows that wait for an answer on new times, on a shift that has not begun (J2 3, Wat op je wacht). */
-export function waitingOnTimes(planning: Planning, now: Date = new Date()): Array<{ person: TeamPerson; shift: PlanningShift }> {
+export function waitingOnTimes(
+  planning: Planning,
+  now: Date = new Date(),
+): Array<{ person: TeamPerson; shift: PlanningShift }> {
   const out: Array<{ person: TeamPerson; shift: PlanningShift }> = [];
   for (const shift of planning.shifts) {
     if (new Date(shift.startsAt) <= now) continue;
     for (const person of teamPeople(shift)) {
-      if (person.kind === "booking" && person.state === "awaiting_times" && person.bookingId) out.push({ person, shift });
+      if (
+        person.kind === "booking" &&
+        person.state === "awaiting_times" &&
+        person.bookingId
+      )
+        out.push({ person, shift });
     }
   }
   return out;
 }
 
 /** A changed shift that began without his answer: the old times hold, the planner keeps or clears (J2 3). */
-export function waitingNoAnswer(planning: Planning, now: Date = new Date()): Array<{ person: TeamPerson; shift: PlanningShift }> {
+export function waitingNoAnswer(
+  planning: Planning,
+  now: Date = new Date(),
+): Array<{ person: TeamPerson; shift: PlanningShift }> {
   const out: Array<{ person: TeamPerson; shift: PlanningShift }> = [];
   for (const shift of planning.shifts) {
     if (new Date(shift.startsAt) > now) continue;
-    for (const person of teamPeople(shift)) if (person.kind === "booking" && person.state === "awaiting_times") out.push({ person, shift });
+    for (const person of teamPeople(shift))
+      if (person.kind === "booking" && person.state === "awaiting_times")
+        out.push({ person, shift });
   }
   return out;
 }
 
 /** Someone signed off a shift still to come, and his role there has a place open (team.waiting.signedOff). */
-export function waitingSignedOff(planning: Planning, now: Date = new Date()): Array<{ person: TeamPerson; shift: PlanningShift }> {
+export function waitingSignedOff(
+  planning: Planning,
+  now: Date = new Date(),
+): Array<{ person: TeamPerson; shift: PlanningShift }> {
   const out: Array<{ person: TeamPerson; shift: PlanningShift }> = [];
   for (const shift of planning.shifts) {
     if (new Date(shift.startsAt) <= now) continue;
@@ -117,7 +166,13 @@ export function waitingSignedOff(planning: Planning, now: Date = new Date()): Ar
       if (person.state !== "signed_off" || person.kind === "crew") continue;
       const need = shift.needs.find((n) => n.roleId === person.roleId);
       if (!need) continue;
-      const open = slotCount(need.count, shift.people.filter((p) => p.roleId === need.roleId).map((p) => slotState(p)), need.inquired).open;
+      const open = slotCount(
+        need.count,
+        shift.people
+          .filter((p) => p.roleId === need.roleId)
+          .map((p) => slotState(p)),
+        need.inquired,
+      ).open;
       if (open > 0) out.push({ person, shift });
     }
   }
@@ -142,20 +197,34 @@ export interface WorkerProposal {
   proposal: { id: string; createdAt: string; lines: WorkerProposalLine[] };
 }
 
-export async function fetchWorkerProposals(projectId: string): Promise<WorkerProposal[]> {
+export async function fetchWorkerProposals(
+  projectId: string,
+): Promise<WorkerProposal[]> {
   const client = getSupabase();
   if (!client) throw new Error("Supabase is not configured");
-  const { data, error } = await client.rpc("worker_proposals" as never, { p_project: projectId } as never);
+  const { data, error } = await client.rpc(
+    "worker_proposals" as never,
+    { p_project: projectId } as never,
+  );
   if (error) throw error;
   return Array.isArray(data) ? (data as unknown as WorkerProposal[]) : [];
 }
 
 /** Akkoord or Afwijzen on his proposal; Plek houden on a shift that began without an answer (answer-shifts). */
-export function respondToTimes(proposalId: string, accept: boolean): Promise<FunctionResult<{ mailed: number }>> {
-  return callWithSession("answer-shifts", { action: "respond", proposalId, accept });
+export function respondToTimes(
+  proposalId: string,
+  accept: boolean,
+): Promise<FunctionResult<{ mailed: number }>> {
+  return callWithSession("answer-shifts", {
+    action: "respond",
+    proposalId,
+    accept,
+  });
 }
 
-export function keepAssignment(assignmentId: string): Promise<FunctionResult<{ mailed: number }>> {
+export function keepAssignment(
+  assignmentId: string,
+): Promise<FunctionResult<{ mailed: number }>> {
   return callWithSession("answer-shifts", { action: "keep", assignmentId });
 }
 
@@ -180,7 +249,11 @@ export function gridRows(planning: Planning, crew?: CrewRequests): GridRow[] {
         person.kind === "crew"
           ? `crew|${crew?.slots.find((s) => s.assignmentId === person.id)?.requestId ?? ""}|${person.name}`
           : (person.memberId ?? person.bookingId ?? person.id);
-      const row = rows.get(key) ?? { key, name: person.name ?? "", cells: new Map() };
+      const row = rows.get(key) ?? {
+        key,
+        name: person.name ?? "",
+        cells: new Map(),
+      };
       const cell = row.cells.get(shift.day) ?? [];
       cell.push({ shift, person });
       row.cells.set(shift.day, cell);
@@ -204,16 +277,26 @@ export function overviewRows(planning: Planning): OverviewRow[] {
   for (const shift of planning.shifts) {
     for (const need of shift.needs) {
       const key = `${shift.day}|${need.roleId}`;
-      const row = rows.get(key) ?? { day: shift.day, roleId: need.roleId, needed: 0, planned: 0, clashes: 0 };
+      const row = rows.get(key) ?? {
+        day: shift.day,
+        roleId: need.roleId,
+        needed: 0,
+        planned: 0,
+        clashes: 0,
+      };
       const people = teamPeople(shift).filter((p) => p.roleId === need.roleId);
       const counted = shiftCount({ ...shift, needs: [need] });
       row.needed += need.count;
       row.planned += counted.filled + counted.over;
-      row.clashes += people.filter((p) => p.clash !== null && p.kind !== "crew").length;
+      row.clashes += people.filter(
+        (p) => p.clash !== null && p.kind !== "crew",
+      ).length;
       rows.set(key, row);
     }
   }
-  return [...rows.values()].sort((a, b) => (a.day === b.day ? 0 : a.day < b.day ? -1 : 1));
+  return [...rows.values()].sort((a, b) =>
+    a.day === b.day ? 0 : a.day < b.day ? -1 : 1,
+  );
 }
 
 // ---------------------------------------------------------------- who can go on the places (the panel Wie)
@@ -246,7 +329,10 @@ export interface Candidates {
   network: NetworkCandidate[];
 }
 
-export async function fetchCandidates(projectId: string, slots: Slot[]): Promise<Candidates | null> {
+export async function fetchCandidates(
+  projectId: string,
+  slots: Slot[],
+): Promise<Candidates | null> {
   const client = getSupabase();
   if (!client) throw new Error("Supabase is not configured");
   const { data, error } = await client.rpc("team_candidates", {
@@ -266,10 +352,14 @@ export interface CandidateFilters {
 }
 
 /** The filters of the panel. The order stays that of the name (J2 4). */
-export function filterCandidates<T extends { name: string; availability: Availability; certificates: CertificateState; hasRole?: boolean }>(
-  list: T[],
-  f: CandidateFilters,
-): T[] {
+export function filterCandidates<
+  T extends {
+    name: string;
+    availability: Availability;
+    certificates: CertificateState;
+    hasRole?: boolean;
+  },
+>(list: T[], f: CandidateFilters): T[] {
   const q = f.search.trim().toLowerCase();
   return list.filter(
     (c) =>
@@ -282,23 +372,36 @@ export function filterCandidates<T extends { name: string; availability: Availab
 
 // ---------------------------------------------------------------- the writes
 
-export function planMember(memberId: string, slots: Slot[]): Promise<FunctionResult<{ planned: number; mailed: number }>> {
+export function planMember(
+  memberId: string,
+  slots: Slot[],
+): Promise<FunctionResult<{ planned: number; mailed: number }>> {
   return callWithSession("plan-member", { memberId, slots });
 }
 
-export function addBookingShifts(bookingId: string, slots: Slot[]): Promise<FunctionResult<{ added: number; mailed: number }>> {
+export function addBookingShifts(
+  bookingId: string,
+  slots: Slot[],
+): Promise<FunctionResult<{ added: number; mailed: number }>> {
   return callWithSession("add-booking-shifts", { bookingId, slots });
 }
 
-export function clearAssignment(assignmentId: string): Promise<FunctionResult<{ mailed: number }>> {
+export function clearAssignment(
+  assignmentId: string,
+): Promise<FunctionResult<{ mailed: number }>> {
   return callWithSession("clear-assignment", { assignmentId });
 }
 
-export function setAssignmentRole(assignmentId: string, roleId: string): Promise<FunctionResult<{ mailed: number }>> {
+export function setAssignmentRole(
+  assignmentId: string,
+  roleId: string,
+): Promise<FunctionResult<{ mailed: number }>> {
   return callWithSession("set-assignment-role", { assignmentId, roleId });
 }
 
-export function confirmPlanning(projectId: string): Promise<FunctionResult<{ mailed: number }>> {
+export function confirmPlanning(
+  projectId: string,
+): Promise<FunctionResult<{ mailed: number }>> {
   return callWithSession("confirm-planning", { projectId });
 }
 
@@ -346,12 +449,20 @@ const noCrew: CrewRequests = { requests: [], slots: [] };
  * The requests and their places of a project. Only the keys the company may see are kept, whatever the database
  * adds later: a place has a name and a mark for a missing certificate, and nothing about its kind or a price.
  */
-export async function fetchCrewRequests(projectId: string): Promise<CrewRequests> {
+export async function fetchCrewRequests(
+  projectId: string,
+): Promise<CrewRequests> {
   const client = getSupabase();
   if (!client) throw new Error("Supabase is not configured");
-  const { data, error } = await client.rpc("crew_request_names" as never, { p_project: projectId } as never);
+  const { data, error } = await client.rpc(
+    "crew_request_names" as never,
+    { p_project: projectId } as never,
+  );
   if (error) throw error;
-  const raw = data as unknown as { requests?: Array<Partial<CrewRequest>>; slots?: Array<Partial<CrewSlot>> } | null;
+  const raw = data as unknown as {
+    requests?: Array<Partial<CrewRequest>>;
+    slots?: Array<Partial<CrewSlot>>;
+  } | null;
   if (!raw) return noCrew;
   return {
     requests: (raw.requests ?? []).map((r) => ({
@@ -379,10 +490,14 @@ export async function fetchCrewRequests(projectId: string): Promise<CrewRequests
 }
 
 /** A request that still runs: not declined and not withdrawn. */
-export const crewRequestRuns = (r: CrewRequest) => r.state !== "declined" && r.state !== "cancelled";
+export const crewRequestRuns = (r: CrewRequest) =>
+  r.state !== "declined" && r.state !== "cancelled";
 
 /** The request a place of crew belongs to, by the id of the assignment. */
-export function crewRequestOf(crew: CrewRequests | undefined, assignmentId: string): CrewRequest | null {
+export function crewRequestOf(
+  crew: CrewRequests | undefined,
+  assignmentId: string,
+): CrewRequest | null {
   const slot = crew?.slots.find((s) => s.assignmentId === assignmentId);
   return (slot && crew?.requests.find((r) => r.id === slot.requestId)) ?? null;
 }
@@ -391,12 +506,16 @@ export function crewRequestOf(crew: CrewRequests | undefined, assignmentId: stri
  * Een leverancier heeft namen gegeven (J2 3): a request with names that runs, until the planning is confirmed
  * after the names came. Bekijk namen opens them.
  */
-export function waitingCrewNames(planning: Planning, crew: CrewRequests | undefined): CrewRequest[] {
+export function waitingCrewNames(
+  planning: Planning,
+  crew: CrewRequests | undefined,
+): CrewRequest[] {
   return (crew?.requests ?? []).filter(
     (r) =>
       crewRequestRuns(r) &&
       r.namesGivenAt !== null &&
-      (planning.confirmedAt === null || r.namesGivenAt > planning.confirmedAt) &&
+      (planning.confirmedAt === null ||
+        r.namesGivenAt > planning.confirmedAt) &&
       crew!.slots.some((s) => s.requestId === r.id && s.name !== null),
   );
 }
@@ -407,13 +526,18 @@ export function waitingCrewSignedOff(
   crew: CrewRequests | undefined,
   now: Date = new Date(),
 ): Array<{ request: CrewRequest; shift: PlanningShift; assignmentId: string }> {
-  const out: Array<{ request: CrewRequest; shift: PlanningShift; assignmentId: string }> = [];
+  const out: Array<{
+    request: CrewRequest;
+    shift: PlanningShift;
+    assignmentId: string;
+  }> = [];
   for (const shift of planning.shifts) {
     if (new Date(shift.startsAt) <= now) continue;
     for (const person of teamPeople(shift)) {
       if (person.kind !== "crew" || person.state !== "signed_off") continue;
       const request = crewRequestOf(crew, person.id);
-      if (request && crewRequestRuns(request)) out.push({ request, shift, assignmentId: person.id });
+      if (request && crewRequestRuns(request))
+        out.push({ request, shift, assignmentId: person.id });
     }
   }
   return out;
@@ -435,7 +559,8 @@ export function waitingCrewChanged(
     for (const person of teamPeople(shift)) {
       if (person.kind !== "crew" || person.state !== "crew_change") continue;
       const request = crewRequestOf(crew, person.id);
-      if (!request || !crewRequestRuns(request) || seen.has(request.id)) continue;
+      if (!request || !crewRequestRuns(request) || seen.has(request.id))
+        continue;
       seen.add(request.id);
       out.push({ request, shift });
     }
@@ -466,35 +591,66 @@ export function crewGroups(crew: CrewRequests | undefined): CrewGroup[] {
   const groups = new Map<string, CrewGroup>();
   for (const request of crew?.requests ?? []) {
     if (!crewRequestRuns(request)) continue;
-    const group = groups.get(request.supplierConnectionId) ?? { connectionId: request.supplierConnectionId, supplierName: request.supplierName, people: [] };
+    const group = groups.get(request.supplierConnectionId) ?? {
+      connectionId: request.supplierConnectionId,
+      supplierName: request.supplierName,
+      people: [],
+    };
     for (const slot of crew!.slots) {
-      if (slot.requestId !== request.id || slot.name === null || slot.state === "requested") continue;
+      if (
+        slot.requestId !== request.id ||
+        slot.name === null ||
+        slot.state === "requested"
+      )
+        continue;
       const key = `${request.id}|${slot.name}`;
       const found = group.people.find((p) => p.key === key);
       if (found) {
         found.shifts += 1;
         found.missing ||= slot.missing;
         found.assignmentIds.push(slot.assignmentId);
-        if (!found.roleIds.includes(slot.roleId)) found.roleIds.push(slot.roleId);
+        if (!found.roleIds.includes(slot.roleId))
+          found.roleIds.push(slot.roleId);
       } else {
-        group.people.push({ key, requestId: request.id, name: slot.name, roleIds: [slot.roleId], shifts: 1, missing: slot.missing, assignmentIds: [slot.assignmentId] });
+        group.people.push({
+          key,
+          requestId: request.id,
+          name: slot.name,
+          roleIds: [slot.roleId],
+          shifts: 1,
+          missing: slot.missing,
+          assignmentIds: [slot.assignmentId],
+        });
       }
     }
     groups.set(request.supplierConnectionId, group);
   }
   return [...groups.values()]
-    .map((g) => ({ ...g, people: g.people.sort((a, b) => a.name.localeCompare(b.name, "nl")) }))
+    .map((g) => ({
+      ...g,
+      people: g.people.sort((a, b) => a.name.localeCompare(b.name, "nl")),
+    }))
     .sort((a, b) => a.supplierName.localeCompare(b.supplierName, "nl"));
 }
 
 /** Bekijk namen (J2 4): per name of a request only whether a required certificate is missing. */
-export function crewNames(crew: CrewRequests | undefined, requestId: string): Array<{ name: string; missing: boolean }> {
+export function crewNames(
+  crew: CrewRequests | undefined,
+  requestId: string,
+): Array<{ name: string; missing: boolean }> {
   const names = new Map<string, boolean>();
   for (const slot of crew?.slots ?? []) {
-    if (slot.requestId !== requestId || slot.name === null || slot.state === "requested") continue;
+    if (
+      slot.requestId !== requestId ||
+      slot.name === null ||
+      slot.state === "requested"
+    )
+      continue;
     names.set(slot.name, (names.get(slot.name) ?? false) || slot.missing);
   }
-  return [...names.entries()].map(([name, missing]) => ({ name, missing })).sort((a, b) => a.name.localeCompare(b.name, "nl"));
+  return [...names.entries()]
+    .map(([name, missing]) => ({ name, missing }))
+    .sort((a, b) => a.name.localeCompare(b.name, "nl"));
 }
 
 /** A crew supplier the company can ask: a relation that is active (supplier_overview, owner and planner). */
@@ -503,12 +659,23 @@ export interface CrewSupplier {
   name: string;
 }
 
-export async function fetchCrewSuppliers(orgId: string): Promise<CrewSupplier[]> {
+export async function fetchCrewSuppliers(
+  orgId: string,
+): Promise<CrewSupplier[]> {
   const client = getSupabase();
   if (!client) throw new Error("Supabase is not configured");
-  const { data, error } = await client.rpc("supplier_overview" as never, { p_org: orgId } as never);
+  const { data, error } = await client.rpc(
+    "supplier_overview" as never,
+    { p_org: orgId } as never,
+  );
   if (error) throw error;
-  const rows = (data as unknown as Array<{ id: string; side: string; state: string; name: string | null }> | null) ?? [];
+  const rows =
+    (data as unknown as Array<{
+      id: string;
+      side: string;
+      state: string;
+      name: string | null;
+    }> | null) ?? [];
   return rows
     .filter((r) => r.side === "hiring_org" && r.state === "active")
     .map((r) => ({ connectionId: r.id, name: r.name ?? "" }))
@@ -524,17 +691,25 @@ export interface CrewPrice {
   surcharges: Record<string, number | string> | null;
 }
 
-export async function fetchCrewPrice(connectionId: string, roleId: string, day: string): Promise<CrewPrice | null> {
+export async function fetchCrewPrice(
+  connectionId: string,
+  roleId: string,
+  day: string,
+): Promise<CrewPrice | null> {
   const client = getSupabase();
   if (!client) throw new Error("Supabase is not configured");
-  const { data, error } = await client.rpc("crew_agreement_price" as never, { p_connection: connectionId, p_role: roleId, p_day: day } as never);
+  const { data, error } = await client.rpc(
+    "crew_agreement_price" as never,
+    { p_connection: connectionId, p_role: roleId, p_day: day } as never,
+  );
   if (error) throw error;
   const price = data as unknown as Partial<CrewPrice> | null;
   if (!price || typeof price.rateCents !== "number") return null;
   return {
     rateCents: price.rateCents,
     rateUnit: price.rateUnit === "day" ? "day" : "hour",
-    hoursPerDay: typeof price.hoursPerDay === "number" ? price.hoursPerDay : null,
+    hoursPerDay:
+      typeof price.hoursPerDay === "number" ? price.hoursPerDay : null,
     surcharges: price.surcharges ?? null,
   };
 }
@@ -550,22 +725,115 @@ export function crewAsks(planning: Planning, slots: Slot[]): CrewAsk[] {
   for (const slot of slots) {
     const shift = planning.shifts.find((s) => s.id === slot.shiftId);
     const count = shift ? openPlaces(shift, slot.roleId) : 0;
-    if (count > 0 && !out.some((a) => slotKey(a) === slotKey(slot))) out.push({ ...slot, count });
+    if (count > 0 && !out.some((a) => slotKey(a) === slotKey(slot)))
+      out.push({ ...slot, count });
   }
   return out;
 }
 
-export function requestCrew(connectionId: string, slots: CrewAsk[], message: string | null): Promise<FunctionResult<{ requestId?: string; mailed: number }>> {
+export function requestCrew(
+  connectionId: string,
+  slots: CrewAsk[],
+  message: string | null,
+): Promise<FunctionResult<{ requestId?: string; mailed: number }>> {
   return callWithSession("request-crew", { connectionId, slots, message });
 }
 
-export function withdrawCrewSlot(assignmentId: string): Promise<FunctionResult<{ mailed: number }>> {
+export function withdrawCrewSlot(
+  assignmentId: string,
+): Promise<FunctionResult<{ mailed: number }>> {
   return callWithSession("withdraw-crew-slot", { assignmentId });
 }
 
-export function withdrawCrewRequest(requestId: string): Promise<FunctionResult<{ mailed: number }>> {
+export function withdrawCrewRequest(
+  requestId: string,
+): Promise<FunctionResult<{ mailed: number }>> {
   return callWithSession("withdraw-crew-request", { requestId });
 }
 
-export const crewRequestsKey = (projectId: string) => ["crewRequests", projectId] as const;
-export const crewSuppliersKey = (orgId: string) => ["crewSuppliersForTeam", orgId] as const;
+export const crewRequestsKey = (projectId: string) =>
+  ["crewRequests", projectId] as const;
+export const crewSuppliersKey = (orgId: string) =>
+  ["crewSuppliersForTeam", orgId] as const;
+
+// ---------------------------------------------------------------- Inhuur zoals de proef (D.7b)
+
+/** The places of the project split as Overzicht shows them: who stands, of whom via a supplier, asked and open. */
+export interface PlaceBreakdown {
+  total: number;
+  filled: number;
+  accepted: number;
+  crew: number;
+  asked: number;
+  open: number;
+}
+
+export function placeBreakdown(planning: Planning): PlaceBreakdown {
+  let total = 0;
+  let filled = 0;
+  let crew = 0;
+  let asked = 0;
+  let open = 0;
+  for (const shift of planning.shifts) {
+    for (const need of shift.needs) {
+      const count = shiftCount({ ...shift, needs: [need] });
+      const placed = count.filled - count.over;
+      const crewHere = teamPeople(shift).filter(
+        (p) =>
+          p.roleId === need.roleId &&
+          p.kind === "crew" &&
+          (p.state === "crew" || p.state === "crew_change"),
+      ).length;
+      total += need.count;
+      filled += placed;
+      crew += Math.min(crewHere, placed);
+      asked += count.asked;
+      open += count.open;
+    }
+  }
+  return { total, filled, accepted: filled - crew, crew, asked, open };
+}
+
+/** How someone comes on a place, the line under his name (J2 3). The company never learns whether crew is employed. */
+export function personHow(person: TeamPerson): "employee" | "booking" | "crew" {
+  return person.kind;
+}
+
+/** A day and a role with open places: one place per shift of that role on that day. Wie kan er nog picks from these. */
+export interface OpenDayRole {
+  day: string;
+  roleId: string;
+  slots: Slot[];
+}
+
+export function openDayRoles(planning: Planning): OpenDayRole[] {
+  const out: OpenDayRole[] = [];
+  const days = [...new Set(planning.shifts.map((s) => s.day))].sort();
+  for (const day of days) {
+    const roles = [
+      ...new Set(
+        planning.shifts
+          .filter((s) => s.day === day)
+          .flatMap((s) => s.needs.map((n) => n.roleId)),
+      ),
+    ];
+    for (const roleId of roles) {
+      const slots = slotsOfRoleOnDay(planning, day, roleId);
+      if (slots.length > 0) out.push({ day, roleId, slots });
+    }
+  }
+  return out;
+}
+
+/** Who may be asked for these places: available, and not already on them. */
+export function availableCandidates(
+  candidates: Candidates | null | undefined,
+): Array<StaffCandidate | NetworkCandidate> {
+  if (!candidates) return [];
+  return [
+    ...candidates.staff.filter((p) => p.availability === "can"),
+    ...candidates.network.filter(
+      (p) => p.availability === "can" && p.job?.state !== "accepted",
+    ),
+  ];
+}

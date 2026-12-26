@@ -7,8 +7,6 @@
   "belongs.standing": "Hoort bij jullie vaste afspraak {name}",
   "summary.title": "In het kort",
   "others.title": "Wie er tekent",
-  "others.signed": "{name}, getekend op {date}",
-  "others.waiting": "{name}, nog niet getekend",
   "name": "Je naam",
   "name.hint": "Verbeter hem als hij verkeerd is gespeld.",
   "agree": "Ik heb het document gelezen en ga ermee akkoord.",
@@ -40,10 +38,10 @@
   "done.complete": "Iedereen heeft getekend.",
   "error.changed": "Het document is veranderd sinds je het opende. Laad de pagina opnieuw.",
   "error.used": "Dit document heb je al getekend.",
-  "decline.optional": "Mag leeg blijven.",
   "view.declined": "{name} tekent niet.",
   "view.reason": "Reden: {reason}",
   "remind": "Herinner",
   "reminded": "Herinnering verstuurd aan {name}.",
-  "remind.recent": "Je hebt in de laatste dag al een herinnering gestuurd."
+  "remind.recent": "Je hebt in de laatste dag al een herinnering gestuurd.",
+  "others.notYet": "Nog niet getekend"
 }

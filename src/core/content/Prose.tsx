@@ -7,25 +7,57 @@ import { cx } from "~/core/ui/focus";
  * Text to read: at most 68 characters a line (DESIGN, Leesbare tekst), with subheadings, lists, quotes,
  * links and tables that scroll sideways on a phone (A17 8). Only the tokens, no typography package.
  */
-const prose = cx(
-  "max-w-[68ch] text-[17px] leading-[1.7] text-text-secondary",
-  "[&_p]:my-0 [&_p+p]:mt-4 [&_strong]:font-semibold [&_strong]:text-text-primary",
-  "[&_h2]:scroll-mt-24 [&_h3]:scroll-mt-24 [&_h2]:mt-11 [&_h2]:mb-3 [&_h2]:text-[26px] [&_h2]:leading-[1.2] [&_h2]:font-[650] [&_h2]:tracking-[-0.015em] [&_h2]:text-text-primary",
-  "[&_h3]:mt-8 [&_h3]:mb-2 [&_h3]:text-[19px] [&_h3]:leading-[1.3] [&_h3]:font-[650] [&_h3]:text-text-primary",
+const shared = cx(
+  "max-w-[68ch] text-text-secondary",
+  "[&_p]:my-0 [&_strong]:font-semibold [&_strong]:text-text-primary",
+  "[&_h2]:scroll-mt-24 [&_h3]:scroll-mt-24 [&_h2]:text-text-primary [&_h3]:text-text-primary",
   "[&>:first-child]:mt-0",
-  "[&_ul]:my-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:mt-1.5 [&_li]:pl-1",
-  "[&_blockquote]:my-5 [&_blockquote]:border-l-2 [&_blockquote]:border-border-strong [&_blockquote]:pl-4 [&_blockquote]:text-text-primary",
-  "[&_code]:rounded-sm [&_code]:bg-surface-sunken [&_code]:px-1 [&_code]:text-[15px]",
-  "[&_hr]:my-8 [&_hr]:border-border-subtle",
-  "[&_[data-table-scroll]]:my-5 [&_[data-table-scroll]]:overflow-x-auto",
-  "[&_table]:w-full [&_table]:min-w-[480px] [&_table]:border-collapse [&_table]:text-[15px]",
+  "[&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:pl-1",
+  "[&_blockquote]:border-l-2 [&_blockquote]:border-border-strong [&_blockquote]:pl-4 [&_blockquote]:text-text-primary",
+  "[&_code]:rounded-sm [&_code]:bg-surface-sunken [&_code]:px-1",
+  "[&_hr]:border-border-subtle",
+  "[&_[data-table-scroll]]:overflow-x-auto",
+  "[&_table]:w-full [&_table]:min-w-[480px] [&_table]:border-collapse",
   "[&_th]:border-b [&_th]:border-border-default [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:font-semibold [&_th]:text-text-primary",
   "[&_td]:border-b [&_td]:border-border-subtle [&_td]:px-3 [&_td]:py-2 [&_td]:align-top",
 );
 
-export function Prose({ children }: { children: ReactNode }) {
+/** The size of the site: an article or a legal text. */
+const site = cx(
+  "text-[17px] leading-[1.7]",
+  "[&_p+p]:mt-4",
+  "[&_h2]:mt-11 [&_h2]:mb-3 [&_h2]:text-[26px] [&_h2]:leading-[1.2] [&_h2]:font-[650] [&_h2]:tracking-[-0.015em]",
+  "[&_h3]:mt-8 [&_h3]:mb-2 [&_h3]:text-[19px] [&_h3]:leading-[1.3] [&_h3]:font-[650]",
+  "[&_ul]:my-4 [&_ol]:my-4 [&_li]:mt-1.5",
+  "[&_blockquote]:my-5 [&_code]:text-[15px] [&_hr]:my-8",
+  "[&_[data-table-scroll]]:my-5 [&_table]:text-[15px]",
+);
+
+/**
+ * The size of a document inside the app, such as the text to sign (D3): the running text of the app
+ * (14px/22), and a heading of the document as large as the head of its card (14px/20), never larger. The
+ * page already names the document, so its own heading of level 1 is there for a screen reader only.
+ */
+const app = cx(
+  "text-[14px] leading-[22px]",
+  "[&_p+p]:mt-3",
+  "[&_h1]:sr-only [&_h1+*]:mt-0!",
+  "[&_h2]:mt-6 [&_h2]:mb-1.5 [&_h2]:text-[14px] [&_h2]:leading-5 [&_h2]:font-semibold",
+  "[&_h3]:mt-5 [&_h3]:mb-1 [&_h3]:text-[13px] [&_h3]:leading-5 [&_h3]:font-semibold",
+  "[&_ul]:my-3 [&_ol]:my-3 [&_li]:mt-1",
+  "[&_blockquote]:my-4 [&_code]:text-[13px] [&_hr]:my-6",
+  "[&_[data-table-scroll]]:my-4 [&_table]:text-[13px]",
+);
+
+export interface ProseProps {
+  children: ReactNode;
+  /** "site" (the default) for an article or a legal text, "app" for a document shown inside the app. */
+  size?: "site" | "app";
+}
+
+export function Prose({ children, size = "site" }: ProseProps) {
   return (
-    <div data-prose="" className={prose}>
+    <div data-prose={size} className={cx(shared, size === "app" ? app : site)}>
       {children}
     </div>
   );

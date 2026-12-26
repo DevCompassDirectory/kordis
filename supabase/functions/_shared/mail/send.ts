@@ -136,6 +136,9 @@ const groups: Record<string, MailGroup> = {
   "shift.signedOffMany": "planning",
   "shift.noAnswer": "planning",
   "staff.slotsOpened": "planning",
+  "chat.new": "messages",
+  "message.new": "messages",
+  "message.toOrg": "messages",
   "member.declined": "account",
   "link.requested": "account",
 };

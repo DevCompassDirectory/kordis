@@ -46,7 +46,9 @@ const register = {
 
 export function statusChipKey(status: ProcessState): TextKey {
   if (status.kind === "slot") return `status.slot.${status.state}` as TextKey;
-  return (register[status.kind] as Readonly<Record<string, TextKey>>)[status.state]!;
+  return (register[status.kind] as Readonly<Record<string, TextKey>>)[
+    status.state
+  ]!;
 }
 
 export function StatusChip({ status, emphasis = "default" }: StatusChipProps) {

@@ -5,8 +5,20 @@ import "~/core/i18n/passport";
 import type { TextKey } from "~/core/i18n/resources";
 import { useText } from "~/core/i18n/useText";
 import { UploadField } from "~/core/patterns";
-import { AmountInput, Button, DateInput, Field, InlineNotice, Modal, TextInput } from "~/core/ui";
-import { addInsurance, UploadError, uploadFile } from "~/modules/passport/passport";
+import {
+  AmountInput,
+  Button,
+  DateInput,
+  Field,
+  InlineNotice,
+  Modal,
+  TextInput,
+} from "~/core/ui";
+import {
+  addInsurance,
+  UploadError,
+  uploadFile,
+} from "~/modules/passport/passport";
 
 export interface InsuranceDialogProps {
   open: boolean;
@@ -15,7 +27,12 @@ export interface InsuranceDialogProps {
   orgId: string;
 }
 
-export function InsuranceDialog({ open, onClose, onSaved, orgId }: InsuranceDialogProps) {
+export function InsuranceDialog({
+  open,
+  onClose,
+  onSaved,
+  orgId,
+}: InsuranceDialogProps) {
   const text = useText();
   const [kind, setKind] = useState("");
   const [insurer, setInsurer] = useState("");
@@ -24,11 +41,16 @@ export function InsuranceDialog({ open, onClose, onSaved, orgId }: InsuranceDial
   const [validUntil, setValidUntil] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
-  const [problems, setProblems] = useState<{ kind?: string; file?: string; save?: string }>({});
+  const [problems, setProblems] = useState<{
+    kind?: string;
+    file?: string;
+    save?: string;
+  }>({});
 
   async function save() {
     const found = {
-      kind: kind.trim() === "" ? text("passport.insurance.kind.error") : undefined,
+      kind:
+        kind.trim() === "" ? text("passport.insurance.kind.error") : undefined,
       file: file ? undefined : text("passport.certificate.file.error"),
     };
     setProblems(found);
@@ -36,10 +58,23 @@ export function InsuranceDialog({ open, onClose, onSaved, orgId }: InsuranceDial
     setBusy(true);
     try {
       const filePath = await uploadFile("insurances", orgId, file);
-      await addInsurance({ orgId, kind: kind.trim(), insurer: insurer.trim() || null, policyNumber: policy.trim() || null, amountCents: amount, validUntil, filePath });
+      await addInsurance({
+        orgId,
+        kind: kind.trim(),
+        insurer: insurer.trim() || null,
+        policyNumber: policy.trim() || null,
+        amountCents: amount,
+        validUntil,
+        filePath,
+      });
       onSaved();
     } catch (error) {
-      const key: TextKey = error instanceof UploadError ? (error.reason === "connection" ? "upload.failed.connection" : "passport.upload.failed") : "common.error.generic";
+      const key: TextKey =
+        error instanceof UploadError
+          ? error.reason === "connection"
+            ? "upload.failed.connection"
+            : "passport.upload.failed"
+          : "common.error.generic";
       setProblems({ save: text(key) });
     } finally {
       setBusy(false);
@@ -56,7 +91,7 @@ export function InsuranceDialog({ open, onClose, onSaved, orgId }: InsuranceDial
           <Button variant="secondary" onClick={onClose}>
             {text("common.cancel")}
           </Button>
-          <Button loading={busy} onClick={() => void save()}>
+          <Button variant="primary" loading={busy} onClick={() => void save()}>
             {text("passport.insurance.save")}
           </Button>
         </>
@@ -66,23 +101,41 @@ export function InsuranceDialog({ open, onClose, onSaved, orgId }: InsuranceDial
         <Field label={text("passport.insurance.kind")} error={problems.kind}>
           <TextInput name="kind" value={kind} onChange={setKind} />
         </Field>
-        <Field label={text("passport.insurance.insurer")} optional>
-          <TextInput name="insurer" value={insurer} onChange={setInsurer} />
-        </Field>
-        <Field label={text("passport.insurance.policy")} optional>
-          <TextInput name="policy" value={policy} onChange={setPolicy} />
-        </Field>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label={text("passport.insurance.insurer")} optional>
+            <TextInput name="insurer" value={insurer} onChange={setInsurer} />
+          </Field>
+          <Field label={text("passport.insurance.policy")} optional>
+            <TextInput name="policy" value={policy} onChange={setPolicy} />
+          </Field>
+        </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={text("passport.insurance.amount")} optional>
             <AmountInput name="amount" value={amount} onChange={setAmount} />
           </Field>
           <Field label={text("passport.insurance.expiresOn")} optional>
-            <DateInput name="validUntil" value={validUntil} onChange={setValidUntil} />
+            <DateInput
+              name="validUntil"
+              value={validUntil}
+              onChange={setValidUntil}
+            />
           </Field>
         </div>
-        <UploadField label={text("passport.insurance.file")} reason={{ kind: "passport" }} uploading={busy} error={problems.file} onSelect={setFile} />
-        {file && !problems.file && <p className="m-0 text-[13px] text-text-secondary">{text("upload.done")}</p>}
-        {problems.save && <InlineNotice variant="alert" title={problems.save} />}
+        <UploadField
+          label={text("passport.insurance.file")}
+          reason={{ kind: "passport" }}
+          uploading={busy}
+          error={problems.file}
+          onSelect={setFile}
+        />
+        {file && !problems.file && (
+          <p className="m-0 text-[13px] text-text-secondary">
+            {text("upload.done")}
+          </p>
+        )}
+        {problems.save && (
+          <InlineNotice variant="alert" title={problems.save} />
+        )}
       </div>
     </Modal>
   );

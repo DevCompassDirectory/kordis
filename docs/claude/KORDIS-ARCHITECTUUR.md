@@ -770,7 +770,7 @@ Besloten door Pascal op 20-12: pagina's van dezelfde soort zien er hetzelfde uit
 | AppLayout | `app/AppLayout.tsx` is de route om de pagina's van de app, met TanStack Query, de meldingen, de balk zonder verbinding, de sessie en de onderneming (`app/party.tsx`). De teksten van de app laden per deel (`app`). Zonder onderneming gooit hij een fout, die I3 toont. `check-build` kijkt dat de teksten van de app niet in de site zitten |
 | De bewakers | `RequireSession` stuurt naar Inloggen en onthoudt de pagina; een sessie die hier afliep, toont daar `auth.login.expired`. `RequireParty` stuurt naar je eigen startpunt. `RequireRole` en `RequireModule` tonen I2. Dat laatste volgt I2 in plaats van COMPONENTS 6.5, dat is aangepast. Een pagina krijgt een bewaker via een route om zich heen in `routes.ts` |
 | De naam van de eigenaar | Een medewerker mag de leden en hun profielen niet lezen. `org_owner_name` (migratie 0014) geeft alleen de naam van de eigenaar, en alleen aan een lid. Voor I2 |
-| PageShell | De props uit COMPONENTS 5.2. De titel in de tab is `app.meta.title`. De handeling staat rechtsboven en op een telefoon in de balk onderaan; de andere plek is verborgen. Breedtes: 720, 560 en 1120 pixels, want DESIGN noemt er geen. `help` komt met `HelpLink` |
+| PageShell | De props uit COMPONENTS 5.2. De titel in de tab is `app.meta.title`. De handeling staat rechtsboven en op een telefoon in de balk onderaan; de andere plek is verborgen. Het frame is altijd 1180 pixels; `content` (720) en `form` (560) zijn de breedte van de kolom zelf, links in dat frame (3.120). `PageShell` heeft geen `help`; een pagina zet een `HelpLink` zelf waar hij hoort (3.120) |
 | Can en HireGate | In `core/auth`, omdat een module niet uit `app/` mag importeren. `Can` kijkt bij eigen projecten in `project_leads`. `hireState` bepaalt de stand uit de kern en de gratis dossiers; `no_role` geeft geen knop. `Button` kreeg `aria-describedby` voor de reden |
 | De catalogus | `/_dev/ui` toont de rail voor vier soorten, PageShell en HireGate. `src/dev` mag daarvoor uit `app/` importeren |
 | Uitloggen | Komt met Account (H1, stap 0.8) |
@@ -1874,7 +1874,7 @@ Gebouwd in P.11 (D4 10, E13 10, E14 11, E15 10, F8 10). Besloten door Pascal op 
 | Later meer toewijzen | op hetzelfde project gaat het op dezelfde klus uit deze uitvraag. Een geaccepteerde klus binnen de termijn: de shifts geaccepteerd. Een geaccepteerde klus na de termijn: de shifts gevraagd, met de melding `shift_added`. Een verstuurde klus: gevraagd, zonder nieuwe link. Een concept: gevraagd, en het blijft een concept |
 | De klus | de dagen lopen van de eerste tot de laatste gekozen regel, en worden breder bij een latere toewijzing. `booking_roles` krijgt elke gekozen rol. `inquiry_response_id` is de eerste gekozen regel. Een dagregel staat op de klus als dag, zonder plek op een shift. De momentopname in het dossier (`booking_inquiry`) toont nog alleen die eerste regel |
 | De rest van zijn ja | is de klus meteen geaccepteerd, dan krijgt elke andere ja van die persoon op dat project in dezelfde handeling Dit keer niet. Geen aparte mail en geen melding: `mail.inquiry.assignedShifts` zegt al dat die shifts vrij zijn. Bij een uitnodiging, een concept of shifts erbij blijft de rest open, zoals `inquiry.assign.partly` zegt: dan gaat er nog niets naar hem dat zegt dat ze vrij zijn |
-| De vaste afspraak in Persoon inhuren | opent E6 met de persoon al gekozen (vanuit Inhuur, een uitvraag of een concept), dan staat zijn vaste afspraak meteen ingevuld, zoals E6 3 zegt. Bij Wie staat of er een vaste afspraak is (`hire.who.agreement`) of niet (`hire.who.noAgreement`), zodat de planner voor De afspraken weet wat hij krijgt |
+| De vaste afspraak in Persoon inhuren | opent E6 met de persoon al gekozen (vanuit Inhuur, een uitvraag of een concept), dan staat zijn vaste afspraak meteen ingevuld, zoals E6 3 zegt. Welke afspraak geldt, staat in De afspraken en in de samenvatting, niet onder de gekozen persoon; `hire.who.agreement` en `hire.who.noAgreement` zijn weg (3.120) |
 | Twee rollen op een shift | een persoon staat op een shift in een rol. Toewijzen op twee regels van dezelfde shift, of op een shift die zijn klus al heeft, wordt geweigerd. In Bekijk antwoorden staat de tweede rol op die shift uit, en vink je de ene aan, dan gaat de andere uit |
 | Een klus die er al is | heeft hij al een verstuurde of geaccepteerde klus op het project, of een concept uit deze uitvraag, dan komen de shifts daarbij. Een concept van ergens anders wordt niet overgenomen |
 | Hoeveel regels | een antwoord mag tot 500 regels hebben, zoveel als een uitvraag per shift kan hebben |
@@ -2082,4 +2082,219 @@ Gebouwd in P.13b, migratie `0085_crew_workers.sql`. Pascal gaf akkoord op de lij
 | Opnieuw versturen op een telefoon | het formulier blijft na het annuleren open, met wat is ingevuld en met het concept van de eerste poging; Uitnodiging versturen verstuurt datzelfde concept, zoals het paneel |
 | Uitnodigingen die openstaan (J13) | een accordeon zoals 3.102: dicht de naam, de soort en wanneer hij ging; open het adres, de rollen, Herinner en Intrekken |
 | Bewust zo gelaten | `crew_job_shifts_declined` heeft geen mail. `hire_candidates` laat een zzp'er die zijn introductie nog niet accepteerde weg, dus die kies je pas in E6 als hij heeft geaccepteerd |
+
+
+### 3.110 Chat en Berichten (26-12)
+
+Gebouwd in P.14, migratie `0086_chat_messages.sql`, met de functies `start-conversation` en `post-conversation-message`. Pascal gaf akkoord op de lijst op 26-12. Daaronder de keuzes die nergens stonden, de eenvoudigste.
+
+| Onderwerp | Keuze |
+|---|---|
+| De adressen in Berichten | `/berichten/:soort/:id`, en ze veranderen nooit meer: `project` met de id van het project, `klus` met de id van de klus, `persoon` en `bedrijf` met de id van het gesprek. Persoon is een gesprek met iemand in het netwerk of met een collega |
+| Een gesprek tussen twee bedrijven | de soort `supplier` met `supplier_org_id`: `org_id` is het bedrijf dat inhuurt. Een gesprek per paar, in beide richtingen te vinden. Eigenaar en planners aan beide kanten lezen en schrijven, ook een projectleider niet. Na het einde van de relatie leesbaar en dicht (`supplier_ended`) |
+| Wie een melding krijgt | bij een gesprek met een persoon, een collega of een ander bedrijf alleen de andere kant, niet de collega's van de schrijver (J8). Bij de chat iedereen behalve de schrijver, hooguit een per uur per chat |
+| Een mail per uur | geteld vanaf de laatste mail die echt ging (`notifications.emailed_at`); de functie zet `reminder_emailed` na elke mail. Eerder telde elke melding, zodat wie elke 50 minuten een bericht kreeg nooit meer mail kreeg |
+| De rol naast een naam | alleen voor wie eigenaar, planner of projectleider is; een medewerker of zzp'er ziet alleen de naam (J4) |
+| Live | de chat en een open gesprek luisteren via Realtime naar nieuwe rijen in `conversation_messages`, met de beveiliging per rij (zoals 3.91). Het getal Berichten ververst op het signaal van een melding en bij het openen. De berichten van een klus hebben geen Realtime en worden opnieuw gelezen op een signaal |
+| Gelezen | een gesprek openen zet het op gelezen, en een nieuw bericht terwijl het open is ook. De lijn Nieuwe berichten blijft staan waar hij stond bij het openen |
+| Het veld | "Nog N tekens" verschijnt pas onder de laatste 400 tekens. Langer dan 4000 typen kan, Versturen zegt dan dat het te lang is. Lukt versturen niet, dan blijft de tekst staan |
+| Dicht | een gesprek dat dicht is, heeft geen veld en zegt waarom. Een geannuleerde of afgewezen klus houdt zijn veld met de regel uit F4, zoals voor P.14 |
+| Bericht sturen | op E12 alleen voor eigenaar en planner, niet voor een projectleider. Op E12 en F9 komt wie je schrijft uit de rij in `connections`. Naar de chat op J12 staat er zodra een plek een naam heeft |
+| Naar de plek | de chat naar de tab Chat (voor wie het project beheert); een klus naar Inhuur of F4, en een klus bij een crewaanvraag voor de leverancier naar de aanvraag (J12); een persoon naar E12 of F9; een collega naar J6, alleen voor de eigenaar en de planners en alleen als de collega medewerker is (J6 toont alleen medewerkers), anders geen link; een ander bedrijf naar J10 |
+| De chat vinden | de browser leest `conversations` met `kind = project` en het project, onder de beveiliging per rij. Een melding van de chat draagt de id van het project in haar doel |
+| De eigen kopie (H7) | bevat de berichten die hij zelf schreef, in de chat, in gesprekken en bij klussen, met wanneer en onder welk bedrijf, nooit de naam van een ander (zoals N224) |
+| H3 | de rij Chat laat bij een medewerker `settings.team.rights.onProject` zien ("Als hij erop staat", E00 1) |
+| De privacyverklaring | versie pilot 1.0 vanaf 26-12, met de chat, de gesprekken, gelezen en stil, hoe lang (zolang het project of de relatie bestaat) en wat er blijft na het verwijderen van je account. Wie een account heeft, krijgt nog geen bericht van een nieuwe versie: dat moet er zijn voor de pilot (ACTIES-PASCAL) |
+| Een klus die hij niet mag lezen | `booking_messages_for` geeft null; Berichten zegt `common.error.notFound` en toont geen veld, net als bij een gesprek |
+| Het veld bij een klus zonder naam | opent iemand een klus zonder de regel uit de lijst, dan is het label `messages.field.labelPlain` ("Bericht"); de soort (`messages.kind.job`) staat alleen in de titel |
+| Het getal Berichten in het menu | de schermlezer hoort `messages.count_*` ("3 gesprekken met ongelezen berichten"), via `countLabel` van RailItem; het getal zelf blijft zoals het is |
+| Rollen in Nieuw bericht | `conversation_contacts` geeft de rol van een collega alleen aan de eigenaar en de planners |
+| Iemand in beide bedrijven | tussen twee bedrijven schrijft hij van de kant waar hij eigenaar of planner is, het bedrijf voor de leverancier, zoals hij ook leest (`conversation_sender_org` volgt `conversation_reader_org`) |
+| Bewust zo gelaten | geen oudere berichten in stukken laden; geen getal per gesprek in het menu, alleen het totaal |
+
+### 3.111 De richting van het nieuwe ontwerp (26-12)
+
+| Onderwerp | Keuze |
+|---|---|
+| Het voorbeeld | de webapp van Bonsai op Mobbin: de schermen, de UI-elementen en de flows. We nemen de patronen over, niet de functies; de tabel staat in BOUWPLAN MD |
+| Het palet | paars als hoofdkleur (`#5b4cf0`), roze (`#e5488f`) en blauw (`#0284c7`) ernaast, een heel lichte paarse ondergrond (`#fbfaff`) en witte kaarten. Groen, oranje en rood alleen bij de drie uitkomsten van een dossier, met de kleuren die DESIGN er nu voor heeft |
+| De bron | de vier proeven in `docs/ontwerp/` gelden tot D.3 DESIGN opnieuw schrijft; daarna geldt DESIGN, en blijven de proeven als voorbeeld staan |
+| Wat Bonsai meer heeft | een timer, opgeslagen weergaven, een Gantt en zoeken met ⌘K komen niet mee zonder dat een document erom vraagt |
+
+### 3.112 DESIGN v2 (26-12, D.3)
+
+| Onderwerp | Keuze |
+|---|---|
+| De nummering | hoofdstuk 1 tot en met 10 houden hun nummers, omdat code en documenten ernaar verwijzen; de patronen zijn het nieuwe hoofdstuk 11. De vorige versie staat in `docs/archief/KORDIS-DESIGN-v1-2026-12.html` |
+| De namen van de tokens | blijven gelijk (`--surface`, `--interactive`, `--outcome-*`), zodat D.4 vooral waarden vervangt. Nieuw: `--surface-side`, `--on-interactive`, `--accent-pink-*`, `--accent-sky-*`, `--accent-lila-*` en `--gradient-brand` |
+| Contrast | de proeven hadden roze, blauw en het lichte grijs onder AA. De vlakken blijven; de tekst wordt donkerder: roze `#B42A67`, blauw `#0369A1`, gedempt `#6B6885`. `scripts/contrast.mjs` controleert 35 paren in licht en donker en zit in `npm run check`. Vanaf D.4 ook op `src/index.css` |
+| Roze naast rood | roze is een accent, nooit voor een fout, een waarschuwing of een uitkomst. Een uitkomst heeft altijd een rand, roze nooit |
+| Het getal in het menu | een klein roze bolletje in plaats van alleen een getal. Rood alleen als een termijn verstreken is (DESIGN 5.4) |
+| De melding | geen groen en geen vinkje zoals bij Bonsai, maar een paarse rand bovenaan (DESIGN 11.6) |
+| De letter | Instrument Sans blijft. De app wordt compacter: tekst op 14 in plaats van 15, lijsten en labels op 13 en 12 (DESIGN 3) |
+| Hoeken | 6, 8, 10 en 14 in plaats van 6, 8, 12 en 16 |
+| Crew leveren | een groep in de schil van het bedrijf, geen eigen schil (DESIGN 5.3) |
+
+### 3.113 De tokens en de primitives in de app (26-12, D.4)
+
+| Onderwerp | Keuze |
+|---|---|
+| De tokens | `src/index.css` heeft de waarden van DESIGN v2, in licht en donker. De namen bleven gelijk; nieuw zijn `--surface-side`, de accenten roze, blauw en lila, `--gradient-brand` en `--color-on-gradient` voor tekst op het verloop. `npm run contrast` controleert ook `src/index.css` |
+| De tekstmaat | de basis en de primitives in `core/ui` gaan naar 14. De schermen zelf zetten op veel plekken nog 15; die volgen per scherm in D.7 tot en met D.9, waar ze toch worden nagelopen. Tot dan kan een scherm 14 en 15 door elkaar hebben |
+| Het paneel van rechts | `SidePanel` gebruikt dezelfde dialoog als `Modal` (focus, Esc, de pagina erachter onbruikbaar), met `placement="side"`. Welke schermen het gebruiken, zoals Persoon inhuren, komt in D.7 |
+| Nieuwe primitives | `Pill`, `Badge`, `SplitButton` en `Tooltip`. `ChoiceGroup` kreeg `layout="row"` voor een paar korte keuzes naast elkaar. `Avatar` kreeg een `tone` |
+| Het getal in het menu | `Badge` is donkerroze (`--accent-pink-fg`) met lichte tekst, zodat het 4.5:1 haalt; het lichtere roze van de proef haalde dat niet |
+| De donkere band van de site | de `ink`-tokens blijven tot D.10, als de site het verloop krijgt |
+
+### 3.114 De schil (26-12, D.5)
+
+| Onderwerp | Keuze |
+|---|---|
+| Het pad | de bovenbalk toont het deel van het menu waarin je bent, en daarna de titel die de pagina in `PageShell` zet (`usePageTitle`). Is de pagina dat deel zelf, zoals Projecten, dan alleen dat. Op een telefoon alleen de titel |
+| De knop + | alleen de twee routes die al iets maken: Project aanmaken (`project.manage`, niet de projectleider) en Uitvraag maken (`inquiry.manage`, in een bedrijf). Een zzp'er krijgt Project aanmaken zodra hij zelf inhuurt. Zonder keuze geen knop. Meer keuzes komen met hun schermen |
+| Je account | je avatar rechts, met bovenaan Ingelogd als en je naam, dan Instellingen en Licht of Donker, een lijn, en Uitloggen (3.120). Uitloggen gebruikt dezelfde functie als de pagina Account |
+| De bel | in de bovenbalk, met het getal in een roze bolletje; het paneel opent naar links, binnen het scherm |
+| Op een telefoon | onder 560 pixels (`sm`) geen smalle strook met iconen meer, maar een knop Menu in de bovenbalk; de rail schuift in van links. Een keuze, Esc of een tik ernaast sluit hem, en de focus gaat terug naar de knop |
+| Het beheer | `AdminFrame` heeft dezelfde rail, en een bovenbalk met alleen het pad en, op een telefoon, de knop Menu. Geen + en geen bel |
+| Wat nog niet mee is | de schermen zelf; op een telefoon kapt bijvoorbeeld de rij van de dagen in Inhuur de datum af. Dat volgt per scherm in D.7 en verder |
+
+### 3.115 De patronen (26-12, D.6)
+
+| Onderwerp | Keuze |
+|---|---|
+| Filteren | de filters staan achter een knop Filter, zoals DESIGN 11.3. Het zoekveld blijft in de balk. De knop telt alleen een echte keuze: een waarde uit het adres die geen keuze is, telt niet, net als in de lijst zelf. Het paneel ligt over de lijst, zodat openen niets verschuift |
+| Sorteren | niet nu: geen lijst in Kordis heeft een keuze in volgorde. Het komt met de eerste lijst die het nodig heeft |
+| Het maandraster | `MonthGrid` legt alleen het raster neer. De maand van de Agenda staat erop. De maand van Beschikbaarheid niet: daar is elke dag een knop om te kiezen of te slepen, en dat past niet in een raster met balken. Die blijft een eigen tabel, met dezelfde maten |
+| De grafiek | de staafgrafiek van het Startpunt komt in D.7, met de gegevens van het Startpunt. `ChartCard` is de kaart eromheen |
+| Instellingen | in D.6 alleen het blok. De eigen zijbalk met terug hoort bij de schermen van Instellingen, in D.9 |
+
+### 3.116 De schermen van de planner (26-12, D.7)
+
+| Onderwerp | Keuze |
+|---|---|
+| Het Startpunt | E1 zegt dat het Startpunt een actielijst is en geen dashboard, zonder grafieken, totalen of cijfers. Dat gaat voor de proef: de groepen van E1 als kaarten met hun kop erin, het werk links en Deze week rechts, de dag onder de begroeting. Geen telling naast een groep. De cijfers en de grafiek van de proef vragen een nieuwe E1, teksten en vragen aan de database; dat staat als vraag in ACTIES-PASCAL 7 |
+| De kop van het project | het tegeltje in het verloop met de letters van de naam staat voor de titel (`PageShell` `mark`), zoals in de lijst Projecten. Het zegt niets over het project |
+| De eigenschappen | naast Opzet, vanaf 980 pixels (`lg`), in een `PropertiesPanel`: de periode en de plaats, de projectleider en de projectleider op locatie, elk met Wijzigen naar het formulier. Niet naast Inhuur en Dossiers: die hebben de breedte nodig. Op een telefoon draagt de regel onder de naam dezelfde feiten. De kop Rollen met Rol toevoegen staat boven beide kolommen, zodat de eerste rol en de eigenschappen op dezelfde hoogte beginnen |
+| De regel onder de naam | naast Opzet valt hij weg vanaf 980 pixels, want de eigenschappen dragen dezelfde feiten. Het menu Meer staat in de rij van de titel (`PageShell` `titleAside`) |
+| Hoeveel van een rol | met shifts het aantal plekken van de rol in de shifts, zonder shifts het aantal van de rol. Zo kan er niet 4 nodig staan terwijl de shifts er 8 vragen |
+| Een dag in Opzet | een kaart met de dag als kop op een rustigere ondergrond, de shifts als rijen, per rol een label, en het aantal bezet als label dat paars wordt als alles bezet is |
+| De stappen als tabs | Opzet, Inhuur en Dossiers zijn de eerste tabs, dan een dun streepje, dan Chat en Historie. Geen tegels meer. Wat op je wacht in een stap staat als roze stip met het aantal in de tab. De telling van een stap staat bovenaan die stap: Opzet de dagen, shifts en plekken, Inhuur de bezette plekken en wanneer bevestigd, Dossiers hoeveel compleet (E4 7). Op een telefoon dezelfde tabs |
+| Een menu met Meer | het menu staat vast op het scherm, onder de knop of erboven als er onder geen plek is, en gaat dicht bij scrollen. Zo snijdt een kaart het nooit af, en schuift er in de kaart niets als het opengaat. Een knop naast Meer in een rij is even hoog als Meer (34) |
+| De stappen op een telefoon | onder 420 pixels valt het nummer weg, zodat de naam van de stap heel blijft |
+| Een rij in een accordeon | op een telefoon breken de titel en de regel eronder af in plaats van afgekapt te worden, en staat het getal eronder |
+| De panelen van Inhuur | Persoon inhuren, een persoon, crew aanvragen, crew van een leverancier en Wie komen als `SidePanel` van rechts |
+| Berichten | een kaart in twee delen vanaf 980 pixels: de lijst links, het gesprek rechts. Daaronder eerst de lijst, en een open gesprek staat in de plaats van de lijst (3.120) |
+| De tekst | 14 in plaats van 15 op deze schermen. Een kop van een deel buiten de kaarten houdt 15, een kaartkop is 14 (3.120) |
+
+### 3.117 Inhuur zoals de proef (26-12, D.7b)
+
+Pascal besloot op 26-12 dat Inhuur op `docs/ontwerp/proef-inhuur.html` gaat lijken. Wat nergens stond, en de eenvoudigste keuze die bij de documenten past:
+
+| Onderwerp | Keuze |
+|---|---|
+| De indeling | `DetailLayout` met `wide`: de planning links, rechts 300 pixels met Overzicht en Wie kan er nog. Op een telefoon staat de rechterkolom onder de planning |
+| De balk | Per dag en Per persoon als `Tabs` met `variant="segmented"`, Alle rollen als een kleine `Select`, en Persoon inhuren als primaire knop rechts. De knop Persoon inhuren zonder shifts onderaan is weg: het is dezelfde pagina |
+| Een dag | `Accordion` met `separate`: elke dag een eigen kaart. Dicht een balk, 3/4 en een label: roze bij open, lichtblauw bij gevraagd, paars bij bezet. Nooit groen of oranje |
+| Een persoon | initialen, naam, hoe hij komt en het label van zijn stand. Crew heet in het label kort Via leverancier; in de woorden van de standen blijft het Crew van een leverancier |
+| Een open plek | gestippeld, met Iemand kiezen, dat de plek kiest en het paneel Wie opent. Het vakje en ⋯ blijven voor meer plekken tegelijk |
+| Wie er kan | het aantal bij een open plek en Wie kan er nog komen uit `team_candidates`, alleen wie op die dag beschikbaar is. Bij een open plek pas als de dag open is. Geen nieuwe functie in de database |
+| De telling | `placeBreakdown`: bezet zonder te veel, waarvan via een leverancier, gevraagd en open. Geaccepteerd is bezet min via leveranciers, dus ook eigen personeel |
+| De lijst per dag van J3 | weg; te veel, te weinig en een botsing staan bij de dag en de rol |
+
+### 3.118 Het Startpunt met cijfers (26-12, D.7c)
+
+Pascal besloot op 26-12 dat het Startpunt cijfers toont, zoals `docs/ontwerp/proef-startpunt.html` (ACTIES-PASCAL 7.10). Dat stelt E1 1 bij: het was een actielijst zonder cijfers. Wat nergens stond:
+
+| Onderwerp | Keuze |
+|---|---|
+| De gegevens | een functie `start_figures` (0087) voor alles wat geen regel is; `start_items` blijft per groep. Twee bronnen, zodat een trage telling de lijst niet ophoudt |
+| De telling | zoals Inhuur: bezet zonder te veel, gevraagd zonder meer dan wat open is, open de rest. Open plekken telt de komende 30 dagen, de bezetting zes weken vanaf maandag van deze week |
+| Dossiers niet compleet | de geaccepteerde klussen op lopende en komende projecten waarvan de stap van de persoon niet compleet is, zoals de kop van E4 telt |
+| De band | het project met open plekken in de komende 30 dagen waarvan de eerste open shift het dichtst bij is. Paars naar roze; roze is een accent, geen waarschuwing |
+| Wat op je wacht | de vier groepen in een kaart met een label per regel en een keuze; zes open, Alles bekijken voor de rest. Een mislukte groep zegt dat in de kaart, de andere tonen wel |
+| Deze week | geen groep meer; Komende projecten toont de vijf eerstvolgende projecten met hun plekken |
+| Recent | de laatste vijf meldingen van G3 via `RecentNotifications` uit de module meldingen; openen markeert gelezen |
+| De begroeting | Goedemorgen tot twaalf, Goedemiddag tot zes, dan Goedenavond, met de voornaam uit `profiles`. De bovenbalk en de tab houden Startpunt (`pageName`) |
+| De grafiek | `PairedBarChart` in `core/patterns`, zonder pakket |
+| Een medewerker | geen cijfers: `start_figures` geeft `null`, en de pagina vraagt het niet |
+
+### 3.119 De andere schermen van het bedrijf in de nieuwe stijl (26-12, D.7d en D.7e)
+
+Pascal liet D.7d en D.7e achter elkaar bouwen zonder tussenronde; hij kijkt ze samen na. Wat nergens stond:
+
+| Onderwerp | Keuze |
+|---|---|
+| Een formulier | in kaarten per onderwerp, zoals Project aanmaken en bewerken (E3, E5): Het project, Waar, Wie er leidt. Opslaan en Annuleren eronder, buiten de kaarten, via `PageShell` `actionPlacement="form"`, en op een telefoon in de balk onderaan (3.120) |
+| Een dossier (E8) | twee kolommen zoals een project: links de uitkomst, de gezichtspunten, de afspraken in een kaart, de feiten en de beslissingen; rechts Dit dossier met alleen de stand en het kenmerk. De rollen en de dagen staan in de regel onder de titel, Exporteren is de tweede knop van de pagina en Dossier intrekken staat in Meer (3.120) |
+| Een rij met een persoon | een avatar voor de naam: een persoon in het netwerk en een dossier lucht, eigen personeel roze, een leverancier lila. De kleur zegt niets over de persoon (DESIGN 4.13) |
+| De stand van een dossier in een lijst | een pill: vastgelegd paars, concept lila, ingetrokken grijs. Nooit groen of oranje: die horen bij de uitkomst |
+| Een paneel rechts | de lijst loopt altijd over de hele breedte. Wat je opent, komt als `SidePanel` over de lijst (Eigen personeel, Afspraken met crew-leveranciers), en het open paneel staat in het adres (3.120) |
+| Instellingen | elk blok als kaart, met de tabs en de kaarten in een kolom van hoogstens 880 pixels (3.120). Passen de tabs niet, dan schuiven ze opzij, vervaagt de rand waar er meer is, en staat de tab waar je bent in beeld |
+| Een persoon in het netwerk (E12) | een avatar voor de naam in de kop, zoals het tegeltje van een project |
+
+### 3.120 De bedrijfspagina's opnieuw nagelopen (26-12, na D.7e)
+
+Pascal keek D.7b tot en met D.7e na en vroeg kritisch te zijn en alle pagina's stap voor stap beter te maken. De schermen van het bedrijf zijn daarna in twee rondes nagelopen: een audit met het Startpunt als maat, de gedeelde delen in `core`, de pagina's per groep, een tweede audit met herstel, en een tweede ronde voor wat in `core` nog openstond, met de modules die het overnamen. Het Startpunt, Projecten, Opzet met Rollen en Inhuur Per dag bleven zoals ze waren. De paginadocumenten zijn bijgewerkt en `npm run check` is groen (2050 tests). Pascal vond het veel beter en koos ervoor de tweede audit over te slaan en door te bouwen. Bovenaan de tabel staan de twaalf paginaregels; de code noemt ze redesign rule 1 tot en met 12. Daaronder wat nergens stond, en de eenvoudigste keuze die bij de documenten past. Waar DESIGN of COMPONENTS nog iets anders zegt, geldt deze tabel.
+
+| Onderwerp | Keuze |
+|---|---|
+| Regel 1, het frame | het Startpunt is de maat en blijft zoals het is. Elke pagina gebruikt `PageShell` met een frame van 1180 pixels, met 16 en 24 pixels aan de zijkant. Een smallere kolom (`content` 720, `form` 560) staat links in dat frame, zodat de h1 op geen pagina verspringt |
+| Regel 2, de kop | de vaste volgorde is terug-link, eyebrow, titel met `mark`, en een `subtitle` met de feiten op een regel, die de titel en de terug-link niet herhaalt. Dan de `notice`, dan de tabs. Wat iets beëindigt of zelden nodig is (Archiveren, Intrekken, De relatie beëindigen), staat in Meer naast de titel (`titleAside`), als laatste en met een lijn erboven. Nooit los onderaan de pagina |
+| Regel 3, de knoppen | één primaire knop per pagina, via `primaryAction`: rechtsboven, en op een telefoon in de balk onderaan. Hij staat nooit nog eens in een lege staat, een kaartkop of een formulier. Een formulierpagina gebruikt `actionPlacement="form"`, met de tweede knop als `secondaryAction`. Een handeling van een deel (Rol toevoegen) staat rechts in de kop van dat deel, een handeling van een rij rechts in die rij, in het midden van de hoogte. Elke handeling is ook op een telefoon te bereiken |
+| Regel 4, de kaart | elk blok is een `Card` zoals op het Startpunt, met een kopband van 48 pixels: de titel 14/20 semibold, het aantal gedempt ernaast en een handeling rechts. Rijen lopen van rand tot rand (`flush`, `List bare`). Een voet is voor Alles bekijken, een aantal of Meer laden. Geen kaart in een kaart, geen `List` met een eigen kader in een kaart en geen `ListGroup` los op de pagina |
+| Regel 5, de koppen | onder de h1 van 24 zijn er twee maten. Een deel buiten de kaarten is een h2 van 15/24 in een rij van 34 pixels met de handeling rechts, alleen als het deel meer kaarten heeft, zoals op Opzet. Een kaartkop is 14/20. Een kop in een kaart is nooit groter dan de kaartkop. Geen koppen van 16 tot en met 20 in de app |
+| Regel 6, de ruimte | 16 pixels tussen kaarten en blokken in een kolom, 24 tussen de kop en de inhoud, 32 tussen de delen van een tab (Opzet). Nooit 0 tussen kaarten, en geen marge bovenop een gap |
+| Regel 7, de detailpagina | een pagina met eigenschappen (project, dossier, persoon in het netwerk, Inhuur) gebruikt `DetailLayout`: links het werk, rechts alleen een `PropertiesPanel` van 260 pixels, of 300 met `wide`. De eerste kaart en de rechterkolom beginnen op dezelfde hoogte. Losse kaarten naast elkaar staan op `grid lg:grid-cols-2 gap-4`, zoals op het Startpunt. Iets breeds, zoals een rooster, staat onder de `DetailLayout` over de volle breedte. Een lijstpagina wordt nooit gesplitst: de details van een rij openen in een `SidePanel`, met de handelingen in zijn `footer` |
+| Regel 8, de rijen | rijen staan in een `List` met één kolom per cel: de primary, elke secondary en de trailing. Een persoon is een `Avatar` md (28 pixels) via `lead`, de naam 14/20 medium en een regel eronder van 12/18 gedempt. De stand heeft een eigen kolom, de handelingen staan rechts. Op een telefoon begint alles onder de naam. Op een pagina heeft een soort rij steeds dezelfde maat avatar. Een datum breekt nooit midden in, en een periode is altijd `common.period` |
+| Regel 9, het accordeon | een lijst met veel gegevens per item is een `Accordion` (3.102). Dicht is elk item een nette rij met titel, meta en een `AccordionCount`; open toont het de details en de weg verder. `separate` als elk item groot is, zoals Per dag. Alleen wat aandacht vraagt staat open. De dichte rij herhaalt niet wat het open item zegt |
+| Regel 10, standen en leeg | een stand van de hele pagina is een `InlineNotice` onder de kop, met zijn knop in `action`. Een stand die bij een knop hoort, staat bij die knop. Een lege staat staat in de kaart waar de inhoud zou staan, met de tekst van dat tabblad, en krijgt alleen een weg verder als de kop die nog niet heeft. Een feit staat maar een keer op een pagina. Groen en oranje alleen bij de uitkomst van een dossier |
+| Regel 11, de tekst | lopende tekst is 14/22, een tweede regel 13/20 secondary en een meta-regel 12/18 gedempt; geen lopende tekst van 15. Een knop, chip of select gaat eerst onder de tekst staan, in plaats van de tekst tot een paar woorden per regel te persen. Een label herhaalt nooit de titel van zijn groep, en een blok heeft maar één intro |
+| Regel 12, de velden | velden en selects zijn 40 pixels hoog (`h-10`). Een knop op de regel van een veld is `size="lg"`, met de hint of de fout onder de hele rij. Velden in een kaart staan op `grid gap-4 sm:grid-cols-2`, zodat de rechterranden gelijk liggen. Twee tot vier korte opties zijn `ChoiceGroup layout="row"`. Een select knipt zijn tekst nooit af en krijgt dan een eigen rij. Twee knoppen onder elkaar op een telefoon zijn even breed |
+| Een fout in een lijst | een rij met meer cellen dan de `List` kolommen heeft, geeft bij de ontwikkeling een `console.error`, een keer per lijst. Een `ListGroup` buiten een `List` geeft er ook een. Geen van beide stopt de pagina, zodat een pagina met oude kolommen bleef werken terwijl de modules overgingen |
+| `ListGroup` | hoort in een `List` en volgt `stackBelow` van die lijst (via `useListContext`), zodat een groep tot dezelfde breedte gestapeld blijft als de rijen |
+| De notice | onder de kop en boven de tabs: 16 pixels onder de kop, 16 boven de tabs, 24 boven de inhoud. Een pagina geeft `notice` alleen mee als die iets toont, anders blijft er een lege ruimte |
+| Twee knoppen op een telefoon | `secondaryAction` staat ook in de balk onderaan: de tweede links, de primaire rechts, even breed, en elk over de hele breedte als ze niet naast elkaar passen. Vanaf 560 pixels staan ze met `actionPlacement="form"` onder de inhoud, de primaire eerst en links; op een telefoon ook dan in de balk |
+| `actionPlacement="bar"` | de handelingen alleen in de balk op een telefoon; vanaf 560 pixels (`sm`) toont de pagina ze zelf. Persoon inhuren geeft ze aan het project via de Outlet (`setPhoneActions`), en het project zet ze zo alleen op `/inhuren` in de balk |
+| Een veld | `Field` heeft geen vaste breedte meer en vult zijn cel; het formulier kiest de kolommen. `wide` doet niets meer. `DateInput` en `NumberInput` vullen ook hun cel. `action` zet een knop op de regel van het veld, en met `hideLabel` is het label er alleen voor een schermlezer, als de titel van de groep het veld al noemt. Een achtervoegsel tot 3 tekens staat in een getalveld, een langer naast een veld van 96 pixels. |
+| Een kort veld met een lange hint | in een formulier op twee kolommen, zoals Aantal mensen, loopt het veld over de rij en staat de invoer in een helft (`sm:w-[calc(50%-0.5rem)]`), zodat de hint de volle breedte houdt (`RoleTake`, `RoleForm`) |
+| Een prijs per eenheid | overal het patroon van `TermsForm`, ook in de afspraak met een crew-leverancier: de eenheid als `ChoiceGroup layout="row"`, daaronder het bedrag en de uren op `sm:grid-cols-2` |
+| Alleen-lezen | het grijze vlak en de gedempte tekst alleen bij `input` en `textarea`. Een `select` telt in CSS altijd als alleen-lezen, zodat elke Select vergrendeld leek. Een vergrendelde Select is `disabled` via `locked` van zijn `Field`. Zo hebben ook Alles op het Startpunt, Alle maanden op Projecten en Alle rollen en Wie kan er nog op Inhuur nu gewone tekst; maat en plek bleven gelijk |
+| `Disclosure` | alleen voor een uitlegzin, nooit voor een lijst. De inhoud houdt de kleur van de tekst eromheen; `flush` laat het inspringen weg. Een archief onder een kaart (Certificaten, Eerdere intakes) is `Accordion separate` met een `AccordionItem flush` |
+| Berichten (J8) | de lijst en het gesprek pas naast elkaar vanaf 980 pixels (`lg`). Daaronder, ook op een tablet met het menu open, vervangt het gesprek de lijst in de kaart, met Alle gesprekken erboven. Nieuw bericht staat vanaf 560 pixels rechtsboven, en op een telefoon in de balk, behalve als er een gesprek open is: dan zou de balk het veld bedekken |
+| Brede lijsten | Dossiers (E7), Netwerk (E10) en Eigen personeel (J6) zijn vanaf 980 pixels een raster en daaronder gestapeld (`List stackBelow="lg"`): naast het menu is er tot dan maar 280 tot 700 pixels. Tussen 980 en ongeveer 1000 pixels mag een korte waarde in zijn kolom op twee regels staan. Dat vervangt de breekpunten van 1040 en 1060 uit de eerste ronde. De kolommen zijn delen van de ruimte, met een vaste kleinste maat alleen voor de naam |
+| De breekpunten | in Kordis is `sm` 560, `md` 820 en `lg` 980 pixels (3.3), niet de 640, 768 en 1024 van Tailwind. Een paar opmerkingen in de code noemen nog 640 of 1024; het is 560 en 980 |
+| De neutrale `Pill` | `bg-surface-side`: `--neutral-100` (`#f3f1fe`) in licht en `#131128` in donker, in de code en in DESIGN `.k-pill`. Met `surface-sunken` (`#fbfaff`) was de pill op een witte kaart bijna niet te zien. Geen Pill heeft een rand; `OutcomePill`, `StatusChip` en `AccordionCount` nog wel (ACTIES-PASCAL 2a.5) |
+| `Prose size="app"` | voor een document in de app, zoals de tekst om te tekenen: lopende tekst 14/22, een kop 14/20 semibold zoals een kaartkop, een kop daaronder 13/20, en de h1 alleen voor een schermlezer. De site houdt haar eigen maat |
+| Datums in een document | `documentHtml` zet bij het tonen elke datum (dd-mm-jjjj) in een stuk dat niet breekt, en een enkele regelovergang blijft een regelovergang. De opgeslagen Markdown en de vingerafdruk veranderen niet. `wholeDates` staat nu in `core/i18n`, zodat elke module het kan gebruiken |
+| Een venster | de knoppen staan in de `footer` van `Modal` of `SidePanel`, onder een lijn: Annuleren en dan de handeling. Alleen de inhoud schuift; de footer blijft in beeld, ook op een telefoon. Een formulier in de inhoud wordt verstuurd door de knop in de footer, met `Button` `form`; zo werkt Enter zonder ref of eigen code, en `submitOnEnter` is weg. De titel is 15/24 |
+| Een paneel van rechts | houdt zijn breedte terwijl het laadt. In de footer staat wat iets beëindigt of afwijst links, en in de volgorde van de pagina als laatste, zodat de focus er bij het openen nooit op valt. Op een telefoon staan de knoppen onder elkaar over de hele breedte, wat verder gaat eerst. Op J6 en J10 staat het open paneel in het adres (`?medewerker=`, `?afspraak=`) |
+| Persoon inhuren (E6) | de samenvatting staat naast de blokken met een container query (`@container`, vanaf `@3xl` een kolom van 17.5rem), niet met een breekpunt van het scherm. Hetzelfde formulier opent ook als paneel van 720 pixels en onder een crewaanvraag, en krijgt alleen twee kolommen als het zelf de ruimte heeft. Het is de eerste container query in de app |
+| Inhuur (J2) | Sinds het bevestigen is er iets veranderd en Planning bevestigd op staan in Overzicht onder Opnieuw bevestigen, niet meer boven de planning. De naam van wie is ingehuurd opent zijn paneel; Meer eindigt met Annuleren onder een lijn. Zijn avatar is lucht op Per dag, Per persoon en Wie; eigen personeel is roze, crew lila. Het raster van de dagen is een kaart De dagen. In een paneel met iemands shifts staat de stand van de klus een keer onder de titel |
+| Antwoorden op een voorstel | Akkoord en Tegenvoorstel zijn secondary en Afwijzen is ghost, in `JobProposals` op Inhuur en in `AgreementCard`, zodat de pagina één primaire knop houdt |
+| Het dossier (E8) | de subtitle draagt de rollen en de dagen, en Dit dossier rechts alleen Stand en Kenmerk. Vastleggen of Naar afronden is de primaire knop, Exporteren de `secondaryAction`, Dossier intrekken een item in Meer met een lijn erboven. Wat voor de hele pagina geldt (een andere partij, vastleggen dat op een besluit wacht), zijn regels van de ene notice onder de kop. Vastgelegd en getekend heeft geen notice. De terug-link noemt het project (`dossier.back.project`), omdat Dossiers in de bovenbalk al naar het overzicht gaat |
+| Afronden (E9) | `actionPlacement="form"`: Bekijk de uitkomst en Later verder onder de vragen, de primaire eerst. De kaarten zijn zo breed als de kolom van 720; `QuestionCard` houdt 560 voor Rollen. Ik heb alles gelezen is kort, en de zin over wat het betekent staat eronder (`complete.allRead.note_*`), omdat een knop niet breekt |
+| Formulierpagina's | Project aanmaken en bewerken, Onderneming en Afronden zetten hun knoppen met `actionPlacement="form"` onder de kaarten, op een telefoon in de balk. `ProjectForm` verstuurt via een ref en houdt een verborgen knop voor Enter |
+| Een persoon in het netwerk (E12) | een detailpagina: `DetailLayout wide` met `labelWidth="auto"`, zodat een e-mailadres op een regel past. Contact en Groepen staan rechts, en onder 980 pixels boven het werk (`asideFirstOnPhone`, alleen de volgorde op het scherm). Groepen kiezen is een venster achter Wijzigen. De relatie beëindigen en Uitnodiging intrekken staan in Meer. Vaste afspraken zijn een accordeon: beëindigde onderaan, voorgestelde en die op een handtekening wachten open |
+| Netwerk (E10) | mensen en crew-leveranciers staan in een lijst met dezelfde kolommen; een filter op groep of certificaat laat de leveranciers weg, want die hebben geen van beide. De kolom heet Afspraak, omdat hij ook de afspraak van een leverancier toont. Een kolom met een kop toont de kale waarde (bij Laatste klus alleen de datum); gestapeld zegt elke waarde wat hij is |
+| Tabs | een tweede rij tabs onder `PageTabs` (J10, Mijn leveranciers en Mijn opdrachtgevers) is `segmented`; tabs zonder `PageTabs` erboven (E13) blijven lijntabs, zoals op Projecten. Passen tabs niet, dan schuiven ze zonder schuifbalk, met een vervaging van 32 pixels aan de kant waar er meer is (`useTabOverflow`). `PageTabs` en `Tabs` hebben `end` voor iets rechts op dezelfde lijn |
+| Instellingen | de h1 is op elke tab Instellingen; de naam van de tab is `pageName`, in de bovenbalk en de titel van het tabblad. Tabs en kaarten delen een kolom van hoogstens 880 pixels. Elk deel is een kaart met een kopband; een losse instelling is een `SettingsBlock` in een kaart. Een handeling van een lijst staat in de kaartkop, een handeling bij een uitlegzin rechts van die zin. Onderneming slaat op met `actionPlacement="form"` |
+| Modules en Onze rollen | op Modules staat wat aan staat onder Wat je hebt, en wat uit staat in een eigen kaart Wat je kunt aanzetten; voor een eenmanszaak komt Zelf mensen inhuren voor Crew leveren. Op Onze rollen zijn Voorbeeldrollen en Soorten certificaten dichte accordeons; de voorbeelden staan open zolang er geen eigen rollen zijn, en een voorbeeld met een naam die je al hebt, staat er niet |
+| Meldingen en documenten | Meldingen heeft geen primaire knop: Alles gelezen en de link naar de voorkeuren staan in `end` van de tabs. Op een documentpagina in de app is de stand van het document de `notice` en Document bewaren de primaire knop; alleen D3, zonder `PageShell`, heeft de knop in de melding |
+| De agenda (G1) | een lege maand of week zegt Niets in deze periode in het raster, voor elk soort account, nooit als losse regel eronder. De regels over eerste gebruik zijn weg (ACTIES-PASCAL 2a.4). Agenda koppelen naast de titel alleen voor een zzp'er en een medewerker: een eigenaar, planner of projectleider koppelt een project vanaf dat project (H6). De links naast de titel zijn ghost, op een telefoon alleen het icoon. Maand, Week en Lijst zien eruit als `segmented` tabs, maar blijven knoppen met `aria-pressed`, omdat ze de weergave wisselen |
+| Het Paspoort (F1) | zolang het leeg is, is de knop in de kaart die het uitlegt de enige weg naar het eerste certificaat, en heeft de pagina geen primaire knop. Daarna is Certificaat toevoegen de primaire, en herhaalt geen kaart hem |
+| Het menu van je account | bovenaan Ingelogd als (`app.account.signedIn`) met je naam, dan Instellingen en Licht of Donker, een lijn, en Uitloggen. Een `Dropdown` kan een kop hebben die het menu noemt, en een lijn boven een item (`divider`) |
+| Een certificaatregel | `CertificateFlag` breekt vanaf 560 pixels nooit; op een telefoon alleen als de kolom te smal is, want de langste tekst past niet op een regel van 360 pixels |
+| Bewust zo gelaten | de koppen van 17 en 20 en het formulier Nieuwe rol zonder kaart op de schermen van een rol, want die horen bij Rollen zoals het was. Het label Naam van de projectleider, omdat Naam al het label van de naam van het project is. 3.59 voor wie als bedrijf de intake of Mijn voorwaarden opent. De knoppen in de afspraak met een crew-leverancier staan nog in de inhoud van het venster. De klus van de zzp'er (F3, F4) en Crew leveren (J12 tot en met J15) volgen in D.8 en D.9 |
+
+Bijgewerkt omdat ze niet meer klopten: 3.40 PageShell (de breedtes, en dat er geen `help` is), 3.104 De vaste afspraak in Persoon inhuren (de teksten onder Wie), 3.114 Op een telefoon (560 in plaats van 640) en Je account, 3.116 De eigenschappen en De regel onder de naam (980 in plaats van 1024), Berichten en De tekst, en 3.119 Een formulier, Een dossier (E8), Een paneel rechts en Instellingen.
+
+### 3.121 Eerst de functies, het ontwerp per pagina (26-12)
+
+Besloten door Pascal op 26-12, na D.7f: eerst bouwen wat nog ontbreekt, daarna pas de rest van het ontwerp.
+
+| Onderwerp | Keuze |
+|---|---|
+| De volgorde | MP gaat verder met P.15 tot en met P.18. Daarna drie stappen die eerder Later waren: P.19 De zzp'er maakt zelf een vaste afspraak (3.66), P.20 Een tegenvoorstel op tijden en P.21 Een dag toevoegen in een voorstel (3.103). De test van Planning heet nu P.22 en sluit MP af. Daarna M4 |
+| D.8 tot en met D.10 | geen eigen stappen meer vooraf. Een stap die aan een pagina werkt die nog niet in de nieuwe stijl is, brengt hem in de stijl van 3.120. Voor P.22 lopen we na welke pagina's van de zzp'er, Crew leveren, het beheer en de site geen stap heeft geraakt, en doen we die |
+| De verwijzing in P.6 | de rij van P.6 noemt P.7 tot en met P.19; zo was het geschreven. De stappen staan nu tot en met P.22 |
 

@@ -5,7 +5,11 @@ import { callWithSession } from "~/core/auth/session";
 import type { FunctionResult } from "~/core/data/callFunction";
 import { getSupabase } from "~/core/data/supabase";
 import type { PersonStep } from "~/core/status/enums";
-import { personStep, type StepFacts, stepInput } from "~/core/status/personStep";
+import {
+  personStep,
+  type StepFacts,
+  stepInput,
+} from "~/core/status/personStep";
 
 function client() {
   const c = getSupabase();
@@ -57,12 +61,16 @@ export interface People {
 type Raw = Record<string, unknown>;
 
 /** The day of a moment in the Netherlands, as 2027-03-03. */
-const dutchDay = (moment: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Amsterdam" }).format(new Date(moment));
+const dutchDay = (moment: string) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Amsterdam" }).format(
+    new Date(moment),
+  );
 
 export function peopleFrom(raw: unknown): People | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Raw;
-  const viewer: PeopleViewer = r.viewer === "manager" ? "manager" : "project_lead";
+  const viewer: PeopleViewer =
+    r.viewer === "manager" ? "manager" : "project_lead";
   return {
     viewer,
     roles: (Array.isArray(r.roles) ? (r.roles as Raw[]) : []).map((role) => ({
@@ -87,31 +95,45 @@ export function peopleFrom(raw: unknown): People | null {
       roleDone: (p.step as Raw | undefined)?.dossier_role_done === true,
       missing: Array.isArray(p.missing) ? (p.missing as string[]) : null,
       cancelledAt: typeof p.cancelledAt === "string" ? p.cancelledAt : null,
-      cancelledBySide: p.cancelledBySide === "worker" || p.cancelledBySide === "hiring_org" ? p.cancelledBySide : null,
+      cancelledBySide:
+        p.cancelledBySide === "worker" || p.cancelledBySide === "hiring_org"
+          ? p.cancelledBySide
+          : null,
       cancelReason: typeof p.cancelReason === "string" ? p.cancelReason : null,
-      declineReason: typeof p.declineReason === "string" ? p.declineReason : null,
+      declineReason:
+        typeof p.declineReason === "string" ? p.declineReason : null,
       messages: Number(p.messages ?? 0),
     })),
   };
 }
 
 export async function fetchPeople(projectId: string): Promise<People | null> {
-  const { data, error } = await client().rpc("project_people", { p_project: projectId });
+  const { data, error } = await client().rpc("project_people", {
+    p_project: projectId,
+  });
   if (error) throw error;
   return peopleFrom(data);
 }
 
 /** Declined and cancelled stand at the bottom, folded in (E4.1 3). */
-export const isClosed = (step: PersonStep) => step === "declined" || step === "cancelled";
+export const isClosed = (step: PersonStep) =>
+  step === "declined" || step === "cancelled";
 
 /** The steps where Herinner is the button (E4.1 3). Waiting for a signature comes with signing (2.12). */
-export const remindable: PersonStep[] = ["invited", "proposal_back", "waiting_worker"];
+export const remindable: PersonStep[] = [
+  "invited",
+  "proposal_back",
+  "waiting_worker",
+];
 
 /**
  * The list per role: someone with more roles stands once, under his first role (E4.1 3). A job whose
  * roles are all gone stands under the first role there is, so nobody drops out of the list.
  */
-export function groupByRole(people: PeoplePerson[], roles: PeopleRole[]): Array<{ role: PeopleRole; people: PeoplePerson[] }> {
+export function groupByRole(
+  people: PeoplePerson[],
+  roles: PeopleRole[],
+): Array<{ role: PeopleRole; people: PeoplePerson[] }> {
   const known = new Set(roles.map((r) => r.id));
   return roles.map((role, index) => ({
     role,
@@ -122,12 +144,20 @@ export function groupByRole(people: PeoplePerson[], roles: PeopleRole[]): Array<
   }));
 }
 
-export async function remindBooking(bookingId: string): Promise<FunctionResult<{ bookingId: string; mailed: boolean }>> {
+export async function remindBooking(
+  bookingId: string,
+): Promise<FunctionResult<{ bookingId: string; mailed: boolean }>> {
   return callWithSession("remind-booking", { bookingId });
 }
 
-export async function cancelBooking(bookingId: string, reason: string): Promise<FunctionResult<{ bookingId: string }>> {
-  return callWithSession("cancel-booking", { bookingId, reason: reason.trim() });
+export async function cancelBooking(
+  bookingId: string,
+  reason: string,
+): Promise<FunctionResult<{ bookingId: string }>> {
+  return callWithSession("cancel-booking", {
+    bookingId,
+    reason: reason.trim(),
+  });
 }
 
 export interface BookingMessage {
@@ -138,28 +168,54 @@ export interface BookingMessage {
   senderName: string;
 }
 
-export async function fetchBookingMessages(bookingId: string): Promise<BookingMessage[]> {
-  const { data, error } = await client().rpc("booking_messages_for", { p_booking: bookingId });
+export async function fetchBookingMessages(
+  bookingId: string,
+): Promise<BookingMessage[]> {
+  const { data, error } = await client().rpc("booking_messages_for", {
+    p_booking: bookingId,
+  });
   if (error) throw error;
   return Array.isArray(data) ? (data as unknown as BookingMessage[]) : [];
 }
 
-export async function sendBookingMessage(bookingId: string, body: string): Promise<FunctionResult<{ bookingId: string }>> {
-  return callWithSession("post-booking-message", { bookingId, body: body.trim() });
+export async function sendBookingMessage(
+  bookingId: string,
+  body: string,
+): Promise<FunctionResult<{ bookingId: string }>> {
+  return callWithSession("post-booking-message", {
+    bookingId,
+    body: body.trim(),
+  });
 }
 
 /** A signal that a job of this project changed; the tab reads its list again (E4.1 8). */
-export function watchProject(projectId: string, onChange: () => void): () => void {
+export function watchProject(
+  projectId: string,
+  onChange: () => void,
+): () => void {
   const c = getSupabase() as unknown as {
     channel?: (name: string) => {
-      on: (event: string, filter: Record<string, string>, callback: () => void) => { subscribe: () => unknown };
+      on: (
+        event: string,
+        filter: Record<string, string>,
+        callback: () => void,
+      ) => { subscribe: () => unknown };
     };
     removeChannel?: (channel: unknown) => unknown;
   } | null;
   if (!c?.channel) return () => undefined;
   const channel = c
     .channel(`project-people-${projectId}`)
-    .on("postgres_changes", { event: "*", schema: "public", table: "bookings", filter: `project_id=eq.${projectId}` }, onChange)
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "bookings",
+        filter: `project_id=eq.${projectId}`,
+      },
+      onChange,
+    )
     .subscribe();
   return () => void c.removeChannel?.(channel);
 }

@@ -16,16 +16,19 @@ export interface RailProps {
   navLabel?: string;
 }
 
-/** The rail of the app (COMPONENTS 5.4, DESIGN 5.4): 240 pixels wide, 52 collapsed, always collapsed below 640. */
+/**
+ * The rail of the app (COMPONENTS 5.4, DESIGN 5.4): 232 pixels wide on the lilac ground, 52 collapsed. Below
+ * 640 pixels AppFrame shows it as a menu that slides in, always open (ARCHITECTUUR 3.114).
+ */
 export function Rail({ home, switcher, groups, footer, collapsed, onToggle, navLabel }: RailProps) {
   const text = useText();
-  const hidden = collapsed ? "hidden" : "max-sm:hidden";
+  const hidden = collapsed ? "hidden" : "";
   return (
     <aside
       data-rail={collapsed ? "collapsed" : "open"}
       className={cx(
-        "sticky top-0 flex h-dvh flex-none flex-col gap-1 border-r border-border-subtle bg-surface px-1.5 py-3",
-        collapsed ? "w-[52px]" : "w-[52px] sm:w-[240px] sm:px-2.5",
+        "sticky top-0 flex h-dvh flex-none flex-col gap-1 border-r border-border-subtle bg-surface-side py-3",
+        collapsed ? "w-[52px] px-1.5" : "w-[232px] px-2.5",
       )}
     >
       <div className={cx("px-2 pt-1 pb-3", hidden)}>
@@ -36,7 +39,7 @@ export function Rail({ home, switcher, groups, footer, collapsed, onToggle, navL
         {groups.map((group) => (
           <div key={group.key} role="group" aria-label={group.label} className="flex flex-col gap-0.5">
             {group.label && (
-              <div aria-hidden="true" className={cx("px-2 pt-3.5 pb-1 text-[11px] tracking-[0.07em] text-text-muted uppercase", hidden)}>
+              <div aria-hidden="true" className={cx("px-2 pt-3.5 pb-1 text-[12px] leading-4 font-medium text-text-muted", hidden)}>
                 {group.label}
               </div>
             )}
@@ -55,7 +58,7 @@ export function Rail({ home, switcher, groups, footer, collapsed, onToggle, navL
             aria-expanded={!collapsed}
             aria-label={text(collapsed ? "app.nav.expand" : "app.nav.collapse")}
             className={cx(
-              "mt-1 hidden items-center gap-2.5 rounded-sm px-2 py-[7px] text-[13px] leading-5 text-text-muted hover:bg-surface-sunken hover:text-text-primary sm:flex",
+              "mt-1 hidden items-center gap-2.5 rounded-md px-2 py-[7px] text-[13px] leading-5 text-text-muted hover:bg-interactive-subtle hover:text-text-primary sm:flex",
               collapsed && "justify-center",
               focusRing,
             )}

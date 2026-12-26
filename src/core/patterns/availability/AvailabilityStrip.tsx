@@ -17,16 +17,29 @@ export interface AvailabilityStripProps {
  * works then: the function does not give them either (F5 7, COMPONENTS 4.11). Never green or orange:
  * free is the brand colour, not available an empty square with a dashed edge.
  */
-export function AvailabilityStrip({ days, highlight, name }: AvailabilityStripProps) {
+export function AvailabilityStrip({
+  days,
+  highlight,
+  name,
+}: AvailabilityStripProps) {
   const text = useText();
-  const inHighlight = (day: string) => !!highlight && day >= highlight.from && day <= highlight.to;
+  const inHighlight = (day: string) =>
+    !!highlight && day >= highlight.from && day <= highlight.to;
   return (
     <div className="flex flex-col gap-2">
-      <ul className="flex flex-wrap gap-1" aria-label={text("availability.strip.label")}>
+      {/* Two weeks a row, a week a row on a phone: every weekday stays in its own column. */}
+      <ul
+        className="m-0 grid max-w-[17.25rem] list-none grid-cols-7 gap-1 p-0 sm:max-w-[34.75rem] sm:grid-cols-14"
+        aria-label={text("availability.strip.label")}
+      >
         {days.map(({ day, isAvailable }) => {
           const label = text("availability.strip.day", {
             date: formatShortDay(day),
-            state: text(isAvailable ? "availability.strip.available" : "availability.strip.unavailable"),
+            state: text(
+              isAvailable
+                ? "availability.strip.available"
+                : "availability.strip.unavailable",
+            ),
           });
           const [weekday, number] = formatShortDay(day).split(" ");
           return (
@@ -37,11 +50,12 @@ export function AvailabilityStrip({ days, highlight, name }: AvailabilityStripPr
               data-day={day}
               data-available={isAvailable}
               className={cx(
-                "flex h-11 w-9 flex-col items-center justify-center rounded-md text-xs leading-tight",
+                "flex h-11 min-w-0 flex-col items-center justify-center rounded-md text-xs leading-tight",
                 isAvailable
                   ? "bg-interactive-subtle text-interactive"
                   : "border border-dashed border-border-strong text-text-muted",
-                inHighlight(day) && "ring-2 ring-interactive ring-offset-1 ring-offset-surface",
+                inHighlight(day) &&
+                  "ring-2 ring-interactive ring-offset-1 ring-offset-surface",
               )}
             >
               <span aria-hidden="true">{weekday}</span>
@@ -52,7 +66,10 @@ export function AvailabilityStrip({ days, highlight, name }: AvailabilityStripPr
           );
         })}
       </ul>
-      <div aria-hidden="true" className="flex flex-wrap gap-4 text-xs text-text-secondary">
+      <div
+        aria-hidden="true"
+        className="flex flex-wrap gap-4 text-xs text-text-secondary"
+      >
         <span className="flex items-center gap-1.5">
           <span className="h-3 w-3 rounded-sm bg-interactive-subtle" />
           {text("availability.strip.available")}
@@ -62,7 +79,11 @@ export function AvailabilityStrip({ days, highlight, name }: AvailabilityStripPr
           {text("availability.strip.unavailable")}
         </span>
       </div>
-      {name && <p className="text-sm text-text-secondary">{text("availability.strip.note", { name })}</p>}
+      {name && (
+        <p className="m-0 text-[13px] leading-5 text-text-secondary">
+          {text("availability.strip.note", { name })}
+        </p>
+      )}
     </div>
   );
 }

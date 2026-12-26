@@ -1,8 +1,9 @@
 // J10 Afspraken met crew-leveranciers (ARCHITECTUUR 3.103 and 3.107), a tab of Netwerk for owner and planner. Mijn
 // leveranciers: the suppliers of the company with the agreement per role. With Crew leveren aan (H4) also Mijn
 // opdrachtgevers: the companies that request from you. Without it there are no tabs. The open agreement is kept in
-// the address (?afspraak=), the tab too (?tab=opdrachtgevers), so a notification or a mail lands on it. A project
-// lead never gets here: no tab, and the database gives him nothing (supplier_overview, crew_agreement_detail).
+// the address (?afspraak=) and opens as a SidePanel over the list; the tab too (?tab=opdrachtgevers), so a
+// notification or a mail lands on it. Ended relations fold away under Eerder, with their count. A project lead never
+// gets here: no tab, and the database gives him nothing (supplier_overview, crew_agreement_detail).
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
@@ -14,7 +15,18 @@ import "~/core/i18n/network";
 import { useText } from "~/core/i18n/useText";
 import { PageShell } from "~/core/layout";
 import { href } from "~/core/routing/paths";
-import { Button, Disclosure, EmptyState, ErrorState, InlineNotice, Skeleton, Tabs, tabPanelProps } from "~/core/ui";
+import {
+  Accordion,
+  AccordionCount,
+  AccordionItem,
+  Card,
+  EmptyState,
+  ErrorState,
+  InlineNotice,
+  Skeleton,
+  Tabs,
+  tabPanelProps,
+} from "~/core/ui";
 import { AddSupplierDialog } from "~/modules/crew/components/AddSupplierDialog";
 import { AgreementPanel } from "~/modules/crew/components/AgreementPanel";
 import { PendingClients } from "~/modules/crew/components/PendingClients";
@@ -31,19 +43,33 @@ export default function CrewAgreementsPage() {
   const orgId = ready?.orgId ?? null;
   const role = ready?.role ?? null;
   const allowed = role !== null && hasPermission(role, "crew_agreement.manage");
-  const overview = useQuery({ queryKey: crewKeys.overview(orgId), queryFn: () => fetchSupplierOverview(orgId!), enabled: orgId !== null && allowed });
+  const overview = useQuery({
+    queryKey: crewKeys.overview(orgId),
+    queryFn: () => fetchSupplierOverview(orgId!),
+    enabled: orgId !== null && allowed,
+  });
   const [params, setParams] = useSearchParams();
   const [adding, setAdding] = useState(false);
   const rows = useMemo(() => overview.data ?? [], [overview.data]);
   const supplies = ready?.canSupplyCrew === true;
   const withClients = supplies || rows.some((r) => r.side === "supplier");
-  const tab = withClients && params.get("tab") === clientsTab ? "clients" : "suppliers";
+  const tab =
+    withClients && params.get("tab") === clientsTab ? "clients" : "suppliers";
   const agreementId = params.get("afspraak");
 
-  const choose = (next: { tab?: "suppliers" | "clients"; afspraak?: string | null }) => {
+  const choose = (next: {
+    tab?: "suppliers" | "clients";
+    afspraak?: string | null;
+  }) => {
     const t = next.tab ?? tab;
     const a = next.afspraak === undefined ? agreementId : next.afspraak;
-    setParams({ ...(t === "clients" ? { tab: clientsTab } : {}), ...(a ? { afspraak: a } : {}) }, { replace: true });
+    setParams(
+      {
+        ...(t === "clients" ? { tab: clientsTab } : {}),
+        ...(a ? { afspraak: a } : {}),
+      },
+      { replace: true },
+    );
   };
   const refresh = () => void overview.refetch();
   // Adding a supplier is something new: only while the company can hire (J10 5 Na opzeggen); the notice says why not.
@@ -54,14 +80,27 @@ export default function CrewAgreementsPage() {
     <div data-page="crew-agreements">
       <PageShell
         title={text("network.title")}
-        primaryAction={canAdd ? { label: text("crewAgreements.add"), onClick: () => setAdding(true) } : null}
+        primaryAction={
+          canAdd
+            ? {
+                label: text("crewAgreements.add"),
+                onClick: () => setAdding(true),
+              }
+            : null
+        }
         width="wide"
         tabs={<NetworkTabs />}
       >
         {!allowed ? (
-          <EmptyState title={text("common.error.notFound")} />
+          <Card>
+            <EmptyState title={text("common.error.notFound")} />
+          </Card>
         ) : overview.isError ? (
-          <ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={refresh} />
+          <ErrorState
+            title={text("common.state.failed.title")}
+            body={text("common.state.failed.body")}
+            onRetry={refresh}
+          />
         ) : !overview.data || !ready ? (
           <div aria-hidden="true" className="flex flex-col gap-3">
             <Skeleton shape="row" />
@@ -69,16 +108,34 @@ export default function CrewAgreementsPage() {
             <Skeleton shape="row" />
           </div>
         ) : (
-          <Loaded party={ready} rows={rows} withClients={withClients} tab={tab} agreementId={agreementId} choose={choose} onAdd={() => setAdding(true)} onChanged={refresh} />
+          <Loaded
+            party={ready}
+            rows={rows}
+            withClients={withClients}
+            tab={tab}
+            agreementId={agreementId}
+            choose={choose}
+            onChanged={refresh}
+          />
         )}
       </PageShell>
-      {orgId && allowed && <AddSupplierDialog orgId={orgId} open={adding} onClose={() => setAdding(false)} onAdded={refresh} />}
+      {orgId && allowed && (
+        <AddSupplierDialog
+          orgId={orgId}
+          open={adding}
+          onClose={() => setAdding(false)}
+          onAdded={refresh}
+        />
+      )}
     </div>
   );
 }
 
 type Rows = Awaited<ReturnType<typeof fetchSupplierOverview>>;
-type Choose = (next: { tab?: "suppliers" | "clients"; afspraak?: string | null }) => void;
+type Choose = (next: {
+  tab?: "suppliers" | "clients";
+  afspraak?: string | null;
+}) => void;
 
 function Loaded({
   party,
@@ -87,7 +144,6 @@ function Loaded({
   tab,
   agreementId,
   choose,
-  onAdd,
   onChanged,
 }: {
   party: ActiveParty;
@@ -96,7 +152,6 @@ function Loaded({
   tab: "suppliers" | "clients";
   agreementId: string | null;
   choose: Choose;
-  onAdd: () => void;
   onChanged: () => void;
 }) {
   const text = useText();
@@ -105,42 +160,107 @@ function Loaded({
   const owner = party.role === "owner";
   // Making something new: for the company can_hire, for the supplier also Crew leveren aan (crew_supply_open).
   const hiringOpen = hire?.canHire === true;
+  // The name for the title of the panel while it loads: from the row of this agreement, if it is one.
+  const openName =
+    rows.find((r) => "id" in r.agreement && r.agreement.id === agreementId)
+      ?.name ?? null;
   return (
-    <div className="flex flex-col gap-6">
-      <h2 className="m-0 text-[18px] leading-7 font-semibold">{text("crewAgreements.title")}</h2>
+    <div className="flex flex-col gap-4">
       {withClients && (
         <Tabs
+          variant="segmented"
           active={tab}
-          onChange={(key) => choose({ tab: key as "suppliers" | "clients", afspraak: null })}
+          onChange={(key) =>
+            choose({ tab: key as "suppliers" | "clients", afspraak: null })
+          }
           tabs={[
             { key: "suppliers", label: text("crewAgreements.tab.suppliers") },
             { key: "clients", label: text("crewAgreements.tab.clients") },
           ]}
         />
       )}
-      <div {...(withClients ? tabPanelProps(tab) : {})} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
-        <div className="flex min-w-0 flex-col gap-5">
-          {tab === "suppliers" ? (
-            <SuppliersTab orgId={party.orgId} open={hiringOpen} known={hire !== null} rows={rows} owner={owner} selected={agreementId} onOpen={(id) => choose({ afspraak: id })} onChanged={onChanged} onAdd={onAdd} />
-          ) : (
-            <ClientsTab orgId={party.orgId} supplies={supplies} open={supplies && hiringOpen} rows={rows} owner={owner} selected={agreementId} onOpen={(id) => choose({ afspraak: id })} onChanged={onChanged} />
-          )}
-        </div>
-        {agreementId && (
-          <AgreementPanel
-            key={agreementId}
-            agreementId={agreementId}
+      <div
+        {...(withClients ? tabPanelProps(tab) : {})}
+        className="flex min-w-0 flex-col gap-4"
+      >
+        {tab === "suppliers" ? (
+          <SuppliersTab
             orgId={party.orgId}
-            open={tab === "suppliers" ? hiringOpen : supplies && hiringOpen}
+            open={hiringOpen}
+            known={hire !== null}
+            rows={rows}
+            owner={owner}
+            selected={agreementId}
             onOpen={(id) => choose({ afspraak: id })}
-            onClose={() => choose({ afspraak: null })}
+            onChanged={onChanged}
+          />
+        ) : (
+          <ClientsTab
+            orgId={party.orgId}
+            supplies={supplies}
+            open={supplies && hiringOpen}
+            rows={rows}
+            owner={owner}
+            selected={agreementId}
+            onOpen={(id) => choose({ afspraak: id })}
             onChanged={onChanged}
           />
         )}
       </div>
+      {agreementId && (
+        <AgreementPanel
+          key={agreementId}
+          agreementId={agreementId}
+          orgId={party.orgId}
+          name={openName}
+          open={tab === "suppliers" ? hiringOpen : supplies && hiringOpen}
+          onOpen={(id) => choose({ afspraak: id })}
+          onClose={() => choose({ afspraak: null })}
+          onChanged={onChanged}
+        />
+      )}
     </div>
   );
 }
+
+/** Ended relations, folded with their count (redesign rule 9). */
+function Earlier({
+  rows,
+  orgId,
+  selected,
+  onOpen,
+  onChanged,
+}: {
+  rows: Rows;
+  orgId: string;
+  selected: string | null;
+  onOpen: (id: string) => void;
+  onChanged: () => void;
+}) {
+  const text = useText();
+  if (rows.length === 0) return null;
+  return (
+    <Accordion separate>
+      <AccordionItem
+        title={text("crewAgreements.filter.earlier")}
+        aside={<AccordionCount>{rows.length}</AccordionCount>}
+        flush
+      >
+        <SupplierList
+          rows={rows}
+          orgId={orgId}
+          open={false}
+          selected={selected}
+          onOpenAgreement={onOpen}
+          onChanged={onChanged}
+          bare
+        />
+      </AccordionItem>
+    </Accordion>
+  );
+}
+
+const lead = "m-0 max-w-[640px] text-[14px] leading-[22px] text-text-secondary";
 
 function SuppliersTab({
   orgId,
@@ -151,7 +271,6 @@ function SuppliersTab({
   selected,
   onOpen,
   onChanged,
-  onAdd,
 }: {
   orgId: string;
   open: boolean;
@@ -162,7 +281,6 @@ function SuppliersTab({
   selected: string | null;
   onOpen: (id: string) => void;
   onChanged: () => void;
-  onAdd: () => void;
 }) {
   const text = useText();
   const mine = rows.filter((r) => r.side === "hiring_org");
@@ -170,32 +288,44 @@ function SuppliersTab({
   const earlier = mine.filter((r) => r.state === "ended");
   return (
     <>
-      <p className="m-0 max-w-[640px] text-[15px] leading-6 text-text-secondary">{text("crewAgreements.lead")}</p>
+      <p className={lead}>{text("crewAgreements.lead")}</p>
       {known && !open && (
-        <InlineNotice title={text("crewAgreements.closed")} action={owner ? <Link to={href("settingsModules")}>{text("common.error.cannotHire.link")}</Link> : undefined} />
-      )}
-      {current.length === 0 ? (
-        <EmptyState
-          title={text("crewAgreements.empty.title")}
-          body={text("crewAgreements.empty.body")}
+        <InlineNotice
+          title={text("crewAgreements.closed")}
           action={
-            open ? (
-              <Button variant="primary" onClick={onAdd}>
-                {text("crewAgreements.add")}
-              </Button>
+            owner ? (
+              <Link to={href("settingsModules")}>
+                {text("common.error.cannotHire.link")}
+              </Link>
             ) : undefined
           }
         />
+      )}
+      {current.length === 0 ? (
+        // Leverancier toevoegen stands top right already: the empty card does not repeat it (redesign rule 3).
+        <Card>
+          <EmptyState
+            title={text("crewAgreements.empty.title")}
+            body={text("crewAgreements.empty.body")}
+          />
+        </Card>
       ) : (
-        <SupplierList rows={current} orgId={orgId} open={open} selected={selected} onOpenAgreement={onOpen} onChanged={onChanged} />
+        <SupplierList
+          rows={current}
+          orgId={orgId}
+          open={open}
+          selected={selected}
+          onOpenAgreement={onOpen}
+          onChanged={onChanged}
+        />
       )}
-      {earlier.length > 0 && (
-        <Disclosure summary={text("crewAgreements.filter.earlier")}>
-          <div className="pt-3">
-            <SupplierList rows={earlier} orgId={orgId} open={false} selected={selected} onOpenAgreement={onOpen} onChanged={onChanged} />
-          </div>
-        </Disclosure>
-      )}
+      <Earlier
+        rows={earlier}
+        orgId={orgId}
+        selected={selected}
+        onOpen={onOpen}
+        onChanged={onChanged}
+      />
     </>
   );
 }
@@ -226,23 +356,44 @@ function ClientsTab({
   const earlier = theirs.filter((r) => r.state === "ended");
   return (
     <>
-      <p className="m-0 max-w-[640px] text-[15px] leading-6 text-text-secondary">{text("crewAgreements.clients.lead")}</p>
+      <p className={lead}>{text("crewAgreements.clients.lead")}</p>
       {!supplies && (
-        <InlineNotice title={text("crewAgreements.clients.off")} action={owner ? <Link to={href("settingsModules")}>{text("common.error.cannotHire.link")}</Link> : undefined} />
+        <InlineNotice
+          title={text("crewAgreements.clients.off")}
+          action={
+            owner ? (
+              <Link to={href("settingsModules")}>
+                {text("common.error.cannotHire.link")}
+              </Link>
+            ) : undefined
+          }
+        />
       )}
       <PendingClients rows={pending} open={open} onChanged={onChanged} />
       {active.length === 0 && pending.length === 0 ? (
-        <EmptyState title={text("crewAgreements.clients.empty.title")} body={text("crewAgreements.clients.empty.body")} />
+        <Card>
+          <EmptyState
+            title={text("crewAgreements.clients.empty.title")}
+            body={text("crewAgreements.clients.empty.body")}
+          />
+        </Card>
       ) : (
-        <SupplierList rows={active} orgId={orgId} open={open} selected={selected} onOpenAgreement={onOpen} onChanged={onChanged} />
+        <SupplierList
+          rows={active}
+          orgId={orgId}
+          open={open}
+          selected={selected}
+          onOpenAgreement={onOpen}
+          onChanged={onChanged}
+        />
       )}
-      {earlier.length > 0 && (
-        <Disclosure summary={text("crewAgreements.filter.earlier")}>
-          <div className="pt-3">
-            <SupplierList rows={earlier} orgId={orgId} open={false} selected={selected} onOpenAgreement={onOpen} onChanged={onChanged} />
-          </div>
-        </Disclosure>
-      )}
+      <Earlier
+        rows={earlier}
+        orgId={orgId}
+        selected={selected}
+        onOpen={onOpen}
+        onChanged={onChanged}
+      />
     </>
   );
 }

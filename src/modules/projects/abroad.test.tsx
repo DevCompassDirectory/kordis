@@ -58,9 +58,23 @@ const ch = {
   checkedAt: "2026-12-10",
   rules: [
     rule({ key: "a1" }),
-    rule({ key: "meldeverfahren", name: "Online melding van de klus", daysBefore: 8, sourceUrl: "https://www.sem.admin.ch/meldeverfahren" }),
-    rule({ key: "ch_90_days", name: "Grens van 90 werkdagen", createsItem: false }),
-    rule({ key: "zelf", name: "Iets om na te gaan", certainty: "self_check", sourceUrl: "https://www.zoll.de/x" }),
+    rule({
+      key: "meldeverfahren",
+      name: "Online melding van de klus",
+      daysBefore: 8,
+      sourceUrl: "https://www.sem.admin.ch/meldeverfahren",
+    }),
+    rule({
+      key: "ch_90_days",
+      name: "Grens van 90 werkdagen",
+      createsItem: false,
+    }),
+    rule({
+      key: "zelf",
+      name: "Iets om na te gaan",
+      certainty: "self_check",
+      sourceUrl: "https://www.zoll.de/x",
+    }),
   ],
   questions: [],
   changed: [],
@@ -78,8 +92,30 @@ const abroad = {
       startsOn: "2099-06-10",
       answers: {},
       items: [
-        { ...rule({ key: "a1" }), itemId: "i1", state: "submitted", dueOn: "2099-06-10", submittedAt: "2099-05-01T10:00:00Z", filePath: "b1/a1.pdf", reference: "SVB-1", remindedToday: false },
-        { ...rule({ key: "meldeverfahren", name: "Online melding van de klus", daysBefore: 8 }), itemId: "i2", state: "to_submit", dueOn: "2099-06-02", submittedAt: null, filePath: null, reference: null, remindedToday: false },
+        {
+          ...rule({ key: "a1" }),
+          itemId: "i1",
+          state: "submitted",
+          dueOn: "2099-06-10",
+          submittedAt: "2099-05-01T10:00:00Z",
+          filePath: "b1/a1.pdf",
+          reference: "SVB-1",
+          remindedToday: false,
+        },
+        {
+          ...rule({
+            key: "meldeverfahren",
+            name: "Online melding van de klus",
+            daysBefore: 8,
+          }),
+          itemId: "i2",
+          state: "to_submit",
+          dueOn: "2099-06-02",
+          submittedAt: null,
+          filePath: null,
+          reference: null,
+          remindedToday: false,
+        },
       ],
     },
   ],
@@ -97,8 +133,20 @@ const documents = [
     signed: 1,
     total: 2,
     signers: [
-      { requestId: "q1", name: "Sven de Vries", state: "signed", signedAt: "2099-05-02T10:00:00Z", canRemind: false },
-      { requestId: "q2", name: "Lot Jansen", state: "waiting", signedAt: null, canRemind: true },
+      {
+        requestId: "q1",
+        name: "Sven de Vries",
+        state: "signed",
+        signedAt: "2099-05-02T10:00:00Z",
+        canRemind: false,
+      },
+      {
+        requestId: "q2",
+        name: "Lot Jansen",
+        state: "waiting",
+        signedAt: null,
+        canRemind: true,
+      },
     ],
   },
 ];
@@ -109,9 +157,27 @@ function open(path: string, rpc: Record<string, unknown> = {}) {
     tables: {
       org_members: [membership("a", "Podium Noord", "company", "planner")],
       organizations: [{ id: "a", free_dossiers_used: 0 }],
-      org_entitlements: [{ org_id: "a", module_key: "core", is_active: true, source: "pilot", valid_until: "2099-12-31" }],
+      org_entitlements: [
+        {
+          org_id: "a",
+          module_key: "core",
+          is_active: true,
+          source: "pilot",
+          valid_until: "2099-12-31",
+        },
+      ],
     },
-    rpc: { admin_step: "none", project_detail: [project], project_abroad: abroad, project_documents: documents, project_chain: { roots: [], referrals: [] }, project_people: { viewer: "manager", roles: [], people: [] }, job_proposals: [], booking_messages_for: [], ...rpc },
+    rpc: {
+      admin_step: "none",
+      project_detail: [project],
+      project_abroad: abroad,
+      project_documents: documents,
+      project_chain: { roots: [], referrals: [] },
+      project_people: { viewer: "manager", roles: [], people: [] },
+      job_proposals: [],
+      booking_messages_for: [],
+      ...rpc,
+    },
   });
   const router = createMemoryRouter(
     [
@@ -148,10 +214,17 @@ afterEach(() => {
 
 describe("de regels van een land", () => {
   it("een regel met een vraag geldt alleen bij het antwoord ja; het loket is de host van de bron", () => {
-    const parsed = jobAbroadFrom({ ...ch, rules: [rule({ key: "limosa", questionKey: "be_q" })], items: [], answers: {} })!;
+    const parsed = jobAbroadFrom({
+      ...ch,
+      rules: [rule({ key: "limosa", questionKey: "be_q" })],
+      items: [],
+      answers: {},
+    })!;
     expect(rulesFor(parsed, {})).toHaveLength(0);
     expect(rulesFor(parsed, { be_q: true })).toHaveLength(1);
-    expect(authorityOf("https://www.socialsecurity.be/site_nl/x")).toBe("socialsecurity.be");
+    expect(authorityOf("https://www.socialsecurity.be/site_nl/x")).toBe(
+      "socialsecurity.be",
+    );
   });
 
   it("documenten: alleen wie nog niet tekende kan een herinnering krijgen", () => {
@@ -166,17 +239,29 @@ describe("E4.3 Buitenland", () => {
     open("/projecten/p1/buitenland");
     const rules = await screen.findByText("Wat er voor Zwitserland geldt");
     const card = rules.closest("section")!;
-    expect(within(card).getByText(/voor het laatst nagekeken op 10-12-2026/)).toBeTruthy();
-    expect(within(card).getByText(/Uiterlijk 8 dagen voor de klus begint/)).toBeTruthy();
-    expect(within(card).getByText(/Om te weten, niets in te dienen/)).toBeTruthy();
+    expect(
+      within(card).getByText(/voor het laatst nagekeken op 10-12-2026/),
+    ).toBeTruthy();
+    expect(
+      within(card).getByText(/Uiterlijk 8 dagen voor de klus begint/),
+    ).toBeTruthy();
+    expect(
+      within(card).getByText(/Om te weten, niets in te dienen/),
+    ).toBeTruthy();
     expect(within(card).getByText(/Ga het zelf na bij zoll\.de/)).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/Niet nodig/);
   });
 
   it("per persoon: het bewijs en Herinner bij wat nog openstaat", async () => {
     const { user, calls } = open("/projecten/p1/buitenland", {});
-    const card = (await screen.findByText("Sven de Vries")).closest("section")!;
-    expect(within(card).getByRole("button", { name: "Bewijs bekijken" })).toBeTruthy();
+    // Each person is an item of the Accordion of Per persoon; what still waits stands open.
+    const card = (await screen.findByText("Sven de Vries")).closest("li")!;
+    expect(card.querySelector("details")!.open).toBe(true);
+    expect(within(card).getByText("1 nog te regelen")).toBeTruthy();
+    expect(within(card).getByText("Wat Sven de Vries regelt")).toBeTruthy();
+    expect(
+      within(card).getByRole("button", { name: "Bewijs bekijken" }),
+    ).toBeTruthy();
     expect(within(card).getByText("Kenmerk: SVB-1")).toBeTruthy();
     const reminders = within(card).getAllByRole("button", { name: "Herinner" });
     expect(reminders).toHaveLength(1);
@@ -186,51 +271,103 @@ describe("E4.3 Buitenland", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string, init: RequestInit) => {
-        sent.push({ name: url.split("/").pop()!, body: JSON.parse(String(init.body)) });
+        sent.push({
+          name: url.split("/").pop()!,
+          body: JSON.parse(String(init.body)),
+        });
         return new Response(JSON.stringify({ data: { mailed: true } }));
       }),
     );
     await user.click(reminders[0]!);
-    await waitFor(() => expect(sent).toEqual([{ name: "remind-country-item", body: { itemId: "i2" } }]));
+    await waitFor(() =>
+      expect(sent).toEqual([
+        { name: "remind-country-item", body: { itemId: "i2" } },
+      ]),
+    );
     expect(calls.some((c) => c.name === "project_abroad")).toBe(true);
   });
 
   it("Klopt dit niet meer? bij een regel: het venster noemt de regel en stuurt de regel met de pagina zonder het nummer", async () => {
-    const { user, calls } = open("/projecten/p1/buitenland", { report_content: "ok" });
+    const { user, calls } = open("/projecten/p1/buitenland", {
+      report_content: "ok",
+    });
     await screen.findByText("Wat er voor Zwitserland geldt");
-    const buttons = screen.getAllByRole("button", { name: "Klopt dit niet meer?" });
+    const buttons = screen.getAllByRole("button", {
+      name: "Klopt dit niet meer?",
+    });
     await user.click(buttons[0]!);
     const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByText("Het gaat over: A1-verklaring, versie 1")).toBeTruthy();
-    await user.click(within(dialog).getByRole("button", { name: "Melding versturen" }));
-    expect(within(dialog).getByText("Schrijf in een paar woorden wat er niet meer klopt.")).toBeTruthy();
+    expect(
+      within(dialog).getByText("Het gaat over: A1-verklaring, versie 1"),
+    ).toBeTruthy();
+    await user.click(
+      within(dialog).getByRole("button", { name: "Melding versturen" }),
+    );
+    expect(
+      within(dialog).getByText(
+        "Schrijf in een paar woorden wat er niet meer klopt.",
+      ),
+    ).toBeTruthy();
     expect(calls.some((c) => c.name === "report_content")).toBe(false);
-    await user.type(within(dialog).getByLabelText("Wat klopt er niet meer?"), "De SVB noemt nu een andere termijn.");
-    await user.click(within(dialog).getByRole("button", { name: "Melding versturen" }));
+    await user.type(
+      within(dialog).getByLabelText("Wat klopt er niet meer?"),
+      "De SVB noemt nu een andere termijn.",
+    );
+    await user.click(
+      within(dialog).getByRole("button", { name: "Melding versturen" }),
+    );
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(calls.find((c) => c.name === "report_content")!.args).toEqual({
-      p_kind: "country_rule", p_rule: "r-a1", p_page: "/projecten/p1/buitenland", p_message: "De SVB noemt nu een andere termijn.",
+      p_kind: "country_rule",
+      p_rule: "r-a1",
+      p_page: "/projecten/p1/buitenland",
+      p_message: "De SVB noemt nu een andere termijn.",
     });
-    expect(await screen.findByText("Je melding is binnen. We gaan het na en antwoorden je per mail.")).toBeTruthy();
+    expect(
+      await screen.findByText(
+        "Je melding is binnen. We gaan het na en antwoorden je per mail.",
+      ),
+    ).toBeTruthy();
   });
 
   it("Klopt dit niet meer? na tien meldingen op een dag: het venster zegt het en blijft open", async () => {
-    const { user } = open("/projecten/p1/buitenland", { report_content: "rate_limited" });
+    const { user } = open("/projecten/p1/buitenland", {
+      report_content: "rate_limited",
+    });
     await screen.findByText("Wat er voor Zwitserland geldt");
-    await user.click(screen.getAllByRole("button", { name: "Klopt dit niet meer?" })[0]!);
+    await user.click(
+      screen.getAllByRole("button", { name: "Klopt dit niet meer?" })[0]!,
+    );
     const dialog = await screen.findByRole("dialog");
-    await user.type(within(dialog).getByLabelText("Wat klopt er niet meer?"), "Iets");
-    await user.click(within(dialog).getByRole("button", { name: "Melding versturen" }));
-    expect(await within(dialog).findByText("Je hebt vandaag al tien meldingen gestuurd. Morgen kan het weer.")).toBeTruthy();
+    await user.type(
+      within(dialog).getByLabelText("Wat klopt er niet meer?"),
+      "Iets",
+    );
+    await user.click(
+      within(dialog).getByRole("button", { name: "Melding versturen" }),
+    );
+    expect(
+      await within(dialog).findByText(
+        "Je hebt vandaag al tien meldingen gestuurd. Morgen kan het weer.",
+      ),
+    ).toBeTruthy();
   });
 
   it("in Dossiers: het deel Buitenland alleen bij werk buiten Nederland (3.101)", async () => {
     open("/projecten/p1/dossiers");
-    expect(await screen.findByRole("heading", { name: "Buitenland" })).toBeTruthy();
-    expect(await screen.findByText("Wat er voor Zwitserland geldt")).toBeTruthy();
+    expect(
+      await screen.findByRole("heading", { name: "Buitenland" }),
+    ).toBeTruthy();
+    expect(
+      await screen.findByText("Wat er voor Zwitserland geldt"),
+    ).toBeTruthy();
     document.body.innerHTML = "";
-    open("/projecten/p1/dossiers", { project_abroad: { active: false, countries: [], people: [] } });
-    expect(await screen.findByRole("heading", { name: "Documenten" })).toBeTruthy();
+    open("/projecten/p1/dossiers", {
+      project_abroad: { active: false, countries: [], people: [] },
+    });
+    expect(
+      await screen.findByRole("heading", { name: "Documenten" }),
+    ).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "Buitenland" })).toBeNull();
   });
 });
@@ -238,21 +375,46 @@ describe("E4.3 Buitenland", () => {
 describe("E4.2 Documenten", () => {
   it("de telling, per persoon getekend of wacht, en Herinner alleen bij wie nog niet tekende", async () => {
     open("/projecten/p1/documenten");
-    const card = (await screen.findByText("Huisreglement")).closest("section")!;
+    const card = (
+      await screen.findByText("Huisreglement")
+    ).closest<HTMLElement>("[data-project-document]")!;
     expect(within(card).getByText(/1 van 2 getekend/)).toBeTruthy();
-    expect(within(card).getByText(/Getekend op 02-05-2099/)).toBeTruthy();
+    const signed = within(card).getByText(
+      (_, el) => el?.textContent === "Getekend op 02-05-2099",
+      { selector: "span.tabular-nums" },
+    );
+    // The date stays whole when the line wraps on a phone (rule 8).
+    expect(
+      within(signed)
+        .getByText("02-05-2099")
+        .classList.contains("whitespace-nowrap"),
+    ).toBe(true);
     expect(within(card).getByText("Wacht")).toBeTruthy();
-    expect(within(card).getAllByRole("button", { name: "Herinner" })).toHaveLength(1);
+    expect(
+      within(card).getAllByRole("button", { name: "Herinner" }),
+    ).toHaveLength(1);
   });
 
   it("zonder documenten: de lege staat met Document toevoegen, en de keuze staat op iedereen tekent", async () => {
-    const { user } = open("/projecten/p1/documenten", { project_documents: [] });
+    const { user } = open("/projecten/p1/documenten", {
+      project_documents: [],
+    });
     expect(await screen.findByText("Nog geen documenten")).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Document toevoegen" }));
+    await user.click(
+      screen.getByRole("button", { name: "Document toevoegen" }),
+    );
     const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByRole("radio", { name: /Iedereen op het project tekent/ })).toHaveProperty("checked", true);
-    await user.click(within(dialog).getByRole("button", { name: "Document toevoegen" }));
-    expect(within(dialog).getByText("Geef het document een naam.")).toBeTruthy();
+    expect(
+      within(dialog).getByRole("radio", {
+        name: /Iedereen op het project tekent/,
+      }),
+    ).toHaveProperty("checked", true);
+    await user.click(
+      within(dialog).getByRole("button", { name: "Document toevoegen" }),
+    );
+    expect(
+      within(dialog).getByText("Geef het document een naam."),
+    ).toBeTruthy();
     expect(within(dialog).getByText("Kies een pdf.")).toBeTruthy();
   });
 });

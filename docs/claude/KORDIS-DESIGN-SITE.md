@@ -1,10 +1,10 @@
 # KORDIS-DESIGN-SITE
 
-**Versie:** 1.0 | **Datum:** 19-12-2026 | **Status:** de richting is goedgekeurd op 19-12, aan de hand van het voorbeeld van Home
+**Versie:** 2.0 | **Datum:** 26-12-2026 | **Status:** de nieuwe richting is goedgekeurd op 26-12, aan de hand van de proef van de homepage (BOUWPLAN MD). Versie 1.0 staat in `docs/archief/KORDIS-DESIGN-SITE-v1-2026-12.md`
 
 Dit document legt het ontwerp van de publieke site vast. KORDIS-DESIGN beschrijft de app. Dit document is het hoofdstuk Site daarbij, en hoort bij dezelfde tokens en dezelfde regels.
 
-**De maat is het voorbeeld.** Het artifact Kordis home, voorbeeld (versie van 19-12, met het blok over Planning en de modules) is goedgekeurd als ontwerp. Waar dit document en het voorbeeld verschillen, geldt het voorbeeld, behalve op de punten in hoofdstuk 9. Elke andere pagina van de site wordt gebouwd uit de blokken van dit voorbeeld.
+**De maat is de proef.** `docs/ontwerp/proef-home-site.html` is op 26-12 goedgekeurd als ontwerp. Waar dit document en de proef verschillen, geldt de proef, behalve op de punten in hoofdstuk 9. Elke andere pagina van de site wordt gebouwd uit de blokken van de proef. De inhoud en de volgorde van de blokken blijven die van versie 1.0; de vorm verandert.
 
 ---
 
@@ -20,7 +20,7 @@ Dit document legt het ontwerp van de publieke site vast. KORDIS-DESIGN beschrijf
 
 ## 2. Kleur, letter en maat
 
-De tokens zijn die van KORDIS-DESIGN hoofdstuk 2. De site voegt geen kleuren toe.
+De tokens zijn die van KORDIS-DESIGN v2 hoofdstuk 2: paars als merkkleur, roze, blauw en lila als accent, en het verloop van paars naar roze. De site voegt geen kleuren toe. De ondergrond is de heel lichte paarse van de app; kaarten zijn wit.
 
 | Wat | Waarde |
 |---|---|
@@ -29,13 +29,13 @@ De tokens zijn die van KORDIS-DESIGN hoofdstuk 2. De site voegt geen kleuren toe
 | Kop 1 | 36 tot 60 pixels, meeschalend, gewicht 650, letterafstand iets krap |
 | Kop 2 | 28 tot 40 pixels, meeschalend |
 | Kop 3 | 19 pixels |
-| Het kleine opschrift boven een kop | 13 pixels, hoofdletters, in de merkkleur |
+| Het kleine opschrift boven een kop | 13 pixels, in een label met een lichte paarse vulling |
 | Breedte | 1120 pixels, met 24 pixels marge aan de zijkant |
 | Ruimte per blok | 88 pixels boven en onder, 60 op een telefoon |
-| Hoeken | 8 voor een knop, 10 tot 14 voor een kaart, 16 tot 18 voor een groot vlak |
+| Hoeken | 8 tot 10 voor een knop, 12 tot 14 voor een kaart, 18 tot 20 voor een groot vlak |
 | Licht en donker | allebei, volgt het apparaat, met een schakelaar in de kop |
 
-Koppen breken in balans over de regels. De merkkleur in een kop is voor een paar woorden, niet voor de hele kop.
+Koppen breken in balans over de regels. Een paar woorden van een kop mogen het verloop van paars naar roze krijgen, niet de hele kop.
 
 ---
 
@@ -43,7 +43,7 @@ Koppen breken in balans over de regels. De merkkleur in een kop is voor een paar
 
 **De kop** blijft bovenaan staan bij het scrollen, half doorzichtig met een vervaging erachter en een lijn eronder. Van links naar rechts: het woordmerk met het teken, de links, de schakelaar voor licht en donker, de primaire actie als gevulde knop. Onder 980 pixels verdwijnen de links achter een knop Menu. Functies opent een groot menu met alle functies en hun iconen, Voor wie een klein menu met icoon en korte regel per pagina (ARCHITECTUUR 3.21).
 
-**Het woordmerk** is het woord Kordis in dezelfde letter, gewicht 700, met ervoor een vierkant teken in de merkkleur met een hoek erin.
+**Het woordmerk** is het woord Kordis in dezelfde letter, gewicht 700, met ervoor een vierkant teken met afgeronde hoeken in het verloop, met een witte K.
 
 **De voet** is rustig: links wie erachter zit en de gegevens van de onderneming, rechts de vijf juridische pagina's.
 
@@ -55,14 +55,14 @@ Dit zijn de opbouwen van `Section` uit COMPONENTS 7.2, zoals ze in het voorbeeld
 
 | Opbouw | Hoe het eruitziet | In het voorbeeld |
 |---|---|---|
-| Opening | twee kolommen: links opschrift, kop, inleiding, twee knoppen en een regel klein. Rechts een voorbeeld uit de app. Een zachte gloed in de merkkleur rechtsboven | de opening |
-| Donkere band | de donkere achtergrond, ook in de lichte stand. Een kop, en eronder drie feiten naast elkaar, gescheiden door lijnen. Elk feit met zijn bron klein eronder | het probleem, de afsluiting |
+| Opening | twee kolommen: links opschrift, kop, inleiding, twee knoppen en een regel klein. Rechts een venster van de app, met een losse kaart van een dossier eronder die het venster niet overlapt. Een zachte gloed in paars en roze rechtsboven | de opening |
+| Drie feiten | drie witte kaarten naast elkaar, elk met een gekleurde tegel, een feit en zijn bron klein eronder | het probleem |
+| Band in het verloop | het verloop van paars naar roze, witte tekst, een kop en een korte zin, hooguit een knop in wit | Jij beoordeelt, Kordis legt vast; de afsluiting |
 | Tijdlijn | een kop met inleiding, en eronder vier stappen op een lijn. Elke stap: een rond cijfer, een kop, een alinea en een klein voorbeeld | zo werkt het |
 | Twee helften | verzonken achtergrond met een lijn boven en onder. Twee kaarten naast elkaar, even groot | het dossier |
-| Rustig | veel ruimte, alles in het midden, een grote kop in twee tinten en een alinea. Niets anders | Jij beoordeelt, Kordis legt vast |
 | Raster | de kop links en een knop rechts, en eronder drie kaarten per rij. Elke kaart: een klein beeld, een kop, een alinea | wat er nog meer in zit |
 | Richting | een regel met de standen, een groot vlak met tekst links en een schets rechts, en eronder rustige kaarten | waar Kordis naartoe gaat |
-| Twee ingangen | twee grote vlakken naast elkaar, even groot. Het ene gevuld in de merkkleur, het andere verzonken | voor bedrijven, voor zzp'ers |
+| Twee ingangen | twee grote vlakken naast elkaar, even groot. Het ene in het verloop, het andere wit met een lijn | voor bedrijven, voor zzp'ers |
 | Persoon | verzonken, smal. Links een foto, rechts opschrift, kop en alinea | wie erachter zit |
 | Een zin | in het midden: een kop met het bedrag in de merkkleur, een alinea en een knop | de prijs |
 
@@ -72,7 +72,7 @@ Op een telefoon staan kolommen onder elkaar. Drie kaarten per rij worden twee en
 
 ## 5. Voorbeelden uit de app
 
-- **Een voorbeeld is een kaart** met een lijn, afgeronde hoeken en een zachte schaduw. Bovenin een balk met de naam van het project en de dagen.
+- **Een voorbeeld is een venster van de app** met een lijn, afgeronde hoeken en een zachte paarse schaduw: de zijbalk, de bovenbalk en een stuk van een scherm, zoals in KORDIS-DESIGN 11.
 - **Erin staan de echte bouwstenen** uit COMPONENTS, met vaste gegevens en verzonnen namen.
 - **Het woord voorbeeld staat erbij**, klein en gedempt.
 - **De kleine beelden op een kaart** zijn een paar chips, labels en balken op een verzonken vlak van 74 pixels hoog. Ze laten de vorm van de functie zien, geen scherm.
@@ -114,7 +114,7 @@ Beweging laat zien hoe iets werkt. Beweging om de beweging komt er niet in.
 |---|---|
 | De primaire actie | gevuld in de merkkleur. Een per blok, hooguit |
 | De tweede actie | een rand, zonder vulling |
-| Een knop op een gevuld vlak | wit, met tekst in de donkere merkkleur |
+| Een knop op het verloop | wit, met tekst in paars |
 | Een tekstlink | de merkkleur, gewicht 600, zonder streep |
 | Focus | een rand van twee pixels in de merkkleur, altijd zichtbaar |
 
@@ -124,10 +124,10 @@ Beweging laat zien hoe iets werkt. Beweging om de beweging komt er niet in.
 
 Het voorbeeld is goedgekeurd als ontwerp. Op deze punten volgt de bouw niet het voorbeeld.
 
-1. **De letter komt van onze eigen server.** Het voorbeeld laadt hem van Google.
-2. **De teksten zijn voorbeeldteksten.** De echte komen uit KORDIS-TEKSTEN.
+1. **De letter komt van onze eigen server.** De proef laadt hem van het apparaat; de bouw gebruikt Instrument Sans van onze eigen server.
+2. **De teksten komen uit KORDIS-TEKSTEN.** Waar de proef afwijkt, gelden de TEKSTEN.
 3. **De feiten in het probleem hebben nog geen controledatum.**
-4. **De links in het voorbeeld gaan naar plekken op dezelfde pagina.** In de bouw gaan ze naar hun eigen pagina.
+4. **De links in de proef gaan nergens heen.** In de bouw gaan ze naar hun eigen pagina.
 
 **Besloten: weg A.** In het voorbeeld is Compleet groen en Wacht op Mark oranje. KORDIS-DESIGN zegt dat groen en oranje alleen bij de uitkomst van een dossier horen, en COMPONENTS volgt dat. Twee wegen:
 

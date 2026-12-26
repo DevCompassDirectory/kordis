@@ -96,7 +96,7 @@ export function ConfirmOthersSheet({ completion, role, open, onClose, onDone }: 
   const group = (title: string, people: OtherPerson[], selectable: boolean, kind: string) =>
     people.length > 0 && (
       <section data-group={kind} className="flex flex-col gap-1">
-        <h3 className="m-0 text-[15px] leading-[22px] font-medium text-text-primary">{title}</h3>
+        <h3 className="m-0 text-[14px] leading-[22px] font-medium text-text-primary">{title}</h3>
         <ul className="m-0 list-none p-0">{people.map((p) => person(p, selectable))}</ul>
       </section>
     );

@@ -38,7 +38,7 @@ export function WithdrawDialog({ dossierId, name, onClose, onDone }: { dossierId
       }
     >
       <div className="flex flex-col gap-4">
-        <p className="m-0 text-[15px] leading-6">{text("dossier.withdraw.body", { name })}</p>
+        <p className="m-0 text-[14px] leading-[22px]">{text("dossier.withdraw.body", { name })}</p>
         <Field label={text("dossier.withdraw.reason")} error={error ? text("dossier.withdraw.reason.error") : undefined}>
           <Textarea
             name="dossier-withdraw-reason"

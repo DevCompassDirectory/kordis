@@ -18,7 +18,13 @@ export interface SignOffDialogProps {
  * Afmelden, for one or more shifts (COMPONENTS 4.17). There is no field for a reason: Kordis keeps nothing about
  * health (ARCHITECTUUR 3.90).
  */
-export function SignOffDialog({ open, onClose, shifts, body, onConfirm }: SignOffDialogProps) {
+export function SignOffDialog({
+  open,
+  onClose,
+  shifts,
+  body,
+  onConfirm,
+}: SignOffDialogProps) {
   const text = useText();
   const [chosen, setChosen] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -41,32 +47,50 @@ export function SignOffDialog({ open, onClose, shifts, body, onConfirm }: SignOf
     <Modal
       open={open}
       onClose={onClose}
-      title={one ? text("shift.signOff.title", { shift: one.line.name ?? "" }) : text("shift.signOff.many.title")}
+      title={
+        one
+          ? text("shift.signOff.title", { shift: one.line.name ?? "" })
+          : text("shift.signOff.many.title")
+      }
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
             {text("common.cancel")}
           </Button>
-          <Button variant="danger" loading={busy} onClick={() => void confirm()}>
+          <Button
+            variant="danger"
+            loading={busy}
+            onClick={() => void confirm()}
+          >
             {text("shift.signOff.confirm")}
           </Button>
         </>
       }
     >
       <div data-sign-off className="flex flex-col gap-4">
-        <p className="m-0 text-[15px] leading-6">{body ?? text("shift.signOff.body")}</p>
+        <p className="m-0 text-[15px] leading-6">
+          {body ?? text("shift.signOff.body")}
+        </p>
         {one ? (
           <ShiftLine {...one.line} />
         ) : (
           <>
-            <p className="m-0 text-[14px] leading-[21px] text-text-secondary">{text("shift.signOff.choose")}</p>
+            <p className="m-0 text-[14px] leading-[21px] text-text-secondary">
+              {text("shift.signOff.choose")}
+            </p>
             <ul className="m-0 flex list-none flex-col gap-2 p-0">
               {shifts.map((s) => (
                 <li key={s.id}>
                   <Checkbox
                     name={`sign-off-${s.id}`}
                     checked={chosen.includes(s.id)}
-                    onChange={(value) => setChosen((list) => (value ? [...list, s.id] : list.filter((id) => id !== s.id)))}
+                    onChange={(value) =>
+                      setChosen((list) =>
+                        value
+                          ? [...list, s.id]
+                          : list.filter((id) => id !== s.id),
+                      )
+                    }
                   >
                     <ShiftLine {...s.line} />
                   </Checkbox>
@@ -77,7 +101,14 @@ export function SignOffDialog({ open, onClose, shifts, body, onConfirm }: SignOf
         )}
         {error && (
           <div role="alert">
-            <InlineNotice variant="alert" title={text(error === "choose" ? "shift.signOff.choose.error" : "common.error.generic")} />
+            <InlineNotice
+              variant="alert"
+              title={text(
+                error === "choose"
+                  ? "shift.signOff.choose.error"
+                  : "common.error.generic",
+              )}
+            />
           </div>
         )}
       </div>

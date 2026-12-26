@@ -3,7 +3,15 @@ import { useText } from "~/core/i18n/useText";
 import { ConfirmDialog } from "~/core/ui";
 import type { PlanningShift } from "~/modules/projects/planning";
 
-export function ChangeTimesDialog({ shift, onClose, onConfirm }: { shift: PlanningShift; onClose: () => void; onConfirm: () => Promise<void> }) {
+export function ChangeTimesDialog({
+  shift,
+  onClose,
+  onConfirm,
+}: {
+  shift: PlanningShift;
+  onClose: () => void;
+  onConfirm: () => Promise<void>;
+}) {
   const text = useText();
   const kinds = new Set(shift.people.map((p) => p.kind));
   return (

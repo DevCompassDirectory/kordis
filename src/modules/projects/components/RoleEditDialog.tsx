@@ -17,7 +17,14 @@ interface Props {
   onSave: (values: RoleValues) => Promise<string | null>;
 }
 
-export function RoleEditDialog({ open, onClose, role, project, types, onSave }: Props) {
+export function RoleEditDialog({
+  open,
+  onClose,
+  role,
+  project,
+  types,
+  onSave,
+}: Props) {
   const text = useText();
   return (
     <Modal open={open} onClose={onClose} title={text("role.edit.title")}>

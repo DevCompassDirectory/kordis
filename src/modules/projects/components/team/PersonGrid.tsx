@@ -1,8 +1,9 @@
-// The days of Per persoon (J2 3): the people as rows, the days as columns, in each cell the shift and the role, so
-// the planner sees at a glance who stands when and where someone stands twice. Below the groups of TeamPeople; on a
-// telephone the list without the days, so the grid is not there.
+// The days of Per persoon (J2 3): the people as rows, the days as columns, in each cell the times and the role, so
+// the planner sees at a glance who stands when and where someone stands twice. The name of the shift is in the title
+// of each block. It stands under the groups and the right column, at the full width of the page (ProjectTeamTab), so
+// more days fit, as a card with the title De dagen; on a telephone the list without the days, so the grid is not there.
 import { useText } from "~/core/i18n/useText";
-import { DayGrid, useShiftText } from "~/core/patterns";
+import { DayGrid, DayGridEntry, useShiftText } from "~/core/patterns";
 import { type Planning, periodDays } from "~/modules/projects/planning";
 import { type CrewRequests, gridRows } from "~/modules/projects/team";
 
@@ -24,8 +25,10 @@ export function PersonGrid({
   if (rows.length === 0) return null;
   return (
     <div className="hidden sm:block" data-person-grid="">
+      {/* A card with its title in the header band, as the groups above it (rule 4); the title also names the
+          table for a screen reader. */}
       <DayGrid
-        label={text("team.view.person")}
+        title={text("team.grid.title")}
         corner={text("team.grid.person")}
         days={days}
         rows={rows}
@@ -34,20 +37,27 @@ export function PersonGrid({
         cell={(row, day) => {
           const cell = row.cells.get(day) ?? [];
           if (cell.length === 0) return null;
-          // A block per shift: the name and the times, the role under it. Twice on a day gets a stronger edge.
+          // A block per shift: the times, the role under it. Twice on a day gets a stronger edge.
           const double = cell.length > 1;
           return (
-            <span className="flex flex-col gap-1" data-cell={`${row.key}|${day}`}>
+            <span
+              className="flex flex-col gap-1"
+              data-cell={`${row.key}|${day}`}
+            >
               {cell.map(({ shift, person }) => (
-                <span
+                <DayGridEntry
                   key={person.id}
-                  className={`flex flex-col rounded-md border bg-surface px-2 py-1 ${double ? "border-border-strong" : "border-border-subtle"}`}
-                >
-                  <span className="font-medium whitespace-nowrap tabular-nums">{shiftText(shift)}</span>
-                  <span className="text-text-secondary">{roleNames.get(person.roleId) ?? ""}</span>
-                </span>
+                  time={shiftText({ ...shift, name: undefined })}
+                  detail={roleNames.get(person.roleId)}
+                  title={shiftText(shift)}
+                  strong={double}
+                />
               ))}
-              {double && <span className="text-[12px] text-text-secondary">{text("team.grid.double")}</span>}
+              {double && (
+                <span className="text-[12px] leading-[18px] text-text-secondary">
+                  {text("team.grid.double")}
+                </span>
+              )}
             </span>
           );
         }}

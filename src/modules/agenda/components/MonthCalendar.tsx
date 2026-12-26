@@ -1,14 +1,34 @@
 // The month of Beschikbaarheid (F5 3.2). Per day: free, a job in Kordis, blocked by himself, held for an
 // inquiry, or a fixed rule. Tapping the first and the last day, or dragging over them, chooses a period to
 // block (F5 4). Each day is a button, so the keyboard works as well.
-import { Ban, Briefcase, ChevronLeft, ChevronRight, Clock, type LucideIcon, Repeat } from "lucide-react";
+import {
+  Ban,
+  Briefcase,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  type LucideIcon,
+  Repeat,
+} from "lucide-react";
 import { useRef } from "react";
-import { formatDay, formatMonth, formatShortDay, weekdayName } from "~/core/i18n/format";
+import {
+  formatDay,
+  formatMonth,
+  formatShortDay,
+  weekdayName,
+} from "~/core/i18n/format";
 import type { TextFunction } from "~/core/i18n/useText";
 import { useText } from "~/core/i18n/useText";
 import { cx, focusRing } from "~/core/ui";
 import type { DayState } from "~/modules/agenda/availability";
-import { dragDays, inSelection, monthWeeks, type Selection, tapDay, weekdaysFromMonday } from "~/modules/agenda/calendar";
+import {
+  dragDays,
+  inSelection,
+  monthWeeks,
+  type Selection,
+  tapDay,
+  weekdaysFromMonday,
+} from "~/modules/agenda/calendar";
 
 export interface MonthCalendarProps {
   month: string;
@@ -22,17 +42,31 @@ export interface MonthCalendarProps {
 }
 
 /** What a day holds, in words, for its button and for a screen reader. */
-export function dayLabel(text: TextFunction, state: DayState | undefined, day: string): string {
+export function dayLabel(
+  text: TextFunction,
+  state: DayState | undefined,
+  day: string,
+): string {
   const parts: string[] = [];
-  for (const orgName of state?.jobs ?? []) parts.push(text("availability.day.job", { orgName }));
+  for (const orgName of state?.jobs ?? [])
+    parts.push(text("availability.day.job", { orgName }));
   if (state?.blocked) parts.push(text("availability.day.blocked"));
-  for (const hold of state?.held ?? []) parts.push(text("availability.day.held", { orgName: hold.orgName, date: formatDay(hold.until) }));
+  for (const hold of state?.held ?? [])
+    parts.push(
+      text("availability.day.held", {
+        orgName: hold.orgName,
+        date: formatDay(hold.until),
+      }),
+    );
   if (state?.rule) parts.push(text("availability.day.rule"));
   if (parts.length === 0) parts.push(text("availability.day.free"));
   return `${formatShortDay(day)}: ${parts.join(", ")}`;
 }
 
-const marks: Array<{ key: "jobs" | "blocked" | "held" | "rule"; icon: LucideIcon }> = [
+const marks: Array<{
+  key: "jobs" | "blocked" | "held" | "rule";
+  icon: LucideIcon;
+}> = [
   { key: "jobs", icon: Briefcase },
   { key: "blocked", icon: Ban },
   { key: "held", icon: Clock },
@@ -41,13 +75,26 @@ const marks: Array<{ key: "jobs" | "blocked" | "held" | "rule"; icon: LucideIcon
 
 const stepButton = cx(
   focusRing,
-  "flex h-9 w-9 items-center justify-center rounded-md border border-border-default bg-surface hover:bg-surface-sunken disabled:opacity-40",
+  "flex size-8 items-center justify-center rounded-md border border-border-default bg-surface hover:bg-surface-sunken disabled:opacity-40",
 );
 
 const has = (state: DayState | undefined, key: (typeof marks)[number]["key"]) =>
-  !!state && (key === "jobs" ? state.jobs.length > 0 : key === "held" ? state.held.length > 0 : state[key]);
+  !!state &&
+  (key === "jobs"
+    ? state.jobs.length > 0
+    : key === "held"
+      ? state.held.length > 0
+      : state[key]);
 
-export function MonthCalendar({ month, days, today, selection, onSelect, onMonth, canGoBack }: MonthCalendarProps) {
+export function MonthCalendar({
+  month,
+  days,
+  today,
+  selection,
+  onSelect,
+  onMonth,
+  canGoBack,
+}: MonthCalendarProps) {
   const text = useText();
   const byDay = new Map(days.map((d) => [d.day, d]));
   // Dragging: where it began, and whether it moved over another day. A drag ends without a click.
@@ -63,27 +110,50 @@ export function MonthCalendar({ month, days, today, selection, onSelect, onMonth
   }
 
   return (
-    <div className="flex flex-col gap-3" onPointerUp={() => {
-      if (drag.current?.moved) dragged.current = true;
-      drag.current = null;
-    }}>
+    <div
+      className="flex flex-col gap-3"
+      onPointerUp={() => {
+        if (drag.current?.moved) dragged.current = true;
+        drag.current = null;
+      }}
+    >
       <div className="flex items-center justify-between gap-2">
-        <button type="button" className={stepButton} onClick={() => onMonth(-1)} disabled={!canGoBack} aria-label={text("availability.month.previous")}>
+        <button
+          type="button"
+          className={stepButton}
+          onClick={() => onMonth(-1)}
+          disabled={!canGoBack}
+          aria-label={text("availability.month.previous")}
+        >
           <ChevronLeft aria-hidden="true" className="h-4 w-4" />
         </button>
-        <h2 className="text-[15px] font-semibold first-letter:uppercase" aria-live="polite">
+        <h2
+          className="text-[15px] font-semibold first-letter:uppercase"
+          aria-live="polite"
+        >
           {formatMonth(month)}
         </h2>
-        <button type="button" className={stepButton} onClick={() => onMonth(1)} aria-label={text("availability.month.next")}>
+        <button
+          type="button"
+          className={stepButton}
+          onClick={() => onMonth(1)}
+          aria-label={text("availability.month.next")}
+        >
           <ChevronRight aria-hidden="true" className="h-4 w-4" />
         </button>
       </div>
-      <p className="text-[13px] text-text-secondary">{text("availability.calendar.hint")}</p>
+      <p className="text-[13px] text-text-secondary">
+        {text("availability.calendar.hint")}
+      </p>
       <table className="w-full table-fixed border-separate border-spacing-1">
         <thead>
           <tr>
             {weekdaysFromMonday.map((weekday) => (
-              <th key={weekday} scope="col" className="text-[12px] font-medium text-text-muted">
+              <th
+                key={weekday}
+                scope="col"
+                className="text-[12px] font-medium text-text-muted"
+              >
                 <abbr title={weekdayName(weekday)} className="no-underline">
                   {weekdayName(weekday, "short")}
                 </abbr>
@@ -110,7 +180,8 @@ export function MonthCalendar({ month, days, today, selection, onSelect, onMonth
                       title={dayLabel(text, state, day)}
                       onClick={() => click(day)}
                       onPointerDown={(event) => {
-                        if (event.pointerType === "mouse" && event.button !== 0) return;
+                        if (event.pointerType === "mouse" && event.button !== 0)
+                          return;
                         drag.current = { from: day, moved: false };
                       }}
                       onPointerEnter={() => {
@@ -148,7 +219,10 @@ export function MonthCalendar({ month, days, today, selection, onSelect, onMonth
           ))}
         </tbody>
       </table>
-      <ul aria-hidden="true" className="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-text-secondary">
+      <ul
+        aria-hidden="true"
+        className="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-text-secondary"
+      >
         <li className="flex items-center gap-1.5">
           <Briefcase className="h-3 w-3" />
           {text("availability.legend.job")}

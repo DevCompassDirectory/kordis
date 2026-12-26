@@ -16,7 +16,12 @@ export interface AmountInputProps {
  * An amount in euros, typed with a comma or a point, handed on in cents (COMPONENTS 2, ARCHITECTUUR 3.56).
  * There is never an example amount in or under the field (TEKSTEN-APP-M1 rule 3).
  */
-export function AmountInput({ name, value, onChange, suffix }: AmountInputProps) {
+export function AmountInput({
+  name,
+  value,
+  onChange,
+  suffix,
+}: AmountInputProps) {
   const field = useField();
   const [typed, setTyped] = useState(formatCents(value));
   const [seen, setSeen] = useState(value);
@@ -26,8 +31,11 @@ export function AmountInput({ name, value, onChange, suffix }: AmountInputProps)
     if (parseCents(typed) !== value) setTyped(formatCents(value));
   }
   return (
-    <div className="relative flex max-w-[240px] items-center">
-      <span className="pointer-events-none absolute left-3 text-[15px] text-text-secondary" aria-hidden="true">
+    <div className="relative flex items-center">
+      <span
+        className="pointer-events-none absolute left-3 text-[14px] text-text-secondary"
+        aria-hidden="true"
+      >
         €
       </span>
       <input
@@ -49,9 +57,17 @@ export function AmountInput({ name, value, onChange, suffix }: AmountInputProps)
         readOnly={field?.locked}
         aria-invalid={field?.invalid || undefined}
         aria-describedby={field?.describedBy}
-        className={cx(inputClass, "h-10 pl-7 pr-3 tabular-nums", suffix && "pr-24")}
+        className={cx(
+          inputClass,
+          "h-10 pl-7 pr-3 tabular-nums",
+          suffix && "pr-24",
+        )}
       />
-      {suffix && <span className="pointer-events-none absolute right-3 text-[14px] text-text-secondary">{suffix}</span>}
+      {suffix && (
+        <span className="pointer-events-none absolute right-3 text-[14px] text-text-secondary">
+          {suffix}
+        </span>
+      )}
     </div>
   );
 }
@@ -60,7 +76,8 @@ export function AmountInput({ name, value, onChange, suffix }: AmountInputProps)
 export function parseCents(text: string): number | null {
   let clean = text.trim().replace(/\s|€/g, "");
   if (clean === "") return null;
-  if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(clean)) clean = clean.replace(/\./g, "");
+  if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(clean))
+    clean = clean.replace(/\./g, "");
   clean = clean.replace(",", ".");
   if (!/^\d+(\.\d{1,2})?$/.test(clean)) return null;
   const [euros, part = ""] = clean.split(".");

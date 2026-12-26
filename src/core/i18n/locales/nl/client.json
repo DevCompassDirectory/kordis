@@ -14,5 +14,7 @@
   "sharing.saved": "Opgeslagen.",
   "jobs.empty": "Nog geen klussen.",
   "end.done": "De relatie met {orgName} is beeindigd.",
-  "ended.notice": "Deze relatie is beeindigd door {name} op {date}."
+  "ended.notice": "Deze relatie is beeindigd door {name} op {date}.",
+  "message": "Bericht sturen",
+  "message.note": "Je bericht gaat naar {orgName}: de eigenaar en de planners lezen het."
 }

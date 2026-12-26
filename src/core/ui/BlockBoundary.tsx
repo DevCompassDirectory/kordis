@@ -32,7 +32,14 @@ export class BlockBoundary extends Component<BlockBoundaryProps, State> {
   private retry = () => this.setState({ failed: false });
 
   override render() {
-    if (this.state.failed) return <ErrorState title={this.props.title} body={this.props.body} onRetry={this.retry} />;
+    if (this.state.failed)
+      return (
+        <ErrorState
+          title={this.props.title}
+          body={this.props.body}
+          onRetry={this.retry}
+        />
+      );
     return this.props.children;
   }
 }

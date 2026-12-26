@@ -4,13 +4,18 @@ import { useText } from "~/core/i18n/useText";
 import { href } from "~/core/routing/paths";
 import { linkClass } from "~/modules/settings/components/privacy/linkClass";
 
-const items = ["privacy.have.account", "privacy.have.org", "privacy.have.passport", "privacy.have.jobs"] as const;
+const items = [
+  "privacy.have.account",
+  "privacy.have.org",
+  "privacy.have.passport",
+  "privacy.have.jobs",
+] as const;
 
 export function HaveList() {
   const text = useText();
   return (
     <div className="flex flex-col gap-3">
-      <ul className="m-0 flex list-disc flex-col gap-1 pl-5 text-[15px] leading-6">
+      <ul className="m-0 flex list-disc flex-col gap-1 pl-5 text-[14px] leading-[22px]">
         {items.map((key) => (
           <li key={key}>{text(key)}</li>
         ))}

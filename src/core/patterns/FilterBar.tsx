@@ -1,5 +1,24 @@
+import { SlidersHorizontal } from "lucide-react";
+import {
+  type ReactNode,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useText } from "~/core/i18n/useText";
-import { Button, Checkbox, DateInput, Field, Select, TextInput } from "~/core/ui";
+import {
+  Button,
+  Checkbox,
+  cx,
+  DateInput,
+  Field,
+  focusRing,
+  Pill,
+  Select,
+  TextInput,
+} from "~/core/ui";
 import { joinPeriod, splitPeriod, toggleOn } from "./filterValues";
 
 export type FilterDef =
@@ -25,88 +44,223 @@ export interface FilterBarProps {
   values: Record<string, string | null>;
   onChange: (key: string, value: string | null) => void;
   onReset: () => void;
+  /** The main action of the list, on the right, such as Project toevoegen (KORDIS-DESIGN 11.3). */
+  action?: ReactNode;
 }
 
 /**
- * COMPONENTS 4.12. The bar keeps nothing itself: the values live in the address through useListParams.
- * Every label comes in through the props. On a phone the fields stand under each other.
+ * COMPONENTS 4.12, KORDIS-DESIGN 11.3. The bar keeps nothing itself: the values live in the address through
+ * useListParams. Search stands in the bar; the filters sit behind one button Filter that says how many are on,
+ * in a panel that opens below it without moving the list (ARCHITECTUUR 3.115). The main action stands right.
  */
-export function FilterBar({ searchLabel, search = "", onSearch, filters = [], values, onChange, onReset }: FilterBarProps) {
+export function FilterBar({
+  searchLabel,
+  search = "",
+  onSearch,
+  filters = [],
+  values,
+  onChange,
+  onReset,
+  action,
+}: FilterBarProps) {
   const text = useText();
-  const active = search.trim() !== "" || filters.some((filter) => Boolean(values[filter.key]));
+  // A value counts only when it is a real choice: an option of the select, a day of the period, the toggle on.
+  const on = filters.filter((filter) => {
+    const value = values[filter.key];
+    if (!value) return false;
+    if (filter.kind === "select")
+      return filter.options.some((option) => option.value === value);
+    if (filter.kind === "period") {
+      const { from, to } = splitPeriod(value);
+      return Boolean(from || to);
+    }
+    return value === toggleOn;
+  }).length;
+  const active = search.trim() !== "" || on > 0;
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  const box = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  // How far the panel moves left from under Filter, so it never sticks out past the right edge of the bar.
+  const [shift, setShift] = useState(0);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    const measure = () => {
+      const from = box.current?.getBoundingClientRect();
+      const within = bar.current?.getBoundingClientRect();
+      const width = panel.current?.offsetWidth ?? 0;
+      if (!from || !within) return;
+      setShift(
+        Math.min(
+          0,
+          Math.max(within.left - from.left, within.right - (from.left + width)),
+        ),
+      );
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [open]);
+
+  // The panel closes on Escape and on a click outside it, and gives the focus back to its button.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      box.current?.querySelector<HTMLElement>("[data-filter-open]")?.focus();
+    };
+    const onClick = (event: MouseEvent) => {
+      if (box.current && !box.current.contains(event.target as Node))
+        setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onClick);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onClick);
+    };
+  }, [open]);
+
+  const fields = filters.map((filter) => {
+    const value = values[filter.key] ?? null;
+    switch (filter.kind) {
+      case "select":
+        return (
+          <div key={filter.key}>
+            <Field label={filter.label}>
+              <Select<string | null>
+                name={filter.key}
+                value={value}
+                onChange={(next) => onChange(filter.key, next)}
+                options={[
+                  {
+                    value: null,
+                    label: filter.allLabel ?? text("common.filter.all"),
+                  },
+                  ...filter.options,
+                ]}
+              />
+            </Field>
+          </div>
+        );
+      case "period": {
+        const { from, to } = splitPeriod(value);
+        return (
+          <fieldset
+            key={filter.key}
+            className="m-0 flex min-w-0 flex-col gap-1.5 border-0 p-0"
+          >
+            <legend className="mb-1.5 p-0 text-[13px] leading-5 font-medium">
+              {filter.label}
+            </legend>
+            <div className="grid grid-cols-2 gap-2">
+              <Field label={text("common.filter.from")}>
+                <DateInput
+                  name={`${filter.key}.from`}
+                  value={from}
+                  max={to ?? undefined}
+                  onChange={(next) =>
+                    onChange(filter.key, joinPeriod(next, to))
+                  }
+                />
+              </Field>
+              <Field label={text("common.filter.to")}>
+                <DateInput
+                  name={`${filter.key}.to`}
+                  value={to}
+                  min={from ?? undefined}
+                  onChange={(next) =>
+                    onChange(filter.key, joinPeriod(from, next))
+                  }
+                />
+              </Field>
+            </div>
+          </fieldset>
+        );
+      }
+      case "toggle":
+        return (
+          <div key={filter.key}>
+            <Checkbox
+              name={filter.key}
+              checked={value === toggleOn}
+              onChange={(checked) =>
+                onChange(filter.key, checked ? toggleOn : null)
+              }
+            >
+              {filter.label}
+            </Checkbox>
+          </div>
+        );
+    }
+  });
 
   return (
-    <div data-pattern="filter-bar" className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end">
+    <div
+      ref={bar}
+      data-pattern="filter-bar"
+      className="flex flex-wrap items-end gap-2"
+    >
       {onSearch && (
-        <div className="sm:w-[260px]">
+        // 260 pixels wide, but it gives way down to 200 before Filter and Wis de filters leave its line.
+        <div className="w-full sm:w-auto sm:max-w-[260px] sm:flex-[1_1_200px]">
           <Field label={searchLabel ?? text("common.filter.search")}>
             <TextInput name="search" value={search} onChange={onSearch} />
           </Field>
         </div>
       )}
-      {filters.map((filter) => {
-        const value = values[filter.key] ?? null;
-        switch (filter.kind) {
-          case "select":
-            return (
-              <div key={filter.key} className="sm:w-[220px]">
-                <Field label={filter.label}>
-                  <Select<string | null>
-                    name={filter.key}
-                    value={value}
-                    onChange={(next) => onChange(filter.key, next)}
-                    options={[{ value: null, label: filter.allLabel ?? text("common.filter.all") }, ...filter.options]}
-                  />
-                </Field>
+      {/* Filter and Wis de filters stay together: when they do not fit beside the search, they go to the next
+          line as one. */}
+      {(filters.length > 0 || active) && (
+        <div data-filter-group="" className="flex flex-none items-end gap-2">
+          {filters.length > 0 && (
+            <div ref={box} className="relative">
+              <button
+                type="button"
+                data-filter-open=""
+                aria-expanded={open}
+                aria-controls={panelId}
+                onClick={() => setOpen(!open)}
+                className={cx(
+                  "inline-flex h-10 items-center gap-2 rounded-md border border-border-default bg-surface px-3.5 text-[14px] font-medium whitespace-nowrap hover:border-border-strong hover:bg-surface-sunken",
+                  open && "border-interactive",
+                  focusRing,
+                )}
+              >
+                <SlidersHorizontal aria-hidden="true" className="size-4" />
+                {text("common.filter.open")}
+                {on > 0 && (
+                  <Pill tone="brand" className="h-[18px] px-1.5 text-[11px]">
+                    <span aria-hidden="true">{on}</span>
+                    <span className="sr-only">
+                      {text("common.filter.count", { count: on })}
+                    </span>
+                  </Pill>
+                )}
+              </button>
+              <div
+                ref={panel}
+                id={panelId}
+                hidden={!open}
+                data-filter-panel=""
+                style={shift ? { left: shift } : undefined}
+                className="absolute top-full left-0 z-30 mt-1.5 flex w-[min(20rem,calc(100vw-2rem))] flex-col gap-4 rounded-lg border border-border-subtle bg-surface-overlay p-4 shadow-md"
+              >
+                {fields}
               </div>
-            );
-          case "period": {
-            const { from, to } = splitPeriod(value);
-            return (
-              <fieldset key={filter.key} className="m-0 flex min-w-0 flex-col gap-1.5 border-0 p-0">
-                <legend className="mb-1.5 p-0 text-[13px] leading-5 font-medium">{filter.label}</legend>
-                <div className="flex flex-col gap-3 sm:flex-row">
-                  <Field label={text("common.filter.from")}>
-                    <DateInput
-                      name={`${filter.key}.from`}
-                      value={from}
-                      max={to ?? undefined}
-                      onChange={(next) => onChange(filter.key, joinPeriod(next, to))}
-                    />
-                  </Field>
-                  <Field label={text("common.filter.to")}>
-                    <DateInput
-                      name={`${filter.key}.to`}
-                      value={to}
-                      min={from ?? undefined}
-                      onChange={(next) => onChange(filter.key, joinPeriod(from, next))}
-                    />
-                  </Field>
-                </div>
-              </fieldset>
-            );
-          }
-          case "toggle":
-            return (
-              <div key={filter.key} className="sm:pb-2">
-                <Checkbox
-                  name={filter.key}
-                  checked={value === toggleOn}
-                  onChange={(checked) => onChange(filter.key, checked ? toggleOn : null)}
-                >
-                  {filter.label}
-                </Checkbox>
-              </div>
-            );
-        }
-      })}
-      {active && (
-        <div>
-          <Button variant="ghost" onClick={onReset}>
-            {text("common.state.filtered.reset")}
-          </Button>
+            </div>
+          )}
+          {active && (
+            <Button variant="ghost" size="lg" onClick={onReset}>
+              {text("common.state.filtered.reset")}
+            </Button>
+          )}
         </div>
       )}
+      {action && <div className="ml-auto flex-none">{action}</div>}
     </div>
   );
 }

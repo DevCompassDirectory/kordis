@@ -6,7 +6,15 @@ import "~/core/i18n/roles";
 import { useText } from "~/core/i18n/useText";
 import type { CertificatePickerType } from "~/core/patterns";
 import type { RoleCertificate } from "~/core/roles/workRoles";
-import { Button, Field, InlineNotice, Modal, Select, TextInput, useToast } from "~/core/ui";
+import {
+  Button,
+  Field,
+  InlineNotice,
+  Modal,
+  Select,
+  TextInput,
+  useToast,
+} from "~/core/ui";
 import { addRequirement } from "~/modules/projects/roles";
 
 interface Props {
@@ -18,7 +26,14 @@ interface Props {
   onAdded: () => Promise<void>;
 }
 
-export function AddRequirementDialog({ open, onClose, roleId, types, current, onAdded }: Props) {
+export function AddRequirementDialog({
+  open,
+  onClose,
+  roleId,
+  types,
+  current,
+  onAdded,
+}: Props) {
   const text = useText();
   const toast = useToast();
   const [type, setType] = useState<string | null>(null);
@@ -26,8 +41,14 @@ export function AddRequirementDialog({ open, onClose, roleId, types, current, on
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const options = types
-    .filter((t) => t.key === "other" || !current.some((c) => c.typeKey === t.key))
-    .map((t) => ({ value: t.key as string | null, label: t.key === "other" ? text("role.certificates.other") : t.name, group: text(`passport.group.${t.group}`) }));
+    .filter(
+      (t) => t.key === "other" || !current.some((c) => c.typeKey === t.key),
+    )
+    .map((t) => ({
+      value: t.key as string | null,
+      label: t.key === "other" ? text("role.certificates.other") : t.name,
+      group: text(`passport.group.${t.group}`),
+    }));
   const ready = type !== null && (type !== "other" || name.trim() !== "");
 
   const close = () => {
@@ -42,11 +63,18 @@ export function AddRequirementDialog({ open, onClose, roleId, types, current, on
     setBusy(true);
     setProblem(null);
     try {
-      const result = await addRequirement(roleId, { typeKey: type!, customName: type === "other" ? name.trim() : null });
-      if (result.outcome === "exists") return setProblem(text("role.addRequirement.exists"));
-      if (result.outcome !== "ok") return setProblem(text("common.error.generic"));
+      const result = await addRequirement(roleId, {
+        typeKey: type!,
+        customName: type === "other" ? name.trim() : null,
+      });
+      if (result.outcome === "exists")
+        return setProblem(text("role.addRequirement.exists"));
+      if (result.outcome !== "ok")
+        return setProblem(text("common.error.generic"));
       await onAdded();
-      toast.confirm(text("role.addRequirement.done", { count: result.notified }));
+      toast.confirm(
+        text("role.addRequirement.done", { count: result.notified }),
+      );
       close();
     } catch {
       setProblem(text("common.error.generic"));
@@ -63,20 +91,37 @@ export function AddRequirementDialog({ open, onClose, roleId, types, current, on
       footer={
         <>
           <Button onClick={close}>{text("common.cancel")}</Button>
-          <Button variant="primary" onClick={() => void add()} loading={busy} disabled={!ready}>
+          <Button
+            variant="primary"
+            onClick={() => void add()}
+            loading={busy}
+            disabled={!ready}
+          >
             {text("role.addRequirement")}
           </Button>
         </>
       }
     >
       <div className="flex flex-col gap-4">
-        <p className="m-0 text-[14px] leading-[22px] text-text-secondary">{text("role.addRequirement.body")}</p>
+        <p className="m-0 text-[14px] leading-[22px] text-text-secondary">
+          {text("role.addRequirement.body")}
+        </p>
         <Field label={text("role.certificates")}>
-          <Select name="requirement" value={type} onChange={setType} options={options} />
+          <Select
+            name="requirement"
+            value={type}
+            onChange={setType}
+            options={options}
+          />
         </Field>
         {type === "other" && (
           <Field label={text("role.certificates.otherName")}>
-            <TextInput name="requirement-name" autoComplete="off" value={name} onChange={setName} />
+            <TextInput
+              name="requirement-name"
+              autoComplete="off"
+              value={name}
+              onChange={setName}
+            />
           </Field>
         )}
         {problem && (

@@ -21,7 +21,10 @@ export function Textarea({ name, value, onChange, rows = 4 }: TextareaProps) {
       readOnly={field?.locked}
       aria-invalid={field?.invalid || undefined}
       aria-describedby={field?.describedBy}
-      className={cx(inputClass, "min-h-[88px] resize-y px-3 py-2.5 leading-[22px]")}
+      className={cx(
+        inputClass,
+        "min-h-[88px] resize-y px-3 py-2.5 leading-[22px]",
+      )}
     />
   );
 }

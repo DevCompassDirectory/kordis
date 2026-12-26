@@ -6,7 +6,15 @@ import { useState } from "react";
 import { useActiveParty } from "~/core/auth/activeParty";
 import "~/core/i18n/projects";
 import { useText } from "~/core/i18n/useText";
-import { Button, ConfirmDialog, EmptyState, ErrorState, Skeleton, useToast } from "~/core/ui";
+import {
+  Button,
+  Card,
+  ConfirmDialog,
+  EmptyState,
+  ErrorState,
+  Skeleton,
+  useToast,
+} from "~/core/ui";
 import { AddDocumentDialog } from "~/modules/projects/components/documents/AddDocumentDialog";
 import { ProjectDocumentList } from "~/modules/projects/components/documents/ProjectDocumentList";
 import {
@@ -24,7 +32,10 @@ export default function ProjectDocumentsTab() {
   const toast = useToast();
   const { project } = useProjectOutlet();
   const party = useActiveParty();
-  const docs = useQuery({ queryKey: ["projectDocuments", project.id], queryFn: () => fetchProjectDocuments(project.id) });
+  const docs = useQuery({
+    queryKey: ["projectDocuments", project.id],
+    queryFn: () => fetchProjectDocuments(project.id),
+  });
   const [adding, setAdding] = useState(false);
   const [withdrawing, setWithdrawing] = useState<ProjectDocument | null>(null);
   const [reminding, setReminding] = useState<string | null>(null);
@@ -36,7 +47,11 @@ export default function ProjectDocumentsTab() {
     const result = await remindSigner(signer.requestId);
     setReminding(null);
     if (result.ok) toast.confirm(text("projectDocs.reminded"));
-    else if (result.error.code === "conflict" && result.error.reason === "recent") toast.problem(text("projectDocs.remindRecent"));
+    else if (
+      result.error.code === "conflict" &&
+      result.error.reason === "recent"
+    )
+      toast.problem(text("projectDocs.remindRecent"));
     else toast.problem(text("common.state.failed.title"));
     refresh();
   }
@@ -52,56 +67,91 @@ export default function ProjectDocumentsTab() {
   }
 
   async function open(doc: ProjectDocument) {
-    await openDocument(doc.filePath).catch(() => toast.problem(text("common.state.failed.title")));
+    await openDocument(doc.filePath).catch(() =>
+      toast.problem(text("common.state.failed.title")),
+    );
   }
 
+  // The handling of this part, on the right of its header (rule 3); never again in the empty state.
   const addButton = canAdd ? (
-    <Button variant="secondary" onClick={() => setAdding(true)}>
+    <Button variant="secondary" size="sm" onClick={() => setAdding(true)}>
       {text("projectDocs.add")}
     </Button>
-  ) : null;
+  ) : undefined;
 
   let body;
   if (docs.isError) {
-    body = <ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={refresh} />;
+    body = (
+      <div className="p-4">
+        <ErrorState
+          title={text("common.state.failed.title")}
+          body={text("common.state.failed.body")}
+          onRetry={refresh}
+        />
+      </div>
+    );
   } else if (docs.isPending) {
     body = (
-      <div aria-hidden="true" className="flex flex-col gap-3">
-        <Skeleton shape="card" />
+      <div aria-hidden="true" className="flex flex-col gap-3 p-4">
+        <Skeleton shape="row" />
+        <Skeleton shape="row" />
       </div>
     );
   } else if (!docs.data) {
     body = <EmptyState title={text("common.error.notFound")} />;
   } else if (docs.data.length === 0) {
-    body = <EmptyState title={text("projectDocs.empty.title")} body={text("projectDocs.empty.body")} action={addButton} />;
+    body = (
+      <EmptyState
+        title={text("projectDocs.empty.title")}
+        body={text("projectDocs.empty.body")}
+      />
+    );
   } else {
     body = (
-      <div className="flex flex-col gap-4">
-        {addButton && <div className="flex justify-end">{addButton}</div>}
-        <ProjectDocumentList
-          documents={docs.data}
-          reminding={reminding}
-          onOpen={(d) => void open(d)}
-          onRemind={(s) => void remind(s)}
-          onRemindAll={(d) => void remindAll(d)}
-          onWithdraw={setWithdrawing}
-        />
-        <p className="m-0 text-[13px] text-text-muted">{text("projectDocs.newVersion")}</p>
-      </div>
+      <ProjectDocumentList
+        documents={docs.data}
+        reminding={reminding}
+        onOpen={(d) => void open(d)}
+        onRemind={(s) => void remind(s)}
+        onRemindAll={(d) => void remindAll(d)}
+        onWithdraw={setWithdrawing}
+      />
     );
   }
 
   return (
     <div data-tab="documents">
-      {body}
+      <Card
+        title={text("project.section.documents")}
+        as="h2"
+        region
+        flush
+        action={addButton}
+        footer={
+          docs.data && docs.data.length > 0 ? (
+            <p className="m-0 text-[12px] leading-[18px] text-text-muted">
+              {text("projectDocs.newVersion")}
+            </p>
+          ) : undefined
+        }
+      >
+        {body}
+      </Card>
       {adding && party.status === "ready" && (
-        <AddDocumentDialog orgId={party.party.orgId} projectId={project.id} onClose={() => setAdding(false)} onDone={refresh} />
+        <AddDocumentDialog
+          orgId={party.party.orgId}
+          projectId={project.id}
+          onClose={() => setAdding(false)}
+          onDone={refresh}
+        />
       )}
       {withdrawing && (
         <ConfirmDialog
           open
           onClose={() => setWithdrawing(null)}
-          title={text("projectDocs.withdraw.title", { name: withdrawing.title })}
+          title={text("projectDocs.withdraw.title", {
+            name: withdrawing.title,
+          })}
           body={<p className="m-0">{text("projectDocs.withdraw.body")}</p>}
           confirmVerb={text("projectDocs.withdraw")}
           onConfirm={async () => {

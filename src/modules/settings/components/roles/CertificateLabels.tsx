@@ -1,21 +1,44 @@
-// The requirements of a role as labels (H8 3).
+// The requirements of a role as labels (H8 3). A label never breaks over two lines: a long name is cut, and
+// the whole name stays readable as its title.
 import "~/core/i18n/roles";
 import { useText } from "~/core/i18n/useText";
 import type { RoleCertificate } from "~/core/roles/workRoles";
+import { Pill } from "~/core/ui";
 
-export function CertificateLabels({ certificates, names }: { certificates: RoleCertificate[]; names: Map<string, string> }) {
+export function CertificateLabels({
+  certificates,
+  names,
+}: {
+  certificates: RoleCertificate[];
+  names: Map<string, string>;
+}) {
   const text = useText();
-  if (certificates.length === 0) return <span className="text-[13px] leading-5 text-text-muted">{text("roles.row.certificates.none")}</span>;
+  if (certificates.length === 0)
+    return (
+      <span className="text-[12px] leading-[18px] font-normal text-text-muted">
+        {text("roles.row.certificates.none")}
+      </span>
+    );
   return (
-    <ul data-certificates="" className="m-0 flex list-none flex-wrap gap-1.5 p-0">
-      {certificates.map((c) => (
-        <li
-          key={`${c.typeKey}-${c.customName ?? ""}`}
-          className="inline-flex h-[22px] items-center rounded-sm border border-border-subtle bg-surface-sunken px-2 text-[12px] leading-none text-text-secondary"
-        >
-          {c.typeKey === "other" ? c.customName : (names.get(c.typeKey) ?? c.typeKey)}
-        </li>
-      ))}
+    <ul
+      data-certificates=""
+      className="m-0 flex min-w-0 list-none flex-wrap gap-1.5 p-0"
+    >
+      {certificates.map((c) => {
+        const name =
+          c.typeKey === "other"
+            ? (c.customName ?? "")
+            : (names.get(c.typeKey) ?? c.typeKey);
+        return (
+          <li
+            key={`${c.typeKey}-${c.customName ?? ""}`}
+            title={name}
+            className="flex min-w-0 max-w-full"
+          >
+            <Pill>{name}</Pill>
+          </li>
+        );
+      })}
     </ul>
   );
 }

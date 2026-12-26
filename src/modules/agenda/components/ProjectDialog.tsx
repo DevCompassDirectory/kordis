@@ -1,9 +1,9 @@
 // A project opened from the agenda: who stands on it, and the way to the project (G1 3: "Klikken toont
 // wie"). Only who accepted a job counts; who is still invited is on the tab Mensen (ARCHITECTUUR 3.83).
-import { formatShortDay } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
+import { Period } from "~/core/patterns";
 import { href } from "~/core/routing/paths";
-import { Button, Modal } from "~/core/ui";
+import { Avatar, Button, Modal } from "~/core/ui";
 import type { AgendaItem } from "~/modules/agenda/agenda";
 
 export interface ProjectDialogProps {
@@ -27,18 +27,29 @@ export function ProjectDialog({ project, onClose }: ProjectDialogProps) {
       }
     >
       <div className="flex flex-col gap-3">
-        <p className="m-0 text-[14px] text-text-secondary">
-          {project.startsOn === project.endsOn
-            ? formatShortDay(project.startsOn)
-            : text("agenda.period", { from: formatShortDay(project.startsOn), to: formatShortDay(project.endsOn) })}
+        <p className="m-0 text-[14px] leading-[22px] text-text-secondary tabular-nums">
+          <Period days={{ from: project.startsOn, to: project.endsOn }} />
         </p>
-        <h3 className="m-0 text-[14px] font-semibold">{text("agenda.project.people")}</h3>
+        <h3 className="m-0 mt-1 text-[14px] leading-5 font-semibold">
+          {text("agenda.project.people")}
+        </h3>
         {people.length === 0 ? (
-          <p className="m-0 text-[14px] text-text-secondary">{text("agenda.project.nobody")}</p>
+          <p className="m-0 text-[14px] leading-[22px] text-text-secondary">
+            {text("agenda.project.nobody")}
+          </p>
         ) : (
-          <ul data-project-people="" className="m-0 flex list-disc flex-col gap-1 pl-5 text-[14px]">
+          <ul
+            data-project-people=""
+            className="m-0 flex list-none flex-col gap-2 p-0"
+          >
             {people.map((name, i) => (
-              <li key={`${name}-${i}`}>{name}</li>
+              <li
+                key={`${name}-${i}`}
+                className="flex min-w-0 items-center gap-2.5 text-[14px] leading-5"
+              >
+                <Avatar name={name} size="md" />
+                <span className="min-w-0 [overflow-wrap:anywhere]">{name}</span>
+              </li>
             ))}
           </ul>
         )}

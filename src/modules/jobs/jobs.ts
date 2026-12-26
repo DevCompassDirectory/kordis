@@ -241,6 +241,13 @@ export function signOffShifts(assignmentIds: string[]) {
 /** The shifts he still holds and that have not begun: what he can sign off. */
 export const signableShifts = (job: Job) => job.shifts.filter((s) => (s.state === "accepted" || s.state === "awaiting_times") && !s.started);
 
+/**
+ * He reads the chat of the project from his first accepted shift (J4 7, F4 10); a job without shifts once it is
+ * accepted. The database decides in the end: conversation_messages_for gives nothing to who does not read along.
+ */
+export const chatOpen = (job: Pick<Job, "state" | "shifts">) =>
+  job.state === "accepted" && (job.shifts.length === 0 || job.shifts.some((s) => s.state === "accepted" || s.state === "awaiting_times"));
+
 // ---------------------------------------------------------------- D2, with the link
 
 export type JobLink =

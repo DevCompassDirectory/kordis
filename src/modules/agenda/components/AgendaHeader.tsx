@@ -1,5 +1,7 @@
 // The head of the agenda (G1 3.1): the month or the week, Vorige and Volgende, Vandaag, and the choice
 // between month, week and list. A sole trader who hires also chooses his jobs, his projects or both (G1 5).
+// One row: stepping and the period on the left, the choices on the right. On a phone it is three lines in
+// every view (stepping, the period, the choices), each from the left edge of the page.
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useText } from "~/core/i18n/useText";
 import { Button, cx, focusRing } from "~/core/ui";
@@ -12,10 +14,22 @@ interface ToggleGroupProps<K extends string> {
   onChange: (key: K) => void;
 }
 
-/** A row of buttons of which one is on, like a switch with more than two places. */
-function ToggleGroup<K extends string>({ label, options, value, onChange }: ToggleGroupProps<K>) {
+/**
+ * A row of buttons of which one is on, like a switch with more than two places. It looks like the
+ * segmented Tabs of Inhuur (Per dag, Per persoon), so a choice of view looks the same everywhere.
+ */
+function ToggleGroup<K extends string>({
+  label,
+  options,
+  value,
+  onChange,
+}: ToggleGroupProps<K>) {
   return (
-    <div role="group" aria-label={label} className="inline-flex rounded-md border border-border-default bg-surface p-0.5">
+    <div
+      role="group"
+      aria-label={label}
+      className="inline-flex flex-none gap-0.5 rounded-md border border-border-subtle bg-surface-sunken p-0.5"
+    >
       {options.map((option) => (
         <button
           key={option.key}
@@ -24,8 +38,10 @@ function ToggleGroup<K extends string>({ label, options, value, onChange }: Togg
           onClick={() => onChange(option.key)}
           className={cx(
             focusRing,
-            "rounded-[5px] px-3 py-1.5 text-[13px] leading-4 font-medium",
-            option.key === value ? "bg-interactive text-on-interactive" : "text-text-secondary hover:bg-surface-sunken hover:text-text-primary",
+            "inline-flex h-7 items-center rounded-sm px-3 text-[13px] font-medium whitespace-nowrap",
+            option.key === value
+              ? "bg-surface-raised text-interactive-hover shadow-sm"
+              : "text-text-secondary hover:text-text-primary",
           )}
         >
           {option.label}
@@ -35,14 +51,15 @@ function ToggleGroup<K extends string>({ label, options, value, onChange }: Togg
   );
 }
 
+/** As high as Vandaag and the choice of view (34 pixels), so the row has one height. */
 const stepButton = cx(
   focusRing,
-  "flex h-9 w-9 items-center justify-center rounded-md border border-border-default bg-surface hover:bg-surface-sunken",
+  "flex size-[34px] flex-none items-center justify-center rounded-md border border-border-default bg-surface text-text-primary hover:border-border-strong hover:bg-surface-sunken",
 );
 
 export interface AgendaHeaderProps {
   title: string;
-  /** The days, under the title of a week or the list. */
+  /** The days of a week, on the line of its title. */
   period?: string;
   view: View;
   onView: (view: View) => void;
@@ -53,25 +70,62 @@ export interface AgendaHeaderProps {
   onShow?: (show: Show) => void;
 }
 
-export function AgendaHeader({ title, period, view, onView, onStep, onToday, show, onShow }: AgendaHeaderProps) {
+export function AgendaHeader({
+  title,
+  period,
+  view,
+  onView,
+  onStep,
+  onToday,
+  show,
+  onShow,
+}: AgendaHeaderProps) {
   const text = useText();
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className={stepButton} onClick={() => onStep(-1)} aria-label={text("agenda.previous")}>
-          <ChevronLeft aria-hidden="true" className="h-4 w-4" />
-        </button>
-        <button type="button" className={stepButton} onClick={() => onStep(1)} aria-label={text("agenda.next")}>
-          <ChevronRight aria-hidden="true" className="h-4 w-4" />
-        </button>
-        <Button variant="secondary" size="sm" onClick={onToday}>
-          {text("agenda.today")}
-        </Button>
-        <div className="ml-1 flex min-w-0 flex-col" aria-live="polite">
-          <h2 data-agenda-title="" className="m-0 text-[16px] leading-6 font-semibold first-letter:uppercase">
+    <div
+      data-agenda-header=""
+      className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3"
+    >
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+        <div className="flex flex-none items-center gap-1.5">
+          <button
+            type="button"
+            className={stepButton}
+            onClick={() => onStep(-1)}
+            aria-label={text("agenda.previous")}
+          >
+            <ChevronLeft aria-hidden="true" className="size-4" />
+          </button>
+          <button
+            type="button"
+            className={stepButton}
+            onClick={() => onStep(1)}
+            aria-label={text("agenda.next")}
+          >
+            <ChevronRight aria-hidden="true" className="size-4" />
+          </button>
+          <Button variant="secondary" onClick={onToday}>
+            {text("agenda.today")}
+          </Button>
+        </div>
+        {/* The period stands on the line of the title, so switching between the views moves nothing. On a
+            phone the title has a line of its own in every view: the month fits next to Vandaag, a week does
+            not, and the grid would move down when you switch. */}
+        <div
+          className="flex min-w-0 flex-wrap items-baseline gap-x-2 max-sm:basis-full"
+          aria-live="polite"
+        >
+          <h2
+            data-agenda-title=""
+            className="m-0 text-[15px] leading-6 font-semibold first-letter:uppercase"
+          >
             {title}
           </h2>
-          {period && <p className="m-0 text-[12px] leading-4 text-text-muted">{period}</p>}
+          {period && (
+            <p className="m-0 text-[13px] leading-5 text-text-secondary">
+              {period}
+            </p>
+          )}
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">

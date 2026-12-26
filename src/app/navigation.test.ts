@@ -20,6 +20,7 @@ const labels = (p: ActiveParty) =>
   buildNavigation(p).map((item) => [item.group, app[item.labelKey.slice(4) as keyof typeof app]] as const);
 
 const everyone = [
+  ["everyone", "Berichten"],
   ["everyone", "Te ondertekenen"],
   ["everyone", "Meldingen"],
   ["footer", "Instellingen"],
@@ -70,7 +71,7 @@ describe("the navigation per kind of company (COMPONENTS 5.4)", () => {
     // A sole trader who hires himself has the rights of the owner (E00 1).
     expect(crew(party({ kind: "sole_trader", canHostProjects: true, canSupplyCrew: true, crewSupplySince: since }))).toEqual(["Aanvragen", "Mijn crew"]);
     // After Werk, before the rest.
-    expect(buildNavigation(party({ crewSupplySince: since })).map((i) => i.group)).toEqual([...Array(7).fill("work"), "crew", "crew", "everyone", "everyone", "footer"]);
+    expect(buildNavigation(party({ crewSupplySince: since })).map((i) => i.group)).toEqual([...Array(7).fill("work"), "crew", "crew", "everyone", "everyone", "everyone", "footer"]);
     expect(visibleNavigation(party({ crewSupplySince: since })).map((i) => i.route)).toContain("crewRequests");
   });
 
@@ -84,7 +85,7 @@ describe("the navigation per kind of company (COMPONENTS 5.4)", () => {
   it("shows a part once its page exists, and every built page has a route", () => {
     // In the order of the navigation: only the parts whose page is built.
     expect(visibleNavigation(party({})).map((i) => i.route)).toEqual(buildNavigation(party({})).map((i) => i.route).filter((k) => builtPages.has(k)));
-    expect(visibleNavigation(party({})).map((i) => i.route)).toEqual(["start", "projects", "inquiries", "dossiers", "network", "agenda", "passport", "signing", "notifications", "settings"]);
+    expect(visibleNavigation(party({})).map((i) => i.route)).toEqual(["start", "projects", "inquiries", "dossiers", "network", "agenda", "passport", "messages", "signing", "notifications", "settings"]);
     expect(visibleNavigation(party({ kind: "sole_trader" })).map((i) => i.route)).toContain("clients");
     expect(visibleNavigation(party({ kind: "sole_trader" })).map((i) => i.route)).toContain("myInquiries");
     const routes = readFileSync(new URL("../routes.ts", import.meta.url), "utf8");
@@ -92,6 +93,18 @@ describe("the navigation per kind of company (COMPONENTS 5.4)", () => {
       expect(paths[key].kind).toBe("app");
       expect(routes).toContain(`routePath("${key}")`);
     }
+  });
+
+  it("Berichten for every role, before Te ondertekenen, with the number of conversations with something unread (J8 2, P.14)", () => {
+    for (const role of ["owner", "planner", "project_lead", "employee", "crew"] as const) {
+      const nav = buildNavigation(party({ role }));
+      const at = nav.findIndex((i) => i.route === "messages");
+      expect(at).toBeGreaterThan(-1);
+      expect(nav[at + 1]?.route).toBe("signing");
+      expect(nav[at]?.counter).toBe("messages");
+    }
+    expect(buildNavigation(party({ kind: "sole_trader", canHostProjects: false })).some((i) => i.route === "messages")).toBe(true);
+    expect(builtPages.has("messages")).toBe(true);
   });
 
   it("starts a company on E1, a sole trader on the passport once it is built", () => {

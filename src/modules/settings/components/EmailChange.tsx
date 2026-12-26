@@ -10,6 +10,7 @@ import { loginBlockMinutes } from "~/core/auth/signIn";
 import "~/core/i18n/auth";
 import "~/core/i18n/settings";
 import { useText } from "~/core/i18n/useText";
+import { SettingsBlock } from "~/core/patterns";
 import {
   Button,
   Field,
@@ -89,97 +90,95 @@ export function EmailChange({ email, pending, onPending }: Props) {
     else setNote(text("common.error.generic"));
   }
 
-  return (
-    <div className="flex flex-col gap-4">
-      <p className="m-0 text-[15px] leading-6">{email}</p>
-      {pending && (
-        <InlineNotice
-          title={text("settings.account.email.pending", { email: pending })}
-          body={note ?? undefined}
-          action={
-            <div className="flex flex-wrap gap-2">
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() => void resend()}
-              >
-                {text("settings.account.email.resend")}
-              </Button>
-              <Button size="sm" variant="ghost" onClick={() => void cancel()}>
-                {text("settings.account.email.cancel")}
-              </Button>
-            </div>
-          }
-        />
-      )}
-      {!open && !pending && (
-        <Button
-          variant="secondary"
-          className="self-start"
-          onClick={() => setOpen(true)}
-        >
-          {text("settings.account.email.change")}
-        </Button>
-      )}
-      {open && (
-        <form
-          noValidate
-          onSubmit={(event) => void submit(event)}
-          className="flex max-w-[420px] flex-col gap-4"
-        >
-          <input
-            type="text"
-            name="username"
-            autoComplete="username"
-            value={email}
-            readOnly
-            hidden
+  const below = pending ? (
+    <InlineNotice
+      title={text("settings.account.email.pending", { email: pending })}
+      body={note ?? undefined}
+      action={
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant="secondary" onClick={() => void resend()}>
+            {text("settings.account.email.resend")}
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => void cancel()}>
+            {text("settings.account.email.cancel")}
+          </Button>
+        </div>
+      }
+    />
+  ) : open ? (
+    <form
+      noValidate
+      onSubmit={(event) => void submit(event)}
+      className="flex flex-col gap-4"
+    >
+      <input
+        type="text"
+        name="username"
+        autoComplete="username"
+        value={email}
+        readOnly
+        hidden
+      />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label={text("settings.account.email.new")} error={errors.email}>
+          <TextInput
+            name="new-email"
+            type="email"
+            autoComplete="email"
+            value={next}
+            onChange={setNext}
           />
-          <Field
-            label={text("settings.account.email.new")}
-            error={errors.email}
-          >
-            <TextInput
-              name="new-email"
-              type="email"
-              autoComplete="email"
-              value={next}
-              onChange={setNext}
-            />
-          </Field>
-          <Field
-            label={text("settings.account.email.password")}
-            error={errors.password}
-          >
-            <PasswordField
-              name="current-password"
-              autoComplete="current-password"
-              value={password}
-              onChange={setPassword}
-            />
-          </Field>
-          {errors.form && (
-            <p role="alert" className="m-0 text-[14px] text-danger-fg">
-              {errors.form}
-            </p>
-          )}
-          <div className="flex gap-2">
-            <Button type="submit" variant="primary" loading={busy}>
-              {text("common.save")}
-            </Button>
-            <Button
-              variant="ghost"
-              onClick={() => {
-                setOpen(false);
-                setErrors({});
-                setPassword("");
-              }}
-            >
-              {text("common.cancel")}
-            </Button>
-          </div>
-        </form>
+        </Field>
+        <Field
+          label={text("settings.account.email.password")}
+          error={errors.password}
+        >
+          <PasswordField
+            name="current-password"
+            autoComplete="current-password"
+            value={password}
+            onChange={setPassword}
+          />
+        </Field>
+      </div>
+      {errors.form && (
+        <p role="alert" className="m-0 text-[14px] text-danger-fg">
+          {errors.form}
+        </p>
       )}
-    </div>
+      <div className="flex gap-2">
+        <Button type="submit" variant="primary" loading={busy}>
+          {text("common.save")}
+        </Button>
+        <Button
+          variant="ghost"
+          onClick={() => {
+            setOpen(false);
+            setErrors({});
+            setPassword("");
+          }}
+        >
+          {text("common.cancel")}
+        </Button>
+      </div>
+    </form>
+  ) : undefined;
+
+  // A block of Account (KORDIS-DESIGN 11.9): the address under the title, Wijzigen on the right. What waits or
+  // the form opens under it.
+  return (
+    <SettingsBlock
+      title={text("settings.account.email")}
+      description={email}
+      control={
+        !open && !pending ? (
+          <Button variant="secondary" onClick={() => setOpen(true)}>
+            {text("settings.account.email.change")}
+          </Button>
+        ) : undefined
+      }
+    >
+      {below}
+    </SettingsBlock>
   );
 }

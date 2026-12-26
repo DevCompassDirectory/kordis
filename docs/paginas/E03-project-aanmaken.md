@@ -32,6 +32,8 @@ Van het Startpunt of het overzicht. Na het opslaan naar het project op stap 1, O
 
 De knop Project aanmaken, en Annuleren.
 
+De velden staan in drie kaarten: Het project, Waar en Wie er leidt. Wat bij elkaar hoort staat naast elkaar in twee even brede kolommen: de eerste en de laatste dag, eigen referentie en eindklant, locatie en plaats, telefoon en e-mail. Zo eindigen alle velden op dezelfde rechterrand. De naam van een groep (Periode, Projectleider op locatie) ziet eruit als het label van een veld, met (optioneel) tussen haakjes. Project aanmaken en Annuleren staan onder het formulier, links, en op een telefoon in de balk onderaan. Bij Project bewerken (E5) staat er Opslaan, en geen ondertitel: de weg terug noemt het project al.
+
 ## 4. Wat je er kunt doen
 
 | Handeling | Wat er gebeurt |

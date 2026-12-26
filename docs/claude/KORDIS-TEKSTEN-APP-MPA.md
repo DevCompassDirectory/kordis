@@ -133,7 +133,6 @@ De groep crew gebruikt `people.crew.title` (Crew van {supplier}). De stand van e
 | `projects.row.dossiers` | {complete} van de {total} dossiers compleet | `projects.row.people` |
 | `projects.row.waiting_one` | {count} wacht op jou | `projects.row.waiting` |
 | `projects.row.waiting_other` | {count} wachten op jou | `projects.row.waiting` |
-| `complete.back.dossiers` | Naar Dossiers | `complete.back` |
 | `dossier.lock.unmailed.dossiers` | Het dossier is vastgelegd. De mail aan {name} is niet aangekomen. Probeer het later opnieuw met Herinner in Dossiers. | `dossier.lock.unmailed` |
 | `hire.role.abroad.dossiers` | Werkland: {country}. Na het versturen zie je bij Dossiers, onder Buitenland, wat er geregeld moet worden. | `hire.role.abroad` |
 | `chain.open.team` | Bekijk in Inhuur | `chain.open` |
@@ -361,6 +360,7 @@ Voor de zzp'er (D2, F4), de medewerker en het crewlid (G1). De woorden volgen F4
 
 | Sleutel | Tekst |
 |---|---|
+| `team.grid.title` | De dagen |
 | `team.grid.person` | Wie |
 | `team.grid.double` | Staat op deze dag twee keer |
 
@@ -393,11 +393,12 @@ Voor de zzp'er (D2, F4), de medewerker en het crewlid (G1). De woorden volgen F4
 | `team.who.network.empty` | Je netwerk is nog leeg. Nodig iemand uit met zijn e-mailadres. |
 | `team.who.network.choose` | Uitnodigen |
 | `team.who.network.note` | Je nodigt uit voor de gekozen shifts. Hij zegt per shift of hij komt. |
-| `team.who.network.hasJob` | {name} heeft al een klus op dit project. De gekozen shifts komen bij zijn klus, en hij zegt per shift of hij komt. De afspraken blijven die van zijn klus. |
+| `team.who.network.hasJob` | Heeft al een klus op dit project. De gekozen shifts komen bij zijn klus, en hij zegt per shift of hij komt. De afspraken blijven die van zijn klus. |
 | `team.who.network.added` | De shifts staan bij de klus van {name}. Tot hij antwoordt, staan de plekken op Uitgenodigd. |
 | `team.who.inquiry.note` | Vraag meer mensen tegelijk wie kan. De gekozen plekken staan er al in. |
 | `team.who.inquiry.start` | Uitvraag maken |
 | `team.who.inquiry.untilLinked` | Vraag meer mensen tegelijk wie kan. In de uitvraag kies je zelf de dagen en de rollen. |
+| `team.who.crew.note` | Vraag een crew-leverancier om mensen voor de gekozen plekken. De plekken staan op Aangevraagd tot hij namen geeft. |
 
 Bij een botsing staan `status.slot.clash.ownProject` en `status.slot.clash.busy`, zoals in de planning.
 
@@ -490,6 +491,45 @@ Bij een botsing staan `status.slot.clash.ownProject` en `status.slot.clash.busy`
 | `team.confirm.done` | De planning is bevestigd. |
 | `team.confirm.again` | Opnieuw bevestigen |
 | `team.remind.done` | We hebben {name} een herinnering gestuurd. |
+| `team.remind` | Herinner |
+
+### Inhuur zoals de proef (D.7b)
+
+De balk boven de dagen, een dag dicht en open, een open plek, het overzicht rechts en Wie kan er nog (ARCHITECTUUR 3.117).
+
+| Sleutel | Tekst |
+|---|---|
+| `team.filter.role` | Rol |
+| `team.filter.role.all` | Alle rollen |
+| `team.day.places` | {filled} van de {total} plekken bezet |
+| `team.day.full` | Bezet |
+| `team.day.open` | {count} open |
+| `team.day.asked` | {count} gevraagd |
+| `team.role.needed` | {count} nodig |
+| `team.person.employee` | Eigen personeel |
+| `team.person.booking` | Zzp'er |
+| `team.person.crew` | Via {supplier} |
+| `team.person.crewState` | Via leverancier |
+| `team.place.open` | Open plek |
+| `team.place.can_one` | {count} persoon in je netwerk kan deze dag |
+| `team.place.can_other` | {count} mensen in je netwerk kunnen deze dag |
+| `team.place.none` | Nog niemand in je netwerk staat op deze dag als beschikbaar |
+| `team.place.choose` | Iemand kiezen |
+| `team.overview.places` | van de {total} plekken bezet |
+| `team.overview.accepted` | Geaccepteerd |
+| `team.overview.crew` | Via leveranciers |
+| `team.overview.asked` | Gevraagd |
+| `team.overview.open` | Open |
+| `team.overview.allFilled` | Alle plekken zijn bezet. |
+| `team.whoCan.title` | Wie kan er nog |
+| `team.whoCan.pick` | Dag en rol |
+| `team.whoCan.option` | {day} · {role} |
+| `team.whoCan.choose` | Kiezen |
+| `team.whoCan.chooseName` | Kies {name} |
+| `team.whoCan.all` | Hele netwerk |
+| `team.whoCan.count` | {shown} van {total} |
+| `team.whoCan.empty` | Niemand in je netwerk staat op deze dag als beschikbaar. |
+| `team.whoCan.none` | Er is geen open plek meer. |
 
 ### Mails over Inhuur
 

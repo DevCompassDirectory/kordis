@@ -6,10 +6,16 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import "~/core/i18n/dossiers";
 import { useText } from "~/core/i18n/useText";
-import { PersonStepRow } from "~/core/patterns/status/PersonStepRow";
+import { PersonStepRow } from "~/core/patterns";
 import { href } from "~/core/routing/paths";
 import { Dropdown, useToast } from "~/core/ui";
-import { isClosed, type People, type PeoplePerson, remindable, remindBooking } from "~/modules/projects/people";
+import {
+  isClosed,
+  type People,
+  type PeoplePerson,
+  remindable,
+  remindBooking,
+} from "~/modules/projects/people";
 import { useOpenDossier } from "~/modules/projects/useOpenDossier";
 
 export type PersonRowPlace = "team" | "dossiers";
@@ -32,7 +38,7 @@ export function PersonRow({
   roleName: (id: string) => string;
   onCancel?: () => void;
   onMessage: () => void;
-  /** In Inhuur: the panel of this person. */
+  /** In Inhuur: the panel of this person, opened from his name. */
   onOpen?: () => void;
   onChanged: () => void;
 }) {
@@ -43,17 +49,30 @@ export function PersonRow({
   const openComplete = useOpenDossier();
   const [first, ...others] = person.roleIds;
   const notes: string[] = [];
-  if (person.missing && person.missing.length > 0) notes.push(person.missing.join(", "));
-  if (others.length > 0) notes.push(text("people.also", { roles: others.map(roleName).join(", ") }));
-  if (person.step === "cancelled" && person.cancelledBySide === "worker" && person.cancelReason) {
-    notes.push(text("people.withdrew", { name: person.personName, message: person.cancelReason }));
+  if (person.missing && person.missing.length > 0)
+    notes.push(person.missing.join(", "));
+  if (others.length > 0)
+    notes.push(text("people.also", { roles: others.map(roleName).join(", ") }));
+  if (
+    person.step === "cancelled" &&
+    person.cancelledBySide === "worker" &&
+    person.cancelReason
+  ) {
+    notes.push(
+      text("people.withdrew", {
+        name: person.personName,
+        message: person.cancelReason,
+      }),
+    );
   } else if (person.step === "cancelled" && person.cancelReason) {
     notes.push(person.cancelReason);
   } else if (person.step === "declined" && person.declineReason) {
     notes.push(person.declineReason);
   }
-  if (remindable.includes(person.step) && person.remindedToday) notes.push(text("status.step.remindLimit"));
-  if (place === "dossiers" && person.step === "you_complete" && person.roleDone) notes.push(text("dossiers.filter.personLeft"));
+  if (remindable.includes(person.step) && person.remindedToday)
+    notes.push(text("status.step.remindLimit"));
+  if (place === "dossiers" && person.step === "you_complete" && person.roleDone)
+    notes.push(text("dossiers.filter.personLeft"));
 
   async function remind() {
     setBusy(true);
@@ -77,8 +96,16 @@ export function PersonRow({
   const hire = href("projectHire", { id: projectId });
   const team = href("projectTeam", { id: projectId });
   // In Inhuur an accepted job reads Geaccepteerd: his dossier is the business of Dossiers (J2 8).
-  const stateText = place === "team" && person.accepted && person.step !== "proposal" ? text("status.slot.accepted") : undefined;
-  const actionHref = person.step === "draft" ? `${hire}?concept=${person.id}` : person.step === "proposal" ? `${team}#voorstellen` : undefined;
+  const stateText =
+    place === "team" && person.accepted && person.step !== "proposal"
+      ? text("status.slot.accepted")
+      : undefined;
+  const actionHref =
+    person.step === "draft"
+      ? `${hire}?concept=${person.id}`
+      : person.step === "proposal"
+        ? `${team}#voorstellen`
+        : undefined;
   const onAction =
     person.step === "you_complete"
       ? () => void open("complete")
@@ -92,23 +119,59 @@ export function PersonRow({
     place === "dossiers"
       ? [
           { label: text("people.menu.message"), onSelect: onMessage },
-          { label: text("people.toTeam"), onSelect: () => void navigate(`${team}?persoon=${person.id}`) },
+          {
+            label: text("people.toTeam"),
+            onSelect: () => void navigate(`${team}?persoon=${person.id}`),
+          },
         ]
       : person.step === "draft"
-        ? [{ label: text("people.menu.job"), onSelect: () => void navigate(`${hire}?concept=${person.id}`) }]
+        ? [
+            {
+              label: text("people.menu.job"),
+              onSelect: () => void navigate(`${hire}?concept=${person.id}`),
+            },
+          ]
         : [
-            ...(onOpen ? [{ label: text("team.person.open"), onSelect: onOpen }] : []),
+            // His panel opens from his name (onOpen), so the menu does not say it again.
             { label: text("people.menu.message"), onSelect: onMessage },
-            ...(person.accepted ? [{ label: text("team.person.toDossiers"), onSelect: () => void navigate(href("projectDossiers", { id: projectId })) }] : []),
-            ...(!isClosed(person.step) && onCancel ? [{ label: text("people.menu.cancel"), onSelect: onCancel, danger: true }] : []),
+            ...(person.accepted
+              ? [
+                  {
+                    label: text("team.person.toDossiers"),
+                    onSelect: () =>
+                      void navigate(href("projectDossiers", { id: projectId })),
+                  },
+                ]
+              : []),
+            ...(!isClosed(person.step) && onCancel
+              ? [
+                  {
+                    label: text("people.menu.cancel"),
+                    onSelect: onCancel,
+                    danger: true,
+                    // Annuleren ends the job: a line above it, as Archiveren in the Meer of the project (rule 2).
+                    divider: true,
+                  },
+                ]
+              : []),
           ];
 
   return (
     <PersonStepRow
-      person={{ name: person.personName, orgName: person.businessName ?? undefined }}
+      person={{
+        name: person.personName,
+        orgName: person.businessName ?? undefined,
+      }}
       step={person.step}
+      // In Inhuur the name opens his panel, and the avatar is sky as on Per dag and in Wie: one colour for
+      // the people you hire on every view (staff pink, crew lila).
+      onOpen={place === "team" ? onOpen : undefined}
+      avatarTone={place === "team" ? "sky" : undefined}
       since={person.invitedOn ?? undefined}
       roles={first ? [roleName(first)] : []}
+      // In Dossiers the group above the row already names his role (groupByRole goes by the first role), so the
+      // line under the name keeps only the days. In Inhuur the role stays.
+      hideRole={place === "dossiers"}
       days={{ from: person.startsOn, to: person.endsOn }}
       viewer={viewer}
       notes={notes}
@@ -116,7 +179,9 @@ export function PersonRow({
       actionHref={actionHref}
       onAction={onAction}
       actionBusy={busy}
-      menu={<Dropdown align="end" trigger={text("common.more")} items={items} />}
+      menu={
+        <Dropdown align="end" trigger={text("common.more")} items={items} />
+      }
     />
   );
 }

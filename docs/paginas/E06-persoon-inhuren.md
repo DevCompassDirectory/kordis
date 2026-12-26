@@ -23,14 +23,17 @@ Wie vanuit het netwerk komt en geen project kiest, vult de periode en de plaats 
 
 Een pagina met vier blokken onder elkaar en een samenvatting die meeloopt. Geen stappen met Volgende: alles is zichtbaar, en wat al bekend is, staat ingevuld.
 
+Onder Inhuur blijft de stap Inhuur van het project gekozen. Boven de blokken staat de titel Persoon inhuren, met rechts op dezelfde regel Naar Inhuur. Heeft de pagina de ruimte, dan staat de samenvatting met de knoppen rechts naast de blokken en blijft hij in beeld terwijl je invult. In een paneel en op een telefoon staat hij onder de blokken. Is het een pagina, dan staan Uitnodiging versturen en Als concept bewaren op een telefoon in de balk onderaan, zodat ze altijd te bereiken zijn. De samenvatting heeft ze daar dan niet nog eens. Vanaf de breedte van een tablet staan ze alleen in de samenvatting, nooit ook nog rechtsboven in de kop. In het paneel boven Inhuur blijven de knoppen in de samenvatting. Zolang er niemand is gekozen, staat er deze persoon in plaats van een naam, en in De afspraken staat dan Wie je uitnodigt.
+
 **1. Wie**
 
 - Een zoekveld over het eigen netwerk, of een e-mailadres van iemand die er nog niet in staat.
-- Na het kiezen: de kaart van de persoon. Deelt hij zijn paspoort, dan ook of zijn intake geldig is.
+- Onder het veld de mensen uit het netwerk als rijen, met de avatar, de naam, de onderneming en het e-mailadres, en rechts Kiezen.
+- Na het kiezen: de persoon met zijn avatar, en rechts in de kop Iemand anders kiezen. Deelt hij zijn paspoort, dan ook of zijn intake geldig is. Welke vaste afspraak geldt, staat in De afspraken en in de samenvatting, niet hier nog eens.
 
 **2. De rol**
 
-- Een of meer rollen van dit project. Of een nieuwe rol: een naam is genoeg, de rest kan daarna.
+- Een of meer rollen van dit project, elk met zijn periode. Of een nieuwe rol: een naam is genoeg, de rest kan daarna. Rol toevoegen staat op de regel van het veld.
 - De dagen, als die afwijken van de rol.
 - De vereiste certificaten van de gekozen rollen samen. Deelt de persoon zijn paspoort, dan staat erbij wat hij heeft en wat ontbreekt of verloopt.
 - Het werkland, als dat niet Nederland is, met wat er dan geregeld moet worden.
@@ -38,15 +41,16 @@ Een pagina met vier blokken onder elkaar en een samenvatting die meeloopt. Geen 
 **3. De afspraken**
 
 - Is er een vaste afspraak met deze persoon: die staat ingevuld, met zijn naam. Zijn er meer, dan kiest de planner welke.
-- Is er geen: het formulier voor de afspraken. De prijs per uur of per dag zonder btw, bij een dagprijs de uren, toeslagen, reisuren, reiskosten, verblijf en maaltijden. De velden zijn leeg.
+- Is er geen: het formulier voor de afspraken. De prijs per uur of per dag zonder btw, bij een dagprijs de uren, toeslagen, reisuren, reiskosten, verblijf en maaltijden. De velden zijn leeg. Het blok heeft een intro: dat je invult wat jullie hebben afgesproken, en dat hij het bevestigt of iets anders voorstelt.
 - Afwijken van de vaste afspraak voor deze klus kan, met een toelichting.
 - De feiten bij de prijs, als die gelden: de melding over de wettelijke grens.
 
-**4. Versturen**
+**4. Uitnodiging**
 
 - Een bericht aan de persoon, dat leeg mag blijven.
 - Tot wanneer hij kan reageren.
-- De samenvatting, en de knop Uitnodiging versturen. Of, bij de snelle route, Afronden en versturen.
+
+**De samenvatting** is een eigen kaart: wie, de rol, de dagen, de afspraken en tot wanneer hij kan reageren. Daaronder wat je moet weten voor het versturen, de knoppen Uitnodiging versturen en Als concept bewaren (of, bij de snelle route, Afronden en versturen), en de regel dat de klus na het versturen vastligt. Naast de blokken staan de knoppen onder elkaar, even breed; onder de blokken naast elkaar. Op een telefoon staan ze in de balk onderaan de pagina, naast elkaar, en in een paneel onder elkaar over de volle breedte.
 
 ## 4. Wat je er kunt doen
 

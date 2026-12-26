@@ -12,7 +12,15 @@ import { useText } from "~/core/i18n/useText";
 import { PageShell } from "~/core/layout";
 import { notFound } from "~/core/routing/notFound";
 import { href } from "~/core/routing/paths";
-import { Button, EmptyState, ErrorState, InlineNotice, Skeleton, useToast } from "~/core/ui";
+import {
+  Button,
+  Card,
+  EmptyState,
+  ErrorState,
+  InlineNotice,
+  Skeleton,
+  useToast,
+} from "~/core/ui";
 import { ConfirmOthersSheet } from "~/modules/dossiers/components/ConfirmOthersSheet";
 import { QuestionStep } from "~/modules/dossiers/components/QuestionStep";
 import { RoleAnswerRow } from "~/modules/dossiers/components/RoleAnswerRow";
@@ -33,14 +41,26 @@ import {
 export default function CompletePage() {
   const text = useText();
   const { id = "" } = useParams();
-  const completion = useQuery({ queryKey: ["dossierCompletion", id], queryFn: () => fetchCompletion(id) });
+  const completion = useQuery({
+    queryKey: ["dossierCompletion", id],
+    queryFn: () => fetchCompletion(id),
+  });
 
   if (completion.isSuccess && completion.data === null) notFound();
   const data = completion.data ?? null;
 
+  // A draft renders its own shell, with Bekijk de uitkomst and Later verder under the questions.
+  if (data?.state === "draft") return <CompletionBody completion={data} />;
+
   let body;
   if (completion.isError) {
-    body = <ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={() => void completion.refetch()} />;
+    body = (
+      <ErrorState
+        title={text("common.state.failed.title")}
+        body={text("common.state.failed.body")}
+        onRetry={() => void completion.refetch()}
+      />
+    );
   } else if (!data) {
     body = (
       <div aria-hidden="true" className="flex flex-col gap-3">
@@ -48,20 +68,28 @@ export default function CompletePage() {
         <Skeleton shape="row" />
       </div>
     );
-  } else if (data.state === "locked") {
-    body = <EmptyState title={text("complete.locked")} />;
   } else {
-    body = <CompletionBody completion={data} />;
+    // Locked: afronden is over, and the way on is the dossier itself, top right (rule 3).
+    body = (
+      <Card>
+        <EmptyState title={text("complete.locked")} />
+      </Card>
+    );
   }
 
-  const draft = data?.state === "draft" ? data : null;
+  const locked = data?.state === "locked" ? data : null;
   return (
     <div data-page="dossier-complete">
       <PageShell
-        title={draft ? text("complete.title", { name: draft.personName }) : null}
-        subtitle={draft ? draft.projectName : undefined}
-        back={draft ? { label: text("complete.back.dossiers"), href: href("projectDossiers", { id: draft.projectId }) } : undefined}
-        primaryAction={null}
+        title={locked ? text("complete.locked.title") : null}
+        primaryAction={
+          locked
+            ? {
+                label: text("complete.locked.link"),
+                href: href("dossier", { id: locked.id }),
+              }
+            : null
+        }
         width="content"
       >
         {body}
@@ -83,7 +111,9 @@ function CompletionBody({ completion }: { completion: Completion }) {
   const refresh = () => queryClient.invalidateQueries({ queryKey: key });
 
   const roleQuestions = completion.questions.filter((q) => q.scope === "role");
-  const personQuestions = completion.questions.filter((q) => q.scope === "person");
+  const personQuestions = completion.questions.filter(
+    (q) => q.scope === "person",
+  );
   const total = completion.questions.length;
   const done = completion.questions.filter(isConfirmed).length;
   const step1Done = roleQuestions.every(isConfirmed);
@@ -93,21 +123,35 @@ function CompletionBody({ completion }: { completion: Completion }) {
   const [allReading, setAllReading] = useState(false);
   const [unfolded, setUnfolded] = useState(false);
   const [othersOf, setOthersOf] = useState<OtherRole | null>(null);
-  const others = completion.others.filter((role) => role.people.some((p) => p.reason === null));
+  const others = completion.others.filter((role) =>
+    role.people.some((p) => p.reason === null),
+  );
   const confirmation = lastConfirmation(roleQuestions);
 
   // Step 1 already confirmed when the page opens, as after Volgende: the page starts at step 2 (E4.1 4).
   const step2 = useRef<HTMLElement>(null);
   const startedDone = useRef(step1Done);
   useEffect(() => {
-    if (startedDone.current) step2.current?.scrollIntoView?.({ block: "start" });
+    if (startedDone.current)
+      step2.current?.scrollIntoView?.({ block: "start" });
   }, []);
-  const step2Blocked = !completion.intakeVisible ? "notAccepted" : !completion.intake ? "intake" : null;
+  const step2Blocked = !completion.intakeVisible
+    ? "notAccepted"
+    : !completion.intake
+      ? "intake"
+      : null;
   const current = personQuestions.find((q) => !isConfirmed(q));
 
   async function save(questionId: string, value: string, note: string | null) {
-    const open = completion.questions.find((q) => q.id === questionId)?.open === true;
-    const result = await confirmAnswer(completion.id, questionId, value, note, open ? completion.termsFingerprint : null);
+    const open =
+      completion.questions.find((q) => q.id === questionId)?.open === true;
+    const result = await confirmAnswer(
+      completion.id,
+      questionId,
+      value,
+      note,
+      open ? completion.termsFingerprint : null,
+    );
     if (result === "failed") toast.problem(text("common.state.failed.title"));
     if (result === "stale") toast.problem(text("complete.stale"));
     if (result === "ok" || result === "stale") await refresh();
@@ -119,7 +163,8 @@ function CompletionBody({ completion }: { completion: Completion }) {
     const result = await confirmRoleAnswers(completion);
     setAllReading(false);
     if (result.code === "stale") toast.problem(text("complete.stale"));
-    else if (result.code !== "ok") toast.problem(text("common.state.failed.title"));
+    else if (result.code !== "ok")
+      toast.problem(text("common.state.failed.title"));
     setUnfolded(false);
     await refresh();
   }
@@ -134,7 +179,9 @@ function CompletionBody({ completion }: { completion: Completion }) {
 
   async function remind() {
     setReminding(true);
-    const result = await callWithSession("remind-booking", { bookingId: completion.bookingId });
+    const result = await callWithSession("remind-booking", {
+      bookingId: completion.bookingId,
+    });
     setReminding(false);
     if (result.ok) {
       toast.confirm(text("status.step.reminded"));
@@ -151,123 +198,266 @@ function CompletionBody({ completion }: { completion: Completion }) {
     const result = await evaluateDossier(completion.id);
     setEvaluating(false);
     if (result.ok) {
-      await queryClient.invalidateQueries({ queryKey: ["projectPeople", completion.projectId] });
-      void navigate(`${href("projectDossiers", { id: completion.projectId })}?afgerond=${completion.bookingId}`);
+      await queryClient.invalidateQueries({
+        queryKey: ["projectPeople", completion.projectId],
+      });
+      void navigate(
+        `${href("projectDossiers", { id: completion.projectId })}?afgerond=${completion.bookingId}`,
+      );
       return;
     }
     const left = /^incomplete:(\d+)$/.exec(result.error.reason ?? "");
-    if (left) toast.problem(text("complete.error.incomplete", { count: Number(left[1]) }));
+    if (left)
+      toast.problem(
+        text("complete.error.incomplete", { count: Number(left[1]) }),
+      );
     else toast.problem(text("common.state.failed.title"));
     await refresh();
   }
 
-  return (
-    <div className="flex flex-col gap-6">
-      <p className="m-0 text-[15px] leading-[22px] text-text-secondary">{text("complete.lead")}</p>
-      {completion.roleChanged && (
-        <InlineNotice
-          title={text("complete.roleChanged")}
-          action={
-            <Button variant="secondary" size="sm" loading={adopting} onClick={() => void adopt()}>
-              {text("complete.roleChanged.adopt")}
-            </Button>
-          }
-        />
-      )}
-      {completion.hasOutcome && <InlineNotice title={text("complete.reopened")} />}
+  // The state of the whole page stands under the head (rule 10): the role changed, or it was completed before.
+  const notices = [
+    completion.roleChanged && (
+      <InlineNotice
+        key="roleChanged"
+        variant="neutral"
+        title={text("complete.roleChanged")}
+        action={
+          <Button
+            variant="secondary"
+            size="sm"
+            loading={adopting}
+            onClick={() => void adopt()}
+          >
+            {text("complete.roleChanged.adopt")}
+          </Button>
+        }
+      />
+    ),
+    completion.hasOutcome && (
+      <InlineNotice
+        key="reopened"
+        variant="neutral"
+        title={text("complete.reopened")}
+      />
+    ),
+  ].filter(Boolean);
 
-      <section data-step="1" className="flex flex-col gap-3">
-        <h2 className="m-0 text-[17px] leading-[26px] font-medium">{text("complete.step1")}</h2>
-        {step1Done && !unfolded ? (
-          <div data-step1-folded="" className="flex flex-wrap items-center gap-3">
-            <p className="m-0 text-[14px] leading-[22px] text-text-secondary">
-              {text("complete.allRead.done", { name: confirmation?.by ?? "", date: confirmation ? formatMomentDate(confirmation.at) : "" })}
-            </p>
-            <Button variant="ghost" size="sm" onClick={() => setUnfolded(true)}>
-              {text("complete.allRead.view")}
-            </Button>
-          </div>
-        ) : (
-          <>
-            <p className="m-0 text-[14px] leading-[22px] text-text-secondary">{text("complete.step1.lead", { name })}</p>
-            {chosen.map((q) => (
-              <QuestionStep key={`${q.id}-${q.answer?.value ?? ""}-${q.answer?.confirmed ?? false}`} completion={completion} question={q} total={total} onSave={(v, n) => save(q.id, v, n)} />
-            ))}
-            <div data-rows="" className="flex flex-col">
-              {rows.map((q) => (
-                <RoleAnswerRow
-                  key={`${q.id}-${q.answer?.value ?? ""}-${q.answer?.confirmed ?? false}`}
-                  completion={completion}
-                  question={q}
-                  total={total}
-                  onSave={(v, n) => save(q.id, v, n)}
-                />
-              ))}
-            </div>
-            {pending > 0 && (
-              <div className="flex flex-col gap-1">
-                <div>
-                  <Button loading={allReading} onClick={() => void allRead()}>
-                    {text("complete.allRead", { name })}
+  const head = "m-0 text-[15px] leading-6 font-semibold";
+  return (
+    <div data-page="dossier-complete">
+      <PageShell
+        title={text("complete.title", { name })}
+        subtitle={completion.projectName}
+        // The back link names the project: Dossiers in the top bar goes to the overview of all dossiers.
+        back={{
+          label: text("dossier.back.project", {
+            project: completion.projectName,
+          }),
+          href: href("projectDossiers", { id: completion.projectId }),
+        }}
+        notice={
+          notices.length > 0 ? (
+            <div className="flex flex-col gap-2">{notices}</div>
+          ) : undefined
+        }
+        // Under the questions, primary first, as under a form; on a phone in the bar (rule 3).
+        actionPlacement="form"
+        // How far it is stands under Bekijk de uitkomst while the button waits, also in the bar on a phone.
+        primaryAction={{
+          label: text("complete.outcome"),
+          onClick: () => void evaluate(),
+          loading: evaluating,
+          disabled: done < total,
+          disabledReason:
+            done < total
+              ? text("complete.progress", { done, total })
+              : undefined,
+        }}
+        secondaryAction={{
+          label: text("complete.later"),
+          href: href("projectDossiers", { id: completion.projectId }),
+        }}
+        width="content"
+      >
+        <div className="flex flex-col gap-6">
+          <p className="m-0 text-[14px] leading-[22px] text-text-secondary">
+            {text("complete.lead")}
+          </p>
+
+          <section data-step="1" className="flex flex-col gap-4">
+            <h2 className={head}>{text("complete.step1")}</h2>
+            {step1Done && !unfolded ? (
+              <Card>
+                <div
+                  data-step1-folded=""
+                  className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
+                >
+                  <p className="m-0 text-[14px] leading-[22px] text-text-secondary">
+                    {text("complete.allRead.done", {
+                      name: confirmation?.by ?? "",
+                      date: confirmation
+                        ? formatMomentDate(confirmation.at)
+                        : "",
+                    })}
+                  </p>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setUnfolded(true)}
+                  >
+                    {text("complete.allRead.view")}
                   </Button>
                 </div>
-                <span className="text-[12px] text-text-muted">{text("complete.allRead.note", { count: pending, name })}</span>
+              </Card>
+            ) : (
+              <>
+                <p className="m-0 text-[14px] leading-[22px] text-text-secondary">
+                  {text("complete.step1.lead", { name })}
+                </p>
+                {chosen.map((q) => (
+                  <QuestionStep
+                    key={`${q.id}-${q.answer?.value ?? ""}-${q.answer?.confirmed ?? false}`}
+                    completion={completion}
+                    question={q}
+                    total={total}
+                    onSave={(v, n) => save(q.id, v, n)}
+                  />
+                ))}
+                {rows.length > 0 && (
+                  <Card flush>
+                    <ul
+                      data-rows=""
+                      className="m-0 list-none divide-y divide-border-subtle p-0"
+                    >
+                      {rows.map((q) => (
+                        <li
+                          key={`${q.id}-${q.answer?.value ?? ""}-${q.answer?.confirmed ?? false}`}
+                        >
+                          <RoleAnswerRow
+                            completion={completion}
+                            question={q}
+                            total={total}
+                            onSave={(v, n) => save(q.id, v, n)}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  </Card>
+                )}
+                {pending > 0 && (
+                  // After reading, at the left where the rows start, with what it confirms under it.
+                  <div className="flex flex-col items-start gap-1.5">
+                    <Button loading={allReading} onClick={() => void allRead()}>
+                      {text("complete.allRead")}
+                    </Button>
+                    <p className="m-0 text-[13px] leading-5 text-text-secondary">
+                      {text("complete.allRead.note", { count: pending, name })}
+                    </p>
+                  </div>
+                )}
+              </>
+            )}
+            {step1Done && others.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {others.map((role) => (
+                  <Button
+                    key={role.roleId}
+                    variant="secondary"
+                    onClick={() => setOthersOf(role)}
+                  >
+                    {text("complete.others", {
+                      count: role.people.filter((p) => p.reason === null)
+                        .length,
+                      role: role.roleName,
+                    })}
+                  </Button>
+                ))}
               </div>
             )}
-          </>
-        )}
-        {step1Done && others.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            {others.map((role) => (
-              <Button key={role.roleId} variant="secondary" onClick={() => setOthersOf(role)}>
-                {text("complete.others", { count: role.people.filter((p) => p.reason === null).length, role: role.roleName })}
-              </Button>
-            ))}
-          </div>
-        )}
-        {othersOf && (
-          <ConfirmOthersSheet completion={completion} role={othersOf} open onClose={() => setOthersOf(null)} onDone={() => void refresh()} />
-        )}
-      </section>
+            {othersOf && (
+              <ConfirmOthersSheet
+                completion={completion}
+                role={othersOf}
+                open
+                onClose={() => setOthersOf(null)}
+                onDone={() => void refresh()}
+              />
+            )}
+          </section>
 
-      <section ref={step2} data-step="2" className="flex flex-col gap-3">
-        <h2 className="m-0 text-[17px] leading-[26px] font-medium">{text("complete.step2", { name })}</h2>
-        {step2Blocked ? (
-          <InlineNotice
-            title={text(step2Blocked === "notAccepted" ? "complete.blocked.notAccepted" : "complete.blocked.intake", { name })}
-            action={
-              <Button variant="secondary" size="sm" loading={reminding} disabled={completion.remindedToday} onClick={() => void remind()}>
-                {text("complete.remind", { name })}
-              </Button>
-            }
-            body={completion.remindedToday ? text("status.step.remindLimit") : undefined}
-          />
-        ) : !step1Done ? null : current ? (
-          <QuestionStep key={current.id} completion={completion} question={current} total={total} onSave={(v, n) => save(current.id, v, n)} />
-        ) : (
-          personQuestions.map((q) => (
-            <QuestionStep key={`${q.id}-${q.answer?.value ?? ""}`} completion={completion} question={q} total={total} onSave={(v, n) => save(q.id, v, n)} />
-          ))
-        )}
-      </section>
+          <section
+            ref={step2}
+            data-step="2"
+            className="flex scroll-mt-6 flex-col gap-4"
+          >
+            <h2 className={head}>{text("complete.step2", { name })}</h2>
+            {step2Blocked ? (
+              <InlineNotice
+                variant="neutral"
+                title={text(
+                  step2Blocked === "notAccepted"
+                    ? "complete.blocked.notAccepted"
+                    : "complete.blocked.intake",
+                  { name },
+                )}
+                action={
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    loading={reminding}
+                    disabled={completion.remindedToday}
+                    onClick={() => void remind()}
+                  >
+                    {text("complete.remind", { name })}
+                  </Button>
+                }
+                body={
+                  completion.remindedToday
+                    ? text("status.step.remindLimit")
+                    : undefined
+                }
+              />
+            ) : !step1Done ? null : current ? (
+              <QuestionStep
+                key={current.id}
+                completion={completion}
+                question={current}
+                total={total}
+                onSave={(v, n) => save(current.id, v, n)}
+              />
+            ) : (
+              // All confirmed: one card with a row per question, as the rows of step 1.
+              <Card flush>
+                <ul className="m-0 list-none divide-y divide-border-subtle p-0">
+                  {personQuestions.map((q) => (
+                    <li key={`${q.id}-${q.answer?.value ?? ""}`}>
+                      <QuestionStep
+                        completion={completion}
+                        question={q}
+                        total={total}
+                        onSave={(v, n) => save(q.id, v, n)}
+                        inRow
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            )}
+          </section>
 
-      <footer data-completion-footer className="flex flex-col gap-3 border-t border-border-subtle pt-4">
-        <p className="m-0 text-[14px] tabular-nums">{text("complete.progress", { done, total })}</p>
-        <div className="flex flex-wrap items-start gap-3">
-          <div className="flex flex-col gap-1">
-            <Button loading={evaluating} disabled={done < total} onClick={() => void evaluate()}>
-              {text("complete.outcome")}
-            </Button>
-            <span className="text-[12px] text-text-muted">{text("complete.outcome.note")}</span>
-          </div>
-          <div className="flex flex-col gap-1">
-            <Button variant="secondary" href={href("projectDossiers", { id: completion.projectId })}>
-              {text("complete.later")}
-            </Button>
-            <span className="text-[12px] text-text-muted">{text("complete.later.note")}</span>
-          </div>
+          {/* Right above Bekijk de uitkomst and Later verder, what each means in one line. How far it is stands
+              under the button while it waits, so it is said once. */}
+          <footer
+            data-completion-footer=""
+            className="border-t border-border-subtle pt-4"
+          >
+            <p className="m-0 text-[13px] leading-5 text-text-secondary">
+              {text("complete.outcome.note")} {text("complete.later.note")}
+            </p>
+          </footer>
         </div>
-      </footer>
+      </PageShell>
     </div>
   );
 }

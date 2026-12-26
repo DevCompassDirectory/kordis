@@ -17,5 +17,9 @@
   "group.planning": "Planning",
   "group.crew": "Crew leveren",
   "planning.what": "Ingeplande, gewijzigde en vervallen shifts, voorstellen over dagen en tijden, de bevestigde planning, afmeldingen, namen van een leverancier, afspraken met crew-leveranciers en de terugblik na een klus.",
-  "crew.what": "Aanvragen van je opdrachtgevers, gewijzigde shifts, afmeldingen van je crew en de afspraken met je opdrachtgevers."
+  "crew.what": "Aanvragen van je opdrachtgevers, gewijzigde shifts, afmeldingen van je crew en de afspraken met je opdrachtgevers.",
+  "group.messages": "Berichten",
+  "messages.what": "De chat van je projecten en berichten aan jou. Hooguit een mail per uur per gesprek, nooit met de tekst van het bericht. Berichten bij een klus vallen onder Klus.",
+  "messages.muted": "Een gesprek dat je stil zette, geeft geen meldingen en geen mail.",
+  "byMail": "Per mail"
 }

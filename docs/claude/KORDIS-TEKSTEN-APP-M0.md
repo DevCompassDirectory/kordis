@@ -43,6 +43,18 @@ Tussen accolades staat wat de app invult: `{name}`, `{date}`.
 | `app.nav.label` | Menu |
 | `app.nav.group.work` | Werk |
 | `app.meta.title` | {page} \| Kordis |
+| `app.top.path` | Waar je bent |
+| `app.top.new` | Nieuw |
+| `app.top.new.project` | Project aanmaken |
+| `app.top.new.inquiry` | Uitvraag maken |
+| `app.top.menuOpen` | Menu openen |
+| `app.top.menuClose` | Menu sluiten |
+| `app.account.label` | Je account |
+| `app.account.signedIn` | Ingelogd als |
+| `app.account.settings` | Instellingen |
+| `app.account.dark` | Donker |
+| `app.account.light` | Licht |
+| `app.account.signOut` | Uitloggen |
 | `app.hire.freeLeft` | Je hebt nog {count} gratis dossiers. |
 
 ### Gewone woorden (`common`)
@@ -73,6 +85,8 @@ Tussen accolades staat wat de app invult: `{name}`, `{date}`.
 | `common.filter.from` | Van |
 | `common.filter.to` | Tot en met |
 | `common.filter.search` | Zoeken |
+| `common.filter.open` | Filter |
+| `common.filter.count` | {count} aan |
 
 ### Werklanden (`common.country`)
 
@@ -406,10 +420,10 @@ De geldigheid van een uur is ons voorstel en moet gelijk zijn aan de instelling 
 | `settings.nav.org` | Onderneming |
 | `settings.nav.team` | Team en rollen |
 | `settings.nav.roles` | Onze rollen |
-| `settings.nav.modules` | Modules en abonnement |
+| `settings.nav.modules` | Modules |
 | `settings.nav.notifications` | Meldingen |
 | `settings.nav.agenda` | Agenda koppelen |
-| `settings.nav.privacy` | Gegevens en privacy |
+| `settings.nav.privacy` | Privacy |
 
 ### Account (H1)
 
@@ -444,7 +458,12 @@ De geldigheid van een uur is ons voorstel en moet gelijk zijn aan de instelling 
 | `settings.account.theme.system` | Zoals mijn apparaat |
 | `settings.account.orgs` | Mijn ondernemingen |
 | `settings.account.logout` | Uitloggen |
+| `settings.account.logout.here` | Op dit apparaat |
+| `settings.account.logout.everywhere` | Op alle apparaten |
 | `settings.account.logoutAll` | Uitloggen op alle apparaten |
+| `settings.account.details` | Naam en telefoonnummer |
+| `settings.account.signIn` | Inloggen |
+| `settings.account.preferences` | Voorkeuren |
 
 ### Onderneming (H2)
 
@@ -452,6 +471,7 @@ De geldigheid van een uur is ons voorstel en moet gelijk zijn aan de instelling 
 |---|---|
 | `settings.org.title` | Onderneming |
 | `settings.org.lead` | Zo staat je onderneming in documenten en bij anderen. |
+| `settings.org.details` | Gegevens van de onderneming |
 | `settings.org.name` | Naam |
 | `settings.org.tradeName` | Handelsnaam |
 | `settings.org.tradeName.hint` | Alleen als die anders is dan de naam. |
@@ -490,6 +510,7 @@ De geldigheid van een uur is ons voorstel en moet gelijk zijn aan de instelling 
 | Sleutel | Tekst |
 |---|---|
 | `settings.team.title` | Team en rollen |
+| `settings.team.members` | Je team |
 | `settings.team.invite` | Collega uitnodigen |
 | `settings.team.invite.email` | E-mailadres van je collega |
 | `settings.team.invite.role` | Rol |
@@ -556,6 +577,7 @@ De geldigheid van een uur is ons voorstel en moet gelijk zijn aan de instelling 
 |---|---|
 | `settings.modules.title` | Modules en abonnement |
 | `settings.modules.have` | Wat je hebt |
+| `settings.modules.more` | Wat je kunt aanzetten |
 | `settings.modules.core` | Mensen en dossiers |
 | `settings.modules.pilot.title` | Je doet mee aan de pilot |
 | `settings.modules.pilot.body` | Tot {date} kost Kordis niets. Daarna is het € 49,50 per maand, zonder btw. Er gaat niets vanzelf over in een abonnement. We nemen voor die datum contact met je op. |

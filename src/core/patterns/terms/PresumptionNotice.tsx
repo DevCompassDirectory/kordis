@@ -13,10 +13,17 @@ export interface PresumptionNoticeProps {
 }
 
 /** The price per hour the limit is compared with: a day price divided by its hours. Null when there is nothing to compare. */
-export function hourlyCents(terms: PresumptionNoticeProps["terms"]): number | null {
+export function hourlyCents(
+  terms: PresumptionNoticeProps["terms"],
+): number | null {
   if (terms.rateCents === null) return null;
   if (terms.rateUnit === "hour") return terms.rateCents;
-  if (terms.rateUnit === "day" && terms.hoursPerDay !== null && terms.hoursPerDay > 0) return terms.rateCents / terms.hoursPerDay;
+  if (
+    terms.rateUnit === "day" &&
+    terms.hoursPerDay !== null &&
+    terms.hoursPerDay > 0
+  )
+    return terms.rateCents / terms.hoursPerDay;
   return null;
 }
 
@@ -25,10 +32,19 @@ export function hourlyCents(terms: PresumptionNoticeProps["terms"]): number | nu
  * that means, and that both sides decide. Nothing without an amount in the database, nothing for a fixed
  * price. Neutral, never orange or red. The amount is a prop with its source, never a number in this file.
  */
-export function PresumptionNotice({ terms, input, more }: PresumptionNoticeProps) {
+export function PresumptionNotice({
+  terms,
+  input,
+  more,
+}: PresumptionNoticeProps) {
   const text = useText();
   const hourly = hourlyCents(terms);
-  if (input.threshold === null || hourly === null || hourly > input.threshold.cents) return null;
+  if (
+    input.threshold === null ||
+    hourly === null ||
+    hourly > input.threshold.cents
+  )
+    return null;
   const threshold = formatMoney(input.threshold.cents);
   const body =
     terms.rateUnit === "day"

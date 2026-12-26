@@ -61,6 +61,7 @@ De gegevens van de persoon zelf: naam, e-mailadres, wachtwoord, taal. Dit is ook
 - **De naam wijzigen wijzigt geen getekend document.** Een handtekening houdt de naam van toen.
 - **Het e-mailadres is ook waar links naartoe gaan.** Lopende links naar het oude adres blijven werken tot ze verlopen.
 - **Het account verwijderen** staat op H7, niet hier.
+- **De opbouw (26-12).** De kop is Instellingen; de tab en de balk bovenaan noemen de pagina. Vier kaarten: Naam en telefoonnummer (de velden op twee kolommen), Inloggen (E-mailadres, Wachtwoord en Uitloggen als rijen met de knop rechts; onder Uitloggen de knoppen Op dit apparaat en Op alle apparaten, zodat geen knop de titel herhaalt), Voorkeuren (Taal, en Weergave als een rij knoppen) en Mijn ondernemingen, met een avatar per onderneming.
 
 ## Klaar wanneer
 

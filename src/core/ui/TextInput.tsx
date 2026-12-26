@@ -13,7 +13,14 @@ export interface TextInputProps {
 }
 
 /** There is no placeholder: help stands under the field (COMPONENTS 2). */
-export function TextInput({ name, type = "text", autoComplete, value, onChange, onBlur }: TextInputProps) {
+export function TextInput({
+  name,
+  type = "text",
+  autoComplete,
+  value,
+  onChange,
+  onBlur,
+}: TextInputProps) {
   const field = useField();
   return (
     <input

@@ -6,8 +6,23 @@ import "~/core/i18n/passport";
 import type { TextKey } from "~/core/i18n/resources";
 import { useText } from "~/core/i18n/useText";
 import { UploadField } from "~/core/patterns";
-import { Button, Checkbox, DateInput, Field, InlineNotice, Modal, Select, TextInput } from "~/core/ui";
-import { addCertificate, type Certificate, type CertificateType, UploadError, uploadFile } from "~/modules/passport/passport";
+import {
+  Button,
+  Checkbox,
+  DateInput,
+  Field,
+  InlineNotice,
+  Modal,
+  Select,
+  TextInput,
+} from "~/core/ui";
+import {
+  addCertificate,
+  type Certificate,
+  type CertificateType,
+  UploadError,
+  uploadFile,
+} from "~/modules/passport/passport";
 
 export interface CertificateDialogProps {
   open: boolean;
@@ -28,16 +43,29 @@ interface Problems {
 }
 
 /** The expiry a kind usually has, from the day of issue or today; empty when the kind has none. */
-export function typicalExpiry(type: CertificateType | undefined, issuedOn: string | null, today: string): string | null {
+export function typicalExpiry(
+  type: CertificateType | undefined,
+  issuedOn: string | null,
+  today: string,
+): string | null {
   if (!type?.typicalValidityMonths) return null;
   const from = new Date(`${issuedOn ?? today}T00:00:00Z`);
   from.setUTCMonth(from.getUTCMonth() + type.typicalValidityMonths);
   return from.toISOString().slice(0, 10);
 }
 
-export function CertificateDialog({ open, onClose, onSaved, profileId, types, renewing }: CertificateDialogProps) {
+export function CertificateDialog({
+  open,
+  onClose,
+  onSaved,
+  profileId,
+  types,
+  renewing,
+}: CertificateDialogProps) {
   const text = useText();
-  const [typeKey, setTypeKey] = useState<string | null>(renewing?.typeKey ?? null);
+  const [typeKey, setTypeKey] = useState<string | null>(
+    renewing?.typeKey ?? null,
+  );
   const [otherName, setOtherName] = useState(renewing?.customName ?? "");
   const [issuer, setIssuer] = useState(renewing?.issuer ?? "");
   const [number, setNumber] = useState("");
@@ -52,7 +80,11 @@ export function CertificateDialog({ open, onClose, onSaved, profileId, types, re
 
   function chooseType(key: string) {
     setTypeKey(key);
-    const suggested = typicalExpiry(types.find((t) => t.key === key), issuedOn, new Date().toISOString().slice(0, 10));
+    const suggested = typicalExpiry(
+      types.find((t) => t.key === key),
+      issuedOn,
+      new Date().toISOString().slice(0, 10),
+    );
     if (suggested && (validUntil === null || prefilled)) {
       setValidUntil(suggested);
       setPrefilled(true);
@@ -62,8 +94,10 @@ export function CertificateDialog({ open, onClose, onSaved, profileId, types, re
   async function save() {
     const found: Problems = {};
     if (!typeKey) found.type = text("passport.certificate.chooseType");
-    if (isOther && otherName.trim() === "") found.otherName = text("passport.certificate.otherName.error");
-    if (!noExpiry && !validUntil) found.expiresOn = text("passport.certificate.expiresOn.error");
+    if (isOther && otherName.trim() === "")
+      found.otherName = text("passport.certificate.otherName.error");
+    if (!noExpiry && !validUntil)
+      found.expiresOn = text("passport.certificate.expiresOn.error");
     if (!file) found.file = text("passport.certificate.file.error");
     setProblems(found);
     if (Object.keys(found).length > 0 || !typeKey || !file) return;
@@ -82,52 +116,96 @@ export function CertificateDialog({ open, onClose, onSaved, profileId, types, re
       });
       onSaved();
     } catch (error) {
-      const key: TextKey = error instanceof UploadError ? (error.reason === "connection" ? "upload.failed.connection" : "passport.upload.failed") : "common.error.generic";
+      const key: TextKey =
+        error instanceof UploadError
+          ? error.reason === "connection"
+            ? "upload.failed.connection"
+            : "passport.upload.failed"
+          : "common.error.generic";
       setProblems({ save: text(key) });
     } finally {
       setBusy(false);
     }
   }
 
-  const options = types.map((t) => ({ value: t.key, label: t.key === "other" ? text("passport.certificate.type.other") : t.name, group: text(`passport.group.${t.group}`) }));
+  const options = types.map((t) => ({
+    value: t.key,
+    label: t.key === "other" ? text("passport.certificate.type.other") : t.name,
+    group: text(`passport.group.${t.group}`),
+  }));
   return (
     <Modal
       open={open}
       onClose={onClose}
-      title={text(renewing ? "passport.certificate.renew.title" : "passport.certificate.form.title")}
+      title={text(
+        renewing
+          ? "passport.certificate.renew.title"
+          : "passport.certificate.form.title",
+      )}
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
             {text("common.cancel")}
           </Button>
-          <Button loading={busy} onClick={() => void save()}>
+          <Button variant="primary" loading={busy} onClick={() => void save()}>
             {text("passport.certificate.save")}
           </Button>
         </>
       }
     >
       <div className="flex flex-col gap-4" data-form="certificate">
-        {renewing && <p className="m-0 text-[14px] text-text-secondary">{text("passport.certificate.renew.note")}</p>}
+        {renewing && (
+          <p className="m-0 text-[14px] text-text-secondary">
+            {text("passport.certificate.renew.note")}
+          </p>
+        )}
         <Field label={text("passport.certificate.type")} error={problems.type}>
-          <Select name="type" value={typeKey} onChange={chooseType} options={options} />
+          <Select
+            name="type"
+            value={typeKey}
+            onChange={chooseType}
+            options={options}
+          />
         </Field>
         {isOther && (
-          <Field label={text("passport.certificate.type.otherName")} hint={text("passport.certificate.type.otherNote")} error={problems.otherName}>
-            <TextInput name="otherName" value={otherName} onChange={setOtherName} />
+          <Field
+            label={text("passport.certificate.type.otherName")}
+            hint={text("passport.certificate.type.otherNote")}
+            error={problems.otherName}
+          >
+            <TextInput
+              name="otherName"
+              value={otherName}
+              onChange={setOtherName}
+            />
           </Field>
         )}
-        <Field label={text("passport.certificate.issuer")} optional>
-          <TextInput name="issuer" value={issuer} onChange={setIssuer} />
-        </Field>
-        <Field label={text("passport.certificate.number")} optional>
-          <TextInput name="number" value={number} onChange={setNumber} />
-        </Field>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label={text("passport.certificate.issuer")} optional>
+            <TextInput name="issuer" value={issuer} onChange={setIssuer} />
+          </Field>
+          <Field label={text("passport.certificate.number")} optional>
+            <TextInput name="number" value={number} onChange={setNumber} />
+          </Field>
+        </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={text("passport.certificate.issuedOn")} optional>
-            <DateInput name="issuedOn" value={issuedOn} onChange={setIssuedOn} />
+            <DateInput
+              name="issuedOn"
+              value={issuedOn}
+              onChange={setIssuedOn}
+            />
           </Field>
           {!noExpiry && (
-            <Field label={text("passport.certificate.expiresOn")} hint={prefilled ? text("passport.certificate.expiresOn.hint") : undefined} error={problems.expiresOn}>
+            <Field
+              label={text("passport.certificate.expiresOn")}
+              hint={
+                prefilled
+                  ? text("passport.certificate.expiresOn.hint")
+                  : undefined
+              }
+              error={problems.expiresOn}
+            >
               <DateInput
                 name="validUntil"
                 value={validUntil}
@@ -142,9 +220,21 @@ export function CertificateDialog({ open, onClose, onSaved, profileId, types, re
         <Checkbox name="noExpiry" checked={noExpiry} onChange={setNoExpiry}>
           {text("passport.certificate.noExpiry")}
         </Checkbox>
-        <UploadField label={text("passport.certificate.file")} reason={{ kind: "passport" }} uploading={busy} error={problems.file} onSelect={setFile} />
-        {file && !problems.file && <p className="m-0 text-[13px] text-text-secondary">{text("upload.done")}</p>}
-        {problems.save && <InlineNotice variant="alert" title={problems.save} />}
+        <UploadField
+          label={text("passport.certificate.file")}
+          reason={{ kind: "passport" }}
+          uploading={busy}
+          error={problems.file}
+          onSelect={setFile}
+        />
+        {file && !problems.file && (
+          <p className="m-0 text-[13px] text-text-secondary">
+            {text("upload.done")}
+          </p>
+        )}
+        {problems.save && (
+          <InlineNotice variant="alert" title={problems.save} />
+        )}
       </div>
     </Modal>
   );

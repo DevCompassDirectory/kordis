@@ -7,15 +7,31 @@ import { inputClass } from "./inputStyle";
 /** The shortest password Kordis takes. Equal to the setting in Supabase (ARCHITECTUUR 3.4). */
 export const minPasswordLength = 12;
 
-const common = ["wachtwoord", "password", "kordis", "welkom", "qwerty", "azerty", "letmein", "geheim"];
+const common = [
+  "wachtwoord",
+  "password",
+  "kordis",
+  "welkom",
+  "qwerty",
+  "azerty",
+  "letmein",
+  "geheim",
+];
 
 /** Short, easy to guess, or strong enough. Only a hint: Supabase decides. */
 export function passwordStrength(value: string): "short" | "weak" | "ok" {
   if (value.length < minPasswordLength) return "short";
   const lower = value.toLowerCase();
-  const kinds = [/[a-z]/, /[A-Z]/, /[0-9]/, /[^A-Za-z0-9]/].filter((kind) => kind.test(value)).length;
+  const kinds = [/[a-z]/, /[A-Z]/, /[0-9]/, /[^A-Za-z0-9]/].filter((kind) =>
+    kind.test(value),
+  ).length;
   const distinct = new Set(lower).size;
-  if (distinct < 6 || common.some((word) => lower.includes(word)) || (kinds < 2 && value.length < 16)) return "weak";
+  if (
+    distinct < 6 ||
+    common.some((word) => lower.includes(word)) ||
+    (kinds < 2 && value.length < 16)
+  )
+    return "weak";
   return "ok";
 }
 
@@ -30,14 +46,25 @@ export interface PasswordFieldProps {
 }
 
 /** A password with a button to show it (C1, C6). One field, never two: who can see it, need not type it twice. */
-export function PasswordField({ name, autoComplete, value, onChange, strength = false }: PasswordFieldProps) {
+export function PasswordField({
+  name,
+  autoComplete,
+  value,
+  onChange,
+  strength = false,
+}: PasswordFieldProps) {
   const text = useText();
   const field = useField();
   const [shown, setShown] = useState(false);
   // While the field shows an error, the hint keeps quiet: the same words never stand twice.
-  const level = strength && value.length > 0 && !field?.invalid ? passwordStrength(value) : null;
+  const level =
+    strength && value.length > 0 && !field?.invalid
+      ? passwordStrength(value)
+      : null;
   const hintId = field ? `${field.inputId}strength` : undefined;
-  const describedBy = [field?.describedBy, level && hintId].filter(Boolean).join(" ") || undefined;
+  const describedBy =
+    [field?.describedBy, level && hintId].filter(Boolean).join(" ") ||
+    undefined;
   return (
     <div className="flex flex-col gap-1.5">
       <div className="relative">
@@ -64,12 +91,25 @@ export function PasswordField({ name, autoComplete, value, onChange, strength = 
             focusRing,
           )}
         >
-          <span aria-hidden="true">{text(shown ? "common.hide" : "common.show")}</span>
-          <span className="sr-only">{text(shown ? "common.field.password.hide" : "common.field.password.show")}</span>
+          <span aria-hidden="true">
+            {text(shown ? "common.hide" : "common.show")}
+          </span>
+          <span className="sr-only">
+            {text(
+              shown
+                ? "common.field.password.hide"
+                : "common.field.password.show",
+            )}
+          </span>
         </button>
       </div>
       {strength && (
-        <p id={hintId} aria-live="polite" data-strength={level ?? undefined} className="m-0 min-h-5 text-[13px] leading-5 text-text-secondary">
+        <p
+          id={hintId}
+          aria-live="polite"
+          data-strength={level ?? undefined}
+          className="m-0 min-h-5 text-[13px] leading-5 text-text-secondary"
+        >
           {level && text(`common.field.password.${level}`)}
         </p>
       )}

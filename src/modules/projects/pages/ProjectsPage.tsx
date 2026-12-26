@@ -9,25 +9,56 @@ import "~/core/i18n/projects";
 import { useText } from "~/core/i18n/useText";
 import { PageShell } from "~/core/layout";
 import { href } from "~/core/routing/paths";
-import { Accordion, Button, EmptyState, ErrorState, Field, Select, Skeleton, Tabs, TextInput, tabPanelProps } from "~/core/ui";
+import {
+  Accordion,
+  Button,
+  EmptyState,
+  ErrorState,
+  Field,
+  Select,
+  Skeleton,
+  Tabs,
+  TextInput,
+  tabPanelProps,
+} from "~/core/ui";
 import { ProjectRow } from "~/modules/projects/components/ProjectRow";
-import { fetchProjects, filterProjects, type ProjectTab, projectMonths, projectTab } from "~/modules/projects/projects";
+import {
+  fetchProjects,
+  filterProjects,
+  type ProjectTab,
+  projectMonths,
+  projectTab,
+} from "~/modules/projects/projects";
 
 export default function ProjectsPage() {
   const text = useText();
   const party = useActiveParty();
   const orgId = party.status === "ready" ? party.party.orgId : null;
   const role = party.status === "ready" ? party.party.role : null;
-  const projects = useQuery({ queryKey: ["projects", orgId], queryFn: () => fetchProjects(orgId!), enabled: orgId !== null });
+  const projects = useQuery({
+    queryKey: ["projects", orgId],
+    queryFn: () => fetchProjects(orgId!),
+    enabled: orgId !== null,
+  });
   const [tab, setTab] = useState<ProjectTab>("current");
   const [search, setSearch] = useState("");
   const [month, setMonth] = useState<string | null>(null);
   const day = today();
-  const inTab = useMemo(() => (projects.data ?? []).filter((p) => projectTab(p, day) === tab), [projects.data, tab, day]);
+  const inTab = useMemo(
+    () => (projects.data ?? []).filter((p) => projectTab(p, day) === tab),
+    [projects.data, tab, day],
+  );
   const months = useMemo(() => projectMonths(inTab), [inTab]);
-  const list = useMemo(() => filterProjects(projects.data ?? [], { tab, search, month }, day), [projects.data, tab, search, month, day]);
-  const canCreate = role !== null && hasPermission(role, "project.create", { isProjectLead: true });
-  const create = canCreate ? { label: text("projects.create"), href: href("projectNew") } : null;
+  const list = useMemo(
+    () => filterProjects(projects.data ?? [], { tab, search, month }, day),
+    [projects.data, tab, search, month, day],
+  );
+  const canCreate =
+    role !== null &&
+    hasPermission(role, "project.create", { isProjectLead: true });
+  const create = canCreate
+    ? { label: text("projects.create"), href: href("projectNew") }
+    : null;
   const isLead = role === "project_lead";
   const filtered = search.trim() !== "" || month !== null;
 
@@ -39,9 +70,17 @@ export default function ProjectsPage() {
 
   return (
     <div data-page="projects">
-      <PageShell title={text("projects.title")} primaryAction={create} width="wide">
+      <PageShell
+        title={text("projects.title")}
+        primaryAction={create}
+        width="wide"
+      >
         {projects.isError ? (
-          <ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={() => void projects.refetch()} />
+          <ErrorState
+            title={text("common.state.failed.title")}
+            body={text("common.state.failed.body")}
+            onRetry={() => void projects.refetch()}
+          />
         ) : !projects.data ? (
           <div aria-hidden="true" className="flex flex-col gap-3">
             <Skeleton shape="row" />
@@ -54,7 +93,7 @@ export default function ProjectsPage() {
             body={text(isLead ? "projects.empty.lead" : "projects.empty.body")}
           />
         ) : (
-          <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-4">
             <Tabs
               tabs={tabs}
               active={tab}
@@ -63,10 +102,18 @@ export default function ProjectsPage() {
                 setMonth(null);
               }}
             />
-            <div {...tabPanelProps(tab)} className="flex flex-col gap-5 outline-none">
-              <div className="flex flex-wrap items-end gap-4">
+            <div
+              {...tabPanelProps(tab)}
+              className="flex flex-col gap-4 outline-none"
+            >
+              <div className="flex flex-wrap items-end gap-2 [&>*]:w-full sm:[&>*]:w-[240px]">
                 <Field label={text("projects.search")}>
-                  <TextInput name="search" autoComplete="off" value={search} onChange={setSearch} />
+                  <TextInput
+                    name="search"
+                    autoComplete="off"
+                    value={search}
+                    onChange={setSearch}
+                  />
                 </Field>
                 {months.length > 0 && (
                   <Field label={text("projects.period")}>
@@ -74,7 +121,16 @@ export default function ProjectsPage() {
                       name="month"
                       value={month}
                       onChange={(value) => setMonth(value)}
-                      options={[{ value: null as string | null, label: text("projects.period.all") }, ...months.map((m) => ({ value: m as string | null, label: formatMonth(m) }))]}
+                      options={[
+                        {
+                          value: null as string | null,
+                          label: text("projects.period.all"),
+                        },
+                        ...months.map((m) => ({
+                          value: m as string | null,
+                          label: formatMonth(m),
+                        })),
+                      ]}
                     />
                   </Field>
                 )}

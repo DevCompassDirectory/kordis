@@ -24,7 +24,7 @@ Van de stap Inhuur van het project (E4), na Opzet. Van het Planbord (J5), met de
 ## 3. Wat erop staat
 
 1. **De stappen van het project** (E4). Inhuur is de gekozen stap.
-2. **De telling.** In woorden: 38 van de 42 plekken bezet, 2 gevraagd, 2 open. Zo telt het volgens de standen hieronder. En of de planning is bevestigd, en wanneer.
+2. **De telling** staat rechts in Overzicht (J3): groot het aantal bezette plekken van het totaal, een balk, en daaronder Geaccepteerd, Via leveranciers, Gevraagd en Open. Zo telt het volgens de standen hieronder. Of de planning is bevestigd, en wanneer, staat in Overzicht onder de knop, niet bovenaan de pagina (D.7b, herzien 26-12).
 3. **Wat op je wacht.** Alleen als er iets is, bovenaan, met per regel de knop:
 
 | Regel | Knop |
@@ -40,9 +40,13 @@ Van de stap Inhuur van het project (E4), na Opzet. Van het Planbord (J5), met de
 
 Het getal bij de stap Inhuur (E4 7) telt deze regels, behalve die met Herinner: die wacht op een ander. Een uitnodiging zonder antwoord staat hier niet. Die staat bij de persoon, in Per persoon, met Herinner.
 
-4. **De planning, met een schakelaar tussen twee weergaven.**
+4. **De planning, met een schakelaar tussen twee weergaven.** Boven de planning een balk: Per dag en Per persoon als een blok met twee knoppen, bij Per dag een keuze Alle rollen of een rol, en rechts Persoon inhuren (E6), ook zonder shifts.
+
+Rechts van de planning, op een telefoon eronder: Overzicht (J3) en **Wie kan er nog**. Wie kan er nog kiest een dag en een rol met open plekken en toont de eerste drie die op die dag beschikbaar zijn, eigen personeel en netwerk, elk met Kiezen. Kiezen zet hem op een plek per shift van die rol op die dag, zoals het paneel Wie het doet. Hele netwerk opent dat paneel. Wie de klus al heeft, staat er niet bij. De keuze van dag en rol staat op een eigen regel onder de kop van de kaart, over de volle breedte, zodat hij nooit wordt afgeknipt.
 
 **Per dag**, de standaard, als accordeon (ARCHITECTUUR 3.102). Dicht staat per dag de datum, de shifts met hun tijden, en rechts hoeveel plekken bezet, gevraagd en open zijn. Een dag waar de planner een plek koos, blijft open. Open per shift de rollen met hun plekken:
+
+Zoals de proef (D.7b): elke dag is een eigen kaart. Dicht staan rechts een balk met de bezette plekken, 3/4, en een label: Bezet, {n} open of {n} gevraagd. Open staat per shift en per rol de kop met hoeveel er nodig zijn, en per persoon de initialen, de naam, hoe hij komt (Eigen personeel, Zzp'er of Via de leverancier), zijn stand als label, Herinner bij een uitnodiging zonder antwoord, en ⋯ met de handelingen. Een open plek staat gestippeld, met hoeveel mensen in het netwerk die dag kunnen en Iemand kiezen. Het vakje blijft, om meer plekken tegelijk te kiezen, en ⋯ kiest alle open plekken van de rol op die dag of dezelfde plek op alle dagen. Hoeveel er kunnen, haalt de app pas op als de dag open is. Te veel mensen staat bij de kop van de rol, met Kies wie blijft. Crew van een leverancier heet in het label kort Via leverancier.
 
 **De standen van een plek.** Dit is de vaste lijst. Het Planbord (J5), de stap Inhuur in de kop van het project (E4 7) en een aanvraag (J12) gebruiken dezelfde woorden en tellen zo.
 
@@ -61,14 +65,14 @@ Bij een naam staan, als het speelt: een teken als een vereist certificaat ontbre
 
 | Onderdeel | Opmerking |
 |---|---|
-| De naam | openen geeft het paneel van die persoon (hieronder) |
+| De naam | een knop: openen geeft het paneel van die persoon (hieronder). Meer heeft dat dus niet nog eens, en Annuleren staat daar als laatste, met een lijn erboven |
 | Wat hij is, in woorden | Medewerker; Concept; Uitgenodigd, sinds een datum; Voorstel van naam; Wacht op naam, na een tegenvoorstel van het bedrijf; Geaccepteerd, en als hij een deel nam: Accepteerde 3 van de 5 shifts; Crew van een leverancier |
 | De knop | de ene handeling die aan de beurt is: Verder bij een concept, Herinner bij een uitnodiging zonder antwoord of na een tegenvoorstel, Bekijk voorstel bij een voorstel. Anders geen |
-| De dagen | als kolommen, in elke cel de shift en de rol. Zo ziet de planner in een blik wie wanneer staat en waar iemand dubbel staat |
+| De dagen | als kolommen, in elke cel de tijd en daaronder de rol; de naam van de shift staat in de tooltip. Zo ziet de planner in een blik wie wanneer staat en waar iemand dubbel staat |
 
-Onderaan, ingeklapt: Afgewezen en geannuleerd, met wie zich terugtrok en zijn bericht. Op een telefoon de lijst zonder de dagen, en de weergave per dag.
+Elke groep is een kaart met zijn naam en het aantal in de kop, en de mensen als rijen van rand tot rand: de avatar, de naam met een regel eronder (rollen, dagen of shifts), de stand in een eigen kolom en de knop rechts. De avatar heeft dezelfde kleur als in Per dag en Wie: roze voor eigen mensen, blauw voor wie je inhuurt, lila voor crew. Bij crew staat de uitleg van de leverancier als eerste regel in de kaart. Onderaan, ingeklapt als eigen kaart met het aantal: Afgewezen en geannuleerd, met wie zich terugtrok en zijn bericht. Het rooster met de dagen is een kaart met de titel De dagen in de kop, onder de planning en Overzicht, over de volle breedte, zodat er zoveel dagen in passen als kan. Op een telefoon de lijst zonder de dagen, en de weergave per dag.
 
-**Het paneel van een persoon.** Opent vanuit Per persoon of vanuit een plek. Bovenaan de naam en de onderneming. Dan zijn shifts op dit project, met per shift wat de plek is (Geaccepteerd, Wacht op akkoord over tijden, Afgemeld, Vervallen). Verder:
+**Het paneel van een persoon.** Opent vanuit Per persoon of vanuit een plek. Bovenaan de naam, en daaronder op een regel de onderneming en de stand van zijn klus, een keer: Geaccepteerd als hij heeft geaccepteerd, anders het woord van de meeste plekken, zoals Uitgenodigd. Dan zijn shifts op dit project als lijst met een rij per shift: de dag, de shift met als rol eronder, en rechts alleen wat de plek is als dat iets anders is dan de klus (Wacht op akkoord over tijden, Afgemeld). Zo staat Geaccepteerd niet bij elke shift, net als in het paneel van een crewlid. De handelingen staan onderaan in de voet van het paneel, de volgende stap rechts en Annuleren links. Verder:
 
 | Wie | Wat er staat | Handelingen |
 |---|---|---|
@@ -80,7 +84,7 @@ Onderaan, ingeklapt: Afgewezen en geannuleerd, met wie zich terugtrok en zijn be
 
 **Persoon inhuren zonder shifts** staat ook als rustige link onder de planning, voor iemand die de hele periode komt, zoals een productieleider.
 
-5. **Overzicht en bevestigen** (J3). Per dag en per rol wat nodig is tegenover wie er staat: nodig 4, gepland 3. Onder het overzicht de knop Planning bevestigen.
+5. **Overzicht en bevestigen** (J3), rechts. Hoeveel van de plekken bezet zijn, en hoe: Geaccepteerd, Via leveranciers, Gevraagd en Open. Daaronder Planning bevestigen, met een regel wat nog open is. Is de planning al bevestigd, dan staat onder Opnieuw bevestigen dat er sinds het bevestigen iets is veranderd, en op welke dag hij is bevestigd. Het venster heet dan ook Opnieuw bevestigen. Te veel, te weinig en een botsing staan sinds D.7b bij de dag en de rol zelf, niet meer in een lijst per dag.
 
 ## 4. Wat je er kunt doen
 
@@ -91,9 +95,9 @@ Onderaan, ingeklapt: Afgewezen en geannuleerd, met wie zich terugtrok en zijn be
 | Eigen mensen | de medewerkers van het bedrijf (J6). Kiezen zet ze direct op de plekken: geen uitnodiging, geen dossier (PL-5). Ze krijgen een melding en zien de shifts in hun agenda |
 | Netwerk | zoeken in het eigen netwerk (E10). Kiezen opent Persoon inhuren (E6) als paneel, met de gekozen shifts en de rol ingevuld. Is er een vaste afspraak, dan staat die er al. Verstuurd: de plekken staan op Uitgenodigd |
 | Uitvraag | meer mensen tegelijk vragen wie kan, voor de gekozen plekken (KE-23). Het paneel is het maken van een uitvraag (E14): de plekken staan er al als regels, andere projecten kunnen erbij. Verstuurd: de plekken staan op Uitgevraagd tot de planner toewijst |
-| Crew aanvragen | een aantal mensen met een rol vragen bij een crew-leverancier (PL-2), met het paneel hieronder. Verstuurd: de plekken staan op Aangevraagd tot de leverancier namen geeft |
+| Crew aanvragen | een aantal mensen met een rol vragen bij een crew-leverancier (PL-2), met het paneel hieronder. Het tabblad begint met een zin wat er gebeurt, zoals de andere tabs, en daaronder de knop Crew aanvragen. Verstuurd: de plekken staan op Aangevraagd tot de leverancier namen geeft |
 
-In de tabs Eigen mensen en Netwerk staat per persoon wat de planner nodig heeft om te kiezen: de rollen die hij heeft, of hij de vereiste certificaten heeft (als hij zijn paspoort deelt), of hij kan op die dagen (beschikbaarheid uit F5 en zijn eigen agenda: kan, bezet, onbekend; een medewerker zonder eigen agenda in H6 is onbekend), en een botsing met een ander project. De planner kan filteren op heeft de rol, kan op deze shifts en certificaten in orde. De volgorde is die van de naam. Kordis zet niemand bovenaan.
+In de tabs Eigen mensen en Netwerk staat per persoon wat de planner nodig heeft om te kiezen: de rollen die hij heeft, of hij de vereiste certificaten heeft (als hij zijn paspoort deelt), of hij kan op die dagen (beschikbaarheid uit F5 en zijn eigen agenda: kan, bezet, onbekend; een medewerker zonder eigen agenda in H6 is onbekend), en een botsing met een ander project. De planner kan filteren op heeft de rol, kan op deze shifts en certificaten in orde. De volgorde is die van de naam. Kordis zet niemand bovenaan. Elke persoon is een rij met de avatar, de naam, wat hij heeft en of hij kan eronder, en rechts Inplannen of Uitnodigen.
 
 **Het paneel Crew aanvragen:**
 
@@ -101,7 +105,7 @@ In de tabs Eigen mensen en Netwerk staat per persoon wat de planner nodig heeft 
 2. **Wat je vraagt.** Per gekozen shift en rol het aantal mensen, uit de plekken die je koos.
 3. **De afspraak.** Is er een vaste afspraak met hem (J10), dan staat bij elke rol de afgesproken prijs, zonder btw, met de toeslagen. Zonder afspraak staat er geen prijs.
 4. **Een bericht** aan de leverancier, als je wilt.
-5. **Versturen.** De leverancier krijgt een melding (J11), en de plekken staan op Aangevraagd.
+5. **Versturen.** De leverancier krijgt een melding (J11), en de plekken staan op Aangevraagd. Aanvraag versturen staat onderaan in de voet van het paneel.
 
 **De andere handelingen:**
 

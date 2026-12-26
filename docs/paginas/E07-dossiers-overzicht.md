@@ -30,6 +30,8 @@ Alle dossiers van het bedrijf, over alle projecten heen. Deze pagina is er voor 
 
 4. **Een telling boven de lijst** van wat er is geselecteerd: 34 dossiers, 31 vastgelegd.
 
+**Hoe de lijst staat (26-12).** Boven de vier kolommen een rustige kop: Persoon, Project en dagen, Stand, Uitkomst. De persoon heeft een avatar voor de naam, zoals in elke lijst met mensen, en de dagen staan als 11-01 tot en met 18-01-2027. Onder 980 pixels breed begint alles onder de naam, zoals op een telefoon, en de kop valt weg: naast het menu hebben de vier kolommen te weinig ruimte (ronde twee). Een lege lijst staat in een kaart. Na opzeggen staat de melding onder de titel. Filter en Wis de filters blijven naast elkaar staan; is er geen plaats naast het zoekveld, dan gaan ze samen naar de volgende regel. Het paneel van Filter steekt nooit buiten de rechterrand van de pagina.
+
 ## 4. Wat je er kunt doen
 
 | Handeling | Wat er gebeurt |

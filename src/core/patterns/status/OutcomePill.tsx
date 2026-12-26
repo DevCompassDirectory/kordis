@@ -9,8 +9,10 @@ export interface OutcomePillProps {
 }
 
 const colours: Record<DossierOutcome, string> = {
-  independent: "border-outcome-independent-br bg-outcome-independent-bg text-outcome-independent-fg",
-  attention: "border-outcome-attention-br bg-outcome-attention-bg text-outcome-attention-fg",
+  independent:
+    "border-outcome-independent-br bg-outcome-independent-bg text-outcome-independent-fg",
+  attention:
+    "border-outcome-attention-br bg-outcome-attention-bg text-outcome-attention-fg",
   doubt: "border-outcome-doubt-br bg-outcome-doubt-bg text-outcome-doubt-fg",
 };
 
@@ -28,9 +30,16 @@ export function OutcomePill({ outcome, size = "md" }: OutcomePillProps) {
   return (
     <span
       data-outcome={outcome}
-      className={cx("inline-flex items-center rounded-full border leading-none font-medium", colours[outcome], sizes[size])}
+      className={cx(
+        "inline-flex items-center rounded-full border leading-none font-medium",
+        colours[outcome],
+        sizes[size],
+      )}
     >
-      <span aria-hidden="true" className="size-[7px] flex-none rounded-full bg-current" />
+      <span
+        aria-hidden="true"
+        className="size-[7px] flex-none rounded-full bg-current"
+      />
       {text(statusLabelKey.dossier_outcome[outcome])}
     </span>
   );
