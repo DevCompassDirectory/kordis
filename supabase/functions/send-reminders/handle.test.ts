@@ -195,4 +195,45 @@ describe("de mails van de herinneringen", () => {
     expect(mails[0]!.kind).toBe("staff.slotsOpened");
     expect(emailed).toEqual(["n9"]);
   });
+
+  it("maakt eerst de herinneringen van een afspraak met een crew-leverancier, en mailt ze dan aan beide kanten", async () => {
+    const { deps, mails, emailed } = setup({ reminders: [] });
+    const order: string[] = [];
+    const ending = (id: string, to: string, audience: "hiring" | "supplier") => ({
+      notification_id: id, kind: "supplier_ending", to_email: to, audience, group: audience === "hiring" ? "planning" as const : "crew" as const,
+      org_name: audience === "hiring" ? "Crew C" : "Bedrijf A", actor_name: null, date: "2027-01-24",
+      supplier_connection_id: "c1", agreement_id: "a1",
+    });
+    deps.crewAgreementsEnding = async () => {
+      order.push("ending");
+      return ["c8", "c9"];
+    };
+    deps.pendingCrew = async () => {
+      order.push("pending");
+      return ["c8", "c9"];
+    };
+    deps.crewRows = async (ids) => {
+      order.push(`rows:${ids.join(",")}`);
+      return [ending("c8", "p@bedrijf-a.nl", "hiring"), ending("c9", "q@crew-c.nl", "supplier")];
+    };
+    expect(await (await handle(post(`Bearer ${SECRET}`), deps)).json()).toEqual({ ok: true, data: { made: 0, mailed: 2, failed: 0 } });
+    expect(order).toEqual(["ending", "pending", "rows:c8,c9"]);
+    expect(mails.map((m) => [m.kind, m.group])).toEqual([["crew.agreementEnding", "planning"], ["crew.agreementEnding", "crew"]]);
+    expect(mails[0]!.subject).toBe("Jullie afspraak met Crew C loopt af op 24 januari 2027");
+    expect(mails[0]!.text).toContain(`${ORIGIN}/netwerk/afspraken?afspraak=a1`);
+    expect(mails[1]!.text).toContain(`${ORIGIN}/netwerk/afspraken?tab=opdrachtgevers&afspraak=a1`);
+    expect(mails[0]!.text).not.toContain("Deze mail krijg je altijd");
+    expect(mails[0]!.text).not.toMatch(/€|euro|tarief/i);
+    expect(emailed).toEqual(["c8", "c9"]);
+  });
+
+  it("een afspraak die niet lukt houdt de rest niet tegen", async () => {
+    const { deps } = setup({ reminders: [] });
+    deps.crewAgreementsEnding = async () => {
+      throw new Error("rpc 500");
+    };
+    deps.pendingCrew = async () => [];
+    deps.crewRows = async () => [];
+    expect((await handle(post(`Bearer ${SECRET}`), deps)).status).toBe(200);
+  });
 });

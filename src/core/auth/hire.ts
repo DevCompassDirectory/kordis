@@ -52,6 +52,11 @@ async function fetchHireFacts(orgId: string): Promise<HireFacts> {
 
 /** The state for the company you work for. While it loads, nothing new can be made. */
 export function useHireState(party: ActiveParty): HireState | null {
-  const query = useQuery({ queryKey: ["hire", party.orgId], queryFn: () => fetchHireFacts(party.orgId) });
-  return query.data ? hireState(party, query.data) : null;
+  return useMaybeHireState(party);
+}
+
+/** The same, for a page that may not have its party yet: then nothing. */
+export function useMaybeHireState(party: ActiveParty | null): HireState | null {
+  const query = useQuery({ queryKey: ["hire", party?.orgId ?? null], queryFn: () => fetchHireFacts(party!.orgId), enabled: party !== null });
+  return party && query.data ? hireState(party, query.data) : null;
 }

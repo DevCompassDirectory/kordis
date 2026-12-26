@@ -29,6 +29,8 @@ export const permissions = {
   "network.view": { owner: true, planner: true, project_lead: "own" },
   "network.manage": { owner: true, planner: true },
   "standing_agreement.read": { owner: true, planner: true },
+  // Afspraken met crew-leveranciers (J10) on both sides. A project lead sees no tab and no price (E00 open point 2).
+  "crew_agreement.manage": { owner: true, planner: true },
   "inquiry.manage": { owner: true, planner: true },
   "staff.view": { owner: true, planner: true },
   "staff.roles": { owner: true, planner: true },

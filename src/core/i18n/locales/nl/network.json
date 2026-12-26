@@ -46,5 +46,10 @@
   "filtered.empty": "Niemand in je netwerk past bij dit filter.",
   "tabs.label": "Onderdelen van Netwerk",
   "tab.network": "Netwerk",
-  "tab.staff": "Eigen personeel"
+  "tab.staff": "Eigen personeel",
+  "tab.suppliers": "Afspraken met crew-leveranciers",
+  "row.supplier": "Crew-leverancier",
+  "filter.suppliers": "Crew-leveranciers",
+  "suppliers.empty": "Je werkt nog met geen enkele crew-leverancier. Voeg er een toe bij Afspraken met crew-leveranciers.",
+  "suppliers.empty.link": "Naar Afspraken met crew-leveranciers"
 }

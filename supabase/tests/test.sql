@@ -7391,6 +7391,362 @@ select test.ok('N615 een andere toelichting op de rol zet het antwoord dat de ou
   and (select confirmed_at is not null from dossier_answers where dossier_id = test.id('d81b') and question_id = test.q(2))
   and (select confirmed_at is not null and note is null from dossier_answers where dossier_id = test.id('d81e') and question_id = test.q(1)));
 
+-- ------------------------------------------------------------------ P.12 crew-leveranciers en afspraken (0083)
+-- Q is a business that turns Crew leveren aan on (owner QO, planner QP, projectleider QL). QD has no subscription,
+-- QZ is a zzp'er without Zelf mensen inhuren. Company A (O, P, L) and X hire crew from Q.
+reset role;
+select test.as('-');
+insert into test.ids select k, gen_random_uuid() from unnest(array['Q','QO','QP','QL','QD','QDO','QZorg','QZ']) k;
+insert into auth.users (id, email) select id, key || '@test.nl' from test.ids where key in ('QO','QP','QL','QDO','QZ');
+insert into profiles (id, first_name, last_name, email) select id, key, 'Test', key || '@test.nl' from test.ids
+ where key in ('QO','QP','QL','QDO','QZ');
+insert into organizations (id, kind, name, can_host_projects, country_code, registration_kind, registration_number, city) values
+  (test.id('Q'), 'company', 'Crew C', true, 'NL', 'kvk', '45678901', 'Zwolle'),
+  (test.id('QD'), 'company', 'Bedrijf D', true, 'NL', 'kvk', '56789012', null),
+  (test.id('QZorg'), 'sole_trader', 'ZC Licht', false, 'NL', 'kvk', '67890123', null);
+insert into org_members (org_id, profile_id, role) values
+  (test.id('Q'), test.id('QO'), 'owner'), (test.id('Q'), test.id('QP'), 'planner'), (test.id('Q'), test.id('QL'), 'project_lead'),
+  (test.id('QD'), test.id('QDO'), 'owner'), (test.id('QZorg'), test.id('QZ'), 'owner');
+insert into org_entitlements (org_id, module_key, source, valid_until) values (test.id('Q'), 'core', 'pilot', current_date + 400);
+set role authenticated;
+select test.as('O');
+select test.put('prP12', create_project(test.id('A'), 'Crew P12', current_date + 40, current_date + 42));
+select test.put('rP12', add_project_role(test.id('prP12'), test.id('A'), test.id('wrP4')));
+select test.put('rP12b', add_project_role(test.id('prP12'), test.id('A'), test.id('wrP4b')));
+select test.as('X');
+select test.put('wrX', id) from save_work_role(test.id('Xorg'), null, 'Lichttechnicus', '[]');
+reset role;
+select test.as('-');
+select test.put('shP12', (save_shift(test.id('P'), test.id('prP12'), null, current_date + 40, 'Opbouw', '08:00', '17:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('rP12'), 'count', 2))) ->> 'shiftId')::uuid);
+-- No amount, no rate, no surcharge and no note in what a mail gets.
+create function test.no_price(p_ids uuid[]) returns boolean language sql stable security definer as $$
+  select not exists (select 1 from public.crew_mail_rows(p_ids) r, jsonb_object_keys(to_jsonb(r)) k
+                      where k ~ '(cent|rate|price|surcharge|note|amount)')
+     and coalesce((select bool_and(position('3500' in v) = 0 and position('3800' in v) = 0 and position('4000' in v) = 0
+                                   and position('4500' in v) = 0)
+                     from public.crew_mail_rows(p_ids) r
+                     cross join lateral (select (to_jsonb(r) - 'notification_id' - 'supplier_connection_id' - 'agreement_id')::text as v) t),
+                  true) $$;
+create function test.managers(k text) returns integer language sql stable security definer as $$
+  select count(*)::int from public.org_members where org_id = test.id(k) and is_active and role in ('owner', 'planner') $$;
+create function test.ids_of(k text) returns uuid[] language sql stable security definer as $$
+  select array(select (x #>> '{}')::uuid from jsonb_array_elements(test.got(k) -> 'notificationIds') x) $$;
+
+-- Crew leveren aan en uit (H4 4)
+set role authenticated;
+select test.as('QP');
+select test.keep('n616p', to_jsonb(set_crew_supply(test.id('Q'), true)));
+select test.as('QL');
+select test.keep('n616l', to_jsonb(set_crew_supply(test.id('Q'), true)));
+select test.ok('N616 alleen de eigenaar zet Crew leveren aan; een planner en een projectleider niet, ook niet met een losse update',
+  test.got('n616p') #>> '{}' = 'not_found' and test.got('n616l') #>> '{}' = 'not_found'
+  and test.throws($$update organizations set can_supply_crew = true where id = test.id('Q')$$)
+  and not (select can_supply_crew from organizations where id = test.id('Q')));
+select test.as('QO');
+select test.keep('n617', jsonb_build_object('on', set_crew_supply(test.id('Q'), true), 'again', set_crew_supply(test.id('Q'), true),
+  'null', set_crew_supply(test.id('Q'), null)));
+reset role;
+select test.as('-');
+select test.ok('N617 de eigenaar zet Crew leveren aan zonder nieuwe acceptatie; het staat in de audit, een tweede keer verandert niets',
+  test.got('n617') ->> 'on' = 'ok' and test.got('n617') ->> 'again' = 'ok' and test.got('n617') ->> 'null' = 'not_found'
+  and (select can_supply_crew from organizations where id = test.id('Q'))
+  and (select count(*) from audit_log where table_name = 'organizations' and record_id = test.id('Q') and actor_id = test.id('QO')
+         and org_id = test.id('Q') and (after ->> 'can_supply_crew')::boolean and not (before ->> 'can_supply_crew')::boolean) = 1
+  and not exists (select 1 from legal_acceptances where org_id = test.id('Q')));
+set role authenticated;
+select test.as('QZ');
+select test.keep('n618z', to_jsonb(set_crew_supply(test.id('QZorg'), true)));
+select test.as('QDO');
+select test.keep('n618d', to_jsonb(set_crew_supply(test.id('QD'), true)));
+select test.ok('N618 een zzp''er zonder Zelf mensen inhuren kan het niet aanzetten, een bedrijf zonder abonnement ook niet',
+  test.got('n618z') #>> '{}' = 'needs_hiring' and test.got('n618d') #>> '{}' = 'closed');
+reset role;
+select test.as('-');
+update organizations set can_host_projects = true where id = test.id('QZorg');
+set role authenticated;
+select test.as('QZ');
+select test.keep('n619', jsonb_build_object('on', set_crew_supply(test.id('QZorg'), true), 'hire', disable_hiring(test.id('QZorg')),
+  'off', set_crew_supply(test.id('QZorg'), false), 'hire2', disable_hiring(test.id('QZorg'))));
+reset role;
+select test.as('-');
+select test.ok('N619 Zelf mensen inhuren uitzetten kan pas als Crew leveren uit staat',
+  test.got('n619') ->> 'on' = 'ok' and test.got('n619') ->> 'hire' = 'crew_on'
+  and test.got('n619') ->> 'off' = 'ok' and test.got('n619') ->> 'hire2' = 'ok'
+  and (select not can_host_projects and not can_supply_crew from organizations where id = test.id('QZorg')));
+
+-- Leverancier toevoegen and Herinner (J10 4)
+select test.keep('n620a', create_supplier_invite(test.id('P'), test.id('A'), 'Crew C', 'QO@test.nl', null));
+select test.put('scC', (test.got('n620a') ->> 'connectionId')::uuid);
+select test.keep('n620', jsonb_build_object(
+  'lead', remind_supplier_invite(test.id('L'), test.id('scC')), 'supplier', remind_supplier_invite(test.id('QO'), test.id('scC')),
+  'ok', remind_supplier_invite(test.id('P'), test.id('scC')), 'again', remind_supplier_invite(test.id('O'), test.id('scC'))));
+set role authenticated;
+select test.as('P');
+select test.keep('n620o', (select e from jsonb_array_elements(supplier_overview(test.id('A'))) e where e ->> 'id' = test.id('scC')::text));
+select test.as('QO');
+select test.keep('n620s', (select e from jsonb_array_elements(supplier_overview(test.id('Q'))) e where e ->> 'id' = test.id('scC')::text));
+reset role;
+select test.as('-');
+select test.ok('N620 Herinner: de leverancier hoort het nog een keer, een keer per dag, alleen door eigenaar of planner van het bedrijf',
+  test.got('n620a') ->> 'code' = 'ok' and (test.got('n620a') ->> 'known')::boolean
+  and test.got('n620') -> 'lead' ->> 'code' = 'not_allowed' and test.got('n620') -> 'supplier' ->> 'code' = 'not_allowed'
+  and test.got('n620') -> 'ok' ->> 'code' = 'ok' and lower(test.got('n620') -> 'ok' ->> 'email') = 'qo@test.nl'
+  and jsonb_array_length(test.got('n620') -> 'ok' -> 'notificationIds') = 2
+  and test.got('n620') -> 'again' ->> 'code' = 'rate_limited'
+  and (select count(*) from notifications where kind = 'supplier_added' and subject_id = test.id('scC')) = 4
+  and (test.got('n620o') ->> 'remindedToday')::boolean and test.got('n620o') ->> 'state' = 'invited'
+  and not (test.got('n620s') ->> 'remindedToday')::boolean and test.got('n620s') ->> 'side' = 'supplier');
+update supplier_connections set reminded_at = now() - interval '1 day' where id = test.id('scC');
+select test.keep('n621', jsonb_build_object('next', remind_supplier_invite(test.id('P'), test.id('scC')),
+  'accept', accept_supplier_connection(test.id('QO'), test.id('scC')),
+  'after', remind_supplier_invite(test.id('P'), test.id('scC'))));
+select test.ok('N621 de dag erna kan het weer; na accepteren is er niets meer te herinneren',
+  test.got('n621') -> 'next' ->> 'code' = 'ok' and test.got('n621') -> 'accept' ->> 'code' = 'ok'
+  and test.got('n621') -> 'after' ->> 'code' = 'wrong_state');
+select test.keep('n622', jsonb_build_object(
+  'added', (select jsonb_agg(to_jsonb(r)) from crew_mail_rows(test.ids_of('n620a')) r),
+  'accepted', (select jsonb_agg(to_jsonb(r)) from crew_mail_rows((select array_agg((x #>> '{}')::uuid)
+                 from jsonb_array_elements(test.got('n621') -> 'accept' -> 'notificationIds') x)) r)));
+select test.ok('N622 de mail van toevoegen en accepteren: wie het deed, het andere bedrijf, en de groep van die kant',
+  jsonb_array_length(test.got('n622') -> 'added') = 2
+  and (select bool_and(e ->> 'kind' = 'supplier_added' and e ->> 'audience' = 'supplier' and e ->> 'group' = 'crew'
+                       and e ->> 'actor_name' = person_name(test.id('P')) and e ->> 'org_name' = org_display_name(test.id('A'))
+                       and e ->> 'supplier_connection_id' = test.id('scC')::text and e ->> 'date' is null)
+         from jsonb_array_elements(test.got('n622') -> 'added') e)
+  and (select array_agg(lower(e ->> 'to_email') order by e ->> 'to_email') from jsonb_array_elements(test.got('n622') -> 'added') e)
+      = array['qo@test.nl', 'qp@test.nl']
+  and jsonb_array_length(test.got('n622') -> 'accepted') = test.managers('A')
+  and (select bool_and(e ->> 'audience' = 'hiring' and e ->> 'group' = 'planning' and e ->> 'actor_name' = person_name(test.id('QO'))
+                       and e ->> 'org_name' = 'Crew C')
+         from jsonb_array_elements(test.got('n622') -> 'accepted') e));
+
+-- The P.12 control: a price only with a confirmed agreement for the day; a role without a price, none; a
+-- projectleider none at all.
+select test.keep('n623a', propose_crew_agreement(test.id('P'), test.id('scC'), null, null, current_date, current_date + 31,
+  jsonb_build_array(jsonb_build_object('workRoleId', test.id('wrP4'), 'rateCents', 3500, 'rateUnit', 'hour')),
+  '{"surcharge_evening_pct": 125}', 'Zoals besproken'));
+select test.put('agC1', (test.got('n623a') ->> 'agreementId')::uuid);
+set role authenticated;
+select test.as('P');
+select test.keep('n623p', jsonb_build_object('proposed', crew_agreement_price(test.id('scC'), test.id('rP12'), current_date + 10)));
+reset role;
+select test.as('-');
+select test.keep('n623c', respond_to_crew_agreement(test.id('QO'), test.id('agC1'), true));
+set role authenticated;
+select test.as('P');
+select test.keep('n623', jsonb_build_object(
+  'day', crew_agreement_price(test.id('scC'), test.id('rP12'), current_date + 10),
+  'noRate', crew_agreement_price(test.id('scC'), test.id('rP12b'), current_date + 10),
+  'after', crew_agreement_price(test.id('scC'), test.id('rP12'), current_date + 40),
+  'before', crew_agreement_price(test.id('scC'), test.id('rP12'), current_date - 1)));
+select test.ok('N623 een prijs alleen met een bevestigde afspraak voor die dag; een rol zonder prijs heeft er geen',
+  test.got('n623p') -> 'proposed' = 'null'::jsonb and test.got('n623c') ->> 'code' = 'ok'
+  and (test.got('n623') -> 'day' ->> 'rateCents')::int = 3500 and test.got('n623') -> 'day' ->> 'rateUnit' = 'hour'
+  and test.got('n623') -> 'day' ->> 'agreementId' = test.id('agC1')::text
+  and (test.got('n623') -> 'day' -> 'surcharges' ->> 'surcharge_evening_pct')::int = 125
+  and test.got('n623') -> 'noRate' = 'null'::jsonb and test.got('n623') -> 'after' = 'null'::jsonb
+  and test.got('n623') -> 'before' = 'null'::jsonb);
+select test.as('L');
+select test.ok('N624 een projectleider ziet nergens een prijs: geen prijs, geen afspraak, geen relatie, geen lijst en geen paneel',
+  crew_agreement_price(test.id('scC'), test.id('rP12'), current_date + 10) is null
+  and (select count(*) from crew_agreements) = 0 and (select count(*) from crew_agreement_rates) = 0
+  and (select count(*) from crew_agreement_proposals) = 0 and (select count(*) from supplier_connections) = 0
+  and supplier_overview(test.id('A')) is null and crew_agreement_detail(test.id('agC1')) is null);
+select test.as('QL');
+select test.ok('N624b ook bij de leverancier ziet een projectleider de afspraak niet',
+  (select count(*) from crew_agreements) = 0 and supplier_overview(test.id('Q')) is null
+  and crew_agreement_detail(test.id('agC1')) is null);
+reset role;
+select test.as('-');
+select test.keep('n625', jsonb_build_object(
+  'proposed', (select jsonb_agg(to_jsonb(r)) from crew_mail_rows(test.ids_of('n623a')) r),
+  'confirmed', (select jsonb_agg(to_jsonb(r)) from crew_mail_rows(test.ids_of('n623c')) r)));
+select test.ok('N625 de mail van een voorstel en een bevestiging: wie, het andere bedrijf, de eerste dag, en de groep per kant',
+  jsonb_array_length(test.got('n625') -> 'proposed') = 2
+  and (select bool_and(e ->> 'kind' = 'supplier_proposed' and e ->> 'group' = 'crew' and e ->> 'actor_name' = person_name(test.id('P'))
+                       and e ->> 'agreement_id' = test.id('agC1')::text)
+         from jsonb_array_elements(test.got('n625') -> 'proposed') e)
+  and jsonb_array_length(test.got('n625') -> 'confirmed') = test.managers('A') + 2
+  and (select count(*) from jsonb_array_elements(test.got('n625') -> 'confirmed') e
+        where e ->> 'audience' = 'hiring' and e ->> 'group' = 'planning' and e ->> 'org_name' = 'Crew C') = test.managers('A')
+  and (select count(*) from jsonb_array_elements(test.got('n625') -> 'confirmed') e
+        where e ->> 'audience' = 'supplier' and e ->> 'group' = 'crew' and e ->> 'org_name' = org_display_name(test.id('A'))) = 2
+  and (select bool_and((e ->> 'date')::date = current_date and e ->> 'actor_name' = person_name(test.id('QO')))
+         from jsonb_array_elements(test.got('n625') -> 'confirmed') e)
+  and test.no_price(test.ids_of('n620a') || test.ids_of('n623a') || test.ids_of('n623c')));
+select test.ok('N626 de melding van een bevestiging noemt de eerste dag, zonder prijs',
+  (select bool_and(notification_item(n) -> 'vars' ->> 'date' = current_date::text
+                   and notification_item(n) -> 'vars' ->> 'orgName' is not null
+                   and position('3500' in (notification_item(n) -> 'vars')::text) = 0)
+     from notifications n where n.kind = 'supplier_confirmed' and n.subject_id = test.id('agC1')));
+set role authenticated;
+select test.as('QO');
+select test.keep('n627s', crew_agreement_detail(test.id('agC1')));
+select test.as('P');
+select test.keep('n627h', crew_agreement_detail(test.id('agC1')));
+select test.ok('N627 het paneel zegt van welke kant je kijkt, de stand van de relatie en de naam van de ander',
+  test.got('n627s') ->> 'side' = 'supplier' and test.got('n627s') ->> 'otherName' = test.got('n622') -> 'added' -> 0 ->> 'org_name'
+  and test.got('n627s') ->> 'connectionState' = 'active' and (test.got('n627s') -> 'rates' -> 0 ->> 'rateCents')::int = 3500
+  and test.got('n627h') ->> 'side' = 'hiring_org' and test.got('n627h') ->> 'otherName' = 'Crew C'
+  and test.got('n627h') ->> 'state' = 'confirmed');
+reset role;
+select test.as('-');
+
+-- Een maand voor het einde (J10 5): 31 days away nothing; a confirmed agreement that takes over the next day, nothing.
+select test.keep('n628', jsonb_build_object('far', to_jsonb(crew_agreements_ending())));
+select test.keep('n628a', propose_crew_agreement(test.id('P'), test.id('scC'), null, null, current_date + 32, current_date + 120,
+  jsonb_build_array(jsonb_build_object('workRoleId', test.id('wrP4'), 'rateCents', 4000, 'rateUnit', 'hour')), null, null));
+select test.put('agC2', (test.got('n628a') ->> 'agreementId')::uuid);
+select respond_to_crew_agreement(test.id('QO'), test.id('agC2'), true);
+update crew_agreements set valid_until = current_date + 30 where id = test.id('agC1');
+update crew_agreements set valid_from = current_date + 31 where id = test.id('agC2');
+select test.keep('n628', test.got('n628') || jsonb_build_object('next', to_jsonb(crew_agreements_ending())));
+select test.ok('N628 een maand voor het einde: op 31 dagen niets, en niets als de volgende afspraak de dag erna ingaat',
+  (select state = 'confirmed' from crew_agreements where id = test.id('agC2'))
+  and not exists (select 1 from notifications where kind = 'supplier_ending' and subject_id in (test.id('agC1'), test.id('agC2'))));
+-- The next one ends from its first day, so it never holds: now both sides hear that the first one runs out.
+select test.keep('n629e', end_crew_agreement(test.id('P'), test.id('agC2'), current_date + 31));
+select test.keep('n629', to_jsonb(crew_agreements_ending()));
+select test.ok('N629 dertig dagen voor de laatste dag horen eigenaar en planners van beide kanten het, een keer, met de laatste dag',
+  test.got('n629e') ->> 'code' = 'ok'
+  and (select count(*) from notifications where kind = 'supplier_ending' and subject_id = test.id('agC1') and reminder_day = current_date
+         and profile_id in (test.id('O'), test.id('P'), test.id('QO'), test.id('QP'))) = 4
+  and (select count(*) from notifications where kind = 'supplier_ending' and subject_id = test.id('agC1')) = test.managers('A') + 2
+  and (select count(*) from notifications where kind = 'supplier_ending' and subject_id = test.id('agC2') and reminder_day is not null) = 0
+  and (select bool_and(notification_item(n) -> 'vars' ->> 'date' = (current_date + 30)::text)
+         from notifications n where n.kind = 'supplier_ending' and n.subject_id = test.id('agC1')));
+select test.keep('n630', jsonb_build_object('again', to_jsonb(crew_agreements_ending()), 'pending', to_jsonb(pending_crew_mails())));
+select test.ok('N630 de volgende dag niet nog een keer; send-reminders mailt alleen wat het zelf maakte',
+  jsonb_array_length(test.got('n630') -> 'again') = 0
+  and (select array_agg(x #>> '{}' order by x #>> '{}') from jsonb_array_elements(test.got('n630') -> 'pending') x)
+      = (select array_agg(id::text order by id::text) from notifications where kind = 'supplier_ending' and subject_id = test.id('agC1')));
+select test.keep('n631', jsonb_build_object(
+  'reminder', (select jsonb_agg(to_jsonb(r)) from crew_mail_rows(array(select (x #>> '{}')::uuid
+                 from jsonb_array_elements(test.got('n630') -> 'pending') x)) r),
+  'early', (select jsonb_agg(to_jsonb(r)) from crew_mail_rows(test.ids_of('n629e')) r)));
+select reminder_emailed(id) from notifications where kind = 'supplier_ending' and subject_id = test.id('agC1');
+select test.ok('N631 de mail van het aflopen: de laatste dag, de groep per kant, geen prijs; daarna staat hij als gemaild',
+  jsonb_array_length(test.got('n631') -> 'reminder') = test.managers('A') + 2
+  and (select bool_and((e ->> 'date')::date = current_date + 30 and e ->> 'actor_name' is null
+                       and e ->> 'group' = case e ->> 'audience' when 'hiring' then 'planning' else 'crew' end)
+         from jsonb_array_elements(test.got('n631') -> 'reminder') e)
+  and (select count(*) from jsonb_array_elements(test.got('n631') -> 'reminder') e where e ->> 'audience' = 'supplier') = 2
+  and jsonb_array_length(test.got('n631') -> 'early') = 2
+  and (select bool_and(e ->> 'actor_name' = person_name(test.id('P')) and (e ->> 'date')::date = current_date + 31
+                       and e ->> 'audience' = 'supplier')
+         from jsonb_array_elements(test.got('n631') -> 'early') e)
+  and test.no_price(array(select id from notifications where kind like 'supplier\_%'))
+  and cardinality(pending_crew_mails()) = 0);
+-- Ended early with a last day 20 days away: the reminder comes within the month too, and who heard of the end
+-- does not hear it again.
+select test.keep('n632a', create_supplier_invite(test.id('X'), test.id('Xorg'), 'Crew C', 'QP@test.nl', null));
+select test.put('scX', (test.got('n632a') ->> 'connectionId')::uuid);
+select accept_supplier_connection(test.id('QP'), test.id('scX'));
+select test.put('agX', (propose_crew_agreement(test.id('X'), test.id('scX'), null, null, current_date, current_date + 90,
+  jsonb_build_array(jsonb_build_object('workRoleId', test.id('wrX'), 'rateCents', 4500, 'rateUnit', 'hour')), null, null) ->> 'agreementId')::uuid);
+select respond_to_crew_agreement(test.id('QO'), test.id('agX'), true);
+select test.keep('n632e', end_crew_agreement(test.id('X'), test.id('agX'), current_date + 21));
+select crew_agreements_ending();
+select test.ok('N632 eerder beeindigd op twintig dagen: binnen de maand komt het ook; wie dat al hoorde, hoort het niet nog een keer; de ander wel',
+  jsonb_array_length(test.got('n632e') -> 'notificationIds') = 2
+  and (select count(*) from notifications where kind = 'supplier_ending' and subject_id = test.id('agX')
+         and profile_id in (test.id('QO'), test.id('QP'))) = 2
+  and (select count(*) from notifications where kind = 'supplier_ending' and subject_id = test.id('agX')
+         and reminder_day is not null and profile_id in (test.id('QO'), test.id('QP'))) = 0
+  and (select count(*) from notifications where kind = 'supplier_ending' and subject_id = test.id('agX')
+         and reminder_day is not null and profile_id = test.id('X')) = 1
+  and (select bool_and(notification_item(n) -> 'vars' ->> 'date' = (current_date + 20)::text)
+         from notifications n where n.kind = 'supplier_ending' and n.subject_id = test.id('agX')));
+-- Ended before it held, or from today: the bell and the mail never name a day before it starts or a day that passed.
+select test.put('agY', (propose_crew_agreement(test.id('X'), test.id('scX'), null, null, current_date + 40, current_date + 60,
+  jsonb_build_array(jsonb_build_object('workRoleId', test.id('wrX'), 'rateCents', 4500, 'rateUnit', 'hour')), null, null) ->> 'agreementId')::uuid);
+select respond_to_crew_agreement(test.id('QO'), test.id('agY'), true);
+select test.keep('n637e', end_crew_agreement(test.id('X'), test.id('agY'), current_date + 1));
+select test.keep('n637', jsonb_build_object(
+  'before', (select jsonb_agg(notification_item(n) -> 'vars' ->> 'date') from notifications n
+              where n.kind = 'supplier_ending' and n.subject_id = test.id('agY')),
+  'mail', (select jsonb_agg(r.date) from crew_mail_rows(test.ids_of('n637e')) r)));
+update crew_agreements set valid_from = current_date - 5, ended_from = current_date where id = test.id('agY');
+select test.ok('N637 eerder beeindigd voor de eerste dag noemt de eerste dag, vanaf vandaag noemt vandaag; de melding opent de afspraak',
+  test.got('n637e') ->> 'code' = 'ok'
+  and (select bool_and(notification_item(n) -> 'target' ->> 'agreementId' = test.id('agY')::text
+                       and notification_item(n) -> 'target' ->> 'supplierConnectionId' = test.id('scX')::text)
+         from notifications n where n.subject_id = test.id('agY')) and jsonb_array_length(test.got('n637e') -> 'notificationIds') = 2
+  and (select bool_and(x #>> '{}' = (current_date + 40)::text) from jsonb_array_elements(test.got('n637') -> 'before') x)
+  and (select bool_and((x #>> '{}')::date = current_date + 40) from jsonb_array_elements(test.got('n637') -> 'mail') x)
+  and jsonb_array_length(test.got('n637') -> 'mail') = 2
+  and (select bool_and(notification_item(n) -> 'vars' ->> 'date' = current_date::text)
+         from notifications n where n.kind = 'supplier_ending' and n.subject_id = test.id('agY'))
+  and (select bool_and(r.date = current_date) from crew_mail_rows(test.ids_of('n637e')) r));
+
+-- The row (J10 4): during a replacement proposal the roles of the agreement that holds today still count; ended early
+-- and over, it is ended and not expired; the panel lists as earlier only what came before.
+select test.put('agZ', (propose_crew_agreement(test.id('X'), test.id('scX'), null, test.id('agX'), current_date + 5, current_date + 80,
+  jsonb_build_array(jsonb_build_object('workRoleId', test.id('wrX'), 'rateCents', 4600, 'rateUnit', 'hour')), null, null) ->> 'agreementId')::uuid);
+select test.keep('n638', jsonb_build_object('proposed', crew_agreement_word(test.id('scX'), 'hiring_org')));
+select respond_to_crew_agreement(test.id('QO'), test.id('agZ'), false);
+update crew_agreements set valid_from = current_date - 20, ended_from = current_date - 6 where id = test.id('agX');
+select test.keep('n638', test.got('n638') || jsonb_build_object('ended', crew_agreement_word(test.id('scX'), 'supplier')));
+set role authenticated;
+select test.as('X');
+select test.keep('n638', test.got('n638') || jsonb_build_object(
+  'earlierY', crew_agreement_detail(test.id('agY')) -> 'earlier', 'earlierX', crew_agreement_detail(test.id('agX')) -> 'earlier'));
+reset role;
+select test.as('-');
+select test.ok('N638 de rij telt tijdens een voorstel de rollen die gelden, eerder beeindigd is beeindigd, en eerder is alleen wat ervoor lag',
+  test.got('n638') -> 'proposed' ->> 'word' = 'proposed' and (test.got('n638') -> 'proposed' ->> 'roles')::int = 1
+  and test.got('n638') -> 'ended' ->> 'word' = 'ended' and test.got('n638') -> 'ended' ->> 'endedFrom' = current_date::text
+  and test.got('n638') -> 'ended' ->> 'id' = test.id('agY')::text
+  and jsonb_array_length(test.got('n638') -> 'earlierY') = 1 and test.got('n638') -> 'earlierY' -> 0 ->> 'id' = test.id('agX')::text
+  and jsonb_array_length(test.got('n638') -> 'earlierX') = 0);
+
+-- The audit: who added, accepted and confirmed (J10 8).
+select test.ok('N633 de relatie en de afspraak staan in de audit van het bedrijf, met wie het deed',
+  (select count(*) from audit_log where table_name = 'supplier_connections' and record_id = test.id('scC') and action = 'insert'
+         and actor_id = test.id('P') and org_id = test.id('A')) = 1
+  and (select count(*) from audit_log where table_name = 'supplier_connections' and record_id = test.id('scC') and action = 'update'
+         and actor_id = test.id('QO') and after ->> 'state' = 'active' and before ->> 'state' = 'invited') = 1
+  and (select count(*) from audit_log where table_name = 'crew_agreements' and record_id = test.id('agC1') and action = 'update'
+         and actor_id = test.id('QO') and org_id = test.id('A') and after ->> 'state' = 'confirmed' and before ->> 'state' = 'proposed') = 1
+  and (select count(*) from audit_log where table_name = 'crew_agreements' and record_id = test.id('agX') and org_id = test.id('Xorg')) >= 2);
+
+-- Uitzetten: not while a request is open; after withdrawing it, yes.
+select test.keep('n634r', request_crew(test.id('P'), test.id('scC'),
+  jsonb_build_array(jsonb_build_object('shiftId', test.id('shP12'), 'roleId', test.id('rP12'), 'count', 1)), null));
+set role authenticated;
+select test.as('QO');
+select test.keep('n634', jsonb_build_object('busy', set_crew_supply(test.id('Q'), false)));
+reset role;
+select test.as('-');
+select withdraw_crew_request(test.id('P'), (test.got('n634r') ->> 'requestId')::uuid);
+set role authenticated;
+select test.as('QO');
+select test.keep('n634', test.got('n634') || jsonb_build_object('off', set_crew_supply(test.id('Q'), false)));
+reset role;
+select test.as('-');
+select test.ok('N634 Crew leveren uitzetten kan niet zolang er een aanvraag openstaat, daarna wel, met de audit',
+  test.got('n634r') ->> 'code' = 'ok' and test.got('n634') ->> 'busy' = 'conflict' and test.got('n634') ->> 'off' = 'ok'
+  and not (select can_supply_crew from organizations where id = test.id('Q'))
+  and (select count(*) from audit_log where table_name = 'organizations' and record_id = test.id('Q')) = 2
+  and propose_crew_agreement(test.id('P'), test.id('scC'), null, null, current_date + 130, current_date + 200,
+        jsonb_build_array(jsonb_build_object('workRoleId', test.id('wrP4'), 'rateCents', 1, 'rateUnit', 'hour')), null, null) ->> 'code' = 'closed');
+set role authenticated;
+select test.as('P');
+select test.ok('N635 de browser roept de herinnering, het aflopen en de mails niet aan',
+  test.throws($$select remind_supplier_invite(auth.uid(), test.id('scC'))$$)
+  and test.throws($$select crew_agreements_ending()$$) and test.throws($$select pending_crew_mails()$$)
+  and test.throws($$select * from crew_mail_rows(array[gen_random_uuid()])$$)
+  and test.throws($$select disable_hiring_without_crew(test.id('A'))$$)
+  and test.throws($$select notification_item_without_crew_dates(n) from notifications n limit 1$$));
+reset role;
+select test.as('-');
+set role anon;
+select test.ok('N636 zonder inloggen zet niemand Crew leveren aan',
+  test.throws($$select set_crew_supply(gen_random_uuid(), true)$$));
+reset role;
+select test.as('-');
+
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

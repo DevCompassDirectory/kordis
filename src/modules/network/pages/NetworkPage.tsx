@@ -1,17 +1,22 @@
 // E10 Netwerk: the people a company works with (ARCHITECTUUR 3.64). Owner and planner see everyone and
 // invite; a project lead sees only the people on his own projects, the database gives only those.
 // Uitvragen came with 2.14, the agreements with 2.5. With a period chosen, each person gets a column: can be
-// asked, or not available, never why (step 3.1, ARCHITECTUUR 3.82).
+// asked, or not available, never why (step 3.1, ARCHITECTUUR 3.82). Crew suppliers (P.12, E10 9) stand in the list as
+// a business: the name, the place, the word Crew-leverancier and the word of the agreement (J10), never a price;
+// opening goes to the agreement in J10. Only owner and planner: supplier_overview gives a project lead nothing.
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import { Link } from "react-router";
 import { useActiveParty } from "~/core/auth/activeParty";
 import { hasPermission } from "~/core/auth/permissions";
 import { addDays, formatMomentDate } from "~/core/i18n/format";
+import "~/core/i18n/crew";
 import "~/core/i18n/network";
 import { useText } from "~/core/i18n/useText";
 import { PageShell } from "~/core/layout";
 import { href } from "~/core/routing/paths";
-import { Button, DateInput, Disclosure, EmptyState, ErrorState, Field, InlineNotice, List, ListRow, Select, Skeleton, TextInput } from "~/core/ui";
+import { Button, Checkbox, DateInput, Disclosure, EmptyState, ErrorState, Field, InlineNotice, List, ListRow, Select, Skeleton, TextInput } from "~/core/ui";
+import { agreementWordText, crewKeys, fetchSupplierOverview, type SupplierRow } from "~/modules/crew";
 import { GroupDialog } from "~/modules/network/components/GroupDialog";
 import { InviteDialog } from "~/modules/network/components/InviteDialog";
 import { NetworkTabs } from "~/modules/network/components/NetworkTabs";
@@ -33,6 +38,13 @@ export default function NetworkPage() {
   const [inviting, setInviting] = useState(false);
   const [grouping, setGrouping] = useState(false);
   const manage = role !== null && hasPermission(role, "network.manage");
+  const crewAllowed = role !== null && hasPermission(role, "crew_agreement.manage");
+  const suppliers = useQuery({ queryKey: crewKeys.overview(orgId), queryFn: () => fetchSupplierOverview(orgId!), enabled: orgId !== null && crewAllowed });
+  const [onlySuppliers, setOnlySuppliers] = useState(false);
+  const supplierRows = useMemo(() => {
+    const query = filter.search.trim().toLowerCase();
+    return (suppliers.data ?? []).filter((r) => r.side === "hiring_org" && r.state === "active" && (!query || r.name.toLowerCase().includes(query)));
+  }, [suppliers.data, filter.search]);
   const rows = useMemo(() => network.data ?? [], [network.data]);
   const list = useMemo(() => filterNetwork(rows, filter), [rows, filter]);
   const choices = useMemo(() => certificateChoices(rows), [rows]);
@@ -73,7 +85,14 @@ export default function NetworkPage() {
           <div className="flex flex-col gap-6">
             {role === "project_lead" && <InlineNotice title={text("network.lead.note")} />}
             {manage && orgId && <PendingInvites side="hiring_org" orgId={orgId} items={pending} onChange={refresh} />}
-            {active.length === 0 ? (
+            {crewAllowed && (
+              <Checkbox name="only-suppliers" checked={onlySuppliers} onChange={setOnlySuppliers}>
+                {text("network.filter.suppliers")}
+              </Checkbox>
+            )}
+            {onlySuppliers ? (
+              <Suppliers rows={supplierRows} />
+            ) : active.length === 0 ? (
               <EmptyState title={text("network.empty.title")} body={text("network.empty.body")} />
             ) : (
               <div className="flex flex-col gap-5">
@@ -137,6 +156,7 @@ export default function NetworkPage() {
                 )}
               </div>
             )}
+            {!onlySuppliers && supplierRows.length > 0 && <Suppliers rows={supplierRows} />}
             {ended.length > 0 && (
               <Disclosure summary={text("network.filter.earlier")}>
                 <List columns={["minmax(0,1fr)", "auto"]}>
@@ -157,5 +177,32 @@ export default function NetworkPage() {
       {orgId && <InviteDialog orgId={orgId} side="hiring_org" open={inviting} onClose={() => setInviting(false)} onInvited={refresh} />}
       {orgId && <GroupDialog orgId={orgId} open={grouping} onClose={() => setGrouping(false)} onSaved={() => void groups.refetch()} />}
     </div>
+  );
+}
+
+/** The crew suppliers of the company as businesses (E10 9): opening goes to the agreement in J10. */
+function Suppliers({ rows }: { rows: SupplierRow[] }) {
+  const text = useText();
+  if (rows.length === 0) {
+    return (
+      <EmptyState
+        title={text("network.filter.suppliers")}
+        body={text("network.suppliers.empty")}
+        action={<Link to={href("networkSuppliers")}>{text("network.suppliers.empty.link")}</Link>}
+      />
+    );
+  }
+  return (
+    <List columns={["minmax(0,1fr)", "auto", "auto", "auto"]}>
+      {rows.map((row) => (
+        <ListRow
+          key={row.id}
+          stackOnPhone
+          href={"id" in row.agreement ? `${href("networkSuppliers")}?afspraak=${row.agreement.id}` : href("networkSuppliers")}
+          primary={<span data-supplier={row.id}>{row.name}</span>}
+          secondary={[row.city ?? "", text("network.row.supplier"), agreementWordText(row.agreement, row.name, text)]}
+        />
+      ))}
+    </List>
   );
 }

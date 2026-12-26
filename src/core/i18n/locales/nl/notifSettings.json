@@ -13,5 +13,9 @@
   "signing.why": "Een ander wacht op je handtekening.",
   "saved": "Opgeslagen",
   "bothOrgs": "Deze keuzes gelden voor jou, bij elke onderneming waarvoor je werkt.",
-  "noAds": "Kordis mailt alleen over wat er in je account gebeurt. Nieuws over Kordis krijg je alleen als je je daar apart voor aanmeldt."
+  "noAds": "Kordis mailt alleen over wat er in je account gebeurt. Nieuws over Kordis krijg je alleen als je je daar apart voor aanmeldt.",
+  "group.planning": "Planning",
+  "group.crew": "Crew leveren",
+  "planning.what": "Ingeplande, gewijzigde en vervallen shifts, voorstellen over dagen en tijden, de bevestigde planning, afmeldingen, namen van een leverancier, afspraken met crew-leveranciers en de terugblik na een klus.",
+  "crew.what": "Aanvragen van je opdrachtgevers, gewijzigde shifts, afmeldingen van je crew en de afspraken met je opdrachtgevers."
 }

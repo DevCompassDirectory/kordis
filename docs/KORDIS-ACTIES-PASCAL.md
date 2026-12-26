@@ -1,6 +1,6 @@
 # Wat Pascal zelf nog moet doen
 
-**Bijgewerkt:** 24-12-2026, na stap 3.3
+**Bijgewerkt:** 25-12-2026, na stap P.12
 
 Dit zijn de stappen die Claude Code niet kan of mag doen: wat geld kost, een account, een sleutel, of een keuze die bij Pascal ligt. Is een stap gedaan, zeg het dan in de sessie. Claude Code kijkt hem na waar dat kan en zet hem bij 10, Wat al staat. Daar kijkt Claude Code ook bij de volgende stappen.
 
@@ -37,6 +37,7 @@ Gebruik twee eigen accounts, een als bedrijf en een als zzp'er, of het testaccou
 19. **Meldingen** (3.3), 0064 en `send-reminders` staan in het project: doe als bedrijf iets dat de zzp'er raakt (uitnodigen, een bericht) en kijk als zzp'er of de bel het aantal toont, of de regel naar de klus gaat en op gelezen springt, en of Alles gelezen werkt. Zet bij Instellingen, Meldingen de groep Klus uit, nodig opnieuw uit: de melding komt, de mail niet. Zet hem weer aan. Lees de teksten onder Bij het bouwen erbij (3.3) in TEKSTEN-APP-M3 en de mails `mail.deadline.*` Bij het account van info@ staat het e-mailadres als achternaam; pas dat aan bij Instellingen, Account, dan klopt de naam in de meldingen.
 20. **Agenda koppelen** (3.4), 0065, `ical-feed` en `create-calendar-feed` staan in het project: maak als zzp'er bij Instellingen, Agenda koppelen een adres en voeg het toe aan de agenda op je telefoon (Google op een computer, Apple op de iPhone). Kijk of een geaccepteerde klus erin staat, zonder prijs. Zet het adres uit: bij het volgende ophalen verdwijnt de klus. Doe hetzelfde als planner vanaf een project, onder Meer. Lees de teksten onder Bij het bouwen erbij (3.4) in TEKSTEN-APP-M3.
 21. **Signalen** (3.5), 0066 staat in het project: open Kordis in twee vensters, als bedrijf en als zzp'er. Laat de zzp'er een klus accepteren of een document tekenen: bij het bedrijf gaat het getal bij de bel meteen omhoog, en de pagina die open staat ververst zichzelf, zonder dat je herlaadt.
+22. **Crew-leveranciers en afspraken** (P.12), zodra 0083 en de zeven functies in het project staan. Gebruik twee ondernemingen: een die inhuurt en een tweede die crew levert. Zet bij de tweede als eigenaar bij Instellingen, Modules Crew leveren aan. Voeg bij de eerste op Netwerk, tab Afspraken, de tweede toe als leverancier met het adres van de eigenaar of planner daar, en kijk of de melding en `mail.crew.supplierAdded` aankomen. Probeer Herinner, ook een tweede keer op dezelfde dag. Accepteer bij de tweede onder Mijn opdrachtgevers. Vul bij de eerste een afspraak in zoals besproken, doe bij de tweede een tegenvoorstel, en bevestig bij de eerste. Lees de mails `mail.crew.*` en de regels bij de bel: nergens een bedrag. Log daarna in als projectleider van de eerste: je ziet de tab Afspraken niet, en nergens een prijs. Probeer ook Crew leveren uit te zetten, en bij een zzp'er Zelf inhuren uit te zetten terwijl Crew leveren aan staat. De tekst bij Aanzetten noemt al de menugroep Crew leveren; die komt pas in P.13.
 
 ## 3. Het domein en de mail
 
@@ -82,6 +83,7 @@ Zonder koppeling staat een KvK-nummer op Nog niet gecontroleerd. Verder werkt al
 6. **De regeling met het bedrag van € 39** voor het rechtsvermoeden, in de Staatscourant (zoek.officielebekendmakingen.nl). Geef de link, dan lees ik hem en verbeter ik het artikel.
 7. **De landenregels nakijken** (2.13), in `supabase/migrations/0053_country_rules_v1.sql`: zeg per regel bevestigd of bewust zo gelaten. gov.uk noemt de ETA voor het VK als vereiste; zeg of hij een regel wordt. De SVB noemt bij de A1 minstens twee maanden werk als zelfstandige in Nederland.
 8. **Planning in de kern (24-12).** Besloten: heel Planning hoort bij de kern en komt voor de pilot, en de kern kost € 49,50. Wat jij nog doet: de paginadocumenten van Planning nakijken (BOUWPLAN P.2, ze staan er sinds 24-12, de keuzes in ARCHITECTUUR 3.89), en daarna zeggen of de pilot in april blijft. De nieuwe voorwaarden en pilotafspraak lees je in P.1.
+9. **De linkpagina voor een nieuwe leverancier** (P.12, ARCHITECTUUR 3.107), voor de pilot afloopt. Tijdens de pilot gaat `mail.crew.supplierInvite` niet: je voegt alleen een leverancier toe die al met Kordis werkt en Crew leveren aan heeft. Na de pilot krijgt een ander adres een mail met Uitnodiging bekijken. Kies dan waar die knop heen gaat: welke pagina, met registreren als bedrijf en daarna Crew leveren aan. Een route van een linkpagina verandert nooit meer nadat er een mail mee is verstuurd, dus deze keuze is moeilijk terug te draaien.
 
 ## 8. Juridisch
 

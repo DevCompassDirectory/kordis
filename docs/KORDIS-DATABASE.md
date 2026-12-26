@@ -4394,6 +4394,20 @@ Twee regels die uit ervaring komen: **bestanden krijgen nooit de originele besta
 | `request-agreement-signature` | HTTP | eigenaar of planner | De vaste afspraak als document maken, beide verzoeken aanmaken, afspraak op `awaiting_signature` |
 | `end-standing-agreement` | HTTP | een van beide kanten | Afspraak op `ended` voor nieuwe klussen. Bij een nieuwe versie: de oude eindigt op de dag dat de nieuwe ingaat |
 
+**Crew-leveranciers (J10, stap P.12)**
+
+Alle zeven met een sessie, dus zonder `--no-verify-jwt`. Ze roepen de functie van 15.10 aan met `p_actor`, en mailen daarna de meldingen uit `notificationIds` via `crew_mail_rows` en `mail_wanted` (ARCHITECTUUR 3.107). Een mail noemt nooit een bedrag.
+
+| Functie | Aanroep | Wie | Wat het doet |
+|---|---|---|---|
+| `invite-crew-supplier` | HTTP | eigenaar of planner van wie inhuurt | Leverancier toevoegen met `create_supplier_invite`. Tijdens de pilot zonder token: een bekende leverancier krijgt `mail.crew.supplierAdded`, een ander adres geeft `no_supplier`. Hooguit 30 per uur |
+| `remind-crew-supplier` | HTTP | eigenaar of planner van wie inhuurt | Herinner bij een open uitnodiging met `remind_supplier_invite` (0083): `mail.crew.supplierAdded` opnieuw, hooguit een keer per dag (`rate_limited`) |
+| `accept-crew-supplier` | HTTP | eigenaar of planner van de leverancier | Accepteren met `accept_supplier_connection`; wie inhuurt krijgt `mail.crew.supplierAccepted` |
+| `end-crew-supplier` | HTTP | eigenaar of planner van een van beide kanten | Intrekken, Dit is niet voor ons en De relatie beeindigen, met `end_supplier_connection`. Geen mail |
+| `propose-crew-agreement` | HTTP | eigenaar of planner, het eerste voorstel alleen wie inhuurt | Een voorstel, een tegenvoorstel of een vervangende afspraak met `propose_crew_agreement`; de ander krijgt `mail.crew.agreementProposed` of `mail.crew.agreementCounter` |
+| `respond-to-crew-agreement` | HTTP | de kant die niet het laatste voorstel deed | Bevestigen of afwijzen met `respond_to_crew_agreement`. Bevestigen: beide kanten `mail.crew.agreementConfirmed`. Afwijzen: geen mail |
+| `end-crew-agreement` | HTTP | eigenaar of planner van een van beide kanten | Beeindigen vanaf een datum met `end_crew_agreement`; de ander krijgt `mail.crew.agreementEnding` |
+
 **Uitvraag**
 
 | Functie | Aanroep | Wie | Wat het doet |
@@ -4438,7 +4452,7 @@ Twee regels die uit ervaring komen: **bestanden krijgen nooit de originele besta
 | Functie | Aanroep | Wie | Wat het doet |
 |---|---|---|---|
 | `build-country-items` | intern | alleen andere functies | Landenregels en controlevragen toepassen, items en termijnen aanmaken. Gebouwd als de functie `build_country_items` in de database, aangeroepen door de trigger op `bookings` en door `answer_country_question` (2.13) |
-| `send-reminders` | cron, dagelijks 07:00 | niemand | Certificaten, intakes, buitenlandtermijnen, reactiedeadlines, termijnen van uitvragen. Schrijft de melding en verstuurt de mail |
+| `send-reminders` | cron, dagelijks 07:00 | niemand | Certificaten, intakes, buitenlandtermijnen, reactiedeadlines, termijnen van uitvragen. Schrijft de melding en verstuurt de mail. Sinds P.12 ook 30 dagen voor het einde van een afspraak met een leverancier: `crew_agreements_ending`, `pending_crew_mails`, `crew_mail_rows`, de mail `mail.crew.agreementEnding` zonder Altijd per mail, en `reminder_emailed` (15.10) |
 | `stripe-webhook` | Stripe | Stripe, met handtekening | `subscriptions` en `org_entitlements` bijwerken. Wordt gebouwd aan het einde van de pilot |
 | `ical-feed` | HTTP publiek, token | houder van het token | Agenda-feed: per persoon of per project. GET op `/ical-feed/<token>.ics`, een bestand volgens RFC 5545 met de geaccepteerde klussen. Een fout, dichtgezet of onbekend adres geeft 404 en niets; alleen een fout adres telt voor de grens van 30 per uur per afzender. Via `calendar_feed` (stap 3.4, migratie 0065) |
 | `process-account-deletions` | cron, dagelijks | niemand | Voert uit wat de bedenktijd voorbij is: het paspoort, de certificaten, de intake en de eigen voorwaarden weg, de toegang dicht. Het profiel met de naam blijft staan zolang een dossier of een getekend document ernaar verwijst. Wat er daarna met de naam gebeurt, bepaalt de jurist. Sinds 2.18: pg_cron om 03:30 UTC, met het geheim `CRON_SECRET` (in de Vault als `cron_secret`). De database met `claim_account_deletions`, dan per persoon de bestanden via de Storage API, het account zacht weg bij GoTrue, `finish_account_deletion` en de mail naar het oude adres. Lukt een stap niet, dan de volgende nacht opnieuw. Ten slotte de kopieën ouder dan zeven dagen (`expired_copies`) |
@@ -4452,12 +4466,11 @@ Daarnaast de databasefuncties die een client rechtstreeks aanroept, omdat ze gee
 | `my_conversations`, `my_conversations_unread`, `conversation_messages_for`, `mark_conversation_read`, `set_conversation_muted` | 15.5a | wie meeleest |
 | `reviews_for_profile` | 15.6 | een bedrijf dat het paspoort gedeeld kreeg, als de persoon het aanzette |
 | `my_calendar_sources`, `set_calendar_source`, `remove_calendar_source` | 15.8 | de persoon zelf |
-| `crew_agreement_price`, `supplier_overview`, `crew_request_names`, `crew_requests_for_supplier`, `crew_list`, `crew_availability` en de andere leesfuncties van crew | 15.10 | eigenaar en planner; een projectleider ziet namen maar geen prijs |
-
-De schrijfacties van Planning (hoofdstuk 15) zijn databasefuncties met een `p_actor`, alleen voor de service role. De edge functions die ze aanroepen, komen in stap P.6 en staan dan hier.
+| `crew_agreement_price`, `supplier_overview`, `crew_agreement_detail`, `crew_request_names`, `crew_requests_for_supplier`, `crew_list`, `crew_availability` en de andere leesfuncties van crew | 15.10 | eigenaar en planner; een projectleider ziet namen maar geen prijs |
+| `set_crew_supply` | 15.10 | de actieve eigenaar (H4, stap P.12) |
 | `calendar_feed_status`, `disable_calendar_feed` | 3.5 | iedereen voor zijn eigen adres; voor een project wie de klussen beheert (stap 3.4) |
 | `enable_hiring` | 3.4 | niemand meer vanuit de browser (0.11); `enable-hiring` met `hiring_enable` |
-| `disable_hiring` | 3.4 | eigenaar van een eenmanszaak |
+| `disable_hiring` | 3.4 | eigenaar van een eenmanszaak. Sinds 0083 eerst `crew_on` zolang Crew leveren aan staat |
 | `adopt_example_role`, `add_project_role` | 6.1 | eigenaar, planner, projectleider |
 | `apply_standing_agreement`, `standing_agreement_names` | 5.9 | wie de boeking beheert |
 | `fast_route_blockers`, `booking_terms_facts` | 5.9 | wie de boeking beheert, of mag lezen |
@@ -4473,6 +4486,8 @@ De schrijfacties van Planning (hoofdstuk 15) zijn databasefuncties met een `p_ac
 | `privacy_overview` | 3.2, 3.6, 3.9 | de persoon zelf: alleen zijn eigen delen, en meekijken voor het bedrijf als hij er eigenaar van is |
 | `grant_support_access`, `revoke_support_access` | 3.9 | de persoon zelf, of de eigenaar namens het bedrijf |
 | `archive_booking` | 10.2 | wie de boeking beheert |
+
+De schrijfacties van Planning (hoofdstuk 15) zijn databasefuncties met een `p_actor`, alleen voor de service role. De edge functions van crew staan hierboven onder Crew-leveranciers. Die van de shifts en de rest van Planning staan nog niet hier, maar in de lijst om te deployen in `CLAUDE.md`.
 
 ### 12.1 De service role is geen vrijbrief
 
@@ -5161,6 +5176,22 @@ alter table bookings add column crew_request_id uuid references crew_requests(id
 - **Een aanvraag** lezen eigenaar en planner van beide kanten. **De plekken**, met wie erop staat, alleen de leverancier (`supplies_crew_request`). Het bedrijf leest ze via `crew_request_names`.
 - **De crew, de rollen en de koppelingen** leest alleen de leverancier.
 - **Een prijs** staat nooit in een melding en bereikt alleen eigenaar en planner.
+
+#### Crew leveren aan en de mails (migratie 0083, stap P.12)
+
+De keuzes staan in ARCHITECTUUR 3.107. Elk antwoord in jsonb heeft een `code`.
+
+- **Crew leveren aan en uit** (H4). `set_crew_supply(p_org, p_on)` geeft tekst, voor de browser, met `auth.uid()`: alleen de actieve eigenaar. `not_found` (geen eigenaar, of `p_on` leeg), `needs_hiring` (zonder `can_host_projects`), `closed` (aan zonder `can_hire`), `conflict` (uit terwijl een aanvraag openstaat, of iemand van zijn crew op een shift staat die nog komt) of `ok`. Dezelfde waarde nog eens is `ok` zonder audit. De functie schrijft zelf de rij in de audit, want `organizations` heeft geen trigger.
+- **Zelf inhuren uitzetten.** `disable_hiring` geeft eerst `crew_on` zolang Crew leveren aan staat, daarna de codes van 0019.
+- **Herinner.** De kolom `supplier_connections.reminded_at`. `remind_supplier_invite(p_actor, p_connection)`, alleen service role: `supplier_added` opnieuw aan de beheerders van de leverancier, hooguit een keer per Nederlandse dag. `ok` met `email` en `notificationIds`, `not_allowed`, `wrong_state` (niet uitgenodigd, of een uitnodiging per mail), `closed` of `rate_limited`.
+- **Wat J10 leest.** `supplier_overview` geeft bij de kant van wie inhuurt ook `remindedToday`. `crew_agreement_detail` geeft ook `side` (de kant van wie leest), `connectionState` en `otherName`. Beide blijven leeg voor een projectleider.
+- **De bel.** `notification_item` geeft bij `supplier_*` `{orgName}`, bij `supplier_ending` `{date}` = de laatste dag (`crew_agreement_last_day`), maar nooit voor `valid_from` of de dag van het beeindigen, en bij `supplier_confirmed` `{date}` = `valid_from`. Bij een afspraak staat `agreementId` in `target`. `crew_mail_rows` geeft dezelfde `{date}`.
+- **De regel.** `crew_agreement_word` geeft bij `proposed` ook `roles` van de afspraak die vandaag geldt, en `ended` met `endedFrom` voor een afspraak die vroeg beeindigd is en niet meer geldt. `crew_agreement_detail` geeft bij `earlier` alleen de bevestigde afspraken die eerder begonnen.
+- **Een maand voor het einde.** `crew_agreements_ending()` maakt `supplier_ending` voor beide kanten als de laatste dag 0 tot en met 30 dagen weg is (`current_date`), met `reminder_day`, een keer per persoon per afspraak. Een venster, zodat een gemiste ronde of een afspraak met minder dan een maand te gaan het de volgende ronde krijgt. Niet bij een afspraak die nooit gold, een relatie die niet actief is, of een bevestigde opvolger die de dag erna ingaat.
+- **De mails.** `pending_crew_mails()` geeft de meldingen `supplier_ending` met `reminder_day` uit de laatste twee dagen die nog niet gemaild zijn. `crew_mail_rows(p_ids)` geeft per melding `notification_id`, `kind`, `to_email`, `audience` (`hiring` of `supplier`), `group` (`planning` of `crew`, voor `mail_wanted`), `org_name` (de andere onderneming), `actor_name`, `date`, `supplier_connection_id` en `agreement_id`. Nooit een bedrag. Een verwijderd profiel valt weg. Daarna `reminder_emailed` (0064). Alle drie alleen service role.
+- **Audit.** Triggers `audit_supplier_connections` en `audit_crew_agreements`, in de audit van wie inhuurt (`audit_org_id`). `audit_org_id` is niet meer aan te roepen door public, anon en authenticated.
+- **Alleen intern**: `crew_supply_busy`, `supplier_reminded_today`, en de oude versies `disable_hiring_without_crew`, `notification_item_without_crew_dates`, `audit_org_id_before_crew`, `supplier_overview_without_reminder` en `crew_agreement_detail_without_side`.
+- **Tests.** N616 tot en met N638. 881 controles in de database, 119 fouten in de tegenproef.
 
 ### 15.11 Wat Planning aan de rest knoopt
 

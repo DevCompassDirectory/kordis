@@ -7,16 +7,19 @@ import { formatDay, formatMomentDate, today } from "~/core/i18n/format";
 import type { TextKey } from "~/core/i18n/resources";
 import { href } from "~/core/routing/paths";
 
-export type NotificationGroup = "booking" | "dossier" | "network" | "inquiry" | "account" | "deadline" | "signing";
+export type NotificationGroup = "booking" | "dossier" | "network" | "inquiry" | "planning" | "messages" | "crew" | "account" | "deadline" | "signing";
 
 export interface NotificationTarget {
-  side?: "worker" | "hiring" | "signer" | "member" | "owner";
+  side?: "worker" | "hiring" | "signer" | "member" | "owner" | "supplier";
   bookingId?: string;
   projectId?: string;
   documentId?: string;
   dossierId?: string;
   connectionId?: string;
   inquiryId?: string;
+  /** A relation with a crew supplier (J10), seen from side hiring or supplier. */
+  supplierConnectionId?: string;
+  agreementId?: string;
 }
 
 export interface NotificationItem {
@@ -49,10 +52,14 @@ export interface NotificationCount {
   otherOrgs: OtherOrg[];
 }
 
-/** The groups of H5 that can be turned off, in the order of the page. */
-export const mailGroups = ["booking", "dossier", "network", "inquiry", "account"] as const;
+/**
+ * The groups of H5 that can be turned off, in the order of the page: Planning and Crew leveren after Uitvraag and
+ * before Account (H5 10). Berichten comes with its step. Crew leveren is there only for who supplies crew:
+ * my_mail_preferences leaves it out otherwise, and so does fetchPreferences.
+ */
+export const mailGroups = ["booking", "dossier", "network", "inquiry", "planning", "crew", "account"] as const;
 export type MailGroup = (typeof mailGroups)[number];
-export type MailPreferences = Record<MailGroup, boolean>;
+export type MailPreferences = Partial<Record<MailGroup, boolean>>;
 
 /** The panel behind the bell shows the last ten (G3 3). */
 export const panelSize = 10;
@@ -89,7 +96,9 @@ export async function markRead(orgId: string, id?: string): Promise<number> {
 
 export async function fetchPreferences(): Promise<MailPreferences> {
   const data = await rpc<Partial<MailPreferences> | null>("my_mail_preferences", {});
-  return Object.fromEntries(mailGroups.map((group) => [group, data?.[group] ?? true])) as MailPreferences;
+  return Object.fromEntries(
+    mailGroups.filter((group) => group !== "crew" || typeof data?.crew === "boolean").map((group) => [group, data?.[group] ?? true]),
+  ) as MailPreferences;
 }
 
 export async function savePreference(group: MailGroup, byEmail: boolean): Promise<void> {
@@ -154,6 +163,13 @@ const sentences: Record<string, SentenceKey> = {
   terms_version: "notification.account.terms",
   export_ready: "notification.export.ready",
   copy_ready: "notification.copy.ready",
+  // A crew supplier and the agreement (J10). Never a price or a surcharge.
+  supplier_added: "notification.supplier.added",
+  supplier_accepted: "notification.supplier.accepted",
+  supplier_proposed: "notification.supplier.proposed",
+  supplier_countered: "notification.supplier.countered",
+  supplier_confirmed: "notification.supplier.confirmed",
+  supplier_ending: "notification.supplier.ending",
 };
 
 /** A day or a moment, the way the app writes a date. */
@@ -210,6 +226,15 @@ export function targetOf(item: NotificationItem): string | null {
       return href("settingsTeam");
     case "member_role_changed":
       return href("start");
+  }
+  // A crew supplier (J10): the company to Mijn leveranciers, the supplier to Mijn opdrachtgevers, with the agreement
+  // open when the line is about one.
+  if (t.supplierConnectionId) {
+    const query = new URLSearchParams();
+    if (t.side === "supplier") query.set("tab", "opdrachtgevers");
+    if (t.agreementId) query.set("afspraak", t.agreementId);
+    const search = query.toString();
+    return `${href("networkSuppliers")}${search ? `?${search}` : ""}`;
   }
   if (item.kind === "signature_requested") return t.documentId ? href("signingDocument", { id: t.documentId }) : href("signing");
   if (t.inquiryId) return worker ? href("myInquiry", { id: t.inquiryId }) : href("inquiry", { id: t.inquiryId });

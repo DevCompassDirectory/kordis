@@ -32,7 +32,7 @@ Een tab van Netwerk (E10). Van een melding: een leverancier accepteerde, er ligt
 |---|---|
 | Naam en plaats | uit de kaart (`org_cards`) |
 | De relatie | uitgenodigd of actief. Beeindigd staat onder een filter Eerder |
-| De afspraak | geen, in gesprek (met bij wie het voorstel ligt), bevestigd tot een datum, verlopen |
+| De afspraak | geen, in gesprek (met bij wie het voorstel ligt), bevestigd met de dag waarop hij ingaat, bevestigd tot en met een datum, loopt af (de laatste 30 dagen, met de laatste dag), verlopen, beeindigd op een datum. Zoals `crewAgreements.state.*` en `crew_agreement_word` |
 | Rollen | hoeveel rollen een prijs hebben |
 | Laatste aanvraag | wanneer |
 
@@ -48,7 +48,7 @@ Een tab van Netwerk (E10). Van een melding: een leverancier accepteerde, er ligt
 
 | Handeling | Wat er gebeurt |
 |---|---|
-| Leverancier toevoegen | de naam van het bedrijf en een e-mailadres. Hoort het adres bij een onderneming met Crew leveren aan, dan krijgt die een melding en accepteert hij bij Mijn opdrachtgevers. Anders gaat er een mail met de uitnodiging om een account te maken en Crew leveren aan te zetten |
+| Leverancier toevoegen | de naam van het bedrijf en een e-mailadres. Hoort het adres bij een onderneming met Crew leveren aan, dan krijgt die een melding en accepteert hij bij Mijn opdrachtgevers. Anders gaat er na de pilot een mail met de uitnodiging om een account te maken en Crew leveren aan te zetten. Tijdens de pilot gaat er geen mail en zegt de pagina `add.noSupplier` (5, Tijdens de pilot) |
 | Een afspraak invullen zoals besproken | de primaire actie zodra de relatie actief is. De periode, per rol een prijs, en de toeslagen. De rollen komen uit Onze rollen (H8). De velden zijn leeg. Versturen: de leverancier krijgt een melding |
 | Bevestigen | door de leverancier, of door het bedrijf na een tegenvoorstel. De afspraak geldt vanaf de eerste dag van de periode. Beide kanten krijgen een melding |
 | Tegenvoorstel | door de leverancier, en daarna door beide kanten. Dezelfde velden, met wat er anders is. De ander bevestigt, doet weer een voorstel of wijst af |
@@ -56,6 +56,7 @@ Een tab van Netwerk (E10). Van een melding: een leverancier accepteerde, er ligt
 | Een afspraak vervangen | een nieuwe met een datum van ingang. De huidige staat ernaast; de velden zijn leeg. Bevestigd: de oude eindigt de dag voor de ingang |
 | Een afspraak beeindigen | vanaf een datum. Geldt voor aanvragen die daarna worden verstuurd |
 | Een opdrachtgever accepteren | door de leverancier, bij Mijn opdrachtgevers. Daarna kan het bedrijf bij hem aanvragen |
+| Dit is niet voor ons | door de leverancier, bij Mijn opdrachtgevers, bij een uitnodiging die nog openstaat. De relatie is beeindigd, aan de kant van de leverancier. Het bedrijf krijgt geen melding; bij hem staat de relatie onder Eerder |
 | De relatie beeindigen | van beide kanten, na een bevestiging. Aanvragen die al lopen, blijven staan. Een nieuwe aanvraag kan niet meer. Wat er was, blijft leesbaar |
 | Herinner, Intrekken | bij een uitnodiging die nog openstaat |
 
@@ -65,7 +66,7 @@ Een tab van Netwerk (E10). Van een melding: een leverancier accepteerde, er ligt
 - **Uitgenodigd.** Naam en e-mailadres, met Herinner en Intrekken.
 - **Actief, nog geen afspraak.** Crew aanvragen kan al; in Inhuur staat dan geen prijs. De pagina wijst op Een afspraak invullen.
 - **In gesprek.** Bij wie het voorstel ligt, en sinds wanneer.
-- **Loopt af.** Een maand voor het einde een regel bij de afspraak en een melding aan beide kanten.
+- **Loopt af.** 30 dagen voor de laatste dag een regel bij de afspraak, en een melding en een mail aan beide kanten. Niet als een bevestigde nieuwe afspraak de dag erna ingaat.
 - **Verlopen.** Aanvragen kan, zonder prijs, tot er een nieuwe afspraak is.
 - **Een rol zonder prijs.** In Inhuur staat bij die rol geen prijs.
 - **Een rol die het bedrijf uit Onze rollen haalt** blijft in de afspraak staan tot die eindigt.
@@ -85,7 +86,7 @@ Nieuw in stap P.4, de namen zijn een voorstel:
 - De toeslagen op `crew_agreements`, zoals in `terms_sets` (DATABASE 6.1): per soort (avond, nacht, weekend, feestdag) een percentage of een vast bedrag per uur of per dag, of niets. Ze gelden voor alle rollen van de afspraak.
 - `crew_agreement_proposals`: het spoor van wie wat voorstelde, onwijzigbaar.
 
-Functies: `invite-crew-supplier` als edge function (de mail en het token), en in de database `accept_supplier_connection`, `end_supplier_connection`, `propose_crew_agreement`, `respond_to_crew_agreement` en `end_crew_agreement`. Inhuur leest de prijs met `crew_agreement_price` voor de rol en de dag. Elke overgang loopt via een van deze functies, nooit via een losse update.
+Functies: elke schrijfactie is een edge function met een sessie, die de functie in de database aanroept met `p_actor` (alleen voor de service role, migratie 0071) en daarna mailt: `invite-crew-supplier` (`create_supplier_invite`), `remind-crew-supplier` (`remind_supplier_invite`, 0083), `accept-crew-supplier` (`accept_supplier_connection`), `end-crew-supplier` (`end_supplier_connection`, voor Intrekken, Dit is niet voor ons en De relatie beeindigen), `propose-crew-agreement` (`propose_crew_agreement`, ook voor een tegenvoorstel en het vervangen), `respond-to-crew-agreement` (`respond_to_crew_agreement`) en `end-crew-agreement` (`end_crew_agreement`). De pagina leest met `supplier_overview` en `crew_agreement_detail`. Inhuur leest de prijs met `crew_agreement_price` voor de rol en de dag. Crew leveren aan en uit gaat met `set_crew_supply` (H4). Elke overgang loopt via een van deze functies, nooit via een losse update. De keuzes staan in ARCHITECTUUR 3.107.
 
 ## 7. Wie wat mag
 

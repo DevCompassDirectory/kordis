@@ -87,6 +87,7 @@ export default [
     route(routePath("signingDocument"), "modules/signing/pages/SignAppPage.tsx"),
     route(routePath("network"), "modules/network/pages/NetworkPage.tsx"),
     route(routePath("networkStaff"), "modules/network/pages/StaffPage.tsx"),
+    route(routePath("networkSuppliers"), "modules/crew/pages/CrewAgreementsPage.tsx"),
     route(routePath("networkPerson"), "modules/network/pages/NetworkPersonPage.tsx"),
     route(routePath("clients"), "modules/network/pages/ClientsPage.tsx"),
     route(routePath("client"), "modules/network/pages/ClientPage.tsx"),

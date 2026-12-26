@@ -1,5 +1,6 @@
 // Zelf mensen inhuren (H4 3 for a sole trader, 4 and 5): what it is and what it costs, Aanzetten with
-// the processing agreement, and once on how many free dossiers are left and Uitzetten.
+// the processing agreement, and once on how many free dossiers are left and Uitzetten. Uitzetten waits while a job
+// runs, and while Crew leveren is on (H4 10).
 import { useState } from "react";
 import { disableHiring, enableHiring, type Plan } from "~/core/auth/hiring";
 import "~/core/i18n/settings";
@@ -11,16 +12,21 @@ interface Props {
   orgId: string;
   plan: Plan;
   onChanged: () => void;
+  /** The confirmation can also be opened from Crew leveren (H4 10); then the page holds whether it is open. */
+  asking?: boolean;
+  onAsking?: (open: boolean) => void;
 }
 
-export function HireBlock({ orgId, plan, onChanged }: Props) {
+export function HireBlock({ orgId, plan, onChanged, asking, onAsking }: Props) {
   const text = useText();
   const toast = useToast();
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const open = asking ?? ownOpen;
+  const setOpen = onAsking ?? setOwnOpen;
   const [accepted, setAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [blocked, setBlocked] = useState(false);
+  const [blocked, setBlocked] = useState<"running" | "crew_on" | null>(null);
 
   function close() {
     setOpen(false);
@@ -43,7 +49,7 @@ export function HireBlock({ orgId, plan, onChanged }: Props) {
     setBusy(true);
     const result = await disableHiring(orgId);
     setBusy(false);
-    if (result === "running") return setBlocked(true);
+    if (result === "running" || result === "crew_on") return setBlocked(result);
     if (result === "failed") return toast.problem(text("common.error.generic"));
     toast.confirm(text("settings.modules.hire.disabled"));
     onChanged();
@@ -99,7 +105,7 @@ export function HireBlock({ orgId, plan, onChanged }: Props) {
       {left && (plan.freeLeft <= 2 ? <InlineNotice title={left} /> : <p className="m-0 text-[15px] leading-6">{left}</p>)}
       {blocked ? (
         <p role="status" className="m-0 text-[14px] leading-[22px] text-text-secondary">
-          {text("settings.modules.hire.disable.blocked")}
+          {text(blocked === "crew_on" ? "settings.modules.hire.disable.crew" : "settings.modules.hire.disable.blocked")}
         </p>
       ) : (
         <p className="m-0 text-[14px] leading-[22px] text-text-secondary">{text("settings.modules.hire.disable.note")}</p>

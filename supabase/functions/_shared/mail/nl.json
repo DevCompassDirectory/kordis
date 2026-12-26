@@ -519,6 +519,41 @@
       "subject": "Je bent toegewezen op {projectName}",
       "body": "{orgName} heeft je toegewezen op shifts waarop je ja zei. Je ja was je akkoord: de klus staat voor je klaar. Shifts waarop je niet bent toegewezen, zijn weer vrij.",
       "button": "Klus bekijken"
+    },
+    "crew.supplierAdded": {
+      "subject": "{orgName} heeft je toegevoegd als crew-leverancier",
+      "body": "{name} van {orgName} wil crew bij je aanvragen. Accepteer {orgName} bij Mijn opdrachtgevers, dan kan dat.",
+      "button": "Naar Mijn opdrachtgevers"
+    },
+    "crew.supplierAccepted": {
+      "subject": "{orgName} is nu je crew-leverancier",
+      "body": "{name} van {orgName} heeft je uitnodiging geaccepteerd. Vanuit Inhuur kun je nu crew bij {orgName} aanvragen.",
+      "button": "Afspraak invullen"
+    },
+    "crew.supplierInvite": {
+      "subject": "{orgName} wil crew bij je aanvragen in Kordis",
+      "body": "{name} van {orgName} wil via Kordis crew bij je aanvragen. Daarvoor heb je een account voor je bedrijf nodig, met Crew leveren aan. Daarna accepteer je {orgName} bij Mijn opdrachtgevers.",
+      "button": "Uitnodiging bekijken"
+    },
+    "crew.agreementProposed": {
+      "subject": "{orgName} doet een voorstel voor jullie afspraak",
+      "body": "{name} van {orgName} heeft ingevuld wat jullie per rol hebben besproken. Bevestig het, of doe een tegenvoorstel.",
+      "button": "Voorstel bekijken"
+    },
+    "crew.agreementCounter": {
+      "subject": "{orgName} doet een tegenvoorstel voor jullie afspraak",
+      "body": "Er ligt een tegenvoorstel voor je klaar. Je ziet wat er anders is dan het vorige voorstel.",
+      "button": "Voorstel bekijken"
+    },
+    "crew.agreementConfirmed": {
+      "subject": "Jullie afspraak met {orgName} is bevestigd",
+      "body": "De afspraak geldt vanaf {date}. Een bevestigde afspraak verandert niet meer.",
+      "button": "Afspraak bekijken"
+    },
+    "crew.agreementEnding": {
+      "subject": "Jullie afspraak met {orgName} loopt af op {date}",
+      "body": "Daarna geldt hij niet meer voor nieuwe aanvragen. Willen jullie verder, dan maken jullie een nieuwe afspraak.",
+      "button": "Afspraak bekijken"
     }
   },
   "shared": {

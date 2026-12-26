@@ -44,5 +44,11 @@
   "inquiry.cancelled": "De uitvraag van {orgName} is ingetrokken",
   "deadline.abroadOther": "{item} voor {name}: indienen voor {date}",
   "account.memberDeclined": "{name} heeft je uitnodiging afgewezen",
-  "account.linkRequested": "{name} vraagt een nieuwe link voor je uitnodiging"
+  "account.linkRequested": "{name} vraagt een nieuwe link voor je uitnodiging",
+  "supplier.accepted": "{orgName} is nu je crew-leverancier",
+  "supplier.proposed": "{orgName} doet een voorstel voor jullie afspraak",
+  "supplier.countered": "{orgName} doet een tegenvoorstel voor jullie afspraak",
+  "supplier.confirmed": "Jullie afspraak met {orgName} is bevestigd",
+  "supplier.ending": "Jullie afspraak met {orgName} loopt af op {date}",
+  "supplier.added": "{orgName} heeft je toegevoegd als crew-leverancier"
 }

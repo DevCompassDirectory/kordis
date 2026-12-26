@@ -409,3 +409,35 @@ begin
     execute replace(src, fixes[i][2], fixes[i][3]);
   end loop;
 end $$;
+-- P.12 (0083): een planner zet Crew leveren aan, uitzetten kan altijd, Zelf mensen inhuren gaat uit terwijl Crew leveren
+-- aan staat, Herinner kan vaker per dag, het aflopen komt ook op 31 dagen en niet op 20 dagen, en bij een opvolger
+-- de dag erna, wie het eerder hoorde hoort het nog een keer, de melding noemt de eerste dag zonder afspraak,
+-- de mail noemt een dag voor de eerste dag of een dag die voorbij is, de mail kent de groep van de kant niet, een
+-- voorstel telt geen rollen, eerder beeindigd heet verlopen, eerder toont ook wat erna komt, en de melding opent de
+-- afspraak niet
+do $$
+declare
+  fixes text[][] := array[
+    ['set_crew_supply(uuid, boolean)', 'and m.role = ''owner'' and m.is_active', 'and m.role in (''owner'', ''planner'') and m.is_active'],
+    ['set_crew_supply(uuid, boolean)', 'elsif crew_supply_busy(o.id) then', 'elsif false then'],
+    ['disable_hiring(uuid)', 'and o.kind = ''sole_trader'' and o.can_supply_crew', 'and false'],
+    ['remind_supplier_invite(uuid, uuid)', 'if supplier_reminded_today(sc) then', 'if false then'],
+    ['crew_agreements_ending()', 'crew_agreement_last_day(a) between current_date and current_date + 30', 'crew_agreement_last_day(a) - current_date between 30 and 31'],
+    ['crew_agreements_ending()', 'and x.state = ''confirmed'' and x.valid_from = crew_agreement_last_day(a) + 1', 'and false'],
+    ['crew_agreements_ending()', 'where n.profile_id = w.profile_id and n.kind = ''supplier_ending'' and n.subject_id = r.id', 'where false'],
+    ['notification_item(notifications)', 'then greatest(crew_agreement_last_day(a), a.valid_from, a.ended_at::date) else', 'then a.ended_from else'],
+    ['crew_mail_rows(uuid[])', 'greatest(crew_agreement_last_day(ca), ca.valid_from, ca.ended_at::date)', 'crew_agreement_last_day(ca)'],
+    ['crew_mail_rows(uuid[])', 'notification_group_of(n),', 'notification_group(n.kind),'],
+    ['crew_agreement_word(uuid, text)', 'where cr.agreement_id = holds.id', 'where false'],
+    ['crew_agreement_word(uuid, text)', 'and a.ended_from is not null and a.ended_from <= a.valid_until then', 'and false then'],
+    ['crew_agreement_detail(uuid)', 'where (e ->> ''validFrom'')::date < a.valid_from', 'where true'],
+    ['notification_item(notifications)', 'jsonb_build_object(''agreementId'', n.subject_id)', '''{}''::jsonb']];
+  i integer;
+  src text;
+begin
+  for i in 1 .. array_length(fixes, 1) loop
+    src := pg_get_functiondef(fixes[i][1]::regprocedure);
+    if position(fixes[i][2] in src) = 0 then raise exception 'mutation: % does not contain %', fixes[i][1], fixes[i][2]; end if;
+    execute replace(src, fixes[i][2], fixes[i][3]);
+  end loop;
+end $$;

@@ -6,6 +6,7 @@
 import { hasSecret } from "../_shared/admin.ts";
 import { fail, ok } from "../_shared/http.ts";
 import { type Reminder, reminderMail } from "../_shared/mail/reminderMails.ts";
+import { type CrewMailRow, crewMail } from "../_shared/mail/crewMails.ts";
 import { type PlanningMailRow, planningMail } from "../_shared/mail/planningMails.ts";
 import type { SendMail } from "../_shared/mail/send.ts";
 
@@ -21,6 +22,11 @@ export interface Deps {
   /** Changed shifts that began without an answer: once a notification to the planners (0079). */
   shiftsWithoutAnswer?: () => Promise<string[]>;
   planningRows?: (ids: string[]) => Promise<PlanningMailRow[]>;
+  /** Agreements of a crew supplier whose last day is 30 days away: the notifications to both sides (0083). */
+  crewAgreementsEnding?: () => Promise<string[]>;
+  /** Those reminders that are not mailed yet, and what each mail needs (crew_mail_rows). */
+  pendingCrew?: () => Promise<string[]>;
+  crewRows?: (ids: string[]) => Promise<CrewMailRow[]>;
 }
 
 export async function handle(request: Request, deps: Deps): Promise<Response> {
@@ -58,6 +64,25 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
     const rows = ids.length ? await deps.planningRows(ids).catch(() => [] as PlanningMailRow[]) : [];
     for (const row of rows) {
       const mail = planningMail(deps.origin, row);
+      if (!mail) continue;
+      const result = await deps.send(mail);
+      if (!result.sent) {
+        failed++;
+        deps.log(`send-reminders: mail of ${row.notification_id} not sent`);
+        continue;
+      }
+      mailed++;
+      await deps.emailed(row.notification_id).catch(() => deps.log(`send-reminders: emailed_at of ${row.notification_id} not set`));
+    }
+  }
+  // Een maand voor het einde van een afspraak met een crew-leverancier (J10 5): mail.crew.agreementEnding to both
+  // sides, in the group of each side (Crew leveren or Planning). No deadline, so no "Altijd per mail".
+  if (deps.crewAgreementsEnding) await deps.crewAgreementsEnding().catch(() => [] as string[]);
+  if (deps.pendingCrew && deps.crewRows) {
+    const ids = await deps.pendingCrew().catch(() => [] as string[]);
+    const rows = ids.length ? await deps.crewRows(ids).catch(() => [] as CrewMailRow[]) : [];
+    for (const row of rows) {
+      const mail = crewMail(deps.origin, row);
       if (!mail) continue;
       const result = await deps.send(mail);
       if (!result.sent) {

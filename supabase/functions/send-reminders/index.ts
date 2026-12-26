@@ -3,6 +3,7 @@
 // which the function checks itself in constant time.
 import { createDb } from "../_shared/db.ts";
 import { allowedOrigins, siteOrigin } from "../_shared/http.ts";
+import type { CrewMailRow } from "../_shared/mail/crewMails.ts";
 import type { PlanningMailRow } from "../_shared/mail/planningMails.ts";
 import type { Reminder } from "../_shared/mail/reminderMails.ts";
 import { brevoSender, loggedSender } from "../_shared/mail/send.ts";
@@ -23,5 +24,8 @@ Deno.serve((request) =>
     shiftsWithoutAnswer: () => db.rpc<string[]>("shifts_without_answer", {}),
     pendingPlanning: () => db.rpc<string[]>("pending_planning_mails", {}),
     planningRows: (ids) => db.rpc<PlanningMailRow[]>("planning_mail_rows", { p_ids: ids }),
+    crewAgreementsEnding: () => db.rpc<string[]>("crew_agreements_ending", {}),
+    pendingCrew: () => db.rpc<string[]>("pending_crew_mails", {}),
+    crewRows: (ids) => db.rpc<CrewMailRow[]>("crew_mail_rows", { p_ids: ids }),
   }),
 );

@@ -8,11 +8,12 @@ import type { ActiveParty } from "~/core/auth/activeParty";
 import { fetchPlan, type Plan } from "~/core/auth/hiring";
 import { type KordisClient, setSupabaseForTest } from "~/core/data/supabase";
 import { ToastProvider } from "~/core/ui";
+import { CrewBlock } from "~/modules/settings/components/modules/CrewBlock";
 import { HireBlock } from "~/modules/settings/components/modules/HireBlock";
 
 const render = (element: ReactElement) => baseRender(<ToastProvider>{element}</ToastProvider>);
 const orgId = "11111111-1111-4111-8111-111111111111";
-const plan = (extra: Partial<Plan> = {}): Plan => ({ kind: "sole_trader", canHostProjects: false, freeLeft: 10, core: null, ...extra });
+const plan = (extra: Partial<Plan> = {}): Plan => ({ kind: "sole_trader", canHostProjects: false, canSupplyCrew: false, freeLeft: 10, core: null, ...extra });
 
 function fake(options: { rpc?: string } = {}) {
   const calls: Array<{ name: string; body: unknown }> = [];
@@ -90,11 +91,66 @@ describe("Modules en abonnement (H4)", () => {
 
   it("a company in the pilot: the core until its date; after it, nothing holds", async () => {
     const answer = (rows: unknown[]) => {
-      const q = { select: () => q, eq: () => q, single: async () => ({ data: { kind: "company", can_host_projects: true, free_dossiers_used: 0 }, error: null }), then: (r: (v: unknown) => void) => r({ data: rows, error: null }) };
+      const q = { select: () => q, eq: () => q, single: async () => ({ data: { kind: "company", can_host_projects: true, can_supply_crew: false, free_dossiers_used: 0 }, error: null }), then: (r: (v: unknown) => void) => r({ data: rows, error: null }) };
       return q;
     };
     setSupabaseForTest({ from: () => answer([{ source: "pilot", valid_until: "2027-10-01" }]) } as unknown as KordisClient);
     expect((await fetchPlan(orgId, "2026-12-20")).core).toEqual({ source: "pilot", validUntil: "2027-10-01" });
     expect((await fetchPlan(orgId, "2027-10-02")).core).toBeNull();
+  });
+
+  it("Uitzetten of Zelf mensen inhuren waits while Crew leveren is on", async () => {
+    fake({ rpc: "crew_on" });
+    render(<HireBlock orgId={orgId} plan={plan({ canHostProjects: true, canSupplyCrew: true })} onChanged={() => undefined} />);
+    await userEvent.click(screen.getByRole("button", { name: "Uitzetten" }));
+    expect(await screen.findByText("Zet eerst Crew leveren uit. Daarna kun je Zelf mensen inhuren uitzetten.")).toBeTruthy();
+  });
+});
+
+describe("Crew leveren (H4 10)", () => {
+  const company = (extra: Partial<Plan> = {}) => plan({ kind: "company", canHostProjects: true, core: { source: "pilot", validUntil: "2027-10-01" }, ...extra });
+
+  it("a sole trader without Zelf mensen inhuren gets the line, and alone no button", () => {
+    fake();
+    render(<CrewBlock orgId={orgId} plan={plan()} onChanged={() => undefined} />);
+    expect(screen.getByText("Crew leveren kan als Zelf mensen inhuren aanstaat.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Aanzetten" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Zelf mensen inhuren aanzetten" })).toBeNull();
+  });
+
+  it("on the page, the sole trader gets the button that opens Zelf mensen inhuren", async () => {
+    fake();
+    let asked = false;
+    render(<CrewBlock orgId={orgId} plan={plan()} onChanged={() => undefined} onEnableHiring={() => (asked = true)} />);
+    await userEvent.click(screen.getByRole("button", { name: "Zelf mensen inhuren aanzetten" }));
+    expect(asked).toBe(true);
+  });
+
+  it("Aanzetten asks for no new acceptance and goes through set_crew_supply", async () => {
+    const calls = fake();
+    let changed = false;
+    render(<CrewBlock orgId={orgId} plan={company()} onChanged={() => (changed = true)} />);
+    await userEvent.click(screen.getByRole("button", { name: "Aanzetten" }));
+    expect(screen.getByText("Er komt geen nieuw akkoord bij. De verwerkersovereenkomst geldt al.")).toBeTruthy();
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    await userEvent.click(screen.getAllByRole("button", { name: "Aanzetten" }).at(-1)!);
+    await waitFor(() => expect(changed).toBe(true));
+    expect(calls.at(-1)).toEqual({ name: "set_crew_supply", body: { p_org: orgId, p_on: true } });
+  });
+
+  it("Uitzetten is refused while a request is open or crew stands on a shift to come", async () => {
+    const calls = fake({ rpc: "conflict" });
+    render(<CrewBlock orgId={orgId} plan={company({ canSupplyCrew: true })} onChanged={() => undefined} />);
+    expect(screen.getByText("Bedrijven die jou als leverancier toevoegen, kunnen crew bij je aanvragen.")).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: "Uitzetten" }));
+    expect(await screen.findByText("Dit kan niet zolang er een aanvraag openstaat, of iemand van je crew op een shift staat die nog moet komen.")).toBeTruthy();
+    expect(calls.at(-1)).toEqual({ name: "set_crew_supply", body: { p_org: orgId, p_on: false } });
+  });
+
+  it("after cancelling everything stays readable, without a button", () => {
+    fake();
+    render(<CrewBlock orgId={orgId} plan={company({ core: null })} onChanged={() => undefined} />);
+    expect(screen.getByText("Alles van Crew leveren blijft te lezen. Nieuwe aanvragen komen niet binnen.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Aanzetten" })).toBeNull();
   });
 });

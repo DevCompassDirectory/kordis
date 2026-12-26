@@ -4033,6 +4033,7 @@ export type Database = {
           notification_item: Json | null
           notification_item_before_planning: Json | null
           notification_item_planning: Json | null
+          notification_item_without_crew_dates: Json | null
           notification_item_without_inquiry_team: Json | null
           notification_supplier_side: boolean | null
         }
@@ -4041,6 +4042,7 @@ export type Database = {
           | "notification_item"
           | "notification_item_before_planning"
           | "notification_item_planning"
+          | "notification_item_without_crew_dates"
           | "notification_item_without_inquiry_team"
           | "notification_supplier_side"
         Insert: {
@@ -5827,11 +5829,13 @@ export type Database = {
           id: string
           invite_email: string | null
           invite_name: string | null
+          reminded_at: string | null
           state: Database["public"]["Enums"]["connection_state"]
           supplier_org_id: string | null
           updated_at: string
+          supplier_reminded_today: boolean | null
         }
-        ComputedFields: never
+        ComputedFields: "supplier_reminded_today"
         Insert: {
           accepted_at?: string | null
           accepted_by?: string | null
@@ -5844,6 +5848,7 @@ export type Database = {
           id?: string
           invite_email?: string | null
           invite_name?: string | null
+          reminded_at?: string | null
           state?: Database["public"]["Enums"]["connection_state"]
           supplier_org_id?: string | null
           updated_at?: string
@@ -5860,6 +5865,7 @@ export type Database = {
           id?: string
           invite_email?: string | null
           invite_name?: string | null
+          reminded_at?: string | null
           state?: Database["public"]["Enums"]["connection_state"]
           supplier_org_id?: string | null
           updated_at?: string
@@ -6927,6 +6933,10 @@ export type Database = {
         Returns: string
       }
       audit_org_id: { Args: { rec: Json; tbl: string }; Returns: string }
+      audit_org_id_before_crew: {
+        Args: { rec: Json; tbl: string }
+        Returns: string
+      }
       booking_abroad: { Args: { p_booking: string }; Returns: Json }
       booking_copy: { Args: { p_booking: string }; Returns: Json }
       booking_document_ids: {
@@ -7423,6 +7433,10 @@ export type Database = {
         Returns: Json
       }
       crew_agreement_detail: { Args: { p_agreement: string }; Returns: Json }
+      crew_agreement_detail_without_side: {
+        Args: { p_agreement: string }
+        Returns: Json
+      }
       crew_agreement_last_day: {
         Args: {
           a: Omit<
@@ -7491,6 +7505,10 @@ export type Database = {
         Args: { p_connection: string; p_side: string }
         Returns: Json
       }
+      crew_agreements_ending: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       crew_assignment_changed: {
         Args: { p_actor: string; p_assignment: string }
         Returns: string[]
@@ -7523,6 +7541,21 @@ export type Database = {
       crew_hire_context: { Args: { p_parent: string }; Returns: Json }
       crew_job_shifts: { Args: { p_booking: string }; Returns: Json }
       crew_list: { Args: { p_org: string }; Returns: Json }
+      crew_mail_rows: {
+        Args: { p_ids: string[] }
+        Returns: {
+          actor_name: string
+          agreement_id: string
+          audience: string
+          date: string
+          group: string
+          kind: string
+          notification_id: string
+          org_name: string
+          supplier_connection_id: string
+          to_email: string
+        }[]
+      }
       crew_member_detail: { Args: { p_crew_member: string }; Returns: Json }
       crew_member_profile: { Args: { p_member: string }; Returns: string }
       crew_missing_required: {
@@ -7622,6 +7655,7 @@ export type Database = {
         Args: { p_company_role: string; p_request: string }
         Returns: string
       }
+      crew_supply_busy: { Args: { p_org: string }; Returns: boolean }
       crew_supply_open: { Args: { p_org: string }; Returns: boolean }
       crew_sync: { Args: { p_slot: string }; Returns: undefined }
       current_profile_id: { Args: Record<PropertyKey, never>; Returns: string }
@@ -7679,6 +7713,7 @@ export type Database = {
       deletion_blockers_for: { Args: { p_actor: string }; Returns: Json }
       disable_calendar_feed: { Args: { p_project?: string }; Returns: boolean }
       disable_hiring: { Args: { p_org: string }; Returns: string }
+      disable_hiring_without_crew: { Args: { p_org: string }; Returns: string }
       document_signers: { Args: { p_document: string }; Returns: Json }
       dossier_bundle_as: {
         Args: { p_actor: string; p_dossier: string }
@@ -8408,6 +8443,15 @@ export type Database = {
         }
         Returns: Json
       }
+      notification_item_without_crew_dates: {
+        Args: {
+          n: Omit<
+            Database["public"]["Tables"]["notifications"]["Row"],
+            Database["public"]["Tables"]["notifications"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
       notification_item_without_inquiry_team: {
         Args: {
           n: Omit<
@@ -8493,6 +8537,10 @@ export type Database = {
       passport_shared_with_me: {
         Args: { target_profile: string }
         Returns: boolean
+      }
+      pending_crew_mails: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
       }
       pending_planning_mails: {
         Args: Record<PropertyKey, never>
@@ -8876,6 +8924,10 @@ export type Database = {
         Args: { p_actor: string; p_request: string; p_token_hash: string }
         Returns: Json
       }
+      remind_supplier_invite: {
+        Args: { p_actor: string; p_connection: string }
+        Returns: Json
+      }
       reminder_emailed: { Args: { p_id: string }; Returns: undefined }
       reminder_mails: { Args: { p_ids: string[] }; Returns: Json }
       reminder_managers: {
@@ -9199,6 +9251,10 @@ export type Database = {
         }
         Returns: Json
       }
+      set_crew_supply: {
+        Args: { p_on: boolean; p_org: string }
+        Returns: string
+      }
       set_dossier_answer: {
         Args: {
           new_note?: string
@@ -9403,6 +9459,19 @@ export type Database = {
         Returns: boolean
       }
       supplier_overview: { Args: { p_org: string }; Returns: Json }
+      supplier_overview_without_reminder: {
+        Args: { p_org: string }
+        Returns: Json
+      }
+      supplier_reminded_today: {
+        Args: {
+          sc: Omit<
+            Database["public"]["Tables"]["supplier_connections"]["Row"],
+            Database["public"]["Tables"]["supplier_connections"]["ComputedFields"]
+          >
+        }
+        Returns: boolean
+      }
       supplier_side_of: {
         Args: {
           p_actor: string

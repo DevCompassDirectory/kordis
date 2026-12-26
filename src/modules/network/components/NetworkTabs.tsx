@@ -1,5 +1,5 @@
-// The tabs of Netwerk (E10 10): Netwerk and Eigen personeel, for owner and planner. A project lead sees no tabs.
-// Afspraken met crew-leveranciers comes with its step (P.12).
+// The tabs of Netwerk (E10 10): Netwerk, Eigen personeel and Afspraken met crew-leveranciers (J10, P.12), for owner
+// and planner. A project lead sees no tabs. J10 lives in the crew module; this links to it by its address only.
 import { useActiveParty } from "~/core/auth/activeParty";
 import { hasPermission } from "~/core/auth/permissions";
 import "~/core/i18n/network";
@@ -18,6 +18,7 @@ export function NetworkTabs() {
       tabs={[
         { key: "network", label: text("network.tab.network"), href: href("network") },
         { key: "staff", label: text("network.tab.staff"), href: href("networkStaff") },
+        ...(hasPermission(role, "crew_agreement.manage") ? [{ key: "suppliers", label: text("network.tab.suppliers"), href: href("networkSuppliers") }] : []),
       ]}
     />
   );

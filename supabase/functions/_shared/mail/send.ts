@@ -6,6 +6,7 @@
 // Since 3.3 the sender also asks whether the person wants mail of this group (H5, ARCHITECTUUR 3.84): a mail of a
 // group he turned off does not go and gets no row. Deadlines, signature requests and mails about the account
 // itself always go. A mail that can be turned off gets the link to the preferences at the bottom (H5 8).
+// A mail whose group depends on who gets it (Crew leveren or Planning, P.12) carries its group itself.
 import type { Db } from "../db.ts";
 import { escapeHtml, mailText } from "./templates.ts";
 
@@ -19,6 +20,8 @@ export interface Mail {
   html: string;
   subjectTable?: string;
   subjectId?: string;
+  /** The group of H5 when it depends on the side that gets it, as with the crew mails (crewMails.ts). */
+  group?: MailGroup;
 }
 
 export interface MailResult {
@@ -182,7 +185,7 @@ export function loggedSender(
   return async (original) => {
     // Not sent and not logged: the row would only keep the profile id that is in the address.
     if (isDeletedAddress(original.to)) return { sent: false, error: "deleted account" };
-    const group = mailGroup(original.kind);
+    const group = original.group ?? mailGroup(original.kind);
     if (group && db.rpc) {
       // When asking fails, the mail goes: missing a mail is worse than one too many.
       const wanted = await db.rpc<boolean>("mail_wanted", { p_email: original.to, p_group: group }).catch(() => true);

@@ -1,6 +1,6 @@
 // G3 Meldingen, the bell and H5 Meldingsvoorkeuren (step 3.3, ARCHITECTUUR 3.84), inside the shell of the app,
 // with a pretend Supabase. Today is Thursday 24 December 2026 in these tests.
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -195,6 +195,21 @@ describe("H5 Meldingsvoorkeuren (3.3)", () => {
     await waitFor(() => expect(screen.getByRole("switch", { name: "Netwerk en afspraken" }).getAttribute("aria-checked")).toBe("true"));
     expect(screen.getByText("Dit kon niet worden geladen")).toBeTruthy();
   });
+
+  it("Planning has its switch with a line; Crew leveren only when the database gives it (P.12)", async () => {
+    open("/instellingen/meldingen", {
+      my_mail_preferences: { booking: true, dossier: true, network: true, inquiry: true, account: true, planning: true, messages: true },
+    });
+    expect(await screen.findByRole("switch", { name: "Planning" })).toBeTruthy();
+    expect(screen.getByText(/afspraken met crew-leveranciers en de terugblik na een klus/)).toBeTruthy();
+    expect(screen.queryByRole("switch", { name: "Crew leveren" })).toBeNull();
+    cleanup();
+    open("/instellingen/meldingen", {
+      my_mail_preferences: { booking: true, dossier: true, network: true, inquiry: true, account: true, planning: true, messages: true, crew: false },
+    });
+    const crew = await screen.findByRole("switch", { name: "Crew leveren" });
+    expect(crew.getAttribute("aria-checked")).toBe("false");
+  });
 });
 
 describe("the sentences and the places (3.3)", () => {
@@ -226,6 +241,19 @@ describe("the sentences and the places (3.3)", () => {
     expect(targetOf(item({ kind: "dossier_withdrawn", target: { side: "hiring", bookingId: "b1", dossierId: "ds1" } }))).toBe("/dossiers/ds1");
     expect(targetOf(item({ kind: "deadline_abroad_other", target: { side: "hiring", bookingId: "b1", projectId: "p1" } }))).toBe("/projecten/p1/dossiers#buitenland");
     expect(targetOf(item({ kind: "export_ready", target: {} }))).toBe("/dossiers?export=ready");
+    // A crew supplier (J10): the company to Mijn leveranciers, the supplier to Mijn opdrachtgevers.
+    expect(targetOf(item({ kind: "supplier_confirmed", group: "planning", target: { side: "hiring", supplierConnectionId: "sc1" } }))).toBe("/netwerk/afspraken");
+    expect(targetOf(item({ kind: "supplier_added", group: "crew", target: { side: "supplier", supplierConnectionId: "sc1" } }))).toBe("/netwerk/afspraken?tab=opdrachtgevers");
+    expect(targetOf(item({ kind: "supplier_proposed", group: "crew", target: { side: "supplier", supplierConnectionId: "sc1", agreementId: "ag1" } }))).toBe("/netwerk/afspraken?tab=opdrachtgevers&afspraak=ag1");
+    expect(targetOf(item({ kind: "supplier_ending", group: "planning", target: { side: "hiring", supplierConnectionId: "sc1", agreementId: "ag1" } }))).toBe("/netwerk/afspraken?afspraak=ag1");
+  });
+
+  it("a notification about a crew agreement names the business and the day, never a price", () => {
+    const ending = sentenceOf(item({ kind: "supplier_ending", group: "planning", vars: { orgName: "Crew C", date: "2027-01-24" }, target: { side: "hiring", supplierConnectionId: "sc1" } }), name as never);
+    expect(ending).toEqual({ key: "notification.supplier.ending", values: { orgName: "Crew C", date: "24-01-2027", inquiryName: "je uitvraag" } });
+    for (const kind of ["supplier_added", "supplier_accepted", "supplier_proposed", "supplier_countered", "supplier_confirmed"]) {
+      expect(sentenceOf(item({ kind, vars: { orgName: "Crew C" } }), name as never).key).toBe(`notification.${kind.replace("_", ".")}`);
+    }
   });
 
   it("groups per day, newest first", () => {

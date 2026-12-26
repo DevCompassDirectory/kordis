@@ -81,5 +81,6 @@
   "presumption.body.day": "Omgerekend is dit {hourly} per uur: {amount} per dag, gedeeld door {hours} uur. De grens is {threshold} per uur. Bij een prijs op of onder die grens kan de zzp'er zich erop beroepen dat hij in dienst is. De opdrachtgever moet dan laten zien dat het anders is. Jullie beslissen zelf wat je afspreekt.",
   "presumption.excluded": "Toeslagen, reisuren, reiskosten en verblijf tellen niet mee.",
   "presumption.more": "Lees wat het rechtsvermoeden is",
-  "changes.empty": "Niet ingevuld"
+  "changes.empty": "Niet ingevuld",
+  "surcharge.evening": "Avond"
 }

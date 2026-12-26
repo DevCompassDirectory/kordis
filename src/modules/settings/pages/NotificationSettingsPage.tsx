@@ -1,7 +1,8 @@
 // H5 Instellingen, Meldingsvoorkeuren (step 3.3, FLOWS KE-19, ARCHITECTUUR 3.84). In the app everything
 // comes; here he chooses per group what also comes by mail. Termijnen and Verzoeken om te tekenen always come,
 // with the reason. Every switch saves at once, with a short confirmation. The choices are his, in every
-// company he works for.
+// company he works for. Planning and Crew leveren have a line under the switch (H5 10); Crew leveren only for who
+// supplies crew.
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import "~/core/i18n/notifications";
@@ -17,7 +18,14 @@ const groupKeys: Record<MailGroup, TextKey> = {
   dossier: "notifSettings.group.dossier",
   network: "notifSettings.group.network",
   inquiry: "notifSettings.group.inquiry",
+  planning: "notifSettings.group.planning",
+  crew: "notifSettings.group.crew",
   account: "notifSettings.group.account",
+};
+
+const whatKeys: Partial<Record<MailGroup, TextKey>> = {
+  planning: "notifSettings.planning.what",
+  crew: "notifSettings.crew.what",
 };
 
 /** A group that cannot be turned off: on, with the reason, and no switch to touch. */
@@ -76,16 +84,24 @@ export default function NotificationSettingsPage() {
           <>
             <SettingsSection>
               <div className="flex flex-col">
-                {mailGroups.map((group) => (
-                  <div key={group} data-group={group} className="flex flex-wrap items-center gap-3 border-b border-border-subtle py-3 last:border-b-0">
-                    <div className="flex-1">
-                      <Switch name={`mail-${group}`} checked={data[group]} label={text(groupKeys[group])} onChange={(on) => save.mutate({ group, on })} />
-                    </div>
-                    <span aria-live="polite" className="text-[13px] leading-5 text-text-secondary">
-                      {saved === group ? text("notifSettings.saved") : failed === group ? text("common.state.failed.title") : ""}
-                    </span>
-                  </div>
-                ))}
+                {mailGroups
+                  .filter((group) => typeof data[group] === "boolean")
+                  .map((group) => {
+                    const what = whatKeys[group];
+                    return (
+                      <div key={group} data-group={group} className="flex flex-col gap-1 border-b border-border-subtle py-3 last:border-b-0">
+                        <div className="flex flex-wrap items-center gap-3">
+                          <div className="flex-1">
+                            <Switch name={`mail-${group}`} checked={data[group] === true} label={text(groupKeys[group])} onChange={(on) => save.mutate({ group, on })} />
+                          </div>
+                          <span aria-live="polite" className="text-[13px] leading-5 text-text-secondary">
+                            {saved === group ? text("notifSettings.saved") : failed === group ? text("common.state.failed.title") : ""}
+                          </span>
+                        </div>
+                        {what && <p className="m-0 text-[13px] leading-5 text-text-muted">{text(what)}</p>}
+                      </div>
+                    );
+                  })}
                 <Always title={text("notifSettings.group.deadline")} why={text("notifSettings.deadline.why")} />
                 <Always title={text("notifSettings.group.signing")} why={text("notifSettings.signing.why")} />
               </div>

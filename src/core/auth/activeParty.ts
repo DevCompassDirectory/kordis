@@ -13,6 +13,8 @@ export interface ActiveParty {
   name: string;
   kind: OrgKind;
   canHostProjects: boolean;
+  /** Crew leveren aan (H4 10): organizations.can_supply_crew. Absent counts as off. */
+  canSupplyCrew?: boolean;
   role: OrgRole;
   /** The modules that are on, by key: core, planning. */
   entitlements: string[];
@@ -76,7 +78,7 @@ export async function fetchMemberships(userId: string, now: Date = new Date()): 
   const [members, entitlements] = await Promise.all([
     client
       .from("org_members")
-      .select("org_id, role, joined_at, organizations(name, kind, can_host_projects)")
+      .select("org_id, role, joined_at, organizations(name, kind, can_host_projects, can_supply_crew)")
       .eq("profile_id", userId)
       .eq("is_active", true),
     client.from("org_entitlements").select("org_id, module_key, valid_until").eq("is_active", true),
@@ -98,6 +100,7 @@ export async function fetchMemberships(userId: string, now: Date = new Date()): 
         name: org.name,
         kind: org.kind,
         canHostProjects: org.can_host_projects,
+        canSupplyCrew: org.can_supply_crew,
         role: row.role,
         entitlements: on.get(row.org_id) ?? [],
         joinedAt: row.joined_at,
