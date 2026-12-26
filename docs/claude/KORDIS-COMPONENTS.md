@@ -996,7 +996,7 @@ interface DayGridEntryProps { time: ReactNode; detail?: ReactNode; title?: strin
 ```
 
 - **`WaitingList` staat er alleen als er iets wacht,** met een knop per regel. Het is een kaart van het Startpunt: de titel in de kopband, als h2 en als naam van het gebied, en de regels van rand tot rand op 14/22. Hij staat op J2, E4.1, J5, J11, J12 en F4.
-- **`WeekNav`** heeft Vorige, Volgende en Deze week, en een datum kiezen. Hij staat op J5, J15 en G1.
+- **`WeekNav`** heeft Vorige, Volgende en Deze week, en een datum kiezen. Hij staat op J5, J15 en G1. Gebouwd in P.15, in `core/patterns/planning/WeekNav.tsx`, met `weekStart`, `weekNumber` en `unitStart`. Deze week staat uit in de week van nu; het datumveld toont de maandag.
 - **`DayGrid` staat in een kaart** met een rustige kopregel en de eerste kolom vast links (ARCHITECTUUR 3.102). Met `title` heeft het raster zelf de kopband van een `Card` (48 pixels, de titel als h2 op 14/20 semibold) en zijn schaduw; zet het dan niet nog in een kaart. Zonder `title` noemt `label` het raster voor een schermlezer. Een dagkolom is zo'n 7rem breed, met een `DayGridEntry` per shift, zodat er veel dagen naast elkaar passen. Zolang er rechts meer is, vervaagt die rand.
 - **`DayGrid` rangschikt niet.** De rijen staan op naam of op project, nooit op wie het meest of het minst staat. Hij staat op J2 (per persoon), J5 en J15.
 - **Gebouwd in P.9.** `WaitingList` krijgt ook de kop (`title`), omdat een bouwsteen geen eigen tekst heeft. `DayGrid` krijgt `rowKey`, en `corner` en `label` voor de kop van de eerste kolom en de naam van de tabel. `ShiftAvailability` heeft per shift een `label`. `Modal` heeft `wide` voor een venster met een eigen formulier, zoals Persoon inhuren boven Inhuur (ARCHITECTUUR 3.100).

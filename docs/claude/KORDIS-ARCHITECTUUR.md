@@ -2298,3 +2298,23 @@ Besloten door Pascal op 26-12, na D.7f: eerst bouwen wat nog ontbreekt, daarna p
 | D.8 tot en met D.10 | geen eigen stappen meer vooraf. Een stap die aan een pagina werkt die nog niet in de nieuwe stijl is, brengt hem in de stijl van 3.120. Voor P.22 lopen we na welke pagina's van de zzp'er, Crew leveren, het beheer en de site geen stap heeft geraakt, en doen we die |
 | De verwijzing in P.6 | de rij van P.6 noemt P.7 tot en met P.19; zo was het geschreven. De stappen staan nu tot en met P.22 |
 
+### 3.122 Het planbord (26-12, P.15)
+
+Keuzes waar J5 niets over zegt.
+
+| Onderwerp | Keuze |
+|---|---|
+| De gegevens | `planning_board(org, from, to)` in een aanroep, hooguit 31 dagen, alleen voor eigenaar en planner (migratie 0088). Per plek dezelfde velden als `project_planning`, met `personKey` voor de rij per persoon. De telling, Wat open is en de filters rekent de app uit, met `slotCount` zoals Inhuur |
+| De module | een eigen module `modules/planboard`. Hij linkt naar het project alleen via de routes (`?shift=`), zodat een module nooit een andere importeert |
+| Het recht | `planning.board`: eigenaar en planner. Een projectleider en een medewerker krijgen Geen toegang (I2). In het menu onder Werk na Projecten, ook voor een zzp'er die zelf inhuurt; een zzp'er die inhuren aanzet krijgt dus vier plekken in zijn menu |
+| De kop | de telling is de ondertitel; Alle plekken zijn bezet staat als melding; de uitleg als alinea bovenaan. Geen primaire knop: het bord verandert niets |
+| `WeekNav` | in `core/patterns/planning`, met Vorige, Volgende en Deze week (uit in de week van nu) en een datumveld dat de maandag toont. Knoppen 40px, zoals een veld. `unit="month"` gebruikt de woorden van de agenda. `weekStart` en `weekNumber` staan nu ook in core; de agenda houdt voorlopig zijn eigen kopie |
+| Het adres | `?week=` (de maandag; een andere dag wordt zijn maandag, een fout wordt deze week), `?weergave=project`, `?zoek=`, `?project=`, `?rol=`, `?wie=staff`, `workers` of `crew`, `?open=1`, `?botsing=1`. Zo houdt een link de week en de filters |
+| De filters | ze maken alleen het bord kleiner; de telling en Wat open is gaan altijd over de hele week. De rol filtert op naam, zodat Stagehand op twee projecten een keuze is. Is er op project, rol, open of botsing gefilterd, dan vallen de eigen mensen zonder plek weg |
+| Een botsing | twee eigen plekken van een persoon tellen als een botsing; die regel opent de keuze tussen beide shifts. Een botsing van buiten gaat meteen naar Inhuur. Crew heeft nooit een botsing, ook als de database er een zou geven |
+| Te veel | bezet telt zonder wie te veel staat, zoals Inhuur Per dag |
+| Het bord | per groep een kaart (Eigen mensen, Zzp'ers, Crew van leveranciers), met een vaste breedte per dag zodat de kaarten onder elkaar uitlijnen. In een cel alleen de tijden; de hele regel, ook een nacht tot de volgende dag, staat in de titel van het blok |
+| Een telefoon | onder 560px geen schakelaar en geen raster, maar een kaart per dag met de shifts, wie erop staat en wat open is, elk met Naar Inhuur |
+| Inhuur met `?shift=` | opent altijd Per dag, ook met `?persoon=`. De dag van de shift gaat open, de shift schuift in beeld en krijgt een rand. Wie kan er nog begint met de dag en rol van die shift als daar iets open is. `?shift=` blijft in het adres |
+| Nog geen dagen | Naar Dagen gaat via `projectDays`, het oude adres dat naar de juiste stap stuurt |
+

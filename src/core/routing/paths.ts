@@ -105,6 +105,9 @@ export const paths = {
   clients: { path: "/opdrachtgevers", page: "F9", kind: "app" },
   client: { path: "/opdrachtgevers/:id", page: "F9", kind: "app" },
 
+  // J5 Planbord (P.15): who stands where in a week, over all projects. ?week= holds the Monday, so a link keeps the week.
+  planBoard: { path: "/planning", page: "J5", kind: "app" },
+
   // J. Crew leveren (PAGINALIJST, ARCHITECTUUR 3.89). A mail of a request leads to /aanvragen/:id: that path never
   // changes once a mail is sent with it. Persoon inhuren on a phone (E6 under a request) and Beschikbaarheid (J15)
   // came with P.13b; /crew/beschikbaarheid stands before /crew/:id.

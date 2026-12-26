@@ -403,6 +403,33 @@ describe("D.7b Inhuur, Overzicht and Wie kan er nog", () => {
 });
 
 describe("J2 Inhuur, the tab", () => {
+  it("?shift= from the Planbord opens Per dag on the day of that shift and marks the shift (J5 4, P.15)", async () => {
+    open(
+      plan([
+        shift("s1", "2099-06-10", "Opbouw", [person("a1")]),
+        shift("s2", "2099-06-11", "Show", [person("a2")]),
+      ]),
+      undefined,
+      undefined,
+      {},
+      "/projecten/p1/team?shift=s2&persoon=x",
+    );
+    await waitFor(() =>
+      expect(
+        document.querySelector("[data-shift='s2'][data-focused]"),
+      ).toBeTruthy(),
+    );
+    const day = (id: string) =>
+      document.querySelector(`[data-shift='${id}']`)!.closest("details")!;
+    expect(day("s2").open).toBe(true);
+    expect(day("s1").open).toBe(false);
+    expect(document.activeElement).toBe(
+      document.querySelector("[data-shift='s2']"),
+    );
+    // Per dag, also when ?persoon= is in the address.
+    expect(document.querySelector("[data-view='day']")).toBeTruthy();
+  });
+
   it("without roles or without days says what comes first", async () => {
     open(plan([]), []);
     expect(

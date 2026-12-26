@@ -113,8 +113,10 @@ export default function ProjectTeamTab() {
   const planning = usePlanning(project.id);
   const roles = useProjectRoles(project.id, orgId);
   const [params, setParams] = useSearchParams();
+  // ?shift= from the Planbord (J5 4) opens Per dag with that shift; ?persoon= from a dossier opens Per persoon.
+  const focusShift = params.get("shift");
   const [view, setView] = useState<View>(
-    params.get("persoon") ? "person" : "day",
+    params.get("persoon") && !focusShift ? "person" : "day",
   );
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [who, setWho] = useState(false);
@@ -761,6 +763,7 @@ export default function ProjectTeamTab() {
               />
               {canEdit && (
                 <WhoCanStill
+                  focusShift={focusShift}
                   planning={plan}
                   projectId={project.id}
                   roleNames={roleNames}
@@ -820,6 +823,7 @@ export default function ProjectTeamTab() {
                 projectId={project.id}
                 roleNames={roleNames}
                 roleFilter={roleFilter}
+                focusShift={focusShift}
                 canEdit={canEdit}
                 selected={selected}
                 onToggle={toggle}

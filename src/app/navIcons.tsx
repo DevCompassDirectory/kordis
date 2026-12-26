@@ -1,4 +1,4 @@
-import { Bell, Briefcase, Building2, CalendarDays, ClipboardList, FileText, FolderKanban, House, IdCard, MessageCircle, MessagesSquare, PenLine, Settings, UserRoundCheck, Users } from "lucide-react";
+import { Bell, Briefcase, Building2, CalendarDays, ClipboardList, FileText, FolderKanban, House, IdCard, LayoutGrid, MessageCircle, MessagesSquare, PenLine, Settings, UserRoundCheck, Users } from "lucide-react";
 import type { ReactNode } from "react";
 import type { NavIcon } from "~/app/navigation";
 
@@ -6,6 +6,7 @@ import type { NavIcon } from "~/app/navigation";
 export const navIcons: Record<NavIcon, ReactNode> = {
   start: <House />,
   projects: <FolderKanban />,
+  planBoard: <LayoutGrid />,
   inquiries: <MessagesSquare />,
   dossiers: <FileText />,
   network: <Users />,

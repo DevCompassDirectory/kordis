@@ -360,7 +360,7 @@ Na MD, in het nieuwe ontwerp.
 
 | Stap | Wat | Pagina's en documenten | Test |
 |---|---|---|---|
-| P.15 | Planbord | J5. `WeekNav` | het planbord verandert niets |
+| P.15 | Planbord | J5. `WeekNav`. Gebouwd op 26-12 (ARCHITECTUUR 3.122) | het planbord verandert niets |
 | P.16 | Terugblik, favorieten en notities | J9, de blokken op E12, E10, F1 en F9. `submit-review`, de vraag (`queue_review_asks`) in `send-reminders`, `mail.review.*`. De privacyverklaring krijgt een versie voor de terugblik | niets te lezen tot beiden gaven of de termijn voorbij is; geen gemiddelde |
 | P.17 | Eigen agenda's, twee kanten op | H6 met de agenda's die meetellen, het blok op F5, een functie die ze elk half uur ophaalt, het adres versleuteld. De privacyverklaring krijgt een versie voor het lezen van de eigen agenda's | alleen begin en eind worden bewaard; het adres is voor niemand te lezen |
 | P.18 | Een project hergebruiken | Dupliceren op E4 en E3 (PL-12), met een migratie, want die functie is er nog niet | namen en dossiers gaan nooit mee |

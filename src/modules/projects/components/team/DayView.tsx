@@ -2,11 +2,11 @@
 // of the filled places with 3/4, and one label: Bezet, {n} open or {n} gevraagd. Open: per shift and per role who
 // stands, each a SlotRow, and the open places, each an OpenPlaceRow. More people than needed: the count says it,
 // with Kies wie blijft (J2 5). A role filter shows only that role.
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { dayOfWeek, formatDay, weekdayName } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { ShiftLine, useShiftText } from "~/core/patterns";
-import { Accordion, AccordionItem, Button, Pill } from "~/core/ui";
+import { Accordion, AccordionItem, Button, cx, Pill } from "~/core/ui";
 import {
   type Planning,
   type PlanningShift,
@@ -41,7 +41,12 @@ export interface DayViewProps {
   onRemind?: (person: TeamPerson) => void;
   /** A place of crew: its supplier and the withdraws (P.13a). */
   crewOf?: (person: TeamPerson) => SlotRowProps["crew"];
+  /** ?shift= from the Planbord (J5 4): its day opens, and the shift scrolls into view with a short ring. */
+  focusShift?: string | null;
 }
+
+/** How long the ring stays around the shift that came from the address. */
+const markFor = 2400;
 
 /** The bar and the label of a closed day. */
 function DayState({
@@ -102,10 +107,25 @@ export function DayView({
   onOver,
   onRemind,
   crewOf,
+  focusShift = null,
 }: DayViewProps) {
   const text = useText();
   const shiftText = useShiftText();
   const [openDays, setOpenDays] = useState<Set<string>>(new Set());
+  const focusDay =
+    planning.shifts.find((s) => s.id === focusShift)?.day ?? null;
+  const [marked, setMarked] = useState<string | null>(null);
+  const focused = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!focusShift || !focusDay) return;
+    const el = focused.current;
+    if (!el) return;
+    el.scrollIntoView?.({ block: "center", behavior: "smooth" });
+    el.focus({ preventScroll: true });
+    setMarked(focusShift);
+    const timer = setTimeout(() => setMarked(null), markFor);
+    return () => clearTimeout(timer);
+  }, [focusShift, focusDay]);
   const shiftsOf = (day: string) =>
     planning.shifts
       .filter((s) => s.day === day)
@@ -143,11 +163,11 @@ export function DayView({
               selected.has(slotKey({ shiftId: s.id, roleId: n.roleId })),
             ),
           );
-          const isOpen = chosen || openDays.has(day);
+          const isOpen = chosen || openDays.has(day) || day === focusDay;
           return (
             <AccordionItem
               key={day}
-              defaultOpen={chosen}
+              defaultOpen={chosen || day === focusDay}
               onToggle={(now) =>
                 setOpenDays((current) => {
                   const next = new Set(current);
@@ -172,7 +192,14 @@ export function DayView({
                   <section
                     key={shift.id}
                     data-shift={shift.id}
-                    className="flex flex-col gap-1"
+                    ref={shift.id === focusShift ? focused : undefined}
+                    tabIndex={shift.id === focusShift ? -1 : undefined}
+                    data-focused={shift.id === marked ? "" : undefined}
+                    className={cx(
+                      "flex flex-col gap-1 rounded-sm outline-offset-4 focus:outline-none",
+                      shift.id === marked &&
+                        "outline-2 outline-solid outline-focus-ring focus:outline-2 focus:outline-solid",
+                    )}
                   >
                     {shifts.length > 1 && (
                       <ShiftLine

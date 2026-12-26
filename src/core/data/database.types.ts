@@ -8737,6 +8737,10 @@ export type Database = {
         Args: { p_actor: string; p_member: string; p_slots: Json }
         Returns: Json
       }
+      planning_board: {
+        Args: { p_from: string; p_org: string; p_to: string }
+        Returns: Json
+      }
       planning_mail_rows: {
         Args: { p_ids: string[] }
         Returns: {

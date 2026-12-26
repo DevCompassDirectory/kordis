@@ -24,6 +24,7 @@ const e00: Array<[string, PermissionKey[], boolean, boolean, Lead]> = [
   ["Vaste afspraken lezen", ["standing_agreement.read"], true, true, "no"],
   ["Afspraken met crew-leveranciers (J10)", ["crew_agreement.manage"], true, true, "no"],
   ["Crew leveren: aanvragen beantwoorden, crew beheren (J11 tot J14)", ["crew.supply", "crew_request.manage"], true, true, "no"],
+  ["Het Planbord (J5)", ["planning.board"], true, true, "no"],
   ["Uitvraag maken, versturen, toewijzen", ["inquiry.manage"], true, true, "no"],
   ["Eigen personeel zien (J6)", ["staff.view"], true, true, "no"],
   ["Een medewerker de rollen van het bedrijf geven (J6)", ["staff.roles"], true, true, "no"],

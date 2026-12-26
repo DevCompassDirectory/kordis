@@ -36,6 +36,8 @@ export const permissions = {
   // Crew leveren: answering requests and managing the crew (J11 to J15, E00 1). The role crew has none of these:
   // only his own shifts, his passport, what he signs and Berichten.
   "crew.supply": { owner: true, planner: true },
+  // Het Planbord (J5): all projects of the company in a week. A project lead sees his projects in Inhuur (E00).
+  "planning.board": { owner: true, planner: true },
   "inquiry.manage": { owner: true, planner: true },
   "staff.view": { owner: true, planner: true },
   "staff.roles": { owner: true, planner: true },

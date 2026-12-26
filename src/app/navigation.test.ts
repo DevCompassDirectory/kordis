@@ -29,7 +29,7 @@ const everyone = [
 describe("the navigation per kind of company (COMPONENTS 5.4)", () => {
   it("a company", () => {
     expect(labels(party({}))).toEqual([
-      ...["Startpunt", "Projecten", "Uitvragen", "Dossiers", "Netwerk", "Agenda", "Paspoort"].map((l) => ["work", l]),
+      ...["Startpunt", "Projecten", "Planbord", "Uitvragen", "Dossiers", "Netwerk", "Agenda", "Paspoort"].map((l) => ["work", l]),
       ...everyone,
     ]);
   });
@@ -43,7 +43,7 @@ describe("the navigation per kind of company (COMPONENTS 5.4)", () => {
   it("a sole trader who hires gets Projecten, Dossiers and Netwerk in the same navigation", () => {
     const p = party({ kind: "sole_trader", canHostProjects: true, entitlements: [] });
     expect(labels(p)).toEqual([
-      ...["Paspoort", "Klussen", "Projecten", "Uitvragen", "Dossiers", "Netwerk", "Opdrachtgevers", "Agenda"].map((l) => ["work", l]),
+      ...["Paspoort", "Klussen", "Projecten", "Planbord", "Uitvragen", "Dossiers", "Netwerk", "Opdrachtgevers", "Agenda"].map((l) => ["work", l]),
       ...everyone,
     ]);
     // One Uitvragen, not two.
@@ -52,7 +52,7 @@ describe("the navigation per kind of company (COMPONENTS 5.4)", () => {
 
   it("follows the role (E00 1)", () => {
     const work = (role: ActiveParty["role"]) => labels(party({ role })).filter(([g]) => g === "work").map(([, l]) => l);
-    expect(work("planner")).toEqual(["Startpunt", "Projecten", "Uitvragen", "Dossiers", "Netwerk", "Agenda", "Paspoort"]);
+    expect(work("planner")).toEqual(["Startpunt", "Projecten", "Planbord", "Uitvragen", "Dossiers", "Netwerk", "Agenda", "Paspoort"]);
     expect(work("project_lead")).toEqual(["Startpunt", "Projecten", "Dossiers", "Netwerk", "Agenda", "Paspoort"]);
     expect(work("employee")).toEqual(["Startpunt", "Agenda", "Paspoort"]);
     expect(work("crew")).toEqual(["Startpunt", "Agenda", "Paspoort"]);
@@ -71,7 +71,7 @@ describe("the navigation per kind of company (COMPONENTS 5.4)", () => {
     // A sole trader who hires himself has the rights of the owner (E00 1).
     expect(crew(party({ kind: "sole_trader", canHostProjects: true, canSupplyCrew: true, crewSupplySince: since }))).toEqual(["Aanvragen", "Mijn crew"]);
     // After Werk, before the rest.
-    expect(buildNavigation(party({ crewSupplySince: since })).map((i) => i.group)).toEqual([...Array(7).fill("work"), "crew", "crew", "everyone", "everyone", "everyone", "footer"]);
+    expect(buildNavigation(party({ crewSupplySince: since })).map((i) => i.group)).toEqual([...Array(8).fill("work"), "crew", "crew", "everyone", "everyone", "everyone", "footer"]);
     expect(visibleNavigation(party({ crewSupplySince: since })).map((i) => i.route)).toContain("crewRequests");
   });
 
@@ -85,7 +85,7 @@ describe("the navigation per kind of company (COMPONENTS 5.4)", () => {
   it("shows a part once its page exists, and every built page has a route", () => {
     // In the order of the navigation: only the parts whose page is built.
     expect(visibleNavigation(party({})).map((i) => i.route)).toEqual(buildNavigation(party({})).map((i) => i.route).filter((k) => builtPages.has(k)));
-    expect(visibleNavigation(party({})).map((i) => i.route)).toEqual(["start", "projects", "inquiries", "dossiers", "network", "agenda", "passport", "messages", "signing", "notifications", "settings"]);
+    expect(visibleNavigation(party({})).map((i) => i.route)).toEqual(["start", "projects", "planBoard", "inquiries", "dossiers", "network", "agenda", "passport", "messages", "signing", "notifications", "settings"]);
     expect(visibleNavigation(party({ kind: "sole_trader" })).map((i) => i.route)).toContain("clients");
     expect(visibleNavigation(party({ kind: "sole_trader" })).map((i) => i.route)).toContain("myInquiries");
     const routes = readFileSync(new URL("../routes.ts", import.meta.url), "utf8");
@@ -105,6 +105,21 @@ describe("the navigation per kind of company (COMPONENTS 5.4)", () => {
     }
     expect(buildNavigation(party({ kind: "sole_trader", canHostProjects: false })).some((i) => i.route === "messages")).toBe(true);
     expect(builtPages.has("messages")).toBe(true);
+  });
+
+  it("Planbord under Werk right after Projecten, for owner and planner only (J5 2, P.15)", () => {
+    for (const role of ["owner", "planner"] as const) {
+      const nav = buildNavigation(party({ role }));
+      const at = nav.findIndex((i) => i.route === "planBoard");
+      expect(nav[at - 1]?.route).toBe("projects");
+      expect(nav[at]?.group).toBe("work");
+      expect(nav[at]?.permission).toBe("planning.board");
+    }
+    for (const role of ["project_lead", "employee", "crew"] as const) expect(buildNavigation(party({ role })).some((i) => i.route === "planBoard")).toBe(false);
+    // A sole trader who hosts projects sees it after his Projecten; one who does not, never.
+    expect(buildNavigation(party({ kind: "sole_trader", canHostProjects: true })).map((i) => i.route)).toContain("planBoard");
+    expect(buildNavigation(party({ kind: "sole_trader", canHostProjects: false })).some((i) => i.route === "planBoard")).toBe(false);
+    expect(builtPages.has("planBoard")).toBe(true);
   });
 
   it("starts a company on E1, a sole trader on the passport once it is built", () => {

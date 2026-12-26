@@ -9281,6 +9281,54 @@ select test.ok('N697 wie geen eigenaar, planner of projectleider van het bedrijf
   test.got('n697x') = 'null'::jsonb
   and test.got('n696b')::text !~ '(cents|rate|price|outcome)');
 
+-- ------------------------------------------------------------------ P.15 het planbord (0088)
+-- An archived project with a shift in the same week must not show.
+select test.as('nobody');
+with x as (insert into projects (org_id, name, starts_on, ends_on, archived_at)
+           values (test.id('A'), 'Oud project', current_date, current_date + 6, now()) returning id)
+select test.put('prPB', id) from x;
+insert into shifts (project_id, org_id, day, name, starts_at, ends_at)
+values (test.id('prPB'), test.id('A'), current_date + 3, 'Weg',
+        (current_date + 3 + time '09:00') at time zone 'Europe/Amsterdam',
+        (current_date + 3 + time '17:00') at time zone 'Europe/Amsterdam');
+set role authenticated;
+select test.as('P');
+select test.keep('n698', planning_board(test.id('A'), current_date, current_date + 6));
+select test.keep('n699w', coalesce(planning_board(test.id('A'), current_date, current_date + 31), 'null'::jsonb));
+select test.as('O');
+select test.keep('n699o', coalesce(planning_board(test.id('A'), current_date, current_date + 30), 'null'::jsonb));
+select test.as('L');
+select test.keep('n699l', coalesce(planning_board(test.id('A'), current_date, current_date + 6), 'null'::jsonb));
+select test.as('E');
+select test.keep('n699e', coalesce(planning_board(test.id('A'), current_date, current_date + 6), 'null'::jsonb));
+select test.as('X');
+select test.keep('n699x', coalesce(planning_board(test.id('A'), current_date, current_date + 6), 'null'::jsonb));
+reset role;
+
+select test.ok('N698 het planbord geeft de projecten en shifts van de week met wie erop staat, en de eigen mensen ook zonder shift',
+  exists (select 1 from jsonb_array_elements(test.got('n698') -> 'projects') p where p ->> 'id' = test.id('prSF')::text)
+  and exists (select 1 from jsonb_array_elements(test.got('n698') -> 'shifts') s
+               where s ->> 'id' = test.id('shSF1')::text
+                 and jsonb_array_length(s -> 'people') = 1
+                 and (s -> 'people' -> 0 ->> 'personKey') like 'm:%')
+  and not exists (select 1 from jsonb_array_elements(test.got('n698') -> 'shifts') s where s ->> 'id' = test.id('shSF2')::text)
+  and jsonb_array_length(test.got('n698') -> 'members')
+      = (select count(*) from org_members m where m.org_id = test.id('A') and m.is_active and m.role <> 'crew'));
+
+select test.ok('N699 alleen eigenaar en planner lezen het bord, en hooguit 31 dagen',
+  test.got('n699o') <> 'null'::jsonb
+  and test.got('n699w') = 'null'::jsonb
+  and test.got('n699l') = 'null'::jsonb
+  and test.got('n699e') = 'null'::jsonb
+  and test.got('n699x') = 'null'::jsonb);
+
+select test.ok('N700 een gearchiveerd project staat niet op het bord',
+  not exists (select 1 from jsonb_array_elements(test.got('n698') -> 'projects') p where p ->> 'id' = test.id('prPB')::text)
+  and not exists (select 1 from jsonb_array_elements(test.got('n698') -> 'shifts') s where s ->> 'projectId' = test.id('prPB')::text));
+
+select test.ok('N701 op het bord staat nooit een prijs, een tarief of de uitkomst of stand van een dossier',
+  test.got('n698')::text !~ '(cents|rate|price|outcome|dossier)');
+
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

@@ -82,6 +82,8 @@ export default [
       route(tabPath("projectRole"), "modules/projects/pages/ProjectRolePage.tsx"),
       route(tabPath("projectHire"), "modules/projects/pages/HirePage.tsx"),
     ]),
+    // Het Planbord (J5, P.15): only owner and planner; a project lead or an employee gets I2.
+    layout("app/guards/RequirePlanBoard.tsx", [route(routePath("planBoard"), "modules/planboard/pages/PlanBoardPage.tsx")]),
     route(routePath("inquiries"), "modules/inquiries/pages/InquiriesPage.tsx"),
     route(routePath("inquiryNew"), "modules/inquiries/pages/InquiryEditPage.tsx", { id: "inquiry-new" }),
     route(routePath("inquiryEdit"), "modules/inquiries/pages/InquiryEditPage.tsx", { id: "inquiry-edit" }),

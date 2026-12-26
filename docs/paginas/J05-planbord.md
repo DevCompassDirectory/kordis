@@ -61,7 +61,7 @@ Er is geen primaire actie die iets verandert. Op het bord plant niemand in, vers
 
 ## 6. Gegevens
 
-Nieuw in stap P.4, de naam is een voorstel: een functie om te lezen, `planning_board(p_org, from_day, to_day)`, die per plek geeft wie erop staat, de stand in woorden en of er een botsing is. Hij leest de tabellen uit J1 en J2 (`shifts`, `shift_needs`, `shift_assignments`, `crew_requests`). Voor een botsing van buiten het bedrijf geeft hij alleen ja of nee, uit de bezette tijden van de eigen agenda (H6) en `network_availability`. Bij crew van een leverancier geeft hij geen botsing, en als stand alleen Crew van een leverancier of Wijziging bij de leverancier. Nooit een prijs, nooit een uurtarief, nooit de stand van een dossier. Hooguit 31 dagen per keer.
+Gebouwd in P.15 (migratie 0088): een functie om te lezen, `planning_board(p_org, p_from, p_to)`, die per plek geeft wie erop staat, de stand in woorden en of er een botsing is. Hij leest de tabellen uit J1 en J2 (`shifts`, `shift_needs`, `shift_assignments`, `crew_requests`). Voor een botsing van buiten het bedrijf geeft hij alleen ja of nee, uit de bezette tijden van de eigen agenda (H6) en `network_availability`. Bij crew van een leverancier geeft hij geen botsing, en als stand alleen Crew van een leverancier of Wijziging bij de leverancier. Nooit een prijs, nooit een uurtarief, nooit de stand van een dossier. Hooguit 31 dagen per keer.
 
 Het bord verandert niets en heeft dus geen functie om te schrijven.
 

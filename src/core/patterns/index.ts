@@ -122,6 +122,13 @@ export { WaitingList } from "./planning/WaitingList";
 export type { WaitingListProps } from "./planning/WaitingList";
 export { DayGrid, DayGridEntry } from "./planning/DayGrid";
 export type { DayGridEntryProps, DayGridProps } from "./planning/DayGrid";
+export {
+  unitStart,
+  WeekNav,
+  weekNumber,
+  weekStart,
+} from "./planning/WeekNav";
+export type { WeekNavProps } from "./planning/WeekNav";
 export { ShiftAnswer } from "./planning/ShiftAnswer";
 export type { ShiftAnswerProps } from "./planning/ShiftAnswer";
 export { TimesChange } from "./planning/TimesChange";

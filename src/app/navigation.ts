@@ -7,6 +7,7 @@ import type { RouteKey } from "~/core/routing/paths";
 export type NavIcon =
   | "start"
   | "projects"
+  | "planBoard"
   | "inquiries"
   | "dossiers"
   | "network"
@@ -39,6 +40,8 @@ const item = (route: RouteKey, icon: NavIcon, group: NavItem["group"], extra: Pa
 });
 
 const projects = item("projects", "projects", "work", { permission: "project.manage" });
+// Het Planbord (J5 2): under Werk, right after Projecten, for owner and planner.
+const planBoard = item("planBoard", "planBoard", "work", { permission: "planning.board" });
 const dossiers = item("dossiers", "dossiers", "work", { permission: "dossier.view", counter: "dossiers_open" });
 const network = item("network", "network", "work", { permission: "network.view" });
 const agenda = item("agenda", "agenda", "work");
@@ -63,12 +66,12 @@ const crewGroup = [item("crewRequests", "crewRequests", "crew", { permission: "c
 export function buildNavigation(party: ActiveParty): NavItem[] {
   const work: NavItem[] =
     party.kind === "company"
-      ? [item("start", "start", "work"), projects, item("inquiries", "inquiries", "work", { permission: "inquiry.manage", counter: "inquiries_open" }), dossiers, network, agenda, passport]
+      ? [item("start", "start", "work"), projects, planBoard, item("inquiries", "inquiries", "work", { permission: "inquiry.manage", counter: "inquiries_open" }), dossiers, network, agenda, passport]
       : [
           passport,
           item("jobs", "jobs", "work"),
           // A sole trader who hires gets three parts more, in the same navigation (COMPONENTS 5.4).
-          ...(party.canHostProjects ? [projects] : []),
+          ...(party.canHostProjects ? [projects, planBoard] : []),
           item("myInquiries", "inquiries", "work", { counter: "inquiries_open" }),
           ...(party.canHostProjects ? [dossiers, network] : []),
           item("clients", "clients", "work"),
@@ -84,7 +87,7 @@ export function buildNavigation(party: ActiveParty): NavItem[] {
  * The pages that exist. A part stands in the rail once its page does (COMPONENTS 5.4); a test keeps
  * every key here equal to a route.
  */
-export const builtPages: ReadonlySet<RouteKey> = new Set<RouteKey>(["start", "settings", "passport", "projects", "network", "clients", "jobs", "signing", "inquiries", "myInquiries", "dossiers", "agenda", "notifications", "crewRequests", "crew", "messages"]);
+export const builtPages: ReadonlySet<RouteKey> = new Set<RouteKey>(["start", "settings", "passport", "projects", "network", "clients", "jobs", "signing", "inquiries", "myInquiries", "dossiers", "agenda", "notifications", "crewRequests", "crew", "messages", "planBoard"]);
 
 /** What the rail shows: the navigation, without the parts whose page is not built yet. */
 export function visibleNavigation(party: ActiveParty, built: ReadonlySet<RouteKey> = builtPages): NavItem[] {

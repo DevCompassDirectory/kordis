@@ -34,6 +34,8 @@ export interface WhoCanStillProps {
   onStaff: (person: StaffCandidate, slots: Slot[]) => void;
   onNetwork: (person: NetworkCandidate, slots: Slot[]) => void;
   onAll: (slots: Slot[]) => void;
+  /** The shift chosen from the planbord (?shift=, J5): its day and role come first when it has open places. */
+  focusShift?: string | null;
 }
 
 const shown = 3;
@@ -45,13 +47,19 @@ export function WhoCanStill({
   onStaff,
   onNetwork,
   onAll,
+  focusShift = null,
 }: WhoCanStillProps) {
   const text = useText();
   const choices = openDayRoles(planning);
   const [chosen, setChosen] = useState<string | null>(null);
   const keyOf = (c: OpenDayRole) => `${c.day}|${c.roleId}`;
   const current =
-    choices.find((c) => keyOf(c) === chosen) ?? choices[0] ?? null;
+    choices.find((c) => keyOf(c) === chosen) ??
+    (focusShift
+      ? choices.find((c) => c.slots.some((s) => s.shiftId === focusShift))
+      : undefined) ??
+    choices[0] ??
+    null;
   const candidates = useQuery({
     queryKey: [
       "teamCandidates",

@@ -58,6 +58,11 @@ Gebruik twee eigen accounts, een als bedrijf en een als zzp'er, of het testaccou
     3. Stuur vanaf E12 een persoon in je netwerk een bericht, en antwoord als die persoon. Je eigen collega's krijgen geen melding; de mail heeft geen tekst van het bericht.
     4. Stuur vanaf J12 de leverancier een bericht, en antwoord bij de leverancier. Archiveer daarna het project: de chat is leesbaar, zonder veld.
     5. Lees de nieuwe privacyverklaring (pilot 1.0) op `/privacy`.
+26. **Planbord** (P.15, 26-12). 0088 staat sinds 26-12 in het project. Open Planbord in het menu als eigenaar.
+    1. Kies de week van een project met shifts. Kloppen de telling en Wat open is met wat je in Inhuur ziet?
+    2. Klik bij een open plek op Naar Inhuur: de dag van die shift gaat open en de shift heeft een rand.
+    3. Wissel tussen Per persoon en Per project, en probeer de filters. Open het bord ook op je telefoon.
+    4. Log in als projectleider of medewerker en open `/planning`: Geen toegang.
 
 ## 2a. Het nieuwe ontwerp (MD, besloten op 26-12)
 

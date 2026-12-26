@@ -63,7 +63,7 @@ afterEach(() => {
 });
 
 describe("Modules en abonnement (H4)", () => {
-  it("a sole trader who turns hiring on gets three parts in his menu", () => {
+  it("a sole trader who turns hiring on gets four parts in his menu, the planbord among them (J5)", () => {
     const base: ActiveParty = {
       orgId,
       name: "Z",
@@ -76,7 +76,8 @@ describe("Modules en abonnement (H4)", () => {
     const after = buildNavigation({ ...base, canHostProjects: true }).map(
       (i) => i.route,
     );
-    expect(after.filter((r) => !before.includes(r))).toHaveLength(3);
+    expect(after.filter((r) => !before.includes(r))).toHaveLength(4);
+    expect(after).toContain("planBoard");
   });
 
   it("Aanzetten only after the tick, through enable-hiring", async () => {
