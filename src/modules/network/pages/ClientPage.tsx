@@ -1,10 +1,13 @@
 // F9 4 Opdrachtgever: who the contact is (a name and an address, never a phone number of a planner),
 // whether the zzp'er shares his passport, his jobs there, and ending the relation (ARCHITECTUUR 3.64).
 // The standing agreements are in AgreementsBlock (2.5, ARCHITECTUUR 3.66). Bericht sturen opens Berichten (P.14).
+// The Terugblik with this client is in ClientReviewsBlock (F9 10, P.16); when he shares his passport and shows his
+// terugblikken on it, the line under the switch says the company sees those too.
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useParams } from "react-router";
 import { useActiveParty } from "~/core/auth/activeParty";
+import { useSession } from "~/core/auth/session";
 import { formatMomentDate } from "~/core/i18n/format";
 import "~/core/i18n/network";
 import { useText } from "~/core/i18n/useText";
@@ -20,9 +23,15 @@ import {
   useToast,
 } from "~/core/ui";
 import { AgreementsBlock } from "~/modules/network/components/agreements/AgreementsBlock";
+import { ClientReviewsBlock } from "~/modules/network/components/ClientReviewsBlock";
 import { EndConnection } from "~/modules/network/components/EndConnection";
 import { JobList } from "~/modules/network/components/JobList";
-import { fetchClient, setPassportSharing } from "~/modules/network/network";
+import {
+  fetchClient,
+  fetchClientReviews,
+  fetchShowReviews,
+  setPassportSharing,
+} from "~/modules/network/network";
 import { connectionParties, MessageButton } from "~/modules/messages";
 
 export default function ClientPage() {
@@ -35,6 +44,19 @@ export default function ClientPage() {
     queryKey: ["client", id],
     queryFn: () => fetchClient(id!),
     enabled: Boolean(id),
+  });
+  const session = useSession();
+  const userId = session.status === "signed_in" ? session.userId : null;
+  const reviews = useQuery({
+    queryKey: ["clientReviews", id],
+    queryFn: () => fetchClientReviews(id!),
+    enabled:
+      Boolean(id) && detail.data != null && detail.data.state !== "invited",
+  });
+  const showReviews = useQuery({
+    queryKey: ["showReviews", userId],
+    queryFn: () => fetchShowReviews(userId!),
+    enabled: userId !== null && Boolean(detail.data?.sharesPassport),
   });
   const [saving, setSaving] = useState(false);
   const back = { label: text("clients.title"), href: href("clients") };
@@ -160,6 +182,11 @@ export default function ClientPage() {
                     { orgName },
                   )}
                 </p>
+                {c.sharesPassport && showReviews.data && (
+                  <p className="m-0 text-[14px] text-text-muted">
+                    {text("client.sharing.on.lookback", { orgName })}
+                  </p>
+                )}
               </div>
             </Card>
           )}
@@ -183,6 +210,9 @@ export default function ClientPage() {
               linked={false}
             />
           </Card>
+          {reviews.data && (
+            <ClientReviewsBlock orgName={orgName} reviews={reviews.data} />
+          )}
           {c.state === "active" && (
             <div>
               <EndConnection

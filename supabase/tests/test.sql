@@ -5719,16 +5719,35 @@ select test.ok('N405 de zzp''er zet zijn terugblik zelf op zijn paspoort, niet d
   test.affected($$update profiles set show_reviews = true where id = test.id('Z1')$$) = 1
   and test.affected($$update profiles set show_reviews = true where id = test.id('Z2')$$) = 0);
 select test.as('O');
-select test.keep('n406o', reviews_for_profile(test.id('Z1')));
+select test.keep('n406a', reviews_for_profile(test.id('Z1')));
 select test.as('X');
 select test.keep('n406x', coalesce(reviews_for_profile(test.id('Z1')), 'null'));
-select test.ok('N406 een bedrijf waarmee hij deelt leest wat hij kreeg, zonder bedrijf, project of datum; zonder delen niets',
+reset role;
+-- Z1 shares his passport with X too: X now reads what A gave him, A not its own (0091).
+create temp table x406 as select id, state, shares_passport, ended_at from connections
+ where hiring_org_id = test.id('Xorg') and worker_profile_id = test.id('Z1');
+insert into connections (hiring_org_id, worker_org_id, worker_profile_id, initiated_by_side, state, accepted_at, shares_passport)
+select test.id('Xorg'), test.id('Z1org'), test.id('Z1'), 'worker', 'active', now(), true
+ where not exists (select 1 from x406);
+update connections set shares_passport = true, state = 'active', ended_at = null
+ where hiring_org_id = test.id('Xorg') and worker_profile_id = test.id('Z1');
+set role authenticated;
+select test.as('X');
+select test.keep('n406o', reviews_for_profile(test.id('Z1')));
+reset role;
+delete from connections where hiring_org_id = test.id('Xorg') and worker_profile_id = test.id('Z1')
+   and not exists (select 1 from x406);
+update connections c set shares_passport = x.shares_passport, state = x.state, ended_at = x.ended_at from x406 x where c.id = x.id;
+drop table x406;
+set role authenticated;
+select test.ok('N406 een ander bedrijf waarmee hij deelt leest wat hij kreeg, zonder bedrijf, project of datum; zonder delen niets, en het eigen bedrijf niet zijn eigen',
   jsonb_array_length(test.got('n406o')) = 1
   and test.got('n406o') -> 0 ->> 'note' = 'Netjes op tijd'
   and jsonb_array_length(test.got('n406o') -> 0 -> 'parts') = 4
   and (select array_agg(k order by k) from jsonb_object_keys(test.got('n406o') -> 0) k) = array['note', 'parts']
   and test.got('n406o')::text not like '%Bedrijf%' and test.got('n406o')::text not like '%Terugblik%'
-  and test.got('n406x') = 'null'::jsonb);
+  and test.got('n406x') = 'null'::jsonb
+  and test.got('n406a') = '[]'::jsonb);
 select test.as('Z1');
 update profiles set show_reviews = false where id = test.id('Z1');
 select test.as('O');
@@ -9328,6 +9347,129 @@ select test.ok('N700 een gearchiveerd project staat niet op het bord',
 
 select test.ok('N701 op het bord staat nooit een prijs, een tarief of de uitkomst of stand van een dossier',
   test.got('n698')::text !~ '(cents|rate|price|outcome|dossier)');
+
+-- ------------------------------------------------------------------ P.16 de terugblik lezen (0089)
+-- bR1: both gave. bR2: only Z2 gave, the term passed. bR9: yesterday the last day, nobody gave.
+set role authenticated;
+select test.as('Z1');
+select test.keep('n702z', my_reviews(test.id('Z1org')));
+select test.keep('n703z', review_for_booking(test.id('bR1')));
+select test.keep('n705c', client_reviews(test.id('A')));
+select test.as('Z2');
+select test.keep('n702z2', my_reviews(test.id('Z2org')));
+select test.as('P');
+select test.keep('n702p', my_reviews(test.id('A')));
+select test.keep('n703p9', review_for_booking(test.id('bR9')));
+select test.keep('n704p', person_reviews(test.id('cA1')));
+select test.as('E');
+select test.keep('n706e', coalesce(review_for_booking(test.id('bR1')), 'null'::jsonb));
+select test.keep('n706ee', coalesce(person_reviews(test.id('cA1')), 'null'::jsonb));
+select test.as('L');
+select test.keep('n706l', coalesce(person_reviews(test.id('cA1')), 'null'::jsonb));
+select test.as('X');
+select test.keep('n706x', coalesce(review_for_booking(test.id('bR1')), 'null'::jsonb));
+reset role;
+
+select test.ok('N702 de lijst geeft per afgelopen klus of jij gaf, of het te lezen is en tot wanneer',
+  exists (select 1 from jsonb_array_elements(test.got('n702z')) r
+           where r ->> 'bookingId' = test.id('bR1')::text and (r ->> 'given')::boolean and (r ->> 'received')::boolean
+             and r ->> 'side' = 'worker')
+  and not exists (select 1 from jsonb_array_elements(test.got('n702z')) r where r ->> 'bookingId' = test.id('bR4')::text)
+  and not exists (select 1 from jsonb_array_elements(test.got('n702z')) r where r ->> 'bookingId' = test.id('bR5')::text)
+  and exists (select 1 from jsonb_array_elements(test.got('n702p')) r
+               where r ->> 'bookingId' = test.id('bR9')::text and not (r ->> 'given')::boolean and (r ->> 'open')::boolean
+                 and r ->> 'side' = 'hiring_org')
+  and exists (select 1 from jsonb_array_elements(test.got('n702z2')) r
+               where r ->> 'bookingId' = test.id('bR2')::text and (r ->> 'given')::boolean and not (r ->> 'open')::boolean));
+
+select test.ok('N703 een klus geeft beide kanten zodra beiden gaven, en zonder ander zijn kant nog niet',
+  test.got('n703z') -> 'mine' -> 'parts' ->> 'site' = 'unknown'
+  and test.got('n703z') -> 'theirs' -> 'parts' ->> 'times' = 'not_good'
+  and test.got('n703z') ->> 'state' = 'open'
+  and test.got('n703p9') ->> 'state' = 'open'
+  and test.got('n703p9') -> 'mine' = 'null'::jsonb
+  and test.got('n703p9') -> 'theirs' = 'null'::jsonb);
+
+select test.ok('N704 bij een persoon in het netwerk wat het bedrijf gaf, en wat hij gaf zodra het te lezen is',
+  exists (select 1 from jsonb_array_elements(test.got('n704p')) r
+           where r ->> 'bookingId' = test.id('bR1')::text
+             and r -> 'ours' -> 'parts' ->> 'result' = 'good' and r -> 'theirs' -> 'parts' ->> 'assignment' = 'good'));
+
+select test.ok('N705 bij een opdrachtgever ziet de zzp''er wat hij gaf en wat het bedrijf gaf',
+  exists (select 1 from jsonb_array_elements(test.got('n705c')) r
+           where r ->> 'bookingId' = test.id('bR1')::text
+             and r -> 'given' ->> 'note' = 'Duidelijke opdracht' and r -> 'received' ->> 'note' = 'Netjes op tijd'));
+
+select test.ok('N706 een medewerker en een buitenstaander lezen geen terugblik van een ander; een projectleider alleen die op zijn eigen projecten',
+  test.got('n706e') = 'null'::jsonb and test.got('n706ee') = 'null'::jsonb
+  and exists (select 1 from jsonb_array_elements(test.got('n706l')) r where r ->> 'bookingId' = test.id('bR1')::text)
+  and not exists (select 1 from jsonb_array_elements(test.got('n706l')) r where r ->> 'bookingId' = test.id('bR6')::text)
+  and test.got('n706x') = 'null'::jsonb);
+
+select test.ok('N707 nergens een dossier, een uitkomst, een prijs, een cijfer of een gemiddelde',
+  (test.got('n702p')::text || test.got('n703z')::text || test.got('n704p')::text || test.got('n705c')::text)
+    !~ '(dossier|outcome|cents|rate|price|score|average)');
+
+-- ------------------------------------------------------------------ P.16 de mails van de terugblik (0090)
+-- bR9: the asks to Z2 and P (N403). bR1: the readable to Z1 (N398).
+select test.keep('n708', (select coalesce(jsonb_agg(to_jsonb(r)), '[]') from review_mail_rows(
+  array(select id from notifications where kind = 'review_ask' and subject_id = test.id('bR9'))) r));
+select test.ok('N708 de mail van de vraag krijgt de ander, het project en de dag tot wanneer, per kant',
+  jsonb_array_length(test.got('n708')) = 2
+  and exists (select 1 from jsonb_array_elements(test.got('n708')) r, bookings b
+               where b.id = test.id('bR9') and r ->> 'profile_id' = test.id('Z2')::text and r ->> 'kind' = 'review_ask'
+                 and r ->> 'name' = org_display_name(b.hiring_org_id)
+                 and r ->> 'project_name' = (select p.name from projects p where p.id = b.project_id)
+                 and (r ->> 'until')::date = review_until(b.id)
+                 and r ->> 'to_email' = (select email from profiles where id = test.id('Z2')))
+  and exists (select 1 from jsonb_array_elements(test.got('n708')) r
+               where r ->> 'profile_id' = test.id('P')::text and r ->> 'name' = person_name(test.id('Z2'))
+                 and r -> 'bundle_ids' = jsonb_build_array(r ->> 'notification_id')));
+
+select test.keep('n709', to_jsonb((select id from notifications where kind = 'review_readable' and subject_id = test.id('bR1')
+                                     and profile_id = test.id('Z1'))));
+insert into notifications (profile_id, org_id, kind, subject_table, subject_id, created_at)
+select profile_id, org_id, 'review_readable', 'bookings', subject_id, now() - interval '5 minutes'
+  from notifications where id = (test.got('n709') #>> '{}')::uuid;
+select test.keep('n709b', to_jsonb((select id from notifications where kind = 'review_readable' and profile_id = test.id('Z1')
+                                      and id <> (test.got('n709') #>> '{}')::uuid order by created_at desc limit 1)));
+update notifications set emailed_at = now() - interval '10 minutes' where id = (test.got('n709') #>> '{}')::uuid;
+select test.keep('n709c', to_jsonb((select count(*) from review_mail_rows(array[(test.got('n709b') #>> '{}')::uuid]))));
+update notifications set emailed_at = now() - interval '2 hours' where id = (test.got('n709') #>> '{}')::uuid;
+insert into notifications (profile_id, org_id, kind, subject_table, subject_id)
+select profile_id, org_id, 'review_readable', 'bookings', subject_id
+  from notifications where id = (test.got('n709') #>> '{}')::uuid;
+select test.keep('n709d', (select to_jsonb(r) from review_mail_rows(array(
+  select id from notifications where kind = 'review_readable' and profile_id = test.id('Z1') and emailed_at is null
+   order by created_at desc limit 1)) r));
+select test.ok('N709 te lezen: hooguit een mail per uur, en de volgende neemt wat bleef liggen mee',
+  test.got('n709c') = '0'
+  and jsonb_array_length(test.got('n709d') -> 'bundle_ids') = 2
+  and test.got('n709d') -> 'bundle_ids' ? (test.got('n709b') #>> '{}')
+  and not (test.got('n709d') -> 'bundle_ids' ? (test.got('n709') #>> '{}'))
+  and test.got('n709d') ->> 'name' = (select org_display_name(hiring_org_id) from bookings where id = test.id('bR1')));
+delete from notifications where kind = 'review_readable' and profile_id = test.id('Z1')
+   and id <> (test.got('n709') #>> '{}')::uuid;
+update notifications set emailed_at = null where id = (test.got('n709') #>> '{}')::uuid;
+
+select test.ok('N710 in de rij van een mail staat nooit wat iemand koos of schreef, een dossier of een prijs',
+  (test.got('n708')::text || test.got('n709d')::text)
+    !~ '(Duidelijke opdracht|Netjes op tijd|not_good|could_be_better|unknown|dossier|outcome|cents|rate|price)'
+  and not exists (select 1 from review_mail_rows(array(select id from notifications where kind <> 'review_ask'
+                                                          and kind <> 'review_readable' limit 50))));
+
+select test.ok('N711 alleen de server leest wat de mails van de terugblik nodig hebben',
+  has_function_privilege('service_role', 'review_mail_rows(uuid[])', 'execute')
+  and not has_function_privilege('authenticated', 'review_mail_rows(uuid[])', 'execute')
+  and not has_function_privilege('anon', 'review_mail_rows(uuid[])', 'execute'));
+
+select test.keep('n712', (select notification_item(n) from notifications n
+                            where n.kind = 'review_ask' and n.subject_id = test.id('bR9') and n.profile_id = test.id('Z2')));
+select test.ok('N712 de melding Hoe ging het? staat in Planning en opent de terugblik van die klus',
+  test.got('n712') ->> 'group' = 'planning' and (test.got('n712') ->> 'ok')::boolean
+  and (test.got('n712') -> 'target' ->> 'review')::boolean
+  and test.got('n712') -> 'target' ->> 'bookingId' = test.id('bR9')::text
+  and test.got('n712') -> 'vars' ->> 'projectName' is not null);
 
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;

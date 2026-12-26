@@ -2318,3 +2318,23 @@ Keuzes waar J5 niets over zegt.
 | Inhuur met `?shift=` | opent altijd Per dag, ook met `?persoon=`. De dag van de shift gaat open, de shift schuift in beeld en krijgt een rand. Wie kan er nog begint met de dag en rol van die shift als daar iets open is. `?shift=` blijft in het adres |
 | Nog geen dagen | Naar Dagen gaat via `projectDays`, het oude adres dat naar de juiste stap stuurt |
 
+### 3.123 Terugblik, favorieten en notities (26-12, P.16)
+
+Keuzes waar J9, E10, E12, F1 en F9 niets over zeggen.
+
+| Onderwerp | Keuze |
+|---|---|
+| Lezen | de app rekent de termijn nooit zelf uit: `my_reviews`, `review_for_booking`, `person_reviews` en `client_reviews` (migratie 0089) geven per klus de stand en wat te lezen is. Wat de ander gaf komt pas mee als het te lezen is, daarvoor niet eens of hij gaf |
+| Andere opdrachtgevers | Terugblik van andere opdrachtgevers laat weg wat het lezende bedrijf zelf schreef (0091); dat staat al in zijn eigen Terugblik met die persoon |
+| Projectleider | ziet op E12 de terugblik van klussen op zijn eigen projecten, geen notitie en geen favoriet (E12 8, migratie 0092) |
+| Medewerker en crewlid | op `/terugblik` Niet gevonden in een kaart, zoals TEKSTEN-APP-MPB 3 zegt; geen menu-item voor wie dan ook (J9 2) |
+| De lijst | In te vullen opent eerst, anders Gegeven, anders Gekregen; de tab staat in `?tab=`. Alleen In te vullen heeft een aantal, want er is geen totaal (J9 8) |
+| Versturen | `submit-review`, de knop onder het formulier, na een bevestiging. Wat je koos en schreef blijft staan als het mislukt. 60 per uur per persoon. Foutcodes zoals de andere functies: `conflict` met reden `already`, `not_yet` of `no_review`, `locked` met reden `closed` |
+| Jouw of De terugblik van | aan de kant van het bedrijf Jouw terugblik voor wie hem verstuurde, anders De terugblik van {orgName}, met Verstuurd door |
+| De mails | Hoe ging het? per persoon in een mail per dagelijkse ronde (`askMany` bij meer). Te lezen hooguit een per uur per persoon, zoals de chat; een latere neemt mee wat wachtte (`readableMany`). `{date}` is `review_until`. Een mislukte vraag gaat niet de volgende dag opnieuw (0090) |
+| Een gedeeld blok | `ReviewAnswers` in `core/patterns/review` toont een terugblik overal hetzelfde: per onderdeel het woord, in vaste volgorde, met de toelichting. Geen kleur, cijfer of ster |
+| Favoriet en notitie | schrijven rechtstreeks in `connection_notes` (DATABASE 15.7). De ster staat als laatste kolom in Netwerk en alleen voor eigenaar en planner; Gewijzigd door schuift ook mee als alleen de favoriet verandert, want de trigger stempelt elke wijziging. Een favoriet komt nooit bovenaan |
+| `ListRow` | kreeg `action`: een rij met een link kan een knop hebben die boven de link ligt, zodat er nooit een knop in een link staat |
+| F1 | het blok Terugblik staat alleen bij een zzp'er, na Met wie ik mijn paspoort deel. Twee keer lezen: wat hij kreeg uit `my_reviews`, dan de onderdelen in een keer |
+| Nog niet gebouwd | Meld dit (J9 9.1, wacht op de jurist), `passport.attention.lookback` onder Wat aandacht vraagt en `passport.sharing.on.lookback` (het deelblok heeft nog geen lijst van opdrachtgevers) |
+

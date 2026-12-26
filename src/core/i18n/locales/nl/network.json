@@ -58,5 +58,13 @@
   "col.agreement": "Afspraak",
   "col.lastJob": "Laatste klus",
   "col.groups": "Groepen",
-  "col.available": "Beschikbaar"
+  "col.available": "Beschikbaar",
+  "favorite": "Favoriet",
+  "favorite.add": "Markeren als favoriet",
+  "favorite.remove": "Geen favoriet meer",
+  "favorite.added": "{name} is een favoriet van jullie.",
+  "favorite.removed": "{name} is geen favoriet meer.",
+  "favorite.note": "Een favoriet geldt voor jullie hele bedrijf en is alleen voor jullie zelf. De persoon ziet het niet, en een favoriet komt niet bovenaan.",
+  "filter.favorites": "Favorieten",
+  "row.note": "Heeft een notitie"
 }

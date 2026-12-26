@@ -1,6 +1,7 @@
 // The filters of Netwerk (E10 3): a name, a group, a certificate. Only active people are in the list; an
 // open invitation stands apart, an ended relation under Eerder. The certificate filter only knows who
-// shares his passport, and says how many do not (E10 3, ARCHITECTUUR 3.64).
+// shares his passport, and says how many do not (E10 3, ARCHITECTUUR 3.64). Favorieten keeps only the favourites
+// of the company (E10 10); the order stays that of the name, a favourite never comes to the top.
 import type { NetworkRow } from "./network";
 import { rowName } from "./network";
 
@@ -8,6 +9,8 @@ export interface NetworkFilter {
   search: string;
   group: string | null;
   certificate: string | null;
+  /** Only these relations: the favourites, when the filter Favorieten is on. */
+  favourites?: ReadonlySet<string> | null;
 }
 
 export const noFilter: NetworkFilter = { search: "", group: null, certificate: null };
@@ -18,6 +21,7 @@ export function filterNetwork(rows: NetworkRow[], filter: NetworkFilter): Networ
     .filter((r) => r.state === "active")
     .filter((r) => !query || [rowName(r), r.businessName ?? ""].some((v) => v.toLowerCase().includes(query)))
     .filter((r) => !filter.group || r.groups.includes(filter.group))
+    .filter((r) => !filter.favourites || filter.favourites.has(r.id))
     .filter((r) => !filter.certificate || r.certificates.some((c) => c.typeKey === filter.certificate && c.status !== "expired"))
     .sort((a, b) => rowName(a).localeCompare(rowName(b), "nl"));
 }

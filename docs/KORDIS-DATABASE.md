@@ -4947,6 +4947,20 @@ create table review_answers (
 
 De melding gaat aan de kant van het bedrijf naar wie de klus verstuurde (uit `audit_log`), als hij de klus nog mag beheren, en anders naar de eigenaar. Aan de kant van de zzp'er naar hemzelf. In een melding staat nooit wat iemand koos of schreef.
 
+**Wat de app leest (P.16, migratie 0089).** Alleen lezen, zodat de app de termijn nooit zelf uitrekent. Wat de andere kant gaf, komt alleen mee als het te lezen is; daarvoor niet eens of hij gaf.
+
+| Functie | Wie | Wat |
+|---|---|---|
+| `my_reviews(p_org)` | wie in die onderneming een kant heeft: de zzp'er, of eigenaar, planner en de projectleider van het project | per afgelopen klus met een terugblik het project, de ander, de dagen, tot wanneer, of hij gaf, of het te lezen is en of hij iets kreeg. Voor de drie tabs van J9 |
+| `review_for_booking(p_booking)` | dezelfde | een klus met de rollen, de stand (`none`, `not_yet`, `open`, `closed`), zijn kant en de andere kant zodra die te lezen is |
+| `person_reviews(p_connection)` | eigenaar en planner van het bedrijf van de relatie | voor E12: per afgelopen klus wat het bedrijf gaf en wat hij gaf zodra het te lezen is |
+| `client_reviews(p_org)` | de zzp'er | voor F9: per afgelopen klus met die opdrachtgever wat hij gaf en wat het bedrijf gaf zodra het te lezen is |
+| `review_side_out` | intern | de onderdelen en de toelichting van een kant, alleen als de lezer die kant mag lezen |
+
+Nergens een dossier, een uitkomst, een prijs, een cijfer of een gemiddelde. Controles N702 tot en met N707.
+
+**De mails (migratie 0090).** `review_mail_rows(p_ids)`, alleen voor de server: per melding het adres, de ander, het project, de dag tot wanneer (`review_until`) en de meldingen waar een mail voor staat (`bundle_ids`). Nooit wat iemand koos of schreef. Hoe ging het? gaat met `send-reminders`, per persoon in een mail per dag; Te lezen gaat met `submit-review`, hooguit een per uur per persoon, en een latere neemt mee wat wachtte (`readableMany`). Controles N708 tot en met N712.
+
 ### 15.7 Favorieten en notities (E10 10, E12 10)
 
 ```sql

@@ -644,6 +644,26 @@
       "subject": "Een bericht van {name} voor {orgName}",
       "body": "{name} heeft {orgName} een bericht gestuurd. De eigenaar en de planners van {orgName} lezen het. Wat er staat, lees je in Kordis. Je krijgt hooguit een mail per uur over dit gesprek.",
       "button": "Bericht lezen"
+    },
+    "review.ask": {
+      "subject": "Hoe ging het met {name} op {projectName}?",
+      "body": "De klus met {name} op {projectName} is voorbij. Zeg hoe het werk ging, op vier vaste onderdelen. Invullen kan tot {date}. Wat {name} schrijft, lees je zodra jullie allebei invulden, of vanaf {date}.",
+      "button": "Terugblik invullen"
+    },
+    "review.askMany": {
+      "subject": "Terugblik: er zijn {count} klussen voorbij",
+      "body": "Zeg per klus hoe het werk ging, op vier vaste onderdelen. Invullen kan tot veertien dagen na de laatste dag van elke klus.",
+      "button": "Naar Terugblik"
+    },
+    "review.readable": {
+      "subject": "De terugblik van {name} bij {projectName} is te lezen",
+      "body": "Wat {name} schreef over de klus op {projectName}, is nu te lezen in Kordis.",
+      "button": "Terugblik lezen"
+    },
+    "review.readableMany": {
+      "subject": "Er zijn {count} terugblikken te lezen",
+      "body": "Er zijn nieuwe terugblikken te lezen bij je klussen.",
+      "button": "Naar Terugblik"
     }
   },
   "shared": {

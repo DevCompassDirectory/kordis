@@ -14,8 +14,10 @@ import { href } from "~/core/routing/paths";
 import { Avatar, ListRow } from "~/core/ui";
 import { agreementWordText, type SupplierRow } from "~/modules/crew";
 import type { ListState } from "~/modules/network/agreements";
+import { FavouriteToggle } from "~/modules/network/components/FavouriteToggle";
 import {
   type Group,
+  type NoteMark,
   type NetworkRow as Row,
   rowName,
 } from "~/modules/network/network";
@@ -28,6 +30,8 @@ export interface NetworkLayout {
   groups: boolean;
   /** Only with a period chosen (E10 3). */
   period: boolean;
+  /** The star of Favoriet, last: for owner and planner (E10 10). */
+  favourites?: boolean;
 }
 
 /**
@@ -45,6 +49,7 @@ export const networkColumns = (layout: NetworkLayout): string[] => [
   "minmax(5rem,0.8fr)",
   ...(layout.groups ? ["minmax(0,0.8fr)"] : []),
   ...(layout.period ? ["minmax(0,1.2fr)"] : []),
+  ...(layout.favourites ? ["auto"] : []),
 ];
 
 /** The headings of the columns, shown from lg. Below lg the values stand under the name, each saying what it is. */
@@ -59,6 +64,7 @@ export function networkHeader(
     text("network.col.lastJob"),
     ...(layout.groups ? [text("network.col.groups")] : []),
     ...(layout.period ? [text("network.col.available")] : []),
+    ...(layout.favourites ? [text("network.favorite")] : []),
   ];
 }
 
@@ -108,9 +114,15 @@ export function NetworkRow({
   agreement,
   available,
   layout,
+  mark,
+  favourite,
 }: {
   row: Row;
   groups: Group[];
+  /** Whether he is a favourite and has a note (E10 10): only for owner and planner. */
+  mark?: NoteMark;
+  /** The star to mark him, in the last column, for owner and planner. */
+  favourite?: { orgId: string };
   agreement?: { state: ListState; count: number };
   /** Only when a period is chosen (E10 3): free on every day of it, or not. Never why. */
   available?: boolean | null;
@@ -167,9 +179,26 @@ export function NetworkRow({
       primary={
         <NameLine
           name={name}
-          detail={[row.businessName, row.city].filter(Boolean).join(" · ")}
+          detail={[
+            row.businessName,
+            row.city,
+            mark?.hasNote ? text("network.row.note") : null,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
           mark={{ "data-person": row.id }}
         />
+      }
+      action={
+        layout.favourites && favourite ? (
+          <FavouriteToggle
+            compact
+            orgId={favourite.orgId}
+            connectionId={row.id}
+            name={name}
+            favourite={mark?.favourite ?? false}
+          />
+        ) : undefined
       }
       secondary={[
         passport,

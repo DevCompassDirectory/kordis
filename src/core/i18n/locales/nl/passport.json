@@ -104,5 +104,18 @@
   "employer.lead": "Zet je het aan, dan zien de eigenaar en de planners van {orgName} je certificaten. Zo weten ze voor welk werk je ze hebt. Uitzetten kan altijd.",
   "employer.switch": "Delen met {orgName}",
   "employer.on": "{orgName} ziet je certificaten.",
-  "employer.off": "{orgName} ziet je certificaten niet."
+  "employer.off": "{orgName} ziet je certificaten niet.",
+  "lookback.title": "Terugblik",
+  "lookback.lead": "Na een klus zeggen jij en je opdrachtgever hoe het werk ging. Hier staat wat opdrachtgevers over jouw werk zeiden, zodra het te lezen is.",
+  "lookback.empty": "Nog niets te lezen. Na een klus krijgen jij en je opdrachtgever de vraag hoe het ging.",
+  "lookback.row": "{orgName}, {projectName}, {date}",
+  "lookback.link": "Naar Terugblik",
+  "lookback.work": "Een terugblik gaat over het werk. Hij heeft niets met een dossier te maken.",
+  "lookback.show": "Toon op mijn paspoort",
+  "lookback.show.on": "Een opdrachtgever met wie je je paspoort deelt, ziet wat opdrachtgevers over je werk zeiden. Zonder de naam van het bedrijf, zonder project en zonder datum.",
+  "lookback.show.off": "Geen opdrachtgever ziet dit op je paspoort. Wie zelf iets over je werk zei, leest alleen dat, bij Terugblik.",
+  "lookback.show.all": "Je kiest voor alles samen. Een terugblik aanpassen of weghalen kan niet.",
+  "lookback.show.during": "Tijdens een klus ziet een opdrachtgever alleen wat die klus nodig heeft. Wat opdrachtgevers over je werk zeiden, hoort daar niet bij.",
+  "lookback.turnedOn": "Wat opdrachtgevers over je werk zeiden, staat nu op je paspoort.",
+  "lookback.turnedOff": "Wat opdrachtgevers over je werk zeiden, staat niet meer op je paspoort."
 }

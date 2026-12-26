@@ -7218,6 +7218,7 @@ export type Database = {
           state: Database["public"]["Enums"]["connection_state"]
         }[]
       }
+      client_reviews: { Args: { p_org: string }; Returns: Json }
       close_inquiry_as: {
         Args: { p_action: string; p_actor: string; p_inquiry: string }
         Returns: Json
@@ -8486,6 +8487,7 @@ export type Database = {
       my_inquiry: { Args: { p_inquiry: string }; Returns: Json }
       my_jobs: { Args: { p_org: string }; Returns: Json }
       my_mail_preferences: { Args: Record<PropertyKey, never>; Returns: Json }
+      my_reviews: { Args: { p_org: string }; Returns: Json }
       my_shifts: { Args: { p_from: string; p_to: string }; Returns: Json }
       my_signing: { Args: { p_org: string }; Returns: Json }
       network_availability:
@@ -8729,6 +8731,7 @@ export type Database = {
       }
       pending_signature_requests: { Args: { p_booking: string }; Returns: Json }
       person_name: { Args: { p_profile: string }; Returns: string }
+      person_reviews: { Args: { p_connection: string }; Returns: Json }
       pilot_invite_check: {
         Args: { p_token_hash: string }
         Returns: Record<string, unknown>
@@ -9288,9 +9291,28 @@ export type Database = {
         }
         Returns: string
       }
+      review_for_booking: { Args: { p_booking: string }; Returns: Json }
       review_last_day: { Args: { p_booking: string }; Returns: string }
+      review_mail_rows: {
+        Args: { p_ids: string[] }
+        Returns: {
+          booking_id: string
+          bundle_ids: string[]
+          kind: string
+          name: string
+          notification_id: string
+          profile_id: string
+          project_name: string
+          to_email: string
+          until: string
+        }[]
+      }
       review_readable: { Args: { p_booking: string }; Returns: boolean }
       review_reader_side: { Args: { p_booking: string }; Returns: string }
+      review_side_out: {
+        Args: { p_booking: string; p_side: string }
+        Returns: Json
+      }
       review_term_days: { Args: Record<PropertyKey, never>; Returns: number }
       review_until: { Args: { p_booking: string }; Returns: string }
       reviews_for_profile: { Args: { p_profile: string }; Returns: Json }

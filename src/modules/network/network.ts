@@ -385,3 +385,152 @@ export function availableThroughout(days: AvailabilityDay[] | undefined): boolea
   if (!days || days.length === 0) return null;
   return days.every((d) => d.isAvailable);
 }
+
+// ------------------------------------------------------------------ favourites and notes (E10 10, E12 10, P.16)
+// A setting without a state: owner and planner write the row of connection_notes straight under its row security
+// (DATABASE 15.7). Who changed it last and when, and the trimming of the note, are done by a trigger.
+
+/** The longest note the table takes (DATABASE 15.7). */
+export const noteMax = 2000;
+
+export interface NoteMark {
+  favourite: boolean;
+  hasNote: boolean;
+}
+
+/** Per relation of the company whether it is a favourite and has a note, for the list (E10 10). One query. */
+export async function fetchNoteMarks(orgId: string): Promise<Map<string, NoteMark>> {
+  const { data, error } = await client().from("connection_notes").select("connection_id, is_favourite, note").eq("org_id", orgId);
+  if (error) throw error;
+  return new Map(
+    (data ?? []).map((r) => [r.connection_id, { favourite: r.is_favourite, hasNote: Boolean(r.note) }]),
+  );
+}
+
+export interface ConnectionNote {
+  favourite: boolean;
+  note: string | null;
+  updatedAt: string;
+  updatedBy: string | null;
+}
+
+interface NoteRow {
+  is_favourite: boolean;
+  note: string | null;
+  updated_at: string;
+  editor: { first_name: string | null; last_name: string | null } | null;
+}
+
+/** The favourite and the note of one relation, with who changed it last (E12 10). Null when there is none yet. */
+export async function fetchNote(connectionId: string): Promise<ConnectionNote | null> {
+  const { data, error } = await client()
+    .from("connection_notes")
+    .select("is_favourite, note, updated_at, editor:profile_cards!connection_notes_updated_by_fkey(first_name, last_name)")
+    .eq("connection_id", connectionId)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const row = data as unknown as NoteRow;
+  const editor = [row.editor?.first_name, row.editor?.last_name].filter(Boolean).join(" ");
+  return { favourite: row.is_favourite, note: row.note, updatedAt: row.updated_at, updatedBy: editor || null };
+}
+
+/** Only the column that changes: an upsert on the relation leaves the other column as it is. */
+export async function setFavourite(orgId: string, connectionId: string, favourite: boolean): Promise<void> {
+  const { error } = await client()
+    .from("connection_notes")
+    .upsert({ connection_id: connectionId, org_id: orgId, is_favourite: favourite }, { onConflict: "connection_id" });
+  if (error) throw error;
+}
+
+/** An empty note clears it: the trigger makes it null. */
+export async function saveNote(orgId: string, connectionId: string, note: string): Promise<void> {
+  const { error } = await client()
+    .from("connection_notes")
+    .upsert({ connection_id: connectionId, org_id: orgId, note: note.trim() || null }, { onConflict: "connection_id" });
+  if (error) throw error;
+}
+
+// ------------------------------------------------------------------ terugblik (E12 10, F9 10, P.16)
+// Only read, through the functions of 0089, so the app never works out the term itself. What the other side gave
+// comes only once it is readable: before that the function gives null, not even whether he gave.
+
+export interface ReviewSideData {
+  parts: Record<string, string>;
+  note: string | null;
+  submittedAt: string;
+  submittedBy: string | null;
+}
+
+export interface PersonReview {
+  bookingId: string;
+  projectName: string;
+  startsOn: string;
+  endsOn: string;
+  until: string;
+  /** The term still runs: who has not given can still fill in. */
+  open: boolean;
+  ours: ReviewSideData | null;
+  theirs: ReviewSideData | null;
+}
+
+/** Per job that is over with this person what the company gave and what he gave once readable. Null for a lead. */
+export async function fetchPersonReviews(connectionId: string): Promise<PersonReview[] | null> {
+  const { data, error } = await client().rpc("person_reviews", { p_connection: connectionId });
+  if (error) throw error;
+  return (data as PersonReview[] | null) ?? null;
+}
+
+export interface ClientReview {
+  bookingId: string;
+  projectName: string;
+  startsOn: string;
+  endsOn: string;
+  until: string;
+  open: boolean;
+  given: ReviewSideData | null;
+  received: ReviewSideData | null;
+}
+
+/** Per job that is over with this client what the zzp'er gave and what the company gave once readable (F9 10). */
+export async function fetchClientReviews(connectionId: string): Promise<ClientReview[]> {
+  const { data: row, error: failed } = await client()
+    .from("connections")
+    .select("hiring_org_id")
+    .eq("id", connectionId)
+    .maybeSingle();
+  if (failed) throw failed;
+  if (!row?.hiring_org_id) return [];
+  const { data, error } = await client().rpc("client_reviews", { p_org: row.hiring_org_id });
+  if (error) throw error;
+  return (data as ClientReview[] | null) ?? [];
+}
+
+export interface PassportReview {
+  parts: Array<{ part: string; choice: string }>;
+  note: string | null;
+}
+
+/**
+ * What other companies said about his work, when he shows it on his passport and shares it with this company
+ * (E12 10, F1 10). Without a company, a project or a date. Null when he does not show it or does not share.
+ */
+export async function fetchPassportReviews(connectionId: string): Promise<PassportReview[] | null> {
+  const { data: row, error: failed } = await client()
+    .from("connections")
+    .select("worker_profile_id")
+    .eq("id", connectionId)
+    .maybeSingle();
+  if (failed) throw failed;
+  if (!row?.worker_profile_id) return null;
+  const { data, error } = await client().rpc("reviews_for_profile", { p_profile: row.worker_profile_id });
+  if (error) throw error;
+  return (data as PassportReview[] | null) ?? null;
+}
+
+/** Whether he shows what companies said about his work on his passport (F1 10): profiles.show_reviews. */
+export async function fetchShowReviews(profileId: string): Promise<boolean> {
+  const { data, error } = await client().from("profiles").select("show_reviews").eq("id", profileId).maybeSingle();
+  if (error) throw error;
+  return Boolean(data?.show_reviews);
+}

@@ -170,3 +170,5 @@ export { SettingsBlock } from "./settings/SettingsBlock";
 export type { SettingsBlockProps } from "./settings/SettingsBlock";
 export { MonthGrid } from "./calendar/MonthGrid";
 export type { MonthGridBar, MonthGridProps } from "./calendar/MonthGrid";
+export { ReviewAnswers, partsRecord, reviewParts } from "./review/ReviewAnswers";
+export type { ReviewAnswersProps, ReviewChoice, ReviewPartsInput, ReviewSide } from "./review/ReviewAnswers";

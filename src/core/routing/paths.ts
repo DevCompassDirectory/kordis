@@ -108,6 +108,11 @@ export const paths = {
   // J5 Planbord (P.15): who stands where in a week, over all projects. ?week= holds the Monday, so a link keeps the week.
   planBoard: { path: "/planning", page: "J5", kind: "app" },
 
+  // J9 Terugblik (P.16): after a job both sides say how the work went. No place in the menu (J9 2): the notification
+  // Hoe ging het? leads to /terugblik/:id with the id of the job. These paths never change once a mail is sent.
+  reviews: { path: "/terugblik", page: "J9", kind: "app" },
+  review: { path: "/terugblik/:id", page: "J9", kind: "app" },
+
   // J. Crew leveren (PAGINALIJST, ARCHITECTUUR 3.89). A mail of a request leads to /aanvragen/:id: that path never
   // changes once a mail is sent with it. Persoon inhuren on a phone (E6 under a request) and Beschikbaarheid (J15)
   // came with P.13b; /crew/beschikbaarheid stands before /crew/:id.

@@ -20,6 +20,11 @@ export interface ListRowProps {
   trailing?: ReactNode;
   /** Makes the whole row a link. */
   href?: string;
+  /**
+   * A control of the row, such as a toggle, in the place of trailing. With href the row stays a link: the link
+   * covers the whole row and the control stands above it, so a button never sits inside a link.
+   */
+  action?: ReactNode;
   /** Stacked, each value gets its own line instead of one line with dots. */
   stackOnPhone?: boolean;
 }
@@ -64,12 +69,16 @@ export function ListRow({
   secondary = [],
   trailing,
   href,
+  action,
   stackOnPhone = false,
 }: ListRowProps) {
+  // A control takes the place of trailing; with a link the link stretches over the row (see action).
+  const stretched = Boolean(href && action);
+  const end = action ?? trailing;
   const list = useListContext();
   const wide = wideCells[list?.stackBelow ?? "sm"];
   const hasLead = Boolean(lead);
-  const hasTrailing = Boolean(trailing);
+  const hasTrailing = Boolean(end);
   const cells = 1 + secondary.length + (hasTrailing ? 1 : 0);
   const fits = !list || cells <= list.columns;
 
@@ -89,7 +98,19 @@ export function ListRow({
         hasLead ? "col-start-2" : "col-start-1",
       )}
     >
-      {primary}
+      {stretched ? (
+        <Link
+          to={href!}
+          className={cx(
+            "text-inherit no-underline after:absolute after:inset-0 focus-visible:outline-none",
+            "focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-solid focus-visible:after:outline-focus-ring",
+          )}
+        >
+          {primary}
+        </Link>
+      ) : (
+        primary
+      )}
     </div>
   );
 
@@ -139,6 +160,7 @@ export function ListRow({
             // As a grid: in the first line and the last column. In a List with too few columns it follows
             // the values as before, so it wraps to a line of its own instead of covering one.
             fits ? wide.trailingFits : wide.trailingWraps,
+            stretched && "relative z-[1]",
             // Without a lead it stands on the right of the stacked line; with one it goes under the values,
             // so a button never squeezes the name and its line to a few words.
             hasLead
@@ -150,7 +172,7 @@ export function ListRow({
               : "col-start-2 row-span-2 row-start-1 justify-self-end",
           )}
         >
-          {trailing}
+          {end}
         </div>
       )}
     </>
@@ -170,7 +192,11 @@ export function ListRow({
         wide.subgrid,
       )}
     >
-      {href ? (
+      {stretched ? (
+        <div className={cx(rowGrid, "relative hover:bg-surface-sunken")}>
+          {cellsOfRow}
+        </div>
+      ) : href ? (
         <Link
           to={href}
           className={cx(

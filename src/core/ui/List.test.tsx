@@ -299,3 +299,27 @@ describe("ListGroup", () => {
     expect(error.mock.calls[0]![0]).toMatch(/outside a List/);
   });
 });
+
+describe("ListRow with an action", () => {
+  it("keeps the row a link over its whole width, with the control above it and never inside the link", () => {
+    renderUi(
+      <List columns={["1fr", "1fr", "auto"]}>
+        <ListRow
+          primary="Mark de Wit"
+          secondary={["Zwolle"]}
+          href="/netwerk/c1"
+          action={<button type="button">Markeren als favoriet</button>}
+        />
+      </List>,
+    );
+    const link = screen.getByRole("link", { name: "Mark de Wit" });
+    const button = screen.getByRole("button", {
+      name: "Markeren als favoriet",
+    });
+    expect(link.contains(button)).toBe(false);
+    expect(link.className).toContain("after:inset-0");
+    expect(
+      (button.closest("[data-list-trailing]") as HTMLElement).className,
+    ).toContain("z-[1]");
+  });
+});

@@ -236,4 +236,47 @@ describe("de mails van de herinneringen", () => {
     deps.crewRows = async () => [];
     expect((await handle(post(`Bearer ${SECRET}`), deps)).status).toBe(200);
   });
+
+  it("vraagt Hoe ging het? per kant, en bundelt meer klussen voor een persoon tot een mail", async () => {
+    const { deps, mails, emailed } = setup({ reminders: [] });
+    const ask = (id: string, profile: string, to: string, booking: string, name: string) => ({
+      notification_id: id, kind: "review_ask" as const, profile_id: profile, to_email: to, booking_id: booking,
+      name, project_name: "Zomerfestival", until: "2027-01-09", bundle_ids: [id],
+    });
+    let runs = 0;
+    deps.reviewAsks = async () => (runs++ === 0 ? ["r1", "r2", "r3"] : []);
+    deps.reviewRows = async (ids) =>
+      [
+        ask("r1", "z-1", "sven@rigging.nl", BOOKING, "Podium BV"),
+        ask("r2", "p-1", "petra@podium.nl", BOOKING, "Sven Bakker"),
+        ask("r3", "p-1", "petra@podium.nl", PROJECT, "Eva de Vries"),
+      ].filter((row) => ids.includes(row.notification_id));
+    expect(await (await handle(post(`Bearer ${SECRET}`), deps)).json()).toEqual({ ok: true, data: { made: 0, mailed: 2, failed: 0 } });
+    expect(mails.map((m) => [m.kind, m.to, m.group])).toEqual([
+      ["review.ask", "sven@rigging.nl", "planning"],
+      ["review.askMany", "petra@podium.nl", "planning"],
+    ]);
+    expect(mails[0]!.subject).toBe("Hoe ging het met Podium BV op Zomerfestival?");
+    expect(mails[0]!.text).toContain("Invullen kan tot 9 januari 2027");
+    expect(mails[0]!.text).toContain(`${ORIGIN}/terugblik/${BOOKING}`);
+    expect(mails[1]!.subject).toBe("Terugblik: er zijn 2 klussen voorbij");
+    expect(mails[1]!.text).toContain(`${ORIGIN}/terugblik\n`);
+    for (const mail of mails) expect(`${mail.text} ${mail.html}`).not.toMatch(/€|tarief|uitkomst|dossier/i);
+    expect(emailed).toEqual(["r1", "r2", "r3"]);
+
+    // A second run the same day: the database asks each side once, so nothing new goes.
+    mails.length = 0;
+    expect(await (await handle(post(`Bearer ${SECRET}`), deps)).json()).toEqual({ ok: true, data: { made: 0, mailed: 0, failed: 0 } });
+    expect(mails).toHaveLength(0);
+  });
+
+  it("een vraag die niet lukt houdt de rest niet tegen", async () => {
+    const { deps, logs } = setup({ reminders: [] });
+    deps.reviewAsks = async () => {
+      throw new Error("rpc 500");
+    };
+    deps.reviewRows = async () => [];
+    expect((await handle(post(`Bearer ${SECRET}`), deps)).status).toBe(200);
+    expect(logs).toContain("send-reminders: queue_review_asks failed");
+  });
 });

@@ -1,6 +1,6 @@
 // F1 Werk-paspoort on /paspoort (step 1.2, ARCHITECTUUR 3.57). The start of a sole trader. A colleague
 // or an employee sees only the head and the certificates: intake, insurances and terms belong to a
-// company (F1 5).
+// company (F1 5). After Met wie ik mijn paspoort deel stands the Terugblik of a sole trader (F1 10, P.16).
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { fetchProfile } from "~/core/auth/account";
@@ -19,6 +19,7 @@ import { CertificateDialog } from "~/modules/passport/components/CertificateDial
 import { CertificateList } from "~/modules/passport/components/CertificateList";
 import { InsuranceDialog } from "~/modules/passport/components/InsuranceDialog";
 import { InsuranceList } from "~/modules/passport/components/InsuranceList";
+import { LookbackBlock } from "~/modules/passport/components/LookbackBlock";
 import { PassportEmpty } from "~/modules/passport/components/PassportEmpty";
 import { EmployerSharing } from "~/modules/passport/components/EmployerSharing";
 import { SharingBlock } from "~/modules/passport/components/SharingBlock";
@@ -185,6 +186,9 @@ export default function PassportPage() {
               />
             )}
             {business && <SharingBlock />}
+            {business && userId && orgId && (
+              <LookbackBlock profileId={userId} orgId={orgId} />
+            )}
             <EmployerSharing />
           </div>
         )}

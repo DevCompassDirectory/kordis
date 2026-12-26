@@ -78,5 +78,7 @@
   "shift.noAnswer": "{name} heeft niet geantwoord op de nieuwe tijden voor {projectName}",
   "crewRequest.jobShiftsDeclined": "{name} doet niet alle shifts op {projectName}. Die plekken zijn open",
   "chat.new": "Nieuwe berichten in de chat van {projectName}",
-  "message.new": "Een bericht van {name}"
+  "message.new": "Een bericht van {name}",
+  "review.ask": "Hoe ging het met {name} op {projectName}?",
+  "review.readable": "De terugblik van {name} bij {projectName} is te lezen"
 }

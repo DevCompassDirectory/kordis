@@ -63,6 +63,13 @@ Gebruik twee eigen accounts, een als bedrijf en een als zzp'er, of het testaccou
     2. Klik bij een open plek op Naar Inhuur: de dag van die shift gaat open en de shift heeft een rand.
     3. Wissel tussen Per persoon en Per project, en probeer de filters. Open het bord ook op je telefoon.
     4. Log in als projectleider of medewerker en open `/planning`: Geen toegang.
+27. **Terugblik, favorieten en notities** (P.16, 26-12). 0089 tot en met 0092, `submit-review` en `send-reminders` staan sinds 26-12 in het project. Een terugblik kan pas de dag na de laatste dag van een klus.
+    1. Zet in Netwerk iemand als favoriet en schrijf bij die persoon een notitie. Log in als die persoon: hij ziet er niets van.
+    2. Na een afgelopen klus: open de melding Hoe ging het? of `/terugblik`, vul de vier onderdelen in en verstuur. Wat de ander schreef lees je pas als jullie allebei gaven.
+    3. Doe hetzelfde als de zzp'er. Daarna lezen jullie elkaars terugblik, ook bij de persoon (E12) en bij de opdrachtgever (F9).
+    4. Zet als zzp'er op je paspoort Toon op mijn paspoort aan, en kijk als een ander bedrijf waarmee hij zijn paspoort deelt.
+    5. Lees de nieuwe privacyverklaring (pilot 1.1) op `/privacy`.
+    6. Voor de jurist: een knop Meld dit bij een toelichting die beledigt (J9 9.1). Nog niet gebouwd.
 
 ## 2a. Het nieuwe ontwerp (MD, besloten op 26-12)
 

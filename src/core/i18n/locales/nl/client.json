@@ -16,5 +16,13 @@
   "end.done": "De relatie met {orgName} is beeindigd.",
   "ended.notice": "Deze relatie is beeindigd door {name} op {date}.",
   "message": "Bericht sturen",
-  "message.note": "Je bericht gaat naar {orgName}: de eigenaar en de planners lezen het."
+  "message.note": "Je bericht gaat naar {orgName}: de eigenaar en de planners lezen het.",
+  "lookback.title": "Terugblik",
+  "lookback.given": "Wat jij over {orgName} zei",
+  "lookback.received": "Wat {orgName} over jouw werk zei",
+  "lookback.hidden": "Te lezen als jullie allebei iets zeiden, of vanaf {date}.",
+  "lookback.empty": "Nog geen terugblik met {orgName}. Na een klus krijgen jullie allebei de vraag hoe het ging.",
+  "lookback.only": "Wat jij over {orgName} zegt, leest alleen {orgName}.",
+  "lookback.link": "Naar Terugblik",
+  "sharing.on.lookback": "Wat opdrachtgevers over je werk zeiden, staat op je paspoort. {orgName} ziet dat ook, zonder hun naam."
 }

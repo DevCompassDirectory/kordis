@@ -8,6 +8,7 @@ import { fail, ok } from "../_shared/http.ts";
 import { type Reminder, reminderMail } from "../_shared/mail/reminderMails.ts";
 import { type CrewMailRow, crewMail } from "../_shared/mail/crewMails.ts";
 import { type PlanningMailRow, planningMail } from "../_shared/mail/planningMails.ts";
+import { mailReviews, type ReviewMailRow } from "../_shared/mail/reviewMails.ts";
 import type { SendMail } from "../_shared/mail/send.ts";
 
 export interface Deps {
@@ -27,6 +28,10 @@ export interface Deps {
   /** Those reminders that are not mailed yet, and what each mail needs (crew_mail_rows). */
   pendingCrew?: () => Promise<string[]>;
   crewRows?: (ids: string[]) => Promise<CrewMailRow[]>;
+  /** The question Hoe ging het? of the terugblik (queue_review_asks, 0070): the new notifications, once per side. */
+  reviewAsks?: () => Promise<string[]>;
+  /** What each mail of the terugblik needs (review_mail_rows, 0090). */
+  reviewRows?: (ids: string[]) => Promise<ReviewMailRow[]>;
 }
 
 export async function handle(request: Request, deps: Deps): Promise<Response> {
@@ -93,6 +98,19 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
       mailed++;
       await deps.emailed(row.notification_id).catch(() => deps.log(`send-reminders: emailed_at of ${row.notification_id} not set`));
     }
+  }
+  // Hoe ging het? (J9 2): the day after the last day of a job, to each side that gave nothing and was not asked.
+  // More jobs for one person in this run are one mail.review.askMany. The database asks each side once, so a second
+  // run on the same day gives no ids and sends nothing.
+  if (deps.reviewAsks && deps.reviewRows) {
+    const ids = await deps.reviewAsks().catch(() => {
+      deps.log("send-reminders: queue_review_asks failed");
+      return [] as string[];
+    });
+    const reviews = await mailReviews(ids ?? [], { send: deps.send, reviewRows: deps.reviewRows, markMailed: deps.emailed }, deps.origin)
+      .catch(() => ({ sent: 0, failed: 0 }));
+    mailed += reviews.sent;
+    failed += reviews.failed;
   }
   return ok({ made: reminders.length, mailed, failed }, headers);
 }

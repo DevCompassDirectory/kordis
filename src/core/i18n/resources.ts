@@ -53,6 +53,7 @@ import type crewTexts from "./locales/nl/crew.json";
 import type chatTexts from "./locales/nl/chat.json";
 import type messagesTexts from "./locales/nl/messages.json";
 import type planBoardTexts from "./locales/nl/planBoard.json";
+import type reviewTexts from "./locales/nl/review.json";
 import common from "./locales/nl/common.json";
 import dossier from "./locales/nl/dossier.json";
 import question from "./locales/nl/question.json";
@@ -118,6 +119,7 @@ export interface LazyResources {
   chat: typeof chatTexts;
   messages: typeof messagesTexts;
   planBoard: typeof planBoardTexts;
+  review: typeof reviewTexts;
   history: typeof historyTexts;
   availability: typeof availabilityTexts;
   agenda: typeof agendaTexts;

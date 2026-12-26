@@ -31,6 +31,8 @@ export interface NotificationTarget {
   date?: string;
   /** The Planbord (J5), which comes with P.15. */
   board?: boolean;
+  /** Terugblik on the job of bookingId (J9, P.16). */
+  review?: boolean;
 }
 
 export interface NotificationItem {
@@ -212,6 +214,9 @@ const sentences: Record<string, SentenceKey> = {
   // Berichten (J8, P.14): never the text of a message. {name} is the other, as Berichten calls him.
   chat_new: "notification.chat.new",
   message_new: "notification.message.new",
+  // Terugblik (J9, P.16): never what anyone chose or wrote (J9 8). {name} is the other.
+  review_ask: "notification.review.ask",
+  review_readable: "notification.review.readable",
 };
 
 /** The sentences with a count of shifts: _one and _other. */
@@ -279,6 +284,8 @@ export function targetOf(item: NotificationItem): string | null {
     if (!t.conversationId) return href("messages");
     return href("conversation", { soort: t.kind === "supplier" ? "bedrijf" : "persoon", id: t.conversationId });
   }
+  // Terugblik (J9): the job, on both sides.
+  if (t.review) return t.bookingId ? href("review", { id: t.bookingId }) : href("reviews");
   // A crew request at the supplier (J12), also the job of a zzp'er he hired for it.
   if (t.crewRequestId) return href("crewRequest", { id: t.crewRequestId });
   if (t.board) return href("projects");

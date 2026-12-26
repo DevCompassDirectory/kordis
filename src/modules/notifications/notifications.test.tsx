@@ -469,6 +469,18 @@ describe("the sentences and the places (3.3)", () => {
     expect(targetOf(item({ ok: false }))).toBeNull();
   });
 
+  it("a terugblik to give or to read opens /terugblik/:id on both sides, never with what was chosen (J9, P.16)", () => {
+    for (const kind of ["review_ask", "review_readable"]) {
+      for (const side of ["worker", "hiring"] as const) {
+        expect(
+          targetOf(item({ kind, group: "planning", target: { side, bookingId: "b1", review: true } })),
+        ).toBe("/terugblik/b1");
+      }
+    }
+    expect(sentenceOf(item({ kind: "review_ask" }), name as never).key).toBe("notification.review.ask");
+    expect(sentenceOf(item({ kind: "review_readable" }), name as never).key).toBe("notification.review.readable");
+  });
+
   it("each side lands on its own page", () => {
     expect(
       targetOf(

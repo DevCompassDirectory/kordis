@@ -1,7 +1,13 @@
 // E10, E12, F9 and D5 (step 2.4, ARCHITECTUUR 3.64), inside the shell of the app, with a pretend Supabase
 // and pretend functions. That the phone number of a planner never reaches the zzp'er is checked in the
 // database (N104); here the pages show only what the functions give.
-import { render, screen, waitFor, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -171,7 +177,7 @@ describe("Netwerk (E10)", () => {
     const row = await screen.findByText("Sven de Vries");
     expect(row.closest("[data-person]")).toBeTruthy();
     // From lg a column per value under a heading: the mark for a certificate on a line under the passport.
-    const sven = row.closest("a") as HTMLElement;
+    const sven = row.closest("li") as HTMLElement;
     expect(within(sven).getByText("Deelt zijn paspoort")).toBeTruthy();
     expect(
       within(sven).getByText("Een certificaat verloopt binnenkort"),
@@ -195,7 +201,7 @@ describe("Netwerk (E10)", () => {
     expect((row.closest("[data-list]") as HTMLElement).dataset.listStack).toBe(
       "lg",
     );
-    const sven = row.closest("a") as HTMLElement;
+    const sven = row.closest("li") as HTMLElement;
     const stacked = [...sven.querySelectorAll(".lg\\:hidden")].map(
       (e) => e.textContent,
     );
@@ -206,9 +212,9 @@ describe("Netwerk (E10)", () => {
       stacked.some((t) => /^Laatste klus: \d{2}-\d{2}-\d{4}$/.test(t ?? "")),
     ).toBe(true);
     expect(
-      within(
-        (row.closest("li, [role='row'], a") as HTMLElement) ?? document.body,
-      ).getAllByText("Riggers").length,
+      within((row.closest("li") as HTMLElement) ?? document.body).getAllByText(
+        "Riggers",
+      ).length,
     ).toBeGreaterThan(0);
     const pending = document.querySelector("[data-pending]") as HTMLElement;
     expect(within(pending).getByText(/Verstuurd aan Tom op/)).toBeTruthy();
@@ -869,7 +875,7 @@ describe("De vaste afspraak (2.5)", () => {
     });
     const row = await screen.findByText("Sven de Vries");
     expect(
-      within(row.closest("a") as HTMLElement).getByText(/In gesprek/),
+      within(row.closest("li") as HTMLElement).getByText(/In gesprek/),
     ).toBeTruthy();
   });
 
@@ -1088,6 +1094,354 @@ describe("Beschikbaarheid in het netwerk (3.1)", () => {
     expect(
       screen.getByText(
         "Beschikbaar betekent dat je Sven de Vries kunt vragen. Niet dat hij ja zegt.",
+      ),
+    ).toBeTruthy();
+  });
+});
+
+describe("Favorieten, de eigen notitie en Terugblik (P.16)", () => {
+  const answers = (side: "ours" | "theirs") =>
+    side === "ours"
+      ? {
+          parts: {
+            result: "good",
+            times: "could_be_better",
+            contact: "good",
+            preparation: "unknown",
+          },
+          note: "Netjes gewerkt.",
+          submittedAt: "2026-10-05T10:00:00Z",
+          submittedBy: "Petra Jansen",
+        }
+      : {
+          parts: {
+            assignment: "good",
+            agreements: "not_good",
+            contact: "good",
+            site: "good",
+          },
+          note: null,
+          submittedAt: "2026-10-06T10:00:00Z",
+          submittedBy: "Sven de Vries",
+        };
+  const review = (extra: Record<string, unknown> = {}) => ({
+    bookingId: "b1",
+    projectName: "Festival Noord",
+    startsOn: "2026-10-01",
+    endsOn: "2026-10-03",
+    until: "2026-10-17",
+    open: false,
+    ours: answers("ours"),
+    theirs: answers("theirs"),
+    ...extra,
+  });
+  /** A choice is a word: no digit, no colour of an outcome, no star (F1 10). */
+  function wordsOnly(root: Element) {
+    for (const block of root.querySelectorAll("[data-review-answers]")) {
+      expect(block.textContent).not.toMatch(/\d|★|%/);
+      expect(block.innerHTML).not.toMatch(/success|warning|green|orange/);
+    }
+  }
+
+  it("E10: een rij zegt Heeft een notitie, Favorieten filtert, en een favoriet komt niet bovenaan", async () => {
+    const notes = [
+      { connection_id: "c1", org_id: "a", is_favourite: true, note: "Rigger" },
+    ];
+    const { writes, user, router } = open("/netwerk", {
+      tables: { connection_notes: notes },
+    });
+    const sven = (await screen.findByText("Sven de Vries")).closest(
+      "li",
+    ) as HTMLElement;
+    expect(within(sven).getByText(/Heeft een notitie/)).toBeTruthy();
+    expect(
+      within(sven).getByRole("button", { name: "Geen favoriet meer" }),
+    ).toBeTruthy();
+    // The order stays that of the name.
+    const names = [...document.querySelectorAll("[data-person]")].map(
+      (e) => e.textContent,
+    );
+    expect(names).toEqual(["Anna Bakker", "Sven de Vries"]);
+    // The star of Anna writes only the favourite, straight in connection_notes.
+    const anna = screen.getByText("Anna Bakker").closest("li") as HTMLElement;
+    await user.click(
+      within(anna).getByRole("button", { name: "Markeren als favoriet" }),
+    );
+    await waitFor(() =>
+      expect(writes.find((w) => w.table === "connection_notes")).toEqual({
+        table: "connection_notes",
+        action: "upsert",
+        rows: { connection_id: "c2", org_id: "a", is_favourite: true },
+      }),
+    );
+    expect(
+      await screen.findByText("Anna Bakker is een favoriet van jullie."),
+    ).toBeTruthy();
+    await router.navigate("/netwerk?favorieten=1");
+    await waitFor(() => expect(screen.queryByText("Anna Bakker")).toBeNull());
+    expect(screen.getByText("Sven de Vries")).toBeTruthy();
+  });
+
+  it("E10: een projectleider ziet geen favoriet en geen notitie", async () => {
+    open("/netwerk", {
+      role: "project_lead",
+      tables: {
+        connection_notes: [
+          { connection_id: "c1", org_id: "a", is_favourite: true, note: "x" },
+        ],
+      },
+    });
+    await screen.findByText("Sven de Vries");
+    expect(screen.queryByText(/Heeft een notitie/)).toBeNull();
+    expect(screen.queryByRole("button", { name: /favoriet/i })).toBeNull();
+  });
+
+  it("E12: Favoriet in de kop, de notitie schrijven met een fout boven 2000 tekens", async () => {
+    const { writes, user } = open("/netwerk/c1", {
+      rpc: { network_person: detail(), person_reviews: [] },
+      tables: {
+        connection_notes: [
+          {
+            connection_id: "c1",
+            org_id: "a",
+            is_favourite: false,
+            note: "Werkt graag in een ploeg.",
+            updated_at: "2026-12-01T10:00:00Z",
+            editor: { first_name: "Petra", last_name: "Jansen" },
+          },
+        ],
+        connections: [{ id: "c1", worker_profile_id: "w1" }],
+      },
+    });
+    const note = await screen.findByText("Werkt graag in een ploeg.");
+    expect(
+      within(note.closest("[data-note]") as HTMLElement).getByText(
+        /^Gewijzigd door Petra Jansen op \d{2}-\d{2}-\d{4}$/,
+      ),
+    ).toBeTruthy();
+    await user.click(
+      screen.getAllByRole("button", { name: "Markeren als favoriet" })[0]!,
+    );
+    expect(
+      await screen.findByText("Sven de Vries is een favoriet van jullie."),
+    ).toBeTruthy();
+    expect(writes.find((w) => w.table === "connection_notes")?.rows).toEqual({
+      connection_id: "c1",
+      org_id: "a",
+      is_favourite: true,
+    });
+
+    await user.click(screen.getByRole("button", { name: "Wijzigen" }));
+    const field = screen.getByRole("textbox", {
+      name: "Notitie over Sven de Vries",
+    });
+    expect(
+      screen.getByText(/Schrijf alleen wat je ook aan Sven de Vries/),
+    ).toBeTruthy();
+    fireEvent.change(field, { target: { value: "a".repeat(2001) } });
+    await user.click(screen.getByRole("button", { name: "Opslaan" }));
+    expect(
+      await screen.findByText("De notitie is te lang. Maak hem korter."),
+    ).toBeTruthy();
+    expect(writes.filter((w) => w.table === "connection_notes")).toHaveLength(
+      1,
+    );
+    fireEvent.change(field, {
+      target: { value: "  Vraag hem voor de opbouw.  " },
+    });
+    await user.click(screen.getByRole("button", { name: "Opslaan" }));
+    expect(await screen.findByText("De notitie is opgeslagen.")).toBeTruthy();
+    expect(writes.filter((w) => w.table === "connection_notes")[1]).toEqual({
+      table: "connection_notes",
+      action: "upsert",
+      rows: {
+        connection_id: "c1",
+        org_id: "a",
+        note: "Vraag hem voor de opbouw.",
+      },
+    });
+  });
+
+  it("E12: zonder notitie staat er Nog geen notitie, en leeg opslaan wist hem", async () => {
+    const { writes, user } = open("/netwerk/c1", {
+      rpc: { network_person: detail(), person_reviews: [] },
+    });
+    expect(await screen.findByText("Nog geen notitie.")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Notitie schrijven" }));
+    await user.click(screen.getByRole("button", { name: "Opslaan" }));
+    await waitFor(() =>
+      expect(writes.find((w) => w.table === "connection_notes")?.rows).toEqual({
+        connection_id: "c1",
+        org_id: "a",
+        note: null,
+      }),
+    );
+  });
+
+  it("E12: Terugblik per klus in woorden, de andere kant verborgen tot hij te lezen is, Invullen naar J9", async () => {
+    open("/netwerk/c1", {
+      rpc: {
+        network_person: detail(),
+        person_reviews: [
+          review({
+            bookingId: "b2",
+            projectName: "Winterfeest",
+            open: true,
+            ours: null,
+            theirs: null,
+          }),
+          review(),
+        ],
+        reviews_for_profile: [
+          {
+            parts: [
+              { part: "result", choice: "good" },
+              { part: "times", choice: "good" },
+            ],
+            note: null,
+          },
+        ],
+      },
+      tables: { connections: [{ id: "c1", worker_profile_id: "w1" }] },
+    });
+    const block = (await screen.findByText("Winterfeest")).closest(
+      "[data-person-reviews]",
+    ) as HTMLElement;
+    // Open: what can still be filled in, with Invullen to the job in J9, and his side hidden.
+    const open2 = block.querySelector("[data-review='b2']") as HTMLElement;
+    expect(
+      within(open2)
+        .getByRole("link", { name: "Invullen" })
+        .getAttribute("href"),
+    ).toBe("/terugblik/b2");
+    expect(within(open2).getByText(/^Nog niet te lezen/)).toBeTruthy();
+    // Closed: both sides in words.
+    const done = block.querySelector("[data-review='b1']") as HTMLElement;
+    expect(within(done).getByText("Van jullie")).toBeTruthy();
+    expect(within(done).getByText("Van Sven de Vries")).toBeTruthy();
+    expect(within(done).getAllByText("Goed").length).toBeGreaterThan(0);
+    expect(within(done).getByText("Kon beter")).toBeTruthy();
+    expect(within(done).getByText("Niet goed")).toBeTruthy();
+    expect(within(done).getByText("Netjes gewerkt.")).toBeTruthy();
+    wordsOnly(block);
+    expect(
+      screen.getByRole("link", { name: "Naar Terugblik" }).getAttribute("href"),
+    ).toBe("/terugblik");
+    // He shows it and shares his passport: what other companies said, without a name, a project or a date.
+    const other = (
+      await screen.findByText("Terugblik van andere opdrachtgevers")
+    ).closest("[data-card]") as HTMLElement;
+    expect(
+      within(other).getByText(/Sven de Vries toont dit op zijn paspoort/),
+    ).toBeTruthy();
+    wordsOnly(other);
+  });
+
+  it("E12: na de termijn zonder terugblik van hem staat Niet ingevuld", async () => {
+    open("/netwerk/c1", {
+      rpc: {
+        network_person: detail(),
+        person_reviews: [review({ theirs: null })],
+      },
+    });
+    const done = (
+      await screen.findByText("Festival Noord", {
+        selector: "[data-person-reviews] *",
+      })
+    ).closest("li") as HTMLElement;
+    expect(
+      (done.querySelector("[data-hidden]") as HTMLElement).textContent,
+    ).toBe("Niet ingevuld");
+  });
+
+  it("E12: een projectleider ziet geen favoriet en geen notitie, wel de terugblik van zijn eigen projecten (E12 8)", async () => {
+    const { calls } = open("/netwerk/c1", {
+      role: "project_lead",
+      rpc: { network_person: detail(), person_reviews: [review()] },
+      tables: {
+        connection_notes: [
+          { connection_id: "c1", org_id: "a", is_favourite: true, note: "x" },
+        ],
+      },
+    });
+    expect(
+      (await screen.findAllByText("Festival Noord")).length,
+    ).toBeGreaterThan(0);
+    expect(screen.queryByText("Notitie")).toBeNull();
+    expect(await screen.findByText("Terugblik")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /favoriet/i })).toBeNull();
+    expect(calls.some((c) => c.name === "person_reviews")).toBe(true);
+    expect(calls.some((c) => c.name === "reviews_for_profile")).toBe(false);
+  });
+
+  it("F9: de terugblik met een opdrachtgever, wat hij gaf en wat het bedrijf gaf zodra het te lezen is", async () => {
+    const { calls } = open("/opdrachtgever/k1", {
+      kind: "sole_trader",
+      role: "owner",
+      rpc: {
+        client_detail: {
+          ...company("k1", "Podium Noord", { shares_passport: true }),
+          contact_name: null,
+          contact_email: null,
+          ended_by: null,
+          jobs_count: 0,
+          jobs: [],
+        },
+        client_reviews: [
+          {
+            bookingId: "b2",
+            projectName: "Winterfeest",
+            startsOn: "2026-12-01",
+            endsOn: "2026-12-02",
+            until: "2026-12-16",
+            open: true,
+            given: null,
+            received: null,
+          },
+          {
+            bookingId: "b1",
+            projectName: "Festival Noord",
+            startsOn: "2026-10-01",
+            endsOn: "2026-10-03",
+            until: "2026-10-17",
+            open: false,
+            given: answers("theirs"),
+            received: answers("ours"),
+          },
+        ],
+      },
+      tables: {
+        connections: [{ id: "k1", hiring_org_id: "org9" }],
+        profiles: [{ id: "u1", show_reviews: true }],
+      },
+    });
+    const block = (await screen.findByText("Winterfeest")).closest(
+      "[data-client-reviews]",
+    ) as HTMLElement;
+    expect(calls.find((c) => c.name === "client_reviews")?.args).toEqual({
+      p_org: "org9",
+    });
+    const openOne = block.querySelector("[data-review='b2']") as HTMLElement;
+    expect(
+      within(openOne)
+        .getByRole("link", { name: "Invullen" })
+        .getAttribute("href"),
+    ).toBe("/terugblik/b2");
+    expect(
+      within(openOne).getByText(/^Te lezen als jullie allebei iets zeiden/),
+    ).toBeTruthy();
+    const done = block.querySelector("[data-review='b1']") as HTMLElement;
+    expect(
+      within(done).getByText("Wat jij over Podium Noord zei"),
+    ).toBeTruthy();
+    expect(
+      within(done).getByText("Wat Podium Noord over jouw werk zei"),
+    ).toBeTruthy();
+    expect(within(done).getByText("Netjes gewerkt.")).toBeTruthy();
+    wordsOnly(block);
+    expect(
+      await screen.findByText(
+        "Wat opdrachtgevers over je werk zeiden, staat op je paspoort. Podium Noord ziet dat ook, zonder hun naam.",
       ),
     ).toBeTruthy();
   });

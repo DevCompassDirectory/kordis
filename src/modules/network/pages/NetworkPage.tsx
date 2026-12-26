@@ -4,7 +4,9 @@
 // asked, or not available, never why (step 3.1, ARCHITECTUUR 3.82). Crew suppliers (P.12, E10 10) stand in the
 // same list as a business: the name, the place, the word Crew-leverancier and the word of the agreement (J10),
 // never a price; opening goes to the agreement in J10. Only owner and planner: supplier_overview gives a project
-// lead nothing. Search and filters stand in a FilterBar and live in the address (COMPONENTS 4.12).
+// lead nothing. Search and filters stand in a FilterBar and live in the address (COMPONENTS 4.12). Owner and planner
+// mark a favourite with the star of a row and filter on Favorieten; a row says Heeft een notitie (E10 10, P.16). A
+// project lead sees neither: connection_notes is only theirs.
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
@@ -59,15 +61,18 @@ import {
   fetchAvailability,
   fetchGroups,
   fetchNetwork,
+  fetchNoteMarks,
+  type NoteMark,
   rowName,
 } from "~/modules/network/network";
 
-/** The filters in the address: ?groep=, ?certificaat=, ?periode.van= and .tot=, ?leveranciers=1. */
+/** The filters in the address: ?groep=, ?certificaat=, ?periode.van= and .tot=, ?leveranciers=1, ?favorieten=1. */
 const paramDefs = [
   { key: "groep", kind: "select" },
   { key: "certificaat", kind: "select" },
   { key: "periode", kind: "period" },
   { key: "leveranciers", kind: "toggle" },
+  { key: "favorieten", kind: "toggle" },
 ] as const;
 
 export default function NetworkPage() {
@@ -91,14 +96,30 @@ export default function NetworkPage() {
     enabled: orgId !== null,
   });
   const params = useListParams(paramDefs);
+  const [inviting, setInviting] = useState(false);
+  const [grouping, setGrouping] = useState(false);
+  const manage = role !== null && hasPermission(role, "network.manage");
+  const notes = useQuery({
+    queryKey: ["networkNotes", orgId],
+    queryFn: () => fetchNoteMarks(orgId!),
+    enabled: orgId !== null && manage,
+  });
+  const onlyFavourites = manage && params.values.favorieten === toggleOn;
+  const favourites = useMemo(
+    () =>
+      new Set(
+        [...(notes.data ?? new Map<string, NoteMark>())]
+          .filter(([, m]) => m.favourite)
+          .map(([id]) => id),
+      ),
+    [notes.data],
+  );
   const filter = {
     search: params.search,
     group: params.values.groep ?? null,
     certificate: params.values.certificaat ?? null,
+    favourites: onlyFavourites ? favourites : null,
   };
-  const [inviting, setInviting] = useState(false);
-  const [grouping, setGrouping] = useState(false);
-  const manage = role !== null && hasPermission(role, "network.manage");
   const crewAllowed =
     role !== null && hasPermission(role, "crew_agreement.manage");
   const suppliers = useQuery({
@@ -109,7 +130,7 @@ export default function NetworkPage() {
   const onlySuppliers = crewAllowed && params.values.leveranciers === toggleOn;
   // A supplier has no groups and no certificates: a filter on those leaves him out. The name filters him too.
   const supplierRows = useMemo(() => {
-    if (filter.group || filter.certificate) return [];
+    if (filter.group || filter.certificate || onlyFavourites) return [];
     const query = filter.search.trim().toLowerCase();
     return (suppliers.data ?? []).filter(
       (r) =>
@@ -117,7 +138,13 @@ export default function NetworkPage() {
         r.state === "active" &&
         (!query || r.name.toLowerCase().includes(query)),
     );
-  }, [suppliers.data, filter.search, filter.group, filter.certificate]);
+  }, [
+    suppliers.data,
+    filter.search,
+    filter.group,
+    filter.certificate,
+    onlyFavourites,
+  ]);
   const rows = useMemo(() => network.data ?? [], [network.data]);
   const list = filterNetwork(rows, filter);
   const choices = useMemo(() => certificateChoices(rows), [rows]);
@@ -197,6 +224,15 @@ export default function NetworkPage() {
       kind: "period",
       label: text("network.filter.period"),
     },
+    ...(manage
+      ? [
+          {
+            key: "favorieten",
+            kind: "toggle" as const,
+            label: text("network.filter.favorites"),
+          },
+        ]
+      : []),
     ...(crewAllowed
       ? [
           {
@@ -214,6 +250,7 @@ export default function NetworkPage() {
     agreements: manage || crewAllowed,
     groups: (groups.data ?? []).length > 0,
     period: chosen !== null && people.length > 0,
+    favourites: manage && orgId !== null,
   };
   const layout: NetworkLayout = columns;
 
@@ -319,6 +356,8 @@ export default function NetworkPage() {
                               : undefined
                           }
                           layout={layout}
+                          mark={notes.data?.get(row.id)}
+                          favourite={orgId ? { orgId } : undefined}
                         />
                       ))}
                       {supplierRows.map((row) => (

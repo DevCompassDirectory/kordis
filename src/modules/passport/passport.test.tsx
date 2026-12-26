@@ -79,6 +79,8 @@ function open({
   certificates = [] as Array<Record<string, unknown>>,
   insurances = [] as Array<Record<string, unknown>>,
   intakes = [] as Array<Record<string, unknown>>,
+  reviews = [] as Array<Record<string, unknown>>,
+  showReviews = false,
   rpc = {},
   uploadError,
 }: {
@@ -87,6 +89,8 @@ function open({
   certificates?: Array<Record<string, unknown>>;
   insurances?: Array<Record<string, unknown>>;
   intakes?: Array<Record<string, unknown>>;
+  reviews?: Array<Record<string, unknown>>;
+  showReviews?: boolean;
   rpc?: Record<string, unknown>;
   uploadError?: string;
 } = {}) {
@@ -109,8 +113,10 @@ function open({
           last_name: "de Wit",
           email: user.email,
           phone: null,
+          show_reviews: showReviews,
         },
       ],
+      reviews,
       certificate_types: types,
       profile_certificates: certificates,
       org_insurances: insurances,
@@ -122,6 +128,7 @@ function open({
       add_certificate: "new-id",
       add_insurance: "ins-id",
       delete_certificate: [{ outcome: "deleted", file_path: "u1/c1" }],
+      my_reviews: [],
       ...rpc,
     },
   });
@@ -451,6 +458,8 @@ describe("F1 Werk-paspoort (1.2)", () => {
     expect(document.querySelector("[data-block=insurances]")).toBeNull();
     expect(document.querySelector("[data-block=sharing]")).toBeNull();
     expect(document.querySelector("[data-block=terms]")).toBeNull();
+    // He has no job of his own, so no Terugblik (F1 10).
+    expect(document.querySelector("[data-block=lookback]")).toBeNull();
   });
 
   it("an employee shares his passport with his own company only when he turns it on", async () => {
@@ -546,5 +555,100 @@ describe("the start of a sole trader", () => {
     expect(startOf({ kind: "sole_trader" })).toBe("passport");
     expect(startOf({ kind: "company" })).toBe("start");
     await waitFor(() => expect(true).toBe(true));
+  });
+});
+
+describe("F1 Terugblik (P.16)", () => {
+  const item = (bookingId: string, received: boolean) => ({
+    bookingId,
+    side: "worker",
+    projectName: bookingId === "b1" ? "Festival Noord" : "Winterfeest",
+    otherName: "Podium Noord",
+    lastDay: "2026-12-10",
+    received,
+  });
+
+  it("shows what clients said in words, with the client, the project and the date", async () => {
+    open({
+      rpc: { my_reviews: [item("b1", true), item("b2", false)] },
+      reviews: [
+        {
+          booking_id: "b1",
+          side: "hiring_org",
+          note: "Netjes gewerkt.",
+          review_answers: [
+            { part: "times", choice: "could_be_better" },
+            { part: "result", choice: "good" },
+          ],
+        },
+      ],
+    });
+    const row = await screen.findByText(
+      "Podium Noord, Festival Noord, 10-12-2026",
+    );
+    const block = row.closest("[data-block='lookback']") as HTMLElement;
+    expect(within(block).queryByText(/Winterfeest/)).toBeNull();
+    const answers = block.querySelector("[data-review-answers]") as HTMLElement;
+    // The parts in their fixed order, the choices as words: no number, no colour, no star.
+    expect(
+      [...answers.querySelectorAll("dt")].map((e) => e.textContent),
+    ).toEqual(["Het resultaat", "De tijden", "Toelichting"]);
+    expect(within(answers).getByText("Goed")).toBeTruthy();
+    expect(within(answers).getByText("Kon beter")).toBeTruthy();
+    expect(answers.textContent).not.toMatch(/\d|★/);
+    expect(answers.innerHTML).not.toMatch(/success|warning|green|orange/);
+    expect(
+      screen.getByRole("link", { name: "Naar Terugblik" }).getAttribute("href"),
+    ).toBe("/terugblik");
+  });
+
+  it("says when there is nothing to read yet", async () => {
+    open();
+    expect(
+      await screen.findByText(/^Nog niets te lezen\. Na een klus/),
+    ).toBeTruthy();
+  });
+
+  it("the switch Toon op mijn paspoort writes profiles.show_reviews, all or nothing", async () => {
+    const { user, writes } = open();
+    const toggle = await screen.findByRole("switch", {
+      name: "Toon op mijn paspoort",
+    });
+    expect(
+      screen.getByText(/^Geen opdrachtgever ziet dit op je paspoort/),
+    ).toBeTruthy();
+    await user.click(toggle);
+    await waitFor(() =>
+      expect(writes.find((w) => w.table === "profiles")).toEqual({
+        table: "profiles",
+        action: "update",
+        rows: { show_reviews: true },
+      }),
+    );
+    expect(
+      await screen.findByText(
+        "Wat opdrachtgevers over je werk zeiden, staat nu op je paspoort.",
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(/^Een opdrachtgever met wie je je paspoort deelt, ziet/),
+    ).toBeTruthy();
+  });
+
+  it("turning it off says so at once", async () => {
+    const { user, writes } = open({ showReviews: true });
+    await user.click(
+      await screen.findByRole("switch", { name: "Toon op mijn paspoort" }),
+    );
+    await waitFor(() =>
+      expect(writes.find((w) => w.table === "profiles")?.rows).toEqual({
+        show_reviews: false,
+      }),
+    );
+    expect(
+      await screen.findByText(
+        "Wat opdrachtgevers over je werk zeiden, staat niet meer op je paspoort.",
+      ),
+    ).toBeTruthy();
   });
 });

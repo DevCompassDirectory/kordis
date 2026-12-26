@@ -84,6 +84,11 @@ export default [
     ]),
     // Het Planbord (J5, P.15): only owner and planner; a project lead or an employee gets I2.
     layout("app/guards/RequirePlanBoard.tsx", [route(routePath("planBoard"), "modules/planboard/pages/PlanBoardPage.tsx")]),
+    // Terugblik (J9, P.16): everyone who works for a party, but an employee or a crewlid has no job (J9 7).
+    layout("app/guards/RequireReviews.tsx", [
+      route(routePath("reviews"), "modules/reviews/pages/ReviewsPage.tsx"),
+      route(routePath("review"), "modules/reviews/pages/ReviewPage.tsx"),
+    ]),
     route(routePath("inquiries"), "modules/inquiries/pages/InquiriesPage.tsx"),
     route(routePath("inquiryNew"), "modules/inquiries/pages/InquiryEditPage.tsx", { id: "inquiry-new" }),
     route(routePath("inquiryEdit"), "modules/inquiries/pages/InquiryEditPage.tsx", { id: "inquiry-edit" }),

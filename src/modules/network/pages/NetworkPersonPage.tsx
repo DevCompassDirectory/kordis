@@ -4,7 +4,9 @@
 // for who manages the network), the jobs at this company, his availability (3.1) and his passport if he shares it.
 // On the right a PropertiesPanel with how to reach him and his groups. An open invitation and an ended relation
 // are a notice under the head. Inhuren opens HireStartDialog and then E6 (2.6). Bericht sturen opens Berichten
-// (J8, P.14), not for a project lead.
+// (J8, P.14), not for a project lead. Owner and planner also have Favoriet in the head, the own note, the
+// Terugblik per job and, when he shows it and shares his passport, the Terugblik van andere opdrachtgevers
+// (E12 10, P.16). A project lead sees none of these.
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useParams } from "react-router";
@@ -35,12 +37,19 @@ import {
 import { AgreementsBlock } from "~/modules/network/components/agreements/AgreementsBlock";
 import { AvailabilityBlock } from "~/modules/network/components/AvailabilityBlock";
 import { EndConnection } from "~/modules/network/components/EndConnection";
+import { FavouriteToggle } from "~/modules/network/components/FavouriteToggle";
+import { NoteBlock } from "~/modules/network/components/NoteBlock";
+import { PassportReviewsBlock } from "~/modules/network/components/PassportReviewsBlock";
+import { PersonReviewsBlock } from "~/modules/network/components/PersonReviewsBlock";
 import { GroupsDialog } from "~/modules/network/components/GroupsPicker";
 import { JobList } from "~/modules/network/components/JobList";
 import { PassportBlock } from "~/modules/network/components/PassportBlock";
 import {
   fetchGroups,
+  fetchNote,
+  fetchPassportReviews,
   fetchPerson,
+  fetchPersonReviews,
   remindInvite,
   revokeInvite,
   rowName,
@@ -56,6 +65,8 @@ export default function NetworkPersonPage() {
   const orgId = party.status === "ready" ? party.party.orgId : null;
   const role = party.status === "ready" ? party.party.role : null;
   const manage = role !== null && hasPermission(role, "network.manage");
+  // A project lead sees the terugblikken of jobs on his own projects, no note and no favourite (E12 8).
+  const seesReviews = manage || role === "project_lead";
   const person = useQuery({
     queryKey: ["networkPerson", id],
     queryFn: () => fetchPerson(id!),
@@ -65,6 +76,22 @@ export default function NetworkPersonPage() {
     queryKey: ["networkGroups", orgId],
     queryFn: () => fetchGroups(orgId!),
     enabled: orgId !== null && manage,
+  });
+  const note = useQuery({
+    queryKey: ["connectionNote", id],
+    queryFn: () => fetchNote(id!),
+    enabled: Boolean(id) && manage,
+  });
+  const reviews = useQuery({
+    queryKey: ["personReviews", id],
+    queryFn: () => fetchPersonReviews(id!),
+    enabled: Boolean(id) && seesReviews,
+  });
+  const sharing = person.data?.state === "active" && person.data.sharesPassport;
+  const passportReviews = useQuery({
+    queryKey: ["passportReviews", id],
+    queryFn: () => fetchPassportReviews(id!),
+    enabled: Boolean(id) && manage && sharing,
   });
   const [busy, setBusy] = useState<"remind" | "revoke" | null>(null);
   const [hiring, setHiring] = useState(false);
@@ -225,6 +252,17 @@ export default function NetworkPersonPage() {
       : []),
   ];
 
+  // Favoriet (E12 10): for owner and planner, once the note row is read, so the star never jumps.
+  const favourite =
+    manage && isActive && orgId && note.isSuccess ? (
+      <FavouriteToggle
+        orgId={orgId}
+        connectionId={p.id}
+        name={name}
+        favourite={note.data?.favourite ?? false}
+      />
+    ) : null;
+
   const notice =
     p.state === "ended" ? (
       <InlineNotice
@@ -270,8 +308,17 @@ export default function NetworkPersonPage() {
             .join(" · ") || undefined
         }
         titleAside={
-          menu.length > 0 ? (
-            <Dropdown align="end" trigger={text("common.more")} items={menu} />
+          menu.length > 0 || favourite ? (
+            <span className="flex items-center gap-2">
+              {favourite}
+              {menu.length > 0 && (
+                <Dropdown
+                  align="end"
+                  trigger={text("common.more")}
+                  items={menu}
+                />
+              )}
+            </span>
           ) : undefined
         }
         // Na opzeggen: no hiring (E12 5). Bericht sturen (E12 10, J8) for owner and planner only.
@@ -333,8 +380,25 @@ export default function NetworkPersonPage() {
                 />
               </Card>
             )}
+            {manage && !invited && orgId && note.isSuccess && (
+              <NoteBlock
+                orgId={orgId}
+                connectionId={p.id}
+                name={name}
+                note={note.data}
+              />
+            )}
+            {seesReviews && !invited && reviews.data && (
+              <PersonReviewsBlock name={name} reviews={reviews.data} />
+            )}
             {isActive && <AvailabilityBlock connectionId={p.id} name={name} />}
             {isActive && <PassportBlock person={p} name={name} />}
+            {manage && sharing && passportReviews.data && (
+              <PassportReviewsBlock
+                name={name}
+                reviews={passportReviews.data}
+              />
+            )}
           </div>
         </DetailLayout>
       </PageShell>

@@ -6,6 +6,7 @@ import { allowedOrigins, siteOrigin } from "../_shared/http.ts";
 import type { CrewMailRow } from "../_shared/mail/crewMails.ts";
 import type { PlanningMailRow } from "../_shared/mail/planningMails.ts";
 import type { Reminder } from "../_shared/mail/reminderMails.ts";
+import type { ReviewMailRow } from "../_shared/mail/reviewMails.ts";
 import { brevoSender, loggedSender } from "../_shared/mail/send.ts";
 import { handle } from "./handle.ts";
 
@@ -27,5 +28,7 @@ Deno.serve((request) =>
     crewAgreementsEnding: () => db.rpc<string[]>("crew_agreements_ending", {}),
     pendingCrew: () => db.rpc<string[]>("pending_crew_mails", {}),
     crewRows: (ids) => db.rpc<CrewMailRow[]>("crew_mail_rows", { p_ids: ids }),
+    reviewAsks: () => db.rpc<{ notificationIds?: string[] }>("queue_review_asks", {}).then((r) => r?.notificationIds ?? []),
+    reviewRows: (ids) => db.rpc<ReviewMailRow[]>("review_mail_rows", { p_ids: ids }),
   }),
 );
