@@ -667,8 +667,7 @@ Een plek blijft open tot er iemand op staat, ook als hij gevraagd is (U.9). Onde
 | `ask.sent.title` | Wat er binnenkwam |
 | `ask.sent.none` | Nog geen uitvraag voor dit project. |
 | `ask.sent.row` | Verstuurd op {date}, terugkoppelen voor {until} |
-| `ask.sent.answered` | {answered} van {total} hebben geantwoord |
-| `ask.sent.places` | {filled} van {total} plekken voorlopig bezet |
+| `ask.sent.answered` | {total} gevraagd · {answered} hebben geantwoord |
 | `ask.sent.closedOn` | Gesloten op {date} |
 | `ask.sent.draft` | Concept van {date} |
 | `ask.sent.draft.continue` | Verder |

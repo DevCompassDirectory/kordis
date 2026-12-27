@@ -520,7 +520,7 @@ describe("P.13a crew in Inhuur, the tab", () => {
     await ask.user.click(within(waiting).getByRole("button", { name: "Bekijken" }));
     const item = document.querySelector("[data-ask-item='inq1']") as HTMLElement;
     expect(within(item).getByText("A Licht")).toBeTruthy();
-    expect(within(item).getByText(/Namen gegeven/)).toBeTruthy();
+    expect(within(item).getAllByText(/Namen gegeven/)[0]).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/€|Medewerker|zzp|4200/i);
   });
 

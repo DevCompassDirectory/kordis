@@ -343,7 +343,7 @@ export default function ProjectAskTab() {
                           data-ask-place={p.key}
                           data-chosen={chosen ? "" : undefined}
                           className={cx(
-                            "flex min-h-12 items-center justify-between gap-3 border-t border-border-subtle px-4 py-2 pl-10",
+                            "flex min-h-12 items-center justify-between gap-3 border-t border-border-subtle px-4 py-2 pl-10 max-sm:flex-col max-sm:items-start max-sm:gap-1 max-sm:pl-4",
                             chosen && "bg-interactive-subtle",
                           )}
                         >
@@ -354,7 +354,7 @@ export default function ProjectAskTab() {
                           ) : (
                             <span className="text-[14px] leading-[22px]">{label}</span>
                           )}
-                          <span className="flex shrink-0 items-center gap-3">
+                          <span className="flex shrink-0 items-center gap-3 max-sm:pl-8">
                             {p.yes > 0 && (
                               <span data-ask-yes={p.yes} className="rounded-full bg-interactive-subtle px-2.5 py-0.5 text-[13px] leading-5 font-medium whitespace-nowrap tabular-nums">
                                 {text("ask.places.yes", { count: p.yes })}

@@ -6,6 +6,8 @@ export interface AccordionProps {
   children: ReactNode;
   /** Each item a card of its own, with room between them, as the days of Inhuur (D.7b). */
   separate?: boolean;
+  /** Without its own border, for a list that is the body of a Card, as Wat er binnenkwam (U.9). */
+  bare?: boolean;
 }
 
 export interface AccordionItemProps {
@@ -37,12 +39,14 @@ export interface AccordionItemProps {
  * A list where each item folds open (ARCHITECTUUR 3.102): closed it is one tidy row, open it shows the
  * details and the way on. Each item is a native details element, so Enter and Space work as everywhere.
  */
-export function Accordion({ children, separate = false }: AccordionProps) {
+export function Accordion({ children, separate = false, bare = false }: AccordionProps) {
   return (
     <ul
       data-accordion=""
       className={
-        separate
+ bare
+          ? "m-0 list-none p-0"
+          : separate
           ? "m-0 flex list-none flex-col gap-2 p-0 [&>li]:overflow-hidden [&>li]:rounded-lg [&>li]:border [&>li]:border-border-subtle [&>li]:bg-surface-raised [&>li]:shadow-sm"
           : "m-0 list-none overflow-hidden rounded-lg border border-border-subtle bg-surface-raised p-0"
       }
