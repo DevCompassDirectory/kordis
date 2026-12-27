@@ -107,7 +107,7 @@ En voor de hele uitvraag:
 
 ## 6. Gegevens
 
-Het nieuwe model uit U.2: `asks`, `ask_lines`, `ask_recipients`, `ask_recipient_lines` en `ask_answers`. De voorwaarden in `terms_sets`, Dagen vasthouden in `hold_days` (F5). Via het token alleen de functie die bij de link hoort (D0 5); de namen staan in DATABASE. Antwoorden kan alleen met een sessie.
+De uitvraag van het project uit U.2 (DATABASE 16): `inquiries` met `project_id`, `inquiry_items`, `inquiry_recipients` en `inquiry_responses`; ja met andere tijden is een ja met `starts_at` en `ends_at`. De voorwaarden in `terms_sets`, Dagen vasthouden in `hold_days` (F5). Via het token alleen de functie die bij de link hoort (D0 5); de namen staan in DATABASE. Antwoorden kan alleen met een sessie.
 
 ## 7. Wie wat mag
 

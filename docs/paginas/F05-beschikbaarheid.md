@@ -41,7 +41,7 @@ Vanuit de Agenda (G1) of het paspoort. Naar Agenda koppelen (H6).
 
 ## 6. Gegevens
 
-De tabellen voor beschikbaarheid en `network_availability` (DATABASE 9.1). Klussen uit `bookings`, vastgehouden shifts uit `ask_answers` (sinds U.2; tot dan `inquiry_responses`).
+De tabellen voor beschikbaarheid en `network_availability` (DATABASE 9.1). Klussen uit `bookings`, vastgehouden shifts uit `inquiry_responses`: een ja zonder uitkomst, tot en met `valid_until` (DATABASE 16).
 
 ## 7. Wie wat mag
 

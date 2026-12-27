@@ -5310,37 +5310,40 @@ Migratie `0072_planning_links`.
 - **Een eigen plek** leest iemand via `is_my_assignment`: niet bij een klus die nog een concept is. `assignment_profile` is niet voor de browser.
 - **De vraag van de terugblik** (`queue_review_asks`) zit nog niet in `run_reminders`: `send-reminders` heeft er tot P.6 geen mail voor.
 
-## 16. Eén uitvraag (ontwerp Uitvragen, U.2)
+## 16. Eén uitvraag (ontwerp Uitvragen, U.2, migratie 0102)
 
-Dit hoofdstuk beschrijft het model dat in stap U.2 komt (ARCHITECTUUR 3.135). Het vervangt `inquiries`, `inquiry_items`, `inquiry_recipients`, `inquiry_responses` (5.1, 0055, 0068), `crew_requests` en `crew_request_slots` (15, 0071, 0085). Die gaan in U.8 weg. De namen hieronder zijn het voorstel van het plan; U.2 kan ze nog scherper maken en werkt dit hoofdstuk dan bij. Zoals overal: beveiliging per rij op elke tabel, elke overgang via een functie met `p_actor` voor de edge functions, en nergens een prijs waar een projectleider of een ander bedrijf het ziet.
+Besloten op 27-12 bij U.2 (ARCHITECTUUR 3.135): de uitvraag van P.11 groeit uit tot het nieuwe model, in plaats van nieuwe tabellen. De tabellen `inquiries`, `inquiry_items`, `inquiry_recipients` en `inquiry_responses` (5.1, 0055, 0068, 0080) blijven; de crewaanvraag (`crew_requests`, `crew_request_slots`, 15) blijft het deel van een uitvraag dat naar een leverancier gaat. Wat daar al op leunt (de klus, het dossier, de agenda, de beschikbaarheid, het Planbord, het Startpunt, de keten) blijft werken. Een uitvraag met een project (`inquiries.project_id`) is een uitvraag van het project; alleen daarvoor gelden de regels hieronder. De oude uitvraag zonder project werkt zoals hij werkte, tot U.8. De controles staan in `supabase/tests/test.sql`, N745 tot en met N759; de tegenproef heeft er tien bij.
 
-### 16.1 Tabellen
+### 16.1 Wat erbij kwam
 
-| Tabel | Wat | Belangrijkste kolommen |
-|---|---|---|
-| `asks` | Een uitvraag van een bedrijf voor een project | `org_id`, `project_id`, `message` (ten hoogste 2000), `feedback_by` (dag), `state` (`draft`, `sent`, `closed`), `created_by`, `sent_at`, `closed_at` |
-| `ask_lines` | Een regel: een shift en een rol, met het aantal plekken | `ask_id`, `shift_id`, `project_role_id`, `places` (1 tot en met 999). Samen ten hoogste 500 plekken per uitvraag |
-| `ask_recipients` | Wie gevraagd is | `ask_id`, precies een van `connection_id` (een zzp'er) en `supplier_connection_id` (een leverancier), `sent_at`, `viewed_at`, `responded_at`, `reminded_at` (ten hoogste een herinnering per dag), de link voor D4 |
-| `ask_recipient_lines` | Voor welke regels iemand gevraagd is | `recipient_id`, `line_id`, bij een leverancier `count` (1 tot en met 100) |
-| `ask_answers` | Het antwoord van een zzp'er op een regel | `recipient_id`, `line_id`, `answer` (`yes`, `no`, `times`), bij `times` zijn `starts_at` en `ends_at`, `terms_set_id` (zijn voorwaarden), `standing_agreement_id`, `answered_on`, `valid_until` (= `answered_on` + `hold_days`), `outcome` (`assigned`, `not_this_time`, `lapsed`), `decided_by`, `decided_at` |
-| `ask_crew_places` | Een plek bij een leverancier, wat nu `crew_request_slots` is | `recipient_id`, `line_id`, `state` (`open`, `member`, `worker`, `unavailable`, `returned`, `withdrawn`), `preferred_crew_member_id`, `crew_member_id`, `org_member_id`, `booking_id`, de prijs van de afspraak bij versturen |
-
-Nieuwe kolommen: `supplier_connections.crew_visible` (standaard `false`) en `crew_members.share_with_clients` (standaard `false`).
+| Waar | Wat |
+|---|---|
+| `inquiries.project_id` | De uitvraag hoort bij dit project. De titel is de naam van het project |
+| `inquiry_responses.starts_at`, `ends_at` | Ja met andere tijden: een ja met zijn eigen begin en eind, ten hoogste 24 uur en ten hoogste 12 uur van de shift af. Zo telt alles wat een ja leest hem mee |
+| `inquiry_responses.outcome` | Ook `lapsed`: vervallen door een gewijzigde shift |
+| `inquiry_supplier_lines` | Het deel voor een leverancier in een concept: per leverancier en regel een aantal (1 tot en met 100, niet meer dan de plekken) en de voorkeursnamen. Alleen te lezen voor wie de uitvraag beheert |
+| `crew_requests.inquiry_id` | De crewaanvraag hoort bij deze uitvraag |
+| `crew_request_slots.preferred_crew_member_id` | De voorkeur van het bedrijf op deze plek |
+| `crew_request_slots.return_note`, `last_reason = 'returned'` | Het bedrijf stuurde de naam terug, met zijn eigen woorden |
+| `supplier_connections.crew_visible` | De leverancier maakt zijn crew zichtbaar voor dit bedrijf. Standaard uit |
+| `crew_members.share_with_clients` | Een zzp'er in een crew stemt zelf in met delen. Standaard uit; uit de crew gaan zet het uit |
 
 ### 16.2 Functies
 
-- **`ask_save_draft`** en **`ask_send`**. Versturen maakt een shift van 00:00 tot 23:59 voor een regel van een hele dag, mailt en meldt. Het telt geen dossiers.
-- **`ask_answer`** zet het antwoord, met `valid_until`, en neemt de voorwaarden mee in een eigen `terms_sets`-rij. Zonder voorwaarden geen ja.
-- **`ask_give_names`**, **`ask_return_name`** en **`ask_add_places`** voor de plekken bij een leverancier.
-- **`ask_approve(places)`**. Eigenaar of planner. Het maakt per gekozen ja de klus, meteen geaccepteerd, met de voorwaarden uit het antwoord, en zet de rest van die plek op `not_this_time`. Het weigert een vervallen ja, een plek die al bezet is (met een slot op de regel, zodat twee planners tegelijk niet dubbel boeken) en een lege stapel gratis dossiers.
-- **`ask_remind`** en **`ask_close`**.
-- **`crew_available(supplier_connection, from, to)`** geeft per rol en dag een aantal, en namen met beschikbaarheid alleen bij `crew_visible`, en van een zzp'er alleen bij `share_with_clients`. Nooit contactgegevens.
+- **`save_project_inquiry(project, inquiry, message, feedback_by, items, people, suppliers)`**, voor de app (`authenticated`). De regels zoals `save_shift_inquiry_draft`, alle van dit project, samen ten hoogste 500 plekken. `people` zegt per zzp'er welke regels hij niet krijgt (`skip`). `suppliers` alleen voor eigenaar en planner: actief, levert crew, alleen shiftregels, een voorkeur alleen van wie zichtbaar is.
+- **`send_project_inquiry_as(actor, inquiry, tokens)`**, voor `send-ask`. De zzp'ers krijgen de uitvraag zoals nu (`send_inquiry_as`, dat de overgeslagen regels nu laat staan), elke leverancier een crewaanvraag in deze uitvraag (`request_crew`) met de voorkeur op de eerste plekken. Alleen aan een leverancier kan ook.
+- **Antwoorden** (`respond_to_inquiry_as`): per shift `yes`, `no` of `times` (opgeslagen als ja met tijden). Kan deels niet. Zonder getekende vaste afspraak moeten zijn voorwaarden mee (`terms`). Een ja geldt tot de dag van het antwoord plus zijn `hold_days` (`inquiry_hold_until`), niet tot de terugkoppeldag; een ja die een ja blijft, houdt zijn datum. Na vervallen kan hij opnieuw antwoorden. Antwoorden kan tot de laatste shift voorbij is.
+- **Akkoord** (`assign_inquiry_shifts_as`): alleen eigenaar en planner. Een vervallen ja (`lapsed` of na `valid_until`) geeft `conflict`/`lapsed`. De klus is meteen geaccepteerd, met zijn tijden op zijn plek. Zijn andere ja's blijven open. Wie nog ja zei op een regel die nu vol is, krijgt dit keer niet en een melding (`othersNotThisTime`). Een tweede akkoord op een volle regel geeft `conflict`.
+- **`crew_for_client(supplier_connection, project)`**, voor de app: per shift en rol hoeveel van de crew kan, en namen met hun antwoord per shift alleen van wie `crew_visible_to` is. Nooit contactgegevens of waar iemand anders staat. Alleen eigenaar en planner.
+- **`set_crew_visible(actor, supplier_connection, on)`** voor de leverancier, **`set_crew_share(actor, crew_member, on)`** alleen voor de zzp'er zelf.
+- **`return_crew_name_as(actor, slot, reason)`** voor eigenaar en planner van het bedrijf: de plek is weer open, de leverancier krijgt `crew_name_returned`. De laatste shift van een klus van een zzp'er blijft bij de leverancier (`last_shift`).
+- **Een gewijzigde shift** (trigger op `shifts`): een ja zonder akkoord op die shift wordt `lapsed`, en de zzp'er krijgt `inquiry_shift_changed`.
 
-### 16.3 Wat er verder verandert
+### 16.3 Wat bewust zo is
 
-- **Shifts.** Een trigger op `shifts` zet bij een wijziging de antwoorden op die shift zonder akkoord op `lapsed`, zet de ontvanger terug op gevraagd en meldt het.
-- **`send-reminders`** zet een ja na `valid_until` op `lapsed`.
-- **Vastgehouden dagen.** De functies die vastgehouden dagen lezen (de beschikbaarheid in F5, de netwerkbeschikbaarheid en de botsingen in Inplannen) lezen `ask_answers` met `answer` ja of `times`, zonder `outcome`, tot en met `valid_until`.
+- **Een hele dag** blijft een dagregel zonder shift, zoals in P.11. Er komt geen shift van 00:00 tot 23:59: de klus en het dossier kunnen al met een dag. Een leverancier krijgt alleen shiftregels.
+- **Vervallen op datum** is geen taak die draait: een ja na `valid_until` telt als vervallen waar hij gelezen wordt, en akkoord weigert hem. De mail dat een ja bijna vervalt, komt in U.3.
+- **Nieuwe meldingen**: `inquiry_shift_changed`, `crew_name_returned`, en `inquiry_not_this_time` ook bij een volle regel. Waar ze heen gaan, komt in U.3 en U.4.
 
 ## Openstaand voordat de eerste migratie draait
 

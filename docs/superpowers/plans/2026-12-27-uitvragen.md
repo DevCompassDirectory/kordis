@@ -4,7 +4,7 @@
 
 **Doel:** één uitvraag aan zzp'ers en crew-leveranciers tegelijk, waarna Inplannen alleen nog akkoord geven is, voor alle drie de partijen in de nieuwe vormgeving.
 
-**Opbouw:** een nieuw model (uitvraag, regels, ontvangers, antwoorden en crewplekken) vervangt de tabellen `inquiry_*` en `crew_requests`/`crew_request_slots`. Elke overgang van een stand loopt via een functie in de database, aangeroepen vanuit een edge function. Bovenop het model komen het paneel in het project (bedrijf), het antwoord (zzp'er) en de aanvraag (leverancier).
+**Opbouw:** de uitvraag van P.11 groeit uit tot het nieuwe model (besloten bij U.2); de crewaanvraag is het deel dat naar een leverancier gaat. Elke overgang van een stand loopt via een functie in de database, aangeroepen vanuit een edge function. Bovenop het model komen het paneel in het project (bedrijf), het antwoord (zzp'er) en de aanvraag (leverancier).
 
 **Techniek:** PostgreSQL in Supabase met beveiliging per rij en de controles van `npm run db:test`, edge functions in Deno met `crewHandler` en de gedeelde code in `supabase/functions/_shared`, React met TanStack Query, en tests met vitest en Playwright.
 
@@ -48,42 +48,16 @@ Dit test geen enkele taak vanzelf. Elke regel krijgt zijn test in de genoemde st
 
 ### Stap U.2: Het model in de database
 
-**Bestanden:**
-- Maken: `supabase/migrations/0102_asks.sql`.
-- Maken: de controles in de map van de databasetests (zoals bij 0101), nummers vanaf de eerste vrije N.
-- Wijzigen: `src/core/data/database.types.ts` via `npm run db:types`.
+**Gebouwd op 27-12** als migratie `0102_project_inquiry.sql`, met de controles N745 tot en met N759 en tien tegenproeven. Besloten bij U.2 (Pascal: Uitbreiden): de uitvraag van P.11 groeit uit tot het nieuwe model, de crewaanvraag is het deel dat naar een leverancier gaat. Wat er staat, staat in DATABASE 16. Een hele dag blijft een dagregel zonder shift.
 
-**Levert:**
-- Tabellen:
-  - `asks` (project, bericht, `feedback_by`, stand `draft | sent | closed`);
-  - `ask_lines` (`shift_id`, `project_role_id`, `places`);
-  - `ask_recipients` (precies een van `connection_id` en `supplier_connection_id`, `sent_at`, `viewed_at`, `responded_at`, `reminded_at`);
-  - `ask_recipient_lines` (welke regels, en bij een leverancier `count`, met `check (count between 1 and 100)`);
-  - `ask_answers` (zzp'er per regel: `yes | no | times`, eigen `starts_at`/`ends_at` bij `times`, `terms_set_id`, `answered_on`, `valid_until`, `outcome assigned | not_this_time | lapsed`);
-  - `ask_crew_places` (wat nu `crew_request_slots` is, met `preferred_crew_member_id`).
-- Kolommen: `supplier_connections.crew_visible boolean not null default false` en `crew_members.share_with_clients boolean not null default false`.
-- Een hele dag zonder tijden: `create_day_shift(project, day, role)` maakt een shift van 00:00 tot 23:59 voor die dag.
-- Functies, alle `security definer` met de rechtencheck van 3.89 en 3.104:
-  - `ask_save_draft`;
-  - `ask_send` (telt geen dossiers);
-  - `ask_answer` (zet `valid_until = answered_on + hold_days`, en de voorwaarden uit `terms_sets`);
-  - `ask_give_names`;
-  - `ask_approve(places uuid[])`. Deze maakt de klus in de stand geaccepteerd, telt het gratis dossier, en weigert bij een vervallen ja, een bezette plek of een lege stapel dossiers;
-  - `ask_return_name`, `ask_add_places`, `ask_remind`, `ask_close`;
-  - `crew_available(supplier_connection, from date, to date)`, die per rol en dag een aantal geeft, en namen alleen als `crew_visible` en, bij een zzp'er, `share_with_clients`.
-- Een trigger op `shifts`: verandert een shift met antwoorden, dan worden die antwoorden `lapsed` en gaat de ontvanger opnieuw op gevraagd.
-- Een taak in `send-reminders`: een ja na `valid_until` wordt `lapsed`.
-- De functies die nu `inquiry_responses.valid_until` lezen voor vastgehouden dagen (de beschikbaarheid in F5, de netwerkbeschikbaarheid en de botsingen in Inplannen) lezen ook `ask_answers`, zodat een ja zijn shifts vasthoudt.
-
-- [ ] Schrijf eerst de controles voor de vijf regels uit "Waar je extra op let", voor de rechten (projectleider: wel zzp'ers vragen, geen akkoord en geen leveranciers) en voor de grenzen. Run `npm run db:test`: ze falen.
-- [ ] Schrijf de migratie. Run `npm run db:test`: alles slaagt. Run `npm run db:test -- --mutation`: 176 plus het aantal nieuwe tegenproeven.
-- [ ] Zet hem in het project (`npx supabase db push --remote --yes`) en run `npm run db:types`. Run `npx tsc --noEmit -p .`: schoon.
+**Levert voor U.3 en verder:** `save_project_inquiry`, `send_project_inquiry_as`, `respond_to_inquiry_as` met `times` en `terms`, `assign_inquiry_shifts_as` met akkoord per plek, `crew_for_client`, `set_crew_visible`, `set_crew_share` en `return_crew_name_as`. Nieuwe meldingen: `inquiry_shift_changed`, `crew_name_returned`, en `inquiry_not_this_time` bij een volle regel.
 
 ### Stap U.3: Edge functions en mails
 
 **Bestanden:**
-- Maken: `supabase/functions/` `save-ask`, `send-ask`, `answer-ask`, `get-ask-by-token`, `give-crew-names`, `approve-ask`, `return-crew-name`, `add-ask-places`, `remind-ask`, `close-ask`, `set-crew-visible`, `set-crew-share`, en `withdraw-ask-place` voor Plek intrekken bij crew (J2 4), dat `withdraw-crew-slot` vervangt. `get-ask-by-token` krijgt `--no-verify-jwt`.
-- Wijzigen: `supabase/functions/_shared/` (mails `ask.*`, meldingen), `send-reminders`, de tabel van meldingen in G3 10 en een verwijzing in TEKSTEN-APP-MPB 4 naar MAILS 8c, waar `notification.ask.*` staat.
+- Maken: `supabase/functions/` `save-ask` (alleen als de browser `save_project_inquiry` niet zelf kan aanroepen; het is een functie voor `authenticated`), `send-ask` (`send_project_inquiry_as`, met de tokens en de mails), `set-crew-visible`, `set-crew-share` en `return-crew-name`.
+- Wijzigen: `respond-to-inquiry` (andere tijden, voorwaarden), `assign-inquiry` (akkoord per plek, `othersNotThisTime` mailen), `remind-inquiry` en `close-inquiry` voor de uitvraag van het project; `get-inquiry-by-token` voor de link.
+- Wijzigen: `supabase/functions/_shared/` (mails `ask.*`, meldingen), `send-reminders` (de mail dat een ja bijna vervalt), de tabel van meldingen in G3 10 en een verwijzing in TEKSTEN-APP-MPB 4 naar MAILS 8c, waar `notification.ask.*` staat.
 - Wijzigen: CLAUDE.md, de lijst van functies bij Opdrachten.
 
 **Gebruikt:** de functies van U.2. **Levert:** elke edge function geeft `{ ok: true, ... }` of `{ ok: false, reason }` zoals de bestaande. De mails gebruiken de bestaande routes.
@@ -132,7 +106,7 @@ Dit test geen enkele taak vanzelf. Elke regel krijgt zijn test in de genoemde st
 ### Stap U.6: De leverancier
 
 **Bestanden:**
-- Wijzigen: `src/modules/crew/` (J11, J12, J13), zodat de aanvraag `ask_crew_places` leest, met de voorkeursnamen en de beschikbaarheid bij het kiezen.
+- Wijzigen: `src/modules/crew/` (J11, J12, J13), met de voorkeursnamen, een teruggestuurde naam en de beschikbaarheid bij het kiezen.
 - Wijzigen: J10 (de knop Mijn crew zichtbaar), en F9: bij een opdrachtgever die leverancier is het blok In de crew van {orgName} met de schakelaar om te delen (`crewAsk.share.*`, J13 open punt 1). F9 krijgt dat in het paginadocument bij de bestandenlijst van U.6.
 - Tests: de bestaande tests van crew, bijgewerkt.
 
@@ -163,11 +137,11 @@ Dit test geen enkele taak vanzelf. Elke regel krijgt zijn test in de genoemde st
 ### Stap U.8: Het oude weg en de hoofdflows
 
 **Bestanden:**
-- Maken: `supabase/migrations/0103_drop_old_inquiries.sql`. Deze haalt `inquiry_*`, `crew_requests` en `crew_request_slots` weg, en de functies die alleen die tabellen gebruiken.
-- Weg: de oude edge functions `send-inquiry`, `respond-to-inquiry`, `assign-inquiry`, `close-inquiry`, `remind-inquiry`, `get-inquiry-by-token`, `request-crew`, `add-crew-slots`, `withdraw-crew-slot`, `withdraw-crew-request`, `decline-crew-slots`, `decline-crew-request`, `assign-crew-member` en `unassign-crew-slot`, de oude componenten in `src/modules/inquiries` en `CrewRequestPanel.tsx`, en de pagina's E14 en E15.
+- Maken: een migratie die de uitvraag zonder project weghaalt: meer projecten tegelijk, de uitvraag per periode en Kan ik deels, met hun functies. De tabellen blijven.
+- Weg: wat alleen de oude uitvraag gebruikt: `save_inquiry_draft`, de pagina's E14 en E15, `CrewRequestPanel.tsx` en de oude componenten in `src/modules/inquiries`. Plek intrekken bij crew blijft (`withdraw-crew-slot`). Het intrekken van een hele crewaanvraag gaat weg, want Sluiten doet dat.
 - Wijzigen: `e2e/hoofdflow.spec.ts`, `e2e/planning.spec.ts`, `e2e/keten.spec.ts`, `e2e/support/flow.ts` en `supabase/admin/e2e-opruimen.sql`.
 
-- [ ] Run eerst in het project een telling. Komt er iets anders uit dan op 27-12 (0 uitvragen, 1 crewaanvraag, geen klus daaruit), dan stoppen en het aan Pascal laten zien.
+- [ ] Run eerst in het project een telling van uitvragen zonder project. Staat daar iets dat nog loopt, dan stoppen en het aan Pascal laten zien.
 - [ ] Vraag Pascal om akkoord, en zet dan 0103 in het project.
 - [ ] Werk de e2e-tests bij. Run `npm run e2e`: alle drie slagen.
 - [ ] Run `npm run check` en `npm run db:test`: alles slaagt. Werk STAND, BOUWPLAN en ACTIES-PASCAL bij.

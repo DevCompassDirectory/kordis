@@ -60,7 +60,7 @@ Akkoord op een deel en dit keer niet op de rest geeft Akkoord op {count} shifts.
 
 ## 6. Gegevens
 
-`ask_recipients` waar hij ontvanger is, met `asks`, `ask_lines` en `ask_answers` (U.2).
+`inquiry_recipients` waar hij ontvanger is, met `inquiries` (met `project_id`), `inquiry_items` en `inquiry_responses` (DATABASE 16, sinds U.2).
 
 ## 7. Wie wat mag
 

@@ -9791,6 +9791,273 @@ select test.ok('N720 een medewerker, een projectleider van een ander project en 
   and test.got('n720l') = 'true' and test.got('n720l2') = 'false'
   and test.got('n720x') = 'true');
 
+-- U.2 Eén uitvraag voor het hele netwerk (migratie 0102, DATABASE 16)
+-- UA hires (owner UO, planner UP, project lead UL) for project prU. US supplies crew (owner USO), with USE in
+-- service and the zzp'er UZ2 in its crew. UZ1, UZ2 and UZ3 are zzp'ers in the network of UA.
+reset role;
+insert into test.ids select k, gen_random_uuid()
+  from unnest(array['UA','UO','UP','UL','US','USO','USE','UZ1','UZ2','UZ3','UZ1org','UZ2org','UZ3org']) k;
+insert into auth.users (id, email) select id, key || '@test.nl' from test.ids where key in ('UO','UP','UL','USO','USE','UZ1','UZ2','UZ3');
+insert into profiles (id, first_name, last_name, email)
+select id, key, 'Test', key || '@test.nl' from test.ids where key in ('UO','UP','UL','USO','USE','UZ1','UZ2','UZ3');
+update profiles set hold_days = 3 where id = test.id('UZ2');
+insert into organizations (id, kind, name, can_host_projects, can_supply_crew, country_code, registration_kind, registration_number) values
+  (test.id('UA'), 'company', 'Bedrijf U', true, false, 'NL', 'kvk', '41000001'),
+  (test.id('US'), 'company', 'Crew U', true, true, 'NL', 'kvk', '41000002'),
+  (test.id('UZ1org'), 'sole_trader', 'UZ1 Bouw', false, false, 'NL', 'kvk', '41000003'),
+  (test.id('UZ2org'), 'sole_trader', 'UZ2 Bouw', false, false, 'NL', 'kvk', '41000004'),
+  (test.id('UZ3org'), 'sole_trader', 'UZ3 Bouw', false, false, 'NL', 'kvk', '41000005');
+insert into org_members (org_id, profile_id, role) values
+  (test.id('UA'), test.id('UO'), 'owner'), (test.id('UA'), test.id('UP'), 'planner'), (test.id('UA'), test.id('UL'), 'project_lead'),
+  (test.id('US'), test.id('USO'), 'owner'), (test.id('US'), test.id('USE'), 'employee'),
+  (test.id('UZ1org'), test.id('UZ1'), 'owner'), (test.id('UZ2org'), test.id('UZ2'), 'owner'), (test.id('UZ3org'), test.id('UZ3'), 'owner');
+insert into org_entitlements (org_id, module_key, source, valid_until) values
+  (test.id('UA'), 'core', 'pilot', current_date + 400), (test.id('US'), 'core', 'pilot', current_date + 400);
+insert into connections (id, hiring_org_id, worker_org_id, worker_profile_id, initiated_by_side, state, accepted_at, created_by) values
+  (test.put('cU1', gen_random_uuid()), test.id('UA'), test.id('UZ1org'), test.id('UZ1'), 'hiring_org', 'active', now(), test.id('UP')),
+  (test.put('cU2', gen_random_uuid()), test.id('UA'), test.id('UZ2org'), test.id('UZ2'), 'hiring_org', 'active', now(), test.id('UP')),
+  (test.put('cU3', gen_random_uuid()), test.id('UA'), test.id('UZ3org'), test.id('UZ3'), 'hiring_org', 'active', now(), test.id('UP')),
+  (test.put('cSU2', gen_random_uuid()), test.id('US'), test.id('UZ2org'), test.id('UZ2'), 'hiring_org', 'active', now(), test.id('USO'));
+insert into supplier_connections (id, hiring_org_id, supplier_org_id, state, accepted_at)
+values (test.put('scU', gen_random_uuid()), test.id('UA'), test.id('US'), 'active', now());
+insert into work_roles (org_id, name) values (test.id('UA'), 'Podiumbouwer') returning test.put('wrU', id);
+insert into work_roles (org_id, name) values (test.id('US'), 'Podiumbouwer') returning test.put('wrUS', id);
+insert into crew_role_links (supplier_org_id, client_work_role_id, supplier_work_role_id)
+values (test.id('US'), test.id('wrU'), test.id('wrUS'));
+insert into crew_agreements (id, supplier_connection_id, state, valid_from, valid_until, confirmed_at, created_by)
+values (test.put('agU', gen_random_uuid()), test.id('scU'), 'confirmed', current_date, current_date + 400, now(), test.id('UP'));
+insert into crew_agreement_rates (agreement_id, work_role_id, rate_cents, rate_unit) values (test.id('agU'), test.id('wrU'), 3500, 'hour');
+insert into crew_members (id, org_id, org_member_id, added_by)
+values (test.put('cmUE', gen_random_uuid()), test.id('US'),
+        (select id from org_members where profile_id = test.id('USE')), test.id('USO'));
+insert into crew_members (id, org_id, connection_id, added_by)
+values (test.put('cmUZ2', gen_random_uuid()), test.id('US'), test.id('cSU2'), test.id('USO'));
+insert into crew_member_roles (crew_member_id, work_role_id) values (test.id('cmUE'), test.id('wrUS')), (test.id('cmUZ2'), test.id('wrUS'));
+
+set role authenticated;
+select test.as('UO');
+select test.put('prU', create_project(test.id('UA'), 'Uitvraag', current_date + 60, current_date + 62));
+select test.put('rU', add_project_role(test.id('prU'), test.id('UA'), test.id('wrU')));
+reset role;
+insert into project_leads (project_id, profile_id) values (test.id('prU'), test.id('UL'));
+select test.put('shU1', (save_shift(test.id('UP'), test.id('prU'), null, current_date + 60, 'Opbouw', '08:00', '16:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('rU'), 'count', 3))) ->> 'shiftId')::uuid);
+select test.put('shU2', (save_shift(test.id('UP'), test.id('prU'), null, current_date + 61, 'Show', '08:00', '16:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('rU'), 'count', 1))) ->> 'shiftId')::uuid);
+
+create function test.uitems() returns jsonb language sql stable as $$
+  select jsonb_build_array(jsonb_build_object('shiftId', test.id('shU1'), 'roleId', test.id('rU'), 'slotCount', 3),
+                           jsonb_build_object('shiftId', test.id('shU2'), 'roleId', test.id('rU'), 'slotCount', 1)) $$;
+create function test.upeople() returns jsonb language sql stable as $$
+  select jsonb_build_array(jsonb_build_object('connectionId', test.id('cU1')),
+                           jsonb_build_object('connectionId', test.id('cU2'), 'skip', jsonb_build_array(1)),
+                           jsonb_build_object('connectionId', test.id('cU3'))) $$;
+create function test.usup(p_count int, p_pref uuid[]) returns jsonb language sql stable as $$
+  select jsonb_build_array(jsonb_build_object('supplierConnectionId', test.id('scU'), 'lines',
+           jsonb_build_array(jsonb_build_object('index', 0, 'count', p_count, 'preferred', to_jsonb(p_pref))))) $$;
+create function test.uterms() returns jsonb language sql stable as $$
+  select jsonb_build_object('rate_cents', 4000, 'rate_unit', 'hour') $$;
+create function test.uitem(p_shift text) returns uuid language sql stable security definer as $$
+  select id from inquiry_items where inquiry_id = test.id('inqU') and shift_id = test.id(p_shift) $$;
+create function test.urc(p_conn text) returns uuid language sql stable security definer as $$
+  select id from inquiry_recipients where inquiry_id = test.id('inqU') and connection_id = test.id(p_conn) $$;
+create function test.uresp(p_shift text, p_conn text) returns uuid language sql stable security definer as $$
+  select r.id from inquiry_responses r where r.inquiry_item_id = test.uitem(p_shift) and r.recipient_id = test.urc(p_conn) $$;
+
+-- Saving: suppliers, preferences, the rights of the project lead, the limits.
+set role authenticated;
+select test.as('UP');
+select test.keep('n745', jsonb_build_object(
+  'hidden', save_project_inquiry(test.id('prU'), null, 'Kun je?', current_date + 3, test.uitems(), test.upeople(),
+                                 test.usup(1, array[test.id('cmUE')])),
+  'tooMany', save_project_inquiry(test.id('prU'), null, null, null, test.uitems(), '[]', test.usup(4, '{}')),
+  'otherProject', save_project_inquiry(test.id('prU'), null, null, null,
+                    jsonb_build_array(jsonb_build_object('shiftId', test.id('shQ1'), 'roleId', test.id('rQ'), 'slotCount', 1)), '[]', '[]')));
+reset role;
+select set_crew_visible(test.id('USO'), test.id('scU'), true);
+set role authenticated;
+select test.as('UP');
+select test.keep('n745b', jsonb_build_object(
+  'zzpHidden', save_project_inquiry(test.id('prU'), null, null, null, test.uitems(), test.upeople(), test.usup(1, array[test.id('cmUZ2')])),
+  'saved', save_project_inquiry(test.id('prU'), null, 'Kun je?', current_date + 3, test.uitems(), test.upeople(),
+                                test.usup(1, array[test.id('cmUE')]))));
+select test.put('inqU', (test.got('n745b') -> 'saved' ->> 'inquiryId')::uuid);
+select test.as('UL');
+select test.keep('n746', jsonb_build_object(
+  'leadSuppliers', save_project_inquiry(test.id('prU'), null, null, null, test.uitems(), test.upeople(), test.usup(1, '{}')),
+  'leadPeople', save_project_inquiry(test.id('prU'), null, null, null, test.uitems(), test.upeople(), '[]'),
+  'leadCrew', crew_for_client(test.id('scU'), test.id('prU'))));
+reset role;
+select test.ok('N745 een uitvraag van het project: de mensen met hun shifts, de leverancier met een aantal en een voorkeur',
+  test.got('n745b') -> 'saved' ->> 'code' = 'ok'
+  and (select project_id = test.id('prU') and per_shift and title = 'Uitvraag' from inquiries where id = test.id('inqU'))
+  and (select skipped_items = array[test.uitem('shU2')] from inquiry_recipients where id = test.urc('cU2'))
+  and (select skipped_items = '{}' from inquiry_recipients where id = test.urc('cU1'))
+  and (select count = 1 and preferred = array[test.id('cmUE')] from inquiry_supplier_lines where inquiry_id = test.id('inqU'))
+  and jsonb_array_length(test.got('n745b') -> 'saved' -> 'recipients') = 3);
+select test.ok('N746 een voorkeur alleen van wie zichtbaar is; meer dan de plekken of een ander project kan niet',
+  test.got('n745') -> 'hidden' ->> 'field' = 'suppliers' and test.got('n745b') -> 'zzpHidden' ->> 'field' = 'suppliers'
+  and test.got('n745') -> 'tooMany' ->> 'field' = 'suppliers' and test.got('n745') -> 'otherProject' ->> 'field' = 'items');
+select test.ok('N747 de projectleider vraagt zzp''ers, geen leveranciers, en ziet hun crew niet',
+  test.got('n746') -> 'leadSuppliers' ->> 'code' = 'not_allowed' and test.got('n746') -> 'leadPeople' ->> 'code' = 'ok'
+  and test.got('n746') -> 'leadCrew' = 'null'::jsonb);
+delete from inquiries where id = (test.got('n746') -> 'leadPeople' ->> 'inquiryId')::uuid;
+
+-- What a client sees of the crew.
+set role authenticated;
+select test.as('UP');
+select test.keep('n748', crew_for_client(test.id('scU'), test.id('prU')));
+reset role;
+select test.keep('n748s', jsonb_build_object('byPlanner', set_crew_share(test.id('UP'), test.id('cmUZ2'), true),
+                                             'self', set_crew_share(test.id('UZ2'), test.id('cmUZ2'), true)));
+set role authenticated;
+select test.as('UP');
+select test.keep('n748b', crew_for_client(test.id('scU'), test.id('prU')));
+select test.as('UZ1');
+select test.keep('n748x', coalesce(crew_for_client(test.id('scU'), test.id('prU')), 'null'::jsonb));
+reset role;
+select test.ok('N748 het bedrijf ziet per shift hoeveel kunnen, en namen alleen van wie zichtbaar is en zelf instemde',
+  (select (l ->> 'available')::int = 2 from jsonb_array_elements(test.got('n748') -> 'lines') l where l ->> 'shiftId' = test.id('shU1')::text)
+  and jsonb_array_length(test.got('n748') -> 'people') = 1
+  and test.got('n748') -> 'people' -> 0 ->> 'crewMemberId' = test.id('cmUE')::text
+  and jsonb_array_length(test.got('n748b') -> 'people') = 2
+  and test.got('n748')::text not like '%@%' and test.got('n748x') = 'null'::jsonb);
+select test.ok('N749 alleen de zzp''er zelf zet delen aan; uit de crew gaan zet het weer uit',
+  test.got('n748s') -> 'byPlanner' ->> 'code' = 'not_allowed' and test.got('n748s') -> 'self' ->> 'code' = 'ok'
+  and set_crew_visible(test.id('UP'), test.id('scU'), false) ->> 'code' = 'not_allowed');
+
+-- Sending: the zzp'ers get the inquiry, the supplier a crew request in it with the preference.
+select test.keep('n750', send_project_inquiry_as(test.id('UP'), test.id('inqU'),
+  (select jsonb_object_agg(id::text, md5(id::text)) from inquiry_recipients where inquiry_id = test.id('inqU'))));
+select test.put('crU', (test.got('n750') -> 'crewRequests' -> 0 ->> 'requestId')::uuid);
+select test.ok('N750 versturen: drie zzp''ers, een crewaanvraag in deze uitvraag, de voorkeur op de eerste plek',
+  test.got('n750') ->> 'code' = 'ok' and jsonb_array_length(test.got('n750') -> 'recipients') = 3
+  and (select state = 'sent' from inquiries where id = test.id('inqU'))
+  and (select skipped_items = array[test.uitem('shU2')] from inquiry_recipients where id = test.urc('cU2'))
+  and (select inquiry_id = test.id('inqU') and project_id = test.id('prU') from crew_requests where id = test.id('crU'))
+  and (select count(*) = 1 and count(*) filter (where preferred_crew_member_id = test.id('cmUE')) = 1
+         from crew_request_slots where crew_request_id = test.id('crU'))
+  and exists (select 1 from notifications n where n.kind = 'crew_request_received' and n.subject_id = test.id('crU')));
+
+-- Answering: a yes needs his terms, holds for his own days, other times, a yes that stays keeps its date.
+select test.keep('n751', jsonb_build_object(
+  'noTerms', respond_to_inquiry_as(test.id('UZ1'), test.id('inqU'),
+               jsonb_build_array(jsonb_build_object('itemId', test.uitem('shU1'), 'answer', 'yes'))),
+  'partly', respond_to_inquiry_as(test.id('UZ1'), test.id('inqU'),
+               jsonb_build_array(jsonb_build_object('itemId', test.uitem('shU1'), 'answer', 'partly', 'days', jsonb_build_array(current_date + 60)))),
+  'tooLong', respond_to_inquiry_as(test.id('UZ1'), test.id('inqU'),
+               jsonb_build_array(jsonb_build_object('itemId', test.uitem('shU2'), 'answer', 'times', 'terms', test.uterms(),
+                 'startsAt', ((current_date + 61) + time '07:00') at time zone 'Europe/Amsterdam',
+                 'endsAt', ((current_date + 62) + time '09:00') at time zone 'Europe/Amsterdam'))),
+  'z1', respond_to_inquiry_as(test.id('UZ1'), test.id('inqU'), jsonb_build_array(
+          jsonb_build_object('itemId', test.uitem('shU1'), 'answer', 'yes', 'terms', test.uterms()),
+          jsonb_build_object('itemId', test.uitem('shU2'), 'answer', 'times', 'terms', test.uterms(),
+            'startsAt', ((current_date + 61) + time '09:00') at time zone 'Europe/Amsterdam',
+            'endsAt', ((current_date + 61) + time '15:00') at time zone 'Europe/Amsterdam'))),
+  'z2', respond_to_inquiry_as(test.id('UZ2'), test.id('inqU'),
+          jsonb_build_array(jsonb_build_object('itemId', test.uitem('shU1'), 'answer', 'yes', 'terms', test.uterms()))),
+  'z2Skipped', respond_to_inquiry_as(test.id('UZ2'), test.id('inqU'),
+          jsonb_build_array(jsonb_build_object('itemId', test.uitem('shU2'), 'answer', 'yes', 'terms', test.uterms()))),
+  'z3', respond_to_inquiry_as(test.id('UZ3'), test.id('inqU'), jsonb_build_array(
+          jsonb_build_object('itemId', test.uitem('shU1'), 'answer', 'yes', 'terms', test.uterms()),
+          jsonb_build_object('itemId', test.uitem('shU2'), 'answer', 'yes', 'terms', test.uterms())))));
+update inquiry_responses set valid_until = current_date + 20 where id = test.uresp('shU1', 'cU1');
+select test.keep('n752', respond_to_inquiry_as(test.id('UZ1'), test.id('inqU'),
+  jsonb_build_array(jsonb_build_object('itemId', test.uitem('shU1'), 'answer', 'yes', 'terms', test.uterms()))));
+select test.ok('N751 een ja vraagt zijn voorwaarden en houdt vast tot zijn eigen dagen; kan deels en een te lange tijd kunnen niet',
+  test.got('n751') -> 'noTerms' ->> 'field' = 'terms' and test.got('n751') -> 'partly' ->> 'field' = 'answers'
+  and test.got('n751') -> 'tooLong' ->> 'field' = 'times'
+  and test.got('n751') -> 'z1' ->> 'code' = 'ok' and test.got('n751') -> 'z2' ->> 'code' = 'ok'
+  and test.got('n751') -> 'z3' ->> 'code' = 'ok' and test.got('n751') -> 'z2Skipped' ->> 'field' = 'answers'
+  and (select valid_until = current_date + 3 from inquiry_responses where id = test.uresp('shU1', 'cU2'))
+  and (select valid_until = current_date + 14 and proposed_terms_set_id is not null from inquiry_responses where id = test.uresp('shU1', 'cU3'))
+  and (select answer = 'yes' and (starts_at at time zone 'Europe/Amsterdam')::time = '09:00'
+         from inquiry_responses where id = test.uresp('shU2', 'cU1')));
+select test.ok('N752 een ja die een ja blijft, houdt zijn datum',
+  test.got('n752') ->> 'code' = 'ok' and (select valid_until = current_date + 20 from inquiry_responses where id = test.uresp('shU1', 'cU1')));
+
+-- A changed shift: the answers on it lapse, the zzp'er hears it and answers again.
+select save_shift(test.id('UP'), test.id('prU'), test.id('shU2'), current_date + 61, 'Show', '10:00', '18:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('rU'), 'count', 1)));
+select test.keep('n753', jsonb_build_object(
+  'lapsed', assign_inquiry_shifts_as(test.id('UP'), test.urc('cU1'), test.id('prU'), array[test.uresp('shU2', 'cU1')], 'assign'),
+  'again', respond_to_inquiry_as(test.id('UZ1'), test.id('inqU'), jsonb_build_array(
+             jsonb_build_object('itemId', test.uitem('shU1'), 'answer', 'yes', 'terms', test.uterms()),
+             jsonb_build_object('itemId', test.uitem('shU2'), 'answer', 'times', 'terms', test.uterms(),
+               'startsAt', ((current_date + 61) + time '11:00') at time zone 'Europe/Amsterdam',
+               'endsAt', ((current_date + 61) + time '17:00') at time zone 'Europe/Amsterdam')))));
+select test.ok('N753 een gewijzigde shift laat het antwoord vervallen; akkoord kan dan niet, opnieuw antwoorden wel',
+  test.got('n753') -> 'lapsed' ->> 'reason' = 'lapsed'
+  and exists (select 1 from notifications where profile_id = test.id('UZ1') and kind = 'inquiry_shift_changed' and subject_id = test.id('inqU'))
+  and exists (select 1 from notifications where profile_id = test.id('UZ3') and kind = 'inquiry_shift_changed')
+  and test.got('n753') -> 'again' ->> 'code' = 'ok'
+  and (select outcome is null from inquiry_responses where id = test.uresp('shU2', 'cU1'))
+  and (select outcome = 'lapsed' from inquiry_responses where id = test.uresp('shU2', 'cU3')));
+
+-- Approving: the job is there and accepted, with his own times; a lapsed yes, a full line, the lead and no hiring.
+update inquiry_responses set valid_until = current_date - 1 where id = test.uresp('shU1', 'cU2');
+delete from org_entitlements where org_id = test.id('UA');
+select test.keep('n754', jsonb_build_object(
+  'noHire', assign_inquiry_shifts_as(test.id('UP'), test.urc('cU1'), test.id('prU'), array[test.uresp('shU1', 'cU1')], 'assign')));
+insert into org_entitlements (org_id, module_key, source, valid_until) values (test.id('UA'), 'core', 'pilot', current_date + 400);
+select test.keep('n754b', jsonb_build_object(
+  'byDate', assign_inquiry_shifts_as(test.id('UP'), test.urc('cU2'), test.id('prU'), array[test.uresp('shU1', 'cU2')], 'assign',
+                                     array[md5('byDate')]),
+  'byLead', assign_inquiry_shifts_as(test.id('UL'), test.urc('cU1'), test.id('prU'), array[test.uresp('shU1', 'cU1')], 'assign'),
+  'one', assign_inquiry_shifts_as(test.id('UP'), test.urc('cU1'), test.id('prU'),
+                                  array[test.uresp('shU1', 'cU1'), test.uresp('shU2', 'cU1')], 'assign')));
+update inquiry_items set slot_count = 2, places = 2 where id = test.uitem('shU1');
+select test.keep('n755', jsonb_build_object(
+  'two', assign_inquiry_shifts_as(test.id('UO'), test.urc('cU3'), test.id('prU'), array[test.uresp('shU1', 'cU3')], 'assign')));
+select test.ok('N754 akkoord maakt de klus, geaccepteerd, met zijn eigen tijden op die plek; zijn andere ja blijft niet hangen',
+  test.got('n754b') -> 'one' ->> 'result' = 'accepted'
+  and (select state = 'accepted' and origin = 'inquiry' from bookings where id = (test.got('n754b') -> 'one' ->> 'bookingId')::uuid)
+  and (select (starts_at at time zone 'Europe/Amsterdam')::time = '11:00' and state = 'accepted' from shift_assignments
+        where booking_id = (test.got('n754b') -> 'one' ->> 'bookingId')::uuid and shift_id = test.id('shU2'))
+  and (select starts_at is null from shift_assignments
+        where booking_id = (test.got('n754b') -> 'one' ->> 'bookingId')::uuid and shift_id = test.id('shU1')));
+select test.ok('N755 een vervallen ja, de projectleider of een bedrijf dat niet inhuurt: geen klus',
+  test.got('n754b') -> 'byDate' ->> 'reason' = 'lapsed' and test.got('n754b') -> 'byLead' ->> 'code' = 'not_allowed'
+  and test.got('n754') -> 'noHire' ->> 'code' = 'cannot_hire'
+  and not exists (select 1 from bookings where project_id = test.id('prU') and worker_profile_id = test.id('UZ2')));
+select test.ok('N756 is de regel vol, dan krijgt wie nog ja zei dit keer niet, en een tweede akkoord op die plek kan niet',
+  test.got('n755') -> 'two' ->> 'result' = 'accepted'
+  and (select outcome = 'not_this_time' from inquiry_responses where id = test.uresp('shU1', 'cU2'))
+  and assign_inquiry_shifts_as(test.id('UP'), test.urc('cU2'), test.id('prU'), array[test.uresp('shU1', 'cU2')], 'assign') ->> 'code'
+      = 'conflict'
+  and (select count(*) from bookings where project_id = test.id('prU')) = 2);
+
+-- A name sent back.
+select test.put('slU', (select id from crew_request_slots where crew_request_id = test.id('crU')));
+select assign_crew_member(test.id('USO'), array[test.id('slU')], test.id('cmUE'), null);
+select test.keep('n757', jsonb_build_object(
+  'byLead', return_crew_name_as(test.id('UL'), test.id('slU'), null),
+  'bySupplier', return_crew_name_as(test.id('USO'), test.id('slU'), null),
+  'back', return_crew_name_as(test.id('UP'), test.id('slU'), 'Liever iemand met ervaring')));
+select test.ok('N757 het bedrijf stuurt een naam terug: de plek is weer open, de leverancier hoort het met de reden',
+  test.got('n757') -> 'back' ->> 'code' = 'ok' and test.got('n757') -> 'byLead' ->> 'code' = 'not_allowed'
+  and test.got('n757') -> 'bySupplier' ->> 'code' = 'not_allowed'
+  and (select state = 'open' and crew_member_id is null and last_reason = 'returned' and return_note = 'Liever iemand met ervaring'
+         from crew_request_slots where id = test.id('slU'))
+  and exists (select 1 from notifications n where n.kind = 'crew_name_returned' and n.profile_id = test.id('USO')));
+
+-- An inquiry to a supplier only, and the old inquiry without a project as before.
+select test.put('shU3', (save_shift(test.id('UP'), test.id('prU'), null, current_date + 62, 'Afbouw', '08:00', '12:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('rU'), 'count', 2))) ->> 'shiftId')::uuid);
+set role authenticated;
+select test.as('UP');
+select test.keep('n758', save_project_inquiry(test.id('prU'), null, null, null,
+  jsonb_build_array(jsonb_build_object('shiftId', test.id('shU3'), 'roleId', test.id('rU'), 'slotCount', 2)), '[]', test.usup(2, '{}')));
+reset role;
+select test.keep('n758b', send_project_inquiry_as(test.id('UP'), (test.got('n758') ->> 'inquiryId')::uuid, '{}'));
+select test.ok('N758 een uitvraag alleen aan een leverancier gaat ook',
+  test.got('n758b') ->> 'code' = 'ok' and jsonb_array_length(test.got('n758b') -> 'crewRequests') = 1
+  and (select state = 'sent' from inquiries where id = (test.got('n758') ->> 'inquiryId')::uuid));
+select test.ok('N759 een uitvraag zonder project houdt de oude regels: de ja geldt tot de vroegste datum',
+  (select inquiry_hold_until(rc.id) = least(i.feedback_by, current_date + p.hold_days)
+     from inquiry_recipients rc join inquiries i on i.id = rc.inquiry_id join connections c on c.id = rc.connection_id
+     join profiles p on p.id = c.worker_profile_id where i.project_id is null limit 1));
+
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

@@ -53,7 +53,7 @@ Uitvragen opent een breed venster (Modal, `wide`). Op een telefoon is het een ve
 
 ### 4.1 De gekozen plekken
 
-Per dag en shift de rol en hoeveel plekken je zoekt. Het aantal is aan te passen, ten hoogste wat er open is. Een plek weghalen kan hier. Een Hele dag-regel heeft geen tijden; bij versturen maakt Kordis er een shift van die dag van, van 00:00 tot 23:59.
+Per dag en shift de rol en hoeveel plekken je zoekt. Het aantal is aan te passen, ten hoogste wat er open is. Een plek weghalen kan hier. Een Hele dag-regel heeft geen tijden: het is een dag met een rol, zoals in een dagregel van nu (DATABASE 16.3). Een leverancier vraag je alleen op een shift.
 
 ### 4.2 Wie vraag je
 
@@ -113,7 +113,7 @@ Akkoord geven gebeurt in Inplannen en kan alleen door eigenaar en planner (J2 7)
 ## 8. Standen
 
 - **Nog geen rollen:** de uitleg en de link naar Opzet.
-- **Rollen maar geen shifts:** de plekken staan als Hele dag per dag van het project.
+- **Rollen maar geen shifts:** de uitleg en de link naar Opzet. Uitvragen vraagt minstens een shift in het project.
 - **Gearchiveerd en na opzeggen:** alles leesbaar, geen knoppen die iets maken.
 - **De gratis dossiers zijn op:** uitvragen kan; akkoord geven in Inplannen niet (J2).
 - **Laden en mislukt** volgens de leeswijzer.

@@ -726,7 +726,7 @@ Het getal per regel is `ask.crew.count`, met dezelfde grenzen als bij versturen.
 | `ask.panel.place.max` | Ten hoogste {count}, zoveel zijn er open. |
 | `ask.panel.place.remove` | Plek weghalen |
 | `ask.panel.place.wholeDay` | Hele dag, {date} |
-| `ask.panel.place.wholeDay.note` | Bij versturen wordt dit een shift van 00:00 tot 23:59 op die dag. |
+| `ask.panel.place.wholeDay.note` | Een dag zonder tijden. Een leverancier vraag je alleen op een shift. |
 | `ask.panel.places.none` | Je hebt alle plekken weggehaald. Kies er weer een bij Open plekken. |
 
 ### Het paneel: wie vraag je

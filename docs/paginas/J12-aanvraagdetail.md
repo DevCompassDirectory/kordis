@@ -129,7 +129,7 @@ Trekt het bedrijf een plek in, of sluit het de uitvraag, dan krijgt de leveranci
 
 ## 6. Gegevens
 
-**Vanaf U.2 (27-12).** De plekken staan in `ask_crew_places` (wat nu `crew_request_slots` is), met `preferred_crew_member_id` voor een voorkeur. Namen geven en Niet te leveren lopen via `ask_give_names`, een teruggestuurde naam via `ask_return_name`, Plekken bijvragen via `ask_add_places`, Gesloten via `ask_close`. Een hele dag is een shift van 00:00 tot 23:59 (`create_day_shift`). De beschikbaarheid bij het kiezen blijft `crew_candidates`; het getal per rol en shift telt hetzelfde. Wat het bedrijf vooraf van je crew ziet, komt alleen uit `crew_available` (J10). De klus van een zzp'er hangt onder de aanvraag, zoals nu. De functies hieronder die alleen `crew_requests` en `crew_request_slots` gebruiken, vervallen in U.8. Welke edge functions dat worden, staat in U.3.
+**Vanaf U.2 (27-12).** De aanvraag blijft `crew_requests` met `crew_request_slots`, nu met `inquiry_id` (de uitvraag waarin hij zit), `preferred_crew_member_id` (de voorkeur) en bij een teruggestuurde naam `last_reason = 'returned'` met `return_note` (DATABASE 16). Namen geven, Niet te leveren en Plekken bijvragen lopen via de functies van nu. Een teruggestuurde naam komt van `return_crew_name_as`. Een hele dag gaat niet naar een leverancier: hij krijgt alleen shifts. De beschikbaarheid bij het kiezen blijft `crew_candidates`. Wat het bedrijf vooraf van je crew ziet, komt alleen uit `crew_for_client` (J10). De klus van een zzp'er hangt onder de aanvraag, zoals nu.
 
 Bestaand: `bookings` met `chain_kind = 'subcontract'` en `supervision`, `booking_roles`, `project_roles` van de leverancier, `create-sub-booking`, `booking_missing_required`, `connections` en `standing_agreements` van de leverancier met zijn zzp'ers, `profile_certificates`, `network_availability`.
 
@@ -144,7 +144,7 @@ Elke overgang loopt via een functie in de database of een edge function.
 
 ## 7. Wie wat mag
 
-Eigenaar en planner van de leverancier. Het bedrijf ziet deze pagina nooit. Het leest de klus van een crewlid niet; het krijgt alleen wat `crew_request_names` geeft (vanaf U.2 de functie van `ask_crew_places`). Dus niet of iemand in dienst is of zzp'er, niet de prijs tussen leverancier en zzp'er, niet het dossier en niet het paspoort. De beschikbaarheid van je crew ziet het alleen bij het uitvragen, en alleen zoals Mijn crew zichtbaar en de instemming van een zzp'er toelaten (J10, J13). Nooit contactgegevens.
+Eigenaar en planner van de leverancier. Het bedrijf ziet deze pagina nooit. Het leest de klus van een crewlid niet; het krijgt alleen wat `crew_request_names` geeft . Dus niet of iemand in dienst is of zzp'er, niet de prijs tussen leverancier en zzp'er, niet het dossier en niet het paspoort. De beschikbaarheid van je crew ziet het alleen bij het uitvragen, en alleen zoals Mijn crew zichtbaar en de instemming van een zzp'er toelaten (J10, J13). Nooit contactgegevens.
 
 Een crewlid ziet alleen zijn eigen shifts in zijn agenda, of zijn klus (F4).
 

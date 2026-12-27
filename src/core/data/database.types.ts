@@ -2265,6 +2265,7 @@ export type Database = {
           org_member_id: string | null
           removed_at: string | null
           removed_by: string | null
+          share_with_clients: boolean
         }
         ComputedFields: never
         Insert: {
@@ -2276,6 +2277,7 @@ export type Database = {
           org_member_id?: string | null
           removed_at?: string | null
           removed_by?: string | null
+          share_with_clients?: boolean
         }
         Update: {
           added_at?: string
@@ -2286,6 +2288,7 @@ export type Database = {
           org_member_id?: string | null
           removed_at?: string | null
           removed_by?: string | null
+          share_with_clients?: boolean
         }
         Relationships: [
           {
@@ -2357,9 +2360,11 @@ export type Database = {
           last_reason: string | null
           message: string | null
           org_member_id: string | null
+          preferred_crew_member_id: string | null
           project_role_id: string
           rate_cents: number | null
           rate_unit: string | null
+          return_note: string | null
           shift_id: string
           state: string
           updated_at: string
@@ -2378,9 +2383,11 @@ export type Database = {
           last_reason?: string | null
           message?: string | null
           org_member_id?: string | null
+          preferred_crew_member_id?: string | null
           project_role_id: string
           rate_cents?: number | null
           rate_unit?: string | null
+          return_note?: string | null
           shift_id: string
           state?: string
           updated_at?: string
@@ -2398,9 +2405,11 @@ export type Database = {
           last_reason?: string | null
           message?: string | null
           org_member_id?: string | null
+          preferred_crew_member_id?: string | null
           project_role_id?: string
           rate_cents?: number | null
           rate_unit?: string | null
+          return_note?: string | null
           shift_id?: string
           state?: string
           updated_at?: string
@@ -2445,6 +2454,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "crew_request_slots_preferred_crew_member_id_fkey"
+            columns: ["preferred_crew_member_id"]
+            isOneToOne: false
+            referencedRelation: "crew_members"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "crew_request_slots_project_role_id_fkey"
             columns: ["project_role_id"]
             isOneToOne: false
@@ -2484,6 +2500,7 @@ export type Database = {
           declined_by: string | null
           hiring_org_id: string
           id: string
+          inquiry_id: string | null
           message: string | null
           names_given_at: string | null
           project_id: string
@@ -2507,6 +2524,7 @@ export type Database = {
           declined_by?: string | null
           hiring_org_id: string
           id?: string
+          inquiry_id?: string | null
           message?: string | null
           names_given_at?: string | null
           project_id: string
@@ -2528,6 +2546,7 @@ export type Database = {
           declined_by?: string | null
           hiring_org_id?: string
           id?: string
+          inquiry_id?: string | null
           message?: string | null
           names_given_at?: string | null
           project_id?: string
@@ -2588,6 +2607,13 @@ export type Database = {
             columns: ["hiring_org_id"]
             isOneToOne: false
             referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_requests_inquiry_id_fkey"
+            columns: ["inquiry_id"]
+            isOneToOne: false
+            referencedRelation: "inquiries"
             referencedColumns: ["id"]
           },
           {
@@ -3244,6 +3270,7 @@ export type Database = {
           message: string | null
           org_id: string
           per_shift: boolean
+          project_id: string | null
           sent_at: string | null
           state: Database["public"]["Enums"]["inquiry_state"]
           title: string | null
@@ -3260,6 +3287,7 @@ export type Database = {
           message?: string | null
           org_id: string
           per_shift?: boolean
+          project_id?: string | null
           sent_at?: string | null
           state?: Database["public"]["Enums"]["inquiry_state"]
           title?: string | null
@@ -3275,6 +3303,7 @@ export type Database = {
           message?: string | null
           org_id?: string
           per_shift?: boolean
+          project_id?: string | null
           sent_at?: string | null
           state?: Database["public"]["Enums"]["inquiry_state"]
           title?: string | null
@@ -3307,6 +3336,13 @@ export type Database = {
             columns: ["org_id"]
             isOneToOne: false
             referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inquiries_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
@@ -3439,6 +3475,7 @@ export type Database = {
           changed_at: string | null
           decided_at: string | null
           decided_by: string | null
+          ends_at: string | null
           id: string
           inquiry_item_id: string
           note: string | null
@@ -3447,6 +3484,7 @@ export type Database = {
           recipient_id: string
           responded_at: string
           standing_agreement_id: string | null
+          starts_at: string | null
           terms_note: string | null
           valid_until: string
           inquiry_also_project: string | null
@@ -3509,6 +3547,7 @@ export type Database = {
           changed_at?: string | null
           decided_at?: string | null
           decided_by?: string | null
+          ends_at?: string | null
           id?: string
           inquiry_item_id: string
           note?: string | null
@@ -3517,6 +3556,7 @@ export type Database = {
           recipient_id: string
           responded_at?: string
           standing_agreement_id?: string | null
+          starts_at?: string | null
           terms_note?: string | null
           valid_until: string
         }
@@ -3526,6 +3566,7 @@ export type Database = {
           changed_at?: string | null
           decided_at?: string | null
           decided_by?: string | null
+          ends_at?: string | null
           id?: string
           inquiry_item_id?: string
           note?: string | null
@@ -3534,6 +3575,7 @@ export type Database = {
           recipient_id?: string
           responded_at?: string
           standing_agreement_id?: string | null
+          starts_at?: string | null
           terms_note?: string | null
           valid_until?: string
         }
@@ -3578,6 +3620,56 @@ export type Database = {
             columns: ["standing_agreement_id"]
             isOneToOne: false
             referencedRelation: "standing_agreements"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      inquiry_supplier_lines: {
+        Row: {
+          count: number
+          id: string
+          inquiry_id: string
+          inquiry_item_id: string
+          preferred: string[]
+          supplier_connection_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          count: number
+          id?: string
+          inquiry_id: string
+          inquiry_item_id: string
+          preferred?: string[]
+          supplier_connection_id: string
+        }
+        Update: {
+          count?: number
+          id?: string
+          inquiry_id?: string
+          inquiry_item_id?: string
+          preferred?: string[]
+          supplier_connection_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inquiry_supplier_lines_inquiry_id_fkey"
+            columns: ["inquiry_id"]
+            isOneToOne: false
+            referencedRelation: "inquiries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inquiry_supplier_lines_inquiry_item_id_fkey"
+            columns: ["inquiry_item_id"]
+            isOneToOne: false
+            referencedRelation: "inquiry_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inquiry_supplier_lines_supplier_connection_id_fkey"
+            columns: ["supplier_connection_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_connections"
             referencedColumns: ["id"]
           },
         ]
@@ -5856,6 +5948,7 @@ export type Database = {
           accepted_by: string | null
           created_at: string
           created_by: string | null
+          crew_visible: boolean
           ended_at: string | null
           ended_by: string | null
           ended_by_side: string | null
@@ -5875,6 +5968,7 @@ export type Database = {
           accepted_by?: string | null
           created_at?: string
           created_by?: string | null
+          crew_visible?: boolean
           ended_at?: string | null
           ended_by?: string | null
           ended_by_side?: string | null
@@ -5892,6 +5986,7 @@ export type Database = {
           accepted_by?: string | null
           created_at?: string
           created_by?: string | null
+          crew_visible?: boolean
           ended_at?: string | null
           ended_by?: string | null
           ended_by_side?: string | null
@@ -7705,6 +7800,10 @@ export type Database = {
         Args: { p_request: string; p_slots: string[] }
         Returns: Json
       }
+      crew_for_client: {
+        Args: { p_connection: string; p_project: string }
+        Returns: Json
+      }
       crew_for_job: { Args: { p_parent: string }; Returns: Json }
       crew_hire_context: { Args: { p_parent: string }; Returns: Json }
       crew_job_of_notification: {
@@ -7860,6 +7959,10 @@ export type Database = {
         Returns: string
       }
       crew_requests_for_supplier: { Args: { p_org: string }; Returns: Json }
+      crew_role_for: {
+        Args: { p_project_role: string; p_supplier: string }
+        Returns: string
+      }
       crew_shift_answer: {
         Args: {
           p_is_worker: boolean
@@ -7899,6 +8002,10 @@ export type Database = {
       crew_supply_busy: { Args: { p_org: string }; Returns: boolean }
       crew_supply_open: { Args: { p_org: string }; Returns: boolean }
       crew_sync: { Args: { p_slot: string }; Returns: undefined }
+      crew_visible_to: {
+        Args: { p_connection: string; p_member: string }
+        Returns: boolean
+      }
       current_profile_id: { Args: Record<PropertyKey, never>; Returns: string }
       decides_booking_as: {
         Args: { p_actor: string; p_booking: string }
@@ -9390,6 +9497,10 @@ export type Database = {
         Args: { p_accept: boolean; p_actor: string; p_proposal: string }
         Returns: Json
       }
+      return_crew_name_as: {
+        Args: { p_actor: string; p_reason: string; p_slot: string }
+        Returns: Json
+      }
       review_company_recipient: {
         Args: {
           b: Omit<
@@ -9522,6 +9633,18 @@ export type Database = {
           terms_set_id: string
         }[]
       }
+      save_project_inquiry: {
+        Args: {
+          p_feedback_by: string
+          p_inquiry: string
+          p_items: Json
+          p_message: string
+          p_people: Json
+          p_project: string
+          p_suppliers: Json
+        }
+        Returns: Json
+      }
       save_project_role: {
         Args: {
           p_certificates?: Json
@@ -9584,6 +9707,10 @@ export type Database = {
         Args: { p_actor: string; p_inquiry: string; p_tokens: Json }
         Returns: Json
       }
+      send_project_inquiry_as: {
+        Args: { p_actor: string; p_inquiry: string; p_tokens: Json }
+        Returns: Json
+      }
       send_signal: {
         Args: { p_event: string; p_topic: string }
         Returns: undefined
@@ -9622,9 +9749,17 @@ export type Database = {
         }
         Returns: Json
       }
+      set_crew_share: {
+        Args: { p_actor: string; p_member: string; p_on: boolean }
+        Returns: Json
+      }
       set_crew_supply: {
         Args: { p_on: boolean; p_org: string }
         Returns: string
+      }
+      set_crew_visible: {
+        Args: { p_actor: string; p_connection: string; p_on: boolean }
+        Returns: Json
       }
       set_dossier_answer: {
         Args: {
