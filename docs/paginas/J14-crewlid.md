@@ -19,7 +19,7 @@ Van Mijn crew (J13), van een naam in Beschikbaarheid (J15) of in een aanvraag (J
 
 ## 3. Wat erop staat
 
-1. **Kop.** De naam, In dienst of Zzp'er, bij een zzp'er zijn onderneming, het telefoonnummer en het e-mailadres als hij die invulde, en sinds wanneer in de crew. De knop Rollen kiezen.
+1. **Kop.** De naam, In dienst of Zzp'er, bij een zzp'er zijn onderneming, het telefoonnummer en het e-mailadres als hij die invulde, en sinds wanneer in de crew. De knop Rollen kiezen. Sinds 27-12 een regel over delen met je opdrachtgevers (J13): bij een zzp'er of hij instemde, bij iemand in dienst dat hij je keuze per opdrachtgever volgt (J10). Het telefoonnummer en het e-mailadres ziet alleen de leverancier, nooit een opdrachtgever.
 2. **Rollen.** Zijn rollen bij jou, met per rol de vereiste certificaten.
 3. **Certificaten.** Zijn certificaten met de stand (geldig, verloopt op een datum, verlopen), en per rol wat ontbreekt. Van iemand in dienst als hij zijn paspoort met de leverancier deelt, zoals in Eigen personeel (J6). Van een zzp'er als hij deelt, of tijdens een klus bij jou (E12); anders een regel die dat zegt.
 4. **Beschikbaarheid.** Een kleine kalender voor de komende weken: kan, bezet, onbekend, of ingezet bij jou. Bezet zegt niet waarom.
@@ -52,11 +52,11 @@ Er is geen primaire actie: de pagina is om te kijken. Wat er met een crewlid geb
 
 Bestaand: `work_roles` met hun vereiste certificaten, `profile_certificates` van iemand in dienst, en van een zzp'er die deelt of een klus heeft, `bookings` en `dossiers` van een zzp'er, `standing_agreements`, de kaarten.
 
-Nieuw in stap P.4, de namen zijn een voorstel: `crew_members` met de rollen (J13), de inzet uit `crew_request_slots` (J12), en de beschikbaarheid uit `crew_availability` (J15). De pagina leest via `crew_member_detail`.
+Nieuw in stap P.4, de namen zijn een voorstel: `crew_members` met de rollen en, vanaf U.2, `share_with_clients` (J13), de inzet uit `crew_request_slots` (J12), en de beschikbaarheid uit `crew_availability` (J15). De pagina leest via `crew_member_detail`.
 
 ## 7. Wie wat mag
 
-Eigenaar en planner van de leverancier. Van een zzp'er ziet de leverancier wat hij als opdrachtgever ziet: de kaart, het paspoort als hij deelt of tijdens een klus bij hem, en zijn eigen afspraken met hem. Van iemand in dienst de kaart, en zijn certificaten als hij zijn paspoort deelt, zoals in J6. Nooit waar een crewlid elders werkt, of wat hij met een ander afsprak.
+Eigenaar en planner van de leverancier. Van een zzp'er ziet de leverancier wat hij als opdrachtgever ziet: de kaart, het paspoort als hij deelt of tijdens een klus bij hem, en zijn eigen afspraken met hem. Van iemand in dienst de kaart, en zijn certificaten als hij zijn paspoort deelt, zoals in J6. Nooit waar een crewlid elders werkt, of wat hij met een ander afsprak. Of een zzp'er instemde met delen, ziet de leverancier; aanzetten kan alleen de zzp'er zelf (J13).
 
 ## 8. Wat verder belangrijk is
 

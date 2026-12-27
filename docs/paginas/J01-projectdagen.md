@@ -19,7 +19,7 @@ Een festival van drie dagen met opbouw en afbouw moet erin staan zonder dat de p
 
 ## 2. Hoe je hier komt en waar je heen gaat
 
-Van de stap Opzet van het project (E4), onder de rollen. Ook vanuit Inplannen, als hij een shift wil toevoegen of de tijden wil aanpassen. Na het invullen naar Uitvragen (J2 10), met de knop Volgende: uitvragen (sinds 27-12, P.24).
+Van de stap Opzet van het project (E4), onder de rollen. Ook vanuit Inplannen, als hij een shift wil toevoegen of de tijden wil aanpassen. Na het invullen naar Uitvragen (J16), met de knop Volgende: uitvragen (sinds 27-12, P.24).
 
 ## 3. Wat erop staat
 

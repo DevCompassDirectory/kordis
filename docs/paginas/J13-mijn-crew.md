@@ -30,6 +30,7 @@ Uit het menu, groep Crew leveren. Van Aanvragen (J11) of een aanvraag (J12) als 
 | Rollen | zijn rollen bij jou |
 | Certificaten | als hij zijn paspoort deelt: een teken als er een verloopt of verlopen is, of als een van zijn rollen een certificaat vraagt dat hij niet heeft. Deelt hij niet, dan staat er Niet gedeeld |
 | Volgende inzet | de eerstvolgende dag waarop hij op een aanvraag staat |
+| Delen met opdrachtgevers | sinds 27-12. Bij een zzp'er Stemde in of Niet ingestemd: of hij zelf instemde dat zijn naam en beschikbaarheid gedeeld worden met je opdrachtgevers. Bij iemand in dienst Volgt jouw keuze. Zie Delen met je opdrachtgevers, hieronder |
 
 4. **Uitnodigingen die openstaan:** aan wie, in dienst of zzp'er, met welke rollen, verstuurd op. Met Herinner en Intrekken.
 
@@ -53,6 +54,23 @@ Op een telefoon is elk crewlid een gestapelde regel.
 | Uit de crew halen | na een bevestiging. Staat hij nog op een komende shift, dan zegt het venster welke; daar blijft hij staan tot je hem in de aanvraag vervangt (J12). Een medewerker blijft medewerker, een zzp'er blijft in je netwerk. Bij iemand met de rol crew vraagt het venster de eigenaar of hij ook geen toegang meer krijgt (H3). Wat er was, blijft leesbaar |
 | Herinner, Intrekken | bij een uitnodiging |
 | Een crewlid openen | naar J14 |
+
+### Delen met je opdrachtgevers (27-12, U.1, ARCHITECTUUR 3.135)
+
+Een bedrijf vraagt sinds het ontwerp Uitvragen zijn hele netwerk in een keer (J16). Per opdrachtgever zet de leverancier of zijn crew zichtbaar is (Mijn crew zichtbaar, J10). Wat dat bedrijf dan van een crewlid ziet, hangt af van wie het is:
+
+| Crewlid | Met Mijn crew zichtbaar uit | Met Mijn crew zichtbaar aan |
+|---|---|---|
+| Iemand in dienst | telt mee in het aantal per rol en dag | zijn naam, en per shift of hij kan. Het bedrijf kan hem als voorkeur aanwijzen. Hij volgt de keuze van de leverancier |
+| Een zzp'er die instemde | telt mee in het aantal | zijn naam, en per shift of hij kan, en hij kan voorkeur zijn |
+| Een zzp'er die niet instemde, de standaard | telt mee in het aantal | telt alleen mee in het aantal. Geen naam, ook niet als voorkeur |
+
+- **Een zzp'er stemt zelf in**, per leverancier waarvan hij in de crew staat. Standaard staat het uit. Alleen hij zet het aan of uit; de leverancier kan het niet, en Kordis vraagt het hem niet namens de leverancier.
+- **Waar hij dat doet.** Vandaag is er voor de zzp'er geen eigen plek waar hij ziet dat hij in een crew staat: hij ziet de leverancier als opdrachtgever in F9, met daar Mijn paspoort delen. Voorstel: bij die opdrachtgever in F9 een blok In de crew van {orgName}, met de schakelaar en wat de bedrijven dan zien, onder Mijn paspoort delen. Zie open punt 1.
+- **De leverancier ziet** in de lijst en bij het crewlid (J14) of een zzp'er instemde. Niet waarom niet.
+- **Instemming intrekken** werkt meteen voor de volgende uitvraag. Een voorkeur in een uitvraag die al liep, blijft bij de leverancier staan als naam (J12 5).
+- **Uit de crew** of **de relatie beeindigd**: er wordt niets meer gedeeld. Komt hij later terug in de crew, dan staat het weer uit.
+- **Nooit contactgegevens.** Geen telefoonnummer, geen e-mailadres, geen paspoort, en bij Bezet nooit waarom.
 
 ## 5. Standen
 
@@ -79,6 +97,7 @@ Nieuw in stap P.4, de namen zijn een voorstel:
 - Een wijziging aan wat er is: `create_org_invite`, die `invite-member` gebruikt, kijkt nu na dat de aanroeper eigenaar is (DATABASE, `invite-member`). Voor de rol crew moet hij ook de planner toelaten. Voor de andere rollen blijft het de eigenaar.
 - De certificaten van iemand in dienst leest de leverancier zoals een bedrijf die van zijn medewerkers (J6): als hij zijn paspoort deelt. Van een zzp'er alleen met `connections.shares_passport`, of tijdens een klus.
 - Functies: `crew_list`, `add_crew_member`, `set_crew_member_roles` en `remove_crew_member`. Elke overgang loopt via een functie.
+- Vanaf U.2 (27-12): `crew_members.share_with_clients`, standaard `false`, gezet door de zzp'er zelf met `set-crew-share` (U.3). Bij iemand in dienst doet de kolom niet mee: hij volgt `supplier_connections.crew_visible` (J10). `crew_list` geeft de kolom terug voor de lijst. `remove_crew_member` en het beeindigen van de relatie zetten hem terug op `false`.
 
 ## 7. Wie wat mag
 
@@ -92,6 +111,12 @@ Eigenaar en planner beheren de crew, ook het uitnodigen van iemand met de rol cr
 - **De rollen zijn van de leverancier** (Onze rollen, H8). Het bedrijf dat aanvraagt, ziet ze niet.
 - **Toevoegen geeft geen melding**, zoals een groep in het netwerk (E10). Het crewlid hoort het als hij op een shift komt.
 - **Geen oordeel over een crewlid.** Geen uitkomst van een dossier, geen sterren, geen volgorde op wie het vaakst werkte.
+- **Wie niet instemt, telt even goed mee.** Niet ingestemd is geen teken van iets; het is alleen wat het bedrijf ziet. De lijst sorteert er niet op.
+
+## 9. Open punten
+
+1. **Waar een zzp'er instemt met delen.** Er is voor de zzp'er nog geen plek waar hij zijn lidmaatschap van een crew ziet. Voorstel: in F9, bij de opdrachtgever die crew levert, een blok In de crew van {orgName} met de schakelaar (`crewAsk.share.*`, TEKSTEN-APP-MPB 16). F9 staat niet in de bestandenlijst van U.1; het hoort erbij in U.1 of U.6.
+2. **Delen voor de jurist.** Of instemmen door de zzp'er genoeg is voor de AVG, en of iemand in dienst ook zelf moet instemmen: ACTIES-PASCAL 8, punt 11.
 
 ## Klaar wanneer
 

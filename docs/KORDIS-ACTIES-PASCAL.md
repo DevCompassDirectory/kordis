@@ -159,6 +159,7 @@ Zonder koppeling staat een KvK-nummer op Nog niet gecontroleerd. Verder werkt al
 8. **Planning in de kern (24-12).** Besloten: heel Planning hoort bij de kern en komt voor de pilot, en de kern kost € 49,50. Wat jij nog doet: de paginadocumenten van Planning nakijken (BOUWPLAN P.2, ze staan er sinds 24-12, de keuzes in ARCHITECTUUR 3.89), en daarna zeggen of de pilot in april blijft. De nieuwe voorwaarden en pilotafspraak lees je in P.1.
 9. **De linkpagina voor een nieuwe leverancier** (P.12, ARCHITECTUUR 3.107), voor de pilot afloopt. Tijdens de pilot gaat `mail.crew.supplierInvite` niet: je voegt alleen een leverancier toe die al met Kordis werkt en Crew leveren aan heeft. Na de pilot krijgt een ander adres een mail met Uitnodiging bekijken. Kies dan waar die knop heen gaat: welke pagina, met registreren als bedrijf en daarna Crew leveren aan. Een route van een linkpagina verandert nooit meer nadat er een mail mee is verstuurd, dus deze keuze is moeilijk terug te draaien.
 10. ~~**Het Startpunt: cijfers of niet.**~~ Besloten op 26-12: het Startpunt krijgt cijfers zoals de proef. Dat wordt stap D.7c, met een nieuwe E1.
+11. **De documenten van één uitvraag nalezen** (U.1, 27-12), voordat U.2 begint: J16 Uitvragen, J2 Inplannen met akkoord, D4, F7, F8 voor de zzp'er, J10 tot en met J13 voor de leverancier, en de teksten `ask.*`, `askAnswer.*`, `crewAsk.*` en `mail.ask.*`. Het ontwerp staat in `docs/superpowers/specs/2026-12-27-uitvragen-design.md`.
 
 ## 8. Juridisch
 

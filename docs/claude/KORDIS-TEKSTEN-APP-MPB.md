@@ -2,7 +2,7 @@
 
 **Versie:** 1.0 (concept) | **Datum:** 24-12-2026 | **Status:** ter beoordeling
 
-De teksten voor Planning in de kern (BOUWPLAN fase MP, stap P.3), deel B: de chat van een project (J4), Berichten (J8), Terugblik (J9), de meldingen en de voorkeuren (G3, H5), en crew leveren (J10 tot en met J15, met wat het verandert aan D1, H3 en H4). Deel A staat in `claude/KORDIS-TEKSTEN-APP-MPA.md`, met de regels voor Planning en het gedeelde stuk (`status.slot`, `status.shift`, `shift`). Die regels gelden hier ook. De mails staan in `claude/KORDIS-TEKSTEN-MAILS.md` hoofdstuk 8b.
+De teksten voor Planning in de kern (BOUWPLAN fase MP, stap P.3), deel B: de chat van een project (J4), Berichten (J8), Terugblik (J9), de meldingen en de voorkeuren (G3, H5), en crew leveren (J10 tot en met J15, met wat het verandert aan D1, H3 en H4). Hoofdstuk 16 (27-12) zet de kant van de leverancier om naar het ontwerp Uitvragen. Deel A staat in `claude/KORDIS-TEKSTEN-APP-MPA.md`, met de regels voor Planning en het gedeelde stuk (`status.slot`, `status.shift`, `shift`). Die regels gelden hier ook. De mails staan in `claude/KORDIS-TEKSTEN-MAILS.md` hoofdstuk 8b.
 
 Tussen accolades staat wat de app invult: `{name}`, `{orgName}`, `{projectName}`, `{date}`. `{shift}` is de naam van de shift met de dag, zoals opbouw op 3 maart, zoals in de mails (TEKSTEN-MAILS 8b).
 
@@ -1332,3 +1332,183 @@ De bevestiging volgt Zelf mensen inhuren: `settings.modules.crew.confirm.title`,
 6. **Twee keer opdrachtgevers.** Een zzp'er die crew levert, heeft Opdrachtgevers (F9) in zijn menu en de tab Mijn opdrachtgevers in J10. Bij de bouw kijken of dat samen kan.
 7. **De kennismaking en de crew.** D5 en `mail.intro.toWorker` noemen de crew niet, terwijl een zzp'er via D5 in de crew van een leverancier komt. Een zin erbij kan bij de bouw van J13.
 8. **Elke soort melding uit G3 10 heeft een zin in hoofdstuk 4**, en elke melding die ook mailt, een mail in TEKSTEN-MAILS 8b. Komt er een soort bij, dan beide.
+9. **De meldingen van hoofdstuk 16.** `notification.crewAsk.returned` en `notification.crewAsk.closed` zijn nieuwe soorten. Ze horen in G3 10 en, als ze mailen, in TEKSTEN-MAILS onder `mail.ask.*` (punt 8).
+10. **Waar de zzp'er instemt met delen** (`crewAsk.share.*`). Er is nog geen plek voor; het voorstel is F9 (J13 open punt 1).
+
+---
+
+## 16. Uitvragen, bij de leverancier (U.1, 27-12)
+
+Sinds het ontwerp Uitvragen (ARCHITECTUUR 3.135) is een aanvraag het deel van een leverancier in een uitvraag van een bedrijf (J16). De pagina's en de routes blijven: Aanvragen (J11), Aanvraag (J12), Mijn crew (J13), Crewlid (J14) en Mijn opdrachtgevers (J10). Naamruimte `crewAsk`, met de meldingen onder `notification.crewAsk`. Wat hier niet staat, blijft zoals in hoofdstuk 4 en 6 tot en met 10. De teksten van het bedrijf staan onder `ask.*` in deel A, die van de zzp'er die antwoordt onder `askAnswer.*`, de mails onder `mail.ask.*` in TEKSTEN-MAILS.
+
+### Meldingen
+
+Voor eigenaar en planner van de leverancier, naar de aanvraag (J12), in de groep Crew leveren. Een nieuwe uitvraag blijft `notification.crewRequest.received`, plekken bijvragen `notification.crewRequest.more`. Geen prijs en geen uitkomst.
+
+| Sleutel | Tekst |
+|---|---|
+| `notification.crewAsk.returned` | {orgName} stuurt {name} terug voor {projectName}. De plek is weer open |
+| `notification.crewAsk.closed` | {orgName} heeft de uitvraag voor {projectName} gesloten |
+
+### Aanvragen (J11)
+
+De lijst houdt de sleutels van hoofdstuk 7. Erbij komen de dag voor antwoord, het aantal voorkeuren en de stand Gesloten.
+
+| Sleutel | Tekst |
+|---|---|
+| `crewAsk.list.lead` | De aanvragen van bedrijven die jou als leverancier hebben toegevoegd: jouw deel van hun uitvraag. |
+| `crewAsk.list.col.feedback` | Antwoord voor |
+| `crewAsk.list.row.preferred_one` | {count} voorkeur |
+| `crewAsk.list.row.preferred_other` | {count} voorkeuren |
+| `crewAsk.state.closed` | Gesloten |
+| `crewAsk.state.closed.note` | {orgName} heeft de uitvraag gesloten. Wat je gaf, blijft staan. |
+| `crewAsk.waiting.more` | {orgName} vraagt plekken bij voor {project} |
+| `crewAsk.waiting.returned` | {orgName} stuurt {name} terug voor {shift} bij {project}. De plek is weer open. |
+
+Antwoord voor is een datum, alleen bij een open aanvraag. Het aantal voorkeuren staat achter Wat er gevraagd is. In Wat op je wacht krijgen `crewAsk.waiting.more` en `crewAsk.waiting.returned` de knop `crewRequests.waiting.open`.
+
+### De aanvraag (J12)
+
+In de kop, boven Wat er gevraagd is, en per rol op een shift. Een shift van een hele dag heeft geen tijden.
+
+| Sleutel | Tekst |
+|---|---|
+| `crewAsk.detail.lead` | Zet per plek een naam uit je crew, of zet de plek op Niet te leveren. {orgName} ziet een naam meteen op de plek. |
+| `crewAsk.detail.feedback` | {orgName} wil antwoord voor {date} |
+| `crewAsk.detail.feedback.past` | {orgName} vroeg antwoord voor {date}. Je kunt nog antwoorden zolang de uitvraag open is. |
+| `crewAsk.line.wholeDay` | Hele dag |
+| `crewAsk.line.wholeDay.note` | {orgName} vraagt deze rol voor de hele dag, zonder tijden. De tijden spreken jullie samen af. |
+| `crewAsk.line.available` | Van je crew kan {free} van {total} |
+| `crewAsk.line.available.none` | Niemand van je crew met deze rol kan op deze shift |
+| `crewAsk.companySees` | {orgName} ziet per plek de naam en of er een vereist certificaat ontbreekt. Van een zzp'er pas als hij zijn klus accepteerde. Niet of iemand in dienst is of zzp'er, geen prijs en geen contactgegevens. |
+| `crewAsk.detail.closed` | {orgName} heeft deze uitvraag gesloten op {date}. Wat je gaf, blijft staan. Open plekken en voorkeuren kun je niet meer vullen of bevestigen. |
+
+`crewAsk.line.available` telt de crewleden met de rol bij deze rol van het bedrijf (`crewRequests.detail.role.yours`). `crewAsk.line.wholeDay` staat waar anders de tijden staan. `crewAsk.companySees` vervangt `crewRequests.detail.companySees`, `crewAsk.detail.closed` vervangt `crewRequests.detail.cancelled`; daarbij staat `common.attribution.withdrawn` niet meer.
+
+### Een voorkeur
+
+Het bedrijf kan bij het uitvragen namen uit je crew aanwijzen als voorkeur, als je je crew voor dat bedrijf zichtbaar zette (J10). Een voorkeur staat op de plek tot je hem bevestigt of er een ander op zet. Hij is nog geen naam op de plek.
+
+| Sleutel | Tekst |
+|---|---|
+| `crewAsk.preferred.label` | Voorkeur van {orgName}: {name} |
+| `crewAsk.preferred.note` | {orgName} wees {name} aan als voorkeur. Jij kiest wie je levert. |
+| `crewAsk.preferred.confirm` | Bevestigen |
+| `crewAsk.preferred.other` | Iemand anders |
+| `crewAsk.preferred.busy` | {name} kan niet op deze shift. Bevestig je toch, of kies je iemand anders? |
+| `crewAsk.preferred.unknown` | Kordis weet niet of {name} op deze shift kan. |
+| `crewAsk.preferred.left` | {name} staat niet meer in je crew. Kies iemand anders. |
+| `crewAsk.preferred.notShared` | {name} deelt zijn naam niet meer met je opdrachtgevers. Je kunt hem nog steeds zelf kiezen. |
+| `crewAsk.preferred.confirmAll` | Alle voorkeuren bevestigen |
+| `crewAsk.preferred.confirmAll.title_one` | {count} voorkeur bevestigen |
+| `crewAsk.preferred.confirmAll.title_other` | {count} voorkeuren bevestigen |
+| `crewAsk.preferred.confirmAll.body` | Wie bij je in dienst is, staat er meteen op. Voor elke zzp'er opent daarna Persoon inhuren, een voor een. Een voorkeur die niet kan op de shift, of die niet meer in je crew staat, blijft staan. Die kies je zelf. |
+| `crewAsk.preferred.confirmAll.confirm` | Bevestigen |
+| `crewAsk.preferred.done_one` | {count} voorkeur staat op zijn plek. |
+| `crewAsk.preferred.done_other` | {count} voorkeuren staan op hun plek. |
+| `crewAsk.preferred.workersLeft_one` | Nog {count} zzp'er om uit te nodigen. |
+| `crewAsk.preferred.workersLeft_other` | Nog {count} zzp'ers om uit te nodigen. |
+
+Of de voorkeur kan, staat als `shift.availability.*` naast de naam, met `crewAsk.preferred.busy` of `crewAsk.preferred.unknown` in het venster van Bevestigen. Bevestigen van een enkele voorkeur geeft de melding van Kiezen: `crewRequests.who.employee.done_*`, of bij een zzp'er Persoon inhuren. Iemand anders opent het paneel Wie. `crewAsk.preferred.done_*` en `crewAsk.preferred.workersLeft_*` zijn de melding na Alle voorkeuren bevestigen.
+
+### Kiezen met de beschikbaarheid erbij (het paneel Wie)
+
+Het paneel Wie blijft zoals in hoofdstuk 8. Boven de lijst staat hoeveel van je crew op de gekozen shifts kan, en bij een crewlid of hij voorkeur is of teruggestuurd werd.
+
+| Sleutel | Tekst |
+|---|---|
+| `crewAsk.who.available` | Op de gekozen shifts kunnen {free} van de {total} crewleden met deze rol. |
+| `crewAsk.who.available.none` | Op de gekozen shifts kan niemand van je crew met deze rol. Zet een filter uit, of zet de plekken op Niet te leveren. |
+| `crewAsk.who.preferred` | Voorkeur van {orgName} |
+| `crewAsk.who.returned` | Teruggestuurd door {orgName} voor deze plek |
+| `crewAsk.who.returned.note` | Kies je {name} opnieuw, dan ziet {orgName} zijn naam weer op de plek. |
+
+Bij `crewAsk.who.available.none` staan `common.state.filtered.reset` en `crewRequests.unavailable.action`.
+
+### Een naam die het bedrijf terugstuurt
+
+Een naam staat direct op de plek, zonder akkoord van het bedrijf. Het bedrijf kan een naam terugsturen (J2). De plek is dan weer open bij jou, met `notification.crewAsk.returned`, en staat in Wat op je wacht.
+
+| Sleutel | Tekst |
+|---|---|
+| `crewAsk.returned.title` | {orgName} stuurt {name} terug |
+| `crewAsk.returned.employee` | {name} staat niet meer op {shift} en krijgt een melding. Kies iemand anders, of zet de plek op Niet te leveren. |
+| `crewAsk.returned.worker` | De plek is weer open, maar {shift} staat nog op de klus van {name}. Jij bent zijn opdrachtgever. Haal de shift van zijn klus af, of annuleer de klus als het zijn laatste shift is. Kies daarna iemand anders. |
+| `crewAsk.returned.action` | Iemand anders kiezen |
+
+In Wat op je wacht van J12 is de regel `crewAsk.waiting.returned` met de knop `crewAsk.returned.action`; bij een zzp'er eerst `crewRequests.detail.waiting.cancelled.action`. De knoppen bij `crewAsk.returned.worker` zijn `crewRequests.cancelled.removeShift` en `crewRequests.cancelled.cancelJob`. Iemand in dienst krijgt `notification.shift.removed`.
+
+### Mijn crew zichtbaar (J10)
+
+Bij Mijn opdrachtgevers, in de open regel van een opdrachtgever. Een schakelaar per opdrachtgever, standaard uit. De regel onder de schakelaar zegt wat het bedrijf ziet, bij uit en bij aan.
+
+| Sleutel | Tekst |
+|---|---|
+| `crewAsk.visible.label` | Mijn crew zichtbaar voor deze opdrachtgever |
+| `crewAsk.visible.off` | Uit: {name} ziet bij het uitvragen per rol en per dag hoeveel van je crew kan. Geen namen. |
+| `crewAsk.visible.on` | Aan: {name} ziet ook de namen van je crew, met per shift of ze kunnen, en kan iemand als voorkeur aanwijzen. Jij kiest wie je levert. |
+| `crewAsk.visible.workers` | Een zzp'er in je crew staat er alleen met zijn naam als hij zelf instemde met delen. Anders telt hij alleen mee in het aantal. Wie bij je in dienst is, volgt deze schakelaar. |
+| `crewAsk.visible.workers.count` | {count} van de {total} zzp'ers in je crew stemden in met delen. |
+| `crewAsk.visible.never` | Nooit een telefoonnummer, een e-mailadres, een paspoort of waarom iemand niet kan. |
+| `crewAsk.visible.turnedOn` | Je crew is zichtbaar voor {name}. |
+| `crewAsk.visible.turnedOff` | Je crew is niet meer zichtbaar voor {name}. Een voorkeur in een lopende uitvraag blijft staan. |
+| `crewAsk.visible.noCrew` | Je crew is nog leeg. {name} ziet pas iets als er mensen in je crew staan. |
+| `crewAsk.visible.supplyOff` | Crew leveren staat uit. Je crew is voor geen enkel bedrijf zichtbaar. |
+| `crewAsk.visible.failed` | Dat lukte niet. De schakelaar staat zoals hij stond. Probeer het opnieuw. |
+| `crewAsk.clients.sees` | {name} ziet de naam van je onderneming en de afspraak die jullie samen hebben. Van je crew per rol en per dag hoeveel er kunnen, en met Mijn crew zichtbaar aan ook de namen. Bij een aanvraag de namen die je geeft, en of er een vereist certificaat ontbreekt. Niet wat je je crewleden betaalt, niet je afspraken met anderen en nooit contactgegevens. |
+
+`crewAsk.visible.off` of `crewAsk.visible.on` staat onder de schakelaar, naar de stand; daaronder `crewAsk.visible.workers`, `crewAsk.visible.workers.count` als er zzp'ers in je crew staan, en `crewAsk.visible.never`. `crewAsk.visible.turnedOn` en `crewAsk.visible.turnedOff` zijn de melding na het zetten. Bij `crewAsk.visible.supplyOff` is de schakelaar uit en niet te bedienen. `crewAsk.clients.sees` vervangt `crewAgreements.clients.sees`.
+
+### Delen met de opdrachtgevers van je leverancier (de zzp'er in een crew)
+
+Voor de zzp'er die in de crew van een leverancier staat. Een schakelaar per leverancier, standaard uit; alleen hij zet hem. Waar hij staat, is J13 open punt 1: voorstel in F9, bij de opdrachtgever die crew levert, onder Mijn paspoort delen.
+
+| Sleutel | Tekst |
+|---|---|
+| `crewAsk.share.title` | In de crew van {orgName} |
+| `crewAsk.share.lead` | {orgName} kan je inzetten bij bedrijven die crew bij {orgName} vragen. Op elke klus zeg je zelf ja of nee. |
+| `crewAsk.share.label` | Mijn naam en beschikbaarheid delen met de opdrachtgevers van {orgName} |
+| `crewAsk.share.off` | Uit: die bedrijven zien je naam niet. Je telt alleen mee in het aantal mensen van {orgName} dat kan. |
+| `crewAsk.share.on` | Aan: een bedrijf waarvoor {orgName} zijn crew zichtbaar zette, ziet je naam en per shift of je kunt, en kan je als voorkeur aanwijzen. {orgName} kiest wie hij levert, en jij zegt daarna zelf ja of nee op je klus. |
+| `crewAsk.share.never` | Nooit je telefoonnummer, je e-mailadres, je paspoort of waarom je niet kunt. |
+| `crewAsk.share.turnedOn` | Je naam en beschikbaarheid worden gedeeld met de opdrachtgevers van {orgName}. |
+| `crewAsk.share.turnedOff` | Je naam en beschikbaarheid worden niet meer gedeeld met de opdrachtgevers van {orgName}. |
+| `crewAsk.share.ended` | Je staat niet meer in de crew van {orgName}. Er wordt niets meer gedeeld. |
+| `crewAsk.share.failed` | Dat lukte niet. De schakelaar staat zoals hij stond. Probeer het opnieuw. |
+
+`crewAsk.share.off` of `crewAsk.share.on` staat onder de schakelaar, naar de stand, met `crewAsk.share.never` eronder. `crewAsk.share.ended` staat bij een leverancier onder Eerder.
+
+### Mijn crew en Crewlid (J13, J14)
+
+De leverancier ziet per crewlid of hij meedeelt. Waarom een zzp'er niet instemde, staat er niet.
+
+| Sleutel | Tekst |
+|---|---|
+| `crewAsk.crew.col.share` | Delen met opdrachtgevers |
+| `crewAsk.crew.share.yes` | Stemde in |
+| `crewAsk.crew.share.no` | Niet ingestemd |
+| `crewAsk.crew.share.employee` | Volgt jouw keuze |
+| `crewAsk.crew.share.note` | Een zzp'er kiest zelf of zijn naam en beschikbaarheid gedeeld worden met je opdrachtgevers. Zonder zijn instemming telt hij alleen mee in het aantal. Wie bij je in dienst is, volgt wat je per opdrachtgever kiest bij Mijn opdrachtgevers. |
+| `crewAsk.member.share.yes` | {name} stemde in met delen. Een opdrachtgever voor wie je je crew zichtbaar zette, ziet zijn naam en beschikbaarheid. |
+| `crewAsk.member.share.no` | {name} stemde niet in met delen. Bij je opdrachtgevers telt hij alleen mee in het aantal. |
+| `crewAsk.member.share.employee` | {name} is bij je in dienst. Een opdrachtgever voor wie je je crew zichtbaar zette, ziet zijn naam en beschikbaarheid. |
+
+`crewAsk.crew.share.note` staat onder de filters van Mijn crew, als uitleg bij de kolom. `crewAsk.member.share.*` staat in de kop van J14, met de link `crewRequests.clientsLink` als het om iemand in dienst gaat.
+
+### Fouten
+
+Als een handeling niet lukt. Daarna laadt de aanvraag opnieuw.
+
+| Sleutel | Tekst |
+|---|---|
+| `crewAsk.error.taken` | Op deze plek staat al iemand. De aanvraag is bijgewerkt, kies opnieuw. |
+| `crewAsk.error.closed` | {orgName} heeft deze uitvraag gesloten. Open plekken kun je niet meer vullen. |
+| `crewAsk.error.removed` | Deze plek is er niet meer: {orgName} heeft hem ingetrokken. |
+| `crewAsk.error.notInCrew` | {name} staat niet meer in je crew. Kies iemand anders. |
+| `crewAsk.error.preferredGone` | Deze voorkeur is er niet meer. Kies zelf wie je levert. |
+
+Een shift die begon: `crewRequests.slot.started`. Crew leveren uit: `crewRequests.blocked.off`. Na opzeggen: `common.error.cannotHire.*`. Mislukt zonder reden: `common.state.failed.*`.
+
+### Vervallen in U.8
+
+Vervallen in U.8, niet meer gebruikt door de nieuwe pagina's: `crewRequests.lead`, `crewRequests.state.cancelled`, `crewRequests.detail.cancelled`, `crewRequests.detail.companySees`, `crewAgreements.clients.sees`, `notification.crewRequest.cancelled`.

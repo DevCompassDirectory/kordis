@@ -5310,6 +5310,38 @@ Migratie `0072_planning_links`.
 - **Een eigen plek** leest iemand via `is_my_assignment`: niet bij een klus die nog een concept is. `assignment_profile` is niet voor de browser.
 - **De vraag van de terugblik** (`queue_review_asks`) zit nog niet in `run_reminders`: `send-reminders` heeft er tot P.6 geen mail voor.
 
+## 16. Eén uitvraag (ontwerp Uitvragen, U.2)
+
+Dit hoofdstuk beschrijft het model dat in stap U.2 komt (ARCHITECTUUR 3.135). Het vervangt `inquiries`, `inquiry_items`, `inquiry_recipients`, `inquiry_responses` (5.1, 0055, 0068), `crew_requests` en `crew_request_slots` (15, 0071, 0085). Die gaan in U.8 weg. De namen hieronder zijn het voorstel van het plan; U.2 kan ze nog scherper maken en werkt dit hoofdstuk dan bij. Zoals overal: beveiliging per rij op elke tabel, elke overgang via een functie met `p_actor` voor de edge functions, en nergens een prijs waar een projectleider of een ander bedrijf het ziet.
+
+### 16.1 Tabellen
+
+| Tabel | Wat | Belangrijkste kolommen |
+|---|---|---|
+| `asks` | Een uitvraag van een bedrijf voor een project | `org_id`, `project_id`, `message` (ten hoogste 2000), `feedback_by` (dag), `state` (`draft`, `sent`, `closed`), `created_by`, `sent_at`, `closed_at` |
+| `ask_lines` | Een regel: een shift en een rol, met het aantal plekken | `ask_id`, `shift_id`, `project_role_id`, `places` (1 tot en met 999). Samen ten hoogste 500 plekken per uitvraag |
+| `ask_recipients` | Wie gevraagd is | `ask_id`, precies een van `connection_id` (een zzp'er) en `supplier_connection_id` (een leverancier), `sent_at`, `viewed_at`, `responded_at`, `reminded_at` (ten hoogste een herinnering per dag), de link voor D4 |
+| `ask_recipient_lines` | Voor welke regels iemand gevraagd is | `recipient_id`, `line_id`, bij een leverancier `count` (1 tot en met 100) |
+| `ask_answers` | Het antwoord van een zzp'er op een regel | `recipient_id`, `line_id`, `answer` (`yes`, `no`, `times`), bij `times` zijn `starts_at` en `ends_at`, `terms_set_id` (zijn voorwaarden), `standing_agreement_id`, `answered_on`, `valid_until` (= `answered_on` + `hold_days`), `outcome` (`assigned`, `not_this_time`, `lapsed`), `decided_by`, `decided_at` |
+| `ask_crew_places` | Een plek bij een leverancier, wat nu `crew_request_slots` is | `recipient_id`, `line_id`, `state` (`open`, `member`, `worker`, `unavailable`, `returned`, `withdrawn`), `preferred_crew_member_id`, `crew_member_id`, `org_member_id`, `booking_id`, de prijs van de afspraak bij versturen |
+
+Nieuwe kolommen: `supplier_connections.crew_visible` (standaard `false`) en `crew_members.share_with_clients` (standaard `false`).
+
+### 16.2 Functies
+
+- **`ask_save_draft`** en **`ask_send`**. Versturen maakt een shift van 00:00 tot 23:59 voor een regel van een hele dag, mailt en meldt. Het telt geen dossiers.
+- **`ask_answer`** zet het antwoord, met `valid_until`, en neemt de voorwaarden mee in een eigen `terms_sets`-rij. Zonder voorwaarden geen ja.
+- **`ask_give_names`**, **`ask_return_name`** en **`ask_add_places`** voor de plekken bij een leverancier.
+- **`ask_approve(places)`**. Eigenaar of planner. Het maakt per gekozen ja de klus, meteen geaccepteerd, met de voorwaarden uit het antwoord, en zet de rest van die plek op `not_this_time`. Het weigert een vervallen ja, een plek die al bezet is (met een slot op de regel, zodat twee planners tegelijk niet dubbel boeken) en een lege stapel gratis dossiers.
+- **`ask_remind`** en **`ask_close`**.
+- **`crew_available(supplier_connection, from, to)`** geeft per rol en dag een aantal, en namen met beschikbaarheid alleen bij `crew_visible`, en van een zzp'er alleen bij `share_with_clients`. Nooit contactgegevens.
+
+### 16.3 Wat er verder verandert
+
+- **Shifts.** Een trigger op `shifts` zet bij een wijziging de antwoorden op die shift zonder akkoord op `lapsed`, zet de ontvanger terug op gevraagd en meldt het.
+- **`send-reminders`** zet een ja na `valid_until` op `lapsed`.
+- **Vastgehouden dagen.** De functies die vastgehouden dagen lezen (de beschikbaarheid in F5, de netwerkbeschikbaarheid en de botsingen in Inplannen) lezen `ask_answers` met `answer` ja of `times`, zonder `outcome`, tot en met `valid_until`.
+
 ## Openstaand voordat de eerste migratie draait
 
 **Besloten op 19-12 en verwerkt**

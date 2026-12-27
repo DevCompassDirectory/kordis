@@ -1,6 +1,6 @@
 # KORDIS-TEKSTEN, deel 2g: de app, Planning (het project en de zzp'er)
 
-**Versie:** 1.1 (concept) | **Datum:** 25-12-2026 | **Status:** ter beoordeling. 1.1: het project in drie stappen (P.9a)
+**Versie:** 1.2 (concept) | **Datum:** 27-12-2026 | **Status:** ter beoordeling. 1.1: het project in drie stappen (P.9a). 1.2: Uitvragen en akkoord in Inplannen (U.1, hoofdstuk 3a en 3b)
 
 De teksten voor Planning in de kern (BOUWPLAN fase MP, stap P.3), deel A: wat gedeeld is, Dagen (J1), Inhuur (J2), het Planbord (J5), Eigen personeel (J6), en wat Planning verandert aan de pagina's van het bedrijf en de zzp'er. Deel B (`claude/KORDIS-TEKSTEN-APP-MPB.md`) heeft de chat, de berichten, de terugblik, crew leveren en de meldingen. De mails staan in `claude/KORDIS-TEKSTEN-MAILS.md` hoofdstuk 8b.
 
@@ -107,6 +107,8 @@ Sinds 27-12 heeft het project vier stappen: Opzet, Uitvragen, Inplannen en Rond 
 | `team.confirm.done.waiting_one` | De planning is bevestigd. {count} persoon wacht nog op een afgerond dossier. |
 | `team.confirm.done.waiting_other` | De planning is bevestigd. {count} mensen wachten nog op een afgerond dossier. |
 | `team.person.waitingDossier` | Wacht op dossier |
+
+`team.ask.*` en `team.crew.more.*` vervallen in U.8: de stap Uitvragen gebruikt sinds U.1 de sleutels `ask.*` (hoofdstuk 3a).
 
 ### Het project in drie stappen (25-12, P.9a)
 
@@ -392,6 +394,8 @@ Voor de zzp'er (D2, F4), de medewerker en het crewlid (G1). De woorden volgen F4
 | `team.waiting.noAnswer.keep` | Plek houden |
 | `team.waiting.noAnswer.clear` | Plek leegmaken |
 
+`team.waiting.answers_*`, `team.waiting.answers.action`, `team.waiting.inquiryDraft`, `team.waiting.inquiryDraft.action`, `team.waiting.names` en `team.waiting.names.action` vervallen in U.8: ze staan nu in Uitvragen (`ask.waiting.*`, hoofdstuk 3a).
+
 ### Een plek
 
 | Sleutel | Tekst |
@@ -449,6 +453,8 @@ Voor de zzp'er (D2, F4), de medewerker en het crewlid (G1). De woorden volgen F4
 
 Bij een botsing staan `status.slot.clash.ownProject` en `status.slot.clash.busy`, zoals in de planning.
 
+`team.who.tab.inquiry`, `team.who.tab.crew`, `team.who.inquiry.note`, `team.who.inquiry.start`, `team.who.inquiry.untilLinked` en `team.who.crew.note` vervallen in U.8: uitvragen en crew vragen gebeurt in Uitvragen (hoofdstuk 3a).
+
 ### Crew aanvragen (het paneel)
 
 | Sleutel | Tekst |
@@ -480,6 +486,8 @@ Bij een botsing staan `status.slot.clash.ownProject` en `status.slot.clash.busy`
 
 `team.crew.agreement.noPrice` is voor de projectleider: hij ziet de aanvraag zonder prijs (J2 7, E00 open punt 2).
 
+Het paneel Crew aanvragen (`team.crew.*`, behalve `team.crew.cancelSlot*`, want Plek intrekken blijft in Inplannen) vervalt in U.8: crew vraag je in het paneel Uitvragen (hoofdstuk 3a), en een naam stuur je terug in Inplannen (`ask.approve.return.*`).
+
 ### Antwoorden en voorstellen
 
 | Sleutel | Tekst |
@@ -497,6 +505,8 @@ Bij een botsing staan `status.slot.clash.ownProject` en `status.slot.clash.busy`
 | `team.proposal.counter` | Ander voorstel |
 | `team.proposal.counter.done` | Je voorstel is verstuurd. |
 | `team.proposal.terms` | Gaat het om de prijs of de voorwaarden, dan loopt het via Persoon inhuren. |
+
+`team.answers.title`, `team.answers.otherProjects_one` en `team.answers.otherProjects_other` vervallen in U.8 (Bekijk antwoorden, E15). `team.proposal.*` blijft, voor voorstellen over dagen en tijden op een klus.
 
 ### Plekken leegmaken en vervangen
 
@@ -582,6 +592,332 @@ De balk boven de dagen, een dag dicht en open, een open plek, het overzicht rech
 ### Mails over Inhuur
 
 De mails aan wie is ingepland, aan wie een gewijzigde shift krijgt en over de bevestigde planning staan in `claude/KORDIS-TEKSTEN-MAILS.md` hoofdstuk 8b.
+
+---
+
+## 3a. Uitvragen (J16, `ask`)
+
+Nieuw op 27-12 (ontwerp Uitvragen, U.1). De stap Uitvragen van het project, met Wat op je wacht, Open plekken, Wat er binnenkwam en het paneel Uitvragen. Een uitvraag gaat in een keer aan zzp'ers en aan crew-leveranciers. De teksten van het antwoord van de zzp'er staan onder `askAnswer`, die van de aanvraag bij de leverancier onder `crewAsk`. De mails en de meldingen staan in `claude/KORDIS-TEKSTEN-MAILS.md` hoofdstuk 8c.
+
+De stap heet `project.steps.ask`, met de vraag `project.steps.ask.question`; het getal in de tegel is `project.steps.waiting_*`. Een shift in een regel is `shift.line`, `shift.line.nextDay` en `shift.role`. Een lijst staat op naam (`team.who.order`). Kordis stelt niemand voor.
+
+### De pagina
+
+| Sleutel | Tekst |
+|---|---|
+| `ask.title` | Uitvragen |
+| `ask.lead` | Kies de open plekken en vraag je netwerk wie er kan. Wie ja zegt of wie een leverancier noemt, staat daarna voorlopig op de plek in Inplannen. |
+| `ask.next` | Naar Inplannen |
+| `ask.noRoles` | Eerst de rollen: welke mensen heb je nodig? Dat zet je in Opzet. |
+| `ask.noShifts` | Dit project heeft nog geen shifts. De plekken staan per dag als Hele dag. |
+| `ask.archived` | Dit project staat in het archief. Je kunt de uitvragen lezen, niet aanpassen. |
+| `ask.closed` | Je kunt de uitvragen lezen. Uitvragen kan weer als je abonnement loopt. |
+| `ask.freeUsed` | Je tien gratis dossiers zijn gebruikt. Uitvragen kan nog, akkoord geven in Inplannen niet. |
+
+Bij `ask.noRoles` staat de link `team.noDays.link.setup` (Naar Opzet). Bij `ask.closed` en `ask.freeUsed` staat voor de eigenaar `common.error.cannotHire.link`. Laden en mislukt volgen de leeswijzer (`common.state.failed.*`).
+
+### Wat op je wacht
+
+| Sleutel | Tekst |
+|---|---|
+| `ask.waiting.title` | Wat op je wacht |
+| `ask.waiting.draft` | Een uitvraag in concept van {date} |
+| `ask.waiting.draft.action` | Verder |
+| `ask.waiting.answers_one` | {count} nieuw antwoord op de uitvraag van {date} |
+| `ask.waiting.answers_other` | {count} nieuwe antwoorden op de uitvraag van {date} |
+| `ask.waiting.names` | {supplier} heeft namen gegeven op de uitvraag van {date} |
+| `ask.waiting.view` | Bekijken |
+| `ask.waiting.lapsing` | De ja van {name} vervalt op {date}. Je hebt nog geen akkoord gegeven. |
+| `ask.waiting.lapsing.action` | Naar Inplannen |
+| `ask.waiting.notSupplied_one` | {supplier} kan {count} plek niet leveren |
+| `ask.waiting.notSupplied_other` | {supplier} kan {count} plekken niet leveren |
+| `ask.waiting.notSupplied.action` | Opnieuw uitvragen |
+
+`ask.waiting.view` opent die uitvraag bij Wat er binnenkwam. `ask.waiting.notSupplied.action` kiest die plekken bij Open plekken en opent het paneel.
+
+### Open plekken
+
+| Sleutel | Tekst |
+|---|---|
+| `ask.places.title` | Open plekken |
+| `ask.places.day` | Alle open plekken op {date} |
+| `ask.places.wholeDay` | Hele dag |
+| `ask.places.open_one` | {count} open, nog niet gevraagd |
+| `ask.places.open_other` | {count} open, nog niet gevraagd |
+| `ask.places.choose` | Kies {role} op {shift} |
+| `ask.places.chosen_one` | {count} plek gekozen |
+| `ask.places.chosen_other` | {count} plekken gekozen |
+| `ask.places.clear` | Keuze wissen |
+| `ask.places.ask` | Uitvragen |
+| `ask.places.none` | Er is geen open plek die nog niet is gevraagd. |
+
+`ask.places.day` is het vakje in de kop van een dag. `ask.places.choose` is de naam van het vakje van een regel voor een schermlezer. Een rol die op een dag nodig is maar nog geen shift heeft, staat met `ask.places.wholeDay` in plaats van de tijden.
+
+### Wat er binnenkwam
+
+| Sleutel | Tekst |
+|---|---|
+| `ask.sent.title` | Wat er binnenkwam |
+| `ask.sent.none` | Nog geen uitvraag voor dit project. |
+| `ask.sent.row` | Verstuurd op {date}, terugkoppelen voor {until} |
+| `ask.sent.answered` | {answered} van {total} hebben geantwoord |
+| `ask.sent.places` | {filled} van {total} plekken voorlopig bezet |
+| `ask.sent.closedOn` | Gesloten op {date} |
+| `ask.sent.draft` | Concept van {date} |
+| `ask.sent.draft.continue` | Verder |
+| `ask.sent.draft.discard` | Weggooien |
+| `ask.sent.noTerms` | De voorwaarden zien de eigenaar en de planners. |
+| `ask.recipient.state.asked` | Gevraagd |
+| `ask.recipient.state.viewed` | Gezien |
+| `ask.recipient.state.answered` | Geantwoord |
+| `ask.recipient.state.lapsed` | Vervallen |
+| `ask.recipient.state.new` | Nieuw |
+| `ask.recipient.state.named` | Namen gegeven |
+| `ask.recipient.state.declined` | Afgewezen |
+| `ask.recipient.yes_one` | Ja op {yes} van {count} shift |
+| `ask.recipient.yes_other` | Ja op {yes} van {count} shifts |
+| `ask.recipient.filled` | {filled} van {total} plekken gevuld |
+| `ask.recipient.notSupplied_one` | {count} plek niet te leveren |
+| `ask.recipient.notSupplied_other` | {count} plekken niet te leveren |
+| `ask.recipient.remind` | Herinneren |
+| `ask.recipient.remind.done` | We hebben {name} een herinnering gestuurd. |
+| `ask.recipient.more` | Plekken bijvragen |
+
+Een zzp'er heeft Gevraagd, Gezien, Geantwoord of Vervallen, met `ask.recipient.yes_*`. Een leverancier heeft Nieuw, Gezien, Namen gegeven of Afgewezen, met `ask.recipient.filled` en, als het speelt, `ask.recipient.notSupplied_*`. Een tweede herinnering op dezelfde dag geeft `status.step.remindLimit`. `ask.sent.noTerms` staat voor de projectleider; hij ziet alleen de zzp'ers.
+
+**Een concept weggooien.**
+
+| Sleutel | Tekst |
+|---|---|
+| `ask.discard.title` | Dit concept weggooien |
+| `ask.discard.body` | Het concept is daarna weg. Er is nog niemand gevraagd. |
+| `ask.discard.confirm` | Weggooien |
+| `ask.discard.done` | Het concept is weggegooid. |
+
+**Sluiten.**
+
+| Sleutel | Tekst |
+|---|---|
+| `ask.close` | Sluiten |
+| `ask.close.title` | Deze uitvraag sluiten |
+| `ask.close.body` | Wie nog niet antwoordde, kan daarna niet meer antwoorden en krijgt bericht. Wat er al binnenkwam, blijft staan. |
+| `ask.close.confirm` | Sluiten |
+| `ask.close.done` | De uitvraag is gesloten. |
+
+### Plekken bijvragen
+
+| Sleutel | Tekst |
+|---|---|
+| `ask.more.choose` | Kies eerst bij Open plekken welke plekken je erbij vraagt. |
+| `ask.more.title` | Plekken bijvragen bij {supplier} |
+| `ask.more.lead` | De nieuwe plekken komen in de lopende aanvraag. {supplier} krijgt een melding en een mail, en ziet ze in dezelfde aanvraag. |
+| `ask.more.send` | Plekken bijvragen |
+| `ask.more.done` | {supplier} ziet de nieuwe plekken in dezelfde aanvraag. |
+
+Het getal per regel is `ask.crew.count`, met dezelfde grenzen als bij versturen.
+
+### Het paneel: de gekozen plekken
+
+| Sleutel | Tekst |
+|---|---|
+| `ask.panel.title` | Uitvragen |
+| `ask.panel.places` | De gekozen plekken |
+| `ask.panel.place.count` | Hoeveel plekken |
+| `ask.panel.place.max` | Ten hoogste {count}, zoveel zijn er open. |
+| `ask.panel.place.remove` | Plek weghalen |
+| `ask.panel.place.wholeDay` | Hele dag, {date} |
+| `ask.panel.place.wholeDay.note` | Bij versturen wordt dit een shift van 00:00 tot 23:59 op die dag. |
+| `ask.panel.places.none` | Je hebt alle plekken weggehaald. Kies er weer een bij Open plekken. |
+
+### Het paneel: wie vraag je
+
+| Sleutel | Tekst |
+|---|---|
+| `ask.who.title` | Wie vraag je |
+| `ask.who.search` | Zoek op naam |
+| `ask.who.role` | Rol |
+| `ask.who.role.all` | Alle rollen |
+| `ask.who.allShifts` | Alleen wie op alle gekozen shifts kan |
+| `ask.who.chooseAll` | Kies iedereen in deze lijst |
+| `ask.who.chosen_one` | {count} gekozen |
+| `ask.who.chosen_other` | {count} gekozen |
+| `ask.who.choose` | Kies {name} |
+| `ask.who.kind.worker` | Zzp'er |
+| `ask.who.kind.supplier` | Crew |
+| `ask.who.kind.both` | Zzp'er en crew |
+| `ask.who.can.all` | Kan op alles |
+| `ask.who.can.some` | Kan op {count} van {total} |
+| `ask.who.can.none` | Kan niet |
+| `ask.who.empty` | Je netwerk is nog leeg. Nodig eerst mensen uit, of voeg een crew-leverancier toe. |
+| `ask.who.empty.link` | Naar Netwerk |
+
+Het filter op rol toont wie die rol doet, of crew in die rol heeft. `ask.who.chooseAll` kiest wat er na zoeken en filteren staat. Een filter zonder uitkomst is `common.state.filtered.title` met `common.state.filtered.reset`. De projectleider ziet geen leveranciers; bij hem staat er geen `ask.who.kind.*`.
+
+**Een zzp'er, open.**
+
+| Sleutel | Tekst |
+|---|---|
+| `ask.worker.self` | Zelf |
+| `ask.worker.withCrew` | Met crew |
+| `ask.worker.shift.held` | Vastgehouden voor een ander |
+| `ask.worker.shift.ask` | Vragen |
+| `ask.worker.agreement` | Vaste afspraak |
+| `ask.worker.noAgreement` | Geen vaste afspraak. Bij een ja stuurt hij zijn eigen voorwaarden mee. |
+| `ask.worker.onProject` | Staat al op dit project. Die shifts staan uit. |
+| `ask.worker.onShift` | Staat al op deze shift |
+| `ask.worker.none` | Je vraagt {name} voor geen enkele shift. Zet er een aan, of haal {name} uit je keuze. |
+
+Of hij kan, is per shift `shift.availability.free` (Kan), `shift.availability.busy` (Bezet), `ask.worker.shift.held` of `shift.availability.unknown`. Een botsing zegt nooit waarom en nooit bij wie. `ask.worker.shift.ask` is het vakje per shift; standaard staan de shifts aan waarop hij kan. `ask.worker.self` en `ask.worker.withCrew` zijn de twee delen bij een zzp'er die ook crew levert.
+
+**Iemand met crew, open.**
+
+| Sleutel | Tekst |
+|---|---|
+| `ask.crew.available` | Beschikbaar in de crew |
+| `ask.crew.available.row` | {role} op {date}: {count} beschikbaar |
+| `ask.crew.available.none` | Niemand in de crew staat op deze dagen als beschikbaar. |
+| `ask.crew.count` | Hoeveel van {supplier} |
+| `ask.crew.count.hint` | 0 tot en met {max} |
+| `ask.crew.count.error` | Vraag ten hoogste {max} op deze regel. |
+| `ask.crew.names` | Namen in de crew |
+| `ask.crew.names.lead` | {supplier} heeft de crew voor jou zichtbaar gezet. Wijs iemand aan als voorkeur. {supplier} bevestigt het, of zet er een ander op. |
+| `ask.crew.prefer` | Voorkeur |
+| `ask.crew.prefer.label` | {name} als voorkeur |
+| `ask.crew.prefer.counts` | Een voorkeur telt mee in het aantal. |
+| `ask.crew.prefer.full` | Je wijst al zoveel namen aan als je vraagt. Zet het aantal hoger voor nog een voorkeur. |
+| `ask.crew.hidden` | Je ziet alleen de aantallen. Wie er komt, regelt {supplier}. |
+| `ask.crew.agreement` | Vaste afspraak |
+| `ask.crew.noAgreement` | Geen vaste afspraak met deze leverancier. Er staat dan geen prijs bij de aanvraag. |
+
+`{max}` in `ask.crew.count.hint` en `ask.crew.count.error` is het aantal plekken van die regel, ten hoogste 100. Bij een naam staat per shift `shift.availability.free`, `shift.availability.busy` of `shift.availability.unknown`; nooit contactgegevens. Een zzp'er in de crew staat er alleen als hij zelf instemde met delen.
+
+### Het paneel: versturen
+
+| Sleutel | Tekst |
+|---|---|
+| `ask.send.message` | Bericht |
+| `ask.send.message.hint` | Voor iedereen die je vraagt. Niet verplicht, ten hoogste 2000 tekens. |
+| `ask.send.feedbackBy` | Ik koppel terug voor |
+| `ask.send.feedbackBy.hint` | Een ja geldt zo lang als de zzp'er zelf shifts vasthoudt, niet tot deze dag. |
+| `ask.send.people_one` | {count} persoon |
+| `ask.send.people_other` | {count} mensen |
+| `ask.send.suppliers_one` | {count} leverancier |
+| `ask.send.suppliers_other` | {count} leveranciers |
+| `ask.send.places_one` | {count} plek |
+| `ask.send.places_other` | {count} plekken |
+| `ask.send.summary` | Je vraagt {people} en {suppliers}, voor {places} |
+| `ask.send.summary.people` | Je vraagt {people}, voor {places} |
+| `ask.send.summary.suppliers` | Je vraagt {suppliers}, voor {places} |
+| `ask.send.draft` | Opslaan als concept |
+| `ask.send.submit` | Versturen |
+| `ask.send.saved` | Het concept is bewaard. Je vindt het bij Wat op je wacht. |
+| `ask.send.done` | De uitvraag is verstuurd. Wie je vroeg, krijgt een mail en een melding. |
+
+`ask.send.summary` staat in de balk onderaan, met `ask.send.people_*`, `ask.send.suppliers_*` en `ask.send.places_*` ingevuld. Vraag je alleen zzp'ers, of alleen leveranciers, dan staat `ask.send.summary.people` of `ask.send.summary.suppliers`.
+
+**Fouten.**
+
+| Sleutel | Tekst |
+|---|---|
+| `ask.send.error.noPlaces` | Kies minstens een plek. |
+| `ask.send.error.nobody` | Kies minstens een persoon of een leverancier. |
+| `ask.send.error.empty` | Je vraagt {name} nog voor niets. Zet een shift aan of vul een aantal in. |
+| `ask.send.error.message` | Het bericht is te lang. Ten hoogste 2000 tekens. |
+| `ask.send.error.feedbackBy` | Kies een dag vanaf vandaag. |
+| `ask.send.error.feedbackByLate` | Kies een dag op of voor {date}, de eerste gekozen dag. |
+| `ask.send.error.tooMany` | Een uitvraag heeft ten hoogste 500 plekken. Je vraagt er nu {count}. |
+| `ask.send.error.lineMax` | Bij een leverancier vraag je ten hoogste 100 plekken per regel. |
+| `ask.send.error.placeTaken` | Een van de plekken is intussen gevraagd of bezet. De lijst is bijgewerkt. |
+| `ask.send.error.connection` | {name} staat niet meer in je netwerk. |
+
+Een andere fout is `common.error.generic`.
+
+## 3b. Akkoord in Inplannen (J2, `ask.approve`)
+
+Nieuw op 27-12 (ontwerp Uitvragen, U.1). Per plek in Inplannen: wie voorlopig staat, met zijn voorwaarden, en wie nog meer ja zei. Akkoord geven per plek, of kiezen en in een keer akkoord. Alleen eigenaar en planner geven akkoord, want daarvoor zie je de voorwaarden. De rest van Inplannen houdt de teksten van hoofdstuk 3.
+
+### Een ja op de plek
+
+| Sleutel | Tekst |
+|---|---|
+| `ask.approve.provisional` | Voorlopig |
+| `ask.approve.place` | Voorlopig op de plek |
+| `ask.approve.terms` | Zijn voorwaarden |
+| `ask.approve.terms.agreement` | Volgens jullie vaste afspraak |
+| `ask.approve.terms.own` | Uit zijn eigen voorwaarden |
+| `ask.approve.terms.adjusted` | Aangepast voor deze uitvraag |
+| `ask.approve.times` | Kan op andere tijden: {start} tot {end} |
+| `ask.approve.times.note` | Geef je akkoord, dan gelden deze tijden alleen voor zijn plek. |
+| `ask.approve.daysLeft_one` | Nog {count} dag om akkoord te geven |
+| `ask.approve.daysLeft_other` | Nog {count} dagen om akkoord te geven |
+| `ask.approve.today` | Vandaag is de laatste dag om akkoord te geven |
+| `ask.approve.until` | Akkoord kan tot en met {date} |
+| `ask.approve.others.title` | Zei ook ja |
+| `ask.approve.others_one` | Nog {count} persoon zei ja op deze shift |
+| `ask.approve.others_other` | Nog {count} mensen zeiden ja op deze shift |
+| `ask.approve.order` | De volgorde is die waarin de antwoorden binnenkwamen. Kordis stelt niemand voor. Jij kiest. |
+| `ask.approve.pick` | Deze kiezen |
+| `ask.approve.lapsed` | Vervallen op {date} |
+| `ask.approve.waitingPlanner` | Wacht op akkoord van de planner |
+
+De voorwaarden zelf staan met de teksten van Mijn voorwaarden (`terms`, hoofdstuk 19). `ask.approve.waitingPlanner` staat voor de projectleider, in plaats van de voorwaarden en de knoppen.
+
+### Akkoord geven
+
+| Sleutel | Tekst |
+|---|---|
+| `ask.approve.one` | Akkoord |
+| `ask.approve.select` | Kies {name} op {shift} |
+| `ask.approve.bar_one` | {count} plek gekozen |
+| `ask.approve.bar_other` | {count} plekken gekozen |
+| `ask.approve.bar.submit` | Akkoord geven |
+| `ask.approve.confirm.title_one` | Akkoord geven op {count} plek |
+| `ask.approve.confirm.title_other` | Akkoord geven op {count} plekken |
+| `ask.approve.confirm.body` | Voor wie je kiest, ontstaat de klus: geaccepteerd, met de voorwaarden uit zijn antwoord. Elke nieuwe klus telt als een dossier. Is een shift daarmee vol, dan krijgt wie er ook ja op zei Dit keer niet. |
+| `ask.approve.confirm.submit` | Akkoord geven |
+| `ask.approve.done_one` | {count} klus staat klaar. Wie je koos, krijgt bericht. |
+| `ask.approve.done_other` | {count} klussen staan klaar. Wie je koos, krijgt bericht. |
+| `ask.approve.partly` | Akkoord op {done} van {total} plekken. Bij de andere staat waarom het niet kon. |
+
+In de balk staat ook `app.hire.freeLeft` en `team.select.clear`. Zijn de gratis dossiers op, dan zegt de knop `common.error.cannotHire.freeUsed`, met `common.error.cannotHire.link`; er ontstaat geen klus.
+
+**Fouten.**
+
+| Sleutel | Tekst |
+|---|---|
+| `ask.approve.error.lapsed` | Deze ja is vervallen. |
+| `ask.approve.error.lapsed.hint` | De shifts van {name} zijn weer vrij. Vraag {name} opnieuw bij Uitvragen. |
+| `ask.approve.error.taken` | Deze plek is al bezet. |
+| `ask.approve.error.changed` | Deze shift is gewijzigd na het antwoord. {name} krijgt de vraag opnieuw. |
+
+Bij `ask.approve.error.lapsed.hint` staat de link `team.plan.ask.action` (Naar Uitvragen). De gratis dossiers die op zijn: `common.error.cannotHire.freeUsed`, zoals bij versturen in Persoon inhuren.
+
+### Dit keer niet
+
+| Sleutel | Tekst |
+|---|---|
+| `ask.approve.notThisTime` | Dit keer niet |
+| `ask.approve.notThisTime.title` | Dit keer niet voor {name} |
+| `ask.approve.notThisTime.body` | {name} krijgt een melding en een mail dat het dit keer niet doorgaat. Zijn shifts op deze plekken zijn weer vrij. |
+| `ask.approve.notThisTime.confirm` | Dit keer niet |
+| `ask.approve.notThisTime.done` | {name} weet dat het dit keer niet doorgaat. |
+
+### Een naam van een leverancier
+
+| Sleutel | Tekst |
+|---|---|
+| `ask.approve.crew.note` | Namen van een leverancier staan direct op de plek, zonder akkoord. Je kunt een naam terugsturen. |
+| `ask.approve.return` | Terugsturen |
+| `ask.approve.return.title` | {name} terugsturen naar {supplier} |
+| `ask.approve.return.body` | {supplier} krijgt een melding en kiest iemand anders voor {shift}. Tot dan staat de plek op Aangevraagd. |
+| `ask.approve.return.confirm` | Terugsturen |
+| `ask.approve.return.done` | {supplier} kiest iemand anders voor deze plek. |
+
+Bij de naam staat `team.person.crew` (Via {supplier}). De projectleider ziet geen leveranciers en geen Terugsturen.
+
+### Wat vervalt in U.8
+
+De oude uitvraag, Bekijk antwoorden en het paneel Crew aanvragen vervallen in U.8, als het oude model weggaat (ARCHITECTUUR 3.135). Hun sleutels blijven tot dan staan, zodat `npm run texts` blijft kloppen. Bij elke oude tabel staat het in een regel. Samen: `team.ask.*`, `team.crew.*` (behalve `team.crew.cancelSlot*`), `team.waiting.answers_*`, `team.waiting.answers.action`, `team.waiting.inquiryDraft*`, `team.waiting.names*`, `team.who.tab.inquiry`, `team.who.tab.crew`, `team.who.inquiry.*`, `team.who.crew.note`, `team.answers.*`, `inquiry.projects.*`, en de sleutels van hoofdstuk 11 onder Maken (E14) en Antwoorden en toewijzen (E15).
 
 ---
 
@@ -1069,6 +1405,8 @@ Wie `/uitvragen/:id` opent bij een uitvraag over meer projecten, krijgt deze lij
 | `inquiry.projects.lead` | Per project zie je de antwoorden en wijs je toe in Uitvragen. |
 | `inquiry.projects.toTeam` | Naar Uitvragen van {project} |
 
+`inquiry.projects.*` vervalt in U.8: een uitvraag hoort sinds U.1 bij een project (KE-23 vervalt).
+
 ### Maken, als paneel in Inhuur (E14)
 
 `inquiry.new.what.need.shifts` staat bij een regel met shifts. Bij een regel met dagen blijft `inquiry.new.what.need`.
@@ -1104,6 +1442,8 @@ Wie `/uitvragen/:id` opent bij een uitvraag over meer projecten, krijgt deze lij
 | `inquiry.new.done.planning_one` | De uitvraag is verstuurd naar {count} persoon. De plekken staan in Inplannen op Uitgevraagd. | `inquiry.new.done` |
 | `inquiry.new.done.planning_other` | De uitvraag is verstuurd naar {count} mensen. De plekken staan in Inplannen op Uitgevraagd. | `inquiry.new.done` |
 
+De sleutels van Maken (E14) hierboven vervallen in U.8, met het paneel Uitvraag: het paneel Uitvragen gebruikt `ask.panel.*`, `ask.who.*` en `ask.send.*` (hoofdstuk 3a).
+
 ### Antwoorden en toewijzen, als paneel in Inhuur (E15)
 
 | Sleutel | Tekst |
@@ -1118,6 +1458,8 @@ Wie `/uitvragen/:id` opent bij een uitvraag over meer projecten, krijgt deze lij
 | Sleutel | Tekst | Vervangt bij de bouw |
 |---|---|---|
 | `inquiry.assign.done.planning` | {name} is toegewezen en staat op de plekken als Geaccepteerd. | `inquiry.assign.done` |
+
+De sleutels van Antwoorden en toewijzen (E15) hierboven vervallen in U.8: akkoord geven gebeurt in Inplannen met `ask.approve.*` (hoofdstuk 3b).
 
 ---
 

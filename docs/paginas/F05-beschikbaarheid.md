@@ -18,11 +18,11 @@ Vanuit de Agenda (G1) of het paspoort. Naar Agenda koppelen (H6).
 ## 3. Wat erop staat
 
 1. **Kop**, met in een zin wat een opdrachtgever hiervan ziet: alleen beschikbaar of niet, nooit waarom.
-2. **Een maandkalender.** Per dag: vrij, bezet door een klus in Kordis, of geblokkeerd door hemzelf. Dagen die hij in een uitvraag heeft toegezegd, staan er als vastgehouden tot de datum van de uitvraag.
+2. **Een maandkalender.** Per dag: vrij, bezet door een klus in Kordis, of geblokkeerd door hemzelf. Shifts waarop hij in een uitvraag ja zei, staan er als vastgehouden tot en met de dag van zijn antwoord plus zijn Dagen vasthouden (6), tot het bedrijf akkoord geeft of de ja vervalt (D4 5).
 3. **Vaste regels.** Een lijst, bijvoorbeeld: elke maandag niet, of in augustus niet. De knop Regel toevoegen.
 4. **Blokkades.** Losse dagen of periodes, met voor hemzelf een eigen notitie.
 5. **Vanaf hoeveel uur ben ik bezet.** Een instelling: bij hoeveel bezette uren op een dag hij geen andere klus meer aanneemt. Staat op nul: elke klus maakt de dag bezet. Zet hij hem op zes, dan blijft hij op een dag met een klus van vier uur beschikbaar voor iets erbij.
-6. **Hoe lang ik dagen vasthoud.** Een instelling: hoeveel dagen een ja op een uitvraag hooguit geldt. Staat op veertien. Een bedrijf dat later terugkoppelt, moet het hem opnieuw vragen.
+6. **Hoe lang ik dagen vasthoud** (Dagen vasthouden). Een instelling: hoeveel dagen een ja op een uitvraag geldt, gerekend vanaf de dag van zijn antwoord. Staat op veertien. Geeft het bedrijf in die tijd geen akkoord, dan vervalt de ja en zijn de shifts weer vrij; het bedrijf moet het hem dan opnieuw vragen. De terugkoppeldag van het bedrijf verandert dat niet (sinds 27-12, ARCHITECTUUR 3.135).
 
 ## 4. Wat je er kunt doen
 
@@ -41,7 +41,7 @@ Vanuit de Agenda (G1) of het paspoort. Naar Agenda koppelen (H6).
 
 ## 6. Gegevens
 
-De tabellen voor beschikbaarheid en `network_availability` (DATABASE 9.1). Klussen uit `bookings`, vastgehouden dagen uit `inquiry_responses`.
+De tabellen voor beschikbaarheid en `network_availability` (DATABASE 9.1). Klussen uit `bookings`, vastgehouden shifts uit `ask_answers` (sinds U.2; tot dan `inquiry_responses`).
 
 ## 7. Wie wat mag
 
@@ -93,7 +93,7 @@ Waar een planner een shift vult (J2, E6, en Inplannen op E12), kijkt Kordis per 
 **Wat blijft**
 
 - **Blokkades en vaste regels** blijven per dag, met uren als hij wil. Wie tijden wil blokkeren, zet ze in zijn eigen agenda.
-- **Hoe lang ik dagen vasthoud** (`hold_days`) en de uitvraag blijven zoals ze zijn. Een ja op een shift houdt die shift vast tot de datum bij de uitvraag (D4).
+- **Hoe lang ik dagen vasthoud** (`hold_days`) blijft zoals hij is. Een ja op een shift houdt die shift vast tot en met de dag van het antwoord plus `hold_days` (D4 4.2, sinds 27-12).
 - **Niemand ziet wat er in zijn agenda staat.** De planner ziet kan, bezet of een botsing, nooit wat het is of uit welke agenda (J2 8). Kordis zelf weet alleen begin en eind (H6).
 - **Een medewerker** heeft geen F5. Wat in zijn eigen agenda's bezet is, telt wel, voor de botsing in Inplannen (H6).
 

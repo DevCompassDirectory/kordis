@@ -78,7 +78,7 @@ Annuleren staat hier niet: dat gaat over of iemand komt, en staat in Inplannen. 
 
 ## 5. Standen
 
-- **Nog geen dossiers.** Een dossier begint als iemand de klus accepteert. De uitleg, met de link naar Inplannen.
+- **Nog geen dossiers.** Een dossier begint als iemand de klus accepteert, of als de planner in Inplannen akkoord geeft op zijn ja uit een uitvraag (J2 4, ontwerp Uitvragen, 27-12). De uitleg, met de link naar Inplannen.
 - **Na Afronden per persoon** (E9). Bovenaan staat dat de uitkomst klaarstaat, met Bekijk en leg vast, en Volgende: naam naar de volgende persoon op Jij: afronden. Is zijn stap 1 al bevestigd, dan begint E9 bij stap 2.
 - **Projectleider.** Jij: vastleggen heet voor hem Wacht op planner, zonder knop.
 - **Geannuleerd.** Wie geannuleerd is, staat hier niet meer. Een vastgelegd dossier is dan ingetrokken en blijft te zien bij het dossier (E8), in het overzicht van dossiers (E7) en in Historie (E4.4). In Inplannen staat hij onder Afgewezen en geannuleerd.

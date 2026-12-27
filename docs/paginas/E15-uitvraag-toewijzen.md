@@ -1,4 +1,16 @@
-# E15 Uitvraag: antwoorden bekijken en toewijzen
+# E15 Uitvraag: antwoorden bekijken en toewijzen (vervallen)
+
+**Vervallen op 27-12 (ontwerp Uitvragen, ARCHITECTUUR 3.135).** Deze pagina geldt niet meer. Wat er binnenkwam op een uitvraag staat in de stap Uitvragen van het project (J16 3, Wat er binnenkwam). Toewijzen bestaat niet meer: wie ja zei, staat voorlopig op de plek, en de planner geeft akkoord in Inplannen (J2 4). Dit keer niet heet daar Dit keer niet.
+
+| | |
+|---|---|
+| Route | `/uitvragen/:id` gaat naar Uitvragen van het project, bij die uitvraag (`/projecten/:id/uitvragen?uitvraag=<id>`, J16, de kop) |
+| Vervangen door | J16 Projectdetail, stap Uitvragen, en het akkoord in J2 Inplannen |
+| Weg in | stap U.8 van het bouwplan Uitvragen |
+
+---
+
+**Hieronder de oude inhoud, voor de geschiedenis. Niets hiervan geldt nog.**
 
 | | |
 |---|---|

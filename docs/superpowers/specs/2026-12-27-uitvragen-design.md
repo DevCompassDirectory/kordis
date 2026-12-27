@@ -72,7 +72,7 @@ Er lagen drie manieren voor:
 - **De planner ziet hoe lang hij nog heeft.** In Uitvragen en in Inplannen staat bij elke ja hoeveel dagen hij nog heeft om akkoord te geven ("Nog 5 dagen om akkoord te geven"), en de laatste dag. Is de tijd om, dan vervalt de ja: de shifts zijn bij de zzp'er weer vrij, en akkoord kan niet meer. Je vraagt hem dan opnieuw.
 - **Ja met andere tijden.** Geeft de planner daar akkoord op, dan gelden die tijden alleen voor zijn plek, zoals bij een tegenvoorstel nu (ARCHITECTUUR 3.127). Verandert de planner de shift na het antwoord en voor zijn akkoord, dan vervalt het antwoord op die regel en wordt de zzp'er opnieuw gevraagd.
 - **Akkoord.**
-  - **Zzp'ers:** de planner geeft akkoord per plek, of voor een keuze in één keer. Daarmee ontstaat de klus, meteen geaccepteerd, met de voorwaarden uit het antwoord. Wie er nog meer ja zei maar niet gekozen is, krijgt "Deze keer niet".
+  - **Zzp'ers:** de planner geeft akkoord per plek, of voor een keuze in één keer. Daarmee ontstaat de klus, meteen geaccepteerd, met de voorwaarden uit het antwoord. Wie er nog meer ja zei maar niet gekozen is, krijgt "Dit keer niet".
   - **Namen van een leverancier** staan na zijn antwoord direct op de plek, zoals nu. Ze vragen geen akkoord, maar de planner kan ze terugsturen.
 - **Bevestigen en het dossier** gaan daarna in Rond maken, zoals in 3.134: een zzp'er is bevestigd als zijn dossier is afgerond.
 

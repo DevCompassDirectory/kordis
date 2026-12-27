@@ -1,6 +1,6 @@
 # KORDIS-TEKSTEN, deel 3: de mails
 
-**Versie:** 1.0 (concept) | **Datum:** 19-12-2026 | **Status:** ter beoordeling
+**Versie:** 1.1 (concept) | **Datum:** 27-12-2026 | **Status:** ter beoordeling. 1.1: Uitvragen (U.1, hoofdstuk 8c)
 
 Alle mails die Kordis verstuurt, met het onderwerp, de tekst en de knop. De mails zijn afgeleid uit de paginadocumenten, de meldingen in `claude/KORDIS-TEKSTEN-APP-M3.md` en de functies in DATABASE hoofdstuk 12.
 
@@ -146,6 +146,8 @@ De reden van een annulering en de tekst van een bericht staan niet in de mail. Z
 | `mail.inquiry.closed` | De uitvraag van {orgName} is gesloten | Voor de projecten waarop je niet bent toegewezen, zijn je dagen weer vrij. | Uitvraag bekijken |
 | `mail.inquiry.cancelled` | {orgName} heeft de uitvraag ingetrokken | De uitvraag vervalt. Je dagen zijn weer vrij. Klussen die al zijn toegewezen, blijven staan. | geen |
 
+De mails van dit hoofdstuk vervallen in U.8. De uitvraag aan het hele netwerk heeft de mails `mail.ask.*` (hoofdstuk 8c).
+
 ---
 
 ## 7. Termijnen
@@ -161,6 +163,8 @@ Deze mails komen altijd, ook als iemand mail voor een groep heeft uitgezet.
 | `mail.deadline.abroadOther` | {item} voor {name}: indienen voor {date} | Voor de klus van {name} op {projectName} loopt een termijn af. | Naar Buitenland |
 | `mail.deadline.inquiry` | De termijn van {inquiryName} loopt af op {date} | Tot die dag houden mensen hun dagen voor je vast. Daarna zijn ze weer vrij. | Antwoorden bekijken |
 | `mail.deadline.pilot` | De pilot loopt af op {date} | Tot die dag kost Kordis niets. Daarna kun je alles blijven lezen en exporteren, en beslis je zelf of je doorgaat. Er gaat niets vanzelf over in een abonnement. | Naar Modules en abonnement |
+
+`mail.deadline.inquiry` vervalt in U.8. Een ja die bijna vervalt, is `mail.ask.lapsing` (hoofdstuk 8c).
 
 ---
 
@@ -203,6 +207,8 @@ De groep in Meldingsvoorkeuren staat erbij (G3 10, H5 10). Een shift staat in ee
 | `mail.job.inviteShifts` | {orgName} nodigt je uit voor {projectName} | {name} van {orgName} nodigt je uit voor een klus met shifts, van {from} tot en met {to}. Bekijk de shifts en de afspraken, en zeg per shift of je komt. Reageren kan tot {deadline}. | Klus bekijken |
 | `mail.inquiry.receivedShifts` | {orgName} vraagt wat je kan | {name} van {orgName} stuurt je een uitvraag voor {projects}. Zeg per regel of je kan. {orgName} koppelt terug voor {date}. | Uitvraag bekijken |
 | `mail.inquiry.assignedShifts` | Je bent toegewezen op {projectName} | {orgName} heeft je toegewezen op shifts waarop je ja zei. Je ja was je akkoord: de klus staat voor je klaar. Shifts waarop je niet bent toegewezen, zijn weer vrij. | Klus bekijken |
+
+`mail.inquiry.receivedShifts` en `mail.inquiry.assignedShifts` vervallen in U.8: ze worden `mail.ask.new` en `mail.ask.approved` (hoofdstuk 8c).
 
 `mail.job.inviteShifts` is voor een klus met shifts: uit Inhuur (J2), uit Inplannen op E12, en uit een crewaanvraag (`create-sub-booking`, J12), waar `{orgName}` de leverancier is. Hij hoort bij de groep Klus. `mail.job.invite` blijft voor een klus zonder shifts, en `mail.job.inviteFast` volstaat ook met shifts: de snelle route neemt alle shifts tegelijk. `{projects}` zijn de namen van de projecten in de uitvraag, met en tussen de laatste twee. Een regel van de uitvraag is een shift of een dag (D4). De uitvraag hoort bij de groep Uitvraag.
 
@@ -330,6 +336,8 @@ Groep Crew leveren. De knop gaat naar de aanvraag (J12).
 | `mail.crew.timesDeclined` | {name} kan niet op de nieuwe tijden van {shift} bij {projectName} | Die shift is van de klus van {name} af, en de plek in de aanvraag van {orgName} is weer open. Kies wie hem overneemt. | Iemand anders kiezen |
 | `mail.crew.jobWithdrew` | {name} heeft zich teruggetrokken uit de klus op {projectName} | {name} kan toch niet. De plekken in de aanvraag van {orgName} zijn weer open voor iemand anders. | Iemand anders kiezen |
 
+`mail.crew.requestNew`, `mail.crew.slotCancelled` en `mail.crew.requestCancelled` vervallen in U.8: een nieuwe aanvraag is `mail.ask.supplierNew`, en een plek of een aanvraag intrekken is er in de uitvraag niet meer (hoofdstuk 8c). `mail.crew.requestMore` blijft, voor Plekken bijvragen.
+
 `mail.crew.jobAccepted`, `mail.crew.jobDeclined`, `mail.crew.timesDeclined` en `mail.crew.jobWithdrew` gaan over een zzp'er die de leverancier onder de aanvraag inhuurt; `{orgName}` is het bedrijf van de aanvraag. `mail.crew.jobWithdrew` is Ik kan toch niet op een geaccepteerde klus, zoals `mail.job.withdrew`; zijn bericht staat er niet in. Onder de tekst van `mail.crew.timesDeclined` staat de shift met `mail.shift.row`.
 
 Onder de tekst van `mail.crew.shiftChanged` staat de shift met `mail.shift.row`, en daaronder `mail.shift.field.was` en `mail.shift.field.becomes` met de tijden, zoals bij `mail.shift.changed`. `{name}` in `mail.crew.signedOff` en `mail.crew.signedOffMany` is het crewlid dat zich afmeldde. `mail.crew.signedOffMany` is de gebundelde mail, voor twee of meer shifts van een aanvraag in een keer, met de shifts onder de tekst.
@@ -355,6 +363,79 @@ Via `invite-member` met de rol crew, naar D1. Onder de knop staat `mail.validUnt
 | `mail.invite.crew` | {inviter} nodigt je uit als crewlid van {orgName} | {inviter} wil dat je als crewlid meewerkt in Kordis. {orgName} zet je dan op shifts bij projecten van andere bedrijven, en je ziet je shifts in je agenda. | Uitnodiging bekijken |
 
 Een zzp'er komt in de crew via de kennismaking, met de bestaande `mail.intro.toWorker`.
+
+---
+
+## 8c. Uitvragen (U.1)
+
+De mails en de meldingen van de uitvraag aan het hele netwerk (J16, ontwerp Uitvragen van 27-12). De teksten in de app staan in `claude/KORDIS-TEKSTEN-APP-MPA.md` hoofdstuk 3a en 3b. De regels van hoofdstuk 0 en 8b gelden: nooit een prijs, een toeslag of een uitkomst, nooit de tekst van het bericht, en een shift staat er als de naam, de dag en de tijden met `mail.shift.row`. Een Hele dag-regel heeft geen tijden; die staat er als `{shift}` met de dag. Het onderwerp zegt hetzelfde als de melding over hetzelfde.
+
+De meldingen staan hier bij hun mail, in de vorm van `notification.*` (TEKSTEN-APP-MPB 4). Een herinnering heeft geen melding, zoals bij de klus.
+
+### Aan de zzp'er
+
+Groep Uitvraag. De knop gaat naar de uitvraag: met een account naar F8 (`/mijn-uitvragen/:id`), zonder naar de link (D4, `/uitvraag/:token`). Na akkoord gaat de knop naar de klus (D2 zonder account, F4 met). Onder de tekst staan de shifts waar de mail over gaat, een regel per shift met de dag ervoor.
+
+| Sleutel | Onderwerp | Tekst | Knop |
+|---|---|---|---|
+| `mail.ask.new` | {orgName} vraagt wat je kan op {projectName} | {name} van {orgName} vraagt je voor shifts op {projectName}, van {from} tot en met {to}. Zeg per shift ja, nee, of op welke andere tijden je kan. Een ja is je akkoord, op je eigen voorwaarden. {orgName} koppelt terug voor {date}. | Uitvraag bekijken |
+| `mail.ask.reminder` | Herinnering: {orgName} wacht op je antwoord voor {projectName} | Je hebt nog niet geantwoord op de uitvraag voor {projectName}. {orgName} koppelt terug voor {date}. | Uitvraag bekijken |
+| `mail.ask.approved` | Je klus op {projectName} staat klaar | {orgName} heeft akkoord gegeven op je ja. De klus is er en je bent geaccepteerd, met de voorwaarden uit je antwoord. Je shifts staan hieronder en in je agenda. Is er voor het dossier nog iets van je nodig, dan staat dat bij de klus. | Klus bekijken |
+| `mail.ask.lapsed` | Je ja voor {projectName} is vervallen | {orgName} heeft geen akkoord gegeven in de dagen dat je de shifts vasthield. De shifts hieronder zijn weer vrij. {orgName} kan je opnieuw vragen. | Uitvraag bekijken |
+| `mail.ask.shiftChanged` | {orgName} heeft een shift gewijzigd in de uitvraag voor {projectName} | De tijden van {shift} zijn veranderd nadat je antwoordde. Je antwoord op die shift geldt niet meer. Zeg opnieuw of je kan. | Opnieuw antwoorden |
+| `mail.ask.notThisTime` | {orgName}: dit keer niet voor {projectName} | Voor de shifts hieronder gaat het dit keer niet door. Ze zijn weer vrij. | geen |
+| `mail.ask.closed` | De uitvraag van {orgName} voor {projectName} is gesloten | {orgName} heeft de uitvraag gesloten. Je hoeft niet meer te antwoorden. | geen |
+
+| Sleutel | Tekst |
+|---|---|
+| `notification.ask.received` | {orgName} vraagt wat je kan op {projectName} |
+| `notification.ask.approved` | Je klus op {projectName} staat klaar |
+| `notification.ask.lapsed` | Je ja voor {projectName} is vervallen. De shifts zijn weer vrij |
+| `notification.ask.shiftChanged` | {orgName} heeft de shift op {date} bij {projectName} gewijzigd. Zeg opnieuw of je kan |
+| `notification.ask.notThisTime` | {orgName}: dit keer niet voor {projectName}. De shifts zijn weer vrij |
+| `notification.ask.closed` | De uitvraag van {orgName} voor {projectName} is gesloten |
+
+`mail.ask.new` gaat bij versturen, met de shifts waarvoor je hem vraagt. Een zzp'er die ook crew levert en voor beide gevraagd is, krijgt deze mail en die aan de leverancier. `mail.ask.reminder` gaat bij Herinneren, ten hoogste een keer per dag per ontvanger (hoofdstuk 0, regel 10). `mail.ask.approved` is het akkoord van de planner: de klus ontstaat geaccepteerd, er komt geen tweede ronde. Hij hoort bij de groep Klus. Akkoord op meer plekken van dezelfde zzp'er in een keer is een mail. `mail.ask.lapsed` gaat met de dagelijkse taak (`send-reminders`) als een ja na zijn laatste dag zonder akkoord vervalt. `mail.ask.shiftChanged` gaat als de planner een shift wijzigt nadat de zzp'er erop antwoordde en voordat hij akkoord gaf; onder de tekst staan Was en Wordt met de tijden, zoals bij `mail.shift.changed`. Meer gewijzigde shifts binnen een uur worden een mail (hoofdstuk 0, regel 11). `mail.ask.notThisTime` gaat bij Dit keer niet, met de hand of omdat de shift vol is. `mail.ask.closed` gaat alleen naar wie nog niet antwoordde; een ja die er al is, blijft staan tot het akkoord, Dit keer niet of zijn laatste dag.
+
+### Aan de leverancier
+
+Groep Crew leveren, voor eigenaar en planner van de leverancier. De knop gaat naar de aanvraag (J12, `/aanvragen/:id`). Geen namen van crewleden in het onderwerp of de tekst.
+
+| Sleutel | Onderwerp | Tekst | Knop |
+|---|---|---|---|
+| `mail.ask.supplierNew` | Nieuwe aanvraag van {orgName} voor {projectName} | {name} van {orgName} vraagt crew voor {projectName}, van {from} tot en met {to}. Kies per plek wie je levert, of zet de plek op Niet te leveren. {orgName} koppelt terug voor {date}. | Aanvraag bekijken |
+| `mail.ask.supplierNew.preferred` | | Bij een deel van de plekken staat een naam als voorkeur. Die bevestig je, of je zet er een ander op. | |
+| `mail.ask.supplierReminder` | Herinnering: {orgName} wacht op je namen voor {projectName} | Je hebt nog niet alle plekken van de aanvraag ingevuld. Kies per plek wie je levert, of zet de plek op Niet te leveren. | Aanvraag bekijken |
+| `mail.ask.nameReturned` | {orgName} heeft een naam teruggestuurd voor {projectName} | Op {shift} is de plek in de aanvraag weer open. Kies iemand anders, of zet de plek op Niet te leveren. | Iemand anders kiezen |
+| `mail.ask.supplierClosed` | {orgName} heeft de aanvraag voor {projectName} gesloten | Plekken die je nog niet invulde, vervallen. Wie je al noemde, blijft op de plek. | Aanvraag bekijken |
+
+| Sleutel | Tekst |
+|---|---|
+| `notification.ask.nameReturned` | {orgName} heeft een naam teruggestuurd voor {projectName}. De plek is open |
+| `notification.ask.supplierClosed` | {orgName} heeft de aanvraag voor {projectName} gesloten |
+
+`mail.ask.supplierNew` gaat bij versturen; `mail.ask.supplierNew.preferred` staat onder de tekst als het bedrijf een of meer voorkeursnamen aanwees. De melding is de bestaande `notification.crewRequest.received`. Plekken bijvragen houdt `mail.crew.requestMore` en `notification.crewRequest.more`. `mail.ask.supplierReminder` gaat bij Herinneren, ten hoogste een keer per dag. `mail.ask.nameReturned` gaat bij Terugsturen in Inplannen; wie op de plek stond, hoort het van de leverancier, of krijgt als crewlid in dienst `mail.shift.removedStaff`. Een gewijzigde shift houdt `mail.crew.shiftChanged`.
+
+### Aan het bedrijf
+
+Groep Uitvraag, voor eigenaar en planner, en voor de projectleider die de uitvraag maakte. De projectleider krijgt niets over leveranciers. De knop gaat naar Uitvragen van het project (J16, `/projecten/:id/uitvragen?uitvraag=<id>`), of naar Inplannen (J2) waar akkoord geven staat.
+
+| Sleutel | Onderwerp | Tekst | Knop |
+|---|---|---|---|
+| `mail.ask.answers` | Nieuwe antwoorden op je uitvraag voor {projectName} | Er zijn nieuwe antwoorden binnen. Wie ja zei, staat voorlopig op de plek in Inplannen. Daar geef je akkoord. Je krijgt hooguit een mail per dag over deze uitvraag. | Antwoorden bekijken |
+| `mail.ask.lapsing` | Een ja op {projectName} vervalt op {date} | {name} houdt shifts voor je vast tot en met {date}. Geef je voor het eind van die dag geen akkoord, dan vervalt de ja en zijn de shifts weer vrij. | Naar Inplannen |
+| `mail.ask.lapsingMany` | Antwoorden op {projectName} vervallen binnenkort | {count} mensen houden shifts voor je vast die over twee dagen of minder vervallen. Geef je voor die tijd geen akkoord, dan vervalt hun ja en zijn de shifts weer vrij. | Naar Inplannen |
+
+| Sleutel | Tekst |
+|---|---|
+| `notification.ask.answered` | {name} heeft geantwoord op je uitvraag voor {projectName} |
+| `notification.ask.lapsing` | De ja van {name} op {projectName} vervalt op {date} |
+
+`mail.ask.answers` gaat hooguit een keer per dag per uitvraag, met de dagelijkse taak, als er sinds de vorige mail antwoorden binnenkwamen. Dat is minder vaak dan de bundel per uur van hoofdstuk 0, regel 11, omdat een uitvraag aan veel mensen tegelijk gaat. De melding gaat per antwoord. `mail.ask.lapsing` gaat twee dagen voor de laatste dag van een ja zonder akkoord, met de dagelijkse taak; komen er in een run meer voor hetzelfde project, dan worden ze samen `mail.ask.lapsingMany`. Namen van een leverancier houden `mail.crew.names` met `notification.crewRequest.names` en `notification.crewRequest.newName`. Een plek die hij niet kan leveren houdt `mail.crew.notSupplied` en `notification.crewRequest.unfilled`, een afgewezen aanvraag `mail.crew.requestDeclined` en `notification.crewRequest.declined`. Die drie houden hun knop naar Inplannen.
+
+### Wat vervalt in U.8
+
+Met het oude model vervallen in U.8: de mails van hoofdstuk 6 (`mail.inquiry.*`), `mail.inquiry.receivedShifts` en `mail.inquiry.assignedShifts` uit 8b, `mail.deadline.inquiry` uit hoofdstuk 7, en `mail.crew.requestNew` en `mail.crew.requestCancelled` uit 8b. Bij de meldingen vervallen `notification.inquiry.*` (TEKSTEN-APP-M3) en `notification.crewRequest.cancelled` (TEKSTEN-APP-MPB 4). `mail.crew.slotCancelled` en zijn melding blijven: Plek intrekken blijft in Inplannen (J2 4). De sleutels blijven tot dan staan, zodat `npm run texts` blijft kloppen.
 
 ---
 

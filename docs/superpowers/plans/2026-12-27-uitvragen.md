@@ -82,8 +82,8 @@ Dit test geen enkele taak vanzelf. Elke regel krijgt zijn test in de genoemde st
 ### Stap U.3: Edge functions en mails
 
 **Bestanden:**
-- Maken: `supabase/functions/` `save-ask`, `send-ask`, `answer-ask`, `get-ask-by-token`, `give-crew-names`, `approve-ask`, `return-crew-name`, `add-ask-places`, `remind-ask`, `close-ask`, `set-crew-visible`, `set-crew-share`. `get-ask-by-token` krijgt `--no-verify-jwt`.
-- Wijzigen: `supabase/functions/_shared/` (mails `ask.*`, meldingen), `send-reminders`.
+- Maken: `supabase/functions/` `save-ask`, `send-ask`, `answer-ask`, `get-ask-by-token`, `give-crew-names`, `approve-ask`, `return-crew-name`, `add-ask-places`, `remind-ask`, `close-ask`, `set-crew-visible`, `set-crew-share`, en `withdraw-ask-place` voor Plek intrekken bij crew (J2 4), dat `withdraw-crew-slot` vervangt. `get-ask-by-token` krijgt `--no-verify-jwt`.
+- Wijzigen: `supabase/functions/_shared/` (mails `ask.*`, meldingen), `send-reminders`, de tabel van meldingen in G3 10 en een verwijzing in TEKSTEN-APP-MPB 4 naar MAILS 8c, waar `notification.ask.*` staat.
 - Wijzigen: CLAUDE.md, de lijst van functies bij Opdrachten.
 
 **Gebruikt:** de functies van U.2. **Levert:** elke edge function geeft `{ ok: true, ... }` of `{ ok: false, reason }` zoals de bestaande. De mails gebruiken de bestaande routes.
@@ -118,6 +118,7 @@ Dit test geen enkele taak vanzelf. Elke regel krijgt zijn test in de genoemde st
 **Bestanden:**
 - Wijzigen: `src/modules/inquiries/pages/InquiryLinkPage.tsx` (D4), `MyInquiriesPage.tsx` (F7) en `MyInquiryPage.tsx` (F8), zodat ze het nieuwe model lezen via `get-ask-by-token` en `answer-ask`.
 - Maken: `src/modules/asks/components/AnswerShifts.tsx` en `components/AnswerTerms.tsx` (op `TermsForm` uit F6).
+- Wijzigen: `availability.hold.body` in TEKSTEN-APP-M3 (F5). Die zegt nu dat een ja hooguit zo lang geldt; in het nieuwe model geldt hij precies zo lang. Pas aan als D4 en F8 live gaan, niet eerder, want tot dan klopt de oude tekst.
 - Tests: in `src/modules/asks/answer.test.tsx`.
 
 - [ ] Schrijf eerst de tests:
@@ -132,7 +133,7 @@ Dit test geen enkele taak vanzelf. Elke regel krijgt zijn test in de genoemde st
 
 **Bestanden:**
 - Wijzigen: `src/modules/crew/` (J11, J12, J13), zodat de aanvraag `ask_crew_places` leest, met de voorkeursnamen en de beschikbaarheid bij het kiezen.
-- Wijzigen: J10 (de knop Mijn crew zichtbaar), en het lidmaatschap van een crew voor de zzp'er (instemmen met delen).
+- Wijzigen: J10 (de knop Mijn crew zichtbaar), en F9: bij een opdrachtgever die leverancier is het blok In de crew van {orgName} met de schakelaar om te delen (`crewAsk.share.*`, J13 open punt 1). F9 krijgt dat in het paginadocument bij de bestandenlijst van U.6.
 - Tests: de bestaande tests van crew, bijgewerkt.
 
 - [ ] Schrijf eerst de tests:
@@ -153,7 +154,7 @@ Dit test geen enkele taak vanzelf. Elke regel krijgt zijn test in de genoemde st
   - per plek wie voorlopig staat, met zijn voorwaarden en "Nog {count} dagen om akkoord te geven";
   - wie nog meer ja zei;
   - akkoord per plek en voor een keuze;
-  - wie niet gekozen is krijgt "Deze keer niet";
+  - wie niet gekozen is krijgt "Dit keer niet";
   - een vervallen ja geeft een melding;
   - namen van een leverancier staan er zonder akkoord, met Terugsturen;
   - de projectleider ziet "Wacht op akkoord van de planner".

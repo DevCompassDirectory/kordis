@@ -466,4 +466,189 @@ De lijst heeft een rustige kop met de kolommen, vanaf 560 pixels.
 4. **De tekst bij een document dat over gezag gaat** (`projectDocs.form.note`) gaat mee naar de jurist.
 5. **De regels per land** staan in de database. Wat hier staat, is de vorm eromheen.
 
+## 9. De uitvraag beantwoorden (D4, F7, F8), sinds 27-12
+
+Het nieuwe model uit het ontwerp Uitvragen (ARCHITECTUUR 3.135). Een uitvraag hoort bij een project, en de zzp'er antwoordt per shift: ja, nee, of ja op andere tijden. D4 en F8 gebruiken dezelfde sleutels; F8 heeft daarbij de aanwijzing uit zijn agenda. Naamruimte `askAnswer`. De bouwstenen worden in U.7 gebouwd.
+
+Wat er al was en blijft: de standen van de link (`link.*`, TEKSTEN-APP-M0), een shift met de naam van de shift (`shift.line`, `shift.line.nextDay`, TEKSTEN-APP-MPA) en de velden van het formulier voor voorwaarden (`terms.*`, TEKSTEN-APP-M1). De meldingen en de mails staan niet hier.
+
+Vervallen in U.8, en dan weggehaald: `myInquiries.*` en `answer.*` in TEKSTEN-APP-M2B 6, `answer.*` in TEKSTEN-APP-MPA 15 en 16, en `answer.hold.link` in TEKSTEN-APP-M3 1. De nieuwe pagina's gebruiken ze niet meer.
+
+### De pagina (D4 en F8)
+
+Bij een regel voor een hele dag staat `askAnswer.line.wholeDay` in plaats van de tijden, en is er geen `askAnswer.option.times`. Ja en Nee zijn even groot.
+
+| Sleutel | Tekst |
+|---|---|
+| `askAnswer.title` | {orgName} vraagt of je kan |
+| `askAnswer.project` | {projectName}, {city} |
+| `askAnswer.project.country` | {projectName}, {city}, {country} |
+| `askAnswer.feedback` | {orgName} koppelt terug voor {date}. |
+| `askAnswer.message` | Bericht van {orgName} |
+| `askAnswer.means` | Een ja is je akkoord. Geeft {orgName} akkoord, dan staat de klus en hoef je niets meer te doen. |
+| `askAnswer.means.hold_one` | Een shift waarop je ja zegt, houd je {count} dag voor {orgName} vast. Dat stel je in bij Beschikbaarheid. |
+| `askAnswer.means.hold_other` | Een shift waarop je ja zegt, houd je {count} dagen voor {orgName} vast. Dat stel je in bij Beschikbaarheid. |
+| `askAnswer.means.holdLink` | Naar Beschikbaarheid |
+| `askAnswer.day` | {weekday} {date} |
+| `askAnswer.line.time` | {start} tot {end} |
+| `askAnswer.line.nextDay` | {start} tot {end}, eindigt de volgende dag |
+| `askAnswer.line.wholeDay` | Hele dag |
+| `askAnswer.option.yes` | Ja |
+| `askAnswer.option.no` | Nee |
+| `askAnswer.option.times` | Ja, op andere tijden |
+| `askAnswer.times.asked` | Gevraagd: {start} tot {end} |
+| `askAnswer.times.start` | Begin |
+| `askAnswer.times.end` | Eind |
+| `askAnswer.times.nextDay` | Eindigt de volgende dag. |
+| `askAnswer.all.yes` | Alles ja |
+| `askAnswer.all.no` | Alles nee |
+| `askAnswer.all.yes.done` | Alle shifts staan op Ja. Pas aan wat niet klopt. |
+| `askAnswer.all.no.done` | Alle shifts staan op Nee. Pas aan wat niet klopt. |
+| `askAnswer.count` | {answered} van {total} shifts beantwoord |
+| `askAnswer.partly` | Wat je leeg laat, telt als nog geen antwoord. |
+| `askAnswer.submit` | Antwoord versturen |
+| `askAnswer.submit.means` | Met je ja geef je je akkoord. Na het akkoord van {orgName} staat de klus. |
+| `askAnswer.dossier` | Wat je hier antwoordt, komt in het dossier van de klus die eruit volgt. |
+| `askAnswer.signIn` | Log in om te antwoorden |
+| `askAnswer.signUp` | Maak je account om te antwoorden |
+| `askAnswer.signInWhy` | Antwoorden kan met je account. Je ziet de uitvraag ook zonder in te loggen. Wat je koos, blijft staan. |
+| `askAnswer.notFound` | Deze uitvraag bestaat niet, of hij is niet voor jou. |
+
+### De aanwijzing uit je agenda (F8)
+
+| Sleutel | Tekst |
+|---|---|
+| `askAnswer.agenda.free` | Je bent vrij |
+| `askAnswer.agenda.job` | Botst met je klus bij {orgName} |
+| `askAnswer.agenda.block` | Botst met een blokkade in je agenda |
+| `askAnswer.agenda.hold` | Botst met een shift die je vasthoudt voor {orgName} |
+| `askAnswer.agenda.own` | Botst met een afspraak in {calendar} |
+| `askAnswer.agenda.note` | Alleen jij ziet dit. Het gaat niet mee met je antwoord. |
+| `askAnswer.agenda.calendar` | Je agenda in deze dagen |
+| `askAnswer.sameTime` | Je zegt ja op twee shifts die tegelijk zijn. Dat mag. {orgName} ziet het en kiest. |
+
+### Je voorwaarden
+
+De kaart verschijnt bij de eerste ja. Het formulier is TermsForm met `askAnswer.terms.context` als uitleg bovenaan, en de samenvatting is TermsSummary.
+
+| Sleutel | Tekst |
+|---|---|
+| `askAnswer.terms.title` | Je voorwaarden |
+| `askAnswer.terms.lead` | Met je ja gaan deze voorwaarden mee naar {orgName}. Ze gelden voor alle shifts waarop je ja zegt. |
+| `askAnswer.terms.standing` | Volgens jullie vaste afspraak {name} |
+| `askAnswer.terms.standing.note` | Deze afspraak geldt. Wil je iets anders, doe dan een voorstel bij je opdrachtgevers. |
+| `askAnswer.terms.standing.choose` | Welke afspraak geldt? |
+| `askAnswer.terms.own` | Uit Mijn voorwaarden: {name} |
+| `askAnswer.terms.own.choose` | Welke voorwaarden gaan mee? |
+| `askAnswer.terms.edit` | Aanpassen voor deze uitvraag |
+| `askAnswer.terms.edit.note` | Wat je hier wijzigt, geldt alleen voor deze uitvraag. Mijn voorwaarden blijft zoals het is. |
+| `askAnswer.terms.context` | Vul in wat je voor deze uitvraag vraagt. {orgName} ziet het bij je ja. |
+| `askAnswer.terms.edited` | Aangepast voor deze uitvraag |
+| `askAnswer.terms.reset` | Terug naar {name} |
+| `askAnswer.terms.use` | Deze voorwaarden gebruiken |
+| `askAnswer.terms.cancel` | Annuleren |
+| `askAnswer.terms.none.title` | Eerst je voorwaarden |
+| `askAnswer.terms.none.body` | Je hebt nog geen voorwaarden. Vul ze eerst in: met je ja gaan ze mee naar {orgName}. Alleen de prijs is verplicht. |
+| `askAnswer.terms.none.saved` | Wat je invult, komt ook in Mijn voorwaarden, zodat je het de volgende keer niet opnieuw invult. |
+| `askAnswer.terms.none.submit` | Voorwaarden opslaan |
+| `askAnswer.terms.none.done` | Je voorwaarden zijn opgeslagen. Je kunt nu ja versturen. |
+| `askAnswer.terms.locked` | {orgName} gaf al akkoord op een van je shifts. Deze voorwaarden gelden nu voor de klus. |
+
+### Per shift, na het versturen
+
+| Sleutel | Tekst |
+|---|---|
+| `askAnswer.state.open` | Nog geen antwoord |
+| `askAnswer.state.yes` | Wacht op {orgName} |
+| `askAnswer.state.hold` | Je houdt deze shift vast tot en met {date}. |
+| `askAnswer.state.times` | Jouw tijden: {start} tot {end} |
+| `askAnswer.state.times.nextDay` | Jouw tijden: {start} tot {end}, eindigt de volgende dag |
+| `askAnswer.state.no` | Je kon niet |
+| `askAnswer.state.approved` | Akkoord. De klus staat in je agenda. |
+| `askAnswer.state.approved.times` | Akkoord op jouw tijden. De klus staat in je agenda. |
+| `askAnswer.state.toJob` | Bekijk de klus |
+| `askAnswer.state.notThisTime` | Dit keer niet. Deze shift is weer vrij. |
+| `askAnswer.state.lapsed` | Vervallen op {date}. Deze shift is weer vrij. |
+| `askAnswer.state.changed` | {orgName} heeft deze shift gewijzigd. Je antwoord is vervallen. Antwoord opnieuw. |
+| `askAnswer.state.changed.was` | Was: {start} tot {end} |
+
+### Versturen en aanpassen
+
+`askAnswer.sent` en `askAnswer.changed` zijn de bevestiging na het versturen, met `askAnswer.sent.hold` eronder als er een ja bij is.
+
+| Sleutel | Tekst |
+|---|---|
+| `askAnswer.sent` | Je antwoord is verstuurd naar {orgName}. |
+| `askAnswer.sent.hold` | Je houdt deze shifts vast tot en met {date}. |
+| `askAnswer.changed` | Je antwoord is aangepast. |
+| `askAnswer.withdrawn` | Je ja is ingetrokken. Deze shift is weer vrij. |
+| `askAnswer.edit` | Antwoord aanpassen |
+| `askAnswer.edit.cancel` | Annuleren |
+| `askAnswer.edit.note` | Aanpassen kan zolang {orgName} op die shift geen akkoord gaf en je ja niet is vervallen. |
+
+### De hele uitvraag
+
+| Sleutel | Tekst |
+|---|---|
+| `askAnswer.approved_one` | {orgName} gaf akkoord op {count} shift. De klus staat in je agenda en bij je klussen. Je hoeft niets meer te doen. |
+| `askAnswer.approved_other` | {orgName} gaf akkoord op {count} shifts. De klus staat in je agenda en bij je klussen. Je hoeft niets meer te doen. |
+| `askAnswer.again_one` | {orgName} heeft {count} shift gewijzigd. Antwoord opnieuw op die shift. |
+| `askAnswer.again_other` | {orgName} heeft {count} shifts gewijzigd. Antwoord opnieuw op die shifts. |
+| `askAnswer.lapsedAll` | Je ja is vervallen. Je shifts zijn weer vrij. {orgName} kan je opnieuw vragen. |
+| `askAnswer.done` | Op alle shifts is beslist. Alles blijft leesbaar. |
+| `askAnswer.closed` | {orgName} heeft deze uitvraag gesloten. Antwoorden kan niet meer. Alles blijft leesbaar. |
+
+### Fouten
+
+| Sleutel | Tekst |
+|---|---|
+| `askAnswer.error.none` | Kies bij minstens een shift een antwoord. |
+| `askAnswer.error.times` | Vul een begin en een eind in. |
+| `askAnswer.error.end` | Het eind is gelijk aan het begin. Kies een ander eind. |
+| `askAnswer.error.same` | Dit zijn de gevraagde tijden. Kies dan Ja. |
+| `askAnswer.error.terms` | Vul eerst je voorwaarden in. Zonder voorwaarden kun je geen ja versturen. |
+| `askAnswer.error.agreement` | Kies welke afspraak geldt. |
+| `askAnswer.error.decided` | {orgName} heeft intussen op een van je shifts beslist. De pagina toont nu wat er geldt. |
+| `askAnswer.error.changed` | {orgName} heeft intussen een shift gewijzigd. Kijk hem na en antwoord opnieuw. |
+| `askAnswer.error.lapsed` | Je ja op deze shift is vervallen. Aanpassen kan niet meer. |
+| `askAnswer.error.closed` | Deze uitvraag is intussen gesloten. Je antwoord is niet verstuurd. |
+| `askAnswer.error.failed` | Je antwoord is niet verstuurd. Probeer het opnieuw. Wat je koos, blijft staan. |
+
+### Uitvragen aan mij (F7)
+
+Een regel op een dag is `askAnswer.list.row.day`, over meer dagen `askAnswer.list.row.period`. `askAnswer.list.row.hold` staat bij een ja die nog wacht. Akkoord op een deel en Dit keer niet op de rest is `askAnswer.list.state.approved`.
+
+| Sleutel | Tekst |
+|---|---|
+| `askAnswer.list.title` | Uitvragen |
+| `askAnswer.list.waiting_one` | {count} wacht op je antwoord |
+| `askAnswer.list.waiting_other` | {count} wachten op je antwoord |
+| `askAnswer.list.tab.open` | Open |
+| `askAnswer.list.tab.answered` | Beantwoord |
+| `askAnswer.list.tab.done` | Afgerond |
+| `askAnswer.list.row.project` | {projectName}, {city} |
+| `askAnswer.list.row.day_one` | {count} shift op {date} |
+| `askAnswer.list.row.day_other` | {count} shifts op {date} |
+| `askAnswer.list.row.period` | {count} shifts, {from} tot en met {to} |
+| `askAnswer.list.row.feedback` | {orgName} koppelt terug voor {date} |
+| `askAnswer.list.row.hold` | Je houdt je shifts vast tot en met {date}. |
+| `askAnswer.list.state.waiting` | Wacht op jouw antwoord |
+| `askAnswer.list.state.partly` | Deels beantwoord |
+| `askAnswer.list.state.again` | Opnieuw antwoorden |
+| `askAnswer.list.state.waitingOrg` | Wacht op {orgName} |
+| `askAnswer.list.state.approved_one` | Akkoord op {count} shift |
+| `askAnswer.list.state.approved_other` | Akkoord op {count} shifts |
+| `askAnswer.list.state.notThisTime` | Dit keer niet |
+| `askAnswer.list.state.lapsed` | Vervallen |
+| `askAnswer.list.state.no` | Je kon niet |
+| `askAnswer.list.state.closed` | Gesloten |
+| `askAnswer.list.answer` | Beantwoorden |
+| `askAnswer.list.view` | Bekijken |
+| `askAnswer.list.empty.title` | Nog geen uitvragen |
+| `askAnswer.list.empty.body` | Bij een uitvraag vraagt een opdrachtgever uit je netwerk per shift of je kan. Jij zegt ja of nee. Een ja is je akkoord. |
+| `askAnswer.list.empty.toClients` | Naar je opdrachtgevers |
+| `askAnswer.list.empty.tab` | In deze tab staat nu niets. |
+
+---
+
 *Volgend deel: M3, agenda, beschikbaarheid en meldingen.*

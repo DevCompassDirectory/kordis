@@ -1,6 +1,8 @@
 # KORDIS-PAGINALIJST
 
-**Versie:** 0.15 (concept) | **Datum:** 27-12-2026 | **Status:** ter beoordeling
+**Versie:** 0.16 (concept) | **Datum:** 27-12-2026 | **Status:** ter beoordeling
+
+*Wijzigingen t.o.v. 0.15: een uitvraag aan het hele netwerk (ontwerp Uitvragen, ARCHITECTUUR 3.135). Uitvragen is J16, met zzp'ers en leveranciers in een lijst; Inplannen (J2) is akkoord geven. E14 en E15 vervallen, hun routes sturen door naar het project. E13 is alleen de lijst. KE-23 vervalt.*
 
 *Wijzigingen t.o.v. 0.14: het project heeft vier stappen, Opzet, Uitvragen, Inplannen en Rond maken (P.24, ARCHITECTUUR 3.134). Uitvragen is nieuw, op `/projecten/:id/uitvragen`. Inhuur heet Inplannen, Dossiers heet Rond maken. Planningsoverzicht en bevestigen (J3) staat in Rond maken. Een document voor iedereen voeg je toe in Opzet.*
 
@@ -139,9 +141,9 @@ Wat tijdens de pilot live gaat: A1, A2, A3, A4, A8 tot en met A13, A22 en A23, e
 | E11 | Rol op het project: naam, vereiste certificaten en de elf vragen over het werk | `/projecten/:id/rollen/:rolId` | Besluit 17-12 |
 | E11 in een keten | De rol op je klus: de elf vragen van de eigen rol van een zzp'er die iemand meeneemt, onder zijn eigen klus | `/klussen/:id/rol/:rolId` | P.23, 27-12 |
 | E12 | Persoon in het netwerk, met de vaste afspraken | `/netwerk/:id` | Besluit 17-12 |
-| E13 | Uitvragen, overzicht | `/uitvragen` | Besluit 17-12 |
-| E14 | Uitvraag maken: projecten, rollen, dagen en aan wie | `/uitvragen/nieuw`, een concept op `/uitvragen/:id/bewerken` | Besluit 17-12 |
-| E15 | Uitvraag: antwoorden bekijken en toewijzen | `/uitvragen/:id` | Besluit 17-12 |
+| E13 | Uitvragen, overzicht | `/uitvragen` | Besluit 17-12. Sinds 27-12 alleen de lijst, die naar Uitvragen van het project (J16) leidt |
+| E14 | Uitvraag maken | `/uitvragen/nieuw`, `/uitvragen/:id/bewerken` | Vervallen op 27-12: het paneel van J16. De routes sturen door naar het project |
+| E15 | Uitvraag: antwoorden bekijken en toewijzen | `/uitvragen/:id` | Vervallen op 27-12: Wat er binnenkwam in J16, akkoord in J2. De route stuurt door naar het project |
 
 ## F. App: zzp'er
 
@@ -199,8 +201,8 @@ In de kern sinds 24-12 (MASTERPLAN besluit 33), en gebouwd voor de pilot in de f
 | Nr | Pagina | Route | Plek |
 |---|---|---|---|
 | J1 | Dagen en shifts | `/projecten/:id/dagen` opent Opzet bij Dagen en shifts | in Opzet, stap 1, onder de rollen |
-| J2 | Uitvragen | `/projecten/:id/uitvragen` | stap 2 van het project, sinds 27-12. Open plekken uitvragen en crew aanvragen, met wat terugkomt en Plekken bijvragen |
-| J2 | Inplannen, was Inhuur | `/projecten/:id/team` | stap 3 van het project. Met J7 erin, en de klus per persoon |
+| J16 | Uitvragen | `/projecten/:id/uitvragen` | stap 2 van het project, sinds 27-12. Het hele netwerk in een uitvraag: zzp'ers per shift, leveranciers met aantallen en namen, met wat terugkomt en Plekken bijvragen |
+| J2 | Inplannen, was Inhuur | `/projecten/:id/team` | stap 3 van het project. Akkoord geven op wie voorlopig staat, eigen mensen inplannen. Met J7 erin, en de klus per persoon |
 | J3 | Planningsoverzicht en bevestigen | onderdeel van E4.1 | begroot tegenover gepland en Planning bevestigen staan sinds 27-12 in Rond maken. Inplannen toont het overzicht met Naar Rond maken |
 | J4 | Chat | `/projecten/:id/chat` | tab naast de stappen van het project |
 | J5 | Planbord over alle projecten | `/planning` | menu, Werk |
@@ -235,7 +237,7 @@ Elk document hieronder heeft een hoofdstuk Met Planning (P.2, 24-12).
 | E6 Persoon inhuren | opent als paneel vanuit Inplannen, met de shifts, en vanuit een crewaanvraag (J12) |
 | E10 Netwerk | tabs Eigen personeel en Afspraken met crew-leveranciers, favorieten, notities, crew-leveranciers |
 | E12 Persoon in het netwerk | favoriet, notitie, terugblikken, inplannen |
-| E13 tot en met E15 Uitvraag | onderdeel van Uitvragen: maken en antwoorden als paneel, de lijst blijft |
+| E13 tot en met E15 Uitvraag | sinds 27-12 vervallen in J16 en J2; de lijst E13 blijft |
 | D1 Uitnodiging accepteren | de rol crew heet Crewlid; de rol medewerker is inplanbaar |
 | D2 Klus en dossier | accepteren per shift, een tegenvoorstel op dagen en tijden |
 | D4 Uitvraag beantwoorden | antwoorden per dag of shift |

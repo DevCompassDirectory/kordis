@@ -1471,11 +1471,11 @@ trackCta(placement: string): void;
 | De negen gezichtspunten met hun antwoorden | E8 | `AnswerOrigin`, `SourceNote` |
 | De kop van het project met de feiten, de vier stappen en de tabs ernaast | E4 | `StepTabs`, `PageTabs`, `Dropdown` |
 | Wat op je wacht en de dossiers per rol | E4.1 | `WaitingList`, `ListGroup`, `StatusChip` |
-| De regels van een uitvraag met ja, deels en nee | D4, F8 | `ChoiceGroup`, `TermsSummary`, `StatusChip` |
-| Antwoorden bekijken en toewijzen | E15 | `PartyLine`, `StatusChip`, `DeadlineRow` |
-| Het paneel Uitvraag in Uitvragen (tot P.24 in Inhuur): de gekozen plekken als shiftregels en dagregels, Andere projecten erbij, aan wie en versturen (P.11). De pagina E14 blijft voor de uitvraag per periode | E14 11, geopend vanuit J2 | `Modal` met `wide`, `ShiftLine`, `HireGate` |
-| Het paneel Bekijk antwoorden in Uitvragen (tot P.24 in Inhuur): per regel van dit project wie kan, toewijzen en Dit keer niet per persoon, Ook ja op een ander project, sluiten en intrekken (P.11). De pagina E15 blijft voor de uitvraag per periode | E15 10, geopend vanuit Wat op je wacht in Uitvragen (J2 10) | `Modal` met `wide`, `ShiftLine`, `StatusChip`, `DeadlineRow` |
-| De regels per shift of per dag: per project een accordeon met de telling, daarin per dag, per regel Kan ik en Kan ik niet, per project Kan ik alles, Kan ik niets, de afspraak en een opmerking. Op F8 de botsing per shift | D4 10, F8 10 | `Accordion`, `ShiftLine`, `ChoiceGroup`, `TermsSummary`, `StatusChip` |
+| Het antwoord per shift: ja, nee of andere tijden, met de voorwaarden die meegaan en tot wanneer hij vasthoudt (sinds 27-12) | D4, F8 | `ChoiceGroup`, `TermsForm`, `TermsSummary`, `StatusChip`, `DeadlineRow` |
+| Wat er binnenkwam: per uitvraag een accordeon met per ontvanger de stand, Herinneren en Plekken bijvragen (sinds 27-12, was E15) | J16 | `Accordion`, `PartyLine`, `StatusChip`, `DeadlineRow` |
+| Het paneel Uitvragen: de gekozen plekken, het netwerk in een lijst met zoeken en filter, per zzp'er de shifts (`PersonLine`), per leverancier de aantallen en namen (`CrewLine`), een zzp'er met crew als Zelf en Met crew, en versturen (sinds 27-12, was E14 en het paneel Crew aanvragen) | J16 | `Modal` met `wide`, `Accordion`, `ShiftAvailability`, `NumberInput`, `FilterBar` |
+| Akkoord in Inplannen: per plek wie voorlopig staat met zijn voorwaarden en de dagen die over zijn, wie nog meer ja zei, en de balk voor akkoord voor een keuze (`ApproveBar`, sinds 27-12) | J2 | `StatusChip`, `DeadlineRow`, `TermsSummary`, `PartyLine` |
+| De uitvraag bij de zzp'er: per dag een accordeon, per regel ja, nee of andere tijden, Ja op alles, en de botsing per shift (sinds 27-12 zonder meer projecten en zonder kan deels) | D4, F8 | `Accordion`, `ShiftLine`, `ChoiceGroup`, `TermsSummary`, `StatusChip` |
 | De kalender waarin de zzp'er blokkeert | F5 | `DateInput`, `NumberInput` |
 | De agenda | G1 | `List`, `ListRow` |
 | Wat er nog nodig is na het accepteren | D2, F4 | `DeadlineRow`, `UploadField`, `DocumentRow` |
@@ -1490,8 +1490,8 @@ trackCta(placement: string): void;
 | Het paneel van een medewerker met het interne uurtarief, alleen voor de eigenaar | J6 | `AmountInput`, `RolePicker` |
 | De lijst van gesprekken en een nieuw gesprek | J8 | `List`, `PartyLine` |
 | Het formulier van de terugblik met vaste vragen | J9 | `ChoiceGroup`, `Textarea` |
-| De afspraak met een leverancier, met een prijs per rol | J10, en leesbaar op J12 | `AmountInput`, `TermsChanges`, `StatusChip` |
-| Een aanvraag per dag, het paneel Wie van de leverancier en Niet te leveren | J12 | `ShiftAvailability`, `CertificateFlag`, `FilterBar` |
+| De afspraak met een leverancier, met een prijs per rol en de schakelaar Mijn crew zichtbaar | J10, en leesbaar op J12 | `AmountInput`, `TermsChanges`, `StatusChip`, `Switch` |
+| Een aanvraag per dag, met de voorkeursnamen van het bedrijf, het paneel Wie van de leverancier met beschikbaarheid, en Niet te leveren | J12 | `ShiftAvailability`, `CertificateFlag`, `FilterBar` |
 | Een crewlid toevoegen op drie manieren | J13 | `PartyCard`, `RolePicker` |
 | De kop van een crewlid met de kleine kalender | J14 | `ShiftAvailability`, `RoleLabels` |
 | De telling per dag en rol onder het raster | J15 | `DayGrid` |
@@ -1501,7 +1501,7 @@ trackCta(placement: string): void;
 
 De bouwstenen van Planning die op pagina's van meer modules staan (4.15 tot en met 4.20), staan daarom in `core/patterns`. Het blok Je shifts staat op D2 en F4 en wordt, net als de andere blokken van de klus, een keer gebouwd in `jobs`.
 
-De namen van de twee panelen en van de lijst per shift kunnen bij de bouw nog veranderen; ze staan hier naar wat ze doen. De panelen staan in `modules/inquiries` en Uitvragen haalt ze via `index.ts` van die module (ARCHITECTUUR 3.104).
+Sinds 27-12 (ARCHITECTUUR 3.135) staan het paneel Uitvragen, Wat er binnenkwam, het antwoord van de zzp'er en `ApproveBar` in een nieuwe module `modules/asks`. Het project haalt ze via `index.ts` van die module. `modules/inquiries` en het paneel Crew aanvragen gaan weg in U.8. De namen kunnen bij de bouw nog veranderen; ze staan hier naar wat ze doen.
 
 De blokken van de klus, de uitvraag en het tekenen staan op twee pagina's: de linkpagina en de pagina in de app. Ze worden een keer gebouwd in hun module en door beide pagina's gebruikt. Ze staan niet in `core/patterns`, omdat ze bij een module horen.
 

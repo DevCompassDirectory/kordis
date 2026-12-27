@@ -1,6 +1,8 @@
 # KORDIS-FLOWS
 
-**Versie:** 0.15 (concept) | **Datum:** 27-12-2026 | **Status:** ter beoordeling
+**Versie:** 0.16 (concept) | **Datum:** 27-12-2026 | **Status:** ter beoordeling
+
+*Wijzigingen t.o.v. 0.15: een uitvraag aan het hele netwerk (ontwerp Uitvragen, ARCHITECTUUR 3.135). PL-1 en PL-2 opnieuw: de planner vraagt zzp'ers en leveranciers in een uitvraag (J16), een ja is het akkoord van de zzp'er op zijn eigen voorwaarden, en Inplannen is akkoord geven (J2). KE-23 vervalt voor meer projecten tegelijk en per periode.*
 
 *Wijzigingen t.o.v. 0.14: het project heeft vier stappen, Opzet, Uitvragen, Inplannen en Rond maken (P.24, ARCHITECTUUR 3.134). PL-1 volgt ze. PL-2 begint bij Uitvragen, met Plekken bijvragen en de zzp'er die werk regelt voor een groep zzp'ers. Planning bevestigen staat in Rond maken en bevestigt een zzp'er pas als zijn dossier is afgerond.*
 
@@ -586,6 +588,8 @@ Dit verandert een eerdere regel: tot nu toe kwam iemand pas in het netwerk door 
 
 Klaar wanneer: iedereen weet waar hij aan toe is en niemand hoeft na te bellen.
 
+**Sinds 27-12** (ontwerp Uitvragen, ARCHITECTUUR 3.135). Deze flow gaat op in PL-1 en PL-2: een uitvraag hoort bij een project en gaat per shift of hele dag, aan zzp'ers en leveranciers tegelijk (J16). Meer projecten tegelijk en per periode met kan deels vervallen. Wat hieronder staat, is de geschiedenis.
+
 **Met Planning** (P.11, ARCHITECTUUR 3.104). Heeft een project shifts, dan begint de uitvraag in Uitvragen van dat project (J2 10, sinds 27-12), en vraagt hij per shift of per dag, met een rol en een aantal. Andere projecten erbij zijn ook projecten met shifts. De zzp'er zegt per shift of per dag Kan ik of Kan ik niet: kan deels is er bij een shift of een dag niet. De afspraak, een voorstel voor andere afspraken (KE-24) en een opmerking staan een keer per project. De planner wijst toe per persoon en project: een klus met de gekozen shifts, en zijn andere ja's op dat project krijgen Dit keer niet. Een project zonder shifts houdt de stappen hierboven, met kan deels en de dagen. Een uitvraag is nooit gemengd.
 
 De zzp'er houdt zijn dagen dus hooguit vast tot de datum bij de uitvraag, of korter: hij stelt zelf in hoe lang hij dagen vasthoudt, standaard veertien dagen (F5). Zijn ja geldt tot de vroegste van die twee, en het bedrijf ziet bij elk antwoord tot wanneer het geldt. Een uitvraag naar iemand zonder vaste afspraak mag. In de praktijk komt de terugkoppeling binnen een paar dagen. De lijst met de antwoorden laat zien dat de zzp'er zelf kiest welke opdrachten hij aanneemt en welke niet. Dat is een van de dingen waar een inspecteur naar kijkt, dus de uitvraag komt in het dossier te staan.
@@ -609,36 +613,37 @@ In de kern sinds 24-12 (MASTERPLAN besluit 33). De regel voor elke flow hier: de
 
 **PL-1 Een project plannen**
 
-- Wie: planner, zzp'ers, medewerkers
+- Wie: planner, zzp'ers, crew-leveranciers, medewerkers
 - Begint bij: een bestaand project (E4)
 
 1. Opzet: planner zet de rollen erin (E4.6), daarna de dagen met hun shifts, met per shift hoeveel mensen per rol nodig zijn (J1), en de documenten voor iedereen (E4.2). De vier stappen van het project leiden hem: Opzet, Uitvragen, Inplannen, Rond maken (E4). Volgende: uitvragen brengt hem naar de tweede stap
-2. Uitvragen: planner kiest open plekken per shift, rol of dag en maakt een uitvraag aan zijn netwerk, of vraagt crew aan bij een leverancier (PL-2). Antwoorden, concepten en namen van een leverancier wachten hier (J2 10, E14, E15)
-3. Inplannen: planner zet eigen personeel direct op de plekken, nodigt zzp'ers uit zijn netwerk uit, en wijst toe wie ja zei. Per persoon ziet hij certificaten, beschikbaarheid en botsingen (J2)
-4. Planner verstuurt de uitnodigingen (J2)
-5. Zzp'er accepteert per shift, of wijst af (D2, F4)
-6. Elke geaccepteerde zzp'er krijgt vanzelf een dossier en doorloopt KE-3 vanaf stap 9
-7. Planner ziet per dag nodig tegenover gepland (J2)
-8. Planner lost overboeking op: wie wel, wie niet (J2)
-9. Rond maken: planner rondt de dossiers af en bevestigt de planning (E4.1, J3). Eigen medewerkers en crew van een leverancier zijn meteen bevestigd. Een zzp'er pas als zijn dossier is afgerond; wie hij meenam (KE-5) zodra zijn dossier is afgerond. Wie nog wacht, staat op zijn plek als Wacht op dossier, en de melding na het bevestigen zegt hoeveel er wachten. Later opnieuw bevestigen bevestigt hen
-10. Iedereen ziet zijn shifts in de agenda (G1)
+2. Uitvragen: planner kiest open plekken per shift of hele dag en vraagt zijn netwerk in een keer: zzp'ers per persoon met de shifts waarvoor hij ze vraagt, en wie crew levert met een aantal per rol en shift, eventueel met voorkeursnamen (J16, PL-2). Hij ziet bij iedereen wie wanneer kan
+3. De zzp'er antwoordt per shift: ja, nee, of ja met andere tijden. Bij een ja gaan zijn eigen voorwaarden mee; zijn ja is zijn akkoord. Hij houdt de shifts vast zo lang als hij zelf instelde (D4, F8, F5)
+4. Wie ja zei of wie een leverancier noemde, staat voorlopig op de plek in Inplannen. Wat binnenkwam, ziet de planner ook in Uitvragen (J16)
+5. Inplannen: planner geeft akkoord per plek of voor een keuze, en ziet bij elke ja hoeveel dagen hij nog heeft. Dan is de klus er, meteen geaccepteerd. Wie niet gekozen is, krijgt Dit keer niet. Eigen personeel zet hij hier direct op de plekken (J2)
+6. Elke zzp'er met akkoord krijgt vanzelf een dossier en doorloopt KE-3 vanaf stap 9
+7. Planner ziet per dag nodig tegenover gepland en lost overboeking op (J2)
+8. Rond maken: planner rondt de dossiers af en bevestigt de planning (E4.1, J3). Eigen medewerkers en crew van een leverancier zijn meteen bevestigd. Een zzp'er pas als zijn dossier is afgerond; wie hij meenam (KE-5) zodra zijn dossier is afgerond. Wie nog wacht, staat op zijn plek als Wacht op dossier. Later opnieuw bevestigen bevestigt hen
+9. Iedereen ziet zijn shifts in de agenda (G1)
 
-Klaar wanneer: elke shift bezet en bevestigd is, en elke zzp'er op het project een afgerond dossier heeft. Heeft iemand meer rollen op het project, dan kiest de planner per shift welke rol het is. De prijs blijft die van de klus. De planner gaat in deze flow het project niet uit.
+Klaar wanneer: elke shift bezet en bevestigd is, en elke zzp'er op het project een afgerond dossier heeft. Heeft iemand meer rollen op het project, dan kiest de planner per shift welke rol het is. De planner gaat in deze flow het project niet uit, en doet voor een persoon de dagen en tijden maar een keer.
 
-**PL-2 Crew aanvragen bij een leverancier**
+Vervalt een ja voor het akkoord, dan is de plek weer open en vraagt de planner opnieuw. Verandert de planner een shift na een antwoord, dan vervalt het antwoord op die shift en wordt de zzp'er opnieuw gevraagd.
+
+**PL-2 Crew via een leverancier**
 
 - Wie: planner, crew-leverancier, crewleden
-- Begint bij: Uitvragen (J2 10)
+- Begint bij: Uitvragen (J16)
 
-1. Planner kiest open plekken en vraagt per shift een aantal mensen met een rol aan, bij Crew aanvragen (J2 10)
+1. Planner kiest open plekken en zet in de uitvraag bij een leverancier per regel een aantal. Hij ziet per rol en dag hoeveel van zijn crew beschikbaar is. Heeft de leverancier zijn crew voor hem zichtbaar gezet (J10), dan ziet hij ook namen met hun beschikbaarheid en kan hij een voorkeur aanwijzen. Een zzp'er in die crew staat er alleen als hij zelf instemde (J13) (J16)
 2. Leverancier ziet de aanvraag in zijn inbox (J11)
-3. Leverancier opent hem en wijst crewleden toe (J12)
+3. Leverancier opent hem en zet per plek een naam, bevestigt een voorkeur of zet er een ander op, of zegt dat hij een plek niet kan leveren (J12)
 4. Is een crewlid zzp'er, dan maakt de leverancier voor hem een dossier, als schakel in de keten (KE-5)
-5. Planner ziet in Uitvragen namen en of vereiste certificaten ontbreken, niet meer dan dat, met Bekijk namen (J2 10)
-6. Zijn er meer plekken nodig, dan kiest de planner ze bij Open plekken en doet Plekken bijvragen bij de lopende aanvraag. De leverancier krijgt een melding en een mail, en ziet de plekken in dezelfde aanvraag, die weer op Te beantwoorden staat. Hij gaat verder vanaf stap 3 (J11, J12)
-7. De crew staat in Inplannen op de plekken als Crew van een leverancier, en Planning bevestigen in Rond maken bevestigt hen meteen (J2, E4.1)
+5. De namen staan direct op de plekken in Inplannen, zonder akkoord. De planner ziet namen en of vereiste certificaten ontbreken, niet meer dan dat, en kan een naam terugsturen (J2)
+6. Zijn er meer plekken nodig, dan doet de planner Plekken bijvragen bij de lopende aanvraag. De leverancier gaat verder vanaf stap 3 (J16, J11, J12)
+7. Planning bevestigen in Rond maken bevestigt de crew meteen (E4.1)
 
-De leverancier kan een bedrijf zijn, of een zzp'er die werk regelt voor een groep zzp'ers. Die zet Crew leveren aan (H4) en doorloopt deze flow als leverancier: niets nieuws, de zzp'ers uit zijn groep zijn zijn crew, elk met een dossier als schakel in de keten (stap 4).
+De leverancier kan een bedrijf zijn, of een zzp'er die werk regelt voor een groep zzp'ers. Die zet Crew leveren aan (H4). Levert een zzp'er ook crew, dan staat hij in de uitvraag een keer, met Zelf en Met crew.
 
 Klaar wanneer: elke gevraagde plek een naam heeft.
 

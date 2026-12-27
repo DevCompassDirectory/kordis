@@ -1,4 +1,16 @@
-# E14 Uitvraag maken
+# E14 Uitvraag maken (vervallen)
+
+**Vervallen op 27-12 (ontwerp Uitvragen, ARCHITECTUUR 3.135).** Deze pagina geldt niet meer. Een uitvraag maak je in de stap Uitvragen van het project, met het paneel Uitvragen (J16 4). Daar vraag je zzp'ers en leveranciers in een keer. De uitvraag per periode, met Kan ik deels, en Andere projecten erbij (KE-23) vervallen. Een project zonder shifts vraagt uit met een rol voor een hele dag (J16 4.1).
+
+| | |
+|---|---|
+| Route | `/uitvragen/nieuw` en `/uitvragen/:id/bewerken` gaan naar Uitvragen van het project (J16, de kop). Een concept opent daar met Verder. `/uitvragen/nieuw` zonder project gaat naar Uitvragen in het menu (E13) |
+| Vervangen door | J16 Projectdetail, stap Uitvragen |
+| Weg in | stap U.8 van het bouwplan Uitvragen |
+
+---
+
+**Hieronder de oude inhoud, voor de geschiedenis. Niets hiervan geldt nog.**
 
 | | |
 |---|---|

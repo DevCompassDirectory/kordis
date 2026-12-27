@@ -16,8 +16,8 @@ Alles rond een project op een plek, in vier stappen. Elke stap beantwoordt een v
 | Stap | De vraag | Wat erin staat | Document |
 |---|---|---|---|
 | 1 Opzet | Wat heb je nodig? | de rollen, de dagen met hun shifts, en de documenten voor iedereen: hier voeg je een document toe | E4.6, J1, E4.2 |
-| 2 Uitvragen | Wie kan er? | de open plekken uitvragen: een uitvraag aan je netwerk of crew aanvragen bij een leverancier. Wat terugkomt, wacht hier: antwoorden, een concept, namen van een leverancier | J2 (Uitvragen), E14, J11 |
-| 3 Inplannen | Wie komt er? | mensen op de plekken zetten: eigen mensen en je netwerk, en wie uit Uitvragen terugkwam. Per persoon of hij komt, op welke shifts | J2 |
+| 2 Uitvragen | Wie kan er? | de open plekken uitvragen: een uitvraag aan je hele netwerk in een keer, zzp'ers en leveranciers. Wat terugkomt, wacht hier: antwoorden, een concept, namen van een leverancier. Sinds 27-12 (ontwerp Uitvragen, ARCHITECTUUR 3.135) | J16, J11 |
+| 3 Inplannen | Wie komt er? | mensen op de plekken zetten: eigen mensen en je netwerk. Wie in Uitvragen ja zei, staat voorlopig op de plek; je geeft akkoord per plek of voor een keuze. Per persoon of hij komt, op welke shifts | J2 |
 | 4 Rond maken | Is het geregeld? | per persoon die de klus accepteerde zijn dossier, het overzicht Begroot tegenover gepland met Planning bevestigen (J3), en wat er voor iedereen geregeld moet zijn: wie de documenten tekende, het buitenland en de keten | E4.1 |
 
 De planner ziet altijd in welke stap hij is, waar die stap voor is, en wat er in elke stap op hem wacht. Wat bij elkaar hoort, staat bij elkaar. Wat niet bij elkaar hoort, staat niet op dezelfde plek.
@@ -41,7 +41,7 @@ Van Projecten (E2), het Startpunt (E1), een melding of een mail. Na Project aanm
 | Stap | Primaire actie |
 |---|---|
 | Opzet | Rol toevoegen, zolang er geen rollen zijn. Zijn er rollen en shifts: Volgende: uitvragen. Daartussen geen: elke dag heeft zijn eigen Shift toevoegen (J1) |
-| Uitvragen | geen. Crew aanvragen en Uitvraag maken staan bij de open plekken die je kiest, Naar Inplannen onderaan (J2) |
+| Uitvragen | geen. Uitvragen staat bij de open plekken die je kiest, Naar Inplannen onderaan (J16) |
 | Inplannen | zonder shifts: Persoon inhuren zonder shifts. Met shifts geen: Iemand inplannen staat bij de plekken die je kiest, Naar Rond maken in het overzicht (J2) |
 | Rond maken | geen. Elke persoon heeft zijn eigen knop, Planning bevestigen staat in het overzicht (E4.1, J3) |
 
@@ -56,7 +56,7 @@ Van Projecten (E2), het Startpunt (E1), een melding of een mail. Na Project aanm
 | Archiveren | na een bevestiging. Het project gaat naar het archief en blijft leesbaar. Kan niet zolang er een klus loopt of op een antwoord wacht |
 | Uit het archief halen | bij een gearchiveerd project |
 
-Iemand inhuren gebeurt op een plek: in Inplannen (J2). Ook zonder shifts. Uitvragen gebeurt in Uitvragen.
+Iemand inhuren gebeurt op een plek: in Inplannen (J2). Ook zonder shifts. Uitvragen gebeurt in Uitvragen (J16).
 
 ## 5. Standen
 
@@ -81,7 +81,7 @@ Elke stap en elke tab heeft een eigen adres. Adressen die er al waren, blijven w
 | `/projecten/:id` | de stap uit 5 |
 | `/projecten/:id/rollen` | Opzet |
 | `/projecten/:id/dagen` | Opzet, bij Dagen en shifts |
-| `/projecten/:id/uitvragen` | Uitvragen. Nieuw op 27-12 (P.24). `?uitvraag=nieuw` of `?uitvraag=<id>` opent het paneel Uitvraag of Bekijk antwoorden |
+| `/projecten/:id/uitvragen` | Uitvragen (J16). Nieuw op 27-12 (P.24). `?uitvraag=<id>` opent die uitvraag bij Wat er binnenkwam. `/uitvragen/nieuw` en `/uitvragen/:id` komen hier uit (J16) |
 | `/projecten/:id/team` | Inplannen. Het oude adres `/projecten/:id/team?uitvraag=...` gaat naar `/projecten/:id/uitvragen` met dezelfde vraag, zodat een link in een verstuurde mail blijft werken |
 | `/projecten/:id/dossiers` | Rond maken |
 | `/projecten/:id/mensen` | Rond maken. Was de tab Mensen |
@@ -100,11 +100,11 @@ Elke telling staat op een plek: bovenaan de stap waar hij hoort. Zo lijken twee 
 | Stap | Wat hij telt | Voorbeeld |
 |---|---|---|
 | Opzet | wat er nodig is: rollen, dagen en shifts | 3 rollen, 4 dagen met 9 shifts. Of: Nog geen rollen, of: 3 rollen, nog geen shifts |
-| Uitvragen | geen eigen telling bovenaan. Per dag staat bij Open plekken hoeveel er open is (J2) | 3 open |
+| Uitvragen | geen eigen telling bovenaan. Per dag staat bij Open plekken hoeveel er open is (J16) | 3 open |
 | Inplannen | plekken, met de standen van een plek (J2 3) | 30 van de 42 plekken bezet. Na bevestigen ook: Planning bevestigd op 12-03. Zonder shifts: 2 mensen ingehuurd, of: Nog niemand ingehuurd |
 | Rond maken | dossiers van wie de klus accepteerde | 10 van de 14 dossiers compleet. Of: Nog geen dossiers |
 
-**Het getal bij een tab** telt wat jij moet doen in die stap: in Uitvragen wat er terugkwam (een uitvraag met antwoorden, een concept, namen van een crewleverancier), in Inplannen de regels van Wat op je wacht (J2 3), in Rond maken de dossiers om af te ronden en vast te leggen (E4.1 3). Een regel met Herinner telt niet mee: die wacht op een ander. Bij Opzet staat geen getal. Dit telt zoals de groep Wacht op jou op het Startpunt (E1).
+**Het getal bij een tab** telt wat jij moet doen in die stap: in Uitvragen wat er terugkwam (nieuwe antwoorden, een concept, namen van een crewleverancier, J16 3), in Inplannen de regels van Wat op je wacht (J2 3), met de plekken die op je akkoord wachten, in Rond maken de dossiers om af te ronden en vast te leggen (E4.1 3). Een regel met Herinner telt niet mee: die wacht op een ander. Bij Opzet staat geen getal. Dit telt zoals de groep Wacht op jou op het Startpunt (E1).
 
 ## 8. Wat verder belangrijk is
 
