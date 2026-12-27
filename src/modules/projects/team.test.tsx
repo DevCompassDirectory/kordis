@@ -1055,3 +1055,231 @@ describe("J2 Inhuur, the inquiry per shift (P.11)", () => {
     ).toBeTruthy();
   });
 });
+
+describe("J2 Inplannen, akkoord op een ja (U.7)", () => {
+  const terms = {
+    rate_cents: 4000, rate_unit: "hour", hours_per_day: null, note: null, lodging: "none",
+    meal_breakfast: false, meal_lunch: false, meal_dinner: false, travel_cost_kind: "none",
+    travel_cost_cents_per_km: null, travel_time_own_minutes: null, travel_time_paid_pct: null,
+    cancellation: null, payment_term_days: null,
+    surcharge_evening_pct: null, surcharge_evening_cents: null, surcharge_evening_unit: null,
+    surcharge_night_pct: null, surcharge_night_cents: null, surcharge_night_unit: null,
+    surcharge_weekend_pct: null, surcharge_weekend_cents: null, surcharge_weekend_unit: null,
+    surcharge_holiday_pct: null, surcharge_holiday_cents: null, surcharge_holiday_unit: null,
+  };
+  const yes = (id: string, name: string, extra: Record<string, unknown> = {}) => ({
+    responseId: id,
+    recipientId: `rc-${id}`,
+    inquiryId: "inq1",
+    connectionId: `c-${id}`,
+    shiftId: "s1",
+    roleId: "r1",
+    name,
+    businessName: null,
+    answeredAt: "2099-05-02T10:00:00Z",
+    validUntil: "2099-05-20",
+    startsAt: null,
+    endsAt: null,
+    lapsed: false,
+    lapsedOn: null,
+    terms: { source: "own", values: terms, note: null },
+    ...extra,
+  });
+  const oneOpen = () => plan([shift("s1", "2099-06-10", "Opbouw", [], 1)]);
+
+  it("the earliest yes stands voorlopig on the place with his terms and how long the akkoord can; the others under Zei ook ja", async () => {
+    open(oneOpen(), undefined, undefined, {
+      project_provisional: { manager: true, answers: [yes("y1", "Sven Rigging"), yes("y2", "Lotte Licht")] },
+    });
+    await openDays();
+    const place = await waitFor(() => {
+      const el = document.querySelector("[data-provisional='y1']") as HTMLElement | null;
+      expect(el).toBeTruthy();
+      return el!;
+    });
+    expect(within(place).getByText("Voorlopig")).toBeTruthy();
+    expect(within(place).getByText("Uit zijn eigen voorwaarden")).toBeTruthy();
+    expect(place.querySelector("[data-days-left]")?.textContent).toMatch(/akkoord/);
+    expect(place.querySelector("[data-days-left]")?.textContent).toContain("20-05-2099");
+    // The place is taken by the voorlopige ja: no open place row is left for it.
+    expect(document.querySelector("[data-open-place]")).toBeNull();
+    const others = document.querySelector("[data-others-yes]") as HTMLElement;
+    expect(within(others).getByText("Lotte Licht")).toBeTruthy();
+    expect(within(others).getByText(/Kordis stelt niemand voor/)).toBeTruthy();
+  });
+
+  it("Deze kiezen puts another yes on the place, on this screen only", async () => {
+    const { user, calls } = Object.assign(
+      open(oneOpen(), undefined, undefined, {
+        project_provisional: { manager: true, answers: [yes("y1", "Sven Rigging"), yes("y2", "Lotte Licht")] },
+      }),
+      { calls: functions(() => ({ ok: true, data: { result: "accepted" } })) },
+    );
+    await openDays();
+    const others = await waitFor(() => {
+      const el = document.querySelector("[data-others-yes]") as HTMLElement | null;
+      expect(el).toBeTruthy();
+      return el!;
+    });
+    await user.click(within(others).getByRole("button", { name: "Deze kiezen" }));
+    expect(document.querySelector("[data-provisional='y2']")).toBeTruthy();
+    expect(document.querySelector("[data-provisional='y1']")).toBeNull();
+    expect(calls).toHaveLength(0);
+  });
+
+  it("without an open place a yes stays under Zei ook ja, without Deze kiezen", async () => {
+    const full = plan([shift("s1", "2099-06-10", "Opbouw", [person("p9")], 1)]);
+    open(full, undefined, undefined, {
+      project_provisional: { manager: true, answers: [yes("y1", "Sven Rigging")] },
+    });
+    await openDays();
+    const others = await waitFor(() => {
+      const el = document.querySelector("[data-others-yes]") as HTMLElement | null;
+      expect(el).toBeTruthy();
+      return el!;
+    });
+    expect(within(others).getByText("Sven Rigging")).toBeTruthy();
+    expect(within(others).queryByRole("button", { name: "Deze kiezen" })).toBeNull();
+    expect(document.querySelector("[data-provisional]")).toBeNull();
+  });
+
+  it("Akkoord on one place calls assign-inquiry for that zzp'er and says the job stands ready", async () => {
+    const calls = functions(() => ({ ok: true, data: { result: "accepted", assigned: 1 } }));
+    const { user } = open(oneOpen(), undefined, undefined, {
+      project_provisional: { manager: true, answers: [yes("y1", "Sven Rigging")] },
+    });
+    await openDays();
+    const place = await waitFor(() => {
+      const el = document.querySelector("[data-provisional='y1']") as HTMLElement | null;
+      expect(el).toBeTruthy();
+      return el!;
+    });
+    await user.click(within(place).getByRole("button", { name: "Akkoord" }));
+    const dialog = await screen.findByRole("dialog", { name: "Akkoord geven op 1 plek" });
+    await user.click(within(dialog).getByRole("button", { name: "Akkoord geven" }));
+    await waitFor(() => expect(calls.some((c) => c.name === "assign-inquiry")).toBe(true));
+    expect(calls.find((c) => c.name === "assign-inquiry")?.body).toEqual({
+      recipientId: "rc-y1",
+      projectId: "p1",
+      responseIds: ["y1"],
+      action: "assign",
+    });
+    expect(await screen.findByText("1 klus staat klaar. Wie je koos, krijgt bericht.")).toBeTruthy();
+  });
+
+  it("a choice of more places goes per zzp'er; one that lapsed leaves the others done and says so", async () => {
+    const calls = functions((_name, body) =>
+      body.recipientId === "rc-y2"
+        ? { ok: false, error: { code: "conflict", reason: "lapsed" } }
+        : { ok: true, data: { result: "accepted", assigned: 1 } },
+    );
+    const two = plan([shift("s1", "2099-06-10", "Opbouw", [], 2)]);
+    const { user } = open(two, undefined, undefined, {
+      project_provisional: { manager: true, answers: [yes("y1", "Sven Rigging"), yes("y2", "Lotte Licht")] },
+    });
+    await openDays();
+    await user.click(await screen.findByRole("checkbox", { name: "Kies Sven Rigging op Opbouw" }));
+    await user.click(screen.getByRole("checkbox", { name: "Kies Lotte Licht op Opbouw" }));
+    const bar = document.querySelector("[data-approve-bar]") as HTMLElement;
+    expect(within(bar).getByText("2 plekken gekozen")).toBeTruthy();
+    await user.click(within(bar).getByRole("button", { name: "Akkoord geven" }));
+    const dialog = await screen.findByRole("dialog", { name: "Akkoord geven op 2 plekken" });
+    await user.click(within(dialog).getByRole("button", { name: "Akkoord geven" }));
+    expect(await within(dialog).findByText("Akkoord op 1 van 2 plekken. Bij de andere staat waarom het niet kon.")).toBeTruthy();
+    expect(within(dialog).getByText("Lotte Licht: Deze ja is vervallen.")).toBeTruthy();
+    expect(within(dialog).getByText("De shifts van Lotte Licht zijn weer vrij. Vraag Lotte Licht opnieuw bij Uitvragen.")).toBeTruthy();
+    expect(calls.filter((c) => c.name === "assign-inquiry")).toHaveLength(2);
+  });
+
+  it("Dit keer niet goes to assign-inquiry with not_this_time for all his yes answers", async () => {
+    const calls = functions(() => ({ ok: true, data: { result: "not_this_time", count: 1 } }));
+    const { user } = open(oneOpen(), undefined, undefined, {
+      project_provisional: { manager: true, answers: [yes("y1", "Sven Rigging")] },
+    });
+    await openDays();
+    const place = await waitFor(() => {
+      const el = document.querySelector("[data-provisional='y1']") as HTMLElement | null;
+      expect(el).toBeTruthy();
+      return el!;
+    });
+    await user.click(within(place).getByRole("button", { name: /Meer|⋯/ }));
+    await user.click(await screen.findByRole("menuitem", { name: "Dit keer niet" }));
+    const dialog = await screen.findByRole("dialog", { name: "Dit keer niet voor Sven Rigging" });
+    await user.click(within(dialog).getByRole("button", { name: "Dit keer niet" }));
+    await waitFor(() => expect(calls.some((c) => c.name === "assign-inquiry")).toBe(true));
+    expect(calls.find((c) => c.name === "assign-inquiry")?.body).toMatchObject({ action: "not_this_time", responseIds: ["y1"] });
+    expect(await screen.findByText("Sven Rigging weet dat het dit keer niet doorgaat.")).toBeTruthy();
+  });
+
+  it("a lapsed yes says Vervallen op without Akkoord, and the place is open again", async () => {
+    open(oneOpen(), undefined, undefined, {
+      project_provisional: {
+        manager: true,
+        answers: [yes("y1", "Sven Rigging", { lapsed: true, lapsedOn: "2099-05-21" })],
+      },
+    });
+    await openDays();
+    const place = await waitFor(() => {
+      const el = document.querySelector("[data-provisional='y1']") as HTMLElement | null;
+      expect(el).toBeTruthy();
+      return el!;
+    });
+    expect(within(place).getByText("Vervallen op 21-05-2099")).toBeTruthy();
+    expect(within(place).queryByRole("button", { name: "Akkoord" })).toBeNull();
+    expect(document.querySelector("[data-open-place]")).toBeTruthy();
+  });
+
+  it("Wat op je wacht has per zzp'er his places with Akkoord op alles", async () => {
+    const { user } = open(plan([shift("s1", "2099-06-10", "Opbouw", [], 1), { ...shift("s2", "2099-06-11", "Show", [], 1) }]), undefined, undefined, {
+      project_provisional: {
+        manager: true,
+        answers: [yes("y1", "Sven Rigging"), yes("y3", "Sven Rigging", { shiftId: "s2", recipientId: "rc-y1" })],
+      },
+    });
+    functions(() => ({ ok: true, data: { result: "accepted" } }));
+    const waiting = await screen.findByRole("region", { name: "Wat op je wacht" });
+    expect(await within(waiting).findByText("Sven Rigging zei ja op 2 plekken. Die wachten op je akkoord.")).toBeTruthy();
+    await user.click(within(waiting).getByRole("button", { name: "Akkoord op alles" }));
+    expect(await screen.findByRole("dialog", { name: "Akkoord geven op 2 plekken" })).toBeTruthy();
+  });
+
+  it("the project lead sees who stands with Wacht op akkoord van de planner, without terms and without buttons", async () => {
+    open(oneOpen(), undefined, undefined, {
+      project_provisional: { manager: false, answers: [yes("y1", "Sven Rigging", { terms: null })] },
+    });
+    await openDays();
+    const place = await waitFor(() => {
+      const el = document.querySelector("[data-provisional='y1']") as HTMLElement | null;
+      expect(el).toBeTruthy();
+      return el!;
+    });
+    expect(within(place).getByText("Wacht op akkoord van de planner")).toBeTruthy();
+    expect(place.querySelector("[data-terms-source]")).toBeNull();
+    expect(within(place).queryByRole("button")).toBeNull();
+    expect(within(place).queryByRole("checkbox")).toBeNull();
+  });
+
+  it("a name of a supplier stands on the place without akkoord; Terugsturen calls return-crew-name", async () => {
+    const calls = functions(() => ({ ok: true, data: { slotId: "sl1" } }));
+    const crewPerson = person("a1", { kind: "crew", state: "crew", name: "Kees Kraan", memberId: null });
+    const { user } = open(plan([shift("s1", "2099-06-10", "Opbouw", [crewPerson], 1)]), undefined, undefined, {
+      project_provisional: { manager: true, answers: [] },
+      crew_request_names: {
+        requests: [{ id: "q1", supplierConnectionId: "sc1", supplierName: "Crew BV", state: "answered", sentAt: "2099-05-01T10:00:00Z", word: "answered" }],
+        slots: [{ assignmentId: "a1", slotId: "sl1", requestId: "q1", shiftId: "s1", roleId: "r1", state: "crew", name: "Kees Kraan", missing: false }],
+      },
+    });
+    await openDays();
+    const row = await waitFor(() => {
+      const el = document.querySelector("[data-person='a1']") as HTMLElement | null;
+      expect(el).toBeTruthy();
+      return el!;
+    });
+    await user.click(within(row).getByRole("button", { name: /Meer|⋯|menu/i }));
+    await user.click(await screen.findByRole("menuitem", { name: "Terugsturen" }));
+    const dialog = await screen.findByRole("dialog", { name: "Kees Kraan terugsturen naar Crew BV" });
+    await user.click(within(dialog).getByRole("button", { name: "Terugsturen" }));
+    await waitFor(() => expect(calls.find((c) => c.name === "return-crew-name")?.body).toEqual({ slotId: "sl1" }));
+    expect(await screen.findByText("Crew BV kiest iemand anders voor deze plek.")).toBeTruthy();
+  });
+});

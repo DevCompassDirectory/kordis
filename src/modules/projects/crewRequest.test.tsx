@@ -141,6 +141,7 @@ const slot = (
   missing = false,
 ) => ({
   assignmentId,
+  slotId: `sl-${assignmentId}`,
   requestId: "q1",
   shiftId,
   roleId: "r1",
@@ -273,6 +274,7 @@ describe("P.13a crew in Inhuur, the sums", () => {
         "requestId",
         "roleId",
         "shiftId",
+        "slotId",
         "state",
       ]);
     expect(JSON.stringify(crew)).not.toMatch(
@@ -298,6 +300,7 @@ describe("P.13a crew in Inhuur, the sums", () => {
     expect(crew.slots).toEqual([
       {
         assignmentId: "a5",
+        slotId: "sl-a5",
         requestId: "q1",
         shiftId: "s1",
         roleId: "r1",
@@ -373,6 +376,7 @@ describe("P.13a crew in Inhuur, the sums", () => {
       slots: [
         {
           assignmentId: "a1",
+          slotId: "sl-a1",
           requestId: "q1",
           shiftId: "s1",
           roleId: "r1",
@@ -382,6 +386,7 @@ describe("P.13a crew in Inhuur, the sums", () => {
         },
         {
           assignmentId: "a2",
+          slotId: "sl-a2",
           requestId: "q1",
           shiftId: "s1",
           roleId: "r1",

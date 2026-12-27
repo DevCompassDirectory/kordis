@@ -124,10 +124,10 @@ Dit test geen enkele taak vanzelf. Elke regel krijgt zijn test in de genoemde st
 
 **Bestanden:**
 - Wijzigen: `src/modules/projects/pages/ProjectTeamTab.tsx`, `components/team/SlotRow.tsx` en `TeamOverview.tsx`.
-- Maken: `src/modules/asks/components/ApproveBar.tsx` en `components/AnswerOnPlace.tsx`.
+- Maken: `src/modules/asks/approve.ts`, `components/ApprovePlace.tsx`, `OthersYes.tsx`, `ApproveBar.tsx` en `ReturnCrewDialog.tsx`, en migratie 0107 met `project_provisional`.
 - Tests: `src/modules/projects/team.test.tsx` en `people.test.tsx`.
 
-- [ ] Schrijf eerst de tests:
+- [x] Schrijf eerst de tests:
   - per plek wie voorlopig staat, met zijn voorwaarden en "Nog {count} dagen om akkoord te geven";
   - wie nog meer ja zei;
   - akkoord per plek en voor een keuze;
@@ -135,7 +135,7 @@ Dit test geen enkele taak vanzelf. Elke regel krijgt zijn test in de genoemde st
   - een vervallen ja geeft een melding;
   - namen van een leverancier staan er zonder akkoord, met Terugsturen;
   - de projectleider ziet "Wacht op akkoord van de planner".
-- [ ] Bouw het. De tests slagen. Bekijk het in de browser.
+- [x] Bouw het. De tests slagen. Bekijk het in de browser.
 
 ### Stap U.8: Het oude weg en de hoofdflows
 

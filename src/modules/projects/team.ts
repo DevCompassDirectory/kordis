@@ -453,6 +453,8 @@ export interface CrewRequest {
 /** A place of a request: who stands there by name, and whether a required certificate is missing. Nothing more. */
 export interface CrewSlot {
   assignmentId: string;
+  /** The crew place itself, for Terugsturen (U.7). */
+  slotId: string;
   requestId: string;
   shiftId: string;
   roleId: string;
@@ -502,6 +504,7 @@ export async function fetchCrewRequests(
     })),
     slots: (raw.slots ?? []).map((s) => ({
       assignmentId: s.assignmentId ?? "",
+      slotId: s.slotId ?? "",
       requestId: s.requestId ?? "",
       shiftId: s.shiftId ?? "",
       roleId: s.roleId ?? "",

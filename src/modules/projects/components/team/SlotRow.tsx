@@ -3,6 +3,7 @@
 // supplier never gets a sign for a clash. On the right Herinner for an invitation without an answer, and the menu
 // with Plek leegmaken and, for someone with more roles on the project, Rol op deze shift. A place of crew has Plek
 // intrekken and Aanvraag intrekken instead (J2 4), for whoever may ask crew. Never an outcome of a dossier or a price.
+import "~/core/i18n/ask";
 import { useText } from "~/core/i18n/useText";
 import { CertificateFlag, ClashMark, statusChipKey } from "~/core/patterns";
 import type { SlotState } from "~/core/status/slot";
@@ -23,6 +24,8 @@ export interface SlotRowProps {
     supplierName: string;
     onWithdraw?: () => void;
     onWithdrawRequest?: () => void;
+    /** A name of the supplier back, without akkoord it stood on the place (U.7). */
+    onReturn?: () => void;
   };
 }
 
@@ -58,6 +61,9 @@ export function SlotRow({
       : []),
     ...(person.kind !== "crew"
       ? [{ label: text("team.clear"), onSelect: onClear, danger: true }]
+      : []),
+    ...(person.kind === "crew" && crew?.onReturn && person.name
+      ? [{ label: text("ask.approve.return"), onSelect: crew.onReturn }]
       : []),
     ...(person.kind === "crew" && crew?.onWithdraw
       ? [

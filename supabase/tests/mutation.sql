@@ -675,3 +675,22 @@ begin
     execute replace(src, fixes[i][2], fixes[i][3]);
   end loop;
 end $$;
+
+-- U.7 (0107): de voorwaarden ook voor de projectleider, de volgorde andersom, een ja na zijn datum niet als vervallen,
+-- en het verkeerde nummer van een crew-plek.
+do $$
+declare
+  fixes text[][] := array[
+    ['project_provisional(uuid)', '''terms'', case when not manager then null', '''terms'', case when false then null'],
+    ['project_provisional(uuid)', 'order by x.at, x.id', 'order by x.at desc, x.id'],
+    ['project_provisional(uuid)', 'or (r.outcome is null and r.valid_until < current_date),', ','],
+    ['crew_request_names_without_word(uuid)', '''slotId'', s.id,', '''slotId'', a.id,']];
+  i integer;
+  src text;
+begin
+  for i in 1 .. array_length(fixes, 1) loop
+    src := pg_get_functiondef(fixes[i][1]::regprocedure);
+    if position(fixes[i][2] in src) = 0 then raise exception 'mutation: % does not contain %', fixes[i][1], fixes[i][2]; end if;
+    execute replace(src, fixes[i][2], fixes[i][3]);
+  end loop;
+end $$;

@@ -6382,6 +6382,9 @@ select test.ok('N462 het bedrijf leest de aanvraag, niet wie er op een plek staa
   (select count(*) from crew_requests where id = test.id('cr1')) = 1 and (select count(*) from crew_request_slots) = 0
   and jsonb_array_length(crew_request_names(test.id('prK')) -> 'slots') = 3
   and crew_request_detail(test.id('cr1')) is null and crew_requests_for_supplier(test.id('S')) is null);
+select test.ok('N784 de lijst met crew van een project geeft per plek het nummer mee, voor Terugsturen (0107)',
+  (select bool_and(s ->> 'slotId' in (test.id('sl1')::text, test.id('sl2')::text, test.id('sl3')::text))
+     from jsonb_array_elements(crew_request_names(test.id('prK')) -> 'slots') s));
 select test.as('SP');
 select test.keep('n463', view_crew_request(test.id('cr1')));
 select test.ok('N463 openen zet de aanvraag op bekeken; de inbox zegt het zonder prijs',
@@ -8021,10 +8024,11 @@ create function test.no_price_req(p_ids uuid[]) returns boolean language sql sta
                      from public.crew_request_mail_rows(p_ids) r
                      cross join lateral (select (to_jsonb(r) - 'notification_id' - 'project_id' - 'crew_request_id')::text as v) t),
                   true) $$;
--- What the company reads of a crew slot: exactly the name and whether a certificate is missing (J12 7).
+-- What the company reads of a crew slot: exactly the name and whether a certificate is missing (J12 7), and since U.7
+-- the id of the place for Terugsturen (0107), which says nothing about who he is.
 create function test.names_only(p_project uuid) returns boolean language sql stable as $$
   select coalesce(bool_and((select array_agg(k order by k) from jsonb_object_keys(s) k)
-                           = array['assignmentId', 'missing', 'name', 'requestId', 'roleId', 'shiftId', 'state']::text[]), true)
+                           = array['assignmentId', 'missing', 'name', 'requestId', 'roleId', 'shiftId', 'slotId', 'state']::text[]), true)
     from jsonb_array_elements(public.crew_request_names(p_project) -> 'slots') s $$;
 create function test.req_rows(k text) returns jsonb language sql stable security definer as $$
   select coalesce(jsonb_agg(to_jsonb(r)), '[]') from public.crew_request_mail_rows(test.ids_of(k)) r $$;
@@ -10449,6 +10453,87 @@ select test.ok('N779 J10 per opdrachtgever of de crew zichtbaar is en hoeveel zz
 select test.ok('N780 F9: de zzp''er ziet zijn plek in de crew van die opdrachtgever en of hij deelt (0106)',
   test.got('n780') -> 'crew' ->> 'memberId' = test.id('cmUZ2')::text
   and (test.got('n780') -> 'crew' ->> 'shared')::boolean and not (test.got('n780') -> 'crew' ->> 'ended')::boolean);
+
+
+-- U.7 Akkoord in Inplannen (0107): per shift and role who said yes, in order, the terms only for owner and planner.
+-- A project of its own: the zzp'ers of the U.2 tests already have a job on prU, so a send skips them there.
+set role authenticated;
+select test.as('UP');
+select test.put('prU7', create_project(test.id('UA'), 'Akkoord', current_date + 70, current_date + 71));
+select test.put('rU7', add_project_role(test.id('prU7'), test.id('UA'), test.id('wrU')));
+reset role;
+insert into project_leads (project_id, profile_id) values (test.id('prU7'), test.id('UL'));
+select test.put('shU7', (save_shift(test.id('UP'), test.id('prU7'), null, current_date + 70, 'Laat', '16:00', '20:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('rU7'), 'count', 1))) ->> 'shiftId')::uuid);
+set role authenticated;
+select test.as('UP');
+select test.keep('n781s', save_project_inquiry(test.id('prU7'), null, null, current_date + 3,
+  jsonb_build_array(jsonb_build_object('shiftId', test.id('shU7'), 'roleId', test.id('rU7'), 'slotCount', 1)),
+  jsonb_build_array(jsonb_build_object('connectionId', test.id('cU1')), jsonb_build_object('connectionId', test.id('cU3'))),
+  '[]'::jsonb));
+select test.put('inqU7', (test.got('n781s') ->> 'inquiryId')::uuid);
+reset role;
+select test.keep('n781t', send_project_inquiry_as(test.id('UP'), test.id('inqU7'),
+  (select jsonb_object_agg(id::text, md5(id::text || 'u7')) from inquiry_recipients where inquiry_id = test.id('inqU7'))));
+create function test.u7item() returns uuid language sql stable security definer as $$
+  select id from inquiry_items where inquiry_id = test.id('inqU7') $$;
+create function test.u7resp(p_user text) returns uuid language sql stable security definer as $$
+  select r.id from inquiry_responses r join inquiry_recipients rc on rc.id = r.recipient_id join connections c on c.id = rc.connection_id
+   where rc.inquiry_id = test.id('inqU7') and c.worker_profile_id = test.id(p_user) $$;
+create function test.u7rc(p_user text) returns uuid language sql stable security definer as $$
+  select rc.id from inquiry_recipients rc join connections c on c.id = rc.connection_id
+   where rc.inquiry_id = test.id('inqU7') and c.worker_profile_id = test.id(p_user) $$;
+select respond_to_inquiry_as(test.id('UZ1'), test.id('inqU7'),
+  jsonb_build_array(jsonb_build_object('itemId', test.u7item(), 'answer', 'yes', 'terms', test.uterms())));
+update inquiry_responses set responded_at = now() - interval '1 hour' where id = test.u7resp('UZ1');
+select respond_to_inquiry_as(test.id('UZ3'), test.id('inqU7'),
+  jsonb_build_array(jsonb_build_object('itemId', test.u7item(), 'answer', 'yes', 'terms', test.uterms())));
+create function test.u7of(p_key text) returns jsonb language sql stable as $$
+  select coalesce(jsonb_agg(a order by ord), '[]') from jsonb_array_elements(test.got(p_key) -> 'answers') with ordinality x(a, ord)
+   where a ->> 'shiftId' = test.id('shU7')::text $$;
+set role authenticated;
+select test.as('UP');
+select test.keep('n781', project_provisional(test.id('prU7')));
+select test.as('UL');
+select test.keep('n782', project_provisional(test.id('prU7')));
+select test.as('UZ1');
+select test.keep('n782b', jsonb_build_object('worker', project_provisional(test.id('prU7'))));
+reset role;
+select test.ok('N781 Inplannen leest per shift en rol wie ja zei, in de volgorde van binnenkomen, met tot wanneer en zijn voorwaarden (0107)',
+  (test.got('n781') ->> 'manager')::boolean
+  and jsonb_array_length(test.u7of('n781')) = 2
+  and test.u7of('n781') -> 0 ->> 'responseId' = test.u7resp('UZ1')::text
+  and test.u7of('n781') -> 1 ->> 'responseId' = test.u7resp('UZ3')::text
+  and test.u7of('n781') -> 0 ->> 'roleId' = test.id('rU7')::text
+  and test.u7of('n781') -> 0 ->> 'recipientId' = test.u7rc('UZ1')::text
+  and test.u7of('n781') -> 0 ->> 'validUntil' is not null
+  and (test.u7of('n781') -> 0 ->> 'lapsed')::boolean is false
+  and test.u7of('n781') -> 0 -> 'terms' ->> 'source' = 'own'
+  and (test.u7of('n781') -> 0 -> 'terms' -> 'values' ->> 'rate_cents')::int = 4000);
+select test.ok('N782 de projectleider ziet wie ja zei zonder voorwaarden en zonder prijs; een zzp''er leest niets (0107)',
+  not (test.got('n782') ->> 'manager')::boolean
+  and jsonb_array_length(test.u7of('n782')) = 2
+  and test.u7of('n782') -> 0 -> 'terms' = 'null'::jsonb
+  and test.u7of('n782') -> 1 -> 'terms' = 'null'::jsonb
+  and position('4000' in test.got('n782')::text) = 0
+  and test.got('n782b') -> 'worker' = 'null'::jsonb);
+
+-- A yes past its date is Vervallen; after the akkoord the place is gone from what waits.
+update inquiry_responses set valid_until = current_date - 1 where id = test.u7resp('UZ3');
+set role authenticated;
+select test.as('UP');
+select test.keep('n783', project_provisional(test.id('prU7')));
+reset role;
+select test.keep('n783b', assign_inquiry_shifts_as(test.id('UP'), test.u7rc('UZ1'), test.id('prU7'), array[test.u7resp('UZ1')], 'assign'));
+set role authenticated;
+select test.as('UP');
+select test.keep('n783c', project_provisional(test.id('prU7')));
+reset role;
+select test.ok('N783 een ja na zijn datum staat als vervallen met de dag; na het akkoord wacht die ja niet meer (0107)',
+  (test.u7of('n783') -> 1 ->> 'lapsed')::boolean
+  and test.u7of('n783') -> 1 ->> 'lapsedOn' = current_date::text
+  and test.got('n783b') ->> 'code' = 'ok'
+  and not exists (select 1 from jsonb_array_elements(test.u7of('n783c')) a where a ->> 'responseId' = test.u7resp('UZ1')::text));
 
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;

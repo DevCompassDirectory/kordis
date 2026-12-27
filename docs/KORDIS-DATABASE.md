@@ -5393,6 +5393,13 @@ Wat de leverancier en een zzp'er in zijn crew lezen van een uitvraag (J10 tot en
 - **`crew_list`** en **`crew_member_detail`** (J13) geven `shared`: of een zzp'er instemde. Bij iemand in dienst is het leeg; hij volgt `crew_visible` per opdrachtgever.
 - **`client_detail`** (F9) geeft `crew` als de opdrachtgever de zzp'er in zijn crew heeft: het crewlid, of hij deelt, en of hij uit de crew ging.
 
+### 16.8 Akkoord in Inplannen (U.7, migratie 0107)
+
+Wat Inplannen leest van de ja's die op het akkoord wachten (J2 3 en 5). Schrijven blijft zoals sinds U.2: akkoord en Dit keer niet via `assign-inquiry` per zzp'er en project (`assign_inquiry_shifts_as`), Terugsturen via `return-crew-name`. De controles staan in `supabase/tests/test.sql`, N781 tot en met N784; de tegenproef heeft er vier bij.
+
+- **`project_provisional(project)`**: voor wie het project mag plannen (`can_manage_project`). Per ja op een shift van een verstuurde uitvraag van het project, in de volgorde van binnenkomen: `responseId`, `recipientId`, `shiftId`, `roleId`, de naam, `validUntil` (akkoord kan tot en met die dag), de eigen tijden bij een ja op andere tijden, `lapsed` en `lapsedOn`. Een vervallen ja blijft een week leesbaar. `manager` zegt of de lezer eigenaar of planner is; alleen dan staan de voorwaarden erbij (`terms`: de vaste afspraak of zijn eigen voorwaarden). Een projectleider krijgt geen voorwaarden en geen prijs; een zzp'er leest niets.
+- **`crew_request_names`** geeft per crew-plek ook `slotId`, het nummer van de plek zelf, voor Terugsturen. Het zegt niets over wie er staat.
+
 ## Openstaand voordat de eerste migratie draait
 
 **Besloten op 19-12 en verwerkt**

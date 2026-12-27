@@ -83,7 +83,7 @@ Node 26.15.1 (`.nvmrc`). Alle versies staan vast in `package.json`, zie ARCHITEC
 | `node scripts/texts.mjs pull <voorvoegsel>...` | zet de sleutels van een stap uit de documenten over, bijvoorbeeld `pull auth` |
 | `npm run build` | bouwt naar `build/client`, met de vooraf gebouwde pagina's en `__spa-fallback.html` |
 | `npm run preview` | toont `build/client` op poort 4173, zoals de host het doet |
-| `npm run db:test` | bouwt een lege lokale PostgreSQL op uit `supabase/migrations/` en draait de 1023 controles. Met `-- --mutation` de tegenproef, die 205 fouten moet geven |
+| `npm run db:test` | bouwt een lege lokale PostgreSQL op uit `supabase/migrations/` en draait de 1027 controles. Met `-- --mutation` de tegenproef, die 209 fouten moet geven |
 | `npm run db:types` | schrijft `src/core/data/database.types.ts` uit het project. Na elke migratie |
 | `npm run e2e` | de hoofdflow (2.19) en die van Planning (P.22) als test in Playwright, met de app op de laptop tegen het project. Vraagt `SUPABASE_SECRET_KEY` in `.env.local`. Eerst een keer `npm run e2e:install`. Opruimen met `supabase/admin/e2e-opruimen.sql` |
 | `npx supabase db push --remote --dry-run` | laat zien welke migraties naar het project gaan. Daarna `--yes` in plaats van `--dry-run` |

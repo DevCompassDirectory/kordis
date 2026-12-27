@@ -222,6 +222,8 @@ Wat je in Uitvragen mag, staat in J16 7. Een medewerker ziet deze stap niet.
 
 **Ontwerp Uitvragen (27-12, ARCHITECTUUR 3.135).** Een uitvraag gaat in een keer aan zzp'ers en leveranciers, in Uitvragen (J16). Sectie 10 van dit document is daarin opgegaan. Inplannen is per plek: wie ja zei, staat voorlopig op de plek met zijn voorwaarden en zijn laatste dag, en de planner geeft akkoord per plek of voor een keuze. Wie niet gekozen is, krijgt Dit keer niet. Namen van een leverancier staan direct op de plek, met Terugsturen. Bekijk antwoorden (E15), Bekijk namen, het paneel Crew aanvragen en Aanvraag intrekken vervallen hier. Andere projecten erbij (KE-23) vervalt. Nog niet gebouwd: stap U.7.
 
+**Gebouwd in U.7 (27-12, migratie 0107).** Per open plek met een ja staat de eerste in de volgorde van binnenkomen voorlopig op de plek, met Voorlopig, zijn eigen tijden, Nog {count} dagen om akkoord te geven met de datum, en voor eigenaar en planner zijn voorwaarden met waar ze vandaan komen. Akkoord geeft het akkoord op die plek, een vakje kiest hem voor de balk Akkoord geven, en het menu heeft Dit keer niet. Daaronder Zei ook ja met Deze kiezen. Een vervallen ja staat een week met Vervallen op {date}. In Wat op je wacht per zzp'er Akkoord op alles. Een crew-plek met een naam heeft Terugsturen. De projectleider ziet Wacht op akkoord van de planner, zonder voorwaarden en knoppen. De keuzes in ARCHITECTUUR 3.135.
+
 ## 9. Open punten
 
 1. **Inplannen na opzeggen.** Besloten door Pascal op 24-12: na opzeggen kan er niets meer gepland worden, ook geen eigen mensen. Wat er al staat, blijft leesbaar.

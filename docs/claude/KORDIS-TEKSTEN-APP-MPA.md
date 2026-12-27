@@ -868,6 +868,9 @@ De voorwaarden zelf staan met de teksten van Mijn voorwaarden (`terms`, hoofdstu
 | Sleutel | Tekst |
 |---|---|
 | `ask.approve.one` | Akkoord |
+| `ask.approve.waiting_one` | {name} zei ja op {count} plek. Die wacht op je akkoord. |
+| `ask.approve.waiting_other` | {name} zei ja op {count} plekken. Die wachten op je akkoord. |
+| `ask.approve.all` | Akkoord op alles |
 | `ask.approve.select` | Kies {name} op {shift} |
 | `ask.approve.bar_one` | {count} plek gekozen |
 | `ask.approve.bar_other` | {count} plekken gekozen |

@@ -21,6 +21,12 @@ import {
   type TeamPerson,
   teamPeople,
 } from "~/modules/projects/team";
+import {
+  ApprovePlace,
+  OthersYes,
+  placeAnswers,
+  type Provisional,
+} from "~/modules/asks";
 import { OpenPlaceRow } from "./OpenPlaceRow";
 import { SlotRow, type SlotRowProps } from "./SlotRow";
 
@@ -43,6 +49,20 @@ export interface DayViewProps {
   crewOf?: (person: TeamPerson) => SlotRowProps["crew"];
   /** ?shift= from the Planbord (J5 4): its day opens, and the shift scrolls into view with a short ring. */
   focusShift?: string | null;
+  /** The yes answers of the inquiries that wait for the akkoord (U.7): voorlopig on the open places. */
+  approval?: DayApproval;
+}
+
+export interface DayApproval {
+  list: Provisional[];
+  manager: boolean;
+  /** Deze kiezen per place (slotKey): who goes first, on this screen only. */
+  picks: Record<string, string[]>;
+  selected: Set<string>;
+  onToggle: (answer: Provisional, on: boolean) => void;
+  onApprove: (answer: Provisional) => void;
+  onNotThisTime: (answer: Provisional) => void;
+  onPick: (answer: Provisional) => void;
 }
 
 /** How long the ring stays around the shift that came from the address. */
@@ -108,6 +128,7 @@ export function DayView({
   onRemind,
   crewOf,
   focusShift = null,
+  approval,
 }: DayViewProps) {
   const text = useText();
   const shiftText = useShiftText();
@@ -217,6 +238,17 @@ export function DayView({
                       );
                       const open = openPlaces(shift, need.roleId);
                       const slot = { shiftId: shift.id, roleId: need.roleId };
+                      const answers = approval
+                        ? placeAnswers(
+                            approval.list,
+                            shift.id,
+                            need.roleId,
+                            open,
+                            approval.picks[slotKey(slot)],
+                          )
+                        : null;
+                      const stillOpen =
+                        open - (answers?.provisional.length ?? 0);
                       return (
                         <div
                           key={need.roleId}
@@ -256,11 +288,31 @@ export function DayView({
                                 }
                               />
                             ))}
-                            {open > 0 && (
+                            {approval &&
+                              answers &&
+                              [...answers.provisional, ...answers.lapsed].map(
+                                (a) => (
+                                  <ApprovePlace
+                                    key={a.responseId}
+                                    answer={a}
+                                    manager={approval.manager && canEdit}
+                                    shiftName={shift.name}
+                                    selected={approval.selected.has(
+                                      a.responseId,
+                                    )}
+                                    onToggle={(on) => approval.onToggle(a, on)}
+                                    onApprove={() => approval.onApprove(a)}
+                                    onNotThisTime={() =>
+                                      approval.onNotThisTime(a)
+                                    }
+                                  />
+                                ),
+                              )}
+                            {stillOpen > 0 && (
                               <OpenPlaceRow
                                 projectId={projectId}
                                 role={role}
-                                open={open}
+                                open={stillOpen}
                                 slot={slot}
                                 daySlots={slotsOfRoleOnDay(
                                   planning,
@@ -280,6 +332,14 @@ export function DayView({
                               />
                             )}
                           </ul>
+                          {approval && answers && (
+                            <OthersYes
+                              others={answers.others}
+                              manager={approval.manager && canEdit}
+                              canPick={open > 0}
+                              onPick={approval.onPick}
+                            />
+                          )}
                           {count.over > 0 && canEdit && (
                             <Button
                               size="sm"

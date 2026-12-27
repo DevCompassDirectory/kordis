@@ -191,5 +191,8 @@
   "approve.return.body": "{supplier} krijgt een melding en kiest iemand anders voor {shift}. Tot dan staat de plek op Aangevraagd.",
   "approve.return.confirm": "Terugsturen",
   "approve.return.done": "{supplier} kiest iemand anders voor deze plek.",
-  "who.details": "Meer over {name}"
+  "who.details": "Meer over {name}",
+  "approve.waiting_one": "{name} zei ja op {count} plek. Die wacht op je akkoord.",
+  "approve.waiting_other": "{name} zei ja op {count} plekken. Die wachten op je akkoord.",
+  "approve.all": "Akkoord op alles"
 }

@@ -13,6 +13,7 @@ import { Navigate, useLocation, useSearchParams } from "react-router";
 import { hasPermission } from "~/core/auth/permissions";
 import { useActiveParty } from "~/core/auth/activeParty";
 import { errorText } from "~/core/data/functionError";
+import "~/core/i18n/ask";
 import "~/core/i18n/hire";
 import { useText } from "~/core/i18n/useText";
 import { DetailLayout, WaitingList } from "~/core/patterns";
@@ -37,6 +38,16 @@ import { TeamOverview } from "~/modules/projects/components/team/TeamOverview";
 import { WhoCanStill } from "~/modules/projects/components/team/WhoCanStill";
 import { WhoPanel } from "~/modules/projects/components/team/WhoPanel";
 import { JobProposals } from "~/modules/jobs";
+import {
+  ApproveBar,
+  ApproveDialog,
+  fetchProvisional,
+  NotThisTimeDialog,
+  placeAnswers,
+  type Provisional,
+  provisionalKey,
+  ReturnCrewDialog,
+} from "~/modules/asks";
 import { CancelDialog } from "~/modules/projects/components/CancelDialog";
 import { MessagesDialog } from "~/modules/projects/components/MessagesDialog";
 import { PersonGrid } from "~/modules/projects/components/team/PersonGrid";
@@ -69,6 +80,7 @@ import {
   setAssignmentRole,
   type Slot,
   slotFromKey,
+  openPlaces,
   slotKey,
   type StaffCandidate,
   type TeamPerson,
@@ -135,6 +147,21 @@ export default function ProjectTeamTab() {
     queryKey: crewRequestsKey(project.id),
     queryFn: () => fetchCrewRequests(project.id),
   });
+  // The yes answers that wait for the akkoord (U.7, J2 3 and 5).
+  const provisional = useQuery({
+    queryKey: provisionalKey(project.id),
+    queryFn: () => fetchProvisional(project.id),
+  });
+  const [approveSel, setApproveSel] = useState<Set<string>>(new Set());
+  const [picks, setPicks] = useState<Record<string, string[]>>({});
+  const [approving, setApproving] = useState<Provisional[]>([]);
+  const [notThisTimeOf, setNotThisTimeOf] = useState<Provisional[]>([]);
+  const [returning, setReturning] = useState<{
+    slotId: string;
+    name: string;
+    supplier: string;
+    shift: string;
+  } | null>(null);
   const [namesOf, setNamesOf] = useState<string | null>(null);
   const [slotWithdraw, setSlotWithdraw] = useState<{
     assignmentId: string;
@@ -203,6 +230,12 @@ export default function ProjectTeamTab() {
     });
     await queryClient.invalidateQueries({
       queryKey: crewRequestsKey(project.id),
+    });
+    await queryClient.invalidateQueries({
+      queryKey: provisionalKey(project.id),
+    });
+    await queryClient.invalidateQueries({
+      queryKey: ["projectAsks", project.id],
     });
   };
 
@@ -613,6 +646,72 @@ export default function ProjectTeamTab() {
     }),
   );
 
+  // U.7: who stands voorlopig on a place, per zzp'er, with Akkoord op alles for owner and planner (J2 5).
+  const approvals = provisional.data ?? null;
+  const manager = (approvals?.manager ?? false) && canEdit;
+  const onPlaces: Provisional[] = approvals
+    ? plan.shifts.flatMap((shift) =>
+        shift.needs.flatMap(
+          (need) =>
+            placeAnswers(
+              approvals.answers,
+              shift.id,
+              need.roleId,
+              openPlaces(shift, need.roleId),
+              picks[slotKey({ shiftId: shift.id, roleId: need.roleId })],
+            ).provisional,
+        ),
+      )
+    : [];
+  const perRecipient = new Map<string, Provisional[]>();
+  for (const a of onPlaces)
+    perRecipient.set(a.recipientId, [...(perRecipient.get(a.recipientId) ?? []), a]);
+  const approveWaiting = manager
+    ? [...perRecipient.values()].map((answers) => ({
+        key: `approve-${answers[0]?.recipientId ?? ""}`,
+        text: text("ask.approve.waiting", {
+          name: answers[0]?.name ?? "",
+          count: answers.length,
+        }),
+        action: (
+          <Button size="sm" onClick={() => setApproving(answers)}>
+            {text("ask.approve.all")}
+          </Button>
+        ),
+      }))
+    : [];
+  const chosenApprovals = onPlaces.filter((a) => approveSel.has(a.responseId));
+  const approval = approvals
+    ? {
+        list: approvals.answers,
+        manager,
+        picks,
+        selected: approveSel,
+        onToggle: (answer: Provisional, on: boolean) =>
+          setApproveSel((current) => {
+            const next = new Set(current);
+            if (on) next.add(answer.responseId);
+            else next.delete(answer.responseId);
+            return next;
+          }),
+        onApprove: (answer: Provisional) => setApproving([answer]),
+        onNotThisTime: (answer: Provisional) =>
+          setNotThisTimeOf(
+            approvals.answers.filter(
+              (a) => a.recipientId === answer.recipientId && !a.lapsed,
+            ),
+          ),
+        onPick: (answer: Provisional) =>
+          setPicks((current) => {
+            const key = slotKey({ shiftId: answer.shiftId, roleId: answer.roleId });
+            return {
+              ...current,
+              [key]: [answer.responseId, ...(current[key] ?? []).filter((id) => id !== answer.responseId)],
+            };
+          }),
+      }
+    : undefined;
+
   const chosenShifts = slots
     .map((s) => {
       const shift = plan.shifts.find((x) => x.id === s.shiftId);
@@ -677,6 +776,7 @@ export default function ProjectTeamTab() {
           ...signedOffWaiting,
           ...crewSignedOffWaiting,
           ...noAnswerWaiting,
+          ...approveWaiting,
           ...timesWaiting,
           ...crewChangedWaiting,
         ]}
@@ -772,6 +872,9 @@ export default function ProjectTeamTab() {
                 }
                 crewOf={(person) => {
                   const request = crewRequestOf(crew.data, person.id);
+                  const slot = crew.data?.slots.find(
+                    (s) => s.assignmentId === person.id,
+                  );
                   if (!request) return undefined;
                   const may =
                     canRequestCrew && canEdit && crewRequestRuns(request);
@@ -784,13 +887,33 @@ export default function ProjectTeamTab() {
                     onWithdrawRequest: may
                       ? () => setRequestWithdraw(request)
                       : undefined,
+                    onReturn:
+                      may && slot?.slotId && person.name
+                        ? () =>
+                            setReturning({
+                              slotId: slot.slotId,
+                              name: person.name ?? "",
+                              supplier: request.supplierName,
+                              shift:
+                                plan.shifts.find((s) => s.id === slot.shiftId)
+                                  ?.name ?? "",
+                            })
+                        : undefined,
                   };
                 }}
+                approval={approval}
               />
             ) : (
               teamPeopleList
             )}
           </div>
+          {manager && view === "day" && (
+            <ApproveBar
+              count={chosenApprovals.length}
+              onClear={() => setApproveSel(new Set())}
+              onSubmit={() => setApproving(chosenApprovals)}
+            />
+          )}
           {canEdit && view === "day" && (
             <SelectionBar
               count={selected.size}
@@ -825,6 +948,30 @@ export default function ProjectTeamTab() {
         />
       )}
 
+      <ApproveDialog
+        projectId={project.id}
+        answers={approving}
+        onClose={() => setApproving([])}
+        onDone={() => {
+          setApproveSel(new Set());
+          setPicks({});
+          void refresh();
+        }}
+      />
+      <NotThisTimeDialog
+        projectId={project.id}
+        answers={notThisTimeOf}
+        onClose={() => setNotThisTimeOf([])}
+        onDone={() => {
+          setApproveSel(new Set());
+          void refresh();
+        }}
+      />
+      <ReturnCrewDialog
+        target={returning}
+        onClose={() => setReturning(null)}
+        onDone={() => void refresh()}
+      />
       <TimesProposalDialog
         proposal={viewing}
         onClose={() => setViewing(null)}

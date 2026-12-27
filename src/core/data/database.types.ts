@@ -9273,6 +9273,7 @@ export type Database = {
         }[]
       }
       project_planning: { Args: { p_project: string }; Returns: Json }
+      project_provisional: { Args: { p_project: string }; Returns: Json }
       project_role_certificates_json: {
         Args: { p_role: string }
         Returns: Json
