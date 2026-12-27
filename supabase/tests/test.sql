@@ -5205,11 +5205,12 @@ with x as (insert into dossiers (booking_id, checklist_version_id, outcome)
            select test.id('bP4'), checklist_version_id, 'independent' from project_roles where id = test.id('rP4') returning id)
 select test.put('dP4', id) from x;
 select test.keep('n742', confirm_planning(test.id('O'), test.id('prP4')));
-select test.ok('N742 na het afronden bevestigt opnieuw bevestigen hem, en wie hij meenam met hem',
-  test.got('n742') ->> 'code' = 'ok' and (test.got('n742') ->> 'waitingDossier')::int = 0
-  and (select confirmed_at is not null from shift_assignments where id = test.id('aZ1'))
-  and (select confirmed_at is not null from shift_assignments where id = test.id('aCh'))
-  and exists (select 1 from notifications where profile_id = test.id('Z1') and kind = 'planning_confirmed'));
+select test.ok('N742 afgerond is niet meer genoeg: zolang het dossier niet is vastgelegd en getekend, wachten hij en wie hij meenam (0109)',
+  test.got('n742') ->> 'code' = 'ok' and (test.got('n742') ->> 'waitingDossier')::int = 2
+  and (select confirmed_at is null from shift_assignments where id = test.id('aZ1'))
+  and (select confirmed_at is null from shift_assignments where id = test.id('aCh'))
+  and (select assignment_wait(a) = 'dossier' from shift_assignments a where a.id = test.id('aZ1'))
+  and not exists (select 1 from notifications where profile_id = test.id('Z1') and kind = 'planning_confirmed'));
 delete from notifications where id::text in (select jsonb_array_elements_text(test.got('n741') -> 'notificationIds')
                                              union select jsonb_array_elements_text(test.got('n742') -> 'notificationIds'));
 delete from dossiers where id = test.id('dP4');
@@ -10819,6 +10820,290 @@ select test.ok('N796 in de bel staat dat de uitvraag is aangepast; wie eruit is 
                and x -> 'target' = '{"side": "worker"}'::jsonb)
   and exists (select 1 from jsonb_array_elements(test.got('n796b')) x where x ->> 'kind' = 'ask_changed' and (x ->> 'ok')::boolean
                and x -> 'target' ->> 'inquiryId' = test.id('inqU9')::text and x -> 'vars' ->> 'projectName' = 'Werkbaar'));
+
+-- ------------------------------------------------------------------ R.1 Bevestigd na tekenen (0109)
+-- A project of its own with two shifts; Z1 and Z2 each have a job on both, UZ1 is taken along by Z1 on the first.
+reset role;
+with x as (insert into projects (org_id, name, starts_on, ends_on) values (test.id('A'), 'Tekenen', current_date + 40, current_date + 41) returning id)
+select test.put('prRT', id) from x;
+set role authenticated;
+select test.as('O');
+select test.put('rRT', add_project_role(test.id('prRT'), test.id('A'), test.id('wrP4')));
+reset role;
+with x as (insert into shifts (project_id, org_id, day, name, starts_at, ends_at) values
+  (test.id('prRT'), test.id('A'), current_date + 40, 'Opbouw',
+   (current_date + 40 + time '08:00') at time zone 'Europe/Amsterdam', (current_date + 40 + time '16:00') at time zone 'Europe/Amsterdam')
+  returning id) select test.put('shRT1', id) from x;
+with x as (insert into shifts (project_id, org_id, day, name, starts_at, ends_at) values
+  (test.id('prRT'), test.id('A'), current_date + 41, 'Show',
+   (current_date + 41 + time '08:00') at time zone 'Europe/Amsterdam', (current_date + 41 + time '16:00') at time zone 'Europe/Amsterdam')
+  returning id) select test.put('shRT2', id) from x;
+select test.job('bRT1', 'prRT', 'Z1', 40, 41, 'accepted', 'P');
+select test.job('bRT2', 'prRT', 'Z2', 40, 41, 'accepted', 'P');
+reset role;
+select test.svc($$insert into bookings (id, project_id, hiring_org_id, worker_profile_id, worker_org_id, parent_booking_id, chain_kind,
+                    starts_on, ends_on, terms_set_id, state, supervision, invited_at, responded_at) values
+  (test.put('bRT3', gen_random_uuid()), test.id('prRT'), test.id('Z1org'), test.id('UZ1'), test.id('UZ1org'), test.id('bRT1'), 'subcontract',
+   current_date + 40, current_date + 40, test.id('tsSub'), 'accepted', 'own', now(), now())$$);
+insert into shift_assignments (shift_id, project_role_id, kind, booking_id, state)
+select s, test.id('rRT'), 'booking', b, 'accepted'
+  from unnest(array[test.id('shRT1'), test.id('shRT2')]) s, unnest(array[test.id('bRT1'), test.id('bRT2')]) b;
+insert into shift_assignments (shift_id, project_role_id, kind, booking_id, state)
+values (test.id('shRT1'), test.id('rRT'), 'booking', test.id('bRT3'), 'accepted');
+create function test.rta(p_booking text, p_shift text) returns uuid language sql stable security definer as $$
+  select id from shift_assignments where booking_id = test.id(p_booking) and shift_id = test.id(p_shift) $$;
+create function test.rtwait(p_booking text, p_shift text) returns text language sql stable security definer as $$
+  select assignment_wait(a) from shift_assignments a where a.id = test.rta(p_booking, p_shift) $$;
+create function test.rtdossier(k text, p_booking text) returns uuid language sql security definer as $$
+  with x as (insert into public.dossiers (booking_id, checklist_version_id, state, outcome, answers_confirmed_by, answers_confirmed_at,
+                                          locked_at, locked_by, snapshot, snapshot_hash)
+             select test.id(p_booking), checklist_version_id, 'locked', 'independent', test.id('P'), now(), now(), test.id('P'),
+                    '{"content": {}}'::jsonb, md5(p_booking) from public.project_roles where id = test.id('rRT') returning id)
+  select test.put(k, id) from x $$;
+create function test.rtdoc(p_dossier text) returns uuid language sql stable security definer as $$
+  select id from documents where generated_from_dossier_id = test.id(p_dossier) and agreement_state <> 'withdrawn' $$;
+create function test.rtconfirmed(p_profile text) returns bigint language sql stable security definer as $$
+  select count(*) from notifications where profile_id = test.id(p_profile) and kind = 'planning_confirmed' and subject_id = test.id('prRT') $$;
+
+select test.keep('n797', jsonb_build_object('none', test.rtwait('bRT1', 'shRT1')));
+select test.rtdossier('dRT1', 'bRT1');
+select test.rtdossier('dRT2', 'bRT2');
+select test.keep('n797', test.got('n797') || jsonb_build_object('locked', test.rtwait('bRT1', 'shRT1'),
+  'one', attach_confirmation_as(test.id('P'), test.id('dRT1'), 'A/rt1.pdf', repeat('1', 64), 'tokRT1', '10.0.0.1', 'proef', '# Opdrachtbevestiging'),
+  'two', attach_confirmation_as(test.id('P'), test.id('dRT2'), 'A/rt2.pdf', repeat('2', 64), 'tokRT2', '10.0.0.1', 'proef', '# Opdrachtbevestiging')));
+select test.keep('n797', test.got('n797') || jsonb_build_object('signature', test.rtwait('bRT1', 'shRT1'),
+  'chain', test.rtwait('bRT3', 'shRT1')));
+select test.ok('N797 zonder dossier en vastgelegd zonder bevestiging wacht de plek op het dossier; met de bevestiging op de handtekening (0109)',
+  test.got('n797') ->> 'none' = 'dossier' and test.got('n797') ->> 'locked' = 'dossier'
+  and test.got('n797') -> 'one' ->> 'code' = 'ok' and test.got('n797') -> 'two' ->> 'code' = 'ok'
+  and test.got('n797') ->> 'signature' = 'signature' and test.got('n797') ->> 'chain' = 'signature'
+  and not booking_dossier_done(test.id('bRT1')));
+
+-- Z2 signs before the planning is confirmed: nothing more happens (extra 1).
+select test.keep('n798', submit_signature_as(null, 'tokRT2', null, 'Z2 Test', repeat('2', 64), '10.0.0.2', 'proef'));
+select test.ok('N798 de laatste handtekening voor Planning bevestigen: klaar, maar niets bevestigd en geen melding (0109)',
+  test.got('n798') ->> 'code' = 'ok' and (test.got('n798') ->> 'complete')::boolean
+  and test.got('n798') -> 'notificationIds' = '[]'::jsonb
+  and booking_dossier_done(test.id('bRT2')) and test.rtwait('bRT2', 'shRT1') is null
+  and (select bool_and(confirmed_at is null) from shift_assignments where booking_id = test.id('bRT2'))
+  and test.rtconfirmed('Z2') = 0);
+
+select test.keep('n799', confirm_planning(test.id('O'), test.id('prRT')));
+set role authenticated;
+select test.as('P');
+select test.keep('n799p', (select jsonb_object_agg(x ->> 'id', x -> 'waiting')
+                             from jsonb_array_elements(project_planning(test.id('prRT')) -> 'shifts') s, jsonb_array_elements(s -> 'people') x));
+reset role;
+select test.ok('N799 Planning bevestigen bevestigt wie getekend heeft; Z1 en wie hij meenam wachten op de handtekening (0109)',
+  test.got('n799') ->> 'code' = 'ok' and (test.got('n799') ->> 'waitingDossier')::int = 2
+  and (select bool_and(confirmed_at is not null) from shift_assignments where booking_id = test.id('bRT2'))
+  and (select bool_and(confirmed_at is null) from shift_assignments where booking_id in (test.id('bRT1'), test.id('bRT3')))
+  and test.rtconfirmed('Z2') = 1 and test.rtconfirmed('Z1') = 0
+  and test.got('n799p') ->> test.rta('bRT1', 'shRT1')::text = 'signature'
+  and test.got('n799p') -> test.rta('bRT2', 'shRT1')::text = 'null'::jsonb);
+
+-- The company withdraws the confirmation of Z1: he waits on the dossier, and it can be locked again.
+select test.keep('n800', jsonb_build_object('withdrawn', withdraw_agreement_as(test.id('P'), test.rtdoc('dRT1'))));
+select test.keep('n800', test.got('n800') || jsonb_build_object('wait', test.rtwait('bRT1', 'shRT1'),
+  'relock', lock_dossier_as(test.id('P'), test.id('dRT1')) ->> 'code',
+  'again', attach_confirmation_as(test.id('P'), test.id('dRT1'), 'A/rt1b.pdf', repeat('3', 64), 'tokRT1b', '10.0.0.1', 'proef', '# Opdrachtbevestiging')));
+select test.ok('N800 een ingetrokken bevestiging: de plek wacht weer op het dossier, en vastleggen maakt een nieuwe (0109)',
+  test.got('n800') -> 'withdrawn' ->> 'code' = 'ok' and test.got('n800') ->> 'wait' = 'dossier'
+  and test.got('n800') ->> 'relock' = 'resume' and test.got('n800') -> 'again' ->> 'code' = 'ok'
+  and test.rtwait('bRT1', 'shRT1') = 'signature'
+  and (select count(*) = 2 from documents where generated_from_dossier_id = test.id('dRT1') and kind = 'agreement'));
+
+-- His link expired: Herinneren gives it a new term.
+select test.svc($$update signature_requests set expires_at = now() - interval '1 day', sent_at = now() - interval '2 days'
+                   where document_id = test.rtdoc('dRT1') and signer_profile_id = test.id('Z1')$$);
+select test.keep('n801', remind_signature_as(test.id('P'),
+  (select id from signature_requests where document_id = test.rtdoc('dRT1') and signer_profile_id = test.id('Z1')), 'tokRT1c'));
+select test.ok('N801 Herinneren bij een verlopen link geeft een nieuwe termijn en een nieuwe link (0109)',
+  test.got('n801') ->> 'code' = 'ok'
+  and (select expires_at > now() + interval '1 day' from signature_requests where document_id = test.rtdoc('dRT1') and signer_profile_id = test.id('Z1'))
+  and exists (select 1 from access_tokens where token_hash = 'tokRT1c' and expires_at > now() + interval '1 day'));
+
+set role authenticated;
+select test.as('P');
+select test.keep('n801p', (select x -> 'signatureRequestId' from jsonb_array_elements(project_people(test.id('prRT')) -> 'people') x
+                            where (x ->> 'id')::uuid = test.id('bRT1')));
+reset role;
+-- Z1 signs after the planning was confirmed: he and whom he took along are confirmed, and hear it once.
+select test.keep('n802', submit_signature_as(null, 'tokRT1c', null, 'Z1 Test', repeat('3', 64), '10.0.0.2', 'proef'));
+select test.ok('N802 de laatste handtekening na Planning bevestigen: zijn plekken en die van wie hij meenam zijn bevestigd, met een melding (0109)',
+  test.got('n802') ->> 'code' = 'ok' and (test.got('n802') ->> 'complete')::boolean
+  and jsonb_array_length(test.got('n802') -> 'notificationIds') = 2
+  and (select bool_and(confirmed_at is not null) from shift_assignments where booking_id in (test.id('bRT1'), test.id('bRT3')))
+  and test.rtconfirmed('Z1') = 1 and test.rtconfirmed('UZ1') = 1);
+
+-- Again: nothing new (extra 2).
+select test.keep('n803', jsonb_build_object('again', to_jsonb(confirm_booking_places(test.id('bRT1'), test.id('P'))),
+  'child', to_jsonb(confirm_booking_places(test.id('bRT3'), test.id('P')))));
+select test.ok('N803 nog een keer bevestigen na tekenen geeft geen tweede melding (0109)',
+  test.got('n803') -> 'again' = '[]'::jsonb and test.got('n803') -> 'child' = '[]'::jsonb
+  and test.rtconfirmed('Z1') = 1 and test.rtconfirmed('UZ1') = 1);
+
+-- Z1 signs off for his first shift after signing (extra 3).
+select test.keep('n804', sign_off(test.id('Z1'), array[test.rta('bRT1', 'shRT1')]));
+select test.ok('N804 afmelden na een getekende bevestiging: het dossier blijft vastgelegd en de bevestiging getekend (0109)',
+  test.got('n804') ->> 'code' = 'ok' and test.got('n804') -> 'proposalId' = 'null'::jsonb
+  and (select state = 'locked' from dossiers where id = test.id('dRT1'))
+  and (select agreement_state = 'signed' and withdrawn_at is null from documents where id = test.rtdoc('dRT1'))
+  and (select state = 'signed_off' from shift_assignments where id = test.rta('bRT1', 'shRT1')));
+
+-- Z2 proposes someone when he signs off: not himself, not who is already on those shifts (extra 5), with a name.
+select test.keep('n805', jsonb_build_object(
+  'self', sign_off(test.id('Z2'), array[test.rta('bRT2', 'shRT1'), test.rta('bRT2', 'shRT2')], '{"name": "Zelf", "email": "z2@TEST.nl"}'),
+  'taken', sign_off(test.id('Z2'), array[test.rta('bRT2', 'shRT1'), test.rta('bRT2', 'shRT2')], '{"name": "Z1", "email": "z1@test.nl"}'),
+  'chain', sign_off(test.id('Z2'), array[test.rta('bRT2', 'shRT1')], '{"name": "Mee", "email": "uz1@test.nl"}'),
+  'name', sign_off(test.id('Z2'), array[test.rta('bRT2', 'shRT1')], '{"name": " ", "email": "vera@test.nl"}'),
+  'email', sign_off(test.id('Z2'), array[test.rta('bRT2', 'shRT1')], '{"name": "Vera", "email": "geen adres"}')));
+select test.ok('N805 een voorstel voor zichzelf, voor wie er al staat, zonder naam of zonder adres wordt geweigerd, en niets is afgemeld (0109)',
+  test.got('n805') -> 'self' ->> 'reason' = 'self' and test.got('n805') -> 'taken' ->> 'reason' = 'taken'
+  and test.got('n805') -> 'chain' ->> 'reason' = 'taken'
+  and test.got('n805') -> 'name' ->> 'field' = 'name' and test.got('n805') -> 'email' ->> 'field' = 'email'
+  and (select bool_and(state = 'accepted') from shift_assignments where booking_id = test.id('bRT2'))
+  and not exists (select 1 from replacement_proposals where booking_id = test.id('bRT2')));
+
+select test.keep('n806', sign_off(test.id('Z2'), array[test.rta('bRT2', 'shRT1'), test.rta('bRT2', 'shRT2')],
+  '{"name": "Vera Vervanger", "email": " Vera@Test.nl "}'));
+select test.put('rpRT', (test.got('n806') ->> 'proposalId')::uuid);
+select test.ok('N806 afmelden met een voorstel: een open voorstel voor die shifts, de planners horen het, geen losse afmelding (0109)',
+  test.got('n806') ->> 'code' = 'ok'
+  and (select state = 'open' and email = 'vera@test.nl' and name = 'Vera Vervanger' and parent_booking_id is null
+         and proposed_by = test.id('Z2') from replacement_proposals where id = test.id('rpRT'))
+  and (select count(*) = 2 from replacement_proposal_places where proposal_id = test.id('rpRT'))
+  and (select count(*) = 2 from notifications where kind = 'replacement_proposed' and subject_id = test.id('prRT')
+        and detail_id = test.id('rpRT') and profile_id in (test.id('O'), test.id('P')))
+  and not exists (select 1 from notifications where kind = 'shift_signed_off'
+                   and detail_id in (test.rta('bRT2', 'shRT1'), test.rta('bRT2', 'shRT2'))));
+
+set role authenticated;
+select test.as('Z2');
+select test.keep('n807', jsonb_build_object('table', (select count(*) from replacement_proposals),
+  'own', booking_replacement_proposals(test.id('bRT2'))));
+select test.as('P');
+select test.keep('n807', test.got('n807') || jsonb_build_object('planner', (select count(*) from replacement_proposals where id = test.id('rpRT')),
+  'places', (select count(*) from replacement_proposal_places where proposal_id = test.id('rpRT'))));
+select test.as('X');
+select test.keep('n807', test.got('n807') || jsonb_build_object('stranger', (select count(*) from replacement_proposals),
+  'strangerOwn', booking_replacement_proposals(test.id('bRT2'))));
+reset role;
+select test.as('P');
+select test.keep('n807', test.got('n807') || jsonb_build_object('item', (select notification_item(n) from notifications n
+  where n.profile_id = test.id('P') and n.kind = 'replacement_proposed' and n.detail_id = test.id('rpRT'))));
+select test.ok('N807 wie het voorstel leest: de planner met de melding; de zzp''er alleen het zijne, zonder of het netwerk hem kent (0109)',
+  (test.got('n807') ->> 'table')::int = 0
+  and jsonb_array_length(test.got('n807') -> 'own') = 1 and not (test.got('n807') -> 'own' -> 0) ? 'connectionId'
+  and test.got('n807') -> 'own' -> 0 ->> 'name' = 'Vera Vervanger'
+  and (test.got('n807') ->> 'planner')::int = 1 and (test.got('n807') ->> 'places')::int = 2
+  and test.got('n807') -> 'item' ->> 'ok' = 'true'
+  and test.got('n807') -> 'item' -> 'vars' ->> 'name' = person_name(test.id('Z2'))
+  and test.got('n807') -> 'item' -> 'vars' ->> 'replacement' = 'Vera Vervanger'
+  and (test.got('n807') ->> 'stranger')::int = 0 and test.got('n807') -> 'strangerOwn' = '[]'::jsonb);
+
+select test.keep('n808', jsonb_build_object('worker', decline_replacement(test.id('Z1'), test.id('rpRT')),
+  'stranger', decline_replacement(test.id('X'), test.id('rpRT')),
+  'ok', decline_replacement(test.id('P'), test.id('rpRT')),
+  'again', decline_replacement(test.id('P'), test.id('rpRT'))));
+select test.ok('N808 Dit keer niet: alleen eigenaar of planner, een keer; wie voorstelde hoort het (0109)',
+  test.got('n808') -> 'worker' ->> 'code' = 'not_found' and test.got('n808') -> 'stranger' ->> 'code' = 'not_found'
+  and test.got('n808') -> 'ok' ->> 'code' = 'ok' and test.got('n808') -> 'again' ->> 'reason' = 'decided'
+  and (select state = 'declined' and decided_by = test.id('P') from replacement_proposals where id = test.id('rpRT'))
+  and exists (select 1 from notifications where profile_id = test.id('Z2') and kind = 'replacement_declined'
+               and subject_id = test.id('bRT2') and detail_id = test.id('rpRT')));
+
+-- UZ1, taken along by Z1, proposes someone: that is for Z1 to decide, not the company.
+select test.keep('n809', sign_off(test.id('UZ1'), array[test.rta('bRT3', 'shRT1')], '{"name": "Wim Werk", "email": "wim@test.nl"}'));
+select test.put('rpRT2', (test.got('n809') ->> 'proposalId')::uuid);
+select test.keep('n809', test.got('n809') || jsonb_build_object('planner', take_replacement(test.id('P'), test.id('rpRT2')),
+  'parent', take_replacement(test.id('Z1'), test.id('rpRT2')), 'twice', take_replacement(test.id('Z1'), test.id('rpRT2'))));
+select test.ok('N809 in een keten gaat het voorstel naar de zzp''er boven hem; Uitnodigen geeft de shifts die nog komen (0109)',
+  test.got('n809') ->> 'code' = 'ok'
+  and (select parent_booking_id = test.id('bRT1') from replacement_proposals where id = test.id('rpRT2'))
+  and exists (select 1 from notifications where profile_id = test.id('Z1') and kind = 'replacement_proposed'
+               and subject_id = test.id('bRT3') and detail_id = test.id('rpRT2'))
+  and not exists (select 1 from notifications where kind = 'replacement_proposed' and detail_id = test.id('rpRT2')
+                   and profile_id in (test.id('O'), test.id('P')))
+  and test.got('n809') -> 'planner' ->> 'code' = 'not_found'
+  and test.got('n809') -> 'parent' ->> 'code' = 'ok' and test.got('n809') -> 'parent' ->> 'email' = 'wim@test.nl'
+  and test.got('n809') -> 'parent' -> 'shifts' = jsonb_build_array(jsonb_build_object('shiftId', test.id('shRT1'), 'roleId', test.id('rRT')))
+  and test.got('n809') -> 'twice' ->> 'reason' = 'decided'
+  and (select state = 'taken' from replacement_proposals where id = test.id('rpRT2')));
+
+-- A proposal whose shifts have begun lapses (extra 4).
+insert into replacement_proposals (id, project_id, booking_id, proposed_by, name, email)
+values (test.put('rpRT3', gen_random_uuid()), test.id('prRT'), test.id('bRT1'), test.id('Z1'), 'Laat', 'laat@test.nl'),
+       (test.put('rpRT4', gen_random_uuid()), test.id('prRT'), test.id('bRT1'), test.id('Z1'), 'Later', 'later@test.nl');
+insert into replacement_proposal_places (proposal_id, assignment_id)
+values (test.id('rpRT3'), test.rta('bRT1', 'shRT1')), (test.id('rpRT4'), test.rta('bRT1', 'shRT1'));
+update shifts set day = current_date - 1, starts_at = (current_date - 1 + time '08:00') at time zone 'Europe/Amsterdam',
+                  ends_at = (current_date - 1 + time '16:00') at time zone 'Europe/Amsterdam'
+ where id = test.id('shRT1');
+select test.keep('n810', jsonb_build_object('take', take_replacement(test.id('P'), test.id('rpRT3')), 'lapsed', lapse_replacements()));
+select test.ok('N810 een voorstel waarvan de shifts al begonnen zijn, vervalt: bij Uitnodigen en vanzelf (0109)',
+  test.got('n810') -> 'take' ->> 'reason' = 'lapsed' and (test.got('n810') ->> 'lapsed')::int >= 1
+  and (select bool_and(state = 'lapsed' and decided_at is not null) from replacement_proposals where id in (test.id('rpRT3'), test.id('rpRT4'))));
+
+-- R.2: the mails of a proposal, without the name or the address of the one proposed.
+select test.keep('n811', (select jsonb_agg(to_jsonb(m)) from planning_mail_rows(array(
+  select id from notifications where kind in ('replacement_proposed', 'replacement_declined') and detail_id in (test.id('rpRT'), test.id('rpRT2')))) m));
+select test.ok('N811 de mails van een voorstel: aan de planners, aan de zzp''er boven hem en aan wie voorstelde, zonder wie hij voordroeg (0109)',
+  (select count(*) = (select count(*) from planning_recipients(test.id('prRT'))) from jsonb_array_elements(test.got('n811')) x where x ->> 'kind' = 'replacement_proposed' and x ->> 'audience' = 'company'
+     and x ->> 'person_name' = person_name(test.id('Z2')) and jsonb_array_length(x -> 'shifts') = 2)
+  and (select count(*) = 1 from jsonb_array_elements(test.got('n811')) x where x ->> 'kind' = 'replacement_proposed' and x ->> 'audience' = 'worker'
+     and (x ->> 'booking_id')::uuid = test.id('bRT1') and lower(x ->> 'to_email') = 'z1@test.nl')
+  and (select count(*) = 1 from jsonb_array_elements(test.got('n811')) x where x ->> 'kind' = 'replacement_declined'
+     and (x ->> 'booking_id')::uuid = test.id('bRT2') and lower(x ->> 'to_email') = 'z2@test.nl' and x ->> 'org_name' = org_display_name(test.id('A')))
+  and position('vera' in lower(test.got('n811')::text)) = 0 and position('wim' in lower(test.got('n811')::text)) = 0);
+
+-- R.4: what the screens read. A fresh open proposal by Z2 on his second shift... Z2 signed off both, so one by Z1's
+-- shift 2 (still his) through the service, to read it as planner, as the zzp'er above and as a stranger.
+insert into replacement_proposals (id, project_id, booking_id, proposed_by, name, email)
+values (test.put('rpRT5', gen_random_uuid()), test.id('prRT'), test.id('bRT1'), test.id('Z1'), 'Rita', 'rita@test.nl');
+insert into replacement_proposal_places (proposal_id, assignment_id) values (test.id('rpRT5'), test.rta('bRT1', 'shRT2'));
+insert into replacement_proposals (id, project_id, booking_id, parent_booking_id, proposed_by, name, email)
+values (test.put('rpRT6', gen_random_uuid()), test.id('prRT'), test.id('bRT3'), test.id('bRT1'), test.id('UZ1'), 'Kees', 'kees@test.nl');
+set role authenticated;
+select test.as('P');
+select test.keep('n812', jsonb_build_object('planner', project_replacement_proposals(test.id('prRT')),
+  'people', (select jsonb_agg(x) from jsonb_array_elements(project_people(test.id('prRT')) -> 'people') x)));
+select test.as('Z1');
+select test.keep('n812', test.got('n812') || jsonb_build_object('parent', booking_chain_replacement_proposals(test.id('bRT1')),
+  'notPlanner', project_replacement_proposals(test.id('prRT'))));
+select test.as('X');
+select test.keep('n812', test.got('n812') || jsonb_build_object('stranger', project_replacement_proposals(test.id('prRT')),
+  'strangerChain', booking_chain_replacement_proposals(test.id('bRT1'))));
+reset role;
+select test.ok('N812 de planner leest de open voorstellen van het project, niet die in de keten; de zzp''er erboven alleen die van hem (0109)',
+  jsonb_array_length(test.got('n812') -> 'planner') = 1
+  and test.got('n812') -> 'planner' -> 0 ->> 'name' = 'Rita'
+  and test.got('n812') -> 'planner' -> 0 ->> 'proposerName' = person_name(test.id('Z1'))
+  and test.got('n812') -> 'planner' -> 0 -> 'shifts' -> 0 ->> 'assignmentId' = test.rta('bRT1', 'shRT2')::text
+  and jsonb_array_length(test.got('n812') -> 'parent') = 1 and test.got('n812') -> 'parent' -> 0 ->> 'name' = 'Kees'
+  and test.got('n812') -> 'notPlanner' = '[]'::jsonb
+  and test.got('n812') -> 'stranger' = '[]'::jsonb and test.got('n812') -> 'strangerChain' = '[]'::jsonb);
+
+-- A new request waiting on a signature is what Herinneren reminds; a signed one is not.
+select test.ok('N813 Rond maken kent het verzoek dat op een handtekening wacht, en niet een dat getekend is (0109)',
+  test.got('n801p') #>> '{}' = (select id::text from signature_requests where document_id = test.rtdoc('dRT1') and signer_profile_id = test.id('Z1'))
+  and (select bool_and(x ? 'signatureRequestId') from jsonb_array_elements(test.got('n812') -> 'people') x)
+  and (select x -> 'signatureRequestId' = 'null'::jsonb from jsonb_array_elements(test.got('n812') -> 'people') x where (x ->> 'id')::uuid = test.id('bRT1')));
+
+-- The bell, read as whom it is for: the zzp'er above him to his job with whom he proposes; Dit keer niet to the job of
+-- whoever proposed.
+reset role;
+select test.as('Z1');
+select test.keep('n814', jsonb_build_object('chain', (select notification_item(n) from notifications n
+  where n.profile_id = test.id('Z1') and n.kind = 'replacement_proposed' and n.detail_id = test.id('rpRT2'))));
+select test.as('Z2');
+select test.keep('n814', test.got('n814') || jsonb_build_object('declined', (select notification_item(n) from notifications n
+  where n.profile_id = test.id('Z2') and n.kind = 'replacement_declined' and n.detail_id = test.id('rpRT'))));
+select test.ok('N814 in de bel: de zzp''er erboven naar zijn klus met wie werd voorgedragen, Dit keer niet naar de klus van wie voorstelde (0109)',
+  test.got('n814') -> 'chain' -> 'target' = jsonb_build_object('side', 'worker', 'bookingId', test.id('bRT1'))
+  and test.got('n814') -> 'chain' -> 'vars' ->> 'replacement' = 'Wim Werk'
+  and test.got('n814') -> 'chain' -> 'vars' ->> 'name' = person_name(test.id('UZ1'))
+  and test.got('n814') -> 'declined' -> 'target' = jsonb_build_object('side', 'worker', 'bookingId', test.id('bRT2')));
 
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;

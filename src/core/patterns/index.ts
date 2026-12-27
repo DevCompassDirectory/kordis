@@ -134,7 +134,7 @@ export type { ShiftAnswerProps } from "./planning/ShiftAnswer";
 export { TimesChange } from "./planning/TimesChange";
 export type { TimesChangeProps } from "./planning/TimesChange";
 export { SignOffDialog } from "./planning/SignOffDialog";
-export type { SignOffDialogProps } from "./planning/SignOffDialog";
+export type { Proposal, SignOffDialogProps, SignOffRefusal } from "./planning/SignOffDialog";
 export {
   MessageThread,
   firstUnread,

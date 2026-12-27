@@ -378,6 +378,8 @@ Voor de zzp'er, naar zijn klus (D2, F4). Een shift van zijn klus die vervalt, is
 |---|---|
 | `notification.shift.changeProposed` | Nieuwe tijden voor je shift op {date} bij {projectName}: {start} tot {end}. Ze wachten op je akkoord |
 | `notification.shift.proposalToWorker` | {orgName} stelt andere dagen of tijden voor bij {projectName} |
+| `notification.replacement.declined` | {orgName} kiest zelf een vervanger bij {projectName} |
+| `notification.replacement.proposedChain` | {name} meldt zich af en draagt {replacement} voor bij {projectName} |
 | `notification.shift.proposalAccepted` | {orgName} is akkoord met je voorstel voor {projectName} |
 | `notification.shift.proposalDeclined` | {orgName} is niet akkoord met je voorstel voor {projectName} |
 | `notification.shift.added` | {orgName} vraagt je voor meer shifts op {projectName} |
@@ -387,6 +389,7 @@ Voor eigenaar, planner en de projectleider van het project, naar Inhuur (J2). An
 | Sleutel | Tekst |
 |---|---|
 | `notification.shift.signedOff_one` | {name} heeft zich afgemeld voor een shift bij {projectName} |
+| `notification.replacement.proposed` | {name} meldt zich af en draagt {replacement} voor bij {projectName} |
 | `notification.shift.signedOff_other` | {name} heeft zich afgemeld voor {count} shifts bij {projectName} |
 | `notification.shift.signedOffCrew_one` | Iemand van {orgName} heeft zich afgemeld voor een shift bij {projectName} |
 | `notification.shift.signedOffCrew_other` | Iemand van {orgName} heeft zich afgemeld voor {count} shifts bij {projectName} |

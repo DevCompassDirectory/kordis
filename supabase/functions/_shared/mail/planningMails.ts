@@ -57,7 +57,11 @@ type PlanningKey =
   | "shift.timesDeclined"
   | "shift.signedOff"
   | "shift.signedOffMany"
-  | "shift.noAnswer";
+  | "shift.noAnswer"
+  | "replacement.proposed"
+  | "replacement.proposedMany"
+  | "replacement.proposedChain"
+  | "replacement.declined";
 
 const footer = () => [mailText("footer.what"), mailText("footer.who"), mailText("footer.notYou")];
 
@@ -147,6 +151,16 @@ export function planningMail(origin: string, row: PlanningMailRow): Mail | null 
         ? mail("shift.signedOffMany", row, team, shiftRows(lines), undefined, { count: lines.length })
         : mail("shift.signedOff", row, team, shiftRows(lines));
     }
+    // A proposal when signing off (0109): who signs off and for which shifts, never who he proposes.
+    case "replacement_proposed": {
+      const lines = row.shifts ?? [];
+      if (row.audience === "worker") return mail("replacement.proposedChain", row, job, shiftRows(lines));
+      return lines.length > 1
+        ? mail("replacement.proposedMany", row, team, shiftRows(lines), undefined, { count: lines.length })
+        : mail("replacement.proposed", row, team, shiftRows(lines));
+    }
+    case "replacement_declined":
+      return mail("replacement.declined", row, job, shiftRows(row.shifts ?? []));
     case "staff_slots_opened":
       return row.person_name ? mail("staff.slotsOpened", row, `${origin}${planningPaths.projects}${row.project_id}${planningPaths.team}`, []) : null;
     default:

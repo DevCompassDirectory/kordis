@@ -3,7 +3,8 @@
 // except the number of people and adding a requirement (ARCHITECTUUR 3.63, 3.95).
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { useParams } from "react-router";
+import { ArrowLeft } from "lucide-react";
+import { Link, useParams } from "react-router";
 import { useActiveParty } from "~/core/auth/activeParty";
 import "~/core/i18n/roles";
 import { useText } from "~/core/i18n/useText";
@@ -11,7 +12,9 @@ import { notFound } from "~/core/routing/notFound";
 import { href } from "~/core/routing/paths";
 import {
   Button,
+  cx,
   ErrorState,
+  focusRing,
   InlineNotice,
   Skeleton,
   useToast,
@@ -129,6 +132,17 @@ function RoleScreen({ role }: { role: RoleDetail }) {
 
   return (
     <div data-page="role" className="flex max-w-[640px] flex-col gap-8">
+      {/* E11 2: back to the roles of Opzet, in the style of the back link of a page. */}
+      <Link
+        to={href("projectRoles", { id: project.id })}
+        className={cx(
+          "-mb-4 inline-flex items-center gap-1.5 self-start text-[14px] text-text-secondary no-underline hover:text-text-primary",
+          focusRing,
+        )}
+      >
+        <ArrowLeft aria-hidden="true" className="size-4" />
+        {text("role.back")}
+      </Link>
       <RoleSummary
         role={role}
         names={names}

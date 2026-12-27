@@ -182,5 +182,20 @@
   "signOff.undo": "Kan je toch? Stuur {orgName} een bericht. De planner kan je weer op de shift zetten. Dat krijg je dan als voorstel.",
   "signedOff.all": "Je bent afgemeld voor al je shifts. De klus en je afspraken blijven staan. {orgName} beslist of de klus doorgaat.",
   "withdraw.shifts": "Al je shifts op dit project komen open.",
-  "crew.dossier": "Dossier met {name}"
+  "crew.dossier": "Dossier met {name}",
+  "replacement.title": "Je droeg {name} voor",
+  "replacement.open": "{orgName} kiest of {name} wordt uitgenodigd.",
+  "replacement.taken": "{orgName} nodigt {name} uit.",
+  "replacement.declined": "{orgName} kiest dit keer zelf wie je plek overneemt.",
+  "replacement.lapsed": "De shifts zijn begonnen. Je voorstel is vervallen.",
+  "link.signOff": "Afmelden voor shifts",
+  "link.signOff.body": "Afmelden doe je in je account. Log in en kies de shifts.",
+  "chainReplacement.title": "{name}, die met jou meekomt, draagt {replacement} voor",
+  "chainReplacement.body_one": "Voor {count} shift. Jij kiest of je {replacement} uitnodigt.",
+  "chainReplacement.body_other": "Voor {count} shifts. Jij kiest of je {replacement} uitnodigt.",
+  "chainReplacement.invite": "Uitnodigen",
+  "chainReplacement.decline": "Dit keer niet",
+  "chainReplacement.declined": "{name} hoort dat je zelf een vervanger kiest.",
+  "chainReplacement.lapsed": "De shifts van dit voorstel zijn begonnen.",
+  "chainReplacement.decided": "Over dit voorstel is al beslist."
 }

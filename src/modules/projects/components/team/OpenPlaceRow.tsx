@@ -31,6 +31,8 @@ export interface OpenPlaceRowProps {
   kan?: boolean;
   onToggle: (slots: Slot[], on: boolean) => void;
   onChoose: (slots: Slot[]) => void;
+  /** Who signed off here proposed someone (3.139): the company sees whether that person is in its network. */
+  proposals?: Array<{ id: string; proposerName: string; name: string; inNetwork: boolean }>;
 }
 
 export function OpenPlaceRow({
@@ -46,6 +48,7 @@ export function OpenPlaceRow({
   kan = false,
   onToggle,
   onChoose,
+  proposals = [],
 }: OpenPlaceRowProps) {
   const text = useText();
   const candidates = useQuery({
@@ -101,6 +104,12 @@ export function OpenPlaceRow({
               : text("team.place.open")}
           </span>
         )}
+        {proposals.map((r) => (
+          <span key={r.id} data-open-proposal={r.id} className="text-[12px] leading-4 text-text-secondary">
+            {text("team.replacement.slot", { name: r.proposerName, replacement: r.name })}
+            {r.inNetwork && <> · {text("team.replacement.network")}</>}
+          </span>
+        ))}
         {!kan && can !== null && (
           <span
             className="text-[12px] leading-4 text-text-secondary"

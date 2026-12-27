@@ -3,7 +3,7 @@
 // the buttons of D2 stand on top. A job of someone else does not exist for him (F4 5). The dossier links to
 // E8 after locking (2.11). The chat of the project (J4) follows the messages since P.14. Abroad came with 2.13; his own people come with their step. Ik kan toch niet came with 2.8 (ARCHITECTUUR 3.69).
 import "~/core/i18n/jobs";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useParams } from "react-router";
 import { formatDay, formatMomentDate } from "~/core/i18n/format";
@@ -20,6 +20,8 @@ import { JobRequired } from "~/modules/jobs/components/JobRequired";
 import { JobRoles } from "~/modules/jobs/components/JobRoles";
 import { JobShifts } from "~/modules/jobs/components/JobShifts";
 import { JobShiftTimes } from "~/modules/jobs/components/JobShiftTimes";
+import { JobChainReplacements } from "~/modules/jobs/components/JobChainReplacements";
+import { JobReplacements } from "~/modules/jobs/components/JobReplacements";
 import { JobSignOff } from "~/modules/jobs/components/JobSignOff";
 import { JobTerms } from "~/modules/jobs/components/JobTerms";
 import { JobTodo } from "~/modules/jobs/components/JobTodo";
@@ -34,6 +36,7 @@ export default function JobPage() {
   const text = useText();
   const toast = useToast();
   const [unchecked, setUnchecked] = useState<string[]>([]);
+  const queryClient = useQueryClient();
   const job = useQuery({ queryKey: ["job", id], queryFn: () => fetchJob(id!), enabled: Boolean(id) });
   const abroad = useQuery({ queryKey: ["jobAbroad", id], queryFn: () => fetchJobAbroad(id!), enabled: Boolean(id) });
   const back = { label: text("jobs.title"), href: href("jobs") };
@@ -63,7 +66,10 @@ export default function JobPage() {
       </PageShell>
     );
   }
-  const refresh = () => void job.refetch();
+  const refresh = () => {
+    void job.refetch();
+    void queryClient.invalidateQueries({ queryKey: ["jobReplacements", j.id] });
+  };
   const waiting = j.state === "sent" && !j.past;
   const stage = j.stage ? stageWords(j.stage) : null;
 
@@ -113,11 +119,13 @@ export default function JobPage() {
           <JobAbroad abroad={abroad.data} orgName={j.orgName} bookingId={j.id} accepted={j.state === "accepted" && !j.past} onChanged={() => void abroad.refetch()} />
         )}
         {j.state === "accepted" && <JobDossierBlock bookingId={j.id} orgName={j.orgName} />}
+        {j.state === "accepted" && !j.past && <JobChainReplacements bookingId={j.id} />}
         {j.state === "accepted" && !j.past && <CrewBlock jobId={j.id} />}
         <JobMessages job={j} onSent={refresh} />
         {/* The chat of the project (J4), never on a crew job: crewleden do not read along (J4 7). */}
         {!j.crewJob && (j.state === "sent" || j.state === "accepted") && <JobChat projectId={j.projectId} readable={j.state === "accepted" && chatOpen(j)} />}
         {j.state === "accepted" && !j.past && <JobSignOff job={j} onDone={refresh} />}
+        {j.state === "accepted" && !j.crewJob && <JobReplacements bookingId={j.id} orgName={j.orgName} />}
         {j.state === "accepted" && !j.past && <JobWithdraw job={j} onDone={refresh} />}
       </div>
     </PageShell>

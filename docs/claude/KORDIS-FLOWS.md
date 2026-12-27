@@ -623,7 +623,7 @@ In de kern sinds 24-12 (MASTERPLAN besluit 33). De regel voor elke flow hier: de
 5. Inplannen: planner geeft akkoord per plek of voor een keuze, en ziet bij elke ja hoeveel dagen hij nog heeft. Dan is de klus er, meteen geaccepteerd. Wie niet gekozen is, krijgt Dit keer niet. Eigen personeel zet hij hier direct op de plekken (J2)
 6. Elke zzp'er met akkoord krijgt vanzelf een dossier en doorloopt KE-3 vanaf stap 9
 7. Planner ziet per dag nodig tegenover gepland en lost overboeking op (J2)
-8. Rond maken: planner rondt de dossiers af en bevestigt de planning (E4.1, J3). Eigen medewerkers en crew van een leverancier zijn meteen bevestigd. Een zzp'er pas als zijn dossier is afgerond; wie hij meenam (KE-5) zodra zijn dossier is afgerond. Wie nog wacht, staat op zijn plek als Wacht op dossier. Later opnieuw bevestigen bevestigt hen
+8. Rond maken: planner rondt de dossiers af, legt ze vast en bevestigt de planning (E4.1, J3). Eigen medewerkers en crew van een leverancier zijn meteen bevestigd. Een zzp'er pas als zijn dossier is vastgelegd en de opdrachtbevestiging door allebei is getekend; wie hij meenam (KE-5) als dat bij hem zo is. Wie nog wacht, staat op zijn plek als Wacht op dossier of Wacht op handtekening. Na de laatste handtekening is hij vanzelf bevestigd, zonder opnieuw te bevestigen (ARCHITECTUUR 3.139)
 9. Iedereen ziet zijn shifts in de agenda (G1)
 
 Klaar wanneer: elke shift bezet en bevestigd is, en elke zzp'er op het project een afgerond dossier heeft. Heeft iemand meer rollen op het project, dan kiest de planner per shift welke rol het is. De planner gaat in deze flow het project niet uit, en doet voor een persoon de dagen en tijden maar een keer.
@@ -652,8 +652,8 @@ Klaar wanneer: elke gevraagde plek een naam heeft.
 - Wie: zzp'er, medewerker of crewlid, planner, crew-leverancier
 - Begint bij: een geaccepteerde of bevestigde shift
 
-1. De persoon meldt zich af voor een of meer shifts: een zzp'er in zijn klus (F4), een medewerker of crewlid in zijn agenda (G1)
-2. Planner krijgt een melding en ziet de open plekken in Inplannen (J2)
+1. De persoon meldt zich af voor een of meer shifts: een zzp'er in zijn klus (F4), een medewerker of crewlid in zijn agenda (G1). Een zzp'er kan daarbij iemand voordragen, met naam en e-mailadres (3.139)
+2. Planner krijgt een melding en ziet de open plekken in Inplannen (J2). Droeg de zzp'er iemand voor, dan staat dat op de plek en in Wat op je wacht, met Uitnodigen (Persoon inhuren met die shifts) en Dit keer niet. In een keten kiest de zzp'er die hem meenam (F4)
 3. Planner zoekt een vervanger met de filters heeft de rol, kan op deze shifts en certificaten in orde al aan. De lijst staat op naam: Kordis stelt niemand voor (J2)
 4. Planner plant een eigen medewerker direct in, of nodigt een vervanger uit, die PL-1 vanaf stap 5 doorloopt
 5. Is het crew van een leverancier, dan krijgt de leverancier de melding en kiest hij de vervanger (J12). Het bedrijf krijgt een melding en ziet in Inplannen Afgemeld onder Crew van een leverancier, en daarna de nieuwe naam, zonder stap 3 en 4 (J2)

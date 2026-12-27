@@ -2481,7 +2481,7 @@ Pascal: uitvragen is de eerste stap na de dagen, pas als mensen terugkoppelen pl
 | Oude adressen | `/team?uitvraag=` gaat naar `/uitvragen` met dezelfde vraag | Een link in een verstuurde mail verandert nooit |
 | Inplannen | Eigen mensen en wie ja zei, begroot tegenover gepland, en Naar Rond maken. Zonder Uitvraag en Crew aanvragen in het paneel Wie, en zonder Planning bevestigen. Zolang er plekken open zijn: Naar Uitvragen | Een plek per handeling |
 | Documenten | Toevoegen in Opzet; Rond maken toont wie tekende | Je zet een document klaar voordat er iemand komt |
-| Bevestigen | In Rond maken, naast de dossiers. Eigen personeel en crew van een leverancier direct. Een zzp'er pas als zijn dossier is afgerond: een dossier met een uitkomst, concept of vastgelegd. Wie door een zzp'er is meegenomen, als het dossier van die zzp'er is afgerond | Afgerond is genoeg: vastleggen en tekenen mogen erna. De jurist kijkt mee (ACTIES-PASCAL 8, punt 10) |
+| Bevestigen | In Rond maken, naast de dossiers. Eigen personeel en crew van een leverancier direct. Een zzp'er pas als zijn dossier is afgerond: een dossier met een uitkomst, concept of vastgelegd. Wie door een zzp'er is meegenomen, als het dossier van die zzp'er is afgerond | Afgerond is genoeg: vastleggen en tekenen mogen erna. De jurist kijkt mee (ACTIES-PASCAL 8, punt 10) | *Vervallen op 27-12: sinds R.1 pas na het vastleggen en de handtekening van allebei (3.139).*
 | Wie wacht | Krijgt geen `confirmed_at` en geen melding. Op zijn plek staat Wacht op dossier; het overzicht en de dialoog tellen de mensen, een per klus. Het project krijgt `planning_confirmed_at` ook als er iemand wacht | Wat klaar is, ligt vast. Wie wacht, bevestig je met nog een keer bevestigen |
 | Een zzp'er met een groep | Zet Crew leveren aan (H4). Niets nieuws | Crew leveren heeft de plekken, de namen en de dossiers al |
 | Plekken bijvragen | Op een lopende aanvraag (nieuw, gezien of beantwoord) kies je open plekken en zet ze in dezelfde aanvraag, via `add-crew-slots`. Tegen de prijs van de afspraak, zoals bij aanvragen. Beantwoord gaat terug naar gezien. De leverancier krijgt `crew_request_more`, met wie vroeg als `detail_id`, en de mail `crew.requestMore`. Ten hoogste 100 per regel en 500 plekken in een aanvraag | Een tweede aanvraag voor dezelfde leverancier en hetzelfde project is dubbel werk aan beide kanten |
@@ -2603,3 +2603,35 @@ Sinds U.9 hoort elke uitvraag bij een project, en vraag je uit en plan je in van
 | Verversen na een wijziging in Inplannen | Eerst de planning, zodat je de persoon meteen op zijn plek ziet; de andere lijsten daarna tegelijk, zonder erop te wachten | Een voor een duurde lang en gaf de database veel tegelijk te doen |
 | Het getal bij Uitvragen | Telt de regels van Wat op je wacht, ook een plek die een leverancier niet kan leveren en een ja die bijna vervalt. J16 zegt het zo | Het document noemde er drie van de vijf |
 
+### 3.138 Geen getal bij een stap, de opdrachtbevestiging uit een uitvraag, en sneller kiezen (27-12)
+
+Pascal nam op 27-12 het project door: de getallen bij de stappen mochten weg, een dossier uit een uitvraag kon niet worden getekend, en kiezen moest sneller over meer dagen.
+
+| Onderwerp | Keuze | Waarom |
+|---|---|---|
+| Het getal bij een stap | Weg, bij alle stappen van het project. Wat op je wacht staat bovenaan in de stap zelf; op Projecten (E2) blijft Wat aandacht vraagt | Pascal: dit kan weg, bij alle tabs |
+| De opdrachtbevestiging bij een klus uit een uitvraag | Het veld `uitvraag.datum` (sjabloon 2027.1.1) krijgt de dag waarop de uitvraag uitging. Een veld dat ontbreekt, schrijft `lock-dossier` nu als melding in het logboek, zonder de inhoud van het dossier | Het veld werd nooit gevuld: het dossier werd vastgelegd, de bevestiging kwam er niet, en niemand kon tekenen |
+| Terug op de rol (E11) | Terug naar Opzet staat boven de rol, als de terugkoppeling van een pagina | E11 2 noemde hem al; hij ontbrak |
+| Open plekken in Uitvragen | Bovenaan Alles selecteren. Elke dag klapt in en uit met het pijltje; dicht staat erachter hoeveel plekken en hoeveel open. Tot vijf dagen staan ze eerst open, daarboven dicht | Bij een project van twee weken is de lijst anders te lang |
+| Wie kan er nog | Per rol met meer open dagen ook Alle {aantal} open dagen. Wie daar staat, kan op al die dagen (`team_availability`), en Kiezen zet hem op elke dag | Iemand voor tien dagen hoefde je anders tien keer te kiezen |
+| Kan | Vink je iemand aan, dan staat eronder Ook op de {aantal} andere shifts waar {naam} kan. Een klik vinkt hem daar ook aan, zolang er een plek open is. Daarna geef je een keer akkoord | Zelfde reden; het blijft een keuze die je ziet voordat je akkoord geeft |
+
+### 3.139 Bevestigd na tekenen, en zelf een vervanger voordragen (27-12, R.1)
+
+Pascal: de volgorde is project aanmaken, uitvragen, inplannen, dossier maken, tekenen, de andere partij tekent, en dan staat het project voor die partij vast. Daarna kan hij nog afmelden, zelf een vervanger voordragen, of de planner kiest er een. Besloten op 27-12: bevestigd na tekenen, vanzelf bij de handtekening (A), voordragen hoort bij afmelden en zijn plek komt meteen vrij (A), ook nieuwe mensen. Het ontwerp staat in `docs/superpowers/specs/2026-12-27-bevestigen-na-tekenen-design.md`, het plan in `docs/superpowers/plans/2026-12-27-bevestigen-na-tekenen.md`. R.1 is de database (migratie 0109, DATABASE 16.10).
+
+| Onderwerp | Keuze | Waarom |
+|---|---|---|
+| Wanneer een zzp'er klaar is | Zijn dossier is vastgelegd en de opdrachtbevestiging is door allebei getekend en niet ingetrokken. Dit vervangt Afgerond is genoeg (3.134) | Pascal: pas na tekenen staat het project voor hem vast |
+| Waar hij op wacht | Wacht op dossier (niet vastgelegd, of de bevestiging is ingetrokken) of Wacht op handtekening | De planner ziet wat er nog moet: afronden en vastleggen, of herinneren |
+| Bevestigd bij de handtekening | Is de planning al bevestigd, dan bevestigt de laatste handtekening zijn plekken en die van wie hij meenam, met een melding. Anders gebeurt er niets extra, en komt hij mee bij Planning bevestigen | Keuze A: de planner hoeft niet na elke handtekening terug te komen |
+| Wie al bevestigd was | Blijft bevestigd | Niets terugdraaien wat een zzp'er al als vast heeft gehoord |
+| Een ingetrokken bevestiging | Vastleggen maakt een nieuwe, met een nieuwe link | Anders blijft hij voor altijd wachten |
+| Een verlopen link | Herinneren geeft een nieuwe termijn | Zelfde reden |
+| Afmelden na tekenen | Het dossier blijft vastgelegd en de bevestiging getekend; niets wordt ingetrokken | Ze leggen vast hoe het was afgesproken |
+| Een voorstel | Naam en e-mail, geen vrij veld en geen lijst van het netwerk van het bedrijf | Afmelden bewaart geen reden (3.90), en een zzp'er ziet nooit wie er nog meer voor een bedrijf werkt |
+| Wat geweigerd wordt | Zijn eigen adres, en het adres van wie al op die shifts staat | Dat is geen vervanger |
+| Wie beslist | Eigenaar en planner; bij wie door een zzp'er is meegenomen, de zzp'er boven hem | Die huurt hem in (D02) |
+| Wie het leest | Wie het project plant, ook de projectleider; de zzp'er alleen zijn eigen, zonder of het netwerk de vervanger kent | De projectleider hoort de afmelding nu ook |
+| De melding | Met een voorstel `replacement_proposed` in plaats van `shift_signed_off`; Dit keer niet geeft `replacement_declined`. Beide in de groep Planning | Een melding, niet twee, voor dezelfde afmelding |
+| Een voorstel waarvan de shifts begonnen zijn | Vervalt, bij Uitnodigen en vanzelf via `send-reminders` | Er valt niets meer te vervangen |

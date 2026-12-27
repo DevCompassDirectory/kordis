@@ -23,7 +23,7 @@ import {
   teamPeople,
 } from "~/modules/projects/team";
 import { CanList, type CanEntry, canOf } from "~/modules/asks";
-import { OpenPlaceRow } from "./OpenPlaceRow";
+import { OpenPlaceRow, type OpenPlaceRowProps } from "./OpenPlaceRow";
 import { SlotRow, type SlotRowProps } from "./SlotRow";
 
 export interface DayViewProps {
@@ -47,6 +47,8 @@ export interface DayViewProps {
   focusShift?: string | null;
   /** Kan (U.9e): who can on a place and waits for the choice of the planner. */
   approval?: DayApproval;
+  /** The proposals of a replacement on an open place (3.139, R.4). */
+  proposalsOf?: (shiftId: string, roleId: string) => NonNullable<OpenPlaceRowProps["proposals"]>;
 }
 
 export interface DayApproval {
@@ -57,6 +59,8 @@ export interface DayApproval {
   onToggle: (entry: CanEntry, on: boolean) => void;
   onNotThisTime: (entry: CanEntry) => void;
   onLetKnow: (entries: CanEntry[]) => void;
+  alsoOf?: (entry: CanEntry) => number;
+  onAlso?: (entry: CanEntry) => void;
 }
 
 /** How long the ring stays around the shift that came from the address. */
@@ -123,6 +127,7 @@ export function DayView({
   crewOf,
   focusShift = null,
   approval,
+  proposalsOf,
 }: DayViewProps) {
   const text = useText();
   const shiftText = useShiftText();
@@ -306,6 +311,7 @@ export function DayView({
                                 kan={Boolean(approval?.manager && can && can.live.length > 0)}
                                 onToggle={onToggle}
                                 onChoose={onChoose}
+                                proposals={proposalsOf?.(shift.id, need.roleId)}
                               />
                             )}
                           </ul>
@@ -320,6 +326,8 @@ export function DayView({
                               onToggle={approval.onToggle}
                               onNotThisTime={approval.onNotThisTime}
                               onLetKnow={approval.onLetKnow}
+                              alsoOf={approval.alsoOf}
+                              onAlso={approval.onAlso}
                             />
                           )}
                           {count.over > 0 && canEdit && (

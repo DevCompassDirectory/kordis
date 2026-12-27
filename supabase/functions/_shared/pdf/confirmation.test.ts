@@ -51,6 +51,14 @@ describe("de opdrachtbevestiging", () => {
     }
   });
 
+  it("een klus uit een uitvraag: de dag van de uitvraag staat erin, zonder velden over te houden", () => {
+    const fromAsk = { ...snapshot, inquiry: { title: "Zomer", answer: "yes", sentAt: "2099-05-01T10:00:00+02:00", assignedAt: "2099-05-03T10:00:00Z" } };
+    const { fields, conditions } = confirmationFields(fromAsk, lock);
+    const filled = fillTemplate(body, fields, conditions);
+    expect(filled).not.toMatch(/\{\{|\}\}/);
+    expect(filled).toContain("Uit een uitvraag van 01-05-2099");
+  });
+
   it("vult alles in uit de momentopname, zonder velden over te houden", () => {
     const { fields, conditions } = confirmationFields(snapshot, lock);
     const filled = fillTemplate(body, fields, conditions);

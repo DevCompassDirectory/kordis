@@ -17,6 +17,7 @@ import {
   dayFromToday,
   fillIntake,
   freshContext,
+  lockAndSign,
   fullName,
   logIn,
   mailSince,
@@ -163,7 +164,11 @@ test("iemand meenemen met shifts: hij staat in Inplannen via de zzp'er, in zijn 
     await page.getByRole("button", { name: t("team:confirm"), exact: true }).first().click();
     const dialog = page.getByRole("dialog", { name: t("team:confirm.title") });
     await dialog.getByRole("button", { name: t("team:confirm.confirm"), exact: true }).click();
-    await expect(page.getByText(t("team:confirm.done"), { exact: true })).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText(t("team:confirm.done.waiting_other", { count: 2 }), { exact: true })).toBeVisible({ timeout: 60_000 });
+  });
+
+  await test.step("bedrijf en A: het dossier met A wordt vastgelegd en getekend; A en B zijn daarmee bevestigd (3.139)", async () => {
+    await lockAndSign(page, browser, projectId, zzpA, run);
   });
 
   await test.step("B: zijn shift staat bevestigd in zijn agenda", async () => {

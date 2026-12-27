@@ -53,10 +53,10 @@ De standen en hun knop:
 | Jij: afronden | alles is er, de planner bevestigt de antwoorden. Is stap 1 al bevestigd, dan staat eronder Nog vraag 12 en 13 (P.11a) | Afronden |
 | Jij: vastleggen | afgerond, de uitkomst is er | Bekijk en leg vast |
 | Wacht op planner | voor de projectleider, in plaats van Jij: vastleggen | geen |
-| Wacht op handtekening | vastgelegd, de zzp'er moet tekenen | Herinner |
+| Wacht op handtekening | vastgelegd, de zzp'er moet tekenen. Staat ook in Wat op je wacht als {naam} moet de opdrachtbevestiging nog tekenen | Herinneren, voor eigenaar en planner |
 | Compleet | vastgelegd en door beide getekend | Dossier |
 
-3. **Het overzicht Begroot tegenover gepland**, rechts naast de stap als er shifts zijn: hoeveel van de plekken bezet zijn, verdeeld in geaccepteerd, via leveranciers, gevraagd en open, met Planning bevestigen (J3). Wie op een plek wacht op zijn dossier, staat erin als: {count} persoon wacht op een afgerond dossier. Zie 4.
+3. **Het overzicht Begroot tegenover gepland**, rechts naast de stap als er shifts zijn: hoeveel van de plekken bezet zijn, verdeeld in geaccepteerd, via leveranciers, gevraagd en open, met Planning bevestigen (J3). Wie nog niet rond is, staat erin als: {count} persoon is nog niet rond, het dossier moet vastgelegd en door allebei getekend zijn; na de laatste handtekening is hij vanzelf bevestigd (3.139). Zie 4. Wie zich voor al zijn shifts afmeldde, staat in de lijst onder een eigen kop Afgemeld, met zijn dossier zoals het is.
 4. **Documenten.** De documenten die iedereen op het project leest of tekent, met per document de telling en per persoon de stand (E4.2). Hier alleen wie tekende. Een document toevoegen doe je in Opzet.
 5. **Buitenland**, alleen als een rol op het project een ander werkland heeft dan Nederland (E4.3).
 6. **Keten**, alleen als iemand op het project mensen meebrengt of werd aangebracht (E4.5).

@@ -45,6 +45,7 @@ import {
   canCount,
   type CanEntry,
   canKey,
+  personKey,
   canOf,
   fetchCan,
   lapsingSoon,
@@ -98,6 +99,10 @@ import {
   withdrawCrewRequest,
   withdrawCrewSlot,
   type WorkerProposal,
+  decideReplacement,
+  fetchReplacements,
+  type Replacement,
+  replacementsKey,
 } from "~/modules/projects/team";
 import { projectKey } from "~/modules/projects/useProject";
 import { planningKey, usePlanning } from "~/modules/projects/usePlanning";
@@ -155,6 +160,17 @@ export default function ProjectTeamTab() {
     queryKey: provisionalKey(project.id),
     queryFn: () => fetchCan(project.id),
   });
+  // A replacement a zzp'er proposed when he signed off (3.139): on the open place and in Wat op je wacht.
+  const replacements = useQuery({
+    queryKey: replacementsKey(project.id),
+    queryFn: () => fetchReplacements(project.id),
+  });
+  const [replacing, setReplacing] = useState<{
+    connectionId: string | null;
+    startEmail: { email: string; name: string } | null;
+    shifts: Slot[];
+  } | null>(null);
+  const [deciding, setDeciding] = useState<string | null>(null);
   const [approveSel, setApproveSel] = useState<Set<string>>(new Set());
   const [approving, setApproving] = useState<CanEntry[]>([]);
   const [telling, setTelling] = useState<{ mode: "one" | "many"; entries: CanEntry[] } | null>(null);
@@ -219,6 +235,7 @@ export default function ProjectTeamTab() {
       ["workerProposals", project.id],
       crewRequestsKey(project.id),
       provisionalKey(project.id),
+      replacementsKey(project.id),
       ["projectAsks", project.id],
     ])
       void queryClient.invalidateQueries({ queryKey });
@@ -509,6 +526,57 @@ export default function ProjectTeamTab() {
     setHiring(person);
   };
 
+  // Uitnodigen: the proposal is taken, then Persoon inhuren with its shifts that are still to come; someone in your
+  // network through his connection, someone new with his name and address filled in.
+  const takeReplacement = async (r: Replacement) => {
+    setDeciding(r.id);
+    const result = await decideReplacement(r.id, "take");
+    setDeciding(null);
+    if (!result.ok) {
+      if (result.error.code === "conflict" && result.error.reason === "lapsed") toast.problem(text("team.replacement.lapsed"));
+      else if (result.error.code === "conflict" && result.error.reason === "decided") toast.problem(text("team.replacement.decided"));
+      else problem(result.error);
+      return void refresh();
+    }
+    if (result.data.result !== "taken") return void refresh();
+    const shifts = result.data.shifts;
+    setSelected(new Set(shifts.map(slotKey)));
+    setReplacing({
+      connectionId: result.data.connectionId,
+      startEmail: result.data.connectionId ? null : { email: result.data.email, name: result.data.name },
+      shifts,
+    });
+    void refresh();
+  };
+  const declineReplacement = async (r: Replacement) => {
+    setDeciding(r.id);
+    const result = await decideReplacement(r.id, "decline");
+    setDeciding(null);
+    if (!result.ok) {
+      if (result.error.code === "conflict" && result.error.reason === "decided") toast.problem(text("team.replacement.decided"));
+      else problem(result.error);
+    } else toast.confirm(text("team.replacement.declined", { name: r.proposerName }));
+    void refresh();
+  };
+  const replacementWaiting = (replacements.data ?? []).map((r) => ({
+    key: `replacement-${r.id}`,
+    text: text("team.waiting.replacement", { name: r.proposerName, replacement: r.name, count: r.shifts.length }),
+    action: canEdit ? (
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" loading={deciding === r.id} onClick={() => void takeReplacement(r)}>
+          {text("team.replacement.invite")}
+        </Button>
+        <Button size="sm" variant="ghost" disabled={deciding === r.id} onClick={() => void declineReplacement(r)}>
+          {text("team.replacement.decline")}
+        </Button>
+      </div>
+    ) : null,
+  }));
+  const proposalsOf = (shiftId: string, roleId: string) =>
+    (replacements.data ?? [])
+      .filter((r) => r.shifts.some((s) => s.shiftId === shiftId && s.roleId === roleId))
+      .map((r) => ({ id: r.id, proposerName: r.proposerName, name: r.name, inNetwork: r.connectionId !== null }));
+
   const timesWaiting = waitingOnTimes(plan).map(({ person, shift }) => ({
     key: person.id,
     text: text("team.waiting.changed", {
@@ -660,6 +728,27 @@ export default function ProjectTeamTab() {
   const chosenEntries = entries.filter(
     (e) => !e.lapsed && approveSel.has(canKey(e)) && openOf(e.shiftId, e.roleId) > 0,
   );
+  // Ook op de andere shifts (3.138): the same person on other shifts where he can, not ticked yet, as far as
+  // places are open there. One tick then reaches every day he said yes to.
+  const alsoTargets = (entry: CanEntry): CanEntry[] => {
+    const taken = new Map<string, number>();
+    for (const e of entries) {
+      if (!e.lapsed && approveSel.has(canKey(e))) {
+        const k = `${e.shiftId}|${e.roleId}`;
+        taken.set(k, (taken.get(k) ?? 0) + 1);
+      }
+    }
+    const out: CanEntry[] = [];
+    for (const e of entries) {
+      if (e.lapsed || approveSel.has(canKey(e)) || personKey(e) !== personKey(entry)) continue;
+      const k = `${e.shiftId}|${e.roleId}`;
+      if ((taken.get(k) ?? 0) >= openOf(e.shiftId, e.roleId)) continue;
+      if (out.some((o) => o.shiftId === e.shiftId)) continue;
+      taken.set(k, (taken.get(k) ?? 0) + 1);
+      out.push(e);
+    }
+    return out;
+  };
   const approval = canData
     ? {
         entries,
@@ -674,6 +763,13 @@ export default function ProjectTeamTab() {
           }),
         onNotThisTime: (entry: CanEntry) => setTelling({ mode: "one", entries: [entry] }),
         onLetKnow: (list: CanEntry[]) => setTelling({ mode: "many", entries: list }),
+        alsoOf: (entry: CanEntry) => alsoTargets(entry).length,
+        onAlso: (entry: CanEntry) =>
+          setApproveSel((current) => {
+            const next = new Set(current);
+            for (const e of alsoTargets(entry)) next.add(canKey(e));
+            return next;
+          }),
       }
     : undefined;
 
@@ -763,6 +859,7 @@ export default function ProjectTeamTab() {
         items={[
           ...jobWaiting,
           ...proposalsWaiting,
+          ...replacementWaiting,
           ...signedOffWaiting,
           ...crewSignedOffWaiting,
           ...noAnswerWaiting,
@@ -854,6 +951,7 @@ export default function ProjectTeamTab() {
                 onToggle={toggle}
                 onChoose={choose}
                 onRemind={(person) => void remind(person)}
+                proposalsOf={proposalsOf}
                 onClear={(person, shift) =>
                   setClearing({ person, shift, last: isLast(person) })
                 }
@@ -914,6 +1012,21 @@ export default function ProjectTeamTab() {
         onStaff={onStaff}
         onNetwork={onNetwork}
       />
+      {replacing && (
+        <TeamHire
+          open
+          projectId={project.id}
+          orgId={orgId}
+          connectionId={replacing.connectionId}
+          startEmail={replacing.startEmail}
+          shifts={chosenShifts}
+          onClose={() => setReplacing(null)}
+          onSent={() => {
+            setReplacing(null);
+            void doneWithSlots();
+          }}
+        />
+      )}
       {hiring && (
         <TeamHire
           open

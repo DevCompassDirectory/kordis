@@ -6,6 +6,7 @@ import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import AppLayout from "~/app/AppLayout";
+import { readReturn } from "~/core/auth/returnTo";
 import { resetSessionForTest } from "~/core/auth/session";
 import { setSupabaseForTest } from "~/core/data/supabase";
 import { jobFrom, tabOf, todoOf } from "~/modules/jobs/jobs";
@@ -178,6 +179,15 @@ describe("D2 de klus met de link", () => {
     const { user } = open(`/klus/${TOKEN}`, { user: null });
     await user.click(await screen.findByRole("button", { name: "Log in om te accepteren" }));
     expect(await screen.findByText("inloggen")).toBeTruthy();
+  });
+
+  it("een geaccepteerde klus: Afmelden gaat naar inloggen, en daarna naar de klus (R.3)", async () => {
+    functions(() => openLink({ hasAccount: true }, { state: "accepted", shifts: [shift(1, { state: "accepted" })] }));
+    const { user } = open(`/klus/${TOKEN}`, { user: null });
+    expect(await screen.findByText("Afmelden doe je in je account. Log in en kies de shifts.")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Afmelden voor shifts" }));
+    expect(await screen.findByText("inloggen")).toBeTruthy();
+    expect(readReturn()).toBe("/klussen/b1");
   });
 
   it("afwijzen kan zonder account, met een reden die leeg mag blijven", async () => {
@@ -357,6 +367,55 @@ describe("F4 de shifts van de klus (P.10)", () => {
     await user.click(within(dialog).getByRole("checkbox", { name: /Opbouw 1/ }));
     await user.click(within(dialog).getByRole("button", { name: "Afmelden" }));
     await waitFor(() => expect(calls.at(-1)).toEqual({ name: "answer-shifts", body: { action: "signOff", assignmentIds: ["a1"] } }));
+  });
+
+  it("afmelden met een voorstel: naam en adres gaan mee; zichzelf voordragen houdt het venster open (R.3)", async () => {
+    let refuse = true;
+    const calls = functions(() => (refuse ? { ok: false, error: { code: "invalid_input", reason: "self" } } : { ok: true, data: { mailed: 1, proposalId: "rp1" } }));
+    const accepted = job({ state: "accepted", termsConfirmedAt: "2099-06-01T10:00:00Z", intakeValid: true, step: facts(), messages: [], shifts: [shift(1, { state: "accepted" })], shiftProposals: [] });
+    const { user } = open("/klussen/b1", { rpc: { job_detail: accepted, booking_replacement_proposals: [] } });
+    await user.click(await screen.findByRole("button", { name: "Afmelden voor deze shift" }));
+    const dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByRole("radio", { name: "Iemand voordragen" }));
+    await user.type(within(dialog).getByLabelText("Naam"), "Sven Zelf");
+    await user.type(within(dialog).getByLabelText("E-mailadres"), "sven@rigging.nl");
+    await user.click(within(dialog).getByRole("button", { name: "Afmelden" }));
+    expect(await within(dialog).findByText(/Je kan jezelf niet voordragen/)).toBeTruthy();
+    expect(calls.at(-1)).toEqual({ name: "answer-shifts", body: { action: "signOff", assignmentIds: ["a1"], proposal: { name: "Sven Zelf", email: "sven@rigging.nl" } } });
+    refuse = false;
+    await user.clear(within(dialog).getByLabelText("E-mailadres"));
+    await user.type(within(dialog).getByLabelText("E-mailadres"), "Vera@Test.nl");
+    await user.click(within(dialog).getByRole("button", { name: "Afmelden" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(calls.at(-1)!.body.proposal).toEqual({ name: "Sven Zelf", email: "vera@test.nl" });
+  });
+
+  it("F4 toont wie hij voordroeg en waar het staat, zonder of het bedrijf die persoon kent (R.3)", async () => {
+    functions(() => ({ ok: true, data: {} }));
+    const accepted = job({ state: "accepted", termsConfirmedAt: "2099-06-01T10:00:00Z", intakeValid: true, step: facts(), messages: [], shifts: [shift(1, { state: "signed_off" })], shiftProposals: [] });
+    open("/klussen/b1", { rpc: { job_detail: accepted, booking_replacement_proposals: [
+      { id: "rp1", name: "Vera Vervanger", email: "vera@test.nl", state: "declined", shiftIds: ["s1"], createdAt: "2099-06-02T10:00:00Z" },
+    ] } });
+    expect(await screen.findByText("Je droeg Vera Vervanger voor")).toBeTruthy();
+    expect(screen.getByText("Podium Noord kiest dit keer zelf wie je plek overneemt.")).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/netwerk|vera@test\.nl/i);
+  });
+
+  it("F4 voor wie iemand meenam: een voorstel van die persoon, met Dit keer niet en Uitnodigen naar Meenemen (R.4, KE-5)", async () => {
+    let answer: unknown = { ok: true, data: { result: "declined", mailed: 1 } };
+    const calls = functions(() => answer);
+    const accepted = job({ state: "accepted", termsConfirmedAt: "2099-06-01T10:00:00Z", intakeValid: true, step: facts(), messages: [], shifts: [shift(1, { state: "accepted" })], shiftProposals: [] });
+    const { user } = open("/klussen/b1", { rpc: { job_detail: accepted, booking_replacement_proposals: [], booking_chain_replacement_proposals: [
+      { id: "rp6", bookingId: "b9", proposerName: "Uri Mee", name: "Vera Vervanger", email: "vera@test.nl", connectionId: null, shiftIds: ["s1"], createdAt: "2099-06-02T10:00:00Z" },
+    ] } });
+    expect(await screen.findByText("Uri Mee, die met jou meekomt, draagt Vera Vervanger voor")).toBeTruthy();
+    expect(screen.getByText("Voor 1 shift. Jij kiest of je Vera Vervanger uitnodigt.")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Dit keer niet" }));
+    expect(await screen.findByText("Uri Mee hoort dat je zelf een vervanger kiest.")).toBeTruthy();
+    expect(calls.at(-1)).toEqual({ name: "decide-replacement", body: { proposalId: "rp6", decision: "decline" } });
+    answer = { ok: false, error: { code: "conflict", reason: "lapsed" } };
+    await user.click(screen.getByRole("button", { name: "Uitnodigen" }));
+    expect(await screen.findByText("De shifts van dit voorstel zijn begonnen.")).toBeTruthy();
   });
 
   it("andere tijden voorstellen: een shift die hij niet kan, gaat als voorstel weg", async () => {

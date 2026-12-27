@@ -4,6 +4,7 @@
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from "@playwright/test";
 import { href, paths, type RouteKey } from "../../src/core/routing/paths.ts";
 import type { Account } from "./accounts.ts";
+import { linkIn, waitForMail } from "./mailbox.ts";
 import { t, tPattern } from "./texts.ts";
 
 // The answers to the eleven questions of the role, by place: 0 is a, 1 is b, 2 is c. A rigger who works for
@@ -195,4 +196,53 @@ export async function completeDossier(page: Page, projectId: string, person: Acc
   await page.getByRole("button", { name: t("complete:outcome"), exact: true }).click();
   await expect(page).toHaveURL(route("projectDossiers"));
   await expect(page.getByText(t("complete:done"), { exact: true })).toBeVisible();
+}
+
+/**
+ * From Rond maken: the planner locks the dossier of `person` (with a reason at Twijfel) and signs while locking; then
+ * the zzp'er signs through the link in his mail, in a browser without a session (D3). Since 3.139 that last
+ * signature confirms his places on its own. Ends on the dossier of the planner.
+ */
+export async function lockAndSign(page: Page, browser: Browser, projectId: string, person: Account, run: string): Promise<void> {
+  await page.goto(href("projectDossiers", { id: projectId }));
+  await personRow(page, person).getByRole("button", { name: t("status:step.action.you_lock"), exact: true }).click();
+  await expect(page).toHaveURL(route("dossier"));
+  const lock = page.getByRole("button", { name: t("dossier:lock"), exact: true });
+  await expect(lock).toBeVisible();
+  if (await page.getByRole("heading", { name: t("dossier:doubt.title"), exact: true }).isVisible()) {
+    await page.getByRole("radio", { name: t("dossier:doubt.proceed") }).check();
+    await page.getByLabel(t("dossier:doubt.motivation"), { exact: true }).fill(`Doorgaan in de test ${run}: de werkwijze is besproken.`);
+    await page.getByRole("button", { name: t("dossier:doubt.save"), exact: true }).click();
+    await expect(page.getByText(t("dossier:doubt.decided"), { exact: true })).toBeVisible();
+  }
+  await lock.click();
+  const dialog = page.getByRole("dialog", { name: t("dossier:lock.title") });
+  const since = mailSince();
+  await dialog.getByRole("button", { name: t("dossier:lock"), exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText(tPattern("dossier:locked.waiting"))).toBeVisible();
+
+  // Rond maken says what he still waits on, until he signs (3.139).
+  await page.goto(href("projectDossiers", { id: projectId }));
+  await expect(page.getByText(t("people:waiting.signature", { name: fullName(person) }), { exact: true })).toBeVisible();
+
+  const signPath = linkIn(await waitForMail(person.email, "sign.requestLocked", since), "/ondertekenen/");
+  const signer = await freshContext(browser);
+  try {
+    const signPage = await signer.newPage();
+    await signPage.goto(signPath);
+    await expect(signPage).toHaveURL(route("linkSign"));
+    await signPage.getByRole("heading", { name: t("sign:others.title"), exact: true }).scrollIntoViewIfNeeded();
+    await signPage.getByRole("checkbox", { name: t("sign:agree") }).check();
+    const submit = signPage.getByRole("button", { name: t("sign:submit"), exact: true });
+    const done = signPage.getByText(t("sign:done.title"), { exact: true });
+    const unread = signPage.getByText(t("sign:unread"), { exact: true });
+    // The last signature also confirms his places and mails the planners (3.139): give it time.
+    await submit.click();
+    await expect(done.or(unread)).toBeVisible({ timeout: 30_000 });
+    if (await unread.isVisible()) await submit.click();
+    await expect(done).toBeVisible({ timeout: 30_000 });
+  } finally {
+    await signer.close();
+  }
 }

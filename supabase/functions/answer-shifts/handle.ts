@@ -6,7 +6,8 @@
 // - propose: other days or times (propose_shift_times);
 // - respond: Akkoord or Afwijzen on a proposal of the other side (respond_to_shift_proposal);
 // - counter: the planner answers a proposal of the zzp'er with other times (counter_shift_proposal, 0095);
-// - signOff: afmelden for one or more shifts, without a reason (sign_off);
+// - signOff: afmelden for one or more shifts, without a reason, and with a replacement he proposes, a name and an
+//   address (sign_off, 0109);
 // - keep: Plek houden on a shift that began without an answer (keep_assignment).
 // A job of a zzp'er under a crew request (0085) goes the same way: the database hands answer and change to
 // answer_crew_job_shifts. Saying no to every shift of a job that is only sent declines the job: declined true, and
@@ -26,13 +27,16 @@ const line = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("day"), day: z.string().date(), starts: z.string().datetime({ offset: true }), ends: z.string().datetime({ offset: true }) }),
 ]);
 
+/** Whom he proposes when he signs off (0109): a name and an address, nothing else (ARCHITECTUUR 3.139). */
+const proposal = z.object({ name: z.string().trim().min(1).max(200), email: z.string().trim().toLowerCase().email().max(320) });
+
 export const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("answer"), bookingId: id, accept: ids, decline: ids }),
   z.object({ action: z.literal("change"), assignmentId: id, accept: z.boolean() }),
   z.object({ action: z.literal("propose"), bookingId: id, lines: z.array(line).min(1).max(200) }),
   z.object({ action: z.literal("respond"), proposalId: id, accept: z.boolean() }),
   z.object({ action: z.literal("counter"), proposalId: id, lines: z.array(timesLine).min(1).max(200) }),
-  z.object({ action: z.literal("signOff"), assignmentIds: z.array(id).min(1).max(200) }),
+  z.object({ action: z.literal("signOff"), assignmentIds: z.array(id).min(1).max(200), proposal: proposal.optional() }),
   z.object({ action: z.literal("keep"), assignmentId: id }),
 ]);
 
@@ -53,7 +57,7 @@ export function callFor(actor: string, input: Input): [string, Record<string, un
     case "counter":
       return ["counter_shift_proposal", { p_actor: actor, p_proposal: input.proposalId, p_lines: input.lines }];
     case "signOff":
-      return ["sign_off", { p_actor: actor, p_assignments: input.assignmentIds }];
+      return ["sign_off", { p_actor: actor, p_assignments: input.assignmentIds, ...(input.proposal ? { p_proposal: input.proposal } : {}) }];
     case "keep":
       return ["keep_assignment", { p_actor: actor, p_assignment: input.assignmentId }];
   }

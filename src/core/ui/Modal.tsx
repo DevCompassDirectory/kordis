@@ -12,6 +12,11 @@ export interface ModalProps {
   wide?: boolean;
   /** Side: a panel from the right, full height, for something longer (KORDIS-DESIGN 11.5). Use SidePanel. */
   placement?: "center" | "side";
+  /**
+   * Top: from a laptop on, the window stands at a fixed height from the top and grows downwards, so a part that
+   * opens inside it does not move what is already there (Afmelden with Iemand voordragen).
+   */
+  anchor?: "middle" | "top";
 }
 
 /**
@@ -28,6 +33,7 @@ export function Modal({
   footer,
   wide = false,
   placement = "center",
+  anchor = "middle",
 }: ModalProps) {
   const side = placement === "side";
   const t = useText();
@@ -87,7 +93,10 @@ export function Modal({
               wide ? "min-[560px]:max-w-[720px]" : "min-[560px]:max-w-[480px]",
             )
           : cx(
-              "m-0 mt-auto w-full max-w-none rounded-t-xl min-[560px]:m-auto min-[560px]:rounded-xl",
+              "m-0 mt-auto w-full max-w-none rounded-t-xl min-[560px]:rounded-xl",
+              anchor === "top"
+                ? "min-[560px]:mx-auto min-[560px]:mt-[10vh] min-[560px]:mb-auto min-[560px]:max-h-[85vh]"
+                : "min-[560px]:m-auto",
               wide
                 ? "max-h-[92vh] min-[560px]:max-w-[820px]"
                 : "min-[560px]:max-w-[460px]",

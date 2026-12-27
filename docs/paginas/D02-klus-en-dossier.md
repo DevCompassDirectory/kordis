@@ -48,7 +48,7 @@ De standen uit het patroon, en:
 
 - **De snelle route.** De opdrachtbevestiging staat er al bij. Hij ziet de klus, vinkt aan dat zijn situatie als ondernemer niet is veranderd sinds de datum van zijn intake, accepteert en tekent in een bezoek. Vinkt hij dat niet aan, dan vult hij een nieuwe intake in en gaat de klus verder via de gewone route.
 - **Er loopt een voorstel.** De pagina toont wat hij voorstelde en dat het bij het bedrijf ligt. Of wat het bedrijf terug voorstelde, met Akkoord en Afwijzen.
-- **Al geaccepteerd.** De lijst met wat er nog nodig is.
+- **Al geaccepteerd.** De lijst met wat er nog nodig is. Met shifts die nog komen, ook Afmelden voor shifts: afmelden doe je in je account, dus de knop gaat naar inloggen en daarna naar de klus (F4). Wie al is ingelogd, gaat met de link meteen naar F4 (R.3, ARCHITECTUUR 3.139).
 - **Geannuleerd door het bedrijf.** Dat staat er, met de datum. De reden alleen als het bedrijf er een gaf.
 - **Het project is voorbij.** De pagina toont de klus zonder handelingen.
 - **Toegewezen uit een uitvraag.** Zijn ja op de uitvraag was zijn akkoord. De pagina opent meteen in de stand Al geaccepteerd.

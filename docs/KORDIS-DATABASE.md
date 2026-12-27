@@ -5418,6 +5418,27 @@ Het ontwerp staat in `superpowers/specs/2026-12-27-uitvragen-werkbaar-design.md`
 - **De bel**: `inquiry_changed` en `inquiry_removed` heten in de app `ask_changed` en `ask_removed` (`ask_kind`). Wie uit de uitvraag is gehaald, leest de uitvraag niet meer, maar wel die ene regel, zonder link (`notification_item`).
 - Een naam van een leverancier Dit keer niet geven is `withdraw-crew-slot`, zoals Plek intrekken: de leverancier hoort het. Bij een leverancier het aantal lager zetten is ook `withdraw-crew-slot`, per open plek; hoger is `add-crew-slots`. `project_asks` geeft per leverancier daarvoor `counts` (per shift en rol het aantal, gevuld en de open plekken), en per zzp'er `jobs` en `yesLines`.
 
+### 16.10 Bevestigd na tekenen, en zelf een vervanger voordragen (R.1, migratie 0109)
+
+Het ontwerp staat in `superpowers/specs/2026-12-27-bevestigen-na-tekenen-design.md`, de keuzes in ARCHITECTUUR 3.139. Wie voor 0109 al bevestigd was, blijft bevestigd. De controles N797 tot en met N810 en N742.
+
+- **`booking_dossier_done(klus)`**: waar als het dossier van de klus (bij een meegenomene dat van wie hem meenam, `chain_parent_of`) is vastgelegd en de opdrachtbevestiging uit dat dossier `signed` is en niet ingetrokken. Afgerond is niet meer genoeg.
+- **`assignment_wait(plek)`**: waar een plek van een zzp'er nog op wacht: `dossier` (niet vastgelegd, of de bevestiging is er niet of is ingetrokken), `signature` (vastgelegd, nog niet door allebei getekend) of null. `assignment_waits_dossier(plek)` is `assignment_wait(plek) is not null`; `confirm_planning` leest het zoals in 15.y.
+- **`project_planning`**: per persoon ook `waiting`, `dossier`, `signature` of null zolang hij niet bevestigd is. `waitingDossier` blijft.
+- **`confirm_booking_places(klus, actor)`**: als de planning van het project is bevestigd en open, en de klus is klaar, krijgen zijn plekken die houden en nog niet bevestigd zijn `confirmed_at`, met die van wie hij meenam. Ieder van hen krijgt een keer `planning_confirmed`. Geeft de ids van de meldingen. Alleen voor `service_role`.
+- **`submit_signature_as`**: als de laatste handtekening een bevestiging uit een dossier compleet maakt, roept het `confirm_booking_places` aan en geeft `notificationIds`. Bij een verwijderd account doet `attach_confirmation_as` hetzelfde.
+- **`attach_confirmation_as` en `lock_dossier_as`**: een ingetrokken bevestiging houdt een nieuwe niet meer tegen. Vastleggen geeft dan `resume`, en daarna komt er een nieuwe bevestiging met een nieuwe link.
+- **`remind_signature_as`**: ook bij een verlopen verzoek. Dat krijgt een nieuwe termijn (`link_days_signature`) en de nieuwe link ook.
+- **`replacement_proposals`** en **`replacement_proposal_places`**: een voorstel bij het afmelden. Naam en e-mail (klein geschreven), geen vrij veld (3.90). `parent_booking_id` bij een meegenomene, en `connection_id` als dat adres al een actieve relatie is van wie hem inhuurt. De standen zijn `open`, `taken`, `declined` en `lapsed`. Lezen kan wie het project plant (`planning_recipients`), of in een keten de zzp'er boven hem (`reads_replacement`). Schrijven kan alleen via de functies.
+- **`sign_off(actor, plekken, voorstel)`**: met `{name, email}` maakt het ook het voorstel. Het voorstel moet voor de shifts van een klus van een zzp'er zijn (`invalid`/`job`), niet zijn eigen adres (`self`) en niet het adres van wie al op die shifts staat (`taken`), met een naam (`field` `name`) en een adres (`field` `email`). De planners krijgen dan `replacement_proposed` (onderwerp het project, `detail_id` het voorstel) in plaats van `shift_signed_off`. In een keten krijgt de zzp'er boven hem een keer `replacement_proposed` (onderwerp de klus) en de planners `shift_signed_off`. Geeft `proposalId`.
+- **`take_replacement(actor, voorstel)`**: Uitnodigen, door eigenaar of planner (in een keten de zzp'er boven hem), een keer (`decided`). Geeft `connectionId`, `email`, `name`, `projectId` en de shifts die nog niet begonnen zijn. Zijn ze allemaal begonnen, dan `lapsed`.
+- **`decline_replacement(actor, voorstel)`**: Dit keer niet, door dezelfde mensen, een keer. Wie voorstelde krijgt `replacement_declined` (onderwerp zijn klus).
+- **`lapse_replacements()`**: zet een open voorstel waarvan alle shifts begonnen zijn op `lapsed`. Voor `send-reminders`.
+- **`booking_replacement_proposals(klus)`**: voor F4, de voorstellen van de ingelogde zzp'er op zijn klus, zonder `connection_id`.
+- **De mails** (R.2): `planning_mail_rows` geeft ook `replacement_proposed` (aan de planners met `audience` `company`, aan de zzp'er boven hem met `worker` en zijn klus als `booking_id`) en `replacement_declined` (aan wie voorstelde, met zijn klus). Met wie afmeldt en de shifts, nooit de naam of het adres van wie hij voordraagt. De functie `decide-replacement` roept `take_replacement` en `decline_replacement` aan; `send-reminders` roept `lapse_replacements` aan; `submit-signature` mailt de `notificationIds` van de laatste handtekening. Controle N811.
+- **De bel**: `replacement_proposed` en `replacement_declined` horen bij de groep Planning. Bij `replacement_proposed` staan `name` (wie afmeldt), `replacement` en `count` in `vars`. Ook bij de zzp'er boven hem in een keten (N814).
+- **Lezen voor de planner** (R.4): `project_replacement_proposals(project)` geeft de open voorstellen buiten een keten, voor wie het project plant, met `connectionId` en de plekken. `booking_chain_replacement_proposals(klus)` geeft de open voorstellen van wie hij meenam, voor de zzp'er van die klus. `project_people` geeft per persoon `signatureRequestId`: het laatste verzoek aan de zzp'er om de opdrachtbevestiging te tekenen dat wacht of verlopen is, voor Herinneren. Controles N812 en N813.
+
 ## Openstaand voordat de eerste migratie draait
 
 **Besloten op 19-12 en verwerkt**
@@ -5459,7 +5480,7 @@ Drie keuzes die wij bij het verwerken hebben gemaakt. Ze zijn klein en terug te 
 
 ### 15.y Bevestigen na het dossier en plekken bijvragen (P.24, 0101)
 
-`booking_dossier_done(booking)` is waar als de klus, of bij een meegenomene de klus van wie hem meenam (`chain_parent_of`), een dossier heeft dat niet is ingetrokken en een uitkomst heeft. `assignment_waits_dossier(assignment)` is waar voor een plek van een klus die een plek houdt, niet uitgenodigd of aangevraagd is, en waarvan dat dossier er nog niet is. Allebei zonder rechten voor de rollen van de app.
+`booking_dossier_done(booking)` is waar als de klus, of bij een meegenomene de klus van wie hem meenam (`chain_parent_of`), een dossier heeft dat niet is ingetrokken en een uitkomst heeft. *Sinds 0109 (R.1) geldt de regel van 16.10: vastgelegd en door allebei getekend.* `assignment_waits_dossier(assignment)` is waar voor een plek van een klus die een plek houdt, niet uitgenodigd of aangevraagd is, en waarvan dat dossier er nog niet is. Allebei zonder rechten voor de rollen van de app.
 
 `confirm_planning` bevestigt alleen de plekken die niet wachten, telt de klussen die wachten (`waitingDossier`) en meldt alleen wie bevestigd is. Het geeft `{code, waitingDossier, notificationIds}`. `project_planning` geeft per persoon `waitingDossier`, waar als hij wacht en nog niet bevestigd is.
 

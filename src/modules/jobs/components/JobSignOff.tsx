@@ -1,10 +1,11 @@
 // Afmelden (F4, TEKSTEN-APP-MPA 13): for one or more shifts that have not begun, without a reason. The job and
-// the terms stay; the company decides whether it goes on. The whole job is Ik kan toch niet, below.
+// the terms stay; the company decides whether it goes on. The whole job is Ik kan toch niet, below. He may propose
+// who takes his place (ARCHITECTUUR 3.139), not on a job of a crew supplier: the supplier chooses.
 import { useState } from "react";
 import { useText } from "~/core/i18n/useText";
 import { SignOffDialog } from "~/core/patterns";
 import { Button, useToast } from "~/core/ui";
-import { type Job, signableShifts, signOffShifts } from "~/modules/jobs/jobs";
+import { type Job, proposalRefusal, signableShifts, signOffShifts } from "~/modules/jobs/jobs";
 import { lineOf } from "~/modules/jobs/components/JobShifts";
 
 export function JobSignOff({ job, onDone }: { job: Job; onDone: () => void }) {
@@ -26,9 +27,10 @@ export function JobSignOff({ job, onDone }: { job: Job; onDone: () => void }) {
         open={open}
         onClose={() => setOpen(false)}
         shifts={shifts.map((s) => ({ id: s.id, line: lineOf(s) }))}
-        onConfirm={async (ids) => {
-          const result = await signOffShifts(ids);
-          if (!result.ok) return false;
+        canPropose={!job.crewJob}
+        onConfirm={async (ids, proposal) => {
+          const result = await signOffShifts(ids, proposal);
+          if (!result.ok) return proposalRefusal(result) ?? false;
           toast.confirm(
             ids.length === shifts.length
               ? text("job.signedOff.all", { orgName: job.orgName })

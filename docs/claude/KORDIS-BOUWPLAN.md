@@ -383,6 +383,7 @@ Na MD, in het nieuwe ontwerp.
 | U.9d | Uitvragen werkbaar: Uitvragen | Mensen en plekken erbij, Aanpassen, Verwijderen, bericht en datum, Opnieuw uitvragen | In de browser: wat Meers niet kan leveren, is weer uit te vragen |
 | U.9e | Uitvragen werkbaar: Inplannen | Kan per plek, kiezen en akkoord, Laten weten, een eerlijk overzicht | In de browser: Pascal staat onder Kan en is op een plek te zetten |
 | U.9f | Uitvragen werkbaar: documenten en project | J16, J02, ARCHITECTUUR 3.136, STAND; 0108 en de functies in het project | Pascal kijkt na |
+| R | Bevestigd na tekenen en zelf een vervanger voordragen (plan `2026-12-27-bevestigen-na-tekenen.md`, ARCHITECTUUR 3.139), R.1 tot en met R.5 | Migratie 0109, `decide-replacement`, de mails, het venster Afmelden met voordragen, Rond maken, Inplannen en F4 | `npm run db:test` (1057) en de tegenproef (235), `npm run check`, `npm run e2e` met de flows van Planning en de keten tot de handtekening |
 | U.8 | Uitvragen: het oude weg en de hoofdflows | Migratie die de oude tabellen weghaalt, de oude functies en pagina's weg (ook `return-crew-name`, ARCHITECTUUR 3.136), de drie e2e-tests op het nieuwe model | Telling vooraf en akkoord van Pascal. `npm run e2e`, `npm run check` en `npm run db:test` slagen |
 
 De privacyverklaring krijgt een versie bij elke stap die iets nieuws verwerkt: P.14 de chat en de berichten, P.16 de terugblik, P.17 het lezen van de eigen agenda's (alleen wanneer iemand bezet is, zonder titel of plaats). Zo noemt een versie nooit iets wat er nog niet is.

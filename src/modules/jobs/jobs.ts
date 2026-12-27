@@ -242,8 +242,67 @@ export function respondShiftProposal(proposalId: string, accept: boolean) {
 }
 
 /** Afmelden for one or more shifts, without a reason. */
-export function signOffShifts(assignmentIds: string[]) {
-  return callWithSession<{ mailed: number }>("answer-shifts", { action: "signOff", assignmentIds });
+export function signOffShifts(assignmentIds: string[], proposal?: { name: string; email: string }) {
+  return callWithSession<{ mailed: number; proposalId?: string }>("answer-shifts", {
+    action: "signOff",
+    assignmentIds,
+    ...(proposal ? { proposal } : {}),
+  });
+}
+
+/** Why the database refused a proposal: himself, or someone already on those shifts (0109). */
+export function proposalRefusal(result: FunctionResult<unknown>): "self" | "taken" | null {
+  if (result.ok || result.error.code !== "invalid_input") return null;
+  return result.error.reason === "self" || result.error.reason === "taken" ? result.error.reason : null;
+}
+
+export type ReplacementState = "open" | "taken" | "declined" | "lapsed";
+
+/** What he proposed when he signed off (F4, 0109): never whether the company already knows that person. */
+export interface MyReplacement {
+  id: string;
+  name: string;
+  state: ReplacementState;
+  shiftIds: string[];
+  createdAt: string;
+}
+
+/** A replacement proposed by someone he took along (KE-5, 0109): he decides, as the company does for its own. */
+export interface ChainReplacement {
+  id: string;
+  bookingId: string;
+  proposerName: string;
+  name: string;
+  email: string;
+  connectionId: string | null;
+  shiftIds: string[];
+  createdAt: string;
+}
+
+export async function fetchChainReplacements(bookingId: string): Promise<ChainReplacement[]> {
+  const { data, error } = await client().rpc("booking_chain_replacement_proposals", { p_booking: bookingId });
+  if (error) throw error;
+  return (data ?? []) as unknown as ChainReplacement[];
+}
+
+/** Uitnodigen or Dit keer niet (decide-replacement): the database decides who may. */
+export function decideChainReplacement(proposalId: string, decision: "take" | "decline") {
+  return callWithSession<{ result: "taken" | "declined"; connectionId?: string | null; email?: string; name?: string }>(
+    "decide-replacement",
+    { proposalId, decision },
+  );
+}
+
+export async function fetchMyReplacements(bookingId: string): Promise<MyReplacement[]> {
+  const { data, error } = await client().rpc("booking_replacement_proposals", { p_booking: bookingId });
+  if (error) throw error;
+  return ((data ?? []) as unknown as MyReplacement[]).map((r) => ({
+    id: r.id,
+    name: r.name,
+    state: r.state,
+    shiftIds: r.shiftIds ?? [],
+    createdAt: r.createdAt,
+  }));
 }
 
 /** The shifts he still holds and that have not begun: what he can sign off. */

@@ -15,6 +15,7 @@ import { Button, DefinitionRow, Modal, useToast } from "~/core/ui";
 import {
   type AgendaShift,
   holdsShift,
+  signOffRefusal,
   signOffShift,
 } from "~/modules/agenda/agenda";
 
@@ -112,9 +113,10 @@ export function ShiftDialog({
           { id: shift.id, line: { ...line, day: shiftDayOf(shift.startsAt) } },
         ]}
         body={shift.kind === "crew" ? text("shift.signOff.crew") : undefined}
-        onConfirm={async (ids) => {
-          const result = await signOffShift(ids[0]!);
-          if (!result.ok) return false;
+        canPropose={shift.kind === "booking"}
+        onConfirm={async (ids, proposal) => {
+          const result = await signOffShift(ids[0]!, proposal);
+          if (!result.ok) return signOffRefusal(result) ?? false;
           toast.confirm(text("shift.signOff.done"));
           onClose();
           onChanged();

@@ -5234,6 +5234,141 @@ export type Database = {
         }
         Relationships: []
       }
+      replacement_proposal_places: {
+        Row: {
+          assignment_id: string
+          proposal_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          assignment_id: string
+          proposal_id: string
+        }
+        Update: {
+          assignment_id?: string
+          proposal_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "replacement_proposal_places_assignment_id_fkey"
+            columns: ["assignment_id"]
+            isOneToOne: false
+            referencedRelation: "shift_assignments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "replacement_proposal_places_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: false
+            referencedRelation: "replacement_proposals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      replacement_proposals: {
+        Row: {
+          booking_id: string
+          connection_id: string | null
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          email: string
+          id: string
+          name: string
+          parent_booking_id: string | null
+          project_id: string
+          proposed_by: string | null
+          state: string
+          reads_replacement: boolean | null
+        }
+        ComputedFields: "reads_replacement"
+        Insert: {
+          booking_id: string
+          connection_id?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          email: string
+          id?: string
+          name: string
+          parent_booking_id?: string | null
+          project_id: string
+          proposed_by?: string | null
+          state?: string
+        }
+        Update: {
+          booking_id?: string
+          connection_id?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          email?: string
+          id?: string
+          name?: string
+          parent_booking_id?: string | null
+          project_id?: string
+          proposed_by?: string | null
+          state?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "replacement_proposals_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "replacement_proposals_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "connections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "replacement_proposals_decided_by_fkey"
+            columns: ["decided_by"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "replacement_proposals_decided_by_fkey"
+            columns: ["decided_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "replacement_proposals_parent_booking_id_fkey"
+            columns: ["parent_booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "replacement_proposals_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "replacement_proposals_proposed_by_fkey"
+            columns: ["proposed_by"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "replacement_proposals_proposed_by_fkey"
+            columns: ["proposed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       review_answers: {
         Row: {
           choice: string
@@ -5362,6 +5497,7 @@ export type Database = {
           assignment_profile: string | null
           assignment_starts: string | null
           assignment_state: string | null
+          assignment_wait: string | null
           assignment_waits_dossier: boolean | null
           is_my_assignment: boolean | null
           worker_shift_clash: Json | null
@@ -5375,6 +5511,7 @@ export type Database = {
           | "assignment_profile"
           | "assignment_starts"
           | "assignment_state"
+          | "assignment_wait"
           | "assignment_waits_dossier"
           | "is_my_assignment"
           | "worker_shift_clash"
@@ -7162,6 +7299,15 @@ export type Database = {
         }
         Returns: string
       }
+      assignment_wait: {
+        Args: {
+          a: Omit<
+            Database["public"]["Tables"]["shift_assignments"]["Row"],
+            Database["public"]["Tables"]["shift_assignments"]["ComputedFields"]
+          >
+        }
+        Returns: string
+      }
       assignment_waits_dossier: {
         Args: {
           a: Omit<
@@ -7205,6 +7351,10 @@ export type Database = {
         Returns: string
       }
       booking_abroad: { Args: { p_booking: string }; Returns: Json }
+      booking_chain_replacement_proposals: {
+        Args: { p_booking: string }
+        Returns: Json
+      }
       booking_copy: { Args: { p_booking: string }; Returns: Json }
       booking_document_ids: {
         Args: { p_booking: string; p_dossier: string }
@@ -7246,6 +7396,10 @@ export type Database = {
           >
         }
         Returns: boolean
+      }
+      booking_replacement_proposals: {
+        Args: { p_booking: string }
+        Returns: Json
       }
       booking_role_answered_at: { Args: { p_booking: string }; Returns: string }
       booking_shift_lines: { Args: { p_booking: string }; Returns: Json }
@@ -7512,6 +7666,10 @@ export type Database = {
       close_inquiry_as_without_project: {
         Args: { p_action: string; p_actor: string; p_inquiry: string }
         Returns: Json
+      }
+      confirm_booking_places: {
+        Args: { p_actor: string; p_booking: string }
+        Returns: string[]
       }
       confirm_planning: {
         Args: { p_actor: string; p_project: string }
@@ -8135,6 +8293,16 @@ export type Database = {
         Args: { p_actor: string; p_booking: string }
         Returns: boolean
       }
+      decides_replacement: {
+        Args: {
+          p_actor: string
+          r: Omit<
+            Database["public"]["Tables"]["replacement_proposals"]["Row"],
+            Database["public"]["Tables"]["replacement_proposals"]["ComputedFields"]
+          >
+        }
+        Returns: boolean
+      }
       decline_connection: {
         Args: { p_connection?: string; p_token_hash?: string; p_user?: string }
         Returns: Json
@@ -8153,6 +8321,10 @@ export type Database = {
         Returns: Json
       }
       decline_org_invite: { Args: { p_token_hash: string }; Returns: Json }
+      decline_replacement: {
+        Args: { p_actor: string; p_proposal: string }
+        Returns: Json
+      }
       decline_signature_as: {
         Args: {
           p_actor: string
@@ -8713,6 +8885,7 @@ export type Database = {
       }
       keep_work_role: { Args: { p_role: string }; Returns: string }
       kordis_admin_check: { Args: { p_actor: string }; Returns: boolean }
+      lapse_replacements: { Args: Record<PropertyKey, never>; Returns: number }
       leave_project_documents: {
         Args: {
           b: Omit<
@@ -9199,6 +9372,29 @@ export type Database = {
           was_start: string
         }[]
       }
+      planning_mail_rows_without_replacements: {
+        Args: { p_ids: string[] }
+        Returns: {
+          audience: string
+          booking_id: string
+          end_time: string
+          kind: string
+          next_day: boolean
+          notification_id: string
+          org_name: string
+          person_name: string
+          project_id: string
+          project_name: string
+          shift_day: string
+          shift_name: string
+          shifts: Json
+          start_time: string
+          to_email: string
+          was_end: string
+          was_next_day: boolean
+          was_start: string
+        }[]
+      }
       planning_open: { Args: { p_project: string }; Returns: boolean }
       planning_recipients: { Args: { p_project: string }; Returns: string[] }
       planning_slots_project: {
@@ -9334,6 +9530,10 @@ export type Database = {
       }
       project_planning: { Args: { p_project: string }; Returns: Json }
       project_provisional: { Args: { p_project: string }; Returns: Json }
+      project_replacement_proposals: {
+        Args: { p_project: string }
+        Returns: Json
+      }
       project_role_certificates_json: {
         Args: { p_role: string }
         Returns: Json
@@ -9456,6 +9656,15 @@ export type Database = {
           p_key_hash: string
           p_max: number
           p_window: string
+        }
+        Returns: boolean
+      }
+      reads_replacement: {
+        Args: {
+          r: Omit<
+            Database["public"]["Tables"]["replacement_proposals"]["Row"],
+            Database["public"]["Tables"]["replacement_proposals"]["ComputedFields"]
+          >
         }
         Returns: boolean
       }
@@ -10023,7 +10232,7 @@ export type Database = {
         Returns: string[]
       }
       sign_off: {
-        Args: { p_actor: string; p_assignments: string[] }
+        Args: { p_actor: string; p_assignments: string[]; p_proposal?: Json }
         Returns: Json
       }
       signal_documents: { Args: { p_documents: string[] }; Returns: undefined }
@@ -10174,6 +10383,10 @@ export type Database = {
       }
       supplies_crew_request: { Args: { p_request: string }; Returns: boolean }
       t: { Args: { field: Json; locale?: string }; Returns: string }
+      take_replacement: {
+        Args: { p_actor: string; p_proposal: string }
+        Returns: Json
+      }
       team_availability: {
         Args: { p_profile: string; p_shifts: string[] }
         Returns: string

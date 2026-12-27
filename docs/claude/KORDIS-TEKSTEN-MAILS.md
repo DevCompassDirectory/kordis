@@ -253,6 +253,13 @@ Een medewerker krijgt geen uitnodiging en geen dossier (J6): hij staat er meteen
 
 `mail.shift.confirmed` geldt ook voor de medewerker en het crewlid.
 
+#### Een vervanger
+
+| Sleutel | Onderwerp | Tekst | Knop |
+|---|---|---|---|
+| `mail.replacement.proposedChain` | {name} meldt zich af en draagt iemand voor bij {projectName} | {name}, die met jou meekomt, heeft zich afgemeld en draagt een vervanger voor. Bij je klus zie je wie, en kies je Uitnodigen of Dit keer niet. | Klus bekijken |
+| `mail.replacement.declined` | {orgName} kiest zelf een vervanger bij {projectName} | Je hebt je afgemeld en iemand voorgedragen. {orgName} kiest dit keer zelf wie je plek overneemt. | Klus bekijken |
+
 ### De kant van het bedrijf
 
 De knop gaat naar Inhuur (J2), waar de regel bij Wat op je wacht staat. Eigenaar, planner en de projectleider van het project krijgen deze mails. Alles hoort bij de groep Planning.
@@ -265,8 +272,12 @@ De knop gaat naar Inhuur (J2), waar de regel bij Wat op je wacht staat. Eigenaar
 | `mail.shift.signedOffCrew` | Iemand van {supplier} heeft zich afgemeld op {projectName} | {supplier} kiest wie de plek overneemt. In Inplannen zie je de nieuwe naam zodra {supplier} hem geeft. | Naar Inplannen |
 | `mail.shift.noAnswer` | {name} heeft niet geantwoord op de nieuwe tijden voor {projectName} | {shift} is begonnen zonder antwoord van {name}. De oude tijden gelden. In Inplannen kies je of {name} de plek houdt. | Naar Inplannen |
 | `mail.shift.timesDeclined` | {name} kan niet op de nieuwe tijden van {shift} bij {projectName} | Die shift is van de klus van {name} af, en de plek is weer open. In Inplannen kies je wie hem overneemt. | Naar Inplannen |
+| `mail.replacement.proposed` | {name} meldt zich af en draagt iemand voor bij {projectName} | {name} heeft zich afgemeld en draagt een vervanger voor. In Inplannen zie je wie, en kies je Uitnodigen of Dit keer niet. | Naar Inplannen |
+| `mail.replacement.proposedMany` | {name} meldt zich af voor {count} shifts en draagt iemand voor bij {projectName} | {name} heeft zich afgemeld en draagt een vervanger voor. In Inplannen zie je wie, en kies je Uitnodigen of Dit keer niet. | Naar Inplannen |
 
 `mail.shift.signedOff` en `signedOffMany` gelden ook als een medewerker zich afmeldt. `mail.shift.signedOffMany` is de gebundelde mail, voor twee of meer shifts. `mail.shift.timesDeclined` hoort bij `notification.shift.timesDeclined`: valt die soort weg (TEKSTEN-APP-MPB 4), dan vervalt deze mail ook.
+
+`mail.replacement.proposed` en `proposedMany` gaan in plaats van `mail.shift.signedOff` als de zzp'er bij het afmelden iemand voordraagt (ARCHITECTUUR 3.139). Wie hij voordraagt, staat niet in de mail; dat zie je in de app.
 
 Aan eigenaar en planner, met de knop naar Inhuur van het project (J2), in de groep Planning. Een mail per project waar hij op stond. Tot het Planbord er is (P.15) gaat de knop naar Inhuur; daarna naar het Planbord (ARCHITECTUUR 3.100):
 

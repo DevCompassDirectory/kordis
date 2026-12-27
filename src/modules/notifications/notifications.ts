@@ -214,6 +214,10 @@ const sentences: Record<string, SentenceKey> = {
   shift_times_declined: "notification.shift.timesDeclined",
   shift_no_answer: "notification.shift.noAnswer",
   staff_slots_opened: "notification.staff.slotsOpened",
+  // A replacement proposed when signing off (3.139): to who plans, to Inplannen; in a chain to the zzp'er above
+  // him, to his job (proposedChain); Dit keer niet to whoever proposed. Never his address.
+  replacement_proposed: "notification.replacement.proposed",
+  replacement_declined: "notification.replacement.declined",
   // A crew request: to the company that hires (Inhuur) and to the supplier (J12). Never a price, never a message.
   crew_request_names: "notification.crewRequest.names",
   crew_request_new_name: "notification.crewRequest.newName",
@@ -257,7 +261,12 @@ export function sentenceOf(item: NotificationItem, name: (key: TextKey) => strin
   const key = sentences[item.kind];
   if (!item.ok || !key) return { key: "notifications.gone", values: {} };
   // A proposal on a job reads differently from one for a standing agreement.
-  const chosen: TextKey = item.kind === "terms_proposed" && item.target.bookingId ? "notification.booking.proposal" : key;
+  const chosen: TextKey =
+    item.kind === "terms_proposed" && item.target.bookingId
+      ? "notification.booking.proposal"
+      : item.kind === "replacement_proposed" && item.target.side === "worker"
+        ? "notification.replacement.proposedChain"
+        : key;
   const v = item.vars;
   const values: Record<string, string | number> = { ...v };
   if (counted.has(item.kind)) values.count = Math.max(1, Number(v.count ?? 1) || 1);

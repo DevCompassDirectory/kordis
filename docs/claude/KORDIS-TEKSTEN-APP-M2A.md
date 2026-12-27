@@ -285,6 +285,7 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | `role.nameTaken` | Bij Onze rollen staat al een rol met deze naam. Geef deze rol een andere naam. |
 | `role.outsideProject` | De periode van de rol valt buiten die van het project. |
 | `role.hire` | Persoon inhuren voor deze rol |
+| `role.back` | Terug naar Opzet |
 | `role.part2` | De elf vragen over het werk |
 | `role.part2.lead` | Deze antwoorden gaan over hoe het werk in deze rol op dit project loopt. Je bevestigt ze later per persoon. |
 | `role.part2.terms` | Deze vraag gaat over de afspraak. Beantwoord hem zoals het bij deze rol meestal gaat. Je bekijkt hem per persoon opnieuw. |

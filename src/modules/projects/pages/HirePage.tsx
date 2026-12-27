@@ -253,6 +253,7 @@ export function HireForms({
   draft,
   draftId = null,
   connectionId,
+  startEmail = null,
   roleId,
   gapMonths,
   shifts = null,
@@ -269,6 +270,8 @@ export function HireForms({
   /** A draft saved before without its form: saving and sending go on with it (a retry under a crew request). */
   draftId?: string | null;
   connectionId: string | null;
+  /** Someone new, with a name and an address to start with: a replacement a zzp'er proposed (R.4, 3.139). */
+  startEmail?: { email: string; name: string } | null;
   /** Persoon inhuren voor een rol, from the tab Mensen (?rol=). */
   roleId?: string | null;
   gapMonths: number;
@@ -297,7 +300,9 @@ export function HireForms({
       draft?.form ?? {
         who: startCandidate
           ? { kind: "connection", connectionId: startCandidate.connectionId }
-          : null,
+          : startEmail
+            ? { kind: "email", email: startEmail.email, name: startEmail.name }
+            : null,
         roleIds: shifts
           ? [...new Set(shifts.shifts.map((s) => s.roleId))]
           : roleId && roles.some((r) => r.id === roleId)

@@ -124,6 +124,8 @@ export function confirmationFields(snapshot: Json, lock: { lockedBy: string; loc
     "afspraak.getekend": day(terms.agreementSignedAt as string),
     "dossier.vervanging": answerOf(content, 6).answer,
     "dossier.materiaal": answerOf(content, 11).answer,
+    // The day the inquiry went out, for Uit een uitvraag van ... (template 2027.1.1). Empty without an inquiry.
+    "uitvraag.datum": day(((snapshot.inquiry as Json | null) ?? {}).sentAt as string),
     "dossier.checklistversie": String(((content.source as Json) ?? {}).version ?? ""),
     "dossier.uitkomst": outcomeLine(viewpoints),
     "dossier.vastgelegd_door": lock.lockedBy,

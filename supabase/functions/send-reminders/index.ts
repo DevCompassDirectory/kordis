@@ -31,6 +31,7 @@ Deno.serve((request) =>
     crewRows: (ids) => db.rpc<CrewMailRow[]>("crew_mail_rows", { p_ids: ids }),
     queueAsks: () => db.rpc<string[]>("queue_ask_reminders", {}).then((ids) => ids ?? []),
     askRows: (ids) => db.rpc<AskMailRow[]>("ask_mail_rows", { p_ids: ids }),
+    lapseReplacements: () => db.rpc<number>("lapse_replacements", {}),
     answerMails: () => db.rpc<AnswerMail[]>("ask_answer_mails", {}).then((rows) => rows ?? []),
     reviewAsks: () => db.rpc<{ notificationIds?: string[] }>("queue_review_asks", {}).then((r) => r?.notificationIds ?? []),
     reviewRows: (ids) => db.rpc<ReviewMailRow[]>("review_mail_rows", { p_ids: ids }),

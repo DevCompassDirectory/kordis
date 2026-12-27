@@ -21,5 +21,15 @@
   "signOff.choose": "Kies de shifts waarvoor je je afmeldt. Shifts die voorbij zijn, staan er niet bij.",
   "signOff.choose.error": "Kies minstens een shift.",
   "signOff.doneCount_one": "Je bent afgemeld voor {count} shift.",
-  "signOff.doneCount_other": "Je bent afgemeld voor {count} shifts."
+  "signOff.doneCount_other": "Je bent afgemeld voor {count} shifts.",
+  "signOff.propose.question": "Wil je iemand voordragen die je plek overneemt?",
+  "signOff.propose.none": "Niemand",
+  "signOff.propose.someone": "Iemand voordragen",
+  "signOff.propose.body": "Het bedrijf krijgt de naam en het e-mailadres, en kiest of het die persoon uitnodigt. Je plek komt meteen open.",
+  "signOff.propose.name": "Naam",
+  "signOff.propose.email": "E-mailadres",
+  "signOff.propose.name.error": "Vul een naam in.",
+  "signOff.propose.email.error": "Vul een e-mailadres in, zoals naam@bedrijf.nl.",
+  "signOff.propose.self": "Je kan jezelf niet voordragen. Vul het adres in van wie je plek overneemt.",
+  "signOff.propose.taken": "Deze persoon staat al op deze shifts. Draag iemand anders voor, of kies Niemand."
 }

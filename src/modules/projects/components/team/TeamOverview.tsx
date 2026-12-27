@@ -49,8 +49,18 @@ export function TeamOverview({
     { key: "crew", label: text("team.overview.crew"), value: places.crew },
     { key: "asked", label: text("team.overview.asked"), value: places.asked },
     { key: "open", label: text("team.overview.open"), value: places.open },
-    ...(can > 0 ? [{ key: "can", label: text("team.overview.can"), value: can }] : []),
-    ...(waitingWord > 0 ? [{ key: "waitingWord", label: text("team.overview.waitingWord"), value: waitingWord }] : []),
+    ...(can > 0
+      ? [{ key: "can", label: text("team.overview.can"), value: can }]
+      : []),
+    ...(waitingWord > 0
+      ? [
+          {
+            key: "waitingWord",
+            label: text("team.overview.waitingWord"),
+            value: waitingWord,
+          },
+        ]
+      : []),
   ];
   return (
     <section
@@ -127,8 +137,7 @@ export function TeamOverview({
               </p>
             </div>
           ) : null
-        ) : canEdit &&
-          (!again || planning.changedSinceConfirm || waitingDossier > 0) ? (
+        ) : canEdit && (!again || planning.changedSinceConfirm) ? (
           <div className="flex flex-col gap-2">
             <Button
               variant={again ? "secondary" : "primary"}
@@ -168,19 +177,31 @@ export function TeamOverview({
             </p>
           </div>
         ) : again ? (
-          <p
-            data-team-confirmed=""
-            className="m-0 flex flex-col text-center text-[12px] leading-4 text-text-secondary"
-          >
-            {planning.changedSinceConfirm && (
-              <span>{text("team.confirmed.changed")}</span>
+          <div className="flex flex-col gap-2">
+            {/* Confirmed, and someone is not rond yet: he is confirmed on his own after the last signature (3.139),
+              so there is nothing to confirm again. */}
+            {canEdit && waitingDossier > 0 && (
+              <p
+                data-overview-waiting={waitingDossier}
+                className="m-0 text-center text-[12px] leading-4 text-text-secondary"
+              >
+                {text("team.confirm.waitingDossier", { count: waitingDossier })}
+              </p>
             )}
-            <span>
-              {text("team.confirmed", {
-                date: formatMomentDate(planning.confirmedAt!),
-              })}
-            </span>
-          </p>
+            <p
+              data-team-confirmed=""
+              className="m-0 flex flex-col text-center text-[12px] leading-4 text-text-secondary"
+            >
+              {planning.changedSinceConfirm && (
+                <span>{text("team.confirmed.changed")}</span>
+              )}
+              <span>
+                {text("team.confirmed", {
+                  date: formatMomentDate(planning.confirmedAt!),
+                })}
+              </span>
+            </p>
+          </div>
         ) : null}
       </div>
     </section>

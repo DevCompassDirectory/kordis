@@ -89,6 +89,15 @@ describe("send-reminders", () => {
     expect(logs.join(" ")).not.toContain("@");
   });
 
+  it("laat een voorgedragen vervanger vervallen als zijn shifts begonnen zijn, zonder mail (R.2, 0109)", async () => {
+    const { deps, mails } = setup({ reminders: [] });
+    let lapsed = 0;
+    deps.lapseReplacements = async () => ((lapsed += 1), 2);
+    expect((await handle(post(`Bearer ${SECRET}`), deps)).status).toBe(200);
+    expect(lapsed).toBe(1);
+    expect(mails).toHaveLength(0);
+  });
+
   it("lukt de database niet, dan unavailable", async () => {
     const { deps } = setup({ failRun: true });
     expect((await handle(post(`Bearer ${SECRET}`), deps)).status).toBe(503);

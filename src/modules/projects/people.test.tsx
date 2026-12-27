@@ -618,7 +618,7 @@ describe("Rond maken: Planning bevestigen (P.24)", () => {
       expect(
         document.querySelector("[data-overview-waiting='1']")?.textContent,
       ).toBe(
-        "1 persoon wacht op een afgerond dossier. Die bevestig je zodra het dossier is afgerond.",
+        "1 persoon is nog niet rond: het dossier moet vastgelegd en door allebei getekend zijn. Na de laatste handtekening is hij vanzelf bevestigd.",
       ),
     );
     await user.click(
@@ -634,8 +634,76 @@ describe("Rond maken: Planning bevestigen (P.24)", () => {
     });
     expect(
       await screen.findByText(
-        "De planning is bevestigd. 1 persoon wacht nog op een afgerond dossier.",
+        "De planning is bevestigd. 1 persoon is bevestigd zodra het dossier is vastgelegd en getekend.",
       ),
     ).toBeTruthy();
+  });
+});
+
+describe("Rond maken: wacht op handtekening en afgemeld (R.4, 3.139)", () => {
+  const signing = facts({ dossier_state: "locked", agreement_state: "awaiting_signature" });
+  const placed = (id: string, bookingId: string, state: string) => ({
+    id, kind: "booking", roleId: "r1", state, name: "x", bookingId, memberId: null,
+    startsAt: null, endsAt: null, missing: false, clash: null,
+  });
+  const plan = (people: unknown[]) => ({
+    ...planning,
+    shifts: [{ id: "s1", day: "2099-06-11", name: "Opbouw", startsAt: "2099-06-11T06:00:00Z", endsAt: "2099-06-11T15:00:00Z",
+      updatedAt: "2099-06-11T00:00:00Z", needs: [{ roleId: "r1", count: 3, inquired: 0 }], people }],
+  });
+
+  it("wie nog moet tekenen staat in Wat op je wacht met Herinneren; wie zich voor alles afmeldde staat onder Afgemeld", async () => {
+    const calls = functions(() => ({ ok: true, data: { mailed: true } }));
+    const { user } = open(
+      list([
+        person("b1", "Sven Rigging", { step: signing, signatureRequestId: "sr1" }),
+        person("b2", "Rik Licht", { step: facts() }),
+      ]),
+      { rpc: { project_planning: plan([placed("a1", "b1", "accepted"), placed("a2", "b2", "signed_off")]) } },
+    );
+    expect(await screen.findByText("Sven Rigging moet de opdrachtbevestiging nog tekenen")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Herinneren" }));
+    await waitFor(() => expect(calls.at(-1)).toEqual({ name: "remind-signature", body: { requestId: "sr1" } }));
+    const gone = await waitFor(() => {
+      const el = [...document.querySelectorAll("h3")].find((h) => h.textContent?.startsWith("Afgemeld"));
+      expect(el).toBeTruthy();
+      return el!.closest("li")!;
+    });
+    expect(gone.textContent).toContain("Rik Licht");
+    expect(gone.textContent).not.toContain("Sven Rigging");
+  });
+
+  it("de projectleider ziet wie moet tekenen, zonder Herinneren", async () => {
+    functions(() => ({ ok: true, data: {} }));
+    open(list([person("b1", "Sven Rigging", { step: signing, signatureRequestId: "sr1" })], { viewer: "project_lead" }), {
+      rpc: { project_planning: plan([placed("a1", "b1", "accepted")]) },
+    });
+    expect(await screen.findByText("Sven Rigging moet de opdrachtbevestiging nog tekenen")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Herinneren" })).toBeNull();
+  });
+});
+
+describe("Rond maken: bevestigd, en iemand is nog niet rond (3.139)", () => {
+  const waiting = {
+    id: "a2", kind: "booking", roleId: "r1", state: "accepted", name: "Sven", bookingId: "b1", memberId: null,
+    startsAt: null, endsAt: null, missing: false, clash: null, waitingDossier: true, waiting: "signature",
+  };
+  const shift = {
+    id: "s1", day: "2099-06-11", name: "Opbouw", startsAt: "2099-06-11T06:00:00Z", endsAt: "2099-06-11T15:00:00Z",
+    updatedAt: "2099-06-11T00:00:00Z", needs: [{ roleId: "r1", count: 1, inquired: 0 }], people: [waiting],
+  };
+
+  it("zegt wie nog niet rond is, zonder Opnieuw bevestigen en zonder dat er iets veranderde", async () => {
+    functions(() => ({ ok: true, data: {} }));
+    open(list([]), { rpc: { project_planning: { ...planning, shifts: [shift], confirmedAt: "2099-06-01T10:00:00Z" } } });
+    await waitFor(() => expect(document.querySelector("[data-overview-waiting='1']")).toBeTruthy());
+    expect(screen.queryByRole("button", { name: "Opnieuw bevestigen" })).toBeNull();
+    expect(document.body.textContent).not.toContain("Sinds het bevestigen is er iets veranderd.");
+  });
+
+  it("na een echte wijziging staat Opnieuw bevestigen er weer", async () => {
+    functions(() => ({ ok: true, data: {} }));
+    open(list([]), { rpc: { project_planning: { ...planning, shifts: [shift], confirmedAt: "2099-06-01T10:00:00Z", changedSinceConfirm: true } } });
+    expect((await screen.findAllByRole("button", { name: "Opnieuw bevestigen" })).length).toBeGreaterThan(0);
   });
 });

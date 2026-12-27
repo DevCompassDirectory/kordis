@@ -5,7 +5,7 @@
 // not see, is one answer: I1. The primary action belongs to the step you are on (E4 4). The menu has Exporteer
 // alle dossiers for owner and planner (2.16), and Agenda koppelen for whoever manages the jobs of this project.
 // Persoon inhuren gives its buttons to the page on a phone, so they stand in the bar at the bottom (rule 3).
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import {
   Outlet,
@@ -35,9 +35,8 @@ import {
 import { initials } from "~/modules/projects/components/ProjectRow";
 import { ProjectHeader } from "~/modules/projects/components/ProjectHeader";
 import { planningTotals } from "~/modules/projects/planning";
-import { type ProjectStep, stepFigures } from "~/modules/projects/projectSteps";
+import type { ProjectStep } from "~/modules/projects/projectSteps";
 import { usePlanning } from "~/modules/projects/usePlanning";
-import { asksKey, fetchProjectAsks, waitingOf } from "~/modules/asks";
 import { useProjectRoles } from "~/modules/projects/useRoles";
 import {
   exportProject,
@@ -102,11 +101,6 @@ export default function ProjectPage() {
   const location = useLocation();
   const planning = usePlanning(id);
   // What came back in Uitvragen: the same queries as that step, so its tab counts what waits there.
-  const asks = useQuery({
-    queryKey: asksKey(id ?? ""),
-    queryFn: () => fetchProjectAsks(id!),
-    enabled: Boolean(id),
-  });
   const roles = useProjectRoles(
     id ?? "",
     party.status === "ready" ? party.party.orgId : null,
@@ -117,13 +111,8 @@ export default function ProjectPage() {
   const totals = planning.data ? planningTotals(planning.data) : null;
   const roleCount = roles.data?.length ?? null;
   const tab = location.pathname.split("/")[3] ?? null;
-  const figures = p ? stepFigures(p.people) : null;
-  const askWaiting = asks.data ? waitingOf(asks.data).length : 0;
-  const waiting = (count: number) =>
-    count > 0
-      ? { count, label: text("project.steps.waiting", { count }) }
-      : undefined;
-  // The four steps are the first tabs, Chat and Historie after a thin line (D.7, E4 2 and 3).
+  // The four steps are the first tabs, Chat and Historie after a thin line (D.7, E4 2 and 3). No number by a
+  // step: what waits on you stands in Wat op je wacht of that step (Pascal, 27-12).
   const stepTabs = p
     ? [
         {
@@ -135,19 +124,16 @@ export default function ProjectPage() {
           key: "ask",
           label: text("project.steps.ask"),
           href: href("projectAsk", { id: p.id }),
-          waiting: waiting(askWaiting),
         },
         {
           key: "team",
           label: text("project.steps.team"),
           href: href("projectTeam", { id: p.id }),
-          waiting: figures ? waiting(figures.teamWaiting) : undefined,
         },
         {
           key: "dossiers",
           label: text("project.steps.dossiers"),
           href: href("projectDossiers", { id: p.id }),
-          waiting: figures ? waiting(figures.dossiersWaiting) : undefined,
         },
       ]
     : [];

@@ -27,8 +27,10 @@ import { fetchProjectChain, hasChain } from "~/modules/projects/chain";
 import { MessagesDialog } from "~/modules/projects/components/MessagesDialog";
 import { TeamOverview } from "~/modules/projects/components/team/TeamOverview";
 import { planningTotals } from "~/modules/projects/planning";
+import { remindSigner } from "~/modules/projects/documents";
 import {
   confirmPlanning,
+  signedOffJobs,
   waitingDossierPeople,
 } from "~/modules/projects/team";
 import { planningKey, usePlanning } from "~/modules/projects/usePlanning";
@@ -142,6 +144,7 @@ export default function ProjectDossiersTab() {
               })
             : null
         }
+        signedOff={plan ? signedOffJobs(plan) : new Set<string>()}
         onMessage={setMessaging}
         onChanged={refresh}
       />
@@ -276,17 +279,21 @@ function DossierPeople({
   projectId,
   data,
   count,
+  signedOff,
   onMessage,
   onChanged,
 }: {
   projectId: string;
   data: People;
+  /** Jobs whose places are all signed off: under Afgemeld, with their dossier (R.4). */
+  signedOff: Set<string>;
   /** How many dossiers are complete, in words, on the right of the header. */
   count: string | null;
   onMessage: (person: PeoplePerson) => void;
   onChanged: () => void;
 }) {
   const text = useText();
+  const toast = useToast();
   const openComplete = useOpenDossier();
   const [busy, setBusy] = useState<string | null>(null);
   const accepted = data.people.filter(
@@ -305,7 +312,7 @@ function DossierPeople({
   };
   // A project lead locks nothing: his step there is Wacht op planner (E4.1 3).
   const waiting = accepted
-    .filter((p) => p.step === "you_complete" || p.step === "you_lock")
+    .filter((p) => (p.step === "you_complete" || p.step === "you_lock") && !signedOff.has(p.id))
     .map((p) => ({
       key: p.id,
       text: text(
@@ -332,6 +339,28 @@ function DossierPeople({
       ),
     }));
 
+  // Wacht op handtekening (3.139): Herinneren for owner and planner, never for the project lead.
+  const remind = async (person: PeoplePerson) => {
+    if (!person.signatureRequestId) return;
+    setBusy(person.id);
+    const result = await remindSigner(person.signatureRequestId);
+    setBusy(null);
+    if (result.ok) return toast.confirm(text("status.step.reminded"));
+    toast.confirm(text(result.error.code === "rate_limited" ? "status.step.remindLimit" : "common.error.generic"));
+  };
+  const signing = accepted
+    .filter((p) => p.step === "awaiting_signature" && !signedOff.has(p.id))
+    .map((p) => ({
+      key: `sign-${p.id}`,
+      text: text("people.waiting.signature", { name: p.personName }),
+      action:
+        data.viewer === "manager" && p.signatureRequestId ? (
+          <Button variant="secondary" size="sm" loading={busy === p.id} onClick={() => void remind(p)}>
+            {text("people.waiting.signature.action")}
+          </Button>
+        ) : undefined,
+    }));
+
   // Who is not here stands in Inhuur: a line under the people, with the way there (E4.1 3).
   const notHere = others ? (
     <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] leading-5 text-text-secondary">
@@ -346,12 +375,26 @@ function DossierPeople({
     </p>
   ) : undefined;
 
-  const groups = groupByRole(accepted, data.roles).filter(
-    (g) => g.people.length > 0,
+  const gone = accepted.filter((p) => signedOff.has(p.id));
+  const groups = groupByRole(
+    accepted.filter((p) => !signedOff.has(p.id)),
+    data.roles,
+  ).filter((g) => g.people.length > 0);
+  const row = (person: PeoplePerson) => (
+    <PersonRow
+      key={person.id}
+      place="dossiers"
+      projectId={projectId}
+      person={person}
+      viewer={data.viewer}
+      roleName={roleName}
+      onMessage={() => onMessage(person)}
+      onChanged={onChanged}
+    />
   );
   return (
     <div data-dossier-people="" className="flex flex-col gap-4">
-      <WaitingList title={text("people.waiting.title")} items={waiting} />
+      <WaitingList title={text("people.waiting.title")} items={[...waiting, ...signing]} />
       {/* One card, a group per role inside one list, as on Projecten (rule 4). */}
       <Card
         title={text("project.section.people")}
@@ -369,9 +412,9 @@ function DossierPeople({
           ) : undefined
         }
         // With nobody here yet the empty state already gives the way to Inhuur.
-        footer={groups.length > 0 ? notHere : undefined}
+        footer={groups.length > 0 || gone.length > 0 ? notHere : undefined}
       >
-        {groups.length === 0 ? (
+        {groups.length === 0 && gone.length === 0 ? (
           // The empty state stands where the people would be, with the way to Inhuur (rule 10).
           <EmptyState
             title={text("people.empty.dossiers.title")}
@@ -394,20 +437,14 @@ function DossierPeople({
                 title={role.name}
                 count={people.length}
               >
-                {people.map((person) => (
-                  <PersonRow
-                    key={person.id}
-                    place="dossiers"
-                    projectId={projectId}
-                    person={person}
-                    viewer={data.viewer}
-                    roleName={roleName}
-                    onMessage={() => onMessage(person)}
-                    onChanged={onChanged}
-                  />
-                ))}
+                {people.map(row)}
               </ListGroup>
             ))}
+            {gone.length > 0 && (
+              <ListGroup heading="h3" title={text("people.signedOff.title")} count={gone.length}>
+                {gone.map(row)}
+              </ListGroup>
+            )}
           </List>
         )}
       </Card>

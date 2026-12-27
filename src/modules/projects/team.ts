@@ -38,8 +38,10 @@ export interface TeamPerson {
   startsAt: string | null;
   endsAt: string | null;
   missing: boolean | null;
-  /** Not confirmed until his dossier is afgerond (P.24, ARCHITECTUUR 3.134). */
+  /** Not confirmed until he is rond (P.24); since R.1 his dossier locked and signed by both (3.139). */
   waitingDossier?: boolean;
+  /** What he waits on (0109): dossier or signature. Older answers have only waitingDossier. */
+  waiting?: "dossier" | "signature" | null;
   clash:
     | { kind: "own_project"; projectId: string; projectName: string }
     | { kind: "busy" }
@@ -624,12 +626,63 @@ export function crewNames(
     .sort((a, b) => a.name.localeCompare(b.name, "nl"));
 }
 
-/** The people on a place who wait on an afgerond dossier before they are confirmed, once per person (P.24). */
+/** What a person on a place waits on before he is confirmed (3.139); waitingDossier alone is a dossier. */
+export function waitOf(person: Pick<TeamPerson, "waiting" | "waitingDossier">): "dossier" | "signature" | null {
+  if (person.waiting === "dossier" || person.waiting === "signature") return person.waiting;
+  return person.waitingDossier ? "dossier" : null;
+}
+
+/**
+ * Who signed off for all his places on the project (Afgemeld in Rond maken, R.4): a job of a zzp'er whose places
+ * are all signed off. One signed off place among others that hold does not count.
+ */
+export function signedOffJobs(planning: Planning): Set<string> {
+  const states = new Map<string, string[]>();
+  for (const shift of planning.shifts)
+    for (const person of teamPeople(shift))
+      if (person.kind === "booking" && person.bookingId)
+        states.set(person.bookingId, [...(states.get(person.bookingId) ?? []), person.state ?? ""]);
+  return new Set([...states].filter(([, list]) => list.length > 0 && list.every((s) => s === "signed_off")).map(([id]) => id));
+}
+
+/** A replacement a zzp'er proposed when he signed off (0109), as the planner reads it. */
+export interface Replacement {
+  id: string;
+  bookingId: string;
+  proposerName: string;
+  name: string;
+  email: string;
+  /** He is in your network: Uitnodigen goes through that connection. */
+  connectionId: string | null;
+  createdAt: string;
+  shifts: Array<{ shiftId: string; roleId: string; assignmentId: string }>;
+}
+
+export const replacementsKey = (projectId: string) => ["replacements", projectId] as const;
+
+export async function fetchReplacements(projectId: string): Promise<Replacement[]> {
+  const c = getSupabase();
+  if (!c) throw new Error("Supabase is not configured");
+  const { data, error } = await c.rpc("project_replacement_proposals", { p_project: projectId });
+  if (error) throw error;
+  return (data ?? []) as unknown as Replacement[];
+}
+
+export type ReplacementDecision =
+  | { result: "taken"; connectionId: string | null; email: string; name: string; projectId: string; shifts: Array<{ shiftId: string; roleId: string }> }
+  | { result: "declined" };
+
+/** Uitnodigen or Dit keer niet (decide-replacement): the database decides who may. */
+export function decideReplacement(proposalId: string, decision: "take" | "decline"): Promise<FunctionResult<ReplacementDecision>> {
+  return callWithSession("decide-replacement", { proposalId, decision });
+}
+
+/** The people on a place who wait before they are confirmed, once per person (P.24, 3.139). */
 export function waitingDossierPeople(planning: Planning): TeamPerson[] {
   const seen = new Map<string, TeamPerson>();
   for (const shift of planning.shifts)
     for (const person of teamPeople(shift))
-      if (person.waitingDossier && person.bookingId && !seen.has(person.bookingId))
+      if (waitOf(person) && person.bookingId && !seen.has(person.bookingId))
         seen.set(person.bookingId, person);
   return [...seen.values()];
 }

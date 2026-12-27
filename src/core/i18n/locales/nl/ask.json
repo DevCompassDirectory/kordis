@@ -274,5 +274,10 @@
   "can.lapsingToday": "Vandaag kun je voor het laatst akkoord geven op de ja van {name}",
   "can.openPlaces_one": "{count} open plek",
   "can.openPlaces_other": "{count} open plekken",
-  "can.openHint": "Kies hieronder wie erop komt, of kies iemand uit je team"
+  "can.openHint": "Kies hieronder wie erop komt, of kies iemand uit je team",
+  "places.all": "Alles selecteren",
+  "places.dayCount_one": "{count} plek, {open} open",
+  "places.dayCount_other": "{count} plekken, {open} open",
+  "can.also_one": "Ook op de andere shift waar {name} kan",
+  "can.also_other": "Ook op de {count} andere shifts waar {name} kan"
 }

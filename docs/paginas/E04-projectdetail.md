@@ -104,7 +104,7 @@ Elke telling staat op een plek: bovenaan de stap waar hij hoort. Zo lijken twee 
 | Inplannen | plekken, met de standen van een plek (J2 3) | 30 van de 42 plekken bezet. Na bevestigen ook: Planning bevestigd op 12-03. Zonder shifts: 2 mensen ingehuurd, of: Nog niemand ingehuurd |
 | Rond maken | dossiers van wie de klus accepteerde | 10 van de 14 dossiers compleet. Of: Nog geen dossiers |
 
-**Het getal bij een tab** telt wat jij moet doen in die stap: in Uitvragen wat er terugkwam (nieuwe antwoorden, een concept, namen van een crewleverancier, J16 3), in Inplannen de regels van Wat op je wacht (J2 3), met de plekken die op je akkoord wachten, in Rond maken de dossiers om af te ronden en vast te leggen (E4.1 3). Een regel met Herinner telt niet mee: die wacht op een ander. Bij Opzet staat geen getal. Dit telt zoals de groep Wacht op jou op het Startpunt (E1).
+**Geen getal bij een tab.** Wat op je wacht, staat in die stap zelf, in Wat op je wacht. Een getal bij de stap viel weg op 27-12 (ARCHITECTUUR 3.138). Op Projecten (E2) blijft Wat aandacht vraagt.
 
 ## 8. Wat verder belangrijk is
 

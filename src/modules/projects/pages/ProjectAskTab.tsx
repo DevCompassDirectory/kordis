@@ -17,7 +17,7 @@ import { formatDay, formatMomentDate, formatShortDay } from "~/core/i18n/format"
 import { useText } from "~/core/i18n/useText";
 import { useShiftText, WaitingList } from "~/core/patterns";
 import { href } from "~/core/routing/paths";
-import { Button, Card, Checkbox, ConfirmDialog, cx, ErrorState, InlineNotice, Skeleton, useToast } from "~/core/ui";
+import { Button, Card, Checkbox, ConfirmDialog, cx, ErrorState, focusRing, InlineNotice, Skeleton, useToast } from "~/core/ui";
 import {
   AddLinesDialog,
   AddPeopleDialog,
@@ -60,6 +60,8 @@ export default function ProjectAskTab() {
   const asks = useQuery({ queryKey: asksKey(project.id), queryFn: () => fetchProjectAsks(project.id) });
   const [params, setParams] = useSearchParams();
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  // A day folds open and shut (3.138). Null: as it starts, open with up to five days, else shut.
+  const [openDays, setOpenDays] = useState<Set<string> | null>(null);
   const [panel, setPanel] = useState<{ keys: string[] } | { ask: ProjectAsk } | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [discarding, setDiscarding] = useState<ProjectAsk | null>(null);
@@ -309,12 +311,41 @@ export default function ProjectAskTab() {
           <p className="m-0 px-4 py-4 text-[14px] leading-[22px] text-text-secondary">{text("ask.places.none")}</p>
         ) : (
           <div className="flex flex-col">
+            {canEdit && (
+              <div data-ask-all="" className="flex min-h-11 items-center border-b border-border-subtle py-2 pr-4 pl-11">
+                <Checkbox
+                  name="ask-all"
+                  checked={places.every((p) => selected.has(p.key))}
+                  onChange={(on) => toggle(places.map((p) => p.key), on)}
+                >
+                  <span className="font-medium">{text("ask.places.all")}</span>
+                </Checkbox>
+              </div>
+            )}
             {days.map((day) => {
               const ofDay = places.filter((p) => p.day === day);
               const all = ofDay.every((p) => selected.has(p.key));
+              const isOpen = openDays ? openDays.has(day) : days.length <= 5;
+              const flip = () => {
+                const next = new Set(openDays ?? (days.length <= 5 ? days : []));
+                if (next.has(day)) next.delete(day);
+                else next.add(day);
+                setOpenDays(next);
+              };
               return (
-                <section key={day} data-ask-day={day} className="border-b border-border-subtle last:border-b-0">
-                  <div className="flex min-h-11 items-center bg-surface-sunken/60 px-4 py-2">
+                <section key={day} data-ask-day={day} data-open={isOpen ? "" : undefined} className="border-b border-border-subtle last:border-b-0">
+                  <div className="flex min-h-11 items-center gap-2 bg-surface-sunken/60 px-4 py-2">
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-label={formatDay(day)}
+                      onClick={flip}
+                      className={cx("-ml-1 grid size-6 flex-none place-items-center rounded-sm text-text-muted hover:text-text-primary", focusRing)}
+                    >
+                      <svg aria-hidden="true" viewBox="0 0 12 12" className={cx("size-3 transition-transform duration-[120ms] ease-out", isOpen && "rotate-90")}>
+                        <path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                      </svg>
+                    </button>
                     {canEdit ? (
                       <Checkbox name={`ask-day-${day}`} checked={all} onChange={(on) => toggle(ofDay.map((p) => p.key), on)}>
                         <span className="font-semibold">{formatDay(day)}</span>
@@ -322,8 +353,13 @@ export default function ProjectAskTab() {
                     ) : (
                       <span className="text-[14px] leading-5 font-semibold">{formatDay(day)}</span>
                     )}
+                    {!isOpen && (
+                      <span className="ml-auto text-[13px] leading-5 whitespace-nowrap text-text-secondary tabular-nums">
+                        {text("ask.places.dayCount", { count: ofDay.length, open: ofDay.reduce((n, p) => n + p.open, 0) })}
+                      </span>
+                    )}
                   </div>
-                  <ul className="m-0 list-none p-0">
+                  {isOpen && <ul className="m-0 list-none p-0">
                     {ofDay.map((p) => {
                       const chosen = selected.has(p.key);
                       const asked = askedLine(p);
@@ -342,7 +378,7 @@ export default function ProjectAskTab() {
                           data-ask-place={p.key}
                           data-chosen={chosen ? "" : undefined}
                           className={cx(
-                            "flex min-h-12 items-center justify-between gap-3 border-t border-border-subtle px-4 py-2 pl-10 max-sm:flex-col max-sm:items-start max-sm:gap-1 max-sm:pl-4",
+                            "flex min-h-12 items-center justify-between gap-3 border-t border-border-subtle px-4 py-2 pl-[68px] max-sm:flex-col max-sm:items-start max-sm:gap-1 max-sm:pl-4",
                             chosen && "bg-interactive-subtle",
                           )}
                         >
@@ -366,7 +402,7 @@ export default function ProjectAskTab() {
                         </li>
                       );
                     })}
-                  </ul>
+                  </ul>}
                 </section>
               );
             })}

@@ -8,7 +8,7 @@ import { useText } from "~/core/i18n/useText";
 import { CertificateFlag, ClashMark, statusChipKey } from "~/core/patterns";
 import type { SlotState } from "~/core/status/slot";
 import { Avatar, Button, Dropdown, Pill } from "~/core/ui";
-import { personSlot, type TeamPerson } from "~/modules/projects/team";
+import { personSlot, type TeamPerson, waitOf } from "~/modules/projects/team";
 
 export interface SlotRowProps {
   person: TeamPerson;
@@ -122,13 +122,13 @@ export function SlotRow({
             {how}
           </span>
         )}
-        {/* A zzp'er is confirmed once his dossier is afgerond (P.24): the place says so. */}
-        {person.waitingDossier && (
+        {/* A zzp'er is confirmed once he is rond (3.139): the place says what he waits on. */}
+        {waitOf(person) && (
           <span
-            data-waiting-dossier=""
+            data-waiting-dossier={waitOf(person) ?? ""}
             className="truncate text-[12px] leading-4 text-text-secondary"
           >
-            {text("team.person.waitingDossier")}
+            {text(waitOf(person) === "signature" ? "team.person.waitingSignature" : "team.person.waitingDossier")}
           </span>
         )}
         {(person.missing === true ||

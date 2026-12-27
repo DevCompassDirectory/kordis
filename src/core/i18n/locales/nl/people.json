@@ -40,5 +40,8 @@
   "crew.note": "Je ziet de namen en of er een vereist certificaat ontbreekt. De rest regelt {supplier} met zijn mensen.",
   "crew.waiting": "{supplier} heeft nog geen namen gegeven.",
   "cancel.oneShift": "Een enkele shift leegmaken doe je in Inplannen.",
-  "cancel.body.shifts": "{name} gaat van al zijn shifts op dit project af. Open verzoeken om te tekenen vervallen. Een vastgelegd dossier wordt ingetrokken. {name} krijgt een bericht met je reden."
+  "cancel.body.shifts": "{name} gaat van al zijn shifts op dit project af. Open verzoeken om te tekenen vervallen. Een vastgelegd dossier wordt ingetrokken. {name} krijgt een bericht met je reden.",
+  "waiting.signature": "{name} moet de opdrachtbevestiging nog tekenen",
+  "waiting.signature.action": "Herinneren",
+  "signedOff.title": "Afgemeld"
 }

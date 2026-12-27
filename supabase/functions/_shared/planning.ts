@@ -35,8 +35,24 @@ export interface PlanningDeps {
   now: () => Date;
 }
 
-/** The codes of the database, in the words of the browser (functionError). */
-export function planningError(code: string): FunctionError {
+/** The reasons of a conflict the browser gets as they are: a proposal that was decided or lapsed (0109). */
+const passedReasons = new Set(["decided", "lapsed"]);
+
+/**
+ * The codes of the database, in the words of the browser (functionError). With the result, invalid keeps its field
+ * and reason (a proposal for himself, 0109), and a conflict about a proposal its reason.
+ */
+export function planningError(code: string, result?: PlanningResult): FunctionError {
+  if (code === "invalid" && result) {
+    return {
+      code: "invalid_input",
+      ...(typeof result.field === "string" ? { field: result.field } : {}),
+      ...(typeof result.reason === "string" ? { reason: result.reason } : {}),
+    };
+  }
+  if (code === "conflict" && typeof result?.reason === "string" && passedReasons.has(result.reason)) {
+    return { code: "conflict", reason: result.reason };
+  }
   switch (code) {
     case "not_allowed":
     case "not_found":
@@ -129,7 +145,7 @@ export function planningHandler<S extends z.ZodType>(options: {
     } catch {
       return fail({ code: "unavailable" }, headers);
     }
-    if (result.code !== "ok") return fail(planningError(result.code), headers);
+    if (result.code !== "ok") return fail(planningError(result.code, result), headers);
 
     const mailed = await mailPlanning(result.notificationIds ?? [], deps, siteOrigin(origin, deps.origins)).catch(() => 0);
     return ok({ ...(options.answer(result) as object), mailed }, headers);

@@ -86,9 +86,19 @@ export async function fetchMyShifts(from: string, to: string): Promise<AgendaShi
 /** The shifts he holds: what he can sign off, as long as it has not begun. */
 export const holdsShift = (s: AgendaShift) => ["accepted", "awaiting_times", "employee", "crew", "crew_change"].includes(s.state);
 
-/** Afmelden from the agenda (G1), through answer-shifts: without a reason. */
-export function signOffShift(assignmentId: string) {
-  return callWithSession<{ mailed: number }>("answer-shifts", { action: "signOff", assignmentIds: [assignmentId] });
+/** Afmelden from the agenda (G1), through answer-shifts: without a reason; a zzp'er may propose someone (0109). */
+export function signOffShift(assignmentId: string, proposal?: { name: string; email: string }) {
+  return callWithSession<{ mailed: number }>("answer-shifts", {
+    action: "signOff",
+    assignmentIds: [assignmentId],
+    ...(proposal ? { proposal } : {}),
+  });
+}
+
+/** Why the database refused a proposal (0109): himself, or someone already on that shift. */
+export function signOffRefusal(result: { ok: boolean; error?: { code: string; reason?: string } }): "self" | "taken" | null {
+  if (result.ok || result.error?.code !== "invalid_input") return null;
+  return result.error.reason === "self" || result.error.reason === "taken" ? result.error.reason : null;
 }
 
 export type Show = "jobs" | "projects" | "both";

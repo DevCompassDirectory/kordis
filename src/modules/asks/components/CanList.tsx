@@ -28,6 +28,10 @@ export interface CanListProps {
   onToggle: (entry: CanEntry, on: boolean) => void;
   onNotThisTime: (entry: CanEntry) => void;
   onLetKnow: (entries: CanEntry[]) => void;
+  /** For a ticked person: on how many other shifts he can and is not ticked yet, where a place is open (3.138). */
+  alsoOf?: (entry: CanEntry) => number;
+  /** Ticks him there too. */
+  onAlso?: (entry: CanEntry) => void;
   now?: Date;
 }
 
@@ -36,7 +40,7 @@ const menuButton =
 
 const quiet = "text-[13px] leading-5 text-text-secondary";
 
-export function CanList({ live, lapsed, open, manager, shiftName, selected, onToggle, onNotThisTime, onLetKnow, now }: CanListProps) {
+export function CanList({ live, lapsed, open, manager, shiftName, selected, onToggle, onNotThisTime, onLetKnow, alsoOf, onAlso, now }: CanListProps) {
   const text = useText();
   const [all, setAll] = useState(false);
   if (live.length + lapsed.length === 0) return null;
@@ -81,6 +85,13 @@ export function CanList({ live, lapsed, open, manager, shiftName, selected, onTo
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="text-[14px] leading-5 font-medium [overflow-wrap:anywhere]">{e.name}</span>
                 <Meta entry={e} full={full} manager={manager} now={now} />
+                {on && alsoOf && onAlso && alsoOf(e) > 0 && (
+                  <span data-can-also="" className="pt-1">
+                    <Button size="sm" variant="ghost" onClick={() => onAlso(e)}>
+                      {text("ask.can.also", { count: alsoOf(e), name: e.name })}
+                    </Button>
+                  </span>
+                )}
               </span>
               {manager && !e.lapsed && (
                 <Dropdown

@@ -119,7 +119,9 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
     const path = `${locked.orgId}/${locked.bookingId}/opdrachtbevestiging-${dossierId}.pdf`;
     await deps.upload(path, bytes);
     attached = await deps.attach(user.id, dossierId, path, hash, await tokenHash(token), clientIp(request) ?? "0.0.0.0", request.headers.get("user-agent"), markdown);
-  } catch {
+  } catch (error) {
+    // Only the message, never the snapshot: so a template field that is missing shows in the log (27-12).
+    console.error("lock-dossier: confirmation not made:", error instanceof Error ? error.message : "unknown");
     return fail(pending, headers);
   }
   if (attached.code === "locked") return fail({ code: "locked" }, headers);

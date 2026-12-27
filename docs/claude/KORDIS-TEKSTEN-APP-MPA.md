@@ -73,11 +73,41 @@ Sinds 27-12 heeft het project vier stappen: Opzet, Uitvragen, Inplannen en Rond 
 | `team.plan.ask.action` | Naar Uitvragen |
 | `team.plan.confirm` | Alles ingepland? Rond de dossiers af en bevestig de planning bij Rond maken. |
 | `team.plan.confirm.action` | Naar Rond maken |
-| `team.confirm.waitingDossier_one` | {count} persoon wacht op een afgerond dossier. Die bevestig je zodra het dossier is afgerond. |
-| `team.confirm.waitingDossier_other` | {count} mensen wachten op een afgerond dossier. Die bevestig je zodra hun dossier is afgerond. |
-| `team.confirm.done.waiting_one` | De planning is bevestigd. {count} persoon wacht nog op een afgerond dossier. |
-| `team.confirm.done.waiting_other` | De planning is bevestigd. {count} mensen wachten nog op een afgerond dossier. |
+| `team.confirm.waitingDossier_one` | {count} persoon is nog niet rond: het dossier moet vastgelegd en door allebei getekend zijn. Na de laatste handtekening is hij vanzelf bevestigd. |
+| `team.confirm.waitingDossier_other` | {count} mensen zijn nog niet rond: hun dossier moet vastgelegd en door allebei getekend zijn. Na de laatste handtekening zijn ze vanzelf bevestigd. |
+| `team.confirm.done.waiting_one` | De planning is bevestigd. {count} persoon is bevestigd zodra het dossier is vastgelegd en getekend. |
+| `team.confirm.done.waiting_other` | De planning is bevestigd. {count} mensen zijn bevestigd zodra hun dossier is vastgelegd en getekend. |
 | `team.person.waitingDossier` | Wacht op dossier |
+
+#### Bevestigd na tekenen en een voorgedragen vervanger (R.4, ARCHITECTUUR 3.139)
+
+Een zzp'er is rond als zijn dossier is vastgelegd en de opdrachtbevestiging door allebei is getekend. Tot dan staat bij hem Wacht op dossier of Wacht op handtekening. Herinneren is er voor eigenaar en planner, niet voor de projectleider. Een voorstel van een zzp'er die zich afmeldt, staat op de plek en in Wat op je wacht; of de vervanger al in je netwerk zit, zie alleen jij.
+
+| Sleutel | Tekst |
+|---|---|
+| `team.person.waitingSignature` | Wacht op handtekening |
+| `people.waiting.signature` | {name} moet de opdrachtbevestiging nog tekenen |
+| `people.waiting.signature.action` | Herinneren |
+| `people.signedOff.title` | Afgemeld |
+| `team.replacement.slot` | {name} draagt {replacement} voor |
+| `team.replacement.network` | in je netwerk |
+| `team.waiting.replacement_one` | {name} draagt {replacement} voor op {count} shift |
+| `team.waiting.replacement_other` | {name} draagt {replacement} voor op {count} shifts |
+| `team.replacement.invite` | Uitnodigen |
+| `team.replacement.decline` | Dit keer niet |
+| `team.replacement.declined` | {name} hoort dat je zelf een vervanger kiest. |
+| `team.replacement.lapsed` | De shifts van dit voorstel zijn begonnen. |
+| `team.replacement.decided` | Over dit voorstel is al beslist. |
+| `job.chainReplacement.title` | {name}, die met jou meekomt, draagt {replacement} voor |
+| `job.chainReplacement.body_one` | Voor {count} shift. Jij kiest of je {replacement} uitnodigt. |
+| `job.chainReplacement.body_other` | Voor {count} shifts. Jij kiest of je {replacement} uitnodigt. |
+| `job.chainReplacement.invite` | Uitnodigen |
+| `job.chainReplacement.decline` | Dit keer niet |
+| `job.chainReplacement.declined` | {name} hoort dat je zelf een vervanger kiest. |
+| `job.chainReplacement.lapsed` | De shifts van dit voorstel zijn begonnen. |
+| `job.chainReplacement.decided` | Over dit voorstel is al beslist. |
+
+`team.confirm.waitingDossier` en `team.confirm.done.waiting` tellen sinds R.4 iedereen die nog niet rond is: op het dossier of op de handtekening.
 
 `team.ask.*` en `team.crew.more.*` vervallen in U.8: de stap Uitvragen gebruikt sinds U.1 de sleutels `ask.*` (hoofdstuk 3a).
 
@@ -98,8 +128,6 @@ Het project heeft sinds 25-12 drie stappen: Opzet, Inhuur en Dossiers (E4, ARCHI
 | `project.steps.team.nobody` | Nog niemand ingehuurd | `project.steps.team.empty` |
 | `project.steps.dossiers.done` | {complete} van de {total} dossiers compleet | `project.count` |
 | `project.steps.dossiers.none` | Nog geen dossiers | |
-| `project.steps.waiting_one` | {count} wacht op jou | |
-| `project.steps.waiting_other` | {count} wachten op jou | |
 | `project.section.people` | Mensen en hun dossier | |
 | `project.section.documents` | Documenten | `project.tab.documents` |
 | `project.section.abroad` | Buitenland | `project.tab.abroad` |
@@ -525,11 +553,13 @@ De balk boven de dagen, een dag dicht en open, een open plek, het overzicht rech
 | `team.whoCan.title` | Wie kan er nog |
 | `team.whoCan.pick` | Dag en rol |
 | `team.whoCan.option` | {day} · {role} |
+| `team.whoCan.allDays` | Alle {count} open dagen · {role} |
 | `team.whoCan.choose` | Kiezen |
 | `team.whoCan.chooseName` | Kies {name} |
 | `team.whoCan.all` | Hele netwerk |
 | `team.whoCan.count` | {shown} van {total} |
 | `team.whoCan.empty` | Niemand in je netwerk staat op deze dag als beschikbaar. |
+| `team.whoCan.emptyAll` | Niemand in je netwerk staat op al deze dagen als beschikbaar. Kies een dag. |
 | `team.whoCan.none` | Er is geen open plek meer. |
 
 ### Mails over Inhuur
@@ -542,7 +572,7 @@ De mails aan wie is ingepland, aan wie een gewijzigde shift krijgt en over de be
 
 Nieuw op 27-12 (ontwerp Uitvragen, U.1). De stap Uitvragen van het project, met Wat op je wacht, Open plekken, Wat er binnenkwam en het paneel Uitvragen. Een uitvraag gaat in een keer aan zzp'ers en aan crew-leveranciers. De teksten van het antwoord van de zzp'er staan onder `askAnswer`, die van de aanvraag bij de leverancier onder `crewAsk`. De mails en de meldingen staan in `claude/KORDIS-TEKSTEN-MAILS.md` hoofdstuk 8c.
 
-De stap heet `project.steps.ask`, met de vraag `project.steps.ask.question`; het getal in de tegel is `project.steps.waiting_*`. Een shift in een regel is `shift.line`, `shift.line.nextDay` en `shift.role`. Een lijst staat op naam (`team.who.order`). Kordis stelt niemand voor.
+De stap heet `project.steps.ask`, met de vraag `project.steps.ask.question`. Bij een stap staat geen getal (ARCHITECTUUR 3.138). Een shift in een regel is `shift.line`, `shift.line.nextDay` en `shift.role`. Een lijst staat op naam (`team.who.order`). Kordis stelt niemand voor.
 
 ### De pagina
 
@@ -591,6 +621,9 @@ Bij `ask.noRoles` staat de link `team.noDays.link.setup` (Naar Opzet). Bij `ask.
 | `ask.places.chosen_one` | {count} plek gekozen |
 | `ask.places.chosen_other` | {count} plekken gekozen |
 | `ask.places.clear` | Keuze wissen |
+| `ask.places.all` | Alles selecteren |
+| `ask.places.dayCount_one` | {count} plek, {open} open |
+| `ask.places.dayCount_other` | {count} plekken, {open} open |
 | `ask.places.ask` | Uitvragen |
 | `ask.places.none` | Er is geen open plek. |
 | `ask.places.asked` | Al gevraagd aan {names} |
@@ -906,6 +939,8 @@ Staat er niemand onder Kan en zijn er nog open plekken, dan staat er `team.plan.
 | `ask.can.crewWaiting` | Genoemd door {supplier} · wacht op bericht van jou |
 | `ask.can.limit_one` | Je koos er {count}: er is {count} plek open. |
 | `ask.can.limit_other` | Je koos er {count}: er zijn {count} plekken open. |
+| `ask.can.also_one` | Ook op de andere shift waar {name} kan |
+| `ask.can.also_other` | Ook op de {count} andere shifts waar {name} kan |
 | `ask.can.showAll` | Toon alle {count} |
 | `ask.can.showLess` | Toon minder |
 | `ask.can.openPlaces_one` | {count} open plek |
@@ -1674,6 +1709,32 @@ Afmelden voor een shift gebruikt `shift.signOff`, `shift.signOff.title`, `shift.
 | `job.withdraw.shifts` | Al je shifts op dit project komen open. |
 
 `job.signOff.crew` staat in het venster in plaats van `shift.signOff.body` als de klus van een crew-leverancier komt.
+
+#### Iemand voordragen (R.3, ARCHITECTUUR 3.139)
+
+Een zzp'er kan bij het afmelden iemand voordragen die zijn plek overneemt, op F4 en in de agenda (G1). Een medewerker en een crewlid niet. Er is geen vrij veld: een naam en een e-mailadres. Zijn plek komt meteen open; het bedrijf kiest Uitnodigen of Dit keer niet. Het blok onder Afmelden op F4 zegt nooit of wie hij voordroeg al bij het bedrijf bekend is.
+
+| Sleutel | Tekst |
+|---|---|
+| `shift.signOff.propose.question` | Wil je iemand voordragen die je plek overneemt? |
+| `shift.signOff.propose.none` | Niemand |
+| `shift.signOff.propose.someone` | Iemand voordragen |
+| `shift.signOff.propose.body` | Het bedrijf krijgt de naam en het e-mailadres, en kiest of het die persoon uitnodigt. Je plek komt meteen open. |
+| `shift.signOff.propose.name` | Naam |
+| `shift.signOff.propose.email` | E-mailadres |
+| `shift.signOff.propose.name.error` | Vul een naam in. |
+| `shift.signOff.propose.email.error` | Vul een e-mailadres in, zoals naam@bedrijf.nl. |
+| `shift.signOff.propose.self` | Je kan jezelf niet voordragen. Vul het adres in van wie je plek overneemt. |
+| `shift.signOff.propose.taken` | Deze persoon staat al op deze shifts. Draag iemand anders voor, of kies Niemand. |
+| `job.replacement.title` | Je droeg {name} voor |
+| `job.replacement.open` | {orgName} kiest of {name} wordt uitgenodigd. |
+| `job.replacement.taken` | {orgName} nodigt {name} uit. |
+| `job.replacement.declined` | {orgName} kiest dit keer zelf wie je plek overneemt. |
+| `job.replacement.lapsed` | De shifts zijn begonnen. Je voorstel is vervallen. |
+| `job.link.signOff` | Afmelden voor shifts |
+| `job.link.signOff.body` | Afmelden doe je in je account. Log in en kies de shifts. |
+
+`job.link.signOff` en `job.link.signOff.body` staan op D2 bij een klus die hij al accepteerde, met shifts die nog komen. De knop gaat naar inloggen en daarna naar de klus (F4).
 
 ## 14. Mijn klussen (F3)
 

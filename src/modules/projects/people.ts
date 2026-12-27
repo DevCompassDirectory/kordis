@@ -38,6 +38,8 @@ export interface PeoplePerson {
   /** The day it was sent, in the Netherlands: for Uitgenodigd, sinds. */
   invitedOn: string | null;
   remindedToday: boolean;
+  /** The request Herinneren reminds while he has not signed his confirmation (0109, R.4). */
+  signatureRequestId: string | null;
   step: PersonStep;
   /** Accepted: he comes, and has a dossier (E4.1). Before that, only Inhuur shows him (J2). */
   accepted: boolean;
@@ -90,6 +92,7 @@ export function peopleFrom(raw: unknown): People | null {
       endsOn: String(p.endsOn),
       invitedOn: typeof p.invitedAt === "string" ? dutchDay(p.invitedAt) : null,
       remindedToday: p.remindedToday === true,
+      signatureRequestId: typeof p.signatureRequestId === "string" ? p.signatureRequestId : null,
       step: personStep(stepInput(p.step as StepFacts, viewer)),
       accepted: (p.step as StepFacts | undefined)?.booking_state === "accepted",
       roleDone: (p.step as Raw | undefined)?.dossier_role_done === true,

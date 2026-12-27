@@ -11,7 +11,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { href } from "../src/core/routing/paths.ts";
 import { type Account, connect, createMember, createPlanner, createWorker, giveRole, type Planner, runMark } from "./support/accounts.ts";
 import { removeFiles, runFolders } from "./support/cleanup.ts";
-import { addRole, completeDossier, createProject, dayFromToday, fillIntake, freshContext, logIn, mailSince, openStep, roleName, route } from "./support/flow.ts";
+import { addRole, completeDossier, createProject, dayFromToday, fillIntake, freshContext, lockAndSign, logIn, mailSince, openStep, roleName, route } from "./support/flow.ts";
 import { linkIn, waitForMail } from "./support/mailbox.ts";
 import { t } from "./support/texts.ts";
 
@@ -159,18 +159,23 @@ test("de hoofdflow van Planning: van de dagen tot een bevestigde planning, en de
     await completeDossier(page, projectId, zzp);
   });
 
-  await test.step("A: de planner bevestigt de planning in Rond maken", async () => {
+  await test.step("A: de planner bevestigt de planning in Rond maken; de zzp'er is nog niet rond (3.139)", async () => {
     await page.getByRole("button", { name: t("team:confirm"), exact: true }).first().click();
     const dialog = page.getByRole("dialog", { name: t("team:confirm.title") });
     await dialog.getByRole("button", { name: t("team:confirm.confirm"), exact: true }).click();
-    await expect(page.getByText(t("team:confirm.done"), { exact: true })).toBeVisible();
+    await expect(page.getByText(t("team:confirm.done.waiting_one", { count: 1 }), { exact: true })).toBeVisible();
     await expect(page.getByText(new RegExp(t("team:confirmed").replace("{date}", ".+")))).toBeVisible();
+  });
+
+  await test.step("A en B: het dossier wordt vastgelegd en getekend; de laatste handtekening bevestigt hem", async () => {
+    await lockAndSign(page, browser, projectId, zzp, run);
   });
 
   await test.step("A: de planner heeft het project niet verlaten", async () => {
     expect(visited.length).toBeGreaterThan(0);
     // Afronden (E7) is the page of the dossier itself, opened from Rond maken and back there.
-    const outside = visited.filter((path) => !path.startsWith(href("project", { id: projectId })) && !/^\/dossiers\/[^/]+\/afronden$/.test(path));
+    // Afronden (E7) and the dossier (E8) are the pages of the dossier itself, opened from Rond maken and back there.
+    const outside = visited.filter((path) => !path.startsWith(href("project", { id: projectId })) && !/^\/dossiers\/[^/]+(\/afronden)?$/.test(path));
     expect(outside).toEqual([]);
   });
 

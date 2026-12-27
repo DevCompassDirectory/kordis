@@ -2,7 +2,7 @@
 // inhuren takes someone along on his own accepted job. The same E6, for his own business, within his own
 // days, with the two questions of DOSSIER 7 first. A job that is not his, or no longer accepted: I1.
 import { useQuery } from "@tanstack/react-query";
-import { useParams, useSearchParams } from "react-router";
+import { useLocation, useParams, useSearchParams } from "react-router";
 import { useActiveParty } from "~/core/auth/activeParty";
 import { HireGate } from "~/core/auth/HireGate";
 import { useHireState } from "~/core/auth/hire";
@@ -33,6 +33,9 @@ function CrewHire({ party }: { party: Parameters<typeof useHireState>[0] }) {
   const { id } = useParams();
   const [params] = useSearchParams();
   const conceptId = params.get("concept");
+  // Uitnodigen on a replacement someone he took along proposed (F4, 3.139): the person and his shifts come in the
+  // state of the navigation, never in the address.
+  const replacement = replacementOf(useLocation().state);
   const hire = useHireState(party);
   const context = useQuery({
     queryKey: ["crewHireContext", id],
@@ -95,14 +98,17 @@ function CrewHire({ party }: { party: Parameters<typeof useHireState>[0] }) {
           parentId: ctx.parent.id,
           orgName: ctx.parent.orgName,
           lendingStatus: ctx.lendingStatus,
-          shifts: ctx.shifts,
+          shifts: replacement
+            ? ctx.shifts.filter((s) => replacement.shiftIds.includes(s.shiftId))
+            : ctx.shifts,
         }}
         context={ctx}
         roles={roles.data}
         types={types.data}
         orgId={ctx.project.orgId}
         draft={draft.data ?? null}
-        connectionId={params.get("verbinding")}
+        connectionId={replacement?.connectionId ?? params.get("verbinding")}
+        startEmail={replacement && !replacement.connectionId ? { email: replacement.email, name: replacement.name } : null}
         gapMonths={gap.data ?? 0}
       />
     );
@@ -117,4 +123,14 @@ function CrewHire({ party }: { party: Parameters<typeof useHireState>[0] }) {
       {body}
     </PageShell>
   );
+}
+
+/** What F4 passes on Uitnodigen of a replacement (JobChainReplacements). */
+export interface ReplacementHireState {
+  replacement: { connectionId: string | null; email: string; name: string; shiftIds: string[] };
+}
+
+function replacementOf(state: unknown): ReplacementHireState["replacement"] | null {
+  const r = (state as Partial<ReplacementHireState> | null)?.replacement;
+  return r && typeof r.email === "string" && Array.isArray(r.shiftIds) ? r : null;
 }

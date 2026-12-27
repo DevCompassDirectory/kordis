@@ -23,7 +23,7 @@ import { JobShifts } from "~/modules/jobs/components/JobShifts";
 import { JobShiftTimes } from "~/modules/jobs/components/JobShiftTimes";
 import { JobTerms } from "~/modules/jobs/components/JobTerms";
 import { JobWhat } from "~/modules/jobs/components/JobWhat";
-import { type JobLink, viewJob } from "~/modules/jobs/jobs";
+import { type JobLink, signableShifts, viewJob } from "~/modules/jobs/jobs";
 
 export function meta() {
   return [{ name: "robots", content: "noindex" }];
@@ -126,8 +126,25 @@ function JobLink({ token, link, signedIn, onReload }: { token: string; link: Ope
     void navigate(href("registerForm", { type: "zzp" }));
   }
 
+  // Afmelden for an accepted job is done in his account (F4): with the link there is no session (3.139).
+  function signOff() {
+    if (signedIn) return void navigate(href("job", { id: job.id }));
+    rememberReturn(href("job", { id: job.id }));
+    void navigate(href("login"));
+  }
+  const canSignOff = job.state === "accepted" && !job.past && !job.crewJob && signableShifts(job).length > 0;
+
   let action;
-  if (job.state !== "sent" || job.past) {
+  if (canSignOff) {
+    action = (
+      <div data-link-action="sign-off" className="flex flex-col items-start gap-3">
+        <p className="m-0 text-[15px] leading-6 text-text-secondary">{text("job.link.signOff.body")}</p>
+        <Button variant="secondary" onClick={signOff}>
+          {text("job.link.signOff")}
+        </Button>
+      </div>
+    );
+  } else if (job.state !== "sent" || job.past) {
     action = null;
   } else if (!signedIn) {
     action = (

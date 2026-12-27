@@ -28,7 +28,7 @@ Kordis vult niets zelf in, zet niemand bovenaan en kiest niemand voor de planner
 
 ## 3. Wat erop staat
 
-1. **De stappen van het project** (E4). Uitvragen is de gekozen stap. Het getal bij de stap telt de regels van Wat op je wacht: een concept, een uitvraag met ja's waar je nog geen akkoord op gaf, een leverancier die namen gaf, een leverancier die plekken niet kan leveren, en een ja die binnen twee dagen vervalt. Het akkoord zelf geef je in Inplannen (J2).
+1. **De stappen van het project** (E4). Uitvragen is de gekozen stap. Bij de stap staat geen getal (E4 7); wat op je wacht, staat bovenaan in Wat op je wacht.
 2. **De uitleg**, een regel: kies de open plekken en vraag je netwerk wie er kan.
 3. **Wat op je wacht.** Alleen als er iets is, met per regel de knop:
 
@@ -39,7 +39,7 @@ Kordis vult niets zelf in, zet niemand bovenaan en kiest niemand voor de planner
 | Een ja die bijna vervalt, zonder akkoord. Sinds U.9e staat dat met de dagen ook in Inplannen bij Wat op je wacht | Naar Inplannen |
 | Een plek die een leverancier niet kan leveren | Opnieuw uitvragen, met die plek gekozen |
 
-4. **Open plekken.** Een kaart. Per dag een kop met een vakje voor de hele dag, en daaronder per shift en rol een regel met een vakje en hoeveel er open zijn en nog niet gevraagd. Een rol die op een dag nodig is maar nog geen shift heeft, staat als Hele dag. Een plek blijft open tot er iemand op staat, ook als hij al gevraagd is (U.9b). Onder de regel staat aan wie hij al gevraagd is, ten hoogste drie namen en nog {n}, hoeveel er kunnen, en als het speelt welke leverancier er plekken niet kan leveren. Op een telefoon staan die regels onder de plek. Onderaan de kaart hoeveel plekken je koos, Keuze wissen, en de knop Uitvragen. Geen open plek meer: Er is geen open plek.
+4. **Open plekken.** Een kaart. Bovenaan Alles selecteren. Per dag een kop met een pijltje om de dag in en uit te klappen en een vakje voor de hele dag; dicht staat erachter {n} plekken, {n} open. Tot vijf dagen staan ze eerst open, daarboven dicht (ARCHITECTUUR 3.138). Onder de kop per shift en rol een regel met een vakje en hoeveel er open zijn en nog niet gevraagd. Een rol die op een dag nodig is maar nog geen shift heeft, staat als Hele dag. Een plek blijft open tot er iemand op staat, ook als hij al gevraagd is (U.9b). Onder de regel staat aan wie hij al gevraagd is, ten hoogste drie namen en nog {n}, hoeveel er kunnen, en als het speelt welke leverancier er plekken niet kan leveren. Op een telefoon staan die regels onder de plek. Onderaan de kaart hoeveel plekken je koos, Keuze wissen, en de knop Uitvragen. Geen open plek meer: Er is geen open plek.
 5. **Wat er binnenkwam.** Een kaart met per uitvraag een regel die je openklapt (accordeon), zoals de proef `docs/ontwerp/proef-uitvragen-werkbaar.html`:
    - **Dicht:** wanneer verstuurd en de terugkoppeldag, en {n} gevraagd · {n} hebben geantwoord. Een leverancier telt mee als gevraagd, en als geantwoord zodra hij namen gaf of afwees.
    - **Open:** per ontvanger een regel van rand tot rand: de initialen (blauw voor een zzp'er, lila voor een leverancier), de naam en een regel eronder met hoeveel shifts ja, of hoeveel plekken gevuld van hoeveel en wat niet te leveren is. Rechts zijn stand als label: bij een zzp'er Gevraagd, Gezien, Geantwoord of Vervallen, bij een leverancier Nieuw, Gezien, Namen gegeven of Afgewezen. Op een telefoon valt het label weg; de regel eronder zegt het al.

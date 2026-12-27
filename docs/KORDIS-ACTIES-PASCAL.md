@@ -108,6 +108,12 @@ Gebruik twee eigen accounts, een als bedrijf en een als zzp'er, of het testaccou
     3. In Inplannen: kijk of beiden onder Kan staan, en niet op een plek. Vink aan tot het aantal open plekken en geef Akkoord geven. Kijk of de klus van de zzp'er geaccepteerd is.
     4. Zeg tegen de rest Dit keer niet of Laten weten, en kijk of de melding bij de zzp'er en de leverancier aankomt.
     5. Kijk ook op een telefoon.
+36. **Bevestigd na tekenen en een vervanger voordragen nalopen** (R, 27-12), als bedrijf en als zzp'er.
+    1. Rond een dossier af en bevestig de planning: de zzp'er staat op Wacht op dossier. Leg vast: Wacht op handtekening, met Herinneren in Rond maken.
+    2. Teken als zzp'er via de mail: hij staat vanzelf op Bevestigd en krijgt de mail van een bevestigde planning. Het overzicht vraagt niet om Opnieuw bevestigen.
+    3. Meld je als zzp'er af voor een shift en draag iemand voor, een keer met je eigen adres (dat weigert Kordis) en een keer met een ander.
+    4. Als bedrijf: het voorstel staat op de open plek en in Wat op je wacht. Probeer Dit keer niet en, bij een tweede voorstel, Uitnodigen.
+    5. In een keten: draag als meegenomen zzp'er iemand voor, en kijk of de zzp'er erboven het op zijn klus ziet.
 
 ## 2a. Het nieuwe ontwerp (MD, besloten op 26-12)
 
@@ -178,7 +184,7 @@ Zonder koppeling staat een KvK-nummer op Nog niet gecontroleerd. Verder werkt al
 7. **Afronden in een keer, voor de jurist en de pilotbedrijven** (P.11a, 25-12). Besloten: Ik heb alles gelezen bevestigt voor een persoon de antwoorden van de rol, met bij vraag 7, 8 en 9 de feiten van zijn eigen afspraak ernaast, en Ook voor de andere doet hetzelfde voor meer mensen van een rol tegelijk, met hun namen en hun afspraak op het scherm. Vraag 12 en 13, de uitkomst en het vastleggen blijven per persoon, en elk dossier zegt hoe het bevestigd is. De vraag aan de jurist en de pilotbedrijven: is bevestigen na lezen verantwoord, per persoon en per rol voor een lijst met namen (DOSSIER 11.4). Dit vervangt de vraag of bevestigen per gezichtspunt verantwoord is.
 8. **Iemand in dienst bij een leverancier, voor de jurist** (P.13a, J12 open punt 2). Werkt iemand in dienst van een leverancier onder leiding van het bedrijf, dan is dat ter beschikking stellen van arbeid (DOSSIER 7.4). Voorstel in J12: de neutrale melding van DOSSIER 7.4 bij de leverancier als hij iemand in dienst kiest en er bij zijn onderneming geen toelating staat. Tot de jurist antwoordt, toont P.13a niets. Vraag er ook bij of een bedrijf vanaf 2028 moet kunnen zien of zijn leverancier is toegelaten.
 9. **Berichten, voor de jurist** (P.14, J4 open punt). Hoe lang de chat en de berichten blijven: nu zolang het project of de relatie bestaat, en Kordis wist niets vanzelf; de privacyverklaring pilot 1.0 zegt dat. Of het bedrijf voor de gesprekken met een collega verwerkingsverantwoordelijke is, nu de eigenaar ze niet leest. En: de verklaring belooft dat wie een account heeft bericht krijgt van een nieuwe versie; daar is nog niets voor gebouwd. Dat moet er zijn voor de pilot.
-10. **Bevestigen na afronden, voor de jurist** (P.24, 27-12). Besloten: een zzp'er staat op Bevestigd zodra zijn dossier is afgerond, dus met een uitkomst; vastleggen en tekenen mogen daarna nog. Vraag of dat genoeg is, of dat bevestigen moet wachten tot het dossier is vastgelegd. Verandert het, dan is het een regel in `booking_dossier_done` (DATABASE 15.y).
+10. **Bevestigen na tekenen, voor de jurist** (R.1, 27-12, vervangt Bevestigen na afronden van P.24). Besloten: een zzp'er staat pas op Bevestigd als zijn dossier is vastgelegd en de opdrachtbevestiging door allebei is getekend; dan gaat het vanzelf. Vraag of een opdrachtbevestiging die de zzp'er niet tekent nog iets vastlegt, en wat het bedrijf dan moet doen. Verandert het, dan is het een regel in `booking_dossier_done` (DATABASE 16.10).
 11. **Crew zichtbaar voor een opdrachtgever, voor de jurist** (ontwerp Uitvragen, 27-12). Een leverancier kan zijn crew zichtbaar zetten voor een opdrachtgever: namen en beschikbaarheid. Een zzp'er in die crew stemt daar zelf mee in, standaard uit; iemand in dienst volgt de leverancier. Vraag of dat genoeg is voor de AVG, en of iemand in dienst ook zelf moet instemmen.
 
 ## 9. De laptop

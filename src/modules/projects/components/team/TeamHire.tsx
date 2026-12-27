@@ -18,7 +18,9 @@ export interface TeamHireProps {
   open: boolean;
   projectId: string;
   orgId: string;
-  connectionId: string;
+  /** Someone in your network; or null with startEmail for someone new (a proposed replacement, R.4). */
+  connectionId: string | null;
+  startEmail?: { email: string; name: string } | null;
   shifts: ChosenShift[];
   onClose: () => void;
   onSent: () => void;
@@ -29,6 +31,7 @@ export function TeamHire({
   projectId,
   orgId,
   connectionId,
+  startEmail = null,
   shifts,
   onClose,
   onSent,
@@ -65,6 +68,7 @@ export function TeamHire({
           orgId={orgId}
           draft={null}
           connectionId={connectionId}
+          startEmail={startEmail}
           gapMonths={gap.data ?? 0}
           shifts={{ shifts, onSent }}
         />

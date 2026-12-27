@@ -464,6 +464,14 @@ describe("J2 Inhuur, the tab", () => {
     expect(document.body.textContent).not.toMatch(/€/);
   });
 
+  it("Wie kan er nog offers Alle open dagen of a role, and asks who is free on all of them (3.138)", async () => {
+    open(plan([shift("s1", "2099-06-10", "Opbouw"), shift("s2", "2099-06-11", "Opbouw")]));
+    const select = (await screen.findByRole("combobox", { name: "Dag en rol" })) as HTMLSelectElement;
+    const labels = [...select.options].map((o) => o.text);
+    expect(labels[0]).toMatch(/^Alle 2 open dagen · /);
+    expect(labels).toHaveLength(3);
+  });
+
   it("Wie kan er nog: Kiezen shows it is busy and the other Kiezen wait, so a second click sends nothing (3.137)", async () => {
     let release = () => {};
     const calls: string[] = [];
@@ -1026,6 +1034,20 @@ describe("J16 Uitvragen in the project (U.4)", () => {
     expect(within(panel).getByRole("textbox", { name: "Hoeveel plekken" })).toHaveProperty("value", "2");
   });
 
+  it("Uitvragen: Alles selecteren picks every open place, and from six days a day folds shut with its count (3.138)", async () => {
+    const six = ["10", "11", "12", "13", "14", "15"].map((d, i) => shift(`s${i}`, `2099-06-${d}`, "Opbouw"));
+    const { user } = open(plan(six), undefined, undefined, { project_asks: { inquiries: [] }, ask_network: { workers: [], suppliers: [] } }, "/projecten/p1/uitvragen");
+    const all = await screen.findByRole("checkbox", { name: "Alles selecteren" });
+    expect(document.querySelectorAll("[data-ask-day]")).toHaveLength(6);
+    expect(document.querySelectorAll("[data-ask-place]")).toHaveLength(0);
+    await user.click(all);
+    expect(document.querySelector("[data-ask-chosen='6']")).toBeTruthy();
+    const first = document.querySelector("[data-ask-day='2099-06-10']") as HTMLElement;
+    expect(within(first).getByText("1 plek, 2 open")).toBeTruthy();
+    await user.click(within(first).getByRole("button", { name: "10-06-2099" }));
+    expect(first.querySelectorAll("[data-ask-place]")).toHaveLength(1);
+  });
+
   it("?uitvraag=nieuw, also on the old address /team, opens the panel in Uitvragen without places", async () => {
     open(
       plan([shift("s1", "2099-06-10", "Opbouw")]),
@@ -1111,6 +1133,23 @@ describe("J2 Inplannen, Kan (U.9e)", () => {
     const kees = list.querySelector("[data-can-entry='a1']") as HTMLElement;
     expect(within(kees).getByText("Genoemd door Meers · zonder akkoord van jou staat hij nergens op")).toBeTruthy();
     expect(screen.queryByText("Voorlopig")).toBeNull();
+  });
+
+  it("ticking someone offers Ook op de andere shifts where he said yes, and one click ticks them there too (3.138)", async () => {
+    const twoDays = plan([shift("s1", "2099-06-10", "Opbouw", [], 1), shift("s2", "2099-06-11", "Afbouw", [], 1)]);
+    const { user } = open(twoDays, undefined, undefined, {
+      project_provisional: {
+        manager: true,
+        answers: [yes("y1", "Sven Rigging", { connectionId: "c-sven" }), yes("y2", "Sven Rigging", { connectionId: "c-sven", shiftId: "s2" })],
+      },
+    });
+    await openDays();
+    expect(document.querySelector("[data-can-also]")).toBeNull();
+    await user.click(await screen.findByRole("checkbox", { name: "Kies Sven Rigging op Opbouw" }));
+    await user.click(await screen.findByRole("button", { name: "Ook op de andere shift waar Sven Rigging kan" }));
+    expect(screen.getByRole("checkbox", { name: "Kies Sven Rigging op Afbouw" })).toBeChecked();
+    expect(document.querySelector("[data-can-also]")).toBeNull();
+    expect(within(document.querySelector("[data-approve-bar]") as HTMLElement).getByText("2 gekozen")).toBeTruthy();
   });
 
   it("cannot choose more people than there are open places", async () => {
@@ -1228,5 +1267,67 @@ describe("J2 Inplannen, Kan (U.9e)", () => {
     expect(list.querySelectorAll("[data-can-entry]")).toHaveLength(10);
     await user.click(within(list).getByRole("button", { name: "Toon alle 12" }));
     expect(list.querySelectorAll("[data-can-entry]")).toHaveLength(12);
+  });
+});
+
+describe("J2 Inplannen, a proposed replacement and waiting on a signature (R.4, 3.139)", () => {
+  const offered = (extra: Record<string, unknown> = {}) => ({
+    id: "rp1",
+    bookingId: "b1",
+    proposerName: "Sven Rigging",
+    name: "Vera Vervanger",
+    email: "vera@test.nl",
+    connectionId: null,
+    createdAt: "2099-06-01T10:00:00Z",
+    shifts: [{ shiftId: "s1", roleId: "r1", assignmentId: "a1" }],
+    ...extra,
+  });
+  const signedOff = person("a1", { kind: "booking", state: "signed_off", bookingId: "b1", memberId: null, name: "Sven Rigging" });
+
+  it("stands in Wat op je wacht and on the open place, with in je netwerk when the company knows that person", async () => {
+    functions(() => ({ ok: true, data: {} }));
+    open(plan([shift("s1", "2099-06-10", "Opbouw", [signedOff], 1)]), undefined, candidates, {
+      project_replacement_proposals: [offered({ connectionId: "c9" })],
+    });
+    expect(await screen.findByText("Sven Rigging draagt Vera Vervanger voor op 1 shift")).toBeTruthy();
+    await openDays();
+    const place = await waitFor(() => {
+      const el = document.querySelector("[data-open-proposal='rp1']");
+      expect(el).toBeTruthy();
+      return el!;
+    });
+    expect(place.textContent).toBe("Sven Rigging draagt Vera Vervanger voor · in je netwerk");
+  });
+
+  it("Uitnodigen takes it and opens Persoon inhuren; Dit keer niet tells him; a lapsed one says so", async () => {
+    let answer: unknown = { ok: true, data: { result: "taken", connectionId: null, email: "vera@test.nl", name: "Vera Vervanger", projectId: "p1", shifts: [{ shiftId: "s1", roleId: "r1" }], mailed: 0 } };
+    const calls = functions((name) => (name === "decide-replacement" ? answer : { ok: true, data: {} }));
+    const { user } = open(plan([shift("s1", "2099-06-10", "Opbouw", [signedOff], 1)]), undefined, candidates, {
+      project_replacement_proposals: [offered()],
+    });
+    await user.click(await screen.findByRole("button", { name: "Uitnodigen" }));
+    await waitFor(() => expect(calls.at(-1)).toEqual({ name: "decide-replacement", body: { proposalId: "rp1", decision: "take" } }));
+    expect(await screen.findByRole("dialog", { name: "Persoon inhuren" })).toBeTruthy();
+    await user.keyboard("{Escape}");
+
+    answer = { ok: true, data: { result: "declined", mailed: 1 } };
+    await user.click(screen.getByRole("button", { name: "Dit keer niet" }));
+    expect(await screen.findByText("Sven Rigging hoort dat je zelf een vervanger kiest.")).toBeTruthy();
+    expect(calls.at(-1)).toEqual({ name: "decide-replacement", body: { proposalId: "rp1", decision: "decline" } });
+
+    answer = { ok: false, error: { code: "conflict", reason: "lapsed" } };
+    await user.click(screen.getByRole("button", { name: "Uitnodigen" }));
+    expect(await screen.findByText("De shifts van dit voorstel zijn begonnen.")).toBeTruthy();
+  });
+
+  it("a zzp'er on a place says whether he waits on his dossier or on a signature", async () => {
+    functions(() => ({ ok: true, data: {} }));
+    open(plan([shift("s1", "2099-06-10", "Opbouw", [
+      person("a1", { kind: "booking", state: "accepted", bookingId: "b1", memberId: null, name: "Sven Rigging", waiting: "signature", waitingDossier: true }),
+      person("a2", { kind: "booking", state: "accepted", bookingId: "b2", memberId: null, name: "Rik Licht", waitingDossier: true }),
+    ])]));
+    await openDays();
+    await waitFor(() => expect(document.querySelector("[data-waiting-dossier='signature']")?.textContent).toBe("Wacht op handtekening"));
+    expect(document.querySelector("[data-waiting-dossier='dossier']")?.textContent).toBe("Wacht op dossier");
   });
 });

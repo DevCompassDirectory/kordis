@@ -754,6 +754,26 @@
       "subject": "{orgName} vraagt je niet meer voor {projectName}",
       "body": "{orgName} heeft je uit de uitvraag voor {projectName} gehaald. Je hoeft niet te antwoorden, en een ja die je gaf, geldt niet meer. Een klus die je al hebt, blijft staan.",
       "button": ""
+    },
+    "replacement.proposedChain": {
+      "subject": "{name} meldt zich af en draagt iemand voor bij {projectName}",
+      "body": "{name}, die met jou meekomt, heeft zich afgemeld en draagt een vervanger voor. Bij je klus zie je wie, en kies je Uitnodigen of Dit keer niet.",
+      "button": "Klus bekijken"
+    },
+    "replacement.declined": {
+      "subject": "{orgName} kiest zelf een vervanger bij {projectName}",
+      "body": "Je hebt je afgemeld en iemand voorgedragen. {orgName} kiest dit keer zelf wie je plek overneemt.",
+      "button": "Klus bekijken"
+    },
+    "replacement.proposed": {
+      "subject": "{name} meldt zich af en draagt iemand voor bij {projectName}",
+      "body": "{name} heeft zich afgemeld en draagt een vervanger voor. In Inplannen zie je wie, en kies je Uitnodigen of Dit keer niet.",
+      "button": "Naar Inplannen"
+    },
+    "replacement.proposedMany": {
+      "subject": "{name} meldt zich af voor {count} shifts en draagt iemand voor bij {projectName}",
+      "body": "{name} heeft zich afgemeld en draagt een vervanger voor. In Inplannen zie je wie, en kies je Uitnodigen of Dit keer niet.",
+      "button": "Naar Inplannen"
     }
   },
   "shared": {

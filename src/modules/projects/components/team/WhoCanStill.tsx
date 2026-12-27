@@ -40,6 +40,9 @@ export interface WhoCanStillProps {
 
 const shown = 3;
 
+/** A day and a role, or all open days of a role (day "all", with how many days). */
+type Choice = OpenDayRole & { days?: number };
+
 export function WhoCanStill({
   planning,
   projectId,
@@ -50,7 +53,14 @@ export function WhoCanStill({
   focusShift = null,
 }: WhoCanStillProps) {
   const text = useText();
-  const choices = openDayRoles(planning);
+  const perDay = openDayRoles(planning);
+  // A role with open places on more days also gets Alle open dagen: Kiezen then puts him on every one of
+  // them. Available there means free on all of those days (team_availability), 3.138.
+  const allDays: Choice[] = [...new Set(perDay.map((c) => c.roleId))].flatMap((roleId) => {
+    const of = perDay.filter((c) => c.roleId === roleId);
+    return of.length > 1 ? [{ day: "all", roleId, slots: of.flatMap((c) => c.slots), days: of.length }] : [];
+  });
+  const choices: Choice[] = [...allDays, ...perDay];
   const [chosen, setChosen] = useState<string | null>(null);
   // While one Kiezen runs, it shows that it is busy and the others wait: no second click (D.7b, 3.137).
   const [busy, setBusy] = useState<string | null>(null);
@@ -62,13 +72,13 @@ export function WhoCanStill({
       setBusy(null);
     }
   };
-  const keyOf = (c: OpenDayRole) => `${c.day}|${c.roleId}`;
-  const current =
+  const keyOf = (c: Choice) => `${c.day}|${c.roleId}`;
+  const current: Choice | null =
     choices.find((c) => keyOf(c) === chosen) ??
     (focusShift
-      ? choices.find((c) => c.slots.some((s) => s.shiftId === focusShift))
+      ? perDay.find((c) => c.slots.some((s) => s.shiftId === focusShift))
       : undefined) ??
-    choices[0] ??
+    perDay[0] ??
     null;
   const candidates = useQuery({
     queryKey: [
@@ -130,7 +140,9 @@ export function WhoCanStill({
               onChange={setChosen}
               options={choices.map((c) => ({
                 value: keyOf(c),
-                label: text("team.whoCan.option", {
+                label: c.days
+                  ? text("team.whoCan.allDays", { count: c.days, role: roleNames.get(c.roleId) ?? "" })
+                  : text("team.whoCan.option", {
                   day: `${weekdayName(dayOfWeek(c.day), "short")} ${formatDay(c.day).slice(0, 5)}`,
                   role: roleNames.get(c.roleId) ?? "",
                 }),
@@ -149,7 +161,7 @@ export function WhoCanStill({
           </div>
         ) : people.length === 0 ? (
           <p className="m-0 px-4 py-3 text-[13px] leading-5 text-text-secondary">
-            {text("team.whoCan.empty")}
+            {text(current.days ? "team.whoCan.emptyAll" : "team.whoCan.empty")}
           </p>
         ) : (
           <ul className="m-0 list-none p-0">

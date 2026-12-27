@@ -3,6 +3,7 @@ import { type ReactNode, useState } from "react";
 import { CalendarDays, FolderKanban, Users } from "lucide-react";
 import { Button, EmptyState, Pill, Switch } from "~/core/ui";
 import {
+  SignOffDialog,
   ChartCard,
   DetailHeader,
   DetailLayout,
@@ -101,6 +102,27 @@ function RoleExample() {
       createLabel="Nieuwe rol"
       createHint="Een naam is genoeg."
     />
+  );
+}
+
+function SignOffCatalog() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button variant="ghost" onClick={() => setOpen(true)}>
+        Afmelden voor shifts
+      </Button>
+      <SignOffDialog
+        open={open}
+        onClose={() => setOpen(false)}
+        canPropose
+        shifts={[
+          { id: "a1", line: { day: "2027-03-03", startsAt: "2027-03-03T07:00:00Z", endsAt: "2027-03-03T16:00:00Z", name: "Opbouw" } },
+          { id: "a2", line: { day: "2027-03-04", startsAt: "2027-03-04T07:00:00Z", endsAt: "2027-03-04T16:00:00Z", name: "Show" } },
+        ]}
+        onConfirm={async (_ids, proposal) => (proposal?.email.startsWith("zelf") ? "self" : true)}
+      />
+    </>
   );
 }
 
@@ -324,6 +346,9 @@ export function PatternCatalog() {
         </div>
       </Section>
 
+      <Section title="SignOffDialog met Iemand voordragen (R.3)">
+        <SignOffCatalog />
+      </Section>
       <Section title="v2: Kalender, MonthGrid (11.10)">
         <MonthGrid
           month="2027-01"

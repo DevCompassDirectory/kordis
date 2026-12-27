@@ -520,7 +520,7 @@ declare
     ['answer_crew_job_shifts(uuid, uuid, uuid[], uuid[])', 'if b.state = ''accepted'' then
         if s.worker_state', 'if true then
         if s.worker_state'],
-    ['planning_mail_rows(uuid[])', 'and crew_job_of_notification(n) is not null', 'and false'],
+    ['planning_mail_rows_without_replacements(uuid[])', 'and crew_job_of_notification(n) is not null', 'and false'],
     -- After the review: E6 shows where else he works, a withdrawn slot can be answered, J15 Ingezet on a job only
     -- sent, a mail to a zzp'er who signed off, and J12 says afgewezen after the supplier cancelled the job himself.
     ['crew_request_hire_context(uuid, uuid[])', 'and b.hiring_org_id = r.supplier_org_id', ''],
@@ -717,6 +717,37 @@ declare
     ['place_asked(uuid, uuid)', 'and sl.state = ''open''', 'and sl.state <> ''withdrawn'''],
     ['project_provisional(uuid)', '''kind'', ''crew'', ''assignmentId''', '''kind'', ''yes'', ''assignmentId'''],
     ['notification_item(notifications)', 'when n.kind = ''inquiry_removed''', 'when false and n.kind = ''inquiry_removed''']];
+  i integer;
+  src text;
+begin
+  for i in 1 .. array_length(fixes, 1) loop
+    src := pg_get_functiondef(fixes[i][1]::regprocedure);
+    if position(fixes[i][2] in src) = 0 then raise exception 'mutation: % does not contain %', fixes[i][1], fixes[i][2]; end if;
+    execute replace(src, fixes[i][2], fixes[i][3]);
+  end loop;
+end $$;
+
+-- R.1 (0109): klaar zonder handtekening, bevestigd voor Planning bevestigen, twee keer bevestigd, een voorstel voor
+-- zichzelf, Dit keer niet door iedereen, een voorstel dat niet vervalt, een verlopen link blijft verlopen, een
+-- ingetrokken bevestiging houdt een nieuwe tegen, en het voorstel leesbaar voor wie het niet aangaat.
+do $$
+declare
+  fixes text[][] := array[
+    ['booking_dossier_done(uuid)', 'and x.agreement_state = ''signed''', 'and x.agreement_state <> ''withdrawn'''],
+    ['confirm_booking_places(uuid, uuid)', 'or p.planning_confirmed_at is null', ''],
+    ['confirm_booking_places(uuid, uuid)', 'and sa.kind = ''booking'' and sa.confirmed_at is null', 'and sa.kind = ''booking'''],
+    ['sign_off(uuid, uuid[], jsonb)', 'return jsonb_build_object(''code'', ''invalid'', ''reason'', ''self'');', 'null;'],
+    ['decline_replacement(uuid, uuid)', 'if r.id is null or not decides_replacement(p_actor, r) then', 'if r.id is null then'],
+    ['take_replacement(uuid, uuid)', 'if jsonb_array_length(left_over) = 0 then', 'if false then'],
+    ['remind_signature_as(uuid, uuid, text)', 'not in (''awaiting_signature'', ''expired'')', 'not in (''awaiting_signature'')'],
+    ['lock_dossier_as(uuid, uuid)',
+     'and x.agreement_state <> ''withdrawn'' and x.withdrawn_at is null) then', ') then'],
+    ['reads_replacement(replacement_proposals)', 'else auth.uid() in (select planning_recipients(r.project_id)) end', 'else true end'],
+    ['booking_replacement_proposals(uuid)', 'and r.proposed_by = auth.uid()', ''],
+    ['planning_mail_rows(uuid[])', 'person_name(r.proposed_by)', 'r.name || '' '' || r.email'],
+    ['project_replacement_proposals(uuid)', 'and r.parent_booking_id is null', ''],
+    ['booking_chain_replacement_proposals(uuid)', 'and parent.worker_profile_id = auth.uid()', ''],
+    ['notification_item_planning(notifications)', '''replacement'', r.name,', '''replacement'', null::text,']];
   i integer;
   src text;
 begin

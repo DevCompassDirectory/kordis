@@ -144,3 +144,32 @@ describe("the mails about answers on shifts (P.10)", () => {
     expect(planningMail("https://kordis.nl", { ...company, kind: "shift_times_declined", shift_name: "", shift_day: "" })).toBeNull();
   });
 });
+
+describe("the mails of a proposed replacement (R.2, 0109)", () => {
+  const line = { name: "Opbouw", day: "2027-03-03", start: "09:00", end: "17:00", nextDay: false };
+  const row: PlanningMailRow = {
+    ...base, audience: "company", person_name: "Sam de Vries", booking_id: "00000000-0000-0000-0000-000000000003",
+    shift_name: "", shift_day: "", shifts: [line],
+  };
+
+  it("tells the planners who signs off and sends them to Inplannen, without whom he proposes or a price", () => {
+    const one = planningMail("https://kordis.nl", { ...row, kind: "replacement_proposed" });
+    expect(one?.kind).toBe("replacement.proposed");
+    expect(one?.subject).toContain("Sam de Vries");
+    expect(one?.text).toContain("https://kordis.nl/projecten/00000000-0000-0000-0000-000000000002/team");
+    expect(one?.text).not.toMatch(/@|€|euro|tarief/i);
+    const many = planningMail("https://kordis.nl", { ...row, kind: "replacement_proposed", shifts: [line, { ...line, day: "2027-03-04" }] });
+    expect(many?.kind).toBe("replacement.proposedMany");
+    expect(many?.subject).toContain("2 shifts");
+  });
+
+  it("sends the zzp'er above him and whoever proposed to the job", () => {
+    const chain = planningMail("https://kordis.nl", { ...row, audience: "worker", kind: "replacement_proposed" });
+    expect(chain?.kind).toBe("replacement.proposedChain");
+    expect(chain?.text).toContain("/klussen/00000000-0000-0000-0000-000000000003");
+    const declined = planningMail("https://kordis.nl", { ...row, audience: "worker", kind: "replacement_declined" });
+    expect(declined?.kind).toBe("replacement.declined");
+    expect(declined?.subject).toContain(base.org_name);
+    expect(declined?.text).toContain("/klussen/00000000-0000-0000-0000-000000000003");
+  });
+});

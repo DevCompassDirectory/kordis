@@ -36,6 +36,8 @@ export interface Deps {
   /** The inquiry of a project (0103): a yes that lapses soon or lapsed, the new notifications (queue_ask_reminders). */
   queueAsks?: () => Promise<string[]>;
   askRows?: (ids: string[]) => Promise<AskMailRow[]>;
+  /** A proposed replacement whose shifts all began lapses (lapse_replacements, 0109): how many. */
+  lapseReplacements?: () => Promise<number>;
   /** At most one mail a day per inquiry of a project about new answers (ask_answer_mails). */
   answerMails?: () => Promise<AnswerMail[]>;
 }
@@ -75,6 +77,8 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
     mailed++;
     await deps.emailed(reminder.id).catch(() => deps.log(`send-reminders: emailed_at of ${reminder.id} not set`));
   }
+  // Een vervanger die werd voorgedragen voor shifts die al begonnen, vervalt (ARCHITECTUUR 3.139). No mail.
+  if (deps.lapseReplacements) await deps.lapseReplacements().catch(() => deps.log("send-reminders: lapse_replacements failed"));
   // De komende shifts van een medewerker zijn open: written by a trigger when access is taken away (H3).
   // Een gewijzigde shift begon zonder antwoord (team.waiting.noAnswer): the notifications first, then mailed below.
   if (deps.shiftsWithoutAnswer) await deps.shiftsWithoutAnswer().catch(() => [] as string[]);

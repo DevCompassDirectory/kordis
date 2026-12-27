@@ -950,6 +950,8 @@ interface SignOffDialogProps {
 
 `ShiftAnswer` staat op D2 en F4 (D4 met P.11), `TimesChange` op D2, F4 en in Inplannen (J12 met P.12), `SignOffDialog` op F4 en G1.
 
+**SignOffDialog met Iemand voordragen (R.3, ARCHITECTUUR 3.139).** Met `canPropose` een tweede deel onder de shifts: Niemand of Iemand voordragen (`ChoiceGroup` als rij), en bij Iemand voordragen Naam en E-mailadres, met zod. `onConfirm(ids, proposal?)` kan `self` of `taken` teruggeven: de tekst staat in het venster en het blijft open. Het venster staat dan bovenaan (`Modal` met `anchor="top"`), zodat er niets verspringt als het tweede deel opengaat; op een telefoon blijft het onderaan.
+
 ### 4.18 Berichten (Planning, P.5)
 
 `core/patterns/messages/`.
