@@ -13,7 +13,9 @@ Rechten en patronen staan in `paginas/E00-bedrijf-rechten-en-patronen.md`. De in
 
 Stap 2 van het project: wie kan er? De planner vraagt zijn hele netwerk in een keer. Voor hem zijn een zzp'er, een zzp'er met crew en een crew-leverancier hetzelfde: mensen die hij op dit project wil. Hij kiest wie hij wil, ziet wie wanneer kan, en zet per persoon voor welke shifts hij hem vraagt. Bij iemand met crew vraagt hij een aantal per rol en shift, en als de leverancier dat toestaat ook namen.
 
-De uitvraag is zo volledig dat Inplannen daarna alleen akkoord geven is (J2). Een ja van een zzp'er is zijn akkoord, op zijn eigen voorwaarden. Namen van een leverancier staan direct op de plekken.
+De uitvraag is zo volledig dat Inplannen daarna alleen kiezen en akkoord geven is (J2). Een ja van een zzp'er is zijn akkoord, op zijn eigen voorwaarden. Wie ja zei en de namen van een leverancier staan in Inplannen onder Kan, en pas na het akkoord van de planner op een plek (U.9).
+
+Een verstuurde uitvraag blijft werkbaar: je vraagt er mensen en plekken bij, past per persoon de shifts aan, haalt iemand eruit, en wijzigt het bericht en de terugkoppeldag (U.9d).
 
 Kordis vult niets zelf in, zet niemand bovenaan en kiest niemand voor de planner. Kordis is geen bemiddelaar.
 
@@ -22,7 +24,7 @@ Kordis vult niets zelf in, zet niemand bovenaan en kiest niemand voor de planner
 - Van de stap Uitvragen van het project (E4), met Volgende: uitvragen uit Opzet, en met Naar Uitvragen uit Inplannen als er nog open plekken zijn.
 - Van Uitvragen in het menu (E13), dat per project naar deze stap leidt.
 - Van een melding of een mail: antwoorden binnen, namen gegeven, een plek niet te leveren, een aanvraag afgewezen, een ja die bijna vervalt.
-- Wie ja zei of wie een leverancier noemde, staat voorlopig op de plek in Inplannen (J2). Daar geef je akkoord. Naar Inplannen staat onderaan.
+- Wie ja zei of wie een leverancier noemde, staat onder Kan in Inplannen (J2). Daar kies je wie erop komt en geef je akkoord. Naar Inplannen staat onderaan.
 
 ## 3. Wat erop staat
 
@@ -34,15 +36,15 @@ Kordis vult niets zelf in, zet niemand bovenaan en kiest niemand voor de planner
 |---|---|
 | Een uitvraag in concept | Verder |
 | Nieuwe antwoorden of namen op een uitvraag | Bekijken, opent die uitvraag bij Wat er binnenkwam (5) |
-| Een ja die over twee dagen of minder vervalt, zonder akkoord | Naar Inplannen |
+| Een ja die bijna vervalt, zonder akkoord. Sinds U.9e staat dat met de dagen ook in Inplannen bij Wat op je wacht | Naar Inplannen |
 | Een plek die een leverancier niet kan leveren | Opnieuw uitvragen, met die plek gekozen |
 
-4. **Open plekken.** Een kaart. Per dag een kop met een vakje voor de hele dag, en daaronder per shift en rol een regel met een vakje en hoeveel er open zijn en nog niet gevraagd. Een rol die op een dag nodig is maar nog geen shift heeft, staat als Hele dag. Onderaan de kaart hoeveel plekken je koos, Keuze wissen, en de knop Uitvragen. Geen open plek meer: Er is geen open plek die nog niet is gevraagd.
-5. **Wat er binnenkwam.** Een kaart met per uitvraag een regel die je openklapt (accordeon):
-   - **Dicht:** wanneer verstuurd, de terugkoppeldag, hoeveel mensen antwoordden van hoeveel, en hoeveel plekken er zo voorlopig bezet zijn.
-   - **Open:** per ontvanger een regel met zijn stand. Bij een zzp'er Gevraagd, Gezien, Geantwoord of Vervallen, met hoeveel shifts ja. Bij een leverancier Nieuw, Gezien, Namen gegeven of Afgewezen, met hoeveel plekken gevuld van hoeveel.
-   - **Per ontvanger:** Herinneren, ten hoogste een keer per dag. Bij een leverancier ook Plekken bijvragen (6).
-   - **Per uitvraag:** Sluiten. Wie nog niet antwoordde, kan dan niet meer antwoorden; wat er al is, blijft.
+4. **Open plekken.** Een kaart. Per dag een kop met een vakje voor de hele dag, en daaronder per shift en rol een regel met een vakje en hoeveel er open zijn en nog niet gevraagd. Een rol die op een dag nodig is maar nog geen shift heeft, staat als Hele dag. Een plek blijft open tot er iemand op staat, ook als hij al gevraagd is (U.9b). Onder de regel staat aan wie hij al gevraagd is, ten hoogste drie namen en nog {n}, hoeveel er kunnen, en als het speelt welke leverancier er plekken niet kan leveren. Op een telefoon staan die regels onder de plek. Onderaan de kaart hoeveel plekken je koos, Keuze wissen, en de knop Uitvragen. Geen open plek meer: Er is geen open plek.
+5. **Wat er binnenkwam.** Een kaart met per uitvraag een regel die je openklapt (accordeon), zoals de proef `docs/ontwerp/proef-uitvragen-werkbaar.html`:
+   - **Dicht:** wanneer verstuurd en de terugkoppeldag, en {n} gevraagd · {n} hebben geantwoord. Een leverancier telt mee als gevraagd, en als geantwoord zodra hij namen gaf of afwees.
+   - **Open:** per ontvanger een regel van rand tot rand: de initialen (blauw voor een zzp'er, lila voor een leverancier), de naam en een regel eronder met hoeveel shifts ja, of hoeveel plekken gevuld van hoeveel en wat niet te leveren is. Rechts zijn stand als label: bij een zzp'er Gevraagd, Gezien, Geantwoord of Vervallen, bij een leverancier Nieuw, Gezien, Namen gegeven of Afgewezen. Op een telefoon valt het label weg; de regel eronder zegt het al.
+   - **Per ontvanger** een menu ⋯: bij een zzp'er Aanpassen (voor welke shifts je hem vraagt), Herinneren (ten hoogste een keer per dag) en Verwijderen uit de uitvraag. Bij een leverancier Aantal aanpassen, Herinneren en Verwijderen uit de uitvraag: dat zet de hele aanvraag dicht.
+   - **Onder de uitvraag:** Mensen erbij vragen, Plekken erbij, Bericht en datum wijzigen, en Sluiten, rood. Sluiten: wie nog niet antwoordde, kan dan niet meer antwoorden; wat er al is, blijft.
    - Een concept staat hier ook, met Verder en Weggooien.
    - Nog geen: Nog geen uitvraag voor dit project.
 6. **Naar Inplannen**, onderaan.
@@ -125,10 +127,12 @@ Akkoord geven gebeurt in Inplannen en kan alleen door eigenaar en planner (J2 7)
 - **Een uitvraag hoort bij een project.** Meer projecten tegelijk vragen (KE-23) vervalt: de antwoorden en het akkoord staan in het project.
 - **De crew van een leverancier** zie je als aantal. Namen zie je alleen als de leverancier ze voor jou zichtbaar zette, en van een zzp'er in zijn crew alleen als die zelf instemde. Nooit contactgegevens.
 
+**Gebouwd in U.9a tot en met U.9d (27-12, ontwerp `2026-12-27-uitvragen-werkbaar-design.md`, migratie 0108).** Een plek is open tot er iemand op staat; crew is pas bezet als de planner de naam koos. Wat er binnenkwam en Open plekken zoals in 3, met de proef als maat. Aanpassen, Verwijderen uit de uitvraag, Mensen erbij vragen, Plekken erbij en Bericht en datum wijzigen lopen via `update-ask-recipient`, `remove-ask-recipient`, `add-ask-recipients`, `add-ask-places` en `update-ask-message`; een naam kiezen in Inplannen via `choose-crew-name`. De teksten in TEKSTEN-APP-MPA, Na het versturen. De keuzes in ARCHITECTUUR 3.136.
+
 ## 10. Open punten
 
 Geen. De vraag aan de jurist over het delen van crew staat in ACTIES-PASCAL 8, punt 11.
 
 ## Klaar wanneer
 
-Een planner kiest de open plekken van een project, vraagt in een keer zzp'ers en leveranciers, zet per persoon de shifts en per leverancier de aantallen, en ziet wat er binnenkwam. Wie ja zei of wie een leverancier noemde, staat daarna voorlopig op de plek in Inplannen, zodat de planner daar alleen nog akkoord geeft.
+Een planner kiest de open plekken van een project, vraagt in een keer zzp'ers en leveranciers, zet per persoon de shifts en per leverancier de aantallen, en ziet wat er binnenkwam. Wie ja zei of wie een leverancier noemde, staat daarna onder Kan in Inplannen, zodat de planner daar alleen nog kiest en akkoord geeft. Een verstuurde uitvraag kan hij blijven aanpassen.

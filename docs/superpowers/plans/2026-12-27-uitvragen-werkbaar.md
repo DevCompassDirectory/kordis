@@ -124,7 +124,7 @@
 **Bestanden:**
 - Wijzigen: `docs/paginas/J16-uitvragen.md`, `docs/paginas/J02-team.md`, `docs/claude/KORDIS-ARCHITECTUUR.md` (3.135), `docs/claude/KORDIS-BOUWPLAN.md` (U.9a tot en met U.9f voor U.8), `docs/claude/KORDIS-STAND.md`, `docs/KORDIS-ACTIES-PASCAL.md`.
 
-- [ ] Werk de documenten bij met wat gebouwd is.
-- [ ] Na "Ja, zet erin": 0108 en de functies naar het project, `npm run db:types`, nalezen in het project en in de browser.
+- [x] Werk de documenten bij met wat gebouwd is. J02, J16, ARCHITECTUUR 3.136, ACTIES-PASCAL 2 punt 35.
+- [x] Na "Ja, zet erin": 0108 en de functies naar het project, `npm run db:types`, nalezen in het project en in de browser. Gedaan op 27-12, voor U.9e.
 
 **Controle:** STAND zegt dat U.9 in het project staat; Pascal kijkt na.

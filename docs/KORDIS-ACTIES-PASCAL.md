@@ -102,6 +102,12 @@ Gebruik twee eigen accounts, een als bedrijf en een als zzp'er, of het testaccou
     3. Als de meegenomen persoon: kijk of je shift in je agenda staat en of Andere dagen of tijden voorstellen weg is.
     4. Als de zzp'er: Dossier met {naam} in Mijn mensen, de vragen van je eigen rol, afronden en vastleggen.
     5. `npm run e2e` draait nu ook `e2e/keten.spec.ts`. Ruim daarna op met `supabase/admin/e2e-opruimen.sql`.
+35. **Uitvragen en Inplannen nalopen** (U.9, 27-12), op een project met open plekken, als bedrijf en als zzp'er.
+    1. In Uitvragen: vraag een zzp'er en een leverancier. Open daarna de uitvraag bij Wat er binnenkwam en probeer Aanpassen, Mensen erbij vragen, Plekken erbij, Bericht en datum wijzigen en Verwijderen uit de uitvraag.
+    2. Als zzp'er: zeg ja op een paar shifts. Als leverancier: geef een naam.
+    3. In Inplannen: kijk of beiden onder Kan staan, en niet op een plek. Vink aan tot het aantal open plekken en geef Akkoord geven. Kijk of de klus van de zzp'er geaccepteerd is.
+    4. Zeg tegen de rest Dit keer niet of Laten weten, en kijk of de melding bij de zzp'er en de leverancier aankomt.
+    5. Kijk ook op een telefoon.
 
 ## 2a. Het nieuwe ontwerp (MD, besloten op 26-12)
 

@@ -2508,22 +2508,22 @@ Pascal: voor de planner zijn een zzp'er, een zzp'er met crew en een crew-leveran
 | Een shift die verandert | Na een antwoord en voor akkoord vervalt het antwoord op die shift, en de zzp'er wordt opnieuw gevraagd | Geen akkoord op tijden die niemand zag |
 | Ja met andere tijden | Een ja met zijn eigen begin en eind, ten hoogste 24 uur. Na akkoord gelden die tijden alleen voor zijn plek, zoals 3.127 | Zo leest alles wat een ja leest hem mee |
 | Akkoord | In Inplannen per plek of voor een keuze. Dan ontstaat de klus, meteen geaccepteerd. Wie niet gekozen is: Dit keer niet. Ten hoogste een akkoord per plek: een tweede krijgt Deze plek is al bezet | Een ronde voor beide kanten |
-| Namen van een leverancier | Staan na zijn antwoord direct op de plek, zonder akkoord. Het bedrijf kan een naam terugsturen | Wie een aantal vroeg, hoeft niet 30 keer te klikken |
+| Namen van een leverancier | Staan na zijn antwoord direct op de plek, zonder akkoord. Het bedrijf kan een naam terugsturen | Wie een aantal vroeg, hoeft niet 30 keer te klikken. Vervangen door 3.136 |
 | Crew zichtbaar | Per opdrachtgever zet de leverancier aan of zijn crew zichtbaar is (J10), standaard uit. Uit: aantallen per rol en dag. Aan: ook namen met beschikbaarheid, en een voorkeur aanwijzen. Een zzp'er in zijn crew alleen als hij zelf instemde (J13), standaard uit; iemand in dienst volgt de leverancier. Nooit contactgegevens | Pascal: de leverancier kiest. De vraag aan de jurist staat in ACTIES-PASCAL 8, punt 11 |
 | Een uitvraag en projecten | Een uitvraag hoort bij een project. Meer projecten tegelijk (KE-23) vervalt | De antwoorden en het akkoord staan in het project |
 | De projectleider | Kan zzp'ers vragen voor zijn eigen project en ziet wat binnenkwam, zonder voorwaarden en prijzen. Geen leveranciers, geen akkoord | Zoals 3.89 en 3.104 |
 | De gratis dossiers | Tellen bij het akkoord, want dan ontstaat de klus. Op: akkoord kan niet, met de melding van nu. Een concept en een ja tellen niet | Zoals nu bij versturen |
-| Meer ja dan plekken | De vroegste antwoorden staan voorlopig, in de volgorde waarin ze binnenkwamen. De rest staat bij Ook ja, en Kiezen wisselt iemand. Kordis stelt niemand voor | Een volgorde moet er zijn; aankomst is geen oordeel |
-| Een voorlopige plek | Telt als Gevraagd, niet als Bezet, tot het akkoord | Bezet is wie komt |
+| Meer ja dan plekken | De vroegste antwoorden staan voorlopig, in de volgorde waarin ze binnenkwamen. De rest staat bij Ook ja, en Kiezen wisselt iemand. Kordis stelt niemand voor | Een volgorde moet er zijn; aankomst is geen oordeel. Vervangen door 3.136 |
+| Een voorlopige plek | Telt als Gevraagd, niet als Bezet, tot het akkoord | Bezet is wie komt. Vervangen door 3.136 |
 | Akkoord voor een keuze | Lukt een plek niet (vervallen, al bezet), dan gaan de andere toch door, en de melding zegt welke niet | Een fout op een plek houdt de rest niet tegen |
-| Dit keer niet | Wie niet gekozen is, krijgt het als de shift vol is, of als de planner het zelf geeft. Zo heet het al in de app | Eén woord in de hele app |
+| Dit keer niet | Wie niet gekozen is, krijgt het als de shift vol is, of als de planner het zelf geeft. Zo heet het al in de app | Eén woord in de hele app. Vervangen door 3.136 |
 | Een ja die verandert | Wordt een nee een ja, dan telt het vasthouden vanaf die dag. Een ja die blijft, houdt zijn datum | Hij houdt vast vanaf wanneer hij ja zei |
 | Voorwaarden bij de eerste ja | Wie nog geen voorwaarden had, bewaart ze ook als eerste set in Mijn voorwaarden. Aan te passen tot het eerste akkoord | Hij hoeft ze maar een keer in te vullen |
 | De link van de zzp'er | Werkt tot de laatste shift van de uitvraag voorbij is | Zoals D0 6 |
 | Intrekken bij crew | Plek intrekken blijft in Inplannen, met een nieuwe functie. De hele aanvraag intrekken vervalt: Sluiten in Uitvragen doet dat | Een plek is wat de planner wil terugnemen |
 | Alle voorkeuren bevestigen | Iemand in dienst gaat meteen; voor elke zzp'er opent Persoon inhuren na elkaar | Een zzp'er krijgt zijn eigen klus, zoals nu |
 | Delen uitzetten | Zichtbaarheid of instemming uitzetten laat een voorkeur in een lopende uitvraag staan. Uit de crew gaan of de relatie beëindigen zet instemming uit | Geen verrassing middenin een uitvraag |
-| Een crew-zzp'er terugsturen | De plek is weer open voor de leverancier; de shift blijft op de klus van de zzp'er tot de leverancier hem eraf haalt, zoals bij Bekijk plek | Zijn klus is van de leverancier |
+| Een crew-zzp'er terugsturen | De plek is weer open voor de leverancier; de shift blijft op de klus van de zzp'er tot de leverancier hem eraf haalt, zoals bij Bekijk plek | Zijn klus is van de leverancier. Vervangen door 3.136 |
 | Waar een crew-zzp'er instemt | In F9, bij de opdrachtgever die leverancier is: het blok In de crew van {orgName}. In U.6 | Een zzp'er ziet zijn leverancier nu alleen daar |
 | De mail met antwoorden | Ten hoogste een per dag aan het bedrijf, een bewuste uitzondering op het bundelen per uur (MAILS 0.11). De projectleider alleen voor zijn eigen uitvraag | Antwoorden komen in golven; een per uur is te veel |
 | De mails van de uitvraag (U.3) | De zzp'er krijgt een mail per uitvraag met alleen zijn eigen shifts. Een gewijzigde shift noemt de nieuwe tijden, zonder de oude. Een dagregel in een mail is de rol met de dag. Het bedrijf hoort van nieuwe antwoorden hooguit een keer per dag; een antwoord zelf mailt niet | Zo blijft een uitvraag aan veertig mensen rustig voor de planner |
@@ -2558,3 +2558,26 @@ Pascal: voor de planner zijn een zzp'er, een zzp'er met crew en een crew-leveran
 | Aanpassen voor deze uitvraag (U.5) | Opent het formulier van een klus (`job`) met de set ingevuld; wat hij wijzigt, gaat mee met zijn ja en verandert Mijn voorwaarden niet | D4 4.3 |
 | Het oude | Op 27-12 in het project 0 uitvragen, 1 crewaanvraag en geen klus daaruit. Niet omzetten maar opruimen, in U.8, met een nieuwe telling vooraf en met akkoord van Pascal | Er is niets om te bewaren |
 
+### 3.136 Een uitvraag waar je aan blijft werken, en Inplannen als kiezen uit wie kan (27-12, U.9)
+
+Pascal: na het versturen kon hij in Uitvragen niets meer, en Inplannen was onoverzichtelijk. Uitvragen is iedereen kunnen vragen en een fout kunnen herstellen; bij Inplannen ziet hij iedereen die kan en kiest hij wie erop komt. Wie hij niet kiest, moet hij kunnen laten weten. Het ontwerp staat in `docs/superpowers/specs/2026-12-27-uitvragen-werkbaar-design.md`, de proef in `docs/ontwerp/proef-uitvragen-werkbaar.html`. Deze keuzes vervangen de rijen van 3.135 die dat zeggen.
+
+| Onderwerp | Keuze | Waarom |
+|---|---|---|
+| Een plek | Is open tot er iemand op staat, ook als hij gevraagd is. Een ja en een naam van een leverancier maken hem niet bezet of gevraagd (0108) | Bezet is wie komt; zo kan een plek opnieuw worden uitgevraagd |
+| Kan | Wie ja zei en de namen van een leverancier staan in Inplannen onder Kan bij hun shift en rol, op volgorde van binnenkomst. Niemand staat vanzelf op een plek; Voorlopig, Ook ja, Kiezen en Terugsturen vervallen | Pascal: kunnen is niet ingepland |
+| Een naam van een leverancier | Staat pas op een plek na het akkoord van de planner (`choose-crew-name`). De leverancier ziet het in de app, zonder mail | Eén manier van akkoord geven voor iedereen. Een mail per naam is te veel bij dertig namen |
+| Kiezen | Ten hoogste zoveel mensen als er open plekken zijn. Daarna kan er geen vakje meer aan | Geen overboeking door een akkoord |
+| Akkoord | Laat wie er verder kan staan, ook als de shift daarna vol is. Kordis stuurt niet vanzelf Dit keer niet | Pascal: de planner wil eerst indelen en daarna laten weten. Wie niet gekozen is, kan reserve zijn |
+| Laten weten | Bij een shift en rol die vol is, en in Wat op je wacht per dag. Een venster met per persoon een vakje dat aan staat: je zet uit wie je wilt houden | Pascal: afwijzen en het ze laten weten. Uitzetten houdt een reserve |
+| Dit keer niet bij een naam | Loopt via Plek intrekken (`withdraw-crew-slot`). Geen eigen functie | Het is hetzelfde voor de leverancier: die plek vult hij niet |
+| Een ja die bijna vervalt | Staat in Wat op je wacht van Inplannen als hij binnen zeven dagen vervalt, een regel per zzp'er | Ruim genoeg om te kiezen; twee dagen was krap |
+| Kan bij veel mensen | Vanaf tien mensen ingeklapt, met Toon alle {n} onder de lijst | Niets erboven verspringt; past bij 100 man per dag |
+| Een verstuurde uitvraag | Mensen erbij vragen, Plekken erbij, per zzp'er Aanpassen, per ontvanger Verwijderen uit de uitvraag, en Bericht en datum wijzigen. Elk via een eigen edge function (U.9c) | Een fout herstellen zonder opnieuw te beginnen |
+| Mensen erbij vragen | Alleen zzp'ers. Een leverancier vraag je erbij met een nieuwe uitvraag | Een aanvraag bij een leverancier heeft eigen aantallen per regel |
+| Verwijderen bij een leverancier | Zet de hele aanvraag bij hem dicht, ook de plekken met een naam | Zoals Sluiten; een halve aanvraag is onduidelijk voor de leverancier |
+| Wie uit een uitvraag is gehaald | Ziet de melding daarover nog, zonder link. Zijn link werkt niet meer | Hij weet wat er gebeurde, en kan niets meer doen |
+| Een bericht | In de app ten hoogste 2000 tekens; de database laat 4000 toe | Een bericht is kort; de ruimte in de database is voor later |
+| Op een telefoon | Bij een ontvanger valt het label weg, de regel eronder zegt het al. Bij Open plekken staan kan en open onder de plek | Geen label dat breekt, geen tekst die wordt geknepen |
+| Twee bouwstenen | Een vakje kan uit staan (`Checkbox disabled`), en een melding kan een ? achter de titel hebben (`InlineNotice help`) | Kleine aanvullingen in core/ui, nodig voor Kan en de regel bovenaan |
+| `return-crew-name` | Wordt door de app niet meer gebruikt. Hij gaat weg in U.8, met het andere oude | Weghalen uit het project is lastig terug te draaien; U.8 doet het in een keer met een telling vooraf |
