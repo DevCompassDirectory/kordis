@@ -98,6 +98,7 @@ function Mine({
         signed ? { label: text("sign.done.save"), onClick: onOpenFile } : null
       }
       notice={<SignNotice doc={doc} onOpenFile={onOpenFile} withSave={false} />}
+      width="wide"
     >
       <SignDocument
         doc={doc}

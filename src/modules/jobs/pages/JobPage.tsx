@@ -10,6 +10,9 @@ import { formatDay, formatMomentDate } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { PageShell } from "~/core/layout";
 import { href } from "~/core/routing/paths";
+import type { TextKey } from "~/core/i18n/resources";
+import { DetailLayout, InviteHead } from "~/core/patterns";
+import { jobBlock } from "~/modules/jobs/components/block";
 import { EmptyState, ErrorState, InlineNotice, Skeleton, useToast } from "~/core/ui";
 import { CrewBlock } from "~/modules/jobs/components/CrewBlock";
 import { JobDossierBlock } from "~/modules/jobs/components/JobDossierBlock";
@@ -73,26 +76,13 @@ export default function JobPage() {
   const waiting = j.state === "sent" && !j.past;
   const stage = j.stage ? stageWords(j.stage) : null;
 
-  return (
-    <PageShell title={j.projectName} primaryAction={null} back={back}>
-      <div data-page-job={j.state} data-stage={j.stage ?? ""} className="flex max-w-[720px] flex-col gap-8">
-        <div className="flex flex-col gap-1 text-[15px] leading-6">
-          <p className="m-0">{j.orgName}</p>
-          <p className="m-0 text-text-secondary tabular-nums">{text("job.days", { from: formatDay(j.startsOn), to: formatDay(j.endsOn) })}</p>
-          {stage && <p className="m-0 font-medium">{text(stage.label, { orgName: j.orgName })}</p>}
-        </div>
-        {j.state === "cancelled" &&
-          (j.cancelledBySide === "worker" ? (
-            <InlineNotice title={text("job.cancelled.byYou", { date: formatMomentDate(j.cancelledAt ?? "") })} />
-          ) : (
-            <InlineNotice
-              title={text("job.cancelled.byOrg", { orgName: j.orgName, date: formatMomentDate(j.cancelledAt ?? "") })}
-              body={j.cancelReason ? text("job.cancelled.byOrg.reason", { reason: j.cancelReason }) : undefined}
-            />
-          ))}
-        {j.state === "declined" && <InlineNotice title={text("job.declined", { orgName: j.orgName })} />}
-        {j.past && <InlineNotice title={text("job.past")} />}
-        {waiting && (
+  const roleTitle = j.roles.map((r) => r.name).join(", ") || j.projectName;
+  const facts = [text(`status.booking.${j.state}` as TextKey), text("job.days", { from: formatDay(j.startsOn), to: formatDay(j.endsOn) }), ...(j.city ? [j.city] : [])];
+  // What he has to do stands on the right on a laptop, and first on a phone (D.8, ARCHITECTUUR 3.140).
+  const aside = (
+    <div className="flex flex-col gap-4">
+      {waiting && (
+        <div className={jobBlock}>
           <JobActions
             job={j}
             unchecked={unchecked}
@@ -107,26 +97,54 @@ export default function JobPage() {
             }}
             onProposed={refresh}
           />
-        )}
-        {j.state === "accepted" && !j.past && <JobTodo job={j} />}
-        <JobShifts job={j} picking={waiting ? { unchecked, setUnchecked } : undefined} onChanged={refresh} />
-        <JobShiftTimes job={j} onChanged={refresh} />
-        <JobWhat job={j} />
-        <JobRoles job={j} />
-        <JobTerms job={j} />
-        <JobRequired job={j} />
-        {abroad.data && (j.state === "sent" || j.state === "accepted") && (
-          <JobAbroad abroad={abroad.data} orgName={j.orgName} bookingId={j.id} accepted={j.state === "accepted" && !j.past} onChanged={() => void abroad.refetch()} />
-        )}
-        {j.state === "accepted" && <JobDossierBlock bookingId={j.id} orgName={j.orgName} />}
-        {j.state === "accepted" && !j.past && <JobChainReplacements bookingId={j.id} />}
-        {j.state === "accepted" && !j.past && <CrewBlock jobId={j.id} />}
-        <JobMessages job={j} onSent={refresh} />
-        {/* The chat of the project (J4), never on a crew job: crewleden do not read along (J4 7). */}
-        {!j.crewJob && (j.state === "sent" || j.state === "accepted") && <JobChat projectId={j.projectId} readable={j.state === "accepted" && chatOpen(j)} />}
-        {j.state === "accepted" && !j.past && <JobSignOff job={j} onDone={refresh} />}
-        {j.state === "accepted" && !j.crewJob && <JobReplacements bookingId={j.id} orgName={j.orgName} />}
-        {j.state === "accepted" && !j.past && <JobWithdraw job={j} onDone={refresh} />}
+        </div>
+      )}
+      {j.state === "accepted" && !j.past && <JobTodo job={j} />}
+      {j.state === "accepted" && !j.past && <JobSignOff job={j} onDone={refresh} />}
+      {j.state === "accepted" && !j.crewJob && <JobReplacements bookingId={j.id} orgName={j.orgName} />}
+      <JobWhat job={j} compact />
+      {j.state === "accepted" && !j.past && <JobWithdraw job={j} onDone={refresh} />}
+    </div>
+  );
+
+  return (
+    <PageShell title={null} titleInBody pageName={j.projectName} primaryAction={null} back={back} width="wide">
+      <div data-page-job={j.state} data-stage={j.stage ?? ""} className="flex flex-col gap-4">
+        {/* The head is the title of the page, with the project in its top line, as in the proef (D.8). */}
+        <InviteHead as="h1" from={`${j.orgName} · ${j.projectName}`} title={roleTitle} sub={stage ? text(stage.label, { orgName: j.orgName }) : undefined} facts={facts} />
+        {j.state === "cancelled" &&
+          (j.cancelledBySide === "worker" ? (
+            <InlineNotice title={text("job.cancelled.byYou", { date: formatMomentDate(j.cancelledAt ?? "") })} />
+          ) : (
+            <InlineNotice
+              title={text("job.cancelled.byOrg", { orgName: j.orgName, date: formatMomentDate(j.cancelledAt ?? "") })}
+              body={j.cancelReason ? text("job.cancelled.byOrg.reason", { reason: j.cancelReason }) : undefined}
+            />
+          ))}
+        {j.state === "declined" && <InlineNotice title={text("job.declined", { orgName: j.orgName })} />}
+        {j.past && <InlineNotice title={text("job.past")} />}
+        <DetailLayout wide asideFirstOnPhone aside={aside}>
+          <div className="flex flex-col gap-4">
+            <JobShifts job={j} picking={waiting ? { unchecked, setUnchecked } : undefined} onChanged={refresh} />
+            <JobShiftTimes job={j} onChanged={refresh} />
+            {j.state === "accepted" && <JobDossierBlock bookingId={j.id} orgName={j.orgName} />}
+            <JobTerms job={j} />
+            <JobRoles job={j} />
+            <JobRequired job={j} />
+            {abroad.data && (j.state === "sent" || j.state === "accepted") && (
+              <JobAbroad abroad={abroad.data} orgName={j.orgName} bookingId={j.id} accepted={j.state === "accepted" && !j.past} onChanged={() => void abroad.refetch()} />
+            )}
+            {j.state === "accepted" && !j.past && <JobChainReplacements bookingId={j.id} />}
+            {j.state === "accepted" && !j.past && <CrewBlock jobId={j.id} />}
+            <JobMessages job={j} onSent={refresh} />
+            {/* The chat of the project (J4), never on a crew job: crewleden do not read along (J4 7). */}
+            {!j.crewJob && (j.state === "sent" || j.state === "accepted") && (
+              <div className={jobBlock}>
+                <JobChat projectId={j.projectId} readable={j.state === "accepted" && chatOpen(j)} />
+              </div>
+            )}
+          </div>
+        </DetailLayout>
       </div>
     </PageShell>
   );

@@ -7,6 +7,7 @@ import { SignOffDialog } from "~/core/patterns";
 import { Button, useToast } from "~/core/ui";
 import { type Job, proposalRefusal, signableShifts, signOffShifts } from "~/modules/jobs/jobs";
 import { lineOf } from "~/modules/jobs/components/JobShifts";
+import { jobBlock } from "~/modules/jobs/components/block";
 
 export function JobSignOff({ job, onDone }: { job: Job; onDone: () => void }) {
   const text = useText();
@@ -16,9 +17,9 @@ export function JobSignOff({ job, onDone }: { job: Job; onDone: () => void }) {
   if (shifts.length === 0) return null;
 
   return (
-    <section data-job-block="sign-off" className="flex flex-col gap-2">
+    <section data-job-block="sign-off" className={jobBlock}>
       <div>
-        <Button variant="ghost" onClick={() => setOpen(true)}>
+        <Button variant="secondary" onClick={() => setOpen(true)}>
           {text(shifts.length === 1 ? "shift.signOff" : "shift.signOff.many")}
         </Button>
       </div>

@@ -8,6 +8,7 @@ import { useText } from "~/core/i18n/useText";
 import { href } from "~/core/routing/paths";
 import { Button, useToast } from "~/core/ui";
 import { type ChainReplacement, decideChainReplacement, fetchChainReplacements } from "~/modules/jobs/jobs";
+import { jobBlock } from "~/modules/jobs/components/block";
 
 export function JobChainReplacements({ bookingId }: { bookingId: string }) {
   const text = useText();
@@ -38,7 +39,7 @@ export function JobChainReplacements({ bookingId }: { bookingId: string }) {
   }
 
   return (
-    <section data-job-block="chain-replacements" className="flex flex-col gap-3">
+    <section data-job-block="chain-replacements" className={jobBlock}>
       <ul className="m-0 flex list-none flex-col gap-3 p-0">
         {list.map((r) => (
           <li key={r.id} data-chain-replacement={r.id} className="flex flex-col gap-3 rounded-lg border border-border-subtle bg-surface-raised px-4 py-3">

@@ -21,7 +21,8 @@ export function JobChat({ projectId, readable }: { projectId: string; readable: 
   if (!readable) {
     return (
       <section data-job-block="chat" className="flex flex-col gap-2">
-        <h2 className="m-0 text-[17px] leading-6 font-medium">{text("chat.heading")}</h2>
+        {/* The size of the other titles on F4, in their card (D.8). */}
+        <h2 className="m-0 text-[14px] leading-5 font-semibold">{text("chat.heading")}</h2>
         <p className="m-0 text-[14px] leading-[22px] text-text-secondary">{text("chat.notYet")}</p>
       </section>
     );

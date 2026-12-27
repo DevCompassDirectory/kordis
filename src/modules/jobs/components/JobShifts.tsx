@@ -6,8 +6,10 @@ import { formatDay, formatMomentDate, formatTime } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { ShiftAnswer, ShiftLine, type ShiftLineProps, shiftTimeZone, TimesChange } from "~/core/patterns";
 import type { ShiftState } from "~/core/status/slot";
-import { Button, ConfirmDialog, InlineNotice } from "~/core/ui";
+import type { TextKey } from "~/core/i18n/resources";
+import { Button, ConfirmDialog, InlineNotice, Pill } from "~/core/ui";
 import { answerShiftChange, answerShifts, type Job, type JobShift } from "~/modules/jobs/jobs";
+import { jobBlock, jobBlockHead, jobBlockTitle, jobRows } from "~/modules/jobs/components/block";
 
 /** The word of a shift for whoever stands on it (status.shift). */
 export function shiftWord(job: Job, s: JobShift): ShiftState {
@@ -170,8 +172,11 @@ export function JobShifts({ job, picking, onChanged }: {
   const confirmedAt = job.shifts.map((s) => s.confirmedAt).filter((d): d is string => Boolean(d)).sort().at(-1);
 
   return (
-    <section id="shifts" data-job-block="shifts" className="flex flex-col gap-3">
-      <h2 className="m-0 text-[17px] leading-6 font-medium">{text("job.shifts.title")}</h2>
+    <section id="shifts" data-job-block="shifts" className={jobBlock}>
+      <div className={jobBlockHead}>
+        <h2 className={jobBlockTitle}>{text("job.shifts.title")}</h2>
+        <Pill>{job.shifts.length}</Pill>
+      </div>
       {picking && waiting.length > 0 ? (
         <>
           <p className="m-0 text-[15px] leading-6 text-text-secondary">{text("job.shifts.lead")}</p>
@@ -189,12 +194,18 @@ export function JobShifts({ job, picking, onChanged }: {
       ) : (
         <>
           {job.state === "accepted" && waiting.length > 0 && <AddedShifts job={job} shifts={waiting} onDone={onChanged} />}
-          <ul className="m-0 flex list-none flex-col gap-2 p-0">
+          <ul className={jobRows}>
             {job.shifts
               .filter((s) => job.state !== "accepted" || s.state !== "invited")
               .map((s) => (
-                <li key={s.id} data-shift={s.shiftId} className="flex flex-col gap-1">
-                  <ShiftLine {...lineOf(s, shiftWord(job, s))} />
+                <li key={s.id} data-shift={s.shiftId} className="flex flex-col gap-1 py-2.5 first:pt-0 last:pb-0">
+                  {/* The line, and its stand as a pill on the right, as in the proef (D.8). */}
+                  <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                    <ShiftLine {...lineOf(s)} />
+                    <span data-state={shiftWord(job, s)}>
+                      <Pill tone={shiftTone(shiftWord(job, s))}>{text(`status.shift.${shiftWord(job, s)}` as TextKey)}</Pill>
+                    </span>
+                  </div>
                   <ClashNote job={job} shift={s} />
                   {job.state === "accepted" && s.state === "awaiting_times" && <ShiftChange job={job} shift={s} onDone={onChanged} />}
                 </li>
@@ -205,4 +216,11 @@ export function JobShifts({ job, picking, onChanged }: {
       )}
     </section>
   );
+}
+
+/** The colour of a stand: bevestigd in the brand, what waits on him in sky, the rest neutral (D.8). */
+function shiftTone(state: ShiftState): "brand" | "sky" | "neutral" {
+  if (state === "confirmed") return "brand";
+  if (state === "waiting" || state === "awaiting_times" || state === "unconfirmed") return "sky";
+  return "neutral";
 }

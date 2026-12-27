@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useText } from "~/core/i18n/useText";
 import { fetchMyReplacements, type ReplacementState } from "~/modules/jobs/jobs";
+import { jobBlock } from "~/modules/jobs/components/block";
 
 const stateKey = {
   open: "job.replacement.open",
@@ -17,7 +18,7 @@ export function JobReplacements({ bookingId, orgName }: { bookingId: string; org
   const list = proposals.data ?? [];
   if (list.length === 0) return null;
   return (
-    <section data-job-block="replacements" className="flex flex-col gap-3">
+    <section data-job-block="replacements" className={jobBlock}>
       <ul className="m-0 flex list-none flex-col gap-3 p-0">
         {list.map((r) => (
           <li key={r.id} data-replacement={r.state} className="rounded-lg border border-border-subtle bg-surface-raised px-4 py-3">

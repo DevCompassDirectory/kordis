@@ -4,6 +4,7 @@
 import type { TextKey } from "~/core/i18n/resources";
 import { useText } from "~/core/i18n/useText";
 import type { Job, RequiredStatus } from "~/modules/jobs/jobs";
+import { jobBlock, jobBlockTitle } from "~/modules/jobs/components/block";
 
 const statusKey: Record<Exclude<RequiredStatus, null>, TextKey> = {
   has: "job.required.has",
@@ -16,8 +17,8 @@ export function JobRequired({ job }: { job: Job }) {
   const text = useText();
   const known = job.intakeValid !== null;
   return (
-    <section data-job-block="required" className="flex flex-col gap-2">
-      <h2 className="m-0 text-[17px] leading-6 font-medium">{text("job.required.title")}</h2>
+    <section data-job-block="required" className={jobBlock}>
+      <h2 className={jobBlockTitle}>{text("job.required.title")}</h2>
       {job.required.length === 0 ? (
         <p className="m-0 text-[15px] leading-6 text-text-secondary">{text("job.required.none")}</p>
       ) : (

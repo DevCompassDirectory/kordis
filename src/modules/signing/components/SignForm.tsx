@@ -62,7 +62,7 @@ export function SignForm({
     <section data-sign-form="">
       <Card>
         <div className="flex flex-col gap-5">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4">
             <Field
               label={text("sign.name")}
               hint={text("sign.name.hint")}

@@ -10,6 +10,8 @@ import { StickyActionBar } from "./StickyActionBar";
 export interface PageShellProps {
   /** Empty while the data loads. */
   title: string | null;
+  /** The page has its own h1 in its body, such as a head with the gradient (D.8): no title and no placeholder. */
+  titleInBody?: boolean;
   /** Required, and may be empty: empty states that there is none (COMPONENTS 5.2). */
   primaryAction: PageAction | null;
   secondaryAction?: PageAction;
@@ -127,6 +129,7 @@ function ActionPair({
  */
 export function PageShell({
   title,
+  titleInBody = false,
   primaryAction,
   secondaryAction,
   actionPlacement = "header",
@@ -165,7 +168,7 @@ export function PageShell({
             <span className="ml-auto flex-none">{titleAside}</span>
           )}
         </div>
-      ) : (
+      ) : titleInBody ? null : (
         <div aria-hidden="true" className="w-56">
           <Skeleton shape="text" />
         </div>

@@ -62,7 +62,7 @@ export default function SignLinkPage() {
   else state = { kind: "invalid" };
 
   return (
-    <LinkPageFrame page="D3" signedInAs={signedInAs}>
+    <LinkPageFrame page="D3" signedInAs={signedInAs} wide={view?.state === "open"}>
       <LinkPage state={state}>
         {view?.state === "open" && <SignDocument doc={view.signing} who={{ token }} onOpenFile={() => void openFile()} onChanged={reload} />}
       </LinkPage>

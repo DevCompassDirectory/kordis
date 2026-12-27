@@ -161,6 +161,8 @@ export { DetailHeader } from "./detail/DetailHeader";
 export type { DetailHeaderProps } from "./detail/DetailHeader";
 export { DetailLayout } from "./detail/DetailLayout";
 export type { DetailLayoutProps } from "./detail/DetailLayout";
+export { InviteHead } from "./detail/InviteHead";
+export type { InviteHeadProps } from "./detail/InviteHead";
 export { PropertiesPanel } from "./detail/PropertiesPanel";
 export type {
   PropertiesBlock,

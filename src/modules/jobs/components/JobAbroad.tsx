@@ -8,6 +8,7 @@ import { formatMomentDate } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { CountryRules, DeadlineRow, SubmitItemDialog, countryLabel } from "~/core/patterns";
 import { Button, ChoiceGroup, Field, useToast } from "~/core/ui";
+import { jobBlock, jobBlockTitle } from "~/modules/jobs/components/block";
 
 export interface JobAbroadProps {
   abroad: Abroad;
@@ -47,8 +48,8 @@ export function JobAbroad({ abroad, orgName, bookingId, accepted = false, onChan
   };
 
   return (
-    <section data-job-block="abroad" className="flex flex-col gap-4">
-      <h2 className="m-0 text-[17px] leading-6 font-medium">{text("job.abroad.title", { country })}</h2>
+    <section data-job-block="abroad" className={jobBlock}>
+      <h2 className={jobBlockTitle}>{text("job.abroad.title", { country })}</h2>
       {interactive && !accepted && abroad.items.some((i) => i.responsible === "worker") && (
         <p className="m-0 text-[14px] text-text-secondary">{text("job.abroad.afterAccept")}</p>
       )}

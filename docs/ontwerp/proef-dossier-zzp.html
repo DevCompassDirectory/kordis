@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · De klus en het dossier bij de zzp'er (proef)</title>
+<style>
+  :root{
+    --bg:#fbfaff; --line:#e6e3f5; --line-2:#efedf8; --sunken:#f6f5fc;
+    --ink:#1b1836; --ink-2:#56536e; --ink-3:#8b88a3;
+    --brand:#5b4cf0; --brand-bg:#ece9fe;
+    --pink:#e5488f; --pink-bg:#fdeaf3; --sky:#0284c7; --sky-bg:#e6f6fd;
+    /* Groen alleen bij de uitkomst van een dossier. */
+    --ok:#15803d; --ok-bg:#e8f6ed;
+    /* Oranje alleen bij de uitkomst van een dossier. */
+    --warn:#c2410c; --warn-bg:#fff1e6;
+  }
+  *{box-sizing:border-box}
+  html{scrollbar-gutter:stable}
+  body{margin:0;font:14px/1.45 "Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#e9e6f7;-webkit-font-smoothing:antialiased}
+  .intro{max-width:1240px;margin:0 auto;padding:28px 20px 4px}
+  .intro h1{font-size:22px;margin:0 0 4px;letter-spacing:-.01em}
+  .intro p{margin:0;color:var(--ink-2);max-width:760px}
+  .steps{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .steps span{background:#fff;border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:12px;color:var(--ink-2);white-space:nowrap}
+  .steps b{color:var(--brand)}
+  .stage{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:28px;max-width:1500px;margin:0 auto;padding:24px 20px 48px;justify-items:center}
+  .col{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .cap{font-weight:600;font-size:13px;color:var(--ink-2);text-align:center;max-width:330px}
+  .cap small{display:block;font-weight:400;color:var(--ink-3)}
+  .phone{width:330px;background:var(--bg);border-radius:40px;border:9px solid #15132a;box-shadow:0 24px 50px rgba(30,20,90,.22);overflow:hidden;position:relative}
+  .notch{position:absolute;top:7px;left:50%;transform:translateX(-50%);width:96px;height:26px;background:#15132a;border-radius:18px;z-index:3}
+  .status{height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-weight:600;font-size:12px}
+  .scroll{height:660px;overflow-y:auto;padding-bottom:24px}
+  .top{display:flex;align-items:center;gap:10px;padding:4px 14px 10px}
+  .logo{width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,var(--brand),var(--pink));color:#fff;font-weight:700;font-size:11px;display:grid;place-items:center;flex:none}
+  .back{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--ink-2);flex:none;font-size:14px}
+  .top .t{font-weight:600;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  .hero{margin:2px 12px 12px;border-radius:16px;padding:14px;color:#fff;background:linear-gradient(120deg,var(--brand) 0%,#8b5cf6 60%,var(--pink) 100%)}
+  .hero .from{display:flex;align-items:center;gap:8px;font-size:12px;opacity:.92}
+  .hero .org{width:22px;height:22px;border-radius:7px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:10px;font-weight:700;flex:none}
+  .hero h2{font-size:19px;line-height:1.25;margin:8px 0 2px;letter-spacing:-.01em}
+  .hero .role{opacity:.9;font-size:13px}
+  .facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .fact{display:inline-flex;align-items:center;white-space:nowrap;background:rgba(255,255,255,.18);border-radius:99px;padding:3px 10px;font-size:12px}
+
+  .ask{margin:0 12px 12px;padding:11px 13px;border-radius:12px;background:#fff;border:1px solid var(--line);color:var(--ink-2);font-size:13px}
+  .card{margin:0 12px 12px;border-radius:14px;background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(40,30,120,.04);overflow:hidden}
+  .ch{display:flex;align-items:center;gap:8px;padding:12px 13px 6px}
+  .ch h3{font-size:14px;margin:0;flex:1;min-width:0}
+  .count{white-space:nowrap;font-size:11px;color:var(--brand);background:var(--brand-bg);padding:2px 8px;border-radius:99px;font-weight:600;flex:none}
+  .row{display:flex;align-items:center;gap:10px;padding:9px 13px;border-top:1px solid var(--line-2)}
+  .row:first-of-type{border-top:0}
+  .row .b{flex:1;min-width:0}
+  .t1{font-weight:500}
+  .m{color:var(--ink-2);font-size:12px;line-height:16px}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;padding:4px 13px 12px;font-size:13px}
+  .kv dt{color:var(--ink-2)}
+  .kv dd{margin:0;text-align:right;font-weight:500;font-variant-numeric:tabular-nums}
+  .note{padding:0 13px 12px;color:var(--ink-3);font-size:12px}
+  .pill{display:inline-flex;align-items:center;font-size:11px;line-height:16px;border-radius:99px;padding:2px 8px;white-space:nowrap;flex:none;font-weight:600}
+  .p-brand{background:var(--brand-bg);color:var(--brand)}
+  .p-sky{background:var(--sky-bg);color:var(--sky)}
+  .p-grey{background:var(--sunken);color:var(--ink-2)}
+  .p-ok{background:var(--ok-bg);color:var(--ok)}
+  .chk{width:20px;height:20px;border-radius:6px;border:1.5px solid #c8c4dc;display:grid;place-items:center;flex:none;background:#fff;color:#fff;font-size:12px;cursor:pointer}
+  .chk.on{background:var(--brand);border-color:var(--brand)}
+  .dot{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:12px;font-weight:700}
+  .dot.done{background:var(--brand-bg);color:var(--brand)}
+  .dot.todo{border:1.5px dashed #c8c4dc;color:var(--ink-3)}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;font:inherit;font-weight:600;color:var(--ink);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+  .btn.sm{padding:5px 10px;font-size:12px;border-radius:8px}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.ghost{border-color:transparent;color:var(--ink-2)}
+  .btn.block{width:100%}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  .actions{display:flex;flex-direction:column;gap:8px;padding:4px 12px 14px}
+  .actions .fine{color:var(--ink-3);font-size:12px;text-align:center;margin:0}
+  .busy{margin:0 13px 13px;padding:11px 12px;border-radius:10px;background:var(--sunken);color:var(--ink-2);font-size:13px}
+
+  /* Het dossier */
+  .outcome{display:flex;align-items:center;gap:10px;padding:6px 13px 10px}
+  .outcome .big{font-size:18px;font-weight:700;color:var(--ok)}
+  .sentence{padding:0 13px 10px;color:var(--ink-2);font-size:13px}
+  details.acc{border-top:1px solid var(--line-2)}
+  details.acc > summary{list-style:none;display:flex;align-items:center;gap:10px;padding:10px 13px;cursor:pointer}
+  details.acc > summary::-webkit-details-marker{display:none}
+  details.acc > summary .chev{color:var(--ink-3);transition:transform .15s;flex:none;width:12px}
+  details.acc[open] > summary .chev{transform:rotate(90deg)}
+  details.acc .body{padding:0 13px 11px 35px;color:var(--ink-2);font-size:12px;line-height:17px}
+  .lean{font-size:11px;white-space:nowrap;color:var(--ok);font-weight:600;flex:none}
+  .who{display:flex;align-items:center;gap:10px;padding:9px 13px;border-top:1px solid var(--line-2)}
+  .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;flex:none;background:var(--pink-bg);color:var(--pink)}
+  .av.me{background:var(--sky-bg);color:var(--sky)}
+
+  /* Tekenen */
+  .doc{margin:0 13px 12px;border:1px solid var(--line);border-radius:10px;height:190px;overflow-y:auto;padding:10px 12px;font-size:12px;line-height:17px;color:var(--ink-2);background:#fff}
+  .doc h4{margin:8px 0 2px;font-size:12px;color:var(--ink)}
+  .doc h4:first-child{margin-top:0}
+  .field{padding:0 13px 10px}
+  .field label{display:block;font-size:12px;font-weight:600;margin-bottom:4px}
+  .field input{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fff}
+  .field .hint{font-size:12px;color:var(--ink-3);margin-top:4px}
+  .agree{display:flex;gap:10px;align-items:flex-start;padding:2px 13px 12px;font-size:13px;cursor:pointer}
+  .record{padding:0 13px 12px;font-size:12px;color:var(--ink-2)}
+  .record li{margin:2px 0}
+  .signed{margin:0 12px 12px;border-radius:14px;padding:16px 14px;background:#fff;border:1px solid var(--line);text-align:center}
+  .signed .tick{width:44px;height:44px;border-radius:50%;margin:0 auto 8px;background:var(--brand-bg);color:var(--brand);display:grid;place-items:center;font-size:22px;font-weight:700}
+  .signed h3{margin:0 0 4px;font-size:16px}
+  .signed p{margin:0 0 10px;color:var(--ink-2);font-size:13px}
+  .hidden{display:none}
+  .opt{display:flex;gap:10px;align-items:flex-start;padding:9px 13px;border-top:1px solid var(--line-2);cursor:pointer}
+  .radio{width:18px;height:18px;border-radius:50%;border:1.5px solid #c8c4dc;flex:none;margin-top:1px;background:#fff}
+  .radio.on{border:5px solid var(--brand)}
+  .sheet{margin:0 12px 12px;border-radius:14px;background:#fff;border:1px solid var(--line);box-shadow:0 10px 30px rgba(40,30,120,.12);overflow:hidden}
+  .seg{display:flex;gap:6px;margin:0 12px 12px}
+  .seg button{flex:1;border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 8px;font:inherit;font-size:12px;font-weight:600;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+  .seg button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .outcome .big.warn{color:var(--warn)}
+  .lean.warn{color:var(--warn)}
+  .flag{margin:0 13px 10px;padding:10px 12px;border-radius:10px;background:var(--warn-bg);font-size:12px;color:var(--ink-2)}
+  .flag b{color:var(--warn);display:block;margin-bottom:2px;font-size:13px}
+  .quote{margin:4px 13px 12px;padding:10px 12px;border-left:3px solid var(--line);background:var(--sunken);border-radius:0 8px 8px 0;font-size:12px;color:var(--ink-2)}
+  .lbl{padding:4px 13px 0;font-size:11px;color:var(--ink-3);font-weight:600}
+  .reset{font-size:12px;color:var(--ink-3);background:none;border:0;cursor:pointer;text-decoration:underline}
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <h1>De klus en het dossier, zoals de zzp'er het ziet</h1>
+  <p>Een proef in de stijl van de app. Zeven schermen op een telefoon. De eerste vier in de volgorde waarin Sven ze ziet: de uitnodiging uit de mail (D2), zijn klus na het accepteren (F4), het dossier als het is vastgelegd, en tekenen (D3). Het vierde scherm werkt: vink aan en teken. Daarna drie standen die hij vaak tegenkomt: accepteren zonder account, afmelden na bevestiging met een vervanger, en een dossier met Aandachtspunten of Twijfel. Ook die werken.</p>
+  <div class="steps">
+    <span><b>1</b> Uitnodiging</span><span><b>2</b> Wat er nog nodig is</span><span><b>3</b> Het dossier</span><span><b>4</b> Tekenen, en dan bevestigd</span><span><b>5</b> Accepteren zonder account</span><span><b>6</b> Afmelden en een vervanger</span><span><b>7</b> Aandachtspunten of Twijfel</span>
+  </div>
+</div>
+
+<div class="stage">
+
+  <!-- 1. De uitnodiging (D2) -->
+  <div class="col">
+    <div class="phone"><div class="notch"></div>
+      <div class="status"><span>9:41</span><span>●●●</span></div>
+      <div class="scroll">
+        <div class="top"><span class="logo">K</span><span class="t">Kordis</span></div>
+        <div class="hero">
+          <div class="from"><span class="org">PN</span>Podium Noord nodigt je uit voor Zomerfestival Noord</div>
+          <h2>Rigger</h2>
+          <div class="role">Opbouw en show, twee dagen</div>
+          <div class="facts"><span class="fact">10 en 11 juni</span><span class="fact">Groningen</span><span class="fact">2 shifts</span></div>
+        </div>
+        <div class="ask">Bekijk je shifts en de afspraken, en zeg per shift of je komt.</div>
+
+        <section class="card">
+          <div class="ch"><h3>Je shifts</h3><span class="count" id="c1">2 van de 2 shifts aangevinkt</span></div>
+          <div class="row"><span class="chk on" data-shift>✓</span><div class="b"><div class="t1">Opbouw</div><div class="m">woensdag 10 juni</div><div class="m">07:00 tot 16:00</div></div></div>
+          <div class="row"><span class="chk on" data-shift>✓</span><div class="b"><div class="t1">Show</div><div class="m">donderdag 11 juni</div><div class="m">14:00 tot 23:30</div></div></div>
+          <div class="note">De uitnodiging vraagt al deze shifts. Kan je er een niet, vink hem dan uit.</div>
+        </section>
+
+        <section class="card">
+          <div class="ch"><h3>De afspraken</h3><span class="pill p-grey">Vaste afspraak</span></div>
+          <dl class="kv">
+            <dt>Per dag</dt><dd>€ 340,00</dd>
+            <dt>Uren bij een dag</dt><dd>10</dd>
+            <dt>Nacht</dt><dd>+ 25%</dd>
+            <dt>Reiskosten</dt><dd>€ 0,23 per km</dd>
+          </dl>
+          <div class="note">Zonder btw. Jullie vaste afspraak, getekend op 2 mei.</div>
+        </section>
+
+        <section class="card">
+          <div class="ch"><h3>Wat er van je gevraagd wordt</h3></div>
+          <div class="row"><div class="b"><div class="t1">VCA Basis</div></div><span class="pill p-brand">Heb je</span></div>
+          <div class="row"><div class="b"><div class="t1">Werken op hoogte</div></div><span class="pill p-sky">Ontbreekt</span></div>
+        </section>
+
+        <div class="actions">
+          <button class="btn primary block">Accepteren</button>
+          <p class="fine">Met accepteren bevestig je de shifts die je aanvinkte en de afspraken hierboven.</p>
+          <button class="btn block">Andere dagen of tijden voorstellen</button>
+          <button class="btn ghost block">Afwijzen</button>
+        </div>
+      </div>
+    </div>
+    <div class="cap">1 · De uitnodiging<small>De link uit de mail, ook zonder account. Per shift aanvinken.</small></div>
+  </div>
+
+  <!-- 2. Na accepteren (F4) -->
+  <div class="col">
+    <div class="phone"><div class="notch"></div>
+      <div class="status"><span>9:41</span><span>●●●</span></div>
+      <div class="scroll">
+        <div class="top"><span class="back">‹</span><span class="t">Zomerfestival Noord</span></div>
+        <div class="hero">
+          <div class="from"><span class="org">PN</span>Podium Noord · Zomerfestival Noord</div>
+          <h2>Rigger</h2>
+          <div class="role">Opbouw en show, twee dagen</div>
+          <div class="facts"><span class="fact">Geaccepteerd</span><span class="fact">10 en 11 juni</span></div>
+        </div>
+
+        <section class="card">
+          <div class="ch"><h3>Wat er nog nodig is</h3><span class="count">2 van de 4</span></div>
+          <div class="row"><span class="dot done">✓</span><div class="b"><div class="t1">Een account</div></div><span class="m">Klaar</span></div>
+          <div class="row"><span class="dot done">✓</span><div class="b"><div class="t1">De ondernemers-intake invullen</div></div><span class="m">Klaar</span></div>
+          <div class="row"><span class="dot todo">3</span><div class="b"><div class="t1">Werken op hoogte toevoegen</div></div><button class="btn sm">Invullen</button></div>
+          <div class="row"><span class="dot todo">4</span><div class="b"><div class="t1">De opdrachtbevestiging tekenen</div><div class="m">Komt als het dossier is vastgelegd</div></div></div>
+        </section>
+
+        <section class="card">
+          <div class="ch"><h3>Het dossier</h3><span class="pill p-grey">Nog niet vastgelegd</span></div>
+          <div class="busy">Podium Noord werkt aan je dossier. Zodra het is vastgelegd, lees je hier hetzelfde als Podium Noord.</div>
+        </section>
+
+        <section class="card">
+          <div class="ch"><h3>Je shifts</h3><span class="count">2</span></div>
+          <div class="row"><div class="b"><div class="t1">Opbouw</div><div class="m">woensdag 10 juni</div><div class="m">07:00 tot 16:00</div></div><span class="pill p-sky">Wacht op dossier</span></div>
+          <div class="row"><div class="b"><div class="t1">Show</div><div class="m">donderdag 11 juni</div><div class="m">14:00 tot 23:30</div></div><span class="pill p-sky">Wacht op dossier</span></div>
+          <div class="note">Bevestigd ben je als het dossier is vastgelegd en jullie allebei hebben getekend.</div>
+        </section>
+      </div>
+    </div>
+    <div class="cap">2 · Zijn klus, na het accepteren<small>Wat hij nog moet doen, en dat het bedrijf aan zijn dossier werkt.</small></div>
+  </div>
+
+  <!-- 3. Het dossier, vastgelegd -->
+  <div class="col">
+    <div class="phone"><div class="notch"></div>
+      <div class="status"><span>9:41</span><span>●●●</span></div>
+      <div class="scroll">
+        <div class="top"><span class="back">‹</span><span class="t">Het dossier</span></div>
+        <div class="hero">
+          <div class="from"><span class="org">PN</span>Podium Noord · Zomerfestival Noord</div>
+          <h2>Het dossier</h2>
+          <div class="role">Rigger, opbouw en show</div>
+          <div class="facts"><span class="fact">Vastgelegd op 3 juni</span><span class="fact">10 en 11 juni</span></div>
+        </div>
+        <div class="ask">Je leest hier hetzelfde als Podium Noord.</div>
+
+        <section class="card">
+          <div class="ch"><h3>De uitkomst</h3><span class="pill p-grey">Vragen versie 3</span></div>
+          <div class="outcome"><span class="big">Zelfstandig</span></div>
+          <div class="sentence">Alle negen gezichtspunten wijzen naar zelfstandigheid.</div>
+          <div class="note">Dit is jullie eigen beoordeling. Kordis telt welke kant de antwoorden op wijzen en legt het vast.</div>
+        </section>
+
+        <section class="card">
+          <div class="ch"><h3>De gezichtspunten</h3><span class="count">9</span></div>
+          <details class="acc" open><summary><span class="chev">›</span><span class="b t1">Wie bepaalt hoe het werk gaat</span><span class="lean">zelfstandig</span></summary>
+            <div class="body">Je bepaalt zelf hoe je het rigging uitvoert. Podium Noord geeft de tijden en de veiligheidsregels van het evenement.</div></details>
+          <details class="acc"><summary><span class="chev">›</span><span class="b t1">Eigen gereedschap</span><span class="lean">zelfstandig</span></summary>
+            <div class="body">Je werkt met je eigen gereedschap en je eigen uitrusting.</div></details>
+          <details class="acc"><summary><span class="chev">›</span><span class="b t1">Meer opdrachtgevers</span><span class="lean">zelfstandig</span></summary>
+            <div class="body">Je werkt dit jaar ook voor andere opdrachtgevers.</div></details>
+          <details class="acc"><summary><span class="chev">›</span><span class="b t1">Vervanging</span><span class="lean">zelfstandig</span></summary>
+            <div class="body">Kan je niet, dan mag je zelf iemand voordragen.</div></details>
+          <details class="acc"><summary><span class="chev">›</span><span class="m">en nog 5 gezichtspunten</span></summary>
+            <div class="body">Elk met de vraag, het antwoord en wie het bevestigde.</div></details>
+        </section>
+
+        <section class="card">
+          <div class="ch"><h3>Wie er tekent</h3></div>
+          <div class="who" style="border-top:0"><span class="av">PP</span><div class="b"><div class="t1">Petra Planner</div><div class="m">Podium Noord</div></div><span class="pill p-brand">Getekend op 3 juni</span></div>
+          <div class="who"><span class="av me">SR</span><div class="b"><div class="t1">Sven Rigging</div><div class="m">Jij</div></div><span class="pill p-grey">Nog niet getekend</span></div>
+        </section>
+
+        <div class="actions">
+          <button class="btn primary block">De opdrachtbevestiging tekenen</button>
+          <button class="btn block">Lees het dossier als pdf</button>
+        </div>
+      </div>
+    </div>
+    <div class="cap">3 · Het dossier, vastgelegd<small>Hetzelfde als het bedrijf leest: de uitkomst, waarom, en wie al tekende. Groen alleen bij de uitkomst.</small></div>
+  </div>
+
+  <!-- 4. Tekenen (D3), werkt -->
+  <div class="col">
+    <div class="phone"><div class="notch"></div>
+      <div class="status"><span>9:41</span><span>●●●</span></div>
+      <div class="scroll" id="signScroll">
+        <div class="top"><span class="back">‹</span><span class="t">Opdrachtbevestiging</span></div>
+
+        <div id="signForm">
+          <div class="hero">
+            <div class="from"><span class="org">PN</span>Podium Noord vraagt je om te tekenen</div>
+            <h2>Opdrachtbevestiging</h2>
+            <div class="role">Hoort bij je klus op Zomerfestival Noord</div>
+            <div class="facts"><span class="fact">Rigger</span><span class="fact">10 en 11 juni</span></div>
+          </div>
+
+          <section class="card">
+            <div class="ch"><h3>In het kort</h3></div>
+            <dl class="kv">
+              <dt>Rol</dt><dd>Rigger</dd>
+              <dt>Shifts</dt><dd>10 en 11 juni</dd>
+              <dt>Per dag</dt><dd>€ 340,00</dd>
+              <dt>Uitkomst dossier</dt><dd style="color:var(--ok)">Zelfstandig</dd>
+            </dl>
+          </section>
+
+          <section class="card">
+            <div class="ch"><h3>Het document</h3><button class="btn sm">Het document openen</button></div>
+            <div class="doc" id="doc">
+              <h4>1. Partijen</h4>Podium Noord BV en Sven Rigging, eenmanszaak.
+              <h4>2. De opdracht</h4>Rigging bij Zomerfestival Noord, als Rigger.
+              <h4>3. Periode en plaats</h4>10 en 11 juni, Groningen, in de shifts Opbouw en Show.
+              <h4>4. De afspraken</h4>€ 340,00 per dag zonder btw, 10 uur per dag, nacht + 25%, reiskosten € 0,23 per km.
+              <h4>5. Hoe deze klus tot stand kwam</h4>Volgens jullie vaste afspraak van 2 mei.
+              <h4>6. Uitvoering</h4>Je bepaalt zelf hoe je het werk uitvoert, binnen de tijden en de veiligheidsregels van het evenement.
+              <h4>7. Vervanging</h4>Kan je niet, dan meld je je af en mag je iemand voordragen.
+              <h4>8. Materiaal en gereedschap</h4>Je werkt met je eigen gereedschap.
+              <h4>12. Wat er is vastgelegd</h4>Het dossier van 3 juni, met de uitkomst Zelfstandig.
+              <h4>13. Ondertekening</h4>Door beide partijen, met de gegevens op het bewijsblad.
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="ch"><h3>Wie er tekent</h3></div>
+            <div class="who" style="border-top:0"><span class="av">PP</span><div class="b"><div class="t1">Petra Planner</div></div><span class="pill p-brand">Getekend</span></div>
+            <div class="who"><span class="av me">SR</span><div class="b"><div class="t1">Sven Rigging</div></div><span class="pill p-grey">Nog niet getekend</span></div>
+          </section>
+
+          <section class="card" style="padding-top:12px">
+            <div class="field"><label for="nm">Je naam</label><input id="nm" value="Sven Rigging"><div class="hint">Verbeter hem als hij verkeerd is gespeld.</div></div>
+            <div class="agree" id="agree"><span class="chk" id="agreeBox"></span><span>Ik heb het document gelezen en ga ermee akkoord.</span></div>
+            <div class="actions" style="padding-top:0">
+              <button class="btn primary block" id="signBtn" disabled>Ondertekenen</button>
+              <button class="btn ghost block">Ik teken niet</button>
+            </div>
+            <details class="acc"><summary><span class="chev">›</span><span class="t1">Wat we vastleggen</span></summary>
+              <ul class="record"><li>Je naam en je e-mailadres</li><li>Het tijdstip</li><li>Het adres van je verbinding</li><li>Het kenmerk van het document</li></ul></details>
+          </section>
+        </div>
+
+        <div id="signDone" class="hidden">
+          <div class="hero">
+            <div class="from"><span class="org">PN</span>Podium Noord · Zomerfestival Noord</div>
+            <h2>Opdrachtbevestiging</h2>
+            <div class="role">Hoort bij je klus op Zomerfestival Noord</div>
+            <div class="facts"><span class="fact">Getekend</span><span class="fact">Bevestigd</span></div>
+          </div>
+          <div class="signed">
+            <div class="tick">✓</div>
+            <h3>Je hebt getekend</h3>
+            <p>Op 4 juni. Bewaar het document met het bewijsblad.</p>
+            <button class="btn block">Document bewaren</button>
+          </div>
+          <section class="card">
+            <div class="ch"><h3>Je shifts</h3><span class="count">2</span></div>
+            <div class="row"><div class="b"><div class="t1">Opbouw</div><div class="m">woensdag 10 juni</div><div class="m">07:00 tot 16:00</div></div><span class="pill p-brand">Bevestigd</span></div>
+            <div class="row"><div class="b"><div class="t1">Show</div><div class="m">donderdag 11 juni</div><div class="m">14:00 tot 23:30</div></div><span class="pill p-brand">Bevestigd</span></div>
+            <div class="note">Podium Noord heeft de planning bevestigd. Je shifts staan in je agenda.</div>
+          </section>
+          <div class="actions"><button class="reset" id="again">Opnieuw bekijken</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="cap">4 · Tekenen, en dan bevestigd<small>Vink aan en teken. Na de laatste handtekening staat hij vanzelf op Bevestigd.</small></div>
+  </div>
+
+  <!-- 5. Accepteren zonder account (D2) -->
+  <div class="col">
+    <div class="phone"><div class="notch"></div>
+      <div class="status"><span>9:41</span><span>●●●</span></div>
+      <div class="scroll">
+        <div class="top"><span class="logo">K</span><span class="t">Kordis</span></div>
+        <div class="hero">
+          <div class="from"><span class="org">PN</span>Podium Noord nodigt je uit voor Zomerfestival Noord</div>
+          <h2>Rigger</h2>
+          <div class="role">Opbouw en show, twee dagen</div>
+          <div class="facts"><span class="fact">10 en 11 juni</span><span class="fact">2 shifts</span></div>
+        </div>
+        <div class="ask">Om te accepteren maak je eerst je account, hier op deze pagina. Je shifts en de afspraken blijven staan.</div>
+        <section class="card" style="padding-top:4px">
+          <div class="ch"><h3>Maak je account als zzp'er</h3></div>
+          <div class="field"><label>Voornaam</label><input value="Sven"></div>
+          <div class="field"><label>Achternaam</label><input value="Rigging"></div>
+          <div class="field"><label>E-mailadres</label><input value="sven@rigging.nl" disabled style="background:var(--sunken);color:var(--ink-2)"><div class="hint">Dit is het adres van je uitnodiging.</div></div>
+          <div class="field"><label>Wachtwoord</label><input value="••••••••••••"></div>
+          <div class="field"><label>Naam van je onderneming</label><input value="Sven Rigging"><div class="hint">De naam waaronder je bij de KvK staat.</div></div>
+          <div class="field"><label>KvK-nummer</label><input value="12345678"></div>
+          <div class="agree" data-toggle="acc5"><span class="chk"></span><span>Ik ga akkoord met de voorwaarden en heb de privacyverklaring gelezen.</span></div>
+          <div class="actions" style="padding-top:0">
+            <button class="btn primary block" id="acc5" disabled>Accepteren</button>
+            <p class="fine">Met accepteren maak je je account en bevestig je de shifts en de afspraken.</p>
+          </div>
+        </section>
+        <div class="actions" style="padding-top:0"><p class="fine">Al een account? <a href="#" style="color:var(--brand);font-weight:600;text-decoration:none">Inloggen</a></p></div>
+      </div>
+    </div>
+    <div class="cap">5 · Accepteren zonder account<small>De gegevens voor het account staan op dezelfde pagina. Het e-mailadres ligt vast.</small></div>
+  </div>
+
+  <!-- 6. Na bevestiging: afmelden en een vervanger (F4, R.3) -->
+  <div class="col">
+    <div class="phone"><div class="notch"></div>
+      <div class="status"><span>9:41</span><span>●●●</span></div>
+      <div class="scroll" id="offScroll">
+        <div class="top"><span class="back">‹</span><span class="t">Zomerfestival Noord</span></div>
+        <div class="hero">
+          <div class="from"><span class="org">PN</span>Podium Noord · Zomerfestival Noord</div>
+          <h2>Rigger</h2>
+          <div class="role">Opbouw en show, twee dagen</div>
+          <div class="facts"><span class="fact">Bevestigd</span><span class="fact">10 en 11 juni</span></div>
+        </div>
+
+        <div id="offForm">
+          <div class="sheet">
+            <div class="ch"><h3>Afmelden voor shifts</h3></div>
+            <div class="note" style="padding-top:2px">Kies de shifts waarvoor je je afmeldt. Shifts die voorbij zijn, staan er niet bij.</div>
+            <div class="row"><span class="chk" data-off></span><div class="b"><div class="t1">Opbouw</div><div class="m">woensdag 10 juni</div><div class="m">07:00 tot 16:00</div></div></div>
+            <div class="row"><span class="chk on" data-off>✓</span><div class="b"><div class="t1">Show</div><div class="m">donderdag 11 juni</div><div class="m">14:00 tot 23:30</div></div></div>
+            <div class="note" style="padding-top:8px">Het bedrijf krijgt een melding en de plek komt open. Je hoeft niet te zeggen waarom.</div>
+            <div class="lbl">Wil je iemand voordragen die je plek overneemt?</div>
+            <div class="opt" data-who="none"><span class="radio"></span><span>Niemand</span></div>
+            <div class="opt" data-who="someone"><span class="radio on"></span><span>Iemand voordragen</span></div>
+            <div id="who">
+              <div class="field"><label>Naam</label><input value="Lisa de Vries"></div>
+              <div class="field"><label>E-mailadres</label><input value="lisa@devries-rigging.nl"></div>
+              <div class="note">Het bedrijf krijgt de naam en het e-mailadres, en kiest of het die persoon uitnodigt. Je plek komt meteen open.</div>
+            </div>
+            <div class="actions" style="padding-top:0">
+              <button class="btn primary block" id="offBtn">Afmelden</button>
+              <button class="btn ghost block">Annuleren</button>
+            </div>
+          </div>
+          <div class="note" style="text-align:center">Kan je de hele klus niet meer, kies dan Ik kan toch niet.</div>
+        </div>
+
+        <div id="offDone" class="hidden">
+          <div class="ask" id="offCount">Je bent afgemeld voor 1 shift.</div>
+          <section class="card">
+            <div class="ch"><h3>Je shifts</h3><span class="count">2</span></div>
+            <div class="row"><div class="b"><div class="t1">Opbouw</div><div class="m">woensdag 10 juni</div><div class="m">07:00 tot 16:00</div></div><span class="pill p-brand" data-st="0">Bevestigd</span></div>
+            <div class="row"><div class="b"><div class="t1">Show</div><div class="m">donderdag 11 juni</div><div class="m">14:00 tot 23:30</div></div><span class="pill p-grey" data-st="1">Afgemeld</span></div>
+          </section>
+          <section class="card" id="propCard">
+            <div class="ch"><h3>Je droeg Lisa de Vries voor</h3></div>
+            <div class="busy">Podium Noord kiest of Lisa de Vries wordt uitgenodigd.</div>
+          </section>
+          <div class="note" style="text-align:center">Kan je toch? Stuur Podium Noord een bericht. De planner kan je weer op de shift zetten. Dat krijg je dan als voorstel.</div>
+          <div class="actions"><button class="reset" id="offAgain">Opnieuw bekijken</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="cap">6 · Afmelden, en zelf een vervanger voordragen<small>Na bevestiging, in zijn account. Kies Niemand of Iemand voordragen, en meld af.</small></div>
+  </div>
+
+  <!-- 7. Aandachtspunten of Twijfel -->
+  <div class="col">
+    <div class="phone"><div class="notch"></div>
+      <div class="status"><span>9:41</span><span>●●●</span></div>
+      <div class="scroll">
+        <div class="top"><span class="back">‹</span><span class="t">Het dossier</span></div>
+        <div class="hero">
+          <div class="from"><span class="org">PN</span>Podium Noord · Zomerfestival Noord</div>
+          <h2>Het dossier</h2>
+          <div class="role">Rigger, opbouw en show</div>
+          <div class="facts"><span class="fact">Vastgelegd op 3 juni</span><span class="fact">10 en 11 juni</span></div>
+        </div>
+        <div class="seg" id="seg"><button class="on" data-o="att">Aandachtspunten</button><button data-o="doubt">Twijfel</button></div>
+        <div class="ask">Je leest hier hetzelfde als Podium Noord.</div>
+
+        <div data-view="att">
+          <section class="card">
+            <div class="ch"><h3>De uitkomst</h3><span class="pill p-grey">Vragen versie 3</span></div>
+            <div class="outcome"><span class="big warn">Aandachtspunten</span></div>
+            <div class="sentence">Eén gezichtspunt wijst richting dienstbetrekking: <b>Wie bepaalt hoe het werk gaat</b>.</div>
+            <div class="note">Dit is jullie eigen beoordeling. Kordis telt welke kant de antwoorden op wijzen en legt het vast.</div>
+          </section>
+          <section class="card">
+            <div class="ch"><h3>Wat aandacht vraagt</h3><span class="count">1</span></div>
+            <div class="flag"><b>Wie bepaalt hoe het werk gaat</b>De planner geeft per dag aan in welke volgorde de truss wordt opgebouwd.</div>
+            <div class="lbl">Toelichting bij dit gezichtspunt</div>
+            <div class="quote">De volgorde volgt uit het draaiboek van de productie. Hoe Sven het rigging uitvoert, bepaalt hij zelf.</div>
+            <div class="lbl">Voorgestelde afspraak voor de opdrachtbevestiging</div>
+            <div class="quote">De opdrachtgever geeft de volgorde van de opbouw door. De opdrachtnemer bepaalt zelf hoe hij het werk uitvoert.</div>
+            <div class="note">Deze afspraak staat in je opdrachtbevestiging.</div>
+          </section>
+        </div>
+
+        <div data-view="doubt" class="hidden">
+          <section class="card">
+            <div class="ch"><h3>De uitkomst</h3><span class="pill p-grey">Vragen versie 3</span></div>
+            <div class="outcome"><span class="big warn">Twijfel</span></div>
+            <div class="sentence">3 gezichtspunten wijzen richting dienstbetrekking: <b>Wie bepaalt hoe het werk gaat</b>, <b>Werktijden</b> en <b>Eigen gereedschap</b>.</div>
+            <div class="note">Dit is jullie eigen beoordeling. Kordis telt welke kant de antwoorden op wijzen en legt het vast.</div>
+          </section>
+          <section class="card">
+            <div class="ch"><h3>Besluiten</h3></div>
+            <div class="row" style="border-top:0"><div class="b"><div class="t1">Toch doorgaan</div><div class="m">Petra Planner op 3 juni</div></div></div>
+            <div class="lbl">Motivering</div>
+            <div class="quote">Het is een korte klus van twee dagen in een vaste productie. We spreken vanaf nu af dat Sven zijn eigen gereedschap meeneemt.</div>
+          </section>
+          <section class="card">
+            <div class="ch"><h3>De gezichtspunten</h3><span class="count">9</span></div>
+            <details class="acc"><summary><span class="chev">›</span><span class="b t1">Wie bepaalt hoe het werk gaat</span><span class="lean warn">dienstbetrekking</span></summary><div class="body">De planner bepaalt de volgorde en de manier van opbouwen.</div></details>
+            <details class="acc"><summary><span class="chev">›</span><span class="b t1">Werktijden</span><span class="lean warn">dienstbetrekking</span></summary><div class="body">De tijden staan vast en worden door het bedrijf bepaald.</div></details>
+            <details class="acc"><summary><span class="chev">›</span><span class="b t1">Eigen gereedschap</span><span class="lean warn">dienstbetrekking</span></summary><div class="body">Het bedrijf levert het gereedschap.</div></details>
+            <details class="acc"><summary><span class="chev">›</span><span class="m">en nog 6 gezichtspunten</span></summary><div class="body">Die wijzen naar zelfstandigheid.</div></details>
+          </section>
+        </div>
+      </div>
+    </div>
+    <div class="cap">7 · Aandachtspunten of Twijfel<small>Wissel bovenaan. Hij leest de toelichting, de afspraak die in zijn bevestiging komt, of het besluit met de motivering. Oranje alleen bij de uitkomst.</small></div>
+  </div>
+
+</div>
+
+<script>
+  // Scherm 1: shifts aan- en uitvinken.
+  const shifts = [...document.querySelectorAll('[data-shift]')];
+  shifts.forEach((box) => box.addEventListener('click', () => {
+    box.classList.toggle('on'); box.textContent = box.classList.contains('on') ? '✓' : '';
+    document.getElementById('c1').textContent = shifts.filter((b) => b.classList.contains('on')).length + ' van de ' + shifts.length + ' shifts aangevinkt';
+  }));
+  // Scherm 4: aanvinken en tekenen.
+  const box = document.getElementById('agreeBox'), sign = document.getElementById('signBtn');
+  document.getElementById('agree').addEventListener('click', () => {
+    box.classList.toggle('on'); box.textContent = box.classList.contains('on') ? '✓' : '';
+    sign.disabled = !box.classList.contains('on');
+  });
+  sign.addEventListener('click', () => {
+    document.getElementById('signForm').classList.add('hidden');
+    document.getElementById('signDone').classList.remove('hidden');
+    document.getElementById('signScroll').scrollTop = 0;
+  });
+  document.getElementById('again').addEventListener('click', () => {
+    document.getElementById('signDone').classList.add('hidden');
+    document.getElementById('signForm').classList.remove('hidden');
+    box.classList.remove('on'); box.textContent = ''; sign.disabled = true;
+  });
+  // Scherm 5: akkoord aanvinken.
+  document.querySelectorAll('[data-toggle]').forEach((row) => row.addEventListener('click', () => {
+    const c = row.querySelector('.chk'); c.classList.toggle('on'); c.textContent = c.classList.contains('on') ? '✓' : '';
+    document.getElementById(row.dataset.toggle).disabled = !c.classList.contains('on');
+  }));
+  // Scherm 6: shifts kiezen, wel of geen vervanger, afmelden.
+  const offs = [...document.querySelectorAll('[data-off]')];
+  offs.forEach((c) => c.addEventListener('click', () => { c.classList.toggle('on'); c.textContent = c.classList.contains('on') ? '✓' : ''; document.getElementById('offBtn').disabled = !offs.some((x) => x.classList.contains('on')); }));
+  let someone = true;
+  document.querySelectorAll('[data-who]').forEach((o) => o.addEventListener('click', () => {
+    someone = o.dataset.who === 'someone';
+    document.querySelectorAll('[data-who] .radio').forEach((r) => r.classList.toggle('on', r.parentElement === o));
+    document.getElementById('who').classList.toggle('hidden', !someone);
+  }));
+  document.getElementById('offBtn').addEventListener('click', () => {
+    const n = offs.filter((x) => x.classList.contains('on')).length;
+    document.getElementById('offCount').textContent = 'Je bent afgemeld voor ' + n + (n === 1 ? ' shift.' : ' shifts.');
+    offs.forEach((c, i) => { const p = document.querySelector('[data-st="' + i + '"]'); const off = c.classList.contains('on'); p.textContent = off ? 'Afgemeld' : 'Bevestigd'; p.className = 'pill ' + (off ? 'p-grey' : 'p-brand'); });
+    document.getElementById('propCard').classList.toggle('hidden', !someone);
+    document.getElementById('offForm').classList.add('hidden'); document.getElementById('offDone').classList.remove('hidden');
+    document.getElementById('offScroll').scrollTop = 0;
+  });
+  document.getElementById('offAgain').addEventListener('click', () => { document.getElementById('offDone').classList.add('hidden'); document.getElementById('offForm').classList.remove('hidden'); });
+  // Scherm 7: wisselen tussen Aandachtspunten en Twijfel.
+  document.querySelectorAll('#seg button').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('#seg button').forEach((x) => x.classList.toggle('on', x === b));
+    document.querySelectorAll('[data-view]').forEach((v) => v.classList.toggle('hidden', v.dataset.view !== b.dataset.o));
+  }));
+</script>
+</body>
+</html>

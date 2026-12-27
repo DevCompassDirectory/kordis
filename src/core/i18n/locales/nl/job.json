@@ -197,5 +197,6 @@
   "chainReplacement.decline": "Dit keer niet",
   "chainReplacement.declined": "{name} hoort dat je zelf een vervanger kiest.",
   "chainReplacement.lapsed": "De shifts van dit voorstel zijn begonnen.",
-  "chainReplacement.decided": "Over dit voorstel is al beslist."
+  "chainReplacement.decided": "Over dit voorstel is al beslist.",
+  "todo.count": "{done} van de {total}"
 }

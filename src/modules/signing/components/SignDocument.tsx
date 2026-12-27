@@ -5,6 +5,7 @@ import { Prose } from "~/core/content/Prose";
 import { formatMomentDate } from "~/core/i18n/format";
 import type { TextKey } from "~/core/i18n/resources";
 import { useText } from "~/core/i18n/useText";
+import { DetailLayout, InviteHead } from "~/core/patterns";
 import { Button, Card, InlineNotice } from "~/core/ui";
 import { DeclineDialog } from "~/modules/signing/components/DeclineDialog";
 import { SignerList } from "~/modules/signing/components/SignerList";
@@ -146,57 +147,10 @@ export function SignDocument({
     return true;
   }
 
-  return (
-    <div data-sign={doc.status} className="flex flex-col gap-4">
-      {!inApp && (
-        <>
-          <header className="mb-2 flex flex-col gap-2">
-            <p className="m-0 text-[13px] leading-5 font-semibold tracking-[0.02em] text-text-secondary uppercase">
-              {text(kindKey(doc.kind))}
-            </p>
-            <h1 className="m-0 text-[26px] leading-[1.25] font-semibold tracking-[-0.01em] text-balance">
-              {text("sign.title", { orgName: doc.orgName })}
-            </h1>
-            <p className="m-0 text-[16px] leading-[26px] text-text-secondary">
-              {belongs}
-            </p>
-          </header>
-          <SignNotice
-            doc={doc}
-            onOpenFile={onOpenFile}
-            completeNow={completeNow}
-          />
-        </>
-      )}
-
+  // Who signs and the form stand on the right on a laptop, next to the text; on a phone after it (D.8, 3.140).
+  const aside = (
+    <div className="flex flex-col gap-4">
       <SignerList signers={doc.signers} />
-
-      <section data-sign-text="">
-        <Card
-          title={text("sign.text.title")}
-          action={
-            doc.status !== "signed" ? (
-              <Button variant="ghost" onClick={onOpenFile}>
-                {text("sign.open")}
-              </Button>
-            ) : undefined
-          }
-        >
-          {/* A long word, such as the kenmerk of the dossier (64 characters), breaks rather than making the
-              page wider than a phone. */}
-          <div data-sign-body="" className="min-w-0 [overflow-wrap:anywhere]">
-            <Prose size="app">
-              <div
-                dangerouslySetInnerHTML={{
-                  __html: documentHtml(doc.bodyMd ?? ""),
-                }}
-              />
-            </Prose>
-          </div>
-          <div ref={end} aria-hidden="true" />
-        </Card>
-      </section>
-
       {doc.status === "awaiting_signature" && (
         <SignForm
           defaultName={doc.signerName}
@@ -206,6 +160,55 @@ export function SignDocument({
           onDecline={doc.declinedAt ? undefined : () => setDeclining(true)}
         />
       )}
+    </div>
+  );
+
+  return (
+    <div data-sign={doc.status} className="flex flex-col gap-4">
+      {!inApp && (
+        <>
+          <InviteHead
+            as="h1"
+            from={doc.orgName}
+            title={text("sign.title", { orgName: doc.orgName })}
+            sub={belongs}
+            facts={[text(kindKey(doc.kind))]}
+          />
+          <SignNotice
+            doc={doc}
+            onOpenFile={onOpenFile}
+            completeNow={completeNow}
+          />
+        </>
+      )}
+
+      <DetailLayout wide aside={aside}>
+        <section data-sign-text="">
+          <Card
+            title={text("sign.text.title")}
+            action={
+              doc.status !== "signed" ? (
+                <Button variant="ghost" onClick={onOpenFile}>
+                  {text("sign.open")}
+                </Button>
+              ) : undefined
+            }
+          >
+            {/* A long word, such as the kenmerk of the dossier (64 characters), breaks rather than making the
+                page wider than a phone. */}
+            <div data-sign-body="" className="min-w-0 [overflow-wrap:anywhere]">
+              <Prose size="app">
+                <div
+                  dangerouslySetInnerHTML={{
+                    __html: documentHtml(doc.bodyMd ?? ""),
+                  }}
+                />
+              </Prose>
+            </div>
+            <div ref={end} aria-hidden="true" />
+          </Card>
+        </section>
+      </DetailLayout>
       {declining && (
         <DeclineDialog
           orgName={doc.orgName}

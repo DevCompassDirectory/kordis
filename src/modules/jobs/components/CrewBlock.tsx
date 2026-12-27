@@ -10,9 +10,10 @@ import { formatDay } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { href } from "~/core/routing/paths";
 import { statusLabelKey } from "~/core/status/labels";
-import { Button, Card, useToast } from "~/core/ui";
+import { Button, useToast } from "~/core/ui";
 import { openDossier } from "~/modules/dossiers";
 import { fetchCrew } from "~/modules/jobs/jobs";
+import { jobBlock, jobBlockTitle } from "~/modules/jobs/components/block";
 
 export function CrewBlock({ jobId }: { jobId: string }) {
   const text = useText();
@@ -32,10 +33,11 @@ export function CrewBlock({ jobId }: { jobId: string }) {
   const on = party.party.canHostProjects;
   const people = crew.data;
   return (
-    <section data-job-crew className="flex flex-col gap-2">
-      <h2 className="m-0 text-[17px] leading-[26px] font-medium">{text("job.crew.title")}</h2>
-      <Card>
-        <div className="flex flex-col gap-4 text-[15px] leading-6">
+    <section data-job-crew className={jobBlock}>
+      <h2 className={jobBlockTitle}>{text("job.crew.title")}</h2>
+      {/* No card in the card of the block (D.8). */}
+      <div>
+        <div className="flex flex-col gap-3 text-[14px] leading-[22px]">
           <p className="m-0 text-text-secondary">{text("job.crew.note")}</p>
           {people.length === 0 ? (
             <p className="m-0">{text("job.crew.empty")}</p>
@@ -76,7 +78,7 @@ export function CrewBlock({ jobId }: { jobId: string }) {
             <p className="m-0 text-text-secondary">{text("job.crew.off")}</p>
           )}
         </div>
-      </Card>
+      </div>
     </section>
   );
 }

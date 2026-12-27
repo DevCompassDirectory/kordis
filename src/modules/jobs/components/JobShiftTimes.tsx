@@ -10,6 +10,7 @@ import { ShiftLine, shiftMoment, shiftTimeOf, TimesChange } from "~/core/pattern
 import { Button, ChoiceGroup, DateInput, Field, InlineNotice, TimeInput } from "~/core/ui";
 import { type Job, type ShiftProposal, proposeShiftTimes, respondShiftProposal, type TimesLine } from "~/modules/jobs/jobs";
 import { lineOf } from "~/modules/jobs/components/JobShifts";
+import { jobBlock, jobBlockTitle } from "~/modules/jobs/components/block";
 
 type Choice = "asked" | "other" | "cannot";
 type AddedDay = { key: number; day: string; start: string; end: string };
@@ -109,8 +110,8 @@ export function JobShiftTimes({ job, onChanged }: { job: Job; onChanged: () => v
 
   if (theirs) {
     return (
-      <section data-job-block="times-back" className="flex flex-col gap-3 rounded-[10px] border border-border-subtle p-4">
-        <h2 className="m-0 text-[17px] leading-6 font-medium">{text("job.times.back.title", { orgName: job.orgName })}</h2>
+      <section data-job-block="times-back" className={jobBlock}>
+        <h2 className={jobBlockTitle}>{text("job.times.back.title", { orgName: job.orgName })}</h2>
         <ProposalRows proposal={theirs} orgName={job.orgName} />
         <div className="flex flex-wrap gap-3">
           <Button variant="primary" loading={busy} onClick={() => void respond(true)}>
@@ -127,8 +128,8 @@ export function JobShiftTimes({ job, onChanged }: { job: Job; onChanged: () => v
 
   if (mine) {
     return (
-      <section data-job-block="times-pending" className="flex flex-col gap-3">
-        <h2 className="m-0 text-[17px] leading-6 font-medium">{text("job.times.pending.title")}</h2>
+      <section data-job-block="times-pending" className={jobBlock}>
+        <h2 className={jobBlockTitle}>{text("job.times.pending.title")}</h2>
         {sent && <InlineNotice title={text(job.state === "accepted" ? "job.times.sent.accepted" : "job.times.sent", { orgName: job.orgName })} />}
         <ProposalRows proposal={mine} orgName={job.orgName} />
       </section>
@@ -150,8 +151,8 @@ export function JobShiftTimes({ job, onChanged }: { job: Job; onChanged: () => v
   }
 
   return (
-    <section data-job-block="times" className="flex flex-col gap-4 rounded-[10px] border border-border-subtle p-4">
-      <h2 className="m-0 text-[17px] leading-6 font-medium">{text("job.times.title", { orgName: job.orgName })}</h2>
+    <section data-job-block="times" className={jobBlock}>
+      <h2 className={jobBlockTitle}>{text("job.times.title", { orgName: job.orgName })}</h2>
       <p className="m-0 text-[14px] leading-[21px] text-text-secondary">{text("job.times.lead")}</p>
       <p className="m-0 text-[14px] leading-[21px] text-text-secondary">{text("job.times.terms")}</p>
       <ul className="m-0 flex list-none flex-col gap-4 p-0">

@@ -19,10 +19,11 @@ export function SignerList({ signers, actionFor }: SignerListProps) {
   const text = useText();
   if (signers.length === 0) return null;
   const action = actionFor ? signers.map((s) => actionFor(s)) : [];
-  // One column per cell: the name, the state, and a column for the handling only when a line has one.
+  // The name with its state under it, so the list fits a narrow column (D.8), and a column for the handling
+  // only when a line has one.
   const columns = action.some(Boolean)
-    ? ["minmax(0,1fr)", "auto", "auto"]
-    : ["minmax(0,1fr)", "auto"];
+    ? ["minmax(0,1fr)", "auto"]
+    : ["minmax(0,1fr)"];
   return (
     <div data-signers="">
       <Card title={text("sign.others.title")} flush>
@@ -31,16 +32,20 @@ export function SignerList({ signers, actionFor }: SignerListProps) {
             <ListRow
               key={s.requestId}
               lead={<Avatar name={s.name} size="md" />}
-              primary={s.name}
-              secondary={[
-                s.signedAt
-                  ? text("signing.row.signed", {
-                      date: formatMomentDate(s.signedAt),
-                    })
-                  : s.declinedAt
-                    ? text("signing.row.declined")
-                    : text("sign.others.notYet"),
-              ]}
+              primary={
+                <span className="flex min-w-0 flex-col">
+                  <span className="[overflow-wrap:anywhere]">{s.name}</span>
+                  <span className="text-[13px] leading-5 font-normal text-text-secondary">
+                    {s.signedAt
+                      ? text("signing.row.signed", {
+                          date: formatMomentDate(s.signedAt),
+                        })
+                      : s.declinedAt
+                        ? text("signing.row.declined")
+                        : text("sign.others.notYet")}
+                  </span>
+                </span>
+              }
               trailing={action[i] || undefined}
             />
           ))}

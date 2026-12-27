@@ -6,6 +6,7 @@ import { useText } from "~/core/i18n/useText";
 import { PresumptionNotice, TermsSummary } from "~/core/patterns";
 import { href } from "~/core/routing/paths";
 import type { Job } from "~/modules/jobs/jobs";
+import { jobBlock, jobBlockTitle } from "~/modules/jobs/components/block";
 
 export function JobTerms({ job }: { job: Job }) {
   const text = useText();
@@ -18,8 +19,8 @@ export function JobTerms({ job }: { job: Job }) {
       }
     : { kind: "job" as const };
   return (
-    <section data-job-block="terms" className="flex flex-col gap-3">
-      <h2 className="m-0 text-[17px] leading-6 font-medium">
+    <section data-job-block="terms" className={jobBlock}>
+      <h2 className={jobBlockTitle}>
         {text("job.terms.title")}
       </h2>
       {/* The h2 above already says De afspraken. */}

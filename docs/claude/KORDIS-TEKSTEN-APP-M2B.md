@@ -146,6 +146,7 @@ De regels uit de eerdere delen gelden. Daarbij voor dit deel:
 | `job.decline.body` | {orgName} krijgt een bericht dat je deze klus niet doet. |
 | `job.todo.fill` | Invullen |
 | `job.todo.done` | Klaar |
+| `job.todo.count` | {done} van de {total} |
 | `job.messages.empty` | Nog geen berichten. |
 | `job.messages.error` | Schrijf eerst een bericht. |
 | `jobs.filter.org` | Opdrachtgever |

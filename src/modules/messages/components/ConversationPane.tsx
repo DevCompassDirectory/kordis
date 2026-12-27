@@ -85,7 +85,7 @@ export function ConversationPane({
     if (variant === "job") {
       return (
         <section className="flex flex-col gap-2">
-          <h2 className="m-0 text-[17px] leading-6 font-medium">
+          <h2 className="m-0 text-[14px] leading-5 font-semibold">
             {text("chat.heading")}
           </h2>
           <p className="m-0 text-[14px] leading-[22px] text-text-secondary">
@@ -253,7 +253,7 @@ export function ConversationPane({
   return (
     <section {...data} aria-label={model.title} className="flex flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h2 className="m-0 text-[17px] leading-6 font-medium">
+        <h2 className="m-0 text-[14px] leading-5 font-semibold">
           {text("chat.heading")}
         </h2>
         <Button

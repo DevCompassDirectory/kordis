@@ -2635,3 +2635,21 @@ Pascal: de volgorde is project aanmaken, uitvragen, inplannen, dossier maken, te
 | Wie het leest | Wie het project plant, ook de projectleider; de zzp'er alleen zijn eigen, zonder of het netwerk de vervanger kent | De projectleider hoort de afmelding nu ook |
 | De melding | Met een voorstel `replacement_proposed` in plaats van `shift_signed_off`; Dit keer niet geeft `replacement_declined`. Beide in de groep Planning | Een melding, niet twee, voor dezelfde afmelding |
 | Een voorstel waarvan de shifts begonnen zijn | Vervalt, bij Uitnodigen en vanzelf via `send-reminders` | Er valt niets meer te vervangen |
+
+### 3.140 De schermen van de zzp'er in het nieuwe ontwerp (27-12, D.8)
+
+Pascal: vervang de huidige schermen door het nieuwe ontwerp, naar de proeven `docs/ontwerp/proef-dossier-zzp.html` en `proef-dossier-zzp-desktop.html`.
+
+| Onderwerp | Keuze | Waarom |
+|---|---|---|
+| De kop | `InviteHead` in `core/patterns/detail`: het verloop met van wie, een titel, een regel eronder en tot drie korte chips. Op de uitnodiging (D2), de klus (F4), het dossier van de zzp'er (E8) en tekenen (D3) | DESIGN 2: het verloop is voor de kop van een uitnodiging, een keer per scherm, met korte witte tekst |
+| Wat de titel is | D2 en D3: de zin van de uitnodiging of het verzoek, als h1. F4: de rol, onder de titel van de pagina. E8: Het dossier | De h1 van een linkpagina blijft de zin die zegt wie wat vraagt |
+| De indeling | Twee kolommen (`DetailLayout wide`): links de klus of het document, rechts wat hij moet doen. Op F4 staat dat op een telefoon bovenaan, op D2 onder de klus, want hij vinkt eerst zijn shifts aan | Zo in de proef |
+| Een linkpagina | `LinkPageFrame wide`: 1040 pixels en zonder de kaart eromheen, alleen als de link open is. Verlopen, gebruikt en de andere standen houden de smalle kaart | Een kop en twee kolommen passen niet in 640 pixels |
+| De blokken van de klus | Elk blok een kaart met een kleine titel (`modules/jobs/components/block.ts`). De knoppen om te antwoorden krijgen hun kaart van de pagina | Hetzelfde als de bedrijfskant |
+| Wie er tekent | De stand onder de naam in plaats van in een eigen kolom | Past in de smalle kolom rechts |
+| De titel van de klus (F4) | De kop is de h1, met het bedrijf en het project in de bovenste regel. `PageShell` krijgt `titleInBody`: geen titel en geen plaatshouder | Pascal: de klus moet op de proef lijken, en die heeft geen tweede titel |
+| De blokken van de klus | Je shifts met hun aantal en per shift de stand als pill rechts; Het dossier met zijn stand naast de titel; Wat er nog nodig is als genummerde stappen met 2 van de 4, waarbij het account altijd klaar is; De klus noemt alleen wat de kop niet zegt (plaats, land, contactpersoon, op locatie met een avatar); geen kaart in een kaart; alle titels even groot, ook de chat | Zo in de proef |
+| Klussen | De lijst in een kaart, zoals Projecten | Hetzelfde als de bedrijfskant |
+| Paspoort en Agenda | Ongewijzigd: die hadden de kaarten en de kalender van D.6 al | |
+| Accepteren zonder account | Blijft zoals het is: de knop Account maken als zzp'er gaat naar het formulier (C3) en daarna terug. Het account op de pagina zelf, zoals in de proef en D02 3, vraagt de gegevens van zijn onderneming en hoort bij D.10 | Het is een andere flow, geen ontwerp |

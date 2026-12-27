@@ -8,10 +8,12 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import { useParams } from "react-router";
+// The head of the zzp'er uses the words of his job (D.8).
+import "~/core/i18n/jobs";
 import { formatDay, formatMomentDate } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { type PageAction, PageShell } from "~/core/layout";
-import { DetailLayout, PropertiesPanel } from "~/core/patterns";
+import { DetailLayout, InviteHead, PropertiesPanel } from "~/core/patterns";
 import { OutcomeSummary } from "~/core/patterns/evidence/OutcomeSummary";
 import { TermsSummary } from "~/core/patterns/terms/TermsSummary";
 import { notFound } from "~/core/routing/notFound";
@@ -372,7 +374,22 @@ function DossierBody({ dossier }: { dossier: Dossier }) {
     />
   );
 
+  // The zzp'er reads his dossier under the same head as his job (D.8, ARCHITECTUUR 3.140).
+  const head = dossier.viewer === "worker" && (
+    <InviteHead
+      from={`${dossier.orgName} · ${dossier.projectName}`}
+      title={text("job.dossier.title")}
+      sub={dossier.roles.length > 0 ? dossier.roles.join(", ") : undefined}
+      facts={[
+        text(`status.dossier.${dossier.state}`),
+        ...(dossier.lockedAt ? [formatMomentDate(dossier.lockedAt)] : []),
+      ]}
+    />
+  );
+
   return (
+    <div className="flex flex-col gap-4">
+    {head}
     <DetailLayout aside={aside}>
       <div className="flex flex-col gap-4">
         {dossier.outcome !== null && (
@@ -468,5 +485,6 @@ function DossierBody({ dossier }: { dossier: Dossier }) {
         )}
       </div>
     </DetailLayout>
+    </div>
   );
 }

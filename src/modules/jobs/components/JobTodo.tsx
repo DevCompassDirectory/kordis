@@ -2,8 +2,9 @@
 // passport, the intake to F2. Signing and the papers for abroad come with their steps.
 import { useText } from "~/core/i18n/useText";
 import { href } from "~/core/routing/paths";
-import { Button } from "~/core/ui";
 import { type Job, todoOf } from "~/modules/jobs/jobs";
+import { Button, Pill } from "~/core/ui";
+import { jobBlock, jobBlockHead, jobBlockTitle, jobRow, jobRows } from "~/modules/jobs/components/block";
 
 export function JobTodo({ job }: { job: Job }) {
   const text = useText();
@@ -17,8 +18,12 @@ export function JobTodo({ job }: { job: Job }) {
     ...(timesBack ? [text("job.todo.timesBack", { orgName: job.orgName })] : []),
   ];
   return (
-    <section data-job-block="todo" className="flex flex-col gap-3">
-      <h2 className="m-0 text-[17px] leading-6 font-medium">{text("job.todo.title")}</h2>
+    <section data-job-block="todo" className={jobBlock}>
+      <div className={jobBlockHead}>
+        <h2 className={jobBlockTitle}>{text("job.todo.title")}</h2>
+        {/* The account counts as done: he reads this in his account (D.8, the proef). */}
+        <Pill tone="brand">{text("job.todo.count", { done: items.length - open.length + 1, total: items.length + 1 })}</Pill>
+      </div>
       {shiftTodo.map((line) => (
         <div key={line} data-todo="shifts" className="flex flex-wrap items-center justify-between gap-3 text-[15px] leading-6">
           <span>{line}</span>
@@ -28,14 +33,20 @@ export function JobTodo({ job }: { job: Job }) {
       {open.length === 0 && shiftTodo.length === 0 ? (
         <p className="m-0 text-[15px] leading-6">{text("job.todo.none")}</p>
       ) : (
-        <ul className="m-0 flex list-none flex-col gap-3 p-0">
-          {items.map((item) => {
+        <ul className={jobRows}>
+          <li data-todo="account" data-done="true" className={jobRow}>
+            <Step done n={1} />
+            <span className="min-w-0 flex-1 text-[14px] leading-5 text-text-secondary">{text("job.todo.account")}</span>
+            <span className="text-[13px] text-text-secondary">{text("job.todo.done")}</span>
+          </li>
+          {items.map((item, i) => {
             const label = item.kind === "certificate" ? text("job.todo.certificate", { name: item.name }) : text("job.todo.intake");
             return (
-              <li key={item.kind === "certificate" ? `c-${item.name}` : "intake"} data-todo={item.kind} data-done={item.done ? "true" : "false"} className="flex flex-wrap items-center justify-between gap-3 text-[15px] leading-6">
-                <span className={item.done ? "text-text-secondary" : undefined}>{label}</span>
+              <li key={item.kind === "certificate" ? `c-${item.name}` : "intake"} data-todo={item.kind} data-done={item.done ? "true" : "false"} className={jobRow}>
+                <Step done={item.done} n={i + 2} />
+                <span className={item.done ? "min-w-0 flex-1 text-[14px] leading-5 text-text-secondary" : "min-w-0 flex-1 text-[14px] leading-5 font-medium"}>{label}</span>
                 {item.done ? (
-                  <span className="text-[14px] text-text-secondary">{text("job.todo.done")}</span>
+                  <span className="text-[13px] text-text-secondary">{text("job.todo.done")}</span>
                 ) : (
                   <Button href={item.kind === "certificate" ? href("passport") : href("intake")}>
                     {item.kind === "certificate" ? text("status.certificate.add") : text("job.todo.fill")}
@@ -47,5 +58,18 @@ export function JobTodo({ job }: { job: Job }) {
         </ul>
       )}
     </section>
+  );
+}
+
+/** A step of the list: a check when it is done, else its number in a dashed circle (the proef, D.8). */
+function Step({ done, n }: { done: boolean; n: number }) {
+  return done ? (
+    <span aria-hidden="true" className="grid size-[22px] flex-none place-items-center rounded-full bg-interactive-subtle text-[12px] font-bold text-interactive">
+      ✓
+    </span>
+  ) : (
+    <span aria-hidden="true" className="grid size-[22px] flex-none place-items-center rounded-full border-[1.5px] border-dashed border-border-strong text-[12px] font-semibold text-text-muted">
+      {n}
+    </span>
   );
 }

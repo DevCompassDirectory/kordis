@@ -9,6 +9,7 @@ import { useText } from "~/core/i18n/useText";
 import { href } from "~/core/routing/paths";
 import { Button, Field, Textarea } from "~/core/ui";
 import { type Job, postMessage } from "~/modules/jobs/jobs";
+import { jobBlock, jobBlockTitle } from "~/modules/jobs/components/block";
 
 export function JobMessages({ job, onSent }: { job: Job; onSent: () => void }) {
   const text = useText();
@@ -33,8 +34,8 @@ export function JobMessages({ job, onSent }: { job: Job; onSent: () => void }) {
   }
 
   return (
-    <section data-job-block="messages" className="flex flex-col gap-3">
-      <h2 className="m-0 text-[17px] leading-6 font-medium">{text("job.messages.title")}</h2>
+    <section data-job-block="messages" className={jobBlock}>
+      <h2 className={jobBlockTitle}>{text("job.messages.title")}</h2>
       <p className="m-0 text-[14px] leading-[21px] text-text-secondary">{text("messages.rule.worker")}</p>
       {job.messages.length === 0 ? (
         <p className="m-0 text-[15px] leading-6 text-text-secondary">{text("job.messages.empty")}</p>

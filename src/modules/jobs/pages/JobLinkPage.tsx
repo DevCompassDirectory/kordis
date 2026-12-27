@@ -9,10 +9,12 @@ import { useNavigate, useParams } from "react-router";
 import { keepInvite } from "~/core/auth/registration";
 import { rememberReturn } from "~/core/auth/returnTo";
 import { signOut, useSession } from "~/core/auth/session";
-import { formatMomentDate } from "~/core/i18n/format";
+import { formatDay, formatMomentDate } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { LinkPageFrame } from "~/core/layout";
+import { DetailLayout, InviteHead } from "~/core/patterns";
 import { LinkPage, type LinkPageState, ValidUntil } from "~/core/patterns/link";
+import { jobBlock } from "~/modules/jobs/components/block";
 import { href } from "~/core/routing/paths";
 import { Button, InlineNotice } from "~/core/ui";
 import { JobActions } from "~/modules/jobs/components/JobActions";
@@ -89,7 +91,7 @@ export default function JobLinkPage() {
   else state = { kind: "invalid" };
 
   return (
-    <LinkPageFrame page="D2" signedInAs={signedInAs}>
+    <LinkPageFrame page="D2" signedInAs={signedInAs} wide={!inApp && view?.state === "open" && view.status !== "wrong_account"}>
       <LinkPage state={state}>
         {!inApp && view?.state === "open" && view.status !== "wrong_account" && <JobLink token={token} link={view} signedIn={signedInAs !== null} onReload={() => setAttempt((n) => n + 1)} />}
       </LinkPage>
@@ -108,7 +110,7 @@ function JobLink({ token, link, signedIn, onReload }: { token: string; link: Ope
 
   if (declined) {
     return (
-      <div data-job="declined" role="status">
+      <div data-job="declined" role="status" className={jobBlock}>
         <InlineNotice title={text("job.declined", { orgName: job.orgName })} />
       </div>
     );
@@ -174,31 +176,40 @@ function JobLink({ token, link, signedIn, onReload }: { token: string; link: Ope
     action = <JobActions job={job} unchecked={unchecked} answer={{ token }} onAccepted={(id) => void navigate(href("job", { id }), { replace: true })} onDeclined={() => setDeclined(true)} onProposed={() => setProposed(true)} />;
   }
 
+  const roleNames = job.roles.map((r) => r.name).join(", ");
+  const facts = [text("job.days", { from: formatDay(job.startsOn), to: formatDay(job.endsOn) }), ...(job.city ? [job.city] : [])];
+  // The answer stands on the right on a laptop, and under the job on a phone: he ticks his shifts first (D.8, 3.140).
+  const answer = (
+    <div className="flex flex-col gap-4">
+      {action && !proposed && (
+        <div className={jobBlock}>
+          {job.state === "sent" && <ValidUntil date={formatMomentDate(link.expiresAt ?? job.responseDeadline ?? "")} />}
+          {action}
+          {!signedIn && job.state === "sent" && !job.past && <JobActions job={job} answer={{ token }} declineOnly onDeclined={() => setDeclined(true)} />}
+        </div>
+      )}
+      <JobWhat job={job} compact />
+    </div>
+  );
   return (
-    <div data-job={job.state} className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <h1 className="m-0 text-[26px] leading-[1.25] font-semibold tracking-[-0.01em] text-balance">
-          {text("job.invite.title", { orgName: job.orgName, projectName: job.projectName })}
-        </h1>
-        <p className="m-0 text-[16px] leading-[26px]">{text(job.shifts.length > 0 ? "job.invite.ask.shifts" : "job.invite.ask")}</p>
-      </div>
+    <div data-job={job.state} className="flex flex-col gap-4">
+      <InviteHead as="h1" from={job.orgName} title={text("job.invite.title", { orgName: job.orgName, projectName: job.projectName })} sub={roleNames || undefined} facts={facts} />
+      <p className="m-0 rounded-lg border border-border-subtle bg-surface-raised px-4 py-3 text-[14px] leading-[22px] text-text-secondary">
+        {text(job.shifts.length > 0 ? "job.invite.ask.shifts" : "job.invite.ask")}
+      </p>
       {job.state === "cancelled" && <InlineNotice title={text("job.cancelled.byOrg", { orgName: job.orgName, date: formatMomentDate(job.cancelledAt ?? "") })} />}
       {job.past && <InlineNotice title={text("job.past")} />}
       {proposed && <InlineNotice title={text("job.propose.sent", { orgName: job.orgName })} />}
-      <JobWhat job={job} />
-      <JobRoles job={job} />
-      <JobShifts job={job} picking={canAnswer ? { unchecked, setUnchecked } : undefined} onChanged={onReload} />
-      <JobTerms job={job} />
-      <JobRequired job={job} />
-      {canAnswer && <JobShiftTimes job={job} onChanged={onReload} />}
-      {job.abroad && <JobAbroad abroad={job.abroad} orgName={job.orgName} />}
-      {action && !proposed && (
-        <>
-          {job.state === "sent" && <ValidUntil date={formatMomentDate(link.expiresAt ?? job.responseDeadline ?? "")} />}
-          {action}
-        </>
-      )}
-      {!signedIn && job.state === "sent" && !job.past && <JobActions job={job} answer={{ token }} declineOnly onDeclined={() => setDeclined(true)} />}
+      <DetailLayout wide aside={answer}>
+        <div className="flex flex-col gap-4">
+          <JobShifts job={job} picking={canAnswer ? { unchecked, setUnchecked } : undefined} onChanged={onReload} />
+          {canAnswer && <JobShiftTimes job={job} onChanged={onReload} />}
+          <JobTerms job={job} />
+          <JobRoles job={job} />
+          <JobRequired job={job} />
+          {job.abroad && <JobAbroad abroad={job.abroad} orgName={job.orgName} />}
+        </div>
+      </DetailLayout>
     </div>
   );
 }

@@ -165,7 +165,7 @@ describe("D2 de klus met de link", () => {
     functions(() => openLink());
     open(`/klus/${TOKEN}`, { user: null });
     expect(await screen.findByRole("heading", { name: "Podium Noord nodigt je uit voor Festival Noord" })).toBeTruthy();
-    expect(screen.getByText("Rigger")).toBeTruthy();
+    expect(screen.getAllByText("Rigger").length).toBeGreaterThan(0);
     expect(screen.getByText(/45,00/)).toBeTruthy();
     expect(screen.getByText("VCA Basis")).toBeTruthy();
     expect(screen.getByText("Na het accepteren zie je wat je al hebt en wat nog ontbreekt.")).toBeTruthy();

@@ -9,7 +9,7 @@ import { formatDay } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { PageShell } from "~/core/layout";
 import { href } from "~/core/routing/paths";
-import { Button, EmptyState, ErrorState, Field, List, ListRow, Select, Skeleton, Tabs, TextInput } from "~/core/ui";
+import { Button, Card, EmptyState, ErrorState, Field, List, ListRow, Select, Skeleton, Tabs, TextInput } from "~/core/ui";
 import { countryKey, fetchMyJobs, type JobRow, stageWords, type Tab, tabOf } from "~/modules/jobs/jobs";
 
 const tabs: Tab[] = ["waiting", "upcoming", "past", "closed"];
@@ -92,14 +92,19 @@ export default function JobsPage() {
             </div>
           </div>
         )}
+        {/* The list in a card, as Projecten of a company (D.8, ARCHITECTUUR 3.140). */}
         {shown.length === 0 ? (
-          <p className="m-0 text-[15px] leading-6 text-text-secondary">{text("jobs.empty.tab")}</p>
+          <Card>
+            <p className="m-0 text-[14px] leading-[22px] text-text-secondary">{text("jobs.empty.tab")}</p>
+          </Card>
         ) : (
-          <List columns={["minmax(0,1.4fr)", "minmax(0,1fr)", "minmax(0,1.2fr)", "minmax(0,1fr)", "auto"]}>
-            {shown.map((j) => (
-              <JobListRow key={j.id} job={j} />
-            ))}
-          </List>
+          <Card flush>
+            <List bare columns={["minmax(0,1.4fr)", "minmax(0,1fr)", "minmax(0,1.2fr)", "minmax(0,1fr)", "auto"]}>
+              {shown.map((j) => (
+                <JobListRow key={j.id} job={j} />
+              ))}
+            </List>
+          </Card>
         )}
       </div>
     </PageShell>

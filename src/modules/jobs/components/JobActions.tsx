@@ -7,6 +7,7 @@ import { checkTerms, emptyTerms, TermsForm } from "~/core/patterns";
 import type { TermsValues } from "~/core/patterns/types";
 import { Button, ChoiceGroup, Field, InlineNotice, Modal, Textarea } from "~/core/ui";
 import { type Answer, acceptJob, answerShifts, declineJob, type Job, proposeJobTerms } from "~/modules/jobs/jobs";
+import { jobBlockTitle } from "~/modules/jobs/components/block";
 
 const OWN = "own";
 
@@ -96,7 +97,7 @@ export function JobActions({ job, answer, onAccepted, onDeclined, onProposed, de
         </>
       ) : proposing ? (
         <div data-job-propose className="flex flex-col gap-4 rounded-[10px] border border-border-subtle p-4">
-          <h2 className="m-0 text-[17px] leading-6 font-medium">{text("job.propose.title", { orgName: job.orgName })}</h2>
+          <h2 className={jobBlockTitle}>{text("job.propose.title", { orgName: job.orgName })}</h2>
           {job.agreements.length > 0 && (
             <ChoiceGroup
               name="job-propose-choice"
