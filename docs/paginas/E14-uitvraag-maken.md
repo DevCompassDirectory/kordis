@@ -30,16 +30,19 @@ Drie blokken onder elkaar, en een samenvatting die meeloopt.
 - De projecten die eraan komen, met hun rollen. Hij vinkt per project de rollen aan waarvoor hij mensen zoekt.
 - Per rol de dagen. Die staan op de periode van de rol. Hij kan een rol opsplitsen in meer regels, bijvoorbeeld opbouw en afbouw apart.
 - Bij een rol staat hoeveel mensen hij nodig heeft en hoeveel er al zijn.
+- **In het paneel in Inhuur een korte lijst (27-12).** Een regel per rol op dezelfde shift (dezelfde naam, hetzelfde uur, dezelfde lengte), over al zijn dagen: Podiumbouwer · opbouw, 18:45 tot 04:00, 5 dagen: di 12 jan tot en met za 16 jan · 5 open. Aanvinken kiest alle dagen met hun open plekken, en Plekken zet ze samen. Per dag kiezen opent de dagen een voor een. Een aangevinkte regel kleurt licht. Elke regel houdt zijn hoogte, zodat niets verspringt. Een gekozen dag blijft staan, ook als de shift intussen vol is.
 
 **2. Aan wie**
 
 - Mensen uit het netwerk, los gekozen of per groep.
+- **Met een groot netwerk (27-12).** Zoek op naam, Alleen wie op alle gevraagde dagen kan, en Kies deze voor wie de lijst toont. Per persoon een korte regel met Kan op {n} van {m} dagen; de strook per dag staat alleen bij wie gekozen is.
 - Bij elke persoon: of er een getekende vaste afspraak is.
 - Een filter op een soort certificaat, voor wie zijn paspoort deelt.
 
 **3. Versturen**
 
 - Een titel, voor eigen gebruik en voor de zzp'er.
+- **In het paneel in Inhuur mag de titel leeg blijven (27-12).** Dan heet de uitvraag naar de projecten van zijn regels.
 - Een bericht, dat leeg mag blijven.
 - Tot wanneer hij terugkoppelt. Staat op vijf dagen vanaf nu. Erbij staat dat een zzp'er zelf bepaalt hoe lang hij dagen vasthoudt, en dat een toezegging dus eerder kan vervallen dan deze datum.
 - De samenvatting: zoveel regels naar zoveel mensen.

@@ -8,6 +8,7 @@ import {
   assignIsPartly,
   type AskLine,
   checkShiftDraft,
+  contextProjects,
   checkShiftReplies,
   goodLine,
   groupLines,
@@ -24,6 +25,7 @@ import {
   type ShiftContext,
   shiftAnswers,
   shiftFormFromDraft,
+  shiftTitle,
 } from "~/modules/inquiries/inquiries";
 
 const now = new Date("2099-03-01T10:00:00Z");
@@ -96,12 +98,21 @@ describe("E14 als paneel: de regels", () => {
 
   it("zonder titel, regel of persoon gaat niets weg; wie al een klus heeft op het project, krijgt die regels niet", () => {
     const form = { title: "", message: "", feedbackBy: "2099-03-06", lines: [line({ count: 9 })], connections: ["c2"] };
-    expect(checkShiftDraft(form, context, now)).toEqual(["title", "items", "who"]);
+    // The title may stay empty: it is then named after the projects (27-12).
+    expect(checkShiftDraft(form, context, now)).toEqual(["items", "who"]);
     const good = { ...form, title: "Zomer", lines: [line({}), line({ key: "k2", projectId: "p2", shiftId: "s9", roleId: "r3", day: "2099-07-01" })] };
     expect(checkShiftDraft(good, context, now)).toEqual([]);
     expect(reachedShiftPeople(good, context).map((p) => p.name)).toEqual(["Anna"]);
     expect(reachedShiftPeople({ ...good, lines: [line({})], connections: ["c1", "c2"] }, context).map((p) => p.name)).toEqual(["Sven"]);
     expect(checkShiftDraft({ ...good, feedbackBy: "2099-02-28" }, context, now)).toEqual(["deadline"]);
+  });
+
+  it("zonder titel heet de uitvraag naar de projecten van zijn regels, op volgorde van hun begin", () => {
+    const lines = [line({ key: "k2", projectId: "p2", shiftId: "s9", roleId: "r3", day: "2099-07-01" }), line({})];
+    const names = contextProjects(context).sort((a, b) => a.startsOn.localeCompare(b.startsOn)).map((p) => p.name).join(", ");
+    expect(shiftTitle({ title: "", lines }, context)).toBe(names);
+    expect(shiftTitle({ title: "  Zomer ", lines }, context)).toBe("Zomer");
+    expect(shiftTitle({ title: "", lines: [] }, context)).toBe(context.project.name);
   });
 
   it("een concept opent weer met zijn shift- en dagregels", () => {

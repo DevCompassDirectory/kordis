@@ -104,5 +104,18 @@
   "answer.alsoProject": "Zei ook ja op {project}, op dezelfde tijd",
   "scope.allProjects_one": "Dit geldt ook voor het andere project van deze uitvraag.",
   "scope.allProjects_other": "Dit geldt ook voor de {count} andere projecten van deze uitvraag.",
-  "assign.done.planning": "{name} is toegewezen en staat op de plekken als Geaccepteerd."
+  "assign.done.planning": "{name} is toegewezen en staat op de plekken als Geaccepteerd.",
+  "new.name.hint": "Leeg laten mag. Dan heet de uitvraag naar het project.",
+  "new.group.days_one": "{count} dag: {from}",
+  "new.group.days_other": "{count} dagen: {from} tot en met {to}",
+  "new.group.open": "{open} open",
+  "new.group.perDay": "Per dag kiezen",
+  "new.group.together": "Alle dagen samen",
+  "new.who.search": "Zoek op naam",
+  "new.who.onlyAvailable": "Alleen wie op alle gevraagde dagen kan",
+  "new.who.chooseAll": "Kies deze {count}",
+  "new.who.can": "Kan op {can} van {total} dagen",
+  "new.who.nobody": "Niemand gevonden. Zoek op een andere naam of zet het filter uit.",
+  "new.who.chosen_one": "{count} gekozen",
+  "new.who.chosen_other": "{count} gekozen"
 }

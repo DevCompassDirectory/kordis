@@ -2454,3 +2454,14 @@ Pascal vroeg de links te groeperen. Gekozen: groepen naar wat je doet, met een k
 | Crew leveren tussen het werk en Voor jou | Zoals het al stond, na het werk |
 | Een groep zonder onderdeel voor jouw rol staat er niet | Een medewerker ziet Startpunt, Plannen met alleen Agenda, en Voor jou |
 
+### 3.132 Jezelf inplannen (27-12)
+
+Eigen personeel is iedereen die actief lid is van het bedrijf, behalve crew (3.99). `plan_member` en het Planbord gingen daar al van uit, maar de lijst Eigen mensen in Inhuur (`team_candidates`) nam alleen medewerkers. Een eigenaar, planner of projectleider kon zichzelf of een collega dus niet kiezen. Migratie 0100 zet de lijst gelijk: iedereen behalve crew. De tab Eigen personeel in Netwerk blijft over medewerkers gaan: uitnodigen, rollen en het uurtarief.
+
+### 3.133 De uitvraag in Inhuur bij grote projecten (27-12)
+
+| Keuze | Waarom |
+|---|---|
+| Wat zoek je: een regel per rol op dezelfde shift over al zijn dagen, met Per dag kiezen | Een groot project werd een lange lijst van dagen. Dezelfde shift is dezelfde naam, hetzelfde uur van de dag en dezelfde lengte. Aanvinken en Plekken staan in de regel zelf, er staat geen tweede lijst boven, en elke regel houdt zijn hoogte |
+| Aan wie: zoeken, Alleen wie op alle gevraagde dagen kan, Kies deze, en een korte regel per persoon | Met veertig mensen in het netwerk was het zoeken. Wie niets invulde telt als beschikbaar (3.82). De strook per dag alleen bij wie gekozen is. De lijst schuift binnen de kaart |
+| De titel mag leeg blijven in het paneel | De uitvraag hoort bij het project. Leeg heet hij naar de projecten van zijn regels (`shiftTitle`). De database vraagt nog steeds een titel bij versturen; de app vult hem. De losse uitvraag op `/uitvragen/nieuw` houdt de titel verplicht |

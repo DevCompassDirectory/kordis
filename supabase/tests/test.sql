@@ -4979,6 +4979,11 @@ select test.ok('N545 Wie: de eigen mensen met rol en of ze kunnen, zonder uurtar
   and exists (select 1 from jsonb_array_elements(test.got('n545') -> 'staff') s
                where s ->> 'availability' in ('can', 'busy', 'unknown') and s ? 'hasRole')
   and test.got('n545')::text not ilike '%rate%' and test.got('n545')::text not ilike '%cents%');
+select test.ok('N740 Wie: ook de eigenaar zelf staat bij de eigen mensen, crew niet',
+  exists (select 1 from jsonb_array_elements(test.got('n545') -> 'staff') s, org_members m
+           where m.id = (s ->> 'memberId')::uuid and m.role = 'owner')
+  and not exists (select 1 from jsonb_array_elements(test.got('n545') -> 'staff') s, org_members m
+                   where m.id = (s ->> 'memberId')::uuid and m.role = 'crew'));
 select test.ok('N546 Wie is niet voor wie het project niet plant',
   (select team_candidates(test.id('prP4'), array[test.id('shA')], array[test.id('rP4')]) from (select test.as('X')) x) is null);
 select test.keep('n548', (select to_jsonb(r) from (select test.as('P')) x, project_places(test.id('A')) r where r.project_id = test.id('prP4')));

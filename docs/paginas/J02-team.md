@@ -168,6 +168,7 @@ Een medewerker ziet deze stap niet.
 
 - **Kordis wijst niemand toe en stelt niemand voor.** Geen knop Vul automatisch, geen volgorde op geschiktheid, geen beste keuze. Bij een vervanging staan de filters aan, maar de lijst is op naam en de planner kiest. Dit is een grens van het product: Kordis is geen bemiddelaar (E15 8).
 - **Eigen personeel heeft geen dossier.** Een medewerker is in dienst; inplannen is geen inhuren.
+- **Eigen mensen is iedereen van het bedrijf behalve crew**, ook de eigenaar, de planner en de projectleider. Je kunt jezelf inplannen (0100, ARCHITECTUUR 3.132).
 - **De uitkomst van een dossier staat hier niet.** Ook de stand van het dossier niet: alleen wat de plek is en wat de klus is, in woorden. Het dossier staat in Dossiers (E4.1); het paneel van een persoon linkt ernaar.
 - **Inhuren kan op een plek: hier.** Ook iemand zonder shifts (E4 4).
 - **Een botsing zegt van buiten het eigen bedrijf nooit waarom.** Niet welk project van een ander, niet wat er in iemands eigen agenda staat. Alleen dat hij op die tijd niet kan of al ergens staat. Staat hij op een ander project van het eigen bedrijf, dan noemt Inhuur dat project, zoals het Planbord (J5).

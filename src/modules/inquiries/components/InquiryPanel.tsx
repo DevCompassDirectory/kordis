@@ -10,11 +10,11 @@ import { type ActiveParty, useActiveParty } from "~/core/auth/activeParty";
 import { HireGate } from "~/core/auth/HireGate";
 import { useHireState } from "~/core/auth/hire";
 import { errorText } from "~/core/data/functionError";
-import { formatDay, formatShortDay, today } from "~/core/i18n/format";
+import { formatDay, formatShortDay, formatTime, today } from "~/core/i18n/format";
 import type { TextKey } from "~/core/i18n/resources";
 import { useText } from "~/core/i18n/useText";
-import { ShiftLine, useShiftText } from "~/core/patterns";
-import { Accordion, AccordionItem, Button, Card, Checkbox, ErrorState, Field, Modal, NumberInput, Skeleton, useToast } from "~/core/ui";
+import { ShiftLine } from "~/core/patterns";
+import { Accordion, AccordionItem, Button, Card, Checkbox, cx, ErrorState, Modal, NumberInput, Skeleton, useToast } from "~/core/ui";
 import { InquirySendBlock } from "~/modules/inquiries/components/InquirySendBlock";
 import { WhoBlock } from "~/modules/inquiries/components/WhoBlock";
 import {
@@ -26,9 +26,7 @@ import {
   emptyShiftDraft,
   fetchDraft,
   fetchShiftContext,
-  findShift,
   joinLines,
-  lineNeed,
   linesFromSlots,
   reachedShiftPeople,
   saveShiftDraft,
@@ -155,7 +153,7 @@ function PanelEditor({
   const setLines = (lines: AskLine[]) => setForm({ ...form, lines });
 
   async function save(): Promise<string | null> {
-    const result = await saveShiftDraft(context.orgId, id, form);
+    const result = await saveShiftDraft(context.orgId, id, form, context);
     if (result.code !== "ok" || !result.inquiryId) {
       if (result.code === "invalid_input" && result.field) {
         setTried(true);
@@ -219,12 +217,11 @@ function PanelEditor({
               {err("items")}
             </p>
           )}
-          <AskedLines context={context} lines={form.lines} onChange={setLines} />
           <Accordion>
             <AccordionItem
               title={context.project.name}
               meta={text("common.period", { from: formatDay(context.project.startsOn), to: formatDay(context.project.endsOn) })}
-              defaultOpen={form.lines.length === 0}
+              defaultOpen
             >
               <LinePicker context={context} project={context.project} lines={form.lines} onChange={setLines} />
             </AccordionItem>
@@ -262,6 +259,7 @@ function PanelEditor({
       <InquirySendBlock
         title={form.title}
         onTitle={(t) => setForm({ ...form, title: t })}
+        titleOptional
         message={form.message}
         onMessage={(message) => setForm({ ...form, message })}
         feedbackBy={form.feedbackBy}
@@ -280,121 +278,176 @@ function PanelEditor({
   );
 }
 
-/** The lines as they go out: per project, each with how many and, on a shift, what it needs. */
-function AskedLines({ context, lines, onChange }: { context: ShiftContext; lines: AskLine[]; onChange: (lines: AskLine[]) => void }) {
-  const text = useText();
-  const shiftText = useShiftText();
-  if (lines.length === 0) return null;
-  const projects = contextProjects(context).filter((p) => lines.some((l) => l.projectId === p.id));
-  const roleName = (project: ShiftProject, roleId: string) => project.roles.find((r) => r.id === roleId)?.name ?? "";
-  return (
-    <div className="flex flex-col gap-4">
-      {projects.map((project) => (
-        <section key={project.id} data-project={project.id} className="flex flex-col gap-2">
-          <h3 className="m-0 text-[15px] leading-6 font-semibold">{project.name}</h3>
-          <ul className="m-0 flex list-none flex-col divide-y divide-border-subtle p-0">
-            {lines
-              .filter((l) => l.projectId === project.id)
-              .map((line) => {
-                const found = line.shiftId ? findShift(context, line.shiftId) : null;
-                const need = lineNeed(context, line);
-                const role = need?.roleName ?? roleName(project, line.roleId);
-                const label = found
-                  ? text("inquiry.new.line.shift", {
-                      count: line.count,
-                      role,
-                      shift: shiftText({ day: found.day, startsAt: found.shift.startsAt, endsAt: found.shift.endsAt, name: found.shift.name }),
-                      date: formatShortDay(found.day),
-                    })
-                  : text("inquiry.new.line.day", { count: line.count, role, date: formatShortDay(line.day) });
-                return (
-                  <li key={line.key} data-line={line.shiftId ? `${line.shiftId}|${line.roleId}` : `${line.day}|${line.roleId}`} className="flex flex-wrap items-end justify-between gap-3 py-2">
-                    <span className="flex flex-col gap-0.5">
-                      <span className="text-[14px] leading-[22px] font-medium">{label}</span>
-                      {need && <span className="text-[13px] leading-5 text-text-secondary">{text("inquiry.new.what.need.shifts", { needed: need.needed, filled: need.filled })}</span>}
-                    </span>
-                    <span className="flex items-end gap-2">
-                      <span className="w-[110px]">
-                        <Field label={text("inquiry.new.places")}>
-                          <NumberInput
-                            name={`${line.key}-count`}
-                            value={line.count}
-                            min={1}
-                            max={need ? Math.max(need.open, 1) : 999}
-                            onChange={(count) => onChange(lines.map((l) => (l.key === line.key ? { ...l, count: count ?? 0 } : l)))}
-                          />
-                        </Field>
-                      </span>
-                      <Button variant="ghost" onClick={() => onChange(lines.filter((l) => l.key !== line.key))}>
-                        {text("inquiry.new.removeLine")}
-                      </Button>
-                    </span>
-                  </li>
-                );
-              })}
-          </ul>
-        </section>
-      ))}
-    </div>
-  );
+/** One row of the picker: a role on the same shift (name and times) over one or more days, or a role on days without shifts. */
+interface PickGroup {
+  key: string;
+  roleId: string;
+  roleName: string;
+  shift: { name: string | null; startsAt: string; endsAt: string } | null;
+  entries: Array<{ shiftId: string | null; day: string; open: number; needed: number; filled: number }>;
+}
+
+/** The rows of one project: the same role on the same shift over several days is one row (27-12), in order of the first day. */
+function pickGroups(project: ShiftProject, lines: AskLine[]): PickGroup[] {
+  const chosen = (roleId: string, shiftId: string | null, day: string) =>
+    lines.some((l) => l.projectId === project.id && l.roleId === roleId && l.shiftId === shiftId && l.day === day);
+  const groups = new Map<string, PickGroup>();
+  const add = (key: string, base: Omit<PickGroup, "key" | "entries">, entry: PickGroup["entries"][number]) => {
+    const group = groups.get(key) ?? { key, ...base, entries: [] };
+    group.entries.push(entry);
+    groups.set(key, group);
+  };
+  for (const day of project.days) {
+    if (day.shifts.length === 0) {
+      for (const role of project.roles)
+        add(`day|${role.id}`, { roleId: role.id, roleName: role.name, shift: null }, { shiftId: null, day: day.day, open: 999, needed: 0, filled: 0 });
+      continue;
+    }
+    for (const shift of day.shifts)
+      for (const need of shift.needs) {
+        // A row stays while it is chosen, also when its shift has no open place anymore.
+        if (need.open <= 0 && !chosen(need.roleId, shift.id, day.day)) continue;
+        add(
+          // The same shift on another day: same name, same time of day, same length.
+          `shift|${need.roleId}|${shift.name ?? ""}|${formatTime(shift.startsAt)}|${Date.parse(shift.endsAt) - Date.parse(shift.startsAt)}`,
+          { roleId: need.roleId, roleName: need.roleName, shift: { name: shift.name, startsAt: shift.startsAt, endsAt: shift.endsAt } },
+          { shiftId: shift.id, day: day.day, open: need.open, needed: need.needed, filled: need.filled },
+        );
+      }
+  }
+  return [...groups.values()].sort((a, b) => a.entries[0]!.day.localeCompare(b.entries[0]!.day) || a.roleName.localeCompare(b.roleName, "nl"));
 }
 
 /**
- * Picks lines of one project per day: on a shift every role with an open place, on a day without shifts every
- * role as a day line. Ticking adds the line with all its open places; untick takes it off.
+ * Picks lines of one project (27-12): one row per role on the same shift, over all its days, so a large project
+ * stays a short list. Ticking the row chooses every day with all its open places, Plekken sets them together,
+ * and Per dag kiezen opens the days one by one. Every row keeps its height, so nothing moves when you tick one.
  */
 function LinePicker({ context, project, lines, onChange }: { context: ShiftContext; project: ShiftProject; lines: AskLine[]; onChange: (lines: AskLine[]) => void }) {
   const text = useText();
-  const has = (roleId: string, shiftId: string | null, day: string) =>
-    lines.some((l) => l.projectId === project.id && l.roleId === roleId && l.shiftId === shiftId && l.day === day);
-  const toggle = (roleId: string, shiftId: string | null, day: string, count: number, on: boolean) =>
+  const [open, setOpen] = useState<Set<string>>(new Set());
+  const groups = pickGroups(project, lines);
+  if (groups.length === 0) return <p className="m-0 text-[14px] leading-[21px] text-text-secondary">{text("inquiry.new.other.none")}</p>;
+
+  const same = (l: AskLine, roleId: string, e: PickGroup["entries"][number]) =>
+    l.projectId === project.id && l.roleId === roleId && l.shiftId === e.shiftId && l.day === e.day;
+  const lineOf = (roleId: string, e: PickGroup["entries"][number]) => lines.find((l) => same(l, roleId, e)) ?? null;
+  const choose = (roleId: string, entries: PickGroup["entries"], on: boolean) =>
     onChange(
       on
-        ? joinLines(context, lines, [{ projectId: project.id, roleId, shiftId, day, count }])
-        : lines.filter((l) => !(l.projectId === project.id && l.roleId === roleId && l.shiftId === shiftId && l.day === day)),
+        ? joinLines(
+            context,
+            lines,
+            entries.filter((e) => !lineOf(roleId, e)).map((e) => ({ projectId: project.id, roleId, shiftId: e.shiftId, day: e.day, count: e.shiftId ? e.open : 1 })),
+          )
+        : lines.filter((l) => !entries.some((e) => same(l, roleId, e))),
     );
-  const days = project.days.filter((d) => (d.shifts.length > 0 ? d.shifts.some((s) => s.needs.some((n) => n.open > 0)) : project.roles.length > 0));
-  if (days.length === 0) return <p className="m-0 text-[14px] leading-[21px] text-text-secondary">{text("inquiry.new.other.none")}</p>;
+  const setCount = (roleId: string, entries: PickGroup["entries"], count: number | null) =>
+    onChange(
+      lines.map((l) => {
+        const e = entries.find((x) => same(l, roleId, x));
+        return e ? { ...l, count: count === null ? 0 : e.shiftId ? Math.min(count, Math.max(e.open, 1)) : count } : l;
+      }),
+    );
+
+  const places = (roleId: string, entries: PickGroup["entries"], name: string) => {
+    const chosen = entries.map((e) => lineOf(roleId, e)).filter((l): l is AskLine => l !== null);
+    if (chosen.length === 0) return null;
+    const max = entries.some((e) => e.shiftId) ? Math.max(1, ...entries.map((e) => e.open)) : 999;
+    return (
+      <label className="flex flex-none items-center gap-2 text-[13px] leading-5 text-text-secondary">
+        {text("inquiry.new.places")}
+        <span className="w-[72px]">
+          <NumberInput name={name} value={chosen[0]!.count} min={1} max={max} onChange={(count) => setCount(roleId, entries, count)} />
+        </span>
+      </label>
+    );
+  };
+
   return (
-    <div data-picker={project.id} className="flex flex-col gap-4 pt-2">
-      {days.map((day) => (
-        <section key={day.day} data-day={day.day} className="flex flex-col gap-2">
-          <h4 className="m-0 text-[14px] leading-[22px] font-semibold">{formatShortDay(day.day)}</h4>
-          {day.shifts.length === 0
-            ? project.roles.map((role) => (
-                <Checkbox
-                  key={role.id}
-                  name={`ask-${project.id}-${day.day}-${role.id}`}
-                  checked={has(role.id, null, day.day)}
-                  onChange={(on) => toggle(role.id, null, day.day, 1, on)}
+    <ul data-picker={project.id} className="m-0 flex list-none flex-col gap-2 p-0 pt-2">
+      {groups.map((group) => {
+        const chosen = group.entries.filter((e) => lineOf(group.roleId, e));
+        const all = chosen.length === group.entries.length;
+        const several = group.entries.length > 1;
+        const expanded = several && (open.has(group.key) || (chosen.length > 0 && !all));
+        const first = group.entries[0]!.day;
+        const last = group.entries[group.entries.length - 1]!.day;
+        const openCount = group.entries.reduce((n, e) => n + (e.shiftId ? e.open : 0), 0);
+        const when = text("inquiry.new.group.days", { count: group.entries.length, from: formatShortDay(first), to: formatShortDay(last) });
+        return (
+          <li key={group.key} data-group={group.key} data-chosen={all ? "true" : chosen.length > 0 ? "some" : "false"} className="flex flex-col gap-1">
+            <div
+              className={cx(
+                "flex min-h-14 items-center justify-between gap-3 rounded-md px-3 py-1.5 transition-colors duration-[120ms]",
+                chosen.length > 0 ? "bg-interactive-subtle" : "hover:bg-surface-sunken",
+              )}
+            >
+              <Checkbox name={`ask-${project.id}-${group.key}`} checked={all} onChange={(on) => choose(group.roleId, group.entries, on)}>
+                <span className="flex flex-col">
+                  <span>
+                    <span className="font-medium text-text-primary">{group.roleName}</span>
+                    {group.shift && (
+                      <span className="text-text-secondary">
+                        {" · "}
+                        <ShiftLine day={first} startsAt={group.shift.startsAt} endsAt={group.shift.endsAt} name={group.shift.name ?? undefined} hideDay />
+                      </span>
+                    )}
+                  </span>
+                  <span className="text-[13px] leading-5 text-text-secondary">
+                    {group.shift ? `${when} · ${text("inquiry.new.group.open", { open: openCount })}` : when}
+                  </span>
+                </span>
+              </Checkbox>
+              <span className="flex flex-none items-center gap-3">
+                {places(group.roleId, group.entries, `ask-${group.key}-count`)}
+              </span>
+            </div>
+            {several && (
+              <div className="pl-10">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() =>
+                    setOpen((s) => {
+                      const next = new Set(s);
+                      if (expanded) next.delete(group.key);
+                      else next.add(group.key);
+                      return next;
+                    })
+                  }
                 >
-                  {text("inquiry.new.line.day", { count: 1, role: role.name, date: formatShortDay(day.day) })}
-                </Checkbox>
-              ))
-            : day.shifts
-                .filter((s) => s.needs.some((n) => n.open > 0))
-                .map((shift) => (
-                  <div key={shift.id} data-shift={shift.id} className="flex flex-col gap-1">
-                    <ShiftLine day={day.day} startsAt={shift.startsAt} endsAt={shift.endsAt} name={shift.name} hideDay />
-                    <div className="flex flex-col gap-1 pl-4">
-                      {shift.needs
-                        .filter((n) => n.open > 0)
-                        .map((need) => (
-                          <Checkbox
-                            key={need.roleId}
-                            name={`ask-${shift.id}-${need.roleId}`}
-                            checked={has(need.roleId, shift.id, day.day)}
-                            onChange={(on) => toggle(need.roleId, shift.id, day.day, need.open, on)}
-                          >
-                            <span className="font-medium">{need.roleName}</span>{" "}
-                            <span className="text-text-secondary">{text("inquiry.new.what.need.shifts", { needed: need.needed, filled: need.filled })}</span>
-                          </Checkbox>
-                        ))}
-                    </div>
-                  </div>
-                ))}
-        </section>
-      ))}
-    </div>
+                  {expanded ? text("inquiry.new.group.together") : text("inquiry.new.group.perDay")}
+                </Button>
+              </div>
+            )}
+            {expanded && (
+              <ul className="m-0 flex list-none flex-col gap-1 p-0 pl-8">
+                {group.entries.map((e) => {
+                  const line = lineOf(group.roleId, e);
+                  return (
+                    <li
+                      key={`${e.shiftId ?? e.day}`}
+                      data-line={`${e.shiftId ?? e.day}|${group.roleId}`}
+                      data-chosen={line ? "true" : "false"}
+                      className={cx(
+                        "flex min-h-12 items-center justify-between gap-3 rounded-md px-3 py-1 transition-colors duration-[120ms]",
+                        line ? "bg-interactive-subtle" : "hover:bg-surface-sunken",
+                      )}
+                    >
+                      <Checkbox name={`ask-${e.shiftId ?? `${project.id}-${e.day}`}-${group.roleId}`} checked={line !== null} onChange={(on) => choose(group.roleId, [e], on)}>
+                        <span className="font-medium text-text-primary">{formatShortDay(e.day)}</span>{" "}
+                        {e.shiftId && <span className="text-text-secondary">{text("inquiry.new.what.need.shifts", { needed: e.needed, filled: e.filled })}</span>}
+                      </Checkbox>
+                      {places(group.roleId, [e], `ask-${e.shiftId ?? e.day}-${group.roleId}-count`)}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }

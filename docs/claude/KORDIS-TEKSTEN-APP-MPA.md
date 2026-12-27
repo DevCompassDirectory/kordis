@@ -1032,6 +1032,19 @@ Wie `/uitvragen/:id` opent bij een uitvraag over meer projecten, krijgt deze lij
 | `inquiry.new.line.shift` | {count} × {role} op {shift}, {date} |
 | `inquiry.new.line.day` | {count} × {role} op {date} |
 | `inquiry.new.what.need.shifts` | {needed} nodig, {filled} bezet |
+| `inquiry.new.name.hint` | Leeg laten mag. Dan heet de uitvraag naar het project. |
+| `inquiry.new.group.days_one` | {count} dag: {from} |
+| `inquiry.new.group.days_other` | {count} dagen: {from} tot en met {to} |
+| `inquiry.new.group.open` | {open} open |
+| `inquiry.new.group.perDay` | Per dag kiezen |
+| `inquiry.new.group.together` | Alle dagen samen |
+| `inquiry.new.who.search` | Zoek op naam |
+| `inquiry.new.who.onlyAvailable` | Alleen wie op alle gevraagde dagen kan |
+| `inquiry.new.who.chooseAll` | Kies deze {count} |
+| `inquiry.new.who.chosen_one` | {count} gekozen |
+| `inquiry.new.who.chosen_other` | {count} gekozen |
+| `inquiry.new.who.can` | Kan op {can} van {total} dagen |
+| `inquiry.new.who.nobody` | Niemand gevonden. Zoek op een andere naam of zet het filter uit. |
 | `inquiry.new.other` | Andere projecten erbij |
 | `inquiry.new.other.hint` | Kies per project de shifts of dagen met een open plek. |
 | `inquiry.new.other.lead` | Je zet er alleen projecten bij waarvan jij de projectleider bent. |

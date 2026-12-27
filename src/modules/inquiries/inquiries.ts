@@ -691,7 +691,7 @@ export function reachedShiftPeople(form: Pick<ShiftDraftForm, "lines" | "connect
 /** What is wrong before sending (E14 5 and 11). Field items is inquiry.new.error.items.shifts. */
 export function checkShiftDraft(form: ShiftDraftForm, context: ShiftContext, now: Date = new Date()): DraftField[] {
   const errors: DraftField[] = [];
-  if (!form.title.trim()) errors.push("title");
+  // The title may stay empty here: it is then named after the projects (shiftTitle).
   if (form.message.length > 2000) errors.push("message");
   if (!form.feedbackBy || form.feedbackBy < today(now)) errors.push("deadline");
   if (form.lines.length === 0 || form.lines.length > 500 || !form.lines.every((l) => goodLine(context, l))) errors.push("items");
@@ -704,12 +704,22 @@ export function askedLineDays(lines: Array<Pick<AskLine, "day">>): string[] {
   return [...new Set(lines.map((l) => l.day))].sort();
 }
 
+/** The title of an inquiry per shift that was left empty: the projects of its lines, in order of their start. */
+export function shiftTitle(form: Pick<ShiftDraftForm, "title" | "lines">, context: Pick<ShiftContext, "project" | "others">): string {
+  if (form.title.trim()) return form.title.trim();
+  const names = contextProjects(context)
+    .filter((p) => form.lines.some((l) => l.projectId === p.id))
+    .sort((a, b) => a.startsOn.localeCompare(b.startsOn))
+    .map((p) => p.name);
+  return (names.length > 0 ? names.join(", ") : context.project.name).slice(0, 200);
+}
+
 /** Bewaren als concept per shift. Versturen stays sendInquiry. */
-export async function saveShiftDraft(orgId: string, inquiryId: string | null, form: ShiftDraftForm): Promise<SaveResult> {
+export async function saveShiftDraft(orgId: string, inquiryId: string | null, form: ShiftDraftForm, context?: Pick<ShiftContext, "project" | "others">): Promise<SaveResult> {
   const rows = await rpc<Array<{ code: string; field: DraftField | null; inquiry_id: string | null }>>("save_shift_inquiry_draft", {
     p_org: orgId,
     p_inquiry: inquiryId,
-    p_title: form.title.trim() || null,
+    p_title: (context ? shiftTitle(form, context) : form.title.trim()) || null,
     p_message: form.message.trim() || null,
     p_feedback_by: form.feedbackBy,
     p_items: form.lines.map((l) => (l.shiftId ? { shiftId: l.shiftId, roleId: l.roleId, slotCount: l.count } : { roleId: l.roleId, day: l.day, slotCount: l.count })),

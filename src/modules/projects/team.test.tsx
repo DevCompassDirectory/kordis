@@ -1103,7 +1103,7 @@ describe("J2 Inhuur, the inquiry per shift (P.11)", () => {
         "De plekken die je in Inhuur koos, staan er al.",
       ),
     ).toBeTruthy();
-    expect(within(panel).getByText(/^1 × Stagehand op Opbouw/)).toBeTruthy();
+    expect(within(panel).getByRole("textbox", { name: "Plekken" })).toHaveProperty("value", "1");
   });
 
   it("?uitvraag=nieuw from /uitvragen/nieuw opens the panel without places", async () => {

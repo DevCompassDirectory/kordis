@@ -15,6 +15,7 @@ import {
 
 export function InquirySendBlock({
   title,
+  titleOptional = false,
   onTitle,
   message,
   onMessage,
@@ -41,6 +42,8 @@ export function InquirySendBlock({
   lateProject: string | null;
   lines: number;
   people: number;
+  /** In the panel in Inhuur the title may stay empty: it is then named after the projects (27-12). */
+  titleOptional?: boolean;
   errors: { title?: string; message?: string; deadline?: string };
   busy: "draft" | "send" | null;
   onDraft: () => void;
@@ -54,7 +57,12 @@ export function InquirySendBlock({
         {/* The fields on one grid of two equal columns (redesign rule 12): the title and the date, each half the card
             from 640px, and the message across both, so every right edge lines up. */}
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={text("inquiry.new.name")} error={errors.title}>
+          <Field
+            label={text("inquiry.new.name")}
+            optional={titleOptional}
+            hint={titleOptional ? text("inquiry.new.name.hint") : undefined}
+            error={errors.title}
+          >
             <TextInput name="inquiry-title" value={title} onChange={onTitle} />
           </Field>
           <Field

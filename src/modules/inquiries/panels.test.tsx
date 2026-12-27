@@ -487,20 +487,20 @@ describe("Het paneel Uitvraag in Inhuur (E14 11)", () => {
         "De plekken die je in Inhuur koos, staan er al.",
       ),
     ).toBeTruthy();
-    expect(within(panel).getByText(/^2 × Rigger op Opbouw/)).toBeTruthy();
-    expect(
-      within(panel).getAllByText("3 nodig, 1 bezet").length,
-    ).toBeGreaterThan(0);
+    // One list (27-12): the chosen row is ticked, with its places in the same row.
+    // One row per role and shift (27-12): ticked, with its open places in the same row.
+    expect(within(panel).getAllByRole("checkbox", { name: /^Rigger/ })[0]).toHaveProperty("checked", true);
+    expect(within(panel).getByRole("textbox", { name: "Plekken" })).toHaveProperty("value", "2");
+    expect(within(panel).getAllByText(/2 open/).length).toBeGreaterThan(0);
     // Another project: its shifts with an open place.
     await user.click(within(panel).getByText("Stadsfeest"));
-    await user.click(
-      within(panel).getByRole("checkbox", { name: /Rigger 2 nodig, 1 bezet/ }),
-    );
-    expect(within(panel).getByText(/^1 × Rigger op Show/)).toBeTruthy();
+    const pickers = panel.querySelectorAll<HTMLElement>("[data-picker]");
+    await user.click(within(pickers[pickers.length - 1]!).getAllByRole("checkbox", { name: /^Rigger ·/ })[0]!);
+    expect(within(panel).getAllByRole("textbox", { name: "Plekken" })).toHaveLength(2);
     // Nothing of a price, and a recipient never sees a count: that is the database (N570).
     expect(panel.textContent).not.toMatch(/€/);
     await user.type(
-      within(panel).getByRole("textbox", { name: "Titel" }),
+      within(panel).getByRole("textbox", { name: /^Titel/ }),
       "Zomer",
     );
     await user.click(
@@ -530,6 +530,48 @@ describe("Het paneel Uitvraag in Inhuur (E14 11)", () => {
     );
   });
 
+  it("a large project stays short: one row per role and shift over its days, per day when you want; a long network has search (27-12)", async () => {
+    const days = ["2099-06-10", "2099-06-11", "2099-06-12"];
+    const context = {
+      ...shiftContext,
+      project: {
+        ...shiftContext.project,
+        endsOn: "2099-06-12",
+        days: days.map((day, i) => ({ day, shifts: [shiftOn(`s${i + 1}`, day, "Opbouw")] })),
+      },
+      others: [],
+      people: [
+        { ...shiftContext.people[0]!, connectionId: "c1", name: "Sven" },
+        { ...shiftContext.people[0]!, connectionId: "c2", name: "Anna" },
+        { ...shiftContext.people[0]!, connectionId: "c3", name: "Bram" },
+      ],
+    };
+    const { user } = open("/proef/concept", {
+      rpc: {
+        inquiry_shift_context: context,
+        inquiry_draft: { id: "inq5", title: null, message: null, feedbackBy: "2099-12-30", perShift: true, items: [], connections: [] },
+      },
+    });
+    const panel = await screen.findByRole("dialog", { name: "Concept bewerken" });
+    const row = await within(panel).findByRole("checkbox", { name: /^Rigger · .*3 dagen/ });
+    expect(within(panel).getAllByRole("checkbox", { name: /^Rigger ·/ })).toHaveLength(1);
+    await user.click(row);
+    // All three days with their open places, set together.
+    expect(within(panel).getAllByRole("textbox", { name: "Plekken" })).toHaveLength(1);
+    await user.click(within(panel).getByRole("button", { name: "Per dag kiezen" }));
+    const perDay = within(panel).getAllByRole("checkbox", { name: /nodig, 1 bezet/ });
+    expect(perDay).toHaveLength(3);
+    await user.click(perDay[1]!);
+    expect(within(panel).getByRole("checkbox", { name: /^Rigger ·/ })).toHaveProperty("checked", false);
+    expect(within(panel).getAllByRole("textbox", { name: "Plekken" })).toHaveLength(3);
+    // Aan wie: search on a name, and Kies deze for what the list shows.
+    await user.type(within(panel).getByRole("textbox", { name: "Zoek op naam" }), "an");
+    expect(within(panel).queryByRole("checkbox", { name: /Bram/ })).toBeNull();
+    await user.click(within(panel).getByRole("button", { name: "Kies deze 1" }));
+    expect(within(panel).getByRole("checkbox", { name: /Anna/ })).toHaveProperty("checked", true);
+    expect(within(panel).getByText("1 gekozen")).toBeTruthy();
+  });
+
   it("who already stands on this project says so, also before a line is chosen", async () => {
     const people = [{ ...shiftContext.people[0]!, projects: ["p1"] }];
     open("/proef/concept", {
@@ -551,11 +593,11 @@ describe("Het paneel Uitvraag in Inhuur (E14 11)", () => {
     });
     expect(
       await within(panel).findByText(
-        "Staat al op Festival Noord. Die regel gaat niet naar Sven.",
+        /Staat al op Festival Noord\. Die regel gaat niet naar Sven\./,
       ),
     ).toBeTruthy();
-    // Under the heading of its day a shift does not name the day again.
-    const shift = panel.querySelector('[data-shift="s1"]')!;
+    // In the row of a role on a shift the shift does not name the day: the days stand under it.
+    const shift = panel.querySelector('[data-group^="shift|"]')!;
     expect(shift.querySelector("[data-shift-day]")!.textContent).not.toMatch(
       /jun/,
     );
@@ -592,7 +634,7 @@ describe("Het paneel Uitvraag in Inhuur (E14 11)", () => {
     ).toBeTruthy();
     // A day without shifts can be asked as a day line.
     await user.click(
-      within(panel).getByRole("checkbox", { name: /^1 × Rigger op/ }),
+      within(panel).getAllByRole("checkbox", { name: /^Rigger\s?1 dag/ })[0]!,
     );
     await user.click(
       within(panel).getByRole("button", { name: "Als concept bewaren" }),
