@@ -5342,8 +5342,22 @@ Besloten op 27-12 bij U.2 (ARCHITECTUUR 3.135): de uitvraag van P.11 groeit uit 
 ### 16.3 Wat bewust zo is
 
 - **Een hele dag** blijft een dagregel zonder shift, zoals in P.11. Er komt geen shift van 00:00 tot 23:59: de klus en het dossier kunnen al met een dag. Een leverancier krijgt alleen shiftregels.
-- **Vervallen op datum** is geen taak die draait: een ja na `valid_until` telt als vervallen waar hij gelezen wordt, en akkoord weigert hem. De mail dat een ja bijna vervalt, komt in U.3.
-- **Nieuwe meldingen**: `inquiry_shift_changed`, `crew_name_returned`, en `inquiry_not_this_time` ook bij een volle regel. Waar ze heen gaan, komt in U.3 en U.4.
+- **Vervallen op datum**: een ja na `valid_until` telt als vervallen waar hij gelezen wordt, en akkoord weigert hem. Sinds U.3 zet de dagelijkse taak hem ook op `lapsed` (16.4).
+- **Nieuwe meldingen**: `inquiry_shift_changed`, `crew_request_name_returned` (tot U.3 `crew_name_returned`), en `inquiry_not_this_time` ook bij een volle regel. Waar ze heen gaan: 16.4.
+
+
+### 16.4 De mails en meldingen (U.3, migratie 0103)
+
+De edge functions mailen de uitvraag van het project met de teksten van TEKSTEN-MAILS 8c. De controles staan in `supabase/tests/test.sql`, N760 tot en met N768; de tegenproef heeft er zes bij.
+
+- **`ask_recipient_lines(inquiry)`**: per persoon de shifts waarvoor hij gevraagd is, de eerste en de laatste dag en het project, voor `mail.ask.new`. **`ask_line(answer)`** is een shift onder een mail, met zijn eigen tijden als hij ja zei op andere tijden; een dagregel is de rol met de dag.
+- **`ask_mail_rows(ids)`**: per melding wat de mail nodig heeft. De zzp'er: een gewijzigde shift, dit keer niet, gesloten, vervallen. Het bedrijf: een ja die vervalt. De leverancier: een nieuwe aanvraag in een uitvraag (met of er een voorkeursnaam bij staat), een teruggestuurde naam, een gesloten aanvraag. Alleen voor een uitvraag van het project en een crewaanvraag erin; de andere meldingen gaan zoals ze gingen.
+- **De dagelijkse taak**: `queue_ask_reminders()` maakt twee dagen voor de laatste dag van een ja zonder akkoord `inquiry_lapsing` voor het bedrijf (een keer per antwoord), en zet een ja na zijn laatste dag op `lapsed` met `inquiry_lapsed` voor de zzp'er. `ask_answer_mails()` geeft hooguit een keer per dag per uitvraag wie `mail.ask.answers` krijgt; een antwoord mailt het bedrijf niet meer zelf. Wie het bedrijf is: eigenaar en planner, en de projectleider die de uitvraag maakte (`ask_company_people`). De oude herinnering `deadline_inquiry` geldt alleen nog voor een uitvraag zonder project.
+- **Herinneren** (`remind_inquiry_as`) kan tot de laatste shift voorbij is, en gaat voor eigenaar en planner ook naar elke leverancier met een open plek, ten hoogste een keer per dag (`crew_requests.reminded_at`).
+- **Sluiten** (`close_inquiry_as`): elke ja blijft staan; wie niet antwoordde krijgt `inquiry_closed`; in elke crewaanvraag vervallen de plekken zonder naam, de namen blijven, en de leverancier krijgt `crew_request_closed`. Intrekken is er niet voor een uitvraag van het project.
+- **Een gewijzigde shift**: de melding noemt de shift (`detail_id`), en `save_shift` geeft hem mee zodat `mail.ask.shiftChanged` met de andere mails van Planning gaat. Onder de mail staan de nieuwe tijden.
+- **Akkoord** (`assign_inquiry_shifts_as`) zegt `ask: true`, met zijn eigen tijden in de shifts en de shifts bij dit keer niet.
+- **De meldingen in de app**: `notification_item` geeft voor een uitvraag van het project de soort `ask_*` met het project, de dag en de naam. Het bedrijf komt in Uitvragen van het project uit, bij een ja die vervalt in Inplannen; de zzp'er in zijn uitvraag.
 
 ## Openstaand voordat de eerste migratie draait
 

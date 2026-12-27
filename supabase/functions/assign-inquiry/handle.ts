@@ -10,6 +10,7 @@
 import { z } from "zod";
 import { ok, readObject, siteOrigin } from "../_shared/http.ts";
 import { type DbResult, failFrom, type SessionDeps, sendAll, startWithSession } from "../_shared/inquiry.ts";
+import { type AskMailRow, askApprovedMail, askNotThisTimeMail, mailAsks } from "../_shared/mail/askMails.ts";
 import { inquiryAssignedMail, inquiryAssignedShiftsMail, inquiryNotThisTimeMail } from "../_shared/mail/inquiryMails.ts";
 import { jobInviteMail } from "../_shared/mail/jobMails.ts";
 import { type PlanningMailRow, type ShiftLine, shiftRows } from "../_shared/mail/planningMails.ts";
@@ -65,6 +66,8 @@ export interface AssignedShifts extends DbResult {
   projectName?: string;
   projectId?: string;
   inquiryId?: string;
+  /** An inquiry of a project (U.2): the mails of TEKSTEN-MAILS 8c. */
+  ask?: boolean;
 }
 
 export interface ShiftAssign {
@@ -79,6 +82,9 @@ export interface Deps extends SessionDeps {
   assignShifts?: (actor: string, input: ShiftAssign, hashes: string[]) => Promise<AssignedShifts>;
   /** planning_mail_rows (0076), for Meer shifts on a job he already accepted. */
   mailRows?: (ids: string[]) => Promise<PlanningMailRow[]>;
+  /** ask_mail_rows (0103): Dit keer niet for who still had a yes on a line that is now full. */
+  askRows?: (ids: string[]) => Promise<AskMailRow[]>;
+  markMailed?: (id: string) => Promise<void>;
   send: SendMail;
   pendingSignatures?: (bookingId: string) => Promise<string[]>;
   issueSignature?: (requestId: string, tokenHash: string) => Promise<{ code: string; email?: string; title?: string; orgName?: string }>;
@@ -170,9 +176,17 @@ async function assignShifts(
     const to = done.email ?? "";
     const shifts = done.shifts ?? [];
     const mails: Mail[] = [];
-    if (to && done.result === "not_this_time") mails.push(inquiryNotThisTimeMail(to, done.orgName ?? "", done.projectName ?? ""));
-    if (to && done.result === "accepted" && done.bookingId) {
-      mails.push(inquiryAssignedShiftsMail(site, to, done.bookingId, done.orgName ?? "", done.projectName ?? "", shifts));
+    if (done.ask) {
+      // An inquiry of a project: within his days a yes is his consent, so the job is there, accepted (J16 7).
+      if (to && done.result === "not_this_time") mails.push(askNotThisTimeMail(to, done.orgName ?? "", done.projectName ?? "", shifts));
+      if (to && done.result === "accepted" && done.bookingId) {
+        mails.push(askApprovedMail(site, to, done.bookingId, done.orgName ?? "", done.projectName ?? "", shifts));
+      }
+    } else {
+      if (to && done.result === "not_this_time") mails.push(inquiryNotThisTimeMail(to, done.orgName ?? "", done.projectName ?? ""));
+      if (to && done.result === "accepted" && done.bookingId) {
+        mails.push(inquiryAssignedShiftsMail(site, to, done.bookingId, done.orgName ?? "", done.projectName ?? "", shifts));
+      }
     }
     if (to && done.result === "invited" && link && done.token === 1) {
       mails.push(jobInviteMail(site, to, link, {
@@ -184,6 +198,11 @@ async function assignShifts(
     // Meer shifts on a job he already accepted: he answers per shift (mail.shift.added, from its notification).
     if (done.result === "added" && deps.mailRows) {
       await mailPlanning(done.notificationIds ?? [], { send: deps.send, mailRows: deps.mailRows }, site).catch(() => 0);
+    }
+    // Who still had a yes on a line that is now full: Dit keer niet, with his shifts (ask_mail_rows).
+    if (done.ask && deps.askRows && (done.notificationIds ?? []).length > 0) {
+      const rows = await deps.askRows(done.notificationIds ?? []).catch(() => [] as AskMailRow[]);
+      await mailAsks(rows, { send: deps.send, markMailed: deps.markMailed }, site).catch(() => 0);
     }
     if (done.result === "accepted" && done.created && done.bookingId) await requestSignatures([done.bookingId], site, deps, make);
     return ok({

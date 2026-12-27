@@ -359,6 +359,8 @@ De zinnen per soort uit G03 10, in de vorm van `notification.*` (TEKSTEN-APP-M3 
 
 Een zin noemt nooit een prijs, een toeslag, een uitkomst, wat iemand in een terugblik koos of schreef, of de tekst van een bericht. Een afmelding noemt nooit een reden. `{date}` is de dag van de shift, `{start}` en `{end}` zijn de tijden: een melding over een shift noemt de shift en de tijden (F04 10). Bij een zzp'er en een crewlid is `{orgName}` wie hem de klus of de shift gaf: het bedrijf, of de leverancier. `{count}` is het aantal shifts in een afmelding.
 
+De meldingen van de uitvraag van het project (`notification.ask.*`, J16) staan bij hun mail in TEKSTEN-MAILS hoofdstuk 8c. Ze vervangen voor een uitvraag van het project de zinnen van `notification.inquiry.*` (TEKSTEN-APP-M3); de soort in de database is `ask_*`, en bij de leverancier `crew_request_name_returned` en `crew_request_closed` (DATABASE 16.4).
+
 ### Planning
 
 Voor een medewerker en een crewlid in dienst van een leverancier, naar Agenda (G1). `notification.planning.confirmed` gaat naar iedereen op een shift van het project, ook de zzp'er.

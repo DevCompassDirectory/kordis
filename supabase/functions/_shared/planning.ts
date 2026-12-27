@@ -6,6 +6,7 @@
 // mail that fails never stops the answer.
 import type { z } from "zod";
 import { mailCrewRequests } from "./crew.ts";
+import { type AskMailRow, mailAsks } from "./mail/askMails.ts";
 import { corsHeaders, type ErrorCode, type FunctionError, fail, ok, readObject, siteOrigin } from "./http.ts";
 import type { CrewRequestMailRow } from "./mail/crewMails.ts";
 import { type PlanningMailRow, planningMail } from "./mail/planningMails.ts";
@@ -27,6 +28,8 @@ export interface PlanningDeps {
   mailRows: (ids: string[]) => Promise<PlanningMailRow[]>;
   /** The mails of a crew request among the notifications (crew_request_mail_rows). */
   crewRows?: (ids: string[]) => Promise<CrewRequestMailRow[]>;
+  /** The mails of the inquiry of a project among the notifications (ask_mail_rows, 0103): a changed shift. */
+  askRows?: (ids: string[]) => Promise<AskMailRow[]>;
   markMailed?: (notificationId: string) => Promise<void>;
   origins: string[];
   now: () => Date;
@@ -59,7 +62,7 @@ export function planningError(code: string): FunctionError {
 }
 
 /** Mails the notifications; returns how many went. */
-export async function mailPlanning(ids: string[], deps: Pick<PlanningDeps, "send" | "mailRows" | "crewRows" | "markMailed">, origin: string): Promise<number> {
+export async function mailPlanning(ids: string[], deps: Pick<PlanningDeps, "send" | "mailRows" | "crewRows" | "askRows" | "markMailed">, origin: string): Promise<number> {
   if (ids.length === 0) return 0;
   let sent = 0;
   const rows = await deps.mailRows(ids).catch(() => [] as PlanningMailRow[]);
@@ -71,6 +74,10 @@ export async function mailPlanning(ids: string[], deps: Pick<PlanningDeps, "send
       sent += 1;
       await deps.markMailed?.(row.notification_id).catch(() => undefined);
     }
+  }
+  if (deps.askRows) {
+    const asks = await deps.askRows(ids).catch(() => [] as AskMailRow[]);
+    sent += await mailAsks(asks, deps, origin).catch(() => 0);
   }
   if (deps.crewRows) {
     sent += await mailCrewRequests(ids, { send: deps.send, requestRows: deps.crewRows, markMailed: deps.markMailed }, origin).catch(() => 0);

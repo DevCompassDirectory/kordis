@@ -2,6 +2,7 @@
 // Deployed with the check of Supabase on the token: there is always a session.
 import { createDb, rateLimitHit } from "../_shared/db.ts";
 import { allowedOrigins } from "../_shared/http.ts";
+import type { AskMailRow } from "../_shared/mail/askMails.ts";
 import type { PlanningMailRow } from "../_shared/mail/planningMails.ts";
 import { brevoSender, loggedSender } from "../_shared/mail/send.ts";
 import { sessionUser } from "../_shared/session.ts";
@@ -25,6 +26,8 @@ Deno.serve((request) =>
         p_action: input.action, p_token_hashes: hashes,
       })) ?? { code: "unavailable" },
     mailRows: (ids) => db.rpc<PlanningMailRow[]>("planning_mail_rows", { p_ids: ids }),
+    askRows: (ids) => db.rpc<AskMailRow[]>("ask_mail_rows", { p_ids: ids }),
+    markMailed: (id) => db.rpc<null>("reminder_emailed", { p_id: id }).then(() => undefined),
     send: loggedSender(brevoSender(Deno.env.get("MAIL_API_KEY"), Deno.env.get("MAIL_FROM")), db),
     origins: allowedOrigins(Deno.env.get("SITE_ORIGINS")),
     now: () => new Date(),

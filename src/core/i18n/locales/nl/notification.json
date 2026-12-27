@@ -83,5 +83,15 @@
   "review.readable": "De terugblik van {name} bij {projectName} is te lezen",
   "shift.chainSignedOff": "{name} heeft zich afgemeld voor je shift op {date} bij {projectName}",
   "shift.chainRemoved": "{name} staat niet meer op de shift op {date} bij {projectName}",
-  "crewRequest.more": "{orgName} vraagt plekken bij voor {projectName}"
+  "crewRequest.more": "{orgName} vraagt plekken bij voor {projectName}",
+  "ask.received": "{orgName} vraagt wat je kan op {projectName}",
+  "ask.approved": "Je klus op {projectName} staat klaar",
+  "ask.lapsed": "Je ja voor {projectName} is vervallen. De shifts zijn weer vrij",
+  "ask.shiftChanged": "{orgName} heeft de shift op {date} bij {projectName} gewijzigd. Zeg opnieuw of je kan",
+  "ask.notThisTime": "{orgName}: dit keer niet voor {projectName}. De shifts zijn weer vrij",
+  "ask.closed": "De uitvraag van {orgName} voor {projectName} is gesloten",
+  "ask.nameReturned": "{orgName} heeft een naam teruggestuurd voor {projectName}. De plek is open",
+  "ask.supplierClosed": "{orgName} heeft de aanvraag voor {projectName} gesloten",
+  "ask.answered": "{name} heeft geantwoord op je uitvraag voor {projectName}",
+  "ask.lapsing": "De ja van {name} op {projectName} vervalt op {date}"
 }

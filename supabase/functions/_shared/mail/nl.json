@@ -669,6 +669,81 @@
       "subject": "{orgName} vraagt plekken bij voor {projectName}",
       "body": "{name} van {orgName} vraagt er plekken bij in de aanvraag voor {projectName}, van {from} tot en met {to}. De nieuwe plekken staan in dezelfde aanvraag. Kies per plek wie je levert.",
       "button": "Aanvraag bekijken"
+    },
+    "ask.new": {
+      "subject": "{orgName} vraagt wat je kan op {projectName}",
+      "body": "{name} van {orgName} vraagt je voor shifts op {projectName}, van {from} tot en met {to}. Zeg per shift ja, nee, of op welke andere tijden je kan. Een ja is je akkoord, op je eigen voorwaarden. {orgName} koppelt terug voor {date}.",
+      "button": "Uitvraag bekijken"
+    },
+    "ask.reminder": {
+      "subject": "Herinnering: {orgName} wacht op je antwoord voor {projectName}",
+      "body": "Je hebt nog niet geantwoord op de uitvraag voor {projectName}. {orgName} koppelt terug voor {date}.",
+      "button": "Uitvraag bekijken"
+    },
+    "ask.approved": {
+      "subject": "Je klus op {projectName} staat klaar",
+      "body": "{orgName} heeft akkoord gegeven op je ja. De klus is er en je bent geaccepteerd, met de voorwaarden uit je antwoord. Je shifts staan hieronder en in je agenda. Is er voor het dossier nog iets van je nodig, dan staat dat bij de klus.",
+      "button": "Klus bekijken"
+    },
+    "ask.lapsed": {
+      "subject": "Je ja voor {projectName} is vervallen",
+      "body": "{orgName} heeft geen akkoord gegeven in de dagen dat je de shifts vasthield. De shifts hieronder zijn weer vrij. {orgName} kan je opnieuw vragen.",
+      "button": "Uitvraag bekijken"
+    },
+    "ask.shiftChanged": {
+      "subject": "{orgName} heeft een shift gewijzigd in de uitvraag voor {projectName}",
+      "body": "De tijden van {shift} zijn veranderd nadat je antwoordde. Je antwoord op die shift geldt niet meer. Zeg opnieuw of je kan.",
+      "button": "Opnieuw antwoorden"
+    },
+    "ask.notThisTime": {
+      "subject": "{orgName}: dit keer niet voor {projectName}",
+      "body": "Voor de shifts hieronder gaat het dit keer niet door. Ze zijn weer vrij.",
+      "button": ""
+    },
+    "ask.closed": {
+      "subject": "De uitvraag van {orgName} voor {projectName} is gesloten",
+      "body": "{orgName} heeft de uitvraag gesloten. Je hoeft niet meer te antwoorden.",
+      "button": ""
+    },
+    "ask.supplierNew": {
+      "subject": "Nieuwe aanvraag van {orgName} voor {projectName}",
+      "body": "{name} van {orgName} vraagt crew voor {projectName}, van {from} tot en met {to}. Kies per plek wie je levert, of zet de plek op Niet te leveren. {orgName} koppelt terug voor {date}.",
+      "button": "Aanvraag bekijken"
+    },
+    "ask.supplierNew.preferred": {
+      "subject": "",
+      "body": "Bij een deel van de plekken staat een naam als voorkeur. Die bevestig je, of je zet er een ander op.",
+      "button": ""
+    },
+    "ask.supplierReminder": {
+      "subject": "Herinnering: {orgName} wacht op je namen voor {projectName}",
+      "body": "Je hebt nog niet alle plekken van de aanvraag ingevuld. Kies per plek wie je levert, of zet de plek op Niet te leveren.",
+      "button": "Aanvraag bekijken"
+    },
+    "ask.nameReturned": {
+      "subject": "{orgName} heeft een naam teruggestuurd voor {projectName}",
+      "body": "Op {shift} is de plek in de aanvraag weer open. Kies iemand anders, of zet de plek op Niet te leveren.",
+      "button": "Iemand anders kiezen"
+    },
+    "ask.supplierClosed": {
+      "subject": "{orgName} heeft de aanvraag voor {projectName} gesloten",
+      "body": "Plekken die je nog niet invulde, vervallen. Wie je al noemde, blijft op de plek.",
+      "button": "Aanvraag bekijken"
+    },
+    "ask.answers": {
+      "subject": "Nieuwe antwoorden op je uitvraag voor {projectName}",
+      "body": "Er zijn nieuwe antwoorden binnen. Wie ja zei, staat voorlopig op de plek in Inplannen. Daar geef je akkoord. Je krijgt hooguit een mail per dag over deze uitvraag.",
+      "button": "Antwoorden bekijken"
+    },
+    "ask.lapsing": {
+      "subject": "Een ja op {projectName} vervalt op {date}",
+      "body": "{name} houdt shifts voor je vast tot en met {date}. Geef je voor het eind van die dag geen akkoord, dan vervalt de ja en zijn de shifts weer vrij.",
+      "button": "Naar Inplannen"
+    },
+    "ask.lapsingMany": {
+      "subject": "Antwoorden op {projectName} vervallen binnenkort",
+      "body": "{count} mensen houden shifts voor je vast die over twee dagen of minder vervallen. Geef je voor die tijd geen akkoord, dan vervalt hun ja en zijn de shifts weer vrij.",
+      "button": "Naar Inplannen"
     }
   },
   "shared": {

@@ -74,8 +74,8 @@ begin
     raise exception 'No deletion was requested';
   end if;
 end $$;
--- Uitvraag sluiten meldt en mailt ook een verwijderde zzp'er (close_inquiry_as zoals in 0055)
-create or replace function close_inquiry_as(p_actor uuid, p_inquiry uuid, p_action text)
+-- Uitvraag sluiten meldt en mailt ook een verwijderde zzp'er (close_inquiry_as zoals in 0055, sinds 0103 close_inquiry_as_without_project)
+create or replace function close_inquiry_as_without_project(p_actor uuid, p_inquiry uuid, p_action text)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare
   i inquiries;
@@ -560,7 +560,7 @@ declare
     ['start_conversation(uuid, uuid, text, uuid)', 'if not is_org_manager_as(p_actor, p_org) then', 'if false then'],
     -- After the review: a chat_new without its project, the roles of colleagues for everyone, and the side of
     -- someone in both companies from where he is a member.
-    ['notification_item(notifications)', 'then jsonb_set(i.x, ''{target,projectId}'', to_jsonb(c.project_id)) else i.x end', 'then i.x else i.x end'],
+    ['notification_item_without_ask(notifications)', 'then jsonb_set(i.x, ''{target,projectId}'', to_jsonb(c.project_id)) else i.x end', 'then i.x else i.x end'],
     ['conversation_contacts(uuid)', '|| case when manager then jsonb_build_object(''role'', m.role)', '|| case when true then jsonb_build_object(''role'', m.role)'],
     ['conversation_sender_org(conversations, uuid)', 'when is_org_manager_as(p_profile, c.supplier_org_id) then c.supplier_org_id', 'when false then c.supplier_org_id']];
   i integer;
@@ -589,6 +589,27 @@ declare
     ['return_crew_name_as(uuid, uuid, text)', 'if s.id is null or not is_org_manager_as(p_actor, r.hiring_org_id) then', 'if s.id is null then'],
     ['set_crew_share(uuid, uuid, boolean)', 'or not exists (select 1 from connections c where c.id = cm.connection_id and c.worker_profile_id = p_actor)', ''],
     ['send_inquiry_as_without_names(uuid, uuid, jsonb)', 'unnest(x.skipped_items ||', 'unnest(''{}''::uuid[] ||']];
+  i integer;
+  src text;
+begin
+  for i in 1 .. array_length(fixes, 1) loop
+    src := pg_get_functiondef(fixes[i][1]::regprocedure);
+    if position(fixes[i][2] in src) = 0 then raise exception 'mutation: % does not contain %', fixes[i][1], fixes[i][2]; end if;
+    execute replace(src, fixes[i][2], fixes[i][3]);
+  end loop;
+end $$;
+-- U.3 (0103): een tweede waarschuwing voor dezelfde ja, een ja die
+-- niet vervalt, herinneren aan een leverancier zonder open plek, sluiten dat een ja op dit keer niet zet, een
+-- gewijzigde shift zonder zijn mail, en een melding van een uitvraag van het project naar de oude plek.
+do $$
+declare
+  fixes text[][] := array[
+    ['queue_ask_reminders()', 'and not exists (select 1 from notifications n where n.kind = ''inquiry_lapsing'' and n.detail_id = r.id)', ''],
+    ['queue_ask_reminders()', 'and r.outcome is null and r.answer = ''yes'' and r.valid_until < today', 'and false'],
+    ['remind_inquiry_as(uuid, uuid, uuid)', 'and exists (select 1 from crew_request_slots s where s.crew_request_id = r.id and s.state = ''open'')', ''],
+    ['close_inquiry_as(uuid, uuid, text)', 'where rc.inquiry_id = i.id and rc.responded_at is null) q;', 'where rc.inquiry_id = i.id) q;'],
+    ['save_shift(uuid, uuid, uuid, date, text, time without time zone, time without time zone, jsonb)', 'where n.kind = ''inquiry_shift_changed'' and n.detail_id = v_shift and n.created_at = now()', 'where false'],
+    ['notification_item(notifications)', 'when n.subject_table = ''inquiries'' and (s.x ->> ''ok'')::boolean and i.project_id is not null then', 'when false then']];
   i integer;
   src text;
 begin

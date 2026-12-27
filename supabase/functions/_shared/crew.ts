@@ -7,6 +7,7 @@
 // allowed" are the same answer (DATABASE 12.1).
 import type { z } from "zod";
 import { corsHeaders, type FunctionError, fail, ok, readObject, siteOrigin } from "./http.ts";
+import { type AskMailRow, mailAsks } from "./mail/askMails.ts";
 import { type CrewMailRow, type CrewRequestMailRow, bundleSignedOff, crewMail, crewRequestMail } from "./mail/crewMails.ts";
 import { type PlanningMailRow, planningMail } from "./mail/planningMails.ts";
 import type { Mail, SendMail } from "./mail/send.ts";
@@ -38,6 +39,8 @@ export interface CrewDeps {
   requestRows?: (ids: string[]) => Promise<CrewRequestMailRow[]>;
   /** The mails to a zzp'er about his job under a request (planning_mail_rows, 0085): shift_added, shift_removed. */
   planningRows?: (ids: string[]) => Promise<PlanningMailRow[]>;
+  /** The mails of the inquiry of a project and of a crew request in one (ask_mail_rows, 0103). */
+  askRows?: (ids: string[]) => Promise<AskMailRow[]>;
   markMailed?: (notificationId: string) => Promise<void>;
   origins: string[];
   now: () => Date;
@@ -118,7 +121,7 @@ export async function mailCrewRequests(
 /** Mails the notifications; returns how many went. Each source has its own kinds: nothing goes twice. */
 export async function mailCrew(
   ids: string[],
-  deps: Pick<CrewDeps, "send" | "mailRows" | "requestRows" | "planningRows" | "markMailed">,
+  deps: Pick<CrewDeps, "send" | "mailRows" | "requestRows" | "planningRows" | "askRows" | "markMailed">,
   origin: string,
 ): Promise<number> {
   if (ids.length === 0) return 0;
@@ -130,6 +133,10 @@ export async function mailCrew(
   if (deps.planningRows) {
     const rows = await deps.planningRows(ids).catch(() => [] as PlanningMailRow[]);
     sent += await sendAll(rows, (row) => planningMail(origin, row), deps);
+  }
+  if (deps.askRows) {
+    const rows = await deps.askRows(ids).catch(() => [] as AskMailRow[]);
+    sent += await mailAsks(rows, deps, origin);
   }
   return sent + (await mailCrewRequests(ids, deps, origin));
 }

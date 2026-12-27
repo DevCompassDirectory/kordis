@@ -62,9 +62,9 @@ Dit test geen enkele taak vanzelf. Elke regel krijgt zijn test in de genoemde st
 
 **Gebruikt:** de functies van U.2. **Levert:** elke edge function geeft `{ ok: true, ... }` of `{ ok: false, reason }` zoals de bestaande. De mails gebruiken de bestaande routes.
 
-- [ ] Schrijf de Deno-tests per functie, zoals bij de bestaande functies: rechten, een fout van de database als `reason`, en geen prijs in een mail of een melding. Ze falen.
-- [ ] Bouw de functies. De tests slagen.
-- [ ] Deploy ze met `--use-api --remote=drdiccddawqszctkfmnc --yes`.
+- [x] Schrijf de Deno-tests per functie, zoals bij de bestaande functies: rechten, een fout van de database als `reason`, en geen prijs in een mail of een melding. Ze falen.
+- [x] Bouw de functies. De tests slagen.
+- [x] Deploy ze met `--use-api --remote=drdiccddawqszctkfmnc --yes`.
 
 ### Stap U.4: Het paneel Uitvragen in het project (bedrijf)
 
@@ -142,6 +142,6 @@ Dit test geen enkele taak vanzelf. Elke regel krijgt zijn test in de genoemde st
 - Wijzigen: `e2e/hoofdflow.spec.ts`, `e2e/planning.spec.ts`, `e2e/keten.spec.ts`, `e2e/support/flow.ts` en `supabase/admin/e2e-opruimen.sql`.
 
 - [ ] Run eerst in het project een telling van uitvragen zonder project. Staat daar iets dat nog loopt, dan stoppen en het aan Pascal laten zien.
-- [ ] Vraag Pascal om akkoord, en zet dan 0103 in het project.
+- [ ] Vraag Pascal om akkoord, en zet dan de migratie van U.8 (0104 of hoger, 0103 is van U.3) in het project.
 - [ ] Werk de e2e-tests bij. Run `npm run e2e`: alle drie slagen.
 - [ ] Run `npm run check` en `npm run db:test`: alles slaagt. Werk STAND, BOUWPLAN en ACTIES-PASCAL bij.

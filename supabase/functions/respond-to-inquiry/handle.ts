@@ -3,6 +3,8 @@
 // remark and the agreement that holds or other terms. The company hears it, by mail at most once a day,
 // with how many answers came in and never what they are. Per shift or day (P.11) a line is yes or no, and the
 // agreement, the proposal and the remark are the same on every line of a project; the database refuses others.
+// In an inquiry of a project (U.2) a line is yes, no or other times, and the company hears about answers once a day
+// from the daily run (ask_answer_mails): the database gives no mailTo then.
 import { z } from "zod";
 import { ok, readObject, siteOrigin } from "../_shared/http.ts";
 import { type DbResult, failFrom, type SessionDeps, sendAll, startWithSession } from "../_shared/inquiry.ts";
@@ -40,13 +42,17 @@ export const schema = z.object({
   inquiryId: z.string().uuid(),
   answers: z.array(z.object({
     itemId: z.string().uuid(),
-    answer: z.enum(["yes", "partly", "no"]),
+    answer: z.enum(["yes", "partly", "no", "times"]),
     days: z.array(day).max(366).optional(),
     note: z.string().trim().max(2000).optional(),
     agreementId: z.string().uuid().optional(),
     terms: z.record(z.string(), z.unknown()).optional(),
     termsNote: z.string().trim().max(2000).optional(),
-  })).min(1).max(500),
+    /** Ja met andere tijden in an inquiry of a project (J16, D4): his own start and end, a moment with a time zone. */
+    startsAt: z.string().datetime({ offset: true }).optional(),
+    endsAt: z.string().datetime({ offset: true }).optional(),
+  }).refine((a) => (a.answer === "times") === (a.startsAt !== undefined && a.endsAt !== undefined), { path: ["startsAt"] }))
+    .min(1).max(500),
 });
 
 /** An inquiry per shift has up to 500 lines, each with the remark and the terms of its project (P.11). */

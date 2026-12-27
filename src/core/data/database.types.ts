@@ -2504,6 +2504,7 @@ export type Database = {
           message: string | null
           names_given_at: string | null
           project_id: string
+          reminded_at: string | null
           sent_at: string
           sent_by: string | null
           state: Database["public"]["Enums"]["crew_request_state"]
@@ -2528,6 +2529,7 @@ export type Database = {
           message?: string | null
           names_given_at?: string | null
           project_id: string
+          reminded_at?: string | null
           sent_at?: string
           sent_by?: string | null
           state?: Database["public"]["Enums"]["crew_request_state"]
@@ -2550,6 +2552,7 @@ export type Database = {
           message?: string | null
           names_given_at?: string | null
           project_id?: string
+          reminded_at?: string | null
           sent_at?: string
           sent_by?: string | null
           state?: Database["public"]["Enums"]["crew_request_state"]
@@ -4147,6 +4150,7 @@ export type Database = {
           notification_item: Json | null
           notification_item_before_planning: Json | null
           notification_item_planning: Json | null
+          notification_item_without_ask: Json | null
           notification_item_without_crew_dates: Json | null
           notification_item_without_crew_jobs: Json | null
           notification_item_without_inquiry_team: Json | null
@@ -4159,6 +4163,7 @@ export type Database = {
           | "notification_item"
           | "notification_item_before_planning"
           | "notification_item_planning"
+          | "notification_item_without_ask"
           | "notification_item_without_crew_dates"
           | "notification_item_without_crew_jobs"
           | "notification_item_without_inquiry_team"
@@ -6958,6 +6963,50 @@ export type Database = {
       }
       archive_booking: { Args: { target_booking: string }; Returns: string }
       archive_work_role: { Args: { p_role: string }; Returns: string }
+      ask_answer_mails: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          emails: string[]
+          inquiry_id: string
+          project_id: string
+          project_name: string
+        }[]
+      }
+      ask_company_people: { Args: { p_inquiry: string }; Returns: string[] }
+      ask_item_line: { Args: { p_item: string }; Returns: Json }
+      ask_kind: { Args: { p_kind: string }; Returns: string }
+      ask_line: { Args: { p_response: string }; Returns: Json }
+      ask_mail_rows: {
+        Args: { p_ids: string[] }
+        Returns: {
+          actor_name: string
+          crew_request_id: string
+          day: string
+          feedback_by: string
+          first_day: string
+          inquiry_id: string
+          last_day: string
+          mail_kind: string
+          notification_id: string
+          org_name: string
+          person_name: string
+          preferred: boolean
+          project_id: string
+          project_name: string
+          shifts: Json
+          to_email: string
+        }[]
+      }
+      ask_recipient_lines: {
+        Args: { p_inquiry: string }
+        Returns: {
+          first_day: string
+          last_day: string
+          project_name: string
+          recipient_id: string
+          shifts: Json
+        }[]
+      }
       assign_crew_member: {
         Args: {
           p_actor: string
@@ -7390,6 +7439,10 @@ export type Database = {
       }
       client_reviews: { Args: { p_org: string }; Returns: Json }
       close_inquiry_as: {
+        Args: { p_action: string; p_actor: string; p_inquiry: string }
+        Returns: Json
+      }
+      close_inquiry_as_without_project: {
         Args: { p_action: string; p_actor: string; p_inquiry: string }
         Returns: Json
       }
@@ -8831,6 +8884,15 @@ export type Database = {
         }
         Returns: Json
       }
+      notification_item_without_ask: {
+        Args: {
+          n: Omit<
+            Database["public"]["Tables"]["notifications"]["Row"],
+            Database["public"]["Tables"]["notifications"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
       notification_item_without_crew_dates: {
         Args: {
           n: Omit<
@@ -9294,6 +9356,10 @@ export type Database = {
       }
       purge_expired: { Args: Record<PropertyKey, never>; Returns: Json }
       purge_test_mails: { Args: Record<PropertyKey, never>; Returns: number }
+      queue_ask_reminders: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       queue_review_asks: { Args: Record<PropertyKey, never>; Returns: Json }
       rate_limit_hit: {
         Args: {
@@ -9366,6 +9432,10 @@ export type Database = {
         Returns: Json
       }
       remind_inquiry_as: {
+        Args: { p_actor: string; p_inquiry: string; p_recipient?: string }
+        Returns: Json
+      }
+      remind_inquiry_as_without_project: {
         Args: { p_actor: string; p_inquiry: string; p_recipient?: string }
         Returns: Json
       }

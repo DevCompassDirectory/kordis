@@ -10039,7 +10039,7 @@ select test.ok('N757 het bedrijf stuurt een naam terug: de plek is weer open, de
   and test.got('n757') -> 'bySupplier' ->> 'code' = 'not_allowed'
   and (select state = 'open' and crew_member_id is null and last_reason = 'returned' and return_note = 'Liever iemand met ervaring'
          from crew_request_slots where id = test.id('slU'))
-  and exists (select 1 from notifications n where n.kind = 'crew_name_returned' and n.profile_id = test.id('USO')));
+  and exists (select 1 from notifications n where n.kind = 'crew_request_name_returned' and n.profile_id = test.id('USO')));
 
 -- An inquiry to a supplier only, and the old inquiry without a project as before.
 select test.put('shU3', (save_shift(test.id('UP'), test.id('prU'), null, current_date + 62, 'Afbouw', '08:00', '12:00',
@@ -10057,6 +10057,154 @@ select test.ok('N759 een uitvraag zonder project houdt de oude regels: de ja gel
   (select inquiry_hold_until(rc.id) = least(i.feedback_by, current_date + p.hold_days)
      from inquiry_recipients rc join inquiries i on i.id = rc.inquiry_id join connections c on c.id = rc.connection_id
      join profiles p on p.id = c.worker_profile_id where i.project_id is null limit 1));
+
+-- U.3 De mails en meldingen van de uitvraag van het project (migratie 0103, DATABASE 16.4)
+reset role;
+insert into test.ids select k, gen_random_uuid() from unnest(array['UZ4', 'UZ4org']) k;
+insert into auth.users (id, email) values (test.id('UZ4'), 'UZ4@test.nl');
+insert into profiles (id, first_name, last_name, email) values (test.id('UZ4'), 'UZ4', 'Test', 'UZ4@test.nl');
+insert into organizations (id, kind, name, can_host_projects, can_supply_crew, country_code, registration_kind, registration_number)
+values (test.id('UZ4org'), 'sole_trader', 'UZ4 Bouw', false, false, 'NL', 'kvk', '41000006');
+insert into org_members (org_id, profile_id, role) values (test.id('UZ4org'), test.id('UZ4'), 'owner');
+insert into connections (id, hiring_org_id, worker_org_id, worker_profile_id, initiated_by_side, state, accepted_at, created_by)
+values (test.put('cU4', gen_random_uuid()), test.id('UA'), test.id('UZ4org'), test.id('UZ4'), 'hiring_org', 'active', now(), test.id('UP'));
+select test.put('shU4', (save_shift(test.id('UP'), test.id('prU'), null, current_date + 62, 'Laden', '13:00', '17:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('rU'), 'count', 2))) ->> 'shiftId')::uuid);
+set role authenticated;
+select test.as('UP');
+select test.put('inqU2', (save_project_inquiry(test.id('prU'), null, null, current_date + 3,
+  jsonb_build_array(jsonb_build_object('shiftId', test.id('shU4'), 'roleId', test.id('rU'), 'slotCount', 2)),
+  jsonb_build_array(jsonb_build_object('connectionId', test.id('cU2')), jsonb_build_object('connectionId', test.id('cU4'))),
+  test.usup(1, '{}')) ->> 'inquiryId')::uuid);
+reset role;
+select test.keep('n760s', send_project_inquiry_as(test.id('UP'), test.id('inqU2'),
+  (select jsonb_object_agg(id::text, md5(id::text || 'u2')) from inquiry_recipients where inquiry_id = test.id('inqU2'))));
+create function test.u2item() returns uuid language sql stable security definer as $$
+  select id from inquiry_items where inquiry_id = test.id('inqU2') $$;
+create function test.u2resp(p_conn text) returns uuid language sql stable security definer as $$
+  select r.id from inquiry_responses r join inquiry_recipients rc on rc.id = r.recipient_id
+   where rc.inquiry_id = test.id('inqU2') and rc.connection_id = test.id(p_conn) $$;
+select test.ok('N760 per persoon wat hij gevraagd is: de shifts, de eerste en de laatste dag, het project',
+  (select count(*) = 2 and bool_and(project_name = 'Uitvraag' and first_day = current_date + 62
+          and shifts -> 0 ->> 'start' = '13:00' and jsonb_array_length(shifts) = 1)
+     from ask_recipient_lines(test.id('inqU2')))
+  and (select jsonb_array_length(shifts) = 2 from ask_recipient_lines(test.id('inqU')) l
+        join inquiry_recipients rc on rc.id = l.recipient_id where rc.connection_id = test.id('cU1'))
+  and (select jsonb_array_length(shifts) = 1 from ask_recipient_lines(test.id('inqU')) l
+        join inquiry_recipients rc on rc.id = l.recipient_id where rc.connection_id = test.id('cU2')));
+
+-- The mails of the company: the answers once a day.
+select respond_to_inquiry_as(test.id('UZ4'), test.id('inqU2'),
+  jsonb_build_array(jsonb_build_object('itemId', test.u2item(), 'answer', 'times', 'terms', test.uterms(),
+    'startsAt', ((current_date + 62) + time '14:00') at time zone 'Europe/Amsterdam',
+    'endsAt', ((current_date + 62) + time '17:00') at time zone 'Europe/Amsterdam')));
+select test.keep('n761', jsonb_build_object(
+  'first', (select jsonb_agg(jsonb_build_object('inquiry', a.inquiry_id, 'emails', to_jsonb(a.emails))) from ask_answer_mails() a),
+  'second', (select count(*) from ask_answer_mails())));
+select test.ok('N761 over nieuwe antwoorden een mail per dag aan wie het hoort, niet bij elk antwoord',
+  (select count(*) = 1 from jsonb_array_elements(test.got('n761') -> 'first') x where x ->> 'inquiry' = test.id('inqU2')::text
+     and x -> 'emails' @> '["uo@test.nl", "up@test.nl"]'::jsonb and not (x -> 'emails' @> '["ul@test.nl"]'::jsonb))
+  and (test.got('n761') ->> 'second')::int = 0);
+
+-- Herinneren: who did not answer, and the supplier with an open place; at most once a day.
+select test.put('slU2', (select s.id from crew_request_slots s join crew_requests r on r.id = s.crew_request_id
+                           where r.inquiry_id = test.id('inqU2')));
+select assign_crew_member(test.id('USO'), array[test.id('slU2')], test.id('cmUE'), null);
+select test.keep('n762', jsonb_build_object(
+  'lead', remind_inquiry_as(test.id('UL'), test.id('inqU2')),
+  'full', remind_inquiry_as(test.id('UP'), test.id('inqU2'))));
+select return_crew_name_as(test.id('UP'), test.id('slU2'), null);
+select test.keep('n762', test.got('n762') || jsonb_build_object(
+  'one', remind_inquiry_as(test.id('UP'), test.id('inqU2')),
+  'again', remind_inquiry_as(test.id('UP'), test.id('inqU2'))));
+select test.ok('N762 herinneren gaat naar wie niet antwoordde, en voor eigenaar en planner ook naar de leverancier met een open plek, een keer per dag',
+  test.got('n762') -> 'lead' -> 'recipients' = '["uz2@test.nl"]'::jsonb and test.got('n762') -> 'lead' -> 'suppliers' = '[]'::jsonb
+  and test.got('n762') -> 'one' ->> 'code' = 'ok' and test.got('n762') -> 'one' -> 'recipients' = '[]'::jsonb
+  and test.got('n762') -> 'one' -> 'suppliers' -> 0 ->> 'email' = 'uso@test.nl'
+  and test.got('n762') -> 'one' -> 'suppliers' -> 0 ->> 'requestId' = (select id::text from crew_requests where inquiry_id = test.id('inqU2'))
+  and jsonb_array_length(test.got('n762') -> 'one' -> 'suppliers') = 1 and test.got('n762') -> 'one' ->> 'projectName' = 'Uitvraag'
+  and test.got('n762') -> 'full' ->> 'reason' = 'reminded' and test.got('n762') -> 'again' ->> 'reason' = 'reminded');
+
+-- The daily run: a yes that lapses soon, then a yes that lapsed.
+update inquiry_responses set valid_until = current_date + 2 where id = test.u2resp('cU4');
+select test.keep('n763', jsonb_build_object('first', to_jsonb(queue_ask_reminders()), 'second', to_jsonb(queue_ask_reminders())));
+select test.keep('n763r', (select jsonb_agg(to_jsonb(m)) from ask_mail_rows(array(select jsonb_array_elements_text(test.got('n763') -> 'first')::uuid)) m));
+update inquiry_responses set valid_until = current_date - 1 where id = test.u2resp('cU4');
+select test.keep('n764', to_jsonb(queue_ask_reminders()));
+select test.keep('n764r', (select jsonb_agg(to_jsonb(m)) from ask_mail_rows(array(select jsonb_array_elements_text(test.got('n764'))::uuid)) m));
+select test.ok('N763 twee dagen voor de laatste dag van een ja hoort het bedrijf het, een keer',
+  jsonb_array_length(test.got('n763') -> 'first') = 2 and jsonb_array_length(test.got('n763') -> 'second') = 0
+  and (select bool_and(x ->> 'mail_kind' = 'ask.lapsing' and x ->> 'person_name' = 'UZ4 Test' and x ->> 'day' = (current_date + 2)::text)
+         from jsonb_array_elements(test.got('n763r')) x)
+  and (select array_agg(x ->> 'to_email' order by x ->> 'to_email') = array['uo@test.nl', 'up@test.nl'] from jsonb_array_elements(test.got('n763r')) x));
+select test.ok('N764 na de laatste dag vervalt de ja; de zzp''er hoort het met zijn shift en zijn eigen tijden',
+  (select outcome = 'lapsed' from inquiry_responses where id = test.u2resp('cU4'))
+  and jsonb_array_length(test.got('n764')) = 1 and test.got('n764r') -> 0 ->> 'mail_kind' = 'ask.lapsed'
+  and test.got('n764r') -> 0 ->> 'to_email' = 'uz4@test.nl' and test.got('n764r') -> 0 -> 'shifts' -> 0 ->> 'start' = '14:00'
+  and cardinality(queue_ask_reminders()) = 0);
+
+-- A changed shift: save_shift gives the notifications, with the shift.
+select respond_to_inquiry_as(test.id('UZ4'), test.id('inqU2'),
+  jsonb_build_array(jsonb_build_object('itemId', test.u2item(), 'answer', 'yes', 'terms', test.uterms())));
+select test.keep('n765', save_shift(test.id('UP'), test.id('prU'), test.id('shU4'), current_date + 62, 'Laden', '12:00', '17:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('rU'), 'count', 2))));
+select test.keep('n765r', (select jsonb_agg(to_jsonb(m)) from ask_mail_rows(array(select jsonb_array_elements_text(test.got('n765') -> 'notificationIds')::uuid)) m));
+select test.ok('N765 een gewijzigde shift geeft de mail met de nieuwe tijden en de dag',
+  (select count(*) = 1 from jsonb_array_elements(test.got('n765r')) x
+    where x ->> 'mail_kind' = 'ask.shiftChanged' and x ->> 'to_email' = 'uz4@test.nl' and x ->> 'day' = (current_date + 62)::text
+      and x -> 'shifts' -> 0 ->> 'start' = '12:00'));
+
+-- Akkoord en dit keer niet: the shifts in the answer, and the mails for who had a yes on a full line.
+select test.keep('n766', (select jsonb_agg(to_jsonb(m)) from ask_mail_rows(array(
+  select n.id from notifications n where n.kind = 'inquiry_not_this_time' and n.subject_id = test.id('inqU'))) m));
+select test.keep('n766c', (select jsonb_agg(to_jsonb(m)) from ask_mail_rows(array(
+  select n.id from notifications n where n.subject_id = test.id('crU') and n.kind in ('crew_request_received', 'crew_request_name_returned'))) m));
+select test.ok('N766 dit keer niet omdat de regel vol is, met zijn shift; de leverancier: de aanvraag met voorkeur, de teruggestuurde naam',
+  (select count(*) = 1 from jsonb_array_elements(test.got('n766')) x
+    where x ->> 'mail_kind' = 'ask.notThisTime' and x ->> 'to_email' = 'uz2@test.nl' and jsonb_array_length(x -> 'shifts') = 1)
+  and (select count(*) = 1 from jsonb_array_elements(test.got('n766c')) x
+        where x ->> 'mail_kind' = 'ask.supplierNew' and (x ->> 'preferred')::boolean and x ->> 'to_email' = 'uso@test.nl'
+          and x ->> 'actor_name' = 'UP Test')
+  and (select count(*) = 1 from jsonb_array_elements(test.got('n766c')) x
+        where x ->> 'mail_kind' = 'ask.nameReturned' and jsonb_array_length(x -> 'shifts') = 1)
+  and test.got('n766')::text not like '%4000%' and test.got('n766c')::text not like '%3500%');
+
+-- The notifications in the app.
+select test.as('UP');
+select test.keep('n767', jsonb_build_object(
+  'answered', (select notification_item(n) from notifications n
+                where n.profile_id = test.id('UP') and n.kind = 'inquiry_answered' and n.subject_id = test.id('inqU2') limit 1),
+  'lapsing', (select notification_item(n) from notifications n
+               where n.profile_id = test.id('UP') and n.kind = 'inquiry_lapsing' and n.subject_id = test.id('inqU2') limit 1)));
+select test.as('UZ4');
+select test.keep('n767w', (select notification_item(n) from notifications n
+                            where n.profile_id = test.id('UZ4') and n.kind = 'inquiry_shift_changed' and n.subject_id = test.id('inqU2') limit 1));
+reset role;
+select test.ok('N767 een melding over een uitvraag van het project heeft de woorden van Uitvragen en leidt naar het project',
+  test.got('n767') -> 'answered' ->> 'kind' = 'ask_answered' and test.got('n767') -> 'answered' -> 'vars' ->> 'projectName' = 'Uitvraag'
+  and test.got('n767') -> 'answered' -> 'target' ->> 'tab' = 'ask'
+  and test.got('n767') -> 'answered' -> 'target' ->> 'projectId' = test.id('prU')::text
+  and test.got('n767') -> 'lapsing' ->> 'kind' = 'ask_lapsing' and test.got('n767') -> 'lapsing' -> 'target' ->> 'tab' = 'team'
+  and test.got('n767') -> 'lapsing' -> 'vars' ->> 'name' = 'UZ4 Test'
+  and test.got('n767w') ->> 'kind' = 'ask_shift_changed' and test.got('n767w') -> 'vars' ->> 'date' = (current_date + 62)::text
+  and test.got('n767w') -> 'target' ->> 'inquiryId' = test.id('inqU2')::text and test.got('n767w') ->> 'group' = 'inquiry');
+
+-- Sluiten: every yes stays, who did not answer hears it, the open places of the supplier lapse.
+select respond_to_inquiry_as(test.id('UZ4'), test.id('inqU2'),
+  jsonb_build_array(jsonb_build_object('itemId', test.u2item(), 'answer', 'yes', 'terms', test.uterms())));
+select test.keep('n768', jsonb_build_object(
+  'cancel', close_inquiry_as(test.id('UP'), test.id('inqU2'), 'cancel'),
+  'close', close_inquiry_as(test.id('UP'), test.id('inqU2'), 'close')));
+select test.keep('n768r', (select jsonb_agg(to_jsonb(m)) from ask_mail_rows(array(select jsonb_array_elements_text(test.got('n768') -> 'close' -> 'notificationIds')::uuid)) m));
+select test.ok('N768 sluiten laat elke ja staan, wie niet antwoordde en de leverancier horen het, open plekken vervallen',
+  test.got('n768') -> 'cancel' ->> 'code' = 'invalid_input' and test.got('n768') -> 'close' ->> 'code' = 'ok'
+  and test.got('n768') -> 'close' -> 'recipients' = '["uz2@test.nl"]'::jsonb
+  and (select outcome is null and answer = 'yes' from inquiry_responses where id = test.u2resp('cU4'))
+  and (select count(*) = 1 and bool_and(x ->> 'to_email' = 'uz2@test.nl') from jsonb_array_elements(test.got('n768r')) x where x ->> 'mail_kind' = 'ask.closed')
+  and (select count(*) = 1 from jsonb_array_elements(test.got('n768r')) x where x ->> 'mail_kind' = 'ask.supplierClosed')
+  and not exists (select 1 from crew_requests r join crew_request_slots s on s.crew_request_id = r.id
+                   where r.inquiry_id = test.id('inqU2') and s.state = 'open')
+  and (select state = 'cancelled' from crew_requests where inquiry_id = test.id('inqU2')));
 
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;

@@ -761,6 +761,29 @@ describe("the sentences and the places (3.3)", () => {
     }
   });
 
+  it("the inquiry of a project (U.3): its own sentences, to Uitvragen or Inplannen, the zzp'er to his inquiry", () => {
+    const kinds = [
+      "ask_received", "ask_answered", "ask_not_this_time", "ask_closed", "ask_shift_changed", "ask_lapsed", "ask_lapsing",
+      "crew_request_name_returned", "crew_request_closed",
+    ];
+    for (const kind of kinds) {
+      const sentence = sentenceOf(
+        item({ kind, group: "inquiry", vars: { orgName: "Bedrijf A", projectName: "Zomerfestival", name: "Jan", date: "2027-03-03" } }),
+        name as never,
+      );
+      expect(sentence.key).not.toBe("notifications.gone");
+      expect(sentence.key).toMatch(/^notification\.ask\./);
+    }
+    expect(targetOf(item({ kind: "ask_answered", group: "inquiry", target: { side: "hiring", projectId: "p1", tab: "ask" } })))
+      .toBe("/projecten/p1/uitvragen");
+    expect(targetOf(item({ kind: "ask_lapsing", group: "inquiry", target: { side: "hiring", projectId: "p1", tab: "team" } })))
+      .toBe("/projecten/p1/team");
+    expect(targetOf(item({ kind: "ask_shift_changed", group: "inquiry", target: { side: "worker", inquiryId: "i1" } })))
+      .toBe("/mijn-uitvragen/i1");
+    expect(targetOf(item({ kind: "crew_request_name_returned", group: "crew", target: { side: "supplier", crewRequestId: "q1" } })))
+      .toBe("/aanvragen/q1");
+  });
+
   it("groups per day, newest first", () => {
     expect(groupByDay(week).map((g) => [g.day, g.items.length])).toEqual([
       ["2026-12-24", 2],

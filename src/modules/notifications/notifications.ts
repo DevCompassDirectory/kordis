@@ -162,6 +162,14 @@ const sentences: Record<string, SentenceKey> = {
   inquiry_not_this_time: "notification.inquiry.notThisTime",
   inquiry_closed: "notification.inquiry.closed",
   inquiry_cancelled: "notification.inquiry.cancelled",
+  // The inquiry of a project (J16, TEKSTEN-MAILS 8c): the database gives these kinds for it (0103).
+  ask_received: "notification.ask.received",
+  ask_answered: "notification.ask.answered",
+  ask_not_this_time: "notification.ask.notThisTime",
+  ask_closed: "notification.ask.closed",
+  ask_shift_changed: "notification.ask.shiftChanged",
+  ask_lapsed: "notification.ask.lapsed",
+  ask_lapsing: "notification.ask.lapsing",
   deadline_certificate: "notification.deadline.certificate",
   deadline_certificate_other: "notification.deadline.certificateOther",
   deadline_intake: "notification.deadline.intake",
@@ -213,6 +221,8 @@ const sentences: Record<string, SentenceKey> = {
   crew_request_shift_changed: "notification.crewRequest.shiftChanged",
   crew_request_cancelled: "notification.crewRequest.cancelled",
   crew_request_slot_cancelled: "notification.crewRequest.slotCancelled",
+  crew_request_name_returned: "notification.ask.nameReturned",
+  crew_request_closed: "notification.ask.supplierClosed",
   // A zzp'er who said no to one or more shifts of the job the supplier gave him (0085): to the request (J12).
   crew_job_shifts_declined: "notification.crewRequest.jobShiftsDeclined",
   // Berichten (J8, P.14): never the text of a message. {name} is the other, as Berichten calls him.
@@ -311,7 +321,7 @@ export function targetOf(item: NotificationItem): string | null {
   if (t.projectId) {
     if (t.bookingId) return `${href("projectTeam", { id: t.projectId })}?persoon=${t.bookingId}`;
     // What a supplier answers to a request waits in Uitvragen, where the request was made (P.24).
-    if (askAnswers.has(item.kind)) return href("projectAsk", { id: t.projectId });
+    if (askAnswers.has(item.kind) || t.tab === "ask") return href("projectAsk", { id: t.projectId });
     return t.tab === "team" ? href("projectTeam", { id: t.projectId }) : href("project", { id: t.projectId });
   }
   if (t.side === "member") return href("agenda");

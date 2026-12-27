@@ -6,6 +6,7 @@
 import { hasSecret } from "../_shared/admin.ts";
 import { fail, ok } from "../_shared/http.ts";
 import { type Reminder, reminderMail } from "../_shared/mail/reminderMails.ts";
+import { type AskMailRow, askAnswersMail, mailAsks } from "../_shared/mail/askMails.ts";
 import { type CrewMailRow, crewMail } from "../_shared/mail/crewMails.ts";
 import { type PlanningMailRow, planningMail } from "../_shared/mail/planningMails.ts";
 import { mailReviews, type ReviewMailRow } from "../_shared/mail/reviewMails.ts";
@@ -32,6 +33,19 @@ export interface Deps {
   reviewAsks?: () => Promise<string[]>;
   /** What each mail of the terugblik needs (review_mail_rows, 0090). */
   reviewRows?: (ids: string[]) => Promise<ReviewMailRow[]>;
+  /** The inquiry of a project (0103): a yes that lapses soon or lapsed, the new notifications (queue_ask_reminders). */
+  queueAsks?: () => Promise<string[]>;
+  askRows?: (ids: string[]) => Promise<AskMailRow[]>;
+  /** At most one mail a day per inquiry of a project about new answers (ask_answer_mails). */
+  answerMails?: () => Promise<AnswerMail[]>;
+}
+
+/** What ask_answer_mails (0103) gives per inquiry. */
+export interface AnswerMail {
+  inquiry_id: string;
+  project_id: string;
+  project_name: string;
+  emails: string[];
 }
 
 export async function handle(request: Request, deps: Deps): Promise<Response> {
@@ -111,6 +125,29 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
       .catch(() => ({ sent: 0, failed: 0 }));
     mailed += reviews.sent;
     failed += reviews.failed;
+  }
+  // Uitvragen (TEKSTEN-MAILS 8c): two days before the last day of a yes to the company, after it to the zzp'er; more
+  // for one person and project in this run are one mail.ask.lapsingMany. Then mail.ask.answers, once a day per inquiry.
+  if (deps.queueAsks && deps.askRows) {
+    const ids = await deps.queueAsks().catch(() => {
+      deps.log("send-reminders: queue_ask_reminders failed");
+      return [] as string[];
+    });
+    const rows = ids.length ? await deps.askRows(ids).catch(() => [] as AskMailRow[]) : [];
+    mailed += await mailAsks(rows, { send: deps.send, markMailed: deps.emailed }, deps.origin).catch(() => 0);
+  }
+  if (deps.answerMails) {
+    const due = await deps.answerMails().catch(() => {
+      deps.log("send-reminders: ask_answer_mails failed");
+      return [] as AnswerMail[];
+    });
+    for (const inquiry of due) {
+      for (const to of inquiry.emails) {
+        const result = await deps.send(askAnswersMail(deps.origin, to, inquiry.project_id, inquiry.project_name)).catch(() => ({ sent: false }));
+        if (result.sent) mailed++;
+        else failed++;
+      }
+    }
   }
   return ok({ made: reminders.length, mailed, failed }, headers);
 }
