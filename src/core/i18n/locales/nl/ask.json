@@ -271,5 +271,8 @@
   "letKnow.action": "Laten weten",
   "can.lapsing_one": "De ja van {name} vervalt over {count} dag",
   "can.lapsing_other": "De ja van {name} vervalt over {count} dagen",
-  "can.lapsingToday": "Vandaag kun je voor het laatst akkoord geven op de ja van {name}"
+  "can.lapsingToday": "Vandaag kun je voor het laatst akkoord geven op de ja van {name}",
+  "can.openPlaces_one": "{count} open plek",
+  "can.openPlaces_other": "{count} open plekken",
+  "can.openHint": "Kies hieronder wie erop komt, of kies iemand uit je team"
 }

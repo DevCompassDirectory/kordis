@@ -69,35 +69,6 @@ Sinds 27-12 heeft het project vier stappen: Opzet, Uitvragen, Inplannen en Rond 
 | `project.steps.ask` | Uitvragen |
 | `project.steps.ask.question` | Wie kan er? |
 | `project.steps.next.ask` | Volgende: uitvragen |
-| `team.ask.lead` | Vraag je netwerk wie er kan. Kies de open plekken en maak een uitvraag aan zzp'ers, of vraag crew aan bij een leverancier. Wie ja zegt of wie een leverancier noemt, plan je daarna in bij Inplannen. |
-| `team.ask.places` | Open plekken |
-| `team.ask.places.none` | Er is geen open plek die nog niet is gevraagd. |
-| `team.ask.place.open_one` | {count} open |
-| `team.ask.place.open_other` | {count} open |
-| `team.ask.chosen_one` | {count} plek gekozen |
-| `team.ask.chosen_other` | {count} plekken gekozen |
-| `team.ask.inquiry` | Uitvraag maken |
-| `team.ask.crew` | Crew aanvragen |
-| `team.ask.inquiries` | Uitvragen van dit project |
-| `team.ask.inquiries.none` | Nog geen uitvraag voor dit project. |
-| `team.ask.inquiry.untitled` | Uitvraag zonder titel |
-| `team.ask.inquiry.draft` | Concept |
-| `team.ask.inquiry.sent` | Verstuurd op {date}, {answered} van {people} hebben geantwoord |
-| `team.ask.inquiry.continue` | Verder |
-| `team.ask.inquiry.answers` | Bekijk antwoorden |
-| `team.ask.requests` | Crewaanvragen |
-| `team.ask.requests.none` | Nog geen crewaanvraag voor dit project. |
-| `team.ask.request.sent_one` | Verstuurd op {date}, {count} plek |
-| `team.ask.request.sent_other` | Verstuurd op {date}, {count} plekken |
-| `team.ask.request.names` | Bekijk namen |
-| `team.ask.request.more` | Plekken bijvragen |
-| `team.ask.request.more.choose` | Kies eerst bij Open plekken welke plekken je erbij vraagt. |
-| `team.ask.request.withdraw` | Intrekken |
-| `team.ask.next` | Naar Inplannen |
-| `team.crew.more.title` | Plekken bijvragen bij {supplier} |
-| `team.crew.more.lead` | De nieuwe plekken komen in de lopende aanvraag. {supplier} krijgt een melding en ziet ze in dezelfde aanvraag. |
-| `team.crew.more.send` | Plekken bijvragen |
-| `team.crew.more.done` | {supplier} ziet de nieuwe plekken in dezelfde aanvraag. |
 | `team.plan.ask` | Nog mensen nodig? Vraag ze uit bij Uitvragen. |
 | `team.plan.ask.action` | Naar Uitvragen |
 | `team.plan.confirm` | Alles ingepland? Rond de dossiers af en bevestig de planning bij Rond maken. |
@@ -376,18 +347,11 @@ Voor de zzp'er (D2, F4), de medewerker en het crewlid (G1). De woorden volgen F4
 | Sleutel | Tekst |
 |---|---|
 | `team.waiting.title` | Wat op je wacht |
-| `team.waiting.answers_one` | {count} antwoord op een uitvraag |
-| `team.waiting.answers_other` | {count} antwoorden op een uitvraag |
-| `team.waiting.answers.action` | Bekijk antwoorden |
-| `team.waiting.inquiryDraft` | Een uitvraag in concept |
-| `team.waiting.inquiryDraft.action` | Verder |
 | `team.waiting.proposal` | {name} stelt andere dagen of tijden voor |
 | `team.waiting.proposal.action` | Bekijk voorstel |
 | `team.waiting.signedOff` | {name} heeft zich afgemeld voor {shift} |
 | `team.waiting.signedOff.action` | Vervanger kiezen |
 | `team.waiting.signedOff.crew` | Iemand van {supplier} heeft zich afgemeld voor {shift}. {supplier} kiest wie de plek overneemt. |
-| `team.waiting.names` | {supplier} heeft namen gegeven |
-| `team.waiting.names.action` | Bekijk namen |
 | `team.waiting.changed` | {name} heeft nog niet geantwoord op de nieuwe tijden van {shift} |
 | `team.waiting.changed.action` | Herinner |
 | `team.waiting.noAnswer` | {shift} is begonnen zonder antwoord van {name} op de nieuwe tijden. De oude tijden gelden. |
@@ -422,8 +386,6 @@ Voor de zzp'er (D2, F4), de medewerker en het crewlid (G1). De woorden volgen F4
 | `team.who.title` | Wie zet je op deze plekken |
 | `team.who.tab.staff` | Eigen mensen |
 | `team.who.tab.network` | Netwerk |
-| `team.who.tab.inquiry` | Uitvraag |
-| `team.who.tab.crew` | Crew aanvragen |
 | `team.who.search` | Zoek op naam |
 | `team.who.filter.role` | Heeft de rol |
 | `team.who.filter.free` | Kan op deze shifts |
@@ -446,10 +408,6 @@ Voor de zzp'er (D2, F4), de medewerker en het crewlid (G1). De woorden volgen F4
 | `team.who.network.note` | Je nodigt uit voor de gekozen shifts. Hij zegt per shift of hij komt. |
 | `team.who.network.hasJob` | Heeft al een klus op dit project. De gekozen shifts komen bij zijn klus, en hij zegt per shift of hij komt. De afspraken blijven die van zijn klus. |
 | `team.who.network.added` | De shifts staan bij de klus van {name}. Tot hij antwoordt, staan de plekken op Uitgenodigd. |
-| `team.who.inquiry.note` | Vraag meer mensen tegelijk wie kan. De gekozen plekken staan er al in. |
-| `team.who.inquiry.start` | Uitvraag maken |
-| `team.who.inquiry.untilLinked` | Vraag meer mensen tegelijk wie kan. In de uitvraag kies je zelf de dagen en de rollen. |
-| `team.who.crew.note` | Vraag een crew-leverancier om mensen voor de gekozen plekken. De plekken staan op Aangevraagd tot hij namen geeft. |
 
 Bij een botsing staan `status.slot.clash.ownProject` en `status.slot.clash.busy`, zoals in de planning.
 
@@ -459,20 +417,6 @@ Bij een botsing staan `status.slot.clash.ownProject` en `status.slot.clash.busy`
 
 | Sleutel | Tekst |
 |---|---|
-| `team.crew.title` | Crew aanvragen |
-| `team.crew.supplier` | Bij welke leverancier |
-| `team.crew.supplier.none` | Je werkt nog met geen enkele crew-leverancier in Kordis. Voeg er een toe bij Afspraken met crew-leveranciers. |
-| `team.crew.supplier.none.link` | Naar Afspraken met crew-leveranciers |
-| `team.crew.ask` | Wat je vraagt |
-| `team.crew.ask.row` | {count} × {role} op {shift} |
-| `team.crew.agreement` | Jullie afspraak |
-| `team.crew.agreement.none` | Er is geen vaste afspraak met deze leverancier. Er staat dan geen prijs bij de aanvraag. |
-| `team.crew.agreement.noPrice` | De prijs van deze aanvraag zien de eigenaar en de planners. |
-| `team.crew.message` | Bericht aan de leverancier |
-| `team.crew.send` | Aanvraag versturen |
-| `team.crew.done` | De aanvraag is verstuurd. De plekken staan op Aangevraagd tot {supplier} namen geeft. |
-| `team.crew.names.title` | Namen van {supplier} |
-| `team.crew.names.body` | Je ziet de namen en of er een vereist certificaat ontbreekt. De rest regelt de leverancier met zijn mensen. |
 | `team.crew.cancelSlot` | Plek intrekken |
 | `team.crew.cancelSlot.title` | Deze plek intrekken |
 | `team.crew.cancelSlot.body` | {supplier} krijgt een melding en de plek is daarna open. |
@@ -492,9 +436,6 @@ Het paneel Crew aanvragen (`team.crew.*`, behalve `team.crew.cancelSlot*`, want 
 
 | Sleutel | Tekst |
 |---|---|
-| `team.answers.title` | Antwoorden op de uitvraag |
-| `team.answers.otherProjects_one` | Deze uitvraag gaat ook over {count} ander project. |
-| `team.answers.otherProjects_other` | Deze uitvraag gaat ook over {count} andere projecten. |
 | `team.proposal.title` | Voorstel van {name} |
 | `team.proposal.asked` | Gevraagd |
 | `team.proposal.offered` | Zijn voorstel |
@@ -967,6 +908,9 @@ Staat er niemand onder Kan en zijn er nog open plekken, dan staat er `team.plan.
 | `ask.can.limit_other` | Je koos er {count}: er zijn {count} plekken open. |
 | `ask.can.showAll` | Toon alle {count} |
 | `ask.can.showLess` | Toon minder |
+| `ask.can.openPlaces_one` | {count} open plek |
+| `ask.can.openPlaces_other` | {count} open plekken |
+| `ask.can.openHint` | Kies hieronder wie erop komt, of kies iemand uit je team |
 
 Bij de rol staat ook `team.role.needed` ({count} nodig) en `team.day.open` ({count} open). Het menu van een regel heet `ask.recipient.menu` (Meer voor {name}).
 
@@ -1524,10 +1468,6 @@ In dit hoofdstuk vervangt een sleutel in de kolom Vervangt bij de bouw de oude a
 
 | Sleutel | Tekst |
 |---|---|
-| `inquiries.choose.title` | Voor welk project is de uitvraag? |
-| `inquiries.choose.body` | Een uitvraag begint in Uitvragen van een project, met de open plekken. Andere projecten zet je er daarna bij. |
-| `inquiries.choose.project` | Project |
-| `inquiries.choose.none` | Je hebt geen project met dagen en open plekken. Zet eerst de dagen en de shifts van een project klaar. |
 | `inquiries.choose.submit` | Naar Uitvragen |
 
 | Sleutel | Tekst | Vervangt bij de bouw |
@@ -1538,12 +1478,7 @@ In dit hoofdstuk vervangt een sleutel in de kolom Vervangt bij de bouw de oude a
 
 Wie `/uitvragen/:id` opent bij een uitvraag over meer projecten, krijgt deze lijst. Per project staat `inquiries.row.places`. Het paneel in Inhuur gebruikt `inquiry.projects.toTeam` voor de link naar een ander project.
 
-| Sleutel | Tekst |
-|---|---|
-| `inquiry.projects.title_one` | Deze uitvraag gaat over {count} project |
-| `inquiry.projects.title_other` | Deze uitvraag gaat over {count} projecten |
-| `inquiry.projects.lead` | Per project zie je de antwoorden en wijs je toe in Uitvragen. |
-| `inquiry.projects.toTeam` | Naar Uitvragen van {project} |
+Vervallen in U.8: een uitvraag hoort sinds U.8 bij een project (J16, ARCHITECTUUR 3.137).
 
 `inquiry.projects.*` vervalt in U.8: een uitvraag hoort sinds U.1 bij een project (KE-23 vervalt).
 
@@ -1551,53 +1486,19 @@ Wie `/uitvragen/:id` opent bij een uitvraag over meer projecten, krijgt deze lij
 
 `inquiry.new.what.need.shifts` staat bij een regel met shifts. Bij een regel met dagen blijft `inquiry.new.what.need`.
 
-| Sleutel | Tekst |
-|---|---|
-| `inquiry.new.fromTeam` | De plekken die je in Uitvragen koos, staan er al. |
-| `inquiry.new.line.shift` | {count} × {role} op {shift}, {date} |
-| `inquiry.new.line.day` | {count} × {role} op {date} |
-| `inquiry.new.what.need.shifts` | {needed} nodig, {filled} bezet |
-| `inquiry.new.name.hint` | Leeg laten mag. Dan heet de uitvraag naar het project. |
-| `inquiry.new.group.days_one` | {count} dag: {from} |
-| `inquiry.new.group.days_other` | {count} dagen: {from} tot en met {to} |
-| `inquiry.new.group.open` | {open} open |
-| `inquiry.new.group.perDay` | Per dag kiezen |
-| `inquiry.new.group.together` | Alle dagen samen |
-| `inquiry.new.who.search` | Zoek op naam |
-| `inquiry.new.who.onlyAvailable` | Alleen wie op alle gevraagde dagen kan |
-| `inquiry.new.who.chooseAll` | Kies deze {count} |
-| `inquiry.new.who.chosen_one` | {count} gekozen |
-| `inquiry.new.who.chosen_other` | {count} gekozen |
-| `inquiry.new.who.can` | Kan op {can} van {total} dagen |
-| `inquiry.new.who.nobody` | Niemand gevonden. Zoek op een andere naam of zet het filter uit. |
-| `inquiry.new.other` | Andere projecten erbij |
-| `inquiry.new.other.hint` | Kies per project de shifts of dagen met een open plek. |
-| `inquiry.new.other.lead` | Je zet er alleen projecten bij waarvan jij de projectleider bent. |
-| `inquiry.new.other.none` | Er is geen ander project met een open plek. |
+Vervallen in U.8: een uitvraag hoort sinds U.8 bij een project (J16, ARCHITECTUUR 3.137).
 
-| Sleutel | Tekst | Vervangt bij de bouw |
-|---|---|---|
-| `inquiry.new.error.items.shifts` | Kies minstens een shift of dag met een open plek. | `inquiry.new.error.items` |
-| `inquiry.new.saved.planning` | Het concept is bewaard. Je vindt het in Uitvragen bij Wat op je wacht. | `inquiry.new.saved` |
-| `inquiry.new.done.planning_one` | De uitvraag is verstuurd naar {count} persoon. De plekken staan in Inplannen op Uitgevraagd. | `inquiry.new.done` |
-| `inquiry.new.done.planning_other` | De uitvraag is verstuurd naar {count} mensen. De plekken staan in Inplannen op Uitgevraagd. | `inquiry.new.done` |
+Vervallen in U.8: een uitvraag hoort sinds U.8 bij een project (J16, ARCHITECTUUR 3.137).
 
 De sleutels van Maken (E14) hierboven vervallen in U.8, met het paneel Uitvraag: het paneel Uitvragen gebruikt `ask.panel.*`, `ask.who.*` en `ask.send.*` (hoofdstuk 3a).
 
 ### Antwoorden en toewijzen, als paneel in Inhuur (E15)
 
-| Sleutel | Tekst |
-|---|---|
-| `inquiry.assign.partly` | Toewijzen zet {name} op de shifts die hij kon. De rest blijft open. |
-| `inquiry.answer.alsoProject` | Zei ook ja op {project}, op dezelfde tijd |
-| `inquiry.scope.allProjects_one` | Dit geldt ook voor het andere project van deze uitvraag. |
-| `inquiry.scope.allProjects_other` | Dit geldt ook voor de {count} andere projecten van deze uitvraag. |
+Vervallen in U.8: een uitvraag hoort sinds U.8 bij een project (J16, ARCHITECTUUR 3.137).
 
 `inquiry.scope.allProjects` staat in het venster bij Uitvraag sluiten en bij Uitvraag intrekken, onder `inquiry.close.body` en `inquiry.cancel.body`.
 
-| Sleutel | Tekst | Vervangt bij de bouw |
-|---|---|---|
-| `inquiry.assign.done.planning` | {name} is toegewezen en staat op de plekken als Geaccepteerd. | `inquiry.assign.done` |
+Vervallen in U.8: een uitvraag hoort sinds U.8 bij een project (J16, ARCHITECTUUR 3.137).
 
 De sleutels van Antwoorden en toewijzen (E15) hierboven vervallen in U.8: akkoord geven gebeurt in Inplannen met `ask.approve.*` (hoofdstuk 3b).
 
@@ -1794,34 +1695,15 @@ Een uitvraag zonder shifts houdt de teksten van TEKSTEN-APP-M2B 6. Kan ik en Kan
 
 ### De pagina
 
-| Sleutel | Tekst |
-|---|---|
-| `answer.lead.shifts` | Zeg per shift of per dag of je kan. {orgName} koppelt terug voor {date}. |
-| `answer.means.shifts` | Een ja is je akkoord op de klus, als je voor {date} wordt toegewezen. Tot die dag houd je de shifts vrij waarop je ja zegt. Daarna ben je weer vrij. |
-| `answer.project.shifts_one` | {count} shift, {answered} beantwoord |
-| `answer.project.shifts_other` | {count} shifts, {answered} beantwoord |
-| `answer.project.days_one` | {count} dag, {answered} beantwoord |
-| `answer.project.days_other` | {count} dagen, {answered} beantwoord |
-| `answer.day` | {weekday} {date} |
-| `answer.line.day` | Deze dag |
-| `answer.otherTimes` | Kan je op andere tijden? Zeg dan Kan ik niet, of schrijf het in de opmerking. Na het toewijzen kun je op de klus andere tijden voorstellen. |
+Vervallen in U.8: een uitvraag hoort sinds U.8 bij een project (J16, ARCHITECTUUR 3.137).
 
 ### Kan ik alles, Kan ik niets
 
-| Sleutel | Tekst |
-|---|---|
-| `answer.all.yes` | Kan ik alles |
-| `answer.all.yes.done` | Alle shifts van {projectName} staan op Kan ik. Pas aan wat niet klopt. |
-| `answer.all.no` | Kan ik niets |
-| `answer.all.no.done` | Alle shifts van {projectName} staan op Kan ik niet. Pas aan wat niet klopt. |
+Vervallen in U.8: een uitvraag hoort sinds U.8 bij een project (J16, ARCHITECTUUR 3.137).
 
 ### Standen
 
-| Sleutel | Tekst |
-|---|---|
-| `answer.assigned.shifts_one` | Toegewezen op {count} shift. Bekijk de klus. |
-| `answer.assigned.shifts_other` | Toegewezen op {count} shifts. Bekijk de klus. |
-| `answer.agenda.own` | Botst met een afspraak in {calendar} |
+Vervallen in U.8: een uitvraag hoort sinds U.8 bij een project (J16, ARCHITECTUUR 3.137).
 
 Bij een shift waarop hij ja zei en niet is toegewezen, staat `status.answer.not_this_time`. De andere botsingen zijn `answer.agenda.job`, `answer.agenda.block` en `answer.agenda.hold`, met `answer.agenda.note` eronder.
 
@@ -1829,9 +1711,7 @@ Bij een shift waarop hij ja zei en niet is toegewezen, staat `status.answer.not_
 
 F8 gebruikt de teksten van D4 (hoofdstuk 15). Daarbij:
 
-| Sleutel | Tekst |
-|---|---|
-| `answer.sameTime` | Je zegt ja op twee shifts die tegelijk zijn. Dat mag. {orgName} ziet het en kiest. |
+Vervallen in U.8: een uitvraag hoort sinds U.8 bij een project (J16, ARCHITECTUUR 3.137).
 
 ## 17. Werk-paspoort (F1)
 

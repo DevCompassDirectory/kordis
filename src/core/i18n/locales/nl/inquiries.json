@@ -1,6 +1,5 @@
 {
   "title": "Uitvragen",
-  "create": "Uitvraag maken",
   "tab.draft": "Concept",
   "tab.running": "Loopt",
   "tab.closed": "Gesloten",
@@ -13,7 +12,6 @@
   "row.toAssign": "{count} antwoorden om toe te wijzen",
   "row.lapsed": "De termijn is voorbij. De toezeggingen gelden niet meer.",
   "empty.title": "Nog geen uitvragen",
-  "empty.body": "Stuur een lijst met projecten naar je netwerk en zie wie waar kan. Zonder na te bellen.",
   "empty.noNetwork": "Je netwerk is nog leeg. Nodig eerst mensen uit.",
   "row.untitled": "{count} projecten, {from} tot en met {to}",
   "row.created": "Concept van {date}",
@@ -23,14 +21,9 @@
   "toNetwork": "Naar je netwerk",
   "toProjects": "Naar je projecten",
   "empty.tab": "In deze tab staat nu niets.",
-  "choose.title": "Voor welk project is de uitvraag?",
-  "choose.body": "Een uitvraag begint in Uitvragen van een project, met de open plekken. Andere projecten zet je er daarna bij.",
-  "choose.project": "Project",
-  "choose.none": "Je hebt geen project met dagen en open plekken. Zet eerst de dagen en de shifts van een project klaar.",
   "choose.submit": "Naar Uitvragen",
   "empty.body.planning": "Een uitvraag begin je in Uitvragen van een project, met de open plekken. Hier zie je al je uitvragen bij elkaar.",
   "row.lapsed.short": "Termijn voorbij",
   "row.label.answers": "Antwoorden",
-  "row.label.places": "Plekken",
-  "row.open": "Uitvraag openen"
+  "row.label.places": "Plekken"
 }

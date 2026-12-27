@@ -89,9 +89,11 @@ export const paths = {
   projectRoleNew: { path: "/projecten/:id/rollen/nieuw", page: "E11", kind: "app" },
   networkPerson: { path: "/netwerk/:id", page: "E12", kind: "app" },
   inquiries: { path: "/uitvragen", page: "E13", kind: "app" },
-  inquiryNew: { path: "/uitvragen/nieuw", page: "E14", kind: "app" },
-  inquiryEdit: { path: "/uitvragen/:id/bewerken", page: "E14", kind: "app" },
-  inquiry: { path: "/uitvragen/:id", page: "E15", kind: "app" },
+  // Since U.8 E14 and E15 are gone. These three stay because they were mailed: they send on to the project of
+  // the inquiry, or to Uitvragen (E13).
+  inquiryNew: { path: "/uitvragen/nieuw", page: "E13", kind: "app" },
+  inquiryEdit: { path: "/uitvragen/:id/bewerken", page: "E13", kind: "app" },
+  inquiry: { path: "/uitvragen/:id", page: "E13", kind: "app" },
 
   // F. The self-employed worker
   passport: { path: "/paspoort", page: "F1", kind: "app" },

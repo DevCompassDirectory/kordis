@@ -4,9 +4,9 @@ import { newActions } from "./newActions";
 const routes = (party: Parameters<typeof newActions>[0]) => newActions(party).map((a) => a.route);
 
 describe("What + makes (ARCHITECTUUR 3.114)", () => {
-  it("gives an owner and a planner of a company a project and an inquiry", () => {
-    expect(routes({ kind: "company", role: "owner", canHostProjects: true })).toEqual(["projectNew", "inquiryNew"]);
-    expect(routes({ kind: "company", role: "planner", canHostProjects: true })).toEqual(["projectNew", "inquiryNew"]);
+  it("gives an owner and a planner of a company a project; an inquiry starts in its project (U.8)", () => {
+    expect(routes({ kind: "company", role: "owner", canHostProjects: true })).toEqual(["projectNew"]);
+    expect(routes({ kind: "company", role: "planner", canHostProjects: true })).toEqual(["projectNew"]);
   });
 
   it("gives a project leader, an employee and crew nothing", () => {

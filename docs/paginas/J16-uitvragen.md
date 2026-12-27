@@ -28,7 +28,7 @@ Kordis vult niets zelf in, zet niemand bovenaan en kiest niemand voor de planner
 
 ## 3. Wat erop staat
 
-1. **De stappen van het project** (E4). Uitvragen is de gekozen stap. Het getal bij de stap telt wat hier op je wacht: nieuwe antwoorden, namen en concepten.
+1. **De stappen van het project** (E4). Uitvragen is de gekozen stap. Het getal bij de stap telt de regels van Wat op je wacht: een concept, een uitvraag met ja's waar je nog geen akkoord op gaf, een leverancier die namen gaf, een leverancier die plekken niet kan leveren, en een ja die binnen twee dagen vervalt. Het akkoord zelf geef je in Inplannen (J2).
 2. **De uitleg**, een regel: kies de open plekken en vraag je netwerk wie er kan.
 3. **Wat op je wacht.** Alleen als er iets is, met per regel de knop:
 

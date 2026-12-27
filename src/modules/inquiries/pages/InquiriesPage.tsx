@@ -8,7 +8,6 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useActiveParty } from "~/core/auth/activeParty";
 import { useHireState } from "~/core/auth/hire";
-import { errorText } from "~/core/data/functionError";
 import { formatDay, formatMomentDate, today } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { PageShell } from "~/core/layout";
@@ -29,8 +28,8 @@ import { InquirySides } from "~/modules/inquiries/components/InquirySides";
 import {
   type CompanyTab,
   companyTab,
-  fetchDraftContext,
   fetchInquiries,
+  fetchNetworkEmpty,
   type InquiryRow,
   lapsedOpen,
 } from "~/modules/inquiries/inquiries";
@@ -45,34 +44,17 @@ export default function InquiriesPage() {
 
 function Inquiries({ party }: { party: Parameters<typeof useHireState>[0] }) {
   const text = useText();
-  const hire = useHireState(party);
   const list = useQuery({
     queryKey: ["inquiries", party.orgId],
     queryFn: () => fetchInquiries(party.orgId),
   });
   const [chosen, setChosen] = useState<CompanyTab | null>(null);
   // Empty: an empty network goes first (E13 5).
-  const context = useQuery({
-    queryKey: ["inquiryContext", party.orgId],
-    queryFn: () => fetchDraftContext(party.orgId),
+  const networkEmpty = useQuery({
+    queryKey: ["networkEmpty", party.orgId],
+    queryFn: () => fetchNetworkEmpty(party.orgId),
     enabled: list.data?.length === 0,
   });
-  // Reading can always; a new inquiry asks the right to hire (E13 5, E00 2).
-  const blocked =
-    hire && !hire.canHire
-      ? errorText({ code: "cannot_hire", reason: hire.reason })
-      : null;
-  const create =
-    hire && !hire.canHire && hire.reason === "no_role"
-      ? null
-      : {
-          label: text("inquiries.create"),
-          href: href("inquiryNew"),
-          disabled: !hire || !hire.canHire,
-          disabledReason: blocked
-            ? text(blocked.key, blocked.values)
-            : undefined,
-        };
 
   let body;
   if (list.isError) {
@@ -91,7 +73,7 @@ function Inquiries({ party }: { party: Parameters<typeof useHireState>[0] }) {
       </div>
     );
   } else if (list.data.length === 0) {
-    const noNetwork = context.data?.people.length === 0;
+    const noNetwork = networkEmpty.data === true;
     body = (
       <Card>
         <EmptyState
@@ -106,7 +88,11 @@ function Inquiries({ party }: { party: Parameters<typeof useHireState>[0] }) {
               <Button href={href("network")}>
                 {text("inquiries.toNetwork")}
               </Button>
-            ) : undefined
+            ) : (
+              <Button href={href("projects")}>
+                {text("inquiries.toProjects")}
+              </Button>
+            )
           }
         />
       </Card>
@@ -161,7 +147,7 @@ function Inquiries({ party }: { party: Parameters<typeof useHireState>[0] }) {
   return (
     <PageShell
       title={text("inquiries.title")}
-      primaryAction={create}
+      primaryAction={null}
       tabs={<InquirySides active="fromMe" />}
       width="wide"
     >
@@ -271,19 +257,13 @@ function InquiryItem({ row }: { row: InquiryRow }) {
           </DefinitionRow>
         </dl>
       )}
-      <div className="pt-3">
-        <Button
-          href={
-            row.projectId
-              ? `${href("projectAsk", { id: row.projectId })}?uitvraag=${row.id}`
-              : draft
-                ? href("inquiryEdit", { id: row.id })
-                : href("inquiry", { id: row.id })
-          }
-        >
-          {text(draft ? "inquiry.new.edit" : "inquiries.row.open")}
-        </Button>
-      </div>
+      {row.projectId && (
+        <div className="pt-3">
+          <Button href={`${href("projectAsk", { id: row.projectId })}?uitvraag=${row.id}`}>
+            {text("inquiries.choose.submit")}
+          </Button>
+        </div>
+      )}
     </AccordionItem>
   );
 }

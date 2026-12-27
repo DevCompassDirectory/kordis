@@ -2581,3 +2581,25 @@ Pascal: na het versturen kon hij in Uitvragen niets meer, en Inplannen was onove
 | Op een telefoon | Bij een ontvanger valt het label weg, de regel eronder zegt het al. Bij Open plekken staan kan en open onder de plek | Geen label dat breekt, geen tekst die wordt geknepen |
 | Twee bouwstenen | Een vakje kan uit staan (`Checkbox disabled`), en een melding kan een ? achter de titel hebben (`InlineNotice help`) | Kleine aanvullingen in core/ui, nodig voor Kan en de regel bovenaan |
 | `return-crew-name` | Wordt door de app niet meer gebruikt. Hij gaat weg in U.8, met het andere oude | Weghalen uit het project is lastig terug te draaien; U.8 doet het in een keer met een telling vooraf |
+
+### 3.137 Het oude van de uitvraag weg, eerst in de app (27-12, U.8a)
+
+Sinds U.9 hoort elke uitvraag bij een project, en vraag je uit en plan je in vanuit het project (J16, J02). U.8 haalt het oude weg in vier delen: U.8a de app en de teksten, U.8b de edge functions, U.8c de migratie, U.8d de e2e-tests en de documenten. Pascal gaf akkoord op U.8a op 27-12, met de vraag de opmaak van Inplannen gelijk te trekken met de proef (`docs/ontwerp/proef-uitvragen-werkbaar.html`).
+
+| Onderwerp | Keuze | Waarom |
+|---|---|---|
+| E14 en E15 | Weg, met hun onderdelen in `src/modules/inquiries/components`, `CrewRequestPanel` en `CrewNames` | Uitvragen en Wat er binnenkwam in het project doen dit nu |
+| De adressen `/uitvragen/nieuw`, `/uitvragen/:id/bewerken` en `/uitvragen/:id` | Blijven, en sturen door: met een project naar Uitvragen van dat project bij die uitvraag (`?uitvraag=`), anders naar Uitvragen (E13) | Ze zijn gemaild en staan in meldingen; een route van een linkpagina verandert nooit |
+| E13 | Geen eigen knop. Een uitvraag met een project heeft Naar Uitvragen; leeg wijst naar je projecten, of eerst naar je netwerk als dat leeg is | Zoals E13 zegt: een nieuwe uitvraag begin je in het project |
+| Leeg netwerk op E13 | Telt de actieve relaties van het bedrijf in `connections` | De oude telling kwam uit de context van E14, die weg is |
+| F7 | Alleen de nieuwe uitvraag, met de tabs en standen van askAnswer | Een uitvraag zonder project bestaat na U.8c niet meer |
+| De knop + | Alleen Project aanmaken | Uitvraag maken opende E14 |
+| Wie kies je in Inhuur | Twee tabs, eigen mensen en netwerk; Uitvragen en Crew aanvragen zijn weg uit het paneel | Dat doe je nu in de stap Uitvragen |
+| De teksten | 261 sleutels weg uit de TEKSTEN-documenten en de app: de namespaces `inquiry`, `answer` en `myInquiries`, de oude `team.ask`, `team.waiting`, `team.who` en `team.crew`, en zeven van `inquiries`. Een tabel die leeg werd, zegt dat hij vervallen is | Een sleutel die niemand gebruikt, is een tekst die niemand nakijkt |
+| Sleutels die niet bij de uitvraag horen | Blijven, ook als geen code ze leest (zoals `team.overview` en `crewRequests.who`) | Buiten U.8; opruimen is een eigen stap |
+| De meldingen van de oude uitvraag | Blijven tot U.8b | Ze horen bij de functies die ze maken |
+| Inplannen, de opmaak | Met mensen onder Kan heeft een open plek geen vakje en geen ⋯, alleen hoeveel er open zijn en dat je hieronder kiest. De inhoud van een dag begint onder het pijltje. Een gezicht op een plek is 28px. De knoppen ⋯ hebben een rand. De voorwaarden onder Kan staan op een regel (`TermsSummary density="line"`) | Zoals de proef: een soort vak per plek, en niets dat breekt of verspringt |
+| Kiezen in Wie kan er nog | Toont meteen dat het bezig is, en de andere knoppen staan uit tot het klaar is, zoals in het paneel Wie het doet | Op 27-12 duurde Kiezen bij een drukke database lang zonder teken, en kwam het zes keer binnen |
+| Verversen na een wijziging in Inplannen | Eerst de planning, zodat je de persoon meteen op zijn plek ziet; de andere lijsten daarna tegelijk, zonder erop te wachten | Een voor een duurde lang en gaf de database veel tegelijk te doen |
+| Het getal bij Uitvragen | Telt de regels van Wat op je wacht, ook een plek die een leverancier niet kan leveren en een ja die bijna vervalt. J16 zegt het zo | Het document noemde er drie van de vijf |
+

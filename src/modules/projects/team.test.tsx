@@ -14,8 +14,6 @@ import {
   availableCandidates,
   filterCandidates,
   gridRows,
-  inquiryFromAddress,
-  inquiryWaiting,
   openDayRoles,
   overviewRows,
   placeBreakdown,
@@ -464,6 +462,35 @@ describe("J2 Inhuur, the tab", () => {
       screen.getByRole("checkbox", { name: "Open plek, Stagehand" }),
     ).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/€/);
+  });
+
+  it("Wie kan er nog: Kiezen shows it is busy and the other Kiezen wait, so a second click sends nothing (3.137)", async () => {
+    let release = () => {};
+    const calls: string[] = [];
+    vi.stubEnv("VITE_SUPABASE_URL", "https://proef.supabase.co");
+    vi.stubEnv("VITE_SUPABASE_PUBLISHABLE_KEY", "sb_publishable_proef");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        calls.push(url.split("/").pop()!);
+        await new Promise<void>((resolve) => (release = resolve));
+        return new Response(JSON.stringify({ ok: true, data: { planned: 1, mailed: 0 } }));
+      }),
+    );
+    const both = {
+      staff: [candidates.staff[0], { ...candidates.staff[1], hasRole: true, availability: "can" }],
+      network: [],
+    };
+    const { user } = open(plan([shift("s1", "2099-06-10", "Opbouw")]), undefined, both);
+    const bram = await screen.findByRole("button", { name: "Kies Bram Akkers" });
+    const anna = screen.getByRole("button", { name: "Kies Anna Zijl" });
+    await user.click(bram);
+    await waitFor(() => expect(bram.getAttribute("aria-busy")).toBe("true"));
+    expect((anna as HTMLButtonElement).disabled).toBe(true);
+    await user.click(anna);
+    expect(calls.filter((c) => c === "plan-member")).toHaveLength(1);
+    release();
+    await waitFor(() => expect(bram.getAttribute("aria-busy")).toBeNull());
   });
 
   it("plans an own person on the chosen places through plan-member", async () => {
@@ -960,51 +987,7 @@ const askRow = (extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
-describe("J2 Inhuur, the inquiry per shift (P.11)", () => {
-  const draft = {
-    id: "d1",
-    title: null,
-    updatedAt: "2099-05-01T10:00:00Z",
-    createdBy: "Petra",
-    lines: 1,
-    projects: 1,
-  };
-  const sent = (id: string, waiting: number) => ({
-    id,
-    title: "Zomer",
-    state: "sent",
-    sentAt: "2099-05-01T10:00:00Z",
-    feedbackBy: "2099-05-06",
-    lines: 2,
-    waiting,
-    people: 3,
-    answered: 1,
-    projects: 1,
-  });
-  const inquiries = {
-    drafts: [draft],
-    sent: [sent("inq1", 2), sent("inq2", 0)],
-  };
-
-  it("a concept and the answers still to decide wait; ?uitvraag= opens nieuw, a concept, or the answers", () => {
-    expect(inquiryWaiting(inquiries as never)).toEqual([
-      { kind: "draft", id: "d1" },
-      { kind: "answers", id: "inq1", count: 2 },
-    ]);
-    expect(inquiryWaiting(undefined)).toEqual([]);
-    expect(inquiryFromAddress("nieuw", undefined)).toEqual({ kind: "new" });
-    expect(inquiryFromAddress("d1", undefined)).toBeNull();
-    expect(inquiryFromAddress("d1", inquiries as never)).toEqual({
-      kind: "draft",
-      id: "d1",
-    });
-    expect(inquiryFromAddress("inq1", inquiries as never)).toEqual({
-      kind: "answers",
-      id: "inq1",
-    });
-    expect(inquiryFromAddress(null, inquiries as never)).toBeNull();
-  });
-
+describe("J16 Uitvragen in the project (U.4)", () => {
   it("Wat op je wacht has the concept with Verder and the answers with Bekijken, which opens that inquiry (U.4)", async () => {
     const { user } = open(
       plan([shift("s1", "2099-06-10", "Opbouw")]),
@@ -1117,10 +1100,13 @@ describe("J2 Inplannen, Kan (U.9e)", () => {
     });
     await openDays();
     const list = await can();
-    expect(document.querySelector("[data-open-place]")).toBeTruthy();
+    const openRow = document.querySelector("[data-open-place]") as HTMLElement;
+    expect(within(openRow).getByText("1 open plek")).toBeTruthy();
+    expect(within(openRow).getByText("Kies hieronder wie erop komt, of kies iemand uit je team")).toBeTruthy();
+    expect(within(openRow).queryByRole("checkbox")).toBeNull();
     expect(within(list).getByText("Kan")).toBeTruthy();
     const sven = list.querySelector("[data-can-entry='y1']") as HTMLElement;
-    expect(within(sven).getByText("Uit zijn eigen voorwaarden")).toBeTruthy();
+    expect(sven.querySelector("[data-terms-source='own']")?.textContent).toMatch(/^Uit zijn eigen voorwaarden · €\s40,00/);
     expect(sven.querySelector("[data-days-left]")?.textContent).toContain("20-05-2099");
     const kees = list.querySelector("[data-can-entry='a1']") as HTMLElement;
     expect(within(kees).getByText("Genoemd door Meers · zonder akkoord van jou staat hij nergens op")).toBeTruthy();

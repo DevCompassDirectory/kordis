@@ -144,7 +144,9 @@ Dit test geen enkele taak vanzelf. Elke regel krijgt zijn test in de genoemde st
 - Weg: wat alleen de oude uitvraag gebruikt: `save_inquiry_draft`, de pagina's E14 en E15, `CrewRequestPanel.tsx` en de oude componenten in `src/modules/inquiries`. Plek intrekken bij crew blijft (`withdraw-crew-slot`). Het intrekken van een hele crewaanvraag gaat weg, want Sluiten doet dat.
 - Wijzigen: `e2e/hoofdflow.spec.ts`, `e2e/planning.spec.ts`, `e2e/keten.spec.ts`, `e2e/support/flow.ts` en `supabase/admin/e2e-opruimen.sql`.
 
-- [ ] Run eerst in het project een telling van uitvragen zonder project. Staat daar iets dat nog loopt, dan stoppen en het aan Pascal laten zien.
+- [x] Run eerst in het project een telling van uitvragen zonder project. Gedaan op 27-12: 2 concepten zonder project, zonder antwoorden, en 1 ingetrokken crewaanvraag zonder uitvraag met 8 plekken. Niets dat loopt.
+- [x] U.8a, de app en de teksten: E14, E15 en de oude onderdelen weg, de gemailde adressen sturen door naar Uitvragen van het project, E13 zonder eigen knop, F7 alleen de nieuwe uitvraag, Uitvraag maken weg onder +, 261 oude teksten weg (ARCHITECTUUR 3.137).
+- [ ] U.8b de oude edge functions, U.8c de migratie, U.8d de e2e-tests en de documenten.
 - [ ] Vraag Pascal om akkoord, en zet dan de migratie van U.8 (0106 of hoger, 0104 is van U.4) in het project.
 - [ ] Werk de e2e-tests bij. Run `npm run e2e`: alle drie slagen.
 - [ ] Run `npm run check` en `npm run db:test`: alles slaagt. Werk STAND, BOUWPLAN en ACTIES-PASCAL bij.

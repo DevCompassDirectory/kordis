@@ -201,8 +201,10 @@ export function DayView({
               }
               meta={shifts.map((s) => shiftText(s)).join(" · ")}
               aside={<DayState {...total} />}
+              flush
             >
-              <div className="flex flex-col gap-3 pt-1">
+              {/* As the mockup of U.9a: the places start under the chevron, not under the title. */}
+              <div className="flex flex-col gap-3 px-4 pt-3 pb-4">
                 {shifts.map((shift) => (
                   <section
                     key={shift.id}
@@ -301,6 +303,7 @@ export function DayView({
                                 selected={selected.has(slotKey(slot))}
                                 dayOpen={isOpen}
                                 canEdit={canEdit}
+                                kan={Boolean(approval?.manager && can && can.live.length > 0)}
                                 onToggle={onToggle}
                                 onChoose={onChoose}
                               />

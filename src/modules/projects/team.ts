@@ -6,7 +6,6 @@ import { callWithSession } from "~/core/auth/session";
 import type { FunctionResult } from "~/core/data/callFunction";
 import { getSupabase } from "~/core/data/supabase";
 import { type SlotState, slotCount, slotState } from "~/core/status/slot";
-import type { ProjectInquiries } from "~/modules/inquiries";
 import {
   type Planning,
   type PlanningShift,
@@ -85,42 +84,6 @@ export function slotsOnAllDays(
   return planning.shifts
     .filter((s) => s.name === name && openPlaces(s, roleId) > 0)
     .map((s) => ({ shiftId: s.id, roleId }));
-}
-
-/** What waits in Inhuur from the inquiry per shift (J2 3, P.11): a concept, and the yes answers still to decide. */
-export type InquiryWaiting =
-  | { kind: "draft"; id: string }
-  | { kind: "answers"; id: string; count: number };
-
-export function inquiryWaiting(
-  data: ProjectInquiries | undefined,
-): InquiryWaiting[] {
-  if (!data) return [];
-  return [
-    ...data.drafts.map((d) => ({ kind: "draft" as const, id: d.id })),
-    ...data.sent
-      .filter((s) => s.waiting > 0)
-      .map((s) => ({ kind: "answers" as const, id: s.id, count: s.waiting })),
-  ];
-}
-
-/** Which panel ?uitvraag= opens: nieuw makes one, a concept goes on, a sent one shows its answers (E13 10, E15 10). */
-export type InquiryOpen =
-  | { kind: "new" }
-  | { kind: "draft"; id: string }
-  | { kind: "answers"; id: string };
-
-export function inquiryFromAddress(
-  word: string | null,
-  data: ProjectInquiries | undefined,
-): InquiryOpen | null {
-  if (!word) return null;
-  if (word === "nieuw") return { kind: "new" };
-  // Wait for the list: only then is it known whether it is a concept.
-  if (!data) return null;
-  return data.drafts.some((d) => d.id === word)
-    ? { kind: "draft", id: word }
-    : { kind: "answers", id: word };
 }
 
 /** Rows that wait for an answer on new times, on a shift that has not begun (J2 3, Wat op je wacht). */
@@ -528,24 +491,6 @@ export function crewRequestOf(
   return (slot && crew?.requests.find((r) => r.id === slot.requestId)) ?? null;
 }
 
-/**
- * Een leverancier heeft namen gegeven (J2 3): a request with names that runs, until the planning is confirmed
- * after the names came. Bekijk namen opens them.
- */
-export function waitingCrewNames(
-  planning: Planning,
-  crew: CrewRequests | undefined,
-): CrewRequest[] {
-  return (crew?.requests ?? []).filter(
-    (r) =>
-      crewRequestRuns(r) &&
-      r.namesGivenAt !== null &&
-      (planning.confirmedAt === null ||
-        r.namesGivenAt > planning.confirmedAt) &&
-      crew!.slots.some((s) => s.requestId === r.id && s.name !== null),
-  );
-}
-
 /** Iemand van een leverancier meldde zich af voor een shift die nog komt: no button, the supplier chooses (J2 3). */
 export function waitingCrewSignedOff(
   planning: Planning,
@@ -679,100 +624,6 @@ export function crewNames(
     .sort((a, b) => a.name.localeCompare(b.name, "nl"));
 }
 
-/** A crew supplier the company can ask: a relation that is active (supplier_overview, owner and planner). */
-export interface CrewSupplier {
-  connectionId: string;
-  name: string;
-}
-
-export async function fetchCrewSuppliers(
-  orgId: string,
-): Promise<CrewSupplier[]> {
-  const client = getSupabase();
-  if (!client) throw new Error("Supabase is not configured");
-  const { data, error } = await client.rpc(
-    "supplier_overview" as never,
-    { p_org: orgId } as never,
-  );
-  if (error) throw error;
-  const rows =
-    (data as unknown as Array<{
-      id: string;
-      side: string;
-      state: string;
-      name: string | null;
-    }> | null) ?? [];
-  return rows
-    .filter((r) => r.side === "hiring_org" && r.state === "active")
-    .map((r) => ({ connectionId: r.id, name: r.name ?? "" }))
-    .sort((a, b) => a.name.localeCompare(b.name, "nl"));
-}
-
-/** The agreed price of a role at a supplier on a day, with the surcharges (crew_agreement_price). Null without one. */
-export interface CrewPrice {
-  rateCents: number;
-  rateUnit: "hour" | "day";
-  hoursPerDay: number | null;
-  /** The columns surcharge_evening_pct and so on, as crew_agreement_surcharges gives them. */
-  surcharges: Record<string, number | string> | null;
-}
-
-export async function fetchCrewPrice(
-  connectionId: string,
-  roleId: string,
-  day: string,
-): Promise<CrewPrice | null> {
-  const client = getSupabase();
-  if (!client) throw new Error("Supabase is not configured");
-  const { data, error } = await client.rpc(
-    "crew_agreement_price" as never,
-    { p_connection: connectionId, p_role: roleId, p_day: day } as never,
-  );
-  if (error) throw error;
-  const price = data as unknown as Partial<CrewPrice> | null;
-  if (!price || typeof price.rateCents !== "number") return null;
-  return {
-    rateCents: price.rateCents,
-    rateUnit: price.rateUnit === "day" ? "day" : "hour",
-    hoursPerDay:
-      typeof price.hoursPerDay === "number" ? price.hoursPerDay : null,
-    surcharges: price.surcharges ?? null,
-  };
-}
-
-/** What Crew aanvragen asks: per shift and role a number of people, from the chosen places. */
-export interface CrewAsk extends Slot {
-  count: number;
-}
-
-/** The chosen places as asks: per shift and role all its open places (J2 4, Wat je vraagt). */
-export function crewAsks(planning: Planning, slots: Slot[]): CrewAsk[] {
-  const out: CrewAsk[] = [];
-  for (const slot of slots) {
-    const shift = planning.shifts.find((s) => s.id === slot.shiftId);
-    const count = shift ? openPlaces(shift, slot.roleId) : 0;
-    if (count > 0 && !out.some((a) => slotKey(a) === slotKey(slot)))
-      out.push({ ...slot, count });
-  }
-  return out;
-}
-
-export function requestCrew(
-  connectionId: string,
-  slots: CrewAsk[],
-  message: string | null,
-): Promise<FunctionResult<{ requestId?: string; mailed: number }>> {
-  return callWithSession("request-crew", { connectionId, slots, message });
-}
-
-/** Plekken bijvragen in a running request (P.24): the same request, back to Te beantwoorden at the supplier. */
-export function addCrewSlots(
-  requestId: string,
-  slots: CrewAsk[],
-): Promise<FunctionResult<{ requestId?: string; slots?: number; mailed: number }>> {
-  return callWithSession("add-crew-slots", { requestId, slots });
-}
-
 /** The people on a place who wait on an afgerond dossier before they are confirmed, once per person (P.24). */
 export function waitingDossierPeople(planning: Planning): TeamPerson[] {
   const seen = new Map<string, TeamPerson>();
@@ -797,8 +648,6 @@ export function withdrawCrewRequest(
 
 export const crewRequestsKey = (projectId: string) =>
   ["crewRequests", projectId] as const;
-export const crewSuppliersKey = (orgId: string) =>
-  ["crewSuppliersForTeam", orgId] as const;
 
 // ---------------------------------------------------------------- Inhuur zoals de proef (D.7b)
 

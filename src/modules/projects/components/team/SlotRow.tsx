@@ -104,7 +104,7 @@ export function SlotRow({
     >
       <Avatar
         name={name}
-        size="sm"
+        size="md"
         tone={
           person.kind === "crew"
             ? "lila"
@@ -190,4 +190,4 @@ export function SlotRow({
 
 /** The ⋯ of a row: quiet, as large as a small button. Its name for a screen reader is the trigger text. */
 const menuButton =
-  "inline-flex h-7 items-center rounded-sm border border-transparent px-2 text-[12px] font-medium text-text-secondary hover:bg-surface-sunken hover:text-text-primary";
+  "inline-flex h-7 min-w-8 items-center justify-center rounded-sm border border-border-default bg-surface px-2 text-text-secondary hover:bg-surface-sunken";

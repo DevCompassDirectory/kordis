@@ -1,8 +1,7 @@
-// Wie (J2 4): who goes on the chosen places, in four tabs. Eigen mensen go on at once, without an invitation and
+// Wie (J2 4): who goes on the chosen places, in two tabs. Eigen mensen go on at once, without an invitation and
 // without a dossier (PL-5). Netwerk opens Persoon inhuren with the shifts, or adds them to a job he already has
-// on the project. Uitvraag opens the panel Uitvraag with the chosen places as lines (P.11). Crew aanvragen opens
-// the panel Crew aanvragen (P.13a), or without a crew supplier says so with the link to J10; a project lead does
-// not get the tab (E00 open point 2). Per person what the planner needs to choose, and the filters; the list
+// on the project. Asking the network and crew is step 2, Uitvragen (J16). Per person what the planner needs to
+// choose, and the filters; the list
 // stays by name. Kordis puts nobody on top (J2 8).
 import { useQuery } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
@@ -29,9 +28,7 @@ import {
   type Availability,
   type CandidateFilters,
   type CertificateState,
-  crewSuppliersKey,
   fetchCandidates,
-  fetchCrewSuppliers,
   filterCandidates,
   type NetworkCandidate,
   type Slot,
@@ -47,13 +44,9 @@ export interface WhoPanelProps {
   onClose: () => void;
   onStaff: (person: StaffCandidate) => Promise<void>;
   onNetwork: (person: NetworkCandidate) => Promise<void>;
-  /** Uitvraag maken with the chosen places (P.11). Absent: he may not ask. */
-  onInquiry?: () => void;
-  /** Crew aanvragen (P.13a), for owner and planner. Absent: no tab. */
-  crew?: { orgId: string; onRequest: () => void };
 }
 
-type TabKey = "staff" | "network" | "inquiry" | "crew";
+type TabKey = "staff" | "network";
 
 const availabilityWord: Record<Availability, TextKey> = {
   can: "shift.availability.free",
@@ -130,8 +123,6 @@ export function WhoPanel({
   onClose,
   onStaff,
   onNetwork,
-  onInquiry,
-  crew,
 }: WhoPanelProps) {
   const text = useText();
   const [tab, setTab] = useState<TabKey>("staff");
@@ -154,12 +145,6 @@ export function WhoPanel({
     queryFn: () => fetchCandidates(projectId, slots),
     enabled: open && slots.length > 0,
   });
-  const suppliers = useQuery({
-    queryKey: crewSuppliersKey(crew?.orgId ?? ""),
-    queryFn: () => fetchCrewSuppliers(crew!.orgId),
-    enabled: open && tab === "crew" && crew !== undefined,
-  });
-
   const run = async (key: string, work: () => Promise<void>) => {
     setBusy(key);
     try {
@@ -211,60 +196,6 @@ export function WhoPanel({
   );
 
   const body = () => {
-    if (tab === "inquiry") {
-      return (
-        <div className="flex flex-col gap-3">
-          <p className="m-0 text-[14px] leading-[22px] text-text-secondary">
-            {text("team.who.inquiry.note")}
-          </p>
-          {onInquiry && (
-            <div>
-              <Button variant="primary" onClick={onInquiry}>
-                {text("team.who.inquiry.start")}
-              </Button>
-            </div>
-          )}
-        </div>
-      );
-    }
-    if (tab === "crew" && crew) {
-      if (suppliers.isError) {
-        return (
-          <ErrorState
-            title={text("common.state.failed.title")}
-            body={text("common.state.failed.body")}
-            onRetry={() => void suppliers.refetch()}
-          />
-        );
-      }
-      if (!suppliers.data) return <Skeleton shape="card" />;
-      if (suppliers.data.length === 0) {
-        return (
-          <div className="flex flex-col gap-3">
-            <p className="m-0 text-[14px] leading-[22px] text-text-secondary">
-              {text("team.crew.supplier.none")}
-            </p>
-            <div>
-              <Button href={href("networkSuppliers")}>
-                {text("team.crew.supplier.none.link")}
-              </Button>
-            </div>
-          </div>
-        );
-      }
-      return (
-        <div className="flex flex-col gap-3">
-          <p className="m-0 text-[14px] leading-[22px] text-text-secondary">
-            {text("team.who.crew.note")}
-          </p>
-          <div>
-            <Button variant="primary" onClick={crew.onRequest}>
-              {text("team.crew.title")}
-            </Button>
-          </div>
-        </div>
-      );
-    }
     if (candidates.isError) {
       return (
         <ErrorState
@@ -405,13 +336,6 @@ export function WhoPanel({
           tabs={[
             { key: "staff", label: text("team.who.tab.staff") },
             { key: "network", label: text("team.who.tab.network") },
-            // Uitvraag only where an inquiry can start; in Inplannen asking is step 2, Uitvragen (P.24).
-            ...(onInquiry
-              ? [{ key: "inquiry", label: text("team.who.tab.inquiry") }]
-              : []),
-            ...(crew
-              ? [{ key: "crew", label: text("team.who.tab.crew") }]
-              : []),
           ]}
           active={tab}
           onChange={(key) => setTab(key as TabKey)}

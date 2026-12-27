@@ -2,6 +2,9 @@
 // Iemand kiezen, which picks the place and opens the panel Wie zet je op deze plekken. The box keeps picking more
 // places at once, and the menu picks all open places of the role on the day or the same place on all days, so a
 // planner with a hundred places still does it in one go. The count is only fetched for a day that is open.
+// With people under Kan (U.9e) the row is that of the mockup of U.9a: {n} open plekken and choose below, without the
+// box and the menu, so there is one kind of box on the place: the one under Kan.
+import "~/core/i18n/ask";
 import { useQuery } from "@tanstack/react-query";
 import { useText } from "~/core/i18n/useText";
 import { Button, Checkbox, Dropdown } from "~/core/ui";
@@ -24,6 +27,8 @@ export interface OpenPlaceRowProps {
   /** The day is open: only then the count of who can is fetched. */
   dayOpen: boolean;
   canEdit: boolean;
+  /** People stand under Kan for this place, and the planner can choose them. */
+  kan?: boolean;
   onToggle: (slots: Slot[], on: boolean) => void;
   onChoose: (slots: Slot[]) => void;
 }
@@ -38,6 +43,7 @@ export function OpenPlaceRow({
   selected,
   dayOpen,
   canEdit,
+  kan = false,
   onToggle,
   onChoose,
 }: OpenPlaceRowProps) {
@@ -45,7 +51,7 @@ export function OpenPlaceRow({
   const candidates = useQuery({
     queryKey: ["teamCandidates", projectId, slotKey(slot)],
     queryFn: () => fetchCandidates(projectId, [slot]),
-    enabled: dayOpen && canEdit,
+    enabled: dayOpen && canEdit && !kan,
     staleTime: 60_000,
   });
   const can = candidates.data
@@ -63,7 +69,15 @@ export function OpenPlaceRow({
         +
       </span>
       <span className="flex min-w-0 flex-col">
-        {canEdit ? (
+        {kan ? (
+          <>
+            <span className="text-[14px] leading-5 font-medium">
+              <span aria-hidden="true">{text("ask.can.openPlaces", { count: open })}</span>
+              <span className="sr-only">{text("team.slot.open", { role })}</span>
+            </span>
+            <span className="text-[12px] leading-4 text-text-secondary">{text("ask.can.openHint")}</span>
+          </>
+        ) : canEdit ? (
           <Checkbox
             name={`slot-${slotKey(slot)}`}
             checked={selected}
@@ -87,7 +101,7 @@ export function OpenPlaceRow({
               : text("team.place.open")}
           </span>
         )}
-        {can !== null && (
+        {!kan && can !== null && (
           <span
             className="text-[12px] leading-4 text-text-secondary"
             data-open-can={can}
@@ -107,7 +121,7 @@ export function OpenPlaceRow({
           >
             {text("team.place.choose")}
           </Button>
-          {(daySlots.length > 1 || allDaysSlots.length > 1) && (
+          {!kan && (daySlots.length > 1 || allDaysSlots.length > 1) && (
             <Dropdown
               align="end"
               trigger={
@@ -118,7 +132,7 @@ export function OpenPlaceRow({
                   <span className="sr-only">{text("team.slot.menu")}</span>
                 </>
               }
-              buttonClassName="inline-flex h-7 items-center rounded-sm border border-transparent px-2 text-[12px] font-medium text-text-secondary hover:bg-surface-sunken hover:text-text-primary"
+              buttonClassName="inline-flex h-7 min-w-8 items-center justify-center rounded-sm border border-border-default bg-surface px-2 text-text-secondary hover:bg-surface-sunken"
               items={[
                 ...(daySlots.length > 1
                   ? [

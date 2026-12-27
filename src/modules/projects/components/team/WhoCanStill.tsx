@@ -31,8 +31,8 @@ export interface WhoCanStillProps {
   planning: Planning;
   projectId: string;
   roleNames: Map<string, string>;
-  onStaff: (person: StaffCandidate, slots: Slot[]) => void;
-  onNetwork: (person: NetworkCandidate, slots: Slot[]) => void;
+  onStaff: (person: StaffCandidate, slots: Slot[]) => Promise<void>;
+  onNetwork: (person: NetworkCandidate, slots: Slot[]) => Promise<void>;
   onAll: (slots: Slot[]) => void;
   /** The shift chosen from the planbord (?shift=, J5): its day and role come first when it has open places. */
   focusShift?: string | null;
@@ -52,6 +52,16 @@ export function WhoCanStill({
   const text = useText();
   const choices = openDayRoles(planning);
   const [chosen, setChosen] = useState<string | null>(null);
+  // While one Kiezen runs, it shows that it is busy and the others wait: no second click (D.7b, 3.137).
+  const [busy, setBusy] = useState<string | null>(null);
+  const run = async (key: string, work: () => Promise<void>) => {
+    setBusy(key);
+    try {
+      await work();
+    } finally {
+      setBusy(null);
+    }
+  };
   const keyOf = (c: OpenDayRole) => `${c.day}|${c.roleId}`;
   const current =
     choices.find((c) => keyOf(c) === chosen) ??
@@ -165,10 +175,12 @@ export function WhoCanStill({
                 </span>
                 <Button
                   size="sm"
+                  loading={busy === (isStaff(p) ? `s-${p.memberId}` : `n-${p.connectionId}`)}
+                  disabled={busy !== null}
                   onClick={() =>
-                    isStaff(p)
-                      ? onStaff(p, current.slots)
-                      : onNetwork(p, current.slots)
+                    void run(isStaff(p) ? `s-${p.memberId}` : `n-${p.connectionId}`, () =>
+                      isStaff(p) ? onStaff(p, current.slots) : onNetwork(p, current.slots),
+                    )
                   }
                 >
                   <span aria-hidden="true">{text("team.whoCan.choose")}</span>

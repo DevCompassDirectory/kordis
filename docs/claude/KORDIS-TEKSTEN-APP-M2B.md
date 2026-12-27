@@ -160,8 +160,7 @@ De stand van een klus op Klussen (F3) gebruikt de woorden `status.step.worker.*`
 
 ### Bij het bouwen erbij (2.8)
 
-| Sleutel | Tekst |
-|---|---|
+Vervallen in U.8: een uitvraag hoort sinds U.8 bij een project (J16, ARCHITECTUUR 3.137).
 
 De stand `proposal_back` (TEKSTEN-APP-M2A, `status.step`) is erbij gekomen: het bedrijf stelde iets anders voor na een voorstel van de zzp'er. Voor het bedrijf heet hij Wacht op {name}, met Herinner; voor de zzp'er Jij: voorstel van {orgName}.
 
@@ -639,7 +638,6 @@ De terug-link noemt het project, want Dossiers bovenaan gaat naar het overzicht 
 | Sleutel | Tekst |
 |---|---|
 | `inquiries.title` | Uitvragen |
-| `inquiries.create` | Uitvraag maken |
 | `inquiries.tab.draft` | Concept |
 | `inquiries.tab.running` | Loopt |
 | `inquiries.tab.closed` | Gesloten |
@@ -652,115 +650,15 @@ De terug-link noemt het project, want Dossiers bovenaan gaat naar het overzicht 
 | `inquiries.row.toAssign` | {count} antwoorden om toe te wijzen |
 | `inquiries.row.lapsed` | De termijn is voorbij. De toezeggingen gelden niet meer. |
 | `inquiries.empty.title` | Nog geen uitvragen |
-| `inquiries.empty.body` | Stuur een lijst met projecten naar je netwerk en zie wie waar kan. Zonder na te bellen. |
 | `inquiries.empty.noNetwork` | Je netwerk is nog leeg. Nodig eerst mensen uit. |
-| `inquiry.new.title` | Uitvraag maken |
-| `inquiry.new.what` | Wat zoek je |
-| `inquiry.new.what.need` | {needed} nodig, {hired} al ingehuurd |
-| `inquiry.new.what.split` | Opsplitsen in meer regels |
-| `inquiry.new.what.empty` | Een uitvraag gaat over rollen op projecten. Maak eerst een project met rollen. |
-| `inquiry.new.who` | Aan wie |
-| `inquiry.new.who.agreement` | Getekende vaste afspraak |
-| `inquiry.new.who.noAgreement` | Nog geen vaste afspraak. De afspraken maken jullie na het toewijzen. |
-| `inquiry.new.who.already` | Staat al op {projectName}. Die regel gaat niet naar {name}. |
-| `inquiry.new.send` | Versturen |
-| `inquiry.new.name` | Titel |
-| `inquiry.new.message` | Bericht |
-| `inquiry.new.deadline` | Ik koppel terug voor |
-| `inquiry.new.deadline.hint` | Tot deze dag houden mensen hun dagen voor je vast. Een zzp'er bepaalt zelf hoe lang hij dagen vasthoudt, dus een toezegging kan eerder vervallen. |
-| `inquiry.new.deadline.late` | Deze dag ligt na de eerste dag van {projectName}. |
-| `inquiry.new.summary` | {lines} regels naar {people} mensen |
-| `inquiry.new.note` | Een uitvraag is geen uitnodiging. Er is pas een klus als je toewijst. Na het versturen wijzigt de uitvraag niet meer. |
-| `inquiry.new.private` | Iedereen ziet alleen zijn eigen lijst. Niemand ziet aan wie je de uitvraag nog meer stuurt. |
-| `inquiry.new.draft` | Als concept bewaren |
-| `inquiry.new.submit` | Uitvraag versturen |
-| `inquiry.new.done` | De uitvraag is verstuurd naar {count} mensen. |
 
 ### Bij het bedrijf: toewijzen (E15)
 
-| Sleutel | Tekst |
-|---|---|
-| `inquiry.until` | De toezeggingen gelden tot {date}. Nog {days} dagen. |
-| `inquiry.count` | {answered} van {total} hebben geantwoord. {assigned} van {places} plekken zijn toegewezen. |
-| `inquiry.view.project` | Per project |
-| `inquiry.view.person` | Per persoon |
-| `inquiry.answer.yes` | Kan |
-| `inquiry.answer.partly` | Kan deels: {days} |
-| `inquiry.answer.no` | Kan niet |
-| `inquiry.answer.none` | Nog geen antwoord |
-| `inquiry.answer.opened` | Heeft de uitvraag geopend |
-| `inquiry.answer.notOpened` | Heeft de uitvraag nog niet geopend |
-| `inquiry.answer.validUntil` | Geldt tot {date} |
-| `inquiry.answer.changed` | Aangepast op {date} |
-| `inquiry.answer.also` | Zei ook ja op: {lines} |
-| `inquiry.answer.otherTerms` | Stelt andere afspraken voor |
-| `inquiry.assign` | Toewijzen |
-| `inquiry.assign.invite` | Uitnodigen |
-| `inquiry.assign.done` | {name} is toegewezen. De klus staat op het project. |
-| `inquiry.assign.invited` | De toezegging van {name} was verlopen. {name} heeft een uitnodiging gekregen en kan nog nee zeggen. |
-| `inquiry.assign.terms` | Toewijzen kan na akkoord op de afspraken. |
-| `inquiry.assign.noAgreement` | Er is geen vaste afspraak met {name}. Toewijzen maakt een concept. Daar vul je de afspraken in. |
-| `inquiry.assign.complete` | Afronden |
-| `inquiry.notThisTime` | Dit keer niet |
-| `inquiry.notThisTime.done` | {name} weet dat het dit keer niet doorgaat. Zijn dagen zijn weer vrij. |
-| `inquiry.full` | Deze regel is vol. Geef wie verder ja zei Dit keer niet, zodat ze weten waar ze aan toe zijn. |
-| `inquiry.order` | De volgorde is die waarin de antwoorden binnenkwamen. Kordis stelt niemand voor. Jij kiest. |
-| `inquiry.lapsed` | De termijn is voorbij. Toewijzen is nu uitnodigen: wie ja zei, is weer vrij om nee te zeggen. |
-| `inquiry.remind` | Herinner wie nog niet antwoordde |
-| `inquiry.close` | Uitvraag sluiten |
-| `inquiry.close.title` | Uitvraag sluiten |
-| `inquiry.close.body` | Wie nog geen uitkomst heeft, krijgt Dit keer niet. Iedereen krijgt een bericht. {count} mensen hebben nog niets gehoord. |
-| `inquiry.close.done` | De uitvraag is gesloten. Iedereen weet waar hij aan toe is. |
-| `inquiry.cancel` | Uitvraag intrekken |
-| `inquiry.cancel.body` | De hele uitvraag vervalt. Klussen die al zijn toegewezen, blijven staan. |
+Vervallen in U.8: een uitvraag hoort sinds U.8 bij een project (J16, ARCHITECTUUR 3.137).
 
 ### Bij de zzp'er (F7, F8, D4)
 
-| Sleutel | Tekst |
-|---|---|
-| `myInquiries.title` | Uitvragen |
-| `myInquiries.waiting` | {count} wachten op je antwoord |
-| `myInquiries.tab.open` | Open |
-| `myInquiries.tab.answered` | Beantwoord |
-| `myInquiries.tab.done` | Afgerond |
-| `myInquiries.row.scope` | {count} projecten, {from} tot {to} |
-| `myInquiries.row.until` | {orgName} koppelt terug voor {date} |
-| `myInquiries.state.waiting` | Wacht op jouw antwoord |
-| `myInquiries.state.partly` | Deels beantwoord |
-| `myInquiries.state.waitingOrg` | Wacht op {orgName} |
-| `myInquiries.state.assigned` | Toegewezen op {count} projecten |
-| `myInquiries.state.notThisTime` | Dit keer niet |
-| `myInquiries.state.closed` | Gesloten |
-| `myInquiries.row.hold` | Je houdt je dagen vast tot {date}. |
-| `myInquiries.empty.title` | Nog geen uitvragen |
-| `myInquiries.empty.body` | Bij een uitvraag stuurt een opdrachtgever je een lijst met projecten, en zeg jij wat je kan. Je krijgt er een van een opdrachtgever in je netwerk. |
-| `answer.title` | {orgName} vraagt wat je kan |
-| `answer.lead` | Zeg per project of je kan. {orgName} koppelt terug voor {date}. |
-| `answer.means` | Een ja is je akkoord op de klus, als je voor {date} wordt toegewezen. Tot die dag houd je de dagen vrij. Daarna ben je weer vrij. |
-| `answer.hold` | Je houdt dagen hooguit {days} dagen vast. Dat stel je in bij Beschikbaarheid. |
-| `answer.line.terms` | Volgens jullie vaste afspraak {name} |
-| `answer.line.noTerms` | De afspraken maken jullie na het toewijzen. Je kunt je voorwaarden meesturen. |
-| `answer.line.chooseTerms` | Welke afspraak geldt? |
-| `answer.yes` | Kan ik |
-| `answer.partly` | Kan ik deels |
-| `answer.partly.days` | Welke dagen kan je? |
-| `answer.no` | Kan ik niet |
-| `answer.remark` | Opmerking |
-| `answer.otherTerms` | Andere afspraken voorstellen voor dit project |
-| `answer.sendTerms` | Mijn voorwaarden meesturen |
-| `answer.agenda.free` | Je bent vrij |
-| `answer.agenda.job` | Botst met je klus bij {orgName} |
-| `answer.agenda.block` | Botst met een blokkade in je agenda |
-| `answer.agenda.hold` | Botst met een toezegging aan {orgName} |
-| `answer.agenda.note` | Alleen jij ziet dit. Het gaat niet mee met je antwoord. |
-| `answer.sameDay` | Je zegt ja op twee projecten op dezelfde dag. Dat mag. {orgName} ziet het en kiest. |
-| `answer.submit` | Antwoord versturen |
-| `answer.sent` | Je antwoord is verstuurd. Aanpassen kan tot je bent toegewezen of de uitvraag sluit. |
-| `answer.edit` | Antwoord aanpassen |
-| `answer.assigned` | Toegewezen. Bekijk de klus. |
-| `answer.notThisTime` | Dit keer niet. Je dagen zijn weer vrij. |
-| `answer.closed` | Deze uitvraag is gesloten. |
-| `answer.lapsed` | Je toezegging is verlopen op {date}. Je dagen zijn weer vrij. |
+Vervallen in U.8: een uitvraag hoort sinds U.8 bij een project (J16, ARCHITECTUUR 3.137).
 
 ### Bij het bouwen erbij (2.14)
 
@@ -777,53 +675,6 @@ De terug-link noemt het project, want Dossiers bovenaan gaat naar het overzicht 
 | `inquiries.row.lapsed.short` | Termijn voorbij |
 | `inquiries.row.label.answers` | Antwoorden |
 | `inquiries.row.label.places` | Plekken |
-| `inquiries.row.open` | Uitvraag openen |
-| `inquiry.new.edit` | Concept bewerken |
-| `inquiry.new.places` | Plekken |
-| `inquiry.new.from` | Van |
-| `inquiry.new.to` | Tot en met |
-| `inquiry.new.removeLine` | Regel weghalen |
-| `inquiry.new.groups` | Per groep |
-| `inquiry.new.people` | Mensen |
-| `inquiry.new.noAgreementCount` | {count} mensen hebben nog geen vaste afspraak. Toewijzen levert bij hen een concept op, geen klus. |
-| `inquiry.new.saved` | Het concept is bewaard. |
-| `inquiry.new.error.title` | Geef de uitvraag een titel. |
-| `inquiry.new.error.message` | Het bericht is te lang. |
-| `inquiry.new.error.deadline` | Kies een dag vanaf vandaag. |
-| `inquiry.new.error.items` | Kies minstens een rol, met dagen binnen de rol. |
-| `inquiry.new.error.who` | Kies minstens een persoon. Iedereen die al op deze projecten staat, valt af. |
-| `inquiry.message` | Bericht van {name} |
-| `inquiry.grid.partly` | Deels |
-| `inquiry.grid.no` | Kan niet |
-| `inquiry.grid.none` | Geen antwoord |
-| `inquiry.outcome.assigned` | Toegewezen |
-| `inquiry.assign.accept` | Akkoord en toewijzen |
-| `inquiry.assign.acceptNote` | Toewijzen is akkoord op wat {name} voorstelt. Wil je iets anders, wijs dan toe en stel op de klus andere afspraken voor. |
-| `inquiry.assign.toJob` | Bekijk op het project |
-| `inquiry.answer.termsNote` | Toelichting: {note} |
-| `inquiry.remind.done` | {count} mensen hebben een herinnering gekregen. |
-| `inquiry.remind.none` | Iedereen heeft al geantwoord. |
-| `inquiry.remind.already` | Vandaag is al een herinnering gestuurd. |
-| `inquiry.cancel.done` | De uitvraag is ingetrokken. Iedereen heeft bericht. |
-| `inquiry.error.closed` | Deze uitvraag is gesloten. |
-| `inquiry.error.decided` | Over dit antwoord is al beslist. |
-| `inquiry.error.connection` | {name} staat niet meer in je netwerk. |
-| `inquiry.closedNote` | Deze uitvraag is gesloten. Alles blijft leesbaar. |
-| `myInquiries.answer` | Beantwoorden |
-| `myInquiries.view` | Bekijken |
-| `myInquiries.toClients` | Naar je opdrachtgevers |
-| `answer.count` | {answered} van {total} regels beantwoord |
-| `answer.dossier` | Wat je hier antwoordt, komt in het dossier van de klussen die eruit volgen. |
-| `answer.signIn` | Log in om te antwoorden |
-| `answer.signInWhy` | Antwoorden kan met je account. Je ziet de lijst ook zonder in te loggen. |
-| `answer.lapsedAll` | De termijn van deze uitvraag is voorbij. {orgName} kan je opnieuw vragen. Dan ben je vrij om nee te zeggen. |
-| `answer.termsNote` | Toelichting bij je voorstel |
-| `answer.error.days` | Kies de dagen die je kan. |
-| `answer.error.agreement` | Kies welke afspraak geldt. |
-| `answer.error.terms` | Vul je voorstel aan, of haal het weg. |
-| `answer.removeTerms` | Voorstel weghalen |
-| `answer.error.decided` | Op een van de regels is al beslist. De pagina toont nu wat er geldt. |
-| `answer.toJob` | Bekijk de klus |
 
 ---
 

@@ -83,7 +83,6 @@ Een periode bij Regel toevoegen (`availability.rules.period`) wordt een blokkade
 | `availability.number.range` | Kies een getal van {min} tot en met {max}. |
 | `availability.strip.label` | Beschikbaarheid per dag |
 | `availability.strip.day` | {date}: {state} |
-| `answer.hold.link` | Naar Beschikbaarheid |
 
 ---
 

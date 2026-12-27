@@ -104,7 +104,6 @@ export default function ProjectAskTab() {
       queryClient.invalidateQueries({ queryKey: planningKey(project.id) }),
       queryClient.invalidateQueries({ queryKey: projectKey(project.id) }),
       queryClient.invalidateQueries({ queryKey: ["askNetwork", project.id] }),
-      queryClient.invalidateQueries({ queryKey: ["projectInquiries", project.id] }),
       queryClient.invalidateQueries({ queryKey: ["inquiries"] }),
     ]);
   };

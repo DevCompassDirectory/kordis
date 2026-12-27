@@ -14,13 +14,11 @@ import ProjectTeamTab from "~/modules/projects/pages/ProjectTeamTab";
 import type { Planning } from "~/modules/projects/planning";
 import {
   type CrewRequests,
-  crewAsks,
   crewGroups,
   crewNames,
   fetchCrewRequests,
   gridRows,
   waitingCrewChanged,
-  waitingCrewNames,
   waitingCrewSignedOff,
 } from "~/modules/projects/team";
 import { fakeSupabase, membership } from "~/test/fakeSupabase";
@@ -357,7 +355,7 @@ describe("P.13a crew in Inhuur, the sums", () => {
     ]);
   });
 
-  it("knows the names, a sign-off and a changed shift that wait, and asks the open places of a choice", () => {
+  it("knows a sign-off and a changed shift that wait, and a withdrawn request waits for nothing", () => {
     const crew: CrewRequests = {
       requests: [
         {
@@ -408,11 +406,6 @@ describe("P.13a crew in Inhuur, the sums", () => {
         3,
       ),
     ]);
-    expect(waitingCrewNames(p, crew).map((r) => r.id)).toEqual(["q1"]);
-    // Confirmed after the names came: they no longer wait.
-    expect(
-      waitingCrewNames({ ...p, confirmedAt: "2099-05-03T10:00:00Z" }, crew),
-    ).toEqual([]);
     expect(
       waitingCrewSignedOff(p, crew, new Date("2099-01-01")).map(
         (w) => w.assignmentId,
@@ -432,12 +425,6 @@ describe("P.13a crew in Inhuur, the sums", () => {
     expect(waitingCrewSignedOff(p, cancelled, new Date("2099-01-01"))).toEqual(
       [],
     );
-    // Wat je vraagt: per chosen shift and role all its open places.
-    expect(
-      crewAsks(plan([shift("s1", "2099-06-10", "Opbouw", [], 3)]), [
-        { shiftId: "s1", roleId: "r1" },
-      ]),
-    ).toEqual([{ shiftId: "s1", roleId: "r1", count: 3 }]);
   });
 });
 

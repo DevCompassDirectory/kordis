@@ -18,8 +18,8 @@ export interface TermsSummaryProps {
     unit: "hour" | "day" | "fixed" | "percent";
     payer: "hiring_org" | "worker";
   };
-  /** Headline: only price, unit and surcharges. */
-  density?: "full" | "headline";
+  /** Headline: only price, unit and surcharges. Line: the same on one line, between dots, as under Kan (J2 3). */
+  density?: "full" | "headline" | "line";
   /**
    * Shows the title De afspraken above the full view. Leave it out (false) when the card, the panel or the
    * accordion around it already says it. Default: true.
@@ -188,11 +188,12 @@ export function TermsSummary({
 }: TermsSummaryProps) {
   const text = useText();
 
-  if (density === "headline") {
+  if (density === "headline" || density === "line") {
     const lines = [
       rateLine(terms, text),
       ...surchargeLines(terms, text),
     ].filter((line): line is string => line !== null);
+    if (density === "line") return <span data-terms-summary="line" className="tabular-nums">{lines.join(" · ")}</span>;
     return (
       <section data-terms-summary="headline" className="flex flex-col gap-3">
         <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[14px] leading-[22px] tabular-nums">

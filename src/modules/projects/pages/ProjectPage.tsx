@@ -37,13 +37,7 @@ import { ProjectHeader } from "~/modules/projects/components/ProjectHeader";
 import { planningTotals } from "~/modules/projects/planning";
 import { type ProjectStep, stepFigures } from "~/modules/projects/projectSteps";
 import { usePlanning } from "~/modules/projects/usePlanning";
-import {
-  crewRequestsKey,
-  fetchCrewRequests,
-  inquiryWaiting,
-  waitingCrewNames,
-} from "~/modules/projects/team";
-import { fetchProjectInquiries } from "~/modules/inquiries";
+import { asksKey, fetchProjectAsks, waitingOf } from "~/modules/asks";
 import { useProjectRoles } from "~/modules/projects/useRoles";
 import {
   exportProject,
@@ -108,14 +102,9 @@ export default function ProjectPage() {
   const location = useLocation();
   const planning = usePlanning(id);
   // What came back in Uitvragen: the same queries as that step, so its tab counts what waits there.
-  const inquiries = useQuery({
-    queryKey: ["projectInquiries", id],
-    queryFn: () => fetchProjectInquiries(id!),
-    enabled: Boolean(id),
-  });
-  const crewRequests = useQuery({
-    queryKey: crewRequestsKey(id ?? ""),
-    queryFn: () => fetchCrewRequests(id!),
+  const asks = useQuery({
+    queryKey: asksKey(id ?? ""),
+    queryFn: () => fetchProjectAsks(id!),
     enabled: Boolean(id),
   });
   const roles = useProjectRoles(
@@ -129,11 +118,7 @@ export default function ProjectPage() {
   const roleCount = roles.data?.length ?? null;
   const tab = location.pathname.split("/")[3] ?? null;
   const figures = p ? stepFigures(p.people) : null;
-  const askWaiting =
-    inquiryWaiting(inquiries.data).length +
-    (planning.data
-      ? waitingCrewNames(planning.data, crewRequests.data).length
-      : 0);
+  const askWaiting = asks.data ? waitingOf(asks.data).length : 0;
   const waiting = (count: number) =>
     count > 0
       ? { count, label: text("project.steps.waiting", { count }) }

@@ -33,7 +33,6 @@ import {
   useToast,
 } from "~/core/ui";
 import { DayView } from "~/modules/projects/components/team/DayView";
-import { CrewNames } from "~/modules/projects/components/team/CrewNames";
 import { SelectionBar } from "~/modules/projects/components/team/SelectionBar";
 import { TeamHire } from "~/modules/projects/components/team/TeamHire";
 import { TeamOverview } from "~/modules/projects/components/team/TeamOverview";
@@ -159,7 +158,6 @@ export default function ProjectTeamTab() {
   const [approveSel, setApproveSel] = useState<Set<string>>(new Set());
   const [approving, setApproving] = useState<CanEntry[]>([]);
   const [telling, setTelling] = useState<{ mode: "one" | "many"; entries: CanEntry[] } | null>(null);
-  const [namesOf, setNamesOf] = useState<string | null>(null);
   const [slotWithdraw, setSlotWithdraw] = useState<{
     assignmentId: string;
     request: CrewRequest;
@@ -210,30 +208,20 @@ export default function ProjectTeamTab() {
     [roles.data],
   );
 
+  // After a change the planning comes first, so the person stands on his place at once. The rest follows at the
+  // same time, without waiting: one after the other was slow and loaded the database (3.137).
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: planningKey(project.id) });
-    await queryClient.invalidateQueries({ queryKey: projectKey(project.id) });
-    await queryClient.invalidateQueries({
-      queryKey: ["teamCandidates", project.id],
-    });
-    await queryClient.invalidateQueries({
-      queryKey: ["projectPeople", project.id],
-    });
-    await queryClient.invalidateQueries({
-      queryKey: ["workerProposals", project.id],
-    });
-    await queryClient.invalidateQueries({
-      queryKey: ["projectInquiries", project.id],
-    });
-    await queryClient.invalidateQueries({
-      queryKey: crewRequestsKey(project.id),
-    });
-    await queryClient.invalidateQueries({
-      queryKey: provisionalKey(project.id),
-    });
-    await queryClient.invalidateQueries({
-      queryKey: ["projectAsks", project.id],
-    });
+    for (const queryKey of [
+      projectKey(project.id),
+      ["teamCandidates", project.id],
+      ["projectPeople", project.id],
+      ["workerProposals", project.id],
+      crewRequestsKey(project.id),
+      provisionalKey(project.id),
+      ["projectAsks", project.id],
+    ])
+      void queryClient.invalidateQueries({ queryKey });
   };
 
   const problem = (error: Parameters<typeof errorText>[0]) => {
@@ -311,27 +299,8 @@ export default function ProjectTeamTab() {
       )}
     </>
   );
-  const namesRequest = namesOf
-    ? (crew.data?.requests.find((r) => r.id === namesOf) ?? null)
-    : null;
   const crewDialogs = (
     <>
-      {namesRequest && crew.data && (
-        <CrewNames
-          request={namesRequest}
-          crew={crew.data}
-          lead={!canRequestCrew}
-          onWithdraw={
-            canRequestCrew && canEdit && crewRequestRuns(namesRequest)
-              ? () => {
-                  setNamesOf(null);
-                  setRequestWithdraw(namesRequest);
-                }
-              : undefined
-          }
-          onClose={() => setNamesOf(null)}
-        />
-      )}
       {crewPanel && crew.data && (
         <CrewPersonPanel
           person={crewPanel.person}
@@ -862,8 +831,8 @@ export default function ProjectTeamTab() {
                   planning={plan}
                   projectId={project.id}
                   roleNames={roleNames}
-                  onStaff={(person, list) => void onStaff(person, list)}
-                  onNetwork={(person, list) => void onNetwork(person, list)}
+                  onStaff={onStaff}
+                  onNetwork={onNetwork}
                   onAll={choose}
                 />
               )}

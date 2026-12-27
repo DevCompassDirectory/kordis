@@ -140,11 +140,10 @@ function Meta({ entry: e, full, manager, now }: { entry: CanEntry; full: boolean
         </span>
       )}
       {e.terms && (
-        <span data-terms-source={e.terms.source} className="mt-1 flex flex-col gap-1 rounded-md bg-surface px-3 py-2">
-          <span className="text-[12px] leading-4 font-medium text-text-secondary">
-            {text(e.terms.source === "agreement" ? "ask.approve.terms.agreement" : "ask.approve.terms.own")}
-          </span>
-          <TermsSummary terms={e.terms.values} density="headline" />
+        <span data-terms-source={e.terms.source} className="mt-1 text-[12px] leading-4 text-text-secondary">
+          {text(e.terms.source === "agreement" ? "ask.approve.terms.agreement" : "ask.approve.terms.own")}
+          {" · "}
+          <TermsSummary terms={e.terms.values} density="line" />
         </span>
       )}
     </>
