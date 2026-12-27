@@ -168,7 +168,10 @@ export function PageShell({
             <span className="ml-auto flex-none">{titleAside}</span>
           )}
         </div>
-      ) : titleInBody ? null : (
+      ) : titleInBody ? (
+        // The title is in the body; Meer stays at the right, beside the actions.
+        titleAside ? <span className="ml-auto flex-none">{titleAside}</span> : null
+      ) : (
         <div aria-hidden="true" className="w-56">
           <Skeleton shape="text" />
         </div>
@@ -192,6 +195,34 @@ export function PageShell({
         <title>{text("app.meta.title", { page: pageName ?? title! })}</title>
       )}
       <div className={cx("flex w-full flex-col", widths[width])}>
+        {titleInBody ? (
+          // The title is in the body (D.8): the back link and the actions share one line above it.
+          (back || titleAside || (inHeader && hasAction)) && (
+            <div className="mb-4 flex min-h-[34px] flex-wrap items-center gap-x-4 gap-y-2">
+              {back && (
+                <Link
+                  to={back.href}
+                  className={cx(
+                    "inline-flex items-center gap-1.5 text-[14px] text-text-secondary no-underline hover:text-text-primary",
+                    focusRing,
+                  )}
+                >
+                  <ArrowLeft aria-hidden="true" className="size-4" />
+                  {back.label}
+                </Link>
+              )}
+              <div className="ml-auto flex items-start gap-2">
+                {titleAside}
+                {inHeader && hasAction && (
+                  <div className="hidden sm:flex">
+                    <ActionPair primary={primaryAction} secondary={secondaryAction} />
+                  </div>
+                )}
+              </div>
+            </div>
+          )
+        ) : (
+          <>
         {back && (
           <Link
             to={back.href}
@@ -230,6 +261,8 @@ export function PageShell({
             </div>
           )}
         </header>
+          </>
+        )}
         {notice && <div className={tabs ? "mb-4" : "mb-6"}>{notice}</div>}
         {tabs && <div className="mb-6">{tabs}</div>}
         <div className="flex flex-col">{children}</div>

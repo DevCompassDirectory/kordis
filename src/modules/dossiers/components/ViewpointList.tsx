@@ -24,7 +24,7 @@ export function ViewpointList({
   const text = useText();
   return (
     <div data-viewpoints="">
-      <Card title={text("dossier.viewpoints.title")} as="h2" region flush>
+      <Card title={text("dossier.viewpoints.title")} count={viewpoints.length} as="h2" region flush>
         <ul className="m-0 list-none p-0">
           {viewpoints.map((viewpoint) => (
             <AccordionItem

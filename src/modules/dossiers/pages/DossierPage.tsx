@@ -80,10 +80,9 @@ export default function DossierPage() {
       </div>
     );
   } else {
-    body = <DossierBody dossier={d} />;
+    body = <DossierBody dossier={d} notice={noticeLines(d, text)} />;
   }
 
-  const notice = d ? noticeLines(d, text) : [];
   // Owner and planner decide; who leads the project reads (E8 5).
   const manages = d?.viewer === "manager";
   const draft = d?.state === "draft";
@@ -128,16 +127,18 @@ export default function DossierPage() {
 
   return (
     <div data-page="dossier">
+      {/* The head with the gradient is the title, for everyone who reads the dossier (D.8). */}
       <PageShell
-        title={
+        title={null}
+        titleInBody={Boolean(d)}
+        pageName={
           d
             ? text("dossier.title", {
                 name: d.personName,
                 projectName: d.projectName,
               })
-            : null
+            : undefined
         }
-        subtitle={d ? subtitleOf(d, text) : undefined}
         // The back link names the project: Dossiers in the top bar goes to the overview of all dossiers.
         back={
           d && d.viewer !== "worker"
@@ -155,11 +156,6 @@ export default function DossierPage() {
         primaryAction={primaryAction}
         secondaryAction={secondaryAction}
         width="wide"
-        notice={
-          d && notice.length > 0 ? (
-            <PageNotice dossier={d} lines={notice} />
-          ) : undefined
-        }
       >
         {body}
       </PageShell>
@@ -321,7 +317,7 @@ function PageNotice({ dossier, lines }: { dossier: Dossier; lines: string[] }) {
   );
 }
 
-function DossierBody({ dossier }: { dossier: Dossier }) {
+function DossierBody({ dossier, notice }: { dossier: Dossier; notice: string[] }) {
   const text = useText();
   const queryClient = useQueryClient();
 
@@ -374,12 +370,14 @@ function DossierBody({ dossier }: { dossier: Dossier }) {
     />
   );
 
-  // The zzp'er reads his dossier under the same head as his job (D.8, ARCHITECTUUR 3.140).
-  const head = dossier.viewer === "worker" && (
+  // The head as on his job: for the zzp'er Het dossier, for the company the person (D.8, ARCHITECTUUR 3.140).
+  const worker = dossier.viewer === "worker";
+  const head = (
     <InviteHead
-      from={`${dossier.orgName} · ${dossier.projectName}`}
-      title={text("job.dossier.title")}
-      sub={dossier.roles.length > 0 ? dossier.roles.join(", ") : undefined}
+      as="h1"
+      from={worker ? `${dossier.orgName} · ${dossier.projectName}` : dossier.projectName}
+      title={worker ? text("job.dossier.title") : dossier.personName}
+      sub={worker ? (dossier.roles.length > 0 ? dossier.roles.join(", ") : undefined) : subtitleOf(dossier, text)}
       facts={[
         text(`status.dossier.${dossier.state}`),
         ...(dossier.lockedAt ? [formatMomentDate(dossier.lockedAt)] : []),
@@ -390,6 +388,7 @@ function DossierBody({ dossier }: { dossier: Dossier }) {
   return (
     <div className="flex flex-col gap-4">
     {head}
+    {notice.length > 0 && <PageNotice dossier={dossier} lines={notice} />}
     <DetailLayout aside={aside}>
       <div className="flex flex-col gap-4">
         {dossier.outcome !== null && (
