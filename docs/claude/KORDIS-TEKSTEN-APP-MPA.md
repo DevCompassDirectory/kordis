@@ -742,6 +742,7 @@ Het getal per regel is `ask.crew.count`, met dezelfde grenzen als bij versturen.
 | `ask.who.chosen_one` | {count} gekozen |
 | `ask.who.chosen_other` | {count} gekozen |
 | `ask.who.choose` | Kies {name} |
+| `ask.who.details` | Meer over {name} |
 | `ask.who.kind.worker` | Zzp'er |
 | `ask.who.kind.supplier` | Crew |
 | `ask.who.kind.both` | Zzp'er en crew |
@@ -751,7 +752,7 @@ Het getal per regel is `ask.crew.count`, met dezelfde grenzen als bij versturen.
 | `ask.who.empty` | Je netwerk is nog leeg. Nodig eerst mensen uit, of voeg een crew-leverancier toe. |
 | `ask.who.empty.link` | Naar Netwerk |
 
-Het filter op rol toont wie die rol doet, of crew in die rol heeft. `ask.who.chooseAll` kiest wat er na zoeken en filteren staat. Een filter zonder uitkomst is `common.state.filtered.title` met `common.state.filtered.reset`. De projectleider ziet geen leveranciers; bij hem staat er geen `ask.who.kind.*`.
+`ask.who.details` is de naam van de knop die een regel openklapt, voor een schermlezer. Het filter op rol toont wie die rol doet, of crew in die rol heeft. `ask.who.chooseAll` kiest wat er na zoeken en filteren staat. Een filter zonder uitkomst is `common.state.filtered.title` met `common.state.filtered.reset`. De projectleider ziet geen leveranciers; bij hem staat er geen `ask.who.kind.*`.
 
 **Een zzp'er, open.**
 

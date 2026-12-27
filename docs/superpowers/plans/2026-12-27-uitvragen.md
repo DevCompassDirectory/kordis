@@ -77,7 +77,7 @@ Dit test geen enkele taak vanzelf. Elke regel krijgt zijn test in de genoemde st
 
 **Gebruikt:** `save-ask`, `send-ask`, `add-ask-places`, `remind-ask` en `crew_available`.
 
-- [ ] Schrijf eerst de tests:
+- [x] Schrijf eerst de tests:
   - een zzp'er en een leverancier staan in één lijst;
   - een zzp'er die ook crew levert staat er een keer, met Zelf en Met crew;
   - per persoon de shifts aan en uit;
@@ -85,7 +85,8 @@ Dit test geen enkele taak vanzelf. Elke regel krijgt zijn test in de genoemde st
   - versturen stuurt één aanroep met alle ontvangers;
   - de projectleider ziet geen leveranciers;
   - zoeken en "kan op alle dagen" bij 100 mensen.
-- [ ] Bouw het paneel. De tests slagen. Bekijk het in de browser op laptop en telefoon.
+- [x] Bouw het paneel. De tests slagen.
+- [x] Bekijk het in de browser op laptop en telefoon, na 0104 in het project.
 
 ### Stap U.5: Het antwoord van de zzp'er
 
@@ -142,6 +143,6 @@ Dit test geen enkele taak vanzelf. Elke regel krijgt zijn test in de genoemde st
 - Wijzigen: `e2e/hoofdflow.spec.ts`, `e2e/planning.spec.ts`, `e2e/keten.spec.ts`, `e2e/support/flow.ts` en `supabase/admin/e2e-opruimen.sql`.
 
 - [ ] Run eerst in het project een telling van uitvragen zonder project. Staat daar iets dat nog loopt, dan stoppen en het aan Pascal laten zien.
-- [ ] Vraag Pascal om akkoord, en zet dan de migratie van U.8 (0104 of hoger, 0103 is van U.3) in het project.
+- [ ] Vraag Pascal om akkoord, en zet dan de migratie van U.8 (0105 of hoger, 0104 is van U.4) in het project.
 - [ ] Werk de e2e-tests bij. Run `npm run e2e`: alle drie slagen.
 - [ ] Run `npm run check` en `npm run db:test`: alles slaagt. Werk STAND, BOUWPLAN en ACTIES-PASCAL bij.

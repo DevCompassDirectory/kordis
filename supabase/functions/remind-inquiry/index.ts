@@ -14,8 +14,10 @@ Deno.serve((request) =>
   handle(request, {
     getUser: sessionUser(url, serviceKey),
     hit: rateLimitHit(db),
-    remind: async (actor, inquiryId, recipientId) =>
-      (await db.rpc<Reminded | null>("remind_inquiry_as", { p_actor: actor, p_inquiry: inquiryId, p_recipient: recipientId })) ?? { code: "unavailable" },
+    remind: async (actor, inquiryId, recipientId, requestId) =>
+      (await db.rpc<Reminded | null>("remind_inquiry_as", {
+        p_actor: actor, p_inquiry: inquiryId, p_recipient: recipientId, p_request: requestId ?? null,
+      })) ?? { code: "unavailable" },
     send: loggedSender(brevoSender(Deno.env.get("MAIL_API_KEY"), Deno.env.get("MAIL_FROM")), db),
     origins: allowedOrigins(Deno.env.get("SITE_ORIGINS")),
     now: () => new Date(),

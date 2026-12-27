@@ -274,9 +274,11 @@ function InquiryItem({ row }: { row: InquiryRow }) {
       <div className="pt-3">
         <Button
           href={
-            draft
-              ? href("inquiryEdit", { id: row.id })
-              : href("inquiry", { id: row.id })
+            row.projectId
+              ? `${href("projectAsk", { id: row.projectId })}?uitvraag=${row.id}`
+              : draft
+                ? href("inquiryEdit", { id: row.id })
+                : href("inquiry", { id: row.id })
           }
         >
           {text(draft ? "inquiry.new.edit" : "inquiries.row.open")}

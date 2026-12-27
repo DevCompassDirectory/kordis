@@ -436,6 +436,27 @@ describe("P.13a crew in Inhuur, the sums", () => {
   });
 });
 
+const askWithSupplier = (state: string, extra: Record<string, unknown> = {}) => ({
+  id: "inq1",
+  state: "sent",
+  message: null,
+  feedbackBy: "2099-06-01",
+  sentAt: "2099-05-01T10:00:00Z",
+  updatedAt: "2099-05-01T10:00:00Z",
+  createdBy: "Petra",
+  mine: true,
+  canAct: true,
+  places: 2,
+  items: [{ index: 0, shiftId: "s1", roleId: "r1", day: "2099-06-10", slotCount: 2 }],
+  provisional: 0,
+  lapsing: 0,
+  recipients: [],
+  suppliers: [{ supplierConnectionId: "sc1", name: "A Licht", requestId: "q1", state, filled: state === "names" ? 2 : 0, total: 2, unavailable: 0, unavailablePlaces: [], remindable: false }],
+  people: 0,
+  answered: 0,
+  ...extra,
+});
+
 describe("P.13a crew in Inhuur, the tab", () => {
   it("the control: per place only the name and the missing certificate, Crew van een leverancier, never a kind or a price", async () => {
     const { user } = open(twoDays, { crew_request_names: twoDaysNames });
@@ -477,11 +498,11 @@ describe("P.13a crew in Inhuur, the tab", () => {
     ).toBeTruthy();
     await user.keyboard("{Escape}");
 
-    // The names wait in Uitvragen (P.24): Bekijk namen there.
+    // The names wait in Uitvragen (U.4): Bekijken opens that inquiry, without a price.
     document.body.innerHTML = "";
     const ask = open(
       twoDays,
-      { crew_request_names: twoDaysNames },
+      { crew_request_names: twoDaysNames, project_asks: { inquiries: [askWithSupplier("names")] } },
       "planner",
       "uitvragen",
     );
@@ -489,151 +510,74 @@ describe("P.13a crew in Inhuur, the tab", () => {
       name: "Wat op je wacht",
     });
     expect(
-      await within(waiting).findByText("A Licht heeft namen gegeven"),
+      await within(waiting).findByText(/A Licht heeft namen gegeven op de uitvraag van/),
     ).toBeTruthy();
-    await ask.user.click(
-      within(waiting).getByRole("button", { name: "Bekijk namen" }),
-    );
-    const dialog = await screen.findByRole("dialog", {
-      name: "Namen van A Licht",
-    });
-    expect(
-      within(dialog)
-        .getAllByText(/Kees Licht|Mila Licht/)
-        .map((e) => e.textContent),
-    ).toEqual(["Kees Licht", "Mila Licht"]);
-    expect(dialog.querySelectorAll("[data-crew-name]").length).toBe(2);
-    expect(dialog.textContent).not.toMatch(
-      /€|Medewerker|zzp|De prijs van deze aanvraag/,
-    );
-    expect(
-      within(dialog).getByRole("button", { name: "Aanvraag intrekken" }),
-    ).toBeTruthy();
+    await ask.user.click(within(waiting).getByRole("button", { name: "Bekijken" }));
+    const item = document.querySelector("[data-ask-item='inq1']") as HTMLElement;
+    expect(within(item).getByText("A Licht")).toBeTruthy();
+    expect(within(item).getByText(/Namen gegeven/)).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/€|Medewerker|zzp|4200/i);
   });
 
-  it("a project lead sees the names without a price, cannot ask or withdraw, and no price is read", async () => {
-    const { user, calls } = open(
+  it("a project lead sees no supplier in Uitvragen, and no price is read (U.4)", async () => {
+    const { calls } = open(
       twoDays,
       {
         crew_request_names: twoDaysNames,
-        crew_agreement_price: {
-          rateCents: 4200,
-          rateUnit: "hour",
-          hoursPerDay: null,
-          surcharges: {},
-        },
+        project_asks: { inquiries: [askWithSupplier("names", { canAct: false, suppliers: [] })] },
+        crew_agreement_price: { rateCents: 4200, rateUnit: "hour", hoursPerDay: null, surcharges: {} },
       },
       "project_lead",
       "uitvragen",
     );
-    const waiting = await screen.findByRole("region", {
-      name: "Wat op je wacht",
-    });
-    await user.click(
-      await within(waiting).findByRole("button", { name: "Bekijk namen" }),
-    );
-    const dialog = await screen.findByRole("dialog", {
-      name: "Namen van A Licht",
-    });
-    expect(
-      within(dialog).getByText(
-        "De prijs van deze aanvraag zien de eigenaar en de planners.",
-      ),
-    ).toBeTruthy();
-    expect(
-      within(dialog).queryByRole("button", { name: "Aanvraag intrekken" }),
-    ).toBeNull();
+    expect(await screen.findByText("De voorwaarden zien de eigenaar en de planners.")).toBeTruthy();
+    expect(screen.queryByText("A Licht")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Plekken bijvragen" })).toBeNull();
     expect(document.body.textContent).not.toMatch(/€|42,00/);
     expect(
-      calls.some(
-        (c) =>
-          c.name === "crew_agreement_price" || c.name === "supplier_overview",
-      ),
+      calls.some((c) => c.name === "crew_agreement_price" || c.name === "supplier_overview"),
     ).toBe(false);
   });
 
-  it("Crew aanvragen: the supplier, per shift and role the number, the agreed price with surcharges, through request-crew", async () => {
-    const calls = functions(() => ({
-      ok: true,
-      data: { requestId: "q2", mailed: 2 },
-    }));
+  it("a supplier stands in the panel among the network, with how many of his crew can, and no price (U.4)", async () => {
     const { user } = open(
       plan([shift("s1", "2099-06-10", "Opbouw")]),
       {
-        supplier_overview: [
-          { id: "sc1", side: "hiring_org", state: "active", name: "A Licht" },
-          { id: "sc2", side: "supplier", state: "active", name: "Klant B" },
-          {
-            id: "sc3",
-            side: "hiring_org",
-            state: "invited",
-            name: "C Rigging",
-          },
-        ],
-        crew_agreement_price: {
-          agreementId: "ag1",
-          rateCents: 3550,
-          rateUnit: "hour",
-          hoursPerDay: null,
-          surcharges: { surcharge_night_pct: 150 },
+        project_asks: { inquiries: [] },
+        ask_network: {
+          workers: [],
+          suppliers: [{ supplierConnectionId: "sc1", orgId: "b", name: "A Licht", visible: false, roleIds: ["r1"] }],
         },
+        crew_for_client: { visible: false, lines: [{ shiftId: "s1", roleId: "r1", available: 3 }], people: [] },
       },
       "planner",
       "uitvragen",
     );
-    await user.click(
-      await screen.findByRole("checkbox", { name: /Stagehand/ }),
-    );
-    await user.click(screen.getByRole("button", { name: "Crew aanvragen" }));
-    const panel = await screen.findByRole("dialog", { name: "Crew aanvragen" });
-    // Only the active relation where the company asks: A Licht, chosen as the only one.
-    expect(within(panel).queryByText("Klant B")).toBeNull();
-    expect(within(panel).queryByText("C Rigging")).toBeNull();
-    expect(within(panel).getByText(/^2 × Stagehand op /)).toBeTruthy();
-    expect(
-      await within(panel).findByText(/35,50 per uur, zonder btw/),
-    ).toBeTruthy();
-    expect(within(panel).getByText("150 procent van de prijs")).toBeTruthy();
-    await user.click(
-      within(panel).getByRole("button", { name: "Aanvraag versturen" }),
-    );
-    expect(calls.find((c) => c.name === "request-crew")?.body).toEqual({
-      connectionId: "sc1",
-      slots: [{ shiftId: "s1", roleId: "r1", count: 2 }],
-      message: null,
-    });
-    expect(
-      await screen.findByText(
-        "De aanvraag is verstuurd. De plekken staan op Aangevraagd tot A Licht namen geeft.",
-      ),
-    ).toBeTruthy();
+    await user.click(await screen.findByRole("checkbox", { name: /Stagehand/ }));
+    await user.click(screen.getByRole("button", { name: "Uitvragen" }));
+    const panel = await screen.findByRole("dialog", { name: "Uitvragen" });
+    await user.click(await within(panel).findByRole("checkbox", { name: /A Licht/ }));
+    const line = within(panel).getByText("A Licht").closest("li") as HTMLElement;
+    await user.click(within(line).getByRole("button", { expanded: false }));
+    expect(await within(line).findByText(/3/)).toBeTruthy();
+    expect(within(line).getByText("Je ziet alleen de aantallen. Wie er komt, regelt A Licht.")).toBeTruthy();
+    expect(panel.textContent).not.toMatch(/€|per uur/);
   });
 
-  it("without an agreement no price; without a supplier the tab links to J10", async () => {
+  it("with an empty network the panel links to Netwerk (U.4)", async () => {
     const { user } = open(
       plan([shift("s1", "2099-06-10", "Opbouw")]),
-      {
-        supplier_overview: [],
-        crew_agreement_price: null,
-      },
+      { project_asks: { inquiries: [] }, ask_network: { workers: [], suppliers: [] } },
       "planner",
       "uitvragen",
     );
-    await user.click(
-      await screen.findByRole("checkbox", { name: /Stagehand/ }),
-    );
-    await user.click(screen.getByRole("button", { name: "Crew aanvragen" }));
-    const who = await screen.findByRole("dialog", { name: "Crew aanvragen" });
+    await user.click(await screen.findByRole("checkbox", { name: /Stagehand/ }));
+    await user.click(screen.getByRole("button", { name: "Uitvragen" }));
+    const panel = await screen.findByRole("dialog", { name: "Uitvragen" });
     expect(
-      await within(who).findByText(
-        /Je werkt nog met geen enkele crew-leverancier in Kordis/,
-      ),
+      await within(panel).findByText("Je netwerk is nog leeg. Nodig eerst mensen uit, of voeg een crew-leverancier toe."),
     ).toBeTruthy();
-    expect(
-      within(who)
-        .getByRole("link", { name: "Naar Afspraken met crew-leveranciers" })
-        .getAttribute("href"),
-    ).toBe("/netwerk/afspraken");
+    expect(within(panel).getByRole("link", { name: "Naar Netwerk" }).getAttribute("href")).toBe("/netwerk");
   });
 
   it("Plek intrekken on a place of crew, after a confirmation, through withdraw-crew-slot", async () => {
@@ -666,51 +610,30 @@ describe("P.13a crew in Inhuur, the tab", () => {
   });
 });
 
-describe("P.24 Plekken bijvragen", () => {
+describe("Plekken bijvragen (J16 6)", () => {
   it("adds the chosen places to the running request of the same supplier, through add-crew-slots", async () => {
-    const calls = functions(() => ({
-      ok: true,
-      data: { requestId: "q1", slots: 2, mailed: 1 },
-    }));
+    const calls = functions(() => ({ ok: true, data: { requestId: "q1", slots: 2, mailed: 1 } }));
     const { user } = open(
       plan([shift("s1", "2099-06-10", "Opbouw")]),
-      {
-        crew_request_names: names([], [request({ state: "viewed" })]),
-        crew_agreement_price: {
-          agreementId: "ag1",
-          rateCents: 3550,
-          rateUnit: "hour",
-          hoursPerDay: null,
-          surcharges: {},
-        },
-      },
+      { project_asks: { inquiries: [askWithSupplier("seen")] } },
       "planner",
       "uitvragen",
     );
-    const more = await screen.findByRole("button", {
-      name: "Plekken bijvragen",
+    const item = await waitFor(() => {
+      const el = document.querySelector("[data-ask-item='inq1']");
+      if (!el) throw new Error("no inquiry yet");
+      return el as HTMLElement;
     });
-    expect(more).toHaveProperty("disabled", true);
-    await user.click(
-      await screen.findByRole("checkbox", { name: /Stagehand/ }),
-    );
-    await user.click(screen.getByRole("button", { name: "Plekken bijvragen" }));
-    const panel = await screen.findByRole("dialog", {
-      name: "Plekken bijvragen bij A Licht",
-    });
-    expect(panel.querySelector("[data-crew-request='more']")).toBeTruthy();
-    expect(within(panel).queryByRole("combobox")).toBeNull();
-    await user.click(
-      within(panel).getByRole("button", { name: "Plekken bijvragen" }),
-    );
+    await user.click(within(item).getByRole("button", { name: "Plekken bijvragen" }));
+    expect(await screen.findByText("Kies eerst bij Open plekken welke plekken je erbij vraagt.")).toBeTruthy();
+    await user.click(screen.getByRole("checkbox", { name: /Stagehand/ }));
+    await user.click(within(item).getByRole("button", { name: "Plekken bijvragen" }));
+    const panel = await screen.findByRole("dialog", { name: "Plekken bijvragen bij A Licht" });
+    await user.click(within(panel).getByRole("button", { name: "Plekken bijvragen" }));
     expect(calls.find((c) => c.name === "add-crew-slots")?.body).toEqual({
       requestId: "q1",
       slots: [{ shiftId: "s1", roleId: "r1", count: 2 }],
     });
-    expect(
-      await screen.findByText(
-        "A Licht ziet de nieuwe plekken in dezelfde aanvraag.",
-      ),
-    ).toBeTruthy();
+    expect(await screen.findByText("A Licht ziet de nieuwe plekken in dezelfde aanvraag.")).toBeTruthy();
   });
 });

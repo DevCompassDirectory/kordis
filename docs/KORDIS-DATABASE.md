@@ -5359,6 +5359,18 @@ De edge functions mailen de uitvraag van het project met de teksten van TEKSTEN-
 - **Akkoord** (`assign_inquiry_shifts_as`) zegt `ask: true`, met zijn eigen tijden in de shifts en de shifts bij dit keer niet.
 - **De meldingen in de app**: `notification_item` geeft voor een uitvraag van het project de soort `ask_*` met het project, de dag en de naam. Het bedrijf komt in Uitvragen van het project uit, bij een ja die vervalt in Inplannen; de zzp'er in zijn uitvraag.
 
+### 16.5 Het paneel Uitvragen (U.4, migratie 0104)
+
+De functies die Uitvragen van het project (J16) leest. De controles staan in `supabase/tests/test.sql`, N769 tot en met N773; de tegenproef heeft er vijf bij.
+
+- **`ask_network(project, shifts)`**: wie je kunt vragen, voor eigenaar, planner en projectleider. De zzp'ers met per gekozen shift `can`, `busy`, `held` of `unknown`, of hij al op het project staat, of hij een vaste afspraak met je heeft, en de rollen van dit project die hij eerder voor je deed. De leveranciers alleen voor eigenaar en planner, met of ze hun crew zichtbaar zetten en de rollen waarvoor ze crew hebben. Een projectleider ziet alleen zzp'ers die op een project van hem werkten. Op naam, zonder rangorde.
+- **`ask_shift_answer(shift, profile, org)`**: bezet is de agenda of een andere klus op die tijd. Vastgehouden is een ja aan een ander bedrijf die nog geldt, op die tijden of die dag. Een ja aan jezelf telt niet. Nooit waarom of voor wie.
+- **`project_asks(project)`**: per uitvraag van het project de stand, de regels, wie gevraagd is met zijn stand en hoeveel ja, en per leverancier zijn aanvraag met hoeveel gevuld en hoeveel niet te leveren. Een concept staat er met wat je koos. Nieuwste eerst. Een projectleider krijgt geen leveranciers, en `canAct` alleen bij een uitvraag die hij zelf maakte.
+- **`acts_on_inquiry_as(actor, inquiry)`**: herinneren, sluiten en weggooien mag eigenaar en planner, en de projectleider bij een uitvraag die hij zelf maakte (J16 7). `remind_inquiry_as` en `close_inquiry_as` gebruiken hem.
+- **`discard_project_inquiry(inquiry)`**: gooit een concept weg. Een verstuurde uitvraag niet.
+- **`remind_inquiry_as`** krijgt `p_request`: dan alleen die leverancier, en geen mensen.
+- **`inquiry_overview`** (E13) geeft `projectId`, en bij een uitvraag zonder titel de naam van het project. Zo leidt elke regel naar Uitvragen van dat project.
+
 ## Openstaand voordat de eerste migratie draait
 
 **Besloten op 19-12 en verwerkt**

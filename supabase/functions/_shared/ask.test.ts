@@ -165,6 +165,20 @@ describe("remind-inquiry and close-inquiry in an inquiry of a project", () => {
     expect(mails[1]!.text).toContain(`${ORIGIN}/aanvragen/${REQUEST}`);
   });
 
+  it("reminds one supplier when asked for its request, and never a zzp'er and a request at once", async () => {
+    const { deps, mails } = base();
+    let given: unknown[] = [];
+    const call = (body: unknown) => remind(post(body), {
+      ...deps,
+      remind: async (...args) => ((given = args.slice(1)), { code: "ok", ask: true, recipients: [], orgName: "Podium Noord",
+        projectName: "Zomerfestival", suppliers: [{ email: "lev@crew.nl", requestId: REQUEST }] }),
+    });
+    expect(await (await call({ inquiryId: INQUIRY, requestId: REQUEST })).json()).toEqual({ ok: true, data: { reminded: 1, mailed: 1 } });
+    expect(given).toEqual([INQUIRY, null, REQUEST]);
+    expect(mails.map((m) => m.kind)).toEqual(["ask.supplierReminder"]);
+    expect((await (await call({ inquiryId: INQUIRY, requestId: REQUEST, recipientId: RC1 })).json()).ok).toBe(false);
+  });
+
   it("closing mails from its notifications: who did not answer, and the supplier", async () => {
     const { deps, mails } = base();
     const res = await close(post({ inquiryId: INQUIRY, action: "close" }), {

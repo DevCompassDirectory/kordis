@@ -6656,6 +6656,10 @@ export type Database = {
       }
       account_email_taken: { Args: { p_email: string }; Returns: boolean }
       account_login_closed: { Args: { p_profile: string }; Returns: boolean }
+      acts_on_inquiry_as: {
+        Args: { p_actor: string; p_inquiry: string }
+        Returns: boolean
+      }
       add_certificate: {
         Args: {
           p_custom_name: string
@@ -6997,6 +7001,10 @@ export type Database = {
           to_email: string
         }[]
       }
+      ask_network: {
+        Args: { p_project: string; p_shifts: string[] }
+        Returns: Json
+      }
       ask_recipient_lines: {
         Args: { p_inquiry: string }
         Returns: {
@@ -7006,6 +7014,10 @@ export type Database = {
           recipient_id: string
           shifts: Json
         }[]
+      }
+      ask_shift_answer: {
+        Args: { p_org: string; p_profile: string; p_shift: string }
+        Returns: string
       }
       assign_crew_member: {
         Args: {
@@ -8115,6 +8127,7 @@ export type Database = {
       disable_calendar_feed: { Args: { p_project?: string }; Returns: boolean }
       disable_hiring: { Args: { p_org: string }; Returns: string }
       disable_hiring_without_crew: { Args: { p_org: string }; Returns: string }
+      discard_project_inquiry: { Args: { p_inquiry: string }; Returns: Json }
       document_signers: { Args: { p_document: string }; Returns: Json }
       dossier_bundle_as: {
         Args: { p_actor: string; p_dossier: string }
@@ -9150,6 +9163,7 @@ export type Database = {
       }
       privacy_overview: { Args: { p_org: string }; Returns: Json }
       project_abroad: { Args: { p_project: string }; Returns: Json }
+      project_asks: { Args: { p_project: string }; Returns: Json }
       project_bundle_dossiers_as: {
         Args: { p_actor: string; p_project: string }
         Returns: Json
@@ -9432,7 +9446,12 @@ export type Database = {
         Returns: Json
       }
       remind_inquiry_as: {
-        Args: { p_actor: string; p_inquiry: string; p_recipient?: string }
+        Args: {
+          p_actor: string
+          p_inquiry: string
+          p_recipient?: string
+          p_request?: string
+        }
         Returns: Json
       }
       remind_inquiry_as_without_project: {

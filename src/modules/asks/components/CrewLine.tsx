@@ -1,0 +1,130 @@
+// Someone with crew, open (J16 4.2): per role and day how many of his crew can, and per chosen place how many you
+// want of him, 0 to the places of that line, at most 100. When the supplier set its crew visible for you (J10), the
+// names stand under it with whether they can; you may point at a name as preference, which counts in the number.
+// A zzp'er in his crew stands there only when he agreed himself (J13). Never contact details. The crew is fetched
+// only when the line is open.
+import "~/core/i18n/ask";
+import { useQuery } from "@tanstack/react-query";
+import { formatShortDay } from "~/core/i18n/format";
+import { useText } from "~/core/i18n/useText";
+import { Checkbox, Field, NumberInput, Skeleton } from "~/core/ui";
+import { crewKey, fetchCrew, LINE_MAX, type NetSupplier, type Place, type SupplierChoice } from "~/modules/asks/asks";
+import { answerKey, answerTone } from "~/modules/asks/components/shiftAnswer";
+
+export interface CrewLineProps {
+  supplier: NetSupplier;
+  projectId: string;
+  /** The chosen places with how many you look for. */
+  places: Array<Place & { count: number }>;
+  /** He is chosen: then the numbers count. */
+  choice: SupplierChoice | null;
+  onChange: (choice: SupplierChoice) => void;
+}
+
+export function CrewLine({ supplier, projectId, places, choice, onChange }: CrewLineProps) {
+  const text = useText();
+  const crew = useQuery({
+    queryKey: crewKey(supplier.supplierConnectionId, projectId),
+    queryFn: () => fetchCrew(supplier.supplierConnectionId, projectId),
+  });
+  if (crew.isPending) return <Skeleton shape="text" />;
+  const data = crew.data;
+  const available = (p: Place) =>
+    data?.lines.find((l) => l.shiftId === p.shiftId && l.roleId === p.roleId)?.available ?? 0;
+  const anyone = places.some((p) => available(p) > 0);
+  const set = (key: string, line: { count: number; preferred: string[] }) =>
+    onChange({ lines: { ...(choice?.lines ?? {}), [key]: line } });
+
+  return (
+    <div data-crew-line={supplier.supplierConnectionId} className="flex flex-col gap-3">
+      <p className="m-0 text-[13px] leading-5 font-medium">{text("ask.crew.available")}</p>
+      {!anyone && <p className="m-0 text-[13px] leading-5 text-text-secondary">{text("ask.crew.available.none")}</p>}
+      <ul className="m-0 flex list-none flex-col divide-y divide-border-subtle rounded-md border border-border-subtle p-0">
+        {places.map((p) => {
+          const max = Math.min(LINE_MAX, p.count);
+          const line = choice?.lines[p.key] ?? { count: 0, preferred: [] };
+          const names = data?.visible
+            ? data.people.filter((person) => person.shifts.some((s) => s.shiftId === p.shiftId && s.roleId === p.roleId))
+            : [];
+          const full = line.preferred.length >= line.count;
+          return (
+            <li key={p.key} data-crew-place={p.key} className="flex flex-col gap-3 px-3 py-3">
+              <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
+                <span className="flex min-w-0 flex-col">
+                  <span className="text-[14px] leading-5 font-medium">{p.roleName}</span>
+                  <span className="text-[13px] leading-5 text-text-secondary">{p.whenLabel}</span>
+                  <span className="text-[13px] leading-5 text-text-secondary tabular-nums">
+                    {text("ask.crew.available.row", { role: p.roleName, date: formatShortDay(p.day), count: available(p) })}
+                  </span>
+                </span>
+                {choice && (
+                  <div className="w-40">
+                    <Field
+                      label={text("ask.crew.count", { supplier: supplier.name })}
+                      hint={text("ask.crew.count.hint", { max })}
+                      error={line.count > max ? text("ask.crew.count.error", { max }) : undefined}
+                    >
+                      <NumberInput
+                        name={`crew-${supplier.supplierConnectionId}-${p.key}`}
+                        value={line.count}
+                        min={0}
+                        max={max}
+                        onChange={(value) => {
+                          const count = Math.max(0, Math.min(max, value ?? 0));
+                          set(p.key, { count, preferred: line.preferred.slice(0, count) });
+                        }}
+                      />
+                    </Field>
+                  </div>
+                )}
+              </div>
+              {choice && names.length > 0 && (
+                <div className="flex flex-col gap-2">
+                  <p className="m-0 text-[13px] leading-5 font-medium">{text("ask.crew.names")}</p>
+                  <ul className="m-0 flex list-none flex-col gap-1 p-0">
+                    {names.map((person) => {
+                      const answer = person.shifts.find((s) => s.shiftId === p.shiftId && s.roleId === p.roleId)?.answer ?? "unknown";
+                      const preferred = line.preferred.includes(person.crewMemberId);
+                      return (
+                        <li key={person.crewMemberId} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                          {preferred || !full ? (
+                            <Checkbox
+                              name={`prefer-${p.key}-${person.crewMemberId}`}
+                              checked={preferred}
+                              onChange={(on) =>
+                                set(p.key, {
+                                  count: line.count,
+                                  preferred: on
+                                    ? [...line.preferred, person.crewMemberId]
+                                    : line.preferred.filter((x) => x !== person.crewMemberId),
+                                })
+                              }
+                            >
+                              {person.name}
+                            </Checkbox>
+                          ) : (
+                            <span className="text-[14px] leading-5 text-text-secondary">{person.name}</span>
+                          )}
+                          <span className={`text-[13px] leading-5 ${answerTone[answer]}`}>{text(answerKey[answer])}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <p className="m-0 text-[13px] leading-5 text-text-secondary">
+                    {text(full && line.count > 0 ? "ask.crew.prefer.full" : "ask.crew.prefer.counts")}
+                  </p>
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {choice && data?.visible && (
+        <p className="m-0 text-[13px] leading-5 text-text-secondary">{text("ask.crew.names.lead", { supplier: supplier.name })}</p>
+      )}
+      {choice && !data?.visible && (
+        <p className="m-0 text-[13px] leading-5 text-text-secondary">{text("ask.crew.hidden", { supplier: supplier.name })}</p>
+      )}
+    </div>
+  );
+}

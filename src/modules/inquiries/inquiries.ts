@@ -92,6 +92,8 @@ export interface InquiryRow {
   sentAt: string | null;
   closedAt: string | null;
   feedbackBy: string;
+  /** An inquiry of a project (J16): its row opens Uitvragen of that project. */
+  projectId: string | null;
   lines: number;
   people: number;
   answered: number;

@@ -10117,13 +10117,14 @@ select return_crew_name_as(test.id('UP'), test.id('slU2'), null);
 select test.keep('n762', test.got('n762') || jsonb_build_object(
   'one', remind_inquiry_as(test.id('UP'), test.id('inqU2')),
   'again', remind_inquiry_as(test.id('UP'), test.id('inqU2'))));
-select test.ok('N762 herinneren gaat naar wie niet antwoordde, en voor eigenaar en planner ook naar de leverancier met een open plek, een keer per dag',
-  test.got('n762') -> 'lead' -> 'recipients' = '["uz2@test.nl"]'::jsonb and test.got('n762') -> 'lead' -> 'suppliers' = '[]'::jsonb
+select test.ok('N762 herinneren gaat naar wie niet antwoordde, en voor eigenaar en planner ook naar de leverancier met een open plek, een keer per dag; de projectleider alleen bij zijn eigen uitvraag (0104)',
+  test.got('n762') -> 'lead' ->> 'code' = 'not_found'
+  and test.got('n762') -> 'full' -> 'recipients' = '["uz2@test.nl"]'::jsonb and test.got('n762') -> 'full' -> 'suppliers' = '[]'::jsonb
   and test.got('n762') -> 'one' ->> 'code' = 'ok' and test.got('n762') -> 'one' -> 'recipients' = '[]'::jsonb
   and test.got('n762') -> 'one' -> 'suppliers' -> 0 ->> 'email' = 'uso@test.nl'
   and test.got('n762') -> 'one' -> 'suppliers' -> 0 ->> 'requestId' = (select id::text from crew_requests where inquiry_id = test.id('inqU2'))
   and jsonb_array_length(test.got('n762') -> 'one' -> 'suppliers') = 1 and test.got('n762') -> 'one' ->> 'projectName' = 'Uitvraag'
-  and test.got('n762') -> 'full' ->> 'reason' = 'reminded' and test.got('n762') -> 'again' ->> 'reason' = 'reminded');
+  and test.got('n762') -> 'again' ->> 'reason' = 'reminded');
 
 -- The daily run: a yes that lapses soon, then a yes that lapsed.
 update inquiry_responses set valid_until = current_date + 2 where id = test.u2resp('cU4');
@@ -10205,6 +10206,117 @@ select test.ok('N768 sluiten laat elke ja staan, wie niet antwoordde en de lever
   and not exists (select 1 from crew_requests r join crew_request_slots s on s.crew_request_id = r.id
                    where r.inquiry_id = test.id('inqU2') and s.state = 'open')
   and (select state = 'cancelled' from crew_requests where inquiry_id = test.id('inqU2')));
+
+-- U.4 Het paneel Uitvragen in het project (migratie 0104, DATABASE 16.5)
+reset role;
+-- UZ2 said yes with his own times to another company: that holds shift shU1 for others.
+insert into connections (id, hiring_org_id, worker_org_id, worker_profile_id, initiated_by_side, state, accepted_at, created_by)
+values (test.put('cAU2', gen_random_uuid()), test.id('A'), test.id('UZ2org'), test.id('UZ2'), 'hiring_org', 'active', now(), test.id('P'));
+insert into inquiries (id, org_id, title, state, sent_at, feedback_by, per_shift, created_by)
+values (test.put('inqHold', gen_random_uuid()), test.id('A'), 'Elders', 'sent', now(), current_date + 3, true, test.id('P'));
+insert into inquiry_items (id, inquiry_id, project_id, project_role_id, starts_on, ends_on, sort_order)
+values (test.put('itHold', gen_random_uuid()), test.id('inqHold'), test.id('prQ'), test.id('rQ'), current_date + 60, current_date + 60, 0);
+insert into inquiry_recipients (id, inquiry_id, connection_id, sent_at, responded_at)
+values (test.put('rcHold', gen_random_uuid()), test.id('inqHold'), test.id('cAU2'), now(), now());
+insert into inquiry_responses (inquiry_item_id, recipient_id, answer, valid_until, responded_at, starts_at, ends_at)
+values (test.id('itHold'), test.id('rcHold'), 'yes', current_date + 5, now(),
+        (current_date + 60 + time '09:00') at time zone 'Europe/Amsterdam', (current_date + 60 + time '12:00') at time zone 'Europe/Amsterdam');
+
+set role authenticated;
+select test.as('UP');
+select test.keep('n769', ask_network(test.id('prU'), array[test.id('shU1'), test.id('shU2'), test.id('shU4')]));
+select test.keep('n770', jsonb_build_object(
+  'uz2', (select x -> 'shifts' from jsonb_array_elements(test.got('n769') -> 'workers') x where x ->> 'connectionId' = test.id('cU2')::text),
+  'day', (select is_available from network_availability(test.id('UZ2'), current_date + 60, current_date + 60))));
+select test.as('UL');
+select test.keep('n769l', ask_network(test.id('prU'), array[test.id('shU1')]));
+select test.as('UZ1');
+select test.keep('n769z', ask_network(test.id('prU'), array[test.id('shU1')]));
+reset role;
+select test.ok('N769 het netwerk voor Uitvragen: zzp''ers per shift en leveranciers in een lijst, op naam; de projectleider zonder leveranciers',
+  (select count(*) >= 4 from jsonb_array_elements(test.got('n769') -> 'workers'))
+  and (select bool_and(jsonb_array_length(x -> 'shifts') = 3 and x -> 'shifts' -> 0 ->> 'shiftId' = test.id('shU1')::text)
+         from jsonb_array_elements(test.got('n769') -> 'workers') x)
+  and (select bool_and((s ->> 'onProject')::boolean = exists (select 1 from shift_assignments a
+                         where a.shift_id = (s ->> 'shiftId')::uuid and assignment_profile(a) = c.worker_profile_id
+                           and slot_holds(assignment_state(a))))
+         from jsonb_array_elements(test.got('n769') -> 'workers') x
+         join connections c on c.id = (x ->> 'connectionId')::uuid
+         cross join jsonb_array_elements(x -> 'shifts') s)
+  and test.got('n769') -> 'suppliers' -> 0 ->> 'supplierConnectionId' = test.id('scU')::text
+  and test.got('n769') -> 'suppliers' -> 0 -> 'roleIds' ? test.id('rU')::text
+  and test.got('n769l') -> 'suppliers' = '[]'::jsonb
+  and not exists (select 1 from jsonb_array_elements(test.got('n769l') -> 'workers') x
+                   join connections c on c.id = (x ->> 'connectionId')::uuid
+                  where not exists (select 1 from bookings b where b.project_id = test.id('prU') and b.worker_profile_id = c.worker_profile_id))
+  and test.got('n769z') is null
+  and test.got('n769')::text not like '%3500%' and test.got('n769')::text not like '%4000%');
+select test.ok('N770 een ja aan een ander bedrijf houdt de shift vast; nooit bij wie of waarom',
+  test.got('n770') -> 'uz2' -> 0 ->> 'answer' = 'held'
+  and test.got('n770') -> 'uz2' -> 1 ->> 'answer' <> 'held'
+  and test.got('n770') ->> 'day' = 'false'
+  and test.got('n769')::text not like '%Elders%' and test.got('n769')::text not like '%' || test.id('inqHold')::text || '%');
+
+-- What came back, a concept and Weggooien.
+set role authenticated;
+select test.as('UP');
+select test.put('inqDraft', (save_project_inquiry(test.id('prU'), null, 'Concept', current_date + 3,
+  jsonb_build_array(jsonb_build_object('shiftId', test.id('shU4'), 'roleId', test.id('rU'), 'slotCount', 2)),
+  jsonb_build_array(jsonb_build_object('connectionId', test.id('cU4'))), test.usup(1, '{}')) ->> 'inquiryId')::uuid);
+select test.keep('n771', project_asks(test.id('prU')));
+select test.as('UL');
+select test.keep('n771l', jsonb_build_object('asks', project_asks(test.id('prU')),
+  'discard', discard_project_inquiry(test.id('inqDraft'))));
+select test.as('UZ1');
+select test.keep('n771z', project_asks(test.id('prU')));
+select test.as('UP');
+select test.keep('n772', jsonb_build_object('sent', discard_project_inquiry(test.id('inqU2')),
+  'draft', discard_project_inquiry(test.id('inqDraft'))));
+reset role;
+create function test.uask(p_id text) returns jsonb language sql stable as $$
+  select x from jsonb_array_elements(test.got('n771') -> 'inquiries') x where x ->> 'id' = test.id(p_id)::text $$;
+select test.ok('N771 wat er binnenkwam: per uitvraag de ontvangers met hun stand en de leveranciers; een concept met wat je koos',
+  test.uask('inqU2') ->> 'state' = 'closed'
+  and (select x ->> 'state' = 'answered' and (x ->> 'yes')::int = 1 from jsonb_array_elements(test.uask('inqU2') -> 'recipients') x
+        where x ->> 'connectionId' = test.id('cU4')::text)
+  and (select x ->> 'state' in ('asked', 'seen') and not (x ->> 'remindable')::boolean
+         from jsonb_array_elements(test.uask('inqU2') -> 'recipients') x where x ->> 'connectionId' = test.id('cU2')::text)
+  and test.uask('inqU2') -> 'suppliers' -> 0 ->> 'state' = 'closed'
+  and test.uask('inqDraft') ->> 'state' = 'draft' and (test.uask('inqDraft') ->> 'places')::int = 2
+  and test.uask('inqDraft') -> 'items' -> 0 ->> 'shiftId' = test.id('shU4')::text
+  and test.uask('inqDraft') -> 'recipients' -> 0 ->> 'connectionId' = test.id('cU4')::text
+  and test.uask('inqDraft') -> 'suppliers' -> 0 -> 'lines' -> 0 ->> 'count' = '1'
+  and test.uask('inqU') ->> 'state' = 'sent' and test.uask('inqU') -> 'suppliers' -> 0 ->> 'requestId' is not null
+  and (select x ->> 'id' from jsonb_array_elements(test.got('n771') -> 'inquiries') x limit 1) = test.id('inqDraft')::text
+  and not exists (select 1 from jsonb_array_elements(test.got('n771l') -> 'asks' -> 'inquiries') x
+                   where x -> 'suppliers' <> '[]'::jsonb)
+  and not exists (select 1 from jsonb_array_elements(test.got('n771l') -> 'asks' -> 'inquiries') x where (x ->> 'canAct')::boolean)
+  and (test.uask('inqU') ->> 'canAct')::boolean
+  and test.got('n771z') is null and test.got('n771')::text not like '%4000%' and test.got('n771')::text not like '%3500%');
+select test.ok('N772 weggooien kan alleen bij een concept, door wie het mag beheren',
+  test.got('n771l') -> 'discard' ->> 'code' = 'not_found'
+  and test.got('n772') -> 'sent' ->> 'code' = 'conflict' and test.got('n772') -> 'draft' ->> 'code' = 'ok'
+  and not exists (select 1 from inquiries where id = test.id('inqDraft'))
+  and exists (select 1 from inquiries where id = test.id('inqU2')));
+
+-- Herinneren per leverancier.
+update crew_requests set reminded_at = null where inquiry_id = test.id('inqU');
+update crew_request_slots set state = 'open', crew_member_id = null, org_member_id = null, booking_id = null, worker_state = null
+ where id = (select sl.id from crew_request_slots sl join crew_requests q on q.id = sl.crew_request_id
+              where q.inquiry_id = test.id('inqU') and sl.state = 'open' limit 1);
+select test.keep('n773', jsonb_build_object(
+  'lead', remind_inquiry_as(test.id('UL'), test.id('inqU'), null, (select id from crew_requests where inquiry_id = test.id('inqU'))),
+  'leadAll', remind_inquiry_as(test.id('UL'), test.id('inqU')),
+  'leadClose', close_inquiry_as(test.id('UL'), test.id('inqU'), 'close'),
+  'other', remind_inquiry_as(test.id('UP'), test.id('inqU'), null, (select id from crew_requests where inquiry_id = test.id('inqU2'))),
+  'one', remind_inquiry_as(test.id('UP'), test.id('inqU'), null, (select id from crew_requests where inquiry_id = test.id('inqU'))),
+  'again', remind_inquiry_as(test.id('UP'), test.id('inqU'), null, (select id from crew_requests where inquiry_id = test.id('inqU')))));
+select test.ok('N773 herinneren per leverancier: alleen die leverancier, een keer per dag; een projectleider herinnert en sluit alleen zijn eigen uitvraag',
+  test.got('n773') -> 'lead' ->> 'code' = 'not_found' and test.got('n773') -> 'leadAll' ->> 'code' = 'not_found'
+  and test.got('n773') -> 'leadClose' ->> 'code' = 'not_found' and test.got('n773') -> 'other' ->> 'code' = 'not_found'
+  and test.got('n773') -> 'one' ->> 'code' = 'ok' and test.got('n773') -> 'one' -> 'recipients' = '[]'::jsonb
+  and jsonb_array_length(test.got('n773') -> 'one' -> 'suppliers') = 1
+  and test.got('n773') -> 'again' ->> 'reason' = 'reminded');
 
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;

@@ -606,10 +606,30 @@ declare
   fixes text[][] := array[
     ['queue_ask_reminders()', 'and not exists (select 1 from notifications n where n.kind = ''inquiry_lapsing'' and n.detail_id = r.id)', ''],
     ['queue_ask_reminders()', 'and r.outcome is null and r.answer = ''yes'' and r.valid_until < today', 'and false'],
-    ['remind_inquiry_as(uuid, uuid, uuid)', 'and exists (select 1 from crew_request_slots s where s.crew_request_id = r.id and s.state = ''open'')', ''],
+    ['remind_inquiry_as(uuid, uuid, uuid, uuid)', 'and exists (select 1 from crew_request_slots s where s.crew_request_id = r.id and s.state = ''open'')', ''],
     ['close_inquiry_as(uuid, uuid, text)', 'where rc.inquiry_id = i.id and rc.responded_at is null) q;', 'where rc.inquiry_id = i.id) q;'],
     ['save_shift(uuid, uuid, uuid, date, text, time without time zone, time without time zone, jsonb)', 'where n.kind = ''inquiry_shift_changed'' and n.detail_id = v_shift and n.created_at = now()', 'where false'],
     ['notification_item(notifications)', 'when n.subject_table = ''inquiries'' and (s.x ->> ''ok'')::boolean and i.project_id is not null then', 'when false then']];
+  i integer;
+  src text;
+begin
+  for i in 1 .. array_length(fixes, 1) loop
+    src := pg_get_functiondef(fixes[i][1]::regprocedure);
+    if position(fixes[i][2] in src) = 0 then raise exception 'mutation: % does not contain %', fixes[i][1], fixes[i][2]; end if;
+    execute replace(src, fixes[i][2], fixes[i][3]);
+  end loop;
+end $$;
+
+-- U.4 (0104): een vastgehouden shift als bezet, leveranciers voor de projectleider, een projectleider die de uitvraag
+-- van een ander beheert, een verstuurde uitvraag weggooien, en een concept dat niet in de lijst staat.
+do $$
+declare
+  fixes text[][] := array[
+    ['ask_shift_answer(uuid, uuid, uuid)', 'return ''held'';', 'return ''busy'';'],
+    ['ask_network(uuid, uuid[])', '''suppliers'', case when not manager then', '''suppliers'', case when false then'],
+    ['acts_on_inquiry_as(uuid, uuid)', 'and (i.created_by = p_actor or is_org_manager_as(p_actor, i.org_id))', ''],
+    ['discard_project_inquiry(uuid)', 'if i.state <> ''draft'' then', 'if false then'],
+    ['project_asks(uuid)', 'i.state in (''draft'', ''sent'', ''closed'')', 'i.state in (''sent'', ''closed'')']];
   i integer;
   src text;
 begin

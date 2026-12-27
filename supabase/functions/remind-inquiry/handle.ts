@@ -22,11 +22,16 @@ export interface Reminded extends DbResult {
 }
 
 export interface Deps extends SessionDeps {
-  remind: (actor: string, inquiryId: string, recipientId: string | null) => Promise<Reminded>;
+  /** One zzp'er (recipientId), one supplier (requestId, J16 5), or everyone who still has to answer. */
+  remind: (actor: string, inquiryId: string, recipientId: string | null, requestId?: string | null) => Promise<Reminded>;
   send: SendMail;
 }
 
-export const schema = z.object({ inquiryId: z.string().uuid(), recipientId: z.string().uuid().optional() });
+export const schema = z.object({
+  inquiryId: z.string().uuid(),
+  recipientId: z.string().uuid().optional(),
+  requestId: z.string().uuid().optional(),
+}).refine((v) => !(v.recipientId && v.requestId), { path: ["requestId"] });
 
 export async function handle(request: Request, deps: Deps): Promise<Response> {
   const start = await startWithSession(request, deps, "remind-inquiry", MAX_REMINDS_PER_HOUR);
@@ -37,7 +42,7 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
   const site = siteOrigin(request.headers.get("origin"), deps.origins);
 
   try {
-    const done = await deps.remind(user.id, parsed.data.inquiryId, parsed.data.recipientId ?? null);
+    const done = await deps.remind(user.id, parsed.data.inquiryId, parsed.data.recipientId ?? null, parsed.data.requestId ?? null);
     if (done.code !== "ok") return failFrom(done, headers);
     const orgName = done.orgName ?? "";
     const mails = done.ask

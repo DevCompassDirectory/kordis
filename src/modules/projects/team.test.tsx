@@ -939,6 +939,27 @@ describe("J2 Inhuur, the tab", () => {
   });
 });
 
+const askRow = (extra: Record<string, unknown> = {}) => ({
+  id: "inq1",
+  state: "sent",
+  message: null,
+  feedbackBy: "2099-06-01",
+  sentAt: "2099-05-01T10:00:00Z",
+  updatedAt: "2099-05-01T10:00:00Z",
+  createdBy: "Petra",
+  mine: true,
+  canAct: true,
+  places: 2,
+  items: [{ index: 0, shiftId: "s1", roleId: "r1", day: "2099-06-10", slotCount: 2 }],
+  provisional: 1,
+  lapsing: 0,
+  recipients: [{ recipientId: "rc1", connectionId: "c1", name: "Anna de Wit", skip: [], state: "answered", yes: 1, lapsesOn: null, remindable: true, fresh: true }],
+  suppliers: [],
+  people: 1,
+  answered: 1,
+  ...extra,
+});
+
 describe("J2 Inhuur, the inquiry per shift (P.11)", () => {
   const draft = {
     id: "d1",
@@ -964,44 +985,6 @@ describe("J2 Inhuur, the inquiry per shift (P.11)", () => {
     drafts: [draft],
     sent: [sent("inq1", 2), sent("inq2", 0)],
   };
-  const shiftContext = {
-    orgId: "a",
-    feedbackDays: 5,
-    canHire: true,
-    project: {
-      id: "p1",
-      name: "Festival Noord",
-      startsOn: "2099-06-10",
-      endsOn: "2099-06-11",
-      roles: [{ id: "r1", name: "Stagehand" }],
-      days: [
-        {
-          day: "2099-06-10",
-          shifts: [
-            {
-              id: "s1",
-              name: "Opbouw",
-              startsAt: "2099-06-10T06:00:00Z",
-              endsAt: "2099-06-10T15:00:00Z",
-              needs: [
-                {
-                  roleId: "r1",
-                  roleName: "Stagehand",
-                  needed: 2,
-                  filled: 0,
-                  open: 2,
-                  inquired: 0,
-                },
-              ],
-            },
-          ],
-        },
-      ],
-    },
-    others: [],
-    people: [],
-    groups: [],
-  };
 
   it("a concept and the answers still to decide wait; ?uitvraag= opens nieuw, a concept, or the answers", () => {
     expect(inquiryWaiting(inquiries as never)).toEqual([
@@ -1022,82 +1005,40 @@ describe("J2 Inhuur, the inquiry per shift (P.11)", () => {
     expect(inquiryFromAddress(null, inquiries as never)).toBeNull();
   });
 
-  it("Wat op je wacht has the concept with Verder and the answers with Bekijk antwoorden", async () => {
+  it("Wat op je wacht has the concept with Verder and the answers with Bekijken, which opens that inquiry (U.4)", async () => {
     const { user } = open(
       plan([shift("s1", "2099-06-10", "Opbouw")]),
       undefined,
       undefined,
-      {
-        project_inquiries: inquiries,
-        project_inquiry_answers: {
-          id: "inq1",
-          title: "Zomer",
-          message: null,
-          state: "sent",
-          sentAt: "2099-05-01T10:00:00Z",
-          closedAt: null,
-          feedbackBy: "2099-12-30",
-          perShift: true,
-          projectId: "p1",
-          createdBy: "Petra",
-          projects: [
-            {
-              id: "p1",
-              name: "Festival Noord",
-              startsOn: "2099-06-10",
-              total: 2,
-              assigned: 0,
-            },
-          ],
-          lines: [],
-          people: [],
-        },
-      },
+      { project_asks: { inquiries: [askRow({ id: "inq9", state: "draft", sentAt: null }), askRow()] } },
       "/projecten/p1/uitvragen",
     );
-    const waiting = await screen.findByRole("region", {
-      name: "Wat op je wacht",
-    });
-    expect(
-      await within(waiting).findByText("Een uitvraag in concept"),
-    ).toBeTruthy();
-    expect(
-      within(waiting).getByText("2 antwoorden op een uitvraag"),
-    ).toBeTruthy();
-    expect(
-      within(waiting).getByRole("button", { name: "Verder" }),
-    ).toBeTruthy();
-    await user.click(
-      within(waiting).getByRole("button", { name: "Bekijk antwoorden" }),
-    );
-    const panel = await screen.findByRole("dialog", {
-      name: "Antwoorden op de uitvraag",
-    });
-    expect(await within(panel).findByText("Zomer")).toBeTruthy();
+    const waiting = await screen.findByRole("region", { name: "Wat op je wacht" });
+    expect(await within(waiting).findByText(/Een uitvraag in concept van/)).toBeTruthy();
+    expect(within(waiting).getByText(/1 nieuw antwoord op de uitvraag van/)).toBeTruthy();
+    expect(within(waiting).getByRole("button", { name: "Verder" })).toBeTruthy();
+    await user.click(within(waiting).getByRole("button", { name: "Bekijken" }));
+    const item = document.querySelector("[data-ask-item='inq1']") as HTMLElement;
+    expect(within(item).getByText("Anna de Wit")).toBeTruthy();
+    expect(within(item).getByRole("button", { name: "Herinneren" })).toBeTruthy();
   });
 
-  it("Uitvragen: the open places per day, Uitvraag maken opens the panel with the chosen places as lines (P.24)", async () => {
+  it("Uitvragen: the open places per day, Uitvragen opens the panel with the chosen places (U.4)", async () => {
     const { user } = open(
       plan([shift("s1", "2099-06-10", "Opbouw")]),
       undefined,
       undefined,
-      { inquiry_shift_context: shiftContext },
+      { project_asks: { inquiries: [] }, ask_network: { workers: [], suppliers: [] } },
       "/projecten/p1/uitvragen",
     );
     const place = await screen.findByRole("checkbox", { name: /Stagehand/ });
     expect(document.querySelectorAll("[data-ask-place]")).toHaveLength(1);
     await user.click(place);
     expect(document.querySelector("[data-ask-chosen='1']")).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Uitvraag maken" }));
-    const panel = await screen.findByRole("dialog", { name: "Uitvraag maken" });
-    expect(
-      await within(panel).findByText(
-        "De plekken die je in Uitvragen koos, staan er al.",
-      ),
-    ).toBeTruthy();
-    expect(
-      within(panel).getByRole("textbox", { name: "Plekken" }),
-    ).toHaveProperty("value", "1");
+    await user.click(screen.getByRole("button", { name: "Uitvragen" }));
+    const panel = await screen.findByRole("dialog", { name: "Uitvragen" });
+    expect(panel.querySelectorAll("[data-ask-chosen-place]")).toHaveLength(1);
+    expect(within(panel).getByRole("textbox", { name: "Hoeveel plekken" })).toHaveProperty("value", "2");
   });
 
   it("?uitvraag=nieuw, also on the old address /team, opens the panel in Uitvragen without places", async () => {
@@ -1105,20 +1046,12 @@ describe("J2 Inhuur, the inquiry per shift (P.11)", () => {
       plan([shift("s1", "2099-06-10", "Opbouw")]),
       undefined,
       undefined,
-      { inquiry_shift_context: shiftContext },
+      { project_asks: { inquiries: [] }, ask_network: { workers: [], suppliers: [] } },
       "/projecten/p1/team?uitvraag=nieuw",
     );
-    const panel = await screen.findByRole("dialog", { name: "Uitvraag maken" });
+    const panel = await screen.findByRole("dialog", { name: "Uitvragen" });
     expect(
-      await within(panel).findByText("Andere projecten erbij"),
-    ).toBeTruthy();
-    expect(
-      within(panel).queryByText(
-        "De plekken die je in Uitvragen koos, staan er al.",
-      ),
-    ).toBeNull();
-    expect(
-      within(panel).getByText("Er is geen ander project met een open plek."),
+      within(panel).getByText("Je hebt alle plekken weggehaald. Kies er weer een bij Open plekken."),
     ).toBeTruthy();
   });
 });
