@@ -45,7 +45,7 @@ De regels uit de eerdere delen gelden. Daarbij voor dit deel:
 | `availability.busyFrom.body` | Bij hoeveel bezette uren op een dag neem je niets meer aan? Op nul maakt elke klus de dag bezet. Zet je het op zes, dan blijf je op een dag met een klus van vier uur beschikbaar voor iets erbij. |
 | `availability.busyFrom.unit` | uur |
 | `availability.hold.title` | Hoe lang ik dagen vasthoud |
-| `availability.hold.body` | Zo lang geldt een ja op een uitvraag hooguit. Koppelt een opdrachtgever later terug, dan moet hij het je opnieuw vragen. |
+| `availability.hold.body` | Zo lang houd je een shift vast als je er ja op zegt. Geeft de opdrachtgever in die tijd geen akkoord, dan is de shift weer vrij en kan hij het je opnieuw vragen. |
 | `availability.hold.unit` | dagen |
 | `availability.hold.note` | Dit geldt voor antwoorden die je hierna geeft. Wat je al toezegde, houdt zijn datum. |
 | `availability.empty` | Je klussen in Kordis staan er vanzelf in. Kan je verder altijd, dan hoef je hier niets te doen. |

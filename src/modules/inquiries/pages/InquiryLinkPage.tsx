@@ -12,7 +12,9 @@ import { LinkPageFrame } from "~/core/layout";
 import { LinkPage, type LinkPageState } from "~/core/patterns/link";
 import { href } from "~/core/routing/paths";
 import { Button } from "~/core/ui";
+import { isProjectAsk, keepChoices } from "~/modules/inquiries/askAnswer";
 import { AnswerList } from "~/modules/inquiries/components/AnswerList";
+import { AskAnswer } from "~/modules/inquiries/components/askAnswer/AskAnswer";
 import { isShiftInquiry, ShiftAnswerList } from "~/modules/inquiries/components/ShiftAnswerList";
 import { type InquiryLink, type MyInquiry, viewInquiry } from "~/modules/inquiries/inquiries";
 
@@ -70,7 +72,27 @@ export default function InquiryLinkPage() {
   return (
     <LinkPageFrame page="D4" signedInAs={signedInAs}>
       <LinkPage state={state}>
-        {!inApp && view?.state === "open" && view.status !== "wrong_account" && (
+        {!inApp && view?.state === "open" && view.status !== "wrong_account" && isProjectAsk(view.inquiry) && (
+          <AskAnswer
+            inquiry={view.inquiry}
+            ownSets={null}
+            action={(choices) => (
+              <div data-link-action className="flex flex-col items-start gap-3">
+                <p className="m-0 text-[14px] leading-[21px] text-text-secondary">{text("askAnswer.signInWhy")}</p>
+                <Button
+                  variant="primary"
+                  onClick={() => {
+                    keepChoices(view.inquiry.id, choices);
+                    signIn();
+                  }}
+                >
+                  {text("askAnswer.signIn")}
+                </Button>
+              </div>
+            )}
+          />
+        )}
+        {!inApp && view?.state === "open" && view.status !== "wrong_account" && !isProjectAsk(view.inquiry) && (
           <LinkAnswers
             inquiry={view.inquiry}
             action={

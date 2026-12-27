@@ -73,6 +73,11 @@ export interface Response {
   agreementName: string | null;
   proposedTerms: TermsValues | null;
   termsNote: string | null;
+  /** A yes on other times in an inquiry of a project (U.5): his own start and end. */
+  startsAt?: string | null;
+  endsAt?: string | null;
+  /** Lapsed because the company changed the shift after he answered (0105): he can answer again. */
+  shiftChanged?: boolean;
   bookingId: string | null;
   bookingState: string | null;
 }
@@ -338,6 +343,14 @@ export interface MyInquiryRow {
   notThisTime: number;
   open: number;
   holdUntil: string | null;
+  /** An inquiry of a project (J16, 0105): its project and how his answers stand. */
+  projectId?: string | null;
+  projectName?: string | null;
+  place?: string | null;
+  yes?: number;
+  no?: number;
+  lapsed?: number;
+  changed?: number;
 }
 
 export async function fetchMyInquiries(orgId: string): Promise<MyInquiryRow[]> {
@@ -368,6 +381,8 @@ export interface Agreement {
   id: string;
   name: string;
   from: string;
+  /** Its terms, as the database gives them (0105). */
+  terms?: TermsRow | null;
 }
 
 /** His view of a line: never how many are needed (D4 10). */
@@ -395,6 +410,8 @@ export interface MyInquiry {
   holdUntil: string | null;
   /** Asked per shift or per day from Inhuur (P.11): one agreement per project, no Kan ik deels. */
   perShift?: boolean;
+  /** An inquiry of a project (J16): answered per shift with Ja, Nee or other times (U.5). */
+  projectId?: string | null;
   items: MyItem[];
 }
 

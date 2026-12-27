@@ -639,3 +639,20 @@ begin
     execute replace(src, fixes[i][2], fixes[i][3]);
   end loop;
 end $$;
+
+-- U.5 (0105): zijn eigen tijden weg, een gewijzigde shift die niet zo heet, en een vervallen ja die als ja telt.
+do $$
+declare
+  fixes text[][] := array[
+    ['inquiry_response_view(inquiry_responses)', '''startsAt'', r.starts_at,', '''startsAt'', null,'],
+    ['inquiry_response_view(inquiry_responses)', '<= r.valid_until', '> r.valid_until'],
+    ['my_inquiries(uuid)', 'and r.outcome is null and r.answer = ''yes'')', 'and r.answer = ''yes'')']];
+  i integer;
+  src text;
+begin
+  for i in 1 .. array_length(fixes, 1) loop
+    src := pg_get_functiondef(fixes[i][1]::regprocedure);
+    if position(fixes[i][2] in src) = 0 then raise exception 'mutation: % does not contain %', fixes[i][1], fixes[i][2]; end if;
+    execute replace(src, fixes[i][2], fixes[i][3]);
+  end loop;
+end $$;

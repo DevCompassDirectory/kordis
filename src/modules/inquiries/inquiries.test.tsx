@@ -239,7 +239,7 @@ describe("F7 en F8 bij de zzp'er", () => {
         ],
       },
     });
-    expect(await screen.findByText("1 wachten op je antwoord")).toBeTruthy();
+    expect(await screen.findByText("1 wacht op je antwoord")).toBeTruthy();
     expect(screen.getByText("Wacht op jouw antwoord")).toBeTruthy();
     expect(screen.getByText("Beantwoorden")).toBeTruthy();
   });

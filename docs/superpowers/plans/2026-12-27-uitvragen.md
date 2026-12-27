@@ -95,14 +95,15 @@ Dit test geen enkele taak vanzelf. Elke regel krijgt zijn test in de genoemde st
 - Maken: `src/modules/asks/components/AnswerShifts.tsx` en `components/AnswerTerms.tsx` (op `TermsForm` uit F6).
 - Wijzigen: `availability.hold.body` in TEKSTEN-APP-M3 (F5). Die zegt nu dat een ja hooguit zo lang geldt; in het nieuwe model geldt hij precies zo lang. Pas aan als D4 en F8 live gaan, niet eerder, want tot dan klopt de oude tekst.
 - Tests: in `src/modules/asks/answer.test.tsx`.
+- Gebouwd (27-12): in `src/modules/inquiries/askAnswer.ts`, `components/askAnswer/` en `askAnswer.test.tsx`, via de bestaande functies, met migratie 0105 (ARCHITECTUUR 3.135).
 
-- [ ] Schrijf eerst de tests:
+- [x] Schrijf eerst de tests:
   - per regel ja, nee of andere tijden;
   - zonder Mijn voorwaarden eerst invullen, dan pas ja;
   - de voorwaarden gaan mee en zijn aan te passen;
   - "Je houdt deze shifts vast tot en met {date}";
   - na een vervallen ja staat de regel weer open.
-- [ ] Bouw het. De tests slagen. Bekijk het via de link en in de app.
+- [x] Bouw het. De tests slagen. Bekijk het via de link en in de app.
 
 ### Stap U.6: De leverancier
 
@@ -143,6 +144,6 @@ Dit test geen enkele taak vanzelf. Elke regel krijgt zijn test in de genoemde st
 - Wijzigen: `e2e/hoofdflow.spec.ts`, `e2e/planning.spec.ts`, `e2e/keten.spec.ts`, `e2e/support/flow.ts` en `supabase/admin/e2e-opruimen.sql`.
 
 - [ ] Run eerst in het project een telling van uitvragen zonder project. Staat daar iets dat nog loopt, dan stoppen en het aan Pascal laten zien.
-- [ ] Vraag Pascal om akkoord, en zet dan de migratie van U.8 (0105 of hoger, 0104 is van U.4) in het project.
+- [ ] Vraag Pascal om akkoord, en zet dan de migratie van U.8 (0106 of hoger, 0104 is van U.4) in het project.
 - [ ] Werk de e2e-tests bij. Run `npm run e2e`: alle drie slagen.
 - [ ] Run `npm run check` en `npm run db:test`: alles slaagt. Werk STAND, BOUWPLAN en ACTIES-PASCAL bij.

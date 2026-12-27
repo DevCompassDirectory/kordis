@@ -10318,6 +10318,58 @@ select test.ok('N773 herinneren per leverancier: alleen die leverancier, een kee
   and jsonb_array_length(test.got('n773') -> 'one' -> 'suppliers') = 1
   and test.got('n773') -> 'again' ->> 'reason' = 'reminded');
 
+
+-- U.5 Het antwoord van de zzp'er (0105): his own times, a changed shift, and his list. An inquiry of its own.
+select test.put('shU5', (save_shift(test.id('UP'), test.id('prU'), null, current_date + 62, 'Avond', '18:00', '22:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('rU'), 'count', 1))) ->> 'shiftId')::uuid);
+set role authenticated;
+select test.as('UP');
+select test.put('inqU5', (save_project_inquiry(test.id('prU'), null, null, current_date + 3,
+  jsonb_build_array(jsonb_build_object('shiftId', test.id('shU5'), 'roleId', test.id('rU'), 'slotCount', 1)),
+  jsonb_build_array(jsonb_build_object('connectionId', test.id('cU4'))), '[]'::jsonb) ->> 'inquiryId')::uuid);
+reset role;
+select send_project_inquiry_as(test.id('UP'), test.id('inqU5'),
+  (select jsonb_object_agg(id::text, md5(id::text || 'u5')) from inquiry_recipients where inquiry_id = test.id('inqU5')));
+create function test.u5item() returns uuid language sql stable security definer as $$
+  select id from inquiry_items where inquiry_id = test.id('inqU5') $$;
+create function test.u5resp() returns uuid language sql stable security definer as $$
+  select r.id from inquiry_responses r join inquiry_recipients rc on rc.id = r.recipient_id
+   where rc.inquiry_id = test.id('inqU5') $$;
+select test.keep('n774a', respond_to_inquiry_as(test.id('UZ4'), test.id('inqU5'),
+  jsonb_build_array(jsonb_build_object('itemId', test.u5item(), 'answer', 'times', 'terms', test.uterms(),
+    'startsAt', ((current_date + 62) + time '19:00') at time zone 'Europe/Amsterdam',
+    'endsAt', ((current_date + 62) + time '22:00') at time zone 'Europe/Amsterdam'))));
+set role authenticated;
+select test.as('UZ4');
+select test.keep('n774', jsonb_build_object('one', my_inquiry(test.id('inqU5')), 'list', my_inquiries(test.id('UZ4org'))));
+reset role;
+select test.ok('N774 de zzp''er leest zijn eigen tijden bij een ja op andere tijden, en de uitvraag zegt bij welk project hij hoort (0105)',
+  test.got('n774a') ->> 'code' = 'ok'
+  and test.got('n774') -> 'one' ->> 'projectId' = test.id('prU')::text
+  and test.got('n774') -> 'one' -> 'items' -> 0 -> 'response' ->> 'startsAt' is not null
+  and test.got('n774') -> 'one' -> 'items' -> 0 -> 'response' ->> 'endsAt' is not null
+  and (test.got('n774') -> 'one' -> 'items' -> 0 -> 'response' ->> 'shiftChanged')::boolean is false);
+select test.ok('N775 in zijn lijst per uitvraag het project en hoeveel ja, nee, vervallen en gewijzigd (0105)',
+  exists (select 1 from jsonb_array_elements(test.got('n774') -> 'list') x
+           where x ->> 'id' = test.id('inqU5')::text and x ->> 'projectId' = test.id('prU')::text
+             and x ->> 'projectName' = 'Uitvraag' and (x ->> 'yes')::int = 1 and (x ->> 'no')::int = 0
+             and (x ->> 'lapsed')::int = 0 and (x ->> 'changed')::int = 0));
+-- The company changes the shift: his yes lapses, and the page says the shift changed.
+select save_shift(test.id('UP'), test.id('prU'), test.id('shU5'), current_date + 62, 'Avond', '17:00', '22:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('rU'), 'count', 1)));
+set role authenticated;
+select test.as('UZ4');
+select test.keep('n776', jsonb_build_object('one', my_inquiry(test.id('inqU5')), 'list', my_inquiries(test.id('UZ4org'))));
+reset role;
+select test.ok('N776 een gewijzigde shift: zijn ja is vervallen en de regel zegt dat de shift veranderde; een ja die op zijn datum verviel niet (0105)',
+  test.got('n776') -> 'one' -> 'items' -> 0 -> 'response' ->> 'outcome' = 'lapsed'
+  and (test.got('n776') -> 'one' -> 'items' -> 0 -> 'response' ->> 'shiftChanged')::boolean
+  and exists (select 1 from jsonb_array_elements(test.got('n776') -> 'list') x
+               where x ->> 'id' = test.id('inqU5')::text and (x ->> 'changed')::int = 1 and (x ->> 'yes')::int = 0)
+  and (select (inquiry_response_view(jsonb_populate_record(r, jsonb_build_object(
+                 'decided_at', ((r.valid_until + 1) + time '06:00')::text || '+01'))) ->> 'shiftChanged')::boolean is false
+         from inquiry_responses r where r.id = test.u5resp()));
+
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

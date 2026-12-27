@@ -5371,6 +5371,16 @@ De functies die Uitvragen van het project (J16) leest. De controles staan in `su
 - **`remind_inquiry_as`** krijgt `p_request`: dan alleen die leverancier, en geen mensen.
 - **`inquiry_overview`** (E13) geeft `projectId`, en bij een uitvraag zonder titel de naam van het project. Zo leidt elke regel naar Uitvragen van dat project.
 
+### 16.6 Het antwoord van de zzp'er (U.5, migratie 0105)
+
+Wat de zzp'er leest van een uitvraag van een project (D4, F7, F8). Er komt niets bij om te schrijven: antwoorden blijft `respond_to_inquiry_as`, via `respond-to-inquiry`. De controles staan in `supabase/tests/test.sql`, N774 tot en met N776; de tegenproef heeft er drie bij.
+
+- **`inquiry_response_view`** geeft ook `startsAt` en `endsAt`, zijn eigen tijden bij een ja op andere tijden, en `shiftChanged`: vervallen omdat het bedrijf de shift veranderde. Dat is een vervallen antwoord zonder `decided_by`, vervallen voor of op zijn eigen datum. Een ja die op zijn datum verviel, vervalt de dag erna en heet niet gewijzigd.
+- **`inquiry_for_recipient`** geeft `projectId`. Zo weten D4 en F8 dat het een uitvraag van een project is.
+- **`inquiry_agreements`** geeft per vaste afspraak ook `terms`, de voorwaarden ervan, voor de kaart Je voorwaarden (D4 4.3).
+- **`my_inquiries`** (F7) geeft per uitvraag `projectId`, `projectName` en `place`, en hoeveel van zijn antwoorden een ja is die wacht (`yes`), een nee (`no`), vervallen (`lapsed`) en gewijzigd (`changed`).
+- De oude tijden van een gewijzigde shift worden niet bewaard. De regel toont de nieuwe tijden en vraagt opnieuw te antwoorden, zonder Was.
+
 ## Openstaand voordat de eerste migratie draait
 
 **Besloten op 19-12 en verwerkt**

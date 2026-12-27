@@ -2535,6 +2535,14 @@ Pascal: voor de planner zijn een zzp'er, een zzp'er met crew en een crew-leveran
 | De projectleider in Uitvragen (U.4) | Hij herinnert, sluit en gooit weg alleen bij een uitvraag die hij zelf maakte (J16 7). Dat geldt nu ook voor herinneren en sluiten in de functies | Zo staat het in J16 7 |
 | Hele dag in Uitvragen (U.4) | Nog niet gebouwd. Het paneel vraagt per shift; een rol op een dag zonder shift staat niet bij Open plekken | Te bouwen als Pascal het wil; de database en de mails kennen de dagregel al (DATABASE 16.3) |
 | E13 (U.4) | Een uitvraag van een project opent Uitvragen van dat project. De lijst zelf is verder nog die van 2.14 | E13 10, Pascal bekijkt de pagina apart |
-| Het oude in Uitvragen (U.4) | De panelen van E14, E15 en Crew aanvragen zijn uit de stap. De bestanden blijven tot U.8. De migratie van U.8 wordt 0105 of hoger | 0104 is van U.4 |
+| Het oude in Uitvragen (U.4) | De panelen van E14, E15 en Crew aanvragen zijn uit de stap. De bestanden blijven tot U.8. De migratie van U.8 wordt 0106 of hoger | 0104 is van U.4, 0105 van U.5 |
+| Het antwoord: geen nieuwe functies (U.5) | D4, F7 en F8 lezen en antwoorden via `get-inquiry-by-token`, `my_inquiry`, `my_inquiries` en `respond-to-inquiry`, niet via `get-ask-by-token` en `answer-ask` uit het plan | Zoals besloten bij U.2: de uitvraag is uitgebreid in plaats van vervangen |
+| Waar het antwoord staat (U.5) | In de module `inquiries`, bij de pagina's van de zzp'er: `askAnswer.ts` en `components/askAnswer/`, niet in `asks` | De module die de pagina's en de gegevens van de zzp'er al heeft; zo kennen de twee modules elkaar niet |
+| Via de link zonder account (U.5) | Hij ziet alles en kiest al. De voorwaarden en versturen komen na het inloggen in de app. Wat hij koos, blijft staan in deze tab van de browser | D4 4.2; zijn voorwaarden zijn van zijn account |
+| Een gewijzigde shift (U.5) | De regel toont de nieuwe tijden en de keuzes weer, zonder Was: de oude tijden worden niet bewaard | De eenvoudigste keuze; bewaren kan later met een kolom |
+| Een ja die op zijn datum verviel (U.5) | Leesbaar, zonder keuzes. Het bedrijf kan opnieuw vragen | D4 4.5 |
+| De eerste set voorwaarden (U.5) | Hij geeft hem zelf een naam, met het veld van Mijn voorwaarden | `save_own_terms` vraagt een naam |
+| De kalender op F8 (U.5) | Op een breed scherm per dag van de uitvraag wat er al staat of Je bent vrij, als een lijst naast de shifts, niet als maand | De eenvoudigste vorm die F8 2 dekt |
+| Aanpassen voor deze uitvraag (U.5) | Opent het formulier van een klus (`job`) met de set ingevuld; wat hij wijzigt, gaat mee met zijn ja en verandert Mijn voorwaarden niet | D4 4.3 |
 | Het oude | Op 27-12 in het project 0 uitvragen, 1 crewaanvraag en geen klus daaruit. Niet omzetten maar opruimen, in U.8, met een nieuwe telling vooraf en met akkoord van Pascal | Er is niets om te bewaren |
 
