@@ -510,6 +510,7 @@ De balk boven de dagen, een dag dicht en open, een open plek, het overzicht rech
 | `team.person.booking` | Zzp'er |
 | `team.person.crew` | Via {supplier} |
 | `team.person.crewState` | Via leverancier |
+| `team.person.via` | Zzp'er, via {name} |
 | `team.place.open` | Open plek |
 | `team.place.can_one` | {count} persoon in je netwerk kan deze dag |
 | `team.place.can_other` | {count} mensen in je netwerk kunnen deze dag |

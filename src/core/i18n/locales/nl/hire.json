@@ -140,5 +140,10 @@
   "crewRequest.terms": "Deze afspraken zijn tussen jou en {name}. {orgName} ziet ze niet.",
   "crewRequest.done": "De uitnodiging is verstuurd naar {name}. {orgName} ziet zijn naam voor de shifts die hij accepteert.",
   "crewRequest.back": "Terug naar de aanvraag",
-  "terms.spoken.someone": "Vul in wat jullie hebben afgesproken, bijvoorbeeld aan de telefoon. Wie je uitnodigt, bevestigt het of stelt iets anders voor."
+  "terms.spoken.someone": "Vul in wat jullie hebben afgesproken, bijvoorbeeld aan de telefoon. Wie je uitnodigt, bevestigt het of stelt iets anders voor.",
+  "chain.shifts.title": "Op welke shifts komt {name}?",
+  "chain.shifts.body": "Je ziet je eigen shifts op dit project. {name} komt in jouw rol op die shift.",
+  "chain.shifts.error": "Kies minstens een shift",
+  "chain.role.body": "Dit is je eigen rol op de klus. Je beantwoordt de vragen een keer. Ze gelden voor wie je in deze rol meeneemt. Daarna rond je het dossier af.",
+  "chain.role.toDossier": "Naar het dossier"
 }

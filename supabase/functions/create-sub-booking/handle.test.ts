@@ -55,6 +55,45 @@ describe("create-sub-booking", () => {
   });
 });
 
+describe("iemand meenemen met shifts (P.23)", () => {
+  const SHIFT = "77777777-7777-4777-8777-777777777777";
+  const ROLE = "88888888-8888-4888-8888-888888888888";
+  const body = { bookingId: BOOKING, slots: [{ shiftId: SHIFT, roleId: ROLE }] };
+
+  it("zet eerst zijn shifts, dan gaat de uitnodiging met de shifts in de mail", async () => {
+    const { deps, mails } = setup();
+    const order: string[] = [];
+    deps.setShifts = async (actor, booking, slots) => {
+      order.push(`shifts ${actor} ${booking} ${slots.length}`);
+      return { code: "ok" };
+    };
+    const send = deps.sendInvite;
+    deps.sendInvite = async (...args) => {
+      order.push("send");
+      return send(...args);
+    };
+    deps.shiftLines = async () => [{ name: "Opbouw", day: "2027-03-03", start: "08:00", end: "17:00", nextDay: false }];
+    const response = await handle(post(body), deps);
+    expect(await response.json()).toEqual({ ok: true, data: { bookingId: BOOKING, mailed: true } });
+    expect(order).toEqual([`shifts sven ${BOOKING} 1`, "send"]);
+    expect(mails[0]!.text).toContain("Opbouw, 08:00 tot 17:00");
+  });
+
+  it("een shift waar hij zelf niet staat: niets weg", async () => {
+    const { deps, mails } = setup();
+    let sent = false;
+    deps.setShifts = async () => ({ code: "not_on_shift" });
+    deps.sendInvite = async () => {
+      sent = true;
+      return okSent;
+    };
+    const response = await handle(post(body), deps);
+    expect(await response.json()).toEqual({ ok: false, error: { code: "conflict", reason: "not_on_shift" } });
+    expect(sent).toBe(false);
+    expect(mails).toHaveLength(0);
+  });
+});
+
 describe("create-sub-booking onder een crew-aanvraag (J12 4)", () => {
   const SLOT = "55555555-5555-4555-8555-555555555555";
   const CREW = "66666666-6666-4666-8666-666666666666";

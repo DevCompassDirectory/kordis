@@ -4,6 +4,7 @@ import { createDb, rateLimitHit } from "../_shared/db.ts";
 import { allowedOrigins } from "../_shared/http.ts";
 import type { CrewRequestMailRow } from "../_shared/mail/crewMails.ts";
 import type { PlanningMailRow, ShiftLine } from "../_shared/mail/planningMails.ts";
+import type { PlanningResult } from "../_shared/planning.ts";
 import { brevoSender, loggedSender } from "../_shared/mail/send.ts";
 import { sessionUser } from "../_shared/session.ts";
 import { handle, type Sent } from "./handle.ts";
@@ -29,6 +30,9 @@ Deno.serve((request) =>
         p_slots: crew?.slotIds ?? null,
         p_crew_member: crew?.crewMemberId ?? null,
       })) ?? none,
+    // Iemand meenemen (P.23): his shifts, on shifts of the job above (set_booking_shifts, 0097).
+    setShifts: (actor, bookingId, slots) =>
+      db.rpc<PlanningResult>("set_booking_shifts", { p_actor: actor, p_booking: bookingId, p_slots: slots }),
     shiftLines: (bookingId) => db.rpc<ShiftLine[]>("booking_shift_lines", { p_booking: bookingId }),
     planningRows: (ids) => db.rpc<PlanningMailRow[]>("planning_mail_rows", { p_ids: ids }),
     requestRows: (ids) => db.rpc<CrewRequestMailRow[]>("crew_request_mail_rows", { p_ids: ids }),

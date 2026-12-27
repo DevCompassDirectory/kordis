@@ -6,6 +6,7 @@ import { callWithSession } from "~/core/auth/session";
 import type { FunctionResult } from "~/core/data/callFunction";
 import { getSupabase } from "~/core/data/supabase";
 import type { RoleCertificate } from "~/core/roles/workRoles";
+import type { ChosenShift } from "~/modules/projects/components/hire/ShiftsBlock";
 import { type HireContext, hireContextFrom } from "~/modules/projects/hire";
 
 function client() {
@@ -222,6 +223,8 @@ export function chainAnswered(a: ChainAnswers): boolean {
 export interface CrewHireContext extends HireContext {
   parent: { id: string; orgName: string; startsOn: string; endsOn: string };
   lendingStatus: LendingStatus;
+  /** His own shifts on the project that are still to come, with his role there (P.23). Empty without shifts. */
+  shifts: ChosenShift[];
 }
 
 export function crewHireContextFrom(raw: unknown): CrewHireContext | null {
@@ -235,6 +238,15 @@ export function crewHireContextFrom(raw: unknown): CrewHireContext | null {
       ends_on: string;
     };
     lending_status: LendingStatus | null;
+    shifts?: Array<{
+      shift_id: string;
+      role_id: string;
+      day: string;
+      name: string;
+      starts_at: string;
+      ends_at: string;
+      role_name: string | null;
+    }> | null;
   };
   return {
     ...base,
@@ -245,6 +257,15 @@ export function crewHireContextFrom(raw: unknown): CrewHireContext | null {
       endsOn: r.parent.ends_on,
     },
     lendingStatus: r.lending_status ?? "none",
+    shifts: (r.shifts ?? []).map((s) => ({
+      shiftId: s.shift_id,
+      roleId: s.role_id,
+      day: s.day,
+      name: s.name,
+      startsAt: s.starts_at,
+      endsAt: s.ends_at,
+      roleName: s.role_name ?? "",
+    })),
   };
 }
 
@@ -266,10 +287,13 @@ export async function fetchCrewHireContext(
 export async function createSubBooking(
   bookingId: string,
   crew: { slotIds: string[]; crewMemberId: string } | null = null,
+  slots: { shiftId: string; roleId: string }[] = [],
 ): Promise<FunctionResult<{ bookingId: string; mailed: boolean }>> {
   return callWithSession(
     "create-sub-booking",
-    crew
+    !crew && slots.length > 0
+      ? { bookingId, slots }
+      : crew
       ? { bookingId, slotIds: crew.slotIds, crewMemberId: crew.crewMemberId }
       : { bookingId },
   );

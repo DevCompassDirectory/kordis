@@ -88,6 +88,8 @@ export interface Job {
    * to propose and no chat of the project (F4 9, J4 7, ARCHITECTUUR 3.109). From job_view (crewRequestId).
    */
   crewJob: boolean;
+  /** A job of someone taken along in a chain (P.23): his opdrachtgever is the zzp'er above, so no other days or times. */
+  takenAlong: boolean;
 }
 
 export interface JobShift {
@@ -208,6 +210,7 @@ export function jobFrom(raw: unknown): Job | null {
     shifts: Array.isArray(j.shifts) ? (j.shifts as JobShift[]) : [],
     shiftProposals: Array.isArray(j.shiftProposals) ? (j.shiftProposals as ShiftProposal[]) : [],
     crewJob: typeof j.crewRequestId === "string" || j.crewJob === true,
+    takenAlong: j.takenAlong === true,
   };
 }
 

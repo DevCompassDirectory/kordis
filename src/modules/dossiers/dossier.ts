@@ -49,6 +49,8 @@ export interface Dossier {
   bookingId: string;
   bookingState: string;
   projectId: string;
+  /** In a chain (P.23): the job above, of whoever took this person along. Back there, not to the project. */
+  parentBookingId: string | null;
   projectName: string;
   personName: string;
   orgName: string;
@@ -109,6 +111,7 @@ export function dossierFrom(raw: unknown): Dossier | null {
     bookingId: String(r.bookingId),
     bookingState: String(r.bookingState),
     projectId: String(r.projectId),
+    parentBookingId: typeof r.parentBookingId === "string" ? r.parentBookingId : null,
     projectName: String(r.projectName ?? ""),
     personName: String(r.personName ?? ""),
     orgName: String(r.orgName ?? ""),

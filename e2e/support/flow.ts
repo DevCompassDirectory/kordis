@@ -93,6 +93,11 @@ export async function addRole(page: Page): Promise<void> {
   await expect(page).toHaveURL(route("projectRole"));
   await expect(page.getByRole("heading", { name: t("role:part2") })).toBeVisible();
 
+  await answerRoleQuestions(page);
+}
+
+/** On E11 of a role: the eleven questions one after the other, with roleAnswers, until they fold away. */
+export async function answerRoleQuestions(page: Page): Promise<void> {
   const total = roleAnswers.length;
   for (const [index, choice] of roleAnswers.entries()) {
     const number = index + 1;
@@ -115,4 +120,44 @@ export async function openStep(page: Page, step: "setup" | "team" | "dossiers", 
     .getByRole("link", { name: new RegExp(t(`project:steps.${step}`)) })
     .click();
   await expect(page).toHaveURL(route(key));
+}
+
+// The intake (F2) by the key of the question: the place of the answer, or the year for a year. A zzp'er with
+// several clients and his own way of working (step 2.19).
+export const intakeAnswers: Record<string, number> = {
+  kvk_since: 2018,
+  client_count: 2,
+  largest_client_share: 0,
+  acquisition: 0,
+  declines_work: 0,
+  own_equipment: 0,
+  liability_insurance: 0,
+  own_terms: 1,
+  tax_treatment: 0,
+  subcontracts: 1,
+};
+
+/** Fills in and sends the intake on F2, the questions from the current version in the database; lands on the passport. */
+export async function fillIntake(page: Page): Promise<void> {
+  await expect(page).toHaveURL(route("intake"));
+  await expect(page.getByRole("button", { name: t("intake:submit"), exact: true })).toBeVisible();
+  const questions = page.locator("form[data-form='intake'] [data-question]");
+  const count = await questions.count();
+  expect(count).toBeGreaterThan(0);
+  for (let index = 0; index < count; index += 1) {
+    const question = questions.nth(index);
+    const answer = intakeAnswers[(await question.getAttribute("data-question")) ?? ""] ?? 0;
+    const year = question.getByLabel(t("intake:year.label"), { exact: true });
+    const radios = question.getByRole("radio");
+    if ((await year.count()) > 0) {
+      await year.fill(String(answer));
+    } else if ((await radios.count()) > 0) {
+      await chooseSaved(radios.nth(answer));
+    } else {
+      await question.getByRole("checkbox").nth(answer).check();
+    }
+  }
+  await page.getByRole("button", { name: t("intake:submit"), exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: t("intake:submit"), exact: true }).click();
+  await expect(page).toHaveURL(route("passport"));
 }

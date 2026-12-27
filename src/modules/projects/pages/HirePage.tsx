@@ -44,6 +44,7 @@ import {
 import { CrewRoleBlock } from "~/modules/projects/components/hire/CrewRoleBlock";
 import { ChainQuestions } from "~/modules/projects/components/hire/ChainQuestions";
 import { RoleBlock } from "~/modules/projects/components/hire/RoleBlock";
+import { ChainShiftsBlock } from "~/modules/projects/components/hire/ChainShiftsBlock";
 import {
   type ChosenShift,
   ShiftsBlock,
@@ -206,6 +207,8 @@ export interface HireChain {
   parentId: string;
   orgName: string;
   lendingStatus: LendingStatus;
+  /** His own shifts on the project (P.23): the other one comes on the ones he keeps chosen. Empty without shifts. */
+  shifts: ChosenShift[];
 }
 
 const fieldKey: Record<string, TextKey> = {
@@ -284,7 +287,10 @@ export function HireForms({
   const [bookingId, setBookingId] = useState<string | null>(
     draft?.id ?? draftId,
   );
-  const [chosen, setChosen] = useState<ChosenShift[]>(shifts?.shifts ?? []);
+  // In a chain with shifts (P.23) the shifts come from his own job, all chosen to start with.
+  const chainShifts = chain && chain.shifts.length > 0 ? chain.shifts : null;
+  const startShifts = shifts?.shifts ?? chainShifts;
+  const [chosen, setChosen] = useState<ChosenShift[]>(startShifts ?? []);
   const [form, setForm] = useState<HireForm>(() =>
     fillAgreement(
       context.candidates,
@@ -297,10 +303,10 @@ export function HireForms({
           : roleId && roles.some((r) => r.id === roleId)
             ? [roleId]
             : [],
-        startsOn: shifts?.shifts.map((s) => s.day).sort()[0] ?? null,
+        startsOn: startShifts?.map((s) => s.day).sort()[0] ?? null,
         endsOn:
-          shifts?.shifts
-            .map((s) => s.day)
+          startShifts
+            ?.map((s) => s.day)
             .sort()
             .at(-1) ?? null,
         agreementId: null,
@@ -394,6 +400,8 @@ export function HireForms({
     if ((chain || crewRequest) && !chainAnswered(chainAnswers))
       e.supervision = text("hire.chain.error");
     if (shifts && chosen.length === 0) e.shifts = text("hire.shifts.error");
+    if (chainShifts && chainAnswers.contract !== "direct" && chosen.length === 0)
+      e.shifts = text("hire.chain.shifts.error");
     return e;
   }
 
@@ -486,7 +494,13 @@ export function HireForms({
           crewMemberId: crewRequest.crewMemberId,
         })
       : chain
-        ? await createSubBooking(id)
+        ? await createSubBooking(
+            id,
+            null,
+            chainShifts
+              ? chosen.map((s) => ({ shiftId: s.shiftId, roleId: s.roleId }))
+              : [],
+          )
         : await sendBookingInvite(
             id,
             shifts
@@ -715,6 +729,20 @@ export function HireForms({
               orgName={chain.orgName}
               lendingStatus={chain.lendingStatus}
               error={errors.supervision}
+            />
+          )}
+          {chainShifts && chainAnswers.contract !== "direct" && (
+            <ChainShiftsBlock
+              shifts={chainShifts}
+              chosen={chosen}
+              name={someone}
+              error={errors.shifts}
+              onChange={(next) => {
+                // His job keeps a role of his own business: only the days follow the shifts (0098).
+                setChosen(next);
+                const days = next.map((s) => s.day).sort();
+                update({ startsOn: days[0] ?? null, endsOn: days.at(-1) ?? null });
+              }}
             />
           )}
           {shifts && (

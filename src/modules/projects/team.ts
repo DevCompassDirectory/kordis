@@ -34,6 +34,8 @@ export interface TeamPerson {
   name: string | null;
   bookingId: string | null;
   memberId: string | null;
+  /** Someone a zzp'er took along (P.23): the name of that zzp'er. */
+  via?: string | null;
   startsAt: string | null;
   endsAt: string | null;
   missing: boolean | null;

@@ -87,7 +87,9 @@ export function SlotRow({
     person.kind === "employee"
       ? text("team.person.employee")
       : person.kind === "booking"
-        ? text("team.person.booking")
+        ? person.via
+          ? text("team.person.via", { name: person.via })
+          : text("team.person.booking")
         : crew
           ? text("team.person.crew", { supplier: crew.supplierName })
           : null;

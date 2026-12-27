@@ -25,7 +25,7 @@ Van Mijn klussen (F3), de agenda, een melding, of doorgestuurd vanaf de link (D2
 6. **Buitenland**, als het speelt: per item wat het is, wie het regelt, voor wanneer en de stand. Bij zijn eigen items de knop om het bewijs te uploaden.
 7. **Het dossier.** Voor het vastleggen: dat het bedrijf ermee bezig is. Na het vastleggen: de uitkomst, met de knop om het dossier te lezen (E8).
 8. **Documenten.** De opdrachtbevestiging en wat er verder te tekenen is of getekend is.
-9. **Mijn mensen**, als hij zelf mensen inhuurt en er op deze klus meeneemt: wie, in welke rol, en de knop Iemand meenemen.
+9. **Mijn mensen**, als hij zelf mensen inhuurt en er op deze klus meeneemt: wie, in welke rol, en de knop Iemand meenemen. Heeft zijn klus shifts, dan kiest hij in Persoon inhuren op welke van zijn shifts de ander komt (P.23). Per persoon staat de knop Dossier met {naam}: het dossier opent of begint op E9, waar hij het als opdrachtgever afrondt. Heeft zijn eigen rol nog open vragen, dan eerst naar die rol (E11). Een klus van iemand die is meegenomen heeft geen Andere dagen of tijden voorstellen: zijn opdrachtgever is wie hem meenam.
 10. **Berichten** bij deze klus.
 11. **Onderaan:** Ik kan toch niet.
 

@@ -445,6 +445,25 @@ describe("Iemand meenemen", () => {
     ).toBeNull();
   });
 
+  it("F4: per persoon de weg naar zijn dossier, dat hij als opdrachtgever afrondt (P.23)", async () => {
+    const page = openWorker("/klussen/b1", {
+      job_detail: jobDetail,
+      job_dossier: null,
+      open_dossier: { code: "ok", dossierId: "d7" },
+    });
+    await page.user.click(
+      await screen.findByRole("button", { name: "Dossier met Anna Bakker" }),
+    );
+    await waitFor(() =>
+      expect(page.router.state.location.pathname).toBe(
+        "/dossiers/d7/afronden",
+      ),
+    );
+    expect(
+      page.calls.find((c) => c.name === "open_dossier")?.args,
+    ).toEqual({ p_booking: "b2" });
+  });
+
   it("E6 in de keten: eerst de twee vragen; bij leiding van het bedrijf de melding met bron, zonder iets tegen te houden", async () => {
     const page = openWorker("/klussen/b1/meenemen");
     await screen.findByText("Je neemt iemand mee op je klus bij Podium Noord");
@@ -517,5 +536,53 @@ describe("Iemand meenemen", () => {
     await waitFor(() =>
       expect(page.router.state.location.pathname).toBe("/klussen/b1"),
     );
+  });
+  it("met shifts (P.23): zijn eigen shifts staan aan, wat hij uitzet gaat niet mee", async () => {
+    const sent = functions();
+    const shift = (id: string, day: string, name: string) => ({
+      shift_id: id,
+      role_id: "rz",
+      day,
+      name,
+      starts_at: `${day}T07:00:00Z`,
+      ends_at: `${day}T15:00:00Z`,
+      role_name: "Stagehand",
+    });
+    const page = openWorker("/klussen/b1/meenemen", {
+      crew_hire_context: {
+        ...crewContext(),
+        shifts: [shift("s1", "2099-06-10", "Opbouw"), shift("s2", "2099-06-11", "Show")],
+      },
+    });
+    await screen.findByText("Je neemt iemand mee op je klus bij Podium Noord");
+    await page.user.click(screen.getByLabelText(/^Ik\. Ik neem het werk aan/));
+    await page.user.click(screen.getByLabelText(/^Onder die van mij/));
+    await page.user.type(
+      screen.getByLabelText("Zoek in je netwerk, of vul een e-mailadres in"),
+      "Anna",
+    );
+    await page.user.click(
+      await screen.findByRole("button", { name: "Kies Anna Bakker" }),
+    );
+    expect(
+      await screen.findByText("Op welke shifts komt Anna Bakker?"),
+    ).toBeInTheDocument();
+    await page.user.click(screen.getByLabelText("Show 2099-06-11"));
+    // His job has a role of his own business; on the shift Anna comes in his role there.
+    await page.user.click(screen.getByText("Stagehand", { selector: "label, label *" }));
+    await page.user.type(screen.getByLabelText(/Bedrag/), "28");
+    await page.user.click(
+      screen.getByRole("button", { name: "Uitnodiging versturen" }),
+    );
+    await waitFor(() =>
+      expect(sent.map((s) => s.name)).toEqual(["create-sub-booking"]),
+    );
+    expect(sent[0]!.body).toEqual({
+      bookingId: "b9",
+      slots: [{ shiftId: "s1", roleId: "rz" }],
+    });
+    const save = page.calls.find((c) => c.name === "save_booking_draft")
+      ?.args as Record<string, unknown>;
+    expect(save).toMatchObject({ p_roles: ["rz"], p_parent: "b1" });
   });
 });

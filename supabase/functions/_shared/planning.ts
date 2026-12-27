@@ -51,6 +51,7 @@ export function planningError(code: string): FunctionError {
     case "wrong_state":
     case "started":
     case "conflict":
+    case "not_on_shift":
       return { code: "conflict", reason: code };
     default:
       return { code: "unavailable" as ErrorCode };

@@ -5141,6 +5141,104 @@ select respond_to_shift_proposal(test.id('P'), (test.got('n728') ->> 'proposalId
 select test.ok('N728 afwijzen: er komt geen shift',
   not exists (select 1 from shifts where project_id = test.id('prP4') and day = (select starts_on from bookings where id = test.id('bP4'))
                 and starts_at = ((select starts_on from bookings where id = test.id('bP4')) + time '20:00') at time zone 'Europe/Amsterdam'));
+-- P.23: Z1 takes Z2 along on his shift shA (0097). A concept under his job bP4, with his role there.
+select test.svc($$insert into bookings (id, project_id, hiring_org_id, worker_profile_id, worker_org_id, parent_booking_id, chain_kind,
+                    starts_on, ends_on, terms_set_id, state, supervision) values
+  (test.put('bCh', gen_random_uuid()), test.id('prP4'), test.id('Z1org'), test.id('Z2'), test.id('Z2org'), test.id('bP4'), 'subcontract',
+   current_date + 30, current_date + 31, test.id('tsSub'), 'draft', 'own')$$);
+-- His job has a role of Z1's own business (save_booking_draft), not the company's role of the shift (0098).
+with x as (insert into project_roles (project_id, hiring_org_id, work_role_id, name, starts_on, ends_on, work_country_code, checklist_version_id)
+           select test.id('prP4'), test.id('Z1org'), pr.work_role_id, 'Stagehand van Z1', current_date + 30, current_date + 31, 'NL', pr.checklist_version_id
+             from project_roles pr where pr.id = test.id('rP4') returning id)
+select test.put('rZ1', id) from x;
+insert into booking_roles (booking_id, project_role_id) values (test.id('bCh'), test.id('rZ1'));
+select test.put('shOther', id) from shifts where project_id = test.id('prP4') and removed_at is null
+   and id not in (select shift_id from shift_assignments where booking_id = test.id('bP4')) limit 1;
+select test.ok('N729 meenemen: alleen de kant van A zet de shifts, alleen op een shift waar A staat, in zijn rol',
+  (select state from bookings where id = test.id('bP4')) = 'accepted'
+  and (select assignment_state(a) from shift_assignments a where a.id = test.id('aZ1')) = 'accepted'
+  and set_booking_shifts(test.id('P'), test.id('bCh'), jsonb_build_array(jsonb_build_object('shiftId', test.id('shA'), 'roleId', test.id('rP4')))) ->> 'code' = 'not_allowed'
+  and set_booking_shifts(test.id('Z2'), test.id('bCh'), jsonb_build_array(jsonb_build_object('shiftId', test.id('shA'), 'roleId', test.id('rP4')))) ->> 'code' = 'not_allowed'
+  and set_booking_shifts(test.id('Z1'), test.id('bCh'), jsonb_build_array(jsonb_build_object('shiftId', test.id('shOther'), 'roleId', test.id('rP4')))) ->> 'code' = 'not_on_shift'
+  and not exists (select 1 from shift_assignments where booking_id = test.id('bCh')));
+select test.keep('n730', set_booking_shifts(test.id('Z1'), test.id('bCh'), jsonb_build_array(jsonb_build_object('shiftId', test.id('shA'), 'roleId', test.id('rP4')))));
+select test.ok('N730 het concept van B krijgt de shift van A, en houdt nog geen plek vast',
+  test.got('n730') ->> 'code' = 'ok' and test.got('n730') ->> 'added' = '1'
+  and (select assignment_state(a) is null from shift_assignments a where a.booking_id = test.id('bCh') and a.shift_id = test.id('shA')));
+select test.put('aCh', id) from shift_assignments where booking_id = test.id('bCh') and shift_id = test.id('shA');
+-- Sent and accepted, as create_sub_booking and respond_to_booking do (tested in N180 and on).
+select test.svc($$update bookings set state = 'accepted', invited_at = now(), responded_at = now() where id = test.id('bCh')$$);
+select answer_booking_shifts(test.id('Z2'), test.id('bCh'), array[test.id('shA')], null);
+set role authenticated;
+select test.as('P');
+select test.keep('n731', (select x from jsonb_array_elements(project_planning(test.id('prP4')) -> 'shifts') s,
+                                        jsonb_array_elements(s -> 'people') x where x ->> 'id' = test.id('aCh')::text));
+select test.as('Z1');
+select test.keep('n736', crew_hire_context(test.id('bP4')));
+reset role;
+select test.ok('N731 in Inhuur van het bedrijf staat B op de shift, geaccepteerd, met via A',
+  test.got('n731') ->> 'state' = 'accepted' and test.got('n731') ->> 'kind' = 'booking'
+  and test.got('n731') ->> 'via' = person_name(test.id('Z1'))
+  and test.got('n731') ->> 'name' = person_name(test.id('Z2')));
+select test.ok('N732 B stelt het bedrijf geen andere tijden voor',
+  propose_shift_times(test.id('Z2'), test.id('bCh'), jsonb_build_array(jsonb_build_object('shiftId', test.id('shA'), 'kind', 'cannot'))) ->> 'code' = 'not_allowed'
+  and not exists (select 1 from shift_proposals where booking_id = test.id('bCh')));
+select test.keep('n733', sign_off(test.id('Z2'), array[test.id('aCh')]));
+select test.ok('N733 B meldt zich af: het bedrijf krijgt de afmelding, A een melding bij zijn eigen klus',
+  test.got('n733') ->> 'code' = 'ok'
+  and exists (select 1 from notifications where kind = 'shift_signed_off' and org_id = test.id('A')
+                and id::text in (select jsonb_array_elements_text(test.got('n733') -> 'notificationIds')))
+  and exists (select 1 from notifications where kind = 'shift_chain_signed_off' and profile_id = test.id('Z1') and org_id = test.id('Z1org')
+                and subject_id = test.id('bCh') and detail_id = test.id('shA')
+                and id::text in (select jsonb_array_elements_text(test.got('n733') -> 'notificationIds'))));
+select test.as('Z1');
+select test.keep('n733i', (select notification_item(n) from notifications n
+                            where n.profile_id = test.id('Z1') and n.kind = 'shift_chain_signed_off' limit 1));
+reset role;
+select test.ok('N734 wat A ziet: de naam van B, het project, de dag, en de weg naar zijn eigen klus',
+  test.got('n733i') ->> 'ok' = 'true' and test.got('n733i') ->> 'group' = 'planning'
+  and test.got('n733i') -> 'vars' ->> 'name' = person_name(test.id('Z2'))
+  and test.got('n733i') -> 'vars' ->> 'date' is not null
+  and test.got('n733i') -> 'target' ->> 'side' = 'worker'
+  and test.got('n733i') -> 'target' ->> 'bookingId' = test.id('bP4')::text);
+update shift_assignments set state = 'accepted', signed_off_at = null where id = test.id('aCh');
+select test.keep('n735', clear_assignment(test.id('P'), test.id('aCh')));
+select test.ok('N735 het bedrijf haalt B van zijn laatste shift: de shift vervalt van zijn klus, B en A krijgen een melding',
+  test.got('n735') ->> 'code' = 'ok'
+  and (select state from shift_assignments where id = test.id('aCh')) = 'removed'
+  and (select state from bookings where id = test.id('bCh')) = 'accepted'
+  and exists (select 1 from notifications where kind = 'shift_removed' and profile_id = test.id('Z2')
+                and id::text in (select jsonb_array_elements_text(test.got('n735') -> 'notificationIds')))
+  and exists (select 1 from notifications where kind = 'shift_chain_removed' and profile_id = test.id('Z1')
+                and id::text in (select jsonb_array_elements_text(test.got('n735') -> 'notificationIds'))));
+select test.ok('N736 Persoon inhuren in de keten kent de shifts van A met zijn rol',
+  exists (select 1 from jsonb_array_elements(test.got('n736') -> 'shifts') x
+           where x ->> 'shift_id' = test.id('shA')::text and x ->> 'role_id' = test.id('rP4')::text and x ->> 'role_name' is not null));
+select test.ok('N737 nee op nieuwe tijden gaat naar het bedrijf onder zijn eigen onderneming',
+  position('(select pj.org_id from projects pj where pj.id = b.project_id), ''shift_times_declined''' in
+           pg_get_functiondef('answer_shift_change_without_crew'::regproc)) > 0
+  and position('(select pj.org_id from projects pj where pj.id = b.project_id), ''shift_times_declined''' in
+           pg_get_functiondef('answer_booking_shifts_without_crew'::regproc)) > 0);
+with x as (insert into dossiers (booking_id, checklist_version_id)
+           select test.id('bCh'), checklist_version_id from project_roles where id = test.id('rZ1') returning id)
+select test.put('dCh', id) from x;
+select test.as('Z1');
+select test.keep('n739a', jsonb_build_object('c', dossier_completion(test.id('dCh')) ->> 'parentBookingId',
+                                             'v', dossier_view(test.id('dCh')) ->> 'parentBookingId'));
+select test.as('Z2');
+select test.keep('n739b', jsonb_build_object('v', dossier_view(test.id('dCh')) ->> 'parentBookingId'));
+reset role;
+select test.ok('N739 het dossier in een keten leidt de opdrachtgever terug naar zijn eigen klus, en alleen hem',
+  test.got('n739a') ->> 'c' = test.id('bP4')::text and test.got('n739a') ->> 'v' = test.id('bP4')::text
+  and test.got('n739b') ->> 'v' is null
+  and not has_function_privilege('authenticated', 'dossier_view_without_chain(uuid)', 'execute')
+  and has_function_privilege('authenticated', 'dossier_view(uuid)', 'execute'));
+delete from dossiers where id = test.id('dCh');
+select test.ok('N738 de klus van wie is meegenomen weet dat hij geen andere tijden voorstelt',
+  (select job_view(b, b.worker_profile_id) ->> 'takenAlong' from bookings b where b.id = test.id('bCh')) = 'true'
+  and (select job_view(b, b.worker_profile_id) ->> 'takenAlong' from bookings b where b.id = test.id('bP4')) = 'false');
+delete from notifications where subject_id = test.id('bCh') or detail_id = test.id('aCh') or subject_id = test.id('aCh');
+delete from bookings where id = test.id('bCh');
 select test.ok('N327 de laatste shift van een klus leeg maken is de klus annuleren',
   clear_assignment(test.id('P'), test.id('aZ1')) ->> 'code' = 'last_shift');
 
@@ -5229,7 +5327,8 @@ select test.keep('n330', sign_off(test.id('Z1'), array[test.id('aZ1')]));
 select test.ok('N330 afmelden zonder reden: de plek komt open en de planners horen het',
   test.got('n330x') ->> 'code' = 'not_allowed' and test.got('n330') ->> 'code' = 'ok'
   and (select assignment_state(a) = 'signed_off' and not slot_holds(assignment_state(a)) from shift_assignments a where a.id = test.id('aZ1'))
-  and (select count(*) from notifications where profile_id = test.id('P') and kind = 'shift_signed_off') = 1);
+  and (select count(*) from notifications where profile_id = test.id('P') and kind = 'shift_signed_off'
+         and id::text in (select jsonb_array_elements_text(test.got('n330') -> 'notificationIds'))) = 1);
 select test.ok('N560 afgemeld: de mail aan de planner noemt hem en de shift, zonder reden',
   exists (select 1 from planning_mail_rows(array(select jsonb_array_elements_text(test.got('n330') -> 'notificationIds'))::uuid[]) r
            where r.kind = 'shift_signed_off' and r.audience = 'company' and r.person_name is not null

@@ -96,3 +96,5 @@ Nieuw in stap P.4, de namen zijn een voorstel: `agenda_items` geeft erbij voor e
 ## Klaar wanneer
 
 Een zzp'er ziet op zijn telefoon waar hij volgende week werkt en voor wie, zonder iets te hebben ingevuld.
+
+**Meegenomen (P.23).** Wie door een zzp'er is meegenomen, ziet zijn klus als shifts in zijn agenda, net als een eigen klus met shifts, en Bevestigd zodra het bedrijf de planning bevestigt.

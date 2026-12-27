@@ -7195,6 +7195,62 @@ export type Database = {
           worker_org_name: string
         }[]
       }
+      chain_parent_of: {
+        Args: { p_booking: string }
+        Returns: {
+          archived_at: string | null
+          cancel_reason: string | null
+          cancelled_at: string | null
+          cancelled_by_side: string | null
+          chain_kind: Database["public"]["Enums"]["chain_kind"]
+          connection_id: string | null
+          created_at: string
+          crew_request_id: string | null
+          decline_reason: string | null
+          ends_on: string
+          hiring_org_id: string
+          id: string
+          inquiry_response_id: string | null
+          intake_confirmed_at: string | null
+          intake_confirmed_id: string | null
+          invite_email: string | null
+          invite_message: string | null
+          invite_name: string | null
+          invited_at: string | null
+          message_mailed_at: string | null
+          offered_agreement_id: string | null
+          offered_terms_set_id: string | null
+          origin: string
+          parent_booking_id: string | null
+          project_id: string
+          referral_fee_cents: number | null
+          referral_fee_payer: string | null
+          referral_fee_unit: string | null
+          referred_by_org_id: string | null
+          reminded_at: string | null
+          responded_at: string | null
+          response_deadline: string | null
+          route: string
+          standing_agreement_id: string | null
+          starts_on: string
+          state: Database["public"]["Enums"]["booking_state"]
+          supervision: string | null
+          supervision_checks: Json | null
+          terms_confirmed_at: string | null
+          terms_note: string | null
+          terms_set_id: string | null
+          updated_at: string
+          work_country_code: string
+          worker_org_id: string | null
+          worker_profile_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "bookings"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       claim_account_deletions: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -7888,7 +7944,12 @@ export type Database = {
         Args: { p_actor: string; p_dossier: string }
         Returns: Json
       }
+      dossier_chain_parent: { Args: { p_dossier: string }; Returns: string }
       dossier_completion: { Args: { p_dossier: string }; Returns: Json }
+      dossier_completion_without_chain: {
+        Args: { p_dossier: string }
+        Returns: Json
+      }
       dossier_content: { Args: { p_dossier: string }; Returns: Json }
       dossier_overview: {
         Args: { p_filters: Json; p_org: string }
@@ -7897,6 +7958,7 @@ export type Database = {
       dossier_signature_state: { Args: { p_dossier: string }; Returns: Json }
       dossier_snapshot: { Args: { p_dossier: string }; Returns: Json }
       dossier_view: { Args: { p_dossier: string }; Returns: Json }
+      dossier_view_without_chain: { Args: { p_dossier: string }; Returns: Json }
       duplicate_project: {
         Args: {
           client?: string

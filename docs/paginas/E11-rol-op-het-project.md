@@ -83,6 +83,10 @@ Zijn de elf beantwoord, dan klappen de vragen dicht. Er staat dan dat ze beantwo
 - **De rol hoort bij een versie van de vragen.** Komt er tijdens een project een nieuwe versie, dan houdt deze rol de zijne.
 - **De vragen zijn dezelfde bouwsteen** als op E9: een vraag per scherm, drie situaties, toelichting, bron.
 
+## 8a. In een keten (P.23)
+
+Een zzp'er die iemand meeneemt (KE-5) geeft hem een rol van zijn eigen onderneming. Het project is van het bedrijf, dus hij ziet deze pagina niet. Onder zijn eigen klus staat `/klussen/:id/rol/:rolId`: alleen de elf vragen van die rol, met een regel uitleg (`hire.chain.role.body`), Terug naar je klus en Naar het dossier. Dossier met {naam} op F4 gaat erheen als de rol nog open vragen heeft.
+
 ## 9. Besloten
 
 1. **Een eis toevoegen nadat er mensen zijn uitgenodigd kan.** Besloten op 19-12. Wie al een vastgelegd dossier heeft, houdt in dat dossier de eisen van toen. De toegevoegde eis staat bij zijn klus als ontbrekend. Dit vraagt een aanvulling in DATABASE: de melding, en de regel dat toevoegen mag en wijzigen niet.

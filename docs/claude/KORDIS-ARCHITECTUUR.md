@@ -2421,3 +2421,22 @@ Keuzes waar PL-12 en E3 10 niets over zeggen.
 | Wachten | `actionTimeout` en `navigationTimeout` van 30 seconden in `playwright.config.ts`, omdat de functies in het project soms traag opstarten |
 | Opruimen | Elke run laat accounts achter in het project. `supabase/admin/e2e-opruimen.sql` ruimt ze op, ook de tabellen van Planning, via de verwijzingen |
 
+
+### 3.130 Iemand meenemen met shifts (27-12, P.23)
+
+Een zzp'er A die iemand meeneemt (KE-5) koos alleen dagen. Nu kiest hij van zijn eigen shifts op welke B komt. B staat dan als een gewone klus op de plekken van het project. Migraties `0097_chain_shifts.sql` en `0098_chain_shift_roles.sql`.
+
+| Onderwerp | Keuze |
+|---|---|
+| Welke shifts | Alleen shifts waar A zelf een plek houdt (geaccepteerd of wachtend op tijden), in de rol die A daar heeft. `set_booking_shifts` kent een tak voor een klus in een keten: eigenaar of planner van de onderneming van A, de klus van A geaccepteerd en in hetzelfde project. Een andere shift geeft `not_on_shift`. Het bedrijf zet de shifts van B niet |
+| De rol | De klus van B houdt een rol van de onderneming van A, met de antwoorden van A op de elf vragen: A is de opdrachtgever en maakt het dossier. Op de shift staat B in de rol die A daar heeft, een rol van het bedrijf. Daarom vraagt `set_booking_shifts` bij een klus in een keten niet dat de rol van de shift een rol van de klus is (0098) |
+| Persoon inhuren | `crew_hire_context` geeft de shifts van A die nog komen. Het blok Op welke shifts komt hij staat er alleen als er shifts zijn, met alle shifts eerst aan. Zonder shifts blijft het zoals het was, met dagen. Bij Rechtstreeks (bemiddeling) is er geen klus onder die van A en dus geen blok |
+| Een plek | B vult een open plek als die er is; anders ziet de planner een overboeking, zoals bij iedereen. In Inhuur staat hij als Zzp'er, via A (`project_planning` geeft `via`) |
+| Andere tijden | B stelt het bedrijf geen andere dagen of tijden voor (`propose_shift_times` weigert, F4 toont de knop niet via `takenAlong` uit `job_view`). Zijn opdrachtgever is A, zoals bij een zzp'er van een crew-leverancier (3.109). Nieuwe tijden van het bedrijf beantwoordt hij wel |
+| Plek leegmaken | Het bedrijf mag B van elke shift halen, ook van zijn laatste. De shift vervalt van zijn klus; zijn klus annuleren blijft bij A. B krijgt `shift_removed`, A krijgt `shift_chain_removed` |
+| Afmelden | Meldt B zich af, dan hoort het bedrijf het zoals altijd, en A krijgt `shift_chain_signed_off` |
+| Het dossier | Op F4 staat in Mijn mensen per persoon Dossier met {naam}. Het opent of begint het dossier (`open_dossier`), zoals Jij: afronden op E4.1 voor het bedrijf. Heeft de eigen rol van A nog open vragen, dan gaat hij eerst naar die rol. Dit ontbrak sinds 2.15: A kon het dossier in de database afronden, maar had er geen knop voor |
+| De eigen rol | Het project is van het bedrijf, dus A ziet E11 niet (`project_detail`). Onder zijn eigen klus staat De rol op je klus, `/klussen/:id/rol/:rolId`, met alleen de elf vragen (RoleQuestions). `answer_role_question` laat hem toe, omdat de rol van zijn onderneming is |
+| Meldingen aan A | In de groep Planning, alleen in de app, zonder mail. Ze leiden naar zijn eigen klus, waar Mijn mensen staat |
+| Nee op nieuwe tijden | `shift_times_declined` gaat nu onder de onderneming van het project naar de planners, niet onder die van wie de klus gaf. Voor een gewone klus is dat dezelfde |
+| De test | `e2e/keten.spec.ts`: het bedrijf plant A, A neemt B mee op zijn shift, B accepteert, B staat via A in Inhuur, de planning wordt bevestigd, de shift staat in de agenda van B, A rondt het dossier met B af, legt vast, en B tekent |

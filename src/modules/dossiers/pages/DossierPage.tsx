@@ -140,8 +140,12 @@ export default function DossierPage() {
         back={
           d && d.viewer !== "worker"
             ? {
-                label: text("dossier.back.project", { project: d.projectName }),
-                href: href("projectDossiers", { id: d.projectId }),
+                label: d.parentBookingId
+                  ? text("dossier.back.job")
+                  : text("dossier.back.project", { project: d.projectName }),
+                href: d.parentBookingId
+                  ? href("job", { id: d.parentBookingId })
+                  : href("projectDossiers", { id: d.projectId }),
               }
             : undefined
         }

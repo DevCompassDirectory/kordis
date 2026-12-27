@@ -5344,3 +5344,7 @@ Drie keuzes die wij bij het verwerken hebben gemaakt. Ze zijn klein en terug te 
 12. **Hoe lang we bewaren na opzeggen.** Het schema bewaart alles en laat het leesbaar. Een bewaartermijn is er nog niet.
 
 *Volgende documenten in de docset: KORDIS-COMPONENTS, daarna KORDIS-BOUWPLAN en KORDIS-TEKSTEN.*
+
+### 15.x Iemand meenemen met shifts (P.23, 0097 tot en met 0099)
+
+`set_booking_shifts` kent een ketentak: de eigenaar of planner van de onderneming van A zet de shifts van B, elk op een shift waar A met dezelfde rol op staat (anders `not_on_shift`), en zonder de controle op de rollen van de klus (0098). `crew_hire_context` geeft de toekomstige shifts van A. `project_planning` geeft `via`. `propose_shift_times` weigert voor een klus in een keten. `clear_assignment` mag de laatste shift van B leegmaken en meldt A (`shift_chain_removed`), `sign_off` meldt A (`shift_chain_signed_off`). `job_view` geeft `takenAlong`. `dossier_completion` en `dossier_view` geven `parentBookingId` aan wie aan de inhurende kant staat (`dossier_chain_parent`).

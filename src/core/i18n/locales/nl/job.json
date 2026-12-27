@@ -181,5 +181,6 @@
   "signOff.whole": "Kan je de hele klus niet meer, kies dan Ik kan toch niet.",
   "signOff.undo": "Kan je toch? Stuur {orgName} een bericht. De planner kan je weer op de shift zetten. Dat krijg je dan als voorstel.",
   "signedOff.all": "Je bent afgemeld voor al je shifts. De klus en je afspraken blijven staan. {orgName} beslist of de klus doorgaat.",
-  "withdraw.shifts": "Al je shifts op dit project komen open."
+  "withdraw.shifts": "Al je shifts op dit project komen open.",
+  "crew.dossier": "Dossier met {name}"
 }

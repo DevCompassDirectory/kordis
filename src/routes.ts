@@ -61,6 +61,7 @@ export default [
       route(routePath("jobs"), "modules/jobs/pages/JobsPage.tsx"),
       route(routePath("job"), "modules/jobs/pages/JobPage.tsx"),
       route(routePath("jobCrewHire"), "modules/projects/pages/CrewHirePage.tsx"),
+      route(routePath("jobRole"), "modules/projects/pages/JobRolePage.tsx"),
       route(routePath("myInquiries"), "modules/inquiries/pages/MyInquiriesPage.tsx"),
       route(routePath("myInquiry"), "modules/inquiries/pages/MyInquiryPage.tsx"),
     ]),

@@ -96,6 +96,12 @@ Gebruik twee eigen accounts, een als bedrijf en een als zzp'er, of het testaccou
 33. **De hoofdflow van Planning als test** (P.22, 26-12).
     1. Draai `npm run e2e`. Beide tests moeten groen zijn: de hoofdflow en die van Planning.
     2. Ruim daarna de accounts van de test op met `supabase/admin/e2e-opruimen.sql` in de SQL editor van Supabase.
+34. **Iemand meenemen met shifts nakijken** (P.23, 27-12).
+    1. Als zzp'er met Zelf mensen inhuren aan: open een geaccepteerde klus met shifts, kies Iemand meenemen en kijk of je je eigen shifts ziet, allemaal aan.
+    2. Als bedrijf: kijk in Inhuur of die persoon op de plek staat als Zzp'er, via de zzp'er, en of hij meetelt bij Alle plekken zijn bezet.
+    3. Als de meegenomen persoon: kijk of je shift in je agenda staat en of Andere dagen of tijden voorstellen weg is.
+    4. Als de zzp'er: Dossier met {naam} in Mijn mensen, de vragen van je eigen rol, afronden en vastleggen.
+    5. `npm run e2e` draait nu ook `e2e/keten.spec.ts`. Ruim daarna op met `supabase/admin/e2e-opruimen.sql`.
 
 ## 2a. Het nieuwe ontwerp (MD, besloten op 26-12)
 

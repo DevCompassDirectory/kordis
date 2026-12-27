@@ -16,6 +16,7 @@ import {
   chooseSaved,
   createProject,
   dayFromToday,
+  fillIntake,
   freshContext,
   fullName,
   logIn,
@@ -30,20 +31,6 @@ import { t, tPattern } from "./support/texts.ts";
 
 // Question 12 and 13, about him as an entrepreneur, as his intake says.
 const personAnswers = [0, 0] as const;
-// The intake (F2) by the key of the question: the place of the answer, or the year for a year.
-const intakeAnswers: Record<string, number> = {
-  kvk_since: 2018,
-  client_count: 2,
-  largest_client_share: 0,
-  acquisition: 0,
-  declines_work: 0,
-  own_equipment: 0,
-  liability_insurance: 0,
-  own_terms: 1,
-  tax_treatment: 0,
-  subcontracts: 1,
-};
-
 const hourlyRate = "65";
 /** A number of eight digits that the KvK never gives out. */
 const kvkNumber = "00000000";
@@ -170,30 +157,7 @@ test("de hoofdflow: van project tot twee handtekeningen", async ({ page, browser
 
   await test.step("B: de zzp'er vult de ondernemers-intake in", async () => {
     await zzpPage.getByRole("listitem").filter({ hasText: t("job:todo.intake") }).getByRole("link", { name: t("job:todo.fill"), exact: true }).click();
-    await expect(zzpPage).toHaveURL(route("intake"));
-    await expect(zzpPage.getByRole("button", { name: t("intake:submit"), exact: true })).toBeVisible();
-
-    // The questions come from the current version in the database: each by its key, its answer by its place.
-    const questions = zzpPage.locator("form[data-form='intake'] [data-question]");
-    const count = await questions.count();
-    expect(count).toBeGreaterThan(0);
-    for (let index = 0; index < count; index += 1) {
-      const question = questions.nth(index);
-      const answer = intakeAnswers[(await question.getAttribute("data-question")) ?? ""] ?? 0;
-      const year = question.getByLabel(t("intake:year.label"), { exact: true });
-      const radios = question.getByRole("radio");
-      if ((await year.count()) > 0) {
-        await year.fill(String(answer));
-      } else if ((await radios.count()) > 0) {
-        await chooseSaved(radios.nth(answer));
-      } else {
-        await question.getByRole("checkbox").nth(answer).check();
-      }
-    }
-
-    await zzpPage.getByRole("button", { name: t("intake:submit"), exact: true }).click();
-    await zzpPage.getByRole("dialog").getByRole("button", { name: t("intake:submit"), exact: true }).click();
-    await expect(zzpPage).toHaveURL(route("passport"));
+    await fillIntake(zzpPage);
 
     // Nothing is asked of him any more: the planner can complete.
     await zzpPage.goto(jobUrl);

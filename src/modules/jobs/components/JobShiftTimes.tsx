@@ -60,7 +60,7 @@ export function JobShiftTimes({ job, onChanged }: { job: Job; onChanged: () => v
   const theirs = job.state === "sent" ? job.shiftProposals.find((p) => p.side === "hiring_org") : undefined;
   const open_ = job.shifts.filter((s) => (s.state === "invited" || s.state === "accepted") && !s.started);
   // A crew job (P.13b): his opdrachtgever is the supplier, who answers the company; there is nothing to propose here.
-  if (job.crewJob || job.shifts.length === 0 || job.past || (job.state !== "sent" && job.state !== "accepted")) return null;
+  if (job.crewJob || job.takenAlong || job.shifts.length === 0 || job.past || (job.state !== "sent" && job.state !== "accepted")) return null;
 
   async function respond(accept: boolean) {
     if (!theirs) return;

@@ -700,6 +700,11 @@ Deze teksten staan aan beide kanten: op E12 en op F9.
 | `hire.chain.check.report` | Bij wie meldt hij zich als iets niet lukt? |
 | `hire.chain.check.me` | Ik |
 | `hire.chain.check.client` | {orgName} |
+| `hire.chain.shifts.title` | Op welke shifts komt {name}? |
+| `hire.chain.shifts.body` | Je ziet je eigen shifts op dit project. {name} komt in jouw rol op die shift. |
+| `hire.chain.shifts.error` | Kies minstens een shift |
+| `hire.chain.role.body` | Dit is je eigen rol op de klus. Je beantwoordt de vragen een keer. Ze gelden voor wie je in deze rol meeneemt. Daarna rond je het dossier af. |
+| `hire.chain.role.toDossier` | Naar het dossier |
 | `hire.chain.notice.text` | Wie arbeidskrachten ter beschikking stelt om onder leiding en toezicht van een ander te werken, heeft daarvoor vanaf 1 januari 2028 een toelating nodig. In 2027 vraag je die aan. |
 | `hire.chain.notice.none` | Bij jouw onderneming staat geen toelating of aanvraag vastgelegd. |
 | `hire.chain.notice.status` | Bij jouw onderneming staat vastgelegd: {status}. |

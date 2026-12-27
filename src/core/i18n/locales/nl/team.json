@@ -190,5 +190,6 @@
   "whoCan.none": "Er is geen open plek meer.",
   "person.crewState": "Via leverancier",
   "who.crew.note": "Vraag een crew-leverancier om mensen voor de gekozen plekken. De plekken staan op Aangevraagd tot hij namen geeft.",
-  "grid.title": "De dagen"
+  "grid.title": "De dagen",
+  "person.via": "Zzp'er, via {name}"
 }

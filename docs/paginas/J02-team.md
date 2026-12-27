@@ -176,6 +176,8 @@ Een medewerker ziet deze stap niet.
 
 **Gebouwd in P.9 (25-12).** Inhuur staat op `/projecten/:id/team`. Wie is een venster met vier tabs; Persoon inhuren opent als breed venster boven Inhuur. Uitvraag en Crew aanvragen leggen in P.9 uit wat ze doen en werken met P.11 en P.13. Wat op je wacht heeft in P.9 de nieuwe tijden zonder antwoord; de andere regels komen met P.10, P.11 en P.13 (ARCHITECTUUR 3.100). Sinds 25-12 staat hier ook het deel van Mensen dat over de klus gaat: Per persoon met de stand en de knop, het paneel van een persoon, Afgewezen en geannuleerd, en Persoon inhuren zonder shifts. Dat bouwen we in P.9b (ARCHITECTUUR 3.101).
 
+**Via een zzp'er (P.23).** Wie een zzp'er meeneemt, staat op diens plek als Zzp'er, via {naam} (`team.person.via`). Hij telt mee bij begroot tegenover gepland en bij Planning bevestigen, vult een open plek of laat een overboeking zien, en het bedrijf kan hem van elke shift halen, ook van zijn laatste.
+
 ## 9. Open punten
 
 1. **Inplannen na opzeggen.** Besloten door Pascal op 24-12: na opzeggen kan er niets meer gepland worden, ook geen eigen mensen. Wat er al staat, blijft leesbaar.

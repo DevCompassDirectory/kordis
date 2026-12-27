@@ -196,6 +196,9 @@ const sentences: Record<string, SentenceKey> = {
   shift_added: "notification.shift.added",
   shift_signed_off: "notification.shift.signedOff",
   shift_signed_off_crew: "notification.shift.signedOffCrew",
+  // To a zzp'er about someone he took along (P.23), to his own job.
+  shift_chain_signed_off: "notification.shift.chainSignedOff",
+  shift_chain_removed: "notification.shift.chainRemoved",
   shift_proposal: "notification.shift.proposal",
   shift_times_declined: "notification.shift.timesDeclined",
   shift_no_answer: "notification.shift.noAnswer",

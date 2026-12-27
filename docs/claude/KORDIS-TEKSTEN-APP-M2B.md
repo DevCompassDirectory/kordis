@@ -104,6 +104,7 @@ De regels uit de eerdere delen gelden. Daarbij voor dit deel:
 | `job.crew.add` | Iemand meenemen |
 | `job.crew.note` | Neem je iemand mee, dan ben jij zijn opdrachtgever en maak jij zijn dossier. |
 | `job.crew.off` | Om iemand mee te nemen zet je Zelf mensen inhuren aan, in Instellingen. |
+| `job.crew.dossier` | Dossier met {name} |
 | `job.crew.count_one` | {count} persoon meegenomen |
 | `job.crew.count_other` | {count} mensen meegenomen |
 | `job.crew.empty` | Je neemt op deze klus nog niemand mee. |
@@ -547,6 +548,7 @@ De terug-link noemt het project, want Dossiers bovenaan gaat naar het overzicht 
 | Sleutel | Tekst |
 |---|---|
 | `dossier.back.project` | Naar {project} |
+| `dossier.back.job` | Naar je klus |
 | `dossier.snapshot.roles` | Rollen |
 | `dossier.snapshot.intakeLabel` | Ondernemers-intake |
 

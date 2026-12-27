@@ -96,6 +96,8 @@ export interface Completion {
   bookingId: string;
   bookingState: string;
   projectId: string;
+  /** In a chain (P.23): the job above, of whoever took this person along. Back there, not to the project. */
+  parentBookingId: string | null;
   projectName: string;
   personName: string;
   roles: Array<{ id: string; name: string }>;
@@ -183,6 +185,7 @@ export function completionFrom(raw: unknown): CompletionResult {
     bookingId: String(r.bookingId),
     bookingState: String(r.bookingState),
     projectId: String(r.projectId),
+    parentBookingId: typeof r.parentBookingId === "string" ? r.parentBookingId : null,
     projectName: String(r.projectName ?? ""),
     personName: String(r.personName ?? ""),
     roles: Array.isArray(r.roles) ? (r.roles as Array<{ id: string; name: string }>) : [],

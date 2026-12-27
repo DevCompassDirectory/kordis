@@ -195,5 +195,6 @@
   "viewpoint.questions_other": "{count} vragen",
   "back.project": "Naar {project}",
   "snapshot.roles": "Rollen",
-  "snapshot.intakeLabel": "Ondernemers-intake"
+  "snapshot.intakeLabel": "Ondernemers-intake",
+  "back.job": "Naar je klus"
 }

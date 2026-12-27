@@ -388,6 +388,8 @@ Voor eigenaar, planner en de projectleider van het project, naar Inhuur (J2). An
 | `notification.shift.proposal` | {name} stelt andere dagen of tijden voor bij {projectName} |
 | `notification.shift.timesDeclined` | {name} kan niet op de nieuwe tijden van de shift op {date} bij {projectName}. De plek is open |
 | `notification.shift.noAnswer` | {name} heeft niet geantwoord op de nieuwe tijden voor {projectName} |
+| `notification.shift.chainSignedOff` | {name} heeft zich afgemeld voor je shift op {date} bij {projectName} |
+| `notification.shift.chainRemoved` | {name} staat niet meer op de shift op {date} bij {projectName} |
 | `notification.crewRequest.names` | {orgName} heeft namen gegeven voor {projectName} |
 | `notification.crewRequest.newName` | {orgName} heeft een nieuwe naam gegeven voor {projectName} |
 | `notification.crewRequest.unfilled` | {orgName} kan niet alle plekken op {projectName} leveren. Die plekken zijn open |

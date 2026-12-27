@@ -98,6 +98,7 @@ export const paths = {
   jobs: { path: "/klussen", page: "F3", kind: "app" },
   job: { path: "/klussen/:id", page: "F4", kind: "app" },
   jobCrewHire: { path: "/klussen/:id/meenemen", page: "E6", kind: "app" },
+  jobRole: { path: "/klussen/:id/rol/:roleId", page: "E11", kind: "app" },
   availability: { path: "/beschikbaarheid", page: "F5", kind: "app" },
   ownTerms: { path: "/paspoort/voorwaarden", page: "F6", kind: "app" },
   myInquiries: { path: "/mijn-uitvragen", page: "F7", kind: "app" },

@@ -135,6 +135,7 @@ Wat tijdens de pilot live gaat: A1, A2, A3, A4, A8 tot en met A13, A22 en A23, e
 | E9 | Afronden per persoon (was: Checklist invullen) | `/dossiers/:id/afronden` | PAGES, gewijzigd 17-12 |
 | E10 | Netwerk | `/netwerk` | PAGES |
 | E11 | Rol op het project: naam, vereiste certificaten en de elf vragen over het werk | `/projecten/:id/rollen/:rolId` | Besluit 17-12 |
+| E11 in een keten | De rol op je klus: de elf vragen van de eigen rol van een zzp'er die iemand meeneemt, onder zijn eigen klus | `/klussen/:id/rol/:rolId` | P.23, 27-12 |
 | E12 | Persoon in het netwerk, met de vaste afspraken | `/netwerk/:id` | Besluit 17-12 |
 | E13 | Uitvragen, overzicht | `/uitvragen` | Besluit 17-12 |
 | E14 | Uitvraag maken: projecten, rollen, dagen en aan wie | `/uitvragen/nieuw`, een concept op `/uitvragen/:id/bewerken` | Besluit 17-12 |

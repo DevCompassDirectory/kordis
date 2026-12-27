@@ -341,7 +341,9 @@ Klaar wanneer: alle buitenlanditems voor de startdatum op Ingediend staan.
 2. A kiest de vorm: het bedrijf contracteert B rechtstreeks, of A is zelf opdrachtgever van B (F4)
 3. Is A opdrachtgever, dan doorloopt A voor B de stappen van KE-3, met A als inhurende partij
 4. De app stelt de vraag over leiding en toezicht. Wijst het antwoord op ter beschikking stellen, dan vraagt de app naar de registratie en toont de alternatieven (E6)
+4a. Heeft het project shifts, dan kiest A van zijn eigen shifts op welke B komt, eerst allemaal aan. B komt in de rol van A op die shift (E6, P.23)
 5. B accepteert, levert aan en tekent zijn eigen bevestiging met zijn eigen tarief (D2, D3)
+5a. B staat in Inhuur van het bedrijf op de plek, als Zzp'er, via A. Hij telt mee bij begroot tegenover gepland en bij Planning bevestigen, en zijn shifts staan in zijn agenda. Andere tijden voorstellen doet hij niet: zijn opdrachtgever is A. Haalt het bedrijf hem van een shift of meldt hij zich af, dan krijgt A een melding bij zijn eigen klus (J2, F4, P.23)
 6. Het bedrijf ziet de keten met elke schakel, de prijzen, hoeveel vereiste certificaten ontbreken en of een schakel een vastgelegd dossier heeft: ja of nee, zonder uitkomst (E4.5)
 
 Klaar wanneer: elke schakel zijn eigen vastgelegde dossier heeft.

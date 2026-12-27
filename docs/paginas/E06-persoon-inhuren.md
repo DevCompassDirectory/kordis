@@ -87,6 +87,8 @@ Onder Inhuur blijft de stap Inhuur van het project gekozen. Boven de blokken sta
 - **Het formulier voor de afspraken is hetzelfde** als bij Mijn voorwaarden (F6) en bij de vaste afspraak (E12).
 - **Meer mensen tegelijk uitnodigen** voor dezelfde rol, elk met zijn eigen vaste afspraak, is waar de uitvraag voor is (E14). Deze pagina is voor een persoon.
 
+**In een keten met shifts (P.23).** Heeft de klus van A shifts, dan staat onder Wie het blok Op welke shifts komt {naam}?: de eigen toekomstige shifts van A op dit project, allemaal aan. {naam} komt in de rol van A op die shift. Minstens een shift is nodig. De rol op de klus is een rol van de onderneming van A.
+
 ## 9. Open punten
 
 1. **Hoe lang is te lang geleden voor de snelle route?** Voorstel: zes maanden, als instelling in de database. Dit is open keuze 7 uit FLOWS.

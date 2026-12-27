@@ -90,8 +90,12 @@ async function createUser(person: Account): Promise<string> {
 }
 
 /** A zzp'er with his own one-person business, as registering does (register_account, kind sole_trader). */
-export async function createWorker(run: string): Promise<Account & { userId: string; orgId: string }> {
-  const person = account(run, "zzp", "Sven", `Zzp ${run}`);
+export async function createWorker(
+  run: string,
+  who = "zzp",
+  firstName = "Sven",
+): Promise<Account & { userId: string; orgId: string }> {
+  const person = account(run, who, firstName, `Zzp ${run}`);
   const userId = await createUser(person);
   const versions = Object.fromEntries(Object.entries(legalDocuments).map(([key, doc]) => [key, doc.version]));
   const registered = await admin().rpc("register_account", {
@@ -116,8 +120,19 @@ export async function createWorker(run: string): Promise<Account & { userId: str
   return { ...person, userId, orgId: row.org_id };
 }
 
+/** A zzp'er who turned on hiring himself (H4, enable-hiring): he may take someone along (P.23). */
+export async function enableHiring(worker: { userId: string; orgId: string }): Promise<void> {
+  const enabled = await admin().rpc("hiring_enable", {
+    p_actor: worker.userId,
+    p_org: worker.orgId,
+    p_dpa_version: legalDocuments.dpa.version,
+    p_ip: "127.0.0.1",
+  });
+  if (enabled.error || enabled.data !== "ok") throw new Error(`hiring_enable: ${enabled.error?.message ?? String(enabled.data)}`);
+}
+
 /** The zzp'er in the network of the planner's company, as accepting an introduction makes it (E10, KE-2). */
-export async function connect(planner: Planner, worker: { userId: string; orgId: string; email: string }): Promise<void> {
+export async function connect(planner: Pick<Planner, "orgId" | "userId">, worker: { userId: string; orgId: string; email: string }): Promise<void> {
   const made = await admin().from("connections").insert({
     hiring_org_id: planner.orgId,
     worker_org_id: worker.orgId,

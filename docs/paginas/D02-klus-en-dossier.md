@@ -71,6 +71,8 @@ Alleen wie het token heeft, en na het accepteren de zzp'er zelf. Hij ziet zijn e
 - **Het dossier zelf ziet hij na het vastleggen**: de antwoorden en de uitkomst, hetzelfde als het bedrijf. Tot dan ziet hij dat het bedrijf ermee bezig is.
 - **De naam van deze pagina.** Voor de zzp'er is dit de klus. Het woord dossier staat niet in de titel.
 
+**Meegenomen (P.23).** Wie door een zzp'er is meegenomen, accepteert per shift en heeft geen Andere dagen of tijden voorstellen. Nieuwe tijden van het bedrijf komen als voorstel. Meldt hij zich af, dan krijgt de zzp'er boven hem een melding.
+
 ## 9. Open punten
 
 1. **Een ander voorstel doen vraagt eerst een account.** Besloten op 19-12. Afwijzen kan zonder.

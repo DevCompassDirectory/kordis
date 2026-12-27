@@ -38,8 +38,8 @@ echo "PostgreSQL $("${psql[@]}" -Atc 'show server_version')"
 run() {
   local out
   if ! out="$("${psql[@]}" -d kordis -f "$1" 2>&1)"; then
-    echo "FAILED in $(basename "$1")"
-    echo "$out" | grep -v NOTICE | tail -10
+    echo "FAILED in $(basename "$1")" >&2
+    echo "$out" | grep -v NOTICE | tail -10 >&2
     exit 1
   fi
   printf '%s\n' "$out"

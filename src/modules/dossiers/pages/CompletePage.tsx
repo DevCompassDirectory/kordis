@@ -202,7 +202,9 @@ function CompletionBody({ completion }: { completion: Completion }) {
         queryKey: ["projectPeople", completion.projectId],
       });
       void navigate(
-        `${href("projectDossiers", { id: completion.projectId })}?afgerond=${completion.bookingId}`,
+        completion.parentBookingId
+          ? href("job", { id: completion.parentBookingId })
+          : `${href("projectDossiers", { id: completion.projectId })}?afgerond=${completion.bookingId}`,
       );
       return;
     }
@@ -243,6 +245,10 @@ function CompletionBody({ completion }: { completion: Completion }) {
     ),
   ].filter(Boolean);
 
+  // In a chain the project is the company's: back to his own job, where Mijn mensen is (P.23).
+  const back = completion.parentBookingId
+    ? href("job", { id: completion.parentBookingId })
+    : href("projectDossiers", { id: completion.projectId });
   const head = "m-0 text-[15px] leading-6 font-semibold";
   return (
     <div data-page="dossier-complete">
@@ -251,10 +257,12 @@ function CompletionBody({ completion }: { completion: Completion }) {
         subtitle={completion.projectName}
         // The back link names the project: Dossiers in the top bar goes to the overview of all dossiers.
         back={{
-          label: text("dossier.back.project", {
-            project: completion.projectName,
-          }),
-          href: href("projectDossiers", { id: completion.projectId }),
+          label: completion.parentBookingId
+            ? text("dossier.back.job")
+            : text("dossier.back.project", {
+                project: completion.projectName,
+              }),
+          href: back,
         }}
         notice={
           notices.length > 0 ? (
@@ -276,7 +284,7 @@ function CompletionBody({ completion }: { completion: Completion }) {
         }}
         secondaryAction={{
           label: text("complete.later"),
-          href: href("projectDossiers", { id: completion.projectId }),
+          href: back,
         }}
         width="content"
       >

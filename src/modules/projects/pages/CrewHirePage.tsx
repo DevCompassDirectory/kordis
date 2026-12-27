@@ -95,6 +95,7 @@ function CrewHire({ party }: { party: Parameters<typeof useHireState>[0] }) {
           parentId: ctx.parent.id,
           orgName: ctx.parent.orgName,
           lendingStatus: ctx.lendingStatus,
+          shifts: ctx.shifts,
         }}
         context={ctx}
         roles={roles.data}
