@@ -42,6 +42,10 @@ Tussen accolades staat wat de app invult: `{name}`, `{date}`.
 | `app.switcher.switch` | Wissel naar {name} |
 | `app.nav.label` | Menu |
 | `app.nav.group.work` | Werk |
+| `app.nav.group.plan` | Plannen |
+| `app.nav.group.people` | Mensen |
+| `app.nav.group.hire` | Inhuren |
+| `app.nav.group.you` | Voor jou |
 | `app.meta.title` | {page} \| Kordis |
 | `app.top.path` | Waar je bent |
 | `app.top.new` | Nieuw |

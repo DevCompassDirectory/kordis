@@ -45,5 +45,9 @@
   "account.light": "Licht",
   "account.signOut": "Uitloggen",
   "nav.planBoard": "Planbord",
-  "account.signedIn": "Ingelogd als"
+  "account.signedIn": "Ingelogd als",
+  "nav.group.plan": "Plannen",
+  "nav.group.people": "Mensen",
+  "nav.group.hire": "Inhuren",
+  "nav.group.you": "Voor jou"
 }

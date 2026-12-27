@@ -65,9 +65,19 @@ export function AppRail({ party, parties, onSwitch, collapsed, onToggle, counts 
     admin.data && admin.data !== "none" && !items
       ? [{ label: text("app.nav.admin"), icon: <ShieldCheck />, href: href("admin"), active: false }]
       : [];
-  const work = nav.filter((n) => n.group === "work").map(railItem);
-  const crew = nav.filter((n) => n.group === "crew").map(railItem);
-  const everyone = nav.filter((n) => n.group === "everyone").map(railItem);
+  // The groups in the order of the rail (COMPONENTS 5.4); a group without a part does not show.
+  const order = [
+    { key: "home" },
+    { key: "plan", label: "app.nav.group.plan" },
+    { key: "people", label: "app.nav.group.people" },
+    { key: "work", label: "app.nav.group.work" },
+    { key: "hire", label: "app.nav.group.hire" },
+    { key: "crew", label: "app.nav.group.crew" },
+    { key: "everyone", label: "app.nav.group.you" },
+  ] as const;
+  const groups = order
+    .map((g) => ({ key: g.key, label: "label" in g ? text(g.label) : undefined, items: nav.filter((n) => n.group === g.key).map(railItem) }))
+    .filter((g) => g.items.length > 0);
   return (
     <Rail
       home={href(startOf(party))}
@@ -82,11 +92,7 @@ export function AppRail({ party, parties, onSwitch, collapsed, onToggle, counts 
           collapsed={collapsed}
         />
       }
-      groups={[
-        ...(work.length ? [{ key: "work", label: text("app.nav.group.work"), items: work }] : []),
-        ...(crew.length ? [{ key: "crew", label: text("app.nav.group.crew"), items: crew }] : []),
-        ...(everyone.length ? [{ key: "everyone", items: everyone }] : []),
-      ]}
+      groups={groups}
       footer={[...adminItem, ...nav.filter((n) => n.group === "footer").map(railItem)]}
     />
   );

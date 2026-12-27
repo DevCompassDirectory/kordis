@@ -1165,7 +1165,7 @@ interface NavItem {
   route: RouteKey;
   labelKey: string;
   icon: IconName;
-  group: 'work' | 'modules' | 'everyone' | 'footer';
+  group: 'home' | 'plan' | 'people' | 'work' | 'hire' | 'crew' | 'modules' | 'everyone' | 'footer';
   counter?: 'signatures' | 'notifications' | 'dossiers_open' | 'inquiries_open' | 'messages';
   permission?: PermissionKey;
 }
@@ -1173,12 +1173,18 @@ interface NavItem {
 export function buildNavigation(party: ActiveParty): NavItem[];
 ```
 
-| | Zzp'er | Zzp'er die zelf inhuurt | Bedrijf |
+**In groepen (27-12).** De rail heeft groepen met een kop, zodat je ziet waar je mee bezig bent. Een groep zonder onderdeel voor jouw rol staat er niet.
+
+| Groep | Zzp'er | Zzp'er die zelf inhuurt | Bedrijf |
 |---|---|---|---|
-| Start | Werk-paspoort | Werk-paspoort | Startpunt |
-| Werk | Paspoort, Klussen, Uitvragen, Opdrachtgevers, Agenda | hetzelfde, met Projecten, Dossiers en Netwerk erbij | Startpunt, Projecten, Uitvragen, Dossiers, Netwerk, Agenda, Paspoort |
-| Voor iedereen | Te ondertekenen, Meldingen | hetzelfde | hetzelfde |
-| Onderaan | Instellingen | Instellingen | Instellingen |
+| Bovenaan, zonder kop | Paspoort | Paspoort | Startpunt |
+| Plannen | | | Projecten, Planbord, Agenda |
+| Mensen | | | Uitvragen, Netwerk, Dossiers |
+| Werk | Klussen, Uitvragen, Opdrachtgevers, Agenda | hetzelfde | |
+| Inhuren | | Projecten, Planbord, Netwerk, Dossiers | |
+| Crew leveren | | als het aan stond: Aanvragen, Mijn crew | hetzelfde |
+| Voor jou | Berichten, Te ondertekenen, Meldingen | hetzelfde | Paspoort, Berichten, Te ondertekenen, Meldingen |
+| Onderaan | Instellingen | Instellingen | Beheer (alleen Kordis zelf), Instellingen |
 
 - **Een zzp'er die Zelf mensen inhuren aanzet, krijgt er onderdelen bij in dezelfde navigatie.** Hij wisselt niet. In 1.2 kreeg hij een tweede regel in de wisselaar: dat vervalt.
 - **Wisselen is voor wie bij twee ondernemingen hoort**, bijvoorbeeld zzp'er met een eigen zaak en ook planner bij een bedrijf. Met een onderneming is de wisselaar geen knop.
@@ -1193,9 +1199,9 @@ export function buildNavigation(party: ActiveParty): NavItem[];
 
 | Plek | Wie | Waar |
 |---|---|---|
-| Planbord (J5) | eigenaar en planner van een bedrijf, en een zzp'er die zelf inhuurt | Werk, na Projecten |
+| Planbord (J5) | eigenaar en planner van een bedrijf, en een zzp'er die zelf inhuurt | na Projecten, in Plannen of Inhuren |
 | Berichten (J8) | iedereen | Voor iedereen, voor Te ondertekenen. De teller `messages` zegt hoeveel gesprekken iets ongelezen hebben |
-| Crew leveren: Aanvragen (J11) en Mijn crew (J13) | wie Crew leveren aanzette (H4), eigenaar en planner | een eigen groep onder Werk |
+| Crew leveren: Aanvragen (J11) en Mijn crew (J13) | wie Crew leveren aanzette (H4), eigenaar en planner | een eigen groep, voor Voor jou |
 | Eigen personeel (J6) en Afspraken met crew-leveranciers (J10) | eigenaar en planner | tabs van Netwerk, geen eigen plek |
 | Dagen, Inhuur en Chat (J1, J2, J4) | wie het project ziet | tabs van het project, geen eigen plek |
 | Beoordelingen (J9) | eigenaar, planner, de projectleider bij zijn eigen projecten, en de zzp'er | geen eigen plek: via de melding, de persoon in het netwerk (E12), het paspoort (F1) en de opdrachtgever (F9) |

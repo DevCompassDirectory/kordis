@@ -26,7 +26,11 @@ export interface NavItem {
   route: RouteKey;
   labelKey: `app.nav.${NavIcon}`;
   icon: NavIcon;
-  group: "work" | "crew" | "modules" | "everyone" | "footer";
+  /**
+   * Where it stands in the rail (COMPONENTS 5.4, 27-12): home without a heading, then Plannen and Mensen for a
+   * company, Werk and Inhuren for a sole trader, Crew leveren, Voor jou, and Instellingen at the bottom.
+   */
+  group: "home" | "plan" | "people" | "work" | "hire" | "crew" | "modules" | "everyone" | "footer";
   counter?: "messages" | "signatures" | "notifications" | "dossiers_open" | "inquiries_open";
   permission?: PermissionKey;
 }
@@ -39,22 +43,24 @@ const item = (route: RouteKey, icon: NavIcon, group: NavItem["group"], extra: Pa
   ...extra,
 });
 
-const projects = item("projects", "projects", "work", { permission: "project.manage" });
-// Het Planbord (J5 2): under Werk, right after Projecten, for owner and planner.
-const planBoard = item("planBoard", "planBoard", "work", { permission: "planning.board" });
-const dossiers = item("dossiers", "dossiers", "work", { permission: "dossier.view", counter: "dossiers_open" });
-const network = item("network", "network", "work", { permission: "network.view" });
-const agenda = item("agenda", "agenda", "work");
-// Everyone has an own passport for his certificates (E00 1, F1 5); in a company it comes after Agenda.
-const passport = item("passport", "passport", "work");
+// A company: Plannen is the work on projects, Mensen who you ask, hire and record (COMPONENTS 5.4, 27-12).
+const projects = item("projects", "projects", "plan", { permission: "project.manage" });
+// Het Planbord (J5 2): right after Projecten, for owner and planner.
+const planBoard = item("planBoard", "planBoard", "plan", { permission: "planning.board" });
+const agenda = item("agenda", "agenda", "plan");
+const inquiries = item("inquiries", "inquiries", "people", { permission: "inquiry.manage", counter: "inquiries_open" });
+const network = item("network", "network", "people", { permission: "network.view" });
+const dossiers = item("dossiers", "dossiers", "people", { permission: "dossier.view", counter: "dossiers_open" });
+// Everyone has an own passport for his certificates (E00 1, F1 5); in a company it stands under Voor jou.
+const passport = item("passport", "passport", "everyone");
 // Berichten for everyone, before Te ondertekenen (J8 2); the number counts conversations with something unread.
-const everyone = [
+const inbox = [
   item("messages", "messages", "everyone", { counter: "messages" }),
   item("signing", "signing", "everyone", { counter: "signatures" }),
   item("notifications", "notifications", "everyone", { counter: "notifications" }),
 ];
 const footer = [item("settings", "settings", "footer")];
-// Crew leveren (COMPONENTS 5.4, H4 10): its own group under Werk, for owner and planner of whoever turned it on, a
+// Crew leveren (COMPONENTS 5.4, H4 10): its own group, for owner and planner of whoever turned it on, a
 // company or a sole trader who hires. It stays once it was on (crewSupplySince); the pages say when it is off.
 const crewGroup = [item("crewRequests", "crewRequests", "crew", { permission: "crew.supply" }), item("crew", "crew", "crew", { permission: "crew.supply" })];
 
@@ -64,21 +70,25 @@ const crewGroup = [item("crewRequests", "crewRequests", "crew", { permission: "c
  * no group Modules: there is nothing to buy.
  */
 export function buildNavigation(party: ActiveParty): NavItem[] {
-  const work: NavItem[] =
+  const regroup = (nav: NavItem, group: NavItem["group"]): NavItem => ({ ...nav, group });
+  const parts: NavItem[] =
     party.kind === "company"
-      ? [item("start", "start", "work"), projects, planBoard, item("inquiries", "inquiries", "work", { permission: "inquiry.manage", counter: "inquiries_open" }), dossiers, network, agenda, passport]
+      ? [item("start", "start", "home"), projects, planBoard, agenda, inquiries, network, dossiers, passport, ...inbox]
       : [
-          passport,
+          // The passport is the start of a sole trader (F1); his own work under Werk.
+          regroup(passport, "home"),
           item("jobs", "jobs", "work"),
-          // A sole trader who hires gets three parts more, in the same navigation (COMPONENTS 5.4).
-          ...(party.canHostProjects ? [projects, planBoard] : []),
           item("myInquiries", "inquiries", "work", { counter: "inquiries_open" }),
-          ...(party.canHostProjects ? [dossiers, network] : []),
           item("clients", "clients", "work"),
-          agenda,
+          regroup(agenda, "work"),
+          // A sole trader who hires gets the group Inhuren, in the same navigation (COMPONENTS 5.4).
+          ...(party.canHostProjects ? [projects, planBoard, network, dossiers].map((nav) => regroup(nav, "hire")) : []),
+          ...inbox,
         ];
   const crew = party.crewSupplySince ? crewGroup : [];
-  return [...work, ...crew, ...everyone, ...footer].filter(
+  // Crew leveren stands before Voor jou.
+  const at = parts.findIndex((nav) => nav.group === "everyone");
+  return [...parts.slice(0, at), ...crew, ...parts.slice(at), ...footer].filter(
     (nav) => !nav.permission || hasPermission(party.role, nav.permission, { isProjectLead: true }),
   );
 }

@@ -2440,3 +2440,17 @@ Een zzp'er A die iemand meeneemt (KE-5) koos alleen dagen. Nu kiest hij van zijn
 | Meldingen aan A | In de groep Planning, alleen in de app, zonder mail. Ze leiden naar zijn eigen klus, waar Mijn mensen staat |
 | Nee op nieuwe tijden | `shift_times_declined` gaat nu onder de onderneming van het project naar de planners, niet onder die van wie de klus gaf. Voor een gewone klus is dat dezelfde |
 | De test | `e2e/keten.spec.ts`: het bedrijf plant A, A neemt B mee op zijn shift, B accepteert, B staat via A in Inhuur, de planning wordt bevestigd, de shift staat in de agenda van B, A rondt het dossier met B af, legt vast, en B tekent |
+
+### 3.131 De rail in groepen (27-12)
+
+Pascal vroeg de links te groeperen. Gekozen: groepen naar wat je doet, met een kop, zoals Crew leveren al had.
+
+| Keuze | Waarom |
+|---|---|
+| Een bedrijf: Plannen (Projecten, Planbord, Agenda) en Mensen (Uitvragen, Netwerk, Dossiers) | Een planner werkt aan projecten of met mensen. Uitvragen is mensen vragen, dus bij Mensen |
+| Een zzp'er: Werk (Klussen, Uitvragen, Opdrachtgevers, Agenda), en wie zelf inhuurt Inhuren (Projecten, Planbord, Netwerk, Dossiers) | Zijn eigen werk en wat hij als opdrachtgever doet, apart |
+| Startpunt of Paspoort bovenaan zonder kop | Het begin van de app |
+| Voor jou: Paspoort (bij een bedrijf), Berichten, Te ondertekenen, Meldingen | Wat over jou als persoon gaat. Bij een zzp'er is het Paspoort zijn start |
+| Crew leveren tussen het werk en Voor jou | Zoals het al stond, na het werk |
+| Een groep zonder onderdeel voor jouw rol staat er niet | Een medewerker ziet Startpunt, Plannen met alleen Agenda, en Voor jou |
+
