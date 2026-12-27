@@ -4,6 +4,7 @@
 // Open slots can be chosen: one slot, all slots of a role on a day, or the same slot on all days. A slot with someone
 // on it has Vervangen and Niet te leveren; for a zzp'er (P.13b) that takes the shift off his job.
 import { formatShortDay } from "~/core/i18n/format";
+import "~/core/i18n/crewAsk";
 import "~/core/i18n/crewSupply";
 import "~/core/i18n/planning";
 import type { TextKey } from "~/core/i18n/resources";
@@ -11,6 +12,7 @@ import { useText } from "~/core/i18n/useText";
 import { CertificateFlag, ClashMark, useShiftText } from "~/core/patterns";
 import { Button, Card, Checkbox, Dropdown, Select } from "~/core/ui";
 import { fillable, replaceable, type RequestDetail, type RequestRole, type RequestShift, type RequestSlot } from "~/modules/crew/crewRequests";
+import { PreferredSlot } from "./PreferredSlot";
 import { useCertificateNames } from "./useCertificateNames";
 
 export interface RequestSlotsProps {
@@ -22,6 +24,10 @@ export interface RequestSlotsProps {
   onLink: (role: RequestRole, ownRoleId: string) => void;
   onReplace: (shift: RequestShift, slot: RequestSlot) => void;
   onUnavailable: (slotIds: string[]) => void;
+  /** Bevestigen on a preference of the company (U.6). */
+  onConfirmPreferred: (shift: RequestShift, slot: RequestSlot) => void;
+  /** Iemand anders: the panel Wie for that place, the preference marked. */
+  onOther: (slot: RequestSlot) => void;
 }
 
 /** The word of a slot for the supplier (J12 5). */
@@ -37,7 +43,7 @@ export function slotWord(slot: RequestSlot, text: (key: TextKey, values?: Record
   return text("crew.kind.employee");
 }
 
-export function RequestSlots({ detail, ownRoles, selected, onSelect, onLink, onReplace, onUnavailable }: RequestSlotsProps) {
+export function RequestSlots({ detail, ownRoles, selected, onSelect, onLink, onReplace, onUnavailable, onConfirmPreferred, onOther }: RequestSlotsProps) {
   const text = useText();
   const shiftText = useShiftText();
   const certificates = useCertificateNames();
@@ -116,10 +122,18 @@ export function RequestSlots({ detail, ownRoles, selected, onSelect, onLink, onR
                     const role = roleOf.get(roleId);
                     const slots = slotsOf(shift).filter((s) => s.roleId === roleId);
                     const open = slots.filter((s) => fillable(detail, shift, s)).map((s) => s.id);
+                    const crew = shift.available.find((a) => a.roleId === roleId);
                     return (
                       <div key={roleId} className="flex flex-col gap-1.5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-[13px] leading-5 font-medium text-text-secondary">{role?.name}</span>
+                          <span className="flex flex-col">
+                            <span className="text-[13px] leading-5 font-medium text-text-secondary">{role?.name}</span>
+                            {crew && open.length > 0 && (
+                              <span data-crew-available={`${crew.free}/${crew.total}`} className="text-[13px] leading-5 text-text-muted">
+                                {crew.free > 0 ? text("crewAsk.line.available", { free: crew.free, total: crew.total }) : text("crewAsk.line.available.none")}
+                              </span>
+                            )}
+                          </span>
                           {open.length > 1 && (
                             <Button variant="ghost" size="sm" onClick={() => onSelect(open, true)}>
                               {text("crewRequests.select.role", { role: role?.name ?? "" })}
@@ -138,6 +152,8 @@ export function RequestSlots({ detail, ownRoles, selected, onSelect, onLink, onR
                               allDays={sameOnAllDays(shift, slot)}
                               onReplace={() => onReplace(shift, slot)}
                               onUnavailable={() => onUnavailable([slot.id])}
+                              onConfirmPreferred={() => onConfirmPreferred(shift, slot)}
+                              onOther={() => onOther(slot)}
                             />
                           ))}
                         </ul>
@@ -162,6 +178,8 @@ function SlotItem({
   allDays,
   onReplace,
   onUnavailable,
+  onConfirmPreferred,
+  onOther,
 }: {
   detail: RequestDetail;
   shift: RequestShift;
@@ -171,49 +189,62 @@ function SlotItem({
   allDays: string[];
   onReplace: () => void;
   onUnavailable: () => void;
+  onConfirmPreferred: () => void;
+  onOther: () => void;
 }) {
   const text = useText();
   const canFill = fillable(detail, shift, slot);
   const word = slotWord(slot, text);
   return (
-    <li data-slot={slot.id} data-slot-state={slot.state} className="flex flex-wrap items-center justify-between gap-3 py-2">
-      <div className="flex min-w-0 flex-col gap-0.5">
-        {canFill ? (
-          <Checkbox name={`slot-${slot.id}`} checked={selected} onChange={(on) => onSelect([slot.id], on)}>
-            {word}
-          </Checkbox>
-        ) : (
-          <span className="text-[14px] leading-[22px]">
-            {slot.name ? <span className="font-medium">{slot.name}</span> : null}
-            {slot.name ? " · " : null}
-            <span className="text-text-secondary">{word}</span>
+    <li data-slot={slot.id} data-slot-state={slot.state} className="flex flex-col gap-2 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-0.5">
+          {canFill ? (
+            <Checkbox name={`slot-${slot.id}`} checked={selected} onChange={(on) => onSelect([slot.id], on)}>
+              {word}
+            </Checkbox>
+          ) : (
+            <span className="text-[14px] leading-[22px]">
+              {slot.name ? <span className="font-medium">{slot.name}</span> : null}
+              {slot.name ? " · " : null}
+              <span className="text-text-secondary">{word}</span>
+            </span>
+          )}
+          {slot.companyState === "signed_off" && <span className="text-[13px] leading-5 text-text-secondary">{text("crewRequests.slot.signedOff.note")}</span>}
+          {slot.state === "unavailable" && slot.message && <span className="text-[13px] leading-5 text-text-secondary">{slot.message}</span>}
+          {slot.state === "open" && slot.lastReason === "returned" && slot.returnedName && (
+            <span data-returned="" className="text-[13px] leading-5 text-text-secondary">
+              {text("crewAsk.returned.title", { orgName: detail.clientName, name: slot.returnedName })}
+              {slot.returnNote ? `: ${slot.returnNote}` : ""}
+            </span>
+          )}
+          {slot.state === "open" && slot.lastName && slot.lastReason !== "returned" && <span className="text-[13px] leading-5 text-text-secondary">{text("crewRequests.slot.notTaken", { name: slot.lastName })}</span>}
+          <span className="flex flex-wrap gap-3">
+            {slot.missing === true && <CertificateFlag state="missing">{text("status.slot.missing")}</CertificateFlag>}
+            {slot.clash && <ClashMark audience="planner" ownProject={slot.clash.kind === "own_project" ? { id: slot.clash.projectId, name: slot.clash.projectName } : undefined} />}
           </span>
-        )}
-        {slot.companyState === "signed_off" && <span className="text-[13px] leading-5 text-text-secondary">{text("crewRequests.slot.signedOff.note")}</span>}
-        {slot.state === "unavailable" && slot.message && <span className="text-[13px] leading-5 text-text-secondary">{slot.message}</span>}
-        {slot.state === "open" && slot.lastName && <span className="text-[13px] leading-5 text-text-secondary">{text("crewRequests.slot.notTaken", { name: slot.lastName })}</span>}
-        <span className="flex flex-wrap gap-3">
-          {slot.missing === true && <CertificateFlag state="missing">{text("status.slot.missing")}</CertificateFlag>}
-          {slot.clash && <ClashMark audience="planner" ownProject={slot.clash.kind === "own_project" ? { id: slot.clash.projectId, name: slot.clash.projectName } : undefined} />}
-        </span>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {canFill && allDays.length > 1 && (
+            <Button variant="ghost" onClick={() => onSelect(allDays, true)}>
+              {text("crewRequests.select.allDays")}
+            </Button>
+          )}
+          {replaceable(detail, shift, slot) && (
+            <Dropdown
+              align="end"
+              trigger={<span>{text("crewRequests.slot.menu")}</span>}
+              items={[
+                { label: text("crewRequests.replace"), onSelect: onReplace },
+                { label: text("crewRequests.unavailable.action"), onSelect: onUnavailable },
+              ]}
+            />
+          )}
+        </div>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        {canFill && allDays.length > 1 && (
-          <Button variant="ghost" onClick={() => onSelect(allDays, true)}>
-            {text("crewRequests.select.allDays")}
-          </Button>
-        )}
-        {replaceable(detail, shift, slot) && (
-          <Dropdown
-            align="end"
-            trigger={<span>{text("crewRequests.slot.menu")}</span>}
-            items={[
-              { label: text("crewRequests.replace"), onSelect: onReplace },
-              { label: text("crewRequests.unavailable.action"), onSelect: onUnavailable },
-            ]}
-          />
-        )}
-      </div>
+      {slot.state === "open" && slot.preferred && (
+        <PreferredSlot orgName={detail.clientName} preferred={slot.preferred} canFill={canFill} onConfirm={onConfirmPreferred} onOther={onOther} />
+      )}
     </li>
   );
 }

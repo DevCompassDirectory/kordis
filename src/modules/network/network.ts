@@ -222,6 +222,8 @@ export interface ClientDetail {
   sharesPassport: boolean;
   jobsCount: number;
   jobs: Job[];
+  /** His place in the crew of this client, when the client supplies crew (F9, U.6): whether he shares, or it ended. */
+  crew: { memberId: string; shared: boolean; ended: boolean } | null;
 }
 
 export async function fetchClient(connectionId: string): Promise<ClientDetail | null> {
@@ -242,7 +244,19 @@ export async function fetchClient(connectionId: string): Promise<ClientDetail | 
     sharesPassport: Boolean(c.shares_passport),
     jobsCount: Number(c.jobs_count ?? 0),
     jobs: jobs(c.jobs),
+    crew: crewOf(c.crew),
   };
+}
+
+function crewOf(v: unknown): ClientDetail["crew"] {
+  if (!v || typeof v !== "object") return null;
+  const c = v as Record<string, unknown>;
+  return { memberId: String(c.memberId), shared: c.shared === true, ended: c.ended === true };
+}
+
+/** In de crew van {orgName} (F9, U.6): he shares his name and availability with the clients of that supplier, or not. */
+export function setCrewShare(crewMemberId: string, share: boolean): Promise<FunctionResult<unknown>> {
+  return callWithSession("set-crew-share", { crewMemberId, share });
 }
 
 export interface Group {

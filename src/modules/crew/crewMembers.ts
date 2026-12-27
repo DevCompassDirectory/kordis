@@ -43,6 +43,8 @@ export interface CrewRow {
   certificates: { shared: false } | { shared: true; types: string[]; expired: boolean; expiring: boolean; missing: boolean };
   nextDay: string | null;
   addedAt: string;
+  /** A zzp'er: whether he consented to sharing his name with the clients (J13, U.6). Null for someone in service. */
+  shared: boolean | null;
 }
 
 export interface CrewInvitation {
@@ -83,6 +85,7 @@ export function crewFrom(raw: unknown): CrewOverview | null {
           ? { shared: true, types: (Array.isArray(c.types) ? c.types : []).map(String), expired: c.expired === true, expiring: c.expiring === true, missing: c.missing === true } : { shared: false },
         nextDay: strOrNull(m.nextDay),
         addedAt: str(m.addedAt),
+        shared: typeof m.shared === "boolean" ? m.shared : null,
       };
     }),
     invitations: arr(o.invitations).map((i) => ({ tokenId: str(i.tokenId), name: strOrNull(i.name), email: str(i.email), sentAt: str(i.sentAt), expiresAt: str(i.expiresAt), roles: roles(i.roles) })),
@@ -164,6 +167,8 @@ export interface CrewMemberDetail {
   deployments: CrewDeployment[];
   hasAgreement: boolean;
   connectionId: string | null;
+  /** As CrewMember.shared (U.6). */
+  shared: boolean | null;
 }
 
 export function memberFrom(raw: unknown): CrewMemberDetail | null {
@@ -204,6 +209,7 @@ export function memberFrom(raw: unknown): CrewMemberDetail | null {
     })),
     hasAgreement: d.hasAgreement === true,
     connectionId: strOrNull(d.connectionId),
+    shared: typeof d.shared === "boolean" ? d.shared : null,
   };
 }
 

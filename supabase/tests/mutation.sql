@@ -656,3 +656,22 @@ begin
     execute replace(src, fixes[i][2], fixes[i][3]);
   end loop;
 end $$;
+
+-- U.6 (0106): de voorkeur weg, wie teruggestuurd werd niet onthouden, zichtbaar en delen kwijt in J10, J13 en F9.
+do $$
+declare
+  fixes text[][] := array[
+    ['crew_request_detail(uuid)', 'case when s.state = ''open'' and s.preferred_crew_member_id is not null then', 'case when false then'],
+    ['return_crew_name_as(uuid, uuid, text)', 'returned_crew_member_id = s.crew_member_id,', ''],
+    ['supplier_overview_without_reminder(uuid)', '''crewVisible'', case when x.side = ''supplier'' then sc.crew_visible end,', '''crewVisible'', false,'],
+    ['client_detail(uuid)', 'from crew_members cm where cm.connection_id = c.id', 'from crew_members cm where false'],
+    ['crew_role_available(uuid, uuid, uuid)', 'total := total + 1;', 'total := total + 0;']];
+  i integer;
+  src text;
+begin
+  for i in 1 .. array_length(fixes, 1) loop
+    src := pg_get_functiondef(fixes[i][1]::regprocedure);
+    if position(fixes[i][2] in src) = 0 then raise exception 'mutation: % does not contain %', fixes[i][1], fixes[i][2]; end if;
+    execute replace(src, fixes[i][2], fixes[i][3]);
+  end loop;
+end $$;

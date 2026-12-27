@@ -10370,6 +10370,86 @@ select test.ok('N776 een gewijzigde shift: zijn ja is vervallen en de regel zegt
                  'decided_at', ((r.valid_until + 1) + time '06:00')::text || '+01'))) ->> 'shiftChanged')::boolean is false
          from inquiry_responses r where r.id = test.u5resp()));
 
+
+-- U.6 De leverancier (0106): the preference on a place, a returned name, visible and sharing. An inquiry of its own.
+select test.put('shU6', (save_shift(test.id('UP'), test.id('prU'), null, current_date + 61, 'Afbouw', '18:00', '22:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('rU'), 'count', 2))) ->> 'shiftId')::uuid);
+set role authenticated;
+select test.as('UP');
+select test.put('inqU6', (save_project_inquiry(test.id('prU'), null, null, current_date + 3,
+  jsonb_build_array(jsonb_build_object('shiftId', test.id('shU6'), 'roleId', test.id('rU'), 'slotCount', 2)), '[]'::jsonb,
+  jsonb_build_array(jsonb_build_object('supplierConnectionId', test.id('scU'), 'lines',
+    jsonb_build_array(jsonb_build_object('index', 0, 'count', 2, 'preferred', jsonb_build_array(test.id('cmUE'))))))) ->> 'inquiryId')::uuid);
+reset role;
+select send_project_inquiry_as(test.id('UP'), test.id('inqU6'), '{}'::jsonb);
+select test.put('crU6', (select id from crew_requests where inquiry_id = test.id('inqU6')));
+select test.put('slU6p', (select id from crew_request_slots where crew_request_id = test.id('crU6') and preferred_crew_member_id is not null));
+select test.put('slU6o', (select id from crew_request_slots where crew_request_id = test.id('crU6') and preferred_crew_member_id is null));
+set role authenticated;
+select test.as('USO');
+select test.keep('n777', jsonb_build_object(
+  'detail', crew_request_detail(test.id('crU6')),
+  'who', crew_candidates(test.id('crU6'), array[test.id('slU6p'), test.id('slU6o')]),
+  'list', crew_requests_for_supplier(test.id('US'))));
+reset role;
+create function test.u6slot(p_key text, p_slot text) returns jsonb language sql stable as $$
+  select sl from jsonb_array_elements(test.got(p_key) -> 'detail' -> 'shifts') sh, jsonb_array_elements(sh -> 'slots') sl
+   where sl ->> 'id' = test.id(p_slot)::text $$;
+create function test.u6who(p_key text, p_member text) returns jsonb language sql stable as $$
+  select w from jsonb_array_elements(test.got(p_key) -> 'who') w where w ->> 'id' = test.id(p_member)::text $$;
+select test.ok('N777 de leverancier ziet per rol op een shift hoeveel van zijn crew kan, de voorkeur op de plek, of hij kan en nog deelt, bij Wie wie de voorkeur is, en in J11 hoeveel voorkeuren (0106)',
+  test.got('n777') -> 'detail' ->> 'inquiryId' = test.id('inqU6')::text
+  and (test.got('n777') -> 'detail' ->> 'closed')::boolean is false
+  and test.u6slot('n777', 'slU6p') -> 'preferred' ->> 'crewMemberId' = test.id('cmUE')::text
+  and test.u6slot('n777', 'slU6p') -> 'preferred' ->> 'kind' = 'employee'
+  and (test.u6slot('n777', 'slU6p') -> 'preferred' ->> 'inCrew')::boolean
+  and (test.u6slot('n777', 'slU6p') -> 'preferred' ->> 'shared')::boolean
+  and test.u6slot('n777', 'slU6p') -> 'preferred' ->> 'answer' in ('can', 'busy', 'unknown')
+  and test.u6slot('n777', 'slU6o') -> 'preferred' = 'null'::jsonb
+  and (test.u6who('n777', 'cmUE') ->> 'preferred')::boolean and not (test.u6who('n777', 'cmUZ2') ->> 'preferred')::boolean
+  and (select (x ->> 'preferred')::int = 1 from jsonb_array_elements(test.got('n777') -> 'list') x where x ->> 'id' = test.id('crU6')::text)
+  and (select (a ->> 'total')::int = 2 and (a ->> 'free')::int between 0 and 2
+         from jsonb_array_elements(test.got('n777') -> 'detail' -> 'shifts') sh, jsonb_array_elements(sh -> 'available') a
+        where sh ->> 'id' = test.id('shU6')::text and a ->> 'roleId' = test.id('rU')::text));
+
+-- The supplier gives the preference, the company sends him back with its words.
+select assign_crew_member(test.id('USO'), array[test.id('slU6p')], test.id('cmUE'), null);
+select return_crew_name_as(test.id('UP'), test.id('slU6p'), 'Liever iemand met heftruck');
+set role authenticated;
+select test.as('USO');
+select test.keep('n778', jsonb_build_object(
+  'detail', crew_request_detail(test.id('crU6')),
+  'who', crew_candidates(test.id('crU6'), array[test.id('slU6p')])));
+reset role;
+select test.ok('N778 een teruggestuurde naam: de plek is open met de woorden van het bedrijf, en Wie wijst aan wie terugging (0106)',
+  test.u6slot('n778', 'slU6p') ->> 'state' = 'open'
+  and test.u6slot('n778', 'slU6p') ->> 'returnNote' = 'Liever iemand met heftruck'
+  and test.u6slot('n778', 'slU6p') ->> 'returnedName' = 'USE Test'
+  and (test.u6who('n778', 'cmUE') ->> 'returned')::boolean
+  and not (test.u6who('n778', 'cmUZ2') ->> 'returned')::boolean);
+
+-- Mijn crew zichtbaar in J10, delen in J13 and F9.
+select set_crew_share(test.id('UZ2'), test.id('cmUZ2'), true);
+set role authenticated;
+select test.as('USO');
+select test.keep('n779', jsonb_build_object('overview', supplier_overview(test.id('US')), 'crew', crew_list(test.id('US')),
+  'worker', crew_member_detail(test.id('cmUZ2')), 'employee', crew_member_detail(test.id('cmUE'))));
+select test.as('UZ2');
+select test.keep('n780', client_detail(test.id('cSU2')));
+reset role;
+select test.ok('N779 J10 per opdrachtgever of de crew zichtbaar is en hoeveel zzp''ers instemden; J13 of een crewlid instemde (0106)',
+  (select (x ->> 'crewVisible')::boolean and (x -> 'crew' ->> 'size')::int = 2 and (x -> 'crew' ->> 'workers')::int = 1
+          and (x -> 'crew' ->> 'shared')::int = 1
+     from jsonb_array_elements(test.got('n779') -> 'overview') x where x ->> 'otherOrgId' = test.id('UA')::text)
+  and (select (m ->> 'shared')::boolean from jsonb_array_elements(test.got('n779') -> 'crew' -> 'members') m
+        where m ->> 'id' = test.id('cmUZ2')::text)
+  and (select m -> 'shared' = 'null'::jsonb from jsonb_array_elements(test.got('n779') -> 'crew' -> 'members') m
+        where m ->> 'id' = test.id('cmUE')::text)
+  and (test.got('n779') -> 'worker' ->> 'shared')::boolean and test.got('n779') -> 'employee' -> 'shared' = 'null'::jsonb);
+select test.ok('N780 F9: de zzp''er ziet zijn plek in de crew van die opdrachtgever en of hij deelt (0106)',
+  test.got('n780') -> 'crew' ->> 'memberId' = test.id('cmUZ2')::text
+  and (test.got('n780') -> 'crew' ->> 'shared')::boolean and not (test.got('n780') -> 'crew' ->> 'ended')::boolean);
+
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

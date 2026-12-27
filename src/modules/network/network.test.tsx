@@ -622,6 +622,29 @@ describe("Opdrachtgevers (F9)", () => {
       share: true,
     });
   });
+
+  it("F9 (U.6): in de crew van een opdrachtgever die crew levert, deelt de zzp'er zelf zijn naam via set-crew-share", async () => {
+    const calls = functions(() => ({ ok: true, data: {} }));
+    const { user } = open("/opdrachtgever/k1", {
+      kind: "sole_trader",
+      role: "owner",
+      rpc: {
+        client_detail: {
+          ...company("k1", "Crew Compagnie"),
+          contact_name: null,
+          contact_email: null,
+          ended_by: null,
+          jobs_count: 0,
+          jobs: [],
+          crew: { memberId: "cm1", shared: false, ended: false },
+        },
+      },
+    });
+    expect(await screen.findByText("In de crew van Crew Compagnie")).toBeTruthy();
+    await user.click(screen.getByRole("switch", { name: "Mijn naam en beschikbaarheid delen met de opdrachtgevers van Crew Compagnie" }));
+    await waitFor(() => expect(calls.find((c) => c.name === "set-crew-share")?.body).toEqual({ crewMemberId: "cm1", share: true }));
+    expect(await screen.findByText("Je naam en beschikbaarheid worden gedeeld met de opdrachtgevers van Crew Compagnie.")).toBeTruthy();
+  });
 });
 
 const TOKEN = "token-voor-sven-0123456789abcdef";

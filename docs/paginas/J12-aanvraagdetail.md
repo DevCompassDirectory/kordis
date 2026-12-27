@@ -131,6 +131,8 @@ Trekt het bedrijf een plek in, of sluit het de uitvraag, dan krijgt de leveranci
 
 **Vanaf U.2 (27-12).** De aanvraag blijft `crew_requests` met `crew_request_slots`, nu met `inquiry_id` (de uitvraag waarin hij zit), `preferred_crew_member_id` (de voorkeur) en bij een teruggestuurde naam `last_reason = 'returned'` met `return_note` (DATABASE 16). Namen geven, Niet te leveren en Plekken bijvragen lopen via de functies van nu. Een teruggestuurde naam komt van `return_crew_name_as`. Een hele dag gaat niet naar een leverancier: hij krijgt alleen shifts. De beschikbaarheid bij het kiezen blijft `crew_candidates`. Wat het bedrijf vooraf van je crew ziet, komt alleen uit `crew_for_client` (J10). De klus van een zzp'er hangt onder de aanvraag, zoals nu.
 
+**Gebouwd in U.6 (27-12, migratie 0106).** Per open plek met een voorkeur een blok Voorkeur van {orgName}: {name}, met of hij kan, nog in je crew staat en nog deelt, en Bevestigen en Iemand anders. Alle voorkeuren bevestigen boven de dagen, met een venster. Bij elke rol op een shift met open plekken Van je crew kan {free} van {total}. Een teruggestuurde naam staat in Wat op je wacht met de woorden van het bedrijf en Iemand anders kiezen, en in Wie met Teruggestuurd door {orgName}. Een gesloten uitvraag staat erboven; open plekken en voorkeuren zijn dan niet meer te vullen. Het antwoord-voor van de uitvraag staat onder de kop. De keuzes in ARCHITECTUUR 3.135.
+
 Bestaand: `bookings` met `chain_kind = 'subcontract'` en `supervision`, `booking_roles`, `project_roles` van de leverancier, `create-sub-booking`, `booking_missing_required`, `connections` en `standing_agreements` van de leverancier met zijn zzp'ers, `profile_certificates`, `network_availability`.
 
 Nieuw in stap P.4, de namen zijn een voorstel:

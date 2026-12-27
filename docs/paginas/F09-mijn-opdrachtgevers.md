@@ -82,6 +82,10 @@ De zzp'er ziet zijn eigen relaties en afspraken. Hij ziet van een bedrijf de kaa
 - **De chat van een project** van deze opdrachtgever opent hij vanuit zijn klus (F4) en in Berichten (J8).
 - **Terugblikken** die hij over dit bedrijf schreef, staan bij de opdrachtgever. Wat het bedrijf over hem schreef, staat er als beiden invulden of na de termijn (J9).
 
+## 11. In de crew van een opdrachtgever (U.6, 27-12)
+
+Is de opdrachtgever een crew-leverancier die de zzp'er in zijn crew heeft, dan staat bij die opdrachtgever het blok **In de crew van {orgName}**, onder Mijn paspoort delen en boven de afspraken. Met de schakelaar Mijn naam en beschikbaarheid delen met de opdrachtgevers van {orgName}, standaard uit, en wat de bedrijven dan wel en nooit zien (`crewAsk.share.*`). Aan of uit werkt meteen, met een melding onderin en zonder venster (`set-crew-share`). Ging hij uit de crew, dan staat er alleen dat er niets meer gedeeld wordt. De gegevens komen uit `client_detail` (DATABASE 16.7). Zo is open punt 1 van J13 opgelost.
+
 ## Klaar wanneer
 
 Een zzp'er stuurt zijn voorwaarden naar een opdrachtgever, ziet bij een voorstel wat er is veranderd, en heeft na het tekenen een afspraak die bij elke volgende klus klaarstaat.

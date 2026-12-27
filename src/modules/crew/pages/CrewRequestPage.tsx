@@ -13,7 +13,8 @@ import { type ReactNode, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { type ActiveParty, useActiveParty } from "~/core/auth/activeParty";
 import { hasPermission } from "~/core/auth/permissions";
-import { formatDay, formatMomentDate, formatTime } from "~/core/i18n/format";
+import { formatDay, formatMomentDate, formatTime, today } from "~/core/i18n/format";
+import "~/core/i18n/crewAsk";
 import "~/core/i18n/crewSupply";
 import "~/core/i18n/planning";
 import { useText } from "~/core/i18n/useText";
@@ -24,6 +25,7 @@ import { href } from "~/core/routing/paths";
 import { Button, Card, DefinitionRow, EmptyState, ErrorState, InlineNotice, Skeleton, useToast } from "~/core/ui";
 import { CancelJobDialog, type CancelJobs } from "~/modules/crew/components/CancelJobDialog";
 import { ChangeDialog } from "~/modules/crew/components/ChangeDialog";
+import { type ConfirmPreferred, ConfirmPreferredDialog } from "~/modules/crew/components/ConfirmPreferredDialog";
 import { type CrewHire, CrewHirePanel } from "~/modules/crew/components/CrewHirePanel";
 import { CrewWhoPanel } from "~/modules/crew/components/CrewWhoPanel";
 import { DeclineDialog, type DeclineMode } from "~/modules/crew/components/DeclineDialog";
@@ -47,12 +49,14 @@ import {
   lastShiftJobs,
   liveSlots,
   nameOfJob,
+  preferenceGroups,
   progress,
   type RequestDetail,
   type RequestRole,
   type RequestShift,
   type RequestSlot,
   requestFailure,
+  returnedSlots,
   runningJobOf,
   setRoleLink,
   unassignCrewSlots,
@@ -119,9 +123,12 @@ function Loaded({ party, detail }: { party: ActiveParty; detail: RequestDetail }
   const [hire, setHire] = useState<CrewHire | null>(null);
   const [cancel, setCancel] = useState<CancelJobs | null>(null);
   const [withdrawn, setWithdrawn] = useState<WithdrawnSlot | null>(null);
+  const [confirm, setConfirm] = useState<ConfirmPreferred | null>(null);
+  /** The zzp'ers of Alle voorkeuren bevestigen still to invite: Persoon inhuren opens for them one after another. */
+  const [queue, setQueue] = useState<Array<{ crewMemberId: string; slotIds: string[] }>>([]);
   const orgName = detail.clientName;
   const live = detail.word !== "declined" && detail.word !== "cancelled";
-  const canAct = detail.open && live;
+  const canAct = detail.open && live && !detail.closed;
   const { filled, total } = progress(detail);
 
   const refresh = () => {
@@ -196,6 +203,64 @@ function Loaded({ party, detail }: { party: ActiveParty; detail: RequestDetail }
     void assign(candidate, who.slotIds, who.mode === "signedOff").catch(() => undefined);
   }
 
+  /** A preference as the candidate Kiezen works with: the same assign, or Persoon inhuren for a zzp'er. */
+  const asCandidate = (p: { crewMemberId: string; name: string; kind: "employee" | "worker" }): Candidate => ({
+    id: p.crewMemberId,
+    kind: p.kind,
+    name: p.name,
+    businessName: null,
+    invited: false,
+    roles: [],
+    hasRole: true,
+    certificates: { shared: false },
+    availability: [],
+    preferred: true,
+    returned: false,
+  });
+
+  /** Bevestigen (J12 5): with a preference that can, at once; otherwise with its line in the window first. */
+  function confirmPreferred(_shift: RequestShift, slot: RequestSlot) {
+    const p = slot.preferred;
+    if (!p) return;
+    if (p.answer !== "can") return setConfirm({ kind: "one", preferred: p, slotIds: [slot.id] });
+    void assign(asCandidate(p), [slot.id], false).catch(() => undefined);
+  }
+
+  /** The next zzp'er of Alle voorkeuren bevestigen, with how many are left. */
+  function nextOfQueue(rest: Array<{ crewMemberId: string; slotIds: string[] }>) {
+    setQueue(rest.slice(1));
+    const next = rest[0];
+    if (!next) return;
+    if (rest.length > 1) toast.confirm(text("crewAsk.preferred.workersLeft", { count: rest.length }));
+    if (onPhone()) return void navigate(crewHireHref(detail.id, next.slotIds, next.crewMemberId));
+    setHire({ slotIds: next.slotIds, crewMemberId: next.crewMemberId });
+  }
+
+  async function confirmAll() {
+    const groups = preferenceGroups(detail);
+    let placed = 0;
+    for (const g of groups.filter((x) => x.kind === "employee")) {
+      const result = await assignCrewMember(g.slotIds, g.crewMemberId);
+      if (!result.ok) {
+        toast.problem(text(requestFailure(result.error)));
+        refresh();
+        throw new Error("not_assigned");
+      }
+      placed += g.slotIds.length;
+    }
+    if (placed > 0) toast.confirm(text("crewAsk.preferred.done", { count: placed }));
+    setConfirm(null);
+    refresh();
+    nextOfQueue(groups.filter((x) => x.kind === "worker").map((g) => ({ crewMemberId: g.crewMemberId, slotIds: g.slotIds })));
+  }
+
+  async function onConfirmDialog(c: ConfirmPreferred) {
+    if (c.kind === "all") return confirmAll();
+    setConfirm(null);
+    await assign(asCandidate(c.preferred), c.slotIds, false);
+  }
+  const preferences = preferenceGroups(detail).reduce((n, g) => n + g.slotIds.length, 0);
+
   const replaceSlot = (shift: RequestShift, slot: RequestSlot) =>
     setWho({
       slotIds: [slot.id],
@@ -258,7 +323,24 @@ function Loaded({ party, detail }: { party: ActiveParty; detail: RequestDetail }
         />
       )}
       {detail.word === "expired" && <InlineNotice title={text("crewRequests.detail.expired")} />}
+      {detail.closed && (
+        <InlineNotice title={text("crewAsk.state.closed")} body={text("crewAsk.detail.closed", { orgName, date: detail.closedAt ? formatMomentDate(detail.closedAt) : "" })} />
+      )}
+      {!detail.closed && live && detail.feedbackBy && (
+        <p data-feedback-by="" className="m-0 text-[14px] leading-[22px] text-text-secondary">
+          {detail.feedbackBy < today()
+            ? text("crewAsk.detail.feedback.past", { orgName, date: formatDay(detail.feedbackBy) })
+            : text("crewAsk.detail.feedback", { orgName, date: formatDay(detail.feedbackBy) })}
+        </p>
+      )}
       {live && <Waiting detail={detail} onChange={setChange} onWho={setWho} onWithdrawn={setWithdrawn} />}
+      {canAct && preferences > 0 && (
+        <div data-confirm-all="" className="flex flex-wrap items-center gap-3">
+          <Button variant="primary" onClick={() => setConfirm({ kind: "all", count: preferences })}>
+            {text("crewAsk.preferred.confirmAll")}
+          </Button>
+        </div>
+      )}
       <Agreement detail={detail} />
       {detail.message && (
         <Card title={text("crewRequests.detail.note.title", { name: detail.sentByName })}>
@@ -274,6 +356,8 @@ function Loaded({ party, detail }: { party: ActiveParty; detail: RequestDetail }
         onLink={(role, id) => void link(role, id)}
         onReplace={replaceSlot}
         onUnavailable={(ids) => setDecline({ kind: "slots", slotIds: ids })}
+        onConfirmPreferred={confirmPreferred}
+        onOther={(slot) => setWho({ slotIds: [slot.id], mode: "fill" })}
       />
       <Link data-availability-link="" to={availabilityHref(detail)} className="self-start text-[14px] leading-[22px] font-medium">
         {text("crewRequests.who.availabilityLink")}
@@ -361,11 +445,15 @@ function Loaded({ party, detail }: { party: ActiveParty; detail: RequestDetail }
       <CrewHirePanel
         requestId={detail.id}
         hire={hire}
-        onClose={() => setHire(null)}
+        onClose={() => {
+          setHire(null);
+          setQueue([]);
+        }}
         onSent={() => {
           setHire(null);
           setSelected(new Set());
           refresh();
+          nextOfQueue(queue);
         }}
         onLastShift={(bookingIds, draftId) => {
           const again = hire ? { ...hire, draftId } : null;
@@ -373,6 +461,7 @@ function Loaded({ party, detail }: { party: ActiveParty; detail: RequestDetail }
           askCancel(bookingIds, () => setHire(again), true);
         }}
       />
+      <ConfirmPreferredDialog confirm={confirm} onClose={() => setConfirm(null)} onConfirm={onConfirmDialog} />
       <WithdrawnSlotDialog
         slot={withdrawn}
         orgName={orgName}
@@ -454,6 +543,22 @@ function Waiting({
           {text("crewRequests.detail.waiting.declined.action")}
         </Button>
       ) : null,
+    });
+  for (const { shift, slot } of returnedSlots(detail))
+    items.push({
+      key: `${slot.id}-returned`,
+      text: [
+        text("crewAsk.returned.title", { orgName: detail.clientName, name: slot.returnedName ?? "" }),
+        slot.returnNote,
+        text("crewAsk.returned.employee", { name: slot.returnedName ?? "", shift: shift.name }),
+      ]
+        .filter(Boolean)
+        .join(" "),
+      action: (
+        <Button variant="secondary" size="sm" onClick={() => onWho({ slotIds: [slot.id], mode: "fill" })}>
+          {text("crewAsk.returned.action")}
+        </Button>
+      ),
     });
   for (const { slot } of withdrawnWithWorker(detail))
     items.push({

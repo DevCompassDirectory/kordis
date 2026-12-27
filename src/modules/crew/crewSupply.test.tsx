@@ -10,7 +10,7 @@ import AppLayout from "~/app/AppLayout";
 import RequireCrewSupply from "~/app/guards/RequireCrewSupply";
 import { resetSessionForTest } from "~/core/auth/session";
 import { setSupabaseForTest } from "~/core/data/supabase";
-import { detailFrom, filterCandidates, progress, type Candidate } from "~/modules/crew/crewRequests";
+import { detailFrom, filterCandidates, preferenceGroups, progress, type Candidate } from "~/modules/crew/crewRequests";
 import CrewPage from "~/modules/crew/pages/CrewPage";
 import CrewRequestPage from "~/modules/crew/pages/CrewRequestPage";
 import CrewRequestsPage from "~/modules/crew/pages/CrewRequestsPage";
@@ -86,6 +86,8 @@ const employee: Candidate = {
   hasRole: true,
   certificates: { shared: true, missing: [], expiring: [] },
   availability: [{ shiftId: "sh1", answer: "can", clash: null }],
+  preferred: false,
+  returned: false,
 };
 
 function open(path: string, role: "owner" | "planner" | "project_lead", options: { since?: string | null; rpc?: Record<string, unknown> } = {}) {
@@ -321,5 +323,97 @@ describe("the parts of a request", () => {
     const unknown: Candidate = { ...employee, id: "m5", name: "Bert Onbekend", availability: [{ shiftId: "sh1", answer: "unknown", clash: null }] };
     expect(filterCandidates([employee, busy, unknown], { search: "", role: false, free: false, certificates: false }).map((c) => c.name)).toEqual(["Anna Bezet", "Bert Onbekend", "Kees Kraan"]);
     expect(filterCandidates([employee, busy, unknown], { search: "", role: false, free: true, certificates: false }).map((c) => c.name)).toEqual(["Bert Onbekend", "Kees Kraan"]);
+  });
+});
+
+describe("De leverancier in de uitvraag (U.6)", () => {
+  const preferred = (over: Record<string, unknown> = {}) => ({ crewMemberId: "m3", name: "Kees Kraan", kind: "employee", inCrew: true, shared: true, answer: "can", ...over });
+  const withSlots = (slots: unknown[], over: Record<string, unknown> = {}) =>
+    detail({
+      shifts: [{ id: "sh1", day: "2027-01-05", name: "Opbouw", startsAt: "2027-01-05T10:00:00+01:00", endsAt: "2027-01-05T19:00:00+01:00", started: false, removed: false, slots }],
+      ...over,
+    });
+  it("J12: a preference that can is confirmed with one click, through assign-crew-member", async () => {
+    const sent = edge();
+    const d = withSlots([slot({ preferred: preferred() })]);
+    (d.shifts[0] as Record<string, unknown>).available = [{ roleId: "cr1", free: 3, total: 8 }];
+    const { user } = open("/aanvragen/q1", "planner", { rpc: { view_crew_request: d, crew_request_detail: d } });
+    expect(await screen.findByText("Voorkeur van Podium Noord: Kees Kraan")).toBeTruthy();
+    expect(screen.getByText("Van je crew kan 3 van 8")).toBeTruthy();
+    const block = document.querySelector('[data-preferred="m3"]') as HTMLElement;
+    await user.click(within(block).getByRole("button", { name: "Bevestigen" }));
+    await waitFor(() => expect(sent.find((s) => s.name === "assign-crew-member")).toBeTruthy());
+    expect(sent.find((s) => s.name === "assign-crew-member")!.body).toEqual({ slotIds: ["s1"], crewMemberId: "m3" });
+  });
+
+  it("J12: a busy preference is confirmed only with its line in the window", async () => {
+    const sent = edge();
+    const d = withSlots([slot({ preferred: preferred({ answer: "busy" }) })]);
+    const { user } = open("/aanvragen/q1", "planner", { rpc: { view_crew_request: d, crew_request_detail: d } });
+    const line = await screen.findAllByText("Kees Kraan kan niet op deze shift. Bevestig je toch, of kies je iemand anders?");
+    expect(line.length).toBe(1);
+    const block = document.querySelector('[data-preferred="m3"]') as HTMLElement;
+    await user.click(within(block).getByRole("button", { name: "Bevestigen" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText("Kees Kraan kan niet op deze shift. Bevestig je toch, of kies je iemand anders?")).toBeTruthy();
+    expect(sent.length).toBe(0);
+    await user.click(within(dialog).getByRole("button", { name: "Bevestigen" }));
+    await waitFor(() => expect(sent.find((s) => s.name === "assign-crew-member")).toBeTruthy());
+  });
+
+  it("J12: Alle voorkeuren bevestigen places someone in service on all his places in one call, and leaves a busy one", async () => {
+    const sent = edge({ ok: true, data: { assigned: 2 } });
+    const d = withSlots([
+      slot({ preferred: preferred() }),
+      slot({ id: "s4", preferred: preferred() }),
+      slot({ id: "s5", preferred: preferred({ crewMemberId: "m6", name: "Anna Bezet", answer: "busy" }) }),
+    ]);
+    const { user } = open("/aanvragen/q1", "planner", { rpc: { view_crew_request: d, crew_request_detail: d } });
+    await user.click(await screen.findByRole("button", { name: "Alle voorkeuren bevestigen" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText("2 voorkeuren bevestigen")).toBeTruthy();
+    await user.click(within(dialog).getByRole("button", { name: "Bevestigen" }));
+    await waitFor(() => expect(sent.filter((s) => s.name === "assign-crew-member").length).toBe(1));
+    expect(sent[0]!.body).toEqual({ slotIds: ["s1", "s4"], crewMemberId: "m3" });
+  });
+
+  it("J12: a name sent back stands in Wat op je wacht with the words of the company, Iemand anders kiezen opens Wie", async () => {
+    edge();
+    const d = withSlots([slot({ lastReason: "returned", returnNote: "Liever met heftruck", returnedName: "Jan Jansen" })]);
+    const { user } = open("/aanvragen/q1", "planner", { rpc: { view_crew_request: d, crew_request_detail: d, crew_candidates: [{ ...employee, id: "m1", name: "Jan Jansen", returned: true }] } });
+    expect((await screen.findAllByText(/Liever met heftruck/)).length).toBeGreaterThan(0);
+    await user.click(screen.getByRole("button", { name: "Iemand anders kiezen" }));
+    const panel = await waitFor(() => {
+      const el = document.querySelector("[data-who-panel]");
+      if (!el) throw new Error("no panel");
+      return el as HTMLElement;
+    });
+    expect(await within(panel).findByText("Teruggestuurd door Podium Noord voor deze plek")).toBeTruthy();
+  });
+
+  it("J12: a closed inquiry is readable, open places and preferences can not be filled", async () => {
+    edge();
+    const d = withSlots([slot({ preferred: preferred() })], { closed: true, closedAt: "2026-12-24T10:00:00+01:00" });
+    open("/aanvragen/q1", "planner", { rpc: { view_crew_request: d, crew_request_detail: d } });
+    expect(await screen.findByText("Gesloten")).toBeTruthy();
+    expect(screen.queryByRole("checkbox", { name: /Open/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Bevestigen" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Alle voorkeuren bevestigen" })).toBeNull();
+  });
+
+  it("preferenceGroups: one group per crew member, without a busy one or one who left the crew", () => {
+    const d = detailFrom(
+      withSlots([
+        slot({ preferred: preferred() }),
+        slot({ id: "s4", preferred: preferred() }),
+        slot({ id: "s5", preferred: preferred({ crewMemberId: "m6", answer: "busy" }) }),
+        slot({ id: "s6", preferred: preferred({ crewMemberId: "m7", inCrew: false }) }),
+        slot({ id: "s7", preferred: preferred({ crewMemberId: "m8", kind: "worker", answer: "unknown" }) }),
+      ]),
+    )!;
+    expect(preferenceGroups(d)).toEqual([
+      { crewMemberId: "m3", name: "Kees Kraan", kind: "employee", slotIds: ["s1", "s4"] },
+      { crewMemberId: "m8", name: "Kees Kraan", kind: "worker", slotIds: ["s7"] },
+    ]);
   });
 });

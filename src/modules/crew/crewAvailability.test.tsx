@@ -137,6 +137,13 @@ describe("Mijn crew met een zzp'er (J13, P.13b)", () => {
     expect(sent.find((s) => s.name === "invite-connection")!.body).toEqual({ orgId: "s", side: "hiring_org", email: "zoe@zelf.nl", name: "Zoë Zelf", crewRoles: ["r1"] });
   });
 
+  it("J13 (U.6): per crewlid whether he consented to sharing; someone in service follows the choice per client", async () => {
+    open("/crew", { crew_list: { open: true, members: [member(1, { name: "Zoë Zelf", shared: true }), member(2, { name: "Jan Dienst", shared: null })], invitations: [] } });
+    expect(await screen.findByText(/Een zzp'er kiest zelf of zijn naam en beschikbaarheid gedeeld worden/)).toBeTruthy();
+    expect(document.querySelector('[data-crew-share="yes"]')?.textContent).toBe("Stemde in");
+    expect(document.querySelector('[data-crew-share="employee"]')?.textContent).toBe("Volgt jouw keuze");
+  });
+
   it("a zzp'er already in the network is sent to Uit je netwerk", async () => {
     edge({ ok: false, error: { code: "conflict", reason: "connected" } });
     const { user } = open("/crew");

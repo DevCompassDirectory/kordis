@@ -115,7 +115,7 @@ Eigenaar en planner beheren de crew, ook het uitnodigen van iemand met de rol cr
 
 ## 9. Open punten
 
-1. **Waar een zzp'er instemt met delen.** Er is voor de zzp'er nog geen plek waar hij zijn lidmaatschap van een crew ziet. Voorstel: in F9, bij de opdrachtgever die crew levert, een blok In de crew van {orgName} met de schakelaar (`crewAsk.share.*`, TEKSTEN-APP-MPB 16). F9 staat niet in de bestandenlijst van U.1; het hoort erbij in U.1 of U.6.
+1. **Waar een zzp'er instemt met delen.** Opgelost in U.6 (27-12): in F9, bij de opdrachtgever die crew levert, het blok In de crew van {orgName} met de schakelaar (F9 11). In de lijst staat per crewlid Delen met opdrachtgevers: Stemde in, Niet ingestemd, of Volgt jouw keuze bij iemand in dienst, en op zijn pagina een zin erover.
 2. **Delen voor de jurist.** Of instemmen door de zzp'er genoeg is voor de AVG, en of iemand in dienst ook zelf moet instemmen: ACTIES-PASCAL 8, punt 11.
 
 ## Klaar wanneer

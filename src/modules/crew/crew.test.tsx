@@ -182,6 +182,16 @@ describe("Afspraken met crew-leveranciers (J10)", () => {
     await waitFor(() => expect(sent).toEqual([{ name: "end-crew-supplier", body: { connectionId: "sc3" } }]));
   });
 
+  it("Mijn opdrachtgevers (U.6): Mijn crew zichtbaar works at once through set-crew-visible, with how many zzp'ers consented", async () => {
+    const sent = edge();
+    const rows = [row({ id: "sc4", side: "supplier", name: "Festival Noord", crewVisible: false, crew: { size: 3, workers: 2, shared: 1 } })];
+    const { user } = open("/netwerk/afspraken?tab=opdrachtgevers", "owner", { supplies: true, rows });
+    expect(await screen.findByText(/1 van de 2 zzp'ers in je crew stemden in met delen\./)).toBeTruthy();
+    await user.click(screen.getByRole("switch", { name: "Mijn crew zichtbaar voor deze opdrachtgever" }));
+    await waitFor(() => expect(sent).toEqual([{ name: "set-crew-visible", body: { supplierConnectionId: "sc4", visible: true } }]));
+    expect(await screen.findByText("Je crew is zichtbaar voor Festival Noord.")).toBeTruthy();
+  });
+
   it("a project lead gets no tab and no page, and the list is never asked for", async () => {
     const { calls } = open("/netwerk/afspraken", "project_lead");
     expect(await screen.findByText("Dit bestaat niet, of je kunt er niet bij.")).toBeTruthy();

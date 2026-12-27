@@ -9,6 +9,7 @@ import { fetchCertificateTypes } from "~/core/data/certificateTypes";
 import { type ActiveParty, useActiveParty } from "~/core/auth/activeParty";
 import { hasPermission } from "~/core/auth/permissions";
 import { useSession } from "~/core/auth/session";
+import "~/core/i18n/crewAsk";
 import "~/core/i18n/crewSupply";
 import { useText } from "~/core/i18n/useText";
 import { PageShell } from "~/core/layout";
@@ -232,6 +233,7 @@ function Loaded({
           ) : (
             <CrewList rows={shown} />
           )}
+          {shown.some((m) => m.kind === "worker") && <p className="m-0 text-[13px] leading-5 text-text-muted">{text("crewAsk.crew.share.note")}</p>}
           <PendingInvitations
             orgId={party.orgId}
             invitations={crew.invitations}

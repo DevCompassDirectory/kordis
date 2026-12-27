@@ -2,6 +2,7 @@
 // asked, how far it is, whether there is a fixed agreement and when it came in. Never a price: that is in the
 // request (J11 3). Opening a row shows the facts and Openen.
 import { formatDay, formatMomentDate } from "~/core/i18n/format";
+import "~/core/i18n/crewAsk";
 import "~/core/i18n/crewSupply";
 import "~/core/i18n/planning";
 import type { TextFunction } from "~/core/i18n/useText";
@@ -52,6 +53,7 @@ function RequestItem({ row }: { row: RequestRow }) {
         <AccordionCount>
           {word}
           {row.changed ? ` · ${text("crewRequests.state.changed")}` : ""}
+          {row.preferred > 0 ? ` · ${text("crewAsk.list.row.preferred", { count: row.preferred })}` : ""}
         </AccordionCount>
       }
     >

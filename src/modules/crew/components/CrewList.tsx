@@ -2,6 +2,7 @@
 // service or zzp'er, his roles, a mark for his certificates when he shares, and the next day he stands on a request.
 // On name; Kordis puts nobody first, no stars and no "most worked" (J13 8). Opening a row leads on to J14.
 import { formatDay } from "~/core/i18n/format";
+import "~/core/i18n/crewAsk";
 import "~/core/i18n/crewSupply";
 import "~/core/i18n/network";
 import { useText } from "~/core/i18n/useText";
@@ -48,6 +49,13 @@ function CrewItem({ row }: { row: CrewRow }) {
           <DefinitionRow label={text("crew.col.roles")}>{roles.length > 0 ? <RoleLabels roles={roles} /> : text("crew.row.roles.none")}</DefinitionRow>
           <DefinitionRow label={text("crew.col.certificates")}>{flagged ? <Certificates row={row} /> : text("crewRequests.who.certificates.ok")}</DefinitionRow>
           <DefinitionRow label={text("crew.col.next")}>{row.nextDay ? formatDay(row.nextDay) : text("crew.row.next.none")}</DefinitionRow>
+          {!row.invited && (
+            <DefinitionRow label={text("crewAsk.crew.col.share")}>
+              <span data-crew-share={row.shared === null ? "employee" : row.shared ? "yes" : "no"}>
+                {text(row.shared === null ? "crewAsk.crew.share.employee" : row.shared ? "crewAsk.crew.share.yes" : "crewAsk.crew.share.no")}
+              </span>
+            </DefinitionRow>
+          )}
         </dl>
         {row.memberRole === "crew" && <p className="m-0 text-[13px] leading-5 text-text-secondary">{text("crew.crewRole.note", { name: row.name })}</p>}
         <div>

@@ -43,7 +43,7 @@ const zoe = (over: Record<string, unknown> = {}) =>
 
 const worker: Candidate = {
   id: "m4", kind: "worker", name: "Wim Werk", businessName: "Wim Licht", invited: false, roles: [{ id: "r1", name: "Stagehand" }], hasRole: true,
-  certificates: { shared: false }, availability: [{ shiftId: "sh1", answer: "can", clash: null }],
+  certificates: { shared: false }, availability: [{ shiftId: "sh1", answer: "can", clash: null }], preferred: false, returned: false,
 };
 
 /** What crew_request_hire_context gives: the days of the request, the role of the company with the role of the supplier. */

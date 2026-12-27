@@ -8,6 +8,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import { type ActiveParty, useActiveParty } from "~/core/auth/activeParty";
 import { hasPermission } from "~/core/auth/permissions";
 import { addDays, formatDay, formatShortDay, today } from "~/core/i18n/format";
+import "~/core/i18n/crewAsk";
 import "~/core/i18n/crewSupply";
 import "~/core/i18n/network";
 import "~/core/i18n/planning";
@@ -104,6 +105,11 @@ function Loaded({ party, member, open, memberRole }: { party: ActiveParty; membe
           {member.phone && <DefinitionRow label={text("crew.member.phone")}>{member.phone}</DefinitionRow>}
         </dl>
         {member.addedAt && <p className="m-0 mt-2 text-[13px] leading-5 text-text-secondary">{text("crew.member.since", { date: formatDay(member.addedAt.slice(0, 10)) })}</p>}
+        {!member.invited && !member.removedAt && (
+          <p data-member-share="" className="m-0 mt-2 text-[13px] leading-5 text-text-secondary">
+            {text(member.shared === null ? "crewAsk.member.share.employee" : member.shared ? "crewAsk.member.share.yes" : "crewAsk.member.share.no", { name: member.name })}
+          </p>
+        )}
       </Card>
       <Roles member={member} />
       <Certificates member={member} />

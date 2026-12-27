@@ -24,6 +24,7 @@ import {
 } from "~/core/ui";
 import { AgreementsBlock } from "~/modules/network/components/agreements/AgreementsBlock";
 import { ClientReviewsBlock } from "~/modules/network/components/ClientReviewsBlock";
+import { CrewShareBlock } from "~/modules/network/components/CrewShareBlock";
 import { EndConnection } from "~/modules/network/components/EndConnection";
 import { JobList } from "~/modules/network/components/JobList";
 import {
@@ -190,6 +191,7 @@ export default function ClientPage() {
               </div>
             </Card>
           )}
+          {c.crew && <CrewShareBlock orgName={orgName} crew={c.crew} onChanged={refresh} />}
           {c.state !== "invited" && (
             <AgreementsBlock
               connectionId={c.id}

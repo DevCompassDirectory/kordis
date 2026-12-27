@@ -46,6 +46,10 @@ export interface SupplierRow {
   lastRequestAt: string | null;
   /** Herinner already went today (status.step.remindLimit). */
   remindedToday: boolean;
+  /** Only on the side of the supplier (Mijn opdrachtgevers): Mijn crew zichtbaar for this client (J10, U.6). */
+  crewVisible: boolean | null;
+  /** Only on the side of the supplier: his crew, its zzp'ers and how many of them consented to sharing. */
+  crew: { size: number; workers: number; shared: number } | null;
 }
 
 export async function fetchSupplierOverview(orgId: string): Promise<SupplierRow[]> {
@@ -66,7 +70,14 @@ export async function fetchSupplierOverview(orgId: string): Promise<SupplierRow[
     agreement: row.agreement ?? { word: "none" },
     lastRequestAt: row.lastRequestAt ?? null,
     remindedToday: row.remindedToday === true,
+    crewVisible: typeof row.crewVisible === "boolean" ? row.crewVisible : null,
+    crew: row.crew ? { size: Number(row.crew.size ?? 0), workers: Number(row.crew.workers ?? 0), shared: Number(row.crew.shared ?? 0) } : null,
   }));
+}
+
+/** Mijn crew zichtbaar for one client (J10, U.6): set-crew-visible. */
+export function setCrewVisible(connectionId: string, on: boolean): Promise<FunctionResult<unknown>> {
+  return callWithSession("set-crew-visible", { supplierConnectionId: connectionId, visible: on });
 }
 
 // ------------------------------------------------------------------ the agreement

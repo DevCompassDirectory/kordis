@@ -2365,6 +2365,7 @@ export type Database = {
           rate_cents: number | null
           rate_unit: string | null
           return_note: string | null
+          returned_crew_member_id: string | null
           shift_id: string
           state: string
           updated_at: string
@@ -2388,6 +2389,7 @@ export type Database = {
           rate_cents?: number | null
           rate_unit?: string | null
           return_note?: string | null
+          returned_crew_member_id?: string | null
           shift_id: string
           state?: string
           updated_at?: string
@@ -2410,6 +2412,7 @@ export type Database = {
           rate_cents?: number | null
           rate_unit?: string | null
           return_note?: string | null
+          returned_crew_member_id?: string | null
           shift_id?: string
           state?: string
           updated_at?: string
@@ -2465,6 +2468,13 @@ export type Database = {
             columns: ["project_role_id"]
             isOneToOne: false
             referencedRelation: "project_roles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_request_slots_returned_crew_member_id_fkey"
+            columns: ["returned_crew_member_id"]
+            isOneToOne: false
+            referencedRelation: "crew_members"
             referencedColumns: ["id"]
           },
           {
@@ -8024,6 +8034,10 @@ export type Database = {
         Returns: string
       }
       crew_requests_for_supplier: { Args: { p_org: string }; Returns: Json }
+      crew_role_available: {
+        Args: { p_project_role: string; p_request: string; p_shift: string }
+        Returns: Json
+      }
       crew_role_for: {
         Args: { p_project_role: string; p_supplier: string }
         Returns: string

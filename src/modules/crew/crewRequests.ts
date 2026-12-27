@@ -52,6 +52,8 @@ export interface RequestRow {
   waiting: { new: boolean; changed: boolean; signedOff: boolean; declined: boolean; cancelled: boolean };
   hasAgreement: boolean;
   receivedAt: string;
+  /** Open places with a preference of the company (U.6, 0106). */
+  preferred: number;
 }
 
 export function requestRowsFrom(raw: unknown): RequestRow[] {
@@ -74,6 +76,7 @@ export function requestRowsFrom(raw: unknown): RequestRow[] {
       waiting: { new: w.new === true, changed: w.changed === true, signedOff: w.signedOff === true, declined: w.declined === true, cancelled: w.cancelled === true },
       hasAgreement: r.hasAgreement === true,
       receivedAt: str(r.receivedAt),
+      preferred: num(r.preferred),
     };
   });
 }
@@ -117,13 +120,29 @@ export interface RequestSlot {
   /** The job of the zzp'er when the slot opened again because of him, and why (0085); null otherwise. */
   lastBookingId: string | null;
   lastName: string | null;
-  lastReason: "declined" | "times" | "withdrew" | null;
+  lastReason: "declined" | "times" | "withdrew" | "returned" | null;
+  /** On an open place: the name the company pointed out (J12 5, U.6). */
+  preferred: Preferred | null;
+  /** On an open place sent back by the company: its words and whom it sent back. */
+  returnNote: string | null;
+  returnedName: string | null;
   rateCents: number | null;
   rateUnit: "hour" | "day" | null;
   hoursPerDay: number | null;
   /** Only when the supplier may read his passport. */
   missing: boolean | null;
   clash: { kind: "busy" } | { kind: "own_project"; projectId: string; projectName: string } | null;
+}
+
+export interface Preferred {
+  crewMemberId: string;
+  name: string;
+  kind: "employee" | "worker";
+  /** Still in his crew; a zzp'er who left can not be confirmed. */
+  inCrew: boolean;
+  /** Someone in service, or a zzp'er who still shares his name with the clients. */
+  shared: boolean;
+  answer: Answer;
 }
 
 export interface RequestShift {
@@ -135,6 +154,8 @@ export interface RequestShift {
   started: boolean;
   removed: boolean;
   slots: RequestSlot[];
+  /** Per role on this shift how many of the crew with that role can (J12 5, U.6). */
+  available: Array<{ roleId: string; free: number; total: number }>;
 }
 
 export interface RequestRole {
@@ -168,6 +189,11 @@ export interface RequestDetail {
   shifts: RequestShift[];
   /** The old times of a changed shift, per shift, until the supplier says Akkoord (0084). */
   was: Record<string, { startsAt: string; endsAt: string }>;
+  /** The inquiry of the company it is part of (U.2), and whether the company closed it (J12, U.6). */
+  inquiryId: string | null;
+  closed: boolean;
+  closedAt: string | null;
+  feedbackBy: string | null;
 }
 
 function clashFrom(v: unknown): RequestSlot["clash"] {
@@ -203,7 +229,11 @@ export function detailFrom(raw: unknown): RequestDetail | null {
         message: strOrNull(x.message),
         lastBookingId: strOrNull(x.lastBookingId),
         lastName: strOrNull(x.lastName),
-        lastReason: x.lastReason === "declined" || x.lastReason === "times" || x.lastReason === "withdrew" ? x.lastReason : null,
+        lastReason:
+          x.lastReason === "declined" || x.lastReason === "times" || x.lastReason === "withdrew" || x.lastReason === "returned" ? x.lastReason : null,
+        preferred: preferredFrom(x.preferred),
+        returnNote: strOrNull(x.returnNote),
+        returnedName: strOrNull(x.returnedName),
         rateCents: typeof x.rateCents === "number" ? x.rateCents : null,
         rateUnit: x.rateUnit === "hour" || x.rateUnit === "day" ? x.rateUnit : null,
         hoursPerDay: typeof x.hoursPerDay === "number" ? x.hoursPerDay : x.hoursPerDay == null ? null : Number(x.hoursPerDay),
@@ -220,6 +250,7 @@ export function detailFrom(raw: unknown): RequestDetail | null {
       started: s.started === true,
       removed: s.removed === true,
       slots,
+      available: arr(s.available).map((a) => ({ roleId: str(a.roleId), free: num(a.free), total: num(a.total) })),
     };
   });
   return {
@@ -248,6 +279,23 @@ export function detailFrom(raw: unknown): RequestDetail | null {
     })),
     shifts,
     was,
+    inquiryId: strOrNull(d.inquiryId),
+    closed: d.closed === true,
+    closedAt: strOrNull(d.closedAt),
+    feedbackBy: strOrNull(d.feedbackBy),
+  };
+}
+
+function preferredFrom(v: unknown): Preferred | null {
+  if (!v || typeof v !== "object") return null;
+  const p = v as Raw;
+  return {
+    crewMemberId: str(p.crewMemberId),
+    name: str(p.name),
+    kind: p.kind === "worker" ? "worker" : "employee",
+    inCrew: p.inCrew === true,
+    shared: p.shared === true,
+    answer: p.answer === "can" || p.answer === "busy" ? p.answer : "unknown",
   };
 }
 
@@ -281,7 +329,31 @@ export function progress(d: RequestDetail): { filled: number; total: number } {
 
 /** A slot the supplier can still fill: open, on a shift that has not started, of a request that is not closed. */
 export const fillable = (d: RequestDetail, shift: RequestShift, slot: RequestSlot) =>
-  d.open && d.word !== "declined" && d.word !== "cancelled" && !shift.started && !shift.removed && slot.state === "open";
+  d.open && !d.closed && d.word !== "declined" && d.word !== "cancelled" && !shift.started && !shift.removed && slot.state === "open";
+
+/** An open place with a preference of the company that can be confirmed: still in the crew of the supplier (J12 5, U.6). */
+export const confirmable = (d: RequestDetail, shift: RequestShift, slot: RequestSlot) =>
+  fillable(d, shift, slot) && slot.preferred !== null && slot.preferred.inCrew;
+
+/**
+ * Alle voorkeuren bevestigen (J12 5): per crew member his places with a preference that he can take. A preference that
+ * is busy on its shift, or no longer in the crew, stays; the supplier chooses those himself.
+ */
+export function preferenceGroups(d: RequestDetail): Array<{ crewMemberId: string; name: string; kind: "employee" | "worker"; slotIds: string[] }> {
+  const groups = new Map<string, { crewMemberId: string; name: string; kind: "employee" | "worker"; slotIds: string[] }>();
+  for (const { shift, slot } of liveSlots(d)) {
+    if (!confirmable(d, shift, slot) || slot.preferred!.answer === "busy") continue;
+    const p = slot.preferred!;
+    const group = groups.get(p.crewMemberId) ?? { crewMemberId: p.crewMemberId, name: p.name, kind: p.kind, slotIds: [] };
+    group.slotIds.push(slot.id);
+    groups.set(p.crewMemberId, group);
+  }
+  return [...groups.values()];
+}
+
+/** The places the company sent a name back from, still open (J12 2, U.6). */
+export const returnedSlots = (d: RequestDetail) =>
+  liveSlots(d).filter(({ shift, slot }) => slot.state === "open" && slot.lastReason === "returned" && fillable(d, shift, slot));
 
 /** A zzp'er stands on it with a job that runs: sent or accepted (P.13b). */
 export const workerHolds = (slot: Pick<RequestSlot, "state" | "bookingId" | "bookingState">) =>
@@ -327,7 +399,7 @@ export interface ReopenedByWorker {
 export function declinedByWorker(d: RequestDetail): ReopenedByWorker[] {
   const groups = new Map<string, ReopenedByWorker>();
   for (const { shift, slot } of allSlots(d)) {
-    if (!slot.lastBookingId || !fillable(d, shift, slot)) continue;
+    if (!slot.lastBookingId || !fillable(d, shift, slot) || slot.lastReason === "returned") continue;
     const reason = slot.lastReason ?? "declined";
     const key = reason === "times" ? `${slot.lastBookingId}-${slot.id}` : `${slot.lastBookingId}-${reason}`;
     const group = groups.get(key) ?? {
@@ -382,6 +454,10 @@ export interface Candidate {
   hasRole: boolean;
   certificates: { shared: false } | { shared: true; missing: string[]; expiring: string[] };
   availability: Array<{ shiftId: string; answer: Answer; clash: RequestSlot["clash"] }>;
+  /** The company pointed him out on one of the chosen places (U.6). */
+  preferred: boolean;
+  /** The company sent him back from one of the chosen places (U.6). */
+  returned: boolean;
 }
 
 export function candidatesFrom(raw: unknown): Candidate[] {
@@ -404,6 +480,8 @@ export function candidatesFrom(raw: unknown): Candidate[] {
         answer: a.answer === "can" || a.answer === "busy" ? a.answer : "unknown",
         clash: clashFrom(a.clash),
       })),
+      preferred: c.preferred === true,
+      returned: c.returned === true,
     };
   });
 }

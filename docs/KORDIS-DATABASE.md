@@ -5381,6 +5381,18 @@ Wat de zzp'er leest van een uitvraag van een project (D4, F7, F8). Er komt niets
 - **`my_inquiries`** (F7) geeft per uitvraag `projectId`, `projectName` en `place`, en hoeveel van zijn antwoorden een ja is die wacht (`yes`), een nee (`no`), vervallen (`lapsed`) en gewijzigd (`changed`).
 - De oude tijden van een gewijzigde shift worden niet bewaard. De regel toont de nieuwe tijden en vraagt opnieuw te antwoorden, zonder Was.
 
+### 16.7 De leverancier (U.6, migratie 0106)
+
+Wat de leverancier en een zzp'er in zijn crew lezen van een uitvraag (J10 tot en met J13, F9). Schrijven blijft zoals sinds U.2: `assign-crew-member`, `set-crew-visible`, `set-crew-share` en `return-crew-name`. De controles staan in `supabase/tests/test.sql`, N777 tot en met N780; de tegenproef heeft er vier bij.
+
+- **`crew_request_slots.returned_crew_member_id`**: wie het bedrijf terugstuurde van deze plek. `return_crew_name_as` zet hem; bij de volgende keer terugsturen wordt hij overschreven. Hij telt alleen zolang de plek open is met `last_reason = 'returned'`.
+- **`crew_request_detail`** (J12) geeft bij de aanvraag `inquiryId`, `closed`, `closedAt` en `feedbackBy` van de uitvraag. Per shift `available`: per rol hoeveel crewleden met de rol van de leverancier die erbij hoort, en hoeveel daarvan op die shift kunnen (`crew_role_available`). Per open plek `preferred` (de voorkeur: naam, in dienst of zzp'er, nog in de crew, deelt nog, en kan op de shift) en bij een teruggestuurde naam `returnNote` en `returnedName`.
+- **`crew_candidates`** (Wie) geeft per crewlid `preferred` en `returned`, voor de gekozen plekken.
+- **`crew_requests_for_supplier`** (J11) geeft per aanvraag hoeveel open plekken een voorkeur hebben.
+- **`supplier_overview`** (J10) geeft aan de kant van de leverancier per opdrachtgever `crewVisible`, en `crew`: hoeveel crewleden, hoeveel zzp'ers en hoeveel van hen instemden met delen.
+- **`crew_list`** en **`crew_member_detail`** (J13) geven `shared`: of een zzp'er instemde. Bij iemand in dienst is het leeg; hij volgt `crew_visible` per opdrachtgever.
+- **`client_detail`** (F9) geeft `crew` als de opdrachtgever de zzp'er in zijn crew heeft: het crewlid, of hij deelt, en of hij uit de crew ging.
+
 ## Openstaand voordat de eerste migratie draait
 
 **Besloten op 19-12 en verwerkt**

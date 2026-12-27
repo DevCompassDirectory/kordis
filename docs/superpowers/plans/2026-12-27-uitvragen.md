@@ -111,13 +111,14 @@ Dit test geen enkele taak vanzelf. Elke regel krijgt zijn test in de genoemde st
 - Wijzigen: `src/modules/crew/` (J11, J12, J13), met de voorkeursnamen, een teruggestuurde naam en de beschikbaarheid bij het kiezen.
 - Wijzigen: J10 (de knop Mijn crew zichtbaar), en F9: bij een opdrachtgever die leverancier is het blok In de crew van {orgName} met de schakelaar om te delen (`crewAsk.share.*`, J13 open punt 1). F9 krijgt dat in het paginadocument bij de bestandenlijst van U.6.
 - Tests: de bestaande tests van crew, bijgewerkt.
+- Gebouwd (27-12): met migratie 0106 (lezen) en de functies van U.2 en U.3 (schrijven). `PreferredSlot`, `ConfirmPreferredDialog` en `CrewVisibleSwitch` in crew, `CrewShareBlock` in network (ARCHITECTUUR 3.135).
 
-- [ ] Schrijf eerst de tests:
+- [x] Schrijf eerst de tests:
   - een voorkeursnaam bevestigen of een ander kiezen;
   - niet te leveren;
   - zichtbaar aan en uit;
   - een zzp'er in de crew die niet instemde, staat bij het bedrijf als aantal.
-- [ ] Bouw het. De tests slagen. Bekijk het als leverancier.
+- [x] Bouw het. De tests slagen. Bekijk het als leverancier.
 
 ### Stap U.7: Inplannen met akkoord
 

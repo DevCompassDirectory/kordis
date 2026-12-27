@@ -4,6 +4,7 @@
 // apart on the right De relatie beeindigen. A fact stands once. Never a price.
 import { useState } from "react";
 import "~/core/i18n/crew";
+import "~/core/i18n/crewAsk";
 import { formatDay, formatMomentDate } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import {
@@ -18,6 +19,7 @@ import {
   rolesText,
   type SupplierRow,
 } from "~/modules/crew/crewAgreements";
+import { CrewVisibleSwitch } from "./CrewVisibleSwitch";
 import { EndRelationDialog } from "./EndRelationDialog";
 import { FillAgreement } from "./FillAgreement";
 import { OpenInvite } from "./OpenInvite";
@@ -132,9 +134,12 @@ function SupplierItem({
           </p>
         )}
         {row.state === "active" && !hiring && (
-          <p className="m-0 text-[13px] leading-5 text-text-muted">
-            {text("crewAgreements.clients.sees", { name: row.name })}
-          </p>
+          <>
+            <CrewVisibleSwitch row={row} open={open} onChanged={onChanged} />
+            <p className="m-0 text-[13px] leading-5 text-text-muted">
+              {text("crewAsk.clients.sees", { name: row.name })}
+            </p>
+          </>
         )}
         {row.state === "active" && row.agreement.word === "none" && (
           <p className="m-0 text-[14px] leading-[22px] text-text-secondary">

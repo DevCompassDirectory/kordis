@@ -6,6 +6,7 @@
 // slots. A zzp'er who has not accepted his introduction yet cannot be chosen there, so he has no button.
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import "~/core/i18n/crewAsk";
 import "~/core/i18n/crewSupply";
 import "~/core/i18n/planning";
 import { useText } from "~/core/i18n/useText";
@@ -74,6 +75,7 @@ export function CrewWhoPanel({ open, detail, slotIds, allFilters = false, headin
           </Checkbox>
         </div>
         <p className="m-0 text-[13px] leading-5 text-text-muted">{text("crewRequests.who.order")}</p>
+        {candidates.data && all.length > 0 && <WhoAvailable all={all} />}
         {candidates.isError ? (
           <ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={() => void candidates.refetch()} />
         ) : candidates.isPending ? (
@@ -113,6 +115,18 @@ export function CrewWhoPanel({ open, detail, slotIds, allFilters = false, headin
   );
 }
 
+/** Op de gekozen shifts kunnen {free} van de {total} crewleden met deze rol (J12 4, U.6). */
+function WhoAvailable({ all }: { all: Candidate[] }) {
+  const text = useText();
+  const withRole = all.filter((c) => c.hasRole);
+  const free = withRole.filter((c) => c.availability.length > 0 && c.availability.every((a) => a.answer === "can")).length;
+  return (
+    <p data-who-available="" className="m-0 text-[14px] leading-[22px] text-text-secondary">
+      {free > 0 ? text("crewAsk.who.available", { free, total: withRole.length }) : text("crewAsk.who.available.none")}
+    </p>
+  );
+}
+
 function CandidateRow({ candidate: c, detail, busy, onPick }: { candidate: Candidate; detail: RequestDetail; busy: boolean; onPick: () => void }) {
   const text = useText();
   const shiftText = useShiftText();
@@ -122,6 +136,17 @@ function CandidateRow({ candidate: c, detail, busy, onPick }: { candidate: Candi
     <li data-candidate={c.id} data-kind={c.kind} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-start sm:justify-between">
       <div className="flex min-w-0 flex-col gap-1.5">
         <span className="text-[15px] font-medium">{c.name}</span>
+        {c.preferred && (
+          <span data-who-preferred="" className="text-[13px] leading-5 font-medium text-text-primary">
+            {text("crewAsk.who.preferred", { orgName: detail.clientName })}
+          </span>
+        )}
+        {c.returned && (
+          <span data-who-returned="" className="flex flex-col text-[13px] leading-5 text-text-secondary">
+            <span>{text("crewAsk.who.returned", { orgName: detail.clientName })}</span>
+            <span>{text("crewAsk.who.returned.note", { name: c.name, orgName: detail.clientName })}</span>
+          </span>
+        )}
         <span className="text-[13px] leading-5 text-text-secondary">
           {text(c.kind === "employee" ? "crew.kind.employee" : "crew.kind.worker")}
           {c.businessName ? ` · ${c.businessName}` : ""}
