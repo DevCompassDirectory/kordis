@@ -5474,6 +5474,10 @@ Drie keuzes die wij bij het verwerken hebben gemaakt. Ze zijn klein en terug te 
 
 *Volgende documenten in de docset: KORDIS-COMPONENTS, daarna KORDIS-BOUWPLAN en KORDIS-TEKSTEN.*
 
+
+### 16.11 De volgorde van het werk bij gesprekken (migratie 0110)
+
+- **`conversation_reads_as` en `conversation_reader_org`** hebben de kosten 10000. Zonder die kosten las de database bij `my_conversations` (en dus bij het getal naast Berichten in het menu, `my_conversations_unread`, op elke pagina) elk gesprek in Kordis door de dure controle van wie het leest, voor het filter op het bedrijf: ongeveer 6 ms per gesprek, 300 ms bij 51 gesprekken, en meer met elke klant. Op de kleine server liet dat ook andere verzoeken wachten, zoals tekenen. De uitkomst is dezelfde, alleen de volgorde verandert. Controle N815.
 ### 15.x Iemand meenemen met shifts (P.23, 0097 tot en met 0099)
 
 `set_booking_shifts` kent een ketentak: de eigenaar of planner van de onderneming van A zet de shifts van B, elk op een shift waar A met dezelfde rol op staat (anders `not_on_shift`), en zonder de controle op de rollen van de klus (0098). `crew_hire_context` geeft de toekomstige shifts van A. `project_planning` geeft `via`. `propose_shift_times` weigert voor een klus in een keten. `clear_assignment` mag de laatste shift van B leegmaken en meldt A (`shift_chain_removed`), `sign_off` meldt A (`shift_chain_signed_off`). `job_view` geeft `takenAlong`. `dossier_completion` en `dossier_view` geven `parentBookingId` aan wie aan de inhurende kant staat (`dossier_chain_parent`).

@@ -11105,6 +11105,12 @@ select test.ok('N814 in de bel: de zzp''er erboven naar zijn klus met wie werd v
   and test.got('n814') -> 'chain' -> 'vars' ->> 'name' = person_name(test.id('UZ1'))
   and test.got('n814') -> 'declined' -> 'target' = jsonb_build_object('side', 'worker', 'bookingId', test.id('bRT2')));
 
+-- 0110: the database filters conversations on the company before the expensive check of who reads them.
+reset role;
+select test.ok('N815 de dure controle van wie een gesprek leest komt na het filter op het bedrijf (0110)',
+  (select bool_and(procost >= 10000) from pg_proc where proname in ('conversation_reads_as', 'conversation_reader_org'))
+  and (select count(*) from pg_proc where proname in ('conversation_reads_as', 'conversation_reader_org')) = 2);
+
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;
