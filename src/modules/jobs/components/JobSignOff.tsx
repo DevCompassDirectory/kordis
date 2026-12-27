@@ -9,7 +9,7 @@ import { type Job, proposalRefusal, signableShifts, signOffShifts } from "~/modu
 import { lineOf } from "~/modules/jobs/components/JobShifts";
 import { jobBlock } from "~/modules/jobs/components/block";
 
-export function JobSignOff({ job, onDone }: { job: Job; onDone: () => void }) {
+export function JobSignOff({ job, onDone, inCard = false }: { job: Job; onDone: () => void; inCard?: boolean }) {
   const text = useText();
   const toast = useToast();
   const [open, setOpen] = useState(false);
@@ -17,7 +17,7 @@ export function JobSignOff({ job, onDone }: { job: Job; onDone: () => void }) {
   if (shifts.length === 0) return null;
 
   return (
-    <section data-job-block="sign-off" className={jobBlock}>
+    <section data-job-block="sign-off" className={inCard ? "flex flex-col gap-3" : jobBlock}>
       <div>
         <Button variant="secondary" onClick={() => setOpen(true)}>
           {text(shifts.length === 1 ? "shift.signOff" : "shift.signOff.many")}

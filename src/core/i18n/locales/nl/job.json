@@ -198,5 +198,7 @@
   "chainReplacement.declined": "{name} hoort dat je zelf een vervanger kiest.",
   "chainReplacement.lapsed": "De shifts van dit voorstel zijn begonnen.",
   "chainReplacement.decided": "Over dit voorstel is al beslist.",
-  "todo.count": "{done} van de {total}"
+  "todo.count": "{done} van de {total}",
+  "terms.kind.standing": "Vaste afspraak",
+  "terms.kind.job": "Voor deze klus"
 }

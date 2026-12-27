@@ -202,8 +202,12 @@ function JobLink({ token, link, signedIn, onReload }: { token: string; link: Ope
       {proposed && <InlineNotice title={text("job.propose.sent", { orgName: job.orgName })} />}
       <DetailLayout wide aside={answer}>
         <div className="flex flex-col gap-4">
-          <JobShifts job={job} picking={canAnswer ? { unchecked, setUnchecked } : undefined} onChanged={onReload} />
-          {canAnswer && <JobShiftTimes job={job} onChanged={onReload} />}
+          <JobShifts
+            job={job}
+            picking={canAnswer ? { unchecked, setUnchecked } : undefined}
+            onChanged={onReload}
+            footer={canAnswer ? <JobShiftTimes job={job} onChanged={onReload} inCard /> : undefined}
+          />
           <JobTerms job={job} />
           <JobRoles job={job} />
           <JobRequired job={job} />

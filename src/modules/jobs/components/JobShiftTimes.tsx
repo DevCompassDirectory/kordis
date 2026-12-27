@@ -46,7 +46,9 @@ function ProposalRows({ proposal, orgName }: { proposal: ShiftProposal; orgName:
   );
 }
 
-export function JobShiftTimes({ job, onChanged }: { job: Job; onChanged: () => void }) {
+/** With inCard, inside the card of Je shifts: a line above instead of a card of its own (D.8). */
+export function JobShiftTimes({ job, onChanged, inCard = false }: { job: Job; onChanged: () => void; inCard?: boolean }) {
+  const block = inCard ? "flex min-w-0 flex-col gap-3 border-t border-border-subtle pt-4" : jobBlock;
   const text = useText();
   const [open, setOpen] = useState(false);
   const [choices, setChoices] = useState<Record<string, Choice>>({});
@@ -110,7 +112,7 @@ export function JobShiftTimes({ job, onChanged }: { job: Job; onChanged: () => v
 
   if (theirs) {
     return (
-      <section data-job-block="times-back" className={jobBlock}>
+      <section data-job-block="times-back" className={block}>
         <h2 className={jobBlockTitle}>{text("job.times.back.title", { orgName: job.orgName })}</h2>
         <ProposalRows proposal={theirs} orgName={job.orgName} />
         <div className="flex flex-wrap gap-3">
@@ -128,7 +130,7 @@ export function JobShiftTimes({ job, onChanged }: { job: Job; onChanged: () => v
 
   if (mine) {
     return (
-      <section data-job-block="times-pending" className={jobBlock}>
+      <section data-job-block="times-pending" className={block}>
         <h2 className={jobBlockTitle}>{text("job.times.pending.title")}</h2>
         {sent && <InlineNotice title={text(job.state === "accepted" ? "job.times.sent.accepted" : "job.times.sent", { orgName: job.orgName })} />}
         <ProposalRows proposal={mine} orgName={job.orgName} />
@@ -151,7 +153,7 @@ export function JobShiftTimes({ job, onChanged }: { job: Job; onChanged: () => v
   }
 
   return (
-    <section data-job-block="times" className={jobBlock}>
+    <section data-job-block="times" className={block}>
       <h2 className={jobBlockTitle}>{text("job.times.title", { orgName: job.orgName })}</h2>
       <p className="m-0 text-[14px] leading-[21px] text-text-secondary">{text("job.times.lead")}</p>
       <p className="m-0 text-[14px] leading-[21px] text-text-secondary">{text("job.times.terms")}</p>

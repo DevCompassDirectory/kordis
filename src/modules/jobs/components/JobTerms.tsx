@@ -6,7 +6,8 @@ import { useText } from "~/core/i18n/useText";
 import { PresumptionNotice, TermsSummary } from "~/core/patterns";
 import { href } from "~/core/routing/paths";
 import type { Job } from "~/modules/jobs/jobs";
-import { jobBlock, jobBlockTitle } from "~/modules/jobs/components/block";
+import { Pill } from "~/core/ui";
+import { jobBlock, jobBlockHead, jobBlockTitle } from "~/modules/jobs/components/block";
 
 export function JobTerms({ job }: { job: Job }) {
   const text = useText();
@@ -20,9 +21,11 @@ export function JobTerms({ job }: { job: Job }) {
     : { kind: "job" as const };
   return (
     <section data-job-block="terms" className={jobBlock}>
-      <h2 className={jobBlockTitle}>
-        {text("job.terms.title")}
-      </h2>
+      {/* Where the terms come from as a pill beside the title, as in the proef (D.8). */}
+      <div className={jobBlockHead}>
+        <h2 className={jobBlockTitle}>{text("job.terms.title")}</h2>
+        <Pill tone={job.agreement ? "lila" : "neutral"}>{text(job.agreement ? "job.terms.kind.standing" : "job.terms.kind.job")}</Pill>
+      </div>
       {/* The h2 above already says De afspraken. */}
       <TermsSummary
         terms={job.terms}

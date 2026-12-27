@@ -29,6 +29,8 @@ De regels uit de eerdere delen gelden. Daarbij voor dit deel:
 | `job.what.onSite.unnamed` | Op locatie |
 | `job.roles.title` | Je rol |
 | `job.terms.title` | De afspraken |
+| `job.terms.kind.standing` | Vaste afspraak |
+| `job.terms.kind.job` | Voor deze klus |
 | `job.terms.confirmed` | Je hebt deze afspraken bevestigd op {date}. |
 | `job.required.title` | Wat er van je gevraagd wordt |
 | `job.required.noAccount` | Na het accepteren zie je wat je al hebt en wat nog ontbreekt. |

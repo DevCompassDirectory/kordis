@@ -1,7 +1,7 @@
 // Je shifts (D2, F4, TEKSTEN-APP-MPA 12): the shifts of the job with their state. While the invitation waits,
 // he ticks the shifts he does; the page's Accepteren says how many. After accepting: shifts added later to
 // answer, a changed shift to answer (Akkoord or Kan ik niet), and what only he sees about a clash.
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { formatDay, formatMomentDate, formatTime } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { ShiftAnswer, ShiftLine, type ShiftLineProps, shiftTimeZone, TimesChange } from "~/core/patterns";
@@ -160,8 +160,10 @@ function AddedShifts({ job, shifts, onDone }: { job: Job; shifts: JobShift[]; on
   );
 }
 
-export function JobShifts({ job, picking, onChanged }: {
+export function JobShifts({ job, picking, onChanged, footer }: {
   job: Job;
+  /** At the bottom of the card, such as Andere dagen of tijden voorstellen (D.8). */
+  footer?: ReactNode;
   /** While the invitation waits on his answer: the shifts he unticked. */
   picking?: { unchecked: string[]; setUnchecked: (ids: string[]) => void };
   onChanged: () => void;
@@ -214,6 +216,7 @@ export function JobShifts({ job, picking, onChanged }: {
           {confirmedAt && <p className="m-0 text-[14px] leading-[21px] text-text-secondary">{text("job.shifts.confirmed", { orgName: job.orgName, date: formatMomentDate(confirmedAt) })}</p>}
         </>
       )}
+      {footer}
     </section>
   );
 }

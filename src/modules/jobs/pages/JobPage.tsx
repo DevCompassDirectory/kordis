@@ -100,10 +100,15 @@ export default function JobPage() {
         </div>
       )}
       {j.state === "accepted" && !j.past && <JobTodo job={j} />}
-      {j.state === "accepted" && !j.past && <JobSignOff job={j} onDone={refresh} />}
+      {j.state === "accepted" && !j.past && (
+        // Afmelden and Ik kan toch niet in one card: what he does when he cannot (D.8).
+        <div data-job-block="leave" className={jobBlock}>
+          <JobSignOff job={j} onDone={refresh} inCard />
+          <JobWithdraw job={j} onDone={refresh} />
+        </div>
+      )}
       {j.state === "accepted" && !j.crewJob && <JobReplacements bookingId={j.id} orgName={j.orgName} />}
       <JobWhat job={j} compact />
-      {j.state === "accepted" && !j.past && <JobWithdraw job={j} onDone={refresh} />}
     </div>
   );
 
@@ -125,8 +130,12 @@ export default function JobPage() {
         {j.past && <InlineNotice title={text("job.past")} />}
         <DetailLayout wide asideFirstOnPhone aside={aside}>
           <div className="flex flex-col gap-4">
-            <JobShifts job={j} picking={waiting ? { unchecked, setUnchecked } : undefined} onChanged={refresh} />
-            <JobShiftTimes job={j} onChanged={refresh} />
+            <JobShifts
+              job={j}
+              picking={waiting ? { unchecked, setUnchecked } : undefined}
+              onChanged={refresh}
+              footer={<JobShiftTimes job={j} onChanged={refresh} inCard />}
+            />
             {j.state === "accepted" && <JobDossierBlock bookingId={j.id} orgName={j.orgName} />}
             <JobTerms job={j} />
             <JobRoles job={j} />
