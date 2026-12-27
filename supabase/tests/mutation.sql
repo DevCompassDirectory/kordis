@@ -609,7 +609,7 @@ declare
     ['remind_inquiry_as(uuid, uuid, uuid, uuid)', 'and exists (select 1 from crew_request_slots s where s.crew_request_id = r.id and s.state = ''open'')', ''],
     ['close_inquiry_as(uuid, uuid, text)', 'where rc.inquiry_id = i.id and rc.responded_at is null) q;', 'where rc.inquiry_id = i.id) q;'],
     ['save_shift(uuid, uuid, uuid, date, text, time without time zone, time without time zone, jsonb)', 'where n.kind = ''inquiry_shift_changed'' and n.detail_id = v_shift and n.created_at = now()', 'where false'],
-    ['notification_item(notifications)', 'when n.subject_table = ''inquiries'' and (s.x ->> ''ok'')::boolean and i.project_id is not null then', 'when false then']];
+    ['notification_item_without_removed(notifications)', 'when n.subject_table = ''inquiries'' and (s.x ->> ''ok'')::boolean and i.project_id is not null then', 'when false then']];
   i integer;
   src text;
 begin
@@ -685,6 +685,38 @@ declare
     ['project_provisional(uuid)', 'order by x.at, x.id', 'order by x.at desc, x.id'],
     ['project_provisional(uuid)', 'or (r.outcome is null and r.valid_until < current_date),', ','],
     ['crew_request_names_without_word(uuid)', '''slotId'', s.id,', '''slotId'', a.id,']];
+  i integer;
+  src text;
+begin
+  for i in 1 .. array_length(fixes, 1) loop
+    src := pg_get_functiondef(fixes[i][1]::regprocedure);
+    if position(fixes[i][2] in src) = 0 then raise exception 'mutation: % does not contain %', fixes[i][1], fixes[i][2]; end if;
+    execute replace(src, fixes[i][2], fixes[i][3]);
+  end loop;
+end $$;
+
+-- U.9 (0108): crew telt al voor hij gekozen is, de plek neemt meer aan dan open is, aanpassen zonder de klus en met
+-- alle antwoorden, wie verwijderd is leest nog, zijn link werkt nog, twee keer dezelfde, een andere naam blijft gekozen,
+-- een plek met een naam telt nog als gevraagd, een naam van een leverancier niet onder Kan, en wie eruit is gehaald leest
+-- dat niet.
+do $$
+declare
+  fixes text[][] := array[
+    ['assignment_occupies(shift_assignments)', 'and (a.kind <> ''crew'' or a.chosen_at is not null)', ''],
+    ['project_planning(uuid)', 'and assignment_state(a) is not null and (a.kind <> ''crew'' or a.chosen_at is not null)) x)',
+     'and assignment_state(a) is not null) x)'],
+    ['assign_inquiry_shifts_as(uuid, uuid, uuid, uuid[], text, text[])', '<= (select count(*) from shift_assignments a',
+     '< 0 * (select count(*) from shift_assignments a'],
+    ['update_ask_recipient_as(uuid, uuid, uuid[])', 'and r.outcome = ''assigned'') then', 'and false) then'],
+    ['update_ask_recipient_as(uuid, uuid, uuid[])', 'and inquiry_item_id = any (gone) and outcome is null', 'and outcome is null'],
+    ['inquiry_recipient_for(uuid, uuid)', 'and rc.removed_at is null', ''],
+    ['remove_ask_recipient_as(uuid, uuid)', 'update access_tokens set revoked_at = now()', 'update access_tokens set revoked_at = revoked_at'],
+    ['add_ask_recipients_as(uuid, uuid, jsonb, jsonb)', 'and rc.connection_id = c.id and rc.removed_at is null) then',
+     'and rc.connection_id = c.id and false) then'],
+    ['crew_slot_choice_reset()', 'set chosen_at = null, updated_at = now()', 'set chosen_at = chosen_at'],
+    ['place_asked(uuid, uuid)', 'and sl.state = ''open''', 'and sl.state <> ''withdrawn'''],
+    ['project_provisional(uuid)', '''kind'', ''crew'', ''assignmentId''', '''kind'', ''yes'', ''assignmentId'''],
+    ['notification_item(notifications)', 'when n.kind = ''inquiry_removed''', 'when false and n.kind = ''inquiry_removed''']];
   i integer;
   src text;
 begin

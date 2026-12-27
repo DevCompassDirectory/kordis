@@ -64,6 +64,11 @@ const conflicts = new Set([
   "supplier_closed",
   "not_crew",
   "not_member",
+  // Choosing a name of a supplier (choose-crew-name, U.9).
+  "decided",
+  "full",
+  "no_name",
+  "removed",
 ]);
 
 /** The codes of the database, in the words of the browser (functionError). */

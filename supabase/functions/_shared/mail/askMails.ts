@@ -26,6 +26,8 @@ type AskKey =
   | "ask.shiftChanged"
   | "ask.notThisTime"
   | "ask.closed"
+  | "ask.changed"
+  | "ask.removed"
   | "ask.supplierNew"
   | "ask.supplierReminder"
   | "ask.nameReturned"
@@ -107,6 +109,15 @@ export const askNotThisTimeMail = (to: string, orgName: string, projectName: str
 
 /** Closed, to who did not answer: no button. */
 export const askClosedMail = (to: string, orgName: string, projectName: string) => mail("ask.closed", to, { orgName, projectName }, null);
+
+/** Aanpassen or Plekken erbij (U.9): the shifts he is now asked for too, to his inquiry in the app. */
+export function askChangedMail(origin: string, to: string, inquiryId: string, orgName: string, projectName: string, date: string, shifts: ShiftLine[]): Mail | null {
+  if (shifts.length === 0) return null;
+  return mail("ask.changed", to, { orgName, projectName, date: mailDate(date) }, myAskUrl(origin, inquiryId), { rows: askRows(shifts) });
+}
+
+/** Verwijderen uit de uitvraag (U.9): no button, his link no longer works. */
+export const askRemovedMail = (to: string, orgName: string, projectName: string) => mail("ask.removed", to, { orgName, projectName }, null);
 
 // To the supplier, in the group Crew leveren. No names of his crew.
 

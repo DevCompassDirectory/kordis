@@ -93,5 +93,7 @@
   "ask.nameReturned": "{orgName} heeft een naam teruggestuurd voor {projectName}. De plek is open",
   "ask.supplierClosed": "{orgName} heeft de aanvraag voor {projectName} gesloten",
   "ask.answered": "{name} heeft geantwoord op je uitvraag voor {projectName}",
-  "ask.lapsing": "De ja van {name} op {projectName} vervalt op {date}"
+  "ask.lapsing": "De ja van {name} op {projectName} vervalt op {date}",
+  "ask.changed": "{orgName} heeft de uitvraag voor {projectName} aangepast",
+  "ask.removed": "{orgName} vraagt je niet meer voor {projectName}"
 }

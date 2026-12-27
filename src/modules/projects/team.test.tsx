@@ -1020,7 +1020,9 @@ describe("J2 Inhuur, the inquiry per shift (P.11)", () => {
     await user.click(within(waiting).getByRole("button", { name: "Bekijken" }));
     const item = document.querySelector("[data-ask-item='inq1']") as HTMLElement;
     expect(within(item).getByText("Anna de Wit")).toBeTruthy();
-    expect(within(item).getByRole("button", { name: "Herinneren" })).toBeTruthy();
+    // Since U.9 Herinneren stands in the menu of the recipient.
+    await user.click(within(item).getByRole("button", { name: "Meer voor Anna de Wit" }));
+    expect(screen.getByRole("menuitem", { name: "Herinneren" })).toBeTruthy();
   });
 
   it("Uitvragen: the open places per day, Uitvragen opens the panel with the chosen places (U.4)", async () => {

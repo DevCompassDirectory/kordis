@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Uitvragen en Inplannen (proef U.9a)</title>
+<style>
+  :root{
+    --bg:#fbfaff; --side:#f3f1fe; --line:#e6e3f5; --line-2:#efedf8; --sunken:#f6f5fc;
+    --ink:#1b1836; --ink-2:#56536e; --ink-3:#8b88a3;
+    --hover:#e9e5fd; --brand:#5b4cf0; --brand-soft:#ece9fe;
+    --pink:#e5488f; --pink-bg:#fdeaf3; --sky:#0284c7; --sky-bg:#e6f6fd; --lila:#7c5cff; --lila-bg:#f0ecff;
+    --alert:#b4233c; --alert-bg:#fdeef0;
+  }
+  *{box-sizing:border-box}
+  html{scrollbar-gutter:stable}
+  html,body{margin:0}
+  body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:20px;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+  .app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+  aside{background:var(--side);border-right:1px solid var(--line);padding:12px 10px;display:flex;flex-direction:column;gap:2px}
+  .org{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;margin-bottom:12px}
+  .org b{display:block;font-size:13px}.org small{color:var(--ink-3);font-size:11px}
+  .mono{width:26px;height:26px;border-radius:7px;background:var(--pink-bg);color:var(--pink);display:grid;place-items:center;font-size:11px;font-weight:600;flex:none}
+  .grp{font-size:11px;color:var(--ink-3);padding:12px 8px 4px}
+  nav a{display:block;padding:6px 8px;border-radius:7px;color:var(--ink);text-decoration:none}
+  nav a.on{background:#fff;color:var(--brand);font-weight:600;box-shadow:0 1px 2px rgba(60,40,160,.08)}
+  main{min-width:0}
+  .top{height:48px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 20px;font-weight:600;color:var(--ink-2);font-size:13px}
+  .top b{color:var(--ink);margin-left:8px}
+  .wrap{padding:20px 24px 80px;max-width:1180px}
+  .phead{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .pmono{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--brand),var(--pink));color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
+  h1{font-size:22px;line-height:28px;margin:0;font-weight:600}
+  .tabs{display:flex;gap:22px;border-bottom:1px solid var(--line);margin-bottom:18px}
+  .tabs button{background:none;border:0;padding:8px 0;font:inherit;color:var(--ink-2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;display:inline-flex;gap:6px;align-items:center}
+  .tabs button.on{color:var(--ink);font-weight:600;border-color:var(--brand)}
+  .tabs .sep{width:1px;background:var(--line);margin:8px 0}
+  .cnt{background:var(--pink);color:#fff;border-radius:99px;font-size:10px;line-height:16px;padding:0 6px;font-weight:600}
+  .lead{color:var(--ink-2);margin:0 0 14px;max-width:720px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgba(40,30,120,.04);margin-bottom:14px}
+  .ch{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line-2)}
+  .ch h2{font-size:14px;margin:0;font-weight:600}
+  .ch .muted{color:var(--ink-3);font-weight:400}
+  .ch .r{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .row{display:flex;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid var(--line-2)}
+  .row:first-child{border-top:0}
+  .row .b{min-width:0;flex:1}
+  .t{font-weight:500}.m{color:var(--ink-2);font-size:12px;line-height:16px}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;font:inherit;font-size:13px;font-weight:500;color:var(--ink);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+  .btn:hover{background:var(--sunken)}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.ghost{border-color:transparent}
+  .btn.danger{color:var(--alert)}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  .menu{position:relative}
+  .menu > .btn{padding:5px 8px;color:var(--ink-2)}
+  .menu .list{position:absolute;right:0;top:32px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(40,30,120,.12);padding:4px;min-width:200px;z-index:20;display:none}
+  .menu.open .list{display:block}
+  .menu .list button{display:block;width:100%;text-align:left;background:none;border:0;padding:7px 10px;border-radius:6px;font:inherit;cursor:pointer}
+  .menu .list button:hover{background:var(--sunken)}
+  .menu .list .danger{color:var(--alert)}
+  .menu .list hr{border:0;border-top:1px solid var(--line-2);margin:4px 0}
+  .pill{display:inline-flex;align-items:center;font-size:12px;line-height:16px;border-radius:99px;padding:2px 8px;white-space:nowrap;flex:none;font-weight:500}
+  .p-sky{background:var(--sky-bg);color:var(--sky)}.p-brand{background:var(--brand-soft);color:var(--brand)}
+  .p-lila{background:var(--lila-bg);color:var(--lila)}.p-pink{background:var(--pink-bg);color:var(--pink)}
+  .p-grey{background:var(--sunken);color:var(--ink-2)}
+  .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:600;flex:none}
+  .av-sky{background:var(--sky-bg);color:var(--sky)}.av-lila{background:var(--lila-bg);color:var(--lila)}.av-pink{background:var(--pink-bg);color:var(--pink)}
+  .av-open{border:1px dashed #c8c4dc;color:var(--ink-3);background:none}
+  details.acc{border-top:1px solid var(--line-2)}
+  details.acc:first-of-type{border-top:0}
+  details.acc > summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer}
+  details.acc > summary::-webkit-details-marker{display:none}
+  details.acc > summary .chev{color:var(--ink-3);transition:transform .15s;flex:none;width:14px}
+  details.acc[open] > summary .chev{transform:rotate(90deg)}
+  details.acc .body{padding:0 16px 14px 42px}
+  .sumr{margin-left:auto;display:flex;gap:8px;align-items:center;flex:none}
+  .bar{width:90px;height:6px;border-radius:99px;background:var(--sunken);overflow:hidden}.bar i{display:block;height:100%;background:var(--brand)}
+  .num{font-size:13px;font-variant-numeric:tabular-nums;font-weight:500}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+  .side .card{margin-bottom:14px}
+  .ov{padding:14px 16px}.ov .big{font-size:26px;font-weight:600;line-height:32px}
+  .ovr{display:flex;justify-content:space-between;padding:5px 0;color:var(--ink-2)}.ovr b{color:var(--ink)}
+  .need{border-top:1px solid var(--line-2);padding-top:10px;margin-top:6px}
+  .need:first-child{border-top:0;margin-top:0;padding-top:0}
+  .need h4{margin:0 0 4px;font-size:14px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .need h4 small{font-weight:400;color:var(--ink-3);font-size:12px}
+  .places{list-style:none;margin:0;padding:0}
+  .places li{display:flex;align-items:center;gap:10px;padding:7px 0}
+  .kan{margin-top:8px;background:var(--sunken);border-radius:10px;padding:10px 12px}
+  .kan .kh{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+  .kan .kh b{font-size:13px}
+  .kan .kh .r{margin-left:auto}
+  .kan ul{list-style:none;margin:0;padding:0}
+  .kan li{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+  .kan li:first-child{border-top:0}
+  .kan input{margin-top:6px;width:16px;height:16px;accent-color:var(--brand)}
+  .kan .terms{margin-top:4px;font-size:12px;color:var(--ink-2)}
+  .kan li.lapsed{opacity:.6}
+  .kan .full{font-size:12px;color:var(--ink-2);margin:4px 0 0}
+  .open-row{display:flex;align-items:center;gap:10px;padding:7px 0}
+  .open-row .b{flex:1}
+  .sticky{position:sticky;bottom:16px;z-index:10;margin-top:12px;display:none;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;box-shadow:0 8px 24px rgba(40,30,120,.14)}
+  .sticky.show{display:flex}
+  .notice{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:14px}
+  .notice .b{flex:1}
+  .chk{display:flex;align-items:center;gap:10px}
+  .chk input{width:16px;height:16px;accent-color:var(--brand)}
+  .note{color:var(--ink-3);font-size:12px;margin-top:24px;max-width:760px}
+  dialog{border:0;border-radius:14px;padding:0;width:min(520px,92vw);box-shadow:0 24px 60px rgba(20,10,80,.25)}
+  dialog::backdrop{background:rgba(27,24,54,.35)}
+  .dh{padding:16px 20px 4px;font-size:16px;font-weight:600}
+  .db{padding:8px 20px 4px;color:var(--ink-2)}
+  .db p{margin:0 0 10px}
+  .db .opt{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line-2);color:var(--ink)}
+  .db .opt:first-of-type{border-top:0}
+  .db .opt .m{margin-left:auto}
+  .df{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px 16px}
+  .field{display:block;margin:0 0 12px;color:var(--ink)}
+  .field span{display:block;font-size:13px;font-weight:500;margin-bottom:4px}
+  .field textarea,.field input{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit}
+  .view{display:none}.view.on{display:block}
+  .tip{position:relative;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1px solid var(--line);color:var(--ink-2);font-size:11px;font-weight:600;margin-left:6px;vertical-align:1px;cursor:help}
+  .tip .tipbox{position:absolute;left:50%;top:26px;transform:translateX(-50%);width:260px;background:var(--ink);color:#fff;font-weight:400;font-size:12px;line-height:16px;padding:8px 10px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .12s;z-index:30}
+  .tip:hover .tipbox,.tip:focus .tipbox{opacity:1}
+  @media (max-width:900px){.app{grid-template-columns:1fr}aside{display:none}.layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="org"><span class="mono">ME</span><div><b>Meers EventSupport</b><small>Eigenaar</small></div></div>
+    <nav>
+      <a href="#">Startpunt</a>
+      <div class="grp">Plannen</div>
+      <a href="#" class="on">Projecten</a><a href="#">Planbord</a><a href="#">Uitvragen</a><a href="#">Agenda</a>
+      <div class="grp">Mensen</div>
+      <a href="#">Netwerk</a><a href="#">Dossiers</a>
+    </nav>
+  </aside>
+  <main>
+    <div class="top">Projecten /<b>brug winter wonderland</b></div>
+    <div class="wrap">
+      <div class="phead"><span class="pmono">BW</span><h1>brug winter wonderland</h1></div>
+      <div class="tabs" role="tablist">
+        <button type="button">Opzet</button>
+        <button type="button" class="on" data-view="ask">Uitvragen <span class="cnt">2</span></button>
+        <button type="button" data-view="plan">Inplannen <span class="cnt">3</span></button>
+        <button type="button">Rond maken</button>
+        <span class="sep"></span>
+        <button type="button">Chat</button><button type="button">Historie</button>
+      </div>
+
+      <!-- ===================== UITVRAGEN ===================== -->
+      <section class="view on" id="view-ask">
+        <p class="lead">Vraag je netwerk wie er kan. Je mag een plek aan zoveel mensen vragen als je wilt. Wie kan, zie je in Inplannen; daar kies je wie erop komt.</p>
+
+        <div class="card">
+          <div class="ch"><h2>Wat op je wacht</h2></div>
+          <div class="row"><div class="b">Meers kan 1 plek niet leveren: Podiumbouwer op za 02-01</div><button class="btn" data-open="dlg-ask">Opnieuw uitvragen</button></div>
+          <div class="row"><div class="b">2 nieuwe antwoorden op de uitvraag van 27-12-2026</div><button class="btn" data-go="plan">Naar Inplannen</button></div>
+        </div>
+
+        <div class="card">
+          <div class="ch"><h2>Open plekken</h2><span class="muted">2 open</span><div class="r"><button class="btn primary" id="ask-btn" data-open="dlg-ask" disabled>Uitvragen</button></div></div>
+          <details class="acc" open>
+            <summary><span class="chev">›</span><label class="chk" onclick="event.stopPropagation()"><input type="checkbox" class="pick-day"> <b>zaterdag 02-01-2027</b></label><span class="m">Afbouw, 08:00 tot 19:00</span></summary>
+            <div class="body">
+              <label class="chk row" style="padding-left:0"><input type="checkbox" class="pick"><div class="b"><div class="t">Podiumbouwer · 2 open</div><div class="m">Al gevraagd aan Pascal Meers, Sven Rigging en Meers · Meers kan er 1 niet leveren</div></div><span class="pill p-sky">2 kunnen</span></label>
+            </div>
+          </details>
+        </div>
+
+        <div class="card">
+          <div class="ch"><h2>Wat er binnenkwam</h2><span class="muted">1</span></div>
+          <details class="acc" open>
+            <summary><span class="chev">›</span><div><div class="t">Verstuurd op 27-12-2026, terugkoppelen voor wo 30-12</div><div class="m">3 gevraagd · 2 hebben geantwoord</div></div></summary>
+            <div class="body" style="padding-left:16px">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px">
+                <button class="btn" data-open="dlg-ask">Mensen erbij vragen</button>
+                <button class="btn" data-open="dlg-places">Plekken erbij</button>
+                <button class="btn" data-open="dlg-msg">Bericht en datum wijzigen</button>
+                <button class="btn ghost danger" data-open="dlg-close">Sluiten</button>
+              </div>
+              <div class="row" style="padding-left:0;padding-right:0"><span class="av av-sky">PM</span><div class="b"><div class="t">Pascal Meers</div><div class="m">Geantwoord · ja op 2 van 2 shifts</div></div><span class="pill p-brand">Geantwoord</span>
+                <div class="menu"><button class="btn" aria-label="Meer">⋯</button><div class="list"><button data-open="dlg-edit">Aanpassen</button><hr><button class="danger" data-open="dlg-remove">Verwijderen uit de uitvraag</button></div></div></div>
+              <div class="row" style="padding-left:0;padding-right:0"><span class="av av-sky">SR</span><div class="b"><div class="t">Sven Rigging</div><div class="m">Geantwoord · ja op 1 van 2 shifts</div></div><span class="pill p-brand">Geantwoord</span>
+                <div class="menu"><button class="btn" aria-label="Meer">⋯</button><div class="list"><button data-open="dlg-edit">Aanpassen</button><hr><button class="danger" data-open="dlg-remove">Verwijderen uit de uitvraag</button></div></div></div>
+              <div class="row" style="padding-left:0;padding-right:0"><span class="av av-lila">ME</span><div class="b"><div class="t">Meers <span class="m">· leverancier</span></div><div class="m">Namen gegeven · 2 van 3 plekken · 1 niet te leveren</div></div><span class="pill p-lila">Namen gegeven</span>
+                <div class="menu"><button class="btn" aria-label="Meer">⋯</button><div class="list"><button data-open="dlg-edit-sup">Aantal aanpassen</button><button>Herinneren</button><hr><button class="danger" data-open="dlg-remove">Verwijderen uit de uitvraag</button></div></div></div>
+              <div class="row" style="padding-left:0;padding-right:0"><span class="av av-sky">LL</span><div class="b"><div class="t">Lotte Licht</div><div class="m">Gezien op 28-12 · nog geen antwoord</div></div><span class="pill p-grey">Gezien</span>
+                <div class="menu"><button class="btn" aria-label="Meer">⋯</button><div class="list"><button>Herinneren</button><button data-open="dlg-edit">Aanpassen</button><hr><button class="danger" data-open="dlg-remove">Verwijderen uit de uitvraag</button></div></div></div>
+            </div>
+          </details>
+        </div>
+        <div style="display:flex;justify-content:flex-end"><button class="btn" data-go="plan">Naar Inplannen</button></div>
+      </section>
+
+      <!-- ===================== INPLANNEN ===================== -->
+      <section class="view" id="view-plan">
+        <div class="notice"><div class="b"><b>3 mensen kunnen, 2 plekken open.</b> <span class="tip" tabindex="0" aria-label="Hoe werkt dit">?<span class="tipbox" role="tooltip">Kies per plek wie erop komt en geef akkoord. Wie je niet kiest, laat je daarna weten.</span></span></div><button class="btn" data-go="ask">Naar Uitvragen</button></div>
+        <div class="layout">
+          <div>
+            <div class="card">
+              <details class="acc" open>
+                <summary><span class="chev">›</span><div><div class="t">zaterdag 02-01-2027</div><div class="m">Afbouw, 08:00 tot 19:00</div></div><span class="sumr"><span class="bar"><i style="width:33%"></i></span><span class="num">1/3</span><span class="pill p-pink">2 open</span></span></summary>
+                <div class="body" style="padding-left:16px">
+                  <div class="need" data-need="za">
+                    <h4>Podiumbouwer <small>3 nodig · 1 bezet · 2 open</small></h4>
+                    <ul class="places">
+                      <li><span class="av av-lila">HP</span><div class="b" style="flex:1"><div class="t">Henk Projectleider</div><div class="m">Via Meers</div></div><span class="pill p-lila">Via leverancier</span><div class="menu"><button class="btn" aria-label="Meer">⋯</button><div class="list"><button class="danger">Plek intrekken</button></div></div></li>
+                      <li class="open-row"><span class="av av-open">+</span><div class="b"><div class="t">2 open plekken</div><div class="m">Kies hieronder wie erop komt, of kies iemand uit je team</div></div><button class="btn">Iemand kiezen</button></li>
+                    </ul>
+                    <div class="kan">
+                      <div class="kh"><b>Kan</b><span class="m">3 · zei ja of genoemd door een leverancier</span></div>
+                      <ul>
+                        <li><input type="checkbox" class="choose" data-need="za"><span class="av av-sky">PM</span><div><div class="t">Pascal Meers</div><div class="m">Nog 14 dagen om akkoord te geven · tot en met 10-01-2027</div><div class="terms">Volgens jullie vaste afspraak · € 38,00 per uur, avond +25%</div></div><div class="menu"><button class="btn" aria-label="Meer">⋯</button><div class="list"><button class="danger" data-open="dlg-not">Dit keer niet</button></div></div></li>
+                        <li><input type="checkbox" class="choose" data-need="za"><span class="av av-sky">SR</span><div><div class="t">Sven Rigging</div><div class="m">Nog 6 dagen om akkoord te geven · kan van 10:00 tot 19:00</div><div class="terms">Uit zijn eigen voorwaarden · € 42,00 per uur</div></div><div class="menu"><button class="btn" aria-label="Meer">⋯</button><div class="list"><button class="danger" data-open="dlg-not">Dit keer niet</button></div></div></li>
+                        <li><input type="checkbox" class="choose" data-need="za"><span class="av av-lila">KK</span><div><div class="t">Kees Kraan</div><div class="m">Genoemd door Meers · zonder akkoord van jou staat hij nergens op</div></div><div class="menu"><button class="btn" aria-label="Meer">⋯</button><div class="list"><button class="danger" data-open="dlg-not">Dit keer niet</button></div></div></li>
+                      </ul>
+                      <p class="full" data-full="za" hidden>Je koos er 2: zoveel plekken zijn er open.</p>
+                    </div>
+                  </div>
+                </div>
+              </details>
+              <details class="acc">
+                <summary><span class="chev">›</span><div><div class="t">zondag 03-01-2027</div><div class="m">Afbouw, 08:00 tot 19:00</div></div><span class="sumr"><span class="bar"><i style="width:100%"></i></span><span class="num">3/3</span><span class="pill p-brand">Bezet</span></span></summary>
+                <div class="body" style="padding-left:16px">
+                  <div class="need">
+                    <h4>Podiumbouwer <small>3 nodig · 3 bezet</small></h4>
+                    <ul class="places">
+                      <li><span class="av av-lila">HP</span><div class="b" style="flex:1"><div class="t">Henk Projectleider</div><div class="m">Via Meers</div></div><span class="pill p-lila">Via leverancier</span></li>
+                      <li><span class="av av-sky">PM</span><div class="b" style="flex:1"><div class="t">Pascal Meers</div><div class="m">Zzp'er</div></div><span class="pill p-brand">Geaccepteerd</span></li>
+                      <li><span class="av av-pink">EV</span><div class="b" style="flex:1"><div class="t">Eva de Vries</div><div class="m">Eigen personeel</div></div><span class="pill p-brand">In dienst</span></li>
+                    </ul>
+                    <div class="kan">
+                      <div class="kh"><b>Kan</b><span class="m">1 · deze shift is vol</span><span class="r"><button class="btn" data-open="dlg-tell">Laten weten aan 1</button></span></div>
+                      <ul>
+                        <li class="lapsed"><span></span><span class="av av-sky">LL</span><div><div class="t">Lotte Licht</div><div class="m">Zei ja · wacht op bericht van jou</div></div><span></span></li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </details>
+            </div>
+            <div class="sticky" id="bar"><b id="bar-text">0 gekozen</b><span style="display:flex;gap:8px"><button class="btn ghost" id="bar-clear">Wissen</button><button class="btn primary" data-open="dlg-approve">Akkoord geven</button></span></div>
+          </div>
+          <div class="side">
+            <div class="card ov">
+              <div class="t" style="margin-bottom:8px">Overzicht</div>
+              <div><span class="big">4</span> <span class="m">van de 6 plekken bezet</span></div>
+              <div class="bar" style="width:100%;margin:10px 0"><i style="width:66%"></i></div>
+              <div class="ovr">Bezet<b>4</b></div>
+              <div class="ovr">Open<b>2</b></div>
+              <div class="ovr">Kunnen, wachten op jouw keuze<b>3</b></div>
+              <div class="ovr">Wachten op bericht<b>1</b></div>
+              <p class="m" style="margin:10px 0 0">Nog 2 plekken open. Rond maken kan als alles bezet is.</p>
+            </div>
+            <div class="card">
+              <div class="ch"><h2>Wat op je wacht</h2></div>
+              <div class="row"><div class="b">zondag 03-01: 1 persoon wacht op bericht</div><button class="btn" data-open="dlg-tell">Laten weten</button></div>
+              <div class="row"><div class="b">De ja van Sven Rigging vervalt over 6 dagen</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <p class="note">Proef U.9a, alleen om te bekijken. Niets is gebouwd en niets werkt echt: knoppen openen alleen een venster. Klik de tabs Uitvragen en Inplannen. In Inplannen kun je onder Kan mensen aanvinken; meer dan er open plekken zijn, kan niet.</p>
+    </div>
+  </main>
+</div>
+
+<!-- Vensters -->
+<dialog id="dlg-edit"><div class="dh">Uitvraag aanpassen voor Pascal Meers</div><div class="db">
+  <p>Zet aan voor welke shifts je hem vraagt. Zijn antwoord op een shift die blijft, blijft staan.</p>
+  <label class="opt"><input type="checkbox" checked> za 02-01 · Afbouw · Podiumbouwer<span class="m">Ja gezegd</span></label>
+  <label class="opt"><input type="checkbox"> zo 03-01 · Afbouw · Podiumbouwer<span class="m">Heeft een klus, kan niet uit</span></label>
+  <p class="m" style="margin-top:10px">Zet je een shift uit, dan vervalt zijn antwoord daarop en is die shift voor hem weer vrij. Komt er een shift bij, dan krijgt hij alleen die gevraagd, met een mail. Hij krijgt een melding dat de uitvraag is aangepast.</p>
+</div><div class="df"><button class="btn" data-close>Annuleren</button><button class="btn primary" data-close>Opslaan</button></div></dialog>
+
+<dialog id="dlg-edit-sup"><div class="dh">Aantal aanpassen voor Meers</div><div class="db">
+  <p>Hoeveel plekken vraag je Meers per regel. Niet minder dan wat hij al vulde.</p>
+  <label class="opt">za 02-01 · Podiumbouwer<span class="m"><input type="number" value="2" min="1" style="width:64px"> (1 gevuld)</span></label>
+  <label class="opt">zo 03-01 · Podiumbouwer<span class="m"><input type="number" value="2" min="1" style="width:64px"> (1 gevuld)</span></label>
+  <p class="m" style="margin-top:10px">Meer plekken: Meers krijgt een melding en een mail, en zijn aanvraag staat weer open.</p>
+</div><div class="df"><button class="btn" data-close>Annuleren</button><button class="btn primary" data-close>Opslaan</button></div></dialog>
+
+<dialog id="dlg-remove"><div class="dh">Pascal Meers uit de uitvraag halen?</div><div class="db">
+  <p>Hij krijgt een melding en een mail dat hij niet meer gevraagd is. Zijn antwoorden vervallen en zijn shifts zijn weer vrij. Een klus die hij al heeft op dit project, blijft.</p>
+</div><div class="df"><button class="btn" data-close>Annuleren</button><button class="btn primary" style="background:var(--alert);border-color:var(--alert)" data-close>Verwijderen</button></div></dialog>
+
+<dialog id="dlg-msg"><div class="dh">Bericht en terugkoppeldag wijzigen</div><div class="db">
+  <label class="field"><span>Bericht</span><textarea rows="3">Afbouw van de brug, verzamelen bij de poort.</textarea></label>
+  <label class="field"><span>Ik koppel terug voor</span><input type="date" value="2026-12-30"></label>
+  <p class="m">Wie nog niet antwoordde, krijgt een melding.</p>
+</div><div class="df"><button class="btn" data-close>Annuleren</button><button class="btn primary" data-close>Opslaan</button></div></dialog>
+
+<dialog id="dlg-places"><div class="dh">Plekken erbij</div><div class="db">
+  <p>Kies de plekken bij Open plekken en wie ze gevraagd krijgt. Een zzp'er krijgt alleen de nieuwe plekken gevraagd; een leverancier krijgt ze in zijn aanvraag.</p>
+</div><div class="df"><button class="btn" data-close>Sluiten</button></div></dialog>
+
+<dialog id="dlg-close"><div class="dh">Deze uitvraag sluiten?</div><div class="db"><p>Wie nog niet antwoordde, kan daarna niet meer antwoorden. Wat er al is, blijft.</p></div><div class="df"><button class="btn" data-close>Annuleren</button><button class="btn primary" data-close>Sluiten</button></div></dialog>
+
+<dialog id="dlg-ask"><div class="dh">Uitvragen</div><div class="db">
+  <p>Hier opent het paneel Uitvragen van nu, met de gekozen plekken. Wie al gevraagd is voor deze plekken, staat erin met "Al gevraagd" en staat standaard uit; je mag hem toch aanzetten.</p>
+</div><div class="df"><button class="btn" data-close>Sluiten</button></div></dialog>
+
+<dialog id="dlg-not"><div class="dh">Dit keer niet voor Sven Rigging</div><div class="db"><p>Sven Rigging krijgt een melding en een mail dat het dit keer niet doorgaat. Zijn shifts op deze plekken zijn weer vrij. Bij een naam van een leverancier krijgt de leverancier het bericht.</p></div><div class="df"><button class="btn" data-close>Annuleren</button><button class="btn primary" data-close>Dit keer niet</button></div></dialog>
+
+<dialog id="dlg-tell"><div class="dh">Laten weten</div><div class="db">
+  <p>Wie je niet koos, hoort dat het dit keer niet doorgaat. Zet iemand uit als je hem nog wilt houden.</p>
+  <label class="opt"><input type="checkbox" checked> Lotte Licht<span class="m">zo 03-01 · zzp'er</span></label>
+</div><div class="df"><button class="btn" data-close>Annuleren</button><button class="btn primary" data-close>Laten weten</button></div></dialog>
+
+<dialog id="dlg-approve"><div class="dh" id="appr-title">Akkoord geven</div><div class="db">
+  <p>Voor wie je kiest, ontstaat de klus: geaccepteerd, met de voorwaarden uit zijn antwoord. Elke nieuwe klus telt als een dossier. Een naam van een leverancier komt op de plek als zijn crew.</p>
+  <p class="m">Wie je niet kiest, blijft onder Kan staan tot je het laat weten.</p>
+</div><div class="df"><button class="btn" data-close>Annuleren</button><button class="btn primary" data-close>Akkoord geven</button></div></dialog>
+
+<script>
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  function show(view) {
+    $$('.view').forEach(v => v.classList.toggle('on', v.id === 'view-' + view));
+    $$('.tabs [data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === view));
+    window.scrollTo({ top: 0 });
+  }
+  $$('[data-view]').forEach(b => b.addEventListener('click', () => show(b.dataset.view)));
+  $$('[data-go]').forEach(b => b.addEventListener('click', () => show(b.dataset.go)));
+  // Menus
+  document.addEventListener('click', e => {
+    const m = e.target.closest('.menu');
+    $$('.menu.open').forEach(x => { if (x !== m) x.classList.remove('open'); });
+    if (m && e.target.closest('.menu > .btn')) m.classList.toggle('open');
+    if (e.target.closest('.menu .list button')) m && m.classList.remove('open');
+  });
+  // Dialogs
+  $$('[data-open]').forEach(b => b.addEventListener('click', () => { const d = $('#' + b.dataset.open); if (d && !b.disabled) d.showModal(); }));
+  $$('dialog [data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+  // Uitvragen: picked places enable the button
+  const askBtn = $('#ask-btn');
+  const syncAsk = () => askBtn.disabled = !$$('.pick').some(c => c.checked);
+  $$('.pick').forEach(c => c.addEventListener('change', syncAsk));
+  $$('.pick-day').forEach(d => d.addEventListener('change', () => { $$('.pick', d.closest('details')).forEach(c => c.checked = d.checked); syncAsk(); }));
+  // Inplannen: at most as many as open places
+  const open = { za: 2 };
+  function syncPlan() {
+    const chosen = $$('.choose:checked');
+    for (const need of Object.keys(open)) {
+      const mine = $$('.choose[data-need="' + need + '"]');
+      const n = mine.filter(c => c.checked).length;
+      mine.forEach(c => { if (!c.checked) c.disabled = n >= open[need]; });
+      const full = $('[data-full="' + need + '"]'); if (full) full.hidden = n < open[need];
+    }
+    $('#bar').classList.toggle('show', chosen.length > 0);
+    $('#bar-text').textContent = chosen.length === 1 ? '1 plek gekozen' : chosen.length + ' plekken gekozen';
+    $('#appr-title').textContent = chosen.length === 1 ? 'Akkoord geven op 1 plek' : 'Akkoord geven op ' + chosen.length + ' plekken';
+  }
+  $$('.choose').forEach(c => c.addEventListener('change', syncPlan));
+  $('#bar-clear').addEventListener('click', () => { $$('.choose').forEach(c => c.checked = false); syncPlan(); });
+</script>
+</body>
+</html>

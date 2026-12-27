@@ -15,7 +15,12 @@ import {
 export interface PlanningNeed {
   roleId: string;
   count: number;
-  inquired: number;
+  /** Gone since U.9 (0108): asked counts as information, not as a taken place. U.9e takes it out. */
+  inquired?: number;
+  /** How many zzp'ers and suppliers this place is asked from without a decision (U.9). */
+  asked?: number;
+  /** How many can: an open yes, or a name of a supplier not chosen yet (U.9). */
+  yes?: number;
 }
 
 export interface PlanningPerson {

@@ -117,6 +117,10 @@ export interface AskRecipient {
   /** The first day one of his yes lapses, without your akkoord. */
   lapsesOn: string | null;
   remindable: boolean;
+  /** The line numbers he has a job on: they cannot go at Aanpassen (U.9). */
+  jobs: number[];
+  /** The line numbers he said yes on, still open. */
+  yesLines: number[];
 }
 
 export interface AskSupplierLine {
@@ -138,9 +142,23 @@ export interface AskSupplier {
   remindable?: boolean;
   /** A concept: what you chose. */
   lines?: AskSupplierLine[];
+  /** A sent request, per shift and role: how many asked, how many named, and the open places that can go (U.9). */
+  counts?: AskSupplierCount[];
+}
+
+export interface AskSupplierCount {
+  shiftId: string;
+  roleId: string;
+  total: number;
+  filled: number;
+  /** Places of this line the supplier cannot supply. */
+  unavailable: number;
+  openAssignments: string[];
 }
 
 export interface AskItem {
+  /** The line itself, for Aanpassen and Plekken erbij (U.9). */
+  id: string;
   index: number;
   shiftId: string | null;
   roleId: string;
@@ -360,6 +378,76 @@ export async function discardAsk(inquiryId: string): Promise<{ code: string }> {
 /** Plekken bijvragen (J16 6): more places in the running request of a supplier. */
 export function addAskPlaces(requestId: string, places: Array<{ shiftId: string; roleId: string; count: number }>): Promise<FunctionResult<{ requestId: string }>> {
   return callWithSession("add-crew-slots", { requestId, slots: places });
+}
+
+// A sent inquiry stays workable (U.9, DATABASE 16.9): each through its edge function.
+
+/** Aanpassen: the lines he is asked, by their id. */
+export function updateAskRecipient(recipientId: string, items: string[]): Promise<FunctionResult<{ changed: boolean; added: number; removed: number; mailed: number }>> {
+  return callWithSession("update-ask-recipient", { recipientId, items });
+}
+
+/** Verwijderen uit de uitvraag. */
+export function removeAskRecipient(recipientId: string): Promise<FunctionResult<{ jobs: number; mailed: number }>> {
+  return callWithSession("remove-ask-recipient", { recipientId });
+}
+
+/** Mensen erbij vragen: per person the lines he is asked, by their id. */
+export function addAskRecipients(inquiryId: string, people: Array<{ connectionId: string; items: string[] }>): Promise<FunctionResult<{ added: number; passed: string[]; mailed: number }>> {
+  return callWithSession("add-ask-recipients", { inquiryId, people });
+}
+
+/** Plekken erbij: new lines in the inquiry, asked only from the recipients given. */
+export function addAskLines(
+  inquiryId: string,
+  items: Array<{ shiftId: string; roleId: string; slotCount: number }>,
+  recipientIds: string[],
+): Promise<FunctionResult<{ items: number; mailed: number }>> {
+  return callWithSession("add-ask-places", { inquiryId, items, recipientIds });
+}
+
+/** Bericht en datum wijzigen. */
+export function updateAskMessage(inquiryId: string, message: string | null, feedbackBy: string): Promise<FunctionResult<{ changed: boolean }>> {
+  return callWithSession("update-ask-message", { inquiryId, message, feedbackBy });
+}
+
+/** Aantal aanpassen at a supplier, fewer: one open place of the request goes (Plek intrekken). */
+export function withdrawAskSlot(assignmentId: string): Promise<FunctionResult<Record<string, never>>> {
+  return callWithSession("withdraw-crew-slot", { assignmentId });
+}
+
+/** Verwijderen uit de uitvraag for a supplier: the whole request goes (Aanvraag intrekken). */
+export function withdrawAskRequest(requestId: string): Promise<FunctionResult<Record<string, never>>> {
+  return callWithSession("withdraw-crew-request", { requestId });
+}
+
+/** Who a place of the project is asked from in a running inquiry, and what a supplier cannot supply of it (U.9). */
+export interface PlaceAsked {
+  names: string[];
+  notSupplied: Array<{ supplier: string; count: number }>;
+}
+
+export function askedOf(asks: ProjectAsk[], shiftId: string, roleId: string): PlaceAsked {
+  const names: string[] = [];
+  const notSupplied: PlaceAsked["notSupplied"] = [];
+  for (const ask of asks) {
+    if (ask.state !== "sent") continue;
+    const lines = ask.items.filter((it) => it.shiftId === shiftId && it.roleId === roleId).map((it) => it.index);
+    if (lines.length > 0) {
+      for (const r of ask.recipients) {
+        if (r.state === "lapsed") continue;
+        if (lines.some((i) => !r.skip.includes(i)) && !names.includes(r.name)) names.push(r.name);
+      }
+    }
+    for (const s of ask.suppliers) {
+      if (s.state === "declined" || s.state === "closed") continue;
+      const count = (s.counts ?? []).find((c) => c.shiftId === shiftId && c.roleId === roleId);
+      if (!count) continue;
+      if (count.total > 0 && !names.includes(s.name)) names.push(s.name);
+      if (count.unavailable > 0) notSupplied.push({ supplier: s.name, count: count.unavailable });
+    }
+  }
+  return { names, notSupplied };
 }
 
 /** What waits on you (J16 3): concepts, answers, names, a yes that lapses soon, places a supplier cannot fill. */

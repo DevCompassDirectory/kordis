@@ -629,10 +629,13 @@ describe("Plekken bijvragen (J16 6)", () => {
       if (!el) throw new Error("no inquiry yet");
       return el as HTMLElement;
     });
-    await user.click(within(item).getByRole("button", { name: "Plekken bijvragen" }));
+    // Since U.9 Plekken bijvragen stands in the menu of the supplier.
+    await user.click(within(item).getByRole("button", { name: "Meer voor A Licht" }));
+    await user.click(screen.getByRole("menuitem", { name: "Plekken bijvragen" }));
     expect(await screen.findByText("Kies eerst bij Open plekken welke plekken je erbij vraagt.")).toBeTruthy();
     await user.click(screen.getByRole("checkbox", { name: /Stagehand/ }));
-    await user.click(within(item).getByRole("button", { name: "Plekken bijvragen" }));
+    await user.click(within(item).getByRole("button", { name: "Meer voor A Licht" }));
+    await user.click(screen.getByRole("menuitem", { name: "Plekken bijvragen" }));
     const panel = await screen.findByRole("dialog", { name: "Plekken bijvragen bij A Licht" });
     await user.click(within(panel).getByRole("button", { name: "Plekken bijvragen" }));
     expect(calls.find((c) => c.name === "add-crew-slots")?.body).toEqual({

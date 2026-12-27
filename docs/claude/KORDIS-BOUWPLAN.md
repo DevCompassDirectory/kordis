@@ -377,6 +377,12 @@ Na MD, in het nieuwe ontwerp.
 | U.5 | Uitvragen: het antwoord van de zzp'er | D4, F7, F8 met de shifts, de voorwaarden en de dagen vasthouden | Een ja met voorwaarden, en na akkoord niets meer te doen |
 | U.6 | Uitvragen: de leverancier | J11, J12 met voorkeursnamen, J10 zichtbaar, J13 instemmen | Een voorkeur bevestigen of vervangen; een crewlid zonder instemming staat bij het bedrijf als aantal |
 | U.7 | Uitvragen: akkoord in Inplannen | J2 per plek, met de dagen die nog over zijn, akkoord per plek en voor een keuze | Akkoord maakt een geaccepteerde klus; een vervallen ja geeft een melding |
+| U.9a | Uitvragen werkbaar: een proefpagina | Uitvragen na het versturen en Inplannen met Kan, als losse pagina (ontwerp `2026-12-27-uitvragen-werkbaar-design.md`) | Pascal heeft hem gezien |
+| U.9b | Uitvragen werkbaar: de database | Migratie 0108: open tot er iemand op staat, crew pas bezet als gekozen, akkoord zonder vanzelf Dit keer niet, de functies om een verstuurde uitvraag aan te passen | `npm run db:test` en de tegenproef |
+| U.9c | Uitvragen werkbaar: functies en mails | De edge functions, mails en teksten | `npm run check` |
+| U.9d | Uitvragen werkbaar: Uitvragen | Mensen en plekken erbij, Aanpassen, Verwijderen, bericht en datum, Opnieuw uitvragen | In de browser: wat Meers niet kan leveren, is weer uit te vragen |
+| U.9e | Uitvragen werkbaar: Inplannen | Kan per plek, kiezen en akkoord, Laten weten, een eerlijk overzicht | In de browser: Pascal staat onder Kan en is op een plek te zetten |
+| U.9f | Uitvragen werkbaar: documenten en project | J16, J02, ARCHITECTUUR, STAND; 0108 en de functies in het project | Pascal kijkt na |
 | U.8 | Uitvragen: het oude weg en de hoofdflows | Migratie die de oude tabellen weghaalt, de oude functies en pagina's weg, de drie e2e-tests op het nieuwe model | Telling vooraf en akkoord van Pascal. `npm run e2e`, `npm run check` en `npm run db:test` slagen |
 
 De privacyverklaring krijgt een versie bij elke stap die iets nieuws verwerkt: P.14 de chat en de berichten, P.16 de terugblik, P.17 het lezen van de eigen agenda's (alleen wanneer iemand bezet is, zonder titel of plaats). Zo noemt een versie nooit iets wat er nog niet is.

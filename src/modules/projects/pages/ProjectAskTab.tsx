@@ -1,6 +1,8 @@
 // Uitvragen, step 2 of the project (J16, BOUWPLAN U.4, ARCHITECTUUR 3.135): who can come? The planner asks his whole
 // network at once. On top what waits on you, then the open places that are not asked yet to choose, then what came
-// back per inquiry. Uitvragen opens the panel (AskPanel) for zzp'ers and suppliers together. ?uitvraag=<id> opens that
+// back per inquiry. A place stays open until someone stands on it, also when it is asked (U.9): under it stands whom
+// it is asked from, and how many can. A sent inquiry stays workable: people and places can be added, a recipient
+// changed or taken out, the message and the day changed. Uitvragen opens the panel (AskPanel) for zzp'ers and suppliers together. ?uitvraag=<id> opens that
 // inquiry at Wat er binnenkwam, ?uitvraag=nieuw the panel; so /uitvragen/:id, an old address on Inhuur and a
 // notification land here. Akkoord is the next step, Inplannen. Kordis fills nothing by itself and ranks nobody.
 import "~/core/i18n/ask";
@@ -17,6 +19,9 @@ import { useShiftText, WaitingList } from "~/core/patterns";
 import { href } from "~/core/routing/paths";
 import { Button, Card, Checkbox, ConfirmDialog, cx, ErrorState, InlineNotice, Skeleton, useToast } from "~/core/ui";
 import {
+  AddLinesDialog,
+  AddPeopleDialog,
+  askedOf,
   AskPanel,
   type AskRecipient,
   AskSent,
@@ -24,12 +29,16 @@ import {
   asksKey,
   closeAsk,
   discardAsk,
+  EditMessageDialog,
+  EditRecipientDialog,
   fetchProjectAsks,
   MorePlaces,
   type Place,
   placeKey,
   type ProjectAsk,
   remindAsk,
+  RemoveRecipientDialog,
+  SupplierCountDialog,
   waitingOf,
 } from "~/modules/asks";
 import { useProjectOutlet } from "~/modules/projects/pages/ProjectPage";
@@ -56,6 +65,14 @@ export default function ProjectAskTab() {
   const [discarding, setDiscarding] = useState<ProjectAsk | null>(null);
   const [closing, setClosing] = useState<ProjectAsk | null>(null);
   const [more, setMore] = useState<AskSupplier | null>(null);
+  // A sent inquiry stays workable (U.9): one dialog at a time.
+  const [work, setWork] = useState<
+    | { kind: "edit"; ask: ProjectAsk; recipient: AskRecipient }
+    | { kind: "remove"; who: { recipient: AskRecipient } | { supplier: AskSupplier } }
+    | { kind: "count"; supplier: AskSupplier }
+    | { kind: "people" | "lines" | "message"; ask: ProjectAsk }
+    | null
+  >(null);
 
   // ?uitvraag=nieuw opens the panel, ?uitvraag=<id> that inquiry; closing the panel clears the address.
   const asked = params.get("uitvraag");
@@ -128,8 +145,8 @@ export default function ProjectAskTab() {
   }
 
   const roleNames = new Map(roles.data.map((r) => [r.id, r.name]));
-  // The open places per day, in the order of the shifts.
-  const places: Place[] = [...plan.shifts]
+  // Every place per day, in the order of the shifts; the open ones stand under Open plekken.
+  const allPlaces: Array<Place & { yes: number }> = [...plan.shifts]
     .sort((a, b) => (a.startsAt < b.startsAt ? -1 : 1))
     .flatMap((shift) =>
       shift.needs
@@ -143,9 +160,11 @@ export default function ProjectAskTab() {
           shiftLabel: shiftText(shift),
           whenLabel: `${formatShortDay(shift.day)} · ${shiftText(shift)}`,
           open: openPlaces(shift, need.roleId),
-        }))
-        .filter((p) => p.open > 0),
+          yes: need.yes ?? 0,
+        })),
     );
+  const places = allPlaces.filter((p) => p.open > 0);
+  const placeOf = (shiftId: string, roleId: string) => allPlaces.find((p) => p.shiftId === shiftId && p.roleId === roleId);
   const days = [...new Set(places.map((p) => p.day))];
   const toggle = (keys: string[], on: boolean) =>
     setSelected((current) => {
@@ -224,6 +243,21 @@ export default function ProjectAskTab() {
   });
 
   const chosenPlaces = places.filter((p) => selected.has(p.key));
+  // Al gevraagd aan ... · ... kan er 1 niet leveren: whom a place is asked from, at most three names.
+  const askedLine = (p: Place) => {
+    const a = askedOf(list, p.shiftId, p.roleId);
+    const parts: string[] = [];
+    if (a.names.length > 0) {
+      const shown = a.names.slice(0, 3).join(", ");
+      parts.push(a.names.length > 3 ? text("ask.places.askedMore", { names: shown, count: a.names.length - 3 }) : text("ask.places.asked", { names: shown }));
+    }
+    for (const n of a.notSupplied) parts.push(text("ask.places.notSupplied", { supplier: n.supplier, count: n.count }));
+    return parts.join(" · ");
+  };
+  const workDone = async () => {
+    setWork(null);
+    await refresh();
+  };
 
   return (
     <div data-tab="ask" className="flex flex-col gap-6">
@@ -293,10 +327,14 @@ export default function ProjectAskTab() {
                   <ul className="m-0 list-none p-0">
                     {ofDay.map((p) => {
                       const chosen = selected.has(p.key);
+                      const asked = askedLine(p);
                       const label = (
-                        <span className="flex flex-wrap items-baseline gap-x-2">
-                          <span className="font-medium">{p.roleName}</span>
-                          <span className="text-text-secondary">{p.shiftLabel}</span>
+                        <span className="flex flex-col">
+                          <span className="flex flex-wrap items-baseline gap-x-2">
+                            <span className="font-medium">{p.roleName}</span>
+                            <span className="text-text-secondary">{p.shiftLabel}</span>
+                          </span>
+                          {asked && <span data-ask-asked="" className="text-[13px] leading-5 text-text-secondary">{asked}</span>}
                         </span>
                       );
                       return (
@@ -316,8 +354,15 @@ export default function ProjectAskTab() {
                           ) : (
                             <span className="text-[14px] leading-[22px]">{label}</span>
                           )}
-                          <span className="shrink-0 text-[13px] leading-5 font-semibold whitespace-nowrap text-accent-pink-fg tabular-nums">
-                            {text("ask.places.open", { count: p.open })}
+                          <span className="flex shrink-0 items-center gap-3">
+                            {p.yes > 0 && (
+                              <span data-ask-yes={p.yes} className="rounded-full bg-interactive-subtle px-2.5 py-0.5 text-[13px] leading-5 font-medium whitespace-nowrap tabular-nums">
+                                {text("ask.places.yes", { count: p.yes })}
+                              </span>
+                            )}
+                            <span className="text-[13px] leading-5 font-semibold whitespace-nowrap text-accent-pink-fg tabular-nums">
+                              {text("ask.places.open", { count: p.open })}
+                            </span>
                           </span>
                         </li>
                       );
@@ -343,6 +388,12 @@ export default function ProjectAskTab() {
           if (chosenPlaces.length === 0) toast.problem(text("ask.more.choose"));
           else setMore(supplier);
         }}
+        onEdit={(ask, recipient) => setWork({ kind: "edit", ask, recipient })}
+        onRemove={(_ask, who) => setWork({ kind: "remove", who })}
+        onCount={(_ask, supplier) => setWork({ kind: "count", supplier })}
+        onAddPeople={(ask) => setWork({ kind: "people", ask })}
+        onAddLines={(ask) => setWork({ kind: "lines", ask })}
+        onEditMessage={(ask) => setWork({ kind: "message", ask })}
       />
 
       <div className="flex justify-end">
@@ -375,6 +426,25 @@ export default function ProjectAskTab() {
           }}
         />
       )}
+      {work?.kind === "edit" && (
+        <EditRecipientDialog ask={work.ask} recipient={work.recipient} placeOf={placeOf} onClose={() => setWork(null)} onDone={() => void workDone()} />
+      )}
+      {work?.kind === "remove" && <RemoveRecipientDialog who={work.who} onClose={() => setWork(null)} onDone={() => void workDone()} />}
+      {work?.kind === "count" && (
+        <SupplierCountDialog supplier={work.supplier} placeOf={placeOf} onClose={() => setWork(null)} onDone={() => void workDone()} />
+      )}
+      {work?.kind === "people" && (
+        <AddPeopleDialog
+          ask={work.ask}
+          projectId={project.id}
+          roles={roles.data.map((r) => ({ id: r.id, name: r.name }))}
+          placeOf={placeOf}
+          onClose={() => setWork(null)}
+          onDone={() => void workDone()}
+        />
+      )}
+      {work?.kind === "lines" && <AddLinesDialog ask={work.ask} places={places} onClose={() => setWork(null)} onDone={() => void workDone()} />}
+      {work?.kind === "message" && <EditMessageDialog ask={work.ask} onClose={() => setWork(null)} onDone={() => void workDone()} />}
       {discarding && (
         <ConfirmDialog
           open

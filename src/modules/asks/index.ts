@@ -4,7 +4,14 @@ export type { AskPanelProps } from "./components/AskPanel";
 export { AskSent } from "./components/AskSent";
 export type { AskSentProps } from "./components/AskSent";
 export { MorePlaces } from "./components/MorePlaces";
+export { AddLinesDialog } from "./components/AddLinesDialog";
+export { AddPeopleDialog } from "./components/AddPeopleDialog";
+export { EditMessageDialog } from "./components/EditMessageDialog";
+export { EditRecipientDialog } from "./components/EditRecipientDialog";
+export { RemoveRecipientDialog } from "./components/RemoveRecipientDialog";
+export { SupplierCountDialog } from "./components/SupplierCountDialog";
 export {
+  askedOf,
   asksKey,
   closeAsk,
   discardAsk,

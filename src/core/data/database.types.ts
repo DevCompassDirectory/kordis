@@ -3437,6 +3437,7 @@ export type Database = {
           id: string
           inquiry_id: string
           reminded_at: string | null
+          removed_at: string | null
           responded_at: string | null
           sent_at: string | null
           skipped_items: string[]
@@ -3449,6 +3450,7 @@ export type Database = {
           id?: string
           inquiry_id: string
           reminded_at?: string | null
+          removed_at?: string | null
           responded_at?: string | null
           sent_at?: string | null
           skipped_items?: string[]
@@ -3459,6 +3461,7 @@ export type Database = {
           id?: string
           inquiry_id?: string
           reminded_at?: string | null
+          removed_at?: string | null
           responded_at?: string | null
           sent_at?: string | null
           skipped_items?: string[]
@@ -4164,6 +4167,7 @@ export type Database = {
           notification_item_without_crew_dates: Json | null
           notification_item_without_crew_jobs: Json | null
           notification_item_without_inquiry_team: Json | null
+          notification_item_without_removed: Json | null
           notification_supplier_side: boolean | null
         }
         ComputedFields:
@@ -4177,6 +4181,7 @@ export type Database = {
           | "notification_item_without_crew_dates"
           | "notification_item_without_crew_jobs"
           | "notification_item_without_inquiry_team"
+          | "notification_item_without_removed"
           | "notification_supplier_side"
         Insert: {
           created_at?: string
@@ -5334,6 +5339,7 @@ export type Database = {
       shift_assignments: {
         Row: {
           booking_id: string | null
+          chosen_at: string | null
           confirmed_at: string | null
           created_at: string
           created_by: string | null
@@ -5350,6 +5356,7 @@ export type Database = {
           updated_at: string
           assignment_clash: Json | null
           assignment_ends: string | null
+          assignment_occupies: boolean | null
           assignment_offer_ends: string | null
           assignment_offer_starts: string | null
           assignment_profile: string | null
@@ -5362,6 +5369,7 @@ export type Database = {
         ComputedFields:
           | "assignment_clash"
           | "assignment_ends"
+          | "assignment_occupies"
           | "assignment_offer_ends"
           | "assignment_offer_starts"
           | "assignment_profile"
@@ -5372,6 +5380,7 @@ export type Database = {
           | "worker_shift_clash"
         Insert: {
           booking_id?: string | null
+          chosen_at?: string | null
           confirmed_at?: string | null
           created_at?: string
           created_by?: string | null
@@ -5389,6 +5398,7 @@ export type Database = {
         }
         Update: {
           booking_id?: string | null
+          chosen_at?: string | null
           confirmed_at?: string | null
           created_at?: string
           created_by?: string | null
@@ -6670,6 +6680,24 @@ export type Database = {
         Args: { p_actor: string; p_inquiry: string }
         Returns: boolean
       }
+      add_ask_places_as: {
+        Args: {
+          p_actor: string
+          p_inquiry: string
+          p_items: Json
+          p_recipients: string[]
+        }
+        Returns: Json
+      }
+      add_ask_recipients_as: {
+        Args: {
+          p_actor: string
+          p_inquiry: string
+          p_people: Json
+          p_tokens: Json
+        }
+        Returns: Json
+      }
       add_certificate: {
         Args: {
           p_custom_name: string
@@ -7025,6 +7053,10 @@ export type Database = {
           shifts: Json
         }[]
       }
+      ask_recipient_open_as: {
+        Args: { p_actor: string; p_recipient: string }
+        Returns: Record<string, unknown>
+      }
       ask_shift_answer: {
         Args: { p_org: string; p_profile: string; p_shift: string }
         Returns: string
@@ -7075,6 +7107,15 @@ export type Database = {
           >
         }
         Returns: string
+      }
+      assignment_occupies: {
+        Args: {
+          a: Omit<
+            Database["public"]["Tables"]["shift_assignments"]["Row"],
+            Database["public"]["Tables"]["shift_assignments"]["ComputedFields"]
+          >
+        }
+        Returns: boolean
       }
       assignment_offer_ends: {
         Args: {
@@ -7432,6 +7473,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      choose_crew_name_as: {
+        Args: { p_actor: string; p_assignment: string }
+        Returns: Json
       }
       claim_account_deletions: {
         Args: Record<PropertyKey, never>
@@ -8376,6 +8421,7 @@ export type Database = {
           id: string
           inquiry_id: string
           reminded_at: string | null
+          removed_at: string | null
           responded_at: string | null
           sent_at: string | null
           skipped_items: string[]
@@ -8947,6 +8993,15 @@ export type Database = {
         }
         Returns: Json
       }
+      notification_item_without_removed: {
+        Args: {
+          n: Omit<
+            Database["public"]["Tables"]["notifications"]["Row"],
+            Database["public"]["Tables"]["notifications"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
       notification_other_of_booking: {
         Args: {
           b: Omit<
@@ -9039,6 +9094,11 @@ export type Database = {
         Args: { p_token_hash: string }
         Returns: Record<string, unknown>
       }
+      place_asked: {
+        Args: { p_role: string; p_shift: string }
+        Returns: number
+      }
+      place_yes: { Args: { p_role: string; p_shift: string }; Returns: number }
       plan_member: {
         Args: { p_actor: string; p_member: string; p_slots: Json }
         Returns: Json
@@ -9488,6 +9548,10 @@ export type Database = {
         Returns: {
           profile_id: string
         }[]
+      }
+      remove_ask_recipient_as: {
+        Args: { p_actor: string; p_recipient: string }
+        Returns: Json
       }
       remove_calendar_source: { Args: { p_source: string }; Returns: Json }
       remove_crew_member: {
@@ -10173,6 +10237,19 @@ export type Database = {
       }
       unassign_crew_slot: {
         Args: { p_actor: string; p_slots: string[] }
+        Returns: Json
+      }
+      update_ask_message_as: {
+        Args: {
+          p_actor: string
+          p_feedback_by: string
+          p_inquiry: string
+          p_message: string
+        }
+        Returns: Json
+      }
+      update_ask_recipient_as: {
+        Args: { p_actor: string; p_items: string[]; p_recipient: string }
         Returns: Json
       }
       update_project: {

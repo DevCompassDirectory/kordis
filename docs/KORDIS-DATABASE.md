@@ -5400,6 +5400,24 @@ Wat Inplannen leest van de ja's die op het akkoord wachten (J2 3 en 5). Schrijve
 - **`project_provisional(project)`**: voor wie het project mag plannen (`can_manage_project`). Per ja op een shift van een verstuurde uitvraag van het project, in de volgorde van binnenkomen: `responseId`, `recipientId`, `shiftId`, `roleId`, de naam, `validUntil` (akkoord kan tot en met die dag), de eigen tijden bij een ja op andere tijden, `lapsed` en `lapsedOn`. Een vervallen ja blijft een week leesbaar. `manager` zegt of de lezer eigenaar of planner is; alleen dan staan de voorwaarden erbij (`terms`: de vaste afspraak of zijn eigen voorwaarden). Een projectleider krijgt geen voorwaarden en geen prijs; een zzp'er leest niets.
 - **`crew_request_names`** geeft per crew-plek ook `slotId`, het nummer van de plek zelf, voor Terugsturen. Het zegt niets over wie er staat.
 
+### 16.9 Een uitvraag waar je aan blijft werken, en Inplannen als kiezen uit wie kan (U.9b, migratie 0108)
+
+Het ontwerp staat in `superpowers/specs/2026-12-27-uitvragen-werkbaar-design.md`. Een plek is open tot er iemand op staat; gevraagd is informatie. Een verstuurde uitvraag blijft werkbaar. De controles staan in `supabase/tests/test.sql`, N785 tot en met N796; de tegenproef heeft er twaalf bij.
+
+- **`shift_assignments.chosen_at`**: een crew-plek van een leverancier neemt de plek pas als de planner de naam koos. Wat al een naam had voor 0108, kreeg `created_at` en blijft staan. Krijgt de crew-plek een andere of geen naam, dan is de keuze weg (trigger `crew_slot_choice_reset`).
+- **`assignment_occupies(a)`**: houdt een regel een plek: wat een plek houdt (`slot_holds`), en crew alleen als hij gekozen is. Dit telt bij het kiezen, bij akkoord, bij een nieuwe uitvraag en bij bevestigen. `project_planning`, het Planbord, het Startpunt en `project_places` tonen crew pas op de plek als hij gekozen is.
+- **`place_asked(shift, rol)`** en **`place_yes(shift, rol)`**: aan hoeveel zzp'ers en leveranciers een plek in een lopende uitvraag gevraagd is zonder besluit, en hoeveel er kunnen (een open ja en een naam die nog niet gekozen is). `project_planning` en `planning_board` geven per shift en rol `asked` en `yes`; `inquired` is weg.
+- **`project_provisional(project)`**: Kan in Inplannen. Naast de ja's (`kind` `yes`) nu ook de namen van een leverancier die niet gekozen zijn (`kind` `crew`, met `assignmentId`, `slotId`, `requestId`, `supplierName` en `missing`).
+- **`choose_crew_name_as(actor, toewijzing)`**: Akkoord geven op een naam van een leverancier. Alleen eigenaar en planner, alleen op een open plek (`full`), een keer (`decided`). Wie op dezelfde shift en rol akkoord geeft, wacht op de ander (een slot op `shift_needs`).
+- **`assign_inquiry_shifts_as`**: in een uitvraag van een project begrenst nu de plek van de shift, niet de regel van de uitvraag, met hetzelfde slot. Akkoord stuurt niet meer vanzelf Dit keer niet aan de rest van een volle regel; dat doet de planner met Laten weten. `othersNotThisTime` is altijd leeg.
+- **`update_ask_recipient_as(actor, ontvanger, regels)`**: Aanpassen. Op een regel die eruit gaat, vervalt zijn antwoord; een regel die erbij komt, wordt gevraagd; zijn andere antwoorden blijven. Een regel waarop hij een klus heeft, kan er niet uit (`job`). Melding `inquiry_changed`.
+- **`remove_ask_recipient_as(actor, ontvanger)`**: Verwijderen uit de uitvraag. Zijn open antwoorden vervallen, zijn link stopt, hij leest de uitvraag niet meer (`inquiry_recipients.removed_at`); een klus blijft. Melding `inquiry_removed`.
+- **`add_ask_recipients_as(actor, uitvraag, mensen, links)`**: Mensen erbij vragen, met per persoon de regels en een link (de sleutel per relatie). Wie al gevraagd is: `already`. Wie op het project een klus heeft, staat in `passed`. Wie eerder verwijderd was, is weer gevraagd.
+- **`add_ask_places_as(actor, uitvraag, regels, ontvangers)`**: Plekken erbij; alleen de gegeven ontvangers krijgen de nieuwe regels gevraagd. Bij een leverancier blijft het `add-crew-slots`.
+- **`update_ask_message_as(actor, uitvraag, bericht, dag)`**: Bericht en terugkoppeldag. Wie nog niet antwoordde, krijgt een melding, geen mail.
+- **De bel**: `inquiry_changed` en `inquiry_removed` heten in de app `ask_changed` en `ask_removed` (`ask_kind`). Wie uit de uitvraag is gehaald, leest de uitvraag niet meer, maar wel die ene regel, zonder link (`notification_item`).
+- Een naam van een leverancier Dit keer niet geven is `withdraw-crew-slot`, zoals Plek intrekken: de leverancier hoort het. Bij een leverancier het aantal lager zetten is ook `withdraw-crew-slot`, per open plek; hoger is `add-crew-slots`. `project_asks` geeft per leverancier daarvoor `counts` (per shift en rol het aantal, gevuld en de open plekken), en per zzp'er `jobs` en `yesLines`.
+
 ## Openstaand voordat de eerste migratie draait
 
 **Besloten op 19-12 en verwerkt**

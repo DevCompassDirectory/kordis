@@ -764,7 +764,7 @@ describe("the sentences and the places (3.3)", () => {
   it("the inquiry of a project (U.3): its own sentences, to Uitvragen or Inplannen, the zzp'er to his inquiry", () => {
     const kinds = [
       "ask_received", "ask_answered", "ask_not_this_time", "ask_closed", "ask_shift_changed", "ask_lapsed", "ask_lapsing",
-      "crew_request_name_returned", "crew_request_closed",
+      "ask_changed", "ask_removed", "crew_request_name_returned", "crew_request_closed",
     ];
     for (const kind of kinds) {
       const sentence = sentenceOf(
@@ -781,7 +781,10 @@ describe("the sentences and the places (3.3)", () => {
     expect(targetOf(item({ kind: "ask_shift_changed", group: "inquiry", target: { side: "worker", inquiryId: "i1" } })))
       .toBe("/mijn-uitvragen/i1");
     expect(targetOf(item({ kind: "crew_request_name_returned", group: "crew", target: { side: "supplier", crewRequestId: "q1" } })))
-      .toBe("/aanvragen/q1");
+      .toBe("/aanvragen/q1");    // U.9: a changed inquiry to his inquiry; taken out of it, a line without a link.
+    expect(targetOf(item({ kind: "ask_changed", group: "inquiry", target: { side: "worker", inquiryId: "i1" } })))
+      .toBe("/mijn-uitvragen/i1");
+    expect(targetOf(item({ kind: "ask_removed", group: "inquiry", target: { side: "worker" } }))).toBeNull();
   });
 
   it("groups per day, newest first", () => {
