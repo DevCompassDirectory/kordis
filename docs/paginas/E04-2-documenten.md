@@ -1,10 +1,12 @@
-# E4.2 Projectdetail, Dossiers: Documenten
+# E4.2 Projectdetail, Opzet en Rond maken: Documenten
 
-Sinds 25-12 (ARCHITECTUUR 3.101) is dit een onderdeel van stap 3 van het project, Dossiers (E4.1), met de kop Documenten. Tot dan was het een eigen tab.
+Sinds 25-12 (ARCHITECTUUR 3.101) is dit een onderdeel van de stap Dossiers (E4.1), met de kop Documenten. Tot dan was het een eigen tab.
+
+Sinds 27-12 (P.24, ARCHITECTUUR 3.134) staat Documenten op twee plekken. In stap 1, Opzet, voeg je een document toe: een keer, voordat er iemand komt. Daar staat de hele lijst met Document toevoegen. In stap 4, Rond maken (E4.1), staat dezelfde lijst zonder Document toevoegen: daar volg je wie tekende.
 
 | | |
 |---|---|
-| Route | `/projecten/:id/documenten` opent Dossiers bij dit onderdeel (E4 6) |
+| Route | `/projecten/:id/documenten` opent Rond maken bij dit onderdeel (E4 6). In Opzet staat het onder Dagen en shifts |
 | Voor wie | eigenaar, planner en de projectleider van dit project |
 | Fase | M2. Nieuw |
 | Flows | KE-6 |
@@ -17,7 +19,7 @@ Documenten die iedereen op het project moet lezen en tekenen, zoals een veilighe
 
 ## 3. Wat erop staat
 
-1. **De knop Document toevoegen.**
+1. **De knop Document toevoegen.** Alleen in Opzet.
 2. **De lijst.** Per document: de naam, wanneer het is toegevoegd, of iedereen moet tekenen, en de telling: 8 van 9 getekend.
 3. **Een document uitgeklapt:** per persoon de stand (wacht, getekend met datum, weigert met reden) en de knop Herinner.
 

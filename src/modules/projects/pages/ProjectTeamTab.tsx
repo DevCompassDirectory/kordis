@@ -1,16 +1,15 @@
-// J2 Inhuur, step 2 of the project (BOUWPLAN P.9, ARCHITECTUUR 3.100, 3.101): who comes. What waits on you
-// (a concept, a proposal about the terms, tijden to agree), the planning per day, the people per person with
-// their panel, and Overzicht en bevestigen. The planner chooses open places; Wie puts his own
-// people on at once, or invites someone from his network with Persoon inhuren as a panel, or asks more people at
-// once with the panel Uitvraag (P.11); Bekijk antwoorden assigns from it. ?uitvraag=nieuw or ?uitvraag=<id> opens
-// those panels, so /uitvragen/nieuw, /uitvragen/:id and a notification land here. Crew aanvragen (P.13a) asks a
-// crew supplier for the chosen places; the names it gives wait here with Bekijk namen, and a place or the whole
-// request can be withdrawn. Of crew the company sees only the name and whether a required certificate is missing.
+// J2 Inplannen, step 3 of the project (BOUWPLAN P.9, P.24, ARCHITECTUUR 3.100, 3.101, 3.134): who comes. What
+// waits on you (a concept, a proposal about the terms, tijden to agree), the planning per day, the people per
+// person with their panel, and the overview with the way to Rond maken, where the planning is confirmed. The
+// planner chooses open places; Wie puts his own people on at once, or invites someone from his network with
+// Persoon inhuren as a panel. Asking the network and crew suppliers is step 2, Uitvragen: an old address with
+// ?uitvraag= goes there. A place of crew or the whole request can be withdrawn here. Of crew the company sees
+// only the name and whether a required certificate is missing.
 // Kordis fills nothing by itself and ranks nobody (J2 8). Archived or after the subscription ends: everything
 // readable, nothing changeable.
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { useSearchParams } from "react-router";
+import { Navigate, useLocation, useSearchParams } from "react-router";
 import { hasPermission } from "~/core/auth/permissions";
 import { useActiveParty } from "~/core/auth/activeParty";
 import { errorText } from "~/core/data/functionError";
@@ -32,17 +31,11 @@ import {
 } from "~/core/ui";
 import { DayView } from "~/modules/projects/components/team/DayView";
 import { CrewNames } from "~/modules/projects/components/team/CrewNames";
-import { CrewRequestPanel } from "~/modules/projects/components/team/CrewRequestPanel";
 import { SelectionBar } from "~/modules/projects/components/team/SelectionBar";
 import { TeamHire } from "~/modules/projects/components/team/TeamHire";
 import { TeamOverview } from "~/modules/projects/components/team/TeamOverview";
 import { WhoCanStill } from "~/modules/projects/components/team/WhoCanStill";
 import { WhoPanel } from "~/modules/projects/components/team/WhoPanel";
-import {
-  AnswersPanel,
-  fetchProjectInquiries,
-  InquiryPanel,
-} from "~/modules/inquiries";
 import { JobProposals } from "~/modules/jobs";
 import { CancelDialog } from "~/modules/projects/components/CancelDialog";
 import { MessagesDialog } from "~/modules/projects/components/MessagesDialog";
@@ -64,7 +57,6 @@ import {
 import {
   addBookingShifts,
   clearAssignment,
-  confirmPlanning,
   type CrewGroup,
   type CrewPerson,
   type CrewRequest,
@@ -82,13 +74,9 @@ import {
   type TeamPerson,
   teamPeople,
   fetchWorkerProposals,
-  type InquiryOpen,
-  inquiryFromAddress,
-  inquiryWaiting,
   keepAssignment,
   waitingNoAnswer,
   waitingCrewChanged,
-  waitingCrewNames,
   waitingCrewSignedOff,
   waitingOnTimes,
   waitingSignedOff,
@@ -132,7 +120,6 @@ export default function ProjectTeamTab() {
     roleId: string;
     remove: Set<string>;
   } | null>(null);
-  const [confirming, setConfirming] = useState(false);
   const people = useQuery({
     queryKey: ["projectPeople", project.id],
     queryFn: () => fetchPeople(project.id),
@@ -148,7 +135,6 @@ export default function ProjectTeamTab() {
     queryKey: crewRequestsKey(project.id),
     queryFn: () => fetchCrewRequests(project.id),
   });
-  const [crewAsking, setCrewAsking] = useState(false);
   const [namesOf, setNamesOf] = useState<string | null>(null);
   const [slotWithdraw, setSlotWithdraw] = useState<{
     assignmentId: string;
@@ -191,31 +177,9 @@ export default function ProjectTeamTab() {
   const canRequestCrew =
     party.status === "ready" &&
     hasPermission(party.party.role, "crew_request.manage");
-  // The inquiry per shift of this project (P.11): concepts and answers wait here; ?uitvraag= opens a panel.
-  const inquiries = useQuery({
-    queryKey: ["projectInquiries", project.id],
-    queryFn: () => fetchProjectInquiries(project.id),
-  });
-  const [inquiryChosen, setInquiry] = useState<
-    (InquiryOpen & { slots?: Slot[] }) | null
-  >(null);
+  // An inquiry is step 2 (P.24): an old address /team?uitvraag= from a mail opens it there.
+  const location = useLocation();
   const inquiryAsked = params.get("uitvraag");
-  const inquiryOpen =
-    inquiryChosen ?? inquiryFromAddress(inquiryAsked, inquiries.data);
-  const closeInquiry = () => {
-    setInquiry(null);
-    if (inquiryAsked) {
-      setParams(
-        (current) => {
-          const next = new URLSearchParams(current);
-          next.delete("uitvraag");
-          next.delete("verbinding");
-          return next;
-        },
-        { replace: true },
-      );
-    }
-  };
 
   const roleNames = useMemo(
     () => new Map((roles.data ?? []).map((r) => [r.id, r.name])),
@@ -247,6 +211,13 @@ export default function ProjectTeamTab() {
     toast.problem(text(t.key, t.values));
   };
 
+  if (inquiryAsked)
+    return (
+      <Navigate
+        replace
+        to={`${href("projectAsk", { id: project.id })}${location.search}`}
+      />
+    );
   if (planning.isError || roles.isError) {
     return (
       <ErrorState
@@ -619,16 +590,7 @@ export default function ProjectTeamTab() {
     ) : null,
   }));
 
-  // P.13a: names of a supplier, a sign-off of his crew (no button: he chooses), a changed shift he has to answer.
-  const crewNamesWaiting = waitingCrewNames(plan, crew.data).map((r) => ({
-    key: `crew-names-${r.id}`,
-    text: text("team.waiting.names", { supplier: r.supplierName }),
-    action: (
-      <Button size="sm" onClick={() => setNamesOf(r.id)}>
-        {text("team.waiting.names.action")}
-      </Button>
-    ),
-  }));
+  // P.13a: a sign-off of his crew (no button: he chooses), a changed shift he has to answer. Names wait in Uitvragen.
   const crewSignedOffWaiting = waitingCrewSignedOff(plan, crew.data).map(
     ({ request, shift, assignmentId }) => ({
       key: `crew-off-${assignmentId}`,
@@ -650,39 +612,6 @@ export default function ProjectTeamTab() {
       action: null,
     }),
   );
-
-  const inquiryWaitingRows = inquiryWaiting(inquiries.data).map((w) => ({
-    key: `inquiry-${w.kind}-${w.id}`,
-    text:
-      w.kind === "draft"
-        ? text("team.waiting.inquiryDraft")
-        : text("team.waiting.answers", { count: w.count }),
-    action:
-      w.kind === "draft" ? (
-        canEdit && canHire ? (
-          <Button
-            size="sm"
-            onClick={() => setInquiry({ kind: "draft", id: w.id })}
-          >
-            {text("team.waiting.inquiryDraft.action")}
-          </Button>
-        ) : null
-      ) : (
-        <Button
-          size="sm"
-          onClick={() => setInquiry({ kind: "answers", id: w.id })}
-        >
-          {text("team.waiting.answers.action")}
-        </Button>
-      ),
-  }));
-
-  const inquiryDone = async () => {
-    closeInquiry();
-    setSelected(new Set());
-    await refresh();
-    await queryClient.invalidateQueries({ queryKey: ["inquiries"] });
-  };
 
   const chosenShifts = slots
     .map((s) => {
@@ -728,20 +657,23 @@ export default function ProjectTeamTab() {
           }
         />
       ) : null}
-      {canEdit &&
-        totals.count.open === 0 &&
-        totals.count.asked === 0 &&
-        !plan.confirmedAt && (
-          <InlineNotice variant="neutral" title={text("team.allFilled")} />
-        )}
+      {canEdit && totals.count.open > 0 && (
+        <InlineNotice
+          variant="neutral"
+          title={text("team.plan.ask")}
+          action={
+            <Button size="sm" href={href("projectAsk", { id: project.id })}>
+              {text("team.plan.ask.action")}
+            </Button>
+          }
+        />
+      )}
 
       <WaitingList
         title={text("team.waiting.title")}
         items={[
           ...jobWaiting,
-          ...inquiryWaitingRows,
           ...proposalsWaiting,
-          ...crewNamesWaiting,
           ...signedOffWaiting,
           ...crewSignedOffWaiting,
           ...noAnswerWaiting,
@@ -751,6 +683,45 @@ export default function ProjectTeamTab() {
       />
       {canHire && <JobProposals projectId={project.id} />}
 
+      {/* The bar of Inplannen (D.7b): the view, the role and Persoon inhuren. Above both columns, so the cards
+      left and right start at the same height (27-12). */}
+      <div className="flex flex-wrap items-center gap-2" data-team-bar="">
+        <Tabs
+          variant="segmented"
+          tabs={[
+            { key: "day", label: text("team.view.day") },
+            { key: "person", label: text("team.view.person") },
+          ]}
+          active={view}
+          onChange={(key) => setView(key as View)}
+        />
+        {view === "day" && roleNames.size > 1 && (
+          <div className="w-[160px]">
+            <Select
+              name="team-role"
+              size="sm"
+              label={text("team.filter.role")}
+              value={roleFilter ?? ""}
+              onChange={(value) => setRoleFilter(value === "" ? null : value)}
+              options={[
+                { value: "", label: text("team.filter.role.all") },
+                ...[...roleNames].map(([value, label]) => ({
+                  value,
+                  label,
+                })),
+              ]}
+            />
+          </div>
+        )}
+        {canHire && canEdit && (
+          <span className="ml-auto">
+            <Button variant="primary" href={hire}>
+              {text("project.hire")}
+            </Button>
+          </span>
+        )}
+      </div>
+
       <DetailLayout
         wide
         aside={
@@ -759,7 +730,7 @@ export default function ProjectTeamTab() {
               <TeamOverview
                 planning={plan}
                 canEdit={canEdit}
-                onConfirm={() => setConfirming(true)}
+                confirmHref={href("projectDossiers", { id: project.id })}
               />
               {canEdit && (
                 <WhoCanStill
@@ -777,45 +748,6 @@ export default function ProjectTeamTab() {
         }
       >
         <div className="flex flex-col gap-3">
-          {/* The bar of Inhuur (D.7b): the view, the role and Persoon inhuren. */}
-          <div className="flex flex-wrap items-center gap-2" data-team-bar="">
-            <Tabs
-              variant="segmented"
-              tabs={[
-                { key: "day", label: text("team.view.day") },
-                { key: "person", label: text("team.view.person") },
-              ]}
-              active={view}
-              onChange={(key) => setView(key as View)}
-            />
-            {view === "day" && roleNames.size > 1 && (
-              <div className="w-[160px]">
-                <Select
-                  name="team-role"
-                  size="sm"
-                  label={text("team.filter.role")}
-                  value={roleFilter ?? ""}
-                  onChange={(value) =>
-                    setRoleFilter(value === "" ? null : value)
-                  }
-                  options={[
-                    { value: "", label: text("team.filter.role.all") },
-                    ...[...roleNames].map(([value, label]) => ({
-                      value,
-                      label,
-                    })),
-                  ]}
-                />
-              </div>
-            )}
-            {canHire && canEdit && (
-              <span className="ml-auto">
-                <Button variant="primary" href={hire}>
-                  {text("project.hire")}
-                </Button>
-              </span>
-            )}
-          </div>
           <div {...tabPanelProps(view)}>
             {view === "day" ? (
               <DayView
@@ -880,62 +812,7 @@ export default function ProjectTeamTab() {
         onClose={() => setWho(false)}
         onStaff={onStaff}
         onNetwork={onNetwork}
-        onInquiry={
-          canHire
-            ? () => {
-                setWho(false);
-                setInquiry({ kind: "new", slots });
-              }
-            : undefined
-        }
-        crew={
-          canRequestCrew && canEdit
-            ? {
-                orgId,
-                onRequest: () => {
-                  setWho(false);
-                  setCrewAsking(true);
-                },
-              }
-            : undefined
-        }
       />
-      {crewAsking && (
-        <CrewRequestPanel
-          open
-          orgId={orgId}
-          planning={plan}
-          slots={slots}
-          roleNames={roleNames}
-          onClose={() => setCrewAsking(false)}
-          onSent={() => {
-            setCrewAsking(false);
-            void doneWithSlots();
-          }}
-        />
-      )}
-      {inquiryOpen && inquiryOpen.kind !== "answers" && canEdit && (
-        <InquiryPanel
-          open
-          projectId={project.id}
-          slots={inquiryOpen.kind === "new" ? (inquiryChosen?.slots ?? []) : []}
-          inquiryId={inquiryOpen.kind === "draft" ? inquiryOpen.id : null}
-          connections={params.getAll("verbinding")}
-          lead={project.viewer === "project_lead"}
-          onClose={closeInquiry}
-          onSaved={() => void inquiryDone()}
-          onSent={() => void inquiryDone()}
-        />
-      )}
-      {inquiryOpen?.kind === "answers" && (
-        <AnswersPanel
-          open
-          inquiryId={inquiryOpen.id}
-          projectId={project.id}
-          onClose={closeInquiry}
-          onChanged={() => void refresh()}
-        />
-      )}
       {hiring && (
         <TeamHire
           open
@@ -1146,31 +1023,6 @@ export default function ProjectTeamTab() {
       {dialogs}
 
       {crewDialogs}
-
-      <ConfirmDialog
-        open={confirming}
-        onClose={() => setConfirming(false)}
-        title={text(
-          plan.confirmedAt ? "team.confirm.again" : "team.confirm.title",
-        )}
-        body={
-          <div className="flex flex-col gap-2">
-            <p className="m-0">{text("team.confirm.body")}</p>
-            {totals.count.open > 0 && (
-              <p className="m-0">
-                {text("team.confirm.open", { count: totals.count.open })}
-              </p>
-            )}
-          </div>
-        }
-        confirmVerb={text("team.confirm.confirm")}
-        onConfirm={async () => {
-          const result = await confirmPlanning(project.id);
-          if (!result.ok) throw new Error(result.error.code);
-          toast.confirm(text("team.confirm.done"));
-          await refresh();
-        }}
-      />
     </div>
   );
 }

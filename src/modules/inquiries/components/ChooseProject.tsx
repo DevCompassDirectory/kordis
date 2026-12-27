@@ -1,5 +1,5 @@
 // Uitvraag maken asks the project first (E13 10, E14 11): a project with shifts goes to the panel in its Inhuur
-// (/projecten/:id/team?uitvraag=nieuw), a project without shifts to E14 as it was, with that project. People who
+// (/projecten/:id/uitvragen?uitvraag=nieuw), a project without shifts to E14 as it was, with that project. People who
 // came along with ?verbinding= go along. So an inquiry is never both (ARCHITECTUUR 3.104).
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -32,7 +32,7 @@ export function chosenProjectPath(
   if (project.hasShifts) params.set("uitvraag", "nieuw");
   else params.set("project", project.id);
   for (const c of connections) params.append("verbinding", c);
-  return `${project.hasShifts ? href("projectTeam", { id: project.id }) : href("inquiryNew")}?${params.toString()}`;
+  return `${project.hasShifts ? href("projectAsk", { id: project.id }) : href("inquiryNew")}?${params.toString()}`;
 }
 
 export function ChooseProject({

@@ -1,5 +1,6 @@
 // E4 Project: everything the project needs before anyone is hired, on one tab (ARCHITECTUUR 3.98). First the
-// roles (E4.6), then the days with their shifts (J1). /dagen opens this tab at Dagen en shifts.
+// roles (E4.6), then the days with their shifts (J1), then the documents for everyone (E4.2, P.24). /dagen opens
+// this tab at Dagen en shifts.
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router";
 import { useActiveParty } from "~/core/auth/activeParty";
@@ -12,6 +13,7 @@ import { useProjectOutlet } from "~/modules/projects/pages/ProjectPage";
 import { usePlanning } from "~/modules/projects/usePlanning";
 import { useProjectRoles } from "~/modules/projects/useRoles";
 import ProjectDaysTab from "~/modules/projects/pages/ProjectDaysTab";
+import ProjectDocumentsTab from "~/modules/projects/pages/ProjectDocumentsTab";
 import ProjectRolesTab from "~/modules/projects/pages/ProjectRolesTab";
 
 export const daysAnchor = "dagen";
@@ -81,6 +83,11 @@ export default function ProjectPlanTab() {
               {text("project.section.days")}
             </h2>
             <ProjectDaysTab />
+          </section>
+          {/* Documenten for everyone on the project belong to the set-up (P.24): upload once, before anyone comes.
+              Who signed stands in Rond maken. */}
+          <section id="documenten-opzet" className="scroll-mt-6">
+            <ProjectDocumentsTab />
           </section>
         </div>
       </DetailLayout>

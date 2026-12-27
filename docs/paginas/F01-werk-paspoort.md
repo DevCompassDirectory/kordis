@@ -60,7 +60,7 @@ De zzp'er ziet en wijzigt alles. Een bedrijf ziet het paspoort alleen als de zzp
 - **Geen foto en geen cv.** Het paspoort is geen profiel om jezelf te verkopen. Terugblikken staan er alleen als hij dat zelf kiest (hoofdstuk 10).
 - **Op een telefoon.** Een certificaat toevoegen moet kunnen met een foto vanuit de camera.
 - **Welke bestanden.** Pdf, jpg en png, tot een grens die we bij de opslag vastleggen.
-- **Delen met je bedrijf (P.8).** Wie medewerker of crew is bij een bedrijf, krijgt per bedrijf een schakelaar. Aan zien de eigenaar en de planners daar zijn certificaten in Eigen personeel (J6) en Inhuur. Hij alleen zet het aan of uit; het staat standaard uit en gaat vanzelf uit als hij weggaat (ARCHITECTUUR 3.99).
+- **Delen met je bedrijf (P.8).** Wie medewerker of crew is bij een bedrijf, krijgt per bedrijf een schakelaar. Aan zien de eigenaar en de planners daar zijn certificaten in Eigen personeel (J6) en Inplannen. Hij alleen zet het aan of uit; het staat standaard uit en gaat vanzelf uit als hij weggaat (ARCHITECTUUR 3.99).
 
 ## 9. Open punten
 
@@ -92,7 +92,7 @@ Hij kiest voor alle terugblikken samen, niet per terugblik. Een terugblik aanpas
 - **Een terugblik gaat over het werk.** De uitkomst van een dossier staat er nooit bij, ook geen stand van een dossier, geen prijs en geen afspraak (PL-8).
 - **Zonder de naam van het bedrijf.** Een ander bedrijf ziet een terugblik zonder de naam van wie hem schreef, zonder project en zonder datum. Zo verraadt het paspoort niet voor wie hij werkte (F5 8).
 - **Tijdens een klus** ziet een bedrijf alleen wat die klus nodig heeft (7). Terugblikken horen daar niet bij, tenzij hij zijn paspoort met dat bedrijf deelt en ze toont.
-- **Terugblikken tellen nergens mee.** Niet in de volgorde in Inhuur of in het netwerk: die is op naam (J2 8).
+- **Terugblikken tellen nergens mee.** Niet in de volgorde in Inplannen of in het netwerk: die is op naam (J2 8).
 - **Geen groen en geen oranje.** Die kleuren horen alleen bij de uitkomst van een dossier.
 - **Een medewerker of collega** heeft geen blok Terugblikken: hij heeft geen klus.
 

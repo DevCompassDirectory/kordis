@@ -82,5 +82,6 @@
   "review.ask": "Hoe ging het met {name} op {projectName}?",
   "review.readable": "De terugblik van {name} bij {projectName} is te lezen",
   "shift.chainSignedOff": "{name} heeft zich afgemeld voor je shift op {date} bij {projectName}",
-  "shift.chainRemoved": "{name} staat niet meer op de shift op {date} bij {projectName}"
+  "shift.chainRemoved": "{name} staat niet meer op de shift op {date} bij {projectName}",
+  "crewRequest.more": "{orgName} vraagt plekken bij voor {projectName}"
 }

@@ -1,6 +1,6 @@
 {
   "title": "Planbord",
-  "lead": "Wie waar staat in een week, over al je projecten. Inplannen, verschuiven en leegmaken doe je in Inhuur van het project.",
+  "lead": "Wie waar staat in een week, over al je projecten. Inplannen, verschuiven en leegmaken doe je in Inplannen van het project.",
   "week.label": "Week kiezen",
   "week.title": "Week {number}",
   "week.previous": "Vorige week",
@@ -25,7 +25,7 @@
   "open.clash": "Botsing bij {name}, {role}",
   "open.over_one": "{count} persoon te veel bij {role}",
   "open.over_other": "{count} mensen te veel bij {role}",
-  "open.toTeam": "Naar Inhuur",
+  "open.toTeam": "Naar Inplannen",
   "open.showAll": "Alle {count} tonen",
   "search": "Zoek op naam",
   "filter.project": "Project",
@@ -62,7 +62,7 @@
   "legend.crew": "Bij crew van een leverancier staat geen botsing. Wie er komt, regelt de leverancier.",
   "clash.title": "Welk project open je?",
   "clash.body": "{name} staat op deze tijd op twee projecten van jullie. Kies waar je verder gaat.",
-  "clash.option": "Naar Inhuur van {project}, {shift}",
+  "clash.option": "Naar Inplannen van {project}, {shift}",
   "empty.title": "Geen projecten in deze week",
   "empty.body": "In deze week staat er op geen van je projecten een shift. Kies een andere week, of ga naar je projecten.",
   "empty.link": "Naar Projecten"

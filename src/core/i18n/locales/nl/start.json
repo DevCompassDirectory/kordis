@@ -38,7 +38,7 @@
   "banner.open_one": "{projectName} heeft nog {count} open plek.",
   "banner.open_other": "{projectName} heeft nog {count} open plekken.",
   "banner.body": "Vraag je netwerk of een leverancier, zonder het project te verlaten.",
-  "banner.action": "Naar Inhuur",
+  "banner.action": "Naar Inplannen",
   "stat.label": "Cijfers",
   "stat.running": "Lopende projecten",
   "stat.running.note": "waarvan {count} deze week",

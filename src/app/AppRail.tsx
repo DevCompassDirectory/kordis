@@ -93,7 +93,8 @@ export function AppRail({ party, parties, onSwitch, collapsed, onToggle, counts 
         />
       }
       groups={groups}
-      footer={[...adminItem, ...nav.filter((n) => n.group === "footer").map(railItem)]}
+      // Instellingen stands in the account menu at the top (D.5); the rail keeps only Beheer at its foot (27-12).
+      footer={adminItem}
     />
   );
 }

@@ -1,6 +1,6 @@
 # E4.4 Projectdetail, tab Historie
 
-Sinds 25-12 (ARCHITECTUUR 3.101) een tab naast de drie stappen van het project, met Chat (E4 3).
+Sinds 25-12 (ARCHITECTUUR 3.101) een tab naast de stappen van het project, sinds 27-12 vier (P.24), met Chat (E4 3).
 
 | | |
 |---|---|

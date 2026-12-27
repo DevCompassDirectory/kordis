@@ -15,7 +15,7 @@ Een persoon op een project zetten: wie, in welke rol, wanneer en onder welke afs
 
 ## 2. Hoe je hier komt en waar je heen gaat
 
-Van Inhuur (J2): als paneel met de gekozen shifts, of zonder shifts als pagina. Vanuit het netwerk (E12), of om verder te gaan met een concept. Na het versturen terug naar Inhuur (ARCHITECTUUR 3.101).
+Van Inplannen (J2): als paneel met de gekozen shifts, of zonder shifts als pagina. Vanuit het netwerk (E12), of om verder te gaan met een concept. Na het versturen terug naar Inplannen (ARCHITECTUUR 3.101).
 
 Wie vanuit het netwerk komt en geen project kiest, vult de periode en de plaats in. Kordis maakt dan vanzelf een project met een standaardnaam (DATABASE 5.1). Voor de planner is het een handeling.
 
@@ -23,7 +23,7 @@ Wie vanuit het netwerk komt en geen project kiest, vult de periode en de plaats 
 
 Een pagina met vier blokken onder elkaar en een samenvatting die meeloopt. Geen stappen met Volgende: alles is zichtbaar, en wat al bekend is, staat ingevuld.
 
-Onder Inhuur blijft de stap Inhuur van het project gekozen. Boven de blokken staat de titel Persoon inhuren, met rechts op dezelfde regel Naar Inhuur. Heeft de pagina de ruimte, dan staat de samenvatting met de knoppen rechts naast de blokken en blijft hij in beeld terwijl je invult. In een paneel en op een telefoon staat hij onder de blokken. Is het een pagina, dan staan Uitnodiging versturen en Als concept bewaren op een telefoon in de balk onderaan, zodat ze altijd te bereiken zijn. De samenvatting heeft ze daar dan niet nog eens. Vanaf de breedte van een tablet staan ze alleen in de samenvatting, nooit ook nog rechtsboven in de kop. In het paneel boven Inhuur blijven de knoppen in de samenvatting. Zolang er niemand is gekozen, staat er deze persoon in plaats van een naam, en in De afspraken staat dan Wie je uitnodigt.
+Onder Inplannen blijft de stap Inplannen van het project gekozen. Boven de blokken staat de titel Persoon inhuren, met rechts op dezelfde regel Naar Inplannen. Heeft de pagina de ruimte, dan staat de samenvatting met de knoppen rechts naast de blokken en blijft hij in beeld terwijl je invult. In een paneel en op een telefoon staat hij onder de blokken. Is het een pagina, dan staan Uitnodiging versturen en Als concept bewaren op een telefoon in de balk onderaan, zodat ze altijd te bereiken zijn. De samenvatting heeft ze daar dan niet nog eens. Vanaf de breedte van een tablet staan ze alleen in de samenvatting, nooit ook nog rechtsboven in de kop. In het paneel boven Inplannen blijven de knoppen in de samenvatting. Zolang er niemand is gekozen, staat er deze persoon in plaats van een naam, en in De afspraken staat dan Wie je uitnodigt.
 
 **1. Wie**
 
@@ -97,10 +97,10 @@ Onder Inhuur blijft de stap Inhuur van het project gekozen. Boven de blokken sta
 
 ## 10. Met Planning (P.2, 24-12)
 
-- **Vanuit Inhuur** (J2) opent deze pagina als paneel naast de planning, met de gekozen shifts en de rol al ingevuld. Op een telefoon is het een eigen pagina. Het adres blijft `/projecten/:id/inhuren`.
+- **Vanuit Inplannen** (J2) opent deze pagina als paneel naast de planning, met de gekozen shifts en de rol al ingevuld. Op een telefoon is het een eigen pagina. Het adres blijft `/projecten/:id/inhuren`.
 - **Blok 2, De rol**, toont in plaats van de dagen de shifts: per dag de shift met begin en eind. De planner kan er shifts bij zetten of af halen. Heeft iemand meer rollen, dan kiest hij per shift welke (PL-1).
-- **Per persoon** staat bij de shifts of hij kan: kan, bezet of onbekend, en een botsing met een ander project. Waarom hij bezet is, staat er niet. Is dat andere project van het eigen bedrijf, dan staat het erbij, zoals in Inhuur (J2 8).
-- **Na het versturen** terug naar Inhuur, met de plekken op Uitgenodigd.
+- **Per persoon** staat bij de shifts of hij kan: kan, bezet of onbekend, en een botsing met een ander project. Waarom hij bezet is, staat er niet. Is dat andere project van het eigen bedrijf, dan staat het erbij, zoals in Inplannen (J2 8).
+- **Na het versturen** terug naar Inplannen, met de plekken op Uitgenodigd.
 - **De afspraken** blijven per klus. Een shift heeft geen eigen prijs.
 - **Zonder shifts**, vanuit het menu van het project of het netwerk, werkt de pagina zoals nu, met de dagen.
 - **Vanuit een crewaanvraag** (J12) opent deze pagina als paneel voor de leverancier, als hij een zzp'er kiest. In de stand van een keten (ARCHITECTUUR 3.77): de gekozen shifts, de rol van de leverancier met de vereiste certificaten van het bedrijf, en zijn vaste afspraak met de zzp'er als die er is. Versturen gaat via `create-sub-booking`, onder de aanvraag. Op een telefoon is het een eigen pagina op `/aanvragen/:id/inhuren`. Daarna terug naar de aanvraag.

@@ -121,6 +121,15 @@ export function SlotRow({
             {how}
           </span>
         )}
+        {/* A zzp'er is confirmed once his dossier is afgerond (P.24): the place says so. */}
+        {person.waitingDossier && (
+          <span
+            data-waiting-dossier=""
+            className="truncate text-[12px] leading-4 text-text-secondary"
+          >
+            {text("team.person.waitingDossier")}
+          </span>
+        )}
         {(person.missing === true ||
           (person.kind !== "crew" && person.clash)) && (
           <span className="mt-1 flex flex-wrap gap-2">

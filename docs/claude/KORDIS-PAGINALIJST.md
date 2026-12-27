@@ -1,6 +1,8 @@
 # KORDIS-PAGINALIJST
 
-**Versie:** 0.14 (concept) | **Datum:** 25-12-2026 | **Status:** ter beoordeling
+**Versie:** 0.15 (concept) | **Datum:** 27-12-2026 | **Status:** ter beoordeling
+
+*Wijzigingen t.o.v. 0.14: het project heeft vier stappen, Opzet, Uitvragen, Inplannen en Rond maken (P.24, ARCHITECTUUR 3.134). Uitvragen is nieuw, op `/projecten/:id/uitvragen`. Inhuur heet Inplannen, Dossiers heet Rond maken. Planningsoverzicht en bevestigen (J3) staat in Rond maken. Een document voor iedereen voeg je toe in Opzet.*
 
 *Wijzigingen t.o.v. 0.13: het project heeft drie stappen, Opzet, Inhuur en Dossiers, en de tabs Chat en Historie ernaast (P.9a, ARCHITECTUUR 3.101). E4.1 heet Dossiers op `/projecten/:id/dossiers`. Documenten, Buitenland en Keten zijn onderdelen van Dossiers. Wat in Mensen over de klus ging, staat in Inhuur.*
 
@@ -122,11 +124,11 @@ Wat tijdens de pilot live gaat: A1, A2, A3, A4, A8 tot en met A13, A22 en A23, e
 | E2 | Projecten, overzicht | `/projecten` | PAGES |
 | E3 | Project aanmaken | `/projecten/nieuw` | PAGES |
 | E4 | Projectdetail | `/projecten/:id` | PAGES |
-| E4.1 | Dossiers (stap 3), was Mensen | `/projecten/:id/dossiers`, ook `/mensen` | PAGES, besluit 25-12 |
-| E4.2 | Documenten (onderdeel van Dossiers) | `/projecten/:id/documenten` | PAGES |
-| E4.3 | Buitenland (onderdeel van Dossiers) | `/projecten/:id/buitenland` | PAGES |
+| E4.1 | Rond maken (stap 4), was Dossiers en daarvoor Mensen | `/projecten/:id/dossiers`, ook `/mensen` | PAGES, besluit 25-12, hernoemd 27-12 |
+| E4.2 | Documenten (toevoegen in Opzet, wie tekende in Rond maken) | `/projecten/:id/documenten` | PAGES |
+| E4.3 | Buitenland (onderdeel van Rond maken) | `/projecten/:id/buitenland` | PAGES |
 | E4.4 | Historie (tab naast de stappen) | `/projecten/:id/historie` | PAGES |
-| E4.5 | Keten en onderaannemers (onderdeel van Dossiers) | `/projecten/:id/keten` | MASTERPLAN 4.5 |
+| E4.5 | Keten en onderaannemers (onderdeel van Rond maken) | `/projecten/:id/keten` | MASTERPLAN 4.5 |
 | E4.6 | Rollen (in Opzet, stap 1) | `/projecten/:id/rollen` | Besluit 17-12 |
 | E5 | Project bewerken | `/projecten/:id/bewerken` | Voorstel |
 | E6 | Persoon inhuren | `/projecten/:id/inhuren` | PAGES |
@@ -190,19 +192,20 @@ Het dossier van de eigen klus opent de zzp'er op E8 Dossierdetail. Een zzp'er di
 
 ## J. Planning
 
-In de kern sinds 24-12 (MASTERPLAN besluit 33), en gebouwd voor de pilot in de fase MP van het BOUWPLAN. Alles wat een planner doet, hangt aan het project, in drie stappen: Opzet (de rollen en Dagen en shifts, J1), Inhuur (J2) en Dossiers (E4.1), sinds 25-12 (ARCHITECTUUR 3.101). De uitvraag (E13 tot en met E15) is onderdeel van Inhuur. De paginadocumenten staan sinds P.2 (24-12) in `docs/paginas/`, de keuzes in ARCHITECTUUR 3.89.
+In de kern sinds 24-12 (MASTERPLAN besluit 33), en gebouwd voor de pilot in de fase MP van het BOUWPLAN. Alles wat een planner doet, hangt aan het project, sinds 27-12 in vier stappen: Opzet (de rollen, Dagen en shifts, J1, en de documenten, E4.2), Uitvragen (J2), Inplannen (J2) en Rond maken (E4.1) (ARCHITECTUUR 3.101, 3.134). De uitvraag (E13 tot en met E15) en crew aanvragen zijn onderdeel van Uitvragen. De paginadocumenten staan sinds P.2 (24-12) in `docs/paginas/`, de keuzes in ARCHITECTUUR 3.89.
 
 ### Bedrijf
 
 | Nr | Pagina | Route | Plek |
 |---|---|---|---|
 | J1 | Dagen en shifts | `/projecten/:id/dagen` opent Opzet bij Dagen en shifts | in Opzet, stap 1, onder de rollen |
-| J2 | Inhuur | `/projecten/:id/team` | stap 2 van het project. Met J3 en J7 erin, en de klus per persoon |
-| J3 | Planningsoverzicht en bevestigen | onderdeel van J2 | begroot tegenover gepland en Planning bevestigen staan in Inhuur |
+| J2 | Uitvragen | `/projecten/:id/uitvragen` | stap 2 van het project, sinds 27-12. Open plekken uitvragen en crew aanvragen, met wat terugkomt en Plekken bijvragen |
+| J2 | Inplannen, was Inhuur | `/projecten/:id/team` | stap 3 van het project. Met J7 erin, en de klus per persoon |
+| J3 | Planningsoverzicht en bevestigen | onderdeel van E4.1 | begroot tegenover gepland en Planning bevestigen staan sinds 27-12 in Rond maken. Inplannen toont het overzicht met Naar Rond maken |
 | J4 | Chat | `/projecten/:id/chat` | tab naast de stappen van het project |
 | J5 | Planbord over alle projecten | `/planning` | menu, Werk |
 | J6 | Eigen personeel | `/netwerk/personeel` | tab van Netwerk |
-| J7 | Afmeldingen en vervanging | onderdeel van J2 | een afmelding is een open plek in Inhuur; afmelden doe je in F4 of G1. Bij crew kiest de leverancier de vervanger (J12) |
+| J7 | Afmeldingen en vervanging | onderdeel van J2 | een afmelding is een open plek in Inplannen; afmelden doe je in F4 of G1. Bij crew kiest de leverancier de vervanger (J12) |
 | J8 | Berichten | `/berichten`, een gesprek op `/berichten/:soort/:id` | menu, voor iedereen |
 | J9 | Terugblik | `/terugblik`, een klus op `/terugblik/:id` | geen eigen plek: via de melding, E12, F1 en F9 |
 | J10 | Afspraken met crew-leveranciers | `/netwerk/afspraken` | tab van Netwerk |
@@ -226,13 +229,13 @@ Elk document hieronder heeft een hoofdstuk Met Planning (P.2, 24-12).
 | Bestaande pagina | Wat erbij komt |
 |---|---|
 | E3 Project aanmaken | na opslaan de stappen, op Opzet; dupliceren (PL-12) |
-| E4 Projectdetail | de drie stappen Opzet, Inhuur en Dossiers, met de tellingen in de tegels; Chat en Historie ernaast |
-| E4.1 Dossiers | alleen het dossier per persoon, met Documenten, Buitenland en Keten; de klus staat in Inhuur |
+| E4 Projectdetail | de vier stappen Opzet, Uitvragen, Inplannen en Rond maken, met de tellingen in de tegels; Chat en Historie ernaast |
+| E4.1 Rond maken | het dossier per persoon, het overzicht met Planning bevestigen (J3), wie de documenten tekende, Buitenland en Keten; de klus staat in Inplannen |
 | E5 Project bewerken | de periode zet de dagen in Dagen; korter kan niet als er mensen op die dagen staan |
-| E6 Persoon inhuren | opent als paneel vanuit Inhuur, met de shifts, en vanuit een crewaanvraag (J12) |
+| E6 Persoon inhuren | opent als paneel vanuit Inplannen, met de shifts, en vanuit een crewaanvraag (J12) |
 | E10 Netwerk | tabs Eigen personeel en Afspraken met crew-leveranciers, favorieten, notities, crew-leveranciers |
 | E12 Persoon in het netwerk | favoriet, notitie, terugblikken, inplannen |
-| E13 tot en met E15 Uitvraag | onderdeel van Inhuur: maken en antwoorden als paneel, de lijst blijft |
+| E13 tot en met E15 Uitvraag | onderdeel van Uitvragen: maken en antwoorden als paneel, de lijst blijft |
 | D1 Uitnodiging accepteren | de rol crew heet Crewlid; de rol medewerker is inplanbaar |
 | D2 Klus en dossier | accepteren per shift, een tegenvoorstel op dagen en tijden |
 | D4 Uitvraag beantwoorden | antwoorden per dag of shift |
@@ -472,4 +475,4 @@ Het beheer wordt gebouwd in stap MB van het BOUWPLAN, direct na M0 (besloten op 
 | **Deel 2: modules en platform** | **57** | **10** |
 | **Alles samen** | **143** | **22** |
 
-De pagina van een opdrachtgever blijft onderdeel van F9 en telt niet apart, net als het bewerken van een concept bij E14. Bij J tellen J3 en J7 niet apart: ze zijn onderdeel van Inhuur (J2). E14 en E15 tellen nog als pagina, al openen ze met Planning als paneel in Inhuur.
+De pagina van een opdrachtgever blijft onderdeel van F9 en telt niet apart, net als het bewerken van een concept bij E14. Bij J tellen J3 en J7 niet apart: J3 is onderdeel van Rond maken (E4.1), J7 van Inplannen (J2). Uitvragen telt niet apart: het hoort bij J2. E14 en E15 tellen nog als pagina, al openen ze met Planning als paneel in Uitvragen.

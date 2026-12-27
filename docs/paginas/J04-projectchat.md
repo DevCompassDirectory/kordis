@@ -22,7 +22,7 @@ Het bedrijf via de tab Chat van het project (E4). Iedereen via Berichten (J8), w
 ## 3. Wat erop staat
 
 1. **De regel bovenaan**, altijd: dit is voor praktische zaken. Werkinstructies horen in de opdracht, niet in de chat, en niets hiervan komt in een dossier.
-2. **Wie meeleest**, in woorden: 23 mensen lezen mee. Eigenaar, planner en projectleider openen de lijst met namen, gegroepeerd zoals in Inhuur: het bedrijf, medewerkers, zzp'ers, leveranciers. De anderen zien alleen het aantal.
+2. **Wie meeleest**, in woorden: 23 mensen lezen mee. Eigenaar, planner en projectleider openen de lijst met namen, gegroepeerd zoals in Inplannen: het bedrijf, medewerkers, zzp'ers, leveranciers. De anderen zien alleen het aantal.
 3. **De berichten**, het nieuwste onderaan, gegroepeerd per dag. Per bericht de naam uit de kaart en de tijd. Bij een bericht van de eigenaar, een planner of de projectleider staat die rol erbij, maar alleen voor wie zelf eigenaar, planner of projectleider is. Een zzp'er en een medewerker zien de naam zonder rol (8). Wat je nog niet las, begint onder een streep.
 4. **Het veld**, onderaan, met Versturen.
 
@@ -53,7 +53,7 @@ Een bericht is niet te wijzigen en niet te verwijderen, net als een bericht bij 
 
 Nieuw in stap P.4, de namen zijn een voorstel: `conversations` met de soort `project` en het project, `conversation_messages` (wie, de tekst, het moment) en `conversation_reads` (tot waar iemand las, en of hij de chat stil zette). Dezelfde tabellen dienen voor Berichten (J8).
 
-Wie meeleest, staat niet in een eigen lijst. Een functie rekent het uit, uit de plekken in Inhuur (`shift_assignments`), de klussen, de crewaanvragen, de projectleiders en de leden van het bedrijf. Wie eraf gaat, leest dus meteen niets meer. Een bericht gaat via een edge function, `post-conversation-message`, die ook de meldingen maakt. Rechtstreeks schrijven kan niet, net als bij `post-booking-message`.
+Wie meeleest, staat niet in een eigen lijst. Een functie rekent het uit, uit de plekken in Inplannen (`shift_assignments`), de klussen, de crewaanvragen, de projectleiders en de leden van het bedrijf. Wie eraf gaat, leest dus meteen niets meer. Een bericht gaat via een edge function, `post-conversation-message`, die ook de meldingen maakt. Rechtstreeks schrijven kan niet, net als bij `post-booking-message`.
 
 ## 7. Wie wat mag
 

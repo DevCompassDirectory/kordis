@@ -405,7 +405,10 @@ export function WhoPanel({
           tabs={[
             { key: "staff", label: text("team.who.tab.staff") },
             { key: "network", label: text("team.who.tab.network") },
-            { key: "inquiry", label: text("team.who.tab.inquiry") },
+            // Uitvraag only where an inquiry can start; in Inplannen asking is step 2, Uitvragen (P.24).
+            ...(onInquiry
+              ? [{ key: "inquiry", label: text("team.who.tab.inquiry") }]
+              : []),
             ...(crew
               ? [{ key: "crew", label: text("team.who.tab.crew") }]
               : []),

@@ -11,7 +11,7 @@ Rechten en patronen staan in `paginas/E00-bedrijf-rechten-en-patronen.md`. De ta
 
 ## 1. Functie
 
-De crew-leveranciers waar het bedrijf mee werkt, en met elk de vaste afspraak: een prijs per rol, voor een periode. Het bedrijf vult in wat er is besproken, de leverancier bevestigt of doet een tegenvoorstel. Bij een volgende crewaanvraag in Inhuur (J2) staat de afgesproken prijs er al.
+De crew-leveranciers waar het bedrijf mee werkt, en met elk de vaste afspraak: een prijs per rol, voor een periode. Het bedrijf vult in wat er is besproken, de leverancier bevestigt of doet een tegenvoorstel. Bij een volgende crewaanvraag in Uitvragen (J2 10) staat de afgesproken prijs er al.
 
 Wie zelf crew levert, ziet hier ook de andere kant: de bedrijven die bij hem aanvragen, met de afspraak die hij met elk heeft.
 
@@ -19,7 +19,7 @@ De vaste afspraak met een zzp'er is iets anders. Die staat bij de persoon (E12, 
 
 ## 2. Hoe je hier komt en waar je heen gaat
 
-Een tab van Netwerk (E10). Van een melding: een leverancier accepteerde, er ligt een voorstel, een afspraak is bevestigd of loopt af. Van Inhuur (J2), tab Crew aanvragen, als er nog geen leverancier is. De leverancier komt hier ook vanuit Aanvragen (J11). Crew aanvragen zelf gebeurt in Inhuur.
+Een tab van Netwerk (E10). Van een melding: een leverancier accepteerde, er ligt een voorstel, een afspraak is bevestigd of loopt af. Van Uitvragen (J2 10), bij Crew aanvragen, als er nog geen leverancier is. De leverancier komt hier ook vanuit Aanvragen (J11). Crew aanvragen zelf gebeurt in Uitvragen, de tweede stap van het project.
 
 ## 3. Wat erop staat
 
@@ -68,11 +68,11 @@ Een tab van Netwerk (E10). Van een melding: een leverancier accepteerde, er ligt
 
 - **Leeg.** De uitleg: hier staan de bedrijven die crew aan je leveren, met wat je per rol afspreekt. Met de knop.
 - **Uitgenodigd.** Naam en e-mailadres, met Herinner en Intrekken.
-- **Actief, nog geen afspraak.** Crew aanvragen kan al; in Inhuur staat dan geen prijs. De pagina wijst op Een afspraak invullen.
+- **Actief, nog geen afspraak.** Crew aanvragen kan al; in Uitvragen staat dan geen prijs. De pagina wijst op Een afspraak invullen.
 - **In gesprek.** Bij wie het voorstel ligt, en sinds wanneer.
 - **Loopt af.** 30 dagen voor de laatste dag een regel bij de afspraak, en een melding en een mail aan beide kanten. Niet als een bevestigde nieuwe afspraak de dag erna ingaat.
 - **Verlopen.** Aanvragen kan, zonder prijs, tot er een nieuwe afspraak is.
-- **Een rol zonder prijs.** In Inhuur staat bij die rol geen prijs.
+- **Een rol zonder prijs.** In Uitvragen staat bij die rol geen prijs.
 - **Een rol die het bedrijf uit Onze rollen haalt** blijft in de afspraak staan tot die eindigt.
 - **Na opzeggen.** Alles leesbaar. Geen nieuwe leverancier en geen nieuwe afspraak; de knoppen zeggen waarom en wijzen naar H4.
 - **Tijdens de pilot.** Een leverancier toevoegen kan alleen als hij al met Kordis werkt en Crew leveren aan heeft, zoals een zzp'er tijdens de pilot alleen een bedrijf uitnodigt dat al met Kordis werkt (KE-22). De pagina zegt dat voor je een adres invult.
@@ -90,7 +90,7 @@ Nieuw in stap P.4, de namen zijn een voorstel:
 - De toeslagen op `crew_agreements`, zoals in `terms_sets` (DATABASE 6.1): per soort (avond, nacht, weekend, feestdag) een percentage of een vast bedrag per uur of per dag, of niets. Ze gelden voor alle rollen van de afspraak.
 - `crew_agreement_proposals`: het spoor van wie wat voorstelde, onwijzigbaar.
 
-Functies: elke schrijfactie is een edge function met een sessie, die de functie in de database aanroept met `p_actor` (alleen voor de service role, migratie 0071) en daarna mailt: `invite-crew-supplier` (`create_supplier_invite`), `remind-crew-supplier` (`remind_supplier_invite`, 0083), `accept-crew-supplier` (`accept_supplier_connection`), `end-crew-supplier` (`end_supplier_connection`, voor Intrekken, Dit is niet voor ons en De relatie beeindigen), `propose-crew-agreement` (`propose_crew_agreement`, ook voor een tegenvoorstel en het vervangen), `respond-to-crew-agreement` (`respond_to_crew_agreement`) en `end-crew-agreement` (`end_crew_agreement`). De pagina leest met `supplier_overview` en `crew_agreement_detail`. Inhuur leest de prijs met `crew_agreement_price` voor de rol en de dag. Crew leveren aan en uit gaat met `set_crew_supply` (H4). Elke overgang loopt via een van deze functies, nooit via een losse update. De keuzes staan in ARCHITECTUUR 3.107.
+Functies: elke schrijfactie is een edge function met een sessie, die de functie in de database aanroept met `p_actor` (alleen voor de service role, migratie 0071) en daarna mailt: `invite-crew-supplier` (`create_supplier_invite`), `remind-crew-supplier` (`remind_supplier_invite`, 0083), `accept-crew-supplier` (`accept_supplier_connection`), `end-crew-supplier` (`end_supplier_connection`, voor Intrekken, Dit is niet voor ons en De relatie beeindigen), `propose-crew-agreement` (`propose_crew_agreement`, ook voor een tegenvoorstel en het vervangen), `respond-to-crew-agreement` (`respond_to_crew_agreement`) en `end-crew-agreement` (`end_crew_agreement`). De pagina leest met `supplier_overview` en `crew_agreement_detail`. Crew aanvragen leest de prijs met `crew_agreement_price` voor de rol en de dag. Crew leveren aan en uit gaat met `set_crew_supply` (H4). Elke overgang loopt via een van deze functies, nooit via een losse update. De keuzes staan in ARCHITECTUUR 3.107.
 
 ## 7. Wie wat mag
 
@@ -114,4 +114,4 @@ Het bedrijf ziet van de leverancier de kaart en de afspraak die het zelf met hem
 
 ## Klaar wanneer
 
-Een planner legt met een crew-leverancier in een paar minuten vast wat ze per rol voor een jaar afspraken, de leverancier bevestigt, en bij de volgende crewaanvraag in Inhuur staat de prijs per rol erbij.
+Een planner legt met een crew-leverancier in een paar minuten vast wat ze per rol voor een jaar afspraken, de leverancier bevestigt, en bij de volgende crewaanvraag in Uitvragen staat de prijs per rol erbij.

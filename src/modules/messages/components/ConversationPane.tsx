@@ -160,25 +160,56 @@ export function ConversationPane({
     "data-closed": model.closed ? "" : undefined,
   };
 
+  // The tab Chat of a project (J4, 27-12): the conversation on the left as a chat app, the information on the right:
+  // who reads along, the rule and Stil zetten. On a phone the information stands above the chat.
   if (variant === "project") {
     return (
-      <div {...data}>
-        <Card
-          title={text("chat.heading")}
-          as="h2"
-          region
-          action={
-            <Button
-              variant="secondary"
-              loading={muting}
-              onClick={() => void toggleMute()}
-            >
-              {muteLabel}
-            </Button>
-          }
-        >
-          <div className={`flex flex-col gap-4 ${fieldAsFooter}`}>{body}</div>
+      <div
+        {...data}
+        className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start"
+      >
+        <Card title={text("chat.heading")} as="h2" region>
+          <MessageThread
+            key={model.key}
+            layout="chat"
+            space={space}
+            messages={model.messages}
+            lastReadAt={model.lastReadAt}
+            fieldLabel={model.fieldLabel}
+            empty={model.empty}
+            onSend={
+              model.closed && model.kind !== "job" ? undefined : thread.send
+            }
+          />
         </Card>
+        <div className="max-lg:order-first">
+          <Card title={text("chat.about")} as="h2" region>
+            <div className="flex flex-col gap-4">
+              {model.muted && (
+                <p className="m-0 text-[13px] leading-5 text-text-secondary">
+                  {text(`${space}.muted`)}
+                </p>
+              )}
+              {model.readers && (
+                <ReaderCount
+                  count={model.readers.count}
+                  names={model.readers.names}
+                  projectName={model.readers.projectName}
+                />
+              )}
+              <ThreadNotice rules={model.rules} closed={model.closed} />
+              <div>
+                <Button
+                  variant="secondary"
+                  loading={muting}
+                  onClick={() => void toggleMute()}
+                >
+                  {muteLabel}
+                </Button>
+              </div>
+            </div>
+          </Card>
+        </div>
       </div>
     );
   }

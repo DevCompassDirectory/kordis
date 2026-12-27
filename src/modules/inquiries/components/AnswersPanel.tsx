@@ -323,7 +323,7 @@ function Answers({
                 <Button
                   variant="ghost"
                   size="sm"
-                  href={`${href("projectTeam", { id: p.id })}?uitvraag=${answers.id}`}
+                  href={`${href("projectAsk", { id: p.id })}?uitvraag=${answers.id}`}
                 >
                   {text("inquiry.projects.toTeam", { project: p.name })}
                 </Button>

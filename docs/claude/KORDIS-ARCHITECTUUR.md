@@ -1800,6 +1800,8 @@ Bij P.9 (J2, J3 en E6 met shifts). Wat er nog niet in de documenten stond, met d
 
 ### 3.101 Het project in drie stappen (25-12)
 
+Sinds 27-12 zijn het vier stappen: 3.134.
+
 Bij P.9a. Pascal vond het project rommelig: je zag slecht wat je aan het doen was en waarvoor, en de klus, de planning en het dossier liepen door elkaar. Besloten op 25-12 (Akkoord, schrijf P.9a). Dit gaat boven 3.98 en 3.100 waar die over de tabs van het project gaan. De documenten staan in E4, E4.1 en J2; gebouwd wordt het in P.9b.
 
 | Onderwerp | Keuze |
@@ -2465,3 +2467,28 @@ Eigen personeel is iedereen die actief lid is van het bedrijf, behalve crew (3.9
 | Wat zoek je: een regel per rol op dezelfde shift over al zijn dagen, met Per dag kiezen | Een groot project werd een lange lijst van dagen. Dezelfde shift is dezelfde naam, hetzelfde uur van de dag en dezelfde lengte. Aanvinken en Plekken staan in de regel zelf, er staat geen tweede lijst boven, en elke regel houdt zijn hoogte |
 | Aan wie: zoeken, Alleen wie op alle gevraagde dagen kan, Kies deze, en een korte regel per persoon | Met veertig mensen in het netwerk was het zoeken. Wie niets invulde telt als beschikbaar (3.82). De strook per dag alleen bij wie gekozen is. De lijst schuift binnen de kaart |
 | De titel mag leeg blijven in het paneel | De uitvraag hoort bij het project. Leeg heet hij naar de projecten van zijn regels (`shiftTitle`). De database vraagt nog steeds een titel bij versturen; de app vult hem. De losse uitvraag op `/uitvragen/nieuw` houdt de titel verplicht |
+
+### 3.134 De planning in vier stappen (27-12, P.24)
+
+Pascal: uitvragen is de eerste stap na de dagen, pas als mensen terugkoppelen plan je ze in, en als de planning rond is bevestig je. Besloten op 27-12 (Vier stappen, Afgerond is genoeg, Allebei in stap 2, Als crew-leverancier, Ja, plekken bijvragen; Ja, bouw P.24). Dit gaat boven 3.101 waar die over de stappen van het project gaat.
+
+| Onderwerp | Keuze | Waarom |
+|---|---|---|
+| De stappen | 1 Opzet (gegevens, rollen, dagen en shifts, documenten), 2 Uitvragen (`/projecten/:id/uitvragen`), 3 Inplannen (`/team`, was Inhuur), 4 Rond maken (`/dossiers`, was Dossiers). Daarna Chat en Historie | De volgorde van het werk van de planner, zonder dat hij een andere pagina opent |
+| Waar een project opent | Opzet zolang er geen rol of shift is; Uitvragen als er shifts zijn en nog niemand op een plek staat of gevraagd is; daarna waar iets op je wacht, Inplannen eerst | Wie net zijn shifts heeft, gaat mensen vragen |
+| Wat in Uitvragen staat | Wat op je wacht (een concept, antwoorden, namen van een leverancier), Open plekken per dag met een vinkje per shift en rol en een per dag, Uitvraag maken en Crew aanvragen op de keuze, de uitvragen van dit project en de crewaanvragen | Allebei in stap 2: een uitvraag aan mensen en een aanvraag bij een leverancier zijn allebei vragen |
+| De tab Uitvragen telt | wat er op je wacht: antwoorden, concepten en namen. De rij op Projecten (E2) telt hem niet | Een getal op de tab zegt waar je moet zijn; E2 houdt zijn drie stappen tot het ontwerp van D.8 |
+| Oude adressen | `/team?uitvraag=` gaat naar `/uitvragen` met dezelfde vraag | Een link in een verstuurde mail verandert nooit |
+| Inplannen | Eigen mensen en wie ja zei, begroot tegenover gepland, en Naar Rond maken. Zonder Uitvraag en Crew aanvragen in het paneel Wie, en zonder Planning bevestigen. Zolang er plekken open zijn: Naar Uitvragen | Een plek per handeling |
+| Documenten | Toevoegen in Opzet; Rond maken toont wie tekende | Je zet een document klaar voordat er iemand komt |
+| Bevestigen | In Rond maken, naast de dossiers. Eigen personeel en crew van een leverancier direct. Een zzp'er pas als zijn dossier is afgerond: een dossier met een uitkomst, concept of vastgelegd. Wie door een zzp'er is meegenomen, als het dossier van die zzp'er is afgerond | Afgerond is genoeg: vastleggen en tekenen mogen erna. De jurist kijkt mee (ACTIES-PASCAL 8, punt 10) |
+| Wie wacht | Krijgt geen `confirmed_at` en geen melding. Op zijn plek staat Wacht op dossier; het overzicht en de dialoog tellen de mensen, een per klus. Het project krijgt `planning_confirmed_at` ook als er iemand wacht | Wat klaar is, ligt vast. Wie wacht, bevestig je met nog een keer bevestigen |
+| Een zzp'er met een groep | Zet Crew leveren aan (H4). Niets nieuws | Crew leveren heeft de plekken, de namen en de dossiers al |
+| Plekken bijvragen | Op een lopende aanvraag (nieuw, gezien of beantwoord) kies je open plekken en zet ze in dezelfde aanvraag, via `add-crew-slots`. Tegen de prijs van de afspraak, zoals bij aanvragen. Beantwoord gaat terug naar gezien. De leverancier krijgt `crew_request_more`, met wie vroeg als `detail_id`, en de mail `crew.requestMore`. Ten hoogste 100 per regel en 500 plekken in een aanvraag | Een tweede aanvraag voor dezelfde leverancier en hetzelfde project is dubbel werk aan beide kanten |
+| Het menu | Uitvragen staat onder Plannen, na het Planbord: Projecten, Planbord, Uitvragen, Agenda | Uitvragen is plannen. Het Planbord blijft direct na Projecten (J5 2) |
+| De regel met de gegevens | De periode, de plaats en de projectleider staan alleen in Opzet: naast de eigenschappen vanaf 1024 pixels, daaronder als regel. De andere stappen, Chat en Historie beginnen met hun werk | Pascal, 27-12: de regel herhaalde wat in de kop en in Opzet staat |
+| De balk van Inplannen | Per dag of per persoon, de rol en Persoon inhuren staan boven beide kolommen. Het overzicht begint op dezelfde hoogte als de eerste kaart | Pascal, 27-12 |
+| De knoppen van Open plekken | Crew aanvragen en Uitvraag maken staan onderaan de kaart, met het aantal gekozen plekken en Keuze wissen | Je kiest eerst de plekken, dan wat je ermee doet |
+| Instellingen | Alleen in het accountmenu bovenaan. Onderaan het menu staat alleen Beheer | Pascal, 27-12: het stond er twee keer |
+| De chat van het project | Links het gesprek als in een chat-app: berichten van anderen links met hun initialen, eigen berichten rechts in de kleur van een knop, de tijd in het bericht. Het gesprek schuift in zijn eigen vak, zodat de pagina niet springt. Onderaan een balk met emoji, het veld van een regel dat meegroeit tot zes regels, en Bericht versturen. Enter verstuurt, Shift en Enter geeft een nieuwe regel. Rechts Over deze chat: wie meeleest, de regel en Stil zetten. Op een telefoon staat de info boven de chat. Emoji zijn tekens in het bericht; de database telde ze al als tekst. Berichten en de chat op een klus houden hun vorm | Pascal, 27-12 |
+| Meldingen van een leverancier | Namen gegeven, een nieuwe naam, niet gevuld en afgewezen openen Uitvragen van het project. Een wijziging van een shift met crew blijft op Inplannen | Daar staat de aanvraag |

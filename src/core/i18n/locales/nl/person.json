@@ -63,5 +63,8 @@
   "reviews.all": "Naar Terugblik",
   "passport.reviews.title": "Terugblik van andere opdrachtgevers",
   "passport.reviews.note": "{name} toont dit op zijn paspoort. Je ziet niet van welke opdrachtgever het is, en niet het project of de datum.",
-  "passport.reviews.empty": "Nog niets van andere opdrachtgevers."
+  "passport.reviews.empty": "Nog niets van andere opdrachtgevers.",
+  "plan.done_one": "{name} is uitgenodigd voor {count} shift op {project}. De plek staat in Inplannen op Uitgenodigd.",
+  "plan.done_other": "{name} is uitgenodigd voor {count} shifts op {project}. De plekken staan in Inplannen op Uitgenodigd.",
+  "plan.done.link": "Naar Inplannen van {project}"
 }

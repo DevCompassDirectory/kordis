@@ -3,7 +3,8 @@
 // with a fixed agreement each role shows the agreed price without btw and the surcharges, without one no price
 // (D11: crew_agreement_price per role on its first chosen day). An optional message. Versturen goes through
 // request-crew: the supplier gets a notification and the places show Aangevraagd. Only owner and planner open it;
-// a project lead sees no price (E00 open point 2).
+// a project lead sees no price (E00 open point 2). With addTo it is Plekken bijvragen (P.24): the supplier of that
+// request, no choice and no message, through add-crew-slots into the same request.
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { errorText } from "~/core/data/functionError";
@@ -11,6 +12,7 @@ import { formatMoney, formatShortDay } from "~/core/i18n/format";
 import type { TextKey } from "~/core/i18n/resources";
 import { useText } from "~/core/i18n/useText";
 import { useShiftText } from "~/core/patterns";
+import { href } from "~/core/routing/paths";
 import {
   Button,
   DefinitionRow,
@@ -28,6 +30,8 @@ import {
   crewAsks,
   crewSuppliersKey,
   fetchCrewPrice,
+  addCrewSlots,
+  type CrewRequest,
   fetchCrewSuppliers,
   requestCrew,
   type Slot,
@@ -39,6 +43,8 @@ export interface CrewRequestPanelProps {
   planning: Planning;
   slots: Slot[];
   roleNames: Map<string, string>;
+  /** Plekken bijvragen in this running request instead of a new one. */
+  addTo?: CrewRequest;
   onClose: () => void;
   onSent: () => void;
 }
@@ -89,6 +95,7 @@ export function CrewRequestPanel({
   planning,
   slots,
   roleNames,
+  addTo,
   onClose,
   onSent,
 }: CrewRequestPanelProps) {
@@ -104,9 +111,12 @@ export function CrewRequestPanel({
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
   const list = suppliers.data ?? [];
-  const connectionId =
-    chosen ?? (list.length === 1 ? list[0]!.connectionId : null);
-  const supplier = list.find((s) => s.connectionId === connectionId) ?? null;
+  const connectionId = addTo
+    ? addTo.supplierConnectionId
+    : (chosen ?? (list.length === 1 ? list[0]!.connectionId : null));
+  const supplier = addTo
+    ? { connectionId: addTo.supplierConnectionId, name: addTo.supplierName }
+    : (list.find((s) => s.connectionId === connectionId) ?? null);
 
   const asks = crewAsks(planning, slots)
     .map((ask) => ({
@@ -143,17 +153,26 @@ export function CrewRequestPanel({
     if (!supplier || asks.length === 0) return;
     setSending(true);
     try {
-      const result = await requestCrew(
-        supplier.connectionId,
-        asks.map(({ ask }) => ask),
-        message.trim() === "" ? null : message.trim(),
-      );
+      const result = addTo
+        ? await addCrewSlots(
+            addTo.id,
+            asks.map(({ ask }) => ask),
+          )
+        : await requestCrew(
+            supplier.connectionId,
+            asks.map(({ ask }) => ask),
+            message.trim() === "" ? null : message.trim(),
+          );
       if (!result.ok) {
         const t = errorText(result.error);
         toast.problem(text(t.key, t.values));
         return;
       }
-      toast.confirm(text("team.crew.done", { supplier: supplier.name }));
+      toast.confirm(
+        text(addTo ? "team.crew.more.done" : "team.crew.done", {
+          supplier: supplier.name,
+        }),
+      );
       setMessage("");
       setChosen(null);
       onSent();
@@ -173,21 +192,45 @@ export function CrewRequestPanel({
       );
     }
     if (!suppliers.data) return <Skeleton shape="card" />;
-    return (
-      <div data-crew-request="" className="flex flex-col gap-5">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={text("team.crew.supplier")}>
-            <Select
-              name="crew-supplier"
-              value={connectionId}
-              onChange={(value) => setChosen(value)}
-              options={list.map((s) => ({
-                value: s.connectionId,
-                label: s.name,
-              }))}
-            />
-          </Field>
+    // No crew supplier yet: the way to Afspraken met crew-leveranciers (J10), as the Wie panel did.
+    if (!addTo && suppliers.data.length === 0) {
+      return (
+        <div data-crew-request="none" className="flex flex-col gap-3">
+          <p className="m-0 text-[14px] leading-[22px] text-text-secondary">
+            {text("team.crew.supplier.none")}
+          </p>
+          <div>
+            <Button href={href("networkSuppliers")}>
+              {text("team.crew.supplier.none.link")}
+            </Button>
+          </div>
         </div>
+      );
+    }
+    return (
+      <div
+        data-crew-request={addTo ? "more" : ""}
+        className="flex flex-col gap-5"
+      >
+        {addTo ? (
+          <p className="m-0 text-[14px] leading-[22px] text-text-secondary">
+            {text("team.crew.more.lead", { supplier: addTo.supplierName })}
+          </p>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label={text("team.crew.supplier")}>
+              <Select
+                name="crew-supplier"
+                value={connectionId}
+                onChange={(value) => setChosen(value)}
+                options={list.map((s) => ({
+                  value: s.connectionId,
+                  label: s.name,
+                }))}
+              />
+            </Field>
+          </div>
+        )}
 
         <section className="flex flex-col gap-2">
           <h3 className="m-0 text-[14px] leading-5 font-semibold">
@@ -257,14 +300,16 @@ export function CrewRequestPanel({
           </section>
         )}
 
-        <Field label={text("team.crew.message")} optional>
-          <Textarea
-            name="crew-message"
-            value={message}
-            onChange={setMessage}
-            rows={3}
-          />
-        </Field>
+        {!addTo && (
+          <Field label={text("team.crew.message")} optional>
+            <Textarea
+              name="crew-message"
+              value={message}
+              onChange={setMessage}
+              rows={3}
+            />
+          </Field>
+        )}
       </div>
     );
   };
@@ -273,7 +318,11 @@ export function CrewRequestPanel({
     <SidePanel
       open={open}
       onClose={onClose}
-      title={text("team.crew.title")}
+      title={
+        addTo
+          ? text("team.crew.more.title", { supplier: addTo.supplierName })
+          : text("team.crew.title")
+      }
       wide
       // The handling of the panel stands in its footer (rule 7), full width on a phone (rule 12).
       footer={
@@ -285,7 +334,7 @@ export function CrewRequestPanel({
             disabled={!supplier || asks.length === 0 || sending}
             onClick={() => void send()}
           >
-            {text("team.crew.send")}
+            {text(addTo ? "team.crew.more.send" : "team.crew.send")}
           </Button>
         ) : undefined
       }

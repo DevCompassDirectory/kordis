@@ -1,10 +1,10 @@
-# E4.3 Projectdetail, Dossiers: Buitenland
+# E4.3 Projectdetail, Rond maken: Buitenland
 
-Sinds 25-12 (ARCHITECTUUR 3.101) is dit een onderdeel van stap 3 van het project, Dossiers (E4.1), met de kop Buitenland. Tot dan was het een eigen tab.
+Sinds 25-12 (ARCHITECTUUR 3.101) is dit een onderdeel van stap 3 van het project, Dossiers (E4.1), met de kop Buitenland. Tot dan was het een eigen tab. Sinds 27-12 heet die stap Rond maken en is hij stap 4 (P.24, ARCHITECTUUR 3.134).
 
 | | |
 |---|---|
-| Route | `/projecten/:id/buitenland` opent Dossiers bij dit onderdeel (E4 6) |
+| Route | `/projecten/:id/buitenland` opent Rond maken bij dit onderdeel (E4 6) |
 | Voor wie | eigenaar, planner en de projectleider van dit project |
 | Fase | M2. Nieuw |
 | Flows | KE-4 |

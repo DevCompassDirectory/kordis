@@ -1,17 +1,19 @@
-// E4.1 Dossiers, step 3 of the project (ARCHITECTUUR 3.101): is it arranged? On top what waits on you, Afronden
-// and Vastleggen; then everyone who accepted, per role, with where his dossier stands and the one next action;
-// then the parts for everyone: Documenten, and Buitenland and Keten when they apply. Who has not answered,
-// employees and crew stand in Inhuur (J2). The list refreshes itself: a change of a job is a signal.
+// E4.1 Rond maken, step 4 of the project (ARCHITECTUUR 3.101, 3.134): is it arranged? On top what waits on you,
+// Afronden and Vastleggen; then everyone who accepted, per role, with where his dossier stands and the one next
+// action; beside it the overview with Planning bevestigen (J3): who is ready is confirmed, a zzp'er once his
+// dossier is afgerond. Then the parts for everyone: Documenten, and Buitenland and Keten when they apply. Who has
+// not answered, employees and crew stand in Inplannen (J2). The list refreshes itself: a change of a job is a signal.
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router";
 import "~/core/i18n/projects";
 import { useText } from "~/core/i18n/useText";
-import { personStepColumns, WaitingList } from "~/core/patterns";
+import { DetailLayout, personStepColumns, WaitingList } from "~/core/patterns";
 import { href } from "~/core/routing/paths";
 import {
   Button,
   Card,
+  ConfirmDialog,
   EmptyState,
   ErrorState,
   InlineNotice,
@@ -23,6 +25,13 @@ import {
 import { fetchProjectAbroad } from "~/modules/projects/abroad";
 import { fetchProjectChain, hasChain } from "~/modules/projects/chain";
 import { MessagesDialog } from "~/modules/projects/components/MessagesDialog";
+import { TeamOverview } from "~/modules/projects/components/team/TeamOverview";
+import { planningTotals } from "~/modules/projects/planning";
+import {
+  confirmPlanning,
+  waitingDossierPeople,
+} from "~/modules/projects/team";
+import { planningKey, usePlanning } from "~/modules/projects/usePlanning";
 import { PersonRow } from "~/modules/projects/components/PersonRow";
 import {
   fetchPeople,
@@ -65,6 +74,9 @@ export default function ProjectDossiersTab() {
   });
   const { refetch } = people;
   const [messaging, setMessaging] = useState<PeoplePerson | null>(null);
+  // Planning bevestigen (P.24): the overview of the places, and who waits on his dossier before he is confirmed.
+  const planning = usePlanning(project.id);
+  const [confirming, setConfirming] = useState(false);
 
   useEffect(
     () =>
@@ -79,7 +91,12 @@ export default function ProjectDossiersTab() {
   const refresh = () => {
     void refetch();
     void queryClient.invalidateQueries({ queryKey: projectKey(project.id) });
+    void queryClient.invalidateQueries({ queryKey: planningKey(project.id) });
   };
+  const plan = planning.data ?? null;
+  const canConfirm = Boolean(plan?.open && !project.archivedAt);
+  const waitingDossier = plan ? waitingDossierPeople(plan).length : 0;
+  const openCount = plan ? planningTotals(plan).count.open : 0;
 
   // An old address such as /documenten arrives with its part as anchor (E4 6).
   const location = useLocation();
@@ -134,11 +151,27 @@ export default function ProjectDossiersTab() {
   return (
     <div data-tab="dossiers" className="flex flex-col gap-8">
       {people.data && <CompletedNotice data={people.data} />}
-      {body}
+      {plan && plan.shifts.length > 0 ? (
+        <DetailLayout
+          wide
+          aside={
+            <TeamOverview
+              planning={plan}
+              canEdit={canConfirm}
+              onConfirm={() => setConfirming(true)}
+              waitingDossier={waitingDossier}
+            />
+          }
+        >
+          {body}
+        </DetailLayout>
+      ) : (
+        body
+      )}
       <div ref={sections} className="flex flex-col gap-8">
         {/* Documenten is one card with its title in the header; the part keeps its anchor. */}
         <Section id={documentsAnchor}>
-          <ProjectDocumentsTab />
+          <ProjectDocumentsTab add={false} />
         </Section>
         {abroad.data?.active && (
           <Section id={abroadAnchor} title={text("project.section.abroad")}>
@@ -156,6 +189,44 @@ export default function ProjectDossiersTab() {
           person={messaging}
           onClose={() => setMessaging(null)}
           onSent={refresh}
+        />
+      )}
+      {plan && (
+        <ConfirmDialog
+          open={confirming}
+          onClose={() => setConfirming(false)}
+          title={text(
+            plan.confirmedAt ? "team.confirm.again" : "team.confirm.title",
+          )}
+          body={
+            <div className="flex flex-col gap-2">
+              <p className="m-0">{text("team.confirm.body")}</p>
+              {waitingDossier > 0 && (
+                <p className="m-0" data-confirm-waiting={waitingDossier}>
+                  {text("team.confirm.waitingDossier", {
+                    count: waitingDossier,
+                  })}
+                </p>
+              )}
+              {openCount > 0 && (
+                <p className="m-0">
+                  {text("team.confirm.open", { count: openCount })}
+                </p>
+              )}
+            </div>
+          }
+          confirmVerb={text("team.confirm.confirm")}
+          onConfirm={async () => {
+            const result = await confirmPlanning(project.id);
+            if (!result.ok) throw new Error(result.error.code);
+            const still = result.data.waitingDossier ?? 0;
+            toast.confirm(
+              still > 0
+                ? text("team.confirm.done.waiting", { count: still })
+                : text("team.confirm.done"),
+            );
+            refresh();
+          }}
         />
       )}
     </div>

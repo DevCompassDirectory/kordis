@@ -30,8 +30,8 @@ describe("the navigation per kind of company (COMPONENTS 5.4)", () => {
   it("a company", () => {
     expect(labels(party({}))).toEqual([
       ["home", "Startpunt"],
-      ...["Projecten", "Planbord", "Agenda"].map((l) => ["plan", l]),
-      ...["Uitvragen", "Netwerk", "Dossiers"].map((l) => ["people", l]),
+      ...["Projecten", "Planbord", "Uitvragen", "Agenda"].map((l) => ["plan", l]),
+      ...["Netwerk", "Dossiers"].map((l) => ["people", l]),
       ["everyone", "Paspoort"],
       ...everyone,
     ]);
@@ -57,7 +57,7 @@ describe("the navigation per kind of company (COMPONENTS 5.4)", () => {
 
   it("follows the role (E00 1)", () => {
     const work = (role: ActiveParty["role"]) => labels(party({ role })).filter(([g]) => g !== "everyone" && g !== "footer").map(([, l]) => l);
-    expect(work("planner")).toEqual(["Startpunt", "Projecten", "Planbord", "Agenda", "Uitvragen", "Netwerk", "Dossiers"]);
+    expect(work("planner")).toEqual(["Startpunt", "Projecten", "Planbord", "Uitvragen", "Agenda", "Netwerk", "Dossiers"]);
     expect(work("project_lead")).toEqual(["Startpunt", "Projecten", "Agenda", "Netwerk", "Dossiers"]);
     expect(work("employee")).toEqual(["Startpunt", "Agenda"]);
     expect(work("crew")).toEqual(["Startpunt", "Agenda"]);
@@ -76,7 +76,7 @@ describe("the navigation per kind of company (COMPONENTS 5.4)", () => {
     // A sole trader who hires himself has the rights of the owner (E00 1).
     expect(crew(party({ kind: "sole_trader", canHostProjects: true, canSupplyCrew: true, crewSupplySince: since }))).toEqual(["Aanvragen", "Mijn crew"]);
     // After Plannen and Mensen, before Voor jou.
-    expect(buildNavigation(party({ crewSupplySince: since })).map((i) => i.group)).toEqual(["home", "plan", "plan", "plan", "people", "people", "people", "crew", "crew", "everyone", "everyone", "everyone", "everyone", "footer"]);
+    expect(buildNavigation(party({ crewSupplySince: since })).map((i) => i.group)).toEqual(["home", "plan", "plan", "plan", "plan", "people", "people", "crew", "crew", "everyone", "everyone", "everyone", "everyone", "footer"]);
     expect(visibleNavigation(party({ crewSupplySince: since })).map((i) => i.route)).toContain("crewRequests");
   });
 
@@ -90,7 +90,7 @@ describe("the navigation per kind of company (COMPONENTS 5.4)", () => {
   it("shows a part once its page exists, and every built page has a route", () => {
     // In the order of the navigation: only the parts whose page is built.
     expect(visibleNavigation(party({})).map((i) => i.route)).toEqual(buildNavigation(party({})).map((i) => i.route).filter((k) => builtPages.has(k)));
-    expect(visibleNavigation(party({})).map((i) => i.route)).toEqual(["start", "projects", "planBoard", "agenda", "inquiries", "network", "dossiers", "passport", "messages", "signing", "notifications", "settings"]);
+    expect(visibleNavigation(party({})).map((i) => i.route)).toEqual(["start", "projects", "planBoard", "inquiries", "agenda", "network", "dossiers", "passport", "messages", "signing", "notifications", "settings"]);
     expect(visibleNavigation(party({ kind: "sole_trader" })).map((i) => i.route)).toContain("clients");
     expect(visibleNavigation(party({ kind: "sole_trader" })).map((i) => i.route)).toContain("myInquiries");
     const routes = readFileSync(new URL("../routes.ts", import.meta.url), "utf8");

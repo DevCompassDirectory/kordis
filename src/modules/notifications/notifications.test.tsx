@@ -694,6 +694,16 @@ describe("the sentences and the places (3.3)", () => {
           target: { side: "hiring", projectId: "p1", tab: "team" },
         }),
       ),
+    ).toBe("/projecten/p1/uitvragen");
+    // A change on a shift of crew is about who comes: that stays in Inplannen.
+    expect(
+      targetOf(
+        item({
+          kind: "crew_request_shift_changed",
+          group: "planning",
+          target: { side: "hiring", projectId: "p1", tab: "team" },
+        }),
+      ),
     ).toBe("/projecten/p1/team");
     expect(
       targetOf(

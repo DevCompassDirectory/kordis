@@ -1,10 +1,10 @@
-# E4.5 Projectdetail, Dossiers: Keten
+# E4.5 Projectdetail, Rond maken: Keten
 
-Sinds 25-12 (ARCHITECTUUR 3.101) is dit een onderdeel van stap 3 van het project, Dossiers (E4.1), met de kop Keten. Tot dan was het een eigen tab.
+Sinds 25-12 (ARCHITECTUUR 3.101) is dit een onderdeel van stap 3 van het project, Dossiers (E4.1), met de kop Keten. Tot dan was het een eigen tab. Sinds 27-12 heet die stap Rond maken en is hij stap 4 (P.24, ARCHITECTUUR 3.134).
 
 | | |
 |---|---|
-| Route | `/projecten/:id/keten` opent Dossiers bij dit onderdeel (E4 6) |
+| Route | `/projecten/:id/keten` opent Rond maken bij dit onderdeel (E4 6) |
 | Voor wie | eigenaar, planner en de projectleider van dit project |
 | Fase | M2. Nieuw |
 | Flows | KE-5 |
@@ -37,7 +37,7 @@ Laten zien wie er via een ander op het project staat. Huurt het bedrijf A in en 
 | Handeling | Wat er gebeurt |
 |---|---|
 | Een bericht sturen aan de hoofdopdrachtnemer | bij zijn klus, bijvoorbeeld over een ontbrekend certificaat |
-| De klus van de hoofdopdrachtnemer openen | naar zijn paneel in Inhuur (J2) |
+| De klus van de hoofdopdrachtnemer openen | naar zijn paneel in Inplannen (J2) |
 
 Het bedrijf kan in een keten niets wijzigen. De schakels daaronder zijn van de hoofdopdrachtnemer.
 

@@ -195,13 +195,13 @@ describe("MessageThread", () => {
     const hint = thread.querySelector("[data-thread-hint]")!;
     expect(hint.parentElement).toBe(send.parentElement!.parentElement);
     const field = screen.getByLabelText("Bericht aan iedereen in de chat");
-    expect(field).toHaveAccessibleDescription(/Alleen tekst, tot 4000 tekens/);
+    expect(field).toHaveAccessibleDescription(/Tekst en emoji, tot 4000 tekens/);
     // When sending fails, the field is described by the error and still by the hint.
     await user.type(field, "Hallo");
     await user.click(send);
     expect(await screen.findByText("Probeer het opnieuw.")).toBeTruthy();
     expect(field).toHaveAccessibleDescription(
-      /Probeer het opnieuw\..*Alleen tekst/,
+      /Probeer het opnieuw\..*Tekst en emoji/,
     );
   });
 

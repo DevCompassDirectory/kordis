@@ -41,7 +41,7 @@
   "arrived": "Nieuw bericht van {name}",
   "rule.worker": "Berichten zijn voor afstemming. Werkinstructies horen in de opdracht, niet in een bericht. Niets hiervan komt in een dossier.",
   "field.label": "Bericht aan {name}",
-  "field.hint": "Alleen tekst, tot 4000 tekens. Na het versturen is een bericht niet te wijzigen of te verwijderen.",
+  "field.hint": "Tekst en emoji, tot 4000 tekens. Enter verstuurt, Shift en Enter geeft een nieuwe regel. Na het versturen is een bericht niet te wijzigen of te verwijderen.",
   "field.left_one": "Nog {count} teken",
   "field.left_other": "Nog {count} tekens",
   "send": "Bericht versturen",
@@ -74,5 +74,6 @@
   "job.declined": "Deze klus is afgewezen. De berichten blijven te lezen.",
   "field.labelPlain": "Bericht",
   "list": "Gesprekken",
-  "filter": "Welke gesprekken"
+  "filter": "Welke gesprekken",
+  "emoji": "Emoji toevoegen"
 }

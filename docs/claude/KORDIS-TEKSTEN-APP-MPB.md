@@ -37,10 +37,12 @@ De dagen boven de berichten zijn `common.today` en `notifications.yesterday`, zo
 | Sleutel | Tekst |
 |---|---|
 | `chat.field.label` | Bericht aan iedereen in de chat |
-| `chat.field.hint` | Alleen tekst, tot 4000 tekens. Na het versturen is een bericht niet te wijzigen of te verwijderen. |
+| `chat.field.hint` | Tekst en emoji, tot 4000 tekens. Enter verstuurt, Shift en Enter geeft een nieuwe regel. Na het versturen is een bericht niet te wijzigen of te verwijderen. |
 | `chat.field.left_one` | Nog {count} teken |
 | `chat.field.left_other` | Nog {count} tekens |
 | `chat.send` | Bericht versturen |
+| `chat.emoji` | Emoji toevoegen |
+| `chat.about` | Over deze chat |
 | `chat.sent` | Je bericht staat in de chat. |
 | `chat.error.empty` | Schrijf eerst een bericht. |
 | `chat.error.long` | Dit bericht is langer dan 4000 tekens. Maak het korter, of verdeel het over twee berichten. |
@@ -182,10 +184,11 @@ De regel over werkinstructies staat bij elk gesprek met een zzp'er, ook bij de b
 |---|---|
 | `messages.field.label` | Bericht aan {name} |
 | `messages.field.labelPlain` | Bericht |
-| `messages.field.hint` | Alleen tekst, tot 4000 tekens. Na het versturen is een bericht niet te wijzigen of te verwijderen. |
+| `messages.field.hint` | Tekst en emoji, tot 4000 tekens. Enter verstuurt, Shift en Enter geeft een nieuwe regel. Na het versturen is een bericht niet te wijzigen of te verwijderen. |
 | `messages.field.left_one` | Nog {count} teken |
 | `messages.field.left_other` | Nog {count} tekens |
 | `messages.send` | Bericht versturen |
+| `messages.emoji` | Emoji toevoegen |
 | `messages.sent` | Je bericht is verstuurd. |
 | `messages.error.empty` | Schrijf eerst een bericht. |
 | `messages.error.long` | Dit bericht is langer dan 4000 tekens. Maak het korter, of verdeel het over twee berichten. |
@@ -437,6 +440,7 @@ Voor eigenaar en planner van de leverancier, alleen met Crew leveren aan (H4). N
 |---|---|
 | `notification.supplier.added` | {orgName} heeft je toegevoegd als crew-leverancier |
 | `notification.crewRequest.received` | Nieuwe aanvraag van {orgName} voor {projectName} |
+| `notification.crewRequest.more` | {orgName} vraagt plekken bij voor {projectName} |
 | `notification.crewRequest.shiftChanged` | {orgName} heeft de tijden van een shift op {date} bij {projectName} gewijzigd |
 | `notification.crewRequest.cancelled` | {orgName} heeft de aanvraag voor {projectName} ingetrokken |
 | `notification.crewRequest.slotCancelled` | {orgName} heeft een plek op {projectName} ingetrokken |
@@ -522,7 +526,7 @@ Een tweede herinnering op dezelfde dag krijgt `status.step.remindLimit`.
 | Sleutel | Tekst |
 |---|---|
 | `crewAgreements.add.title` | Leverancier toevoegen |
-| `crewAgreements.add.lead` | Een crew-leverancier is een bedrijf dat mensen aan je levert: wie bij hem in dienst is, en zzp'ers uit zijn netwerk. Na het accepteren kun je bij hem crew aanvragen vanuit Inhuur. |
+| `crewAgreements.add.lead` | Een crew-leverancier is een bedrijf dat mensen aan je levert: wie bij hem in dienst is, en zzp'ers uit zijn netwerk. Na het accepteren kun je bij hem crew aanvragen vanuit Uitvragen van een project. |
 | `crewAgreements.add.pilot` | Tijdens de pilot kun je alleen een leverancier toevoegen die al met Kordis werkt en Crew leveren aan heeft. |
 | `crewAgreements.add.name` | Naam van het bedrijf |
 | `crewAgreements.add.email` | E-mailadres |
@@ -1269,7 +1273,7 @@ De rechten van Planning in de tabel, in de volgorde van E00 1. Een uitvraag vanu
 | Sleutel | Tekst |
 |---|---|
 | `settings.team.rights.row.days` | Dagen en shifts van een project aanpassen |
-| `settings.team.rights.row.plan` | Inplannen, uitnodigen en plekken leegmaken in Inhuur |
+| `settings.team.rights.row.plan` | Inplannen, uitnodigen en plekken leegmaken in Inplannen |
 | `settings.team.rights.row.crewRequest` | Crew aanvragen bij een leverancier |
 | `settings.team.rights.row.confirmPlanning` | Planning bevestigen |
 | `settings.team.rights.row.planBoard` | Het planbord zien |
@@ -1297,7 +1301,7 @@ Het blok Crew leveren staat onder `settings.modules.have` als het aan staat en o
 | Sleutel | Tekst |
 |---|---|
 | `settings.modules.crew.title` | Crew leveren |
-| `settings.modules.crew.body` | Je levert mensen aan bedrijven die bij je aanvragen: wie bij je in dienst is, en zzp'ers uit je netwerk. Het hoort bij de kern en heeft geen eigen prijs. |
+| `settings.modules.crew.body` | Je levert mensen aan bedrijven die bij je aanvragen: wie bij je in dienst is, en zzp'ers uit je netwerk. Ook als zzp'er die werk regelt voor een groep andere zzp'ers. Het hoort bij de kern en heeft geen eigen prijs. |
 | `settings.modules.crew.enable` | Aanzetten |
 | `settings.modules.crew.confirm.title` | Crew leveren aanzetten |
 | `settings.modules.crew.confirm.body` | In je menu komt de groep Crew leveren, met Aanvragen en Mijn crew. Bedrijven die jou als leverancier toevoegen, kunnen dan crew bij je aanvragen. Bij Netwerk zie je op de tab Afspraken met crew-leveranciers ook Mijn opdrachtgevers. |

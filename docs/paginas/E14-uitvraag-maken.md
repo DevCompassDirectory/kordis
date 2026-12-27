@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Route | `/uitvragen/nieuw`, en voor een concept `/uitvragen/:id/bewerken` |
-| Voor wie | eigenaar en planner. Het paneel in Inhuur ook de projectleider, voor zijn eigen projecten (11, E00) |
-| Fase | M2. Nieuw. Planning maakt dit een paneel in Inhuur in stap P.2 |
+| Voor wie | eigenaar en planner. Het paneel in Uitvragen ook de projectleider, voor zijn eigen projecten (11, E00) |
+| Fase | M2. Nieuw. Planning maakt dit een paneel in Inhuur in stap P.2. Sinds 27-12 staat het paneel in de stap Uitvragen van het project (J2 10, P.24, ARCHITECTUUR 3.134) |
 | Flows | KE-23 |
 
 Rechten en patronen staan in `paginas/E00-bedrijf-rechten-en-patronen.md`.
@@ -15,7 +15,7 @@ Een lijst met projecten naar het netwerk sturen, in plaats van iedereen na te be
 
 ## 2. Hoe je hier komt en waar je heen gaat
 
-Met Planning geldt voor een project met shifts het paneel in Inhuur (11). Deze pagina, met de blokken hieronder, blijft de uitvraag per periode voor projecten zonder shifts.
+Met Planning geldt voor een project met shifts het paneel in Uitvragen (11). Deze pagina, met de blokken hieronder, blijft de uitvraag per periode voor projecten zonder shifts.
 
 Van het overzicht (E13), van het netwerk met een selectie mensen (E10), van een persoon (E12), of van een rol op een project. Na het versturen naar de uitvraag zelf (E15).
 
@@ -30,7 +30,7 @@ Drie blokken onder elkaar, en een samenvatting die meeloopt.
 - De projecten die eraan komen, met hun rollen. Hij vinkt per project de rollen aan waarvoor hij mensen zoekt.
 - Per rol de dagen. Die staan op de periode van de rol. Hij kan een rol opsplitsen in meer regels, bijvoorbeeld opbouw en afbouw apart.
 - Bij een rol staat hoeveel mensen hij nodig heeft en hoeveel er al zijn.
-- **In het paneel in Inhuur een korte lijst (27-12).** Een regel per rol op dezelfde shift (dezelfde naam, hetzelfde uur, dezelfde lengte), over al zijn dagen: Podiumbouwer · opbouw, 18:45 tot 04:00, 5 dagen: di 12 jan tot en met za 16 jan · 5 open. Aanvinken kiest alle dagen met hun open plekken, en Plekken zet ze samen. Per dag kiezen opent de dagen een voor een. Een aangevinkte regel kleurt licht. Elke regel houdt zijn hoogte, zodat niets verspringt. Een gekozen dag blijft staan, ook als de shift intussen vol is.
+- **In het paneel in Uitvragen een korte lijst (27-12).** Een regel per rol op dezelfde shift (dezelfde naam, hetzelfde uur, dezelfde lengte), over al zijn dagen: Podiumbouwer · opbouw, 18:45 tot 04:00, 5 dagen: di 12 jan tot en met za 16 jan · 5 open. Aanvinken kiest alle dagen met hun open plekken, en Plekken zet ze samen. Per dag kiezen opent de dagen een voor een. Een aangevinkte regel kleurt licht. Elke regel houdt zijn hoogte, zodat niets verspringt. Een gekozen dag blijft staan, ook als de shift intussen vol is.
 
 **2. Aan wie**
 
@@ -42,7 +42,7 @@ Drie blokken onder elkaar, en een samenvatting die meeloopt.
 **3. Versturen**
 
 - Een titel, voor eigen gebruik en voor de zzp'er.
-- **In het paneel in Inhuur mag de titel leeg blijven (27-12).** Dan heet de uitvraag naar de projecten van zijn regels.
+- **In het paneel in Uitvragen mag de titel leeg blijven (27-12).** Dan heet de uitvraag naar de projecten van zijn regels.
 - Een bericht, dat leeg mag blijven.
 - Tot wanneer hij terugkoppelt. Staat op vijf dagen vanaf nu. Erbij staat dat een zzp'er zelf bepaalt hoe lang hij dagen vasthoudt, en dat een toezegging dus eerder kan vervallen dan deze datum.
 - De samenvatting: zoveel regels naar zoveel mensen.
@@ -90,13 +90,13 @@ Opmaak (ronde twee, 26-12): de titel en de datum staan naast elkaar, elk op de h
 
 ## 11. Met Planning (P.2, 24-12)
 
-- **Dit is het paneel Uitvraag in Inhuur** (J2). De gekozen plekken van het project staan er al als regels: de shift of de dag, de rol en hoeveel mensen.
+- **Dit is het paneel Uitvraag in Uitvragen** (J2 10). Het opent met Uitvraag maken bij Open plekken. De gekozen plekken van het project staan er al als regels: de shift of de dag, de rol en hoeveel mensen.
 - **Andere projecten erbij** kan zoals nu. Hun regels kies je per project uit hun dagen en shifts.
-- **Een concept** blijft bewaard en staat in Inhuur van het project bij Wat op je wacht.
+- **Een concept** blijft bewaard en staat in Uitvragen van het project bij Wat op je wacht, en bij Uitvragen van dit project, met Verder.
 - **Het adres** `/uitvragen/nieuw` opent eerst de keuze van een project en dan dit paneel. `/uitvragen/:id/bewerken` opent het paneel in het project.
 - **Een projectleider** maakt een uitvraag vanuit zijn eigen project, en zet er alleen zijn eigen projecten bij (E00, open punt 1).
 - **Twee soorten** (P.11, ARCHITECTUUR 3.104). Het paneel is voor projecten met shifts; Andere projecten erbij toont alleen projecten met shifts. Een project zonder shifts houdt deze pagina, met de periodes, en die toont alleen projecten zonder shifts. Een uitvraag is nooit gemengd.
-- **Na het versturen** blijf je in Inhuur. De plekken staan op Uitgevraagd: per plek telt het aantal min wie op die regel al is toegewezen.
+- **Na het versturen** blijf je in Uitvragen. De plekken staan in Inplannen op Uitgevraagd: per plek telt het aantal min wie op die regel al is toegewezen.
 - **Iemand met een klus op het project** krijgt de regels van dat project niet, zoals 5.
 
 ## Klaar wanneer

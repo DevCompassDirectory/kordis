@@ -1,6 +1,6 @@
 // The inquiry per shift at the company (P.11, E13 10, E14 11, E15 10): Uitvraag maken asks the project first, the
-// panel Uitvraag in Inhuur with the chosen places as lines, the panel Bekijk antwoorden with Toewijzen per person
-// and project, and /uitvragen/:id that leads to Inhuur. With a pretend Supabase and pretend functions. That the
+// panel Uitvraag in Uitvragen with the chosen places as lines, the panel Bekijk antwoorden with Toewijzen per person
+// and project, and /uitvragen/:id that leads to Uitvragen. With a pretend Supabase and pretend functions. That the
 // database takes one job per person and project and one agreement per project is N562 and on.
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -295,7 +295,7 @@ function open(
               />
             ),
           },
-          { path: "/projecten/:id/team", Component: () => <p>team</p> },
+          { path: "/projecten/:id/uitvragen", Component: () => <p>uitvragen</p> },
           { path: "/projecten/:id/inhuren", Component: () => <p>inhuren</p> },
         ],
       },
@@ -317,16 +317,16 @@ afterEach(() => {
 });
 
 describe("Uitvraag maken vraagt eerst het project (E13 10)", () => {
-  it("a project with shifts goes to Inhuur, one without to E14, and the people go along", () => {
+  it("a project with shifts goes to Uitvragen, one without to E14, and the people go along", () => {
     expect(chosenProjectPath({ id: "p1", hasShifts: true }, ["c1"])).toBe(
-      "/projecten/p1/team?uitvraag=nieuw&verbinding=c1",
+      "/projecten/p1/uitvragen?uitvraag=nieuw&verbinding=c1",
     );
     expect(chosenProjectPath({ id: "p2", hasShifts: false })).toBe(
       "/uitvragen/nieuw?project=p2",
     );
   });
 
-  it("/uitvragen/nieuw asks the project, Naar Inhuur opens the panel in its Inhuur", async () => {
+  it("/uitvragen/nieuw asks the project, Naar Uitvragen opens the panel in its Uitvragen", async () => {
     const { user, router } = open("/uitvragen/nieuw", {
       tables: {
         projects: [
@@ -359,7 +359,7 @@ describe("Uitvraag maken vraagt eerst het project (E13 10)", () => {
     );
     // The handling stands under the field and in the bar of a phone: the same button twice.
     await user.click(
-      screen.getAllByRole("button", { name: "Naar Inhuur" })[0]!,
+      screen.getAllByRole("button", { name: "Naar Uitvragen" })[0]!,
     );
     await waitFor(() =>
       expect(router.state.location.search).toBe("?project=p2"),
@@ -371,10 +371,10 @@ describe("Uitvraag maken vraagt eerst het project (E13 10)", () => {
     );
     // The handling stands under the field and in the bar of a phone: the same button twice.
     await user.click(
-      screen.getAllByRole("button", { name: "Naar Inhuur" })[0]!,
+      screen.getAllByRole("button", { name: "Naar Uitvragen" })[0]!,
     );
     await waitFor(() =>
-      expect(router.state.location.pathname).toBe("/projecten/p1/team"),
+      expect(router.state.location.pathname).toBe("/projecten/p1/uitvragen"),
     );
     expect(router.state.location.search).toBe("?uitvraag=nieuw");
   });
@@ -386,7 +386,7 @@ describe("Uitvraag maken vraagt eerst het project (E13 10)", () => {
     ).toBeTruthy();
   });
 
-  it("a concept per shift opens in Inhuur of its project", async () => {
+  it("a concept per shift opens in Uitvragen of its project", async () => {
     const { router } = open("/uitvragen/inq5/bewerken", {
       rpc: {
         inquiry_draft: {
@@ -412,14 +412,14 @@ describe("Uitvraag maken vraagt eerst het project (E13 10)", () => {
       },
     });
     await waitFor(() =>
-      expect(router.state.location.pathname).toBe("/projecten/p1/team"),
+      expect(router.state.location.pathname).toBe("/projecten/p1/uitvragen"),
     );
     expect(router.state.location.search).toBe("?uitvraag=inq5");
   });
 });
 
-describe("/uitvragen/:id leidt naar Inhuur (E15 10)", () => {
-  it("one project: Inhuur of that project with the answers", async () => {
+describe("/uitvragen/:id leidt naar Uitvragen (E15 10)", () => {
+  it("one project: Uitvragen of that project with the answers", async () => {
     const { router } = open("/uitvragen/inq1", {
       rpc: {
         inquiry_projects: {
@@ -432,12 +432,12 @@ describe("/uitvragen/:id leidt naar Inhuur (E15 10)", () => {
       },
     });
     await waitFor(() =>
-      expect(router.state.location.pathname).toBe("/projecten/p1/team"),
+      expect(router.state.location.pathname).toBe("/projecten/p1/uitvragen"),
     );
     expect(router.state.location.search).toBe("?uitvraag=inq1");
   });
 
-  it("more projects: the short list, per project the places and the way to its Inhuur", async () => {
+  it("more projects: the short list, per project the places and the way to its Uitvragen", async () => {
     open("/uitvragen/inq1", {
       rpc: {
         inquiry_projects: {
@@ -454,20 +454,20 @@ describe("/uitvragen/:id leidt naar Inhuur (E15 10)", () => {
     ).toBeTruthy();
     expect(
       screen.getByText(
-        "Per project zie je de antwoorden en wijs je toe in Inhuur.",
+        "Per project zie je de antwoorden en wijs je toe in Uitvragen.",
       ),
     ).toBeTruthy();
     expect(
       screen
-        .getByText("Naar Inhuur van Stadsfeest")
+        .getByText("Naar Uitvragen van Stadsfeest")
         .closest("a")!
         .getAttribute("href"),
-    ).toBe("/projecten/p2/team?uitvraag=inq1");
+    ).toBe("/projecten/p2/uitvragen?uitvraag=inq1");
     expect(screen.getAllByText("0 van 4 plekken toegewezen").length).toBe(1);
   });
 });
 
-describe("Het paneel Uitvraag in Inhuur (E14 11)", () => {
+describe("Het paneel Uitvraag in Uitvragen (E14 11)", () => {
   it("the chosen places are one line, a line of another project joins, then saved per shift and sent", async () => {
     const calls = functions(() => ({
       ok: true,
@@ -484,7 +484,7 @@ describe("Het paneel Uitvraag in Inhuur (E14 11)", () => {
     const panel = await screen.findByRole("dialog", { name: "Uitvraag maken" });
     expect(
       await within(panel).findByText(
-        "De plekken die je in Inhuur koos, staan er al.",
+        "De plekken die je in Uitvragen koos, staan er al.",
       ),
     ).toBeTruthy();
     // One list (27-12): the chosen row is ticked, with its places in the same row.
@@ -508,7 +508,7 @@ describe("Het paneel Uitvraag in Inhuur (E14 11)", () => {
     );
     expect(
       await screen.findByText(
-        "De uitvraag is verstuurd naar 1 persoon. De plekken staan in Inhuur op Uitgevraagd.",
+        "De uitvraag is verstuurd naar 1 persoon. De plekken staan in Inplannen op Uitgevraagd.",
       ),
     ).toBeTruthy();
     const saved = rpc.find((c) => c.name === "save_shift_inquiry_draft")!
@@ -641,7 +641,7 @@ describe("Het paneel Uitvraag in Inhuur (E14 11)", () => {
     );
     expect(
       await screen.findByText(
-        "Het concept is bewaard. Je vindt het in Inhuur bij Wat op je wacht.",
+        "Het concept is bewaard. Je vindt het in Uitvragen bij Wat op je wacht.",
       ),
     ).toBeTruthy();
     const saved = calls.find((c) => c.name === "save_shift_inquiry_draft")!
@@ -679,10 +679,10 @@ describe("Het paneel Bekijk antwoorden (E15 10)", () => {
     ).toBeTruthy();
     expect(
       within(panel)
-        .getByText("Naar Inhuur van Stadsfeest")
+        .getByText("Naar Uitvragen van Stadsfeest")
         .closest("a")!
         .getAttribute("href"),
-    ).toBe("/projecten/p2/team?uitvraag=inq1");
+    ).toBe("/projecten/p2/uitvragen?uitvraag=inq1");
     expect(
       within(panel).getAllByText("Zei ook ja op Stadsfeest, op dezelfde tijd")
         .length,

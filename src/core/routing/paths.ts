@@ -73,6 +73,7 @@ export const paths = {
   projectChain: { path: "/projecten/:id/keten", page: "E4.5", kind: "app" },
   projectRoles: { path: "/projecten/:id/rollen", page: "E4.6", kind: "app" },
   projectDays: { path: "/projecten/:id/dagen", page: "J1", kind: "app" },
+  projectAsk: { path: "/projecten/:id/uitvragen", page: "J2", kind: "app" },
   projectTeam: { path: "/projecten/:id/team", page: "J2", kind: "app" },
   // The chat of a project (J4, P.14): a quiet tab beside the steps, for whoever opens the project as the company.
   projectChat: { path: "/projecten/:id/chat", page: "J4", kind: "app" },

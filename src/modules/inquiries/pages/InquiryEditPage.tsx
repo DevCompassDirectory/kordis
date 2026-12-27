@@ -77,7 +77,7 @@ export default function InquiryEditPage() {
     return (
       <Navigate
         replace
-        to={`${href("projectTeam", { id: shiftProject })}?uitvraag=${id}`}
+        to={`${href("projectAsk", { id: shiftProject })}?uitvraag=${id}`}
       />
     );
   if (context.isError || draft.isError) {

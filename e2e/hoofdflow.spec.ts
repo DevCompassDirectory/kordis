@@ -7,7 +7,7 @@
 // Every button, label and heading is found by its text from src/core/i18n/locales/nl, through t(). The
 // questions of the checklist and of the intake come from the database: those answers are chosen by their
 // place in the list (a, b, c), never by their Dutch label.
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { href, paths } from "../src/core/routing/paths.ts";
 import { account, type Account, createPlanner, type Planner, runMark } from "./support/accounts.ts";
 import { removeFiles, runFolders } from "./support/cleanup.ts";
@@ -22,6 +22,7 @@ import {
   logIn,
   mailSince,
   openStep,
+  personRow,
   roleAnswers,
   roleName,
   route,
@@ -39,16 +40,6 @@ const kvkNumber = "00000000";
 function textWith(key: string, values: Record<string, string | number>): RegExp {
   const parts = t(key, values).split(/\{\w+\}/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   return new RegExp(parts.join(".+"));
-}
-
-/**
- * The row of a person in Inhuur (J2) or in Dossiers (E4.1): in the list of people, not in Wat op je wacht. The
- * list of a group holds his row, so the item without a list inside.
- */
-function personRow(page: Page, person: Account): Locator {
-  // In Dossiers the card Mensen en hun dossier, not Wat op je wacht above it.
-  const list = page.locator("[data-team-people]").or(page.getByRole("region", { name: t("project:section.people") }));
-  return list.getByRole("listitem").filter({ hasText: person.lastName }).filter({ hasNot: page.getByRole("listitem") });
 }
 
 test.describe.configure({ mode: "serial" });
@@ -92,7 +83,7 @@ test("de hoofdflow: van project tot twee handtekeningen", async ({ page, browser
   });
 
   await test.step("A: de planner huurt de zzp'er in op zijn e-mailadres, met afspraken", async () => {
-    // The project has roles and no shifts: Inhuur, and there Persoon inhuren zonder shifts (E4 4, J2 3).
+    // The project has roles and no shifts: Inplannen, and there Persoon inhuren zonder shifts (E4 4, J2 3).
     await openStep(page, "team", "projectTeam");
     await page.getByRole("link", { name: t("team:hireWithoutShifts"), exact: true }).first().click();
     await expect(page).toHaveURL(route("projectHire"));

@@ -11,11 +11,11 @@ Rechten en patronen staan in `paginas/E00-bedrijf-rechten-en-patronen.md`. De ta
 
 ## 1. Functie
 
-De mensen die bij het bedrijf in dienst zijn: wie ze zijn, welke rollen ze kunnen doen en wanneer ze al staan. Wie hier staat, vindt de planner in Inhuur (J2) onder Eigen mensen en zet hij direct op een shift. Geen uitnodiging per klus, geen dossier.
+De mensen die bij het bedrijf in dienst zijn: wie ze zijn, welke rollen ze kunnen doen en wanneer ze al staan. Wie hier staat, vindt de planner in Inplannen (J2) onder Eigen mensen en zet hij direct op een shift. Geen uitnodiging per klus, geen dossier.
 
 ## 2. Hoe je hier komt en waar je heen gaat
 
-Via de tab Eigen personeel in Netwerk (E10). Vanuit Inhuur (J2), met de link bij Eigen mensen. Een medewerker uitnodigen gaat naar Team en rollen (H3). Een medewerker openen toont een paneel van rechts over de lijst (een SidePanel, sinds de herziening van de opmaak, 26-12), met Bericht sturen in de voet. Vanuit het paneel naar Inhuur van een project waar hij op staat, of naar Berichten (J8).
+Via de tab Eigen personeel in Netwerk (E10). Vanuit Inplannen (J2), met de link bij Eigen mensen. Een medewerker uitnodigen gaat naar Team en rollen (H3). Een medewerker openen toont een paneel van rechts over de lijst (een SidePanel, sinds de herziening van de opmaak, 26-12), met Bericht sturen in de voet. Vanuit het paneel naar Inplannen van een project waar hij op staat, of naar Berichten (J8).
 
 ## 3. Wat erop staat
 
@@ -43,7 +43,7 @@ Sinds de herziening van de opmaak (26-12) staan zoeken en de rol in de FilterBar
 | Handeling | Wat er gebeurt |
 |---|---|
 | Medewerker uitnodigen | alleen de eigenaar. Naar H3, met de rol medewerker al gekozen. De rollen van het bedrijf (H8) kun je al meegeven; ze gelden na het accepteren en zijn later te wijzigen. Na het accepteren (D1) staat hij hier |
-| Rollen geven | in het paneel, eigenaar en planner: kies uit de rollen van het bedrijf (H8). Een rol die er nog niet is, maak je in H8. Geldt meteen in Inhuur |
+| Rollen geven | in het paneel, eigenaar en planner: kies uit de rollen van het bedrijf (H8). Een rol die er nog niet is, maak je in H8. Geldt meteen in Inplannen |
 | Intern uurtarief | in het paneel, alleen de eigenaar: een bedrag per uur, met een datum van ingang. Leeg tot hij het invult; Kordis vult niets voor |
 | Bericht sturen | een gesprek met deze medewerker in Berichten (J8) |
 | Toegang intrekken | in H3. Zijn komende shifts komen open, zie H3 hoofdstuk 10 |
@@ -51,10 +51,10 @@ Sinds de herziening van de opmaak (26-12) staan zoeken en de rol in de FilterBar
 ## 5. Standen
 
 - **Leeg.** De uitleg: hier staan de mensen die bij je in dienst zijn. Je plant ze in zonder uitnodiging en zonder dossier. Een zzp'er hoort niet hier, maar in je netwerk. Voor de eigenaar met de knop; de planner leest dat de eigenaar uitnodigt.
-- **Uitgenodigd, nog niet geaccepteerd.** Nog niet in te plannen: zonder account ziet hij zijn shifts niet. Hij staat niet in Eigen mensen in Inhuur. De rollen die je meegaf, gelden pas na het accepteren.
-- **Zonder rollen.** Hij staat in Eigen mensen in Inhuur, maar het filter heeft de rol vindt hem niet. De lijst zegt dat hij nog geen rol heeft.
+- **Uitgenodigd, nog niet geaccepteerd.** Nog niet in te plannen: zonder account ziet hij zijn shifts niet. Hij staat niet in Eigen mensen in Inplannen. De rollen die je meegaf, gelden pas na het accepteren.
+- **Zonder rollen.** Hij staat in Eigen mensen in Inplannen, maar het filter heeft de rol vindt hem niet. De lijst zegt dat hij nog geen rol heeft.
 - **Een medewerker die ook zzp'er is**, met een eigen onderneming in Kordis. Hier staat hij als medewerker. Wat hij voor zijn eigen onderneming doet, ziet het bedrijf niet (H3 8); zijn agenda zegt alleen bezet (H6).
-- **Zonder eigen agenda** (H6) is zijn beschikbaarheid in Inhuur onbekend.
+- **Zonder eigen agenda** (H6) is zijn beschikbaarheid in Inplannen onbekend.
 - **Planner.** Alles, behalve het uurtarief: die kolom en dat veld staan er voor hem niet.
 - **Na opzeggen.** Alles leesbaar. Uitnodigen kan niet (E00 2).
 - **Laden, mislukt** volgens de leeswijzer.
@@ -74,18 +74,18 @@ Nieuw in stap P.4, de namen zijn een voorstel: `member_work_roles` (welke rollen
 | Rollen geven | ja | ja | nee | nee |
 | Het uurtarief zien en invullen | ja | nee | nee | nee |
 
-Een projectleider ziet de medewerkers alleen in Inhuur van zijn eigen projecten, onder Eigen mensen, met hun rollen (J2 7). Een zzp'er die zelf inhuurt, is eigenaar en ziet de tab ook.
+Een projectleider ziet de medewerkers alleen in Inplannen van zijn eigen projecten, onder Eigen mensen, met hun rollen (J2 7). Een zzp'er die zelf inhuurt, is eigenaar en ziet de tab ook.
 
 ## 8. Wat verder belangrijk is
 
 - **Geen dossier.** Een medewerker is in dienst; inplannen is geen inhuren (J2 8).
 - **Kordis vraagt niet na wie in dienst is.** Het bedrijf zegt het door de rol medewerker te geven. Bij het uitnodigen staat dat een zzp'er via het netwerk komt (E10), met een klus en een dossier.
-- **Het uurtarief is intern.** Alleen de eigenaar ziet het: niet de planner, niet de medewerker zelf, niet in Inhuur en niet op het Planbord. Kordis rekent er nu niets mee. Het is er voor als het bedrijf later Uren en facturatie gebruikt (ARCHITECTUUR 3.89).
+- **Het uurtarief is intern.** Alleen de eigenaar ziet het: niet de planner, niet de medewerker zelf, niet in Inplannen en niet op het Planbord. Kordis rekent er nu niets mee. Het is er voor als het bedrijf later Uren en facturatie gebruikt (ARCHITECTUUR 3.89).
 - **Geen verlof en geen rooster.** Kordis houdt geen verlof, contracturen of contract bij. Wie zijn agenda koppelt (H6), is daar bezet.
 - **De rollen zijn die van het bedrijf** (H8). Er is geen gedeelde lijst.
 - **Crewleden** van een crew-leverancier staan in Mijn crew (J13), niet hier.
 
-**Gebouwd in P.8 (24-12).** De tab staat op `/netwerk/personeel`, naast Netwerk. Het paneel van een medewerker opent op dezelfde pagina (`?medewerker=`). Bericht sturen opent sinds P.14 het gesprek met de collega in Berichten (J8); een shift leidt naar Inhuur van zijn project (sinds P.9). Medewerker uitnodigen opent het venster van H3 met de rol medewerker gekozen (ARCHITECTUUR 3.99).
+**Gebouwd in P.8 (24-12).** De tab staat op `/netwerk/personeel`, naast Netwerk. Het paneel van een medewerker opent op dezelfde pagina (`?medewerker=`). Bericht sturen opent sinds P.14 het gesprek met de collega in Berichten (J8); een shift leidt naar Inplannen van zijn project (sinds P.9). Medewerker uitnodigen opent het venster van H3 met de rol medewerker gekozen (ARCHITECTUUR 3.99).
 
 ## 9. Open punten
 
@@ -93,4 +93,4 @@ Een projectleider ziet de medewerkers alleen in Inhuur van zijn eigen projecten,
 
 ## Klaar wanneer
 
-Een eigenaar nodigt tien medewerkers uit, geeft ze hun rollen en een intern uurtarief, en de planner vindt ze daarna in Inhuur onder Eigen mensen met het filter heeft de rol, zonder het uurtarief te zien.
+Een eigenaar nodigt tien medewerkers uit, geeft ze hun rollen en een intern uurtarief, en de planner vindt ze daarna in Inplannen onder Eigen mensen met het filter heeft de rol, zonder het uurtarief te zien.

@@ -132,6 +132,7 @@ export interface CrewRequestMailRow {
 
 type CrewRequestKey =
   | "crew.requestNew"
+  | "crew.requestMore"
   | "crew.shiftChanged"
   | "crew.slotCancelled"
   | "crew.requestCancelled"
@@ -194,6 +195,7 @@ function buildRequest(
 /** The kinds per side: a kind that reaches the wrong side has no mail. */
 const sideOf: Record<string, CrewRequestMailRow["audience"]> = {
   crew_request_received: "supplier",
+  crew_request_more: "supplier",
   crew_request_shift_changed: "supplier",
   crew_request_slot_cancelled: "supplier",
   crew_request_cancelled: "supplier",
@@ -249,6 +251,9 @@ export function crewRequestMail(origin: string, row: CrewRequestMailRow): Mail |
     case "crew_request_received":
       if (!row.actor_name || !row.first_day || !row.last_day) return null;
       return buildRequest("crew.requestNew", row, url, { ...values, name: row.actor_name, from: mailDate(row.first_day), to: mailDate(row.last_day) });
+    case "crew_request_more":
+      if (!row.actor_name || !row.first_day || !row.last_day) return null;
+      return buildRequest("crew.requestMore", row, url, { ...values, name: row.actor_name, from: mailDate(row.first_day), to: mailDate(row.last_day) });
     case "crew_request_shift_changed": {
       if (!first) return null;
       const now = shiftRow(first.name, first.start, first.end, first.nextDay);

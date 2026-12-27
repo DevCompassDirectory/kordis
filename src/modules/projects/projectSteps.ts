@@ -1,11 +1,11 @@
-// The three steps of a project (E4, ARCHITECTUUR 3.101): what each tile counts, what waits on you there, and
-// where /projecten/:id opens. One place, so the head of the project, its opening and the row on Projecten (E2)
+// The four steps of a project (E4, ARCHITECTUUR 3.101, 3.134): Opzet, Uitvragen, Inplannen and Rond maken; what each
+// tile counts, what waits on you there, and where /projecten/:id opens. One place, so the head of the project, its opening and the row on Projecten (E2)
 // count the same. Waiting is only what is the reader's own: a reminder waits on someone else and does not count.
 import type { PersonStep } from "~/core/status/enums";
 import { type PersonStepInput, personStep } from "~/core/status/personStep";
 import type { SlotCount } from "~/core/status/slot";
 
-export type ProjectStep = "setup" | "team" | "dossiers";
+export type ProjectStep = "setup" | "ask" | "team" | "dossiers";
 
 /** The parts of Dossiers, as anchor; each is also the old address of its tab (E4 6). */
 export const dossierSections = ["documenten", "buitenland", "keten"] as const;
@@ -46,16 +46,19 @@ export function stepFigures(people: PersonStepInput[]): StepFigures {
 export const filledPlaces = (count: SlotCount) => count.filled - count.over;
 
 /**
- * Where the project opens (E4 5): Opzet while there is nothing to hire for, then the step where something waits
- * on you, Inhuur before Dossiers, and otherwise Inhuur.
+ * Where the project opens (E4 5): Opzet while there is nothing to hire for; Uitvragen while nobody stands on a
+ * place yet; then the step where something waits on you, Inplannen before Rond maken, and otherwise Inplannen.
  */
 export function openingStep(input: {
   roles: number;
   shifts: number;
+  /** Places with someone on them, or asked: without any, the project starts with asking. */
+  taken?: number;
   figures: StepFigures;
 }): ProjectStep {
   const { roles, shifts, figures } = input;
   if (roles === 0 || (shifts === 0 && figures.jobs === 0)) return "setup";
+  if (shifts > 0 && figures.jobs === 0 && (input.taken ?? 0) === 0) return "ask";
   if (figures.teamWaiting > 0) return "team";
   if (figures.dossiersWaiting > 0) return "dossiers";
   return "team";

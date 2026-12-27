@@ -5185,6 +5185,33 @@ select test.ok('N731 in Inhuur van het bedrijf staat B op de shift, geaccepteerd
   test.got('n731') ->> 'state' = 'accepted' and test.got('n731') ->> 'kind' = 'booking'
   and test.got('n731') ->> 'via' = person_name(test.id('Z1'))
   and test.got('n731') ->> 'name' = person_name(test.id('Z2')));
+-- P.24: bevestigen wacht op een afgerond dossier (0101).
+select test.keep('n741', confirm_planning(test.id('O'), test.id('prP4')));
+set role authenticated;
+select test.as('P');
+select test.keep('n741p', (select x from jsonb_array_elements(project_planning(test.id('prP4')) -> 'shifts') s,
+                                         jsonb_array_elements(s -> 'people') x where x ->> 'id' = test.id('aZ1')::text));
+reset role;
+select test.ok('N741 bevestigen: eigen mensen wel, een zzp''er en wie hij meenam niet zolang het dossier niet is afgerond',
+  test.got('n741') ->> 'code' = 'ok' and (test.got('n741') ->> 'waitingDossier')::int = 2
+  and (select confirmed_at is null from shift_assignments where id = test.id('aZ1'))
+  and (select confirmed_at is null from shift_assignments where id = test.id('aCh'))
+  and not exists (select 1 from notifications where profile_id in (test.id('Z1'), test.id('Z2')) and kind = 'planning_confirmed')
+  and test.got('n741p') ->> 'waitingDossier' = 'true');
+with x as (insert into dossiers (booking_id, checklist_version_id, outcome)
+           select test.id('bP4'), checklist_version_id, 'independent' from project_roles where id = test.id('rP4') returning id)
+select test.put('dP4', id) from x;
+select test.keep('n742', confirm_planning(test.id('O'), test.id('prP4')));
+select test.ok('N742 na het afronden bevestigt opnieuw bevestigen hem, en wie hij meenam met hem',
+  test.got('n742') ->> 'code' = 'ok' and (test.got('n742') ->> 'waitingDossier')::int = 0
+  and (select confirmed_at is not null from shift_assignments where id = test.id('aZ1'))
+  and (select confirmed_at is not null from shift_assignments where id = test.id('aCh'))
+  and exists (select 1 from notifications where profile_id = test.id('Z1') and kind = 'planning_confirmed'));
+delete from notifications where id::text in (select jsonb_array_elements_text(test.got('n741') -> 'notificationIds')
+                                             union select jsonb_array_elements_text(test.got('n742') -> 'notificationIds'));
+delete from dossiers where id = test.id('dP4');
+update shift_assignments a set confirmed_at = null from shifts s where s.id = a.shift_id and s.project_id = test.id('prP4');
+update projects set planning_confirmed_at = null, planning_confirmed_by = null where id = test.id('prP4');
 select test.ok('N732 B stelt het bedrijf geen andere tijden voor',
   propose_shift_times(test.id('Z2'), test.id('bCh'), jsonb_build_array(jsonb_build_object('shiftId', test.id('shA'), 'kind', 'cannot'))) ->> 'code' = 'not_allowed'
   and not exists (select 1 from shift_proposals where booking_id = test.id('bCh')));
@@ -6324,6 +6351,31 @@ select test.ok('N461 verstuurd: per plek de prijs van toen, de plekken op aangev
          and assignment_state(a) = 'requested') = 3
   and (select count(*) from notifications where kind = 'crew_request_received' and subject_id = test.id('cr1')
          and profile_id in (test.id('SO'), test.id('SP'))) = 2);
+-- P.24: plekken bijvragen (0101).
+update crew_requests set state = 'assigned' where id = test.id('cr1');
+select test.keep('n743l', add_crew_slots(test.id('L'), test.id('cr1'), jsonb_build_array(
+    jsonb_build_object('shiftId', test.id('shC2'), 'roleId', test.id('rC'), 'count', 1))));
+select test.keep('n743', add_crew_slots(test.id('P'), test.id('cr1'), jsonb_build_array(
+    jsonb_build_object('shiftId', test.id('shC2'), 'roleId', test.id('rC'), 'count', 2))));
+select test.ok('N743 plekken bijvragen: in dezelfde aanvraag, met de prijs, weer te beantwoorden, de leverancier hoort wie',
+  test.got('n743l') ->> 'code' = 'not_allowed'
+  and test.got('n743') ->> 'code' = 'ok' and test.got('n743') ->> 'slots' = '2'
+  and (select count(*) from crew_request_slots where crew_request_id = test.id('cr1') and rate_cents = 3800) = 5
+  and (select state from crew_requests where id = test.id('cr1')) = 'viewed'
+  and (select count(*) from notifications where kind = 'crew_request_more' and subject_id = test.id('cr1')
+         and detail_id = test.id('P') and profile_id in (test.id('SO'), test.id('SP'))) = 2
+  and exists (select 1 from crew_request_mail_rows(array(select jsonb_array_elements_text(test.got('n743') -> 'notificationIds'))::uuid[]) r
+               where r.kind = 'crew_request_more' and r.audience = 'supplier' and r.actor_name = person_name(test.id('P'))));
+select test.ok('N744 plekken bijvragen kan niet in een andere aanvraag dan een open, en niet op een ander project',
+  add_crew_slots(test.id('P'), test.id('cr1'), jsonb_build_array(
+    jsonb_build_object('shiftId', test.id('shB'), 'roleId', test.id('rP4'), 'count', 1))) ->> 'code' = 'not_allowed'
+  and add_crew_slots(test.id('P'), test.id('cr1'), '[]'::jsonb) ->> 'code' in ('invalid', 'not_allowed')
+  and not has_function_privilege('authenticated', 'add_crew_slots(uuid, uuid, jsonb)', 'execute'));
+delete from notifications where id::text in (select jsonb_array_elements_text(test.got('n743') -> 'notificationIds'));
+delete from shift_assignments where crew_request_slot_id in (select id from crew_request_slots where crew_request_id = test.id('cr1')
+                                                              and id not in (test.id('sl1'), test.id('sl2'), test.id('sl3')));
+delete from crew_request_slots where crew_request_id = test.id('cr1') and id not in (test.id('sl1'), test.id('sl2'), test.id('sl3'));
+update crew_requests set state = 'new' where id = test.id('cr1');
 set role authenticated;
 select test.as('P');
 select test.ok('N462 het bedrijf leest de aanvraag, niet wie er op een plek staat',

@@ -43,12 +43,14 @@ const item = (route: RouteKey, icon: NavIcon, group: NavItem["group"], extra: Pa
   ...extra,
 });
 
-// A company: Plannen is the work on projects, Mensen who you ask, hire and record (COMPONENTS 5.4, 27-12).
+// A company: Plannen is the work on projects, from asking to the agenda; Mensen who you work with and their
+// dossiers (COMPONENTS 5.4, 27-12). Uitvragen stands under Plannen, after the Planbord (J5 2): asking is part of
+// planning (P.24).
 const projects = item("projects", "projects", "plan", { permission: "project.manage" });
 // Het Planbord (J5 2): right after Projecten, for owner and planner.
 const planBoard = item("planBoard", "planBoard", "plan", { permission: "planning.board" });
 const agenda = item("agenda", "agenda", "plan");
-const inquiries = item("inquiries", "inquiries", "people", { permission: "inquiry.manage", counter: "inquiries_open" });
+const inquiries = item("inquiries", "inquiries", "plan", { permission: "inquiry.manage", counter: "inquiries_open" });
 const network = item("network", "network", "people", { permission: "network.view" });
 const dossiers = item("dossiers", "dossiers", "people", { permission: "dossier.view", counter: "dossiers_open" });
 // Everyone has an own passport for his certificates (E00 1, F1 5); in a company it stands under Voor jou.
@@ -73,7 +75,7 @@ export function buildNavigation(party: ActiveParty): NavItem[] {
   const regroup = (nav: NavItem, group: NavItem["group"]): NavItem => ({ ...nav, group });
   const parts: NavItem[] =
     party.kind === "company"
-      ? [item("start", "start", "home"), projects, planBoard, agenda, inquiries, network, dossiers, passport, ...inbox]
+      ? [item("start", "start", "home"), projects, planBoard, inquiries, agenda, network, dossiers, passport, ...inbox]
       : [
           // The passport is the start of a sole trader (F1); his own work under Werk.
           regroup(passport, "home"),

@@ -254,11 +254,11 @@ De knop gaat naar Inhuur (J2), waar de regel bij Wat op je wacht staat. Eigenaar
 | Sleutel | Onderwerp | Tekst | Knop |
 |---|---|---|---|
 | `mail.shift.proposal` | {name} stelt andere dagen of tijden voor bij {projectName} | Er ligt een voorstel voor je klaar. Je ziet het naast wat je vroeg. | Voorstel bekijken |
-| `mail.shift.signedOff` | {name} heeft zich afgemeld voor {shift} bij {projectName} | De plek is weer open. In Inhuur kies je wie hem overneemt. | Naar Inhuur |
-| `mail.shift.signedOffMany` | {name} heeft zich afgemeld voor {count} shifts bij {projectName} | De plekken zijn weer open. In Inhuur kies je wie ze overnemen. | Naar Inhuur |
-| `mail.shift.signedOffCrew` | Iemand van {supplier} heeft zich afgemeld op {projectName} | {supplier} kiest wie de plek overneemt. In Inhuur zie je de nieuwe naam zodra {supplier} hem geeft. | Naar Inhuur |
-| `mail.shift.noAnswer` | {name} heeft niet geantwoord op de nieuwe tijden voor {projectName} | {shift} is begonnen zonder antwoord van {name}. De oude tijden gelden. In Inhuur kies je of {name} de plek houdt. | Naar Inhuur |
-| `mail.shift.timesDeclined` | {name} kan niet op de nieuwe tijden van {shift} bij {projectName} | Die shift is van de klus van {name} af, en de plek is weer open. In Inhuur kies je wie hem overneemt. | Naar Inhuur |
+| `mail.shift.signedOff` | {name} heeft zich afgemeld voor {shift} bij {projectName} | De plek is weer open. In Inplannen kies je wie hem overneemt. | Naar Inplannen |
+| `mail.shift.signedOffMany` | {name} heeft zich afgemeld voor {count} shifts bij {projectName} | De plekken zijn weer open. In Inplannen kies je wie ze overnemen. | Naar Inplannen |
+| `mail.shift.signedOffCrew` | Iemand van {supplier} heeft zich afgemeld op {projectName} | {supplier} kiest wie de plek overneemt. In Inplannen zie je de nieuwe naam zodra {supplier} hem geeft. | Naar Inplannen |
+| `mail.shift.noAnswer` | {name} heeft niet geantwoord op de nieuwe tijden voor {projectName} | {shift} is begonnen zonder antwoord van {name}. De oude tijden gelden. In Inplannen kies je of {name} de plek houdt. | Naar Inplannen |
+| `mail.shift.timesDeclined` | {name} kan niet op de nieuwe tijden van {shift} bij {projectName} | Die shift is van de klus van {name} af, en de plek is weer open. In Inplannen kies je wie hem overneemt. | Naar Inplannen |
 
 `mail.shift.signedOff` en `signedOffMany` gelden ook als een medewerker zich afmeldt. `mail.shift.signedOffMany` is de gebundelde mail, voor twee of meer shifts. `mail.shift.timesDeclined` hoort bij `notification.shift.timesDeclined`: valt die soort weg (TEKSTEN-APP-MPB 4), dan vervalt deze mail ook.
 
@@ -266,7 +266,7 @@ Aan eigenaar en planner, met de knop naar Inhuur van het project (J2), in de gro
 
 | Sleutel | Onderwerp | Tekst | Knop |
 |---|---|---|---|
-| `mail.staff.slotsOpened` | De komende shifts van {name} zijn open | De toegang van {name} tot {orgName} is ingetrokken. De plekken waar hij op stond, zijn weer open. In Inhuur van {projectName} zie je welke het zijn. | Naar Inhuur |
+| `mail.staff.slotsOpened` | De komende shifts van {name} zijn open | De toegang van {name} tot {orgName} is ingetrokken. De plekken waar hij op stond, zijn weer open. In Inplannen van {projectName} zie je welke het zijn. | Naar Inplannen |
 
 ### De chat, berichten en de terugblik
 
@@ -303,7 +303,7 @@ Aan de leverancier horen ze bij de groep Crew leveren, aan wie inhuurt bij de gr
 | Sleutel | Onderwerp | Tekst | Knop |
 |---|---|---|---|
 | `mail.crew.supplierAdded` | {orgName} heeft je toegevoegd als crew-leverancier | {name} van {orgName} wil crew bij je aanvragen. Accepteer {orgName} bij Mijn opdrachtgevers, dan kan dat. | Naar Mijn opdrachtgevers |
-| `mail.crew.supplierAccepted` | {orgName} is nu je crew-leverancier | {name} van {orgName} heeft je uitnodiging geaccepteerd. Vanuit Inhuur kun je nu crew bij {orgName} aanvragen. | Afspraak invullen |
+| `mail.crew.supplierAccepted` | {orgName} is nu je crew-leverancier | {name} van {orgName} heeft je uitnodiging geaccepteerd. Vanuit Inplannen kun je nu crew bij {orgName} aanvragen. | Afspraak invullen |
 | `mail.crew.supplierInvite` | {orgName} wil crew bij je aanvragen in Kordis | {name} van {orgName} wil via Kordis crew bij je aanvragen. Daarvoor heb je een account voor je bedrijf nodig, met Crew leveren aan. Daarna accepteer je {orgName} bij Mijn opdrachtgevers. | Uitnodiging bekijken |
 | `mail.crew.agreementProposed` | {orgName} doet een voorstel voor jullie afspraak | {name} van {orgName} heeft ingevuld wat jullie per rol hebben besproken. Bevestig het, of doe een tegenvoorstel. | Voorstel bekijken |
 | `mail.crew.agreementCounter` | {orgName} doet een tegenvoorstel voor jullie afspraak | Er ligt een tegenvoorstel voor je klaar. Je ziet wat er anders is dan het vorige voorstel. | Voorstel bekijken |
@@ -319,6 +319,7 @@ Groep Crew leveren. De knop gaat naar de aanvraag (J12).
 | Sleutel | Onderwerp | Tekst | Knop |
 |---|---|---|---|
 | `mail.crew.requestNew` | Nieuwe aanvraag van {orgName} voor {projectName} | {name} van {orgName} vraagt crew aan voor {projectName}, van {from} tot en met {to}. Kies per plek wie je levert. | Aanvraag bekijken |
+| `mail.crew.requestMore` | {orgName} vraagt plekken bij voor {projectName} | {name} van {orgName} vraagt er plekken bij in de aanvraag voor {projectName}, van {from} tot en met {to}. De nieuwe plekken staan in dezelfde aanvraag. Kies per plek wie je levert. | Aanvraag bekijken |
 | `mail.crew.shiftChanged` | {orgName} heeft een shift gewijzigd op {projectName} | De tijden van {shift} zijn gewijzigd. Kijk of je mensen op de nieuwe tijden kunnen. Tot je antwoordt, gelden voor hen de oude tijden. | Bekijk wijziging |
 | `mail.crew.slotCancelled` | {orgName} heeft een plek op {projectName} ingetrokken | Een plek van de aanvraag vervalt. Wie in dienst op die plek stond, is er vanzelf af en krijgt een melding. Stond er een zzp'er op, dan zie je in de aanvraag wat je kunt doen. | Aanvraag bekijken |
 | `mail.crew.requestCancelled` | {orgName} heeft de aanvraag voor {projectName} ingetrokken | Alle plekken van de aanvraag vervallen. Wie in dienst op een plek stond, is er vanzelf af en krijgt een melding. Voor een zzp'er zie je in de aanvraag wat je kunt doen. | Aanvraag bekijken |
@@ -339,9 +340,9 @@ Groep Planning. De knop gaat naar Inhuur (J2). Eigenaar, planner en de projectle
 
 | Sleutel | Onderwerp | Tekst | Knop |
 |---|---|---|---|
-| `mail.crew.names` | {supplier} heeft namen gegeven voor {projectName} | In Inhuur zie je wie er op de plekken staat, en of er een vereist certificaat ontbreekt. | Naar Inhuur |
-| `mail.crew.notSupplied` | {supplier} kan niet alle plekken op {projectName} leveren | Een deel van de plekken van je aanvraag is weer open. In Inhuur kies je wie je erop zet. | Naar Inhuur |
-| `mail.crew.requestDeclined` | {supplier} heeft je aanvraag voor {projectName} afgewezen | De plekken van de aanvraag zijn weer open. In Inhuur kies je wie je erop zet. | Naar Inhuur |
+| `mail.crew.names` | {supplier} heeft namen gegeven voor {projectName} | In Inplannen zie je wie er op de plekken staat, en of er een vereist certificaat ontbreekt. | Naar Inplannen |
+| `mail.crew.notSupplied` | {supplier} kan niet alle plekken op {projectName} leveren | Een deel van de plekken van je aanvraag is weer open. In Inplannen kies je wie je erop zet. | Naar Inplannen |
+| `mail.crew.requestDeclined` | {supplier} heeft je aanvraag voor {projectName} afgewezen | De plekken van de aanvraag zijn weer open. In Inplannen kies je wie je erop zet. | Naar Inplannen |
 
 `mail.crew.names` geldt ook voor een nieuwe naam op een plek, en voor namen die binnen een uur komen (hoofdstuk 0, regel 11). Een afmelding bij crew is `mail.shift.signedOffCrew`.
 

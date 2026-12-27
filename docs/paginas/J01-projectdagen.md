@@ -13,13 +13,13 @@ Rechten en patronen staan in `paginas/E00-bedrijf-rechten-en-patronen.md`. De in
 
 ## 1. Functie
 
-De dagen van het project, met per dag de shifts en per shift hoeveel mensen er per rol nodig zijn. Samen met de rollen is dit stap 1 van het project, Opzet. Wat hier staat, zijn de open plekken in Inhuur (J2).
+De dagen van het project, met per dag de shifts en per shift hoeveel mensen er per rol nodig zijn. Samen met de rollen is dit stap 1 van het project, Opzet. Wat hier staat, zijn de open plekken in Inplannen (J2).
 
 Een festival van drie dagen met opbouw en afbouw moet erin staan zonder dat de planner dezelfde dag drie keer invult.
 
 ## 2. Hoe je hier komt en waar je heen gaat
 
-Van de stap Opzet van het project (E4), onder de rollen. Ook vanuit Inhuur, als hij een shift wil toevoegen of de tijden wil aanpassen. Na het invullen naar Inhuur (J2), met de knop Volgende: inhuur.
+Van de stap Opzet van het project (E4), onder de rollen. Ook vanuit Inplannen, als hij een shift wil toevoegen of de tijden wil aanpassen. Na het invullen naar Uitvragen (J2 10), met de knop Volgende: uitvragen (sinds 27-12, P.24).
 
 ## 3. Wat erop staat
 
@@ -32,10 +32,10 @@ Van de stap Opzet van het project (E4), onder de rollen. Ook vanuit Inhuur, als 
 | De datum en de dag van de week | |
 | De shifts van die dag | elk met een naam, een begin en een eind. De naam is vrij. Bij de eerste shift staan voorbeelden: opbouw, show, afbouw |
 | Per shift wat nodig is | per rol van het project een aantal. Een shift zonder rollen mag, en heeft dan geen open plekken |
-| Hoeveel er al staan | per shift, uit Inhuur: 3 van de 4 |
+| Hoeveel er al staan | per shift, uit Inplannen: 3 van de 4 |
 | Geen werk op deze dag | een dag zonder shifts. Hij blijft in de lijst, ingeklapt |
 
-4. **Volgende: inhuur**, als er rollen en shifts zijn. Het is de primaire actie van Opzet (E4 4).
+4. **Volgende: uitvragen**, als er rollen en shifts zijn (tot 27-12 Volgende: inhuur). Het is de primaire actie van Opzet (E4 4).
 
 Op een telefoon staat elke dag als een kaart, ingeklapt tot je hem opent.
 
@@ -57,11 +57,11 @@ Op een telefoon staat elke dag als een kaart, ingeklapt tot je hem opent.
 - **Nog geen rollen.** De dagen kunnen al. Bij Rollen bij een shift staat de weg naar de rollen, bovenaan Opzet, of maak je hier een rol met een naam.
 - **Er staan al mensen op een shift en de tijden veranderen.**
   - Een medewerker krijgt een melding en ziet de nieuwe tijden in zijn agenda.
-  - Een zzp'er die al accepteerde, krijgt de wijziging als voorstel. Tot hij akkoord geeft, staat zijn plek in Inhuur als Wacht op akkoord over tijden. Zegt hij nee, dan komt de plek open.
-  - Crew van een leverancier: de leverancier krijgt de wijziging en kijkt of zijn mensen kunnen (J12). Tot hij antwoordt, staat de plek in Inhuur als Wijziging bij de leverancier (J2 3).
-- **Minder nodig dan er staan.** De shift heeft dan te veel mensen. Inhuur toont dat als overboeking; de planner kiest wie blijft (J2). Kordis haalt niemand vanzelf weg.
+  - Een zzp'er die al accepteerde, krijgt de wijziging als voorstel. Tot hij akkoord geeft, staat zijn plek in Inplannen als Wacht op akkoord over tijden. Zegt hij nee, dan komt de plek open.
+  - Crew van een leverancier: de leverancier krijgt de wijziging en kijkt of zijn mensen kunnen (J12). Tot hij antwoordt, staat de plek in Inplannen als Wijziging bij de leverancier (J2 3).
+- **Minder nodig dan er staan.** De shift heeft dan te veel mensen. Inplannen toont dat als overboeking; de planner kiest wie blijft (J2). Kordis haalt niemand vanzelf weg.
 - **Een dag wordt weggehaald door een kortere periode** (E5). Staan er mensen op, dan kan het niet, en zegt de pagina wie.
-- **Na de bevestiging van de planning** (J2) kan alles nog. Wat dan verandert, laat Inhuur zien als gewijzigd na het bevestigen.
+- **Na de bevestiging van de planning** (J2) kan alles nog. Wat dan verandert, laat Inplannen zien als gewijzigd na het bevestigen.
 - **Gearchiveerd of na opzeggen.** Alles leesbaar, niets aan te passen.
 - **Laden, mislukt** volgens de leeswijzer.
 
@@ -75,11 +75,11 @@ Eigenaar en planner bij elk project, de projectleider bij zijn eigen projecten. 
 
 ## 8. Wat verder belangrijk is
 
-- **Nodig is een aantal mensen, geen bedrag.** Het begrote aantal per rol per shift is wat Inhuur tegenover de geplande mensen zet. Een budget in geld hoort bij Uren en facturatie (ARCHITECTUUR 3.89).
+- **Nodig is een aantal mensen, geen bedrag.** Het begrote aantal per rol per shift is wat Inplannen tegenover de geplande mensen zet. Een budget in geld hoort bij Uren en facturatie (ARCHITECTUUR 3.89).
 - **De prijs blijft die van de klus.** Een shift heeft geen eigen tarief. Wat iemand krijgt, staat in de afspraken van zijn klus (KE-3, KE-24).
 - **Een shift is tijd, geen instructie.** Wat iemand in die shift doet, staat er niet; een zzp'er krijgt geen werkinstructies.
 - **Hergebruiken** (PL-12): bij dupliceren van een project (E3) gaan de dagen en shifts mee, verschoven naar de nieuwe periode, zonder namen.
 
 ## Klaar wanneer
 
-Een planner zet de dagen van een project met opbouw, show en afbouw erin door een dag te maken en hem te kopiëren, en ziet in Inhuur meteen de open plekken.
+Een planner zet de dagen van een project met opbouw, show en afbouw erin door een dag te maken en hem te kopiëren, en ziet in Inplannen meteen de open plekken.

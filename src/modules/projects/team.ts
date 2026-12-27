@@ -39,6 +39,8 @@ export interface TeamPerson {
   startsAt: string | null;
   endsAt: string | null;
   missing: boolean | null;
+  /** Not confirmed until his dossier is afgerond (P.24, ARCHITECTUUR 3.134). */
+  waitingDossier?: boolean;
   clash:
     | { kind: "own_project"; projectId: string; projectName: string }
     | { kind: "busy" }
@@ -422,7 +424,7 @@ export function setAssignmentRole(
 
 export function confirmPlanning(
   projectId: string,
-): Promise<FunctionResult<{ mailed: number }>> {
+): Promise<FunctionResult<{ mailed: number; waitingDossier?: number }>> {
   return callWithSession("confirm-planning", { projectId });
 }
 
@@ -758,6 +760,24 @@ export function requestCrew(
   message: string | null,
 ): Promise<FunctionResult<{ requestId?: string; mailed: number }>> {
   return callWithSession("request-crew", { connectionId, slots, message });
+}
+
+/** Plekken bijvragen in a running request (P.24): the same request, back to Te beantwoorden at the supplier. */
+export function addCrewSlots(
+  requestId: string,
+  slots: CrewAsk[],
+): Promise<FunctionResult<{ requestId?: string; slots?: number; mailed: number }>> {
+  return callWithSession("add-crew-slots", { requestId, slots });
+}
+
+/** The people on a place who wait on an afgerond dossier before they are confirmed, once per person (P.24). */
+export function waitingDossierPeople(planning: Planning): TeamPerson[] {
+  const seen = new Map<string, TeamPerson>();
+  for (const shift of planning.shifts)
+    for (const person of teamPeople(shift))
+      if (person.waitingDossier && person.bookingId && !seen.has(person.bookingId))
+        seen.set(person.bookingId, person);
+  return [...seen.values()];
 }
 
 export function withdrawCrewSlot(

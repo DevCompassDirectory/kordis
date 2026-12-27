@@ -393,7 +393,7 @@ describe("E4.5 Keten", () => {
     ).toBeTruthy();
     expect(
       within(tree)
-        .getByRole("link", { name: "Bekijk in Inhuur" })
+        .getByRole("link", { name: "Bekijk in Inplannen" })
         .getAttribute("href"),
     ).toBe("/projecten/p1/team");
   });

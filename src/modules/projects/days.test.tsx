@@ -170,18 +170,19 @@ describe("J1 Dagen", () => {
     ).toBeGreaterThan(0);
     expect(screen.getAllByText("Geen werk op deze dag")).toHaveLength(3);
     expect(screen.getByText(/Zet de shifts van een dag erin/)).toBeTruthy();
-    // Three steps as the first tabs: Opzet, Inhuur and Dossiers (3.101, D.7).
+    // Four steps as the first tabs: Opzet, Uitvragen, Inplannen and Rond maken (3.101, 3.134, D.7).
     const steps = screen.getByRole("navigation", {
       name: "Stappen van dit project",
     });
     expect(
       within(steps).getByRole("link", { name: /Opzet/ }).getAttribute("href"),
     ).toBe("/projecten/p1/rollen");
-    expect(within(steps).getByRole("link", { name: /Inhuur/ })).toBeTruthy();
-    expect(within(steps).getByRole("link", { name: /Dossiers/ })).toBeTruthy();
+    expect(within(steps).getByRole("link", { name: /Uitvragen/ })).toBeTruthy();
+    expect(within(steps).getByRole("link", { name: /Inplannen/ })).toBeTruthy();
+    expect(within(steps).getByRole("link", { name: /Rond maken/ })).toBeTruthy();
   });
 
-  it("the tabs are the three steps, then Chat and Historie; no tab Dagen, Rollen or Mensen", async () => {
+  it("the tabs are the four steps, then Chat and Historie; no tab Dagen, Rollen or Mensen", async () => {
     open(plan([]));
     const tabs = await screen.findByRole("navigation", {
       name: "Stappen van dit project",
@@ -190,7 +191,7 @@ describe("J1 Dagen", () => {
       within(tabs)
         .getAllByRole("link")
         .map((l) => l.textContent),
-    ).toEqual(["Opzet", "Inhuur", "Dossiers", "Chat", "Historie"]);
+    ).toEqual(["Opzet", "Uitvragen", "Inplannen", "Rond maken", "Chat", "Historie"]);
     expect(
       within(tabs).getByRole("link", { name: "Chat" }).getAttribute("href"),
     ).toBe("/projecten/p1/chat");

@@ -24,6 +24,8 @@ export interface PlanningPerson {
   roleId: string;
   state: string | null;
   name: string | null;
+  /** A zzp'er on a place whose dossier is not afgerond yet: he is confirmed once it is (P.24). */
+  waitingDossier?: boolean;
 }
 
 export interface PlanningShift {

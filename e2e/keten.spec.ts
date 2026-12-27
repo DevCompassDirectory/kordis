@@ -1,6 +1,6 @@
 // Iemand meenemen met shifts (KE-5, step P.23, ARCHITECTUUR 3.130) as one test in three browsers. The planner
 // plans a zzp'er A on a shift; A accepts and takes zzp'er B along on that shift; B accepts. The check of the
-// BOUWPLAN: B stands on a place in Inhuur of the company, via A, and counts when the planning is confirmed; his
+// BOUWPLAN: B stands on a place in Inplannen of the company, via A, and counts when the planning is confirmed; his
 // shift is in his agenda as confirmed; A completes the dossier with B, locks it, and B signs.
 //
 // The three accounts are made beforehand (e2e/support/accounts.ts). A turned on hiring himself (H4).
@@ -12,6 +12,7 @@ import {
   addRole,
   answerRoleQuestions,
   chooseSaved,
+  completeDossier,
   createProject,
   dayFromToday,
   fillIntake,
@@ -62,7 +63,7 @@ function textWith(key: string, values: Record<string, string | number>): RegExp 
   return new RegExp(parts.join(".+"));
 }
 
-test("iemand meenemen met shifts: hij staat in Inhuur via de zzp'er, in zijn agenda, en met een dossier", async ({ page, browser }) => {
+test("iemand meenemen met shifts: hij staat in Inplannen via de zzp'er, in zijn agenda, en met een dossier", async ({ page, browser }) => {
   const projectName = `E2E keten ${run}`;
   let projectId = "";
   let jobA = "";
@@ -144,12 +145,22 @@ test("iemand meenemen met shifts: hij staat in Inhuur via de zzp'er, in zijn age
     await expect(pageB.getByRole("heading", { name: t("job:todo.title"), exact: true })).toBeVisible();
   });
 
-  await test.step("bedrijf: B staat op de plek via A, alle plekken bezet, de planning bevestigd", async () => {
+  await test.step("A: vult zijn intake in", async () => {
+    await pageA.goto(jobA);
+    await pageA.getByRole("listitem").filter({ hasText: t("job:todo.intake") }).getByRole("link", { name: t("job:todo.fill"), exact: true }).click();
+    await fillIntake(pageA);
+  });
+
+  await test.step("bedrijf: B staat op de plek via A, alle plekken bezet", async () => {
     await page.goto(href("projectTeam", { id: projectId }));
     await openDay(page);
     await expect(page.getByText(t("team:person.via", { name: fullName(zzpA) }), { exact: true })).toBeVisible();
     await expect(page.getByText(t("team:overview.allFilled"), { exact: true })).toBeVisible();
-    await page.getByRole("button", { name: t("team:confirm"), exact: true }).click();
+  });
+
+  await test.step("bedrijf: rondt het dossier met A af en bevestigt de planning, B wordt mee bevestigd (P.24)", async () => {
+    await completeDossier(page, projectId, zzpA);
+    await page.getByRole("button", { name: t("team:confirm"), exact: true }).first().click();
     const dialog = page.getByRole("dialog", { name: t("team:confirm.title") });
     await dialog.getByRole("button", { name: t("team:confirm.confirm"), exact: true }).click();
     await expect(page.getByText(t("team:confirm.done"), { exact: true })).toBeVisible({ timeout: 60_000 });

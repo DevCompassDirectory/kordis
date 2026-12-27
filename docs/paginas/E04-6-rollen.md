@@ -24,7 +24,7 @@ De rollen die het bedrijf op dit project nodig heeft. Hier begint het werk: eers
 |---|---|
 | De naam | zoals het bedrijf hem noemt |
 | De periode en het werkland | |
-| Hoeveel mensen | nodig. Wie er staat, zie je in Inhuur (J2) |
+| Hoeveel mensen | nodig. Wie er staat, zie je in Inplannen (J2) |
 | Vereiste certificaten | de soorten, als labels |
 | De elf vragen | beantwoord, of hoeveel nog open staan |
 | De knop | Openen |
@@ -39,7 +39,7 @@ De rij heeft drie regels: de naam met rechts de stand van de vragen als label, d
 | Een rol openen | naar E11 |
 | Een rol verwijderen | kan alleen als er niemand op is uitgenodigd. Anders niet |
 
-Iemand inhuren voor een rol gebeurt in Inhuur (J2): daar kies je de plekken van die rol.
+Iemand inhuren voor een rol gebeurt in Inplannen (J2): daar kies je de plekken van die rol.
 
 ## 5. Standen
 

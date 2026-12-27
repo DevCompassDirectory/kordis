@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Route | `/uitvragen` |
-| Voor wie | eigenaar en planner. De projectleider maakt en leest een uitvraag in Inhuur van zijn eigen projecten (10, E00) |
+| Voor wie | eigenaar en planner. De projectleider maakt en leest een uitvraag in Uitvragen van zijn eigen projecten (10, E00) |
 | Fase | M2. Nieuw. Planning maakt de uitvraag onderdeel van het project in stap P.2 |
 | Flows | KE-23 |
 
@@ -55,13 +55,13 @@ Sinds de herziening van de opmaak (26-12) is de lijst een accordeon (ARCHITECTUU
 
 ## 10. Met Planning (P.2, 24-12)
 
-De uitvraag wordt onderdeel van het project (ARCHITECTUUR 3.89). Je begint hem in Inhuur (J2), met de shifts van dat project, en je kunt andere projecten erbij zetten zoals nu (KE-23). Deze pagina blijft de lijst van alle uitvragen.
+De uitvraag wordt onderdeel van het project (ARCHITECTUUR 3.89). Je begint hem in de stap Uitvragen van het project (J2 10, sinds 27-12, P.24), met de shifts van dat project, en je kunt andere projecten erbij zetten zoals nu (KE-23). Deze pagina blijft de lijst van alle uitvragen.
 
-- **Uitvraag maken** opent eerst de keuze van een project. Daarna het paneel in Inhuur van dat project. De keuze is een formulierpagina: de vraag is de titel, de uitleg staat eronder, het veld Project in een kaart en Naar Inhuur onder het veld (op een telefoon in de balk onderaan). Is er geen project met dagen, dan staat dat als melding onder de kop, met Naar je projecten.
-- **Een uitvraag openen** gaat naar Inhuur van het project. Gaat hij over meer projecten, dan opent een korte lijst met per project hoeveel plekken er zijn toegewezen, met een link naar Inhuur van dat project.
+- **Uitvraag maken** opent eerst de keuze van een project. Daarna het paneel in Uitvragen van dat project. De keuze is een formulierpagina: de vraag is de titel, de uitleg staat eronder, het veld Project in een kaart en Naar Uitvragen onder het veld (op een telefoon in de balk onderaan). Is er geen project met dagen, dan staat dat als melding onder de kop, met Naar je projecten.
+- **Een uitvraag openen** gaat naar Uitvragen van het project. Gaat hij over meer projecten, dan opent een korte lijst met per project hoeveel plekken er zijn toegewezen, met een link naar Uitvragen van dat project.
 - **De regels** van een uitvraag per shift zijn shifts of dagen met een rol en een aantal.
 - **Een project zonder shifts** houdt de uitvraag per periode: de keuze van een project gaat dan naar E14, en openen naar E15, zoals boven. Een uitvraag is nooit gemengd (ARCHITECTUUR 3.104).
-- **De lijst** blijft van eigenaar en planner. Een projectleider vindt zijn uitvragen in Inhuur van zijn project.
+- **De lijst** blijft van eigenaar en planner. Een projectleider vindt zijn uitvragen in Uitvragen van zijn project.
 
 ## Klaar wanneer
 

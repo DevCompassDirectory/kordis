@@ -259,7 +259,7 @@ Zoals `docs/ontwerp/proef-startpunt.html` (ARCHITECTUUR 3.118). Nergens een prij
 | `start.banner.open_one` | {projectName} heeft nog {count} open plek. |
 | `start.banner.open_other` | {projectName} heeft nog {count} open plekken. |
 | `start.banner.body` | Vraag je netwerk of een leverancier, zonder het project te verlaten. |
-| `start.banner.action` | Naar Inhuur |
+| `start.banner.action` | Naar Inplannen |
 | `start.stat.label` | Cijfers |
 | `start.stat.running` | Lopende projecten |
 | `start.stat.running.note` | waarvan {count} deze week |

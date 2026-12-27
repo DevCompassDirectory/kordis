@@ -209,6 +209,7 @@ const sentences: Record<string, SentenceKey> = {
   crew_request_unfilled: "notification.crewRequest.unfilled",
   crew_request_declined: "notification.crewRequest.declined",
   crew_request_received: "notification.crewRequest.received",
+  crew_request_more: "notification.crewRequest.more",
   crew_request_shift_changed: "notification.crewRequest.shiftChanged",
   crew_request_cancelled: "notification.crewRequest.cancelled",
   crew_request_slot_cancelled: "notification.crewRequest.slotCancelled",
@@ -309,11 +310,15 @@ export function targetOf(item: NotificationItem): string | null {
   if (worker && t.bookingId) return href("job", { id: t.bookingId });
   if (t.projectId) {
     if (t.bookingId) return `${href("projectTeam", { id: t.projectId })}?persoon=${t.bookingId}`;
+    // What a supplier answers to a request waits in Uitvragen, where the request was made (P.24).
+    if (askAnswers.has(item.kind)) return href("projectAsk", { id: t.projectId });
     return t.tab === "team" ? href("projectTeam", { id: t.projectId }) : href("project", { id: t.projectId });
   }
   if (t.side === "member") return href("agenda");
   return null;
 }
+
+const askAnswers = new Set(["crew_request_names", "crew_request_new_name", "crew_request_unfilled", "crew_request_declined"]);
 
 /** The day of a moment in the time zone of the user, as 2026-12-24. */
 export function dayOf(moment: string): string {

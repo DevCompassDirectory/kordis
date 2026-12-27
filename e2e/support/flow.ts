@@ -4,7 +4,7 @@
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from "@playwright/test";
 import { href, paths, type RouteKey } from "../../src/core/routing/paths.ts";
 import type { Account } from "./accounts.ts";
-import { t } from "./texts.ts";
+import { t, tPattern } from "./texts.ts";
 
 // The answers to the eleven questions of the role, by place: 0 is a, 1 is b, 2 is c. A rigger who works for
 // several clients: his own result and his own tools, the times and the safety rules from the event. Never c,
@@ -113,8 +113,8 @@ export async function answerRoleQuestions(page: Page): Promise<void> {
   await expect(page.getByText(t("role:part2.done"), { exact: true })).toBeVisible();
 }
 
-/** A step of the project (E4): Opzet, Inhuur or Dossiers, by the key of its text. */
-export async function openStep(page: Page, step: "setup" | "team" | "dossiers", key: RouteKey): Promise<void> {
+/** A step of the project (E4): Opzet, Uitvragen, Inplannen or Rond maken, by the key of its text. */
+export async function openStep(page: Page, step: "setup" | "ask" | "team" | "dossiers", key: RouteKey): Promise<void> {
   await page
     .getByRole("navigation", { name: t("project:steps.label") })
     .getByRole("link", { name: new RegExp(t(`project:steps.${step}`)) })
@@ -160,4 +160,39 @@ export async function fillIntake(page: Page): Promise<void> {
   await page.getByRole("button", { name: t("intake:submit"), exact: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: t("intake:submit"), exact: true }).click();
   await expect(page).toHaveURL(route("passport"));
+}
+
+/**
+ * The row of a person in Inplannen (J2) or in Rond maken (E4.1): in the list of people, not in Wat op je wacht.
+ * The list of a group holds his row, so the item without a list inside.
+ */
+export function personRow(page: Page, person: Account): Locator {
+  const list = page.locator("[data-team-people]").or(page.getByRole("region", { name: t("project:section.people") }));
+  return list.getByRole("listitem").filter({ hasText: person.lastName }).filter({ hasNot: page.getByRole("listitem") });
+}
+
+/**
+ * Afronden (E7) of the dossier with a person, from Rond maken (P.24): the answers of the role read with one button,
+ * question 12 and 13 as his intake says, then the outcome. Lands back in Rond maken: the dossier is afgerond, so he
+ * can be confirmed. His intake must be in.
+ */
+export async function completeDossier(page: Page, projectId: string, person: Account, answers: readonly number[] = [0, 0]): Promise<void> {
+  await page.goto(href("projectDossiers", { id: projectId }));
+  const row = personRow(page, person);
+  await expect(row.getByText(t("status:step.you_complete"), { exact: true })).toBeVisible({ timeout: 30_000 });
+  await row.getByRole("button", { name: t("status:step.action.you_complete"), exact: true }).click();
+  await expect(page).toHaveURL(route("dossierComplete"));
+  const step1 = page.locator("section").filter({ has: page.getByRole("heading", { name: t("complete:step1"), exact: true }) });
+  await step1.getByRole("button", { name: tPattern("complete:allRead") }).click();
+  await expect(step1.getByText(tPattern("complete:allRead.done"))).toBeVisible();
+  const total = roleAnswers.length + answers.length;
+  const step2 = page.locator("section").filter({ has: page.getByRole("heading", { name: tPattern("complete:step2") }) });
+  for (const [index, choice] of answers.entries()) {
+    const number = roleAnswers.length + index + 1;
+    await expect(step2.getByText(t("question:progress", { number, total }), { exact: true })).toBeVisible();
+    await chooseSaved(step2.getByRole("radiogroup").getByRole("radio").nth(choice));
+  }
+  await page.getByRole("button", { name: t("complete:outcome"), exact: true }).click();
+  await expect(page).toHaveURL(route("projectDossiers"));
+  await expect(page.getByText(t("complete:done"), { exact: true })).toBeVisible();
 }

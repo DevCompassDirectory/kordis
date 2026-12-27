@@ -71,7 +71,7 @@ Planning hoort bij de kern (MASTERPLAN besluit 33). Wie op een shift staat, ziet
 | Zzp'er | zijn shifts per klus, met project, bedrijf, rol, tijden en de stand. Shifts waarvoor hij is uitgenodigd en nog niet antwoordde, gestippeld zoals nu. Vastgehouden shifts uit een uitvraag, met hun tijden. Zijn eigen blokkades. Een shift openen gaat naar de klus (F4); daar meldt hij zich ook ziek |
 | Medewerker | zijn ingeplande shifts (PL-5), met project, plaats, rol, tijden en de stand. Hij heeft geen klusdetail. Een shift openen geeft een kaart met wat bij die shift hoort, een link naar de chat van het project (J4) en de knop Afmelden |
 | Crewlid van een leverancier | zijn shifts zoals een medewerker, maar zonder link naar de chat: crewleden van een leverancier lezen niet mee (J4 7). Afmelden gaat naar zijn leverancier, die een andere naam geeft (J12) |
-| Eigenaar, planner, projectleider | zijn projecten zoals nu, met shifts: in de week en de lijst per dag de shifts van het project met hun tijden en hoeveel mensen erop staan. De kaart van een project toont per shift wie erop staat, met de link naar Inhuur (J2). Staat hij zelf op een shift, dan ziet hij die ook, zoals een medewerker |
+| Eigenaar, planner, projectleider | zijn projecten zoals nu, met shifts: in de week en de lijst per dag de shifts van het project met hun tijden en hoeveel mensen erop staan. De kaart van een project toont per shift wie erop staat, met de link naar Inplannen (J2). Staat hij zelf op een shift, dan ziet hij die ook, zoals een medewerker |
 
 Wat er in zijn eigen agenda's bezet is (H6), staat hier niet: dat heeft hij al in zijn eigen agenda. Beschikbaarheid (F5) toont het, voor hem alleen.
 
@@ -79,7 +79,7 @@ Wat er in zijn eigen agenda's bezet is (H6), staat hier niet: dat heeft hij al i
 
 | Handeling | Wat er gebeurt |
 |---|---|
-| Afmelden | voor een medewerker en een crewlid, op de kaart van een shift (PL-3). Hij kiest deze shift, en zo nodig ook zijn volgende shifts op hetzelfde project. Een bevestiging, zonder veld voor een reden. Daarna staat de shift op Afgemeld. Bij een medewerker komt de plek open in Inhuur (J2), en krijgen eigenaar, planner en de projectleider van het project een melding. Bij een crewlid krijgen eigenaar en planner van zijn leverancier de melding, en kiest de leverancier de vervanger (J12). Het bedrijf van het project krijgt een melding en ziet in Inhuur Afgemeld onder Crew van een leverancier, zonder Vervanger kiezen (J2 3). Terugdraaien doet hij niet zelf: de planner, of bij een crewlid de leverancier, kan hem weer inplannen |
+| Afmelden | voor een medewerker en een crewlid, op de kaart van een shift (PL-3). Hij kiest deze shift, en zo nodig ook zijn volgende shifts op hetzelfde project. Een bevestiging, zonder veld voor een reden. Daarna staat de shift op Afgemeld. Bij een medewerker komt de plek open in Inplannen (J2), en krijgen eigenaar, planner en de projectleider van het project een melding. Bij een crewlid krijgen eigenaar en planner van zijn leverancier de melding, en kiest de leverancier de vervanger (J12). Het bedrijf van het project krijgt een melding en ziet in Inplannen Afgemeld onder Crew van een leverancier, zonder Vervanger kiezen (J2 3). Terugdraaien doet hij niet zelf: de planner, of bij een crewlid de leverancier, kan hem weer inplannen |
 
 Een zzp'er meldt zich af in zijn klus (F4), niet hier.
 
@@ -97,4 +97,4 @@ Nieuw in stap P.4, de namen zijn een voorstel: `agenda_items` geeft erbij voor e
 
 Een zzp'er ziet op zijn telefoon waar hij volgende week werkt en voor wie, zonder iets te hebben ingevuld.
 
-**Meegenomen (P.23).** Wie door een zzp'er is meegenomen, ziet zijn klus als shifts in zijn agenda, net als een eigen klus met shifts, en Bevestigd zodra het bedrijf de planning bevestigt.
+**Meegenomen (P.23).** Wie door een zzp'er is meegenomen, ziet zijn klus als shifts in zijn agenda, net als een eigen klus met shifts, en Bevestigd zodra het bedrijf de planning bevestigt en het dossier van die zzp'er is afgerond (P.24).

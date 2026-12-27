@@ -134,7 +134,7 @@ describe("J5 Het Planbord", () => {
     // No primary action: nothing on the board changes anything.
     expect(
       within(page()).queryByRole("button", {
-        name: /Opslaan|Inplannen|Bevestigen/,
+        name: /^(Opslaan|Inplannen|Bevestigen)$/,
       }),
     ).toBeNull();
   });
@@ -148,14 +148,14 @@ describe("J5 Het Planbord", () => {
     ).toBeTruthy();
   });
 
-  it("Naar Inhuur opens Inhuur of the project with ?shift=", async () => {
+  it("Naar Inplannen opens Inplannen of the project with ?shift=", async () => {
     const { router, user } = open();
     const list = await screen.findByRole("region", { name: /Wat open is/ });
     const lines = within(list).getAllByRole("listitem");
     const openLine = lines.find(
       (l) => l.getAttribute("data-open-line") === "open",
     )!;
-    const link = within(openLine).getByRole("link", { name: "Naar Inhuur" });
+    const link = within(openLine).getByRole("link", { name: "Naar Inplannen" });
     expect(link.getAttribute("href")).toBe("/projecten/p1/team?shift=s1");
     await user.click(link);
     await waitFor(() =>
@@ -172,7 +172,7 @@ describe("J5 Het Planbord", () => {
       .find((l) => l.getAttribute("data-open-line") === "clash")!;
     expect(clash.textContent).toContain("Botsing bij Eva de Vries, Stagehand");
     await user.click(
-      within(clash).getByRole("button", { name: "Naar Inhuur" }),
+      within(clash).getByRole("button", { name: "Naar Inplannen" }),
     );
     const dialog = await screen.findByRole("dialog", {
       name: "Welk project open je?",

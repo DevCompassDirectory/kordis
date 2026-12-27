@@ -33,7 +33,7 @@ export default function InquiryPage() {
     );
   }
   const shifts = projects.data?.perShift ? projects.data : null;
-  if (shifts && shifts.projects.length === 1) return <Navigate replace to={`${href("projectTeam", { id: shifts.projects[0]!.id })}?uitvraag=${id}`} />;
+  if (shifts && shifts.projects.length === 1) return <Navigate replace to={`${href("projectAsk", { id: shifts.projects[0]!.id })}?uitvraag=${id}`} />;
   if (shifts && shifts.projects.length > 1) return <InquiryProjectList inquiry={shifts} />;
   return <InquiryDetail id={id} />;
 }
@@ -57,7 +57,7 @@ export function InquiryProjectList({ inquiry }: { inquiry: InquiryProjects }) {
           {inquiry.projects.map((p) => (
             <ListRow
               key={p.id}
-              href={`${href("projectTeam", { id: p.id })}?uitvraag=${inquiry.id}`}
+              href={`${href("projectAsk", { id: p.id })}?uitvraag=${inquiry.id}`}
               primary={
                 <span className="flex flex-col">
                   <span className="font-medium">{p.name}</span>

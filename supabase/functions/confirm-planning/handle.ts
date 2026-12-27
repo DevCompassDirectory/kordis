@@ -1,5 +1,6 @@
 // confirm-planning: Planning bevestigen (J2 4, J3, DATABASE 15.4). Whoever stands on a shift hears that his shifts
-// stand, and sees them as Bevestigd in his agenda. Again after a change.
+// stand, and sees them as Bevestigd in his agenda. Again after a change. A zzp'er waits until his dossier is afgerond
+// (P.24, ARCHITECTUUR 3.134): the answer says how many wait.
 import { z } from "zod";
 import { type PlanningResult, planningHandler } from "../_shared/planning.ts";
 
@@ -15,5 +16,5 @@ export const makeHandle = (call: ConfirmPlanning) =>
     perHour: MAX_CONFIRMS_PER_HOUR,
     schema,
     call,
-    answer: () => ({}),
+    answer: (r) => ({ waitingDossier: typeof r.waitingDossier === "number" ? r.waitingDossier : 0 }),
   });

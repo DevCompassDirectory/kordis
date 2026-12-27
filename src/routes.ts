@@ -8,7 +8,7 @@ const devOnly =
   process.env.NODE_ENV === "production" ? [] : [route("_dev/ui", "dev/UiCatalogPage.tsx"), route("_dev/site", "dev/SiteCatalogPage.tsx")];
 
 // A tab of the project is a route under it, so its path is the part after the project (E4 8).
-const tabPath = (key: "projectDossiers" | "projectPeople" | "projectDocuments" | "projectHistory" | "projectAbroad" | "projectChain" | "projectRoles" | "projectDays" | "projectTeam" | "projectRoleNew" | "projectRole" | "projectHire" | "projectChat") => routePath(key).slice(routePath("project").length + 1);
+const tabPath = (key: "projectDossiers" | "projectPeople" | "projectDocuments" | "projectHistory" | "projectAbroad" | "projectChain" | "projectRoles" | "projectDays" | "projectAsk" | "projectTeam" | "projectRoleNew" | "projectRole" | "projectHire" | "projectChat") => routePath(key).slice(routePath("project").length + 1);
 
 export default [
   index("site/pages/HomePage.tsx"),
@@ -71,6 +71,7 @@ export default [
     route(routePath("project"), "modules/projects/pages/ProjectPage.tsx", [
       index("modules/projects/pages/ProjectIndex.tsx"),
       route(tabPath("projectRoles"), "modules/projects/pages/ProjectPlanTab.tsx"),
+      route(tabPath("projectAsk"), "modules/projects/pages/ProjectAskTab.tsx"),
       route(tabPath("projectTeam"), "modules/projects/pages/ProjectTeamTab.tsx"),
       route(tabPath("projectDossiers"), "modules/projects/pages/ProjectDossiersTab.tsx"),
       // The old addresses open the right step (E4 6).

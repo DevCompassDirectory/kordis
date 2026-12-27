@@ -60,11 +60,11 @@ De velden staan in drie kaarten: Het project, Waar en Wie er leidt. Wat bij elka
 
 ## 10. Met Planning (P.2, 24-12)
 
-Planning hoort bij de kern (MASTERPLAN besluit 33). De flow van de planner loopt vanaf hier zonder het project te verlaten: Project aanmaken, dan de drie stappen Opzet, Inhuur en Dossiers (E4).
+Planning hoort bij de kern (MASTERPLAN besluit 33). De flow van de planner loopt vanaf hier zonder het project te verlaten: Project aanmaken, dan de vier stappen Opzet, Uitvragen, Inplannen en Rond maken (E4, sinds 27-12).
 
-- **Na het opslaan** opent het project op Opzet, met de drie stappen erboven (E4): 1 Opzet, 2 Inhuur, 3 Dossiers.
+- **Na het opslaan** opent het project op Opzet, met de vier stappen erboven (E4): 1 Opzet, 2 Uitvragen, 3 Inplannen, 4 Rond maken.
 - **De periode zet de dagen klaar.** Elke datum van de periode staat daarna in Dagen (J1), nog zonder shifts.
-- **Een project uit een ander project** (PL-12). In het menu van een project staat Dupliceren. Dat opent dit formulier met de velden van het oude project ingevuld, behalve de periode, en een blok Wat gaat mee: de rollen met hun antwoorden, de dagen en shifts met wat nodig is, en, als die module er is, het materiaal. De dagen schuiven mee naar de nieuwe periode. Namen, klussen en dossiers gaan nooit mee. Na opslaan staat de planner op Inhuur, met alleen open plekken. Gebouwd in P.18 (26-12): het adres is `/projecten/nieuw?van=<id>`, de antwoorden van een rol komen mee als voorstel dat de planner per rol in een keer bevestigt (ARCHITECTUUR 3.125).
+- **Een project uit een ander project** (PL-12). In het menu van een project staat Dupliceren. Dat opent dit formulier met de velden van het oude project ingevuld, behalve de periode, en een blok Wat gaat mee: de rollen met hun antwoorden, de dagen en shifts met wat nodig is, en, als die module er is, het materiaal. De dagen schuiven mee naar de nieuwe periode. Namen, klussen en dossiers gaan nooit mee. Na opslaan staat de planner op Inplannen, met alleen open plekken. Gebouwd in P.18 (26-12): het adres is `/projecten/nieuw?van=<id>`, de antwoorden van een rol komen mee als voorstel dat de planner per rol in een keer bevestigt (ARCHITECTUUR 3.125).
 - **Projectdagen, shifts en budget** uit hoofdstuk 8 zijn Dagen en shifts, in Opzet. Het budget is daar het aantal mensen per rol per shift, geen bedrag (J1 8).
 
 ## Klaar wanneer

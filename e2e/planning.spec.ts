@@ -1,5 +1,5 @@
 // The main flow of Planning PL-1 as one test in three browsers (step P.22, ARCHITECTUUR 3.129). The planner makes a
-// project with a role and a shift for two people; in Inhuur he plans a medewerker of his own on it and invites a
+// project with a role and a shift for two people; in Inplannen he plans a medewerker of his own on it and invites a
 // zzp'er from his network for it, with terms; the zzp'er accepts his shift; the planner sees every place filled and
 // confirms the planning. The check of the BOUWPLAN: from the days to a confirmed planning without leaving the
 // project, and the shift in the agenda of whoever stands on it, as confirmed.
@@ -11,7 +11,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { href } from "../src/core/routing/paths.ts";
 import { type Account, connect, createMember, createPlanner, createWorker, giveRole, type Planner, runMark } from "./support/accounts.ts";
 import { removeFiles, runFolders } from "./support/cleanup.ts";
-import { addRole, createProject, dayFromToday, freshContext, logIn, mailSince, openStep, roleName, route } from "./support/flow.ts";
+import { addRole, completeDossier, createProject, dayFromToday, fillIntake, freshContext, logIn, mailSince, openStep, roleName, route } from "./support/flow.ts";
 import { linkIn, waitForMail } from "./support/mailbox.ts";
 import { t } from "./support/texts.ts";
 
@@ -37,7 +37,7 @@ test.afterAll(async () => {
   if (run) await removeFiles(await runFolders(run));
 });
 
-/** Opens the day of the shift in Inhuur (Per dag), where its places stand. */
+/** Opens the day of the shift in Inplannen (Per dag), where its places stand. */
 async function openDay(page: Page): Promise<void> {
   // A day is an accordion (details and summary): open it only when it is shut.
   const day = page.locator("details").filter({ has: page.locator("summary [data-day]") }).first();
@@ -45,7 +45,7 @@ async function openDay(page: Page): Promise<void> {
   await expect(day.locator("[data-shift]").first()).toBeVisible();
 }
 
-/** Per persoon in Inhuur lists whoever stands on the project; back to Per dag afterwards. */
+/** Per persoon in Inplannen lists whoever stands on the project; back to Per dag afterwards. */
 async function onProject(page: Page, name: string): Promise<void> {
   await page.getByRole("tab", { name: t("team:view.person"), exact: true }).click();
   await expect(page.locator("[data-team-people]").getByText(name).first()).toBeVisible();
@@ -103,7 +103,7 @@ test("de hoofdflow van Planning: van de dagen tot een bevestigde planning, en de
     await expect(page.getByText(t("days:shift.save.done"))).toBeVisible();
   });
 
-  await test.step("A: in Inhuur plant de planner de medewerker meteen in (J2, PL-5)", async () => {
+  await test.step("A: in Inplannen plant de planner de medewerker meteen in (J2, PL-5)", async () => {
     await openStep(page, "team", "projectTeam");
     await openDay(page);
     await page.getByRole("button", { name: t("team:place.choose"), exact: true }).first().click();
@@ -122,7 +122,7 @@ test("de hoofdflow van Planning: van de dagen tot een bevestigde planning, en de
     const row = who.getByRole("listitem").filter({ hasText: zzp.lastName });
     await row.getByRole("button", { name: t("team:who.network.choose"), exact: true }).click();
 
-    // Persoon inhuren as a panel over Inhuur, with the chosen shift (E6, ARCHITECTUUR 3.100).
+    // Persoon inhuren as a panel over Inplannen, with the chosen shift (E6, ARCHITECTUUR 3.100).
     const hire = page.getByRole("dialog");
     await expect(hire.getByRole("heading", { name: t("hire:title") })).toBeVisible();
     await hire.getByRole("radio", { name: t("terms:rate.unit.hour"), exact: true }).check();
@@ -146,10 +146,21 @@ test("de hoofdflow van Planning: van de dagen tot een bevestigde planning, en de
     await expect(zzpPage.getByRole("heading", { name: t("job:todo.title"), exact: true })).toBeVisible();
   });
 
-  await test.step("A: de planner ziet alle plekken bezet en bevestigt de planning", async () => {
+  await test.step("B: de zzp'er vult zijn intake in", async () => {
+    await zzpPage.getByRole("listitem").filter({ hasText: t("job:todo.intake") }).getByRole("link", { name: t("job:todo.fill"), exact: true }).click();
+    await fillIntake(zzpPage);
+  });
+
+  await test.step("A: Inplannen wijst naar Rond maken, waar hij het dossier van de zzp'er afrondt (P.24)", async () => {
     await page.reload();
     await expect(page.getByText(t("team:overview.allFilled"), { exact: true })).toBeVisible();
-    await page.getByRole("button", { name: t("team:confirm"), exact: true }).click();
+    await expect(page.getByRole("link", { name: t("team:plan.confirm.action"), exact: true }).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: t("team:confirm"), exact: true })).toHaveCount(0);
+    await completeDossier(page, projectId, zzp);
+  });
+
+  await test.step("A: de planner bevestigt de planning in Rond maken", async () => {
+    await page.getByRole("button", { name: t("team:confirm"), exact: true }).first().click();
     const dialog = page.getByRole("dialog", { name: t("team:confirm.title") });
     await dialog.getByRole("button", { name: t("team:confirm.confirm"), exact: true }).click();
     await expect(page.getByText(t("team:confirm.done"), { exact: true })).toBeVisible();
@@ -158,7 +169,8 @@ test("de hoofdflow van Planning: van de dagen tot een bevestigde planning, en de
 
   await test.step("A: de planner heeft het project niet verlaten", async () => {
     expect(visited.length).toBeGreaterThan(0);
-    const outside = visited.filter((path) => !path.startsWith(href("project", { id: projectId })));
+    // Afronden (E7) is the page of the dossier itself, opened from Rond maken and back there.
+    const outside = visited.filter((path) => !path.startsWith(href("project", { id: projectId })) && !/^\/dossiers\/[^/]+\/afronden$/.test(path));
     expect(outside).toEqual([]);
   });
 

@@ -11,7 +11,7 @@
   "latest": "Naar het nieuwste bericht",
   "arrived": "Nieuw bericht van {name}",
   "field.label": "Bericht aan iedereen in de chat",
-  "field.hint": "Alleen tekst, tot 4000 tekens. Na het versturen is een bericht niet te wijzigen of te verwijderen.",
+  "field.hint": "Tekst en emoji, tot 4000 tekens. Enter verstuurt, Shift en Enter geeft een nieuwe regel. Na het versturen is een bericht niet te wijzigen of te verwijderen.",
   "field.left_one": "Nog {count} teken",
   "field.left_other": "Nog {count} tekens",
   "send": "Bericht versturen",
@@ -36,5 +36,7 @@
   "empty": "Nog geen berichten. Iedereen op dit project leest wat hier komt te staan.",
   "notYet": "De chat van het project lees je zodra je een shift hebt geaccepteerd.",
   "archived": "Dit project staat in het archief. Je kunt de chat lezen, niet meer schrijven.",
-  "open": "Naar de chat"
+  "open": "Naar de chat",
+  "emoji": "Emoji toevoegen",
+  "about": "Over deze chat"
 }

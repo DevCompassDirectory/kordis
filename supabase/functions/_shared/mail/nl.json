@@ -457,8 +457,8 @@
     },
     "staff.slotsOpened": {
       "subject": "De komende shifts van {name} zijn open",
-      "body": "De toegang van {name} tot {orgName} is ingetrokken. De plekken waar hij op stond, zijn weer open. In Inhuur van {projectName} zie je welke het zijn.",
-      "button": "Naar Inhuur"
+      "body": "De toegang van {name} tot {orgName} is ingetrokken. De plekken waar hij op stond, zijn weer open. In Inplannen van {projectName} zie je welke het zijn.",
+      "button": "Naar Inplannen"
     },
     "shift.changedMany": {
       "subject": "Nieuwe tijden voor je shifts op {projectName}",
@@ -487,28 +487,28 @@
     },
     "shift.signedOff": {
       "subject": "{name} heeft zich afgemeld voor {shift} bij {projectName}",
-      "body": "De plek is weer open. In Inhuur kies je wie hem overneemt.",
-      "button": "Naar Inhuur"
+      "body": "De plek is weer open. In Inplannen kies je wie hem overneemt.",
+      "button": "Naar Inplannen"
     },
     "shift.signedOffMany": {
       "subject": "{name} heeft zich afgemeld voor {count} shifts bij {projectName}",
-      "body": "De plekken zijn weer open. In Inhuur kies je wie ze overnemen.",
-      "button": "Naar Inhuur"
+      "body": "De plekken zijn weer open. In Inplannen kies je wie ze overnemen.",
+      "button": "Naar Inplannen"
     },
     "shift.signedOffCrew": {
       "subject": "Iemand van {supplier} heeft zich afgemeld op {projectName}",
-      "body": "{supplier} kiest wie de plek overneemt. In Inhuur zie je de nieuwe naam zodra {supplier} hem geeft.",
-      "button": "Naar Inhuur"
+      "body": "{supplier} kiest wie de plek overneemt. In Inplannen zie je de nieuwe naam zodra {supplier} hem geeft.",
+      "button": "Naar Inplannen"
     },
     "shift.noAnswer": {
       "subject": "{name} heeft niet geantwoord op de nieuwe tijden voor {projectName}",
-      "body": "{shift} is begonnen zonder antwoord van {name}. De oude tijden gelden. In Inhuur kies je of {name} de plek houdt.",
-      "button": "Naar Inhuur"
+      "body": "{shift} is begonnen zonder antwoord van {name}. De oude tijden gelden. In Inplannen kies je of {name} de plek houdt.",
+      "button": "Naar Inplannen"
     },
     "shift.timesDeclined": {
       "subject": "{name} kan niet op de nieuwe tijden van {shift} bij {projectName}",
-      "body": "Die shift is van de klus van {name} af, en de plek is weer open. In Inhuur kies je wie hem overneemt.",
-      "button": "Naar Inhuur"
+      "body": "Die shift is van de klus van {name} af, en de plek is weer open. In Inplannen kies je wie hem overneemt.",
+      "button": "Naar Inplannen"
     },
     "inquiry.receivedShifts": {
       "subject": "{orgName} vraagt wat je kan",
@@ -527,7 +527,7 @@
     },
     "crew.supplierAccepted": {
       "subject": "{orgName} is nu je crew-leverancier",
-      "body": "{name} van {orgName} heeft je uitnodiging geaccepteerd. Vanuit Inhuur kun je nu crew bij {orgName} aanvragen.",
+      "body": "{name} van {orgName} heeft je uitnodiging geaccepteerd. Vanuit Inplannen kun je nu crew bij {orgName} aanvragen.",
       "button": "Afspraak invullen"
     },
     "crew.supplierInvite": {
@@ -592,18 +592,18 @@
     },
     "crew.names": {
       "subject": "{supplier} heeft namen gegeven voor {projectName}",
-      "body": "In Inhuur zie je wie er op de plekken staat, en of er een vereist certificaat ontbreekt.",
-      "button": "Naar Inhuur"
+      "body": "In Inplannen zie je wie er op de plekken staat, en of er een vereist certificaat ontbreekt.",
+      "button": "Naar Inplannen"
     },
     "crew.notSupplied": {
       "subject": "{supplier} kan niet alle plekken op {projectName} leveren",
-      "body": "Een deel van de plekken van je aanvraag is weer open. In Inhuur kies je wie je erop zet.",
-      "button": "Naar Inhuur"
+      "body": "Een deel van de plekken van je aanvraag is weer open. In Inplannen kies je wie je erop zet.",
+      "button": "Naar Inplannen"
     },
     "crew.requestDeclined": {
       "subject": "{supplier} heeft je aanvraag voor {projectName} afgewezen",
-      "body": "De plekken van de aanvraag zijn weer open. In Inhuur kies je wie je erop zet.",
-      "button": "Naar Inhuur"
+      "body": "De plekken van de aanvraag zijn weer open. In Inplannen kies je wie je erop zet.",
+      "button": "Naar Inplannen"
     },
     "invite.crew": {
       "subject": "{inviter} nodigt je uit als crewlid van {orgName}",
@@ -664,6 +664,11 @@
       "subject": "Er zijn {count} terugblikken te lezen",
       "body": "Er zijn nieuwe terugblikken te lezen bij je klussen.",
       "button": "Naar Terugblik"
+    },
+    "crew.requestMore": {
+      "subject": "{orgName} vraagt plekken bij voor {projectName}",
+      "body": "{name} van {orgName} vraagt er plekken bij in de aanvraag voor {projectName}, van {from} tot en met {to}. De nieuwe plekken staan in dezelfde aanvraag. Kies per plek wie je levert.",
+      "button": "Aanvraag bekijken"
     }
   },
   "shared": {

@@ -44,7 +44,7 @@
   "item.projectShift_other": "{shift}, {start} tot {end}, {count} mensen",
   "project.shift": "{shift}, {start} tot {end}",
   "project.shift.nobody": "Nog niemand op deze shift.",
-  "project.team": "Naar Inhuur",
+  "project.team": "Naar Inplannen",
   "card.title": "{shift} op {date}",
   "card.project": "Project",
   "card.place": "Plaats",

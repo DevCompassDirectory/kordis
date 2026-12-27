@@ -1,4 +1,4 @@
-// E4.2 Documenten (step 2.13, ARCHITECTUUR 3.74), a part of Dossiers since 25-12 (3.101): documents for everyone on the project, such as a
+// E4.2 Documenten (step 2.13, ARCHITECTUUR 3.74), added in Opzet and followed in Rond maken since 27-12 (3.134): documents for everyone on the project, such as a
 // werkinstructie or a huisreglement. Ter informatie, or everyone signs: then a request per person who
 // accepted, and whoever comes later gets one by himself. Herinner, Herinner iedereen and Intrekken.
 import { useQuery } from "@tanstack/react-query";
@@ -27,7 +27,12 @@ import {
 } from "~/modules/projects/documents";
 import { useProjectOutlet } from "~/modules/projects/pages/ProjectPage";
 
-export default function ProjectDocumentsTab() {
+export default function ProjectDocumentsTab({
+  add = true,
+}: {
+  /** Document toevoegen: in Opzet; Rond maken shows who signed (P.24). */
+  add?: boolean;
+} = {}) {
   const text = useText();
   const toast = useToast();
   const { project } = useProjectOutlet();
@@ -40,7 +45,7 @@ export default function ProjectDocumentsTab() {
   const [withdrawing, setWithdrawing] = useState<ProjectDocument | null>(null);
   const [reminding, setReminding] = useState<string | null>(null);
   const refresh = () => void docs.refetch();
-  const canAdd = !project.archivedAt && party.status === "ready";
+  const canAdd = add && !project.archivedAt && party.status === "ready";
 
   async function remind(signer: DocumentSigner) {
     setReminding(signer.requestId);
@@ -118,6 +123,9 @@ export default function ProjectDocumentsTab() {
       />
     );
   }
+
+  // In Rond maken only who signed: without documents there is nothing to follow, so the part stays away (P.24).
+  if (!add && docs.data && docs.data.length === 0) return null;
 
   return (
     <div data-tab="documents">

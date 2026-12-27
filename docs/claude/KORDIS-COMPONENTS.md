@@ -280,7 +280,7 @@ De regels die hier gelden:
 - **Gestapeld begint alles onder de naam.** Met een `lead` springen de waarden en de trailing in met de breedte van de avatar plus de gap, en krijgt de trailing een eigen regel onder de waarden, zodat een knop de naam nooit tot een paar woorden per regel perst. Een lege waarde (`""`) houdt zijn kolom in het raster en valt weg uit de gestapelde regel, zonder punt en zonder gat.
 - **`stackBelow="lg"`** houdt een rij gestapeld tot 980 pixels, de lg van dit project. Dat is voor een brede lijst met vijf of zes kolommen naast het menu van 232 pixels, die tot dan maar 280 tot 700 pixels heeft. Een waarde die gestapeld anders luidt dan in een kolom, geeft beide: een span met `lg:hidden` en een met `max-lg:hidden`.
 - **Kolommen zijn delen van de ruimte** (`minmax(0,Nfr)`), met een vaste ondergrens alleen voor de naam, zodat de kolommen blijven staan welk filter er ook aan is. Een kolom op `max-content` is alleen voor een korte laatste waarde, zoals het tarief. De eerste en de laatste kolom houden ook de padding van de rij (16 pixels), en de eerste ook de avatar met zijn gap (40 pixels): een naamkolom van 13rem laat 152 pixels voor de naam.
-- **`ListGroup`** is een kop met een telling boven een deel van een lijst, en hoort in een `List`: `<List><ListGroup>rijen</ListGroup></List>`. Hij volgt de `stackBelow` van zijn lijst. Buiten een lijst zegt hij dat bij de ontwikkeling met `console.error`. Een groep die los op de pagina zou staan, is een `Card` met de titel en het aantal en een `List bare` erin. Dossiers (E4.1) groepeert per rol, de lijst van de Agenda per week, en het voorbeeld op de site. Inhuur heeft per soort een kaart.
+- **`ListGroup`** is een kop met een telling boven een deel van een lijst, en hoort in een `List`: `<List><ListGroup>rijen</ListGroup></List>`. Hij volgt de `stackBelow` van zijn lijst. Buiten een lijst zegt hij dat bij de ontwikkeling met `console.error`. Een groep die los op de pagina zou staan, is een `Card` met de titel en het aantal en een `List bare` erin. Rond maken (E4.1) groepeert per rol, de lijst van de Agenda per week, en het voorbeeld op de site. Inplannen heeft per soort een kaart.
 - **`Accordion`** (ARCHITECTUUR 3.102): een lijst waarin elk item openklapt. Dicht is het een nette regel met de naam, een regel eronder en rechts wat aandacht vraagt; open staan de gegevens en de weg verder. Voor elke lijst van dingen met meer dan twee gegevens, zoals de projecten op E2. `separate` maakt van elk item een eigen kaart, voor grote items zoals de dagen van Per dag.
 - **De aside van een `AccordionItem`.** Een kort ding blijft op elke breedte rechts op de regel van de titel: een `AccordionCount` met alleen een getal doet dat vanzelf, voor iets anders kort is er `asideInline`. Een aside met woorden, zoals 2 wachten op jou, gaat op een telefoon onder de titel, zodat hij de titel nooit perst.
 - **`flush` op een `AccordionItem`** haalt de padding van het open deel weg, voor een `List bare` met rijen van rand tot rand. Een archief onder een kaart, zoals Afgewezen en geannuleerd of Eerdere intakes, is `<Accordion separate><AccordionItem flush aside={<AccordionCount>…}>` direct onder die kaart, nooit een `Disclosure` erin. In een `Card flush` staat een `AccordionItem` in een gewone `ul`, zonder het kader van `Accordion`, zoals de negen gezichtspunten op E8.
@@ -413,8 +413,8 @@ export function personStepText(step: PersonStep, viewer: PersonStepInput['viewer
 interface PersonStepRowProps {
   person: PartyRef;                 // 4.3
   step: PersonStep;
-  onOpen?: () => void;              // de naam opent de persoon, zoals zijn paneel in Inhuur; de naam is dan een knop
-  avatarTone?: AvatarProps['tone']; // het accent van de avatar, zoals sky voor de mensen in Inhuur; zegt niets
+  onOpen?: () => void;              // de naam opent de persoon, zoals zijn paneel in Inplannen; de naam is dan een knop
+  avatarTone?: AvatarProps['tone']; // het accent van de avatar, zoals sky voor de mensen in Inplannen; zegt niets
   waitingOn?: string;               // de voornaam bij "Wacht op Mark", of het bedrijf voor de zzp'er
   since?: string;                   // een dag, voor "Uitgenodigd, sinds"
   roles?: string[];
@@ -427,7 +427,7 @@ interface PersonStepRowProps {
   notes?: string[];                 // regels onder de stand: wat ontbreekt, de andere rollen, een bericht
   menu?: ReactNode;                 // een menu na de handeling: Klus bekijken, Bericht sturen, Annuleren
   viewer?: PersonStepInput['viewer'];
-  stateText?: string;               // de woorden van de stand als een pagina een andere kant toont, zoals Geaccepteerd in Inhuur (J2 3); dan geen handeling
+  stateText?: string;               // de woorden van de stand als een pagina een andere kant toont, zoals Geaccepteerd in Inplannen (J2 3); dan geen handeling
 }
 
 export const personStepColumns = ['minmax(0,1fr)', 'auto', 'auto'] as const;   // wie, de stand, de handeling met het menu
@@ -447,14 +447,14 @@ export function Period({ days }: { days: { from: string; to: string } }): ReactN
 | `complete` | Compleet | Dossier |
 | `declined`, `cancelled` | Afgewezen, Geannuleerd | geen |
 
-- **De stand wordt op een plek afgeleid.** Het Startpunt (E1), Inhuur (J2) en Dossiers (E4.1), Mijn klussen (F3) en het voorbeeld op Home gebruiken dezelfde functie. Voor de zzp'er draait `viewer: 'worker'` de woorden om: wat voor de planner Wacht op Mark is, is voor Mark zijn eigen handeling.
+- **De stand wordt op een plek afgeleid.** Het Startpunt (E1), Inplannen (J2) en Rond maken (E4.1), Mijn klussen (F3) en het voorbeeld op Home gebruiken dezelfde functie. Voor de zzp'er draait `viewer: 'worker'` de woorden om: wat voor de planner Wacht op Mark is, is voor Mark zijn eigen handeling.
 - **Er staat nooit een uitkomst in deze regel.** Hier staat of het compleet is.
 - **Bij ontbrekende certificaten staat een teken met het aantal.** Welke het zijn, toont de pagina alleen als de persoon de klus heeft geaccepteerd of zijn paspoort deelt.
 - **Een projectleider ziet `waiting_planner`** waar een planner `you_lock` ziet.
 - **De avatar is de `lead` van de rij,** op md (28 pixels), zodat op een telefoon de stand en de handeling onder de naam beginnen. De naam staat op 14/20 medium, met een regel van 12/18 gedempt eronder: de rol en de dagen, of zonder die het bedrijf. Die regel breekt tussen zijn delen, nooit in een datum.
 - **Elke lijst van deze rijen gebruikt `personStepColumns`**, zodat de handeling nooit onder de stand valt: `<List bare columns={personStepColumns}>`.
 - **`Period` is de enige manier om de dagen van een klus te tonen.** Het jaar staat er een keer als beide dagen erin vallen, een dag als het een dag is, en een datum breekt nooit. Elke periode in een regel van de app gebruikt hem, en is altijd `common.period`.
-- **`hideRole`** als de groep erboven de rol al noemt, zoals de dossiers per rol op E4.1. **`onOpen`** maakt de naam de weg naar het paneel van de persoon, zoals in Inhuur; dan hoort er in Meer geen apart item voor.
+- **`hideRole`** als de groep erboven de rol al noemt, zoals de dossiers per rol op E4.1. **`onOpen`** maakt de naam de weg naar het paneel van de persoon, zoals in Inplannen; dan hoort er in Meer geen apart item voor.
 
 ### 3.6 De keten
 
@@ -858,7 +858,7 @@ De patronen van DESIGN 11 die nog niet bestonden. Ze halen niets op en hebben ge
 | `StatCard`, `StatRow` | `label`, `value`, `note`, `icon`, `tone`, `href` | een getal op een overzicht (11.2). Vier naast elkaar, twee op een telefoon. Een getal telt, het oordeelt niet: de kleur van het tegeltje zegt niets |
 | `ChartCard` | `title`, `control` | een kaart met een kop en rechts een keuze, zoals de periode |
 | `DetailHeader` | `name`, `mono`, `stand`, `actions`, `meta`, `as` | het tegeltje in het verloop met de letters, de naam, de stand en de knoppen (11.4) |
-| `DetailLayout` | `aside`, `wide`, `asideFirstOnPhone` | het werk links, 260 pixels eigenschappen rechts (300 met `wide`, zoals Inhuur), vanaf 980 pixels; smaller staat de zijkolom onder het werk. Met `asideFirstOnPhone` staat hij dan erboven, voor een pagina waar de eigenschappen het eerste antwoord zijn, zoals E12; in de DOM blijft het werk eerst |
+| `DetailLayout` | `aside`, `wide`, `asideFirstOnPhone` | het werk links, 260 pixels eigenschappen rechts (300 met `wide`, zoals Inplannen), vanaf 980 pixels; smaller staat de zijkolom onder het werk. Met `asideFirstOnPhone` staat hij dan erboven, voor een pagina waar de eigenschappen het eerste antwoord zijn, zoals E12; in de DOM blijft het werk eerst |
 | `PropertiesPanel` | `blocks`, `labelWidth` | blokken die inklappen, met Wijzigen alleen waar de rol het mag. Een lange waarde breekt af binnen de kolom. De labels staan in een kolom van 96 pixels (`fixed`, standaard), of met `auto` zo smal als het langste label, tot 96: voor een blok met korte labels, zoals Ritme en Dagen |
 | `SettingsBlock` | `title`, `description`, `control`, `inline` | titel en uitleg links, de knop rechts; op een telefoon eronder, of met `inline` ook daar ernaast, voor een schakelaar (11.9) |
 | `MonthGrid` | `month`, `weeks`, `today`, `bars` | een maand als raster (11.10): maandag eerst, het weekend iets donkerder, vandaag paars. Wat er in een balk staat, komt van de module. De maand van de Agenda staat erop |
@@ -948,7 +948,7 @@ interface SignOffDialogProps {
 - **`SignOffDialog` heeft geen veld voor een reden.** Kordis legt geen gegeven over gezondheid vast (ARCHITECTUUR 3.90). Het woord is Afmelden. Met een shift bevestig je meteen; met meer kies je eerst.
 - **`shiftMoment` en `shiftTimeOf`** in `ShiftLine` zetten een dag en een tijd om in een moment en terug, in de tijd van Nederland. Een eind voor het begin is de volgende dag.
 
-`ShiftAnswer` staat op D2 en F4 (D4 met P.11), `TimesChange` op D2, F4 en in Inhuur (J12 met P.12), `SignOffDialog` op F4 en G1.
+`ShiftAnswer` staat op D2 en F4 (D4 met P.11), `TimesChange` op D2, F4 en in Inplannen (J12 met P.12), `SignOffDialog` op F4 en G1.
 
 ### 4.18 Berichten (Planning, P.5)
 
@@ -999,7 +999,7 @@ interface DayGridEntryProps { time: ReactNode; detail?: ReactNode; title?: strin
 - **`WeekNav`** heeft Vorige, Volgende en Deze week, en een datum kiezen. Hij staat op J5, J15 en G1. Gebouwd in P.15, in `core/patterns/planning/WeekNav.tsx`, met `weekStart`, `weekNumber` en `unitStart`. Deze week staat uit in de week van nu; het datumveld toont de maandag.
 - **`DayGrid` staat in een kaart** met een rustige kopregel en de eerste kolom vast links (ARCHITECTUUR 3.102). Met `title` heeft het raster zelf de kopband van een `Card` (48 pixels, de titel als h2 op 14/20 semibold) en zijn schaduw; zet het dan niet nog in een kaart. Zonder `title` noemt `label` het raster voor een schermlezer. Een dagkolom is zo'n 7rem breed, met een `DayGridEntry` per shift, zodat er veel dagen naast elkaar passen. Zolang er rechts meer is, vervaagt die rand.
 - **`DayGrid` rangschikt niet.** De rijen staan op naam of op project, nooit op wie het meest of het minst staat. Hij staat op J2 (per persoon), J5 en J15.
-- **Gebouwd in P.9.** `WaitingList` krijgt ook de kop (`title`), omdat een bouwsteen geen eigen tekst heeft. `DayGrid` krijgt `rowKey`, en `corner` en `label` voor de kop van de eerste kolom en de naam van de tabel. `ShiftAvailability` heeft per shift een `label`. `Modal` heeft `wide` voor een venster met een eigen formulier, zoals Persoon inhuren boven Inhuur (ARCHITECTUUR 3.100).
+- **Gebouwd in P.9.** `WaitingList` krijgt ook de kop (`title`), omdat een bouwsteen geen eigen tekst heeft. `DayGrid` krijgt `rowKey`, en `corner` en `label` voor de kop van de eerste kolom en de naam van de tabel. `ShiftAvailability` heeft per shift een `label`. `Modal` heeft `wide` voor een venster met een eigen formulier, zoals Persoon inhuren boven Inplannen (ARCHITECTUUR 3.100).
 
 ### 4.20 Rollen en certificaten bij een persoon (Planning, P.5)
 
@@ -1071,12 +1071,12 @@ interface PageTabsProps {
 }
 // waiting: het roze getal van wat op jou wacht. separated: een dunne lijn voor deze tab, zoals voor Chat en Historie
 
-interface StepTabsProps {          // de drie stappen van het project (E4, P.9a, gebouwd in P.9b)
+interface StepTabsProps {          // de stappen van het project, sinds P.24 vier (E4, P.9a, gebouwd in P.9b)
   label: string;                   // de naam van de navigatie: Stappen van dit project
   steps: Array<{
     key: string;
     number: number;
-    label: string;                 // Opzet, Inhuur, Dossiers
+    label: string;                 // Opzet, Uitvragen, Inplannen, Rond maken
     question: string;              // Wat heb je nodig?
     state: string;                 // de stand in woorden: 30 van de 42 plekken bezet
     waiting?: { count: number; label: string };  // wat op jou wacht: het getal, en 2 wachten op jou; weg als het 0 is
@@ -1095,7 +1095,7 @@ interface StepTabsProps {          // de drie stappen van het project (E4, P.9a,
 - **De schil bezit de `h1`**, en de titel in de tab van de browser.
 - **`notice`** is een regel bovenaan die zegt in welke toestand het geheel is, zoals ingetrokken of opgezegd. Hij staat onder de kop en boven de tabs, zodat hij bij elke tab hoort.
 - **Tabs die niet passen** schuiven opzij zonder balk; de rand waar er meer is vervaagt, en de tab waar je bent staat in beeld (D.7e, ARCHITECTUUR 3.119). `PageTabs` doet dat met `useTabOverflow` (2).
-- **Een tab is een route**, geen parameter. Het project heeft drie stappen en de tabs Chat en Historie, elk met een eigen adres (E4 6). `PageTabs` krijgt daarom adressen; de stappen gebruiken `StepTabs` (hieronder).
+- **Een tab is een route**, geen parameter. Het project heeft vier stappen (sinds P.24) en de tabs Chat en Historie, elk met een eigen adres (E4 6). `PageTabs` krijgt daarom adressen; de stappen gebruiken `StepTabs` (hieronder).
 
 - **`StepTabs` is nieuw (P.9a, ARCHITECTUUR 3.101),** in `core/ui`. Drie grote tegels naast elkaar, op een telefoon onder elkaar zo klein dat ze samen een regel zijn: het nummer en de naam, met het getal. Elke tegel is een link met `aria-current` op de gekozen stap. De stand en het getal zijn tekst die de pagina meegeeft; de tegel kleurt niet groen of oranje, en een stap is nooit op slot. `PageTabs` staat er rustig naast voor Chat en Historie, en later de tabs van een module.
 
@@ -1178,8 +1178,8 @@ export function buildNavigation(party: ActiveParty): NavItem[];
 | Groep | Zzp'er | Zzp'er die zelf inhuurt | Bedrijf |
 |---|---|---|---|
 | Bovenaan, zonder kop | Paspoort | Paspoort | Startpunt |
-| Plannen | | | Projecten, Planbord, Agenda |
-| Mensen | | | Uitvragen, Netwerk, Dossiers |
+| Plannen | | | Projecten, Planbord, Uitvragen, Agenda |
+| Mensen | | | Netwerk, Dossiers |
 | Werk | Klussen, Uitvragen, Opdrachtgevers, Agenda | hetzelfde | |
 | Inhuren | | Projecten, Planbord, Netwerk, Dossiers | |
 | Crew leveren | | als het aan stond: Aanvragen, Mijn crew | hetzelfde |
@@ -1188,6 +1188,7 @@ export function buildNavigation(party: ActiveParty): NavItem[];
 
 - **Een zzp'er die Zelf mensen inhuren aanzet, krijgt er onderdelen bij in dezelfde navigatie.** Hij wisselt niet. In 1.2 kreeg hij een tweede regel in de wisselaar: dat vervalt.
 - **Wisselen is voor wie bij twee ondernemingen hoort**, bijvoorbeeld zzp'er met een eigen zaak en ook planner bij een bedrijf. Met een onderneming is de wisselaar geen knop.
+- **Uitvragen staat bij een bedrijf in Plannen** (27-12, P.24, ARCHITECTUUR 3.134), na het Planbord: uitvragen is een stap van het plannen, net als in het project (E4). Tot dan stond het in Mensen.
 - **Uitvragen heeft bij wie inhuurt en ook wordt gevraagd twee tabs** onder een kop.
 - **Tijdens de pilot is er geen groep Modules** in de rail. Er is niets te koop.
 - **De bel staat sinds D.5 in de bovenbalk**, niet meer in de rail. Een getal in de rail is een klein roze bolletje (`Badge`); rood alleen als een termijn verstreken is.
@@ -1203,10 +1204,10 @@ export function buildNavigation(party: ActiveParty): NavItem[];
 | Berichten (J8) | iedereen | Voor iedereen, voor Te ondertekenen. De teller `messages` zegt hoeveel gesprekken iets ongelezen hebben |
 | Crew leveren: Aanvragen (J11) en Mijn crew (J13) | wie Crew leveren aanzette (H4), eigenaar en planner | een eigen groep, voor Voor jou |
 | Eigen personeel (J6) en Afspraken met crew-leveranciers (J10) | eigenaar en planner | tabs van Netwerk, geen eigen plek |
-| Dagen, Inhuur en Chat (J1, J2, J4) | wie het project ziet | tabs van het project, geen eigen plek |
+| Dagen, Uitvragen, Inplannen en Chat (J1, J2, J4) | wie het project ziet | tabs van het project, geen eigen plek |
 | Beoordelingen (J9) | eigenaar, planner, de projectleider bij zijn eigen projecten, en de zzp'er | geen eigen plek: via de melding, de persoon in het netwerk (E12), het paspoort (F1) en de opdrachtgever (F9) |
 
-Een medewerker van een bedrijf heeft Agenda, Paspoort en Berichten, met Te ondertekenen en Meldingen. Uitvragen blijft een plek in het menu, als lijst die naar de projecten leidt (E13).
+Een medewerker van een bedrijf heeft Agenda, Paspoort en Berichten, met Te ondertekenen en Meldingen. Uitvragen blijft een plek in het menu, als lijst die naar de stap Uitvragen van de projecten leidt (E13).
 
 ```ts
 interface RailProps { switcher: ReactNode; groups: Array<{ key: string; label?: string; items: RailItemProps[] }>; footer: RailItemProps[]; collapsed: boolean; onToggle: () => void; }
@@ -1468,12 +1469,12 @@ trackCta(placement: string): void;
 | De kop van het dossier en de knoppen per stand | E8 | `OutcomeSummary`, `StatusChip`, `CommitDialog` |
 | De uitwegen bij Twijfel en de clausules bij Aandachtspunten | E8 | `ChoiceGroup`, `Textarea`, `Attribution` |
 | De negen gezichtspunten met hun antwoorden | E8 | `AnswerOrigin`, `SourceNote` |
-| De kop van het project met de feiten, de drie stappen en de tabs ernaast | E4 | `StepTabs`, `PageTabs`, `Dropdown` |
+| De kop van het project met de feiten, de vier stappen en de tabs ernaast | E4 | `StepTabs`, `PageTabs`, `Dropdown` |
 | Wat op je wacht en de dossiers per rol | E4.1 | `WaitingList`, `ListGroup`, `StatusChip` |
 | De regels van een uitvraag met ja, deels en nee | D4, F8 | `ChoiceGroup`, `TermsSummary`, `StatusChip` |
 | Antwoorden bekijken en toewijzen | E15 | `PartyLine`, `StatusChip`, `DeadlineRow` |
-| Het paneel Uitvraag in Inhuur: de gekozen plekken als shiftregels en dagregels, Andere projecten erbij, aan wie en versturen (P.11). De pagina E14 blijft voor de uitvraag per periode | E14 11, geopend vanuit J2 | `Modal` met `wide`, `ShiftLine`, `HireGate` |
-| Het paneel Bekijk antwoorden in Inhuur: per regel van dit project wie kan, toewijzen en Dit keer niet per persoon, Ook ja op een ander project, sluiten en intrekken (P.11). De pagina E15 blijft voor de uitvraag per periode | E15 10, geopend vanuit Wat op je wacht in J2 | `Modal` met `wide`, `ShiftLine`, `StatusChip`, `DeadlineRow` |
+| Het paneel Uitvraag in Uitvragen (tot P.24 in Inhuur): de gekozen plekken als shiftregels en dagregels, Andere projecten erbij, aan wie en versturen (P.11). De pagina E14 blijft voor de uitvraag per periode | E14 11, geopend vanuit J2 | `Modal` met `wide`, `ShiftLine`, `HireGate` |
+| Het paneel Bekijk antwoorden in Uitvragen (tot P.24 in Inhuur): per regel van dit project wie kan, toewijzen en Dit keer niet per persoon, Ook ja op een ander project, sluiten en intrekken (P.11). De pagina E15 blijft voor de uitvraag per periode | E15 10, geopend vanuit Wat op je wacht in Uitvragen (J2 10) | `Modal` met `wide`, `ShiftLine`, `StatusChip`, `DeadlineRow` |
 | De regels per shift of per dag: per project een accordeon met de telling, daarin per dag, per regel Kan ik en Kan ik niet, per project Kan ik alles, Kan ik niets, de afspraak en een opmerking. Op F8 de botsing per shift | D4 10, F8 10 | `Accordion`, `ShiftLine`, `ChoiceGroup`, `TermsSummary`, `StatusChip` |
 | De kalender waarin de zzp'er blokkeert | F5 | `DateInput`, `NumberInput` |
 | De agenda | G1 | `List`, `ListRow` |
@@ -1484,7 +1485,7 @@ trackCta(placement: string): void;
 | De dagen met hun shifts, kopiëren en een shift voor elke dag | J1 | `ShiftLine`, `RolePicker`, `NumberInput` |
 | De planning per dag en per persoon, het paneel Wie, overzicht en bevestigen | J2 | `DayGrid`, `ShiftAvailability`, `WaitingList`, `StatusChip` |
 | Het paneel Inplannen in shiftstand | E6, geopend vanuit J2 en E12 | `TermsForm`, `HireGate`, `ShiftLine` |
-| De lijst van wie meeleest, gegroepeerd als in Inhuur | J4 | `ReaderCount`, `PartyLine` |
+| De lijst van wie meeleest, gegroepeerd als in Inplannen | J4 | `ReaderCount`, `PartyLine` |
 | Het bord per project en de keuze bij een botsing tussen twee eigen plekken | J5 | `DayGrid`, `WeekNav`, `ClashMark` |
 | Het paneel van een medewerker met het interne uurtarief, alleen voor de eigenaar | J6 | `AmountInput`, `RolePicker` |
 | De lijst van gesprekken en een nieuw gesprek | J8 | `List`, `PartyLine` |
@@ -1500,7 +1501,7 @@ trackCta(placement: string): void;
 
 De bouwstenen van Planning die op pagina's van meer modules staan (4.15 tot en met 4.20), staan daarom in `core/patterns`. Het blok Je shifts staat op D2 en F4 en wordt, net als de andere blokken van de klus, een keer gebouwd in `jobs`.
 
-De namen van de twee panelen en van de lijst per shift kunnen bij de bouw nog veranderen; ze staan hier naar wat ze doen. De panelen staan in `modules/inquiries` en Inhuur haalt ze via `index.ts` van die module (ARCHITECTUUR 3.104).
+De namen van de twee panelen en van de lijst per shift kunnen bij de bouw nog veranderen; ze staan hier naar wat ze doen. De panelen staan in `modules/inquiries` en Uitvragen haalt ze via `index.ts` van die module (ARCHITECTUUR 3.104).
 
 De blokken van de klus, de uitvraag en het tekenen staan op twee pagina's: de linkpagina en de pagina in de app. Ze worden een keer gebouwd in hun module en door beide pagina's gebruikt. Ze staan niet in `core/patterns`, omdat ze bij een module horen.
 
@@ -1519,7 +1520,7 @@ De blokken van de klus, de uitvraag en het tekenen staan op twee pagina's: de li
 | Een gemiddelde, een totaal of een filter bij een terugblik | een terugblik is een gesprek achteraf, geen score (J9) |
 | Een reden bij afmelden | Kordis legt geen gegeven over gezondheid vast (ARCHITECTUUR 3.90) |
 | Een eigen notitie die de persoon zelf ziet | een notitie is van het bedrijf, alleen voor eigenaar en planner (E12) |
-| Een knop op het planbord die iets verandert | het planbord kijkt, Inhuur plant (J5) |
+| Een knop op het planbord die iets verandert | het planbord kijkt, Inplannen plant (J5) |
 | Een melding in groen | groen bestaat op een plek |
 | Een los draaiend teken | alleen in een knop |
 | Een banner of pop-up om iets te verkopen | de site en Modules en abonnement doen dat |

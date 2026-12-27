@@ -20,7 +20,7 @@ Na het inloggen, en uit het menu. Elke regel brengt hem naar de plek waar hij de
 ## 3. Wat erop staat
 
 1. **Kop.** De dag erboven, de begroeting met de voornaam (Goedemorgen, Goedemiddag of Goedenavond; zonder voornaam de naam van het bedrijf), en de knop Project aanmaken. In de bovenbalk en de tab heet de pagina Startpunt.
-2. **De plek die het eerst aandacht vraagt**, als band in paars naar roze: het project met open plekken waarvan de eerste shift het dichtst bij is, met Naar Inhuur. Geen band als er niets open is in de komende 30 dagen.
+2. **De plek die het eerst aandacht vraagt**, als band in paars naar roze: het project met open plekken waarvan de eerste shift het dichtst bij is, met Naar Inplannen. Geen band als er niets open is in de komende 30 dagen.
 3. **Vier cijfers**, elk een weg naar de lijst erachter: Lopende projecten (met hoeveel deze week beginnen), Open plekken (komende 30 dagen, op hoeveel projecten), Dossiers niet compleet (van de geaccepteerde klussen) en Te ondertekenen.
 4. **Bezetting**: per week, zes weken vanaf deze, bezet tegenover nodig in twee staven, en daaronder Shifts, Bezet, Open en Via leveranciers over die zes weken.
 5. **Wat op je wacht**: de groepen hieronder samen in een kaart, elke regel met het label van zijn groep (Jij, Tekenen, Loopt af, Wacht op ander). Een keuze toont een groep. De eerste zes staan open, Alles bekijken toont de rest. Onderaan hoeveel taken. Deze week is geen groep meer: de projecten staan in Komende projecten.
@@ -62,7 +62,7 @@ De groepen van Wat op je wacht:
 
 Afgeleid uit `bookings`, `dossiers`, `signature_requests`, `profile_certificates`, `profile_intakes`, `booking_country_items`, `terms_proposals`, `inquiries` en `inquiry_responses`, via `start_items` (migratie 0058). Een aanroep per groep, zodat een trage groep de pagina niet ophoudt. Loopt af: certificaten, intakes en buitenland binnen dertig dagen, een uitvraag binnen drie (ARCHITECTUUR 3.79).
 
-De cijfers, de bezetting, de band en de komende projecten komen uit `start_figures` (migratie 0087), in dezelfde telling als Inhuur (J2 3). Recent leest `notification_feed`. Zo houdt een trage of mislukte telling de lijst niet op, en andersom.
+De cijfers, de bezetting, de band en de komende projecten komen uit `start_figures` (migratie 0087), in dezelfde telling als Inplannen (J2 3). Recent leest `notification_feed`. Zo houdt een trage of mislukte telling de lijst niet op, en andersom.
 
 ## 8. Wat verder belangrijk is
 

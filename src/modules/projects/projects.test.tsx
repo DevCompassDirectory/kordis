@@ -247,11 +247,12 @@ describe("the count and the lists (2.2)", () => {
     expect(stepFigures(lead).dossiersWaiting).toBe(0);
   });
 
-  it("opens where the work is: Opzet, then where something waits, Inhuur first (E4 5)", () => {
+  it("opens where the work is: Opzet, Uitvragen while nobody stands on a place, then where something waits, Inplannen first (E4 5, P.24)", () => {
     const none = stepFigures([]);
     expect(openingStep({ roles: 0, shifts: 0, figures: none })).toBe("setup");
     expect(openingStep({ roles: 2, shifts: 0, figures: none })).toBe("setup");
-    expect(openingStep({ roles: 2, shifts: 4, figures: none })).toBe("team");
+    expect(openingStep({ roles: 2, shifts: 4, figures: none })).toBe("ask");
+    expect(openingStep({ roles: 2, shifts: 4, taken: 3, figures: none })).toBe("team");
     expect(
       openingStep({
         roles: 2,
@@ -512,7 +513,7 @@ describe("E3 Project aanmaken", () => {
 });
 
 describe("E4 Het project", () => {
-  it("shows the head with the facts and three steps, and opens where something waits on you", async () => {
+  it("shows the head with the facts and four steps, and opens where something waits on you (P.24)", async () => {
     const page = open("/projecten/p1");
     await waitFor(() =>
       expect(page.router.state.location.pathname).toBe(
@@ -527,10 +528,15 @@ describe("E4 Het project", () => {
     ).toBe("/projecten/p1/rollen");
     expect(
       within(steps)
-        .getByRole("link", { name: /Inhuur/ })
+        .getByRole("link", { name: /Uitvragen/ })
+        .getAttribute("href"),
+    ).toBe("/projecten/p1/uitvragen");
+    expect(
+      within(steps)
+        .getByRole("link", { name: /Inplannen/ })
         .getAttribute("href"),
     ).toBe("/projecten/p1/team");
-    const dossiers = within(steps).getByRole("link", { name: /Dossiers/ });
+    const dossiers = within(steps).getByRole("link", { name: /Rond maken/ });
     expect(dossiers.getAttribute("aria-current")).toBe("page");
     // The head counts nothing: each step counts at its top (E4 7).
     expect(document.querySelector("[data-project-count]")).toBeNull();
@@ -564,9 +570,10 @@ describe("E4 Het project", () => {
     ).toBeTruthy();
   });
 
-  it("the head shows the projectleider op locatie with phone and e-mail", async () => {
-    open("/projecten/p1/dossiers", {
+  it("Opzet shows the projectleider op locatie with phone and e-mail; the other steps start with their work", async () => {
+    open("/projecten/p1/rollen", {
       rpc: {
+        project_roles_overview: [],
         project_detail: [
           {
             ...festival,

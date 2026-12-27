@@ -7,6 +7,7 @@ import AppLayout from "~/app/AppLayout";
 import { resetSessionForTest } from "~/core/auth/session";
 import { setSupabaseForTest } from "~/core/data/supabase";
 import ProjectPage from "~/modules/projects/pages/ProjectPage";
+import ProjectAskTab from "~/modules/projects/pages/ProjectAskTab";
 import ProjectTeamTab from "~/modules/projects/pages/ProjectTeamTab";
 import type { Planning } from "~/modules/projects/planning";
 import {
@@ -192,6 +193,8 @@ function open(
       project_people: { viewer: "manager", roles: [], people: [] },
       job_proposals: [],
       worker_proposals: [],
+      project_inquiries: { drafts: [], sent: [] },
+      crew_request_names: { requests: [], slots: [] },
       ...rpc,
     },
   });
@@ -203,7 +206,10 @@ function open(
           {
             path: "/projecten/:id",
             Component: ProjectPage,
-            children: [{ path: "team", Component: ProjectTeamTab }],
+            children: [
+              { path: "team", Component: ProjectTeamTab },
+              { path: "uitvragen", Component: ProjectAskTab },
+            ],
           },
         ],
       },
@@ -534,7 +540,7 @@ describe("J2 Inhuur, the tab", () => {
     });
   });
 
-  it("Herinner for new times without an answer; bevestigen through confirm-planning", async () => {
+  it("Herinner for new times without an answer; bevestigen is in Rond maken", async () => {
     const calls = functions((name) => ({
       ok: true,
       data:
@@ -573,17 +579,15 @@ describe("J2 Inhuur, the tab", () => {
     expect(calls.find((c) => c.name === "remind-booking")?.body).toEqual({
       bookingId: "b1",
     });
-    await user.click(
-      screen.getByRole("button", { name: "Planning bevestigen" }),
-    );
-    await user.click(
-      within(await screen.findByRole("dialog")).getByRole("button", {
-        name: "Bevestigen",
-      }),
-    );
-    expect(calls.find((c) => c.name === "confirm-planning")?.body).toEqual({
-      projectId: "p1",
-    });
+    // Bevestigen is step 4 (P.24): Inplannen links to Rond maken, and asks nothing itself.
+    expect(
+      screen
+        .getByRole("link", { name: "Naar Rond maken" })
+        .getAttribute("href"),
+    ).toBe("/projecten/p1/dossiers");
+    expect(
+      screen.queryByRole("button", { name: "Planning bevestigen" }),
+    ).toBeNull();
   });
 
   it("a proposal on days and times: Bekijk voorstel shows asked against offered, Akkoord through answer-shifts (P.10)", async () => {
@@ -1049,6 +1053,7 @@ describe("J2 Inhuur, the inquiry per shift (P.11)", () => {
           people: [],
         },
       },
+      "/projecten/p1/uitvragen",
     );
     const waiting = await screen.findByRole("region", {
       name: "Wat op je wacht",
@@ -1071,42 +1076,31 @@ describe("J2 Inhuur, the inquiry per shift (P.11)", () => {
     expect(await within(panel).findByText("Zomer")).toBeTruthy();
   });
 
-  it("Wie, tab Uitvraag: Uitvraag maken opens the panel with the chosen places as lines", async () => {
+  it("Uitvragen: the open places per day, Uitvraag maken opens the panel with the chosen places as lines (P.24)", async () => {
     const { user } = open(
       plan([shift("s1", "2099-06-10", "Opbouw")]),
       undefined,
       undefined,
       { inquiry_shift_context: shiftContext },
+      "/projecten/p1/uitvragen",
     );
-    await openDays();
-    await user.click(
-      await screen.findByRole("checkbox", { name: "Open plek, Stagehand" }),
-    );
-    await user.click(
-      screen.getAllByRole("button", { name: "Iemand inplannen" }).at(-1)!,
-    );
-    const who = await screen.findByRole("dialog", {
-      name: "Wie zet je op deze plekken",
-    });
-    await user.click(within(who).getByRole("tab", { name: "Uitvraag" }));
-    expect(
-      within(who).getByText(
-        "Vraag meer mensen tegelijk wie kan. De gekozen plekken staan er al in.",
-      ),
-    ).toBeTruthy();
-    await user.click(
-      within(who).getByRole("button", { name: "Uitvraag maken" }),
-    );
+    const place = await screen.findByRole("checkbox", { name: /Stagehand/ });
+    expect(document.querySelectorAll("[data-ask-place]")).toHaveLength(1);
+    await user.click(place);
+    expect(document.querySelector("[data-ask-chosen='1']")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Uitvraag maken" }));
     const panel = await screen.findByRole("dialog", { name: "Uitvraag maken" });
     expect(
       await within(panel).findByText(
-        "De plekken die je in Inhuur koos, staan er al.",
+        "De plekken die je in Uitvragen koos, staan er al.",
       ),
     ).toBeTruthy();
-    expect(within(panel).getByRole("textbox", { name: "Plekken" })).toHaveProperty("value", "1");
+    expect(
+      within(panel).getByRole("textbox", { name: "Plekken" }),
+    ).toHaveProperty("value", "1");
   });
 
-  it("?uitvraag=nieuw from /uitvragen/nieuw opens the panel without places", async () => {
+  it("?uitvraag=nieuw, also on the old address /team, opens the panel in Uitvragen without places", async () => {
     open(
       plan([shift("s1", "2099-06-10", "Opbouw")]),
       undefined,
@@ -1120,7 +1114,7 @@ describe("J2 Inhuur, the inquiry per shift (P.11)", () => {
     ).toBeTruthy();
     expect(
       within(panel).queryByText(
-        "De plekken die je in Inhuur koos, staan er al.",
+        "De plekken die je in Uitvragen koos, staan er al.",
       ),
     ).toBeNull();
     expect(

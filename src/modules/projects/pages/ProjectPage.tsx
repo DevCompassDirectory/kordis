@@ -1,11 +1,11 @@
-// E4 Het project (ARCHITECTUUR 3.101): the head with the facts, then three steps as tiles, 1 Opzet, 2 Inhuur and
-// 3 Dossiers, each with its question, its state in words and what waits on you there. Beside them the quiet tabs:
+// E4 Het project (ARCHITECTUUR 3.101, 3.134): the head with the facts, then four steps, 1 Opzet, 2 Uitvragen,
+// 3 Inplannen and 4 Rond maken, each with what waits on you there. Beside them the quiet tabs:
 // Chat for whoever opens the project (owner, planner, project lead; P.14), Historie for owner and planner. On a phone
 // they stand under the steps as links (E4 8). A project that does not exist, or that you may
 // not see, is one answer: I1. The primary action belongs to the step you are on (E4 4). The menu has Exporteer
 // alle dossiers for owner and planner (2.16), and Agenda koppelen for whoever manages the jobs of this project.
 // Persoon inhuren gives its buttons to the page on a phone, so they stand in the bar at the bottom (rule 3).
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import {
   Outlet,
@@ -37,6 +37,13 @@ import { ProjectHeader } from "~/modules/projects/components/ProjectHeader";
 import { planningTotals } from "~/modules/projects/planning";
 import { type ProjectStep, stepFigures } from "~/modules/projects/projectSteps";
 import { usePlanning } from "~/modules/projects/usePlanning";
+import {
+  crewRequestsKey,
+  fetchCrewRequests,
+  inquiryWaiting,
+  waitingCrewNames,
+} from "~/modules/projects/team";
+import { fetchProjectInquiries } from "~/modules/inquiries";
 import { useProjectRoles } from "~/modules/projects/useRoles";
 import {
   exportProject,
@@ -100,6 +107,17 @@ export default function ProjectPage() {
   // The tiles and the primary action: the same queries as Opzet and Inhuur.
   const location = useLocation();
   const planning = usePlanning(id);
+  // What came back in Uitvragen: the same queries as that step, so its tab counts what waits there.
+  const inquiries = useQuery({
+    queryKey: ["projectInquiries", id],
+    queryFn: () => fetchProjectInquiries(id!),
+    enabled: Boolean(id),
+  });
+  const crewRequests = useQuery({
+    queryKey: crewRequestsKey(id ?? ""),
+    queryFn: () => fetchCrewRequests(id!),
+    enabled: Boolean(id),
+  });
   const roles = useProjectRoles(
     id ?? "",
     party.status === "ready" ? party.party.orgId : null,
@@ -111,17 +129,28 @@ export default function ProjectPage() {
   const roleCount = roles.data?.length ?? null;
   const tab = location.pathname.split("/")[3] ?? null;
   const figures = p ? stepFigures(p.people) : null;
+  const askWaiting =
+    inquiryWaiting(inquiries.data).length +
+    (planning.data
+      ? waitingCrewNames(planning.data, crewRequests.data).length
+      : 0);
   const waiting = (count: number) =>
     count > 0
       ? { count, label: text("project.steps.waiting", { count }) }
       : undefined;
-  // The three steps are the first tabs, Chat and Historie after a thin line (D.7, E4 2 and 3).
+  // The four steps are the first tabs, Chat and Historie after a thin line (D.7, E4 2 and 3).
   const stepTabs = p
     ? [
         {
           key: "setup",
           label: text("project.steps.setup"),
           href: href("projectRoles", { id: p.id }),
+        },
+        {
+          key: "ask",
+          label: text("project.steps.ask"),
+          href: href("projectAsk", { id: p.id }),
+          waiting: waiting(askWaiting),
         },
         {
           key: "team",
@@ -157,15 +186,17 @@ export default function ProjectPage() {
           : []),
       ]
     : [];
-  // Persoon inhuren is part of Inhuur: that step stays marked, so you see where you are and how to get back.
+  // Persoon inhuren is part of Inplannen: that step stays marked, so you see where you are and how to get back.
   const current: ProjectStep | null =
     tab === "rollen"
       ? "setup"
-      : tab === "team" || tab === "inhuren"
-        ? "team"
-        : tab === "dossiers"
-          ? "dossiers"
-          : null;
+      : tab === "uitvragen"
+        ? "ask"
+        : tab === "team" || tab === "inhuren"
+          ? "team"
+          : tab === "dossiers"
+            ? "dossiers"
+            : null;
   const mayHire =
     party.status === "ready" &&
     hasPermission(party.party.role, "booking.create", {
@@ -183,8 +214,8 @@ export default function ProjectPage() {
             }
           : totals.shifts > 0
             ? {
-                label: text("project.steps.next.team"),
-                href: href("projectTeam", { id: p.id }),
+                label: text("project.steps.next.ask"),
+                href: href("projectAsk", { id: p.id }),
               }
             : null
         : tab === "team" && totals.shifts === 0 && roleCount > 0 && mayHire
@@ -338,12 +369,13 @@ export default function ProjectPage() {
           </div>
         ) : (
           <div className="flex flex-col gap-6">
-            {/* Next to Opzet the properties show these facts from 1024 pixels, so the line goes there (D.7). */}
-            <div
-              className={current === "setup" ? "min-w-0 lg:hidden" : "min-w-0"}
-            >
-              <ProjectHeader project={p} />
-            </div>
+            {/* The facts belong to Opzet: next to it the properties show them from 1024 pixels, below that this
+                line. The other steps start with their work (27-12). */}
+            {current === "setup" && (
+              <div className="min-w-0 lg:hidden">
+                <ProjectHeader project={p} />
+              </div>
+            )}
             <Outlet context={{ project: p, setPhoneActions }} />
           </div>
         )}

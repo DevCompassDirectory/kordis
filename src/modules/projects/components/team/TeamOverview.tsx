@@ -2,7 +2,8 @@
 // geaccepteerd, via leveranciers, gevraagd and open. Under it Planning bevestigen, with a line that says what is
 // still open; once confirmed the day of it, and after a change Opnieuw bevestigen with the line that something
 // changed right under it (rule 10). Too many, too few and clashes per day and role stand on the days themselves.
-// Kordis judges nothing: words and purple, never green or orange.
+// Kordis judges nothing: words and purple, never green or orange. Since P.24 the button stands in Rond maken, with
+// how many wait on an afgerond dossier; Inplannen shows the way there instead (ARCHITECTUUR 3.134).
 import { formatMomentDate } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { Button } from "~/core/ui";
@@ -12,13 +13,19 @@ import { placeBreakdown } from "~/modules/projects/team";
 export interface TeamOverviewProps {
   planning: Planning;
   canEdit: boolean;
-  onConfirm: () => void;
+  /** Planning bevestigen, in Rond maken. Without it the overview shows the way to Rond maken (confirmHref). */
+  onConfirm?: () => void;
+  confirmHref?: string;
+  /** People whose dossier is not afgerond: they are not confirmed yet. */
+  waitingDossier?: number;
 }
 
 export function TeamOverview({
   planning,
   canEdit,
   onConfirm,
+  confirmHref,
+  waitingDossier = 0,
 }: TeamOverviewProps) {
   const text = useText();
   const places = placeBreakdown(planning);
@@ -92,7 +99,28 @@ export function TeamOverview({
             </div>
           ))}
         </dl>
-        {canEdit && (!again || planning.changedSinceConfirm) ? (
+        {!onConfirm ? (
+          confirmHref && canEdit ? (
+            <div className="flex flex-col gap-2" data-overview-next="">
+              {!again && places.open === 0 && (
+                <p className="m-0 text-center text-[12px] leading-4 font-medium">
+                  {text("team.overview.allFilled")}
+                </p>
+              )}
+              <Button variant="secondary" href={confirmHref} block>
+                {text("team.plan.confirm.action")}
+              </Button>
+              <p className="m-0 text-center text-[12px] leading-4 text-text-secondary">
+                {again
+                  ? text("team.confirmed", {
+                      date: formatMomentDate(planning.confirmedAt!),
+                    })
+                  : text("team.plan.confirm")}
+              </p>
+            </div>
+          ) : null
+        ) : canEdit &&
+          (!again || planning.changedSinceConfirm || waitingDossier > 0) ? (
           <div className="flex flex-col gap-2">
             <Button
               variant={again ? "secondary" : "primary"}
@@ -101,6 +129,14 @@ export function TeamOverview({
             >
               {text(again ? "team.confirm.again" : "team.confirm")}
             </Button>
+            {waitingDossier > 0 && (
+              <p
+                data-overview-waiting={waitingDossier}
+                className="m-0 text-center text-[12px] leading-4 text-text-secondary"
+              >
+                {text("team.confirm.waitingDossier", { count: waitingDossier })}
+              </p>
+            )}
             {/* Under the button what it is about: after a change since confirming, that, with the day of the
                 confirmation; before, what is still open (the dialog says that again). */}
             <p

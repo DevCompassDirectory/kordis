@@ -321,7 +321,7 @@ describe("E1 Startpunt", () => {
     });
     expect(
       within(banner)
-        .getByRole("link", { name: "Naar Inhuur" })
+        .getByRole("link", { name: "Naar Inplannen" })
         .getAttribute("href"),
     ).toBe("/projecten/p1/team");
     expect(

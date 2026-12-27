@@ -5348,3 +5348,11 @@ Drie keuzes die wij bij het verwerken hebben gemaakt. Ze zijn klein en terug te 
 ### 15.x Iemand meenemen met shifts (P.23, 0097 tot en met 0099)
 
 `set_booking_shifts` kent een ketentak: de eigenaar of planner van de onderneming van A zet de shifts van B, elk op een shift waar A met dezelfde rol op staat (anders `not_on_shift`), en zonder de controle op de rollen van de klus (0098). `crew_hire_context` geeft de toekomstige shifts van A. `project_planning` geeft `via`. `propose_shift_times` weigert voor een klus in een keten. `clear_assignment` mag de laatste shift van B leegmaken en meldt A (`shift_chain_removed`), `sign_off` meldt A (`shift_chain_signed_off`). `job_view` geeft `takenAlong`. `dossier_completion` en `dossier_view` geven `parentBookingId` aan wie aan de inhurende kant staat (`dossier_chain_parent`).
+
+### 15.y Bevestigen na het dossier en plekken bijvragen (P.24, 0101)
+
+`booking_dossier_done(booking)` is waar als de klus, of bij een meegenomene de klus van wie hem meenam (`chain_parent_of`), een dossier heeft dat niet is ingetrokken en een uitkomst heeft. `assignment_waits_dossier(assignment)` is waar voor een plek van een klus die een plek houdt, niet uitgenodigd of aangevraagd is, en waarvan dat dossier er nog niet is. Allebei zonder rechten voor de rollen van de app.
+
+`confirm_planning` bevestigt alleen de plekken die niet wachten, telt de klussen die wachten (`waitingDossier`) en meldt alleen wie bevestigd is. Het geeft `{code, waitingDossier, notificationIds}`. `project_planning` geeft per persoon `waitingDossier`, waar als hij wacht en nog niet bevestigd is.
+
+`add_crew_slots(actor, request, slots)` is voor de functie `add-crew-slots`, alleen voor `service_role`. Het vraagt een eigenaar of planner van het bedrijf, een aanvraag op nieuw, gezien of beantwoord (anders `closed`), shifts van hetzelfde project dat open is, een actieve relatie en een leverancier met Crew leveren aan. Tussen 1 en 100 per regel, geen shift die al begon, ten hoogste 500 plekken in de aanvraag. Het zet de plekken met de prijs van de afspraak en de plekken van crew op aangevraagd, zet beantwoord terug op gezien en meldt `crew_request_more` aan de leverancier, met wie vroeg als `detail_id`. `crew_request_mail_rows_without_jobs` geeft bij die soort de naam van wie vroeg. De controles N741 tot en met N744.

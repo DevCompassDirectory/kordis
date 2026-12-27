@@ -311,12 +311,12 @@ describe("E4.1 Dossiers", () => {
     expect(screen.queryByText("Anna Bakker")).toBeNull();
     expect(
       screen.getByText(
-        "Wie nog niet antwoordde, eigen medewerkers en crew van een leverancier zie je in Inhuur.",
+        "Wie nog niet antwoordde, eigen medewerkers en crew van een leverancier zie je in Inplannen.",
       ),
     ).toBeTruthy();
     expect(
       screen
-        .getAllByRole("link", { name: "Naar Inhuur" })[0]!
+        .getAllByRole("link", { name: "Naar Inplannen" })[0]!
         .getAttribute("href"),
     ).toBe("/projecten/p1/team");
   });
@@ -512,7 +512,7 @@ describe("E4.1 Dossiers", () => {
       await screen.findByText("Nog geen dossiers", { selector: "h2, h3, p" }),
     ).toBeTruthy();
     expect(
-      screen.getByRole("link", { name: "Naar Inhuur" }).getAttribute("href"),
+      screen.getByRole("link", { name: "Naar Inplannen" }).getAttribute("href"),
     ).toBe("/projecten/p1/team");
   });
 });
@@ -564,5 +564,78 @@ describe("de stand op een plek", () => {
       ["r2", ["b1"]],
     ]);
     expect(data.people[0]!.invitedOn).toBe("2099-06-01");
+  });
+});
+
+describe("Rond maken: Planning bevestigen (P.24)", () => {
+  it("the overview beside the dossiers; who waits on a dossier is named, the rest is confirmed through confirm-planning", async () => {
+    const calls = functions(() => ({
+      ok: true,
+      data: { mailed: 1, waitingDossier: 1 },
+    }));
+    const shift = {
+      id: "s1",
+      day: "2099-06-11",
+      name: "Opbouw",
+      startsAt: "2099-06-11T06:00:00Z",
+      endsAt: "2099-06-11T15:00:00Z",
+      updatedAt: "2099-06-11T00:00:00Z",
+      needs: [{ roleId: "r1", count: 2, inquired: 0 }],
+      people: [
+        {
+          id: "a1",
+          kind: "employee",
+          roleId: "r1",
+          state: "employee",
+          name: "Eva de Vries",
+          bookingId: null,
+          memberId: "m1",
+          startsAt: null,
+          endsAt: null,
+          missing: false,
+          clash: null,
+        },
+        {
+          id: "a2",
+          kind: "booking",
+          roleId: "r1",
+          state: "accepted",
+          name: "Sven",
+          bookingId: "b1",
+          memberId: null,
+          startsAt: null,
+          endsAt: null,
+          missing: false,
+          clash: null,
+          waitingDossier: true,
+        },
+      ],
+    };
+    const { user } = open(list([]), {
+      rpc: { project_planning: { ...planning, shifts: [shift] } },
+    });
+    await waitFor(() =>
+      expect(
+        document.querySelector("[data-overview-waiting='1']")?.textContent,
+      ).toBe(
+        "1 persoon wacht op een afgerond dossier. Die bevestig je zodra het dossier is afgerond.",
+      ),
+    );
+    await user.click(
+      screen.getAllByRole("button", { name: "Planning bevestigen" })[0]!,
+    );
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog.querySelector("[data-confirm-waiting='1']")).toBeTruthy();
+    await user.click(
+      within(dialog).getByRole("button", { name: "Bevestigen" }),
+    );
+    expect(calls.find((c) => c.name === "confirm-planning")?.body).toEqual({
+      projectId: "p1",
+    });
+    expect(
+      await screen.findByText(
+        "De planning is bevestigd. 1 persoon wacht nog op een afgerond dossier.",
+      ),
+    ).toBeTruthy();
   });
 });
