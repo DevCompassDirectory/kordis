@@ -106,7 +106,7 @@
 - Maken: `src/modules/asks/components/LetKnowDialog.tsx`.
 - Tests: `src/modules/projects/team.test.tsx`, `src/modules/asks/approve.test.ts`.
 
-- [ ] Schrijf eerst de tests:
+- [x] Schrijf eerst de tests:
   - per shift en rol de plekken en daaronder Kan met de ja's en de namen van een leverancier, niemand vanzelf op de plek;
   - kiezen kan niet voor meer mensen dan er open plekken zijn;
   - Akkoord geven per zzp'er via `assign-inquiry`, per naam via `choose-crew-name`; een fout houdt de rest niet tegen;
@@ -115,7 +115,7 @@
   - de regel bovenaan en het overzicht tellen eerlijk; "Alle plekken zijn bezet" alleen als het zo is;
   - de projectleider ziet Kan zonder voorwaarden en zonder vakjes;
   - Kan vanaf 10 ingeklapt met Toon alle {count}.
-- [ ] Bouw het. De tests slagen. Bekijk het in de browser.
+- [x] Bouw het. De tests slagen. Bekijk het in de browser. Gebouwd met `CanList` in plaats van een herschreven `ApprovePlace`, en Dit keer niet en Laten weten in een venster (`LetKnowDialog`).
 
 **Controle:** `npm run check` op exit 0, en in de browser op brug winter wonderland: Pascal staat onder Kan en is op een open plek te zetten.
 

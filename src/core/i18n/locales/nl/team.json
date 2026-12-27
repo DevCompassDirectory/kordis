@@ -229,5 +229,7 @@
   "confirm.done.waiting_one": "De planning is bevestigd. {count} persoon wacht nog op een afgerond dossier.",
   "confirm.done.waiting_other": "De planning is bevestigd. {count} mensen wachten nog op een afgerond dossier.",
   "person.waitingDossier": "Wacht op dossier",
-  "ask.request.more.choose": "Kies eerst bij Open plekken welke plekken je erbij vraagt."
+  "ask.request.more.choose": "Kies eerst bij Open plekken welke plekken je erbij vraagt.",
+  "overview.can": "Kunnen, wachten op jouw keuze",
+  "overview.waitingWord": "Wachten op bericht"
 }

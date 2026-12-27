@@ -21,16 +21,17 @@ export {
   waitingOf,
 } from "./asks";
 export type { AskRecipient, AskSupplier, Place, ProjectAsk, Waiting } from "./asks";
-export { ApprovePlace } from "./components/ApprovePlace";
-export type { ApprovePlaceProps } from "./components/ApprovePlace";
-export { OthersYes } from "./components/OthersYes";
-export { ApproveBar, ApproveDialog, NotThisTimeDialog } from "./components/ApproveBar";
-export { ReturnCrewDialog } from "./components/ReturnCrewDialog";
+export { ApproveBar, ApproveDialog } from "./components/ApproveBar";
+export { CanList } from "./components/CanList";
+export { LetKnowDialog } from "./components/LetKnowDialog";
 export {
+  canCount,
+  canKey,
+  canOf,
   daysLeftText,
-  fetchProvisional,
-  placeAnswers,
-  provisionalCount,
+  fetchCan,
+  lapsingSoon,
+  personKey,
   provisionalKey,
 } from "./approve";
-export type { PlaceAnswers, Provisional, ProvisionalList } from "./approve";
+export type { CanCrew, CanData, CanEntry, CanYes } from "./approve";

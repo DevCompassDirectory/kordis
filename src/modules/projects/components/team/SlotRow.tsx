@@ -24,8 +24,6 @@ export interface SlotRowProps {
     supplierName: string;
     onWithdraw?: () => void;
     onWithdrawRequest?: () => void;
-    /** A name of the supplier back, without akkoord it stood on the place (U.7). */
-    onReturn?: () => void;
   };
 }
 
@@ -61,9 +59,6 @@ export function SlotRow({
       : []),
     ...(person.kind !== "crew"
       ? [{ label: text("team.clear"), onSelect: onClear, danger: true }]
-      : []),
-    ...(person.kind === "crew" && crew?.onReturn && person.name
-      ? [{ label: text("ask.approve.return"), onSelect: crew.onReturn }]
       : []),
     ...(person.kind === "crew" && crew?.onWithdraw
       ? [

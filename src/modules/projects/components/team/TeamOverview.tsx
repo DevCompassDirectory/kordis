@@ -1,5 +1,6 @@
 // Overzicht en bevestigen (J3, D.7b): how many of the places are filled, as a large number and a bar, split into
-// geaccepteerd, via leveranciers, gevraagd and open. Under it Planning bevestigen, with a line that says what is
+// geaccepteerd, via leveranciers, gevraagd and open, and since U.9e who can and waits on the choice of the planner and
+// who waits on a message (Laten weten). Under it Planning bevestigen, with a line that says what is
 // still open; once confirmed the day of it, and after a change Opnieuw bevestigen with the line that something
 // changed right under it (rule 10). Too many, too few and clashes per day and role stand on the days themselves.
 // Kordis judges nothing: words and purple, never green or orange. Since P.24 the button stands in Rond maken, with
@@ -18,6 +19,9 @@ export interface TeamOverviewProps {
   confirmHref?: string;
   /** People whose dossier is not afgerond: they are not confirmed yet. */
   waitingDossier?: number;
+  /** Kan (U.9e): who can on an open place, and who can on a full one and waits on Laten weten. */
+  can?: number;
+  waitingWord?: number;
 }
 
 export function TeamOverview({
@@ -26,6 +30,8 @@ export function TeamOverview({
   onConfirm,
   confirmHref,
   waitingDossier = 0,
+  can = 0,
+  waitingWord = 0,
 }: TeamOverviewProps) {
   const text = useText();
   const places = placeBreakdown(planning);
@@ -43,6 +49,8 @@ export function TeamOverview({
     { key: "crew", label: text("team.overview.crew"), value: places.crew },
     { key: "asked", label: text("team.overview.asked"), value: places.asked },
     { key: "open", label: text("team.overview.open"), value: places.open },
+    ...(can > 0 ? [{ key: "can", label: text("team.overview.can"), value: can }] : []),
+    ...(waitingWord > 0 ? [{ key: "waitingWord", label: text("team.overview.waitingWord"), value: waitingWord }] : []),
   ];
   return (
     <section

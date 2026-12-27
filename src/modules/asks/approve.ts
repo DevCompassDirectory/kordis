@@ -1,8 +1,9 @@
-// Akkoord in Inplannen (J2 3 and 5, BOUWPLAN U.7, DATABASE 16.8): who said yes on a place of the project and waits for
-// the planner. project_provisional gives per shift and role the yes answers in the order they came in; the earliest
-// stands voorlopig on the place, the others under Zei ook ja. Kordis proposes nobody: the order is the order of the
-// answers, and Deze kiezen only changes who stands on this screen until Akkoord. Akkoord and Dit keer niet go through
-// assign-inquiry per zzp'er and project, Terugsturen of a name of a supplier through return-crew-name.
+// Kan in Inplannen (J2 3 and 5, BOUWPLAN U.9e, DATABASE 16.9): who can on a place of the project and waits for the
+// planner. project_provisional gives per shift and role the yes answers (kind yes) and the names of a supplier that
+// are not chosen yet (kind crew). Nobody stands on a place by himself, and Kordis proposes nobody: the planner ticks
+// who comes and gives the akkoord. A yes goes through assign-inquiry per zzp'er and project, a name of a supplier
+// through choose-crew-name. Who was not chosen hears it with Dit keer niet or Laten weten: a zzp'er through
+// assign-inquiry (not_this_time), a name of a supplier through withdraw-crew-slot, so the supplier hears it.
 import { callWithSession } from "~/core/auth/session";
 import type { FunctionError, FunctionResult } from "~/core/data/callFunction";
 import { errorText } from "~/core/data/functionError";
@@ -15,7 +16,8 @@ import { today } from "~/core/i18n/format";
 export type TermsSource = "agreement" | "own";
 
 /** A yes on a place that waits for the akkoord, or lapsed less than a week ago. */
-export interface Provisional {
+export interface CanYes {
+  kind: "yes";
   responseId: string;
   recipientId: string;
   inquiryId: string;
@@ -36,19 +38,39 @@ export interface Provisional {
   terms: { source: TermsSource; values: TermsValues; note: string | null } | null;
 }
 
-export interface ProvisionalList {
-  /** Owner or planner: may give the akkoord and sees the terms. */
-  manager: boolean;
-  answers: Provisional[];
+/** A name a supplier gave for a place, not chosen yet: without the akkoord he stands on no place. */
+export interface CanCrew {
+  kind: "crew";
+  assignmentId: string;
+  slotId: string;
+  requestId: string;
+  shiftId: string;
+  roleId: string;
+  name: string;
+  supplierName: string;
+  answeredAt: string;
+  lapsed: false;
+  /** A required certificate is missing; null when Kordis cannot tell. */
+  missing: boolean | null;
 }
 
-interface Raw extends Omit<Provisional, "terms"> {
+export type CanEntry = CanYes | CanCrew;
+
+export interface CanData {
+  /** Owner or planner: may choose and sees the terms. */
+  manager: boolean;
+  entries: CanEntry[];
+}
+
+interface RawYes extends Omit<CanYes, "terms" | "kind"> {
+  kind?: "yes";
   terms: { source: TermsSource; values: TermsRow; note?: string | null } | null;
 }
+type Raw = RawYes | CanCrew;
 
 export const provisionalKey = (projectId: string) => ["projectProvisional", projectId] as const;
 
-export async function fetchProvisional(projectId: string): Promise<ProvisionalList | null> {
+export async function fetchCan(projectId: string): Promise<CanData | null> {
   const c = getSupabase();
   if (!c) throw new Error("Supabase is not configured");
   const { data, error } = await c.rpc("project_provisional" as never, { p_project: projectId } as never);
@@ -57,48 +79,36 @@ export async function fetchProvisional(projectId: string): Promise<ProvisionalLi
   if (!raw) return null;
   return {
     manager: raw.manager,
-    answers: raw.answers.map((a) => ({
-      ...a,
-      terms: a.terms ? { source: a.terms.source, values: fromRow(a.terms.values), note: a.terms.note ?? null } : null,
-    })),
+    entries: raw.answers.map((a): CanEntry =>
+      a.kind === "crew"
+        ? { ...a, lapsed: false, missing: a.missing ?? null }
+        : {
+            ...a,
+            kind: "yes",
+            terms: a.terms ? { source: a.terms.source, values: fromRow(a.terms.values), note: a.terms.note ?? null } : null,
+          },
+    ),
   };
 }
 
-/** What a place shows: who stands voorlopig, who else said yes, and the yes answers that lapsed. */
-export interface PlaceAnswers {
-  provisional: Provisional[];
-  others: Provisional[];
-  lapsed: Provisional[];
-}
+/** One entry on this screen: a yes by its answer, a name by its place. */
+export const canKey = (e: CanEntry) => (e.kind === "yes" ? e.responseId : e.assignmentId);
 
-/**
- * The yes answers on one shift and role. The first {open} in the order of the answers stand voorlopig; a pick of the
- * planner (Deze kiezen) goes first. Someone stands only once on a shift.
- */
-export function placeAnswers(
-  list: Provisional[],
-  shiftId: string,
-  roleId: string,
-  open: number,
-  picked: string[] = [],
-): PlaceAnswers {
-  const here = list.filter((a) => a.shiftId === shiftId && a.roleId === roleId);
-  const live = here.filter((a) => !a.lapsed);
-  const order = [
-    ...picked.map((id) => live.find((a) => a.responseId === id)).filter((a): a is Provisional => !!a),
-    ...live.filter((a) => !picked.includes(a.responseId)),
-  ];
-  const provisional = order.slice(0, Math.max(0, open));
+/** One person, for counting: a zzp'er by his connection, a name by its supplier and name. */
+export const personKey = (e: CanEntry) => (e.kind === "yes" ? `c:${e.connectionId}` : `n:${e.supplierName}|${e.name}`);
+
+/** Kan on one shift and role: who can (in the order they came in), and the yes answers that lapsed. */
+export function canOf(entries: CanEntry[], shiftId: string, roleId: string): { live: CanEntry[]; lapsed: CanYes[] } {
+  const here = entries.filter((e) => e.shiftId === shiftId && e.roleId === roleId);
   return {
-    provisional,
-    others: order.slice(provisional.length),
-    lapsed: here.filter((a) => a.lapsed),
+    live: here.filter((e) => !e.lapsed),
+    lapsed: here.filter((e): e is CanYes => e.kind === "yes" && e.lapsed),
   };
 }
 
-/** How many open places of this shift and role have a voorlopige ja: they count as gevraagd, not as bezet. */
-export function provisionalCount(list: Provisional[], shiftId: string, roleId: string, open: number): number {
-  return placeAnswers(list, shiftId, roleId, open).provisional.length;
+/** How many different people can on the project: the line at the top. */
+export function canCount(entries: CanEntry[]): number {
+  return new Set(entries.filter((e) => !e.lapsed).map(personKey)).size;
 }
 
 function daysBetween(from: string, to: string): number {
@@ -112,25 +122,42 @@ export function daysLeftText(validUntil: string, now: Date = new Date()): { key:
   return { key: "ask.approve.daysLeft", values: { count: left } };
 }
 
-/** Why an akkoord did not go through, as a text. A full place reads as taken; a changed shift as changed. */
+/**
+ * A yes that lapses within seven days, for Wat op je wacht: one line per zzp'er, with his first day. A name of a
+ * supplier does not lapse.
+ */
+export function lapsingSoon(entries: CanEntry[], now: Date = new Date()): Array<{ recipientId: string; name: string; days: number }> {
+  const per = new Map<string, { recipientId: string; name: string; days: number }>();
+  for (const e of entries) {
+    if (e.kind !== "yes" || e.lapsed) continue;
+    const days = daysBetween(today(now), e.validUntil);
+    if (days > 7) continue;
+    const seen = per.get(e.recipientId);
+    if (!seen || days < seen.days) per.set(e.recipientId, { recipientId: e.recipientId, name: e.name, days: Math.max(0, days) });
+  }
+  return [...per.values()];
+}
+
+/** Why an akkoord or a message did not go through, as a text. A full place reads as taken; a changed shift as changed. */
 export function approveErrorText(error: FunctionError | null, name: string): { key: TextKey; values?: TextValues } {
-  if (error?.code === "conflict") {
+  if (error?.code === "conflict" || error?.code === "locked") {
     if (error.reason === "lapsed") return { key: "ask.approve.error.lapsed" };
     if (error.reason === "full" || error.reason === "decided") return { key: "ask.approve.error.taken" };
-    if (error.reason === "removed") return { key: "ask.approve.error.changed", values: { name } };
+    if (error.reason === "removed" || error.reason === "no_name") return { key: "ask.approve.error.changed", values: { name } };
   }
   return errorText(error);
 }
 
-export interface ApproveOutcome {
-  /** Places with an akkoord. */
+export interface RunOutcome {
+  /** Places that went through. */
   done: number;
   total: number;
-  /** Per zzp'er that did not go through: why. */
-  failed: Array<{ recipientId: string; name: string; error: FunctionError }>;
+  /** Per zzp'er or name that did not go through: why. */
+  failed: Array<{ key: string; name: string; error: FunctionError }>;
   /** A lapsed yes: his shifts are free again, Vraag opnieuw bij Uitvragen. */
   lapsed: string[];
 }
+export type ApproveOutcome = RunOutcome;
 
 type AssignResult = { result: string; assigned?: number; count?: number; notThisTime?: number };
 
@@ -138,35 +165,61 @@ function assign(recipientId: string, projectId: string, responseIds: string[], a
   return callWithSession("assign-inquiry", { recipientId, projectId, responseIds, action });
 }
 
+function chooseName(assignmentId: string): Promise<FunctionResult<{ assignmentId: string }>> {
+  return callWithSession("choose-crew-name", { assignmentId });
+}
+
+function withdrawName(assignmentId: string): Promise<FunctionResult<unknown>> {
+  return callWithSession("withdraw-crew-slot", { assignmentId });
+}
+
 /**
- * Akkoord on a choice: one call per zzp'er, his chosen yes answers together. One that fails does not stop the
+ * Runs one call per zzp'er (his answers together) and one per name of a supplier. One that fails does not stop the
  * others; the outcome says on how many places it went through.
  */
-export async function approve(projectId: string, chosen: Provisional[]): Promise<ApproveOutcome> {
-  const per = new Map<string, Provisional[]>();
-  for (const a of chosen) per.set(a.recipientId, [...(per.get(a.recipientId) ?? []), a]);
-  const outcome: ApproveOutcome = { done: 0, total: chosen.length, failed: [], lapsed: [] };
+async function run(
+  entries: CanEntry[],
+  yes: (recipientId: string, answers: CanYes[]) => Promise<FunctionResult<unknown>>,
+  crew: (name: CanCrew) => Promise<FunctionResult<unknown>>,
+): Promise<RunOutcome> {
+  const outcome: RunOutcome = { done: 0, total: entries.length, failed: [], lapsed: [] };
+  const per = new Map<string, CanYes[]>();
+  for (const e of entries) if (e.kind === "yes") per.set(e.recipientId, [...(per.get(e.recipientId) ?? []), e]);
   for (const [recipientId, answers] of per) {
-    const res = await assign(recipientId, projectId, answers.map((a) => a.responseId), "assign");
     const name = answers[0]?.name ?? "";
-    if (res.ok) {
-      outcome.done += answers.length;
-    } else {
-      outcome.failed.push({ recipientId, name, error: res.error });
+    const res = await yes(recipientId, answers).catch(() => ({ ok: false as const, error: { code: "unavailable" } as FunctionError }));
+    if (res.ok) outcome.done += answers.length;
+    else {
+      outcome.failed.push({ key: recipientId, name, error: res.error });
       if (res.error.code === "conflict" && res.error.reason === "lapsed") outcome.lapsed.push(name);
     }
+  }
+  for (const e of entries) {
+    if (e.kind !== "crew") continue;
+    const res = await crew(e).catch(() => ({ ok: false as const, error: { code: "unavailable" } as FunctionError }));
+    if (res.ok) outcome.done += 1;
+    else outcome.failed.push({ key: e.assignmentId, name: e.name, error: res.error });
   }
   return outcome;
 }
 
-/** Dit keer niet for who was not chosen: he gets a melding and a mail, his shifts are free again. */
-export function notThisTime(projectId: string, answers: Provisional[]): Promise<FunctionResult<AssignResult>> {
-  const first = answers[0];
-  if (!first) return Promise.resolve({ ok: false, error: { code: "invalid_input" } });
-  return assign(first.recipientId, projectId, answers.map((a) => a.responseId), "not_this_time");
+/** Akkoord on a choice: a yes becomes an accepted job, a name of a supplier comes on the place as his crew. */
+export function approve(projectId: string, chosen: CanEntry[]): Promise<RunOutcome> {
+  return run(
+    chosen,
+    (recipientId, answers) => assign(recipientId, projectId, answers.map((a) => a.responseId), "assign"),
+    (name) => chooseName(name.assignmentId),
+  );
 }
 
-/** A name of a supplier back: the supplier chooses someone else for this place. */
-export function returnCrewName(slotId: string): Promise<FunctionResult<{ slotId: string }>> {
-  return callWithSession("return-crew-name", { slotId });
+/**
+ * Dit keer niet, and Laten weten: a zzp'er gets a melding and a mail and his shifts are free again; for a name of a
+ * supplier the place lapses in his request, and the supplier hears it.
+ */
+export function letKnow(projectId: string, entries: CanEntry[]): Promise<RunOutcome> {
+  return run(
+    entries,
+    (recipientId, answers) => assign(recipientId, projectId, answers.map((a) => a.responseId), "not_this_time"),
+    (name) => withdrawName(name.assignmentId),
+  );
 }

@@ -15,6 +15,7 @@ import { useActiveParty } from "~/core/auth/activeParty";
 import { errorText } from "~/core/data/functionError";
 import "~/core/i18n/ask";
 import "~/core/i18n/hire";
+import { formatShortDay } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { DetailLayout, WaitingList } from "~/core/patterns";
 import { href } from "~/core/routing/paths";
@@ -28,6 +29,7 @@ import {
   Skeleton,
   Tabs,
   tabPanelProps,
+  Tooltip,
   useToast,
 } from "~/core/ui";
 import { DayView } from "~/modules/projects/components/team/DayView";
@@ -41,12 +43,14 @@ import { JobProposals } from "~/modules/jobs";
 import {
   ApproveBar,
   ApproveDialog,
-  fetchProvisional,
-  NotThisTimeDialog,
-  placeAnswers,
-  type Provisional,
+  canCount,
+  type CanEntry,
+  canKey,
+  canOf,
+  fetchCan,
+  lapsingSoon,
+  LetKnowDialog,
   provisionalKey,
-  ReturnCrewDialog,
 } from "~/modules/asks";
 import { CancelDialog } from "~/modules/projects/components/CancelDialog";
 import { MessagesDialog } from "~/modules/projects/components/MessagesDialog";
@@ -147,21 +151,14 @@ export default function ProjectTeamTab() {
     queryKey: crewRequestsKey(project.id),
     queryFn: () => fetchCrewRequests(project.id),
   });
-  // The yes answers that wait for the akkoord (U.7, J2 3 and 5).
-  const provisional = useQuery({
+  // Kan (U.9e, J2 3 and 5): who said yes and who a supplier named, on no place until the planner chooses.
+  const canQuery = useQuery({
     queryKey: provisionalKey(project.id),
-    queryFn: () => fetchProvisional(project.id),
+    queryFn: () => fetchCan(project.id),
   });
   const [approveSel, setApproveSel] = useState<Set<string>>(new Set());
-  const [picks, setPicks] = useState<Record<string, string[]>>({});
-  const [approving, setApproving] = useState<Provisional[]>([]);
-  const [notThisTimeOf, setNotThisTimeOf] = useState<Provisional[]>([]);
-  const [returning, setReturning] = useState<{
-    slotId: string;
-    name: string;
-    supplier: string;
-    shift: string;
-  } | null>(null);
+  const [approving, setApproving] = useState<CanEntry[]>([]);
+  const [telling, setTelling] = useState<{ mode: "one" | "many"; entries: CanEntry[] } | null>(null);
   const [namesOf, setNamesOf] = useState<string | null>(null);
   const [slotWithdraw, setSlotWithdraw] = useState<{
     assignmentId: string;
@@ -646,69 +643,68 @@ export default function ProjectTeamTab() {
     }),
   );
 
-  // U.7: who stands voorlopig on a place, per zzp'er, with Akkoord op alles for owner and planner (J2 5).
-  const approvals = provisional.data ?? null;
-  const manager = (approvals?.manager ?? false) && canEdit;
-  const onPlaces: Provisional[] = approvals
-    ? plan.shifts.flatMap((shift) =>
-        shift.needs.flatMap(
-          (need) =>
-            placeAnswers(
-              approvals.answers,
-              shift.id,
-              need.roleId,
-              openPlaces(shift, need.roleId),
-              picks[slotKey({ shiftId: shift.id, roleId: need.roleId })],
-            ).provisional,
-        ),
-      )
+  // U.9e: Kan per shift and role. Owner and planner tick who comes; who is left on a full line waits on Laten weten.
+  const canData = canQuery.data ?? null;
+  const manager = (canData?.manager ?? false) && canEdit;
+  const entries = canData?.entries ?? [];
+  const openOf = (shiftId: string, roleId: string) => {
+    const shift = plan.shifts.find((s) => s.id === shiftId);
+    return shift ? openPlaces(shift, roleId) : 0;
+  };
+  const dayOf = (entry: CanEntry) => {
+    const shift = plan.shifts.find((s) => s.id === entry.shiftId);
+    return shift ? `${formatShortDay(shift.day)} · ${shift.name}` : "";
+  };
+  // Who can on a full line: per day one line in Wat op je wacht, with Laten weten.
+  const waitingWordOf = new Map<string, CanEntry[]>();
+  for (const shift of plan.shifts)
+    for (const need of shift.needs) {
+      if (openPlaces(shift, need.roleId) > 0) continue;
+      const live = canOf(entries, shift.id, need.roleId).live;
+      if (live.length > 0) waitingWordOf.set(shift.day, [...(waitingWordOf.get(shift.day) ?? []), ...live]);
+    }
+  const waitingWordCount = [...waitingWordOf.values()].reduce((n, list) => n + list.length, 0);
+  const canOnOpen = canCount(entries.filter((e) => openOf(e.shiftId, e.roleId) > 0));
+  const letKnowWaiting = manager
+    ? [...waitingWordOf.entries()]
+        .sort(([a], [b]) => (a < b ? -1 : 1))
+        .map(([day, list]) => ({
+          key: `let-know-${day}`,
+          text: text("ask.letKnow.waiting", { day: formatShortDay(day), count: list.length }),
+          action: (
+            <Button size="sm" onClick={() => setTelling({ mode: "many", entries: list })}>
+              {text("ask.letKnow.action")}
+            </Button>
+          ),
+        }))
     : [];
-  const perRecipient = new Map<string, Provisional[]>();
-  for (const a of onPlaces)
-    perRecipient.set(a.recipientId, [...(perRecipient.get(a.recipientId) ?? []), a]);
-  const approveWaiting = manager
-    ? [...perRecipient.values()].map((answers) => ({
-        key: `approve-${answers[0]?.recipientId ?? ""}`,
-        text: text("ask.approve.waiting", {
-          name: answers[0]?.name ?? "",
-          count: answers.length,
-        }),
-        action: (
-          <Button size="sm" onClick={() => setApproving(answers)}>
-            {text("ask.approve.all")}
-          </Button>
-        ),
+  const lapsingWaiting = manager
+    ? lapsingSoon(entries.filter((e) => openOf(e.shiftId, e.roleId) > 0)).map((l) => ({
+        key: `lapsing-${l.recipientId}`,
+        text:
+          l.days === 0
+            ? text("ask.can.lapsingToday", { name: l.name })
+            : text("ask.can.lapsing", { name: l.name, count: l.days }),
+        action: null,
       }))
     : [];
-  const chosenApprovals = onPlaces.filter((a) => approveSel.has(a.responseId));
-  const approval = approvals
+  const chosenEntries = entries.filter(
+    (e) => !e.lapsed && approveSel.has(canKey(e)) && openOf(e.shiftId, e.roleId) > 0,
+  );
+  const approval = canData
     ? {
-        list: approvals.answers,
+        entries,
         manager,
-        picks,
         selected: approveSel,
-        onToggle: (answer: Provisional, on: boolean) =>
+        onToggle: (entry: CanEntry, on: boolean) =>
           setApproveSel((current) => {
             const next = new Set(current);
-            if (on) next.add(answer.responseId);
-            else next.delete(answer.responseId);
+            if (on) next.add(canKey(entry));
+            else next.delete(canKey(entry));
             return next;
           }),
-        onApprove: (answer: Provisional) => setApproving([answer]),
-        onNotThisTime: (answer: Provisional) =>
-          setNotThisTimeOf(
-            approvals.answers.filter(
-              (a) => a.recipientId === answer.recipientId && !a.lapsed,
-            ),
-          ),
-        onPick: (answer: Provisional) =>
-          setPicks((current) => {
-            const key = slotKey({ shiftId: answer.shiftId, roleId: answer.roleId });
-            return {
-              ...current,
-              [key]: [answer.responseId, ...(current[key] ?? []).filter((id) => id !== answer.responseId)],
-            };
-          }),
+        onNotThisTime: (entry: CanEntry) => setTelling({ mode: "one", entries: [entry] }),
+        onLetKnow: (list: CanEntry[]) => setTelling({ mode: "many", entries: list }),
       }
     : undefined;
 
@@ -756,7 +752,32 @@ export default function ProjectTeamTab() {
           }
         />
       ) : null}
-      {canEdit && totals.count.open > 0 && (
+      {canEdit && totals.count.open > 0 && canOnOpen > 0 && (
+        <InlineNotice
+          variant="neutral"
+          title={text("ask.can.lead", {
+            can: text("ask.can.lead.can", { count: canOnOpen }),
+            open: text("ask.can.lead.open", { count: totals.count.open }),
+          })}
+          help={
+            <Tooltip content={text("ask.can.help")} side="bottom">
+              <button
+                type="button"
+                aria-label={text("ask.can.helpLabel")}
+                className="inline-grid size-5 cursor-help place-items-center rounded-full border border-border-default bg-surface text-[11px] leading-none font-semibold text-text-secondary"
+              >
+                ?
+              </button>
+            </Tooltip>
+          }
+          action={
+            <Button size="sm" href={href("projectAsk", { id: project.id })}>
+              {text("team.plan.ask.action")}
+            </Button>
+          }
+        />
+      )}
+      {canEdit && totals.count.open > 0 && canOnOpen === 0 && (
         <InlineNotice
           variant="neutral"
           title={text("team.plan.ask")}
@@ -776,7 +797,8 @@ export default function ProjectTeamTab() {
           ...signedOffWaiting,
           ...crewSignedOffWaiting,
           ...noAnswerWaiting,
-          ...approveWaiting,
+          ...letKnowWaiting,
+          ...lapsingWaiting,
           ...timesWaiting,
           ...crewChangedWaiting,
         ]}
@@ -831,6 +853,8 @@ export default function ProjectTeamTab() {
                 planning={plan}
                 canEdit={canEdit}
                 confirmHref={href("projectDossiers", { id: project.id })}
+                can={manager ? canOnOpen : 0}
+                waitingWord={manager ? waitingWordCount : 0}
               />
               {canEdit && (
                 <WhoCanStill
@@ -872,9 +896,6 @@ export default function ProjectTeamTab() {
                 }
                 crewOf={(person) => {
                   const request = crewRequestOf(crew.data, person.id);
-                  const slot = crew.data?.slots.find(
-                    (s) => s.assignmentId === person.id,
-                  );
                   if (!request) return undefined;
                   const may =
                     canRequestCrew && canEdit && crewRequestRuns(request);
@@ -887,18 +908,6 @@ export default function ProjectTeamTab() {
                     onWithdrawRequest: may
                       ? () => setRequestWithdraw(request)
                       : undefined,
-                    onReturn:
-                      may && slot?.slotId && person.name
-                        ? () =>
-                            setReturning({
-                              slotId: slot.slotId,
-                              name: person.name ?? "",
-                              supplier: request.supplierName,
-                              shift:
-                                plan.shifts.find((s) => s.id === slot.shiftId)
-                                  ?.name ?? "",
-                            })
-                        : undefined,
                   };
                 }}
                 approval={approval}
@@ -909,9 +918,9 @@ export default function ProjectTeamTab() {
           </div>
           {manager && view === "day" && (
             <ApproveBar
-              count={chosenApprovals.length}
+              count={chosenEntries.length}
               onClear={() => setApproveSel(new Set())}
-              onSubmit={() => setApproving(chosenApprovals)}
+              onSubmit={() => setApproving(chosenEntries)}
             />
           )}
           {canEdit && view === "day" && (
@@ -950,28 +959,26 @@ export default function ProjectTeamTab() {
 
       <ApproveDialog
         projectId={project.id}
-        answers={approving}
+        entries={approving}
         onClose={() => setApproving([])}
         onDone={() => {
           setApproveSel(new Set());
-          setPicks({});
           void refresh();
         }}
       />
-      <NotThisTimeDialog
-        projectId={project.id}
-        answers={notThisTimeOf}
-        onClose={() => setNotThisTimeOf([])}
-        onDone={() => {
-          setApproveSel(new Set());
-          void refresh();
-        }}
-      />
-      <ReturnCrewDialog
-        target={returning}
-        onClose={() => setReturning(null)}
-        onDone={() => void refresh()}
-      />
+      {telling && (
+        <LetKnowDialog
+          projectId={project.id}
+          mode={telling.mode}
+          entries={telling.entries}
+          dayOf={dayOf}
+          onClose={() => setTelling(null)}
+          onDone={() => {
+            setApproveSel(new Set());
+            void refresh();
+          }}
+        />
+      )}
       <TimesProposalDialog
         proposal={viewing}
         onClose={() => setViewing(null)}

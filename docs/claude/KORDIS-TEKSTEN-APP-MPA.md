@@ -578,6 +578,8 @@ De balk boven de dagen, een dag dicht en open, een open plek, het overzicht rech
 | `team.overview.crew` | Via leveranciers |
 | `team.overview.asked` | Gevraagd |
 | `team.overview.open` | Open |
+| `team.overview.can` | Kunnen, wachten op jouw keuze |
+| `team.overview.waitingWord` | Wachten op bericht |
 | `team.overview.allFilled` | Alle plekken zijn bezet. |
 | `team.whoCan.title` | Wie kan er nog |
 | `team.whoCan.pick` | Dag en rol |
@@ -932,57 +934,76 @@ Of hij kan, is per shift `shift.availability.free` (Kan), `shift.availability.bu
 
 Een andere fout is `common.error.generic`.
 
-## 3b. Akkoord in Inplannen (J2, `ask.approve`)
+## 3b. Kan en akkoord in Inplannen (J2, `ask.can`, `ask.approve`)
 
-Nieuw op 27-12 (ontwerp Uitvragen, U.1). Per plek in Inplannen: wie voorlopig staat, met zijn voorwaarden, en wie nog meer ja zei. Akkoord geven per plek, of kiezen en in een keer akkoord. Alleen eigenaar en planner geven akkoord, want daarvoor zie je de voorwaarden. De rest van Inplannen houdt de teksten van hoofdstuk 3.
+Nieuw op 27-12 (ontwerp Uitvragen, U.1), opnieuw geschreven voor U.9e. Per shift en rol staan eerst de plekken: wie erop staat, en de open plekken. Daaronder staat Kan: wie ja zei en wie een leverancier noemde, nog op geen plek. Kordis zet niemand vanzelf op een plek en stelt niemand voor. Je vinkt aan wie erop komt en geeft akkoord. Wie je niet kiest, laat je weten. Alleen eigenaar en planner kiezen, want daarvoor zie je de voorwaarden. De rest van Inplannen houdt de teksten van hoofdstuk 3.
 
-### Een ja op de plek
+### Bovenaan
 
 | Sleutel | Tekst |
 |---|---|
-| `ask.approve.provisional` | Voorlopig |
-| `ask.approve.place` | Voorlopig op de plek |
-| `ask.approve.terms` | Zijn voorwaarden |
+| `ask.can.lead` | {can}, {open}. |
+| `ask.can.lead.can_one` | {count} persoon kan |
+| `ask.can.lead.can_other` | {count} mensen kunnen |
+| `ask.can.lead.open_one` | {count} plek open |
+| `ask.can.lead.open_other` | {count} plekken open |
+| `ask.can.help` | Kies per plek wie erop komt en geef akkoord. Wie je niet kiest, laat je daarna weten. |
+| `ask.can.helpLabel` | Hoe werkt dit |
+
+Staat er niemand onder Kan en zijn er nog open plekken, dan staat er `team.plan.ask` met `team.plan.ask.action`, zoals tot nu toe.
+
+### Per rol
+
+| Sleutel | Tekst |
+|---|---|
+| `ask.can.filled` | {count} bezet |
+| `ask.can.title` | Kan |
+| `ask.can.meta` | {count} · zei ja of genoemd door een leverancier |
+| `ask.can.full` | {count} · deze shift is vol |
+| `ask.can.crew` | Genoemd door {supplier} · zonder akkoord van jou staat hij nergens op |
+| `ask.can.waitingWord` | Zei ja · wacht op bericht van jou |
+| `ask.can.crewWaiting` | Genoemd door {supplier} · wacht op bericht van jou |
+| `ask.can.limit_one` | Je koos er {count}: er is {count} plek open. |
+| `ask.can.limit_other` | Je koos er {count}: er zijn {count} plekken open. |
+| `ask.can.showAll` | Toon alle {count} |
+| `ask.can.showLess` | Toon minder |
+
+Bij de rol staat ook `team.role.needed` ({count} nodig) en `team.day.open` ({count} open). Het menu van een regel heet `ask.recipient.menu` (Meer voor {name}).
+
+### Een regel onder Kan
+
+| Sleutel | Tekst |
+|---|---|
 | `ask.approve.terms.agreement` | Volgens jullie vaste afspraak |
 | `ask.approve.terms.own` | Uit zijn eigen voorwaarden |
-| `ask.approve.terms.adjusted` | Aangepast voor deze uitvraag |
 | `ask.approve.times` | Kan op andere tijden: {start} tot {end} |
-| `ask.approve.times.note` | Geef je akkoord, dan gelden deze tijden alleen voor zijn plek. |
 | `ask.approve.daysLeft_one` | Nog {count} dag om akkoord te geven |
 | `ask.approve.daysLeft_other` | Nog {count} dagen om akkoord te geven |
 | `ask.approve.today` | Vandaag is de laatste dag om akkoord te geven |
-| `ask.approve.until` | Akkoord kan tot en met {date} |
-| `ask.approve.others.title` | Zei ook ja |
-| `ask.approve.others_one` | Nog {count} persoon zei ja op deze shift |
-| `ask.approve.others_other` | Nog {count} mensen zeiden ja op deze shift |
-| `ask.approve.order` | De volgorde is die waarin de antwoorden binnenkwamen. Kordis stelt niemand voor. Jij kiest. |
-| `ask.approve.pick` | Deze kiezen |
+| `ask.approve.until` | tot en met {date} |
 | `ask.approve.lapsed` | Vervallen op {date} |
 | `ask.approve.waitingPlanner` | Wacht op akkoord van de planner |
 
-De voorwaarden zelf staan met de teksten van Mijn voorwaarden (`terms`, hoofdstuk 19). `ask.approve.waitingPlanner` staat voor de projectleider, in plaats van de voorwaarden en de knoppen.
+De voorwaarden zelf staan met de teksten van Mijn voorwaarden (`terms`, hoofdstuk 19). `ask.approve.waitingPlanner` staat voor de projectleider, in plaats van de voorwaarden en het vakje.
 
 ### Akkoord geven
 
 | Sleutel | Tekst |
 |---|---|
-| `ask.approve.one` | Akkoord |
-| `ask.approve.waiting_one` | {name} zei ja op {count} plek. Die wacht op je akkoord. |
-| `ask.approve.waiting_other` | {name} zei ja op {count} plekken. Die wachten op je akkoord. |
-| `ask.approve.all` | Akkoord op alles |
 | `ask.approve.select` | Kies {name} op {shift} |
-| `ask.approve.bar_one` | {count} plek gekozen |
-| `ask.approve.bar_other` | {count} plekken gekozen |
+| `ask.approve.bar_one` | {count} gekozen |
+| `ask.approve.bar_other` | {count} gekozen |
 | `ask.approve.bar.submit` | Akkoord geven |
 | `ask.approve.confirm.title_one` | Akkoord geven op {count} plek |
 | `ask.approve.confirm.title_other` | Akkoord geven op {count} plekken |
-| `ask.approve.confirm.body` | Voor wie je kiest, ontstaat de klus: geaccepteerd, met de voorwaarden uit zijn antwoord. Elke nieuwe klus telt als een dossier. Is een shift daarmee vol, dan krijgt wie er ook ja op zei Dit keer niet. |
+| `ask.approve.confirm.body` | Voor wie je kiest, ontstaat de klus: geaccepteerd, met de voorwaarden uit zijn antwoord. Elke nieuwe klus telt als een dossier. Een naam van een leverancier komt op de plek als zijn crew. |
+| `ask.approve.confirm.note` | Wie je niet kiest, blijft onder Kan staan tot je het laat weten. |
 | `ask.approve.confirm.submit` | Akkoord geven |
-| `ask.approve.done_one` | {count} klus staat klaar. Wie je koos, krijgt bericht. |
-| `ask.approve.done_other` | {count} klussen staan klaar. Wie je koos, krijgt bericht. |
+| `ask.approve.done_one` | Akkoord op {count} plek. Een zzp'er die je koos, krijgt bericht. |
+| `ask.approve.done_other` | Akkoord op {count} plekken. Een zzp'er die je koos, krijgt bericht. |
 | `ask.approve.partly` | Akkoord op {done} van {total} plekken. Bij de andere staat waarom het niet kon. |
 
-In de balk staat ook `app.hire.freeLeft` en `team.select.clear`. Zijn de gratis dossiers op, dan zegt de knop `common.error.cannotHire.freeUsed`, met `common.error.cannotHire.link`; er ontstaat geen klus.
+In de balk staat ook `team.select.clear`. Zijn de gratis dossiers op, dan zegt de knop `common.error.cannotHire.freeUsed`, met `common.error.cannotHire.link`; er ontstaat geen klus.
 
 **Fouten.**
 
@@ -993,7 +1014,7 @@ In de balk staat ook `app.hire.freeLeft` en `team.select.clear`. Zijn de gratis 
 | `ask.approve.error.taken` | Deze plek is al bezet. |
 | `ask.approve.error.changed` | Deze shift is gewijzigd na het antwoord. {name} krijgt de vraag opnieuw. |
 
-Bij `ask.approve.error.lapsed.hint` staat de link `team.plan.ask.action` (Naar Uitvragen). De gratis dossiers die op zijn: `common.error.cannotHire.freeUsed`, zoals bij versturen in Persoon inhuren.
+Bij `ask.approve.error.lapsed.hint` staat de link `team.plan.ask.action` (Naar Uitvragen).
 
 ### Dit keer niet
 
@@ -1002,21 +1023,37 @@ Bij `ask.approve.error.lapsed.hint` staat de link `team.plan.ask.action` (Naar U
 | `ask.approve.notThisTime` | Dit keer niet |
 | `ask.approve.notThisTime.title` | Dit keer niet voor {name} |
 | `ask.approve.notThisTime.body` | {name} krijgt een melding en een mail dat het dit keer niet doorgaat. Zijn shifts op deze plekken zijn weer vrij. |
+| `ask.approve.notThisTime.crewBody` | {supplier} krijgt een melding dat {name} dit keer niet nodig is. Deze plek vervalt in zijn aanvraag. |
 | `ask.approve.notThisTime.confirm` | Dit keer niet |
 | `ask.approve.notThisTime.done` | {name} weet dat het dit keer niet doorgaat. |
 
-### Een naam van een leverancier
+### Laten weten
 
 | Sleutel | Tekst |
 |---|---|
-| `ask.approve.crew.note` | Namen van een leverancier staan direct op de plek, zonder akkoord. Je kunt een naam terugsturen. |
-| `ask.approve.return` | Terugsturen |
-| `ask.approve.return.title` | {name} terugsturen naar {supplier} |
-| `ask.approve.return.body` | {supplier} krijgt een melding en kiest iemand anders voor {shift}. Tot dan staat de plek op Aangevraagd. |
-| `ask.approve.return.confirm` | Terugsturen |
-| `ask.approve.return.done` | {supplier} kiest iemand anders voor deze plek. |
+| `ask.letKnow.button_one` | Laten weten aan {count} |
+| `ask.letKnow.button_other` | Laten weten aan {count} |
+| `ask.letKnow.title` | Laten weten |
+| `ask.letKnow.body` | Wie je niet koos, hoort dat het dit keer niet doorgaat. Zet iemand uit als je hem nog wilt houden. |
+| `ask.letKnow.zzp` | {day} · zzp'er |
+| `ask.letKnow.crew` | {day} · via {supplier}, die het bericht krijgt |
+| `ask.letKnow.confirm` | Laten weten |
+| `ask.letKnow.done_one` | {count} persoon weet dat het dit keer niet doorgaat. |
+| `ask.letKnow.done_other` | {count} mensen weten dat het dit keer niet doorgaat. |
+| `ask.letKnow.partly` | Laten weten aan {done} van {total}. Bij de andere staat waarom het niet kon. |
+| `ask.letKnow.waiting_one` | {day}: {count} persoon wacht op bericht |
+| `ask.letKnow.waiting_other` | {day}: {count} mensen wachten op bericht |
+| `ask.letKnow.action` | Laten weten |
 
-Bij de naam staat `team.person.crew` (Via {supplier}). De projectleider ziet geen leveranciers en geen Terugsturen.
+### In Wat op je wacht
+
+| Sleutel | Tekst |
+|---|---|
+| `ask.can.lapsing_one` | De ja van {name} vervalt over {count} dag |
+| `ask.can.lapsing_other` | De ja van {name} vervalt over {count} dagen |
+| `ask.can.lapsingToday` | Vandaag kun je voor het laatst akkoord geven op de ja van {name} |
+
+Een ja die binnen zeven dagen vervalt, staat in Wat op je wacht, zonder knop. Een naam van een leverancier vervalt niet.
 
 ### Wat vervalt in U.8
 
