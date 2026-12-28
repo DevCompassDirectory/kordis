@@ -91,6 +91,8 @@ Een lijst van 100 mensen moet zonder haperen werken. Open staat steeds een regel
 
 Versturen maakt een uitvraag. Elke zzp'er krijgt een mail met zijn link (D4) en een melding; een leverancier krijgt zijn aanvraag (J12) met een mail en een melding. Het venster sluit en Wat er binnenkwam toont de nieuwe uitvraag.
 
+**Met crew, in een keer (28-12).** Boven de plekken van iemand met crew staat Voor welke plekken (Alle plekken, of een rol op een soort shift zoals Opbouw), Hoeveel per plek en Invullen. Waar minder plekken open zijn, komt het aantal dat kan; per plek pas je het daarna nog aan.
+
 **Eén uitvraag per project (28-12, ARCHITECTUUR 3.142).** Staat er al een open uitvraag, dan komt Versturen daarbij en is er geen tweede. Boven de knoppen staat dan Dit komt bij de uitvraag van {datum}, en het bericht en de terugkoppeldag vallen weg: die van de open uitvraag blijven. Nieuwe plekken komen erbij, een regel die er al is krijgt het hogere aantal. Wie al gevraagd is, krijgt alleen de shifts die nieuw voor hem zijn (mail.ask.changed, zonder nieuwe link); wie nieuw is krijgt zijn link; een leverancier met een aanvraag erin krijgt de plekken in die aanvraag. Na Sluiten begint Versturen een nieuwe uitvraag. Een uitvraag waaruit iedereen is gehaald, zonder een crewaanvraag die nog loopt, staat niet in Wat er binnenkwam en telt niet mee; Versturen begint dan een nieuwe (28-12, ARCHITECTUUR 3.144).
 
 ## 5. Hoe lang een ja geldt

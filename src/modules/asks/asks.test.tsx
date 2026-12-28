@@ -207,6 +207,43 @@ describe("the panel (J16 4)", () => {
     expect(await screen.findByText(/De uitvraag is aangevuld/)).toBeInTheDocument();
   });
 
+  it("fills in one number for all crew places, or for one shift, at most what is open per place", async () => {
+    const calls = functions(() => ({ ok: true, data: { inquiryId: "inq1", sent: 0, crewRequests: 1, mailed: 1 } }));
+    const build = (shiftId: string, day: string, open: number) => place(shiftId, "r1", day, open);
+    const afbouw = { ...place("s3", "r1", "2099-06-13", 3), shiftLabel: "Afbouw 18:00 tot 23:00", whenLabel: "2099-06-13 · Afbouw" };
+    const places = [build("s1", "2099-06-11", 2), build("s2", "2099-06-12", 1), afbouw];
+    const { user, calls: rpcs, onDone } = openPanel({ workers: [], suppliers: [supplier("x", "Crew Oost")] }, places, {
+      crew: { x: { visible: false, lines: [], people: [] } },
+    });
+    await user.click(await screen.findByRole("checkbox", { name: /Crew Oost/ }));
+    const crew = screen.getByText("Crew Oost").closest("li")!;
+    await user.click(within(crew).getByRole("button", { expanded: false }));
+    const bulk = await within(crew).findByText("Voor welke plekken");
+    const box = bulk.closest("[data-crew-bulk]") as HTMLElement;
+    const many = within(box).getByLabelText("Hoeveel per plek");
+    await user.clear(many);
+    await user.type(many, "2");
+    await user.click(within(box).getByRole("button", { name: "Invullen" }));
+    await user.selectOptions(within(box).getByRole("combobox"), "Rigger, Afbouw 18:00 tot 23:00 (1)");
+    await user.clear(many);
+    await user.type(many, "3");
+    await user.click(within(box).getByRole("button", { name: "Invullen" }));
+    await user.click(screen.getByRole("button", { name: "Versturen" }));
+    await waitFor(() => expect(onDone).toHaveBeenCalled());
+    const save = rpcs.find((c) => c.name === "save_project_inquiry")!.args as Record<string, unknown>;
+    expect(save.p_suppliers).toEqual([
+      {
+        supplierConnectionId: "x",
+        lines: [
+          { index: 0, count: 2, preferred: [] },
+          { index: 1, count: 1, preferred: [] },
+          { index: 2, count: 3, preferred: [] },
+        ],
+      },
+    ]);
+    expect(calls.filter((c) => c.name === "send-ask")).toHaveLength(1);
+  });
+
   it("shows the names of a crew only when the supplier made them visible", async () => {
     const p1 = place("s1");
     const { user } = openPanel(

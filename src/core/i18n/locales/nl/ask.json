@@ -282,5 +282,11 @@
   "can.also_other": "Ook op de {count} andere shifts waar {name} kan",
   "panel.mergeInto": "Dit komt bij de uitvraag van {date}. Wie daar al in staat, krijgt alleen de shifts die nieuw voor hem zijn. Het bericht en de terugkoppeldag van die uitvraag blijven; je wijzigt ze daar.",
   "send.merged": "De uitvraag is aangevuld. Wie nieuw is of een nieuwe shift krijgt, krijgt een mail en een melding.",
-  "approve.terms.differs": "Andere voorwaarden dan de vaste afspraak"
+  "approve.terms.differs": "Andere voorwaarden dan de vaste afspraak",
+  "crew.bulk.which": "Voor welke plekken",
+  "crew.bulk.all": "Alle plekken ({count})",
+  "crew.bulk.group": "{role}, {shift} ({count})",
+  "crew.bulk.count": "Hoeveel per plek",
+  "crew.bulk.fill": "Invullen",
+  "crew.bulk.note": "Waar minder plekken open zijn, komt het aantal dat kan. Per plek pas je het daarna nog aan."
 }

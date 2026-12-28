@@ -2,12 +2,14 @@
 // want of him, 0 to the places of that line, at most 100. When the supplier set its crew visible for you (J10), the
 // names stand under it with whether they can; you may point at a name as preference, which counts in the number.
 // A zzp'er in his crew stands there only when he agreed himself (J13). Never contact details. The crew is fetched
-// only when the line is open.
+// only when the line is open. Above the places: one number for all of them, or for one shift such as Opbouw, so
+// fifteen days are not fifteen fields (28-12).
 import "~/core/i18n/ask";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { formatShortDay } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
-import { Checkbox, Field, NumberInput, Skeleton } from "~/core/ui";
+import { Button, Checkbox, Field, NumberInput, Select, Skeleton } from "~/core/ui";
 import { crewKey, fetchCrew, LINE_MAX, type NetSupplier, type Place, type SupplierChoice } from "~/modules/asks/asks";
 import { answerKey, answerTone } from "~/modules/asks/components/shiftAnswer";
 
@@ -23,6 +25,8 @@ export interface CrewLineProps {
 
 export function CrewLine({ supplier, projectId, places, choice, onChange }: CrewLineProps) {
   const text = useText();
+  const [target, setTarget] = useState("all");
+  const [many, setMany] = useState<number | null>(1);
   const crew = useQuery({
     queryKey: crewKey(supplier.supplierConnectionId, projectId),
     queryFn: () => fetchCrew(supplier.supplierConnectionId, projectId),
@@ -34,11 +38,58 @@ export function CrewLine({ supplier, projectId, places, choice, onChange }: Crew
   const anyone = places.some((p) => available(p) > 0);
   const set = (key: string, line: { count: number; preferred: string[] }) =>
     onChange({ lines: { ...(choice?.lines ?? {}), [key]: line } });
+  // The groups: a role on one kind of shift (Opbouw, 08:00 tot 17:00), in the order they come.
+  const groupOf = (p: Place) => `${p.roleId}|${p.shiftLabel}`;
+  const groups = [...new Map(places.map((p) => [groupOf(p), p])).values()];
+  const fill = () => {
+    const lines = { ...(choice?.lines ?? {}) };
+    for (const p of places) {
+      if (target !== "all" && groupOf(p) !== target) continue;
+      const count = Math.max(0, Math.min(Math.min(LINE_MAX, p.count), many ?? 0));
+      lines[p.key] = { count, preferred: (lines[p.key]?.preferred ?? []).slice(0, count) };
+    }
+    onChange({ lines });
+  };
 
   return (
     <div data-crew-line={supplier.supplierConnectionId} className="flex flex-col gap-3">
       <p className="m-0 text-[13px] leading-5 font-medium">{text("ask.crew.available")}</p>
       {!anyone && <p className="m-0 text-[13px] leading-5 text-text-secondary">{text("ask.crew.available.none")}</p>}
+      {choice && places.length > 1 && (
+        <div data-crew-bulk="" className="flex flex-col gap-2 rounded-md bg-surface-sunken px-3 py-3">
+          <div className="flex flex-wrap items-end gap-3">
+            {groups.length > 1 && (
+              <div className="min-w-0 flex-1 sm:max-w-[320px]">
+                <Field label={text("ask.crew.bulk.which")}>
+                  <Select
+                    name={`crew-bulk-which-${supplier.supplierConnectionId}`}
+                    value={target}
+                    onChange={setTarget}
+                    options={[
+                      { value: "all", label: text("ask.crew.bulk.all", { count: places.length }) },
+                      ...groups.map((g) => ({
+                        value: groupOf(g),
+                        label: text("ask.crew.bulk.group", {
+                          role: g.roleName,
+                          shift: g.shiftLabel,
+                          count: places.filter((p) => groupOf(p) === groupOf(g)).length,
+                        }),
+                      })),
+                    ]}
+                  />
+                </Field>
+              </div>
+            )}
+            <div className="w-32">
+              <Field label={text("ask.crew.bulk.count")}>
+                <NumberInput name={`crew-bulk-count-${supplier.supplierConnectionId}`} value={many} min={0} max={LINE_MAX} onChange={setMany} />
+              </Field>
+            </div>
+            <Button onClick={fill}>{text("ask.crew.bulk.fill")}</Button>
+          </div>
+          <p className="m-0 text-[13px] leading-5 text-text-secondary">{text("ask.crew.bulk.note")}</p>
+        </div>
+      )}
       <ul className="m-0 flex list-none flex-col divide-y divide-border-subtle rounded-md border border-border-subtle p-0">
         {places.map((p) => {
           const max = Math.min(LINE_MAX, p.count);

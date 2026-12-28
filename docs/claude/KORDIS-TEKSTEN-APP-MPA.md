@@ -855,6 +855,12 @@ Of hij kan, is per shift `shift.availability.free` (Kan), `shift.availability.bu
 | `ask.crew.available.none` | Niemand in de crew staat op deze dagen als beschikbaar. |
 | `ask.crew.count` | Hoeveel van {supplier} |
 | `ask.crew.count.hint` | 0 tot en met {max} |
+| `ask.crew.bulk.which` | Voor welke plekken |
+| `ask.crew.bulk.all` | Alle plekken ({count}) |
+| `ask.crew.bulk.group` | {role}, {shift} ({count}) |
+| `ask.crew.bulk.count` | Hoeveel per plek |
+| `ask.crew.bulk.fill` | Invullen |
+| `ask.crew.bulk.note` | Waar minder plekken open zijn, komt het aantal dat kan. Per plek pas je het daarna nog aan. |
 | `ask.crew.count.error` | Vraag ten hoogste {max} op deze regel. |
 | `ask.crew.names` | Namen in de crew |
 | `ask.crew.names.lead` | {supplier} heeft de crew voor jou zichtbaar gezet. Wijs iemand aan als voorkeur. {supplier} bevestigt het, of zet er een ander op. |
