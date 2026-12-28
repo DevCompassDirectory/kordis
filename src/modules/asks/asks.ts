@@ -359,7 +359,7 @@ export async function saveAsk(projectId: string, inquiryId: string | null, form:
     : { ok: false, code: result.code, field: result.field };
 }
 
-export function sendAsk(inquiryId: string): Promise<FunctionResult<{ inquiryId: string; sent: number; crewRequests: number; mailed: number }>> {
+export function sendAsk(inquiryId: string): Promise<FunctionResult<{ inquiryId: string; merged: boolean; sent: number; changed: number; crewRequests: number; mailed: number }>> {
   return callWithSession("send-ask", { inquiryId });
 }
 

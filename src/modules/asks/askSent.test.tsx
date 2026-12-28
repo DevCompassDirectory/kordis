@@ -11,6 +11,7 @@ import { resetSessionForTest } from "~/core/auth/session";
 import { setSupabaseForTest } from "~/core/data/supabase";
 import { ToastProvider } from "~/core/ui/useToast";
 import { askedOf, type AskRecipient, type AskSupplier, type Place, type ProjectAsk } from "~/modules/asks/asks";
+import { AddLinesDialog } from "~/modules/asks/components/AddLinesDialog";
 import { AskSent } from "~/modules/asks/components/AskSent";
 import { EditMessageDialog } from "~/modules/asks/components/EditMessageDialog";
 import { EditRecipientDialog } from "~/modules/asks/components/EditRecipientDialog";
@@ -114,6 +115,28 @@ describe("Wat er binnenkwam (U.9)", () => {
     }
     await user.click(within(item).getByRole("button", { name: "Mensen erbij vragen" }));
     expect(onAddPeople).toHaveBeenCalled();
+  });
+
+  it("holds the inquiry every open place already, then there is no Plekken erbij", () => {
+    show(<AskSent asks={[ask()]} openId="inq1" canEdit lead={false} {...handlers} hasNewPlaces={() => false} />);
+    const item = document.querySelector('[data-ask-item="inq1"]') as HTMLElement;
+    expect(within(item).queryByRole("button", { name: "Plekken erbij" })).toBeNull();
+    expect(within(item).getByRole("button", { name: "Mensen erbij vragen" })).toBeInTheDocument();
+  });
+
+  it("Plekken erbij: without new places it says so with Sluiten; with one it asks you to choose before it sends", async () => {
+    const onClose = vi.fn();
+    const user = show(<AddLinesDialog ask={ask()} places={[place("s1"), place("s2", "r1", "2099-06-12")]} onClose={onClose} onDone={vi.fn()} />);
+    expect(screen.getByText("Alle open plekken staan al in deze uitvraag.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Erbij zetten" })).toBeNull();
+    // The button at the bottom, beside the cross of the window.
+    const closes = screen.getAllByRole("button", { name: "Sluiten" });
+    await user.click(closes[closes.length - 1]!);
+    expect(onClose).toHaveBeenCalled();
+    document.body.innerHTML = "";
+    const again = show(<AddLinesDialog ask={ask()} places={[place("s3", "r1", "2099-06-13")]} onClose={vi.fn()} onDone={vi.fn()} />);
+    await again.click(screen.getByRole("button", { name: "Erbij zetten" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Kies minstens een plek.");
   });
 
   it("a menu per zzp'er with Aanpassen and Verwijderen uit de uitvraag, per supplier with Aantal aanpassen", async () => {

@@ -28,7 +28,8 @@ export interface ShiftFormProps {
   onClose: () => void;
   title: string;
   shift: PlanningShift | null;
-  roles: Array<{ id: string; name: string }>;
+  /** headcount: how many the role asks; a role you tick on a shift starts there, and you can change it. */
+  roles: Array<{ id: string; name: string; headcount?: number }>;
   onCreateRole: (name: string) => Promise<{ id: string }>;
   /** Saves; returns a text key to show in the form when it did not work. */
   onSave: (
@@ -82,6 +83,8 @@ export function ShiftForm({
   const set = (patch: Partial<ShiftValues>) =>
     setValues((v) => ({ ...v, ...patch }));
   const roleIds = values.needs.map((n) => n.roleId);
+  // A number the planner emptied to type another one stays empty, instead of jumping to 1 under his cursor.
+  const [emptied, setEmptied] = useState<string[]>([]);
   const before = startValues(shift);
   const timesChanged =
     shift !== null &&
@@ -202,7 +205,10 @@ export function ShiftForm({
                   (roleId) =>
                     values.needs.find((n) => n.roleId === roleId) ?? {
                       roleId,
-                      count: 1,
+                      count: Math.max(
+                        1,
+                        roles.find((r) => r.id === roleId)?.headcount ?? 1,
+                      ),
                     },
                 ),
               })
@@ -228,17 +234,24 @@ export function ShiftForm({
                   <Field label={text("days.shift.needs.count")}>
                     <NumberInput
                       name={`count-${need.roleId}`}
-                      value={need.count}
+                      value={emptied.includes(need.roleId) ? null : need.count}
                       min={1}
                       max={500}
-                      onChange={(count) =>
-                        set({
-                          needs: values.needs.map((n) =>
-                            n.roleId === need.roleId
-                              ? { ...n, count: count ?? 1 }
-                              : n,
-                          ),
-                        })
+                      onChange={(count) => {
+                        setEmptied((list) =>
+                          count === null
+                            ? [...list, need.roleId]
+                            : list.filter((id) => id !== need.roleId),
+                        );
+                        if (count !== null)
+                          set({
+                            needs: values.needs.map((n) =>
+                              n.roleId === need.roleId
+                                ? { ...n, count: Math.max(1, count) }
+                                : n,
+                            ),
+                          });
+                      }
                       }
                     />
                   </Field>

@@ -206,7 +206,7 @@ describe("J1 Dagen", () => {
     expect(document.body.textContent).not.toMatch(/€/);
   });
 
-  it("adds a shift past midnight with a role and a number, through save-shift", async () => {
+  it("adds a shift past midnight with a role whose number starts at the role's, through save-shift", async () => {
     const calls = functions(() => ({
       ok: true,
       data: { shiftId: "s9", mailed: 0 },
@@ -226,6 +226,11 @@ describe("J1 Dagen", () => {
     await user.type(end, "02:00");
     expect(within(form).getByText(/Eindigt de volgende dag/)).toBeTruthy();
     await user.click(within(form).getByLabelText("stagehand"));
+    // The number starts at what the role asks (2), and the planner sets it for this shift.
+    const count = form.querySelector('input[name="count-r1"]') as HTMLInputElement;
+    expect(count.value).toBe("2");
+    await user.clear(count);
+    await user.type(count, "3");
     await user.click(within(form).getByRole("button", { name: "Opslaan" }));
     await waitFor(() =>
       expect(calls.find((c) => c.name === "save-shift")).toBeTruthy(),
@@ -237,7 +242,7 @@ describe("J1 Dagen", () => {
       name: "Afbouw",
       startsAt: "18:00",
       endsAt: "02:00",
-      needs: [{ roleId: "r1", count: 1 }],
+      needs: [{ roleId: "r1", count: 3 }],
     });
   });
 

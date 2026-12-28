@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { useText } from "~/core/i18n/useText";
 import { cx } from "./focus";
 import { useField } from "./Field";
 import { inputClass } from "./inputStyle";
@@ -23,7 +24,8 @@ const insideLength = 3;
 
 /**
  * Whole numbers, or with a comma when step is below one. An empty field is null (COMPONENTS 2). Arrow up and
- * arrow down change the number by one step, within min and max; an empty field starts from min, or nought.
+ * arrow down change the number by one step, within min and max; an empty field starts from min, or nought. The
+ * two arrows on the right of the field do the same with a click.
  * The field fills its cell; with a long suffix the field is narrow and the words fill the rest.
  */
 export function NumberInput({
@@ -36,6 +38,7 @@ export function NumberInput({
   suffix,
 }: NumberInputProps) {
   const field = useField();
+  const text = useText();
   const suffixId = useId();
   const beside = suffix !== undefined && suffix.length > insideLength;
   const shown = (v: number | null) =>
@@ -47,12 +50,58 @@ export function NumberInput({
     setSeen(value);
     if (parseNumber(typed, step) !== value) setTyped(shown(value));
   }
+  const current = parseNumber(typed, step);
+  function move(direction: 1 | -1) {
+    if (field?.locked) return;
+    const next = stepNumber(current, direction, { min, max, step });
+    setTyped(shown(next));
+    setSeen(next);
+    onChange(next);
+  }
+  const locked = Boolean(field?.locked);
+  const arrow = (direction: 1 | -1) => {
+    const atEnd =
+      current !== null &&
+      (direction === 1
+        ? max !== undefined && current >= max
+        : min !== undefined && current <= min);
+    return (
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-label={text(
+          direction === 1 ? "common.field.number.up" : "common.field.number.down",
+        )}
+        disabled={locked || atEnd}
+        // The field keeps its focus, so typing goes on after a click.
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={() => move(direction)}
+        className="flex h-[17px] w-6 items-center justify-center rounded-[4px] text-text-muted transition-colors hover:bg-surface-sunken hover:text-text-primary disabled:pointer-events-none disabled:opacity-40"
+      >
+        <svg aria-hidden="true" viewBox="0 0 12 12" className="size-3">
+          <path
+            d={direction === 1 ? "M2.5 7.5 6 4l3.5 3.5" : "M2.5 4.5 6 8l3.5-3.5"}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          />
+        </svg>
+      </button>
+    );
+  };
   return (
     <div
       className={
         beside ? "flex items-center gap-2" : "relative flex items-center"
       }
     >
+      <div
+        className={
+          beside
+            ? "relative flex w-24 flex-none items-center"
+            : "relative flex min-w-0 flex-1 items-center"
+        }
+      >
       <input
         id={field?.inputId}
         name={name}
@@ -66,20 +115,9 @@ export function NumberInput({
           onChange(next);
         }}
         onKeyDown={(event) => {
-          if (
-            (event.key !== "ArrowUp" && event.key !== "ArrowDown") ||
-            field?.locked
-          )
-            return;
+          if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
           event.preventDefault();
-          const next = stepNumber(
-            parseNumber(typed, step),
-            event.key === "ArrowUp" ? 1 : -1,
-            { min, max, step },
-          );
-          setTyped(shown(next));
-          setSeen(next);
-          onChange(next);
+          move(event.key === "ArrowUp" ? 1 : -1);
         }}
         aria-valuemin={min}
         aria-valuemax={max}
@@ -92,17 +130,24 @@ export function NumberInput({
         className={cx(
           inputClass,
           "h-10 px-3 tabular-nums",
-          beside ? "max-w-24 flex-none" : "min-w-0",
-          suffix && !beside && "pr-12",
+          beside ? "w-full" : "min-w-0",
+          suffix && !beside ? "pr-[76px]" : "pr-9",
         )}
       />
+      {!locked && (
+        <span className="absolute top-1/2 right-1.5 flex -translate-y-1/2 flex-col">
+          {arrow(1)}
+          {arrow(-1)}
+        </span>
+      )}
+      </div>
       {suffix && (
         <span
           id={suffixId}
           className={
             beside
               ? "min-w-0 text-[14px] leading-5 text-text-secondary"
-              : "pointer-events-none absolute right-3 text-[14px] text-text-secondary"
+              : "pointer-events-none absolute right-10 text-[14px] text-text-secondary"
           }
         >
           {suffix}

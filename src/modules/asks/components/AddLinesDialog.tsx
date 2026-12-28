@@ -52,7 +52,11 @@ export function AddLinesDialog({ ask, places, onClose, onDone }: AddLinesDialogP
       footer={
         <div className="flex w-full flex-wrap items-center justify-between gap-3">
           {failure ? <span role="alert" className="text-[13px] leading-5 text-alert-fg">{failure}</span> : <span />}
-          <Button variant="primary" disabled={busy || keys.length === 0} onClick={() => void send()}>{text("ask.addPlaces.send")}</Button>
+          {free.length === 0 ? (
+            <Button onClick={onClose}>{text("common.close")}</Button>
+          ) : (
+            <Button variant="primary" loading={busy} onClick={() => void send()}>{text("ask.addPlaces.send")}</Button>
+          )}
         </div>
       }
     >

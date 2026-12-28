@@ -144,14 +144,15 @@ describe("DateInput and NumberInput", () => {
     );
     const short = screen.getByText("%");
     expect(short.className).toContain("absolute");
-    expect(screen.getByLabelText("Toeslag").className).toContain("pr-12");
+    // Room for the suffix and the arrows beside it.
+    expect(screen.getByLabelText("Toeslag").className).toContain("pr-[76px]");
 
     const long = screen.getByText("procent van de prijs per uur");
     const paid = screen.getByLabelText("Daarna reken ik");
     expect(long.className).not.toContain("absolute");
-    expect(paid.className).toContain("max-w-24");
-    expect(paid.className).not.toContain("pr-12");
-    expect(paid.nextElementSibling).toBe(long);
+    expect(paid.parentElement!.className).toContain("w-24");
+    expect(paid.className).toContain("pr-9");
+    expect(paid.parentElement!.nextElementSibling).toBe(long);
     expect(paid).toHaveAccessibleDescription("procent van de prijs per uur");
   });
 });

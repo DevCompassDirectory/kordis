@@ -1,13 +1,17 @@
 // send-ask: Versturen in Uitvragen (J16 5, DATABASE 16.2, ARCHITECTUUR 3.135). With a session. One inquiry of a
 // project goes to the zzp'ers and the suppliers in it: each zzp'er gets his own link to D4 with mail.ask.new and the
 // shifts he is asked for, never who else got it; each supplier a crew request in the inquiry with mail.ask.supplierNew.
-// The database checks who may, the lines, the people and the suppliers (send_project_inquiry_as).
+// The database checks who may, the lines, the people and the suppliers (send_or_merge_inquiry_as). With an open
+// inquiry on the project the concept goes into it (0113, ARCHITECTUUR 3.142): who is new gets mail.ask.new with his
+// link, who was asked already mail.ask.changed with only the new shifts, a supplier with more places mail.crew.requestMore.
 import { z } from "zod";
 import { readObject, ok, siteOrigin } from "../_shared/http.ts";
 import { type DbResult, failFrom, type SessionDeps, sendAll, startWithSession } from "../_shared/inquiry.ts";
-import { type AskMailRow, askNewMail, mailAsks } from "../_shared/mail/askMails.ts";
+import { mailCrew } from "../_shared/crew.ts";
+import type { CrewRequestMailRow } from "../_shared/mail/crewMails.ts";
+import { type AskMailRow, askChangedMail, askNewMail, mailAsks } from "../_shared/mail/askMails.ts";
 import type { ShiftLine } from "../_shared/mail/planningMails.ts";
-import type { SendMail } from "../_shared/mail/send.ts";
+import type { Mail, SendMail } from "../_shared/mail/send.ts";
 import { newToken, tokenHash } from "../_shared/token.ts";
 
 export const MAX_SENDS_PER_HOUR = 30;
@@ -17,8 +21,14 @@ export interface Sent extends DbResult {
   orgName?: string;
   senderName?: string;
   feedbackBy?: string;
-  recipients?: Array<{ recipientId: string; email: string }>;
-  crewRequests?: Array<{ requestId: string; notificationIds?: string[] }>;
+  /** The id the link was made for: the recipient in the concept, when he went into the open inquiry. */
+  recipients?: Array<{ recipientId: string; linkKey?: string; email: string | null }>;
+  crewRequests?: Array<{ requestId: string; notificationIds?: string[]; added?: boolean }>;
+  /** Into the open inquiry of the project (0113). */
+  merged?: boolean;
+  projectName?: string;
+  /** Who was asked already and gets only the new shifts. */
+  changed?: Array<{ recipientId: string; email: string | null; addedLines?: ShiftLine[] }>;
 }
 
 /** What ask_recipient_lines (0103) gives per person. */
@@ -35,6 +45,8 @@ export interface Deps extends SessionDeps {
   sendAsk: (actor: string, inquiryId: string, tokens: Record<string, string>) => Promise<Sent>;
   recipientLines: (inquiryId: string) => Promise<RecipientLines[]>;
   askRows: (ids: string[]) => Promise<AskMailRow[]>;
+  /** The mail of more places for a supplier (crew_request_mail_rows). */
+  requestRows?: (ids: string[]) => Promise<CrewRequestMailRow[]>;
   markMailed?: (id: string) => Promise<void>;
   send: SendMail;
   newToken?: () => string;
@@ -63,26 +75,39 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
     const sent = await deps.sendAsk(user.id, inquiryId, hashes);
     if (sent.code !== "ok") return failFrom(sent, headers);
 
+    const into = sent.inquiryId ?? inquiryId;
     const people = sent.recipients ?? [];
-    const lines = people.length > 0 ? await deps.recipientLines(inquiryId).catch(() => [] as RecipientLines[]) : [];
+    const lines = people.length > 0 ? await deps.recipientLines(into).catch(() => [] as RecipientLines[]) : [];
     const byRecipient = new Map(lines.map((l) => [l.recipient_id, l]));
-    const mails = people.flatMap((r) => {
-      const link = links.get(r.recipientId);
+    const mails: Array<Mail | null> = people.flatMap((r) => {
+      const link = links.get(r.linkKey ?? r.recipientId);
       const mine = byRecipient.get(r.recipientId);
-      if (!link || !mine) return [];
+      if (!link || !mine || !r.email) return [];
       return [askNewMail(site, r.email, link, {
         name: sent.senderName ?? "", orgName: sent.orgName ?? "", projectName: mine.project_name,
         from: mine.first_day, to: mine.last_day, date: sent.feedbackBy ?? "", shifts: mine.shifts,
       })];
     });
-    let mailed = await sendAll(deps.send, mails);
+    for (const r of sent.changed ?? []) {
+      if (!r.email) continue;
+      mails.push(askChangedMail(site, r.email, into, sent.orgName ?? "", sent.projectName ?? "", sent.feedbackBy ?? "", r.addedLines ?? []));
+    }
+    let mailed = await sendAll(deps.send, mails.filter((m): m is Mail => m !== null));
 
-    const notes = (sent.crewRequests ?? []).flatMap((c) => c.notificationIds ?? []);
+    const crews = sent.crewRequests ?? [];
+    const notes = crews.filter((c) => !c.added).flatMap((c) => c.notificationIds ?? []);
     if (notes.length > 0) {
       const rows = await deps.askRows(notes).catch(() => [] as AskMailRow[]);
       mailed += await mailAsks(rows, { send: deps.send, markMailed: deps.markMailed }, site);
     }
-    return ok({ inquiryId, sent: people.length, crewRequests: sent.crewRequests?.length ?? 0, mailed }, headers);
+    const more = crews.filter((c) => c.added).flatMap((c) => c.notificationIds ?? []);
+    if (more.length > 0) {
+      mailed += await mailCrew(more, { send: deps.send, requestRows: deps.requestRows, markMailed: deps.markMailed }, site).catch(() => 0);
+    }
+    return ok({
+      inquiryId: into, merged: sent.merged === true, sent: people.length, changed: sent.changed?.length ?? 0,
+      crewRequests: crews.length, mailed,
+    }, headers);
   } catch {
     return failFrom(null, headers);
   }

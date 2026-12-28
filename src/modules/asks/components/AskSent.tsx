@@ -50,6 +50,8 @@ export interface AskSentProps {
   onCount: (ask: ProjectAsk, supplier: AskSupplier) => void;
   onAddPeople: (ask: ProjectAsk) => void;
   onAddLines: (ask: ProjectAsk) => void;
+  /** Whether the project has open places this inquiry does not hold yet; without them there is no Plekken erbij. */
+  hasNewPlaces?: (ask: ProjectAsk) => boolean;
   onEditMessage: (ask: ProjectAsk) => void;
 }
 
@@ -92,7 +94,7 @@ function summary(ask: ProjectAsk, lead: boolean, text: ReturnType<typeof useText
 }
 
 export function AskSent({
-  asks, openId, canEdit, lead, onContinue, onDiscard, onClose, onRemind, onMore, onEdit, onRemove, onCount, onAddPeople, onAddLines,
+  asks, openId, canEdit, lead, onContinue, onDiscard, onClose, onRemind, onMore, onEdit, onRemove, onCount, onAddPeople, onAddLines, hasNewPlaces,
   onEditMessage,
 }: AskSentProps) {
   const text = useText();
@@ -138,7 +140,7 @@ export function AskSent({
                     {canEdit && ask.state === "sent" && ask.canAct && (
                       <div data-ask-actions="" className="flex flex-wrap items-center gap-2">
                         <Button size="sm" onClick={() => onAddPeople(ask)}>{text("ask.sent.addPeople")}</Button>
-                        <Button size="sm" onClick={() => onAddLines(ask)}>{text("ask.sent.addPlaces")}</Button>
+                        {(hasNewPlaces?.(ask) ?? true) && <Button size="sm" onClick={() => onAddLines(ask)}>{text("ask.sent.addPlaces")}</Button>}
                         <Button size="sm" onClick={() => onEditMessage(ask)}>{text("ask.sent.editMessage")}</Button>
                         <Button size="sm" variant="ghost" className="text-danger-fg! hover:text-danger-fg!" onClick={() => onClose(ask)}>{text("ask.close")}</Button>
                       </div>

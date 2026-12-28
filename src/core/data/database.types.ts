@@ -10094,6 +10094,10 @@ export type Database = {
         Args: { p_actor: string; p_inquiry: string; p_tokens: Json }
         Returns: Json
       }
+      send_or_merge_inquiry_as: {
+        Args: { p_actor: string; p_inquiry: string; p_tokens: Json }
+        Returns: Json
+      }
       send_project_inquiry_as: {
         Args: { p_actor: string; p_inquiry: string; p_tokens: Json }
         Returns: Json

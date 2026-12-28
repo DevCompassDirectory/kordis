@@ -132,6 +132,28 @@ describe("the fields", () => {
     expect(seen).toEqual([2, 3, 3, 2, 1, 1]);
   });
 
+  it("NumberInput: the arrows beside the number do the same with a click, and stop at min and max", async () => {
+    function Count() {
+      const [value, setValue] = useState<number | null>(2);
+      return (
+        <Field label="Aantal">
+          <NumberInput name="n" value={value} min={1} max={3} onChange={setValue} />
+        </Field>
+      );
+    }
+    const { user } = renderUi(<Count />);
+    const field = screen.getByLabelText("Aantal") as HTMLInputElement;
+    const up = screen.getByRole("button", { name: "Een hoger" });
+    const down = screen.getByRole("button", { name: "Een lager" });
+    await user.click(up);
+    expect(field.value).toBe("3");
+    expect((up as HTMLButtonElement).disabled).toBe(true);
+    await user.click(down);
+    await user.click(down);
+    expect(field.value).toBe("1");
+    expect((down as HTMLButtonElement).disabled).toBe(true);
+  });
+
   it("FileDropzone refuses another type or a file that is too big, and hands on a good one", () => {
     const seen: string[] = [];
     renderUi(

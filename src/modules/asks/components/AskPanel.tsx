@@ -6,7 +6,7 @@ import "~/core/i18n/ask";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { errorText } from "~/core/data/functionError";
-import { formatDay, today } from "~/core/i18n/format";
+import { formatDay, formatMomentDate, today } from "~/core/i18n/format";
 import type { TextKey } from "~/core/i18n/resources";
 import { useText } from "~/core/i18n/useText";
 import { Button, DateInput, ErrorState, Field, Modal, NumberInput, Skeleton, Textarea, useToast } from "~/core/ui";
@@ -37,6 +37,8 @@ export interface AskPanelProps {
   roles: Array<{ id: string; name: string }>;
   /** A project lead: no suppliers. */
   lead: boolean;
+  /** The open inquiry of the project: Versturen adds to it (ARCHITECTUUR 3.142), with its own message and day. */
+  openAsk?: { sentAt: string | null } | null;
   onClose: () => void;
   onDone: () => void;
 }
@@ -52,7 +54,7 @@ const errorKey: Record<AskError["key"], TextKey> = {
   lineMax: "ask.send.error.lineMax",
 };
 
-export function AskPanel({ open, projectId, places, start, roles, lead, onClose, onDone }: AskPanelProps) {
+export function AskPanel({ open, projectId, places, start, roles, lead, openAsk = null, onClose, onDone }: AskPanelProps) {
   const text = useText();
   const toast = useToast();
   const draft = "ask" in start ? start.ask : null;
@@ -145,7 +147,7 @@ export function AskPanel({ open, projectId, places, start, roles, lead, onClose,
         setFailure(text(e.key, e.values));
         return;
       }
-      toast.confirm(text("ask.send.done"));
+      toast.confirm(text(sent.data.merged ? "ask.send.merged" : "ask.send.done"));
       onDone();
     } catch {
       setFailure(text("common.error.generic"));
@@ -171,6 +173,11 @@ export function AskPanel({ open, projectId, places, start, roles, lead, onClose,
               ))}
               {failure && <li>{failure}</li>}
             </ul>
+          )}
+          {openAsk && (
+            <p data-ask-merge="" className="m-0 text-[13px] leading-5 text-text-secondary">
+              {text("ask.panel.mergeInto", { date: openAsk.sentAt ? formatMomentDate(openAsk.sentAt) : "" })}
+            </p>
           )}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span data-ask-summary="" className="text-[13px] leading-5 font-medium">{summary}</span>
@@ -246,7 +253,7 @@ export function AskPanel({ open, projectId, places, start, roles, lead, onClose,
           )}
         </section>
 
-        <section className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_220px]">
+        {!openAsk && <section className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_220px]">
           <Field label={text("ask.send.message")} hint={text("ask.send.message.hint")} optional>
             <Textarea name="ask-message" value={form.message} rows={3} onChange={(message) => setForm((c) => ({ ...c, message }))} />
           </Field>
@@ -259,7 +266,7 @@ export function AskPanel({ open, projectId, places, start, roles, lead, onClose,
               onChange={(feedbackBy) => setForm((c) => ({ ...c, feedbackBy }))}
             />
           </Field>
-        </section>
+        </section>}
       </div>
     </Modal>
   );

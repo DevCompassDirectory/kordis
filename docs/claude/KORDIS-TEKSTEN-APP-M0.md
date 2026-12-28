@@ -182,6 +182,8 @@ Voluit, aan het begin van een zin (DOSSIER 4.3).
 | `common.field.password.short` | Kies een wachtwoord van minstens twaalf tekens. |
 | `common.field.password.weak` | Dit wachtwoord is makkelijk te raden. Maak het langer of gebruik een zin. |
 | `common.field.password.ok` | Dit wachtwoord is sterk genoeg. |
+| `common.field.number.up` | Een hoger |
+| `common.field.number.down` | Een lager |
 
 De minimale lengte van twaalf tekens is ons voorstel. Hij moet gelijk zijn aan de instelling in Supabase.
 

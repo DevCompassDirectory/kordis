@@ -177,6 +177,11 @@ export default function ProjectAskTab() {
       return next;
     });
   const list = asks.data ?? [];
+  // One inquiry per project (ARCHITECTUUR 3.142): Versturen adds to the open one, the oldest if there are more.
+  const openAsk =
+    list
+      .filter((a) => a.state === "sent")
+      .sort((x, y) => (x.sentAt ?? "").localeCompare(y.sentAt ?? ""))[0] ?? null;
 
   const done = async () => {
     setPanel(null);
@@ -428,6 +433,7 @@ export default function ProjectAskTab() {
         onCount={(_ask, supplier) => setWork({ kind: "count", supplier })}
         onAddPeople={(ask) => setWork({ kind: "people", ask })}
         onAddLines={(ask) => setWork({ kind: "lines", ask })}
+        hasNewPlaces={(ask) => places.some((p) => !ask.items.some((it) => it.shiftId === p.shiftId && it.roleId === p.roleId))}
         onEditMessage={(ask) => setWork({ kind: "message", ask })}
       />
 
@@ -443,6 +449,7 @@ export default function ProjectAskTab() {
           start={shownPanel}
           roles={roles.data.map((r) => ({ id: r.id, name: r.name }))}
           lead={lead}
+          openAsk={openAsk ? { sentAt: openAsk.sentAt } : null}
           onClose={() => {
             setPanel(null);
             clearAddress();

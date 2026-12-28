@@ -11183,6 +11183,92 @@ select test.ok('N820 na het verwijderen wijst geen enkele rij nog naar iets dat 
       join pg_attribute pa on pa.attrelid = k.confrelid and pa.attnum = k.confkey[1] and pa.attname = 'id'
      where k.contype = 'f' and cardinality(k.conkey) = 1 and s.nspname = 'public') x));
 
+-- Eén uitvraag per project (0113, ARCHITECTUUR 3.142): Versturen with an open inquiry puts the concept in it.
+set role authenticated;
+select test.as('UO');
+select test.put('prM', create_project(test.id('UA'), 'Een uitvraag', current_date + 90, current_date + 92));
+select test.put('rM', add_project_role(test.id('prM'), test.id('UA'), test.id('wrU')));
+reset role;
+select test.put('shM1', (save_shift(test.id('UP'), test.id('prM'), null, current_date + 90, 'Opbouw', '08:00', '16:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('rM'), 'count', 3))) ->> 'shiftId')::uuid);
+select test.put('shM2', (save_shift(test.id('UP'), test.id('prM'), null, current_date + 91, 'Show', '08:00', '16:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('rM'), 'count', 2))) ->> 'shiftId')::uuid);
+create function test.mline(p_shift text, p_count int) returns jsonb language sql stable as $$
+  select jsonb_build_object('shiftId', test.id(p_shift), 'roleId', test.id('rM'), 'slotCount', p_count) $$;
+create function test.msend(p_draft uuid) returns jsonb language sql security definer as $$
+  select send_or_merge_inquiry_as(test.id('UP'), p_draft,
+    coalesce((select jsonb_object_agg(id::text, md5(id::text || 'm')) from inquiry_recipients where inquiry_id = p_draft), '{}')) $$;
+create function test.mrc(p_inquiry uuid, p_conn text) returns inquiry_recipients language sql stable security definer as $$
+  select * from inquiry_recipients where inquiry_id = p_inquiry and connection_id = test.id(p_conn) $$;
+create function test.mitem(p_inquiry uuid, p_shift text) returns inquiry_items language sql stable security definer as $$
+  select * from inquiry_items where inquiry_id = p_inquiry and shift_id = test.id(p_shift) $$;
+set role authenticated;
+select test.as('UP');
+select test.put('inqM1', (save_project_inquiry(test.id('prM'), null, 'Eerst', current_date + 3,
+  jsonb_build_array(test.mline('shM1', 1)),
+  jsonb_build_array(jsonb_build_object('connectionId', test.id('cU1')), jsonb_build_object('connectionId', test.id('cU2'))),
+  '[]'::jsonb) ->> 'inquiryId')::uuid);
+reset role;
+select test.keep('n821', test.msend(test.id('inqM1')));
+select test.ok('N821 zonder open uitvraag gaat het concept zoals altijd: een eigen uitvraag',
+  test.got('n821') ->> 'code' = 'ok' and test.got('n821') ->> 'merged' = 'false'
+  and (select state = 'sent' from inquiries where id = test.id('inqM1')));
+
+-- A second Versturen: shM1 with more places, shM2 new; cU1 again, cU3 new, and a supplier on shM1.
+set role authenticated;
+select test.as('UP');
+select test.put('inqM2', (save_project_inquiry(test.id('prM'), null, 'Later', current_date + 5,
+  jsonb_build_array(test.mline('shM1', 3), test.mline('shM2', 2)),
+  jsonb_build_array(jsonb_build_object('connectionId', test.id('cU1')), jsonb_build_object('connectionId', test.id('cU3'))),
+  test.usup(1, '{}')) ->> 'inquiryId')::uuid);
+reset role;
+select test.keep('n822', test.msend(test.id('inqM2')));
+select test.ok('N822 met een open uitvraag komt het concept erin: een uitvraag, het concept is weg, bericht en dag blijven',
+  test.got('n822') ->> 'code' = 'ok' and test.got('n822') ->> 'merged' = 'true'
+  and test.got('n822') ->> 'inquiryId' = test.id('inqM1')::text
+  and not exists (select 1 from inquiries where id = test.id('inqM2'))
+  and (select count(*) from inquiries where project_id = test.id('prM')) = 1
+  and (select message = 'Eerst' and feedback_by = current_date + 3 from inquiries where id = test.id('inqM1')));
+select test.ok('N823 een regel die er al is krijgt het hogere aantal; een nieuwe regel komt erbij, en wie niet in het concept stond wordt hem niet gevraagd',
+  (test.mitem(test.id('inqM1'), 'shM1')).slot_count = 3
+  and (select count(*) from inquiry_items where inquiry_id = test.id('inqM1')) = 2
+  and (test.mitem(test.id('inqM1'), 'shM2')).id = any ((test.mrc(test.id('inqM1'), 'cU2')).skipped_items));
+select test.ok('N824 wie al gevraagd was krijgt alleen de nieuwe shift, zonder tweede link; wie nieuw is krijgt een link',
+  coalesce(cardinality((test.mrc(test.id('inqM1'), 'cU1')).skipped_items), 0) = 0
+  and jsonb_array_length(test.got('n822') -> 'changed') = 1
+  and jsonb_array_length(test.got('n822') -> 'changed' -> 0 -> 'addedLines') = 1
+  and (select count(*) from access_tokens where purpose = 'inquiry' and subject_id = (test.mrc(test.id('inqM1'), 'cU1')).id) = 1
+  and jsonb_array_length(test.got('n822') -> 'recipients') = 1
+  and test.got('n822') -> 'recipients' -> 0 ->> 'recipientId' = (test.mrc(test.id('inqM1'), 'cU3')).id::text
+  and (select count(*) from access_tokens where purpose = 'inquiry' and subject_id = (test.mrc(test.id('inqM1'), 'cU3')).id) = 1
+  and (select count(*) from crew_requests where inquiry_id = test.id('inqM1')) = 1);
+
+-- A third: the supplier again, now on shM2: the places go in his request, no second request.
+set role authenticated;
+select test.as('UP');
+select test.put('inqM3', (save_project_inquiry(test.id('prM'), null, null, current_date + 3,
+  jsonb_build_array(test.mline('shM2', 2)), '[]'::jsonb, test.usup(1, '{}')) ->> 'inquiryId')::uuid);
+reset role;
+select test.keep('n825', test.msend(test.id('inqM3')));
+select test.ok('N825 een leverancier met een aanvraag in de uitvraag krijgt de plekken in die aanvraag',
+  test.got('n825') ->> 'code' = 'ok' and test.got('n825') -> 'crewRequests' -> 0 ->> 'added' = 'true'
+  and (select count(*) from crew_requests where inquiry_id = test.id('inqM1')) = 1
+  and (select count(*) from crew_request_slots s join crew_requests r on r.id = s.crew_request_id
+        where r.inquiry_id = test.id('inqM1')) = 2);
+
+-- After Sluiten the next Versturen is a new inquiry.
+select close_inquiry_as(test.id('UP'), test.id('inqM1'), 'close');
+set role authenticated;
+select test.as('UP');
+select test.put('inqM4', (save_project_inquiry(test.id('prM'), null, null, current_date + 3,
+  jsonb_build_array(test.mline('shM2', 1)), jsonb_build_array(jsonb_build_object('connectionId', test.id('cU2'))),
+  '[]'::jsonb) ->> 'inquiryId')::uuid);
+reset role;
+select test.keep('n826', test.msend(test.id('inqM4')));
+select test.ok('N826 na Sluiten begint Versturen een nieuwe uitvraag; een ander dan eigenaar of planner kan niet',
+  test.got('n826') ->> 'merged' = 'false' and (select state = 'sent' from inquiries where id = test.id('inqM4'))
+  and send_or_merge_inquiry_as(test.id('UZ1'), test.id('inqM4'), '{}') ->> 'code' = 'not_found');
+
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

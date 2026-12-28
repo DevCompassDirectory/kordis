@@ -77,7 +77,7 @@ describe("send-ask", () => {
         first_day: "2027-03-03", last_day: "2027-03-04", preferred: false, shifts: [],
       })),
     });
-    expect(await res.json()).toEqual({ ok: true, data: { inquiryId: INQUIRY, sent: 2, crewRequests: 1, mailed: 3 } });
+    expect(await res.json()).toEqual({ ok: true, data: { inquiryId: INQUIRY, merged: false, sent: 2, changed: 0, crewRequests: 1, mailed: 3 } });
     expect(hashes[RC1]).toBe(await tokenHash("link-token-nummer-0001-abcdef"));
     expect(mails.map((m) => [m.kind, m.to])).toEqual([
       ["ask.new", "sven@rigging.nl"], ["ask.new", "anna@licht.nl"], ["ask.supplierNew", "lev@crew.nl"],
@@ -88,6 +88,44 @@ describe("send-ask", () => {
     expect(mails[0]!.text).not.toContain("anna@licht.nl");
     expect(mails[2]!.text).toContain(`${ORIGIN}/aanvragen/${REQUEST}`);
     expect(marked).toEqual(["c1"]);
+    for (const mail of mails) expect(`${mail.subject} ${mail.text}`).not.toMatch(noPrice);
+  });
+
+  it("into the open inquiry: a new person his link, who was asked the new shifts only, a supplier more places", async () => {
+    const { deps, mails } = base();
+    const OPEN = "33333333-3333-4333-8333-333333333333";
+    const NEW_RC = "88888888-8888-4888-8888-888888888888";
+    let asked = "";
+    const res = await sendAsk(post({ inquiryId: INQUIRY }), {
+      ...deps,
+      recipientIds: async () => [RC1, RC2],
+      sendAsk: async () => ({
+        code: "ok", merged: true, inquiryId: OPEN, orgName: "Podium Noord", senderName: "Petra Jansen", feedbackBy: "2027-02-20",
+        projectName: "Zomerfestival",
+        recipients: [{ recipientId: NEW_RC, linkKey: RC2, email: "anna@licht.nl" }],
+        changed: [{ recipientId: RC1, email: "sven@rigging.nl", addedLines: [{ ...line, name: "Show", day: "2027-03-04" }] }],
+        crewRequests: [{ requestId: REQUEST, notificationIds: ["c2"], added: true }],
+      } satisfies Sent),
+      recipientLines: async (id) => ((asked = id), [
+        { recipient_id: NEW_RC, project_name: "Zomerfestival", first_day: "2027-03-03", last_day: "2027-03-04", shifts: [line] },
+      ]),
+      askRows: async () => { throw new Error("no new request"); },
+      requestRows: async (ids) => ids.map((id) => ({
+        notification_id: id, mail_kind: "crew.requestMore", to_email: "lev@crew.nl", client_name: "Podium Noord",
+        actor_name: "Petra Jansen", request_id: REQUEST, project_name: "Zomerfestival", first_day: "2027-03-03",
+        last_day: "2027-03-04", slots: 2,
+      }) as never),
+    });
+    const body = await res.json();
+    expect(body.data).toMatchObject({ inquiryId: OPEN, merged: true, sent: 1, changed: 1 });
+    expect(asked).toBe(OPEN);
+    expect(mails.map((m) => [m.kind, m.to])).toEqual(expect.arrayContaining([
+      ["ask.new", "anna@licht.nl"], ["ask.changed", "sven@rigging.nl"],
+    ]));
+    expect(mails.find((m) => m.kind === "ask.new")!.text).toContain(`${ORIGIN}/uitvraag/link-token-nummer-0002-abcdef`);
+    const changed = mails.find((m) => m.kind === "ask.changed")!;
+    expect(changed.text).toContain("Show");
+    expect(changed.text).not.toContain("/uitvraag/link-token");
     for (const mail of mails) expect(`${mail.subject} ${mail.text}`).not.toMatch(noPrice);
   });
 

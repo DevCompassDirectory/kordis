@@ -210,7 +210,7 @@ interface FieldProps {
 interface TextInputProps   { name: string; type?: 'text' | 'email' | 'password' | 'tel'; autoComplete?: string; value: string; onChange: (v: string) => void; }
 interface TextareaProps    { name: string; value: string; onChange: (v: string) => void; rows?: number; }
 interface AmountInputProps { name: string; value: number | null; onChange: (cents: number | null) => void; suffix?: string; }   // het teken € links in het veld, suffix rechts erin
-interface NumberInputProps { name: string; value: number | null; onChange: (v: number | null) => void; min?: number; max?: number; step?: number; suffix?: string; }   // suffix tot drie tekens in het veld, langer ernaast
+interface NumberInputProps { name: string; value: number | null; onChange: (v: number | null) => void; min?: number; max?: number; step?: number; suffix?: string; }   // suffix tot drie tekens in het veld, langer ernaast; rechts in het veld een pijl omhoog en omlaag (Een hoger, Een lager), zoals de pijltjestoetsen, binnen min en max
 interface TimeInputProps { name: string; value: string; onChange: (v: string) => void; }   // het tijdveld van de browser, 24 uur (P.7)
 interface DateInputProps   { name: string; value: string | null; onChange: (v: string | null) => void; min?: string; max?: string; }
 interface SwitchProps      { name: string; checked: boolean; onChange: (v: boolean) => void; label: string; hideLabel?: boolean; }   // hideLabel: de naam staat er al naast, zoals de titel van een SettingsBlock

@@ -77,7 +77,11 @@ function functions(answer: (name: string, body: Record<string, unknown>) => unkn
   return calls;
 }
 
-function openPanel(network: Network, places: Place[], { lead = false, crew = {} as Record<string, unknown> } = {}) {
+function openPanel(
+  network: Network,
+  places: Place[],
+  { lead = false, crew = {} as Record<string, unknown>, openAsk = null as { sentAt: string | null } | null } = {},
+) {
   const fake = fakeSupabase({
     user: { id: "u1", email: "petra@podium.nl" },
     rpc: {
@@ -98,6 +102,7 @@ function openPanel(network: Network, places: Place[], { lead = false, crew = {} 
             start={{ keys: places.map((p) => p.key) }}
             roles={[{ id: "r1", name: "Rigger" }, { id: "r2", name: "Stagehand" }]}
             lead={lead}
+            openAsk={openAsk}
             onClose={() => undefined}
             onDone={onDone}
           />
@@ -186,6 +191,20 @@ describe("the panel (J16 4)", () => {
     expect(save.p_people).toEqual([{ connectionId: "c1", skip: [] }]);
     expect(save.p_suppliers).toEqual([{ supplierConnectionId: "x", lines: [{ index: 0, count: 2, preferred: [] }] }]);
     expect(calls.filter((c) => c.name === "send-ask")).toEqual([{ name: "send-ask", body: { inquiryId: "inq1" } }]);
+  });
+
+  it("with an open inquiry: says it goes into that one, without its own message and day, and that it was added", async () => {
+    const calls = functions(() => ({ ok: true, data: { inquiryId: "open1", merged: true, sent: 0, changed: 1, crewRequests: 0, mailed: 1 } }));
+    const { user, onDone } = openPanel({ workers: [worker("c1", "Anna de Wit")], suppliers: [] }, [place("s1")], {
+      openAsk: { sentAt: "2026-12-28T09:06:25+01:00" },
+    });
+    expect(screen.getByText(/Dit komt bij de uitvraag van 28-12-2026/)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Ik koppel terug voor/)).toBeNull();
+    await user.click(await screen.findByRole("checkbox", { name: /Anna de Wit/ }));
+    await user.click(screen.getByRole("button", { name: "Versturen" }));
+    await waitFor(() => expect(onDone).toHaveBeenCalled());
+    expect(calls.filter((c) => c.name === "send-ask")).toHaveLength(1);
+    expect(await screen.findByText(/De uitvraag is aangevuld/)).toBeInTheDocument();
   });
 
   it("shows the names of a crew only when the supplier made them visible", async () => {

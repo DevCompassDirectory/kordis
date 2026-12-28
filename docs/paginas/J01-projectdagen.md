@@ -44,7 +44,7 @@ Op een telefoon staat elke dag als een kaart, ingeklapt tot je hem opent.
 | Handeling | Wat er gebeurt |
 |---|---|
 | Shift toevoegen | op deze dag. Begin en eind, ook over middernacht: een shift van 18:00 tot 02:00 hoort bij de dag waarop hij begint. Staan er al shifts op het project, dan staat bovenaan Eerder op dit project: een klik neemt de naam, de tijden en wie je nodig hebt over, elke soort shift een keer |
-| Rollen bij een shift | per rol een aantal. Een rol die er nog niet is, maak je hier met alleen een naam. De rest vul je later in bij Rollen (E4.6) |
+| Rollen bij een shift | per rol een aantal. Vink je een rol aan, dan begint het aantal bij wat de rol vraagt (Aantal mensen bij E4.6); je zet het per shift hoger of lager. Een rol die er nog niet is, maak je hier met alleen een naam. De rest vul je later in bij Rollen (E4.6) |
 | Een dag kopiëren | de shifts en wat nodig is gaan naar de dagen die de planner aanvinkt. Wat daar al stond, blijft staan; de kopie komt erbij |
 | Een shift voor elke dag | dezelfde shift met dezelfde rollen op alle dagen van de periode, of op de dagen die hij kiest |
 | Tijden of aantallen aanpassen | zie de standen hieronder als er al mensen op staan |

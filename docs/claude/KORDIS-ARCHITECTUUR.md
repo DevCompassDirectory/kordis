@@ -2673,3 +2673,17 @@ Pascal: voor nu een optie om een project met alles te verwijderen; die zet hij u
 | Het log | Een regel in `audit_log` met wie, de naam en de dagen | Wat er gebeurde blijft na te gaan |
 | Functie | `delete-project`, met de sessie, 30 per uur | Ook de bestanden in de opslag gaan weg |
 | De zegels | Tijdens het verwijderen staan alleen de triggers van de geraakte tabellen uit, niet de vreemde sleutels (0112). `session_replication_role` mag niet in het project | Zo weigert de database niets wat aan het project hangt, en blijft niets naar iets wijzen dat weg is |
+
+### 3.142 Eén uitvraag per project (28-12)
+
+Pascal: geen dubbele uitvragen. In Test 001 stond Alexandra Vlad twee keer in een open uitvraag voor dezelfde dagen, omdat Versturen altijd een nieuwe uitvraag maakte.
+
+| Onderwerp | Keuze | Waarom |
+|---|---|---|
+| Hoeveel | Een open uitvraag per project. Versturen met een open uitvraag vult hem aan; na Sluiten begint een nieuwe | Pascal: een per project |
+| Waar | In de database, in een keer (`send_or_merge_inquiry_as`). `send_project_inquiry_as` bleef zoals hij was | Niets half verstuurd, en de bestaande controles blijven gelden |
+| Wie al gevraagd is | Alleen de shifts die nieuw voor hem zijn, met mail.ask.changed; geen tweede link; zijn antwoorden blijven | Zoals Plekken erbij |
+| Een regel die er al is | Het hoogste aantal van de twee | Een plek gaat niet verloren |
+| Een leverancier | De plekken in zijn open aanvraag in deze uitvraag (mail.crew.requestMore), anders een nieuwe aanvraag erin | Zoals Plekken bijvragen |
+| Bericht en dag | Die van de open uitvraag; het venster toont ze dan niet en zegt Dit komt bij de uitvraag van {datum} | Je wijzigt ze met Bericht en datum wijzigen |
+| Test 001 | De tweede uitvraag weggehaald; Alexandra staat een keer voor alle 14 dagen | Pascal: samenvoegen; er was nog geen antwoord |

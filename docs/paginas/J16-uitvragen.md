@@ -44,7 +44,7 @@ Kordis vult niets zelf in, zet niemand bovenaan en kiest niemand voor de planner
    - **Dicht:** wanneer verstuurd en de terugkoppeldag, en {n} gevraagd · {n} hebben geantwoord. Een leverancier telt mee als gevraagd, en als geantwoord zodra hij namen gaf of afwees.
    - **Open:** per ontvanger een regel van rand tot rand: de initialen (blauw voor een zzp'er, lila voor een leverancier), de naam en een regel eronder met hoeveel shifts ja, of hoeveel plekken gevuld van hoeveel en wat niet te leveren is. Rechts zijn stand als label: bij een zzp'er Gevraagd, Gezien, Geantwoord of Vervallen, bij een leverancier Nieuw, Gezien, Namen gegeven of Afgewezen. Op een telefoon valt het label weg; de regel eronder zegt het al.
    - **Per ontvanger** een menu ⋯: bij een zzp'er Aanpassen (voor welke shifts je hem vraagt), Herinneren (ten hoogste een keer per dag) en Verwijderen uit de uitvraag. Bij een leverancier Aantal aanpassen, Herinneren en Verwijderen uit de uitvraag: dat zet de hele aanvraag dicht.
-   - **Onder de uitvraag:** Mensen erbij vragen, Plekken erbij, Bericht en datum wijzigen, en Sluiten, rood. Sluiten: wie nog niet antwoordde, kan dan niet meer antwoorden; wat er al is, blijft.
+   - **Onder de uitvraag:** Mensen erbij vragen, Plekken erbij, Bericht en datum wijzigen, en Sluiten, rood. Plekken erbij staat er alleen als het project open plekken heeft die nog niet in deze uitvraag staan (28-12). Sluiten: wie nog niet antwoordde, kan dan niet meer antwoorden; wat er al is, blijft.
    - Een concept staat hier ook, met Verder en Weggooien.
    - Nog geen: Nog geen uitvraag voor dit project.
 6. **Naar Inplannen**, onderaan.
@@ -90,6 +90,8 @@ Een lijst van 100 mensen moet zonder haperen werken. Open staat steeds een regel
 - **De balk onderaan:** hoeveel mensen en hoeveel leveranciers je vraagt, voor hoeveel plekken, met Opslaan als concept en Versturen.
 
 Versturen maakt een uitvraag. Elke zzp'er krijgt een mail met zijn link (D4) en een melding; een leverancier krijgt zijn aanvraag (J12) met een mail en een melding. Het venster sluit en Wat er binnenkwam toont de nieuwe uitvraag.
+
+**Eén uitvraag per project (28-12, ARCHITECTUUR 3.142).** Staat er al een open uitvraag, dan komt Versturen daarbij en is er geen tweede. Boven de knoppen staat dan Dit komt bij de uitvraag van {datum}, en het bericht en de terugkoppeldag vallen weg: die van de open uitvraag blijven. Nieuwe plekken komen erbij, een regel die er al is krijgt het hogere aantal. Wie al gevraagd is, krijgt alleen de shifts die nieuw voor hem zijn (mail.ask.changed, zonder nieuwe link); wie nieuw is krijgt zijn link; een leverancier met een aanvraag erin krijgt de plekken in die aanvraag. Na Sluiten begint Versturen een nieuwe uitvraag.
 
 ## 5. Hoe lang een ja geldt
 

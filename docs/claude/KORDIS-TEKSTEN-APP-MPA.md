@@ -803,6 +803,7 @@ Het getal per regel is `ask.crew.count`, met dezelfde grenzen als bij versturen.
 | `ask.panel.place.wholeDay` | Hele dag, {date} |
 | `ask.panel.place.wholeDay.note` | Een dag zonder tijden. Een leverancier vraag je alleen op een shift. |
 | `ask.panel.places.none` | Je hebt alle plekken weggehaald. Kies er weer een bij Open plekken. |
+| `ask.panel.mergeInto` | Dit komt bij de uitvraag van {date}. Wie daar al in staat, krijgt alleen de shifts die nieuw voor hem zijn. Het bericht en de terugkoppeldag van die uitvraag blijven; je wijzigt ze daar. |
 
 ### Het paneel: wie vraag je
 
@@ -888,6 +889,7 @@ Of hij kan, is per shift `shift.availability.free` (Kan), `shift.availability.bu
 | `ask.send.submit` | Versturen |
 | `ask.send.saved` | Het concept is bewaard. Je vindt het bij Wat op je wacht. |
 | `ask.send.done` | De uitvraag is verstuurd. Wie je vroeg, krijgt een mail en een melding. |
+| `ask.send.merged` | De uitvraag is aangevuld. Wie nieuw is of een nieuwe shift krijgt, krijgt een mail en een melding. |
 
 `ask.send.summary` staat in de balk onderaan, met `ask.send.people_*`, `ask.send.suppliers_*` en `ask.send.places_*` ingevuld. Vraag je alleen zzp'ers, of alleen leveranciers, dan staat `ask.send.summary.people` of `ask.send.summary.suppliers`.
 

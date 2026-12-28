@@ -74,7 +74,12 @@ export default function ProjectDaysTab() {
   const [outside, setOutside] = useState(false);
 
   const roleList = useMemo(
-    () => (roles.data ?? []).map((r) => ({ id: r.id, name: r.name })),
+    () =>
+      (roles.data ?? []).map((r) => ({
+        id: r.id,
+        name: r.name,
+        headcount: r.headcount,
+      })),
     [roles.data],
   );
   const roleNames = useMemo(
