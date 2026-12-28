@@ -1,6 +1,7 @@
 // Je voorwaarden (U.5, D4 4.3): the terms that go with his yes, one set for every shift of the inquiry. A standing
-// agreement holds and cannot change here. Else a set from Mijn voorwaarden, which he can change for this inquiry
-// only. Without any, he fills them in first; they are saved in Mijn voorwaarden too (F6), with a name.
+// agreement holds unless he picks other terms for this inquiry (ARCHITECTUUR 3.143). Else a set from Mijn voorwaarden,
+// which he can change for this inquiry only. Without any, he fills them in first; they are saved in Mijn voorwaarden too
+// (F6), with a name.
 import "~/core/i18n/ownTerms";
 import { useState } from "react";
 import { useText } from "~/core/i18n/useText";
@@ -39,14 +40,86 @@ export function AnswerTerms({ orgName, agreements, ownSets, pick, onPick, locked
         </div>
         {locked && <InlineNotice title={text("askAnswer.terms.locked", { orgName })} />}
         {agreements.length > 0 ? (
-          <Standing agreements={agreements} pick={pick} onPick={onPick} locked={locked} error={error === "agreement"} />
-        ) : ownSets.length > 0 ? (
-          <Own sets={ownSets} pick={pick} onPick={onPick} locked={locked} orgName={orgName} />
+          <WithAgreement
+            orgName={orgName}
+            agreements={agreements}
+            ownSets={ownSets}
+            pick={pick}
+            onPick={onPick}
+            locked={locked}
+            onSaveFirst={onSaveFirst}
+            error={error}
+          />
         ) : (
-          <FirstTerms orgName={orgName} onSaveFirst={onSaveFirst} error={error === "terms"} />
+          <OwnTerms orgName={orgName} ownSets={ownSets} pick={pick} onPick={onPick} locked={locked} onSaveFirst={onSaveFirst} error={error} />
         )}
       </section>
     </Card>
+  );
+}
+
+function OwnTerms({
+  orgName,
+  ownSets,
+  pick,
+  onPick,
+  locked,
+  onSaveFirst,
+  error,
+}: Omit<AnswerTermsProps, "agreements">) {
+  if (ownSets.length > 0) return <Own sets={ownSets} pick={pick} onPick={onPick} locked={locked} orgName={orgName} />;
+  return (
+    <FirstTerms
+      orgName={orgName}
+      onSaveFirst={async (name, terms) => {
+        const ok = await onSaveFirst(name, terms);
+        // The new set is the only one: it goes with this yes.
+        if (ok) onPick({ kind: "own", setId: "", name, terms, edited: false });
+        return ok;
+      }}
+      error={error === "terms"}
+    />
+  );
+}
+
+/** A standing agreement holds for these lines: it goes with his yes, or other terms for this inquiry only. */
+function WithAgreement(props: AnswerTermsProps) {
+  const { orgName, agreements, ownSets, pick, onPick, locked, error } = props;
+  const text = useText();
+  const [mode, setMode] = useState<"agreement" | "other">(pick.kind === "own" ? "other" : "agreement");
+  const shown = pick.kind === "own" ? "other" : pick.kind === "agreement" ? "agreement" : mode;
+  const choose = (next: "agreement" | "other") => {
+    setMode(next);
+    if (next === "agreement") onPick(agreements.length === 1 ? { kind: "agreement", agreementId: agreements[0]!.id } : { kind: "none" });
+    else {
+      const set = ownSets[0];
+      onPick(set ? { kind: "own", setId: set.id, name: set.name, terms: set.terms, edited: false } : { kind: "none" });
+    }
+  };
+  return (
+    <div className="flex flex-col gap-4">
+      {!locked && (
+        <Field label={text("askAnswer.terms.which")}>
+          <ChoiceGroup<"agreement" | "other">
+            name="answer-terms-which"
+            value={shown}
+            onChange={choose}
+            options={[
+              { value: "agreement", label: text("askAnswer.terms.which.agreement") },
+              { value: "other", label: text("askAnswer.terms.which.other") },
+            ]}
+          />
+        </Field>
+      )}
+      {shown === "agreement" ? (
+        <Standing agreements={agreements} pick={pick} onPick={onPick} locked={locked} error={error === "agreement"} />
+      ) : (
+        <div data-terms-other="" className="flex flex-col gap-3">
+          <p className="m-0 text-[14px] leading-[21px] text-text-secondary">{text("askAnswer.terms.other.note", { orgName })}</p>
+          <OwnTerms {...props} />
+        </div>
+      )}
+    </div>
   );
 }
 

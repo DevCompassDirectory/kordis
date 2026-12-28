@@ -10,6 +10,7 @@ import { resetSessionForTest } from "~/core/auth/session";
 import { setSupabaseForTest } from "~/core/data/supabase";
 import NetworkPersonPage from "~/modules/network/pages/NetworkPersonPage";
 import {
+  agreementsFor,
   covers,
   defaultDeadline,
   requirementsOf,
@@ -86,7 +87,7 @@ const sven = {
   ],
   on_project: [],
   agreements: [
-    { id: "sa1", name: "Seizoen 2099", effective_from: "2099-01-01", terms },
+    { id: "sa1", name: "Seizoen 2099", effective_from: "2099-01-01", terms, covers: ["r1", "r2"] },
   ],
 };
 const anna = {
@@ -557,6 +558,17 @@ describe("the rules of E6", () => {
     expect(defaultDeadline("2099-06-20", 3, now)).toBe("2099-06-04");
     expect(defaultDeadline("2099-06-03", 3, now)).toBe("2099-06-02");
     expect(defaultDeadline("2099-06-01", 3, now)).toBeNull();
+  });
+
+  it("offers a standing agreement only for roles it covers (ARCHITECTUUR 3.143)", () => {
+    const candidate = {
+      agreements: [{ id: "sa1", name: "Podiumbouw", effectiveFrom: "2099-01-01", terms: null, covers: ["r1"] }],
+    };
+    expect(agreementsFor(candidate, "2099-06-11", ["r1"]).map((a) => a.id)).toEqual(["sa1"]);
+    expect(agreementsFor(candidate, "2099-06-11", ["r2"])).toEqual([]);
+    expect(agreementsFor(candidate, "2099-06-11", ["r1", "r2"])).toEqual([]);
+    expect(agreementsFor(candidate, "2099-06-11", []).map((a) => a.id)).toEqual(["sa1"]);
+    expect(agreementsFor(candidate, "2098-12-31", ["r1"])).toEqual([]);
   });
 
   it("the requirements of more roles together, each once", () => {

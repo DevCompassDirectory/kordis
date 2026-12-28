@@ -957,6 +957,7 @@ Bij de rol staat ook `team.role.needed` ({count} nodig) en `team.day.open` ({cou
 |---|---|
 | `ask.approve.terms.agreement` | Volgens jullie vaste afspraak |
 | `ask.approve.terms.own` | Uit zijn eigen voorwaarden |
+| `ask.approve.terms.differs` | Andere voorwaarden dan de vaste afspraak |
 | `ask.approve.times` | Kan op andere tijden: {start} tot {end} |
 | `ask.approve.daysLeft_one` | Nog {count} dag om akkoord te geven |
 | `ask.approve.daysLeft_other` | Nog {count} dagen om akkoord te geven |

@@ -597,6 +597,10 @@ Deze teksten staan aan beide kanten: op E12 en op F9.
 | `agreement.open` | Bekijk de hele afspraak |
 | `agreement.document` | Het getekende document |
 | `agreement.replaces` | Vervangt {name} |
+| `agreement.roles` | Voor welke rollen |
+| `agreement.roles.hint` | Kies je niets, dan geldt de afspraak voor alle rollen. Voor een andere rol geeft de zzp'er zijn voorwaarden zoals zonder afspraak. |
+| `agreement.roles.all` | Voor alle rollen |
+| `agreement.roles.some` | Voor {roles} |
 | `agreement.note` | Toelichting voor {name} |
 | `agreement.counter.title` | Iets anders voorstellen aan {name} |
 | `agreement.offer.title` | Welke voorwaarden bied je {orgName} aan? |

@@ -48,6 +48,8 @@ export interface Agreement {
   side: Side | null;
   /** The document to sign, from the moment it was put up (2.12). */
   signing: AgreementSigning | null;
+  /** The work roles it holds for; empty is every role (ARCHITECTUUR 3.143). */
+  workRoles: Array<{ id: string; name: string }>;
 }
 
 export interface AgreementSigning {
@@ -84,6 +86,7 @@ interface AgreementRow {
   proposal: ProposalRow | null;
   proposals: number;
   side?: Side | null;
+  work_roles?: Array<{ id: string; name: string }> | null;
   signing?: { document_id: string; state: "awaiting_signature" | "signed"; my_request_id: string | null; signers: Array<{ requestId: string; name: string; signedAt: string | null }> } | null;
 }
 
@@ -113,6 +116,7 @@ export function toAgreement(a: AgreementRow): Agreement {
       : null,
     proposals: a.proposals,
     side: a.side ?? null,
+    workRoles: a.work_roles ?? [],
     signing: a.signing
       ? { documentId: a.signing.document_id, state: a.signing.state, myRequestId: a.signing.my_request_id, signers: a.signing.signers ?? [] }
       : null,
@@ -147,6 +151,8 @@ export interface ProposeInput {
   ownTermsId?: string;
   supersedesId?: string;
   note?: string;
+  /** From the company side: the work roles it holds for. Empty is every role. */
+  workRoleIds?: string[];
 }
 
 /** A new agreement, a counter on an open proposal, or the zzp'er's own terms. */

@@ -31,7 +31,7 @@ Alles wat het bedrijf met een persoon heeft: de vaste afspraken, wat hij deelt, 
 
 | Handeling | Wat er gebeurt |
 |---|---|
-| Een afspraak invullen zoals besproken | het formulier voor de afspraken, met een naam. `propose-terms`. De zzp'er bevestigt of past aan |
+| Een afspraak invullen zoals besproken | het formulier voor de afspraken, met een naam en Voor welke rollen: de rollen van het bedrijf om aan te vinken. Niets gekozen is alle rollen. Bij de afspraak staat Voor {rollen} of Voor alle rollen (28-12, ARCHITECTUUR 3.143). `propose-terms`. De zzp'er bevestigt of past aan; de rollen kiest alleen het bedrijf |
 | Reageren op een voorstel van de zzp'er | akkoord, een tegenvoorstel of afwijzen. `respond-to-terms` |
 | Ter tekening klaarzetten | zodra beide hetzelfde hebben staan. `request-agreement-signature`: het document, en een verzoek voor elk van beide |
 | Zelf tekenen | via Te ondertekenen (G2) |

@@ -50,6 +50,10 @@ function firstPick(inquiry: MyInquiry, ownSets: OwnTermsSet[] | null): TermsPick
   const agreements = inquiryAgreements(inquiry);
   const sent = inquiry.items.map((it) => it.response).find((r) => r && r.answer !== "no" && (r.agreementId || r.proposedTerms));
   if (sent?.agreementId && agreements.some((a) => a.id === sent.agreementId)) return { kind: "agreement", agreementId: sent.agreementId };
+  // He chose other terms than the agreement before (ARCHITECTUUR 3.143): they stay picked.
+  const first = ownSets?.[0];
+  if (sent?.proposedTerms && agreements.length > 0 && first)
+    return { kind: "own", setId: first.id, name: first.name, terms: sent.proposedTerms, edited: true };
   if (agreements.length === 1) return { kind: "agreement", agreementId: agreements[0]!.id };
   if (agreements.length > 1) return { kind: "none" };
   const set = ownSets?.[0];

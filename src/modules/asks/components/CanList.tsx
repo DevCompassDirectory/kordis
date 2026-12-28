@@ -152,7 +152,13 @@ function Meta({ entry: e, full, manager, now }: { entry: CanEntry; full: boolean
       )}
       {e.terms && (
         <span data-terms-source={e.terms.source} className="mt-1 text-[12px] leading-4 text-text-secondary">
-          {text(e.terms.source === "agreement" ? "ask.approve.terms.agreement" : "ask.approve.terms.own")}
+          {text(
+            e.terms.source === "agreement"
+              ? "ask.approve.terms.agreement"
+              : e.terms.differs
+                ? "ask.approve.terms.differs"
+                : "ask.approve.terms.own",
+          )}
           {" · "}
           <TermsSummary terms={e.terms.values} density="line" />
         </span>

@@ -46,5 +46,9 @@
   "offer.how": "Hoe stel je de afspraak voor?",
   "offer.set": "Een set uit Mijn voorwaarden",
   "offer.own": "Zelf invullen",
-  "form.worker": "Vul in wat je met {name} hebt besproken. {name} ziet het als jouw voorstel en bevestigt het of past het aan."
+  "form.worker": "Vul in wat je met {name} hebt besproken. {name} ziet het als jouw voorstel en bevestigt het of past het aan.",
+  "roles": "Voor welke rollen",
+  "roles.hint": "Kies je niets, dan geldt de afspraak voor alle rollen. Voor een andere rol geeft de zzp'er zijn voorwaarden zoals zonder afspraak.",
+  "roles.all": "Voor alle rollen",
+  "roles.some": "Voor {roles}"
 }

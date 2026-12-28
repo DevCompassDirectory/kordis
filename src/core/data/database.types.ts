@@ -5982,6 +5982,7 @@ export type Database = {
           supersedes_id: string | null
           terms_set_id: string | null
           updated_at: string
+          work_role_ids: string[]
         }
         ComputedFields: never
         Insert: {
@@ -5998,6 +5999,7 @@ export type Database = {
           supersedes_id?: string | null
           terms_set_id?: string | null
           updated_at?: string
+          work_role_ids?: string[]
         }
         Update: {
           connection_id?: string
@@ -6013,6 +6015,7 @@ export type Database = {
           supersedes_id?: string | null
           terms_set_id?: string | null
           updated_at?: string
+          work_role_ids?: string[]
         }
         Relationships: [
           {
@@ -7050,6 +7053,11 @@ export type Database = {
         Args: { from_day: string; p_org: string; to_day: string }
         Returns: Json
       }
+      agreement_covers: {
+        Args: { p_agreement: string; p_project_roles: string[] }
+        Returns: boolean
+      }
+      agreement_roles: { Args: { p_agreement: string }; Returns: Json }
       answer_booking_shifts: {
         Args: {
           p_accept: string[]
@@ -8496,10 +8504,12 @@ export type Database = {
       hiring_orgs_of: { Args: { p_profile: string }; Returns: string[] }
       history_place: { Args: { rec: Json }; Returns: string }
       in_network: { Args: { target_profile: string }; Returns: boolean }
-      inquiry_agreements: {
-        Args: { p_connection: string; p_day: string }
-        Returns: Json
-      }
+      inquiry_agreements:
+        | { Args: { p_connection: string; p_day: string }; Returns: Json }
+        | {
+            Args: { p_connection: string; p_day: string; p_role: string }
+            Returns: Json
+          }
       inquiry_also_project: {
         Args: {
           r: Omit<
@@ -9646,6 +9656,7 @@ export type Database = {
           p_own_terms?: string
           p_supersedes?: string
           p_terms: Json
+          p_work_roles?: string[]
         }
         Returns: Record<string, unknown>
       }

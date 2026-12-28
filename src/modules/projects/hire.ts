@@ -32,6 +32,8 @@ export interface CandidateAgreement {
   effectiveFrom: string;
   /** Null for a project lead: he reads the name, not the terms (E00 1). */
   terms: TermsValues | null;
+  /** The roles of this project it holds for (ARCHITECTUUR 3.143). */
+  covers: string[];
 }
 
 export interface Candidate {
@@ -81,6 +83,7 @@ interface CandidateRow {
     name: string;
     effective_from: string;
     terms: TermsRow | null;
+    covers?: string[] | null;
   }>;
 }
 
@@ -133,6 +136,7 @@ export function hireContextFrom(raw: unknown): HireContext | null {
         name: a.name,
         effectiveFrom: a.effective_from,
         terms: a.terms ? fromRow(a.terms) : null,
+        covers: a.covers ?? [],
       })),
     })),
   };
@@ -394,13 +398,14 @@ export const overlaps = (
   endsOn !== null &&
   candidate.onProject.some((b) => b.startsOn <= endsOn && b.endsOn >= startsOn);
 
-/** The standing agreements that hold on the first day of the job. */
+/** The standing agreements that hold on the first day of the job, for every role of it (ARCHITECTUUR 3.143). */
 export const agreementsFor = (
   candidate: Pick<Candidate, "agreements"> | null,
   startsOn: string | null,
+  roleIds: string[] = [],
 ) =>
   (candidate?.agreements ?? []).filter(
-    (a) => startsOn === null || a.effectiveFrom <= startsOn,
+    (a) => (startsOn === null || a.effectiveFrom <= startsOn) && roleIds.every((id) => a.covers.includes(id)),
   );
 
 /** The months of the fast route, from the settings (DATABASE 3.7): the text never holds the number. */

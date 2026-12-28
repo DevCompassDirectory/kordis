@@ -2687,3 +2687,18 @@ Pascal: geen dubbele uitvragen. In Test 001 stond Alexandra Vlad twee keer in ee
 | Een leverancier | De plekken in zijn open aanvraag in deze uitvraag (mail.crew.requestMore), anders een nieuwe aanvraag erin | Zoals Plekken bijvragen |
 | Bericht en dag | Die van de open uitvraag; het venster toont ze dan niet en zegt Dit komt bij de uitvraag van {datum} | Je wijzigt ze met Bericht en datum wijzigen |
 | Test 001 | De tweede uitvraag weggehaald; Alexandra staat een keer voor alle 14 dagen | Pascal: samenvoegen; er was nog geen antwoord |
+
+### 3.143 Een vaste afspraak per rol, en andere voorwaarden bij een antwoord (28-12)
+
+Pascal: een zzp'er met een vaste afspraak voor podiumbouw werd uitgevraagd voor heftruckwerk, en kon bij zijn antwoord alleen de afspraak voor podiumbouw kiezen. Zijn keuze: allebei, een afspraak per rol en toch andere voorwaarden kunnen geven.
+
+| Onderwerp | Keuze | Waarom |
+|---|---|---|
+| Waarvoor | Een vaste afspraak geldt voor de werkrollen die het bedrijf kiest. Niets gekozen is alle rollen | Bestaande afspraken blijven gelden zoals ze waren |
+| Wie kiest | Alleen het bedrijf, uit zijn eigen rollen. De zzp'er ziet bij de afspraak Voor {rollen} of Voor alle rollen | De rollen zijn van het bedrijf (DOSSIER 6) |
+| Een tegenvoorstel | Zonder rollen houdt hij ze; een nieuwe versie neemt die van de vorige over | Een tegenvoorstel van de zzp'er gaat over de voorwaarden |
+| Een afspraak voor een andere rol | Telt niet: bij Persoon inhuren, de uitvraag, het antwoord en de klus is het alsof er geen afspraak is | Pascal: per rol |
+| Een klus met meer rollen | De afspraak moet ze allemaal dekken | Een klus heeft een stel voorwaarden |
+| Bij het antwoord | Met een afspraak voor de rol kiest de zzp'er De vaste afspraak (staat gekozen) of Andere voorwaarden voor deze uitvraag. Die gelden alleen voor deze uitvraag; de afspraak verandert niet | Pascal: allebei |
+| Inplannen | Bij een ja met eigen voorwaarden terwijl er een afspraak voor de rol is: Andere voorwaarden dan de vaste afspraak | De planner ziet het voor hij akkoord geeft |
+| Het document van de afspraak | Noemt de rollen nog niet; dat vraagt een nieuwe versie van het sjabloon in `docs/sjablonen/` | Een sjabloon verandert niet zonder Pascal |

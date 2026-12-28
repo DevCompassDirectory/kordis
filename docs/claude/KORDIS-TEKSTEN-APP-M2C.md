@@ -536,7 +536,11 @@ De kaart verschijnt bij de eerste ja. Het formulier is TermsForm met `askAnswer.
 | `askAnswer.terms.title` | Je voorwaarden |
 | `askAnswer.terms.lead` | Met je ja gaan deze voorwaarden mee naar {orgName}. Ze gelden voor alle shifts waarop je ja zegt. |
 | `askAnswer.terms.standing` | Volgens jullie vaste afspraak {name} |
-| `askAnswer.terms.standing.note` | Deze afspraak geldt. Wil je iets anders, doe dan een voorstel bij je opdrachtgevers. |
+| `askAnswer.terms.standing.note` | Deze afspraak geldt voor deze uitvraag, tenzij je hieronder andere voorwaarden kiest. |
+| `askAnswer.terms.which` | Met welke voorwaarden zeg je ja? |
+| `askAnswer.terms.which.agreement` | De vaste afspraak |
+| `askAnswer.terms.which.other` | Andere voorwaarden voor deze uitvraag |
+| `askAnswer.terms.other.note` | Deze voorwaarden gelden alleen voor deze uitvraag. {orgName} ziet dat ze anders zijn dan jullie vaste afspraak. |
 | `askAnswer.terms.standing.choose` | Welke afspraak geldt? |
 | `askAnswer.terms.own` | Uit Mijn voorwaarden: {name} |
 | `askAnswer.terms.own.choose` | Welke voorwaarden gaan mee? |

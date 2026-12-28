@@ -31,12 +31,15 @@ export function AgreementItem({
   agreement: a,
   otherName,
   connectionId,
+  roles,
   onChanged,
   active,
 }: {
   agreement: Agreement;
   otherName: string;
   connectionId: string;
+  /** The company side: its work roles, to change them with a counter or a new version. */
+  roles?: Array<{ id: string; name: string }>;
   onChanged: () => void;
   /** Answering, replacing and ending only on a relation that is active. */
   active: boolean;
@@ -74,6 +77,9 @@ export function AgreementItem({
     a.effectiveFrom
       ? `${text("agreement.effectiveFrom")} ${formatDay(a.effectiveFrom)}`
       : null,
+    a.workRoles.length > 0
+      ? text("agreement.roles.some", { roles: a.workRoles.map((r) => r.name).join(", ") })
+      : text("agreement.roles.all"),
     a.supersedesName
       ? text("agreement.replaces", { name: a.supersedesName })
       : null,
@@ -114,10 +120,12 @@ export function AgreementItem({
                   name: a.name,
                   effectiveFrom: a.effectiveFrom,
                   terms: p?.terms ?? a.terms ?? undefined,
+                  workRoleIds: a.workRoles.map((r) => r.id),
                 }
-              : { name: a.name, terms: a.terms ?? undefined }
+              : { name: a.name, terms: a.terms ?? undefined, workRoleIds: a.workRoles.map((r) => r.id) }
           }
           otherName={otherName}
+          roles={roles}
           onCancel={() => setMode("view")}
           onSubmit={async (draft) => {
             const result = await proposeTerms(
@@ -128,10 +136,12 @@ export function AgreementItem({
                     effectiveFrom: draft.effectiveFrom ?? undefined,
                     terms: draft.terms,
                     note: draft.note || undefined,
+                    ...(roles ? { workRoleIds: draft.workRoleIds } : {}),
                   }
                 : {
                     connectionId,
                     supersedesId: a.id,
+                    ...(roles ? { workRoleIds: draft.workRoleIds } : {}),
                     name: draft.name,
                     effectiveFrom: draft.effectiveFrom ?? undefined,
                     terms: draft.terms,

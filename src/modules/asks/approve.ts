@@ -35,7 +35,7 @@ export interface CanYes {
   lapsed: boolean;
   lapsedOn: string | null;
   /** Only for owner and planner. */
-  terms: { source: TermsSource; values: TermsValues; note: string | null } | null;
+  terms: { source: TermsSource; values: TermsValues; note: string | null; differs: boolean } | null;
 }
 
 /** A name a supplier gave for a place, not chosen yet: without the akkoord he stands on no place. */
@@ -64,7 +64,7 @@ export interface CanData {
 
 interface RawYes extends Omit<CanYes, "terms" | "kind"> {
   kind?: "yes";
-  terms: { source: TermsSource; values: TermsRow; note?: string | null } | null;
+  terms: { source: TermsSource; values: TermsRow; note?: string | null; differs?: boolean } | null;
 }
 type Raw = RawYes | CanCrew;
 
@@ -85,7 +85,9 @@ export async function fetchCan(projectId: string): Promise<CanData | null> {
         : {
             ...a,
             kind: "yes",
-            terms: a.terms ? { source: a.terms.source, values: fromRow(a.terms.values), note: a.terms.note ?? null } : null,
+            terms: a.terms
+              ? { source: a.terms.source, values: fromRow(a.terms.values), note: a.terms.note ?? null, differs: a.terms.differs === true }
+              : null,
           },
     ),
   };

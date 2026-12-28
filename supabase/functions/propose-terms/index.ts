@@ -39,6 +39,7 @@ Deno.serve((request) =>
           p_own_terms: input.ownTermsId ?? null,
           p_supersedes: input.supersedesId ?? null,
           p_note: input.note ?? null,
+          p_work_roles: "workRoleIds" in input ? (input.workRoleIds ?? null) : null,
         })) ?? none
       );
     },

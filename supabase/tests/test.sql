@@ -11269,6 +11269,97 @@ select test.ok('N826 na Sluiten begint Versturen een nieuwe uitvraag; een ander 
   test.got('n826') ->> 'merged' = 'false' and (select state = 'sent' from inquiries where id = test.id('inqM4'))
   and send_or_merge_inquiry_as(test.id('UZ1'), test.id('inqM4'), '{}') ->> 'code' = 'not_found');
 
+-- Een vaste afspraak per rol (0114, ARCHITECTUUR 3.143): it holds for the roles the company chose; the zzp'er may answer
+-- with his own terms all the same.
+insert into work_roles (org_id, name) values (test.id('UA'), 'Heftruckchauffeur') returning test.put('wrH', id);
+insert into work_roles (org_id, name) values (test.id('US'), 'Elders') returning test.put('wrX', id);
+set role authenticated;
+select test.as('UO');
+select test.put('prR', create_project(test.id('UA'), 'Per rol', current_date + 95, current_date + 95));
+select test.put('rR1', add_project_role(test.id('prR'), test.id('UA'), test.id('wrU')));
+select test.put('rR2', add_project_role(test.id('prR'), test.id('UA'), test.id('wrH')));
+reset role;
+select test.put('shR', (save_shift(test.id('UP'), test.id('prR'), null, current_date + 95, 'Opbouw', '08:00', '16:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('rR1'), 'count', 1), jsonb_build_object('roleId', test.id('rR2'), 'count', 1)))
+  ->> 'shiftId')::uuid);
+insert into standing_agreements (connection_id, name, terms_set_id, state, effective_from, signed_at, created_by, work_role_ids)
+values (test.id('cU1'), 'Podiumbouw', insert_terms_set(test.id('UA'), test.id('UP'), test.uterms(), array['hour', 'day', 'fixed']),
+        'signed', current_date, now(), test.id('UP'), array[test.id('wrU')])
+returning test.put('agR', id);
+select test.ok('N827 een afspraak voor Podiumbouwer geldt voor die rol en niet voor Heftruck; zonder rollen geldt hij voor alle',
+  agreement_covers(test.id('agR'), array[test.id('rR1')]) and not agreement_covers(test.id('agR'), array[test.id('rR2')])
+  and not agreement_covers(test.id('agR'), array[test.id('rR1'), test.id('rR2')])
+  and jsonb_array_length(inquiry_agreements(test.id('cU1'), current_date + 95, test.id('rR1'))) >= 1
+  and not inquiry_agreements(test.id('cU1'), current_date + 95, test.id('rR2')) @> jsonb_build_array(jsonb_build_object('id', test.id('agR')))
+  and (select bool_and(agreement_covers(s.id, array[test.id('rR2')])) from standing_agreements s
+        where s.connection_id <> test.id('cU1') and cardinality(s.work_role_ids) = 0));
+
+set role authenticated;
+select test.as('UP');
+select test.put('inqR', (save_project_inquiry(test.id('prR'), null, null, current_date + 3,
+  jsonb_build_array(jsonb_build_object('shiftId', test.id('shR'), 'roleId', test.id('rR1'), 'slotCount', 1),
+                    jsonb_build_object('shiftId', test.id('shR'), 'roleId', test.id('rR2'), 'slotCount', 1)),
+  jsonb_build_array(jsonb_build_object('connectionId', test.id('cU1'))), '[]'::jsonb) ->> 'inquiryId')::uuid);
+reset role;
+select test.keep('n828s', test.msend(test.id('inqR')));
+create function test.ritem(p_role text) returns uuid language sql stable security definer as $$
+  select id from inquiry_items where inquiry_id = test.id('inqR') and project_role_id = test.id(p_role) $$;
+select test.keep('n828', jsonb_build_object(
+  'heftruck', respond_to_inquiry_as(test.id('UZ1'), test.id('inqR'), jsonb_build_array(
+     jsonb_build_object('itemId', test.ritem('rR2'), 'answer', 'yes', 'agreementId', test.id('agR')))),
+  'view', (select inquiry_for_recipient(rc) from inquiry_recipients rc where rc.inquiry_id = test.id('inqR'))));
+select test.ok('N828 op de regel voor Heftruck geldt de afspraak niet: hij ziet hem niet en kan hem niet kiezen',
+  test.got('n828s') ->> 'code' = 'ok'
+  and test.got('n828') -> 'heftruck' ->> 'code' = 'invalid_input' and test.got('n828') -> 'heftruck' ->> 'field' = 'agreement'
+  and (select count(*) from inquiry_responses r join inquiry_items it on it.id = r.inquiry_item_id where it.inquiry_id = test.id('inqR')) = 0);
+
+select test.keep('n829', respond_to_inquiry_as(test.id('UZ1'), test.id('inqR'), jsonb_build_array(
+  jsonb_build_object('itemId', test.ritem('rR1'), 'answer', 'yes', 'terms', test.uterms()),
+  jsonb_build_object('itemId', test.ritem('rR2'), 'answer', 'yes', 'terms', test.uterms()))));
+set role authenticated;
+select test.as('UP');
+select test.keep('n829k', project_provisional(test.id('prR')));
+reset role;
+create function test.rkan(p_role text) returns jsonb language sql stable as $$
+  select a from jsonb_array_elements(test.got('n829k') -> 'answers') a where a ->> 'roleId' = test.id(p_role)::text $$;
+select test.ok('N829 met een afspraak voor de rol kan hij toch eigen voorwaarden geven; Inplannen zegt dat ze afwijken, voor Heftruck niet',
+  test.got('n829') ->> 'code' = 'ok'
+  and test.rkan('rR1') -> 'terms' ->> 'source' = 'own' and (test.rkan('rR1') -> 'terms' ->> 'differs')::boolean
+  and test.rkan('rR2') -> 'terms' ->> 'source' = 'own' and not (test.rkan('rR2') -> 'terms' ->> 'differs')::boolean);
+
+select test.keep('n830', jsonb_build_object(
+  'worker', to_jsonb(propose_standing_terms(test.id('UZ1'), test.id('cU1'), null, 'Van hem', current_date + 1, test.uterms(),
+                       p_work_roles => array[test.id('wrU')])),
+  'other', to_jsonb(propose_standing_terms(test.id('UP'), test.id('cU1'), null, 'Elders', current_date + 1, test.uterms(),
+                       p_work_roles => array[test.id('wrX')])),
+  'ok', to_jsonb(propose_standing_terms(test.id('UP'), test.id('cU1'), null, 'Heftruck', current_date + 1, test.uterms(),
+                       p_work_roles => array[test.id('wrH'), test.id('wrH')]))));
+select test.keep('n830c', to_jsonb(propose_standing_terms(test.id('UZ1'), null, (test.got('n830') -> 'ok' ->> 'agreement_id')::uuid,
+  null, null, jsonb_build_object('rate_cents', 4200, 'rate_unit', 'hour'))));
+select test.ok('N830 alleen het bedrijf kiest de rollen, alleen eigen rollen; een tegenvoorstel zonder rollen houdt ze',
+  test.got('n830') -> 'worker' ->> 'code' = 'invalid' and test.got('n830') -> 'other' ->> 'code' = 'invalid'
+  and test.got('n830') -> 'ok' ->> 'code' = 'ok' and test.got('n830c') ->> 'code' = 'ok'
+  and (select work_role_ids = array[test.id('wrH')] from standing_agreements
+        where id = (test.got('n830') -> 'ok' ->> 'agreement_id')::uuid));
+
+set role authenticated;
+select test.as('UP');
+select test.keep('n831', jsonb_build_object(
+  'heftruck', (select to_jsonb(x) from save_booking_draft(test.id('prR'), null, test.id('cU1'), null, null, array[test.id('rR2')],
+                 current_date + 95, current_date + 95, p_agreement => test.id('agR')) x),
+  'podium', (select to_jsonb(x) from save_booking_draft(test.id('prR'), null, test.id('cU1'), null, null, array[test.id('rR1')],
+                 current_date + 95, current_date + 95, p_agreement => test.id('agR')) x),
+  'list', (select a from jsonb_array_elements(connection_agreements(test.id('cU1'))) a where a ->> 'id' = test.id('agR')::text),
+  'hire', (select a from jsonb_array_elements(hire_context(test.id('prR')) -> 'candidates') c, jsonb_array_elements(c -> 'agreements') a
+            where a ->> 'id' = test.id('agR')::text)));
+reset role;
+select test.ok('N831 Persoon inhuren: de afspraak alleen op een klus voor een rol die hij dekt; bij de afspraken staan de rollen',
+  test.got('n831') -> 'heftruck' ->> 'code' = 'invalid_input' and test.got('n831') -> 'heftruck' ->> 'field' = 'agreement'
+  and test.got('n831') -> 'podium' ->> 'code' = 'ok'
+  and (select standing_agreement_id = test.id('agR') from bookings where id = (test.got('n831') -> 'podium' ->> 'booking_id')::uuid)
+  and test.got('n831') -> 'list' -> 'work_roles' = jsonb_build_array(jsonb_build_object('id', test.id('wrU'), 'name', 'Podiumbouwer'))
+  and test.got('n831') -> 'hire' -> 'covers' = jsonb_build_array(test.id('rR1')));
+
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

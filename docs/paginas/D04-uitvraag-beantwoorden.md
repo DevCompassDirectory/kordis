@@ -69,7 +69,7 @@ Bij zijn eerste ja gaan zijn voorwaarden mee. Ze gelden voor alle shifts van dez
 
 | Hoe het staat | Wat hij ziet |
 |---|---|
-| Een vaste afspraak met dit bedrijf | de afspraak, met de naam en een samenvatting (TermsSummary). Die geldt; aanpassen kan hier niet. Heeft hij meer vaste afspraken met dit bedrijf, dan kiest hij welke geldt |
+| Een vaste afspraak met dit bedrijf, voor de rol van de uitvraag | Met welke voorwaarden zeg je ja?, met De vaste afspraak (gekozen) en Andere voorwaarden voor deze uitvraag. Bij de afspraak: de naam en een samenvatting (TermsSummary); de afspraak zelf verandert hier niet. Heeft hij er meer, dan kiest hij welke geldt. Bij andere voorwaarden: zijn set uit Mijn voorwaarden of een nieuwe, zoals in de rijen hieronder, met de zin dat ze alleen voor deze uitvraag gelden en dat het bedrijf ziet dat ze afwijken (28-12, ARCHITECTUUR 3.143). Een afspraak voor een andere rol telt hier niet: dan is het alsof er geen afspraak is |
 | Geen vaste afspraak, wel voorwaarden in Mijn voorwaarden (F6) | zijn set, als samenvatting. Met meer sets kiest hij welke. Aanpassen opent het formulier (TermsForm) met die set ingevuld; wat hij wijzigt, geldt alleen voor deze uitvraag. Mijn voorwaarden blijft zoals het is |
 | Nog geen voorwaarden | eerst het formulier (TermsForm), leeg, zoals op F6: alleen de prijs is verplicht. Pas daarna kan hij ja versturen. Wat hij invult, gaat mee met deze uitvraag en staat daarna ook als set in Mijn voorwaarden, zodat hij het de volgende keer niet opnieuw invult |
 

@@ -1118,10 +1118,20 @@ describe("J2 Inplannen, Kan (U.9e)", () => {
 
   it("shows the open place, and under it Kan with the yes answers and the names of a supplier; nobody stands on the place", async () => {
     open(oneOpen(), undefined, undefined, {
-      project_provisional: { manager: true, answers: [yes("y1", "Sven Rigging"), named("a1", "Kees Kraan")] },
+      project_provisional: {
+        manager: true,
+        answers: [
+          yes("y1", "Sven Rigging"),
+          named("a1", "Kees Kraan"),
+          yes("y2", "Anna Licht", { terms: { source: "own", values: { rate_cents: 4500, rate_unit: "hour" }, note: null, differs: true } }),
+        ],
+      },
     });
     await openDays();
     const list = await can();
+    // Own terms while a standing agreement holds for the role: Inplannen says so (ARCHITECTUUR 3.143).
+    const anna = list.querySelector("[data-can-entry='y2']") as HTMLElement;
+    expect(anna.querySelector("[data-terms-source='own']")?.textContent).toMatch(/^Andere voorwaarden dan de vaste afspraak · /);
     const openRow = document.querySelector("[data-open-place]") as HTMLElement;
     expect(within(openRow).getByText("1 open plek")).toBeTruthy();
     expect(within(openRow).getByText("Kies hieronder wie erop komt, of kies iemand uit je team")).toBeTruthy();

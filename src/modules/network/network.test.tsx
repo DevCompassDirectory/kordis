@@ -879,6 +879,30 @@ describe("De vaste afspraak (2.5)", () => {
     expect(calls).toHaveLength(0);
   });
 
+  it("E12: het bedrijf kiest voor welke rollen de afspraak geldt, en de afspraak zegt het (ARCHITECTUUR 3.143)", async () => {
+    const calls = functions(() => ({ ok: true, data: { agreementId: "sa9", proposalId: "sp9" } }));
+    const role = (id: string, name: string) => ({ id, name, example_key: null, certificates: [], used_on: 0, has_answers: false });
+    const { user } = open("/netwerk/c1", {
+      rpc: {
+        network_person: detail(),
+        connection_agreements: [agreementRow({ id: "sa2", name: "Seizoen", work_roles: [{ id: "w-pb", name: "Podiumbouwer" }] })],
+        work_roles_overview: [role("w-pb", "Podiumbouwer"), role("w-ht", "Heftruckchauffeur")],
+      },
+    });
+    expect(await screen.findByText(/Voor Podiumbouwer/)).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: /Nog een afspraak|Afspraak invullen/ }));
+    const form = document.querySelector("[data-form='agreement']") as HTMLElement;
+    const roles = (await within(form).findByText("Voor welke rollen")).closest("fieldset") as HTMLElement;
+    expect(within(roles).getByText(/Kies je niets, dan geldt de afspraak voor alle rollen/)).toBeTruthy();
+    await user.click(within(roles).getByRole("checkbox", { name: "Podiumbouwer" }));
+    await user.type(within(form).getByRole("textbox", { name: /Naam van de afspraak/ }), "Podiumbouw");
+    fireEvent.change(within(form).getByLabelText(/Gaat in op/), { target: { value: "2099-02-01" } });
+    await user.type(within(form).getByLabelText(/Bedrag/), "40");
+    await user.click(within(form).getByRole("button", { name: "Voorstel versturen" }));
+    await waitFor(() => expect(calls.find((c) => c.name === "propose-terms")).toBeTruthy());
+    expect(calls.find((c) => c.name === "propose-terms")!.body).toMatchObject({ name: "Podiumbouw", workRoleIds: ["w-pb"] });
+  });
+
   it("E12 Bericht sturen (P.14): een planner opent het gesprek met de persoon in Berichten", async () => {
     const calls = functions(() => ({
       ok: true,

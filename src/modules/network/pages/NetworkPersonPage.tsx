@@ -364,6 +364,7 @@ export default function NetworkPersonPage() {
                 connectionId={p.id}
                 side="hiring_org"
                 otherName={name}
+                hiringOrgId={orgId}
                 active={isActive}
               />
             )}

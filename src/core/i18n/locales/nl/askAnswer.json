@@ -43,7 +43,7 @@
   "terms.title": "Je voorwaarden",
   "terms.lead": "Met je ja gaan deze voorwaarden mee naar {orgName}. Ze gelden voor alle shifts waarop je ja zegt.",
   "terms.standing": "Volgens jullie vaste afspraak {name}",
-  "terms.standing.note": "Deze afspraak geldt. Wil je iets anders, doe dan een voorstel bij je opdrachtgevers.",
+  "terms.standing.note": "Deze afspraak geldt voor deze uitvraag, tenzij je hieronder andere voorwaarden kiest.",
   "terms.standing.choose": "Welke afspraak geldt?",
   "terms.own": "Uit Mijn voorwaarden: {name}",
   "terms.own.choose": "Welke voorwaarden gaan mee?",
@@ -125,5 +125,9 @@
   "list.empty.title": "Nog geen uitvragen",
   "list.empty.body": "Bij een uitvraag vraagt een opdrachtgever uit je netwerk per shift of je kan. Jij zegt ja of nee. Een ja is je akkoord.",
   "list.empty.toClients": "Naar je opdrachtgevers",
-  "list.empty.tab": "In deze tab staat nu niets."
+  "list.empty.tab": "In deze tab staat nu niets.",
+  "terms.which": "Met welke voorwaarden zeg je ja?",
+  "terms.which.agreement": "De vaste afspraak",
+  "terms.which.other": "Andere voorwaarden voor deze uitvraag",
+  "terms.other.note": "Deze voorwaarden gelden alleen voor deze uitvraag. {orgName} ziet dat ze anders zijn dan jullie vaste afspraak."
 }

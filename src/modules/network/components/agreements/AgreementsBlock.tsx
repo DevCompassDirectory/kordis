@@ -8,6 +8,7 @@ import "~/core/i18n/agreement";
 import { today } from "~/core/i18n/format";
 import "~/core/i18n/passport";
 import { useText } from "~/core/i18n/useText";
+import { fetchWorkRoles } from "~/core/roles/workRoles";
 import {
   Accordion,
   Button,
@@ -32,12 +33,15 @@ export function AgreementsBlock({
   side,
   otherName,
   workerOrgId,
+  hiringOrgId,
   active,
 }: {
   connectionId: string;
   side: Side;
   otherName: string;
   workerOrgId?: string | null;
+  /** The company side: its work roles to choose for an agreement (ARCHITECTUUR 3.143). */
+  hiringOrgId?: string | null;
   /** An ended relation is read only. */
   active: boolean;
 }) {
@@ -53,6 +57,12 @@ export function AgreementsBlock({
     queryFn: () => fetchOwnTerms(workerOrgId!),
     enabled: worker && Boolean(workerOrgId),
   });
+  const roles = useQuery({
+    queryKey: ["workRoles", hiringOrgId],
+    queryFn: () => fetchWorkRoles(hiringOrgId!),
+    enabled: !worker && Boolean(hiringOrgId),
+  });
+  const roleList = (roles.data ?? []).map((r) => ({ id: r.id, name: r.name }));
   const [adding, setAdding] = useState(false);
   const [chosen, setChosen] = useState<string | null>(null);
   // How the zzp'er proposes: one of his sets, or filled in himself. Without sets he fills in himself.
@@ -142,6 +152,7 @@ export function AgreementsBlock({
               mode="new"
               otherName={otherName}
               intro={text("agreement.form.company", { name: otherName })}
+              roles={roleList}
               onCancel={() => setAdding(false)}
               onSubmit={async (draft) => {
                 const result = await proposeTerms({
@@ -150,6 +161,7 @@ export function AgreementsBlock({
                   effectiveFrom: draft.effectiveFrom ?? undefined,
                   terms: draft.terms,
                   note: draft.note || undefined,
+                  workRoleIds: draft.workRoleIds,
                 });
                 if (!result.ok) return failureText(result.error, text);
                 toast.confirm(text("agreement.proposed", { name: otherName }));
@@ -260,6 +272,7 @@ export function AgreementsBlock({
                   agreement={a}
                   otherName={otherName}
                   connectionId={connectionId}
+                  roles={worker ? undefined : roleList}
                   onChanged={refresh}
                   active={active && a.state !== "ended"}
                 />

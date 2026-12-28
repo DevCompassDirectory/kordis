@@ -40,7 +40,7 @@ Onder Inplannen blijft de stap Inplannen van het project gekozen. Boven de blokk
 
 **3. De afspraken**
 
-- Is er een vaste afspraak met deze persoon: die staat ingevuld, met zijn naam. Zijn er meer, dan kiest de planner welke.
+- Is er een vaste afspraak met deze persoon voor de gekozen rollen: die staat ingevuld, met zijn naam. Zijn er meer, dan kiest de planner welke. Een afspraak die voor andere rollen geldt, staat er niet (28-12, ARCHITECTUUR 3.143).
 - Is er geen: het formulier voor de afspraken. De prijs per uur of per dag zonder btw, bij een dagprijs de uren, toeslagen, reisuren, reiskosten, verblijf en maaltijden. De velden zijn leeg. Het blok heeft een intro: dat je invult wat jullie hebben afgesproken, en dat hij het bevestigt of iets anders voorstelt.
 - Afwijken van de vaste afspraak voor deze klus kan, met een toelichting.
 - De feiten bij de prijs, als die gelden: de melding over de wettelijke grens.

@@ -237,7 +237,7 @@ export function fillAgreement(
       : null;
   const holds =
     candidate?.state === "active"
-      ? agreementsFor(candidate, merged.startsOn)
+      ? agreementsFor(candidate, merged.startsOn, merged.roleIds)
       : [];
   if (holds.some((a) => a.id === merged.agreementId)) return merged;
   return { ...merged, agreementId: holds[0]?.id ?? null, deviate: false };
@@ -351,7 +351,7 @@ export function HireForms({
     (form.who?.kind === "email" ? form.who.name.trim() || form.who.email : "");
   const agreements =
     candidate?.state === "active"
-      ? agreementsFor(candidate, form.startsOn)
+      ? agreementsFor(candidate, form.startsOn, form.roleIds)
       : [];
   const agreement = agreements.find((a) => a.id === form.agreementId) ?? null;
   const withTerms = agreement === null || form.deviate;

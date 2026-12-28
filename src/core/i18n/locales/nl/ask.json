@@ -281,5 +281,6 @@
   "can.also_one": "Ook op de andere shift waar {name} kan",
   "can.also_other": "Ook op de {count} andere shifts waar {name} kan",
   "panel.mergeInto": "Dit komt bij de uitvraag van {date}. Wie daar al in staat, krijgt alleen de shifts die nieuw voor hem zijn. Het bericht en de terugkoppeldag van die uitvraag blijven; je wijzigt ze daar.",
-  "send.merged": "De uitvraag is aangevuld. Wie nieuw is of een nieuwe shift krijgt, krijgt een mail en een melding."
+  "send.merged": "De uitvraag is aangevuld. Wie nieuw is of een nieuwe shift krijgt, krijgt een mail en een melding.",
+  "approve.terms.differs": "Andere voorwaarden dan de vaste afspraak"
 }

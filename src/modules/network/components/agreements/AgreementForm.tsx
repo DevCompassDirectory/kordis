@@ -1,6 +1,7 @@
 // Afspraak invullen, Iets anders voorstellen and Vervangen (E12 4, F9 4, ARCHITECTUUR 3.66). One form:
 // the name, the day it starts and the terms, with TermsForm. A counter starts from what lies on the table
-// and keeps the name; Kordis fills in nothing.
+// and keeps the name; Kordis fills in nothing. The company side picks the roles it holds for; none is every role
+// (ARCHITECTUUR 3.143).
 import { useQuery } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { learnTitle } from "~/core/content/learnIndex";
@@ -11,6 +12,7 @@ import type { TermsValues } from "~/core/patterns/types";
 import { href } from "~/core/routing/paths";
 import {
   Button,
+  Checkbox,
   DateInput,
   Field,
   InlineNotice,
@@ -24,6 +26,8 @@ export interface AgreementDraft {
   effectiveFrom: string | null;
   terms: TermsValues;
   note: string;
+  /** The work roles it holds for; empty is every role. Only with roles given. */
+  workRoleIds: string[];
 }
 
 export function AgreementForm({
@@ -31,6 +35,7 @@ export function AgreementForm({
   start,
   otherName,
   intro,
+  roles,
   onSubmit,
   onCancel,
 }: {
@@ -40,6 +45,8 @@ export function AgreementForm({
   otherName: string;
   /** The words of the company above a new agreement (agreement.form.company). */
   intro?: string;
+  /** The work roles of the company: shown only on the company side. */
+  roles?: Array<{ id: string; name: string }>;
   onSubmit: (draft: AgreementDraft) => Promise<string | null>;
   onCancel: () => void;
 }) {
@@ -55,6 +62,7 @@ export function AgreementForm({
     effectiveFrom: start?.effectiveFrom ?? null,
     terms: start?.terms ?? emptyTerms(),
     note: "",
+    workRoleIds: start?.workRoleIds ?? [],
   });
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -137,6 +145,29 @@ export function AgreementForm({
           />
         </Field>
       </div>
+      {roles && roles.length > 0 && (
+        <fieldset data-agreement-roles="" className="m-0 flex max-w-[560px] flex-col gap-2 border-0 p-0">
+          <legend className="mb-1 text-[13px] leading-5 font-medium text-text-primary">{text("agreement.roles")}</legend>
+          <p className="m-0 mb-1 text-[13px] leading-5 text-text-secondary">{text("agreement.roles.hint")}</p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {roles.map((role) => (
+              <Checkbox
+                key={role.id}
+                name={`agreement-role-${role.id}`}
+                checked={draft.workRoleIds.includes(role.id)}
+                onChange={(on) =>
+                  setDraft({
+                    ...draft,
+                    workRoleIds: on ? [...draft.workRoleIds, role.id] : draft.workRoleIds.filter((id) => id !== role.id),
+                  })
+                }
+              >
+                {role.name}
+              </Checkbox>
+            ))}
+          </div>
+        </fieldset>
+      )}
       <TermsForm
         value={draft.terms}
         onChange={(terms) => setDraft({ ...draft, terms })}

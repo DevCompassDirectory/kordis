@@ -211,6 +211,39 @@ describe("F8 een uitvraag van een project", () => {
     expect(calls.filter((c) => c.name === "save_own_terms")).toHaveLength(0);
   });
 
+  it("met een vaste afspraak voor de rol geldt die, of hij kiest andere voorwaarden voor deze uitvraag", async () => {
+    const calls = functions(() => ({ ok: true, data: { validUntil: "2099-03-14" } }));
+    const agreement = { id: "sa1", name: "Podiumbouw", from: "2099-01-01", terms: { rate_cents: 3800, rate_unit: "hour" } };
+    const { user } = open("/mijn-uitvragen/inq1", { rpc: { my_inquiry: ask([shift("l1", { agreements: [agreement] })]) } });
+    await screen.findByRole("heading", { name: "Podium Noord vraagt of je kan" });
+    await user.click(within(lineOf("l1")).getByRole("radio", { name: "Ja" }));
+    expect(screen.getByText("Volgens jullie vaste afspraak Podiumbouw")).toBeTruthy();
+    expect(screen.getByRole("radio", { name: "De vaste afspraak" })).toHaveProperty("checked", true);
+
+    await user.click(screen.getByRole("radio", { name: "Andere voorwaarden voor deze uitvraag" }));
+    expect(screen.getByText(/Deze voorwaarden gelden alleen voor deze uitvraag. Podium Noord ziet dat ze anders zijn/)).toBeTruthy();
+    expect(screen.getByText("Uit Mijn voorwaarden: Rigging")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Antwoord versturen" }));
+    await screen.findByText(/Je antwoord is verstuurd/);
+    const sent = calls.find((c) => c.name === "respond-to-inquiry")!;
+    const [line] = sent.body.answers as Array<Record<string, unknown>>;
+    expect(line!.agreementId).toBeUndefined();
+    expect((line!.terms as Record<string, unknown>).rate_cents).toBe(4500);
+  });
+
+  it("met een vaste afspraak en zonder andere keuze gaat de afspraak mee", async () => {
+    const calls = functions(() => ({ ok: true, data: { validUntil: "2099-03-14" } }));
+    const agreement = { id: "sa1", name: "Podiumbouw", from: "2099-01-01", terms: { rate_cents: 3800, rate_unit: "hour" } };
+    const { user } = open("/mijn-uitvragen/inq1", { rpc: { my_inquiry: ask([shift("l1", { agreements: [agreement] })]) } });
+    await screen.findByRole("heading", { name: "Podium Noord vraagt of je kan" });
+    await user.click(within(lineOf("l1")).getByRole("radio", { name: "Ja" }));
+    await user.click(screen.getByRole("button", { name: "Antwoord versturen" }));
+    await screen.findByText(/Je antwoord is verstuurd/);
+    const [line] = calls.find((c) => c.name === "respond-to-inquiry")!.body.answers as Array<Record<string, unknown>>;
+    expect(line).toMatchObject({ itemId: "l1", answer: "yes", agreementId: "sa1" });
+    expect(line!.terms).toBeUndefined();
+  });
+
   it("een ja die staat: wacht op het bedrijf, tot en met wanneer hij vasthoudt, en aanpassen kan", async () => {
     functions(() => ({ ok: true, data: { validUntil: "2099-03-14" } }));
     const { user } = open("/mijn-uitvragen/inq1", {

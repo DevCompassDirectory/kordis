@@ -81,6 +81,18 @@ describe("propose-terms", () => {
     expect(calls).toHaveLength(0);
   });
 
+  it("de rollen gaan mee, en meer dan vijftig of geen id wordt geweigerd", async () => {
+    const { deps, calls } = setup();
+    const role = "55555555-5555-4555-8555-555555555555";
+    await handle(post({ connectionId: CONNECTION, name: "Podiumbouw", effectiveFrom: "2027-01-05", terms, workRoleIds: [role] }), deps);
+    expect(calls[0]).toMatchObject({ input: { workRoleIds: [role] } });
+    for (const workRoleIds of [["geen-id"], Array.from({ length: 51 }, () => role)]) {
+      const response = await handle(post({ connectionId: CONNECTION, name: "X", effectiveFrom: "2027-01-05", terms, workRoleIds }), deps);
+      expect((await response.json()).error.code).toBe("invalid_input");
+    }
+    expect(calls).toHaveLength(1);
+  });
+
   it("de beurt is aan de ander: conflict, en geen mail", async () => {
     const { deps, mails } = setup({ result: { code: "conflict" } });
     const response = await handle(post({ agreementId: AGREEMENT, terms }), deps);

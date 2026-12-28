@@ -30,6 +30,8 @@ const agreementSchema = z
     ownTermsId: z.string().uuid().optional(),
     supersedesId: z.string().uuid().optional(),
     note: z.string().trim().max(2000).optional(),
+    /** The work roles it holds for, from the company side; empty is every role (ARCHITECTUUR 3.143). */
+    workRoleIds: z.array(z.string().uuid()).max(50).optional(),
   })
   .refine((v) => Boolean(v.connectionId) !== Boolean(v.agreementId), { path: ["connectionId"] })
   .refine((v) => Boolean(v.terms) !== Boolean(v.ownTermsId), { path: ["terms"] });
