@@ -34,7 +34,9 @@ export function personStep(input: PersonStepInput): PersonStep {
       break;
   }
   if (input.hasOpenProposal) return "proposal";
-  if (input.missingRequired > 0 || !input.hasValidIntake) return "waiting_worker";
+  // A missing certificate is his to upload, and it does not stop the company: the dossier goes on, with what is
+  // missing below the step (ARCHITECTUUR 3.144). For him it stays his action.
+  if ((input.missingRequired > 0 && input.viewer === "worker") || !input.hasValidIntake) return "waiting_worker";
   if (input.dossierState === "locked") {
     return input.agreementState === "signed" ? "complete" : "awaiting_signature";
   }

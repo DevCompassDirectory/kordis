@@ -43,7 +43,8 @@ const quiet = "text-[13px] leading-5 text-text-secondary";
 export function CanList({ live, lapsed, open, manager, shiftName, selected, onToggle, onNotThisTime, onLetKnow, alsoOf, onAlso, now }: CanListProps) {
   const text = useText();
   const [all, setAll] = useState(false);
-  if (live.length + lapsed.length === 0) return null;
+  // Only lapsed answers is nothing to do: Kan stays away (Pascal 28-12). With a yes that stands they come along.
+  if (live.length === 0) return null;
   const full = open <= 0;
   const chosenHere = live.filter((e) => selected.has(canKey(e))).length;
   const rows: CanEntry[] = [...live, ...lapsed];

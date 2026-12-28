@@ -253,7 +253,7 @@ Nog open, voor de stap die het nodig heeft: in TEKSTEN-APP-M0 heeft de kolom Wat
 | Onderwerp | Besluit |
 |---|---|
 | Nieuwe teksten | de vier vaste zinnen onder een uitkomst (`dossier.outcome.sentence.*`, uit DOSSIER 4.3) en `dossier.outcome.roles` in TEKSTEN-APP-M2B. De telwoorden `common.count.2` tot en met `.9`, wie iets deed (`common.attribution.<werkwoord>` en `.ip`), de bron (`common.source`, `.link`) en een periode (`common.period`) in TEKSTEN-APP-M0. `status.deadline.response` en `.portal` in TEKSTEN-APP-M2A. De betaler en het percentage bij bemiddeling (`terms.summary.referral.payer.*`, `.unit.percent`) in TEKSTEN-APP-M1. De naamruimten `dossier`, `question` en `terms` staan nu in `resources.ts` |
-| De afleiding van de stand per persoon | `personStep()` in `core/status/personStep.ts`. Concept, afgewezen en geannuleerd volgen de boeking. Een open voorstel geeft `proposal`, verstuurd zonder voorstel `invited`. Geaccepteerd: ontbreekt een certificaat of de intake, dan `waiting_worker`. Daarna is een vastgelegd dossier `complete` als de afspraken getekend zijn, anders `awaiting_signature`. Een concept met uitkomst is `you_lock`, voor een projectleider `waiting_planner`. Geen dossier, een concept zonder uitkomst of een ingetrokken dossier is `you_complete`. Een tabeltest loopt alle 4.800 combinaties langs |
+| De afleiding van de stand per persoon | `personStep()` in `core/status/personStep.ts`. Concept, afgewezen en geannuleerd volgen de boeking. Een open voorstel geeft `proposal`, verstuurd zonder voorstel `invited`. Geaccepteerd: ontbreekt de intake, dan `waiting_worker`; ontbreekt een certificaat, dan alleen voor de zzp'er zelf (3.144). Daarna is een vastgelegd dossier `complete` als de afspraken getekend zijn, anders `awaiting_signature`. Een concept met uitkomst is `you_lock`, voor een projectleider `waiting_planner`. Geen dossier, een concept zonder uitkomst of een ingetrokken dossier is `you_complete`. Een tabeltest loopt alle 4.800 combinaties langs |
 | De woorden voor de zzp'er | `personStepText(step, 'worker')`. `you_complete`, `you_lock` en `waiting_planner` worden samen "{orgName} werkt aan je dossier", zonder knop. `proposal` wordt "Wacht op {orgName}". `worker.proposalBack` komt bij F3, want daarvoor moet je weten wie het voorstel deed |
 | `certificateStatus` | naar voren gehaald uit week 3, omdat `DeadlineRow` het nodig heeft. Dezelfde grenzen als `certificate_status()` in de SQL, en een test leest die grenzen uit `0002_functions.sql`. Verloopt een certificaat voor `startsOn`, dan telt het als ontbrekend en zegt de regel de datum |
 | Datums en bedragen | `core/i18n/format.ts`, zonder pakket: een dag als dd-mm-jjjj die nooit verschuift, een moment en een tijd van 24 uur in de tijdzone van de gebruiker, een bedrag in centen als € 47,50. Een patroon met een moment neemt `timeZone` voor een test of een voorbeeld |
@@ -2702,3 +2702,14 @@ Pascal: een zzp'er met een vaste afspraak voor podiumbouw werd uitgevraagd voor 
 | Bij het antwoord | Met een afspraak voor de rol kiest de zzp'er De vaste afspraak (staat gekozen) of Andere voorwaarden voor deze uitvraag. Die gelden alleen voor deze uitvraag; de afspraak verandert niet | Pascal: allebei |
 | Inplannen | Bij een ja met eigen voorwaarden terwijl er een afspraak voor de rol is: Andere voorwaarden dan de vaste afspraak | De planner ziet het voor hij akkoord geeft |
 | Het document van de afspraak | Noemt de rollen nog niet; dat vraagt een nieuwe versie van het sjabloon in `docs/sjablonen/` | Een sjabloon verandert niet zonder Pascal |
+
+### 3.144 Minder ruis in Uitvragen en Inplannen, en een certificaat houdt niets tegen (28-12)
+
+Pascal liep een project opnieuw door en wees drie dingen aan.
+
+| Onderwerp | Keuze | Waarom |
+|---|---|---|
+| Een lege uitvraag | Iedereen eruit gehaald en geen crewaanvraag die loopt: niet in Wat er binnenkwam, niet in het getal, en Versturen begint een nieuwe | Pascal: als er niks meer is, hoeft het er niet te staan |
+| Wie zegt dat hij leeg is | De database (`empty` in `project_asks`) | Een projectleider ziet de leveranciers niet en zou een uitvraag aan alleen leveranciers voor leeg houden |
+| Kan zonder ja | Alleen vervallen antwoorden: Kan staat er niet. Naast een ja die geldt, staan ze er nog een week | Pascal: onnodige ruis |
+| Een ontbrekend certificaat | Houdt bij het bedrijf het dossier niet tegen: de stand gaat door naar Dossier afronden, met het ontbrekende certificaat eronder. Bij de zzp'er blijft het zijn handeling. Een ongeldige intake houdt het wel tegen | Pascal: wachten op een certificaat mag de planning en het dossier niet tegenhouden. De database hield het al niet tegen |

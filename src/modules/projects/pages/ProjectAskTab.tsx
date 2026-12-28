@@ -176,7 +176,8 @@ export default function ProjectAskTab() {
       }
       return next;
     });
-  const list = asks.data ?? [];
+  // An inquiry everyone was removed from, without a supplier, is nothing: it is not shown or counted (ARCHITECTUUR 3.144).
+  const list = (asks.data ?? []).filter((a) => !a.empty);
   // One inquiry per project (ARCHITECTUUR 3.142): Versturen adds to the open one, the oldest if there are more.
   const openAsk =
     list

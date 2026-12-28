@@ -185,6 +185,8 @@ export interface ProjectAsk {
   suppliers: AskSupplier[];
   people: number;
   answered: number;
+  /** Everyone removed and no crew request running: not shown or counted (ARCHITECTUUR 3.144). */
+  empty?: boolean;
 }
 
 export const asksKey = (projectId: string) => ["projectAsks", projectId];

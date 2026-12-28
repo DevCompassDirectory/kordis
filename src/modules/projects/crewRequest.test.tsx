@@ -511,6 +511,19 @@ describe("P.13a crew in Inhuur, the tab", () => {
     expect(document.body.textContent).not.toMatch(/€|Medewerker|zzp|4200/i);
   });
 
+  it("an inquiry everyone was removed from is not shown or counted in Wat er binnenkwam", async () => {
+    open(
+      twoDays,
+      { crew_request_names: twoDaysNames, project_asks: { inquiries: [askWithSupplier("names", { suppliers: [], empty: true })] } },
+      "planner",
+      "uitvragen",
+    );
+    expect(await screen.findByText("Nog geen uitvraag voor dit project.")).toBeTruthy();
+    const card = screen.getByText("Wat er binnenkwam").closest("section")!;
+    expect(card.textContent).not.toMatch(/Wat er binnenkwam\s*1/);
+    expect(document.querySelector("[data-ask-sent]")).toBeNull();
+  });
+
   it("a project lead sees no supplier in Uitvragen, and no price is read (U.4)", async () => {
     const { calls } = open(
       twoDays,

@@ -1245,14 +1245,27 @@ describe("J2 Inplannen, Kan (U.9e)", () => {
     expect(within(overview).queryByText("Alle plekken zijn bezet.")).toBeNull();
   });
 
-  it("a lapsed yes says Vervallen op, without a box", async () => {
+  it("a lapsed yes says Vervallen op, without a box, next to a yes that stands", async () => {
+    open(oneOpen(), undefined, undefined, {
+      project_provisional: {
+        manager: true,
+        answers: [yes("y1", "Sven Rigging", { lapsed: true, lapsedOn: "2099-05-21" }), yes("y2", "Anna Licht")],
+      },
+    });
+    await openDays();
+    const list = await can();
+    const sven = list.querySelector("[data-can-entry='y1']") as HTMLElement;
+    expect(within(sven).getByText("Vervallen op 21-05-2099")).toBeTruthy();
+    expect(within(sven).queryByRole("checkbox")).toBeNull();
+  });
+
+  it("with only lapsed answers there is no Kan", async () => {
     open(oneOpen(), undefined, undefined, {
       project_provisional: { manager: true, answers: [yes("y1", "Sven Rigging", { lapsed: true, lapsedOn: "2099-05-21" })] },
     });
     await openDays();
-    const list = await can();
-    expect(within(list).getByText("Vervallen op 21-05-2099")).toBeTruthy();
-    expect(within(list).queryByRole("checkbox")).toBeNull();
+    await waitFor(() => expect(document.querySelector("[data-open-place]")).toBeTruthy());
+    expect(document.querySelector("[data-can]")).toBeNull();
   });
 
   it("the project lead sees Kan without terms and without boxes", async () => {

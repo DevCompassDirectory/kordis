@@ -292,7 +292,9 @@ describe("E4.1 Dossiers", () => {
     expect(await screen.findByText("Ook: Stagehand")).toBeTruthy();
     expect(screen.getAllByText("Sven de Vries")).toHaveLength(1);
     expect(screen.getByText("VCA Basis")).toBeTruthy();
-    expect(screen.getByText("Wacht op Sven de Vries")).toBeTruthy();
+    // A missing certificate does not stop the dossier (ARCHITECTUUR 3.144): it stands below the step.
+    expect(screen.queryByText("Wacht op Sven de Vries")).toBeNull();
+    expect(screen.getAllByText(/Dossier afronden|Rond het dossier van Sven de Vries af/).length).toBeGreaterThan(0);
   });
 
   it("wie nog niet antwoordde staat niet hier, maar in Inhuur; wat op je wacht staat bovenaan", async () => {
@@ -547,7 +549,11 @@ describe("de stand op een plek", () => {
       const worker = personStep(stepInput(c as never, "worker"));
       // Locking is the planner's: the lead waits for him. Otherwise one step.
       expect(lead).toBe(planner === "you_lock" ? "waiting_planner" : planner);
-      expect(worker).toBe(planner);
+      // A missing certificate is the zzp'er's to upload; the company goes on with the dossier (ARCHITECTUUR 3.144).
+      const missing = (c as { missing_required?: number }).missing_required ?? 0;
+      const intake = (c as { has_valid_intake?: boolean }).has_valid_intake ?? true;
+      const accepted = (c as { booking_state?: string }).booking_state === "accepted" && !(c as { has_open_proposal?: boolean }).has_open_proposal;
+      expect(worker).toBe(missing > 0 && intake && accepted ? "waiting_worker" : planner);
     }
   });
 

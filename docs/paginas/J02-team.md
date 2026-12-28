@@ -59,7 +59,7 @@ Zoals de proef (D.7b): elke dag is een eigen kaart. Dicht staan rechts een balk 
 
 - **Een ja van een zzp'er:** de initialen, de naam, en eronder Nog {n} dagen om akkoord te geven · tot en met {datum}. Die dag is de dag van zijn antwoord plus zijn eigen Dagen vasthouden (F5, J16 5). Kan hij op andere tijden, dan staan die erbij; na het akkoord gelden ze alleen voor zijn plek (ARCHITECTUUR 3.127). Voor eigenaar en planner zijn voorwaarden, met waar ze vandaan komen: Volgens jullie vaste afspraak, Uit zijn eigen voorwaarden, of Andere voorwaarden dan de vaste afspraak als er een afspraak voor de rol is en hij toch eigen voorwaarden gaf (ARCHITECTUUR 3.143).
 - **Een naam van een leverancier:** de naam, met Genoemd door {leverancier} · zonder akkoord van jou staat hij nergens op. Ontbreekt een vereist certificaat, dan staat dat erbij (PL-2).
-- **Een vervallen ja** staat er nog een week, met Vervallen op {datum}, zonder vakje. Zijn shifts zijn bij hem weer vrij.
+- **Een vervallen ja** staat er nog een week, met Vervallen op {datum}, zonder vakje. Zijn shifts zijn bij hem weer vrij. Staat er geen ja meer die geldt, dan is Kan er niet (28-12).
 - **Een vakje** om te kiezen wie erop komt, voor eigenaar en planner. Je kiest er nooit meer dan er open plekken zijn: daarna kan er geen vakje meer aan, en staat er Je koos er {n}: er zijn {n} plekken open. Vink je iemand aan die ook op andere shifts ja zei, dan staat onder hem Ook op de {n} andere shifts waar {naam} kan; een klik vinkt hem daar ook aan, zolang er een plek open is (ARCHITECTUUR 3.138). Onderaan staat dan een vaste balk: {n} gekozen, Keuze wissen en Akkoord geven.
 - **⋯** met Dit keer niet (4).
 

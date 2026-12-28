@@ -11360,6 +11360,27 @@ select test.ok('N831 Persoon inhuren: de afspraak alleen op een klus voor een ro
   and test.got('n831') -> 'list' -> 'work_roles' = jsonb_build_array(jsonb_build_object('id', test.id('wrU'), 'name', 'Podiumbouwer'))
   and test.got('n831') -> 'hire' -> 'covers' = jsonb_build_array(test.id('rR1')));
 
+-- Een lege uitvraag telt niet (0115): everyone removed and no crew request running, Versturen starts a new one.
+update inquiry_recipients set removed_at = now() where inquiry_id = test.id('inqR');
+set role authenticated;
+select test.as('UP');
+select test.put('inqR2', (save_project_inquiry(test.id('prR'), null, null, current_date + 3,
+  jsonb_build_array(jsonb_build_object('shiftId', test.id('shR'), 'roleId', test.id('rR1'), 'slotCount', 1)),
+  jsonb_build_array(jsonb_build_object('connectionId', test.id('cU2'))), '[]'::jsonb) ->> 'inquiryId')::uuid);
+reset role;
+select test.keep('n832', test.msend(test.id('inqR2')));
+set role authenticated;
+select test.as('UP');
+select test.keep('n832l', project_asks(test.id('prR')));
+reset role;
+create function test.u15empty(p_inquiry text) returns boolean language sql stable as $$
+  select (a ->> 'empty')::boolean from jsonb_array_elements(test.got('n832l') -> 'inquiries') a where a ->> 'id' = test.id(p_inquiry)::text $$;
+select test.ok('N832 een open uitvraag waaruit iedereen is gehaald telt niet: Versturen begint een nieuwe',
+  test.got('n832') ->> 'code' = 'ok' and test.got('n832') ->> 'merged' = 'false'
+  and (select state = 'sent' from inquiries where id = test.id('inqR2'))
+  and (select count(*) from inquiry_recipients where inquiry_id = test.id('inqR2') and removed_at is null) = 1
+  and test.u15empty('inqR') and not test.u15empty('inqR2'));
+
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

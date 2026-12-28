@@ -5485,6 +5485,13 @@ Drie keuzes die wij bij het verwerken hebben gemaakt. Ze zijn klein en terug te 
 - **`delete_project_as(actor, project, name)`**, alleen voor `service_role` (de functie `delete-project`). Vraagt de naam zoals hij er staat (anders `name_mismatch`). `collect_project_rows` zoekt via de vreemde sleutels alles wat aan het project hangt, ook de keten en de uitvragen van het project. Sinds 0112: in het project is `postgres` geen superuser en mag hij `session_replication_role` niet zetten. Daarom staan alleen de triggers uit van de tabellen die rijen verliezen (`alter table ... disable trigger user`, `postgres` is de eigenaar), zodat ook een vastgelegd dossier en een handtekening weggaan; de vreemde sleutels blijven aan. De rijen gaan in rondes, de bladeren eerst; een tabel die een sleutel nog vasthoudt komt de volgende ronde terug. Daarna staan de triggers weer aan. Daarna ook de meldingen en de links (`access_tokens`) die ernaar wijzen. Er blijft een regel in `audit_log` (`delete_project`, met de naam en de dagen), en het geeft de paden van de pdf's terug, die de functie uit de opslag haalt.
 - **De controles** N816 tot en met N820, ook dat daarna geen enkele rij nog naar iets wijst dat weg is.
 
+### 16.15 Een lege uitvraag (migratie 0115)
+
+- **Leeg** is een verstuurde uitvraag zonder ontvanger die er nog in staat en zonder crewaanvraag die loopt (`new`, `viewed`, `assigned`).
+- **`send_or_merge_inquiry_as`** vult alleen een open uitvraag aan die niet leeg is; anders begint hij een nieuwe.
+- **`project_asks`** geeft per uitvraag `empty`, voor iedereen hetzelfde: een projectleider ziet de leveranciers niet.
+- **De controle** N832.
+
 ### 16.14 Een vaste afspraak per rol (migratie 0114)
 
 - **`standing_agreements.work_role_ids`** (`uuid[]`, standaard leeg): de werkrollen van het bedrijf waarvoor de afspraak geldt. Leeg is alle rollen, zoals tot nu toe.
