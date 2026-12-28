@@ -263,7 +263,7 @@ select test.svc($$update app_settings set value = '12' where key = 'fast_route_m
 select test.ok('D32 de termijn van de snelle route komt uit de instellingen', fast_route_blockers(test.id('bk1')) = '{}');
 select test.svc($$update app_settings set value = '6' where key = 'fast_route_max_gap_months'$$);
 select test.as('E');
-select test.ok('D33 iedereen leest de instellingen, niemand wijzigt ze', (select count(*) from app_settings) = 18 and test.affected($$update app_settings set value = '1'$$) = 0);
+select test.ok('D33 iedereen leest de instellingen, niemand wijzigt ze', (select count(*) from app_settings) = 19 and test.affected($$update app_settings set value = '1'$$) = 0);
 select test.ok('D34 de reactietermijn is nooit later dan de dag voor de klus', default_response_deadline(current_date + 2) = (current_date + 2)::timestamptz and default_response_deadline(current_date + 60) > now() + interval '4 days' and default_response_deadline(current_date + 60) < now() + interval '6 days');
 
 -- ------------------------------------------------------------------ F. het dossier met twee rollen
@@ -1201,7 +1201,7 @@ reset role;
 select set_config('request.jwt.claim.aal', '', false);
 select test.ok('N69 een waarde buiten de grenzen of een bewaartermijn wordt geweigerd',
   (select low = 'out_of_range' and high = 'out_of_range' and locked = 'locked' and unknown = 'not_found' from set_b10)
-  and (select listed = 18 and editable = 11 from set_b10)
+  and (select listed = 19 and editable = 12 from set_b10)
   and (select (value #>> '{}')::integer = 365 from app_settings where key = 'retention_days_contact'));
 select test.ok('N70 elke wijziging staat in het logboek met de oude en de nieuwe waarde',
   (select changed = 'ok' and same = 'ok' from set_b10)
@@ -11110,6 +11110,78 @@ reset role;
 select test.ok('N815 de dure controle van wie een gesprek leest komt na het filter op het bedrijf (0110)',
   (select bool_and(procost >= 10000) from pg_proc where proname in ('conversation_reads_as', 'conversation_reader_org'))
   and (select count(*) from pg_proc where proname in ('conversation_reads_as', 'conversation_reader_org')) = 2);
+
+-- 0111: Project verwijderen, voor de pilot. On the project of R (prRT): locked dossiers, signatures, a chain.
+reset role;
+select test.keep('n816before', jsonb_build_object(
+  'projects', (select count(*) from projects),
+  'connections', (select count(*) from connections),
+  'bookings', (select count(*) from bookings where project_id = test.id('prRT')),
+  'signatures', (select count(*) from signatures s join signature_requests q on q.id = s.signature_request_id
+                   join documents d on d.id = q.document_id where d.project_id = test.id('prRT'))));
+set role authenticated;
+select test.as('X');
+select test.keep('n816', jsonb_build_object('stranger', project_delete_preview(test.id('prRT'))));
+select test.as('P');
+select test.keep('n816', test.got('n816') || jsonb_build_object('planner', project_delete_preview(test.id('prRT'))));
+reset role;
+select test.ok('N816 alleen de eigenaar of planner ziet wat er weggaat, met vastgelegde dossiers en handtekeningen (0111)',
+  test.got('n816') -> 'stranger' = 'null'::jsonb
+  and (test.got('n816') -> 'planner' ->> 'enabled')::boolean
+  and (test.got('n816') -> 'planner' -> 'counts' ->> 'bookings')::int = (test.got('n816before') ->> 'bookings')::int
+  and (test.got('n816') -> 'planner' -> 'counts' ->> 'bookings')::int >= 2
+  and (test.got('n816') -> 'planner' -> 'counts' ->> 'lockedDossiers')::int >= 1
+  and (test.got('n816') -> 'planner' -> 'counts' ->> 'signatures')::int >= 1);
+
+select test.ok('N817 met een andere naam, als vreemde, of zonder rechten gaat er niets weg (0111)',
+  delete_project_as(test.id('P'), test.id('prRT'), 'Iets anders') ->> 'code' = 'name_mismatch'
+  and delete_project_as(test.id('X'), test.id('prRT'), (select name from projects where id = test.id('prRT'))) ->> 'code' = 'not_found'
+  and exists (select 1 from projects where id = test.id('prRT')));
+
+update app_settings set value = '0'::jsonb where key = 'project_delete_enabled';
+set role authenticated;
+select test.as('P');
+select test.keep('n818', jsonb_build_object('preview', project_delete_preview(test.id('prRT'))));
+reset role;
+select test.ok('N818 staat de instelling uit, dan kan het niet, en zegt de preview dat (0111)',
+  test.got('n818') -> 'preview' = jsonb_build_object('enabled', false)
+  and delete_project_as(test.id('P'), test.id('prRT'), (select name from projects where id = test.id('prRT'))) ->> 'code' = 'disabled'
+  and exists (select 1 from projects where id = test.id('prRT')));
+update app_settings set value = '1'::jsonb where key = 'project_delete_enabled';
+
+-- The name first: a table can not change shape while the same query still reads it.
+select test.keep('n819name', to_jsonb((select ' ' || name from projects where id = test.id('prRT'))));
+select test.keep('n819', delete_project_as(test.id('P'), test.id('prRT'), test.got('n819name') #>> '{}'));
+select test.ok('N819 het project gaat helemaal weg, ook vastgelegde dossiers, handtekeningen en de keten; de rest blijft, met een regel in het log (0111)',
+  test.got('n819') ->> 'code' = 'ok' and jsonb_typeof(test.got('n819') -> 'paths') = 'array'
+  and not exists (select 1 from projects where id = test.id('prRT'))
+  and not exists (select 1 from bookings where project_id = test.id('prRT'))
+  and not exists (select 1 from bookings where id in (test.id('bRT1'), test.id('bRT2'), test.id('bRT3')))
+  and not exists (select 1 from dossiers where booking_id in (test.id('bRT1'), test.id('bRT2'), test.id('bRT3')))
+  and not exists (select 1 from documents where project_id = test.id('prRT'))
+  and not exists (select 1 from shifts where project_id = test.id('prRT'))
+  and not exists (select 1 from replacement_proposals where project_id = test.id('prRT'))
+  and not exists (select 1 from notifications where subject_id = test.id('bRT1') or detail_id = test.id('rpRT'))
+  and not exists (select 1 from access_tokens where subject_id = test.id('bRT1'))
+  and (select count(*) from projects) = (test.got('n816before') ->> 'projects')::int - 1
+  and (select count(*) from connections) = (test.got('n816before') ->> 'connections')::int
+  and exists (select 1 from audit_log where table_name = 'projects' and record_id = test.id('prRT') and action = 'delete_project' and actor_id = test.id('P'))
+  and current_setting('session_replication_role') = 'origin'
+  -- 0112: in the project postgres may not set session_replication_role; the delete works without it, and the
+  -- seals are on again afterwards.
+  and position('session_replication_role' in (select prosrc from pg_proc where proname = 'delete_project_as')) = 0
+  and (select count(*) from pg_trigger where tgname in ('dossiers_sealed', 'signatures_sealed') and tgenabled = 'O') = 2);
+
+-- Nothing is left pointing at a row that went: every foreign key holds again.
+select test.ok('N820 na het verwijderen wijst geen enkele rij nog naar iets dat weg is (0111)',
+  (select bool_and(ok) from (
+    select (xpath('/row/n/text()', query_to_xml(format(
+      'select count(*) as n from %s c where c.%I is not null and not exists (select 1 from %s p where p.id = c.%I)',
+      k.conrelid::regclass, a.attname, k.confrelid::regclass, a.attname), false, true, '')))[1]::text = '0' as ok
+      from pg_constraint k join pg_attribute a on a.attrelid = k.conrelid and a.attnum = k.conkey[1]
+      join pg_class cl on cl.oid = k.conrelid join pg_namespace s on s.oid = cl.relnamespace
+      join pg_attribute pa on pa.attrelid = k.confrelid and pa.attnum = k.confkey[1] and pa.attname = 'id'
+     where k.contype = 'f' and cardinality(k.conkey) = 1 and s.nspname = 'public') x));
 
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;

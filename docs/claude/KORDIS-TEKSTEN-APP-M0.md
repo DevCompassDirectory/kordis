@@ -867,6 +867,11 @@ Bij stap B.10:
 | `admin.settings.group.reminders` | Herinneringen |
 | `admin.settings.group.retention` | Bewaren |
 | `admin.settings.retention.note` | Staat in de privacyverklaring. Wijzigen gaat met een nieuwe versie. |
+| `admin.settings.group.pilot` | Pilot |
+| `admin.settings.pilot.note` | Zet dit uit voor de eerste betaalde klant. |
+| `admin.settings.name.project_delete_enabled` | Een project met alles wat eraan hangt verwijderen |
+| `admin.settings.switch.on` | Aan |
+| `admin.settings.switch.off` | Uit |
 | `admin.settings.unit.days` | {count} dagen |
 | `admin.settings.unit.months` | {count} maanden |
 | `admin.settings.unit.days.label` | Dagen |

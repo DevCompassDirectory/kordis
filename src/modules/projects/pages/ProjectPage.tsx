@@ -5,7 +5,7 @@
 // not see, is one answer: I1. The primary action belongs to the step you are on (E4 4). The menu has Exporteer
 // alle dossiers for owner and planner (2.16), and Agenda koppelen for whoever manages the jobs of this project.
 // Persoon inhuren gives its buttons to the page on a phone, so they stand in the bar at the bottom (rule 3).
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import {
   Outlet,
@@ -41,8 +41,10 @@ import { useProjectRoles } from "~/modules/projects/useRoles";
 import {
   exportProject,
   type Project,
+  fetchDeleteEnabled,
   setArchived,
 } from "~/modules/projects/projects";
+import { DeleteProjectDialog } from "~/modules/projects/components/DeleteProjectDialog";
 import { projectKey, useProject } from "~/modules/projects/useProject";
 import {
   CalendarFeedBlock,
@@ -73,6 +75,7 @@ export default function ProjectPage() {
   const { id } = useParams();
   const project = useProject(id);
   const [archiving, setArchiving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [calendar, setCalendar] = useState(false);
   const [phoneActions, setPhoneActions] = useState<PhoneActions | null>(null);
@@ -84,6 +87,9 @@ export default function ProjectPage() {
   const canHistory =
     party.status === "ready" &&
     hasPermission(party.party.role, "project.history");
+  // Project verwijderen: owner and planner, while the setting is on (ARCHITECTUUR 3.141).
+  const deleteOn = useQuery({ queryKey: ["projectDeleteEnabled"], queryFn: fetchDeleteEnabled, enabled: canHistory, staleTime: 60_000 });
+  const canDelete = canHistory && deleteOn.data === true;
   // Agenda koppelen only when the database says the address is his to make: a lead only on his own project.
   const mayLink =
     party.status === "ready" &&
@@ -235,6 +241,16 @@ export default function ProjectPage() {
                     },
                   ]
                 : []),
+              ...(canDelete
+                ? [
+                    {
+                      label: text("project.menu.delete"),
+                      onSelect: () => setDeleting(true),
+                      danger: true,
+                      divider: true,
+                    },
+                  ]
+                : []),
             ]
           : [
               {
@@ -268,6 +284,15 @@ export default function ProjectPage() {
                 onSelect: () => setArchiving(true),
                 divider: true,
               },
+              ...(canDelete
+                ? [
+                    {
+                      label: text("project.menu.delete"),
+                      onSelect: () => setDeleting(true),
+                      danger: true,
+                    },
+                  ]
+                : []),
             ]
       }
     />
@@ -391,6 +416,19 @@ export default function ProjectPage() {
             if (!result.ok) throw new Error(result.error.code);
             window.location.assign(result.data.url);
             toast.confirm(text("project.export.done"));
+          }}
+        />
+      )}
+      {p && canDelete && (
+        <DeleteProjectDialog
+          open={deleting}
+          onClose={() => setDeleting(false)}
+          project={{ id: p.id, name: p.name }}
+          onDeleted={() => {
+            setDeleting(false);
+            toast.confirm(text("project.delete.done", { name: p.name }));
+            void queryClient.invalidateQueries({ queryKey: ["projects"] });
+            void navigate(href("projects"));
           }}
         />
       )}

@@ -437,3 +437,37 @@ export function exportProject(
 ): Promise<FunctionResult<{ url: string; fileName: string }>> {
   return callWithSession("export-dossier", { projectId });
 }
+
+/** What Project verwijderen would take with it (ARCHITECTUUR 3.141). Null for whoever may not delete it. */
+export interface DeletePreview {
+  enabled: boolean;
+  counts?: {
+    bookings: number;
+    dossiers: number;
+    lockedDossiers: number;
+    documents: number;
+    signatures: number;
+    shifts: number;
+    inquiries: number;
+    crewRequests: number;
+    messages: number;
+  };
+}
+
+export async function fetchDeletePreview(id: string): Promise<DeletePreview | null> {
+  const { data, error } = await client().rpc("project_delete_preview", { p_project: id });
+  if (error) throw error;
+  return (data as DeletePreview | null) ?? null;
+}
+
+/** Deletes the project with everything on it, with its name typed as it stands (delete-project). */
+export function deleteProject(id: string, name: string): Promise<FunctionResult<{ projectId: string }>> {
+  return callWithSession("delete-project", { projectId: id, name });
+}
+
+/** Whether Project verwijderen is on (app_settings, which everyone signed in reads). */
+export async function fetchDeleteEnabled(): Promise<boolean> {
+  const { data, error } = await client().from("app_settings").select("value").eq("key", "project_delete_enabled").maybeSingle();
+  if (error) throw error;
+  return Number(data?.value) === 1;
+}

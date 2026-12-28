@@ -2657,3 +2657,19 @@ Pascal: vervang de huidige schermen door het nieuwe ontwerp, naar de proeven `do
 | Klussen | De lijst in een kaart, zoals Projecten | Hetzelfde als de bedrijfskant |
 | Paspoort en Agenda | Ongewijzigd: die hadden de kaarten en de kalender van D.6 al | |
 | Accepteren zonder account | Blijft zoals het is: de knop Account maken als zzp'er gaat naar het formulier (C3) en daarna terug. Het account op de pagina zelf, zoals in de proef en D02 3, vraagt de gegevens van zijn onderneming en hoort bij D.10 | Het is een andere flow, geen ontwerp |
+
+### 3.141 Project verwijderen, voor de pilot (27-12)
+
+Pascal: voor nu een optie om een project met alles te verwijderen; die zet hij uit voor de eerste betaalde klant.
+
+| Onderwerp | Keuze | Waarom |
+|---|---|---|
+| Aan of uit | De instelling `project_delete_enabled` in T9, groep Pilot, met een schakelaar. Uit: de knop verdwijnt en de database weigert | Pascal zet hem zelf uit, zonder bouwen, en hij kan terug |
+| Wie | Eigenaar en planner, niet de projectleider | Zoals Historie; verwijderen is zwaarder dan archiveren |
+| Wat weggaat | Alles wat aan het project hangt: klussen ook in de keten, dossiers ook vastgelegde, documenten met handtekeningen en hun pdf's, shifts, uitvragen, crewaanvragen, chats, berichten, meldingen en links. Blijft: accounts, bedrijven, netwerk, vaste afspraken, paspoorten, logboeken | Pascal: project en alles |
+| Bevestigen | Een venster met wat er weggaat, de waarschuwing dat de anderen hun dossier en handtekening ook kwijt zijn, en de naam van het project typen | Het kan niet terug |
+| Mail | Geen. Een oude link geeft niet gevonden | Het is voor proefprojecten |
+| Een klus die loopt | Gaat ook weg, zonder eerst te annuleren | Pascal: alles |
+| Het log | Een regel in `audit_log` met wie, de naam en de dagen | Wat er gebeurde blijft na te gaan |
+| Functie | `delete-project`, met de sessie, 30 per uur | Ook de bestanden in de opslag gaan weg |
+| De zegels | Tijdens het verwijderen staan alleen de triggers van de geraakte tabellen uit, niet de vreemde sleutels (0112). `session_replication_role` mag niet in het project | Zo weigert de database niets wat aan het project hangt, en blijft niets naar iets wijzen dat weg is |

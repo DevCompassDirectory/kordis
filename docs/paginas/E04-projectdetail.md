@@ -54,6 +54,7 @@ Van Projecten (E2), het Startpunt (E1), een melding of een mail. Na Project aanm
 | Agenda koppelen | het adres van de agenda van dit project (H6) |
 | Exporteer alle dossiers | eerst een venster met `project.export.note`, dan een bundel per vastgelegd dossier, in een bestand, via `export-dossier`. Alleen eigenaar en planner. Nog niets vastgelegd: `project.export.empty` (ARCHITECTUUR 3.78) |
 | Archiveren | na een bevestiging. Het project gaat naar het archief en blijft leesbaar. Kan niet zolang er een klus loopt of op een antwoord wacht |
+| Project verwijderen | alleen voor de pilot, zolang de instelling aan staat (ARCHITECTUUR 3.141). Eigenaar en planner. Het venster zegt wat er weggaat en dat de zzp'ers hun dossier en handtekening ook kwijt zijn; je typt de naam van het project. Alles gaat weg, er gaat geen mail uit |
 | Uit het archief halen | bij een gearchiveerd project |
 
 Iemand inhuren gebeurt op een plek: in Inplannen (J2). Ook zonder shifts. Uitvragen gebeurt in Uitvragen (J16).

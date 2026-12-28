@@ -1,6 +1,6 @@
 # Wat Pascal zelf nog moet doen
 
-**Bijgewerkt:** 26-12-2026, na D.7f, het nalopen van de bedrijfspagina's
+**Bijgewerkt:** 27-12-2026, na Project verwijderen
 
 Dit zijn de stappen die Claude Code niet kan of mag doen: wat geld kost, een account, een sleutel, of een keuze die bij Pascal ligt. Is een stap gedaan, zeg het dan in de sessie. Claude Code kijkt hem na waar dat kan en zet hem bij 10, Wat al staat. Daar kijkt Claude Code ook bij de volgende stappen.
 
@@ -190,6 +190,10 @@ Zonder koppeling staat een KvK-nummer op Nog niet gecontroleerd. Verder werkt al
 ## 9. De laptop
 
 1. **De map niet laten synchroniseren met iCloud.** Het project staat nog op het Bureaublad. Daar verschenen kopieën met " 2" in de naam, en eerder verdween `CLAUDE.md`. Zet het in een map die niet synchroniseert, zoals `~/Projects/kordis`, en zeg het in de sessie.
+
+## 9b. Voor de eerste betaalde klant
+
+- **Project verwijderen uitzetten** (27-12, ARCHITECTUUR 3.141). In het beheer, Instellingen, groep Pilot: zet Een project met alles wat eraan hangt verwijderen uit. Dan verdwijnt de knop bij elk project en weigert de database het.
 
 ## 10. Wat al staat
 

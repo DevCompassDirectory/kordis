@@ -26,6 +26,7 @@ export default function AdminSettingsPage() {
             {settingGroups.map(({ group, keys }) => (
               <Card key={group} title={text(`admin.settings.group.${group}`)}>
                 {group === "retention" && <p className="m-0 mb-2 text-[13px] text-text-secondary">{text("admin.settings.retention.note")}</p>}
+                {group === "pilot" && <p className="m-0 mb-2 text-[13px] text-text-secondary">{text("admin.settings.pilot.note")}</p>}
                 {keys.map(({ key, unit }) => {
                   const setting = byKey.get(key);
                   return setting ? <SettingRow key={`${key}-${setting.updated_at}`} setting={setting} unit={unit} onSaved={refresh} /> : null;

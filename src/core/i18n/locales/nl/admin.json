@@ -308,5 +308,10 @@
   "reports.dates.indexation": "Bij elke indexering van het minimumloon",
   "reports.dates.due": "Nakijken",
   "reports.dates.none": "Staat nog niet in Kordis",
-  "reports.filter.label": "Toon"
+  "reports.filter.label": "Toon",
+  "settings.group.pilot": "Pilot",
+  "settings.pilot.note": "Zet dit uit voor de eerste betaalde klant.",
+  "settings.name.project_delete_enabled": "Een project met alles wat eraan hangt verwijderen",
+  "settings.switch.on": "Aan",
+  "settings.switch.off": "Uit"
 }

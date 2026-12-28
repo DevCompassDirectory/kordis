@@ -204,6 +204,35 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | `project.archive.body` | Het project gaat naar het archief. Alles blijft te lezen. |
 | `project.archive.blocked` | Archiveren kan niet zolang er een klus loopt of op een antwoord wacht. |
 | `project.archive.done` | Het project staat in het archief. |
+| `project.menu.delete` | Project verwijderen |
+| `project.delete.title` | {name} verwijderen? |
+| `project.delete.body` | Het project gaat helemaal weg, met alles wat eraan hangt. Dit kan niet terug. |
+| `project.delete.counts.title` | Wat er weggaat |
+| `project.delete.count.bookings_one` | {count} klus |
+| `project.delete.count.bookings_other` | {count} klussen |
+| `project.delete.count.dossiers_one` | {count} dossier |
+| `project.delete.count.dossiers_other` | {count} dossiers |
+| `project.delete.count.lockedDossiers_one` | waarvan {count} vastgelegd |
+| `project.delete.count.lockedDossiers_other` | waarvan {count} vastgelegd |
+| `project.delete.count.documents_one` | {count} document |
+| `project.delete.count.documents_other` | {count} documenten |
+| `project.delete.count.signatures_one` | {count} handtekening |
+| `project.delete.count.signatures_other` | {count} handtekeningen |
+| `project.delete.count.shifts_one` | {count} shift |
+| `project.delete.count.shifts_other` | {count} shifts |
+| `project.delete.count.inquiries_one` | {count} uitvraag |
+| `project.delete.count.inquiries_other` | {count} uitvragen |
+| `project.delete.count.crewRequests_one` | {count} crewaanvraag |
+| `project.delete.count.crewRequests_other` | {count} crewaanvragen |
+| `project.delete.count.messages_one` | {count} bericht |
+| `project.delete.count.messages_other` | {count} berichten |
+| `project.delete.count.none` | Alleen het project zelf: er hangt nog niets aan. |
+| `project.delete.others` | Ook de zzp'ers en leveranciers op dit project raken hun dossier, hun documenten en hun handtekening kwijt. Er gaat geen mail uit. |
+| `project.delete.name.label` | Typ de naam van het project |
+| `project.delete.name.hint` | Zo staat hij er: {name} |
+| `project.delete.error.name` | Dit is niet de naam van het project. |
+| `project.delete.disabled` | Verwijderen staat uit. |
+| `project.delete.done` | {name} is verwijderd. |
 | `project.unarchive.done` | Het project is uit het archief gehaald. |
 | `project.archived.notice` | Dit project staat in het archief sinds {date}. |
 | `project.export.note` | Je krijgt een bundel per vastgelegd dossier. |

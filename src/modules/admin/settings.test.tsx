@@ -17,7 +17,7 @@ function settings(response = 5) {
   return settingGroups.flatMap(({ group, keys }) =>
     keys.map(({ key }) => ({
       key,
-      value: key === "booking_response_days" ? response : 30,
+      value: key === "booking_response_days" ? response : key === "project_delete_enabled" ? 1 : 30,
       min_value: group === "retention" ? null : 1,
       max_value: group === "retention" ? null : 30,
       editable: group !== "retention",
@@ -60,10 +60,22 @@ afterEach(() => {
 });
 
 describe("T9 Instellingen (B.10)", () => {
-  it("names every setting of the database in a group, eleven to change and seven retention periods", () => {
+  it("names every setting of the database in a group, twelve to change and seven retention periods", () => {
     const keys = settingGroups.flatMap((g) => g.keys.map((k) => k.key));
-    expect(new Set(keys).size).toBe(18);
+    expect(new Set(keys).size).toBe(19);
     expect(settingGroups.find((g) => g.group === "retention")!.keys).toHaveLength(7);
+  });
+
+  it("zet Projecten verwijderen met een schakelaar uit, en bewaart 0 (3.141)", async () => {
+    const saves = open(() => "ok");
+    await waitFor(() => expect(row("project_delete_enabled")).not.toBeNull());
+    expect(screen.getByText("Pilot")).toBeTruthy();
+    expect(screen.getByText("Zet dit uit voor de eerste betaalde klant.")).toBeTruthy();
+    const toggle = within(row("project_delete_enabled")).getByRole("switch");
+    expect(toggle.getAttribute("aria-checked")).toBe("true");
+    await userEvent.click(toggle);
+    await waitFor(() => expect(saves).toEqual([{ p_key: "project_delete_enabled", p_value: 0 }]));
+    expect(within(row("project_delete_enabled")).getByRole("switch").getAttribute("aria-checked")).toBe("false");
   });
 
   it("shows the four groups; a retention period has no field and says why", async () => {

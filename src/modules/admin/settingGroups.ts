@@ -1,9 +1,14 @@
 // Which setting stands in which group of T9, with its unit (ARCHITECTUUR 3.55). The names come from the
 // texts, never from the description column of app_settings. A test keeps this list equal to the table.
-export type SettingUnit = "days" | "months";
-export type SettingGroup = "terms" | "links" | "reminders" | "retention";
+export type SettingUnit = "days" | "months" | "switch";
+export type SettingGroup = "pilot" | "terms" | "links" | "reminders" | "retention";
 
 export const settingGroups: Array<{ group: SettingGroup; keys: Array<{ key: string; unit: SettingUnit }> }> = [
+  // For the pilot only: off before the first paying customer (ARCHITECTUUR 3.141, ACTIES-PASCAL).
+  {
+    group: "pilot",
+    keys: [{ key: "project_delete_enabled", unit: "switch" }],
+  },
   {
     group: "terms",
     keys: [

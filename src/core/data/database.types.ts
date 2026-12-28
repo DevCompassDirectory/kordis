@@ -7478,6 +7478,10 @@ export type Database = {
           source_id: string
         }[]
       }
+      can_delete_project_as: {
+        Args: { p_actor: string; p_project: string }
+        Returns: boolean
+      }
       can_hire: { Args: { target_org: string }; Returns: boolean }
       can_manage_bookings: {
         Args: { target_org: string; target_project: string }
@@ -7667,6 +7671,7 @@ export type Database = {
         Args: { p_action: string; p_actor: string; p_inquiry: string }
         Returns: Json
       }
+      collect_project_rows: { Args: { p_project: string }; Returns: undefined }
       confirm_booking_places: {
         Args: { p_actor: string; p_booking: string }
         Returns: string[]
@@ -8352,6 +8357,10 @@ export type Database = {
           file_path: string
           outcome: string
         }[]
+      }
+      delete_project_as: {
+        Args: { p_actor: string; p_name: string; p_project: string }
+        Returns: Json
       }
       deletion_blockers: { Args: Record<PropertyKey, never>; Returns: string[] }
       deletion_blockers_for: { Args: { p_actor: string }; Returns: Json }
@@ -9460,6 +9469,7 @@ export type Database = {
         Args: { p_contact: Json }
         Returns: Record<string, unknown>
       }
+      project_delete_preview: { Args: { p_project: string }; Returns: Json }
       project_detail: {
         Args: { p_project: string }
         Returns: {
