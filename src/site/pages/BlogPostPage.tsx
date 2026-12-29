@@ -34,7 +34,7 @@ import {
 } from "~/site/blog";
 import { AppExample } from "~/site/examples/AppExample";
 import { NewsletterBlock } from "~/site/blocks/NewsletterBlock";
-import { PrimaryCta } from "~/site/frame/PrimaryCta";
+import { PilotEnd } from "~/site/blocks/PilotEnd";
 import { SiteFrame } from "~/site/frame/SiteFrame";
 
 /** The own title and description of each entry, as structured data: an Article or a BlogPosting (A17 8, A22-A23 8). */
@@ -195,16 +195,14 @@ export default function BlogPostPage() {
           </section>
         )}
         <NewsletterBlock source="post" row />
-        {guide ? (
+        {guide && (
           <p data-blog-disclaimer="" className="m-0 max-w-[68ch] text-[15px] leading-[1.6] text-text-muted">
             {text("site.article.disclaimer")}
           </p>
-        ) : (
-          <div data-blog-cta="">
-            <PrimaryCta placement="blog-post" />
-          </div>
         )}
       </article>
+      {/* Under a post the closing of the site; under an explanation only the line about advice (B.17). */}
+      {!guide && <PilotEnd placement="blog-post" />}
     </SiteFrame>
   );
 }

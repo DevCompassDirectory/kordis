@@ -31,11 +31,11 @@ export type SectionLayout =
 /** The builds of E: their order follows the rules of E in sectionOrderErrors. */
 export const eLayouts: ReadonlySet<SectionLayout> = new Set(["intro", "intro-split", "head", "two", "roles", "board", "end"]);
 
-export type SectionBackground = "plain" | "glow" | "ink" | "sunken";
+export type SectionBackground = "plain" | "ink" | "sunken";
 
 /** Every build has one background, so two blocks in a row can be checked on both. */
 export const sectionBackground: Record<SectionLayout, SectionBackground> = {
-  hero: "glow",
+  hero: "plain",
   band: "ink",
   timeline: "plain",
   halves: "sunken",
@@ -124,7 +124,6 @@ export interface SectionProps {
 
 const backgrounds: Record<SectionBackground, string> = {
   plain: "",
-  glow: "bg-[radial-gradient(900px_420px_at_85%_0%,var(--interactive-subtle),transparent_70%)]",
   ink: "bg-ink text-ink-text",
   sunken: "border-y border-border-subtle bg-surface-sunken",
 };

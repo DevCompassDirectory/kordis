@@ -8,7 +8,7 @@ import { PlanningSketch } from "~/site/examples/PlanningSketch";
 import { Section } from "~/site/blocks/Section";
 import { FitSketch, PlanningPartSketch } from "~/site/examples/PlanningSketches";
 import { NewsletterLink } from "~/site/blocks/NewsletterBlock";
-import { PrimaryCta } from "~/site/frame/PrimaryCta";
+import { PilotEnd } from "~/site/blocks/PilotEnd";
 import { SiteFrame } from "~/site/frame/SiteFrame";
 import { functionIcons, siteModules } from "~/site/modules";
 import { type PlanningAnchor, planningAnchors } from "~/site/planningAnchors";
@@ -53,18 +53,9 @@ export default function PlanningPage() {
       />
 
       <Section layout="quiet" title={text("site.planning.same.title")} lead={text("site.planning.same.body")} />
-
-      <Section
-        layout="band"
-        title={text("site.planning.join.title")}
-        lead={text("site.planning.join.body")}
-        actions={
-          <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
-            <PrimaryCta size="lg" placement="planning-join" />
-            <NewsletterLink />
-          </div>
-        }
-      />
+      <PilotEnd placement="planning-end" title={text("site.planning.join.title")} body={text("site.planning.join.body")}>
+        <NewsletterLink />
+      </PilotEnd>
     </SiteFrame>
   );
 }

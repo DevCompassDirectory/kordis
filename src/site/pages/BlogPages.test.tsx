@@ -250,7 +250,7 @@ describe("a post (A23)", () => {
     expect(pointer.textContent).toContain("Lees de uitleg");
     expect(pointer.textContent).toContain("Werken in Duitsland");
     expect(page.querySelectorAll("[data-blog-related] [data-article-card]").length).toBe(3);
-    expect(page.querySelector("[data-blog-cta] a")).not.toBeNull();
+    expect(document.querySelector("section[data-layout=end] [data-cta=blog-post] a")).toHaveAttribute("href", "/pilot");
     expect(page.querySelector("[data-stale]")).toBeNull();
   });
 

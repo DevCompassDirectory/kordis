@@ -107,7 +107,7 @@ describe("Planning", () => {
   it("is an opening, how it fits, the functions, what does not change, and joining in", () => {
     const { container } = renderPlanning();
     const layouts = [...container.querySelectorAll<HTMLElement>("main > section[data-layout]")].map((node) => node.dataset.layout as SectionLayout);
-    expect(layouts).toEqual(["hero", "spotlight", "quiet", "band"]);
+    expect(layouts).toEqual(["hero", "spotlight", "quiet", "end"]);
     expect(sectionOrderErrors(layouts)).toEqual([]);
     expect(container.querySelectorAll("h1")).toHaveLength(1);
     expect(screen.getByRole("heading", { name: "Wil je meedenken?" })).toBeInTheDocument();
@@ -123,5 +123,12 @@ describe("Planning", () => {
     const anchored = links.filter((link) => link.getAttribute("href")!.includes("#"));
     expect(anchored).toHaveLength(10);
     for (const link of anchored) expect(a04).toContain(link.getAttribute("href")!.split("#")[1]);
+  });
+
+  it("closes with PilotEnd at the place planning-end, with Inloggen (B.12)", async () => {
+    const { container } = renderPlanning();
+    const closing = [...container.querySelectorAll<HTMLElement>("section[data-layout=end]")].at(-1)!;
+    expect(closing.querySelector("[data-cta=planning-end] a")).toHaveAttribute("href", "/pilot");
+    expect(closing.querySelector('a[href="/inloggen"]')).not.toBeNull();
   });
 });

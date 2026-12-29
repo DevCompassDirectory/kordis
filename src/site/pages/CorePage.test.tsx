@@ -59,7 +59,7 @@ describe("Mensen en dossiers", () => {
     const { container } = renderCore();
     const copy = container.cloneNode(true) as HTMLElement;
     copy.querySelectorAll("[data-example], [data-sketch]").forEach((node) => node.remove());
-    const closing = [...copy.querySelectorAll("section[data-layout=band]")].at(-1)!;
+    const closing = [...copy.querySelectorAll("section[data-layout=end]")].at(-1)!;
     closing.remove();
     const text = copy.textContent ?? "";
     expect(text).not.toMatch(/€|\d+ euro|per uur \d|per dag \d/i);
@@ -85,7 +85,7 @@ describe("Mensen en dossiers", () => {
   it("is an opening, the parts, the limit and the closing, with one h1", () => {
     const { container } = renderCore();
     const layouts = [...container.querySelectorAll<HTMLElement>("main > section[data-layout]")].map((node) => node.dataset.layout as SectionLayout);
-    expect(layouts).toEqual(["hero", "spotlight", "quiet", "band"]);
+    expect(layouts).toEqual(["hero", "spotlight", "quiet", "end"]);
     expect(container.querySelector("section[data-layout=spotlight] [data-diagram=once]")).not.toBeNull();
     expect(sectionOrderErrors(layouts)).toEqual([]);
     expect(container.querySelectorAll("h1")).toHaveLength(1);
@@ -100,5 +100,12 @@ describe("Mensen en dossiers", () => {
     ];
     expect(links.length).toBeGreaterThanOrEqual(6 + 12);
     for (const link of links) expect(a03).toContain(link.getAttribute("href")!.split("#")[1]);
+  });
+
+  it("closes with PilotEnd at the place core-end, with Inloggen (B.12)", async () => {
+    const { container } = renderCore();
+    const closing = [...container.querySelectorAll<HTMLElement>("section[data-layout=end]")].at(-1)!;
+    expect(closing.querySelector("[data-cta=core-end] a")).toHaveAttribute("href", "/pilot");
+    expect(closing.querySelector('a[href="/inloggen"]')).not.toBeNull();
   });
 });

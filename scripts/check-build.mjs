@@ -6,7 +6,8 @@
 //   the page for an unknown address always says noindex;
 //   the list of pages names exactly the pages that are built, and the feed has an item per entry;
 //   no script of a prerendered page contains the code that signs in;
-//   the letter is Public Sans with its licence, and Instrument Sans is gone.
+//   the letter is Public Sans with its licence, and Instrument Sans is gone;
+//   the CSS has no gradient between colours: E stands on flat paper (B.12), only a pattern of dots may stay.
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { parse as parseYaml } from "yaml";
@@ -132,6 +133,14 @@ const assetFiles = existsSync(assets) ? readdirSync(assets) : [];
 if (!assetFiles.some((name) => /^public-sans-latin-wght-normal.*\.woff2$/.test(name))) fail("de letter Public Sans ontbreekt in assets");
 if (assetFiles.some((name) => /instrument-sans/i.test(name))) fail("Instrument Sans staat nog in assets");
 if (!existsSync(join(out, "licenties", "public-sans-OFL.txt"))) fail("de licentie licenties/public-sans-OFL.txt ontbreekt");
+
+// No gradient (B.12, O.14). A radial gradient may only be a pattern of dots: a colour to transparent at 1px.
+for (const name of assetFiles.filter((file) => file.endsWith(".css"))) {
+  const css = readFileSync(join(assets, name), "utf8");
+  for (const match of css.matchAll(/radial-gradient\(([^)]*\)?[^)]*)\)/g)) {
+    if (!/transparent 1px\s*$/.test(match[1].trim())) fail(`${name}: een verloop (${match[0].slice(0, 60)})`);
+  }
+}
 
 if (problems.length) {
   console.error(`check-build: ${problems.length} probleem/problemen in build/client\n${problems.map((p) => `  ${p}`).join("\n")}`);

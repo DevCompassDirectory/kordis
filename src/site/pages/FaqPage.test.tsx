@@ -128,12 +128,19 @@ describe("Veelgestelde vragen (A09)", () => {
     const container = await renderFaq();
     expect(screen.getByRole("link", { name: "Stel hem via Contact." })).toHaveAttribute("href", "/contact");
     const layouts = [...container.querySelectorAll<HTMLElement>("main > section[data-layout]")].map((node) => node.dataset.layout as SectionLayout);
-    expect(layouts).toEqual(["hero", "quiet", "band"]);
+    expect(layouts).toEqual(["hero", "quiet", "end"]);
     expect(sectionOrderErrors(layouts)).toEqual([]);
     const words = (container.textContent ?? "").toLowerCase();
     for (const word of bannedWords)
       expect(words).not.toContain(word);
     expect(words).not.toMatch(/[–—]/);
     expect(container.querySelector("[data-cta] a")).toHaveAttribute("href", "/pilot");
+  });
+
+  it("closes with PilotEnd at the place faq-end, with Inloggen (B.12)", async () => {
+    const container = await renderFaq();
+    const closing = [...container.querySelectorAll<HTMLElement>("section[data-layout=end]")].at(-1)!;
+    expect(closing.querySelector("[data-cta=faq-end] a")).toHaveAttribute("href", "/pilot");
+    expect(closing.querySelector('a[href="/inloggen"]')).not.toBeNull();
   });
 });

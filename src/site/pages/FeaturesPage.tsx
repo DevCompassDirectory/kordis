@@ -2,9 +2,9 @@ import { useText } from "~/core/i18n/useText";
 import { statusLabelKey } from "~/core/status/labels";
 import { Button } from "~/core/ui";
 import { Section } from "~/site/blocks/Section";
-import { siteMode } from "~/site/config";
 import { AppExample } from "~/site/examples/AppExample";
 import { PlanningSketch } from "~/site/examples/PlanningSketch";
+import { PilotEnd } from "~/site/blocks/PilotEnd";
 import { PrimaryCta } from "~/site/frame/PrimaryCta";
 import { SiteFrame } from "~/site/frame/SiteFrame";
 import { moduleBodyKey, moduleTitleKey, siteModules } from "~/site/modules";
@@ -25,7 +25,6 @@ export function meta() {
 // step with a sketch, and what comes later as quiet cards. No date and no price for what is not there.
 export default function FeaturesPage() {
   const text = useText();
-  const pilot = siteMode === "pilot";
   const core = siteModules.find((module) => module.key === "core")!;
   const planning = siteModules.find((module) => module.key === "planning")!;
   return (
@@ -81,12 +80,7 @@ export default function FeaturesPage() {
 
       <Section layout="quiet" title={text("site.features.limit.title")} lead={text("site.features.limit.body")} />
 
-      <Section
-        layout="band"
-        title={text("site.end.title")}
-        lead={pilot ? text("site.end.body") : undefined}
-        actions={<PrimaryCta size="lg" placement="features-end" />}
-      />
+      <PilotEnd placement="features-end" />
     </SiteFrame>
   );
 }

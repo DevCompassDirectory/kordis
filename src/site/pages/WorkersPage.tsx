@@ -9,6 +9,7 @@ import { siteMode } from "~/site/config";
 import { AppExample } from "~/site/examples/AppExample";
 import { ShareSketch } from "~/site/examples/AudienceSketches";
 import { CoreSketch } from "~/site/examples/CoreSketch";
+import { PilotEnd } from "~/site/blocks/PilotEnd";
 import { PrimaryCta } from "~/site/frame/PrimaryCta";
 import { SiteFrame } from "~/site/frame/SiteFrame";
 import { sitePageMeta } from "~/site/seo";
@@ -90,12 +91,10 @@ export default function WorkersPage() {
       />
 
       <Section layout="quiet" title={text("site.workers.crew")} lead={<Link to={href("ownCrew")}>{text("site.workers.crew.link")}</Link>} />
-
-      <Section
-        layout="band"
+      <PilotEnd
+        placement="workers-end"
         title={text(pilot ? "site.workers.end.title" : "site.workers.end.open.title")}
-        lead={text(pilot ? "site.workers.end.body" : "site.workers.end.open.body")}
-        actions={<PrimaryCta size="lg" placement="workers-end" />}
+        body={text(pilot ? "site.workers.end.body" : "site.workers.end.open.body")}
       />
     </SiteFrame>
   );

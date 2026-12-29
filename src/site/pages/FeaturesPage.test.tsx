@@ -24,7 +24,7 @@ describe("Functies", () => {
     const { container } = renderFeatures();
     const copy = container.cloneNode(true) as HTMLElement;
     copy.querySelectorAll("[data-example]").forEach((node) => node.remove());
-    const closing = [...copy.querySelectorAll("section[data-layout=band]")].at(-1)!;
+    const closing = [...copy.querySelectorAll("section[data-layout=end]")].at(-1)!;
     expect(closing.textContent).toContain("oktober 2027");
     closing.remove();
     const text = copy.textContent ?? "";
@@ -118,7 +118,7 @@ describe("Functies", () => {
   it("never has the same build or a coloured background twice in a row, and one h1", () => {
     const { container } = renderFeatures();
     const layouts = [...container.querySelectorAll("section[data-layout]")].map((node) => node.getAttribute("data-layout") as SectionLayout);
-    expect(layouts).toEqual(["hero", "split", "spotlight", "cards", "quiet", "band"]);
+    expect(layouts).toEqual(["hero", "split", "spotlight", "cards", "quiet", "end"]);
     expect(sectionOrderErrors(layouts)).toEqual([]);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
   });
@@ -129,5 +129,12 @@ describe("Functies", () => {
     stubReducedMotion(true);
     const { container } = renderUi(<OpenFeatures />);
     expect(container.textContent).not.toContain("oktober 2027");
+  });
+
+  it("closes with PilotEnd at the place features-end, with Inloggen (B.12)", async () => {
+    const { container } = renderFeatures();
+    const closing = [...container.querySelectorAll<HTMLElement>("section[data-layout=end]")].at(-1)!;
+    expect(closing.querySelector("[data-cta=features-end] a")).toHaveAttribute("href", "/pilot");
+    expect(closing.querySelector('a[href="/inloggen"]')).not.toBeNull();
   });
 });

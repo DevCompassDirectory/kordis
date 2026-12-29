@@ -67,6 +67,7 @@ Onderaan elke pagina van de site met de primaire actie. Na de pilot valt de teks
 |---|---|
 | `site.end.title` | Doe mee aan de pilot |
 | `site.end.body` | Tot oktober 2027 werken we met een klein aantal uitgenodigde bedrijven. Meld je aan, dan nemen we contact op en kijken we samen of het past. |
+| `site.end.title.open` | Begin met Kordis |
 
 ### De voet
 

@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type SectionLayout, sectionOrderErrors } from "~/site/blocks/Section";
 import { fallbackPrices, priceValues } from "~/site/pricing";
@@ -58,10 +58,11 @@ describe("the pages per audience", () => {
     const { container } = await renderPage(page);
     const found = layouts(container);
     expect(found[0]).toBe("hero");
-    expect(found.at(-1)).toBe("band");
+    expect(found.at(-1)).toBe("end");
     expect(container.querySelector("section[data-layout=hero] [data-hero-media]")).not.toBeNull();
     expect(container.querySelector("section[data-layout=hero] [data-cta] a")).toHaveAttribute("href", "/pilot");
-    expect(container.querySelector("section[data-layout=band] [data-cta] a")).toHaveAttribute("href", "/pilot");
+    const place = { CompaniesPage: "companies-end", WorkersPage: "workers-end", CrewPage: "crew-end" }[page];
+    expect(container.querySelector(`section[data-layout=end] [data-cta=${place}] a`)).toHaveAttribute("href", "/pilot");
     rulesHold(container);
   });
 
@@ -75,7 +76,7 @@ describe("the pages per audience", () => {
 describe("Voor bedrijven (A11)", () => {
   it("has the blocks of A11 3 in their order", async () => {
     const { container } = await renderPage("CompaniesPage");
-    expect(layouts(container)).toEqual(["hero", "split", "spotlight", "split", "split-reverse", "quiet", "band"]);
+    expect(layouts(container)).toEqual(["hero", "split", "spotlight", "split", "split-reverse", "quiet", "end"]);
     expect(container.querySelectorAll("[data-icon-cards=know] li")).toHaveLength(4);
     expect(parts(container)).toEqual(["afspraak", "uitvraag", "vragen", "stand"]);
   });
@@ -87,10 +88,12 @@ describe("Voor bedrijven (A11)", () => {
     expect(container.querySelector("blockquote")).toBeNull();
   });
 
-  it("names a check once, and links to Prijzen in the closing", async () => {
+  it("names a check once, and closes with the action and Inloggen (B.12)", async () => {
     const { container } = await renderPage("CompaniesPage");
     expect(ownText(container).match(/controle/gi) ?? []).toHaveLength(0);
-    expect(screen.getByRole("link", { name: "Bekijk de prijzen" })).toHaveAttribute("href", "/prijzen");
+    const closing = container.querySelector<HTMLElement>("section[data-layout=end]")!;
+    expect(closing.querySelector("[data-cta=companies-end] a")).toHaveAttribute("href", "/pilot");
+    expect(within(closing).getByRole("link", { name: "Inloggen" })).toHaveAttribute("href", "/inloggen");
   });
 });
 
@@ -113,9 +116,9 @@ describe("Voor zzp'ers (A12)", () => {
   });
 
   it("says during the pilot that it is by invitation, and after it how to start", async () => {
-    expect((await renderPage("WorkersPage")).container.querySelector("section[data-layout=band]")).toHaveTextContent("Nu alleen op uitnodiging");
+    expect((await renderPage("WorkersPage")).container.querySelector("section[data-layout=end]")).toHaveTextContent("Nu alleen op uitnodiging");
     document.body.innerHTML = "";
-    expect((await renderPage("WorkersPage", "open")).container.querySelector("section[data-layout=band]")).toHaveTextContent("Maak je paspoort aan");
+    expect((await renderPage("WorkersPage", "open")).container.querySelector("section[data-layout=end]")).toHaveTextContent("Maak je paspoort aan");
   });
 });
 

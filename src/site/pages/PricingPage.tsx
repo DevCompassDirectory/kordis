@@ -5,6 +5,7 @@ import { useText } from "~/core/i18n/useText";
 import { Button } from "~/core/ui";
 import { Section } from "~/site/blocks/Section";
 import { siteMode } from "~/site/config";
+import { PilotEnd } from "~/site/blocks/PilotEnd";
 import { PrimaryCta } from "~/site/frame/PrimaryCta";
 import { SiteFrame } from "~/site/frame/SiteFrame";
 import { type SitePrices, fallbackPrices, loadSitePrices, priceValues } from "~/site/pricing";
@@ -95,7 +96,7 @@ export default function PricingPage({ loaderData }: { loaderData?: SitePrices })
 
       <Section layout={pilot ? "spotlight" : "split"} title={text("site.pricing.faq.title")} below={<PricingFaq values={values} />} />
 
-      <Section layout="band" title={text("site.end.title")} lead={text("site.end.body")} actions={<PrimaryCta size="lg" placement="pricing-end" />} />
+      <PilotEnd placement="pricing-end" />
     </SiteFrame>
   );
 }

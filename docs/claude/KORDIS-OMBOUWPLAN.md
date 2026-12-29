@@ -2033,7 +2033,7 @@ Het verloop verdwijnt; E sluit af met een rustig gecentreerd blok. E is helemaal
 
 **Hoe**
 - Nieuw `src/site/blocks/PilotEnd.tsx`, gedeeld met Home: een grote h2 `site.end.title`, `site.end.body` (alleen tijdens de pilot), `PrimaryCta` met de plek van de pagina uit de lijst in B.36 (bijvoorbeeld `companies-end`) en Inloggen als tweede knop met een rand. Op Home staat Gebouwd vanuit de praktijk eronder; op andere pagina's niet.
-- Varianten voor `siteMode` open: `site.end.*.open`, `site.home.pilot.*.open`, de regel onder de knoppen in de opening, de naam van het anker en de link De pilot in de voet. Het anker `#pilot` blijft bestaan zodat oude links werken; alleen de tekst verandert.
+- Varianten voor `siteMode` open: `site.end.title.open` Begin met Kordis (O.14), `site.home.pilot.*.open`, de regel onder de knoppen in de opening, de naam van het anker en de link De pilot in de voet. Het anker `#pilot` blijft bestaan zodat oude links werken; alleen de tekst verandert.
 
 **Functionaliteit**
 Tijdens de pilot naar `/pilot`, daarna naar `/registreren`.

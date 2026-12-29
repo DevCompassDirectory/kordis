@@ -604,5 +604,6 @@
   "footer.board": "Planbord",
   "footer.dossier": "Het dossier",
   "footer.pilot": "De pilot",
-  "footer.pilot.open": "Aan de slag"
+  "footer.pilot.open": "Aan de slag",
+  "end.title.open": "Begin met Kordis"
 }

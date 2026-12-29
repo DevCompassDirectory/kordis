@@ -69,9 +69,9 @@ Dit zijn de opbouwen van `Section` uit COMPONENTS 7.2, zoals ze in het voorbeeld
 
 | Opbouw | Hoe het eruitziet | In het voorbeeld |
 |---|---|---|
-| Opening | twee kolommen: links opschrift, kop, inleiding, twee knoppen en een regel klein. Rechts een venster van de app, met een losse kaart van een dossier eronder die het venster niet overlapt. Een zachte gloed in paars en roze rechtsboven | de opening |
+| Opening | twee kolommen: links opschrift, kop, inleiding, twee knoppen en een regel klein. Rechts een venster van de app, met een losse kaart van een dossier eronder die het venster niet overlapt. Op effen papier: de gloed is weg sinds O.14 | de opening |
 | Drie feiten | drie witte kaarten naast elkaar, elk met een gekleurde tegel, een feit en zijn bron klein eronder | het probleem |
-| Band in het verloop | het verloop van paars naar roze, witte tekst, een kop en een korte zin, hooguit een knop in wit | Jij beoordeelt, Kordis legt vast; de afsluiting |
+| Band | een donker vlak met een kop en feiten eronder. Alleen nog op Home tot O.16; de afsluiting van een pagina is sinds O.14 `PilotEnd` (`end`) | het probleem op Home |
 | Tijdlijn | een kop met inleiding, en eronder vier stappen op een lijn. Elke stap: een rond cijfer, een kop, een alinea en een klein voorbeeld | zo werkt het |
 | Twee helften | verzonken achtergrond met een lijn boven en onder. Twee kaarten naast elkaar, even groot | het dossier |
 | Raster | de kop links en een knop rechts, en eronder drie kaarten per rij. Elke kaart: een klein beeld, een kop, een alinea | wat er nog meer in zit |

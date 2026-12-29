@@ -1,6 +1,6 @@
 import { useText } from "~/core/i18n/useText";
 import { Section } from "~/site/blocks/Section";
-import { siteMode } from "~/site/config";
+import { PilotEnd } from "~/site/blocks/PilotEnd";
 import { PrimaryCta } from "~/site/frame/PrimaryCta";
 import { SiteFrame } from "~/site/frame/SiteFrame";
 import { FeatureParts } from "~/site/blocks/FeatureParts";
@@ -25,7 +25,6 @@ export function meta() {
 // closing with the primary action.
 export default function CorePage() {
   const text = useText();
-  const pilot = siteMode === "pilot";
   return (
     <SiteFrame page="core">
       <Section
@@ -52,12 +51,7 @@ export default function CorePage() {
 
       <Section layout="quiet" title={text("site.features.limit.title")} lead={text("site.features.limit.body")} />
 
-      <Section
-        layout="band"
-        title={text("site.end.title")}
-        lead={pilot ? text("site.end.body") : undefined}
-        actions={<PrimaryCta size="lg" placement="core-end" />}
-      />
+      <PilotEnd placement="core-end" />
     </SiteFrame>
   );
 }

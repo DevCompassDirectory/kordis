@@ -1,13 +1,11 @@
 import { CalendarX, Copy, FolderSearch, PhoneOff, ListChecks, Send, FileSignature, MousePointerClick } from "lucide-react";
 import { useText } from "~/core/i18n/useText";
-import { href } from "~/core/routing/paths";
-import { Button } from "~/core/ui";
 import { FeatureParts } from "~/site/blocks/FeatureParts";
 import { Section } from "~/site/blocks/Section";
-import { siteMode } from "~/site/config";
 import { AppExample } from "~/site/examples/AppExample";
 import { RolesDiagram, SavingsDiagram } from "~/site/examples/AudienceSketches";
 import { CoreSketch } from "~/site/examples/CoreSketch";
+import { PilotEnd } from "~/site/blocks/PilotEnd";
 import { PrimaryCta } from "~/site/frame/PrimaryCta";
 import { SiteFrame } from "~/site/frame/SiteFrame";
 import { IconCards } from "./audience/IconCards";
@@ -24,7 +22,6 @@ export function meta() {
 // not a form (A11 8). The check is named once, in Wat je hebt als iemand ernaar vraagt.
 export default function CompaniesPage() {
   const text = useText();
-  const pilot = siteMode === "pilot";
   return (
     <SiteFrame page="companies">
       <Section
@@ -105,19 +102,7 @@ export default function CompaniesPage() {
 
       <Section layout="quiet" title={text("site.companies.free.title")} lead={text("site.companies.free.body")} />
 
-      <Section
-        layout="band"
-        title={text("site.end.title")}
-        lead={pilot ? text("site.end.body") : undefined}
-        actions={
-          <>
-            <PrimaryCta size="lg" placement="companies-end" />
-            <Button size="lg" variant="secondary" href={href("pricing")}>
-              {text("site.cta.pricing")}
-            </Button>
-          </>
-        }
-      />
+      <PilotEnd placement="companies-end" />
     </SiteFrame>
   );
 }

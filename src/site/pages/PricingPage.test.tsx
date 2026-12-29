@@ -168,7 +168,7 @@ describe("Prijzen", () => {
       "spotlight",
       "split",
       "spotlight",
-      "band",
+      "end",
     ]);
     expect(sectionOrderErrors(layouts(container))).toEqual([]);
   });
@@ -188,12 +188,15 @@ describe("Prijzen", () => {
     expect(hrefOf("pricing-company")).toBe("/registreren/bedrijf");
     expect(hrefOf("pricing-worker")).toBe("/registreren/zzp");
     expect(hrefOf("pricing-crew")).toBe("/registreren/zzp");
+    expect(container.querySelector("section[data-layout=end] h2")).toHaveTextContent("Begin met Kordis");
+    expect(hrefOf("pricing-end")).toBe("/registreren");
+    expect(container.textContent).not.toMatch(/oktober 2027/);
     expect(layouts(container)).toEqual([
       "hero",
       "cards",
       "spotlight",
       "split",
-      "band",
+      "end",
     ]);
     expect(sectionOrderErrors(layouts(container))).toEqual([]);
   });

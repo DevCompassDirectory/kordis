@@ -240,3 +240,45 @@ describe("the builds of E (B.6, O.12)", () => {
     expect(box).toHaveClass("duration-700", "translate-y-3.5", "opacity-0");
   });
 });
+
+describe("PilotEnd (B.12, O.14)", () => {
+  it("during the pilot: Doe mee aan de pilot, the line about the pilot, the action to /pilot and Inloggen", async () => {
+    stubReducedMotion(true);
+    const { PilotEnd } = await import("./PilotEnd");
+    const { container } = renderUi(<PilotEnd placement="core-end" />);
+    expect(screen.getByRole("heading", { level: 2, name: "Doe mee aan de pilot" })).toBeInTheDocument();
+    expect(container).toHaveTextContent("Tot oktober 2027 werken we");
+    expect(screen.getByRole("link", { name: "Meld je aan als pilot" })).toHaveAttribute("href", "/pilot");
+    expect(container.querySelector("[data-cta=core-end]")).not.toBeNull();
+    expect(screen.getByRole("link", { name: "Inloggen" })).toHaveAttribute("href", "/inloggen");
+    expect(container.querySelector("[data-layout=end]")).not.toBeNull();
+  });
+
+  it("after the pilot: Begin met Kordis, to /registreren, and no word about the pilot", async () => {
+    vi.doMock("~/site/config", async (original) => ({ ...(await original<object>()), siteMode: "open" }));
+    vi.resetModules();
+    stubReducedMotion(true);
+    const { PilotEnd } = await import("./PilotEnd");
+    const { container } = renderUi(<PilotEnd placement="core-end" />);
+    expect(screen.getByRole("heading", { level: 2, name: "Begin met Kordis" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Maak een account" })).toHaveAttribute("href", "/registreren");
+    expect(screen.getByRole("link", { name: "Inloggen" })).toHaveAttribute("href", "/inloggen");
+    expect(container.textContent).not.toMatch(/pilot|oktober 2027/i);
+    vi.doUnmock("~/site/config");
+    vi.resetModules();
+  });
+
+  it("keeps the own title, line and extra of a page", async () => {
+    stubReducedMotion(true);
+    const { PilotEnd } = await import("./PilotEnd");
+    renderUi(
+      <PilotEnd placement="planning-end" title="Wil je meedenken?" body="Een regel.">
+        <a href="/nieuwsbrief">Nieuwsbrief</a>
+      </PilotEnd>,
+    );
+    expect(screen.getByRole("heading", { level: 2, name: "Wil je meedenken?" })).toBeInTheDocument();
+    expect(screen.getByText("Een regel.")).toBeInTheDocument();
+    expect(screen.queryByText(/Tot oktober 2027/)).toBeNull();
+    expect(screen.getByRole("link", { name: "Nieuwsbrief" })).toBeInTheDocument();
+  });
+});

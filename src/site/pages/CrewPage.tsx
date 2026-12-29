@@ -7,6 +7,7 @@ import { Section } from "~/site/blocks/Section";
 import { siteMode } from "~/site/config";
 import { LayersDiagram, OneAccountDiagram, VisibleSketch } from "~/site/examples/AudienceSketches";
 import { CoreSketch } from "~/site/examples/CoreSketch";
+import { PilotEnd } from "~/site/blocks/PilotEnd";
 import { PrimaryCta } from "~/site/frame/PrimaryCta";
 import { SiteFrame } from "~/site/frame/SiteFrame";
 import { type SitePrices, fallbackPrices, loadSitePrices, priceValues } from "~/site/pricing";
@@ -77,12 +78,7 @@ export default function CrewPage({ loaderData }: { loaderData?: SitePrices }) {
         actions={<Button href={href("pricing")}>{text("site.cta.pricing")}</Button>}
       />
 
-      <Section
-        layout="band"
-        title={text("site.end.title")}
-        lead={pilot ? text("site.end.body") : undefined}
-        actions={<PrimaryCta size="lg" placement="crew-end" />}
-      />
+      <PilotEnd placement="crew-end" />
     </SiteFrame>
   );
 }

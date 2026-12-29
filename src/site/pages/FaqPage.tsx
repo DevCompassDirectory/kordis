@@ -9,7 +9,7 @@ import { Section } from "~/site/blocks/Section";
 import { siteMode } from "~/site/config";
 import { faqQuestions } from "~/site/faq";
 import { faqSources } from "~/site/faqSources";
-import { PrimaryCta } from "~/site/frame/PrimaryCta";
+import { PilotEnd } from "~/site/blocks/PilotEnd";
 import { SiteFrame } from "~/site/frame/SiteFrame";
 import { type SitePrices, fallbackPrices, loadSitePrices, priceValues } from "~/site/pricing";
 import { sitePageMeta } from "~/site/seo";
@@ -102,12 +102,7 @@ export default function FaqPage({ loaderData }: { loaderData?: SitePrices }) {
 
       <Section layout="quiet" title={text("site.faq.missing")} lead={<Link to={href("contact")}>{text("site.faq.missing.link")}</Link>} />
 
-      <Section
-        layout="band"
-        title={text("site.end.title")}
-        lead={pilot ? text("site.end.body") : undefined}
-        actions={<PrimaryCta size="lg" placement="faq-end" />}
-      />
+      <PilotEnd placement="faq-end" />
     </SiteFrame>
   );
 }
