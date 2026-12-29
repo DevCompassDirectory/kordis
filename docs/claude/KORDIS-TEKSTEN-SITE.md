@@ -124,6 +124,23 @@ Onderaan elke pagina van de site met de primaire actie. Na de pilot valt de teks
 | `site.example.window.team` | Voorbeeld van Inplannen in Kordis |
 | `site.example.window.board` | Voorbeeld van het Planbord, schuif opzij voor de hele week |
 | `site.example.window.dossiers` | Voorbeeld van de dossiers van een project in Kordis |
+| `site.example.setup.roles` | Rollen |
+| `site.example.setup.days` | Dagen en shifts |
+| `site.example.setup.need` | {count} × {role} |
+| `site.example.setup.total` | {shifts} shifts · {places} plekken |
+| `site.example.setup.ask` | Vraag je netwerk |
+| `site.example.ask.sent` | Verstuurd naar {count} mensen |
+| `site.example.ask.count` | {count} van {total} hebben geantwoord |
+| `site.example.ask.asked` | gevraagd |
+| `site.example.ask.askedCrew` | gevraagd, met eigen ploeg |
+| `site.example.ask.yes` | ja |
+| `site.example.ask.no` | nee |
+| `site.example.plan.open` | Open |
+| `site.example.dossier.role` | Elf over de rol |
+| `site.example.dossier.person` | Twee over de persoon |
+| `site.example.dossier.q1` | Wie bepaalt hoe het werk wordt uitgevoerd? |
+| `site.example.dossier.q2` | Voor hoeveel opdrachtgevers werkt deze persoon, afgaand op zijn ondernemers-intake? |
+| `site.example.dossier.signedVia` | {day} · via de link in zijn mail |
 
 ### Een prijs
 

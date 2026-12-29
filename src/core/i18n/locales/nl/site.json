@@ -648,5 +648,22 @@
   "home.dossier.caption": "Voorbeeld. De drie mogelijke uitkomsten.",
   "home.pilot.body": "Tot oktober 2027 werken we met een klein aantal uitgenodigde bedrijven. Meld je aan, dan nemen we contact op en kijken we samen of het past. Tijdens de pilot betaal je niets.",
   "home.compare.sub": "Ruben kan niet. Lotte kan tot 14:00.",
-  "home.compare.bell": "Op zo 10 jan krijg je een melding: Anna en Mark houden de klus tot di 12 jan vast."
+  "home.compare.bell": "Op zo 10 jan krijg je een melding: Anna en Mark houden de klus tot di 12 jan vast.",
+  "example.setup.roles": "Rollen",
+  "example.setup.days": "Dagen en shifts",
+  "example.setup.need": "{count} × {role}",
+  "example.setup.total": "{shifts} shifts · {places} plekken",
+  "example.setup.ask": "Vraag je netwerk",
+  "example.ask.sent": "Verstuurd naar {count} mensen",
+  "example.ask.count": "{count} van {total} hebben geantwoord",
+  "example.ask.asked": "gevraagd",
+  "example.ask.askedCrew": "gevraagd, met eigen ploeg",
+  "example.ask.yes": "ja",
+  "example.ask.no": "nee",
+  "example.plan.open": "Open",
+  "example.dossier.role": "Elf over de rol",
+  "example.dossier.person": "Twee over de persoon",
+  "example.dossier.q1": "Wie bepaalt hoe het werk wordt uitgevoerd?",
+  "example.dossier.q2": "Voor hoeveel opdrachtgevers werkt deze persoon, afgaand op zijn ondernemers-intake?",
+  "example.dossier.signedVia": "{day} · via de link in zijn mail"
 }

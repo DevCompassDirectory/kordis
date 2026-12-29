@@ -1,9 +1,10 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderToString } from "react-dom/server";
 import { MemoryRouter } from "react-router";
 import { type SectionBlock, type SectionLayout, sectionOrderErrors } from "~/site/blocks/Section";
-import { stubReducedMotion } from "~/test/browser";
+import { stubMedia } from "~/test/browser";
+import { seeded } from "./home/motion";
 import { renderUi } from "~/test/render";
 import HomePage from "./HomePage";
 import { bannedWords } from "~shared/wording.ts";
@@ -14,8 +15,12 @@ afterEach(() => {
   vi.resetModules();
 });
 
-function renderHome(reduced = true) {
-  stubReducedMotion(reduced);
+// A query of the tour asks for no-preference; one of Reveal for reduce. A width matches, as on a wide screen.
+const still = (query: string) => (query.includes("no-preference") ? false : query.includes("reduce") ? true : query.includes("min-width"));
+const moving = (query: string) => (query.includes("no-preference") ? true : query.includes("reduce") ? false : query.includes("min-width"));
+
+function renderHome() {
+  stubMedia(still);
   return renderUi(<HomePage />);
 }
 
@@ -38,12 +43,13 @@ describe("Home", () => {
       "head#hoe",
       "two",
       "two",
-      "board#planbord",
+      "board",
       "roles#wie",
       "two#dossier",
       "end#pilot",
     ]);
     expect(sectionOrderErrors(blocks(container))).toEqual([]);
+    expect(container.querySelector("section[data-layout=board] #planbord")).not.toBeNull();
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Van een vraag aan je ploeg tot een rond project.");
   });
@@ -104,10 +110,10 @@ describe("Home", () => {
     const { container } = renderHome();
     const coloured = [...container.querySelectorAll("[class*='outcome-']")];
     expect(coloured.length).toBeGreaterThan(0);
-    for (const node of coloured) expect(node.closest("[data-example=dossier]")).not.toBeNull();
-    expect(container.querySelectorAll("[data-outcome]")).toHaveLength(3);
+    for (const node of coloured) expect(node.closest("[data-example=dossier], [data-pane=dossier]")).not.toBeNull();
+    expect(container.querySelectorAll("[data-example=dossier] [data-outcome]")).toHaveLength(3);
     expect(container.querySelector("[data-busy]")!.className).not.toMatch(/outcome|danger|warning|red|orange/);
-    const double = container.querySelector("#planbord [data-bar=double]");
+    const double = container.querySelector("section[data-layout=board] [data-bar=double]");
     expect(double).not.toBeNull();
     expect(double!.className).not.toMatch(/danger|red/);
   });
@@ -128,5 +134,76 @@ describe("Home", () => {
     const text = (container.textContent ?? "").toLowerCase();
     for (const word of bannedWords) expect(text).not.toContain(word);
     expect(container.textContent).not.toMatch(/[!—–]/);
+  });
+
+  it("has its own window per step in the end state when it stands still, and no window that follows", () => {
+    const { container } = renderHome();
+    const tour = container.querySelector<HTMLElement>("[data-tour]")!;
+    expect(tour.dataset.tour).toBe("still");
+    const steps = [...container.querySelectorAll("#hoe [data-step]")];
+    expect(steps[1]).toHaveTextContent("5 van 6 hebben geantwoord");
+    expect(steps[2]!.querySelector("[data-pane=plan] [data-count]")).toHaveTextContent("Vast 8Voorlopig 2Open 0");
+    expect(steps[3]).toHaveTextContent("Getekend door Sven de Vries");
+    for (const step of steps) expect(step.getAttribute("data-state")).toMatch(/current|next/);
+    expect(container.querySelector("[data-tour-stage]")).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("follows the scroll on a large screen: the step, the tab and the counts", async () => {
+    stubMedia(moving);
+    vi.stubGlobal("innerHeight", 1000);
+    // p = (620 - top) / 800: Opzet is done, Uitvragen is halfway, the rest has not started.
+    const tops: Record<string, number> = { "1": -900, "2": 220, "3": 900, "4": 1900 };
+    const rect = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      const top = tops[(this as HTMLElement).dataset?.step ?? ""] ?? 5000;
+      return { top, bottom: top + 1000, height: 1000, left: 0, right: 0, width: 0, x: 0, y: top, toJSON: () => ({}) } as DOMRect;
+    });
+    const { container } = renderUi(<HomePage />);
+    const stage = container.querySelector("[data-tour-stage]")!;
+    await waitFor(() => expect(container.querySelector<HTMLElement>("[data-tour]")!.dataset.tour).toBe("live"));
+    await waitFor(() => expect(container.querySelector("[data-step='2']")).toHaveAttribute("data-state", "current"));
+    expect(container.querySelector("[data-step='1']")).toHaveAttribute("data-state", "past");
+    expect([...stage.querySelectorAll("[data-current]")].map((node) => node.textContent)).toContain("Uitvragen");
+    expect(stage.querySelector("[data-pane=ask] [data-count]")).toHaveTextContent("4 van 6 hebben geantwoord");
+    expect(stage.querySelector("[data-pane=plan] [data-count]")).toHaveTextContent("Vast 0Voorlopig 0Open 10");
+    expect(container.querySelectorAll("[data-step='2'] li[data-on]")).toHaveLength(2);
+    rect.mockRestore();
+  });
+
+  it("lands the board in depth on its place with the same chance every time", async () => {
+    const first = seeded(150127);
+    const again = seeded(150127);
+    expect([first(), first(), first()]).toEqual([again(), again(), again()]);
+    stubMedia(moving);
+    vi.stubGlobal("innerHeight", 1000);
+    // The pin has no height in happy-dom, so the run is the whole block: 0.86 of it down is the end.
+    const rect = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      const depth = (this as HTMLElement).dataset?.depth !== undefined;
+      const top = depth ? -1720 : 5000;
+      return { top, bottom: top + 2000, height: depth ? 2000 : 0, left: 0, right: 0, width: 0, x: 0, y: top, toJSON: () => ({}) } as DOMRect;
+    });
+    const { container } = renderUi(<HomePage />);
+    await waitFor(() => expect(container.querySelector<HTMLElement>("[data-depth]")!.dataset.depth).toBe("live"));
+    const bars = [...container.querySelectorAll<HTMLElement>("[data-depth] [data-bar]")];
+    expect(bars.length).toBeGreaterThan(0);
+    for (const bar of bars) {
+      expect(bar.style.transform).toBe("");
+      expect(bar.style.opacity).toBe("1.000");
+    }
+    for (const note of container.querySelectorAll<HTMLElement>("[data-fragment]")) expect(note.style.opacity).toBe("0.000");
+    rect.mockRestore();
+  });
+
+  it("goes once more to the anchor in the address after loading", async () => {
+    stubMedia(still);
+    window.history.replaceState(null, "", "/#dossier");
+    const scroll = vi.fn();
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scroll;
+    renderUi(<HomePage />);
+    await act(() => new Promise((done) => requestAnimationFrame(() => done(undefined))));
+    await waitFor(() => expect(scroll).toHaveBeenCalled());
+    expect((scroll.mock.contexts[0] as HTMLElement).id).toBe("dossier");
+    Element.prototype.scrollIntoView = original;
+    window.history.replaceState(null, "", "/");
   });
 });

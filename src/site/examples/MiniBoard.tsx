@@ -45,8 +45,8 @@ export function MiniBoard({ rows = eBoard, days = eBoardDays }: { rows?: EBoardR
         aria-label={text("site.example.window.board")}
         className={cx("overflow-x-auto rounded-[14px] bg-surface shadow-window", focusRing)}
       >
-        <div aria-hidden="true" className="min-w-[820px] px-3.5 pt-2.5 pb-3.5 text-[13px] text-text-primary">
-          <div className={grid}>
+        <div aria-hidden="true" data-board-inner="" className="min-w-[820px] px-3.5 pt-2.5 pb-3.5 text-[13px] text-text-primary">
+          <div data-board-head="" className={grid}>
             <span />
             {days.map((day) => (
               <span key={day} className="px-2 py-1.5 text-[12px] text-text-muted">
@@ -58,7 +58,7 @@ export function MiniBoard({ rows = eBoard, days = eBoardDays }: { rows?: EBoardR
             const two = overlaps(row);
             return (
               <div key={index} data-board-row="" className={cx(grid, "border-t border-border-faint py-1.5", two ? "min-h-[72px]" : "min-h-[46px]")}>
-                <span className="col-start-1 row-start-1 truncate px-2 font-semibold">{row.name ?? text("site.example.state.open")}</span>
+                <span data-board-name="" className="col-start-1 row-start-1 truncate px-2 font-semibold">{row.name ?? text("site.example.state.open")}</span>
                 {row.bars.map((item, at) => (
                   <i
                     key={at}

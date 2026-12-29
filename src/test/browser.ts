@@ -42,3 +42,16 @@ export function stubIntersection() {
     },
   };
 }
+
+/**
+ * Answers every media query with this function, for a query that asks for motion and for less of it
+ * at once, as the tour of Home does (O.17). stubReducedMotion reads such a query as asking for less.
+ */
+export function stubMedia(matches: (query: string) => boolean) {
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: matches(query),
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+}

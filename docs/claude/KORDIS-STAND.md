@@ -159,7 +159,9 @@ Dit document zegt waar we staan, wat er is besloten en wat de volgende stappen z
 | O.14 | gebouwd op 29-12: `PilotEnd` sluit Functies, Mensen en dossiers, Planning, Prijzen, Veelgestelde vragen, de drie doelgroepen en een artikel af, met de plek van de pagina en Inloggen. Na de pilot Begin met Kordis (`site.end.title.open`). Planning van `planning-join` naar `planning-end`. De gloed van de opening is weg en `check-build` faalt op een verloop |
 | O.15 | gebouwd op 29-12: `SiteWindow` met `MiniSide`, `MiniProjectHead`, `MiniTabs`, `MiniShift`, `MiniSlot`, `MiniPerson`, `MiniBoard` en `TeamWindow`, met de gegevens van E in `fixtures.ts`. De delen volgen de breedte van het venster. `AppExample` staat in een venster; `project-people` heet `project-dossiers`. Token `--elevation-window`. `save-post` moet opnieuw in het project, na akkoord van Pascal |
 | O.16 | gebouwd op 29-12: Home in de volgorde van E met `HomeIntro`, `PlanStage`, `BeforeAfter`, `TourSteps`, `HoldBlock`, `LeaveBlock`, het Planbord, `RolesGrid`, `DossierBlock` en `PilotEnd` met Gebouwd vanuit de praktijk. TEKSTEN-SITE 2 opnieuw uit E, A01 opnieuw. `Doors`, `DossierHalves`, `MoreCards` en `RoadAhead` weg |
-| Volgende | O.17: Home, deel twee (OMBOUWPLAN Deel H). U.8b, U.8c en U.8d blijven open voor OG Opruimen |
+| O.17 | gebouwd op 29-12: de rondleiding op `#hoe` (`Tour`, `TourStep`, `TourWindow`, vier panelen) en het Planbord in de diepte op `#planbord` (`BoardDepth`, zaadwaarde 150127). De hoogtes in de varianten `tour:` en `depth:`, na het laden nog een keer naar het anker. Woorden van de vensters in `site.example.*` |
+| O.17b | voorbereid op 29-12: Home naar homepage F (`proef/bezoeker/home-F.html`), na akkoord van Pascal op de proef. Nog niet gebouwd |
+| Volgende | O.18: de lijst van beweringen en Functies (OMBOUWPLAN Deel H). U.8b, U.8c en U.8d blijven open voor OG Opruimen |
 
 ## 1. Waar we staan
 

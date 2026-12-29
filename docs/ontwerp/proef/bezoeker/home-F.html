@@ -1,0 +1,624 @@
+<!--
+  Proef F: Home als verkoper. Gebouwd op E (dezelfde stijl, de rondleiding, het Planbord, het dossier), met een ander verhaal:
+  eerst de pijn, dan de oplossing, dan het bewijs.
+  - Opening: de kop zegt wat het is (planning voor evenementen) en welke pijn weg is (rondje bellen). Over Inplannen heen een
+    telefoon waarop een zzp'er de vraag krijgt en ja zegt.
+  - Gebouwd vanuit de praktijk staat direct onder de opening: het eerste bewijs dat we hebben.
+  - Herken je dit: drie momenten uit de praktijk (de vraag tien keer stellen, twee klussen op een dag, iemand ziek), elk als een
+    gesprek dat zich afspeelt als het in beeld komt. Ook op een telefoon.
+  - Probeer het zelf: iemand meldt zich ziek, jij kiest de voorgedragen naam of vraagt de plek uit. Er wordt niets verstuurd.
+  - Daarna wat al in E stond: tot wanneer een ja geldt, de rondleiding, het dossier (eerder dan in E), het Planbord, wie ziet wat.
+  - Een plek voor een uitspraak van een pilotbedrijf. Leeg en gemarkeerd: er komt nooit een verzonnen uitspraak.
+  Het voorbeeld Iemand ziek staat in een venster met drie stappen. Het dossier en Iedereen ziet zijn eigen deel lopen op een groot scherm
+  mee met het scrollen: de vragen vullen zich, de uitkomst en de handtekening komen erbij, en rechts wisselt het scherm per rol.
+  Op een telefoon staan ze onder elkaar en bouwen ze zich op als ze in beeld komen.
+  Beweging bij het scrollen: het venster in de opening kantelt rechtop en de telefoon komt sneller omhoog; koppen schuiven omhoog
+  uit een rand; twee klussen botsen op dezelfde dag; wie niet opneemt wordt doorgestreept; de dagen van vasthouden lopen vol;
+  de zin Met Kordis staat het op een plek licht woord voor woord op. Alleen transform en opacity; met minder beweging staat alles stil.
+  Alles wat Kordis hier doet, staat al in de paginadocumenten. Geen cijfers, geen klanten, geen beloftes die er niet zijn.
+  Weggelaten uit E: Zoals nu en Met Kordis (Herken je dit vertelt het beter) en het losse blok Afmelden (nu Probeer het zelf).
+  Vergeleken op Mobbin: 7shifts (de kop zegt voor wie), Partiful (de pijn letterlijk: geen rommelige groepsapps),
+  Calendly en Intercom (een echte uitspraak als hart van de pagina).
+-->
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Planning en afspraken voor de evenementensector (proef F)</title>
+<meta name="description" content="Vraag je netwerk in een keer wie er kan, zie alle antwoorden op een plek en leg per klus vast hoe jullie werken.">
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="font-A.css">
+<link rel="stylesheet" href="menu.css">
+<link rel="stylesheet" href="home-E.css">
+<link rel="stylesheet" href="home-F.css">
+<script src="menu.js" defer></script>
+</head>
+<body data-party="bezoeker" data-page="home-F" class="site">
+
+<header class="a-hero e-hero">
+  <div class="a-wrap">
+    <nav class="menu a-menu" data-ts-menu aria-label="Hoofdmenu">
+      <a href="home-F.html" rel="home" aria-current="page" class="a-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M9 7v10M9 12l6-5M10.5 11l4.5 6"/></svg>Kordis</a>
+      <a href="#herken">Waarom</a>
+      <a href="#hoe">Zo werkt het</a>
+      <a href="#planbord">Planbord</a>
+      <a href="#dossier">Het dossier</a>
+      <a href="#pilot">De pilot</a>
+      <a href="../bedrijf/startpunt.html" data-ts-keep class="a-login">Inloggen</a>
+    </nav>
+  </div>
+
+  <div class="a-wrap e-intro">
+    <h1 class="ts-title"><span>Planning voor evenementen,</span> <span>zonder rondje bellen.</span></h1>
+    <p class="a-lead">Kordis is planning en afspraken voor de evenementensector. Je vraagt je netwerk in een keer wie er kan, ziet per shift wie ja zei en legt per klus vast hoe jullie samenwerken.</p>
+    <div class="a-cta">
+      <a class="a-btn" href="#" onclick="proefSay('De aanmelding voor de pilot maken we later als scherm.');return false">Meld je aan als pilot</a>
+      <a class="a-btn a-ghost" href="#hoe">Bekijk hoe het werkt</a>
+    </div>
+    <p class="a-note">Gratis voor zzp'ers. Tot oktober 2027 werken we met een klein aantal uitgenodigde bedrijven.</p>
+  </div>
+
+  <div class="a-wrap">
+    <figure class="a-stage e-stage f-stage">
+      <div class="a-win" aria-label="Voorbeeld van Inplannen in Kordis" role="img">
+        <div class="a-bar"><i></i><i></i><i></i><span>Festival Zuid</span></div>
+        <div class="a-app">
+          <div class="a-side" aria-hidden="true">
+            <b>Meers EventSupport</b>
+            <span>Startpunt</span><span class="on">Projecten</span><span>Planbord</span><span>Agenda</span><span>Netwerk</span><span>Dossiers</span>
+          </div>
+          <div class="a-main">
+            <div class="a-ptop">
+              <div><small>Projecten / </small><b>Festival Zuid</b></div>
+              <span class="a-chip">vr 15 tot zo 17 jan · Eindhoven</span>
+            </div>
+            <div class="a-ptabs" aria-hidden="true"><span>Opzet</span><span>Uitvragen</span><span class="on">Inplannen</span><span>Dossiers</span></div>
+            <div class="a-plan">
+              <div class="a-shifts">
+                <div class="a-shift">
+                  <div class="a-sh"><b>vr 15 jan</b><span>Opbouw · 07:30 tot 17:00 · Podiumbouwer</span><em>4 van 4</em></div>
+                  <div class="a-slots"><span class="fix">Sven de Vries<i>Vast</i></span><span class="fix">Anna Bakker<i>Vast</i></span><span class="fix">Tom Smit<i>Vast</i></span><span>Ruben Jansen<i>Voorlopig</i></span></div>
+                </div>
+                <div class="a-shift">
+                  <div class="a-sh"><b>za 16 jan</b><span>Opbouw · 08:00 tot 17:00 · Podiumbouwer</span><em>3 van 4</em></div>
+                  <div class="a-slots"><span class="fix">Sven de Vries<i>Vast</i></span><span class="fix">Anna Bakker<i>Vast</i></span><span>Mark Jansen<i>Voorlopig</i></span><span class="open">Open plek<i>sleep iemand hierheen</i></span></div>
+                </div>
+                <div class="a-shift">
+                  <div class="a-sh"><b>zo 17 jan</b><span>Afbouw · 18:00 tot 23:00 · Heftruckchauffeur</span><em>2 van 2</em></div>
+                  <div class="a-slots"><span class="fix">Kees Bos<i>Vast</i></span><span>Mila de Groot<i>Voorlopig</i></span></div>
+                </div>
+              </div>
+              <div class="a-can">
+                <div class="a-can-h">Wie kan <span>3</span></div>
+                <div class="a-p e-lift"><span class="a-av">MJ</span><div><b>Mark Jansen</b><small>ja op vr, za · vast tot di 12 jan</small></div></div>
+                <div class="a-p"><span class="a-av a-blue">DK</span><div><b>Daan Kok</b><small>via Alexandra Vlad · ja op za</small></div></div>
+                <div class="a-p a-dim"><span class="a-av a-grey">LV</span><div><b>Lotte Visser</b><small>nog geen antwoord</small></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="f-phone" aria-hidden="true">
+        <div class="f-ph-top"><b>Kordis</b><span>09:41</span></div>
+        <div class="f-ph-card">
+          <small>Meers EventSupport vraagt</small>
+          <b class="f-ph-t">Festival Zuid · Podiumbouwer</b>
+          <div class="f-ph-row"><span>vr 15 jan<small>07:30 tot 17:00</small></span><i class="f-yes">ja</i></div>
+          <div class="f-ph-row"><span>za 16 jan<small>08:00 tot 17:00</small></span><i class="f-yes">ja</i></div>
+          <div class="f-ph-send">Verstuurd. Je houdt de klus vast tot di 12 jan.</div>
+        </div>
+      </div>
+      <figcaption>Voorbeeld. Inplannen bij de planner, en de vraag op de telefoon van een zzp'er.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<main>
+
+  <!-- 2. Wie het maakt. Vroeg op de pagina, want het is het eerste bewijs dat we hebben. -->
+  <section class="f-made" aria-label="Wie Kordis maakt">
+    <div class="a-wrap f-made-in a-rv">
+      <p><b>Gebouwd vanuit de praktijk.</b> Kordis is gemaakt door iemand die zelf in de evenementensector werkt. We kennen de planning op een bierviltje en de afspraak aan de telefoon.</p>
+    </div>
+  </section>
+
+  <!-- 3. Herken je dit? Drie momenten waarop het nu misgaat. Elk gesprek speelt zich af als het in beeld komt. -->
+  <section class="a-sec f-pains" id="herken" aria-labelledby="h-t">
+    <div class="a-wrap">
+      <div class="a-head a-rv">
+        <h2 id="h-t">Herken je dit?</h2>
+        <p>Drie momenten waarop plannen nu tijd kost. Niet omdat je het slecht doet, maar omdat alles in losse berichten staat.</p>
+      </div>
+
+      <div class="a-two f-pain">
+        <div class="a-text a-rv">
+          <h3>Je vraagt het tien keer</h3>
+          <p>Een appje aan de groep, een mail, nog een appje. Wie kan vrijdag, wie kan zaterdag? Wat iemand antwoordde, houd je bij op een briefje of in een lijst naast je mail.</p>
+        </div>
+        <div class="a-tint a-tint-warm f-chat f-seq a-rv" aria-hidden="true">
+          <div class="f-chat-h"><b>Crew Festival Zuid</b><small>12 deelnemers</small></div>
+          <p class="f-me">Wie kan vr 15 en za 16 jan, opbouw Festival Zuid?</p>
+          <p><b>Sven</b>vr wel</p>
+          <p><b>Anna</b>Allebei 👍</p>
+          <p><b>Mark</b>za misschien, ik laat het je weten</p>
+          <p class="f-me">Heeft er iemand een heftruckcertificaat?</p>
+          <p><b>Kees</b>Ik, maar alleen zondag</p>
+          <span class="f-memo">vr: Sven, Anna<br>za: Anna, Mark??<br>zo: Kees</span>
+        </div>
+      </div>
+
+      <div class="a-two a-flip f-pain">
+        <div class="a-text a-rv">
+          <h3>Twee klussen op een dag</h3>
+          <p>Iemand zegt ja in de groepsapp, maar zet het niet in zijn agenda. Een week later zegt hij ook ja tegen een ander bedrijf. Je merkt het pas op de dag zelf.</p>
+        </div>
+        <div class="a-tint a-tint-warm f-chat f-seq a-rv" aria-hidden="true">
+          <div class="f-chat-h"><b>Daan Kok</b><small>berichten van twee bedrijven</small></div>
+          <p><b>Licht &amp; Klank</b>Kun je vr 15 jan bij Beurs Noord?</p>
+          <p class="f-me">Ja hoor</p>
+          <p><b>Meers EventSupport</b>Vr 15 jan Festival Zuid, ben je erbij?</p>
+          <p class="f-me">Ja, ik ben erbij</p>
+          <div class="f-clash"><span>vr 15 jan</span><i>Beurs Noord</i><i>Festival Zuid</i></div>
+        </div>
+      </div>
+
+      <div class="a-two f-pain">
+        <div class="a-text a-rv">
+          <h3>Iemand is ziek, en je belt de lijst af</h3>
+          <p>Om zes uur 's ochtends een appje: ik ben ziek. Jij begint bovenaan je lijst en belt tot er iemand opneemt. Ondertussen begint de opbouw.</p>
+        </div>
+        <div class="a-tint a-tint-warm f-chat f-seq a-rv" aria-hidden="true">
+          <div class="f-chat-h"><b>Sven de Vries</b><small>za 16 jan · 06:04</small></div>
+          <p><b>Sven</b>Sorry, ik ben ziek. Ik kan vandaag niet komen.</p>
+          <ul class="f-calls">
+            <li><span>Mark Jansen</span><em>geen gehoor</em></li>
+            <li><span>Ruben Jansen</span><em>voicemail</em></li>
+            <li><span>Lotte Visser</span><em>geen gehoor</em></li>
+            <li class="f-ringing"><span>Kees Bos</span><em>bellen</em></li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="f-turn a-rv">Met Kordis staat het op een plek.</p>
+    </div>
+  </section>
+
+  <!-- 4. Probeer het zelf: iemand meldt zich ziek. Een werkend voorbeeld, er wordt niets verstuurd. -->
+  <section class="a-sec a-line f-try" id="ziek" aria-labelledby="z-t">
+    <div class="a-wrap a-two">
+      <div class="a-text a-rv">
+        <h2 id="z-t">Iemand ziek? Je vraagt het in een keer</h2>
+        <p>Meldt iemand zich af, dan hoor je het direct. Draagt hij iemand voor, dan zie je die naam. Of je vraagt de open plek in een keer uit aan je netwerk, en de antwoorden komen binnen op een plek. Jij kiest wie de plek krijgt.</p>
+        <p class="a-fine">Probeer het zelf. Er wordt niets verstuurd.</p>
+      </div>
+      <div class="a-tint a-rv">
+        <div class="f-demo" data-demo>
+          <div class="f-d-bar"><i></i><i></i><i></i><span>Festival Zuid · Inplannen</span><small>Voorbeeld</small></div>
+          <div class="f-d-in">
+            <ol class="f-d-steps" aria-label="Stappen">
+              <li data-d-step="0" class="on">Afmelding</li>
+              <li data-d-step="1">Oplossen</li>
+              <li data-d-step="2">Rond</li>
+            </ol>
+            <div class="f-d-h"><div><b>za 16 jan</b><small>Opbouw · 08:00 tot 17:00 · Podiumbouwer</small></div><em data-d-count>4 van 4</em></div>
+            <div class="a-slots f-d-slots">
+              <span class="fix" data-d-slot>Sven de Vries<i>Vast</i></span>
+              <span class="fix">Anna Bakker<i>Vast</i></span>
+              <span class="fix">Mark Jansen<i>Vast</i></span>
+              <span class="fix">Daan Kok<i>Vast</i></span>
+            </div>
+            <div class="f-d-body" aria-live="polite" data-d-body></div>
+          </div>
+        </div>
+        <p class="a-cap">Voorbeeld. Klik door de stappen.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="b-tour" id="hoe" aria-labelledby="t-t" data-tour>
+    <div class="a-wrap">
+      <div class="b-tour-head a-head">
+        <h2 id="t-t">Zo komt een project rond</h2>
+        <p>Een project, Festival Zuid, van de eerste rol tot de laatste handtekening. Scroll mee en kijk wat er in Kordis gebeurt.</p>
+      </div>
+      <div class="b-tour-grid">
+        <div class="b-steps">
+
+          <!-- Stap 1 -->
+          <article class="b-step" id="stap-opzet" data-step aria-labelledby="s1-t">
+            <div class="b-step-t">
+              <span class="b-step-n">Stap 1 van 4</span>
+              <h3 id="s1-t">Opzet</h3>
+              <p>Je zet in het project welke rollen je nodig hebt, op welke dagen, en per dag de shifts met hun tijden. Zo weet je precies hoeveel plekken er te vullen zijn.</p>
+              <ol class="b-beats">
+                <li data-at=".08">Twee rollen, met de certificaten die erbij horen</li>
+                <li data-at=".32">Drie dagen, van vrijdag tot zondag</li>
+                <li data-at=".7">Tien plekken, klaar om uit te vragen</li>
+              </ol>
+            </div>
+            <div class="b-shot" aria-hidden="true">
+              <div class="b-win">
+                <div class="b-bar"><span>Festival Zuid</span><small>Voorbeeld</small></div>
+                <div class="b-app">
+                  <div class="b-side"><b>Meers EventSupport</b><span>Startpunt</span><span class="is-cur">Projecten</span><span>Planbord</span><span>Agenda</span><span>Netwerk</span><span>Dossiers</span></div>
+                  <div class="b-main">
+                    <div class="b-ph"><div><small>Projecten /</small> <b>Festival Zuid</b></div><span class="b-pill">vr 15 tot zo 17 jan · Eindhoven</span></div>
+                    <div class="b-tabs"><span class="is-cur">Opzet</span><span>Uitvragen</span><span>Inplannen</span><span>Dossiers</span></div>
+                    <div class="b-panes">
+                      <div class="b-pane" data-kind="opzet">
+                        <div class="b-lbl">Rollen</div>
+                        <div class="b-rolerow">
+                          <span class="b-role" data-at=".08"><b>Podiumbouwer</b><small>VCA Basis</small></span>
+                          <span class="b-role" data-at=".18"><b>Heftruckchauffeur</b><small>Heftruckcertificaat</small></span>
+                        </div>
+                        <div class="b-lbl">Dagen en shifts</div>
+                        <div class="b-dayrow" data-at=".32"><b>vr 15 jan</b><span class="b-shift" data-at=".4">Opbouw · 07:30 tot 17:00</span><span class="b-need" data-at=".44">4 × Podiumbouwer</span></div>
+                        <div class="b-dayrow" data-at=".46"><b>za 16 jan</b><span class="b-shift" data-at=".52">Opbouw · 08:00 tot 17:00</span><span class="b-need" data-at=".56">4 × Podiumbouwer</span></div>
+                        <div class="b-dayrow" data-at=".58"><b>zo 17 jan</b><span class="b-shift" data-at=".63">Afbouw · 18:00 tot 23:00</span><span class="b-need" data-at=".66">2 × Heftruckchauffeur</span></div>
+                        <div class="b-total" data-at=".7"><span>3 shifts · 10 plekken</span><span class="b-fake">Vraag je netwerk</span></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Stap 2 -->
+          <article class="b-step" id="stap-uitvragen" data-step aria-labelledby="s2-t">
+            <div class="b-step-t">
+              <span class="b-step-n">Stap 2 van 4</span>
+              <h3 id="s2-t">Uitvragen</h3>
+              <p>Een vraag gaat in een keer naar je netwerk. Ieder antwoordt per shift, ook wie zijn eigen ploeg meebrengt. Jij ziet de antwoorden binnenkomen, op een plek.</p>
+              <ol class="b-beats">
+                <li data-at=".05">De vraag gaat naar zes mensen</li>
+                <li data-at=".2">Ja of nee per shift, met hoe lang een ja geldt</li>
+                <li data-at=".62">Alexandra stuurt twee mensen uit haar ploeg</li>
+              </ol>
+            </div>
+            <div class="b-shot" aria-hidden="true">
+              <div class="b-win">
+                <div class="b-bar"><span>Festival Zuid</span><small>Voorbeeld</small></div>
+                <div class="b-app">
+                  <div class="b-side"><b>Meers EventSupport</b><span>Startpunt</span><span class="is-cur">Projecten</span><span>Planbord</span><span>Agenda</span><span>Netwerk</span><span>Dossiers</span></div>
+                  <div class="b-main">
+                    <div class="b-ph"><div><small>Projecten /</small> <b>Festival Zuid</b></div><span class="b-pill">vr 15 tot zo 17 jan · Eindhoven</span></div>
+                    <div class="b-tabs"><span>Opzet</span><span class="is-cur">Uitvragen</span><span>Inplannen</span><span>Dossiers</span></div>
+                    <div class="b-panes">
+                      <div class="b-pane" data-kind="ask">
+                        <div class="b-sent" data-at=".05"><span>Verstuurd naar 6 mensen</span><span class="b-count" data-count>5 van 6 hebben geantwoord</span></div>
+                        <div class="b-ask">
+                          <div class="b-ah"><span></span><span>vr 15</span><span>za 16</span><span>zo 17</span></div>
+                          <div class="b-ans" data-at=".2"><span class="b-av">SV</span><div class="b-who"><b>Sven de Vries</b><small><em class="w">gevraagd</em><em class="g">ja op vr en za</em></small></div><i class="y">ja</i><i class="y">ja</i><i class="na"></i></div>
+                          <div class="b-ans" data-at=".3"><span class="b-av">AB</span><div class="b-who"><b>Anna Bakker</b><small><em class="w">gevraagd</em><em class="g">ja op vr en za</em></small></div><i class="y">ja</i><i class="y">ja</i><i class="na"></i></div>
+                          <div class="b-ans" data-at=".4"><span class="b-av">MJ</span><div class="b-who"><b>Mark Jansen</b><small><em class="w">gevraagd</em><em class="g">vast tot di 12 jan</em></small></div><i class="y">ja</i><i class="y">ja</i><i class="na"></i></div>
+                          <div class="b-ans" data-at=".5"><span class="b-av">RJ</span><div class="b-who"><b>Ruben Jansen</b><small><em class="w">gevraagd</em><em class="g">ja op vr, nee op za</em></small></div><i class="y">ja</i><i class="n">nee</i><i class="na"></i></div>
+                          <div class="b-ans" data-at=".62"><span class="b-av c">AV</span><div class="b-who"><b>Alexandra Vlad</b><small><em class="w">gevraagd, met eigen ploeg</em><em class="g">Daan Kok op za, Mila de Groot op zo</em></small></div><i class="na"></i><i class="y">ja</i><i class="y">ja</i></div>
+                          <div class="b-ans is-wait"><span class="b-av g">LV</span><div class="b-who"><b>Lotte Visser</b><small><em class="w">nog geen antwoord</em></small></div><i class="na"></i><i class="na"></i><i class="na"></i></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Stap 3 -->
+          <article class="b-step" id="stap-inplannen" data-step aria-labelledby="s3-t">
+            <div class="b-step-t">
+              <span class="b-step-n">Stap 3 van 4</span>
+              <h3 id="s3-t">Inplannen</h3>
+              <p>Je zet mensen op hun plek. Eerst voorlopig, en vast als je zeker bent. Je eigen personeel plan je direct in. Wat nog open staat, zie je meteen.</p>
+              <ol class="b-beats">
+                <li data-at=".08">Wie ja zei, zet je op een plek</li>
+                <li data-at=".5">Voorlopig wordt vast als je zeker bent</li>
+                <li data-at=".86">Geen open plek meer</li>
+              </ol>
+            </div>
+            <div class="b-shot" aria-hidden="true">
+              <div class="b-win">
+                <div class="b-bar"><span>Festival Zuid</span><small>Voorbeeld</small></div>
+                <div class="b-app">
+                  <div class="b-side"><b>Meers EventSupport</b><span>Startpunt</span><span class="is-cur">Projecten</span><span>Planbord</span><span>Agenda</span><span>Netwerk</span><span>Dossiers</span></div>
+                  <div class="b-main">
+                    <div class="b-ph"><div><small>Projecten /</small> <b>Festival Zuid</b></div><span class="b-pill">vr 15 tot zo 17 jan · Eindhoven</span></div>
+                    <div class="b-tabs"><span>Opzet</span><span>Uitvragen</span><span class="is-cur">Inplannen</span><span>Dossiers</span></div>
+                    <div class="b-panes">
+                      <div class="b-pane" data-kind="plan">
+                        <div class="b-pday"><div class="b-pdh"><b>vr 15 jan</b><span>Opbouw · 07:30 tot 17:00 · Podiumbouwer</span></div>
+                          <div class="b-slots">
+                            <span class="b-slot" data-at=".08" data-at2=".5"><span class="b-open">Open plek</span><span class="b-fill"><b>Sven de Vries</b><span class="b-sl"><em class="p">Voorlopig</em><em class="v">Vast</em></span></span></span>
+                            <span class="b-slot" data-at=".13" data-at2=".55"><span class="b-open">Open plek</span><span class="b-fill"><b>Anna Bakker</b><span class="b-sl"><em class="p">Voorlopig</em><em class="v">Vast</em></span></span></span>
+                            <span class="b-slot" data-at=".18" data-at2=".6"><span class="b-open">Open plek</span><span class="b-fill"><b>Mark Jansen</b><span class="b-sl"><em class="p">Voorlopig</em><em class="v">Vast</em></span></span></span>
+                            <span class="b-slot" data-at=".23" data-at2=".65"><span class="b-open">Open plek</span><span class="b-fill"><b>Ruben Jansen</b><span class="b-sl"><em class="p">Voorlopig</em><em class="v">Vast</em></span></span></span>
+                          </div>
+                        </div>
+                        <div class="b-pday"><div class="b-pdh"><b>za 16 jan</b><span>Opbouw · 08:00 tot 17:00 · Podiumbouwer</span></div>
+                          <div class="b-slots">
+                            <span class="b-slot" data-at=".28" data-at2=".7"><span class="b-open">Open plek</span><span class="b-fill"><b>Sven de Vries</b><span class="b-sl"><em class="p">Voorlopig</em><em class="v">Vast</em></span></span></span>
+                            <span class="b-slot" data-at=".33" data-at2=".74"><span class="b-open">Open plek</span><span class="b-fill"><b>Anna Bakker</b><span class="b-sl"><em class="p">Voorlopig</em><em class="v">Vast</em></span></span></span>
+                            <span class="b-slot" data-at=".38" data-at2=".78"><span class="b-open">Open plek</span><span class="b-fill"><b>Mark Jansen</b><span class="b-sl"><em class="p">Voorlopig</em><em class="v">Vast</em></span></span></span>
+                            <span class="b-slot" data-at=".43"><span class="b-open">Open plek</span><span class="b-fill"><b>Daan Kok</b><span class="b-sl"><em class="p">Voorlopig</em><em class="v">Vast</em></span></span></span>
+                          </div>
+                        </div>
+                        <div class="b-pday"><div class="b-pdh"><b>zo 17 jan</b><span>Afbouw · 18:00 tot 23:00 · Heftruckchauffeur</span></div>
+                          <div class="b-slots">
+                            <span class="b-slot" data-at=".46" data-at2=".82"><span class="b-open">Open plek</span><span class="b-fill"><b>Kees Bos</b><span class="b-sl"><em class="p">Voorlopig</em><em class="v">Vast</em></span></span></span>
+                            <span class="b-slot" data-at=".48"><span class="b-open">Open plek</span><span class="b-fill"><b>Mila de Groot</b><span class="b-sl"><em class="p">Voorlopig</em><em class="v">Vast</em></span></span></span>
+                          </div>
+                        </div>
+                        <div class="b-tally" data-count><span>Vast <b>8</b></span><span>Voorlopig <b>2</b></span><span>Open <b>0</b></span></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Stap 4 -->
+          <article class="b-step" id="stap-dossiers" data-step aria-labelledby="s4-t">
+            <div class="b-step-t">
+              <span class="b-step-n">Stap 4 van 4</span>
+              <h3 id="s4-t">Dossiers</h3>
+              <p>Per persoon zie je de uitkomst, en de zzp'er tekent via een link. Hoe het dossier werkt, lees je verderop.</p>
+              <ol class="b-beats">
+                <li data-at=".1">Per persoon een dossier</li>
+                <li data-at=".4">De uitkomst, met de gezichtspunten erbij</li>
+              </ol>
+            </div>
+            <div class="b-shot" aria-hidden="true">
+              <div class="b-win">
+                <div class="b-bar"><span>Festival Zuid</span><small>Voorbeeld</small></div>
+                <div class="b-app">
+                  <div class="b-side"><b>Meers EventSupport</b><span>Startpunt</span><span class="is-cur">Projecten</span><span>Planbord</span><span>Agenda</span><span>Netwerk</span><span>Dossiers</span></div>
+                  <div class="b-main">
+                    <div class="b-ph"><div><small>Projecten /</small> <b>Festival Zuid</b></div><span class="b-pill">vr 15 tot zo 17 jan · Eindhoven</span></div>
+                    <div class="b-tabs"><span>Opzet</span><span>Uitvragen</span><span>Inplannen</span><span class="is-cur">Dossiers</span></div>
+                    <div class="b-panes">
+                      <div class="b-pane" data-kind="dossier">
+                        <div class="b-dh"><span class="b-av">SV</span><div><b>Sven de Vries</b><small>Podiumbouwer · Festival Zuid</small></div></div>
+                        <div class="b-outcome" data-at=".4"><b>Zelfstandig</b><span>De antwoorden wijzen op werken als zelfstandige. Je ziet welke gezichtspunten dat zijn.</span></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+        </div>
+        <div class="b-tour-stage"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Hoe lang een ja geldt -->
+  <div class="a-wrap f-mid">
+    <a class="a-btn" href="#" onclick="proefSay('De aanmelding voor de pilot maken we later als scherm.');return false">Meld je aan als pilot</a>
+    <span>Tijdens de pilot betaal je niets.</span>
+  </div>
+
+  <section class="a-sec" aria-labelledby="d-t">
+    <div class="a-wrap a-two">
+      <div class="a-text a-rv">
+        <h2 id="d-t">Je weet tot wanneer een ja geldt</h2>
+        <p>Een zzp'er zegt zelf hoeveel dagen hij een klus voor je vasthoudt. Bij zijn ja zie je de datum. Twee dagen ervoor krijg je een melding, zodat je op tijd beslist.</p>
+        <p class="a-fine">Komt er bij hem een andere vraag op dezelfde tijd, dan ziet hij dat hij die dag al voor jou vasthoudt.</p>
+      </div>
+      <div class="a-tint a-rv">
+        <div class="a-hold">
+          <div class="a-p"><span class="a-av">MJ</span><div><b>Mark Jansen</b><small>ja op vr 15 en za 16 jan</small></div></div>
+          <p class="a-hold-date">vast tot di 12 jan</p>
+          <div class="a-days" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i class="w"></i><i class="w"></i></div>
+        </div>
+        <div class="a-ping">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <div><b>De ja van Mark Jansen vervalt over twee dagen.</b><small>Festival Zuid · 09:30</small></div>
+        </div>
+        <p class="a-cap">Voorbeeld</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Het dossier als verhaal bij het scrollen: de elf vragen over de rol staan al, twee over de persoon komen erbij,
+       dan de uitkomst en de handtekening. Kleiner, met minder beweging of zonder script staat het dossier in zijn eindstand. -->
+  <section class="a-sec a-dos-sec f-sc f-dos" id="dossier" aria-labelledby="ds-t" data-scrolly="dossier">
+    <div class="f-sc-run">
+      <div class="f-sc-pin">
+        <div class="a-wrap a-two">
+          <div class="a-text">
+            <h2 id="ds-t">Per klus vastgelegd hoe jullie werken</h2>
+            <p>Dertien vragen over hoe er echt gewerkt wordt. Kordis zet de antwoorden naast elkaar, de zzp'er tekent, en bij elke handtekening hoort een bewijsblad.</p>
+            <ol class="f-sc-beats">
+              <li data-at="0">Elf vragen over de rol beantwoord je een keer, als je het project opzet</li>
+              <li data-at=".36">Twee over de persoon, per klus</li>
+              <li data-at=".58">De uitkomst, met de gezichtspunten erbij</li>
+              <li data-at=".78">De zzp'er tekent via de link in zijn mail</li>
+            </ol>
+            <div class="a-vow">
+              <b>Jij beoordeelt. Kordis legt vast.</b>
+              <p>Kordis keurt niets en geeft geen zekerheid over een controle. Je krijgt een dossier dat laat zien wat jullie hebben afgesproken en hoe je tot je oordeel bent gekomen.</p>
+            </div>
+          </div>
+          <div class="a-tint f-sc-stage" aria-hidden="true">
+            <div class="a-doc f-doc">
+              <div class="a-doc-h"><b>Dossier · Sven de Vries</b><small>Festival Zuid · Podiumbouwer</small></div>
+              <div class="f-ticks">
+                <div class="f-tk-row"><span>Over de rol</span><div class="f-tk"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+                <div class="f-tk-row"><span>Over de persoon</span><div class="f-tk f-tk-p"><i></i><i></i></div></div>
+                <em data-dos-count>13 van 13</em>
+              </div>
+              <div class="f-q" data-at=".06"><small>Waarvoor is deze persoon ingehuurd?</small><b>Voor een afgebakende klus met een begin en een eind</b></div>
+              <div class="f-q" data-at=".18"><small>Wie bepaalt hoe het werk wordt uitgevoerd?</small><b>Hij bepaalt zelf de aanpak. Wij spreken af wat er klaar moet zijn.</b></div>
+              <div class="f-q f-q-p" data-at=".42"><small>Voor hoeveel opdrachtgevers werkt hij?</small><b>Vier tot zes, volgens zijn eigen opgave</b></div>
+              <div class="a-o g f-out" data-at=".58"><b>Zelfstandig</b><span>De antwoorden wijzen op werken als zelfstandige. Je ziet welke gezichtspunten dat zijn.</span></div>
+              <div class="f-sig" data-at=".78">
+                <svg viewBox="0 0 160 40"><path pathLength="1" d="M6 30c10-16 18-24 22-20s-8 22-2 20 12-18 18-16-4 14 2 13 10-12 16-11 2 10 8 9 16-10 26-9 20 2 30 0"/></svg>
+                <div><b>Getekend door Sven de Vries</b><small>ma 11 jan · via de link in zijn mail</small></div>
+                <span class="f-proof">Bewijsblad</span>
+              </div>
+            </div>
+            <p class="f-others" data-at=".64">De andere uitkomsten: <span class="f-o-a">Aandachtspunten</span> <span class="f-o-d">Twijfel</span></p>
+            <p class="a-cap">Voorbeeld</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="a-board-sec e-depth" id="planbord" aria-labelledby="pb-t" data-depth>
+    <div class="e-depth-pin">
+      <div class="a-wrap">
+        <div class="a-head e-depth-head">
+          <h2 id="pb-t">Al je projecten in een week</h2>
+          <p>Wat nu in losse berichten, lijstjes en notities staat, valt op het Planbord op zijn plek. Je ziet wie waar staat, waar nog gaten zitten en wie twee keer is ingepland.</p>
+        </div>
+        <div class="a-board-tint e-depth-stage">
+          <div class="e-frags" aria-hidden="true">
+            <span class="e-frag e-f-chat" style="--fx:6%;--fy:12%">Sven, jij staat wo 13 en do 14 op Beurs Noord</span>
+            <span class="e-frag e-f-note" style="--fx:74%;--fy:4%"><b>Festival Zuid</b>Sven en Anna vr tot zo, Mark alleen za?</span>
+            <span class="e-frag e-f-cell" style="--fx:40%;--fy:70%"><i>B4</i>Kees · Expo Hal 3 · ma tot wo</span>
+            <span class="e-frag e-f-chat e-f-me" style="--fx:62%;--fy:62%">Ik sta vr op Beurs Noord, maar za kan ik bij Festival Zuid</span>
+            <span class="e-frag e-f-cell" style="--fx:18%;--fy:58%"><i>C2</i>Anna · Lowlands · ma, di</span>
+          </div>
+          <div class="a-board-scroll" tabindex="0" role="region" aria-label="Voorbeeld van het Planbord, schuif opzij voor de hele week">
+            <div class="a-board">
+              <div class="a-bh"><span></span><span>ma 11</span><span>di 12</span><span>wo 13</span><span>do 14</span><span>vr 15</span><span>za 16</span><span>zo 17</span></div>
+              <div class="a-br"><span>Sven de Vries</span><i class="pv" style="grid-column:4/6">Beurs Noord</i><i class="fx" style="grid-column:6/9">Festival Zuid</i></div>
+              <div class="a-br"><span>Anna Bakker</span><i class="fx" style="grid-column:2/4">Lowlands Opbouw</i><i class="fx" style="grid-column:6/9">Festival Zuid</i></div>
+              <div class="a-br"><span>Mark Jansen</span><i class="pv" style="grid-column:6/8">Festival Zuid</i></div>
+              <div class="a-br"><span>Kees Bos</span><i class="fx" style="grid-column:2/5">Expo Hal 3</i><i class="fx" style="grid-column:8/9">Afbouw</i></div>
+              <div class="a-br a-br-two"><span>Daan Kok</span><i class="pv" style="grid-column:5/7">Beurs Noord</i><i class="dbl" style="grid-column:6/8">Festival Zuid</i></div>
+              <div class="a-br"><span>Open plek</span><i class="op" style="grid-column:7/8">Podiumbouwer</i></div>
+            </div>
+          </div>
+          <div class="a-legend">
+            <span><i class="fx"></i>Vast</span><span><i class="pv"></i>Voorlopig</span><span><i class="op"></i>Open plek</span><span><i class="dbl"></i>Twee keer ingepland</span>
+            <em>Voorbeeld. Daan staat vr 15 jan op twee projecten tegelijk.</em>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Een uitspraak van een pilotbedrijf. Nog leeg: Pascal vult hem in zodra er een echte is.
+       Op de echte site blijft dit blok weg zolang de tekst leeg is. Er komt nooit een verzonnen uitspraak. -->
+  <section class="a-sec f-quote-sec" aria-labelledby="q-t">
+    <div class="a-wrap">
+      <h2 id="q-t" class="f-sr">Wat een pilotbedrijf zegt</h2>
+      <figure class="f-quote a-rv">
+        <span class="f-slot">Plek voor een uitspraak van een pilotbedrijf</span>
+        <blockquote><p>Hier komt wat een pilotbedrijf over Kordis zegt, in zijn eigen woorden.</p></blockquote>
+        <figcaption><span class="a-av a-grey">?</span><div><b>Naam</b><small>Functie · Bedrijf</small></div></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Iedereen ziet zijn eigen deel. Op een groot scherm blijft rechts een scherm staan dat per rol meewisselt
+       terwijl je scrolt. Kleiner staat onder elke rol zijn eigen scherm. -->
+  <section class="a-sec a-line f-sc f-roles" id="wie" aria-labelledby="r-t" data-scrolly="roles">
+    <div class="f-sc-run">
+      <div class="f-sc-pin">
+        <div class="a-wrap">
+          <div class="a-head">
+            <h2 id="r-t">Iedereen ziet zijn eigen deel</h2>
+            <p>Een account per persoon. Je ziet wat voor jou is, en verder niets.</p>
+          </div>
+          <div class="f-roles-grid">
+            <div class="f-roles-list">
+          <article data-role="planner">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+            <h3>Je planner</h3>
+            <p>Ziet per project wie er kan, wie er staat en waar het op wacht. Plant in, maakt vast en bevestigt.</p>
+          </article>
+          <article data-role="zzp">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+            <h3>Een zzp'er</h3>
+            <p>Krijgt de vraag in Kordis of per mail, zegt ja of nee per shift en ziet zijn klussen in zijn agenda.</p>
+          </article>
+          <article data-role="ploeg">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20a6 6 0 0 1 12 0M10 20a6 6 0 0 1 12 0"/></svg>
+            <h3>Met een eigen ploeg</h3>
+            <p>Vraagt zijn mensen door, kiest wie hij stuurt en geeft wijzigingen aan hen door. Zijn mensen zien hun klus, niet jouw prijzen.</p>
+          </article>
+          <article data-role="personeel">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+            <h3>Je eigen personeel</h3>
+            <p>Plan je direct in. Ze zien hun shifts en hun paspoort met certificaten.</p>
+          </article>
+            </div>
+            <div class="f-roles-stage" aria-hidden="true">
+            <div class="f-role-scr" data-role-scr="planner"><div class="f-scr f-scr-win"><div class="f-scr-bar"><i></i><i></i><i></i><span>Meers EventSupport · Startpunt</span></div>
+  <div class="f-scr-in">
+    <div class="f-scr-h"><b>Wat op je wacht</b><span class="a-chip">3</span></div>
+    <div class="f-scr-p"><span class="a-av">MJ</span><div><b>De ja van Mark Jansen vervalt over twee dagen</b><small>Festival Zuid · vr en za</small></div><em class="f-send">Beslissen</em></div>
+    <div class="f-scr-p"><span class="a-av a-grey">?</span><div><b>Open plek op za 16 jan</b><small>Festival Zuid · Podiumbouwer</small></div><em class="f-send">Uitvragen</em></div>
+    <div class="f-scr-p"><span class="a-av a-grey">LV</span><div><b>Lotte Visser heeft nog niet geantwoord</b><small>Festival Zuid · gevraagd voor vr, za en zo</small></div><em class="f-send f-send-g">Herinneren</em></div>
+  </div></div></div>
+            <div class="f-role-scr" data-role-scr="zzp"><div class="f-scr f-scr-phone"><div class="f-ph-top"><b>Sven de Vries</b><span>Agenda</span></div>
+  <div class="f-scr-card">
+    <small>januari</small>
+    <div class="f-ag"><span>ma 11</span><i class="f-ag-free">vrij</i></div>
+    <div class="f-ag"><span>wo 13</span><i>Beurs Noord<small>Licht &amp; Klank</small></i></div>
+    <div class="f-ag"><span>do 14</span><i>Beurs Noord<small>Licht &amp; Klank</small></i></div>
+    <div class="f-ag"><span>vr 15</span><i class="f-ag-k">Festival Zuid<small>Meers EventSupport · 07:30</small></i></div>
+    <div class="f-ag"><span>za 16</span><i class="f-ag-k">Festival Zuid<small>Meers EventSupport · 08:00</small></i></div>
+    <div class="f-ag"><span>zo 17</span><i class="f-ag-free">vrij</i></div>
+  </div></div></div>
+            <div class="f-role-scr" data-role-scr="ploeg"><div class="f-scr f-scr-win"><div class="f-scr-bar"><i></i><i></i><i></i><span>Alexandra Vlad · Aanvragen</span></div>
+  <div class="f-scr-in">
+    <div class="f-scr-h"><b>Festival Zuid · za en zo</b><span class="a-chip">2 plekken gevraagd</span></div>
+    <p class="f-scr-note">Doorgevraagd aan je ploeg</p>
+    <div class="f-scr-p"><span class="a-av a-blue">DK</span><div><b>Daan Kok</b><small>ja op za</small></div><em class="f-send">Sturen</em></div>
+    <div class="f-scr-p"><span class="a-av a-blue">MG</span><div><b>Mila de Groot</b><small>ja op zo</small></div><em class="f-send">Sturen</em></div>
+    <div class="f-scr-p f-dim"><span class="a-av a-grey">JB</span><div><b>Jesse Bos</b><small>nee</small></div></div>
+  </div></div></div>
+            <div class="f-role-scr" data-role-scr="personeel"><div class="f-scr f-scr-phone"><div class="f-ph-top"><b>Kees Bos</b><span>Mijn shifts</span></div>
+  <div class="f-scr-card">
+    <div class="f-ag"><span>ma 11</span><i class="f-ag-k">Expo Hal 3<small>ma 11 tot wo 13 · 07:00 tot 16:00</small></i></div>
+    <div class="f-ag"><span>zo 17</span><i class="f-ag-k">Festival Zuid · Afbouw<small>18:00 tot 23:00 · Heftruckchauffeur</small></i></div>
+    <small class="f-pass-l">Paspoort</small>
+    <div class="f-pass"><span>Heftruckcertificaat</span><span>VCA Basis</span></div>
+  </div></div></div>
+              <p class="a-cap">Voorbeeld</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- De pilot -->
+  <section class="a-sec a-end e-pilot" id="pilot" aria-labelledby="pl-t">
+    <div class="a-wrap">
+      <div class="a-end-in a-rv">
+        <h2 id="pl-t">Doe mee aan de pilot</h2>
+        <p>Tot oktober 2027 werken we met een klein aantal uitgenodigde bedrijven. Meld je aan, dan nemen we contact op en kijken we samen of het past. Tijdens de pilot betaal je niets.</p>
+        <div class="a-cta">
+          <a class="a-btn" href="#" onclick="proefSay('De aanmelding voor de pilot maken we later als scherm.');return false">Meld je aan als pilot</a>
+          <a class="a-btn a-ghost" href="../bedrijf/startpunt.html">Inloggen</a>
+        </div>
+        <p class="a-note">Voor zzp'ers is Kordis gratis, en dat blijft zo.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="a-foot">
+  <div class="a-wrap a-foot-in">
+    <div class="a-foot-b"><span class="a-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M9 7v10M9 12l6-5M10.5 11l4.5 6"/></svg>Kordis</span><p>Planning en afspraken voor de evenementensector.</p></div>
+    <div class="a-foot-col"><h3>Kordis</h3><a href="#hoe">Zo werkt het</a><a href="#planbord">Planbord</a><a href="#dossier">Het dossier</a><a href="#pilot">De pilot</a></div>
+    <div class="a-foot-col"><h3>Voor wie</h3><a href="#wie">Voor bedrijven</a><a href="#wie">Voor zzp'ers</a><a href="#wie">Met een eigen ploeg</a></div>
+    <div class="a-foot-col"><h3>Juridisch</h3><a href="#" onclick="proefSay('Dit scherm maken we nog.');return false">Voorwaarden</a><a href="#" onclick="proefSay('Dit scherm maken we nog.');return false">Privacy</a><a href="#" onclick="proefSay('Dit scherm maken we nog.');return false">Impressum</a><a href="#" onclick="proefSay('Dit scherm maken we nog.');return false">Cookies</a></div>
+  </div>
+  <div class="a-wrap a-foot-end">Kordis is een handelsnaam van Meers EventSupport.</div>
+</footer>
+
+<script src="../proef.js"></script>
+<script src="home-E.js"></script>
+<script src="home-F.js"></script>
+</body>
+</html>

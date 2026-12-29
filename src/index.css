@@ -7,6 +7,14 @@
  */
 @import "tailwindcss";
 
+/*
+ * The two moving parts of Home (O.17). The heights stand in CSS with the same query as the scripts
+ * (src/site/pages/home/motion.ts), so the page built in advance already has its height and an anchor
+ * lands on its place, also after loading. Without script, on a small screen or with less motion: the end state.
+ */
+@custom-variant tour (@media (min-width: 1000px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) and (scripting: enabled));
+@custom-variant depth (@media (min-width: 1000px) and (min-height: 620px) and (prefers-reduced-motion: no-preference) and (scripting: enabled));
+
 /* Only our own tokens: the default palette, fonts, radii, shadows and breakpoints of Tailwind are removed. */
 @theme {
   --color-*: initial;

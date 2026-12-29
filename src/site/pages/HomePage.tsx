@@ -1,37 +1,50 @@
+import { useEffect } from "react";
 import { useText } from "~/core/i18n/useText";
 import { eH3 } from "~/site/blocks/heading";
 import { PilotEnd } from "~/site/blocks/PilotEnd";
-import { Section } from "~/site/blocks/Section";
 import { siteMode } from "~/site/config";
-import { MiniBoard } from "~/site/examples/MiniBoard";
 import { SiteFrame } from "~/site/frame/SiteFrame";
 import { sitePageMeta } from "~/site/seo";
 import { BeforeAfter } from "./home/BeforeAfter";
+import { BoardDepth } from "./home/BoardDepth";
 import { DossierBlock } from "./home/DossierBlock";
 import { HoldBlock } from "./home/HoldBlock";
 import { HomeIntro } from "./home/HomeIntro";
 import { LeaveBlock } from "./home/LeaveBlock";
 import { RolesGrid } from "./home/RolesGrid";
-import { TourSteps } from "./home/TourSteps";
+import { Tour } from "./home/Tour";
 
 /** The title, the description and the fixed address (ARCHITECTUUR 3.33). */
 export function meta() {
   return sitePageMeta("home");
 }
 
-// A1 Home in the order of homepage E (OMBOUWPLAN B.9). The tour and the board in depth follow in O.17;
-// until then #hoe has the four steps and #planbord the board that slides sideways.
+/**
+ * After loading, go once more to the anchor in the address (#dossier, #pilot): the heights of the tour and
+ * the board stand in CSS, so this only catches a font or a picture that came in late.
+ */
+function useScrollToHash() {
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (!id) return;
+    const frame = requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
+    return () => cancelAnimationFrame(frame);
+  }, []);
+}
+
+// A1 Home in the order of homepage E (OMBOUWPLAN B.9).
 export default function HomePage() {
   const text = useText();
   const pilot = siteMode === "pilot";
+  useScrollToHash();
   return (
     <SiteFrame page="home">
       <HomeIntro />
       <BeforeAfter />
-      <TourSteps />
+      <Tour />
       <HoldBlock />
       <LeaveBlock />
-      <Section layout="board" id="planbord" line title={text("site.home.board.title")} lead={text("site.home.board.lead")} media={<MiniBoard />} />
+      <BoardDepth />
       <RolesGrid />
       <DossierBlock />
       <PilotEnd

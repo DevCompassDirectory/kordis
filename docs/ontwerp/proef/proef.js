@@ -87,8 +87,9 @@
     Object.entries(PARTY).map(([k, p]) => `<a href="${href(k, built(k, page) ? page : 'startpunt')}" class="${k === party ? 'on' : ''}">${p.tab}</a>`).join('') +
     (party === 'bezoeker' ? (() => {
       const en = /-en$/.test(page), core = page.replace(/-en$/, ''), sfx = en ? '-en' : '';
-      return `<span class="vers">Versie</span>` + [['home','Nu'],['home-A','A'],['home-B','B'],['home-C','C'],['home-D','D'],['home-E','E']].map(([f, t]) => `<a href="${base}bezoeker/${f}${sfx}.html" class="${core === f ? 'on' : ''}">${t}</a>`).join('') +
-        `<span class="vers">Taal</span><a href="${base}bezoeker/${core}.html" class="${en ? '' : 'on'}">NL</a><a href="${base}bezoeker/${core}-en.html" class="${en ? 'on' : ''}">EN</a>`;
+      return `<span class="vers">Versie</span>` + [['home','Nu'],['home-A','A'],['home-B','B'],['home-C','C'],['home-D','D'],['home-E','E'],['home-F','F']].map(([f, t]) => `<a href="${base}bezoeker/${f}${f === 'home-F' ? '' : sfx}.html" class="${core === f ? 'on' : ''}">${t}</a>`).join('') +
+        // F is er nog alleen in het Nederlands.
+        (core === 'home-F' ? '' : `<span class="vers">Taal</span><a href="${base}bezoeker/${core}.html" class="${en ? '' : 'on'}">NL</a><a href="${base}bezoeker/${core}-en.html" class="${en ? 'on' : ''}">EN</a>`);
     })() : '') +
     `<div class="r"><a href="${base}index.html">Alle schermen</a><button type="button" id="notes">Notities: aan</button></div>`;
   body.prepend(who);
