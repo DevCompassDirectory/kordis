@@ -225,7 +225,7 @@ export function FilterBar({
                 aria-controls={panelId}
                 onClick={() => setOpen(!open)}
                 className={cx(
-                  "inline-flex h-10 items-center gap-2 rounded-md border border-border-default bg-surface px-3.5 text-[14px] font-medium whitespace-nowrap hover:border-border-strong hover:bg-surface-sunken",
+                  "inline-flex h-9 items-center gap-2 rounded-md border border-border-default bg-surface px-3.5 text-[14px] font-medium whitespace-nowrap hover:border-border-strong hover:bg-surface-sunken",
                   open && "border-interactive",
                   focusRing,
                 )}
@@ -254,7 +254,7 @@ export function FilterBar({
             </div>
           )}
           {active && (
-            <Button variant="ghost" size="lg" onClick={onReset}>
+            <Button variant="ghost" onClick={onReset}>
               {text("common.state.filtered.reset")}
             </Button>
           )}

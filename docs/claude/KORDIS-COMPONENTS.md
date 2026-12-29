@@ -199,9 +199,10 @@ interface FieldProps {
   hint?: string;              // onder het veld, nooit in het veld
   error?: string;             // zegt wat er moet gebeuren
   optional?: boolean;         // toont het woord optioneel
+  tip?: ReactNode;            // een ? met uitleg achter het label, buiten het label (O.7)
   locked?: string;            // waarom het vastligt
   variant?: 'default' | 'question';   // een vraag: groter label, hele breedte (ARCHITECTUUR 3.16)
-  action?: ReactNode;         // een knop op de regel van het veld, size lg; hulp en fout staan onder de hele rij
+  action?: ReactNode;         // een knop op de regel van het veld, size md (36, even hoog als het veld); hulp en fout staan onder de hele rij
   hideLabel?: boolean;        // het label alleen voor een schermlezer, als de titel van de groep erboven het veld al noemt
   wide?: boolean;             // vervallen: doet niets meer, een Field vult altijd zijn cel
   children: ReactNode;        // het veld leest fout, hulp en vergrendeling uit zijn Field
@@ -210,13 +211,14 @@ interface FieldProps {
 interface TextInputProps   { name: string; type?: 'text' | 'email' | 'password' | 'tel'; autoComplete?: string; value: string; onChange: (v: string) => void; }
 interface TextareaProps    { name: string; value: string; onChange: (v: string) => void; rows?: number; }
 interface AmountInputProps { name: string; value: number | null; onChange: (cents: number | null) => void; suffix?: string; }   // het teken € links in het veld, suffix rechts erin
-interface NumberInputProps { name: string; value: number | null; onChange: (v: number | null) => void; min?: number; max?: number; step?: number; suffix?: string; }   // suffix tot drie tekens in het veld, langer ernaast; rechts in het veld een pijl omhoog en omlaag (Een hoger, Een lager), zoals de pijltjestoetsen, binnen min en max
+interface NumberInputProps { name: string; value: number | null; onChange: (v: number | null) => void; min?: number; max?: number; step?: number; suffix?: string; look?: 'arrows' | 'stepper'; stepperSize?: 'row' | 'md' | 'form'; onCommit?: (v: number | null) => void; }   // arrows: rechts in het veld een pijl omhoog en omlaag (Een meer, Een minder), voor uren, dagen en kilometers. stepper: min getal plus, 28, 32 of 36 hoog, voor een aantal mensen of plekken; min uit bij het minimum en leeg, plus vanuit leeg geeft het minimum. onCommit na een pauze van 400 ms. Leeg is null. Een bedrag krijgt geen van beide (O.7)
+interface FormLayoutProps  { columns?: 1 | 2; className?: string; children: ReactNode; }   // velden tot 760 breed, twee kolommen vanaf 700; FormWide voor een veld over beide (O.7)
 interface TimeInputProps { name: string; value: string; onChange: (v: string) => void; }   // het tijdveld van de browser, 24 uur (P.7)
 interface DateInputProps   { name: string; value: string | null; onChange: (v: string | null) => void; min?: string; max?: string; }
 interface SwitchProps      { name: string; checked: boolean; onChange: (v: boolean) => void; label: string; hideLabel?: boolean; }   // hideLabel: de naam staat er al naast, zoals de titel van een SettingsBlock
-interface CheckboxProps    { name: string; checked: boolean; onChange: (v: boolean) => void; children: ReactNode; }
+interface CheckboxProps    { name: string; checked: boolean; onChange: (v: boolean) => void; children: ReactNode; disabled?: boolean; indeterminate?: boolean; }   // indeterminate: een half vinkje, aria-checked mixed (O.7)
 interface SelectProps<T>      { name: string; value: T | null; onChange: (v: T) => void; options: Array<{ value: T; label: string; group?: string }>; }
-interface ChoiceGroupProps<T> { name: string; value: T | null; onChange: (v: T) => void; options: Array<{ value: T; label: string; description?: string }>; labelledBy?: string; layout?: 'list' | 'row'; columns?: 1 | 2; }
+interface ChoiceGroupProps<T> { name: string; value: T | null; onChange: (v: T) => void; options: Array<{ value: T; label: string; description?: string }>; labelledBy?: string; layout?: 'list' | 'row'; columns?: 1 | 2; }   // row: een vak van 34 met lijnen ertussen, de keuze zacht paars (O.7)
 // row: een paar korte keuzes als knoppen naast elkaar (DESIGN 11.7, D.4). columns 2: een lijst van vier korte keuzes in twee kolommen vanaf 560 pixels. labelledBy: de id van de kop die de groep noemt, in plaats van een Field
 
 type ListStack = 'sm' | 'lg';   // vanaf 560 of vanaf 980 pixels een raster

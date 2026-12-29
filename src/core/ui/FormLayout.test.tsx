@@ -218,3 +218,19 @@ describe("ChoiceGroup", () => {
     expect(screen.getByRole("radio", { name: "per uur" })).toBeChecked();
   });
 });
+
+describe("FormLayout (O.7)", () => {
+  it("is at most 760 wide, in two columns from sm on, with a wide field over both", async () => {
+    const { FormLayout, FormWide } = await import("./FormLayout");
+    const { container } = renderUi(
+      <FormLayout columns={2}>
+        <Field label="Van"><TextInput name="van" value="" onChange={noop} /></Field>
+        <FormWide><Field label="Omschrijving"><TextInput name="o" value="" onChange={noop} /></Field></FormWide>
+      </FormLayout>,
+    );
+    const grid = container.querySelector("[data-form-layout]")!;
+    expect(grid.className).toContain("max-w-[760px]");
+    expect(grid.className).toContain("sm:grid-cols-2");
+    expect(screen.getByLabelText("Omschrijving").closest(".sm\\:col-span-2")).toBeTruthy();
+  });
+});

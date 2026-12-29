@@ -87,3 +87,6 @@ export { Wordmark } from "./Wordmark";
 export { readTheme, setTheme, shownTheme, themeKey } from "./theme";
 export type { ThemeChoice } from "./theme";
 export type { WordmarkProps } from "./Wordmark";
+
+export { FormLayout, FormWide } from "./FormLayout";
+export type { FormLayoutProps } from "./FormLayout";

@@ -10,6 +10,8 @@ export interface FieldProps {
   error?: string;
   /** Shows the word optioneel. */
   optional?: boolean;
+  /** A ? with an explanation after the label (O.7), such as a HelpTip. It stands outside the label. */
+  tip?: ReactNode;
   /** Why the value is fixed. The field inside can then not be changed. */
   locked?: string;
   /** A question is a field with a larger label, over the full width (KORDIS-DESIGN 4.6). */
@@ -21,8 +23,8 @@ export interface FieldProps {
    */
   wide?: boolean;
   /**
-   * A button on the same line as the field, such as Kopieer or Nieuwe rol. Give it size lg, so it is as
-   * high as the field (h-10). The hint and the error stand under the whole row.
+   * A button on the same line as the field, such as Kopieer or Nieuwe rol. Give it size md, so it is as
+   * high as the field (36). The hint and the error stand under the whole row.
    */
   action?: ReactNode;
   /**
@@ -55,6 +57,7 @@ export function Field({
   hint,
   error,
   optional = false,
+  tip,
   locked,
   variant = "default",
   action,
@@ -89,24 +92,27 @@ export function Field({
   // The Field fills its cell: no fixed width, so the right edges of the fields in a form line up.
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <label
-        id={ids.label}
-        htmlFor={ids.input}
-        className={cx(
-          variant === "question"
-            ? "text-[15px] leading-6 font-semibold"
-            : "text-[13px] leading-5 font-medium",
-          hideLabel && "sr-only",
-        )}
-      >
-        {label}
-        {optional && (
-          <span className="font-normal text-text-muted">
-            {" "}
-            ({t("common.optional")})
-          </span>
-        )}
-      </label>
+      <div className="flex min-w-0 items-center gap-1.5">
+        <label
+          id={ids.label}
+          htmlFor={ids.input}
+          className={cx(
+            variant === "question"
+              ? "text-[15px] leading-6 font-semibold"
+              : "text-[13px] leading-5 font-medium",
+            hideLabel && "sr-only",
+          )}
+        >
+          {label}
+          {optional && (
+            <span className="font-normal text-text-muted">
+              {" "}
+              ({t("common.optional")})
+            </span>
+          )}
+        </label>
+        {tip && <span className="flex flex-none items-center">{tip}</span>}
+      </div>
       {action ? (
         <div data-field-row="" className="flex items-start gap-2">
           <div className="min-w-0 flex-1">{control}</div>

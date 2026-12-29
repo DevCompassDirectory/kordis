@@ -137,7 +137,6 @@ export function RoleBlock({
             action={
               <Button
                 variant="secondary"
-                size="lg"
                 loading={adding}
                 onClick={() => void add()}
               >

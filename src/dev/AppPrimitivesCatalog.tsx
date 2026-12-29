@@ -10,7 +10,13 @@ import {
   Async,
   Avatar,
   Badge,
+  Checkbox,
   ChoiceGroup,
+  Field,
+  FormLayout,
+  FormWide,
+  NumberInput,
+  TextInput,
   Pill,
   SidePanel,
   SplitButton,
@@ -115,6 +121,10 @@ export function AppPrimitivesCatalog() {
   const [pick, setPick] = useState("niets");
   const [panel, setPanel] = useState(false);
   const [pay, setPay] = useState("uur");
+  const [per, setPer] = useState<number | null>(2);
+  const [places, setPlaces] = useState<number | null>(null);
+  const [hours, setHours] = useState<number | null>(8);
+  const [title, setTitle] = useState("");
 
   return (
     <ToastProvider>
@@ -148,6 +158,32 @@ export function AppPrimitivesCatalog() {
           <Button variant="link-muted">Alles gelezen</Button>
           <Button variant="danger">Verwijderen</Button>
           <Button variant="primary" size="xl">Meld je aan als pilot</Button>
+        </div>
+      </Section>
+
+      <Section title="E: velden, stepper en half vinkje (DESIGN 4.5, 11.7, O.7)">
+        <FormLayout columns={2}>
+          <Field label="Naam van het project" tip={<Tooltip content="Zo heet het project voor iedereen die meedoet."><button type="button" className="grid size-5 place-items-center rounded-full border border-border-default text-[11px] text-text-secondary">?</button></Tooltip>}>
+            <TextInput name="title" value={title} onChange={setTitle} />
+          </Field>
+          <Field label="Uren per dag" hint="De pijltjes voor elk ander getal.">
+            <NumberInput name="hours" value={hours} onChange={setHours} min={0} max={24} suffix="uur" />
+          </Field>
+          <Field label="Per shift">
+            <NumberInput name="per" value={per} onChange={setPer} min={1} max={9} look="stepper" suffix="van de rol: 4" />
+          </Field>
+          <Field label="Plekken" optional>
+            <NumberInput name="places" value={places} onChange={setPlaces} min={1} look="stepper" stepperSize="form" />
+          </Field>
+          <FormWide>
+            <Field label="Omschrijving" optional error="Vul dit in.">
+              <TextInput name="desc" value="" onChange={() => undefined} />
+            </Field>
+          </FormWide>
+        </FormLayout>
+        <div className={row}>
+          <NumberInput name="row" value={per} onChange={setPer} min={1} look="stepper" stepperSize="row" />
+          <Checkbox name="half" checked={false} onChange={() => undefined} indeterminate>In een groep zetten</Checkbox>
         </div>
       </Section>
 

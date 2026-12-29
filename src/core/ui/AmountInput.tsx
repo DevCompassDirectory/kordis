@@ -59,7 +59,7 @@ export function AmountInput({
         aria-describedby={field?.describedBy}
         className={cx(
           inputClass,
-          "h-10 pl-7 pr-3 tabular-nums",
+          "h-9 pl-7 pr-3 tabular-nums",
           suffix && "pr-24",
         )}
       />

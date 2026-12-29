@@ -34,7 +34,7 @@ export function TextInput({
       readOnly={field?.locked}
       aria-invalid={field?.invalid || undefined}
       aria-describedby={field?.describedBy}
-      className={cx(inputClass, "h-10 px-3")}
+      className={cx(inputClass, "h-9 px-3")}
     />
   );
 }

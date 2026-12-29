@@ -120,7 +120,7 @@ describe("RolePicker", () => {
     expect(
       row.contains(screen.getByRole("textbox", { name: "Nieuwe rol" })),
     ).toBe(true);
-    expect(button.className).toContain("h-10");
+    expect(button.className).toContain("h-9");
     expect(row.contains(screen.getByText("Alleen een naam."))).toBe(false);
   });
 

@@ -65,7 +65,7 @@ export function Select<T>({
           inputClass,
           size === "sm"
             ? "h-[34px] cursor-pointer appearance-none pr-[30px] pl-2.5 text-[13px]"
-            : "h-10 cursor-pointer appearance-none pr-[34px] pl-3",
+            : "h-9 cursor-pointer appearance-none pr-[34px] pl-3",
         )}
       >
         {selected === -1 && <option value="" disabled hidden />}

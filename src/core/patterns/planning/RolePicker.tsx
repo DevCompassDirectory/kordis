@@ -80,7 +80,6 @@ export function RolePicker({
           hint={createHint}
           action={
             <Button
-              size="lg"
               onClick={() => void create()}
               loading={busy}
               disabled={name.trim() === ""}

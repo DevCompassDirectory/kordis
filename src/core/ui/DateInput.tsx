@@ -31,7 +31,7 @@ export function DateInput({ name, value, onChange, min, max }: DateInputProps) {
       readOnly={field?.locked}
       aria-invalid={field?.invalid || undefined}
       aria-describedby={field?.describedBy}
-      className={cx(inputClass, "h-10 min-w-0 px-3 tabular-nums")}
+      className={cx(inputClass, "h-9 min-w-0 px-3 tabular-nums")}
     />
   );
 }

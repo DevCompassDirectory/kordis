@@ -112,7 +112,6 @@ export function SupportAccess({
               hint={text("privacy.support.days.hint")}
               action={
                 <Button
-                  size="lg"
                   variant="secondary"
                   loading={busy === "grant"}
                   onClick={() => void grant()}

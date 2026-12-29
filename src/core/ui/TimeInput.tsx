@@ -23,7 +23,7 @@ export function TimeInput({ name, value, onChange }: TimeInputProps) {
       readOnly={field?.locked}
       aria-invalid={field?.invalid || undefined}
       aria-describedby={field?.describedBy}
-      className={cx(inputClass, "h-10 max-w-[140px] px-3 tabular-nums")}
+      className={cx(inputClass, "h-9 max-w-[140px] px-3 tabular-nums")}
     />
   );
 }

@@ -212,13 +212,13 @@ describe("FilterBar", () => {
       />,
     );
     const open = screen.getByRole("button", { name: /Filter/ });
-    expect(open.className.split(" ")).toContain("h-10");
+    expect(open.className.split(" ")).toContain("h-9");
     expect(screen.getByLabelText("Zoeken").className.split(" ")).toContain(
-      "h-10",
+      "h-9",
     );
     expect(
       screen.getByRole("button", { name: "Wis de filters" }).className,
-    ).toContain("h-10");
+    ).toContain("h-9");
     await user.click(open);
     const period = screen.getByRole("group", { name: "Periode" });
     const from = screen.getByLabelText("Van");

@@ -1,13 +1,14 @@
 // The fields of step 1.1: a day, an amount in cents, a number and a file (COMPONENTS 2, ARCHITECTUUR 3.56).
 import { fireEvent, screen } from "@testing-library/react";
 import { useState } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { renderUi } from "~/test/render";
 import { AmountInput, formatCents, parseCents } from "./AmountInput";
 import { DateInput } from "./DateInput";
 import { Field } from "./Field";
 import { FileDropzone } from "./FileDropzone";
-import { NumberInput, parseNumber, stepNumber } from "./NumberInput";
+import { Checkbox } from "./Checkbox";
+import { NumberInput, commitPause, parseNumber, stepNumber } from "./NumberInput";
 
 describe("parseCents and formatCents", () => {
   it.each([
@@ -143,8 +144,8 @@ describe("the fields", () => {
     }
     const { user } = renderUi(<Count />);
     const field = screen.getByLabelText("Aantal") as HTMLInputElement;
-    const up = screen.getByRole("button", { name: "Een hoger" });
-    const down = screen.getByRole("button", { name: "Een lager" });
+    const up = screen.getByRole("button", { name: "Een meer" });
+    const down = screen.getByRole("button", { name: "Een minder" });
     await user.click(up);
     expect(field.value).toBe("3");
     expect((up as HTMLButtonElement).disabled).toBe(true);
@@ -178,5 +179,78 @@ describe("the fields", () => {
       target: { files: [file("application/pdf", 5)] },
     });
     expect(seen).toEqual(["type", "size", "ok 5"]);
+  });
+});
+
+describe("NumberInput look stepper (O.7)", () => {
+  function Stepper({ start, onCommit }: { start: number | null; onCommit?: (v: number | null) => void }) {
+    const [value, setValue] = useState<number | null>(start);
+    return (
+      <Field label="Per shift">
+        <NumberInput name="per" value={value} onChange={setValue} min={1} max={4} look="stepper" onCommit={onCommit} />
+      </Field>
+    );
+  }
+
+  it("keeps empty as null: minus is off, plus gives the minimum", () => {
+    renderUi(<Stepper start={null} />);
+    const box = screen.getByRole("textbox", { name: "Per shift" }) as HTMLInputElement;
+    expect(box.value).toBe("");
+    expect((screen.getByRole("button", { name: "Een minder" }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Een meer" }));
+    expect(box.value).toBe("1");
+  });
+
+  it("turns minus off at min and plus off at max, and arrow up counts", () => {
+    renderUi(<Stepper start={1} />);
+    const box = screen.getByRole("textbox", { name: "Per shift" }) as HTMLInputElement;
+    expect((screen.getByRole("button", { name: "Een minder" }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.keyDown(box, { key: "ArrowUp" });
+    fireEvent.keyDown(box, { key: "ArrowUp" });
+    fireEvent.keyDown(box, { key: "ArrowUp" });
+    expect(box.value).toBe("4");
+    expect((screen.getByRole("button", { name: "Een meer" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("reports three quick clicks as one commit, after the pause", () => {
+    vi.useFakeTimers();
+    const commits: Array<number | null> = [];
+    renderUi(<Stepper start={1} onCommit={(v) => commits.push(v)} />);
+    const more = screen.getByRole("button", { name: "Een meer" });
+    fireEvent.click(more);
+    fireEvent.click(more);
+    fireEvent.click(more);
+    expect(commits).toEqual([]);
+    vi.advanceTimersByTime(commitPause);
+    expect(commits).toEqual([4]);
+    vi.useRealTimers();
+  });
+});
+
+describe("Checkbox indeterminate (O.7)", () => {
+  it("shows a half tick and says mixed", () => {
+    renderUi(
+      <Checkbox name="group" checked={false} onChange={() => undefined} indeterminate>
+        In een groep zetten
+      </Checkbox>,
+    );
+    const box = screen.getByRole("checkbox", { name: "In een groep zetten" }) as HTMLInputElement;
+    expect(box.indeterminate).toBe(true);
+    expect(box.getAttribute("aria-checked")).toBe("mixed");
+  });
+});
+
+describe("Field in the style of E (O.7)", () => {
+  it("links the label, says optioneel, shows the tip outside the label, and links the error", () => {
+    renderUi(
+      <Field label="Omschrijving" optional tip={<button type="button">?</button>} error="Vul dit in.">
+        <input />
+      </Field>,
+    );
+    const label = screen.getByText("Omschrijving").closest("label")!;
+    expect(label.textContent).toContain("(optioneel)");
+    expect(label.querySelector("button")).toBeNull();
+    expect(screen.getByRole("button", { name: "?" })).toBeTruthy();
+    expect(screen.getByRole("alert").textContent).toBe("Vul dit in.");
   });
 });
