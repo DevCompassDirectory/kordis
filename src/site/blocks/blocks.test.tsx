@@ -163,3 +163,80 @@ describe("AppExample", () => {
     expect(container.querySelector("[data-outcome]")).toBeNull();
   });
 });
+
+describe("the builds of E (B.6, O.12)", () => {
+  it("every build of E renders its title, and two shows the example in a tint with Voorbeeld", () => {
+    const { container } = renderUi(
+      <>
+        <Section layout="intro" title="Van een vraag aan je ploeg tot een rond project." titleLines={["Van een vraag aan je ploeg", "tot een rond project."]} lead="Kordis is planning en afspraken." note="Gratis voor zzp'ers." />
+        <Section layout="intro-split" title="Prijzen" lead="Tijdens de pilot betaal je niets." />
+        <Section layout="head" title="Zo werkt het" lead="Vier stappen." />
+        <Section layout="two" title="Het dossier" lead="Per klus vastgelegd." media={<p>venster</p>} />
+        <Section layout="two" flip line title="Het planbord" media={<p>bord</p>} tint="warm" />
+        <Section layout="roles" title="Voor wie" line>
+          <p>Bedrijven</p>
+        </Section>
+        <Section layout="board" title="Planbord" media={<p>raster</p>} />
+        <Section layout="end" title="Doe mee aan de pilot" below={<p>Gebouwd vanuit de praktijk</p>} />
+      </>,
+    );
+    expect(screen.getByRole("heading", { level: 1, name: "Van een vraag aan je ploeg tot een rond project." })).toBeTruthy();
+    for (const name of ["Prijzen"]) expect(screen.getByRole("heading", { level: 1, name })).toBeTruthy();
+    for (const name of ["Zo werkt het", "Het dossier", "Het planbord", "Voor wie", "Planbord", "Doe mee aan de pilot"])
+      expect(screen.getByRole("heading", { level: 2, name })).toBeTruthy();
+    expect(container.querySelectorAll("[data-tint=lila]")).toHaveLength(2);
+    expect(container.querySelectorAll("[data-tint=warm]")).toHaveLength(1);
+    expect(screen.getAllByText("Voorbeeld")).toHaveLength(3);
+    expect(container.querySelector("[data-flip]")).toBeTruthy();
+    expect(container.querySelectorAll("section[data-line]")).toHaveLength(2);
+    expect(container.querySelector("[data-made]")).toHaveTextContent("Gebouwd vanuit de praktijk");
+  });
+
+  it("sectionOrderErrors in E: no two tints on the same side, no two lineless sections with the same build", () => {
+    expect(
+      sectionOrderErrors([
+        { layout: "two" },
+        { layout: "two" },
+      ]),
+    ).toEqual(["blocks 1 and 2 both have their tint on the right", "blocks 1 and 2 are both two without a line"]);
+    expect(sectionOrderErrors([{ layout: "two" }, { layout: "two", flip: true, line: true }])).toEqual([]);
+    expect(sectionOrderErrors([{ layout: "head" }, { layout: "head" }])).toEqual(["blocks 1 and 2 are both head without a line"]);
+    expect(sectionOrderErrors([{ layout: "head" }, { layout: "head", line: true }])).toEqual([]);
+  });
+
+  it("the order of Home E gives no error", () => {
+    expect(
+      sectionOrderErrors([
+        { layout: "intro" },
+        { layout: "two" },
+        { layout: "head" },
+        { layout: "two", flip: true },
+        { layout: "two", line: true },
+        { layout: "board", line: true },
+        { layout: "roles", line: true },
+        { layout: "two", flip: true },
+        { layout: "end" },
+      ]),
+    ).toEqual([]);
+  });
+
+  it("without script and with less motion a section of E stands in its end state", () => {
+    stubReducedMotion(true);
+    stubIntersection();
+    const { container } = renderUi(<Section layout="head" title="Zo werkt het" />);
+    expect(container.querySelector("[data-reveal]")).toHaveAttribute("data-reveal", "shown");
+    expect(container.querySelector("[data-reveal]")!.className).not.toMatch(/opacity-0/);
+  });
+
+  it("Reveal has the entrance of E: 14 up over 0.7 seconds", () => {
+    stubReducedMotion(false);
+    stubIntersection();
+    const { container } = renderUi(
+      <Reveal>
+        <p>blok</p>
+      </Reveal>,
+    );
+    const box = container.querySelector("[data-reveal]")!;
+    expect(box).toHaveClass("duration-700", "translate-y-3.5", "opacity-0");
+  });
+});

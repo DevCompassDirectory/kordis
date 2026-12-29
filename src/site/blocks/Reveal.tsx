@@ -26,8 +26,9 @@ export function Reveal({ children, delay = 0, className }: RevealProps) {
       style={reduced ? undefined : { transitionDelay: `${delay}ms` }}
       className={cx(
         className,
-        !reduced && "transition-[opacity,translate] duration-[600ms] ease-out",
-        waiting && "translate-y-3 opacity-0",
+        // E (B.6): 14 up and fading in over 0.7 seconds, as a-rv in home-E.css.
+        !reduced && "transition-[opacity,translate] duration-700 ease-[cubic-bezier(.2,.7,.2,1)]",
+        waiting && "translate-y-3.5 opacity-0",
       )}
     >
       {children}

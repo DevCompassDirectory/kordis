@@ -52,6 +52,7 @@ Elke tekst heeft een sleutel. De sleutel is de plek in het vertaalbestand: `site
 | `site.nav.close` | Menu sluiten |
 | `site.brand` | Kordis |
 | `site.brand.home` | Kordis, naar de voorpagina |
+| `site.example.caption` | Voorbeeld |
 
 ### De primaire actie
 

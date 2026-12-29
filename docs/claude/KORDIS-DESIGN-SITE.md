@@ -51,6 +51,20 @@ Koppen breken in balans over de regels. Een paar woorden van een kop mogen het v
 
 ## 4. De blokken
 
+**De blokken van E (O.12, 29-12).** De publieke pagina's worden opgebouwd uit de opbouwen van `home-E.css`. Breedte 1200 met een marge van clamp 1,25 tot 3,5 rem, ruimte per sectie clamp 4,5 tot 8 rem, koppen h1 clamp 2,4 tot 4,6 rem in 620, h2 clamp 1,85 tot 2,9 rem in 600, h3 18.
+
+| Opbouw | Hoe het eruitziet | In home-E |
+|---|---|---|
+| `intro` | gecentreerd: h1 in regels, lead tot 58 tekens, twee knoppen, een regel klein; onder 860 links uitgelijnd | `e-intro` |
+| `intro-split` | h1 over de hele breedte, lead links, knoppen rechts; voor tekstpagina's | `a-intro` |
+| `head` | h2 met een lead tot 52 tekens, daarna wat de pagina toont | `a-head` |
+| `two` | tekst en een vlak met een voorbeeld naast elkaar; `flip` zet het vlak links; onder 860 onder elkaar | `a-two`, `a-flip` |
+| `roles` | drie of vier kolommen (`SectionColumn`) met lijnen ertussen; op een telefoon onder elkaar | `a-roles` |
+| `board` | een breed vlak voor een groot voorbeeld | `a-board-sec` |
+| `end` | de afsluiting in het midden, met eronder een blok na een lijn (`below`) | `a-end`, `a-made` |
+
+Een sectie heeft een lijn erboven of niet (`line`). Het vlak bij een voorbeeld is lila (`a-tint`) of warm (`a-tint-warm`), rond 22, altijd met het onderschrift Voorbeeld. Er staan nooit twee vlakken aan dezelfde kant na elkaar, en nooit twee secties zonder lijn met dezelfde opbouw na elkaar (`sectionOrderErrors`). De oude opbouwen hieronder blijven tot de laatste pagina in O.28 naar E is.
+
 Dit zijn de opbouwen van `Section` uit COMPONENTS 7.2, zoals ze in het voorbeeld staan. Twee blokken na elkaar hebben nooit dezelfde opbouw en nooit dezelfde achtergrond.
 
 | Opbouw | Hoe het eruitziet | In het voorbeeld |
@@ -100,7 +114,8 @@ De vier standen verschillen in woord en in vorm, zonder groen, oranje of rood.
 
 - **Het voorbeeld in de opening loopt door**: de standen van de mensen veranderen om de paar seconden, zoals bij een echt project.
 - **De tijdlijn licht stap voor stap op** zodra hij in beeld komt.
-- **Een knop en een kaart bewegen een of twee pixels omhoog** bij aanwijzen.
+- **Een knop en een kaart bewegen niet meer omhoog** bij aanwijzen (E, O.12); alleen de rand of de kleur verandert.
+- **Een blok komt binnen** met 14 pixels omhoog en vervagen in 0,7 seconde (E, O.12). Met minder beweging, zonder script en tijdens het vooraf bouwen staat alles in de eindstand.
 - **Blokken verschijnen rustig bij het scrollen.**
 - **Wie minder beweging heeft ingesteld, ziet alles stilstaan**, met alle stappen zichtbaar.
 

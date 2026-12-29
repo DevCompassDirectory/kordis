@@ -34,7 +34,7 @@ export function ArticleCard({ title, summary, facts, href, topic, icon, seed, fe
       data-article-card=""
       data-featured={featured ? "" : undefined}
       className={cx(
-        "group flex h-full flex-col overflow-hidden rounded-xl border border-border-subtle bg-surface-raised text-inherit no-underline transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-border-strong motion-reduce:transition-none motion-reduce:hover:translate-y-0",
+        "group flex h-full flex-col overflow-hidden rounded-xl border border-border-subtle bg-surface-raised text-inherit no-underline transition-[border-color] duration-200 hover:border-border-strong motion-reduce:transition-none",
         featured && "md:grid md:grid-cols-[1.1fr_1fr]",
         focusRing,
       )}

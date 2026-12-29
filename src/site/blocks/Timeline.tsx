@@ -46,7 +46,7 @@ function Steps({ items }: { items: TimelineItem[] }) {
   return (
     <ol
       ref={ref}
-      className="relative m-0 grid list-none gap-5 p-0 sm:grid-cols-2 lg:grid-cols-4 lg:before:absolute lg:before:inset-x-0 lg:before:top-[17px] lg:before:h-0.5 lg:before:bg-border-subtle"
+      className="relative m-0 grid list-none gap-5 p-0 sm:grid-cols-2 lg:grid-cols-4 lg:before:absolute lg:before:inset-x-0 lg:before:top-4 lg:before:h-px lg:before:bg-border-subtle"
     >
       {items.map((item, index) => {
         const on = index < lit;
@@ -55,7 +55,8 @@ function Steps({ items }: { items: TimelineItem[] }) {
             <span
               aria-hidden="true"
               className={cx(
-                "absolute top-0 left-0 grid size-9 place-items-center rounded-full border-2 text-[14px] font-bold transition-colors duration-300",
+                // E (B.6): thin lines, a small round number on the line.
+                "absolute top-0 left-0 grid size-8 place-items-center rounded-full border text-[13px] font-semibold transition-colors duration-300",
                 on ? "border-interactive bg-interactive text-on-interactive" : "border-border-default bg-surface text-text-muted",
               )}
             >
@@ -73,18 +74,31 @@ function Steps({ items }: { items: TimelineItem[] }) {
 
 function Roadmap({ items, moreLabel }: { items: TimelineItem[]; moreLabel?: string }) {
   return (
-    <ol className="m-0 flex list-none flex-col gap-4 p-0">
+    <ol className="m-0 flex list-none flex-col p-0">
       {items.map((item) => {
         const later = item.stage === "later";
         return (
           <li
             key={item.key}
             data-stage={item.stage}
+            // E (B.6): a thin line down the side with a point per module, no cards.
             className={cx(
-              "grid gap-6 rounded-[14px] p-6 md:grid-cols-[1fr_1.1fr]",
-              later ? "border border-dashed border-border-default" : "border border-border-subtle bg-surface-raised",
+              "relative grid gap-6 pb-12 pl-9 last:pb-0 md:grid-cols-[1fr_1.1fr]",
+              "before:absolute before:top-3 before:bottom-0 before:left-[7px] before:w-px before:bg-border-subtle last:before:hidden",
             )}
           >
+            <span
+              aria-hidden="true"
+              data-point=""
+              className={cx(
+                "absolute top-[5px] left-0 size-[15px] rounded-full border",
+                item.stage === "available"
+                  ? "border-interactive bg-interactive"
+                  : later
+                    ? "border-dashed border-border-strong bg-surface"
+                    : "border-interactive bg-surface",
+              )}
+            />
             <div className="min-w-0">
               {item.stage && <RoadmapStageBadge stage={item.stage} />}
               <h3 className={cx(h3, "mt-3", later && "text-text-secondary")}>{item.title}</h3>

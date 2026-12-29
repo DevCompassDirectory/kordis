@@ -31,7 +31,7 @@ export function FeatureCard({ title, body, media, href }: FeatureCardProps) {
       to={href}
       className={cx(
         card,
-        "text-inherit no-underline transition-[border-color,translate] duration-150 hover:-translate-y-0.5 hover:border-interactive hover:text-inherit motion-reduce:hover:translate-y-0",
+        "text-inherit no-underline transition-[border-color] duration-150 hover:border-interactive hover:text-inherit",
         focusRing,
       )}
     >

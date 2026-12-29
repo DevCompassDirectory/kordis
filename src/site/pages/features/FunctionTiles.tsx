@@ -44,7 +44,7 @@ export function FunctionTiles({ module, compact = false }: { module: SiteModule;
                   className={cx(
                     "flex h-full gap-4",
                     !compact &&
-                      "rounded-[14px] border border-border-subtle bg-surface-raised p-5 transition-[border-color,translate] duration-150 hover:-translate-y-0.5 hover:border-interactive motion-reduce:hover:translate-y-0",
+                      "rounded-[14px] border border-border-subtle bg-surface-raised p-5 transition-[border-color] duration-150 hover:border-interactive",
                   )}
                 >
                   {Icon && (
