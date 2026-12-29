@@ -19,18 +19,19 @@ Van een link in een bericht, een zoekmachine of een visitekaartje. Daarna naar d
 
 In de volgorde van homepage F (`proef/bezoeker/home-F.html`, OMBOUWPLAN O.17b). De teksten staan in TEKSTEN-SITE 2.
 
-1. **De opening.** De titel in twee regels, Planning voor evenementen, / zonder rondje bellen., een inleiding, Meld je aan als pilot en Bekijk hoe het werkt (naar `#hoe`), en de regel over de pilot. Daaronder Inplannen van Festival Zuid in een venster op een lila vlak (`TeamWindow`), met de telefoon van een zzp'er die de vraag van Meers met ja op twee dagen beantwoordt. Het venster kantelt bij het scrollen rechtop.
+1. **De opening**, links uitgelijnd (`intro-split`). De titel in twee regels, Planning voor evenementen, / zonder rondje bellen., over de hele breedte. Daaronder links de inleiding en rechts Meld je aan als pilot, Bekijk hoe het werkt (naar `#hoe`) en de regel over de pilot. Daaronder Inplannen van Festival Zuid in een venster op een lila vlak (`TeamWindow`), met de telefoon van een zzp'er die de vraag van Meers met ja op twee dagen beantwoordt. Het venster kantelt bij het scrollen rechtop.
 2. **Gebouwd vanuit de praktijk.** Een zin over wie Kordis maakt, vroeg op de pagina.
 3. **Herken je dit?** (`#herken`). Drie momenten: je vraagt het tien keer, twee klussen op een dag, iemand is ziek en je belt de lijst af. Bij elk een gesprek dat zich afspeelt als het in beeld komt. Daarna de zin Met Kordis staat het op een plek., die woord voor woord oplicht.
 4. **Iemand ziek? Je vraagt het in een keer** (`#ziek`). Een werkend voorbeeld dat niets verstuurt: Sven meldt zich ziek, zijn plek wordt open, en je neemt Tom, die hij voordraagt, of je vraagt de plek uit en kiest Lotte uit de antwoorden. Drie stappen: Afmelding, Oplossen, Rond.
 5. **Zo komt een project rond** (`#hoe`). Vier stappen, Opzet, Uitvragen, Inplannen en Dossiers. De laatste is kort en verwijst naar het dossier verderop. Op een groot scherm met beweging blijft een venster van Festival Zuid staan. Anders heeft elke stap zijn eigen venster in de eindstand.
 6. **Meld je aan als pilot**, nog een keer, met Tijdens de pilot betaal je niets.
 7. **Je weet tot wanneer een ja geldt.** De ja van Mark Jansen, vast tot di 12 jan.
-8. **Per klus vastgelegd hoe jullie werken** (`#dossier`). Vier punten, de belofte Jij beoordeelt. Kordis legt vast., en een dossierkaart waarin de dertien vragen vollopen, drie antwoorden verschijnen, de uitkomst Zelfstandig en de handtekening met het bewijsblad. Daaronder de andere twee uitkomsten.
-9. **Al je projecten in een week** (`#planbord`). Het Planbord, met Daan op vr 15 jan op twee projecten tegelijk.
-10. **Wat een pilotbedrijf zegt.** Staat er pas als Pascal een echte uitspraak heeft; tot dan niets.
-11. **Iedereen ziet zijn eigen deel** (`#wie`). Vier rollen, elk met wat die rol ziet: het Startpunt van de planner, de agenda van een zzp'er, een aanvraag bij een eigen ploeg, de shifts en het paspoort van eigen personeel.
-12. **Doe mee aan de pilot** (`#pilot`). `PilotEnd` met de regel van Home, Meld je aan als pilot en Inloggen.
+8. **Jij beoordeelt. Kordis legt vast.** Een donkere band met de belofte, de overgang van plannen naar vastleggen.
+9. **Per klus vastgelegd hoe jullie werken** (`#dossier`). Vier punten en een dossierkaart waarin de dertien vragen vollopen, drie antwoorden verschijnen, de uitkomst Zelfstandig en de handtekening met het bewijsblad. Daaronder de andere twee uitkomsten.
+10. **Al je projecten in een week** (`#planbord`). Het Planbord, met Daan op vr 15 jan op twee projecten tegelijk.
+11. **Wat een pilotbedrijf zegt.** Staat er pas als Pascal een echte uitspraak heeft; tot dan niets.
+12. **Iedereen ziet zijn eigen deel** (`#wie`). Vier rollen, elk met wat die rol ziet: het Startpunt van de planner, de agenda van een zzp'er, een aanvraag bij een eigen ploeg, de shifts en het paspoort van eigen personeel.
+13. **Doe mee aan de pilot** (`#pilot`). `PilotEnd` met de regel van Home, Meld je aan als pilot en Inloggen.
 
 Daarna de voet.
 

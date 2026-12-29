@@ -35,13 +35,14 @@ describe("Home", () => {
   it("has the blocks of homepage F in their order, with their anchors, and no two alike in a row", () => {
     const { container } = renderHome();
     const all = [...container.querySelectorAll<HTMLElement>("main section")];
-    expect(all.map((node) => node.id || node.dataset.layout || (node.hasAttribute("data-made-by") ? "madeBy" : "?"))).toEqual([
-      "intro",
+    expect(all.map((node) => node.id || node.dataset.layout || (node.hasAttribute("data-made-by") ? "madeBy" : node.hasAttribute("data-vow") ? "vow" : "?"))).toEqual([
+      "intro-split",
       "madeBy",
       "herken",
       "ziek",
       "hoe",
       "two",
+      "vow",
       "dossier",
       "board",
       "wie",
@@ -49,7 +50,7 @@ describe("Home", () => {
     ]);
     const sections = [...container.querySelectorAll<HTMLElement>("section[data-layout]")];
     expect(sections.map((node) => node.dataset.layout + (node.id ? `#${node.id}` : ""))).toEqual([
-      "intro",
+      "intro-split",
       "head#herken",
       "two#ziek",
       "head#hoe",
@@ -65,7 +66,7 @@ describe("Home", () => {
 
   it("has the window of Inplannen and the phone under the opening, and four steps, the last one short", () => {
     const { container } = renderHome();
-    const intro = container.querySelector("section[data-layout=intro]")!;
+    const intro = container.querySelector("section[data-layout=intro-split]")!;
     expect(intro.querySelector("[data-stage] [data-window]")).not.toBeNull();
     expect(intro.querySelector("[data-stage] [data-phone]")).toHaveTextContent("Verstuurd. Je houdt de klus vast tot di 12 jan.");
     const steps = container.querySelectorAll("#hoe [data-step]");

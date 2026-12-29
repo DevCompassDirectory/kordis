@@ -15,6 +15,7 @@ import { QuoteSlot } from "./home/QuoteSlot";
 import { RolesStory } from "./home/RolesStory";
 import { SickDemo } from "./home/SickDemo";
 import { Tour } from "./home/Tour";
+import { VowBand } from "./home/VowBand";
 
 /** The title, the description and the fixed address (ARCHITECTUUR 3.33). */
 export function meta() {
@@ -48,6 +49,7 @@ export default function HomePage() {
       <Tour />
       <MidCta />
       <HoldBlock />
+      <VowBand />
       <DossierStory />
       <BoardDepth />
       <QuoteSlot />

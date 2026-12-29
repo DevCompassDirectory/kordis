@@ -11,7 +11,7 @@ export function HomeIntro() {
   const pilot = siteMode === "pilot";
   return (
     <Section
-      layout="intro"
+      layout="intro-split"
       title={`${text("site.home.intro.title.1")} ${text("site.home.intro.title.2")}`}
       titleLines={[text("site.home.intro.title.1"), text("site.home.intro.title.2")]}
       lead={text("site.home.intro.lead")}

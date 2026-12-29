@@ -54,7 +54,7 @@ function DossierBody({ live, p, text }: { live: boolean; p: number; text: Return
           {text("site.home.dossier.title")}
         </h2>
         <div className={cx(eText, "max-w-[52ch]")}>{text("site.home.dossier.body")}</div>
-        <ol className="m-0 mt-[22px] mb-[26px] flex list-none flex-col gap-2.5 p-0 [@media(max-height:880px)]:my-4 [@media(max-height:880px)]:gap-1.5">
+        <ol className="m-0 mt-[22px] flex list-none flex-col gap-2.5 p-0 [@media(max-height:880px)]:my-4 [@media(max-height:880px)]:gap-1.5">
           {d.beats.map((at, index) => {
             const on = !live || p >= at;
             return (
@@ -71,10 +71,6 @@ function DossierBody({ live, p, text }: { live: boolean; p: number; text: Return
             );
           })}
         </ol>
-        <div data-vow="" className="max-w-[52ch] border-l-2 border-interactive pl-4">
-          <b className="block text-[16px] font-semibold">{text("site.home.vow.title")}</b>
-          <p className="m-0 mt-1 text-[15px] leading-[1.55] text-text-secondary">{text("site.home.vow.body")}</p>
-        </div>
       </div>
       <figure className="m-0 min-w-0">
         <div aria-hidden="true" className="rounded-[22px] bg-surface-tint p-[clamp(14px,3vw,36px)] ring-1 ring-inset ring-border-tint">
