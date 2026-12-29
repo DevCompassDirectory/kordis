@@ -18,6 +18,11 @@ import {
   NumberInput,
   TextInput,
   Pill,
+  Card,
+  InlineNotice,
+  List,
+  ListGroup,
+  ListRow,
   Select,
   SidePanel,
   SplitButton,
@@ -307,6 +312,47 @@ export function AppPrimitivesCatalog() {
             <Select name="country" value="nl" onChange={() => {}} options={[{ value: "nl", label: "Nederland" }]} />
           </Field>
         </FormLayout>
+      </Section>
+
+      <Section title="E: kaarten en rijen (DESIGN 4.4, 4.7, O.9)">
+        <Card
+          title="Wat op je wacht"
+          as="h2"
+          region
+          count={3}
+          tip={<Tooltip content="Wat jij of je team nu moet doen, de oudste bovenaan."><button type="button" aria-label="Uitleg bij Wat op je wacht" className="grid size-5 place-items-center rounded-full border border-border-default text-[11px] text-text-secondary">?</button></Tooltip>}
+          flush
+          footer={<><Button variant="link" href="/start">Alles bekijken</Button><span>3 van 3</span></>}
+        >
+          <List columns={["minmax(0,1.4fr)", "minmax(0,1fr)", "auto", "auto"]} bare>
+            <ListRow
+              primary="Andre Rieu, Maastricht Vrijthof Opbouw en afbouw van het podium aan de noordkant"
+              secondary={["Dossier van Sven de Vries tekenen"]}
+              aside={{ strong: "vr 12 juni", muted: "nog 4 dagen" }}
+              trailing={<Button variant="secondary" size="sm">Tekenen</Button>}
+            />
+            <ListRow
+              primary="Festival Zuid"
+              secondary={["Alexandra Vlad zei ja op 3 shifts"]}
+              aside={{ strong: "za 13 juni" }}
+              trailing={<Button variant="secondary" size="sm">Bekijk</Button>}
+            />
+            <ListRow primary="Beurs Noord" secondary={["Twee vragen nog open"]} trailing={<Pill tone="neutral">Concept</Pill>} />
+          </List>
+        </Card>
+        <Card title="Shifts per dag" flush>
+          <List columns={["minmax(0,1fr)", "auto", "auto"]} bare>
+            <ListGroup title="Vrijdag 12 juni" count={2}>
+              <ListRow primary="Opbouw" secondary={["08:00 tot 17:00"]} trailing="4 van 6" />
+              <ListRow primary="Afbouw" secondary={["18:00 tot 23:00"]} trailing="2 van 2" />
+            </ListGroup>
+          </List>
+        </Card>
+        <Card title="Recent" flush>
+          <EmptyState variant="line" title="Hier wacht nu niets" />
+        </Card>
+        <InlineNotice variant="info" title="Festival Zuid heeft nog 6 open plekken" body="In de komende 30 dagen." action={<Button variant="secondary" size="sm">Uitvragen</Button>} />
+        <InlineNotice variant="highlight" title="Dit geldt voor alle dagen van het project" />
       </Section>
 
       <Section title="Dropdown">

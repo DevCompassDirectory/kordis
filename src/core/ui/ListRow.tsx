@@ -25,11 +25,16 @@ export interface ListRowProps {
    * covers the whole row and the control stands above it, so a button never sits inside a link.
    */
   action?: ReactNode;
+  /**
+   * On the right, before trailing: two lines, a strong part and a grey part, such as a date and its time (O.9).
+   * On a phone it goes under the text.
+   */
+  aside?: { strong: ReactNode; muted?: ReactNode };
   /** Stacked, each value gets its own line instead of one line with dots. */
   stackOnPhone?: boolean;
 }
 
-const grid = "items-center gap-x-3 gap-y-0.5 px-4 py-3.5";
+const grid = "items-center gap-x-3 gap-y-0.5 px-4 py-3";
 
 /**
  * The classes that place the cells in the columns of the List, from the width where the List is a grid
@@ -48,6 +53,12 @@ const wideCells = {
     trailingFits: "sm:row-1 sm:-col-end-1",
     trailingWraps: "sm:row-span-1",
     trailingUnder: "sm:mt-0",
+    pad: "sm:px-5 sm:py-[13px]",
+    // Stacked, a button goes under the text, on the right, so the text keeps the whole width (O.9).
+    buttonUnder:
+      "max-sm:has-[[data-button]]:col-span-full max-sm:has-[[data-button]]:col-start-1 max-sm:has-[[data-button]]:row-span-1 max-sm:has-[[data-button]]:row-start-auto max-sm:has-[[data-button]]:mt-2",
+    aside:
+      "sm:col-start-auto sm:row-start-1 sm:mt-0 sm:justify-self-end sm:text-right",
   },
   lg: {
     subgrid: listWide.lg.subgrid,
@@ -60,6 +71,12 @@ const wideCells = {
     trailingFits: "lg:row-1 lg:-col-end-1",
     trailingWraps: "lg:row-span-1",
     trailingUnder: "lg:mt-0",
+    pad: "lg:px-5 lg:py-[13px]",
+    // Stacked, a button goes under the text, on the right, so the text keeps the whole width (O.9).
+    buttonUnder:
+      "max-lg:has-[[data-button]]:col-span-full max-lg:has-[[data-button]]:col-start-1 max-lg:has-[[data-button]]:row-span-1 max-lg:has-[[data-button]]:row-start-auto max-lg:has-[[data-button]]:mt-2",
+    aside:
+      "lg:col-start-auto lg:row-start-1 lg:mt-0 lg:justify-self-end lg:text-right",
   },
 } as const;
 
@@ -70,6 +87,7 @@ export function ListRow({
   trailing,
   href,
   action,
+  aside,
   stackOnPhone = false,
 }: ListRowProps) {
   // A control takes the place of trailing; with a link the link stretches over the row (see action).
@@ -79,7 +97,9 @@ export function ListRow({
   const wide = wideCells[list?.stackBelow ?? "sm"];
   const hasLead = Boolean(lead);
   const hasTrailing = Boolean(end);
-  const cells = 1 + secondary.length + (hasTrailing ? 1 : 0);
+  const cells = 1 + secondary.length + (aside ? 1 : 0) + (hasTrailing ? 1 : 0);
+  // Stacked, the aside takes the line under the values, and a trailing under the name moves one line down.
+  const asideRow = secondary.length > 0 ? 3 : 2;
   const fits = !list || cells <= list.columns;
 
   // One column per cell (COMPONENTS 2). A cell more than the List has columns is a mistake in the page,
@@ -94,7 +114,11 @@ export function ListRow({
   const primaryCell = (
     <div
       className={cx(
-        "row-start-1 min-w-0 text-[14px] leading-5 font-medium",
+        "row-start-1 min-w-0 text-[14.5px] leading-5 font-strong",
+        // A plain name takes at most two lines: longer, it ends in an ellipsis and the label keeps its place (O.9).
+        typeof primary === "string"
+          ? "line-clamp-2 [overflow-wrap:anywhere]"
+          : "[overflow-wrap:anywhere]",
         hasLead ? "col-start-2" : "col-start-1",
       )}
     >
@@ -151,11 +175,31 @@ export function ListRow({
           ))}
         </div>
       )}
+      {aside && (
+        <div
+          data-list-aside=""
+          className={cx(
+            "mt-1 min-w-0 text-[13px] leading-[18px]",
+            hasLead ? "col-start-2" : "col-start-1",
+            asideRow === 3 ? "row-start-3" : "row-start-2",
+            wide.aside,
+          )}
+        >
+          <span className="block font-strong text-text-primary">
+            {aside.strong}
+          </span>
+          {aside.muted && (
+            <span className="block text-text-muted">{aside.muted}</span>
+          )}
+        </div>
+      )}
       {hasTrailing && (
         <div
           data-list-trailing=""
           className={cx(
-            "text-[13px] leading-5 text-text-secondary",
+            "flex-none text-[13px] leading-5 text-text-secondary",
+            // A button in a row is at least 104 wide, so buttons under each other line up (O.9).
+            "[&>[data-button]]:min-w-[104px]",
             wide.trailing,
             // As a grid: in the first line and the last column. In a List with too few columns it follows
             // the values as before, so it wraps to a line of its own instead of covering one.
@@ -167,9 +211,18 @@ export function ListRow({
               ? cx(
                   "col-start-2 mt-2 justify-self-start",
                   wide.trailingUnder,
-                  secondary.length > 0 ? "row-start-3" : "row-start-2",
+                  aside
+                    ? asideRow === 3
+                      ? "row-start-4"
+                      : "row-start-3"
+                    : secondary.length > 0
+                      ? "row-start-3"
+                      : "row-start-2",
                 )
-              : "col-start-2 row-span-2 row-start-1 justify-self-end",
+              : cx(
+                  "col-start-2 row-span-2 row-start-1 justify-self-end",
+                  wide.buttonUnder,
+                ),
           )}
         >
           {end}
@@ -182,13 +235,14 @@ export function ListRow({
     "grid",
     hasLead ? "grid-cols-[auto_minmax(0,1fr)]" : "grid-cols-[1fr_auto]",
     grid,
+    wide.pad,
     wide.subgrid,
   );
 
   return (
     <li
       className={cx(
-        "border-b border-border-subtle last:border-b-0",
+        "border-b border-border-faint last:border-b-0",
         wide.subgrid,
       )}
     >

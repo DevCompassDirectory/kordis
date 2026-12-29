@@ -3,6 +3,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { hasFocusRing, renderUi } from "~/test/render";
 import { Avatar } from "./Avatar";
+import { Button } from "./Button";
 import { List } from "./List";
 import { ListGroup } from "./ListGroup";
 import { ListRow } from "./ListRow";
@@ -321,5 +322,52 @@ describe("ListRow with an action", () => {
     expect(
       (button.closest("[data-list-trailing]") as HTMLElement).className,
     ).toContain("z-[1]");
+  });
+});
+
+describe("ListRow in E (O.9)", () => {
+  function Rows() {
+    return (
+      <List columns={["minmax(0,1fr)", "auto", "auto"]} bare>
+        <ListRow
+          primary="Een heel lange naam van een project dat nooit op een regel past, ook niet op een brede laptop"
+          aside={{ strong: "vr 12 juni", muted: "08:00 tot 17:00" }}
+          trailing={<Button variant="secondary" size="sm">Bekijk</Button>}
+        />
+        <ListRow primary="Kort" trailing={<Button variant="secondary" size="sm">Tekenen</Button>} />
+      </List>
+    );
+  }
+
+  it("cuts a long name off after two lines and keeps the label and the button in place, at least 104 wide", () => {
+    renderUi(<Rows />);
+    const name = screen.getByText(/Een heel lange naam/);
+    expect(name).toHaveClass("line-clamp-2", "min-w-0");
+    const trailing = [...document.querySelectorAll("[data-list-trailing]")];
+    expect(trailing).toHaveLength(2);
+    for (const cell of trailing) {
+      expect(cell).toHaveClass("flex-none");
+      expect(cell.className).toContain("[&>[data-button]]:min-w-[104px]");
+      expect(cell.querySelector("[data-button]")).not.toBeNull();
+    }
+  });
+
+  it("aside is two lines, a strong part and a grey part, in a column of its own", () => {
+    renderUi(<Rows />);
+    const aside = document.querySelector("[data-list-aside]")!;
+    const [strong, muted] = aside.querySelectorAll("span");
+    expect(strong).toHaveTextContent("vr 12 juni");
+    expect(strong).toHaveClass("font-strong");
+    expect(muted).toHaveTextContent("08:00 tot 17:00");
+    expect(muted).toHaveClass("text-text-muted");
+    expect(aside.className).toContain("sm:justify-self-end");
+  });
+
+  it("a row is 13 20 from a laptop with a faint line, and the title 14,5 in weight 550", () => {
+    renderUi(<Rows />);
+    const li = document.querySelector("[data-list] li")!;
+    expect(li).toHaveClass("border-border-faint");
+    expect(screen.getByText("Kort")).toHaveClass("text-[14.5px]", "font-strong");
+    expect(screen.getByText("Kort").parentElement!.className).toContain("sm:py-[13px]");
   });
 });

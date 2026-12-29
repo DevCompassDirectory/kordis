@@ -183,6 +183,7 @@ interface ButtonProps {
 
 interface CardProps {
   title?: string;
+  tip?: ReactNode;            // een ? met uitleg achter de titel, buiten de kop (O.9)
   count?: number | string;    // gedempt achter de titel, als deel van de kop
   as?: 'h2' | 'h3';           // standaard h3; h2 voor een kaart direct onder de titel van de pagina
   region?: boolean;           // de kaart is een gebied met de titel als naam, zoals op het Startpunt
@@ -192,6 +193,7 @@ interface CardProps {
   className?: string;
   children: ReactNode;
 }
+// E (O.9): wit, rond 14, rand --border-subtle, geen schaduw. Kop 16 20 met de titel 15,5 in gewicht 620, inhoud 18 20, voet 10 16 in 12. Telefoon 14 16
 interface DefinitionRowProps { label: string; children: ReactNode; }
 
 interface FieldProps {
@@ -225,15 +227,16 @@ interface ChoiceGroupProps<T> { name: string; value: T | null; onChange: (v: T) 
 type ListStack = 'sm' | 'lg';   // vanaf 560 of vanaf 980 pixels een raster
 interface ListProps    { columns: readonly string[]; header?: string[]; bare?: boolean; stackBelow?: ListStack; children: ReactNode; }
 // columns: een kolom per cel van een rij, de primary eerst en de trailing laatst. bare: zonder eigen kader, in een kaart
-interface ListRowProps { lead?: ReactNode; primary: ReactNode; secondary?: ReactNode[]; trailing?: ReactNode; href?: string; stackOnPhone?: boolean; }
+interface ListRowProps { lead?: ReactNode; primary: ReactNode; secondary?: ReactNode[]; trailing?: ReactNode; href?: string; action?: ReactNode; aside?: { strong: ReactNode; muted?: ReactNode }; stackOnPhone?: boolean; }
+// E (O.9): 13 20 (telefoon 12 16), lijn --border-faint, titel 14,5 in gewicht 550; een naam als tekst kapt af na twee regels. Trailing staat vast (flex none); een Button erin is minstens 104 breed, en op een telefoon onder de tekst. aside: twee regels, vet en grijs, in een eigen kolom van de List; op een telefoon onder de tekst
 // lead: de Avatar voor de naam, in de eerste kolom. secondary: een waarde per kolom. trailing: altijd in de laatste kolom
 interface ListGroupProps { title: string; count?: number; action?: ReactNode; heading?: 'h3' | 'h4' | 'p'; children: ReactNode; }   // heading p: in een voorbeeld op de site
 // useListContext() geeft een rij en een groep het aantal kolommen van hun List, stackBelow en de klassen van het subgrid
 
-interface EmptyStateProps   { icon?: ReactNode; title: string; body?: string; action?: ReactNode; }
+interface EmptyStateProps   { icon?: ReactNode; title: string; body?: string; action?: ReactNode; variant?: 'page' | 'line'; }   // line: een rustige regel in een kaart, 18 20, 13,5, --text-secondary (O.9)
 interface ErrorStateProps   { title: string; body?: string; onRetry?: () => void; }
 interface SkeletonProps     { shape: 'row' | 'card' | 'text' | 'pill'; count?: number; }
-interface InlineNoticeProps { variant?: 'neutral' | 'alert'; title: string; body?: ReactNode; action?: ReactNode; }
+interface InlineNoticeProps { variant?: 'neutral' | 'alert' | 'info' | 'highlight'; title: string; body?: ReactNode; action?: ReactNode; }   // info: zacht paars met --border-tint, rond 12, 12 18, de actie rechts; highlight: zacht paars, rond 8, een regel die opvalt in een venster (O.9)
 
 interface ModalProps         { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; wide?: boolean; placement?: 'center' | 'side'; }
 type SidePanelProps = Omit<ModalProps, 'placement'>;   // een paneel van rechts, de hele hoogte (DESIGN 11.5, D.4)

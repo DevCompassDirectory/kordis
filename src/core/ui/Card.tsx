@@ -3,6 +3,8 @@ import { cx } from "./focus";
 
 export interface CardProps {
   title?: string;
+  /** A ? with an explanation after the title (O.9), such as a Tooltip around a small button. Outside the heading text. */
+  tip?: ReactNode;
   /** A count after the title, muted, such as the number of rows in the card. Part of the heading. */
   count?: number | string;
   /** The level of the title: h2 for a card straight under the page title, h3 (the default) under a section. */
@@ -23,12 +25,13 @@ export interface CardProps {
 }
 
 /**
- * The card of the Startpunt (KORDIS-DESIGN 4.4 and 11.2, with --elevation-sm in place of the shadow,
- * COMPONENTS 2): a header band of at least 48 pixels with the title in 14/20 semibold, the body, and a footer.
- * The values are those of StartOverview and StartWaiting, so a card looks the same on every page.
+ * The card of E (KORDIS-DESIGN 4.4, OMBOUWPLAN Deel A, O.9): white, round 14, a thin line and no shadow. A header
+ * of 16 20 with the title in 15,5 weight 620, a ? and a grey count after it and the action on the right; the body
+ * 18 20; a footer of 10 16 in 12. On a phone 14 16.
  */
 export function Card({
   title,
+  tip,
   count,
   as: Heading = "h3",
   region = false,
@@ -46,16 +49,19 @@ export function Card({
       data-card=""
       aria-labelledby={named ? `${id}title` : undefined}
       className={cx(
-        "flex min-w-0 flex-col rounded-lg border border-border-subtle bg-surface-raised shadow-sm",
+        "flex min-w-0 flex-col rounded-xl border border-border-subtle bg-surface",
         className,
       )}
     >
       {header && (
-        <header className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-border-subtle px-4 py-2">
+        <header className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-border-faint px-4 py-3.5 sm:px-5 sm:py-4">
           {title && (
             <Heading
               id={named ? `${id}title` : undefined}
-              className="m-0 min-w-0 grow text-[14px] leading-5 font-semibold [overflow-wrap:anywhere]"
+              className={cx(
+                "m-0 min-w-0 text-[15.5px] leading-[22px] font-head [overflow-wrap:anywhere]",
+                !tip && "grow",
+              )}
             >
               {title}
               {count !== undefined && (
@@ -63,13 +69,19 @@ export function Card({
                   {" "}
                   <span
                     data-card-count=""
-                    className="ml-1 font-normal text-text-muted tabular-nums"
+                    className="ml-1 text-[13px] font-normal text-text-muted tabular-nums"
                   >
                     {count}
                   </span>
                 </>
               )}
             </Heading>
+          )}
+          {title && tip && (
+            // Right after the title; it takes the room up to the action, so the action stays on the right.
+            <span data-card-tip="" className="-ml-1.5 flex grow items-center">
+              {tip}
+            </span>
           )}
           {action && (
             <div
@@ -91,16 +103,16 @@ export function Card({
             ? // Rows that run to the edge keep the round corners of the card when they are the first or the last.
               cx(
                 "min-w-0 overflow-hidden",
-                !header && "rounded-t-[7px]",
-                !footer && "rounded-b-[7px]",
+                !header && "rounded-t-[13px]",
+                !footer && "rounded-b-[13px]",
               )
-            : "min-w-0 p-4"
+            : "min-w-0 px-4 py-3.5 sm:px-5 sm:py-[18px]"
         }
       >
         {children}
       </div>
       {footer && (
-        <footer className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-border-subtle px-4 py-2.5">
+        <footer className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-border-faint px-4 py-2.5 text-[12px] leading-[18px] text-text-muted">
           {footer}
         </footer>
       )}

@@ -39,12 +39,12 @@ export function ListGroup({
     // list-none only so a group that is wrongly placed outside a List shows no bullet.
     <li
       className={cx(
-        "list-none border-b border-border-subtle last:border-b-0",
+        "list-none border-b border-border-faint last:border-b-0",
         subgrid,
       )}
     >
-      <div className="col-span-full flex items-center gap-2 border-b border-border-subtle bg-surface-sunken px-4 py-2">
-        <Heading className="m-0 flex-1 text-[13px] leading-5 font-medium">
+      <div className="col-span-full flex items-center gap-2 border-b border-border-faint bg-surface-sunken px-4 py-2.5">
+        <Heading className="m-0 flex-1 text-[13px] leading-5 font-semibold">
           {title}
           {count !== undefined && (
             <>

@@ -143,7 +143,7 @@
   --color-ink-border: var(--ink-border);
   --color-ink-accent: var(--ink-accent);
 
-  --color-shimmer: rgb(128 138 160 / 0.14);
+  --color-shimmer: var(--shimmer);
 
   --shadow-sm: var(--elevation-sm);
   --shadow-md: var(--elevation-md);
@@ -157,6 +157,8 @@
 
   --surface: #ffffff;
   --surface-raised: #ffffff;
+  /* A warm glow over --surface-sunken (O.9). */
+  --shimmer: rgb(255 253 248 / 0.75);
   --surface-overlay: #ffffff;
   --surface-ground: #f8f6f1;
   --surface-sunken: #f4f1ea;
@@ -245,6 +247,8 @@
 
     --surface: #1d1b18;
     --surface-raised: #1d1b18;
+  --shimmer: rgb(242 239 232 / 0.06);
+    --shimmer: rgb(242 239 232 / 0.06);
     --surface-overlay: #262420;
     --surface-ground: #141311;
     --surface-sunken: #23211d;

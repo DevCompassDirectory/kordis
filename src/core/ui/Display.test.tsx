@@ -1,9 +1,10 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { hasFocusRing, renderUi } from "~/test/render";
 import { Avatar, initials } from "./Avatar";
 import { Card } from "./Card";
 import { DefinitionRow } from "./DefinitionRow";
+import { EmptyState } from "./EmptyState";
 import { Disclosure } from "./Disclosure";
 import { InlineNotice } from "./InlineNotice";
 import { Skeleton } from "./Skeleton";
@@ -47,13 +48,13 @@ describe("Card and DefinitionRow", () => {
       "text-text-muted",
       "tabular-nums",
     );
-    expect(container.querySelector("header")).toHaveClass(
-      "min-h-12",
-      "px-4",
-      "py-2",
-      "border-b",
-    );
-    expect(container.querySelector("[data-card-body]")).toHaveClass("p-4");
+    // E (O.9): round 14, a thin line, no shadow; header 16 20, body 18 20, 14 16 on a phone.
+    const card = container.querySelector("[data-card]")!;
+    expect(card).toHaveClass("rounded-xl", "border-border-subtle", "bg-surface");
+    expect(card.className).not.toMatch(/shadow/);
+    expect(container.querySelector("header")).toHaveClass("px-4", "py-3.5", "sm:px-5", "sm:py-4", "border-b");
+    expect(heading).toHaveClass("text-[15.5px]", "font-head");
+    expect(container.querySelector("[data-card-body]")).toHaveClass("px-4", "sm:px-5", "sm:py-[18px]");
     expect(container.querySelector("footer")).toHaveClass(
       "px-4",
       "py-2.5",
@@ -78,8 +79,44 @@ describe("Card and DefinitionRow", () => {
       screen.getByRole("region", { name: "Komende projecten" }),
     ).toBeInTheDocument();
     const body = container.querySelector("[data-card-body]")!;
-    expect(body).not.toHaveClass("p-4");
-    expect(body).toHaveClass("overflow-hidden", "rounded-b-[7px]");
+    expect(body).not.toHaveClass("px-4");
+    expect(body).toHaveClass("overflow-hidden", "rounded-b-[13px]");
+  });
+
+  it("has a ? after the title, outside the heading, with the action still on the right (O.9)", () => {
+    const { container } = renderUi(
+      <Card title="Wat op je wacht" count={2} tip={<button type="button" aria-label="Uitleg">?</button>} action={<a href="/x">Alles</a>}>
+        <p>Inhoud</p>
+      </Card>,
+    );
+    const heading = screen.getByRole("heading", { name: "Wat op je wacht 2" });
+    expect(heading).not.toHaveClass("grow");
+    const tip = container.querySelector("[data-card-tip]")!;
+    expect(tip).toHaveClass("grow");
+    expect(heading.nextElementSibling).toBe(tip);
+    expect(within(tip as HTMLElement).getByRole("button", { name: "Uitleg" })).toBeTruthy();
+  });
+});
+
+describe("EmptyState line and InlineNotice in E (O.9)", () => {
+  it("line is a calm sentence in a card, not the large empty state", () => {
+    const { container } = renderUi(<EmptyState variant="line" title="Hier wacht nu niets" />);
+    const empty = container.querySelector("[data-state=empty]")!;
+    expect(empty).toHaveAttribute("data-variant", "line");
+    expect(empty).not.toHaveClass("text-center");
+    expect(screen.getByText("Hier wacht nu niets")).toHaveClass("text-[13.5px]", "text-text-secondary");
+  });
+
+  it("info is the soft purple strip with the action on the right; highlight a soft line", () => {
+    const { container } = renderUi(
+      <>
+        <InlineNotice variant="info" title="Festival Zuid heeft nog 6 open plekken" action={<button type="button">Uitvragen</button>} />
+        <InlineNotice variant="highlight" title="Dit geldt voor alle dagen" />
+      </>,
+    );
+    const [info, highlight] = container.querySelectorAll("[data-variant]");
+    expect(info).toHaveClass("border-border-tint", "bg-surface-tint", "rounded-[12px]");
+    expect(highlight).toHaveClass("bg-interactive-subtle", "rounded-[8px]");
   });
 });
 

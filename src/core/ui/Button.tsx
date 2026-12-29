@@ -4,7 +4,8 @@ import { cx, focusRing } from "./focus";
 
 export interface ButtonProps {
   /** Link and link-muted are text only, such as + Rol or Alles gelezen (O.6). */
-  variant?: "primary" | "secondary" | "ghost" | "danger" | "link" | "link-muted";
+  variant?:
+    "primary" | "secondary" | "ghost" | "danger" | "link" | "link-muted";
   /** xl is only for the site (DESIGN-SITE, home E). */
   size?: "sm" | "md" | "lg" | "xl";
   type?: "button" | "submit";
@@ -35,9 +36,11 @@ const variants = {
     "bg-surface text-text-primary border-border-default hover:bg-surface-sunken hover:border-text-muted",
   ghost:
     "border-transparent bg-transparent text-text-secondary hover:bg-surface-sunken hover:text-text-primary",
-  danger: "border-transparent bg-danger-fg text-on-interactive hover:brightness-90",
+  danger:
+    "border-transparent bg-danger-fg text-on-interactive hover:brightness-90",
   link: "border-transparent bg-transparent text-interactive hover:text-interactive-hover",
-  "link-muted": "border-transparent bg-transparent text-text-secondary hover:text-text-primary",
+  "link-muted":
+    "border-transparent bg-transparent text-text-secondary hover:text-text-primary",
 };
 
 const sizes = {
@@ -74,7 +77,9 @@ export function Button({
     "cursor-pointer transition-colors duration-[120ms] ease-out",
     "disabled:cursor-not-allowed disabled:opacity-45",
     variants[variant],
-    variant === "link" || variant === "link-muted" ? textSizes[variant] : sizes[size],
+    variant === "link" || variant === "link-muted"
+      ? textSizes[variant]
+      : sizes[size],
     block && "w-full",
     focusRing,
     className,
@@ -100,6 +105,9 @@ export function Button({
         <Link
           to={href}
           className={classes}
+          data-button={
+            variant === "link" || variant === "link-muted" ? undefined : ""
+          }
           onClick={onClick}
           aria-describedby={describedBy}
         >
@@ -111,6 +119,9 @@ export function Button({
       <a
         href={href}
         className={classes}
+        data-button={
+          variant === "link" || variant === "link-muted" ? undefined : ""
+        }
         onClick={onClick}
         aria-describedby={describedBy}
       >
@@ -124,6 +135,9 @@ export function Button({
       type={type}
       form={form}
       className={classes}
+      data-button={
+        variant === "link" || variant === "link-muted" ? undefined : ""
+      }
       disabled={inactive}
       aria-busy={loading || undefined}
       aria-describedby={describedBy}

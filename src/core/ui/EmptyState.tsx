@@ -10,6 +10,8 @@ export interface EmptyStateProps {
   points?: string[];
   /** A sketch of what is coming. With it, the text stands left and the sketch right; on a phone under each other. */
   sketch?: ReactNode;
+  /** line: a calm sentence inside a card, such as Hier wacht nu niets (O.9). page (the default): the large empty state. */
+  variant?: "page" | "line";
 }
 
 /** Empty is a state, not an accident: it says what comes and how to start (KORDIS-DESIGN 4.8, 11.8, rule 7). */
@@ -20,7 +22,29 @@ export function EmptyState({
   action,
   points,
   sketch,
+  variant = "page",
 }: EmptyStateProps) {
+  if (variant === "line") {
+    return (
+      <div
+        data-state="empty"
+        data-variant="line"
+        className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3.5 sm:px-5 sm:py-[18px]"
+      >
+        <div className="min-w-0 flex-[1_1_16rem]">
+          <p className="m-0 text-[13.5px] leading-5 text-text-secondary">
+            {title}
+          </p>
+          {body && (
+            <p className="m-0 mt-0.5 text-[13px] leading-5 text-text-muted">
+              {body}
+            </p>
+          )}
+        </div>
+        {action}
+      </div>
+    );
+  }
   const list = points && points.length > 0 && (
     <ul className="m-0 mb-4 flex list-none flex-col gap-1.5 p-0 text-left text-[13px] leading-5 text-text-secondary">
       {points.map((point) => (
