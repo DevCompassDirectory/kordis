@@ -43,7 +43,7 @@ Koppen breken in balans over de regels. Een paar woorden van een kop mogen het v
 
 **De kop** blijft bovenaan staan bij het scrollen, half doorzichtig met een vervaging erachter en een lijn eronder. Van links naar rechts: het woordmerk met het teken, de links, de schakelaar voor licht en donker, de primaire actie als gevulde knop. Onder 980 pixels verdwijnen de links achter een knop Menu. Functies opent een groot menu met alle functies en hun iconen, Voor wie een klein menu met icoon en korte regel per pagina (ARCHITECTUUR 3.21).
 
-**Het woordmerk** is het woord Kordis in dezelfde letter, gewicht 700, met ervoor een vierkant teken met afgeronde hoeken in het verloop, met een witte K.
+**Het woordmerk** is het woord Kordis in dezelfde letter, 20 pixels, gewicht 700, met ervoor het teken uit homepage E (sinds O.5): een vierkant van 26 pixels in effen paars met afgeronde hoeken en een K in drie lijnen. De K heeft de kleur van tekst op paars, wit in licht en bijna zwart in donker. Het tabicoon is hetzelfde teken met een witte K.
 
 **De voet** is rustig: links wie erachter zit en de gegevens van de onderneming, rechts de vijf juridische pagina's.
 
