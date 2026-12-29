@@ -5,7 +5,8 @@
 //   once open, no prerendered page says noindex, and robots.txt points to the list of pages;
 //   the page for an unknown address always says noindex;
 //   the list of pages names exactly the pages that are built, and the feed has an item per entry;
-//   no script of a prerendered page contains the code that signs in.
+//   no script of a prerendered page contains the code that signs in;
+//   the letter is Public Sans with its licence, and Instrument Sans is gone.
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { parse as parseYaml } from "yaml";
@@ -125,6 +126,12 @@ const header = (vercel.headers ?? []).some(
 );
 if (mode === "closed" && !header) fail("vercel.json stuurt geen X-Robots-Tag noindex, terwijl de site dicht is");
 if (mode === "open" && header) fail("vercel.json stuurt X-Robots-Tag noindex, terwijl de site open is");
+
+// The letter (ARCHITECTUUR 3.146): Public Sans from our own build, with its licence; Instrument Sans is gone.
+const assetFiles = existsSync(assets) ? readdirSync(assets) : [];
+if (!assetFiles.some((name) => /^public-sans-latin-wght-normal.*\.woff2$/.test(name))) fail("de letter Public Sans ontbreekt in assets");
+if (assetFiles.some((name) => /instrument-sans/i.test(name))) fail("Instrument Sans staat nog in assets");
+if (!existsSync(join(out, "licenties", "public-sans-OFL.txt"))) fail("de licentie licenties/public-sans-OFL.txt ontbreekt");
 
 if (problems.length) {
   console.error(`check-build: ${problems.length} probleem/problemen in build/client\n${problems.map((p) => `  ${p}`).join("\n")}`);

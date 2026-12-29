@@ -90,16 +90,16 @@ export function Modal({
         side
           ? cx(
               "m-0 ml-auto h-dvh max-h-none w-full max-w-none rounded-none border-y-0 border-r-0",
-              wide ? "min-[560px]:max-w-[720px]" : "min-[560px]:max-w-[480px]",
+              wide ? "sm:max-w-[720px]" : "sm:max-w-[480px]",
             )
           : cx(
-              "m-0 mt-auto w-full max-w-none rounded-t-xl min-[560px]:rounded-xl",
+              "m-0 mt-auto w-full max-w-none rounded-t-xl sm:rounded-xl",
               anchor === "top"
-                ? "min-[560px]:mx-auto min-[560px]:mt-[10vh] min-[560px]:mb-auto min-[560px]:max-h-[85vh]"
-                : "min-[560px]:m-auto",
+                ? "sm:mx-auto sm:mt-[10vh] sm:mb-auto sm:max-h-[85vh]"
+                : "sm:m-auto",
               wide
-                ? "max-h-[92vh] min-[560px]:max-w-[820px]"
-                : "min-[560px]:max-w-[460px]",
+                ? "max-h-[92vh] sm:max-w-[820px]"
+                : "sm:max-w-[460px]",
             ),
       )}
     >

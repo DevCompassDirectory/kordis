@@ -87,7 +87,7 @@ function ToastRegion({
     <section
       aria-label={t("common.notifications")}
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex flex-col items-stretch gap-2 p-4 min-[560px]:inset-x-auto min-[560px]:right-0 min-[560px]:w-[380px]"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex flex-col items-stretch gap-2 p-4 sm:inset-x-auto sm:right-0 sm:w-[380px]"
     >
       {items.map((item) => (
         <ToastCard

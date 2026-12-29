@@ -18,7 +18,7 @@ export interface ExampleTab {
 }
 
 const TAB_MS = 6000;
-const WIDE = "(min-width: 820px)";
+const WIDE = "(min-width: 960px)";
 
 /**
  * A showcase of a module: on the left the functions as a list of tabs, each with its icon, name and

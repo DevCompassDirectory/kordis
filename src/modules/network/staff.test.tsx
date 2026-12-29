@@ -194,7 +194,7 @@ describe("Eigen personeel (J6)", () => {
   it("zet de waarden onder de naam als de kolommen niet passen naast het menu, zonder een leeg uurtarief", async () => {
     open("/netwerk/personeel", "owner");
     const lars = await screen.findByText("Lars Visser");
-    // Below lg (980 pixels) the List stacks every row: the values under the name, one per line, without dots.
+    // Below lg (1100 pixels) the List stacks every row: the values under the name, one per line, without dots.
     const list = lars.closest("[data-list]") as HTMLElement;
     expect(list.dataset.listStack).toBe("lg");
     const values = list.querySelector("[data-list-secondary]") as HTMLElement;

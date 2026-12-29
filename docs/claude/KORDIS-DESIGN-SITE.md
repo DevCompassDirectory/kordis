@@ -24,7 +24,7 @@ Sinds O.2 (29-12) zijn de tokens die van KORDIS-DESIGN v3 hoofdstuk 2, in de sti
 
 | Wat | Waarde |
 |---|---|
-| Letter | Instrument Sans, voor koppen en tekst. Geen schreefletter. In de bouw van onze eigen server, niet van Google |
+| Letter | Public Sans (sinds O.3), recht, voor koppen en tekst. Geen schreefletter. In de bouw van onze eigen server, niet van Google, met de licentie in `public/licenties/` |
 | Tekst | 16 pixels, regelhoogte 1,6. Een inleiding onder een kop: 18 of 19 |
 | Kop 1 | 36 tot 60 pixels, meeschalend, gewicht 650, letterafstand iets krap |
 | Kop 2 | 28 tot 40 pixels, meeschalend |
@@ -124,7 +124,7 @@ Beweging laat zien hoe iets werkt. Beweging om de beweging komt er niet in.
 
 Het voorbeeld is goedgekeurd als ontwerp. Op deze punten volgt de bouw niet het voorbeeld.
 
-1. **De letter komt van onze eigen server.** De proef laadt hem van het apparaat; de bouw gebruikt Instrument Sans van onze eigen server.
+1. **De letter komt van onze eigen server.** De proef laadt hem van het apparaat; de bouw gebruikt Public Sans van onze eigen server.
 2. **De teksten komen uit KORDIS-TEKSTEN.** Waar de proef afwijkt, gelden de TEKSTEN.
 3. **De feiten in het probleem hebben nog geen controledatum.**
 4. **De links in de proef gaan nergens heen.** In de bouw gaan ze naar hun eigen pagina.

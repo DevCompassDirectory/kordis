@@ -71,9 +71,9 @@ Verder is een keuze genomen die open stond: de kleur van Compleet en Wacht op (3
 | Onderwerp | Besluit |
 |---|---|
 | Tokens | een bestand, `src/index.css`. De waarden van het goedgekeurde voorbeeld van Home, aangevuld met wat DESIGN voor de app heeft |
-| Letter | Instrument Sans, van onze eigen server, voor de site en de app |
+| Letter | Public Sans, rechte variabele letter, van onze eigen server, voor de site en de app (sinds O.3, 29-12, 3.146; eerder Instrument Sans). De licentie (SIL OFL 1.1) staat in `public/licenties/public-sans-OFL.txt` |
 | Groen en oranje | alleen bij de uitkomst van een dossier. Compleet is gevuld in de merkkleur, Jij: afronden heeft een rand in de merkkleur, Wacht op is neutraal. Het voorbeeld in de opening van Home wordt daarop aangepast bij stap V.4 |
-| Breekpunten | 560, 820 en 980 pixels, zoals in het voorbeeld |
+| Breekpunten | 700, 960 en 1100 pixels (sinds O.3, 29-12, 3.146; eerder 560, 820 en 980): onder 700 is het een telefoon, onder 960 wordt de zijbalk een paneel, onder 1100 worden vier cijfers twee |
 
 ### 3.4 Accounts en inloggen
 

@@ -15,17 +15,52 @@
   --shadow-*: initial;
   --breakpoint-*: initial;
 
-  --font-sans: "Instrument Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Public Sans, upright, from our own build (ARCHITECTUUR 3.146, licence in public/licenties). */
+  --font-sans: "Public Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  /* ARCHITECTUUR 3.3: 560, 820 and 980 pixels. */
-  --breakpoint-sm: 35rem;
-  --breakpoint-md: 51.25rem;
-  --breakpoint-lg: 61.25rem;
+  /* The weights of E (OMBOUWPLAN Deel A, Public Sans). 650 and 700 only for the name of the company and the wordmark. */
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-strong: 550;
+  --font-weight-semibold: 600;
+  --font-weight-head: 620;
+  --font-weight-name: 650;
+  --font-weight-bold: 700;
+
+  /* The sizes of E. Pages move to them step by step, per module. */
+  --text-tiny: 12px;
+  --text-tiny--line-height: 16px;
+  --text-small: 12.5px;
+  --text-small--line-height: 17px;
+  --text-meta: 13px;
+  --text-meta--line-height: 18px;
+  --text-label: 13.5px;
+  --text-label--line-height: 19px;
+  --text-body: 14.5px;
+  --text-body--line-height: 21px;
+  --text-card: 15.5px;
+  --text-card--line-height: 22px;
+  --text-band: 17px;
+  --text-band--line-height: 24px;
+  --text-block: 22px;
+  --text-block--line-height: 28px;
+  --text-detail: 28px;
+  --text-detail--line-height: 1.15;
+  --text-page: 34px;
+  --text-page--line-height: 1.1;
+  --text-figure: clamp(22px, 2.1vw, 30px);
+  --text-figure--line-height: 1.1;
+
+  /* ARCHITECTUUR 3.3 and 3.146: 700 (phone), 960 (the side bar becomes a panel), 1100 (four figures become two). */
+  --breakpoint-sm: 43.75rem;
+  --breakpoint-md: 60rem;
+  --breakpoint-lg: 68.75rem;
 
   --radius-sm: 6px;
-  --radius-md: 8px;
+  --radius-md: 9px;
   --radius-lg: 10px;
   --radius-xl: 14px;
+  --radius-2xl: 16px;
   --radius-full: 999px;
 
   /* KORDIS-DESIGN 4.8: a skeleton shimmers. Everything stops with prefers-reduced-motion (base layer). */
@@ -366,8 +401,8 @@
   body {
     margin: 0;
     font-family: var(--font-sans);
-    font-size: 14px;
-    line-height: 22px;
+    font-size: 14.5px;
+    line-height: 21px;
     color: var(--text-primary);
     background: var(--surface-ground);
     -webkit-font-smoothing: antialiased;

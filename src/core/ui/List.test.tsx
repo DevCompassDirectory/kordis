@@ -212,7 +212,7 @@ describe("List stackBelow", () => {
       .flatMap((element) => element.className.toString().split(/\s+/))
       .filter(Boolean);
 
-  it("lg keeps the stacked phone layout up to 980 pixels: every grid class starts at lg, none at sm", () => {
+  it("lg keeps the stacked phone layout up to 1100 pixels: every grid class starts at lg, none at sm", () => {
     const { container } = renderUi(<Wide stackBelow="lg" />);
     const list = container.querySelector<HTMLElement>("[data-list]")!;
     expect(list.dataset.listStack).toBe("lg");

@@ -65,7 +65,7 @@ import {
 } from "~/modules/crew/crewRequests";
 
 /** A phone opens Persoon inhuren as its own page (J12 2). */
-const onPhone = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(max-width: 559px)").matches;
+const onPhone = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(max-width: 699px)").matches;
 
 export default function CrewRequestPage() {
   const text = useText();

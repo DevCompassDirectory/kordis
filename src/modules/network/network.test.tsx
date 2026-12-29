@@ -197,7 +197,7 @@ describe("Netwerk (E10)", () => {
   it("zet naast het menu op een smal scherm de waarden onder de naam, elk met wat het is", async () => {
     open("/netwerk");
     const row = await screen.findByText("Sven de Vries");
-    // Below lg (980 pixels) the List stacks the row: the values under the name, one per line.
+    // Below lg (1100 pixels) the List stacks the row: the values under the name, one per line.
     expect((row.closest("[data-list]") as HTMLElement).dataset.listStack).toBe(
       "lg",
     );

@@ -6,7 +6,7 @@ import { type Show, type View, views } from "~/modules/agenda/agenda";
 export const viewKey = "kordis-agenda-view";
 export const showKey = "kordis-agenda-show";
 /** Below this width the screen counts as a phone, as for the list rows (KORDIS-DESIGN 4.7). */
-export const phoneQuery = "(max-width: 559px)";
+export const phoneQuery = "(max-width: 699px)";
 
 const shows: Show[] = ["jobs", "projects", "both"];
 
