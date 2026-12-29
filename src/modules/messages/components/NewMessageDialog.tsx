@@ -4,16 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { TextKey } from "~/core/i18n/resources";
 import { useText } from "~/core/i18n/useText";
-import {
-  Avatar,
-  cx,
-  ErrorState,
-  Field,
-  focusRing,
-  Modal,
-  Skeleton,
-  TextInput,
-} from "~/core/ui";
+import { Avatar, Button, cx, ErrorState, Field, focusRing, Modal, Skeleton, TextInput } from "~/core/ui";
 import {
   type Contact,
   type Contacts,
@@ -79,7 +70,16 @@ export function NewMessageDialog({
     .filter((g) => g.contacts.length > 0);
 
   return (
-    <Modal open onClose={onClose} title={text("messages.new.title")}>
+    <Modal
+      open
+      onClose={onClose}
+      title={text("messages.new.title")}
+      footer={
+        <Button variant="secondary" onClick={onClose}>
+          {text("common.cancel")}
+        </Button>
+      }
+    >
       {/* The box keeps its height and its place while the contacts load: the search field stands there from the
           start, and the skeleton and the groups take the same room under it. */}
       <div data-new-message="" className="flex min-h-[384px] flex-col gap-4">

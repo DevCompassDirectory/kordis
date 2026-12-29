@@ -21,14 +21,14 @@ function escape(name: string) {
 }
 
 describe("Modal", () => {
-  it("has a title of 15/24 semibold, never 17 (rule 5)", () => {
+  it("has a title of 16/24 semibold in E, never 17 (O.10)", () => {
     renderUi(
       <Modal open onClose={() => {}} title="Project archiveren">
         <p>Het project gaat naar het archief.</p>
       </Modal>,
     );
     const title = screen.getByRole("heading", { name: "Project archiveren" });
-    expect(title.className).toMatch(word("text-[15px]"));
+    expect(title.className).toMatch(word("text-[16px]"));
     expect(title.className).toMatch(word("leading-6"));
     expect(title.className).toMatch(word("font-semibold"));
     expect(title.className).not.toContain("17px");

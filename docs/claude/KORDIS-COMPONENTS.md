@@ -238,13 +238,15 @@ interface ErrorStateProps   { title: string; body?: string; onRetry?: () => void
 interface SkeletonProps     { shape: 'row' | 'card' | 'text' | 'pill'; count?: number; }
 interface InlineNoticeProps { variant?: 'neutral' | 'alert' | 'info' | 'highlight'; title: string; body?: ReactNode; action?: ReactNode; }   // info: zacht paars met --border-tint, rond 12, 12 18, de actie rechts; highlight: zacht paars, rond 8, een regel die opvalt in een venster (O.9)
 
-interface ModalProps         { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; wide?: boolean; placement?: 'center' | 'side'; }
+interface ModalProps         { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; size?: 'narrow' | 'default' | 'list' | 'wide'; tip?: ReactNode; wide?: boolean; placement?: 'center' | 'side'; anchor?: 'middle' | 'top'; }
+// E (O.10): in het midden op elke breedte, ook op een telefoon; size 460, 500 (standaard), 540, 820; wide is size wide. Rond 14, schaduw dialog, kop 16 in 600 met tip. Geen kruisje: Esc en Annuleren sluiten, dus een venster zonder eigen knop om te sluiten heeft een voet met Sluiten of Annuleren. Side (SidePanel) houdt zijn kruisje tot fase 6
+interface ModalListProps     { items: Array<{ label: ReactNode; value: ReactNode }>; }   // een korte lijst in een venster, vet en waarde met een lijn ertussen (O.10)
 type SidePanelProps = Omit<ModalProps, 'placement'>;   // een paneel van rechts, de hele hoogte (DESIGN 11.5, D.4)
 interface SplitButtonProps   { label: string; onClick: () => void; items: DropdownProps['items']; disabled?: boolean; }   // de hoofdactie met een pijltje voor de andere keuzes (D.4)
 interface TooltipProps       { content: ReactNode; children: ReactElement; side?: 'top' | 'bottom'; }   // donker, bij aanwijzen en focus, Esc sluit (DESIGN 11.6, D.4)
 interface PillProps          { tone?: 'neutral' | 'brand' | 'alert'; dot?: boolean; className?: string; children: ReactNode; }   // een label dat nooit breekt, rond 6; alert alleen voor te laat (O.6)
 interface BadgeProps         { count: number; label?: string; variant?: 'solid' | 'soft'; }   // het paarse getal, soft in zacht paars; nooit rood; niets bij nul, 99+ (DESIGN 5.4, O.6)
-interface ConfirmDialogProps { open: boolean; onClose: () => void; title: string; body: ReactNode; confirmVerb: string; variant?: 'default' | 'danger'; onConfirm: () => Promise<void>; }
+interface ConfirmDialogProps { open: boolean; onClose: () => void; title: string; body: ReactNode; confirmVerb: string; variant?: 'default' | 'danger'; confirmText?: string; onConfirm: () => Promise<void>; }   // confirmText: de handeling staat uit tot je de naam typt, common.confirm.type (O.10)
 interface TabsProps          { tabs: Array<{ key: string; label: string; count?: number }>; active: string; onChange: (key: string) => void; variant?: 'line' | 'segmented'; end?: ReactNode; }
 // tabPanelProps(key) geeft het paneel onder Tabs de id, de rol en de koppeling met zijn tabblad (stap 0.1). end: alleen bij line
 function useTabOverflow<T extends HTMLElement>(current: unknown): { ref: RefObject<T | null>; fade: string };   // voor elke rij tabs die misschien niet past
@@ -265,6 +267,7 @@ interface AvatarProps       { name: string; src?: string | null; size?: 'sm' | '
 toast.confirm('...');                 // stil, verdwijnt vanzelf
 toast.problem('...', { onRetry });
 ```
+E (O.10): een donker vlak onderaan in het midden, 24 boven de rand, wit 13, rond 10; met een vaste balk erboven via `--sticky-bar-h`. Een gewone melding heeft geen kruisje, een probleem wel en blijft staan.
 
 `useTabOverflow`, `DropdownItem` en `ListStack` komen uit `core/ui`; `useListContext`, `listWide` en `subgridRow` uit `core/ui/List`.
 
@@ -1107,7 +1110,7 @@ interface StepTabsProps {          // de stappen van het project, sinds P.24 vie
 
 - **`StepTabs` is nieuw (P.9a, ARCHITECTUUR 3.101),** in `core/ui`. Drie grote tegels naast elkaar, op een telefoon onder elkaar zo klein dat ze samen een regel zijn: het nummer en de naam, met het getal. Elke tegel is een link met `aria-current` op de gekozen stap. De stand en het getal zijn tekst die de pagina meegeeft; de tegel kleurt niet groen of oranje, en een stap is nooit op slot. `PageTabs` staat er rustig naast voor Chat en Historie, en later de tabs van een module.
 
-De balk onderaan op een telefoon (`StickyActionBar`) plaatst een pagina nooit zelf.
+De balk onderaan (`StickyActionBar`, props `summary` en `children`) plaatst een pagina nooit zelf. Hij plakt in de kolom 16 boven de rand, in `--surface-tint-strong`, zonder rand en schaduw, met links de stand en rechts de knoppen, en zet zijn hoogte in `--sticky-bar-h`. Tot O.40 toont PageShell hem alleen op een telefoon (O.10).
 
 ### 5.3 De linkpagina
 

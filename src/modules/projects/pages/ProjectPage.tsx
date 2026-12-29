@@ -23,15 +23,7 @@ import { type PageAction, PageShell, PageTabs } from "~/core/layout";
 import { notFound } from "~/core/routing/notFound";
 import { href } from "~/core/routing/paths";
 import "~/core/i18n/calendar";
-import {
-  ConfirmDialog,
-  Dropdown,
-  ErrorState,
-  InlineNotice,
-  Modal,
-  Skeleton,
-  useToast,
-} from "~/core/ui";
+import { Button, ConfirmDialog, Dropdown, ErrorState, InlineNotice, Modal, Skeleton, useToast } from "~/core/ui";
 import { initials } from "~/modules/projects/components/ProjectRow";
 import { ProjectHeader } from "~/modules/projects/components/ProjectHeader";
 import { planningTotals } from "~/modules/projects/planning";
@@ -381,6 +373,11 @@ export default function ProjectPage() {
           open={calendar}
           onClose={() => setCalendar(false)}
           title={text("calendar.project.title")}
+          footer={
+            <Button variant="secondary" onClick={() => setCalendar(false)}>
+              {text("common.close")}
+            </Button>
+          }
         >
           <div className="flex flex-col gap-5">
             <p className="m-0 text-[14px] leading-[22px] text-text-secondary">

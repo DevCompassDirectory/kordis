@@ -1,7 +1,7 @@
 import "~/core/i18n/messages";
 import { useState } from "react";
 import { useText } from "~/core/i18n/useText";
-import { Modal, cx, focusRing } from "~/core/ui";
+import { Button, cx, focusRing, Modal } from "~/core/ui";
 
 export type ReaderGroup = "org" | "employees" | "workers" | "suppliers";
 
@@ -52,6 +52,11 @@ export function ReaderCount({ count, names, projectName }: ReaderCountProps) {
             open={open}
             onClose={() => setOpen(false)}
             title={text("chat.readers.title", { projectName })}
+            footer={
+              <Button variant="secondary" onClick={() => setOpen(false)}>
+                {text("common.close")}
+              </Button>
+            }
           >
             <div data-reader-names className="flex flex-col gap-4">
               <p className="m-0 text-[14px] leading-[22px] text-text-secondary">

@@ -170,7 +170,9 @@ export function PageShell({
         </div>
       ) : titleInBody ? (
         // The title is in the body; Meer stays at the right, beside the actions.
-        titleAside ? <span className="ml-auto flex-none">{titleAside}</span> : null
+        titleAside ? (
+          <span className="ml-auto flex-none">{titleAside}</span>
+        ) : null
       ) : (
         <div aria-hidden="true" className="w-56">
           <Skeleton shape="text" />
@@ -188,7 +190,8 @@ export function PageShell({
       data-page-shell=""
       className={cx(
         "mx-auto flex w-full max-w-[1180px] flex-col px-4 pt-5 sm:px-6 sm:pt-6",
-        hasAction ? "pb-28 sm:pb-12" : "pb-12",
+        // The bar sticks in the column and takes its own room, so the last row is never under it (O.10).
+        "pb-12",
       )}
     >
       {(pageName ?? title) && (
@@ -215,7 +218,10 @@ export function PageShell({
                 {titleAside}
                 {inHeader && hasAction && (
                   <div className="hidden sm:flex">
-                    <ActionPair primary={primaryAction} secondary={secondaryAction} />
+                    <ActionPair
+                      primary={primaryAction}
+                      secondary={secondaryAction}
+                    />
                   </div>
                 )}
               </div>
@@ -223,44 +229,47 @@ export function PageShell({
           )
         ) : (
           <>
-        {back && (
-          <Link
-            to={back.href}
-            className={cx(
-              "mb-3 inline-flex items-center gap-1.5 self-start text-[14px] text-text-secondary no-underline hover:text-text-primary",
-              focusRing,
+            {back && (
+              <Link
+                to={back.href}
+                className={cx(
+                  "mb-3 inline-flex items-center gap-1.5 self-start text-[14px] text-text-secondary no-underline hover:text-text-primary",
+                  focusRing,
+                )}
+              >
+                <ArrowLeft aria-hidden="true" className="size-4" />
+                {back.label}
+              </Link>
             )}
-          >
-            <ArrowLeft aria-hidden="true" className="size-4" />
-            {back.label}
-          </Link>
-        )}
-        <header
-          className={cx(
-            "flex flex-wrap items-start gap-x-4 gap-y-3",
-            tabs || notice ? "mb-4" : "mb-6",
-          )}
-        >
-          {mark ? (
-            // The mark stands before the whole block, so the subtitle starts under the title, not under the mark.
-            <div className="grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2.5">
-              <span className="flex">{mark}</span>
-              {heading}
-            </div>
-          ) : (
-            heading
-          )}
-          {status && (
-            <div className="self-center text-[13px] text-text-muted">
-              {status}
-            </div>
-          )}
-          {inHeader && hasAction && (
-            <div className="hidden sm:flex">
-              <ActionPair primary={primaryAction} secondary={secondaryAction} />
-            </div>
-          )}
-        </header>
+            <header
+              className={cx(
+                "flex flex-wrap items-start gap-x-4 gap-y-3",
+                tabs || notice ? "mb-4" : "mb-6",
+              )}
+            >
+              {mark ? (
+                // The mark stands before the whole block, so the subtitle starts under the title, not under the mark.
+                <div className="grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2.5">
+                  <span className="flex">{mark}</span>
+                  {heading}
+                </div>
+              ) : (
+                heading
+              )}
+              {status && (
+                <div className="self-center text-[13px] text-text-muted">
+                  {status}
+                </div>
+              )}
+              {inHeader && hasAction && (
+                <div className="hidden sm:flex">
+                  <ActionPair
+                    primary={primaryAction}
+                    secondary={secondaryAction}
+                  />
+                </div>
+              )}
+            </header>
           </>
         )}
         {notice && <div className={tabs ? "mb-4" : "mb-6"}>{notice}</div>}
@@ -288,11 +297,7 @@ export function PageShell({
       </div>
       {hasAction && (
         <StickyActionBar>
-          <ActionPair
-            primary={primaryAction}
-            secondary={secondaryAction}
-            block
-          />
+          <ActionPair primary={primaryAction} secondary={secondaryAction} />
         </StickyActionBar>
       )}
     </div>

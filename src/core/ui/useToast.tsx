@@ -35,7 +35,8 @@ const maxToasts = 3;
 
 /**
  * The one place for messages afterwards (COMPONENTS 2, 6.2). A screen reader reads them out calmly.
- * Bottom right, on a phone at the bottom. Never green, never a check mark (KORDIS-DESIGN 4.12).
+ * A dark strip at the bottom in the middle (O.10, DESIGN 11.6), above the sticky bar when there is one (through
+ * --sticky-bar-h). Never green, never a check mark (KORDIS-DESIGN 4.12).
  */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
@@ -87,7 +88,9 @@ function ToastRegion({
     <section
       aria-label={t("common.notifications")}
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex flex-col items-stretch gap-2 p-4 sm:inset-x-auto sm:right-0 sm:w-[380px]"
+      // 24 above the edge, and the height of a sticky bar more when a page has one.
+      style={{ bottom: "calc(24px + var(--sticky-bar-h, 0px))" }}
+      className="pointer-events-none fixed inset-x-0 z-50 flex flex-col items-center gap-2 px-3"
     >
       {items.map((item) => (
         <ToastCard
@@ -125,14 +128,11 @@ function ToastCard({
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
       className={cx(
-        "pointer-events-auto flex items-start gap-3 rounded-md border border-t-[3px] bg-surface-overlay px-4 py-3 shadow-md",
-        // DESIGN 11.6: a purple edge on top, never green and never a check mark; red for a problem.
-        item.kind === "problem"
-          ? "border-alert-br border-t-alert-fg"
-          : "border-border-subtle border-t-interactive",
+        "pointer-events-auto flex max-w-[min(520px,100%)] animate-toast-in items-center gap-3 rounded-[10px] bg-text-primary px-3.5 py-2.5 text-text-inverse",
+        item.kind === "problem" && "pr-2",
       )}
     >
-      <p className="m-0 min-w-0 flex-1 text-[13px] leading-5">{item.text}</p>
+      <p className="m-0 min-w-0 text-[13px] leading-5">{item.text}</p>
       {item.onRetry && (
         <button
           type="button"
@@ -141,34 +141,37 @@ function ToastCard({
             item.onRetry?.();
           }}
           className={cx(
-            "shrink-0 rounded-sm text-[14px] leading-[22px] font-medium text-interactive hover:text-interactive-hover",
+            "shrink-0 cursor-pointer rounded-sm text-[13px] leading-5 font-semibold text-text-on-dark-link hover:underline",
             focusRing,
           )}
         >
           {t("common.retry")}
         </button>
       )}
-      <button
-        type="button"
-        onClick={onDismiss}
-        aria-label={t("common.close")}
-        className={cx(
-          "grid size-[22px] shrink-0 place-items-center rounded-sm text-text-muted hover:text-text-primary",
-          focusRing,
-        )}
-      >
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 16 16"
-          className="size-3.5"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
+      {/* Only a problem stays until it is closed, so only a problem has a cross (O.10). */}
+      {item.kind === "problem" && (
+        <button
+          type="button"
+          onClick={onDismiss}
+          aria-label={t("common.close")}
+          className={cx(
+            "grid size-[22px] shrink-0 cursor-pointer place-items-center rounded-sm opacity-70 hover:opacity-100",
+            focusRing,
+          )}
         >
-          <path d="M4 4l8 8M12 4l-8 8" />
-        </svg>
-      </button>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 16 16"
+            className="size-3.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          >
+            <path d="M4 4l8 8M12 4l-8 8" />
+          </svg>
+        </button>
+      )}
     </div>
   );
 }

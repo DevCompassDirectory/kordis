@@ -145,7 +145,7 @@
   --border-faint:   #29271F;
   --border-tint:    #3A3554;
   --border-said-yes: #7B71E6;
-  --text-on-dark-link: #C9C3FF;
+  --text-on-dark-link: #4A3FD0;
   --fill-track:   #2B2745;
   --chart-needed: #34312B;
 
@@ -1925,6 +1925,7 @@ select.k-input { appearance: none; padding-right: 34px; cursor: pointer; }
       </div>
 
       <h3 class="doc-h3" id="pt-windows">11.5 Vensters en panelen</h3>
+      <div class="doc-rulebox"><b>v3, 29-12 (O.10).</b> Een venster staat in het midden, op elke breedte, ook op een telefoon. De breedtes zijn 460, 500 (standaard, ook met opties), 540 voor een lijst met velden, en 820. Rand <code>--border-subtle</code>, rond 14, een zachte schaduw, achtergrond rgb(23 21 43 / 0.28). Kop 16 in gewicht 600 met een ? erachter; inhoud in <code>--text-secondary</code> met 12 tussen alinea's; voet rechts met Annuleren en dan de handeling, onder een lijn. Geen kruisje: Esc en Annuleren sluiten. Wat niet terug kan en een naam heeft, vraagt de naam te typen. Een paneel aan de zijkant houdt zijn kruisje tot het weggaat (fase 6).</div>
       <p class="doc-p">Een venster in het midden voor iets korts: de titel links op 15/24 semibold, ✕ rechtsboven in het venster, de velden, en onderaan onder een lijn de knoppen rechts, Annuleren en dan de handeling. Een paneel van rechts voor iets langers, zoals Persoon inhuren of een shift; de pagina erachter blijft zichtbaar. In beide schuift alleen de inhoud, en de knoppen blijven altijd in beeld.</p>
       <div class="demo__split" style="margin-top:12px">
         <div class="pt-overlay">
@@ -1942,6 +1943,7 @@ select.k-input { appearance: none; padding-right: 34px; cursor: pointer; }
       <div class="doc-rulebox">Wat onomkeerbaar is, vraagt een bevestiging met het werkwoord uit de titel (4.9, 4.14). Een venster of paneel duwt de pagina nooit opzij. In een paneel met meer knoppen staat de volgende stap rechts en wat iets beëindigt links; op een telefoon over de hele breedte. Een venster is 460px en een paneel 480px, breed 820 en 720.</div>
 
       <h3 class="doc-h3" id="pt-toast">11.6 Meldingen en uitleg</h3>
+      <div class="doc-rulebox"><b>v3, 29-12 (O.10).</b> Een melding is een donker vlak onderaan in het midden, 24 boven de rand, witte tekst 13, rond 10, in en uit in 150 ms. Een gewone melding gaat na 4 seconden weg en heeft geen kruisje; een probleem heeft Probeer het opnieuw in licht paars en een kruisje, en blijft staan. Hoogstens drie. Met een vaste balk staat de melding erboven. In donker is het vlak licht en de link donkerpaars. De vaste balk onderaan plakt in de kolom, in het lichte paars van een gekozen subtab, zonder rand en schaduw, met links de stand.</div>
       <p class="doc-p">Een melding rechtsonder, op een telefoon onderaan, met een paarse rand bovenaan. Nooit groen en nooit een vinkje: groen is van de uitkomst. Uitleg bij een getal of een balk in een donkere tooltip.</p>
       <div class="demo__row">
         <div class="pt-toast" role="status">De uitnodiging is verstuurd aan Sanne de Vries.<span class="pt-toast__x" aria-hidden="true">✕</span></div>

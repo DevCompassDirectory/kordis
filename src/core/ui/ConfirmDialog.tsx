@@ -1,8 +1,10 @@
 import { type ReactNode, useState } from "react";
 import { useText } from "~/core/i18n/useText";
 import { Button } from "./Button";
+import { Field } from "./Field";
 import { InlineNotice } from "./InlineNotice";
 import { Modal } from "./Modal";
+import { TextInput } from "./TextInput";
 
 export interface ConfirmDialogProps {
   open: boolean;
@@ -13,6 +15,11 @@ export interface ConfirmDialogProps {
   /** The verb of the title, on the button: Vastleggen, never Bevestigen or OK (KORDIS-DESIGN 4.9). */
   confirmVerb: string;
   variant?: "default" | "danger";
+  /**
+   * For what cannot be undone and has a name, such as a project: the handling stays off until the name is typed,
+   * Typ Festival Zuid om te bevestigen (O.10).
+   */
+  confirmText?: string;
   onConfirm: () => Promise<void>;
 }
 
@@ -27,15 +34,19 @@ export function ConfirmDialog({
   body,
   confirmVerb,
   variant = "default",
+  confirmText,
   onConfirm,
 }: ConfirmDialogProps) {
   const t = useText();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [typed, setTyped] = useState("");
+  const matches = !confirmText || typed.trim() === confirmText.trim();
 
   // A failure is shown until the dialog closes, so it opens clean the next time.
   const close = () => {
     setFailed(false);
+    setTyped("");
     onClose();
   };
 
@@ -67,6 +78,7 @@ export function ConfirmDialog({
           <Button
             variant={variant === "danger" ? "danger" : "primary"}
             loading={busy}
+            disabled={!matches}
             onClick={() => void confirm()}
           >
             {confirmVerb}
@@ -76,6 +88,16 @@ export function ConfirmDialog({
     >
       <div className="flex flex-col gap-4">
         <div>{body}</div>
+        {confirmText && (
+          <Field label={t("common.confirm.type", { name: confirmText })}>
+            <TextInput
+              name="confirm-text"
+              value={typed}
+              onChange={setTyped}
+              autoComplete="off"
+            />
+          </Field>
+        )}
         {failed && (
           <div role="alert">
             <InlineNotice variant="alert" title={t("common.error.generic")} />

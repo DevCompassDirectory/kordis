@@ -2,6 +2,7 @@
 // never reach the site. The queries are made by hand, so every state of Async can be seen.
 import type { UseQueryResult } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
+import { StickyActionBar } from "~/core/layout/StickyActionBar";
 import { ErrorMessage, Forbidden, LineChart, NotFound, ShareBar } from "~/core/patterns";
 import {
   Accordion,
@@ -35,6 +36,7 @@ import {
   EmptyState,
   ErrorState,
   Modal,
+  ModalList,
   Skeleton,
   Switch,
   tabPanelProps,
@@ -121,6 +123,8 @@ function ToastButtons() {
 
 export function AppPrimitivesCatalog() {
   const [modal, setModal] = useState(false);
+  const [size, setSize] = useState<"narrow" | "default" | "list" | "wide" | null>(null);
+  const [remove, setRemove] = useState(false);
   const [confirm, setConfirm] = useState<"ok" | "fail" | null>(null);
   const [tab, setTab] = useState("checklist");
   const [remind, setRemind] = useState(true);
@@ -275,6 +279,52 @@ export function AppPrimitivesCatalog() {
           variant={confirm === "fail" ? "danger" : "default"}
           onConfirm={() => new Promise((resolve, reject) => setTimeout(confirm === "fail" ? () => reject(new Error("x")) : resolve, 900))}
         />
+      </Section>
+
+      <Section title="E: venster, melding en balk (DESIGN 4.14, 11.5, 11.6, O.10)">
+        <div className={row}>
+          {(["narrow", "default", "list", "wide"] as const).map((s) => (
+            <Button key={s} onClick={() => setSize(s)}>
+              {s}
+            </Button>
+          ))}
+          <Button variant="danger" onClick={() => setRemove(true)}>
+            Festival Zuid verwijderen
+          </Button>
+        </div>
+        <Modal
+          open={size !== null}
+          onClose={() => setSize(null)}
+          size={size ?? "default"}
+          title={`Venster ${size ?? ""}`}
+          tip={<Tooltip content="Een venster staat in het midden, op elke breedte."><button type="button" aria-label="Uitleg bij het venster" className="grid size-5 place-items-center rounded-full border border-border-default text-[11px] text-text-secondary">?</button></Tooltip>}
+          footer={
+            <>
+              <Button onClick={() => setSize(null)}>Annuleren</Button>
+              <Button variant="primary" onClick={() => setSize(null)}>Dupliceren</Button>
+            </>
+          }
+        >
+          <p>Dit gaat mee naar de kopie.</p>
+          <p>Alinea's hebben 12 ertussen.</p>
+          <div className="mt-3 flex flex-col gap-3">
+            <ModalList items={[{ label: "Rollen", value: "3" }, { label: "Dagen en shifts", value: "15 dagen, 15 shifts" }, { label: "Documenten", value: "2" }]} />
+            <InlineNotice variant="highlight" title="Mensen en dossiers gaan niet mee" />
+          </div>
+        </Modal>
+        <ConfirmDialog
+          open={remove}
+          onClose={() => setRemove(false)}
+          title="Festival Zuid verwijderen?"
+          body="Het project en alles wat eraan hangt gaat weg. Dit kan niet terug."
+          confirmVerb="Verwijderen"
+          variant="danger"
+          confirmText="Festival Zuid"
+          onConfirm={() => new Promise((resolve) => setTimeout(resolve, 600))}
+        />
+        <StickyActionBar summary={{ strong: "0 van 3 beantwoord", muted: "Festival Zuid" }}>
+          <Button variant="primary" size="sm">Antwoord versturen</Button>
+        </StickyActionBar>
       </Section>
 
       <Section title="E: keuzelijst (DESIGN 4.5, O.8)">

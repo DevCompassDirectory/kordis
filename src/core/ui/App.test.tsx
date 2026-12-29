@@ -81,6 +81,7 @@ function ModalDemo() {
         open={open}
         onClose={() => setOpen(false)}
         title="Dossier vastleggen?"
+        footer={<button onClick={() => setOpen(false)}>Annuleren</button>}
       >
         <p>Tekst</p>
       </Modal>
@@ -89,7 +90,7 @@ function ModalDemo() {
 }
 
 describe("Modal", () => {
-  it("opens as a dialog with its title, and Escape and the close button close it", async () => {
+  it("opens as a dialog with its title, without a cross; Escape and Annuleren close it (O.10)", async () => {
     const { user } = renderUi(<ModalDemo />);
     await user.click(screen.getByRole("button", { name: "Open" }));
     const opener = screen.getByRole("button", { name: "Open" });
@@ -100,9 +101,8 @@ describe("Modal", () => {
     expect(dialog).not.toHaveAttribute("open");
     expect(opener).toHaveFocus();
     await user.click(screen.getByRole("button", { name: "Open" }));
-    await user.click(
-      screen.getByRole("button", { name: "Sluiten", hidden: true }),
-    );
+    expect(screen.queryByRole("button", { name: "Sluiten", hidden: true })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Annuleren", hidden: true }));
     expect(dialog).not.toHaveAttribute("open");
   });
 });
@@ -382,5 +382,96 @@ describe("useToast", () => {
     for (let i = 0; i < 5; i++)
       await user.click(screen.getByRole("button", { name: "Fout" }));
     expect(document.querySelectorAll("[data-toast]")).toHaveLength(3);
+  });
+});
+
+describe("useToast in E (O.10)", () => {
+  function Demo() {
+    const toast = useToast();
+    return (
+      <>
+        <button onClick={() => toast.confirm("Opgeslagen.")}>Goed</button>
+        <button onClick={() => toast.problem("Niet gelukt.")}>Fout</button>
+      </>
+    );
+  }
+
+  it("a confirmation is a dark strip without a cross; a problem has a cross and stays", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const { user } = renderUi(
+      <ToastProvider>
+        <Demo />
+      </ToastProvider>,
+    );
+    await user.click(screen.getByRole("button", { name: "Goed" }));
+    const confirm = document.querySelector("[data-toast=confirm]")!;
+    expect(confirm).toHaveClass("bg-text-primary", "text-text-inverse", "rounded-[10px]");
+    expect(confirm.querySelector("button")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Fout" }));
+    const problem = document.querySelector("[data-toast=problem]")!;
+    expect(problem.querySelector("button[aria-label=Sluiten]")).not.toBeNull();
+    act(() => vi.advanceTimersByTime(toastDuration * 3));
+    expect(document.querySelector("[data-toast=confirm]")).toBeNull();
+    expect(document.querySelector("[data-toast=problem]")).not.toBeNull();
+    vi.useRealTimers();
+  });
+
+  it("stands in the middle, above a sticky bar through --sticky-bar-h", async () => {
+    const { user } = renderUi(
+      <ToastProvider>
+        <Demo />
+      </ToastProvider>,
+    );
+    await user.click(screen.getByRole("button", { name: "Goed" }));
+    const region = screen.getByRole("region", { name: "Meldingen" });
+    expect(region).toHaveClass("items-center");
+    expect(region.getAttribute("style")).toContain("var(--sticky-bar-h, 0px)");
+  });
+});
+
+describe("Modal and ConfirmDialog in E (O.10)", () => {
+  it("size gives the width in the middle: 460, 500 by default, 540, 820", () => {
+    const widths: Array<[("narrow" | "default" | "list" | "wide") | undefined, string]> = [
+      ["narrow", "max-w-[460px]"],
+      [undefined, "max-w-[500px]"],
+      ["list", "max-w-[540px]"],
+      ["wide", "max-w-[820px]"],
+    ];
+    for (const [size, width] of widths) {
+      const { unmount } = renderUi(
+        <Modal open onClose={() => {}} title="Venster" size={size}>
+          <p>Tekst</p>
+        </Modal>,
+      );
+      const dialog = screen.getByRole("dialog", { hidden: true });
+      expect(dialog).toHaveClass(width, "m-auto", "rounded-xl");
+      expect(dialog.className).not.toMatch(/mt-auto/);
+      unmount();
+    }
+  });
+
+  it("the handling stays off until the name is typed", async () => {
+    const onConfirm = vi.fn(async () => {});
+    const { user } = renderUi(
+      <ConfirmDialog
+        open
+        onClose={() => {}}
+        title="Festival Zuid verwijderen?"
+        body="Dit kan niet terug."
+        confirmVerb="Verwijderen"
+        variant="danger"
+        confirmText="Festival Zuid"
+        onConfirm={onConfirm}
+      />,
+    );
+    const button = screen.getByRole("button", { name: "Verwijderen", hidden: true });
+    expect(button).toBeDisabled();
+    const field = screen.getByLabelText("Typ Festival Zuid om te bevestigen");
+    await user.type(field, "Festival");
+    expect(button).toBeDisabled();
+    await user.type(field, " Zuid");
+    expect(button).toBeEnabled();
+    await user.click(button);
+    expect(onConfirm).toHaveBeenCalledOnce();
   });
 });

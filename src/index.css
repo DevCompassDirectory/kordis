@@ -69,6 +69,12 @@
     from { transform: translateX(-100%); }
     to { transform: translateX(100%); }
   }
+  /* O.10: a toast comes in, in 150 ms. */
+  --animate-toast-in: toast-in 150ms ease-out;
+  @keyframes toast-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
 }
 
 /* Tailwind classes point to the semantic tokens, which switch between light and dark at runtime. */
@@ -271,7 +277,7 @@
     --text-secondary: #c6c1b6;
     --text-muted: #a29d92;
     --text-inverse: #141311;
-    --text-on-dark-link: #c9c3ff;
+    --text-on-dark-link: #4a3fd0;
 
     --interactive: #a49bff;
     --interactive-hover: #bbb4ff;
@@ -346,7 +352,7 @@
   --text-secondary: #c6c1b6;
   --text-muted: #a29d92;
   --text-inverse: #141311;
-  --text-on-dark-link: #c9c3ff;
+  --text-on-dark-link: #4a3fd0;
 
   --interactive: #a49bff;
   --interactive-hover: #bbb4ff;

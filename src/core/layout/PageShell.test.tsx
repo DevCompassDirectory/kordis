@@ -166,10 +166,9 @@ describe("PageShell (COMPONENTS 5.2)", () => {
     expect(
       within(document.querySelector("header")!).queryByRole("button"),
     ).toBeNull();
-    // Room for the bar at the bottom of a phone.
-    expect(document.querySelector("[data-page-shell]")!.className).toContain(
-      "pb-28",
-    );
+    // The bar sticks in the column and takes its own room (O.10), so no extra room under the page.
+    expect(document.querySelector("[data-page-shell]")!.className).not.toContain("pb-28");
+    expect(document.querySelector("[data-sticky-action]")!.className).toContain("sticky");
   });
 
   it("puts the title and Meer at the top of their row, so a button of 34 pixels never moves the h1", () => {

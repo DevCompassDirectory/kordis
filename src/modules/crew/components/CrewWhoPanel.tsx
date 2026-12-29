@@ -48,7 +48,17 @@ export function CrewWhoPanel({ open, detail, slotIds, allFilters = false, headin
   const set = (patch: Partial<WhoFilters>) => setFilters((f) => ({ ...f, ...patch }));
 
   return (
-    <Modal open={open} onClose={onClose} title={heading?.title ?? text("crewRequests.who.title")} wide>
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={heading?.title ?? text("crewRequests.who.title")}
+      wide
+      footer={
+        <Button variant="secondary" onClick={onClose}>
+          {text("common.close")}
+        </Button>
+      }
+    >
       <div data-who-panel="" className="flex flex-col gap-4">
         {heading?.body && <p className="m-0 text-[15px] leading-6 text-text-secondary">{heading.body}</p>}
         {heading?.note && <p className="m-0 text-[13px] leading-5 text-text-secondary">{heading.note}</p>}

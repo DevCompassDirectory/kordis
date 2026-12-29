@@ -184,6 +184,8 @@ Voluit, aan het begin van een zin (DOSSIER 4.3).
 | `common.field.password.ok` | Dit wachtwoord is sterk genoeg. |
 | `common.field.number.less` | Een minder |
 | `common.field.number.more` | Een meer |
+| `common.confirm.type` | Typ {name} om te bevestigen |
+| `common.bar.unchanged` | Nog niets veranderd |
 
 De minimale lengte van twaalf tekens is ons voorstel. Hij moet gelijk zijn aan de instelling in Supabase.
 

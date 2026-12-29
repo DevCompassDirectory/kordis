@@ -3,7 +3,7 @@
 // CrewRequestHirePage on /aanvragen/:id/inhuren.
 import "~/core/i18n/hire";
 import { useText } from "~/core/i18n/useText";
-import { Modal } from "~/core/ui";
+import { Button, Modal } from "~/core/ui";
 import { CrewRequestHire } from "~/modules/projects";
 
 export interface CrewHire {
@@ -29,7 +29,17 @@ export function CrewHirePanel({
   const text = useText();
   if (!hire) return null;
   return (
-    <Modal open onClose={onClose} title={text("hire.title")} wide>
+    <Modal
+      open
+      onClose={onClose}
+      title={text("hire.title")}
+      wide
+      footer={
+        <Button variant="secondary" onClick={onClose}>
+          {text("common.cancel")}
+        </Button>
+      }
+    >
       <div data-crew-hire-panel="">
         <CrewRequestHire
           requestId={requestId}

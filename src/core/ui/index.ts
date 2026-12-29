@@ -57,6 +57,8 @@ export type { EmptyStateProps } from "./EmptyState";
 export { ErrorState } from "./ErrorState";
 export type { ErrorStateProps } from "./ErrorState";
 export { Modal } from "./Modal";
+export { ModalList } from "./ModalList";
+export type { ModalListProps } from "./ModalList";
 export { SidePanel } from "./SidePanel";
 export type { SidePanelProps } from "./SidePanel";
 export { Pill } from "./Pill";
