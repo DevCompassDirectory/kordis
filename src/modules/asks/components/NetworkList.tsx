@@ -198,6 +198,15 @@ export function NetworkList({ parties, projectId, roles, places, form, onChange,
                           supplier={p.supplier}
                           projectId={projectId}
                           places={places}
+                          selfOff={
+                            p.worker
+                              ? {
+                                  name: p.worker.name,
+                                  // The shifts he is not asked for himself: busy, held, on the project, or unticked.
+                                  shiftIds: form.workers[p.worker.connectionId]?.off ?? defaultOff(p.worker, shiftIds),
+                                }
+                              : undefined
+                          }
                           choice={crewChoice}
                           onChange={(c) => onChange({ workers: form.workers, suppliers: { ...form.suppliers, [p.supplier!.supplierConnectionId]: c } })}
                         />

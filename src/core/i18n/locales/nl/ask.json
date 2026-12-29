@@ -288,5 +288,6 @@
   "crew.bulk.group": "{role}, {shift} ({count})",
   "crew.bulk.count": "Hoeveel per plek",
   "crew.bulk.fill": "Invullen",
-  "crew.bulk.note": "Waar minder plekken open zijn, komt het aantal dat kan. Per plek pas je het daarna nog aan."
+  "crew.bulk.note": "Waar minder plekken open zijn, komt het aantal dat kan. Per plek pas je het daarna nog aan.",
+  "crew.bulk.selfOff": "Waar {name} zelf niet kan ({count})"
 }

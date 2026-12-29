@@ -18,12 +18,14 @@ export interface CrewLineProps {
   projectId: string;
   /** The chosen places with how many you look for. */
   places: Array<Place & { count: number }>;
+  /** A zzp'er with crew: the shifts he is not asked for himself, to fill those with his crew at once. */
+  selfOff?: { name: string; shiftIds: string[] };
   /** He is chosen: then the numbers count. */
   choice: SupplierChoice | null;
   onChange: (choice: SupplierChoice) => void;
 }
 
-export function CrewLine({ supplier, projectId, places, choice, onChange }: CrewLineProps) {
+export function CrewLine({ supplier, projectId, places, selfOff, choice, onChange }: CrewLineProps) {
   const text = useText();
   const [target, setTarget] = useState("all");
   const [many, setMany] = useState<number | null>(1);
@@ -41,10 +43,11 @@ export function CrewLine({ supplier, projectId, places, choice, onChange }: Crew
   // The groups: a role on one kind of shift (Opbouw, 08:00 tot 17:00), in the order they come.
   const groupOf = (p: Place) => `${p.roleId}|${p.shiftLabel}`;
   const groups = [...new Map(places.map((p) => [groupOf(p), p])).values()];
+  const selfCount = selfOff ? places.filter((p) => selfOff.shiftIds.includes(p.shiftId)).length : 0;
   const fill = () => {
     const lines = { ...(choice?.lines ?? {}) };
     for (const p of places) {
-      if (target !== "all" && groupOf(p) !== target) continue;
+      if (target === "self" ? !selfOff?.shiftIds.includes(p.shiftId) : target !== "all" && groupOf(p) !== target) continue;
       const count = Math.max(0, Math.min(Math.min(LINE_MAX, p.count), many ?? 0));
       lines[p.key] = { count, preferred: (lines[p.key]?.preferred ?? []).slice(0, count) };
     }
@@ -58,7 +61,7 @@ export function CrewLine({ supplier, projectId, places, choice, onChange }: Crew
       {choice && places.length > 1 && (
         <div data-crew-bulk="" className="flex flex-col gap-2 rounded-md bg-surface-sunken px-3 py-3">
           <div className="flex flex-wrap items-end gap-3">
-            {groups.length > 1 && (
+            {(groups.length > 1 || selfCount > 0) && (
               <div className="min-w-0 flex-1 sm:max-w-[320px]">
                 <Field label={text("ask.crew.bulk.which")}>
                   <Select
@@ -67,7 +70,10 @@ export function CrewLine({ supplier, projectId, places, choice, onChange }: Crew
                     onChange={setTarget}
                     options={[
                       { value: "all", label: text("ask.crew.bulk.all", { count: places.length }) },
-                      ...groups.map((g) => ({
+                      ...(selfOff && selfCount > 0
+                        ? [{ value: "self", label: text("ask.crew.bulk.selfOff", { name: selfOff.name, count: selfCount }) }]
+                        : []),
+                      ...(groups.length > 1 ? groups : []).map((g) => ({
                         value: groupOf(g),
                         label: text("ask.crew.bulk.group", {
                           role: g.roleName,

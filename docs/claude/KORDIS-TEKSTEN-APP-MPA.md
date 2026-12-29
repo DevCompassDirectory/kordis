@@ -857,6 +857,7 @@ Of hij kan, is per shift `shift.availability.free` (Kan), `shift.availability.bu
 | `ask.crew.count.hint` | 0 tot en met {max} |
 | `ask.crew.bulk.which` | Voor welke plekken |
 | `ask.crew.bulk.all` | Alle plekken ({count}) |
+| `ask.crew.bulk.selfOff` | Waar {name} zelf niet kan ({count}) |
 | `ask.crew.bulk.group` | {role}, {shift} ({count}) |
 | `ask.crew.bulk.count` | Hoeveel per plek |
 | `ask.crew.bulk.fill` | Invullen |
