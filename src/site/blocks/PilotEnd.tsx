@@ -15,20 +15,26 @@ export interface PilotEndProps {
   body?: string;
   /** Something under the buttons, such as the link to the newsletter on Planning. */
   children?: ReactNode;
+  /** An anchor, such as pilot on Home. */
+  id?: string;
+  /** Under the closing with a line above it, such as Gebouwd vanuit de praktijk on Home. */
+  below?: ReactNode;
 }
 
 /**
  * The closing of a page in E (B.12, a-end): a calm block in the middle with a large title, a line,
  * the primary action and Inloggen with a border. After the pilot no word about the pilot is left.
  */
-export function PilotEnd({ placement, title, body, children }: PilotEndProps) {
+export function PilotEnd({ placement, title, body, children, id, below }: PilotEndProps) {
   const text = useText();
   const pilot = siteMode === "pilot";
   const lead = body ?? (pilot ? text("site.end.body") : undefined);
   return (
     <Section
       layout="end"
+      id={id}
       line
+      below={below}
       title={title ?? text(pilot ? "site.end.title" : "site.end.title.open")}
       lead={lead}
       actions={

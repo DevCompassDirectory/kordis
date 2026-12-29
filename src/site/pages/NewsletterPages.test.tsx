@@ -147,7 +147,6 @@ describe("Afmelden", () => {
 
 describe("Houd me op de hoogte", () => {
   it.each([
-    ["HomePage", () => import("./HomePage")],
     ["FeaturesPage", () => import("./FeaturesPage")],
     ["PlanningPage", () => import("./PlanningPage")],
   ] as const)("on %s points to the form on Backstage", async (_name, load) => {

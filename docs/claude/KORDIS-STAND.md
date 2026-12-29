@@ -158,7 +158,8 @@ Dit document zegt waar we staan, wat er is besloten en wat de volgende stappen z
 | O.13 | gebouwd op 29-12: de kop, de voet en het blad Menu in E. `SiteHeader` met Zo werkt het, Functies, Voor wie (klein blad), Prijzen, Inloggen van 44 en de schakelaar, zonder primaire actie, en vouwen gemeten zoals menu.js. Nieuw `SiteMenuSheet` met de Popover API. `SiteFooter` met vier kolommen en de vijf juridische links. `FeaturesMenu.tsx` weg, `menuParts.tsx` kleiner. Teksten `site.nav.how` en `site.footer.*`; vijf oude sleutels weg |
 | O.14 | gebouwd op 29-12: `PilotEnd` sluit Functies, Mensen en dossiers, Planning, Prijzen, Veelgestelde vragen, de drie doelgroepen en een artikel af, met de plek van de pagina en Inloggen. Na de pilot Begin met Kordis (`site.end.title.open`). Planning van `planning-join` naar `planning-end`. De gloed van de opening is weg en `check-build` faalt op een verloop |
 | O.15 | gebouwd op 29-12: `SiteWindow` met `MiniSide`, `MiniProjectHead`, `MiniTabs`, `MiniShift`, `MiniSlot`, `MiniPerson`, `MiniBoard` en `TeamWindow`, met de gegevens van E in `fixtures.ts`. De delen volgen de breedte van het venster. `AppExample` staat in een venster; `project-people` heet `project-dossiers`. Token `--elevation-window`. `save-post` moet opnieuw in het project, na akkoord van Pascal |
-| Volgende | O.16: Home, deel een (OMBOUWPLAN Deel H). U.8b, U.8c en U.8d blijven open voor OG Opruimen |
+| O.16 | gebouwd op 29-12: Home in de volgorde van E met `HomeIntro`, `PlanStage`, `BeforeAfter`, `TourSteps`, `HoldBlock`, `LeaveBlock`, het Planbord, `RolesGrid`, `DossierBlock` en `PilotEnd` met Gebouwd vanuit de praktijk. TEKSTEN-SITE 2 opnieuw uit E, A01 opnieuw. `Doors`, `DossierHalves`, `MoreCards` en `RoadAhead` weg |
+| Volgende | O.17: Home, deel twee (OMBOUWPLAN Deel H). U.8b, U.8c en U.8d blijven open voor OG Opruimen |
 
 ## 1. Waar we staan
 

@@ -166,12 +166,98 @@ Het formulier staat op Backstage en onder elk artikel, met het anker `nieuwsbrie
 
 ## 2. Home (A1)
 
+De teksten van homepage E (`proef/bezoeker/home-E.html`), in de volgorde van de pagina. Namen, dagen, tijden en de berichten in de voorbeelden zijn gegevens in `src/site/pages/home/fixtures.ts`, geen sleutels. De woorden in de vensters staan in `site.example.*` (hoofdstuk 1).
+
 | Sleutel | Tekst |
 |---|---|
-| `site.home.hero.kicker` | Voor de evenementensector |
-| `site.home.hero.title` | Huur zzp'ers in en laat zien hoe je het hebt afgesproken. |
-| `site.home.hero.lead` | Kordis legt per klus vast wat jullie afspreken en hoe er gewerkt wordt. Je planner ziet per persoon waar het op wacht en wat hij moet doen. Vraagt iemand er later naar, dan ligt het dossier klaar. |
-| `site.home.hero.note` | Gratis voor zzp'ers. Tot oktober 2027 werken we met een klein aantal uitgenodigde bedrijven. |
+| `site.home.intro.title.1` | Van een vraag aan je ploeg |
+| `site.home.intro.title.2` | tot een rond project. |
+| `site.home.intro.lead` | Kordis is planning en afspraken voor de evenementensector. Je vraagt je netwerk in een keer wie er kan, zet mensen op hun plek en legt per klus vast hoe jullie werken. Geen rondje bellen meer, geen lijst naast de app. |
+| `site.home.intro.note` | Gratis voor zzp'ers. Tot oktober 2027 werken we met een klein aantal uitgenodigde bedrijven. |
+| `site.home.intro.note.open` | Gratis voor zzp'ers. |
+| `site.home.stage.caption` | Voorbeeld. Zo ziet Inplannen eruit als bijna alles rond is. |
+| `site.home.compare.title` | Dezelfde antwoorden, maar op een plek |
+| `site.home.compare.lead` | Je belt, je appt en je houdt een lijst bij. Tot iemand ja zei tegen twee klussen op dezelfde dag, en jij het als laatste hoort. |
+| `site.home.compare.switch` | Bekijk de antwoorden |
+| `site.home.compare.now` | Zoals nu |
+| `site.home.compare.kordis` | Met Kordis |
+| `site.home.compare.chat` | Een groepsapp |
+| `site.home.compare.sheet` | Een lijst in een spreadsheet |
+| `site.home.compare.memo` | Een notitie op de telefoon |
+| `site.home.compare.answers` | Antwoorden |
+| `site.home.compare.no` | nee op {day} |
+| `site.home.compare.noShort` | nee |
+| `site.home.compare.busy` | Bezet vanaf {time} |
+| `site.home.compare.filled` | {filled} van {total} |
+| `site.home.compare.filledRest` | plekken hebben een ja |
+| `site.home.compare.sub` | Ruben kan niet. Lotte kan tot 14:00. |
+| `site.home.compare.bell` | Op zo 10 jan krijg je een melding: Anna en Mark houden de klus tot di 12 jan vast. |
+| `site.home.tour.title` | Zo komt een project rond |
+| `site.home.tour.lead` | Een project, Festival Zuid, van de eerste rol tot de laatste handtekening. Scroll mee en kijk wat er in Kordis gebeurt. |
+| `site.home.tour.step` | Stap {step} van {total} |
+| `site.home.tour.1.title` | Opzet |
+| `site.home.tour.1.body` | Je zet in het project welke rollen je nodig hebt, op welke dagen, en per dag de shifts met hun tijden. Zo weet je precies hoeveel plekken er te vullen zijn. |
+| `site.home.tour.1.beat.1` | Twee rollen, met de certificaten die erbij horen |
+| `site.home.tour.1.beat.2` | Drie dagen, van vrijdag tot zondag |
+| `site.home.tour.1.beat.3` | Tien plekken, klaar om uit te vragen |
+| `site.home.tour.2.title` | Uitvragen |
+| `site.home.tour.2.body` | Een vraag gaat in een keer naar je netwerk. Ieder antwoordt per shift, ook wie zijn eigen ploeg meebrengt. Jij ziet de antwoorden binnenkomen, op een plek. |
+| `site.home.tour.2.beat.1` | De vraag gaat naar zes mensen |
+| `site.home.tour.2.beat.2` | Ja of nee per shift, met hoe lang een ja geldt |
+| `site.home.tour.2.beat.3` | Alexandra stuurt twee mensen uit haar ploeg |
+| `site.home.tour.3.title` | Inplannen |
+| `site.home.tour.3.body` | Je zet mensen op hun plek. Eerst voorlopig, en vast als je zeker bent. Je eigen personeel plan je direct in. Wat nog open staat, zie je meteen. |
+| `site.home.tour.3.beat.1` | Wie ja zei, zet je op een plek |
+| `site.home.tour.3.beat.2` | Voorlopig wordt vast als je zeker bent |
+| `site.home.tour.3.beat.3` | Geen open plek meer |
+| `site.home.tour.4.title` | Dossiers |
+| `site.home.tour.4.body` | Per persoon leg je vast hoe jullie werken. Dertien vragen: elf over de rol, die je een keer beantwoordt, en twee over de persoon. Dan zie je de uitkomst, en de zzp'er tekent via een link. |
+| `site.home.tour.4.beat.1` | Dertien vragen over hoe er echt gewerkt wordt |
+| `site.home.tour.4.beat.2` | De uitkomst, met de gezichtspunten erbij |
+| `site.home.tour.4.beat.3` | Getekend, met een bewijsblad |
+| `site.home.hold.title` | Je weet tot wanneer een ja geldt |
+| `site.home.hold.body` | Een zzp'er zegt zelf hoeveel dagen hij een klus voor je vasthoudt. Bij zijn ja zie je de datum. Twee dagen ervoor krijg je een melding, zodat je op tijd beslist. |
+| `site.home.hold.fine` | Komt er bij hem een andere vraag op dezelfde tijd, dan ziet hij dat hij die dag al voor jou vasthoudt. |
+| `site.home.hold.ping` | De ja van {name} vervalt over twee dagen. |
+| `site.home.leave.title` | Meldt iemand zich af, dan hoor je het direct |
+| `site.home.leave.body` | Afmelden kan altijd, met of zonder iemand die het overneemt. Draagt hij iemand voor, dan zie je die naam. Jij kiest wie de plek krijgt. |
+| `site.home.leave.who` | {name} meldt zich af |
+| `site.home.leave.take` | {name} nemen |
+| `site.home.leave.other` | Iemand anders kiezen |
+| `site.home.board.title` | Al je projecten in een week |
+| `site.home.board.lead` | Wat nu in losse berichten, lijstjes en notities staat, valt op het Planbord op zijn plek. Je ziet wie waar staat, waar nog gaten zitten en wie twee keer is ingepland. |
+| `site.home.roles.title` | Iedereen ziet zijn eigen deel |
+| `site.home.roles.lead` | Een account per persoon. Je ziet wat voor jou is, en verder niets. |
+| `site.home.roles.planner.title` | Je planner |
+| `site.home.roles.planner.body` | Ziet per project wie er kan, wie er staat en waar het op wacht. Plant in, maakt vast en bevestigt. |
+| `site.home.roles.worker.title` | Een zzp'er |
+| `site.home.roles.worker.body` | Krijgt de vraag in Kordis of per mail, zegt ja of nee per shift en ziet zijn klussen in zijn agenda. Gratis, en dat blijft zo. |
+| `site.home.roles.crew.title` | Met een eigen ploeg |
+| `site.home.roles.crew.body` | Vraagt zijn mensen door, kiest wie hij stuurt en geeft wijzigingen aan hen door. Zijn mensen zien hun klus, niet jouw prijzen. |
+| `site.home.roles.staff.title` | Je eigen personeel |
+| `site.home.roles.staff.body` | Plan je direct in. Ze zien hun shifts en hun paspoort met certificaten. |
+| `site.home.dossier.title` | Per klus vastgelegd hoe jullie werken |
+| `site.home.dossier.body` | Dertien vragen over hoe er echt gewerkt wordt: elf over de rol, die je een keer beantwoordt, en twee over de persoon. Daarna tekent de zzp'er via een link, en bij elke handtekening hoort een bewijsblad. |
+| `site.home.vow.title` | Jij beoordeelt. Kordis legt vast. |
+| `site.home.vow.body` | Kordis keurt niets en geeft geen zekerheid over een controle. Je krijgt een dossier dat laat zien wat jullie hebben afgesproken en hoe je tot je oordeel bent gekomen. |
+| `site.home.dossier.card` | Dossier · {name} |
+| `site.home.dossier.outcome.independent` | Zelfstandig |
+| `site.home.dossier.outcome.attention` | Aandachtspunten |
+| `site.home.dossier.outcome.doubt` | Twijfel |
+| `site.home.dossier.independent` | De antwoorden wijzen op werken als zelfstandige. Je ziet welke gezichtspunten dat zijn. |
+| `site.home.dossier.attention` | Een of meer antwoorden vragen aandacht. Je ziet welke, en waarom. |
+| `site.home.dossier.doubt` | De antwoorden wijzen een andere kant op. Kordis laat zien welke wegen er zijn, en jij kiest. |
+| `site.home.dossier.signed` | Getekend door {name} |
+| `site.home.dossier.proof` | Bewijsblad |
+| `site.home.dossier.caption` | Voorbeeld. De drie mogelijke uitkomsten. |
+| `site.home.pilot.body` | Tot oktober 2027 werken we met een klein aantal uitgenodigde bedrijven. Meld je aan, dan nemen we contact op en kijken we samen of het past. Tijdens de pilot betaal je niets. |
+| `site.home.who.title` | Gebouwd vanuit de praktijk |
+| `site.home.who.body` | Kordis is gemaakt door iemand die zelf in de evenementensector werkt. We kennen de planning op een bierviltje en de afspraak aan de telefoon. De inhoud van jullie dossiers zien wij niet. |
+
+De feiten met bron hieronder blijven tot ze in O.19 naar Mensen en dossiers (A3) verhuizen.
+
+| Sleutel | Tekst |
+|---|---|
 | `site.home.problem.kicker` | Het probleem |
 | `site.home.problem.title` | De afspraken kloppen meestal wel. Ze staan alleen nergens. |
 | `site.home.problem.1.title` | Er wordt weer gecontroleerd |
@@ -183,67 +269,8 @@ Het formulier staat op Backstage en onder elk artikel, met het anker `nieuwsbrie
 | `site.home.problem.3.title` | Een telefoontje is geen dossier |
 | `site.home.problem.3.body` | De prijs, de taak en de vrijheid om het werk zelf in te delen zijn afgesproken. Maar als iemand ernaar vraagt, is er geen map. |
 | `site.home.problem.3.source` | Uit de praktijk van de sector. |
-| `site.home.how.kicker` | Zo werkt het |
-| `site.home.how.title` | Van project tot handtekening in vier stappen |
-| `site.home.how.lead` | Je begint bij het project en eindigt met een getekend dossier per persoon. |
-| `site.home.how.1.title` | Het project en de rollen |
-| `site.home.how.1.body` | Je maakt een project en zet erin welke rollen je nodig hebt. De naam en de vereiste certificaten van een rol bepaal je zelf. |
-| `site.home.how.2.title` | De mensen en de afspraken |
-| `site.home.how.2.body` | Je nodigt mensen uit op hun e-mailadres. De prijs en de voorwaarden zijn die van jullie vaste afspraak, of jullie leggen ze voor deze klus vast. |
-| `site.home.how.3.title` | Afronden en de uitkomst |
-| `site.home.how.3.body` | De vragen over het werk beantwoord je een keer per rol. Per persoon bevestig je ze, en dan zie je de uitkomst. |
-| `site.home.how.4.title` | Vastleggen en tekenen |
-| `site.home.how.4.body` | Je legt het dossier vast. De zzp'er tekent via een link, en bij elke handtekening hoort een bewijsblad. |
-| `site.home.dossier.kicker` | Het dossier |
-| `site.home.dossier.title` | Dertien vragen over hoe er echt gewerkt wordt |
-| `site.home.dossier.lead` | Elf over de rol, twee over de persoon. De uitkomst zegt welke gezichtspunten het zijn, zonder cijfer. |
-| `site.home.dossier.left` | Zo ziet de planner een vraag |
-| `site.home.dossier.right` | De drie uitkomsten |
-| `site.home.dossier.independent` | De antwoorden wijzen op werken als zelfstandige. Je ziet welke gezichtspunten dat zijn. |
-| `site.home.dossier.attention` | Een of meer antwoorden vragen aandacht. Je ziet welke, en waarom. |
-| `site.home.dossier.doubt` | De antwoorden wijzen een andere kant op. Kordis laat zien welke wegen er zijn, en jij kiest. |
-| `site.home.vow.title` | Jij beoordeelt. Kordis legt vast. |
-| `site.home.vow.body` | Kordis keurt niets en geeft geen zekerheid over een controle. Je krijgt een dossier dat laat zien wat jullie hebben afgesproken en hoe je tot je oordeel bent gekomen. |
-| `site.home.more.kicker` | Wat er nog meer in zit |
-| `site.home.more.title` | Meer dan een vragenlijst |
-| `site.home.more.all` | Alle functies |
-| `site.home.more.passport.title` | Werk-paspoort |
-| `site.home.more.passport.body` | De zzp'er houdt certificaten en verzekeringen een keer bij en bepaalt zelf met wie hij ze deelt. |
-| `site.home.more.terms.title` | Vaste afspraken |
-| `site.home.more.terms.body` | Prijs en voorwaarden een keer vastleggen en tekenen. Bij elke klus staan ze klaar. |
-| `site.home.more.inquiry.title` | De uitvraag |
-| `site.home.more.inquiry.body` | Een lijst met projecten naar je netwerk. Ieder zegt wat hij kan, jij wijst toe. |
-| `site.home.more.abroad.title` | Buitenland |
-| `site.home.more.abroad.body` | Voor zes landen: wat er geregeld moet zijn, door wie en voor wanneer, met de bron erbij. |
-| `site.home.more.chain.title` | Ketens |
-| `site.home.more.chain.body` | Wie mensen meebrengt, is hun opdrachtgever. Elke schakel heeft zijn eigen dossier. |
-| `site.home.more.documents.title` | Documenten laten tekenen |
-| `site.home.more.documents.body` | Een instructie of huisreglement voor iedereen op het project, ook voor wie later komt. |
-| `site.home.road.kicker` | Waar Kordis naartoe gaat |
-| `site.home.road.title` | Een plek voor het hele evenement |
-| `site.home.road.lead` | Mensen en dossiers is er. Nu werken we aan de planning, die bij de kern hoort. Daarna komt stap voor stap de rest. Wat er nog niet is, staat hier duidelijk gemerkt. |
-| `site.home.road.planning.body` | Van een project met rollen naar een bezette planning per dag. Planning hoort bij de kern en bouwt op wat er al is: wie je inplant, heeft zijn dossier al. |
-| `site.home.road.planning.1` | **Projectdagen en shifts.** Een project in dagen en shifts, met tijden. |
-| `site.home.road.planning.2` | **Team samenstellen.** Eigen mensen direct, zzp'ers uitnodigen, crew aanvragen bij een leverancier. |
-| `site.home.road.planning.3` | **Het planbord.** Per week wie op welk project staat, met gaten en botsingen. |
-| `site.home.road.planning.4` | **Vervanging.** Meldt iemand zich af, dan zie je wie de rol heeft en beschikbaar is. |
-| `site.home.road.planning.more` | Lees meer over Planning |
-| `site.home.road.timeline` | Bekijk de hele tijdlijn |
-| `site.home.doors.companies.title` | Voor bedrijven |
-| `site.home.doors.companies.body` | Je huurt zzp'ers in voor opbouw, techniek of productie. Je wilt dat de afspraken per klus vastliggen zonder dat je planner er een dagtaak bij krijgt. |
-| `site.home.doors.companies.link` | Lees meer voor bedrijven |
-| `site.home.doors.workers.title` | Voor zzp'ers |
-| `site.home.doors.workers.body` | Je paspoort, je prijs en je voorwaarden zijn van jou. Je ziet hetzelfde dossier als je opdrachtgever. |
-| `site.home.doors.workers.free` | Gratis, en dat blijft zo. |
-| `site.home.doors.workers.link` | Lees meer voor zzp'ers |
-| `site.home.doors.crew` | Neem je klussen aan en breng je eigen mensen mee? Dan kun je zelf mensen inhuren in hetzelfde account. |
-| `site.home.who.kicker` | Wie erachter zit |
-| `site.home.who.title` | Gebouwd vanuit de praktijk |
-| `site.home.who.body` | Kordis is gemaakt door iemand die zelf in de evenementensector werkt. We kennen de planning op een bierviltje en de afspraak aan de telefoon. De inhoud van jullie dossiers zien wij niet. |
-| `site.home.price.title` | {price} per maand voor wie inhuurt. Gratis voor zzp'ers. |
-| `site.home.price.body` | Een bedrag per maand, zonder kosten per dossier of per handtekening. Tijdens de pilot betaal je niets. |
 
-De korte regels van de modules die later komen staan in hoofdstuk 3 en worden op Home hergebruikt.
+Na de pilot heet de afsluiting `site.end.title.open` (hoofdstuk 1), zonder regel; de regel onder de knoppen in de opening wordt `site.home.intro.note.open`.
 
 ---
 
@@ -862,8 +889,8 @@ De titel en de omschrijving van elke pagina voor zoekmachines en voor een gedeel
 | Sleutel | Tekst |
 |---|---|
 | `site.meta.title` | {page} \| Kordis |
-| `site.meta.home.title` | Kordis: zzp'ers inhuren en vastleggen per klus |
-| `site.meta.home.description` | Kordis legt per klus vast wat je met een zzp'er afspreekt, met een dossier dat laat zien hoe jullie samenwerken. Voor de evenementensector. |
+| `site.meta.home.title` | Kordis: planning en afspraken voor de evenementensector |
+| `site.meta.home.description` | Vraag je netwerk in een keer wie er kan, zie alle antwoorden op een plek en leg per klus vast hoe jullie werken. |
 | `site.meta.features.title` | Functies |
 | `site.meta.features.description` | Wat Kordis doet: mensen en dossiers nu, en de modules die eraan komen. |
 | `site.meta.featuresPeople.title` | Mensen en dossiers |

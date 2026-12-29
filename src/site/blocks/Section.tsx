@@ -120,6 +120,8 @@ export interface SectionProps {
   titleLines?: string[];
   /** E: a small line under the actions, such as Gratis voor zzp'ers. */
   note?: ReactNode;
+  /** E, in two and board: the caption under the example. Without it: Voorbeeld. */
+  caption?: string;
 }
 
 const backgrounds: Record<SectionBackground, string> = {
@@ -153,7 +155,7 @@ function Title({ title, titleLines, className }: { title: string; titleLines?: s
 }
 
 /** The example of a section of E in its tint, always with the caption Voorbeeld (a-tint, a-cap). */
-function Example({ media, tint, board }: { media: ReactNode; tint: "lila" | "warm" | false; board?: boolean }) {
+function Example({ media, tint, board, caption }: { media: ReactNode; tint: "lila" | "warm" | false; board?: boolean; caption?: string }) {
   const text = useText();
   if (!tint) return <>{media}</>;
   return (
@@ -168,7 +170,7 @@ function Example({ media, tint, board }: { media: ReactNode; tint: "lila" | "war
       >
         {media}
       </div>
-      <figcaption className="mt-3 text-[13px] leading-5 text-text-muted">{text("site.example.caption")}</figcaption>
+      <figcaption className="mt-3 text-[13px] leading-5 text-text-muted">{caption ?? text("site.example.caption")}</figcaption>
     </figure>
   );
 }
@@ -255,7 +257,7 @@ function eInner(props: SectionProps): ReactNode {
               {actions && <div className="mt-[26px] flex flex-wrap gap-3">{actions}</div>}
               {children}
             </div>
-            {media && <Example media={media} tint={tint} />}
+            {media && <Example media={media} tint={tint} caption={props.caption} />}
           </div>
           {below && <div className="mt-14">{below}</div>}
         </div>
@@ -273,7 +275,7 @@ function eInner(props: SectionProps): ReactNode {
       return (
         <div className={siteWrap}>
           <div className="mb-[clamp(2rem,4vw,3.25rem)] max-w-[40rem]">{head("")}</div>
-          {media && <Example media={media} tint={tint} board />}
+          {media && <Example media={media} tint={tint} caption={props.caption} board />}
           {children}
         </div>
       );

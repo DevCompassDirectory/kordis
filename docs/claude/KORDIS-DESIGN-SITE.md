@@ -113,7 +113,8 @@ De vier standen verschillen in woord en in vorm, zonder groen, oranje of rood.
 
 ## 7. Beweging
 
-- **Het voorbeeld in de opening loopt door**: de standen van de mensen veranderen om de paar seconden, zoals bij een echt project.
+- **Het voorbeeld in de opening van Home staat stil** (E, O.16): Inplannen als bijna alles rond is.
+- **Zoals nu / Met Kordis** (Home, O.16): beide kanten staan in dezelfde cel, zodat de kaart niet van hoogte verandert. De kant die weggaat vervaagt in 0,16 seconde met 6 pixels omlaag, de andere komt in 0,28 seconde. De kant die weg is, is `inert`. Vooraf gebouwd staat Met Kordis en werkt de schakelaar pas na het laden. Met minder beweging wisselt het zonder overgang.
 - **De tijdlijn licht stap voor stap op** zodra hij in beeld komt.
 - **Een knop en een kaart bewegen niet meer omhoog** bij aanwijzen (E, O.12); alleen de rand of de kleur verandert.
 - **Een blok komt binnen** met 14 pixels omhoog en vervagen in 0,7 seconde (E, O.12). Met minder beweging, zonder script en tijdens het vooraf bouwen staat alles in de eindstand.

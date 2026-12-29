@@ -6,7 +6,6 @@ import { stubIntersection, stubReducedMotion } from "~/test/browser";
 import { renderUi } from "~/test/render";
 import CorePage from "./CorePage";
 import FeaturesPage from "./FeaturesPage";
-import HomePage from "./HomePage";
 import { bannedWords } from "~shared/wording.ts";
 
 afterEach(() => {
@@ -91,14 +90,11 @@ describe("Mensen en dossiers", () => {
     expect(container.querySelectorAll("h1")).toHaveLength(1);
   });
 
-  it("is where the cards on Home and the tiles on Functies land", () => {
+  it("is where the tiles on Functies land", () => {
     stubReducedMotion(true);
     stubIntersection();
-    const links = [
-      ...renderUi(<HomePage />).container.querySelectorAll<HTMLAnchorElement>("a[href*='/functies/mensen-en-dossiers#']"),
-      ...renderUi(<FeaturesPage />).container.querySelectorAll<HTMLAnchorElement>("a[href*='/functies/mensen-en-dossiers#']"),
-    ];
-    expect(links.length).toBeGreaterThanOrEqual(6 + 12);
+    const links = [...renderUi(<FeaturesPage />).container.querySelectorAll<HTMLAnchorElement>("a[href*='/functies/mensen-en-dossiers#']")];
+    expect(links.length).toBeGreaterThanOrEqual(12);
     for (const link of links) expect(a03).toContain(link.getAttribute("href")!.split("#")[1]);
   });
 

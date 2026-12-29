@@ -4,61 +4,59 @@
 |---|---|
 | Route | `/` |
 | Voor wie | iemand die Kordis nog niet kent, vaak via een doorgestuurde link |
-| Fase | V. Opnieuw gebouwd op 19-12 in stap V.4, wacht op nakijken |
+| Fase | O. Opnieuw gebouwd naar homepage E op 29-12 in O.16; de rondleiding en het bord in de diepte volgen in O.17 |
 | Flows | SI-1, KE-1 |
 
 ## 1. Functie
 
-In een halve minuut duidelijk maken wat het probleem is, wat Kordis doet en voor wie, en de bezoeker naar de volgende stap brengen. Home hoeft niet alles uit te leggen. Het moet nieuwsgierig maken naar de pagina die bij de bezoeker past.
+In een halve minuut duidelijk maken dat Kordis planning en afspraken is voor de evenementensector: je vraagt je netwerk in een keer wie er kan, zet mensen op hun plek en legt per klus vast hoe jullie werken. Daarna brengt Home de bezoeker naar de aanmelding voor de pilot of naar de pagina die bij hem past.
 
 ## 2. Hoe je hier komt en waar je heen gaat
 
-Van een link in een bericht, een zoekmachine of een visitekaartje. Daarna naar Functies (A3) voor wie wil zien hoe het werkt, naar Voor bedrijven (A11) of Voor zzp'ers (A12) voor wie zichzelf herkent, naar Prijzen (A8), of meteen naar de aanmelding (A10).
+Van een link in een bericht, een zoekmachine of een visitekaartje. Daarna naar de aanmelding (A10a, na de pilot A10), naar Inloggen (C1), of via de kop en de voet naar Zo werkt het, Voor bedrijven, Voor zzp'ers en Prijzen.
 
 ## 3. Wat erop staat
 
-In deze volgorde. Elk blok heeft een andere opbouw dan het vorige, zodat de pagina niet leest als een lap tekst.
+In de volgorde van homepage E (`proef/bezoeker/home-E.html`, OMBOUWPLAN B.9). De teksten staan in TEKSTEN-SITE 2.
 
-1. **Opening.** Links de titel, een ondertitel van twee zinnen, de primaire actie en een tweede link naar hoe het werkt. Rechts een bewegend voorbeeld uit de app: een project met drie rollen en de namen eronder, elk met zijn stand (Wacht op Mark, Jij: afronden, Compleet). De titel gaat over mensen inhuren en dat kunnen laten zien, niet over planning of materiaal.
-2. **Het probleem.** De afspraken kloppen meestal wel, ze staan alleen nergens. Drie korte feiten over de controle, elk met bron en controledatum. Geen bedrag voor het rechtsvermoeden zolang het niet officieel is.
-3. **Zo werkt het, in vier stappen.** Een tijdlijn die meebeweegt bij het scrollen: het project met de rollen, de mensen uitnodigen met de afspraken, afronden en de uitkomst zien, vastleggen en tekenen.
-4. **Wat een dossier is.** Twee helften naast elkaar: links een vraag zoals de planner hem ziet, rechts de drie uitkomsten met hun onderbouwing als voorbeeld.
-5. **Jij beoordeelt, Kordis legt vast.** Een rustig blok met weinig tekst. Dit is de belofte en de grens tegelijk.
-6. **Wat er nog meer in zit.** Zes kaarten met een klein beeld: het werk-paspoort, vaste afspraken, de uitvraag, buitenland, ketens, en documenten laten tekenen. Elke kaart gaat naar zijn stuk op A3. Dit blok laat zien dat Kordis meer is dan een vragenlijst, zonder iets te beloven wat er niet is.
-7. **Twee ingangen.** Voor bedrijven en voor zzp'ers, naast elkaar en even groot. Bij de zzp'er staat dat het gratis is en blijft. Eronder een regel voor wie zelf mensen inhuurt.
-8. **Wie erachter zit.** Kort, met een foto: gebouwd door iemand die zelf in de evenementensector werkt. Zonder op te sommen in welke onderdelen van de sector. Met erbij dat wij de inhoud van dossiers niet zien.
-9. **Wat het kost, in een zin**, met een link naar Prijzen.
-10. **Afsluiting** met de primaire actie.
+1. **De opening.** De titel in twee regels, Van een vraag aan je ploeg / tot een rond project., een inleiding, Meld je aan als pilot en Bekijk hoe het werkt (naar `#hoe`), en de regel Gratis voor zzp'ers. Daaronder Inplannen van Festival Zuid in een venster op een lila vlak (`TeamWindow`).
+2. **Dezelfde antwoorden, maar op een plek.** Een kaart met de schakelaar Zoals nu / Met Kordis. Zoals nu: een groepsapp, een spreadsheet met een doorgestreepte rij en een notitie. Met Kordis: de antwoorden op Opbouw van za 16 jan, met per persoon tot wanneer zijn ja geldt, Bezet vanaf 14:00 en een nee, en rechts 4 van 4 plekken hebben een ja.
+3. **Zo komt een project rond** (`#hoe`). Vier stappen, Opzet, Uitvragen, Inplannen en Dossiers, elk met Stap n van 4, een alinea en drie punten. In O.17 komt hier het venster dat met de scroll meeloopt.
+4. **Je weet tot wanneer een ja geldt.** De ja van Mark Jansen, vast tot di 12 jan, met zeven dagen en de melding twee dagen ervoor. Het voorbeeld rechts op een lila vlak.
+5. **Meldt iemand zich af, dan hoor je het direct.** De afmelding van Mark met Ruben als voorgedragen vervanger, en Ruben Jansen nemen of Iemand anders kiezen. Het voorbeeld links op een warm vlak.
+6. **Al je projecten in een week** (`#planbord`). Het Planbord van een week met Vast, Voorlopig, Open plek en Twee keer ingepland, met een legenda. Op een smal scherm schuift het bord opzij. In O.17 vallen hier losse berichten op hun plek.
+7. **Iedereen ziet zijn eigen deel** (`#wie`). Vier kolommen: je planner, een zzp'er, met een eigen ploeg en je eigen personeel.
+8. **Per klus vastgelegd hoe jullie werken** (`#dossier`). De dertien vragen, de handtekening met het bewijsblad en de belofte Jij beoordeelt. Kordis legt vast., met rechts een dossierkaart met de drie uitkomsten.
+9. **Doe mee aan de pilot** (`#pilot`). `PilotEnd` met de regel van Home, Meld je aan als pilot en Inloggen, en eronder Gebouwd vanuit de praktijk met een lijn erboven, zonder foto.
 
-**Erbij sinds 19-12, tussen blok 6 en blok 7: Waar Kordis naartoe gaat.** Een regel met de standen. Planning uitgelicht met vier functies en een schets van het planbord, gemerkt als schets. Daaronder de zes modules die later komen, als rustige kaarten. Links naar de tijdlijn (A2), naar Planning (A4) en naar de nieuwsbrief.
+Daarna de voet.
 
 ## 4. Wat je er kunt doen
 
-| Handeling | Wat er gebeurt |
-|---|---|
-| De primaire actie | tijdens de pilot naar A10, daarna naar C2 |
-| Een kaart of ingang kiezen | naar de pagina of het stuk dat erbij hoort |
+- Meld je aan als pilot, in de opening en in de afsluiting, naar `/pilot`. Na de pilot heet de knop Maak een account en gaat hij naar `/registreren`. De twee plekken tellen als `home-hero` en `home-end`.
+- Bekijk hoe het werkt scrollt naar `#hoe`.
+- Zoals nu / Met Kordis wisselt met een klik en met het toetsenbord.
+- Inloggen naar `/inloggen`.
 
 ## 5. Standen
 
-- **Geen gegevens.** De pagina haalt niets op. Het voorbeeld uit de app is een vast voorbeeld met verzonnen namen.
-- **Minder beweging.** Wie dat op zijn apparaat heeft ingesteld, ziet de voorbeelden stilstaan.
-- **Tijdens de pilot** zegt de afsluiting dat we met een klein aantal uitgenodigde bedrijven werken.
+- **Geen gegevens.** De pagina haalt niets op. De voorbeelden zijn vast, met verzonnen namen, en dragen het woord Voorbeeld.
+- **Vooraf gebouwd en zonder script** staat Met Kordis zichtbaar. De schakelaar werkt pas als de pagina geladen is, en is tot dan zichtbaar maar uitgeschakeld, zodat er niets verspringt.
+- **Minder beweging.** Wie dat heeft ingesteld, ziet alles in de eindstand en wisselt zonder overgang.
+- **Tijdens de pilot** zegt de opening dat we tot oktober 2027 met uitgenodigde bedrijven werken, en zegt de afsluiting dat je tijdens de pilot niets betaalt. Na de pilot staat er geen woord over de pilot: de regel in de opening wordt Gratis voor zzp'ers en de afsluiting heet Begin met Kordis.
 
 ## 8. Wat verder belangrijk is
 
-- **Wat er aan de gebouwde pagina verandert.** De titel en ondertitel gaan niet meer over planning en materiaal. De kaarten voor de vier modules verdwijnen en maken plaats voor blok 6. Het voorbeeld in de opening toont rollen en standen per persoon. De regel over de prijs noemt geen modules en geen plafond. Alle labels met een verwachte datum zijn weg.
-- **Het ontwerp** staat in `claude/KORDIS-DESIGN-SITE.md`, met het voorbeeld Kordis home als maat. Goedgekeurd op 19-12.
-- **Modules alleen in het blok Waar Kordis naartoe gaat.** Besloten op 19-12. Dat blok volgt de regels van de tijdlijn: een stand in woord en vorm, geen datum, geen prijs, en een schets is zichtbaar een schets. Buiten dat blok zegt Home niets over modules. Ook geen "binnenkort" of "in aanbouw".
-- **Snel en licht.** De voorbeelden zijn getekend in code, geen zware beelden of video.
-- **Op een telefoon** staan de helften onder elkaar en blijft het voorbeeld in de opening zichtbaar boven de vouw.
+- **Het ontwerp** is homepage E, in `claude/KORDIS-DESIGN-SITE.md`.
+- **Geen prijs en geen modules.** Home noemt geen bedrag en geen module die later komt. De prijs staat op Prijzen (A8), wat later komt op Functies (A2).
+- **Kleur.** Groen, oranje en rood staan alleen in de dossierkaart. Bezet is donkergrijs met een rand, Twee keer ingepland een donkere lijn met een klein teken.
+- **Op een telefoon** is de opening links uitgelijnd, verdwijnen de zijbalk en Wie kan uit het venster, staan de delen van Zoals nu en Met Kordis onder elkaar, staat bij een antwoord het label onder de naam, schuift het bord opzij en staan de rollen onder elkaar.
+- **Weg van Home** sinds O.16: de feiten over het probleem (die gaan in O.19 naar Mensen en dossiers), de kaarten naar Mensen en dossiers, Waar Kordis naartoe gaat, de twee ingangen, de prijs in een zin en de link naar de nieuwsbrief.
 
 ## 9. Open punten
 
-1. De echte tekst en een foto voor blok 8.
-
-Besloten op 19-12: blok 8 noemt dat de maker zelf in de sector werkt, zonder de onderdelen van de sector te noemen.
+Geen.
 
 ## Klaar wanneer
 
-Iemand die de pagina een halve minuut bekijkt, kan navertellen wat Kordis doet en weet waar hij moet klikken. Nergens staat een verwachte datum of een goedkeuring, en niemand verwart een module die later komt met iets wat hij vandaag kan gebruiken.
+Iemand die de pagina een halve minuut bekijkt, kan navertellen wat Kordis doet en weet waar hij moet klikken. Nergens staat een prijs, een verwachte datum of een goedkeuring, en elk voorbeeld is zichtbaar een voorbeeld.
