@@ -101,5 +101,7 @@
   "field.number.less": "Een minder",
   "field.number.more": "Een meer",
   "confirm.type": "Typ {name} om te bevestigen",
-  "bar.unchanged": "Nog niets veranderd"
+  "bar.unchanged": "Nog niets veranderd",
+  "tip.label": "Uitleg",
+  "help.more": "Meer in Help"
 }

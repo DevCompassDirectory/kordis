@@ -27,7 +27,9 @@ import {
   Select,
   SidePanel,
   SplitButton,
+  InfoTip,
   Tooltip,
+  YesNo,
   BlockBoundary,
   Button,
   DefinitionRow,
@@ -123,6 +125,9 @@ function ToastButtons() {
 
 export function AppPrimitivesCatalog() {
   const [modal, setModal] = useState(false);
+  const [answer, setAnswer] = useState<"yes" | "no" | "later" | null>(null);
+  const [sub, setSub] = useState("maand");
+  const [line, setLine] = useState("open");
   const [size, setSize] = useState<"narrow" | "default" | "list" | "wide" | null>(null);
   const [remove, setRemove] = useState(false);
   const [confirm, setConfirm] = useState<"ok" | "fail" | null>(null);
@@ -175,7 +180,7 @@ export function AppPrimitivesCatalog() {
 
       <Section title="E: velden, stepper en half vinkje (DESIGN 4.5, 11.7, O.7)">
         <FormLayout columns={2}>
-          <Field label="Naam van het project" tip={<Tooltip content="Zo heet het project voor iedereen die meedoet."><button type="button" className="grid size-5 place-items-center rounded-full border border-border-default text-[11px] text-text-secondary">?</button></Tooltip>}>
+          <Field label="Naam van het project" tip={<InfoTip text="Zo heet het project voor iedereen die meedoet." />}>
             <TextInput name="title" value={title} onChange={setTitle} />
           </Field>
           <Field label="Uren per dag" hint="De pijltjes voor elk ander getal.">
@@ -281,6 +286,72 @@ export function AppPrimitivesCatalog() {
         />
       </Section>
 
+      <Section title="E: uitleg, accordeons, tabs en Ja of Nee (DESIGN 4.16, 11.3, O.11)">
+        <div className={row}>
+          <span className="flex items-center gap-1.5 text-[14px]">
+            Naast een titel <InfoTip text="Hover en focus tonen de uitleg, een klik houdt hem open." />
+          </span>
+          <span className="ml-auto flex items-center gap-1.5 text-[14px]">
+            Aan de rand <InfoTip text="Is er rechts geen ruimte, dan opent de uitleg naar links." />
+          </span>
+        </div>
+        <Accordion
+          variant="list"
+          titleLabel="Project"
+          template="minmax(0,1.6fr) minmax(0,1.2fr) 96px 150px"
+          columns={[
+            { label: "Periode" },
+            { label: "Gevuld", tip: <InfoTip text="Vast en voorlopig ingepland tegenover wat je nodig hebt." /> },
+            { label: "Wat op je wacht" },
+          ]}
+        >
+          <AccordionItem title="Festival Zuid" meta="Expo Events" cells={["17-01 tot en met 31-01", "9/15", "2 wachten op jou"]}>
+            <p className="m-0 text-[14px]">Rollen, dagen en mensen.</p>
+          </AccordionItem>
+          <AccordionItem title="Beurs Noord" meta="Meers EventSupport" cells={["02-03 tot en met 04-03", "4/4", "Niets"]}>
+            <p className="m-0 text-[14px]">Alles is ingepland.</p>
+          </AccordionItem>
+        </Accordion>
+        <Accordion variant="rows">
+          <AccordionItem title="Zaterdag 17-01" meta="Opbouw, 08:00 tot 17:00" lead={<input type="checkbox" aria-label="Zaterdag kiezen" className="size-4 accent-interactive" />}>
+            <p className="m-0 text-[14px]">De shifts van deze dag.</p>
+          </AccordionItem>
+          <AccordionItem title="Alexandra Vlad" meta="Vlad Crew, 3 namen" leadSize="avatar" lead={<Avatar name="Alexandra Vlad" size="sm" />}>
+            <p className="m-0 text-[14px]">Wie ze stuurt.</p>
+          </AccordionItem>
+        </Accordion>
+        <Tabs
+          tabs={[
+            { key: "open", label: "Open", count: 3 },
+            { key: "bevestigd", label: "Bevestigd", count: 12 },
+            { key: "geweest", label: "Geweest" },
+          ]}
+          active={line}
+          onChange={setLine}
+        />
+        <div className={row}>
+          <Tabs
+            variant="segmented"
+            tabs={[
+              { key: "maand", label: "Maand" },
+              { key: "lijst", label: "Lijst", count: 8 },
+            ]}
+            active={sub}
+            onChange={setSub}
+          />
+          <YesNo
+            label="Opbouw zaterdag"
+            value={answer}
+            onChange={setAnswer}
+            options={[
+              { value: "yes", label: "Ja", tone: "yes" },
+              { value: "no", label: "Nee", tone: "no" },
+              { value: "later", label: "Ik kom erop terug", tone: "later" },
+            ]}
+          />
+        </div>
+      </Section>
+
       <Section title="E: venster, melding en balk (DESIGN 4.14, 11.5, 11.6, O.10)">
         <div className={row}>
           {(["narrow", "default", "list", "wide"] as const).map((s) => (
@@ -297,7 +368,7 @@ export function AppPrimitivesCatalog() {
           onClose={() => setSize(null)}
           size={size ?? "default"}
           title={`Venster ${size ?? ""}`}
-          tip={<Tooltip content="Een venster staat in het midden, op elke breedte."><button type="button" aria-label="Uitleg bij het venster" className="grid size-5 place-items-center rounded-full border border-border-default text-[11px] text-text-secondary">?</button></Tooltip>}
+          tip={<InfoTip text="Een venster staat in het midden, op elke breedte." />}
           footer={
             <>
               <Button onClick={() => setSize(null)}>Annuleren</Button>
@@ -370,7 +441,7 @@ export function AppPrimitivesCatalog() {
           as="h2"
           region
           count={3}
-          tip={<Tooltip content="Wat jij of je team nu moet doen, de oudste bovenaan."><button type="button" aria-label="Uitleg bij Wat op je wacht" className="grid size-5 place-items-center rounded-full border border-border-default text-[11px] text-text-secondary">?</button></Tooltip>}
+          tip={<InfoTip text="Wat jij of je team nu moet doen, de oudste bovenaan." />}
           flush
           footer={<><Button variant="link" href="/start">Alles bekijken</Button><span>3 van 3</span></>}
         >

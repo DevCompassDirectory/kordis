@@ -24,12 +24,12 @@ export function ShiftAnswer({ shifts, onToggle, onAll }: ShiftAnswerProps) {
   const checked = shifts.filter((s) => s.checked).length;
   return (
     <div data-shift-answer className="flex flex-col gap-3">
-      <ul className="m-0 flex list-none flex-col gap-2 p-0">
+      <ul className="m-0 list-none overflow-hidden rounded-xl border border-border-subtle bg-surface p-0">
         {shifts.map((s) => (
           <li
             key={s.id}
             data-shift={s.id}
-            className="flex flex-col gap-1 rounded-md border border-border-subtle bg-surface px-3 py-2"
+            className="flex flex-col gap-1 border-t border-border-faint px-4 py-3 first:border-t-0"
           >
             <Checkbox
               name={`shift-${s.id}`}
@@ -59,7 +59,7 @@ export function ShiftAnswer({ shifts, onToggle, onAll }: ShiftAnswerProps) {
         {checked < shifts.length && (
           <button
             type="button"
-            className="text-text-link underline underline-offset-2"
+            className="font-semibold text-text-link hover:underline underline-offset-2"
             onClick={onAll}
           >
             {text("job.shifts.all")}

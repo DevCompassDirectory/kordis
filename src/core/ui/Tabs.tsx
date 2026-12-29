@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { Badge } from "./Badge";
 import { cx, focusRing } from "./focus";
 
 export interface TabsProps {
@@ -148,7 +149,7 @@ export function Tabs({
               "flex min-w-0 flex-1 gap-1 overflow-x-auto overflow-y-hidden [scrollbar-width:none]",
               fade,
             )
-          : "inline-flex flex-none gap-0.5 rounded-md border border-border-subtle bg-surface-sunken p-0.5"
+          : "inline-flex flex-none gap-0.5"
       }
     >
       {tabs.map((tab) => {
@@ -166,30 +167,37 @@ export function Tabs({
             aria-controls={`tabpanel-${tab.key}`}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(tab.key)}
-            // A line tab has 10 pixels on each side on a phone instead of 12, so three tabs fit at 375 pixels.
+            // E (O.11): a line tab as .tabs2, 10 on each side on a phone and 12 from 560, so three fit at 375.
+            // Segmented is the subtab of the proef: square, a line of 2 under it, the chosen one light purple.
             className={cx(
               line
                 ? cx(
-                    "-mb-px inline-flex flex-none items-center gap-1.5 rounded-t-sm border-b-2 px-2.5 py-2 text-[13px] font-medium whitespace-nowrap sm:px-3",
+                    "-mb-px inline-flex flex-none items-center gap-1.5 border-b-2 px-2.5 py-2.5 text-[14px] leading-5 whitespace-nowrap sm:px-3",
                     selected
-                      ? "border-interactive text-interactive"
-                      : "border-transparent text-text-secondary hover:text-text-primary",
+                      ? "border-interactive font-semibold text-interactive"
+                      : "border-transparent font-medium text-text-secondary hover:text-text-primary",
                   )
                 : cx(
-                    "inline-flex h-[28px] items-center gap-1.5 rounded-sm px-3 text-[13px] font-medium whitespace-nowrap",
+                    "inline-flex items-center gap-1.5 border-b-2 px-3.5 py-[7px] text-[13px] leading-[18px] whitespace-nowrap",
                     selected
-                      ? "bg-surface-raised text-interactive-hover shadow-pick"
-                      : "text-text-secondary hover:text-text-primary",
+                      ? "border-interactive bg-surface-tint-strong font-semibold text-text-primary"
+                      : "border-transparent font-medium text-text-secondary hover:bg-surface-sunken hover:text-text-primary",
                   ),
               focusRing,
+              "focus-visible:-outline-offset-2",
             )}
           >
             {tab.label}
-            {tab.count !== undefined && (
-              <span className="text-[12px] text-text-muted tabular-nums">
-                {tab.count}
-              </span>
-            )}
+            {tab.count !== undefined &&
+              (line ? (
+                tab.count > 0 ? (
+                  <Badge count={tab.count} variant="soft" className="font-bold" />
+                ) : (
+                  <span className="text-[12px] text-text-muted tabular-nums">{tab.count}</span>
+                )
+              ) : (
+                <span className="font-normal text-text-muted tabular-nums">{tab.count}</span>
+              ))}
           </button>
         );
       })}
@@ -199,7 +207,7 @@ export function Tabs({
   if (!line) return list;
   // The line runs under the tabs and the end slot together, so it never stops halfway.
   return (
-    <div className="flex items-stretch border-b border-border-subtle">
+    <div className="flex items-stretch border-b border-border-faint">
       {list}
       {end && (
         <div className="flex flex-none items-center gap-2 pl-4">{end}</div>

@@ -6,7 +6,7 @@ import { Link } from "react-router";
 import { formatDay } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { ClashMark } from "~/core/patterns";
-import { Button, cx, Field, InlineNotice, TimeInput } from "~/core/ui";
+import { Button, cx, Field, InlineNotice, TimeInput, YesNo } from "~/core/ui";
 import {
   askedTimes,
   type Choice,
@@ -17,9 +17,6 @@ import {
   type ShiftChoice,
 } from "~/modules/inquiries/askAnswer";
 import type { MyItem } from "~/modules/inquiries/inquiries";
-
-const focusWithin =
-  "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-focus-ring";
 
 const errorKey = { times: "askAnswer.error.times", end: "askAnswer.error.end", same: "askAnswer.error.same" } as const;
 
@@ -78,29 +75,16 @@ export function AnswerShiftLine({ item, choice, onChoice, picking, canEdit, onEd
 
       {picking ? (
         <div className="flex flex-col gap-2">
-          <div role="radiogroup" aria-labelledby={labelId} className="grid grid-cols-2 gap-2">
-            {(["yes", "no", "times"] as const).map((value) => (
-              <label
-                key={value}
-                className={cx(
-                  "flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-md border border-border-subtle bg-surface px-3 py-2 text-[14px] leading-[22px]",
-                  "hover:border-border-default hover:bg-surface-sunken",
-                  "has-checked:border-interactive has-checked:bg-interactive-subtle",
-                  value === "times" && "col-span-2",
-                  focusWithin,
-                )}
-              >
-                <input
-                  type="radio"
-                  name={`ask-${item.id}`}
-                  checked={choice.choice === value}
-                  onChange={() => pick(value)}
-                  className="size-4 flex-none accent-interactive outline-none"
-                />
-                {text(`askAnswer.option.${value}`)}
-              </label>
-            ))}
-          </div>
+          <YesNo
+            labelledBy={labelId}
+            value={choice.choice}
+            onChange={pick}
+            options={[
+              { value: "yes", label: text("askAnswer.option.yes"), tone: "yes" },
+              { value: "no", label: text("askAnswer.option.no"), tone: "no" },
+              { value: "times", label: text("askAnswer.option.times"), tone: "yes" },
+            ]}
+          />
           {choice.choice === "times" && (
             <div data-times="" className="flex flex-col gap-2 rounded-md bg-surface-sunken p-3">
               {asked && (

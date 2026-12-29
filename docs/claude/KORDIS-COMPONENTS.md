@@ -243,11 +243,15 @@ interface ModalProps         { open: boolean; onClose: () => void; title: string
 interface ModalListProps     { items: Array<{ label: ReactNode; value: ReactNode }>; }   // een korte lijst in een venster, vet en waarde met een lijn ertussen (O.10)
 type SidePanelProps = Omit<ModalProps, 'placement'>;   // een paneel van rechts, de hele hoogte (DESIGN 11.5, D.4)
 interface SplitButtonProps   { label: string; onClick: () => void; items: DropdownProps['items']; disabled?: boolean; }   // de hoofdactie met een pijltje voor de andere keuzes (D.4)
+interface InfoTipProps       { text: ReactNode; more?: ReactNode; label?: string; }   // de ? van 18 (O.11): aanwijzen en focus tonen, een klik houdt open, Esc of ernaast sluit, hoogstens een open; vlak 270 donker, opent naar links aan de rand, dicht neemt geen ruimte. Kent geen routes
+interface HelpTipProps       { text: ReactNode; article?: string; newTab?: boolean; label?: string; }   // core/content: InfoTip met Meer in Help uit helpIndex.ts; niet in het register geen link; in een Modal (useInModal) of met newTab in een nieuw tabblad
+interface YesNoProps<V>      { options: Array<{ value: V; label: string; tone?: 'yes' | 'no' | 'later' }>; value: V | null; onChange: (v: V) => void; labelledBy?: string; label?: string; size?: 'md' | 'sm'; disabled?: boolean; }   // Ja, Nee en soms een derde als een rij (O.11), radiogroep met pijltjes; ja paars, nee grijs, later lila
 interface TooltipProps       { content: ReactNode; children: ReactElement; side?: 'top' | 'bottom'; }   // donker, bij aanwijzen en focus, Esc sluit (DESIGN 11.6, D.4)
 interface PillProps          { tone?: 'neutral' | 'brand' | 'alert'; dot?: boolean; className?: string; children: ReactNode; }   // een label dat nooit breekt, rond 6; alert alleen voor te laat (O.6)
 interface BadgeProps         { count: number; label?: string; variant?: 'solid' | 'soft'; }   // het paarse getal, soft in zacht paars; nooit rood; niets bij nul, 99+ (DESIGN 5.4, O.6)
 interface ConfirmDialogProps { open: boolean; onClose: () => void; title: string; body: ReactNode; confirmVerb: string; variant?: 'default' | 'danger'; confirmText?: string; onConfirm: () => Promise<void>; }   // confirmText: de handeling staat uit tot je de naam typt, common.confirm.type (O.10)
 interface TabsProps          { tabs: Array<{ key: string; label: string; count?: number }>; active: string; onChange: (key: string) => void; variant?: 'line' | 'segmented'; end?: ReactNode; }
+// E (O.11): line is .tabs2, tekst 14, gekozen paars in 600 met een streep van 2, de telling een Badge soft; segmented is de subtab, hoekig 7 14 in 13 met een streep van 2, gekozen --surface-tint-strong, de telling grijs
 // tabPanelProps(key) geeft het paneel onder Tabs de id, de rol en de koppeling met zijn tabblad (stap 0.1). end: alleen bij line
 function useTabOverflow<T extends HTMLElement>(current: unknown): { ref: RefObject<T | null>; fade: string };   // voor elke rij tabs die misschien niet past
 interface DropdownItem       { label: string; onSelect: () => void; danger?: boolean; divider?: boolean; }   // divider: een lijn boven dit item
@@ -255,8 +259,9 @@ interface DropdownProps      { trigger: ReactNode; items: DropdownItem[]; align?
 // header: een deel bovenaan dat je niet kunt kiezen en dat het menu zijn naam geeft, zoals wie er is ingelogd
 // De vorm van het popmenu in de proef (O.8): rond 10, rand --border-subtle, schaduw md, padding 4; een item 7 bij 10, rond 6, tekst 14; de kop 12 grijs met een lijn eronder; gevaar rood. De knop is secundair, 36 hoog
 interface DisclosureProps    { summary: ReactNode; defaultOpen?: boolean; flush?: boolean; children: ReactNode; }   // flush: zonder inspringen onder het pijltje
-interface AccordionProps     { separate?: boolean; children: ReactNode; }   // separate: elk item een eigen kaart, met ruimte ertussen, zoals Per dag
-interface AccordionItemProps { title: ReactNode; meta?: ReactNode; aside?: ReactNode; asideInline?: boolean; defaultOpen?: boolean; onToggle?: (open: boolean) => void; flush?: boolean; children: ReactNode; }
+interface AccordionProps     { separate?: boolean; bare?: boolean; variant?: 'list' | 'rows'; columns?: Array<{ label: ReactNode; tip?: ReactNode }>; template?: string; titleLabel?: ReactNode; children: ReactNode; }
+// E (O.11): rond 14 zonder schaduw, lijnen --border-faint, titel 14,5 in 550, chevron 14. list: een kopregel op verzonken met de namen van de kolommen (12, 600) en een ? per kolom, elke rij in de kolommen van template vanaf 560, hover en open verzonken; op een telefoon valt de kop weg en staan de cellen onder de titel. rows: vlakke rijen, hover kleurt alleen de titel en de chevron paars   // separate: elk item een eigen kaart, met ruimte ertussen, zoals Per dag
+interface AccordionItemProps { title: ReactNode; meta?: ReactNode; aside?: ReactNode; asideInline?: boolean; lead?: ReactNode; leadSize?: 'check' | 'avatar'; cells?: ReactNode[]; defaultOpen?: boolean; onToggle?: (open: boolean) => void; flush?: boolean; children: ReactNode; }
 // asideInline: aside blijft op de regel van de titel. flush: het open deel zonder padding, voor een List bare
 // AccordionCount is het getal met een woord rechts, neutraal (ARCHITECTUUR 3.102)
 

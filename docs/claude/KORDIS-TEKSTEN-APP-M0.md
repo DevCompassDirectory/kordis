@@ -186,6 +186,8 @@ Voluit, aan het begin van een zin (DOSSIER 4.3).
 | `common.field.number.more` | Een meer |
 | `common.confirm.type` | Typ {name} om te bevestigen |
 | `common.bar.unchanged` | Nog niets veranderd |
+| `common.tip.label` | Uitleg |
+| `common.help.more` | Meer in Help |
 
 De minimale lengte van twaalf tekens is ons voorstel. Hij moet gelijk zijn aan de instelling in Supabase.
 

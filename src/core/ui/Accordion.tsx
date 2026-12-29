@@ -1,5 +1,12 @@
-import { isValidElement, type ReactNode } from "react";
+import { createContext, type CSSProperties, isValidElement, type ReactNode, useContext } from "react";
 import { cx, focusRing } from "./focus";
+
+export interface AccordionColumn {
+  /** The name of the column in the head, such as Periode. */
+  label: ReactNode;
+  /** A ? after the name (an InfoTip or HelpTip from the module). */
+  tip?: ReactNode;
+}
 
 export interface AccordionProps {
   /** The items, each an AccordionItem. */
@@ -8,6 +15,17 @@ export interface AccordionProps {
   separate?: boolean;
   /** Without its own border, for a list that is the body of a Card, as Wat er binnenkwam (U.9). */
   bare?: boolean;
+  /**
+   * list: a head with the names of the columns and each row in fixed columns, as .plist in the proef
+   * (Projecten). rows: flat rows in a card where hover only colours the title, as .party in the proef.
+   */
+  variant?: "list" | "rows";
+  /** For list: the columns after the first, the title. */
+  columns?: AccordionColumn[];
+  /** For list: the grid of the title and the columns from 560 on, such as "minmax(0,1.6fr) 96px 150px". */
+  template?: string;
+  /** For list: the name of the first column, the title. */
+  titleLabel?: ReactNode;
 }
 
 export interface AccordionItemProps {
@@ -23,6 +41,15 @@ export interface AccordionItemProps {
    * `<AccordionCount>{3}</AccordionCount>`, stays on the line by itself; pass this for another short aside.
    */
   asideInline?: boolean;
+  /**
+   * Before the title: a tick or an avatar. It stands outside the summary, so a click on it never folds the
+   * row open or shut.
+   */
+  lead?: ReactNode;
+  /** How wide the lead is: a tick (18) or an avatar (32). */
+  leadSize?: "check" | "avatar";
+  /** For a list: the cells after the title, one per column. */
+  cells?: ReactNode[];
   defaultOpen?: boolean;
   /** Told when the item opens or closes, such as to fetch only what an open item shows. */
   onToggle?: (open: boolean) => void;
@@ -35,24 +62,67 @@ export interface AccordionItemProps {
   flush?: boolean;
 }
 
+type Variant = "card" | "list" | "rows";
+const AccordionKind = createContext<Variant>("card");
+
+const leadWidth = { check: "w-[18px]", avatar: "w-8" } as const;
+
 /**
  * A list where each item folds open (ARCHITECTUUR 3.102): closed it is one tidy row, open it shows the
  * details and the way on. Each item is a native details element, so Enter and Space work as everywhere.
  */
-export function Accordion({ children, separate = false, bare = false }: AccordionProps) {
-  return (
+export function Accordion({
+  children,
+  separate = false,
+  bare = false,
+  variant,
+  columns,
+  template,
+  titleLabel,
+}: AccordionProps) {
+  const kind: Variant = variant ?? "card";
+  const list = (
     <ul
-      data-accordion=""
+      data-accordion={variant ?? ""}
       className={
- bare
+        bare || variant === "list"
           ? "m-0 list-none p-0"
           : separate
-          ? "m-0 flex list-none flex-col gap-2 p-0 [&>li]:overflow-hidden [&>li]:rounded-lg [&>li]:border [&>li]:border-border-subtle [&>li]:bg-surface-raised [&>li]:shadow-sm"
-          : "m-0 list-none overflow-hidden rounded-lg border border-border-subtle bg-surface-raised p-0"
+            ? "m-0 flex list-none flex-col gap-2 p-0 [&>li]:overflow-hidden [&>li]:rounded-xl [&>li]:border [&>li]:border-border-subtle [&>li]:bg-surface"
+            : "m-0 list-none overflow-hidden rounded-xl border border-border-subtle bg-surface p-0"
       }
     >
       {children}
     </ul>
+  );
+  if (variant !== "list") return <AccordionKind.Provider value={kind}>{list}</AccordionKind.Provider>;
+  return (
+    <AccordionKind.Provider value="list">
+      <div
+        data-accordion-list=""
+        style={{ "--accordion-cols": template ?? "minmax(0,1fr)" } as CSSProperties}
+        className={cx(
+          "rounded-xl border border-border-subtle bg-surface",
+          bare && "rounded-none border-0",
+        )}
+      >
+        <div
+          data-accordion-head=""
+          aria-hidden="true"
+          className="hidden gap-x-3.5 rounded-t-xl border-b border-border-faint bg-surface-sunken px-4 py-2 text-[12px] leading-4 font-semibold text-text-secondary sm:grid sm:grid-cols-[14px_var(--accordion-cols)]"
+        >
+          <span />
+          <span>{titleLabel}</span>
+          {columns?.map((column, index) => (
+            <span key={index} className="flex min-w-0 items-center gap-1.5">
+              {column.label}
+              {column.tip}
+            </span>
+          ))}
+        </div>
+        {list}
+      </div>
+    </AccordionKind.Provider>
   );
 }
 
@@ -61,14 +131,20 @@ export function AccordionItem({
   meta,
   aside,
   asideInline,
+  lead,
+  leadSize = "check",
+  cells,
   defaultOpen = false,
   onToggle,
   children,
   flush = false,
 }: AccordionItemProps) {
+  const kind = useContext(AccordionKind);
   const inline = asideInline ?? isNumberCount(aside);
+  const list = kind === "list";
+  const rows = kind === "rows";
   return (
-    <li className="border-b border-border-subtle last:border-b-0">
+    <li className="relative border-b border-border-faint last:border-b-0">
       <details
         open={defaultOpen}
         className="group"
@@ -81,7 +157,12 @@ export function AccordionItem({
       >
         <summary
           className={cx(
-            "grid cursor-pointer list-none grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-3.5 hover:bg-surface-sunken [&::-webkit-details-marker]:hidden",
+            "grid cursor-pointer list-none items-center px-4 py-3.5 [&::-webkit-details-marker]:hidden",
+            list
+              ? "grid-cols-[auto_minmax(0,1fr)] gap-x-3.5 gap-y-1 sm:grid-cols-[14px_var(--accordion-cols)] sm:py-3"
+              : "grid-cols-[auto_minmax(0,1fr)_auto] gap-x-3",
+            rows ? "" : "hover:bg-surface-sunken",
+            list && "group-open:bg-surface-sunken",
             focusRing,
             "focus-visible:-outline-offset-2",
           )}
@@ -89,7 +170,10 @@ export function AccordionItem({
           <svg
             aria-hidden="true"
             viewBox="0 0 12 12"
-            className="row-span-2 size-3 flex-none self-start mt-[5px] text-text-muted sm:row-span-1 sm:self-center sm:mt-0 transition-transform duration-[120ms] ease-out group-open:rotate-90"
+            className={cx(
+              "row-span-2 size-3.5 flex-none self-start mt-1 text-text-muted sm:row-span-1 sm:self-center sm:mt-0 transition-transform duration-[120ms] ease-out group-open:rotate-90",
+              rows && "group-hover:text-interactive",
+            )}
           >
             <path
               d="M4.5 2.5 8 6l-3.5 3.5"
@@ -98,19 +182,38 @@ export function AccordionItem({
               strokeWidth="1.5"
             />
           </svg>
-          <span className="flex min-w-0 flex-col gap-0.5">
-            {/* On a phone the title and meta wrap instead of being cut, and the aside goes under them (D.7),
-                unless it is a short one that stays on the title line (asideInline). */}
-            <span className="text-[14px] leading-[22px] font-semibold [overflow-wrap:anywhere] sm:truncate">
-              {title}
-            </span>
-            {meta && (
-              <span className="text-[13px] leading-5 text-text-secondary tabular-nums [overflow-wrap:anywhere] sm:truncate">
-                {meta}
+          <span className="flex min-w-0 items-start gap-3">
+            {lead && <span aria-hidden="true" className={cx("flex-none", leadWidth[leadSize])} />}
+            <span className="flex min-w-0 flex-col gap-0.5">
+              {/* On a phone the title and meta wrap instead of being cut, and the aside goes under them (D.7),
+                  unless it is a short one that stays on the title line (asideInline). */}
+              <span
+                data-accordion-title=""
+                className={cx(
+                  "text-[14.5px] leading-[22px] font-[550] [overflow-wrap:anywhere] sm:truncate",
+                  rows && "group-hover:text-interactive",
+                )}
+              >
+                {title}
               </span>
-            )}
+              {meta && (
+                <span className="text-[13px] leading-5 text-text-secondary tabular-nums [overflow-wrap:anywhere] sm:truncate">
+                  {meta}
+                </span>
+              )}
+            </span>
           </span>
-          {aside ? (
+          {list ? (
+            cells?.map((cell, index) => (
+              <span
+                key={index}
+                data-accordion-cell=""
+                className="col-start-2 min-w-0 text-[13px] leading-5 text-text-secondary sm:col-start-auto sm:text-text-primary"
+              >
+                {cell}
+              </span>
+            ))
+          ) : aside ? (
             <span
               data-accordion-aside={inline ? "inline" : ""}
               className={
@@ -129,13 +232,29 @@ export function AccordionItem({
         <div
           data-accordion-content=""
           className={cx(
-            "border-t border-border-subtle bg-surface",
-            !flush && "px-4 pt-2 pb-4 sm:pl-10",
+            "border-t border-border-faint bg-surface",
+            !flush && "px-4 pt-3 pb-4",
+            // Under the title: after the chevron (48), and after a lead when there is one.
+            !flush && (!lead ? "sm:pl-12" : leadSize === "avatar" ? "sm:pl-[86px]" : "sm:pl-[72px]"),
           )}
         >
           {children}
         </div>
       </details>
+      {lead && (
+        <span
+          data-accordion-lead=""
+          className={cx(
+            // After the padding (16), the chevron (14) and the gap (12 or 14): over the empty room in the summary.
+            "absolute left-[42px] flex items-center",
+            list && "sm:left-[44px]",
+            leadSize === "avatar" ? (meta ? "top-[19px]" : "top-[9px]") : "top-3.5 h-[22px]",
+            list && leadSize !== "avatar" && "sm:top-3",
+          )}
+        >
+          {lead}
+        </span>
+      )}
     </li>
   );
 }

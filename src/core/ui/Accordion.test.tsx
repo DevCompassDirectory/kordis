@@ -96,3 +96,58 @@ describe("Accordion", () => {
     }
   });
 });
+
+describe("Accordion in E (O.11)", () => {
+  it("a tick in lead does not fold the row open, and stands outside the summary", async () => {
+    const user = userEvent.setup();
+    render(
+      <Accordion variant="rows">
+        <AccordionItem title="Zaterdag 17-01" lead={<input type="checkbox" aria-label="Zaterdag kiezen" />}>
+          <p>Shifts</p>
+        </AccordionItem>
+      </Accordion>,
+    );
+    const tick = screen.getByRole("checkbox", { name: "Zaterdag kiezen" });
+    const details = document.querySelector("details")!;
+    expect(tick.closest("summary")).toBeNull();
+    await user.click(tick);
+    expect(tick).toBeChecked();
+    expect(details.open).toBe(false);
+    await user.click(screen.getByText("Zaterdag 17-01"));
+    expect(details.open).toBe(true);
+    expect(details).toHaveAttribute("open");
+  });
+
+  it("list has a head with the names of the columns and puts each cell in its column", () => {
+    render(
+      <Accordion
+        variant="list"
+        titleLabel="Project"
+        template="minmax(0,1.6fr) 96px 150px"
+        columns={[{ label: "Periode" }, { label: "Gevuld", tip: <span data-testid="tip">?</span> }]}
+      >
+        <AccordionItem title="Festival Zuid" cells={["17-01 tot 31-01", "9/15"]}>
+          <p>Rollen</p>
+        </AccordionItem>
+      </Accordion>,
+    );
+    const head = document.querySelector("[data-accordion-head]")!;
+    expect(head).toHaveTextContent("ProjectPeriodeGevuld?");
+    expect(head).toHaveClass("sm:grid", "hidden");
+    expect(screen.getByTestId("tip")).toBeTruthy();
+    expect(document.querySelector("[data-accordion-list]")!.getAttribute("style")).toContain("minmax(0,1.6fr) 96px 150px");
+    expect([...document.querySelectorAll("[data-accordion-cell]")].map((c) => c.textContent)).toEqual(["17-01 tot 31-01", "9/15"]);
+  });
+
+  it("rows colour only the title and the chevron on hover, without a sunken row", () => {
+    render(
+      <Accordion variant="rows">
+        <AccordionItem title="Alexandra Vlad">
+          <p>Namen</p>
+        </AccordionItem>
+      </Accordion>,
+    );
+    expect(document.querySelector("summary")!.className).not.toMatch(/hover:bg-surface-sunken/);
+    expect(document.querySelector("[data-accordion-title]")).toHaveClass("group-hover:text-interactive", "font-[550]");
+  });
+});

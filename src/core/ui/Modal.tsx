@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useId, useRef } from "react";
+import { createContext, type ReactNode, useContext, useEffect, useId, useRef } from "react";
 import { useText } from "~/core/i18n/useText";
 import { cx, focusRing } from "./focus";
 
@@ -33,6 +33,13 @@ export interface ModalProps {
  * a cross: Escape and Annuleren close it. The side panel keeps its cross until SidePanel goes (fase 6).
  * When the content is longer than the screen, only the body scrolls: the footer with its buttons stays in view.
  */
+const InModal = createContext(false);
+
+/** Whether this part stands in a Modal: a link to Help then opens in a new tab, so nothing typed is lost. */
+export function useInModal(): boolean {
+  return useContext(InModal);
+}
+
 export function Modal({
   open,
   onClose,
@@ -76,6 +83,7 @@ export function Modal({
   }, [open]);
 
   return (
+    <InModal.Provider value={true}>
     <dialog
       ref={ref}
       aria-labelledby={titleId}
@@ -186,5 +194,6 @@ export function Modal({
         </div>
       )}
     </dialog>
+    </InModal.Provider>
   );
 }

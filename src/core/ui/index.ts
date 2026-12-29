@@ -1,6 +1,6 @@
 // The primitives (KORDIS-COMPONENTS 2). They know nothing of Kordis.
 export { Accordion, AccordionCount, AccordionItem } from "./Accordion";
-export type { AccordionItemProps, AccordionProps } from "./Accordion";
+export type { AccordionColumn, AccordionItemProps, AccordionProps } from "./Accordion";
 export { AmountInput, formatCents, parseCents } from "./AmountInput";
 export type { AmountInputProps } from "./AmountInput";
 export { DateInput } from "./DateInput";
@@ -56,13 +56,17 @@ export { EmptyState } from "./EmptyState";
 export type { EmptyStateProps } from "./EmptyState";
 export { ErrorState } from "./ErrorState";
 export type { ErrorStateProps } from "./ErrorState";
-export { Modal } from "./Modal";
+export { Modal, useInModal } from "./Modal";
 export { ModalList } from "./ModalList";
 export type { ModalListProps } from "./ModalList";
 export { SidePanel } from "./SidePanel";
 export type { SidePanelProps } from "./SidePanel";
 export { Pill } from "./Pill";
 export type { PillProps } from "./Pill";
+export { InfoTip } from "./InfoTip";
+export type { InfoTipProps } from "./InfoTip";
+export { YesNo } from "./YesNo";
+export type { YesNoOption, YesNoProps } from "./YesNo";
 export { Tooltip } from "./Tooltip";
 export type { TooltipProps } from "./Tooltip";
 export { SplitButton } from "./SplitButton";

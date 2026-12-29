@@ -118,7 +118,7 @@ describe("Tabs", () => {
     }
   });
 
-  it("segmented tabs keep their 12 pixels", () => {
+  it("segmented tabs are the subtab of E: 14 on each side, a line of 2 under them, the chosen one light purple", () => {
     renderUi(
       <Tabs
         variant="segmented"
@@ -130,8 +130,11 @@ describe("Tabs", () => {
         onChange={() => {}}
       />,
     );
-    for (const tab of screen.getAllByRole("tab"))
-      expect(tab.className).toMatch(word("px-3"));
+    for (const tab of screen.getAllByRole("tab")) {
+      expect(tab.className).toMatch(word("px-3.5"));
+      expect(tab.className).toMatch(word("border-b-2"));
+    }
+    expect(screen.getByRole("tab", { name: "Per dag" })).toHaveClass("bg-surface-tint-strong", "border-interactive");
   });
 });
 

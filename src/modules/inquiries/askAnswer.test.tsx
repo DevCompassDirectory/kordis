@@ -157,7 +157,7 @@ describe("F8 een uitvraag van een project", () => {
     expect(await screen.findByRole("heading", { name: "Podium Noord vraagt of je kan" })).toBeTruthy();
     expect(screen.getByText("Festival Noord, Stadspark, Groningen")).toBeTruthy();
     expect(screen.getByText(/houd je 14 dagen voor Podium Noord vast/)).toBeTruthy();
-    expect(within(lineOf("l1")).getAllByRole("radio").map((r) => r.closest("label")!.textContent)).toEqual(["Ja", "Nee", "Ja, op andere tijden"]);
+    expect(within(lineOf("l1")).getAllByRole("radio").map((r) => r.textContent)).toEqual(["Ja", "Nee", "Ja, op andere tijden"]);
     expect(screen.queryByText("Je voorwaarden")).toBeNull();
 
     await user.click(within(lineOf("l1")).getByRole("radio", { name: "Ja" }));
@@ -257,7 +257,7 @@ describe("F8 een uitvraag van een project", () => {
     expect(screen.getByText(/Podium Noord gaf akkoord op 1 shift/)).toBeTruthy();
     expect(screen.getByText(/Deze voorwaarden gelden nu voor de klus/)).toBeTruthy();
     await user.click(within(lineOf("l1")).getByRole("button", { name: "Antwoord aanpassen" }));
-    expect(within(lineOf("l1")).getByRole("radio", { name: "Ja" })).toHaveProperty("checked", true);
+    expect(within(lineOf("l1")).getByRole("radio", { name: "Ja" })).toHaveAttribute("aria-checked", "true");
   });
 
   it("na een gewijzigde shift is zijn ja vervallen en staat de regel weer open; een ja die op zijn datum verviel niet", async () => {
@@ -293,7 +293,7 @@ describe("D4 met de link", () => {
     functions(() => ({ ok: true, data: { validUntil: null } }));
     open("/mijn-uitvragen/inq1", { rpc: { my_inquiry: ask() } });
     await screen.findByRole("heading", { name: "Podium Noord vraagt of je kan" });
-    expect(within(lineOf("l2")).getByRole("radio", { name: "Nee" })).toHaveProperty("checked", true);
+    expect(within(lineOf("l2")).getByRole("radio", { name: "Nee" })).toHaveAttribute("aria-checked", "true");
   });
 });
 
