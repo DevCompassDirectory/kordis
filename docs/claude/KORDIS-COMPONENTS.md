@@ -1347,9 +1347,10 @@ interface PrimaryCtaProps { size?: 'md' | 'lg'; placement: string; tone?: 'defau
 ```
 
 - **De primaire actie is een bouwsteen zonder tekst en zonder adres als prop.** Tijdens de pilot gaat hij naar de aanmelding, daarna naar registreren. Door `siteMode` om te zetten gaan alle knoppen tegelijk om. Geen pagina kan een eigen versie maken.
-- **De kop**: het woordmerk, Functies, Voor wie, Prijzen, Leren, Backstage, Veelgestelde vragen, Contact, de schakelaar voor licht en donker, en de primaire actie. Vanaf M0 ook Inloggen, of het account van wie is ingelogd.
-- **De voettekst**: de links, de vijf juridische pagina's, en wie erachter zit.
-- **Het blog staat pas in het menu bij drie berichten.**
+- **De kop** (E, O.13): het woordmerk, Zo werkt het (`/#hoe`), Functies, Voor wie (een klein blad met drie links), Prijzen, Inloggen en de schakelaar voor licht en donker. Geen primaire actie. `siteNavigation()` geeft de links.
+- **Het blad Menu** (`SiteMenuSheet`): de links van de kop, Backstage, Veelgestelde vragen, Contact en de schakelaar, met de Popover API. Esc sluit en zet de focus terug op de knop, een klik op een link, scrollen en focus erbuiten sluiten het. De kop vouwt op de breedte waarop de links niet passen, gemeten, niet op een vaste breedte. `sheetNavigation(postCount)`.
+- **De voet** (E, O.13): vier kolommen, `footerNavigation(postCount, mode)`: het merk, Kordis met de ankers van Home, Voor wie, en Juridisch met de vijf juridische pagina's; onderaan wie erachter zit.
+- **Backstage staat pas in het blad en de voet bij drie berichten.**
 
 ### 7.2 Blokken
 

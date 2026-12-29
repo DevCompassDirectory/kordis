@@ -1744,7 +1744,7 @@ KORDIS-DESIGN-SITE 3 (het woordmerk), COMPONENTS 2 (Wordmark met de maat `lg`).
 `src/site/frame/SiteHeader.tsx` is sticky, half doorzichtig met blur, met het grote menu Functies (`FeaturesMenu.tsx`), het menu Voor wie met iconen (`menuParts.tsx`), Prijzen, Backstage vanaf drie artikelen (`BLOG_IN_MENU_FROM` in `site/config.ts`), Veelgestelde vragen, Contact, Inloggen, de schakelaar licht en donker en de primaire actie (de plekken `header` en `menu`). Onder 980 pixels een knop Menu met open secties. De links staan in `src/site/frame/navigation.ts`.
 
 **Wordt**
-De `a-menu` met `menu.js` en `menu.css` uit `proef/bezoeker/home-E.html`: geen sticky balk, het menu staat in de opening, woordmerk links, dan de links, Inloggen als knop met een rand (`a-login`). Geen primaire actie en geen schakelaar in de kop.
+De `a-menu` met `menu.js` en `menu.css` uit `proef/bezoeker/home-E.html`: geen sticky balk, het menu staat in de opening, woordmerk links, dan de links, Inloggen als knop met een rand (`a-login`). Geen primaire actie in de kop; de schakelaar staat naast Inloggen, zoals B.2 (besluit van 29-12) zegt.
 
 **Waarom**
 E heeft een rustige kop. Een site met meer pagina's dan Home heeft paginalinks nodig in plaats van alleen de ankers van Home.
@@ -1770,7 +1770,7 @@ Links 15,5 pixels, gewicht 500, in `--text-secondary`, hover `--text-primary`, 3
 KORDIS-DESIGN-SITE 3, COMPONENTS 7.1 (de kop), TEKSTEN-SITE 1: nieuwe sleutel `site.nav.how` (Zo werkt het); weg `site.nav.theme`, `site.nav.features.all.body`, `site.nav.features.module` en de bodies van Voor wie als ze niet meer getoond worden.
 
 **Controle**
-- `src/site/frame/frame.test.tsx`: de kop heeft de vijf links naar de juiste routes, geen primaire actie, geen schakelaar; het blad Menu opent, Escape sluit hem en zet de focus terug op de knop, een klik op een link sluit hem; Backstage staat pas in de voet en het blad vanaf drie artikelen.
+- `src/site/frame/frame.test.tsx`: de kop heeft de vijf links naar de juiste routes, geen primaire actie, wel de schakelaar (B.2); het blad Menu opent, Escape sluit hem en zet de focus terug op de knop, een klik op een link sluit hem; Backstage staat pas in de voet en het blad vanaf drie artikelen.
 - Een test dat de opening in `<main>` staat en Naar de inhoud op de h1 landt.
 - In de browser op 375, 768, 900, 960, 1024, 1280 en 1440: geen link die breekt, geen tweede regel, Inloggen 44 pixels hoog.
 

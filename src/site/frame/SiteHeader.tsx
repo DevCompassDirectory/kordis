@@ -1,14 +1,17 @@
-import { useId, useRef, useState } from "react";
-import { NavLink as RouterLink, useLocation } from "react-router";
+import { useId, useLayoutEffect, useRef, useState } from "react";
+import { NavLink as RouterLink } from "react-router";
 import { useText } from "~/core/i18n/useText";
 import { href } from "~/core/routing/paths";
 import { cx, focusRing, Wordmark } from "~/core/ui";
-import { FeaturesMenu, featureMenuLinks } from "./FeaturesMenu";
-import { MenuLink, MenuButton, linkClass, useDismiss } from "./menuParts";
-import { type NavGroup, isGroup, siteNavigation } from "./navigation";
-import { PrimaryCta } from "./PrimaryCta";
+import { siteWrap } from "~/site/blocks/Section";
+import { MenuButton, linkClass, useDismiss } from "./menuParts";
+import { type NavGroup, isGroup, sheetNavigation, siteNavigation } from "./navigation";
+import { SiteMenuSheet } from "./SiteMenuSheet";
 import { ThemeSwitch } from "./ThemeSwitch";
 
+const GAP = 30;
+
+/** Voor wie in the header: a small sheet with three plain links (B.4). */
 function GroupMenu({ group }: { group: NavGroup }) {
   const text = useText();
   const [open, setOpen] = useState(false);
@@ -24,11 +27,21 @@ function GroupMenu({ group }: { group: NavGroup }) {
       <ul
         id={id}
         hidden={!open}
-        className="absolute top-9 left-[-16px] m-0 flex w-[330px] list-none flex-col gap-0.5 rounded-xl border border-border-subtle bg-surface-overlay p-2 shadow-md"
+        className="absolute top-full left-[-12px] z-20 m-0 mt-2 flex w-[230px] list-none flex-col rounded-[12px] border border-border-subtle bg-surface p-1.5 shadow-md"
       >
         {group.children.map((child) => (
           <li key={child.key}>
-            <MenuLink to={child.to} icon={child.icon} title={text(child.key)} body={child.body ? text(child.body) : undefined} onClick={close} />
+            <RouterLink
+              to={child.to}
+              end
+              onClick={close}
+              className={cx(
+                "block rounded-[8px] px-3 py-2 text-[15px] font-medium text-text-primary no-underline hover:bg-surface-sunken",
+                focusRing,
+              )}
+            >
+              {text(child.key)}
+            </RouterLink>
           </li>
         ))}
       </ul>
@@ -36,97 +49,95 @@ function GroupMenu({ group }: { group: NavGroup }) {
   );
 }
 
+const loginClass = cx(
+  "inline-flex min-h-11 flex-none items-center rounded-[9px] px-3.5 text-[15.5px] font-medium whitespace-nowrap text-text-primary no-underline ring-1 ring-border-default ring-inset hover:bg-surface hover:ring-text-muted",
+  focusRing,
+);
+
 /**
- * The header of the site (DESIGN-SITE 3): sticky, half transparent with a blur, a line under it.
- * Under 980 pixels the links go behind a button Menu.
+ * The header of E (B.4, DESIGN-SITE 3): no sticky bar, no blur and no line. The wordmark, the four links,
+ * Inloggen with a border and the switch of light and dark. It folds into the sheet Menu at the width where
+ * the links really do not fit, measured as menu.js does, not at a fixed width.
  */
 export function SiteHeader() {
   const text = useText();
   const items = siteNavigation();
-  const { pathname } = useLocation();
-  // The menu remembers on which page it opened, so it is shut again after a link.
-  const [openOn, setOpenOn] = useState<string | null>(null);
-  const menuOpen = openOn === pathname;
-  const menuId = useId();
-  const panel = useRef<HTMLDivElement>(null);
-  useDismiss(menuOpen, () => setOpenOn(null), panel);
+  const nav = useRef<HTMLElement>(null);
+  const brand = useRef<HTMLSpanElement>(null);
+  const row = useRef<HTMLDivElement>(null);
+  const end = useRef<HTMLDivElement>(null);
+  const sheetButton = useRef<HTMLDivElement>(null);
+  const loginProbe = useRef<HTMLSpanElement>(null);
+  // null until measured: then CSS decides, so the page built in advance looks right before the script runs.
+  const [fold, setFold] = useState<{ folded: boolean; login: boolean } | null>(null);
 
+  useLayoutEffect(() => {
+    const element = nav.current;
+    if (!element) return;
+    const measure = () => {
+      const width = element.clientWidth;
+      // Without a layout (a test, or before the page is laid out) CSS decides.
+      if (!width) return;
+      const wordmark = brand.current?.offsetWidth ?? 0;
+      const links = row.current?.scrollWidth ?? 0;
+      const ends = end.current?.scrollWidth ?? 0;
+      const login = loginProbe.current?.offsetWidth ?? 0;
+      const sheet = sheetButton.current?.scrollWidth ?? 0;
+      const folded = wordmark + GAP + links + GAP + ends > width;
+      setFold({ folded, login: !folded || wordmark + GAP + login + 12 + sheet <= width });
+    };
+    measure();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    observer?.observe(element);
+    void document.fonts?.ready.then(measure);
+    return () => observer?.disconnect();
+  }, []);
+
+  const folded = fold?.folded;
   return (
-    <header className="sticky top-0 z-10 print:hidden border-b border-border-subtle bg-[color-mix(in_srgb,var(--surface-ground)_88%,transparent)] backdrop-blur-[10px]">
-      <div ref={panel} className="mx-auto max-w-[1120px] px-6">
-        <div className="flex h-16 items-center gap-7">
-          <Wordmark to={href("home")} />
-          <nav aria-label={text("site.nav.label")} className="ml-auto hidden items-center gap-[22px] lg:flex">
+    <header className="print:hidden">
+      <div className={siteWrap}>
+        <nav ref={nav} aria-label={text("site.nav.label")} data-folded={folded === undefined ? undefined : String(folded)} className="relative flex items-center gap-x-[30px] overflow-x-clip py-[22px]">
+          <span ref={brand} className="mr-auto flex-none">
+            <Wordmark to={href("home")} />
+          </span>
+          {/* The links, measured even when folded: invisible then, so their width is still known. */}
+          <div
+            ref={row}
+            aria-hidden={folded ? true : undefined}
+            inert={folded ? true : undefined}
+            className={cx(
+              "flex flex-none items-center gap-x-[30px]",
+              folded === undefined && "max-lg:hidden",
+              folded && "pointer-events-none invisible absolute",
+            )}
+          >
             {items.map((item) =>
               isGroup(item) ? (
                 <GroupMenu key={item.key} group={item} />
-              ) : item.menu === "features" ? (
-                <FeaturesMenu key={item.key} />
               ) : (
-                <RouterLink key={item.key} to={item.to} className={linkClass}>
+                <RouterLink key={item.key} to={item.to} end className={linkClass}>
                   {text(item.key)}
                 </RouterLink>
               ),
             )}
-          </nav>
-          <div className="ml-auto flex items-center gap-3 lg:ml-0">
-            <RouterLink to={href("login")} className={cx(linkClass, "hidden lg:inline")}>
+          </div>
+          <div ref={end} className={cx("flex flex-none items-center gap-3", folded === undefined && "max-lg:hidden", folded && "pointer-events-none invisible absolute")} aria-hidden={folded ? true : undefined} inert={folded ? true : undefined}>
+            <RouterLink to={href("login")} className={loginClass}>
               {text("site.nav.login")}
             </RouterLink>
             <ThemeSwitch />
-            <button
-              type="button"
-              aria-expanded={menuOpen}
-              aria-controls={menuId}
-              onClick={() => setOpenOn(menuOpen ? null : pathname)}
-              className={cx(
-                "h-11 cursor-pointer rounded-md border border-border-default bg-transparent px-3 text-[14px] font-medium text-text-primary lg:hidden",
-                focusRing,
-              )}
-            >
-              {text(menuOpen ? "site.nav.close" : "site.nav.menu")}
-            </button>
-            <span className="hidden sm:contents">
-              <PrimaryCta placement="header" />
-            </span>
           </div>
-        </div>
-        <nav id={menuId} hidden={!menuOpen} aria-label={text("site.nav.label")} className="border-t border-border-subtle py-4 lg:hidden">
-          {/* On a phone the menus are open sections: Functies with the overview and the pages of
-              the modules, Voor wie with its three pages, each with its icon. */}
-          <ul className="m-0 flex list-none flex-col gap-1 p-0">
-            {items.map((item) =>
-              isGroup(item) || item.menu === "features" ? (
-                <li key={item.key} className="py-2">
-                  <p className="m-0 mb-1 px-2 text-[12px] font-semibold tracking-[0.04em] text-text-muted uppercase">{text(item.key)}</p>
-                  <ul className="m-0 flex list-none flex-col p-0">
-                    {(isGroup(item) ? item.children : featureMenuLinks()).map((child) => (
-                      <li key={child.to}>
-                        <MenuLink
-                          to={child.to}
-                          icon={child.icon}
-                          title={"title" in child ? text(child.title) : text(child.key)}
-                          body={child.body ? text(child.body) : undefined}
-                          onClick={() => setOpenOn(null)}
-                        />
-                      </li>
-                    ))}
-                  </ul>
-                </li>
-              ) : (
-                <li key={item.key}>
-                  <RouterLink to={item.to} className={cx(linkClass, "block px-2 py-2 text-[16px]")}>
-                    {text(item.key)}
-                  </RouterLink>
-                </li>
-              ),
-            )}
-          </ul>
-          <RouterLink to={href("login")} className={cx(linkClass, "mt-2 block px-2 py-2 text-[16px]")}>
+          <span ref={loginProbe} aria-hidden="true" className={cx(loginClass, "pointer-events-none invisible absolute")}>
             {text("site.nav.login")}
-          </RouterLink>
-          <div className="mt-3 sm:hidden">
-            <PrimaryCta placement="menu" />
+          </span>
+          <div ref={sheetButton} className={cx("flex flex-none items-center gap-3", folded === undefined ? "lg:hidden" : !folded && "hidden")}>
+            {folded && fold?.login && (
+              <RouterLink to={href("login")} className={loginClass}>
+                {text("site.nav.login")}
+              </RouterLink>
+            )}
+            <SiteMenuSheet items={sheetNavigation()} login={!fold?.login} />
           </div>
         </nav>
       </div>

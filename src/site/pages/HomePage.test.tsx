@@ -140,7 +140,7 @@ describe("Home", () => {
     renderHome();
     expect(
       screen.getAllByRole("link", { name: "Meld je aan als pilot" }).length,
-    ).toBeGreaterThanOrEqual(3);
+    ).toBeGreaterThanOrEqual(2);
     expect(screen.getAllByText(/Tot oktober 2027 werken we/)).toHaveLength(2);
 
     vi.doMock("~/site/config", async (original) => ({

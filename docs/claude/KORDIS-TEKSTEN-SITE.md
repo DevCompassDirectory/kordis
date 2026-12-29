@@ -30,17 +30,13 @@ Elke tekst heeft een sleutel. De sleutel is de plek in het vertaalbestand: `site
 
 | Sleutel | Tekst |
 |---|---|
+| `site.nav.how` | Zo werkt het |
 | `site.nav.features` | Functies |
 | `site.nav.audience` | Voor wie |
 | `site.nav.audience.companies` | Voor bedrijven |
 | `site.nav.audience.workers` | Voor zzp'ers |
 | `site.nav.audience.crew` | Met een eigen ploeg |
-| `site.nav.audience.companies.body` | Zzp'ers inhuren en per project vastleggen. |
-| `site.nav.audience.workers.body` | Je paspoort en je afspraken, een keer bijgehouden. |
-| `site.nav.audience.crew.body` | Je eigen mensen meebrengen als schakel in de keten. |
 | `site.nav.features.all` | Alle functies |
-| `site.nav.features.all.body` | Wat er is, waar we aan werken en wat er nog komt. |
-| `site.nav.features.module` | Naar {name} |
 | `site.nav.pricing` | Prijzen |
 | `site.nav.blog` | Backstage |
 | `site.nav.faq` | Veelgestelde vragen |
@@ -77,6 +73,13 @@ Onderaan elke pagina van de site met de primaire actie. Na de pilot valt de teks
 | Sleutel | Tekst |
 |---|---|
 | `site.footer.who` | Kordis is een handelsnaam van Meers EventSupport. |
+| `site.footer.tagline` | Planning en afspraken voor de evenementensector. |
+| `site.footer.kordis` | Kordis |
+| `site.footer.audience` | Voor wie |
+| `site.footer.board` | Planbord |
+| `site.footer.dossier` | Het dossier |
+| `site.footer.pilot` | De pilot |
+| `site.footer.pilot.open` | Aan de slag |
 | `site.footer.terms` | Voorwaarden |
 | `site.footer.privacy` | Privacy |
 | `site.footer.imprint` | Impressum |

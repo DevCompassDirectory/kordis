@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { entries, entryCategories, type Guide, type Post, relatedEntries, sortedEntries, staleAtBuild } from "~/site/blog";
-import { siteNavigation } from "~/site/frame/navigation";
+import { sheetNavigation } from "~/site/frame/navigation";
 import { stubIntersection, stubReducedMotion } from "~/test/browser";
 import { renderUi } from "~/test/render";
 import BlogPage from "./BlogPage";
@@ -201,7 +201,7 @@ describe("the overview (A22)", () => {
   });
 
   it("puts Backstage in the menu, and no longer Leren", () => {
-    const keys = siteNavigation().map((item) => item.key);
+    const keys = sheetNavigation().map((item) => item.key);
     expect(keys).toContain("site.nav.blog");
     expect(keys.some((key) => String(key).includes("learn"))).toBe(false);
   });

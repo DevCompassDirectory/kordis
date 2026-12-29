@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type SectionLayout, sectionOrderErrors } from "~/site/blocks/Section";
 import { faqGroups } from "~/site/faq";
@@ -66,7 +66,7 @@ describe("Veelgestelde vragen (A09)", () => {
     }
     expect(items(container)).toHaveLength(22);
     for (const group of faqGroups)
-      expect(screen.getByRole("link", { name: groups.find((node) => node.id === group.anchor)!.querySelector("h2")!.textContent! })).toHaveAttribute(
+      expect(within(screen.getByRole("main")).getByRole("link", { name: groups.find((node) => node.id === group.anchor)!.querySelector("h2")!.textContent! })).toHaveAttribute(
         "href",
         `#${group.anchor}`,
       );

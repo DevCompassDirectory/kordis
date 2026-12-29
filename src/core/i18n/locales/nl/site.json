@@ -264,12 +264,7 @@
   "planning.part.reuse.body": "Het evenement van vorig jaar is het begin van dat van dit jaar: dezelfde rollen en dezelfde dagen, op een nieuwe datum.",
   "planning.part.review.title": "Samen terugkijken",
   "planning.part.review.body": "Na afloop zegt elke kant iets over het werk. De zzp'er kiest zelf of een terugblik op zijn paspoort staat.",
-  "nav.audience.companies.body": "Zzp'ers inhuren en per project vastleggen.",
-  "nav.audience.workers.body": "Je paspoort en je afspraken, een keer bijgehouden.",
-  "nav.audience.crew.body": "Je eigen mensen meebrengen als schakel in de keten.",
   "nav.features.all": "Alle functies",
-  "nav.features.all.body": "Wat er is, waar we aan werken en wat er nog komt.",
-  "nav.features.module": "Naar {name}",
   "pricing.title": "Prijzen",
   "pricing.lead": "{price} per maand voor wie inhuurt. Gratis voor zzp'ers.",
   "pricing.vat": "zonder btw",
@@ -601,5 +596,13 @@
   "meta.feed.title": "Backstage, het blog van Kordis",
   "nav.skip": "Naar de inhoud",
   "planning.price": "Wat de kern kost",
-  "example.caption": "Voorbeeld"
+  "example.caption": "Voorbeeld",
+  "nav.how": "Zo werkt het",
+  "footer.tagline": "Planning en afspraken voor de evenementensector.",
+  "footer.kordis": "Kordis",
+  "footer.audience": "Voor wie",
+  "footer.board": "Planbord",
+  "footer.dossier": "Het dossier",
+  "footer.pilot": "De pilot",
+  "footer.pilot.open": "Aan de slag"
 }

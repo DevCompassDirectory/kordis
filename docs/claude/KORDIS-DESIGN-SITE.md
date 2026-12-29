@@ -41,11 +41,11 @@ Koppen breken in balans over de regels. Een paar woorden van een kop mogen het v
 
 ## 3. De kop en de voet
 
-**De kop** blijft bovenaan staan bij het scrollen, half doorzichtig met een vervaging erachter en een lijn eronder. Van links naar rechts: het woordmerk met het teken, de links, de schakelaar voor licht en donker, de primaire actie als gevulde knop. Onder 980 pixels verdwijnen de links achter een knop Menu. Functies opent een groot menu met alle functies en hun iconen, Voor wie een klein menu met icoon en korte regel per pagina (ARCHITECTUUR 3.21).
+**De kop** (E, O.13) staat bovenaan de pagina en schuift niet mee: geen vervaging en geen lijn eronder. Van links naar rechts: het woordmerk, de links Zo werkt het, Functies, Voor wie en Prijzen (15,5 pixels, gewicht 500, 30 pixels ertussen, 22 boven en onder), Inloggen als knop met een rand van 44 hoog, en de schakelaar voor licht en donker ernaast (B.2). Geen primaire actie in de kop. Voor wie opent een klein blad met drie gewone links. Passen de links niet meer op een regel, gemeten zoals menu.js, dan vouwen ze in het blad Menu: een knop met twee streepjes die een kruis worden, en een donker blad van 19 rem met grote links (18 tot 22 pixels), dat naar boven of naar beneden opent waar plaats is. In het blad staan ook Backstage (vanaf drie artikelen), Veelgestelde vragen, Contact en de schakelaar; Inloggen blijft ernaast als er plaats is.
 
 **Het woordmerk** is het woord Kordis in dezelfde letter, 20 pixels, gewicht 700, met ervoor het teken uit homepage E (sinds O.5): een vierkant van 26 pixels in effen paars met afgeronde hoeken en een K in drie lijnen. De K heeft de kleur van tekst op paars, wit in licht en bijna zwart in donker. Het tabicoon is hetzelfde teken met een witte K.
 
-**De voet** is rustig: links wie erachter zit en de gegevens van de onderneming, rechts de vijf juridische pagina's.
+**De voet** (E, O.13) heeft een lijn erboven en het verdiepte papier, 15 pixels, in vier kolommen (1,6fr en drie keer 1fr): het woordmerk met Planning en afspraken voor de evenementensector; Kordis met Zo werkt het, Planbord, Het dossier, De pilot (na de pilot Aan de slag), Prijzen, Veelgestelde vragen, Backstage vanaf drie artikelen en Contact; Voor wie; en Juridisch met alle vijf de juridische pagina's. Kolomkoppen 14 in 620, links in secundaire tekst met een onderstreping bij aanwijzen. Onderaan na een lijn wie erachter zit. Twee kolommen onder 860 met het merk over de hele breedte, een onder 560.
 
 ---
 

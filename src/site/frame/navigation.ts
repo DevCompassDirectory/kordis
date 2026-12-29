@@ -1,17 +1,11 @@
-import { Building2, HardHat, type LucideIcon, Users } from "lucide-react";
 import type { TextKey } from "~/core/i18n/resources";
 import { href } from "~/core/routing/paths";
-import { BLOG_IN_MENU_FROM } from "~/site/config";
+import { BLOG_IN_MENU_FROM, type SiteMode, siteMode } from "~/site/config";
 import { learnArticles, posts } from "~/site/content";
 
 export interface NavLink {
   key: TextKey;
   to: string;
-  /** In a menu that opens: an icon and a short line under the name. */
-  icon?: LucideIcon;
-  body?: TextKey;
-  /** Opens the large menu of the features instead of going straight to the page. */
-  menu?: "features";
 }
 
 export interface NavGroup {
@@ -23,37 +17,62 @@ export type NavItem = NavLink | NavGroup;
 
 export const isGroup = (item: NavItem): item is NavGroup => "children" in item;
 
-/** The links of the header, in the order of COMPONENTS 7.1. Inloggen comes with M0. */
-export function siteNavigation(postCount = posts.length + learnArticles.length): NavItem[] {
+/** An anchor on Home, so it works from every page (B.4). */
+const onHome = (anchor: string) => `${href("home")}#${anchor}`;
+
+const audience: NavGroup = {
+  key: "site.nav.audience",
+  children: [
+    { key: "site.nav.audience.companies", to: href("forCompanies") },
+    { key: "site.nav.audience.workers", to: href("forWorkers") },
+    { key: "site.nav.audience.crew", to: href("ownCrew") },
+  ],
+};
+
+const blogShown = (postCount: number) => postCount >= BLOG_IN_MENU_FROM;
+
+/** The links in the header of E (B.4): Zo werkt het, Functies, Voor wie and Prijzen. Inloggen stands apart. */
+export function siteNavigation(): NavItem[] {
   return [
-    { key: "site.nav.features", to: href("features"), menu: "features" },
-    {
-      key: "site.nav.audience",
-      children: [
-        {
-          key: "site.nav.audience.companies",
-          to: href("forCompanies"),
-          icon: Building2,
-          body: "site.nav.audience.companies.body",
-        },
-        {
-          key: "site.nav.audience.workers",
-          to: href("forWorkers"),
-          icon: HardHat,
-          body: "site.nav.audience.workers.body",
-        },
-        {
-          key: "site.nav.audience.crew",
-          to: href("ownCrew"),
-          icon: Users,
-          body: "site.nav.audience.crew.body",
-        },
-      ],
-    },
+    { key: "site.nav.how", to: onHome("hoe") },
+    { key: "site.nav.features", to: href("features") },
+    audience,
     { key: "site.nav.pricing", to: href("pricing") },
-    ...(postCount >= BLOG_IN_MENU_FROM ? [{ key: "site.nav.blog" as const, to: href("blog") }] : []),
+  ];
+}
+
+/** The links in the sheet Menu: those of the header, then Backstage from three posts, the questions and Contact. */
+export function sheetNavigation(postCount = posts.length + learnArticles.length): NavItem[] {
+  return [
+    ...siteNavigation(),
+    ...(blogShown(postCount) ? [{ key: "site.nav.blog" as const, to: href("blog") }] : []),
     { key: "site.nav.faq", to: href("faq") },
     { key: "site.nav.contact", to: href("contact") },
+  ];
+}
+
+/** The columns of the footer of E (B.5), after the column with the wordmark. */
+export function footerNavigation(
+  postCount = posts.length + learnArticles.length,
+  mode: SiteMode = siteMode,
+): NavGroup[] {
+  return [
+    {
+      key: "site.footer.kordis",
+      children: [
+        { key: "site.nav.how", to: onHome("hoe") },
+        { key: "site.footer.board", to: onHome("planbord") },
+        { key: "site.footer.dossier", to: onHome("dossier") },
+        // After the pilot the anchor stays, so old links work; only its name changes (B.12).
+        { key: mode === "pilot" ? "site.footer.pilot" : "site.footer.pilot.open", to: onHome("pilot") },
+        { key: "site.nav.pricing", to: href("pricing") },
+        { key: "site.nav.faq", to: href("faq") },
+        ...(blogShown(postCount) ? [{ key: "site.nav.blog" as const, to: href("blog") }] : []),
+        { key: "site.nav.contact", to: href("contact") },
+      ],
+    },
+    { key: "site.footer.audience", children: audience.children },
+    { key: "site.footer.label", children: legalNavigation },
   ];
 }
 
