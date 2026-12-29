@@ -4,12 +4,12 @@
 |---|---|
 | Route | `/functies/planning` |
 | Voor wie | een bezoeker die mensen inplant: een planner bij een productiebedrijf, een podiumbouwer, een crew-leverancier |
-| Fase | V. Gebouwd op 19-12 in stap V.7, wacht op nakijken. Alle beelden zijn schetsen. Sinds P.1 (24-12) is de stand Hier werken we aan en zegt de pagina dat Planning bij de kern hoort, met een knop naar Prijzen |
+| Fase | O. Opnieuw gebouwd op 30-12 in stap O.20: Beschikbaar in de pilot, de schetsen zijn weg en elke functie heeft een venster uit de app. Wacht op nakijken |
 | Flows | SI-1, en de flows PL-1 tot en met PL-12 als inhoud |
 
 ## 1. Functie
 
-Laten zien wat Planning gaat doen en hoe het aansluit op Mensen en dossiers, voor een module die er nog niet is. De pagina moet nieuwsgierig maken zonder iets te beloven wat we niet kunnen waarmaken, en ophalen wie hierop wacht.
+Laten zien wat Planning doet en hoe het aansluit op Mensen en dossiers. Planning is er en zit in de kern. Een planner moet na het lezen weten hoe hij van een project in dagen en shifts naar een vaste planning komt, met zijn netwerk, zijn eigen mensen en crew.
 
 ## 2. Hoe je hier komt en waar je heen gaat
 
@@ -17,40 +17,43 @@ Van de tijdlijn (A2). Daarna naar de aanmelding als pilot, of naar de nieuwsbrie
 
 ## 3. Wat erop staat
 
-1. **Opening.** De titel, en direct eronder de stand: Volgende stap. Een zin over wat Planning is: van een project met rollen naar een bezette planning per dag.
-2. **Waarom het aansluit.** Planning bouwt op wat er al is. Het project, de rollen, het netwerk, de afspraken en de dossiers blijven dezelfde. Wie een zzp'er inplant, heeft zijn dossier al.
-3. **De functies**, elk met een kop, de uitleg en een schets. Tekst en beeld wisselen van kant.
+De pagina is opgebouwd zoals Mensen en dossiers (A03), in dezelfde volgorde en met dezelfde bouwstenen.
 
-| Anker | Functie | Wat het moet vertellen |
-|---|---|---|
-| `dagen` | Projectdagen en shifts | een project in dagen en shifts, met tijden |
-| `team` | Team samenstellen | eigen mensen direct, zzp'ers uitnodigen, crew aanvragen. Per persoon certificaten, beschikbaarheid en botsingen in beeld |
-| `personeel` | Eigen personeel | eigen medewerkers inplannen zonder uitnodiging en zonder dossier, in dezelfde planning |
-| `crew` | Crew aanvragen | een aantal mensen met een functie vragen bij een leverancier, die namen teruggeeft |
-| `ziek` | Vervanging | meldt iemand zich af, dan zie je wie de juiste rol heeft en beschikbaar is |
-| `planbord` | Het planbord | per week wie op welk project staat, met gaten en botsingen |
-| `chat` | Praten met het team | een chat per project |
-| `agenda` | De eigen agenda twee kanten op | wat in de eigen agenda bezet is, telt als niet beschikbaar, zonder dat iemand ziet wat het is |
-| `hergebruik` | Een project hergebruiken | het jaarlijkse evenement opnieuw opzetten met de rollen en de dagen van vorig jaar |
-| `beoordelen` | Samen terugkijken | na afloop, door beide kanten, over het werk |
+1. **Opening.** De titel Weet per shift wie er komt, direct eronder de stand Beschikbaar in de pilot, een zin over wat Planning doet en dat het bij de kern hoort, en de primaire actie (plek `planning-hero`). Ernaast het venster Inplannen van Festival Zuid: de open plekken vullen zich als het venster in beeld komt, eerst Voorlopig en dan Vast. Met minder beweging staat het gevuld.
+2. **De mensen zijn er wel. Het overzicht niet.** Drie momenten waarop plannen nu tijd kost, in drie kolommen zoals de feiten van A03: je vraagt het tien keer, twee klussen op een dag, iemand ziek en je belt de lijst af. Bron: uit de praktijk van de sector.
+2b. **Een vraag, en de antwoorden per shift.** Een scène die met het scrollen meeloopt, op de plek van Een keer bijhouden: de antwoorden van het netwerk komen per shift binnen in het venster Uitvragen. Op een telefoon en met minder beweging staat het eind.
+3. **De functies**, in vier hoofdstukken in de volgorde van het werk, met een inhoudsopgave ernaast op een breed scherm (dezelfde bouwsteen als Mensen en dossiers, `site/blocks/Chapters.tsx`). Elke functie heeft een kop, de uitleg en een venster uit de app in het project Festival Zuid, zonder bedragen. Tekst en beeld wisselen van kant.
 
-4. **Wat niet verandert.** Kordis wijst ook met Planning niemand toe en stelt geen prijs voor. De planner kiest. De uitkomst van een dossier staat nooit bij een beoordeling.
-5. **Wil je meedenken?** Een blok dat zegt dat we deze module bouwen met de bedrijven uit de pilot, met de knop naar de aanmelding en de link naar de nieuwsbrief.
+| Hoofdstuk | Anker | Functie | Het venster |
+|---|---|---|---|
+| Het project opzetten | `dagen` | Projectdagen en shifts | de opzet met dagen, shifts en plekken |
+| | `hergebruik` | Een project hergebruiken | het project van vorig jaar met een nieuwe datum |
+| Mensen inplannen | `team` | Uitvragen en inplannen | de uitvraag met ja per shift |
+| | `personeel` | Eigen personeel | drie medewerkers, In dienst, direct ingepland |
+| | `crew` | Crew aanvragen | een aanvraag bij Vlad Crew, de namen terug, de planner kiest |
+| Tijdens de klus | `ziek` | Vervanging | het werkende voorbeeld van Home: Sven meldt zich ziek, je lost het op. Er wordt niets verstuurd |
+| | `planbord` | Het planbord | het bord van een week, met Twee keer ingepland |
+| | `chat` | Praten met het team | een chat per project, met de tijden en de plek erboven |
+| | `agenda` | De eigen agenda | een week van een zzp'er: Bezet zonder reden, zijn klussen erin. Alleen het agenda-adres, geen Google of Outlook |
+| Na afloop | `beoordelen` | Samen terugkijken | een woord van elke kant, de zzp'er kiest over zijn paspoort |
+
+De ankers veranderen niet (ARCHITECTUUR 3.90); alleen hun volgorde op de pagina is die van de hoofdstukken.
+
+4. **De band Jij kiest wie er komt.** Kordis wijst niemand toe en stelt geen prijs voor; het project, de rollen, het netwerk en de dossiers blijven dezelfde. Dezelfde band als op A03, met de woorden van Planning.
+5. **Wat Kordis niet doet**, dezelfde grens als op A03.
+6. **De afsluiting** `PilotEnd` op de plek `planning-end`, met Inloggen, zoals op A03. Wat de kern kost staat op Prijzen; de knop en de link naar de nieuwsbrief zijn weg (30-12), omdat A03 ze ook niet heeft.
 
 ## 5. Standen
 
-- **Volgende stap.** De stand tot de bouw begint. Hij staat bovenaan en bij elke schets staat het woord Schets. Geen knop om het te proberen, geen prijs.
-- **Hier werken we aan.** Zodra de bouw van Planning begint. De pagina blijft dezelfde, de stand verandert.
-- **Beschikbaar.** Zodra Planning er is: de schetsen worden voorbeelden uit de app en de primaire actie wordt die van de rest van de site. Planning heeft geen eigen prijs: het zit in de kern (24-12).
-- **Geen gegevens.**
+- **Beschikbaar in de pilot.** Sinds O.18 (29-12). Planning heeft geen eigen prijs: het zit in de kern (24-12).
+- **Minder beweging.** Het venster van de opening staat gevuld; de onderdelen staan er meteen.
+- **Geen gegevens.** Alles op de pagina is een voorbeeld.
 
 ## 8. Wat verder belangrijk is
 
-- **Een schets is een schets.** De beelden op deze pagina zijn getekend voor de site en niet uit een werkende app. Dat staat erbij, in woord en in vorm: een andere stijl dan de voorbeelden op de pagina van Mensen en dossiers. Wie een schets voor de echte app aanziet en daarop een abonnement neemt, is misleid.
-- **Geen datum.** Niet een maand, niet een kwartaal. Planning komt voor de pilot, in de fase MP (BOUWPLAN), maar de pagina noemt geen datum.
+- **Geen schets meer.** Elk beeld is gemaakt met de bouwstenen van de app en heet Voorbeeld. Wat nog niet gebouwd is (Kosten, Google en Outlook, Wisselen), staat niet op de pagina (ARCHITECTUUR 3.148).
+- **Geen datum vooruit.** De dagen in de vensters zijn een voorbeeld.
 - **Geen eigen prijs.** Planning hoort sinds 24-12 bij de kern. De pagina zegt dat het in de kern zit en verwijst voor de prijs naar Prijzen.
-- **De pagina kan veranderen.** Wat de pilotbedrijven vragen, bepaalt mee wat er eerst komt. De pagina belooft een richting, geen lijst met opleverpunten.
-- **Het paginadocument van de module zelf bestaat nog niet.** De functies hierboven komen uit KORDIS-FLOWS 4.2. De pagina's van Planning (groep J) worden uitgewerkt voor de bouw begint. Tot dan is deze pagina zo concreet als de flows zijn.
 - **Crew leveren hoort bij Planning.** Een crew-leverancier herkent zich in de functie Crew aanvragen. Een eigen pagina voor crew-leveranciers (A14) komt later.
 
 ## 9. Besloten op 19-12
@@ -67,6 +70,12 @@ Wat het eerste besluit vraagt: tien schetsen die in dezelfde stijl zijn getekend
 
 3. **Beoordelingen staan op de pagina**, met erbij dat de zzp'er kiest of ze op zijn paspoort staan.
 
+## 11. Besloten op 30-12
+
+1. **Vier hoofdstukken met vensters uit de app**, in de vorm van Mensen en dossiers (O.20). De tien functies blijven, met hun ankers.
+2. **Vervanging is het werkende voorbeeld van Home**, zodat een planner het hier ook kan proberen.
+3. **Dezelfde opbouw als Mensen en dossiers** (Pascal, 30-12): opening, drie feiten, een scène, de hoofdstukken, de band, de grens en de afsluiting.
+
 ## Klaar wanneer
 
-Een planner begrijpt wat Planning gaat doen en hoe het op zijn dossiers aansluit, weet dat het er nog niet is, en kan zich melden om mee te denken.
+Een planner ziet hoe hij van een project naar een vaste planning komt, met zijn netwerk, zijn eigen mensen en crew, en hoe het op zijn dossiers aansluit, en kan zich aanmelden.

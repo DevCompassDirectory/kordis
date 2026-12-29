@@ -2825,3 +2825,13 @@ Niet rood: iets wat dichtbij is, zoals een eerste shift binnen 14 dagen (dat is 
 - **De opening** heeft een kaart met alle acht modules (`pages/features/ModuleMap.tsx`). Wat er is, vult zich; wat later komt, staat gestippeld en zonder stand-label, zodat het niet leest als iets wat je vandaag gebruikt.
 - **Wat er is, staat groot** in een eigen blok per module (`pages/features/ModuleNow.tsx`) met een venster uit de app: het venster van de opening van Mensen en dossiers, en Inplannen van Home voor Planning. Het anker van de module (`mensen-en-dossiers`, `planning`) blijft hetzelfde.
 - **De tijdlijn toont alleen wat er nog niet is.** Een lijn loopt met het scrollen mee en zet de punten aan die hij bereikt (`Timeline`, variant roadmap). Grijs en niet paars: het is waar je leest, niet hoe ver de bouw is. Met minder beweging is de lijn helemaal getekend.
+
+
+### 3.153 Planning in vier hoofdstukken, met vensters uit de app (30-12, O.20)
+
+- **Dezelfde opbouw als Mensen en dossiers**, op verzoek van Pascal: opening, drie feiten (`ProblemFacts` krijgt de sleutels mee), een scène die meeloopt (`pages/planning/AskScene.tsx`, op de plek van `OnceScene`), de hoofdstukken, `VowBand`, de grens en `PilotEnd` zonder extra's. Waarom: twee modulepagina's die anders lopen, lezen als twee producten.
+- **Dezelfde vorm als Mensen en dossiers.** De hoofdstukken met de inhoudsopgave zijn een gedeelde bouwsteen geworden, `site/blocks/Chapters.tsx`; `CoreChapters` gebruikt hem ook. Planning heeft vier hoofdstukken: Het project opzetten, Mensen inplannen, Tijdens de klus, Na afloop. De ankers blijven; hun volgorde op de pagina volgt de hoofdstukken.
+- **Geen schetsen meer.** `PlanningSketch.tsx` en `PlanningSketches.tsx` zijn weg. De vensters staan in `pages/planning/windows.tsx`, met de gegevens van Festival Zuid in `pages/planning/fixtures.ts`, zonder bedragen. Dagen en shifts en de uitvraag gebruiken de panelen van Home.
+- **De opening vult zich** als het venster in beeld komt (`PlanHero`), een keer. Voor JavaScript, in de gebouwde pagina en met minder beweging staat het gevuld.
+- **Vervanging is het werkende voorbeeld van Home.** `SickDemo` is gesplitst in het blok voor Home en `SickDemoWindow`, dat hier zonder blok staat.
+- **Bij de agenda alleen wat er is**: het agenda-adres, Bezet zonder reden. Geen Google of Outlook, geen Kosten (3.148).

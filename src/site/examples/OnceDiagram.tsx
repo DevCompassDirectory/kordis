@@ -5,7 +5,7 @@ import { card, soft } from "./CoreSketch";
 /**
  * How Mensen en dossiers hangs together (A03): what is kept once on the left, every job on the right,
  * each with its own dossier. A drawing of the idea, not of a page: shapes and icons, no words, and
- * hidden from a screen reader, since the text next to it says it. The counterpart of FitSketch on
+ * hidden from a screen reader, since the text next to it says it. The counterpart of the old FitSketch on
  * Planning, so both pages open the same way.
  */
 export function OnceDiagram() {

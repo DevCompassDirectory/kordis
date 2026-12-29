@@ -148,7 +148,6 @@ describe("Afmelden", () => {
 describe("Houd me op de hoogte", () => {
   it.each([
     ["FeaturesPage", () => import("./FeaturesPage")],
-    ["PlanningPage", () => import("./PlanningPage")],
   ] as const)("on %s points to the form on Backstage", async (_name, load) => {
     const { default: Page } = await load();
     renderUi(<Page />);

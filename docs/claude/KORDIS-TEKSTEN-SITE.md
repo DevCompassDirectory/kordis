@@ -566,40 +566,93 @@ De grens en de afsluiting zijn `site.features.limit.*` en `site.end.*`. De band 
 
 | Sleutel | Tekst |
 |---|---|
-| `site.planning.title` | Planning |
-| `site.planning.lead` | Van een project met rollen naar een bezette planning per dag. Planning hoort bij de kern. |
-| `site.planning.price` | Wat de kern kost |
-| `site.planning.fit.title` | Het bouwt op wat er al is |
-| `site.planning.fit.body` | Het project, de rollen, je netwerk, de afspraken en de dossiers blijven dezelfde. Wie je inplant, heeft zijn dossier al. Je begint dus niet opnieuw. |
-| `site.planning.same.title` | Wat niet verandert |
-| `site.planning.same.body` | Ook met Planning wijst Kordis niemand toe en stelt het geen prijs voor. Jij kiest. De uitkomst van een dossier staat nooit bij een terugblik. |
-| `site.planning.join.title` | Wil je meedenken? |
-| `site.planning.join.body` | We bouwen Planning samen met de bedrijven uit de pilot. Wat zij nodig hebben, bepaalt mee wat er eerst komt. |
+| `site.planning.title` | Weet per shift wie er komt |
+| `site.planning.lead` | Je zet een project in dagen en shifts, vraagt je netwerk wie kan en plant in wie ja zei. Eigen mensen en crew staan in dezelfde planning. Planning hoort bij de kern. |
+| `site.planning.hero.label` | Inplannen van Festival Zuid: de plekken vullen zich, eerst voorlopig en dan vast |
+| `site.planning.facts.title` | De mensen zijn er wel. Het overzicht niet. |
+| `site.planning.facts.1.title` | Je vraagt het tien keer |
+| `site.planning.facts.1.body` | Een appje aan de groep, een mail, nog een appje. Wat iemand antwoordde, houd je bij op een briefje of in een lijst naast je mail. |
+| `site.planning.facts.1.source` | Uit de praktijk van de sector. |
+| `site.planning.facts.2.title` | Twee klussen op een dag |
+| `site.planning.facts.2.body` | Iemand zegt ja in de groepsapp, maar zet het niet in zijn agenda. Een week later zegt hij ook ja tegen een ander bedrijf. |
+| `site.planning.facts.2.source` | Uit de praktijk van de sector. |
+| `site.planning.facts.3.title` | Iemand is ziek, en je belt de lijst af |
+| `site.planning.facts.3.body` | Om zes uur een appje: ik ben ziek. Je begint bovenaan je lijst en belt tot er iemand opneemt. |
+| `site.planning.facts.3.source` | Uit de praktijk van de sector. |
+| `site.planning.ask.title` | Een vraag, en de antwoorden per shift |
+| `site.planning.ask.body` | Je stuurt een vraag voor het hele project naar je netwerk. Ieder zegt per shift ja of nee, op een plek. Je ziet wie al antwoordde en wie nog niet, zonder een lijst naast je mail. |
+| `site.planning.ask.label` | Uitvragen van Festival Zuid: de antwoorden komen per shift binnen |
+| `site.planning.toc` | Op deze pagina |
+| `site.planning.chapter.setup.title` | Het project opzetten |
+| `site.planning.chapter.setup.lead` | Een keer de dagen en de shifts, en volgend jaar weer. |
+| `site.planning.chapter.people.title` | Mensen inplannen |
+| `site.planning.chapter.people.lead` | Je netwerk zegt per shift ja of nee. Jij zet ze op hun plek. |
+| `site.planning.chapter.during.title` | Tijdens de klus |
+| `site.planning.chapter.during.lead` | Verandert er iets, dan zie je het op een plek. |
+| `site.planning.chapter.after.title` | Na afloop |
+| `site.planning.chapter.after.lead` | Samen terugkijken op het werk. |
+| `site.planning.vow.title` | Jij kiest wie er komt. |
+| `site.planning.vow.body` | Kordis wijst niemand toe en stelt geen prijs voor. Wie ja zegt, beslist zelf over zijn tijd. Het project, de rollen, je netwerk en de dossiers blijven dezelfde: wie je inplant, heeft zijn dossier al. |
 
-Elke functie heeft een eigen anker (`site/planningAnchors.ts`), in deze volgorde: `dagen`, `team`, `personeel`, `crew`, `ziek`, `planbord`, `chat`, `agenda`, `hergebruik`, `beoordelen`. De namen van de functies zijn die van `site/modules.ts`. De ankers `ziek` en `beoordelen` blijven, ook nu de functies Vervanging en Samen terugkijken heten: een anker op de site verandert niet meer (ARCHITECTUUR 3.90).
+De grens en de afsluiting zijn `site.features.limit.*` en `site.end.*`, zoals op Mensen en dossiers.
+
+Elke functie heeft een eigen anker (`site/planningAnchors.ts`), in deze volgorde: `dagen`, `hergebruik`, `team`, `personeel`, `crew`, `ziek`, `planbord`, `chat`, `agenda`, `beoordelen`. De namen van de functies zijn die van `site/modules.ts`. De ankers `ziek` en `beoordelen` blijven, ook nu de functies Vervanging en Samen terugkijken heten: een anker op de site verandert niet meer (ARCHITECTUUR 3.90).
 
 | Sleutel | Tekst |
 |---|---|
 | `site.planning.part.shifts.title` | Projectdagen en shifts |
-| `site.planning.part.shifts.body` | Een project bestaat uit dagen, en een dag uit shifts met een begin en een eind. Opbouw, show en afbouw staan los van elkaar, elk met de mensen die erbij horen. |
-| `site.planning.part.team.title` | Team samenstellen |
-| `site.planning.part.team.body` | Per shift zie je wie de rol heeft. Eigen mensen zet je er direct op, zzp'ers nodig je uit, en crew vraag je aan bij een leverancier. Bij elke naam zie je certificaten, beschikbaarheid en botsingen met andere projecten. |
-| `site.planning.part.staff.title` | Eigen personeel |
-| `site.planning.part.staff.body` | Je eigen medewerkers staan in dezelfde planning. Zonder uitnodiging en zonder dossier, want ze zijn in dienst. |
-| `site.planning.part.crew.title` | Crew aanvragen |
-| `site.planning.part.crew.body` | Je vraagt bij een leverancier een aantal mensen met een rol. De leverancier geeft de namen terug. Lever je zelf crew, dan komt de aanvraag bij jou binnen. |
-| `site.planning.part.replacement.title` | Vervanging |
-| `site.planning.part.replacement.body` | Meldt iemand zich af, dan zie je meteen wie dezelfde rol heeft, de certificaten heeft en die dag kan. |
-| `site.planning.part.board.title` | Het planbord |
-| `site.planning.part.board.body` | Per week wie op welk project staat. Je ziet waar nog iemand ontbreekt en waar iemand dubbel staat. |
-| `site.planning.part.chat.title` | Praten met het team |
-| `site.planning.part.chat.body` | Een chat per project, voor iedereen die erop staat. |
-| `site.planning.part.calendar.title` | De eigen agenda |
-| `site.planning.part.calendar.body` | Een zzp'er koppelt zijn eigen agenda. Wat daar bezet is, telt als niet beschikbaar. Jij ziet dat hij niet kan, niet waarom. |
+| `site.planning.part.shifts.body` | Een project bestaat uit dagen, en een dag uit shifts met een begin en een eind. Opbouw, show en afbouw staan los van elkaar, elk met de rollen en het aantal mensen dat erbij hoort. |
 | `site.planning.part.reuse.title` | Een project hergebruiken |
 | `site.planning.part.reuse.body` | Het evenement van vorig jaar is het begin van dat van dit jaar: dezelfde rollen en dezelfde dagen, op een nieuwe datum. |
+| `site.planning.part.team.title` | Uitvragen en inplannen |
+| `site.planning.part.team.body` | Je stelt een vraag per project aan je netwerk. Ieder zegt per shift ja of nee, en hoelang zijn ja geldt. Wie ja zei, zet je op zijn plek, eerst voorlopig en dan vast. Bij elke naam zie je of er een certificaat ontbreekt. |
+| `site.planning.part.staff.title` | Eigen personeel |
+| `site.planning.part.staff.body` | Je eigen medewerkers staan in dezelfde planning. Je zet ze direct in, zonder uitvraag en zonder dossier, want ze zijn in dienst. |
+| `site.planning.part.crew.title` | Crew aanvragen |
+| `site.planning.part.crew.body` | Je vraagt bij een crew-leverancier een aantal mensen met een rol. De leverancier stuurt de namen terug en jij kiest. Lever je zelf crew, dan komt de aanvraag bij jou binnen. |
+| `site.planning.part.replacement.title` | Vervanging |
+| `site.planning.part.replacement.body` | Meldt iemand zich af, dan gaat zijn plek open. Hij kan zelf een vervanger voordragen, of je vraagt de plek aan je netwerk en kiest uit wie ja zei. Probeer het: er wordt niets verstuurd. |
+| `site.planning.part.board.title` | Het planbord |
+| `site.planning.part.board.body` | Per week wie op welk project staat. Je ziet waar nog iemand ontbreekt en waar iemand twee keer is ingepland. |
+| `site.planning.part.chat.title` | Praten met het team |
+| `site.planning.part.chat.body` | Een chat per project, voor iedereen die erop staat. De tijden en de plek staan ernaast. |
+| `site.planning.part.calendar.title` | De eigen agenda |
+| `site.planning.part.calendar.body` | Een zzp'er koppelt zijn eigen agenda met een agenda-adres. Wat daar bezet is, telt als niet beschikbaar. Jij ziet dat hij niet kan, niet waarom. Zijn klussen staan op hun beurt in zijn agenda. |
 | `site.planning.part.review.title` | Samen terugkijken |
 | `site.planning.part.review.body` | Na afloop zegt elke kant iets over het werk. De zzp'er kiest zelf of een terugblik op zijn paspoort staat. |
+
+De vensters bij de functies. Alles is een voorbeeld in het project Festival Zuid, zonder bedragen.
+
+| Sleutel | Tekst |
+|---|---|
+| `site.planning.win.reuse.title` | Project hergebruiken |
+| `site.planning.win.reuse.from` | Festival Zuid van vorig jaar |
+| `site.planning.win.reuse.roles` | Rollen |
+| `site.planning.win.reuse.days` | Dagen en shifts |
+| `site.planning.win.reuse.count` | 3 dagen, 3 shifts, 10 plekken |
+| `site.planning.win.reuse.date` | Nieuwe datum |
+| `site.planning.win.reuse.make` | Project maken |
+| `site.planning.win.staff.title` | Eigen personeel |
+| `site.planning.win.staff.tag` | In dienst |
+| `site.planning.win.staff.planned` | Ingepland op {days} |
+| `site.planning.win.crew.title` | Aanvraag bij {supplier} |
+| `site.planning.win.crew.ask` | {count} × {role} · {day} |
+| `site.planning.win.crew.names` | De namen van {supplier} |
+| `site.planning.win.crew.pick` | Kiezen |
+| `site.planning.win.crew.picked` | Gekozen |
+| `site.planning.win.board.title` | Planbord |
+| `site.planning.win.chat.title` | Chat |
+| `site.planning.win.chat.info` | Opbouw za 16 jan · 08:00 · Poort B |
+| `site.planning.win.chat.m1` | Morgen om 08:00 bij poort B. Parkeren kan op P3. |
+| `site.planning.win.chat.m2` | Top, ik neem de sleutel van de opslag mee 👍 |
+| `site.planning.win.chat.m3` | Ik ben er om 07:45 🙌 |
+| `site.planning.win.cal.title` | Agenda van {name} |
+| `site.planning.win.cal.busy` | Bezet |
+| `site.planning.win.cal.note` | Wat er in zijn eigen agenda staat, zie je niet. Alleen dat hij niet kan. |
+| `site.planning.win.review.title` | Terugblik op Festival Zuid |
+| `site.planning.win.review.company` | Strak opgebouwd en op tijd klaar. Graag weer. |
+| `site.planning.win.review.worker` | Goede briefing en duidelijke tijden. |
+| `site.planning.win.review.passport` | Op zijn paspoort: dat kiest {name} zelf |
 
 ---
 
