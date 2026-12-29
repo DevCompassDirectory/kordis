@@ -30,7 +30,7 @@ export function LinkPageFrame({ page, signedInAs, action, wide = false, children
   const width = wide ? "max-w-[1040px]" : "max-w-[640px]";
   const footerLink = cx("rounded-sm text-[14px] font-medium text-text-secondary underline-offset-2 hover:text-text-primary", focusRing);
   return (
-    <div data-page={page} data-frame="link" className="flex min-h-dvh flex-col bg-surface-sunken">
+    <div data-page={page} data-frame="link" className="flex min-h-dvh flex-col bg-surface-ground">
       <meta name="referrer" content="no-referrer" />
       <header className="border-b border-border-subtle bg-surface">
         <div className={cx("mx-auto flex h-14 w-full items-center justify-between gap-4 px-5", width)}>

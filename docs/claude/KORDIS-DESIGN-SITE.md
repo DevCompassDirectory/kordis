@@ -20,7 +20,7 @@ Dit document legt het ontwerp van de publieke site vast. KORDIS-DESIGN beschrijf
 
 ## 2. Kleur, letter en maat
 
-De tokens zijn die van KORDIS-DESIGN v2 hoofdstuk 2: paars als merkkleur, roze, blauw en lila als accent, en het verloop van paars naar roze. De site voegt geen kleuren toe. De ondergrond is de heel lichte paarse van de app; kaarten zijn wit.
+Sinds O.2 (29-12) zijn de tokens die van KORDIS-DESIGN v3 hoofdstuk 2, in de stijl van homepage E: warm papier als grond (`--surface-ground`), witte kaarten met een dunne warme lijn, paars als enige merkkleur, geen verloop. De enige tabel van tokens staat in `docs/claude/KORDIS-OMBOUWPLAN.md` Deel A. De site voegt alleen `--surface-tint-warm` toe, het warme vlak van E. De tabel hieronder is van v2 en wordt in OB (de site in E) vervangen.
 
 | Wat | Waarde |
 |---|---|

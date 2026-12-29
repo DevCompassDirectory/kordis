@@ -178,7 +178,7 @@ export function Tabs({
                 : cx(
                     "inline-flex h-[28px] items-center gap-1.5 rounded-sm px-3 text-[13px] font-medium whitespace-nowrap",
                     selected
-                      ? "bg-surface-raised text-interactive-hover shadow-sm"
+                      ? "bg-surface-raised text-interactive-hover shadow-pick"
                       : "text-text-secondary hover:text-text-primary",
                   ),
               focusRing,

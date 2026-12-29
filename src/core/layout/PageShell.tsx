@@ -10,7 +10,7 @@ import { StickyActionBar } from "./StickyActionBar";
 export interface PageShellProps {
   /** Empty while the data loads. */
   title: string | null;
-  /** The page has its own h1 in its body, such as a head with the gradient (D.8): no title and no placeholder. */
+  /** The page has its own h1 in its body, such as the purple head (D.8): no title and no placeholder. */
   titleInBody?: boolean;
   /** Required, and may be empty: empty states that there is none (COMPONENTS 5.2). */
   primaryAction: PageAction | null;

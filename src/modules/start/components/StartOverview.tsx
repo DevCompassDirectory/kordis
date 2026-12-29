@@ -22,7 +22,7 @@ export function StartBanner({ figures }: { figures: StartFigures }) {
         projectName: figures.urgent.name,
         count: figures.urgent.open,
       })}
-      className="flex flex-wrap items-center gap-3 rounded-lg bg-linear-to-r from-interactive to-accent-pink-fg px-4 py-3 text-on-interactive shadow-sm"
+      className="flex flex-wrap items-center gap-3 rounded-2xl border border-border-tint bg-surface-tint px-4 py-3 text-text-primary"
     >
       <p className="m-0 min-w-0 flex-1 text-[14px] leading-5">
         <strong className="font-semibold">
@@ -34,7 +34,7 @@ export function StartBanner({ figures }: { figures: StartFigures }) {
         {text("start.banner.body")}
       </p>
       <Button
-        variant="inverse"
+        variant="primary"
         size="sm"
         href={href("projectTeam", { id: figures.urgent.projectId })}
       >

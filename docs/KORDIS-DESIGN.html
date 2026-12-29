@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KORDIS-DESIGN v2, levende styleguide</title>
+<title>KORDIS-DESIGN v3, levende styleguide</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
@@ -59,34 +59,49 @@
   --signal-red-br:   #EDB4B4;
   --signal-red-fg:   #A32C2C;
 
-  /* Semantisch, licht */
-  --surface:         var(--neutral-0);
-  --surface-sunken:  var(--neutral-50);
-  --surface-raised:  var(--neutral-0);
-  --surface-overlay: var(--neutral-0);
-  --surface-side:    var(--neutral-100);
+  /* Semantisch, licht (v3, 29-12): de waarden van de proef in de stijl van E (ARCHITECTUUR 3.146) */
+  --surface:         #FFFFFF;
+  --surface-raised:  #FFFFFF;
+  --surface-overlay: #FFFFFF;
+  --surface-ground:  #F8F6F1;
+  --surface-sunken:  #F4F1EA;
+  --surface-side:    #F2EFE8;
+  --surface-side-hover:   #EBE7DD;
+  --surface-tint:         #EFEDF9;
+  --surface-tint-strong:  #F1EEFE;
+  --surface-tint-warm:    #EFEBE2;
+  --surface-weekend:      #FBFAF7;
+  --surface-other-month:  #FCFBF8;
 
-  --border-subtle:  var(--neutral-200);
-  --border-default: var(--neutral-300);
-  --border-strong:  var(--neutral-400);
+  --border-faint:   #ECE9E1;
+  --border-subtle:  #E3DFD5;
+  --border-default: #D6D1C5;
+  --border-strong:  #CFCABE;
+  --border-tint:    #E1DEF3;
+  --border-said-yes: #B9B1F5;
 
-  --text-primary:   var(--neutral-900);
-  --text-secondary: var(--neutral-600);
-  --text-muted:     var(--neutral-500);
-  --text-inverse:   var(--neutral-0);
+  --text-primary:   #17152B;
+  --text-secondary: #4F4D63;
+  --text-muted:     #69677C;
+  --text-inverse:   #FFFFFF;
+  --text-on-dark-link: #C9C3FF;
 
-  --interactive:        var(--brand-500);
-  --interactive-hover:  var(--brand-600);
-  --interactive-subtle: var(--brand-100);
-  --on-interactive:     var(--neutral-0);
-  --focus-ring:         var(--brand-400);
+  --interactive:        #5B4EE6;
+  --interactive-hover:  #4A3ED0;
+  --interactive-subtle: #EEECFD;
+  --on-interactive:     #FFFFFF;
+  --focus-ring:         #5B4EE6;
 
-  --accent-pink-bg: var(--pink-50);  --accent-pink-fg: var(--pink-700);  --accent-pink-solid: var(--pink-500);
-  --accent-sky-bg:  var(--sky-50);   --accent-sky-fg:  var(--sky-700);   --accent-sky-solid:  var(--sky-500);
-  --accent-lila-bg: var(--lila-50);  --accent-lila-fg: var(--lila-700);  --accent-lila-solid: var(--lila-500);
+  --fill-track:   #ECEAFB;
+  --chart-needed: #E7E3DA;
 
-  /* Het verloop: het logo, de kop van een uitnodiging, een banner. Nooit achter lopende tekst */
-  --gradient-brand: linear-gradient(110deg, #5B4CF0 0%, #8B5CF6 55%, #E5488F 100%);
+  /* De oude accenten zijn aliassen naar paars en grijs, tot ze weg zijn (OG) */
+  --accent-pink-bg: var(--interactive-subtle);  --accent-pink-fg: var(--interactive);     --accent-pink-solid: var(--interactive);
+  --accent-sky-bg:  var(--surface-side);        --accent-sky-fg:  var(--text-secondary);  --accent-sky-solid:  var(--text-secondary);
+  --accent-lila-bg: var(--surface-tint);        --accent-lila-fg: var(--interactive);     --accent-lila-solid: var(--interactive);
+
+  /* Geen verloop meer: wat het verloop had, is effen paars */
+  --gradient-brand: var(--interactive);
 
   --outcome-independent-bg: var(--signal-green-bg);
   --outcome-independent-br: var(--signal-green-br);
@@ -98,14 +113,17 @@
   --outcome-doubt-br:       var(--signal-red-br);
   --outcome-doubt-fg:       var(--signal-red-fg);
 
-  --alert-fg:  var(--signal-red-fg);
-  --alert-br:  var(--signal-red-br);
-  --danger-fg: var(--signal-red-fg);
-  --danger-br: var(--signal-red-br);
-  --danger-bg: var(--signal-red-bg);
+  /* Een rood voor te laat en voor wat je niet terug kunt draaien (ARCHITECTUUR 3.147) */
+  --alert-fg:  #B4233C;
+  --alert-br:  #EAB3BC;
+  --danger-fg: #B4233C;
+  --danger-br: #EAB3BC;
+  --danger-bg: #FDEEF0;
 
-  --shadow-sm: 0 1px 2px rgba(40, 30, 120, .05), 0 1px 3px rgba(40, 30, 120, .04);
-  --shadow-md: 0 10px 28px rgba(40, 30, 120, .12), 0 2px 6px rgba(40, 30, 120, .06);
+  --shadow-sm: none;
+  --shadow-pick: 0 1px 2px rgba(23, 21, 43, .08);
+  --shadow-md: 0 8px 24px rgba(40, 30, 120, .14);
+  --shadow-dialog: 0 18px 48px rgba(23, 21, 43, .14);
 
   --r-sm: 6px;  --r-md: 8px;  --r-lg: 10px;  --r-xl: 14px;  --r-full: 999px;
 }
@@ -116,6 +134,20 @@
   --surface-raised:  #1C1A36;
   --surface-overlay: #252244;
   --surface-side:    #131128;
+  --surface-ground:  #0F0D22;
+  --surface-side-hover:  #1C1A36;
+  --surface-tint:        #221F40;
+  --surface-tint-strong: #2A2552;
+  --surface-tint-warm:   #1C1A36;
+  --surface-weekend:     #131128;
+  --surface-other-month: #121027;
+
+  --border-faint:   #24213F;
+  --border-tint:    #3A3660;
+  --border-said-yes: #6B62C9;
+  --text-on-dark-link: #C9C3FF;
+  --fill-track:   #2A2552;
+  --chart-needed: #2A2746;
 
   --border-subtle:  #2A2746;
   --border-default: #3A3660;
@@ -132,11 +164,12 @@
   --on-interactive:     var(--neutral-950);
   --focus-ring:         #B4ABFA;
 
-  --accent-pink-bg: #3A1730;  --accent-pink-fg: #F59BC6;  --accent-pink-solid: #EC6AA6;
-  --accent-sky-bg:  #0C2A3E;  --accent-sky-fg:  #7DD0F5;  --accent-sky-solid:  #38BDF8;
-  --accent-lila-bg: #2D1B4D;  --accent-lila-fg: #CDB0FB;  --accent-lila-solid: #A78BFA;
+  /* Voorlopig: O.4 ontwerpt donker in de stijl van E */
+  --accent-pink-bg: var(--interactive-subtle);  --accent-pink-fg: var(--interactive);     --accent-pink-solid: var(--interactive);
+  --accent-sky-bg:  var(--surface-side);        --accent-sky-fg:  var(--text-secondary);  --accent-sky-solid:  var(--text-secondary);
+  --accent-lila-bg: var(--surface-tint);        --accent-lila-fg: var(--interactive);     --accent-lila-solid: var(--interactive);
 
-  --gradient-brand: linear-gradient(110deg, #4A3BD9 0%, #7046D8 55%, #C23677 100%);
+  --gradient-brand: var(--interactive);
 
   --outcome-independent-bg: #14291F;
   --outcome-independent-br: #2F5C43;
@@ -168,7 +201,7 @@ body {
   font-family: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 14px; line-height: 22px; font-weight: 400;
   color: var(--text-primary);
-  background: var(--surface-sunken);
+  background: var(--surface-ground);
   -webkit-font-smoothing: antialiased;
 }
 :where(a) { color: var(--interactive); text-decoration: none; }
@@ -735,6 +768,9 @@ select.k-input { appearance: none; padding-right: 34px; cursor: pointer; }
     <section class="doc-section" id="s2">
       <div class="doc-section__num">Sectie 2</div>
       <h2 class="doc-h2">Kleurtokens</h2>
+      <div class="doc-rulebox">
+        <b>v3, 29-12 (O.2).</b> De kleuren volgen de proef in de stijl van homepage E (ARCHITECTUUR 3.146): warm papier als grond (<code>--surface-ground</code> #F8F6F1), een zijbalk een tint donkerder, witte kaarten met een dunne warme lijn en geen schaduw, paars <code>#5B4EE6</code> als enige merkkleur, zachte paarse vlakken (<code>--surface-tint</code>). Roze, blauw, lila en het verloop bestaan niet meer; de oude namen zijn aliassen naar paars en grijs tot ze weg zijn. Groen en oranje alleen bij de uitkomst. Rood alleen bij te laat, bij wat je niet terug kunt draaien en bij de uitkomst twijfel (ARCHITECTUUR 3.147). De tabel van alle tokens staat in <code>docs/claude/KORDIS-OMBOUWPLAN.md</code> Deel A. De voorbeelden hieronder tonen nog de primitieven van v2; donker in de stijl van E komt in O.4.
+      </div>
       <p class="doc-p">Componenten raken <strong>nooit</strong> een ruwe kleurwaarde aan — alleen semantische tokens. Dat is de enige manier waarop donkere modus niet ontaardt in honderd uitzonderingen, en de enige manier waarop regel 3 afdwingbaar blijft.</p>
       <div class="doc-rulebox">
         <b>primitief</b> <code>--neutral-700</code> → <b>semantisch</b> <code>--text-secondary</code> → <b>component</b> <code>color: var(--text-secondary)</code>

@@ -73,7 +73,7 @@ export function ProjectRow({ project }: { project: Project }) {
           {/* The coloured tile with the letters of the name, as in the list of DESIGN 11.3. It says nothing. */}
           <span
             aria-hidden="true"
-            className="grid size-7 flex-none place-items-center rounded-lg bg-[image:var(--gradient-brand)] text-[11px] font-bold text-on-gradient"
+            className="grid size-7 flex-none place-items-center rounded-lg bg-interactive text-[11px] font-bold text-on-interactive"
           >
             {initials(project.name)}
           </span>

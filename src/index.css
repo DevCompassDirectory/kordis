@@ -1,7 +1,9 @@
 /*
  * The design tokens of Kordis: the only source of colour.
- * Values from KORDIS-DESIGN v2 chapter 2 (26-12, after Bonsai, ARCHITECTUUR 3.111 and 3.112).
+ * Values from the proef in the style of homepage E (ARCHITECTUUR 3.146, OMBOUWPLAN Deel A, the table of tokens):
+ * warm paper, white cards with a thin line, purple as the only brand colour. Red only as in ARCHITECTUUR 3.147.
  * Green and amber exist only as outcome tokens (ARCHITECTUUR 3.3).
+ * The dark values are provisional until O.4 designs dark in the style of E.
  */
 @import "tailwindcss";
 
@@ -37,19 +39,30 @@
 /* Tailwind classes point to the semantic tokens, which switch between light and dark at runtime. */
 @theme inline {
   --color-surface: var(--surface);
+  --color-surface-ground: var(--surface-ground);
   --color-surface-sunken: var(--surface-sunken);
   --color-surface-raised: var(--surface-raised);
   --color-surface-overlay: var(--surface-overlay);
   --color-surface-side: var(--surface-side);
+  --color-surface-side-hover: var(--surface-side-hover);
+  --color-surface-tint: var(--surface-tint);
+  --color-surface-tint-strong: var(--surface-tint-strong);
+  --color-surface-tint-warm: var(--surface-tint-warm);
+  --color-surface-weekend: var(--surface-weekend);
+  --color-surface-other-month: var(--surface-other-month);
 
+  --color-border-faint: var(--border-faint);
   --color-border-subtle: var(--border-subtle);
   --color-border-default: var(--border-default);
   --color-border-strong: var(--border-strong);
+  --color-border-tint: var(--border-tint);
+  --color-border-said-yes: var(--border-said-yes);
 
   --color-text-primary: var(--text-primary);
   --color-text-secondary: var(--text-secondary);
   --color-text-muted: var(--text-muted);
   --color-text-inverse: var(--text-inverse);
+  --color-text-on-dark-link: var(--text-on-dark-link);
 
   --color-interactive: var(--interactive);
   --color-interactive-hover: var(--interactive-hover);
@@ -57,7 +70,10 @@
   --color-on-interactive: var(--on-interactive);
   --color-focus-ring: var(--focus-ring);
 
-  /* Accents: never for an error, a warning or an outcome (DESIGN 2.6). */
+  --color-fill-track: var(--fill-track);
+  --color-chart-needed: var(--chart-needed);
+
+  /* The old accents, now aliases to purple and grey (ARCHITECTUUR 3.146). They go in OG. */
   --color-accent-pink-bg: var(--accent-pink-bg);
   --color-accent-pink-fg: var(--accent-pink-fg);
   --color-accent-pink-solid: var(--accent-pink-solid);
@@ -67,8 +83,6 @@
   --color-accent-lila-bg: var(--accent-lila-bg);
   --color-accent-lila-fg: var(--accent-lila-fg);
   --color-accent-lila-solid: var(--accent-lila-solid);
-  /* Text on the gradient: white in light and dark. */
-  --color-on-gradient: var(--neutral-0);
 
   --color-outcome-independent-bg: var(--outcome-independent-bg);
   --color-outcome-independent-br: var(--outcome-independent-br);
@@ -98,161 +112,146 @@
 
   --shadow-sm: var(--elevation-sm);
   --shadow-md: var(--elevation-md);
+  --shadow-pick: var(--elevation-pick);
+  --shadow-dialog: var(--elevation-dialog);
 }
 
-/* Primitive tokens. Never used directly in a component. */
-:root {
-  /* Neutral, with a lilac undertone. */
-  --neutral-0: #ffffff;
-  --neutral-50: #fbfaff;
-  --neutral-100: #f3f1fe;
-  --neutral-200: #e6e3f5;
-  --neutral-300: #d4d0e8;
-  --neutral-400: #a8a4c2;
-  --neutral-500: #6b6885;
-  --neutral-600: #56536e;
-  --neutral-700: #3f3c58;
-  --neutral-800: #2a2744;
-  --neutral-900: #1b1836;
-  --neutral-950: #110f24;
-
-  --brand-50: #f1effe;
-  --brand-100: #e9e5fd;
-  --brand-200: #cdc6fb;
-  --brand-300: #aba2f8;
-  --brand-400: #8b7ff6;
-  --brand-500: #5b4cf0;
-  --brand-600: #4a3bd9;
-  --brand-700: #3b2fb0;
-  --brand-900: #241c6b;
-
-  --pink-50: #fdeaf3;
-  --pink-500: #e5488f;
-  --pink-700: #b42a67;
-  --sky-50: #e6f6fd;
-  --sky-500: #0ea5e9;
-  --sky-700: #0369a1;
-  --lila-50: #f3e8ff;
-  --lila-500: #8b5cf6;
-  --lila-700: #7e22ce;
-
-  --signal-green-bg: #e8f5ee;
-  --signal-green-br: #a9d8bf;
-  --signal-green-fg: #1f7a4c;
-  --signal-amber-bg: #fdf3e3;
-  --signal-amber-br: #ebc78a;
-  --signal-amber-fg: #96591a;
-  --signal-red-bg: #fcecec;
-  --signal-red-br: #edb4b4;
-  --signal-red-fg: #a32c2c;
-}
-
-/* Semantic tokens, light. */
+/* Semantic tokens, light. The values of the proef (app-E.css and home-E.css). */
 :root {
   color-scheme: light;
 
-  --surface: var(--neutral-0);
-  --surface-sunken: var(--neutral-50);
-  --surface-raised: var(--neutral-0);
-  --surface-overlay: var(--neutral-0);
-  --surface-side: var(--neutral-100);
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-overlay: #ffffff;
+  --surface-ground: #f8f6f1;
+  --surface-sunken: #f4f1ea;
+  --surface-side: #f2efe8;
+  --surface-side-hover: #ebe7dd;
+  --surface-tint: #efedf9;
+  --surface-tint-strong: #f1eefe;
+  --surface-tint-warm: #efebe2;
+  --surface-weekend: #fbfaf7;
+  --surface-other-month: #fcfbf8;
 
-  --border-subtle: var(--neutral-200);
-  --border-default: var(--neutral-300);
-  --border-strong: var(--neutral-400);
+  --border-faint: #ece9e1;
+  --border-subtle: #e3dfd5;
+  --border-default: #d6d1c5;
+  --border-strong: #cfcabe;
+  --border-tint: #e1def3;
+  --border-said-yes: #b9b1f5;
 
-  --text-primary: var(--neutral-900);
-  --text-secondary: var(--neutral-600);
-  /* 4.5:1 on every surface, the sidebar included (ARCHITECTUUR 3.112). */
-  --text-muted: var(--neutral-500);
-  --text-inverse: var(--neutral-0);
+  --text-primary: #17152b;
+  --text-secondary: #4f4d63;
+  --text-muted: #69677c;
+  --text-inverse: #ffffff;
+  --text-on-dark-link: #c9c3ff;
 
-  --interactive: var(--brand-500);
-  --interactive-hover: var(--brand-600);
-  --interactive-subtle: var(--brand-100);
-  --on-interactive: var(--neutral-0);
-  --focus-ring: var(--brand-400);
+  --interactive: #5b4ee6;
+  --interactive-hover: #4a3ed0;
+  --interactive-subtle: #eeecfd;
+  --on-interactive: #ffffff;
+  --focus-ring: #5b4ee6;
 
-  --accent-pink-bg: var(--pink-50);
-  --accent-pink-fg: var(--pink-700);
-  --accent-pink-solid: var(--pink-500);
-  --accent-sky-bg: var(--sky-50);
-  --accent-sky-fg: var(--sky-700);
-  --accent-sky-solid: var(--sky-500);
-  --accent-lila-bg: var(--lila-50);
-  --accent-lila-fg: var(--lila-700);
-  --accent-lila-solid: var(--lila-500);
+  --fill-track: #eceafb;
+  --chart-needed: #e7e3da;
 
-  /* The logo, the head of an invitation, a banner. Never behind running text. */
-  --gradient-brand: linear-gradient(110deg, #5b4cf0 0%, #8b5cf6 55%, #e5488f 100%);
+  --accent-pink-bg: var(--interactive-subtle);
+  --accent-pink-fg: var(--interactive);
+  --accent-pink-solid: var(--interactive);
+  --accent-sky-bg: var(--surface-side);
+  --accent-sky-fg: var(--text-secondary);
+  --accent-sky-solid: var(--text-secondary);
+  --accent-lila-bg: var(--surface-tint);
+  --accent-lila-fg: var(--interactive);
+  --accent-lila-solid: var(--interactive);
 
-  --outcome-independent-bg: var(--signal-green-bg);
-  --outcome-independent-br: var(--signal-green-br);
-  --outcome-independent-fg: var(--signal-green-fg);
-  --outcome-attention-bg: var(--signal-amber-bg);
-  --outcome-attention-br: var(--signal-amber-br);
-  --outcome-attention-fg: var(--signal-amber-fg);
-  --outcome-doubt-bg: var(--signal-red-bg);
-  --outcome-doubt-br: var(--signal-red-br);
-  --outcome-doubt-fg: var(--signal-red-fg);
+  --outcome-independent-bg: #e8f5ee;
+  --outcome-independent-br: #a9d8bf;
+  --outcome-independent-fg: #1f7a4c;
+  --outcome-attention-bg: #fdf3e3;
+  --outcome-attention-br: #ebc78a;
+  --outcome-attention-fg: #96591a;
+  --outcome-doubt-bg: #fcecec;
+  --outcome-doubt-br: #edb4b4;
+  --outcome-doubt-fg: #a32c2c;
 
-  --alert-fg: var(--signal-red-fg);
-  --alert-br: var(--signal-red-br);
-  --danger-fg: var(--signal-red-fg);
-  --danger-br: var(--signal-red-br);
-  --danger-bg: var(--signal-red-bg);
+  /* One red for late and for what you cannot undo (ARCHITECTUUR 3.147). */
+  --alert-fg: #b4233c;
+  --alert-br: #eab3bc;
+  --danger-fg: #b4233c;
+  --danger-br: #eab3bc;
+  --danger-bg: #fdeef0;
 
-  --ink: var(--neutral-950);
-  --ink-text: var(--neutral-100);
-  --ink-muted: var(--neutral-400);
+  --ink: #110f24;
+  --ink-text: #f2efe8;
+  --ink-muted: #a8a4b8;
   --ink-faint: #7c8496;
   --ink-border: #313947;
-  --ink-accent: var(--brand-300);
+  --ink-accent: #c9c3ff;
 
-  --elevation-sm: 0 1px 2px rgb(40 30 120 / 0.05), 0 1px 3px rgb(40 30 120 / 0.04);
-  --elevation-md: 0 10px 28px rgb(40 30 120 / 0.12), 0 2px 6px rgb(40 30 120 / 0.06);
+  /* No shadow on cards. A small one for a picked choice and the knob of a switch, more for menus and dialogs. */
+  --elevation-sm: none;
+  --elevation-pick: 0 1px 2px rgb(23 21 43 / 0.08);
+  --elevation-md: 0 8px 24px rgb(40 30 120 / 0.14);
+  --elevation-dialog: 0 18px 48px rgb(23 21 43 / 0.14);
+  --backdrop-dialog: rgb(23 21 43 / 0.28);
+  --backdrop-menu: rgb(27 24 54 / 0.32);
 }
 
 /*
  * Semantic tokens, dark. Twice the same values: once when the device asks for dark and no choice
  * was made, once when the visitor chose dark with the switch (data-theme, set by the script in root.tsx).
+ * Provisional: O.4 designs dark in the style of E. Until then the old dark values, with the new tokens
+ * filled in and the accents as purple and grey.
  */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
 
     --surface: #16142c;
-    --surface-sunken: #0f0d22;
     --surface-raised: #1c1a36;
     --surface-overlay: #252244;
+    --surface-ground: #0f0d22;
+    --surface-sunken: #0f0d22;
     --surface-side: #131128;
+    --surface-side-hover: #1c1a36;
+    --surface-tint: #221f40;
+    --surface-tint-strong: #2a2552;
+    --surface-tint-warm: #1c1a36;
+    --surface-weekend: #131128;
+    --surface-other-month: #121027;
 
+    --border-faint: #24213f;
     --border-subtle: #2a2746;
     --border-default: #3a3660;
     --border-strong: #4e4a78;
+    --border-tint: #3a3660;
+    --border-said-yes: #6b62c9;
 
     --text-primary: #eeedf8;
     --text-secondary: #b6b3cf;
     --text-muted: #9895b8;
-    --text-inverse: var(--neutral-950);
+    --text-inverse: #110f24;
+    --text-on-dark-link: #c9c3ff;
 
     --interactive: #9b90f8;
     --interactive-hover: #b4abfa;
     --interactive-subtle: #2a2552;
-    --on-interactive: var(--neutral-950);
+    --on-interactive: #110f24;
     --focus-ring: #b4abfa;
 
-    --accent-pink-bg: #3a1730;
-    --accent-pink-fg: #f59bc6;
-    --accent-pink-solid: #ec6aa6;
-    --accent-sky-bg: #0c2a3e;
-    --accent-sky-fg: #7dd0f5;
-    --accent-sky-solid: #38bdf8;
-    --accent-lila-bg: #2d1b4d;
-    --accent-lila-fg: #cdb0fb;
-    --accent-lila-solid: #a78bfa;
+    --fill-track: #2a2552;
+    --chart-needed: #2a2746;
 
-    --gradient-brand: linear-gradient(110deg, #4a3bd9 0%, #7046d8 55%, #c23677 100%);
+    --accent-pink-bg: var(--interactive-subtle);
+    --accent-pink-fg: var(--interactive);
+    --accent-pink-solid: var(--interactive);
+    --accent-sky-bg: var(--surface-side);
+    --accent-sky-fg: var(--text-secondary);
+    --accent-sky-solid: var(--text-secondary);
+    --accent-lila-bg: var(--surface-tint);
+    --accent-lila-fg: var(--interactive);
+    --accent-lila-solid: var(--interactive);
 
     --outcome-independent-bg: #14291f;
     --outcome-independent-br: #2f5c43;
@@ -273,7 +272,11 @@
     --ink: #0f0d22;
 
     --elevation-sm: none;
+    --elevation-pick: 0 1px 2px rgb(0 0 0 / 0.4);
     --elevation-md: 0 10px 28px rgb(0 0 0 / 0.45);
+    --elevation-dialog: 0 18px 48px rgb(0 0 0 / 0.5);
+    --backdrop-dialog: rgb(0 0 0 / 0.5);
+    --backdrop-menu: rgb(0 0 0 / 0.5);
   }
 }
 
@@ -281,37 +284,49 @@
   color-scheme: dark;
 
   --surface: #16142c;
-  --surface-sunken: #0f0d22;
   --surface-raised: #1c1a36;
   --surface-overlay: #252244;
+  --surface-ground: #0f0d22;
+  --surface-sunken: #0f0d22;
   --surface-side: #131128;
+  --surface-side-hover: #1c1a36;
+  --surface-tint: #221f40;
+  --surface-tint-strong: #2a2552;
+  --surface-tint-warm: #1c1a36;
+  --surface-weekend: #131128;
+  --surface-other-month: #121027;
 
+  --border-faint: #24213f;
   --border-subtle: #2a2746;
   --border-default: #3a3660;
   --border-strong: #4e4a78;
+  --border-tint: #3a3660;
+  --border-said-yes: #6b62c9;
 
   --text-primary: #eeedf8;
   --text-secondary: #b6b3cf;
   --text-muted: #9895b8;
-  --text-inverse: var(--neutral-950);
+  --text-inverse: #110f24;
+  --text-on-dark-link: #c9c3ff;
 
   --interactive: #9b90f8;
   --interactive-hover: #b4abfa;
   --interactive-subtle: #2a2552;
-  --on-interactive: var(--neutral-950);
+  --on-interactive: #110f24;
   --focus-ring: #b4abfa;
 
-  --accent-pink-bg: #3a1730;
-  --accent-pink-fg: #f59bc6;
-  --accent-pink-solid: #ec6aa6;
-  --accent-sky-bg: #0c2a3e;
-  --accent-sky-fg: #7dd0f5;
-  --accent-sky-solid: #38bdf8;
-  --accent-lila-bg: #2d1b4d;
-  --accent-lila-fg: #cdb0fb;
-  --accent-lila-solid: #a78bfa;
+  --fill-track: #2a2552;
+  --chart-needed: #2a2746;
 
-  --gradient-brand: linear-gradient(110deg, #4a3bd9 0%, #7046d8 55%, #c23677 100%);
+  --accent-pink-bg: var(--interactive-subtle);
+  --accent-pink-fg: var(--interactive);
+  --accent-pink-solid: var(--interactive);
+  --accent-sky-bg: var(--surface-side);
+  --accent-sky-fg: var(--text-secondary);
+  --accent-sky-solid: var(--text-secondary);
+  --accent-lila-bg: var(--surface-tint);
+  --accent-lila-fg: var(--interactive);
+  --accent-lila-solid: var(--interactive);
 
   --outcome-independent-bg: #14291f;
   --outcome-independent-br: #2f5c43;
@@ -332,18 +347,31 @@
   --ink: #0f0d22;
 
   --elevation-sm: none;
+  --elevation-pick: 0 1px 2px rgb(0 0 0 / 0.4);
   --elevation-md: 0 10px 28px rgb(0 0 0 / 0.45);
+  --elevation-dialog: 0 18px 48px rgb(0 0 0 / 0.5);
+  --backdrop-dialog: rgb(0 0 0 / 0.5);
+  --backdrop-menu: rgb(0 0 0 / 0.5);
 }
 
 @layer base {
+  html {
+    scrollbar-gutter: stable;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
   body {
     margin: 0;
     font-family: var(--font-sans);
     font-size: 14px;
     line-height: 22px;
     color: var(--text-primary);
-    background: var(--surface);
+    background: var(--surface-ground);
     -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
   }
 
   /* A link in running text has the brand colour (ARCHITECTUUR 3.16). Buttons and rows set their own. */

@@ -45,7 +45,7 @@ export function Switch({
         <span
           aria-hidden="true"
           className={cx(
-            "inline-block size-4 rounded-full shadow-sm transition-transform motion-reduce:transition-none",
+            "inline-block size-4 rounded-full shadow-pick transition-transform motion-reduce:transition-none",
             checked
               ? "translate-x-[19px] bg-on-interactive"
               : "translate-x-[3px] bg-text-muted",

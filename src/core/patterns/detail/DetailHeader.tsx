@@ -19,7 +19,7 @@ function letters(name: string): string {
   return ((words[0]?.[0] ?? "") + (words[1]?.[0] ?? "")).toUpperCase();
 }
 
-/** The head of a detail page (KORDIS-DESIGN 11.4): a tile in the gradient, the name, the stand and the actions. */
+/** The head of a detail page (KORDIS-DESIGN 11.4): a tile in purple, the name, the stand and the actions. */
 export function DetailHeader({
   name,
   mono,
@@ -33,7 +33,7 @@ export function DetailHeader({
       <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-2">
         <span
           aria-hidden="true"
-          className="grid size-[30px] flex-none place-items-center rounded-lg bg-[image:var(--gradient-brand)] text-[12px] font-bold text-on-gradient"
+          className="grid size-[30px] flex-none place-items-center rounded-lg bg-interactive text-[12px] font-bold text-on-interactive"
         >
           {mono ?? letters(name)}
         </span>

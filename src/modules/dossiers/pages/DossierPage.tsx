@@ -127,7 +127,7 @@ export default function DossierPage() {
 
   return (
     <div data-page="dossier">
-      {/* The head with the gradient is the title, for everyone who reads the dossier (D.8). */}
+      {/* The purple head is the title, for everyone who reads the dossier (D.8). */}
       <PageShell
         title={null}
         titleInBody={Boolean(d)}

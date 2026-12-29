@@ -21,7 +21,7 @@ export function Wordmark({ to }: WordmarkProps) {
     >
       <span
         aria-hidden="true"
-        className="grid size-[22px] place-items-center rounded-[7px] bg-[image:var(--gradient-brand)] text-[12px] leading-none font-bold text-on-gradient"
+        className="grid size-[22px] place-items-center rounded-[7px] bg-interactive text-[12px] leading-none font-bold text-on-interactive"
       >
         {text("site.brand").charAt(0)}
       </span>

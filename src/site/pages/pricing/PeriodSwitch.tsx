@@ -25,7 +25,7 @@ export function PeriodSwitch({
       className={cx(
         "flex h-10 cursor-pointer items-center gap-2 rounded-full border-0 px-4 text-[14px] font-medium transition-colors duration-150",
         period === value
-          ? "bg-surface-raised text-text-primary shadow-sm"
+          ? "bg-surface-raised text-text-primary shadow-pick"
           : "bg-transparent text-text-secondary hover:text-text-primary",
         focusRing,
       )}

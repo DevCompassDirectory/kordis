@@ -55,7 +55,7 @@ function Frame({ rail, topBar, banner, children }: AppFrameProps) {
   }, [menuOpen, setMenuOpen]);
 
   return (
-    <div data-frame="app" className="flex min-h-dvh bg-surface-sunken text-text-primary">
+    <div data-frame="app" className="flex min-h-dvh bg-surface-ground text-text-primary">
       <a
         href="#inhoud"
         className={cx(

@@ -39,7 +39,7 @@ export function TopBar({
   return (
     <div
       data-top-bar=""
-      className="sticky top-0 z-20 flex h-11 flex-none items-center gap-2 border-b border-border-subtle bg-surface px-3 sm:px-4"
+      className="sticky top-0 z-20 flex h-11 flex-none items-center gap-2 border-b border-border-subtle bg-surface-ground px-3 sm:px-4"
     >
       {shell && (
         <button

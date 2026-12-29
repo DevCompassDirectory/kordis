@@ -41,10 +41,21 @@ const ratio = (a, b) => {
   return (x + 0.05) / (y + 0.05);
 };
 
-const grounds = ["--surface", "--surface-sunken", "--surface-raised", "--surface-overlay", "--surface-side"];
+const grounds = [
+  "--surface",
+  "--surface-ground",
+  "--surface-sunken",
+  "--surface-raised",
+  "--surface-overlay",
+  "--surface-side",
+  "--surface-tint",
+  "--surface-tint-strong",
+];
 const texts = ["--text-primary", "--text-secondary", "--text-muted", "--interactive", "--alert-fg"];
 const pairs = [];
 for (const t of texts) for (const g of grounds) pairs.push([t, g]);
+// A hovered item in the side bar turns its text dark (proef app-E.css), so muted text never sits on it.
+for (const t of texts) if (t !== "--text-muted") pairs.push([t, "--surface-side-hover"]);
 pairs.push(
   ["--on-interactive", "--interactive"],
   ["--on-interactive", "--interactive-hover"],
@@ -56,6 +67,8 @@ pairs.push(
   ["--accent-sky-fg", "--accent-sky-bg"],
   ["--accent-lila-fg", "--accent-lila-bg"],
   ["--danger-fg", "--danger-bg"],
+  ["--on-interactive", "--danger-fg"],
+  ["--interactive", "--fill-track"],
 );
 
 let failed = 0;

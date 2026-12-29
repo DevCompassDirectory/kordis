@@ -2125,6 +2125,8 @@ Gebouwd in P.14, migratie `0086_chat_messages.sql`, met de functies `start-conve
 
 ### 3.112 DESIGN v2 (26-12, D.3)
 
+**Vervangen door 3.146 (29-12):** de kleuren, het verloop en de accenten van v2 gelden niet meer; de waarden staan in KORDIS-DESIGN v3 en OMBOUWPLAN Deel A.
+
 | Onderwerp | Keuze |
 |---|---|
 | De nummering | hoofdstuk 1 tot en met 10 houden hun nummers, omdat code en documenten ernaar verwijzen; de patronen zijn het nieuwe hoofdstuk 11. De vorige versie staat in `docs/archief/KORDIS-DESIGN-v1-2026-12.html` |
@@ -2138,6 +2140,8 @@ Gebouwd in P.14, migratie `0086_chat_messages.sql`, met de functies `start-conve
 | Crew leveren | een groep in de schil van het bedrijf, geen eigen schil (DESIGN 5.3) |
 
 ### 3.113 De tokens en de primitives in de app (26-12, D.4)
+
+**Voor de kleuren vervangen door 3.146 (29-12).** Roze, blauw en lila zijn aliassen naar paars en grijs, het verloop is weg.
 
 | Onderwerp | Keuze |
 |---|---|
@@ -2221,6 +2225,8 @@ Pascal besloot op 26-12 dat het Startpunt cijfers toont, zoals `docs/ontwerp/pro
 | Een medewerker | geen cijfers: `start_figures` geeft `null`, en de pagina vraagt het niet |
 
 ### 3.119 De andere schermen van het bedrijf in de nieuwe stijl (26-12, D.7d en D.7e)
+
+**Voor de kleuren vervangen door 3.146 (29-12):** eigen personeel en leverancier hebben geen eigen kleur meer.
 
 Pascal liet D.7d en D.7e achter elkaar bouwen zonder tussenronde; hij kijkt ze samen na. Wat nergens stond:
 

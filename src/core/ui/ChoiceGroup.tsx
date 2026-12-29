@@ -53,7 +53,7 @@ export function ChoiceGroup<T>({
             key={index}
             className={cx(
               row
-                ? "flex flex-auto cursor-pointer items-center justify-center rounded-sm border border-transparent px-2.5 py-1 text-text-secondary hover:text-text-primary has-checked:border-interactive has-checked:bg-surface has-checked:text-interactive has-checked:shadow-sm"
+                ? "flex flex-auto cursor-pointer items-center justify-center rounded-sm border border-transparent px-2.5 py-1 text-text-secondary hover:text-text-primary has-checked:border-interactive has-checked:bg-surface has-checked:text-interactive has-checked:shadow-pick"
                 : "flex cursor-pointer items-start gap-2.5 rounded-md border border-border-subtle bg-surface px-3 py-2.5 hover:border-border-default hover:bg-surface-sunken has-checked:border-interactive has-checked:bg-interactive-subtle",
               "has-disabled:cursor-not-allowed has-disabled:opacity-60",
               focusWithinRing,

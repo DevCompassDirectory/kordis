@@ -20,14 +20,14 @@ function letters(name: string): string {
 }
 
 /**
- * The head of an invitation (KORDIS-DESIGN 2, het verloop): the gradient with white, short text, once per screen.
+ * The head of an invitation (KORDIS-DESIGN 2): solid purple with white, short text, once per screen.
  * On the pages of the zzp'er for his job, his dossier and signing (D.8, ARCHITECTUUR 3.140). Never behind a form.
  */
 export function InviteHead({ from, mono, title, sub, facts = [], as: Heading = "h2" }: InviteHeadProps) {
   return (
     <div
       data-invite-head=""
-      className="flex min-w-0 flex-col rounded-xl bg-[image:var(--gradient-brand)] px-4 py-4 text-on-gradient sm:px-5 sm:py-[18px]"
+      className="flex min-w-0 flex-col rounded-xl bg-interactive px-4 py-4 text-on-interactive sm:px-5 sm:py-[18px]"
     >
       <p className="m-0 flex min-w-0 items-center gap-2 text-[13px] leading-5 opacity-95">
         <span aria-hidden="true" className="grid size-6 flex-none place-items-center rounded-sm bg-[rgba(255,255,255,0.22)] text-[10px] font-bold">

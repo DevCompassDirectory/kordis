@@ -306,7 +306,7 @@ export default function ProjectPage() {
           p ? (
             <span
               aria-hidden="true"
-              className="grid size-8 place-items-center rounded-lg bg-[image:var(--gradient-brand)] text-[12px] font-bold text-on-gradient"
+              className="grid size-8 place-items-center rounded-lg bg-interactive text-[12px] font-bold text-on-interactive"
             >
               {initials(p.name)}
             </span>

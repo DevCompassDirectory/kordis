@@ -14,7 +14,7 @@ export interface AuthFrameProps {
  */
 export function AuthFrame({ page, wide = false, children }: AuthFrameProps) {
   return (
-    <div data-page={page} className="flex flex-1 flex-col items-center justify-center bg-surface-sunken px-4 py-16 sm:px-6">
+    <div data-page={page} className="flex flex-1 flex-col items-center justify-center bg-surface-ground px-4 py-16 sm:px-6">
       <div className={`w-full ${wide ? "max-w-[560px]" : "max-w-[420px]"} rounded-xl border border-border-subtle bg-surface p-6 shadow-sm sm:p-8`}>{children}</div>
     </div>
   );
