@@ -19,3 +19,8 @@ export function seeded(seed: number): () => number {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+
+/** The two stories that follow the scroll (O.17b): from 900 wide and 640 high, with motion and scripting. */
+export const STORY_QUERY = "(min-width: 900px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) and (scripting: enabled)";
+/** The opening moves with the scroll on every screen, unless less motion is asked. */
+export const SCROLL_QUERY = "(prefers-reduced-motion: no-preference) and (scripting: enabled)";

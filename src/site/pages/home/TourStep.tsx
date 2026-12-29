@@ -3,12 +3,12 @@ import { useText } from "~/core/i18n/useText";
 import { cx } from "~/core/ui";
 import { TourWindow } from "./TourWindow";
 
-/** When the three points of each step light up, as a share of the step (data-at in E). */
-export const beats: Record<number, [number, number, number]> = {
+/** When the points of each step light up, as a share of the step (data-at in E and F). */
+export const beats: Record<number, number[]> = {
   0: [0.08, 0.32, 0.7],
   1: [0.05, 0.2, 0.62],
   2: [0.08, 0.5, 0.86],
-  3: [0.05, 0.56, 0.76],
+  3: [0.1, 0.4],
 };
 
 export interface TourStepProps {
@@ -20,7 +20,7 @@ export interface TourStepProps {
 }
 
 /**
- * One step of the tour (b-step): the text with its three points, and its own window in the end state.
+ * One step of the tour (b-step): the text with its points, and its own window in the end state.
  * When the tour follows the scroll the own window is hidden, the step is 125vh high and its text stays in view.
  */
 export function TourStep({ index, total, p, state, ref }: TourStepProps) {

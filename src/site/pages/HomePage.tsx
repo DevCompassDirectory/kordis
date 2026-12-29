@@ -1,17 +1,19 @@
 import { useEffect } from "react";
 import { useText } from "~/core/i18n/useText";
-import { eH3 } from "~/site/blocks/heading";
 import { PilotEnd } from "~/site/blocks/PilotEnd";
 import { siteMode } from "~/site/config";
 import { SiteFrame } from "~/site/frame/SiteFrame";
 import { sitePageMeta } from "~/site/seo";
-import { BeforeAfter } from "./home/BeforeAfter";
 import { BoardDepth } from "./home/BoardDepth";
-import { DossierBlock } from "./home/DossierBlock";
+import { DossierStory } from "./home/DossierStory";
 import { HoldBlock } from "./home/HoldBlock";
 import { HomeIntro } from "./home/HomeIntro";
-import { LeaveBlock } from "./home/LeaveBlock";
-import { RolesGrid } from "./home/RolesGrid";
+import { MadeBy } from "./home/MadeBy";
+import { MidCta } from "./home/MidCta";
+import { PainPoints } from "./home/PainPoints";
+import { QuoteSlot } from "./home/QuoteSlot";
+import { RolesStory } from "./home/RolesStory";
+import { SickDemo } from "./home/SickDemo";
 import { Tour } from "./home/Tour";
 
 /** The title, the description and the fixed address (ARCHITECTUUR 3.33). */
@@ -32,7 +34,7 @@ function useScrollToHash() {
   }, []);
 }
 
-// A1 Home in the order of homepage E (OMBOUWPLAN B.9).
+// A1 Home in the order of homepage F (OMBOUWPLAN O.17b).
 export default function HomePage() {
   const text = useText();
   const pilot = siteMode === "pilot";
@@ -40,24 +42,17 @@ export default function HomePage() {
   return (
     <SiteFrame page="home">
       <HomeIntro />
-      <BeforeAfter />
+      <MadeBy />
+      <PainPoints />
+      <SickDemo />
       <Tour />
+      <MidCta />
       <HoldBlock />
-      <LeaveBlock />
+      <DossierStory />
       <BoardDepth />
-      <RolesGrid />
-      <DossierBlock />
-      <PilotEnd
-        placement="home-end"
-        id="pilot"
-        body={pilot ? text("site.home.pilot.body") : undefined}
-        below={
-          <>
-            <h3 className={eH3}>{text("site.home.who.title")}</h3>
-            <p className="m-0">{text("site.home.who.body")}</p>
-          </>
-        }
-      />
+      <QuoteSlot />
+      <RolesStory />
+      <PilotEnd placement="home-end" id="pilot" body={pilot ? text("site.home.pilot.body") : undefined} />
     </SiteFrame>
   );
 }

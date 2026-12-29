@@ -177,17 +177,10 @@ export function PlanPane({ p, live }: PaneProps) {
   );
 }
 
-/** Dossiers: the thirteen questions tick by, two answers, the outcome Zelfstandig and the signature that draws itself. */
+/** Dossiers, short: the person and the outcome Zelfstandig. How the dossier works comes further down (#dossier). */
 export function DossierPane({ p, live }: PaneProps) {
   const text = useText();
   const d = tour.dossier;
-  const ticks = (list: number[]) => (
-    <span className="flex flex-wrap justify-end gap-1">
-      {list.map((at) => (
-        <i key={at} className={cx("size-3.5 rounded-[4px] ring-[1.5px] ring-inset ring-interactive", live && "transition-colors duration-250", p >= at ? "bg-interactive" : "bg-surface")} />
-      ))}
-    </span>
-  );
   return (
     <div data-pane="dossier">
       <div className="mb-3 flex items-center gap-2.5">
@@ -197,43 +190,10 @@ export function DossierPane({ p, live }: PaneProps) {
           <small className="text-[12.5px] text-text-muted">{d.role}</small>
         </div>
       </div>
-      <div className="mb-2.5 grid gap-1.5 text-[12.5px] text-text-secondary">
-        <div className="flex items-center justify-between gap-2.5">
-          <span>{text("site.example.dossier.role")}</span>
-          {ticks(d.roleTicks)}
-        </div>
-        <div className="flex items-center justify-between gap-2.5">
-          <span>{text("site.example.dossier.person")}</span>
-          {ticks(d.personTicks)}
-        </div>
-      </div>
-      {[
-        { q: text("site.example.dossier.q1"), a: d.a1 },
-        { q: text("site.example.dossier.q2"), a: d.a2 },
-      ].map(({ q, a }) => (
-        <At key={q} p={p} live={live} at={a.at} className="mb-1.5 rounded-[10px] bg-surface-sunken px-3 py-[9px]">
-          <small className="block text-[12px] text-text-muted">{q}</small>
-          <b className="text-[13px] font-[560]">{a.text}</b>
-        </At>
-      ))}
       {/* An outcome of a dossier: one of the places where green belongs. */}
       <At p={p} live={live} at={d.outcomeAt} className="my-2.5 grid gap-0.5 rounded-[10px] bg-outcome-independent-bg px-3 py-2.5 ring-1 ring-inset ring-outcome-independent-br">
         <b className="font-[680] text-outcome-independent-fg">{text("site.home.dossier.outcome.independent")}</b>
         <span className="text-[12.5px] text-text-secondary">{text("site.home.dossier.independent")}</span>
-      </At>
-      <At p={p} live={live} at={d.signedAt} className="grid grid-cols-[96px_minmax(0,1fr)_auto] items-center gap-3 rounded-[10px] px-3 py-2 ring-1 ring-inset ring-border-subtle">
-        <svg viewBox="0 0 160 40" aria-hidden="true" className="h-7 w-24 fill-none stroke-text-primary stroke-2 [stroke-linecap:round] [stroke-linejoin:round]">
-          <path
-            pathLength={1}
-            d="M6 30c10-16 18-24 22-20s-8 22-2 20 12-18 18-16-4 14 2 13 10-12 16-11 2 10 8 9 16-10 26-9 20 2 30 0"
-            className={cx("[stroke-dasharray:1]", live && "transition-[stroke-dashoffset] delay-150 duration-[1400ms] ease-out", p >= d.signedAt ? "[stroke-dashoffset:0]" : "[stroke-dashoffset:1]")}
-          />
-        </svg>
-        <div className="min-w-0">
-          <b className="block text-[13px] font-[620]">{text("site.home.dossier.signed", { name: d.name })}</b>
-          <small className="text-[12px] text-text-muted">{text("site.example.dossier.signedVia", { day: d.signedOn })}</small>
-        </div>
-        <span className="rounded-[7px] bg-interactive-subtle px-2.5 py-[5px] text-[12px] font-semibold whitespace-nowrap text-interactive">{text("site.home.dossier.proof")}</span>
       </At>
     </div>
   );

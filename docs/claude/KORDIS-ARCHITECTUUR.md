@@ -2781,3 +2781,10 @@ Het meeste is papier, wit en grijs. Paars is voor wat je kunt doen, wat gekozen 
 3. De uitkomst twijfel.
 
 Niet rood: iets wat dichtbij is, zoals een eerste shift binnen 14 dagen (dat is `--text-primary` of paars); Bezet in je agenda of bij de beschikbaarheid per shift (donkergrijs); Twee keer ingepland op het Planbord (donkergrijs omlijnd, met het woord). Er is één rood, dat van `proef/app-E.css`. Een stap die rood toont, noemt welk van de drie gevallen het is. Keuze van Claude bij de ombouw; Pascal kan hem omdraaien.
+
+### 3.148 Home F: vastzetten alleen als het past, en geen verzonnen uitspraak (29-12, O.17b)
+
+- **Een verhaal dat met het scrollen meeloopt** (het dossier en de rollen op Home) zet zich alleen vast als de inhoud in het scherm past, gemeten terwijl het meeloopt (`useScrollStory` in `src/site/pages/home/play.ts`). Past het niet, dan staat het als een gewoon blok onder elkaar. Een andere schermmaat probeert het opnieuw. Waarom: een vastgezet blok dat groter is dan het scherm laat een deel nooit zien.
+- **De uitspraak van een pilotbedrijf** staat in `fixtures.ts` als `quote` en is leeg. Zolang hij leeg is, toont Home niets op die plek. Pascal vult hem in zodra hij een echte uitspraak heeft, met toestemming. Waarom: Kordis verzint geen uitspraak.
+- **Het voorbeeld Iemand ziek** is een gewoon onderdeel met knoppen, niet in `SiteWindow`: dat venster is voor een schermlezer verborgen, en dit voorbeeld moet je met het toetsenbord kunnen doorklikken.
+

@@ -155,7 +155,7 @@ export function BoardDepth() {
               </div>
               <MiniBoard />
             </div>
-            <figcaption className="mt-3 text-[13px] leading-5 text-text-muted">{text("site.example.caption")}</figcaption>
+            <figcaption className="mt-3 text-[13px] leading-5 text-text-muted">{text("site.home.board.caption")}</figcaption>
           </figure>
         </div>
       </div>

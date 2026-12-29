@@ -189,6 +189,7 @@ De ombouw staat in `docs/claude/KORDIS-OMBOUWPLAN.md`. Deze stappen wachten op j
 9. **De linkpagina voor een nieuwe leverancier** (P.12, ARCHITECTUUR 3.107), voor de pilot afloopt. Tijdens de pilot gaat `mail.crew.supplierInvite` niet: je voegt alleen een leverancier toe die al met Kordis werkt en Crew leveren aan heeft. Na de pilot krijgt een ander adres een mail met Uitnodiging bekijken. Kies dan waar die knop heen gaat: welke pagina, met registreren als bedrijf en daarna Crew leveren aan. Een route van een linkpagina verandert nooit meer nadat er een mail mee is verstuurd, dus deze keuze is moeilijk terug te draaien.
 10. ~~**Het Startpunt: cijfers of niet.**~~ Besloten op 26-12: het Startpunt krijgt cijfers zoals de proef. Dat wordt stap D.7c, met een nieuwe E1.
 11. **De documenten van één uitvraag nalezen** (U.1, 27-12), voordat U.2 begint: J16 Uitvragen, J2 Inplannen met akkoord, D4, F7, F8 voor de zzp'er, J10 tot en met J13 voor de leverancier, en de teksten `ask.*`, `askAnswer.*`, `crewAsk.*` en `mail.ask.*`. Het ontwerp staat in `docs/superpowers/specs/2026-12-27-uitvragen-design.md`.
+12. **Een uitspraak van een pilotbedrijf voor Home** (O.17b, 29-12). Op Home staat een plek voor een uitspraak; zolang die leeg is, toont Home niets. Geef de woorden, de naam en het bedrijf, met toestemming van die persoon, dan zet ik hem in `src/site/pages/home/fixtures.ts` (`quote`).
 
 ## 8. Juridisch
 

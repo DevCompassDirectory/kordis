@@ -189,6 +189,6 @@ export const eBoard: EBoardRow[] = [
   { name: "Anna Bakker", bars: [{ from: 1, to: 2, label: "Lowlands Opbouw", state: "fixed" }, { from: 5, to: 7, label: "Festival Zuid", state: "fixed" }] },
   { name: "Mark Jansen", bars: [{ from: 5, to: 6, label: "Festival Zuid", state: "provisional" }] },
   { name: "Kees Bos", bars: [{ from: 1, to: 3, label: "Expo Hal 3", state: "fixed" }, { from: 7, to: 7, label: "Afbouw", state: "fixed" }] },
-  { name: "Daan Kok", bars: [{ from: 3, to: 4, label: "Beurs Noord", state: "provisional" }, { from: 4, to: 5, label: "Festival Zuid", state: "double" }] },
+  { name: "Daan Kok", bars: [{ from: 4, to: 5, label: "Beurs Noord", state: "provisional" }, { from: 5, to: 6, label: "Festival Zuid", state: "double" }] },
   { name: null, bars: [{ from: 6, to: 6, label: "Podiumbouwer", state: "open" }] },
 ];
