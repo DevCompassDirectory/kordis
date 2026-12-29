@@ -66,7 +66,7 @@ describe("SiteFrame", () => {
     expect(screen.getByRole("main")).toHaveTextContent("inhoud");
     const header = screen.getAllByRole("navigation", { name: "Hoofdmenu" })[0]!;
     expect(within(header).getByRole("link", { name: "Zo werkt het" })).toHaveAttribute("href", "/#hoe");
-    expect(within(header).getByRole("link", { name: "Functies" })).toHaveAttribute("href", "/functies");
+    expect(within(header).getByRole("button", { name: "Functies" })).toBeInTheDocument();
     expect(within(header).getByRole("button", { name: "Voor wie" })).toBeInTheDocument();
     expect(within(header).getByRole("link", { name: "Prijzen" })).toHaveAttribute("href", "/prijzen");
     expect(within(header).getAllByRole("link", { name: "Inloggen" })[0]).toHaveAttribute("href", "/inloggen");
@@ -149,6 +149,22 @@ describe("SiteFrame", () => {
     await user.keyboard("{Escape}");
     expect(audience).toHaveAttribute("aria-expanded", "false");
     expect(audience).toHaveFocus();
+  });
+
+  it("opens Functies as a small sheet with Alle functies and the pages of the modules, and a link shuts it", async () => {
+    stubReducedMotion(true);
+    const { user } = renderUi(<SiteFrame>{null}</SiteFrame>);
+    const features = screen.getByRole("button", { name: "Functies" });
+    await user.click(features);
+    expect(features).toHaveAttribute("aria-expanded", "true");
+    const sheet = document.getElementById(features.getAttribute("aria-controls")!)!;
+    expect(within(sheet).getAllByRole("link").map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+      ["Alle functies", "/functies"],
+      ["Mensen en dossiers", "/functies/mensen-en-dossiers"],
+      ["Planning", "/functies/planning"],
+    ]);
+    await user.click(within(sheet).getByRole("link", { name: "Planning" }));
+    expect(features).toHaveAttribute("aria-expanded", "false");
   });
 
   it("starts with the link Naar de inhoud, to main, where the opening of the page stands", async () => {

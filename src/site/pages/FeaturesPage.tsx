@@ -1,18 +1,15 @@
 import { useText } from "~/core/i18n/useText";
-import { statusLabelKey } from "~/core/status/labels";
-import { Button } from "~/core/ui";
-import { Section } from "~/site/blocks/Section";
-import { AppExample } from "~/site/examples/AppExample";
-import { PlanningSketch } from "~/site/examples/PlanningSketch";
+import type { RoadmapStage } from "~/core/status/enums";
+import { featureHref, type FeatureAnchor } from "~/site/anchors";
+import { NewsletterLink } from "~/site/blocks/NewsletterBlock";
 import { PilotEnd } from "~/site/blocks/PilotEnd";
+import { RoadmapStageBadge } from "~/site/blocks/RoadmapStageBadge";
+import { Section } from "~/site/blocks/Section";
+import { Timeline, type TimelineItem } from "~/site/blocks/Timeline";
 import { PrimaryCta } from "~/site/frame/PrimaryCta";
 import { SiteFrame } from "~/site/frame/SiteFrame";
-import { moduleBodyKey, moduleTitleKey, siteModules } from "~/site/modules";
-import { ExampleTabs } from "./features/ExampleTabs";
-import { FunctionTiles } from "./features/FunctionTiles";
-import { LaterModules } from "./features/LaterModules";
-import { NewsletterLink } from "~/site/blocks/NewsletterBlock";
-import { ModuleBar } from "./features/ModuleBar";
+import { type SiteModule, functionBodyKey, functionTitleKey, moduleBodyKey, moduleTitleKey, siteModules } from "~/site/modules";
+import { type PlanningAnchor, planningHref } from "~/site/planningAnchors";
 import { sitePageMeta } from "~/site/seo";
 
 /** The title, the description and the fixed address (ARCHITECTUUR 3.33). */
@@ -20,65 +17,59 @@ export function meta() {
   return sitePageMeta("features");
 }
 
-// A2 Functies: the product as a timeline (A02 3). A bar with the eight modules stays in view; under
-// it a block per stage, each in its own build: what is there with examples from the app, the next
-// step with a sketch, and what comes later as quiet cards. No date and no price for what is not there.
+const stages: RoadmapStage[] = ["available", "building", "next", "later"];
+
+/** The anchor of a function on the page of its module, for the two modules with a page. */
+function functionHref(module: SiteModule, name: string): string | undefined {
+  if (module.key === "core") return featureHref(name as FeatureAnchor);
+  if (module.key === "planning") return planningHref(name as PlanningAnchor);
+  return undefined;
+}
+
+// A2 Functies in E (O.18, OMBOUWPLAN B.14): the opening with the four stages, then the product as one
+// timeline with lines. What is there has its functions as links to their anchors; what comes later has only
+// the names, quieter, folded in on a phone. No date and no price for what is not there, and no example.
 export default function FeaturesPage() {
   const text = useText();
-  const core = siteModules.find((module) => module.key === "core")!;
-  const planning = siteModules.find((module) => module.key === "planning")!;
+  const items: TimelineItem[] = siteModules.map((module) => ({
+    key: module.key,
+    id: module.anchor,
+    title: text(moduleTitleKey(module.key)),
+    body: text(moduleBodyKey(module.key)),
+    stage: module.stage,
+    href: module.page,
+    children: module.functions.map((name) => ({
+      title: text(functionTitleKey(module.key, name)),
+      body: module.describedFunctions ? text(functionBodyKey(module.key, name)) : undefined,
+      href: module.stage === "later" ? undefined : functionHref(module, name),
+    })),
+  }));
   return (
     <SiteFrame page="features">
       <Section
-        layout="hero"
+        layout="intro-split"
         title={text("site.features.title")}
         lead={text("site.features.lead")}
         actions={<PrimaryCta size="lg" placement="features-hero" />}
-        media={<AppExample name="person-steps" animate />}
-      />
-
-      <ModuleBar />
-
-      <div id={core.anchor} data-module={core.key} data-stage={core.stage} className="scroll-mt-32">
-        <Section
-          layout="split"
-          eyebrow={text(statusLabelKey.roadmap_stage[core.stage])}
-          title={text(moduleTitleKey(core.key))}
-          lead={text(moduleBodyKey(core.key))}
-          actions={core.page && <Button href={core.page}>{text("site.features.more")}</Button>}
-          below={<FunctionTiles module={core} />}
-        >
-          {/* No example with a rate here: an amount in an example reads as a suggested price (CLAUDE.md). */}
-          <ExampleTabs
-            module={core.key}
-            tabs={[
-              { name: "passport", fn: "passport" },
-              { name: "question", fn: "dossier" },
-              { name: "outcomes", fn: "outcome" },
-              { name: "foreign", fn: "abroad" },
-            ]}
-          />
-        </Section>
-      </div>
-
-      <div id={planning.anchor} data-module={planning.key} data-stage={planning.stage} className="scroll-mt-32">
-        <Section
-          layout="spotlight"
-          eyebrow={text(statusLabelKey.roadmap_stage[planning.stage])}
-          title={text(moduleTitleKey(planning.key))}
-          lead={text(moduleBodyKey(planning.key))}
-          actions={planning.page && <Button href={planning.page}>{text("site.features.more")}</Button>}
-          media={<PlanningSketch animate />}
-          below={<FunctionTiles module={planning} compact />}
-        />
-      </div>
-
-      <Section layout="cards" title={text("site.stage.later")}>
-        <LaterModules />
-        <NewsletterLink className="mt-8" />
+      >
+        <div data-legend="" className="mt-[clamp(2.5rem,5vw,4rem)] flex flex-wrap items-center gap-x-3 gap-y-2.5">
+          <p className="m-0 mr-2 text-[14.5px] text-text-secondary">{text("site.features.legend")}</p>
+          <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+            {stages.map((stage) => (
+              <li key={stage}>
+                <RoadmapStageBadge stage={stage} />
+              </li>
+            ))}
+          </ul>
+        </div>
       </Section>
 
-      <Section layout="quiet" title={text("site.features.limit.title")} lead={text("site.features.limit.body")} />
+      <Section layout="head" line title={text("site.features.timeline.title")}>
+        <Timeline variant="roadmap" items={items} moreLabel={text("site.features.more")} foldLabel={text("site.features.show")} />
+        <NewsletterLink className="mt-12" />
+      </Section>
+
+      <Section layout="head" line title={text("site.features.limit.title")} lead={text("site.features.limit.body")} />
 
       <PilotEnd placement="features-end" />
     </SiteFrame>

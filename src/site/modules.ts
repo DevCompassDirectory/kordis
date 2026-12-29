@@ -70,7 +70,7 @@ export const siteModules: readonly SiteModule[] = [
     key: "planning",
     anchor: "planning",
     icon: CalendarRange,
-    stage: "building",
+    stage: "available",
     inCore: true,
     page: href("featuresPlanning"),
     describedFunctions: true,

@@ -1,4 +1,4 @@
-import { act, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type SectionLayout, sectionOrderErrors } from "~/site/blocks/Section";
 import { stubIntersection, stubReducedMotion } from "~/test/browser";
@@ -34,41 +34,52 @@ describe("Functies", () => {
     expect(text).not.toMatch(/\bQ[1-4]\b|kwartaal|binnenkort/i);
   });
 
-  it("has no price at all, also in none of the examples behind the tabs", async () => {
-    const { container, user } = renderFeatures();
-    for (const tab of [...container.querySelectorAll<HTMLButtonElement>("[role=tab]")]) {
-      await user.click(tab);
-      expect(container.textContent).not.toMatch(/€|euro|per maand|\d per dag/i);
-    }
+  it("has no price at all", () => {
+    const { container } = renderFeatures();
+    expect(container.textContent).not.toMatch(/€|euro|per maand|\d per dag/i);
   });
 
-  it("shows the eight modules in the order of A02, with the stage of A02", () => {
+  it("names nothing that is not built yet: no Kosten, Help, Google or Outlook, Wisselen or Ik kom erop terug (B.13)", () => {
     const { container } = renderFeatures();
-    expect(modules(container).map((node) => [node.dataset.module, node.dataset.stage])).toEqual([
-      ["core", "available"],
-      ["planning", "building"],
-      ["hours", "later"],
-      ["materials", "later"],
-      ["event", "later"],
-      ["accreditation", "later"],
-      ["ticketing", "later"],
-      ["rental", "later"],
+    const copy = container.querySelector("main")!.textContent ?? "";
+    expect(copy).not.toMatch(/kosten|raming|\bhelp\b|kennisbank|google|outlook|wissel|erop terug/i);
+  });
+
+  it("shows the eight modules in the order of A02 as one timeline, Planning now Beschikbaar in de pilot", () => {
+    const { container } = renderFeatures();
+    expect(modules(container).map((node) => [node.dataset.module, node.dataset.stage, node.id])).toEqual([
+      ["core", "available", "mensen-en-dossiers"],
+      ["planning", "available", "planning"],
+      ["hours", "later", "uren-en-facturatie"],
+      ["materials", "later", "materiaal"],
+      ["event", "later", "evenement"],
+      ["accreditation", "later", "accreditatie"],
+      ["ticketing", "later", "ticketing"],
+      ["rental", "later", "verhuur-en-offertes"],
     ]);
-    expect(within(modules(container)[1]!).getByText("Hier werken we aan")).toBeInTheDocument();
+    expect(within(modules(container)[1]!).getByText("Beschikbaar in de pilot")).toBeInTheDocument();
     expect(modules(container)[1]!).toHaveTextContent("Hoort bij de kern.");
   });
 
-  it("links to a longer page only from Mensen en dossiers and Planning", () => {
+  it("shows the four stages under the opening", () => {
+    const { container } = renderFeatures();
+    const legend = container.querySelector("[data-legend]")!;
+    expect(legend).toHaveTextContent("Wat de standen betekenen");
+    expect([...legend.querySelectorAll("[data-stage]")].map((node) => node.getAttribute("data-stage"))).toEqual(["available", "building", "next", "later"]);
+  });
+
+  it("links every function of Mensen en dossiers and Planning to its anchor, and Lees meer to the page", () => {
     const { container } = renderFeatures();
     const [core, planning, ...later] = modules(container);
-    expect(within(core!).getByRole("link", { name: /Lees meer/ })).toHaveAttribute("href", "/functies/mensen-en-dossiers");
-    expect(within(planning!).getByRole("link", { name: /Lees meer/ })).toHaveAttribute("href", "/functies/planning");
-    for (const module of later) {
-      expect(module.querySelector("a, img, [data-example], [data-sketch]")).toBeNull();
-      expect(module.querySelector("[data-function]")).toBeNull();
-    }
+    expect(within(core!).getByRole("link", { name: "Lees meer" })).toHaveAttribute("href", "/functies/mensen-en-dossiers");
+    expect(within(planning!).getByRole("link", { name: "Lees meer" })).toHaveAttribute("href", "/functies/planning");
     expect(core!.querySelectorAll("[data-function]")).toHaveLength(12);
     expect(planning!.querySelectorAll("[data-function]")).toHaveLength(10);
+    expect(within(core!).getByRole("link", { name: "De uitvraag" })).toHaveAttribute("href", "/functies/mensen-en-dossiers#uitvraag");
+    expect(within(planning!).getByRole("link", { name: "Het planbord" })).toHaveAttribute("href", "/functies/planning#planbord");
+    for (const module of later) {
+      expect(module.querySelector("a, img, [data-example], [data-sketch], [data-function]")).toBeNull();
+    }
   });
 
   it("folds in the functions of a later module on a phone, with a button to show them", () => {
@@ -79,47 +90,19 @@ describe("Functies", () => {
     expect(summary.closest(".sm\\:hidden")).not.toBeNull();
   });
 
-  it("keeps the bar with the eight modules in their order, each a link to its block", () => {
-    const { container } = renderFeatures();
-    const bar = screen.getByRole("navigation", { name: "Wat de standen betekenen" });
-    const links = within(bar).getAllByRole("link");
-    expect(links.map((link) => link.getAttribute("href"))).toEqual(modules(container).map((node) => `#${node.id}`));
-    expect(links[1]).toHaveTextContent("Planning, Hier werken we aan");
-  });
-
-  it("stands still with less motion: everything shown, the sketch full, the examples do not move on", () => {
-    vi.useFakeTimers();
+  it("stands still with less motion: nothing waits to be revealed", () => {
     const { container } = renderFeatures(true);
     expect(container.querySelectorAll("[data-reveal=waiting]")).toHaveLength(0);
-    expect(container.querySelector("[data-sketch]")).toHaveAttribute("data-filled", "true");
-    const tab = () => container.querySelector("[role=tab][aria-selected=true] [data-tab-name]")!.textContent;
-    const first = tab();
-    act(() => vi.advanceTimersByTime(30_000));
-    expect(tab()).toBe(first);
-    vi.useRealTimers();
   });
 
-  it("with motion, fills the sketch in view and moves the examples on until a tab is picked", async () => {
-    vi.useFakeTimers();
-    const { container, view } = renderFeatures(false);
-    expect(container.querySelector("[data-sketch]")).not.toHaveAttribute("data-filled");
-    act(() => view.enterAll());
-    expect(container.querySelector("[data-sketch]")).toHaveAttribute("data-filled", "true");
-    const tab = () => container.querySelector("[role=tab][aria-selected=true] [data-tab-name]")!.textContent;
-    expect(tab()).toBe("Werk-paspoort");
-    act(() => vi.advanceTimersByTime(6000));
-    expect(tab()).toBe("De vragen en het dossier");
-    act(() => (container.querySelectorAll<HTMLButtonElement>("[role=tab]")[3]!).click());
-    act(() => vi.advanceTimersByTime(30_000));
-    expect(tab()).toBe("Buitenland");
-    vi.useRealTimers();
-  });
-
-  it("never has the same build or a coloured background twice in a row, and one h1", () => {
+  it("never has the same build twice in a row without a line, and one h1", () => {
     const { container } = renderFeatures();
-    const layouts = [...container.querySelectorAll("section[data-layout]")].map((node) => node.getAttribute("data-layout") as SectionLayout);
-    expect(layouts).toEqual(["hero", "split", "spotlight", "cards", "quiet", "end"]);
-    expect(sectionOrderErrors(layouts)).toEqual([]);
+    const blocks = [...container.querySelectorAll<HTMLElement>("section[data-layout]")].map((node) => ({
+      layout: node.getAttribute("data-layout") as SectionLayout,
+      line: node.hasAttribute("data-line"),
+    }));
+    expect(blocks.map((block) => block.layout)).toEqual(["intro-split", "head", "head", "end"]);
+    expect(sectionOrderErrors(blocks)).toEqual([]);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
   });
 

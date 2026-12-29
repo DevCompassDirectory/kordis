@@ -337,6 +337,7 @@ Na de pilot heet de afsluiting `site.end.title.open` (hoofdstuk 1), zonder regel
 | `site.features.title` | Alles voor een evenement op een plek |
 | `site.features.lead` | Kordis begint bij mensen en dossiers en groeit van daaruit verder. Hier zie je wat er is, waar we aan werken en wat er nog komt. |
 | `site.features.legend` | Wat de standen betekenen |
+| `site.features.timeline.title` | Wat er is en wat er komt |
 | `site.features.more` | Lees meer |
 | `site.features.show` | Toon de functies |
 | `site.features.limit.title` | Wat Kordis niet doet |
@@ -354,11 +355,11 @@ Na de pilot heet de afsluiting `site.end.title.open` (hoofdstuk 1), zonder regel
 | `site.features.core.passport.title` | Werk-paspoort |
 | `site.features.core.passport.body` | Certificaten, verzekeringen en gegevens als ondernemer, een keer bijhouden en meenemen naar elke klus. |
 | `site.features.core.terms.title` | Kennismaken en de vaste afspraak |
-| `site.features.core.terms.body` | De zzp'er biedt zijn prijs en voorwaarden aan. Een keer vastleggen en tekenen. |
+| `site.features.core.terms.body` | De zzp'er biedt zijn prijs en voorwaarden aan, per rol. Een keer vastleggen en tekenen. |
 | `site.features.core.project.title` | Project en rollen |
 | `site.features.core.project.body` | Een project met de rollen die je nodig hebt, met een eigen naam en eigen vereiste certificaten. |
 | `site.features.core.inquiry.title` | De uitvraag |
-| `site.features.core.inquiry.body` | Een lijst met projecten naar je netwerk. Ieder zegt wat hij kan, jij wijst toe. |
+| `site.features.core.inquiry.body` | Een uitvraag per project naar je netwerk. Ieder zegt per shift ja of nee, en tot wanneer zijn ja geldt. |
 | `site.features.core.hire.title` | Iemand inhuren |
 | `site.features.core.hire.body` | Uitnodigen op e-mailadres. De zzp'er ziet eerst de klus en de afspraken. |
 | `site.features.core.dossier.title` | De vragen en het dossier |
@@ -388,13 +389,13 @@ Na de pilot heet de afsluiting `site.end.title.open` (hoofdstuk 1), zonder regel
 | `site.features.planning.shifts.title` | Projectdagen en shifts |
 | `site.features.planning.shifts.body` | Een project in dagen en shifts, met tijden. |
 | `site.features.planning.team.title` | Team samenstellen |
-| `site.features.planning.team.body` | Eigen mensen direct, zzp'ers uitnodigen, crew aanvragen. |
+| `site.features.planning.team.body` | Wie ja zei, zet je op zijn plek. Je eigen mensen plan je direct in. |
 | `site.features.planning.staff.title` | Eigen personeel |
 | `site.features.planning.staff.body` | Je eigen medewerkers in dezelfde planning, zonder uitnodiging en zonder dossier. |
 | `site.features.planning.crew.title` | Crew aanvragen |
 | `site.features.planning.crew.body` | Een aantal mensen met een rol vragen bij een leverancier, die namen teruggeeft. |
 | `site.features.planning.replacement.title` | Vervanging |
-| `site.features.planning.replacement.body` | Meldt iemand zich af, dan zie je wie de rol heeft en beschikbaar is. |
+| `site.features.planning.replacement.body` | Meldt iemand zich af, dan draagt hij een vervanger voor, of kies je zelf wie de rol heeft en kan. |
 | `site.features.planning.board.title` | Het planbord |
 | `site.features.planning.board.body` | Per week wie op welk project staat, met gaten en botsingen. |
 | `site.features.planning.chat.title` | Praten met het team |

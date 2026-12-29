@@ -161,7 +161,8 @@ Dit document zegt waar we staan, wat er is besloten en wat de volgende stappen z
 | O.16 | gebouwd op 29-12: Home in de volgorde van E met `HomeIntro`, `PlanStage`, `BeforeAfter`, `TourSteps`, `HoldBlock`, `LeaveBlock`, het Planbord, `RolesGrid`, `DossierBlock` en `PilotEnd` met Gebouwd vanuit de praktijk. TEKSTEN-SITE 2 opnieuw uit E, A01 opnieuw. `Doors`, `DossierHalves`, `MoreCards` en `RoadAhead` weg |
 | O.17 | gebouwd op 29-12: de rondleiding op `#hoe` (`Tour`, `TourStep`, `TourWindow`, vier panelen) en het Planbord in de diepte op `#planbord` (`BoardDepth`, zaadwaarde 150127). De hoogtes in de varianten `tour:` en `depth:`, na het laden nog een keer naar het anker. Woorden van de vensters in `site.example.*` |
 | O.17b | gebouwd op 29-12: Home naar homepage F (`proef/bezoeker/home-F.html`). Herken je dit?, Iemand ziek?, de telefoon in de opening, het dossier en de rollen die meelopen met het scrollen, de knop halverwege, de lege plek voor een uitspraak. `npm run check` slaagt; nagekeken op 320, 375, 768, 1024, 1280 en 1440. Wacht op Pascal |
-| Volgende | O.18: de lijst van beweringen en Functies (OMBOUWPLAN Deel H). U.8b, U.8c en U.8d blijven open voor OG Opruimen |
+| O.18 | gebouwd op 29-12: Functies in E als een tijdlijn met lijnen, Planning op Beschikbaar in de pilot, Functies in de kop als klein uitklapmenu met Alle functies, Mensen en dossiers en Planning, en de lijst van beweringen in ARCHITECTUUR 3.148. `npm run check` slaagt; nagekeken op 375 en 1280 in licht en donker. Wacht op Pascal |
+| Volgende | O.19: Mensen en dossiers (A3) in E. U.8b, U.8c en U.8d blijven open voor OG Opruimen |
 
 ## 1. Waar we staan
 

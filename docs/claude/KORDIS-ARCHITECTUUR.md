@@ -454,7 +454,7 @@ Voor de host en de maildienst doen we bij de stap een voorstel met een naam. Pas
 | De stand | de pagina leest de stand van Planning uit `site/modules.ts` en toont hem direct onder de titel (`Section` heeft daarvoor `badge`). Wordt het Hier werken we aan, dan verandert alleen dat woord. Wat er bij Beschikbaar verandert, bouwen we als het zover is |
 | De knop | alleen de primaire actie van de site, in het blok Wil je meedenken. In de opening staat geen knop. De link naar de nieuwsbrief komt bij V.15 |
 | Een gedeelde opbouw | Mensen en dossiers en Planning hebben dezelfde opbouw: `site/blocks/FeatureParts.tsx` zet de onderdelen naast een inhoudsopgave die meeloopt (vanaf 980 pixels), en `site/blocks/FeaturePart.tsx` is een onderdeel: anker, icoon met nummer, kop, uitleg en beeld, wisselend van kant. `CoreSketch.tsx` heeft `SketchFigure`, de lijst van elke schets. Planning heeft daarnaast het blok Waarom het aansluit, omdat A04 3 dat vraagt |
-| Het menu van Functies | Functies in de kop is een groot uitklapmenu over de breedte van de kop (`site/frame/FeaturesMenu.tsx`): per module met een eigen pagina de naam als link naar die pagina, de stand, en elke functie met haar icoon als link naar haar anker. De modules krijgen ruimte naar hun aantal functies, en elke rij is even hoog (56 pixels, een naam op hoogstens twee regels). Onderaan de modules die later komen, elk naar haar blok op Functies, en rechts Alle functies naar `/functies`. Openen met klik of Enter, sluiten met Escape, een klik ernaast of een link. De lijst komt uit `site/modules.ts`, dus een nieuwe module of functie komt er vanzelf in |
+| Het menu van Functies | Vervangen door 3.148 (29-12): een klein blad met Alle functies en de pagina's van de modules. |
 | Voor wie | elke pagina in het menu heeft een icoon en een korte regel (`site.nav.audience.*.body`) |
 | Het menu op een telefoon | Functies en Voor wie zijn kopjes met hun links eronder, elk met icoon: Alle functies en de pagina's van de modules, en de drie pagina's van Voor wie. De losse functies staan daar niet, dat zou het menu te lang maken |
 
@@ -2782,7 +2782,29 @@ Het meeste is papier, wit en grijs. Paars is voor wat je kunt doen, wat gekozen 
 
 Niet rood: iets wat dichtbij is, zoals een eerste shift binnen 14 dagen (dat is `--text-primary` of paars); Bezet in je agenda of bij de beschikbaarheid per shift (donkergrijs); Twee keer ingepland op het Planbord (donkergrijs omlijnd, met het woord). Er is één rood, dat van `proef/app-E.css`. Een stap die rood toont, noemt welk van de drie gevallen het is. Keuze van Claude bij de ombouw; Pascal kan hem omdraaien.
 
-### 3.148 Home F: vastzetten alleen als het past, en geen verzonnen uitspraak (29-12, O.17b)
+### 3.148 Wat de site belooft, en het menu Functies (29-12, O.18)
+
+**De lijst van beweringen.** Elke bewering op de site is waar in de app van die dag (OMBOUWPLAN B.13). Wat nog niet gebouwd is, staat nergens op de site; de tekst komt erbij in de stap die het bouwt. De test van Functies controleert dat er geen woord van zo'n onderdeel op de pagina staat.
+
+| Bewering | Op de site | Staat er nu | Stap die het waarmaakt |
+|---|---|---|---|
+| Planning is Beschikbaar in de pilot | Functies, Planning, het menu Functies | ja | gebouwd (P, U en R) |
+| Een uitvraag per project, ja per shift, en tot wanneer een ja geldt | Functies (De uitvraag), Home | ja | gebouwd (U.2 tot en met U.9, 0113) |
+| Afmelden met een vervanger | Functies (Vervanging), Home (Iemand ziek?) | ja | gebouwd (R.1 tot en met R.4) |
+| De vaste afspraak per rol | Functies (Kennismaken en de vaste afspraak) | ja | gebouwd (0114) |
+| Wat in je eigen agenda bezet is, telt als niet beschikbaar | Functies (De eigen agenda) | ja, alleen dat | gebouwd (P.17, het agenda-adres) |
+| Akkoord en tekenen in een knop, Vastleggen en laten tekenen in een knop | nergens | nee | Deel C |
+| Kosten met een raming | nergens | nee | O.54 |
+| Help met de kennisbank en de ? | nergens | nee | O.66 |
+| Ik kom erop terug | nergens | nee | O.69 |
+| Een vraag om te wisselen | nergens | nee | O.72 |
+| Agenda's van Google en Outlook, twee kanten op | nergens | nee | O.74 tot en met O.76 |
+
+**Het menu Functies.** Dit vervangt de regel Het menu van Functies bij 3.21. Functies in de kop is een klein blad zoals Voor wie: Alle functies, en daarna elke module met een eigen pagina (nu Mensen en dossiers en Planning), zonder regel eronder (B.4). De lijst komt uit `site/modules.ts`, dus een module die een pagina krijgt, staat er vanzelf in. Op een telefoon zijn het links onder het kopje Functies in het blad Menu. Een losse functie krijgt geen eigen pagina: zij staat als anker op de pagina van haar module.
+
+**Functies (A2).** Een opening `intro-split` met de vier standen eronder, dan een tijdlijn met lijnen voor alle acht modules (`Timeline` als roadmap): bij wat er is de functies als lijst met een lijn ertussen, elk een link naar haar anker; bij wat later komt alleen de namen, rustiger, en op een telefoon ingeklapt achter Toon de functies. Geen voorbeeld uit de app op Functies: die staan op Home en op de pagina's van de modules.
+
+### 3.150 Home F: vastzetten alleen als het past, en geen verzonnen uitspraak (29-12, O.17b)
 
 - **Een verhaal dat met het scrollen meeloopt** (het dossier en de rollen op Home) zet zich alleen vast als de inhoud in het scherm past, gemeten terwijl het meeloopt (`useScrollStory` in `src/site/pages/home/play.ts`). Past het niet, dan staat het als een gewoon blok onder elkaar. Een andere schermmaat probeert het opnieuw. Waarom: een vastgezet blok dat groter is dan het scherm laat een deel nooit zien.
 - **De uitspraak van een pilotbedrijf** staat in `fixtures.ts` als `quote` en is leeg. Zolang hij leeg is, toont Home niets op die plek. Pascal vult hem in zodra hij een echte uitspraak heeft, met toestemming. Waarom: Kordis verzint geen uitspraak.

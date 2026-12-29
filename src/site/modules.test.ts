@@ -5,7 +5,7 @@ import { functionBodyKey, functionTitleKey, moduleBodyKey, moduleTitleKey, siteM
 describe("the modules", () => {
   it("are in the order of A02, with Planning in the core and being built, and no next step yet", () => {
     expect(siteModules.map((module) => module.key)).toEqual(["core", "planning", "hours", "materials", "event", "accreditation", "ticketing", "rental"]);
-    expect(siteModules.find((module) => module.key === "planning")!.stage).toBe("building");
+    expect(siteModules.find((module) => module.key === "planning")!.stage).toBe("available");
     expect(siteModules.filter((module) => module.inCore).map((module) => module.key)).toEqual(["core", "planning"]);
     // A module becomes the next step once it has a page of its own (A02 5): none has one yet.
     expect(siteModules.filter((module) => module.stage === "next")).toHaveLength(0);

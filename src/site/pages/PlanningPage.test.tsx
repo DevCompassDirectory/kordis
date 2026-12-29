@@ -26,12 +26,12 @@ const a04 = ["dagen", "team", "personeel", "crew", "ziek", "planbord", "chat", "
 const parts = (container: HTMLElement) => [...container.querySelectorAll<HTMLElement>("main article[data-part]")];
 
 describe("Planning", () => {
-  it("shows the stage right under the title, and it is Hier werken we aan, from the list of modules", () => {
+  it("shows the stage right under the title, and it is Beschikbaar in de pilot, from the list of modules", () => {
     const { container } = renderPlanning();
     const opening = container.querySelector("section[data-layout=hero]")!;
     expect(within(opening as HTMLElement).getByRole("heading", { level: 1 })).toHaveTextContent("Planning");
-    expect(opening).toHaveTextContent("Hier werken we aan");
-    expect(siteModules.find((module) => module.key === "planning")!.stage).toBe("building");
+    expect(opening).toHaveTextContent("Beschikbaar in de pilot");
+    expect(siteModules.find((module) => module.key === "planning")!.stage).toBe("available");
   });
 
   it("says that Planning is part of the core, and sends you to Prijzen for what that costs", () => {

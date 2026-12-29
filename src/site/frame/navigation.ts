@@ -2,6 +2,7 @@ import type { TextKey } from "~/core/i18n/resources";
 import { href } from "~/core/routing/paths";
 import { BLOG_IN_MENU_FROM, type SiteMode, siteMode } from "~/site/config";
 import { learnArticles, posts } from "~/site/content";
+import { moduleTitleKey, siteModules } from "~/site/modules";
 
 export interface NavLink {
   key: TextKey;
@@ -29,13 +30,25 @@ const audience: NavGroup = {
   ],
 };
 
+/**
+ * Functies (O.18): Alle functies, then every module with a page of its own. The list comes from site/modules.ts,
+ * so a module that gets its page appears here by itself. No line under a link, as Voor wie (B.4).
+ */
+const features: NavGroup = {
+  key: "site.nav.features",
+  children: [
+    { key: "site.nav.features.all", to: href("features") },
+    ...siteModules.filter((module) => module.page).map((module) => ({ key: moduleTitleKey(module.key), to: module.page! })),
+  ],
+};
+
 const blogShown = (postCount: number) => postCount >= BLOG_IN_MENU_FROM;
 
-/** The links in the header of E (B.4): Zo werkt het, Functies, Voor wie and Prijzen. Inloggen stands apart. */
+/** The links in the header of E (B.4): Zo werkt het, Functies and Voor wie as small sheets, and Prijzen. Inloggen stands apart. */
 export function siteNavigation(): NavItem[] {
   return [
     { key: "site.nav.how", to: onHome("hoe") },
-    { key: "site.nav.features", to: href("features") },
+    features,
     audience,
     { key: "site.nav.pricing", to: href("pricing") },
   ];

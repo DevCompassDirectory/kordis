@@ -1,20 +1,30 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import type { RoadmapStage } from "~/core/status/enums";
-import { cx, focusRing } from "~/core/ui";
+import { Disclosure, cx, focusRing } from "~/core/ui";
 import { useInView, useReducedMotion } from "~/site/motion";
 import { body, h3 } from "./heading";
 import { RoadmapStageBadge } from "./RoadmapStageBadge";
 
+export interface TimelineChild {
+  title: string;
+  /** A later module only has the names of its functions (ARCHITECTUUR 3.19). */
+  body?: string;
+  /** The anchor of the function on the page of its module. */
+  href?: string;
+}
+
 export interface TimelineItem {
   key: string;
+  /** The anchor of the item on the page, such as planning on Functies. Never changes once it is on the site. */
+  id?: string;
   title: string;
   body: ReactNode;
   /** Only in a roadmap. There is no field for a date: a stage never has one (COMPONENTS 7.2). */
   stage?: RoadmapStage;
   href?: string;
   /** The functions under a module. */
-  children?: Array<{ title: string; body: string }>;
+  children?: TimelineChild[];
   media?: ReactNode;
 }
 
@@ -23,6 +33,8 @@ export interface TimelineProps {
   items: TimelineItem[];
   /** The word of the link to an item, such as Lees meer. */
   moreLabel?: string;
+  /** On a phone the functions of a later module fold in behind this button, such as Toon de functies (A02 5). */
+  foldLabel?: string;
 }
 
 const STEP_MS = 1800;
@@ -72,7 +84,39 @@ function Steps({ items }: { items: TimelineItem[] }) {
   );
 }
 
-function Roadmap({ items, moreLabel }: { items: TimelineItem[]; moreLabel?: string }) {
+function Functions({ items, later }: { items: TimelineChild[]; later: boolean }) {
+  if (later) {
+    // Only the names, quiet, and no links: nothing here can be used yet.
+    return (
+      <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1.5 p-0">
+        {items.map((child) => (
+          <li key={child.title} className="text-[14.5px] leading-[1.55] text-text-muted">
+            {child.title}
+          </li>
+        ))}
+      </ul>
+    );
+  }
+  return (
+    // The list with lines of E (B.14): a line between the functions, the name and one sentence.
+    <ul className="m-0 list-none border-t border-border-subtle p-0">
+      {items.map((child) => (
+        <li key={child.title} data-function="" className="border-b border-border-subtle py-3 text-[15px] leading-[1.6] text-text-secondary">
+          {child.href ? (
+            <Link to={child.href} className={cx("rounded-sm font-semibold text-text-primary no-underline hover:text-interactive", focusRing)}>
+              {child.title}
+            </Link>
+          ) : (
+            <strong className="font-semibold text-text-primary">{child.title}</strong>
+          )}
+          {child.body && <span className="mt-0.5 block">{child.body}</span>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Roadmap({ items, moreLabel, foldLabel }: { items: TimelineItem[]; moreLabel?: string; foldLabel?: string }) {
   return (
     <ol className="m-0 flex list-none flex-col p-0">
       {items.map((item) => {
@@ -80,10 +124,12 @@ function Roadmap({ items, moreLabel }: { items: TimelineItem[]; moreLabel?: stri
         return (
           <li
             key={item.key}
+            id={item.id}
+            data-module={item.key}
             data-stage={item.stage}
             // E (B.6): a thin line down the side with a point per module, no cards.
             className={cx(
-              "relative grid gap-6 pb-12 pl-9 last:pb-0 md:grid-cols-[1fr_1.1fr]",
+              "relative grid scroll-mt-8 gap-x-[clamp(2rem,5vw,4.5rem)] gap-y-5 pb-14 pl-9 last:pb-0 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]",
               "before:absolute before:top-3 before:bottom-0 before:left-[7px] before:w-px before:bg-border-subtle last:before:hidden",
             )}
           >
@@ -103,23 +149,32 @@ function Roadmap({ items, moreLabel }: { items: TimelineItem[]; moreLabel?: stri
               {item.stage && <RoadmapStageBadge stage={item.stage} />}
               <h3 className={cx(h3, "mt-3", later && "text-text-secondary")}>{item.title}</h3>
               <div className={cx(body, "mt-2")}>{item.body}</div>
-              {item.children && item.children.length > 0 && (
-                <ul className="m-0 mt-4 grid list-none gap-2.5 p-0">
-                  {item.children.map((child) => (
-                    <li key={child.title} className="relative pl-[22px] text-[15px] leading-[1.6] text-text-secondary before:absolute before:top-[0.75em] before:left-0 before:h-0.5 before:w-2.5 before:bg-interactive">
-                      <strong className="font-semibold text-text-primary">{child.title}</strong> {child.body}
-                    </li>
-                  ))}
-                </ul>
-              )}
               {item.href && moreLabel && (
                 <Link to={item.href} className={cx("mt-4 inline-block rounded-sm text-[15px] font-semibold no-underline", focusRing)}>
                   {moreLabel}
                 </Link>
               )}
             </div>
+            {item.children && item.children.length > 0 && (
+              <div className="min-w-0">
+                {later && foldLabel ? (
+                  <>
+                    <div className="sm:hidden">
+                      <Disclosure summary={foldLabel}>
+                        <Functions items={item.children} later />
+                      </Disclosure>
+                    </div>
+                    <div className="hidden sm:block">
+                      <Functions items={item.children} later />
+                    </div>
+                  </>
+                ) : (
+                  <Functions items={item.children} later={later} />
+                )}
+              </div>
+            )}
             {/* What comes later has no picture (DESIGN-SITE 6). */}
-            {item.media && !later && <div className="min-w-0">{item.media}</div>}
+            {item.media && !later && !item.children?.length && <div className="min-w-0">{item.media}</div>}
           </li>
         );
       })}
@@ -128,6 +183,6 @@ function Roadmap({ items, moreLabel }: { items: TimelineItem[]; moreLabel?: stri
 }
 
 /** One block with two uses: the four steps of a job on Home, and the product on Functies (COMPONENTS 7.2). */
-export function Timeline({ variant, items, moreLabel }: TimelineProps) {
-  return variant === "steps" ? <Steps items={items} /> : <Roadmap items={items} moreLabel={moreLabel} />;
+export function Timeline({ variant, items, moreLabel, foldLabel }: TimelineProps) {
+  return variant === "steps" ? <Steps items={items} /> : <Roadmap items={items} moreLabel={moreLabel} foldLabel={foldLabel} />;
 }

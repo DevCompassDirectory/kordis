@@ -4,7 +4,7 @@
 |---|---|
 | Route | `/functies` |
 | Voor wie | een bezoeker die wil weten wat erin zit en waar Kordis naartoe gaat |
-| Fase | V. Gebouwd als tijdlijn op 19-12 in stap V.5, wacht op nakijken |
+| Fase | O. Opnieuw gebouwd in E op 29-12 in stap O.18, wacht op nakijken |
 | Flows | SI-1 |
 
 ## 1. Functie
@@ -17,9 +17,9 @@ Uit de kop van de site of van Home. Daarna naar de uitgebreide pagina van een mo
 
 ## 3. Wat erop staat
 
-1. **Opening.** Titel, een zin over de richting (alles voor een evenement op een plek, te beginnen met mensen en dossiers), en de primaire actie.
-2. **Een legenda** met de vier standen: Beschikbaar in de pilot, Hier werken we aan, Volgende stap, Komt later.
-3. **De tijdlijn.** Een verticale lijn die meeloopt bij het scrollen. Elke module is een groot punt met zijn naam, zijn stand en een zin. Daaronder de functies als kleine punten, elk met een kop en een of twee zinnen. Bij een module met een uitgebreide pagina staat de knop Lees meer.
+1. **Opening** (`intro-split`). Titel, een zin over de richting (alles voor een evenement op een plek, te beginnen met mensen en dossiers), en de primaire actie.
+2. **Een legenda** direct onder de opening, met de vier standen: Beschikbaar in de pilot, Hier werken we aan, Volgende stap, Komt later.
+3. **De tijdlijn, Wat er is en wat er komt.** Een dunne verticale lijn met per module een punt, de stand, de naam en een zin. Rechts de functies als lijst met een lijn ertussen, elk een link naar haar anker op de pagina van de module. Bij een module met een uitgebreide pagina staat de link Lees meer. Bij een module die later komt alleen de namen van de functies, rustiger getekend. Daaronder de link naar de nieuwsbrief.
 4. **De grens.** Kordis stelt geen prijzen voor, verwerkt geen betalingen tussen partijen en wijst geen mensen toe.
 5. **Afsluiting** met de primaire actie.
 
@@ -28,7 +28,7 @@ Uit de kop van de site of van Home. Daarna naar de uitgebreide pagina van een mo
 | Module | Stand | Functies eronder | Uitgebreide pagina |
 |---|---|---|---|
 | Mensen en dossiers | Beschikbaar in de pilot | werk-paspoort, kennismaken en de vaste afspraak, project en rollen, de uitvraag, iemand inhuren, de vragen en het dossier, de uitkomst, vastleggen en tekenen, buitenland, ketens, documenten laten tekenen, de bundel | A3 |
-| Planning | Volgende stap | projectdagen en shifts, team samenstellen, eigen personeel inplannen, crew aanvragen bij een leverancier, vervanging als iemand zich afmeldt, het planbord over alle projecten, chat met het team, de eigen agenda twee kanten op, een project hergebruiken, samen terugkijken na afloop | A4 |
+| Planning | Beschikbaar in de pilot | projectdagen en shifts, team samenstellen, eigen personeel inplannen, crew aanvragen bij een leverancier, vervanging als iemand zich afmeldt, het planbord over alle projecten, chat met het team, de eigen agenda twee kanten op, een project hergebruiken, samen terugkijken na afloop | A4 |
 | Uren en facturatie | Komt later | uren invullen en akkoord geven, een conceptfactuur uit de uren en de afspraak, toeslagen, uren van eigen personeel en crew, rapportages | nog niet |
 | Materiaal | Komt later | voorraad, keuringen en certificaten met vervaldatum, uitgifte en inname, onderhoud op gebruik | nog niet |
 | Evenement | Komt later | fases en zones, offertes van leveranciers, op- en afbouw met tijdslots, gedeeld materieel, callsheets, verblijf en maaltijden | nog niet |
@@ -54,6 +54,8 @@ De functies van Mensen en dossiers staan in de volgorde waarin het werk loopt. D
 - **Een bezoeker die op een latere module wacht.** Bij elke module die later komt, staat de link Houd me op de hoogte, naar de nieuwsbrief. Die komt bij V.15 (ARCHITECTUUR 3.19).
 - **Wat er aan de gebouwde pagina verandert.** De vijf kaarten en de lijst met verwachte data verdwijnen. De tijdlijn komt ervoor in de plaats. De uitgebreide pagina per module (`/functies/:slug`) blijft.
 - **De tijdlijn op Home toont de vier stappen van inhuren.** Dat is een andere tijdlijn: die van een klus. Deze is die van het product. Dezelfde bouwsteen.
+
+Besloten op 29-12 (O.18): Planning is gebouwd en staat op Beschikbaar in de pilot. Functies in de kop is een klein uitklapmenu met Alle functies en de pagina's van de modules (ARCHITECTUUR 3.148). Een losse functie krijgt geen eigen pagina. Wat nog niet gebouwd is, zoals Kosten of de agenda's van Google en Outlook, staat niet op Functies.
 
 ## 9. Open punten
 
