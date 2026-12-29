@@ -150,7 +150,7 @@ export function AskSent({
                         const asked = ask.items.length - r.skip.length;
                         return (
                           <Row key={r.recipientId} data-ask-recipient={r.recipientId}>
-                            <Avatar name={r.name} tone="sky" />
+                            <Avatar name={r.name} />
                             <span className="flex min-w-0 flex-1 flex-col">
                               <span className="text-[14px] leading-5 font-medium">{r.name}</span>
                               <span className="text-[13px] leading-5 text-text-secondary">
@@ -177,7 +177,7 @@ export function AskSent({
                           const word = s.state ? supplierWord[s.state] : undefined;
                           return (
                             <Row key={s.requestId ?? s.supplierConnectionId} data-ask-supplier={s.requestId ?? undefined}>
-                              <Avatar name={s.name} tone="lila" />
+                              <Avatar name={s.name} />
                               <span className="flex min-w-0 flex-1 flex-col">
                                 <span className="text-[14px] leading-5 font-medium">
                                   {s.name}
@@ -191,7 +191,7 @@ export function AskSent({
                                   ].filter(Boolean).join(" · ")}
                                 </span>
                               </span>
-                              {word && <Pill tone={s.state === "names" ? "lila" : "neutral"} className="max-sm:hidden">{text(word)}</Pill>}
+                              {word && <Pill tone={s.state === "names" ? "neutral" : "neutral"} className="max-sm:hidden">{text(word)}</Pill>}
                               {canEdit && ask.state === "sent" && ask.canAct && s.state !== "declined" && s.state !== "closed" && (
                                 <RowMenu
                                   name={s.name}

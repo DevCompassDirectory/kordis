@@ -69,7 +69,7 @@ export function StaffRow({
       {text("network.row.expiring")}
     </CertificateFlag>
   ) : null;
-  const lead = <Avatar name={row.name} size="md" tone="pink" />;
+  const lead = <Avatar name={row.name} size="md" />;
   const primary = (
     <span
       data-staff={row.id}

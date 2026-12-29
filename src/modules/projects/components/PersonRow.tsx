@@ -166,7 +166,6 @@ export function PersonRow({
       // In Inhuur the name opens his panel, and the avatar is sky as on Per dag and in Wie: one colour for
       // the people you hire on every view (staff pink, crew lila).
       onOpen={place === "team" ? onOpen : undefined}
-      avatarTone={place === "team" ? "sky" : undefined}
       since={person.invitedOn ?? undefined}
       roles={first ? [roleName(first)] : []}
       // In Dossiers the group above the row already names his role (groupByRole goes by the first role), so the

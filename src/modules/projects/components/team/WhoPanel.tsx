@@ -236,7 +236,7 @@ export function WhoPanel({
               {list.map((p) => (
                 <ListRow
                   key={p.memberId}
-                  lead={<Avatar name={p.name} size="md" tone="pink" />}
+                  lead={<Avatar name={p.name} size="md" />}
                   primary={
                     <CandidateWho
                       id={p.memberId}
@@ -289,7 +289,7 @@ export function WhoPanel({
             {list.map((p) => (
               <ListRow
                 key={p.connectionId}
-                lead={<Avatar name={p.name} size="md" tone="sky" />}
+                lead={<Avatar name={p.name} size="md" />}
                 primary={
                   <CandidateWho
                     id={p.connectionId}

@@ -174,10 +174,10 @@ describe("The shell (D.5, ARCHITECTUUR 3.114)", () => {
     );
   });
 
-  it("shows a count in the rail as a pink badge", () => {
+  it("shows a count in the rail as a purple badge (O.6)", () => {
     frame("Projecten");
     const item = document.querySelector("[data-rail-item]")!;
     expect(item.textContent).toContain("3");
-    expect(item.querySelector(".bg-accent-pink-fg")).toBeTruthy();
+    expect(item.querySelector(".bg-interactive")).toBeTruthy();
   });
 });

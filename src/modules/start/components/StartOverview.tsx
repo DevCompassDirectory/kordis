@@ -64,7 +64,6 @@ export function StartStats({
               : text("start.stat.running.none")
           }
           icon={<FolderOpen />}
-          tone="brand"
           href={href("projects")}
         />
         <StatCard
@@ -76,7 +75,6 @@ export function StartStats({
               : text("start.stat.open.none")
           }
           icon={<Users />}
-          tone="sky"
           href={
             figures.urgent
               ? href("projectTeam", { id: figures.urgent.projectId })
@@ -90,7 +88,6 @@ export function StartStats({
             total: figures.dossiersTotal,
           })}
           icon={<CalendarRange />}
-          tone="pink"
           href={href("dossiers")}
         />
         <StatCard
@@ -98,7 +95,6 @@ export function StartStats({
           value={String(toSign ?? 0)}
           note={text("start.stat.sign.note")}
           icon={<FileSignature />}
-          tone="lila"
           href={href("signing")}
         />
       </StatRow>
@@ -177,8 +173,6 @@ export function StartOccupancy({ figures }: { figures: StartFigures }) {
   );
 }
 
-const tones = ["lila", "pink", "sky"] as const;
-
 export function StartUpcoming({ figures }: { figures: StartFigures }) {
   const text = useText();
   return (
@@ -198,7 +192,7 @@ export function StartUpcoming({ figures }: { figures: StartFigures }) {
         </p>
       ) : (
         <ul className="m-0 list-none p-0">
-          {figures.upcoming.map((p, i) => {
+          {figures.upcoming.map((p) => {
             const share =
               p.total > 0
                 ? Math.min(100, Math.round((p.filled / p.total) * 100))
@@ -226,7 +220,6 @@ export function StartUpcoming({ figures }: { figures: StartFigures }) {
                   <Avatar
                     name={p.name}
                     size="sm"
-                    tone={tones[i % tones.length]}
                   />
                   <span className="flex min-w-0 flex-col">
                     <span className="truncate text-[14px] leading-5 font-medium">

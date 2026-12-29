@@ -39,7 +39,7 @@ export function PrimaryCta({
       onClick={() => trackCta(pathname, placement)}
     >
       <Button
-        variant={tone === "on-brand" ? "inverse" : "primary"}
+        variant={tone === "on-brand" ? "secondary" : "primary"}
         size={size}
         href={action.to}
       >

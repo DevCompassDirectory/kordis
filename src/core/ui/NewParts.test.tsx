@@ -12,7 +12,7 @@ import { Tooltip } from "./Tooltip";
 describe("Pill", () => {
   it("never breaks and never shrinks: the text is cut instead", () => {
     renderUi(
-      <Pill tone="pink" dot>
+      <Pill tone="brand" dot>
         Vraagt aandacht van de planner
       </Pill>,
     );

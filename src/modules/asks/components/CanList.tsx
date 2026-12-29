@@ -82,7 +82,7 @@ export function CanList({ live, lapsed, open, manager, shiftName, selected, onTo
                   </Checkbox>
                 </span>
               )}
-              <Avatar name={e.name} tone={e.kind === "crew" ? "lila" : "sky"} />
+              <Avatar name={e.name} />
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="text-[14px] leading-5 font-medium [overflow-wrap:anywhere]">{e.name}</span>
                 <Meta entry={e} full={full} manager={manager} now={now} />

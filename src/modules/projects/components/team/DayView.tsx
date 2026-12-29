@@ -99,11 +99,11 @@ function DayState({
         {filled}/{total}
       </span>
       {open > 0 ? (
-        <Pill tone="pink" dot>
+        <Pill tone="brand" dot>
           {text("team.day.open", { count: open })}
         </Pill>
       ) : asked > 0 ? (
-        <Pill tone="sky">{text("team.day.asked", { count: asked })}</Pill>
+        <Pill tone="neutral">{text("team.day.asked", { count: asked })}</Pill>
       ) : (
         <Pill tone="brand">{text("team.day.full")}</Pill>
       )}

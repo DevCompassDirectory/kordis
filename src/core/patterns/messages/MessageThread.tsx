@@ -465,7 +465,7 @@ function MessageItem({
             message.own ? "self-end" : "self-start",
           )}
         >
-          {!message.own && <Avatar name={message.name} size="md" tone="sky" />}
+          {!message.own && <Avatar name={message.name} size="md" />}
           <div
             className={cx(
               "flex min-w-0 flex-col gap-0.5 px-3.5 py-2",

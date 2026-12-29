@@ -112,7 +112,7 @@ export default function CompaniesPage() {
         actions={
           <>
             <PrimaryCta size="lg" placement="companies-end" />
-            <Button size="lg" variant="inverse" href={href("pricing")}>
+            <Button size="lg" variant="secondary" href={href("pricing")}>
               {text("site.cta.pricing")}
             </Button>
           </>

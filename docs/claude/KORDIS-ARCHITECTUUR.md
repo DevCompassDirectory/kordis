@@ -2152,6 +2152,8 @@ Gebouwd in P.14, migratie `0086_chat_messages.sql`, met de functies `start-conve
 | Het getal in het menu | `Badge` is donkerroze (`--accent-pink-fg`) met lichte tekst, zodat het 4.5:1 haalt; het lichtere roze van de proef haalde dat niet |
 | De donkere band van de site | de `ink`-tokens blijven tot D.10, als de site het verloop krijgt |
 
+> Sinds O.6 (29-12) is de teller paars en heeft iedereen dezelfde avatar in tint met paarse letters; roze, blauw en lila zijn weg (3.146, DESIGN 4.1).
+
 ### 3.114 De schil (26-12, D.5)
 
 | Onderwerp | Keuze |
@@ -2239,6 +2241,8 @@ Pascal liet D.7d en D.7e achter elkaar bouwen zonder tussenronde; hij kijkt ze s
 | Een paneel rechts | de lijst loopt altijd over de hele breedte. Wat je opent, komt als `SidePanel` over de lijst (Eigen personeel, Afspraken met crew-leveranciers), en het open paneel staat in het adres (3.120) |
 | Instellingen | elk blok als kaart, met de tabs en de kaarten in een kolom van hoogstens 880 pixels (3.120). Passen de tabs niet, dan schuiven ze opzij, vervaagt de rand waar er meer is, en staat de tab waar je bent in beeld |
 | Een persoon in het netwerk (E12) | een avatar voor de naam in de kop, zoals het tegeltje van een project |
+
+> Sinds O.6 (29-12) hebben eigen personeel en leveranciers dezelfde avatar; het woord ernaast zegt wie het is (3.146).
 
 ### 3.120 De bedrijfspagina's opnieuw nagelopen (26-12, na D.7e)
 

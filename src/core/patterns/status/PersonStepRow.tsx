@@ -5,7 +5,6 @@ import type { PersonStep } from "~/core/status/enums";
 import { type PersonStepInput, personStepText } from "~/core/status/personStep";
 import {
   Avatar,
-  type AvatarProps,
   Button,
   cx,
   focusRing,
@@ -18,8 +17,6 @@ export interface PersonStepRowProps {
   step: PersonStep;
   /** The name opens the person, such as his panel on Inhuur. Then the name is a button. */
   onOpen?: () => void;
-  /** The accent of the avatar, such as sky for the people on Inhuur as on Per dag. Never says anything. */
-  avatarTone?: AvatarProps["tone"];
   /** Who it waits for: the first name in "Wacht op Mark", or the company for the worker. */
   waitingOn?: string;
   /** A day, for "Uitgenodigd, sinds". */
@@ -58,7 +55,6 @@ export function PersonStepRow({
   person,
   step,
   onOpen,
-  avatarTone,
   waitingOn,
   since,
   roles = [],
@@ -170,7 +166,6 @@ export function PersonStepRow({
           name={person.name}
           src={person.avatarUrl}
           size="md"
-          tone={avatarTone}
         />
       }
       primary={who}

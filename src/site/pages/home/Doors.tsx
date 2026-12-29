@@ -15,7 +15,7 @@ export function Doors() {
       <div data-door="companies" className={cx(door, "bg-interactive text-on-interactive")}>
         <h3 className={cx(h2, "text-[clamp(24px,3vw,32px)]")}>{text("site.home.doors.companies.title")}</h3>
         <p className="m-0 mt-3.5 mb-7 flex-1 text-[17px] leading-[1.6] opacity-90">{text("site.home.doors.companies.body")}</p>
-        <Button variant="inverse" href={href("forCompanies")}>
+        <Button variant="secondary" href={href("forCompanies")}>
           {text("site.home.doors.companies.link")}
         </Button>
       </div>

@@ -48,7 +48,7 @@ export function PairedBarChart({
         <span className="inline-flex items-center gap-1.5">
           <span
             aria-hidden="true"
-            className="size-2 rounded-full bg-accent-lila-fg/40"
+            className="size-2 rounded-full bg-chart-needed"
           />
           {secondLabel}
         </span>
@@ -87,7 +87,7 @@ export function PairedBarChart({
                 />
                 <span
                   aria-hidden="true"
-                  className="block w-full max-w-5 rounded-t-[4px] bg-accent-lila-fg/40"
+                  className="block w-full max-w-5 rounded-t-[4px] bg-chart-needed"
                   style={{ height: share(g.second) }}
                 />
               </li>

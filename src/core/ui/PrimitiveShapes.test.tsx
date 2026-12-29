@@ -64,28 +64,22 @@ describe("Modal", () => {
 });
 
 describe("Pill", () => {
-  it("has no outline in any tone, neutral included", () => {
+  it("neutral has a faint inner line, brand and alert have none (O.6)", () => {
     renderUi(
       <>
         <Pill>Concept</Pill>
         <Pill tone="brand">Loopt</Pill>
-        <Pill tone="pink">3 open</Pill>
-        <Pill tone="sky">Uitgenodigd</Pill>
-        <Pill tone="lila">Via leverancier</Pill>
+        <Pill tone="alert">Te laat</Pill>
       </>,
     );
-    for (const name of [
-      "Concept",
-      "Loopt",
-      "3 open",
-      "Uitgenodigd",
-      "Via leverancier",
-    ]) {
+    expect(screen.getByText("Concept").closest("[data-pill]")!.className).toMatch(word("border-border-faint"));
+    for (const name of ["Loopt", "Te laat"]) {
       const pill = screen.getByText(name).closest("[data-pill]")!;
       expect(pill.className).toMatch(word("border-transparent"));
       expect(pill.className).not.toMatch(/\bborder-border-/);
     }
   });
+
 });
 
 describe("InlineNotice", () => {

@@ -1,22 +1,21 @@
 import { cx } from "./focus";
 
 export interface AvatarProps {
+  /** The name of the person, or for shape open the text the open place stands for. */
   name: string;
   src?: string | null;
-  size?: "sm" | "md" | "lg";
-  /** The accent of the initials (DESIGN 4.13). Never says anything about the person. */
-  tone?: "pink" | "sky" | "lila";
+  /** The fixed sizes of E (O.6): sm 22, md 28, lg 32, xl 52, bar 30 for the top bar. A module sets no size of its own. */
+  size?: "sm" | "md" | "lg" | "xl" | "bar";
+  /** Open is a dashed circle for an open place, without initials. */
+  shape?: "person" | "open";
 }
 
-const tones = {
-  pink: "bg-accent-pink-bg text-accent-pink-fg",
-  sky: "bg-accent-sky-bg text-accent-sky-fg",
-  lila: "bg-accent-lila-bg text-accent-lila-fg",
-};
 const sizes = {
-  sm: "size-5 text-[10px]",
+  sm: "size-[22px] text-[10px]",
   md: "size-7 text-[11px]",
-  lg: "size-10 text-[14px]",
+  bar: "size-[30px] text-[11.5px]",
+  lg: "size-8 text-[12px]",
+  xl: "size-[52px] text-[17px]",
 };
 
 /** The first letter of the first and the last word of a name. */
@@ -29,25 +28,20 @@ export function initials(name: string): string {
 }
 
 /**
- * A photo, or the initials. The name always stands next to an avatar, so the avatar itself is
- * hidden from a screen reader (KORDIS-DESIGN 9.3).
+ * A photo, or the initials in tint with purple letters, the same for everyone: an avatar says nothing about the
+ * person (KORDIS-DESIGN 4.13, O.6). The name always stands next to it, so it is hidden from a screen reader (9.3).
  */
-export function Avatar({ name, src, size = "md", tone = "pink" }: AvatarProps) {
+export function Avatar({ name, src, size = "md", shape = "person" }: AvatarProps) {
   const classes = cx(
     "inline-grid flex-none place-items-center overflow-hidden rounded-full font-semibold",
     sizes[size],
   );
+  if (shape === "open")
+    return <span aria-hidden="true" data-avatar="open" className={cx(classes, "border-[1.5px] border-dashed border-border-strong bg-transparent")} />;
   if (src)
-    return (
-      <img
-        src={src}
-        alt=""
-        aria-hidden="true"
-        className={cx(classes, "object-cover")}
-      />
-    );
+    return <img src={src} alt="" aria-hidden="true" className={cx(classes, "object-cover")} />;
   return (
-    <span aria-hidden="true" className={cx(classes, tones[tone])}>
+    <span aria-hidden="true" className={cx(classes, "bg-surface-tint text-interactive")}>
       {initials(name)}
     </span>
   );

@@ -345,7 +345,7 @@ function DossierBody({ dossier, notice }: { dossier: Dossier; notice: string[] }
                       ? "brand"
                       : dossier.state === "withdrawn"
                         ? "neutral"
-                        : "lila"
+                        : "neutral"
                   }
                 >
                   {text(`status.dossier.${dossier.state}`)}

@@ -401,7 +401,7 @@ export default function ProjectAskTab() {
                                 {text("ask.places.yes", { count: p.yes })}
                               </span>
                             )}
-                            <span className="text-[13px] leading-5 font-semibold whitespace-nowrap text-accent-pink-fg tabular-nums">
+                            <span className="text-[13px] leading-5 font-semibold whitespace-nowrap text-interactive tabular-nums">
                               {text("ask.places.open", { count: p.open })}
                             </span>
                           </span>

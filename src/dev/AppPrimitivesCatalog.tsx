@@ -118,21 +118,36 @@ export function AppPrimitivesCatalog() {
 
   return (
     <ToastProvider>
-      <Section title="v2: Pill, Badge, Avatar (DESIGN 2.6, 4.3, 4.13, 5.4)">
+      <Section title="E: Pill, Badge, Avatar (DESIGN 2.6, 4.3, 4.13, 5.4)">
         <div className={row}>
           <Pill tone="brand" dot>Loopt</Pill>
-          <Pill tone="sky" dot>Gepland</Pill>
-          <Pill tone="pink">Vraagt aandacht</Pill>
-          <Pill tone="lila">Crew</Pill>
+          <Pill dot>Gepland</Pill>
+          <Pill tone="alert">Te laat</Pill>
+          <Pill>Crew</Pill>
           <Pill>Concept</Pill>
           <span className="inline-flex w-[120px]">
-            <Pill tone="pink">Een heel lang label dat afkapt</Pill>
+            <Pill tone="brand">Een heel lang label dat afkapt</Pill>
           </span>
           <Badge count={3} label="3 ongelezen" />
           <Badge count={140} label="140 ongelezen" />
           <Avatar name="Pascal Meers" />
-          <Avatar name="Sanne de Vries" tone="sky" />
-          <Avatar name="Tim Smit" tone="lila" />
+          <Avatar name="Sanne de Vries" />
+          <Avatar name="Tim Smit" />
+          <Badge count={4} variant="soft" />
+          <Avatar name="Open plek" shape="open" />
+          <Avatar name="Anna Bakker" size="sm" />
+          <Avatar name="Anna Bakker" size="bar" />
+          <Avatar name="Anna Bakker" size="lg" />
+          <Avatar name="Anna Bakker" size="xl" />
+        </div>
+        <div className={row}>
+          <Button variant="primary">Bevestigen</Button>
+          <Button>Kiezen</Button>
+          <Button size="sm">Klein</Button>
+          <Button variant="link">+ Rol</Button>
+          <Button variant="link-muted">Alles gelezen</Button>
+          <Button variant="danger">Verwijderen</Button>
+          <Button variant="primary" size="xl">Meld je aan als pilot</Button>
         </div>
       </Section>
 

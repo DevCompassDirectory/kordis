@@ -123,7 +123,7 @@ export function TeamPeople({
               return (
                 <ListRow
                   key={member.key}
-                  lead={<Avatar name={member.name} size="md" tone="pink" />}
+                  lead={<Avatar name={member.name} size="md" />}
                   primary={
                     <Who
                       name={member.name}
@@ -177,7 +177,7 @@ export function TeamPeople({
                 {group.people.map((p) => (
                   <ListRow
                     key={p.key}
-                    lead={<Avatar name={p.name} size="md" tone="lila" />}
+                    lead={<Avatar name={p.name} size="md" />}
                     primary={
                       <Who
                         name={p.name}

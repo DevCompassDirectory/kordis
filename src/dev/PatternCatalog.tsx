@@ -299,9 +299,9 @@ export function PatternCatalog() {
       <Section title="v2: Overzicht, StatCard, StatRow en ChartCard (11.2)">
         <StatRow>
           <StatCard label="Lopende projecten" value="4" note="2 deze week" icon={<FolderKanban />} />
-          <StatCard label="Open plekken" value="7" note="op 3 projecten" icon={<Users />} tone="pink" />
-          <StatCard label="Te ondertekenen" value="2" icon={<CalendarDays />} tone="sky" />
-          <StatCard label="Dossiers vastgelegd deze maand" value="12" tone="lila" icon={<FolderKanban />} />
+          <StatCard label="Open plekken" value="7" note="op 3 projecten" icon={<Users />} />
+          <StatCard label="Te ondertekenen" value="2" icon={<CalendarDays />} />
+          <StatCard label="Dossiers vastgelegd deze maand" value="12" icon={<FolderKanban />} />
         </StatRow>
         <ChartCard title="Bezetting per week" control={<Pill tone="neutral">Laatste 8 weken</Pill>}>
           <p className="m-0 text-[13px] text-text-muted">Hier komt de grafiek van het Startpunt (D.7).</p>

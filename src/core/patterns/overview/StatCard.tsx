@@ -8,19 +8,11 @@ export interface StatCardProps {
   value: string;
   /** A short line under the number, such as 2 deze week. */
   note?: string;
-  /** An icon on a small coloured tile. The colour says nothing about the number. */
+  /** An icon on a small tile in soft purple. The colour says nothing about the number. */
   icon?: ReactNode;
-  tone?: "brand" | "pink" | "sky" | "lila";
   /** Makes the card a way to the list behind the number. */
   href?: string;
 }
-
-const tiles = {
-  brand: "bg-interactive-subtle text-interactive",
-  pink: "bg-accent-pink-bg text-accent-pink-fg",
-  sky: "bg-accent-sky-bg text-accent-sky-fg",
-  lila: "bg-accent-lila-bg text-accent-lila-fg",
-};
 
 /** A number on an overview (KORDIS-DESIGN 11.2). Four stand in a StatRow. */
 export function StatCard({
@@ -28,11 +20,10 @@ export function StatCard({
   value,
   note,
   icon,
-  tone = "brand",
   href,
 }: StatCardProps) {
   const frame =
-    "block min-w-0 rounded-lg border border-border-subtle bg-surface-raised px-3.5 py-3 text-text-primary no-underline shadow-sm";
+    "block min-w-0 rounded-lg border border-border-subtle bg-surface-raised px-3.5 py-3 text-text-primary no-underline";
   const body = (
     <>
       <div className="flex min-w-0 items-center gap-2 text-[12px] leading-4 text-text-secondary">
@@ -40,8 +31,7 @@ export function StatCard({
           <span
             aria-hidden="true"
             className={cx(
-              "grid size-6 flex-none place-items-center rounded-[7px] [&_svg]:size-3.5",
-              tiles[tone],
+              "grid size-6 flex-none place-items-center rounded-[7px] bg-interactive-subtle text-interactive [&_svg]:size-3.5",
             )}
           >
             {icon}

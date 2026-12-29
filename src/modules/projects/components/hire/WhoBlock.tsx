@@ -65,7 +65,7 @@ export function WhoBlock({
           ) : who.kind === "email" ? (
             <>
               <div className="flex items-center gap-3">
-                <Avatar name={who.name || who.email} size="md" tone="sky" />
+                <Avatar name={who.name || who.email} size="md" />
                 <p className="m-0 min-w-0 text-[14px] leading-5 font-medium [overflow-wrap:anywhere]">
                   {who.email}
                 </p>
@@ -140,7 +140,7 @@ export function WhoBlock({
               {matches.slice(0, 8).map((c) => (
                 <ListRow
                   key={c.connectionId}
-                  lead={<Avatar name={c.personName} size="md" tone="sky" />}
+                  lead={<Avatar name={c.personName} size="md" />}
                   primary={
                     <span
                       data-candidate={c.connectionId}
@@ -206,7 +206,7 @@ function ChosenCandidate({
     >
       {/* The person as in every row of people, the facts under his name. */}
       <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2">
-        <Avatar name={candidate.personName} size="md" tone="sky" />
+        <Avatar name={candidate.personName} size="md" />
         <div className="min-w-0 self-center">
           <p className="m-0 text-[14px] leading-5 font-medium">
             {candidate.personName}

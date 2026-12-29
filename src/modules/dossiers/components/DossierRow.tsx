@@ -82,7 +82,7 @@ export function DossierRow({ row }: { row: OverviewRow }) {
                   ? "brand"
                   : row.state === "withdrawn"
                     ? "neutral"
-                    : "lila"
+                    : "neutral"
               }
             >
               {wholeDates(state)}

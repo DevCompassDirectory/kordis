@@ -180,7 +180,7 @@ describe("PersonStepRow", () => {
     );
   });
 
-  it("makes the name a button that opens the person with onOpen, and gives the avatar its tone", async () => {
+  it("makes the name a button that opens the person with onOpen, and gives the avatar the tint of E", async () => {
     const opened: string[] = [];
     const { container, user } = renderUi(
       <List columns={personStepColumns}>
@@ -188,7 +188,6 @@ describe("PersonStepRow", () => {
           person={{ name: "Mark de Wit" }}
           step="complete"
           onOpen={() => opened.push("Mark")}
-          avatarTone="sky"
         />
       </List>,
     );
@@ -201,10 +200,10 @@ describe("PersonStepRow", () => {
     const avatar = container.querySelector(
       "[data-list-lead] [aria-hidden='true']",
     )!;
-    expect(avatar.className).toContain("bg-accent-sky-bg");
+    expect(avatar.className).toContain("bg-surface-tint");
   });
 
-  it("keeps the name as text and the avatar pink without onOpen", () => {
+  it("keeps the name as text without onOpen, with the same tint", () => {
     const { container } = renderUi(
       <List columns={personStepColumns}>
         <PersonStepRow person={{ name: "Mark de Wit" }} step="complete" />
@@ -214,7 +213,7 @@ describe("PersonStepRow", () => {
     expect(
       container.querySelector("[data-list-lead] [aria-hidden='true']")!
         .className,
-    ).toContain("bg-accent-pink-bg");
+    ).toContain("bg-surface-tint");
   });
 
   it("has no action for a project lead who waits for a planner", () => {

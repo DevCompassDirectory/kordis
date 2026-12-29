@@ -167,8 +167,8 @@ Wat op een pagina staat, blijft bij die pagina. Ook daar geldt: kleine bestanden
 
 ```ts
 interface ButtonProps {
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'inverse';   // standaard: secondary. inverse: op een vlak in de merkkleur
-  size?: 'sm' | 'md' | 'lg';  // 28, 34 en 40 pixels hoog; lg is even hoog als een veld
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'link' | 'link-muted';   // standaard: secondary. danger is gevuld rood, alleen in een venster of menu. link en link-muted zijn alleen tekst (O.6)
+  size?: 'sm' | 'md' | 'lg' | 'xl';  // 30, 36, 40 en 46 pixels hoog; lg is even hoog als een veld, xl alleen op de site (O.6)
   type?: 'button' | 'submit';
   form?: string;              // het id van het formulier, voor een knop die erbuiten staat, zoals in de footer van een Modal
   block?: boolean;
@@ -236,8 +236,8 @@ interface ModalProps         { open: boolean; onClose: () => void; title: string
 type SidePanelProps = Omit<ModalProps, 'placement'>;   // een paneel van rechts, de hele hoogte (DESIGN 11.5, D.4)
 interface SplitButtonProps   { label: string; onClick: () => void; items: DropdownProps['items']; disabled?: boolean; }   // de hoofdactie met een pijltje voor de andere keuzes (D.4)
 interface TooltipProps       { content: ReactNode; children: ReactElement; side?: 'top' | 'bottom'; }   // donker, bij aanwijzen en focus, Esc sluit (DESIGN 11.6, D.4)
-interface PillProps          { tone?: 'neutral' | 'brand' | 'pink' | 'sky' | 'lila'; dot?: boolean; className?: string; children: ReactNode; }   // een label dat nooit breekt (D.4)
-interface BadgeProps         { count: number; label?: string; }   // het roze getal, nooit rood; niets bij nul, 99+ (DESIGN 5.4, D.4)
+interface PillProps          { tone?: 'neutral' | 'brand' | 'alert'; dot?: boolean; className?: string; children: ReactNode; }   // een label dat nooit breekt, rond 6; alert alleen voor te laat (O.6)
+interface BadgeProps         { count: number; label?: string; variant?: 'solid' | 'soft'; }   // het paarse getal, soft in zacht paars; nooit rood; niets bij nul, 99+ (DESIGN 5.4, O.6)
 interface ConfirmDialogProps { open: boolean; onClose: () => void; title: string; body: ReactNode; confirmVerb: string; variant?: 'default' | 'danger'; onConfirm: () => Promise<void>; }
 interface TabsProps          { tabs: Array<{ key: string; label: string; count?: number }>; active: string; onChange: (key: string) => void; variant?: 'line' | 'segmented'; end?: ReactNode; }
 // tabPanelProps(key) geeft het paneel onder Tabs de id, de rol en de koppeling met zijn tabblad (stap 0.1). end: alleen bij line
@@ -252,7 +252,7 @@ interface AccordionItemProps { title: ReactNode; meta?: ReactNode; aside?: React
 // AccordionCount is het getal met een woord rechts, neutraal (ARCHITECTUUR 3.102)
 
 interface FileDropzoneProps { accept: Array<'pdf' | 'jpg' | 'png'>; maxSizeMb?: number; onSelect: (file: File) => void; reason?: string; uploading?: boolean; }
-interface AvatarProps       { name: string; src?: string | null; size?: 'sm' | 'md' | 'lg'; tone?: 'pink' | 'sky' | 'lila'; }   // 20, 28 en 40 pixels; de kleur zegt niets over de persoon
+interface AvatarProps       { name: string; src?: string | null; size?: 'sm' | 'md' | 'lg' | 'xl' | 'bar'; shape?: 'person' | 'open'; }   // 22, 28, 32, 52 en 30 (bovenbalk); voor iedereen tint met paarse letters; open is een gestippelde cirkel (O.6)
 
 // core/ui/useToast.ts
 toast.confirm('...');                 // stil, verdwijnt vanzelf
@@ -414,7 +414,6 @@ interface PersonStepRowProps {
   person: PartyRef;                 // 4.3
   step: PersonStep;
   onOpen?: () => void;              // de naam opent de persoon, zoals zijn paneel in Inplannen; de naam is dan een knop
-  avatarTone?: AvatarProps['tone']; // het accent van de avatar, zoals sky voor de mensen in Inplannen; zegt niets
   waitingOn?: string;               // de voornaam bij "Wacht op Mark", of het bedrijf voor de zzp'er
   since?: string;                   // een dag, voor "Uitgenodigd, sinds"
   roles?: string[];

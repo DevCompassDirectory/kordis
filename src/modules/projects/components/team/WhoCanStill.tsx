@@ -173,7 +173,6 @@ export function WhoCanStill({
                 <Avatar
                   name={p.name}
                   size="md"
-                  tone={isStaff(p) ? "pink" : "sky"}
                 />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-[14px] leading-5 font-medium">

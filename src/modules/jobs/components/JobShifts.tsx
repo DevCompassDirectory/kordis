@@ -222,8 +222,8 @@ export function JobShifts({ job, picking, onChanged, footer }: {
 }
 
 /** The colour of a stand: bevestigd in the brand, what waits on him in sky, the rest neutral (D.8). */
-function shiftTone(state: ShiftState): "brand" | "sky" | "neutral" {
+function shiftTone(state: ShiftState): "brand" | "neutral" {
   if (state === "confirmed") return "brand";
-  if (state === "waiting" || state === "awaiting_times" || state === "unconfirmed") return "sky";
+  if (state === "waiting" || state === "awaiting_times" || state === "unconfirmed") return "neutral";
   return "neutral";
 }

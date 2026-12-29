@@ -59,7 +59,7 @@ function ShiftRow({
             {shift.needs.map((need) => (
               <Pill
                 key={need.roleId}
-                tone="lila"
+                tone="neutral"
               >{`${need.count} × ${roleNames.get(need.roleId) ?? ""}`}</Pill>
             ))}
           </span>

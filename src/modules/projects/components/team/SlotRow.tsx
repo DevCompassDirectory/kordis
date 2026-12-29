@@ -28,16 +28,16 @@ export interface SlotRowProps {
 }
 
 /** The colour of the label: purple for who stands, sky for who is asked, lila for crew. Never green or orange. */
-const tone: Record<SlotState, "brand" | "sky" | "lila" | "neutral"> = {
+const tone: Record<SlotState, "brand" | "neutral"> = {
   open: "neutral",
-  invited: "sky",
-  inquired: "sky",
-  requested: "sky",
-  awaiting_times: "sky",
+  invited: "neutral",
+  inquired: "neutral",
+  requested: "neutral",
+  awaiting_times: "neutral",
   employee: "brand",
   accepted: "brand",
-  crew: "lila",
-  crew_change: "lila",
+  crew: "neutral",
+  crew_change: "neutral",
   signed_off: "neutral",
 };
 
@@ -105,13 +105,6 @@ export function SlotRow({
       <Avatar
         name={name}
         size="md"
-        tone={
-          person.kind === "crew"
-            ? "lila"
-            : person.kind === "employee"
-              ? "pink"
-              : "sky"
-        }
       />
       <span className="flex min-w-0 flex-col">
         <span className="truncate text-[14px] leading-5 font-medium text-text-primary">

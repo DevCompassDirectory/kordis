@@ -16,12 +16,12 @@ import {
 
 const tagTone: Record<
   Exclude<StartGroup, "week">,
-  "brand" | "pink" | "sky" | "lila"
+  "brand" | "neutral"
 > = {
   you: "brand",
-  sign: "pink",
-  expiring: "sky",
-  others: "lila",
+  sign: "brand",
+  expiring: "neutral",
+  others: "neutral",
 };
 
 const shown = 6;

@@ -89,7 +89,7 @@ export function PendingInvites({
                 key={item.id}
                 lead={
                   company ? (
-                    <Avatar name={item.name} size="md" tone="sky" />
+                    <Avatar name={item.name} size="md" />
                   ) : undefined
                 }
                 {...(!received && company

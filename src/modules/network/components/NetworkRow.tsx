@@ -175,7 +175,7 @@ export function NetworkRow({
   return (
     <ListRow
       href={href("networkPerson", { id: row.id })}
-      lead={<Avatar name={name} size="md" tone="sky" />}
+      lead={<Avatar name={name} size="md" />}
       primary={
         <NameLine
           name={name}
@@ -245,7 +245,7 @@ export function NetworkSupplierRow({
           ? `${href("networkSuppliers")}?afspraak=${row.agreement.id}`
           : href("networkSuppliers")
       }
-      lead={<Avatar name={row.name} size="md" tone="lila" />}
+      lead={<Avatar name={row.name} size="md" />}
       primary={
         <NameLine
           name={row.name}
@@ -270,7 +270,7 @@ export function NetworkEndedRow({ row }: { row: Row }) {
   return (
     <ListRow
       href={href("networkPerson", { id: row.id })}
-      lead={<Avatar name={name} size="md" tone="sky" />}
+      lead={<Avatar name={name} size="md" />}
       primary={
         <NameLine
           name={name}

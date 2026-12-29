@@ -32,7 +32,7 @@ Sinds O.2 (29-12) zijn de tokens die van KORDIS-DESIGN v3 hoofdstuk 2, in de sti
 | Het kleine opschrift boven een kop | 13 pixels, in een label met een lichte paarse vulling |
 | Breedte | 1120 pixels, met 24 pixels marge aan de zijkant |
 | Ruimte per blok | 88 pixels boven en onder, 60 op een telefoon |
-| Hoeken | 8 tot 10 voor een knop, 12 tot 14 voor een kaart, 18 tot 20 voor een groot vlak |
+| Hoeken | 8 tot 10 voor een knop, 12 tot 14 voor een kaart, 18 tot 20 voor een groot vlak. De grote knop van de site is Button xl: 46 hoog, rond 10, gewicht 600 (O.6) |
 | Licht en donker | allebei, volgt het apparaat, met een schakelaar in de kop. Donker is sinds O.4 E omgedraaid: warm, bijna zwart papier, paars een stap lichter (ARCHITECTUUR 3.146) |
 
 Koppen breken in balans over de regels. Een paar woorden van een kop mogen het verloop van paars naar roze krijgen, niet de hele kop.

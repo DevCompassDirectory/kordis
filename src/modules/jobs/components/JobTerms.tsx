@@ -24,7 +24,7 @@ export function JobTerms({ job }: { job: Job }) {
       {/* Where the terms come from as a pill beside the title, as in the proef (D.8). */}
       <div className={jobBlockHead}>
         <h2 className={jobBlockTitle}>{text("job.terms.title")}</h2>
-        <Pill tone={job.agreement ? "lila" : "neutral"}>{text(job.agreement ? "job.terms.kind.standing" : "job.terms.kind.job")}</Pill>
+        <Pill tone={job.agreement ? "neutral" : "neutral"}>{text(job.agreement ? "job.terms.kind.standing" : "job.terms.kind.job")}</Pill>
       </div>
       {/* The h2 above already says De afspraken. */}
       <TermsSummary

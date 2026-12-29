@@ -3,9 +3,10 @@ import { Link } from "react-router";
 import { cx, focusRing } from "./focus";
 
 export interface ButtonProps {
-  /** Inverse is for a button on a surface filled with the brand colour (KORDIS-DESIGN-SITE 8). */
-  variant?: "primary" | "secondary" | "ghost" | "danger" | "inverse";
-  size?: "sm" | "md" | "lg";
+  /** Link and link-muted are text only, such as + Rol or Alles gelezen (O.6). */
+  variant?: "primary" | "secondary" | "ghost" | "danger" | "link" | "link-muted";
+  /** xl is only for the site (DESIGN-SITE, home E). */
+  size?: "sm" | "md" | "lg" | "xl";
   type?: "button" | "submit";
   /**
    * The id of the form this button belongs to, for a button outside that form, such as Opslaan in the
@@ -26,23 +27,30 @@ export interface ButtonProps {
   children: ReactNode;
 }
 
-// KORDIS-DESIGN 4.1. Danger is never filled; its hover uses --danger-bg, not an outcome colour.
+// KORDIS-DESIGN 4.1 in the style of E (O.6). Danger is filled red, and only in a dialog or a menu.
 const variants = {
   primary:
-    "border-transparent bg-interactive text-on-interactive shadow-sm hover:bg-interactive-hover",
+    "border-transparent bg-interactive text-on-interactive hover:bg-interactive-hover",
   secondary:
-    "bg-surface text-text-primary border-border-default hover:bg-surface-sunken hover:border-border-strong",
+    "bg-surface text-text-primary border-border-default hover:bg-surface-sunken hover:border-text-muted",
   ghost:
     "border-transparent bg-transparent text-text-secondary hover:bg-surface-sunken hover:text-text-primary",
-  danger: "bg-transparent text-danger-fg border-danger-br hover:bg-danger-bg",
-  inverse:
-    "border-transparent bg-on-interactive text-interactive hover:text-interactive-hover",
+  danger: "border-transparent bg-danger-fg text-on-interactive hover:brightness-90",
+  link: "border-transparent bg-transparent text-interactive hover:text-interactive-hover",
+  "link-muted": "border-transparent bg-transparent text-text-secondary hover:text-text-primary",
 };
 
 const sizes = {
-  sm: "h-7 px-2.5 text-[12px] rounded-sm",
-  md: "h-[34px] px-3.5 text-[13px] rounded-md",
-  lg: "h-10 px-[18px] text-[14px] rounded-md",
+  sm: "h-[30px] px-[11px] text-[12px] rounded-md font-strong",
+  md: "h-9 px-3.5 text-[13px] rounded-md font-strong",
+  lg: "h-10 px-[18px] text-[14px] rounded-md font-strong",
+  xl: "h-[46px] px-[22px] text-[15px] rounded-lg font-semibold",
+};
+
+/** A text button has no height or padding of its own: padding 4 0, 13 in weight 500 (link) or 400 (muted). */
+const textSizes = {
+  link: "h-auto px-0 py-1 text-[13px] font-medium",
+  "link-muted": "h-auto px-0 py-1 text-[13px] font-normal",
 };
 
 export function Button({
@@ -62,11 +70,11 @@ export function Button({
 }: ButtonProps) {
   const inactive = disabled || loading;
   const classes = cx(
-    "inline-flex items-center justify-center gap-2 whitespace-nowrap border font-medium leading-none",
+    "inline-flex items-center justify-center gap-2 whitespace-nowrap border leading-none no-underline",
     "cursor-pointer transition-colors duration-[120ms] ease-out",
     "disabled:cursor-not-allowed disabled:opacity-45",
     variants[variant],
-    sizes[size],
+    variant === "link" || variant === "link-muted" ? textSizes[variant] : sizes[size],
     block && "w-full",
     focusRing,
     className,

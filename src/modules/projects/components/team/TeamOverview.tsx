@@ -108,7 +108,7 @@ export function TeamOverview({
               <dd
                 className={
                   row.key === "open" && row.value > 0
-                    ? "m-0 text-[14px] leading-5 font-semibold text-accent-pink-fg tabular-nums"
+                    ? "m-0 text-[14px] leading-5 font-semibold text-interactive tabular-nums"
                     : "m-0 text-[14px] leading-5 font-semibold tabular-nums"
                 }
               >

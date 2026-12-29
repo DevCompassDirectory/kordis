@@ -295,7 +295,7 @@ export default function NetworkPersonPage() {
     <div data-page="network-person">
       <PageShell
         title={name}
-        mark={<Avatar name={name} size="lg" tone="sky" />}
+        mark={<Avatar name={name} size="lg" />}
         subtitle={
           [
             p.businessName,
