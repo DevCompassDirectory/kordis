@@ -694,7 +694,7 @@
   "home.dossier.others": "De andere uitkomsten:",
   "home.quote.title": "Wat een pilotbedrijf zegt",
   "home.board.caption": "Voorbeeld. Daan staat vr 15 jan op twee projecten tegelijk.",
-  "features.timeline.title": "Wat er is en wat er komt",
+  "features.timeline.title": "Wat er nog komt",
   "core.hero.label": "Een project met vier dossiers, die zich vullen",
   "core.facts.title": "De afspraken kloppen meestal wel. Ze staan alleen nergens.",
   "core.facts.1.title": "Er wordt weer gecontroleerd",
@@ -752,5 +752,10 @@
   "core.bundle.part.outcome": "De uitkomst",
   "core.bundle.part.signatures": "De handtekeningen",
   "core.bundle.part.documents": "De documenten",
-  "core.bundle.pdf": "Dossier van {name}.pdf"
+  "core.bundle.pdf": "Dossier van {name}.pdf",
+  "features.map.label": "De acht modules van Kordis: twee zijn er, een is de volgende stap, vijf komen later",
+  "features.now.title": "Dit gebruik je in de pilot",
+  "features.now.lead": "Twee modules zijn er al. Samen dragen ze een klus van de eerste vraag aan je netwerk tot een getekend dossier per persoon.",
+  "features.functions": "Wat erin zit",
+  "features.timeline.lead": "Deze modules zijn er nog niet. Ze staan in de volgorde waarin we ze bouwen, zonder datum."
 }

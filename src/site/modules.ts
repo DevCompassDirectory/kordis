@@ -76,7 +76,7 @@ export const siteModules: readonly SiteModule[] = [
     describedFunctions: true,
     functions: ["shifts", "team", "staff", "crew", "replacement", "board", "chat", "calendar", "reuse", "review"],
   },
-  { key: "hours", anchor: "uren-en-facturatie", icon: Clock, stage: "later", describedFunctions: false, functions: ["entry", "invoice", "surcharges", "staff", "reports"] },
+  { key: "hours", anchor: "uren-en-facturatie", icon: Clock, stage: "next", describedFunctions: false, functions: ["entry", "invoice", "surcharges", "staff", "reports"] },
   { key: "materials", anchor: "materiaal", icon: Package, stage: "later", describedFunctions: false, functions: ["stock", "inspections", "issue", "maintenance"] },
   { key: "event", anchor: "evenement", icon: Tent, stage: "later", describedFunctions: false, functions: ["phases", "quotes", "slots", "shared", "callsheets", "lodging"] },
   { key: "accreditation", anchor: "accreditatie", icon: BadgeCheck, stage: "later", describedFunctions: false, functions: ["workers", "parties", "guests", "gate"] },

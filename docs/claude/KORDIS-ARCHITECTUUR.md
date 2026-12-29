@@ -1575,7 +1575,7 @@ Besloten door Pascal op 24-12 (MASTERPLAN besluit 33 tot en met 36).
 | Het jaar | heeft geen kolom en geen vast bedrag meer: het is de maandprijs keer tien (`yearCents` in `site/pricing.ts`), dus € 495. Volgt de prijs in `modules`, dan volgt het jaar vanzelf. De korting op de badge blijft 17% |
 | De reserveprijs | `FALLBACK_CORE_MONTH_CENTS` is 4950. De test leest 0007 met 0067 erover, zodat de twee niet uit elkaar lopen |
 | Planning op de site | `site/modules.ts` geeft Planning de stand Hier werken we aan en het veld `inCore`, net als de kern. Planning houdt zijn eigen blok op Functies en zijn eigen pagina; `ModuleCards` op Prijzen toont alleen wat niet `inCore` is |
-| Volgende stap | er staat nu geen module op Volgende stap. Een module krijgt die stand pas als er een eigen pagina voor is (A02 5), en dat is alleen voor Planning zo. De zin in A02 dat er steeds een module de volgende stap is, is weg. Akkoord van Pascal op 24-12 |
+| Volgende stap | Uren en facturatie staat op Volgende stap, zonder eigen pagina: dat is de module die we hierna bouwen. Een eigen pagina komt als de bouw begint. Op de kaart van Functies een doorgetrokken rand met het label, op de tijdlijn de functies open, zonder links. Dit vervangt de regel van 24-12 dat Volgende stap een eigen pagina vraagt | besluit Pascal 30-12 |
 | De pagina Planning | de lead zegt dat Planning bij de kern hoort. Onder de lead een knop Wat de kern kost naar Prijzen (A04 5). Geen prijs op de pagina zelf |
 | De teksten | `site.home.road.lead`, `site.home.road.planning.body`, `site.modules.planning.body`, `site.planning.lead`, `site.pricing.company.list`, `site.pricing.modules.line`, `site.meta.featuresPlanning.description`, en nieuw `site.planning.price`. In de app vier teksten met € 49,50 |
 | Juridisch | de voorwaarden pilot 0.2 en de pilotafspraak pilot 0.3, beide geldend vanaf 24-12-2026, met de nieuwe vingerafdruk in `_shared/legal.ts`. In de pilotafspraak staat nu Alles wat in de kern zit, ook Planning, zodat er later geen derde versie voor nodig is. `register-account` en `enable-hiring` leggen de versie vast en moeten opnieuw in het project |
@@ -2818,3 +2818,10 @@ Niet rood: iets wat dichtbij is, zoals een eerste shift binnen 14 dagen (dat is 
 - **Geen schetsen meer op deze pagina.** Elk onderdeel heeft een venster met de bouwstenen van de app, allemaal in hetzelfde project Festival Zuid (`pages/core/fixtures.ts`). Geen bedragen in de nieuwe vensters.
 - **Gedeelde bouwstenen naar `src/site/blocks/`**: `ScrollStory`, `play.ts`, `storyMotion.ts` en `VowBand` (met `title` en `body` als props). Home en Mensen en dossiers gebruiken ze allebei. `ProblemFacts` verhuist naar `pages/core/`. `AppExample` krijgt een eigen titel voor de balk, `FeaturePart` kan zonder nummer en met een h3.
 - **De inhoudsopgave** licht het laatste onderdeel boven het midden van het scherm op als er geen in het midden staat (`useCurrentAnchor`). Waarom: na een sprong naar een anker of tussen twee onderdelen bleef het vorige oplichten.
+
+
+### 3.152 Functies als verhaal: wat er is groot, wat komt op de tijdlijn (29-12, na O.19)
+
+- **De opening** heeft een kaart met alle acht modules (`pages/features/ModuleMap.tsx`). Wat er is, vult zich; wat later komt, staat gestippeld en zonder stand-label, zodat het niet leest als iets wat je vandaag gebruikt.
+- **Wat er is, staat groot** in een eigen blok per module (`pages/features/ModuleNow.tsx`) met een venster uit de app: het venster van de opening van Mensen en dossiers, en Inplannen van Home voor Planning. Het anker van de module (`mensen-en-dossiers`, `planning`) blijft hetzelfde.
+- **De tijdlijn toont alleen wat er nog niet is.** Een lijn loopt met het scrollen mee en zet de punten aan die hij bereikt (`Timeline`, variant roadmap). Grijs en niet paars: het is waar je leest, niet hoe ver de bouw is. Met minder beweging is de lijn helemaal getekend.

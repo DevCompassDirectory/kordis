@@ -17,11 +17,12 @@ Uit de kop van de site of van Home. Daarna naar de uitgebreide pagina van een mo
 
 ## 3. Wat erop staat
 
-1. **Opening** (`intro-split`). Titel, een zin over de richting (alles voor een evenement op een plek, te beginnen met mensen en dossiers), en de primaire actie.
+1. **Opening** (`intro-split`). Titel, een zin over de richting (alles voor een evenement op een plek, te beginnen met mensen en dossiers), de primaire actie, en een kaart met alle acht modules. De twee die er zijn, staan bovenaan en vullen zich; de zes die later komen, staan rustig en gestippeld.
 2. **Een legenda** direct onder de opening, met de vier standen: Beschikbaar in de pilot, Hier werken we aan, Volgende stap, Komt later.
-3. **De tijdlijn, Wat er is en wat er komt.** Een dunne verticale lijn met per module een punt, de stand, de naam en een zin. Rechts de functies als lijst met een lijn ertussen, elk een link naar haar anker op de pagina van de module. Bij een module met een uitgebreide pagina staat de link Lees meer. Bij een module die later komt alleen de namen van de functies, rustiger getekend. Daaronder de link naar de nieuwsbrief.
-4. **De grens.** Kordis stelt geen prijzen voor, verwerkt geen betalingen tussen partijen en wijst geen mensen toe.
-5. **Afsluiting** met de primaire actie.
+3. **Dit gebruik je in de pilot.** Per module die er is een groot blok: de stand, de naam en een zin, de functies onder Wat erin zit als links naar hun anker op de pagina van de module, Lees meer, en een venster uit de app in het project Festival Zuid. Tekst en venster wisselen van kant.
+4. **De tijdlijn, Wat er nog komt.** Alleen de modules die er nog niet zijn. Een dunne verticale lijn met per module een punt, de stand, de naam en een zin, rechts de namen van de functies, rustiger getekend. Een lijn loopt met het scrollen mee over de tijdlijn en zet een punt aan als hij het bereikt; die lijn is grijs, zodat hij niet als voortgang van de bouw leest. Daaronder de link naar de nieuwsbrief.
+5. **De grens.** Kordis stelt geen prijzen voor, verwerkt geen betalingen tussen partijen en wijst geen mensen toe.
+6. **Afsluiting** met de primaire actie.
 
 ### De modules en hun functies
 
@@ -29,7 +30,7 @@ Uit de kop van de site of van Home. Daarna naar de uitgebreide pagina van een mo
 |---|---|---|---|
 | Mensen en dossiers | Beschikbaar in de pilot | werk-paspoort, kennismaken en de vaste afspraak, project en rollen, de uitvraag, iemand inhuren, de vragen en het dossier, de uitkomst, vastleggen en tekenen, buitenland, ketens, documenten laten tekenen, de bundel | A3 |
 | Planning | Beschikbaar in de pilot | projectdagen en shifts, team samenstellen, eigen personeel inplannen, crew aanvragen bij een leverancier, vervanging als iemand zich afmeldt, het planbord over alle projecten, chat met het team, de eigen agenda twee kanten op, een project hergebruiken, samen terugkijken na afloop | A4 |
-| Uren en facturatie | Komt later | uren invullen en akkoord geven, een conceptfactuur uit de uren en de afspraak, toeslagen, uren van eigen personeel en crew, rapportages | nog niet |
+| Uren en facturatie | Volgende stap | uren invullen en akkoord geven, een conceptfactuur uit de uren en de afspraak, toeslagen, uren van eigen personeel en crew, rapportages | nog niet |
 | Materiaal | Komt later | voorraad, keuringen en certificaten met vervaldatum, uitgifte en inname, onderhoud op gebruik | nog niet |
 | Evenement | Komt later | fases en zones, offertes van leveranciers, op- en afbouw met tijdslots, gedeeld materieel, callsheets, verblijf en maaltijden | nog niet |
 | Accreditatie | Komt later | wie werkt is al geaccrediteerd, partijen melden hun mensen aan, gasten, pers en artiesten, scannen aan de poort | nog niet |
@@ -41,9 +42,9 @@ De functies van Mensen en dossiers staan in de volgorde waarin het werk loopt. D
 ## 5. Standen
 
 - **Geen gegevens.** De beelden zijn vaste voorbeelden.
-- **Minder beweging.** De lijn staat stil en alle punten zijn zichtbaar.
+- **Minder beweging.** De kaart staat gevuld, de lijn is helemaal getekend en alle punten zijn zichtbaar.
 - **Op een telefoon** staat de lijn links en alles eronder. De functies van een module die later komt, zijn ingeklapt tot de naam van de module en een zin, met een knop om ze te tonen.
-- **Een module schuift op.** Komt later, dan Volgende stap zodra wij er een uitgebreide pagina voor maken, dan Hier werken we aan zodra de bouw begint, en Beschikbaar als hij af is. Zonder eigen pagina staat er geen module op Volgende stap (24-12).
+- **Een module schuift op.** Komt later, dan Volgende stap als het de module is die we hierna bouwen, dan Hier werken we aan zodra de bouw begint, en Beschikbaar als hij af is. Een eigen pagina komt als de bouw begint. Volgende stap heeft de namen van zijn functies open, zonder links en zonder beeld. Sinds 30-12 is dat Uren en facturatie (besluit Pascal, dit vervangt de regel van 24-12 dat Volgende stap een eigen pagina vraagt).
 
 ## 8. Wat verder belangrijk is
 

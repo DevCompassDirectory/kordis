@@ -8,7 +8,7 @@ describe("the modules", () => {
     expect(siteModules.find((module) => module.key === "planning")!.stage).toBe("available");
     expect(siteModules.filter((module) => module.inCore).map((module) => module.key)).toEqual(["core", "planning"]);
     // A module becomes the next step once it has a page of its own (A02 5): none has one yet.
-    expect(siteModules.filter((module) => module.stage === "next")).toHaveLength(0);
+    expect(siteModules.filter((module) => module.stage === "next").map((module) => module.key)).toEqual(["hours"]);
   });
 
   it("have a text for every name, sentence and function", () => {
@@ -22,6 +22,7 @@ describe("the modules", () => {
   });
 
   it("give a page only to a module that is there or the next step", () => {
-    for (const module of siteModules) expect(Boolean(module.page)).toBe(module.stage !== "later");
+    // A page for what is there; Volgende stap gets one when the building starts (30-12).
+    for (const module of siteModules) expect(Boolean(module.page)).toBe(module.stage === "available" || module.stage === "building");
   });
 });

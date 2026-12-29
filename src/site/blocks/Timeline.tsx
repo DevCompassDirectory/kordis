@@ -116,11 +116,53 @@ function Functions({ items, later }: { items: TimelineChild[]; later: boolean })
   );
 }
 
+/**
+ * How far the line of the roadmap is drawn, from 0 to 1: it follows the scroll, up to a little below the
+ * middle of the screen. With less motion, and before JavaScript runs, it is drawn whole.
+ */
+function useLineDrawn(ref: React.RefObject<HTMLOListElement | null>): { drawn: number; end: number | undefined } {
+  const reduced = useReducedMotion();
+  const [drawn, setDrawn] = useState(1);
+  const [end, setEnd] = useState<number>();
+  useEffect(() => {
+    const list = ref.current;
+    if (reduced || !list) {
+      setDrawn(1);
+      return;
+    }
+    const follow = () => {
+      const rect = list.getBoundingClientRect();
+      // The line ends at the point of the last item, not under its text.
+      const last = list.lastElementChild as HTMLElement | null;
+      setEnd(last ? last.offsetTop : undefined);
+      setDrawn(Math.min(1, Math.max(0, (window.innerHeight * 0.6 - rect.top) / Math.max(1, rect.height))));
+    };
+    follow();
+    window.addEventListener("scroll", follow, { passive: true });
+    window.addEventListener("resize", follow);
+    return () => {
+      window.removeEventListener("scroll", follow);
+      window.removeEventListener("resize", follow);
+    };
+  }, [reduced, ref]);
+  return { drawn, end };
+}
+
 function Roadmap({ items, moreLabel, foldLabel }: { items: TimelineItem[]; moreLabel?: string; foldLabel?: string }) {
+  const ref = useRef<HTMLOListElement>(null);
+  const { drawn, end } = useLineDrawn(ref);
   return (
-    <ol className="m-0 flex list-none flex-col p-0">
-      {items.map((item) => {
+    <ol ref={ref} data-drawn={drawn === 1 ? "whole" : "part"} className="relative m-0 flex list-none flex-col p-0">
+      {/* The line that follows the scroll, over the thin line of every item. */}
+      <span
+        aria-hidden="true"
+        data-line-drawn=""
+        className="pointer-events-none absolute top-3 left-[6.5px] w-[2px] origin-top rounded-full bg-text-muted"
+        style={{ height: end === undefined ? 0 : end, transform: `scaleY(${drawn})` }}
+      />
+      {items.map((item, index) => {
         const later = item.stage === "later";
+        const reached = items.length < 2 || drawn >= index / (items.length - 1) - 0.001;
         return (
           <li
             key={item.key}
@@ -136,8 +178,10 @@ function Roadmap({ items, moreLabel, foldLabel }: { items: TimelineItem[]; moreL
             <span
               aria-hidden="true"
               data-point=""
+              data-reached={reached ? "" : undefined}
               className={cx(
-                "absolute top-[5px] left-0 size-[15px] rounded-full border",
+                "absolute top-[5px] left-0 z-[1] size-[15px] rounded-full border transition-[box-shadow,scale] duration-300",
+                reached && "border-solid border-text-muted shadow-[0_0_0_4px_var(--color-surface-sunken)]",
                 item.stage === "available"
                   ? "border-interactive bg-interactive"
                   : later

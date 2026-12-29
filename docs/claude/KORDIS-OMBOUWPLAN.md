@@ -2105,6 +2105,8 @@ Lees meer naar A3 en A4. Op een telefoon de lijn links, de modules die later kom
 **Design**
 Geen verloop. Geen datum en geen prijs bij wat later komt.
 
+- Na O.19 als verhaal gebouwd: een kaart van de modules in de opening, de modules die er zijn groot met een venster, en alleen wat later komt op de tijdlijn (ARCHITECTUUR 3.152).
+
 **Documenten**
 paginas/A02-functies-overzicht.md (de stand van Planning, de functies), TEKSTEN-SITE 3.
 

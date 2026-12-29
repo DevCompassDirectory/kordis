@@ -326,7 +326,12 @@ Na de pilot heet de afsluiting `site.end.title.open` (hoofdstuk 1), zonder regel
 | `site.features.title` | Alles voor een evenement op een plek |
 | `site.features.lead` | Kordis begint bij mensen en dossiers en groeit van daaruit verder. Hier zie je wat er is, waar we aan werken en wat er nog komt. |
 | `site.features.legend` | Wat de standen betekenen |
-| `site.features.timeline.title` | Wat er is en wat er komt |
+| `site.features.map.label` | De acht modules van Kordis: twee zijn er, een is de volgende stap, vijf komen later |
+| `site.features.now.title` | Dit gebruik je in de pilot |
+| `site.features.now.lead` | Twee modules zijn er al. Samen dragen ze een klus van de eerste vraag aan je netwerk tot een getekend dossier per persoon. |
+| `site.features.functions` | Wat erin zit |
+| `site.features.timeline.title` | Wat er nog komt |
+| `site.features.timeline.lead` | Deze modules zijn er nog niet. Ze staan in de volgorde waarin we ze bouwen, zonder datum. |
 | `site.features.more` | Lees meer |
 | `site.features.show` | Toon de functies |
 | `site.features.limit.title` | Wat Kordis niet doet |
