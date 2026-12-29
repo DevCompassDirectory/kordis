@@ -314,17 +314,6 @@ De feiten met bron hieronder blijven tot ze in O.19 naar Mensen en dossiers (A3)
 
 | Sleutel | Tekst |
 |---|---|
-| `site.home.problem.kicker` | Het probleem |
-| `site.home.problem.title` | De afspraken kloppen meestal wel. Ze staan alleen nergens. |
-| `site.home.problem.1.title` | Er wordt weer gecontroleerd |
-| `site.home.problem.1.body` | Sinds 1 januari 2025 controleert de Belastingdienst weer of een zzp'er echt als zelfstandige werkt. |
-| `site.home.problem.1.source` | Belastingdienst, Arbeidsrelaties en handhaving. Nagekeken op 19-12-2026. |
-| `site.home.problem.2.title` | Het gaat om wat je kunt laten zien |
-| `site.home.problem.2.body` | Bij een controle telt wat er is afgesproken en hoe er in de praktijk is gewerkt. |
-| `site.home.problem.2.source` | Belastingdienst, Wanneer is sprake van loondienst. Nagekeken op 19-12-2026. |
-| `site.home.problem.3.title` | Een telefoontje is geen dossier |
-| `site.home.problem.3.body` | De prijs, de taak en de vrijheid om het werk zelf in te delen zijn afgesproken. Maar als iemand ernaar vraagt, is er geen map. |
-| `site.home.problem.3.source` | Uit de praktijk van de sector. |
 
 Na de pilot heet de afsluiting `site.end.title.open` (hoofdstuk 1), zonder regel; de regel onder de knoppen in de opening wordt `site.home.intro.note.open`.
 
@@ -462,30 +451,57 @@ De functies van de modules die later komen, voor de tijdlijn (A2). Alleen de naa
 
 ## 4. Mensen en dossiers (A3)
 
+Herschreven op 29-12 in O.19: het verhaal vanuit de planner. Wat nog niet gebouwd is (Akkoord en tekenen in een knop, Vastleggen en laten tekenen in een knop) staat er niet (ARCHITECTUUR 3.148).
+
 | Sleutel | Tekst |
 |---|---|
-| `site.core.title` | Mensen en dossiers |
-| `site.core.lead` | Zo loopt een klus in Kordis, van de eerste kennismaking tot de bundel. Bij elk onderdeel zie je hoe het er in de app uitziet. |
+| `site.core.title` | Laat zien hoe je met je zzp'ers werkt |
+| `site.core.lead` | Per klus legt Kordis vast wat jullie afspraken en hoe er gewerkt wordt, van de eerste kennismaking tot een getekend dossier per persoon. Als iemand ernaar vraagt, heb je het. |
+| `site.core.hero.label` | Een project met vier dossiers, die zich vullen |
+| `site.core.facts.title` | De afspraken kloppen meestal wel. Ze staan alleen nergens. |
+| `site.core.facts.1.title` | Er wordt weer gecontroleerd |
+| `site.core.facts.1.body` | Sinds 1 januari 2025 controleert de Belastingdienst weer of een zzp'er echt als zelfstandige werkt. |
+| `site.core.facts.1.source` | Belastingdienst, Arbeidsrelaties en handhaving. Nagekeken op 19-12-2026. |
+| `site.core.facts.2.title` | Het gaat om wat je kunt laten zien |
+| `site.core.facts.2.body` | Bij een controle telt wat er is afgesproken en hoe er in de praktijk is gewerkt. |
+| `site.core.facts.2.source` | Belastingdienst, Wanneer is sprake van loondienst. Nagekeken op 19-12-2026. |
+| `site.core.facts.3.title` | Een telefoontje is geen dossier |
+| `site.core.facts.3.body` | De prijs, de taak en de vrijheid om het werk zelf in te delen zijn afgesproken. Maar als iemand ernaar vraagt, is er geen map. |
+| `site.core.facts.3.source` | Uit de praktijk van de sector. |
 | `site.core.once.title` | Een keer bijhouden, bij elke klus gebruiken |
-| `site.core.once.body` | Het werk-paspoort en de vaste afspraak leg je een keer vast. De vragen over het werk beantwoord je een keer per rol. Daarna staat het bij elke klus klaar, en krijgt ieder zijn eigen dossier. |
+| `site.core.once.body` | De elf vragen over het werk beantwoord je een keer per rol. Kordis zet ze bij iedereen in die rol. Per persoon bevestig je ze en beantwoord je twee vragen over hem als ondernemer. Twaalf podiumbouwers kosten je geen twaalf keer hetzelfde werk. |
+| `site.core.once.label` | De vragen van een rol, bij twaalf mensen tegelijk |
+| `site.core.once.questions` | {count} vragen over het werk |
+| `site.core.once.done` | Een keer beantwoord voor de rol |
+| `site.core.once.count` | {count} van {total} bevestigd |
+| `site.core.once.copied` | Vragen staan klaar |
+| `site.core.once.confirmed` | Bevestigd |
 | `site.core.toc` | Op deze pagina |
+| `site.core.chapter.before.title` | Voordat de klus begint |
+| `site.core.chapter.before.lead` | Wat je een keer vastlegt en bij elke klus weer gebruikt. |
+| `site.core.chapter.find.title` | Mensen vinden |
+| `site.core.chapter.find.lead` | Een vraag aan je netwerk, en wie ja zegt, huur je in. |
+| `site.core.chapter.dossier.title` | Het dossier |
+| `site.core.chapter.dossier.lead` | Per persoon vastgelegd hoe er gewerkt wordt, met de uitkomst erbij. |
+| `site.core.chapter.more.title` | Wat erbij hoort |
+| `site.core.chapter.more.lead` | Voor wie uit het buitenland komt, wie mensen meebrengt, en wat iedereen moet tekenen. |
 
 Elk onderdeel heeft een eigen anker (`site/anchors.ts`), in deze volgorde: `paspoort`, `afspraken`, `project`, `uitvraag`, `inhuren`, `dossier`, `uitkomst`, `tekenen`, `buitenland`, `ketens`, `documenten`, `bundel`.
 
 | Sleutel | Tekst |
 |---|---|
 | `site.core.passport.title` | Het werk-paspoort |
-| `site.core.passport.body` | Een zzp'er houdt zijn certificaten, zijn verzekeringen en zijn gegevens als ondernemer een keer bij. Hij neemt ze mee naar elke opdrachtgever en bepaalt zelf met wie hij ze deelt. Jij ziet bij elke naam of er iets ontbreekt of verloopt, zonder erom te bellen. |
+| `site.core.passport.body` | Een zzp'er houdt zijn certificaten, zijn verzekeringen en zijn gegevens als ondernemer een keer bij. Hij neemt ze mee naar elke opdrachtgever en bepaalt zelf met wie hij ze deelt. Jij ziet bij elke naam of er iets ontbreekt of verloopt, zonder erom te bellen. Ontbreekt er een certificaat, dan staat dat erbij. Het houdt de planning en het dossier niet tegen. |
 | `site.core.terms.title` | Kennismaken en de vaste afspraak |
-| `site.core.terms.body` | In de praktijk spreek je eerst af en komt de klus daarna. Zo werkt Kordis ook. De zzp'er biedt zijn eigen prijs en voorwaarden aan: per uur of per dag, toeslagen, reisuren, kilometers, verblijf. Jullie leggen het een keer vast en tekenen het. Daarna staat het bij elke klus klaar. Kordis stelt nooit een prijs voor. |
+| `site.core.terms.body` | In de praktijk spreek je eerst af en komt de klus daarna. Zo werkt Kordis ook. De zzp'er biedt zijn eigen prijs en voorwaarden aan, per rol: per uur of per dag, toeslagen, reisuren, kilometers, verblijf. Jullie leggen het een keer vast en tekenen het. Daarna staat het bij elke klus klaar. Kordis stelt nooit een prijs voor. |
 | `site.core.project.title` | Project en rollen |
 | `site.core.project.body` | Je maakt een project en zet erin welke rollen je nodig hebt en op welke dagen. Een rol heeft de naam die jullie gebruiken en de certificaten die jij ervoor vraagt. Een rol die je een keer hebt gemaakt, gebruik je opnieuw. |
 | `site.core.inquiry.title` | De uitvraag |
-| `site.core.inquiry.body` | Je stuurt een lijst met projecten naar de mensen in je netwerk. Ieder zegt per project of hij kan, helemaal of een deel van de dagen. Jij wijst toe. Wie je dit keer niet nodig hebt, hoort dat ook, zodat niemand dagen vasthoudt voor niets. |
+| `site.core.inquiry.body` | Je stelt een vraag per project aan je netwerk: zzp'ers, crew-leveranciers en wie zelf mensen meebrengt. Ieder zegt per shift ja of nee, en hoelang zijn ja geldt. Zo zie je in een oogopslag wie er kan, en tot wanneer. |
 | `site.core.hire.title` | Iemand inhuren |
-| `site.core.hire.body` | Je nodigt iemand uit op zijn e-mailadres. Hij ziet eerst de klus, de dagen en de afspraken. Pas als hij ja zegt, maakt hij een account. Wie nee zegt, hoeft niets aan te maken. Stelt hij iets anders voor, dan zie je precies wat er anders is. |
+| `site.core.hire.body` | Wie ja zei, zet je op zijn plek. Staat hij nog niet in Kordis, dan nodig je hem uit op zijn e-mailadres. Hij ziet eerst de klus, de dagen en de afspraken, en maakt pas een account als hij accepteert. Stelt hij andere afspraken voor, dan zie je precies wat er anders is. |
 | `site.core.dossier.title` | De vragen en het dossier |
-| `site.core.dossier.body` | De vragen over het werk beantwoord je een keer per rol: elf vragen over hoe er op deze klus gewerkt wordt. Per persoon bevestig je ze, en waar het voor hem anders is, zeg je dat erbij. Daarna twee vragen over hem als ondernemer. Twaalf mensen in dezelfde rol kosten je geen twaalf keer hetzelfde werk. |
+| `site.core.dossier.body` | De vragen over het werk beantwoord je een keer per rol: elf vragen over hoe er op deze klus gewerkt wordt. Per persoon bevestig je ze, en waar het voor hem anders is, zeg je dat erbij. Daarna twee vragen over hem als ondernemer. |
 | `site.core.outcome.title` | De uitkomst |
 | `site.core.outcome.body` | Het dossier heeft een van drie uitkomsten: Zelfstandig, Aandachtspunten of Twijfel. Er staat altijd bij welke gezichtspunten het zijn. Geen cijfer en geen percentage. Bij Twijfel laat Kordis zien welke wegen er zijn. Jij kiest, en je keuze komt met je naam in het dossier. |
 | `site.core.signing.title` | Vastleggen en tekenen |
@@ -493,13 +509,51 @@ Elk onderdeel heeft een eigen anker (`site/anchors.ts`), in deze volgorde: `pasp
 | `site.core.abroad.title` | Buitenland |
 | `site.core.abroad.body` | Voor zes landen zegt Kordis per klus wat er geregeld moet zijn, door wie en voor wanneer, met de bron erbij. Waar de regels te veel van de situatie afhangen, zeggen we dat eerlijk: dan staat er dat je het zelf nagaat, en bij welke instantie. |
 | `site.core.chain.title` | Ketens |
-| `site.core.chain.body` | Brengt een zzp'er zijn eigen mensen mee, dan is hij hun opdrachtgever. Elke schakel heeft zijn eigen afspraken en zijn eigen dossier. Jij ziet wie er via hem op je project staan, in welke rol en voor welke prijs, en of er een vereist certificaat ontbreekt. Hun dossier en hun paspoort zie je niet. |
+| `site.core.chain.body` | Brengt een zzp'er zijn eigen mensen mee, of levert een crew-leverancier ze, dan is hij hun opdrachtgever. Elke schakel heeft zijn eigen afspraken en zijn eigen dossier. Jij ziet wie er via hem op je project staan, in welke rol en voor welke prijs, en of er een vereist certificaat ontbreekt. Hun dossier en hun paspoort zie je niet. |
 | `site.core.documents.title` | Documenten laten tekenen |
 | `site.core.documents.body` | Een instructie of een huisregel die iedereen op het project moet tekenen: je voegt hem een keer toe. Wie later bij het project komt, krijgt hem ook. Je ziet wie al heeft getekend. |
 | `site.core.bundle.title` | De bundel |
 | `site.core.bundle.body` | Alles van een dossier in een pdf: de afspraken, de antwoorden, de uitkomst, de handtekeningen en de documenten. In de volgorde waarin er bij een controle naar gevraagd wordt. Ook als je Kordis hebt opgezegd, kun je de bundel nog maken. |
 
-De grens en de afsluiting zijn `site.features.limit.*` en `site.end.*`.
+De vensters bij de onderdelen. Namen, dagen en tijden zijn gegevens, geen sleutels.
+
+| Sleutel | Tekst |
+|---|---|
+| `site.core.win.dossiers` | Dossiers |
+| `site.core.win.questions` | {count} van {total} vragen |
+| `site.core.win.hire.title` | Uitnodiging van {org} |
+| `site.core.win.hire.role` | Rol |
+| `site.core.win.hire.days` | Dagen |
+| `site.core.win.hire.terms` | Afspraak |
+| `site.core.win.hire.accept` | Accepteren |
+| `site.core.win.hire.propose` | Andere afspraken voorstellen |
+| `site.core.win.proof` | Bewijsblad |
+| `site.core.win.proof.who` | Wie |
+| `site.core.win.proof.when` | Wanneer |
+| `site.core.win.proof.what` | Document |
+| `site.core.win.chain.missing` | Vereist certificaat ontbreekt |
+| `site.core.win.chain.none` | Geen vereist certificaat ontbreekt |
+| `site.core.win.docs.count` | {signed} van {total} getekend |
+| `site.core.win.docs.signed` | Getekend |
+| `site.core.win.docs.waiting` | Wacht |
+| `site.core.locked.title` | Vastgelegd is vastgelegd |
+| `site.core.locked.body` | Wat er gebeurt, komt erbij met de dag en de tijd. Wat vastgelegd is, verandert niet meer, ook niet door ons. |
+| `site.core.locked.label` | Wat er met het dossier van Sven de Vries gebeurde, van vastleggen tot tekenen |
+| `site.core.locked.locked` | Dossier vastgelegd |
+| `site.core.locked.sent` | Opdrachtbevestiging naar {name} |
+| `site.core.locked.signed` | Getekend door {name} |
+| `site.core.locked.proof` | Bewijsblad bij de handtekening |
+| `site.core.locked.end` | Niet meer te wijzigen |
+| `site.core.bundle.label` | De bundel van een dossier: vijf delen in een pdf |
+| `site.core.bundle.file` | Dossier van {name} |
+| `site.core.bundle.pdf` | Dossier van {name}.pdf |
+| `site.core.bundle.part.terms` | De afspraken |
+| `site.core.bundle.part.answers` | De antwoorden |
+| `site.core.bundle.part.outcome` | De uitkomst |
+| `site.core.bundle.part.signatures` | De handtekeningen |
+| `site.core.bundle.part.documents` | De documenten |
+
+De grens en de afsluiting zijn `site.features.limit.*` en `site.end.*`. De band Jij beoordeelt. Kordis legt vast. is `site.home.vow.*`, dezelfde als op Home.
 
 ---
 

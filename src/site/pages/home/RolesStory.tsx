@@ -3,8 +3,8 @@ import { useText } from "~/core/i18n/useText";
 import { cx } from "~/core/ui";
 import { eH2, eLead } from "~/site/blocks/heading";
 import { type Role, RoleScreen } from "./RoleScreens";
-import { useSeq } from "./play";
-import { ScrollStory } from "./ScrollStory";
+import { useSeq } from "~/site/blocks/play";
+import { ScrollStory } from "~/site/blocks/ScrollStory";
 
 const roles: Role[] = ["planner", "worker", "crew", "staff"];
 

@@ -6,7 +6,7 @@ import { siteWrap } from "~/site/blocks/Section";
 import { MiniBoard } from "~/site/examples/MiniBoard";
 import { useMediaQuery } from "~/site/motion";
 import { fragments } from "./fixtures";
-import { DEPTH_QUERY, clamp, easeOut, seeded } from "./motion";
+import { DEPTH_QUERY, clamp, easeOut, seeded } from "~/site/blocks/storyMotion";
 
 const SEED = 150127;
 

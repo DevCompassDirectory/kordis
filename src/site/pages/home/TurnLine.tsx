@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useText } from "~/core/i18n/useText";
 import { cx } from "~/core/ui";
 import { useMediaQuery } from "~/site/motion";
-import { SCROLL_QUERY, clamp } from "./motion";
+import { SCROLL_QUERY, clamp } from "~/site/blocks/storyMotion";
 
 /**
  * Met Kordis staat het op een plek (f-turn): the words light up one by one while it scrolls up the screen,

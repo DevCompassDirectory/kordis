@@ -17,7 +17,10 @@ export function useCurrentAnchor(anchors: readonly string[]): string | null {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => inMiddle.set(entry.target.id, entry.isIntersecting));
-        const first = ids.find((id) => inMiddle.get(id));
+        // Between two blocks, or after a jump, none is in the middle: then the last one that starts above it.
+        const first =
+          ids.find((id) => inMiddle.get(id)) ??
+          [...blocks].reverse().find((block) => block.getBoundingClientRect().top < window.innerHeight / 2)?.id;
         if (first) setCurrent(first);
       },
       { rootMargin: "-45% 0px -50% 0px" },

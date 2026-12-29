@@ -2,7 +2,7 @@ import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type SectionBlock, type SectionLayout, sectionOrderErrors } from "~/site/blocks/Section";
 import { stubMedia } from "~/test/browser";
-import { seeded } from "./home/motion";
+import { seeded } from "~/site/blocks/storyMotion";
 import { renderUi } from "~/test/render";
 import HomePage from "./HomePage";
 import { bannedWords } from "~shared/wording.ts";

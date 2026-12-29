@@ -16,6 +16,10 @@ export interface FeaturePartProps {
   text: string;
   /** An example from the app or a sketch. */
   visual: ReactNode;
+  /** The number before the heading. Off on a page of E, which has no 01 and 02 (O.19). */
+  numbered?: boolean;
+  /** h3 when the parts stand under the heading of a chapter. */
+  level?: 2 | 3;
 }
 
 /**
@@ -23,8 +27,9 @@ export interface FeaturePartProps {
  * explanation, and an example or a sketch. Text and picture switch sides from part to part; on a
  * phone the text comes first. The anchor leaves room for the header of the site.
  */
-export function FeaturePart({ anchor, name, index, icon: Icon, title, text, visual }: FeaturePartProps) {
+export function FeaturePart({ anchor, name, index, icon: Icon, title, text, visual, numbered = true, level = 2 }: FeaturePartProps) {
   const flip = index % 2 === 1;
+  const Heading = level === 3 ? "h3" : "h2";
   return (
     <article id={anchor} data-part={name} className="scroll-mt-24 border-t border-border-subtle py-14 first:border-t-0 first:pt-0 md:py-16">
       <Reveal>
@@ -36,11 +41,13 @@ export function FeaturePart({ anchor, name, index, icon: Icon, title, text, visu
                   <Icon size={20} strokeWidth={1.75} />
                 </span>
               )}
-              <span aria-hidden="true" className="text-[13px] font-semibold text-text-muted tabular-nums">
-                {String(index + 1).padStart(2, "0")}
-              </span>
+              {numbered && (
+                <span aria-hidden="true" className="text-[13px] font-semibold text-text-muted tabular-nums">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+              )}
             </div>
-            <h2 className="m-0 text-[clamp(24px,2.6vw,30px)] leading-[1.18] font-[650] tracking-[-0.02em] text-balance">{title}</h2>
+            <Heading className="m-0 text-[clamp(24px,2.6vw,30px)] leading-[1.18] font-[650] tracking-[-0.02em] text-balance">{title}</Heading>
             <p className={cx(body, "mt-4 text-[16px]")}>{text}</p>
           </div>
           <div className="min-w-0">{visual}</div>

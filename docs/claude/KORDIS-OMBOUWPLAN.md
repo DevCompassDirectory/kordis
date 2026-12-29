@@ -2129,7 +2129,8 @@ Besluiten 3, 5, 6, 9 en 14 veranderen wat er staat.
 - Daarna de drie feiten met bron en controledatum (`ProblemFacts`, verhuisd van Home) in E: drie kolommen met lijnen zoals `a-roles`, met de bron klein eronder.
 - De onderdelen met hun ankers (paspoort, afspraken, project, uitvraag, inhuren, dossier, uitkomst, tekenen, buitenland, ketens, documenten, bundel) als afwisselend `a-two` met een Tint-vlak en een `SiteWindow`.
 - Op een breed scherm een inhoudsopgave aan de zijkant als de lijst van de rondleiding (`b-steps`: de huidige regel licht op).
-- Teksten: de uitvraag is een vraag per project aan je netwerk, ieder zegt per shift ja of nee; inhuren volgt uit een ja en jouw akkoord; het dossier staat los van de planning en de klus gaat door zonder; vastleggen en laten tekenen is een knop; de vaste afspraak geldt per rol en wordt met Akkoord en tekenen getekend; een ontbrekend certificaat staat erbij maar houdt niets tegen; ketens noemen de crew-leverancier.
+- Teksten: de uitvraag is een vraag per project aan je netwerk, ieder zegt per shift ja of nee; inhuren volgt uit een ja; een ontbrekend certificaat staat erbij maar houdt niets tegen; de vaste afspraak geldt per rol; ketens noemen de crew-leverancier. Vastleggen en laten tekenen in een knop en Akkoord en tekenen staan er niet in zolang ze niet gebouwd zijn (B.13, ARCHITECTUUR 3.148).
+- Gebouwd in O.19 als vier hoofdstukken met een opening die zich vult, de scène Een keer bijhouden, een tijdlijn Vastgelegd is vastgelegd en de bundel als stapel bladen (ARCHITECTUUR 3.151).
 - De belofte Jij beoordeelt. Kordis legt vast. als `a-vow`.
 
 **Functionaliteit**

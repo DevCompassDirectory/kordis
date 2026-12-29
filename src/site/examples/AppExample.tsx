@@ -38,6 +38,8 @@ export interface AppExampleProps {
   caption?: string;
   /** Stretches the card to the height of its row, as in Twee helften. */
   fill?: boolean;
+  /** The name in the bar, when the page tells the story of another project, such as Festival Zuid on A3. */
+  title?: string;
 }
 
 const FRAME_MS = 2600;
@@ -175,14 +177,14 @@ const inProject: ReadonlySet<AppExampleName> = new Set(["project-dossiers", "per
  * (SiteWindow). The text around it says what it shows, so the window is hidden from a screen reader and
  * cannot be used; the dossiers of a project have their own label. The word Voorbeeld is always on it.
  */
-export function AppExample({ name, animate = false, caption, fill = false }: AppExampleProps) {
+export function AppExample({ name, animate = false, caption, fill = false, title }: AppExampleProps) {
   const text = useText();
   const project = inProject.has(name);
   return (
     <figure data-example={name} className={cx("m-0 min-w-0", fill && "flex h-full flex-col")}>
       <div inert className={cx("min-w-0", fill && "flex flex-1 flex-col [&>[data-window]]:flex-1")}>
         <SiteWindow
-          title={exampleProject.name}
+          title={title ?? exampleProject.name}
           label={name === "project-dossiers" ? text("site.example.window.dossiers") : undefined}
           className="[&_[data-window-main]]:p-0"
         >

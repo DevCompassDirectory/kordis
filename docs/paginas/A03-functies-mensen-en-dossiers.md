@@ -17,15 +17,15 @@ Van Home, van een kaart op A2, of rechtstreeks op een stuk van de pagina. Daarna
 
 ## 3. Wat erop staat
 
-Een opening, dan hoe het samenhangt: een keer bijhouden, bij elke klus gebruiken, met een tekening ernaast. Zo begint deze pagina net als Planning (A04 3, punt 2). Dan de onderdelen in de volgorde waarin het werk loopt. Elk onderdeel heeft een eigen anker, een kop, de uitleg en een voorbeeld uit de app. Tekst en beeld wisselen van kant.
+Een opening met een venster waarin de dossiers van een project zich vullen. Dan drie feiten met hun bron: waarom vastleggen ertoe doet. Dan een scène die met het scrollen meeloopt: de vragen een keer per rol, en twaalf mensen die ze een voor een bevestigd krijgen. Dan de onderdelen in vier hoofdstukken, in de volgorde waarin het werk loopt: Voordat de klus begint, Mensen vinden, Het dossier, Wat erbij hoort. Elk hoofdstuk heeft een kop en een korte inleiding. Elk onderdeel heeft een eigen anker, een kop, de uitleg en een venster uit de app. Tekst en beeld wisselen van kant. Na Vastleggen en tekenen laat een tijdlijn zien dat wat vastgelegd is, niet meer verandert. Alle vensters spelen in hetzelfde project, Festival Zuid.
 
 | Anker | Onderdeel | Wat het moet vertellen |
 |---|---|---|
 | `paspoort` | Werk-paspoort | de zzp'er houdt certificaten, verzekeringen en zijn gegevens als ondernemer een keer bij en neemt ze mee. Hij bepaalt zelf met wie hij het deelt |
 | `afspraken` | Kennismaken en de vaste afspraak | de zzp'er biedt zijn eigen prijs en voorwaarden aan. Een keer vastleggen en tekenen, daarna staat het bij elke klus klaar |
 | `project` | Project en rollen | een project met de rollen die je nodig hebt. Je kiest zelf de naam en de vereiste certificaten van een rol, en gebruikt hem opnieuw |
-| `uitvraag` | De uitvraag | een lijst met projecten naar je netwerk. Ieder zegt wat hij kan, jij wijst toe, iedereen weet waar hij aan toe is |
-| `inhuren` | Iemand inhuren | uitnodigen op e-mailadres. De zzp'er ziet eerst de klus, dan pas een account |
+| `uitvraag` | De uitvraag | een vraag per project aan je netwerk. Ieder zegt per shift ja of nee, en hoelang zijn ja geldt |
+| `inhuren` | Iemand inhuren | wie ja zei, zet je op zijn plek. Wie nog niet in Kordis staat, nodig je uit op e-mailadres: hij ziet eerst de klus, dan pas een account |
 | `dossier` | De vragen en het dossier | de vragen over het werk een keer per rol, per persoon bevestigen en twee vragen over ondernemerschap. Twaalf mensen in dezelfde rol kosten geen twaalf keer hetzelfde werk |
 | `uitkomst` | De uitkomst | Zelfstandig, Aandachtspunten of Twijfel, altijd met welke gezichtspunten het zijn. Geen cijfer. Bij Twijfel de andere routes |
 | `tekenen` | Vastleggen en tekenen | eerst vastleggen, dan tekent de zzp'er via een link. Bij elke handtekening een bewijsblad |
@@ -34,11 +34,12 @@ Een opening, dan hoe het samenhangt: een keer bijhouden, bij elke klus gebruiken
 | `documenten` | Documenten laten tekenen | een instructie of huisregel voor iedereen op het project, ook voor wie later komt |
 | `bundel` | De bundel | alles in een pdf, in de volgorde waarin er bij een controle naar gevraagd wordt |
 
-Onder de onderdelen: de grens (zie A2, blok 3) en de afsluiting met de primaire actie.
+Onder de onderdelen: de belofte Jij beoordeelt. Kordis legt vast., de grens (zie A2, blok 3) en de afsluiting met de primaire actie.
 
 ## 5. Standen
 
-- **Geen gegevens.** Alle voorbeelden zijn vaste voorbeelden met verzonnen namen en bedragen.
+- **Geen gegevens.** Alle voorbeelden zijn vaste voorbeelden met verzonnen namen.
+- **Met minder beweging** staan de vensters meteen gevuld en loopt de scène niet mee.
 - **Een anker in de link** brengt de bezoeker naar dat onderdeel, met de kop van de site eroverheen gerekend.
 
 ## 8. Wat verder belangrijk is
@@ -51,7 +52,7 @@ Onder de onderdelen: de grens (zie A2, blok 3) en de afsluiting met de primaire 
 
 ## 9. Open punten
 
-1. De voorbeelden kunnen pas definitief worden als de paginadocumenten van groep D, E en F er zijn. Tot dan staan er schetsen.
+Geen. De schetsen zijn vervangen door vensters met de bouwstenen van de app (O.19).
 
 ## Klaar wanneer
 

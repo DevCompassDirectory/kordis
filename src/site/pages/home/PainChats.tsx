@@ -3,7 +3,7 @@ import { useText } from "~/core/i18n/useText";
 import { cx } from "~/core/ui";
 import { useReducedMotion } from "~/site/motion";
 import { type ChatMessage, pains } from "./fixtures";
-import { useSeq } from "./play";
+import { useSeq } from "~/site/blocks/play";
 
 const bubble = "max-w-[92%] rounded-[14px] px-3 py-2 text-[14.5px] leading-[1.4] sm:max-w-[84%]";
 

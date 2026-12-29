@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useText } from "~/core/i18n/useText";
 import { Section } from "~/site/blocks/Section";
 import { useMediaQuery } from "~/site/motion";
-import { TOUR_QUERY, clamp } from "./motion";
+import { TOUR_QUERY, clamp } from "~/site/blocks/storyMotion";
 import { TourStep } from "./TourStep";
 import { TourWindow } from "./TourWindow";
 

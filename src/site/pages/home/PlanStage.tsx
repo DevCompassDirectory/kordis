@@ -2,9 +2,9 @@ import { useRef } from "react";
 import { useText } from "~/core/i18n/useText";
 import { useMediaQuery } from "~/site/motion";
 import { TeamWindow } from "~/site/examples/TeamWindow";
-import { SCROLL_QUERY } from "./motion";
+import { SCROLL_QUERY } from "~/site/blocks/storyMotion";
 import { PhoneAsk } from "./PhoneAsk";
-import { useEntryShare } from "./play";
+import { useEntryShare } from "~/site/blocks/play";
 
 /**
  * The large window under the opening (a-stage): Inplannen of Festival Zuid on a lila field, with the phone

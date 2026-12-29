@@ -162,7 +162,8 @@ Dit document zegt waar we staan, wat er is besloten en wat de volgende stappen z
 | O.17 | gebouwd op 29-12: de rondleiding op `#hoe` (`Tour`, `TourStep`, `TourWindow`, vier panelen) en het Planbord in de diepte op `#planbord` (`BoardDepth`, zaadwaarde 150127). De hoogtes in de varianten `tour:` en `depth:`, na het laden nog een keer naar het anker. Woorden van de vensters in `site.example.*` |
 | O.17b | gebouwd op 29-12: Home naar homepage F (`proef/bezoeker/home-F.html`). Herken je dit?, Iemand ziek?, de telefoon in de opening, het dossier en de rollen die meelopen met het scrollen, de knop halverwege, de lege plek voor een uitspraak. `npm run check` slaagt; nagekeken op 320, 375, 768, 1024, 1280 en 1440. Wacht op Pascal |
 | O.18 | gebouwd op 29-12: Functies in E als een tijdlijn met lijnen, Planning op Beschikbaar in de pilot, Functies in de kop als klein uitklapmenu met Alle functies, Mensen en dossiers en Planning, en de lijst van beweringen in ARCHITECTUUR 3.148. `npm run check` slaagt; nagekeken op 375 en 1280 in licht en donker. Wacht op Pascal |
-| Volgende | O.19: Mensen en dossiers (A3) in E. U.8b, U.8c en U.8d blijven open voor OG Opruimen |
+| O.19 | gebouwd op 29-12: Mensen en dossiers in E, met een opening die zich vult, drie feiten met bron, de scène Een keer bijhouden, vier hoofdstukken met een venster per onderdeel, Vastgelegd is vastgelegd en de bundel. Wacht op Pascal |
+| Volgende | O.20: Planning (A4) in E. U.8b, U.8c en U.8d blijven open voor OG Opruimen |
 
 ## 1. Waar we staan
 

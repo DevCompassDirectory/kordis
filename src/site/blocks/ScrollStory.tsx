@@ -1,6 +1,6 @@
 import { type ReactNode, useRef } from "react";
 import { cx } from "~/core/ui";
-import { siteWrap } from "~/site/blocks/Section";
+import { siteWrap } from "./Section";
 import { useScrollStory } from "./play";
 
 export interface ScrollStoryProps {

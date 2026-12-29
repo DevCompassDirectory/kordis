@@ -2,10 +2,10 @@ import { type ReactNode, useRef } from "react";
 import { useText } from "~/core/i18n/useText";
 import { cx } from "~/core/ui";
 import { eH2, eText } from "~/site/blocks/heading";
-import { clamp } from "./motion";
+import { clamp } from "~/site/blocks/storyMotion";
 import { dossier as d } from "./fixtures";
-import { useSeq } from "./play";
-import { ScrollStory } from "./ScrollStory";
+import { useSeq } from "~/site/blocks/play";
+import { ScrollStory } from "~/site/blocks/ScrollStory";
 
 /** A part of the card that appears at a share of the story, or stands there when the story stands still. */
 function At({ on, live, className, children, outcome }: { on: boolean; live: boolean; className?: string; children: ReactNode; outcome?: string }) {

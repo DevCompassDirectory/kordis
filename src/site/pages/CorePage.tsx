@@ -1,16 +1,16 @@
 import { useText } from "~/core/i18n/useText";
-import { Section } from "~/site/blocks/Section";
 import { PilotEnd } from "~/site/blocks/PilotEnd";
+import { RoadmapStageBadge } from "~/site/blocks/RoadmapStageBadge";
+import { Section } from "~/site/blocks/Section";
+import { VowBand } from "~/site/blocks/VowBand";
 import { PrimaryCta } from "~/site/frame/PrimaryCta";
 import { SiteFrame } from "~/site/frame/SiteFrame";
-import { FeatureParts } from "~/site/blocks/FeatureParts";
-import { AppExample } from "~/site/examples/AppExample";
-import { CoreSketch } from "~/site/examples/CoreSketch";
-import { OnceDiagram } from "~/site/examples/OnceDiagram";
-import { functionIcons, siteModules } from "~/site/modules";
-import { RoadmapStageBadge } from "~/site/blocks/RoadmapStageBadge";
-import { coreParts, partBodyKey, partTitleKey } from "./core/parts";
+import { siteModules } from "~/site/modules";
 import { sitePageMeta } from "~/site/seo";
+import { CoreChapters } from "./core/CoreChapters";
+import { CoreHero } from "./core/CoreHero";
+import { OnceScene } from "./core/OnceScene";
+import { ProblemFacts } from "./core/ProblemFacts";
 
 const core = siteModules.find((module) => module.key === "core")!;
 
@@ -19,37 +19,34 @@ export function meta() {
   return sitePageMeta("featuresPeople");
 }
 
-// A3 Mensen en dossiers: how a job runs in Kordis, at full length (A03). The opening, then how it
-// hangs together (built as Waarom het aansluit on Planning, so both pages open the same way), the twelve
-// parts in the order the work runs with a table of contents beside them, then the limit and the
-// closing with the primary action.
+// A3 Mensen en dossiers in E (O.19), told from the planner: what do I show when someone asks how I work with
+// my zzp'ers? The opening with the dossiers of Festival Zuid filling, why it counts now, the questions of a
+// role once for twelve people, the twelve parts in four chapters with contents beside them, the promise, the
+// limit and the closing. Nothing that is not built yet (ARCHITECTUUR 3.148).
 export default function CorePage() {
   const text = useText();
   return (
     <SiteFrame page="core">
       <Section
-        layout="hero"
+        layout="intro-split"
         title={text("site.core.title")}
         badge={<RoadmapStageBadge stage={core.stage} size="hero" />}
         lead={text("site.core.lead")}
         actions={<PrimaryCta size="lg" placement="core-hero" />}
-        media={<AppExample name="outcomes" />}
+        media={<CoreHero />}
       />
 
-      <Section layout="spotlight" title={text("site.core.once.title")} lead={text("site.core.once.body")} media={<OnceDiagram />} />
+      <Section layout="head" line title={text("site.core.facts.title")}>
+        <ProblemFacts />
+      </Section>
 
-      <FeatureParts
-        parts={coreParts.map((part) => ({
-          anchor: part.anchor,
-          name: part.key,
-          icon: functionIcons[`core.${part.key}`],
-          title: text(partTitleKey(part.key)),
-          text: text(partBodyKey(part.key)),
-          visual: "example" in part.visual ? <AppExample name={part.visual.example} /> : <CoreSketch name={part.visual.sketch} />,
-        }))}
-      />
+      <OnceScene />
 
-      <Section layout="quiet" title={text("site.features.limit.title")} lead={text("site.features.limit.body")} />
+      <CoreChapters />
+
+      <VowBand title={text("site.home.vow.title")} body={text("site.home.vow.body")} />
+
+      <Section layout="head" title={text("site.features.limit.title")} lead={text("site.features.limit.body")} />
 
       <PilotEnd placement="core-end" />
     </SiteFrame>

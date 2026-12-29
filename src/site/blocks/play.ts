@@ -1,6 +1,6 @@
 import { type RefObject, useEffect, useState } from "react";
 import { useInView, useMediaQuery, useReducedMotion } from "~/site/motion";
-import { STORY_QUERY, clamp } from "./motion";
+import { STORY_QUERY, clamp } from "./storyMotion";
 
 /**
  * A part with data-seq that plays once when it comes into view (f-seq in home-F): "waiting" until then,

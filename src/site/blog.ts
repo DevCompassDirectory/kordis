@@ -132,7 +132,7 @@ export function relatedEntries(entry: Entry, list: Entry[] = entries): Entry[] {
 }
 
 /** The pages of the site a post may point to, with their title. Another path stops the build. */
-const pointerPages: Record<string, TextKey> = { [href("featuresPeople")]: "site.core.title" };
+const pointerPages: Record<string, TextKey> = { [href("featuresPeople")]: "site.modules.core.title" };
 
 /** Where a post points to: the explanation in Backstage, or a page of the site (A22-A23 1). */
 export function postPointer(post: Post): { kind: "guide"; href: string; title: string } | { kind: "page"; href: string; title: TextKey } | null {
