@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Paspoort (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  .phd{display:flex;gap:14px;align-items:center;margin:4px 0 16px;flex-wrap:wrap}
+  .phd .av{width:52px;height:52px;font-size:17px}
+  .phd h1{margin:0;font-size:22px}
+  .phd > div:nth-child(2){min-width:0;flex:1 1 260px}
+  .phd .acts{margin-left:auto}
+  .cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px 16px 16px}
+  .ctile{border:1px solid var(--line-2);background:var(--card,#fff);padding:14px;display:flex;flex-direction:column;gap:10px;position:relative}
+  .ctile .hd{display:flex;gap:10px;align-items:flex-start}
+  .ctile .hd .b{flex:1;min-width:0}
+  .ctile .t{font-weight:600}
+  .ctile .m{font-size:12px}
+  .ctile .when{display:flex;justify-content:space-between;gap:8px;white-space:nowrap;font-size:12px;color:var(--ink-2)}
+  .ctile.soon{border-color:var(--ink)}
+  .ctile.soon .when b{color:var(--ink)}
+  .ctile.soon .track i{background:var(--ink)}
+  .ctile .dd .popmenu{right:0;top:calc(100% + 4px);min-width:170px}
+  .ctile.add{border-style:dashed;align-items:center;justify-content:center;text-align:center;color:var(--ink-2);cursor:pointer;min-height:132px;background:var(--sunken)}
+  .ctile.add:hover{border-color:var(--brand);color:var(--brand)}
+  .ctile.add .plus{font-size:22px;line-height:1}
+  .gl{font-size:12px;font-weight:600;color:var(--ink-3);padding:14px 16px 0}
+  .rrow{display:flex;gap:10px;align-items:center;padding:11px 16px;border-top:1px solid var(--line-2);font-size:13px}
+  .rrow:first-of-type{border-top:0}
+  .rrow .b{flex:1;min-width:0}
+  .rrow .t{font-weight:600}
+  .rrow .m{font-size:12px}
+  .ok,.no{flex:none;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+  .ok{background:var(--brand-soft);color:var(--brand)}
+  .no{background:var(--ink);color:#fff}
+  .task{display:flex;gap:12px;align-items:center;padding:12px 16px}
+  .task .b{flex:1}
+  .seen{padding:12px 16px;font-size:13px;color:var(--ink-2);line-height:1.5}
+  body.e .rm-note{font-size:13px;color:var(--ink-3);margin:-4px 0 12px}
+  body.e #att-none[hidden],body.e #att-vca[hidden],body.e .gl[hidden],body.e .cgrid[hidden]{display:none}
+  .file{border:1px dashed var(--line);padding:18px;text-align:center;font-size:13px;color:var(--ink-2);background:var(--sunken)}
+  @media (max-width:1100px){.kpis.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media (max-width:700px){.kpis.three{grid-template-columns:1fr}.cgrid{grid-template-columns:1fr}.ctile.add{display:none}.phd .acts{margin-left:0;width:100%}.phd .acts .btn{width:100%}}
+</style>
+</head>
+<body class="e" data-party="bedrijf" data-page="paspoort" data-title="Paspoort">
+<!--
+  F1 Werk-paspoort, zoals een eigenaar, planner of medewerker het ziet (F1 5: Een medewerker of collega).
+  - Iedereen heeft een eigen paspoort voor zijn certificaten (E00 1). In een bedrijf staat het onder Voor jou.
+  - Alleen certificaten. Intake, voorwaarden en verzekeringen horen bij een onderneming die wordt ingehuurd.
+  - Nieuw in de proef: rechts welke rollen van het bedrijf je met je certificaten mag doen. Dat leest de planner ook.
+  - De balk laat zien hoeveel van de geldigheid nog over is. Bijna verlopen is donker, geen kleur:
+    groen en oranje horen alleen bij een dossier.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <div class="phd">
+        <span class="av av-sky">PM</span>
+        <div>
+          <h1>Paspoort</h1>
+          <div class="m">Pascal Meers · eigenaar van Meers EventSupport</div>
+        </div>
+        <div class="acts"><button class="btn primary" type="button" onclick="openCert()">+ Certificaat toevoegen</button></div>
+      </div>
+
+      <div class="kpis three">
+        <div class="card kpi">
+          <div class="l"><span class="sic" style="background:var(--brand-soft);color:var(--brand)"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>Certificaten</div>
+          <div class="v" id="k-n">3</div><div class="s" id="k-ns">Veiligheid en Materieel</div></div>
+        <div class="card kpi">
+          <div class="l"><span class="sic" style="background:var(--pink-bg);color:var(--pink)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>Verloopt binnenkort</div>
+          <div class="v" id="k-soon">1</div><div class="s" id="k-soons">VCA Basis, over 5 weken</div></div>
+        <div class="card kpi">
+          <div class="l"><span class="sic" style="background:var(--sky-bg);color:var(--sky)"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 11l2 2 4-4"/></svg></span>Rollen die je mag doen <span class="tip" tabindex="0" data-help="paspoort">?<span class="tipbox">Van de rollen van Meers EventSupport: voor welke heb je de certificaten die de rol vraagt.</span></span></div>
+          <div class="v" id="k-r">3 van 4</div><div class="s" id="k-rs">voor Rigger mist Valbeveiliging</div></div>
+      </div>
+
+      <div class="layout">
+        <div>
+          <section class="card">
+            <div class="ch"><h2>Certificaten</h2></div>
+            <div class="gl" data-g="v">Veiligheid</div>
+            <div class="cgrid" data-g="v">
+              <div class="ctile soon" data-c="vca">
+                <div class="hd"><span class="sic" style="background:var(--brand-soft);color:var(--brand)"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span><div class="b"><div class="t">VCA Basis</div><div class="m">SSVV · 2019-44781</div></div>
+                  <div class="dd"><button class="iconbtn rowmore" type="button" aria-label="Meer">⋯</button><div class="popmenu"><button type="button" data-a="renew">Vervangen</button><hr><button type="button" class="danger" data-a="rm">Verwijderen</button></div></div></div>
+                <div class="track"><i style="width:6%"></i></div>
+                <div class="when"><b>verloopt 12-02-2027</b><span>nog 5 weken</span></div>
+              </div>
+              <div class="ctile" data-c="bhv">
+                <div class="hd"><span class="sic" style="background:var(--brand-soft);color:var(--brand)"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></span><div class="b"><div class="t">BHV</div><div class="m">NIBHV</div></div>
+                  <div class="dd"><button class="iconbtn rowmore" type="button" aria-label="Meer">⋯</button><div class="popmenu"><button type="button" data-a="renew">Vervangen</button><hr><button type="button" class="danger" data-a="rm">Verwijderen</button></div></div></div>
+                <div class="track"><i style="width:42%"></i></div>
+                <div class="when"><span>geldig tot 06-2027</span><span>nog 5 maanden</span></div>
+              </div>
+            </div>
+            <div class="gl">Materieel</div>
+            <div class="cgrid">
+              <div class="ctile" data-c="heftruck">
+                <div class="hd"><span class="sic" style="background:var(--sky-bg);color:var(--sky)"><svg viewBox="0 0 24 24"><path d="M4 18h10V8H8l-4 5zM14 18h3M17 4v14h3"/><circle cx="7" cy="19" r="1.5"/></svg></span><div class="b"><div class="t">Heftruck</div><div class="m">TCVT · HT-883021</div></div>
+                  <div class="dd"><button class="iconbtn rowmore" type="button" aria-label="Meer">⋯</button><div class="popmenu"><button type="button" data-a="renew">Vervangen</button><hr><button type="button" class="danger" data-a="rm">Verwijderen</button></div></div></div>
+                <div class="track"><i style="width:80%"></i></div>
+                <div class="when"><span>geldig tot 11-2028</span><span>nog 22 maanden</span></div>
+              </div>
+              <div class="ctile add" onclick="openCert()"><span class="plus">+</span><span>Certificaat toevoegen</span></div>
+            </div>
+          </section>
+        </div>
+
+        <div>
+          <section class="card">
+            <div class="ch"><h2>Wat aandacht vraagt</h2></div>
+            <div id="att-none" class="seen" hidden>Niets op dit moment.</div>
+            <div class="task" id="att-vca"><div class="b"><div class="t">VCA Basis verloopt op 12 feb 2027</div><div class="m">Daarna staat bij Podiumbouwer en Rigger een teken in Inplannen.</div></div><button class="btn sm" type="button" onclick="openCert('renew')">Vernieuwen</button></div>
+          </section>
+          <section class="card">
+            <div class="ch"><h2>Rollen die je mag doen</h2><span class="tip r" tabindex="0" data-help="paspoort" style="margin-left:6px">?<span class="tipbox">Per rol van Meers EventSupport of je de certificaten hebt die hij vraagt. Mist er een, dan kun je nog steeds worden ingepland; in Inplannen staat er een teken bij.</span></span></div>
+            <div id="roles"></div>
+          </section>
+          <section class="card">
+            <div class="ch"><h2>Wie je paspoort ziet</h2></div>
+            <div class="seen">Meers EventSupport: de eigenaar en de planners, zodat ze weten welke rollen je mag doen. Intake, voorwaarden en verzekeringen staan hier niet: die horen bij een onderneming die wordt ingehuurd.</div>
+          </section>
+        </div>
+      </div>
+
+      <dialog id="dlg-cert">
+        <form method="dialog" class="form" style="padding:20px">
+          <h2 style="margin:0 0 4px" id="cert-h">Certificaat toevoegen</h2>
+          <p class="m" style="margin:0 0 14px" id="cert-p">Een foto of pdf van het certificaat. Kordis leest niets voor je in: jij vult de soort en de datum in.</p>
+          <div class="f"><label>Soort</label><select class="sel" id="cert-soort"><option>Kies een soort</option><option>VCA Basis</option><option>VCA VOL</option><option>BHV</option><option>Heftruck</option><option>Hoogwerker</option><option>Valbeveiliging</option></select></div>
+          <div class="f"><label for="cert-door">Uitgegeven door</label><input type="text" id="cert-door" placeholder="Bijvoorbeeld SSVV"></div>
+          <div class="f"><label for="cert-tot">Geldig tot</label><input type="date" id="cert-tot"></div>
+          <div class="f"><label>Bestand</label><div class="file">Sleep een foto of pdf hierheen, of <button type="button" class="linkbtn">kies een bestand</button></div></div>
+          <div class="actions"><button class="btn primary" value="ok" id="cert-ok" onclick="proefSay(this.dataset.say)" data-say="Het certificaat staat in je paspoort.">Toevoegen</button><button class="btn ghost" value="cancel">Annuleren</button></div>
+        </form>
+      </dialog>
+
+      <dialog id="dlg-rm" style="width:min(500px,92vw)"><div class="dh" id="rm-h">Certificaat verwijderen</div><div class="db">
+        <p id="rm-p"></p>
+        <p class="rm-note" id="rm-note"></p>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn danger" type="button" id="rm-ok">Verwijderen</button></div></dialog>
+
+      <div class="dev"><b>Hoe het paspoort werkt in een bedrijf</b>
+        <ul>
+          <li>Iedereen heeft een eigen paspoort voor zijn certificaten: de eigenaar, een planner en een medewerker.</li>
+          <li>In een bedrijf staan er alleen certificaten. Een zzp'er heeft daarnaast zijn intake, voorwaarden, verzekeringen en met wie hij deelt.</li>
+          <li>Rollen die je mag doen: per rol van het bedrijf of je de certificaten hebt die de rol vraagt. Dezelfde regel als in Inplannen.</li>
+          <li>Een certificaat dat binnen 6 weken verloopt, staat bij Wat aandacht vraagt en heeft een donkere rand.</li>
+          <li>Verlopen houdt niets tegen: daarna staat bij de rollen die het vragen een teken in Inplannen.</li>
+          <li>Vernieuwen opent het venster met de soort en de uitgever al ingevuld (VCA Basis, SSVV). Vervangen in het menu van elk certificaat doet hetzelfde, met dat certificaat ingevuld.</li>
+          <li>Verwijderen vraagt een bevestiging, met de rollen waarbij daarna een teken in Inplannen staat. Daarna is het certificaat weg, en rekenen de tellers bovenaan en Rollen die je mag doen opnieuw.</li>
+          <li>Vervangen of verwijderen verandert een vastgelegd dossier niet: daar staat het certificaat zoals het toen was.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script>
+  // Eén lijst van de certificaten; de tellers, Wat aandacht vraagt en Rollen die je mag doen rekenen eruit.
+  const CERT = { vca: { soort: 'VCA Basis', door: 'SSVV', g: 'Veiligheid', soon: 'VCA Basis, over 5 weken' }, bhv: { soort: 'BHV', door: 'NIBHV', g: 'Veiligheid' }, heftruck: { soort: 'Heftruck', door: 'TCVT', g: 'Materieel' } };
+  const ROLES = [['Heftruckchauffeur', ['heftruck']], ['Podiumbouwer', ['vca']], ['Projectleider', ['bhv']], ['Rigger', ['vca', 'valbev']]];
+  const NAME = (k) => CERT[k] ? CERT[k].soort : 'Valbeveiliging';
+  const has = { vca: 1, bhv: 1, heftruck: 1 };
+  const and = (a) => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' en ' + a[a.length - 1];
+  function draw() {
+    const keys = Object.keys(has), groups = [...new Set(keys.map(k => CERT[k].g))];
+    document.getElementById('k-n').textContent = keys.length;
+    document.getElementById('k-ns').textContent = keys.length ? and(groups) : 'nog geen';
+    const soon = keys.filter(k => CERT[k].soon);
+    document.getElementById('k-soon').textContent = soon.length;
+    document.getElementById('k-soons').textContent = soon.length ? CERT[soon[0]].soon : 'niets in de komende 6 weken';
+    document.getElementById('att-vca').hidden = !has.vca; document.getElementById('att-none').hidden = !!has.vca;
+    const miss = ROLES.map(([r, c]) => [r, c, c.filter(x => !has[x])]);
+    const ok = miss.filter(m => !m[2].length).length, no = miss.filter(m => m[2].length);
+    document.getElementById('k-r').textContent = ok + ' van ' + ROLES.length;
+    document.getElementById('k-rs').textContent = no.length === 1 ? 'voor ' + no[0][0] + ' mist ' + and(no[0][2].map(NAME)) : no.length ? 'voor ' + and(no.map(m => m[0])) + ' mist een certificaat' : 'voor alle rollen';
+    document.getElementById('roles').innerHTML = miss.map(([r, c, m]) => `<div class="rrow"><span class="${m.length ? 'no' : 'ok'}">${m.length ? '!' : '✓'}</span><div class="b"><div class="t">${r}</div><div class="m">vraagt ${and(c.map(NAME))}${!m.length ? '' : m.length === c.length ? (c.length === 1 ? ', die heb je niet' : ', die heb je geen van alle') : ', ' + and(m.map(NAME)) + ' mist'}</div></div></div>`).join('');
+    document.querySelectorAll('[data-g=v]').forEach(x => x.hidden = !has.vca && !has.bhv);
+  }
+  // Vernieuwen en Vervangen openen het venster met dat certificaat en de uitgever al ingevuld. Jij vult de nieuwe datum en het bestand in.
+  function openCert(mode, key){
+    const renew = mode === 'renew' || mode === 'replace', c = CERT[key || 'vca'], soort = document.getElementById('cert-soort');
+    const word = mode === 'replace' ? 'vervangen' : 'vernieuwen';
+    document.getElementById('cert-h').textContent = renew ? c.soort + ' ' + word : 'Certificaat toevoegen';
+    document.getElementById('cert-p').textContent = renew ? 'Vul de nieuwe datum in en voeg het nieuwe certificaat toe. Het oude blijft bewaard bij de dossiers waarin het stond.' : 'Een foto of pdf van het certificaat. Kordis leest niets voor je in: jij vult de soort en de datum in.';
+    soort.value = renew ? c.soort : 'Kies een soort'; soort.dispatchEvent(new Event('sync'));
+    document.getElementById('cert-door').value = renew ? c.door : '';
+    document.getElementById('cert-tot').value = '';
+    const ok = document.getElementById('cert-ok');
+    ok.textContent = renew ? (mode === 'replace' ? 'Vervangen' : 'Vernieuwen') : 'Toevoegen';
+    ok.dataset.say = renew ? c.soort + ' is ' + (mode === 'replace' ? 'vervangen' : 'vernieuwd') + ' in je paspoort.' : 'Het certificaat staat in je paspoort.';
+    document.querySelectorAll('.popmenu.on').forEach(x => x.classList.remove('on'));
+    document.getElementById('dlg-cert').showModal();
+  }
+  // Verwijderen: bevestigen, met wat er daarna verandert. In een vastgelegd dossier blijft het staan.
+  let rmKey = null;
+  function openRm(key){
+    rmKey = key; const n = CERT[key].soort, hit = ROLES.filter(([r, c]) => c.includes(key)).map(r => r[0]);
+    document.getElementById('rm-h').textContent = n + ' verwijderen';
+    document.getElementById('rm-p').textContent = n + ' gaat uit je paspoort. In een vastgelegd dossier blijft het staan zoals het toen was.';
+    document.getElementById('rm-note').textContent = hit.length ? 'Daarna staat bij ' + and(hit) + ' een teken in Inplannen.' : '';
+    document.getElementById('dlg-rm').showModal();
+  }
+  document.getElementById('rm-ok').onclick = () => {
+    const n = CERT[rmKey].soort; delete has[rmKey];
+    document.querySelector('.ctile[data-c=' + rmKey + ']').remove();
+    document.getElementById('dlg-rm').close(); draw();
+    proefSay(n + ' is weg uit je paspoort.');
+  };
+  document.querySelectorAll('.ctile .popmenu [data-a]').forEach(b => b.onclick = e => {
+    e.stopPropagation(); b.closest('.popmenu').classList.remove('on');
+    const key = b.closest('.ctile').dataset.c;
+    b.dataset.a === 'renew' ? openCert('replace', key) : openRm(key);
+  });
+  document.querySelectorAll('.rowmore').forEach(b => b.onclick = e => {
+    e.stopPropagation();
+    const m = b.nextElementSibling, open = !m.classList.contains('on');
+    document.querySelectorAll('.popmenu.on').forEach(x => x.classList.remove('on'));
+    m.classList.toggle('on', open);
+  });
+  document.addEventListener('click', () => document.querySelectorAll('.ctile .popmenu.on').forEach(x => x.classList.remove('on')));
+  draw();
+</script>
+</body>
+</html>

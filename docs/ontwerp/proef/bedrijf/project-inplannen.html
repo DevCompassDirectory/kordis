@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Project · Inplannen (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  /* Een plek: open, voorlopig (gestippelde rand, grijze label) of vast (vol paars). */
+  body.e #view-plan .slot{font:inherit;font-size:13px;color:var(--ink);min-height:34px;max-width:100%}
+  body.e #view-plan .slot .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  body.e #view-plan .slot .m{font-size:12px;white-space:nowrap}
+  body.e #view-plan .slot.tent{border:1px dashed #b7aef2;background:#fff}
+  body.e #view-plan .slot.tent .pill{background:var(--sunken);color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--line-2)}
+  body.e #view-plan .slot.vast{border:1px solid var(--brand);background:var(--brand);color:#fff}
+  body.e #view-plan .slot.vast .m{color:rgba(255,255,255,.8)}
+  body.e #view-plan .slot.vast .av{background:#fff;color:var(--brand)}
+  body.e #view-plan .slot.vast .pill{background:rgba(255,255,255,.18);color:#fff;box-shadow:none}
+  body.e #view-plan .slot.empty{border:1px dashed var(--line);background:var(--sunken);color:var(--ink-3);cursor:pointer;padding:4px 12px}
+  body.e #view-plan .slot.empty:hover,body.e #view-plan .slot.empty:focus-visible{border-color:var(--brand);color:var(--brand);background:#fff}
+  body.e #view-plan .slot:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+  /* Tijdens slepen: alleen de plekken waar hij ja op zei lichten op. */
+  body.e #view-plan.dragging .slot.empty.no{opacity:.35;cursor:not-allowed}
+  body.e #view-plan.dragging .slot.empty.ok{border-color:var(--brand);border-style:solid;color:var(--brand);background:#fff}
+  body.e #view-plan .slot.empty.over{background:var(--brand-soft) !important}
+  body.e .legend2{display:flex;gap:16px;flex-wrap:wrap;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line-2);font-size:12px;color:var(--ink-2)}
+  body.e .legend2 > span{display:inline-flex;align-items:center;gap:6px}
+  body.e .legend2 i{display:inline-block;width:22px;height:12px;border-radius:99px}
+  body.e .legend2 .l-vast{background:var(--brand)}
+  body.e .legend2 .l-tent{border:1px dashed #b7aef2;background:#fff}
+  body.e .legend2 .l-open{border:1px dashed var(--line);background:var(--sunken)}
+  body.e .cand.flash{background:var(--brand-soft);transition:background .3s}
+  body.e .cand .m{font-size:12px}
+  /* De lijst bij een open plek */
+  body.e #pickmenu{width:300px;max-width:calc(100vw - 16px)}
+  body.e #pickmenu .pk{display:flex;gap:10px;align-items:center}
+  body.e #pickmenu .pk .b{flex:1;min-width:0}
+  body.e #pickmenu .pk:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+  body.e #pickmenu .pk .t{font-weight:600;font-size:13px}
+  body.e #pickmenu .pk .m{font-size:12px;color:var(--ink-2)}
+  body.e #pickmenu .none{padding:6px 10px 8px;font-size:12px;color:var(--ink-2);line-height:1.45}
+  body.e #pickmenu .none a{display:inline;padding:0;font-size:12px;color:var(--brand);font-weight:600;text-decoration:none;white-space:nowrap}
+  body.e #slotmenu .ph,body.e #pickmenu .ph{font-weight:600;color:var(--ink)}
+  body.e #slotmenu .ph small,body.e #pickmenu .ph small{display:block;font-weight:400;color:var(--ink-3)}
+  /* De balk onderaan: een regel, ook op een telefoon. */
+  body.e #view-plan .sticky{flex-wrap:nowrap}
+  body.e #view-plan .sticky > span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.e #view-plan .sticky .btn{white-space:nowrap;flex:none}
+  body.e #dlg-confirm .why{font-size:12px;color:var(--ink-2);margin:10px 0 0}
+  body.e #dlg-confirm .dh{display:flex;align-items:center}
+  @media (max-width:700px){
+    body.e #view-plan .sticky{padding:8px 12px;gap:10px}
+    body.e #view-plan .sticky > span:first-child{font-size:13px}
+    body.e #view-plan .shift{padding:12px}
+  }
+</style>
+</head>
+<body class="e" data-party="bedrijf" data-page="project-inplannen" data-title="Festival Zuid">
+<!--
+  E4 Project, stap 3 Inplannen. Bron: J02-inplannen.md, de proef proef-netwerk-uitvragen.html, en wat Pascal vroeg:
+  - Geen plek zonder ja (29-12): een plek neemt alleen iemand aan die ja zei op die shift en rol. Geen uitzondering.
+    Wil de planner iemand op een andere shift, dan vraagt hij het eerst in Uitvragen.
+  - Klik op een open plek: een korte lijst van wie ja zei op die shift, met tot wanneer zijn ja geldt en zijn prijs. Een klik zet hem er voorlopig op.
+  - Slepen uit Wie kan naar een open plek, en tussen plekken, blijft. Tijdens slepen lichten alleen de plekken op waar hij ja op zei.
+  - Iemand kan maar op een plek per shift.
+  - Klik op iemand op een plek: vast maken, naar een ander project, of van de plek halen.
+  - De raming loopt mee met wat je plant (Kosten).
+  - Per persoon vast maken (28-12, Pascal), ook als het project op Optie staat.
+  - Planning bevestigen maakt alles vast; kan pas als de opdrachtgever ja zei. Het dossier staat hier los van.
+  - Wie ja zei en nergens staat, krijgt bij bevestigen bericht dat hij niet nodig is.
+  Proefgegevens: 15 plekken, 9 gevuld (3 vast, 6 voorlopig), 6 open. 8 mensen met een ja, waarvan 4 via Alexandra.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <div id="phead" data-tab="inplannen"></div>
+
+      <section id="view-plan">
+        <div class="banner soft" id="newbanner" hidden><div class="b" id="newtext"></div><button class="btn sm ghost" type="button" id="showthem">Toon ze</button></div>
+        <p class="lead">Klik op een open plek en kies wie ja zei op die shift, of sleep een naam uit Wie kan. Dat is voorlopig: je kunt schuiven zoveel je wilt. Klik op iemand op een plek om hem vast te maken. Staat alles goed, dan bevestig je de planning en is het vast voor iedereen.</p>
+
+        <div class="layout">
+          <section class="card">
+            <div class="ch"><h2>Plekken</h2><span class="muted">vr 15 tot zo 17 jan</span>
+              <div class="r"><span class="m" id="tallyhead"></span></div></div>
+            <div class="legend2"><span><i class="l-vast"></i>Vast</span><span><i class="l-tent"></i>Voorlopig</span><span><i class="l-open"></i>Open plek</span><span class="tip" tabindex="0" data-help="vast-maken">?<span class="tipbox">Voorlopig kun je nog schuiven. Vast betekent: hij krijgt bericht en de klus staat vast in zijn agenda. Klik op iemand op een plek om hem vast te maken.</span></span></div>
+            <div id="shifts"></div>
+          </section>
+
+          <div>
+            <section class="card" id="cost">
+              <div class="cb">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span class="m">Raming voorlopig</span><span style="white-space:nowrap"><b class="num" id="cost-now">€ 4.316</b> <span class="m">van € 6.500</span></span></div>
+                <div class="budget"><i id="cost-bar" style="width:70%"></i><s id="cost-full" style="left:70%;width:47%"></s></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="m" id="cost-left">Alles gevuld: ca. € 7.194</span><a class="btn sm ghost" href="../bedrijf/project-kosten.html" data-page="project-kosten">Naar Kosten</a></div>
+              </div>
+            </section>
+            <section class="card" id="whocan">
+              <div class="ch"><h2>Wie kan</h2><span class="tip r" tabindex="0" data-help="wie-kan">?<span class="tipbox">Iedereen die ja zei, met de shifts waarop en tot wanneer zijn ja geldt. Iemand komt alleen op een shift waar hij ja op zei. Wil je hem op een andere shift, vraag het dan eerst in Uitvragen.</span></span></div>
+              <div class="cb" id="cands"></div>
+            </section>
+          </div>
+        </div>
+
+        <div class="dev"><b>Hoe Inplannen werkt</b>
+          <ul>
+            <li>Geen plek zonder ja: een plek neemt alleen iemand aan die ja zei op die shift en rol. Tijdens slepen lichten alleen die plekken op; laat je los op een andere plek, dan zegt een melding dat hij daar geen ja op zei.</li>
+            <li>Klik op een open plek: de lijst van wie ja zei op die shift, met tot wanneer zijn ja geldt en zijn prijs. Een klik zet hem er voorlopig op. Is de lijst kort of leeg, dan staat erboven dat niemand anders ja zei, met een link naar Uitvragen.</li>
+            <li>Vol paars is vast, een gestippelde rand met een grijs label is voorlopig. Voorlopig ziet de persoon als "voorlopig ingepland"; zijn ja blijft gelden zolang zijn voorwaarden zeggen.</li>
+            <li><b>Op 2</b> naast een naam: op hoeveel plekken hij nu staat. De melding bovenaan staat er alleen als iemand met een ja nog nergens staat.</li>
+            <li>Iemand met andere tijden (Sven op zo 17 jan) staat met zijn tijden op de plek, zodat je ziet dat hij later komt.</li>
+            <li>Het menu van een plek opent naar boven als er onder te weinig ruimte is. Naar een ander project vragen staat in dat menu.</li>
+            <li>Planning bevestigen bij een Optie: in het venster staat de knop Opdrachtgever zei ja. Tot dan staat Bevestigen uit, met de reden eronder.</li>
+            <li>Na bevestigen: wie vast staat, ziet de klus in zijn agenda. Afmelden kan hij altijd, met of zonder een vervanger; jij beslist.</li>
+          </ul>
+        </div>
+
+        <div class="sticky"><span><b><span id="filled2">9</span> van 15</b> gevuld <span class="m">· <span id="open2">6</span> open</span></span>
+          <button class="btn primary" type="button" id="openconfirm">Planning bevestigen</button></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="popmenu" id="slotmenu" role="menu">
+  <div class="ph" id="slotmenu-who"></div>
+  <button type="button" data-act="firm" id="act-firm">Vast maken op deze shift</button>
+  <button type="button" data-act="firmall" id="act-firmall">Vast maken op al zijn shifts</button>
+  <hr>
+  <button type="button" data-act="move">Naar een ander project</button>
+  <button type="button" data-act="ask">Andere shifts vragen in Uitvragen</button>
+  <hr>
+  <button type="button" class="danger" data-act="off">Van deze plek halen</button>
+</div>
+
+<div class="popmenu" id="pickmenu" role="menu"></div>
+
+<dialog id="dlg-confirm">
+  <div class="dh">Planning bevestigen <span class="tip" tabindex="0" data-help="planning-bevestigen">?<span class="tipbox">Bevestigen maakt alle plekken vast. Iedereen op een plek krijgt bericht. Wie ja zei en nergens staat, hoort dat hij niet nodig is.</span></span></div>
+  <div class="db" id="cf-body"></div>
+  <div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="cf-ok">Bevestigen</button></div>
+</dialog>
+
+<dialog id="dlg-move">
+  <div class="dh">Mensen vragen voor een ander project</div>
+  <div class="db">
+    <p>Vraag wie er wil wisselen. Je mag meer mensen vragen dan je nodig hebt. Wie ja zegt, wisselt pas als jij hem kiest; wie nee zegt, blijft waar hij staat.</p>
+    <label class="field"><span>Naar welk project</span><input type="text" value="Beurs Noord, za 16 jan, 08:00 tot 17:00"></label>
+    <div class="opt"><label class="chk"><input type="checkbox" checked> Sven de Vries</label><div class="r"><span class="m">zelf</span></div></div>
+    <div class="opt"><label class="chk"><input type="checkbox" checked> Anna Bakker</label><div class="r"><span class="m">via Alexandra</span><span class="tip r" tabindex="0" data-help="crew-leverancier">?<span class="tipbox">De vraag gaat naar Alexandra. Zij vraagt Anna, en stuurt haar antwoord terug.</span></span></div></div>
+    <div class="opt"><label class="chk"><input type="checkbox"> Alexandra Vlad</label><div class="r"><span class="m">zelf</span></div></div>
+    <label class="field" style="margin-top:12px"><span>Wat ze moeten weten</span><textarea rows="2">Groningen. We regelen een hotel van vrijdag op zaterdag.</textarea></label>
+    <label class="chk" style="margin-bottom:6px"><input type="checkbox" checked> Hotel nodig</label>
+  </div>
+  <div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" data-close id="move-ok">Vragen</button></div>
+</dialog>
+
+<script src="../proef.js"></script>
+<script>
+  document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
+  document.getElementById('move-ok').addEventListener('click', () => proefSay('De vraag om te wisselen is verstuurd.'));
+  (() => {
+    // Eén bron voor deze pagina: de shifts, wie ja zei, en wie waar staat.
+    const SHIFTS = [
+      { id: 'vr', day: 'vr 15 jan', name: 'Opbouw', time: '07:30 tot 17:00', role: 'Podiumbouwer', n: 4 },
+      { id: 'za', day: 'za 16 jan', name: 'Opbouw', time: '08:00 tot 17:00', role: 'Podiumbouwer', n: 4 },
+      { id: 'zo', day: 'zo 17 jan', name: 'Opbouw', time: '08:00 tot 17:00', role: 'Podiumbouwer', n: 4 },
+      { id: 'af', day: 'zo 17 jan', name: 'Afbouw', time: '18:00 tot 23:00', role: 'Heftruckchauffeur', n: 3 },
+    ];
+    const SHORT = { vr: 'vr', za: 'za', zo: 'zo', af: 'zo afbouw' };
+    const P = {
+      av: { name: 'Alexandra Vlad', first: 'Alexandra', ini: 'AV', group: 'vlad', rate: '€ 50,00', until: 'zo 17 jan', yes: ['za'] },
+      ab: { name: 'Anna Bakker', first: 'Anna', ini: 'AB', group: 'vlad', via: true, rate: '€ 45,00', until: 'zo 17 jan', yes: ['vr', 'za'] },
+      ts: { name: 'Tom Smit', first: 'Tom', ini: 'TS', group: 'vlad', via: true, rate: '€ 52,00', until: 'zo 17 jan', yes: ['vr', 'zo'] },
+      rj: { name: 'Ruben Jansen', first: 'Ruben', ini: 'RJ', group: 'vlad', via: true, rate: '€ 47,00', until: 'zo 17 jan', yes: ['af'] },
+      sv: { name: 'Sven de Vries', first: 'Sven', ini: 'SV', group: 'own', rate: '€ 42,50', until: 'di 12 jan', yes: ['vr', 'za', 'zo'], times: { zo: '10:00 tot 17:00' } },
+      mj: { name: 'Mark Jansen', first: 'Mark', ini: 'MJ', group: 'own', rate: '€ 44,00', until: 'wo 6 jan', yes: ['za', 'zo'] },
+      fj: { name: 'Fleur de Jong', first: 'Fleur', ini: 'FJ', group: 'own', rate: '€ 46,00', until: 'zo 17 jan', yes: ['zo'] },
+      bp: { name: 'Bram Peters', first: 'Bram', ini: 'BP', group: 'own', rate: '€ 45,00', until: 'zo 17 jan', yes: ['af'] },
+    };
+    const S = {
+      vr: [{ p: 'sv' }, { p: 'ab', firm: true }, { p: 'ts', firm: true }, null],
+      za: [{ p: 'sv' }, { p: 'mj' }, { p: 'av', firm: true }, null],
+      zo: [{ p: 'sv' }, { p: 'mj' }, null, null],
+      af: [{ p: 'rj' }, null, null],
+    };
+    let optie = true;
+    const TOTAL = SHIFTS.reduce((a, s) => a + s.n, 0);
+
+    const plan = document.getElementById('view-plan');
+    const slotmenu = document.getElementById('slotmenu');
+    const pickmenu = document.getElementById('pickmenu');
+    const sticky = plan.querySelector('.sticky');
+    let dragged = null, current = null;
+
+    const all = () => SHIFTS.flatMap(s => S[s.id].map((x, i) => x && { ...x, s: s.id, i })).filter(Boolean);
+    const on = (p) => all().filter(x => x.p === p).length;
+    const list = (names) => names.length < 2 ? names.join('') : names.slice(0, -1).join(', ') + ' en ' + names[names.length - 1];
+    const eligible = (p, sid, fromS) => {
+      if (!P[p].yes.includes(sid)) return 'nee';
+      if (sid !== fromS && S[sid].some(x => x && x.p === p)) return 'dubbel';
+      return 'ok';
+    };
+    const sayNo = (p, why) => proefSay(why === 'nee' ? P[p].first + ' zei geen ja op deze shift.' : P[p].first + ' staat al op deze shift. Iemand kan maar op een plek per shift.');
+
+    // De plekken
+    function drawShifts() {
+      document.getElementById('shifts').innerHTML = SHIFTS.map(s => `<div class="shift"><h3>${s.day} · ${s.name} <small>${s.time} · ${s.role} · ${s.n}</small></h3><div class="slots">` +
+        S[s.id].map((x, i) => {
+          if (!x) return `<button type="button" class="slot empty" data-s="${s.id}" data-i="${i}" aria-label="Open plek, ${s.day} ${s.name}, kies wie">+ Open plek</button>`;
+          const pp = P[x.p], t = pp.times && pp.times[s.id];
+          return `<span class="slot ${x.firm ? 'vast' : 'tent'}" tabindex="0" role="button" draggable="true" data-s="${s.id}" data-i="${i}" data-p="${x.p}"><span class="av av-sky">${pp.ini}</span><span class="nm">${pp.name}</span>${pp.via ? '<span class="m">via Vlad</span>' : ''}${t ? `<span class="m">${t}</span>` : ''}<span class="pill">${x.firm ? 'Vast' : 'Voorlopig'}</span></span>`;
+        }).join('') + '</div></div>').join('');
+      wire();
+    }
+    // Wie kan
+    function drawCands() {
+      const row = (k) => {
+        const pp = P[k];
+        const days = pp.yes.map(d => SHORT[d]).join(', ');
+        const t = pp.times ? Object.entries(pp.times).map(([d, v]) => `<div class="m">${SHIFTS.find(s => s.id === d).day}: ${v}</div>`).join('') : '';
+        const n = on(k);
+        return `<div class="cand" draggable="true" data-p="${k}"><span class="grip">⋮⋮</span><span class="av av-sky">${pp.ini}</span><div class="b"><div class="t">${pp.name}</div><div class="m">ja op ${days}</div><div class="m" style="display:flex;align-items:center">ja geldt tot ${pp.until}${k === 'av' ? '<span class="tip" tabindex="0" data-help="vast-tot">?<span class="tipbox">Tot die dag houdt hij de shifts voor je vrij, uit zijn eigen voorwaarden. Plan je hem niet in voor die dag, dan vervalt zijn ja.</span></span>' : ''}</div><div class="m">${pp.rate} per uur</div>${t}</div><span class="pill ${n ? 'p-lila' : 'p-grey'}">Op ${n}</span></div>`;
+      };
+      const keys = Object.keys(P);
+      document.getElementById('cands').innerHTML =
+        `<div class="from">Via Alexandra Vlad <span class="tip" tabindex="0" data-help="crew-leverancier">?<span class="tipbox">Je afspraken en het dossier heb je met Alexandra. Zij regelt het met haar mensen, of ze nu zzp'er zijn of bij haar in dienst. Wat je hier doet, hoort zij; zij laat het haar mensen weten.</span></span></div>` +
+        keys.filter(k => P[k].group === 'vlad').map(row).join('') +
+        '<div class="from">Zelf</div>' + keys.filter(k => P[k].group === 'own').map(row).join('') +
+        `<div class="cand"><span class="av av-sky">LL</span><div class="b"><div class="t">Lotte Licht</div><div class="m">vraagt andere voorwaarden voor deze uitvraag</div></div><a class="btn sm ghost" href="../bedrijf/project-uitvragen.html" data-page="project-uitvragen">Antwoorden</a></div>`;
+      window.proefTips && window.proefTips(document.getElementById('cands'));
+      document.querySelectorAll('#cands .cand[draggable]').forEach(c => {
+        c.addEventListener('dragstart', e => { dragged = { p: c.dataset.p, from: null }; c.classList.add('dragging'); e.dataTransfer.effectAllowed = 'copy'; e.dataTransfer.setData('text/plain', c.dataset.p); startDrag(); });
+        c.addEventListener('dragend', () => { c.classList.remove('dragging'); endDrag(); });
+      });
+    }
+    function startDrag() {
+      plan.classList.add('dragging');
+      plan.querySelectorAll('.slot.empty').forEach(e => e.classList.add(eligible(dragged.p, e.dataset.s, dragged.from && dragged.from.s) === 'ok' ? 'ok' : 'no'));
+    }
+    function endDrag() {
+      dragged = null; plan.classList.remove('dragging');
+      plan.querySelectorAll('.slot.empty').forEach(e => e.classList.remove('ok', 'no', 'over'));
+    }
+    function place(p, sid, i, firm) {
+      S[sid][i] = { p, firm: !!firm };
+      refresh();
+    }
+    function wire() {
+      plan.querySelectorAll('.slot:not(.empty)').forEach(s => {
+        s.addEventListener('dragstart', e => { dragged = { p: s.dataset.p, from: { s: s.dataset.s, i: +s.dataset.i } }; s.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', s.dataset.p); startDrag(); });
+        s.addEventListener('dragend', () => { s.classList.remove('dragging'); endDrag(); });
+        s.addEventListener('click', e => { e.stopPropagation(); openSlotMenu(s); });
+        s.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); openSlotMenu(s); } });
+      });
+      plan.querySelectorAll('.slot.empty').forEach(e => {
+        e.addEventListener('dragover', ev => { if (!dragged) return; ev.preventDefault(); if (e.classList.contains('ok')) e.classList.add('over'); });
+        e.addEventListener('dragleave', () => e.classList.remove('over'));
+        e.addEventListener('drop', ev => {
+          ev.preventDefault();
+          if (!dragged) return;
+          const d = dragged, sid = e.dataset.s, why = eligible(d.p, sid, d.from && d.from.s);
+          endDrag();
+          if (why !== 'ok') { sayNo(d.p, why); return; }
+          let firm = false;
+          if (d.from) { firm = S[d.from.s][d.from.i].firm && d.from.s === sid; S[d.from.s][d.from.i] = null; }
+          place(d.p, sid, +e.dataset.i, firm);
+        });
+        e.addEventListener('click', ev => { ev.stopPropagation(); openPick(e); });
+      });
+    }
+
+    // Een menu opent onder wat je aanklikt, of erboven als er onder te weinig ruimte is (boven de balk onderaan).
+    function position(menu, el) {
+      slotmenu.classList.remove('on'); pickmenu.classList.remove('on');
+      menu.style.left = '0px'; menu.style.top = '0px';
+      menu.classList.add('on');
+      const r = el.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
+      const vw = document.documentElement.clientWidth;
+      const limit = Math.min(innerHeight, sticky.getBoundingClientRect().top) - 8;
+      const below = r.bottom + 6 + h <= limit || r.top - 6 - h < 110;
+      const left = Math.max(8, Math.min(r.left, vw - w - 8));
+      menu.style.left = (left + scrollX) + 'px';
+      menu.style.top = ((below ? r.bottom + 6 : r.top - 6 - h) + scrollY) + 'px';
+    }
+    function openSlotMenu(s) {
+      const x = S[s.dataset.s][+s.dataset.i], pp = P[x.p], sh = SHIFTS.find(z => z.id === s.dataset.s);
+      current = { s: s.dataset.s, i: +s.dataset.i, p: x.p };
+      document.getElementById('slotmenu-who').innerHTML = `${pp.name}<small>${sh.day} · ${sh.name} · ${x.firm ? 'vast' : 'voorlopig'}</small>`;
+      const rest = all().filter(y => y.p === x.p && !y.firm).length;
+      document.getElementById('act-firm').textContent = x.firm ? 'Terug naar voorlopig' : 'Vast maken op deze shift';
+      const fa = document.getElementById('act-firmall');
+      fa.hidden = rest < 2; fa.textContent = 'Vast maken op al zijn shifts (' + rest + ')';
+      position(slotmenu, s);
+    }
+    function openPick(e) {
+      const sid = e.dataset.s, sh = SHIFTS.find(z => z.id === sid);
+      const who = Object.keys(P).filter(k => eligible(k, sid, null) === 'ok');
+      const none = `<div class="none">Niemand anders zei ja op deze shift. <a href="../bedrijf/project-uitvragen.html" data-page="project-uitvragen">Naar Uitvragen</a></div>`;
+      pickmenu.innerHTML = `<div class="ph">${sh.day} · ${sh.name}<small>${sh.role} · wie ja zei op deze shift</small></div>` +
+        (who.length <= 1 ? none : '') +
+        who.map(k => { const pp = P[k], t = pp.times && pp.times[sid]; return `<button type="button" class="pk" data-p="${k}"><span class="av av-sky">${pp.ini}</span><span class="b"><span class="t">${pp.name}</span>${pp.via ? ' <span class="m">via Vlad</span>' : ''}<br><span class="m">ja geldt tot ${pp.until} · ${pp.rate} per uur${t ? ' · ' + t : ''}</span></span></button>`; }).join('');
+      pickmenu.dataset.s = sid; pickmenu.dataset.i = e.dataset.i;
+      position(pickmenu, e);
+      (pickmenu.querySelector('.pk') || pickmenu.querySelector('a'))?.focus();
+    }
+    pickmenu.addEventListener('click', ev => {
+      const b = ev.target.closest('.pk'); if (!b) return;
+      place(b.dataset.p, pickmenu.dataset.s, +pickmenu.dataset.i, false);
+      pickmenu.classList.remove('on');
+      proefSay(P[b.dataset.p].name + ' staat voorlopig op deze plek.');
+    });
+    document.addEventListener('click', () => { slotmenu.classList.remove('on'); pickmenu.classList.remove('on'); });
+    addEventListener('keydown', e => { if (e.key === 'Escape') { slotmenu.classList.remove('on'); pickmenu.classList.remove('on'); } });
+    slotmenu.addEventListener('click', e => {
+      const act = e.target.dataset.act; if (!act || !current) return;
+      const pp = P[current.p], x = S[current.s][current.i];
+      if (act === 'firm') { x.firm = !x.firm; refresh(); proefSay(x.firm ? pp.first + ' staat vast op deze shift en krijgt bericht.' : pp.first + ' staat weer voorlopig op deze shift.'); }
+      if (act === 'firmall') { const ys = all().filter(y => y.p === current.p); ys.forEach(y => { S[y.s][y.i].firm = true; }); refresh(); proefSay(pp.first + ' staat vast op ' + ys.length + (ys.length === 1 ? ' shift' : ' shifts') + ' en krijgt bericht.'); }
+      if (act === 'move') document.getElementById('dlg-move').showModal();
+      if (act === 'ask') location.href = '../bedrijf/project-uitvragen.html';
+      if (act === 'off') { S[current.s][current.i] = null; refresh(); proefSay(pp.first + ' staat niet meer op deze plek.'); }
+      slotmenu.classList.remove('on');
+    });
+
+    // Tellingen, raming, de melding bovenaan
+    const eur = n => '€ ' + Math.round(n).toLocaleString('nl-NL');
+    function refresh() {
+      drawShifts(); drawCands();
+      const a = all(), n = a.length, v = a.filter(x => x.firm).length;
+      document.getElementById('tallyhead').textContent = n + ' gevuld · ' + v + ' vast · ' + (n - v) + ' voorlopig';
+      document.getElementById('filled2').textContent = n;
+      document.getElementById('open2').textContent = TOTAL - n;
+      const per = 479.57, sum = n * per, full = TOTAL * per;
+      document.getElementById('cost-now').textContent = eur(sum);
+      document.getElementById('cost-bar').style.width = Math.min(100, sum / 6500 * 100) + '%';
+      document.getElementById('cost-full').style.left = Math.min(100, sum / 6500 * 100) + '%';
+      document.getElementById('cost-full').style.width = Math.max(0, Math.min(100, full / 6500 * 100) - Math.min(100, sum / 6500 * 100)) + '%';
+      document.getElementById('cost-left').innerHTML = 'Alles gevuld: ca. ' + (full > 6500 ? `<b class="over">${eur(full)}</b>` : eur(full));
+      const free = Object.keys(P).filter(k => !on(k));
+      const bn = document.getElementById('newbanner');
+      bn.hidden = !free.length;
+      document.getElementById('newtext').innerHTML = `<b>${free.length === 1 ? '1 met een ja staat' : free.length + ' met een ja staan'} nog nergens</b><div class="m">${list(free.map(k => P[k].name))}</div>`;
+      bn.dataset.who = free.join(',');
+    }
+    document.getElementById('showthem').addEventListener('click', () => {
+      const who = document.getElementById('newbanner').dataset.who.split(',');
+      const els = who.map(k => document.querySelector(`#cands .cand[data-p="${k}"]`)).filter(Boolean);
+      if (!els.length) return;
+      els[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      els.forEach(c => { c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 1800); });
+    });
+
+    // Planning bevestigen: de getallen uit dezelfde bron.
+    const dlg = document.getElementById('dlg-confirm');
+    function drawConfirm() {
+      const a = all(), people = new Set(a.map(x => x.p)), free = Object.keys(P).filter(k => !on(k));
+      document.getElementById('cf-body').innerHTML =
+        (optie ? `<div class="banner soft" style="margin:0 0 12px"><div class="b">Festival Zuid staat op Optie. Bevestigen kan als je opdrachtgever ja zei.</div><button class="btn sm" type="button" id="cf-client">Opdrachtgever zei ja</button></div>` : '') +
+        `<p>Iedereen die op een plek staat, krijgt bericht dat het vast is. Bij Alexandra gaat het via haar: zij krijgt het en laat haar mensen het weten.</p>` +
+        `<div class="opt"><span>Vast</span><div class="r"><b class="num">${a.length}</b> plekken, ${people.size} mensen</div></div>` +
+        `<div class="opt"><span>Niet nodig, krijgen bericht</span><div class="r">${free.length ? `<b class="num">${free.length}</b> ${list(free.map(k => P[k].name))}` : 'niemand'}</div></div>` +
+        `<div class="opt"><span>Nog open</span><div class="r"><b class="num">${TOTAL - a.length}</b> plekken, die kun je later vullen</div></div>` +
+        `<p class="m" style="margin-top:12px">Het dossier staat hier los van. Wie vast staat, houdt zijn plek, ook als het dossier nog niet af is.</p>` +
+        (optie ? '<p class="why" id="cf-why">Bevestigen staat uit: je opdrachtgever heeft het project nog niet bevestigd.</p>' : '');
+      document.getElementById('cf-ok').disabled = optie;
+      const c = document.getElementById('cf-client');
+      if (c) c.addEventListener('click', () => {
+        optie = false;
+        const pill = document.querySelector('#phead .phead .r .pill'); if (pill) pill.textContent = 'Voorlopig';
+        drawConfirm(); document.getElementById('cf-ok').focus();
+        proefSay('Het project is bevestigd door je opdrachtgever.');
+      });
+    }
+    document.getElementById('openconfirm').addEventListener('click', () => { drawConfirm(); dlg.showModal(); (document.getElementById('cf-client') || document.getElementById('cf-ok')).focus(); });
+    document.getElementById('cf-ok').addEventListener('click', () => {
+      all().forEach(y => { S[y.s][y.i].firm = true; });
+      refresh(); dlg.close();
+      const pill = document.querySelector('#phead .phead .r .pill'); if (pill) pill.textContent = 'Vast';
+      proefSay('De planning is bevestigd. Iedereen op een plek krijgt bericht.');
+    });
+
+    refresh();
+  })();
+</script>
+</body>
+</html>

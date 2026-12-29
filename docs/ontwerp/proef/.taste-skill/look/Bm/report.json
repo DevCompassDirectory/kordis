@@ -1,0 +1,132 @@
+{
+ "format": "taste-look/1",
+ "kind": "site",
+ "views": [
+  {
+   "height": 844,
+   "width": 390,
+   "reduced": false,
+   "scroll": 10085,
+   "firstBytes": 175661,
+   "assetBytes": 175661,
+   "samples": 66,
+   "shape": {
+    "type": [
+     41,
+     620,
+     104,
+     -26
+    ],
+    "fill": [
+     91,
+     78,
+     230
+    ],
+    "menu": [
+     [
+      5,
+      21,
+      28,
+      5
+     ],
+     [
+      48,
+      21,
+      18,
+      5
+     ],
+     [
+      71,
+      21,
+      24,
+      5
+     ]
+    ],
+    "heading": [
+     5,
+     33,
+     90,
+     15
+    ],
+    "media": null,
+    "action": [
+     5,
+     66,
+     90,
+     6
+    ],
+    "rhythm": [
+     125,
+     480,
+     77,
+     81,
+     95,
+     107
+    ]
+   },
+   "controls": 39,
+   "findings": [
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > a:nth-of-type(1)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > a:nth-of-type(1)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "footer:nth-of-type(1) > div:nth-of-type(1) > nav:nth-of-type(3) > a:nth-of-type(1)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "footer:nth-of-type(1) > div:nth-of-type(1) > nav:nth-of-type(3) > a:nth-of-type(2)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "headline",
+     "where": "header:nth-of-type(1) > div:nth-of-type(2) > h1:nth-of-type(1)",
+     "what": "3 lines. Aim for two at most. Try more width, a new break or a smaller readable size. Keep the subject, verb and conditions. Fit the place, date or price beside the heading."
+    }
+   ],
+   "counts": {
+    "placeholder": 6,
+    "headline": 1
+   },
+   "inspectMs": 207,
+   "image": "390x844.jpg",
+   "frames": [
+    0
+   ],
+   "task": {
+    "steps": 16,
+    "completed": 16,
+    "checkpoints": [
+     2,
+     4,
+     6,
+     8,
+     10,
+     12,
+     14,
+     16
+    ]
+   },
+   "elapsedMs": 2817
+  }
+ ],
+ "readyMs": 229,
+ "sampledMs": 3123,
+ "elapsedMs": 3270,
+ "taskSheets": [
+  "story.jpg"
+ ]
+}

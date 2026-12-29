@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Klussen (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  .tabs2{display:flex;gap:4px;margin:0 0 12px;border-bottom:1px solid var(--line-2);overflow-x:auto;scrollbar-width:none}
+  .tabs2::-webkit-scrollbar{display:none}
+  .tabs2 button{border:0;background:none;padding:10px 12px;font:inherit;font-size:14px;color:var(--ink-2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+  .tabs2 button.on{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
+  .tabs2 .n{font-size:11px;background:var(--brand-soft);color:var(--brand);border-radius:99px;padding:1px 7px;font-weight:700}
+  .arow{display:flex;gap:14px;align-items:center;padding:14px 16px;border-top:1px solid var(--line-2);color:inherit;text-decoration:none}
+  .arow:first-child{border-top:0}
+  .arow:hover{background:var(--sunken)}
+  .arow .pm{width:36px;height:36px;border-radius:8px;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+  .arow .b{flex:1;min-width:0}
+  .arow .t{font-weight:600}
+  .arow .m{font-size:12px;margin-top:2px}
+  .arow .m2{font-size:12px;margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .arow .r{flex:none;display:flex;gap:12px;align-items:center}
+  .arow .r .stt{font-size:13px;color:var(--ink-2);white-space:nowrap;text-align:right}
+  .arow .r .stt b{display:block;color:var(--ink);font-weight:600}
+  .chip{font-size:12px;padding:2px 8px;border:1px solid var(--line-2);background:var(--sunken);white-space:nowrap}
+  .chip.y{border-color:var(--brand-soft);background:var(--brand-soft);color:var(--brand)}
+  .chip.n{color:var(--ink-3)}
+  .chip.q{border-style:dashed}
+  .soon{font-size:11px;font-weight:700;color:var(--pink);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+  .empty{padding:22px 16px;color:var(--ink-2);font-size:14px;line-height:1.5}
+  @media (max-width:700px){.arow{flex-wrap:wrap;align-items:flex-start}.arow .r{width:100%;justify-content:space-between;align-items:flex-end;padding-left:50px;box-sizing:border-box}.arow .r .stt{text-align:left;white-space:normal;flex:1;min-width:0}.arow .r .btn{flex:none}}
+  .tools2{display:flex;gap:8px;align-items:center;margin:0 0 12px;flex-wrap:wrap}
+  .tools2 input{height:34px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit;font-size:13px;width:220px;background:#fff}
+  .hintbar{display:flex;gap:10px;align-items:center;padding:12px 16px;margin-bottom:14px;background:var(--lila-bg);font-size:13px}
+  .hintbar a{margin-left:auto;white-space:nowrap}
+  .more{font-size:12px;color:var(--ink-3)}
+  @media (max-width:700px){.hintbar{flex-wrap:wrap;align-items:flex-start}.hintbar > span:nth-child(2){flex:1;min-width:0}.hintbar a{margin-left:28px;width:100%}.tools2 input{flex:1;width:auto}}
+  .chain{font-size:12px;color:var(--ink-2)}
+  body.e .hintbar{background:var(--tint);border:1px solid var(--tint-line);border-radius:12px}
+  body.e .tools2 input{border-color:#d6d1c5;border-radius:9px}
+  body.e .arow .t .pill{vertical-align:1px}
+  @media (max-width:700px){.tabs2{gap:0}.tabs2 button{padding:10px 7px;font-size:13px}}
+</style>
+</head>
+<body class="e" data-party="sven" data-page="klussen" data-title="Klussen">
+<!--
+  F3 Mijn klussen, in de nieuwe flow.
+  - Een klus is er pas als een bedrijf hem op een plek zette: Ingepland (nog niet bevestigd) of Vast. Een ja op een uitvraag is nog geen klus; die staat bij Uitvragen.
+  - Tabs: Wacht op mij, Komend, Geweest, Afgewezen en geannuleerd. Wacht op mij is een deel van Komend.
+  - Per klus een stand, de meest dringende, en de ene knop die aan de beurt is. Staat er meer, dan "en nog 2 dingen".
+  - Geen bedragen in de lijst (F3 8).
+  - Geannuleerd en afgemeld blijven staan. Niets verdwijnt.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <div class="pagehead"><div><h1 style="display:flex;align-items:center">Klussen <span class="tip" tabindex="0" data-help="klussen-lijst">?<span class="tipbox">Een klus is er als een bedrijf je op een plek zette. Ingepland: nog niet bevestigd. Vast: bevestigd.</span></span></h1><div class="m" id="sub"></div></div></div>
+      <div class="hintbar"><span class="tip" tabindex="0" data-help="vasthouden">?<span class="tipbox">Op een uitvraag zei je ja, maar het bedrijf koos nog niet. Zodra het je op een plek zet, staat de klus hier.</span></span><span><b>3 shifts waarop je ja zei</b> staan bij Uitvragen tot het bedrijf kiest.</span><a class="linkbtn" href="../sven/uitvragen.html" data-page="uitvragen">Naar Uitvragen</a></div>
+      <div class="tabs2" id="tabs">
+        <button data-t="mine">Wacht op mij</button>
+        <button data-t="next">Komend</button>
+        <button data-t="past">Geweest</button>
+        <button data-t="off">Afgezegd</button>
+      </div>
+      <div class="tools2"><input type="search" placeholder="Zoek een project" id="q"><select class="sel" id="org" aria-label="Bedrijf"><option value="">Alle bedrijven</option><option>Meers EventSupport</option><option>Licht &amp; Co</option><option>Podium Oost</option></select></div>
+      <section class="card" id="list"></section>
+
+      <div class="dev"><b>Hoe Klussen werkt voor een zzp'er</b>
+        <ul>
+          <li><b>Ingepland</b>: het bedrijf zette je op een plek, het project staat nog niet vast of de planning is nog niet bevestigd. <b>Vast</b>: bevestigd.</li>
+          <li><b>De stand</b> is wat er nu van jou gevraagd wordt, het dringendste eerst: een vraag om te wisselen, een certificaat dat verloopt voor de klus, gegevens die het bedrijf vraagt, tekenen. Het dossier zelf is werk van het bedrijf en houdt je klus niet tegen.</li>
+          <li>Het zoekveld en de keuze voor het bedrijf staan er pas bij meer dan een handvol klussen. Hier staan ze om te laten zien hoe.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script>
+  // Sven's world: Monday 4 January 2027.
+  const K = [
+    { t:['mine','next'], pm:'AR', c:'var(--brand)', proj:'Andre Rieu', org:'Meers EventSupport', place:'Maastricht', when:'ma 11 tot wo 13 jan · 3 shifts', role:'Podiumbouwer',
+      fix:'Ingepland', st:'Wil je op wo 13 wisselen?', sm:'Meers vraagt het, antwoord voor do 7 jan', more:'en nog 2 dingen: tekenen, gegevens aanvullen', btn:'Bekijken' },
+    { t:['mine','next'], pm:'LF', c:'var(--pink)', proj:'Lichtfestival', org:'Licht & Co', place:'Venlo', when:'za 30 jan · 1 shift', role:'Podiumbouwer',
+      fix:'Vast', st:'Je VCA verloopt voor de klus', sm:'op 28 jan, Licht & Co vraagt hem', btn:'Vernieuwen', href:'paspoort.html', page:'paspoort' },
+    { t:['next'], pm:'TT', c:'var(--sky)', proj:'Theater Tour', org:'Meers EventSupport', place:'Rotterdam', when:'wo 3 en do 4 feb · 2 shifts', role:'Podiumbouwer, Heftruckchauffeur',
+      fix:'Vast', st:'Compleet', sm:'getekend door allebei', btn:'Bekijken' },
+    { t:['next'], pm:'GS', c:'var(--lila)', proj:'Gala Stadhuis', org:'Podium Oost', place:'Arnhem', when:'vr 19 feb · 1 shift', role:'Podiumbouwer', chain:'jij en 1 maat',
+      fix:'Ingepland', st:'Wacht op Podium Oost', sm:'het project staat nog op optie', btn:'Bekijken' },
+    { t:['past'], pm:'WF', c:'var(--brand)', proj:'Winterfair', org:'Meers EventSupport', place:'Den Bosch', when:'vr 18 tot zo 20 dec · 3 shifts', role:'Podiumbouwer',
+      fix:'Geweest', st:'Hoe ging het?', sm:'je kunt tot zo 10 jan terugblikken', btn:'Beoordelen' },
+    { t:['past'], pm:'NC', c:'var(--lila)', proj:'Nieuwjaarsconcert', org:'Podium Oost', place:'Zwolle', when:'za 2 jan · 1 shift', role:'Podiumbouwer',
+      fix:'Geweest', st:'Compleet', sm:'getekend door allebei', btn:'Bekijken' },
+    { t:['off'], pm:'BF', c:'var(--sky)', proj:'Bierfeest', org:'Licht & Co', place:'Venlo', when:'za 12 dec · 1 shift', role:'Podiumbouwer',
+      fix:'Geannuleerd', st:'Licht & Co annuleerde de klus', sm:'op 1 dec, het project ging niet door', btn:'Bekijken' },
+    { t:['off'], pm:'KM', c:'var(--pink)', proj:'Kerstmarkt Zuid', org:'Meers EventSupport', place:'Eindhoven', when:'zo 13 dec · 1 shift', role:'Podiumbouwer',
+      fix:'Afgemeld', st:'Je meldde je af', sm:'op 10 dec, Meers koos een vervanger', btn:'Bekijken' },
+  ];
+  let tab='mine';
+  const pillOf={ 'Ingepland':'p-grey', 'Vast':'p-brand', 'Geweest':'p-grey', 'Geannuleerd':'p-grey', 'Afgemeld':'p-grey' };
+  function draw(){
+    const q=document.getElementById('q').value.trim().toLowerCase(), o=document.getElementById('org').value;
+    const n=t=>K.filter(k=>k.t.includes(t)).length;
+    document.querySelectorAll('#tabs button').forEach(b=>{
+      const c=n(b.dataset.t); b.classList.toggle('on',b.dataset.t===tab);
+      b.innerHTML=b.textContent.replace(/\s*\d+$/,'').trim()+(c && b.dataset.t==='mine'?' <span class="n">'+c+'</span>':'');
+    });
+    const m=n('mine'); document.getElementById('sub').textContent = m ? (m===1?'1 klus wacht op jou':m+' klussen wachten op jou') : 'Niets wacht op jou';
+    const rows=K.filter(k=>k.t.includes(tab) && (!o||k.org===o) && (!q||k.proj.toLowerCase().includes(q)));
+    const L=document.getElementById('list');
+    if(!rows.length){ L.innerHTML='<div class="empty">'+(q||o?'Geen klus gevonden.':'Hier staat nu niets.')+'</div>'; return; }
+    L.innerHTML=rows.map(k=>`<a class="arow" href="../sven/${k.href||'klus.html'}" data-page="${k.page||'klus'}">
+        <span class="pm" style="background:${k.c}">${k.pm}</span>
+        <div class="b"><div class="t">${k.proj} <span class="pill ${pillOf[k.fix]}" style="margin-left:6px">${k.fix}</span></div>
+          <div class="m">${k.org} · ${k.place} · ${k.when}</div>
+          <div class="m">${k.role}${k.chain?' · <span class="chain">'+k.chain+'</span>':''}</div></div>
+        <div class="r"><div class="stt"><b>${k.st}</b>${k.sm}${k.more?'<div class="more">'+k.more+'</div>':''}</div><span class="btn sm">${k.btn}</span></div>
+      </a>`).join('');
+  }
+  document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw();});
+  document.getElementById('q').addEventListener('input',draw);
+  document.getElementById('org').addEventListener('change',draw);
+  draw();
+</script>
+</body>
+</html>

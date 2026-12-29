@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Berichten (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  .inbox{display:grid;grid-template-columns:340px minmax(0,1fr);height:calc(100vh - 190px);min-height:520px;padding:0;overflow:hidden}
+  .lcol{border-right:1px solid var(--line-2);display:flex;flex-direction:column;min-height:0;min-width:0}
+  .ccol{display:flex;flex-direction:column;min-height:0;min-width:0}
+  .bhd{height:56px;flex:none;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--line-2)}
+  .bhd h2{margin:0;font-size:15px}
+  .bhd .r{margin-left:auto}
+  .lcol .bhd .dd .popmenu{right:0;left:auto}
+  .ltools{padding:10px 12px;border-bottom:1px solid var(--line-2);display:flex;flex-direction:column;gap:8px}
+  .kinds{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+  .kinds::-webkit-scrollbar{display:none}
+  .kinds button{flex:none;border:0;background:none;padding:5px 10px;border-radius:6px;font:inherit;font-size:13px;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+  .kinds button:hover{background:var(--sunken)}
+  .kinds button.on{background:var(--brand-soft);color:var(--brand);font-weight:600}
+  .ltools input{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;background:#fff}
+  .conv-list{flex:1;overflow-y:auto}
+  .citem{display:flex;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line-2);cursor:pointer;align-items:flex-start}
+  .citem:hover{background:var(--sunken)}
+  .citem.on{background:var(--brand-soft)}
+  .citem .av{width:34px;height:34px;font-size:12px;flex:none}
+  .citem .b{flex:1;min-width:0}
+  .citem .top1{display:flex;gap:8px;align-items:baseline}
+  .citem .nm{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+  .citem .tm{font-size:11px;color:var(--ink-3);flex:none}
+  .citem .kd{font-size:11px;color:var(--ink-3);margin-top:1px}
+  .citem .last{font-size:13px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  .citem.unr .last{color:var(--ink);font-weight:500}
+  .citem .cnt{flex:none;align-self:center;min-width:20px;height:20px;border-radius:99px;background:var(--brand);color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+  .citem .mut{flex:none;align-self:center;font-size:11px;color:var(--ink-3)}
+  .lempty{padding:24px 16px;font-size:13px;color:var(--ink-2);text-align:center}
+  .chd .av{width:30px;height:30px;font-size:11px}
+  .chd .nm{font-weight:600;font-size:15px;line-height:1.2}
+  .chd .sub{font-size:12px;color:var(--ink-3)}
+  .backrow{display:none}
+  .gomenu{display:none !important}
+  .chd .who1{min-width:0;flex:1}
+  .chd .nm,.chd .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rule{margin:12px 16px 0;padding:9px 12px;border-radius:8px;background:var(--sunken);font-size:12px;color:var(--ink-2)}
+  .stream{flex:1;overflow-y:auto;padding:8px 16px 12px;display:flex;flex-direction:column;gap:2px}
+  .daysep{align-self:center;font-size:11px;color:var(--ink-3);background:var(--sunken);border-radius:99px;padding:2px 10px;margin:12px 0 6px}
+  .msg{display:flex;gap:8px;align-items:flex-end;max-width:76%;margin-top:6px}
+  .msg .av{width:26px;height:26px;font-size:10px}
+  .msg .bub{background:#fff;border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:8px 12px;font-size:14px;line-height:20px}
+  .msg .mname{font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:2px}
+  .msg .time{font-size:11px;color:var(--ink-3);margin-top:3px;text-align:right}
+  .msg.me{align-self:flex-end;flex-direction:row-reverse}
+  .msg.me .bub{background:var(--brand);border-color:var(--brand);color:#fff;border-radius:14px 14px 4px 14px}
+  .msg.me .time{color:rgba(255,255,255,.75)}
+  .msg.me .av{display:none}
+  .compose{border-top:1px solid var(--line-2);padding:10px 12px;display:flex;gap:8px;align-items:flex-end}
+  .compose textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;font-size:14px;line-height:20px;min-height:40px;max-height:120px;background:#fff}
+  .compose textarea:focus{outline:2px solid var(--brand-soft);border-color:var(--brand)}
+  .closed{border-top:1px solid var(--line-2);padding:14px 16px;font-size:13px;color:var(--ink-2);background:var(--sunken)}
+  .emo{position:relative}
+  .emopick{position:absolute;bottom:46px;left:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px;display:none;grid-template-columns:repeat(6,32px);gap:2px;box-shadow:0 8px 24px rgba(40,30,120,.12);z-index:5}
+  .emopick.on{display:grid}
+  .emopick button{border:0;background:none;font-size:18px;height:32px;border-radius:6px;cursor:pointer}
+  .emopick button:hover{background:var(--sunken)}
+  .pickhint{flex:1;display:flex;align-items:center;justify-content:center;color:var(--ink-3);font-size:14px}
+  .chd .dd .popmenu{right:0;top:calc(100% + 6px);min-width:200px}
+  .plist{max-height:300px;overflow-y:auto;border:1px solid var(--line-2);margin-top:8px}
+  .prow{display:flex;gap:10px;align-items:center;padding:9px 12px;border-top:1px solid var(--line-2);cursor:pointer;font-size:14px}
+  .prow:first-child{border-top:0}
+  .prow:hover{background:var(--sunken)}
+  .prow .av{width:28px;height:28px;font-size:10px}
+  .prow .m{font-size:12px}
+  .plab{font-size:12px;font-weight:600;color:var(--ink-3);padding:10px 12px 4px;background:var(--sunken)}
+  body.e .plist{border-radius:10px;overflow:hidden auto}
+  body.e #dlg-new input[type=search]{width:100%;border:1px solid #d6d1c5;border-radius:9px;padding:8px 10px;font:inherit;font-size:14px}
+  body.e .rule{border-radius:10px}
+  body.e .prow[hidden]{display:none}
+  body.e .emopick{box-shadow:0 8px 24px rgba(40,30,120,.10)}
+  /* Vensters in het patroon van het bedrijf: dialog > .dh / .db / .df */
+  body.e .vdlg .db{color:var(--ink-2)}
+  body.e .vdlg .field input,body.e .vdlg .field textarea{width:100%;border:1px solid #d6d1c5;border-radius:9px;padding:8px 10px;font:inherit;font-size:14px;background:#fff;color:var(--ink)}
+  body.e .vdlg .field .dd{display:block}
+  body.e .vdlg .field .dd > button{width:100%;justify-content:space-between}
+  body.e .vdlg .field .dd .popmenu{left:0;right:auto;min-width:100%}
+  body.e .vdlg .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+  body.e .vdlg .note{font-size:13px;color:var(--ink-3);margin:-4px 0 12px}
+  body.e .vdlg .note.hl{color:var(--ink);background:var(--brand-soft);border-radius:8px;padding:8px 10px;margin:4px 0 12px}
+  body.e .vdlg .opt{align-items:flex-start;cursor:pointer}
+  body.e .vdlg .opt b{color:var(--ink);font-weight:600}
+  body.e .vdlg .pdm{color:var(--ink-3);font-size:13px}
+  body.e .vdlg input[type=radio],body.e .vdlg input[type=checkbox]{margin-top:3px;accent-color:var(--brand);flex:none}
+  body.e .vdlg .lst{margin:0 0 12px;padding:0;list-style:none;font-size:14px}
+  body.e .vdlg .lst li{padding:8px 0;border-top:1px solid var(--line-2)}
+  body.e .vdlg .lst li:first-child{border-top:0}
+  body.e .vdlg .lst b{display:block;color:var(--ink);font-weight:600;font-size:13px}
+  body.e .vdlg .dh .tip{margin-left:6px}
+  @media (max-width:520px){body.e .vdlg .two{grid-template-columns:minmax(0,1fr)}}
+
+  @media (max-width:1023px){
+    .inbox{grid-template-columns:minmax(0,1fr);height:auto;min-height:0}
+    .lcol{border-right:0}
+    .inbox.open .lcol{display:none}
+    .inbox:not(.open) .ccol{display:none}
+    .backrow{display:block;border:0;border-bottom:1px solid var(--line-2);background:none;width:100%;text-align:left;padding:12px 16px;font:inherit;font-size:13px;color:var(--brand);cursor:pointer}
+    .gobtn{display:none !important}
+    .gomenu{display:block !important}
+    .stream{max-height:60vh}
+    .compose{position:sticky;bottom:0;background:#fff}
+  }
+</style>
+</head>
+<body class="e" data-party="sven" data-page="berichten" data-title="Berichten">
+<!--
+  J8 Berichten, voor Sven (zzp'er).
+  - Dezelfde inbox als bij het bedrijf: lijst en gesprek in een kaart; smal eerst de lijst.
+  - Zijn gesprekken: de chat van een project waar hij op staat, berichten bij een klus, en een gesprek met een bedrijf.
+  - Bij elk gesprek met een bedrijf de regel over werkinstructies. Niets hiervan komt in een dossier.
+  - Nieuw bericht: alleen aan een bedrijf in zijn netwerk. Een gesprek met een persoon bij dat bedrijf begint het bedrijf.
+  - Kerst & Co: de relatie is beëindigd. Het gesprek blijft leesbaar, schrijven kan niet meer.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <div class="pagehead">
+        <div><h1 style="display:flex;align-items:center">Berichten <span class="tip" tabindex="0" data-help="berichten-overzicht">?<span class="tipbox">De chat van je projecten, berichten bij een klus en gesprekken met een bedrijf. Niets hiervan komt in een dossier.</span></span></h1><div class="m" id="cnt"></div></div>
+        <div style="margin-left:auto"><button class="btn primary" type="button" data-dlg="dlg-new">+ Nieuw bericht</button></div>
+      </div>
+
+      <section class="card inbox" id="inbox">
+        <div class="lcol">
+          <div class="bhd"><h2>Gesprekken</h2><span class="muted" id="lcount"></span><div class="r"><select class="sel" id="kind" aria-label="Welke gesprekken"><option value="all">Alles</option><option value="unread">Ongelezen</option><option value="project">Projecten</option><option value="job">Klussen</option><option value="org">Bedrijven</option></select></div></div>
+          <div class="ltools">
+            <input type="search" id="q" placeholder="Zoek op naam of project">
+          </div>
+          <div class="conv-list" id="list"></div>
+        </div>
+        <div class="ccol" id="conv"><div class="bhd"></div><div class="pickhint">Kies een gesprek uit de lijst</div></div>
+      </section>
+
+      <dialog id="dlg-new" class="vdlg" style="width:min(480px,92vw)"><div class="dh">Nieuw bericht</div><div class="db">
+        <p>Aan welk bedrijf? Is er al een gesprek, dan opent dat. De chat van een project en de berichten bij een klus bestaan al.</p>
+        <input type="search" id="new-q" placeholder="Zoek een bedrijf" aria-label="Zoek een bedrijf">
+        <div class="plist">
+          <div class="plab">Je opdrachtgevers</div>
+          <div class="prow" data-open="meers"><span class="av av-brand">ME</span><div><div>Meers EventSupport</div><div class="m">Pascal Meers</div></div></div>
+          <div class="prow" data-open="po"><span class="av av-lila">PO</span><div><div>Podium Oost</div><div class="m">Karin de Boer</div></div></div>
+          <div class="prow" data-open="new" data-n="Licht &amp; Co" data-av="LC" data-who="Mo Haddou"><span class="av av-pink">LC</span><div><div>Licht &amp; Co</div><div class="m">nog geen gesprek</div></div></div>
+          <div class="prow" data-open="new" data-n="Expo Events" data-av="EE" data-who="Ingrid Visser"><span class="av av-sky">EE</span><div><div>Expo Events</div><div class="m">nog geen gesprek</div></div></div>
+        </div>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button></div></dialog>
+
+      <div class="dev"><b>Hoe Berichten werkt</b>
+        <ul>
+          <li>Alle gesprekken op een plek: de chat van een project waar Sven op staat, berichten bij een klus, en gesprekken met een bedrijf. Het laatste bericht bovenaan.</li><li>Een nieuw gesprek begint Sven alleen met een bedrijf in zijn netwerk. <b>Te bespreken:</b> mag hij ook iemand uit een projectchat los een bericht sturen? Ik stel voor van niet: dan ziet hij geen lijst van wie er op het project staat (J4).</li>
+          <li>Kies een soort of Ongelezen, of zoek op naam of project. Klik een gesprek: het opent rechts. Op een telefoon vervangt het de lijst.</li>
+          <li>Nieuw bericht aan een bedrijf zonder gesprek zet een leeg gesprek bovenaan, met de cursor in het veld.</li>
+          <li>Stil zetten in Meer bij het gesprek: geen meldingen meer, en het telt niet mee in het getal in het menu.</li>
+          <li>Een bericht kun je niet wijzigen of verwijderen. Niets uit Berichten komt in een dossier.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script>
+  const RULE_W = 'Berichten zijn voor afstemming. Werkinstructies horen in de opdracht, niet in een bericht. Niets hiervan komt in een dossier.';
+  const RULE_C = 'Deze chat is voor praktische zaken rond het werk, zoals waar je parkeert en hoe laat de poort opengaat. Werkinstructies horen in de opdracht, niet hier. Niets uit de chat komt in een dossier.';
+  const C = [
+    {id:'ar', kind:'project', name:'Andre Rieu', av:'AR', avc:'av-brand', time:'10:05', unread:2, sub:'Chat van een project · Meers EventSupport · 12 mensen', go:['Naar de klus','../sven/klus.html'], rule:RULE_C,
+     msgs:[['d','Vandaag'],['o','JK','av-pink','Jeroen Kok','Parkeren bij de P3, laad en los aan de achterkant van hal 1. 🚚','09:12'],['o','LW','av-sky','Lisa de Wit','Wie neemt er een slagmoersleutel mee?','09:40'],['o','MJ','av-lila','Mark Jansen','Ik heb er een, neem hem mee 👍','10:05']]},
+    {id:'arjob', kind:'job', name:'Meers bij Andre Rieu', av:'ME', avc:'av-brand', time:'09:30', unread:0, sub:'Bij een klus · Podiumbouwer, ma 11 tot wo 13 jan', go:['Naar de klus','../sven/klus.html'], rule:RULE_W,
+     msgs:[['d','Vandaag'],['o','PM','av-brand','Pascal Meers','Ik heb je gevraagd om op wo 13 naar Theater Tour te wisselen. Daar is iemand uitgevallen. Zelfde tijden.','09:18'],['m','Ik kijk het vanavond na en laat het voor donderdag weten.','09:30']]},
+    {id:'po', kind:'org', name:'Podium Oost', av:'PO', avc:'av-lila', time:'vr', unread:0, sub:'Bedrijf · Karin de Boer', go:['Naar Podium Oost','../sven/opdrachtgevers.html'], rule:RULE_W,
+     msgs:[['d','Vrijdag 1 januari'],['o','KB','av-lila','Karin de Boer','Gelukkig nieuwjaar Sven. Ik heb je een nieuw voorstel gestuurd voor Podiumbouw, met kortere betaling.','11:20'],['m','Dank je, jij ook. Ik kijk ernaar.','12:02']]},
+    {id:'meers', kind:'org', name:'Meers EventSupport', av:'ME', avc:'av-brand', time:'ma', unread:0, sub:'Bedrijf · Pascal Meers', go:['Naar Meers EventSupport','../sven/opdrachtgevers.html'], rule:RULE_W,
+     msgs:[['d','Maandag 4 januari'],['m','Gelukkig nieuwjaar. Hebben jullie in maart al iets staan?','08:30'],['o','PM','av-brand','Pascal Meers','Jij ook. Ja, de Voorjaarsbeurs in Utrecht. Ik zet je erop zodra de dagen vaststaan.','08:41'],['m','Top 🙏','08:43']]},
+    {id:'lf', kind:'job', name:'Licht & Co bij Lichtfestival', av:'LC', avc:'av-pink', time:'28 dec', unread:0, sub:'Bij een klus · Podiumbouwer, za 30 jan', go:['Naar de klus','../sven/klus.html'], rule:RULE_W,
+     msgs:[['d','28 december'],['o','MH','av-pink','Mo Haddou','Denk je aan je VCA? Die verloopt net voor het festival.','15:10'],['m','Klopt, ik heb de cursus al gepland.','15:30']]},
+    {id:'kc', kind:'org', name:'Kerst & Co', av:'KC', avc:'', time:'sep', unread:0, sub:'Bedrijf · relatie beëindigd', go:['Naar Opdrachtgevers','../sven/opdrachtgevers.html'], closed:'De relatie met Kerst & Co is beëindigd. Je kunt dit gesprek lezen, maar niet meer schrijven.',
+     msgs:[['d','28 september'],['o','RS','av-sky','Rik Smit','We stoppen met evenementen. Bedankt voor de fijne jaren.','10:02'],['m','Jammer, en bedankt. Succes.','10:15']]},
+  ];
+  let kind='all', cur=null;
+  const list=document.getElementById('list'), conv=document.getElementById('conv'), inbox=document.getElementById('inbox');
+  function lastLine(c){const m=[...c.msgs].reverse().find(x=>x[0]!=='d'); if(!m) return 'Nog geen berichten'; return m[0]==='m'?'Jij: '+m[1]:m[4];}
+  function drawList(){
+    const q=document.getElementById('q').value.trim().toLowerCase();
+    const rows=C.filter(c=>(kind==='all'||(kind==='unread'?c.unread>0:c.kind===kind))&&(!q||c.name.toLowerCase().includes(q)||c.sub.toLowerCase().includes(q)));
+    const KD={project:'Chat van een project',job:'Bij een klus',person:'Persoon',org:'Bedrijf'};
+    list.innerHTML=rows.length?rows.map(c=>`<div class="citem${c.unread?' unr':''}${cur===c.id?' on':''}" data-id="${c.id}"><span class="av ${c.avc}">${c.av}</span><div class="b"><div class="top1"><span class="nm">${c.name}</span><span class="tm">${c.time}</span></div><div class="kd">${KD[c.kind]}</div><div class="last">${lastLine(c)}</div></div>${c.unread?`<span class="cnt">${c.unread}</span>`:c.muted?'<span class="mut">Stil</span>':''}</div>`).join(''):'<div class="lempty">Geen gesprekken die hierbij passen.</div>';
+    document.getElementById('lcount').textContent=rows.length;
+    const u=C.filter(c=>c.unread&&!c.muted).length;
+    document.getElementById('cnt').textContent=u===0?'Alles gelezen':u===1?'1 gesprek met ongelezen berichten':u+' gesprekken met ongelezen berichten';
+  }
+  function open(id){
+    const c=C.find(x=>x.id===id); if(!c) return; cur=id; c.unread=0;
+    const ms=c.msgs.map(m=>m[0]==='d'?`<div class="daysep">${m[1]}</div>`:m[0]==='m'?`<div class="msg me"><div><div class="bub">${m[1]}<div class="time">${m[2]}</div></div></div></div>`:`<div class="msg"><span class="av ${m[2]}">${m[1]}</span><div><div class="bub">${c.kind==='project'?`<div class="mname">${m[3]}</div>`:''}${m[4]}<div class="time">${m[5]}</div></div></div></div>`).join('');
+    conv.innerHTML=`<button class="backrow" type="button" onclick="closeConv()">← Alle gesprekken</button><div class="bhd chd"><span class="av ${c.avc}">${c.av}</span><div class="who1"><div class="nm">${c.name}</div><div class="sub">${c.sub}</div></div><div class="r" style="display:flex;gap:8px;align-items:center"><a class="btn sm gobtn" style="text-decoration:none" href="${c.go[1]}">${c.go[0]}</a><div class="dd"><button class="iconbtn" type="button" aria-label="Meer" onclick="event.stopPropagation();this.nextElementSibling.classList.toggle('on')">⋯</button><div class="popmenu"><a class="gomenu" href="${c.go[1]}">${c.go[0]}</a><button type="button" onclick="mute('${c.id}')">${c.muted?'Weer meldingen krijgen':'Stil zetten'}</button></div></div></div></div>`+
+      (c.rule?`<div class="rule">${c.rule}</div>`:'')+`<div class="stream">${ms}</div>`+
+      (c.closed?`<div class="closed">${c.closed}</div>`:`<div class="compose"><div class="emo"><button class="iconbtn" type="button" aria-label="Emoji" onclick="event.stopPropagation();this.nextElementSibling.classList.toggle('on')">🙂</button><div class="emopick">${['👍','🙂','🙌','👋','☕','🥪','🚚','🎉','✅','🙏','😅','📍'].map(e=>`<button type="button" onclick="addEmo('${e}')">${e}</button>`).join('')}</div></div><textarea rows="1" maxlength="4000" placeholder="Schrijf een bericht"></textarea><button class="btn primary" type="button" onclick="send()">Versturen</button></div>`);
+    inbox.classList.add('open'); drawList();
+    const s=conv.querySelector('.stream'); s.scrollTop=s.scrollHeight;
+  }
+  function closeConv(){inbox.classList.remove('open');}
+  function addEmo(e){const t=conv.querySelector('textarea'); t.value+=e; t.focus(); conv.querySelector('.emopick').classList.remove('on');}
+  function send(){const t=conv.querySelector('textarea'); const v=t.value.trim(); if(!v) return; const c=C.find(x=>x.id===cur); c.msgs.push(['m',v.replace(/</g,'&lt;'),'nu']); c.time='nu'; C.splice(C.indexOf(c),1); C.unshift(c); open(cur);}
+  list.onclick=e=>{const it=e.target.closest('.citem'); if(it) open(it.dataset.id);};
+  document.getElementById('kind').addEventListener('change',e=>{kind=e.target.value; drawList();});
+  document.getElementById('q').oninput=drawList;
+  function mute(id){ const c=C.find(x=>x.id===id); c.muted=!c.muted; open(id); proefSay(c.muted?'Dit gesprek staat stil: geen meldingen, en het telt niet mee in het getal.':'Je krijgt weer meldingen van dit gesprek.'); }
+  // Een bedrijf zonder gesprek: er komt een leeg gesprek bij, met het veld onderaan.
+  document.querySelectorAll('.prow').forEach(r=>r.onclick=()=>{ document.getElementById('dlg-new').close();
+    if(r.dataset.open!=='new'){ open(r.dataset.open); return; }
+    const id='new-'+r.dataset.av; if(!C.find(x=>x.id===id)) C.unshift({id, kind:'org', name:r.dataset.n, av:r.dataset.av, avc:'av-pink', time:'nu', unread:0, sub:'Bedrijf · '+r.dataset.who, go:['Naar Opdrachtgevers','../sven/opdrachtgevers.html'], rule:RULE_W, msgs:[['d','Vandaag']]});
+    r.dataset.open=id; r.querySelector('.m').textContent=r.dataset.who; open(id); const t=conv.querySelector('textarea'); if(t) t.focus(); });
+  document.getElementById('new-q').oninput=e=>{ const q=e.target.value.trim().toLowerCase(); document.querySelectorAll('#dlg-new .prow').forEach(r=>r.hidden=q&&!r.textContent.toLowerCase().includes(q)); };
+  document.addEventListener('click',()=>document.querySelectorAll('#conv .popmenu.on,#conv .emopick.on').forEach(x=>x.classList.remove('on')));
+  // Een knop met data-dlg opent dat venster; data-close (proef.js) sluit het.
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-dlg]'); if (!b) return; e.preventDefault(); const d = document.getElementById(b.dataset.dlg); if (d) d.showModal(); });
+  drawList(); if(innerWidth>=1024) open('ar');
+</script>
+</body>
+</html>

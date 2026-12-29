@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Startpunt van het bedrijf (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  body.e .wait{margin-bottom:24px}
+  body.e .wait [hidden]{display:none}
+  body.e .wait .task{gap:12px}
+  body.e .wait .task .pill{margin-left:0;flex:none}
+  body.e .wait .task .btn{flex:none;min-width:104px;justify-content:center;text-align:center;margin-left:0}
+  body.e .wait .task .t .tip{vertical-align:-3px}
+  body.e .wait .lempty{padding:18px 20px;color:var(--ink-2);font-size:13.5px}
+  body.e .wait .viewall span{margin-left:auto}
+  @media (max-width:700px){
+    body.e .wait .task{flex-wrap:wrap;row-gap:8px}
+    body.e .wait .task .b{flex:1 1 100%}
+    body.e .wait .task .btn{margin-left:auto}
+  }
+</style>
+</head>
+<body class="e" data-party="bedrijf" data-page="startpunt" data-title="Startpunt">
+<!--
+  E1 Startpunt van een bedrijf, in de nieuwe opzet van plannen (28-12).
+  Bron: docs/paginas/E01-startpunt.md en docs/ontwerp/proef-startpunt.html.
+  Wat anders is dan nu:
+  - De cijfers en de bezetting kennen Voorlopig (ingepland, nog niet bevestigd) naast Vast.
+  - Een project dat nog een Optie is, telt mee in Komende projecten met het label Optie.
+  - Wat op je wacht heeft de regels uit de nieuwe flow: namen om te kiezen, iemand die erop terugkomt,
+    een planning om te bevestigen, een dossier dat voor de eerste shift rond moet.
+  - Dossiers staan los van de planning: het cijfer zegt hoeveel er voor de eerste shift nog rond moeten.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+
+      <div class="dev"><b>Over dit scherm</b>
+        Het Startpunt zegt wat vandaag aandacht vraagt, en in een blik hoe de komende weken ervoor staan. Elke regel en elk cijfer brengt je naar de plek waar je het doet. Is iets gedaan, dan verdwijnt de regel vanzelf.
+        <ul>
+          <li><b>Eigenaar en planner</b> zien alles hieronder. <b>Een projectleider</b> alleen zijn eigen projecten, zonder vastleggen van dossiers. <b>Een medewerker</b> alleen Te ondertekenen, zonder cijfers.</li>
+          <li><b>Nieuw bedrijf, nog niets:</b> drie stappen om te beginnen (project maken, dagen en shifts, je netwerk uitnodigen) in plaats van de cijfers.</li>
+        </ul>
+      </div>
+
+      <div class="date">maandag 4 januari</div>
+      <div class="head">
+        <h1>Goedemorgen, Pascal.</h1>
+        <div class="r"><a class="btn primary" href="../bedrijf/project-aanmaken.html" data-page="project-aanmaken">+ Project aanmaken</a></div>
+      </div>
+
+      <!-- The band: the project with the nearest step for you. Gone when nothing is open in the next 30 days. -->
+      <div class="hero">
+        <div><b>Festival Zuid heeft nog 6 open plekken.</b><span class="m">De eerste shift is vr 15 jan. Er staan 8 namen klaar om uit te kiezen.</span></div>
+        <a class="btn light" href="../bedrijf/project-inplannen.html" data-page="project-inplannen">Naar Inplannen</a>
+      </div>
+
+      <!--
+        Wat op je wacht, direct onder de band (29-12). Elke regel heeft een knop met een werkwoord die het item zelf opent.
+        Labels: Planning, Dossier, Tekenen, Loopt af, Wacht op ander. Binnen een label eerst wat het dichtst bij de eerste shift ligt.
+      -->
+      <section class="card wait">
+        <div class="ch"><h2>Wat op je wacht <span class="tip" tabindex="0" data-help="wat-op-je-wacht">?<span class="tipbox">Wat jij nu kunt doen, met een knop die het meteen opent. Is het gedaan, dan verdwijnt de regel vanzelf.</span></span></h2>
+          <div class="r"><select class="sel" id="waitf" aria-label="Welke taken"><option value="">Alles</option><option value="plan">Planning</option><option value="doc">Dossier</option><option value="sign">Tekenen</option><option value="exp">Loopt af</option><option value="other">Wacht op ander</option></select></div></div>
+        <div id="waitlist">
+          <div class="task" data-k="plan"><div class="b"><div class="t">Kies wie er op Festival Zuid komt</div><div class="m">8 namen om uit te kiezen · Alexandra Vlad stuurde er 4 · eerste shift vr 15 jan</div></div><span class="pill p-brand">Planning</span><a class="btn sm" href="../bedrijf/project-inplannen.html" data-page="project-inplannen">Kiezen</a></div>
+          <div class="task" data-k="plan"><div class="b"><div class="t">Bevestig de planning van Andre Rieu</div><div class="m">Alle 16 plekken zijn gevuld · bevestigen maakt ze vast · za 16 jan</div></div><span class="pill p-brand">Planning</span><a class="btn sm" href="../bedrijf/project-inplannen.html?p=andre-rieu" data-page="project-inplannen">Bevestigen</a></div>
+          <div class="task" data-k="plan"><div class="b"><div class="t">Lotte Licht wil andere voorwaarden voor deze uitvraag</div><div class="m">€ 48,00 per uur in plaats van haar vaste afspraak · Festival Zuid</div></div><span class="pill p-brand">Planning</span><a class="btn sm" href="../bedrijf/project-uitvragen.html#lotte" data-page="project-uitvragen">Antwoorden</a></div>
+          <div class="task" data-k="doc"><div class="b"><div class="t">Rond het dossier met Sven de Vries af</div><div class="m"><span class="late">Eerste shift over 11 dagen</span> · Festival Zuid · Podiumbouwer</div></div><span class="pill p-pink">Dossier</span><a class="btn sm" href="../bedrijf/dossier-afronden.html?d=sven" data-page="dossier-afronden">Afronden</a></div>
+          <div class="task" data-k="doc"><div class="b"><div class="t">Leg het dossier met Mark Jansen vast</div><div class="m">Afgerond · je tekent meteen, Mark krijgt het verzoek · Festival Zuid</div></div><span class="pill p-pink">Dossier</span><a class="btn sm" href="../bedrijf/dossier.html?d=mark" data-page="dossier">Vastleggen</a></div>
+          <div class="task" data-k="sign"><div class="b"><div class="t">Teken de opdrachtbevestiging van Vlad Crew</div><div class="m">Andre Rieu · 3 mensen</div></div><span class="pill p-lila">Tekenen</span><a class="btn sm" href="../bedrijf/tekenen.html?doc=vlad" data-page="tekenen">Tekenen</a></div>
+          <div class="task" data-k="exp"><div class="b"><div class="t">De ja van Mark Jansen geldt tot wo 6 jan <span class="tip" tabindex="0" data-help="vast-tot">?<span class="tipbox">Tot die dag geldt zijn ja op deze shifts. Zet je hem daarvoor op een plek, dan staat hij erop. Daarna kan hij weer ander werk aannemen.</span></span></div><div class="m">Over 2 dagen · ja op za 16 en zo 17 jan · Festival Zuid</div></div><span class="pill p-grey">Loopt af</span><a class="btn sm" href="../bedrijf/project-inplannen.html" data-page="project-inplannen">Inplannen</a></div>
+          <div class="task" data-k="other"><div class="b"><div class="t">Het dossier met Alexandra Vlad wacht op 2 van 4 documenten</div><div class="m">Zij levert ze aan · Festival Zuid · eerste shift vr 15 jan</div></div><span class="pill p-grey">Wacht op ander</span><a class="btn sm ghost" href="../bedrijf/project-dossiers.html" data-page="project-dossiers">Bekijken</a></div>
+          <div class="task" data-k="other"><div class="b"><div class="t">10 mensen gevraagd voor Lowlands Opbouw</div><div class="m">Nog geen antwoord · 10 plekken open · eerste shift ma 11 jan</div></div><span class="pill p-grey">Wacht op ander</span><a class="btn sm ghost" href="../bedrijf/project-uitvragen.html" data-page="project-uitvragen">Naar Uitvragen</a></div>
+          <div class="lempty" id="waitnone" hidden>Hier wacht nu niets.</div>
+        </div>
+        <div class="viewall"><span id="waitn">9 taken</span></div>
+      </section>
+
+      <div class="kpis">
+        <a class="card kpi" href="../bedrijf/projecten.html" data-page="projecten">
+          <div class="l"><span class="sic" style="background:var(--brand-soft);color:var(--brand)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg></span>Lopende projecten</div>
+          <div class="v">3</div><div class="s">waarvan 1 nog een optie</div></a>
+        <a class="card kpi" href="../bedrijf/planbord.html" data-page="planbord">
+          <div class="l"><span class="sic" style="background:var(--sky-bg);color:var(--sky)"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M19 8v6M16 11h6"/></svg></span>Open plekken</div>
+          <div class="v">16</div><div class="s">op 2 projecten, komende 30 dagen</div></a>
+        <a class="card kpi" href="../bedrijf/dossiers.html" data-page="dossiers">
+          <div class="l"><span class="sic" style="background:var(--pink-bg);color:var(--pink)"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg></span>Dossiers nog niet rond <span class="tip" tabindex="0" data-help="project-dossiers">?<span class="tipbox">Van iedereen met wie je direct werkt en die op een project staat. Een dossier moet rond zijn voor de eerste shift van die persoon. Niemand verliest zijn plek omdat het dossier nog niet rond is.</span></span></div>
+          <div class="v">3</div><div class="s">2 liggen bij jou, eerste shift vr 15 jan</div></a>
+        <a class="card kpi" href="../bedrijf/tekenen.html" data-page="tekenen">
+          <div class="l"><span class="sic" style="background:var(--lila-bg);color:var(--lila)"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span>Te ondertekenen</div>
+          <div class="v">1</div><div class="s">opdrachtbevestiging van Vlad Crew</div></a>
+      </div>
+
+      <div class="grid2">
+        <section class="card">
+          <div class="ch"><h2>Bezetting <span class="tip" tabindex="0" data-help="planbord">?<span class="tipbox">Per week de plekken op al je projecten. Vast: bevestigd. Voorlopig: ingepland, nog niet bevestigd. Nodig: alle plekken samen. Projecten die een optie zijn, tellen mee.</span></span></h2>
+            <div class="r"><select class="sel"><option>Komende 6 weken</option><option>Komende 3 maanden</option></select></div></div>
+          <div class="cb">
+            <div class="legend"><span><i class="c-vast"></i>Vast</span><span><i class="c-voor"></i>Voorlopig</span><span><i class="c-nodig"></i>Nodig</span></div>
+            <div class="chart">
+              <div class="yax"><span>80</span><span>60</span><span>40</span><span>20</span><span>0</span></div>
+              <div class="plot">
+                <div class="gridl"><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="bars">
+                  <div class="wk"><div class="stack"></div><b class="c-nodig" style="height:0%"></b></div>
+                  <div class="wk" title="11 tot 17 jan: 62 plekken, 24 vast, 22 voorlopig, 16 open"><div class="stack"><b class="c-vast" style="height:30%"></b><b class="c-voor" style="height:27.5%"></b></div><b class="c-nodig" style="height:77.5%"></b></div>
+                  <div class="wk"><div class="stack"></div><b class="c-nodig" style="height:0%"></b></div>
+                  <div class="wk"><div class="stack"></div><b class="c-nodig" style="height:0%"></b></div>
+                  <div class="wk"><div class="stack"></div><b class="c-nodig" style="height:0%"></b></div>
+                  <div class="wk"><div class="stack"></div><b class="c-nodig" style="height:0%"></b></div>
+                </div>
+                <div class="xax"><span>4 jan</span><span>11 jan</span><span>18 jan</span><span>25 jan</span><span>1 feb</span><span>8 feb</span></div>
+              </div>
+            </div>
+            <div class="foot4">
+              <div><div class="l">Plekken</div><div class="v">62</div></div>
+              <div><div class="l">Vast</div><div class="v">24</div></div>
+              <div><div class="l">Voorlopig</div><div class="v">22</div></div>
+              <div><div class="l">Open</div><div class="v">16</div></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="ch"><h2>Komende projecten <span class="tip" tabindex="0" data-help="woordenlijst">?<span class="tipbox">Optie: je opdrachtgever heeft het project nog niet bevestigd. Voorlopig: ingepland, de planning is nog niet bevestigd. Vast: de planning is bevestigd.</span></span></h2><div class="r"><select class="sel"><option>Plekken gevuld</option><option>Dossiers rond</option></select></div></div>
+          <div>
+            <a class="proj" href="../bedrijf/project-opzet.html" data-page="project-opzet"><span class="pm" style="background:var(--sky)">LO</span><div><div class="t">Lowlands Opbouw</div><div class="m">ma 11 tot do 14 jan · Biddinghuizen</div></div><span class="pill p-brand">Vast</span><div class="track"><i style="width:68%"></i></div><span class="pct">21/31</span></a>
+            <a class="proj" href="../bedrijf/project-opzet.html" data-page="project-opzet"><span class="pm" style="background:var(--pink)">FZ</span><div><div class="t">Festival Zuid</div><div class="m">vr 15 tot zo 17 jan · Eindhoven</div></div><span class="pill p-lila">Optie</span><div class="track"><i style="width:20%"></i><s style="left:20%;width:40%"></s></div><span class="pct">9/15</span></a>
+            <a class="proj" href="../bedrijf/project-opzet.html" data-page="project-opzet"><span class="pm" style="background:var(--brand)">AR</span><div><div class="t">Andre Rieu</div><div class="m">za 16 jan · Maastricht</div></div><span class="pill p-grey">Voorlopig</span><div class="track"><s style="left:0;width:100%"></s></div><span class="pct">16/16</span></a>
+          </div>
+          <div class="viewall"><a href="../bedrijf/projecten.html" data-page="projecten">Alle projecten</a><span>3 lopend en komend</span></div>
+        </section>
+      </div>
+
+      <!-- Recent: the last five notifications (G3). Never an outcome here (no outcome in a notification); the outcome is only on the dossier itself. -->
+      <section class="card">
+        <div class="ch"><h2>Recent</h2><div class="r"><a class="btn sm ghost" href="../bedrijf/meldingen.html" data-page="meldingen">Alle meldingen</a></div></div>
+        <div>
+          <div class="act"><span class="c"></span><div class="b">Alexandra Vlad stuurde 4 namen voor <a href="../bedrijf/project-uitvragen.html" data-page="project-uitvragen">Festival Zuid</a>.<div class="w">vandaag · 10:15</div></div></div>
+          <div class="act"><span class="c"></span><div class="b">Lotte Licht vraagt andere voorwaarden voor <a href="../bedrijf/project-uitvragen.html#lotte" data-page="project-uitvragen">Festival Zuid</a>.<div class="w">vandaag · 09:10</div></div></div>
+          <div class="act"><span class="c"></span><div class="b">Mark Jansen zei ja op 2 shifts van <a href="../bedrijf/project-uitvragen.html" data-page="project-uitvragen">Festival Zuid</a>.<div class="w">vandaag · 08:55</div></div></div>
+          <div class="act"><span class="c"></span><div class="b">Sven de Vries zei ja op 3 shifts van <a href="../bedrijf/project-uitvragen.html" data-page="project-uitvragen">Festival Zuid</a>, zo 17 jan met andere tijden.<div class="w">vandaag · 08:25</div></div></div>
+          <div class="act"><span class="c"></span><div class="b">Vlad Crew vraagt je handtekening voor de opdrachtbevestiging van <a href="../bedrijf/tekenen.html" data-page="tekenen">Andre Rieu</a>.<div class="w">zo 3 jan · 16:20</div></div></div>
+        </div>
+      </section>
+
+      <div class="dev"><b>Hoe Wat op je wacht werkt</b>
+        <ul>
+          <li>Wat op je wacht staat direct onder de band, over de hele breedte. Op een telefoon: de band, Wat op je wacht, de cijfers, dan de bezetting.</li>
+          <li>Elke regel heeft een knop met een werkwoord die het item zelf opent: <b>Kiezen</b> en <b>Bevestigen</b> openen Inplannen van dat project, <b>Afronden</b> en <b>Vastleggen</b> het dossier van die persoon, <b>Antwoorden</b> Uitvragen bij Lotte, <b>Tekenen</b> Te ondertekenen.</li>
+          <li><b>Loopt af</b>: een ja die binnenkort niet meer geldt, terwijl die persoon nog niet op een plek staat waar hij ja op zei.</li>
+          <li><b>Wacht op ander</b>: wat bij een ander ligt, zoals documenten van Alexandra of mensen die nog niet antwoordden.</li>
+          <li><b>Rond het dossier af</b> staat er voor iedereen met wie je direct werkt en die op een project staat. Haar mensen hebben hun dossier met Alexandra, niet met jou. Rood als de eerste shift binnen 14 dagen is. Dat is een herinnering, geen blokkade.</li>
+          <li>Te bespreken: moet een projectleider ook <b>Kies wie er komt</b> zien voor zijn eigen project, of alleen de planner?</li>
+        </ul>
+      </div>
+
+      <div class="dev"><b>Bezetting, Komende projecten en Recent</b>
+        <ul>
+          <li>Het label zegt waar het project staat: <b>Optie</b> (opdrachtgever nog niet bevestigd), <b>Voorlopig</b> (ingepland, planning nog niet bevestigd), <b>Vast</b> (planning bevestigd).</li>
+          <li>Bezetting telt de plekken van de drie projecten per week. Ze vallen nu alle drie in de week van 11 jan.</li>
+          <li>De balk: donker is vast, gestreept is voorlopig. Met de keuze rechtsboven zie je in plaats daarvan hoeveel dossiers rond zijn.</li>
+          <li>Recent zegt wat er is gebeurd; Wat op je wacht zegt wat er nog moet. Er staat nooit een uitkomst: die zie je alleen op het dossier zelf.</li>
+        </ul>
+      </div>
+
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script>
+  // De keuze bovenaan Wat op je wacht toont een label; de telling onderaan volgt.
+  const wf = document.getElementById('waitf'), rows = [...document.querySelectorAll('#waitlist .task')];
+  function filterWait(){
+    const k = wf.value; let n = 0;
+    rows.forEach(r => { const on = !k || r.dataset.k === k; r.hidden = !on; if (on) n++; });
+    document.getElementById('waitnone').hidden = n > 0;
+    document.getElementById('waitn').textContent = n === 1 ? '1 taak' : n + ' taken';
+  }
+  wf.addEventListener('change', filterWait); filterWait();
+</script>
+</body>
+</html>

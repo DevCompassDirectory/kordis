@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Dossiers (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  .dgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1.6fr) minmax(0,1.4fr) 130px;gap:14px;align-items:center}
+  .dhead{padding:9px 16px;background:var(--sunken);font-size:12px;font-weight:600;color:var(--ink-2)}
+  a.drow{text-decoration:none;color:inherit;padding:11px 16px;border-top:1px solid var(--line-2)}
+  a.drow:hover .t{color:var(--brand)}
+  .nname{display:flex;gap:10px;align-items:center;min-width:0}
+  .nname .t{font-weight:600}
+  .two{display:flex;flex-direction:column;min-width:0;gap:2px}
+  .two .m{font-size:12px}
+  .c .k{display:none}
+  .out-tw{color:#8A3F12;background:#FBE9DD;border-color:#E9B48F}
+  .tally{font-size:13px;color:var(--ink-2);padding:10px 16px;border-bottom:1px solid var(--line-2)}
+  .fchip{display:inline-flex;align-items:center;gap:6px;background:var(--brand-soft);color:var(--brand);font-size:13px;font-weight:500;padding:5px 6px 5px 10px}
+  .fchip button{border:0;background:none;color:inherit;font-size:16px;line-height:1;cursor:pointer;padding:0 4px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 12px}
+  .empty{padding:22px 16px;font-size:13px;color:var(--ink-2);display:none}
+  @media (max-width:980px){
+    .dhead{display:none}
+    .dgrid{grid-template-columns:minmax(0,1fr);row-gap:6px}
+    .drow .c{display:flex;gap:8px;padding-left:42px;font-size:13px;align-items:flex-start}
+    .drow .c .k{display:inline;color:var(--ink-3);min-width:72px;flex:none}
+  }
+  .hintln{font-size:13px;color:var(--ink-2);margin:-4px 0 12px}
+  body.e .dhead,body.e a.drow{padding-left:20px;padding-right:20px}
+  body.e .tally{padding:12px 20px}
+  body.e .empty{padding:22px 20px}
+</style>
+</head>
+<body class="e" data-party="alexandra" data-page="dossiers" data-title="Dossiers">
+<!--
+  Dossiers van een zzp'er met mensen (E7 voor Alexandra). Zelfde lijst als bij het bedrijf.
+  - Hier staan de dossiers waarin zij de opdrachtgever is: met haar mensen die zzp'er zijn (Tom, Ruben, Sanne).
+    Met wie op haar loonlijst staat, is er geen dossier.
+  - De dossiers waarin zij zelf de zzp'er is (met Meers, met Podium Oost) zijn werk van dat bedrijf. Ze ziet ze bij Opdrachtgevers.
+  - Ook hier is dit de enige lijst met de uitkomst. Op haar klus en in Crew staat hij niet.
+  - Exporteren: haar vastgelegde dossiers als bundels, ook zonder abonnement.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <div class="pagehead"><div><h1 style="display:flex;align-items:center">Dossiers <span class="tip" tabindex="0" data-help="dossiers-lijst">?<span class="tipbox">De dossiers waarin jij de opdrachtgever bent: met je mensen die zzp'er zijn. Dit is de enige lijst met de uitkomst.</span></span></h1></div><div style="margin-left:auto"><button class="btn" id="export">Exporteren</button></div></div>
+
+      <div class="hintln">Dossiers waarin jij de zzp'er bent, met Meers EventSupport of Podium Oost, staan bij <a class="linkbtn" href="../alexandra/opdrachtgevers.html" data-page="opdrachtgevers">Opdrachtgevers</a>.</div>
+      <div class="toolbar">
+        <label class="searchbox"><svg class="ic" width="14" height="14" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" id="q" placeholder="Zoek"></label>
+        <select id="who" class="sel"><option value="">Iedereen</option><option value="ruben">Ruben Jansen</option><option value="sanne">Sanne Visser</option><option value="tom">Tom Smit</option></select>
+        <select id="st" class="sel"><option value="">Alle standen</option><option value="Concept">Concept</option><option value="Vastgelegd">Vastgelegd</option><option value="Ingetrokken">Ingetrokken</option></select>
+        <select id="oc" class="sel"><option value="">Alle uitkomsten</option><option value="ok">Zelfstandig</option><option value="att">Aandachtspunten</option><option value="tw">Twijfel</option></select>
+        <select class="sel"><option>Alle periodes</option><option>Dit jaar</option><option>Vorig jaar</option><option>Kies een periode</option></select>
+      </div>
+
+      <section class="card" id="list">
+        <div class="tally" id="tally"></div>
+        <div class="dgrid dhead"><span>Persoon</span><span>Project en dagen</span><span>Stand</span><span>Uitkomst</span></div>
+        <a class="drow dgrid" href="../alexandra/dossier.html" data-page="dossier" data-who="tom" data-st="Concept" data-oc="">
+          <span class="nname"><span class="av av-brand">TS</span><span class="two"><span class="t">Tom Smit</span><span class="m">Smit Podiumwerk · Eindhoven</span></span></span>
+          <span class="c"><span class="k">Project</span><span class="two"><span>Andre Rieu · Podiumbouwer</span><span class="m">voor Meers · 11 tot en met 13 jan 2027</span></span></span>
+          <span class="c"><span class="k">Stand</span><span class="two"><span><span class="pill p-grey">Concept</span></span><span class="m">jij rondt af · eerste shift over 7 dagen</span></span></span>
+          <span class="c"><span class="k">Uitkomst</span><span><span class="m">-</span></span></span>
+        </a>
+        <a class="drow dgrid" href="../alexandra/dossier.html" data-page="dossier" data-who="ruben" data-st="Vastgelegd" data-oc="ok">
+          <span class="nname"><span class="av av-lila">RJ</span><span class="two"><span class="t">Ruben Jansen</span><span class="m">Jansen Opbouw · Helmond</span></span></span>
+          <span class="c"><span class="k">Project</span><span class="two"><span>Andre Rieu · Podiumbouwer</span><span class="m">voor Meers · 11 tot en met 13 jan 2027</span></span></span>
+          <span class="c"><span class="k">Stand</span><span class="two"><span><span class="pill p-brand">Vastgelegd</span></span><span class="m">2 jan 2027 · getekend door beide</span></span></span>
+          <span class="c"><span class="k">Uitkomst</span><span><span class="out out-ok">Zelfstandig</span></span></span>
+        </a>
+        <a class="drow dgrid" href="../alexandra/dossier.html" data-page="dossier" data-who="tom" data-st="Vastgelegd" data-oc="ok">
+          <span class="nname"><span class="av av-brand">TS</span><span class="two"><span class="t">Tom Smit</span><span class="m">Smit Podiumwerk · Eindhoven</span></span></span>
+          <span class="c"><span class="k">Project</span><span class="two"><span>Kerstmarkt Noord · Podiumbouwer</span><span class="m">voor Meers · 10 tot en met 17 dec 2026</span></span></span>
+          <span class="c"><span class="k">Stand</span><span class="two"><span><span class="pill p-brand">Vastgelegd</span></span><span class="m">9 dec 2026 · getekend door beide</span></span></span>
+          <span class="c"><span class="k">Uitkomst</span><span><span class="out out-ok">Zelfstandig</span></span></span>
+        </a>
+        <a class="drow dgrid" href="../alexandra/dossier.html" data-page="dossier" data-who="sanne" data-st="Vastgelegd" data-oc="att">
+          <span class="nname"><span class="av av-sky">SV</span><span class="two"><span class="t">Sanne Visser</span><span class="m">Visser Rigging · Tilburg</span></span></span>
+          <span class="c"><span class="k">Project</span><span class="two"><span>Kerstmarkt Noord · Rigger</span><span class="m">voor Meers · 10 tot en met 17 dec 2026</span></span></span>
+          <span class="c"><span class="k">Stand</span><span class="two"><span><span class="pill p-brand">Vastgelegd</span></span><span class="m">9 dec 2026 · getekend door beide</span></span></span>
+          <span class="c"><span class="k">Uitkomst</span><span><span class="out out-att">Aandachtspunten</span></span></span>
+        </a>
+        <a class="drow dgrid" href="../alexandra/dossier.html" data-page="dossier" data-who="ruben" data-st="Vastgelegd" data-oc="ok">
+          <span class="nname"><span class="av av-lila">RJ</span><span class="two"><span class="t">Ruben Jansen</span><span class="m">Jansen Opbouw · Helmond</span></span></span>
+          <span class="c"><span class="k">Project</span><span class="two"><span>Lowlands · Podiumbouwer</span><span class="m">voor Podium Oost · 14 tot en met 16 aug 2026</span></span></span>
+          <span class="c"><span class="k">Stand</span><span class="two"><span><span class="pill p-brand">Vastgelegd</span></span><span class="m">12 aug 2026 · getekend door beide</span></span></span>
+          <span class="c"><span class="k">Uitkomst</span><span><span class="out out-ok">Zelfstandig</span></span></span>
+        </a>
+        <a class="drow dgrid" href="../alexandra/dossier.html" data-page="dossier" data-who="sanne" data-st="Ingetrokken" data-oc="">
+          <span class="nname"><span class="av av-sky">SV</span><span class="two"><span class="t">Sanne Visser</span><span class="m">Visser Rigging · Tilburg</span></span></span>
+          <span class="c"><span class="k">Project</span><span class="two"><span>Lowlands · Rigger</span><span class="m">voor Podium Oost · 14 tot en met 16 aug 2026</span></span></span>
+          <span class="c"><span class="k">Stand</span><span class="two"><span><span class="pill p-grey">Ingetrokken</span></span><span class="m">vervangen door een nieuw dossier</span></span></span>
+          <span class="c"><span class="k">Uitkomst</span><span><span class="m">-</span></span></span>
+        </a>
+        <a class="drow dgrid" href="../alexandra/dossier.html" data-page="dossier" data-who="sanne" data-st="Vastgelegd" data-oc="ok">
+          <span class="nname"><span class="av av-sky">SV</span><span class="two"><span class="t">Sanne Visser</span><span class="m">Visser Rigging · Tilburg</span></span></span>
+          <span class="c"><span class="k">Project</span><span class="two"><span>Lowlands · Rigger</span><span class="m">voor Podium Oost · 14 tot en met 16 aug 2026</span></span></span>
+          <span class="c"><span class="k">Stand</span><span class="two"><span><span class="pill p-brand">Vastgelegd</span></span><span class="m">13 aug 2026 · getekend door beide</span></span></span>
+          <span class="c"><span class="k">Uitkomst</span><span><span class="out out-ok">Zelfstandig</span></span></span>
+        </a>
+        <div class="empty" id="empty">Niets gevonden. <button class="linkbtn" type="button" id="clear2">Wis de filters</button></div>
+      </section>
+
+      <div class="dev"><b>Hoe Dossiers werkt</b>
+        <ul>
+          <li>Elke rij is een dossier over een klus: wie, welk project en welke dagen, de stand en de uitkomst.</li>
+          <li>Bij een project staat voor wie ze werkte (voor Meers). Het bedrijf ziet deze dossiers niet: het is haar afspraak met haar mensen.</li>
+          <li>Kom je vanuit Crew via Dossiers, dan staat het filter Persoon op die persoon.</li>
+          <li>Ingetrokken dossiers staan erbij, met een verwijzing naar het dossier dat ervoor in de plaats kwam.</li>
+          <li>Exporteren neemt alleen de vastgelegde dossiers van wat je nu ziet.</li>
+          <li>Er is geen optelling per uitkomst en geen grafiek.</li>
+          <li><b>Te bespreken</b>: moet Alexandra haar dossier met een van haar mensen vastleggen voor de klus begint, of is dat haar keuze, net als bij een bedrijf?</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script>
+  const NAMES = {"ruben": "Ruben Jansen", "sanne": "Sanne Visser", "tom": "Tom Smit"};
+  const rows = [...document.querySelectorAll('a.drow')];
+  const F = { who: new URLSearchParams(location.search).get('wie') || '', st: '', oc: '' };
+  // de nagebouwde keuzes van proef.js lezen de select; zet de waarde en laat de knop meedoen
+  function setSel(id, v) { const s = document.getElementById(id); s.value = v; s.dispatchEvent(new Event('sync')); }
+  function draw() {
+    const q = document.getElementById('q').value.toLowerCase();
+    let n = 0, v = 0;
+    rows.forEach(r => {
+      const ok = (!F.who || r.dataset.who === F.who) && (!F.st || r.dataset.st === F.st) && (!F.oc || r.dataset.oc === F.oc) && r.textContent.toLowerCase().includes(q);
+      r.hidden = !ok; if (ok) { n++; if (r.dataset.st === 'Vastgelegd') v++; }
+    });
+    document.getElementById('tally').textContent = n + (n === 1 ? ' dossier, ' : ' dossiers, ') + v + ' vastgelegd';
+    document.getElementById('empty').style.display = n ? 'none' : 'block';
+  }
+  ['who', 'st', 'oc'].forEach(id => document.getElementById(id).addEventListener('change', e => { F[id] = e.target.value; draw(); }));
+  document.getElementById('q').addEventListener('input', draw);
+  document.getElementById('clear2').onclick = () => { F.who = F.st = F.oc = ''; ['who', 'st', 'oc'].forEach(i => setSel(i, '')); document.getElementById('q').value = ''; draw(); };
+  document.getElementById('export').onclick = () => { const v = rows.filter(r => !r.hidden && r.dataset.st === 'Vastgelegd').length; proefSay('Exporteren: ' + v + ' vastgelegde dossiers, als bundels in een bestand.'); };
+  if (F.who) setSel('who', F.who);
+  draw();
+</script>
+</body>
+</html>

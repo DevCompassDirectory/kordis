@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Klus (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  .crumbs{margin-bottom:6px}
+  .khead{display:flex;gap:14px;align-items:center;margin-bottom:16px}
+  .khead .pm{width:48px;height:48px;border-radius:10px;background:var(--brand);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+  .khead h1{margin:0;font-size:22px}
+  .khead .m{margin-top:3px}
+  .khead .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .lay{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+  .ask{padding:14px 16px;border-top:1px solid var(--line-2)}
+  .ask:first-of-type{border-top:0}
+  .ask .h{display:flex;gap:12px;align-items:flex-start}
+  .ask .b{flex:1;min-width:0}
+  .ask .t{font-weight:600}
+  .ask .m{font-size:13px;margin-top:2px;line-height:1.5}
+  .ask .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .ask .facts{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:8px;font-size:13px}
+  .ask .facts span{color:var(--ink-2)}
+  .ask.swap{background:var(--lila-bg)}
+  .ask .done2{font-size:13px;margin-top:8px}
+  .dayh{padding:10px 16px;font-size:13px;font-weight:600;color:var(--ink-2);background:var(--sunken);border-top:1px solid var(--line-2)}
+  .dayh:first-of-type{border-top:0}
+  .sh{display:flex;gap:14px;align-items:center;padding:12px 16px}
+  .sh .b{flex:1;min-width:0}
+  .sh .tm{font-weight:600}
+  .sh .m{font-size:13px;margin-top:2px}
+  .sh .st{flex:none;font-size:13px;color:var(--ink-2);text-align:right}
+  .kv2{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px 16px;padding:14px 16px;font-size:14px}
+  .kv2>span{color:var(--ink-2)}
+  .side .row3{display:flex;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line-2);font-size:14px}
+  .side .row3:first-of-type{border-top:0}
+  .side .row3 .b{flex:1;min-width:0}
+  .side .row3 .m{font-size:12px;margin-top:2px}
+  .side .row3 .av{width:34px;height:34px;font-size:11px}
+  .ok2{color:var(--brand);font-weight:700}
+  .note3{padding:12px 16px;font-size:13px;color:var(--ink-2);line-height:1.5}
+  .chatp{padding:12px 16px;border-top:1px solid var(--line-2);font-size:13px}
+  .chatp b{font-weight:600}
+  .chatp .w{font-size:11px;color:var(--ink-3)}
+  .bottom{display:flex;gap:10px;justify-content:flex-start;margin:6px 0 20px}
+  dialog .opt{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line-2);font-size:14px}
+  dialog .opt:first-of-type{border-top:0}
+  @media (max-width:1023px){.lay{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:640px){
+    .khead{flex-wrap:wrap}.khead > div:nth-child(2){flex:1;min-width:0}.khead .r{width:100%;margin-left:0}.khead h1{font-size:20px}
+    .kv2{grid-template-columns:minmax(0,1fr);gap:2px 0}.kv2>span{font-size:12px;margin-top:8px}
+    .sh{flex-wrap:wrap}.sh .st{width:100%;text-align:left}
+  }
+
+  .ppl{width:100%;border-collapse:collapse;font-size:13px}
+  .ppl th{font-size:11px;font-weight:600;color:var(--ink-3);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line-2);white-space:nowrap}
+  .ppl td{padding:10px;border-top:1px solid var(--line-2);vertical-align:middle;white-space:nowrap}
+  .ppl tr:first-child td{border-top:0}
+  .ppl td.nm{min-width:150px}
+  .ppl .who2{display:flex;gap:10px;align-items:center}
+  .ppl .who2 .av{width:32px;height:32px;font-size:11px;flex:none}
+  .ppl .who2 b{display:block;font-weight:600}
+  body.e .ask{padding:15px 20px}
+  body.e .kv2{padding:16px 20px}
+  body.e .side .row3{padding:12px 20px}
+  body.e .note3,body.e .chatp{padding-left:20px;padding-right:20px}
+  body.e .ppl th:first-child,body.e .ppl td:first-child{padding-left:20px}
+  body.e .ask .sic{flex:none}
+  body.e .pass span{border-radius:6px}
+  body.e .pdot.w i{background:var(--ink-3)}
+  body.e .vdlg .fl{font-size:13px;font-weight:500;color:var(--ink);margin:4px 0 6px}
+  body.e .vdlg .opt{align-items:flex-start;cursor:pointer}
+  body.e .vdlg .opt b{color:var(--ink);font-weight:600}
+  body.e .vdlg .pdm{color:var(--ink-3);font-size:13px}
+  body.e .vdlg .note{font-size:13px;color:var(--ink-3);margin:12px 0 6px}
+  body.e .vdlg input[type=radio],body.e .vdlg input[type=checkbox]{margin-top:3px;accent-color:var(--brand);flex:none}
+  body.e .vdlg .whorow{margin:0 0 12px}
+  body.e .vdlg .field textarea{width:100%;border:1px solid #d6d1c5;border-radius:9px;padding:8px 10px;font:inherit;resize:vertical}
+  body.e .docbox{background:var(--sunken);border:1px solid var(--line-2);border-radius:10px;padding:12px 14px;font-size:13.5px;color:var(--ink);max-height:46vh;overflow:auto}
+  body.e .docbox p{margin:2px 0 10px;color:var(--ink-2)}
+  body.e .docbox p:last-child{margin-bottom:0}
+  .ppl .who2 span{font-size:12px;color:var(--ink-2)}
+  .pdot{display:inline-flex;gap:6px;align-items:center}
+  .pdot i{width:8px;height:8px;border-radius:50%;background:var(--brand)}
+  .pdot.w i{background:var(--pink)}
+  .pdot.o i{background:var(--line)}
+  .pplwrap{overflow-x:auto}
+  .rowmenu{position:relative}
+  .pass{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .pass span{font-size:12px;padding:2px 8px;background:#fff;border:1px solid var(--line-2)}
+  .pass span.y{background:var(--brand-soft);border-color:var(--brand-soft);color:var(--brand)}
+  .kv2 .ksub{grid-column:1/-1;font-size:13.5px;font-weight:600;color:var(--ink);margin-top:10px}
+  .kv2 .ksub:first-child{margin-top:0}
+  @media (max-width:640px){
+    .ppl thead{display:none}
+    .ppl,.ppl tbody,.ppl tr,.ppl td{display:block;width:100%;box-sizing:border-box}
+    .ppl tr{border-top:1px solid var(--line-2);padding:10px 16px}
+    .ppl tr:first-child{border-top:0}
+    .ppl td{border:0;padding:3px 0 3px 42px;white-space:normal;display:flex;gap:10px}
+    .ppl td.nm{padding:0 0 4px}
+    .ppl td[data-l]::before{content:attr(data-l);width:96px;flex:none;color:var(--ink-3);font-size:12px}
+  }
+</style>
+</head>
+<body class="e" data-party="alexandra" data-page="klus" data-title="Klus">
+<!--
+  Klus van een zzp'er met mensen (F4 voor Alexandra): Andre Rieu, waarop Meers haar en twee van haar mensen zette.
+  - Zelfde opbouw als de klus van Sven, met wat alleen zij heeft:
+    Doorgeven (een wijziging van Meers gaat via haar naar haar mensen), documenten doorsturen, en per persoon de stand.
+  - Je mensen op deze klus: per persoon de shifts, of de wijziging is doorgegeven, of het document getekend is, en het dossier met haar.
+  - De afspraken in twee delen: met Meers (wat Meers haar betaalt), en met haar mensen (wat zij hen betaalt). Meers ziet het tweede deel niet.
+  - Afmelden kan voor haarzelf of voor een van haar mensen, met de keuze iemand uit haar crew voor te dragen.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <div class="crumbs"><a class="linkbtn" href="../alexandra/klussen.html" data-page="klussen">← Klussen</a></div>
+      <div class="khead"><span class="pm">AR</span>
+        <div><h1>Andre Rieu</h1><div class="m">Meers EventSupport · MECC, Maastricht · ma 11 tot wo 13 jan · jij en 2 van je mensen</div></div>
+        <div class="r"><span class="pill p-lila">Ingepland</span><span class="tip" tabindex="0" data-help="klus-standen">?<span class="tipbox">Meers zette jou, Tom en Ruben op een plek. De planning is nog niet bevestigd: het project staat nog op optie. Zodra Meers bevestigt, staat er Vast.</span></span></div></div>
+
+      <div class="lay">
+        <div>
+          <section class="card">
+            <div class="ch"><h2>Wat er nu van je gevraagd wordt <span class="tip" tabindex="0" data-help="doorgeven">?<span class="tipbox">Wat Meers verandert of stuurt, komt eerst bij jou. Je mensen horen het van jou, met jouw naam erbij.</span></span></h2><span class="muted" id="askn">4</span></div>
+            <div class="ask swap" id="pass"><div class="h"><span class="sic" style="background:#fff;color:var(--lila)"><svg viewBox="0 0 24 24"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="8"/></svg></span>
+              <div class="b"><div class="t">Geef de nieuwe tijd door aan Tom en Ruben</div>
+                <div class="m">Meers verschoof wo 13 jan. Jij ziet het al; je mensen horen het van jou, met jouw naam erbij.</div>
+                <div class="facts"><div><span>Was</span> 08:00 tot 18:00</div><div><span>Wordt</span> <b>07:00 tot 17:00</b></div><div><span>Voor</span> jij, Tom en Ruben</div></div>
+                <div class="acts"><button class="btn primary sm" type="button" onclick="pass()">Doorgeven aan Tom en Ruben</button><a class="btn sm" href="../alexandra/berichten.html" data-page="berichten">Eerst Meers iets vragen</a></div></div></div></div>
+            <div class="ask" id="doc"><div class="h"><span class="sic" style="background:var(--sky-bg);color:var(--sky)"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg></span>
+              <div class="b"><div class="t">Stuur de Veiligheidsinstructie MECC door</div><div class="m">Meers vraagt dat iedereen op de klus hem leest en tekent. Je mensen tekenen in hun eigen account; Meers ziet per persoon of het getekend is.</div>
+                <div class="pass" id="docst"><span class="y">jij · getekend</span><span>Tom · nog niet gestuurd</span><span>Ruben · nog niet gestuurd</span></div></div>
+              <button class="btn sm" type="button" onclick="sendDoc()">Doorsturen</button></div></div>
+            <div class="ask"><div class="h"><span class="sic" style="background:var(--pink-bg);color:var(--pink)"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span>
+              <div class="b"><div class="t">Teken de opdrachtbevestiging</div><div class="m">Meers tekende op ma 4 jan. Voor jou en je 2 mensen, met Vlad Crew als opdrachtnemer. Je klus gaat ook door zonder.</div></div>
+              <a class="btn sm" href="../alexandra/tekenen.html#doc" data-page="tekenen">Tekenen</a></div></div>
+            <div class="ask"><div class="h"><span class="sic" style="background:var(--brand-soft);color:var(--brand)"><svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg></span>
+              <div class="b"><div class="t">Rond het dossier met Tom Smit af</div><div class="m">Tom is zzp'er: jij bent zijn opdrachtgever. Zijn eerste shift is over 7 dagen. Hij werkt ook zonder, maar rond het af voor ma 11 jan.</div></div>
+              <a class="btn sm" href="../alexandra/dossier.html" data-page="dossier">Afronden</a></div></div>
+          </section>
+
+          <section class="card">
+            <div class="ch"><h2>Je mensen op deze klus</h2><span class="muted">3</span><button class="btn sm" style="margin-left:auto" type="button" onclick="document.getElementById('dlg-prop').showModal()">Iemand voordragen</button></div>
+            <div class="pplwrap"><table class="ppl">
+              <thead><tr><th>Wie</th><th>Shifts</th><th>Nieuwe tijd</th><th>Dossier met jou</th></tr></thead>
+              <tbody>
+                <tr><td class="nm"><div class="who2"><span class="av av-sky">AV</span><div><b>Alexandra Vlad</b><span>jij</span></div></div></td><td>3 · ingepland</td><td><span class="pdot"><i></i>gezien</span></td><td><span class="muted">niet nodig</span></td></tr>
+                <tr><td class="nm"><div class="who2"><span class="av av-brand">TS</span><div><b>Tom Smit</b><span>zzp'er</span></div></div></td><td>3 · ingepland</td><td><span class="pdot o" data-p="t"><i></i>niet doorgegeven</span></td><td><a class="linkbtn" href="../alexandra/dossier.html" data-page="dossier">nog niet rond</a></td></tr>
+                <tr><td class="nm"><div class="who2"><span class="av av-lila">RJ</span><div><b>Ruben Jansen</b><span>zzp'er</span></div></div></td><td>3 · ingepland</td><td><span class="pdot o" data-p="r"><i></i>niet doorgegeven</span></td><td>vastgelegd</td></tr>
+              </tbody>
+            </table></div>
+            <div class="note3" style="border-top:1px solid var(--line-2)">Meers ziet wie er op de klus staat en of een document getekend is. Niet je dossiers met je mensen, en niet wat je hen betaalt.</div>
+          </section>
+
+          <section class="card">
+            <div class="ch"><h2>De afspraken</h2><span class="tip" tabindex="0" data-help="afspraken-klus">?<span class="tipbox">Bovenaan wat je met Meers afsprak, voor jou en je mensen. Daaronder wat je met je mensen afsprak. Alleen jij ziet beide.</span></span></div>
+            <div class="kv2">
+              <div class="ksub">Met Meers EventSupport</div>
+              <span>Voorwaarden</span><b style="font-weight:500">Vaste afspraak Crew podium, getekend op 30 okt 2026</b>
+              <span>Prijs</span><div>€&nbsp;36,00 per uur voor jou · €&nbsp;39,00 voor Tom en Ruben</div>
+              <span>Toeslagen</span><div>weekend + 15%</div>
+              <span>Reiskosten</span><div>€&nbsp;0,21 per km</div>
+              <span>Betaling</span><div>factuur van Vlad Crew, binnen 14 dagen</div>
+              <div class="ksub">Met je mensen</div>
+              <span>Tom Smit</span><div>€&nbsp;32,00 per uur · vaste afspraak Podium</div>
+              <span>Ruben Jansen</span><div>€&nbsp;32,00 per uur · vaste afspraak Podium</div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="ch"><h2>Projectchat</h2><a class="btn sm" style="margin-left:auto" href="../alexandra/berichten.html" data-page="berichten">Naar de chat</a></div>
+            <div class="chatp"><b>Jeroen Kok</b> · Parkeren bij de P3, laad en los aan de achterkant van hal 1. <div class="w">vandaag 09:12</div></div>
+            <div class="chatp"><b>Lisa de Wit</b> · Wie neemt er een slagmoersleutel mee? <div class="w">vandaag 09:40</div></div>
+            <div class="note3" style="border-top:1px solid var(--line-2)">Tom en Ruben zitten niet in deze chat. Wat hier staat, geef je door in jullie eigen groep, Vlad Crew bij Andre Rieu. Niets uit de chat komt in een dossier.</div>
+          </section>
+
+          <section class="card"><div class="ask"><div class="h"><div class="b"><div class="t">Kan iemand niet?</div><div class="m">Meld jezelf of een van je mensen af, per shift. Meers krijgt een melding en de plek komt open.</div></div><button class="btn sm" type="button" onclick="document.getElementById('dlg-off').showModal()">Afmelden</button></div></div></section>
+        </div>
+
+        <div class="side">
+          <section class="card">
+            <div class="ch"><h2>Op de werkplek</h2></div>
+            <div class="row3"><span class="av av-pink">JK</span><div class="b"><b>Jeroen Kok</b><div class="m">projectleider · 06 12 34 56 78</div></div><a class="btn sm" href="tel:+31612345678">Bellen</a></div>
+            <div class="row3"><div class="b"><b>MECC Maastricht</b><div class="m">Forum 100, Maastricht · ingang hal 1, P3</div></div><a class="btn sm" href="https://www.google.com/maps/search/?api=1&amp;query=MECC+Maastricht+Forum+100" target="_blank" rel="noopener">Route</a></div>
+          </section>
+          <section class="card">
+            <div class="ch"><h2>Dossiers</h2><span class="tip" tabindex="0" data-help="twee-soorten-dossiers">?<span class="tipbox">Twee soorten. Je dossier met Meers is werk van Meers. Je dossiers met je zzp'ers zijn jouw werk: jij bent hun opdrachtgever. Met wie op je loonlijst staat, is er geen dossier.</span></span></div>
+            <div class="row3"><div class="b"><b>Met Meers EventSupport</b><div class="m">Meers werkt eraan · jij leverde je gegevens aan</div></div></div>
+            <div class="row3"><div class="b"><b>Met Tom Smit</b><div class="m">nog niet rond</div></div><a class="btn sm" href="../alexandra/dossier.html" data-page="dossier">Afronden</a></div>
+            <div class="row3"><div class="b"><b>Met Ruben Jansen</b><div class="m">vastgelegd op za 2 jan</div></div><a class="btn sm" href="../alexandra/dossiers.html" data-page="dossiers">Bekijken</a></div>
+          </section>
+          <section class="card">
+            <div class="ch"><h2>Documenten</h2></div>
+            <div class="row3"><div class="b"><b>Opdrachtbevestiging</b><div class="m">Meers tekende · wacht op jou</div></div><a class="btn sm" href="../alexandra/tekenen.html#doc" data-page="tekenen">Tekenen</a></div>
+            <div class="row3"><div class="b"><b>Veiligheidsinstructie MECC</b><div class="m">van Meers · 1 van 3 getekend</div></div><button class="btn sm" type="button" onclick="document.getElementById('dlg-doc').showModal()">Openen</button></div>
+          </section>
+          <section class="card">
+            <div class="ch"><h2>Certificaten</h2></div>
+            <div class="row3"><span class="ok2">✓</span><div class="b"><b>VCA Basis</b><div class="m">jij, Tom en Ruben · geldig tijdens de klus</div></div></div>
+          </section>
+        </div>
+      </div>
+
+      <dialog id="dlg-off" class="vdlg" style="width:min(500px,92vw)"><div class="dh">Afmelden <span class="tip" tabindex="0" data-help="afmelden">?<span class="tipbox">Je meldt jezelf of een van je mensen af, per shift. Meers krijgt een melding en de plek komt open. Je hoeft geen reden te geven.</span></span></div><div class="db">
+        <p>Voor jezelf of voor een van je mensen, per shift. Meers krijgt een melding en de plekken komen open.</p>
+        <div class="fl">Wie</div>
+        <div class="whorow"><select class="sel" id="off-who" aria-label="Wie"><option value="Tom">Tom Smit</option><option value="Ruben">Ruben Jansen</option><option value="jij">Jij</option></select></div>
+        <div class="fl">Welke shifts</div>
+        <label class="opt"><input type="checkbox" value="ma 11 jan"><span>ma 11 jan · 08:00 tot 18:00</span></label>
+        <label class="opt"><input type="checkbox" value="di 12 jan"><span>di 12 jan · 08:00 tot 18:00</span></label>
+        <label class="opt"><input type="checkbox" value="wo 13 jan" checked><span>wo 13 jan · 07:00 tot 17:00</span></label>
+        <div class="fl" style="margin-top:12px">Iemand uit je crew voordragen <span class="pdm" style="margin-left:6px;font-weight:400">mag, hoeft niet</span></div>
+        <div class="whorow"><select class="sel" id="off-prop" aria-label="Voordragen"><option value="">Niemand</option><option value="Sanne">Sanne Visser · vrij</option><option value="Daan">Daan Kok · vrij</option><option value="Joris">Joris Peters · niet te zien</option></select></div>
+        <p class="note" id="off-note"></p>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn danger" type="button" id="off-ok">Afmelden</button></div></dialog>
+
+      <dialog id="dlg-prop" class="vdlg" style="width:min(500px,92vw)"><div class="dh">Iemand voordragen</div><div class="db">
+        <p>Je stelt Meers iemand uit je crew voor op Andre Rieu, bijvoorbeeld als extra hand. Meers kiest zelf of het die persoon neemt.</p>
+        <div class="fl">Wie</div>
+        <label class="opt"><input type="radio" name="pp" value="Sanne Visser" checked><span><b>Sanne Visser</b><br><span class="pdm">zzp'er · vrij ma en di, bezet wo · Podiumbouwer, Rigger</span></span></label>
+        <label class="opt"><input type="radio" name="pp" value="Daan Kok"><span><b>Daan Kok</b><br><span class="pdm">loonlijst · bezet ma en di, vrij wo · Heftruckchauffeur</span></span></label>
+        <label class="opt"><input type="radio" name="pp" value="Joris Peters"><span><b>Joris Peters</b><br><span class="pdm">loonlijst · geen agenda gekoppeld · VCA verlopen</span></span></label>
+        <label class="field" style="margin-top:12px"><span>Bericht aan Meers <span class="pdm" style="margin-left:6px;font-weight:400">mag, hoeft niet</span></span><textarea rows="2" id="pp-msg" placeholder="Bijvoorbeeld waarom je haar voorstelt"></textarea></label>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="pp-ok">Voordragen</button></div></dialog>
+
+      <dialog id="dlg-doc" class="vdlg" style="width:min(560px,92vw)"><div class="dh">Veiligheidsinstructie MECC <span class="tip" tabindex="0" data-help="documenten-doorsturen">?<span class="tipbox">Een document van Meers voor iedereen op de klus. Je mensen tekenen het in hun eigen account, nadat jij het doorstuurt.</span></span></div><div class="db">
+        <p class="pdm">Van Meers EventSupport · voor iedereen op Andre Rieu · jij tekende op ma 4 jan</p>
+        <div class="docbox">
+          <b>1. Aanmelden</b><p>Meld je bij aankomst bij de beveiliging aan de ingang van hal 1. Draag je pas zichtbaar.</p>
+          <b>2. Persoonlijke bescherming</b><p>Veiligheidsschoenen en een helm in de hal tijdens op- en afbouw. Werk je boven 2,5 meter, dan met valbeveiliging.</p>
+          <b>3. Noodgevallen</b><p>De verzamelplaats is P3. Bij een ongeval bel je eerst 112 en dan Jeroen Kok.</p>
+        </div>
+        <p class="note">Getekend: jij · nog niet gestuurd: Tom en Ruben.</p>
+      </div><div class="df"><button class="btn" type="button" data-close>Sluiten</button></div></dialog>
+
+      <div class="dev"><b>Hoe de klus werkt voor Alexandra</b>
+        <ul>
+          <li><b>Doorgeven</b>: een wijziging van Meers komt eerst bij haar. Tom en Ruben horen het pas als zij op Doorgeven drukt, met haar naam erbij. <b>Te bespreken</b> (ook op haar Startpunt): meteen doorgeven, of wachten op haar?</li>
+          <li><b>Documenten</b> van Meers stuurt ze door. Haar mensen tekenen in hun eigen account. Meers ziet per persoon of het getekend is.</li>
+          <li><b>De opdrachtbevestiging</b> is tussen Meers en Vlad Crew, voor haar en haar mensen. Haar mensen tekenen die niet; zij tekent hun eigen afspraak met Alexandra.</li>
+          <li><b>Afmelden</b> voor een van haar mensen: Meers hoort het van Kordis, haar mens van haar. Iemand voordragen kan alleen uit haar crew. Het venster kiest wie, welke shifts en eventueel een voorstel.</li>
+          <li><b>Iemand voordragen</b> opent een venster met wie uit haar crew kan, en een bericht aan Meers. <b>Openen</b> bij de Veiligheidsinstructie toont het document in een venster. Naar de chat en Eerst Meers iets vragen gaan naar Berichten.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script>
+  document.querySelectorAll('.ppl tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>{ if(i) td.dataset.l=['','Shifts','Nieuwe tijd','Dossier met jou'][i]; }));
+  function less(){ const n=document.getElementById('askn'); n.textContent=+n.textContent-1; }
+  function pass(){
+    document.querySelector('#pass .acts').outerHTML='<div class="done2"><b>Doorgegeven.</b> Tom en Ruben kregen de nieuwe tijd van jou. Hun agenda is bijgewerkt.</div>';
+    document.querySelectorAll('.pdot[data-p]').forEach(d=>{d.className="pdot";d.innerHTML='<i></i>doorgegeven';});
+    less(); proefSay('Tom en Ruben hebben de nieuwe tijd voor wo 13 jan.');
+  }
+  const $ = (id) => document.getElementById(id);
+  const offNote = () => { const w = $('off-who').value, nm = w === 'jij' ? 'Jij bent' : (w === 'Tom' ? 'Tom' : 'Ruben') + ' is', pr = $('off-prop').value;
+    $('off-note').textContent = (w === 'jij' ? 'Meers ziet dat je niet kunt.' : `${w} hoort van jou dat hij is afgemeld.`) + (pr ? ` Meers krijgt ${pr} als voorstel en kiest zelf.` : ''); };
+  ['off-who','off-prop'].forEach(id => $(id).addEventListener('change', offNote)); offNote();
+  $('dlg-off').addEventListener('change', () => { $('off-ok').disabled = !$('dlg-off').querySelector('.opt input:checked'); });
+  $('off-ok').onclick = () => { const w = $('off-who').value, d = [...$('dlg-off').querySelectorAll('.opt input:checked')].map(i => i.value), pr = $('off-prop').value;
+    const who = w === 'jij' ? 'Je bent' : (w + ' is');
+    $('dlg-off').close(); proefSay(`${who} afgemeld voor ${d.join(', ').replace(/, ([^,]*)$/, ' en $1')}. Meers krijgt een melding${pr ? ', met ' + pr + ' als voorstel' : ''}.`); };
+  $('pp-ok').onclick = () => { const n = $('dlg-prop').querySelector('input[name=pp]:checked').value; $('dlg-prop').close(); proefSay(`Meers krijgt ${n} als voorstel en kiest zelf.`); };
+  function sendDoc(){
+    document.getElementById('docst').innerHTML='<span class="y">jij · getekend</span><span>Tom · gestuurd</span><span>Ruben · gestuurd</span>';
+    document.querySelector('#doc .btn').outerHTML='<span class="muted" style="font-size:13px;flex:none">Doorgestuurd</span>';
+    less(); proefSay('Tom en Ruben krijgen de Veiligheidsinstructie om te tekenen.');
+  }
+</script>
+</body>
+</html>

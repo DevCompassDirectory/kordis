@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Aanvraag van een bedrijf (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  .crumbs{margin-bottom:6px}
+  .asker{display:flex;gap:14px;align-items:center;padding:16px}
+  .asker .pm{width:44px;height:44px;border-radius:10px;background:var(--pink);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+  .asker .b{flex:1;min-width:0}
+  .asker .t{font-weight:600;font-size:15px}
+  .asker .m{font-size:13px;margin-top:2px}
+  .asker .back{flex:none;text-align:right;font-size:13px;color:var(--ink-2)}
+  .asker .back b{display:block;color:var(--ink)}
+  .msg{margin:0 16px 16px;padding:12px 14px;background:var(--sunken);font-size:14px;line-height:1.5}
+  .msg .w{font-size:12px;color:var(--ink-3);margin-top:6px}
+  .mean{display:flex;gap:10px;padding:12px 16px;border-top:1px solid var(--line-2);font-size:13px;line-height:1.5;color:var(--ink-2)}
+  .mean b{color:var(--ink)}
+  .lay{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+  .xhead{display:flex;gap:12px;align-items:center;padding:14px 16px;background:var(--sunken);border-top:1px solid var(--line-2)}
+  .xhead:first-of-type{border-top:0}
+  .xhead .b{flex:1;min-width:0}
+  .xhead .tm{font-weight:600;font-size:15px}
+  .xhead .m{font-size:13px;margin-top:2px}
+  .xcount{flex:none;text-align:right;font-size:13px;color:var(--ink-2)}
+  .xcount b{display:block;color:var(--ink);font-size:15px}
+  .xbar{height:6px;background:#fff;box-shadow:0 0 0 1px var(--line-2) inset;margin-top:6px;width:120px;margin-left:auto;display:flex}
+  .xbar i{display:block;height:100%;background:var(--brand)}
+  .xbar i.n{background:#b4acf2}
+  .xrow{display:flex;gap:12px;align-items:center;padding:10px 16px;border-top:1px solid var(--line-2)}
+  .xrow .av{flex:none}
+  .xrow .b{flex:1;min-width:0}
+  .xrow .t{font-weight:600;font-size:14px}
+  .xrow .m{font-size:12px;margin-top:2px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .ag{display:inline-flex;gap:5px;align-items:center}
+  .ag i{width:7px;height:7px;border-radius:50%;background:var(--brand);display:inline-block}
+  .ag.busy i{background:var(--ink-3)}
+  .ag.none i{background:var(--line)}
+  .pref{font-size:12px;font-weight:550;color:var(--brand);background:var(--brand-soft);padding:2px 8px;border-radius:99px;white-space:nowrap}
+  .xst{flex:none;width:150px;font-size:13px;color:var(--ink-2)}
+  .xst b{color:var(--ink);font-weight:600}
+  .xact{flex:none;width:118px;display:flex;justify-content:flex-end}
+  .xact label{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:600;color:var(--brand);cursor:pointer}
+  .xact input{width:16px;height:16px;accent-color:var(--brand)}
+  .xrow.is-sent{background:var(--brand-soft)}
+  .xrow.is-no .t,.xrow.is-no .xst{color:var(--ink-3)}
+  .xmore{padding:8px 16px 12px;border-top:1px solid var(--line-2)}
+  .xfull{padding:10px 16px;border-top:1px solid var(--line-2);font-size:13px;color:var(--ink-2);background:var(--brand-soft)}
+  .side2 .skv{display:flex;justify-content:space-between;gap:10px;padding:8px 16px;border-top:1px solid var(--line-2);font-size:13px}
+  .side2 .skv>span{color:var(--ink-2)}
+  .side2 .note2{font-size:13px;line-height:1.5;padding:0 16px 14px;color:var(--ink-2)}
+  .tset{display:flex;gap:10px;align-items:flex-start;padding:12px 16px;border-top:1px solid var(--line-2);cursor:pointer}
+  .tset input{margin-top:3px;accent-color:var(--brand)}
+  .tset .t{font-weight:600;font-size:14px}
+  .tset .m{font-size:12px;margin-top:2px;line-height:1.5}
+  .notice{padding:12px 16px;margin-bottom:14px;background:var(--brand-soft);font-size:14px;display:none}
+  .notice.on{display:block}
+  .sticky .btn[disabled]{opacity:.5;cursor:not-allowed}
+  .dlgrow{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line-2);font-size:14px}
+  .dlgrow:first-child{border-top:0}
+  .dlgrow .b{flex:1;min-width:0}
+  .dlgrow .m{font-size:12px}
+  .dlgrow input{width:16px;height:16px;accent-color:var(--brand)}
+  .shiftpick{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px}
+  .shiftpick label{display:flex;gap:6px;align-items:center;font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+  .shiftpick input{accent-color:var(--brand)}
+  @media (max-width:1023px){.lay{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:640px){
+    .asker{flex-wrap:wrap}.asker .back{width:100%;text-align:left;padding-left:58px}
+    .xrow{flex-wrap:wrap}.xrow .b{flex:1 1 calc(100% - 50px)}
+    .xst{width:auto;flex:1;padding-left:44px}
+    .xact{width:auto}
+    #cntm{display:none}
+  }
+  body.e .asker{padding:18px 20px}
+  body.e .msg{margin:0 20px 18px;border-radius:10px}
+  body.e .mean{padding:13px 20px;align-items:flex-start}
+  body.e .mean .tip{flex:none;margin-top:1px}
+  body.e .xhead{padding:14px 20px}
+  body.e .xrow{padding:11px 20px}
+  body.e .xmore,body.e .xfull{padding-left:20px;padding-right:20px}
+  body.e .xbar{border-radius:99px;overflow:hidden}
+  body.e .side2 .skv{padding:9px 20px}
+  body.e .side2 .note2{padding:0 20px 14px}
+  body.e .side2 .card > .note2:first-of-type{padding-top:14px}
+  body.e .tset{padding:12px 20px}
+  body.e .tset2{padding:12px 20px 4px;border-top:1px solid var(--line-2)}
+  body.e .tset2:first-of-type{border-top:0}
+  body.e .tset2 .t{font-weight:600;font-size:14px}
+  body.e .tset2 .m{font-size:12px;margin-top:2px;line-height:1.5}
+  body.e .tset2.sub{padding-bottom:0}
+  body.e .tset2 + .tset{border-top:0}
+  body.e .notice{border-radius:12px;background:var(--tint);border:1px solid var(--tint-line)}
+  body.e .vdlg .fl{font-size:13px;font-weight:500;color:var(--ink);margin:4px 0 6px}
+  body.e .vdlg .dlgrow{color:var(--ink)}
+  body.e .shiftpick label{border-radius:9px;color:var(--ink)}
+  body.e .shiftpick label:has(input:checked){border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
+  body.e .vdlg .field textarea{width:100%;border:1px solid #d6d1c5;border-radius:9px;padding:8px 10px;font:inherit;resize:vertical}
+</style>
+</head>
+<body class="e" data-party="alexandra" data-page="uitvraag" data-title="Aanvraag">
+<!--
+  Aanvraag van een bedrijf aan een zzp'er met mensen (J13 voor de leverancier, Festival Zuid van Meers).
+  - Boven: wie vraagt, het project, wanneer het bedrijf terugkoppelt, het bericht, en wat namen sturen betekent.
+  - Per shift: hoeveel plekken, hoeveel al een naam hebben, en daaronder haar hele crew met per persoon:
+    of hij vrij is volgens zijn agenda, wat hij antwoordde, en wat zij nu kan doen.
+  - Wie het bedrijf als voorkeur noemt, heeft een eigen teken (Meers vraagt Anna). Zij kiest nog steeds wie ze stuurt.
+  - Een ja van haar crew is nog niet gestuurd: zij vinkt hem aan en stuurt hem. Zo kiest zij wie het bedrijf ziet.
+  - Zij staat er zelf ook tussen (jij): haar eigen ja stuurt ze op dezelfde manier.
+  - Onderaan in beeld: hoeveel namen klaar staan, en Namen sturen.
+  - Het bedrijf ziet alleen de namen die zij stuurt, en hoeveel plekken nog open zijn. Niet wie nee zei, en niet wie ze doorvroeg.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <div class="crumbs"><a class="linkbtn" href="../alexandra/uitvragen.html" data-page="uitvragen">← Uitvragen</a></div>
+      <div class="pagehead"><div><h1>Festival Zuid</h1><div class="m" id="sub"></div></div>
+        <div class="r"><span class="tip" tabindex="0" data-help="aanvraag-lezen" style="margin-right:4px">?<span class="tipbox">Per shift zie je wie van je crew kan, wat hij antwoordde, en wat je nu kunt doen. Meers ziet alleen de namen die jij stuurt.</span></span><button class="btn" type="button" onclick="openAsk()">Crew doorvragen</button></div></div>
+      <div class="notice" id="notice"></div>
+
+      <section class="card">
+        <div class="asker"><span class="pm">FZ</span>
+          <div class="b"><div class="t">Meers EventSupport vraagt 10 mensen</div><div class="m">Festival Zuid · Park Zuid, Eindhoven · vr 15 tot zo 17 jan · 3 shifts</div></div>
+          <div class="back"><b>Terugkoppeling voor ma 11 jan</b>dan hoor je wie Meers kiest</div></div>
+        <div class="msg">Hoi Alexandra, we zoeken 10 mensen voor het festival. Op vrijdag graag Anna erbij, die kent de bouw van vorig jaar. Kun je kijken wie er kan?<div class="w">Pascal Meers, Meers EventSupport</div></div>
+        <div class="mean"><span class="tip" tabindex="0" data-help="vasthouden">?<span class="tipbox">Hoe lang een gestuurde naam geldt, stel je in bij je Agenda, onder Dagen vasthouden. Kiest Meers in die tijd niemand, dan vervalt hij vanzelf. Je mensen krijgen een dag ervoor een melding, net als jij.</span></span>
+          <span><b>Een naam sturen is een ja voor die persoon.</b> Meers kiest uit je namen. Wie Meers kiest, staat in jouw planning en in zijn eigen agenda. Een gestuurde naam geldt 7 dagen.</span></div>
+      </section>
+
+      <div class="lay">
+        <div>
+          <section class="card" id="shifts"></section>
+          <div class="sticky" id="bar"><span><b id="cnt"></b> <span class="m" id="cntm"></span></span><button class="btn primary" id="send" type="button">Namen sturen</button></div>
+        </div>
+
+        <div class="side2">
+          <section class="card">
+            <div class="ch"><h2>Wat Meers ziet</h2></div>
+            <div class="note2">De namen die je stuurt, per shift, met hun rol en certificaten. Niet wie nee zei of wie je nog niet vroeg.</div>
+            <div class="skv"><span>Gestuurd</span><b id="s-sent"></b></div>
+            <div class="skv"><span>Nog open</span><b id="s-open"></b></div>
+          </section>
+          <section class="card">
+            <div class="ch"><h2>Je voorwaarden <span class="tip" tabindex="0" data-help="voorwaarden-bij-aanvraag">?<span class="tipbox">Voor Podiumbouwer geldt je vaste afspraak Crew podium met Meers. Voor Heftruckchauffeur heb je met Meers geen vaste afspraak: daar geef je een set uit Voorwaarden mee.</span></span></h2></div>
+            <div class="tset2"><div class="t">vr 15 en za 16 · Podiumbouwer</div><div class="m">Vaste afspraak Crew podium, getekend · jij €&nbsp;36,00 per uur · Tom en Ruben €&nbsp;39,00 · weekend + 15% · €&nbsp;0,21 per km</div></div>
+            <div class="tset2 sub"><div class="t">zo 17 · Heftruckchauffeur</div><div class="m">Geen vaste afspraak voor deze rol. Je geeft mee:</div></div>
+            <label class="tset"><input type="radio" name="ts" checked><div><div class="t">Crew met heftruck</div><div class="m">Tom €&nbsp;42,00 per uur · Daan en Joris €&nbsp;40,00 · nacht + 25% · weekend + 20% · €&nbsp;0,21 per km</div></div></label>
+            <label class="tset"><input type="radio" name="ts"><div><div class="t">Crew podium</div><div class="m">zoals hierboven, zonder heftruck</div></div></label>
+            <div class="note2" style="padding-top:10px"><a class="linkbtn" href="../alexandra/voorwaarden.html" data-page="voorwaarden">Naar Voorwaarden</a></div>
+          </section>
+          <section class="card">
+            <div class="ch"><h2>Daarna</h2></div>
+            <div class="note2">Kiest Meers je mensen, dan krijg jij de klus en hoort je crew het van jou. Een wijziging van Meers komt eerst bij jou. Met je zzp'ers rond je een eigen dossier af.</div>
+          </section>
+        </div>
+      </div>
+
+      <dialog id="dlg-ask" class="vdlg" style="width:min(500px,92vw)"><div class="dh">Crew doorvragen <span class="tip" tabindex="0" data-help="doorvragen">?<span class="tipbox">Je vraagt je mensen of ze kunnen. Hun antwoord zie je per shift. Pas als jij hun naam stuurt, ziet Meers hem.</span></span></div><div class="db">
+        <p>Ze krijgen de shifts met de tijden en de plek, van jou. Niet wie Meers is of wat Meers betaalt.</p>
+        <div class="fl">Voor welke shifts</div>
+        <div class="shiftpick" id="dlgsh"><label><input type="checkbox" value="vr" checked>vr 15 opbouw</label><label><input type="checkbox" value="za" checked>za 16 show</label><label><input type="checkbox" value="zo" checked>zo 17 afbouw</label></div>
+        <div class="fl">Wie</div><div id="dlgppl"></div>
+        <label class="field" style="margin-top:12px"><span>Bericht</span><textarea rows="2" id="dlgmsg">Kun je op Festival Zuid? Laat het me voor vr 8 jan weten.</textarea></label>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="ask-ok">Doorvragen</button></div></dialog>
+
+      <div class="dev"><b>Hoe een aanvraag werkt voor Alexandra</b>
+        <ul>
+          <li><b>Per persoon de stand:</b> Gestuurd, Ja (klaar om te sturen), Gevraagd (nog geen antwoord), Nee, of Niet gevraagd. Bij Niet gevraagd staat Doorvragen; bij Gevraagd Herinneren.</li>
+          <li><b>Wat de knoppen doen:</b> Doorvragen en het venster Crew doorvragen zetten Niet gevraagd op Gevraagd. Terugtrekken zet een gestuurde naam terug op Ja, niet gestuurd. Herinneren stuurt een herinnering en staat daarna als Herinnerd.</li>
+          <li><b>Je voorwaarden:</b> voor Podiumbouwer (vr en za) geldt de vaste afspraak Crew podium met Meers. Voor Heftruckchauffeur (zo) is er met Meers geen vaste afspraak; daar kiest ze een set, nu Crew met heftruck, zoals bij Voorwaarden staat.</li>
+          <li><b>Agenda:</b> vrij of bezet komt uit de agenda van die persoon, zoals op haar Startpunt. Joris heeft geen agenda gekoppeld: dan staat er Niet te zien.</li>
+          <li><b>Voorkeur van het bedrijf:</b> Meers noemde Anna voor vrijdag. Dat is een wens: Alexandra kiest wie ze stuurt. Stuurt ze Anna niet, dan ziet Meers alleen dat Anna er niet bij is.</li>
+          <li><b>Een naam terugtrekken</b> kan zolang Meers niet koos. Meers krijgt een melding dat er een plek weer open is.</li>
+          <li><b>Een shift vol:</b> heeft elke plek een naam, dan kan ze nog een ja als reserve sturen. Meers ziet die als Reserve.</li>
+          <li><b>Te bespreken:</b> mag Alexandra meer namen sturen dan er plekken zijn, als reserve? Nu ja, gemarkeerd als Reserve.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script>
+  // Crew of Vlad Crew. ag: free, busy, none (no agenda linked).
+  const P = {
+    av:['Alexandra Vlad','jij','av-sky'], ab:['Anna Bakker','loonlijst','av-pink'], ts:['Tom Smit',"zzp'er",'av-brand'], rj:['Ruben Jansen',"zzp'er",'av-lila'],
+    sv:['Sanne Visser',"zzp'er",'av-sky'], mg:['Mila de Groot','loonlijst','av-pink'], dk:['Daan Kok','loonlijst','av-brand'], jp:['Joris Peters','loonlijst','av-lila']
+  };
+  const INI = id => P[id][0].split(' ').map(w=>w[0]).filter((c,i,a)=>i===0||i===a.length-1).join('');
+  // st: sent, ja, asked, nee, none.  w: extra text for the state.
+  const S = [
+    { id:'vr', day:'Vrijdag 15 januari', tm:'07:30 tot 19:00', what:'Opbouw · Podiumbouwer', need:4, pref:'ab', rows:[
+      ['av','sent','busy0'],['ab','sent','free'],['sv','ja','free'],['mg','ja','free'],['jp','asked','none','op za 2 jan'],['ts','none','free'],['rj','nee','busy','eigen agenda'],['dk','none','busy','eigen agenda'] ]},
+    { id:'za', day:'Zaterdag 16 januari', tm:'09:00 tot 23:00', what:'Show en onderhoud · Podiumbouwer', need:4, rows:[
+      ['av','sent','busy0'],['rj','sent','free'],['sv','ja','free'],['dk','ja','free'],['ab','asked','free','op zo 3 jan'],['mg','nee','free'],['ts','none','free'],['jp','none','none'] ]},
+    { id:'zo', day:'Zondag 17 januari', tm:'08:00 tot 16:00', what:'Afbouw · Heftruckchauffeur', need:2, rows:[
+      ['ts','asked','free','op zo 3 jan'],['jp','asked','none','op za 2 jan'],['rj','none','free'],['dk','none','free'],['av','none','free'],['ab','none','busy','eigen agenda'] ]},
+  ];
+  const AG = {free:['','Vrij'], busy:['busy','Bezet'], busy0:['','Vrij'], none:['none','Niet te zien']};
+  const ST = {sent:'<b>Gestuurd</b>', ja:'<b>Ja</b> · nog niet gestuurd', asked:'Gevraagd', nee:'Nee', none:'Niet gevraagd'};
+  const pick = new Set(); S.forEach(s=>s.rows.forEach(r=>{ if(r[1]==='ja') pick.add(s.id+':'+r[0]); }));
+  let showAll = {};
+
+  function row(s,r){
+    const [id,st,ag,w]=r, p=P[id], key=s.id+':'+id, a=AG[ag];
+    const act = st==='ja' ? `<label><input type="checkbox" data-k="${key}" ${pick.has(key)?'checked':''}>Sturen</label>`
+      : st==='sent' ? `<button class="linkbtn" type="button" onclick="setSt('${s.id}','${id}','ja');proefSay('${p[0]} is teruggetrokken. Meers ziet dat er een plek weer open is.')">Terugtrekken</button>`
+      : st==='asked' ? (r[4]?'<span class="m">Herinnerd</span>':`<button class="linkbtn" type="button" onclick="setSt('${s.id}','${id}','asked',1);proefSay('${p[0]} krijgt een herinnering van jou.')">Herinneren</button>`)
+      : st==='none' ? `<button class="linkbtn" type="button" onclick="setSt('${s.id}','${id}','asked');proefSay('${p[0]} is doorgevraagd voor deze shift.')">Doorvragen</button>` : '';
+    return `<div class="xrow ${st==='sent'?'is-sent':''} ${st==='nee'?'is-no':''}"><span class="av ${p[2]}">${INI(id)}</span>
+      <div class="b"><div class="t">${p[0]}${s.pref===id?' <span class="pref">Meers vraagt '+p[0].split(' ')[0]+'</span>':''}</div>
+        <div class="m"><span>${p[1]}</span>·<span class="ag ${a[0]}"><i></i>${a[1]}</span>${w&&st!=='asked'?'<span>· '+w+'</span>':''}</div></div>
+      <div class="xst">${ST[st]}${st==='asked'&&w?'<div class="m">'+w+'</div>':''}</div>
+      <div class="xact">${act}</div></div>`;
+  }
+  function draw(){
+    let sent=0, open=0, ready=0;
+    const html=S.map(s=>{
+      const ns=s.rows.filter(r=>r[1]==='sent').length, np=s.rows.filter(r=>r[1]==='ja'&&pick.has(s.id+':'+r[0])).length;
+      sent+=ns; open+=Math.max(0,s.need-ns); ready+=np;
+      const order={sent:0,ja:1,asked:2,none:3,nee:4};
+      const rows=[...s.rows].sort((a,b)=>order[a[1]]-order[b[1]]);
+      const vis=showAll[s.id]?rows:rows.filter(r=>r[1]!=='none'&&r[1]!=='nee');
+      const hid=rows.length-vis.length;
+      const w1=Math.min(100,ns/s.need*100), w2=Math.min(100-w1,np/s.need*100);
+      return `<div class="xhead"><div class="b"><div class="tm">${s.day} · ${s.tm}</div><div class="m">${s.what}</div></div>
+        <div class="xcount"><b>${ns} van ${s.need}</b>met een naam<div class="xbar"><i style="width:${w1}%"></i><i class="n" style="width:${w2}%"></i></div></div></div>
+        ${ns>=s.need?'<div class="xfull">Elke plek heeft een naam. Een extra ja stuur je als reserve.</div>':''}
+        ${vis.map(r=>row(s,r)).join('')}
+        ${hid?`<div class="xmore"><button class="linkbtn" type="button" onclick="showAll['${s.id}']=1;draw()">Nog ${hid} van je crew, niet gevraagd of nee</button></div>`:''}`;
+    }).join('');
+    document.getElementById('shifts').innerHTML='<div class="ch"><h2>Per shift</h2></div>'+html;
+    document.getElementById('sub').textContent = `${sent} van 10 plekken met een naam · ${ready} klaar om te sturen`;
+    document.getElementById('s-sent').textContent = sent+' namen';
+    document.getElementById('s-open').textContent = open+' plekken';
+    document.getElementById('cnt').textContent = !ready?'Geen naam klaar om te sturen':ready===1?'1 naam klaar om te sturen':ready+' namen klaar om te sturen';
+    document.getElementById('cntm').textContent = '· je kunt ook later meer sturen';
+    document.getElementById('send').disabled = !ready;
+    document.querySelectorAll('#shifts input[data-k]').forEach(i=>i.onchange=()=>{ i.checked?pick.add(i.dataset.k):pick.delete(i.dataset.k); draw(); });
+  }
+  document.getElementById('send').onclick=()=>{
+    let n=0; S.forEach(s=>s.rows.forEach(r=>{ if(r[1]==='ja'&&pick.has(s.id+':'+r[0])){ r[1]='sent'; n++; } })); pick.clear(); draw();
+    const N=document.getElementById('notice'); N.textContent=`Je stuurde ${n} ${n===1?'naam':'namen'} naar Meers EventSupport. Meers koppelt terug voor ma 11 jan.`; N.classList.add('on');
+    const b=document.querySelector('#side .n'); window.scrollTo({top:0,behavior:'smooth'});
+  };
+  // A state change on one row: withdrawn goes back to Ja (not sent), asking moves Niet gevraagd to Gevraagd.
+  function setSt(sid,id,st,rem){
+    const r=S.find(x=>x.id===sid).rows.find(x=>x[0]===id);
+    r[1]=st; if(st==='asked'){ r[3]=rem?r[3]:'vandaag'; r[4]=rem?1:0; }
+    if(st==='ja') pick.delete(sid+':'+id);
+    draw();
+  }
+  function openAsk(){
+    const ppl=['ts','dk','jp','rj','mg'];
+    document.getElementById('dlgppl').innerHTML=ppl.map(id=>`<label class="dlgrow"><input type="checkbox" value="${id}" ${id==='jp'?'':'checked'}><span class="av ${P[id][2]}">${INI(id)}</span><div class="b">${P[id][0]}<div class="m">${P[id][1]} · ${id==='jp'?'geen agenda gekoppeld':'vrij op een of meer shifts'}</div></div></label>`).join('');
+    document.getElementById('dlg-ask').showModal();
+  }
+  document.getElementById('ask-ok').onclick=()=>{
+    const sh=[...document.querySelectorAll('#dlgsh input:checked')].map(i=>i.value), ppl=[...document.querySelectorAll('#dlgppl input:checked')].map(i=>i.value);
+    let n=0; S.forEach(s=>{ if(!sh.includes(s.id)) return; s.rows.forEach(r=>{ if(ppl.includes(r[0])&&r[1]==='none'){ r[1]='asked'; r[3]='vandaag'; n++; } }); });
+    document.getElementById('dlg-ask').close(); draw();
+    proefSay(n?(n===1?'1 vraag verstuurd. Je ziet het antwoord per shift.':n+' vragen verstuurd. Je ziet de antwoorden per shift.'):'Iedereen die je koos, was voor die shifts al gevraagd.');
+  };
+  ['dlgsh','dlgppl'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{ document.getElementById('ask-ok').disabled=!(document.querySelector('#dlgsh input:checked')&&document.querySelector('#dlgppl input:checked')); }));
+  draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Project · Kosten (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  body.e .kpi .s .btn{text-decoration:none}
+  body.e .kpi .s{display:flex;align-items:center;min-height:30px}
+  body.e .kpi .s .btn{margin-top:-2px}
+  body.e .mobcost{display:none}
+  body.e table.cost td .num,body.e table.cost td span{white-space:nowrap}
+  @media (max-width:700px){
+    body.e .card:has(> table.file.cost){overflow:visible}
+    body.e table.file.cost{display:none}
+    body.e .mobcost{display:block}
+    body.e .mc{padding:12px 16px;border-top:1px solid var(--line-2)}
+    body.e .mc:first-child{border-top:0}
+    body.e .mc .mh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+    body.e .mc .mh > div{min-width:0}
+    body.e .mc .mh .num{white-space:nowrap;font-weight:620}
+    body.e .mc .ml{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:2px;font-size:13px;color:var(--ink-2)}
+    body.e .mc.mgrp{background:var(--sunken)}
+    body.e .mc.msub{padding-left:28px}
+    body.e .mc.tot{background:var(--sunken);border-top:1px solid var(--line)}
+  }
+</style>
+</head>
+<body class="e" data-party="bedrijf" data-page="project-kosten" data-title="Festival Zuid">
+<!--
+  E4 Project, tab Kosten. Nieuw in de herziening (Pascal: "een aparte tab met uitgebreide info, zoals per persoon kosten").
+  - Rekent alleen met de afspraken die het bedrijf al heeft: prijs per uur of dag, toeslagen (avond, nacht, weekend,
+    feestdag), kilometervergoeding en reisuren. Kordis stelt geen prijs voor.
+  - Bij een partij met mensen staat de prijs per persoon in de afspraak met die partij. Wat de partij zijn mensen
+    zelf betaalt, ziet het bedrijf niet.
+  - Telt mee zodra iemand voorlopig op een plek staat. De open plekken worden geschat met het gemiddelde.
+  - Reis: van het vertrekadres in het profiel naar het adres van het project, per dag heen en terug.
+  - Alleen eigenaar en planner zien deze tab. Geen bedrag in een melding of mail.
+  - Dezelfde mensen als in Inplannen: 9 van 15 plekken voorlopig gevuld.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <div id="phead" data-tab="kosten"></div>
+
+      <p class="lead">Wat de mensen op de plekken je kosten, volgens de afspraken die je met ieder van hen hebt. Het telt mee zodra iemand voorlopig op een plek staat. Kordis rekent alleen met jouw afspraken en stelt geen prijs voor.</p>
+
+      <div class="kpis">
+        <div class="card kpi"><div class="l">Begroting</div><div class="v">€ 6.500,00</div><div class="s"><a href="../bedrijf/project-bewerken.html#begroting" data-page="project-bewerken" class="linkbtn" style="padding:0">Wijzigen</a></div></div>
+        <div class="card kpi"><div class="l">Voorlopig ingepland</div><div class="v">€ 4.316,12</div><div class="s">9 van 15 plekken · 66% van je begroting</div></div>
+        <div class="card kpi"><div class="l">Alles gevuld <span class="tip" tabindex="0" data-help="begroting-raming">?<span class="tipbox">Voor de 6 open plekken rekent Kordis met het gemiddelde van wie er nu op staat: € 479,57 per plek. Een schatting, geen afspraak.</span></span></div><div class="v">ca. € 7.194</div><div class="s"><span class="over">€ 694 boven je begroting</span></div></div>
+        <div class="card kpi"><div class="l">Nog open</div><div class="v">6 plekken</div><div class="s"><a href="../bedrijf/project-inplannen.html" data-page="project-inplannen" class="btn sm">Naar Inplannen</a></div></div>
+      </div>
+
+      <section class="card">
+        <div class="ch"><h2>Per persoon</h2><span class="muted">bedragen zonder btw</span>
+          <div class="r"><select class="sel"><option>Alle dagen</option><option>vr 15 jan</option><option>za 16 jan</option><option>zo 17 jan</option></select><button class="btn sm" onclick="proefSay('Een bestand met de kosten per persoon en per shift.')">Exporteren</button></div></div>
+        <div class="mobcost">
+          <div class="mc"><div class="mh"><div><div class="t">Sven de Vries</div><div class="m">zzp'er · 3 shifts · vanaf Tilburg</div></div><b class="num">€ 1.294,19</b></div><ul class="ml"><li>€ 42,50 per uur · vaste afspraak</li><li>25,5 uur · € 1.083,75</li><li>Weekend 10% · € 68,00</li><li>Reis 228 km · ca. 3 uur · € 142,44</li></ul></div>
+          <div class="mc"><div class="mh"><div><div class="t">Mark Jansen</div><div class="m">zzp'er · 2 shifts · vanaf Den Bosch</div></div><b class="num">€ 903,40</b></div><ul class="ml"><li>€ 44,00 per uur · vaste afspraak</li><li>18 uur · € 792,00</li><li>Weekend 10% · € 79,20</li><li>Reis 140 km · € 32,20</li></ul></div>
+          <div class="mc mgrp"><div class="mh"><div><div class="t">Alexandra Vlad en haar mensen</div><div class="m">zzp'er met mensen · 4 shifts · vanaf Utrecht</div></div><b class="num">€ 2.118,53</b></div></div>
+          <div class="mc msub"><div class="mh"><div><div class="t">Alexandra Vlad</div><div class="m">zelf · 1 shift</div></div><b class="num">€ 619,82</b></div><ul class="ml"><li>€ 50,00 per uur · in haar afspraak</li><li>9 uur · € 450,00</li><li>Weekend 15% · € 67,50</li><li>Reis 184 km · ca. 2 uur · € 102,32</li></ul></div>
+          <div class="mc msub"><div class="mh"><div><div class="t">Anna Bakker</div><div class="m">via Alexandra · 1 shift</div></div><b class="num">€ 529,82</b></div><ul class="ml"><li>€ 45,00 per uur · in haar afspraak</li><li>9,5 uur · € 427,50</li><li>Geen toeslag</li><li>Reis 184 km · ca. 2 uur · € 102,32</li></ul></div>
+          <div class="mc msub"><div class="mh"><div><div class="t">Tom Smit</div><div class="m">via Alexandra · 1 shift</div></div><b class="num">€ 596,32</b></div><ul class="ml"><li>€ 52,00 per uur · in haar afspraak</li><li>9,5 uur · € 494,00</li><li>Geen toeslag</li><li>Reis 184 km · ca. 2 uur · € 102,32</li></ul></div>
+          <div class="mc msub"><div class="mh"><div><div class="t">Ruben Jansen</div><div class="m">via Alexandra · 1 shift</div></div><b class="num">€ 372,57</b></div><ul class="ml"><li>€ 47,00 per uur · in haar afspraak</li><li>5 uur · € 235,00</li><li>Weekend 15% · € 35,25</li><li>Reis 184 km · ca. 2 uur · € 102,32</li></ul></div>
+          <div class="mc tot"><div class="mh"><div><div class="t">Samen</div><div class="m">9 shifts · 76,5 uur · 1.104 km</div></div><b class="num">€ 4.316,12</b></div></div>
+        </div>
+        <table class="file cost">
+          <thead><tr>
+            <th>Wie</th>
+            <th><span>Prijs <span class="tip" tabindex="0" data-help="vaste-afspraak">?<span class="tipbox">Uit de afspraak die je met hem of haar hebt. Bij Alexandra heeft ieder van haar mensen een eigen prijs in haar afspraak met jou. Wie nieuw is in haar crew, krijgt de basisprijs tot zij er een eigen prijs voor zet.</span></span></span></th>
+            <th class="n">Uren</th>
+            <th class="n"><span>Toeslagen <span class="tip" tabindex="0" data-help="kosten">?<span class="tipbox">Voor avond, nacht, weekend en feestdag, zoals in de afspraak staat. Bij Sven en Mark 10% in het weekend, bij Alexandra 15% in het weekend.</span></span></span></th>
+            <th class="n"><span>Reis <span class="tip r" tabindex="0" data-help="reiskosten">?<span class="tipbox">Kilometers van het vertrekadres in het profiel naar Park Zuid en terug, per dag, keer de kilometervergoeding uit de afspraak (€ 0,23). Plus de reisuren, als de afspraak die vergoedt (€ 30,00 per uur). De kilometers zijn de afstand over de weg en kloppen precies. De reistijd is wat een routeplanner zonder file rekent: een schatting, daarom staat er ca. Rekent je afspraak met vaste reisuren, dan telt Kordis die.</span></span></span></th>
+            <th class="n">Totaal</th></tr></thead>
+          <tbody>
+              <tr><td><div class="st"><div class="t">Sven de Vries</div><span class="m">zzp'er · 3 shifts · vanaf Tilburg</span></div></td>
+                <td><div class="st"><span>€ 42,50 per uur</span><span class="m">vaste afspraak</span></div></td>
+                <td class="n"><div class="st r"><span>€ 1.083,75</span><span class="m">25,5 uur</span></div></td>
+                <td class="n"><div class="st r"><span>€ 68,00</span><span class="m">weekend 10%</span></div></td>
+                <td class="n"><div class="st r"><span>€ 142,44</span><span class="m">228 km · ca. 3 uur</span></div></td>
+                <td class="n"><b>€ 1.294,19</b></td></tr>
+              <tr><td><div class="st"><div class="t">Mark Jansen</div><span class="m">zzp'er · 2 shifts · vanaf Den Bosch</span></div></td>
+                <td><div class="st"><span>€ 44,00 per uur</span><span class="m">vaste afspraak</span></div></td>
+                <td class="n"><div class="st r"><span>€ 792,00</span><span class="m">18 uur</span></div></td>
+                <td class="n"><div class="st r"><span>€ 79,20</span><span class="m">weekend 10%</span></div></td>
+                <td class="n"><div class="st r"><span>€ 32,20</span><span class="m">140 km</span></div></td>
+                <td class="n"><b>€ 903,40</b></td></tr>
+              <tr class="grouprow"><td colspan="5"><div class="st"><div class="t">Alexandra Vlad en haar mensen</div><span class="m">zzp'er met mensen · 4 shifts · vanaf Utrecht</span></div></td><td class="n"><b>€ 2.118,53</b></td></tr>
+              <tr class="sub"><td><div class="st"><div class="t">Alexandra Vlad</div><span class="m">zelf · 1 shift</span></div></td>
+                <td><div class="st"><span>€ 50,00 per uur</span><span class="m">in haar afspraak</span></div></td>
+                <td class="n"><div class="st r"><span>€ 450,00</span><span class="m">9 uur</span></div></td>
+                <td class="n"><div class="st r"><span>€ 67,50</span><span class="m">weekend 15%</span></div></td>
+                <td class="n"><div class="st r"><span>€ 102,32</span><span class="m">184 km · ca. 2 uur</span></div></td>
+                <td class="n"><b>€ 619,82</b></td></tr>
+              <tr class="sub"><td><div class="st"><div class="t">Anna Bakker</div><span class="m">via Alexandra · 1 shift</span></div></td>
+                <td><div class="st"><span>€ 45,00 per uur</span><span class="m">in haar afspraak</span></div></td>
+                <td class="n"><div class="st r"><span>€ 427,50</span><span class="m">9,5 uur</span></div></td>
+                <td class="n"><div class="st r"><span>€ 0,00</span><span class="m">geen</span></div></td>
+                <td class="n"><div class="st r"><span>€ 102,32</span><span class="m">184 km · ca. 2 uur</span></div></td>
+                <td class="n"><b>€ 529,82</b></td></tr>
+              <tr class="sub"><td><div class="st"><div class="t">Tom Smit</div><span class="m">via Alexandra · 1 shift</span></div></td>
+                <td><div class="st"><span>€ 52,00 per uur</span><span class="m">in haar afspraak</span></div></td>
+                <td class="n"><div class="st r"><span>€ 494,00</span><span class="m">9,5 uur</span></div></td>
+                <td class="n"><div class="st r"><span>€ 0,00</span><span class="m">geen</span></div></td>
+                <td class="n"><div class="st r"><span>€ 102,32</span><span class="m">184 km · ca. 2 uur</span></div></td>
+                <td class="n"><b>€ 596,32</b></td></tr>
+              <tr class="sub"><td><div class="st"><div class="t">Ruben Jansen</div><span class="m">via Alexandra · 1 shift</span></div></td>
+                <td><div class="st"><span>€ 47,00 per uur</span><span class="m">in haar afspraak</span></div></td>
+                <td class="n"><div class="st r"><span>€ 235,00</span><span class="m">5 uur</span></div></td>
+                <td class="n"><div class="st r"><span>€ 35,25</span><span class="m">weekend 15%</span></div></td>
+                <td class="n"><div class="st r"><span>€ 102,32</span><span class="m">184 km · ca. 2 uur</span></div></td>
+                <td class="n"><b>€ 372,57</b></td></tr>
+          </tbody>
+          <tfoot><tr><td><b>Samen</b><span class="m">9 shifts</span></td><td></td>
+            <td class="n"><div class="st r"><b>€ 3.482,25</b><span class="m">76,5 uur</span></div></td>
+            <td class="n"><div class="st r"><b>€ 249,95</b><span class="m">weekend</span></div></td>
+            <td class="n"><div class="st r"><b>€ 583,92</b><span class="m">1.104 km · ca. 11 uur</span></div></td>
+            <td class="n"><b>€ 4.316,12</b></td></tr></tfoot>
+        </table>
+        <div class="cb" style="border-top:1px solid var(--line-2)"><p class="m" style="margin:0">Bij Alexandra betaal je de prijs per persoon uit haar afspraak met jou. Wat zij haar mensen zelf betaalt, zie je niet en telt hier niet mee.</p></div>
+      </section>
+
+      <div class="opzet" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+        <section class="card">
+          <div class="ch"><h2>Waar het op zit</h2></div>
+          <div class="cb">
+            <div class="part"><span>Uren</span><div class="bar2"><i style="width:81%"></i></div><b class="num">€ 3.482,25</b></div>
+            <div class="part"><span>Reisuren</span><div class="bar2"><i style="width:8%"></i></div><b class="num">€ 330,00</b></div>
+            <div class="part"><span>Kilometers</span><div class="bar2"><i style="width:6%"></i></div><b class="num">€ 253,92</b></div>
+            <div class="part"><span>Toeslagen</span><div class="bar2"><i style="width:6%"></i></div><b class="num">€ 249,95</b></div>
+          </div>
+        </section>
+        <section class="card">
+          <div class="ch"><h2>Per dag</h2></div>
+          <div class="cb">
+            <div class="part"><span>vr 15 jan</span><div class="bar2"><i style="width:37%"></i></div><b class="num">€ 1.577,37</b></div>
+            <div class="part"><span>za 16 jan</span><div class="bar2"><i style="width:36%"></i></div><b class="num">€ 1.539,75</b></div>
+            <div class="part"><span>zo 17 jan</span><div class="bar2"><i style="width:28%"></i></div><b class="num">€ 1.199,00</b></div>
+          </div>
+        </section>
+      </div>
+
+      <div class="dev"><b>Hoe Kosten werkt</b>
+        <ul>
+          <li>De bedragen komen uit de afspraken: vaste afspraak, of de voorwaarden die iemand bij zijn antwoord gaf. Ontbreekt een bedrag in een afspraak, dan staat er "geen prijs in de afspraak" en telt die persoon niet mee.</li>
+          <li>Shifts met andere tijden tellen met die tijden: Sven op zo 17 jan 7 uur in plaats van 9.</li>
+          <li>Wat nodig is voor de reis: een vertrekadres in het profiel van de zzp'er en een adres van het project. Ontbreekt een van beide, dan staat er "reis onbekend".</li>
+          <li>Op een telefoon is elke persoon een blok met het totaal rechts en de prijs, uren, toeslag en reis eronder.</li>
+          <li>Te bespreken: btw tonen? Nu alles zonder btw, omdat de afspraken zonder btw zijn.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+</body>
+</html>

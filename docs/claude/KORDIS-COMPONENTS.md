@@ -1554,11 +1554,13 @@ Binnen een week volgt de volgorde de lagen: eerst `core/ui`, dan `core/patterns`
 
 1. De props zijn die uit dit document. Wijkt het af, dan is eerst het document aangepast.
 2. Geen zichtbare tekst in het bestand.
-3. Alleen de tokens uit DESIGN, geen losse kleur.
+3. Alleen de tokens uit DESIGN, geen losse kleur. Rood alleen volgens ARCHITECTUUR 3.147.
 4. Bekeken in licht en donker.
 5. Helemaal met het toetsenbord te bedienen, met zichtbare focus.
 6. De standen die hij heeft zijn er allemaal.
 7. De regel die hij bewaakt heeft een test.
+8. Nagekeken met de skill design-taste-frontend (taste-skill), naast het voorbeeld in `docs/ontwerp/proef` op 375, 960 en 1440 breed, in licht en donker (ARCHITECTUUR 3.146). Bij twijfel over een keuze die de proef niet laat zien: Mobbin.
+9. Op een publieke pagina ook nagekeken met de SEO-skill (marketing:seo-audit).
 
 ### 9.2 De regels die een test krijgen
 

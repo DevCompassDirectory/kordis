@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Uitvragen aan je netwerk, opnieuw (proef)</title>
+<style>
+  :root{
+    --bg:#fbfaff; --side:#f3f1fe; --line:#e6e3f5; --line-2:#efedf8; --sunken:#f6f5fc;
+    --ink:#1b1836; --ink-2:#56536e; --ink-3:#8b88a3;
+    --hover:#e9e5fd; --brand:#5b4cf0; --brand-soft:#ece9fe;
+    --pink:#e5488f; --pink-bg:#fdeaf3; --sky:#0284c7; --sky-bg:#e6f6fd; --lila:#7c5cff; --lila-bg:#f0ecff;
+    --alert:#b4233c; --alert-bg:#fdeef0;
+  }
+  *{box-sizing:border-box}
+  html{scrollbar-gutter:stable}
+  html,body{margin:0}
+  body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:20px;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+
+  /* The switch between the people of this proef: not part of the app. */
+  .who{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:6px;padding:8px 16px;background:var(--ink);color:#fff;font-size:13px;flex-wrap:wrap}
+  .who span{opacity:.7;margin-right:6px}
+  .who button{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:4px 12px;font:inherit;cursor:pointer}
+  .who button.on{background:#fff;color:var(--ink);border-color:#fff;font-weight:600}
+
+  .app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:calc(100vh - 40px)}
+  aside{background:var(--side);border-right:1px solid var(--line);padding:12px 10px;display:flex;flex-direction:column;gap:2px}
+  .org{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;margin-bottom:12px}
+  .org b{display:block;font-size:13px}.org small{color:var(--ink-3);font-size:11px}
+  .mono{width:26px;height:26px;border-radius:7px;background:var(--pink-bg);color:var(--pink);display:grid;place-items:center;font-size:11px;font-weight:600;flex:none}
+  .grp{font-size:11px;color:var(--ink-3);padding:12px 8px 4px}
+  nav a{display:flex;justify-content:space-between;padding:6px 8px;border-radius:7px;color:var(--ink);text-decoration:none}
+  nav a.on{background:#fff;color:var(--brand);font-weight:600;box-shadow:0 1px 2px rgba(60,40,160,.08)}
+  main{min-width:0}
+  .top{height:48px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 20px;font-weight:600;color:var(--ink-2);font-size:13px}
+  .top b{color:var(--ink);margin-left:8px}
+  .wrap{padding:20px 24px 100px;max-width:1180px}
+  .phead{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .phead .r{margin-left:auto;display:flex;gap:8px}
+  .pmono{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--brand),var(--pink));color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+  h1{font-size:22px;line-height:28px;margin:0;font-weight:600}
+  .sub{color:var(--ink-2);font-size:13px}
+  .tabs{display:flex;gap:22px;border-bottom:1px solid var(--line);margin-bottom:18px}
+  .tabs button{background:none;border:0;padding:8px 0;font:inherit;color:var(--ink-2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;display:inline-flex;gap:6px;align-items:center}
+  .tabs button.on{color:var(--ink);font-weight:600;border-color:var(--brand)}
+  .tabs .sep{width:1px;background:var(--line);margin:8px 0}
+  .cnt{background:var(--pink);color:#fff;border-radius:99px;font-size:10px;line-height:16px;padding:0 6px;font-weight:600}
+  .lead{color:var(--ink-2);margin:0 0 14px;max-width:760px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgba(40,30,120,.04);margin-bottom:14px}
+  .ch{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line-2);flex-wrap:wrap}
+  .ch h2{font-size:14px;margin:0;font-weight:600;display:flex;align-items:center}
+  .ch .muted{color:var(--ink-3);font-weight:400}
+  .ch .r{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .cb{padding:12px 16px}
+  .row{display:flex;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid var(--line-2)}
+  .row:first-child{border-top:0}
+  .row .b{min-width:0;flex:1}
+  .t{font-weight:500}.m{color:var(--ink-2);font-size:12px;line-height:16px}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;font-weight:500;color:var(--ink);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;height:32px}
+  .btn:hover{background:var(--sunken)}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.primary:hover{background:#4b3de0}
+  .btn.ghost{border-color:transparent}
+  .btn.sm{height:28px;padding:4px 10px;font-size:12px}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  .pill{display:inline-flex;align-items:center;font-size:12px;line-height:16px;border-radius:99px;padding:2px 8px;white-space:nowrap;flex:none;font-weight:500}
+  .p-sky{background:var(--sky-bg);color:var(--sky)}.p-brand{background:var(--brand-soft);color:var(--brand)}
+  .p-lila{background:var(--lila-bg);color:var(--lila)}.p-pink{background:var(--pink-bg);color:var(--pink)}
+  .p-grey{background:var(--sunken);color:var(--ink-2)}.p-alert{background:var(--alert-bg);color:var(--alert)}
+  .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:600;flex:none}
+  .av-sky{background:var(--sky-bg);color:var(--sky)}.av-lila{background:var(--lila-bg);color:var(--lila)}.av-pink{background:var(--pink-bg);color:var(--pink)}.av-brand{background:var(--brand-soft);color:var(--brand)}
+  .av-open{border:1px dashed #c8c4dc;color:var(--ink-3);background:none}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}
+  .num{font-variant-numeric:tabular-nums;font-weight:500}
+  .chk{display:flex;align-items:center;gap:10px;cursor:pointer}
+  .chk input{width:16px;height:16px;accent-color:var(--brand);margin:0;flex:none}
+
+  /* The ? with an explanation. */
+  .tip{position:relative;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink-2);font-size:11px;font-weight:600;margin-left:6px;cursor:help;flex:none;line-height:1}
+  .tip .tipbox{position:absolute;left:50%;top:24px;transform:translateX(-50%);width:270px;background:var(--ink);color:#fff;font-weight:400;font-size:12px;line-height:17px;padding:9px 11px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .12s;z-index:40;text-align:left}
+  .tip:hover .tipbox,.tip:focus .tipbox{opacity:1}
+  .tip.r .tipbox{left:auto;right:-8px;transform:none}
+
+  /* The table of a party: a row per day, a column per shift. */
+  details.party{border-top:1px solid var(--line-2)}
+  details.party:first-of-type{border-top:0}
+  details.party > summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer}
+  details.party > summary::-webkit-details-marker{display:none}
+  .chev{color:var(--ink-3);transition:transform .15s;flex:none;width:14px;text-align:center}
+  details[open] > summary .chev{transform:rotate(90deg)}
+  details.party .body{padding:0 16px 16px 58px}
+  .sumr{margin-left:auto;display:flex;gap:8px;align-items:center;flex:none}
+  table.days{border-collapse:separate;border-spacing:0;width:100%;max-width:620px;border:1px solid var(--line-2);border-radius:10px;overflow:hidden}
+  table.days th,table.days td{padding:8px 12px;text-align:left;border-top:1px solid var(--line-2);vertical-align:middle}
+  table.days thead th{border-top:0;background:var(--sunken);font-size:12px;font-weight:600;color:var(--ink-2)}
+  table.days td.cell{width:170px}
+  table.days th .tm{display:block;font-weight:400;color:var(--ink-3);white-space:nowrap}
+  .sticky > span:first-child{min-width:0}
+  .sticky .m{white-space:nowrap}
+  .cellbox{display:flex;align-items:center;gap:8px}
+  .stepper{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;height:32px;background:#fff}
+  .stepper button{width:28px;height:30px;border:0;background:none;font:inherit;color:var(--ink-2);cursor:pointer}
+  .stepper button:hover{background:var(--sunken)}
+  .stepper input{width:34px;border:0;text-align:center;font:inherit;font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink);background:none}
+  .dot{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--ink-2);white-space:nowrap}
+  .dot::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ink-3)}
+  .dot.free::before{background:var(--sky)}
+  .dot.busy::before{background:var(--alert)}.dot.busy{color:var(--alert)}
+  .dot.held::before{background:var(--lila)}
+  .none{color:var(--ink-3)}
+  .noshift{display:inline-block;white-space:nowrap;font-size:12px;color:var(--ink-3);padding:3px 8px;border-radius:6px;background:repeating-linear-gradient(135deg,var(--sunken) 0 6px,#fff 6px 12px)}
+  .bulk{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--sunken);border-radius:10px;padding:10px 12px;margin:0 0 10px;max-width:620px}
+  .bulk select{height:32px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit;background:#fff;color:var(--ink)}
+  .bulk .lbl{font-size:13px;font-weight:500}
+  .sticky{position:sticky;bottom:16px;z-index:10;margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;box-shadow:0 8px 24px rgba(40,30,120,.14)}
+  .note{color:var(--ink-3);font-size:12px;margin-top:24px;max-width:780px}
+  .field{display:block;margin:0 0 12px}
+  .field > span{display:flex;align-items:center;font-size:13px;font-weight:500;margin-bottom:4px}
+  .field textarea,.field input[type=text],.field input[type=date]{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;background:#fff}
+  .yn{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;height:32px;background:#fff}
+  .yn button{border:0;background:none;padding:0 14px;font:inherit;font-size:13px;font-weight:500;color:var(--ink-2);cursor:pointer}
+  .yn button + button{border-left:1px solid var(--line)}
+  .yn button.on{background:var(--brand);color:#fff}
+  .yn button.no.on{background:var(--ink-2)}
+  .yn.three button.later.on{background:var(--lila);color:#fff}
+  .later-note{display:none;gap:10px;align-items:flex-start;margin:0 16px 12px;padding:10px 12px;border-radius:10px;background:var(--lila-bg)}
+  .later-note.on{display:flex}
+  .later-note .m{display:block;margin-top:2px}
+  .yn.mini{height:26px}.yn.mini button{padding:0 8px;font-size:12px}
+  tr.self td{background:var(--brand-soft)}
+  .view{display:none}.view.on{display:block}
+  .person{display:none}.person.on{display:block}
+
+  /* Inplannen: the places per shift. */
+  .shift{border-top:1px solid var(--line-2);padding:12px 16px}
+  .shift:first-child{border-top:0}
+  .shift h3{margin:0 0 8px;font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .shift h3 small{font-weight:400;color:var(--ink-3);font-size:12px}
+  .slots{display:flex;flex-wrap:wrap;gap:8px}
+  .slot{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:99px;padding:4px 10px 4px 4px;background:#fff;font-size:13px}
+  .slot.empty{border-style:dashed;color:var(--ink-3);padding:4px 12px}
+  .slot:not(.empty){cursor:grab}
+  .slot:not(.empty):hover{border-color:#cfc9f3;box-shadow:0 1px 3px rgba(40,30,120,.08)}
+  .slot.empty.over{border-color:var(--brand);border-style:solid;background:var(--brand-soft);color:var(--brand)}
+  .slot.dragging,.cand.dragging{opacity:.4}
+  .cand[draggable=true]{cursor:grab;border-radius:8px;margin:0 -8px;padding:8px}
+  .cand[draggable=true]:hover{background:var(--sunken)}
+  .grip{color:var(--ink-3);font-size:12px;letter-spacing:-2px;flex:none}
+  .popmenu{position:absolute;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(40,30,120,.14);padding:4px;min-width:220px;z-index:60;display:none}
+  .popmenu.on{display:block}
+  .popmenu .ph{padding:6px 10px 4px;font-size:12px;color:var(--ink-3)}
+  .popmenu button{display:block;width:100%;text-align:left;background:none;border:0;padding:7px 10px;border-radius:6px;font:inherit;cursor:pointer;color:var(--ink)}
+  .popmenu button:hover{background:var(--sunken)}
+  .popmenu hr{border:0;border-top:1px solid var(--line-2);margin:4px 0}
+  .popmenu .danger{color:var(--alert)}
+  .warn{margin:8px 0 0;font-size:12px;color:var(--alert)}
+  .slot.vast{border-color:var(--brand);background:var(--brand-soft)}
+  .cand{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line-2)}
+  .cand:first-child{border-top:0}
+  .cand .b{flex:1;min-width:0}
+  .from{font-size:11px;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;margin:12px 0 2px;display:flex;align-items:center}
+  .from:first-child{margin-top:0}
+  .banner{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:14px}
+  .banner .b{flex:1}
+  .ovr{display:flex;justify-content:space-between;padding:5px 0;color:var(--ink-2);border-top:1px solid var(--line-2)}
+  .ovr b{color:var(--ink)}
+  .budget{position:relative;height:8px;border-radius:99px;background:var(--sunken);margin:8px 0 10px;overflow:hidden}
+  .budget i{position:absolute;left:0;top:0;bottom:0;background:var(--brand);border-radius:99px}
+  .budget s{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,var(--brand-soft) 0 4px,#d9d3fb 4px 8px)}
+  .over{color:var(--alert)}
+  .combo{position:relative}
+  .combo-box{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:38px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:#fff}
+  .combo-box:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+  .combo-box input{flex:1;min-width:160px;border:0;outline:0;font:inherit;padding:4px 2px;background:none}
+  .chips{display:contents}
+  .chip{display:inline-flex;align-items:center;gap:6px;background:var(--brand-soft);color:var(--brand);border-radius:99px;padding:2px 4px 2px 10px;font-size:13px;font-weight:500;white-space:nowrap}
+  .chip button{border:0;background:none;color:var(--brand);cursor:pointer;font-size:14px;line-height:1;padding:0 4px}
+  .combo-list{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(40,30,120,.12);padding:4px;z-index:30;display:none;max-height:260px;overflow:auto}
+  .combo-list.on{display:block}
+  .combo-list button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;padding:7px 10px;border-radius:6px;font:inherit;cursor:pointer;color:var(--ink)}
+  .combo-list button:hover,.combo-list button.active{background:var(--sunken)}
+  .combo-list button .m{margin-left:auto}
+  .combo-list .empty{padding:8px 10px;color:var(--ink-2);font-size:13px}
+  table.days td:first-child{white-space:nowrap}
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}
+  .stat{display:flex;flex-direction:column;gap:2px;padding:14px 16px;margin:0}
+  .stat b{font-size:20px;line-height:28px}
+  .stat > .m{display:flex;align-items:center}
+  table.cost th.n,table.cost td.n{text-align:right;white-space:nowrap}
+  table.cost .st.r{align-items:flex-end}
+  table.cost tr.grouprow td{background:var(--sunken)}
+  table.cost tr.sub td:first-child{padding-left:32px}
+  table.cost{table-layout:fixed}
+  table.cost th:nth-child(1){width:26%}table.cost th:nth-child(2){width:18%}
+  table.cost tfoot .m{display:block}
+  table.cost tbody tr.sub td{background:#fff}
+  table.cost tfoot td{border-top:1px solid var(--line);background:var(--sunken)}
+  .part{display:grid;grid-template-columns:90px minmax(0,1fr) 100px;gap:12px;align-items:center;padding:6px 0}
+  .part b{text-align:right}
+  .bar2{height:8px;border-radius:99px;background:var(--sunken);overflow:hidden}.bar2 i{display:block;height:100%;background:var(--brand);border-radius:99px}
+  .banner.soft{background:var(--brand-soft);border-color:transparent}
+
+  /* Rond maken: three parts per person. */
+  table.file{border-collapse:collapse;width:100%}
+  table.file th,table.file td{padding:10px 16px;text-align:left;border-top:1px solid var(--line-2);vertical-align:middle}
+  table.file thead th{border-top:0;font-size:12px;color:var(--ink-2);font-weight:600;background:var(--sunken)}
+  table.file thead th span{display:inline-flex;align-items:center}
+  table.file td .m{display:block}
+  table.file td{vertical-align:middle}
+  .st{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+  .st .m{white-space:nowrap}
+  table.file td.act{text-align:right;width:1%;white-space:nowrap}
+  table.file thead th > span{display:inline-flex;align-items:center;gap:0}
+  .tip{display:inline-flex;align-items:center;justify-content:center;padding:0}
+  table.file .t{white-space:nowrap}
+
+  dialog{border:0;border-radius:14px;padding:0;width:min(560px,92vw);box-shadow:0 24px 60px rgba(20,10,80,.25)}
+  dialog::backdrop{background:rgba(27,24,54,.35)}
+  .dh{padding:16px 20px 4px;font-size:16px;font-weight:600;display:flex;align-items:center}
+  .db{padding:8px 20px 4px;color:var(--ink-2)}
+  .db p{margin:0 0 12px}
+  .df{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px 16px;border-top:1px solid var(--line-2);margin-top:8px}
+  .opt{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line-2);color:var(--ink)}
+  .opt:first-of-type{border-top:0}
+  .opt .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+  @media (max-width:960px){.app{grid-template-columns:1fr}aside{display:none}.layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="who" role="tablist" aria-label="Wie kijk je">
+  <span>Proef · bekijk als</span>
+  <button type="button" class="on" data-person="planner">De planner · Meers EventSupport</button>
+  <button type="button" data-person="sven">Sven de Vries · zzp'er</button>
+  <button type="button" data-person="vlad">Alexandra Vlad · zzp'er met mensen</button>
+  <button type="button" data-person="anna">Anna Bakker · bij Vlad</button>
+</div>
+
+<!-- ======================================================================= -->
+<!-- THE PLANNER                                                              -->
+<!-- ======================================================================= -->
+<div class="person on" id="p-planner">
+<div class="app">
+  <aside>
+    <div class="org"><span class="mono">ME</span><div><b>Meers EventSupport</b><small>Eigenaar</small></div></div>
+    <nav>
+      <a href="#">Startpunt</a>
+      <div class="grp">Plannen</div>
+      <a href="#" class="on">Projecten</a><a href="#">Planbord</a><a href="#">Agenda</a>
+      <div class="grp">Mensen</div>
+      <a href="#">Netwerk</a><a href="#">Dossiers</a>
+    </nav>
+  </aside>
+  <main>
+    <div class="top">Projecten /<b>Festival Zuid</b></div>
+    <div class="wrap">
+      <div class="phead"><span class="pmono">FZ</span><div><h1>Festival Zuid</h1><div class="sub">vr 15 jan tot zo 17 jan 2027 · Park Zuid, Eindhoven</div></div>
+        <div class="r"><span class="pill p-grey">Optie</span><span class="tip r" tabindex="0">?<span class="tipbox">Je opdrachtgever heeft dit project nog niet bevestigd. Je kunt al uitvragen en voorlopig inplannen. Bevestigen kan als je opdrachtgever ja heeft gezegd.</span></span></div></div>
+      <div class="tabs" role="tablist">
+        <button type="button">Opzet</button>
+        <button type="button" class="on" data-view="ask">Uitvragen</button>
+        <button type="button" data-view="plan">Inplannen <span class="cnt">5</span></button>
+        <button type="button" data-view="file">Dossiers</button>
+        <button type="button" data-view="cost">Kosten</button>
+        <span class="sep"></span>
+        <button type="button">Chat</button><button type="button">Historie</button>
+      </div>
+
+      <!-- ===================== UITVRAGEN ===================== -->
+      <section class="view on" id="view-ask">
+        <p class="lead">Vraag je netwerk wie er kan. Bij iemand die alleen zelf werkt, kies je de shifts. Bij iemand met mensen, kies je hoeveel mensen per shift. Wie hij stuurt, regelt hij zelf; jij kiest straks uit de namen die hij terugstuurt.</p>
+
+        <div class="layout">
+          <div>
+            <div class="card">
+              <div class="ch"><h2>Wie vraag je</h2><span class="muted">3 gekozen</span>
+                <div class="r"><input type="text" placeholder="Zoek in je netwerk" style="height:32px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit;width:200px"></div></div>
+
+              <!-- A zzp'er who works alone -->
+              <details class="party" open>
+                <summary><span class="chev">›</span><label class="chk" onclick="event.stopPropagation()"><input type="checkbox" checked></label>
+                  <span class="av av-sky">SV</span><div><div class="t">Sven de Vries</div><div class="m">Podiumbouwer · vaste afspraak</div></div>
+                  <div class="sumr"><span class="m">Vrij op 5 van 6</span><span class="pill p-brand">5 shifts</span></div></summary>
+                <div class="body">
+                  <table class="days">
+                    <thead><tr><th>Dag</th><th>Opbouw<small class="tm">08:00 tot 17:00</small></th><th>Afbouw<small class="tm">18:00 tot 23:00</small></th></tr></thead>
+                    <tbody>
+                      <tr><td>vr 15 jan</td><td class="cell"><label class="cellbox"><input type="checkbox" checked><span class="dot free">Vrij</span></label></td><td class="cell"><span class="noshift">Geen afbouw</span></td></tr>
+                      <tr><td>za 16 jan</td><td class="cell"><label class="cellbox"><input type="checkbox" checked><span class="dot free">Vrij</span></label></td><td class="cell"><span class="noshift">Geen afbouw</span></td></tr>
+                      <tr><td>zo 17 jan</td><td class="cell"><label class="cellbox"><input type="checkbox"><span class="dot busy">Bezet</span></label></td><td class="cell"><label class="cellbox"><input type="checkbox" checked><span class="dot free">Vrij</span></label></td></tr>
+                    </tbody>
+                  </table>
+                  <p class="m" style="margin:8px 0 0">Bezet komt uit zijn gekoppelde agenda. Je kunt hem toch vragen; hij ziet dat het botst.</p>
+                </div>
+              </details>
+
+              <!-- A zzp'er with people -->
+              <details class="party" open>
+                <summary><span class="chev">›</span><label class="chk" onclick="event.stopPropagation()"><input type="checkbox" checked></label>
+                  <span class="av av-lila">AV</span><div><div class="t">Alexandra Vlad <span class="pill p-lila" style="margin-left:6px">heeft mensen</span><span class="tip" tabindex="0">?<span class="tipbox">Alexandra werkt zelf en neemt ook mensen mee. Je vraagt haar hoeveel mensen je per shift nodig hebt. Zij vraagt haar eigen mensen, en kan zelf een van hen zijn. Ze stuurt je hun namen, en jij kiest wie erop komt.</span></span></div><div class="m">Podiumbouwer, Heftruckchauffeur · 9 mensen in haar crew</div></div>
+                  <div class="sumr"><span class="pill p-brand">10 mensen</span></div></summary>
+                <div class="body">
+                  <div class="bulk" id="bulk-vlad">
+                    <span class="lbl">In een keer</span>
+                    <select id="bulk-which"><option value="all">Alle shifts (4)</option><option value="op">Opbouw (3)</option><option value="af">Afbouw (1)</option></select>
+                    <div class="stepper"><button type="button" data-step="-1">−</button><input id="bulk-n" value="3" inputmode="numeric"><button type="button" data-step="1">+</button></div>
+                    <span class="m">per shift</span>
+                    <button class="btn sm" type="button" id="bulk-go">Invullen</button>
+                    <span class="tip" tabindex="0">?<span class="tipbox">Vult hetzelfde aantal in voor alle shifts, of alleen voor Opbouw of Afbouw. Per shift pas je het daarna nog aan.</span></span>
+                  </div>
+                  <table class="days" id="t-vlad">
+                    <thead><tr><th>Dag</th><th>Opbouw<small class="tm">08:00 tot 17:00</small></th><th>Afbouw<small class="tm">18:00 tot 23:00</small></th></tr></thead>
+                    <tbody>
+                      <tr><td>vr 15 jan</td><td class="cell"><div class="cellbox"><div class="stepper" data-g="op"><button type="button">−</button><input value="2"><button type="button">+</button></div><span class="m">van 4</span></div></td><td class="cell"><span class="noshift">Geen afbouw</span></td></tr>
+                      <tr><td>za 16 jan</td><td class="cell"><div class="cellbox"><div class="stepper" data-g="op"><button type="button">−</button><input value="3"><button type="button">+</button></div><span class="m">van 4</span></div></td><td class="cell"><span class="noshift">Geen afbouw</span></td></tr>
+                      <tr><td>zo 17 jan</td><td class="cell"><div class="cellbox"><div class="stepper" data-g="op"><button type="button">−</button><input value="3"><button type="button">+</button></div><span class="m">van 4</span></div></td><td class="cell"><div class="cellbox"><div class="stepper" data-g="af"><button type="button">−</button><input value="2"><button type="button">+</button></div><span class="m">van 3</span></div></td></tr>
+                    </tbody>
+                  </table>
+                  <div class="field" style="margin:12px 0 0;max-width:620px"><span>Namen die je graag ziet <span class="tip" tabindex="0">?<span class="tipbox">Optioneel. Je zoekt alleen in de mensen die Alexandra voor jou zichtbaar heeft gemaakt. Wie niet bij haar hoort, vind je hier niet. Ze ziet je voorkeur bij de aanvraag en vraagt die mensen eerst; wie ze vraagt, blijft haar keuze.</span></span></span>
+                    <div class="combo" id="prefer">
+                      <div class="combo-box"><span class="chips"></span><input type="text" placeholder="Zoek in de crew van Alexandra" autocomplete="off"></div>
+                      <div class="combo-list" role="listbox"></div>
+                    </div></div>
+                </div>
+              </details>
+
+              <!-- A crew company -->
+              <details class="party">
+                <summary><span class="chev">›</span><label class="chk" onclick="event.stopPropagation()"><input type="checkbox"></label>
+                  <span class="av av-pink">CO</span><div><div class="t">Crew Oost <span class="pill p-lila" style="margin-left:6px">heeft mensen</span></div><div class="m">Heftruckchauffeur · werkt zelf niet mee</div></div>
+                  <div class="sumr"><span class="m">Niet gekozen</span></div></summary>
+              </details>
+
+              <details class="party">
+                <summary><span class="chev">›</span><label class="chk" onclick="event.stopPropagation()"><input type="checkbox" checked></label>
+                  <span class="av av-sky">LL</span><div><div class="t">Lotte Licht</div><div class="m">Podiumbouwer · geen afspraak, zij geeft haar voorwaarden bij haar antwoord</div></div>
+                  <div class="sumr"><span class="m">Vrij op 3 van 4</span><span class="pill p-brand">3 shifts</span></div></summary>
+              </details>
+            </div>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="ch"><h2>Wat je nodig hebt</h2></div>
+              <div class="cb">
+                <div class="row" style="padding:6px 0"><div class="b"><div class="t">Podiumbouwer</div><div class="m">Opbouw, vr tot zo</div></div><span class="num">12</span></div>
+                <div class="row" style="padding:6px 0"><div class="b"><div class="t">Heftruckchauffeur</div><div class="m">Afbouw, zo 17 jan</div></div><span class="num">3</span></div>
+                <div class="row" style="padding:6px 0"><div class="b"><div class="t">Gevraagd</div><div class="m">aan 3 partijen</div></div><span class="num">18</span></div>
+                <p class="m" style="margin:8px 0 0">Je mag meer mensen vragen dan je nodig hebt. Je kiest straks wie erop komt.</p>
+              </div>
+            </div>
+            <div class="card">
+              <div class="ch"><h2>Je bericht</h2></div>
+              <div class="cb">
+                <label class="field"><span>Bericht bij de uitvraag</span><textarea rows="3">Opbouw van de hoofdbühne. Parkeren bij poort 3.</textarea></label>
+                <label class="field" style="margin:0"><span>Graag antwoord voor <span class="tip" tabindex="0">?<span class="tipbox">Wie ja zegt, houdt de shifts voor je vast zolang zijn eigen voorwaarden zeggen. Wanneer dat afloopt, zie je straks bij Inplannen.</span></span></span><input type="date" value="2027-01-08"></label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="sticky"><span><b>3 partijen</b> <span class="m">· 8 shifts en 10 mensen</span></span><span style="display:flex;gap:8px"><button class="btn">Opslaan als concept</button><button class="btn primary">Versturen</button></span></div>
+      </section>
+
+      <!-- ===================== INPLANNEN ===================== -->
+      <section class="view" id="view-plan">
+        <div class="banner soft"><div class="b"><b>5 nieuwe namen</b> <span class="m">· Alexandra Vlad stuurde 4 namen, Sven de Vries zei ja op 4 shifts en komt op 1 terug</span></div><span class="tip r" tabindex="0">?<span class="tipbox">Komt erop terug: hij houdt die shift al vast voor een ander project en vraagt na of dat doorgaat. Je ziet niet voor wie. Zodra hij het weet, krijg je zijn antwoord.</span></span></div>
+        <p class="lead">Sleep een naam uit Wie kan naar een open plek. Dat is voorlopig: je kunt schuiven zoveel je wilt, ook tussen plekken. Klik op iemand op een plek voor meer, zoals naar een ander project. Staat alles goed, dan bevestig je de planning en is het vast voor iedereen.</p>
+
+        <div class="layout">
+          <div class="card">
+            <div class="ch"><h2>Plekken</h2><span class="muted">vr 15 jan tot zo 17 jan</span>
+              <div class="r"><span class="m"><b class="num" id="filled">9</b> van 15 voorlopig</span></div></div>
+            <div class="shift">
+              <h3>vr 15 jan · Opbouw <small>08:00 tot 17:00 · Podiumbouwer · 4</small></h3>
+              <div class="slots">
+                <span class="slot"><span class="av av-sky">SV</span>Sven de Vries <span class="pill p-lila">Voorlopig</span></span>
+                <span class="slot"><span class="av av-lila">AB</span>Anna Bakker <span class="m">via Vlad</span> <span class="pill p-lila">Voorlopig</span></span>
+                <span class="slot"><span class="av av-lila">TS</span>Tom Smit <span class="m">via Vlad</span> <span class="pill p-lila">Voorlopig</span></span>
+                <span class="slot empty">Open plek</span>
+              </div>
+            </div>
+            <div class="shift">
+              <h3>za 16 jan · Opbouw <small>08:00 tot 17:00 · Podiumbouwer · 4</small></h3>
+              <div class="slots">
+                <span class="slot"><span class="av av-sky">SV</span>Sven de Vries <span class="pill p-lila">Voorlopig</span></span>
+                <span class="slot"><span class="av av-lila">AV</span>Alexandra Vlad <span class="pill p-lila">Voorlopig</span></span>
+                <span class="slot"><span class="av av-lila">AB</span>Anna Bakker <span class="m">via Vlad</span> <span class="pill p-lila">Voorlopig</span></span>
+                <span class="slot empty">Open plek</span>
+              </div>
+            </div>
+            <div class="shift">
+              <h3>zo 17 jan · Opbouw <small>08:00 tot 17:00 · Podiumbouwer · 4</small></h3>
+              <div class="slots">
+                <span class="slot"><span class="av av-lila">AV</span>Alexandra Vlad <span class="pill p-lila">Voorlopig</span></span>
+                <span class="slot"><span class="av av-lila">TS</span>Tom Smit <span class="m">via Vlad</span> <span class="pill p-lila">Voorlopig</span></span>
+                <span class="slot empty">Open plek</span><span class="slot empty">Open plek</span>
+              </div>
+            </div>
+            <div class="shift">
+              <h3>zo 17 jan · Afbouw <small>18:00 tot 23:00 · Heftruckchauffeur · 3</small></h3>
+              <div class="slots">
+                <span class="slot"><span class="av av-sky">SV</span>Sven de Vries <span class="pill p-lila">Voorlopig</span></span>
+                <span class="slot empty">Open plek</span><span class="slot empty">Open plek</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card" id="cost">
+              <div class="cb">
+                <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="m">Raming voorlopig</span><span><b class="num" id="cost-now">€ 4.802</b> <span class="m">van € 6.500</span></span></div>
+                <div class="budget"><i id="cost-bar" style="width:70%"></i><s id="cost-full" style="left:70%;width:47%"></s></div>
+                <div style="display:flex;justify-content:space-between;align-items:center"><span class="m" id="cost-left">Alles gevuld: ongeveer € 8.003</span><button class="btn sm ghost" data-go="cost">Naar Kosten</button></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="ch"><h2>Wie kan</h2><span class="tip r" tabindex="0">?<span class="tipbox">Iedereen die ja zei, met de shifts waarop. Sleep een naam naar een open plek. Mensen van Alexandra staan onder haar naam: zij stuurde ze naar jou.</span></span></div>
+              <div class="cb">
+                <div class="from">Via Alexandra Vlad <span class="tip" tabindex="0">?<span class="tipbox">Je afspraken en het dossier heb je met Alexandra. Zij regelt het met haar mensen, of ze nu zzp'er zijn of bij haar in dienst.</span></span></div>
+                <div class="cand" data-drag><span class="grip">⋮⋮</span><span class="av av-lila">AV</span><div class="b"><div class="t">Alexandra Vlad</div><div class="m">ja op za, zo · vast tot 10 jan</div><div class="m">€ 50,00 per uur</div></div><span class="pill p-lila">Op 2</span></div>
+                <div class="cand" data-drag><span class="grip">⋮⋮</span><span class="av av-lila">AB</span><div class="b"><div class="t">Anna Bakker</div><div class="m">ja op vr, za, zo · vast tot 12 jan</div><div class="m">€ 45,00 per uur</div></div><span class="pill p-lila">Op 2</span></div>
+                <div class="cand" data-drag><span class="grip">⋮⋮</span><span class="av av-lila">TS</span><div class="b"><div class="t">Tom Smit</div><div class="m">ja op vr, zo · vast tot 12 jan</div><div class="m">€ 52,00 per uur</div></div><span class="pill p-lila">Op 2</span></div>
+                <div class="cand" data-drag><span class="grip">⋮⋮</span><span class="av av-lila">RJ</span><div class="b"><div class="t">Ruben Jansen</div><div class="m">ja op zo · vast tot 12 jan</div><div class="m">€ 45,00 per uur</div></div><span class="pill p-grey">Op 0</span></div>
+                <div class="from">Zelf</div>
+                <div class="cand" data-drag><span class="grip">⋮⋮</span><span class="av av-sky">SV</span><div class="b"><div class="t">Sven de Vries</div><div class="m">ja op 4 shifts · vast tot 9 jan</div><div class="m"><span class="pill p-lila" style="font-size:11px;padding:0 6px">komt erop terug</span> zo 17 opbouw</div><div class="m">€ 42,50 per uur</div></div><span class="pill p-lila">Op 3</span></div>
+                <div class="cand"><span class="av av-sky">LL</span><div class="b"><div class="t">Lotte Licht</div><div class="m">nog geen antwoord · gezien op 4 jan</div></div><button class="btn sm ghost">Herinneren</button></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="ch"><h2>Wie je niet nodig hebt</h2></div>
+              <div class="cb"><p class="m" style="margin:0 0 10px">Ruben Jansen zei ja, maar staat nergens op. Als je bevestigt, krijgt hij via Alexandra bericht dat hij niet nodig is, en is zijn dag weer vrij.</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sticky"><span><b><span id="filled2">9</span> van 15 plekken</b> <span class="m">· <span id="open2">6</span> open · project staat op Optie</span></span>
+          <span style="display:flex;gap:8px;align-items:center"><button class="btn" data-open="dlg-move">Mensen vragen voor een ander project</button><button class="btn primary" data-open="dlg-confirm">Planning bevestigen</button></span></div>
+      </section>
+
+      <!-- ===================== DOSSIERS ===================== -->
+      <section class="view" id="view-file">
+        <div class="banner"><div class="b"><b>Los van de planning.</b> <span class="m">Wie op een plek staat, houdt die plek. Ook als zijn dossier nog niet af is. Rond het af voor de eerste shift op vr 15 jan.</span></div><span class="pill p-grey">Nog 11 dagen</span></div>
+        <div class="card">
+          <div class="ch"><h2>Per persoon</h2><span class="muted">met wie jij afspraken hebt</span></div>
+          <table class="file">
+            <thead><tr>
+              <th>Wie</th>
+              <th><span>Afspraken <span class="tip" tabindex="0">?<span class="tipbox">Wat iemand betaald krijgt en de andere voorwaarden. Een vaste afspraak geldt altijd; je hoeft hem niet opnieuw te maken. De opdrachtbevestiging zet ze op een rij voor dit project.</span></span></span></th>
+              <th><span>Documenten <span class="tip" tabindex="0">?<span class="tipbox">Wat je van iedereen op je locatie nodig hebt, zoals een RI&amp;E of een uitleenformulier. Bij iemand met mensen gaat het via hem: hij stuurt het door, jij ziet per persoon of het getekend is.</span></span></span></th>
+              <th><span>Zzp-vastlegging <span class="tip r" tabindex="0">?<span class="tipbox">Alleen bij een zzp'er met wie jij werkt. Je legt vast hoe jullie samenwerken. Dat moet voor de start. Heb je het al eens gedaan, dan vraagt Kordis alleen wat er voor dit project anders is.</span></span></span></th>
+              <th></th></tr></thead>
+            <tbody>
+              <tr><td><div class="st"><div class="t">Sven de Vries</div><span class="m">zzp'er</span></div></td>
+                <td><div class="st"><span class="pill p-brand">Vaste afspraak</span><span class="m">bevestiging verstuurd</span></div></td>
+                <td><div class="st"><span class="pill p-brand">2 van 2</span><span class="m">getekend</span></div></td>
+                <td><div class="st"><span class="pill p-grey">Nog doen</span><span class="m">vorige keer op 3 dec</span></div></td>
+                <td class="act"><button class="btn sm">Afronden</button></td></tr>
+              <tr><td><div class="st"><div class="t">Alexandra Vlad</div><span class="m">zzp'er met mensen · 3 mensen</span></div></td>
+                <td><div class="st"><span class="pill p-brand">Vaste afspraak</span><span class="m">voor haar en haar mensen</span></div></td>
+                <td><div class="st"><span class="pill p-lila">1 van 3</span><span class="m">Tom en Alexandra nog niet</span></div></td>
+                <td><div class="st"><span class="pill p-brand">Vastgelegd</span><span class="m">op 6 jan</span></div></td>
+                <td class="act"><button class="btn sm">Bekijken</button></td></tr>
+              <tr><td><div class="st"><div class="t">Lotte Licht</div><span class="m">zzp'er</span></div></td>
+                <td colspan="3"><span class="m">Nog niet ingepland. Je kunt het dossier al klaarzetten, ook voor je haar inplant.</span></td>
+                <td class="act"><button class="btn sm">Klaarzetten</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="m">De mensen van Alexandra staan hier niet apart. Hun afspraken en hun zzp-vastlegging regelt Alexandra met hen; jij ziet alleen of jouw documenten getekend zijn.</p>
+      </section>
+
+      <!-- ===================== KOSTEN ===================== -->
+      <section class="view" id="view-cost">
+        <p class="lead">Wat de mensen op de plekken je kosten, volgens de afspraken die je met ieder van hen hebt. Het telt mee zodra iemand voorlopig op een plek staat. Kordis rekent alleen met jouw afspraken en stelt geen prijs voor.</p>
+
+        <div class="stats">
+          <div class="card stat"><span class="m">Begroting</span><b class="num">€ 6.500,00</b><button class="btn sm ghost" style="margin-top:6px;align-self:flex-start">Wijzigen</button></div>
+          <div class="card stat"><span class="m">Voorlopig ingepland</span><b class="num">€ 4.801,81</b><span class="m">9 van 15 plekken · 74% van je begroting</span></div>
+          <div class="card stat"><span class="m">Als alles gevuld is <span class="tip" tabindex="0">?<span class="tipbox">Voor de 6 open plekken rekent Kordis met het gemiddelde van wie er nu op staat: € 534 per plek. Een schatting, geen afspraak.</span></span></span><b class="num">ongeveer € 8.003</b><span class="m over">€ 1.503 boven je begroting</span></div>
+          <div class="card stat"><span class="m">Nog open</span><b class="num">6 plekken</b><button class="btn sm ghost" style="margin-top:6px;align-self:flex-start" data-go="plan">Naar Inplannen</button></div>
+        </div>
+
+        <div class="card">
+          <div class="ch"><h2>Per persoon</h2><span class="muted">bedragen zonder btw</span>
+            <div class="r"><button class="btn sm">Exporteren</button></div></div>
+          <table class="file cost">
+            <thead><tr>
+              <th>Wie</th>
+              <th><span>Prijs <span class="tip" tabindex="0">?<span class="tipbox">Uit de afspraak die je met hem of haar hebt. Bij Alexandra heeft ieder van haar mensen een eigen prijs in haar afspraak met jou.</span></span></span></th>
+              <th class="n">Uren</th>
+              <th class="n"><span>Toeslagen <span class="tip" tabindex="0">?<span class="tipbox">Voor avond, nacht, weekend en feestdag, zoals in de afspraak staat. Bij Sven 10% in het weekend en 25% in de avond, bij Alexandra 15% in het weekend.</span></span></span></th>
+              <th class="n"><span>Reis <span class="tip r" tabindex="0">?<span class="tipbox">Kilometers van het vertrekadres in het profiel naar Park Zuid en terug, per dag, keer de kilometervergoeding. Plus de reisuren, als de afspraak die vergoedt.</span></span></span></th>
+              <th class="n">Totaal</th></tr></thead>
+            <tbody>
+              <tr><td><div class="st"><div class="t">Sven de Vries</div><span class="m">zzp'er · 3 shifts · vanaf Tilburg</span></div></td>
+                <td><div class="st"><span>€ 42,50 per uur</span><span class="m">vaste afspraak</span></div></td>
+                <td class="n"><div class="st r"><span>€ 977,50</span><span class="m">23 uur</span></div></td>
+                <td class="n">€ 96,00</td>
+                <td class="n"><div class="st r"><span>€ 142,44</span><span class="m">228 km · 3 uur</span></div></td>
+                <td class="n"><b>€ 1.215,94</b></td></tr>
+              <tr class="grouprow"><td colspan="5"><div class="st"><div class="t">Alexandra Vlad en haar mensen</div><span class="m">zzp'er met mensen · 6 shifts · vanaf Utrecht</span></div></td><td class="n"><b>€ 3.585,87</b></td></tr>
+              <tr class="sub"><td><div class="st"><div class="t">Alexandra Vlad</div><span class="m">zelf · 2 shifts</span></div></td>
+                <td><div class="st"><span>€ 50,00 per uur</span><span class="m">haar afspraak</span></div></td>
+                <td class="n"><div class="st r"><span>€ 900,00</span><span class="m">18 uur</span></div></td>
+                <td class="n">€ 135,00</td>
+                <td class="n"><div class="st r"><span>€ 224,64</span><span class="m">368 km · 4 uur</span></div></td>
+                <td class="n"><b>€ 1.259,64</b></td></tr>
+              <tr class="sub"><td><div class="st"><div class="t">Anna Bakker</div><span class="m">via Alexandra · 2 shifts</span></div></td>
+                <td><div class="st"><span>€ 45,00 per uur</span><span class="m">haar afspraak</span></div></td>
+                <td class="n"><div class="st r"><span>€ 810,00</span><span class="m">18 uur</span></div></td>
+                <td class="n">€ 60,75</td>
+                <td class="n"><div class="st r"><span>€ 224,64</span><span class="m">368 km · 4 uur</span></div></td>
+                <td class="n"><b>€ 1.095,39</b></td></tr>
+              <tr class="sub"><td><div class="st"><div class="t">Tom Smit</div><span class="m">via Alexandra · 2 shifts</span></div></td>
+                <td><div class="st"><span>€ 52,00 per uur</span><span class="m">haar afspraak</span></div></td>
+                <td class="n"><div class="st r"><span>€ 936,00</span><span class="m">18 uur</span></div></td>
+                <td class="n">€ 70,20</td>
+                <td class="n"><div class="st r"><span>€ 224,64</span><span class="m">368 km · 4 uur</span></div></td>
+                <td class="n"><b>€ 1.230,84</b></td></tr>
+            </tbody>
+            <tfoot><tr><td><b>Samen</b><span class="m">9 shifts</span></td><td></td>
+              <td class="n"><div class="st r"><b>€ 3.623,50</b><span class="m">77 uur</span></div></td>
+              <td class="n"><b>€ 361,95</b></td>
+              <td class="n"><div class="st r"><b>€ 816,36</b><span class="m">1.332 km · 15 uur</span></div></td>
+              <td class="n"><b>€ 4.801,81</b></td></tr></tfoot>
+          </table>
+          <div class="cb" style="border-top:1px solid var(--line-2)"><p class="m" style="margin:0">Bij Alexandra betaal je de prijs per persoon uit haar afspraak met jou. Wat zij haar mensen zelf betaalt, zie je niet en telt hier niet mee.</p></div>
+        </div>
+
+        <div class="layout" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+          <div class="card">
+            <div class="ch"><h2>Waar het op zit</h2></div>
+            <div class="cb">
+              <div class="part"><span>Uren</span><div class="bar2"><i style="width:75%"></i></div><b class="num">€ 3.623,50</b></div>
+              <div class="part"><span>Reisuren</span><div class="bar2"><i style="width:11%"></i></div><b class="num">€ 510,00</b></div>
+              <div class="part"><span>Toeslagen</span><div class="bar2"><i style="width:8%"></i></div><b class="num">€ 361,95</b></div>
+              <div class="part"><span>Kilometers</span><div class="bar2"><i style="width:6%"></i></div><b class="num">€ 306,36</b></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ch"><h2>Per dag</h2></div>
+            <div class="cb">
+              <div class="part"><span>vr 15 jan</span><div class="bar2"><i style="width:34%"></i></div><b class="num">€ 1.629,30</b></div>
+              <div class="part"><span>za 16 jan</span><div class="bar2"><i style="width:37%"></i></div><b class="num">€ 1.756,60</b></div>
+              <div class="part"><span>zo 17 jan</span><div class="bar2"><i style="width:29%"></i></div><b class="num">€ 1.415,91</b></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <p class="note">Proef, geen echte gegevens. De bovenste balk wisselt tussen de mensen; hij hoort niet bij de app.</p>
+    </div>
+  </main>
+</div>
+</div>
+
+<!-- ======================================================================= -->
+<!-- SVEN, A ZZP'ER WHO WORKS ALONE                                            -->
+<!-- ======================================================================= -->
+<div class="person" id="p-sven">
+<div class="app">
+  <aside>
+    <div class="org"><span class="mono" style="background:var(--sky-bg);color:var(--sky)">SV</span><div><b>Sven de Vries</b><small>Zzp'er</small></div></div>
+    <nav>
+      <a href="#">Startpunt</a>
+      <div class="grp">Werk</div>
+      <a href="#" class="on">Uitvragen <span class="cnt">1</span></a><a href="#">Klussen</a><a href="#">Agenda</a>
+      <div class="grp">Voor jou</div>
+      <a href="#">Paspoort</a><a href="#">Berichten</a>
+    </nav>
+  </aside>
+  <main>
+    <div class="top">Uitvragen /<b>Festival Zuid</b></div>
+    <div class="wrap" style="max-width:880px">
+      <div class="phead"><span class="pmono">FZ</span><div><h1>Festival Zuid</h1><div class="sub">Meers EventSupport vraagt of je kunt · antwoord graag voor vr 8 jan</div></div></div>
+
+      <div class="card"><div class="cb"><div class="m" style="margin-bottom:4px">Bericht van Pascal Meers</div>Opbouw van de hoofdbühne. Parkeren bij poort 3.</div></div>
+
+      <div class="card">
+        <div class="ch"><h2>Wat er van je gevraagd wordt</h2><span class="muted">Podiumbouwer, Heftruckchauffeur</span>
+          <div class="r"><button class="btn sm" id="sven-all">Overal ja</button></div></div>
+        <div class="row"><div class="b"><div class="t">vr 15 jan · Opbouw</div><div class="m">08:00 tot 17:00 · Podiumbouwer</div></div><span class="dot free">Je agenda is vrij</span>
+          <div class="yn" data-yn><button class="on">Ja</button><button class="no">Nee</button></div></div>
+        <div class="row"><div class="b"><div class="t">za 16 jan · Opbouw</div><div class="m">08:00 tot 17:00 · Podiumbouwer</div></div><span class="dot free">Je agenda is vrij</span>
+          <div class="yn" data-yn><button class="on">Ja</button><button class="no">Nee</button></div></div>
+        <div class="row held-row"><div class="b"><div class="t">zo 17 jan · Opbouw</div><div class="m">08:00 tot 17:00 · Podiumbouwer</div></div><span class="dot held">Je zei al ja op Beurs Noord</span><span class="tip" tabindex="0">?<span class="tipbox">Je staat nog niet op Beurs Noord, maar je zei er ja op en houdt die shift vast tot 10 jan. Weet je niet of dat doorgaat, kies dan Ik kom erop terug. Kordis vraagt de planner van Beurs Noord of hij je nog nodig heeft.</span></span>
+          <div class="yn three" data-yn><button>Ja</button><button class="no">Nee</button><button class="later on">Ik kom erop terug</button></div></div>
+        <div class="later-note" id="later-note"><span class="pill p-lila">Navragen</span><div><b>Kordis vraagt de planner van Beurs Noord of het doorgaat.</b> <span class="m">Meers EventSupport ziet dat je hierop terugkomt, niet bij wie je vastzit. Laat Beurs Noord je los, dan krijg je een melding en kun je hier alsnog ja zeggen.</span></div></div>
+        <div class="row"><div class="b"><div class="t">zo 17 jan · Afbouw</div><div class="m">18:00 tot 23:00 · Heftruckchauffeur</div></div><span class="dot free">Je agenda is vrij</span>
+          <div class="yn" data-yn><button class="on">Ja</button><button class="no">Nee</button></div></div>
+        <div class="cb" style="border-top:1px solid var(--line-2)"><p class="m" style="margin:0"><span class="dot free">Vrij</span> niets in je agenda · <span class="dot busy">Bezet</span> iets in je eigen agenda of je staat al op een klus · <span class="dot held">Ja gezegd</span> je zei ja op iets anders en houdt het vast</p></div>
+      </div>
+
+      <div class="card">
+        <div class="ch"><h2>Je voorwaarden</h2><span class="tip" tabindex="0">?<span class="tipbox">Je vaste afspraak met Meers EventSupport geldt voor Podiumbouwer en Heftruckchauffeur. Wil je voor dit project iets anders, kies dan Andere voorwaarden.</span></span><div class="r"><button class="btn sm ghost">Andere voorwaarden</button></div></div>
+        <div class="row"><div class="b"><div class="t">Vaste afspraak · Podium en heftruck</div><div class="m">per uur · toeslag avond, weekend · houdt vast 7 dagen</div></div><span class="pill p-brand">Geldt</span></div>
+      </div>
+
+      <div class="sticky"><span><b>Ja op 3 van 4</b> <span class="m">· 1 kom je op terug · die shifts houd je 7 dagen vast</span></span><button class="btn primary">Antwoord sturen</button></div>
+
+      <h2 style="font-size:16px;margin:32px 0 10px">Wat de planner van Beurs Noord dan krijgt</h2>
+      <div class="card">
+        <div class="ch"><h2>Heb je Sven de Vries nog nodig?</h2><span class="pill p-lila">Melding bij Beurs Noord</span></div>
+        <div class="cb">
+          <p style="margin:0 0 10px">Sven zei ja op <b>zo 17 jan, 08:00 tot 17:00</b> en houdt die shift voor je vast tot 10 jan. Hij heeft een andere vraag voor dezelfde tijd en wil weten of het bij jou doorgaat.</p>
+          <p class="m" style="margin:0 0 12px">Je ziet niet van wie die vraag is. Zeg je niets, dan blijft hij vastgehouden tot 10 jan.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary">Ja, zet hem erop</button><button class="btn">Ik weet het nog niet</button><button class="btn">Nee, laat hem los</button></div>
+        </div>
+      </div>
+
+      <h2 style="font-size:16px;margin:32px 0 10px">Later: een vraag om te wisselen</h2>
+      <div class="card">
+        <div class="ch"><h2>Kun je naar Beurs Noord?</h2><span class="pill p-lila">Vraag van Meers EventSupport</span></div>
+        <div class="cb">
+          <p style="margin:0 0 10px">Op <b>za 16 jan, 08:00 tot 17:00</b> sta je op Festival Zuid. Meers EventSupport vraagt of je in plaats daarvan naar Beurs Noord in Groningen kunt, op dezelfde tijd.</p>
+          <div class="row" style="padding:6px 0"><div class="b"><div class="t">Hotel nodig</div><div class="m">Meers EventSupport regelt een overnachting van vr op za</div></div></div>
+          <p class="m" style="margin:8px 0 12px">Zeg je nee, dan blijf je gewoon op Festival Zuid. Zeg je ja, dan kiest de planner of je wisselt.</p>
+          <div style="display:flex;gap:8px"><button class="btn primary">Ja, dat kan</button><button class="btn">Nee, ik blijf liever</button></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</div>
+
+<!-- ======================================================================= -->
+<!-- VLAD, A ZZP'ER WITH PEOPLE                                                -->
+<!-- ======================================================================= -->
+<div class="person" id="p-vlad">
+<div class="app">
+  <aside>
+    <div class="org"><span class="mono" style="background:var(--lila-bg);color:var(--lila)">AV</span><div><b>Alexandra Vlad</b><small>Zzp'er met mensen</small></div></div>
+    <nav>
+      <a href="#">Startpunt</a>
+      <div class="grp">Werk</div>
+      <a href="#" class="on">Aanvragen <span class="cnt">1</span></a><a href="#">Klussen</a><a href="#">Agenda</a>
+      <div class="grp">Mijn mensen</div>
+      <a href="#">Crew</a><a href="#">Dossiers</a>
+    </nav>
+  </aside>
+  <main>
+    <div class="top">Aanvragen /<b>Festival Zuid</b></div>
+    <div class="wrap">
+      <div class="phead"><span class="pmono">FZ</span><div><h1>Festival Zuid</h1><div class="sub">Meers EventSupport vraagt 10 mensen · antwoord graag voor vr 8 jan</div></div></div>
+      <div class="tabs" role="tablist">
+        <button type="button" class="on" data-view="v-ask">1 · De aanvraag</button>
+        <button type="button" data-view="v-fwd">2 · Doorvragen <span class="cnt">4</span></button>
+        <button type="button" data-view="v-send">3 · Namen sturen</button>
+      </div>
+
+      <section class="view on" id="view-v-ask">
+        <p class="lead">Dit vraagt Meers EventSupport van je. Kijk wie van je mensen kan en vraag ze door. Jij kunt zelf ook een van hen zijn.</p>
+        <div class="layout">
+          <div class="card">
+            <div class="ch"><h2>Hoeveel mensen per shift</h2></div>
+            <table class="days" style="border:0;border-radius:0;max-width:none">
+              <thead><tr><th>Dag</th><th>Opbouw<small class="tm">08:00 tot 17:00</small></th><th>Afbouw<small class="tm">18:00 tot 23:00</small></th></tr></thead>
+              <tbody>
+                <tr><td>vr 15 jan</td><td><b class="num">2</b> <span class="m">Podiumbouwer</span></td><td><span class="noshift">Geen afbouw</span></td></tr>
+                <tr><td>za 16 jan</td><td><b class="num">3</b> <span class="m">Podiumbouwer</span></td><td><span class="noshift">Geen afbouw</span></td></tr>
+                <tr><td>zo 17 jan</td><td><b class="num">3</b> <span class="m">Podiumbouwer</span></td><td><b class="num">2</b> <span class="m">Heftruckchauffeur</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <div class="card"><div class="ch"><h2>Voorkeur van de planner</h2><span class="tip r" tabindex="0">?<span class="tipbox">Deze namen ziet de planner graag. Vraag ze eerst. Kunnen ze niet, dan vraag je anderen.</span></span></div>
+              <div class="cb">Anna Bakker, Tom Smit</div></div>
+            <div class="card"><div class="ch"><h2>Documenten voor je mensen</h2><span class="tip r" tabindex="0">?<span class="tipbox">Meers EventSupport heeft deze documenten nodig van iedereen die komt. Jij stuurt ze door aan wie je stuurt, en ziet wie getekend heeft.</span></span></div>
+              <div class="row"><div class="b"><div class="t">RI&amp;E Park Zuid</div><div class="m">tekenen</div></div></div>
+              <div class="row"><div class="b"><div class="t">Uitleenformulier portofoons</div><div class="m">tekenen</div></div></div></div>
+            <div class="card"><div class="ch"><h2>Bericht van Pascal Meers</h2></div><div class="cb">Opbouw van de hoofdbühne. Parkeren bij poort 3.</div></div>
+          </div>
+        </div>
+        <div class="sticky"><span class="m">Je hoeft nog niets te beslissen. Vraag eerst je mensen.</span><button class="btn primary" data-go="v-fwd">Doorvragen aan je mensen</button></div>
+      </section>
+
+      <section class="view" id="view-v-fwd">
+        <p class="lead">Bovenaan zeg je of je zelf gaat. Daaronder kies je wie van je mensen je vraagt. Je ziet per dag wat hun agenda zegt. Je mag ook iemand vragen die bezet staat; hij ziet zelf dat het botst.</p>
+        <div class="card">
+          <div class="ch"><h2>Je mensen</h2><span class="muted">Podiumbouwer en Heftruckchauffeur</span>
+            <div class="r"><label class="chk m"><input type="checkbox"> Alleen wie vrij is op alle dagen</label></div></div>
+          <table class="file">
+            <thead><tr><th>Wie</th><th>vr 15</th><th>za 16</th><th>zo 17 op</th><th>zo 17 af</th><th></th></tr></thead>
+            <tbody>
+              <tr class="self"><td><div class="chk"><span class="av av-lila" style="width:22px;height:22px;font-size:10px">AV</span><div><div class="t">Jij zelf <span class="tip" tabindex="0">?<span class="tipbox">Jezelf hoef je niet door te vragen. Je zegt hier per shift of je zelf gaat. Je agenda staat erbij: op vr 15 sta je al op een andere klus, dus daar staat Nee al klaar.</span></span></div><div class="m">je antwoordt meteen</div></div></div></td>
+                <td><div class="cellbox"><div class="yn mini" data-yn><button>Ja</button><button class="no on">Nee</button></div><span class="dot busy">Bezet</span></div></td>
+                <td><div class="cellbox"><div class="yn mini" data-yn><button class="on">Ja</button><button class="no">Nee</button></div><span class="dot free">Vrij</span></div></td>
+                <td><div class="cellbox"><div class="yn mini" data-yn><button class="on">Ja</button><button class="no">Nee</button></div><span class="dot free">Vrij</span></div></td>
+                <td><div class="cellbox"><div class="yn mini" data-yn><button>Ja</button><button class="no on">Nee</button></div><span class="dot free">Vrij</span></div></td><td></td></tr>
+              <tr><td><label class="chk"><input type="checkbox" checked><div><div class="t">Anna Bakker <span class="pill p-pink" style="margin-left:4px">voorkeur</span></div><div class="m">in dienst bij jou</div></div></label></td>
+                <td><span class="dot free">Vrij</span></td><td><span class="dot free">Vrij</span></td><td><span class="dot free">Vrij</span></td><td><span class="dot">Geen agenda</span></td><td></td></tr>
+              <tr><td><label class="chk"><input type="checkbox" checked><div><div class="t">Tom Smit <span class="pill p-pink" style="margin-left:4px">voorkeur</span></div><div class="m">zzp'er via jou <span class="tip" tabindex="0">?<span class="tipbox">Tom is zzp'er. Komt hij, dan maak jij een dossier met hem. Meers EventSupport heeft dat dossier met jou.</span></span></div></div></label></td>
+                <td><span class="dot free">Vrij</span></td><td><span class="dot held">Vastgehouden</span></td><td><span class="dot free">Vrij</span></td><td><span class="dot free">Vrij</span></td><td></td></tr>
+              <tr><td><label class="chk"><input type="checkbox" checked><div><div class="t">Ruben Jansen</div><div class="m">in dienst bij jou</div></div></label></td>
+                <td><span class="dot busy">Bezet</span></td><td><span class="dot busy">Bezet</span></td><td><span class="dot free">Vrij</span></td><td><span class="dot free">Vrij</span></td><td></td></tr>
+              <tr><td><label class="chk"><input type="checkbox"><div><div class="t">Mila de Groot</div><div class="m">zzp'er via jou</div></div></label></td>
+                <td><span class="dot free">Vrij</span></td><td><span class="dot free">Vrij</span></td><td><span class="dot free">Vrij</span></td><td><span class="dot free">Vrij</span></td><td></td></tr>
+            </tbody>
+          </table>
+          <div class="cb" style="border-top:1px solid var(--line-2)"><p class="m" style="margin:0">Bezet: iets in zijn eigen agenda of hij staat al op een klus. Vastgehouden: hij zei ja op iets anders en houdt die dag vast. Geen agenda: hij heeft geen agenda gekoppeld.</p></div>
+        </div>
+        <div class="sticky"><span><b>Jij op 2 shifts, 3 mensen gevraagd</b> <span class="m">· ze zien de shifts, niet wat Meers EventSupport jou betaalt</span></span><button class="btn primary" data-go="v-send">Doorvragen</button></div>
+      </section>
+
+      <section class="view" id="view-v-send">
+        <div class="banner soft"><div class="b"><b>3 van 4 hebben geantwoord.</b> <span class="m">Ruben heeft nog niet gereageerd.</span></div><button class="btn sm">Ruben herinneren</button></div>
+        <p class="lead">Kies per shift wie je naar Meers EventSupport stuurt. De prijs per persoon komt uit je afspraak met hen <span class="tip" tabindex="0">?<span class="tipbox">In je vaste afspraak met Meers EventSupport staat een prijs per persoon. Die zet je een keer; hij geldt voor elke aanvraag. Iemand nieuw in je crew krijgt je basisprijs tot je hem een eigen prijs geeft.</span></span>. De planner kiest daarna wie erop komt. Wie niet gekozen wordt, krijgt via jou bericht.</p>
+        <div class="card">
+          <div class="shift"><h3>vr 15 jan · Opbouw <small>2 gevraagd</small></h3>
+            <label class="cand chk"><input type="checkbox" checked><span class="av av-lila">AB</span><div class="b"><div class="t">Anna Bakker</div><div class="m">ja · € 45,00 per uur</div></div></label>
+            <label class="cand chk"><input type="checkbox" checked><span class="av av-lila">TS</span><div class="b"><div class="t">Tom Smit</div><div class="m">ja · € 52,00 per uur</div></div></label></div>
+          <div class="shift"><h3>za 16 jan · Opbouw <small>3 gevraagd</small></h3>
+            <label class="cand chk"><input type="checkbox" checked><span class="av av-lila">AV</span><div class="b"><div class="t">Alexandra Vlad <span class="m">· jij</span></div><div class="m">ja, zelf · € 50,00 per uur</div></div></label>
+            <label class="cand chk"><input type="checkbox" checked><span class="av av-lila">AB</span><div class="b"><div class="t">Anna Bakker</div><div class="m">ja · € 45,00 per uur</div></div></label>
+            <div class="cand"><span class="av av-open">TS</span><div class="b"><div class="t">Tom Smit</div><div class="m">nee, houdt die dag al vast</div></div></div>
+            <p class="m" style="margin:6px 0 0">Je stuurt er 2 van de 3. Dat mag; de planner ziet dat er 1 open blijft.</p></div>
+          <div class="shift"><h3>zo 17 jan · Opbouw <small>3 gevraagd</small></h3>
+            <label class="cand chk"><input type="checkbox" checked><span class="av av-lila">AV</span><div class="b"><div class="t">Alexandra Vlad <span class="m">· jij</span></div><div class="m">ja, zelf · € 50,00 per uur</div></div></label>
+            <label class="cand chk"><input type="checkbox" checked><span class="av av-lila">AB</span><div class="b"><div class="t">Anna Bakker</div><div class="m">ja · € 45,00 per uur</div></div></label>
+            <label class="cand chk"><input type="checkbox" checked><span class="av av-lila">TS</span><div class="b"><div class="t">Tom Smit</div><div class="m">ja · € 52,00 per uur</div></div></label></div>
+        </div>
+        <div class="sticky"><span><b>7 namen</b> <span class="m">· voor 3 shifts</span></span><button class="btn primary">Namen sturen naar Meers EventSupport</button></div>
+      </section>
+    </div>
+  </main>
+</div>
+</div>
+
+<!-- ======================================================================= -->
+<!-- ANNA, IN THE CREW OF VLAD                                                -->
+<!-- ======================================================================= -->
+<div class="person" id="p-anna">
+<div class="app">
+  <aside>
+    <div class="org"><span class="mono" style="background:var(--lila-bg);color:var(--lila)">AB</span><div><b>Anna Bakker</b><small>Bij Alexandra Vlad</small></div></div>
+    <nav>
+      <a href="#">Startpunt</a>
+      <div class="grp">Werk</div>
+      <a href="#" class="on">Vragen <span class="cnt">1</span></a><a href="#">Mijn shifts</a><a href="#">Agenda</a>
+      <div class="grp">Voor jou</div>
+      <a href="#">Te ondertekenen <span class="cnt">2</span></a>
+    </nav>
+  </aside>
+  <main>
+    <div class="top">Vragen /<b>Festival Zuid</b></div>
+    <div class="wrap" style="max-width:880px">
+      <div class="phead"><span class="pmono">FZ</span><div><h1>Festival Zuid</h1><div class="sub">Alexandra Vlad vraagt of je kunt · voor Meers EventSupport</div></div></div>
+
+      <div class="card">
+        <div class="ch"><h2>Kun je?</h2><span class="tip" tabindex="0">?<span class="tipbox">Alexandra vraagt dit voor een klus bij Meers EventSupport. Je antwoord gaat naar Alexandra. Zij hoort van de planner of je erop komt, en laat het je weten.</span></span><div class="r"><button class="btn sm" id="anna-all">Overal ja</button></div></div>
+        <div class="row"><div class="b"><div class="t">vr 15 jan · Opbouw</div><div class="m">08:00 tot 17:00 · Podiumbouwer · Park Zuid, Eindhoven</div></div><span class="dot free">Je agenda is vrij</span>
+          <div class="yn" data-yn><button class="on">Ja</button><button class="no">Nee</button></div></div>
+        <div class="row"><div class="b"><div class="t">za 16 jan · Opbouw</div><div class="m">08:00 tot 17:00 · Podiumbouwer</div></div><span class="dot free">Je agenda is vrij</span>
+          <div class="yn" data-yn><button class="on">Ja</button><button class="no">Nee</button></div></div>
+        <div class="row"><div class="b"><div class="t">zo 17 jan · Opbouw</div><div class="m">08:00 tot 17:00 · Podiumbouwer</div></div><span class="dot free">Je agenda is vrij</span>
+          <div class="yn" data-yn><button class="on">Ja</button><button class="no">Nee</button></div></div>
+      </div>
+      <div class="sticky"><span><b>Ja op 3 van 3</b> <span class="m">· die dagen staan meteen in je agenda als vastgehouden</span></span><button class="btn primary">Antwoord sturen</button></div>
+
+      <h2 style="font-size:16px;margin:32px 0 10px">Later: je staat erop</h2>
+      <div class="card">
+        <div class="ch"><h2>Je shifts op Festival Zuid</h2><span class="pill p-brand">Vast</span></div>
+        <div class="row"><div class="b"><div class="t">vr 15 jan · Opbouw</div><div class="m">08:00 tot 17:00 · melden bij poort 3</div></div></div>
+        <div class="row"><div class="b"><div class="t">za 16 jan · Opbouw</div><div class="m">08:00 tot 17:00</div></div></div>
+      </div>
+      <div class="card">
+        <div class="ch"><h2>Te ondertekenen</h2><span class="muted">via Alexandra Vlad, voor Meers EventSupport</span></div>
+        <div class="row"><div class="b"><div class="t">RI&amp;E Park Zuid</div><div class="m">voor vr 15 jan</div></div><button class="btn sm primary">Lezen en tekenen</button></div>
+        <div class="row"><div class="b"><div class="t">Uitleenformulier portofoons</div><div class="m">voor vr 15 jan</div></div><button class="btn sm">Lezen en tekenen</button></div>
+      </div>
+    </div>
+  </main>
+</div>
+</div>
+
+<div class="popmenu" id="slotmenu" role="menu">
+  <div class="ph" id="slotmenu-who"></div>
+  <button type="button" data-act="move">Naar een ander project</button>
+  <button type="button" data-act="ask">Andere shifts van dit project</button>
+  <hr>
+  <button type="button" class="danger" data-act="off">Van deze plek halen</button>
+</div>
+
+<!-- ===================== DIALOGS ===================== -->
+<dialog id="dlg-confirm">
+  <div class="dh">Planning bevestigen</div>
+  <div class="db">
+    <p>Iedereen die op een plek staat, krijgt bericht dat het vast is. Bij Alexandra gaat het via haar: zij krijgt het en laat haar mensen het weten.</p>
+    <div class="opt"><span>Vast</span><div class="r"><b class="num">9</b> mensen</div></div>
+    <div class="opt"><span>Niet nodig, krijgen bericht</span><div class="r"><b class="num">1</b> Ruben Jansen, via Alexandra</div></div>
+    <div class="opt"><span>Nog open</span><div class="r"><b class="num">6</b> plekken, die kun je later vullen</div></div>
+    <p class="m" style="margin-top:12px">Het dossier staat hier los van. Wie vast staat, houdt zijn plek, ook als het dossier nog niet af is.</p>
+  </div>
+  <div class="df"><button class="btn" data-close>Annuleren</button><button class="btn primary" data-close>Bevestigen</button></div>
+</dialog>
+
+<dialog id="dlg-move">
+  <div class="dh">Mensen vragen voor een ander project</div>
+  <div class="db">
+    <p>Vraag wie er wil wisselen. Je mag meer mensen vragen dan je nodig hebt. Wie ja zegt, wisselt pas als jij hem kiest; wie nee zegt, blijft waar hij staat.</p>
+    <label class="field"><span>Naar welk project</span><input type="text" value="Beurs Noord, za 16 jan, 08:00 tot 17:00"></label>
+    <div class="opt"><label class="chk"><input type="checkbox" checked> Sven de Vries</label><div class="r"><span class="m">zelf</span></div></div>
+    <div class="opt"><label class="chk"><input type="checkbox" checked> Anna Bakker</label><div class="r"><span class="m">via Alexandra</span><span class="tip r" tabindex="0">?<span class="tipbox">De vraag gaat naar Alexandra. Zij vraagt Anna, en stuurt haar antwoord terug.</span></span></div></div>
+    <div class="opt"><label class="chk"><input type="checkbox"> Alexandra Vlad</label><div class="r"><span class="m">zelf</span></div></div>
+    <label class="field" style="margin-top:12px"><span>Wat ze moeten weten</span><textarea rows="2">Groningen. We regelen een hotel van vrijdag op zaterdag.</textarea></label>
+    <label class="chk" style="margin-bottom:6px"><input type="checkbox" checked> Hotel nodig</label>
+  </div>
+  <div class="df"><button class="btn" data-close>Annuleren</button><button class="btn primary" data-close>Vragen</button></div>
+</dialog>
+
+<script>
+  // Namen die je graag ziet: search only in the crew Alexandra made visible.
+  (() => {
+    const crew = [
+      ['Anna Bakker', 'vrij op 3 van 3'], ['Tom Smit', 'vrij op 2 van 3'], ['Ruben Jansen', 'vrij op 1 van 3'],
+      ['Mila de Groot', 'vrij op 3 van 3'], ['Joris Peters', 'geen agenda'], ['Sanne Visser', 'vrij op 2 van 3'],
+      ['Daan Hendriks', 'vrij op 3 van 3'], ['Lisa Mulder', 'bezet op 3 van 3'],
+    ];
+    const root = document.getElementById('prefer');
+    const input = root.querySelector('input'), list = root.querySelector('.combo-list'), chips = root.querySelector('.chips');
+    let chosen = ['Anna Bakker', 'Tom Smit'], active = 0;
+    const draw = () => {
+      chips.innerHTML = chosen.map(n => `<span class="chip">${n}<button type="button" aria-label="${n} weghalen" data-off="${n}">×</button></span>`).join('');
+      const q = input.value.trim().toLowerCase();
+      const hits = crew.filter(([n]) => !chosen.includes(n) && (!q || n.toLowerCase().split(' ').some(w => w.startsWith(q)) || n.toLowerCase().startsWith(q)));
+      active = Math.min(active, Math.max(0, hits.length - 1));
+      list.innerHTML = hits.length
+        ? hits.map(([n, a], i) => `<button type="button" data-on="${n}" class="${i === active ? 'active' : ''}"><span class="av av-lila" style="width:24px;height:24px;font-size:10px">${n.split(' ').map(w => w[0]).join('')}</span>${n}<span class="m">${a}</span></button>`).join('')
+        : `<div class="empty">${q ? `Niemand met die naam in de crew van Alexandra.` : 'Je hebt iedereen al gekozen.'}</div>`;
+    };
+    const open = () => { draw(); list.classList.add('on'); };
+    input.addEventListener('focus', open);
+    input.addEventListener('input', () => { active = 0; open(); });
+    input.addEventListener('keydown', e => {
+      const items = [...list.querySelectorAll('button')];
+      if (e.key === 'ArrowDown') { active = Math.min(items.length - 1, active + 1); draw(); e.preventDefault(); }
+      if (e.key === 'ArrowUp') { active = Math.max(0, active - 1); draw(); e.preventDefault(); }
+      if (e.key === 'Enter' && items[active]) { chosen.push(items[active].dataset.on); input.value = ''; active = 0; draw(); e.preventDefault(); }
+      if (e.key === 'Backspace' && !input.value && chosen.length) { chosen.pop(); draw(); }
+      if (e.key === 'Escape') list.classList.remove('on');
+    });
+    root.addEventListener('mousedown', e => {
+      const on = e.target.closest('[data-on]'), off = e.target.closest('[data-off]');
+      if (on) { chosen.push(on.dataset.on); input.value = ''; e.preventDefault(); draw(); }
+      if (off) { chosen = chosen.filter(n => n !== off.dataset.off); e.preventDefault(); draw(); }
+    });
+    input.addEventListener('blur', () => setTimeout(() => list.classList.remove('on'), 100));
+    draw();
+  })();
+
+  // Inplannen: drag a name from Wie kan to an open place, or a chip from one place to another.
+  (() => {
+    const plan = document.getElementById('view-plan');
+    const menu = document.getElementById('slotmenu');
+    let dragged = null, current = null;
+    const count = () => {
+      const n = plan.querySelectorAll('.slot:not(.empty)').length;
+      document.getElementById('filled').textContent = n;
+      document.getElementById('filled2').textContent = n;
+      document.getElementById('open2').textContent = 15 - n;
+      cost(n);
+      plan.querySelectorAll('.cand[data-drag]').forEach(c => {
+        const name = c.querySelector('.t').textContent.trim();
+        const k = [...plan.querySelectorAll('.slot:not(.empty)')].filter(s => s.textContent.includes(name)).length;
+        const pill = c.querySelector('.pill'); if (pill) { pill.textContent = 'Op ' + k; pill.className = 'pill ' + (k ? 'p-lila' : 'p-grey'); }
+      });
+    };
+    const warn = (shift, name) => {
+      let w = shift.querySelector('.warn');
+      if (!w) { w = document.createElement('p'); w.className = 'warn'; shift.appendChild(w); }
+      w.textContent = name + ' staat al op deze shift. Iemand kan maar op een plek per shift.';
+      clearTimeout(w._t); w._t = setTimeout(() => w.remove(), 3500);
+    };
+    const eur = n => '€ ' + Math.round(n).toLocaleString('nl-NL');
+    const cost = n => {
+      const per = 533.53, sum = n * per, full = 15 * per;
+      document.getElementById('cost-now').textContent = eur(sum);
+      document.getElementById('cost-bar').style.width = Math.min(100, sum / 6500 * 100) + '%';
+      document.getElementById('cost-full').style.left = Math.min(100, sum / 6500 * 100) + '%';
+      document.getElementById('cost-full').style.width = Math.max(0, (full - sum) / 6500 * 100) + '%';
+      document.getElementById('cost-left').innerHTML = 'Alles gevuld: ongeveer ' + (full > 6500 ? `<b class="over">${eur(full)}</b>` : eur(full));
+    };
+    const empty = () => { const e = document.createElement('span'); e.className = 'slot empty'; e.textContent = 'Open plek'; wireEmpty(e); return e; };
+    const wireChip = s => {
+      s.draggable = true;
+      s.addEventListener('dragstart', e => { dragged = s; s.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; });
+      s.addEventListener('dragend', () => { s.classList.remove('dragging'); dragged = null; });
+      s.addEventListener('click', e => {
+        current = s;
+        document.getElementById('slotmenu-who').textContent = s.querySelector('.av').nextSibling.textContent.trim();
+        const r = s.getBoundingClientRect();
+        menu.style.left = (r.left + window.scrollX) + 'px';
+        menu.style.top = (r.bottom + window.scrollY + 6) + 'px';
+        menu.classList.add('on');
+        e.stopPropagation();
+      });
+    };
+    const chipFrom = c => {
+      const av = c.querySelector('.av'), name = c.querySelector('.t').textContent.trim();
+      const via = c.dataset.via ? ` <span class="m">${c.dataset.via}</span>` : '';
+      const s = document.createElement('span'); s.className = 'slot';
+      s.innerHTML = `<span class="av ${av.className.replace('av ', '')}">${av.textContent}</span>${name}${via} <span class="pill p-lila">Voorlopig</span>`;
+      wireChip(s); return s;
+    };
+    const wireEmpty = e => {
+      e.addEventListener('dragover', ev => { if (dragged) { ev.preventDefault(); e.classList.add('over'); } });
+      e.addEventListener('dragleave', () => e.classList.remove('over'));
+      e.addEventListener('drop', ev => {
+        ev.preventDefault(); e.classList.remove('over');
+        if (!dragged) return;
+        const name = (dragged.classList.contains('slot') ? dragged.querySelector('.av').nextSibling.textContent : dragged.querySelector('.t').textContent).trim();
+        const shift = e.closest('.shift');
+        const already = [...shift.querySelectorAll('.slot:not(.empty)')].some(s => s !== dragged && s.querySelector('.av').nextSibling.textContent.trim() === name);
+        if (already) { warn(shift, name); return; }
+        if (dragged.classList.contains('slot')) { dragged.replaceWith(empty()); e.replaceWith(dragged); }
+        else e.replaceWith(chipFrom(dragged));
+        count();
+      });
+    };
+    plan.querySelectorAll('.slot:not(.empty)').forEach(wireChip);
+    plan.querySelectorAll('.slot.empty').forEach(wireEmpty);
+    setTimeout(count, 0);
+    let via = false;
+    plan.querySelectorAll('.cb > *').forEach(el => {
+      if (el.classList.contains('from')) via = el.textContent.includes('Alexandra');
+      if (el.matches('.cand[data-drag]')) {
+        const name = el.querySelector('.t').textContent.trim();
+        if (via && name !== 'Alexandra Vlad') el.dataset.via = 'via Vlad';
+        el.draggable = true;
+        el.addEventListener('dragstart', e => { dragged = el; el.classList.add('dragging'); e.dataTransfer.effectAllowed = 'copy'; });
+        el.addEventListener('dragend', () => { el.classList.remove('dragging'); dragged = null; });
+      }
+    });
+    document.addEventListener('click', () => menu.classList.remove('on'));
+    menu.addEventListener('click', e => {
+      const act = e.target.dataset.act; if (!act || !current) return;
+      if (act === 'move') document.getElementById('dlg-move').showModal();
+      if (act === 'ask') alert('Proef: hier zou je hem vragen voor andere shifts van dit project.');
+      if (act === 'off') { current.replaceWith(empty()); count(); }
+      menu.classList.remove('on');
+    });
+  })();
+
+  // The person switch of this proef.
+  document.querySelectorAll('.who button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.who button').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.person').forEach(p => p.classList.toggle('on', p.id === 'p-' + b.dataset.person));
+    window.scrollTo(0, 0);
+  }));
+  // Tabs per person.
+  function go(root, id) {
+    root.querySelectorAll('.tabs button[data-view]').forEach(x => x.classList.toggle('on', x.dataset.view === id));
+    root.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'view-' + id));
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('.person').forEach(root => {
+    root.querySelectorAll('.tabs button[data-view]').forEach(b => b.addEventListener('click', () => go(root, b.dataset.view)));
+    root.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(root, b.dataset.go)));
+  });
+  // Dialogs.
+  document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => document.getElementById(b.dataset.open).showModal()));
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+  // Steppers.
+  document.querySelectorAll('.stepper').forEach(s => {
+    const [minus, input, plus] = [s.children[0], s.children[1], s.children[2]];
+    const max = s.dataset.g ? (s.dataset.g === 'af' ? 3 : 4) : 50;
+    const set = n => input.value = Math.max(0, Math.min(max, n));
+    minus.addEventListener('click', () => set(+input.value - 1));
+    plus.addEventListener('click', () => set(+input.value + 1));
+  });
+  // In een keer invullen.
+  document.getElementById('bulk-go').addEventListener('click', () => {
+    const which = document.getElementById('bulk-which').value, n = +document.getElementById('bulk-n').value;
+    document.querySelectorAll('#t-vlad .stepper').forEach(s => {
+      if (which !== 'all' && s.dataset.g !== which) return;
+      s.children[1].value = Math.min(s.dataset.g === 'af' ? 3 : 4, n);
+    });
+  });
+  // Ja / Nee.
+  document.querySelectorAll('[data-yn]').forEach(g => g.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    if (g.classList.contains('three')) document.getElementById('later-note').classList.toggle('on', b.classList.contains('later'));
+  })));
+  document.getElementById('later-note').classList.add('on');
+  ['sven-all', 'anna-all'].forEach(id => document.getElementById(id).addEventListener('click', e => {
+    e.target.closest('.wrap').querySelectorAll('[data-yn]').forEach(g => [...g.children].forEach((x, i) => x.classList.toggle('on', i === 0))); const n = document.getElementById('later-note'); if (n && e.target.id === 'sven-all') n.classList.remove('on');
+  }));
+</script>
+</body>
+</html>

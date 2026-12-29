@@ -363,6 +363,7 @@ Na MD, in het nieuwe ontwerp.
 | P.15 | Planbord | J5. `WeekNav`. Gebouwd op 26-12 (ARCHITECTUUR 3.122) | het planbord verandert niets |
 | P.16 | Terugblik, favorieten en notities | J9, de blokken op E12, E10, F1 en F9. `submit-review`, de vraag (`queue_review_asks`) in `send-reminders`, `mail.review.*`. De privacyverklaring krijgt een versie voor de terugblik. Gebouwd op 26-12 (ARCHITECTUUR 3.123) | niets te lezen tot beiden gaven of de termijn voorbij is; geen gemiddelde |
 | P.17 | Eigen agenda's, twee kanten op | H6 met de agenda's die meetellen, het blok op F5, een functie die ze elk half uur ophaalt, het adres versleuteld. De privacyverklaring krijgt een versie voor het lezen van de eigen agenda's. Gebouwd op 26-12 (ARCHITECTUUR 3.124) | alleen begin en eind worden bewaard; het adres is voor niemand te lezen |
+| P.17b | Agenda's koppelen met Google en Outlook | H6 11: koppelen met Google en Outlook, per account kiezen welke agenda's meetellen en waar de klussen komen, een geaccepteerde klus per shift in die agenda en mee veranderen, ontkoppelen. De sleutel versleuteld. Een nieuwe versie van de privacyverklaring. Na het eigen domein en de apps bij Google en Microsoft (ACTIES-PASCAL 5b, ARCHITECTUUR 3.145) | een testaccount koppelt Google, zet Werk aan en Verjaardagen uit; een afspraak in Werk maakt hem bezet in F5; een geaccepteerde klus staat in de gekozen agenda en verdwijnt na afmelden; na ontkoppelen staat er niets meer van Kordis in |
 | P.18 | Een project hergebruiken | Dupliceren op E4 en E3 (PL-12), met een migratie, want die functie is er nog niet. Gebouwd op 26-12 (ARCHITECTUUR 3.125) | namen en dossiers gaan nooit mee |
 | P.19 | De zzp'er maakt zelf een vaste afspraak | F9 met Nieuwe afspraak invullen naast een set uit Mijn voorwaarden kiezen, en hetzelfde bij Opdrachtgever uitnodigen, met een tekst voor de zzp'er boven het formulier (ARCHITECTUUR 3.66, Later). De database en de functies kunnen het al. Gebouwd op 26-12 (ARCHITECTUUR 3.126) | het voorstel komt bij het bedrijf binnen zoals elk voorstel; geen prijs in de mail |
 | P.20 | Een tegenvoorstel op tijden | Bekijk voorstel in Inhuur (J2) met zelf een ander voorstel naast Akkoord en Afwijzen, en het antwoord van de zzp'er op D2 en F4 (PL-4). Gebouwd op 26-12 (ARCHITECTUUR 3.127) | een shift verandert pas als beide kanten akkoord zijn |
@@ -389,6 +390,156 @@ Na MD, in het nieuwe ontwerp.
 De privacyverklaring krijgt een versie bij elke stap die iets nieuws verwerkt: P.14 de chat en de berichten, P.16 de terugblik, P.17 het lezen van de eigen agenda's (alleen wanneer iemand bezet is, zonder titel of plaats). Zo noemt een versie nooit iets wat er nog niet is.
 
 Na P.13b kan een planner een project helemaal plannen. Wat daarna komt, breidt het uit.
+
+### O. De ombouw naar de proef
+Pascal koos de proef in `docs/ontwerp/proef` als het beeld van Kordis (ARCHITECTUUR 3.146). Het plan staat in `docs/claude/KORDIS-OMBOUWPLAN.md`: Deel A tot en met G zeggen per scherm wat verandert, waarom en hoe, Deel H geeft de stappen voluit met de proefpagina's, de documenten en de controle. Hieronder de stappen in het kort. Wat voor elke stap geldt, staat in OMBOUWPLAN H.0: taste-skill bij elk scherm, Mobbin bij twijfel, de SEO-skill op publieke pagina's, nakijken naast de proef op 375, 960 en 1440 in licht en donker.
+
+#### OA. De basis voor de publieke pagina's
+
+Klaar wanneer: elke pagina, site en app, staat op warm papier in Public Sans met het nieuwe woordmerk, en de bouwstenen die de site, inloggen en de linkpagina's gebruiken hebben de vorm van E op `/_dev/ui`. De schil van de app is dan nog de oude, in de nieuwe kleuren.
+
+| Stap | Wat |
+|---|---|
+| O.1 | De documenten van de ombouw |
+| O.2 | De kleurtokens van E in `src/index.css`, volgens de ene tabel van Deel A. De namen blijven |
+| O.3 | Public Sans in plaats van Instrument Sans |
+| O.4 | Donker in de stijl van E (Deel A, Donker in de stijl van E) |
+| O.5 | Het woordmerk en het teken |
+| O.6 | Button, Pill, Badge en Avatar in E. Button krijgt md 36 en sm 30, rond 9, en voor de site een eigen maat xl van 46 hoog, rond 10 en gewicht 600, zodat lg in de app 40 blijft ... |
+| O.7 | De velden |
+| O.8 | De keuzelijst en het menu |
+| O.9 | Kaarten en rijen |
+| O.10 | Het venster, de melding en de vaste balk |
+| O.11 | De ? met uitleg, Accordion, Tabs en ShiftAnswer |
+
+#### OB. De publieke pagina's
+
+Klaar wanneer: elke pagina van A, B, C, D en I staat in E op de preview, `check:build` is groen, elke geïndexeerde pagina is nagekeken met de SEO-skill zonder open bevinding voor die pagina, en de site belooft alleen wat gebouwd is. Op de linkpagina's verandert in OB alleen de vorm (frame, kaart, knoppen, standen) met de functies die er nu zijn. De nieuwe werking van D2, D3 en D4 komt in de stap van het bedrijf (O.51, O.53) en van de zzp'er (O.68, O.71), met de e2e-tests in die stap.
+
+| Stap | Wat |
+|---|---|
+| O.12 | De blokken van de site |
+| O.13 | De kop, de voet en het blad Menu |
+| O.14 | De afsluiting en de site na de pilot |
+| O.15 | De voorbeeldvensters |
+| O.16 | Home, deel een |
+| O.17 | Home, deel twee |
+| O.18 | De lijst van beweringen en Functies (A2) |
+| O.19 | Mensen en dossiers (A3) |
+| O.20 | Planning (A4) |
+| O.21 | Prijzen (A8) |
+| O.22 | Veelgestelde vragen (A9) |
+| O.23 | Contact en Pilot (A10, A10a) |
+| O.24 | Voor bedrijven (A11) |
+| O.25 | Voor zzp'ers (A12) |
+| O.26 | Met een eigen ploeg (A13) |
+| O.27 | Backstage en artikelen (A16, A17, A22, A23) |
+| O.28 | De juridische pagina's en de pilotafspraak (B1 tot en met B5) |
+| O.29 | De systeempagina's (I1 tot en met I3) en Loading |
+| O.30 | Inloggen en registreren (C1 tot en met C6) |
+| O.31 | Het frame van een linkpagina (D0) en de nieuwsbrief (D6, D7) |
+| O.32 | Uitnodiging accepteren (D1) |
+| O.33 | Kennismaken (D5) |
+| O.34 | Ondertekenen via de link (D3), de vorm |
+| O.35 | Uitvraag via de link (D4), de vorm |
+| O.36 | Klus via de link (D2), de vorm van F4: de kop, Wat er nu van je gevraagd wordt, de shifts per dag, Op de werkplek, documenten, certificaten en de afspraken |
+| O.36a | De plekken van de primaire knop van de site |
+| O.37 | De mail |
+
+#### OC. Het bedrijf
+
+Klaar wanneer: Pascal plant Festival Zuid in de nieuwe vorm. Hij maakt het project als optie, zet de opzet, vraagt uit, plant in uit de ja's, bevestigt, legt vast en laat tekenen in één knop, ziet de kosten, en vindt alles terug op Planbord, Agenda, Netwerk en in Help. Elke bestaande pagina van het bedrijf staat in E of is opgegaan in een andere, met een doorverwijzing.
+
+| Stap | Wat |
+|---|---|
+| O.38 | De zijbalk en de onderdelen van het menu |
+| O.39 | De bovenbalk, het accountmenu en de balk zonder verbinding |
+| O.40 | De kop van een pagina |
+| O.41 | De bouwstenen van een overzicht |
+| O.41a | Popover, Table, MultiPicker en SectionNav |
+| O.42 | De stand van een project |
+| O.43 | Het Startpunt van het bedrijf |
+| O.44 | Projecten |
+| O.45 | Project aanmaken en bewerken |
+| O.46 | De projectkop en de tabs |
+| O.47 | Opzet |
+| O.48 | Een rol |
+| O.49a | Uitvragen, de weergave Lopend |
+| O.49b | Uitvragen, de weergave Vragen |
+| O.50 | Inplannen |
+| O.51 | Bevestigen los van het dossier (besluit 9) |
+| O.52 | Afmelden en vervanger, de kant van het bedrijf |
+| O.53 | Dossiers van het project |
+| O.54 | Kosten |
+| O.55 | Chat en Historie |
+| O.56 | De gedeelde kalender |
+| O.57 | De agenda van het bedrijf |
+| O.58 | Het Planbord |
+| O.59 | Netwerk |
+| O.60 | Een persoon in je netwerk |
+| O.61 | Eigen personeel en een medewerker |
+| O.62 | Dossiers, een dossier en Afronden |
+| O.63 | Te ondertekenen en het Paspoort van het bedrijf |
+| O.64 | Berichten en meldingen |
+| O.65 | Instellingen |
+| O.66 | Help voor het bedrijf |
+| O.66a | Uitvragen van het bedrijf buiten een project |
+
+#### OD. De zzp'er
+
+Klaar wanneer: Sven komt binnen op zijn Startpunt. Hij beantwoordt een uitvraag met zijn eigen voorwaarden en ziet waar het botst, krijgt de klus, meldt zich af met een vervanger, stelt andere tijden voor, en ziet zijn agenda met Google of Outlook gekoppeld.
+
+| Stap | Wat |
+|---|---|
+| O.67 | Het Startpunt van de zzp'er |
+| O.68 | Uitvragen, ingelogd (F7 en F8) |
+| O.69 | Ik kom erop terug |
+| O.70 | Voorwaarden (F6) |
+| O.71 | Klussen en een klus (F3 en F4) |
+| O.72 | Een vraag om te wisselen |
+| O.73 | De agenda van de zzp'er |
+| O.74 | Agenda's koppelen, lezen |
+| O.75 | Agenda's koppelen, schrijven |
+| O.76 | De teksten over de koppeling |
+| O.77 | Opdrachtgevers |
+| O.78 | Paspoort, Berichten, Te ondertekenen en Meldingen voor de zzp'er |
+| O.79 | Instellingen en Help voor de zzp'er |
+
+#### OE. De crew-leverancier
+
+Klaar wanneer: Alexandra zet Crew leveren aan. Ze tekent een vaste afspraak met beschermtermijn, krijgt een aanvraag, vraagt Anna door en stuurt haar naam, de planner kiest, en een wijziging gaat via Alexandra naar Anna.
+
+| Stap | Wat |
+|---|---|
+| O.80 | Crew leveren aanzetten |
+| O.81 | Het Startpunt van de leverancier |
+| O.82 | Crew |
+| O.83 | Een aanvraag doorvragen en namen sturen |
+| O.84 | Wijzigingen via de leverancier |
+| O.85 | De vaste afspraak met beschermtermijn |
+| O.86 | Klussen, een klus, de agenda en Opdrachtgevers van de leverancier |
+| O.87 | De dossiers van je mensen |
+| O.88 | Paspoort, Berichten, Te ondertekenen, Meldingen, Instellingen en Help van de leverancier |
+
+#### OF. Crew en personeel
+
+Klaar wanneer: Anna werkt met een account voor twee leveranciers, die elkaar niet zien. Ze koppelt haar agenda, beantwoordt een vraag, ziet haar klussen, geeft een klus terug via haar leverancier, en werkt met hetzelfde account ook als zzp'er. Een medewerker van het bedrijf ziet zijn shifts.
+
+| Stap | Wat |
+|---|---|
+| O.89 | De samengenomen partij voor een crewlid |
+| O.90 | Account maken na een uitnodiging, en erbij komen met een bestaand account |
+| O.91 | Vragen van de leverancier |
+| O.92 | Klussen, een klus en de agenda van het crewlid |
+| O.93 | Paspoort, Berichten, Te ondertekenen, Meldingen en Help van het crewlid |
+| O.94 | De medewerker van het bedrijf |
+
+#### OG. Opruimen
+
+| Stap | Wat |
+|---|---|
+| O.94a | Schermen zonder proef |
+| O.95 | De oude onderdelen eruit en de e2e-tests bijgewerkt |
 
 ### M4. Naar de pilot
 

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Klus (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  .crumbs{margin-bottom:6px}
+  .khead{display:flex;gap:14px;align-items:center;margin-bottom:16px}
+  .khead .pm{width:48px;height:48px;border-radius:10px;background:var(--brand);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+  .khead h1{margin:0;font-size:22px}
+  .khead .m{margin-top:3px}
+  .khead .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .lay{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+  .ask{padding:14px 16px;border-top:1px solid var(--line-2)}
+  .ask:first-of-type{border-top:0}
+  .ask .h{display:flex;gap:12px;align-items:flex-start}
+  .ask .b{flex:1;min-width:0}
+  .ask .t{font-weight:600}
+  .ask .m{font-size:13px;margin-top:2px;line-height:1.5}
+  .ask .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .ask .facts{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:8px;font-size:13px}
+  .ask .facts span{color:var(--ink-2)}
+  .ask.swap{background:var(--lila-bg)}
+  .ask .done2{font-size:13px;margin-top:8px}
+  .dayh{padding:9px 16px;font-size:13px;font-weight:600;color:var(--ink-2);background:var(--sunken);border-top:1px solid var(--line-2)}
+  .dayh:first-of-type{border-top:0}
+  .sh{display:flex;gap:14px;align-items:center;padding:12px 16px}
+  .sh .b{flex:1;min-width:0}
+  .sh .tm{font-weight:600}
+  .sh .m{font-size:13px;margin-top:2px}
+  .sh .st{flex:none;font-size:13px;color:var(--ink-2);text-align:right}
+  .kv2{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px 16px;padding:14px 16px;font-size:14px}
+  .kv2>span{color:var(--ink-2)}
+  .side .row3{display:flex;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line-2);font-size:14px}
+  .side .row3:first-of-type{border-top:0}
+  .side .row3 .b{flex:1;min-width:0}
+  .side .row3 .m{font-size:12px;margin-top:2px}
+  .side .row3 .av{width:34px;height:34px;font-size:11px}
+  .ok2{color:var(--brand);font-weight:700}
+  .note3{padding:12px 16px;font-size:13px;color:var(--ink-2);line-height:1.5}
+  .chatp{padding:12px 16px;border-top:1px solid var(--line-2);font-size:13px}
+  .chatp b{font-weight:600}
+  .chatp .w{font-size:11px;color:var(--ink-3)}
+  .bottom{display:flex;gap:10px;justify-content:flex-start;margin:6px 0 20px}
+  body.e .ask.swap{background:var(--tint)}
+  body.e .ask .t .tip{vertical-align:-3px;margin-left:4px}
+  body.e .bottom .cant{color:var(--alert)}
+  body.e .tline{display:grid;grid-template-columns:minmax(0,1fr) 92px 92px;gap:10px;align-items:end;padding:8px 0;border-top:1px solid var(--line-2)}
+  body.e .tline:first-of-type{border-top:0}
+  body.e .tline .d{font-size:14px;color:var(--ink);padding-bottom:9px}
+  body.e .tline .d small{display:block;color:var(--ink-3);font-size:12px}
+  body.e .tline .field{margin:0}
+  body.e .tline .d small{white-space:nowrap}
+  @media (max-width:520px){body.e .tline{grid-template-columns:minmax(0,1fr) 72px 72px;gap:8px}}
+  /* Vensters in het patroon van het bedrijf: dialog > .dh / .db / .df */
+  body.e .vdlg .db{color:var(--ink-2)}
+  body.e .vdlg .field input,body.e .vdlg .field textarea{width:100%;border:1px solid #d6d1c5;border-radius:9px;padding:8px 10px;font:inherit;font-size:14px;background:#fff;color:var(--ink)}
+  body.e .vdlg .field .dd{display:block}
+  body.e .vdlg .field .dd > button{width:100%;justify-content:space-between}
+  body.e .vdlg .field .dd .popmenu{left:0;right:auto;min-width:100%}
+  body.e .vdlg .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+  body.e .vdlg .note{font-size:13px;color:var(--ink-3);margin:-4px 0 12px}
+  body.e .vdlg .note.hl{color:var(--ink);background:var(--brand-soft);border-radius:8px;padding:8px 10px;margin:4px 0 12px}
+  body.e .vdlg .opt{align-items:flex-start;cursor:pointer}
+  body.e .vdlg .opt b{color:var(--ink);font-weight:600}
+  body.e .vdlg .pdm{color:var(--ink-3);font-size:13px}
+  body.e .vdlg input[type=radio],body.e .vdlg input[type=checkbox]{margin-top:3px;accent-color:var(--brand);flex:none}
+  body.e .vdlg .lst{margin:0 0 12px;padding:0;list-style:none;font-size:14px}
+  body.e .vdlg .lst li{padding:8px 0;border-top:1px solid var(--line-2)}
+  body.e .vdlg .lst li:first-child{border-top:0}
+  body.e .vdlg .lst b{display:block;color:var(--ink);font-weight:600;font-size:13px}
+  body.e .vdlg .dh .tip{margin-left:6px}
+  @media (max-width:520px){body.e .vdlg .two{grid-template-columns:minmax(0,1fr)}}
+
+  @media (max-width:1023px){.lay{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:640px){
+    .khead{flex-wrap:wrap}.khead > div:nth-child(2){flex:1;min-width:0}.khead .r{width:100%;margin-left:0}.khead h1{font-size:20px}
+    .kv2{grid-template-columns:minmax(0,1fr);gap:2px 0}.kv2>span{font-size:12px;margin-top:8px}
+    .sh{flex-wrap:wrap}.sh .st{width:100%;text-align:left}
+  }
+</style>
+</head>
+<body class="e" data-party="sven" data-page="klus" data-title="Klus">
+<!--
+  F4 Klusdetail, met shifts (F4 10) en de nieuwe flow.
+  - Kop: project, bedrijf, dagen, en de stand van de klus: Ingepland (nog niet bevestigd) of Vast.
+  - Wat er nu van je gevraagd wordt: per regel een stand en een knop. Hier: een vraag om te wisselen, tekenen, gegevens aanvullen.
+  - Een vraag om te wisselen: Meers vraagt of hij op wo 13 naar Theater Tour wil. Tot hij ja zegt en Meers kiest, blijft hij waar hij staat.
+  - Je shifts: per dag, met de stand per shift.
+  - Rechts: contact op de werkplek, het dossier (werk van het bedrijf, houdt de klus niet tegen), documenten, certificaten.
+  - De afspraken staan volledig, met prijs. In een lijst staan nooit bedragen; hier wel.
+  - Onderaan: Afmelden (per shift, zonder reden, met de keuze iemand voor te dragen) en Ik kan toch niet.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <div class="crumbs"><a class="linkbtn" href="../sven/klussen.html" data-page="klussen">← Klussen</a></div>
+      <div class="khead"><span class="pm">AR</span>
+        <div><h1>Andre Rieu</h1><div class="m">Meers EventSupport · MECC, Maastricht · ma 11 tot wo 13 jan · Podiumbouwer</div></div>
+        <div class="r"><span class="pill p-grey" id="kst">Ingepland</span><span class="tip" tabindex="0" data-help="standen">?<span class="tipbox">Meers zette je op een plek. De planning is nog niet bevestigd. Zodra Meers bevestigt, staat er Vast.</span></span></div></div>
+
+      <div class="lay">
+        <div>
+          <section class="card">
+            <div class="ch"><h2>Wat er nu van je gevraagd wordt</h2><span class="muted" id="askn">3</span></div>
+            <div class="ask swap" id="swap"><div class="h"><span class="sic" style="background:#fff;color:var(--lila)"><svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg></span>
+              <div class="b"><div class="t">Wil je op wo 13 jan naar Theater Tour? <span class="tip" tabindex="0" data-help="klus-wisselen">?<span class="tipbox">Ja zeggen betekent nog niet dat je wisselt. Meers kiest; tot dan blijf je op Andre Rieu.</span></span></div>
+                <div class="m">Meers EventSupport vraagt het. Antwoord graag voor do 7 jan. Zeg je nee, dan blijf je gewoon op Andre Rieu.</div>
+                <div class="facts"><div><span>Tijd</span> 08:00 tot 18:00, zelfde als nu</div><div><span>Plek</span> Theater Zuidplein, Rotterdam</div><div><span>Hotel</span> niet nodig</div></div>
+                <div class="acts"><button class="btn primary sm" type="button" onclick="swap(true)">Ja, dat kan</button><button class="btn sm" type="button" onclick="swap(false)">Nee, ik blijf liever</button></div></div></div></div>
+            <div class="ask"><div class="h"><span class="sic" style="background:var(--pink-bg);color:var(--pink)"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span>
+              <div class="b"><div class="t">Teken de opdrachtbevestiging</div><div class="m">Meers tekende op ma 4 jan. Hoort bij je dossier; je klus gaat ook door zonder.</div></div>
+              <a class="btn sm" href="../sven/tekenen.html#doc" data-page="tekenen">Tekenen</a></div></div>
+            <div class="ask"><div class="h"><span class="sic" style="background:var(--sky-bg);color:var(--sky)"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/></svg></span>
+              <div class="b"><div class="t">Vul je ondernemersgegevens aan</div><div class="m">Meers vraagt ze voor je dossier: je klanten dit jaar en of je een eigen verzekering hebt. Vijf minuten.</div></div>
+              <a class="btn sm" href="../sven/paspoort.html" data-page="paspoort">Aanvullen</a></div></div>
+          </section>
+
+          <section class="card">
+            <div class="ch"><h2>Je shifts</h2><span class="muted">3</span></div>
+            <div class="dayh">Maandag 11 januari</div>
+            <div class="sh"><div class="b"><div class="tm">08:00 tot 18:00</div><div class="m">Opbouw · Hal 1 · Podiumbouwer</div></div><div class="st">Nog niet bevestigd</div></div>
+            <div class="dayh">Dinsdag 12 januari</div>
+            <div class="sh"><div class="b"><div class="tm">08:00 tot 18:00</div><div class="m">Opbouw · Hal 1 · Podiumbouwer</div></div><div class="st">Nog niet bevestigd</div></div>
+            <div class="dayh">Woensdag 13 januari</div>
+            <div class="sh"><div class="b"><div class="tm">08:00 tot 18:00</div><div class="m">Opbouw · Hal 1 · Podiumbouwer</div></div><div class="st" id="wo13">Nog niet bevestigd · Meers vraagt je te wisselen</div></div>
+            <div class="note3" style="border-top:1px solid var(--line-2)"><button class="linkbtn" type="button" data-dlg="dlg-time">Andere tijden voorstellen</button></div>
+          </section>
+
+          <section class="card">
+            <div class="ch"><h2>De afspraken</h2><span class="pill p-brand" style="margin-left:8px">Vaste afspraak</span></div>
+            <div class="kv2">
+              <span>Afspraak</span><b style="font-weight:500">Podium en heftruck, voor Podiumbouwer en Heftruckchauffeur</b>
+              <span>Prijs</span><div>€&nbsp;40,00 per uur</div>
+              <span>Toeslagen</span><div>avond, nacht en weekend + 25%</div>
+              <span>Reiskosten</span><div>€&nbsp;0,23 per km</div>
+              <span>Betaling</span><div>factuur binnen 14 dagen</div>
+              <span>Bevestigd</span><div>door jou op zo 3 jan, 14:22</div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="ch"><h2>Projectchat</h2><a class="btn sm ghost" style="margin-left:auto" href="../sven/berichten.html" data-page="berichten">Naar de chat</a></div>
+            <div class="chatp"><b>Jeroen Kok</b> · Parkeren bij de P3, laad en los aan de achterkant van hal 1. 🚚 <div class="w">vandaag 09:12</div></div>
+            <div class="chatp"><b>Lisa de Wit</b> · Wie neemt er een slagmoersleutel mee? <div class="w">vandaag 09:40</div></div>
+            <div class="note3" style="border-top:1px solid var(--line-2)">Werkinstructies horen in de opdracht, niet in de chat. Niets uit de chat komt in een dossier.</div>
+          </section>
+
+          <div class="bottom"><button class="btn" type="button" data-dlg="dlg-off">Afmelden</button><button class="btn ghost cant" type="button" data-dlg="dlg-cant">Ik kan toch niet</button></div>
+        </div>
+
+        <div class="side">
+          <section class="card">
+            <div class="ch"><h2>Op de werkplek</h2></div>
+            <div class="row3"><span class="av av-pink">JK</span><div class="b"><b>Jeroen Kok</b><div class="m">projectleider · 06 12 34 56 78</div></div><a class="btn sm" href="tel:+31612345678">Bellen</a></div>
+            <div class="row3"><div class="b"><b>MECC Maastricht</b><div class="m">Forum 100, Maastricht · ingang hal 1, P3</div></div><a class="btn sm" href="#" onclick="proefSay('De route opent in je kaarten-app.');return false">Route</a></div>
+          </section>
+          <section class="card">
+            <div class="ch"><h2>Je dossier <span class="tip" tabindex="0" data-help="dossier">?<span class="tipbox">Het dossier is werk van Meers. Het legt vast hoe jullie samenwerken. Het houdt je klus niet tegen.</span></span></h2></div>
+            <div class="note3">Meers EventSupport werkt aan je dossier. Jij levert alleen je ondernemersgegevens aan.</div>
+          </section>
+          <section class="card">
+            <div class="ch"><h2>Documenten</h2></div>
+            <div class="row3"><div class="b"><b>Opdrachtbevestiging</b><div class="m">Meers tekende · wacht op jou</div></div><a class="btn sm" href="../sven/tekenen.html#doc" data-page="tekenen">Tekenen</a></div>
+            <div class="row3"><div class="b"><b>Veiligheidsinstructie MECC</b><div class="m">pdf · toegevoegd door Meers</div></div><a class="btn sm ghost" href="#" onclick="proefSay('Het document opent.');return false">Openen</a></div>
+          </section>
+          <section class="card">
+            <div class="ch"><h2>Certificaten</h2></div>
+            <div class="row3"><span class="ok2">✓</span><div class="b"><b>VCA Basis</b><div class="m">geldig tot 28 jan, na de klus</div></div></div>
+          </section>
+        </div>
+      </div>
+
+      <dialog id="dlg-off" class="vdlg" style="width:min(500px,92vw)"><div class="dh">Afmelden <span class="tip" tabindex="0" data-help="klus-afmelden">?<span class="tipbox">Per shift, zonder reden. Meers krijgt een melding en de plekken komen open.</span></span></div><div class="db">
+        <p>Kies de shifts waarvoor je je afmeldt. Je hoeft geen reden te geven.</p>
+        <label class="opt"><input type="checkbox" name="off" value="ma 11 jan"><span>ma 11 jan · 08:00 tot 18:00</span></label>
+        <label class="opt"><input type="checkbox" name="off" value="di 12 jan"><span>di 12 jan · 08:00 tot 18:00</span></label>
+        <label class="opt"><input type="checkbox" name="off" value="wo 13 jan" checked><span>wo 13 jan · 08:00 tot 18:00</span></label>
+        <div class="field" style="margin-top:12px"><span>Iemand voordragen</span><select class="sel" id="off-who" aria-label="Iemand voordragen"><option>Niemand</option><option>Kees Bos</option><option>Rik Bakker</option></select></div>
+        <p class="note">Mag, hoeft niet. Meers kiest zelf of het die persoon vraagt.</p>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="off-ok">Afmelden</button></div></dialog>
+
+      <dialog id="dlg-cant" class="vdlg" style="width:min(500px,92vw)"><div class="dh">Ik kan toch niet <span class="tip" tabindex="0" data-help="klus-kan-toch-niet">?<span class="tipbox">Voor als je de hele klus niet kunt doen, bijvoorbeeld door ziekte. Al je shifts komen open.</span></span></div><div class="db">
+        <p>Al je shifts op Andre Rieu komen open: ma 11, di 12 en wo 13 jan. Meers EventSupport krijgt je bericht en een melding.</p>
+        <label class="field"><span>Bericht aan Meers EventSupport</span><textarea id="cant-msg" rows="3" placeholder="Bijvoorbeeld: ik ben ziek"></textarea></label>
+        <p class="note">Een bericht is nodig, zodat Meers weet wat er is. Het komt niet in je dossier.</p>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn danger" type="button" id="cant-ok" disabled>Ik kan toch niet</button></div></dialog>
+
+      <dialog id="dlg-time" class="vdlg" style="width:min(520px,92vw)"><div class="dh">Andere tijden voorstellen <span class="tip" tabindex="0" data-help="klus-andere-tijden">?<span class="tipbox">Tot Meers akkoord geeft, gelden de shifts zoals ze zijn.</span></span></div><div class="db">
+        <p>Pas de tijden aan van de shift waar je iets anders wilt. Meers ziet je voorstel naast de tijden van nu.</p>
+        <div class="tline"><div class="d">ma 11 jan<small>nu 08:00 tot 18:00</small></div><label class="field"><span>Begin</span><input type="text" value="08:00" data-was="08:00"></label><label class="field"><span>Eind</span><input type="text" value="18:00" data-was="18:00"></label></div>
+        <div class="tline"><div class="d">di 12 jan<small>nu 08:00 tot 18:00</small></div><label class="field"><span>Begin</span><input type="text" value="08:00" data-was="08:00"></label><label class="field"><span>Eind</span><input type="text" value="18:00" data-was="18:00"></label></div>
+        <div class="tline"><div class="d">wo 13 jan<small>nu 08:00 tot 18:00</small></div><label class="field"><span>Begin</span><input type="text" value="08:00" data-was="08:00"></label><label class="field"><span>Eind</span><input type="text" value="18:00" data-was="18:00"></label></div>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="time-ok" disabled>Voorstel sturen</button></div></dialog>
+
+      <div class="dev"><b>Hoe de klus werkt</b>
+        <ul>
+          <li><b>Wisselen</b>: Ja, dat kan betekent niet dat hij wisselt. Meers kiest; tot dan blijft hij op Andre Rieu. Zegt hij nee, dan verdwijnt de vraag.</li>
+          <li><b>Tekenen en gegevens</b> zijn voor het dossier. De klus gaat door zonder; het dossier is werk van het bedrijf (besloten in het ontwerp van Uitvragen).</li>
+          <li><b>Afmelden</b> kan per shift, zonder reden. Iemand voordragen mag; Sven ziet nooit of Meers die persoon al kent (R.3).</li>
+          <li><b>Andere tijden voorstellen</b> opent een venster met de drie shifts; Voorstel sturen gaat aan zodra een tijd anders is. <b>Ik kan toch niet</b> vraagt een bericht en zet alle shifts open; de knop is rood omdat het niet terug kan.</li>
+          <li><b>Op de werkplek</b>: de projectleider met zijn telefoon, en de plek met een route. <b>Te bespreken:</b> parkeren als eigen veld (open punt van eerder).</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script>
+  // Een knop met data-dlg opent dat venster; data-close (proef.js) sluit het.
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-dlg]'); if (!b) return; e.preventDefault(); const d = document.getElementById(b.dataset.dlg); if (d) d.showModal(); });
+
+  const $=id=>document.getElementById(id);
+  $('off-ok').onclick=()=>{ const d=[...document.querySelectorAll('#dlg-off input[name=off]:checked')].map(x=>x.value);
+    if(!d.length){ proefSay('Kies minstens een shift.'); return; }
+    $('dlg-off').close(); proefSay('Je bent afgemeld voor '+d.join(', ')+'. Meers krijgt een melding.'); };
+  $('cant-msg').oninput=e=>$('cant-ok').disabled=!e.target.value.trim();
+  $('cant-ok').onclick=()=>{ $('dlg-cant').close(); $('kst').textContent='Afgemeld'; proefSay('Meers EventSupport krijgt je bericht. Je shifts komen open.'); };
+  document.querySelectorAll('#dlg-time input').forEach(i=>i.oninput=()=>$('time-ok').disabled=![...document.querySelectorAll('#dlg-time input')].some(x=>x.value.trim()!==x.dataset.was));
+  $('time-ok').onclick=()=>{ $('dlg-time').close(); proefSay('Je voorstel staat bij Meers EventSupport. Tot het akkoord geeft, gelden de tijden van nu.'); };
+  function swap(yes){
+    const s=document.getElementById('swap');
+    if(yes){
+      s.querySelector('.acts').outerHTML='<div class="done2"><b>Je zei ja.</b> Meers kiest. Tot dan blijf je op Andre Rieu. <button class="linkbtn" type="button" onclick="location.reload()">Toch niet</button></div>';
+      document.getElementById('wo13').textContent='Nog niet bevestigd · je zei ja op wisselen, Meers kiest';
+      proefSay('Meers EventSupport krijgt je ja op de vraag om te wisselen.');
+    } else {
+      s.remove(); document.getElementById('askn').textContent='2';
+      document.getElementById('wo13').textContent='Nog niet bevestigd';
+      proefSay('Meers weet dat je liever op Andre Rieu blijft.');
+    }
+  }
+</script>
+</body>
+</html>

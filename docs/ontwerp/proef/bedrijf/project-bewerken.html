@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Project bewerken (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  body.e .pagehead .sub{color:var(--ink-3);font-size:14px;margin-top:4px}
+  /* A changed field gets a quiet brand line on the left of its label, so you see what you touched. */
+  body.e .f.changed > label,body.e .f.changed > .lbl{color:var(--brand)}
+  body.e .f.changed input,body.e .f.changed .seg,body.e .f.changed .dd-btn{border-color:var(--brand)}
+  body.e .datenote{grid-column:1/-1;display:flex;gap:10px;align-items:flex-start;background:var(--tint);border:1px solid var(--tint-line);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--ink-2)}
+  body.e .datenote svg{flex:none;margin-top:2px;color:var(--brand)}
+  body.e .datenote[hidden]{display:none}
+  body.e #begroting-f.flash input{box-shadow:0 0 0 3px var(--brand-soft)}
+  body.e .sticky .acts{display:flex;gap:8px;flex:none}
+  body.e .sticky .cnt-l{font-weight:600}
+  @media (max-width:700px){
+    body.e .form .fgrid{grid-template-columns:minmax(0,1fr)}
+    body.e .form .fgrid .f.full{grid-column:auto}
+    body.e .sticky .acts{width:100%}
+    body.e .sticky .acts .btn{flex:1;justify-content:center}
+  }
+</style>
+</head>
+<body class="e" data-party="bedrijf" data-page="project-bewerken" data-title="Project bewerken">
+<!--
+  Project bewerken. Bron: docs/paginas/E03-project-aanmaken.md in de stand bewerken (Opzet, Meer en Kosten linken hierheen).
+  - Dezelfde kaarten als Project aanmaken, met alles van Festival Zuid ingevuld. Begin met een eerder project valt weg.
+  - Vaste balk onderaan: Annuleren gaat terug naar Opzet; Opslaan staat uit tot je iets verandert en telt de wijzigingen.
+  - Verandert een datum, dan schuiven de shifts mee en krijgen gevraagde mensen en wie er staat bericht.
+  - #begroting springt naar de begroting en zet de focus erin (Kosten, Wijzigen).
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+
+      <div class="top-crumb"><a href="../bedrijf/projecten.html" data-page="projecten">Projecten</a> / <a href="../bedrijf/project-opzet.html" data-page="project-opzet">Festival Zuid</a> / <b>Project bewerken</b></div>
+      <div class="pagehead"><div><h1>Project bewerken</h1><div class="sub">Festival Zuid · FZ-2027</div></div></div>
+
+      <div class="dev"><b>Over dit scherm</b>
+        Dezelfde velden als Project aanmaken, met alles ingevuld. Wat je verandert, krijgt een paarse lijn, en de balk onderaan telt het. Opslaan staat uit tot er iets veranderd is. Verander je een datum, dan schuiven de shifts mee en zegt Kordis wie er bericht krijgt. Annuleren gaat zonder te bewaren terug naar Opzet.
+      </div>
+
+      <form class="form" id="pform" onsubmit="return false">
+        <section class="card">
+          <div class="ch"><h2>Het project</h2></div>
+          <div class="cb fgrid">
+            <div class="f full"><label for="f-name">Naam</label><input id="f-name" type="text" value="Festival Zuid"></div>
+            <div class="f"><label for="f-from">Eerste dag</label><input id="f-from" class="dt" type="date" value="2027-01-15"></div>
+            <div class="f"><label for="f-to">Laatste dag</label><input id="f-to" class="dt" type="date" value="2027-01-17"><div class="help">Met op- en afbouw.</div></div>
+            <div class="datenote" id="datenote" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span><b>De shifts schuiven mee.</b> Gevraagde mensen en wie er staat krijgen bericht van de nieuwe datum.</span></div>
+            <div class="f"><label for="f-ref">Eigen referentie<span class="opt">(optioneel)</span></label><input id="f-ref" type="text" value="FZ-2027"></div>
+            <div class="f"><label for="f-client">Eindklant<span class="opt">(optioneel)</span></label><input id="f-client" type="text" value="Gemeente Eindhoven"></div>
+            <div class="f full" id="f-stand"><span class="lbl">Stand <span class="tip" tabindex="0" data-help="stand-project">?<span class="tipbox">Optie: je opdrachtgever heeft nog niet ja gezegd. Je kunt al uitvragen en voorlopig inplannen; mensen zien dat het een optie is. Zet hem op Bevestigd zodra je opdrachtgever ja zegt.</span></span></span>
+              <div class="seg" data-seg><button type="button" class="on">Optie</button><button type="button">Bevestigd door je opdrachtgever</button></div></div>
+            <div class="f" id="begroting-f"><label for="begroting">Begroting voor inhuur<span class="opt">(optioneel)</span> <span class="tip" tabindex="0" data-help="begroting-raming">?<span class="tipbox">Wat je aan zzp'ers en leveranciers wilt uitgeven, zonder btw. Kosten zet de raming uit je afspraken hiertegen af. Alleen eigenaar en planner zien dit.</span></span></label><div class="money"><span>€</span><input id="begroting" type="text" inputmode="decimal" value="6.500,00"></div></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="ch"><h2>Waar</h2></div>
+          <div class="cb fgrid">
+            <div class="f"><label for="f-loc">Locatie<span class="opt">(optioneel)</span></label><input id="f-loc" type="text" value="Park Zuid"></div>
+            <div class="f"><label for="f-city">Plaats<span class="opt">(optioneel)</span></label><input id="f-city" type="text" value="Eindhoven"></div>
+            <div class="f full"><label for="f-addr">Adres<span class="opt">(optioneel)</span> <span class="tip" tabindex="0" data-help="reiskosten">?<span class="tipbox">Met een adres rekent Kosten de kilometers en reisuren uit vanaf het vertrekadres van iedereen. Mensen zien het adres pas als ze op het project staan.</span></span></label><input id="f-addr" type="text" value="Parkweg 12, 5611 AB"></div>
+            <div class="f"><label>Werkland</label><select class="sel"><option>Nederland</option><option>België</option><option>Duitsland</option></select><div class="help">Een ander land zet de regels voor het buitenland aan.</div></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="ch"><h2>Wie er leidt</h2></div>
+          <div class="cb fgrid">
+            <div class="f full"><label>Projectleider<span class="opt">(optioneel)</span> <span class="tip" tabindex="0" data-help="wie-ziet-wat">?<span class="tipbox">Een collega met toegang Projectleider. Hij ziet en doet alleen wat bij zijn eigen projecten hoort.</span></span></label><select class="sel"><option>Jeroen Kok</option><option>Pascal Meers</option><option>Lisa de Wit</option><option>Geen</option></select></div>
+            <div class="f full"><span class="lbl">Contact op locatie<span class="opt">(optioneel)</span> <span class="tip" tabindex="0" data-help="project-aanmaken">?<span class="tipbox">Wie mensen op de dag bellen. Een collega of iemand buiten Kordis. Mensen zien dit pas als ze op het project staan.</span></span></span></div>
+            <div class="f"><label for="f-cn">Naam</label><input id="f-cn" type="text" value="Jeroen Kok"></div>
+            <div class="f"><label for="f-ct">Telefoon</label><input id="f-ct" type="text" value="06 12 34 56 78"></div>
+            <div class="f full"><label for="f-ce">E-mail</label><input id="f-ce" type="text" value="jeroen@meers-events.nl"></div>
+          </div>
+        </section>
+      </form>
+
+      <div class="sticky form" id="bar"><span id="bar-l" class="m">Nog niets veranderd</span><span class="acts"><a class="btn" href="../bedrijf/project-opzet.html" data-page="project-opzet">Annuleren</a><button class="btn primary" type="button" id="save" disabled>Opslaan</button></span></div>
+
+      <div class="dev" style="margin-top:18px"><b>Hoe het werkt</b>
+        <ul>
+          <li>Elk veld onthoudt zijn waarde van bij het openen. Zet je iets terug, dan telt het niet meer als wijziging.</li>
+          <li>Een andere eerste of laatste dag: de shifts schuiven mee met de periode. Wie gevraagd is of op een plek staat, krijgt bericht van de nieuwe datum. Bij mensen van een leverancier gaat dat via de leverancier.</li>
+          <li>Opslaan: een melding, daarna terug naar Opzet.</li>
+          <li>Kosten, Wijzigen bij de begroting opent dit scherm op de begroting, met de cursor erin.</li>
+        </ul>
+      </div>
+
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script>
+  (() => {
+    const form = document.getElementById('pform');
+    const save = document.getElementById('save');
+    const barL = document.getElementById('bar-l');
+    const note = document.getElementById('datenote');
+    // Each field remembers its first value; a change counts until you set it back.
+    const fields = [...form.querySelectorAll('input[type=text],input[type=date]')].map((el) => ({ el, f: el.closest('.f'), v: el.value, get: () => el.value }));
+    form.querySelectorAll('select.sel').forEach((el) => fields.push({ el, f: el.closest('.f'), v: el.selectedIndex, get: () => el.selectedIndex }));
+    const seg = form.querySelector('[data-seg]');
+    const segOn = () => [...seg.querySelectorAll('button')].findIndex((b) => b.classList.contains('on'));
+    fields.push({ el: seg, f: seg.closest('.f'), v: segOn(), get: segOn });
+    const update = () => {
+      let n = 0;
+      fields.forEach((x) => { const c = x.get() !== x.v; x.f.classList.toggle('changed', c); if (c) n++; });
+      note.hidden = !fields.some((x) => x.el.classList.contains('dt') && x.get() !== x.v);
+      save.disabled = !n;
+      save.textContent = n ? `Opslaan (${n})` : 'Opslaan';
+      barL.innerHTML = n ? `<span class="cnt-l">${n === 1 ? '1 wijziging' : n + ' wijzigingen'}</span>` : 'Nog niets veranderd';
+      barL.classList.toggle('m', !n);
+    };
+    form.addEventListener('input', update);
+    form.addEventListener('change', update);
+    seg.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { seg.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); update(); }));
+    save.addEventListener('click', () => {
+      save.disabled = true;
+      window.proefSay(note.hidden ? 'Het project is opgeslagen.' : 'Het project is opgeslagen. De shifts zijn mee geschoven en de mensen krijgen bericht.');
+      setTimeout(() => { location.href = '../bedrijf/project-opzet.html'; }, 1400);
+    });
+    // From Kosten: #begroting jumps to the budget and puts the cursor in it.
+    const toBudget = () => {
+      if (location.hash !== '#begroting') return;
+      const f = document.getElementById('begroting-f');
+      f.scrollIntoView({ block: 'center' });
+      const i = document.getElementById('begroting');
+      i.focus({ preventScroll: true }); i.select();
+      f.classList.add('flash'); setTimeout(() => f.classList.remove('flash'), 1600);
+    };
+    // After load, so the late layout (menu, fonts) and the browser's own jump to the anchor do not move it.
+    if (document.readyState === 'complete') setTimeout(toBudget, 50); else addEventListener('load', () => setTimeout(toBudget, 50));
+    addEventListener('hashchange', toBudget);
+  })();
+</script>
+</body>
+</html>

@@ -41,6 +41,7 @@ Na het inloggen, uit het menu, of van de lijst met wat er nog nodig is bij een k
 - **Laden en mislukt** volgens de leeswijzer.
 - **Een upload mislukt.** De melding zegt waarom: te groot, verkeerd soort bestand, geen verbinding. Wat is ingevuld blijft staan.
 - **Een medewerker of collega.** Alleen de blokken Kop en Certificaten. Bovenaan de kaart Certificaten staat waarom de rest er voor hem niet staat. Heeft hij nog geen certificaat, dan zegt de kaart dat eerst, met de zin waarom de rest er niet staat als tweede regel in hetzelfde blok, en herhaalt de kop het niet. Geen intake, geen voorwaarden, geen verzekeringen: die horen bij een onderneming.
+- **Rollen die je mag doen (28-12, uit de proef).** Bij een medewerker of collega staat naast de certificaten een blok Rollen die je mag doen: per rol van het bedrijf of hij de certificaten heeft die de rol vraagt, met dezelfde regel als Inplannen (J2). Een rol waarvoor iets mist, noemt wat er mist. Bovenaan staan drie tegels: Certificaten, Verloopt binnenkort, en Rollen die je mag doen als aantal van het totaal. Geen groen of oranje: wat mist of bijna verloopt is donker. Zie `docs/ontwerp/proef/bedrijf/paspoort.html`.
 - **Een zzp'er die zelf inhuurt.** Dezelfde pagina. Zijn projecten staan in het menu.
 
 ## 6. Gegevens

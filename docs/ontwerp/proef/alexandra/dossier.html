@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Dossier Tom Smit (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  .phd{display:flex;gap:14px;align-items:center;margin:4px 0 16px;flex-wrap:wrap}
+  .phd .av{width:52px;height:52px;font-size:17px}
+  .phd h1{margin:0;font-size:22px}
+  .phd > div:nth-child(2){min-width:0;flex:1 1 280px}
+  .phd .acts{margin-left:auto;display:flex;gap:8px}
+  .crumbs{display:flex;gap:16px;flex-wrap:wrap}
+  details.acc{border-top:1px solid var(--line-2)}
+  details.acc:first-of-type{border-top:0}
+  details.acc > summary{list-style:none;display:flex;gap:12px;align-items:center;padding:13px 16px;cursor:pointer}
+  details.acc > summary::-webkit-details-marker{display:none}
+  details.acc > summary:hover .t{color:var(--brand)}
+  details.acc > summary .chev{flex:none;transition:transform .15s;color:var(--ink-3)}
+  details.acc[open] > summary .chev{transform:rotate(90deg)}
+  details.acc > summary .r{margin-left:auto;flex:none}
+  details.acc .body{padding:0 16px 14px 42px}
+  .gsum{font-size:12px;color:var(--ink-2);padding:10px 16px;border-bottom:1px solid var(--line-2);background:var(--sunken)}
+  .dirm{display:none}
+  .dir{font-size:12px;color:var(--ink-2);white-space:nowrap}
+  .gp-employment .dir{color:var(--ink);font-weight:600}
+  .gp-employment .dir::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink);margin-right:6px;vertical-align:1px}
+  .qa{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line-2);font-size:13px}
+  .qa:first-child{border-top:0}
+  .qn{color:var(--ink-3);font-size:12px;padding-top:1px}
+  .qq{color:var(--ink-2)}
+  .qv{margin-top:2px;font-weight:500}
+  .qo{margin-top:4px;font-size:12px;color:var(--ink-3)}
+  .outc{padding:16px}
+  .outc .out{font-size:13px;padding:4px 12px}
+  .outc .s{margin:10px 0 0;font-size:14px}
+  .outc .s b{font-weight:600}
+  .outc .meta{margin-top:10px;font-size:12px;color:var(--ink-2)}
+  details.why > summary{list-style:none;cursor:pointer;padding:12px 16px;border-top:1px solid var(--line-2);font-size:13px;color:var(--brand);display:flex;gap:8px;align-items:center}
+  details.why > summary::-webkit-details-marker{display:none}
+  details.why .w{padding:0 16px 14px 38px;font-size:13px;color:var(--ink-2);line-height:1.55}
+  .att{padding:14px 16px;font-size:13px}
+  .att .lbl{font-size:12px;color:var(--ink-3);margin:12px 0 4px}
+  .att .lbl:first-child{margin-top:0}
+  .clause{border-left:3px solid var(--brand);background:var(--brand-soft);padding:10px 12px;margin-top:4px}
+  .clause .inc{margin-top:8px;font-size:12px;color:var(--brand);font-weight:600}
+  .sub3 .lbl{font-size:12px;color:var(--ink-3);padding:12px 16px 4px}
+  .sub3 .kv{padding-top:0}
+  .docr{display:flex;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line-2)}
+  .docr:first-of-type{border-top:0}
+  .docr .b{flex:1;min-width:0}
+  .docr .t{font-weight:600;font-size:14px}
+  .docr .m{font-size:12px}
+  @media (max-width:700px){.phd .acts{margin-left:0;width:100%}.phd .acts .btn{flex:1}details.acc .body{padding-left:16px}details.acc > summary .r{display:none}.dirm{display:inline !important}.qa{grid-template-columns:1fr;gap:2px}}
+
+  .steps4{display:flex;gap:0;padding:14px 16px}
+  .steps4 .s{flex:1;display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink-3)}
+  .steps4 .s i{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:700;flex:none;background:#fff}
+  .steps4 .s.on{color:var(--ink);font-weight:600}
+  .steps4 .s.on i{background:var(--brand);border-color:var(--brand);color:#fff}
+  .steps4 .s.ok i{background:var(--brand-soft);border-color:var(--brand-soft);color:var(--brand)}
+  .pre .gp .r,.pre .gp .dirm,.pre .gsum{display:none !important}
+  .src{display:inline-block;font-size:11px;font-weight:600;padding:1px 6px;margin-left:6px;vertical-align:1px}
+  .src.rol{background:var(--sunken);color:var(--ink-2)}
+  .src.own{background:var(--lila-bg);color:var(--lila)}
+  .confirm{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .confirm label{display:flex;gap:8px;align-items:flex-start;font-size:14px;flex:1;min-width:240px;cursor:pointer}
+  .confirm input{width:16px;height:16px;margin-top:2px;accent-color:var(--brand)}
+  .hide{display:none !important}
+  @media (max-width:700px){.steps4{flex-direction:column;gap:8px}}
+  body.e .vdlg .fl{font-size:13px;font-weight:500;color:var(--ink);margin:4px 0 6px}
+  body.e .vdlg .opt{align-items:flex-start;cursor:pointer}
+  body.e .vdlg .opt b{color:var(--ink);font-weight:600}
+  body.e .vdlg .pdm{color:var(--ink-3);font-size:13px}
+  body.e .vdlg .note{font-size:13px;color:var(--ink-3);margin:4px 0 6px}
+  body.e .vdlg input[type=radio]{margin-top:3px;accent-color:var(--brand);flex:none}
+  body.e .vdlg .field textarea{width:100%;border:1px solid #d6d1c5;border-radius:9px;padding:8px 10px;font:inherit;resize:vertical}
+  body.e .fpick{display:flex;gap:10px;align-items:center;border:1px dashed var(--line);background:var(--sunken);border-radius:9px;padding:10px 12px;margin:0 0 12px}
+  body.e .fpick .fn{flex:1;min-width:0;font-size:13px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  body.e .fpick.has{border-style:solid;background:#fff}
+  body.e .fpick.has .fn{color:var(--ink);font-weight:500}
+  body.e .fpick .ico{flex:none;font-size:10px;font-weight:700;color:var(--brand);background:var(--brand-soft);border-radius:6px;padding:4px 6px}
+  body.e .src{border-radius:6px}
+  body.e .clause{border-radius:0 8px 8px 0}
+  body.e details.acc > summary{padding:13px 20px}
+  body.e details.acc .body{padding:0 20px 14px 46px}
+  body.e .gsum{padding:10px 20px}
+  body.e .steps4{padding:14px 20px}
+  body.e .outc{padding:18px 20px}
+  body.e .docr{padding:12px 20px}
+  @media (max-width:700px){ body.e details.acc .body{padding-left:20px} }
+</style>
+</head>
+<body class="e" data-party="alexandra" data-page="dossier" data-title="Dossier">
+<!--
+  Dossier van Alexandra met Tom Smit, voor zijn klus op Andre Rieu. Alexandra is hier de opdrachtgever; Vlad Crew huurt Tom in.
+  Zelfde opbouw als het dossier van het bedrijf (E8), maar nog een concept: hier zie je hoe afronden gaat.
+  - Drie stappen bovenaan: nalezen en bevestigen, de uitkomst, vastleggen.
+  - De antwoorden staan klaar: van haar rol Podiumbouwer, en waar het om Tom gaat van zijn afspraak en zijn intake (vraag 7 tot 9, 12 en 13).
+    Bij elk antwoord de herkomst. Wijzigen kan bij elk gezichtspunt.
+  - De richting en de uitkomst verschijnen pas na Bevestigen. Groen en oranje alleen bij de uitkomst.
+  - Na vastleggen: de opdrachtbevestiging tussen Vlad Crew en Tom staat klaar om te tekenen. Tom ziet het dossier pas na vastleggen.
+  - Meers ziet dit dossier niet: het is de afspraak tussen Alexandra en Tom.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap pre" id="wrap">
+      <div class="crumbs"><a class="linkbtn" href="../alexandra/dossiers.html" data-page="dossiers">← Dossiers</a><a class="linkbtn" href="../alexandra/klus.html" data-page="klus">Naar de klus Andre Rieu</a></div>
+      <div class="phd">
+        <span class="av av-brand">TS</span>
+        <div>
+          <h1>Tom Smit · Andre Rieu</h1>
+          <div class="m">Podiumbouwer · 11 tot en met 13 jan 2027 · voor Meers EventSupport</div>
+        </div>
+        <div class="acts">
+          <div class="dd"><button class="btn" type="button" id="morebtn">Meer</button>
+            <div class="popmenu" id="moremenu" style="right:0;top:calc(100% + 6px);min-width:230px">
+              <button type="button" id="m-doc">Document toevoegen</button>
+              <hr>
+              <button type="button" class="danger" id="m-del">Concept verwijderen</button>
+            </div></div>
+        </div>
+      </div>
+
+      <section class="card">
+        <div class="steps4"><div class="s on" id="s1"><i>1</i>Nalezen en bevestigen</div><div class="s" id="s2"><i>2</i>De uitkomst</div><div class="s" id="s3"><i>3</i>Vastleggen</div></div>
+      </section>
+
+      <div class="layout">
+        <div>
+          <section class="card hide" id="outcome">
+            <div class="ch"><h2>De uitkomst <span class="tip" tabindex="0" data-help="uitkomst">?<span class="tipbox">Kordis legt vast hoe jullie het afspraken. De uitkomst is geen oordeel.</span></span></h2></div>
+            <div class="outc">
+              <span class="out out-ok">Zelfstandig</span>
+              <p class="s">Geen gezichtspunt wijst richting dienstbetrekking.</p>
+              <div class="meta" id="ometa">Vragen versie 2027.1 · bevestigd door Alexandra Vlad op 4 jan 2027</div>
+            </div>
+            <details class="why"><summary><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>Wat betekent deze uitkomst?</summary><div class="w">Zelfstandig betekent dat geen van de negen gezichtspunten richting dienstbetrekking wijst. Kordis legt vast hoe jullie het afspraken; het is geen oordeel.</div></details>
+            <div class="confirm" style="padding:0 16px 16px" id="lockbox"><span class="m" style="flex:1;min-width:240px;font-size:13px">Vastleggen maakt het dossier definitief. Daarna staat de opdrachtbevestiging klaar om te tekenen, voor jou en voor Tom.</span><button class="btn primary" type="button" onclick="lock()">Vastleggen</button></div>
+          </section>
+
+          <section class="card">
+            <div class="ch"><h2>De negen gezichtspunten <span class="tip" tabindex="0" data-help="dossier-afronden">?<span class="tipbox">De antwoorden staan klaar: van de rol, of van Tom zelf. Lees ze na en wijzig waar het voor Tom anders is.</span></span></h2><span class="muted" id="gpm">nalezen</span></div>
+            <div class="gsum">0 richting dienstbetrekking · 2 neutraal · 7 naar zelfstandigheid</div>
+            <div id="gps"></div>
+          </section>
+
+          <section class="card" id="readbar">
+            <div class="confirm" style="padding:14px 16px"><label><input type="checkbox" id="read"><span>Ik heb alles gelezen. De antwoorden van de rol Podiumbouwer gelden ook voor Tom, met zijn afspraak en zijn intake erbij.</span></label><button class="btn primary" type="button" id="conf" disabled>Bevestigen</button></div>
+          </section>
+
+          <section class="card">
+            <div class="ch"><h2>De afspraken</h2></div>
+            <div class="kv"><span class="k">Komt uit</span><span>Vaste afspraak Podium, getekend door beide op 20 okt 2026</span><span class="k">Prijs</span><span>€ 32,00 per uur</span><span class="k">Toeslag</span><span>weekend 15%</span><span class="k">Reiskosten</span><span>€ 0,21 per km</span><span class="k">Betaling</span><span>factuur aan Vlad Crew, binnen 14 dagen</span></div>
+          </section>
+
+          <section class="card sub3">
+            <div class="ch"><h2>Certificaten en intake</h2><span class="muted">zoals vandaag</span></div>
+            <div class="lbl">Rollen</div><div class="kv"><span class="k">Podiumbouwer</span><span>vraagt VCA</span></div>
+            <div class="lbl">In zijn paspoort</div><div class="kv"><span class="k">VCA</span><span>geldig tot 06-2028</span><span class="k">Heftruck</span><span>geldig tot 03-2027</span></div>
+            <div class="lbl">Ondernemers-intake</div><div class="kv"><span class="k">Ingevuld</span><span>12 okt 2026, geldig tot 12 okt 2027</span></div>
+          </section>
+
+          <section class="card" id="docs">
+            <div class="ch"><h2>Documenten</h2></div>
+            <div class="docr"><div class="b"><div class="t">Opdrachtbevestiging</div><div class="m" id="docm">komt na vastleggen · tussen Vlad Crew en Tom Smit</div></div><span class="pill p-grey" id="docp">Nog niet</span></div>
+            <div class="docr"><div class="b"><div class="t">Vaste afspraak Podium</div><div class="m">getekend door beide op 20 okt 2026</div></div><span class="pill p-brand">Getekend</span><a class="btn sm" href="../alexandra/tekenen.html" data-page="tekenen">Bekijken</a></div>
+          </section>
+        </div>
+
+        <div>
+          <section class="card">
+            <div class="ch"><h2>Dit dossier</h2></div>
+            <div class="kv"><span class="k">Stand</span><span id="stand"><span class="pill p-grey">Concept</span></span><span class="k">Opdrachtgever</span><span>Vlad Crew, Alexandra Vlad</span><span class="k">Opdrachtnemer</span><span>Smit Podiumwerk, Tom Smit</span><span class="k">Kenmerk</span><span style="font-variant-numeric:tabular-nums">KD-2027-0031-AR-PODIUM-TOMSMIT</span></div>
+          </section>
+          <section class="card">
+            <div class="ch"><h2>Waarom nu</h2></div>
+            <div class="note2" style="padding:12px 16px;font-size:13px;color:var(--ink-2);line-height:1.5">Toms eerste shift is ma 11 jan, over 7 dagen. Hij werkt ook als het dossier nog niet rond is: het dossier is jouw werk als opdrachtgever.</div>
+          </section>
+          <section class="card">
+            <div class="ch"><h2>Wie het ziet</h2></div>
+            <div class="note2" style="padding:12px 16px;font-size:13px;color:var(--ink-2);line-height:1.5">Jij, en Tom na het vastleggen. Meers EventSupport ziet dit dossier niet.</div>
+          </section>
+          <section class="card">
+            <div class="ch"><h2>Tom Smit</h2></div>
+            <div style="padding:12px 16px;font-size:13px"><a class="linkbtn" style="text-decoration:none" href="../alexandra/crew.html" data-page="crew">Naar je crew</a><br><a class="linkbtn" style="text-decoration:none" href="../alexandra/dossiers.html" data-page="dossiers">Al zijn dossiers</a></div>
+          </section>
+        </div>
+      </div>
+
+      <dialog id="dlg-doc" class="vdlg" style="width:min(500px,92vw)"><div class="dh">Document toevoegen</div><div class="db">
+        <p>Een document bij dit dossier, zoals een instructie of een extra afspraak met Tom. Het dossier zelf verandert niet.</p>
+        <div class="fl">Bestand</div>
+        <div class="fpick" id="doc-pick"><span class="ico">PDF</span><span class="fn" id="doc-fname">Een pdf, Word-bestand of foto</span><button class="btn sm" type="button" id="doc-file">Kies een bestand</button></div>
+        <label class="field"><span>Naam</span><input type="text" id="doc-name" autocomplete="off"></label>
+        <div class="fl">Wat moet Tom ermee</div>
+        <label class="opt"><input type="radio" name="doc-how" value="read" checked><span><b>Alleen lezen</b><br><span class="pdm">Tom ziet het bij zijn klus, na het vastleggen.</span></span></label>
+        <label class="opt"><input type="radio" name="doc-how" value="sign"><span><b>Laten tekenen</b><br><span class="pdm">Tom krijgt het in Te ondertekenen, na het vastleggen.</span></span></label>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="doc-ok" disabled>Toevoegen</button></div></dialog>
+
+      <dialog id="dlg-del" class="vdlg" style="width:min(480px,92vw)"><div class="dh">Concept verwijderen</div><div class="db">
+        <p>Het concept van het dossier met Tom Smit voor Andre Rieu gaat weg. Tom heeft het nog niet gezien. Zijn klus blijft staan.</p>
+        <p class="note">Je kunt daarna een nieuw dossier beginnen vanaf de klus. Na vastleggen kan verwijderen niet meer: dan trek je het in, met een reden.</p>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn danger" type="button" id="del-ok">Concept verwijderen</button></div></dialog>
+
+      <dialog id="dlg-gp" class="vdlg" style="width:min(560px,92vw)"><div class="dh" id="gp-h">Antwoord wijzigen</div><div class="db">
+        <p>Wijk je voor Tom af van de rol, dan zet Kordis erbij: <b>afgeweken van de rol</b>, met je toelichting.</p>
+        <div id="gp-qs"></div>
+        <label class="field"><span>Toelichting</span><textarea rows="2" id="gp-why" placeholder="Waarom is het voor Tom anders?"></textarea></label>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="gp-ok" disabled>Opslaan</button></div></dialog>
+
+      <div class="dev"><b>Hoe afronden werkt</b>
+        <ul>
+          <li><b>Nalezen</b>: alle antwoorden staan klaar. Van de rol, of van Tom zelf: zijn afspraak (vraag 7 tot 9) en zijn intake (12 en 13). Wijzigen kan per gezichtspunt; dan staat er afgeweken van de rol, met een toelichting.</li>
+          <li><b>Bevestigen</b> met een vinkje en een knop, niet per vraag (besloten in P.11a). Pas dan verschijnen de richting per gezichtspunt en de uitkomst.</li>
+          <li><b>Vastleggen</b> maakt het dossier definitief. Daarna kan het alleen worden ingetrokken, met een reden.</li>
+          <li><b>Vensters</b>: Wijzigen per gezichtspunt (de antwoorden en een verplichte toelichting; daarna staat er afgeweken van de rol), en in Meer: Document toevoegen en Concept verwijderen.</li>
+          <li><b>Te bespreken</b>: het bedrijf heeft nog geen eigen proef van afronden. Zelfde scherm daar, met Pascal en de rol van Meers?</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script>
+  // [title, dir, [[nr, question, answer, source, own]]]
+  const G=[
+    ['Aard en duur van de werkzaamheden','independent',[[1,'Waarvoor huur je hem in?','Voor een afgebakende klus met een begin en een eind','van de rol',0]]],
+    ['Manier waarop de werkzaamheden en werktijden zijn bepaald','neutral',[[2,'Wie bepaalt hoe hij het werk doet?','Hij zelf. Wij geven het resultaat en de veiligheidsregels van het terrein','van de rol',0],[3,'Wie bepaalt zijn werktijden?','De shifts van het project; binnen de shift deelt hij zelf in','van de rol',0]]],
+    ['Mate waarin het werk en de opdrachtnemer onderdeel zijn van de organisatie','neutral',[[4,'Hoe verhoudt dit werk zich tot dat van je eigen mensen?','Hij bouwt een eigen deel van het podium, naast mijn mensen op de loonlijst','van de rol',0],[5,'Hoe treedt hij op?','Herkenbaar als extern, met de veiligheidskleding die het terrein vraagt','van de rol',0]]],
+    ['Wel of geen verplichting om het werk persoonlijk uit te voeren','independent',[[6,'Moet hij het werk zelf doen?','Hij mag een vervanger sturen die aan de eisen van de rol voldoet','van de rol',0]]],
+    ['Manier waarop de afspraken tot stand zijn gekomen','independent',[[7,'Hoe kwam de afspraak tot stand?','Hij stelde zijn prijs en voorwaarden zelf voor, in de vaste afspraak Podium','van zijn afspraak',1]]],
+    ['Manier waarop de beloning is bepaald en wordt uitbetaald','independent',[[8,'Hoe wordt hij betaald?','Per uur, op zijn eigen factuur, binnen 14 dagen','van zijn afspraak',1]]],
+    ['Hoogte van de beloning','independent',[[9,'Wat krijgt hij?','€ 32,00 per uur, hoger dan het uurloon van je mensen op de loonlijst','van zijn afspraak',1]]],
+    ['Mate waarin de opdrachtnemer commercieel risico loopt','independent',[[10,'Herstelt hij fouten op eigen kosten?','Ja, binnen de klus','van de rol',0],[11,'Gebruikt hij eigen gereedschap?','Ja, eigen gereedschap en eigen vervoer','van de rol',0]]],
+    ['Mate waarin de opdrachtnemer zich als ondernemer gedraagt of kan gedragen','independent',[[12,'Voor hoeveel opdrachtgevers werkte hij dit jaar?','6 opdrachtgevers','van zijn intake',1],[13,'Staat hij ingeschreven en is hij verzekerd?','Ingeschreven bij de KvK, met een eigen bedrijfsaansprakelijkheid','van zijn intake',1]]],
+  ];
+  const D={independent:'Wijst naar zelfstandigheid',neutral:'Neutraal',employment:'Wijst richting dienstbetrekking'};
+  const chev='<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>';
+  document.getElementById('gps').innerHTML=G.map(([t,d,qs],gi)=>`<details class="acc gp gp-${d}"><summary>${chev}<div><div class="t">${t}</div><div class="m">${qs.length===1?'1 vraag':qs.length+' vragen'}${qs.some(q=>q[4])?' · over Tom':''}<span class="dirm"> · <span class="dir">${D[d]}</span></span></div></div><div class="r"><span class="dir">${D[d]}</span></div></summary>
+    <div class="body">${qs.map(q=>`<div class="qa"><div class="qn">Vraag ${q[0]}</div><div><div class="qq">${q[1]}</div><div class="qv">${q[2]}</div><div class="qo"><span class="src ${q[4]?'own':'rol'}" style="margin-left:0">${q[3]}</span></div></div></div>`).join('')}
+      <div style="padding-top:8px"><button class="linkbtn" type="button" onclick="editGp(${gi})">Wijzigen</button></div></div></details>`).join('');
+  const rd=document.getElementById('read'), cf=document.getElementById('conf');
+  rd.onchange=()=>cf.disabled=!rd.checked;
+  cf.onclick=()=>{
+    document.getElementById('wrap').classList.remove('pre');
+    document.getElementById('readbar').classList.add('hide');
+    document.getElementById('outcome').classList.remove('hide');
+    document.getElementById('gpm').textContent='bevestigd';
+    document.getElementById('s1').className='s ok'; document.getElementById('s2').className='s on';
+    document.getElementById('outcome').scrollIntoView({behavior:'smooth',block:'start'});
+  };
+  function lock(){
+    document.getElementById('s2').className='s ok'; document.getElementById('s3').className='s ok';
+    document.getElementById('lockbox').innerHTML='<span class="m" style="font-size:13px">Vastgelegd. De opdrachtbevestiging staat klaar om te tekenen.</span><a class="btn primary" href="../alexandra/tekenen.html" data-page="tekenen">Tekenen</a>';
+    document.getElementById('ometa').textContent='Vragen versie 2027.1 · vastgelegd door Alexandra Vlad op 4 jan 2027, 10:40';
+    document.getElementById('stand').innerHTML='<span class="pill p-brand">Vastgelegd</span>';
+    document.getElementById('docm').textContent='klaar om te tekenen · tussen Vlad Crew en Tom Smit';
+    document.getElementById('docp').className='pill p-pink'; document.getElementById('docp').textContent='Tekenen';
+    proefSay('Het dossier met Tom is vastgelegd. Tom krijgt een melding.');
+  }
+  const $=(id)=>document.getElementById(id);
+  // Document toevoegen: kies een bestand (in de proef wisselt de knop tussen twee voorbeelden), een naam en wat Tom ermee moet.
+  const FILES=[['Werkafspraken-Podium-Tom.pdf','Werkafspraken Podium'],['Plattegrond-MECC-hal-1.pdf','Plattegrond MECC hal 1']]; let fi=-1;
+  const docCheck=()=>{ $('doc-ok').disabled = fi<0 || !$('doc-name').value.trim(); };
+  $('m-doc').onclick=()=>{ fi=-1; $('doc-pick').classList.remove('has'); $('doc-fname').textContent='Een pdf, Word-bestand of foto'; $('doc-file').textContent='Kies een bestand'; $('doc-name').value=''; docCheck(); $('dlg-doc').showModal(); };
+  $('doc-file').onclick=()=>{ const prev=FILES[fi]&&FILES[fi][1]; fi=(fi+1)%FILES.length; $('doc-pick').classList.add('has'); $('doc-fname').textContent=FILES[fi][0]; $('doc-file').textContent='Ander bestand'; if(!$('doc-name').value.trim()||$('doc-name').value===prev) $('doc-name').value=FILES[fi][1]; docCheck(); };
+  $('doc-name').oninput=docCheck;
+  $('doc-ok').onclick=()=>{ const n=$('doc-name').value.trim().replace(/</g,'&lt;'), sign=document.querySelector('input[name=doc-how]:checked').value==='sign';
+    $('docs').insertAdjacentHTML('beforeend',`<div class="docr"><div class="b"><div class="t">${n}</div><div class="m">toegevoegd door jou op 4 jan 2027 · ${sign?'Tom tekent na het vastleggen':'om te lezen'}</div></div><span class="pill p-grey">${sign?'Tekenen':'Lezen'}</span></div>`);
+    $('dlg-doc').close(); proefSay(n.replace('&lt;','<')+' hoort nu bij het dossier.'); };
+  $('m-del').onclick=()=>$('dlg-del').showModal();
+  $('del-ok').onclick=()=>{ $('dlg-del').close(); proefSay('Het concept is verwijderd.'); setTimeout(()=>location.href='dossiers.html',900); };
+  // Een antwoord wijzigen, per gezichtspunt.
+  let gcur=-1;
+  window.editGp=(gi)=>{ gcur=gi; const [t,,qs]=G[gi]; $('gp-h').textContent=t;
+    $('gp-qs').innerHTML=qs.map((q,k)=>`<label class="field"><span>Vraag ${q[0]}. ${q[1]}</span><textarea rows="2" data-k="${k}">${q[2]}</textarea></label>`).join('');
+    $('gp-why').value=''; $('gp-ok').disabled=true; $('dlg-gp').showModal(); };
+  $('dlg-gp').addEventListener('input',()=>{ $('gp-ok').disabled=!$('gp-why').value.trim(); });
+  $('gp-ok').onclick=()=>{ const qs=G[gcur][2]; $('gp-qs').querySelectorAll('textarea').forEach(t=>{ const q=qs[t.dataset.k]; if(t.value.trim()!==q[2]){ q[2]=t.value.trim(); q[3]='afgeweken van de rol'; q[4]=1; } });
+    const el=document.querySelectorAll('#gps details.acc')[gcur];
+    el.querySelectorAll('.qa').forEach((qa,k)=>{ qa.querySelector('.qv').textContent=qs[k][2]; const sc=qa.querySelector('.src'); sc.textContent=qs[k][3]; sc.className='src '+(qs[k][4]?'own':'rol'); });
+    $('dlg-gp').close(); proefSay('Opgeslagen, met je toelichting.'); };
+  const mb=document.getElementById('morebtn'), mm=document.getElementById('moremenu');
+  mb.onclick=e=>{e.stopPropagation(); mm.classList.toggle('on');};
+  mm.onclick=()=>mm.classList.remove('on');
+  document.addEventListener('click',()=>mm.classList.remove('on'));
+</script>
+</body>
+</html>

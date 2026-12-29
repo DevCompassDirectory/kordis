@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Berichten (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  .inbox{display:grid;grid-template-columns:340px minmax(0,1fr);height:calc(100vh - 190px);min-height:520px;padding:0;overflow:hidden}
+  .lcol{border-right:1px solid var(--line-2);display:flex;flex-direction:column;min-height:0;min-width:0}
+  .ccol{display:flex;flex-direction:column;min-height:0;min-width:0}
+  .bhd{height:56px;flex:none;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--line-2)}
+  .bhd h2{margin:0;font-size:15px}
+  .bhd .r{margin-left:auto}
+  .lcol .bhd .dd .popmenu{right:0;left:auto}
+  .ltools{padding:10px 12px;border-bottom:1px solid var(--line-2);display:flex;flex-direction:column;gap:8px}
+  .kinds{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+  .kinds::-webkit-scrollbar{display:none}
+  .kinds button{flex:none;border:0;background:none;padding:5px 10px;border-radius:6px;font:inherit;font-size:13px;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+  .kinds button:hover{background:var(--sunken)}
+  .kinds button.on{background:var(--brand-soft);color:var(--brand);font-weight:600}
+  .ltools input{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;background:#fff}
+  .conv-list{flex:1;overflow-y:auto}
+  .citem{display:flex;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line-2);cursor:pointer;align-items:flex-start}
+  .citem:hover{background:var(--sunken)}
+  .citem.on{background:var(--brand-soft)}
+  .citem .av{width:34px;height:34px;font-size:12px;flex:none}
+  .citem .b{flex:1;min-width:0}
+  .citem .top1{display:flex;gap:8px;align-items:baseline}
+  .citem .nm{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+  .citem .tm{font-size:11px;color:var(--ink-3);flex:none}
+  .citem .kd{font-size:11px;color:var(--ink-3);margin-top:1px}
+  .citem .last{font-size:13px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  .citem.unr .last{color:var(--ink);font-weight:500}
+  .citem .cnt{flex:none;align-self:center;min-width:20px;height:20px;border-radius:99px;background:var(--brand);color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+  .citem .mut{flex:none;align-self:center;font-size:11px;color:var(--ink-3)}
+  .lempty{padding:24px 16px;font-size:13px;color:var(--ink-2);text-align:center}
+  .chd .av{width:30px;height:30px;font-size:11px}
+  .chd .nm{font-weight:600;font-size:15px;line-height:1.2}
+  .chd .sub{font-size:12px;color:var(--ink-3)}
+  .backrow{display:none}
+  .gomenu{display:none !important}
+  .chd .who1{min-width:0;flex:1}
+  .chd .nm,.chd .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rule{margin:12px 16px 0;padding:9px 12px;border-radius:8px;background:var(--sunken);font-size:12px;color:var(--ink-2)}
+  .stream{flex:1;overflow-y:auto;padding:8px 16px 12px;display:flex;flex-direction:column;gap:2px}
+  .daysep{align-self:center;font-size:11px;color:var(--ink-3);background:var(--sunken);border-radius:99px;padding:2px 10px;margin:12px 0 6px}
+  .msg{display:flex;gap:8px;align-items:flex-end;max-width:76%;margin-top:6px}
+  .msg .av{width:26px;height:26px;font-size:10px}
+  .msg .bub{background:#fff;border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:8px 12px;font-size:14px;line-height:20px}
+  .msg .mname{font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:2px}
+  .msg .time{font-size:11px;color:var(--ink-3);margin-top:3px;text-align:right}
+  .msg.me{align-self:flex-end;flex-direction:row-reverse}
+  .msg.me .bub{background:var(--brand);border-color:var(--brand);color:#fff;border-radius:14px 14px 4px 14px}
+  .msg.me .time{color:rgba(255,255,255,.75)}
+  .msg.me .av{display:none}
+  .compose{border-top:1px solid var(--line-2);padding:10px 12px;display:flex;gap:8px;align-items:flex-end}
+  .compose textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;font-size:14px;line-height:20px;min-height:40px;max-height:120px;background:#fff}
+  .compose textarea:focus{outline:2px solid var(--brand-soft);border-color:var(--brand)}
+  .closed{border-top:1px solid var(--line-2);padding:14px 16px;font-size:13px;color:var(--ink-2);background:var(--sunken)}
+  .emo{position:relative}
+  .emopick{position:absolute;bottom:46px;left:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px;display:none;grid-template-columns:repeat(6,32px);gap:2px;z-index:5}
+  .emopick.on{display:grid}
+  .emopick button{border:0;background:none;font-size:18px;height:32px;border-radius:6px;cursor:pointer}
+  .emopick button:hover{background:var(--sunken)}
+  .pickhint{flex:1;display:flex;align-items:center;justify-content:center;color:var(--ink-3);font-size:14px}
+  .chd .dd .popmenu{right:0;top:calc(100% + 6px);min-width:200px}
+  .plist{max-height:300px;overflow-y:auto;border:1px solid var(--line-2);margin-top:8px}
+  .prow{display:flex;gap:10px;align-items:center;padding:9px 12px;border-top:1px solid var(--line-2);cursor:pointer;font-size:14px}
+  .prow:first-child{border-top:0}
+  .prow:hover{background:var(--sunken)}
+  .prow .av{width:28px;height:28px;font-size:10px}
+  .prow .m{font-size:12px}
+  .plab{font-size:11px;font-weight:600;color:var(--ink-3);padding:10px 12px 4px;background:var(--sunken)}
+  @media (max-width:1023px){
+    .inbox{grid-template-columns:minmax(0,1fr);height:auto;min-height:0}
+    .lcol{border-right:0}
+    .inbox.open .lcol{display:none}
+    .inbox:not(.open) .ccol{display:none}
+    .backrow{display:block;border:0;border-bottom:1px solid var(--line-2);background:none;width:100%;text-align:left;padding:12px 16px;font:inherit;font-size:13px;color:var(--brand);cursor:pointer}
+    .gobtn{display:none !important}
+    .gomenu{display:block !important}
+    .stream{max-height:60vh}
+    .compose{position:sticky;bottom:0;background:#fff}
+  }
+  body.e .emopick{border-radius:10px}
+  body.e .vdlg .plist{max-height:min(46vh,380px);overflow:auto;margin:0 -4px}
+  body.e .vdlg .prow{border-radius:9px}
+</style>
+</head>
+<body class="e" data-party="alexandra" data-page="berichten" data-title="Berichten">
+<!--
+  J8 Berichten, voor Alexandra (zzp'er met mensen, Vlad Crew).
+  - Dezelfde inbox als bij Sven, met een soort erbij: Je mensen.
+  - Haar gesprekken met opdrachtgevers: de chat van een project, berichten bij een klus, en een gesprek met een bedrijf.
+  - Haar gesprekken met haar mensen: per klus een groep met haar mensen op die klus, en een gesprek met een van haar mensen.
+  - Haar mensen zitten niet in de chat van het project van Meers. Wat Meers daar zegt, geeft zij door in haar eigen groep.
+  - Bij een zzp'er de regel over werkinstructies. Bij iemand op haar loonlijst niet: daar mag ze gewoon zeggen wat er moet gebeuren.
+  - Niets hiervan komt in een dossier.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <div class="pagehead">
+        <div><h1>Berichten</h1><div class="m" id="cnt"></div></div>
+        <div style="margin-left:auto"><button class="btn primary" type="button" onclick="document.getElementById('dlg-new').showModal()">Nieuw bericht</button></div>
+      </div>
+
+      <section class="card inbox" id="inbox">
+        <div class="lcol">
+          <div class="bhd"><h2>Gesprekken</h2><span class="muted" id="lcount"></span><div class="r"><select class="sel" id="kind" aria-label="Welke gesprekken"><option value="all">Alles</option><option value="unread">Ongelezen</option><option value="project">Projecten</option><option value="job">Klussen</option><option value="org">Bedrijven</option><option value="crew">Je mensen</option></select></div></div>
+          <div class="ltools">
+            <input type="search" id="q" placeholder="Zoek op naam, klus of project">
+          </div>
+          <div class="conv-list" id="list"></div>
+        </div>
+        <div class="ccol" id="conv"><div class="bhd"></div><div class="pickhint">Kies een gesprek uit de lijst</div></div>
+      </section>
+
+      <dialog id="dlg-new" class="vdlg" style="width:min(480px,92vw)"><div class="dh">Nieuw bericht</div><div class="db">
+          <p>Aan een bedrijf of aan een van je mensen? Is er al een gesprek, dan opent dat. De chat van een project, de berichten bij een klus en de groep van je mensen per klus bestaan al.</p>
+          <input type="search" id="new-q" placeholder="Zoek een bedrijf of een van je mensen" aria-label="Zoek" style="width:100%;border:1px solid #d6d1c5;border-radius:9px;padding:8px 10px;font:inherit;margin-bottom:6px">
+          <div class="plist">
+            <div class="plab">Je opdrachtgevers</div>
+            <div class="prow" data-open="meers"><span class="av av-brand">ME</span><div><div>Meers EventSupport</div><div class="m">Pascal Meers</div></div></div>
+            <div class="prow" data-open="po"><span class="av av-lila">PO</span><div><div>Podium Oost</div><div class="m">Karin de Boer</div></div></div>
+            <div class="prow" data-open="new" data-n="Licht &amp; Co" data-k="org" data-sub="Bedrijf · Mo Haddou"><span class="av av-pink">LC</span><div><div>Licht &amp; Co</div><div class="m">nog geen gesprek</div></div></div>
+          <div class="plab">Je mensen</div>
+            <div class="prow" data-open="tom"><span class="av av-sky">TS</span><div><div>Tom Smit</div><div class="m">zzp'er</div></div></div>
+            <div class="prow" data-open="joris"><span class="av av-lila">JP</span><div><div>Joris Peters</div><div class="m">op je loonlijst</div></div></div>
+            <div class="prow" data-open="sanne"><span class="av av-pink">SV</span><div><div>Sanne Visser</div><div class="m">zzp'er</div></div></div>
+            <div class="prow" data-open="new" data-n="Anna Bakker" data-k="crew" data-sub="Je mensen · op je loonlijst"><span class="av av-pink">AB</span><div><div>Anna Bakker</div><div class="m">op je loonlijst · nog geen gesprek</div></div></div>
+            <div class="prow" data-open="new" data-n="Ruben Jansen" data-k="crew" data-sub="Je mensen · zzp'er"><span class="av av-brand">RJ</span><div><div>Ruben Jansen</div><div class="m">zzp'er · nog geen gesprek</div></div></div>
+            <div class="prow" data-none="kim"><span class="av av-lila">KV</span><div><div>Kim de Vries</div><div class="m">uitgenodigd, heeft nog geen account</div></div></div>
+          </div>
+        </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button></div>
+      </dialog>
+
+      <div class="dev"><b>Hoe Berichten werkt bij Alexandra</b>
+        <ul>
+          <li>Alle gesprekken op een plek, het laatste bericht bovenaan. Kies Je mensen om alleen de gesprekken met haar crew te zien.</li>
+          <li>Per klus is er een groep met haar mensen op die klus: Vlad Crew bij Andre Rieu, met Tom en Ruben. Komt er iemand bij of gaat er iemand af in Crew, dan gaat die mee in de groep.</li>
+          <li>Haar mensen zitten niet in de chat van het project van Meers. Wat daar staat, zoals waar je parkeert, geeft ze zelf door. <b>Te bespreken:</b> een knop Doorsturen naar je mensen bij een bericht in de chat van het project?</li>
+          <li>Bij een zzp'er staat de regel over werkinstructies, net als bij een bedrijf. Bij iemand op haar loonlijst niet: daar is ze werkgever.</li>
+          <li>Kim de Vries is uitgenodigd maar heeft nog geen account. Een bericht aan haar kan pas als ze er is.</li>
+          <li>Stil zetten in Meer bij het gesprek. Een bericht kun je niet wijzigen of verwijderen. Niets uit Berichten komt in een dossier.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script>
+  const RULE_W = 'Berichten zijn voor afstemming. Werkinstructies horen in de opdracht, niet in een bericht. Niets hiervan komt in een dossier.';
+  const RULE_C = 'Deze chat is voor praktische zaken rond het werk, zoals waar je parkeert en hoe laat de poort opengaat. Werkinstructies horen in de opdracht, niet hier. Niets uit de chat komt in een dossier.';
+  const RULE_Z = 'Tom is zzp\'er. Berichten zijn voor afstemming. Werkinstructies horen in de opdracht, niet in een bericht. Niets hiervan komt in een dossier.';
+  const RULE_G = 'In deze groep zitten je mensen op deze klus. Niets hiervan komt in een dossier.';
+  const C = [
+    {id:'ar', kind:'project', name:'Andre Rieu', av:'AR', avc:'av-brand', time:'10:05', unread:2, sub:'Chat van een project · Meers EventSupport · 12 mensen', go:['Naar de klus','../alexandra/klus.html'], rule:RULE_C,
+     msgs:[['d','Vandaag'],['o','JK','av-pink','Jeroen Kok','Parkeren bij de P3, laad en los aan de achterkant van hal 1. 🚚','09:12'],['o','LW','av-sky','Lisa de Wit','Wie neemt er een slagmoersleutel mee?','09:40'],['o','MJ','av-lila','Mark Jansen','Ik heb er een, neem hem mee 👍','10:05']]},
+    {id:'crew', kind:'crew', name:'Vlad Crew bij Andre Rieu', av:'VC', avc:'av-lila', time:'09:50', unread:1, sub:'Je mensen op deze klus · jij, Tom Smit, Ruben Jansen', go:['Naar de klus','../alexandra/klus.html'], rule:RULE_G, group:true,
+     msgs:[['d','Vandaag'],['m','Meers heeft wo 13 verschoven naar 07:00 tot 17:00. Ma en di blijven hetzelfde.','09:35'],['m','Parkeren bij de P3, laden en lossen aan de achterkant van hal 1.','09:36'],['o','RJ','av-brand','Ruben Jansen','Prima, ik rij met Tom mee 🚗','09:50']]},
+    {id:'tom', kind:'crew', name:'Tom Smit', av:'TS', avc:'av-sky', time:'09:20', unread:1, sub:'Je mensen · zzp\'er', go:['Naar Crew','../alexandra/crew.html'], rule:RULE_Z,
+     msgs:[['d','Vandaag'],['m','Ik heb je dossier voor Andre Rieu klaargezet. Wil je het lezen en tekenen?','08:55'],['o','TS','av-sky','Tom Smit','Doe ik vanavond. Is wo 13 nu om 07:00?','09:20']]},
+    {id:'arjob', kind:'job', name:'Meers bij Andre Rieu', av:'ME', avc:'av-brand', time:'08:40', unread:0, sub:'Bij een klus · Crew podium, ma 11 tot wo 13 jan', go:['Naar de klus','../alexandra/klus.html'], rule:RULE_W,
+     msgs:[['d','Vandaag'],['o','PM','av-brand','Pascal Meers','Wo 13 begint om 07:00 en eindigt om 17:00. Kunnen je drie mensen dat?','08:22'],['m','Ja, ik geef het door aan Tom en Ruben.','08:40']]},
+    {id:'joris', kind:'crew', name:'Joris Peters', av:'JP', avc:'av-lila', time:'ma', unread:0, sub:'Je mensen · op je loonlijst', go:['Naar Crew','../alexandra/crew.html'],
+     msgs:[['d','Maandag 28 december'],['m','Je VCA is op 20 december verlopen. Kun je de herhaling inplannen? Tot die tijd zet ik je niet op een klus waar VCA nodig is.','10:10'],['o','JP','av-lila','Joris Peters','Sorry, vergeten. Ik schrijf me deze week in.','10:32']]},
+    {id:'po', kind:'org', name:'Podium Oost', av:'PO', avc:'av-lila', time:'vr', unread:0, sub:'Bedrijf · Karin de Boer', go:['Naar Podium Oost','../alexandra/opdrachtgevers.html'], rule:RULE_W,
+     msgs:[['d','Vrijdag 1 januari'],['o','KB','av-lila','Karin de Boer','Gelukkig nieuwjaar, Alexandra. Ik heb je een nieuw voorstel gestuurd, met Mila erbij en kortere betaling.','11:05'],['m','Dank je, jij ook. Ik kijk er maandag naar.','11:40']]},
+    {id:'sanne', kind:'crew', name:'Sanne Visser', av:'SV', avc:'av-pink', time:'30 dec', unread:0, sub:'Je mensen · zzp\'er', go:['Naar Crew','../alexandra/crew.html'], rule:RULE_Z.replace('Tom','Sanne'),
+     msgs:[['d','30 december'],['m','Je Valbeveiliging verloopt op 1 februari. Wil je de nieuwe in je paspoort zetten zodra je hem hebt?','14:00'],['o','SV','av-pink','Sanne Visser','Ja, de cursus is op 22 januari 👍','14:25']]},
+    {id:'meers', kind:'org', name:'Meers EventSupport', av:'ME', avc:'av-brand', time:'28 dec', unread:0, sub:'Bedrijf · Pascal Meers', go:['Naar Meers EventSupport','../alexandra/opdrachtgevers.html'], rule:RULE_W,
+     msgs:[['d','28 december'],['o','PM','av-brand','Pascal Meers','Voor Festival Zuid zoeken we 10 mensen. Ik heb je de aanvraag gestuurd.','16:02'],['m','Ik heb namen gestuurd. Laat je voor de 11e weten wie je kiest?','16:30']]},
+  ];
+  let kind='all', cur=null;
+  const list=document.getElementById('list'), conv=document.getElementById('conv'), inbox=document.getElementById('inbox');
+  function lastLine(c){const m=[...c.msgs].reverse().find(x=>x[0]!=='d'); if(!m) return 'Nog geen berichten'; return m[0]==='m'?'Jij: '+m[1]:m[4];}
+  function drawList(){
+    const q=document.getElementById('q').value.trim().toLowerCase();
+    const rows=C.filter(c=>(kind==='all'||(kind==='unread'?c.unread>0:c.kind===kind))&&(!q||c.name.toLowerCase().includes(q)||c.sub.toLowerCase().includes(q)));
+    const KD={project:'Chat van een project',job:'Bij een klus',crew:'Je mensen',org:'Bedrijf'};
+    list.innerHTML=rows.length?rows.map(c=>`<div class="citem${c.unread?' unr':''}${cur===c.id?' on':''}" data-id="${c.id}"><span class="av ${c.avc}">${c.av}</span><div class="b"><div class="top1"><span class="nm">${c.name}</span><span class="tm">${c.time}</span></div><div class="kd">${KD[c.kind]}</div><div class="last">${lastLine(c)}</div></div>${c.unread?`<span class="cnt">${c.unread}</span>`:c.muted?'<span class="mut">Stil</span>':''}</div>`).join(''):'<div class="lempty">Geen gesprekken die hierbij passen.</div>';
+    document.getElementById('lcount').textContent=rows.length;
+    const u=C.filter(c=>c.unread&&!c.muted).length;
+    document.getElementById('cnt').textContent=u===0?'Alles gelezen':u===1?'1 gesprek met ongelezen berichten':u+' gesprekken met ongelezen berichten';
+  }
+  function open(id){
+    const c=C.find(x=>x.id===id); if(!c) return; cur=id; c.unread=0;
+    const ms=c.msgs.map(m=>m[0]==='d'?`<div class="daysep">${m[1]}</div>`:m[0]==='m'?`<div class="msg me"><div><div class="bub">${m[1]}<div class="time">${m[2]}</div></div></div></div>`:`<div class="msg"><span class="av ${m[2]}">${m[1]}</span><div><div class="bub">${c.kind==='project'||c.group?`<div class="mname">${m[3]}</div>`:''}${m[4]}<div class="time">${m[5]}</div></div></div></div>`).join('');
+    conv.innerHTML=`<button class="backrow" type="button" onclick="closeConv()">← Alle gesprekken</button><div class="bhd chd"><span class="av ${c.avc}">${c.av}</span><div class="who1"><div class="nm">${c.name}</div><div class="sub">${c.sub}</div></div><div class="r" style="display:flex;gap:8px;align-items:center"><a class="btn sm gobtn" style="text-decoration:none" href="${c.go[1]}">${c.go[0]}</a><div class="dd"><button class="iconbtn" type="button" aria-label="Meer" onclick="event.stopPropagation();this.nextElementSibling.classList.toggle('on')">⋯</button><div class="popmenu"><a class="gomenu" href="${c.go[1]}">${c.go[0]}</a><button type="button" onclick="proefSay('${c.muted?'Je krijgt weer meldingen van dit gesprek.':'Dit gesprek staat stil: geen meldingen, en het telt niet mee in het getal.'}')">${c.muted?'Weer meldingen krijgen':'Stil zetten'}</button></div></div></div></div>`+
+      (c.rule?`<div class="rule">${c.rule}</div>`:'')+`<div class="stream">${ms}</div>`+
+      (c.closed?`<div class="closed">${c.closed}</div>`:`<div class="compose"><div class="emo"><button class="iconbtn" type="button" aria-label="Emoji" onclick="event.stopPropagation();this.nextElementSibling.classList.toggle('on')">🙂</button><div class="emopick">${['👍','🙂','🙌','👋','☕','🥪','🚚','🎉','✅','🙏','😅','📍'].map(e=>`<button type="button" onclick="addEmo('${e}')">${e}</button>`).join('')}</div></div><textarea rows="1" maxlength="4000" placeholder="Schrijf een bericht"></textarea><button class="btn primary" type="button" onclick="send()">Versturen</button></div>`);
+    inbox.classList.add('open'); drawList();
+    const s=conv.querySelector('.stream'); s.scrollTop=s.scrollHeight;
+  }
+  function closeConv(){inbox.classList.remove('open');}
+  function addEmo(e){const t=conv.querySelector('textarea'); t.value+=e; t.focus(); conv.querySelector('.emopick').classList.remove('on');}
+  function send(){const t=conv.querySelector('textarea'); const v=t.value.trim(); if(!v) return; const c=C.find(x=>x.id===cur); c.msgs.push(['m',v.replace(/</g,'&lt;'),'nu']); c.time='nu'; C.splice(C.indexOf(c),1); C.unshift(c); open(cur);}
+  list.onclick=e=>{const it=e.target.closest('.citem'); if(it) open(it.dataset.id);};
+  document.getElementById('kind').addEventListener('change',e=>{kind=e.target.value; drawList();});
+  document.getElementById('q').oninput=drawList;
+  document.querySelectorAll('.prow').forEach(r=>r.onclick=()=>{if(r.dataset.none){proefSay('Kim heeft nog geen account. Een bericht kan pas als ze er is.');return;} document.getElementById('dlg-new').close(); if(r.dataset.open==='new'){ const id='n'+C.length; const ini=r.querySelector('.av').textContent, avc=[...r.querySelector('.av').classList].find(x=>x.startsWith('av-'));
+    C.unshift({id, kind:r.dataset.k, name:r.dataset.n, av:ini, avc, time:'nu', unread:0, sub:r.dataset.sub, go:r.dataset.k==='org'?['Naar je opdrachtgevers','../alexandra/opdrachtgevers.html']:['Naar Crew','../alexandra/crew.html'], rule:RULE_W, msgs:[['d','Vandaag']]});
+    r.dataset.open=id; r.querySelector('.m').textContent=r.querySelector('.m').textContent.replace(/ ?·? ?nog geen gesprek/,'').trim()||'gesprek gestart'; drawList(); open(id); setTimeout(()=>{const t=document.querySelector('#conv textarea'); t&&t.focus();},50); } else open(r.dataset.open);});
+  document.getElementById('new-q').oninput=e=>{const q=e.target.value.toLowerCase(); document.querySelectorAll('#dlg-new .prow').forEach(r=>r.style.display=r.textContent.toLowerCase().includes(q)?'':'none');};
+  document.addEventListener('click',()=>document.querySelectorAll('#conv .popmenu.on,#conv .emopick.on').forEach(x=>x.classList.remove('on')));
+  drawList(); if(innerWidth>=1024) open('ar');
+</script>
+</body>
+</html>

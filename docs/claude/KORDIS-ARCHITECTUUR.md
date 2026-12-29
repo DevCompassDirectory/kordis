@@ -1544,7 +1544,7 @@ Besloten door Pascal op 24-12 (MASTERPLAN besluit 33 tot en met 36).
 | De prijs | de kern kost € 49,50 per maand, zonder btw, en het jaar twaalf maanden voor de prijs van tien. De site, de teksten, de rij in `modules` en de juridische teksten volgden in stap P.1 (3.88); de pilot is gratis, dus niemand betaalde de oude prijs |
 | De flow van de planner | alles vanuit het project. Dagen, team, de uitvraag en bevestigen zijn tabs of stappen op het project, geen losse pagina's. De uitvraag (E13 tot en met E15) wordt onderdeel van het project en vraagt per dag of shift |
 | Wat blijft | rollen, het netwerk, afspraken, de uitvraag, dossiers en de agenda een kant op blijven zoals ze zijn en krijgen er dagen en shifts bij. Een klus zonder dagen en shifts blijft werken |
-| De eigen agenda twee kanten op | de gebruiker kiest welke van zijn agenda's meetellen (H6 8, PL-11). De manier (een adres van de eigen agenda, of een koppeling met Google en Microsoft) kiezen we in P.2. Gekozen op 24-12: een adres per agenda (3.89) |
+| De eigen agenda twee kanten op | de gebruiker kiest welke van zijn agenda's meetellen (H6 8, PL-11). De manier (een adres van de eigen agenda, of een koppeling met Google en Microsoft) kiezen we in P.2. Gekozen op 24-12: een adres per agenda (3.89). Op 28-12: Google en Outlook koppelen, iCloud via een adres (3.145) |
 | Principe 9 | geldt niet voor Planning. Voor de zes modules blijft het go-signaal |
 | Stap 3.4 | blijft een kant op en gaat zo door. Twee kanten op komt in MP |
 
@@ -1601,7 +1601,7 @@ Pascal liet de indeling van het project en de plek van de uitvraag aan Claude ov
 | Dupliceren (PL-12) | in het menu van het project. E3 opent met de velden ingevuld behalve de periode, en Wat gaat mee: rollen, dagen en shifts, materiaal als die module er is. De dagen schuiven mee. Namen, klussen en dossiers nooit. Na opslaan op Team, met alleen open plekken |
 | Het menu | Planbord (J5) onder Werk na Projecten; Berichten (J8) voor iedereen; de groep Crew leveren met Aanvragen (J11) en Mijn crew (J13) voor wie het aanzette. Eigen personeel (J6) en Afspraken met crew-leveranciers (J10) zijn tabs van Netwerk. Beoordelingen (J9) heeft geen eigen plek. COMPONENTS 5.4 |
 | De routes | J1 `/projecten/:id/dagen`, J2 `/projecten/:id/team`, J4 `/projecten/:id/chat`, J5 `/planning`, J6 `/netwerk/personeel` (PAGINALIJST zei `/personeel`), J8 `/berichten`, J9 `/terugblik` en een klus op `/terugblik/:id` (dit adres staat in de mail Hoe ging het?; tot P.3 `/beoordelingen`, zie 3.90), J10 `/netwerk/afspraken`, J11 `/aanvragen`, J12 `/aanvragen/:id`, en op een telefoon Persoon inhuren vanuit een aanvraag op `/aanvragen/:id/inhuren` (E6 10), J13 `/crew`, J14 `/crew/:id`, J15 `/crew/beschikbaarheid` |
-| De agenda twee kanten op | een adres per agenda (iCloud, Google of Outlook), elk een regel die je aan of uit zet. Kordis bewaart alleen wanneer iemand bezet is. Een koppeling via Google of Microsoft komt er niet: die werkt niet met iCloud en vraagt een keuring door Google. Dit vervangt wat PL-11 en H6 daarover zeiden. Besloten door Pascal op 24-12 |
+| De agenda twee kanten op | een adres per agenda (iCloud, Google of Outlook), elk een regel die je aan of uit zet. Kordis bewaart alleen wanneer iemand bezet is. Een koppeling via Google of Microsoft komt er niet: die werkt niet met iCloud en vraagt een keuring door Google. Dit vervangt wat PL-11 en H6 daarover zeiden. Besloten door Pascal op 24-12. **Vervangen op 28-12 door 3.145** |
 | Gegevens | de tabellen en functies in de paginadocumenten zijn voorstellen met een Engelse naam. Ze worden vastgesteld in P.4, met geteste SQL |
 | De vorm van de wijzigingen | elk bestaand document dat Planning raakt, krijgt een hoofdstuk Met Planning (P.2, 24-12) en een zin in de rij Fase. De rest van het document blijft staan, zodat zichtbaar is wat er nu gebouwd is en wat Planning verandert |
 | Een botsing binnen het eigen bedrijf | noemt het andere project van het eigen bedrijf, zoals het Planbord dat doet. Van buiten het bedrijf staat er alleen bezet (J2 8, J5) |
@@ -2713,3 +2713,49 @@ Pascal liep een project opnieuw door en wees drie dingen aan.
 | Wie zegt dat hij leeg is | De database (`empty` in `project_asks`) | Een projectleider ziet de leveranciers niet en zou een uitvraag aan alleen leveranciers voor leeg houden |
 | Kan zonder ja | Alleen vervallen antwoorden: Kan staat er niet. Naast een ja die geldt, staan ze er nog een week | Pascal: onnodige ruis |
 | Een ontbrekend certificaat | Houdt bij het bedrijf het dossier niet tegen: de stand gaat door naar Dossier afronden, met het ontbrekende certificaat eronder. Bij de zzp'er blijft het zijn handeling. Een ongeldige intake houdt het wel tegen | Pascal: wachten op een certificaat mag de planning en het dossier niet tegenhouden. De database hield het al niet tegen |
+
+### 3.145 Agenda's koppelen met Google en Outlook, twee kanten op (28-12)
+
+Pascal zag Agenda koppelen in de proef van Instellingen en wil dat je Google en Outlook koppelt, dat het twee kanten op werkt, en dat je kiest welke agenda's meetellen (Privé, Werk, Vakantie). Dit vervangt de keuze in 3.89 dat er geen koppeling komt. Uitgewerkt in H6 11.
+
+| Onderwerp | Keuze | Waarom |
+|---|---|---|
+| Hoe je koppelt | Inloggen bij Google of Microsoft (OAuth), per account een kaart. iCloud en andere blijven een adres per agenda (3.124) | iCloud heeft geen koppeling; de adressen werken al |
+| Van je agenda naar Kordis | De bezette tijden van de agenda's die aan staan, zoals 3.124. Een nieuwe agenda in het account staat uit | Pascal: kunnen kiezen welke agenda's meetellen |
+| Een afspraak die je zelf in je agenda zet | Maakt je in Kordis bezet op die tijd; het wordt geen klus | Pascal: wat je handmatig in je agenda zet, moet in Kordis komen. Een klus hoort bij een bedrijf met afspraken en een dossier, dus Kordis kan er geen klus van maken. Keuze van Claude; Pascal kan het omdraaien |
+| Van Kordis naar je agenda | Een geaccepteerde klus per shift in de agenda die je koos, met de inhoud van de agendalink. Mee veranderen en weghalen | Pascal: klus accepteren in Kordis moet in de agenda komen |
+| In welke agenda | Je kiest; standaard een nieuwe agenda Kordis | Kordis schrijft nooit in een bestaande agenda zonder dat je het koos |
+| Ontkoppelen | Kordis haalt zijn eigen afspraken weg en de bezette tijden van dat account | Niets blijft achter wat de gebruiker niet meer wil |
+| Ophalen | Elk half uur, zoals 3.124, en meteen na koppelen of Nu bijwerken. Meldingen van Google en Microsoft bij een wijziging kunnen later | De eenvoudigste die past; de functie van 3.124 doet het al |
+| De sleutel | Versleuteld, zoals het adres in 3.124. Nooit in de browser | Wie de sleutel heeft, leest de agenda |
+| Wat nodig is | Een eigen domein met de privacyverklaring; bij Google een project met een gekeurd toestemmingsscherm (tot dan hooguit 100 testers die Pascal toevoegt); bij Microsoft een app met een geverifieerde uitgever. ACTIES-PASCAL 5b | De koppelingen werken pas als dit staat |
+| Wanneer | Stap P.17b in het BOUWPLAN, na het domein | Zonder domein en keuring werkt het alleen voor testers |
+
+
+### 3.146 De stijl van de proef in de app (29-12, O.1)
+
+Pascal koos de proef in `docs/ontwerp/proef` als het beeld van Kordis: de site wordt versie E (`proef/bezoeker/home-E.html`), en elke andere bestaande pagina komt in die stijl. Voor het bedrijf, de zzp'er, de crew-leverancier en crew en personeel staat alles in de proef. De ombouw staat in `docs/claude/KORDIS-OMBOUWPLAN.md`, de stappen O.1 tot en met O.95 in BOUWPLAN fase O. Dit vervangt de stijl van DESIGN v2 (3.112, 3.113, 3.119): geen roze, blauw en lila meer, geen verloop.
+
+| Onderwerp | Keuze | Waarom |
+|---|---|---|
+| Het voorbeeld | De proef, ook bij twijfel, behalve waar het OMBOUWPLAN een tegenspraak met een voorstel noemt. Datums in de proef zijn voorbeelden | Pascal |
+| Kleur en letter | Warm papier, witte kaarten met een dunne lijn, paars als enige merkkleur, Public Sans. De tabel van tokens staat in OMBOUWPLAN Deel A, de namen in `src/index.css` blijven | Besluit 1 van de ombouw |
+| Donker | Blijft. De donkere waarden van E ontwerpen we zelf in O.4: E omgedraaid, warm bijna zwart papier, kaarten een tint lichter met een lijn, paars een stap lichter. De schakelaar, Licht of Donker in het accountmenu en Weergave in H1 blijven | Pascal: donker houden (29-12). De proef heeft alleen licht |
+| Werkwijze | Elk scherm met de skill design-taste-frontend (taste-skill). Bij twijfel over een keuze die de proef niet laat zien: Mobbin, een idee en geen look, en het voorbeeld komt bij het besluit | Pascal |
+| Publieke pagina's | Daarnaast de SEO-skill (marketing:seo-audit) op elke geïndexeerde pagina, voordat hij af is. Linkpagina's en de app blijven `noindex` | Pascal |
+| Nakijken | Naast de proefpagina op 375, 960 en 1440, in licht en donker. Geen pill die breekt, geen overlap, geen verspringen bij een keuzelijst. Het Startpunt van het bedrijf is de maat voor rust | Pascal |
+| De keuzelijst | Een knop met een menu, geen native select | Zoals de proef en COMPONENTS 2 |
+| Zoeken met ⌘K | Komt er niet | De proef heeft het niet |
+| Afmelden | Kan altijd, ook via de link zonder account | Besluit 8 van de ombouw |
+| De stand van een project | Zetten Eigenaar en Planner, dezelfde die het project mogen bewerken. Geen melding, wel in de historie | De eenvoudigste die past. Keuze van Claude |
+| Nummers | Besluiten uit de ombouw nummeren door vanaf 3.146; geen eigen nummers | Eén reeks |
+
+### 3.147 De regel van rood (29-12, O.1)
+
+Het meeste is papier, wit en grijs. Paars is voor wat je kunt doen, wat gekozen is en wat dringt. Groen en oranje alleen bij de uitkomst van een dossier. Rood alleen in drie gevallen:
+
+1. Een termijn of datum die voorbij is (te laat).
+2. Een handeling die je niet terug kunt draaien, in een venster of een menu (de knop `danger`).
+3. De uitkomst twijfel.
+
+Niet rood: iets wat dichtbij is, zoals een eerste shift binnen 14 dagen (dat is `--text-primary` of paars); Bezet in je agenda of bij de beschikbaarheid per shift (donkergrijs); Twee keer ingepland op het Planbord (donkergrijs omlijnd, met het woord). Er is één rood, dat van `proef/app-E.css`. Een stap die rood toont, noemt welk van de drie gevallen het is. Keuze van Claude bij de ombouw; Pascal kan hem omdraaien.

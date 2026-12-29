@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Paspoort (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  .ppre{font-size:13px;color:var(--ink-2);margin-bottom:2px}
+  .lay{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+  .att{display:flex;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line-2);font-size:14px}
+  .att:first-of-type{border-top:0}
+  .att .b{flex:1;min-width:0}
+  .att .m{font-size:13px;margin-top:2px}
+  .grp2{padding:8px 16px;font-size:12px;font-weight:700;color:var(--ink-2);background:var(--sunken);border-top:1px solid var(--line-2);text-transform:uppercase;letter-spacing:.04em}
+  .grp2:first-of-type{border-top:0}
+  .crt{display:flex;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line-2)}
+  .grp2 + .crt{border-top:0}
+  .crt .b{flex:1;min-width:0}
+  .crt .t{font-weight:600;font-size:14px}
+  .crt .m{font-size:12px;margin-top:2px}
+  .crt .st{flex:none;font-size:13px;text-align:right}
+  .crt .st small{display:block;color:var(--ink-3);font-size:12px}
+  .kv4{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px 12px;padding:14px 16px;font-size:14px}
+  .kv4>span{color:var(--ink-2)}
+  .cfoot{padding:12px 16px;border-top:1px solid var(--line-2);display:flex;gap:8px;flex-wrap:wrap}
+  .shr{display:flex;gap:12px;align-items:center;padding:10px 16px;border-top:1px solid var(--line-2);font-size:14px}
+  .shr:first-of-type{border-top:0}
+  .shr .b{flex:1}
+  .tg{width:40px;height:22px;border-radius:11px;background:var(--line);position:relative;border:0;cursor:pointer;flex:none}
+  .tg::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+  .tg.on{background:var(--brand)}.tg.on::after{left:21px}
+  .tg:disabled{opacity:.5;cursor:not-allowed}
+  .note4{padding:12px 16px;font-size:13px;color:var(--ink-2);line-height:1.5}
+  .rv{padding:12px 16px;border-top:1px solid var(--line-2);font-size:13px;line-height:1.5}
+  .rv .q{color:var(--ink-2);font-size:12px}
+  .mbar{display:none}
+  @media (max-width:1023px){.lay{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:640px){
+    .pagehead .r{display:none}
+    .mbar{display:flex;position:sticky;bottom:0;padding:10px 16px;background:#fff;border-top:1px solid var(--line);margin:0 -16px}
+    .mbar .btn{flex:1}
+    .kv4{grid-template-columns:minmax(0,1fr);gap:0}.kv4>span{font-size:12px;margin-top:8px}
+    .att{flex-wrap:wrap;align-items:flex-start}.att .b{flex:1 1 calc(100% - 50px)}.att .btn{margin-left:44px}
+  }
+  body.e .grp2{text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;padding:9px 20px}
+  body.e .crt,body.e .att,body.e .shr{padding-left:20px;padding-right:20px}
+  body.e .att .sic{background:var(--tint);color:var(--brand)}
+  body.e .cfoot{padding:12px 20px}
+  body.e .lay{gap:20px}
+  body.e .lay .card{margin-bottom:20px}
+  body.e .crt .st .pill{white-space:nowrap}
+  body.e .crt .dd{position:relative;flex:none}
+  body.e .crt .dd .popmenu{right:0;top:calc(100% + 4px);min-width:170px}
+  body.e .ch h2 .tip{vertical-align:-3px}
+  body.e .vdlg .two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+  body.e .vdlg .field select.sel{width:100%;height:36px}
+  body.e .vdlg .field input[type=file]{font-size:13px}
+  body.e .vdlg .note{font-size:13px;color:var(--ink-3);margin:2px 0 4px}
+  body.e .vdlg .kv{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px 12px;font-size:13.5px;margin:0 0 6px}
+  body.e .vdlg .kv > span{color:var(--ink-3)}
+  body.e .vdlg .kv b{font-weight:550}
+  @media (max-width:640px){body.e .vdlg .two{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body class="e" data-party="anna" data-page="paspoort" data-title="Paspoort">
+<!--
+  F1 Werk-paspoort van Anna Bakker (op de loonlijst van Vlad Crew).
+  - Dezelfde opbouw als bij Sven, zonder wat bij een ondernemer hoort: geen intake, geen KvK, geen verzekering, geen voorwaarden.
+  - Wat aandacht vraagt: haar VCA staat er nog niet in. Alexandra vroeg het, Festival Zuid vraagt hem.
+  - Rechts: waar ze werkt (Vlad Crew, contact Alexandra), en wie haar paspoort ziet.
+  - Alexandra ziet haar paspoort altijd. Een bedrijf ziet het alleen als Alexandra haar naam met dat bedrijf deelt.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <div class="pagehead"><div><div class="ppre">Anna Bakker · via Vlad Crew en Licht &amp; Klank</div><h1>Paspoort</h1><div class="m" id="sub">Je VCA staat er nog niet in.</div></div>
+        <div class="r"><button class="btn primary" type="button" data-add>Certificaat toevoegen</button></div></div>
+      <div class="lay">
+        <div>
+          <section class="card" id="attn">
+            <div class="ch"><h2>Wat aandacht vraagt</h2><span class="muted">1</span></div>
+            <div class="att"><span class="sic"><svg viewBox="0 0 24 24"><path d="M12 8v5M12 16v.5"/><circle cx="12" cy="12" r="9"/></svg></span><div class="b"><b>Zet je VCA in je paspoort</b><div class="m">Meers vraagt een VCA voor Festival Zuid. Alexandra vroeg je hem toe te voegen.</div></div><button class="btn sm" type="button" data-add="VCA Basis">Toevoegen</button></div>
+          </section>
+          <section class="card">
+            <div class="ch"><h2>Certificaten <span class="tip" tabindex="0" data-help="paspoort-wat">?<span class="tipbox">Je certificaten, zoals een VCA. Je paspoort is van jou, ook als je ergens anders gaat werken.</span></span></h2><span class="muted" id="cnt">2</span></div>
+            <div id="certs"></div>
+          </section>
+        </div>
+        <div class="side">
+          <section class="card">
+            <div class="ch"><h2>Waar je werkt</h2></div>
+            <div class="att"><div class="b"><b>Vlad Crew</b><div class="m">op de loonlijst · Podiumbouwer · Alexandra Vlad</div></div></div>
+            <div class="att"><div class="b"><b>Licht &amp; Klank</b><div class="m">op de loonlijst · Licht en geluid · Joost van Dam</div></div></div>
+            <div class="cfoot"><a class="btn sm" href="../anna/instellingen.html#account" data-page="instellingen">Naar Instellingen</a></div>
+          </section>
+          <section class="card">
+            <div class="ch"><h2>Wie je paspoort ziet <span class="tip" tabindex="0" data-help="paspoort-delen">?<span class="tipbox">Je leveranciers zien je paspoort altijd. Een bedrijf ziet het alleen als een leverancier je naam met dat bedrijf deelt. Je kunt het per bedrijf zelf uitzetten.</span></span></h2></div>
+            <div class="shr"><div class="b">Vlad Crew<div class="m" style="font-size:12px">altijd, je werkt via Alexandra</div></div><button class="tg on" type="button" aria-label="Delen met Vlad Crew" disabled></button></div>
+            <div class="shr"><div class="b">Licht &amp; Klank<div class="m" style="font-size:12px">altijd, je werkt via Joost</div></div><button class="tg on" type="button" aria-label="Delen met Licht en Klank" disabled></button></div>
+            <div class="shr"><div class="b">Meers EventSupport<div class="m" style="font-size:12px">Alexandra deelt je naam</div></div><button class="tg on" type="button" aria-label="Delen met Meers"></button></div>
+            <div class="shr"><div class="b">Podium Oost<div class="m" style="font-size:12px">Alexandra deelt je naam</div></div><button class="tg on" type="button" aria-label="Delen met Podium Oost"></button></div>
+            <div class="shr"><div class="b">Expo Events<div class="m" style="font-size:12px">Joost deelt je naam</div></div><button class="tg on" type="button" aria-label="Delen met Expo Events"></button></div>
+          </section>
+        </div>
+      </div>
+      <div class="mbar"><button class="btn primary" type="button" data-add>Certificaat toevoegen</button></div>
+
+      <dialog id="dlg-c" class="vdlg" style="width:min(540px,92vw)"><div class="dh"><span id="c-h">Certificaat toevoegen</span> <span class="tip" tabindex="0" data-help="certificaat-toevoegen">?<span class="tipbox">Een foto of pdf van het certificaat. Kordis leest niets voor je in: jij vult de soort en de datums in.</span></span></div><div class="db">
+        <label class="field"><span>Soort</span><select class="sel" id="c-kind"><option value="">Kies een soort</option><option>VCA Basis</option><option>VCA VOL</option><option>BHV</option><option>Werken op hoogte</option><option>Heftruck</option><option>Rijbewijs B</option></select></label>
+        <div class="two"><label class="field"><span>Uitgegeven door</span><input type="text" id="c-by" placeholder="Bijvoorbeeld SSVV"></label><label class="field"><span>Nummer</span><input type="text" id="c-nr"></label></div>
+        <div class="two"><label class="field"><span>Datum van afgifte</span><input type="date" id="c-from"></label><label class="field"><span>Geldig tot</span><input type="date" id="c-to"></label></div>
+        <label class="field"><span>Bestand</span><input type="file" accept="image/*,.pdf"></label>
+        <p class="note" id="c-note">Vernieuw je er een, dan gaat het oude naar het archief. Niets wordt overschreven.</p>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="c-ok" disabled>Toevoegen</button></div></dialog>
+
+      <dialog id="dlg-view" class="vdlg" style="width:min(500px,92vw)"><div class="dh" id="v-h"></div><div class="db"><div class="kv" id="v-kv"></div></div>
+        <div class="df"><button class="btn" type="button" data-close>Sluiten</button></div></dialog>
+
+      <dialog id="dlg-rm" class="vdlg" style="width:min(500px,92vw)"><div class="dh" id="rm-h">Certificaat verwijderen</div><div class="db">
+        <p id="rm-p"></p>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn danger" type="button" id="rm-ok">Verwijderen</button></div></dialog>
+
+      <div class="dev"><b>Hoe het paspoort van Anna werkt</b>
+        <ul>
+          <li>Hetzelfde paspoort als bij Sven, zonder ondernemer, verzekering en voorwaarden: die horen bij Vlad Crew.</li>
+          <li>Haar paspoort is van haar, ook als ze later ergens anders gaat werken. Alexandra kan erin kijken, niet erin schrijven.</li>
+          <li>Toevoegen vanuit Wat aandacht vraagt opent het venster met VCA Basis en SSVV al ingevuld. Daarna staat de VCA in de lijst en verdwijnt de regel. Via ⋯ per certificaat: Bekijken, Vernieuwen (het venster met dat certificaat) en Verwijderen (met een bevestiging). Met #vca opent de pagina meteen het venster, zoals vanuit het Startpunt en de klus.</li>
+          <li><b>Te bespreken:</b> mag Alexandra een certificaat voor Anna toevoegen, als Anna het haar op papier gaf? Ik stel voor van niet: Anna voegt het zelf toe, Alexandra herinnert haar.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script>
+  // Anna's world: Monday 4 January 2027. The certificates, the menu per row and the three windows.
+  const C=[{g:'Hoogte',t:'Werken op hoogte',by:'Hoogwerkerschool',nr:'H-6013',from:'2023-06-18',to:'2028-06-18'},{g:'Vervoer',t:'Rijbewijs B',by:'RDW',nr:'',from:'2019-04-02',to:''}];
+  const GR={'VCA Basis':'Veiligheid','VCA VOL':'Veiligheid','BHV':'Veiligheid','Werken op hoogte':'Hoogte','Heftruck':'Vervoer','Rijbewijs B':'Vervoer'};
+  const MO=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'], fd=d=>{if(!d) return ''; const [y,m,dd]=d.split('-'); return (+dd)+' '+MO[+m-1]+' '+y;};
+  const $=id=>document.getElementById(id);
+  function draw(){
+    const gs=[...new Set(C.map(c=>c.g))];
+    $('certs').innerHTML=gs.map(g=>`<div class="grp2">${g}</div>`+C.map((c,i)=>[c,i]).filter(([c])=>c.g===g).map(([c,i])=>`<div class="crt"><div class="b"><div class="t">${c.t}</div><div class="m">${c.by}${c.nr?' · nr.&nbsp;'+c.nr.replace('-','&#8209;'):''}</div></div><div class="st">${c.to?'<span class="pill p-brand">Geldig</span><small>tot '+fd(c.to)+'</small>':'<span class="pill p-grey">Geen vervaldatum</span><small>&nbsp;</small>'}</div><div class="dd"><button class="iconbtn" type="button" aria-label="Meer bij ${c.t}" data-m="${i}">⋯</button><div class="popmenu"><button type="button" data-a="view" data-i="${i}">Bekijken</button><button type="button" data-a="renew" data-i="${i}">Vernieuwen</button><hr><button type="button" class="danger" data-a="rm" data-i="${i}">Verwijderen</button></div></div></div>`).join('')).join('');
+    $('cnt').textContent=C.length;
+    const vca=C.some(c=>/^VCA/.test(c.t));
+    $('attn').hidden=vca; $('sub').textContent=vca?'Alles staat erin wat je leveranciers vragen.':'Je VCA staat er nog niet in.';
+  }
+  let renew=null;
+  const dlg=$('dlg-c'), ok=$('c-ok'), kind=$('c-kind');
+  const check=()=>ok.disabled=!kind.value;
+  function openAdd(pre, i){
+    renew=i===undefined?null:i; const c=renew!==null?C[renew]:null;
+    $('c-h').textContent=c?c.t+' vernieuwen':'Certificaat toevoegen';
+    kind.value=c?c.t:(pre||''); kind.dispatchEvent(new Event('sync')); const kd=kind.previousElementSibling; if(kd&&kd.classList.contains('dd')){kd.style.pointerEvents=c?'none':''; kd.style.opacity=c?'.6':'';}
+    $('c-by').value=c?c.by:(pre==='VCA Basis'?'SSVV':''); $('c-nr').value=''; $('c-from').value=''; $('c-to').value=pre==='VCA Basis'&&!c?'2037-01-05':'';
+    $('c-note').hidden=!c; ok.textContent=c?'Vernieuwen':'Toevoegen'; check(); dlg.showModal();
+  }
+  kind.onchange=check;
+  ok.onclick=()=>{
+    const v={g:GR[kind.value]||'Anders',t:kind.value,by:$('c-by').value||'Onbekend',nr:$('c-nr').value,from:$('c-from').value,to:$('c-to').value};
+    if(renew!==null){ C[renew]=v; proefSay('Vernieuwd. Het oude staat in het archief.'); } else { C.push(v); proefSay('Toegevoegd. Het telt meteen voor je klussen.'); }
+    dlg.close(); draw();
+  };
+  document.addEventListener('click',e=>{
+    const add=e.target.closest('[data-add]'); if(add){ openAdd(add.dataset.add||''); return; }
+    const m=e.target.closest('[data-m]');
+    document.querySelectorAll('.crt .popmenu.on').forEach(x=>{ if(!m||x!==m.nextElementSibling) x.classList.remove('on'); });
+    if(m){ m.nextElementSibling.classList.toggle('on'); return; }
+    const a=e.target.closest('.crt .popmenu [data-a]'); if(!a) return;
+    const i=+a.dataset.i, c=C[i];
+    if(a.dataset.a==='renew') openAdd('',i);
+    if(a.dataset.a==='view'){ $('v-h').textContent=c.t; $('v-kv').innerHTML=[['Uitgegeven door',c.by],['Nummer',c.nr||'niet ingevuld'],['Afgegeven',fd(c.from)||'niet ingevuld'],['Geldig tot',fd(c.to)||'geen vervaldatum'],['Wie het ziet','Vlad Crew, Licht &amp; Klank en de bedrijven waar je naam is gedeeld']].map(r=>`<span>${r[0]}</span><b>${r[1]}</b>`).join(''); $('dlg-view').showModal(); }
+    if(a.dataset.a==='rm'){ $('rm-h').textContent=c.t+' verwijderen'; $('rm-p').textContent='Het certificaat gaat uit je paspoort. Je leveranciers zien het dan niet meer. Wat je er eerder mee deed, blijft staan.'; $('rm-ok').onclick=()=>{C.splice(i,1); $('dlg-rm').close(); draw(); proefSay('Verwijderd.');}; $('dlg-rm').showModal(); }
+  });
+  document.querySelectorAll('.shr .tg:not(:disabled)').forEach(t=>t.onclick=()=>{t.classList.toggle('on'); const n=t.closest('.shr').querySelector('.b').firstChild.textContent.trim(); proefSay(t.classList.contains('on')?n+' ziet je paspoort weer als je naam is gedeeld.':n+' ziet je paspoort niet meer.');});
+  draw();
+  if(location.hash==='#vca') openAdd('VCA Basis');
+</script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Dossiers (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  .dgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.5fr) minmax(0,1.4fr) 120px 104px;gap:14px;align-items:center}
+  .dhead{padding:9px 16px;background:var(--sunken);font-size:12px;font-weight:600;color:var(--ink-2)}
+  .drow{color:inherit;padding:11px 16px;border-top:1px solid var(--line-2);cursor:pointer}
+  .drow:hover .t{color:var(--brand)}
+  .drow a.t{color:inherit;text-decoration:none}
+  .drow .ract{display:flex;justify-content:flex-end}
+  .drow .ract .btn{white-space:nowrap}
+  .seg .n{font-size:11px;background:var(--brand);color:#fff;border-radius:99px;padding:1px 7px;font-weight:700;margin-left:6px}
+  .seg button{display:inline-flex;align-items:center}
+  .tally{display:flex;align-items:center;gap:6px}
+  .nname{display:flex;gap:10px;align-items:center;min-width:0}
+  .nname .t{font-weight:600}
+  .two{display:flex;flex-direction:column;min-width:0;gap:2px}
+  .two .m{font-size:12px}
+  .c .k{display:none}
+  .out-tw{color:#8A3F12;background:#FBE9DD;border-color:#E9B48F}
+  .tally{font-size:13px;color:var(--ink-2);padding:10px 16px;border-bottom:1px solid var(--line-2)}
+  .fchip{display:inline-flex;align-items:center;gap:6px;background:var(--brand-soft);color:var(--brand);font-size:13px;font-weight:500;padding:5px 6px 5px 10px}
+  .fchip button{border:0;background:none;color:inherit;font-size:16px;line-height:1;cursor:pointer;padding:0 4px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 12px}
+  .empty{padding:22px 16px;font-size:13px;color:var(--ink-2);display:none}
+  @media (max-width:980px){
+    .dhead{display:none}
+    .dgrid{grid-template-columns:minmax(0,1fr);row-gap:6px}
+    .drow .c{display:flex;gap:8px;padding-left:42px;font-size:13px;align-items:flex-start}
+    .drow .c .k{display:inline;color:var(--ink-3);min-width:72px;flex:none}
+    .drow .ract{justify-content:flex-start;padding-left:42px}
+    .drow .ract:empty{display:none}
+  }
+</style>
+</head>
+<body class="e" data-party="bedrijf" data-page="dossiers" data-title="Dossiers">
+<!--
+  E7 Dossiers, overzicht. Bron: E07-dossiers-overzicht.md.
+  - Alle dossiers van het bedrijf, over alle projecten. Voor het dagelijkse overzicht, en voor de dag dat de Belastingdienst
+    alles van een persoon of een periode wil zien.
+  - Dit is de enige lijst met de uitkomst. Op een project, bij een persoon en in het netwerk staat hij nooit.
+  - Geen totaal per uitkomst en geen grafiek. De telling zegt alleen hoeveel en hoeveel vastgelegd.
+  - Zie alles op de pagina van een persoon opent deze lijst met ?wie=, dus met alleen zijn dossiers.
+  - Exporteren: de vastgelegde dossiers van de selectie, als bundels. Werkt altijd, ook zonder abonnement.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <div class="pagehead"><div><h1 style="display:flex;align-items:center">Dossiers <span class="tip" tabindex="0" data-help="dossiers-overzicht">?<span class="tipbox">Alle dossiers van je bedrijf, over alle projecten. Dit is de enige lijst met de uitkomst. Bij jou: wat jij nu moet afronden, vastleggen of tekenen.</span></span></h1></div><div style="margin-left:auto"><button class="btn" id="export">Exporteren</button></div></div>
+
+      <div class="toolbar">
+        <div class="seg" id="mine"><button type="button" class="on" data-m="">Alle dossiers</button><button type="button" data-m="1">Bij jou <span class="n" id="mine-n"></span></button></div>
+        <label class="searchbox"><svg class="ic" width="14" height="14" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" id="q" placeholder="Zoek dossier"></label>
+        <select id="who" class="sel"><option value="">Iedereen</option><option value="alexandra">Alexandra Vlad</option><option value="kees">Kees Bos</option><option value="mark">Mark Jansen</option><option value="rik">Rik Bakker</option><option value="sven">Sven de Vries</option></select>
+        <select id="st" class="sel"><option value="">Alle standen</option><option value="Concept">Concept</option><option value="Vastgelegd">Vastgelegd</option><option value="Ingetrokken">Ingetrokken</option></select>
+        <select id="oc" class="sel"><option value="">Alle uitkomsten</option><option value="ok">Zelfstandig</option><option value="att">Aandachtspunten</option><option value="tw">Twijfel</option></select>
+        <select class="sel"><option>Alle periodes</option><option>Dit jaar</option><option>Vorig jaar</option><option>Kies een periode</option></select>
+      </div>
+
+      <section class="card" id="list">
+        <div class="tally" id="tally"></div>
+        <div class="dgrid dhead"><span>Persoon</span><span>Project en dagen</span><span>Stand</span><span style="display:flex;align-items:center">Uitkomst <span class="tip" tabindex="0" data-help="uitkomsten">?<span class="tipbox">Hoeveel van de negen gezichtspunten richting dienstbetrekking wijzen: geen is Zelfstandig, een of twee Aandachtspunten, drie of meer Twijfel. Een telling, geen oordeel.</span></span></span><span></span></div>
+        <div id="rows"></div>
+        <div class="empty" id="empty">Niets gevonden. <button class="linkbtn" type="button" id="clear2">Wis de filters</button></div>
+      </section>
+
+      <div class="dev"><b>Hoe Dossiers werkt</b>
+        <ul>
+          <li>Elke rij is een dossier over een klus: wie, welk project en welke dagen, de stand en de uitkomst. Rechts de knop die nu aan de beurt is: Afronden, Vastleggen, Tekenen (paars, het ligt bij jou) of Herinner (het ligt bij een ander).</li>
+          <li>Het eerste filter is Bij jou: wat jij moet afronden, vastleggen of tekenen. Het getal rekent uit dezelfde rijen.</li>
+          <li>Kom je via Zie alles op de pagina van Alexandra, dan staat het filter Persoon op haar. Kies Iedereen om weer alles te zien.</li>
+          <li>Ingetrokken dossiers staan erbij, met een verwijzing naar het dossier dat ervoor in de plaats kwam.</li>
+          <li>Exporteren neemt alleen de vastgelegde dossiers van wat je nu ziet.</li>
+          <li>Er is geen optelling per uitkomst en geen grafiek: Kordis maakt van Twijfel geen cijfer over je bedrijf.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script>
+  // Eén lijst: de rijen, de teller van Bij jou en de filters rekenen hieruit. [d, wie, letters, naam, bedrijf, project en rol, dagen, stand, toelichting, uitkomst, knop]
+  const R = [
+    ['sven', 'sven', 'SV', 'Sven de Vries', 'De Vries Techniek · Tilburg', 'Festival Zuid · Podiumbouwer', '15-01 tot en met 17-01-2027', 'Concept', 'jij rondt af', '', ['Afronden', '../bedrijf/dossier-afronden.html?d=sven', 'dossier-afronden']],
+    ['mark', 'mark', 'MJ', 'Mark Jansen', 'Jansen Podiumbouw · Den Bosch', 'Festival Zuid · Podiumbouwer', '16-01 tot en met 17-01-2027', 'Concept', 'klaar om vast te leggen', 'ok', ['Vastleggen', '../bedrijf/dossier.html?d=mark', 'dossier']],
+    ['vlad', 'alexandra', 'AV', 'Alexandra Vlad', 'Vlad Crew · Utrecht', 'Andre Rieu · Podiumbouwer', '16-01-2027', 'Vastgelegd', '2 jan 2027 · wacht op jouw handtekening', 'ok', ['Tekenen', '../bedrijf/tekenen.html?doc=vlad', 'tekenen']],
+    ['alexandra', 'alexandra', 'AV', 'Alexandra Vlad', 'Vlad Crew · Utrecht', 'Festival Zuid · Podiumbouwer', '15-01 tot en met 17-01-2027', 'Vastgelegd', '4 jan 2027 · 2 van 4 documenten getekend', 'ok', ['Herinner', 'Alexandra krijgt een herinnering voor Tom en Ruben.']],
+    ['mark-ar', 'mark', 'MJ', 'Mark Jansen', 'Jansen Podiumbouw · Den Bosch', 'Andre Rieu · Rigger', '16-01-2027', 'Vastgelegd', '2 jan 2027 · wacht op Mark', 'ok', ['Herinner', 'Mark krijgt een herinnering om te tekenen.']],
+    ['alexandra-km', 'alexandra', 'AV', 'Alexandra Vlad', 'Vlad Crew · Utrecht', 'Kerstmarkt Noord · Podiumbouwer', '10-12 tot en met 17-12-2026', 'Vastgelegd', '9 dec 2026 · getekend door beide', 'ok'],
+    ['kees', 'kees', 'KB', 'Kees Bos', 'Bos Heftruckwerk · Breda', 'Kerstmarkt Noord · Heftruckchauffeur', '10-12 tot en met 17-12-2026', 'Vastgelegd', '8 dec 2026 · getekend door beide', 'att'],
+    ['sven-nb', 'sven', 'SV', 'Sven de Vries', 'De Vries Techniek · Tilburg', 'Najaarsbeurs · Lichttechnicus', '19-11 tot en met 21-11-2026', 'Vastgelegd', '15 nov 2026 · getekend door beide', 'ok'],
+    ['alexandra-ll', 'alexandra', 'AV', 'Alexandra Vlad', 'Vlad Crew · Utrecht', 'Lowlands 2026 · Podiumbouwer', '14-08 tot en met 16-08-2026', 'Vastgelegd', '12 aug 2026 · getekend door beide', 'ok'],
+    ['rik', 'rik', 'RB', 'Rik Bakker', 'Rotterdam', 'Zomerfeest · Barmedewerker', '04-07-2026', 'Vastgelegd', '1 jul 2026 · getekend door beide', 'tw'],
+    ['kees-zf', 'kees', 'KB', 'Kees Bos', 'Bos Heftruckwerk · Breda', 'Zomerfeest · Heftruckchauffeur', '03-07 tot en met 05-07-2026', 'Ingetrokken', 'vervangen door een nieuw dossier', ''],
+  ];
+  const OUT = { ok: ['out-ok', 'Zelfstandig'], att: ['out-att', 'Aandachtspunten'], tw: ['out-tw', 'Twijfel'] };
+  const isMine = r => r[10] && r[10].length === 3;
+  document.getElementById('rows').innerHTML = R.map(r => {
+    const href = '../bedrijf/dossier.html?d=' + r[0], o = OUT[r[9]];
+    const act = !r[10] ? '' : r[10].length === 3 ? `<a class="btn sm primary" href="${r[10][1]}" data-page="${r[10][2]}">${r[10][0]}</a>` : `<button class="btn sm" type="button" data-say="${r[10][1]}">${r[10][0]}</button>`;
+    return `<div class="drow dgrid" data-href="${href}" data-who="${r[1]}" data-st="${r[7]}" data-oc="${r[9]}" data-mine="${isMine(r) ? 1 : ''}">
+      <span class="nname"><span class="av av-sky">${r[2]}</span><span class="two"><a class="t" href="${href}" data-page="dossier">${r[3]}</a><span class="m">${r[4]}</span></span></span>
+      <span class="c"><span class="k">Project</span><span class="two"><span>${r[5]}</span><span class="m">${r[6]}</span></span></span>
+      <span class="c"><span class="k">Stand</span><span class="two"><span><span class="pill ${r[7] === 'Vastgelegd' ? 'p-brand' : 'p-grey'}">${r[7]}</span></span><span class="m">${r[8]}</span></span></span>
+      <span class="c"><span class="k">Uitkomst</span><span>${o ? `<span class="out ${o[0]}">${o[1]}</span>` : '<span class="m">-</span>'}</span></span>
+      <span class="ract">${act}</span></div>`;
+  }).join('');
+  const rows = [...document.querySelectorAll('.drow')];
+  document.getElementById('mine-n').textContent = R.filter(isMine).length;
+  const F = { who: new URLSearchParams(location.search).get('wie') || '', st: '', oc: '', mine: '' };
+  function setSel(id, v) { const s = document.getElementById(id); s.value = v; s.dispatchEvent(new Event('sync')); }
+  function draw() {
+    const q = document.getElementById('q').value.toLowerCase();
+    let n = 0, v = 0;
+    rows.forEach(r => {
+      const ok = (!F.mine || r.dataset.mine) && (!F.who || r.dataset.who === F.who) && (!F.st || r.dataset.st === F.st) && (!F.oc || r.dataset.oc === F.oc) && r.textContent.toLowerCase().includes(q);
+      r.hidden = !ok; if (ok) { n++; if (r.dataset.st === 'Vastgelegd') v++; }
+    });
+    document.getElementById('tally').textContent = F.mine ? (n === 1 ? '1 dossier wacht op jou' : n + ' dossiers wachten op jou') : n + (n === 1 ? ' dossier, ' : ' dossiers, ') + v + ' vastgelegd';
+    document.getElementById('empty').style.display = n ? 'none' : 'block';
+  }
+  ['who', 'st', 'oc'].forEach(id => document.getElementById(id).addEventListener('change', e => { F[id] = e.target.value; draw(); }));
+  document.getElementById('mine').onclick = e => { const b = e.target.closest('button'); if (!b) return; F.mine = b.dataset.m; document.querySelectorAll('#mine button').forEach(x => x.classList.toggle('on', x === b)); draw(); };
+  document.getElementById('q').addEventListener('input', draw);
+  document.getElementById('clear2').onclick = () => { F.who = F.st = F.oc = F.mine = ''; ['who', 'st', 'oc'].forEach(i => setSel(i, '')); document.querySelectorAll('#mine button').forEach((x, i) => x.classList.toggle('on', !i)); document.getElementById('q').value = ''; draw(); };
+  document.getElementById('export').onclick = () => { const v = rows.filter(r => !r.hidden && r.dataset.st === 'Vastgelegd').length; proefSay('Exporteren: ' + v + ' vastgelegde dossiers, als bundels in een bestand.'); };
+  document.getElementById('rows').addEventListener('click', e => {
+    const say = e.target.closest('[data-say]'); if (say) { proefSay(say.dataset.say); return; }
+    if (e.target.closest('a, button')) return;
+    const r = e.target.closest('.drow'); if (r) location.href = r.dataset.href;
+  });
+  if (F.who) setSel('who', F.who);
+  draw();
+</script>
+</body>
+</html>

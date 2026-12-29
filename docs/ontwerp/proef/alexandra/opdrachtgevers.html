@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Opdrachtgevers (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  .og{border-top:1px solid var(--line-2)}
+  .og:first-child{border-top:0}
+  .og > button{display:flex;gap:14px;align-items:center;width:100%;padding:14px 16px;border:0;background:none;font:inherit;text-align:left;cursor:pointer;color:inherit}
+  .og .pm{width:40px;height:40px;border-radius:10px;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
+  .og .b{flex:1;min-width:0}
+  .og .t{font-weight:600}
+  .og .m{font-size:13px;margin-top:2px}
+  .og .r{display:flex;gap:8px;align-items:center;flex:none}
+  .og .chev{width:16px;height:16px;fill:none;stroke:var(--ink-3);stroke-width:2;transition:transform .15s;flex:none}
+  .og.open .chev{transform:rotate(180deg)}
+  .og .body{display:none;padding:0 16px 16px 70px}
+  .og.open .body{display:block}
+  .blk2{border:1px solid var(--line-2);padding:12px 14px;margin-top:10px;background:#fff}
+  .blk2 h3{font-size:13px;margin:0 0 8px;display:flex;gap:8px;align-items:center}
+  .blk2 .kv3{display:grid;grid-template-columns:136px minmax(0,1fr);gap:6px 14px;font-size:13px}
+  .blk2 .kv3>span{color:var(--ink-2);white-space:nowrap}
+  .blk2 .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .blk2.ball{background:var(--lila-bg);border-color:transparent}
+  .diff{font-size:13px;margin-top:6px}
+  .diff s{color:var(--ink-3)}
+  .sw2{display:flex;gap:12px;align-items:center}
+  .sw2 .b{flex:1;font-size:13px;color:var(--ink-2);line-height:1.5}
+  .tg{width:40px;height:22px;border-radius:11px;background:var(--line);position:relative;border:0;cursor:pointer;flex:none}
+  .tg::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+  .tg.on{background:var(--brand)}.tg.on::after{left:21px}
+  .jl{display:flex;gap:10px;font-size:13px;padding:6px 0;border-top:1px solid var(--line-2)}
+  .jl:first-of-type{border-top:0}
+  .jl .d{color:var(--ink-2);width:120px;flex:none}
+  .end{margin-top:12px}
+  .inv{display:flex;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line-2);font-size:14px}
+  .inv:first-of-type{border-top:0}
+  .inv .b{flex:1;min-width:0}
+  .inv .m{font-size:12px;margin-top:2px}
+  .sec{font-size:15.5px;font-weight:620;color:var(--ink);letter-spacing:-.01em;margin:28px 0 10px}
+  @media (max-width:640px){
+    .pagehead{flex-wrap:wrap}.pagehead .r{margin-left:0;width:100%}.pagehead .r .btn{flex:1}
+    .og .r .pill{white-space:nowrap}
+    .og > button{flex-wrap:wrap}.og .r{width:100%;padding-left:54px}
+    .og .body{padding-left:16px}
+    .blk2 .kv3{grid-template-columns:minmax(0,1fr);gap:0}.blk2 .kv3>span{margin-top:6px;font-size:12px}
+    .jl{flex-direction:column;gap:0}.jl .d{width:auto}
+    .inv{flex-wrap:wrap}.inv .btn{margin-left:0}
+  }
+  .pp div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;max-width:320px;line-height:1.6}
+  .pp b{font-weight:600;font-variant-numeric:tabular-nums}
+  .nm{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px}
+  .nm label{display:flex;gap:6px;align-items:center;cursor:pointer}
+  .nm input{accent-color:var(--brand)}
+  body.e .og > button{padding:15px 20px}
+  body.e .og .body{padding:0 20px 18px 74px}
+  body.e .blk2{border-radius:12px;padding:14px 16px}
+  body.e .blk2.ball{background:var(--tint);border:1px solid var(--tint-line)}
+  body.e .inv{padding:13px 20px}
+  body.e .endrel{color:var(--alert)}
+  body.e .vdlg .fl{font-size:13px;font-weight:500;color:var(--ink);margin:4px 0 6px}
+  body.e .vdlg .opt{align-items:flex-start;cursor:pointer}
+  body.e .vdlg .opt b{color:var(--ink);font-weight:600}
+  body.e .vdlg .pdm{color:var(--ink-3);font-size:13px}
+  body.e .vdlg .note{font-size:13px;color:var(--ink-3);margin:8px 0 6px}
+  body.e .vdlg input[type=radio]{margin-top:3px;accent-color:var(--brand);flex:none}
+  body.e .vdlg .whorow{margin:0 0 12px}
+  body.e .vdlg .diff{margin:0 0 8px;color:var(--ink)}
+  body.e .vdlg .field textarea{width:100%;border:1px solid #d6d1c5;border-radius:9px;padding:8px 10px;font:inherit;resize:vertical}
+  body.e .kvd{display:grid;grid-template-columns:130px minmax(0,1fr);gap:6px 14px;font-size:13.5px;margin:0 0 10px}
+  body.e .kvd span{color:var(--ink-3)}
+  body.e .kvd b{font-weight:500;color:var(--ink)}
+  @media (max-width:640px){ body.e .og .body{padding-left:20px} body.e .kvd{grid-template-columns:minmax(0,1fr);gap:0} body.e .kvd b{margin-bottom:6px} }
+</style>
+</head>
+<body class="e" data-party="alexandra" data-page="opdrachtgevers" data-title="Opdrachtgevers">
+<!--
+  Opdrachtgevers van een zzp'er met mensen (F9 voor Alexandra). Zelfde lijst als bij Sven, met drie dingen erbij.
+  - De vaste afspraak heeft een prijs per persoon: voor haarzelf en voor elk van haar mensen die ze aan dit bedrijf levert.
+  - Namen delen: welke van haar mensen dit bedrijf bij naam en beschikbaarheid ziet. Zelfde schakelaar als in Crew, hier per bedrijf.
+  - Dossiers met jou: de dossiers waarin zij de zzp'er is en dit bedrijf de opdrachtgever. Dat is werk van het bedrijf; zij leest en tekent.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <div class="pagehead"><div><h1>Opdrachtgevers</h1><div class="m">3 bedrijven · 1 voorstel wacht op jou</div></div>
+        <div class="r"><span class="tip" tabindex="0" data-help="opdrachtgever-uitnodigen">?<span class="tipbox">Tijdens de pilot kun je alleen een bedrijf uitnodigen dat al met Kordis werkt.</span></span><button class="btn primary" type="button">Opdrachtgever uitnodigen</button></div></div>
+
+      <section class="card" id="list"></section>
+
+      <div class="sec">Uitnodigingen</div>
+      <section class="card">
+        <div class="inv"><span class="av av-sky">EN</span><div class="b"><b>Eventbouw Noord</b> nodigt Vlad Crew uit<div class="m">Erik Smit · ontvangen op za 2 jan · vraagt crew voor Podiumbouwer en Rigger</div></div><button class="btn sm primary" type="button" id="inv-en" onclick="openInvite()">Bekijken</button></div>
+      </section>
+
+      <div class="sec">Eerder</div>
+      <section class="card">
+        <div class="inv"><span class="av">KC</span><div class="b"><b>Kerst &amp; Co</b><div class="m">relatie beëindigd op 1 okt 2026 · 2 klussen · alles blijft leesbaar</div></div><button class="btn sm" type="button" onclick="openPast()">Bekijken</button></div>
+      </section>
+
+      <dialog id="dlg-inv" class="vdlg" style="width:min(480px,92vw)"><div class="dh">Opdrachtgever uitnodigen</div><div class="db">
+        <p>Het bedrijf krijgt een mail met een link. Tijdens de pilot moet het al met Kordis werken.</p>
+        <label class="field"><span>E-mailadres van het bedrijf</span><input type="email" id="inv-mail" placeholder="planning@bedrijf.nl" autocomplete="off"></label>
+        <div class="fl">Welke voorwaarden stuur je mee</div>
+        <div class="whorow"><select class="sel" id="inv-set" aria-label="Voorwaarden"><option>Crew podium</option><option>Crew met heftruck</option><option>Geen, eerst kennismaken</option></select></div>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="inv-ok" disabled>Versturen</button></div></dialog>
+
+      <dialog id="dlg-x" class="vdlg" style="width:min(520px,92vw)"><div class="dh" id="x-h"></div><div class="db" id="x-b"></div><div class="df" id="x-f"></div></dialog>
+
+      <div class="dev"><b>Hoe Opdrachtgevers werkt voor Alexandra</b>
+        <ul>
+          <li><b>Beschermtermijn</b> (besloten 29-12): de leverancier kiest in haar vaste afspraak hoe lang, bijvoorbeeld 6 maanden na de laatste klus. Meers tekent hem mee. Wie Vlad Crew bij Meers plaatste, kan Meers in die tijd alleen via Vlad Crew kiezen, niet via een andere leverancier en niet rechtstreeks.</li>
+          <li>Hij geldt voor al haar mensen, op de loonlijst en zzp'er. Hij geldt zolang iemand in de crew van Vlad Crew staat, ook als die zelf zzp'er wordt en bij Vlad Crew blijft. Gaat iemand uit de crew, dan vervalt hij voor die persoon (besloten 29-12). Dat bespreken ze als volwassenen; Kordis legt alleen vast wat in de afspraak staat.</li>
+          <li>Meers ziet bij het kiezen waarom iemand via een ander niet kan. Een andere leverancier ziet alleen dat er iemand anders gekozen is.</li>
+          <li><b>Prijs per persoon</b> in de afspraak (besloten: in de afspraak). Een nieuw persoon erbij is een kleine wijziging van de afspraak, die het bedrijf moet accepteren.</li>
+          <li><b>Namen delen</b> per bedrijf en per persoon. Uit: het bedrijf ziet bij een aanvraag alleen hoeveel ze kan leveren, geen namen.</li>
+          <li><b>Dossiers met jou</b>: het bedrijf maakt ze, zij leest ze en tekent de opdrachtbevestiging. De dossiers met haar eigen mensen staan bij Mijn mensen, Dossiers.</li>
+          <li><b>Vensters</b>: elk antwoord op een voorstel (Akkoord, Tegenvoorstel, Afwijzen), een nieuwe afspraak voorstellen, beëindigen, je voorwaarden aanbieden, de relatie beëindigen, en de uitnodiging van Eventbouw Noord bekijken en accepteren. Na Akkoord staat er Naar Te ondertekenen.</li>
+          <li><b>Te bespreken</b>: wil ze per bedrijf ook zien wat haar mensen daar verdienen tegenover wat zij ze betaalt? Dat is een eigen kostenoverzicht, nog niet uitgewerkt.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script>
+  const CH='<svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
+  const O=[
+    { pm:'ME', c:'var(--brand)', n:'Meers EventSupport', who:'Pascal Meers', since:'sinds feb 2026', jobs:'6 klussen', pill:['p-brand','Getekend'], share:true, open:true,
+      ag:[{ n:'Crew podium', st:['p-brand','Getekend'], f:'1 nov 2026', bt:'6 maanden na de laatste klus van iemand', roles:'Podiumbouwer, Rigger', extra:'weekend + 15% · reiskosten €&nbsp;0,21 per km · factuur binnen 14 dagen', sig:'getekend door jou en Pascal Meers op 30 okt 2026',
+        pp:[['Alexandra Vlad (jij)','€&nbsp;36,00'],['Anna Bakker','€&nbsp;34,00'],['Tom Smit','€&nbsp;39,00'],['Ruben Jansen','€&nbsp;39,00'],['Sanne Visser','€&nbsp;41,00']] }],
+      names:[['Anna Bakker',1],['Tom Smit',1],['Ruben Jansen',1],['Sanne Visser',1],['Mila de Groot',0],['Daan Kok',0]],
+      dos:[['Andre Rieu','jan 2027','Concept','Meers rondt af'],['Kerstmarkt Noord','dec 2026','Vastgelegd','getekend door beide'],['Lowlands','aug 2026','Vastgelegd','getekend door beide']],
+      jl:[['ma 11 tot wo 13 jan','Andre Rieu · jij, Tom, Ruben · ingepland'],['do 4 feb','Theater Tour · Ruben · vast'],['vr 15 tot zo 17 jan','Festival Zuid · namen gestuurd']] },
+    { pm:'PO', c:'var(--lila)', n:'Podium Oost', who:'Karin de Boer', since:'sinds jun 2026', jobs:'2 klussen', pill:['p-lila','Voorstel wacht op jou'], share:true, open:false,
+      prop:{ name:'Crew Podium Oost', from:'Karin de Boer, op vr 1 jan', diff:'<div>Mila de Groot: <b>€&nbsp;34,00 per uur</b> (nieuw)</div><div>Betaling: <s>30 dagen</s> → <b>21 dagen</b></div>' },
+      ag:[{ n:'Crew Podium Oost', st:['p-brand','Getekend'], f:'1 jul 2026', bt:'', roles:'Podiumbouwer', extra:'weekend + 20% · factuur binnen 30 dagen', sig:'getekend door jou en Karin de Boer op 28 jun 2026',
+        pp:[['Alexandra Vlad (jij)','€&nbsp;35,00'],['Ruben Jansen','€&nbsp;37,00'],['Daan Kok','€&nbsp;34,00']] }],
+      names:[['Ruben Jansen',1],['Daan Kok',1],['Mila de Groot',1],['Tom Smit',0],['Sanne Visser',0],['Anna Bakker',0]],
+      dos:[['Lowlands','aug 2026','Vastgelegd','getekend door beide']],
+      jl:[['vr 19 feb','Gala Stadhuis · namen gestuurd'],['vr 14 tot zo 16 aug','Lowlands · geweest']] },
+    { pm:'LC', c:'var(--pink)', n:'Licht &amp; Co', who:'Mo Haddou', since:'sinds sep 2026', jobs:'1 klus', pill:['p-grey','Geen afspraak'], share:false, open:false,
+      ag:[], names:[['Mila de Groot',1],['Daan Kok',1],['Anna Bakker',0],['Tom Smit',0],['Ruben Jansen',0],['Sanne Visser',0]], dos:[],
+      jl:[['za 30 jan','Lichtfestival · vraagt jou'],['za 12 dec','Bierfeest · Mila, Daan · geannuleerd']] },
+  ];
+  function body(o,i){
+    let h='';
+    if(o.prop) h+=`<div class="blk2 ball"><h3>Nieuw voorstel voor ${o.prop.name} <span class="pill p-lila">Wacht op jou</span></h3><div class="m">van ${o.prop.from}</div><div class="diff">${o.prop.diff}</div>
+      <div class="acts"><button class="btn sm primary" type="button" onclick="propOk(${i})">Akkoord</button><button class="btn sm" type="button" onclick="propCounter(${i})">Tegenvoorstel</button><button class="btn sm" type="button" onclick="propNo(${i})">Afwijzen</button></div></div>`;
+    else if(o.propDone) h+=`<div class="blk2 ball"><h3>${o.propDone}</h3><div class="acts">${o.propSign?'<a class="btn sm primary" href="../alexandra/tekenen.html" data-page="tekenen">Naar Te ondertekenen</a>':''}</div></div>`;
+    h+= o.ag.length ? o.ag.map(a=>`<div class="blk2"><h3>${a.n} <span class="pill ${a.st[0]}">${a.st[1]}</span></h3><div class="kv3"><span>Voor</span><div>${a.roles}</div><span>Prijs per uur</span><div class="pp">${a.pp.map(p=>'<div><span>'+p[0]+'</span><b>'+p[1]+'</b></div>').join('')}</div><span>Verder</span><div>${a.extra}</div><span>Beschermtermijn <span class="tip" tabindex="0" data-help="beschermtermijn">?<span class="tipbox">Jij kiest hoe lang. Wie jij bij ${o.n} plaatste, kan ${o.n} in die tijd alleen via jou kiezen: niet via een andere leverancier en niet rechtstreeks. Het geldt voor al je mensen, zolang ze in je crew staan. Gaat iemand uit je crew, dan vervalt het voor hem.</span></span></span><div>${a.bt||'geen'}</div><span>Geldt vanaf</span><div>${a.f}</div><span>Handtekeningen</span><div>${a.sig}</div></div>
+      <div class="acts">${a.sign?'<a class="btn sm primary" href="../alexandra/tekenen.html" data-page="tekenen">Tekenen</a>':''}<button class="btn sm" type="button" onclick="newDeal(${i})">Nieuwe afspraak voorstellen</button>${a.sign?'':`<button class="btn sm" type="button" onclick="endDeal(${i})">Beëindigen</button>`}</div></div>`).join('')
+      : `<div class="blk2"><h3>Geen vaste afspraak</h3><div class="m">Bij elke uitvraag geef je je voorwaarden mee.</div><div class="acts"><button class="btn sm" type="button" onclick="offer(${i})">Mijn voorwaarden aanbieden</button></div></div>`;
+    h+=`<div class="blk2"><div class="sw2"><div class="b"><b style="color:var(--ink)">Mijn paspoort delen</b><br>${o.share?'Aan: '+o.n+' ziet je certificaten, rollen en ervaring, ook buiten een klus.':'Uit: '+o.n+' ziet alleen wat bij een klus nodig is.'}</div><button class="tg${o.share?' on':''}" type="button" aria-label="Paspoort delen" onclick="O[${i}].share=!O[${i}].share;draw()"></button></div></div>`;
+    h+=`<div class="blk2"><h3>Namen delen <span class="tip" tabindex="0" data-help="namen-delen">?<span class="tipbox">Wie aan staat, ziet ${o.n} bij een aanvraag met naam en of hij kan. Wie uit staat, telt alleen mee in hoeveel je kunt leveren.</span></span></h3><div class="nm">${o.names.map((p,k)=>`<label><input type="checkbox"${p[1]?' checked':''} onchange="O[${i}].names[${k}][1]=this.checked?1:0;proefSay(this.checked?'${p[0]} is nu met naam te zien voor ${o.n.replace('&amp;','&')}.':'${p[0]} telt nu alleen mee in het aantal.')">${p[0]}</label>`).join('')}</div></div>`;
+    h+=`<div class="blk2"><h3>Dossiers met jou</h3>${o.dos.length?o.dos.map(d=>`<div class="jl"><span class="d">${d[1]}</span><span>${d[0]} · <span class="pill ${d[2]==='Vastgelegd'?'p-brand':'p-grey'}">${d[2]}</span> <span class="m">${d[3]}</span></span></div>`).join(''):'<div class="m">Nog geen dossier. Dat maakt '+o.n+' bij je eerste klus.</div>'}</div>`;
+    h+=`<div class="blk2"><h3>Klussen</h3>${o.jl.length?o.jl.map(j=>`<div class="jl"><span class="d">${j[0]}</span><span>${j[1]}</span></div>`).join('')+'<div class="acts"><a class="linkbtn" href="../alexandra/klussen.html" data-page="klussen">Alle klussen bij '+o.n+'</a></div>':'<div class="m">Nog geen klus.</div>'}</div>`;
+    h+=`<div class="end"><button class="btn ghost sm endrel" type="button" onclick="endRel(${i})">De relatie beëindigen</button></div>`;
+    return h;
+  }
+  function draw(){
+    const np=O.filter(o=>o.prop).length; document.querySelector('.pagehead .m').textContent=O.length+' bedrijven · '+(np?(np===1?'1 voorstel wacht op jou':np+' voorstellen wachten op jou'):'geen voorstel wacht op jou');
+    document.getElementById('list').innerHTML=O.map((o,i)=>`<div class="og${o.open?' open':''}"><button type="button" onclick="O[${i}].open=!O[${i}].open;draw()" aria-expanded="${o.open}">
+      <span class="pm" style="background:${o.c}">${o.pm}</span><div class="b"><div class="t">${o.n}</div><div class="m">${o.who} · ${o.since} · ${o.jobs}${o.share?' · paspoort gedeeld':''}</div></div>
+      <div class="r"><span class="pill ${o.pill[0]}">${o.pill[1]}</span>${CH}</div></button><div class="body">${o.open?body(o,i):''}</div></div>`).join('');
+  }
+  // Vensters. Een venster voor alles wat een keuze of een bevestiging vraagt.
+  const $ = (id) => document.getElementById(id), X = $('dlg-x');
+  const plain = (t) => t.replace(/&amp;/g,'&');
+  function ask(h, body, ok, onOk, danger){
+    $('x-h').innerHTML = h; $('x-b').innerHTML = body;
+    $('x-f').innerHTML = '<button class="btn" type="button" data-close>' + (ok ? 'Annuleren' : 'Sluiten') + '</button>' + (ok ? `<button class="btn ${danger ? 'danger' : 'primary'}" type="button" id="x-ok">${ok}</button>` : '');
+    if (ok) $('x-ok').onclick = () => { if (onOk() !== false) X.close(); };
+    window.proefDropdowns(X); window.proefTips && window.proefTips(X); X.showModal();
+  }
+  window.propOk = (i) => { const o = O[i]; ask('Akkoord met ' + o.prop.name,
+    `<p>Je gaat akkoord met het nieuwe voorstel van ${o.n}. Daarna tekenen jullie allebei; tot die tijd geldt de huidige afspraak.</p><div class="diff">${o.prop.diff}</div>`, 'Akkoord',
+    () => { o.propDone = 'Akkoord met ' + o.prop.name + ', klaar om te tekenen'; o.propSign = 1; delete o.prop; o.pill = ['p-brand','Klaar om te tekenen']; draw(); proefSay(plain(o.n) + ' krijgt je akkoord. Jullie tekenen allebei.'); }); };
+  window.propNo = (i) => { const o = O[i]; ask('Voorstel afwijzen',
+    `<p>De huidige afspraak ${o.ag[0].n} blijft gelden. ${o.n} krijgt een melding.</p><label class="field"><span>Reden <span class="pdm" style="margin-left:6px;font-weight:400">mag, hoeft niet</span></span><textarea rows="2"></textarea></label>`, 'Afwijzen',
+    () => { o.propDone = 'Je wees het voorstel af. De huidige afspraak blijft gelden.'; delete o.prop; o.pill = ['p-brand','Getekend']; draw(); proefSay('Afgewezen. ' + plain(o.n) + ' krijgt een melding.'); }); };
+  window.propCounter = (i) => { const o = O[i]; ask('Tegenvoorstel aan ' + o.n,
+    `<p>Pas aan wat je anders wilt. ${o.n} krijgt je voorstel terug en kan akkoord gaan.</p><label class="field"><span>Mila de Groot, per uur</span><input type="text" id="c-mila" value="34,00"></label><div class="fl">Betaling</div><div class="whorow"><select class="sel" id="c-pay" aria-label="Betaling"><option>binnen 14 dagen</option><option selected>binnen 21 dagen</option><option>binnen 30 dagen</option></select></div>`, 'Tegenvoorstel sturen',
+    () => { o.propDone = 'Je stuurde een tegenvoorstel. Het wacht op ' + o.who + '.'; delete o.prop; o.pill = ['p-grey','Wacht op ' + o.who.split(' ')[0]]; draw(); proefSay('Je tegenvoorstel is verstuurd.'); }); };
+  window.newDeal = (i) => { const o = O[i]; ask('Nieuwe afspraak voorstellen aan ' + o.n,
+    `<p>Je stelt een nieuwe vaste afspraak voor, vanaf een datum. Tot ${o.n} akkoord is en jullie allebei tekenden, geldt ${o.ag[0].n}.</p><div class="fl">Op basis van</div><div class="whorow"><select class="sel" id="n-set" aria-label="Set"><option>Crew podium</option><option>Crew met heftruck</option></select></div><label class="field"><span>Geldt vanaf</span><input type="date" value="2027-02-01"></label>`, 'Voorstel sturen',
+    () => { proefSay('Je voorstel is verstuurd naar ' + plain(o.n) + '.'); }); };
+  window.endDeal = (i) => { const o = O[i]; ask(o.ag[0].n + ' beëindigen',
+    `<p>De afspraak geldt dan niet meer voor nieuwe klussen. Lopende klussen houden deze afspraak. ${o.n} krijgt een melding.</p>`, 'Beëindigen',
+    () => { proefSay(o.ag[0].n + ' is beëindigd voor nieuwe klussen.'); }, 1); };
+  window.offer = (i) => { const o = O[i]; ask('Je voorwaarden aanbieden aan ' + o.n,
+    `<p>${o.n} ziet je set en kan er een vaste afspraak van maken. Tot dan geef je bij elke uitvraag je voorwaarden mee.</p><label class="opt"><input type="radio" name="of" checked><span><b>Crew podium</b><br><span class="pdm">vanaf €&nbsp;34,00 per uur · weekend + 15%</span></span></label><label class="opt"><input type="radio" name="of"><span><b>Crew met heftruck</b><br><span class="pdm">vanaf €&nbsp;40,00 per uur · nacht + 25%</span></span></label>`, 'Aanbieden',
+    () => { const n = X.querySelector('input[name=of]:checked').closest('label').querySelector('b').textContent; o.pill = ['p-grey','Aanbod gestuurd']; draw(); proefSay(n + ' staat klaar bij ' + plain(o.n) + '.'); }); };
+  window.endRel = (i) => { const o = O[i]; ask('De relatie met ' + o.n + ' beëindigen',
+    `<p>${o.n} kan je daarna niet meer uitvragen, en je mensen ook niet via jou. Wat vastligt, blijft voor jullie allebei leesbaar.</p>${o.jl.some(j => !/geweest|geannuleerd/.test(j[1])) ? '<p class="note">Er lopen nog klussen. Die blijven staan tot ze geweest zijn.</p>' : ''}`, 'Beëindigen',
+    () => { proefSay('De relatie met ' + plain(o.n) + ' is beëindigd. Alles blijft leesbaar.'); }, 1); };
+  window.openInvite = () => ask('Eventbouw Noord nodigt Vlad Crew uit',
+    `<p>Erik Smit vraagt crew voor Podiumbouwer en Rigger. Accepteer je, dan kan Eventbouw Noord je uitvragen, voor jezelf en voor je mensen.</p><div class="kvd"><span>Bedrijf</span><b>Eventbouw Noord, Groningen</b><span>Contact</span><b>Erik Smit</b><span>Vraagt</span><b>Podiumbouwer, Rigger</b><span>Ontvangen</span><b>za 2 jan</b></div><p class="note">Je paspoort en de namen van je mensen deel je pas als je dat zelf aanzet.</p>`, 'Accepteren',
+    () => { const r = $('inv-en').closest('.inv'); r.querySelector('.m').textContent = 'Erik Smit · geaccepteerd op ma 4 jan · Eventbouw Noord kan je nu uitvragen'; $('inv-en').outerHTML = '<span class="m">Geaccepteerd</span>'; proefSay('Eventbouw Noord staat nu bij je opdrachtgevers.'); });
+  window.openPast = () => ask('Kerst &amp; Co',
+    `<p>De relatie is beëindigd op 1 okt 2026. Alles blijft leesbaar.</p><div class="kvd"><span>Afspraak</span><b>geen vaste afspraak</b><span>Klussen</span><b>Kerstshow, nov 2025 · Winterdorp, dec 2025</b><span>Dossiers met jou</span><b>2, vastgelegd</b></div>`);
+  const im = $('inv-mail'); im.addEventListener('input', () => { $('inv-ok').disabled = !/.+@.+\..+/.test(im.value.trim()); });
+  document.querySelector('.pagehead .btn.primary').onclick = () => { im.value = ''; $('inv-ok').disabled = true; $('dlg-inv').showModal(); };
+  $('inv-ok').onclick = () => { $('dlg-inv').close(); proefSay('Uitnodiging verstuurd naar ' + im.value.trim() + '.'); };
+  draw();
+</script>
+</body>
+</html>

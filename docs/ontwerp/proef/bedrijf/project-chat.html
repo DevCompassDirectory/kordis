@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Project · Chat (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  .chatgrid{display:grid;grid-template-columns:minmax(0,1fr) 290px;grid-template-areas:"chat prak" "chat who";grid-template-rows:auto 1fr;gap:16px;align-items:start}
+  .chatgrid .prak{grid-area:prak;margin:0}.chatgrid .who-list{grid-area:who;margin:0}
+  .chat{display:flex;flex-direction:column;height:calc(100vh - 290px);min-height:460px;margin:0}
+  .chat .rule{margin:12px 16px 0;padding:9px 12px;border-radius:8px;background:var(--sunken);font-size:12px;color:var(--ink-2)}
+  .stream{flex:1;overflow-y:auto;padding:8px 16px 12px;display:flex;flex-direction:column;gap:2px}
+  .daysep{align-self:center;font-size:11px;color:var(--ink-3);background:var(--sunken);border-radius:99px;padding:2px 10px;margin:12px 0 6px}
+  .unread{display:flex;align-items:center;gap:10px;color:var(--brand);font-size:11px;font-weight:600;margin:10px 0 4px}
+  .unread::before,.unread::after{content:"";flex:1;border-top:1px solid var(--brand)}
+  .msg{display:flex;gap:8px;align-items:flex-end;max-width:76%;margin-top:6px}
+  .msg .av{width:26px;height:26px;font-size:10px}
+  .msg .bub{background:#fff;border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:8px 12px;font-size:14px;line-height:20px}
+  .msg .mname{font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:2px}
+  .msg .mname .mrole{font-weight:400;color:var(--ink-3)}
+  .msg .time{font-size:11px;color:var(--ink-3);margin-top:3px;text-align:right}
+  .msg.cont{margin-top:2px}.msg.cont .av{visibility:hidden}.msg.cont .mname{display:none}
+  .msg.me{align-self:flex-end;flex-direction:row-reverse}
+  .msg.me .bub{background:var(--brand);border-color:var(--brand);color:#fff;border-radius:14px 14px 4px 14px}
+  .msg.me .time{color:rgba(255,255,255,.75)}
+  .msg.me .av{display:none}
+  .compose{border-top:1px solid var(--line-2);padding:10px 12px;display:flex;gap:8px;align-items:flex-end}
+  .compose textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;font-size:14px;line-height:20px;min-height:40px;max-height:120px;background:#fff}
+  .compose textarea:focus{outline:2px solid var(--brand-soft);border-color:var(--brand)}
+  .emo{position:relative}
+  .emopick{position:absolute;bottom:46px;left:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px;display:grid;grid-template-columns:repeat(6,32px);gap:2px;box-shadow:0 8px 24px rgba(40,30,120,.12);z-index:5}
+  .emopick button{border:0;background:none;font-size:18px;height:32px;border-radius:6px;cursor:pointer}
+  .emopick button:hover{background:var(--sunken)}
+  .who-list .grp{font-size:11px;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;padding:10px 16px 2px}
+  .who-list .row{padding:7px 16px}
+  @media (max-width:1100px){.chatgrid{grid-template-columns:1fr;grid-template-areas:"prak" "chat" "who";grid-template-rows:auto}.chat{height:auto;min-height:0}.stream{max-height:60vh}.compose{position:sticky;bottom:0;background:#fff}}
+</style>
+</head>
+<body class="e" data-party="bedrijf" data-page="project-chat" data-title="Festival Zuid">
+<!--
+  J4 Projectchat. Pascal: "laat dit uitzien als een echte chat, mogen ook emoji in de berichten gebruikt worden,
+  zet links de chat en rechts info. op tel info boven chat eronder".
+  - Alleen praktische zaken. Werkinstructies horen in de opdracht; niets uit de chat komt in een dossier.
+  - Iedereen die op het project staat leest mee: eigen mensen, zzp'ers, wie mensen meeneemt en hun mensen.
+  - Een bericht is niet te wijzigen of te verwijderen. Alleen tekst en emoji, tot 4000 tekens. Geen bestanden.
+  - De rol (Planner, Projectleider) staat alleen bij een naam voor wie zelf eigenaar, planner of projectleider is.
+  - Nieuwe berichten staan er meteen, zonder verversen. Wat je nog niet las, begint onder de streep.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <div id="phead" data-tab="chat"></div>
+
+      <div class="chatgrid">
+        <section class="card chat" style="grid-area:chat">
+          <div class="ch"><h2>Chat van Festival Zuid</h2><span class="tip" tabindex="0" data-help="projectchat">?<span class="tipbox">Een chat voor iedereen die op dit project staat, voor praktische zaken. Niets hieruit komt in een dossier.</span></span><span class="muted">8 lezen mee</span><div class="r"><button class="btn sm ghost" id="mute">Stil zetten</button></div></div>
+          <div class="rule">Voor praktische zaken, zoals parkeren of wie de sleutel heeft. Werkinstructies horen in de opdracht. Niets hiervan komt in een dossier.</div>
+          <div class="stream" id="stream">
+            <span class="daysep">Vandaag</span>
+            <div class="msg me"><div><div class="bub">Hoi allemaal 👋 Welkom bij Festival Zuid. Hier delen we de praktische dingen voor de drie dagen.<div class="time">10:45</div></div></div></div>
+            <div class="msg"><span class="av av-sky">SV</span><div><div class="bub"><div class="mname">Sven de Vries</div>Top. Mag ik op het terrein parkeren of moet ik naar P2?<div class="time">10:52</div></div></div></div>
+            <div class="msg me"><div><div class="bub">P2 aan de Parklaan, de crewkaart ligt bij de poort. Vanaf daar 5 minuten lopen 🚶<div class="time">10:55</div></div></div></div>
+            <div class="msg"><span class="av av-lila">AV</span><div><div class="bub"><div class="mname">Alexandra Vlad</div>Wij komen met z'n vieren in een bus. Past die op P2?<div class="time">11:02</div></div></div></div>
+            <div class="msg cont"><span class="av av-lila">AV</span><div><div class="bub">Hij is 2,60 m hoog.<div class="time">11:02</div></div></div></div>
+            <div class="msg"><span class="av av-pink">JK</span><div><div class="bub"><div class="mname">Jeroen Kok <span class="mrole">· Projectleider</span></div>Bussen mogen achter de laadkade staan, rij dan door tot de tweede slagboom 👍<div class="time">11:15</div></div></div></div>
+            <div class="msg"><span class="av av-sky">MJ</span><div><div class="bub"><div class="mname">Mark Jansen</div>Is er koffie op het terrein of zelf meenemen? ☕<div class="time">11:31</div></div></div></div>
+            <div class="unread">2 nieuw</div>
+            <div class="msg"><span class="av av-pink">JK</span><div><div class="bub"><div class="mname">Jeroen Kok <span class="mrole">· Projectleider</span></div>Koffie en lunch staan klaar in de crewtent vanaf 07:00 🥪☕<div class="time">11:40</div></div></div></div>
+            <div class="msg"><span class="av av-lila">AB</span><div><div class="bub"><div class="mname">Anna Bakker</div>Fijn, tot de 15e 🙌<div class="time">11:48</div></div></div></div>
+          </div>
+          <div class="compose">
+            <div class="emo"><button class="iconbtn" id="emobtn" aria-label="Emoji" type="button" style="font-size:18px">🙂</button>
+              <div class="emopick" id="emopick" hidden>
+                <button>👍</button><button>🙌</button><button>👋</button><button>😊</button><button>😂</button><button>🙏</button>
+                <button>☕</button><button>🥪</button><button>🚗</button><button>🚶</button><button>✅</button><button>⚠️</button>
+              </div></div>
+            <textarea id="txt" rows="1" placeholder="Schrijf een bericht" maxlength="4000"></textarea>
+            <button class="btn primary" id="send" type="button">Versturen</button>
+          </div>
+        </section>
+
+        <section class="card prak">
+            <div class="ch"><h2>Praktisch</h2></div>
+            <div class="kv"><span class="k">Waar</span><span class="v">Park Zuid, Parklaan 1, Eindhoven</span><span class="k">Parkeren</span><span class="v">P2 aan de Parklaan, bussen achter de laadkade</span><span class="k">Op locatie</span><span class="v">Jeroen Kok · <span style="white-space:nowrap">06 12 34 56 78</span></span><span class="k">Eerste shift</span><span class="v">vr 15 jan, 07:30</span></div>
+          </section>
+
+          <section class="card who-list">
+            <div class="ch"><h2>Wie leest mee</h2><span class="tip r" tabindex="0" data-help="projectchat">?<span class="tipbox">Iedereen die op een shift van dit project staat, ook voorlopig. Wie van een shift af gaat, leest niet meer mee; wat hij schreef blijft staan. Alleen jij, de planners en de projectleider zien de namen; de anderen zien het aantal.</span></span></div>
+            <div class="grp">Meers EventSupport</div>
+            <div class="row"><span class="av av-pink">PM</span><div class="b"><div class="t">Pascal Meers</div><div class="m">Eigenaar · jij</div></div></div>
+            <div class="row"><span class="av av-pink">JK</span><div class="b"><div class="t">Jeroen Kok</div><div class="m">Projectleider</div></div></div>
+            <div class="grp">Zzp'ers</div>
+            <div class="row"><span class="av av-sky">SV</span><div class="b"><div class="t">Sven de Vries</div><div class="m">Podiumbouwer</div></div></div>
+            <div class="row"><span class="av av-sky">MJ</span><div class="b"><div class="t">Mark Jansen</div><div class="m">Podiumbouwer</div></div></div>
+            <div class="grp">Via Alexandra Vlad</div>
+            <div class="row"><span class="av av-lila">AV</span><div class="b"><div class="t">Alexandra Vlad</div><div class="m">en 3 van haar mensen</div></div><button class="linkbtn" id="morebtn" type="button">Toon</button></div>
+            <div id="more" hidden>
+              <div class="row"><span class="av av-lila">AB</span><div class="b"><div class="t">Anna Bakker</div></div></div>
+              <div class="row"><span class="av av-lila">TS</span><div class="b"><div class="t">Tom Smit</div></div></div>
+              <div class="row"><span class="av av-lila">RJ</span><div class="b"><div class="t">Ruben Jansen</div></div></div>
+            </div>
+          </section>
+        
+      </div>
+
+      <div class="dev"><b>Hoe de chat werkt</b>
+        <ul>
+          <li>Jouw berichten staan rechts in paars, die van anderen links met hun naam. Twee berichten kort na elkaar van dezelfde persoon staan onder elkaar zonder tweede naam.</li>
+          <li>Emoji mag in elk bericht. Het knopje 🙂 geeft de meest gebruikte; op een telefoon werkt ook het eigen emoji-toetsenbord.</li>
+          <li>Enter verstuurt, Shift + Enter maakt een nieuwe regel.</li>
+          <li>Stil zetten geldt alleen voor jou: geen meldingen van deze chat, en het getal bij Chat telt niet mee.</li>
+          <li>Praktisch komt uit Opzet: adres, contact op locatie en de eerste shift. Parkeren is een veld in Opzet. Te bespreken: hoort parkeren daar?</li>
+          <li>Op een telefoon staat Praktisch boven de chat, en het veld blijft onderaan in beeld.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script>
+  const stream = document.getElementById('stream'), txt = document.getElementById('txt');
+  stream.scrollTop = stream.scrollHeight;
+  function send(){
+    const v = txt.value.trim(); if (!v) return;
+    const d = document.createElement('div'); d.className = 'msg me';
+    const now = new Date(), t = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+    const b = document.createElement('div'); b.className = 'bub'; b.textContent = v;
+    const tm = document.createElement('div'); tm.className = 'time'; tm.textContent = t; b.appendChild(tm);
+    const w = document.createElement('div'); w.appendChild(b); d.appendChild(w);
+    stream.appendChild(d); txt.value = ''; txt.style.height = ''; stream.scrollTop = stream.scrollHeight;
+  }
+  document.getElementById('send').onclick = send;
+  txt.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
+  txt.addEventListener('input', () => { txt.style.height = ''; txt.style.height = Math.min(txt.scrollHeight, 120) + 'px'; });
+  const pick = document.getElementById('emopick');
+  document.getElementById('emobtn').onclick = e => { e.stopPropagation(); pick.hidden = !pick.hidden; };
+  pick.querySelectorAll('button').forEach(b => b.onclick = () => { txt.value += b.textContent; txt.focus(); pick.hidden = true; });
+  document.addEventListener('click', e => { if (!pick.contains(e.target)) pick.hidden = true; });
+  const mute = document.getElementById('mute');
+  mute.onclick = () => { const on = mute.textContent === 'Stil zetten'; mute.textContent = on ? 'Weer aanzetten' : 'Stil zetten'; proefSay(on ? 'Je krijgt geen meldingen meer van deze chat.' : 'Je krijgt weer meldingen van deze chat.'); };
+  const mb = document.getElementById('morebtn'), more = document.getElementById('more');
+  mb.onclick = () => { more.hidden = !more.hidden; mb.textContent = more.hidden ? 'Toon' : 'Verberg'; };
+</script>
+</body>
+</html>

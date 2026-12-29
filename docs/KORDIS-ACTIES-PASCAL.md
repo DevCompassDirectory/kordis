@@ -152,6 +152,23 @@ Zonder koppeling staat een KvK-nummer op Nog niet gecontroleerd. Verder werkt al
 1. **Een abonnement op de Basisprofiel API aanvragen** op developers.kvk.nl. Volgens de KvK € 6,40 per maand en € 0,02 per controle. Kordis controleert na het registreren en als de eigenaar op Controleren klikt, hooguit een keer per dag per onderneming.
 2. **De sleutel in Supabase zetten**, bij Edge Functions, Secrets, als `KVK_API_KEY`. Zeg het daarna, dan controleren we een echt nummer.
 
+## 5b. Koppelen met Google en Outlook (28-12, P.17b)
+
+Nodig voordat iemand zijn agenda kan koppelen (ARCHITECTUUR 3.145). Het kost geen geld.
+
+1. **Het eigen domein**, met de privacyverklaring en de voorwaarden erop. Google en Microsoft vragen beide een link.
+2. **Google:** een project in Google Cloud, de Calendar API aan, een toestemmingsscherm met de naam Kordis, het logo, het domein en de link naar de privacyverklaring. Toegang tot een agenda geldt als gevoelig, dus Google keurt de app. Tot de keuring rond is, kunnen alleen testers koppelen die je zelf toevoegt, hooguit 100. Claude zegt bij P.17b welke rechten erin staan en schrijft de uitleg voor de keuring.
+3. **Microsoft:** een app in Microsoft Entra, met dezelfde links, en een geverifieerde uitgever (met een account van Microsoft Partner Network). Zonder krijgt de gebruiker een waarschuwing te zien.
+4. **De sleutels** van beide apps zet je zelf als geheimen bij de functies in Supabase. Claude noemt de namen; de waarden komen nooit in het repo.
+
+## 5c. Voor de ombouw naar de proef (29-12, O.1)
+
+De ombouw staat in `docs/claude/KORDIS-OMBOUWPLAN.md`. Deze stappen wachten op jou; de andere gaan door.
+
+1. **Het eigen domein en de apps bij Google en Microsoft** (5b). Nodig voor O.74, Agenda's koppelen, en daarna O.76, de teksten erover.
+2. **De jurist**, bij punt 8 hieronder: Crew leveren, iemand die via twee leveranciers werkt met één account (een leverancier ziet de ander niet), de beschermtermijn in de vaste afspraak met een crew-leverancier (de leverancier bepaalt hem, het bedrijf tekent, hij geldt zolang iemand in zijn crew staat), en de koppeling met Google en Outlook. Nodig voor O.28 (voorwaarden en privacy), O.76 en O.85 (de vaste afspraak met beschermtermijn).
+3. **Het abonnement bij een zzp'er met eigen mensen:** per onderneming of per persoon (`proef/alexandra/instellingen.html`). Dit kost geld, dus het is jouw keuze. Nodig voor O.88. Tot dan toont Abonnement alleen wat er nu is.
+
 ## 6. Het beheer (MB)
 
 1. **Je eigen account beheerder maken.** Nagekeken op 24-12: alleen test-04 is nu beheerder. Plak `supabase/admin/beheerder.sql` in Supabase, SQL Editor, zet je eigen e-mailadres op de plek van ADRES en draai het. Daarna voeg je een andere beheerder toe bij `/beheer/beheerders`.

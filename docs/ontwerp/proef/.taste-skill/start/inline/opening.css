@@ -1,0 +1,99 @@
+/* Keep the row in place. Update its summary. Return focus to the control. */
+.ts-inline {
+  box-sizing: border-box;
+  display: grid;
+  isolation: isolate;
+  --space: clamp(.875rem, 2.45vw, 2.5rem);
+  padding: var(--space) clamp(.5rem, 50% - 9rem, var(--space));
+  gap: 1.15rem var(--space);
+  align-items: start;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  grid-template-columns: minmax(0, 5fr) minmax(19rem, 3fr);
+  grid-template-rows: auto auto 1fr;
+  grid-template-areas:
+    "title tools"
+    "scope tools"
+    "work work";
+}
+.ts-inline > * {
+  margin: 0;
+  min-inline-size: 0;
+}
+.ts-inline :where(label, button, input, select, textarea) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+}
+:where(.ts-inline :is(img, video, svg, canvas)) {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+  object-fit: contain;
+}
+.ts-inline > .title {
+  grid-area: title;
+  font-weight: 610;
+  line-height: 1.18;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+  font-size: clamp(1.25rem, 1rem + .65vw, 1.8rem);
+  align-self: center;
+}
+.ts-inline > .tools {
+  grid-area: tools;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem 1rem;
+  justify-content: end;
+  align-self: center;
+}
+.ts-inline > .scope {
+  grid-area: scope;
+}
+.ts-inline > .work {
+  grid-area: work;
+  display: grid;
+  grid-auto-rows: max-content;
+  gap: .4rem;
+  font-variant-numeric: tabular-nums;
+}
+.ts-inline > .work [aria-expanded="true"] {
+  font-weight: 650;
+}
+@media (max-width: 810px) {
+  .ts-inline {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(4, auto);
+    grid-template-areas:
+      "title"
+      "tools"
+      "scope"
+      "work";
+    min-block-size: auto;
+  }
+  .ts-inline > .tools {
+    justify-content: start;
+    flex-direction: row;
+    align-items: center;
+  }
+}
+.ts-inline {
+  font-family: "Public Sans", system-ui, sans-serif;
+}
+.ts-inline > .title {
+  font-family: "Public Sans", system-ui, sans-serif;
+  font-weight: 630;
+  letter-spacing: normal;
+}
+.ts-inline > .tools {
+  font-weight: 500;
+  letter-spacing: normal;
+}
+.ts-inline :where(button, input, select, textarea) {
+  font: inherit;
+}
+.ts-inline [hidden]:not([hidden="until-found"]) {
+  display: none;
+}

@@ -250,7 +250,7 @@ Elk document hieronder heeft een hoofdstuk Met Planning (P.2, 24-12).
 | H3 Team en rollen | de rol medewerker wordt inplanbaar; crewleden staan in de lijst |
 | H4 Modules en abonnement | de optie Crew leveren, zonder eigen prijs |
 | H5 Meldingsvoorkeuren | de groepen Planning, Berichten en Crew leveren |
-| H6 Agenda koppelen | een adres per agenda, twee kanten op; geen koppeling met Google of Microsoft |
+| H6 Agenda koppelen | Google en Outlook koppelen, twee kanten op; een adres per agenda voor iCloud en de rest (28-12) |
 | C2 en C3 Registreren | niets: crew leveren zet je aan bij H4 |
 
 # Deel 2: de modules

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Project aanmaken (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  /* On a phone one field per line, and the first card stacks. */
+  @media (max-width:700px){
+    body.e .form .fgrid{grid-template-columns:minmax(0,1fr)}
+    body.e .form .fgrid .f.full{grid-column:auto}
+    body.e .startfrom{flex-wrap:wrap}
+    body.e .startfrom > div{flex:1 1 100%}
+  }
+</style>
+</head>
+<body class="e" data-party="bedrijf" data-page="project-aanmaken" data-title="Project aanmaken">
+<!--
+  E3 Project aanmaken. Bron: docs/paginas/E03-project-aanmaken.md (drie kaarten, twee kolommen, knoppen links).
+  NIEUW in deze proef:
+  - Stand: Optie of Bevestigd door je opdrachtgever. Een optie kun je uitvragen en voorlopig inplannen.
+  - Begroting voor inhuur (optioneel): waar de raming in Kosten tegen afzet.
+  - Begin met een eerder project: neemt de rollen, de dagen en shifts en de documenten over (P.18 Dupliceren).
+  Review 29-12: elke ? heeft "Meer in Help" (6, 7); projectleider en contact gelijk met de proefgegevens (31).
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+
+      <div class="top-crumb"><a href="../bedrijf/projecten.html" data-page="projecten">Projecten</a> / <b>Project aanmaken</b></div>
+      <div class="pagehead"><h1>Project aanmaken</h1></div>
+
+      <div class="dev"><b>Over dit scherm</b>
+        Alleen wat je nodig hebt om te beginnen. Rollen, dagen en shifts en documenten zet je daarna in Opzet; daar kom je na Project aanmaken vanzelf. Alles hier kun je later wijzigen met Project bewerken.
+      </div>
+
+      <div class="form">
+        <section class="card">
+          <div class="cb startfrom" style="display:flex;align-items:center;gap:12px">
+            <div style="flex:1"><div class="t">Begin met een eerder project</div><div class="m">De rollen, de dagen met shifts en de documenten komen mee. De datums schuiven mee met de nieuwe periode.</div></div>
+            <select class="sel"><option>Kies een project</option><option>Festival Zuid 2026</option><option>Lowlands Opbouw 2026</option><option>Andre Rieu 2026</option></select>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="ch"><h2>Het project</h2></div>
+          <div class="cb fgrid">
+            <div class="f full"><label>Naam</label><input type="text" value="Festival Zuid"></div>
+            <div class="f"><label>Eerste dag</label><input type="date" value="2027-01-15"></div>
+            <div class="f"><label>Laatste dag</label><input type="date" value="2027-01-17"><div class="help">Met op- en afbouw.</div></div>
+            <div class="f"><label>Eigen referentie<span class="opt">(optioneel)</span></label><input type="text" value="FZ-2027"></div>
+            <div class="f"><label>Eindklant<span class="opt">(optioneel)</span></label><input type="text" value="Gemeente Eindhoven"></div>
+            <div class="f full"><span class="lbl">Stand <span class="tip" tabindex="0" data-help="stand-project">?<span class="tipbox">Optie: je opdrachtgever heeft nog niet ja gezegd. Je kunt al uitvragen en voorlopig inplannen; mensen zien dat het een optie is. Zet hem op Bevestigd zodra je opdrachtgever ja zegt.</span></span></span>
+              <div class="seg" data-seg><button type="button" class="on">Optie</button><button type="button">Bevestigd door je opdrachtgever</button></div></div>
+            <div class="f"><label>Begroting voor inhuur<span class="opt">(optioneel)</span> <span class="tip" tabindex="0" data-help="begroting-raming">?<span class="tipbox">Wat je aan zzp'ers en leveranciers wilt uitgeven, zonder btw. Kosten zet de raming uit je afspraken hiertegen af. Alleen eigenaar en planner zien dit.</span></span></label><div class="money"><span>€</span><input type="text" value="6.500,00"></div></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="ch"><h2>Waar</h2></div>
+          <div class="cb fgrid">
+            <div class="f"><label>Locatie<span class="opt">(optioneel)</span></label><input type="text" value="Park Zuid"></div>
+            <div class="f"><label>Plaats<span class="opt">(optioneel)</span></label><input type="text" value="Eindhoven"></div>
+            <div class="f full"><label>Adres<span class="opt">(optioneel)</span> <span class="tip" tabindex="0" data-help="reiskosten">?<span class="tipbox">Met een adres rekent Kosten de kilometers en reisuren uit vanaf het vertrekadres van iedereen. Mensen zien het adres pas als ze op het project staan.</span></span></label><input type="text" value="Parkweg 12, 5611 AB"></div>
+            <div class="f"><label>Werkland</label><select class="sel"><option>Nederland</option><option>België</option><option>Duitsland</option></select><div class="help">Een ander land zet de regels voor het buitenland aan.</div></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="ch"><h2>Wie er leidt</h2></div>
+          <div class="cb fgrid">
+            <div class="f full"><label>Projectleider<span class="opt">(optioneel)</span> <span class="tip" tabindex="0" data-help="wie-ziet-wat">?<span class="tipbox">Een collega met toegang Projectleider. Hij ziet en doet alleen wat bij zijn eigen projecten hoort.</span></span></label><select class="sel"><option>Jeroen Kok</option><option>Pascal Meers</option><option>Lisa de Wit</option><option>Geen</option></select></div>
+            <div class="f full"><span class="lbl">Contact op locatie<span class="opt">(optioneel)</span> <span class="tip" tabindex="0" data-help="project-aanmaken">?<span class="tipbox">Wie mensen op de dag bellen. Een collega of iemand buiten Kordis. Mensen zien dit pas als ze op het project staan.</span></span></span></div>
+            <div class="f"><label>Naam</label><input type="text" value="Jeroen Kok"></div>
+            <div class="f"><label>Telefoon</label><input type="text" value="06 12 34 56 78"></div>
+            <div class="f full"><label>E-mail</label><input type="text" value="jeroen@meers-events.nl"></div>
+          </div>
+        </section>
+
+        <div class="actions"><a class="btn primary" href="../bedrijf/project-opzet.html" data-page="project-opzet">Project aanmaken</a><a class="btn ghost" href="../bedrijf/projecten.html" data-page="projecten">Annuleren</a></div>
+      </div>
+
+      <div class="dev" style="margin-top:18px"><b>Hoe het werkt</b>
+        <ul>
+          <li>Verplicht zijn alleen naam, eerste en laatste dag en werkland. De knop wordt pas actief als die er staan; een fout staat onder het veld zelf.</li>
+          <li><b>Begin met een eerder project</b> vult de velden hierboven met dat project, behalve de periode. Na aanmaken staan de rollen met hun antwoorden en de shifts er al; je loopt ze na in Opzet.</li>
+          <li>Na Project aanmaken: naar Opzet van het nieuwe project.</li>
+          <li><b>Te bespreken:</b> is Bevestigd door je opdrachtgever het goede woord, of liever Definitief? En hoort de begroting hier, of alleen in de tab Kosten?</li>
+        </ul>
+      </div>
+
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script>
+  document.querySelectorAll('[data-seg]').forEach((g) => g.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => g.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)))));
+</script>
+</body>
+</html>

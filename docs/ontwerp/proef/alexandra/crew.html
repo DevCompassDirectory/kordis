@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Crew (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  .wknav{display:flex;gap:6px;align-items:center;margin-left:auto}
+  .wknav b{font-size:13px;font-weight:600;min-width:120px;text-align:center}
+  .crewscroll{overflow-x:auto}
+  table.crew td:first-child,table.crew th:first-child{text-align:left}
+  .cbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0 10px}
+  .cbar .searchbox{flex:1;min-width:200px;max-width:320px}
+  .cbar .cseg{display:flex;gap:4px}
+  .cbar .cseg button{height:32px;padding:0 12px;border:1px solid var(--line);background:#fff;font:inherit;font-size:13px;color:var(--ink-2);border-radius:8px;cursor:pointer}
+  .cbar .cseg button.on{background:var(--brand-soft);border-color:var(--brand-soft);color:var(--brand);font-weight:600}
+  details.cm{border-top:1px solid var(--line-2)}
+  details.cm:first-of-type{border-top:0}
+  details.cm > summary{list-style:none;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 18px;gap:14px;align-items:center;padding:12px 16px;cursor:pointer}
+  details.cm > summary::-webkit-details-marker{display:none}
+  .cname{display:flex;gap:10px;align-items:center;min-width:0}
+  .cname .av{flex:none}
+  .cname .t{font-weight:600;font-size:14px}
+  .cname .m{font-size:12px}
+  .cc{font-size:13px;min-width:0}
+  .cc .m{font-size:12px;display:block}
+  .cc .ck{display:none}
+  .cchev{transition:transform .15s;color:var(--ink-3)}
+  details.cm[open] .cchev{transform:rotate(90deg)}
+  .chead{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 18px;gap:14px;padding:10px 16px;font-size:11px;font-weight:600;color:var(--ink-3);border-bottom:1px solid var(--line-2)}
+  .cbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:4px 16px 16px 58px}
+  .cbox2{background:var(--sunken);padding:12px;font-size:13px;line-height:1.5}
+  .cbox2 h3{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--ink)}
+  .cbox2 .m{font-size:12px}
+  .cacts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+  .gchip2{display:inline-block;font-size:12px;padding:1px 8px;background:#fff;border:1px solid var(--line-2);margin:0 4px 4px 0}
+  .warn2{color:var(--ink);font-weight:600}
+  .late2{color:var(--alert);font-weight:600}
+  .invrow{display:flex;gap:12px;align-items:center;padding:12px 16px;font-size:14px}
+  .invrow .b{flex:1;min-width:0}
+  .invrow .m{font-size:12px}
+  @media (max-width:900px){
+    .chead{display:none}
+    details.cm > summary{grid-template-columns:minmax(0,1fr) 18px;gap:6px 12px}
+    details.cm > summary .cc{grid-column:1;padding-left:44px;display:flex;gap:8px}
+    details.cm > summary .cc .ck{display:inline;color:var(--ink-3);width:96px;flex:none;font-size:12px}
+    details.cm > summary .cc .m{display:block}
+    details.cm > summary .cchev{grid-row:1;grid-column:2}
+    .cbody{grid-template-columns:minmax(0,1fr);padding-left:16px}
+  }
+  @media (max-width:700px){
+    table.crew{min-width:520px}
+    table.crew th:first-child,table.crew td:first-child{position:sticky;left:0;background:#fff;z-index:1;min-width:112px;white-space:nowrap}
+    table.crew span.cell{width:22px}
+    .wknav b{min-width:0}
+  }
+  body.e .clegend{padding:12px 20px 4px;margin:0}
+  body.e .clegend .cell{width:12px;height:10px;margin-right:6px}
+  body.e span.cell.vast{background:var(--brand)}
+  body.e span.cell.voor{background:repeating-linear-gradient(135deg,var(--brand) 0 3px,#c9c3f6 3px 6px)}
+  body.e span.cell.held{background:var(--brand-soft);box-shadow:inset 0 0 0 1px #b4acf2}
+  body.e span.cell.own{background:#e2ddd2;box-shadow:none}
+  body.e span.cell.free{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+  body.e span.cell.none{background:repeating-linear-gradient(135deg,var(--sunken) 0 3px,#fff 3px 6px);box-shadow:inset 0 0 0 1px var(--line-2)}
+  body.e table.crew th:first-child,body.e table.crew td:first-child{padding-left:20px}
+  body.e .cbar .cseg button{border-radius:9px;height:34px;border-color:#d6d1c5}
+  body.e .cbox2{border-radius:10px;background:var(--sunken)}
+  body.e .gchip2{border-radius:6px}
+  body.e .cbody{padding:4px 20px 18px 62px}
+  body.e details.cm > summary,body.e .chead{padding-left:20px;padding-right:20px}
+  body.e .invrow{padding:13px 20px}
+  body.e .btn.out{color:var(--alert)}
+  body.e .vdlg .fl{font-size:13px;font-weight:500;color:var(--ink);margin:4px 0 6px;display:flex;align-items:center;gap:6px}
+  body.e .vdlg .opt{align-items:flex-start;cursor:pointer}
+  body.e .vdlg .opt b{color:var(--ink);font-weight:600}
+  body.e .vdlg .pdm{color:var(--ink-3);font-size:13px}
+  body.e .vdlg .note{font-size:13px;color:var(--ink-3);margin:4px 0 6px}
+  body.e .vdlg input[type=radio],body.e .vdlg input[type=checkbox]{margin-top:3px;accent-color:var(--brand);flex:none}
+  body.e .chk3{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+  body.e .chk3 label{display:flex;gap:6px;align-items:center;font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:9px;cursor:pointer;color:var(--ink)}
+  body.e .chk3 label input{margin-top:0}
+  body.e .chk3 label:has(input:checked){border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
+  @media (max-width:900px){ body.e .cbody{padding-left:20px} }
+</style>
+</head>
+<body class="e" data-party="alexandra" data-page="crew" data-title="Crew">
+<!--
+  Crew van een zzp'er met mensen (Alexandra Vlad, Vlad Crew). Haar mensen, wie ze kan vragen, en wat ze met ieder afsprak.
+  - Boven: de week van haar crew, zoals op haar Startpunt, met pijlen naar andere weken.
+    Uit de agenda van ieder: vrij of bezet. Bij werk via haar staat ook voor wie. Bij Bezet niet: dat is iemands eigen agenda.
+  - Daaronder de lijst: per persoon zzp'er of loonlijst, rollen, certificaten, of zijn agenda gekoppeld is, en komende shifts.
+    Een regel klapt open (accordeon): de afspraak met haar, het dossier (alleen bij een zzp'er), en met welke bedrijven hij zijn naam deelt.
+  - Iedereen heeft een eigen account (besloten): dan kan hij zelf zijn agenda koppelen, en tekent hij in zijn eigen account.
+  - Toevoegen: een uitnodiging per mail. Tot hij accepteert, staat hij onder Uitgenodigd en kan ze hem niet doorvragen.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <div class="pagehead"><div><h1 style="display:flex;align-items:center">Crew <span class="tip" tabindex="0" data-help="crew-overzicht">?<span class="tipbox">Je mensen, wie wanneer kan, en wat je met ieder afsprak. Een regel openen toont de afspraak, het dossier en met welke bedrijven je zijn naam deelt.</span></span></h1><div class="m">8 mensen · 7 met hun agenda gekoppeld</div></div>
+        <div class="r"><button class="btn primary" type="button">+ Iemand toevoegen</button></div></div>
+
+      <section class="card">
+        <div class="ch"><h2>Wie kan wanneer <span class="tip" tabindex="0" data-help="wie-kan-wanneer">?<span class="tipbox">Uit de agenda's van je mensen. Je ziet alleen of iemand vrij of bezet is, niet waarmee. Bij werk via jou zie je ook voor wie.</span></span></h2>
+          <div class="wknav"><button class="iconbtn" type="button" id="wprev" aria-label="Vorige week">‹</button><b id="wlab"></b><button class="iconbtn" type="button" id="wnext" aria-label="Volgende week">›</button></div></div>
+        <div class="legend clegend">
+          <span><span class="cell vast"></span>Vast</span><span><span class="cell voor"></span>Ingepland</span><span><span class="cell held"></span>Ja gezegd</span><span><span class="cell own"></span>Bezet</span><span><span class="cell free"></span>Vrij</span><span><span class="cell none"></span>Niet te zien</span>
+        </div>
+        <div class="crewscroll"><table class="crew" id="grid"></table></div>
+      </section>
+
+      <div class="cbar">
+        <label class="searchbox"><svg class="ic" width="14" height="14" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" id="q" placeholder="Zoek op naam"></label>
+        <div class="cseg" id="seg"><button class="on" data-f="all">Iedereen</button><button data-f="zzp">Zzp'ers</button><button data-f="loon">Loonlijst</button></div>
+        <select class="sel" id="rol"><option value="">Alle rollen</option><option>Podiumbouwer</option><option>Heftruckchauffeur</option><option>Rigger</option></select>
+      </div>
+
+      <section class="card">
+        <div class="chead"><span>Naam</span><span>Rollen</span><span>Certificaten</span><span>Komende shifts</span><span></span></div>
+        <div id="list"></div>
+      </section>
+
+      <section class="card">
+        <div class="ch"><h2>Uitgenodigd</h2><span class="muted" id="invn">1</span></div>
+        <div id="invited"><div class="invrow"><span class="av av-open">KV</span><div class="b"><b>Kim de Vries</b><div class="m">kim@devries-licht.nl · zzp'er · uitgenodigd op zo 3 jan</div></div><button class="btn sm" type="button" onclick="this.disabled=true;this.textContent='Opnieuw gestuurd';proefSay('Kim krijgt de uitnodiging opnieuw.')">Opnieuw sturen</button></div></div>
+        <div class="note2" style="padding:0 16px 14px;font-size:13px;color:var(--ink-2)">Tot Kim accepteert, kun je haar niet doorvragen: zonder account ziet ze geen shifts.</div>
+      </section>
+
+      <dialog id="dlg-add" class="vdlg" style="width:min(480px,92vw)"><div class="dh">Iemand toevoegen aan je crew <span class="tip" tabindex="0" data-help="iemand-toevoegen">?<span class="tipbox">Hij krijgt een uitnodiging per mail en maakt een eigen account. Tot hij accepteert, staat hij onder Uitgenodigd.</span></span></div><div class="db">
+        <p>Hij krijgt een uitnodiging per mail en maakt een eigen account. Dan koppelt hij zelf zijn agenda.</p>
+        <label class="field"><span>Naam</span><input type="text" id="a-name" placeholder="Voor- en achternaam" autocomplete="off"></label>
+        <label class="field"><span>E-mailadres</span><input type="email" id="a-mail" placeholder="naam@voorbeeld.nl" autocomplete="off"></label>
+        <div class="fl">Hoe werkt hij voor je <span class="tip" tabindex="0" data-help="loonlijst-zzp">?<span class="tipbox">Met een zzp'er leg je per klus een dossier vast. Wie op je loonlijst staat, heeft een arbeidscontract buiten Kordis en geen dossier.</span></span></div>
+        <label class="opt"><input type="radio" name="a-kind" value="zzp'er" checked><span><b>Zzp'er</b><br><span class="pdm">Met een dossier tussen jullie, per klus.</span></span></label>
+        <label class="opt"><input type="radio" name="a-kind" value="loonlijst"><span><b>Op je loonlijst</b><br><span class="pdm">Zonder dossier. Alleen jij ziet zijn uurloon.</span></span></label>
+        <div class="fl" style="margin-top:10px">Rollen</div>
+        <div class="chk3" id="a-roles"><label><input type="checkbox" value="Podiumbouwer" checked>Podiumbouwer</label><label><input type="checkbox" value="Heftruckchauffeur">Heftruckchauffeur</label><label><input type="checkbox" value="Rigger">Rigger</label></div>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="a-ok" disabled>Uitnodigen</button></div></dialog>
+
+      <dialog id="dlg-roles" class="vdlg" style="width:min(440px,92vw)"><div class="dh" id="ro-h">Rollen</div><div class="db">
+        <p>Bij een aanvraag vraag je hem alleen door voor een rol die hier aan staat.</p>
+        <div class="chk3" id="ro-list"><label><input type="checkbox" value="Podiumbouwer">Podiumbouwer</label><label><input type="checkbox" value="Heftruckchauffeur">Heftruckchauffeur</label><label><input type="checkbox" value="Rigger">Rigger</label></div>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="ro-ok">Opslaan</button></div></dialog>
+
+      <dialog id="dlg-share" class="vdlg" style="width:min(480px,92vw)"><div class="dh" id="sh-h">Naam delen</div><div class="db">
+        <p id="sh-p"></p>
+        <div id="sh-list"></div>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="sh-ok">Opslaan</button></div></dialog>
+
+      <dialog id="dlg-out" class="vdlg" style="width:min(480px,92vw)"><div class="dh" id="out-h">Uit je crew halen</div><div class="db">
+        <p id="out-p"></p>
+        <p class="note">Vastgelegde dossiers en getekende documenten blijven bewaard. Hij houdt zijn eigen account.</p>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn danger" type="button" id="out-ok">Uit je crew halen</button></div></dialog>
+
+      <div class="dev"><b>Hoe Crew werkt</b>
+        <ul>
+          <li><b>Wie kan wanneer</b>: per week, met pijlen. Een vakje openen toont bij werk via haar voor welk bedrijf en project; bij Bezet niets meer.</li>
+          <li><b>Zzp'er of loonlijst</b> bepaalt wat er nodig is: met een zzp'er een afspraak en een dossier, met iemand op haar loonlijst alleen zijn uurloon. Het uurloon ziet alleen zij.</li>
+          <li><b>Naam delen</b>: per bedrijf zet ze aan of dat bedrijf de naam en beschikbaarheid van iemand ziet, om een voorkeur te kunnen noemen (zoals Meers bij Anna). Uit staat het bedrijf alleen aantallen te zien.</li>
+          <li><b>Uit je crew halen</b>: lopende klussen blijven staan; ze kan hem niet meer doorvragen. Vastgelegde dossiers blijven bewaard.</li>
+          <li><b>Vensters</b>: Iemand toevoegen (naam, mail, zzp'er of loonlijst, rollen), Rollen wijzigen, Naam delen per bedrijf, en Uit je crew halen met een bevestiging die zegt welke shifts blijven staan. Bericht opent Berichten.</li>
+          <li><b>Te bespreken</b>: staat naam delen standaard aan voor elk bedrijf waarmee ze werkt, of kiest ze per bedrijf?</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script>
+  const C = [
+    {id:'av',n:'Alexandra Vlad',k:'jij',t:'me',c:'av-sky',rol:['Podiumbouwer','Heftruckchauffeur'],cert:'VCA, Heftruck · geldig',sh:'6 shifts',shm:'eerst ma 11 jan · Andre Rieu',ag:'Google, gekoppeld'},
+    {id:'ab',n:'Anna Bakker',k:'loonlijst',t:'loon',c:'av-pink',rol:['Podiumbouwer'],cert:'VCA · nog niet in haar paspoort',sh:'2 shifts',shm:'ja gezegd vr 15 en za 16 jan · Festival Zuid',ag:'iCloud, gekoppeld',pay:'uurloon € 19,50',share:['Meers EventSupport','Podium Oost']},
+    {id:'ts',n:'Tom Smit',k:"zzp'er",t:'zzp',c:'av-brand',rol:['Podiumbouwer','Heftruckchauffeur'],cert:'VCA, Heftruck · geldig',sh:'3 shifts',shm:'eerst ma 11 jan · Andre Rieu',ag:'Outlook, gekoppeld',pay:'vaste afspraak Podium · € 32,00 per uur',dos:'Andre Rieu · nog niet rond',dosw:1,share:['Meers EventSupport']},
+    {id:'rj',n:'Ruben Jansen',k:"zzp'er",t:'zzp',c:'av-lila',rol:['Podiumbouwer'],cert:'VCA · geldig',sh:'4 shifts',shm:'eerst ma 11 jan · Andre Rieu',ag:'Google, gekoppeld',pay:'vaste afspraak Podium · € 32,00 per uur',dos:'Andre Rieu · vastgelegd op 2 jan',share:['Meers EventSupport','Podium Oost']},
+    {id:'sv',n:'Sanne Visser',k:"zzp'er",t:'zzp',c:'av-sky',rol:['Podiumbouwer','Rigger'],cert:'Valbeveiliging verloopt 1 feb',certw:1,sh:'geen',shm:'2 ja gezegd · Festival Zuid',ag:'Google, gekoppeld',pay:'geen vaste afspraak · haar eigen voorwaarden',dos:'nog geen klus samen',share:[]},
+    {id:'mg',n:'Mila de Groot',k:'loonlijst',t:'loon',c:'av-pink',rol:['Podiumbouwer'],cert:'VCA · geldig',sh:'1 shift',shm:'vr 19 feb · Gala Stadhuis',ag:'Google, gekoppeld',pay:'uurloon € 18,00',share:['Podium Oost']},
+    {id:'dk',n:'Daan Kok',k:'loonlijst',t:'loon',c:'av-brand',rol:['Heftruckchauffeur'],cert:'Heftruck · geldig',sh:'1 shift',shm:'vr 19 feb · Gala Stadhuis',ag:'Outlook, gekoppeld',pay:'uurloon € 21,00',share:['Podium Oost']},
+    {id:'jp',n:'Joris Peters',k:'loonlijst',t:'loon',c:'av-lila',rol:['Podiumbouwer'],cert:'VCA verlopen op 20 dec',certw:2,sh:'geen',shm:'doorgevraagd · Festival Zuid',ag:'geen agenda gekoppeld',agw:1,pay:'uurloon € 18,00',share:[]},
+  ];
+  // Week grid. v: vast, voor (ingepland), held (ja gezegd), own (bezet), free, none.
+  const W = [
+    {lab:'11 tot 17 jan', d:['ma 11','di 12','wo 13','do 14','vr 15','za 16','zo 17'], g:{
+      av:['voor','voor','voor','free','held','held','free'], ab:['own','free','free','free','held','free','own'], ts:['voor','voor','voor','free','free','free','free'], rj:['voor','voor','voor','own','own','held','free'],
+      sv:['free','free','own','free','held','held','free'], mg:['free','free','free','free','held','free','free'], dk:['own','own','free','free','own','held','free'], jp:['none','none','none','none','none','none','none']}},
+    {lab:'18 tot 24 jan', d:['ma 18','di 19','wo 20','do 21','vr 22','za 23','zo 24'], g:{
+      av:['free','free','own','free','free','free','free'], ab:['free','free','free','own','own','free','free'], ts:['own','own','free','free','free','free','free'], rj:['free','free','free','free','free','free','own'],
+      sv:['free','free','free','free','free','free','free'], mg:['free','own','free','free','free','free','free'], dk:['free','free','free','free','own','own','own'], jp:['none','none','none','none','none','none','none']}},
+  ];
+  let wk=0, f='all';
+  function grid(){
+    const w=W[wk]; document.getElementById('wlab').textContent=w.lab;
+    document.getElementById('wprev').disabled=wk===0; document.getElementById('wnext').disabled=wk===W.length-1;
+    document.getElementById('grid').innerHTML='<thead><tr><th>Wie</th>'+w.d.map(d=>{const [a,b]=d.split(' ');return `<th>${a}<small>${b} jan</small></th>`;}).join('')+'</tr></thead><tbody>'+
+      C.map(p=>`<tr><td><div class="t">${p.n}</div><span class="m">${p.k}${p.agw?' · geen agenda':''}</span></td>`+w.g[p.id].map(v=>`<td><span class="cell ${v}"></span></td>`).join('')+'</tr>').join('')+'</tbody>';
+  }
+  function list(){
+    const q=document.getElementById('q').value.toLowerCase(), r=document.getElementById('rol').value;
+    const rows=C.filter(p=>(f==='all'||p.t===f||(f==='loon'&&p.t==='loon'))&&(!q||p.n.toLowerCase().includes(q))&&(!r||p.rol.includes(r)));
+    document.getElementById('list').innerHTML = rows.length ? rows.map(p=>`<details class="cm"><summary>
+        <span class="cname"><span class="av ${p.c}">${p.n.split(' ').map(w=>w[0]).filter((c,i,a)=>i===0||i===a.length-1).join('')}</span><span><span class="t">${p.n}</span><span class="m" style="display:block">${p.k}${p.agw?' · <span class="warn2">geen agenda</span>':''}</span></span></span>
+        <span class="cc"><span class="ck">Rollen</span><span>${p.rol.join(', ')}</span></span>
+        <span class="cc"><span class="ck">Certificaten</span><span class="${p.certw===2?'late2':p.certw?'warn2':''}">${p.cert}</span></span>
+        <span class="cc"><span class="ck">Komende shifts</span><span>${p.sh}<span class="m">${p.shm}</span></span></span>
+        <svg class="cchev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></summary>
+        <div class="cbody">
+          ${p.t==='me'?`<div class="cbox2"><h3>Jij</h3>Je staat in je eigen crew, zodat je jezelf kunt sturen bij een aanvraag. Je afspraken staan bij Opdrachtgevers.</div>`:`
+          <div class="cbox2"><h3>Afspraak met jou</h3>${p.pay}<div class="m">${p.t==='zzp'?'Een zzp\'er factureert jou.':'Alleen jij ziet zijn uurloon.'}</div></div>
+          <div class="cbox2"><h3>Dossier</h3>${p.t==='zzp'?(p.dosw?'<span class="warn2">'+p.dos+'</span><div class="m"><a class="linkbtn" href="../alexandra/dossier.html" data-page="dossier">Afronden</a></div>':p.dos+'<div class="m"><a class="linkbtn" href="../alexandra/dossiers.html" data-page="dossiers">Dossiers</a></div>'):'Niet nodig: hij staat op je loonlijst.'}</div>
+          <div class="cbox2"><h3>Naam delen met</h3>${p.share.length?p.share.map(s=>'<span class="gchip2">'+s+'</span>').join(''):'<span class="m">nog met niemand · bedrijven zien alleen aantallen</span>'}<div class="m"><button class="linkbtn" type="button" onclick="openShare('${p.id}')">Wijzigen</button></div></div>`}
+          <div class="cbox2"><h3>Agenda</h3>${p.agw?'<span class="warn2">Geen agenda gekoppeld.</span> Je ziet niet of hij vrij is. Vraag het hem, of vraag hem zijn agenda te koppelen.':p.ag}</div>
+          <div class="cacts">${p.t==='me'?'<a class="btn sm" href="../alexandra/paspoort.html" data-page="paspoort">Naar je paspoort</a>':`<a class="btn sm" href="../alexandra/berichten.html" data-page="berichten">Bericht</a><button class="btn sm" type="button" onclick="openRoles('${p.id}')">Rollen wijzigen</button>${p.agw?`<button class="btn sm" type="button" onclick="this.disabled=true;this.textContent='Gevraagd';proefSay('${p.n} krijgt een vraag om zijn agenda te koppelen.')">Vraag agenda te koppelen</button>`:''}<button class="btn sm ghost out" type="button" onclick="openOut('${p.id}')">Uit je crew halen</button>`}</div>
+        </div></details>`).join('') : '<div class="empty">Niemand gevonden.</div>';
+  }
+  document.getElementById('wprev').onclick=()=>{wk--;grid();};
+  document.getElementById('wnext').onclick=()=>{wk++;grid();};
+  document.getElementById('q').oninput=list;
+  document.getElementById('rol').addEventListener('change',list);
+  document.getElementById('seg').onclick=e=>{const b=e.target.closest('button'); if(!b) return; f=b.dataset.f; document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b)); list();};
+  // Vensters: toevoegen, rollen, naam delen, uit je crew halen.
+  const $ = (id) => document.getElementById(id);
+  const ORGS = ['Meers EventSupport','Podium Oost','Licht & Co'];
+  let who = null;
+  const first = (p) => p.n.split(' ')[0];
+  const chkAdd = () => { $('a-ok').disabled = !($('a-name').value.trim() && /.+@.+\..+/.test($('a-mail').value.trim()) && $('dlg-add').querySelector('#a-roles input:checked')); };
+  ['a-name','a-mail'].forEach(i => $(i).addEventListener('input', chkAdd));
+  $('a-roles').addEventListener('change', chkAdd);
+  document.querySelector('.pagehead .btn.primary').onclick = () => { $('a-name').value = ''; $('a-mail').value = ''; chkAdd(); $('dlg-add').showModal(); };
+  $('a-ok').onclick = () => { const n = $('a-name').value.trim(), m = $('a-mail').value.trim(), k = $('dlg-add').querySelector('input[name=a-kind]:checked').value;
+    const ini = n.split(' ').map(w=>w[0]).filter((c,i,a)=>i===0||i===a.length-1).join('').toUpperCase();
+    $('invited').insertAdjacentHTML('beforeend', `<div class="invrow"><span class="av av-open">${ini}</span><div class="b"><b>${n.replace(/</g,'&lt;')}</b><div class="m">${m.replace(/</g,'&lt;')} · ${k} · uitgenodigd op ma 4 jan</div></div><span class="m">Verstuurd</span></div>`);
+    $('invn').textContent = $('invited').querySelectorAll('.invrow').length;
+    $('dlg-add').close(); proefSay(n + ' krijgt een uitnodiging per mail.'); };
+  window.openRoles = (id) => { who = C.find(p => p.id === id); $('ro-h').textContent = 'Rollen van ' + who.n; $('ro-list').querySelectorAll('input').forEach(i => i.checked = who.rol.includes(i.value)); $('dlg-roles').showModal(); };
+  $('ro-list').addEventListener('change', () => { $('ro-ok').disabled = !$('ro-list').querySelector('input:checked'); });
+  $('ro-ok').onclick = () => { who.rol = [...$('ro-list').querySelectorAll('input:checked')].map(i => i.value); $('dlg-roles').close(); list(); proefSay('De rollen van ' + who.n + ' zijn opgeslagen.'); };
+  window.openShare = (id) => { who = C.find(p => p.id === id);
+    $('sh-h').textContent = 'Naam van ' + first(who) + ' delen';
+    $('sh-p').textContent = 'Wie aan staat, ziet ' + first(who) + ' bij een aanvraag met naam en of hij kan, en kan hem als voorkeur noemen. Uit: dat bedrijf ziet alleen hoeveel mensen je kunt leveren.';
+    $('sh-list').innerHTML = ORGS.map((o,i) => `<label class="opt"><input type="checkbox" value="${o}"${who.share.includes(o)?' checked':''}><span>${o.replace('&','&amp;')}</span></label>`).join('');
+    $('dlg-share').showModal(); };
+  $('sh-ok').onclick = () => { who.share = [...$('sh-list').querySelectorAll('input:checked')].map(i => i.value); $('dlg-share').close(); list(); proefSay('Opgeslagen. Een bedrijf hoort hier niets over.'); };
+  window.openOut = (id) => { who = C.find(p => p.id === id);
+    const busy = who.sh !== 'geen';
+    $('out-h').textContent = who.n + ' uit je crew halen';
+    $('out-p').textContent = busy ? `${first(who)} heeft nog ${who.sh} via jou (${who.shm}). Die blijven staan. Daarna kun je ${first(who)} niet meer doorvragen.` : `${first(who)} heeft geen shifts via jou. Daarna kun je ${first(who)} niet meer doorvragen.`;
+    $('dlg-out').showModal(); };
+  $('out-ok').onclick = () => { const i = C.indexOf(who); C.splice(i,1); $('dlg-out').close(); grid(); list(); document.querySelector('.pagehead .m').textContent = C.length + ' mensen'; proefSay(who.n + ' staat niet meer in je crew.'); };
+  grid(); list();
+</script>
+</body>
+</html>

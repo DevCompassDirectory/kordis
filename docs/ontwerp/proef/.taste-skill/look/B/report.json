@@ -1,0 +1,717 @@
+{
+ "format": "taste-look/1",
+ "kind": "software",
+ "views": [
+  {
+   "height": 900,
+   "width": 1440,
+   "reduced": false,
+   "scroll": 9208,
+   "firstBytes": 176136,
+   "samples": 69,
+   "shape": {
+    "type": [
+     65,
+     620,
+     104,
+     -26
+    ],
+    "fill": [
+     91,
+     78,
+     230
+    ],
+    "bands": [
+     131,
+     1182,
+     1830,
+     6570,
+     7144,
+     7715,
+     8380,
+     9245
+    ],
+    "menu": [
+     [
+      12,
+      8,
+      8,
+      4
+     ],
+     [
+      49,
+      8,
+      8,
+      4
+     ],
+     [
+      59,
+      8,
+      6,
+      4
+     ],
+     [
+      66,
+      8,
+      7,
+      4
+     ],
+     [
+      75,
+      8,
+      5,
+      4
+     ],
+     [
+      82,
+      8,
+      6,
+      5
+     ]
+    ],
+    "heading": [
+     12,
+     36,
+     45,
+     15
+    ],
+    "media": [
+     12,
+     62,
+     77,
+     40
+    ],
+    "action": [
+     74,
+     38,
+     13,
+     5
+    ],
+    "rhythm": [
+     72,
+     527,
+     64,
+     63,
+     74,
+     96
+    ],
+    "tones": [
+     27,
+     26,
+     26,
+     26,
+     26,
+     26,
+     30,
+     27,
+     26,
+     28,
+     28,
+     31,
+     31,
+     31,
+     31,
+     30,
+     29,
+     31,
+     30,
+     31,
+     31,
+     30,
+     29,
+     30
+    ],
+    "accent": 8
+   },
+   "controls": 42,
+   "findings": [
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > a:nth-of-type(1)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > a:nth-of-type(1)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "footer:nth-of-type(1) > div:nth-of-type(1) > nav:nth-of-type(3) > a:nth-of-type(1)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "footer:nth-of-type(1) > div:nth-of-type(1) > nav:nth-of-type(3) > a:nth-of-type(2)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "headline",
+     "where": "#d-t",
+     "what": "3 lines. Aim for two at most. Try more width, a new break or a smaller readable size. Keep the subject, verb and conditions. Fit the place, date or price beside the heading."
+    },
+    {
+     "level": "review",
+     "code": "small-parts",
+     "where": "header:nth-of-type(1) > div:nth-of-type(3)",
+     "what": "19 of 25 text groups under 14px. Enlarge key facts. Make details easy to inspect."
+    }
+   ],
+   "counts": {
+    "placeholder": 6,
+    "headline": 1,
+    "small-parts": 1
+   },
+   "inspectMs": 796,
+   "image": "desktop.jpg",
+   "frames": [
+    0,
+    460,
+    921,
+    1381,
+    1842,
+    2302,
+    2762,
+    3223,
+    3683,
+    4144,
+    4604,
+    5064,
+    5525,
+    5985,
+    6446,
+    6906,
+    7366,
+    7827,
+    8287,
+    8748,
+    9208
+   ],
+   "elapsedMs": 4101
+  },
+  {
+   "height": 844,
+   "width": 390,
+   "reduced": false,
+   "scroll": 10079,
+   "firstBytes": 175676,
+   "samples": 66,
+   "shape": {
+    "type": [
+     41,
+     620,
+     104,
+     -26
+    ],
+    "fill": [
+     91,
+     78,
+     230
+    ],
+    "bands": [
+     243,
+     1451,
+     2505,
+     6556,
+     7200,
+     7883,
+     8688,
+     9591
+    ],
+    "menu": [
+     [
+      5,
+      21,
+      28,
+      5
+     ],
+     [
+      48,
+      21,
+      18,
+      5
+     ],
+     [
+      71,
+      21,
+      24,
+      5
+     ]
+    ],
+    "heading": [
+     5,
+     33,
+     90,
+     15
+    ],
+    "media": null,
+    "action": [
+     5,
+     66,
+     90,
+     6
+    ],
+    "rhythm": [
+     125,
+     480,
+     76,
+     81,
+     95,
+     107
+    ]
+   },
+   "controls": 39,
+   "findings": [
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > a:nth-of-type(1)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > a:nth-of-type(1)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "footer:nth-of-type(1) > div:nth-of-type(1) > nav:nth-of-type(3) > a:nth-of-type(1)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "footer:nth-of-type(1) > div:nth-of-type(1) > nav:nth-of-type(3) > a:nth-of-type(2)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "headline",
+     "where": "header:nth-of-type(1) > div:nth-of-type(2) > h1:nth-of-type(1)",
+     "what": "3 lines. Aim for two at most. Try more width, a new break or a smaller readable size. Keep the subject, verb and conditions. Fit the place, date or price beside the heading."
+    },
+    {
+     "level": "review",
+     "code": "scattered-copy",
+     "where": "header:nth-of-type(1)",
+     "what": "13 small text groups spread across the opening. Use one paragraph by the title. Move labels to the next view."
+    }
+   ],
+   "counts": {
+    "placeholder": 6,
+    "headline": 1,
+    "scattered-copy": 1
+   },
+   "inspectMs": 181,
+   "image": "phone.jpg",
+   "frames": [
+    0,
+    916,
+    1833,
+    2749,
+    3665,
+    4581,
+    5498,
+    6414,
+    7330,
+    8246,
+    9163,
+    10079
+   ],
+   "elapsedMs": 898
+  },
+  {
+   "height": 768,
+   "width": 1024,
+   "reduced": false,
+   "scroll": 8261,
+   "firstBytes": 175676,
+   "samples": 69,
+   "shape": {
+    "type": [
+     46,
+     620,
+     104,
+     -26
+    ],
+    "fill": [
+     91,
+     78,
+     230
+    ],
+    "menu": [
+     [
+      4,
+      14,
+      11,
+      5
+     ],
+     [
+      41,
+      14,
+      11,
+      5
+     ],
+     [
+      54,
+      14,
+      8,
+      5
+     ],
+     [
+      65,
+      14,
+      10,
+      5
+     ],
+     [
+      77,
+      14,
+      7,
+      5
+     ],
+     [
+      87,
+      14,
+      9,
+      5
+     ]
+    ],
+    "heading": [
+     4,
+     60,
+     54,
+     12
+    ],
+    "media": [
+     4,
+     85,
+     92,
+     47
+    ],
+    "action": [
+     62,
+     58,
+     19,
+     6
+    ],
+    "rhythm": [
+     80,
+     524,
+     61,
+     67,
+     77,
+     100
+    ]
+   },
+   "controls": 42,
+   "findings": [
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > a:nth-of-type(1)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > a:nth-of-type(1)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "footer:nth-of-type(1) > div:nth-of-type(1) > nav:nth-of-type(3) > a:nth-of-type(1)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "footer:nth-of-type(1) > div:nth-of-type(1) > nav:nth-of-type(3) > a:nth-of-type(2)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "busy-opening",
+     "where": "page",
+     "what": "34 visible text groups up front. Group the offer. Move controls to the demo."
+    }
+   ],
+   "counts": {
+    "placeholder": 6,
+    "busy-opening": 1
+   },
+   "inspectMs": 745,
+   "image": "1024x768.jpg",
+   "elapsedMs": 768
+  },
+  {
+   "height": 1024,
+   "width": 768,
+   "reduced": false,
+   "scroll": 8294,
+   "firstBytes": 175676,
+   "samples": 69,
+   "shape": {
+    "type": [
+     37,
+     620,
+     104,
+     -26
+    ],
+    "fill": [
+     91,
+     78,
+     230
+    ],
+    "menu": [
+     [
+      4,
+      10,
+      14,
+      4
+     ],
+     [
+      23,
+      10,
+      14,
+      4
+     ],
+     [
+      40,
+      10,
+      10,
+      4
+     ],
+     [
+      54,
+      10,
+      13,
+      4
+     ],
+     [
+      71,
+      10,
+      9,
+      4
+     ],
+     [
+      84,
+      10,
+      12,
+      4
+     ]
+    ],
+    "heading": [
+     4,
+     21,
+     62,
+     7
+    ],
+    "media": [
+     4,
+     60,
+     92,
+     35
+    ],
+    "action": [
+     30,
+     41,
+     25,
+     5
+    ],
+    "rhythm": [
+     92,
+     356,
+     51,
+     63,
+     63,
+     69
+    ]
+   },
+   "controls": 42,
+   "findings": [
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > a:nth-of-type(1)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > a:nth-of-type(1)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "footer:nth-of-type(1) > div:nth-of-type(1) > nav:nth-of-type(3) > a:nth-of-type(1)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "footer:nth-of-type(1) > div:nth-of-type(1) > nav:nth-of-type(3) > a:nth-of-type(2)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "scattered-copy",
+     "where": "header:nth-of-type(1)",
+     "what": "29 small text groups spread across the opening. Use one paragraph by the title. Move labels to the next view."
+    }
+   ],
+   "counts": {
+    "placeholder": 6,
+    "scattered-copy": 1
+   },
+   "inspectMs": 146,
+   "image": "768x1024.jpg",
+   "elapsedMs": 167
+  },
+  {
+   "height": 720,
+   "width": 320,
+   "reduced": true,
+   "scroll": 11193,
+   "firstBytes": 175676,
+   "samples": 63,
+   "shape": {
+    "type": [
+     35,
+     620,
+     104,
+     -26
+    ],
+    "fill": [
+     91,
+     78,
+     230
+    ],
+    "menu": [
+     [
+      6,
+      35,
+      35,
+      6
+     ],
+     [
+      71,
+      35,
+      22,
+      6
+     ]
+    ],
+    "heading": [
+     6,
+     48,
+     88,
+     15
+    ],
+    "media": null,
+    "action": [
+     6,
+     88,
+     88,
+     7
+    ],
+    "rhythm": [
+     161,
+     627,
+     93,
+     102,
+     116,
+     132
+    ]
+   },
+   "controls": 38,
+   "findings": [
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > a:nth-of-type(1)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > a:nth-of-type(1)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "footer:nth-of-type(1) > div:nth-of-type(1) > nav:nth-of-type(3) > a:nth-of-type(1)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "footer:nth-of-type(1) > div:nth-of-type(1) > nav:nth-of-type(3) > a:nth-of-type(2)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "headline",
+     "where": "header:nth-of-type(1) > div:nth-of-type(2) > h1:nth-of-type(1)",
+     "what": "3 lines. Aim for two at most. Try more width, a new break or a smaller readable size. Keep the subject, verb and conditions. Fit the place, date or price beside the heading."
+    },
+    {
+     "level": "review",
+     "code": "headline",
+     "where": "#p-t",
+     "what": "3 lines. Aim for two at most. Try more width, a new break or a smaller readable size. Keep the subject, verb and conditions. Fit the place, date or price beside the heading."
+    },
+    {
+     "level": "review",
+     "code": "reflow",
+     "where": "p near 1019px",
+     "what": "With 32px default type, page extends by 88px. Open reflow-32.jpg. Wrap the group before shrinking text."
+    }
+   ],
+   "counts": {
+    "placeholder": 6,
+    "headline": 2,
+    "reflow": 1
+   },
+   "inspectMs": 145,
+   "image": "320x720.jpg",
+   "reflow": [
+    {
+     "standard": 16,
+     "root": 16,
+     "extra": 0
+    },
+    {
+     "standard": 20,
+     "root": 20,
+     "extra": 0
+    },
+    {
+     "standard": 32,
+     "root": 32,
+     "extra": 88,
+     "across": {
+      "where": "p near 1019px",
+      "y": 1019
+     },
+     "image": "reflow-32.jpg"
+    }
+   ],
+   "elapsedMs": 414
+  }
+ ],
+ "readyMs": 297,
+ "sampledMs": 6645,
+ "elapsedMs": 6888,
+ "page": "page.jpg",
+ "overview": "overview.jpg"
+}

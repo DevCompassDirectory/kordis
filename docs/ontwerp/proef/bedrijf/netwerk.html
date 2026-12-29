@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Netwerk (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  .ntabs{margin:0 0 14px}
+  .ngrid{display:grid;grid-template-columns:28px minmax(0,1.9fr) minmax(0,.8fr) minmax(200px,1.3fr) minmax(0,.9fr) minmax(0,1.1fr) 70px;gap:12px;align-items:center}
+  .avail-on .ngrid{grid-template-columns:28px minmax(0,1.7fr) minmax(0,.7fr) minmax(200px,1.3fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,.7fr) 70px}
+  .nhead{padding:9px 16px;background:var(--sunken);font-size:12px;font-weight:600;color:var(--ink-2)}
+  .nrow{padding:10px 16px;border-top:1px solid var(--line-2)}
+  .nrow:hover{background:#fcfbff}
+  .nname{display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit;min-width:0}
+  .nname .t{font-weight:600;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .nname:hover .t{color:var(--brand)}
+  .c .k{display:none}
+  .c-av,.h-av{display:none}
+  .avail-on .c-av,.avail-on .h-av{display:block}
+  .c-ic{display:flex;gap:6px;justify-content:flex-end;align-items:center}
+  .hm{color:var(--lila);font-weight:600}
+  .c-afs .pill{white-space:nowrap}
+  .gchip{white-space:nowrap;display:inline-block;font-size:11px;background:var(--sunken);border-radius:0;padding:2px 7px;margin:0 4px 2px 0;color:var(--ink-2)}
+  .c-pas{display:flex;align-items:center;gap:6px}
+  .certw{display:inline-flex;align-items:center;justify-content:center;flex:none;width:16px;height:16px;border-radius:50%;background:var(--alert);color:#fff;font-size:11px;font-weight:700;line-height:1;vertical-align:middle}
+  .fav svg,.noteic svg{width:16px;height:16px;fill:none;stroke:var(--ink-3);stroke-width:1.8}
+  .fav.on svg{fill:#f5b400;stroke:#e0a100}
+  .noteic{display:inline-grid;place-items:center;width:28px;height:28px}
+  .bulkbar2{display:none;align-items:center;gap:10px;background:var(--brand-soft);padding:10px 16px;border-top:1px solid var(--line-2);position:sticky;bottom:0;z-index:5;box-shadow:0 -6px 16px rgba(27,24,54,.06)}
+  .bulkbar2.on{display:flex}
+  .bulkbar2 .r{margin-left:auto;display:flex;gap:8px}
+  .availnote{font-size:12px;color:var(--ink-2);padding:8px 16px;border-top:1px solid var(--line-2);display:none;align-items:center;gap:12px}
+  .availnote > span{flex:1;min-width:0}
+  .avail-on .availnote{display:flex}
+  body.e .nosep{display:none;padding:8px 16px;border-top:1px solid var(--line-2);font-size:12px;font-weight:600;color:var(--ink-3);background:var(--sunken)}
+  body.e .avail-on .nosep.on{display:block}
+  body.e .nw{white-space:nowrap}
+  body.e button.gchip{border:0;font:inherit;font-size:11px;cursor:pointer}
+  body.e button.gchip:hover{background:var(--brand-soft);color:var(--brand)}
+  body.e .fchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-4px 0 14px}
+  body.e .fchips .chip button{font-size:15px}
+  body.e .empty{padding:18px 16px;border-top:1px solid var(--line-2);font-size:13px;color:var(--ink-2)}
+  body.e .inv .acts{display:flex;gap:8px;flex:none}
+  details.earlier > summary{list-style:none;cursor:pointer;padding:12px 16px;border-top:1px solid var(--line-2);font-size:13px;color:var(--ink-2);display:flex;gap:8px;align-items:center}
+  details.earlier > summary::-webkit-details-marker{display:none}
+  details.earlier > summary:hover{color:var(--brand)}
+  .fpanel{min-width:300px;padding:12px}
+  .fpanel .f{margin-bottom:10px}
+  .fpanel .f label{display:block;font-size:12px;color:var(--ink-2);margin-bottom:4px}
+  .fpanel input[type=date],.fpanel select{width:100%;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px}
+  .fpanel .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .fpanel .ft{display:flex;justify-content:space-between;margin-top:8px}
+  body.e .dlg2 [hidden]{display:none !important}
+  body.e .dlg2 .opt{align-items:flex-start;cursor:pointer}
+  body.e .dlg2 .opt b{color:var(--ink);font-weight:600}
+  body.e .dlg2 .opt input{margin-top:3px;accent-color:var(--brand);width:16px;height:16px;flex:none}
+  body.e .dlg2 .newg{padding:10px 0 4px;border-top:1px solid var(--line-2)}
+  body.e .dlg2 .newg .field{margin:8px 0 4px}
+  body.e .dlg2 .db > .pdm{margin:8px 0 4px}
+  @media (max-width:980px){
+    .nhead{display:none}
+    .ngrid,.avail-on .ngrid{grid-template-columns:28px minmax(0,1fr) auto}
+    .nrow .c{grid-column:2;font-size:13px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+    .nrow .c{flex-wrap:nowrap}
+    .nrow .c-grp{flex-wrap:wrap}
+    .nrow .c .k{display:inline;color:var(--ink-3)}
+    .nrow .c-ic{grid-column:3;grid-row:1}
+    .nrow .c-grp:not(:has(.gchip)){display:none}
+    .c-av{display:none !important}.avail-on .c-av{display:flex !important}
+    .nrow{row-gap:4px}
+    .nrow .c .k{min-width:78px;flex:none}
+    #kind{overflow-x:auto;max-width:100%;scrollbar-width:none}
+    #kind button{flex:none}
+    .toolbar .searchbox{flex:1 1 100%;min-width:0}
+    .nrow .c{grid-column:2/-1}
+    .nrow .c-ic{grid-column:3;grid-row:1}
+    body.e .nrow .c .pill{font-size:12px;padding:3px 8px}
+  }
+  @media (max-width:700px){
+    body.e .inv .row{flex-wrap:wrap;align-items:flex-start}
+    body.e .inv .row .b{flex:1 1 calc(100% - 52px)}
+    body.e .inv .acts{width:100%;padding-left:40px}
+    body.e .availnote{flex-wrap:wrap}
+    .bulkbar2{flex-wrap:wrap}
+    .bulkbar2 .r{margin-left:0;width:100%}
+    .bulkbar2 .r .btn{flex:1}
+  }
+</style>
+</head>
+<body class="e" data-party="bedrijf" data-page="netwerk" data-title="Netwerk">
+<!--
+  E10 Netwerk. Bron: E10-netwerk.md, met wat Pascal besloot:
+  - Voor de planner is een zzp'er, een zzp'er met mensen en een crew-leverancier hetzelfde: iemand die je kunt vragen.
+    Wie mensen meeneemt, heeft het label Heeft mensen. Zijn mensen staan bij hem, niet los in dit netwerk.
+  - Tabs: Netwerk en Eigen personeel (J6). De tab Afspraken met crew-leveranciers (J10) is weg (besloten 28-12):
+    die afspraken staan op de pagina van de persoon, zoals bij elke zzp'er.
+  - Favoriet en notitie zijn van het bedrijf zelf. De persoon ziet ze niet.
+  - Beschikbaar betekent: je kunt hem vragen. Niemand ziet waarom iemand niet kan.
+  - Een projectleider ziet alleen de mensen op zijn eigen projecten, zonder afspraken.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <div class="pagehead"><div><h1>Netwerk</h1></div><div style="margin-left:auto"><button class="btn primary" onclick="document.getElementById('dlg-invite').showModal()">+ Iemand uitnodigen</button></div></div>
+
+      <nav class="tabs ptabs ntabs"><a class="on" href="../bedrijf/netwerk.html" data-page="netwerk">Netwerk <span class="cnt">7</span></a><a href="../bedrijf/netwerk-personeel.html" data-page="netwerk-personeel">Eigen personeel <span class="cnt">3</span></a></nav>
+
+      <section class="card inv">
+        <div class="ch"><h2>Uitnodigingen</h2><span class="muted">2 open</span></div>
+        <div class="row"><span class="av av-open">FD</span><div class="b"><div class="t">Femke Dekker</div><div class="m">Jij nodigde haar uit op 30 dec · nog geen antwoord</div></div><div class="acts"><button class="btn sm ghost" onclick="proefSay('Femke krijgt de uitnodiging nog een keer.')">Nog een keer sturen</button><button class="btn sm ghost" onclick="proefSay('De uitnodiging aan Femke is ingetrokken.')">Intrekken</button></div></div>
+        <div class="row"><span class="av av-sky">JD</span><div class="b"><div class="t">Joris van Dam</div><div class="m">Wil met je kennismaken · Van Dam Licht, Arnhem</div></div><div class="acts"><button class="btn sm primary" onclick="proefSay('Joris staat nu in je netwerk.')">Accepteren</button><button class="btn sm ghost" onclick="proefSay('Je hebt de uitnodiging van Joris afgeslagen.')">Afslaan</button></div></div>
+      </section>
+
+      <div class="toolbar">
+        <label class="searchbox"><svg class="ic" width="14" height="14" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" id="q" placeholder="Zoek op naam"></label>
+        <div class="subtabs" id="kind"><button type="button" class="on" data-k="all">Iedereen</button><button type="button" data-k="wait">Wacht op jou <span class="c" id="waitn">2</span></button><button type="button" data-k="zzp">Zzp'ers</button><button type="button" data-k="mensen">Heeft mensen</button><button type="button" data-k="fav">Favorieten</button></div>
+        <div class="dd" style="margin-left:auto"><button type="button" class="btn sm" id="fbtn">Filter <span class="cnt" id="fcnt" hidden>1</span></button>
+          <div class="popmenu fpanel" id="fpanel" style="right:0;top:calc(100% + 6px)">
+            <div class="f"><label>Groep</label><select class="sel" id="fgrp"><option>Alle groepen</option><option>Vaste ploeg</option><option>Riggers</option><option>Heftruck</option></select></div>
+            <div class="f"><label>Certificaat</label><select class="sel" id="fcert"><option>Alle certificaten</option><option>VCA</option><option>Heftruck</option><option>Hoogwerker</option></select></div>
+            <div class="f"><label class="chk" style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink)"><input type="checkbox" id="fper" checked> Beschikbaar tussen</label><div class="two"><input type="date" id="pv" value="2027-01-15"><input type="date" id="pt" value="2027-01-17"></div></div>
+            <div class="ft"><button class="linkbtn" type="button" id="freset">Wissen</button><button class="btn sm primary" type="button" id="fapply">Toon</button></div>
+          </div></div>
+      </div>
+      <div class="fchips" id="achips" hidden></div>
+
+      <section class="card" id="list">
+        <div class="ngrid nhead"><span></span><span>Naam</span><span>Paspoort</span><span>Afspraak <span class="tip" tabindex="0" data-help="vaste-afspraak">?<span class="tipbox">De vaste afspraak met deze persoon. Wacht op jou: er ligt een voorstel. Wacht op jouw handtekening: de ander tekende, jij nog niet.</span></span></span><span>Laatste klus</span><span>Groepen</span><span class="h-av">Beschikbaar</span><span></span></div>
+        <div class="availnote"><span>Beschikbaar betekent: je kunt hem vragen voor <b id="pertxt">vr 15 tot zo 17 jan</b>. Wie kan, staat bovenaan. Waarom iemand niet kan, zie je niet.</span><button type="button" class="btn sm" id="pickall">Kies iedereen die kan</button></div>
+        <div id="rows">
+          <div class="nrow ngrid" data-kind="mensen" data-fav="1" data-avail="ja" data-wait="1" data-grp="Vaste ploeg" data-cert="VCA Hoogwerker">
+            <label class="chk"><input type="checkbox" aria-label="Kies Alexandra Vlad"></label>
+            <a class="nname" href="../bedrijf/persoon.html" data-page="persoon"><span class="av av-lila">AV</span><div><div class="t">Alexandra Vlad</div><div class="m"><span class="hm">Heeft mensen</span> · Vlad Crew · Utrecht</div></div></a>
+            <div class="c c-pas"><span class="k">Paspoort</span><span class="m">Deelt</span></div>
+            <div class="c c-afs"><span class="k">Afspraak</span><span class="pill p-lila">Wacht op jou</span></div>
+            <div class="c c-last"><span class="k">Laatste klus</span><span class="nw">17 dec 2026</span></div>
+            <div class="c c-grp"><span class="k">Groepen</span><button type="button" class="gchip" data-g="Vaste ploeg" title="Toon de groep Vaste ploeg">Vaste ploeg</button></div>
+            <div class="c c-av"><span class="k">Beschikbaar</span><span class="pill p-brand">Kan</span></div>
+            <div class="c c-ic"><button class="iconbtn fav on" type="button" aria-label="Favoriet" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button><span class="noteic" title="Er is een notitie"><svg viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h4"/></svg></span></div>
+          </div>
+          <div class="nrow ngrid" data-kind="mensen" data-fav="0" data-avail="ja" data-wait="1" data-grp="" data-cert="">
+            <label class="chk"><input type="checkbox" aria-label="Kies Crew Oost"></label>
+            <a class="nname" href="../bedrijf/persoon.html" data-page="persoon"><span class="av av-lila">CO</span><div><div class="t">Crew Oost</div><div class="m"><span class="hm">Heeft mensen</span> · Enschede</div></div></a>
+            <div class="c c-pas"><span class="k">Paspoort</span><span class="m">-</span></div>
+            <div class="c c-afs"><span class="k">Afspraak</span><span class="pill p-lila">Wacht op jouw handtekening</span></div>
+            <div class="c c-last"><span class="k">Laatste klus</span><span class="nw">2 nov 2026</span></div>
+            <div class="c c-grp"><span class="k">Groepen</span></div>
+            <div class="c c-av"><span class="k">Beschikbaar</span><span class="pill p-brand">Kan</span></div>
+            <div class="c c-ic"><button class="iconbtn fav" type="button" aria-label="Favoriet" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button></div>
+          </div>
+          <div class="nrow ngrid" data-kind="zzp" data-fav="0" data-avail="nee" data-wait="0" data-grp="Heftruck" data-cert="VCA Heftruck">
+            <label class="chk"><input type="checkbox" aria-label="Kies Kees Bos"></label>
+            <a class="nname" href="../bedrijf/persoon.html" data-page="persoon"><span class="av av-sky">KB</span><div><div class="t">Kees Bos</div><div class="m">Bos Heftruckwerk · Breda</div></div></a>
+            <div class="c c-pas"><span class="k">Paspoort</span><span class="m">Deelt</span> <span class="certw" title="Een certificaat verloopt binnen 6 weken">!</span></div>
+            <div class="c c-afs"><span class="k">Afspraak</span><span class="pill p-grey">Vaste afspraak</span></div>
+            <div class="c c-last"><span class="k">Laatste klus</span><span class="nw">21 nov 2026</span></div>
+            <div class="c c-grp"><span class="k">Groepen</span><button type="button" class="gchip" data-g="Heftruck" title="Toon de groep Heftruck">Heftruck</button></div>
+            <div class="c c-av"><span class="k">Beschikbaar</span><span class="pill p-grey">Kan niet</span></div>
+            <div class="c c-ic"><button class="iconbtn fav" type="button" aria-label="Favoriet" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button></div>
+          </div>
+          <div class="nrow ngrid" data-kind="zzp" data-fav="0" data-avail="ja" data-wait="0" data-grp="" data-cert="VCA">
+            <label class="chk"><input type="checkbox" aria-label="Kies Lotte Licht"></label>
+            <a class="nname" href="../bedrijf/persoon.html" data-page="persoon"><span class="av av-sky">LL</span><div><div class="t">Lotte Licht</div><div class="m">Licht &amp; Geluid · Eindhoven</div></div></a>
+            <div class="c c-pas"><span class="k">Paspoort</span><span class="m">Deelt</span></div>
+            <div class="c c-afs"><span class="k">Afspraak</span><span class="pill p-grey">Vaste afspraak</span></div>
+            <div class="c c-last"><span class="k">Laatste klus</span><span class="nw"><span class="m">nog geen</span></span></div>
+            <div class="c c-grp"><span class="k">Groepen</span></div>
+            <div class="c c-av"><span class="k">Beschikbaar</span><span class="pill p-brand">Kan</span></div>
+            <div class="c c-ic"><button class="iconbtn fav" type="button" aria-label="Favoriet" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button></div>
+          </div>
+          <div class="nrow ngrid" data-kind="zzp" data-fav="1" data-avail="ja" data-wait="0" data-grp="Riggers|Vaste ploeg" data-cert="VCA">
+            <label class="chk"><input type="checkbox" aria-label="Kies Mark Jansen"></label>
+            <a class="nname" href="../bedrijf/persoon.html" data-page="persoon"><span class="av av-sky">MJ</span><div><div class="t">Mark Jansen</div><div class="m">Jansen Podiumbouw · Den Bosch</div></div></a>
+            <div class="c c-pas"><span class="k">Paspoort</span><span class="m">Deelt</span></div>
+            <div class="c c-afs"><span class="k">Afspraak</span><span class="pill p-grey">Vaste afspraak</span></div>
+            <div class="c c-last"><span class="k">Laatste klus</span><span class="nw">18 dec 2026</span></div>
+            <div class="c c-grp"><span class="k">Groepen</span><button type="button" class="gchip" data-g="Riggers" title="Toon de groep Riggers">Riggers</button><button type="button" class="gchip" data-g="Vaste ploeg" title="Toon de groep Vaste ploeg">Vaste ploeg</button></div>
+            <div class="c c-av"><span class="k">Beschikbaar</span><span class="pill p-brand">Kan</span></div>
+            <div class="c c-ic"><button class="iconbtn fav on" type="button" aria-label="Favoriet" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button></div>
+          </div>
+          <div class="nrow ngrid" data-kind="zzp" data-fav="0" data-avail="nee" data-wait="0" data-grp="" data-cert="">
+            <label class="chk"><input type="checkbox" aria-label="Kies Rik Bakker"></label>
+            <a class="nname" href="../bedrijf/persoon.html" data-page="persoon"><span class="av av-sky">RB</span><div><div class="t">Rik Bakker</div><div class="m">Rotterdam</div></div></a>
+            <div class="c c-pas"><span class="k">Paspoort</span><span class="m">Deelt niet</span></div>
+            <div class="c c-afs"><span class="k">Afspraak</span><span class="pill p-grey">Geen</span></div>
+            <div class="c c-last"><span class="k">Laatste klus</span><span class="nw"><span class="m">nog geen</span></span></div>
+            <div class="c c-grp"><span class="k">Groepen</span></div>
+            <div class="c c-av"><span class="k">Beschikbaar</span><span class="pill p-grey">Kan niet</span></div>
+            <div class="c c-ic"><button class="iconbtn fav" type="button" aria-label="Favoriet" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button></div>
+          </div>
+          <div class="nrow ngrid" data-kind="zzp" data-fav="1" data-avail="ja" data-wait="0" data-grp="Vaste ploeg" data-cert="VCA Heftruck">
+            <label class="chk"><input type="checkbox" aria-label="Kies Sven de Vries"></label>
+            <a class="nname" href="../bedrijf/persoon.html" data-page="persoon"><span class="av av-sky">SV</span><div><div class="t">Sven de Vries</div><div class="m">De Vries Techniek · Tilburg</div></div></a>
+            <div class="c c-pas"><span class="k">Paspoort</span><span class="m">Deelt</span></div>
+            <div class="c c-afs"><span class="k">Afspraak</span><span class="pill p-grey">Wacht op Sven</span></div>
+            <div class="c c-last"><span class="k">Laatste klus</span><span class="nw">3 dec 2026</span></div>
+            <div class="c c-grp"><span class="k">Groepen</span><button type="button" class="gchip" data-g="Vaste ploeg" title="Toon de groep Vaste ploeg">Vaste ploeg</button></div>
+            <div class="c c-av"><span class="k">Beschikbaar</span><span class="pill p-brand">Kan</span></div>
+            <div class="c c-ic"><button class="iconbtn fav on" type="button" aria-label="Favoriet" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button><span class="noteic" title="Er is een notitie"><svg viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h4"/></svg></span></div>
+          </div>
+          <div class="nosep" id="nosep">Kan niet in deze periode</div>
+        </div>
+        <div class="empty" id="empty" hidden>Niemand past bij deze filters.</div>
+
+        <div class="bulkbar2" id="bulk"><b id="bulkn">0 gekozen</b><div class="r"><button class="btn sm" type="button" id="b-grp">In een groep zetten</button><button class="btn sm primary" type="button" id="b-ask">Uitvragen voor een project</button></div></div>
+        <details class="earlier"><summary><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>Eerder · 2</summary>
+          <div class="row"><span class="av av-open">BP</span><div class="b"><div class="t">Bram Peters</div><div class="m">Samenwerking beëindigd op 30 sep 2026</div></div></div>
+          <div class="row"><span class="av av-open">NV</span><div class="b"><div class="t">Noor Visser</div><div class="m">Samenwerking beëindigd op 12 jun 2026</div></div></div>
+        </details>
+      </section>
+
+      <dialog class="dlg" id="dlg-invite">
+        <form method="dialog" class="form" style="padding:20px;min-width:min(440px,86vw)">
+          <h2 style="margin:0 0 4px">Iemand uitnodigen</h2>
+          <p class="m" style="margin:0 0 14px">Hij krijgt een mail met een link om kennis te maken. Daarna staat hij in je netwerk.</p>
+          <div class="f"><label>Naam</label><input type="text" placeholder="Voornaam en achternaam"></div>
+          <div class="f"><label>E-mailadres</label><input type="text" placeholder="naam@voorbeeld.nl"></div>
+          <label class="chk" style="margin:6px 0 14px"><input type="checkbox"> Ik zet de afspraak zoals we die bespraken er al bij</label>
+          <div class="actions"><button class="btn primary" value="ok" onclick="proefSay('De uitnodiging is verstuurd.')">Uitnodiging sturen</button><button class="btn ghost" value="cancel">Annuleren</button></div>
+        </form>
+      </dialog>
+
+      <dialog id="dlg-grp" class="dlg2" style="width:min(460px,92vw)"><div class="dh">In een groep zetten</div><div class="db">
+        <p id="grp-lead">Kies de groepen.</p>
+        <div id="grp-list"></div>
+        <div class="newg"><button type="button" class="linkbtn" id="grp-new">+ Nieuwe groep</button>
+          <label class="field" id="grp-newf" hidden><span>Naam van de nieuwe groep</span><input type="text" id="grp-name" autocomplete="off"></label></div>
+        <p class="pdm">Groepen zijn van jullie bedrijf. De mensen zelf zien ze niet.</p>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="grp-ok">Opslaan</button></div></dialog>
+
+      <dialog id="dlg-ask" class="dlg2" style="width:min(500px,92vw)"><div class="dh">Uitvragen voor een project<span class="tip r" tabindex="0" data-help="uitvraag-versturen" style="margin-left:8px">?<span class="tipbox">Ze krijgen nog niets. Ze staan klaar in Uitvragen, daar kies je de shifts en verstuur jij de vraag.</span></span></div><div class="db">
+        <p id="ask-lead">Kies het project.</p>
+        <label class="opt"><input type="radio" name="askp" value="fz" checked><span><b>Festival Zuid</b><br><span class="pdm">vr 15 tot zo 17 jan · 6 open plekken · Optie</span></span></label>
+        <label class="opt"><input type="radio" name="askp" value="ll"><span><b>Lowlands Opbouw</b><br><span class="pdm">ma 11 tot do 14 jan · 10 open plekken · Vast</span></span></label>
+        <label class="opt"><input type="radio" name="askp" value="ar"><span><b>Andre Rieu</b><br><span class="pdm">za 16 jan · alle 16 plekken gevuld · Voorlopig</span></span></label>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="ask-ok">Naar Uitvragen</button></div></dialog>
+
+      <div class="dev"><b>Hoe Netwerk werkt</b>
+        <ul>
+          <li>Iedereen die je kunt vragen staat in een lijst: zzp'ers, en wie mensen meeneemt (label Heeft mensen). Zijn mensen zie je op zijn pagina, niet hier.</li>
+          <li>Het sterretje is een favoriet voor het hele bedrijf. Het blokje betekent dat er een notitie is. De persoon ziet geen van beide.</li>
+          <li>Met Filter kies je een groep, een certificaat en een periode. Wat aan staat, staat als chip onder de balk; met het kruisje haal je het weg. Een klik op een groep in een rij zet dat filter aan.</li>
+          <li>Met een periode komt de kolom Beschikbaar erbij, staat wie kan bovenaan, en kies je met Kies iedereen die kan in een keer iedereen die kan.</li>
+          <li>De kolom Afspraak toont de stand die iets vraagt: Wacht op jou (een voorstel), Wacht op jouw handtekening, of Wacht op de ander. Het filter Wacht op jou toont alleen wat op jou wacht, met het aantal.</li>
+          <li>Laatste klus staat als 3 dec 2026 en breekt niet.</li>
+          <li>Een certificaat-teken (!) staat er alleen bij wie zijn paspoort deelt, als een certificaat binnen 6 weken verloopt.</li>
+          <li>Iemand aanvinken geeft een balk die onderaan in beeld blijft: in een groep zetten, of uitvragen voor een project.</li>
+          <li>In een groep zetten: elke groep met een vinkje. Staat een deel van wie je koos er al in, dan is het vinkje half; laat je het zo, dan verandert er niets. Met + Nieuwe groep maak je er een bij, en die staat daarna ook in Filter. Na Opslaan staan de groepen in de rijen.</li>
+          <li>Uitvragen voor een project: kies het project. Festival Zuid opent Uitvragen met deze mensen klaar; ze krijgen pas iets als jij de vraag verstuurt.</li>
+          <li>Op een telefoon staan bij Uitnodigingen de knoppen onder de tekst.</li>
+          <li>Er is geen aparte tab meer voor wie mensen meeneemt. Zijn afspraken, met een prijs per persoon, staan op zijn eigen pagina.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script>
+  const rowsBox = document.getElementById('rows'), nosep = document.getElementById('nosep');
+  const rows = [...document.querySelectorAll('.nrow')];
+  const order = rows.slice();
+  const list = document.getElementById('list'), fp = document.getElementById('fpanel');
+  const fgrp = document.getElementById('fgrp'), fcert = document.getElementById('fcert'), fper = document.getElementById('fper');
+  const pv = document.getElementById('pv'), pt = document.getElementById('pt');
+  // Wat aan staat. De periode staat aan als je op Toon klikt met het vinkje aan.
+  const F = { kind: 'all', grp: '', cert: '', per: false };
+  const DAG = 'zo ma di wo do vr za'.split(' '), MND = 'jan feb mrt apr mei jun jul aug sep okt nov dec'.split(' ');
+  const fmt = v => { const d = new Date(v + 'T12:00'); return DAG[d.getDay()] + ' ' + d.getDate() + ' ' + MND[d.getMonth()]; };
+  const perText = () => { const a = fmt(pv.value), b = fmt(pt.value); return (pv.value.slice(0, 7) === pt.value.slice(0, 7) ? a.replace(/ [a-z]+$/, '') : a) + ' tot ' + b; };
+  document.getElementById('waitn').textContent = rows.filter(r => r.dataset.wait === '1').length;
+
+  function filter(){
+    const q = document.getElementById('q').value.toLowerCase();
+    let shown = 0;
+    rows.forEach(r => {
+      const okK = F.kind === 'all' || (F.kind === 'fav' ? r.dataset.fav === '1' : F.kind === 'wait' ? r.dataset.wait === '1' : r.dataset.kind === F.kind);
+      const okG = !F.grp || r.dataset.grp.split('|').includes(F.grp);
+      const okC = !F.cert || r.dataset.cert.split(' ').includes(F.cert);
+      r.hidden = !(okK && okG && okC && r.textContent.toLowerCase().includes(q));
+      if (!r.hidden) shown++;
+    });
+    document.getElementById('empty').hidden = shown > 0;
+    // Met een periode: wie kan bovenaan, daaronder wie niet kan.
+    const list2 = F.per ? [...order.filter(r => r.dataset.avail === 'ja'), nosep, ...order.filter(r => r.dataset.avail !== 'ja')] : [...order, nosep];
+    list2.forEach(el => rowsBox.appendChild(el));
+    nosep.classList.toggle('on', F.per && rows.some(r => !r.hidden && r.dataset.avail !== 'ja'));
+    list.classList.toggle('avail-on', F.per);
+    document.getElementById('pertxt').textContent = perText();
+    const n = (F.grp ? 1 : 0) + (F.cert ? 1 : 0) + (F.per ? 1 : 0), fc = document.getElementById('fcnt');
+    fc.hidden = !n; fc.textContent = n;
+    chips();
+  }
+  function chips(){
+    const box = document.getElementById('achips'), c = [];
+    if (F.grp) c.push(['grp', 'Groep: ' + F.grp]);
+    if (F.cert) c.push(['cert', 'Certificaat: ' + F.cert]);
+    if (F.per) c.push(['per', 'Beschikbaar ' + perText()]);
+    box.hidden = !c.length;
+    box.innerHTML = c.map(([k, t]) => '<span class="chip">' + t + '<button type="button" data-x="' + k + '" aria-label="' + t + ' weghalen">×</button></span>').join('') + (c.length > 1 ? '<button type="button" class="linkbtn" data-x="all">Alles wissen</button>' : '');
+  }
+  function syncPanel(){
+    fgrp.value = F.grp || 'Alle groepen'; if (!F.grp) fgrp.selectedIndex = 0; fgrp.dispatchEvent(new Event('sync'));
+    fcert.value = F.cert || 'Alle certificaten'; if (!F.cert) fcert.selectedIndex = 0; fcert.dispatchEvent(new Event('sync'));
+  }
+  document.getElementById('achips').addEventListener('click', e => {
+    const x = e.target.closest('[data-x]'); if (!x) return;
+    const k = x.dataset.x;
+    if (k === 'grp' || k === 'all') F.grp = '';
+    if (k === 'cert' || k === 'all') F.cert = '';
+    if (k === 'per' || k === 'all') { F.per = false; fper.checked = false; }
+    syncPanel(); filter();
+  });
+  document.getElementById('q').addEventListener('input', filter);
+  document.querySelectorAll('#kind button').forEach(b => b.onclick = () => { F.kind = b.dataset.k; document.querySelectorAll('#kind button').forEach(x => x.classList.toggle('on', x === b)); filter(); });
+  document.querySelectorAll('.fav').forEach(b => b.onclick = () => { const on = b.classList.toggle('on'); b.setAttribute('aria-pressed', on); b.closest('.nrow').dataset.fav = on ? '1' : '0'; filter(); });
+  // Een klik op een groep in een rij zet het filter op die groep.
+  rowsBox.addEventListener('click', e => { const b = e.target.closest('button.gchip'); if (!b) return; F.grp = b.dataset.g; syncPanel(); filter(); proefSay('Je ziet nu de groep ' + F.grp + '.'); });
+  const bulk = document.getElementById('bulk');
+  const count = () => { const n = document.querySelectorAll('.nrow input:checked').length; bulk.classList.toggle('on', n > 0); document.getElementById('bulkn').textContent = n + ' gekozen'; };
+  document.querySelectorAll('.nrow input[type=checkbox]').forEach(c => c.onchange = count);
+  document.getElementById('pickall').onclick = () => { rows.forEach(r => { if (!r.hidden && r.dataset.avail === 'ja') r.querySelector('input').checked = true; }); count(); };
+  document.getElementById('fbtn').onclick = e => { e.stopPropagation(); fp.classList.toggle('on'); };
+  fp.addEventListener('click', e => e.stopPropagation());
+  document.addEventListener('click', () => fp.classList.remove('on'));
+  document.getElementById('fapply').onclick = () => {
+    F.grp = fgrp.selectedIndex ? fgrp.value : '';
+    F.cert = fcert.selectedIndex ? fcert.value : '';
+    F.per = fper.checked;
+    fp.classList.remove('on'); filter();
+  };
+  document.getElementById('freset').onclick = () => { F.grp = ''; F.cert = ''; F.per = false; fper.checked = false; syncPanel(); fp.classList.remove('on'); filter(); };
+  filter();
+
+  // In een groep zetten. Een half vinkje: een deel staat er al in; laat je het zo, dan blijft het zoals het is.
+  const GROUPS = ['Vaste ploeg', 'Heftruck', 'Riggers'];
+  const picked = () => rows.filter(r => r.querySelector('input').checked);
+  const nm = r => r.querySelector('.nname .t').textContent.trim();
+  const mensen = n => n === 1 ? '1 persoon' : n + ' mensen';
+  const gdlg = document.getElementById('dlg-grp'), glist = document.getElementById('grp-list');
+  const gname = document.getElementById('grp-name'), gnewf = document.getElementById('grp-newf'), gnew = document.getElementById('grp-new');
+  const grpOf = r => r.dataset.grp ? r.dataset.grp.split('|') : [];
+  document.getElementById('b-grp').onclick = () => {
+    const sel = picked();
+    document.getElementById('grp-lead').textContent = sel.length === 1 ? 'Kies de groepen voor ' + nm(sel[0]) + '.' : 'Kies de groepen voor de ' + sel.length + ' mensen die je koos.';
+    glist.innerHTML = GROUPS.map((g, i) => {
+      const all = rows.filter(r => grpOf(r).includes(g)).length, inSel = sel.filter(r => grpOf(r).includes(g)).length;
+      const extra = sel.length > 1 && inSel && inSel < sel.length ? ' · ' + inSel + ' van je keuze staat er al in' : '';
+      return '<label class="opt"><input type="checkbox" value="' + g + '" data-st="' + (inSel === sel.length ? 'all' : inSel ? 'some' : 'none') + '"><span><b>' + g + '</b><br><span class="pdm">' + (all ? mensen(all) : 'nog niemand') + extra + '</span></span></label>';
+    }).join('');
+    glist.querySelectorAll('input').forEach(c => { c.checked = c.dataset.st === 'all'; c.indeterminate = c.dataset.st === 'some'; });
+    gnewf.hidden = true; gnew.hidden = false; gname.value = '';
+    gdlg.showModal();
+  };
+  gnew.onclick = () => { gnew.hidden = true; gnewf.hidden = false; gname.focus(); };
+  const drawGrp = r => {
+    const box = r.querySelector('.c-grp');
+    box.innerHTML = '<span class="k">Groepen</span>' + grpOf(r).map(g => '<button type="button" class="gchip" data-g="' + g + '" title="Toon de groep ' + g + '">' + g + '</button>').join('');
+  };
+  document.getElementById('grp-ok').onclick = () => {
+    const sel = picked(), add = [], del = [];
+    glist.querySelectorAll('input').forEach(c => { if (c.indeterminate) return; (c.checked ? add : del).push(c.value); });
+    const ng = gname.value.trim();
+    if (ng && !GROUPS.includes(ng)) {
+      GROUPS.push(ng); add.push(ng);
+      // De nieuwe groep komt ook in Filter.
+      fgrp.insertAdjacentHTML('beforeend', '<option>' + ng.replace(/</g, '') + '</option>');
+      if (fgrp.previousElementSibling && fgrp.previousElementSibling.classList.contains('dd')) fgrp.previousElementSibling.remove();
+      fgrp.hidden = false; proefDropdowns(fgrp.parentNode); syncPanel();
+    } else if (ng) add.push(ng);
+    sel.forEach(r => {
+      let g = grpOf(r).filter(x => !del.includes(x));
+      add.forEach(x => { if (!g.includes(x)) g.push(x); });
+      g = GROUPS.filter(x => g.includes(x));
+      r.dataset.grp = g.join('|'); drawGrp(r);
+    });
+    gdlg.close(); filter();
+    proefSay(sel.length === 1 ? 'De groepen van ' + nm(sel[0]) + ' zijn opgeslagen.' : 'De groepen van ' + sel.length + ' mensen zijn opgeslagen.');
+  };
+
+  // Uitvragen voor een project.
+  const adlg = document.getElementById('dlg-ask');
+  const PNAME = { fz: 'Festival Zuid', ll: 'Lowlands Opbouw', ar: 'Andre Rieu' };
+  document.getElementById('b-ask').onclick = () => {
+    const sel = picked();
+    document.getElementById('ask-lead').textContent = 'Kies het project voor ' + (sel.length === 1 ? nm(sel[0]) : 'de ' + sel.length + ' mensen die je koos') + '. In Uitvragen kies je daarna de shifts.';
+    adlg.querySelector('input[value=fz]').checked = true;
+    adlg.showModal();
+  };
+  document.getElementById('ask-ok').onclick = () => {
+    const v = adlg.querySelector('input[name=askp]:checked').value, n = picked().length;
+    if (v === 'fz') { location.href = 'project-uitvragen.html#vragen'; return; }
+    adlg.close();
+    proefSay(PNAME[v] + ': ' + (n === 1 ? nm(picked()[0]) + ' staat' : n + ' mensen staan') + ' klaar in Uitvragen. Ze krijgen pas iets als jij de vraag verstuurt.');
+  };
+</script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Eigen personeel (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  .ntabs{margin:0 0 14px}
+  .ngrid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1.3fr) minmax(0,1.5fr) minmax(0,1.5fr) 90px;gap:12px;align-items:center}
+  .nhead{padding:9px 16px;background:var(--sunken);font-size:12px;font-weight:600;color:var(--ink-2)}
+  a.nrow{text-decoration:none;color:inherit;border-top:1px solid var(--line-2);padding:11px 16px;cursor:pointer}
+  a.nrow:hover .t{color:var(--brand)}
+  a.nrow.picked{background:var(--brand-soft)}
+  .nname{display:flex;gap:10px;align-items:center;min-width:0}
+  .nname > span:last-child{display:flex;flex-direction:column;min-width:0}
+  .nname .t{font-weight:600}
+  .nname .m{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .c .k{display:none}
+  .cv{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+  .c-cert .cv{flex-wrap:nowrap}
+  .two{display:flex;flex-direction:column;min-width:0}
+  .c-rate .cv{justify-content:flex-end;font-variant-numeric:tabular-nums}
+  .h-rate{text-align:right}
+  .gchip{white-space:nowrap;display:inline-block;font-size:11px;background:var(--sunken);padding:2px 7px;color:var(--ink-2)}
+  .certw{display:inline-flex;align-items:center;justify-content:center;flex:none;width:16px;height:16px;border-radius:50%;background:var(--alert);color:#fff;font-size:11px;font-weight:700;line-height:1}
+  .ownnote{font-size:12px;color:var(--ink-2);padding:8px 16px;border-top:1px solid var(--line-2)}
+  body.e .invrow .acts{display:flex;gap:8px;flex:none}
+  body.e .rolechips{display:flex;flex-wrap:wrap;gap:6px}
+  body.e .rolechips button{border:1px solid var(--line);background:#fff;font:inherit;font-size:13px;padding:5px 12px;border-radius:99px;cursor:pointer;color:var(--ink-2);white-space:nowrap}
+  body.e .rolechips button[aria-pressed="true"]{background:var(--brand-soft);border-color:var(--brand);color:var(--brand);font-weight:600}
+  body.e .fixed{display:flex;align-items:center;gap:8px;border:1px solid var(--line-2);background:var(--sunken);border-radius:8px;padding:8px 10px;font-size:14px}
+  body.e .fixed .m{margin-left:auto;font-size:12px}
+  body.e .ownnote{display:flex;align-items:center}
+  @media (max-width:700px){
+    body.e .invrow{flex-wrap:wrap;align-items:flex-start}
+    body.e .invrow .b{flex:1 1 calc(100% - 52px)}
+    body.e .invrow .acts{width:100%;padding-left:40px}
+  }
+  details.earlier > summary{list-style:none;cursor:pointer;padding:12px 16px;border-top:1px solid var(--line-2);font-size:13px;color:var(--ink-2);display:flex;gap:8px;align-items:center}
+  details.earlier > summary::-webkit-details-marker{display:none}
+  details.earlier > summary:hover{color:var(--brand)}
+  @media (max-width:980px){
+    .nhead{display:none}
+    .ngrid{grid-template-columns:minmax(0,1fr)}
+    a.nrow{display:grid;row-gap:5px}
+    .nrow .c{display:flex;gap:6px;align-items:flex-start;font-size:13px;padding-left:42px}
+    .nrow .c .k{display:inline;color:var(--ink-3);min-width:110px;flex:none}
+    .c-cert .cv{flex-wrap:nowrap}
+  .two{display:flex;flex-direction:column;min-width:0}
+  .c-rate .cv{justify-content:flex-start}
+  }
+</style>
+</head>
+<body class="e" data-party="bedrijf" data-page="netwerk-personeel" data-title="Netwerk">
+<!--
+  J06 Eigen personeel, als tab van Netwerk. Bron: J06-personeel.md.
+  - Mensen in dienst. Je plant ze direct in (Inplannen, Eigen mensen): geen uitnodiging per klus, geen dossier.
+  - Uitnodigen doet alleen de eigenaar. Dat kan hier (besloten 29-12), met toegang Medewerker vast en de rollen op een project,
+    en ook in Team en toegang (H3). Hier staat wie nog niet accepteerde, met Opnieuw sturen en Intrekken in de rij.
+  - Het interne uurtarief ziet alleen de eigenaar. Kordis vult niets voor. Het telt mee in de tab Kosten van een project.
+  - Een certificaat-teken alleen als hij zijn paspoort deelt, of als een rol een certificaat vraagt dat hij niet heeft.
+  - Openen gaat naar de eigen pagina van de medewerker (besloten 28-12), niet meer een paneel.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <div class="pagehead"><div><h1>Netwerk</h1></div><div style="margin-left:auto"><button class="btn primary" type="button" onclick="openInv()">+ Medewerker uitnodigen</button></div></div>
+      <nav class="tabs ptabs ntabs"><a href="../bedrijf/netwerk.html" data-page="netwerk">Netwerk <span class="cnt">7</span></a><a class="on" href="../bedrijf/netwerk-personeel.html" data-page="netwerk-personeel">Eigen personeel <span class="cnt">3</span></a></nav>
+
+      <section class="card">
+        <div class="ch"><h2>Uitgenodigd</h2><span class="muted" id="invn">1</span></div>
+        <div id="invlist"><div class="row invrow"><span class="av av-open">MG</span><div class="b"><div class="t">Milan de Graaf</div><div class="m">milan@meers-events.nl · uitgenodigd op 28 dec, geldig tot 11 jan · krijgt Podiumbouwer na het accepteren</div></div><div class="acts"><button class="btn sm" type="button" onclick="proefSay('Milan krijgt de uitnodiging opnieuw. Hij geldt weer 14 dagen.')">Opnieuw sturen</button><button class="btn sm ghost" type="button" onclick="dropInv(this,'Milan')">Intrekken</button></div></div></div>
+        <div class="ownnote">Nog niet in te plannen: zonder account ziet hij zijn shifts niet.<span class="tip" tabindex="0" data-help="eigen-personeel">?<span class="tipbox">Wie je uitnodigde, kun je pas inplannen als hij zijn account aanmaakte. Daarna zet je hem in Inplannen direct op een shift.</span></span></div>
+      </section>
+
+      <div class="toolbar">
+        <label class="searchbox"><svg class="ic" width="14" height="14" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" id="q" placeholder="Zoek op naam"></label>
+        <select class="sel" id="rolsel"><option>Alle rollen</option><option>Podiumbouwer</option><option>Heftruckchauffeur</option><option>Rigger</option></select>
+        <select class="sel"><option>Alle certificaten</option><option>VCA</option><option>Heftruck</option><option>Valbeveiliging</option></select>
+      </div>
+
+      <section class="card" id="list">
+        <div class="ngrid nhead"><span>Naam</span><span>Rollen</span><span>Certificaten</span><span>Komende shifts</span><span class="h-rate">Uurtarief <span class="tip r" tabindex="0" data-help="kosten" style="width:16px;height:16px;font-size:10px">?<span class="tipbox">Wat een uur van deze medewerker jullie intern kost. Alleen jij als eigenaar ziet dit. Het telt mee in de tab Kosten van een project.</span></span></span></div>
+        <a class="nrow ngrid" href="../bedrijf/medewerker.html" data-page="medewerker" data-id="lisa">
+          <span class="nname"><span class="av av-sky">LW</span><span><span class="t">Lisa de Wit</span><span class="m">lisa@meers-events.nl</span></span></span>
+          <span class="c"><span class="k">Rollen</span><span class="cv"><span class="gchip">Podiumbouwer</span><span class="gchip">Heftruckchauffeur</span></span></span>
+          <span class="c c-cert"><span class="k">Certificaten</span><span class="cv"><span class="m">Deelt · alles geldig</span></span></span>
+          <span class="c"><span class="k">Komende shifts</span><span class="cv"><span class="two"><span>3 shifts</span><span class="m">eerst ma 11 jan · Lowlands · Opbouw</span></span></span></span>
+          <span class="c c-rate"><span class="k">Uurtarief</span><span class="cv">€ 28,50</span></span>
+        </a>
+        <a class="nrow ngrid" href="../bedrijf/medewerker.html" data-page="medewerker" data-id="daan">
+          <span class="nname"><span class="av av-sky">DV</span><span><span class="t">Daan Visser</span><span class="m">daan@meers-events.nl</span></span></span>
+          <span class="c"><span class="k">Rollen</span><span class="cv"><span class="gchip">Rigger</span></span></span>
+          <span class="c c-cert"><span class="k">Certificaten</span><span class="cv"><span class="certw">!</span><span class="m">Mist Valbeveiliging voor Rigger</span></span></span>
+          <span class="c"><span class="k">Komende shifts</span><span class="cv"><span class="two"><span>2 shifts</span><span class="m">eerst di 26 jan · Beurs Hal 5 · Opbouw</span></span></span></span>
+          <span class="c c-rate"><span class="k">Uurtarief</span><span class="cv">€ 31,00</span></span>
+        </a>
+        <a class="nrow ngrid" href="../bedrijf/medewerker.html" data-page="medewerker" data-id="iris">
+          <span class="nname"><span class="av av-sky">IB</span><span><span class="t">Iris Bakker</span><span class="m">iris@meers-events.nl</span></span></span>
+          <span class="c"><span class="k">Rollen</span><span class="cv"><span class="m">nog geen rol</span></span></span>
+          <span class="c c-cert"><span class="k">Certificaten</span><span class="cv"><span class="m">Deelt haar paspoort niet</span></span></span>
+          <span class="c"><span class="k">Komende shifts</span><span class="cv"><span class="m">geen</span></span></span>
+          <span class="c c-rate"><span class="k">Uurtarief</span><span class="cv"><span class="m">leeg</span></span></span>
+        </a>
+        <details class="earlier"><summary><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>Eerder · 1</summary>
+          <div class="row"><span class="av av-open">RH</span><div class="b"><div class="t">Ruud Hendriks</div><div class="m">Geen toegang meer sinds 31-10-2026</div></div></div>
+        </details>
+      </section>
+
+      <dialog class="dlg" id="dlg-med" style="width:min(480px,92vw)">
+        <form method="dialog" class="form" style="padding:20px">
+          <h2 style="margin:0 0 4px">Medewerker uitnodigen</h2>
+          <p class="m" style="margin:0 0 14px">Iemand die bij jullie in dienst is. Hij krijgt een mail met een link om zijn account te maken. Een zzp'er nodig je uit in Netwerk.</p>
+          <div class="f"><label for="med-naam">Naam</label><input type="text" id="med-naam" placeholder="Voornaam en achternaam"></div>
+          <div class="f"><label for="med-mail">E-mailadres</label><input type="text" inputmode="email" id="med-mail" placeholder="naam@meers-events.nl"></div>
+          <div class="f"><label>Toegang</label><div class="fixed">Medewerker<span class="m">eigen shifts, afmelden en de chat</span></div></div>
+          <div class="f"><label>Rollen op een project</label><div class="rolechips" id="med-rollen"><button type="button" aria-pressed="false">Podiumbouwer</button><button type="button" aria-pressed="false">Heftruckchauffeur</button><button type="button" aria-pressed="false">Rigger</button><button type="button" aria-pressed="false">Projectleider</button></div><div class="m" style="font-size:12px;margin-top:6px">Uit Onze rollen. Je kunt ze later aanpassen.</div></div>
+          <div class="actions"><button class="btn primary" value="ok" id="med-send">Uitnodiging sturen</button><button class="btn ghost" value="cancel">Annuleren</button></div>
+        </form>
+      </dialog>
+
+      <div class="dev"><b>Hoe Eigen personeel werkt</b>
+        <ul>
+          <li>+ Medewerker uitnodigen opent het venster hier: naam, e-mailadres, toegang Medewerker (vast) en de rollen op een project uit Onze rollen. Wie je uitnodigde, staat bij Uitgenodigd met Opnieuw sturen en Intrekken.</li>
+          <li>Wie hier staat, zet je in Inplannen direct op een shift, onder Eigen mensen. Er is geen uitnodiging per klus en geen dossier.</li>
+          <li>Een rij opent de eigen pagina van de medewerker, in dezelfde vorm als die van een persoon in het netwerk.</li>
+          <li>Het rode teken staat er als een rol een certificaat vraagt dat iemand niet heeft, of als er een verlopen is.</li>
+          <li>Een planner ziet alles, behalve de kolom Uurtarief.</li>
+          <li>Iris heeft nog geen rol. Ze staat wel in Inplannen, maar een filter op rol vindt haar niet.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+
+
+<script src="../proef.js"></script>
+<script>
+  const dlg = document.getElementById('dlg-med');
+  function openInv(){ document.getElementById('med-naam').value = ''; document.getElementById('med-mail').value = ''; document.querySelectorAll('#med-rollen button').forEach(b => b.setAttribute('aria-pressed', 'false')); dlg.showModal(); }
+  document.querySelectorAll('#med-rollen button').forEach(b => b.onclick = () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'));
+  const invn = () => { document.getElementById('invn').textContent = document.querySelectorAll('#invlist .invrow').length; };
+  function dropInv(btn, n){ btn.closest('.invrow').remove(); invn(); proefSay('De uitnodiging aan ' + n + ' is ingetrokken.'); }
+  document.getElementById('med-send').onclick = () => {
+    const n = document.getElementById('med-naam').value.trim() || 'Nieuwe medewerker', mail = document.getElementById('med-mail').value.trim() || 'adres nog niet ingevuld';
+    const r = [...document.querySelectorAll('#med-rollen button[aria-pressed="true"]')].map(b => b.textContent);
+    const ini = n.split(/\s+/).map(w => w[0]).filter(Boolean).slice(0, 2).join('').toUpperCase();
+    const esc = t => t.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+    const first = esc(n.split(' ')[0]);
+    document.getElementById('invlist').insertAdjacentHTML('afterbegin', '<div class="row invrow"><span class="av av-open">' + esc(ini) + '</span><div class="b"><div class="t">' + esc(n) + '</div><div class="m">' + esc(mail) + ' · uitgenodigd op 4 jan, geldig tot 18 jan' + (r.length ? ' · krijgt ' + esc(r.join(', ')) + ' na het accepteren' : '') + '</div></div><div class="acts"><button class="btn sm" type="button" onclick="proefSay(\'' + first + ' krijgt de uitnodiging opnieuw.\')">Opnieuw sturen</button><button class="btn sm ghost" type="button" onclick="dropInv(this,\'' + first + '\')">Intrekken</button></div></div>');
+    invn(); proefSay('De uitnodiging is verstuurd.');
+  };
+  document.getElementById('q').addEventListener('input', e => { const q = e.target.value.toLowerCase(); document.querySelectorAll('a.nrow').forEach(r => r.hidden = !r.textContent.toLowerCase().includes(q)); });
+</script>
+</body>
+</html>

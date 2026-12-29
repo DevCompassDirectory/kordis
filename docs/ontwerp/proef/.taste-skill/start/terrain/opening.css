@@ -1,0 +1,257 @@
+/* Run the route diagonally. */
+.ts-terrain {
+  box-sizing: border-box;
+  display: grid;
+  isolation: isolate;
+  --space: clamp(min(1.25rem, 6vw), 3.8vw, 6rem);
+  min-block-size: min(96svh, 78vw);
+  padding: var(--space);
+  gap: clamp(.85rem, 1.65vw, 2rem);
+  align-items: center;
+  grid-template-columns: 3fr 2fr 3fr;
+  grid-template-rows: auto auto 1fr;
+  grid-template-areas:
+    "title title menu"
+    "context context action"
+    "work work work";
+}
+.ts-terrain > * {
+  margin: 0;
+  min-inline-size: 0;
+}
+:where(.ts-terrain :is(img, video, svg, canvas)) {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+  object-fit: contain;
+}
+.ts-terrain > .menu {
+  grid-area: menu;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem 1.35rem;
+  font-size: clamp(1rem, .8rem + .36vw, 1.325rem);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  justify-content: end;
+}
+.ts-terrain > .title {
+  grid-area: title;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  font-size: clamp(1.9rem, 5.8vw, 8rem);
+  font-weight: 415;
+  letter-spacing: -0.013em;
+  line-height: 1.05;
+}
+.ts-terrain > .work {
+  grid-area: work;
+  justify-self: center;
+  text-align: center;
+  inline-size: 100%;
+}
+.ts-terrain > .context {
+  grid-area: context;
+  font-size: clamp(1.125rem, 1.56vw, 2rem);
+  max-inline-size: 41ch;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.ts-terrain > .action {
+  grid-area: action;
+  justify-self: start;
+  min-inline-size: min-content;
+  overflow-wrap: break-word;
+  justify-self: end;
+  text-align: end;
+}
+.ts-terrain > .work :is(img,svg) {
+  inline-size: auto;
+  block-size: auto;
+  max-block-size: 53svh;
+  margin-inline: auto;
+}
+@media not all and (max-width: 760px) {
+  .ts-terrain > :is(.menu,.context) { min-inline-size: auto; overflow-wrap: break-word; }
+}
+@media (max-width: 760px) {
+  .ts-terrain {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto auto;
+    grid-template-areas:
+      "title"
+      "context"
+      "work"
+      "action"
+      "menu";
+    min-block-size: auto;
+  }
+  .ts-terrain > .menu {
+    justify-content: space-between;
+  }
+  .ts-terrain > .title {
+    font-size: clamp(1.65rem, 11.2vw, 15rem);
+  }
+  .ts-terrain > .action {
+    box-sizing: border-box;
+    min-inline-size: auto;
+    max-inline-size: 100%;
+    justify-self: end;
+    text-align: end;
+  }
+  .ts-terrain > .work :is(img,svg) {
+    inline-size: auto;
+    block-size: auto;
+    max-block-size: 45svh;
+    margin-inline: auto;
+  }
+}
+@media not all and (max-width: 1024px) and (max-aspect-ratio: 4/5) {
+  .ts-terrain > .work:has(> svg[data-ts-wide]) > svg[data-ts-tall] { display: none; }
+}
+@media (max-width: 1024px) and (max-aspect-ratio: 4/5) {
+  .ts-terrain > .work:has(> svg[data-ts-tall]) > svg[data-ts-wide] { display: none; }
+  .ts-terrain > .work:has(> svg[data-ts-wide]) > svg[data-ts-tall] { inline-size: 100%; block-size: min(56svh,155vw); max-block-size: none; object-fit: contain; }
+}
+@media (min-width: 761px) and (max-width: 1024px) and (max-aspect-ratio: 4/5) {
+  .ts-terrain:has(> .work > svg[data-ts-tall]):has(> .work > svg[data-ts-wide]) { min-block-size: min(94svh,118vw); }
+}
+.ts-terrain {
+  font-family: "Figtree", system-ui, sans-serif;
+}
+.ts-terrain > .title {
+  font-family: "Figtree", system-ui, sans-serif;
+  font-weight: 560;
+  letter-spacing: normal;
+}
+.ts-terrain > .menu {
+  font-weight: 480;
+  letter-spacing: normal;
+}
+.ts-terrain > .menu > :is([rel~=home],[data-ts-home]) {
+  font-size: clamp(1.375rem, 1rem + 1vw, 2.5rem);
+  font-family: "Figtree", system-ui, sans-serif;
+  font-weight: 680;
+  letter-spacing: normal;
+}
+.ts-terrain :where(button, input, select, textarea) {
+  font: inherit;
+}
+.ts-terrain [hidden]:not([hidden="until-found"]) {
+  display: none;
+}
+.ts-terrain > .action > .ts-button {
+  --ts-fill: var(--button-color, var(--mark, var(--ink, #18191c)));
+  --ts-label: var(--button-text, var(--paper, #fff));
+  display: inline-block;
+  align-content: center;
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  min-inline-size: 2.75rem;
+  min-block-size: 3.125em;
+  padding: .78em min(1.42em, 24px);
+  appearance: none;
+  border: 0;
+  border-radius: .48em;
+  color: var(--ts-label);
+  background: transparent;
+  text-decoration: none;
+  font: inherit;
+  font-size: clamp(1rem, 1.2vw, 1.25rem);
+  font-weight: 590;
+  line-height: 1.28;
+  letter-spacing: normal;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: break-word;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.ts-terrain > .action > .ts-button::before {
+  content: "";
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+  z-index: -1;
+  inset: 0;
+  background: var(--ts-fill);
+  border-radius: inherit;
+}
+.ts-terrain > .action > .ts-button:focus-visible {
+  outline: 2px solid #131416;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px white;
+}
+.ts-terrain > .action > .ts-button:is(:disabled, [aria-disabled="true"]) {
+  cursor: not-allowed;
+  opacity: .65;
+  filter: grayscale(1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ts-terrain > .action > .ts-button::before {
+    transition: transform 230ms cubic-bezier(.23,1,.32,1);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .ts-terrain > .action > .ts-button:not(:disabled, [aria-disabled="true"]):hover::before {
+    transform: scale(1.025);
+  }
+}
+.ts-terrain > .action > .ts-button:not(:disabled, [aria-disabled="true"]):active::before {
+  transition-duration: 90ms;
+  transform: scale(.967);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ts-terrain > .action > .ts-button::before {
+    transition: none !important;
+  }
+}
+@media print {
+  .ts-terrain > .action > .ts-button {
+    color: black;
+    background: none;
+    border: 1px solid;
+  }
+  .ts-terrain > .action > .ts-button::before {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .ts-terrain > .action > .ts-button {
+    color: ButtonText;
+    border: 1px solid;
+    background: ButtonFace;
+    padding-inline: 1em;
+  }
+  .ts-terrain > .action > .ts-button::before {
+    display: none;
+  }
+  .ts-terrain > .action > .ts-button:focus-visible {
+    outline-color: Highlight;
+  }
+  .ts-terrain > .action > .ts-button:is(:disabled, [aria-disabled="true"]) {
+    color: GrayText;
+    opacity: 1;
+  }
+}
+
+.ts-terrain > .action:has(> .ts-button:only-child) {
+  container: ts-action / inline-size;
+  contain-intrinsic-inline-size: min(11rem, 244px);
+  justify-self: stretch;
+  box-sizing: border-box;
+}
+.ts-terrain > .action > .ts-button {
+  font-size: clamp(1rem, min(.95rem + .27vw, 7.15cqi), 1.375rem);
+  font-weight: 590;
+  text-wrap: balance;
+}
+@container ts-action (width < 14rem) {
+  .ts-terrain > .action > .ts-button {
+    --ts-side: clamp(.29em, 12cqi - .8rem, .72em);
+    font-size: 1rem; padding-inline: var(--ts-side);
+  }
+}

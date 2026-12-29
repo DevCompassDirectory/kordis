@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Project · Opzet (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  /* Steppers under each other: the role name has a fixed width. Times stay on one line. */
+  body.e .oshift .sroles{flex-direction:column;align-items:flex-start;gap:8px}
+  body.e .oshift .srole .rn{width:150px;flex:none}
+  body.e .oshift .sname .m{white-space:nowrap}
+  body.e .oshift .sroles > .linkbtn{align-self:flex-start}
+  body.e .needline > span:first-child{width:150px;flex:none}
+  body.e .nw{white-space:nowrap}
+  body.e .ch h2 .tip{vertical-align:middle}
+  /* Rol toevoegen: tick one or more roles. */
+  body.e .pickrole input[type=checkbox]{width:16px;height:16px;flex:none}
+  body.e .newrole{margin-top:4px}
+  body.e .daypick .need{font-size:12px;color:var(--ink-3);margin-top:6px}
+  /* Vensters van deze pagina: keuzes met uitleg, een aantal rechts. */
+  body.e dialog.pd .opt{align-items:flex-start;cursor:pointer}
+  body.e dialog.pd .opt input[type=radio]{margin:3px 0 0;accent-color:var(--brand)}
+  body.e dialog.pd .opt b{color:var(--ink);font-weight:600}
+  body.e dialog.pd .lbl{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:500;margin:4px 0 2px}
+  body.e .pickrole .stepper{height:30px;flex:none}
+  body.e .pickrole .stepper button{height:28px}
+  body.e .pickrole .b .m{font-size:12.5px}
+  body.e .cpl{list-style:none;margin:0 0 14px;padding:0;border:1px solid var(--line-2);border-radius:10px}
+  body.e .cpl li{padding:9px 12px;border-top:1px solid var(--line-2);font-size:13.5px}
+  body.e .cpl li:first-child{border-top:0}
+  body.e .cpl li .m{display:block;font-size:12.5px}
+  body.e .daypick label:has(input:checked){border-color:var(--brand);background:var(--brand-soft)}
+  body.e .daypick label.off{opacity:.55;cursor:default}
+  body.e .daypick label .m{font-size:12px}
+  body.e .cp-note{margin:12px 0 0;font-size:12.5px}
+  body.e .filepick{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px dashed var(--line);border-radius:10px;background:var(--sunken);padding:12px 14px;margin:0 0 12px;font:inherit;color:var(--ink);cursor:pointer}
+  body.e .filepick:hover{border-color:var(--brand)}
+  body.e .filepick.on{border-style:solid;background:#fff}
+  body.e .filepick .ico{width:28px;height:32px;border-radius:5px;background:var(--pink-bg);color:var(--pink);display:grid;place-items:center;font-size:9px;font-weight:700;flex:none}
+  body.e .filepick .b{display:flex;flex-direction:column;min-width:0}
+  body.e .filepick .t{font-weight:550;overflow-wrap:anywhere}
+  body.e .filepick .m{font-size:12.5px}
+  body.e .oshift.new{animation:shnew 1.2s ease-out}
+  @keyframes shnew{from{background:var(--brand-soft)}to{background:var(--sunken)}}
+  @media (prefers-reduced-motion:reduce){body.e .oshift.new{animation:none}}
+  @media (max-width:700px){body.e .role{grid-template-columns:minmax(0,1fr) auto;row-gap:8px}body.e .role > div:first-child{grid-column:1 / -1}body.e .role > .pill{justify-self:start}body.e .oshift{grid-template-columns:minmax(0,1fr) 30px;grid-template-areas:"name edit" "fill fill" "roles roles"}body.e .oshift .sname{flex-wrap:wrap}body.e .oshift .sroles{align-items:stretch}body.e .oshift .srole .rn{width:auto;flex:1;min-width:0}body.e .needline > span:first-child{width:auto;flex:1}}
+  body.e .dupnote{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--tint);border:1px solid var(--tint-line);font-size:13px;color:var(--ink-2);line-height:1.45}
+  body.e .dupnote b{color:var(--ink);font-weight:600}
+  body.e .dupgo{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px}
+  body.e .oshift.flash{animation:shflash 1.6s ease-out}
+  @keyframes shflash{0%,30%{box-shadow:0 0 0 3px var(--brand)}100%{box-shadow:0 0 0 0 transparent}}
+  @media (prefers-reduced-motion:reduce){body.e .oshift.flash{animation:none;box-shadow:0 0 0 3px var(--brand)}}
+</style>
+</head>
+<body class="e" data-party="bedrijf" data-page="project-opzet" data-title="Festival Zuid">
+<!--
+  E4 Project, stap 1 Opzet: wat heb je nodig? Bron: E04-projectdetail.md, E04-6-rollen.md, J01-projectdagen.md,
+  E04-2-documenten.md. Wat Pascal eerder vroeg, hier samen:
+  - Een bestaande rol kiezen of een nieuwe maken; een bestaande neemt zijn antwoorden mee.
+  - Bij een shift staat het aantal per rol al op het aantal van de rol, en je kunt het bijstellen (pijltjes werken).
+  - Een eerdere shiftnaam overnemen met een klik; een shift op meer dagen tegelijk zetten.
+  - De gegevens van het project, de projectleider met contact op locatie, en de documenten staan rechts.
+  Kolom rechts staat op een telefoon onder de dagen.
+  Review 29-12: een manier om een shift op meer dagen te zetten (13: Dagen kiezen vervalt, het venster houdt
+  Op welke dagen, + Shift op deze dag zet die dag aan); Rol toevoegen met vinkjes en niets voorgekozen (14);
+  elke rol begint op zijn eigen aantal (15); steppers onder elkaar en tijden op een regel (32); ?'s met Help (6, 7).
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <div id="phead" data-tab="opzet"></div>
+
+      <div class="dev"><b>Over deze stap</b>
+        Opzet zegt wat je nodig hebt: welke rollen, op welke dagen en shifts, met hoeveel mensen, en welke documenten iedereen krijgt. Als dit staat, ga je uitvragen. Je kunt hier altijd terugkomen; wie al ja zei op een shift die je wijzigt, krijgt bericht.
+      </div>
+
+      <div class="opzet">
+        <div>
+          <section class="card">
+            <div class="ch" id="roles-h"><h2>Rollen <span class="tip" tabindex="0" data-help="rollen-op-project">?<span class="tipbox">Een rol is een taak op dit project, met zijn certificaten, zijn aantal per shift en de antwoorden op de elf vragen. Die antwoorden komen in het dossier van iedereen in die rol.</span></span></h2><div class="r"><button class="btn sm" onclick="document.getElementById('dlg-role').showModal()">+ Rol toevoegen</button></div></div>
+            <div>
+              <div class="role" data-role="Podiumbouwer" data-n="4"><div><div class="t">Podiumbouwer</div><div class="m">4 per shift · 12 plekken in 3 shifts</div><div class="tags"><span class="pill p-grey">VCA Basis</span></div></div>
+                <span class="pill p-brand">11 van 11 beantwoord</span><a class="btn sm" href="../bedrijf/rol.html?r=podiumbouwer" data-page="rol">Openen</a></div>
+              <div class="role" data-role="Heftruckchauffeur" data-n="3"><div><div class="t">Heftruckchauffeur</div><div class="m">3 per shift · 3 plekken in 1 shift</div><div class="tags"><span class="pill p-grey">VCA Basis</span><span class="pill p-grey">Heftruck</span></div></div>
+                <span class="pill p-pink">2 vragen na te lopen</span><a class="btn sm" href="../bedrijf/rol.html?r=heftruckchauffeur" data-page="rol">Openen</a></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="ch"><h2>Dagen en shifts <span class="tip" tabindex="0" data-help="dagen-shifts">?<span class="tipbox">Elke dag van de periode staat er. Een shift zet je op een of meer dagen tegelijk; in het venster kies je op welke dagen.</span></span></h2>
+              <div class="r"><button class="btn sm" onclick="openShift()">+ Shift toevoegen</button></div></div>
+
+            <details class="day" open data-day="15">
+              <summary><span class="chev">›</span><div><div class="t">vrijdag 15 januari</div><div class="m">1 shift · 3 van 4 staan</div></div></summary>
+              <div class="dbody">
+                <div class="oshift"><div class="sname"><b>Opbouw</b><span class="m">07:30 tot 17:00</span></div><div class="sroles"><div class="srole"><span class="rn">Podiumbouwer</span><span class="stepper"><button type="button">−</button><input value="4"><button type="button">+</button></span><span class="m">van de rol: 4</span></div><button class="linkbtn" type="button" data-addrole>+ Rol</button></div><div class="sfill"><div class="track"><i style="width:75%"></i></div><span class="pct">3/4</span></div><button class="iconbtn" title="Shift wijzigen" aria-label="Shift wijzigen"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div>
+                <div class="dayadd"><button class="linkbtn" onclick="openShift('15')">+ Shift op deze dag</button><button class="linkbtn muted" type="button" data-copy>Kopiëren naar andere dagen</button></div>
+              </div>
+            </details>
+
+            <details class="day" open data-day="16">
+              <summary><span class="chev">›</span><div><div class="t">zaterdag 16 januari</div><div class="m">1 shift · 2 van 4 staan</div></div></summary>
+              <div class="dbody">
+                <div class="oshift"><div class="sname"><b>Opbouw</b><span class="m">08:00 tot 17:00</span></div><div class="sroles"><div class="srole"><span class="rn">Podiumbouwer</span><span class="stepper"><button type="button">−</button><input value="4"><button type="button">+</button></span><span class="m">van de rol: 4</span></div><button class="linkbtn" type="button" data-addrole>+ Rol</button></div><div class="sfill"><div class="track"><i style="width:50%"></i></div><span class="pct">2/4</span></div><button class="iconbtn" title="Shift wijzigen" aria-label="Shift wijzigen"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div>
+                <div class="dayadd"><button class="linkbtn" onclick="openShift('16')">+ Shift op deze dag</button><button class="linkbtn muted" type="button" data-copy>Kopiëren naar andere dagen</button></div>
+              </div>
+            </details>
+
+            <details class="day" open data-day="17">
+              <summary><span class="chev">›</span><div><div class="t">zondag 17 januari</div><div class="m">2 shifts · 4 van 7 staan</div></div></summary>
+              <div class="dbody">
+                <div class="oshift"><div class="sname"><b>Opbouw</b><span class="m">08:00 tot 17:00</span></div><div class="sroles"><div class="srole"><span class="rn">Podiumbouwer</span><span class="stepper"><button type="button">−</button><input value="4"><button type="button">+</button></span><span class="m">van de rol: 4</span></div><button class="linkbtn" type="button" data-addrole>+ Rol</button></div><div class="sfill"><div class="track"><i style="width:75%"></i></div><span class="pct">3/4</span></div><button class="iconbtn" title="Shift wijzigen" aria-label="Shift wijzigen"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div>
+                <div class="oshift"><div class="sname"><b>Afbouw</b><span class="m">18:00 tot 23:00</span></div><div class="sroles"><div class="srole"><span class="rn">Heftruckchauffeur</span><span class="stepper"><button type="button">−</button><input value="3"><button type="button">+</button></span><span class="m">van de rol: 3</span></div><button class="linkbtn" type="button" data-addrole>+ Rol</button></div><div class="sfill"><div class="track"><i style="width:33%"></i></div><span class="pct">1/3</span></div><button class="iconbtn" title="Shift wijzigen" aria-label="Shift wijzigen"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div>
+                <div class="dayadd"><button class="linkbtn" onclick="openShift('17')">+ Shift op deze dag</button><button class="linkbtn muted" type="button" data-copy>Kopiëren naar andere dagen</button></div>
+              </div>
+            </details>
+          </section>
+
+          <div class="dev"><b>Hoe Dagen en shifts werkt</b>
+            <ul>
+              <li>Elke dag van de periode staat er al. Een dag zonder shift blijft staan, ingeklapt, met Geen werk op deze dag.</li>
+              <li>Een nieuwe shift krijgt per rol het aantal van de rol. Je stelt het per shift bij met de pijltjes, of met pijl omhoog en omlaag op je toetsenbord. "van de rol: 4" zegt waar het vandaan komt.</li>
+              <li>Een shift op meer dagen: in het venster Shift toevoegen kies je <b>Op welke dagen</b>. <b>+ Shift op deze dag</b> opent het venster met die dag al aangezet. <b>Kopiëren naar andere dagen</b> zet alle shifts van een dag op andere dagen.</li>
+              <li><b>Rol toevoegen</b>: niets is voorgekozen. Vink een of meer rollen aan; de knop zegt hoeveel je er toevoegt. Ze komen meteen bij Rollen. <b>+ Een nieuwe rol maken</b> en <b>Openen</b> gaan naar de pagina van de rol.</li>
+              <li><b>+ Rol</b> bij een shift: alleen de rollen van het project die nog niet op die shift staan, elk met een aantal dat begint op het aantal van de rol. Is er maar een, dan staat hij al aangevinkt. Staan ze er allemaal, dan zegt het venster dat en kun je een rol aan het project toevoegen.</li>
+              <li><b>Kopiëren naar andere dagen</b>: het venster toont wat meegaat (shifts, tijden, rollen en aantallen) en de andere dagen als vinkjes. Een dag waar alles al staat, kun je niet kiezen. Een shift met dezelfde naam en tijden komt er niet dubbel op.</li>
+              <li>Alles telt mee: de balk per shift, de regel per dag, het aantal plekken bij elke rol en de balk onderaan.</li>
+              <li><b>+ Document toevoegen</b>: bestand, naam (komt uit de bestandsnaam), Alleen lezen of Laten tekenen, en voor iedereen of een rol. Daarna staat hij in de lijst.</li>
+              <li>Een shift wijzigen waar al mensen op staan of ja op zeiden: Kordis zegt hoeveel mensen het raakt, en zij krijgen bericht. Bij mensen van een leverancier gaat dat via de leverancier.</li>
+              <li>"3 van 4 staan" komt uit Inplannen: voorlopig en vast samen.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div>
+          <section class="card">
+            <div class="ch"><h2>Project</h2><div class="r"><a class="btn sm ghost" href="../bedrijf/project-bewerken.html" data-page="project-bewerken">Wijzigen</a></div></div>
+            <div class="kv">
+              <span class="k">Periode</span><span>vr 15 tot zo 17 jan 2027</span>
+              <span class="k">Waar</span><span>Park Zuid, Parkweg 12, Eindhoven</span>
+              <span class="k">Werkland</span><span>Nederland</span>
+              <span class="k">Eindklant</span><span>Gemeente Eindhoven</span>
+              <span class="k">Referentie</span><span>FZ-2027</span>
+              <span class="k">Begroting</span><span><span class="nw">€ 6.500,00</span> <span class="m">voor inhuur</span> <span class="tip r" tabindex="0" data-help="begroting-raming">?<span class="tipbox">Wat je aan zzp'ers en leveranciers wilt uitgeven, zonder btw. Kosten zet de raming uit je afspraken hiertegen af.</span></span></span>
+              <span class="k">Stand</span><span><span class="pill p-lila">Optie</span> <span class="tip r" tabindex="0" data-help="stand-project">?<span class="tipbox">Je opdrachtgever heeft dit project nog niet bevestigd. Je kunt al uitvragen en voorlopig inplannen. Zegt je opdrachtgever ja, klik dan hieronder.</span></span></span>
+            </div>
+            <div class="cb" style="border-top:1px solid var(--line-2)"><button class="btn sm" style="width:100%;justify-content:center" onclick="proefSay('Het project is bevestigd door je opdrachtgever.')">Opdrachtgever heeft bevestigd</button></div>
+          </section>
+
+          <section class="card">
+            <div class="ch"><h2>Wie er leidt <span class="tip" tabindex="0" data-help="wie-ziet-wat">?<span class="tipbox">De projectleider ziet en doet alleen wat bij zijn eigen projecten hoort. Het contact op locatie is wie mensen op de dag bellen; zij zien dat pas als ze op het project staan.</span></span></h2><div class="r"><a class="btn sm ghost" href="../bedrijf/project-bewerken.html" data-page="project-bewerken">Wijzigen</a></div></div>
+            <div class="row"><span class="av av-pink">JK</span><div class="b"><div class="t">Jeroen Kok</div><div class="m">Projectleider en contact op locatie</div><div class="m nw">06 12 34 56 78</div><div class="m">jeroen@meers-events.nl</div></div></div>
+          </section>
+
+          <section class="card">
+            <div class="ch"><h2>Documenten voor iedereen <span class="tip r" tabindex="0" data-help="documenten-project">?<span class="tipbox">Iedereen op dit project krijgt ze. Mensen van een leverancier krijgen ze via de leverancier. Bij een document dat getekend moet worden, zie je per persoon of het getekend is.</span></span></h2></div>
+            <div>
+              <div id="docs"><div class="doc"><span class="ico">PDF</span><div class="b"><div class="t">RI&amp;E Festival Zuid</div><div class="m">tekenen · 2 van 9 getekend</div></div></div>
+              <div class="doc"><span class="ico">PDF</span><div class="b"><div class="t">Draaiboek</div><div class="m">lezen</div></div></div>
+              <div class="doc"><span class="ico">PDF</span><div class="b"><div class="t">Plattegrond en parkeren</div><div class="m">lezen</div></div></div>
+            </div></div>
+            <div class="cb" style="border-top:1px solid var(--line-2)"><button class="btn sm" style="width:100%;justify-content:center" type="button" id="doc-open">+ Document toevoegen</button></div>
+          </section>
+        </div>
+      </div>
+
+      <div class="sticky"><span><b>Opzet staat</b> <span class="m">· <span id="sum-roles">2 rollen</span>, <span id="sum-shifts">4 shifts</span>, <span id="sum-places">15 plekken</span> · 2 vragen van Heftruckchauffeur nog na te lopen</span></span><a class="btn primary" href="../bedrijf/project-uitvragen.html" data-page="project-uitvragen">Volgende: uitvragen</a></div>
+
+    </div>
+  </main>
+</div>
+
+<dialog id="dlg-role">
+  <div class="dh">Rol toevoegen</div>
+  <div class="db">
+    <p>Kies een of meer rollen die je eerder gebruikte. Een rol komt mee met zijn certificaten, zijn aantal en de antwoorden op de elf vragen; die loop je daarna na.</p>
+    <label class="searchbox" style="width:100%;margin-bottom:10px"><svg class="ic" width="14" height="14" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" placeholder="Zoek een rol"></label>
+    <label class="pickrole"><input type="checkbox" data-role="Rigger"><div class="b"><div class="t">Rigger</div><div class="m">Lowlands Opbouw · VCA Basis, Valbeveiliging · 11 vragen beantwoord</div></div></label>
+    <label class="pickrole"><input type="checkbox" data-role="Stagehand"><div class="b"><div class="t">Stagehand</div><div class="m">Andre Rieu · geen eisen · 11 vragen beantwoord</div></div></label>
+    <label class="pickrole"><input type="checkbox" data-role="Lichttechnicus"><div class="b"><div class="t">Lichttechnicus</div><div class="m">Bedrijfsfeest Eneco · 9 vragen beantwoord</div></div></label>
+    <a class="linkbtn newrole" href="../bedrijf/rol.html?nieuw" data-page="rol">+ Een nieuwe rol maken</a>
+  </div>
+  <div class="df"><button class="btn" onclick="this.closest('dialog').close()">Annuleren</button><button class="btn primary" id="role-add" disabled>Rollen toevoegen</button></div>
+</dialog>
+
+<dialog id="dlg-shift">
+  <div class="dh">Shift toevoegen</div>
+  <div class="db">
+    <div class="f" style="margin-bottom:12px"><label>Naam</label><input type="text" id="shname" placeholder="Bijvoorbeeld Opbouw">
+      <div class="namechips"><span class="m" style="align-self:center">Eerder gebruikt:</span><button type="button" data-n="Opbouw" data-b="08:00" data-e="17:00">Opbouw 08:00 tot 17:00</button><button type="button" data-n="Afbouw" data-b="18:00" data-e="23:00">Afbouw 18:00 tot 23:00</button><button type="button" data-n="Show" data-b="19:00" data-e="01:00">Show 19:00 tot 01:00</button></div></div>
+    <div class="fgrid" style="margin-bottom:12px"><div class="f"><label>Begin</label><input type="text" id="shb" value="08:00"></div><div class="f"><label>Eind</label><input type="text" id="she" value="17:00"></div></div>
+    <div class="f" style="margin-bottom:12px"><span class="lbl">Wie er nodig is</span>
+      <div class="needline"><span>Podiumbouwer</span><span class="r"><span class="stepper"><button type="button">−</button><input value="4"><button type="button">+</button></span><span class="m">van de rol: 4</span></span></div>
+      <div class="needline"><span>Heftruckchauffeur</span><span class="r"><span class="stepper"><button type="button">−</button><input value="3"><button type="button">+</button></span><span class="m">van de rol: 3</span></span></div></div>
+    <div class="f"><span class="lbl">Op welke dagen</span>
+      <div class="daypick"><label><input type="checkbox" id="alldays">Alle dagen</label><label><input type="checkbox" class="dp" value="15">vr 15</label><label><input type="checkbox" class="dp" value="16">za 16</label><label><input type="checkbox" class="dp" value="17">zo 17</label></div>
+      <div class="need" id="dayneed">Kies minstens een dag.</div>
+      <div class="dupnote" id="dupnote" hidden></div></div>
+  </div>
+  <div class="df"><button class="btn" onclick="this.closest('dialog').close()">Annuleren</button><button class="btn primary" id="shift-add">Shift toevoegen</button></div>
+</dialog>
+
+<dialog id="dlg-shrole" class="pd" style="width:min(500px,92vw)"><div class="dh">Rol op deze shift</div><div class="db">
+  <p id="shr-what"></p>
+  <div id="shr-list"></div>
+  <div id="shr-none" hidden><p class="m">Alle rollen van het project staan al op deze shift. Heb je een andere rol nodig, zet hem dan eerst bij Rollen.</p><button class="linkbtn" type="button" id="shr-torole">+ Rol toevoegen aan het project</button></div>
+</div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="shr-ok" disabled>Op de shift zetten</button></div></dialog>
+
+<dialog id="dlg-copy" class="pd" style="width:min(500px,92vw)"><div class="dh" id="cp-title">Shifts kopiëren</div><div class="db">
+  <p>Dit komt mee, met dezelfde tijden en aantallen:</p>
+  <ul class="cpl" id="cp-what"></ul>
+  <div class="f"><span class="lbl">Naar welke dagen</span><div class="daypick" id="cp-days"></div></div>
+  <p class="m cp-note">Op de nieuwe shifts staat nog niemand; je vraagt er mensen voor in Uitvragen. Een shift die er met dezelfde naam en tijden al staat, komt er niet dubbel op.</p>
+</div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="cp-ok" disabled>Kopiëren</button></div></dialog>
+
+<dialog id="dlg-doc" class="pd" style="width:min(500px,92vw)"><div class="dh">Document toevoegen</div><div class="db">
+  <p>Iedereen voor wie je hem klaarzet, krijgt hem bij dit project.</p>
+  <button type="button" class="filepick" id="doc-file"><span class="ico">PDF</span><span class="b"><span class="t">Kies een bestand</span><span class="m">pdf, Word of een foto</span></span></button>
+  <label class="field"><span>Naam</span><input type="text" id="doc-name" placeholder="Zoals iedereen hem ziet"></label>
+  <span class="lbl">Wat iemand ermee doet <span class="tip" tabindex="0" data-help="documenten-project">?<span class="tipbox">Bij Laten tekenen zet iedereen zijn handtekening in Kordis. Je ziet per persoon of het getekend is.</span></span></span>
+  <label class="opt"><input type="radio" name="doc-do" value="lezen" checked><span><b>Alleen lezen</b><br><span class="pdm">Hij staat bij het project om te openen.</span></span></label>
+  <label class="opt"><input type="radio" name="doc-do" value="tekenen"><span><b>Laten tekenen</b><br><span class="pdm">Iedereen tekent hem in Kordis.</span></span></label>
+  <span class="lbl" style="margin-top:10px">Voor wie</span>
+  <div class="daypick" id="doc-who"></div>
+  <p class="m cp-note">Wie er later bij komt, krijgt hem ook.</p>
+</div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="doc-ok" disabled>Toevoegen</button></div></dialog>
+
+<script src="../proef.js"></script>
+<script>
+  const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
+  const plural = (n, one, more) => `${n} ${n === 1 ? one : more}`;
+  const joinNames = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} en ${a[a.length - 1]}`);
+  const DAYS = { 15: ['vr 15', 'vrijdag 15 januari'], 16: ['za 16', 'zaterdag 16 januari'], 17: ['zo 17', 'zondag 17 januari'] };
+
+  // Steppers: the buttons and arrow up and down. A change on a shift recounts the page.
+  function wireStepper(s, min = 0) {
+    const input = s.querySelector('input');
+    const set = (n) => { input.value = Math.max(min, n); input.dispatchEvent(new Event('input', { bubbles: true })); };
+    const [minus, plus] = s.querySelectorAll('button');
+    minus.addEventListener('click', (e) => { e.preventDefault(); set(+input.value - 1); });
+    plus.addEventListener('click', (e) => { e.preventDefault(); set(+input.value + 1); });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowUp') { set(+input.value + 1); e.preventDefault(); }
+      if (e.key === 'ArrowDown') { set(+input.value - 1); e.preventDefault(); }
+    });
+  }
+  $$('.stepper').forEach((s) => wireStepper(s));
+  const stepperHtml = (n) => `<span class="stepper"><button type="button">−</button><input value="${n}"><button type="button">+</button></span>`;
+  const sroleHtml = (r, n, of) => `<div class="srole"><span class="rn">${r}</span>${stepperHtml(n)}<span class="m">van de rol: ${of}</span></div>`;
+
+  // Everything that counts: each shift, each day, each role and the bar at the bottom.
+  $$('.oshift').forEach((o) => { o.dataset.filled = $('.pct', o).textContent.split('/')[0]; });
+  const roleRows = () => $$('.role[data-role]');
+  function recount() {
+    const per = {};
+    let shifts = 0, places = 0;
+    $$('details.day').forEach((day) => {
+      let f = 0, n = 0;
+      const os = $$('.oshift', day);
+      os.forEach((o) => {
+        let need = 0;
+        $$('.srole', o).forEach((sr) => {
+          const v = +$('input', sr).value || 0, r = $('.rn', sr).textContent;
+          need += v; per[r] = per[r] || [0, 0]; per[r][0] += v; per[r][1] += 1;
+        });
+        const fl = +o.dataset.filled;
+        $('.pct', o).textContent = `${fl}/${need}`;
+        $('.track i', o).style.width = `${need ? Math.round((fl / need) * 100) : 0}%`;
+        f += fl; n += need;
+      });
+      shifts += os.length; places += n;
+      $('summary .m', day).textContent = os.length ? `${plural(os.length, 'shift', 'shifts')} · ${f} van ${n} staan` : 'Geen werk op deze dag';
+    });
+    roleRows().forEach((row) => {
+      const p = per[row.dataset.role];
+      $('.m', row).textContent = `${row.dataset.n} per shift · ` + (p ? `${plural(p[0], 'plek', 'plekken')} in ${plural(p[1], 'shift', 'shifts')}` : 'nog op geen shift');
+    });
+    $('#sum-roles').textContent = plural(roleRows().length, 'rol', 'rollen');
+    $('#sum-shifts').textContent = plural(shifts, 'shift', 'shifts');
+    $('#sum-places').textContent = plural(places, 'plek', 'plekken');
+  }
+  document.querySelector('.opzet').addEventListener('input', (e) => { if (e.target.closest('.oshift')) recount(); });
+
+  // Shift dialog: an earlier name fills name and times; Alle dagen ticks every day.
+  // + Shift op deze dag opens it with that day on; + Shift toevoegen with no day yet.
+  const dps = $$('.dp');
+  const all = $('#alldays');
+  const shiftAdd = $('#shift-add');
+  const days = () => {
+    const n = dps.filter((d) => d.checked).length;
+    all.checked = n === dps.length;
+    shiftAdd.disabled = !n;
+    shiftAdd.textContent = n > 1 ? `Shift toevoegen op ${n} dagen` : 'Shift toevoegen';
+    $('#dayneed').hidden = !!n;
+  };
+  function openShift(day) {
+    dps.forEach((d) => { d.checked = d.value === day; });
+    days(); dupCheck();
+    $('#dlg-shift').showModal();
+  }
+  dps.forEach((d) => d.addEventListener('change', days));
+  all.addEventListener('change', () => { dps.forEach((d) => { d.checked = all.checked; }); days(); });
+  // Een shift met dezelfde naam en tijden die al op een dag staat, voeg je niet nog eens toe: je wijzigt die shift.
+  const norm = (s) => s.replace(/\s+/g, ' ').trim().toLowerCase();
+  const wantKey = () => `${norm($('#shname').value)}|${norm($('#shb').value)} tot ${norm($('#she').value)}`;
+  const findShift = (day) => $$('.oshift', $(`details.day[data-day="${day}"]`)).find((o) => shiftKey(o) === wantKey());
+  const dayName = (d) => d.parentElement.textContent.trim();
+  const dupCheck = () => {
+    const on = dps.filter((d) => d.checked), dup = on.filter((d) => findShift(d.value)), free = on.length - dup.length;
+    const note = $('#dupnote');
+    note.hidden = !dup.length;
+    if (dup.length) {
+      const nm = $('#shname').value.trim(), when = `${$('#shb').value} tot ${$('#she').value}`;
+      note.innerHTML = `<b>${nm} ${when} staat al op ${dup.map(dayName).join(' en ')}.</b> Wijzig die shift als je meer mensen of een andere rol nodig hebt. Zo komt hij er niet twee keer op.` +
+        `<div class="dupgo">${dup.map((d) => `<button type="button" class="linkbtn" data-go="${d.value}">Naar de shift op ${dayName(d)}</button>`).join('')}</div>`;
+    }
+    shiftAdd.disabled = !free;
+    if (on.length) shiftAdd.textContent = free > 1 ? `Shift toevoegen op ${free} dagen` : 'Shift toevoegen';
+  };
+  ['#shname', '#shb', '#she'].forEach((s) => $(s).addEventListener('input', dupCheck));
+  $('#dlg-shift').addEventListener('change', dupCheck);
+  $('#dupnote').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-go]'); if (!b) return;
+    const o = findShift(b.dataset.go); $('#dlg-shift').close();
+    o.closest('details').open = true;
+    o.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    o.classList.toggle('flash', false); void o.offsetWidth; o.classList.add('flash');
+    const inp = $('.srole input', o); if (inp) setTimeout(() => inp.focus({ preventScroll: true }), 400);
+  });
+  shiftAdd.addEventListener('click', () => {
+    const nm = $('#shname').value.trim() || 'Shift', when = `${$('#shb').value} tot ${$('#she').value}`;
+    const need = $$('#dlg-shift .needline').map((l) => [l.firstElementChild.textContent, +$('input', l).value]).filter((r) => r[1] > 0);
+    const to = dps.filter((d) => d.checked && !findShift(d.value));
+    to.forEach((d) => {
+      const day = $(`details.day[data-day="${d.value}"]`), tpl = $('.oshift', day) || $('.oshift');
+      const c = tpl.cloneNode(true); c.dataset.filled = '0'; c.classList.add('new');
+      $('.sname b', c).textContent = nm; $('.sname .m', c).textContent = when;
+      const box = $('.sroles', c), add = $('[data-addrole]', box), proto = $('.srole', c).cloneNode(true);
+      $$('.srole', c).forEach((s) => s.parentNode.removeChild(s));
+      need.forEach(([r, n]) => {
+        const s = proto.cloneNode(true); $('.rn', s).textContent = r; $('input', s).value = n;
+        const m = $('.m', s); if (m) m.textContent = `van de rol: ${n}`;
+        box.insertBefore(s, add);
+      });
+      $('.dayadd', day).before(c); $$('.stepper', c).forEach((s) => wireStepper(s)); day.open = true;
+    });
+    $('#dlg-shift').close(); recount();
+    proefSay(to.length > 1 ? `De shift staat op ${to.length} dagen.` : 'De shift staat op die dag.');
+  });
+  $$('.namechips [data-n]').forEach((b) => b.addEventListener('click', () => {
+    $('#shname').value = b.dataset.n; $('#shb').value = b.dataset.b; $('#she').value = b.dataset.e;
+  }));
+
+  // Rol toevoegen: nothing chosen; tick one or more, the button counts them. Added roles come in the list.
+  const NEW_ROLES = {
+    Rigger: { n: 2, tags: ['VCA Basis', 'Valbeveiliging'], done: 11 },
+    Stagehand: { n: 6, tags: [], done: 11 },
+    Lichttechnicus: { n: 2, tags: [], done: 9 },
+  };
+  const roleAdd = $('#role-add');
+  const roleChecks = () => $$('#dlg-role .pickrole input');
+  const roles = () => {
+    const on = roleChecks().filter((c) => c.checked);
+    roleChecks().forEach((c) => c.closest('.pickrole').classList.toggle('on', c.checked));
+    roleAdd.disabled = !on.length;
+    roleAdd.textContent = on.length === 1 ? '1 rol toevoegen' : on.length ? `${on.length} rollen toevoegen` : 'Rollen toevoegen';
+  };
+  $('#dlg-role').addEventListener('change', roles);
+  $('#dlg-role').addEventListener('close', () => { roleChecks().forEach((c) => { c.checked = false; }); roles(); });
+  roleAdd.addEventListener('click', () => {
+    const on = roleChecks().filter((c) => c.checked).map((c) => c.dataset.role);
+    const list = roleRows()[0].parentElement;
+    on.forEach((r) => {
+      const d = NEW_ROLES[r];
+      const pill = d.done === 11 ? '<span class="pill p-brand">11 van 11 beantwoord</span>' : `<span class="pill p-pink">${11 - d.done} vragen na te lopen</span>`;
+      list.insertAdjacentHTML('beforeend', `<div class="role" data-role="${r}" data-n="${d.n}"><div><div class="t">${r}</div><div class="m"></div>${d.tags.length ? `<div class="tags">${d.tags.map((t) => `<span class="pill p-grey">${t}</span>`).join('')}</div>` : ''}</div>${pill}<a class="btn sm" href="../bedrijf/rol.html?r=${r.toLowerCase()}" data-page="rol">Openen</a></div>`);
+      $(`#dlg-role input[data-role="${r}"]`).closest('.pickrole').remove();
+    });
+    $('#dlg-role').close();
+    recount();
+    proefSay(`${joinNames(on)} ${on.length > 1 ? 'staan' : 'staat'} bij Rollen. Zet ze met + Rol op een shift.`);
+  });
+
+  // + Rol on a shift: the roles of the project that are not on it yet, each with its own number.
+  const shr = $('#dlg-shrole');
+  let shrShift = null;
+  const shrCount = () => {
+    const n = $$('#shr-list input[type=checkbox]:checked').length;
+    $$('#shr-list .pickrole').forEach((l) => l.classList.toggle('on', $('input[type=checkbox]', l).checked));
+    $('#shr-ok').disabled = !n;
+    $('#shr-ok').textContent = n > 1 ? `${n} rollen op de shift zetten` : 'Op de shift zetten';
+  };
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-addrole]');
+    if (!b) return;
+    shrShift = b.closest('.oshift');
+    const day = DAYS[shrShift.closest('details.day').dataset.day][0];
+    const on = $$('.rn', shrShift).map((x) => x.textContent);
+    const free = roleRows().filter((r) => !on.includes(r.dataset.role));
+    $('#shr-what').innerHTML = `<b>${day} jan · ${$('.sname b', shrShift).textContent}</b>, ${$('.sname .m', shrShift).textContent}. Kies welke rol erbij komt en met hoeveel mensen.`;
+    $('#shr-list').innerHTML = free.map((r) => `<label class="pickrole"><input type="checkbox" data-role="${r.dataset.role}"${free.length === 1 ? ' checked' : ''}><div class="b"><div class="t">${r.dataset.role}</div><div class="m">van de rol: ${r.dataset.n}</div></div>${stepperHtml(r.dataset.n)}</label>`).join('');
+    $$('#shr-list .stepper').forEach((s) => wireStepper(s, 1));
+    $('#shr-none').hidden = !!free.length;
+    $('#shr-ok').hidden = !free.length;
+    shrCount();
+    shr.showModal();
+  });
+  shr.addEventListener('change', shrCount);
+  shr.addEventListener('input', (e) => { const l = e.target.closest('.pickrole'); if (l && e.target.matches('.stepper input')) { $('input[type=checkbox]', l).checked = true; shrCount(); } });
+  $('#shr-torole').addEventListener('click', () => { shr.close(); $('#dlg-role').showModal(); });
+  $('#shr-ok').addEventListener('click', () => {
+    const picked = $$('#shr-list .pickrole').filter((l) => $('input[type=checkbox]', l).checked);
+    const add = $('[data-addrole]', shrShift);
+    picked.forEach((l) => {
+      const r = $('input[type=checkbox]', l).dataset.role, n = +$('.stepper input', l).value;
+      add.insertAdjacentHTML('beforebegin', sroleHtml(r, n, roleRows().find((x) => x.dataset.role === r).dataset.n));
+      wireStepper(add.previousElementSibling.querySelector('.stepper'));
+    });
+    shr.close();
+    recount();
+    const names = picked.map((l) => $('input[type=checkbox]', l).dataset.role);
+    proefSay(`${joinNames(names)} ${names.length > 1 ? 'staan' : 'staat'} op ${$('.sname b', shrShift).textContent}. Vraag er mensen voor in Uitvragen.`);
+  });
+
+  // Kopiëren naar andere dagen: the shifts of this day, and the other days as ticks.
+  const cp = $('#dlg-copy');
+  let cpFrom = null;
+  const shiftKey = (o) => `${$('.sname b', o).textContent.replace(/\s+/g, ' ').trim().toLowerCase()}|${$('.sname .m', o).textContent.replace(/\s+/g, ' ').trim().toLowerCase()}`;
+  const cpCount = () => {
+    const n = $$('#cp-days input:checked').length;
+    $('#cp-ok').disabled = !n;
+    $('#cp-ok').textContent = n ? `Kopiëren naar ${plural(n, 'dag', 'dagen')}` : 'Kopiëren';
+  };
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-copy]');
+    if (!b) return;
+    cpFrom = b.closest('details.day');
+    const from = $$('.oshift', cpFrom), keys = from.map(shiftKey);
+    $('#cp-title').textContent = `Shifts van ${DAYS[cpFrom.dataset.day][1]} kopiëren`;
+    $('#cp-what').innerHTML = from.map((o) => `<li><b>${$('.sname b', o).textContent}</b> ${$('.sname .m', o).textContent}<span class="m">${$$('.srole', o).map((sr) => `${$('.rn', sr).textContent} ${$('input', sr).value}`).join(' · ')}</span></li>`).join('');
+    $('#cp-days').innerHTML = $$('details.day').filter((d) => d !== cpFrom).map((d) => {
+      const have = $$('.oshift', d).map(shiftKey), full = keys.every((k) => have.includes(k));
+      return `<label${full ? ' class="off"' : ''}><input type="checkbox" value="${d.dataset.day}"${full ? ' disabled' : ''}>${DAYS[d.dataset.day][0]}${full ? ' <span class="m">staat er al</span>' : ''}</label>`;
+    }).join('');
+    cpCount();
+    cp.showModal();
+  });
+  cp.addEventListener('change', cpCount);
+  $('#cp-ok').addEventListener('click', () => {
+    const to = $$('#cp-days input:checked').map((i) => i.value);
+    let made = 0;
+    to.forEach((d) => {
+      const day = $(`details.day[data-day="${d}"]`), have = $$('.oshift', day).map(shiftKey);
+      $$('.oshift', cpFrom).filter((o) => !have.includes(shiftKey(o))).forEach((o) => {
+        const c = o.cloneNode(true);
+        c.dataset.filled = '0';
+        $$('.srole input', o).forEach((inp, i) => { $$('.srole input', c)[i].value = inp.value; });
+        c.classList.add('new');
+        $('.dayadd', day).before(c);
+        $$('.stepper', c).forEach((s) => wireStepper(s));
+        made += 1;
+      });
+      day.open = true;
+    });
+    cp.close();
+    recount();
+    proefSay(`${plural(made, 'shift staat', 'shifts staan')} nu ook op ${joinNames(to.map((d) => DAYS[d][0]))} jan. Vraag er mensen voor in Uitvragen.`);
+  });
+
+  // + Document toevoegen: a file (here a pretend choice), a name, read or sign, and for whom.
+  const dd = $('#dlg-doc');
+  let docFile = '';
+  const docCheck = () => { $('#doc-ok').disabled = !(docFile && $('#doc-name').value.trim()); };
+  $('#doc-open').addEventListener('click', () => {
+    docFile = '';
+    $('#doc-file').classList.remove('on');
+    $('#doc-file .t').textContent = 'Kies een bestand';
+    $('#doc-file .m').textContent = 'pdf, Word of een foto';
+    $('#doc-name').value = '';
+    $('input[name=doc-do][value=lezen]', dd).checked = true;
+    $('#doc-who').innerHTML = `<label><input type="radio" name="doc-who" value="" checked>Iedereen op het project</label>` +
+      roleRows().map((r) => `<label><input type="radio" name="doc-who" value="${r.dataset.role}">Alleen ${r.dataset.role}</label>`).join('');
+    docCheck();
+    dd.showModal();
+  });
+  $('#doc-file').addEventListener('click', () => {
+    docFile = 'Veiligheidsinstructie podium.pdf';
+    $('#doc-file').classList.add('on');
+    $('#doc-file .t').textContent = docFile;
+    $('#doc-file .m').textContent = '240 kB · klik voor een ander bestand';
+    if (!$('#doc-name').value.trim()) $('#doc-name').value = docFile.replace(/\.pdf$/, '');
+    docCheck();
+  });
+  $('#doc-name').addEventListener('input', docCheck);
+  $('#doc-ok').addEventListener('click', () => {
+    const name = $('#doc-name').value.trim(), sign = $('input[name=doc-do]:checked', dd).value === 'tekenen', who = $('input[name=doc-who]:checked', dd).value;
+    const m = [sign ? 'tekenen' : 'lezen', who ? `alleen ${who}` : '', sign ? (who ? 'nog niet getekend' : '0 van 9 getekend') : ''].filter(Boolean).join(' · ');
+    const div = document.createElement('div');
+    div.className = 'doc';
+    div.innerHTML = `<span class="ico">PDF</span><div class="b"><div class="t"></div><div class="m">${m}</div></div>`;
+    $('.t', div).textContent = name;
+    $('#docs').appendChild(div);
+    dd.close();
+    proefSay(`${name} staat bij Documenten. ${who ? `Wie als ${who} op het project staat` : 'Iedereen op het project'} krijgt hem.`);
+  });
+
+  recount();
+</script>
+</body>
+</html>

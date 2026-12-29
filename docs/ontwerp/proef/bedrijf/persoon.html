@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Alexandra Vlad (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  .phd{display:flex;gap:14px;align-items:center;margin:4px 0 18px;flex-wrap:wrap}
+  .phd > div:nth-child(2){min-width:0;flex:1 1 280px}
+  .phd .av{width:52px;height:52px;font-size:17px}
+  .phd h1{margin:0;font-size:22px}
+  .phd .m{margin-top:2px}
+  .phd .acts{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .favbtn svg{width:16px;height:16px;fill:none;stroke:var(--ink-3);stroke-width:1.8}
+  .favbtn.on svg{fill:#f5b400;stroke:#e0a100}
+  body.e .sigline{border:1px solid var(--line);border-radius:10px;padding:14px;margin:0 0 12px;background:var(--sunken)}
+  body.e .sigline .sig{font-size:22px;font-style:italic;color:var(--ink);border-bottom:1px solid var(--ink-3);padding:4px 0 6px;margin-bottom:6px}
+  body.e .sigsum{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:13px;margin:0 0 14px}
+  body.e .sigsum .k{color:var(--ink-2)}
+  .hm{color:var(--lila);font-weight:600}
+  details.acc{border-top:1px solid var(--line-2)}
+  details.acc:first-of-type{border-top:0}
+  details.acc > summary{list-style:none;display:flex;gap:12px;align-items:center;padding:13px 16px;cursor:pointer}
+  details.acc > summary::-webkit-details-marker{display:none}
+  details.acc > summary:hover .t{color:var(--brand)}
+  details.acc > summary .chev{flex:none;transition:transform .15s;color:var(--ink-3)}
+  details.acc[open] > summary .chev{transform:rotate(90deg)}
+  details.acc > summary .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+  details.acc .body{padding:0 16px 16px 42px}
+  .crew details.acc .body{padding-left:82px}
+  table.rates{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 12px}
+  table.rates th{text-align:left;font-weight:600;color:var(--ink-2);font-size:12px;padding:7px 8px;background:var(--sunken)}
+  table.rates td{padding:8px;border-top:1px solid var(--line-2)}
+  table.rates td.n,table.rates th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .signs{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;margin:4px 0 12px}
+  .signs .ok{color:var(--ink)}
+  .signs .ok::before{content:"✓ ";color:var(--brand);font-weight:700}
+  .signs .wait{color:var(--ink-2)}
+  .signs .wait::before{content:"○ ";color:var(--ink-3)}
+  .diff{background:var(--brand-soft);padding:8px 12px;font-size:13px;margin:0 0 12px}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap}
+  .avcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:12px 16px}
+  .avcal .h{font-size:11px;color:var(--ink-3);text-align:center}
+  .avcal .d{height:34px;display:grid;place-items:center;font-size:12px;background:var(--brand-soft);color:var(--brand);font-weight:600}
+  .avcal .d.no{background:var(--sunken);color:var(--ink-3);font-weight:400}
+  .avcal .d.job{background:var(--brand);color:#fff}
+  .mcal .mnav{display:flex;align-items:center;gap:10px;padding:12px 16px 0}
+  .mcal .mnav b{min-width:120px;text-align:center;font-size:14px}
+  .mcal .mnav .iconbtn{width:28px;height:28px;font-size:16px;border:1px solid var(--line);background:#fff;cursor:pointer}
+  .acc .mcal .mnav{padding:0 0 4px}
+  .acc .mcal .avcal{padding:8px 0 4px}
+  .avcal .d.x{background:none}
+  .avcal .d.past{opacity:.45}
+  .avcal .d.unk{background:#fff;border:1px dashed var(--line);color:var(--ink-3);font-weight:400}
+  .avcal .d.today{outline:2px solid var(--ink);outline-offset:-2px}
+  details.acc > summary .av{flex:none}
+  .avleg{display:flex;gap:14px;font-size:12px;color:var(--ink-2);padding:0 16px 12px;flex-wrap:wrap}
+  .avleg i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+  .crew .row .pills{display:flex;gap:6px;flex-wrap:wrap}
+  .notebox{padding:12px 16px}
+  .notebox textarea{width:100%;min-height:86px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;resize:vertical;box-sizing:border-box}
+  .notebox .m{font-size:12px;margin-top:6px}
+  .gchip{white-space:nowrap;display:inline-block;font-size:12px;background:var(--sunken);padding:3px 8px;margin:0 4px 4px 0;color:var(--ink-2)}
+  .ctc2 a{color:var(--brand);text-decoration:none}
+  .ctc2 .tip{margin-left:4px;width:16px;height:16px;font-size:10px}
+  a.dsr{text-decoration:none;color:inherit}
+  a.dsr:hover .t{color:var(--brand)}
+  .ctc{padding:12px 16px;font-size:13px;display:grid;gap:8px}
+  .ctc a{color:var(--brand);text-decoration:none}
+  .rv{padding:12px 16px;border-top:1px solid var(--line-2);font-size:13px}
+  .rv:first-of-type{border-top:0}
+  .rv .q{margin-top:4px;color:var(--ink-2)}
+  /* Vensters: groepen, uitvragen, afspraak en beëindigen */
+  body.e .dlg2 [hidden]{display:none !important}
+  body.e .dlg2 .opt{align-items:flex-start;cursor:pointer}
+  body.e .dlg2 .opt b{color:var(--ink);font-weight:600}
+  body.e .dlg2 .opt input{margin-top:3px;accent-color:var(--brand);width:16px;height:16px;flex:none}
+  body.e .dlg2 .newg{padding:10px 0 4px;border-top:1px solid var(--line-2)}
+  body.e .dlg2 .newg .field{margin:8px 0 4px}
+  body.e .dlg2 .db > .pdm{margin:8px 0 4px}
+  body.e #dlg-afs .db{max-height:min(66vh,640px);overflow-y:auto}
+  body.e .rchips{display:flex;flex-wrap:wrap;gap:6px}
+  body.e .rc{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font:inherit;font-size:13px;color:var(--ink-2);cursor:pointer}
+  body.e .rc[aria-pressed=true]{background:var(--brand-soft);border-color:var(--brand);color:var(--brand);font-weight:600}
+  body.e .rc[aria-pressed=true]::before{content:"✓ "}
+  body.e .seg{height:auto}
+  body.e #afs-unit button{height:32px}
+  body.e .prices{border:1px solid var(--line-2);margin:0 0 12px}
+  body.e .prices .pr{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:4px 10px;align-items:center;padding:7px 10px;border-top:1px solid var(--line-2);font-size:13px;color:var(--ink)}
+  body.e .prices .pr:first-child{border-top:0}
+  body.e .prices .pr .was{grid-column:1/-1;text-align:right;margin:0}
+  body.e .eur{display:flex;align-items:center;gap:6px}
+  body.e .eur i,body.e .pct i{font-style:normal;color:var(--ink-3)}
+  body.e .eur input{width:100%;text-align:right;padding:6px 8px;border:1px solid var(--line);font:inherit;font-variant-numeric:tabular-nums}
+  body.e .pct{display:flex;align-items:center;gap:6px}
+  body.e .pct input{width:70px;text-align:right;padding:7px 8px;border:1px solid var(--line);font:inherit}
+  body.e .two2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  body.e .jarow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  body.e .jarow .stepper input{width:38px;border:0;padding:0;border-radius:0;box-shadow:none;text-align:center}
+  body.e .jarow .stepper{flex:none}
+  body.e .field .tip{margin-left:6px}
+  body.e .was{display:block;font-style:normal;font-size:12px;color:var(--ink-3);margin-top:4px}
+  body.e .was:empty{display:none}
+  body.e .chg input,body.e .chg .seg,body.e .chg .rc[aria-pressed=true]{box-shadow:0 0 0 2px var(--brand-soft)}
+  body.e .chg input{border-color:var(--brand)}
+  body.e .prices .pr.chg{background:var(--brand-soft)}
+  body.e .chg > span:first-child::after{content:"anders";margin-left:8px;font-size:11px;font-weight:600;color:var(--brand);background:var(--brand-soft);padding:1px 6px}
+  body.e .prices .pr.chg > span:first-child::after{background:#fff}
+  body.e .afsnote{font-size:13px;color:var(--ink-2);background:var(--sunken);padding:8px 12px;margin:0 0 12px}
+  body.e .afsnote:empty{display:none}
+  body.e .df .dfl{margin-right:auto;align-self:center;font-size:13px;color:var(--ink-3)}
+  body.e .endcols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 8px}
+  body.e .endcols h3{margin:0 0 6px;font-size:13px;color:var(--ink)}
+  body.e .endcols ul{margin:0;padding-left:18px;font-size:13px;line-height:19px}
+  body.e .endcols li{margin-bottom:4px}
+  body.e table.rates td.n b{font-weight:600;color:var(--brand)}
+  @media (max-width:560px){body.e .two2,body.e .endcols{grid-template-columns:1fr}body.e .df .dfl{display:none}}
+  @media (max-width:700px){.crew details.acc .body{padding-left:16px}.phd .acts{margin-left:0;width:100%}.phd .acts .btn{flex:1}details.acc .body{padding-left:16px}table.rates .hide{display:none}}
+</style>
+</head>
+<body class="e" data-party="bedrijf" data-page="persoon" data-title="Alexandra Vlad">
+<!--
+  E12 Persoon in het netwerk, hier voor Alexandra Vlad: iemand die mensen meeneemt.
+  Besloten (zie de eerdere gesprekken):
+  - Voor de planner is een zzp'er, een zzp'er met mensen en een crew-leverancier hetzelfde. Daarom heeft
+    Alexandra een gewone persoonspagina, en niet meer een aparte tab Afspraken met crew-leveranciers.
+  - De prijs per persoon staat in de afspraak met Alexandra. Haar mensen hebben met het bedrijf geen eigen afspraak:
+    het papierwerk met hen is van Alexandra.
+  - Haar mensen ziet de planner met naam en beschikbaarheid, om bij een uitvraag een voorkeur te kunnen geven.
+    Waarom iemand niet kan, staat er niet.
+  - Geen oordeel: geen sterren, geen gemiddelde. Terugblikken staan per klus.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <a class="linkbtn" href="../bedrijf/netwerk.html" data-page="netwerk">← Netwerk</a>
+      <div class="phd">
+        <span class="av av-sky" style="background:var(--lila-bg,#f0ecff);color:var(--lila)">AV</span>
+        <div>
+          <h1>Alexandra Vlad</h1>
+          <div class="m"><span class="hm">Heeft mensen</span> · Vlad Crew · Utrecht · in je netwerk sinds maart 2026</div>
+        </div>
+        <div class="acts">
+          <button class="iconbtn favbtn on" type="button" aria-label="Favoriet" aria-pressed="true" title="Favoriet voor het hele bedrijf"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button>
+          <a class="btn" href="../bedrijf/berichten.html#alexandra" data-page="berichten">Bericht sturen</a>
+          <button class="btn primary" type="button" id="b-ask">Uitvragen</button>
+          <div class="dd"><button class="btn" type="button" id="morebtn" aria-label="Meer">Meer ▾</button>
+            <div class="popmenu" id="moremenu" style="right:0;top:calc(100% + 6px);min-width:230px">
+              <button type="button" data-a="new">Nieuwe afspraak</button>
+              <button type="button" data-a="grp">Groepen wijzigen</button>
+              <hr>
+              <button type="button" class="danger" data-a="end">Samenwerking beëindigen</button>
+            </div></div>
+        </div>
+      </div>
+
+      <div class="layout">
+        <div>
+          <section class="card">
+            <div class="ch"><h2>Vaste afspraken</h2><span class="muted" id="afs-n">2</span><span class="tip" tabindex="0" data-help="vaste-afspraak" style="margin-left:6px">?<span class="tipbox">Wat Alexandra per persoon krijgt voor een of meer rollen, bij elke klus. Een voorstel beantwoord je met Akkoord en tekenen, een tegenvoorstel of afwijzen.</span></span></div>
+            <details class="acc" open id="afs-hf">
+              <summary><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg><div><div class="t"><b>Heftruck</b></div><div class="m">Voor de rol Heftruckchauffeur · voorstel van Alexandra, 2 jan</div></div><div class="r"><span class="pill p-lila" id="hf-pill">Wacht op jou</span></div></summary>
+              <div class="body">
+                <div class="diff" id="hf-diff">Alexandra stelt een prijs per persoon voor. Het is de eerste afspraak voor deze rol.</div>
+                <table class="rates" id="hf-rates"><thead><tr><th>Wie</th><th class="hide">Eenheid</th><th class="n">Prijs</th><th class="n">Toeslag</th></tr></thead><tbody>
+                  <tr><td>Alexandra Vlad</td><td class="hide">per uur</td><td class="n">€ 46,00</td><td class="n">weekend 15%</td></tr>
+                  <tr><td>Tom Smit</td><td class="hide">per uur</td><td class="n">€ 44,00</td><td class="n">weekend 15%</td></tr>
+                </tbody></table>
+                <div class="kv" style="padding:0 0 12px"><span class="k">Reiskosten</span><span>€ 0,23 per km vanaf Utrecht</span><span class="k">Annuleren</span><span>tot 72 uur vooraf zonder kosten</span><span class="k">Ja geldt</span><span id="hf-ja">7 dagen na een ja</span></div>
+                <div class="signs" id="hf-signs" hidden><span class="ok">Pascal Meers tekende op 4 jan</span><span class="wait">Alexandra tekent nog</span></div>
+                <div class="btnrow" id="hf-acts"><button class="btn sm primary" type="button" onclick="document.getElementById('dlg-sign').showModal()">Akkoord en tekenen</button><button class="btn sm" type="button" data-a="counter">Tegenvoorstel</button><button class="btn sm ghost" onclick="proefSay('Je wijst het voorstel af. Alexandra krijgt een melding.')">Afwijzen</button></div>
+              </div>
+            </details>
+            <details class="acc" id="afs-pb">
+              <summary><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg><div><div class="t"><b>Podiumbouw</b></div><div class="m" id="pb-meta">Voor de rollen Podiumbouwer en Rigger · geldt sinds 1 apr 2026</div></div><div class="r"><span class="pill p-brand" id="pb-pill">Getekend</span></div></summary>
+              <div class="body">
+                <table class="rates"><thead><tr><th>Wie</th><th class="hide">Eenheid</th><th class="n">Prijs</th><th class="n">Toeslag</th></tr></thead><tbody>
+                  <tr><td>Alexandra Vlad</td><td class="hide">per uur</td><td class="n">€ 42,00</td><td class="n">weekend 15%</td></tr>
+                  <tr><td>Anna Bakker</td><td class="hide">per uur</td><td class="n">€ 38,00</td><td class="n">weekend 15%</td></tr>
+                  <tr><td>Tom Smit</td><td class="hide">per uur</td><td class="n">€ 38,00</td><td class="n">weekend 15%</td></tr>
+                  <tr><td>Ruben Jansen</td><td class="hide">per uur</td><td class="n">€ 35,00</td><td class="n">weekend 15%</td></tr>
+                  <tr><td class="m">Wie later bij haar komt</td><td class="hide">per uur</td><td class="n">€ 35,00</td><td class="n">weekend 15%</td></tr>
+                </tbody></table>
+                <div class="kv" style="padding:0 0 12px"><span class="k">Reiskosten</span><span>€ 0,23 per km vanaf Utrecht</span><span class="k">Annuleren</span><span>tot 72 uur vooraf zonder kosten</span><span class="k">Ja geldt</span><span>7 dagen na een ja</span></div>
+                <div class="signs"><span class="ok">Alexandra tekende op 28 mrt</span><span class="ok">Pascal Meers tekende op 30 mrt</span></div>
+                <div class="btnrow" id="pb-acts"><a class="btn sm" href="#" onclick="proefSay('Het document van de afspraak opent als pdf.');return false">Document</a><button class="btn sm ghost" type="button" data-a="edit">Wijzigen</button><button class="btn sm ghost" type="button" data-a="endafs">Beëindigen</button></div>
+              </div>
+            </details>
+          </section>
+
+          <section class="card crew">
+            <div class="ch"><h2>Haar mensen</h2><span class="muted">3</span><span class="tip" tabindex="0" data-help="haar-mensen" style="margin-left:6px">?<span class="tipbox">Je ziet wie Alexandra meeneemt, zodat je bij een uitvraag een voorkeur kunt geven. Met hen heb je geen eigen afspraak: het papierwerk met hen regelt Alexandra.</span></span></div>
+            <details class="acc"><summary><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg><span class="av av-open">AB</span><div><div class="t">Anna Bakker</div><div class="m">Podiumbouwer · eigen account</div></div><div class="r"><span class="pill p-brand">Kan vr 15 tot zo 17</span></div></summary><div class="body"><div class="mcal" data-p="anna"><div class="mnav"><button class="iconbtn" type="button" data-d="-1" aria-label="Vorige maand">‹</button><b class="mt"></b><button class="iconbtn" type="button" data-d="1" aria-label="Volgende maand">›</button></div><div class="avcal"></div></div></div></details>
+            <details class="acc"><summary><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg><span class="av av-open">TS</span><div><div class="t">Tom Smit</div><div class="m">Podiumbouwer, Heftruckchauffeur · eigen account</div></div><div class="r"><span class="pill p-brand">Kan vr 15 tot zo 17</span></div></summary><div class="body"><div class="mcal" data-p="tom"><div class="mnav"><button class="iconbtn" type="button" data-d="-1" aria-label="Vorige maand">‹</button><b class="mt"></b><button class="iconbtn" type="button" data-d="1" aria-label="Volgende maand">›</button></div><div class="avcal"></div></div></div></details>
+            <details class="acc"><summary><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg><span class="av av-open">RJ</span><div><div class="t">Ruben Jansen</div><div class="m">Podiumbouwer · nog geen account</div></div><div class="r"><span class="pill p-grey">Onbekend</span></div></summary><div class="body"><p class="m" style="margin:0">Ruben heeft nog geen account en dus geen agenda in Kordis. Alexandra kan voor hem invullen wanneer hij kan.</p></div></details>
+          </section>
+
+          <section class="card">
+            <div class="ch"><h2>Klussen bij jullie</h2></div>
+            <a class="row" href="../bedrijf/project-inplannen.html" data-page="project-inplannen" style="text-decoration:none;color:inherit"><div class="b"><div class="t">Festival Zuid</div><div class="m">vr 15 tot zo 17 jan 2027 · Alexandra en 3 van haar mensen · Podiumbouwer</div></div><span class="pill p-lila">Voorlopig</span></a>
+            <a class="row" href="../bedrijf/project-inplannen.html" data-page="project-inplannen" style="text-decoration:none;color:inherit"><div class="b"><div class="t">Andre Rieu</div><div class="m">za 16 jan 2027 · MECC Maastricht · 3 mensen van Vlad Crew</div></div><span class="pill p-lila">Voorlopig</span></a>
+            <a class="row" href="../bedrijf/dossier.html?d=alexandra-km" data-page="dossier" style="text-decoration:none;color:inherit"><div class="b"><div class="t">Kerstmarkt Noord</div><div class="m">10 tot 17 dec 2026 · Alexandra en 2 van haar mensen</div></div><span class="pill p-grey">Afgelopen</span></a>
+            <a class="row" href="../bedrijf/dossier.html?d=alexandra-ll" data-page="dossier" style="text-decoration:none;color:inherit"><div class="b"><div class="t">Lowlands</div><div class="m">aug 2026 · Alexandra en 4 van haar mensen</div></div><span class="pill p-grey">Afgelopen</span></a>
+          </section>
+
+          <section class="card">
+            <div class="ch"><h2>Beschikbaarheid van Alexandra</h2><span class="tip" tabindex="0" data-help="persoon" style="margin-left:6px">?<span class="tipbox">Uit haar gekoppelde agenda en wat ze zelf invult. Je ziet of ze kan, nooit waarom niet.</span></span></div>
+            <div class="mcal" data-p="alexandra"><div class="mnav"><button class="iconbtn" type="button" data-d="-1" aria-label="Vorige maand">‹</button><b class="mt"></b><button class="iconbtn" type="button" data-d="1" aria-label="Volgende maand">›</button></div><div class="avcal"></div></div>
+            <div class="avleg"><span><i style="background:var(--brand-soft)"></i>Kan</span><span><i style="background:var(--brand)"></i>Bij jullie</span><span><i style="background:var(--sunken)"></i>Kan niet</span><span><i style="background:#fff;border:1px dashed var(--line)"></i>Onbekend</span></div>
+          </section>
+
+          <section class="card">
+            <div class="ch"><h2>Uitvragen aan Alexandra</h2></div>
+            <div class="row"><div class="b"><div class="t">Festival Zuid · Podiumbouwer</div><div class="m">Gevraagd op 4 jan · 4 namen gestuurd, vr 15 tot zo 17</div></div><span class="pill p-brand">Ja</span></div>
+            <div class="row"><div class="b"><div class="t">Beurs Hal 5 · Heftruckchauffeur</div><div class="m">Gevraagd op 3 jan · nog geen antwoord</div></div><span class="pill p-grey">Open</span></div>
+            <div class="row"><div class="b"><div class="t">Kerstmarkt Noord · Podiumbouwer</div><div class="m">Gevraagd op 20 nov · ja voor 3 mensen</div></div><span class="pill p-brand">Ja</span></div>
+          </section>
+
+          <section class="card">
+            <div class="ch"><h2>Terugblikken</h2><span class="muted"><span class="tip" tabindex="0">?<span class="tipbox">Per afgeronde klus wat jullie elkaar gaven. Er is geen gemiddelde en geen optelling.</span></span></span></div>
+            <div class="rv"><b>Kerstmarkt Noord</b> · dec 2026<div class="q">Jij: "Goed opgebouwd, op tijd klaar."</div><div class="q">Alexandra: "Duidelijke planning, parkeren was lastig."</div></div>
+          </section>
+        </div>
+
+        <div>
+          <section class="card">
+            <div class="ch"><h2>Contact</h2></div>
+            <div class="kv ctc2"><span class="k">E-mail</span><a href="#" onclick="return false">alexandra@vladcrew.nl</a><span class="k">Telefoon</span><a href="#" onclick="return false">06 12 34 56 78</a><span class="k">Vertrekpunt <span class="tip r" tabindex="0" data-help="reiskosten">?<span class="tipbox">Het adres dat Alexandra opgaf voor de reiskosten. Kordis rekent de kilometers vanaf hier naar de locatie van een project.</span></span></span><span>Kanaalweg 12<br>3526 KL Utrecht</span><span class="k">Werkt in</span><span>heel Nederland</span><span class="k">Festival Zuid</span><span>ca. 98 km, enkele reis</span></div>
+          </section>
+          <section class="card">
+            <div class="ch"><h2>Paspoort</h2><span class="muted">gedeeld</span></div>
+            <div class="kv"><span class="k">VCA</span><span>geldig tot 03-2028</span><span class="k">Hoogwerker</span><span>geldig tot 09-2027</span><span class="k">Verzekering</span><span>AVB, geldig tot 01-2028</span><span class="k">Intake</span><span>geldig</span></div>
+          </section>
+          <section class="card">
+            <div class="ch"><h2>Dossiers</h2><span class="muted">4</span><a class="linkbtn" style="margin-left:auto;text-decoration:none" href="../bedrijf/dossiers.html?wie=alexandra" data-page="dossiers">Zie alles</a></div>
+            <a class="row dsr" href="../bedrijf/dossier.html?d=alexandra-km" data-page="dossier"><div class="b"><div class="t">Kerstmarkt Noord</div><div class="m">Vastgelegd 9 dec 2026 · getekend door beide</div></div></a>
+            <a class="row dsr" href="../bedrijf/dossier.html?d=alexandra-ll" data-page="dossier"><div class="b"><div class="t">Lowlands</div><div class="m">Vastgelegd 12 aug 2026 · getekend door beide</div></div></a>
+            <a class="row dsr" href="../bedrijf/tekenen.html" data-page="tekenen"><div class="b"><div class="t">Andre Rieu</div><div class="m">Opdrachtbevestiging wacht op jouw handtekening</div></div></a>
+            <a class="row dsr" href="../bedrijf/project-dossiers.html" data-page="project-dossiers"><div class="b"><div class="t">Festival Zuid</div><div class="m">Concept · wacht op 2 van 4 documenten</div></div></a>
+          </section>
+          <section class="card">
+            <div class="ch"><h2>Groepen</h2><button class="linkbtn" style="margin-left:auto" type="button" data-a="grp">Wijzigen</button></div>
+            <div style="padding:12px 16px" id="grp-box"><span class="gchip">Vaste ploeg</span></div>
+          </section>
+          <section class="card">
+            <div class="ch"><h2>Notitie</h2><span class="muted">alleen voor jullie</span></div>
+            <div class="notebox"><textarea>Neemt graag Anna mee bij grote opbouw. Belt liever dan dat ze mailt.</textarea><div class="m">Schrijf alleen wat je ook aan haar zou laten lezen. Laatst gewijzigd door Pascal Meers, 2 jan.</div></div>
+          </section>
+        </div>
+      </div>
+
+      <dialog class="dlg" id="dlg-sign" style="width:min(480px,92vw)">
+        <form method="dialog" class="form" style="padding:20px">
+          <h2 style="margin:0 0 4px">Akkoord en tekenen</h2>
+          <p class="m" style="margin:0 0 14px">Je gaat akkoord met de vaste afspraak Heftruck en tekent hem namens Meers EventSupport. Daarna krijgt Alexandra het verzoek om te tekenen.</p>
+          <div class="sigsum"><span class="k">Afspraak</span><span>Heftruck, voor de rol Heftruckchauffeur</span><span class="k">Met</span><span>Alexandra Vlad, Vlad Crew</span><span class="k">Geldt vanaf</span><span>als jullie allebei tekenden</span></div>
+          <div class="sigline"><div class="sig">Pascal Meers</div><div class="m" style="font-size:12px">Pascal Meers, eigenaar van Meers EventSupport · ma 4 jan 2027</div></div>
+          <label class="chk" style="margin:0 0 14px;display:flex;gap:8px;align-items:flex-start;font-size:13px"><input type="checkbox" id="sign-ok"> Ik las de afspraak en ga akkoord</label>
+          <div class="actions"><button class="btn primary" value="ok" id="sign-btn" disabled>Ondertekenen</button><button class="btn ghost" value="cancel">Annuleren</button></div>
+        </form>
+      </dialog>
+
+      <dialog id="dlg-grp" class="dlg2" style="width:min(460px,92vw)"><div class="dh">Groepen van Alexandra</div><div class="db">
+        <p>Kies in welke groepen Alexandra staat.</p>
+        <div id="grp-list"></div>
+        <div class="newg"><button type="button" class="linkbtn" id="grp-new">+ Nieuwe groep</button>
+          <label class="field" id="grp-newf" hidden><span>Naam van de nieuwe groep</span><input type="text" id="grp-name" autocomplete="off"></label></div>
+        <p class="pdm">Groepen zijn van jullie bedrijf. Alexandra ziet ze niet.</p>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="grp-ok">Opslaan</button></div></dialog>
+
+      <dialog id="dlg-ask" class="dlg2" style="width:min(500px,92vw)"><div class="dh">Alexandra uitvragen<span class="tip r" tabindex="0" data-help="vragen-met-mensen" style="margin-left:8px">?<span class="tipbox">In Uitvragen kies je de shifts, hoeveel mensen je van haar vraagt, en eventueel namen die je graag ziet.</span></span></div><div class="db">
+        <p>Kies het project. In Uitvragen kies je daarna de shifts en hoeveel mensen je van haar vraagt.</p>
+        <label class="opt"><input type="radio" name="askp" value="fz" checked><span><b>Festival Zuid</b><br><span class="pdm">vr 15 tot zo 17 jan · 6 open plekken · al gevraagd op 4 jan, je kunt shifts erbij vragen</span></span></label>
+        <label class="opt"><input type="radio" name="askp" value="ll"><span><b>Lowlands Opbouw</b><br><span class="pdm">ma 11 tot do 14 jan · 10 open plekken · Vast</span></span></label>
+        <label class="opt"><input type="radio" name="askp" value="ar"><span><b>Andre Rieu</b><br><span class="pdm">za 16 jan · alle 16 plekken gevuld · Voorlopig</span></span></label>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="ask-ok">Naar Uitvragen</button></div></dialog>
+
+      <dialog id="dlg-afs" class="dlg2" style="width:min(540px,94vw)"><div class="dh"><span id="afs-title">Nieuwe afspraak</span><span class="tip r" tabindex="0" data-help="vaste-afspraak" style="margin-left:8px">?<span class="tipbox">Wat Alexandra per persoon krijgt voor een of meer rollen. Een getekende afspraak verandert nooit: een wijziging is een nieuwe afspraak met een datum van ingang.</span></span></div><div class="db">
+        <p id="afs-lead"></p>
+        <label class="field" data-f="name"><span>Naam van de afspraak</span><input type="text" id="afs-name" autocomplete="off"><em class="was"></em></label>
+        <div class="field" data-f="roles"><span>Geldt voor de rollen</span><div class="rchips" id="afs-roles"></div><em class="was"></em></div>
+        <div class="field" data-f="unit"><span>Prijs per persoon</span><div class="seg" id="afs-unit"><button type="button" data-u="uur">Per uur</button><button type="button" data-u="dag">Per dag</button></div><em class="was"></em></div>
+        <div class="prices" id="afs-prices"></div>
+        <div class="two2">
+          <label class="field" data-f="sur"><span>Weekendtoeslag</span><span class="pct"><input type="text" inputmode="numeric" id="afs-sur"><i>%</i></span><em class="was"></em></label>
+          <div class="field" data-f="ja"><span>Ja geldt<span class="tip r" tabindex="0" data-help="vast-tot">?<span class="tipbox">Hoe lang een ja van Alexandra geldt. Daarna vervalt hij, als hij nog niet op een plek staat.</span></span></span><div class="jarow"><span class="stepper"><button type="button" data-st="-1" aria-label="Een dag minder">−</button><input type="text" inputmode="numeric" id="afs-ja" aria-label="Dagen"><button type="button" data-st="1" aria-label="Een dag meer">+</button></span><span class="pdm">dagen na een ja</span></div><em class="was"></em></div>
+        </div>
+        <label class="field" data-f="from" id="afs-fromf"><span>Gaat in op</span><input type="date" id="afs-from"><em class="was"></em></label>
+        <p class="afsnote" id="afs-note"></p>
+      </div><div class="df"><span class="dfl" id="afs-cnt"></span><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="afs-ok">Voorstel sturen</button></div></dialog>
+
+      <dialog id="dlg-end" class="dlg2" style="width:min(540px,94vw)"><div class="dh"><span id="end-title"></span><span class="tip r" tabindex="0" data-help="samenwerking-beeindigen" id="end-tip" style="margin-left:8px">?<span class="tipbox">Wat is vastgelegd, blijft leesbaar. Alexandra staat daarna in Netwerk onder Eerder, met de datum waarop de samenwerking eindigde.</span></span><span class="tip r" tabindex="0" data-help="vaste-afspraak" id="end-tip2" style="margin-left:8px">?<span class="tipbox">Een afspraak die eindigt, geldt niet meer voor nieuwe klussen. Wat er al onder viel, blijft staan.</span></span></div><div class="db">
+        <p id="end-lead"></p>
+        <div class="endcols"><div><h3>Wat blijft</h3><ul id="end-keep"></ul></div><div><h3>Wat er gebeurt</h3><ul id="end-go"></ul></div></div>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn danger" type="button" id="end-ok">Beëindigen</button></div></dialog>
+
+      <div class="dev"><b>Hoe de pagina van een persoon werkt</b>
+        <ul>
+          <li>Iedereen in je netwerk heeft deze pagina, ook wie mensen meeneemt. Er is geen aparte tab meer voor crew-leveranciers.</li>
+          <li>Een voorstel dat op jou wacht, staat open, met Akkoord en tekenen. Dat opent je handtekening; na het tekenen krijgt Alexandra het verzoek, en staat er Wacht op Alexandra.</li>
+          <li>Ja geldt in een afspraak zegt hoe lang een ja geldt. Vast en Voorlopig zijn alleen de stand van een plek.</li>
+          <li>Het sterretje is een favoriet voor het hele bedrijf; een klik zet hem aan of uit, net als in Netwerk.</li>
+          <li>Een afspraak die op jou wacht, staat open. Een getekende afspraak verandert nooit: een wijziging is een nieuwe afspraak met een datum van ingang.</li>
+          <li>Bij wie mensen meeneemt, staat in de afspraak een prijs per persoon, en een prijs voor wie later bij haar komt.</li>
+          <li>Haar mensen staan erbij met naam en of ze kunnen. Waarom iemand niet kan, zie je niet.</li>
+          <li>Favoriet, notitie en groepen zijn van het bedrijf. Alexandra ziet ze niet.</li>
+          <li>Dossiers toont de stand, nooit de uitkomst: die staat alleen in het overzicht Dossiers (E7 8). Zie alles opent dat overzicht met alleen haar dossiers.</li>
+          <li>Beschikbaarheid gaat per maand, met pijlen. Verder dan de agenda reikt (hier na maart), staat Onbekend. Dagen die voorbij zijn, zijn lichter.</li>
+          <li>Bij haar mensen klap je per persoon zijn maand open. Wie geen account heeft, heeft geen agenda: Alexandra kan voor hem invullen.</li>
+          <li>Uitvragen kiest het project; Festival Zuid opent Uitvragen. Bericht sturen opent Berichten (die pagina opent nog geen gesprek uit de link).</li>
+          <li>Nieuwe afspraak: naam, rollen, prijs per persoon per uur of per dag, weekendtoeslag, hoe lang een ja geldt en de datum van ingang. Na Voorstel sturen staat hij bij Vaste afspraken als Wacht op Alexandra.</li>
+          <li>Wijzigen bij een getekende afspraak opent hetzelfde venster, ingevuld. Wat je verandert, staat gemarkeerd met wat het was. De huidige afspraak eindigt op de datum van ingang van de nieuwe, als Alexandra tekent.</li>
+          <li>Tegenvoorstel opent het voorstel van Alexandra in hetzelfde venster. Pas aan wat je anders wilt; wat je verandert, staat gemarkeerd en Alexandra ziet het zo ook.</li>
+          <li>Samenwerking beëindigen en Beëindigen bij een afspraak vragen een bevestiging, met wat blijft en wat er gebeurt.</li>
+          <li>Te bespreken: moet Haar mensen ook laten zien wie nog geen account heeft (Ruben)?</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script>
+  // Per persoon: dagen waarop hij niet kan en dagen bij jullie, in jan en feb 2027. Vandaag is ma 4 jan.
+  const DATA = {
+    alexandra: { no: ['2027-01-13','2027-01-20','2027-01-21','2027-01-27','2027-01-28','2027-01-29','2027-02-10','2027-02-11'], job: ['2027-01-15','2027-01-16','2027-01-17'] },
+    anna: { no: ['2027-01-12','2027-01-13','2027-01-25','2027-02-01','2027-02-02','2027-02-03'], job: ['2027-01-15','2027-01-16','2027-01-17'] },
+    tom: { no: ['2027-01-19','2027-01-20','2027-01-21','2027-01-22','2027-02-15'], job: ['2027-01-15','2027-01-16','2027-01-17'] },
+  };
+  const TODAY = new Date(2027, 0, 4), END = new Date(2027, 2, 31);
+  const MON = 'januari februari maart april mei juni juli augustus september oktober november december'.split(' ');
+  const key = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  document.querySelectorAll('.mcal').forEach(box => {
+    const p = DATA[box.dataset.p]; let y = 2027, m = 0;
+    const grid = box.querySelector('.avcal'), title = box.querySelector('.mt');
+    function draw() {
+      title.textContent = MON[m] + ' ' + y;
+      let h = 'ma di wo do vr za zo'.split(' ').map(d => '<div class="h">' + d + '</div>').join('');
+      const first = new Date(y, m, 1), lead = (first.getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+      for (let i = 0; i < lead; i++) h += '<div class="d x"></div>';
+      for (let n = 1; n <= days; n++) {
+        const d = new Date(y, m, n), k = key(d);
+        let c = d < TODAY ? 'past' : d > END ? 'unk' : p.job.includes(k) ? 'job' : p.no.includes(k) ? 'no' : '';
+        if (k === key(TODAY)) c += ' today';
+        h += '<div class="d ' + c + '">' + n + '</div>';
+      }
+      grid.innerHTML = h;
+      box.querySelector('[data-d="-1"]').disabled = (y === 2027 && m === 0);
+    }
+    box.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { m += +b.dataset.d; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } draw(); });
+    draw();
+  });
+  const mb = document.getElementById('morebtn'), mm = document.getElementById('moremenu');
+  mb.onclick = e => { e.stopPropagation(); mm.classList.toggle('on'); };
+  document.addEventListener('click', () => mm.classList.remove('on'));
+  document.querySelector('.favbtn').onclick = function () { const on = this.classList.toggle('on'); this.setAttribute('aria-pressed', on); proefSay(on ? 'Alexandra is een favoriet.' : 'Alexandra is geen favoriet meer.'); };
+  // Akkoord en tekenen: jij tekent, Alexandra krijgt het verzoek.
+  const okc = document.getElementById('sign-ok'), sb = document.getElementById('sign-btn');
+  okc.onchange = () => { sb.disabled = !okc.checked; };
+  sb.onclick = () => {
+    document.getElementById('hf-pill').textContent = 'Wacht op Alexandra';
+    document.getElementById('hf-pill').className = 'pill p-grey';
+    document.getElementById('hf-signs').hidden = false;
+    document.getElementById('hf-diff').hidden = true;
+    document.getElementById('hf-acts').innerHTML = '<a class="btn sm" href="#" onclick="proefSay(\'Het document van de afspraak opent als pdf.\');return false">Document</a>';
+    proefSay('Je tekende. Alexandra krijgt het verzoek om te tekenen.');
+  };
+
+  // Knoppen met data-a: Meer, de afspraken en Groepen.
+  const $ = id => document.getElementById(id);
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-a]'); if (!b || b.closest('dialog')) return;
+    const f = ({ new: () => openAfs('new'), edit: () => openAfs('edit'), counter: () => openAfs('counter'), grp: openGrp, end: () => openEnd('all'), endafs: () => openEnd('pb') })[b.dataset.a];
+    if (!f) return; mm.classList.remove('on'); f();
+  });
+  const DAG = 'zo ma di wo do vr za'.split(' '), MND = 'jan feb mrt apr mei jun jul aug sep okt nov dec'.split(' ');
+  const fmt = v => { const d = new Date(v + 'T12:00'); return DAG[d.getDay()] + ' ' + d.getDate() + ' ' + MND[d.getMonth()] + ' ' + d.getFullYear(); };
+  const esc = t => String(t).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]);
+  const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' en ' + a[a.length - 1];
+
+  // Uitvragen: kies het project.
+  $('b-ask').onclick = () => { $('dlg-ask').querySelector('input[value=fz]').checked = true; $('dlg-ask').showModal(); };
+  $('ask-ok').onclick = () => {
+    const v = document.querySelector('input[name=askp]:checked').value;
+    if (v === 'fz') { location.href = 'project-uitvragen.html#vragen'; return; }
+    $('dlg-ask').close();
+    proefSay(({ ll: 'Lowlands Opbouw', ar: 'Andre Rieu' })[v] + ': Alexandra staat klaar in Uitvragen. Ze krijgt pas iets als jij de vraag verstuurt.');
+  };
+
+  // Groepen.
+  const GROUPS = ['Vaste ploeg', 'Heftruck', 'Riggers']; let mine = ['Vaste ploeg'];
+  function openGrp(){
+    $('grp-list').innerHTML = GROUPS.map(g => '<label class="opt"><input type="checkbox" value="' + esc(g) + '"' + (mine.includes(g) ? ' checked' : '') + '><span><b>' + esc(g) + '</b></span></label>').join('');
+    $('grp-newf').hidden = true; $('grp-new').hidden = false; $('grp-name').value = '';
+    $('dlg-grp').showModal();
+  }
+  $('grp-new').onclick = () => { $('grp-new').hidden = true; $('grp-newf').hidden = false; $('grp-name').focus(); };
+  $('grp-ok').onclick = () => {
+    mine = [...$('grp-list').querySelectorAll('input:checked')].map(c => c.value);
+    const ng = $('grp-name').value.trim();
+    if (ng) { if (!GROUPS.includes(ng)) GROUPS.push(ng); if (!mine.includes(ng)) mine.push(ng); }
+    $('grp-box').innerHTML = mine.length ? mine.map(g => '<span class="gchip">' + esc(g) + '</span>').join('') : '<span class="m">In geen groep</span>';
+    $('dlg-grp').close(); proefSay('De groepen van Alexandra zijn opgeslagen.');
+  };
+
+  // Een afspraak: nieuw, wijzigen (een nieuwe afspraak met datum van ingang) of tegenvoorstel.
+  const ROLES = ['Podiumbouwer', 'Rigger', 'Heftruckchauffeur', 'Stagehand', 'Lichttechnicus', 'Geluidstechnicus'];
+  const MODES = {
+    new: { title: 'Nieuwe afspraak', ok: 'Voorstel sturen', lead: 'Een afspraak naast de bestaande, met een eigen naam. Alexandra krijgt hem als voorstel en antwoordt met Akkoord en tekenen, een tegenvoorstel of afwijzen.',
+      v: { name: '', roles: [], unit: 'uur', p: [['Alexandra Vlad', ''], ['Anna Bakker', ''], ['Tom Smit', ''], ['Ruben Jansen', ''], ['Wie later bij haar komt', '']], sur: '', ja: 7, from: '' } },
+    edit: { title: 'Podiumbouw wijzigen', ok: 'Voorstel sturen', lead: 'Een getekende afspraak verandert niet. Wat je hier verandert, wordt een nieuwe afspraak die Alexandra krijgt als voorstel.',
+      v: { name: 'Podiumbouw', roles: ['Podiumbouwer', 'Rigger'], unit: 'uur', p: [['Alexandra Vlad', '42,00'], ['Anna Bakker', '38,00'], ['Tom Smit', '38,00'], ['Ruben Jansen', '35,00'], ['Wie later bij haar komt', '35,00']], sur: '15', ja: 7, from: '2027-02-01' } },
+    counter: { title: 'Tegenvoorstel op Heftruck', ok: 'Tegenvoorstel sturen', lead: 'Pas aan wat je anders wilt. Wat je verandert, staat gemarkeerd, en zo ziet Alexandra het ook.',
+      v: { name: 'Heftruck', roles: ['Heftruckchauffeur'], unit: 'uur', p: [['Alexandra Vlad', '46,00'], ['Tom Smit', '44,00']], sur: '15', ja: 7, from: null } },
+  };
+  let mode, O;
+  const fld = f => document.querySelector('#dlg-afs [data-f="' + f + '"]');
+  function openAfs(m){
+    mode = m; O = MODES[m].v;
+    $('afs-title').textContent = MODES[m].title; $('afs-lead').textContent = MODES[m].lead; $('afs-ok').textContent = MODES[m].ok;
+    $('afs-name').value = O.name;
+    $('afs-roles').innerHTML = ROLES.map(r => '<button type="button" class="rc" aria-pressed="' + O.roles.includes(r) + '">' + r + '</button>').join('');
+    $('afs-unit').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.u === O.unit));
+    $('afs-prices').innerHTML = O.p.map(([w, v], i) => '<label class="pr" data-f="p' + i + '"><span>' + w + '</span><span class="eur"><i>€</i><input type="text" inputmode="decimal" value="' + v + '" aria-label="Prijs voor ' + w + '"></span><em class="was"></em></label>').join('');
+    $('afs-sur').value = O.sur; $('afs-ja').value = O.ja;
+    $('afs-fromf').hidden = O.from === null; $('afs-from').value = O.from || '';
+    $('dlg-afs').showModal(); upd();
+  }
+  const cur = () => ({
+    name: $('afs-name').value.trim(),
+    roles: [...$('afs-roles').querySelectorAll('[aria-pressed=true]')].map(b => b.textContent),
+    unit: $('afs-unit').querySelector('.on').dataset.u,
+    p: [...$('afs-prices').querySelectorAll('input')].map(i => i.value.trim()),
+    sur: $('afs-sur').value.trim(), ja: +$('afs-ja').value || 0, from: $('afs-from').value,
+  });
+  function upd(){
+    const c = cur(), track = mode !== 'new'; let n = 0;
+    const mark = (f, changed, was) => { const el = fld(f); el.classList.toggle('chg', track && changed); el.querySelector('.was').textContent = track && changed ? 'was ' + was : ''; if (track && changed) n++; };
+    mark('name', c.name !== O.name, O.name);
+    mark('roles', c.roles.join() !== O.roles.join(), list(O.roles));
+    mark('unit', c.unit !== O.unit, 'per ' + O.unit);
+    O.p.forEach(([, v], i) => mark('p' + i, c.p[i] !== v, '€ ' + v));
+    mark('sur', c.sur !== O.sur, O.sur + '%');
+    mark('ja', c.ja !== O.ja, O.ja + ' dagen');
+    $('afs-cnt').textContent = track ? (n === 0 ? 'Nog niets veranderd' : n === 1 ? '1 ding anders' : n + ' dingen anders') : '';
+    $('afs-note').textContent = mode === 'edit' && c.from ? 'De huidige afspraak Podiumbouw eindigt op ' + fmt(c.from) + ', als Alexandra de nieuwe tekent. Klussen die al staan, houden hun afspraak.' :
+      mode === 'new' && c.from ? 'Hij geldt vanaf ' + fmt(c.from) + ', als jullie allebei tekenden.' : '';
+    const filled = c.name && c.roles.length && c.p[0] && c.ja > 0;
+    $('afs-ok').disabled = !(filled && (mode === 'counter' ? n > 0 : c.from) && (mode !== 'edit' || n > 0));
+  }
+  $('dlg-afs').addEventListener('input', upd);
+  $('dlg-afs').addEventListener('click', e => {
+    const rc = e.target.closest('.rc'); if (rc) { rc.setAttribute('aria-pressed', rc.getAttribute('aria-pressed') !== 'true'); upd(); }
+    const u = e.target.closest('#afs-unit button'); if (u) { $('afs-unit').querySelectorAll('button').forEach(b => b.classList.toggle('on', b === u)); upd(); }
+    const st = e.target.closest('[data-st]'); if (st) { $('afs-ja').value = Math.max(1, (+$('afs-ja').value || 0) + +st.dataset.st); upd(); }
+  });
+  const rateRows = (c, base) => (base || O).p.map(([w], i) => '<tr><td' + (i === O.p.length - 1 && O.p.length > 2 ? ' class="m"' : '') + '>' + w + '</td><td class="hide">per ' + c.unit + '</td><td class="n">' + (c.p[i] ? (base && c.p[i] !== base.p[i][1] ? '<b>€ ' + esc(c.p[i]) + '</b>' : '€ ' + esc(c.p[i])) : '-') + '</td><td class="n">' + (c.sur ? 'weekend ' + esc(c.sur) + '%' : '-') + '</td></tr>').join('');
+  const chev = '<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>';
+  $('afs-ok').onclick = () => {
+    const c = cur(), sec = $('afs-n').closest('.card');
+    if (mode === 'counter') {
+      const ch = [];
+      if (c.name !== O.name) ch.push('de naam'); if (c.roles.join() !== O.roles.join()) ch.push('de rollen'); if (c.unit !== O.unit) ch.push('de eenheid');
+      if (c.p.some((v, i) => v !== O.p[i][1])) ch.push('de prijs'); if (c.sur !== O.sur) ch.push('de toeslag'); if (c.ja !== O.ja) ch.push('hoe lang een ja geldt');
+      $('hf-pill').textContent = 'Wacht op Alexandra'; $('hf-pill').className = 'pill p-grey';
+      $('hf-diff').textContent = 'Jij stuurde op 4 jan een tegenvoorstel. Anders dan haar voorstel: ' + list(ch) + '. Wat anders is, staat vet.';
+      $('hf-rates').tBodies[0].innerHTML = rateRows(c, O);
+      $('hf-ja').innerHTML = c.ja !== O.ja ? '<b>' + c.ja + ' dagen na een ja</b>' : c.ja + ' dagen na een ja';
+      $('hf-acts').innerHTML = '';
+      $('afs-hf').querySelector('summary .m').textContent = 'Voor de rol ' + list(c.roles) + ' · tegenvoorstel van jou, 4 jan';
+      $('dlg-afs').close(); proefSay('Je tegenvoorstel is naar Alexandra gestuurd.'); return;
+    }
+    const d = document.createElement('details'); d.className = 'acc'; d.open = true;
+    const meta = mode === 'edit' ? 'Vervangt Podiumbouw vanaf ' + fmt(c.from) + ' · voorstel van jou, 4 jan' : 'Voor ' + (c.roles.length > 1 ? 'de rollen ' : 'de rol ') + list(c.roles) + ' · voorstel van jou, 4 jan';
+    d.innerHTML = '<summary>' + chev + '<div><div class="t"><b>' + esc(c.name) + '</b></div><div class="m">' + meta + '</div></div><div class="r"><span class="pill p-grey">Wacht op Alexandra</span></div></summary>' +
+      '<div class="body">' + (mode === 'edit' ? '<div class="diff">Wat anders is dan de huidige Podiumbouw, staat vet.</div>' : '') +
+      '<table class="rates"><thead><tr><th>Wie</th><th class="hide">Eenheid</th><th class="n">Prijs</th><th class="n">Toeslag</th></tr></thead><tbody>' + rateRows(c, mode === 'edit' ? O : null) + '</tbody></table>' +
+      '<div class="kv" style="padding:0 0 12px"><span class="k">Rollen</span><span>' + list(c.roles) + '</span><span class="k">Ja geldt</span><span>' + c.ja + ' dagen na een ja</span><span class="k">Gaat in op</span><span>' + fmt(c.from) + '</span></div>' +
+      '<div class="signs"><span class="wait">Alexandra antwoordt nog</span></div></div>';
+    sec.appendChild(d);
+    if (mode === 'edit') $('pb-meta').textContent = 'Voor de rollen Podiumbouwer en Rigger · geldt sinds 1 apr 2026 · eindigt op ' + fmt(c.from) + ' als Alexandra de nieuwe tekent';
+    $('afs-n').textContent = sec.querySelectorAll('details.acc').length;
+    $('dlg-afs').close(); proefSay('Het voorstel is naar Alexandra gestuurd.');
+    d.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  };
+
+  // Beëindigen: de hele samenwerking, of een afspraak.
+  const ENDS = {
+    all: { title: 'Samenwerking met Alexandra beëindigen', ok: 'Samenwerking beëindigen', lead: 'Alexandra krijgt bericht. Ze staat daarna onder Eerder in je netwerk.',
+      keep: ['De vastgelegde dossiers van Kerstmarkt Noord en Lowlands. Je blijft ze lezen en exporteren.', 'De klussen die al staan: Festival Zuid en Andre Rieu, met de afspraak waaronder ze vielen.', 'Berichten en terugblikken.'],
+      go: ['De open vraag voor Beurs Hal 5 vervalt.', 'Haar vaste afspraken eindigen vandaag. Het voorstel Heftruck vervalt.', 'Je kunt haar en haar mensen niet meer uitvragen.'] },
+    pb: { title: 'Afspraak Podiumbouw beëindigen', ok: 'Afspraak beëindigen', lead: 'De afspraak eindigt vandaag, ma 4 jan 2027. Alexandra krijgt bericht.',
+      keep: ['De klussen die al staan onder deze afspraak, zoals Festival Zuid.', 'De vastgelegde dossiers en het getekende document.'],
+      go: ['Een vraag die nog open staat voor Podiumbouwer of Rigger, vervalt.', 'Voor een nieuwe klus als Podiumbouwer of Rigger is er geen afspraak meer met Alexandra.'] },
+  };
+  let endk;
+  function openEnd(k){
+    endk = k; const e = ENDS[k];
+    $('end-title').textContent = e.title; $('end-tip').style.display = k === 'all' ? '' : 'none'; $('end-tip2').style.display = k === 'all' ? 'none' : ''; $('end-lead').textContent = e.lead; $('end-ok').textContent = e.ok;
+    $('end-keep').innerHTML = e.keep.map(x => '<li>' + x + '</li>').join(''); $('end-go').innerHTML = e.go.map(x => '<li>' + x + '</li>').join('');
+    $('dlg-end').showModal();
+  }
+  $('end-ok').onclick = () => {
+    $('dlg-end').close();
+    if (endk === 'pb') {
+      $('pb-pill').textContent = 'Beëindigd'; $('pb-pill').className = 'pill p-grey';
+      $('pb-meta').textContent = 'Voor de rollen Podiumbouwer en Rigger · eindigde op ma 4 jan 2027';
+      $('pb-acts').innerHTML = '<a class="btn sm" href="#" onclick="proefSay(\'Het document van de afspraak opent als pdf.\');return false">Document</a>';
+      proefSay('De afspraak Podiumbouw is beëindigd. Alexandra krijgt bericht.'); return;
+    }
+    document.querySelector('.phd .m').innerHTML = '<span class="hm">Heeft mensen</span> · Vlad Crew · Utrecht · samenwerking beëindigd op 4 jan 2027';
+    document.querySelector('.phd .acts').innerHTML = '<span class="pill p-grey">Samenwerking beëindigd</span>';
+    $('afs-n').closest('.card').querySelectorAll('.pill').forEach(p => { p.textContent = 'Beëindigd'; p.className = 'pill p-grey'; });
+    $('hf-acts').innerHTML = ''; $('pb-acts').innerHTML = '<a class="btn sm" href="#" onclick="proefSay(\'Het document van de afspraak opent als pdf.\');return false">Document</a>';
+    proefSay('De samenwerking met Alexandra is beëindigd. Ze krijgt bericht.');
+  };
+</script>
+</body>
+</html>

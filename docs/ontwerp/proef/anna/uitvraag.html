@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Uitvraag beantwoorden (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  .crumbs{margin-bottom:6px}
+  .asker{display:flex;gap:14px;align-items:center;padding:16px}
+  .asker .pm{width:44px;height:44px;border-radius:10px;background:var(--sky);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+  .asker .b{flex:1;min-width:0}
+  .asker .t{font-weight:600;font-size:15px}
+  .asker .m{font-size:13px;margin-top:2px}
+  .asker .back{flex:none;text-align:right;font-size:13px;color:var(--ink-2)}
+  .asker .back b{display:block;color:var(--ink)}
+  .msg{margin:0 16px 16px;padding:12px 14px;background:var(--sunken);font-size:14px;line-height:1.5;color:var(--ink)}
+  .msg .w{font-size:12px;color:var(--ink-3);margin-top:6px}
+  .mean{display:flex;gap:10px;padding:12px 16px;border-top:1px solid var(--line-2);font-size:13px;line-height:1.5;color:var(--ink-2)}
+  .mean b{color:var(--ink)}
+  .lay{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+  .tools{display:flex;gap:8px;margin-left:auto}
+  .dayh{padding:10px 16px;font-size:12px;font-weight:700;color:var(--ink-2);background:var(--sunken);border-top:1px solid var(--line-2);text-transform:uppercase;letter-spacing:.04em}
+  .dayh:first-of-type{border-top:0}
+  .srow{padding:14px 16px;border-top:1px solid var(--line-2)}
+  .dayh + .srow{border-top:0}
+  .srow .top2{display:flex;gap:14px;align-items:flex-start}
+  .srow .b{flex:1;min-width:0}
+  .srow .tm{font-weight:600;font-size:15px}
+  .srow .m{font-size:13px;margin-top:2px}
+  .hint{display:flex;gap:6px;align-items:flex-start;line-height:1.45;font-size:12px;margin-top:6px;color:var(--ink-2)}
+  .hint i{width:8px;height:8px;border-radius:50%;flex:none;margin-top:4px;background:var(--line)}
+  .hint.free i{background:var(--brand)}
+  .hint.clash{color:var(--ink)}
+  .hint.clash i{background:var(--ink)}
+  .cbox{margin-top:10px;padding:10px 12px;border-left:3px solid var(--lila);background:var(--lila-bg);font-size:13px;display:flex;gap:8px 24px;align-items:center;flex-wrap:wrap}
+  .cbox .cg{flex:1;min-width:0}
+  .cbox .cl,.cbox .cg{margin:0!important}
+  .cbox .cl{margin-bottom:6px}
+  .cbox .cg{display:flex;gap:4px 20px;flex-wrap:wrap}
+  .cbox .cg > div{display:flex;gap:6px}
+  .cbox .cg span{color:var(--ink-2)}
+  .cbox .cg b{font-weight:500}
+  .ans{flex:none;display:flex;gap:6px}
+  .ans button{height:34px;min-width:64px;padding:0 12px;border:1px solid var(--line);background:#fff;font:inherit;font-size:13px;font-weight:600;color:var(--ink-2);cursor:pointer;border-radius:8px}
+  .ans button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .ans button.other{min-width:0;font-weight:500}
+  .ans button.other.on{background:var(--brand-soft);color:var(--brand);border-color:var(--brand-soft);font-weight:600}
+  .alt{display:none;gap:10px;align-items:flex-end;margin-top:10px;padding:10px 12px;background:var(--sunken)}
+  .alt.on{display:flex}
+  .alt label{font-size:12px;color:var(--ink-2);display:flex;flex-direction:column;gap:4px}
+  .alt input{height:34px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font:inherit;background:#fff;width:96px}
+  .alt .m{font-size:12px;padding-bottom:8px}
+  .done{display:none;margin-top:8px;font-size:13px;color:var(--ink-2)}
+  .done b{color:var(--ink)}
+  .sent .ans,.sent .alt{display:none!important}
+  .sent .done{display:block}
+  .cal{padding:12px 16px 16px}
+  .cal .cd{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line-2)}
+  .cal .cd:first-child{border-top:0}
+  .cal .dn{width:42px;flex:none;text-align:center}
+  .cal .dn b{display:block;font-size:18px}
+  .cal .dn span{font-size:11px;color:var(--ink-3);text-transform:uppercase}
+  .cal .ce{display:block;font-size:12px;padding:4px 8px;margin-bottom:4px;border-left:3px solid var(--line)}
+  .cal .ce.ask{border-left-color:var(--sky);background:var(--sky-bg)}
+  .cal .ce.held{border-left-color:var(--lila);background:var(--lila-bg)}
+  .cal .ce.own{border-left-color:var(--ink-3);background:var(--sunken)}
+  .only{font-size:12px;color:var(--ink-3);padding:0 16px 14px}
+  .terms{display:none}
+  .terms.on{display:block}
+  .tset{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-top:1px solid var(--line-2);cursor:pointer}
+  .tset:first-of-type{border-top:0}
+  .tset input{margin-top:3px}
+  .tset .b{flex:1;min-width:0}
+  .tset .t{font-weight:600;font-size:14px}
+  .tset .m{font-size:13px;margin-top:2px;line-height:1.5}
+  .notice{padding:12px 16px;margin-bottom:14px;background:var(--brand-soft);color:var(--ink);font-size:14px;display:none}
+  .notice.on{display:block}
+  .sticky .btn[disabled]{opacity:.5;cursor:not-allowed}
+  @media (max-width:1023px){.lay{grid-template-columns:minmax(0,1fr)}.side2{display:none}}
+  @media (max-width:640px){
+    .asker{flex-wrap:wrap}.asker .back{width:100%;text-align:left;padding-left:58px}
+    .srow .top2{flex-direction:column}.ans{width:100%}.ans button{flex:1;white-space:nowrap;padding:0 8px;min-width:0}.ans button.other{flex:1.4}
+    #cntm{display:none}
+    .alt{flex-wrap:wrap}
+    .cbox{display:block}.cbox .cg{flex-direction:column;margin:6px 0 8px!important}.cbox .cg b{white-space:normal}
+  }
+  /* Nieuwe stijl: rustige koppen per dag, zachte ronding, alles in de kaart. */
+  body.e .dayh{text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;color:var(--ink-2);padding:9px 20px}
+  body.e .srow{padding:14px 20px}
+  body.e .asker{padding:18px 20px}
+  body.e .asker .pm{background:var(--brand)}
+  body.e .msg{margin:0 20px 18px;border-radius:10px;padding:12px 14px}
+  body.e .mean{padding:14px 20px;align-items:flex-start}
+  body.e .mean .tip{flex:none;margin-top:1px}
+  body.e .only{padding:4px 20px 16px}
+  body.e .notice{border-radius:12px;border:1px solid var(--tint-line);background:var(--tint);padding:14px 18px;line-height:1.5}
+  body.e .notice .linkbtn{margin-left:4px;padding:0}
+  body.e .ans button{border-color:#d6d1c5;border-radius:9px;font-weight:550}
+  body.e .ans button:hover{border-color:var(--ink-3)}
+  body.e .ans button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  body.e .ans button.other.on{background:var(--brand-soft);border-color:var(--brand-soft);color:var(--brand)}
+  body.e .alt{border-radius:10px}
+  body.e .alt input{border-color:#d6d1c5}
+  body.e .cal{padding:6px 20px 14px}
+  body.e .cal .dn span{text-transform:none;font-size:12px}
+  body.e .cal .ce{border-radius:0 6px 6px 0}
+  body.e .cal .ce.ask{border-left-color:var(--brand);background:var(--tint)}
+  body.e .cal .ce.free{border-left-color:var(--line);background:none;color:var(--ink-3)}
+  body.e .done .pill{margin-right:6px}
+  body.e .sticky{border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px 10px 18px}
+  body.e .ch .tools{margin-left:auto}
+  body.e .lay{gap:20px}
+  body.e .lay .card{margin-bottom:20px}
+</style>
+</head>
+<body class="e" data-party="anna" data-page="uitvraag" data-title="Uitvraag">
+<!--
+  F8 Uitvraag beantwoorden, voor Anna Bakker (op de loonlijst van Vlad Crew).
+  - Dezelfde bouwstenen als bij Sven. De vraag komt van Alexandra, voor een project van Podium Oost.
+  - Wat een ja betekent: Alexandra krijgt je antwoord en stuurt je naam misschien door. Jij hoort van haar of je gaat.
+  - Geen voorwaarden en geen vasthouden: Anna staat op de loonlijst. Haar loon spreekt ze met Alexandra af, buiten Kordis.
+  - Per shift een aanwijzing uit haar agenda. Een afspraak uit haar eigen agenda toont alleen de tijd en de naam van de agenda.
+  - Ze ziet niet hoeveel mensen er nodig zijn, wie er nog meer gevraagd is, of wat Podium Oost betaalt.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <div class="crumbs"><a class="linkbtn" href="../anna/uitvragen.html" data-page="uitvragen">← Uitvragen</a></div>
+      <div class="pagehead"><div><h1 id="title">Lowlands Opbouw</h1><div class="m" id="sub">Wacht op jouw antwoord</div></div></div>
+      <div class="notice" id="notice"></div>
+
+      <section class="card">
+        <div class="asker"><span class="pm" id="a-pm">AV</span>
+          <div class="b"><div class="t" id="a-who"></div><div class="m" id="a-meta"></div></div>
+          <div class="back" id="a-back"></div></div>
+        <div class="msg" id="a-msg"></div>
+        <div class="mean"><span class="tip" tabindex="0" data-help="ja-nee-andere-tijden">?<span class="tipbox" id="a-tip"></span></span>
+          <span id="a-mean"></span></div>
+      </section>
+
+      <div class="lay">
+        <div>
+          <section class="card" id="shifts">
+            <div class="ch"><h2>De shifts <span class="tip" tabindex="0" data-help="vraag-beantwoorden">?<span class="tipbox">Per shift Ja, Nee of Andere tijden. Je kunt ook een deel sturen en de rest later beantwoorden.</span></span></h2><div class="tools" id="tools"><button class="btn sm" type="button" onclick="all_('ja')">Alles ja</button><button class="btn sm" type="button" onclick="all_('nee')">Alles nee</button></div></div>
+            <div id="rows"></div>
+            <div class="only">Alleen jij ziet of je vrij bent of waarmee het botst. <span id="a-only"></span> <span class="tip" tabindex="0" data-help="agenda-hints">?<span class="tipbox">Je bent vrij of Botst met je agenda komt uit je eigen agenda en je klussen. Je leverancier ziet alleen dat je die dag bezet bent.</span></span></div>
+          </section>
+
+          <div class="sticky" id="bar"><span><b id="cnt">0 van 3 beantwoord</b> <span class="m" id="cntm">· je kunt ook een deel sturen</span></span><button class="btn primary" id="send" type="button" disabled>Antwoord versturen</button></div>
+        </div>
+
+        <div class="side2">
+          <section class="card">
+            <div class="ch"><h2>Wat er al staat</h2></div>
+            <div class="cal" id="cal"></div>
+          </section>
+        </div>
+      </div>
+
+      <div class="dev"><b>Hoe antwoorden werkt voor Anna</b>
+        <ul>
+          <li>Ja en Nee zijn even groot. Nee is gewoon, zonder reden. Andere tijden opent twee velden.</li>
+          <li>Geen blok Voorwaarden en geen Vastgehouden tot: Anna staat op de loonlijst en spreekt haar loon met Alexandra af.</li>
+          <li>Na Antwoord versturen staat er per shift wat ze zei. Aanpassen kan tot Alexandra haar naam doorstuurt; daarna loopt het via een bericht aan Alexandra.</li>
+          <li>Een pagina voor elke vraag: <b>?u=wc</b> is de vraag van Joost (Winterconcert, een shift, zonder Alles ja), <b>?u=fz</b> is beantwoord en doorgestuurd (alleen lezen, met een link naar een bericht aan Alexandra), <b>?u=ar</b> en <b>?u=bf</b> zijn afgerond met Dit keer niet. Zonder ?u= de vraag van Lowlands Opbouw.</li>
+          <li>Een botsing uit haar eigen agenda toont alleen de tijd en de naam van de agenda. Alexandra ziet dat Anna die dag bezet is, niet waarom.</li>
+          <li><b>Te bespreken:</b> moet Alexandra ook zien dat Anna's ja op do 4 feb maar tot 12:30 is? Ik stel voor van wel, net als Andere tijden bij een zzp'er.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script>
+  // Anna's world: Monday 4 January 2027. One page for every question; ?u= says which one.
+  const AV={pm:'AV',name:'Alexandra',full:'Alexandra Vlad, Vlad Crew',tip:'Je staat bij Vlad Crew op de loonlijst. Je hebt geen eigen voorwaarden: wat je verdient, spreek je met Alexandra af. Zij laat je weten of je gaat.'};
+  const JD={pm:'JD',name:'Joost',full:'Joost van Dam, Licht &amp; Klank',tip:'Je staat bij Licht &amp; Klank op de loonlijst. Je hebt geen eigen voorwaarden: wat je verdient, spreek je met Joost af. Hij laat je weten of je gaat.'};
+  const U={
+    lo:{by:AV, title:'Lowlands Opbouw', client:'Podium Oost', meta:'Lowlands Opbouw · voor Podium Oost · Evenemententerrein, Biddinghuizen · Podiumbouwer', back:['Antwoord graag voor wo 6 jan','dan stuurt Alexandra de namen door'],
+      msg:'Hoi Anna, Podium Oost bouwt in februari alvast de grote podia voor Lowlands. Drie dagen buiten, dus warme kleren mee. Kun je?',
+      shifts:[['Dinsdag 2 februari','07:00 tot 17:00','Opbouw · Hoofdpodium · Podiumbouwer',['free','Je bent vrij'],['08:00','17:00']],
+              ['Woensdag 3 februari','07:00 tot 17:00','Opbouw · Hoofdpodium · Podiumbouwer',['free','Je bent vrij'],['08:00','17:00']],
+              ['Donderdag 4 februari','07:00 tot 15:00','Opbouw · Tweede podium · Podiumbouwer',['clash','Botst met je eigen agenda: iCloud, bezet van 13:00 tot 15:00'],['07:00','12:30']]],
+      cal:[['ma','1',[['own','Bezet · iCloud<br>de hele dag']]],['di','2',[['ask','07:00 tot 17:00 · Lowlands Opbouw<br>Biddinghuizen · deze vraag']]],['wo','3',[['ask','07:00 tot 17:00 · Lowlands Opbouw<br>Biddinghuizen · deze vraag']]],['do','4',[['ask','07:00 tot 15:00 · Lowlands Opbouw<br>Biddinghuizen · deze vraag'],['own','13:00 tot 15:00 · Bezet<br>iCloud']]]]},
+    wc:{by:JD, title:'Winterconcert', client:'Expo Events', meta:'Winterconcert · voor Expo Events · Martiniplaza, Groningen · Licht en geluid', back:['Antwoord graag voor vr 8 jan','dan stuurt Joost de namen door'],
+      msg:'Hoi Anna, Expo Events doet op za 30 jan het Winterconcert in Groningen. Licht en geluid, net als bij Gala Noord. Kun je?',
+      shifts:[['Zaterdag 30 januari','12:00 tot 23:30','Opbouw en show · Grote zaal · Licht en geluid',['free','Je bent vrij'],['12:00','23:30']]],
+      cal:[['vr','29',[['free','Niets']]],['za','30',[['ask','12:00 tot 23:30 · Winterconcert<br>Groningen · deze vraag']]],['zo','31',[['own','Vaste regel<br>op zondag niet']]]]},
+    fz:{by:AV, title:'Festival Zuid', client:'Meers EventSupport', meta:'Festival Zuid · voor Meers EventSupport · Klokgebouw, Eindhoven · Podiumbouwer', back:['Je naam is doorgestuurd','Meers kiest nog'], state:'sent',
+      msg:'Hoi Anna, Meers zoekt podiumbouwers voor Festival Zuid in het Klokgebouw. Drie dagen, vr 15 tot zo 17 jan. Kun je?',
+      notice:'<b>Alexandra stuurde je naam door voor vr 15 en za 16 jan.</b> Meers kiest nog. Kiezen ze jou, dan zet Alexandra je op de klus en staat hij in je agenda. Iets veranderd? <a class="linkbtn" href="../anna/berichten.html#av">Stuur Alexandra een bericht</a>',
+      shifts:[['Vrijdag 15 januari','07:30 tot 19:00','Opbouw · Hal 2 · Podiumbouwer',['free','Je bent vrij'],null,'ja'],
+              ['Zaterdag 16 januari','09:00 tot 23:00','Show en afbouw · Hal 2 · Podiumbouwer',['free','Je bent vrij'],null,'ja'],
+              ['Zondag 17 januari','08:00 tot 16:00','Afbouw · Hal 2 · Podiumbouwer',['clash','Botst met je vaste regel: op zondag niet'],null,'nee']],
+      cal:[['vr','15',[['held','07:30 tot 19:00 · Festival Zuid<br>je naam is doorgestuurd']]],['za','16',[['held','09:00 tot 23:00 · Festival Zuid<br>je naam is doorgestuurd']]],['zo','17',[['own','Vaste regel<br>op zondag niet']]]]},
+    ar:{by:AV, title:'Andre Rieu', client:'Meers EventSupport', meta:'Andre Rieu · voor Meers EventSupport · MECC, Maastricht · Podiumbouwer', back:['Dit keer niet','Alexandra stuurde iemand anders'], state:'closed',
+      msg:'Hoi Anna, voor Andre Rieu in het MECC zoek ik nog een podiumbouwer, ma 11 tot wo 13 jan. Kun je?',
+      notice:'<b>Dit keer niet.</b> Alexandra stuurde iemand anders voor Andre Rieu. Je hoeft niets te doen.',
+      shifts:[['Maandag 11 januari','08:00 tot 18:00','Opbouw · Podiumbouwer',['clash','Botst met je eigen agenda: iCloud, de hele dag'],null,'nee'],
+              ['Dinsdag 12 januari','08:00 tot 18:00','Show · Podiumbouwer',['free','Je bent vrij'],null,'ja'],
+              ['Woensdag 13 januari','08:00 tot 18:00','Afbouw · Podiumbouwer',['free','Je bent vrij'],null,'ja']],
+      cal:[['ma','11',[['own','Bezet · iCloud<br>de hele dag']]],['di','12',[['free','Niets']]],['wo','13',[['free','Niets']]]]},
+    bf:{by:AV, title:'Bierfeest', client:'Licht &amp; Co', meta:'Bierfeest · voor Licht &amp; Co · Venlo · Podiumbouwer', back:['Dit keer niet','Alexandra stuurde iemand anders'], state:'closed',
+      msg:'Hoi Anna, Licht &amp; Co vraagt een podiumbouwer voor het Bierfeest in Venlo, za 12 dec. Kun je?',
+      notice:'<b>Dit keer niet.</b> Alexandra stuurde iemand anders voor het Bierfeest. Je hoeft niets te doen.',
+      shifts:[['Zaterdag 12 december','10:00 tot 22:00','Opbouw en show · Podiumbouwer',['free','Je bent vrij'],null,'ja']],
+      cal:[['za','12',[['free','Niets']]]]}
+  };
+  const key=new URLSearchParams(location.search).get('u'), Q=U[key]||U.lo, by=Q.by, n=Q.shifts.length;
+  document.title='Kordis · '+Q.title.replace('&amp;','&')+' (proef)';
+  document.getElementById('title').innerHTML=Q.title;
+  document.getElementById('a-pm').textContent=by.pm;
+  document.getElementById('a-who').textContent=by.name+' vraagt of je kunt';
+  document.getElementById('a-meta').innerHTML=Q.meta;
+  document.getElementById('a-back').innerHTML='<b>'+Q.back[0]+'</b>'+Q.back[1];
+  document.getElementById('a-msg').innerHTML=Q.msg+'<div class="w">'+by.full+'</div>';
+  document.getElementById('a-tip').innerHTML=by.tip;
+  document.getElementById('a-mean').innerHTML='<b>Je antwoord gaat naar '+by.name+'.</b> Zeg je ja, dan stuurt '+(by===JD?'hij':'ze')+' je naam misschien door naar '+Q.client+'. Kiezen ze jou, dan zet '+by.name+' je op de klus en staat hij in je agenda.';
+  document.getElementById('a-only').textContent=by.name+' ziet je antwoord, en of je die dag bezet bent, maar niet wat er in je agenda staat.';
+  document.getElementById('rows').innerHTML=Q.shifts.map((x,i)=>`<div class="dayh">${x[0]}</div>
+    <div class="srow" data-i="${i}"><div class="top2"><div class="b"><div class="tm">${x[1]}</div><div class="m">${x[2]}</div>
+      <div class="hint ${x[3][0]}"><i></i>${x[3][1]}</div></div>
+      <div class="ans"><button type="button" data-a="ja">Ja</button><button type="button" data-a="nee">Nee</button><button type="button" class="other" data-a="ander">Andere tijden</button></div></div>
+      <div class="alt"><label>Begin<input type="text" value="${(x[4]||[])[0]||''}"></label><label>Eind<input type="text" value="${(x[4]||[])[1]||''}"></label><span class="m">Gevraagd: ${x[1]}</span></div>
+      <div class="done"></div></div>`).join('');
+  document.getElementById('cal').innerHTML=Q.cal.map(c=>`<div class="cd"><div class="dn"><span>${c[0]}</span><b>${c[1]}</b></div><div style="flex:1">${c[2].map(e=>`<span class="ce ${e[0]}">${e[1]}</span>`).join('')}</div></div>`).join('');
+  const S=Q.shifts.map(x=>({a:x[5]||null}));
+  const rows=[...document.querySelectorAll('.srow')];
+  function draw(){
+    rows.forEach((r,i)=>{
+      r.querySelectorAll('.ans button').forEach(b=>b.classList.toggle('on',b.dataset.a===S[i].a));
+      r.querySelector('.alt').classList.toggle('on',S[i].a==='ander');
+    });
+    const c=S.filter(s=>s.a).length;
+    document.getElementById('cnt').textContent=c+' van '+n+' beantwoord';
+    document.getElementById('cntm').textContent= c===n?'· klaar om te versturen':n>1?'· je kunt ook een deel sturen':'';
+    document.getElementById('send').disabled=!c;
+  }
+  rows.forEach((r,i)=>r.querySelectorAll('.ans button').forEach(b=>b.onclick=()=>{S[i].a=S[i].a===b.dataset.a?null:b.dataset.a;draw();}));
+  function all_(a){S.forEach(s=>s.a=a);draw();}
+  if(n<2) document.getElementById('tools').style.display='none';
+  // Shows what was answered. Before the name is passed on, every shift can be changed here.
+  function showSent(canEdit){
+    rows.forEach((r,i)=>{
+      const a=S[i].a, d=r.querySelector('.done'); r.classList.add('sent');
+      const alt=r.querySelectorAll('.alt input');
+      d.innerHTML = a==='ja' ? '<span class="pill p-brand">Ja</span>'
+        : a==='ander' ? '<span class="pill p-brand">Ja, van '+alt[0].value+' tot '+alt[1].value+'</span>'
+        : a==='nee' ? '<span class="pill p-grey">Nee</span>' : '<span class="pill p-grey">Nog niet beantwoord</span>';
+      if(canEdit) d.innerHTML+=' <button class="linkbtn" type="button" onclick="edit('+i+')">'+(a?'Antwoord aanpassen':'Nu antwoorden')+'</button>';
+    });
+    document.getElementById('bar').style.display='none';
+    document.getElementById('tools').style.display='none';
+  }
+  document.getElementById('send').onclick=()=>{
+    showSent(true);
+    const yes=S.some(s=>s.a==='ja'||s.a==='ander');
+    const nt=document.getElementById('notice'); nt.classList.add('on');
+    nt.innerHTML = yes ? '<b>'+by.name+' heeft je antwoord.</b> Kiest '+Q.client+' jou, dan zet '+by.name+' je op de klus. Je krijgt dan een melding en de klus staat in je agenda.'
+      : '<b>'+by.name+' heeft je antwoord.</b> '+(by===JD?'Hij':'Ze')+' weet dat je niet kunt.';
+    document.getElementById('sub').textContent = yes?'Wacht op '+by.name:'Je kon niet';
+    window.scrollTo({top:0,behavior:'smooth'});
+  };
+  function edit(i){ rows[i].classList.remove('sent'); document.getElementById('bar').style.display=''; if(n>1) document.getElementById('tools').style.display=''; draw(); }
+  if(Q.state){
+    showSent(false);
+    const nt=document.getElementById('notice'); nt.classList.add('on'); nt.innerHTML=Q.notice;
+    document.getElementById('sub').textContent=Q.state==='sent'?'Je naam is doorgestuurd · Meers kiest nog':'Afgerond · '+Q.back[0];
+  }
+  draw();
+</script>
+</body>
+</html>

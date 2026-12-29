@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Startpunt van een zzp'er (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  /* Wat op je wacht zoals bij het bedrijf: een knop met een werkwoord per regel. */
+  body.e .wait{margin-bottom:24px}
+  body.e .wait [hidden]{display:none}
+  body.e .wait .task{gap:12px}
+  body.e .wait .task .pill{margin-left:0;flex:none;min-width:104px;justify-content:center}
+  body.e .wait .task .btn{flex:none;min-width:104px;justify-content:center;text-align:center;margin-left:0}
+  body.e .wait .lempty{padding:18px 20px;color:var(--ink-2);font-size:13.5px}
+  body.e .wait .viewall span{margin-left:auto}
+  /* De twee weken: rustige dagen, Bezet in grijs in plaats van rood. */
+  body.e .twoweeks .week + .week{margin-top:8px}
+  body.e .twoweeks .day{display:block;color:inherit;text-decoration:none;border-color:var(--line-2);border-radius:10px}
+  body.e .twoweeks .day:hover{border-color:#cfcabe}
+  body.e .twoweeks .day.weekend{background:var(--sunken)}
+  body.e .ev.own{background:#ebe7dd;color:var(--ink-2)}
+  body.e .twoweeks .legend{flex-wrap:wrap;row-gap:6px}
+  body.e .proj{grid-template-columns:26px minmax(0,1fr) auto 64px}
+  body.e .proj .pct{text-align:right;color:var(--ink-2);font-size:13px;white-space:nowrap}
+  body.e .proj .pill{min-width:84px;justify-content:center}
+  @media (max-width:700px){
+    body.e .wait .task{flex-wrap:wrap;row-gap:8px}
+    body.e .wait .task .b{flex:1 1 100%}
+    body.e .wait .task .pill{min-width:0}
+    body.e .wait .task .btn{margin-left:auto}
+    body.e .twoweeks .ch .r{margin-left:0;width:100%}
+    body.e .twoweeks .week{grid-template-columns:minmax(0,1fr);gap:0;overflow:visible;border:1px solid var(--line-2);border-radius:10px}
+    body.e .twoweeks .day{display:flex;align-items:center;gap:10px;min-height:0;border:0;border-top:1px solid var(--line-2);border-radius:0;padding:8px 12px;flex-wrap:wrap}
+    body.e .twoweeks .day:first-child{border-top:0}
+    body.e .twoweeks .day.today{box-shadow:inset 3px 0 0 var(--brand)}
+    body.e .twoweeks .day .dn{width:24px;flex:none}
+    body.e .twoweeks .day .dn span + span{display:none}
+    body.e .twoweeks .day .dd{width:52px;flex:none}
+    body.e .twoweeks .day .ev{margin:0;max-width:100%}
+    body.e .proj{grid-template-columns:26px minmax(0,1fr) auto}
+    body.e .proj .pct{display:none}
+    body.e .linked{flex-wrap:wrap;row-gap:4px}
+    body.e .linked .ic{display:none}
+    body.e .linked .r{margin-left:0}
+  }
+</style>
+</head>
+<body class="e" data-party="sven" data-page="startpunt" data-title="Startpunt">
+<!--
+  Startpunt van een zzp'er zonder mensen. NIEUW: nu start een zzp'er op zijn paspoort (F1, ARCHITECTUUR
+  2.17). Voorstel: hij krijgt ook een Startpunt, met dezelfde opbouw als het bedrijf: wat op hem wacht,
+  zijn komende twee weken en zijn klussen. Het paspoort blijft in het menu onder Voor jou.
+  Waarom: in de nieuwe flow gebeurt er veel bij de zzp'er (uitvragen, vasthouden, navragen, wisselen),
+  en zijn agenda is de kern tegen dubbel boeken.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+
+      <div class="dev"><b>Over dit scherm</b>
+        Nieuw voor een zzp'er: nu begint hij op zijn paspoort. Hier ziet hij in een blik wat er van hem gevraagd wordt en wat er in zijn agenda staat, van alle opdrachtgevers samen. Elke regel gaat naar de plek waar hij het doet.
+        <p>Dezelfde opbouw als bij het bedrijf: de band, Wat op je wacht met een knop per regel, de cijfers, de twee weken, dan klussen en Recent.</p>
+        <p><b>Te bespreken:</b> Startpunt voor de zzp'er, of zijn agenda als eerste scherm?</p>
+      </div>
+
+      <div class="date">maandag 4 januari</div>
+      <div class="head">
+        <h1>Goedemorgen, Sven.</h1>
+        <div class="r"><a class="btn" href="../sven/agenda.html" data-page="agenda">Naar je agenda</a></div>
+      </div>
+
+      <div class="hero">
+        <div><b>Podium Oost vraagt of je kunt op do 14 en vr 15 jan.</b><span class="m">Bouwbeurs Utrecht · Podiumbouwer · antwoord graag voor wo 6 jan</span></div>
+        <a class="btn light" href="../sven/uitvraag.html" data-page="uitvraag">Antwoorden</a>
+      </div>
+
+      <!-- Wat op je wacht, direct onder de band, zoals bij het bedrijf. Elke regel heeft een knop met een werkwoord. -->
+      <section class="card wait">
+        <div class="ch"><h2>Wat op je wacht <span class="tip" tabindex="0" data-help="wat-op-je-wacht">?<span class="tipbox">Wat jij nu kunt doen, met een knop die het meteen opent. Is het gedaan, dan verdwijnt de regel vanzelf.</span></span></h2>
+          <div class="r"><select class="sel" id="waitf" aria-label="Welke taken"><option value="">Alles</option><option value="ask">Uitvraag</option><option value="swap">Wisselen</option><option value="sign">Tekenen</option><option value="pass">Paspoort</option><option value="exp">Loopt af</option><option value="other">Wacht op ander</option></select></div></div>
+        <div id="waitlist">
+          <div class="task" data-k="ask"><div class="b"><div class="t">Beantwoord de uitvraag van Podium Oost</div><div class="m">Bouwbeurs Utrecht · do 14 en vr 15 jan · antwoord graag voor wo 6 jan</div></div><span class="pill p-brand">Uitvraag</span><a class="btn sm" href="../sven/uitvraag.html" data-page="uitvraag">Antwoorden</a></div>
+          <div class="task" data-k="swap"><div class="b"><div class="t">Wil je op wo 13 jan wisselen naar Theater Tour?</div><div class="m">Meers EventSupport vraagt het · zelfde tijd · Rotterdam · hotel niet nodig</div></div><span class="pill p-brand">Wisselen</span><a class="btn sm" href="../sven/klus.html" data-page="klus">Antwoorden</a></div>
+          <div class="task" data-k="sign"><div class="b"><div class="t">Teken de opdrachtbevestiging van Meers EventSupport</div><div class="m">Andre Rieu · 3 shifts · Meers tekende al</div></div><span class="pill p-lila">Tekenen</span><a class="btn sm" href="../sven/tekenen.html#doc" data-page="tekenen">Tekenen</a></div>
+          <div class="task" data-k="sign"><div class="b"><div class="t">Teken de vaste afspraak met Licht &amp; Co</div><div class="m">Weekend en festivals · Mo Haddou tekende al</div></div><span class="pill p-lila">Tekenen</span><a class="btn sm" href="../sven/tekenen.html#lc" data-page="tekenen">Tekenen</a></div>
+          <div class="task" data-k="pass"><div class="b"><div class="t">Vul je ondernemersgegevens aan</div><div class="m">Twee vragen open · Meers EventSupport vraagt ze voor je dossier · houdt je klus niet tegen</div></div><span class="pill p-grey">Paspoort</span><a class="btn sm" href="../sven/paspoort.html#intake" data-page="paspoort">Aanvullen</a></div>
+          <div class="task" data-k="exp"><div class="b"><div class="t">Je VCA Basis verloopt op do 28 jan</div><div class="m">Over 24 dagen · Licht &amp; Co vraagt hem voor Lichtfestival op za 30 jan</div></div><span class="pill p-grey">Loopt af</span><a class="btn sm" href="../sven/paspoort.html#vca" data-page="paspoort">Vernieuwen</a></div>
+          <div class="task" data-k="other"><div class="b"><div class="t">Gaat Beurs Noord door op zo 17 jan?</div><div class="m">Kordis vroeg het gisteren aan Expo Events · Festival Zuid wacht op je antwoord voor zo 17</div></div><span class="pill p-grey">Wacht op ander</span><a class="btn sm ghost" href="../sven/uitvraag-festival.html" data-page="uitvraag-festival">Bekijken</a></div>
+          <div class="lempty" id="waitnone" hidden>Hier wacht nu niets.</div>
+        </div>
+        <div class="viewall"><span id="waitn">7 taken</span></div>
+      </section>
+
+      <div class="kpis">
+        <a class="card kpi" href="../sven/klussen.html" data-page="klussen">
+          <div class="l"><span class="sic"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span>Ingepland</div>
+          <div class="v">3</div><div class="s">shifts, komende 30 dagen</div></a>
+        <a class="card kpi" href="../sven/uitvragen.html" data-page="uitvragen">
+          <div class="l"><span class="sic"><svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg></span>Ja gezegd <span class="tip" tabindex="0" data-help="vasthouden">?<span class="tipbox">Je zei ja en houdt die shifts vast in je agenda. De planner kiest nog. Kiest hij je niet, dan komen ze vrij en krijg je bericht.</span></span></div>
+          <div class="v">3</div><div class="s">shifts, de planner kiest nog</div></a>
+        <a class="card kpi" href="../sven/uitvragen.html" data-page="uitvragen">
+          <div class="l"><span class="sic"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/></svg></span>Open uitvragen</div>
+          <div class="v">2</div><div class="s">eerste antwoord voor wo 6 jan</div></a>
+        <a class="card kpi" href="../sven/tekenen.html" data-page="tekenen">
+          <div class="l"><span class="sic"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span>Te ondertekenen</div>
+          <div class="v">2</div><div class="s">een opdrachtbevestiging en een vaste afspraak</div></a>
+      </div>
+
+      <!-- The next two weeks from his agenda: Kordis and his own linked agendas together. -->
+      <section class="card twoweeks">
+        <div class="ch"><h2>Je komende twee weken <span class="tip" tabindex="0" data-help="startpunt-twee-weken">?<span class="tipbox">Alles van al je opdrachtgevers samen, met je eigen agenda's. Van je eigen agenda ziet Kordis alleen dat je bezet bent, niet wat je doet.</span></span></h2>
+          <div class="r"><div class="legend" style="margin:0">
+            <span class="lg-ev"><i class="ev vast"></i>Vast</span><span class="lg-ev"><i class="ev voor"></i>Ingepland</span><span class="lg-ev"><i class="ev held"></i>Ja gezegd</span><span class="lg-ev"><i class="ev ask"></i>Gevraagd</span><span class="lg-ev"><i class="ev own"></i>Bezet</span>
+          </div></div></div>
+        <div class="cb">
+          <div class="week">
+            <a class="day today" href="../sven/agenda.html" data-page="agenda"><div class="dn"><span>ma</span><span>vandaag</span></div><div class="dd">4 jan</div></a>
+            <a class="day" href="../sven/agenda.html" data-page="agenda"><div class="dn"><span>di</span></div><div class="dd">5 jan</div></a>
+            <a class="day" href="../sven/agenda.html" data-page="agenda"><div class="dn"><span>wo</span></div><div class="dd">6 jan</div><span class="ev own">Bezet</span></a>
+            <a class="day" href="../sven/agenda.html" data-page="agenda"><div class="dn"><span>do</span></div><div class="dd">7 jan</div></a>
+            <a class="day" href="../sven/agenda.html" data-page="agenda"><div class="dn"><span>vr</span></div><div class="dd">8 jan</div></a>
+            <a class="day weekend" href="../sven/agenda.html" data-page="agenda"><div class="dn"><span>za</span></div><div class="dd">9 jan</div><span class="ev own">Bezet</span></a>
+            <a class="day weekend" href="../sven/agenda.html" data-page="agenda"><div class="dn"><span>zo</span></div><div class="dd">10 jan</div></a>
+          </div>
+          <div class="week">
+            <a class="day" href="../sven/klus.html" data-page="klus"><div class="dn"><span>ma</span></div><div class="dd">11 jan</div><span class="ev voor">Andre Rieu</span></a>
+            <a class="day" href="../sven/klus.html" data-page="klus"><div class="dn"><span>di</span></div><div class="dd">12 jan</div><span class="ev voor">Andre Rieu</span></a>
+            <a class="day" href="../sven/klus.html" data-page="klus"><div class="dn"><span>wo</span></div><div class="dd">13 jan</div><span class="ev voor">Andre Rieu</span></a>
+            <a class="day" href="../sven/uitvraag.html" data-page="uitvraag"><div class="dn"><span>do</span></div><div class="dd">14 jan</div><span class="ev ask">Bouwbeurs?</span></a>
+            <a class="day" href="../sven/uitvraag-festival.html" data-page="uitvraag-festival"><div class="dn"><span>vr</span></div><div class="dd">15 jan</div><span class="ev held">Festival Zuid</span><span class="ev ask">Bouwbeurs?</span></a>
+            <a class="day weekend" href="../sven/uitvraag-festival.html" data-page="uitvraag-festival"><div class="dn"><span>za</span></div><div class="dd">16 jan</div><span class="ev held">Festival Zuid</span></a>
+            <a class="day weekend" href="../sven/uitvraag-festival.html" data-page="uitvraag-festival"><div class="dn"><span>zo</span></div><div class="dd">17 jan</div><span class="ev held">Beurs Noord 08:00</span><span class="ev ask">Festival Zuid 18:00</span></a>
+          </div>
+        </div>
+        <div class="linked"><svg class="ic" width="14" height="14" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+          <span>Google gekoppeld: Privé en Werk tellen mee · iCloud Gezin via een adres · bijgewerkt 10 minuten geleden</span>
+          <span class="r"><a href="../sven/instellingen.html#agenda" data-page="instellingen">Agenda's beheren</a></span></div>
+      </section>
+
+      <div class="dev"><b>Hoe de twee weken werken</b>
+        <ul>
+          <li><b>Vast</b>: de planner heeft de planning bevestigd. <b>Ingepland</b>: de planner heeft je op een plek gezet, nog niet bevestigd. <b>Ja gezegd</b>: je houdt het vast, de planner kiest nog. <b>Gevraagd</b>: een uitvraag waar je nog niet op antwoordde, of waar je op terugkomt. <b>Bezet</b>: iets in je eigen agenda, grijs.</li>
+          <li>Een dag openen gaat naar Agenda; een dag met een klus naar de klus, een dag met een uitvraag naar die uitvraag.</li>
+          <li>Zeg je ja op iets dat botst met wat er al staat, dan zegt Kordis dat bij het antwoorden. Dubbel boeken kan, maar nooit zonder het te zien.</li>
+          <li>Op een telefoon: een dag per regel in plaats van zeven kolommen.</li>
+        </ul>
+      </div>
+
+      <div class="grid2">
+        <section class="card">
+          <div class="ch"><h2>Komende klussen</h2></div>
+          <div>
+            <a class="proj" href="../sven/klus.html" data-page="klus"><span class="pm" style="background:var(--brand)">AR</span><div><div class="t">Andre Rieu</div><div class="m">Meers EventSupport · ma 11 tot wo 13 jan · Maastricht</div></div><span class="pill p-grey">Ingepland</span><span class="pct">3 shifts</span></a>
+            <a class="proj" href="../sven/klus.html" data-page="klus"><span class="pm" style="background:var(--pink)">LF</span><div><div class="t">Lichtfestival</div><div class="m">Licht &amp; Co · za 30 jan · Venlo</div></div><span class="pill p-brand">Vast</span><span class="pct">1 shift</span></a>
+            <a class="proj" href="../sven/klus.html" data-page="klus"><span class="pm" style="background:var(--sky)">TT</span><div><div class="t">Theater Tour</div><div class="m">Meers EventSupport · wo 3 en do 4 feb · Rotterdam</div></div><span class="pill p-brand">Vast</span><span class="pct">2 shifts</span></a>
+          </div>
+          <div class="viewall"><a href="../sven/klussen.html" data-page="klussen">Alle klussen</a><span>3 komend</span></div>
+        </section>
+        <section class="card"><div class="ch"><h2>Recent</h2><div class="r"><a class="btn sm ghost" href="../sven/meldingen.html" data-page="meldingen">Alle meldingen</a></div></div>
+          <div>
+            <div class="act"><span class="c"></span><div class="b">Meers EventSupport vraagt of je op wo 13 jan wilt wisselen naar <a href="../sven/klus.html" data-page="klus">Theater Tour</a>.<div class="w">vandaag · 09:18</div></div></div>
+            <div class="act"><span class="c"></span><div class="b">Licht &amp; Co vraagt je handtekening voor de vaste afspraak <a href="../sven/tekenen.html#lc" data-page="tekenen">Weekend en festivals</a>.<div class="w">vandaag · 08:10</div></div></div>
+            <div class="act"><span class="c"></span><div class="b">Podium Oost vraagt of je kunt op <a href="../sven/uitvraag.html" data-page="uitvraag">Bouwbeurs Utrecht</a>.<div class="w">zo 3 jan · 18:02</div></div></div>
+            <div class="act"><span class="c"></span><div class="b">Meers EventSupport verschoof de opbouw van vr 15 jan op <a href="../sven/uitvraag-festival.html" data-page="uitvraag-festival">Festival Zuid</a> naar 07:30.<div class="w">zo 3 jan · 21:02</div></div></div>
+            <div class="act"><span class="c"></span><div class="b">Meers EventSupport zette je op <a href="../sven/klus.html" data-page="klus">Andre Rieu</a>, nog niet bevestigd.<div class="w">vr 1 jan · 10:05</div></div></div>
+          </div>
+        </section>
+      </div>
+
+      <div class="dev"><b>Wat op je wacht, voor een zzp'er</b>
+        <ul>
+          <li><b>Wisselen</b>: een planner vraagt of hij naar een ander project van hetzelfde bedrijf wil. Hij zegt ja of nee; tot hij ja zegt blijft hij waar hij stond. Hotel nodig of niet staat erbij.</li>
+          <li><b>Paspoort</b>: het dossier is werk van het bedrijf. Hier staat alleen wat hij zelf moet aanleveren, zoals zijn ondernemersgegevens. Het houdt geen klus tegen.</li>
+          <li>Elke regel heeft een knop met een werkwoord die het item zelf opent: <b>Antwoorden</b> de uitvraag of de klus, <b>Tekenen</b> het document, <b>Aanvullen</b> en <b>Vernieuwen</b> het venster in Paspoort. De keuze rechtsboven toont een soort.</li>
+          <li><b>Wacht op ander</b>: hij koos Ik kom erop terug. Zodra Expo Events antwoordt, verdwijnt de regel en krijgt hij een melding.</li>
+          <li>Te bespreken: moet hij een wisselvraag ook vanaf hier met Ja of Nee kunnen beantwoorden, zonder de klus te openen?</li>
+        </ul>
+      </div>
+
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script>
+  // De keuze bovenaan Wat op je wacht toont een soort; de telling onderaan volgt.
+  const wf = document.getElementById('waitf'), rows = [...document.querySelectorAll('#waitlist .task')];
+  function filterWait(){
+    const k = wf.value; let n = 0;
+    rows.forEach(r => { const on = !k || r.dataset.k === k; r.hidden = !on; if (on) n++; });
+    document.getElementById('waitnone').hidden = n > 0;
+    document.getElementById('waitn').textContent = n === 1 ? '1 taak' : n + ' taken';
+  }
+  wf.addEventListener('change', filterWait); filterWait();
+</script>
+</body>
+</html>

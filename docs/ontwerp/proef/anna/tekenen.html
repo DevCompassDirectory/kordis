@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Te ondertekenen (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  .tabs2{display:flex;gap:4px;margin:0 0 12px;border-bottom:1px solid var(--line-2);overflow-x:auto;scrollbar-width:none}
+  .tabs2::-webkit-scrollbar{display:none}
+  .tabs2 button{border:0;background:none;padding:10px 12px;font:inherit;font-size:14px;color:var(--ink-2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;display:inline-flex;gap:6px;align-items:center;white-space:nowrap;flex:none}
+  .tabs2 button.on{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
+  .tabs2 .n{font-size:11px;background:var(--brand-soft);color:var(--brand);border-radius:99px;padding:1px 7px;font-weight:700}
+  .srow{display:flex;gap:14px;align-items:center;padding:14px 16px;border-top:1px solid var(--line-2)}
+  .srow:first-child{border-top:0}
+  .srow .sic{flex:none}
+  .srow .b{flex:1;min-width:0}
+  .srow .t{font-weight:600}
+  .srow .m{font-size:12px;margin-top:2px}
+  .srow .r{flex:none;text-align:right;font-size:13px;color:var(--ink-2);display:flex;gap:10px;align-items:center}
+  .srow .r .stt{white-space:nowrap}
+  .empty{display:flex;gap:10px;align-items:center;padding:18px 16px;color:var(--ink-2);font-size:14px}
+  .view{display:none}
+  .view.on{display:block}
+  .crumbs{margin-bottom:6px}
+  .signer{display:flex;gap:10px;align-items:center;padding:12px 16px;border-top:1px solid var(--line-2)}
+  .signer:first-of-type{border-top:0}
+  .signer .av{width:30px;height:30px;font-size:11px}
+  .signer .b{flex:1}
+  .signer .st2{font-size:13px;color:var(--ink-2)}
+  @media (max-width:700px){.signer{flex-wrap:wrap}.signer .b{min-width:0}.signer .st2{flex-basis:100%;padding-left:40px;margin-top:-6px}}
+  .doctext{padding:16px 20px;font-size:14px;line-height:1.6;color:var(--ink);overflow-wrap:anywhere}
+  .doctext h3{font-size:14px;margin:16px 0 4px}
+  .doctext h3:first-child{margin-top:0}
+  .doctext p{margin:0 0 8px}
+  .nob{white-space:nowrap}
+  .signbox{padding:16px}
+  .signbox .nm{font-size:15px;font-weight:600;margin-bottom:10px}
+  .signbox label{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
+  .signbox label input{margin-top:3px}
+  .signbox .rec{font-size:12px;color:var(--ink-2);margin:12px 0 14px;line-height:1.5}
+  .signbox .btn.full{width:100%;justify-content:center}
+  .signbox .no{display:block;margin:10px auto 0;text-align:center}
+  .notice{padding:12px 16px;margin-bottom:14px;border:1px solid var(--line-2);background:var(--sunken);font-size:13px}
+  @media (max-width:700px){.srow{flex-wrap:wrap}.srow .r{width:100%;justify-content:space-between;padding-left:46px;text-align:left}}
+  body.e .tabs2{border-bottom-color:var(--line);margin-bottom:16px}
+  body.e .tabs2 button{padding:10px 2px;margin-right:18px}
+  body.e .tabs2 button.on{color:var(--ink);border-bottom-color:var(--brand)}
+  body.e .srow{padding:16px 20px}
+  body.e .srow .sic{background:var(--tint);color:var(--brand)}
+  body.e .signer{padding:12px 20px}
+  body.e .doctext{padding:18px 24px}
+  body.e .signbox{padding:18px 20px}
+  body.e .notice{border:1px solid var(--tint-line);background:var(--tint);border-radius:12px;padding:12px 18px;font-size:13.5px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  body.e .notice[hidden]{display:none}
+  body.e .notice .btn{margin-left:auto}
+  body.e .ch h2 .tip{vertical-align:-3px}
+  body.e h1 .tip{vertical-align:middle;position:relative;top:-3px}
+  body.e .vdlg textarea{width:100%;border:1px solid #d6d1c5;border-radius:9px;padding:9px 12px;font:inherit;font-size:14px;resize:vertical}
+  body.e .vdlg .note{font-size:13px;color:var(--ink-3);margin:10px 0 4px}
+  body.e .vdlg .kv{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 12px;font-size:13.5px;margin:0 0 10px}
+  body.e .vdlg .kv > span{color:var(--ink-3)}
+  body.e .vdlg .kv b{font-weight:550;color:var(--ink)}
+</style>
+</head>
+<body class="e" data-party="anna" data-page="tekenen" data-title="Te ondertekenen">
+<!--
+  G2 Te ondertekenen, voor Anna Bakker (op de loonlijst van Vlad Crew).
+  - Anna tekent geen opdrachtbevestiging en geen vaste afspraak: haar arbeidscontract met Vlad Crew staat buiten Kordis.
+  - Wel documenten van een project die iedereen op het terrein leest en tekent (E04-2), zoals een RI&E of een veiligheidsinstructie.
+  - Meers stuurt ze aan Alexandra; Alexandra stuurt ze door aan de mensen die ze noemt.
+  - Geen tab Wacht op een ander: Anna laat niemand tekenen.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+
+      <div class="view on" id="v-list">
+        <div class="pagehead"><div><h1>Te ondertekenen <span class="tip" tabindex="0" data-help="tekenen-lijst">?<span class="tipbox">Documenten van een project die je leest en tekent, zoals een RI&amp;E. Je arbeidscontract staat buiten Kordis.</span></span></h1><div class="m">1 wacht op jou</div></div></div>
+        <div class="tabs2" id="tabs">
+          <button class="on" data-t="mine">Wacht op mij <span class="n">1</span></button>
+          <button data-t="signed">Getekend <span class="n">1</span></button>
+        </div>
+        <section class="card" id="list"></section>
+      </div>
+
+      <div class="view" id="v-doc">
+        <div class="crumbs"><button class="linkbtn" type="button" onclick="show('list')">← Te ondertekenen</button></div>
+        <div class="pagehead">
+          <div><h1>RI&amp;E Festival Zuid</h1><div class="m">Meers EventSupport · via Vlad Crew · Klokgebouw, Eindhoven · vr 15 en za 16 jan 2027</div></div>
+          <div style="margin-left:auto" id="keepbtn"></div>
+        </div>
+        <div class="notice" id="docnote" hidden></div>
+        <section class="card">
+          <div class="ch"><h2>Wie het stuurde</h2></div>
+          <div class="signer"><span class="av av-brand">PM</span><div class="b"><div class="t">Pascal Meers</div><div class="m">Meers EventSupport · voor iedereen op Festival Zuid</div></div><span class="st2">Geplaatst op 2 jan 2027</span></div>
+          <div class="signer"><span class="av av-lila">AV</span><div class="b"><div class="t">Alexandra Vlad</div><div class="m">stuurde hem door aan jou</div></div><span class="st2">Doorgestuurd op 4 jan 2027</span></div>
+          <div class="signer"><span class="av av-pink">AB</span><div class="b"><div class="t">Anna Bakker</div><div class="m">jij</div></div><span class="st2" id="st-me">Nog niet getekend</span></div>
+        </section>
+        <section class="card">
+          <div class="ch"><h2>Het document</h2><div class="r"><button class="btn sm" type="button" onclick="proefSay('De pdf van de RI&amp;E staat in je downloads.')">Pdf downloaden</button></div></div>
+          <div class="doctext">
+            <h3>1. Waar dit over gaat</h3>
+            <p>De risico's bij de opbouw en afbouw van Festival Zuid in het Klokgebouw, Eindhoven, op <span class="nob">vrijdag 15</span> en <span class="nob">zaterdag 16 januari 2027</span>, en wat je doet om ze te beperken.</p>
+            <h3>2. Wat je draagt</h3>
+            <p>Veiligheidsschoenen S3 en een helm in de hal zolang er boven je gewerkt wordt. Werkhandschoenen bij het tillen van truss en podiumdelen.</p>
+            <h3>3. Werken op hoogte</h3>
+            <p>Alleen met een geldig certificaat Werken op hoogte en met valbeveiliging boven 2,5 meter. Onder een hoogwerker blijft niemand staan.</p>
+            <h3>4. Bij een ongeluk</h3>
+            <p>Bel de BHV van het Klokgebouw op het nummer op je pas, of 112. De verzamelplaats is het plein voor de hoofdingang.</p>
+            <h3>5. Op het terrein</h3>
+            <p>Geen alcohol of drugs. Roken alleen op de plek buiten bij laadperron 2.</p>
+          </div>
+        </section>
+        <section class="card" id="signcard">
+          <div class="ch"><h2>Ondertekenen <span class="tip" tabindex="0" data-help="document-tekenen">?<span class="tipbox">Je tekent dat je het document las. Kordis legt je naam, het moment en een vingerafdruk van de tekst vast.</span></span></h2></div>
+          <div class="signbox">
+            <div class="nm">Anna Bakker</div>
+            <label><input type="checkbox" id="agree"> Ik heb de RI&amp;E gelezen.</label>
+            <div class="rec">Kordis legt vast: je naam, het moment van tekenen en een vingerafdruk van precies deze tekst. Daarna verandert het document niet meer.</div>
+            <button class="btn primary full" id="signbtn" disabled onclick="sign()">Ondertekenen</button>
+            <button class="linkbtn no" type="button" onclick="document.getElementById('dlg-no').showModal()">Ik teken niet</button>
+          </div>
+        </section>
+      </div>
+
+      <dialog id="dlg-no" class="vdlg" style="width:min(500px,92vw)"><div class="dh">Ik teken niet <span class="tip" tabindex="0" data-help="niet-tekenen">?<span class="tipbox">Je hoeft niet te tekenen. Alexandra en het bedrijf zien dat je het niet doet, en Alexandra neemt contact met je op.</span></span></div><div class="db">
+        <p>Alexandra en Meers EventSupport zien dat je niet tekent, met je reden. Alexandra neemt contact met je op.</p>
+        <label class="field"><span>Waarom teken je niet? <span class="m" style="font-weight:400;margin-left:6px">mag, hoeft niet</span></span><textarea rows="3" id="no-why"></textarea></label>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="no-ok">Ik teken niet</button></div></dialog>
+
+      <dialog id="dlg-view" class="vdlg" style="width:min(520px,92vw)"><div class="dh" id="v-h"></div><div class="db">
+        <div class="kv" id="v-kv"></div>
+        <p class="note">Wat je tekende, verandert niet meer. Kordis bewaart het bij het project.</p>
+      </div><div class="df"><button class="btn" type="button" onclick="proefSay('De pdf staat in je downloads.')">Pdf downloaden</button><button class="btn primary" type="button" data-close>Sluiten</button></div></dialog>
+
+      <div class="dev"><b>Hoe Te ondertekenen werkt bij Anna</b>
+        <ul>
+          <li>Anna tekent alleen documenten van een project, zoals deze RI&amp;E. Een opdrachtbevestiging tekent ze niet: ze werkt op de loonlijst van Vlad Crew.</li>
+          <li>Meers ziet per persoon wie heeft getekend, ook de mensen van Vlad Crew. Alexandra ziet het voor haar eigen mensen.</li>
+          <li>Wat ze tekent, gaat niet in een dossier: het is geen afspraak over het werk, alleen dat ze het las.</li>
+          <li>Bekijken opent een venster met wat ze tekende: van wie, welk project, wanneer en de vingerafdruk. Ik teken niet opent een venster met een reden die mag. Na tekenen staat er een knop terug naar de lijst.</li>
+          <li><b>Te bespreken:</b> Meers koos nog niet voor Anna op Festival Zuid. Stuurt Alexandra de RI&amp;E al door aan iedereen die ze noemde, of pas als Meers kiest? Ik stel voor: al wel, dan staat het klaar.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script>
+  const DOC='<span class="sic" style="background:var(--brand-soft);color:var(--brand)"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg></span>';
+  const PEN='<span class="sic" style="background:var(--lila-bg);color:var(--lila)"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span>';
+  const R={
+    mine:[['RI&amp;E Festival Zuid','Meers EventSupport · via Alexandra Vlad','Doorgestuurd op 4 jan 2027 · lees voor vr 15 jan','<button class="btn primary sm" onclick="show(\'doc\')">Lezen en tekenen</button>']],
+    signed:[['Veiligheidsinstructie Winterfair','Meers EventSupport · via Alexandra Vlad','Getekend op 16 dec 2026','<button class="btn sm" type="button" onclick="view(\'wf\')">Bekijken</button>']]
+  };
+  const EMPTY={mine:'Er wacht niets op je handtekening.',signed:'Je hebt nog niets getekend.'};
+  function draw(t){const rows=R[t]; document.getElementById('list').innerHTML=rows.length?rows.map(r=>`<div class="srow">${t==='mine'?PEN:DOC}<div class="b"><div class="t">${r[0]}</div><div class="m">${r[1]}</div><div class="m">${r[2]}</div></div><div class="r">${r[3]}</div></div>`).join(''):`<div class="empty">${PEN}${EMPTY[t]}</div>`;}
+  document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button'); if(!b) return; document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b)); draw(b.dataset.t);};
+  function show(v){document.getElementById('v-list').classList.toggle('on',v==='list'); document.getElementById('v-doc').classList.toggle('on',v==='doc'); scrollTo(0,0);}
+  document.getElementById('agree').onchange=e=>document.getElementById('signbtn').disabled=!e.target.checked;
+  function sign(){
+    document.getElementById('st-me').textContent='Getekend op 4 jan 2027';
+    document.getElementById('signcard').hidden=true;
+    const n=document.getElementById('docnote'); n.hidden=false; n.innerHTML='<span><b>Getekend.</b> Alexandra en Meers zien dat je de RI&amp;E hebt gelezen.</span><button class="btn sm" type="button" onclick="show(\'list\')">Terug naar Te ondertekenen</button>';
+    R.signed.unshift(['RI&amp;E Festival Zuid','Meers EventSupport · via Alexandra Vlad','Getekend op 4 jan 2027','<button class="btn sm" type="button" onclick="view(\'fz\')">Bekijken</button>']); R.mine.shift(); draw(document.querySelector('#tabs button.on').dataset.t);
+    document.querySelector('#tabs [data-t="mine"] .n').textContent='0'; document.querySelector('#tabs [data-t="signed"] .n').textContent='2';
+    document.querySelector('#v-list .pagehead .m').textContent='Er wacht niets op jou';
+  }
+  // Bekijken: what was signed, with when and the fingerprint.
+  const V={wf:['Veiligheidsinstructie Winterfair',[['Van','Meers EventSupport, via Alexandra Vlad'],['Project','Winterfair, Brabanthallen, Den Bosch'],['Getekend','16 dec 2026 om 19:42'],['Vingerafdruk','7c1e 90ab 3f22 d4e8']]],
+           fz:['RI&amp;E Festival Zuid',[['Van','Meers EventSupport, via Alexandra Vlad'],['Project','Festival Zuid, Klokgebouw, Eindhoven'],['Getekend','4 jan 2027'],['Vingerafdruk','a3f9 12cd 77e0 5b41']]]};
+  function view(k){const v=V[k]; document.getElementById('v-h').innerHTML=v[0]; document.getElementById('v-kv').innerHTML=v[1].map(r=>`<span>${r[0]}</span><b>${r[1]}</b>`).join(''); document.getElementById('dlg-view').showModal();}
+  document.getElementById('no-ok').onclick=()=>{document.getElementById('dlg-no').close(); document.getElementById('st-me').textContent='Tekent niet'; document.getElementById('signcard').hidden=true; const n=document.getElementById('docnote'); n.hidden=false; n.innerHTML='<span><b>Je tekent niet.</b> Alexandra krijgt een melding en neemt contact met je op.</span><button class="btn sm" type="button" onclick="show(\'list\')">Terug naar Te ondertekenen</button>';};
+  function pick(t){document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===t)); draw(t);}
+  draw('mine');
+  if(location.hash==='#doc') show('doc');
+  if(location.hash==='#getekend'){ pick('signed'); view('wf'); }
+  addEventListener('hashchange',()=>show(location.hash==='#doc'?'doc':'list'));
+</script>
+</body>
+</html>

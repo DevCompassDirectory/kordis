@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Dossier Kees Bos (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  .phd{display:flex;gap:14px;align-items:center;margin:4px 0 16px;flex-wrap:wrap}
+  .phd .av{width:52px;height:52px;font-size:17px}
+  .phd h1{margin:0;font-size:22px}
+  .phd > div:nth-child(2){min-width:0;flex:1 1 280px}
+  .phd .acts{margin-left:auto;display:flex;gap:8px}
+  .crumbs{display:flex;gap:16px;flex-wrap:wrap}
+  details.acc{border-top:1px solid var(--line-2)}
+  details.acc:first-of-type{border-top:0}
+  details.acc > summary{list-style:none;display:flex;gap:12px;align-items:center;padding:13px 16px;cursor:pointer}
+  details.acc > summary::-webkit-details-marker{display:none}
+  details.acc > summary:hover .t{color:var(--brand)}
+  details.acc > summary .chev{flex:none;transition:transform .15s;color:var(--ink-3)}
+  details.acc[open] > summary .chev{transform:rotate(90deg)}
+  details.acc > summary .r{margin-left:auto;flex:none}
+  details.acc .body{padding:0 16px 14px 42px}
+  .gsum{font-size:12px;color:var(--ink-2);padding:10px 16px;border-bottom:1px solid var(--line-2);background:var(--sunken)}
+  .dirm{display:none}
+  .dir{font-size:12px;color:var(--ink-2);white-space:nowrap}
+  .gp-employment .dir{color:var(--ink);font-weight:600}
+  .gp-employment .dir::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink);margin-right:6px;vertical-align:1px}
+  .qa{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line-2);font-size:13px}
+  .qa:first-child{border-top:0}
+  .qn{color:var(--ink-3);font-size:12px;padding-top:1px}
+  .qq{color:var(--ink-2)}
+  .qv{margin-top:2px;font-weight:500}
+  .qo{margin-top:4px;font-size:12px;color:var(--ink-3)}
+  .outc{padding:16px}
+  .outc .out{font-size:13px;padding:4px 12px}
+  .outc .s{margin:10px 0 0;font-size:14px}
+  .outc .s b{font-weight:600}
+  .outc .meta{margin-top:10px;font-size:12px;color:var(--ink-2)}
+  details.why > summary{list-style:none;cursor:pointer;padding:12px 16px;border-top:1px solid var(--line-2);font-size:13px;color:var(--brand);display:flex;gap:8px;align-items:center}
+  details.why > summary::-webkit-details-marker{display:none}
+  details.why .w{padding:0 16px 14px 38px;font-size:13px;color:var(--ink-2);line-height:1.55}
+  .att{padding:14px 16px;font-size:13px}
+  .att .lbl{font-size:12px;color:var(--ink-3);margin:12px 0 4px}
+  .att .lbl:first-child{margin-top:0}
+  .clause{border-left:3px solid var(--brand);background:var(--brand-soft);padding:10px 12px;margin-top:4px}
+  .clause .inc{margin-top:8px;font-size:12px;color:var(--brand);font-weight:600}
+  .sub3 .lbl{font-size:12px;color:var(--ink-3);padding:12px 16px 4px}
+  .sub3 .kv{padding-top:0}
+  .docr{display:flex;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line-2)}
+  .docr:first-of-type{border-top:0}
+  .docr .b{flex:1;min-width:0}
+  .docr .t{font-weight:600;font-size:14px}
+  .docr .m{font-size:12px}
+  @media (max-width:700px){.phd .acts{margin-left:0;width:100%}.phd .acts .btn{flex:1}details.acc .body{padding-left:16px}details.acc > summary .r{display:none}.dirm{display:inline !important}.qa{grid-template-columns:1fr;gap:2px}}
+  .layout > div{min-width:0}
+  @media (max-width:700px){.docr{flex-wrap:wrap}.docr .b{flex:1 1 100%}}
+  .out-tw{color:#8A3F12;background:#FBE9DD;border-color:#E9B48F}
+  .stbanner{display:flex;gap:12px;align-items:center;padding:12px 16px;margin:0 0 14px;border:1px solid var(--line-2);background:var(--sunken);font-size:13px;border-radius:10px}
+  .stbanner .b{flex:1;min-width:0}
+  .stbanner .btn{flex:none}
+  .muted-gp .dir{color:var(--ink-3)}
+  #dlg-lock .opt .r{text-align:right}
+  #dlg-lock .chk{margin-top:14px;align-items:flex-start;color:var(--ink)}
+  #dlg-lock .chk input{margin-top:2px}
+  @media (max-width:700px){.stbanner{flex-wrap:wrap}.stbanner .btn{width:100%;justify-content:center}}
+  body.e .vdlg .opt{align-items:flex-start;cursor:pointer}
+  body.e .vdlg .opt b{color:var(--ink);font-weight:600}
+  body.e .vdlg input[type=radio]{margin-top:3px;accent-color:var(--brand);flex:none}
+  body.e .vdlg .fl{font-size:13px;font-weight:500;color:var(--ink);margin:4px 0 4px}
+  body.e .vdlg .note{font-size:13px;color:var(--ink-3);margin:12px 0 6px}
+  body.e .fpick{display:flex;gap:10px;align-items:center;border:1px dashed var(--line);background:var(--sunken);border-radius:9px;padding:10px 12px;margin:0 0 12px}
+  body.e .fpick .fn{flex:1;min-width:0;font-size:13px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  body.e .fpick.has{border-style:solid;background:#fff}
+  body.e .fpick.has .fn{color:var(--ink);font-weight:500}
+  body.e .fpick .ico{flex:none;font-size:10px;font-weight:700;color:var(--brand);background:var(--brand-soft);border-radius:6px;padding:4px 6px}
+  body.e #wd-other{margin:6px 0 4px 26px;width:calc(100% - 26px)}
+  body.e #wd-other[hidden],body.e #docadd[hidden]{display:none}
+</style>
+</head>
+<body class="e" data-party="bedrijf" data-page="dossier" data-title="Dossier">
+<!--
+  E8 Dossierdetail. Bron: E08-dossierdetail.md en KORDIS-DOSSIER.md 3, 4 en 10.5.
+  Een pagina, de stand uit ?d=: mark (afgerond, klaar om vast te leggen), sven (concept, nog af te ronden), kees (rond, het voorbeeld
+  van Kerstmarkt Noord). Zonder ?d= kees. De andere dossiers uit de lijst Dossiers hebben ook hun eigen ?d=.
+  - De uitkomst is een telling van richtingen, geen score, berekend uit de antwoorden (DOSSIER 4.1 en 4.2). De zin eronder uit 4.3.
+  - Groen en oranje alleen bij de uitkomst. De richting per gezichtspunt staat in woorden, met een donkere stip bij richting dienstbetrekking.
+  - Alleen wat richting dienstbetrekking wijst, staat open.
+  - Bij elk antwoord de herkomst: overgenomen van de rol, afgeweken met de toelichting, of per persoon beantwoord.
+  - Vastleggen en laten tekenen (29-12, Pascal) is een knop: in een keer vastgelegd, de planner tekent meteen, de zzp'er krijgt het verzoek.
+  - Vastgelegd en getekend heeft geen melding onder de kop: wie vastlegde staat bij de uitkomst, de handtekeningen bij het document.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <div class="crumbs" id="crumbs"></div>
+      <div class="phd">
+        <span class="av av-sky" id="h-av"></span>
+        <div>
+          <h1 id="h-title"></h1>
+          <div class="m" id="h-sub"></div>
+        </div>
+        <div class="acts" id="h-acts"></div>
+      </div>
+      <div id="stbanner"></div>
+
+      <div class="layout">
+        <div>
+          <section class="card" id="c-out"></section>
+          <section class="card" id="c-att" hidden></section>
+          <section class="card">
+            <div class="ch"><h2>De negen gezichtspunten</h2></div>
+            <div class="gsum" id="gsum"></div>
+            <div id="gps"></div>
+          </section>
+          <section class="card">
+            <div class="ch"><h2>De afspraken</h2></div>
+            <div class="kv" id="kv-agr"></div>
+          </section>
+          <section class="card sub3">
+            <div class="ch"><h2>Certificaten en intake</h2><span class="muted" id="cert-when"></span></div>
+            <div id="cert"></div>
+          </section>
+          <section class="card">
+            <div class="ch"><h2>Documenten</h2><button class="linkbtn" type="button" style="margin-left:auto" id="docadd">Toevoegen</button></div>
+            <div id="docs"></div>
+          </section>
+        </div>
+
+        <div>
+          <section class="card">
+            <div class="ch"><h2>Dit dossier</h2></div>
+            <div class="kv" id="kv-this"></div>
+          </section>
+          <section class="card">
+            <div class="ch"><h2>De uitvraag</h2></div>
+            <div class="kv" id="kv-ask"></div>
+          </section>
+          <section class="card">
+            <div class="ch"><h2 id="p-name"></h2></div>
+            <div style="padding:12px 16px;font-size:13px" id="p-links"></div>
+          </section>
+        </div>
+      </div>
+
+      <div class="dev"><b>Hoe een dossier werkt</b>
+        <ul>
+          <li>Een pagina voor elk dossier, met de stand uit de link: <a href="dossier.html?d=mark">?d=mark</a> is afgerond en klaar om vast te leggen, <a href="dossier.html?d=sven">?d=sven</a> is een concept dat nog afgerond moet worden, <a href="dossier.html?d=kees">?d=kees</a> is rond. Het kruimelpad gaat naar het project van het dossier; voor een project buiten deze proef naar de lijst Dossiers.</li>
+          <li>Bovenaan de uitkomst, berekend uit de antwoorden, met de vaste zin welke gezichtspunten richting dienstbetrekking wijzen. Daaronder wie vastlegde en wanneer, of Nog niet vastgelegd.</li>
+          <li>Vastleggen en laten tekenen opent een venster: je ziet de uitkomst en de opdrachtbevestiging, vinkt aan dat je hebt gelezen, en legt vast. Jij tekent daarmee meteen; de zzp'er krijgt het verzoek. Daarna verandert het dossier niet meer.</li>
+          <li>Een concept heeft rechtsboven Afronden. Na het afronden komt de pagina terug met de uitkomst en Vastleggen en laten tekenen.</li>
+          <li>Bij Aandachtspunten: per gezichtspunt de toelichting en de afspraak voor de opdrachtbevestiging. Bij Twijfel staat hier het besluit, met de motivering.</li>
+          <li>De negen gezichtspunten staan dicht, behalve wat richting dienstbetrekking wijst. Bij elk antwoord staat waar het vandaan komt.</li>
+          <li>Certificaten en intake zoals ze waren op het moment van vastleggen: een latere wijziging verandert het dossier niet.</li>
+          <li>De zzp'er ziet het dossier pas na het vastleggen, zonder knoppen behalve tekenen en bewaren.</li>
+          <li>Document toevoegen (Meer, en Toevoegen bij Documenten): een bestand, een naam, en lezen of laten tekenen. Het staat daarna meteen bij Documenten. Het dossier zelf verandert niet.</li>
+          <li>Dossier intrekken (Meer) vraagt een reden: een van de keuzes, of Anders met een eigen zin. Daarna staat het dossier op Ingetrokken, met de reden bovenaan. Het blijft leesbaar en er kan een nieuw dossier beginnen. De plek in de planning blijft staan.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+
+<dialog id="dlg-lock">
+  <div class="dh">Vastleggen en laten tekenen <span class="tip" tabindex="0" data-help="afronden-vastleggen">?<span class="tipbox">Vastleggen maakt het dossier vast: daarna verandert het niet meer. Jij tekent de opdrachtbevestiging meteen, de zzp'er krijgt het verzoek om te tekenen.</span></span></div>
+  <div class="db" id="lock-body"></div>
+  <div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="lock-ok" disabled>Vastleggen en laten tekenen</button></div>
+</dialog>
+
+<dialog id="dlg-doc" class="vdlg" style="width:min(500px,92vw)"><div class="dh">Document toevoegen <span class="tip" tabindex="0" data-help="documenten-project">?<span class="tipbox">Een document bij dit dossier, zoals een instructie of een extra afspraak. Om te lezen, of om te laten tekenen. Het dossier zelf verandert niet.</span></span></div><div class="db">
+  <p id="doc-p"></p>
+  <div class="fl">Bestand</div>
+  <div class="fpick" id="doc-pick"><span class="ico">PDF</span><span class="fn" id="doc-fname">Een pdf, Word-bestand of foto</span><button class="btn sm" type="button" id="doc-file">Kies een bestand</button></div>
+  <label class="field"><span>Naam</span><input type="text" id="doc-name" autocomplete="off"></label>
+  <div class="fl">Wat moet er gebeuren</div>
+  <label class="opt"><input type="radio" name="doc-how" value="read" checked><span><b>Alleen lezen</b><br><span class="pdm" id="doc-read"></span></span></label>
+  <label class="opt"><input type="radio" name="doc-how" value="sign"><span><b>Laten tekenen</b><br><span class="pdm" id="doc-sign"></span></span></label>
+</div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="doc-ok" disabled>Toevoegen</button></div></dialog>
+
+<dialog id="dlg-wd" class="vdlg" style="width:min(500px,92vw)"><div class="dh">Dossier intrekken <span class="tip" tabindex="0" data-help="dossier-wat">?<span class="tipbox">Intrekken beëindigt dit dossier. Het blijft leesbaar, met de reden erbij, en er kan een nieuw dossier beginnen. Zelden nodig.</span></span></div><div class="db">
+  <p id="wd-p"></p>
+  <div class="fl">Waarom trek je het in?</div>
+  <label class="opt"><input type="radio" name="wd" value="De dagen of de shifts veranderden; er komt een nieuw dossier voor in de plaats."><span>De dagen of de shifts veranderden</span></label>
+  <label class="opt"><input type="radio" name="wd" value="De afspraken veranderden; er komt een nieuw dossier voor in de plaats."><span>De afspraken veranderden</span></label>
+  <label class="opt"><input type="radio" name="wd" value="De klus gaat niet door."><span>De klus gaat niet door</span></label>
+  <label class="opt"><input type="radio" name="wd" value="Er staat een fout in het dossier."><span>Er staat een fout in het dossier</span></label>
+  <label class="opt"><input type="radio" name="wd" value="other"><span>Anders</span></label>
+  <textarea id="wd-other" rows="2" placeholder="Schrijf de reden in een zin" hidden></textarea>
+  <p class="note" id="wd-note"></p>
+</div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn danger" type="button" id="wd-ok" disabled>Dossier intrekken</button></div></dialog>
+
+<script src="../proef.js"></script>
+<script>
+  // De dertien vragen en negen gezichtspunten uit KORDIS-DOSSIER 3.2 en 3.3. Antwoord 0 wijst naar zelfstandigheid, 1 is neutraal, 2 richting dienstbetrekking.
+  const Q = [
+    ['Waarvoor is deze persoon ingehuurd?', ['Voor een afgebakend resultaat of een afgebakende klus met een begin en een eind', 'Voor een afgebakende periode, zonder dat er een resultaat is afgesproken', 'Voor doorlopend werk zonder vast eindpunt, of steeds opnieuw aansluitend verlengd']],
+    ['Wie bepaalt hoe het werk wordt uitgevoerd?', ['De opdrachtnemer bepaalt zelf de aanpak; wij spreken alleen af wat er klaar moet zijn', 'De aanpak volgt grotendeels uit het vak, de veiligheidsregels of het ontwerp', 'Wij geven tijdens het werk aanwijzingen over hoe het moet en sturen bij op de uitvoering']],
+    ['Wie bepaalt wanneer er wordt gewerkt?', ['De opdrachtnemer deelt zijn tijd zelf in binnen de afgesproken oplevering', 'De tijden volgen uit het evenement of het draaiboek en gelden voor iedereen op de klus', 'Wij roosteren de opdrachtnemer in zoals eigen personeel, met diensten en pauzes']],
+    ['Hoe verhoudt dit werk zich tot wat eigen medewerkers doen?', ['Dit werk doen wij niet met eigen medewerkers; wij huren er specialisten voor in', 'Eigen medewerkers doen deels vergelijkbaar werk, maar deze klus is een afgebakend onderdeel', 'Dit is hetzelfde werk als dat van eigen medewerkers, en hoort bij onze vaste bedrijfsvoering']],
+    ['Hoe is de opdrachtnemer zichtbaar naar buiten en binnen het team?', ['Onder eigen naam of eigen bedrijfsnaam, met eigen kleding en eigen contactgegevens', 'Herkenbaar als extern, maar met onze toegangspas of veiligheidskleding omdat het terrein dat vraagt', 'Als een van ons: onze bedrijfskleding, ons e-mailadres, onze teamoverleggen en personeelsactiviteiten']],
+    ['Wat gebeurt er als de opdrachtnemer het werk niet zelf kan of wil doen?', ['Hij mag een ander sturen die aan de eisen voldoet, zonder dat wij vooraf toestemming geven', 'Hij mag een ander voorstellen; wij beslissen of die persoon het werk overneemt', 'Hij moet het werk zelf doen; een vervanger is niet aan de orde']],
+    ['Hoe zijn de afspraken voor deze klus tot stand gekomen?', ['Wij hebben onderhandeld; de opdrachtnemer bracht eigen voorwaarden of een eigen offerte in', 'Wij deden een voorstel en de opdrachtnemer heeft onderdelen aangepast', 'Wij hebben de voorwaarden vastgesteld; de opdrachtnemer kon alleen ja of nee zeggen']],
+    ['Hoe wordt het bedrag bepaald en betaald?', ['De opdrachtnemer noemt zijn tarief of prijs, stuurt zelf een factuur en bewaakt de betaling', 'Wij spreken samen een tarief af; de factuur wordt voor hem klaargezet en hij bevestigt hem', 'Het bedrag volgt uit onze salarisschaal of cao, en wij betalen zonder dat hij iets hoeft te doen']],
+    ['Hoe verhoudt het tarief zich tot wat iemand in loondienst voor dit werk kost?', ['Duidelijk hoger: er zit ruimte in voor verzekeringen, pensioen, niet-gewerkte dagen en eigen kosten', 'Iets hoger, of wij kunnen het niet goed vergelijken', 'Vergelijkbaar met of lager dan de loonkosten van iemand in loondienst']],
+    ['Wie draagt de gevolgen als het werk niet goed is of als er schade ontstaat?', ['De opdrachtnemer herstelt voor eigen rekening en in eigen tijd, en is zelf verzekerd voor aansprakelijkheid', 'Dat verschilt per geval; wij hebben er afspraken over gemaakt die het risico verdelen', 'Wij dragen de gevolgen, net als bij eigen personeel']],
+    ['Wat gebeurt er als de klus wordt ingekort, of als de opdrachtnemer ziek wordt?', ['Niet gewerkt is niet betaald, tenzij wij een annuleringsregeling hebben afgesproken; hij brengt eigen gereedschap of materiaal mee', 'Wij hebben een annuleringsregeling; gereedschap is deels van hem en deels van ons', 'Wij betalen door bij uitval of ziekte, en al het materiaal en gereedschap is van ons']],
+    ['Voor hoeveel opdrachtgevers werkt deze persoon, afgaand op zijn ondernemers-intake?', ['Voor meerdere opdrachtgevers; wij zijn er één van en niet veruit de grootste', 'Voor enkele opdrachtgevers, waarvan wij de grootste zijn', 'Vrijwel alleen voor ons, of afspraken met ons beperken hem sterk in werken voor anderen']],
+    ['Hoe presenteert deze persoon zich als ondernemer, afgaand op zijn ondernemers-intake?', ['Hij werft zelf opdrachten, heeft een eigen naam in de markt en kan een klus van ons weigeren', 'Hij krijgt zijn werk vooral via zijn netwerk en doet weinig aan werving', 'Hij werft geen opdrachten en is voor zijn werk van ons afhankelijk']],
+  ];
+  const GP = [['Aard en duur van de werkzaamheden', [0]], ['Manier waarop de werkzaamheden en werktijden zijn bepaald', [1, 2]], ['Mate waarin het werk en de opdrachtnemer onderdeel zijn van de organisatie', [3, 4]], ['Wel of geen verplichting om het werk persoonlijk uit te voeren', [5]], ['Manier waarop de afspraken tot stand zijn gekomen', [6]], ['Manier waarop de beloning is bepaald en wordt uitbetaald', [7]], ['Hoogte van de beloning', [8]], ['Mate waarin de opdrachtnemer commercieel risico loopt', [9, 10]], ['Mate waarin de opdrachtnemer zich als ondernemer gedraagt of kan gedragen', [11, 12]]];
+  // Herkomst per vraag: r = overgenomen van de rol, f = bevestigd met de feiten van zijn afspraak, p = per persoon beantwoord, of een tekst bij afwijken.
+  const ORIG = ['r', 'r', 'r', 'r', 'r', 'r', 'f', 'f', 'f', 'r', 'r', 'p', 'p'];
+  const ROLE = [0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0];
+  const FZ = { name: 'Festival Zuid', href: '../bedrijf/project-dossiers.html', page: 'project-dossiers' };
+  const D = {
+    kees: { who: 'Kees Bos', first: 'Kees', ini: 'KB', key: 'kees', sub: 'Bos Heftruckwerk · Breda', project: 'Kerstmarkt Noord', role: 'Heftruckchauffeur', dates: '10-12 tot en met 17-12-2026', st: 'rond',
+      ans: [0, 1, 1, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0], orig: { 3: 'afgeweken van de rol: "Lisa de Wit rijdt hier ook heftruck, op dezelfde dagen."', 6: 'p', 7: 'p', 8: 'p' },
+      att: [[2, 'Toelichting van Pascal Meers: "Kees rijdt naast Lisa, maar hij zet zelf zijn route en pauzes uit. Volgend jaar huren we hem alleen in voor de nachtlogistiek."', 'De opdrachtnemer werkt naast eigen medewerkers van de opdrachtgever, maar ontvangt van hen geen aanwijzingen en deelt zijn werk en rusttijden zelf in.']],
+      locked: 'Pascal Meers op 8 dec 2026, 14:20', ref: 'KD-2026-0412', signed: 'door beide',
+      agr: ['Vaste afspraak Heftruck, getekend op 2 sep 2026', '€ 44,00 per uur'], certRole: ['Heftruckchauffeur', 'vraagt Heftruck'], certs: [['Heftruck', 'geldig tot 11-2027'], ['VCA', 'geldig tot 04-2028']], intake: '3 sep 2026, geldig tot 3 sep 2027', when: '8 dec 2026',
+      ask: [['Gevraagd', '20 nov 2026, voor 6 dagen'], ['Antwoord', 'ja, 21 nov']],
+      docs: [['Opdrachtbevestiging', 'Pascal Meers tekende 8 dec · Kees Bos tekende 9 dec', 'Getekend', 1], ['Vaste afspraak Heftruck', 'getekend door beide op 2 sep 2026', 'Getekend', 1]] },
+    mark: { who: 'Mark Jansen', first: 'Mark', ini: 'MJ', key: 'mark', sub: 'Jansen Podiumbouw · Den Bosch', project: FZ, role: 'Podiumbouwer', dates: 'za 16 en zo 17 jan 2027', st: 'ready',
+      done: 'Pascal Meers rondde af op 4 jan 2027, 11:20', ref: 'KD-2027-0032', price: '€ 44,00 per uur',
+      agr: ['Vaste afspraak Podiumbouw, getekend op 14 sep 2026', '€ 44,00 per uur'], certRole: ['Podiumbouwer', 'vraagt VCA Basis'], certs: [['VCA Basis', 'geldig tot 03-2028']], intake: '20 sep 2026, geldig tot 20 sep 2027', when: 'nu',
+      ask: [['Gevraagd', '4 jan 2027, voor 2 shifts'], ['Antwoord', 'ja, 4 jan'], ['Ja geldt tot', 'wo 6 jan']],
+      docs: [['RI&amp;E Festival Zuid', 'nog niet getekend', 'Open', 0]] },
+    sven: { who: 'Sven de Vries', first: 'Sven', ini: 'SV', key: 'sven', sub: 'De Vries Techniek · Tilburg', project: FZ, role: 'Podiumbouwer', dates: 'vr 15 tot zo 17 jan 2027', st: 'concept',
+      ref: 'KD-2027-0031', price: '€ 42,50 per uur',
+      agr: ['Vaste afspraak Podiumbouw, getekend op 12 sep 2026', '€ 42,50 per uur'], certRole: ['Podiumbouwer', 'vraagt VCA Basis'], certs: [['VCA Basis', 'geldig tot 06-2027']], intake: '12 sep 2026, geldig tot 12 sep 2027', when: 'nu',
+      ask: [['Gevraagd', '4 jan 2027, voor 3 shifts'], ['Antwoord', 'ja, 4 jan, op zo 17 jan met andere tijden'], ['Ja geldt tot', 'di 12 jan']],
+      docs: [['RI&amp;E Festival Zuid', 'Sven de Vries tekende 4 jan', 'Getekend', 1]] },
+    alexandra: { who: 'Alexandra Vlad', first: 'Alexandra', ini: 'AV', key: 'alexandra', sub: 'Vlad Crew · Utrecht', project: FZ, role: 'Podiumbouwer', dates: 'vr 15 tot zo 17 jan 2027 · 4 mensen', st: 'rond',
+      locked: 'Pascal Meers op 4 jan 2027, 11:05', ref: 'KD-2027-0030', signed: 'door beide',
+      agr: ['Vaste afspraak Podiumbouw met Vlad Crew, getekend op 14 okt 2026', 'per persoon, uit de vaste afspraak'], certRole: ['Podiumbouwer', 'vraagt VCA Basis'], certs: [['VCA Basis', 'Vlad Crew bevestigt het voor haar mensen']], intake: '1 okt 2026, geldig tot 1 okt 2027', when: '4 jan 2027',
+      ask: [['Gevraagd', '4 jan 2027, hoeveel mensen ze heeft'], ['Antwoord', '4 namen, 4 jan']],
+      docs: [['Opdrachtbevestiging', 'Pascal Meers tekende 4 jan · Alexandra Vlad tekende 4 jan', 'Getekend', 1], ['RI&amp;E Festival Zuid', '2 van 4 getekend · Tom Smit en Ruben Jansen nog niet', '2 van 4', 0, 'Herinner Alexandra']] },
+    vlad: { who: 'Alexandra Vlad', first: 'Alexandra', ini: 'AV', key: 'alexandra', sub: 'Vlad Crew · Utrecht', project: 'Andre Rieu', role: 'Podiumbouwer', dates: 'za 16 jan 2027 · 3 mensen', st: 'sign-me',
+      locked: 'Pascal Meers op 2 jan 2027, 15:10', ref: 'KD-2027-0027', signed: 'door Vlad Crew, wacht op jou',
+      agr: ['Vaste afspraak Podiumbouw met Vlad Crew, getekend op 14 okt 2026', 'per persoon, uit de vaste afspraak'], certRole: ['Podiumbouwer', 'vraagt VCA Basis'], certs: [['VCA Basis', 'Vlad Crew bevestigt het voor haar mensen']], intake: '1 okt 2026, geldig tot 1 okt 2027', when: '2 jan 2027',
+      ask: [['Gevraagd', '18 dec 2026, hoeveel mensen ze heeft'], ['Antwoord', '3 namen, 19 dec']],
+      docs: [['Opdrachtbevestiging', 'Alexandra Vlad tekende 3 jan namens Vlad Crew · wacht op jou', 'Wacht op jou', 0, null, '../bedrijf/tekenen.html?doc=vlad']] },
+    'mark-ar': { who: 'Mark Jansen', first: 'Mark', ini: 'MJ', key: 'mark', sub: 'Jansen Podiumbouw · Den Bosch', project: 'Andre Rieu', role: 'Rigger', dates: 'za 16 jan 2027', st: 'sign-them',
+      locked: 'Pascal Meers op 2 jan 2027, 16:40', ref: 'KD-2027-0026', signed: 'door jou, wacht op Mark',
+      agr: ['Vaste afspraak Podiumbouw, getekend op 14 sep 2026', '€ 44,00 per uur'], certRole: ['Rigger', 'vraagt VCA Basis'], certs: [['VCA Basis', 'geldig tot 03-2028']], intake: '20 sep 2026, geldig tot 20 sep 2027', when: '2 jan 2027',
+      ask: [['Gevraagd', '18 dec 2026, voor 1 shift'], ['Antwoord', 'ja, 18 dec']],
+      docs: [['Opdrachtbevestiging', 'Pascal Meers tekende 2 jan · wacht op Mark Jansen', 'Wacht op Mark', 0]] },
+    'alexandra-km': { who: 'Alexandra Vlad', first: 'Alexandra', ini: 'AV', key: 'alexandra', sub: 'Vlad Crew · Utrecht', project: 'Kerstmarkt Noord', role: 'Podiumbouwer', dates: '10-12 tot en met 17-12-2026', st: 'rond',
+      locked: 'Pascal Meers op 9 dec 2026, 10:30', ref: 'KD-2026-0415', signed: 'door beide', agr: ['Vaste afspraak Podiumbouw met Vlad Crew, getekend op 14 okt 2026', 'per persoon, uit de vaste afspraak'], certRole: ['Podiumbouwer', 'vraagt VCA Basis'], certs: [['VCA Basis', 'Vlad Crew bevestigt het voor haar mensen']], intake: '1 okt 2026, geldig tot 1 okt 2027', when: '9 dec 2026',
+      ask: [['Gevraagd', '25 nov 2026'], ['Antwoord', '5 namen, 27 nov']], docs: [['Opdrachtbevestiging', 'getekend door beide op 9 dec 2026', 'Getekend', 1]] },
+    'sven-nb': { who: 'Sven de Vries', first: 'Sven', ini: 'SV', key: 'sven', sub: 'De Vries Techniek · Tilburg', project: 'Najaarsbeurs', role: 'Lichttechnicus', dates: '19-11 tot en met 21-11-2026', st: 'rond',
+      locked: 'Pascal Meers op 15 nov 2026, 09:50', ref: 'KD-2026-0371', signed: 'door beide', agr: ['Vaste afspraak Licht, getekend op 12 sep 2026', '€ 46,00 per uur'], certRole: ['Lichttechnicus', 'vraagt VCA Basis'], certs: [['VCA Basis', 'geldig tot 06-2027']], intake: '12 sep 2026, geldig tot 12 sep 2027', when: '15 nov 2026',
+      ask: [['Gevraagd', '2 nov 2026, voor 3 dagen'], ['Antwoord', 'ja, 3 nov']], docs: [['Opdrachtbevestiging', 'getekend door beide op 15 nov 2026', 'Getekend', 1]] },
+    'alexandra-ll': { who: 'Alexandra Vlad', first: 'Alexandra', ini: 'AV', key: 'alexandra', sub: 'Vlad Crew · Utrecht', project: 'Lowlands 2026', role: 'Podiumbouwer', dates: '14-08 tot en met 16-08-2026', st: 'rond',
+      locked: 'Pascal Meers op 12 aug 2026, 13:15', ref: 'KD-2026-0203', signed: 'door beide', agr: ['Afspraak voor dit project', 'per persoon'], certRole: ['Podiumbouwer', 'vraagt VCA Basis'], certs: [['VCA Basis', 'Vlad Crew bevestigt het voor haar mensen']], intake: '3 aug 2026, geldig tot 3 aug 2027', when: '12 aug 2026',
+      ask: [['Gevraagd', '28 jul 2026'], ['Antwoord', '6 namen, 30 jul']], docs: [['Opdrachtbevestiging', 'getekend door beide op 12 aug 2026', 'Getekend', 1]] },
+    rik: { who: 'Rik Bakker', first: 'Rik', ini: 'RB', key: 'rik', sub: 'Rotterdam', project: 'Zomerfeest', role: 'Barmedewerker', dates: '04-07-2026', st: 'rond',
+      ans: [1, 2, 2, 2, 2, 1, 2, 1, 1, 2, 1, 1, 1], orig: { 6: 'p', 7: 'p', 8: 'p' },
+      decision: 'Besluit van Pascal Meers op 1 jul 2026: toch doorgaan. Motivering: "Rik werkt een avond aan de bar, onder de tijden van het feest. We nemen bij een volgend feest de bar als geheel uit handen of nemen hem in dienst."',
+      locked: 'Pascal Meers op 1 jul 2026, 17:00', ref: 'KD-2026-0118', signed: 'door beide', agr: ['Afspraak voor dit project', '€ 26,00 per uur'], certRole: ['Barmedewerker', 'vraagt Sociale Hygiëne'], certs: [['Sociale Hygiëne', 'geldig tot 05-2029']], intake: '20 jun 2026, geldig tot 20 jun 2027', when: '1 jul 2026',
+      ask: [['Gevraagd', '15 jun 2026, voor 1 avond'], ['Antwoord', 'ja, 16 jun']], docs: [['Opdrachtbevestiging', 'getekend door beide op 2 jul 2026', 'Getekend', 1]] },
+    'kees-zf': { who: 'Kees Bos', first: 'Kees', ini: 'KB', key: 'kees', sub: 'Bos Heftruckwerk · Breda', project: 'Zomerfeest', role: 'Heftruckchauffeur', dates: '03-07 tot en met 05-07-2026', st: 'withdrawn',
+      ref: 'KD-2026-0112', withdrawn: 'Ingetrokken door Pascal Meers op 30 jun 2026, voor het vastleggen. Reden: "De dagen veranderden; er kwam een nieuw dossier voor in de plaats."',
+      agr: ['Vaste afspraak Heftruck, getekend op 2 sep 2025', '€ 43,00 per uur'], certRole: ['Heftruckchauffeur', 'vraagt Heftruck'], certs: [['Heftruck', 'geldig tot 11-2027']], intake: '3 sep 2025, geldig tot 3 sep 2026', when: '30 jun 2026',
+      ask: [['Gevraagd', '10 jun 2026, voor 3 dagen'], ['Antwoord', 'ja, 11 jun']], docs: [] },
+  };
+  const id = new URLSearchParams(location.search).get('d') || 'kees';
+  const v = D[id] || D.kees;
+  // Na Afronden komt Sven terug met zijn antwoorden.
+  if (id === 'sven') { try { const x = JSON.parse(sessionStorage.getItem('proef-afronden-sven') || 'null'); if (x) { v.st = 'ready'; v.ans = x.ans; v.orig = x.orig; v.done = 'Pascal Meers rondde af op 4 jan 2027, ' + x.at; } } catch (e) {} }
+  v.ans = v.ans || ROLE.slice();
+  v.orig = v.orig || {};
+
+  const NUM = ['Geen', 'Eén', 'Twee', 'Drie', 'Vier', 'Vijf', 'Zes', 'Zeven', 'Acht', 'Negen'];
+  const DIR = ['Wijst naar zelfstandigheid', 'Neutraal', 'Wijst richting dienstbetrekking'];
+  const dirOf = (g) => { const a = g[1].map(i => v.ans[i]); return a.includes(2) ? 2 : a.includes(0) ? 0 : 1; };
+  const dirs = GP.map(dirOf);
+  const emp = GP.filter((g, i) => dirs[i] === 2).map(g => g[0]);
+  const outcome = emp.length === 0 ? ['out-ok', 'Zelfstandig'] : emp.length < 3 ? ['out-att', 'Aandachtspunten'] : ['out-tw', 'Twijfel'];
+  const sentence = emp.length === 0 ? (dirs.every(d => d === 0) ? 'Alle negen gezichtspunten wijzen naar zelfstandigheid.' : 'Geen enkel gezichtspunt wijst richting dienstbetrekking.')
+    : (emp.length === 1 ? 'Eén gezichtspunt wijst richting dienstbetrekking: ' : NUM[emp.length] + ' gezichtspunten wijzen richting dienstbetrekking: ') + emp.map(n => '<b>' + n + '</b>').join(', ') + '.';
+  const chev = '<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>';
+  const $ = (x) => document.getElementById(x);
+
+  function draw() {
+    const pr = v.project, fz = typeof pr === 'object', pname = fz ? pr.name : pr;
+    $('crumbs').innerHTML = fz ? `<a class="linkbtn" href="${pr.href}" data-page="${pr.page}">← Naar ${pr.name}</a>` : `<a class="linkbtn" href="../bedrijf/dossiers.html" data-page="dossiers">← Naar Dossiers</a>`;
+    document.title = 'Kordis · Dossier ' + v.who + ' (proef)';
+    $('h-av').textContent = v.ini;
+    $('h-title').textContent = v.who + ' · ' + pname;
+    $('h-sub').textContent = v.role + ' · ' + v.dates;
+    const more = `<div class="dd"><button class="btn" type="button" id="morebtn">Meer ▾</button><div class="popmenu" id="moremenu" style="right:0;top:calc(100% + 6px);min-width:230px">` +
+      (v.st === 'ready' ? `<a href="../bedrijf/dossier-afronden.html?d=${id}" data-page="dossier-afronden">Terug naar afronden</a>` : '') +
+      `<button type="button" data-a="doc">Document toevoegen</button><hr><button type="button" class="danger" data-a="wd">Dossier intrekken</button></div></div>`;
+    const acts = {
+      concept: `<a class="btn primary" href="../bedrijf/dossier-afronden.html?d=${id}" data-page="dossier-afronden">Afronden</a>`,
+      ready: `<button class="btn primary" type="button" id="lockbtn">Vastleggen en laten tekenen</button>`,
+      'sign-me': `<a class="btn primary" href="../bedrijf/tekenen.html?doc=vlad" data-page="tekenen">Tekenen</a>`,
+    }[v.st] || `<button class="btn primary" type="button" data-say="De bundel van dit dossier wordt een pdf. Je browser slaat hem op.">Exporteren</button>`;
+    $('h-acts').innerHTML = acts + (v.st === 'withdrawn' ? '' : more);
+    $('docadd').hidden = v.st === 'withdrawn';
+    const mb = $('morebtn'), mm = $('moremenu');
+    if (mb) mb.onclick = e => { e.stopPropagation(); mm.classList.toggle('on'); };
+    if (mm) mm.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { mm.classList.remove('on'); b.dataset.a === 'doc' ? openDoc() : openWd(); });
+    if ($('lockbtn')) $('lockbtn').onclick = openLock;
+
+    const banners = {
+      concept: [`Nog niet afgerond. De antwoorden van de rol ${v.role} staan klaar; je leest ze na, en vraag 12 en 13 beantwoord je voor ${v.first}.`, `<a class="btn sm" href="../bedrijf/dossier-afronden.html?d=${id}" data-page="dossier-afronden">Afronden</a>`],
+      ready: [`Klaar om vast te leggen. ${v.done}. Na het vastleggen tekenen jullie allebei.`, ''],
+      'sign-me': ['De opdrachtbevestiging wacht op jouw handtekening. Vlad Crew tekende op 3 jan.', `<a class="btn sm" href="../bedrijf/tekenen.html?doc=vlad" data-page="tekenen">Tekenen</a>`],
+      'sign-them': [`Vastgelegd. De opdrachtbevestiging wacht op de handtekening van ${v.who}.`, `<button class="btn sm" type="button" data-say="${v.first} krijgt een herinnering.">Herinner ${v.first}</button>`],
+      withdrawn: [v.withdrawn, ''],
+    }[v.st];
+    $('stbanner').innerHTML = banners ? `<div class="stbanner"><div class="b">${banners[0]}</div>${banners[1]}</div>` : '';
+
+    // De uitkomst
+    const tip = '<span class="tip r" tabindex="0" data-help="uitkomsten">?<span class="tipbox">De uitkomst telt hoeveel van de negen gezichtspunten richting dienstbetrekking wijzen: geen is Zelfstandig, een of twee is Aandachtspunten, drie of meer is Twijfel. Kordis weegt niet en geeft geen cijfer.</span></span>';
+    if (v.st === 'concept') $('c-out').innerHTML = `<div class="ch"><h2>De uitkomst</h2>${tip}</div><div class="outc"><p class="s" style="margin:0">De uitkomst zie je na het afronden.</p><div class="meta">Vragen versie 2027.1 · Nog niet vastgelegd</div></div>`;
+    else if (v.st === 'withdrawn' && !v.wasLocked) $('c-out').innerHTML = `<div class="ch"><h2>De uitkomst</h2>${tip}</div><div class="outc"><p class="s" style="margin:0">Dit dossier is ingetrokken voor het werd vastgelegd. Het heeft geen uitkomst.</p><div class="meta">Vragen versie 2026.2</div></div>`;
+    else $('c-out').innerHTML = `<div class="ch"><h2>De uitkomst</h2>${tip}</div><div class="outc"><span class="out ${outcome[0]}">${outcome[1]}</span><p class="s">${sentence}</p><div class="meta">Vragen versie 2027.1 · ${v.locked ? 'vastgelegd door ' + v.locked : 'Nog niet vastgelegd'}${v.wasLocked ? ' · ingetrokken op 4 jan 2027' : ''}</div></div>` +
+      `<details class="why"><summary>${chev}Wat betekent deze uitkomst?</summary><div class="w">${{ 'Zelfstandig': 'Zelfstandig betekent dat geen van de negen gezichtspunten richting dienstbetrekking wijst.', 'Aandachtspunten': 'Aandachtspunten betekent dat één of twee van de negen gezichtspunten richting dienstbetrekking wijzen.', 'Twijfel': 'Twijfel betekent dat drie of meer van de negen gezichtspunten richting dienstbetrekking wijzen. Er is eerst een besluit nodig.' }[outcome[1]]} De grenzen (geen, één of twee, drie of meer) zijn een keuze van dit instrument en geen wettelijke grens. Kordis weegt niet en geeft geen cijfer. Het oordeel over de samenwerking is van jullie.</div></details>`;
+    window.proefTips && proefTips($('c-out'));
+
+    // Wat aandacht vraagt
+    const att = v.att || [], dec = v.decision;
+    $('c-att').hidden = !(att.length || dec) || v.st === 'concept';
+    $('c-att').innerHTML = '<div class="ch"><h2>Wat aandacht vraagt</h2></div><div class="att">' +
+      att.map(([g, t, c]) => `<div class="lbl">${GP[g][0]}</div><div>${t}</div><div class="lbl">Afspraak voor de opdrachtbevestiging</div><div class="clause">${c}<div class="inc">Opgenomen in de opdrachtbevestiging</div></div>`).join('') +
+      (dec ? `<div class="lbl">${emp.join(' · ')}</div><div>${dec}</div>` : '') + '</div>';
+
+    // De negen gezichtspunten
+    const concept = v.st === 'concept', none = v.st === 'withdrawn' && !v.wasLocked;
+    const cnt = [0, 1, 2].map(d => dirs.filter(x => x === d).length);
+    $('gsum').textContent = concept ? 'De antwoorden van de rol, nog niet bevestigd voor ' + v.first + ' · vraag 12 en 13 nog open' : none ? 'De antwoorden zoals ze stonden bij het intrekken' : `${cnt[2]} richting dienstbetrekking · ${cnt[1]} neutraal · ${cnt[0]} naar zelfstandigheid`;
+    const origin = (i) => {
+      if (concept) return i > 10 ? 'nog te beantwoorden voor ' + v.first : 'antwoord van de rol, nog niet bevestigd';
+      const o = v.orig[i] !== undefined ? v.orig[i] : ORIG[i];
+      return o === 'r' ? 'overgenomen van de rol' : o === 'f' ? 'van de rol, bevestigd met de feiten van zijn afspraak' : o === 'p' ? 'per persoon beantwoord' : o;
+    };
+    $('gps').innerHTML = GP.map((g, gi) => {
+      const d = dirs[gi], show = !concept && !none;
+      const dir = show ? `<span class="dir">${DIR[d]}</span>` : '';
+      const qs = g[1].map(i => `<div class="qa"><div class="qn">Vraag ${i + 1}</div><div><div class="qq">${Q[i][0]}</div><div class="qv">${concept && i > 10 ? '<span class="m">Nog geen antwoord</span>' : Q[i][1][v.ans[i]]}</div><div class="qo">${origin(i)}</div></div></div>`).join('');
+      return `<details class="acc gp ${show ? ['gp-independent', 'gp-neutral', 'gp-employment'][d] : 'muted-gp'}"${show && d === 2 ? ' open' : ''}><summary>${chev}<div><div class="t">${g[0]}</div><div class="m">${g[1].length === 1 ? '1 vraag' : g[1].length + ' vragen'}${show ? `<span class="dirm"> · ${dir}</span>` : ''}</div></div>${show ? `<div class="r">${dir}</div>` : ''}</summary><div class="body">${qs}</div></details>`;
+    }).join('');
+
+    // De afspraken, certificaten, documenten
+    $('kv-agr').innerHTML = `<span class="k">Komt uit</span><span>${v.agr[0]}</span><span class="k">Prijs</span><span>${v.agr[1]}</span><span class="k">Toeslag</span><span>avond 10% · nacht 20% · weekend 15%</span><span class="k">Reiskosten</span><span>€ 0,23 per km</span><span class="k">Annuleren</span><span>tot 72 uur vooraf zonder kosten</span>`;
+    $('cert-when').textContent = v.locked ? 'zoals op ' + v.when : 'zoals nu';
+    $('cert').innerHTML = `<div class="lbl">Rollen</div><div class="kv"><span class="k">${v.certRole[0]}</span><span>${v.certRole[1]}</span></div><div class="lbl">In het paspoort</div><div class="kv">${v.certs.map(c => `<span class="k">${c[0]}</span><span>${c[1]}</span>`).join('')}</div><div class="lbl">Ondernemers-intake</div><div class="kv"><span class="k">Ingevuld</span><span>${v.intake}</span></div>`;
+    $('docs').innerHTML = v.docs.length ? v.docs.map(d => `<div class="docr"><div class="b"><div class="t">${d[0]}</div><div class="m">${d[1]}</div></div><span class="pill ${d[3] ? 'p-brand' : 'p-grey'}">${d[2]}</span>` +
+      (d[5] ? `<a class="btn sm primary" href="${d[5]}" data-page="tekenen">Tekenen</a>` : d[4] ? `<button class="btn sm" type="button" data-say="Alexandra krijgt een herinnering voor Tom en Ruben.">${d[4]}</button>` : `<button class="btn sm" type="button" data-say="Het document opent als pdf.">Openen</button>`) + '</div>').join('')
+      : '<div class="docr"><div class="b"><div class="m">Geen documenten.</div></div></div>';
+
+    const ST = { concept: ['Concept', 0, 'jij rondt af'], ready: ['Concept', 0, 'klaar om vast te leggen'], 'sign-me': ['Vastgelegd', 1, v.signed], 'sign-them': ['Vastgelegd', 1, v.signed], rond: ['Vastgelegd', 1, v.signed], withdrawn: ['Ingetrokken', 0, v.wasLocked ? 'na het vastleggen' : 'voor het vastleggen'] }[v.st];
+    $('kv-this').innerHTML = `<span class="k">Stand</span><span><span class="pill ${ST[1] ? 'p-brand' : 'p-grey'}">${ST[0]}</span></span><span class="k">${ST[1] ? 'Getekend' : 'Nu'}</span><span>${ST[2]}</span><span class="k">Kenmerk</span><span style="white-space:nowrap;font-variant-numeric:tabular-nums">${v.ref}</span>`;
+    $('kv-ask').innerHTML = v.ask.map(a => `<span class="k">${a[0]}${a[0] === 'Ja geldt tot' ? '<span class="tip" tabindex="0" data-help="vast-tot">?<span class="tipbox">Tot die dag houdt hij de shifts voor je vrij, uit zijn eigen voorwaarden.</span></span>' : ''}</span><span>${a[1]}</span>`).join(''); window.proefTips && proefTips($('kv-ask'));
+    $('p-name').textContent = v.who;
+    $('p-links').innerHTML = `<a class="linkbtn" style="text-decoration:none" href="../bedrijf/persoon.html" data-page="persoon">${v.key === 'alexandra' ? 'Naar haar pagina' : 'Naar zijn pagina'}</a><br><a class="linkbtn" style="text-decoration:none" href="../bedrijf/dossiers.html?wie=${v.key}" data-page="dossiers">${v.key === 'alexandra' ? 'Al haar dossiers' : 'Al zijn dossiers'}</a>`;
+  }
+
+  // Vastleggen en laten tekenen: in een keer vastgelegd, jij tekent, de zzp'er krijgt het verzoek.
+  const dlg = $('dlg-lock');
+  function openLock() {
+    $('lock-body').innerHTML = `<p>Je legt het dossier van ${v.who} vast. Daarna verandert het niet meer. Je tekent meteen de opdrachtbevestiging; ${v.first} krijgt het verzoek om te tekenen.</p>` +
+      `<div class="opt"><span>Uitkomst</span><div class="r"><span class="out ${outcome[0]}">${outcome[1]}</span></div></div>` +
+      `<div class="opt"><span>Opdrachtbevestiging</span><div class="r">${v.project.name || v.project} · ${v.dates} · ${v.price}</div></div>` +
+      `<div class="opt"><span>Daarna</span><div class="r">${v.first} krijgt het verzoek om te tekenen</div></div>` +
+      `<label class="chk"><input type="checkbox" id="lock-agree"> Ik heb de opdrachtbevestiging gelezen en teken namens Meers EventSupport.</label>`;
+    $('lock-ok').disabled = true;
+    $('lock-agree').onchange = e => { $('lock-ok').disabled = !e.target.checked; };
+    dlg.showModal(); $('lock-agree').focus();
+  }
+  $('lock-ok').onclick = () => {
+    v.st = 'sign-them'; v.locked = 'Pascal Meers op 4 jan 2027, zojuist'; v.signed = 'door jou, wacht op ' + v.first; v.when = '4 jan 2027';
+    v.docs = [['Opdrachtbevestiging', 'Pascal Meers tekende 4 jan · wacht op ' + v.who, 'Wacht op ' + v.first, 0]].concat(v.docs);
+    if (id === 'sven') sessionStorage.removeItem('proef-afronden-sven');
+    dlg.close(); draw();
+    proefSay('Vastgelegd en getekend. ' + v.first + ' krijgt het verzoek om te tekenen.');
+  };
+  dlg.querySelectorAll('[data-close]').forEach(b => b.onclick = () => dlg.close());
+
+  // Document toevoegen: een bestand (in de proef een nep-keuze), een naam, lezen of laten tekenen. Komt meteen bij Documenten.
+  const ddoc = $('dlg-doc'), FILES = [['Veiligheidsinstructie-Festival-Zuid.pdf', 'Veiligheidsinstructie Festival Zuid'], ['Werktijden-en-pauzes.pdf', 'Werktijden en pauzes'], ['Parkeerkaart-crew.pdf', 'Parkeerkaart crew']];
+  let fi = -1;
+  const docCheck = () => { $('doc-ok').disabled = fi < 0 || !$('doc-name').value.trim(); };
+  function openDoc() {
+    fi = -1; $('doc-pick').classList.remove('has'); $('doc-fname').textContent = 'Een pdf, Word-bestand of foto'; $('doc-file').textContent = 'Kies een bestand'; $('doc-name').value = '';
+    const crew = v.key === 'alexandra';
+    $('doc-p').textContent = `Het document komt bij het dossier van ${v.who} voor ${v.project.name || v.project}. Het dossier zelf verandert niet.`;
+    $('doc-read').textContent = crew ? `${v.first} ziet het en stuurt het door naar haar mensen.` : `${v.first} ziet het bij zijn klus.`;
+    $('doc-sign').textContent = crew ? `${v.first} en haar mensen krijgen het verzoek om te tekenen.` : `${v.first} krijgt het verzoek om te tekenen.`;
+    ddoc.querySelector('input[value=read]').checked = true; docCheck(); ddoc.showModal();
+  }
+  $('doc-file').onclick = () => { const prev = FILES[fi] && FILES[fi][1]; fi = (fi + 1) % FILES.length; $('doc-pick').classList.add('has'); $('doc-fname').textContent = FILES[fi][0]; $('doc-file').textContent = 'Ander bestand';
+    if (!$('doc-name').value.trim() || $('doc-name').value === prev) $('doc-name').value = FILES[fi][1]; docCheck(); };
+  $('doc-name').oninput = docCheck;
+  $('docadd').onclick = openDoc;
+  $('doc-ok').onclick = () => {
+    const sign = ddoc.querySelector('input[name=doc-how]:checked').value === 'sign', n = $('doc-name').value.trim().replace(/</g, '&lt;');
+    v.docs = v.docs.concat([sign ? [n, 'Pascal Meers voegde het toe op 4 jan · wacht op ' + v.who, 'Wacht op ' + v.first, 0] : [n, 'om te lezen · Pascal Meers voegde het toe op 4 jan', 'Te lezen', 0]]);
+    ddoc.close(); draw();
+    proefSay(sign ? n + ' staat bij Documenten. ' + v.first + ' krijgt het verzoek om te tekenen.' : n + ' staat bij Documenten.');
+  };
+
+  // Dossier intrekken: een verplichte reden. Het dossier blijft leesbaar, er kan een nieuw beginnen.
+  const dwd = $('dlg-wd');
+  const wdCheck = () => { const c = dwd.querySelector('input[name=wd]:checked'), o = c && c.value === 'other';
+    $('wd-other').hidden = !o; $('wd-ok').disabled = !c || (o && !$('wd-other').value.trim()); };
+  function openWd() {
+    dwd.querySelectorAll('input[name=wd]').forEach(r => r.checked = false); $('wd-other').value = '';
+    $('wd-p').textContent = `Je trekt het dossier van ${v.who} voor ${v.project.name || v.project} in.`;
+    $('wd-note').textContent = `Het dossier blijft leesbaar bij Dossiers, met de reden erbij. Daarna kan er een nieuw dossier beginnen. ${v.first} houdt ${v.key === 'alexandra' ? 'haar' : 'zijn'} plek in de planning.` + (v.locked ? ` ${v.first} ziet dat het is ingetrokken.` : '');
+    wdCheck(); dwd.showModal();
+  }
+  dwd.querySelectorAll('input[name=wd]').forEach(r => r.onchange = () => { wdCheck(); if (r.value === 'other') $('wd-other').focus(); });
+  $('wd-other').oninput = wdCheck;
+  $('wd-ok').onclick = () => {
+    const c = dwd.querySelector('input[name=wd]:checked'), why = (c.value === 'other' ? $('wd-other').value.trim() : c.value).replace(/</g, '&lt;');
+    v.wasLocked = !!v.locked; v.st = 'withdrawn';
+    v.withdrawn = `Ingetrokken door Pascal Meers op 4 jan 2027, ${v.wasLocked ? 'na' : 'voor'} het vastleggen. Reden: "${why}"`;
+    dwd.close(); draw(); scrollTo({ top: 0, behavior: 'smooth' });
+    proefSay('Het dossier is ingetrokken. Het blijft leesbaar bij Dossiers.');
+  };
+  document.addEventListener('click', e => {
+    const s = e.target.closest('[data-say]'); if (s) proefSay(s.dataset.say);
+    const mm = $('moremenu'); if (mm) mm.classList.remove('on');
+  });
+  draw();
+</script>
+</body>
+</html>

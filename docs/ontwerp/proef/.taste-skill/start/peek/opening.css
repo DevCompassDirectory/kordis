@@ -1,0 +1,302 @@
+/* Direct the gaze past the choice toward its result. */
+.ts-peek {
+  box-sizing: border-box;
+  display: grid;
+  isolation: isolate;
+  --space: clamp(min(1.25rem, 6vw), 3.8vw, 6rem);
+  min-block-size: min(96svh, 78vw);
+  padding: var(--space);
+  gap: clamp(.85rem, 1.65vw, 2rem);
+  align-items: center;
+  grid-template-columns: 2fr 3fr 2fr;
+  grid-template-rows: auto 1fr auto auto;
+  grid-template-areas:
+    "menu . other"
+    ". title other"
+    ". context ."
+    "work . action";
+}
+.ts-peek > * {
+  margin: 0;
+  min-inline-size: 0;
+}
+:where(.ts-peek :is(img, video, svg, canvas)) {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+  object-fit: contain;
+}
+.ts-peek > .menu {
+  grid-area: menu;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem 1.35rem;
+  font-size: clamp(1rem, .8rem + .36vw, 1.325rem);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  flex-direction: column;
+  align-items: start;
+  justify-self: start;
+  align-self: start;
+}
+.ts-peek > .title {
+  grid-area: title;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  font-size: clamp(1.9rem, 4.7vw, 6rem);
+  font-weight: 415;
+  letter-spacing: -0.013em;
+  line-height: 1.05;
+  justify-self: center;
+  text-align: center;
+  align-self: end;
+}
+.ts-peek > .context {
+  grid-area: context;
+  font-size: clamp(1.125rem, 1.56vw, 2rem);
+  max-inline-size: 41ch;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  justify-self: center;
+  text-align: center;
+  align-self: start;
+}
+.ts-peek > .work {
+  grid-area: work;
+  align-self: end;
+}
+.ts-peek > .action {
+  grid-area: action;
+  justify-self: start;
+  min-inline-size: min-content;
+  overflow-wrap: break-word;
+  justify-self: center;
+  text-align: center;
+}
+.ts-peek > .other {
+  grid-area: other;
+  align-self: start;
+}
+.ts-peek > .work :is(img,svg) {
+  inline-size: auto;
+  block-size: auto;
+  max-block-size: 18svh;
+  margin-inline: 0 auto;
+}
+.ts-peek > .other :is(img,svg) {
+  inline-size: auto;
+  block-size: auto;
+  max-block-size: 39svh;
+  margin-inline: auto 0;
+}
+@media not all and (max-width: 900px) {
+  .ts-peek > :is(.menu,.context) { min-inline-size: auto; overflow-wrap: break-word; }
+}
+@media (max-width: 900px) {
+  .ts-peek {
+    grid-template-columns: minmax(0,1fr) 3fr;
+    grid-template-rows: auto auto auto auto auto;
+    grid-template-areas:
+      "menu menu"
+      "other other"
+      "title title"
+      "work context"
+      "action action";
+    min-block-size: auto;
+  }
+  .ts-peek > .menu {
+    flex-direction: row;
+    justify-self: stretch;
+    justify-content: space-between;
+  }
+  .ts-peek > .title {
+    font-size: clamp(1.65rem, 9.7vw, 13rem);
+    justify-self: center;
+    text-align: center;
+  }
+  .ts-peek > .context {
+    justify-self: center;
+    text-align: center;
+  }
+  .ts-peek > .action {
+    box-sizing: border-box;
+    min-inline-size: auto;
+    max-inline-size: 100%;
+    justify-self: center;
+    text-align: center;
+  }
+  .ts-peek > .other {
+    inline-size: 100%;
+  }
+  .ts-peek > .work :is(img,svg) {
+    inline-size: auto;
+    block-size: auto;
+    max-block-size: 19svh;
+    margin-inline: 0 auto;
+  }
+  .ts-peek > .other :is(img,svg) {
+    inline-size: auto;
+    block-size: auto;
+    max-block-size: 39svh;
+    margin-inline: auto 0;
+  }
+}
+.ts-peek {
+  font-family: "Instrument Sans", system-ui, sans-serif;
+}
+.ts-peek > .title {
+  font-family: "Instrument Sans", system-ui, sans-serif;
+  font-weight: 520;
+  letter-spacing: normal;
+}
+.ts-peek > .menu {
+  font-weight: 470;
+  letter-spacing: normal;
+}
+.ts-peek > .menu > :is([rel~=home],[data-ts-home]) {
+  font-size: clamp(1.375rem, 1rem + 1vw, 2.5rem);
+  font-family: "Instrument Sans", system-ui, sans-serif;
+  font-weight: 680;
+  letter-spacing: normal;
+}
+.ts-peek :where(button, input, select, textarea) {
+  font: inherit;
+}
+.ts-peek [hidden]:not([hidden="until-found"]) {
+  display: none;
+}
+.ts-peek > .action > .ts-button {
+  --ts-fill: var(--button-color, var(--mark, var(--ink, #18191c)));
+  --ts-label: var(--button-text, var(--paper, #fff));
+  display: inline-block;
+  align-content: center;
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  min-inline-size: 2.75rem;
+  min-block-size: 3.125em;
+  padding: .78em min(1.42em, 24px);
+  appearance: none;
+  border: 0;
+  border-radius: 1.5625em;
+  color: var(--ts-label);
+  background: transparent;
+  text-decoration: none;
+  font: inherit;
+  font-size: clamp(1rem, 1.2vw, 1.25rem);
+  font-weight: 590;
+  line-height: 1.28;
+  letter-spacing: normal;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: break-word;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.ts-peek > .action > .ts-button::before {
+  content: "";
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+  z-index: -1;
+  inset: 0;
+  background: var(--ts-fill);
+  border-radius: inherit;
+}
+.ts-peek > .action > .ts-button::after {
+  content: "";
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+  z-index: -1;
+  inset: 0;
+  border: 1.5px solid var(--ts-fill);
+  border-radius: inherit;
+  transform: scale(.95);
+  opacity: 0;
+}
+.ts-peek > .action > .ts-button:focus-visible {
+  outline: 2px solid #131416;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px white;
+}
+.ts-peek > .action > .ts-button:is(:disabled, [aria-disabled="true"]) {
+  cursor: not-allowed;
+  opacity: .65;
+  filter: grayscale(1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ts-peek > .action > .ts-button::before, .ts-peek > .action > .ts-button::after {
+    transition: transform 230ms cubic-bezier(.23,1,.32,1), opacity 180ms ease-out;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .ts-peek > .action > .ts-button:not(:disabled, [aria-disabled="true"]):hover::before {
+    transform: scale(.98);
+  }
+  .ts-peek > .action > .ts-button:not(:disabled, [aria-disabled="true"]):hover::after {
+    transform: scale(1.035,1.14);
+    opacity: 1;
+  }
+}
+.ts-peek > .action > .ts-button:not(:disabled, [aria-disabled="true"]):active::before {
+  transition-duration: 90ms;
+  transform: scale(.967);
+}
+.ts-peek > .action > .ts-button:not(:disabled, [aria-disabled="true"]):active::after {
+  transition-duration: 90ms;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ts-peek > .action > .ts-button::before, .ts-peek > .action > .ts-button::after {
+    transition: none !important;
+  }
+}
+@media print {
+  .ts-peek > .action > .ts-button {
+    color: black;
+    background: none;
+    border: 1px solid;
+  }
+  .ts-peek > .action > .ts-button::before, .ts-peek > .action > .ts-button::after {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .ts-peek > .action > .ts-button {
+    color: ButtonText;
+    border: 1px solid;
+    background: ButtonFace;
+    padding-inline: 1em;
+  }
+  .ts-peek > .action > .ts-button::before, .ts-peek > .action > .ts-button::after {
+    display: none;
+  }
+  .ts-peek > .action > .ts-button:focus-visible {
+    outline-color: Highlight;
+  }
+  .ts-peek > .action > .ts-button:is(:disabled, [aria-disabled="true"]) {
+    color: GrayText;
+    opacity: 1;
+  }
+}
+
+.ts-peek > .action:has(> .ts-button:only-child) {
+  container: ts-action / inline-size;
+  contain-intrinsic-inline-size: min(11rem, 244px);
+  justify-self: stretch;
+  box-sizing: border-box;
+}
+.ts-peek > .action > .ts-button {
+  font-size: clamp(1rem, min(.95rem + .27vw, 7.15cqi), 1.375rem);
+  font-weight: 550;
+  text-wrap: balance;
+}
+@container ts-action (width < 14rem) {
+  .ts-peek > .action > .ts-button {
+    --ts-side: clamp(.29em, 12cqi - .8rem, .72em);
+    font-size: 1rem; padding-inline: var(--ts-side); border-radius: .5em;
+  }
+}

@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Project · Uitvragen (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  /* Per person only the shifts of his role, as lines: day and shift, times, answer. */
+  body.e .shl{list-style:none;margin:0;padding:0;max-width:600px;border:1px solid var(--line-2);border-radius:10px;background:#fff}
+  body.e .shl li{display:flex;align-items:center;gap:6px 12px;padding:9px 12px;border-top:1px solid var(--line-2);font-size:13.5px;min-height:44px}
+  body.e .shl li:first-child{border-top:0}
+  body.e .shl .d{font-weight:550;white-space:nowrap;min-width:140px}
+  body.e .shl .tm{color:var(--ink-3);white-space:nowrap}
+  body.e .shl .a{margin-left:auto;display:flex;align-items:center;gap:8px;white-space:nowrap}
+  body.e .shl .a b{font-weight:550}
+  body.e .shl label.a{cursor:pointer}
+  body.e .shl label.a input{width:16px;height:16px;accent-color:var(--brand);margin:0}
+  body.e .shl .stepper{height:30px}
+  body.e .shl .stepper button{height:28px}
+  body.e .shl li.hit{background:var(--brand-soft)}
+  body.e .ptext{margin:10px 0 0;max-width:600px}
+  body.e .ptext + .ptext{margin-top:6px}
+  body.e .ask-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  body.e .nw{white-space:nowrap}
+  body.e .bulk[hidden]{display:none}
+  /* A kpi with two lines and a button under it. */
+  body.e #v-run div.kpi .s{display:block}
+  body.e #v-run div.kpi .s > span{display:block}
+  body.e #v-run div.kpi .s .btn{margin-top:10px}
+  body.e #v-run div.kpi .s a{color:var(--brand);font-weight:550;text-decoration:none}
+  body.e .askhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+  body.e .askhead h2{margin:0;font-size:18px}
+  body.e .focus{display:none;align-items:center;gap:10px;flex-wrap:wrap;background:var(--brand-soft);border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:13.5px}
+  body.e .focus.on{display:flex}
+  body.e .focus .r{margin-left:auto}
+  body.e #v-ask .ch{flex-wrap:wrap;row-gap:8px}
+  body.e #v-ask .ch .r{display:flex;gap:8px;flex-wrap:wrap}
+  /* Vraag aanpassen: his shifts as ticks, or the number of places per shift for someone with people. */
+  body.e #dlg-adjust .adj-list{max-width:none}
+  body.e #dlg-adjust .adj-list li{cursor:pointer}
+  body.e #dlg-adjust .adj-list li.crew{cursor:default}
+  body.e #dlg-adjust .adj-list li.ch-on{background:var(--brand-soft)}
+  body.e #dlg-adjust .adj-list .a .m{font-size:12.5px}
+  body.e #dlg-adjust .adj-sum{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--sunken);font-size:13.5px}
+  body.e #dlg-adjust .adj-warn{margin:10px 0 0;font-size:12.5px}
+  body.e .shl .new-ask{color:var(--ink-3)}
+  @media (max-width:700px){
+    body.e .shl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}
+    body.e .shl .d{min-width:0;grid-column:1;grid-row:1}
+    body.e .shl .tm{grid-column:1;grid-row:2;font-size:12.5px}
+    body.e .shl .a{grid-column:2;grid-row:1 / span 2;margin-left:0}
+    body.e details.party .body{padding:0 16px 16px}
+    body.e #v-ask .ch .r{width:100%}
+    body.e #v-ask .ch .searchbox{min-width:0 !important;flex:1}
+    body.e .toolbar .sent{flex:1 1 100%;order:2}
+    body.e #next{flex-wrap:nowrap}
+    body.e details.party > summary > div:not(.sumr){flex:1 1 0;min-width:0}
+    body.e #next .m{white-space:normal}
+  }
+</style>
+</head>
+<body class="e" data-party="bedrijf" data-page="project-uitvragen" data-title="Festival Zuid">
+<!--
+  E4 Project, stap 2 Uitvragen. Bron: J16-uitvragen.md, de proef proef-netwerk-uitvragen.html, en wat Pascal vroeg:
+  - Een uitvraag per project. Je blijft eraan werken: mensen erbij, plekken erbij, iemands vraag aanpassen, iemand weghalen.
+  - Een solo zzp'er vraag je shifts. Wie mensen heeft (crew-leverancier, zzp'er met crew) vraag je aantallen per shift,
+    met namen die je graag ziet, alleen uit zijn eigen crew.
+  - Wie ja zegt, geeft zelf aan tot wanneer zijn ja geldt. Dat staat bij zijn antwoord: "ja geldt tot di 12 jan".
+  - Antwoorden staan hier; kiezen wie erop komt doe je in Inplannen.
+  Review 29-12: per persoon alleen de shifts van zijn rol als regels (25), twee handelingen per persoon (12),
+  "+ Mensen of plekken vragen" als knop in plaats van een subtab (11), "Vragen" bij een open plek zonder vraag (10).
+  Twee weergaven: Lopend (na versturen, standaard) en Vragen (de knop, #vragen, of als het project nog geen uitvraag heeft).
+  Startpunt linkt naar #lotte: die rij staat dan open.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <div id="phead" data-tab="uitvragen"></div>
+
+      <div class="dev"><b>Over deze stap</b>
+        Hier vraag je je netwerk wie er kan. Er is een uitvraag per project: alles wat je vraagt, komt erbij. Per persoon zie je de shifts van zijn rol met zijn antwoord, en tot wanneer zijn ja geldt. Mensen of plekken erbij vragen doe je met de knop rechtsboven, of met Vragen bij een open plek. Heeft het project nog geen uitvraag, dan opent de pagina meteen in het vragen. Kiezen wie erop komt doe je in Inplannen.
+      </div>
+
+      <!-- ===================== LOPEND ===================== -->
+      <section id="v-run">
+        <div class="toolbar">
+          <span class="m sent">Verstuurd op ma 4 jan · antwoord graag voor vr 8 jan</span>
+          <div class="grow"></div>
+          <button class="btn" type="button" data-v="ask">+ Mensen of plekken vragen</button>
+        </div>
+
+        <div class="kpis">
+          <div class="card kpi"><div class="l">Gevraagd</div><div class="v">6</div><div class="s">5 zzp'ers, 1 met mensen</div></div>
+          <div class="card kpi"><div class="l">Ja of namen gestuurd</div><div class="v">5</div><div class="s"><span>8 mensen om uit te kiezen</span><span>2 lopen af voor de eerste shift <span class="tip r" tabindex="0" data-help="vast-tot">?<span class="tipbox">De ja van Mark Jansen geldt tot wo 6 jan, die van Sven de Vries tot di 12 jan. De eerste shift is vr 15 jan. Plan je ze niet eerder in, dan vervalt hun ja.</span></span></span></div></div>
+          <div class="card kpi"><div class="l">Wacht op jou</div><div class="v" id="wait-n">1</div><div class="s" id="wait-s"><span><a href="#lotte" id="to-lotte">Lotte Licht</a> vraagt andere voorwaarden</span></div></div>
+          <div class="card kpi"><div class="l">Open plekken zonder vraag <span class="tip r" tabindex="0" data-help="uitvraag-versturen">?<span class="tipbox">Een open plek waar je nog niemand voor vroeg. Vragen opent het vragen met die shift en rol al gekozen.</span></span></div><div class="v">1</div><div class="s"><span>zo 17 jan, Afbouw · Heftruckchauffeur</span><button class="btn sm" type="button" data-ask-slot="zo17-af">Vragen</button></div></div>
+        </div>
+
+        <section class="card" style="margin-top:14px">
+          <div class="ch"><h2>Wie je vroeg</h2></div>
+
+          <details class="party" open data-name="Sven de Vries" data-asks="podium" data-what="De ja op 3 shifts vervalt, en die shifts komen vrij in zijn agenda.">
+            <summary><span class="chev">›</span><span class="av av-sky">SV</span>
+              <div><div class="t">Sven de Vries</div><div class="m">De Vries Techniek · Podiumbouwer · vaste afspraak</div></div>
+              <div class="sumr"><span class="pill p-brand">Ja op 3 van 3</span><span class="m nw">ja geldt tot di 12 jan</span><span class="tip r" tabindex="0" data-help="vast-tot">?<span class="tipbox">Tot di 12 jan houdt Sven deze shifts voor je vrij. Plan je hem daarvoor niet in, dan vervalt zijn ja. Twee dagen ervoor krijg je een melding.</span></span></div></summary>
+            <div class="body">
+              <ul class="shl">
+                <li><span class="d">vr 15 jan · Opbouw</span><span class="tm">07:30 tot 17:00</span><span class="a"><span class="dot free">Ja</span></span></li>
+                <li><span class="d">za 16 jan · Opbouw</span><span class="tm">08:00 tot 17:00</span><span class="a"><span class="dot free">Ja</span></span></li>
+                <li><span class="d">zo 17 jan · Opbouw</span><span class="tm">08:00 tot 17:00</span><span class="a"><span class="dot free">Ja, 10:00 tot 17:00</span><span class="tip r" tabindex="0" data-help="lopend">?<span class="tipbox">Sven kan wel, maar niet de hele shift: hij komt van 10:00 tot 17:00. In Inplannen zie je dat bij zijn naam, en kies je of dat goed genoeg is.</span></span></span></li>
+              </ul>
+              <p class="m ptext">Sven zei ja op de 3 shifts Opbouw, op zo 17 jan met andere tijden. € 42,50 per uur, uit jullie vaste afspraak.</p>
+              <div class="foot-actions"><button class="linkbtn" type="button" data-adjust>Vraag aanpassen</button><button class="linkbtn muted" type="button" data-remove>Uit de uitvraag halen</button></div>
+            </div>
+          </details>
+
+          <details class="party" data-name="Mark Jansen" data-asks="podium" data-what="De ja op 2 shifts vervalt, en die shifts komen vrij in zijn agenda.">
+            <summary><span class="chev">›</span><span class="av av-pink">MJ</span>
+              <div><div class="t">Mark Jansen</div><div class="m">Den Bosch · Podiumbouwer · vaste afspraak</div></div>
+              <div class="sumr"><span class="pill p-brand">Ja op 2 van 2</span><span class="m nw">ja geldt tot wo 6 jan</span><span class="tip r" tabindex="0" data-help="vast-tot">?<span class="tipbox">Tot wo 6 jan houdt Mark deze shifts voor je vrij, dat is over twee dagen. Plan je hem daarvoor niet in, dan vervalt zijn ja.</span></span></div></summary>
+            <div class="body">
+              <ul class="shl">
+                <li><span class="d">za 16 jan · Opbouw</span><span class="tm">08:00 tot 17:00</span><span class="a"><span class="dot free">Ja</span></span></li>
+                <li><span class="d">zo 17 jan · Opbouw</span><span class="tm">08:00 tot 17:00</span><span class="a"><span class="dot free">Ja</span></span></li>
+              </ul>
+              <p class="m ptext">Je vroeg Mark za 16 en zo 17 jan. Hij zei op allebei ja. Zijn ja vervalt over twee dagen.</p>
+              <div class="foot-actions"><button class="linkbtn" type="button" data-adjust>Vraag aanpassen</button><button class="linkbtn muted" type="button" data-remove>Uit de uitvraag halen</button></div>
+            </div>
+          </details>
+
+          <details class="party" data-name="Fleur de Jong" data-asks="podium" data-what="De ja op 1 shift vervalt, en die shift komt vrij in haar agenda.">
+            <summary><span class="chev">›</span><span class="av av-sky">FJ</span>
+              <div><div class="t">Fleur de Jong</div><div class="m">Podiumbouwer · vaste afspraak</div></div>
+              <div class="sumr"><span class="pill p-brand">Ja op 1 van 1</span><span class="m nw">ja geldt tot zo 17 jan</span><span class="tip r" tabindex="0" data-help="vast-tot">?<span class="tipbox">Tot zo 17 jan houdt Fleur deze shift voor je vrij. Zo lang kun je haar inplannen; daarna vervalt de ja.</span></span></div></summary>
+            <div class="body">
+              <ul class="shl">
+                <li><span class="d">zo 17 jan · Opbouw</span><span class="tm">08:00 tot 17:00</span><span class="a"><span class="dot free">Ja</span></span></li>
+              </ul>
+              <div class="foot-actions"><button class="linkbtn" type="button" data-adjust>Vraag aanpassen</button><button class="linkbtn muted" type="button" data-remove>Uit de uitvraag halen</button></div>
+            </div>
+          </details>
+
+          <details class="party" data-name="Bram Peters" data-asks="heftruck" data-what="De ja op 1 shift vervalt, en die shift komt vrij in zijn agenda.">
+            <summary><span class="chev">›</span><span class="av av-sky">BP</span>
+              <div><div class="t">Bram Peters</div><div class="m">Heftruckchauffeur · vaste afspraak</div></div>
+              <div class="sumr"><span class="pill p-brand">Ja op 1 van 1</span><span class="m nw">ja geldt tot zo 17 jan</span><span class="tip r" tabindex="0" data-help="vast-tot">?<span class="tipbox">Tot zo 17 jan houdt Bram deze shift voor je vrij. Zo lang kun je hem inplannen; daarna vervalt de ja.</span></span></div></summary>
+            <div class="body">
+              <ul class="shl">
+                <li><span class="d">zo 17 jan · Afbouw</span><span class="tm">18:00 tot 23:00</span><span class="a"><span class="dot free">Ja</span></span></li>
+              </ul>
+              <div class="foot-actions"><button class="linkbtn" type="button" data-adjust>Vraag aanpassen</button><button class="linkbtn muted" type="button" data-remove>Uit de uitvraag halen</button></div>
+            </div>
+          </details>
+
+          <details class="party" data-name="Alexandra Vlad" data-asks="crew" data-what="De 4 namen die ze stuurde, vervallen. Zij laat het haar mensen weten.">
+            <summary><span class="chev">›</span><span class="av av-lila">AV</span>
+              <div><div class="t">Alexandra Vlad <span class="pill p-lila" style="margin-left:6px">heeft mensen</span><span class="tip" tabindex="0" data-help="crew-leverancier">?<span class="tipbox">Je vraagt Alexandra hoeveel mensen je per shift nodig hebt. Zij vraagt haar eigen mensen en stuurt je hun namen. Jij kiest in Inplannen wie erop komt.</span></span></div><div class="m">Vlad Crew, Utrecht · Podiumbouwer, Heftruckchauffeur</div></div>
+              <div class="sumr"><span class="pill p-brand">4 namen gestuurd</span><span class="m nw">9 plekken gevraagd</span><span class="tip r" tabindex="0" data-help="vragen-met-mensen">?<span class="tipbox">Je vroeg Alexandra 9 plekken over 4 shifts. Ze stuurde 4 namen van wie bij haar ja zei. Je kiest in Inplannen wie erop komt.</span></span></div></summary>
+            <div class="body">
+              <ul class="shl">
+                <li><span class="d">vr 15 jan · Opbouw</span><span class="tm">07:30 tot 17:00</span><span class="a">2 gevraagd · <b>2 namen</b></span></li>
+                <li><span class="d">za 16 jan · Opbouw</span><span class="tm">08:00 tot 17:00</span><span class="a">3 gevraagd · <b>2 namen</b></span></li>
+                <li><span class="d">zo 17 jan · Opbouw</span><span class="tm">08:00 tot 17:00</span><span class="a">3 gevraagd · <b>1 naam</b></span></li>
+                <li><span class="d">zo 17 jan · Afbouw</span><span class="tm">18:00 tot 23:00</span><span class="a">1 gevraagd · <b>1 naam</b></span></li>
+              </ul>
+              <p class="m ptext">Gestuurd: Alexandra Vlad, Anna Bakker, Tom Smit en Ruben Jansen. Alexandra stuurt meer namen zodra haar mensen ja zeggen. Je ziet ze in Inplannen bij Wie kan, onder haar naam.</p>
+              <div class="foot-actions"><button class="linkbtn" type="button" data-adjust>Vraag aanpassen</button><button class="linkbtn muted" type="button" data-remove>Uit de uitvraag halen</button></div>
+            </div>
+          </details>
+
+          <details class="party" id="lotte" data-name="Lotte Licht" data-asks="podium" data-what="Haar antwoord op 3 shifts vervalt, en die shifts komen vrij in haar agenda.">
+            <summary><span class="chev">›</span><span class="av av-sky">LL</span>
+              <div><div class="t">Lotte Licht</div><div class="m">Podiumbouwer · vaste afspraak</div></div>
+              <div class="sumr"><span class="pill p-pink" id="lotte-pill">Andere voorwaarden</span><span class="m nw">ja geldt tot zo 17 jan</span><span class="tip r" tabindex="0" data-help="vast-tot">?<span class="tipbox">Tot zo 17 jan houdt Lotte deze shifts voor je vrij. Zo lang kun je haar inplannen; daarna vervalt de ja.</span></span></div></summary>
+            <div class="body">
+              <ul class="shl">
+                <li><span class="d">vr 15 jan · Opbouw</span><span class="tm">07:30 tot 17:00</span><span class="a"><span class="dot free">Ja</span></span></li>
+                <li><span class="d">za 16 jan · Opbouw</span><span class="tm">08:00 tot 17:00</span><span class="a"><span class="dot free">Ja</span></span></li>
+                <li><span class="d">zo 17 jan · Opbouw</span><span class="tm">08:00 tot 17:00</span><span class="a"><span class="dot free">Ja</span></span></li>
+              </ul>
+              <div id="lotte-ask">
+                <p class="ptext">Lotte zegt ja op 3 shifts, voor <span class="nw">€ 48,00 per uur</span> in plaats van haar vaste afspraak. <span class="tip" tabindex="0" data-help="andere-voorwaarden">?<span class="tipbox">Ga je akkoord, dan geldt dit alleen voor deze uitvraag. Haar vaste afspraak blijft zoals hij is. Ga je niet akkoord, dan vervalt haar ja.</span></span></p>
+                <div class="ask-btns"><button class="btn sm primary" type="button" id="lotte-yes">Akkoord</button><button class="btn sm" type="button" id="lotte-no">Niet akkoord</button></div>
+              </div>
+              <div class="foot-actions"><button class="linkbtn" type="button" data-adjust>Vraag aanpassen</button><button class="linkbtn muted" type="button" data-remove>Uit de uitvraag halen</button></div>
+            </div>
+          </details>
+        </section>
+
+        <div class="dev"><b>Hoe Lopend werkt</b>
+          <ul>
+            <li>Per persoon alleen de shifts van zijn rol, als regels: dag en shift, tijden, zijn antwoord. "Ja, 10:00 tot 17:00" is een ja met andere tijden; die zie je ook in Inplannen.</li>
+            <li><b>ja geldt tot</b>: hoe lang zijn ja geldt, uit zijn eigen voorwaarden. Twee dagen voor het einde krijg je een melding. "2 lopen af voor de eerste shift" telt wie vervalt voor vr 15 jan.</li>
+            <li><b>Vraag aanpassen</b> opent een venster met alleen de shifts van zijn rol als vinkjes; wat al gevraagd is staat aan, met zijn antwoord ernaast. Onderaan staat wat hij krijgt ("Mark krijgt een bericht met 1 shift erbij"). Vink je een shift uit waarop hij ja zei, dan zegt het venster dat die ja vervalt. Alles uit kan niet: daarvoor is Uit de uitvraag halen. Bij iemand met mensen zet je per shift het aantal plekken, niet minder dan de namen die al gestuurd zijn. Na Versturen verandert zijn rij meteen.</li>
+            <li><b>Uit de uitvraag halen</b> stuurt de persoon een bericht. Wie je weghaalt en al ja zei, staat ook niet meer bij Wie kan. Het venster noemt de naam en hoeveel shifts het raakt.</li>
+            <li><b>Andere voorwaarden</b>: Lotte zegt ja, maar voor een ander tarief dan haar vaste afspraak. Akkoord of Niet akkoord staat bij haar antwoord; het Startpunt linkt hierheen.</li>
+            <li>Bij iemand met mensen tel je namen, geen ja's: zij stuurt de namen van wie bij haar ja zei.</li>
+            <li>Sluiten van de uitvraag zit in Meer van het project; daarna kan niemand meer antwoorden.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ===================== VRAGEN ===================== -->
+      <section id="v-ask" hidden>
+        <div class="askhead"><h2>Mensen of plekken vragen</h2></div>
+        <p class="lead">Kies wie je vraagt en wat. Bij iemand die alleen zelf werkt kies je de shifts. Bij iemand met mensen kies je hoeveel mensen per shift. Wie je al vroeg, krijgt alleen wat nieuw is.</p>
+        <div class="focus" id="focus"><span>Voor de open plek op <b>zo 17 jan, Afbouw</b> · Heftruckchauffeur. Je ziet wie die rol doet.</span><button class="linkbtn r" type="button" id="focus-off">Iedereen tonen</button></div>
+        <div class="layout">
+          <div>
+            <section class="card">
+              <div class="ch"><h2>Wie vraag je</h2><span class="muted" id="n-chosen">2 gekozen</span>
+                <div class="r"><select class="sel"><option>Iedereen</option><option>Heftruckchauffeur</option><option>Podiumbouwer</option><option>Met mensen</option></select><label class="searchbox" style="min-width:200px"><svg class="ic" width="14" height="14" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" placeholder="Zoek in je netwerk"></label></div></div>
+
+              <!-- A zzp'er who works alone: you pick his shifts. -->
+              <details class="party" open data-role="heftruck" data-kind="solo" data-who="Kees Bos">
+                <summary><span class="chev">›</span><label class="chk" onclick="event.stopPropagation()"><input type="checkbox" class="pick" checked></label><span class="av av-pink">KB</span>
+                  <div><div class="t">Kees Bos</div><div class="m">Heftruckchauffeur · vaste afspraak · <span class="nw">€ 48,00 per uur</span></div></div>
+                  <div class="sumr"><span class="m">Vrij op 1 van 1</span></div></summary>
+                <div class="body">
+                  <ul class="shl">
+                    <li data-slot="zo17-af"><span class="d">zo 17 jan · Afbouw</span><span class="tm">18:00 tot 23:00</span><label class="a"><span class="dot free">Vrij</span><input type="checkbox" class="sh" checked aria-label="Kees Bos vragen voor zo 17 jan, Afbouw"></label></li>
+                  </ul>
+                  <p class="m ptext">Vrij en Bezet komen uit zijn gekoppelde agenda. Je kunt iemand toch vragen als hij bezet is; hij ziet dat het botst.</p>
+                </div>
+              </details>
+
+              <!-- Someone with people: you ask how many per shift, with names you would like. -->
+              <details class="party" open data-role="heftruck" data-kind="crew" data-who="Crew Oost">
+                <summary><span class="chev">›</span><label class="chk" onclick="event.stopPropagation()"><input type="checkbox" class="pick" checked></label><span class="av av-pink">CO</span>
+                  <div><div class="t">Crew Oost <span class="pill p-lila" style="margin-left:6px">heeft mensen</span><span class="tip" tabindex="0" data-help="crew-leverancier">?<span class="tipbox">Crew Oost levert mensen en werkt zelf niet mee. Je vraagt hoeveel mensen je per shift nodig hebt. Crew Oost vraagt zijn eigen mensen en stuurt je hun namen. Jij kiest in Inplannen wie erop komt.</span></span></div><div class="m">Heftruckchauffeur · 6 mensen in de crew</div></div>
+                  <div class="sumr"><span class="pill p-brand" id="crew-sum">1 mens</span></div></summary>
+                <div class="body">
+                  <div class="bulk">
+                    <span class="lbl">In een keer</span>
+                    <select class="bulk-which"><option value="all">Alle shifts</option></select>
+                    <div class="stepper"><button type="button">−</button><input class="bulk-n" value="1" inputmode="numeric"><button type="button">+</button></div>
+                    <button class="btn sm bulk-go" type="button">Invullen</button>
+                    <span class="tip" tabindex="0" data-help="vragen-met-mensen">?<span class="tipbox">Vult hetzelfde aantal mensen in voor alle shifts, of alleen voor een soort shift. Per shift pas je het daarna nog aan.</span></span>
+                  </div>
+                  <ul class="shl crew-lines">
+                    <li data-slot="zo17-af"><span class="d">zo 17 jan · Afbouw</span><span class="tm">18:00 tot 23:00</span><span class="a"><span class="stepper" data-max="3"><button type="button" aria-label="Een minder">−</button><input value="1" aria-label="Aantal mensen"><button type="button" aria-label="Een meer">+</button></span><span class="m">van 3</span></span></li>
+                  </ul>
+                  <div class="field" style="margin:12px 0 0;max-width:600px"><span>Namen die je graag ziet <span class="tip" tabindex="0" data-help="vragen-met-mensen">?<span class="tipbox">Optioneel. Je zoekt alleen in de mensen die Crew Oost voor jou zichtbaar heeft gemaakt. Crew Oost ziet je voorkeur en vraagt die mensen eerst; wie het stuurt, blijft zijn keuze.</span></span></span>
+                    <div class="combo" id="prefer">
+                      <div class="combo-box"><span class="chips"></span><input type="text" placeholder="Zoek een naam" aria-label="Zoek in de crew van Crew Oost" autocomplete="off"></div>
+                      <div class="combo-list" role="listbox"></div>
+                    </div></div>
+                </div>
+              </details>
+
+              <!-- Already in the ask: only what is new goes to him. -->
+              <details class="party" data-role="podium" data-kind="solo" data-who="Sven de Vries">
+                <summary><span class="chev">›</span><label class="chk" onclick="event.stopPropagation()"><input type="checkbox" class="pick"></label><span class="av av-sky">SV</span>
+                  <div><div class="t">Sven de Vries <span class="pill p-grey" style="margin-left:6px">al gevraagd</span></div><div class="m">Podiumbouwer · krijgt alleen de shifts die je nu aanvinkt</div></div>
+                  <div class="sumr"><span class="m">Niet gekozen</span></div></summary>
+                <div class="body">
+                  <ul class="shl">
+                    <li><span class="d">vr 15 jan · Opbouw</span><span class="tm">07:30 tot 17:00</span><span class="a"><span class="m">Al gevraagd · ja</span></span></li>
+                    <li><span class="d">za 16 jan · Opbouw</span><span class="tm">08:00 tot 17:00</span><span class="a"><span class="m">Al gevraagd · ja</span></span></li>
+                    <li><span class="d">zo 17 jan · Opbouw</span><span class="tm">08:00 tot 17:00</span><span class="a"><span class="m">Al gevraagd · ja, 10:00 tot 17:00</span></span></li>
+                  </ul>
+                  <p class="m ptext">Alle shifts voor Podiumbouwer heb je Sven al gevraagd.</p>
+                </div>
+              </details>
+
+              <details class="party" data-role="heftruck" data-kind="solo" data-who="Rik Bakker">
+                <summary><span class="chev">›</span><label class="chk" onclick="event.stopPropagation()"><input type="checkbox" class="pick"></label><span class="av av-sky">RB</span>
+                  <div><div class="t">Rik Bakker</div><div class="m">Heftruckchauffeur · geen afspraak, geeft voorwaarden bij zijn antwoord</div></div>
+                  <div class="sumr"><span class="m">Bezet op 1 van 1</span></div></summary>
+                <div class="body">
+                  <ul class="shl">
+                    <li data-slot="zo17-af"><span class="d">zo 17 jan · Afbouw</span><span class="tm">18:00 tot 23:00</span><label class="a"><span class="dot busy">Bezet</span><input type="checkbox" class="sh" aria-label="Rik Bakker vragen voor zo 17 jan, Afbouw"></label></li>
+                  </ul>
+                </div>
+              </details>
+            </section>
+          </div>
+          <div>
+            <section class="card">
+              <div class="ch"><h2>Nog open</h2></div>
+              <div class="cb">
+                <div class="row" style="padding:6px 0"><div class="b"><div class="t">Heftruckchauffeur</div><div class="m">zo 17 jan, Afbouw · 1 plek zonder vraag</div></div><span class="num">1</span></div>
+                <div class="row" style="padding:6px 0"><div class="b"><div class="t">Podiumbouwer</div><div class="m">genoeg gevraagd</div></div><span class="num">0</span></div>
+                <p class="m" style="margin:8px 0 0">Je mag meer mensen vragen dan je nodig hebt. Je kiest in Inplannen wie erop komt.</p>
+              </div>
+            </section>
+            <section class="card">
+              <div class="ch"><h2>Je bericht</h2></div>
+              <div class="cb">
+                <label class="field"><span>Bericht bij deze vraag</span><textarea rows="3">Afbouw van de hoofdbühne, heftruck staat bij poort 3.</textarea></label>
+                <label class="field" style="margin:0"><span>Graag antwoord voor</span><input type="date" value="2027-01-08"></label>
+              </div>
+            </section>
+          </div>
+        </div>
+        <div class="sticky"><span><b id="send-who">Kees Bos en Crew Oost</b> <span class="m" id="send-what">· 1 shift en 1 mens</span></span><span style="display:flex;gap:8px"><button class="btn" type="button" data-v="run">Annuleren</button><button class="btn primary" type="button" id="send">Versturen naar 2</button></span></div>
+      </section>
+
+      <div class="sticky" id="next"><span><b>8 mensen</b> <span class="m">om uit te kiezen</span></span><a class="btn primary" href="../bedrijf/project-inplannen.html" data-page="project-inplannen">Volgende: inplannen</a></div>
+    </div>
+  </main>
+</div>
+
+<dialog id="dlg-remove">
+  <div class="dh" id="rm-title">Uit de uitvraag halen?</div>
+  <div class="db"><p id="rm-text"></p>
+    <p class="m">Staat iemand al voorlopig ingepland, dan haal je die eerst weg in Inplannen.</p></div>
+  <div class="df"><button class="btn" type="button" onclick="this.closest('dialog').close()">Annuleren</button><button class="btn primary" type="button" id="rm-go">Uit de uitvraag halen</button></div>
+</dialog>
+
+<dialog id="dlg-adjust" class="pd" style="width:min(520px,92vw)"><div class="dh" id="adj-title">Vraag aanpassen</div><div class="db">
+  <p id="adj-lead"></p>
+  <ul class="shl adj-list" id="adj-list"></ul>
+  <p class="m adj-warn" id="adj-warn" hidden></p>
+  <p class="adj-sum" id="adj-sum"></p>
+</div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="adj-ok" disabled>Versturen</button></div></dialog>
+
+<script src="../proef.js"></script>
+<script>
+  const plural = (n, one, more) => `${n} ${n === 1 ? one : more}`;
+  const joinNames = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} en ${a[a.length - 1]}`);
+  const askView = document.getElementById('v-ask');
+  const show = (v) => {
+    document.getElementById('v-run').hidden = v !== 'run';
+    askView.hidden = v !== 'ask';
+    document.getElementById('next').hidden = v !== 'run';
+    if (v === 'run') setFocus(false);
+    window.scrollTo(0, 0);
+  };
+  document.querySelectorAll('[data-v]').forEach((b) => b.addEventListener('click', () => show(b.dataset.v)));
+
+  // Vragen at an open slot: the ask opens with that shift and role chosen.
+  const focusBar = document.getElementById('focus');
+  function setFocus(slot) {
+    focusBar.classList.toggle('on', !!slot);
+    askView.querySelectorAll('details.party').forEach((p) => { p.hidden = !!slot && p.dataset.role !== 'heftruck'; if (slot && !p.hidden) p.open = true; });
+    askView.querySelectorAll('.shl li').forEach((li) => li.classList.toggle('hit', !!slot && li.dataset.slot === slot));
+  }
+  document.querySelectorAll('[data-ask-slot]').forEach((b) => b.addEventListener('click', () => { show('ask'); setFocus(b.dataset.askSlot); }));
+  document.getElementById('focus-off').addEventListener('click', () => setFocus(false));
+
+  // A project without an ask, or #vragen, opens in the asking.
+  if (location.hash === '#vragen' || new URLSearchParams(location.search).has('nieuw')) show('ask');
+  // From the Startpunt: #lotte opens her answer.
+  const openLotte = () => { const l = document.getElementById('lotte'); l.open = true; setTimeout(() => l.scrollIntoView({ block: 'center' }), 30); };
+  if (location.hash === '#lotte') openLotte();
+  document.getElementById('to-lotte').addEventListener('click', (e) => { e.preventDefault(); openLotte(); });
+
+  // Lotte asks other terms.
+  const lotteDone = (yes) => {
+    document.getElementById('lotte-ask').hidden = true;
+    document.getElementById('wait-n').textContent = '0';
+    document.getElementById('wait-s').textContent = 'Niets';
+    const pill = document.getElementById('lotte-pill');
+    pill.textContent = yes ? 'Ja op 3 van 3' : 'Niet akkoord';
+    pill.className = yes ? 'pill p-brand' : 'pill p-grey';
+    proefSay(yes ? 'Lotte krijgt bericht dat je akkoord gaat. Ze staat nu bij Wie kan.' : 'Lotte krijgt bericht dat je niet akkoord gaat. Haar ja vervalt.');
+  };
+  document.getElementById('lotte-yes').addEventListener('click', () => lotteDone(true));
+  document.getElementById('lotte-no').addEventListener('click', () => lotteDone(false));
+
+  // Vraag aanpassen: only the shifts of his role, as ticks; what is asked is on. Someone with people: places per shift.
+  const SHIFTS = [
+    { d: 'vr 15 jan · Opbouw', tm: '07:30 tot 17:00', role: 'podium' },
+    { d: 'za 16 jan · Opbouw', tm: '08:00 tot 17:00', role: 'podium' },
+    { d: 'zo 17 jan · Opbouw', tm: '08:00 tot 17:00', role: 'podium' },
+    { d: 'zo 17 jan · Afbouw', tm: '18:00 tot 23:00', role: 'heftruck' },
+  ];
+  const ROLE = { podium: 'Podiumbouwer', heftruck: 'Heftruckchauffeur' };
+  const HER = ['Fleur de Jong', 'Lotte Licht', 'Alexandra Vlad'];
+  const RATE = { 'Sven de Vries': '€ 42,50 per uur, uit jullie vaste afspraak.' };
+  const adj = document.getElementById('dlg-adjust');
+  const adjList = document.getElementById('adj-list');
+  let adjRow = null, adjCrew = false;
+  const dayOf = (d) => d.split(' · ')[0];
+  const answerHtml = (li) => { const a = li.querySelector('.a').cloneNode(true); a.querySelectorAll('.tip').forEach((t) => t.remove()); return a.innerHTML; };
+  function adjSum() {
+    const first = adjRow.dataset.name.split(' ')[0], his = HER.includes(adjRow.dataset.name) ? 'haar' : 'zijn';
+    const ok = document.getElementById('adj-ok'), out = document.getElementById('adj-sum'), warn = document.getElementById('adj-warn');
+    const lis = [...adjList.children];
+    let add = 0, off = 0, lost = [];
+    if (adjCrew) {
+      warn.hidden = true;
+      lis.forEach((li) => { const d = +li.querySelector('input').value - +li.dataset.was; if (d > 0) add += d; else off -= d; });
+      const parts = [add ? `${plural(add, 'plek', 'plekken')} erbij` : '', off ? `${plural(off, 'plek', 'plekken')} eraf` : ''].filter(Boolean);
+      out.textContent = parts.length ? `${first} krijgt een bericht met ${parts.join(' en ')}. Zij vraagt haar mensen.` : 'Je hebt nog niets veranderd.';
+      ok.disabled = !parts.length;
+      ok.dataset.say = `${first} krijgt een bericht met ${parts.join(' en ')}.`;
+      return;
+    }
+    lis.forEach((li) => {
+      const on = li.querySelector('input').checked, was = li.dataset.was === '1';
+      li.classList.toggle('ch-on', on !== was);
+      if (on && !was) add += 1;
+      if (!on && was) { off += 1; if (li.dataset.ja === '1') lost.push(dayOf(li.dataset.d)); }
+    });
+    warn.hidden = !lost.length;
+    warn.textContent = lost.length ? `${first} zei ja op ${joinNames(lost)}. Die ja vervalt, en de shift komt vrij in ${his} agenda.` : '';
+    const parts = [add ? `${plural(add, 'shift', 'shifts')} erbij` : '', off ? `${plural(off, 'shift', 'shifts')} eraf` : ''].filter(Boolean);
+    const none = !lis.some((li) => li.querySelector('input').checked);
+    out.textContent = none ? `Vink minstens een shift aan. Wil je ${first} niet meer vragen, gebruik dan Uit de uitvraag halen.` : parts.length ? `${first} krijgt een bericht met ${parts.join(' en ')}.` : 'Je hebt nog niets veranderd.';
+    ok.disabled = none || !parts.length;
+    ok.dataset.say = out.textContent;
+  }
+  function wireMin(st) {
+    const inp = st.querySelector('input'), [minus, plus] = st.querySelectorAll('button'), min = +st.dataset.min;
+    const set = (n) => { inp.value = Math.max(min, Math.min(20, n)); adjSum(); };
+    minus.addEventListener('click', () => set(+inp.value - 1));
+    plus.addEventListener('click', () => set(+inp.value + 1));
+    inp.addEventListener('input', () => set(+inp.value || 0));
+    inp.addEventListener('keydown', (e) => { if (e.key === 'ArrowUp') { set(+inp.value + 1); e.preventDefault(); } if (e.key === 'ArrowDown') { set(+inp.value - 1); e.preventDefault(); } });
+  }
+  document.querySelectorAll('[data-adjust]').forEach((b) => b.addEventListener('click', () => {
+    adjRow = b.closest('details');
+    adjCrew = adjRow.dataset.asks === 'crew';
+    const name = adjRow.dataset.name, first = name.split(' ')[0];
+    const now = {};
+    adjRow.querySelectorAll('.body > .shl li').forEach((li) => { now[li.querySelector('.d').textContent] = li; });
+    document.getElementById('adj-title').textContent = `Vraag aan ${first} aanpassen`;
+    const tip = '<span class="tip" tabindex="0" data-help="vraag-aanpassen">?<span class="tipbox">Alleen wat verandert gaat naar de persoon. Haal je een shift weg waarop iemand ja zei, dan vervalt die ja.</span></span>';
+    if (adjCrew) {
+      document.getElementById('adj-lead').innerHTML = `Zet per shift hoeveel mensen je ${first} vraagt. Minder dan de namen die ze al stuurde kan hier niet. ${tip}`;
+      adjList.innerHTML = SHIFTS.map((s) => {
+        const li = now[s.d], m = li ? li.querySelector('.a').textContent.match(/(\d+) gevraagd · (\d+)/) : null;
+        const asked = m ? +m[1] : 0, names = m ? +m[2] : 0;
+        return `<li class="crew" data-d="${s.d}" data-was="${asked}" data-names="${names}"><span class="d">${s.d}</span><span class="tm">${s.tm}</span><span class="a"><span class="m">${names ? plural(names, 'naam', 'namen') : ROLE[s.role]}</span><span class="stepper" data-min="${names}"><button type="button" aria-label="Een minder">−</button><input value="${asked}" inputmode="numeric" aria-label="Aantal plekken"><button type="button" aria-label="Een meer">+</button></span></span></li>`;
+      }).join('');
+      adjList.querySelectorAll('.stepper').forEach(wireMin);
+    } else {
+      const role = adjRow.dataset.asks;
+      document.getElementById('adj-lead').innerHTML = `Vink de shifts aan waarvoor je ${first} vraagt. Je ziet alleen de shifts voor ${ROLE[role]}. ${tip}`;
+      adjList.innerHTML = SHIFTS.filter((s) => s.role === role).map((s) => {
+        const li = now[s.d];
+        return `<li data-d="${s.d}" data-was="${li ? 1 : 0}" data-ja="${li && li.querySelector('.dot.free') ? 1 : 0}"><span class="d">${s.d}</span><span class="tm">${s.tm}</span><label class="a">${li ? answerHtml(li) : '<span class="m">Niet gevraagd</span>'}<input type="checkbox"${li ? ' checked' : ''} aria-label="${first} vragen voor ${s.d}"></label></li>`;
+      }).join('');
+    }
+    window.proefTips(document.getElementById('adj-lead'));
+    adjSum();
+    adj.showModal();
+  }));
+  adjList.addEventListener('click', (e) => {
+    const li = e.target.closest('li');
+    if (!li || adjCrew || e.target.closest('label')) return;
+    const c = li.querySelector('input'); c.checked = !c.checked; adjSum();
+  });
+  adjList.addEventListener('change', adjSum);
+  document.getElementById('adj-ok').addEventListener('click', (e) => {
+    const shl = adjRow.querySelector('.body > .shl'), first = adjRow.dataset.name.split(' ')[0];
+    const now = {};
+    shl.querySelectorAll('li').forEach((li) => { now[li.querySelector('.d').textContent] = li; });
+    if (adjCrew) {
+      let total = 0;
+      [...adjList.children].forEach((li) => {
+        const n = +li.querySelector('input').value, names = +li.dataset.names, row = now[li.dataset.d];
+        total += n;
+        if (row) row.querySelector('.a').innerHTML = `${n} gevraagd · <b>${plural(names, 'naam', 'namen')}</b>`;
+        else if (n) shl.insertAdjacentHTML('beforeend', `<li><span class="d">${li.dataset.d}</span><span class="tm">${li.querySelector('.tm').textContent}</span><span class="a">${n} gevraagd · <b>nog geen namen</b></span></li>`);
+      });
+      adjRow.querySelector('.sumr .m.nw').textContent = `${plural(total, 'plek', 'plekken')} gevraagd`;
+    } else {
+      const keep = [];
+      [...adjList.children].forEach((li) => {
+        if (!li.querySelector('input').checked) return;
+        keep.push(now[li.dataset.d] || Object.assign(document.createElement('li'), { innerHTML: `<span class="d">${li.dataset.d}</span><span class="tm">${li.querySelector('.tm').textContent}</span><span class="a"><span class="new-ask">Gevraagd · nog geen antwoord</span></span>` }));
+      });
+      shl.replaceChildren(...keep);
+      const ja = keep.filter((li) => li.querySelector('.dot.free')).length;
+      const pill = adjRow.querySelector('.sumr .pill');
+      if (pill.textContent !== 'Andere voorwaarden') pill.textContent = `Ja op ${ja} van ${keep.length}`;
+      const open = keep.length - ja;
+      const text = `Je vroeg ${first} ${joinNames(keep.map((li) => dayOf(li.querySelector('.d').textContent)))}. ` +
+        (ja ? `${first} zei ja op ${plural(ja, 'shift', 'shifts')}` : `${first} heeft nog niet geantwoord`) + (ja && open ? `, op ${open} nog geen antwoord.` : '.') +
+        (RATE[adjRow.dataset.name] ? ` ${RATE[adjRow.dataset.name]}` : '');
+      let p = [...adjRow.querySelectorAll('.body > .ptext')][0];
+      if (!p) { p = document.createElement('p'); p.className = 'm ptext'; shl.after(p); }
+      p.textContent = text;
+    }
+    adj.close();
+    proefSay(e.currentTarget.dataset.say);
+  });
+
+  // Uit de uitvraag halen: name and shifts come from the row.
+  let rmRow = null;
+  document.querySelectorAll('[data-remove]').forEach((b) => b.addEventListener('click', () => {
+    rmRow = b.closest('details');
+    const name = rmRow.dataset.name, first = name.split(' ')[0];
+    document.getElementById('rm-title').textContent = `${name} uit de uitvraag halen?`;
+    document.getElementById('rm-text').textContent = `${first} krijgt bericht dat je voor Festival Zuid niet meer vraagt. ${rmRow.dataset.what}`;
+    document.getElementById('dlg-remove').showModal();
+  }));
+  document.getElementById('rm-go').addEventListener('click', () => {
+    document.getElementById('dlg-remove').close();
+    proefSay(`${rmRow.dataset.name.split(' ')[0]} staat niet meer in de uitvraag.`);
+  });
+
+  // Namen die je graag ziet: search only in the crew Crew Oost made visible.
+  (() => {
+    const crew = [['Bart Willems', 'vrij op 1 van 1'], ['Fleur de Bruin', 'vrij op 1 van 1'], ['Jesse Kok', 'bezet op 1 van 1'], ['Noor Vos', 'geen agenda'], ['Stijn Maas', 'vrij op 1 van 1'], ['Eva Smits', 'vrij op 1 van 1']];
+    const root = document.getElementById('prefer');
+    const input = root.querySelector('input'), list = root.querySelector('.combo-list'), chips = root.querySelector('.chips');
+    let chosen = ['Bart Willems'], active = 0;
+    const draw = () => {
+      chips.innerHTML = chosen.map((n) => `<span class="chip">${n}<button type="button" aria-label="${n} weghalen" data-off="${n}">×</button></span>`).join('');
+      const q = input.value.trim().toLowerCase();
+      const hits = crew.filter(([n]) => !chosen.includes(n) && (!q || n.toLowerCase().split(' ').some((w) => w.startsWith(q))));
+      active = Math.min(active, Math.max(0, hits.length - 1));
+      list.innerHTML = hits.length
+        ? hits.map(([n, a], i) => `<button type="button" data-on="${n}" class="${i === active ? 'active' : ''}"><span class="av av-pink" style="width:24px;height:24px;font-size:10px">${n.split(' ').map((w) => w[0]).join('')}</span>${n}<span class="m">${a}</span></button>`).join('')
+        : `<div class="empty">${q ? 'Niemand met die naam in de crew van Crew Oost.' : 'Je hebt iedereen al gekozen.'}</div>`;
+    };
+    const open = () => { draw(); list.classList.add('on'); };
+    input.addEventListener('focus', open);
+    input.addEventListener('input', () => { active = 0; open(); });
+    input.addEventListener('blur', () => setTimeout(() => list.classList.remove('on'), 120));
+    input.addEventListener('keydown', (e) => {
+      const items = [...list.querySelectorAll('button')];
+      if (e.key === 'ArrowDown') { active = Math.min(items.length - 1, active + 1); draw(); e.preventDefault(); }
+      if (e.key === 'ArrowUp') { active = Math.max(0, active - 1); draw(); e.preventDefault(); }
+      if (e.key === 'Enter' && items[active]) { chosen.push(items[active].dataset.on); input.value = ''; active = 0; draw(); e.preventDefault(); }
+      if (e.key === 'Backspace' && !input.value && chosen.length) { chosen.pop(); draw(); }
+      if (e.key === 'Escape') list.classList.remove('on');
+    });
+    root.addEventListener('mousedown', (e) => {
+      const on = e.target.closest('[data-on]'), off = e.target.closest('[data-off]');
+      if (on) { chosen.push(on.dataset.on); input.value = ''; e.preventDefault(); draw(); }
+      if (off) { chosen = chosen.filter((n) => n !== off.dataset.off); e.preventDefault(); draw(); }
+    });
+    draw();
+  })();
+
+  // The bar says who and what: names of the chosen, shifts for a solo zzp'er, people for someone with people.
+  function sum() {
+    const parties = [...askView.querySelectorAll('details.party')].filter((p) => p.querySelector('.pick').checked);
+    let shifts = 0, people = 0;
+    parties.forEach((p) => {
+      if (p.dataset.kind === 'crew') p.querySelectorAll('.crew-lines input').forEach((i) => { people += +i.value; });
+      else shifts += p.querySelectorAll('.sh:checked').length;
+    });
+    const crewN = [...askView.querySelectorAll('.crew-lines input')].reduce((s, i) => s + +i.value, 0);
+    document.getElementById('crew-sum').textContent = plural(crewN, 'mens', 'mensen');
+    document.getElementById('n-chosen').textContent = `${parties.length} gekozen`;
+    document.getElementById('send-who').textContent = parties.length ? joinNames(parties.map((p) => p.dataset.who)) : 'Niemand gekozen';
+    const what = [shifts ? plural(shifts, 'shift', 'shifts') : '', people ? plural(people, 'mens', 'mensen') : ''].filter(Boolean).join(' en ');
+    document.getElementById('send-what').textContent = what ? `· ${what}` : '';
+    const send = document.getElementById('send');
+    send.textContent = parties.length ? `Versturen naar ${parties.length}` : 'Versturen';
+    send.disabled = !parties.length;
+    send.dataset.names = joinNames(parties.map((p) => p.dataset.who));
+  }
+  askView.addEventListener('change', sum);
+  document.getElementById('send').addEventListener('click', (e) => {
+    proefSay(`${e.currentTarget.dataset.names} ${e.currentTarget.dataset.names.includes(' en ') ? 'staan' : 'staat'} in de uitvraag.`);
+    show('run');
+  });
+
+  // Steppers, and In een keer only where there are 2 or more shifts.
+  document.querySelectorAll('.stepper').forEach((st) => {
+    const [minus, inp, plus] = st.querySelectorAll('button, input');
+    const max = +(st.dataset.max || 50);
+    const set = (n) => { inp.value = Math.max(0, Math.min(max, n)); sum(); };
+    minus.addEventListener('click', () => set(+inp.value - 1));
+    plus.addEventListener('click', () => set(+inp.value + 1));
+    inp.addEventListener('keydown', (e) => { if (e.key === 'ArrowUp') { set(+inp.value + 1); e.preventDefault(); } if (e.key === 'ArrowDown') { set(+inp.value - 1); e.preventDefault(); } });
+    inp.addEventListener('input', sum);
+  });
+  document.querySelectorAll('.bulk').forEach((bk) => {
+    const lines = bk.closest('.body').querySelectorAll('.crew-lines .stepper');
+    bk.hidden = lines.length < 2;
+    bk.querySelector('.bulk-go').addEventListener('click', () => {
+      const n = +bk.querySelector('.bulk-n').value;
+      lines.forEach((s) => { s.querySelector('input').value = Math.min(+(s.dataset.max || 50), n); });
+      sum();
+    });
+  });
+  sum();
+</script>
+</body>
+</html>

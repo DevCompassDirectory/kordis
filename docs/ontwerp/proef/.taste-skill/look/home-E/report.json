@@ -1,0 +1,797 @@
+{
+ "format": "taste-look/1",
+ "kind": "software",
+ "views": [
+  {
+   "height": 900,
+   "width": 1440,
+   "reduced": false,
+   "scroll": 12727,
+   "firstBytes": 137361,
+   "samples": 135,
+   "shape": {
+    "type": [
+     74,
+     620,
+     104,
+     -20
+    ],
+    "fill": [
+     91,
+     78,
+     230
+    ],
+    "bands": [
+     92,
+     1503,
+     2530,
+     7290,
+     7911,
+     8485,
+     10916,
+     11533,
+     12362
+    ],
+    "menu": [
+     [
+      8,
+      4,
+      7,
+      3
+     ],
+     [
+      56,
+      4,
+      6,
+      3
+     ],
+     [
+      65,
+      4,
+      5,
+      3
+     ],
+     [
+      72,
+      4,
+      6,
+      3
+     ],
+     [
+      79,
+      4,
+      4,
+      3
+     ],
+     [
+      85,
+      3,
+      6,
+      4
+     ]
+    ],
+    "heading": [
+     19,
+     20,
+     61,
+     17
+    ],
+    "media": [
+     15,
+     76,
+     70,
+     13
+    ],
+    "action": [
+     50,
+     53,
+     13,
+     5
+    ],
+    "rhythm": [
+     114,
+     529,
+     69,
+     64,
+     270,
+     68
+    ],
+    "tones": [
+     30,
+     29,
+     29,
+     29,
+     29,
+     31,
+     31,
+     29,
+     27,
+     26,
+     29,
+     31,
+     31,
+     31,
+     27,
+     30,
+     31,
+     31,
+     30,
+     30,
+     30,
+     30,
+     30,
+     30
+    ],
+    "accent": null
+   },
+   "controls": 23,
+   "findings": [
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "header:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > a:nth-of-type(1)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > a:nth-of-type(1)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "footer:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(4) > a:nth-of-type(1)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "footer:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(4) > a:nth-of-type(2)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "eyebrow",
+     "where": "div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1)",
+     "what": "Remove the label over the heading. Move useful facts beside the decision."
+    },
+    {
+     "level": "review",
+     "code": "scattered-copy",
+     "where": "header:nth-of-type(1)",
+     "what": "12 small text groups spread across the opening. Use one paragraph by the title. Move labels to the next view."
+    },
+    {
+     "level": "fix",
+     "code": "resource",
+     "where": "browser",
+     "what": "Stylesheet returned HTTP 404. Check the network panel."
+    },
+    {
+     "level": "fix",
+     "code": "resource",
+     "where": "browser",
+     "what": "Script returned HTTP 404. Check the network panel."
+    }
+   ],
+   "counts": {
+    "placeholder": 6,
+    "eyebrow": 1,
+    "scattered-copy": 1
+   },
+   "inspectMs": 1272,
+   "image": "desktop.jpg",
+   "frames": [
+    0,
+    636,
+    1273,
+    1909,
+    2545,
+    3182,
+    3818,
+    4454,
+    5091,
+    5727,
+    6364,
+    7000,
+    7636,
+    8273,
+    8909,
+    9545,
+    10182,
+    10818,
+    11454,
+    12091,
+    12727
+   ],
+   "elapsedMs": 4950
+  },
+  {
+   "height": 844,
+   "width": 390,
+   "reduced": false,
+   "scroll": 12798,
+   "firstBytes": 137352,
+   "samples": 143,
+   "shape": {
+    "type": [
+     38,
+     620,
+     104,
+     -20
+    ],
+    "fill": [
+     91,
+     78,
+     230
+    ],
+    "bands": [
+     96,
+     1776,
+     3209,
+     7458,
+     8223,
+     8917,
+     9848,
+     10895,
+     12079
+    ],
+    "menu": [
+     [
+      7,
+      4,
+      24,
+      5
+     ],
+     [
+      46,
+      4,
+      18,
+      5
+     ],
+     [
+      69,
+      4,
+      23,
+      5
+     ]
+    ],
+    "heading": [
+     7,
+     16,
+     86,
+     14
+    ],
+    "media": [
+     11,
+     93,
+     78,
+     102
+    ],
+    "action": [
+     7,
+     63,
+     50,
+     5
+    ],
+    "rhythm": [
+     170,
+     503,
+     91,
+     82,
+     110,
+     124
+    ]
+   },
+   "controls": 20,
+   "findings": [
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "header:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > a:nth-of-type(1)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > a:nth-of-type(1)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "footer:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(4) > a:nth-of-type(1)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "footer:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(4) > a:nth-of-type(2)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "headline",
+     "where": "header:nth-of-type(1) > div:nth-of-type(2) > h1:nth-of-type(1)",
+     "what": "3 lines. Aim for two at most. Try more width, a new break or a smaller readable size. Keep the subject, verb and conditions. Fit the place, date or price beside the heading."
+    },
+    {
+     "level": "review",
+     "code": "scattered-copy",
+     "where": "header:nth-of-type(1)",
+     "what": "11 small text groups spread across the opening. Use one paragraph by the title. Move labels to the next view."
+    },
+    {
+     "level": "fix",
+     "code": "resource",
+     "where": "browser",
+     "what": "Stylesheet returned HTTP 404. Check the network panel."
+    },
+    {
+     "level": "fix",
+     "code": "resource",
+     "where": "browser",
+     "what": "Script returned HTTP 404. Check the network panel."
+    }
+   ],
+   "counts": {
+    "placeholder": 6,
+    "headline": 1,
+    "scattered-copy": 1
+   },
+   "inspectMs": 1223,
+   "image": "phone.jpg",
+   "frames": [
+    0,
+    1163,
+    2327,
+    3490,
+    4654,
+    5817,
+    6981,
+    8144,
+    9308,
+    10471,
+    11635,
+    12798
+   ],
+   "elapsedMs": 3219
+  },
+  {
+   "height": 768,
+   "width": 1024,
+   "reduced": false,
+   "scroll": 11286,
+   "firstBytes": 137352,
+   "samples": 135,
+   "shape": {
+    "type": [
+     57,
+     620,
+     104,
+     -20
+    ],
+    "fill": [
+     91,
+     78,
+     230
+    ],
+    "menu": [
+     [
+      5,
+      5,
+      9,
+      3
+     ],
+     [
+      45,
+      5,
+      9,
+      3
+     ],
+     [
+      57,
+      5,
+      6,
+      3
+     ],
+     [
+      66,
+      5,
+      8,
+      3
+     ],
+     [
+      77,
+      5,
+      5,
+      3
+     ],
+     [
+      86,
+      4,
+      9,
+      5
+     ]
+    ],
+    "heading": [
+     16,
+     21,
+     67,
+     16
+    ],
+    "media": [
+     12,
+     78,
+     75,
+     15
+    ],
+    "action": [
+     50,
+     54,
+     19,
+     6
+    ],
+    "rhythm": [
+     114,
+     524,
+     72,
+     71,
+     270,
+     74
+    ]
+   },
+   "controls": 23,
+   "findings": [
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "header:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > a:nth-of-type(1)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > a:nth-of-type(1)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "footer:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(4) > a:nth-of-type(1)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "footer:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(4) > a:nth-of-type(2)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "eyebrow",
+     "where": "div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1)",
+     "what": "Remove the label over the heading. Move useful facts beside the decision."
+    },
+    {
+     "level": "review",
+     "code": "scattered-copy",
+     "where": "header:nth-of-type(1)",
+     "what": "9 small text groups spread across the opening. Use one paragraph by the title. Move labels to the next view."
+    },
+    {
+     "level": "fix",
+     "code": "resource",
+     "where": "browser",
+     "what": "Stylesheet returned HTTP 404. Check the network panel."
+    },
+    {
+     "level": "fix",
+     "code": "resource",
+     "where": "browser",
+     "what": "Script returned HTTP 404. Check the network panel."
+    }
+   ],
+   "counts": {
+    "placeholder": 6,
+    "eyebrow": 1,
+    "scattered-copy": 1
+   },
+   "inspectMs": 1224,
+   "image": "1024x768.jpg",
+   "elapsedMs": 1266
+  },
+  {
+   "height": 1024,
+   "width": 768,
+   "reduced": false,
+   "scroll": 10166,
+   "firstBytes": 137352,
+   "samples": 147,
+   "shape": {
+    "type": [
+     43,
+     620,
+     104,
+     -20
+    ],
+    "fill": [
+     91,
+     78,
+     230
+    ],
+    "menu": [
+     [
+      6,
+      4,
+      12,
+      3
+     ],
+     [
+      28,
+      4,
+      12,
+      2
+     ],
+     [
+      44,
+      4,
+      9,
+      2
+     ],
+     [
+      57,
+      4,
+      11,
+      2
+     ],
+     [
+      71,
+      4,
+      7,
+      2
+     ],
+     [
+      83,
+      3,
+      12,
+      4
+     ]
+    ],
+    "heading": [
+     16,
+     14,
+     67,
+     9
+    ],
+    "media": [
+     10,
+     66,
+     81,
+     52
+    ],
+    "action": [
+     50,
+     36,
+     25,
+     4
+    ],
+    "rhythm": [
+     88,
+     372,
+     72,
+     57,
+     83,
+     64
+    ]
+   },
+   "controls": 23,
+   "findings": [
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "header:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > a:nth-of-type(1)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > a:nth-of-type(1)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "footer:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(4) > a:nth-of-type(1)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "footer:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(4) > a:nth-of-type(2)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "scattered-copy",
+     "where": "header:nth-of-type(1)",
+     "what": "34 small text groups spread across the opening. Use one paragraph by the title. Move labels to the next view."
+    },
+    {
+     "level": "fix",
+     "code": "resource",
+     "where": "browser",
+     "what": "Stylesheet returned HTTP 404. Check the network panel."
+    },
+    {
+     "level": "fix",
+     "code": "resource",
+     "where": "browser",
+     "what": "Script returned HTTP 404. Check the network panel."
+    }
+   ],
+   "counts": {
+    "placeholder": 6,
+    "scattered-copy": 1
+   },
+   "inspectMs": 1215,
+   "image": "768x1024.jpg",
+   "elapsedMs": 1268
+  },
+  {
+   "height": 720,
+   "width": 320,
+   "reduced": true,
+   "scroll": 14267,
+   "firstBytes": 137352,
+   "samples": 174,
+   "shape": {
+    "type": [
+     38,
+     620,
+     104,
+     -20
+    ],
+    "fill": [
+     91,
+     78,
+     230
+    ],
+    "menu": [
+     [
+      9,
+      4,
+      30,
+      6
+     ],
+     [
+      69,
+      4,
+      23,
+      6
+     ]
+    ],
+    "heading": [
+     9,
+     19,
+     83,
+     22
+    ],
+    "media": null,
+    "action": [
+     9,
+     83,
+     61,
+     6
+    ],
+    "rhythm": [
+     217,
+     645,
+     117,
+     110,
+     137,
+     152
+    ]
+   },
+   "controls": 19,
+   "findings": [
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "header:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > a:nth-of-type(1)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > a:nth-of-type(1)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "footer:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(4) > a:nth-of-type(1)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "footer:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(4) > a:nth-of-type(2)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "headline",
+     "where": "header:nth-of-type(1) > div:nth-of-type(2) > h1:nth-of-type(1)",
+     "what": "4 lines. Aim for two at most. Try more width, a new break or a smaller readable size. Keep the subject, verb and conditions. Fit the place, date or price beside the heading."
+    },
+    {
+     "level": "review",
+     "code": "headline",
+     "where": "#ba-t",
+     "what": "3 lines. Aim for two at most. Try more width, a new break or a smaller readable size. Keep the subject, verb and conditions. Fit the place, date or price beside the heading."
+    },
+    {
+     "level": "review",
+     "code": "headline",
+     "where": "#e-t",
+     "what": "3 lines. Aim for two at most. Try more width, a new break or a smaller readable size. Keep the subject, verb and conditions. Fit the place, date or price beside the heading."
+    },
+    {
+     "level": "review",
+     "code": "reflow",
+     "where": "p near 845px",
+     "what": "With 32px default type, page extends by 57px. Open reflow-32.jpg. Wrap the group before shrinking text."
+    },
+    {
+     "level": "fix",
+     "code": "resource",
+     "where": "browser",
+     "what": "Stylesheet returned HTTP 404. Check the network panel."
+    },
+    {
+     "level": "fix",
+     "code": "resource",
+     "where": "browser",
+     "what": "Script returned HTTP 404. Check the network panel."
+    }
+   ],
+   "counts": {
+    "placeholder": 6,
+    "headline": 3,
+    "reflow": 1
+   },
+   "inspectMs": 173,
+   "image": "320x720.jpg",
+   "reflow": [
+    {
+     "standard": 16,
+     "root": 16,
+     "extra": 0
+    },
+    {
+     "standard": 20,
+     "root": 20,
+     "extra": 0
+    },
+    {
+     "standard": 32,
+     "root": 32,
+     "extra": 57,
+     "across": {
+      "where": "p near 845px",
+      "y": 845
+     },
+     "image": "reflow-32.jpg"
+    }
+   ],
+   "elapsedMs": 413
+  }
+ ],
+ "readyMs": 413,
+ "sampledMs": 11530,
+ "elapsedMs": 11752,
+ "page": "page.jpg",
+ "overview": "overview.jpg"
+}

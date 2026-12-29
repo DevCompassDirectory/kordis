@@ -227,6 +227,8 @@ Wat je in Uitvragen mag, staat in J16 7. Een medewerker ziet deze stap niet.
 
 **Gebouwd in U.9e (27-12, ontwerp `2026-12-27-uitvragen-werkbaar-design.md`).** Voorlopig, Zei ook ja, Deze kiezen, Akkoord op alles en Terugsturen zijn weg: wie ja zei en wie een leverancier noemde, staat onder Kan bij zijn plek (3), en niemand staat vanzelf op een plek. Een naam van een leverancier staat pas op een plek na het akkoord van de planner (0108). De bouwstenen: `CanList`, `ApproveBar` met `ApproveDialog`, en `LetKnowDialog` in de module asks; `approve.ts` met `fetchCan`, `canOf`, `canCount`, `lapsingSoon`, `approve` en `letKnow`. De teksten `ask.can.*`, `ask.approve.*` en `ask.letKnow.*` in TEKSTEN-APP-MPA 3b. De keuzes in ARCHITECTUUR 3.136.
 
+**Per persoon vast maken (28-12, uit de proef).** Wie op een plek staat, kun je los vastmaken, zonder de hele planning te bevestigen. Klik op hem: Vast maken op deze shift, of Vast maken op al zijn shifts van dit project (alleen als hij op meer dan een plek nog voorlopig staat). Hij krijgt een melding en de shifts staan vast in zijn agenda. Terug naar voorlopig kan, ook met een melding. De telling zegt hoeveel plekken vast zijn. Dit kan ook als het project op Optie staat (besluit Pascal, 28-12): zo stel je je mensen alvast zeker. Gaat het project niet door, dan krijgt wie vast stond een melding dat zijn plek vervalt. Planning bevestigen blijft voor iedereen tegelijk en kan pas als het project geen optie meer is. Zie `docs/ontwerp/proef/bedrijf/project-inplannen.html`.
+
 ## 9. Open punten
 
 1. **Inplannen na opzeggen.** Besloten door Pascal op 24-12: na opzeggen kan er niets meer gepland worden, ook geen eigen mensen. Wat er al staat, blijft leesbaar.

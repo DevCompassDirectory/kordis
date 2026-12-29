@@ -748,9 +748,9 @@ Klaar wanneer: de leverancier een aanvraag kan beantwoorden met namen. Verder me
 - Wie: zzp'er, medewerker, crewlid
 - Begint bij: Agenda koppelen (H6)
 
-1. Plakt per agenda het adres: iCloud, Google of Outlook (H6). Besloten op 24-12: een adres per agenda, geen koppeling via Google of Microsoft
+1. Koppelt Google of Outlook, of plakt voor iCloud het adres van een agenda (H6 11). Besloten op 28-12, vervangt de keuze van 24-12
 2. Zet per agenda aan of hij meetelt, bijvoorbeeld prive en werk wel en de werkagenda van zijn partner niet (H6)
-3. Zijn shifts staan in zijn eigen agenda
+3. Zijn shifts staan in zijn eigen agenda: met een koppeling zet Kordis een geaccepteerde klus zelf in de agenda die hij koos
 4. Wat in de gekozen agenda's bezet is, telt in Kordis als niet beschikbaar, zonder dat iemand ziet wat het is (F5)
 5. De planner ziet bij het samenstellen een botsing, niet de reden (J2)
 
@@ -1561,7 +1561,7 @@ Gemaakt door de flows te doorzoeken op paginanummers uit KORDIS-PAGINALIJST 0.12
 | H3 | Team en rollen | KE-8, PL-5 |
 | H4 | Modules en abonnement | KE-11, KE-13, KE-21, PL-10 |
 | H5 | Meldingsvoorkeuren | KE-19 |
-| H6 | Agenda koppelen: de agendalink, en een adres per eigen agenda | KE-9, PL-11 |
+| H6 | Agenda koppelen: de agendalink, Google en Outlook koppelen, en een adres per eigen agenda | KE-9, PL-11 |
 | H7 | Gegevens en privacy: kopie opvragen, account verwijderen | KE-14 |
 | H8 | Onze rollen: de rollen van het bedrijf met hun eisen, en de voorbeeldrollen | KE-3 |
 | I1 | Pagina niet gevonden | KE-17 |

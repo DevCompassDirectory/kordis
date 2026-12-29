@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Uitvraag Festival Zuid (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  .crumbs{margin-bottom:6px}
+  .asker{display:flex;gap:14px;align-items:center;padding:16px}
+  .asker .pm{width:44px;height:44px;border-radius:10px;background:var(--sky);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+  .asker .b{flex:1;min-width:0}
+  .asker .t{font-weight:600;font-size:15px}
+  .asker .m{font-size:13px;margin-top:2px}
+  .asker .back{flex:none;text-align:right;font-size:13px;color:var(--ink-2)}
+  .asker .back b{display:block;color:var(--ink)}
+  .msg{margin:0 16px 16px;padding:12px 14px;background:var(--sunken);font-size:14px;line-height:1.5;color:var(--ink)}
+  .msg .w{font-size:12px;color:var(--ink-3);margin-top:6px}
+  .mean{display:flex;gap:10px;padding:12px 16px;border-top:1px solid var(--line-2);font-size:13px;line-height:1.5;color:var(--ink-2)}
+  .mean b{color:var(--ink)}
+  .lay{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+  .tools{display:flex;gap:8px;margin-left:auto}
+  .dayh{padding:9px 16px;font-size:13px;font-weight:600;color:var(--ink-2);background:var(--sunken);border-top:1px solid var(--line-2)}
+  .dayh:first-of-type{border-top:0}
+  .srow{padding:14px 16px;border-top:1px solid var(--line-2)}
+  .dayh + .srow{border-top:0}
+  .srow .top2{display:flex;gap:14px;align-items:flex-start}
+  .srow .b{flex:1;min-width:0}
+  .srow .tm{font-weight:600;font-size:15px}
+  .srow .m{font-size:13px;margin-top:2px}
+  .hint{display:flex;gap:6px;align-items:flex-start;line-height:1.45;font-size:12px;margin-top:6px;color:var(--ink-2)}
+  .hint i{width:8px;height:8px;border-radius:50%;flex:none;margin-top:4px;background:var(--line)}
+  .hint.free i{background:var(--brand)}
+  .hint.clash{color:var(--ink)}
+  .hint.clash i{background:var(--ink)}
+  .cbox{margin-top:10px;padding:10px 12px;border-left:3px solid var(--lila);background:var(--lila-bg);font-size:13px;display:flex;gap:8px 24px;align-items:center;flex-wrap:wrap}
+  .cbox .cg{flex:1;min-width:0}
+  .cbox .cl,.cbox .cg{margin:0!important}
+  .cbox .cl{margin-bottom:6px}
+  .cbox .cg{display:flex;gap:4px 20px;flex-wrap:wrap}
+  .cbox .cg > div{display:flex;gap:6px}
+  .cbox .cg span{color:var(--ink-2)}
+  .cbox .cg b{font-weight:500}
+  .ans{flex:none;display:flex;gap:6px}
+  .ans button{height:34px;min-width:64px;padding:0 12px;border:1px solid var(--line);background:#fff;font:inherit;font-size:13px;font-weight:600;color:var(--ink-2);cursor:pointer;border-radius:8px}
+  .ans button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .ans button.other{min-width:0;font-weight:500}
+  .ans button.other.on{background:var(--brand-soft);color:var(--brand);border-color:var(--brand-soft);font-weight:600}
+  .alt{display:none;gap:10px;align-items:flex-end;margin-top:10px;padding:10px 12px;background:var(--sunken)}
+  .alt.on{display:flex}
+  .alt label{font-size:12px;color:var(--ink-2);display:flex;flex-direction:column;gap:4px}
+  .alt input{height:34px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font:inherit;background:#fff;width:96px}
+  .alt .m{font-size:12px;padding-bottom:8px}
+  .done{display:none;margin-top:8px;font-size:13px;color:var(--ink-2)}
+  .done b{color:var(--ink)}
+  .sent .ans,.sent .alt{display:none!important}
+  .sent .done{display:block}
+  .cal{padding:12px 16px 16px}
+  .cal .cd{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line-2)}
+  .cal .cd:first-child{border-top:0}
+  .cal .dn{width:42px;flex:none;text-align:center}
+  .cal .dn b{display:block;font-size:18px}
+  .cal .dn span{font-size:11px;color:var(--ink-3);text-transform:uppercase}
+  .cal .ce{display:block;font-size:12px;padding:4px 8px;margin-bottom:4px;border-left:3px solid var(--line)}
+  .cal .ce.ask{border-left-color:var(--sky);background:var(--sky-bg)}
+  .cal .ce.held{border-left-color:var(--lila);background:var(--lila-bg)}
+  .cal .ce.own{border-left-color:var(--ink-3);background:var(--sunken)}
+  .only{font-size:12px;color:var(--ink-3);padding:0 16px 14px}
+  .terms{display:none}
+  .terms.on{display:block}
+  .tset{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-top:1px solid var(--line-2);cursor:pointer}
+  .tset:first-of-type{border-top:0}
+  .tset input{margin-top:3px}
+  .tset .b{flex:1;min-width:0}
+  .tset .t{font-weight:600;font-size:14px}
+  .tset .m{font-size:13px;margin-top:2px;line-height:1.5}
+  .notice{padding:12px 16px;margin-bottom:14px;background:var(--brand-soft);color:var(--ink);font-size:14px;display:none}
+  .notice.on{display:block}
+  .sticky .btn[disabled]{opacity:.5;cursor:not-allowed}
+  @media (max-width:1023px){.lay{grid-template-columns:minmax(0,1fr)}.side2{display:none}}
+  @media (max-width:640px){
+    .asker{flex-wrap:wrap}.asker .back{width:100%;text-align:left;padding-left:58px}
+    .srow .top2{flex-direction:column}.ans{width:100%}.ans button{flex:1;white-space:nowrap;padding:0 8px;min-width:0}.ans button.other{flex:1.4}
+    #cntm{display:none}
+    .alt{flex-wrap:wrap}
+    .cbox{display:block}.cbox .cg{flex-direction:column;margin:6px 0 8px!important}.cbox .cg b{white-space:normal}
+  }
+  .waitbox{margin-top:10px;padding:12px 14px;background:#fff;border:1px solid var(--line-2);border-left:3px solid var(--lila);font-size:13px;line-height:1.5}
+  .waitbox .lh{display:flex;gap:8px;align-items:center;margin-bottom:4px}
+  .waitbox .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .waitbox.free{background:var(--brand-soft);border-left-color:var(--brand)}
+  .waitbox.firm{background:var(--sunken);border-left-color:var(--ink-3)}
+  .tcard .row2{display:flex;gap:12px;align-items:flex-start;padding:14px 16px}
+  .tcard .row2 .b{flex:1;min-width:0}
+  .tcard .t{font-weight:600}
+  .tcard .m{font-size:13px;margin-top:2px;line-height:1.5}
+  .other-side{border:1px dashed var(--line);background:#fff}
+  .other-side .cb{padding:14px 16px;font-size:14px;line-height:1.5}
+  .other-side .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .demo{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  body.e .msg{border-radius:10px}
+  body.e .cbox{border-radius:0 8px 8px 0}
+  body.e .cal .ce{border-radius:0 6px 6px 0}
+  body.e .waitbox{border-radius:0 10px 10px 0}
+  body.e .waitbox .lh .tip{margin-left:2px}
+  body.e .other-side{border-radius:14px}
+  body.e .sec2{font-size:15.5px;font-weight:620;margin:32px 0 12px;display:flex;align-items:center;gap:8px}
+  body.e .redo{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+  body.e .redo .ans button{height:32px}
+  body.e .sent .redo .ans{display:flex!important}
+</style>
+</head>
+<body class="e" data-party="sven" data-page="uitvraag-festival" data-title="Uitvraag">
+<!--
+  F8 met een antwoord dat al verstuurd is, en Ik kom erop terug.
+  - Ja op vr en za, wacht op Meers. Zo 17 botst met Beurs Noord, waar hij ja zei en dat nog niet vast is.
+  - Ik kom erop terug kan alleen bij een botsing met iets dat nog niet vast is: een ja die vastgehouden wordt, of een plek waarop hij voorlopig staat.
+  - Kordis vraagt dan het andere bedrijf (Expo Events) of het doorgaat. Meers ziet dat hij erop terugkomt, niet bij wie hij vastzit.
+  - Antwoordt Expo Events, dan krijgt Sven een melding en kiest hij hier. Laat Expo hem los, dan is zijn ja op Beurs Noord weg.
+  - Zolang hij erop terugkomt, staat zo 17 bij Meers als Komt erop terug, en telt het niet als ja.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <div class="crumbs"><a class="linkbtn" href="../sven/uitvragen.html" data-page="uitvragen">← Uitvragen</a></div>
+      <div class="pagehead"><div><h1>Festival Zuid</h1><div class="m" id="sub">Deels beantwoord · wacht op Meers EventSupport</div></div></div>
+
+      <section class="card">
+        <div class="asker"><span class="pm" style="background:var(--pink)">FZ</span>
+          <div class="b"><div class="t">Meers EventSupport vraagt of je kunt</div><div class="m">Festival Zuid · Park Zuid, Eindhoven · Podiumbouwer en Heftruckchauffeur</div></div>
+          <div class="back"><b>Terugkoppeling voor ma 11 jan</b>dan weet je of het doorgaat</div></div>
+        <div class="msg">Opbouw van de hoofdbühne. Parkeren bij poort 3.<div class="w">Pascal Meers, Meers EventSupport</div></div>
+        <div class="mean"><span class="tip" tabindex="0" data-help="vasthouden">?<span class="tipbox">Je houdt een ja vast zo lang als je instelde in je Agenda, bij Dagen vasthouden. Geeft Meers in die tijd geen akkoord, dan vervalt je ja vanzelf.</span></span>
+          <span><b>Een ja is je akkoord.</b> Geeft Meers EventSupport akkoord, dan staat de klus in je agenda. Je ja van zo 3 jan geldt tot en met ma 18 jan.</span></div>
+      </section>
+
+      <div class="lay">
+        <div>
+          <section class="card" id="shifts">
+            <div class="ch"><h2>Je antwoord</h2><span class="muted">verstuurd op zo 3 jan</span></div>
+            <div class="dayh">Vrijdag 15 januari</div>
+            <div class="srow sent"><div class="top2"><div class="b"><div class="tm">07:30 tot 19:00</div><div class="m">Opbouw · Hoofdbühne · Podiumbouwer</div>
+              <div class="hint free"><i></i>Je bent vrij</div></div></div>
+              <div class="done"><b>Ja · wacht op Meers EventSupport</b> · je ja geldt tot en met ma 18 jan · <button class="linkbtn" type="button" onclick="redo(this)">Antwoord aanpassen</button></div></div>
+            <div class="dayh">Zaterdag 16 januari</div>
+            <div class="srow sent"><div class="top2"><div class="b"><div class="tm">09:00 tot 23:00</div><div class="m">Show · Hoofdbühne · Podiumbouwer</div>
+              <div class="hint free"><i></i>Je bent vrij</div></div></div>
+              <div class="done"><b>Ja · wacht op Meers EventSupport</b> · je ja geldt tot en met ma 18 jan · <button class="linkbtn" type="button" onclick="redo(this)">Antwoord aanpassen</button></div></div>
+            <div class="dayh">Zondag 17 januari</div>
+            <div class="srow" id="zo"><div class="top2"><div class="b"><div class="tm">18:00 tot 23:00</div><div class="m">Afbouw · Hoofdbühne · Heftruckchauffeur</div>
+              <div class="hint clash"><i></i>Botst met Beurs Noord, 1 uur overlap</div></div></div>
+              <div class="cbox"><div class="cl" style="width:100%"><b>Beurs Noord</b> · Expo Events</div>
+                <div class="cg"><div><span>Opbouw</span><b>08:00 tot 19:00</b></div><div><span>Plek</span><b>Martiniplaza, Groningen</b></div><div><span>Stand</span><b>ja gezegd, je ja geldt tot di 12 jan</b></div></div>
+                <a class="linkbtn" href="../sven/uitvragen.html" data-page="uitvragen">Beurs Noord bekijken</a></div>
+              <div class="waitbox" id="later"></div></div>
+            <div class="only">Alleen jij ziet waarmee het botst. Meers EventSupport ziet dat je op zo 17 terugkomt, niet waarom of bij wie.</div>
+          </section>
+
+          <section class="card tcard">
+            <div class="ch"><h2>Je voorwaarden <span class="tip" tabindex="0" data-help="voorwaarden-afspraak">?<span class="tipbox">Je vaste afspraak met Meers EventSupport geldt voor Podiumbouwer en Heftruckchauffeur. Aanpassen kan tot Meers op een shift akkoord geeft.</span></span></h2></div>
+            <div class="row2"><div class="b"><div class="t">Vaste afspraak · Podium en heftruck</div><div class="m">€&nbsp;40,00 per uur · avond, nacht en weekend + 25% · reiskosten €&nbsp;0,23 per km · factuur binnen 14 dagen</div></div><span class="pill p-brand">Geldt</span></div>
+          </section>
+        </div>
+
+        <div class="side2">
+          <section class="card">
+            <div class="ch"><h2>Wat er al staat</h2></div>
+            <div class="cal">
+              <div class="cd"><div class="dn"><span>vr</span><b>15</b></div><div style="flex:1"><span class="ce held">07:30 tot 19:00 · Festival Zuid<br>Eindhoven · ja gezegd</span><span class="ce ask">18:00 tot 23:00 · Bouwbeurs<br>Utrecht · gevraagd</span></div></div>
+              <div class="cd"><div class="dn"><span>za</span><b>16</b></div><div style="flex:1"><span class="ce held">09:00 tot 23:00 · Festival Zuid<br>Eindhoven · ja gezegd</span></div></div>
+              <div class="cd"><div class="dn"><span>zo</span><b>17</b></div><div style="flex:1"><span class="ce held">08:00 tot 19:00 · Beurs Noord<br>Groningen · ja gezegd</span><span class="ce ask">18:00 tot 23:00 · Festival Zuid<br>Eindhoven · je komt erop terug</span></div></div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <h2 class="sec2">Wat Expo Events krijgt <span class="pill p-grey">Alleen in de proef</span></h2>
+      <section class="card other-side">
+        <div class="ch"><h2>Heb je Sven de Vries nog nodig op Beurs Noord?</h2><span class="pill p-lila">Melding bij Expo Events</span></div>
+        <div class="cb">Sven zei ja op <b>zo 17 jan, 08:00 tot 19:00</b> en houdt die shift voor je vast. Zijn ja geldt tot en met di 12 jan. Hij heeft een andere vraag voor dezelfde tijd en wil weten of het bij jou doorgaat.
+          <div class="m" style="margin-top:6px">Je ziet niet van wie die vraag is. Zeg je niets, dan blijft hij vastgehouden tot en met di 12 jan, maar hij kan zelf kiezen en zijn ja intrekken. Antwoord je niet, dan krijg je na twee dagen een herinnering.</div>
+          <div class="acts"><button class="btn primary" type="button" onclick="expo('firm')">Ja, zet hem erop</button><button class="btn" type="button" onclick="proefSay('Sven blijft vastgehouden. Hij krijgt geen melding.')">Ik weet het nog niet</button><button class="btn" type="button" onclick="expo('free')">Nee, laat hem los</button></div>
+        </div>
+      </section>
+
+      <div class="dev"><b>Hoe Ik kom erop terug werkt</b>
+        <ul>
+          <li>De knop staat er alleen bij een botsing met iets dat nog niet vast is. Bij een klus die al vast is, kiest hij gewoon ja of nee.</li>
+          <li>Kordis vraagt het andere bedrijf, zonder te zeggen wie het vraagt. Meers ziet in Uitvragen "komt erop terug" bij zo 17, en een ja op vr en za.</li>
+          <li>Probeer de knoppen van Expo Events hierboven: Sven ziet dan bij zo 17 wat er gebeurde en kiest zelf. Kordis zet hem nooit vanzelf op ja.</li>
+          <li><b>Als Expo Events zwijgt</b> (besloten op 28-12): na twee dagen een herinnering aan Expo Events, een keer. De dag voor Meers terugkoppelt (zo 10 jan) een melding aan Sven: kies zelf. Doet hij niets, dan vervalt zijn ja op Beurs Noord vanzelf op di 12 jan en krijgt hij: je bent vrij op zo 17. Kordis kiest nooit voor hem.</li>
+          <li><b>Antwoord aanpassen</b> bij vr en za opent de keuze Ja of Nee weer, met Versturen. Dat kan tot Meers op die shift akkoord geeft.</li>
+          <li><b>Kies Festival Zuid</b> zegt ja op zo 17 en trekt zijn ja op Beurs Noord in. Dat mag, want Expo Events gaf geen akkoord. Expo Events krijgt een melding.</li>
+        </ul>
+        <div class="demo"><button class="btn sm" type="button" onclick="expo('wait')">Terug naar wachten</button><button class="btn sm" type="button" onclick="expo('silent')">Zo 10 jan: Expo zweeg</button><button class="btn sm" type="button" onclick="expo('expired')">Di 12 jan: ja vervallen</button></div>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script>
+  const L=document.getElementById('later'), sub=document.getElementById('sub');
+  function expo(s){
+    const h=document.querySelector('#zo .hint'); h.className='hint clash'; h.innerHTML='<i></i>Botst met Beurs Noord, 1 uur overlap';
+    const bx=document.querySelector('#zo .cbox'); bx.style.display=''; bx.querySelector('.cg div:last-child b').textContent='ja gezegd, je ja geldt tot di 12 jan';
+    document.getElementById('zo').classList.remove('sent');
+    if(s==='wait'){
+      L.className='waitbox';
+      L.innerHTML='<div class="lh"><span class="pill p-lila">Je komt erop terug</span><span class="tip" tabindex="0" data-help="ik-kom-erop-terug">?<span class="tipbox">Kordis vraagt het andere bedrijf of het doorgaat, zonder te zeggen wie het vraagt. Kordis kiest nooit voor je.</span></span></div><b>Kordis vroeg Expo Events op zo 3 jan of Beurs Noord doorgaat.</b> Zodra ze antwoorden, krijg je een melding en kies je hier. Tot dan telt zo 17 niet als ja.'
+        +'<div class="acts"><button class="btn primary sm" type="button" onclick="pick(\'kies\')">Kies Festival Zuid</button><button class="btn sm" type="button" onclick="pick(\'nee\')">Toch nee</button><button class="btn sm" type="button" onclick="pick(\'ja\')">Toch ja op beide</button></div>'
+        +'<div class="m" style="margin-top:8px">Kies Festival Zuid: je ja op Beurs Noord vervalt meteen en Expo Events krijgt daar een melding van. Doe je niets, dan vervalt je ja op Beurs Noord vanzelf op di 12 jan.</div>';
+      sub.textContent='Deels beantwoord · wacht op Meers EventSupport';
+    } else if(s==='silent'){
+      L.className='waitbox';
+      L.innerHTML='<div class="lh"><span class="pill p-lila">Kies zelf</span></div><b>Expo Events heeft nog niet geantwoord.</b> Meers EventSupport koppelt morgen terug. Wacht niet langer: kies zelf voor zo 17.'
+        +'<div class="acts"><button class="btn primary sm" type="button" onclick="pick(\'kies\')">Kies Festival Zuid</button><button class="btn sm" type="button" onclick="pick(\'nee\')">Toch nee</button><button class="btn sm" type="button" onclick="pick(\'ja\')">Toch ja op beide</button></div>'
+        +'<div class="m" style="margin-top:8px">Kies Festival Zuid: je ja op Beurs Noord vervalt meteen. Doe je niets, dan vervalt hij vanzelf op di 12 jan.</div>';
+      proefSay('Zo 10 jan: Sven krijgt een melding dat Expo Events niet antwoordde en dat hij zelf kiest.');
+    } else if(s==='expired'){
+      L.className='waitbox free';
+      L.innerHTML='<div class="lh"><span class="pill p-brand">Je bent vrij</span></div><b>Je ja op Beurs Noord is vervallen op di 12 jan.</b> Expo Events gaf geen akkoord. Wil je op zo 17 naar Festival Zuid?'
+        +'<div class="acts"><button class="btn primary sm" type="button" onclick="pick(\'ja\')">Ja</button><button class="btn sm" type="button" onclick="pick(\'nee\')">Nee</button></div>';
+      document.querySelector('#zo .hint').className='hint free'; document.querySelector('#zo .hint').innerHTML='<i></i>Je bent vrij';
+      document.querySelector('#zo .cbox').style.display='none';
+      proefSay('Di 12 jan: Sven krijgt een melding dat hij vrij is op zo 17.');
+    } else if(s==='free'){
+      L.className='waitbox free';
+      L.innerHTML='<div class="lh"><span class="pill p-brand">Je bent vrij</span></div><b>Expo Events laat je los op Beurs Noord.</b> Je ja daar is weg. Wil je op zo 17 naar Festival Zuid?'
+        +'<div class="acts"><button class="btn primary sm" type="button" onclick="pick(\'ja\')">Ja</button><button class="btn sm" type="button" onclick="pick(\'nee\')">Nee</button></div>';
+      document.querySelector('#zo .hint').className='hint free'; document.querySelector('#zo .hint').innerHTML='<i></i>Je bent vrij';
+      document.querySelector('#zo .cbox').style.display='none';
+      proefSay('Sven krijgt een melding: Expo Events laat je los op zo 17.');
+    } else {
+      L.className='waitbox firm';
+      L.innerHTML='<div class="lh"><span class="pill p-grey">Beurs Noord gaat door</span></div><b>Expo Events zet je erop.</b> Je staat op zo 17 van 08:00 tot 19:00 in Groningen. Zeg je ook ja op Festival Zuid, dan staat Meers erbij dat je 1 uur overlapt.'
+        +'<div class="acts"><button class="btn sm" type="button" onclick="pick(\'ja\')">Toch ja</button><button class="btn primary sm" type="button" onclick="pick(\'nee\')">Nee</button></div>';
+      document.querySelector('#zo .cbox .cg div:last-child b').textContent='ingepland, nog niet bevestigd';
+      proefSay('Sven krijgt een melding: Expo Events zet je op Beurs Noord.');
+    }
+  }
+  function pick(a){
+    L.className='waitbox firm';
+    L.innerHTML = a==='kies' ? '<b>Ja · wacht op Meers EventSupport</b> · je ja geldt tot en met ma 18 jan<div class="m" style="margin-top:4px">Je ja op Beurs Noord is ingetrokken. Expo Events kreeg daar een melding van.</div>'
+      : a==='ja' ? '<b>Ja · wacht op Meers EventSupport</b> · je ja geldt tot en met ma 18 jan<div class="m" style="margin-top:4px">Je staat ook nog op Beurs Noord. Meers ziet dat je 1 uur overlapt.</div>'
+      : '<b>Je kon niet</b> · Meers EventSupport weet het';
+    if(a==='kies'){ document.querySelector('#zo .hint').className='hint free'; document.querySelector('#zo .hint').innerHTML='<i></i>Je bent vrij'; document.querySelector('#zo .cbox').style.display='none'; }
+    document.querySelector('#zo').classList.add('sent');
+    sub.textContent='Beantwoord · wacht op Meers EventSupport';
+    proefSay(a==='kies'?'Je zei ja op Festival Zuid. Expo Events krijgt een melding dat je niet meer vastgehouden wordt.':'Je antwoord op zo 17 is verstuurd.');
+  }
+  // Antwoord aanpassen op vr of za: de keuze gaat weer open, met Versturen erbij. Kan tot Meers akkoord geeft.
+  function redo(b){
+    const d=b.closest('.done'), keep=d.innerHTML;
+    d.innerHTML='<div class="redo"><div class="ans"><button type="button" class="on" data-a="ja">Ja</button><button type="button" data-a="nee">Nee</button></div><button class="btn primary sm" type="button">Versturen</button><button class="linkbtn muted" type="button">Annuleren</button></div>';
+    const r=d.querySelector('.redo'); let a='ja';
+    r.querySelectorAll('.ans button').forEach(x=>x.onclick=()=>{a=x.dataset.a; r.querySelectorAll('.ans button').forEach(y=>y.classList.toggle('on',y===x));});
+    r.querySelector('.btn.primary').onclick=()=>{ d.innerHTML = a==='ja' ? keep : '<b>Je kon niet</b> · Meers EventSupport weet het · <button class="linkbtn" type="button" onclick="redo(this)">Antwoord aanpassen</button>'; proefSay(a==='ja'?'Je antwoord blijft ja.':'Je antwoord is aangepast. Meers EventSupport krijgt een melding.'); };
+    r.querySelector('.linkbtn').onclick=()=>{ d.innerHTML=keep; };
+  }
+  expo('wait');
+</script>
+</body>
+</html>

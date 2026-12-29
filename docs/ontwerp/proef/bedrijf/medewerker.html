@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Daan Visser (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  .phd{display:flex;gap:14px;align-items:center;margin:4px 0 18px;flex-wrap:wrap}
+  .phd > div:nth-child(2){min-width:0;flex:1 1 280px}
+  .phd .av{width:52px;height:52px;font-size:17px}
+  .phd h1{margin:0;font-size:22px}
+  .phd .m{margin-top:2px}
+  .phd .acts{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .favbtn svg{width:16px;height:16px;fill:#f5b400;stroke:#e0a100;stroke-width:1.8}
+  .hm{color:var(--lila);font-weight:600}
+  details.acc{border-top:1px solid var(--line-2)}
+  details.acc:first-of-type{border-top:0}
+  details.acc > summary{list-style:none;display:flex;gap:12px;align-items:center;padding:13px 16px;cursor:pointer}
+  details.acc > summary::-webkit-details-marker{display:none}
+  details.acc > summary:hover .t{color:var(--brand)}
+  details.acc > summary .chev{flex:none;transition:transform .15s;color:var(--ink-3)}
+  details.acc[open] > summary .chev{transform:rotate(90deg)}
+  details.acc > summary .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+  details.acc .body{padding:0 16px 16px 42px}
+  .crew details.acc .body{padding-left:82px}
+  table.rates{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 12px}
+  table.rates th{text-align:left;font-weight:600;color:var(--ink-2);font-size:12px;padding:7px 8px;background:var(--sunken)}
+  table.rates td{padding:8px;border-top:1px solid var(--line-2)}
+  table.rates td.n,table.rates th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .signs{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;margin:4px 0 12px}
+  .signs .ok{color:var(--ink)}
+  .signs .ok::before{content:"✓ ";color:var(--brand);font-weight:700}
+  .signs .wait{color:var(--ink-2)}
+  .signs .wait::before{content:"○ ";color:var(--ink-3)}
+  .diff{background:var(--brand-soft);padding:8px 12px;font-size:13px;margin:0 0 12px}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap}
+  .avcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:12px 16px}
+  .avcal .h{font-size:11px;color:var(--ink-3);text-align:center}
+  .avcal .d{height:34px;display:grid;place-items:center;font-size:12px;background:var(--brand-soft);color:var(--brand);font-weight:600}
+  .avcal .d.no{background:var(--sunken);color:var(--ink-3);font-weight:400}
+  .avcal .d.job{background:var(--brand);color:#fff}
+  .mcal .mnav{display:flex;align-items:center;gap:10px;padding:12px 16px 0}
+  .mcal .mnav b{min-width:120px;text-align:center;font-size:14px}
+  .mcal .mnav .iconbtn{width:28px;height:28px;font-size:16px;border:1px solid var(--line);background:#fff;cursor:pointer}
+  .acc .mcal .mnav{padding:0 0 4px}
+  .acc .mcal .avcal{padding:8px 0 4px}
+  .avcal .d.x{background:none}
+  .avcal .d.past{opacity:.45}
+  .avcal .d.unk{background:#fff;border:1px dashed var(--line);color:var(--ink-3);font-weight:400}
+  .avcal .d.today{outline:2px solid var(--ink);outline-offset:-2px}
+  details.acc > summary .av{flex:none}
+  .avleg{display:flex;gap:14px;font-size:12px;color:var(--ink-2);padding:0 16px 12px;flex-wrap:wrap}
+  .avleg i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+  .crew .row .pills{display:flex;gap:6px;flex-wrap:wrap}
+  .notebox{padding:12px 16px}
+  .notebox textarea{width:100%;min-height:86px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;resize:vertical;box-sizing:border-box}
+  .notebox .m{font-size:12px;margin-top:6px}
+  .gchip{white-space:nowrap;display:inline-block;font-size:12px;background:var(--sunken);padding:3px 8px;margin:0 4px 4px 0;color:var(--ink-2)}
+  .ctc2 a{color:var(--brand);text-decoration:none}
+  .ctc2 .tip{margin-left:4px;width:16px;height:16px;font-size:10px}
+  .ctc{padding:12px 16px;font-size:13px;display:grid;gap:8px}
+  .ctc a{color:var(--brand);text-decoration:none}
+  .rv{padding:12px 16px;border-top:1px solid var(--line-2);font-size:13px}
+  .rv:first-of-type{border-top:0}
+  .rv .q{margin-top:4px;color:var(--ink-2)}
+  @media (max-width:700px){.crew details.acc .body{padding-left:16px}.phd .acts{margin-left:0;width:100%}.phd .acts .btn{flex:1}details.acc .body{padding-left:16px}table.rates .hide{display:none}}
+
+  .crt{display:flex;gap:8px;align-items:center;font-size:13px;padding:8px 16px;border-top:1px solid var(--line-2)}
+  .crt:first-of-type{border-top:0}
+  .crt .r{margin-left:auto;color:var(--ink-2)}
+  .crt.warn .r{color:var(--alert);font-weight:600}
+  .certw{display:inline-flex;align-items:center;justify-content:center;flex:none;width:16px;height:16px;border-radius:50%;background:var(--alert);color:#fff;font-size:11px;font-weight:700;line-height:1}
+  .warnline{display:flex;gap:10px;align-items:flex-start;background:#fdf0f2;color:var(--ink);padding:10px 14px;font-size:13px;margin:0 0 14px}
+  .rate{font-size:20px;font-weight:600}
+  a.row{text-decoration:none;color:inherit}
+  a.row:hover .t{color:var(--brand)}
+  .shd{width:64px;flex:none;font-weight:600;font-size:13px}
+  /* Vensters: inplannen, rollen en uurtarief */
+  body.e .dlg2 [hidden]{display:none !important}
+  body.e .dlg2 .opt{align-items:flex-start;cursor:pointer}
+  body.e .dlg2 .opt b{color:var(--ink);font-weight:600}
+  body.e .dlg2 .opt input{margin-top:3px;accent-color:var(--brand);width:16px;height:16px;flex:none}
+  body.e .dlg2 .opt.off{cursor:default;opacity:.55}
+  body.e .dlg2 .grp{font-size:13px;font-weight:600;color:var(--ink);margin:4px 0 2px}
+  body.e .dlg2 .grp + .opt{border-top:0}
+  body.e #dlg-plan .db{max-height:min(64vh,600px);overflow-y:auto}
+  body.e #plan-shifts{border-top:1px solid var(--line-2);margin-top:8px;padding-top:8px}
+  body.e .rchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+  body.e .rc{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font:inherit;font-size:13px;color:var(--ink-2);cursor:pointer}
+  body.e .rc[aria-pressed=true]{background:var(--brand-soft);border-color:var(--brand);color:var(--brand);font-weight:600}
+  body.e .rc[aria-pressed=true]::before{content:"✓ "}
+  body.e .dnote{font-size:13px;color:var(--ink-2);background:var(--sunken);padding:8px 12px;margin:0 0 12px}
+  body.e .dnote:empty{display:none}
+  body.e .eur{display:flex;align-items:center;gap:6px}
+  body.e .eur i{font-style:normal;color:var(--ink-3)}
+  body.e .eur input{width:120px;text-align:right;padding:8px 10px;border:1px solid var(--line);font:inherit;font-variant-numeric:tabular-nums}
+  body.e .nextrate{margin-top:10px;padding-top:10px;border-top:1px solid var(--line-2);font-size:13px}
+  body.e .df .dfl{margin-right:auto;align-self:center;font-size:13px;color:var(--ink-3)}
+  @media (max-width:560px){body.e .df .dfl{display:none}}
+</style>
+</head>
+<body class="e" data-party="bedrijf" data-page="medewerker" data-title="Daan Visser">
+<!--
+  Medewerker, eigen pagina (besloten 28-12, in plaats van het paneel uit J06 3).
+  Zelfde vorm als de pagina van een persoon in het netwerk, zodat elke klik in Netwerk op dezelfde soort pagina komt.
+  Wat een medewerker niet heeft, staat er niet: geen vaste afspraken, geen uitvragen, geen dossiers.
+  - Inplannen: direct op een shift, zonder uitnodiging en zonder dossier.
+  - Intern uurtarief: alleen de eigenaar. Een planner ziet die kaart niet.
+  - Toegang intrekken gaat in Team en toegang (H3). Zijn komende shifts komen dan open.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <a class="linkbtn" href="../bedrijf/netwerk-personeel.html" data-page="netwerk-personeel">← Eigen personeel</a>
+      <div class="phd">
+        <span class="av av-sky">DV</span>
+        <div>
+          <h1>Daan Visser</h1>
+          <div class="m">Medewerker · in dienst sinds juni 2024</div>
+        </div>
+        <div class="acts">
+          <a class="btn" href="../bedrijf/berichten.html" data-page="berichten">Bericht sturen</a>
+          <button class="btn primary" type="button" id="b-plan">Inplannen</button>
+          <div class="dd"><button class="btn" type="button" id="morebtn">Meer ▾</button>
+            <div class="popmenu" id="moremenu" style="right:0;top:calc(100% + 6px);min-width:230px">
+              <button type="button" data-a="roles">Rollen kiezen</button>
+              <hr>
+              <button type="button" class="danger" onclick="location.href='instellingen.html#team'">Toegang intrekken</button>
+            </div></div>
+        </div>
+      </div>
+
+      <div class="warnline" id="warn"><span class="certw">!</span><span>Rigger vraagt <b>Valbeveiliging</b>, en dat heeft Daan niet. Hij kan wel worden ingepland; in Inplannen staat het teken erbij.</span></div>
+
+      <div class="layout">
+        <div>
+          <section class="card">
+            <div class="ch"><h2>Shifts, komende 4 weken</h2><span class="muted" id="sh-n">2</span></div>
+            <a class="row" data-day="2027-01-26" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><span class="shd">di 26 jan</span><div class="b"><div class="t">Beurs Hal 5 · Opbouw</div><div class="m">08:00 tot 18:00 · Rigger</div></div><span class="pill p-brand">Vast</span></a>
+            <a class="row" data-day="2027-01-28" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><span class="shd">do 28 jan</span><div class="b"><div class="t">Beurs Hal 5 · Afbouw</div><div class="m">14:00 tot 22:00 · Rigger</div></div><span class="pill p-lila">Voorlopig</span></a>
+            <details class="acc" style="border-top:1px solid var(--line-2)"><summary><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg><div><div class="t">Eerdere shifts</div><div class="m">14 sinds juni 2024</div></div></summary>
+              <div class="body" style="padding-left:16px">
+                <div class="row" style="padding-left:0;padding-right:0"><span class="shd">vr 18 dec</span><div class="b"><div class="t">Kerstmarkt Noord · Opbouw</div><div class="m">07:00 tot 17:00 · Rigger</div></div></div>
+                <div class="row" style="padding-left:0;padding-right:0"><span class="shd">za 21 nov</span><div class="b"><div class="t">Najaarsbeurs · Opbouw</div><div class="m">08:00 tot 16:00 · Rigger</div></div></div>
+              </div></details>
+          </section>
+
+          <section class="card">
+            <div class="ch"><h2>Beschikbaarheid van Daan</h2><span class="tip" tabindex="0" data-help="medewerker" style="margin-left:6px">?<span class="tipbox">Uit zijn gekoppelde agenda en wat hij zelf invult. Je ziet of hij kan, nooit waarom niet. Zonder gekoppelde agenda is het onbekend.</span></span></div>
+            <div class="mcal" data-p="daan"><div class="mnav"><button class="iconbtn" type="button" data-d="-1" aria-label="Vorige maand">‹</button><b class="mt"></b><button class="iconbtn" type="button" data-d="1" aria-label="Volgende maand">›</button></div><div class="avcal"></div></div>
+            <div class="avleg"><span><i style="background:var(--brand-soft)"></i>Kan</span><span><i style="background:var(--brand)"></i>Ingepland</span><span><i style="background:var(--sunken)"></i>Kan niet</span><span><i style="background:#fff;border:1px dashed var(--line)"></i>Onbekend</span></div>
+          </section>
+        </div>
+
+        <div>
+          <section class="card">
+            <div class="ch"><h2>Contact</h2></div>
+            <div class="kv ctc2"><span class="k">E-mail</span><a href="#" onclick="return false">daan@meers-events.nl</a><span class="k">Telefoon</span><a href="#" onclick="return false">06 98 76 54 32</a></div>
+          </section>
+          <section class="card">
+            <div class="ch"><h2>Rollen</h2><button class="linkbtn" type="button" style="margin-left:auto" data-a="roles">Rollen kiezen</button></div>
+            <div style="padding:12px 16px" id="roles-box"><span class="gchip">Rigger</span></div>
+          </section>
+          <section class="card">
+            <div class="ch"><h2>Certificaten</h2><span class="muted">gedeeld</span></div>
+            <div id="certs"><div class="crt"><span>VCA</span><span class="r">geldig tot 02-2027</span></div>
+            <div class="crt warn"><span class="certw">!</span><span>Valbeveiliging</span><span class="r">ontbreekt</span></div></div>
+          </section>
+          <section class="card">
+            <div class="ch"><h2>Intern uurtarief</h2><span class="tip r" tabindex="0" data-help="kosten" style="margin-left:6px">?<span class="tipbox">Wat een uur van Daan jullie intern kost. Alleen jij als eigenaar ziet dit. Het telt mee in de tab Kosten van een project.</span></span><button class="linkbtn" type="button" style="margin-left:auto" id="b-rate">Wijzigen</button></div>
+            <div style="padding:12px 16px"><div class="rate">€ 31,00</div><div class="m" style="font-size:12px;margin-top:2px">per uur, geldt sinds 1 jan 2027</div><div class="nextrate" id="nextrate" hidden></div></div>
+          </section>
+        </div>
+      </div>
+
+      <dialog id="dlg-plan" class="dlg2" style="width:min(520px,94vw)"><div class="dh">Daan inplannen<span class="tip r" tabindex="0" data-help="eigen-personeel" style="margin-left:8px">?<span class="tipbox">Eigen personeel zet je direct op een shift, zonder uitvraag en zonder dossier. Daan krijgt een melding.</span></span></div><div class="db">
+        <p id="plan-lead"></p>
+        <div id="plan-proj"></div>
+        <div id="plan-shifts"></div>
+      </div><div class="df"><span class="dfl" id="plan-cnt"></span><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="plan-ok" disabled>Inplannen</button></div></dialog>
+
+      <dialog id="dlg-roles" class="dlg2" style="width:min(480px,92vw)"><div class="dh">Rollen van Daan</div><div class="db">
+        <p>Kies uit de rollen van Meers EventSupport. Daan krijgt dan de shifts van die rollen te zien in Inplannen.</p>
+        <div class="rchips" id="roles-pick"></div>
+        <p class="dnote" id="roles-note"></p>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="roles-ok">Opslaan</button></div></dialog>
+
+      <dialog id="dlg-rate" class="dlg2" style="width:min(460px,92vw)"><div class="dh">Intern uurtarief van Daan</div><div class="db">
+        <p>Nu € 31,00 per uur, sinds 1 jan 2027. Alleen jij als eigenaar ziet dit.</p>
+        <label class="field"><span>Nieuw bedrag per uur</span><span class="eur"><i>€</i><input type="text" inputmode="decimal" id="rate-v" value="31,00"></span></label>
+        <label class="field"><span>Gaat in op</span><input type="date" id="rate-d" value="2027-02-01"></label>
+        <p class="dnote" id="rate-note"></p>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="rate-ok" disabled>Opslaan</button></div></dialog>
+
+      <div class="dev"><b>Hoe de pagina van een medewerker werkt</b>
+        <ul>
+          <li>Dezelfde vorm als de pagina van een persoon in het netwerk, zonder wat een medewerker niet heeft: geen afspraken, geen uitvragen, geen dossiers.</li>
+          <li>Inplannen zet hem direct op een shift. Hij krijgt een melding, geen uitnodiging.</li>
+          <li>Een ontbrekend certificaat houdt niets tegen. Het staat als teken bovenaan, en ook in Inplannen.</li>
+          <li>Een planner ziet alles behalve Intern uurtarief.</li>
+          <li>Inplannen: kies het project en een of meer shifts. Je ziet alleen projecten en shifts met een open plek voor zijn rollen. Een dag waarop hij volgens zijn agenda niet kan, staat erbij; het houdt niets tegen. Na Inplannen staan de shifts in zijn lijst en in zijn maand, als Voorlopig.</li>
+          <li>Rollen kiezen (in Meer en bij Rollen): de rollen als chips. Vraagt een rol een certificaat dat hij niet heeft, dan staat dat eronder, en daarna bovenaan en bij Certificaten.</li>
+          <li>Intern uurtarief Wijzigen: een bedrag en een datum van ingang. De raming in Kosten rekent vanaf die dag met het nieuwe bedrag.</li>
+          <li>Bericht sturen opent Berichten (die pagina opent nog geen gesprek uit de link).</li>
+          <li>Toegang intrekken gaat naar Team en toegang. Wat iemand in Kordis mag, heet toegang; een rol is een taak op een project.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script>
+  // Per persoon: dagen waarop hij niet kan en dagen bij jullie, in jan en feb 2027. Vandaag is ma 4 jan.
+  const DATA = {
+    daan: { no: ['2027-01-14','2027-01-15','2027-01-21','2027-02-04','2027-02-05'], job: ['2027-01-26','2027-01-28'] },
+  };
+  const TODAY = new Date(2027, 0, 4), END = new Date(2027, 2, 31);
+  const MON = 'januari februari maart april mei juni juli augustus september oktober november december'.split(' ');
+  const key = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  document.querySelectorAll('.mcal').forEach(box => {
+    const p = DATA[box.dataset.p]; let y = 2027, m = 0;
+    const grid = box.querySelector('.avcal'), title = box.querySelector('.mt');
+    function draw() {
+      title.textContent = MON[m] + ' ' + y;
+      let h = 'ma di wo do vr za zo'.split(' ').map(d => '<div class="h">' + d + '</div>').join('');
+      const first = new Date(y, m, 1), lead = (first.getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+      for (let i = 0; i < lead; i++) h += '<div class="d x"></div>';
+      for (let n = 1; n <= days; n++) {
+        const d = new Date(y, m, n), k = key(d);
+        let c = d < TODAY ? 'past' : d > END ? 'unk' : p.job.includes(k) ? 'job' : p.no.includes(k) ? 'no' : '';
+        if (k === key(TODAY)) c += ' today';
+        h += '<div class="d ' + c + '">' + n + '</div>';
+      }
+      grid.innerHTML = h;
+      box.querySelector('[data-d="-1"]').disabled = (y === 2027 && m === 0);
+    }
+    box._draw = draw;
+    box.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { m += +b.dataset.d; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } draw(); });
+    draw();
+  });
+  const mb = document.getElementById('morebtn'), mm = document.getElementById('moremenu');
+  mb.onclick = e => { e.stopPropagation(); mm.classList.toggle('on'); };
+  document.addEventListener('click', () => mm.classList.remove('on'));
+
+  const $ = id => document.getElementById(id);
+  const DAG = 'zo ma di wo do vr za'.split(' '), MND = 'jan feb mrt apr mei jun jul aug sep okt nov dec'.split(' ');
+  const fmt = (v, y) => { const d = new Date(v + 'T12:00'); return DAG[d.getDay()] + ' ' + d.getDate() + ' ' + MND[d.getMonth()] + (y ? ' ' + d.getFullYear() : ''); };
+  const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' en ' + a[a.length - 1];
+  let ROLES = ['Rigger'];
+  document.addEventListener('click', e => { const b = e.target.closest('[data-a="roles"]'); if (b) { mm.classList.remove('on'); openRoles(); } });
+
+  // Inplannen: alleen shifts met een open plek voor zijn rollen.
+  const PROJ = [
+    { id: 'fz', name: 'Festival Zuid', meta: 'vr 15 tot zo 17 jan · Park Zuid, Eindhoven · Optie', shifts: [
+      { d: '2027-01-15', n: 'Opbouw', t: '07:30 tot 17:00', r: 'Podiumbouwer', o: 2 }, { d: '2027-01-16', n: 'Opbouw', t: '08:00 tot 17:00', r: 'Podiumbouwer', o: 2 },
+      { d: '2027-01-17', n: 'Opbouw', t: '08:00 tot 17:00', r: 'Podiumbouwer', o: 1 }, { d: '2027-01-17', n: 'Afbouw', t: '18:00 tot 23:00', r: 'Heftruckchauffeur', o: 1 } ] },
+    { id: 'll', name: 'Lowlands Opbouw', meta: 'ma 11 tot do 14 jan · Biddinghuizen · Vast', shifts: [
+      { d: '2027-01-11', n: 'Opbouw', t: '07:00 tot 17:00', r: 'Rigger', o: 2 }, { d: '2027-01-12', n: 'Opbouw', t: '07:00 tot 17:00', r: 'Rigger', o: 1 },
+      { d: '2027-01-13', n: 'Opbouw', t: '07:00 tot 17:00', r: 'Rigger', o: 1 }, { d: '2027-01-14', n: 'Opbouw', t: '07:00 tot 15:00', r: 'Rigger', o: 1 } ] },
+    { id: 'bh', name: 'Beurs Hal 5', meta: 'di 26 tot do 28 jan · Voorlopig', shifts: [ { d: '2027-01-27', n: 'Opbouw', t: '08:00 tot 18:00', r: 'Rigger', o: 1 } ] },
+  ];
+  const NO = DATA.daan.no;
+  const open4 = p => p.shifts.filter(s => ROLES.includes(s.r) && s.o > 0);
+  let pp = null;
+  $('b-plan').onclick = () => {
+    $('plan-lead').textContent = 'Daan staat er direct op, zonder uitnodiging. Je ziet alleen shifts met een open plek voor ' + list(ROLES) + '.';
+    const ok = PROJ.filter(p => open4(p).length);
+    pp = ok.length ? ok[0].id : null;
+    $('plan-proj').innerHTML = ok.length ? '' : '<p class="dnote">Er is nu geen shift met een open plek voor ' + list(ROLES) + '.</p>';
+    $('plan-proj').innerHTML += ok.map(p => { const n = open4(p).length;
+      return '<label class="opt' + (n ? '' : ' off') + '"><input type="radio" name="pp" value="' + p.id + '"' + (p.id === pp ? ' checked' : '') + (n ? '' : ' disabled') + '><span><b>' + p.name + '</b><br><span class="pdm">' + p.meta + ' · ' + (n ? n + (n === 1 ? ' shift' : ' shifts') + ' met een open plek' : 'geen open plek voor zijn rollen') + '</span></span></label>'; }).join('');
+    drawShifts(); $('dlg-plan').showModal();
+  };
+  function drawShifts(){
+    const p = PROJ.find(x => x.id === pp);
+    $('plan-shifts').innerHTML = p ? '<div class="grp">Shifts</div>' + open4(p).map((s, i) => '<label class="opt"><input type="checkbox" value="' + p.shifts.indexOf(s) + '"><span><b>' + fmt(s.d) + ' · ' + s.n + '</b><br><span class="pdm">' + s.t + ' · ' + s.r + ' · ' + s.o + ' open' + (NO.includes(s.d) ? ' · Daan kan niet volgens zijn agenda' : '') + '</span></span></label>').join('') : '';
+    cntPlan();
+  }
+  function cntPlan(){ const n = $('plan-shifts').querySelectorAll('input:checked').length; $('plan-ok').disabled = !n; $('plan-ok').textContent = n > 1 ? 'Op ' + n + ' shifts zetten' : 'Inplannen'; $('plan-cnt').textContent = n ? n + ' gekozen' : ''; }
+  $('plan-proj').addEventListener('change', e => { pp = e.target.value; drawShifts(); });
+  $('plan-shifts').addEventListener('change', cntPlan);
+  $('plan-ok').onclick = () => {
+    const p = PROJ.find(x => x.id === pp), card = $('sh-n').closest('.card'), more = card.querySelector('details.acc');
+    const picks = [...$('plan-shifts').querySelectorAll('input:checked')].map(c => p.shifts[+c.value]);
+    picks.forEach(s => {
+      s.o--;
+      const a = document.createElement('a'); a.className = 'row'; a.dataset.day = s.d; a.href = '../bedrijf/project-inplannen.html'; a.dataset.page = 'project-inplannen';
+      a.innerHTML = '<span class="shd">' + fmt(s.d) + '</span><div class="b"><div class="t">' + p.name + ' · ' + s.n + '</div><div class="m">' + s.t + ' · ' + s.r + '</div></div><span class="pill p-lila">Voorlopig</span>';
+      const after = [...card.querySelectorAll('a.row[data-day]')].find(r => r.dataset.day > s.d);
+      card.insertBefore(a, after || more);
+      if (!DATA.daan.job.includes(s.d)) DATA.daan.job.push(s.d);
+    });
+    $('sh-n').textContent = card.querySelectorAll('a.row[data-day]').length;
+    document.querySelectorAll('.mcal').forEach(b => b._draw && b._draw());
+    $('dlg-plan').close();
+    proefSay('Daan staat op ' + (picks.length === 1 ? '1 shift' : picks.length + ' shifts') + ' van ' + p.name + '. Hij krijgt een melding.');
+  };
+
+  // Rollen kiezen. Een ontbrekend certificaat houdt niets tegen; het staat als teken erbij.
+  const ALL = ['Podiumbouwer', 'Heftruckchauffeur', 'Rigger', 'Projectleider', 'Stagehand', 'Lichttechnicus', 'Geluidstechnicus'];
+  const NEED = { Rigger: 'Valbeveiliging', Heftruckchauffeur: 'Heftruck', Lichttechnicus: 'Hoogwerker' };
+  const missing = rs => rs.filter(r => NEED[r]).map(r => [r, NEED[r]]);
+  const missText = m => m.map(([r, c]) => r + ' vraagt <b>' + c + '</b>').join(', ') + (m.length === 1 ? ', en dat heeft Daan niet.' : '. Die heeft Daan niet.');
+  function openRoles(){
+    $('roles-pick').innerHTML = ALL.map(r => '<button type="button" class="rc" aria-pressed="' + ROLES.includes(r) + '">' + r + '</button>').join('');
+    rolesNote(); $('dlg-roles').showModal();
+  }
+  const picked = () => [...$('roles-pick').querySelectorAll('[aria-pressed=true]')].map(b => b.textContent);
+  function rolesNote(){ const m = missing(picked()); $('roles-note').innerHTML = m.length ? missText(m) + ' Hij kan wel worden ingepland.' : ''; $('roles-ok').disabled = !picked().length; }
+  $('roles-pick').onclick = e => { const b = e.target.closest('.rc'); if (!b) return; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); rolesNote(); };
+  $('roles-ok').onclick = () => {
+    ROLES = ALL.filter(r => picked().includes(r));
+    $('roles-box').innerHTML = ROLES.map(r => '<span class="gchip">' + r + '</span>').join('');
+    const m = missing(ROLES);
+    $('warn').style.display = m.length ? '' : 'none';
+    if (m.length) $('warn').lastElementChild.innerHTML = missText(m) + ' Hij kan wel worden ingepland; in Inplannen staat het teken erbij.';
+    $('certs').innerHTML = '<div class="crt"><span>VCA</span><span class="r">geldig tot 02-2027</span></div>' + m.map(([, c]) => '<div class="crt warn"><span class="certw">!</span><span>' + c + '</span><span class="r">ontbreekt</span></div>').join('');
+    $('dlg-roles').close(); proefSay('De rollen van Daan zijn opgeslagen.');
+  };
+
+  // Intern uurtarief: een bedrag met een datum van ingang.
+  const rv = $('rate-v'), rd = $('rate-d');
+  $('b-rate').onclick = () => { rv.value = '31,00'; rd.value = '2027-02-01'; rateUpd(); $('dlg-rate').showModal(); rv.focus(); rv.select(); };
+  function rateUpd(){
+    const ok = /^\d+([,.]\d{1,2})?$/.test(rv.value.trim()) && rv.value.trim().replace('.', ',') !== '31,00' && rd.value;
+    $('rate-ok').disabled = !ok;
+    $('rate-note').textContent = rd.value ? 'De raming in Kosten rekent vanaf ' + fmt(rd.value, 1) + ' met het nieuwe bedrag. Shifts eerder dan die dag rekenen met € 31,00.' : '';
+  }
+  rv.oninput = rd.oninput = rateUpd;
+  $('rate-ok').onclick = () => {
+    let v = rv.value.trim().replace('.', ','); if (!v.includes(',')) v += ',00'; else if (/,\d$/.test(v)) v += '0';
+    $('nextrate').hidden = false;
+    $('nextrate').innerHTML = 'Vanaf ' + fmt(rd.value, 1) + ': <b>€ ' + v + '</b> per uur';
+    $('dlg-rate').close(); proefSay('Het nieuwe uurtarief van Daan is opgeslagen.');
+  };
+</script>
+</body>
+</html>

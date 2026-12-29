@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Te ondertekenen (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  .tabs2{display:flex;gap:4px;margin:0 0 12px;border-bottom:1px solid var(--line-2);overflow-x:auto;scrollbar-width:none}
+  .tabs2::-webkit-scrollbar{display:none}
+  .tabs2 button{border:0;background:none;padding:10px 12px;font:inherit;font-size:14px;color:var(--ink-2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;display:inline-flex;gap:6px;align-items:center;white-space:nowrap;flex:none}
+  .tabs2 button.on{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
+  .tabs2 .n{font-size:11px;background:var(--brand-soft);color:var(--brand);border-radius:99px;padding:1px 7px;font-weight:700}
+  .srow{display:flex;gap:14px;align-items:center;padding:14px 16px;border-top:1px solid var(--line-2)}
+  .srow:first-child{border-top:0}
+  .srow .sic{flex:none}
+  .srow .b{flex:1;min-width:0}
+  .srow .t{font-weight:600}
+  .srow .m{font-size:12px;margin-top:2px}
+  .srow .r{flex:none;text-align:right;font-size:13px;color:var(--ink-2);display:flex;gap:10px;align-items:center}
+  .srow .r .stt{white-space:nowrap}
+  .empty{display:flex;gap:10px;align-items:center;padding:18px 16px;color:var(--ink-2);font-size:14px}
+  .view{display:none}
+  .view.on{display:block}
+  .crumbs{margin-bottom:6px}
+  .signer{display:flex;gap:10px;align-items:center;padding:12px 16px;border-top:1px solid var(--line-2)}
+  .signer:first-of-type{border-top:0}
+  .signer .av{width:30px;height:30px;font-size:11px}
+  .signer .b{flex:1}
+  .signer .st2{font-size:13px;color:var(--ink-2)}
+  @media (max-width:700px){.signer{flex-wrap:wrap}.signer .b{min-width:0}.signer .st2{flex-basis:100%;padding-left:40px;margin-top:-6px}}
+  .doctext{padding:16px 20px;font-size:14px;line-height:1.6;color:var(--ink);overflow-wrap:anywhere}
+  .doctext h3{font-size:14px;margin:16px 0 4px}
+  .doctext h3:first-child{margin-top:0}
+  .doctext p{margin:0 0 8px}
+  .nob{white-space:nowrap}
+  .signbox{padding:16px}
+  .signbox .nm{font-size:15px;font-weight:600;margin-bottom:10px}
+  .signbox label{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
+  .signbox label input{margin-top:3px}
+  .signbox .rec{font-size:12px;color:var(--ink-2);margin:12px 0 14px;line-height:1.5}
+  .signbox .btn.full{width:100%;justify-content:center}
+  .signbox .no{display:block;margin:10px auto 0;text-align:center}
+  .notice{padding:12px 16px;margin-bottom:14px;border:1px solid var(--line-2);background:var(--sunken);font-size:13px}
+  @media (max-width:700px){.srow{flex-wrap:wrap}.srow .r{width:100%;justify-content:space-between;padding-left:46px;text-align:left}}
+  body.e .vdlg .note{font-size:13px;color:var(--ink-3);margin:8px 0 4px}
+  body.e .vdlg .field textarea{width:100%;border:1px solid #d6d1c5;border-radius:9px;padding:8px 10px;font:inherit;resize:vertical}
+  body.e .kvd{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 14px;font-size:13.5px;margin:0 0 10px}
+  body.e .kvd span{color:var(--ink-3)}
+  body.e .kvd b{font-weight:500;color:var(--ink)}
+  body.e .srow{padding-left:20px;padding-right:20px}
+  body.e .tabs2 .sm2{display:none}
+  @media (max-width:480px){ body.e .tabs2{gap:0} body.e .tabs2 button{padding:10px 7px;font-size:13px;gap:5px} body.e .tabs2 .lg{display:none} body.e .tabs2 .sm2{display:inline} }
+</style>
+</head>
+<body class="e" data-party="alexandra" data-page="tekenen" data-title="Te ondertekenen">
+<!--
+  G2 Te ondertekenen, voor Alexandra (Vlad Crew). Zelfde pagina als bij Sven.
+  - Ze tekent aan twee kanten. Naar boven: met haar opdrachtgevers, als Vlad Crew. Naar beneden: met haar zzp'ers, als hun opdrachtgever.
+  - Wacht op mij: de opdrachtbevestiging van Andre Rieu, die Meers al tekende. Daarin staan haar drie mensen met hun prijs.
+  - Wacht op een ander: de opdrachtbevestiging aan Tom Smit (zij tekende, Tom nog niet).
+  - Het nieuwe voorstel van Podium Oost staat hier nog niet: eerst zegt ze Akkoord in Opdrachtgevers, dan komt het hier om te tekenen.
+  - Iemand op haar loonlijst tekent geen opdrachtbevestiging: die heeft een arbeidscontract buiten Kordis. Een document van een project, zoals een RI&E, tekent die wel.
+  - Tekenen hoort bij het dossier. De klus gaat ook door zonder handtekening.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+
+      <div class="view on" id="v-list">
+        <div class="pagehead"><div><h1 style="display:flex;align-items:center">Te ondertekenen <span class="tip" tabindex="0" data-help="tekenen-lijst">?<span class="tipbox">Wat jij moet tekenen, wat bij een ander ligt en wat al getekend is. Een getekend document verandert niet meer.</span></span></h1><div class="m">1 wacht op jou</div></div></div>
+        <div class="tabs2" id="tabs">
+          <button class="on" data-t="mine">Wacht op mij <span class="n">1</span></button>
+          <button data-t="others"><span class="lg">Wacht op een ander</span><span class="sm2">Bij een ander</span> <span class="n">1</span></button>
+          <button data-t="signed">Getekend <span class="n">4</span></button>
+        </div>
+        <section class="card" id="list"></section>
+      </div>
+
+      <div class="view" id="v-doc">
+        <div class="crumbs"><button class="linkbtn" type="button" onclick="show('list')">← Te ondertekenen</button></div>
+        <div class="pagehead">
+          <div><h1 style="display:flex;align-items:center">Opdrachtbevestiging <span class="tip" tabindex="0" data-help="opdrachtbevestiging">?<span class="tipbox">Hierin staat wat je met Meers afsprak voor deze klus. Meers tekende al; na jouw handtekening ligt hij vast.</span></span></h1><div class="m">Meers EventSupport · Andre Rieu · Crew podium, 3 mensen, ma 11 tot wo 13 jan 2027</div></div>
+          <div style="margin-left:auto" id="keepbtn"></div>
+        </div>
+        <div class="notice" id="docnote" hidden></div>
+        <section class="card">
+          <div class="ch"><h2>Wie er tekent</h2></div>
+          <div class="signer"><span class="av av-brand">PM</span><div class="b"><div class="t">Pascal Meers</div><div class="m">namens Meers EventSupport</div></div><span class="st2">Getekend op 4 jan 2027</span></div>
+          <div class="signer"><span class="av av-lila">AV</span><div class="b"><div class="t">Alexandra Vlad</div><div class="m">namens Vlad Crew</div></div><span class="st2" id="st-me">Nog niet getekend</span></div>
+        </section>
+        <section class="card">
+          <div class="ch"><h2>Het document</h2><button class="btn sm" style="margin-left:auto" type="button" onclick="viewDoc(0)">Als pdf bekijken</button></div>
+          <div class="doctext">
+            <h3>1. De opdracht</h3>
+            <p>De opdrachtnemer levert drie mensen voor Crew podium bij Andre Rieu in het MECC, Maastricht, van <span class="nob">maandag 11 januari 2027</span> tot en met <span class="nob">woensdag 13 januari 2027</span>. Op maandag en dinsdag van 08:00 tot 18:00, op woensdag van 07:00 tot 17:00.</p>
+            <h3>2. Wie er komt</h3>
+            <p>Alexandra Vlad, Tom Smit en Ruben Jansen. De opdrachtnemer is verantwoordelijk voor haar mensen. Kan iemand niet, dan stelt zij een ander voor die aan de eisen van de rol voldoet.</p>
+            <h3>3. Prijs en betaling</h3>
+            <p>Per uur: Alexandra Vlad €&nbsp;36,00, Tom Smit €&nbsp;39,00, Ruben Jansen €&nbsp;39,00. Met de toeslagen uit de vaste afspraak Crew podium. De opdrachtnemer stuurt een factuur voor alle drie. Betaling binnen 14 dagen.</p>
+            <h3>4. Uitvoering</h3>
+            <p>De opdrachtnemer bepaalt zelf hoe het werk wordt uitgevoerd, binnen de tijden van het evenement en de veiligheidsregels van het MECC.</p>
+            <h3>5. Dossier</h3>
+            <p>Deze bevestiging hoort bij dossier <span style="overflow-wrap:anywhere">KD-2027-0024-AR-CREW-VLADCREW</span>.</p>
+          </div>
+        </section>
+        <section class="card" id="signcard">
+          <div class="ch"><h2>Ondertekenen</h2></div>
+          <div class="signbox">
+            <div class="nm">Alexandra Vlad</div>
+            <label><input type="checkbox" id="agree"> Ik heb de opdrachtbevestiging gelezen en teken als Vlad Crew.</label>
+            <div class="rec">Kordis legt vast: je naam, het moment van tekenen en een vingerafdruk van precies deze tekst. Daarna verandert het document niet meer.</div>
+            <button class="btn primary full" id="signbtn" disabled onclick="sign()">Ondertekenen</button>
+            <button class="linkbtn no" type="button" onclick="document.getElementById('dlg-no').showModal()">Ik teken niet</button>
+          </div>
+        </section>
+      </div>
+
+      <dialog id="dlg-no" class="vdlg" style="width:min(460px,92vw)"><div class="dh">Ik teken niet</div><div class="db">
+        <p>Meers EventSupport ziet dat je niet tekent, met je reden. Je klus en die van je mensen blijven staan.</p>
+        <label class="field"><span>Waarom teken je niet</span><textarea rows="3" id="no-why"></textarea></label>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn danger" type="button" id="no-ok" disabled>Ik teken niet</button></div></dialog>
+
+      <dialog id="dlg-view" class="vdlg" style="width:min(520px,92vw)"><div class="dh" id="vw-h"></div><div class="db"><div class="kvd" id="vw-b"></div><p class="note">Achter het document staan de bewijsbladen: wie tekende, wanneer, en de vingerafdruk van de tekst.</p></div><div class="df"><button class="btn" type="button" data-close>Sluiten</button></div></dialog>
+
+      <div class="dev"><b>Hoe Te ondertekenen werkt bij Alexandra</b>
+        <ul>
+          <li>Ze tekent aan twee kanten: als Vlad Crew met haar opdrachtgevers, en als opdrachtgever met haar zzp'ers. Beide staan in dezelfde lijst; de tweede regel zegt met wie.</li>
+          <li>De opdrachtbevestiging aan Meers noemt haar drie mensen met hun prijs. Wisselt ze iemand, dan komt er een nieuwe bevestiging.</li>
+          <li>Wacht een zzp'er van haar nog, dan staat Herinneren erbij. Iemand op haar loonlijst tekent geen opdrachtbevestiging, wel een document van een project.</li>
+          <li>Tekenen hoort bij het dossier. De klus gaat ook door zonder. Na het tekenen staat Document bewaren rechtsboven.</li>
+          <li>Ik teken niet vraagt een reden; daarna staat de bevestiging bij Wacht op een ander, bij Meers. Bekijken en Als pdf bekijken openen een venster met wat er getekend is. Bij Getekend staat ook de vaste afspraak Podium met Tom en Ruben.</li>
+          <li><b>Te bespreken:</b> moet Tom eerst tekenen voordat zij de bevestiging aan Meers tekent? Ik stel voor van niet: het zijn twee losse dossiers.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script>
+  const DOC='<span class="sic" style="background:var(--brand-soft);color:var(--brand)"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg></span>';
+  const PEN='<span class="sic" style="background:var(--lila-bg);color:var(--lila)"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span>';
+  const R={
+    mine:[['Opdrachtbevestiging','Meers EventSupport · Andre Rieu · 3 mensen','Meers tekende op 4 jan 2027 · geldig tot 11 jan 2027','<button class="btn primary sm" onclick="show(\'doc\')">Lezen en tekenen</button>']],
+    others:[['Opdrachtbevestiging','Aan Tom Smit · Andre Rieu','Jij tekende op 4 jan 2027 · geldig tot 11 jan 2027','<span class="stt">Wacht op Tom</span><button class="btn sm" type="button" onclick="this.outerHTML=\'<span class=stt>Herinnerd</span>\';proefSay(\'Tom krijgt een herinnering.\')">Herinneren</button>']],
+    signed:[['Opdrachtbevestiging','Aan Ruben Jansen · Andre Rieu','Getekend op 2 jan 2027','<button class="btn sm" type="button" onclick="viewDoc(this)">Bekijken</button>'],
+            ['Vaste afspraak Crew podium','Meers EventSupport · Pascal Meers','Getekend op 30 okt 2026','<button class="btn sm" type="button" onclick="viewDoc(this)">Bekijken</button>'],
+            ['Vaste afspraak Podium','Aan Tom Smit en Ruben Jansen','Getekend op 20 okt 2026','<button class="btn sm" type="button" onclick="viewDoc(this)">Bekijken</button>'],
+            ['Vaste afspraak Crew Podium Oost','Podium Oost · Karin de Boer','Getekend op 28 jun 2026','<button class="btn sm" type="button" onclick="viewDoc(this)">Bekijken</button>']]
+  };
+  const EMPTY={mine:'Er wacht niets op je handtekening.',others:'Er wacht niets op de handtekening van een ander.',signed:'Je hebt nog niets getekend.'};
+  function draw(t){const rows=R[t]; document.getElementById('list').innerHTML=rows.length?rows.map(r=>`<div class="srow">${t==='mine'?PEN:DOC}<div class="b"><div class="t">${r[0]}</div><div class="m">${r[1]}</div><div class="m">${r[2]}</div></div><div class="r">${r[3]}</div></div>`).join(''):`<div class="empty">${PEN}${EMPTY[t]}</div>`;}
+  document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button'); if(!b) return; document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b)); draw(b.dataset.t);};
+  function show(v){document.getElementById('v-list').classList.toggle('on',v==='list'); document.getElementById('v-doc').classList.toggle('on',v==='doc'); scrollTo(0,0);}
+  document.getElementById('agree').onchange=e=>document.getElementById('signbtn').disabled=!e.target.checked;
+  function sign(){
+    document.getElementById('st-me').textContent='Getekend op 4 jan 2027';
+    document.getElementById('signcard').hidden=true;
+    const n=document.getElementById('docnote'); n.hidden=false; n.textContent='Jullie hebben allebei getekend. De opdrachtbevestiging hoort nu bij je dossier.';
+    document.getElementById('keepbtn').innerHTML='<button class="btn primary" onclick="proefSay(\'Het document met de bewijsbladen wordt een pdf.\')">Document bewaren</button>';
+    R.signed.unshift(['Opdrachtbevestiging','Meers EventSupport · Andre Rieu · 3 mensen','Getekend op 4 jan 2027','<button class="btn sm" type="button" onclick="viewDoc(this)">Bekijken</button>']); R.mine.shift();
+    document.querySelector('#tabs [data-t="mine"] .n').textContent='0'; document.querySelector('#tabs [data-t="signed"] .n').textContent=R.signed.length;
+    document.querySelector('#v-list .pagehead .m').textContent='Er wacht niets op jou';
+  }
+  const $=(id)=>document.getElementById(id);
+  window.viewDoc=(b)=>{ let t='Opdrachtbevestiging', m='Meers EventSupport · Andre Rieu · 3 mensen', d='Meers tekende op 4 jan 2027';
+    if(b&&b.closest){ const r=b.closest('.srow'); t=r.querySelector('.t').textContent; const ms=r.querySelectorAll('.m'); m=ms[0].textContent; d=ms[1].textContent; }
+    $('vw-h').textContent=t; $('vw-b').innerHTML=`<span>Met</span><b>${m}</b><span>Stand</span><b>${d}</b><span>Bestand</span><b>${t.replace(/ /g,'-')}.pdf</b>`; $('dlg-view').showModal(); };
+  $('no-why').addEventListener('input',()=>{ $('no-ok').disabled=!$('no-why').value.trim(); });
+  $('no-ok').onclick=()=>{ $('dlg-no').close(); R.mine.shift(); R.others.unshift(['Opdrachtbevestiging','Meers EventSupport · Andre Rieu · 3 mensen','Je tekende niet op 4 jan 2027 · Meers ziet je reden','<span class="stt">Bij Meers</span>']);
+    document.querySelector('#tabs [data-t="mine"] .n').textContent='0'; document.querySelector('#tabs [data-t="others"] .n').textContent=R.others.length;
+    document.querySelector('#v-list .pagehead .m').textContent='Er wacht niets op jou'; show('list'); history.replaceState(null,'',location.pathname); document.querySelector('#tabs [data-t="mine"]').click(); proefSay('Je tekent niet. Meers krijgt een melding, met je reden.'); };
+  draw('mine');
+  if(location.hash==='#doc') show('doc');
+  addEventListener('hashchange',()=>show(location.hash==='#doc'?'doc':'list'));
+</script>
+</body>
+</html>

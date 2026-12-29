@@ -1,0 +1,516 @@
+<!--
+  Proef C van de homepage (A1), 29-12. Richting: "Probeer het zelf".
+  De bezoeker plant zelf: hij sleept mensen op een shift, ziet voorlopig en vast, de teller en een dubbele boeking.
+  Daarna zet hij de antwoorden van nu (een app, een lijst, een briefje) naast die in Kordis, en kiest hij hoe lang een ja geldt.
+  Licht en rustig, met twee donkere banden voor het ritme: de vier stappen en het Planbord.
+  Vergeleken met Tines (de titel en meteen eronder een werkend vlak met "sleep dit op zijn plek"),
+  monday.com (een bord om zelf in te klikken), 7shifts (een persoon op een shift slepen) en Zaro (voor en na naast elkaar, gedempt tegenover helder).
+  - Teksten volgen KORDIS-TEKSTEN-SITE: je en jij, geen streepjes als leesteken, geen uitroeptekens, geen prijs, geen belofte over een controle.
+  - De enige datum over het product is oktober 2027. De data in de voorbeelden zijn voorbeelden en zo gemerkt.
+  - Geen getal voor bespaarde uren. Groen en oranje alleen bij de uitkomsten van het dossier; een dubbele boeking is rood.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Planning and agreements for the events sector (trial C)</title>
+<meta name="description" content="Ask your whole network at once who is available, see every answer in one place, drag people into their places and record per person how you work together.">
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="font-C.css">
+<link rel="stylesheet" href="menu.css">
+<link rel="stylesheet" href="home-C.css">
+<script src="menu.js" defer></script>
+<style>@media (max-width:760px){.c-nums{gap:10px;font-size:13px}.c-nums span{white-space:nowrap}}</style>
+</head>
+<body data-party="bezoeker" data-page="home-C-en" class="site c-page">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="c-i-sample" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h7"/></symbol>
+  <symbol id="c-i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></symbol>
+  <symbol id="c-i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></symbol>
+  <symbol id="c-i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="c-i-grip" viewBox="0 0 24 24"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></symbol>
+  <symbol id="c-i-plan" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="c-i-ask" viewBox="0 0 24 24"><path d="M4 5.5h16v10H9l-5 4z"/><path d="M8.5 10.5h7"/></symbol>
+  <symbol id="c-i-drag" viewBox="0 0 24 24"><rect x="3.5" y="4" width="8" height="7" rx="1.5"/><rect x="12.5" y="13" width="8" height="7" rx="1.5"/><path d="M8 11v3.5a2 2 0 0 0 2 2h2.5"/></symbol>
+  <symbol id="c-i-doc" viewBox="0 0 24 24"><path d="M6 3.5h8l4 4V20.5H6z"/><path d="M14 3.5v4h4M9 13l2 2 4-4"/></symbol>
+  <symbol id="c-i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5h4"/></symbol>
+</svg>
+
+<header class="c-hero">
+  <div class="c-wrap c-top">
+    <nav class="menu" data-ts-menu aria-label="Main menu">
+      <a href="home-C-en.html" rel="home" aria-current="page" class="c-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M9 7v10M9 12l6-5M10.5 11l4.5 6"/></svg>Kordis</a>
+      <a href="#probeer">Try it</a>
+      <a href="#hoe">How it works</a>
+      <a href="#dossier">The record</a>
+      <a href="#pilot">The pilot</a>
+      <a href="../bedrijf/startpunt.html" data-ts-keep class="c-login">Log in</a>
+    </nav>
+  </div>
+
+  <div class="c-wrap c-intro">
+    <h1 class="ts-title c-title">Everyone in place, without a ring-round.</h1>
+    <p class="c-lead">Kordis is planning and agreements for the events sector. You ask your whole network at once who is available, see every answer in one place and drag people into their places. Per person, you record how you work together.</p>
+    <div class="c-intro-r">
+      <div class="c-cta">
+        <a class="c-btn" href="#" onclick="proefSay('The pilot sign-up will be built as a screen later.');return false">Join the pilot</a>
+        <a class="c-btn c-ghost" href="#probeer">Try it below</a>
+      </div>
+      <p class="c-note">Free for freelancers. Until October 2027 we are working with a small number of invited companies.</p>
+    </div>
+  </div>
+
+  <!-- Demo 1: inplannen. Slepen, of een naam kiezen en dan een plek. -->
+  <div class="c-wrap">
+    <section class="c-demo" id="probeer" data-plan aria-labelledby="plan-t">
+      <div class="c-demo-bar">
+        <span class="c-sample"><svg aria-hidden="true"><use href="#c-i-sample"/></svg>Example</span>
+        <h2 id="plan-t" class="c-demo-t">Try it: schedule Saturday's build-up</h2>
+        <button type="button" class="c-reset" data-reset><svg aria-hidden="true"><use href="#c-i-reset"/></svg>Reset</button>
+      </div>
+      <div class="c-plan">
+        <div class="c-can">
+          <div class="c-can-h"><b>Who's available</b><span data-left>4 answers</span></div>
+          <p class="c-how" id="plan-how">Drag a name to an open place. Or choose a name and then a place.</p>
+          <ul class="c-people" data-people aria-describedby="plan-how"></ul>
+        </div>
+        <div class="c-shift">
+          <div class="c-shift-h">
+            <div><b>Build-up · Stage builder</b><span>Festival Zuid · sat 16 jan · 08:00 to 17:00</span></div>
+          </div>
+          <div class="c-count" aria-label="Counter">
+            <div class="c-nums">
+              <span><b data-c-need>4</b> budgeted</span>
+              <span><b data-c-plan>1</b> scheduled</span>
+              <span><b data-c-vast>1</b> confirmed</span>
+            </div>
+            <div class="c-meter" aria-hidden="true" data-meter><i></i><i></i><i></i><i></i></div>
+          </div>
+          <p class="c-status" data-status aria-live="polite">Sven de Vries is already confirmed. There are three open places.</p>
+          <ol class="c-places" data-places></ol>
+        </div>
+      </div>
+    </section>
+  </div>
+</header>
+
+<main>
+
+<!-- 2. Zoals nu en met Kordis -->
+<section class="c-sec" aria-labelledby="ba-t">
+  <div class="c-wrap">
+    <div class="c-head">
+      <h2 id="ba-t">The same answers, but in one place</h2>
+      <p>You call, you message and you keep a list. Until someone says yes to two jobs on the same day, and you are the last to hear.</p>
+    </div>
+    <div class="c-ba" data-ba>
+      <div class="c-ba-bar">
+        <div class="c-switch" role="group" aria-label="View the answers">
+          <button type="button" aria-pressed="true" data-view="nu">As it is now</button>
+          <button type="button" aria-pressed="false" data-view="kordis">With Kordis</button>
+        </div>
+        <span class="c-sample"><svg aria-hidden="true"><use href="#c-i-sample"/></svg>Example</span>
+      </div>
+      <div class="c-ba-stage">
+        <div class="c-mess" data-panel="nu">
+          <div class="c-chat" aria-label="A group chat">
+            <div class="c-chat-h">Opbouw Festival Zuid</div>
+            <p class="c-msg c-me">Who can do sat 16 jan at Festival Zuid? Build-up from 8.</p>
+            <p class="c-msg"><b>Anna</b>Yes</p>
+            <p class="c-msg"><b>Mark</b>Think so, I'll let you know tomorrow</p>
+            <p class="c-msg"><b>Lotte</b>I can do until 2</p>
+            <p class="c-msg"><b>Mark</b>Sorry, I'd already said yes to someone else</p>
+          </div>
+          <div class="c-xl" aria-label="A list in a spreadsheet">
+            <div class="c-xl-h"><span></span><span>A</span><span>B</span><span>C</span></div>
+            <div class="c-xl-r"><span>1</span><span>name</span><span>sat 16</span><span>ok?</span></div>
+            <div class="c-xl-r"><span>2</span><span>Sven</span><span>yes</span><span>yes</span></div>
+            <div class="c-xl-r"><span>3</span><span>Anna</span><span>yes</span><span>?</span></div>
+            <div class="c-xl-r c-xl-x"><span>4</span><span>Mark</span><span>yes??</span><span>call</span></div>
+            <div class="c-xl-r"><span>5</span><span>Daan</span><span>via Alex</span><span></span></div>
+            <div class="c-xl-r"><span>6</span><span>Lotte</span><span>half day</span><span></span></div>
+          </div>
+          <div class="c-memo" aria-label="A note on a phone">
+            <b>Festival sat</b>
+            <p>2 more needed</p>
+            <p>call Mark back</p>
+            <p>Daan goes via Alexandra</p>
+            <p>Lotte mornings only?</p>
+          </div>
+        </div>
+        <div class="c-tidy" data-panel="kordis" hidden>
+          <div class="c-tidy-l">
+          <div class="c-tidy-h"><b>Answers</b><span>Build-up · sat 16 jan · 4 places</span></div>
+          <ul class="c-rows">
+            <li><span class="c-av">SV</span><div><b>Sven de Vries</b><small>yes on sat 16 jan</small></div><span class="c-hold">held until mon 11 jan</span></li>
+            <li><span class="c-av">AB</span><div><b>Anna Bakker</b><small>yes on sat 16 jan</small></div><span class="c-hold">held until tue 12 jan</span></li>
+            <li><span class="c-av">MJ</span><div><b>Mark Jansen</b><small>yes on fri 15 and sat 16 jan</small></div><span class="c-hold">held until tue 12 jan</span></li>
+            <li><span class="c-av c-av-b">DK</span><div><b>Daan Kok</b><small>via Alexandra Vlad · yes on sat 16 jan</small></div><span class="c-hold">held until wed 13 jan</span></li>
+            <li><span class="c-av c-av-g">LV</span><div><b>Lotte Visser</b><small>yes on sat 16 jan</small></div><span class="c-hold c-busy">Busy from 14:00</span></li>
+            <li class="c-no"><span class="c-av c-av-g">RJ</span><div><b>Ruben Jansen</b><small>no on sat 16 jan</small></div><span class="c-hold c-plain">no</span></li>
+          </ul>
+          </div>
+          <div class="c-tidy-s">
+            <p class="c-tidy-n"><b>4 of 4</b> places have a yes</p>
+            <p class="c-tidy-sub">Ruben can't. Lotte can until 14:00.</p>
+            <p class="c-tidy-f"><svg aria-hidden="true"><use href="#c-i-bell"/></svg>On sun 10 jan you get a notification: Anna and Mark hold the job until tue 12 jan.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. De vier stappen, donkere band -->
+<section class="c-band" id="hoe" aria-labelledby="hoe-t">
+  <div class="c-wrap">
+    <div class="c-head c-head-dark">
+      <h2 id="hoe-t">From a question to your crew to a finished project</h2>
+      <p>Four steps, in the order you already work in.</p>
+    </div>
+    <ol class="c-steps">
+      <li><svg aria-hidden="true"><use href="#c-i-plan"/></svg><b>Setup</b><p>Roles, days and shifts, with times. You decide the name and the certificates of a role.</p></li>
+      <li><svg aria-hidden="true"><use href="#c-i-ask"/></svg><b>Ask</b><p>One request to your whole network. Everyone answers per shift, including those who bring their own crew.</p></li>
+      <li><svg aria-hidden="true"><use href="#c-i-drag"/></svg><b>Schedule</b><p>Dragging is provisional, confirmed once you are sure. You see straight away who is already booked elsewhere.</p></li>
+      <li><svg aria-hidden="true"><use href="#c-i-doc"/></svg><b>Records</b><p>Per person, a record of how you work together. The freelancer signs via a link.</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 4. Demo 3: hoe lang een ja geldt -->
+<section class="c-sec" aria-labelledby="hold-t">
+  <div class="c-wrap c-holdsec">
+    <div class="c-hold-t">
+      <h2 id="hold-t">You know how long a yes holds</h2>
+      <p>A freelancer says how many days they hold a job for you. You see the date next to their yes. Two days before, you get a notification, so you decide in time.</p>
+      <p class="c-fine">If another request comes in for the same time, they see that they are already holding that day for you.</p>
+    </div>
+    <div class="c-holdbox" data-hold>
+      <div class="c-demo-bar c-demo-bar-s">
+        <span class="c-sample"><svg aria-hidden="true"><use href="#c-i-sample"/></svg>Example</span>
+        <button type="button" class="c-reset" data-hold-reset><svg aria-hidden="true"><use href="#c-i-reset"/></svg>Reset</button>
+      </div>
+      <p class="c-hold-who"><span class="c-av">MJ</span><span>Mark Jansen says yes to Festival Zuid on tue 5 jan.</span></p>
+      <label class="c-range" for="hold-n">
+        <span>He holds the job for <output for="hold-n" data-hold-n>7 days</output></span>
+        <input type="range" id="hold-n" min="3" max="9" step="1" value="7">
+      </label>
+      <div class="c-hold-out">
+        <div><small>With his yes</small><b data-hold-until>held until tue 12 jan</b></div>
+        <div><small>Your notification</small><b data-hold-ping>sun 10 jan</b></div>
+      </div>
+      <div class="c-cal" data-cal aria-hidden="true"></div>
+      <p class="c-cal-key" aria-hidden="true"><span class="c-k-h"></span>held <span class="c-k-p"></span>notification <span class="c-k-f"></span>Festival Zuid</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Wie ziet wat -->
+<section class="c-sec c-sec-wash" id="wie" aria-labelledby="wie-t">
+  <div class="c-wrap">
+    <div class="c-head">
+      <h2 id="wie-t">Everyone sees their own part</h2>
+      <p>One account per person. You see what is meant for you, and nothing else.</p>
+    </div>
+    <div class="c-who">
+      <div><h3>Your planner</h3><p>Sees per project who is available, who is booked and what it is waiting on. Schedules, confirms and finalises.</p></div>
+      <div><h3>A freelancer</h3><p>Gets the request in Kordis or by email, says yes or no per shift and sees their jobs in their calendar. Free, and it stays that way.</p></div>
+      <div><h3>With their own crew</h3><p>Passes the request on to their people, chooses who to send and passes changes on to them. Their people see their job, not your prices.</p></div>
+      <div><h3>Your own staff</h3><p>You schedule them directly. They see their shifts and their passport with certificates.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Afmelden, met een keuze die werkt -->
+<section class="c-sec" aria-labelledby="af-t">
+  <div class="c-wrap c-edge">
+    <div>
+      <h2 id="af-t">If someone cancels, you hear straight away</h2>
+      <p>People can always cancel, with or without someone to take over. If they propose a replacement, you see that name. You choose who gets the place.</p>
+    </div>
+    <div class="c-off" data-off>
+      <div class="c-demo-bar c-demo-bar-s">
+        <span class="c-sample"><svg aria-hidden="true"><use href="#c-i-sample"/></svg>Example</span>
+        <button type="button" class="c-reset" data-off-reset><svg aria-hidden="true"><use href="#c-i-reset"/></svg>Reset</button>
+      </div>
+      <div class="c-off-t"><span class="c-av">MJ</span><div><b>Mark Jansen cancels</b><small>sat 16 jan · Build-up 08:00 to 17:00</small></div></div>
+      <p class="c-off-m">My daughter has a match that day. Ruben can take over.</p>
+      <div class="c-off-a" data-off-a>
+        <button type="button" class="c-btn c-small" data-off-pick="ruben">Take Ruben Jansen</button>
+        <button type="button" class="c-btn c-small c-ghost" data-off-pick="other">Choose someone else</button>
+      </div>
+      <p class="c-off-r" data-off-r aria-live="polite">You choose who gets the place.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Het Planbord, donkere band -->
+<section class="c-band c-band-board" aria-labelledby="pb-t">
+  <div class="c-wrap">
+    <div class="c-head c-head-dark">
+      <h2 id="pb-t">All your projects in one week</h2>
+      <p>On the Planning board you see who is where, where the gaps are and who is scheduled twice.</p>
+    </div>
+    <div class="c-board" role="img" aria-label="Example of the Planning board: six rows across a week, with a double booking for Daan Kok on Thursday">
+      <div class="c-bh"><span></span><span>mo 11</span><span>tu 12</span><span>we 13</span><span>th 14</span><span>fr 15</span><span>sa 16</span><span>su 17</span></div>
+      <div class="c-br"><span>Sven de Vries</span><i class="c-bp" style="grid-column:4/6">Beurs Noord</i><i class="c-bv" style="grid-column:6/9">Festival Zuid</i></div>
+      <div class="c-br"><span>Anna Bakker</span><i class="c-bv" style="grid-column:2/4">Lowlands Build-up</i><i class="c-bv" style="grid-column:7/9">Festival Zuid</i></div>
+      <div class="c-br"><span>Mark Jansen</span><i class="c-bp" style="grid-column:6/8">Festival Zuid</i></div>
+      <div class="c-br"><span>Kees Bos</span><i class="c-bv" style="grid-column:2/5">Expo Hal 3</i><i class="c-bv" style="grid-column:8/9">Teardown</i></div>
+      <div class="c-br c-br-x"><span>Daan Kok</span><i class="c-bp" style="grid-column:4/6">Beurs Noord</i><i class="c-bx" style="grid-column:5/7">Festival Zuid</i></div>
+      <div class="c-br"><span>Open place</span><i class="c-bo" style="grid-column:7/8">Stage builder</i></div>
+    </div>
+    <p class="c-board-cap">Example. On thu 14 jan Daan is on two projects at once. A dotted border is provisional.</p>
+  </div>
+</section>
+
+<!-- 8. Het dossier -->
+<section class="c-sec" id="dossier" aria-labelledby="ds-t">
+  <div class="c-wrap c-dos">
+    <div>
+      <h2 id="ds-t">Per job, a record of how you work together</h2>
+      <p>Thirteen questions about how the work really happens: eleven about the role, which you answer once, and two about the person. Then the freelancer signs via a link, and every signature comes with a proof sheet.</p>
+      <p class="c-vow"><b>You decide. Kordis keeps the record.</b> Kordis does not approve anything and gives no certainty about an inspection. You get a record that shows what you agreed and how you reached your judgement.</p>
+    </div>
+    <div class="c-doc">
+      <div class="c-doc-h"><b>Record · Sven de Vries</b><small>Festival Zuid · Stage builder</small></div>
+      <p class="c-doc-l">The three possible outcomes</p>
+      <div class="c-o c-o-g"><b>Self-employed</b><span>The answers point to working as a self-employed person. You see which factors those are.</span></div>
+      <div class="c-o c-o-a"><b>Points of attention</b><span>One or more answers need attention. You see which ones, and why.</span></div>
+      <div class="c-o c-o-d"><b>Doubt</b><span>The answers point the other way. Kordis shows which routes there are, and you choose.</span></div>
+      <div class="c-sig"><span>Signed by Sven de Vries</span><span>Proof sheet</span></div>
+      <small class="c-cap">Example</small>
+    </div>
+  </div>
+</section>
+
+<!-- 9. De pilot -->
+<section class="c-end" id="pilot" aria-labelledby="pl-t">
+  <div class="c-wrap c-end-in">
+    <div>
+      <h2 id="pl-t">Join the pilot</h2>
+      <p>Until October 2027 we are working with a small number of invited companies. Sign up and we will get in touch to see together whether it fits. You pay nothing during the pilot.</p>
+    </div>
+    <div class="c-end-act">
+      <a class="c-btn" href="#" onclick="proefSay('The pilot sign-up will be built as a screen later.');return false">Join the pilot</a>
+      <span>Free for freelancers, and it stays that way.</span>
+    </div>
+  </div>
+  <div class="c-wrap c-made">
+    <h3>Built from the field</h3>
+    <p>Kordis is made by someone who works in the events sector. We know the plan on the back of a beer mat and the deal made over the phone. We do not see the contents of your records.</p>
+  </div>
+</section>
+</main>
+
+<footer class="c-foot">
+  <div class="c-wrap c-foot-in">
+    <div class="c-foot-b"><span class="c-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M9 7v10M9 12l6-5M10.5 11l4.5 6"/></svg>Kordis</span><p>Planning and agreements for the events sector.</p></div>
+    <nav aria-label="Kordis"><b>Kordis</b><a href="#probeer">Try it</a><a href="#hoe">How it works</a><a href="#dossier">The record</a><a href="#pilot">The pilot</a></nav>
+    <nav aria-label="Who it is for"><b>Who it is for</b><a href="#wie">For companies</a><a href="#wie">For freelancers</a><a href="#wie">With their own crew</a></nav>
+    <nav aria-label="Legal"><b>Legal</b><a href="#">Terms</a><a href="#">Privacy</a><a href="#">Imprint</a><a href="#">Cookies</a></nav>
+  </div>
+  <div class="c-wrap c-foot-end">Kordis is a trade name of Meers EventSupport.</div>
+</footer>
+
+<script src="../proef.js"></script>
+<script>
+(function () {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Demo 1: inplannen */
+  const box = document.querySelector('[data-plan]');
+  if (box) {
+    const PEOPLE = {
+      sven: { n: 'Sven de Vries', av: 'SV', s: 'yes on sat 16 jan' },
+      anna: { n: 'Anna Bakker', av: 'AB', s: 'yes on sat · held until tue 12 jan' },
+      mark: { n: 'Mark Jansen', av: 'MJ', s: 'yes fri, sat · held until tue 12 jan' },
+      daan: { n: 'Daan Kok', av: 'DK', s: 'via Alexandra Vlad · yes on sat', c: 'c-av-b' },
+      lotte: { n: 'Lotte Visser', av: 'LV', s: 'yes on sat · Busy from 14:00', c: 'c-av-g', clash: 'From 14:00 Lotte is on Beurs Noord.' },
+    };
+    const LIST = ['anna', 'mark', 'daan', 'lotte'];
+    const NEED = 4;
+    const start = () => [{ id: 'sven', vast: true }, null, null, null];
+    let places = start(), picked = null, fresh = -1;
+    const ul = box.querySelector('[data-people]'), ol = box.querySelector('[data-places]');
+    const status = box.querySelector('[data-status]'), meter = [...box.querySelectorAll('[data-meter] i')];
+    const placeOf = (id) => places.findIndex((p) => p && p.id === id);
+    const say = (t) => { status.textContent = t; };
+    const av = (id) => `<span class="c-av ${PEOPLE[id].c || ''}">${PEOPLE[id].av}</span>`;
+
+    function render(focusSel) {
+      ul.innerHTML = LIST.map((id) => {
+        const p = PEOPLE[id], at = placeOf(id);
+        const sub = at >= 0 ? `in place ${at + 1}` : p.s;
+        return `<li><button type="button" class="c-person${p.clash ? ' c-person-busy' : ''}" data-id="${id}" aria-pressed="${picked === id}" ${at >= 0 ? 'disabled' : ''}>
+          <svg class="c-grip" aria-hidden="true"><use href="#c-i-grip"/></svg>${av(id)}<span class="c-pn"><b>${p.n}</b><small>${sub}</small></span></button></li>`;
+      }).join('');
+      ol.innerHTML = places.map((pl, i) => {
+        if (!pl) {
+          const lbl = picked ? `Put ${PEOPLE[picked].n} here` : 'Open place';
+          return `<li class="c-place c-open${picked ? ' c-ready' : ''}" data-i="${i}"><button type="button" class="c-drop" data-i="${i}" aria-label="Place ${i + 1}: ${lbl}">
+            <span class="c-ring" aria-hidden="true">${i + 1}</span><span class="c-pn"><b>${lbl}</b><small>${picked ? 'press to place' : 'drag someone here'}</small></span></button></li>`;
+        }
+        const p = PEOPLE[pl.id], clash = !!p.clash;
+        const st = pl.vast ? 'Confirmed' : 'Provisional';
+        return `<li class="c-place c-full${pl.vast ? ' c-vast' : ''}${clash ? ' c-clash' : ''}${i === fresh && !calm ? ' c-pop' : ''}" data-i="${i}">
+          ${av(pl.id)}<span class="c-pn"><b>${p.n}</b><small><span class="c-state">${pl.vast ? '<svg aria-hidden="true"><use href="#c-i-lock"/></svg>' : ''}${st}</span>${clash ? ' · busy from 14:00' : ''}</small></span>
+          <span class="c-acts">${pl.vast ? '' : `<button type="button" class="c-mini" data-fix="${i}">Confirm</button>`}
+          ${pl.id === 'sven' ? '' : `<button type="button" class="c-icon" data-out="${i}" aria-label="Remove ${p.n} from place ${i + 1}"><svg aria-hidden="true"><use href="#c-i-x"/></svg></button>`}</span></li>`;
+      }).join('');
+      const planned = places.filter(Boolean).length, vast = places.filter((p) => p && p.vast).length;
+      box.querySelector('[data-c-plan]').textContent = planned;
+      box.querySelector('[data-c-vast]').textContent = vast;
+      box.querySelector('[data-left]').textContent = `${LIST.filter((id) => placeOf(id) < 0).length} still free`;
+      meter.forEach((m, i) => { m.className = i < vast ? 'c-m-v' : i < planned ? 'c-m-p' : ''; });
+      fresh = -1;
+      if (focusSel) { const el = box.querySelector(focusSel); if (el) el.focus(); }
+    }
+
+    function put(id, i) {
+      if (places[i] || placeOf(id) >= 0) return;
+      places[i] = { id, vast: false }; picked = null; fresh = i;
+      const p = PEOPLE[id];
+      const openLeft = places.filter((x) => !x).length;
+      say(p.clash ? `Note: ${p.n} is double booked. ${p.clash} She is provisionally in place ${i + 1}.`
+        : `${p.n} is provisionally in place ${i + 1}. ${openLeft ? `${openLeft} still open.` : 'All places are scheduled.'}`);
+      render(`[data-fix="${i}"]`);
+    }
+
+    box.addEventListener('click', (e) => {
+      if (suppress) { suppress = false; return; }
+      const person = e.target.closest('.c-person'), drop = e.target.closest('.c-drop');
+      const fix = e.target.closest('[data-fix]'), out = e.target.closest('[data-out]');
+      if (person && !person.disabled) {
+        const id = person.dataset.id;
+        picked = picked === id ? null : id;
+        say(picked ? `${PEOPLE[id].n} chosen. Now choose an open place.` : 'Nobody chosen.');
+        render(picked ? '.c-drop' : `[data-id="${id}"]`);
+      } else if (drop) {
+        if (picked) put(picked, +drop.dataset.i);
+        else { say('First choose a name from Who\'s available, or drag someone here.'); }
+      } else if (fix) {
+        const i = +fix.dataset.fix; places[i].vast = true;
+        const vast = places.filter((p) => p && p.vast).length;
+        say(vast === NEED ? 'All four places are confirmed. Saturday\'s build-up is complete.' : `${PEOPLE[places[i].id].n} is confirmed.`);
+        render(`[data-out="${i}"]`);
+      } else if (out) {
+        const i = +out.dataset.out, n = PEOPLE[places[i].id].n, id = places[i].id; places[i] = null;
+        say(`${n} has been removed from place ${i + 1}.`);
+        render(`[data-id="${id}"]`);
+      }
+    });
+    box.querySelector('[data-reset]').addEventListener('click', () => {
+      places = start(); picked = null; say('Reset. Sven de Vries is already confirmed. There are three open places.'); render();
+    });
+    box.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && picked) { const id = picked; picked = null; say('Nobody chosen.'); render(`[data-id="${id}"]`); }
+    });
+
+    /* Slepen met muis en vinger */
+    let drag = null, suppress = false;
+    ul.addEventListener('pointerdown', (e) => {
+      const el = e.target.closest('.c-person'); if (!el || el.disabled || e.button > 0) return;
+      drag = { el, id: el.dataset.id, x: e.clientX, y: e.clientY, on: false, ghost: null, over: null };
+      el.setPointerCapture(e.pointerId);
+    });
+    ul.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      if (!drag.on && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6) {
+        drag.on = true;
+        const r = drag.el.getBoundingClientRect();
+        const g = drag.el.cloneNode(true); g.classList.add("c-dragghost"); g.removeAttribute('data-id');
+        g.style.width = r.width + 'px'; drag.dx = drag.x - r.left; drag.dy = drag.y - r.top;
+        document.body.appendChild(g); drag.ghost = g;
+        drag.el.classList.add('c-lifted'); box.classList.add('c-dragging');
+      }
+      if (!drag.on) return;
+      drag.ghost.style.transform = `translate(${e.clientX - drag.dx}px, ${e.clientY - drag.dy}px)`;
+      const hit = document.elementFromPoint(e.clientX, e.clientY);
+      const pl = hit && hit.closest('.c-place.c-open');
+      if (drag.over !== pl) { drag.over && drag.over.classList.remove('c-over'); pl && pl.classList.add('c-over'); drag.over = pl; }
+    });
+    const end = (e, cancel) => {
+      if (!drag) return;
+      const d = drag; drag = null;
+      if (!d.on) return;
+      suppress = true; setTimeout(() => { suppress = false; }, 0);
+      d.ghost.remove(); d.el.classList.remove('c-lifted'); box.classList.remove('c-dragging');
+      if (!cancel && d.over) put(d.id, +d.over.dataset.i);
+      else if (!cancel) say('Release the name over an open place.');
+      d.over && d.over.classList.remove('c-over');
+    };
+    ul.addEventListener('pointerup', (e) => end(e, false));
+    ul.addEventListener('pointercancel', (e) => end(e, true));
+    render();
+  }
+
+  /* Demo 2: zoals nu en met Kordis */
+  const ba = document.querySelector('[data-ba]');
+  if (ba) {
+    const btns = [...ba.querySelectorAll('[data-view]')], panels = [...ba.querySelectorAll('[data-panel]')];
+    panels.forEach((p) => { p.hidden = false; });
+    const show = (v) => {
+      btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+      panels.forEach((p) => { const on = p.dataset.panel === v; p.classList.toggle('c-on', on); p.inert = !on; p.setAttribute('aria-hidden', String(!on)); });
+    };
+    btns.forEach((b) => b.addEventListener('click', () => show(b.dataset.view)));
+    show('nu');
+    requestAnimationFrame(() => requestAnimationFrame(() => ba.querySelector('.c-ba-stage').classList.add('c-live')));
+  }
+
+  /* Demo 3: hoe lang een ja geldt */
+  const hold = document.querySelector('[data-hold]');
+  if (hold) {
+    const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+    const yes = new Date(2027, 0, 5);
+    const fmt = (d) => `${DAYS[d.getDay()]} ${d.getDate()} jan`;
+    const add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+    const input = hold.querySelector('input'), cal = hold.querySelector('[data-cal]');
+    const cells = [];
+    for (let i = 0; i <= 12; i++) {
+      const d = add(yes, i), c = document.createElement('span');
+      c.innerHTML = `<small>${DAYS[d.getDay()]}</small><b>${d.getDate()}</b>`;
+      if (d.getDate() >= 15) c.classList.add('c-fest');
+      if (i === 0) c.classList.add('c-yes');
+      cal.appendChild(c); cells.push(c);
+    }
+    const draw = () => {
+      const n = +input.value, until = add(yes, n), ping = add(until, -2);
+      hold.querySelector('[data-hold-n]').textContent = `${n} days`;
+      hold.querySelector('[data-hold-until]').textContent = `held until ${fmt(until)}`;
+      hold.querySelector('[data-hold-ping]').textContent = fmt(ping);
+      input.setAttribute('aria-valuetext', `${n} days, held until ${fmt(until)}, notification on ${fmt(ping)}`);
+      cells.forEach((c, i) => {
+        c.classList.toggle('c-held', i <= n);
+        c.classList.toggle('c-end', i === n);
+        c.classList.toggle('c-ping', i === n - 2);
+      });
+    };
+    input.addEventListener('input', draw);
+    hold.querySelector('[data-hold-reset]').addEventListener('click', () => { input.value = 7; draw(); });
+    draw();
+  }
+
+  /* Afmelden: jij kiest */
+  const off = document.querySelector('[data-off]');
+  if (off) {
+    const r = off.querySelector('[data-off-r]'), a = off.querySelector('[data-off-a]');
+    off.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-off-pick]'); if (!b) return;
+      a.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      r.textContent = b.dataset.offPick === 'ruben'
+        ? 'Ruben Jansen is provisionally in Mark\'s place. Confirm him once you are sure.'
+        : 'The place is open again. You see who has the role and is available that day.';
+    });
+    off.querySelector('[data-off-reset]').addEventListener('click', () => {
+      a.querySelectorAll('button').forEach((x) => x.removeAttribute('aria-pressed'));
+      r.textContent = 'You choose who gets the place.';
+    });
+  }
+})();
+</script>
+</body>
+</html>

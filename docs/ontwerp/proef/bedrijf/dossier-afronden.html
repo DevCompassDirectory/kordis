@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Afronden Sven de Vries (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  body.e .af{max-width:760px}
+  body.e .phd{display:flex;gap:14px;align-items:center;margin:4px 0 6px;flex-wrap:wrap}
+  body.e .phd .av{width:52px;height:52px;font-size:17px}
+  body.e .phd h1{margin:0;font-size:22px}
+  body.e .phd > div{min-width:0;flex:1 1 260px}
+  body.e .who-line{font-size:13px;color:var(--ink-2);margin:0 0 18px;display:flex;align-items:center;flex-wrap:wrap}
+  body.e .af h2.step{font-size:15px;margin:0}
+  body.e .af .card{margin-bottom:16px}
+  body.e .af .lead2{padding:12px 16px;font-size:13px;color:var(--ink-2);border-bottom:1px solid var(--line-2);margin:0}
+  body.e .ar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;padding:13px 16px;border-top:1px solid var(--line-2)}
+  body.e .ar:first-of-type{border-top:0}
+  body.e .ar .qn{font-size:12px;color:var(--ink-3)}
+  body.e .ar .qq{font-size:13px;color:var(--ink-2);margin-top:2px}
+  body.e .ar .qv{font-weight:500;margin-top:3px;font-size:14px}
+  body.e .ar .qo{font-size:12px;color:var(--ink-3);margin-top:3px}
+  body.e .ar .side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;padding-top:1px}
+  body.e .ar .stt{font-size:12px;color:var(--ink-2);white-space:nowrap}
+  body.e .ar .stt.dev{color:var(--brand);font-weight:600}
+  body.e .facts{grid-column:1 / -1;background:var(--sunken);border-left:3px solid var(--line);padding:8px 12px;font-size:12.5px;color:var(--ink-2);line-height:1.5}
+  body.e .facts b{color:var(--ink);font-weight:600}
+  body.e .differs{grid-column:1 / -1;border-left:3px solid var(--brand);background:var(--brand-soft);padding:8px 12px;font-size:12.5px;line-height:1.5;color:var(--ink)}
+  body.e .differs b{color:var(--brand)}
+  body.e .edit{grid-column:1 / -1;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff}
+  body.e .edit .opt2{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:13.5px;cursor:pointer;line-height:1.45}
+  body.e .edit .opt2 input{margin-top:3px;accent-color:var(--brand);flex:none}
+  body.e .edit textarea{width:100%;border:1px solid var(--line);padding:8px 10px;font:inherit;font-size:13px;margin-top:8px}
+  body.e .edit .err{font-size:12px;color:var(--alert);margin:6px 0 0}
+  body.e .edit .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+  body.e .readall{padding:14px 16px;border-top:1px solid var(--line-2);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  body.e .readall .m{flex:1 1 260px;font-size:12.5px}
+  body.e .folded{display:flex;gap:12px;align-items:center;padding:14px 16px;flex-wrap:wrap}
+  body.e .folded .b{flex:1;min-width:0;font-size:13.5px}
+  body.e .q2{padding:14px 16px;border-top:1px solid var(--line-2)}
+  body.e .q2 .qn{font-size:12px;color:var(--ink-3)}
+  body.e .q2 .qq{font-weight:600;margin:2px 0 8px;font-size:14px}
+  body.e .q2 .opt2{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:13.5px;cursor:pointer;line-height:1.45}
+  body.e .q2 .opt2 input{margin-top:3px;accent-color:var(--brand);flex:none}
+  body.e .q2 .facts{margin-bottom:8px}
+  body.e .endnote{font-size:12.5px;color:var(--ink-2);margin:4px 0 0}
+  body.e .af .sticky{flex-wrap:nowrap}
+  body.e .af .sticky .prog{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.e .af .sticky .bt{display:flex;gap:8px;align-items:center;flex:none}
+  body.e .af .sticky .btn{white-space:nowrap}
+  @media (max-width:560px){
+    body.e .ar{grid-template-columns:minmax(0,1fr)}
+    body.e .ar .side{flex-direction:row;align-items:center;justify-content:space-between}
+    body.e .af .sticky .later,body.e .af .sticky .pw{display:none}
+  }
+</style>
+</head>
+<body class="e" data-party="bedrijf" data-page="dossier-afronden" data-title="Afronden">
+<!--
+  E9 Afronden per persoon. Bron: E09-afronden-per-persoon.md en KORDIS-DOSSIER.md 3.3 tot en met 3.5.
+  - Stap 1: vraag 1 tot en met 11 met het antwoord van de rol, om te lezen. Wijzigen per vraag; een ander antwoord is een afwijking met een toelichting.
+    Vraag 7, 8 en 9 gaan over de afspraak met deze persoon: de feiten van zijn afspraak staan ernaast.
+    Waar de persoon anders is dan de rol meestal is (Sven: andere tijden, eigen voorwaarden), staat dat bij de vraag. Het kiest geen antwoord.
+  - Ik heb alles gelezen bevestigt de antwoorden die nog gelijk zijn aan de rol, onder jouw naam. Daarna klapt stap 1 in.
+  - Stap 2: vraag 12 en 13 per persoon, met de samenvatting van zijn intake. Geen antwoord voorgekozen.
+  - Onderaan Bevestigen en uitkomst zien (29-12, Pascal): zet je naam en het tijdstip en opent het dossier met de uitkomst.
+  - De richting van een antwoord is nergens te zien: geen kleur, geen teken.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <div class="af">
+        <div class="crumbs"><a class="linkbtn" href="../bedrijf/project-dossiers.html" data-page="project-dossiers">← Naar Festival Zuid</a></div>
+        <div class="phd">
+          <span class="av av-sky">SV</span>
+          <div><h1>Afronden · Sven de Vries</h1><div class="m">Podiumbouwer · Festival Zuid · vr 15 tot zo 17 jan 2027</div></div>
+        </div>
+        <p class="who-line">Je bevestigt voor Sven, onder jouw naam. Elk antwoord is meteen bewaard.<span class="tip" tabindex="0" data-help="afronden-vastleggen">?<span class="tipbox">Afronden maakt van de antwoorden van de rol het dossier van deze ene persoon. Daarna zie je de uitkomst en leg je vast.</span></span></p>
+
+        <section class="card" id="step1"></section>
+        <section class="card" id="step2"></section>
+
+        <p class="endnote">Bevestigen en uitkomst zien zet je naam en het tijdstip bij alle antwoorden en opent het dossier met de uitkomst. Later verder kan altijd: alles is bewaard en Sven staat dan op Jij: afronden.</p>
+
+        <div class="dev"><b>Hoe Afronden werkt</b>
+          <ul>
+            <li>Stap 1: de elf vragen met het antwoord van de rol. Wijzigen opent de vraag in de regel zelf. Een ander antwoord kiezen is een afwijking en vraagt een toelichting; hetzelfde antwoord kiezen bevestigt de vraag.</li>
+            <li>Vraag 7, 8 en 9 gaan over de afspraak met Sven: de feiten van zijn afspraak staan erbij. Waar Sven anders is dan de rol meestal is, staat een paarse regel. Die kiest geen antwoord.</li>
+            <li>Ik heb alles gelezen bevestigt in een keer de antwoorden die nog gelijk zijn aan de rol. Daarna klapt stap 1 in, met Bekijken of wijzigen.</li>
+            <li>Stap 2: vraag 12 en 13 voor Sven zelf, met zijn intake erbij. Geen antwoord staat voorgekozen.</li>
+            <li>Bevestigen en uitkomst zien kan als alle dertien vragen bevestigd zijn. Daarna opent <a href="dossier.html?d=sven">het dossier van Sven</a> met de uitkomst en Vastleggen en laten tekenen.</li>
+          </ul>
+        </div>
+
+        <div class="sticky"><span class="prog" id="prog"></span>
+          <span class="bt"><a class="btn later" href="../bedrijf/project-dossiers.html" data-page="project-dossiers">Later verder</a><button class="btn primary" type="button" id="go" disabled>Bevestigen en uitkomst zien</button></span></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="../proef.js"></script>
+<script>
+  // De dertien vragen uit KORDIS-DOSSIER 3.3. De volgorde van de antwoorden is die van het document; de richting staat nergens op de pagina.
+  const Q = [
+    ['Aard en duur van de werkzaamheden', 'Waarvoor is deze persoon ingehuurd?', ['Voor een afgebakend resultaat of een afgebakende klus met een begin en een eind', 'Voor een afgebakende periode, zonder dat er een resultaat is afgesproken', 'Voor doorlopend werk zonder vast eindpunt, of steeds opnieuw aansluitend verlengd']],
+    ['Werkzaamheden en werktijden', 'Wie bepaalt hoe het werk wordt uitgevoerd?', ['De opdrachtnemer bepaalt zelf de aanpak; wij spreken alleen af wat er klaar moet zijn', 'De aanpak volgt grotendeels uit het vak, de veiligheidsregels of het ontwerp', 'Wij geven tijdens het werk aanwijzingen over hoe het moet en sturen bij op de uitvoering']],
+    ['Werkzaamheden en werktijden', 'Wie bepaalt wanneer er wordt gewerkt?', ['De opdrachtnemer deelt zijn tijd zelf in binnen de afgesproken oplevering', 'De tijden volgen uit het evenement of het draaiboek en gelden voor iedereen op de klus', 'Wij roosteren de opdrachtnemer in zoals eigen personeel, met diensten en pauzes']],
+    ['Inbedding', 'Hoe verhoudt dit werk zich tot wat eigen medewerkers doen?', ['Dit werk doen wij niet met eigen medewerkers; wij huren er specialisten voor in', 'Eigen medewerkers doen deels vergelijkbaar werk, maar deze klus is een afgebakend onderdeel', 'Dit is hetzelfde werk als dat van eigen medewerkers, en hoort bij onze vaste bedrijfsvoering']],
+    ['Inbedding', 'Hoe is de opdrachtnemer zichtbaar naar buiten en binnen het team?', ['Onder eigen naam of eigen bedrijfsnaam, met eigen kleding en eigen contactgegevens', 'Herkenbaar als extern, maar met onze toegangspas of veiligheidskleding omdat het terrein dat vraagt', 'Als een van ons: onze bedrijfskleding, ons e-mailadres, onze teamoverleggen en personeelsactiviteiten']],
+    ['Persoonlijke uitvoering', 'Wat gebeurt er als de opdrachtnemer het werk niet zelf kan of wil doen?', ['Hij mag een ander sturen die aan de eisen voldoet, zonder dat wij vooraf toestemming geven', 'Hij mag een ander voorstellen; wij beslissen of die persoon het werk overneemt', 'Hij moet het werk zelf doen; een vervanger is niet aan de orde']],
+    ['Totstandkoming van de afspraken', 'Hoe zijn de afspraken voor deze klus tot stand gekomen?', ['Wij hebben onderhandeld; de opdrachtnemer bracht eigen voorwaarden of een eigen offerte in', 'Wij deden een voorstel en de opdrachtnemer heeft onderdelen aangepast', 'Wij hebben de voorwaarden vastgesteld; de opdrachtnemer kon alleen ja of nee zeggen']],
+    ['Bepalen en uitbetalen van de beloning', 'Hoe wordt het bedrag bepaald en betaald?', ['De opdrachtnemer noemt zijn tarief of prijs, stuurt zelf een factuur en bewaakt de betaling', 'Wij spreken samen een tarief af; de factuur wordt voor hem klaargezet en hij bevestigt hem', 'Het bedrag volgt uit onze salarisschaal of cao, en wij betalen zonder dat hij iets hoeft te doen']],
+    ['Hoogte van de beloning', 'Hoe verhoudt het tarief zich tot wat iemand in loondienst voor dit werk kost?', ['Duidelijk hoger: er zit ruimte in voor verzekeringen, pensioen, niet-gewerkte dagen en eigen kosten', 'Iets hoger, of wij kunnen het niet goed vergelijken', 'Vergelijkbaar met of lager dan de loonkosten van iemand in loondienst']],
+    ['Commercieel risico', 'Wie draagt de gevolgen als het werk niet goed is of als er schade ontstaat?', ['De opdrachtnemer herstelt voor eigen rekening en in eigen tijd, en is zelf verzekerd voor aansprakelijkheid', 'Dat verschilt per geval; wij hebben er afspraken over gemaakt die het risico verdelen', 'Wij dragen de gevolgen, net als bij eigen personeel']],
+    ['Commercieel risico', 'Wat gebeurt er als de klus wordt ingekort, of als de opdrachtnemer ziek wordt?', ['Niet gewerkt is niet betaald, tenzij wij een annuleringsregeling hebben afgesproken; hij brengt eigen gereedschap of materiaal mee', 'Wij hebben een annuleringsregeling; gereedschap is deels van hem en deels van ons', 'Wij betalen door bij uitval of ziekte, en al het materiaal en gereedschap is van ons']],
+    ['Ondernemerschap', 'Voor hoeveel opdrachtgevers werkt Sven, afgaand op zijn ondernemers-intake?', ['Voor meerdere opdrachtgevers; wij zijn er één van en niet veruit de grootste', 'Voor enkele opdrachtgevers, waarvan wij de grootste zijn', 'Vrijwel alleen voor ons, of afspraken met ons beperken hem sterk in werken voor anderen']],
+    ['Ondernemerschap', 'Hoe presenteert Sven zich als ondernemer, afgaand op zijn ondernemers-intake?', ['Hij werft zelf opdrachten, heeft een eigen naam in de markt en kan een klus van ons weigeren', 'Hij krijgt zijn werk vooral via zijn netwerk en doet weinig aan werving', 'Hij werft geen opdrachten en is voor zijn werk van ons afhankelijk']],
+  ];
+  // Het antwoord van de rol Podiumbouwer op vraag 1 tot en met 11.
+  const ROLE = [0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0];
+  const FROM = 'rol Podiumbouwer · Jeroen Kok · 28 dec 2026';
+  // De feiten die Kordis erbij toont (DOSSIER 3.5), en waar Sven anders is dan de rol meestal is. Ze kiezen nooit een antwoord.
+  const FACTS = {
+    6: 'Uit zijn afspraak: <b>Sven bracht zijn eigen voorwaarden in</b> voor de vaste afspraak Podiumbouw, getekend op 12 sep 2026. Voor deze klus is niets anders voorgesteld.',
+    7: 'Uit zijn afspraak: <b>prijs per uur</b>. Sven stuurt zelf zijn factuur.',
+    8: 'Uit zijn afspraak: <b>€ 42,50 per uur</b>, uit de vaste afspraak Podiumbouw.',
+    11: 'Uit zijn intake van 12 sep 2026, geldig tot 12 sep 2027: <b>werkte het afgelopen jaar voor 7 opdrachtgevers</b>. De Vries Techniek staat sinds 2019 in het handelsregister.',
+    12: 'Uit zijn intake: <b>eigen bedrijfsnaam en website</b>, werft opdrachten via zijn netwerk en op beurzen. Meers EventSupport vroeg Sven voor 9 projecten in een uitvraag; hij zei 2 keer nee.',
+  };
+  const DIFF = {
+    2: '<b>Anders bij Sven</b> · Op zo 17 jan zei hij ja met andere tijden: 10:00 tot 17:00.',
+    6: '<b>Anders bij Sven</b> · Bij de rol staat dat jullie een voorstel deden. Bij Sven kwamen de voorwaarden van hem.',
+  };
+  const A = { ans: Array(13).fill(null), how: Array(13).fill(null), note: Array(13).fill('') };
+  let step1Done = false, open = -1, view1 = true;
+  const $ = (x) => document.getElementById(x);
+  const confirmed = () => A.ans.filter(x => x !== null).length;
+
+  function row(i) {
+    const cur = A.ans[i] !== null ? A.ans[i] : ROLE[i];
+    const dev = A.how[i] === 'dev';
+    const stt = A.how[i] === null ? '' : dev ? '<span class="stt dev">Afgeweken</span>' : '<span class="stt">Bevestigd</span>';
+    const edit = open === i ? `<div class="edit">${Q[i][2].map((t, k) => `<label class="opt2"><input type="radio" name="e${i}" value="${k}"${k === cur ? ' checked' : ''}> ${t}</label>`).join('')}
+        <textarea rows="2" id="note${i}" placeholder="Toelichting, nodig als het bij Sven anders is dan bij de rol">${A.note[i]}</textarea><p class="err" id="err${i}" hidden>Schrijf een toelichting: waarom is het bij Sven anders dan bij de rol?</p>
+        <div class="acts"><button class="btn sm" type="button" data-cancel>Annuleren</button><button class="btn sm primary" type="button" data-save="${i}">Opslaan</button></div></div>` : '';
+    return `<div class="ar"><div><div class="qn">Vraag ${i + 1} · ${Q[i][0]}</div><div class="qq">${Q[i][1]}</div><div class="qv">${Q[i][2][cur]}</div>` +
+      `<div class="qo">${dev ? 'afgeweken van de rol: "' + A.note[i] + '"' : 'antwoord van de ' + FROM}</div></div>` +
+      `<div class="side">${stt}${open === i ? '' : `<button class="linkbtn" type="button" data-edit="${i}">Wijzigen</button>`}</div>` +
+      (FACTS[i] ? `<div class="facts">${FACTS[i]}</div>` : '') + (DIFF[i] ? `<div class="differs">${DIFF[i]}</div>` : '') + edit + '</div>';
+  }
+  function drawStep1() {
+    const left = ROLE.filter((r, i) => A.how[i] === null).length;
+    if (step1Done && !view1) {
+      const devs = A.how.slice(0, 11).filter(h => h === 'dev').length;
+      $('step1').innerHTML = `<div class="ch"><h2 class="step">Stap 1 · De antwoorden van de rol</h2></div><div class="folded"><div class="b">Stap 1 bevestigd door Pascal Meers op 4 jan 2027${devs ? ' · ' + devs + (devs === 1 ? ' afwijking' : ' afwijkingen') : ''}</div><button class="linkbtn" type="button" id="unfold">Bekijken of wijzigen</button></div>`;
+      $('unfold').onclick = () => { view1 = true; drawStep1(); };
+      return;
+    }
+    $('step1').innerHTML = `<div class="ch"><h2 class="step">Stap 1 · De antwoorden van de rol</h2><span class="muted">vraag 1 tot en met 11</span></div>` +
+      `<p class="lead2">Lees de antwoorden van de rol Podiumbouwer. Klopt iets niet voor Sven, kies dan Wijzigen. Vraag 7, 8 en 9 gaan over zijn eigen afspraak; de feiten staan erbij.</p>` +
+      ROLE.map((r, i) => row(i)).join('') +
+      (left ? `<div class="readall"><button class="btn primary" type="button" id="readall">Ik heb alles gelezen</button><span class="m">De ${left} antwoorden van de rol die nog open staan, gelden daarmee ook voor Sven. Je bevestigt ze onder jouw naam.</span></div>`
+        : `<div class="readall"><span class="m">Alle elf bevestigd.</span><button class="btn" type="button" id="fold">Inklappen</button></div>`);
+    const ra = $('readall');
+    if (ra) ra.onclick = () => { ROLE.forEach((r, i) => { if (A.how[i] === null) { A.ans[i] = r; A.how[i] = 'role'; } }); step1Done = true; view1 = false; open = -1; draw(); proefSay('De antwoorden van de rol gelden ook voor Sven, onder jouw naam.'); $('step2').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    const fo = $('fold'); if (fo) fo.onclick = () => { step1Done = true; view1 = false; drawStep1(); };
+  }
+  function drawStep2() {
+    $('step2').innerHTML = `<div class="ch"><h2 class="step">Stap 2 · Sven als ondernemer</h2><span class="muted">vraag 12 en 13</span></div>` +
+      [11, 12].map(i => `<div class="q2"><div class="qn">Vraag ${i + 1} · ${Q[i][0]}</div><div class="qq">${Q[i][1]}</div><div class="facts">${FACTS[i]}</div>` +
+        Q[i][2].map((t, k) => `<label class="opt2"><input type="radio" name="q${i}" value="${k}"${A.ans[i] === k ? ' checked' : ''}> ${t}</label>`).join('') + '</div>').join('');
+    $('step2').querySelectorAll('input[type=radio]').forEach(r => r.onchange = () => { const i = +r.name.slice(1); A.ans[i] = +r.value; A.how[i] = 'person'; drawBar(); });
+  }
+  function drawBar() {
+    const n = confirmed();
+    $('prog').innerHTML = `<b>${n} van 13</b><span class="pw"> vragen bevestigd</span>`;
+    $('go').disabled = n < 13;
+    $('go').title = n < 13 ? 'Kan als alle dertien vragen bevestigd zijn' : '';
+  }
+  function draw() { drawStep1(); drawStep2(); drawBar(); }
+
+  document.addEventListener('click', e => {
+    const ed = e.target.closest('[data-edit]');
+    if (ed) { open = +ed.dataset.edit; drawStep1(); return; }
+    if (e.target.closest('[data-cancel]')) { open = -1; drawStep1(); return; }
+    const sv = e.target.closest('[data-save]');
+    if (sv) {
+      const i = +sv.dataset.save, pick = document.querySelector(`input[name="e${i}"]:checked`), note = $('note' + i).value.trim();
+      const k = +pick.value;
+      if (k !== ROLE[i] && !note) { $('err' + i).hidden = false; return; }
+      A.ans[i] = k; A.how[i] = k === ROLE[i] ? 'role' : 'dev'; A.note[i] = k === ROLE[i] ? '' : note;
+      open = -1; draw();
+      proefSay(k === ROLE[i] ? 'Vraag ' + (i + 1) + ' is bevestigd.' : 'Vraag ' + (i + 1) + ' wijkt af van de rol, met je toelichting.');
+    }
+  });
+  $('go').onclick = () => {
+    const orig = {};
+    A.how.forEach((h, i) => { orig[i] = h === 'dev' ? 'afgeweken van de rol: "' + A.note[i] + '"' : h === 'person' ? 'p' : (i >= 6 && i <= 8) ? 'f' : 'r'; });
+    const d = new Date(), at = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    sessionStorage.setItem('proef-afronden-sven', JSON.stringify({ ans: A.ans, orig, at }));
+    location.href = '../bedrijf/dossier.html?d=sven';
+  };
+  draw();
+</script>
+</body>
+</html>

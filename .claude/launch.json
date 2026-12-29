@@ -4,14 +4,31 @@
     {
       "name": "kordis-build",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["scripts/serve.mjs"],
+      "runtimeArgs": [
+        "scripts/serve.mjs"
+      ],
       "port": 4173
     },
     {
       "name": "kordis-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "--", "--port", "5173", "--strictPort"],
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5173",
+        "--strictPort"
+      ],
       "port": 5173
+    },
+    {
+      "name": "kordis-proef",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "docs/ontwerp/proef/serve.py"
+      ],
+      "port": 4180
     }
   ]
 }

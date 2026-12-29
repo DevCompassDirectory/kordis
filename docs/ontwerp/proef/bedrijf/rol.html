@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Een rol (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  body.e .pagehead{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+  body.e .pagehead .sub{color:var(--ink-3);font-size:14px;margin-top:4px}
+  body.e .rlay{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+  body.e .rlay > div > .card{margin-bottom:20px}
+  body.e .ch{display:flex;align-items:center;gap:10px}
+  body.e .ch .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+  body.e .ch h2 .tip{vertical-align:middle}
+  /* Name and count side by side. */
+  body.e .rname{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 16px;align-items:end}
+  body.e .rname .stepper{height:36px}
+  body.e .f.changed > label,body.e .f.changed > .lbl{color:var(--brand)}
+  body.e .f.changed input{border-color:var(--brand)}
+  /* Certificates: chosen ones as chips with a cross, the rest as one-click suggestions. */
+  body.e .certs{display:flex;flex-wrap:wrap;gap:8px;min-height:28px;align-items:center}
+  body.e .certs .chip{padding:4px 4px 4px 12px}
+  body.e .certs .none{color:var(--ink-3);font-size:13px}
+  body.e .certadd{margin-top:14px;padding-top:12px;border-top:1px solid var(--line-2)}
+  body.e .certadd .namechips{margin-top:6px}
+  /* The eleven questions. */
+  body.e .q{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 12px;padding:14px 20px;border-top:1px solid var(--line-2);align-items:start}
+  body.e .q:first-child{border-top:0}
+  body.e .q .qn{width:24px;height:24px;border-radius:99px;background:var(--sunken);box-shadow:inset 0 0 0 1px var(--line-2);color:var(--ink-2);font-size:12px;font-weight:600;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+  body.e .q.done .qn{background:var(--brand-soft);color:var(--brand);box-shadow:none}
+  body.e .q .qq{font-weight:550;color:var(--ink)}
+  body.e .q .qv{margin-top:4px;font-size:13.5px;color:var(--ink-2)}
+  body.e .q .qv .none{color:var(--ink-3)}
+  body.e .q .qv .pill{margin-left:6px;vertical-align:1px}
+  body.e .q > .linkbtn{padding-top:1px}
+  body.e .q.open{background:#fdfcf9}
+  body.e .q .qopts{grid-column:2 / -1;margin-top:8px}
+  body.e .q .qopts[hidden]{display:none}
+  body.e .q .qopts .hint{font-size:12.5px;color:var(--ink-3);margin-bottom:6px}
+  body.e .q .qopts label{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;cursor:pointer;background:#fff;font-size:13.5px;color:var(--ink)}
+  body.e .q .qopts label:hover{border-color:#cfc9f3}
+  body.e .q .qopts label.on{border-color:var(--brand);background:var(--brand-soft)}
+  body.e .q .qopts input{margin-top:3px;accent-color:var(--brand);flex:none}
+  body.e .qfoot{padding:12px 20px;border-top:1px solid var(--line-2);font-size:13px;color:var(--ink-3)}
+  /* Side: projects. */
+  body.e .proj{display:flex;gap:10px;align-items:flex-start;padding:12px 20px;border-top:1px solid var(--line-2);text-decoration:none;color:inherit}
+  body.e .proj:first-child{border-top:0}
+  body.e a.proj:hover .t{color:var(--brand)}
+  body.e .proj .b{flex:1;min-width:0}
+  body.e .proj .pill{flex:none}
+  body.e .side-empty{padding:14px 20px;color:var(--ink-3);font-size:13px}
+  body.e .sticky .acts{display:flex;gap:8px;flex:none}
+  body.e .sticky .cnt-l{font-weight:600}
+  @media (max-width:980px){body.e .rlay{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:700px){
+    body.e .q{grid-template-columns:24px minmax(0,1fr);padding:14px 16px}
+    body.e .q > .linkbtn{grid-column:2;justify-self:start}
+    body.e .q .qopts{grid-column:1 / -1}
+    body.e .proj{padding:12px 16px}
+    body.e .qfoot{padding:12px 16px}
+    body.e .rname{grid-template-columns:minmax(0,1fr)}
+    body.e .sticky .acts{width:100%}
+    body.e .sticky .acts .btn{flex:1;justify-content:center}
+  }
+</style>
+</head>
+<body class="e" data-party="bedrijf" data-page="rol" data-title="Een rol">
+<!--
+  Een rol, voor het bedrijf. Bron: docs/paginas/E04-6-rollen.md en H08 Onze rollen; de vragen uit KORDIS-DOSSIER 3.2.
+  - rol.html?r=podiumbouwer (ook heftruckchauffeur, rigger, projectleider) toont de rol; rol.html?nieuw is dezelfde pagina leeg.
+  - ?van=instellingen: de kruimel gaat terug naar Onze rollen, en zonder aantal per shift (dat hoort bij een project).
+  - Vraag 1 tot en met 11 horen bij de rol; 12 en 13 beantwoord je per persoon bij het afronden van zijn dossier.
+  - Nergens de richting van een antwoord: geen kleur, geen woord als zelfstandig. Alleen de vraag en wat je koos.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+
+      <div class="top-crumb" id="crumb"></div>
+      <div class="pagehead"><div><h1 id="title"></h1><div class="sub" id="sub"></div></div></div>
+
+      <div class="dev"><b>Over dit scherm</b>
+        Wat een rol is: een taak, met de certificaten die hij vraagt en de antwoorden op de elf vragen van het dossier. Die antwoorden komen in het dossier van iedereen in deze rol. Wijzigen klapt bij een vraag de drie keuzes open; een klik kiest en klapt hem dicht. Bij een nieuwe rol opent na elk antwoord de volgende vraag, en Opslaan kan pas met een naam en 11 van 11.
+      </div>
+
+      <div class="rlay">
+        <div>
+          <section class="card">
+            <div class="ch"><h2>De rol</h2></div>
+            <div class="cb">
+              <div class="rname">
+                <div class="f" id="name-f"><label for="rname">Naam</label><input id="rname" type="text" placeholder="Bijvoorbeeld Podiumbouwer" autocomplete="off"></div>
+                <div class="f" id="count-f"><span class="lbl">Per shift <span class="tip r" tabindex="0" data-help="dagen-shifts">?<span class="tipbox">Hoeveel mensen in deze rol een nieuwe shift op dit project vraagt. Per shift stel je het bij in Opzet.</span></span></span><span class="stepper"><button type="button" aria-label="Minder">−</button><input id="rcount" inputmode="numeric" aria-label="Aantal per shift"><button type="button" aria-label="Meer">+</button></span></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="ch"><h2>Certificaten die de rol vraagt</h2><div class="r"><span class="m" id="cert-n"></span></div></div>
+            <div class="cb">
+              <div class="certs" id="certs"></div>
+              <div class="certadd"><span class="m">Toevoegen</span><div class="namechips" id="certpick"></div></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="ch"><h2>De elf vragen <span class="tip" tabindex="0" data-help="rollen-op-project">?<span class="tipbox">De antwoorden van de rol komen in het dossier van iedereen in deze rol. Je loopt ze per persoon na bij het afronden; wijkt het af, dan zeg je waarom.</span></span></h2><div class="r"><span class="pill p-grey" id="prog"></span></div></div>
+            <div id="qs"></div>
+            <div class="qfoot">Vraag 12 en 13 gaan over de persoon zelf. Die beantwoord je per persoon, bij het afronden van zijn dossier.</div>
+          </section>
+        </div>
+
+        <div>
+          <section class="card">
+            <div class="ch"><h2>Komende projecten</h2></div>
+            <div id="projs"></div>
+          </section>
+          <section class="card" id="note-card">
+            <div class="cb m">Wijzig je een antwoord, dan geldt het voor dossiers die nog niet vastgelegd zijn. Vastgelegde dossiers blijven zoals ze zijn.</div>
+          </section>
+        </div>
+      </div>
+
+      <div class="sticky" id="bar"><span id="bar-l" class="m"></span><span class="acts"><a class="btn" id="cancel">Annuleren</a><button class="btn primary" type="button" id="save" disabled>Opslaan</button></span></div>
+
+      <div class="dev" style="margin-top:18px"><b>Hoe het werkt</b>
+        <ul>
+          <li>Certificaten: wat de rol vraagt staat als chip, met een kruisje om hem weg te halen. Daaronder de andere certificaten; een klik zet hem erbij.</li>
+          <li>Een vraag met <b>Na te lopen</b> kwam mee van een eerder project. Kies het antwoord dat hier past, ook als het al klopt; dan is hij nagelopen.</li>
+          <li>Komende projecten: waar de rol de komende tijd op staat, met zijn plekken.</li>
+          <li>Opslaan: een melding, en terug naar waar je vandaan kwam (Opzet of Onze rollen). Bij een bestaande rol staat Opslaan uit tot je iets verandert.</li>
+        </ul>
+      </div>
+
+    </div>
+  </main>
+</div>
+<script>
+  // The top bar shows the role name; proef.js reads data-title when it loads.
+  { const q = new URLSearchParams(location.search), n = { podiumbouwer: 'Podiumbouwer', heftruckchauffeur: 'Heftruckchauffeur', rigger: 'Rigger', projectleider: 'Projectleider', stagehand: 'Stagehand', lichttechnicus: 'Lichttechnicus' };
+    document.body.dataset.title = q.has('nieuw') ? 'Nieuwe rol' : (n[q.get('r')] || 'Podiumbouwer'); }
+</script>
+<script src="../proef.js"></script>
+<script>
+  (() => {
+    // Questions 1 to 11 from KORDIS-DOSSIER 3.2; the order of the choices is the order of the document.
+    const Q = [
+      ['Waarvoor is deze persoon ingehuurd?', ['Voor een afgebakend resultaat of een afgebakende klus met een begin en een eind', 'Voor een afgebakende periode, zonder dat er een resultaat is afgesproken', 'Voor doorlopend werk zonder vast eindpunt, of steeds opnieuw aansluitend verlengd']],
+      ['Wie bepaalt hoe het werk wordt uitgevoerd?', ['De opdrachtnemer bepaalt zelf de aanpak; wij spreken alleen af wat er klaar moet zijn', 'De aanpak volgt grotendeels uit het vak, de veiligheidsregels of het ontwerp', 'Wij geven tijdens het werk aanwijzingen over hoe het moet en sturen bij op de uitvoering']],
+      ['Wie bepaalt wanneer er wordt gewerkt?', ['De opdrachtnemer deelt zijn tijd zelf in binnen de afgesproken oplevering', 'De tijden volgen uit het evenement of het draaiboek en gelden voor iedereen op de klus', 'Wij roosteren de opdrachtnemer in zoals eigen personeel, met diensten en pauzes']],
+      ['Hoe verhoudt dit werk zich tot wat eigen medewerkers doen?', ['Dit werk doen wij niet met eigen medewerkers; wij huren er specialisten voor in', 'Eigen medewerkers doen deels vergelijkbaar werk, maar deze klus is een afgebakend onderdeel', 'Dit is hetzelfde werk als dat van eigen medewerkers, en hoort bij onze vaste bedrijfsvoering']],
+      ['Hoe is de opdrachtnemer zichtbaar naar buiten en binnen het team?', ['Onder eigen naam of eigen bedrijfsnaam, met eigen kleding en eigen contactgegevens', 'Herkenbaar als extern, maar met onze toegangspas of veiligheidskleding omdat het terrein dat vraagt', 'Als een van ons: onze bedrijfskleding, ons e-mailadres, onze teamoverleggen en personeelsactiviteiten']],
+      ['Wat gebeurt er als de opdrachtnemer het werk niet zelf kan of wil doen?', ['Hij mag een ander sturen die aan de eisen voldoet, zonder dat wij vooraf toestemming geven', 'Hij mag een ander voorstellen; wij beslissen of die persoon het werk overneemt', 'Hij moet het werk zelf doen; een vervanger is niet aan de orde']],
+      ['Hoe zijn de afspraken voor deze klus tot stand gekomen?', ['Wij hebben onderhandeld; de opdrachtnemer bracht eigen voorwaarden of een eigen offerte in', 'Wij deden een voorstel en de opdrachtnemer heeft onderdelen aangepast', 'Wij hebben de voorwaarden vastgesteld; de opdrachtnemer kon alleen ja of nee zeggen']],
+      ['Hoe wordt het bedrag bepaald en betaald?', ['De opdrachtnemer noemt zijn tarief of prijs, stuurt zelf een factuur en bewaakt de betaling', 'Wij spreken samen een tarief af; de factuur wordt voor hem klaargezet en hij bevestigt hem', 'Het bedrag volgt uit onze salarisschaal of cao, en wij betalen zonder dat hij iets hoeft te doen']],
+      ['Hoe verhoudt het tarief zich tot wat iemand in loondienst voor dit werk kost?', ['Duidelijk hoger: er zit ruimte in voor verzekeringen, pensioen, niet-gewerkte dagen en eigen kosten', 'Iets hoger, of wij kunnen het niet goed vergelijken', 'Vergelijkbaar met of lager dan de loonkosten van iemand in loondienst']],
+      ['Wie draagt de gevolgen als het werk niet goed is of als er schade ontstaat?', ['De opdrachtnemer herstelt voor eigen rekening en in eigen tijd, en is zelf verzekerd voor aansprakelijkheid', 'Dat verschilt per geval; wij hebben er afspraken over gemaakt die het risico verdelen', 'Wij dragen de gevolgen, net als bij eigen personeel']],
+      ['Wat gebeurt er als de klus wordt ingekort, of als de opdrachtnemer ziek wordt?', ['Niet gewerkt is niet betaald, tenzij wij een annuleringsregeling hebben afgesproken; hij brengt eigen gereedschap of materiaal mee', 'Wij hebben een annuleringsregeling; gereedschap is deels van hem en deels van ons', 'Wij betalen door bij uitval of ziekte, en al het materiaal en gereedschap is van ons']],
+    ];
+    const ALLCERTS = ['VCA Basis', 'VCA VOL', 'Heftruck', 'Hoogwerker', 'Valbeveiliging', 'BHV', 'EHBO', 'Sociale Hygiëne'];
+    const FZ = ['Festival Zuid', 'vr 15 tot zo 17 jan 2027 · Park Zuid Eindhoven', 'Optie', 'p-lila', 'project-opzet'];
+    const LL = ['Lowlands Opbouw', 'ma 11 tot do 14 jan 2027 · Biddinghuizen', 'Vast', 'p-brand', null];
+    const AR = ['Andre Rieu', 'za 16 jan 2027 · MECC Maastricht', 'Voorlopig', 'p-grey', null];
+    // The roles of Meers EventSupport (Instellingen, Onze rollen; Opzet of Festival Zuid). review: questions that came from an earlier project.
+    const R = {
+      podiumbouwer: { name: 'Podiumbouwer', per: 4, used: 6, certs: ['VCA Basis'], ans: [0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0], review: [],
+        projs: [[...FZ, '12 plekken in 3 shifts'], [...LL, '16 plekken in 4 shifts'], [...AR, '8 plekken in 1 shift']] },
+      heftruckchauffeur: { name: 'Heftruckchauffeur', per: 3, used: 4, certs: ['VCA Basis', 'Heftruck'], ans: [0, 1, 1, 2, 1, 1, 0, 0, 0, 0, 0], review: [3, 5],
+        projs: [[...FZ, '3 plekken in 1 shift'], [...LL, '4 plekken in 4 shifts']] },
+      rigger: { name: 'Rigger', per: 2, used: 2, certs: ['VCA Basis', 'Valbeveiliging'], ans: [0, 1, 1, 0, 1, 1, 1, 0, 0, 0, 0], review: [],
+        projs: [[...LL, '8 plekken in 4 shifts']] },
+      projectleider: { name: 'Projectleider', per: 1, used: 3, certs: ['BHV'], ans: Array(11).fill(null), review: [], projs: [] },
+      stagehand: { name: 'Stagehand', per: 1, used: 0, certs: [], ans: [0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0], review: [], projs: [] },
+      lichttechnicus: { name: 'Lichttechnicus', per: 1, used: 0, certs: ['VCA Basis'], ans: [0, 1, 1, 0, 1, 1, 0, 0, 0, 0, 0], review: [], projs: [] },
+    };
+    const qp = new URLSearchParams(location.search);
+    const fresh = qp.has('nieuw');
+    const fromSettings = qp.get('van') === 'instellingen';
+    const role = fresh ? { name: '', per: 1, certs: [], ans: Array(11).fill(null), review: [], projs: [] } : (R[qp.get('r')] || R.podiumbouwer);
+    const start = { name: role.name, per: role.per, certs: [...role.certs], ans: [...role.ans] };
+    const st = { name: role.name, per: role.per, certs: [...role.certs], ans: [...role.ans], review: new Set(role.review) };
+    const $ = (id) => document.getElementById(id);
+    const backHref = fromSettings ? '../bedrijf/instellingen.html#rollen' : '../bedrijf/project-opzet.html';
+    const backPage = fromSettings ? 'instellingen' : 'project-opzet';
+
+    // Crumb, title and back.
+    const here = fresh ? 'Nieuwe rol' : role.name;
+    $('crumb').innerHTML = fromSettings
+      ? `<a href="../bedrijf/instellingen.html" data-page="instellingen">Instellingen</a> / <a href="${backHref}" data-page="instellingen">Onze rollen</a> / <b>${here}</b>`
+      : `<a href="../bedrijf/projecten.html" data-page="projecten">Projecten</a> / <a href="${backHref}" data-page="project-opzet">Festival Zuid</a> / <b>${here}</b>`;
+    $('title').textContent = here;
+    document.title = `Kordis · ${here} (proef)`;
+    $('sub').textContent = fresh ? (fromSettings ? 'Een rol van Meers EventSupport' : 'Een rol voor Festival Zuid, en daarna in Onze rollen') : `Rol van Meers EventSupport · op ${role.used} projecten`;
+    $('cancel').href = backHref; $('cancel').dataset.page = backPage;
+    $('count-f').hidden = fromSettings;
+    $('note-card').hidden = fresh;
+    $('rname').value = st.name;
+    $('rcount').value = st.per;
+
+    // Certificates.
+    const drawCerts = () => {
+      $('certs').innerHTML = st.certs.length ? st.certs.map((c) => `<span class="chip">${c}<button type="button" data-rm="${c}" aria-label="${c} weghalen">×</button></span>`).join('') : `<span class="none">${fresh ? 'Nog geen certificaat. Kies hieronder wat de rol vraagt, of laat het leeg.' : 'Deze rol vraagt geen certificaat.'}</span>`;
+      const rest = ALLCERTS.filter((c) => !st.certs.includes(c));
+      $('certpick').innerHTML = rest.map((c) => `<button type="button" data-add="${c}">+ ${c}</button>`).join('');
+      $('cert-n').textContent = st.certs.length === 1 ? '1 certificaat' : st.certs.length ? `${st.certs.length} certificaten` : '';
+    };
+    $('certs').addEventListener('click', (e) => { const b = e.target.closest('[data-rm]'); if (!b) return; st.certs = st.certs.filter((c) => c !== b.dataset.rm); drawCerts(); update(); });
+    $('certpick').addEventListener('click', (e) => { const b = e.target.closest('[data-add]'); if (!b) return; st.certs.push(b.dataset.add); drawCerts(); update(); });
+
+    // Questions: the question, the chosen answer, and Wijzigen opens the three choices in the row.
+    const qHtml = (i) => {
+      const a = st.ans[i];
+      const rev = st.review.has(i);
+      const done = a !== null && !rev;
+      return `<div class="q${done ? ' done' : ''}" data-q="${i}"><div class="qn">${i + 1}</div>` +
+        `<div><div class="qq">${Q[i][0]}</div><div class="qv">${a === null ? '<span class="none">Nog geen antwoord</span>' : Q[i][1][a]}${rev ? '<span class="pill p-pink">Na te lopen</span>' : ''}</div></div>` +
+        `<button type="button" class="linkbtn" data-tg aria-expanded="false">${a === null ? 'Beantwoorden' : 'Wijzigen'}</button>` +
+        `<div class="qopts" hidden>${rev ? '<div class="hint">Kwam mee van een eerder project. Kies wat hier past, ook als het al klopt.</div>' : ''}` +
+        Q[i][1].map((o, k) => `<label class="${a === k ? 'on' : ''}"><input type="radio" name="q${i}" value="${k}"${a === k ? ' checked' : ''}><span>${o}</span></label>`).join('') + '</div></div>';
+    };
+    const drawQs = () => { $('qs').innerHTML = Q.map((_, i) => qHtml(i)).join(''); };
+    const openQ = (i, on) => {
+      const row = $('qs').querySelector(`[data-q="${i}"]`);
+      if (!row) return;
+      row.classList.toggle('open', on);
+      row.querySelector('.qopts').hidden = !on;
+      const tg = row.querySelector('[data-tg]');
+      tg.setAttribute('aria-expanded', on);
+      tg.textContent = on ? 'Sluiten' : (st.ans[i] === null ? 'Beantwoorden' : 'Wijzigen');
+    };
+    $('qs').addEventListener('click', (e) => {
+      const tg = e.target.closest('[data-tg]');
+      if (!tg) return;
+      const row = tg.closest('.q');
+      openQ(+row.dataset.q, row.querySelector('.qopts').hidden);
+    });
+    $('qs').addEventListener('click', (e) => {
+      const r = e.target.closest('input[type=radio]');
+      if (!r) return;
+      const i = +r.closest('.q').dataset.q;
+      st.ans[i] = +r.value;
+      st.review.delete(i);
+      $('qs').querySelector(`[data-q="${i}"]`).outerHTML = qHtml(i);
+      // A new role: the next question without an answer opens, so eleven answers go in one run.
+      if (fresh) {
+        const next = st.ans.findIndex((a, k) => a === null && k > i);
+        const first = next >= 0 ? next : st.ans.findIndex((a) => a === null);
+        if (first >= 0) { openQ(first, true); const row = $('qs').querySelector(`[data-q="${first}"]`); const top = row.getBoundingClientRect().top; if (top > innerHeight - 160 || top < 0) row.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+      }
+      update();
+    });
+
+    // Projects coming up.
+    $('projs').innerHTML = role.projs.length ? role.projs.map(([n, d, s, pc, page, pl]) => {
+      const inner = `<div class="b"><div class="t">${n}</div><div class="m">${d}</div><div class="m">${pl}</div></div><span class="pill ${pc}">${s}</span>`;
+      return page ? `<a class="proj" href="../bedrijf/${page}.html" data-page="${page}">${inner}</a>` : `<div class="proj">${inner}</div>`;
+    }).join('') : `<div class="side-empty">${fresh ? 'Na opslaan staat de rol op Festival Zuid.' : 'Deze rol staat de komende tijd op geen project.'}</div>`;
+    if (fresh && fromSettings) $('projs').innerHTML = '<div class="side-empty">Nog op geen project. Op een project zet je hem met Rol toevoegen.</div>';
+
+    // Steppers.
+    document.querySelectorAll('.stepper').forEach((s) => {
+      const input = s.querySelector('input');
+      const set = (n) => { input.value = Math.max(1, n); st.per = +input.value; update(); };
+      const [minus, plus] = s.querySelectorAll('button');
+      minus.addEventListener('click', () => set(+input.value - 1));
+      plus.addEventListener('click', () => set(+input.value + 1));
+      input.addEventListener('keydown', (e) => { if (e.key === 'ArrowUp') { set(+input.value + 1); e.preventDefault(); } if (e.key === 'ArrowDown') { set(+input.value - 1); e.preventDefault(); } });
+      input.addEventListener('input', () => { st.per = +input.value || 1; update(); });
+    });
+    $('rname').addEventListener('input', () => { st.name = $('rname').value.trim(); update(); });
+
+    // The bar: what changed, or what is still missing; Opslaan only when it can.
+    const save = $('save');
+    const update = () => {
+      const answered = st.ans.filter((a) => a !== null).length;
+      const toReview = st.review.size;
+      $('prog').textContent = toReview ? `${toReview} na te lopen` : `${answered} van 11 beantwoord`;
+      $('prog').className = 'pill ' + (answered === 11 && !toReview ? 'p-brand' : 'p-grey');
+      let ok, label;
+      if (fresh) {
+        const miss = [];
+        if (!st.name) miss.push('geef de rol een naam');
+        if (answered < 11) miss.push(`nog ${11 - answered} ${11 - answered === 1 ? 'vraag' : 'vragen'}`);
+        ok = !miss.length;
+        label = ok ? '<span class="cnt-l">Klaar om op te slaan</span>' : `<b>${answered} van 11</b> <span class="m">· ${miss.join(' · ')}</span>`;
+        save.textContent = 'Rol opslaan';
+      } else {
+        let n = 0;
+        const nameCh = st.name !== start.name; if (nameCh) n++;
+        if (!fromSettings && st.per !== start.per) n++;
+        if (st.certs.slice().sort().join() !== start.certs.slice().sort().join()) n++;
+        n += st.ans.filter((a, i) => a !== start.ans[i]).length;
+        n += role.review.filter((i) => !st.review.has(i) && st.ans[i] === start.ans[i]).length;
+        $('name-f').classList.toggle('changed', nameCh);
+        $('count-f').classList.toggle('changed', !fromSettings && st.per !== start.per);
+        ok = n > 0 && !!st.name;
+        label = !st.name ? '<span class="m">Geef de rol een naam</span>' : n ? `<span class="cnt-l">${n === 1 ? '1 wijziging' : n + ' wijzigingen'}</span>${toReview ? ` <span class="m">· ${toReview} na te lopen</span>` : ''}` : (toReview ? `<span class="m">${toReview} vragen na te lopen</span>` : '<span class="m">Nog niets veranderd</span>');
+        save.textContent = n ? `Opslaan (${n})` : 'Opslaan';
+      }
+      save.disabled = !ok;
+      $('bar-l').innerHTML = label;
+    };
+    save.addEventListener('click', () => {
+      save.disabled = true;
+      const n = st.name;
+      window.proefSay(fresh ? (fromSettings ? `${n} staat bij je rollen.` : `${n} staat bij Rollen van Festival Zuid, en bij je rollen.`) : `${n} is opgeslagen. Nieuwe dossiers krijgen de antwoorden zoals ze nu staan.`);
+      setTimeout(() => { location.href = backHref; }, 1400);
+    });
+
+    drawCerts(); drawQs(); update();
+    if (fresh) openQ(0, true);
+    window.proefTips(document);
+  })();
+</script>
+</body>
+</html>

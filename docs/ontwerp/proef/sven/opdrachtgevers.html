@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Opdrachtgevers (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  .og{border-top:1px solid var(--line-2)}
+  .og:first-child{border-top:0}
+  .og > button{display:flex;gap:14px;align-items:center;width:100%;padding:14px 16px;border:0;background:none;font:inherit;text-align:left;cursor:pointer;color:inherit}
+  .og .pm{width:40px;height:40px;border-radius:10px;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
+  .og .b{flex:1;min-width:0}
+  .og .t{font-weight:600}
+  .og .m{font-size:13px;margin-top:2px}
+  .og .r{display:flex;gap:8px;align-items:center;flex:none}
+  .og .chev{width:16px;height:16px;fill:none;stroke:var(--ink-3);stroke-width:2;transition:transform .15s;flex:none}
+  .og.open .chev{transform:rotate(180deg)}
+  .og .body{display:none;padding:0 16px 16px 70px}
+  .og.open .body{display:block}
+  .blk2{border:1px solid var(--line-2);padding:12px 14px;margin-top:10px;background:#fff}
+  .blk2 h3{font-size:13px;margin:0 0 8px;display:flex;gap:8px;align-items:center}
+  .blk2 .kv3{display:grid;grid-template-columns:136px minmax(0,1fr);gap:6px 14px;font-size:13px}
+  .blk2 .kv3>span{color:var(--ink-2);white-space:nowrap}
+  .blk2 .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .blk2.ball{background:var(--lila-bg);border-color:transparent}
+  .diff{font-size:13px;margin-top:6px}
+  .diff s{color:var(--ink-3)}
+  .sw2{display:flex;gap:12px;align-items:center}
+  .sw2 .b{flex:1;font-size:13px;color:var(--ink-2);line-height:1.5}
+  .tg{width:40px;height:22px;border-radius:11px;background:var(--line);position:relative;border:0;cursor:pointer;flex:none}
+  .tg::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+  .tg.on{background:var(--brand)}.tg.on::after{left:21px}
+  .jl{display:flex;gap:10px;font-size:13px;padding:6px 0;border-top:1px solid var(--line-2)}
+  .jl:first-of-type{border-top:0}
+  .jl .d{color:var(--ink-2);width:120px;flex:none}
+  .end{margin-top:12px}
+  .inv{display:flex;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line-2);font-size:14px}
+  .inv:first-of-type{border-top:0}
+  .inv .b{flex:1;min-width:0}
+  .inv .m{font-size:12px;margin-top:2px}
+  .sec{font-size:15.5px;font-weight:620;letter-spacing:-.01em;color:var(--ink);margin:28px 0 12px}
+  body.e .blk2{border-radius:12px}
+  body.e .blk2.ball{background:var(--tint);border-color:var(--tint-line)}
+  body.e .blk2 h3 .tip{margin-left:2px}
+  body.e .og > button:hover{background:var(--sunken)}
+  body.e .og:first-child > button{border-radius:14px 14px 0 0}
+  body.e .og .end .btn{color:var(--alert)}
+  body.e .inv[hidden]{display:none}
+  /* Vensters in het patroon van het bedrijf: dialog > .dh / .db / .df */
+  body.e .vdlg .db{color:var(--ink-2)}
+  body.e .vdlg .field input,body.e .vdlg .field textarea{width:100%;border:1px solid #d6d1c5;border-radius:9px;padding:8px 10px;font:inherit;font-size:14px;background:#fff;color:var(--ink)}
+  body.e .vdlg .field .dd{display:block}
+  body.e .vdlg .field .dd > button{width:100%;justify-content:space-between}
+  body.e .vdlg .field .dd .popmenu{left:0;right:auto;min-width:100%}
+  body.e .vdlg .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+  body.e .vdlg .note{font-size:13px;color:var(--ink-3);margin:-4px 0 12px}
+  body.e .vdlg .note.hl{color:var(--ink);background:var(--brand-soft);border-radius:8px;padding:8px 10px;margin:4px 0 12px}
+  body.e .vdlg .opt{align-items:flex-start;cursor:pointer}
+  body.e .vdlg .opt b{color:var(--ink);font-weight:600}
+  body.e .vdlg .pdm{color:var(--ink-3);font-size:13px}
+  body.e .vdlg input[type=radio],body.e .vdlg input[type=checkbox]{margin-top:3px;accent-color:var(--brand);flex:none}
+  body.e .vdlg .lst{margin:0 0 12px;padding:0;list-style:none;font-size:14px}
+  body.e .vdlg .lst li{padding:8px 0;border-top:1px solid var(--line-2)}
+  body.e .vdlg .lst li:first-child{border-top:0}
+  body.e .vdlg .lst b{display:block;color:var(--ink);font-weight:600;font-size:13px}
+  body.e .vdlg .dh .tip{margin-left:6px}
+  @media (max-width:520px){body.e .vdlg .two{grid-template-columns:minmax(0,1fr)}}
+
+  @media (max-width:640px){
+    .pagehead{flex-wrap:wrap}.pagehead .r{margin-left:0;width:100%}.pagehead .r .btn{flex:1}
+    .og .r .pill{white-space:nowrap}
+    .og > button{flex-wrap:wrap}.og .r{width:100%;padding-left:54px}
+    .og .body{padding-left:16px}
+    .blk2 .kv3{grid-template-columns:minmax(0,1fr);gap:0}.blk2 .kv3>span{margin-top:6px;font-size:12px}
+    .jl{flex-direction:column;gap:0}.jl .d{width:auto}
+    .inv{flex-wrap:wrap}.inv .btn{margin-left:0}
+  }
+</style>
+</head>
+<body class="e" data-party="sven" data-page="opdrachtgevers" data-title="Opdrachtgevers">
+<!--
+  F9 Mijn opdrachtgevers, voor Sven.
+  - Eén lijst; elk bedrijf klapt open (accordeon) met zijn vaste afspraken, een lopend voorstel, paspoort delen, klussen en beëindigen.
+  - De stand van de afspraak staat op de regel: Getekend, In gesprek (bij wie de bal ligt), Wacht op handtekening, Geen afspraak.
+  - Bovenaan wat op hem wacht; open uitnodigingen apart; beëindigde relaties onder Eerder, leesbaar.
+  - Tijdens de pilot kan hij alleen een bedrijf uitnodigen dat al met Kordis werkt.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <div class="pagehead"><div><h1>Opdrachtgevers</h1><div class="m">4 bedrijven · 1 voorstel wacht op jou</div></div>
+        <div class="r"><span class="tip" tabindex="0" data-help="opdrachtgever-uitnodigen">?<span class="tipbox">Tijdens de pilot kun je alleen een bedrijf uitnodigen dat al met Kordis werkt.</span></span><button class="btn primary" type="button" data-dlg="dlg-inv">Opdrachtgever uitnodigen</button></div></div>
+
+      <section class="card" id="list"></section>
+
+      <div class="sec">Uitnodigingen</div>
+      <section class="card">
+        <div class="inv" id="inv-en"><span class="av av-sky">EN</span><div class="b"><b>Eventbouw Noord</b> nodigt je uit<div class="m">Erik Smit · ontvangen op za 2 jan · met hun voorwaarden voor Podiumbouwer</div></div><button class="btn sm primary" type="button" data-dlg="dlg-en">Bekijken</button></div>
+        <div class="inv" id="inv-sm"><span class="av av-pink">SM</span><div class="b"><b>Stage Masters</b><div class="m">jij nodigde ze uit op wo 30 dec · met Weekend en festivals · nog niet geopend</div></div><button class="btn sm ghost" type="button" onclick="document.getElementById('inv-sm').hidden=true;proefSay('De uitnodiging aan Stage Masters is ingetrokken.')">Intrekken</button></div>
+      </section>
+
+      <div class="sec">Eerder</div>
+      <section class="card">
+        <div class="inv"><span class="av">KC</span><div class="b"><b>Kerst &amp; Co</b><div class="m">relatie beëindigd op 1 okt 2026 · 4 klussen · alles blijft leesbaar</div></div><button class="btn sm ghost" type="button" data-dlg="dlg-kc">Bekijken</button></div>
+      </section>
+
+      <dialog id="dlg-inv" class="vdlg" style="width:min(500px,92vw)"><div class="dh">Opdrachtgever uitnodigen <span class="tip" tabindex="0" data-help="opdrachtgever-uitnodigen">?<span class="tipbox">Tijdens de pilot moet het bedrijf al met Kordis werken.</span></span></div><div class="db">
+        <p>Het bedrijf krijgt een mail met een link. Het ziet je naam, je onderneming en de voorwaarden die je meestuurt.</p>
+        <label class="field"><span>E-mailadres van het bedrijf</span><input type="email" id="inv-mail" placeholder="planning@bedrijf.nl"></label>
+        <div class="field"><span>Welke voorwaarden stuur je mee</span><select class="sel" id="inv-set" aria-label="Voorwaarden"><option>Podiumbouw</option><option>Weekend en festivals</option><option>Geen, eerst kennismaken</option></select></div>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="inv-ok" disabled>Versturen</button></div></dialog>
+
+      <dialog id="dlg-en" class="vdlg" style="width:min(520px,92vw)"><div class="dh">Uitnodiging van Eventbouw Noord</div><div class="db">
+        <p>Erik Smit nodigt je uit om voor Eventbouw Noord te werken. Ze sturen hun voorwaarden mee voor Podiumbouwer.</p>
+        <ul class="lst"><li><b>Prijs</b>€&nbsp;37,50 per uur</li><li><b>Toeslagen</b>nacht + 25%</li><li><b>Reiskosten</b>€&nbsp;0,21 per km</li><li><b>Betaling</b>factuur binnen 30 dagen</li></ul>
+        <p class="note">Accepteren maakt Eventbouw Noord een opdrachtgever. Hun voorwaarden worden pas een vaste afspraak als jullie allebei tekenen. Je kunt ook eerst accepteren en zelf voorwaarden aanbieden.</p>
+      </div><div class="df"><button class="btn" type="button" id="en-no">Niet nu</button><button class="btn primary" type="button" id="en-ok">Accepteren</button></div></dialog>
+
+      <dialog id="dlg-kc" class="vdlg" style="width:min(520px,92vw)"><div class="dh">Kerst &amp; Co, eerder</div><div class="db">
+        <p>De relatie is beëindigd op 1 okt 2026. Wat vastligt, blijft leesbaar.</p>
+        <ul class="lst"><li><b>Vaste afspraak</b>Podiumbouw · €&nbsp;36,00 per uur · getekend op 3 mrt 2025 · beëindigd op 1 okt 2026</li><li><b>Klussen</b>Kerstmarkt Venlo, Winterparade, Oud en Nieuw Plein, Lentefeest · 4 klussen</li><li><b>Dossiers</b>bij Kerst &amp; Co, zolang de wet dat vraagt</li></ul>
+      </div><div class="df"><button class="btn" type="button" data-close>Sluiten</button></div></dialog>
+
+      <dialog id="dlg-counter" class="vdlg" style="width:min(520px,92vw)"><div class="dh">Tegenvoorstel aan Podium Oost <span class="tip" tabindex="0" data-help="voorstel-beantwoorden">?<span class="tipbox">Je past aan wat je anders wilt. De huidige afspraak blijft gelden tot jullie allebei tekenen.</span></span></div><div class="db">
+        <p>Karin de Boer stelde voor: €&nbsp;39,00 per uur en betaling binnen 21 dagen.</p>
+        <div class="two"><label class="field"><span>Prijs per uur, zonder btw</span><input type="text" inputmode="decimal" id="co-price" value="39,00"></label><label class="field"><span>Betaling binnen</span><input type="text" id="co-pay" value="21 dagen"></label></div>
+        <label class="field"><span>Toelichting, als je wilt</span><textarea id="co-msg" rows="2"></textarea></label>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="co-ok">Versturen</button></div></dialog>
+
+      <dialog id="dlg-newag" class="vdlg" style="width:min(520px,92vw)"><div class="dh"><span id="na-h">Nieuwe afspraak voorstellen</span></div><div class="db">
+        <p id="na-p"></p>
+        <div class="field"><span>Op basis van</span><select class="sel" id="na-set" aria-label="Op basis van"><option>Podiumbouw</option><option>Weekend en festivals</option></select></div>
+        <label class="field"><span>Geldt vanaf</span><input type="date" id="na-from" value="2027-02-01"></label>
+        <p class="note">Lopende klussen houden hun afspraak. Het voorstel geldt pas als jullie allebei tekenen.</p>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="na-ok">Voorstel sturen</button></div></dialog>
+
+      <dialog id="dlg-end" class="vdlg" style="width:min(500px,92vw)"><div class="dh"><span id="end-h">Afspraak beëindigen</span><span class="tip" tabindex="0" data-help="afspraak-beeindigen">?<span class="tipbox">Een afspraak beëindigen geldt voor nieuwe klussen. Lopende klussen houden hun afspraak.</span></span></div><div class="db">
+        <p id="end-p"></p>
+        <p class="note">Daarna geef je bij een uitvraag je voorwaarden mee, of stel je een nieuwe afspraak voor.</p>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn danger" type="button" id="end-ok">Beëindigen</button></div></dialog>
+
+      <dialog id="dlg-rel" class="vdlg" style="width:min(500px,92vw)"><div class="dh"><span id="rel-h">De relatie beëindigen</span><span class="tip" tabindex="0" data-help="afspraak-beeindigen">?<span class="tipbox">Het bedrijf kan je niet meer uitvragen. Wat vastligt, blijft voor jullie allebei leesbaar.</span></span></div><div class="db">
+        <p id="rel-p"></p>
+        <ul class="lst"><li><b>Wat blijft</b>Afspraken, klussen, dossiers en berichten van toen, leesbaar.</li><li><b>Wat stopt</b>Nieuwe uitvragen, en de vaste afspraak voor nieuwe klussen.</li></ul>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn danger" type="button" id="rel-ok">Relatie beëindigen</button></div></dialog>
+
+      <dialog id="dlg-offer" class="vdlg" style="width:min(500px,92vw)"><div class="dh"><span id="of-h">Voorwaarden aanbieden</span></div><div class="db">
+        <p id="of-p"></p>
+        <label class="opt"><input type="radio" name="of" value="Podiumbouw" checked><span><b>Podiumbouw</b><br><span class="pdm">€&nbsp;38,00 per uur · nacht + 25%, weekend + 20%</span></span></label>
+        <label class="opt"><input type="radio" name="of" value="Weekend en festivals"><span><b>Weekend en festivals</b><br><span class="pdm">€&nbsp;42,00 per uur · nacht + 30%</span></span></label>
+        <p class="note" style="margin-top:8px">Het bedrijf ziet je voorwaarden. Een vaste afspraak wordt het pas als jullie allebei tekenen.</p>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="of-ok">Aanbieden</button></div></dialog>
+
+      <div class="dev"><b>Hoe Opdrachtgevers werkt</b>
+        <ul>
+          <li>De regel noemt de stand van de afspraak en bij wie de bal ligt. Open klappen toont de afspraken volledig, met prijs: dit is zijn eigen afspraak.</li>
+          <li><b>Een lopend voorstel</b> laat zien wat er anders is dan wat nu geldt (doorgestreept en nieuw). Akkoord zet de afspraak op Wacht op je handtekening; Tegenvoorstel opent een venster met prijs en betaling; Afwijzen laat de afspraak van nu staan.</li>
+          <li>Elke knop opent een venster in het patroon van het bedrijf: uitnodigen, een uitnodiging bekijken, een nieuwe afspraak voorstellen, beëindigen en de relatie beëindigen (rood, met wat blijft en wat stopt).</li>
+          <li><b>Paspoort delen</b> per bedrijf. Uit: het bedrijf ziet alleen wat bij een klus nodig is.</li>
+          <li><b>Een afspraak beëindigen</b> geldt voor nieuwe klussen; lopende klussen houden hun afspraak. <b>De relatie beëindigen</b>: het bedrijf kan hem niet meer uitvragen, wat vastligt blijft leesbaar.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script>
+  const CH='<svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
+  const O=[
+    { pm:'ME', c:'var(--brand)', n:'Meers EventSupport', who:'Pascal Meers', since:'sinds mrt 2026', jobs:'8 klussen', pill:['p-brand','Getekend'], share:true, open:false,
+      ag:[{ n:'Podium en heftruck', st:['p-brand','Getekend'], f:'1 nov 2026', roles:'Podiumbouwer, Heftruckchauffeur', price:'€&nbsp;40,00 per uur', extra:'avond, nacht en weekend + 25% · reiskosten €&nbsp;0,23 per km · factuur binnen 14 dagen', sig:'getekend door jou en Pascal Meers op 2 nov 2026' }],
+      jl:[['ma 11 tot wo 13 jan','Andre Rieu · ingepland'],['wo 3 en do 4 feb','Theater Tour · vast'],['vr 18 tot zo 20 dec','Winterfair · geweest']] },
+    { pm:'PO', c:'var(--lila)', n:'Podium Oost', who:'Karin de Boer', since:'sinds jun 2026', jobs:'3 klussen', pill:['p-lila','Voorstel wacht op jou'], share:true, open:true,
+      prop:{ from:'Karin de Boer, op vr 1 jan', diff:'<div>Prijs: <s>€&nbsp;38,00</s> → <b>€&nbsp;39,00 per uur</b></div><div>Betaling: <s>30 dagen</s> → <b>21 dagen</b></div>' },
+      ag:[{ n:'Podiumbouw', st:['p-brand','Getekend'], f:'1 jul 2026', roles:'Podiumbouwer', price:'€&nbsp;38,00 per uur', extra:'weekend + 20% · factuur binnen 30 dagen', sig:'getekend door jou en Karin de Boer op 28 jun 2026' }],
+      jl:[['vr 19 feb','Gala Stadhuis · ingepland'],['za 2 jan','Nieuwjaarsconcert · geweest']] },
+    { pm:'LC', c:'var(--pink)', n:'Licht &amp; Co', who:'Mo Haddou', since:'sinds sep 2026', jobs:'2 klussen', pill:['p-sky','Wacht op je handtekening'], share:true, open:false,
+      ag:[{ n:'Weekend en festivals', st:['p-sky','Wacht op je handtekening'], f:'1 feb 2027', roles:'Podiumbouwer', price:'€&nbsp;42,00 per uur', extra:'nacht + 30% · reiskosten €&nbsp;0,23 per km · factuur binnen 14 dagen', sig:'Mo Haddou tekende op ma 4 jan · jij nog niet', sign:true }],
+      jl:[['za 30 jan','Lichtfestival · vast'],['za 12 dec','Bierfeest · geannuleerd']] },
+    { pm:'EE', c:'var(--sky)', n:'Expo Events', who:'Ingrid Visser', since:'sinds dec 2026', jobs:'nog geen klussen', pill:['p-grey','Geen afspraak'], share:false, open:false,
+      ag:[], jl:[] },
+  ];
+  function body(o,i){
+    let h='';
+    if(o.prop) h+=`<div class="blk2 ball"><h3>${o.prop.wait?'Je tegenvoorstel voor Podiumbouw':'Nieuw voorstel voor Podiumbouw'} ${o.prop.wait?'<span class="pill p-grey">Wacht op '+o.n+'</span>':'<span class="pill p-lila">Wacht op jou</span>'}<span class="tip" tabindex="0" data-help="voorstel-beantwoorden">?<span class="tipbox">Akkoord: daarna tekenen jullie allebei. Tot dan geldt de afspraak van nu.</span></span></h3><div class="m">van ${o.prop.from}</div><div class="diff">${o.prop.diff}</div>
+      ${o.prop.wait?'':`<div class="acts"><button class="btn sm primary" type="button" onclick="propOk(${i})">Akkoord</button><button class="btn sm" type="button" data-dlg="dlg-counter">Tegenvoorstel</button><button class="btn sm ghost" type="button" onclick="propNo(${i})">Afwijzen</button></div>`}</div>`;
+    h+= o.ag.length ? o.ag.map(a=>`<div class="blk2"><h3>${a.n} <span class="pill ${a.st[0]}">${a.st[1]}</span></h3><div class="kv3"><span>Voor</span><div>${a.roles}</div><span>Prijs</span><div>${a.price}</div><span>Verder</span><div>${a.extra}</div><span>Geldt vanaf</span><div>${a.f}</div><span>Handtekeningen</span><div>${a.sig}</div></div>
+      <div class="acts">${a.sign?'<a class="btn sm primary" href="tekenen.html" data-page="tekenen">Tekenen</a>':''}<button class="btn sm ghost" type="button" onclick="newAg(${i})">Nieuwe afspraak voorstellen</button>${a.sign||a.ended?'':`<button class="btn sm ghost" type="button" onclick="endAg(${i})">Beëindigen</button>`}</div></div>`).join('')
+      : `<div class="blk2"><h3>Geen vaste afspraak</h3><div class="m">Bij elke uitvraag geef je je voorwaarden mee.</div><div class="acts"><button class="btn sm" type="button" onclick="offer(${i})">Mijn voorwaarden aanbieden</button></div></div>`;
+    h+=`<div class="blk2"><div class="sw2"><div class="b"><b style="color:var(--ink)">Mijn paspoort delen</b> <span class="tip" tabindex="0" data-help="paspoort-delen">?<span class="tipbox">Aan: het bedrijf ziet je certificaten, rollen en ervaring, ook buiten een klus. Uit: alleen wat een klus nodig heeft.</span></span><br>${o.share?'Aan: '+o.n+' ziet je certificaten, rollen en ervaring, ook buiten een klus.':'Uit: '+o.n+' ziet alleen wat bij een klus nodig is.'}</div><button class="tg${o.share?' on':''}" type="button" aria-label="Paspoort delen" onclick="O[${i}].share=!O[${i}].share;draw()"></button></div></div>`;
+    h+=`<div class="blk2"><h3>Klussen</h3>${o.jl.length?o.jl.map(j=>`<div class="jl"><span class="d">${j[0]}</span><span>${j[1]}</span></div>`).join('')+'<div class="acts"><a class="linkbtn" href="klussen.html" data-page="klussen">Alle klussen bij '+o.n+'</a></div>':'<div class="m">Je zei ja op Beurs Noord; Expo Events koos nog niet.</div>'}</div>`;
+    h+=`<div class="end"><button class="btn ghost sm" type="button" onclick="endRel(${i})">De relatie beëindigen</button></div>`;
+    return h;
+  }
+  function draw(){
+    document.getElementById('list').innerHTML=O.map((o,i)=>`<div class="og${o.open?' open':''}"><button type="button" onclick="O[${i}].open=!O[${i}].open;draw()" aria-expanded="${o.open}">
+      <span class="pm" style="background:${o.c}">${o.pm}</span><div class="b"><div class="t">${o.n}</div><div class="m">${o.who} · ${o.since} · ${o.jobs}${o.share?' · paspoort gedeeld':''}</div></div>
+      <div class="r"><span class="pill ${o.pill[0]}">${o.pill[1]}</span>${CH}</div></button><div class="body">${o.open?body(o,i):''}</div></div>`).join('');
+    window.proefTips && window.proefTips(document.getElementById('list'));
+  }
+  draw();
+  // Een knop met data-dlg opent dat venster; data-close (proef.js) sluit het.
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-dlg]'); if (!b) return; e.preventDefault(); const d = document.getElementById(b.dataset.dlg); if (d) d.showModal(); });
+
+  const $=id=>document.getElementById(id), plain=t=>t.replace('&amp;','&');
+  let cur=0;
+  $('inv-mail').oninput=e=>$('inv-ok').disabled=!/.+@.+\..+/.test(e.target.value);
+  $('inv-ok').onclick=()=>{ $('dlg-inv').close(); proefSay('De uitnodiging is verstuurd naar '+$('inv-mail').value+'.'); $('inv-mail').value=''; $('inv-ok').disabled=true; };
+  $('en-ok').onclick=()=>{ $('dlg-en').close(); $('inv-en').hidden=true; O.push({ pm:'EN', c:'var(--sky)', n:'Eventbouw Noord', who:'Erik Smit', since:'sinds vandaag', jobs:'nog geen klussen', pill:['p-grey','Geen afspraak'], share:false, open:true, ag:[], jl:[] }); draw(); proefSay('Eventbouw Noord staat bij je opdrachtgevers.'); };
+  $('en-no').onclick=()=>{ $('dlg-en').close(); proefSay('De uitnodiging blijft staan. Je kunt hem later bekijken.'); };
+  function propOk(i){ const o=O[i]; delete o.prop; o.ag[0]={...o.ag[0], st:['p-sky','Wacht op je handtekening'], price:'€&nbsp;39,00 per uur', extra:'weekend + 20% · factuur binnen 21 dagen', sig:'Karin de Boer tekent eerst, daarna jij', f:'na beide handtekeningen'}; o.pill=['p-sky','Wacht op handtekening']; draw(); proefSay('Akkoord op het voorstel. Jullie tekenen het allebei.'); }
+  function propNo(i){ delete O[i].prop; O[i].pill=['p-brand','Getekend']; draw(); proefSay('Voorstel afgewezen. De huidige afspraak blijft gelden.'); }
+  $('co-ok').onclick=()=>{ const o=O.find(x=>x.prop); if(!o){ $('dlg-counter').close(); return; } o.prop.from='jou, vandaag'; o.prop.diff='<div>Prijs: <s>€&nbsp;38,00</s> → <b>€&nbsp;'+$('co-price').value+' per uur</b></div><div>Betaling: <s>30 dagen</s> → <b>'+$('co-pay').value+'</b></div>'; o.prop.wait=true; o.pill=['p-grey','Wacht op Podium Oost']; $('dlg-counter').close(); draw(); proefSay('Je tegenvoorstel staat bij Podium Oost.'); };
+  function newAg(i){ cur=i; $('na-h').textContent='Nieuwe afspraak met '+plain(O[i].n); $('na-p').textContent='Je stelt '+plain(O[i].n)+' een nieuwe vaste afspraak voor, met een datum van ingang.'; $('dlg-newag').showModal(); }
+  $('na-ok').onclick=()=>{ $('dlg-newag').close(); proefSay('Je voorstel staat bij '+plain(O[cur].n)+'.'); };
+  function endAg(i){ cur=i; const a=O[i].ag[0]; $('end-h').textContent=a.n+' beëindigen'; $('end-p').textContent='De afspraak '+a.n+' met '+plain(O[i].n)+' geldt dan niet meer voor nieuwe klussen. Lopende klussen houden deze afspraak.'; $('dlg-end').showModal(); }
+  $('end-ok').onclick=()=>{ const a=O[cur].ag[0]; a.st=['p-grey','Beëindigd']; a.ended=true; a.sig+=' · beëindigd vandaag'; O[cur].pill=['p-grey','Beëindigd']; $('dlg-end').close(); draw(); proefSay('Beëindigd voor nieuwe klussen. Lopende klussen houden deze afspraak.'); };
+  function endRel(i){ cur=i; $('rel-h').textContent='De relatie met '+plain(O[i].n)+' beëindigen'; $('rel-p').textContent=plain(O[i].n)+' kan je dan niet meer uitvragen.'+(O[i].jl.some(j=>/ingepland|vast/.test(j[1]))?' Je hebt nog komende klussen: die gaan door met hun afspraak.':''); $('dlg-rel').showModal(); }
+  $('rel-ok').onclick=()=>{ const n=plain(O[cur].n); O.splice(cur,1); $('dlg-rel').close(); draw(); proefSay('De relatie met '+n+' is beëindigd. Wat vastligt, blijft leesbaar.'); };
+  function offer(i){ cur=i; $('of-h').textContent='Voorwaarden aanbieden aan '+plain(O[i].n); $('of-p').textContent='Kies een set uit Voorwaarden. '+plain(O[i].n)+' ziet hem bij je volgende uitvraag en kan hem als vaste afspraak voorstellen.'; $('dlg-offer').showModal(); }
+  $('of-ok').onclick=()=>{ const v=document.querySelector('#dlg-offer input[name=of]:checked').value; O[cur].pill=['p-grey','Voorwaarden aangeboden']; $('dlg-offer').close(); draw(); proefSay(v+' is aangeboden aan '+plain(O[cur].n)+'.'); };
+</script>
+</body>
+</html>

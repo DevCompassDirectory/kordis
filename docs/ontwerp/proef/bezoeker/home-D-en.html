@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<!--
+  Proef D: de homepage voor een bezoeker, richting "Donker en premium".
+  Een diepe inktkleur (navy met paars, geen zwart), heldere lichte letters, fijne lijnen en een bento van kaarten
+  waarin telkens een klein stuk van de app zachtjes beweegt: antwoorden die binnenkomen, een plek die van Voorlopig
+  naar Vast gaat, een ja die tot di 12 jan geldt, een dossier dat zijn uitkomst krijgt, een afmelding en een week op het Planbord.
+  De beweging stopt bij hover, bij focus, buiten beeld, met de knop boven de kaarten en bij prefers-reduced-motion.
+  Het dossier staat in een licht deel, als contrast. Daarna vertrouwen, voor wie, veelgestelde vragen, de pilot en een volle voet.
+  Vergeleken op Mobbin: Linear (donkere opening met een schuin productscherm, kaarten met fijne randen, de rij van vier stappen),
+  Notion (een groot scherm direct onder de titel), Windsurf (een navy band met kaarten waar een stuk interface in zit)
+  en Dovetail en Giga (de vragen in twee kolommen, titel links en het accordeon rechts).
+  Letter: Public Sans (OFL, zie OFL-D.txt).
+  Teksten volgen KORDIS-TEKSTEN-SITE: je en jij, geen streepjes als leesteken, geen uitroeptekens, geen prijs,
+  geen belofte over een controle. De enige datum over het product is oktober 2027; data in de schermen zijn voorbeelden en zo gemerkt.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Planning and agreements for the events sector (trial D)</title>
+<meta name="description" content="Ask your whole network at once who's available, see every answer in one place and record per person how you work together.">
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="font-D.css">
+<link rel="stylesheet" href="menu.css">
+<link rel="stylesheet" href="home-D.css">
+<style>.d-ans li::after{content:"asked"} .d-ans li.s6::after{content:"no answer yet"}</style>
+<script src="menu.js" defer></script>
+</head>
+<body data-party="bezoeker" data-page="home-D-en" class="site">
+
+<header class="d-hero">
+  <div class="d-wrap d-top">
+    <nav class="menu" data-ts-menu aria-label="Main menu">
+      <a href="home-D-en.html" rel="home" aria-current="page" class="d-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M9 7v10M9 12l6-5M10.5 11l4.5 6"/></svg>Kordis</a>
+      <a href="#werk">How it works</a>
+      <a href="#dossier">The record</a>
+      <a href="#wie">Who it's for</a>
+      <a href="#vragen">Questions</a>
+      <a href="#pilot">The pilot</a>
+      <a href="../bedrijf/startpunt.html" data-ts-keep class="d-login">Log in</a>
+    </nav>
+  </div>
+
+  <div class="d-wrap d-intro">
+    <h1 class="ts-title"><span>Your whole crew sorted,</span> <span>without a round of calls.</span></h1>
+    <p class="d-lead">Kordis is planning and agreements for the events sector. You ask your network at once who's available, see every answer in one place and record per person how you work together.</p>
+    <div class="d-cta">
+      <a class="d-btn" href="#pilot">Join the pilot</a>
+      <a class="d-btn ghost" href="#werk">See how it works</a>
+    </div>
+    <p class="d-note">Free for freelancers. Until October 2027 we work with a small number of invited companies.</p>
+  </div>
+
+  <!-- Het product, direct onder de titel. Drie tabbladen van een echt project. -->
+  <div class="d-wrap d-stage">
+    <figure class="d-win" data-tabs>
+      <div class="d-chrome"><i></i><i></i><i></i><span>Festival Zuid · fri 15 to sun 17 jan · Eindhoven</span></div>
+      <div class="d-app">
+        <div class="d-side" aria-hidden="true">
+          <b>Meers EventSupport</b>
+          <span>Home</span><span class="on">Projects</span><span>Planning board</span><span>Calendar</span><span>Network</span><span>Records</span>
+        </div>
+        <div class="d-main">
+          <div class="d-tabs" role="tablist" aria-label="Parts of the project">
+            <button role="tab" id="tb-1" aria-controls="tp-1" aria-selected="true">Ask <em>6</em></button>
+            <button role="tab" id="tb-2" aria-controls="tp-2" aria-selected="false" tabindex="-1">Schedule</button>
+            <button role="tab" id="tb-3" aria-controls="tp-3" aria-selected="false" tabindex="-1">Records</button>
+          </div>
+          <div class="d-panels">
+            <div role="tabpanel" id="tp-1" aria-labelledby="tb-1" class="d-panel">
+              <div class="d-ph"><b>Build-up · sat 16 jan · 08:00 to 17:00</b><span>Stage builder · 4 places</span></div>
+              <ul class="d-rows">
+                <li><span class="d-av">SV</span><span class="d-nm">Sven de Vries<small>standing agreement</small></span><span class="d-pill yes">yes</span></li>
+                <li><span class="d-av">AB</span><span class="d-nm">Anna Bakker<small>standing agreement</small></span><span class="d-pill yes">yes</span></li>
+                <li><span class="d-av">MJ</span><span class="d-nm">Mark Jansen<small>held until tue 12 jan</small></span><span class="d-pill yes">yes</span></li>
+                <li><span class="d-av c2">DK</span><span class="d-nm">Daan Kok<small>via Alexandra Vlad</small></span><span class="d-pill yes">yes</span></li>
+                <li><span class="d-av c3">RJ</span><span class="d-nm">Ruben Jansen<small>can't do sat</small></span><span class="d-pill no">no</span></li>
+                <li><span class="d-av c3">LV</span><span class="d-nm">Lotte Visser<small>asked on mon 4 jan</small></span><span class="d-pill wait">no answer yet</span></li>
+              </ul>
+            </div>
+            <div role="tabpanel" id="tp-2" aria-labelledby="tb-2" class="d-panel" hidden>
+              <div class="d-plan">
+                <div class="d-shift"><div class="d-sh"><b>fri 15 jan</b><span>Build-up · 07:30 to 17:00</span><em>4 of 4</em></div>
+                  <div class="d-slots"><span class="fix">Sven de Vries<i>Confirmed</i></span><span class="fix">Anna Bakker<i>Confirmed</i></span><span class="fix">Tom Smit<i>Confirmed</i></span><span>Ruben Jansen<i>Provisional</i></span></div></div>
+                <div class="d-shift"><div class="d-sh"><b>sat 16 jan</b><span>Build-up · 08:00 to 17:00</span><em>3 of 4</em></div>
+                  <div class="d-slots"><span class="fix">Sven de Vries<i>Confirmed</i></span><span class="fix">Anna Bakker<i>Confirmed</i></span><span>Mark Jansen<i>Provisional</i></span><span class="open">Open place<i>drag someone here</i></span></div></div>
+                <div class="d-shift"><div class="d-sh"><b>sun 17 jan</b><span>Breakdown · 18:00 to 23:00</span><em>2 of 2</em></div>
+                  <div class="d-slots"><span class="fix">Kees Bos<i>Confirmed</i></span><span>Mila de Groot<i>Provisional</i></span></div></div>
+              </div>
+            </div>
+            <div role="tabpanel" id="tp-3" aria-labelledby="tb-3" class="d-panel" hidden>
+              <ul class="d-rows">
+                <li><span class="d-av">SV</span><span class="d-nm">Sven de Vries<small>Stage builder</small></span><span class="d-res g">Self-employed</span><span class="d-pill">signed</span></li>
+                <li><span class="d-av">AB</span><span class="d-nm">Anna Bakker<small>Stage builder</small></span><span class="d-res g">Self-employed</span><span class="d-pill">signed</span></li>
+                <li><span class="d-av">TS</span><span class="d-nm">Tom Smit<small>Stage builder</small></span><span class="d-res a">Points of attention</span><span class="d-pill">awaiting signature</span></li>
+                <li><span class="d-av">KB</span><span class="d-nm">Kees Bos<small>Forklift driver</small></span><span class="d-res g">Self-employed</span><span class="d-pill">signed</span></li>
+                <li><span class="d-av c3">MJ</span><span class="d-nm">Mark Jansen<small>Stage builder</small></span><span class="d-res n">To be confirmed</span><span class="d-pill wait">2 questions open</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <p class="d-cap">Example. A project over three days, pick a tab.</p>
+  </div>
+</header>
+
+<main>
+
+  <!-- 2. Wat er wegvalt -->
+  <section class="d-sec" aria-labelledby="w-t">
+    <div class="d-wrap d-gone">
+      <div class="d-head">
+        <h2 id="w-t">What disappears from your week</h2>
+        <p>The agreements are usually right. They just sit in a chat, an email and a spreadsheet, and you are the one holding them together.</p>
+      </div>
+      <ul class="d-swap">
+        <li><s>The round of calls and messages</s><span>A request goes to your whole network at once.</span></li>
+        <li><s>The spreadsheet next to the chat</s><span>Every answer arrives where you plan.</span></li>
+        <li><s>Two yeses for the same day</s><span>A freelancer sees they are already holding that day for you.</span></li>
+        <li><s>Asking who is still free</s><span>With every yes you see how long it holds.</span></li>
+        <li><s>The cancellation you hear about last</s><span>If someone cancels, you hear it straight away.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 3. De bento: zes kaarten met een levend stuk van de app -->
+  <section class="d-sec" id="werk" aria-labelledby="b-t">
+    <div class="d-wrap">
+      <div class="d-head d-head-row">
+        <div>
+          <h2 id="b-t">One project, from request to confirmed crew</h2>
+          <p>Every part of the work sits in the same place. This is what it looks like when it runs.</p>
+        </div>
+        <button type="button" class="d-pause" data-pause aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><span>Pause the examples</span></button>
+      </div>
+
+      <div class="d-bento">
+        <!-- A. Antwoorden komen binnen -->
+        <article class="d-card c-ask" data-loop="7" data-ms="1100">
+          <div class="d-ct"><h3>Ask</h3><p>One request to your whole network. Everyone answers per shift, and the places fill up while you get on with something else.</p></div>
+          <div class="d-live" aria-hidden="true">
+            <div class="d-lh"><span>Build-up · sat 16 jan</span><span class="d-meter"><b class="n0">0</b><b class="n1">1</b><b class="n2">2</b><b class="n3">3</b><b class="n4">4</b> of 4 places</span></div>
+            <div class="d-bar"><i></i></div>
+            <ul class="d-ans">
+              <li class="s1"><span class="d-av">SV</span>Sven de Vries<em class="y">yes</em></li>
+              <li class="s2"><span class="d-av">AB</span>Anna Bakker<em class="y">yes</em></li>
+              <li class="s3"><span class="d-av c3">RJ</span>Ruben Jansen<em class="x">no</em></li>
+              <li class="s4"><span class="d-av">MJ</span>Mark Jansen<em class="y">yes</em></li>
+              <li class="s5"><span class="d-av c2">DK</span>Daan Kok, via Alexandra Vlad<em class="y">yes</em></li>
+              <li class="s6"><span class="d-av c3">LV</span>Lotte Visser</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- B. Voorlopig wordt Vast -->
+        <article class="d-card c-fix" data-loop="4" data-ms="1500">
+          <div class="d-live" aria-hidden="true">
+            <div class="d-slot">
+              <span class="d-av">MJ</span>
+              <span class="d-nm">Mark Jansen<small>sat 16 jan · Build-up</small></span>
+              <span class="d-state"><b class="p">Provisional</b><b class="v">Confirmed</b></span>
+            </div>
+            <div class="d-hint"><span class="p">Dragged onto a place</span><span class="v">Mark sees he is confirmed</span></div>
+          </div>
+          <div class="d-ct"><h3>Provisional, then confirmed</h3><p>Dragging is provisional. Confirm someone when you are sure, and they see it right away.</p></div>
+        </article>
+
+        <!-- C. Vast tot di 12 jan -->
+        <article class="d-card c-hold" data-loop="8" data-ms="900">
+          <div class="d-live" aria-hidden="true">
+            <div class="d-until"><small>yes from Mark Jansen</small><b>held until tue 12 jan</b></div>
+            <ol class="d-days">
+              <li><span>wed</span></li><li><span>thu</span></li><li><span>fri</span></li><li><span>sat</span></li><li><span>sun</span></li><li><span>mon</span></li><li><span>tue</span></li>
+            </ol>
+            <p class="d-ping"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5h4"/></svg>Two days left. Decide before tue 12 jan.</p>
+          </div>
+          <div class="d-ct"><h3>You know how long a yes holds</h3><p>A freelancer says how many days they will hold a job for you. Two days before, you get a notification.</p></div>
+        </article>
+
+        <!-- D. Een dossier krijgt zijn uitkomst -->
+        <article class="d-card c-dos" data-loop="6" data-ms="1100">
+          <div class="d-live" aria-hidden="true">
+            <div class="d-dh"><b>Record · Sven de Vries</b><small>Stage builder</small></div>
+            <div class="d-qs"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="d-qn"><span class="q0">0 of 13 questions</span><span class="q1">11 about the role, once</span><span class="q2">13 of 13 questions</span></div>
+            <div class="d-out"><span class="d-res g">Self-employed</span><span class="d-sig">Signed via a link</span></div>
+          </div>
+          <div class="d-ct"><h3>A record per person</h3><p>Thirteen questions about how the work is really done. You record, the freelancer signs via a link.</p></div>
+        </article>
+
+        <!-- E. Iemand meldt zich af -->
+        <article class="d-card c-off" data-loop="5" data-ms="1300">
+          <div class="d-live" aria-hidden="true">
+            <div class="d-msg"><span class="d-av">MJ</span><div><b>Mark Jansen cancels</b><small>sat 16 jan · Build-up 08:00 to 17:00</small></div></div>
+            <p class="d-quote">Ruben can take over.</p>
+            <div class="d-opts"><span class="o1">Take Ruben Jansen</span><span class="o2">Choose someone else</span></div>
+          </div>
+          <div class="d-ct"><h3>Cancelling is always possible</h3><p>With or without someone to take over. If they propose a replacement, you see that name. You choose who gets the place.</p></div>
+        </article>
+
+        <!-- F. Het Planbord -->
+        <article class="d-card c-board" data-loop="4" data-ms="1600">
+          <div class="d-ct"><h3>All your projects in one week</h3><p>The Planning board shows who is where, where there is still a gap and who is scheduled twice.</p></div>
+          <div class="d-live d-board" aria-hidden="true">
+            <div class="d-bh"><span></span><span class="hd">mon 11</span><span class="hd">tue 12</span><span class="hd">wed 13</span><span>thu 14</span><span>fri 15</span><span>sat 16</span><span>sun 17</span></div>
+            <div class="d-br"><span>Sven de Vries</span><i class="pl b1" style="grid-column:4/6">Beurs<span class="lg"> Noord</span></i><i class="b2" style="grid-column:6/8">Festival Zuid</i></div>
+            <div class="d-br"><span>Anna Bakker</span><i class="b0" style="grid-column:2/4">Expo Hal 3</i><i class="b2" style="grid-column:6/8">Festival Zuid</i></div>
+            <div class="d-br"><span>Daan Kok</span><i class="pl b1" style="grid-column:4/6">Beurs<span class="lg"> Noord</span></i><i class="clash b3" style="grid-column:5/7">Festival Zuid</i></div>
+            <div class="d-br"><span>Open place</span><i class="gap b4" style="grid-column:7/9">Stage<span class="lg"> builder</span></i><i class="fill b4" style="grid-column:7/9">Mark Jansen</i></div>
+          </div>
+        </article>
+      </div>
+      <p class="d-cap">Examples. The movement stops when you hover over a card.</p>
+    </div>
+  </section>
+
+  <!-- 4. De vier stappen -->
+  <section class="d-sec" aria-labelledby="s-t">
+    <div class="d-wrap">
+      <div class="d-head"><h2 id="s-t">From project to signature</h2><p>In four steps. You start with the project and end with a signed record per person.</p></div>
+      <ol class="d-steps">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><b>Setup</b><span>Roles, days and shifts, with times. You decide the name and the certificates of a role yourself.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-7-6 16-3-6z"/><path d="M11 15l9-10"/></svg><b>Ask</b><span>One request to your whole network, including those who bring their own crew.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/><path d="M13 7.5h4.5V11M11 16.5H6.5V13"/></svg><b>Schedule</b><span>Dragging is provisional. Confirmed when you are sure.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 14l2 2 4-4"/></svg><b>Records</b><span>Recorded per person, and signed via a link with a proof sheet.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 5. Het dossier, in het licht -->
+  <section class="d-light" id="dossier" aria-labelledby="ds-t">
+    <div class="d-wrap">
+      <div class="d-head">
+        <h2 id="ds-t">Thirteen questions about how the work is really done</h2>
+        <p>Eleven about the role, which you answer once. Two about the person. The outcome tells you which factors are involved, without a score.</p>
+      </div>
+      <div class="d-dos">
+        <div class="d-q">
+          <div class="d-qtop"><span>Question 2 of 13</span><span>Work and working hours</span></div>
+          <h3>Who decides how the work is carried out?</h3>
+          <ul>
+            <li class="on">The contractor decides the approach; we only agree on what needs to be finished</li>
+            <li>The approach largely follows from the trade, the safety rules or the design</li>
+            <li>We give instructions during the work on how it should be done and steer the execution</li>
+          </ul>
+          <p class="d-src">Every question shows its source. You can always add an explanation, and it goes into the record.</p>
+          <small class="d-cap">Example. This is how the planner sees a question.</small>
+        </div>
+        <div class="d-outs">
+          <h3>The three outcomes</h3>
+          <div class="d-o g"><b>Self-employed</b><span>The answers point to working as a self-employed person. You see which factors those are.</span></div>
+          <div class="d-o a"><b>Points of attention</b><span>One or more answers need attention. You see which, and why.</span></div>
+          <div class="d-o n"><b>Doubt</b><span>The answers point the other way. Kordis shows which routes there are, and you choose.</span></div>
+          <p class="d-src">The boundaries between the three are a choice made by Kordis, not a legal boundary.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Vertrouwen -->
+  <section class="d-sec d-trust" aria-labelledby="v-t">
+    <div class="d-wrap d-trust-in">
+      <div class="d-vow">
+        <h2 id="v-t">You decide. Kordis keeps the record.</h2>
+        <p>Kordis approves nothing and gives no certainty about an inspection. You get a record that shows what you agreed and how you reached your judgement.</p>
+      </div>
+      <div class="d-made">
+        <h3>Built from the field</h3>
+        <p>Kordis is made by someone who works in the events sector. We know the plan on the back of a beer mat and the deal made over the phone.</p>
+      </div>
+      <div class="d-not">
+        <h3>What Kordis does not see or do</h3>
+        <ul>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><path d="M4 4l16 16"/></svg>We do not see the content of your records. We can only take a look if you give permission.</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg>Kordis never suggests a price or a condition. That is up to the two of you.</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.5"/><path d="M3 20c.8-3.5 3.2-5.5 6-5.5s5.2 2 6 5.5M16 6h5M16 10h5"/></svg>Kordis does not bring in people and is not involved in the payment. You do the hiring yourself, from people you know.</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h4"/></svg>Kordis is not part of the Dutch Tax Administration and does not work with it.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Voor wie -->
+  <section class="d-sec" id="wie" aria-labelledby="wi-t">
+    <div class="d-wrap">
+      <div class="d-head"><h2 id="wi-t">Everyone sees their own part</h2><p>One account per person. You see what is meant for you, and nothing else.</p></div>
+      <div class="d-doors">
+        <article>
+          <h3>For companies</h3>
+          <p>You hire freelancers for build-up, technical work or production. You want the agreements for each job on record without your planner getting another full-time task.</p>
+          <button type="button" class="d-link" onclick="proefSay('We will build the page for companies as a screen later.')">More for companies</button>
+        </article>
+        <article>
+          <h3>For freelancers</h3>
+          <p>Your passport, your price and your terms are yours. You say yes or no per shift and see the same record as your client. Free, and it stays that way.</p>
+          <button type="button" class="d-link" onclick="proefSay('We will build the page for freelancers as a screen later.')">More for freelancers</button>
+        </article>
+        <article>
+          <h3>With their own crew</h3>
+          <p>Do you take on jobs and bring your own people? You pass the request on, choose who you send and do your own hiring from the same account. Your people see their job, not the prices.</p>
+          <button type="button" class="d-link" onclick="proefSay('We will build the page for crews as a screen later.')">More about your own crew</button>
+        </article>
+        <article>
+          <h3>Your own staff</h3>
+          <p>You schedule employees directly, alongside the freelancers. They see their shifts and their passport with certificates.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Veelgestelde vragen -->
+  <section class="d-sec" id="vragen" aria-labelledby="f-t">
+    <div class="d-wrap d-faq">
+      <div class="d-faq-h">
+        <h2 id="f-t">Frequently asked questions</h2>
+        <p>The honest answers, even when the answer is no.</p>
+        <p class="d-faq-more">Is your question not here? <button type="button" class="d-link" onclick="proefSay('We will build the Contact page as a screen later.')">Ask it via Contact.</button></p>
+      </div>
+      <div class="d-acc">
+        <details name="faq">
+          <summary>Does Kordis give me certainty?</summary>
+          <div><p>No. Kordis gives you a record, not certainty. Whether someone works as a self-employed person depends on how the work is done in practice, and in the end the Dutch Tax Administration or a court decides that. What you have with Kordis is a complete, signed overview of what you agreed and how you reached your judgement.</p></div>
+        </details>
+        <details name="faq">
+          <summary>So who makes the judgement?</summary>
+          <div><p>You do. You answer the questions, you see the outcome and you save the record under your own name. Kordis counts which way the answers point and says so.</p></div>
+        </details>
+        <details name="faq">
+          <summary>Is Kordis an agency or a staffing bureau?</summary>
+          <div><p>No. Kordis does not bring in people, does not assign anyone and is not involved in the payment. You do the hiring yourself, from people you already know.</p></div>
+        </details>
+        <details name="faq">
+          <summary>What do Self-employed, Points of attention and Doubt mean?</summary>
+          <div><p>They are the three outcomes of a record. Self-employed: the answers point to working as a self-employed person. Points of attention: one or more factors point the other way. Doubt: more factors point to working as an employee. It always says which ones they are. The boundaries between the three are a choice made by Kordis, not a legal boundary.</p></div>
+        </details>
+        <details name="faq">
+          <summary>Do I have to answer every question again for each person?</summary>
+          <div><p>No. You answer the eleven questions about the work once per role. For each person you confirm them, and answer two questions about them as a business owner.</p></div>
+        </details>
+        <details name="faq">
+          <summary>Does a freelancer need an account before I invite them?</summary>
+          <div><p>No. You invite them at their email address. They see the job first and only create an account when they say yes.</p></div>
+        </details>
+        <details name="faq">
+          <summary>Who sets the price?</summary>
+          <div><p>The two of you. Kordis never suggests a price or a condition.</p></div>
+        </details>
+        <details name="faq">
+          <summary>Can you look into my records yourselves?</summary>
+          <div><p>No. We can only take a look if you give permission, for example with a question. It applies for a short time, you can withdraw it whenever you like, and afterwards you see what was viewed.</p></div>
+        </details>
+        <details name="faq">
+          <summary>What does the pilot involve?</summary>
+          <div><p>A small number of companies use Kordis for their real jobs and tell us what works and what does not. It costs nothing during that time.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. De pilot -->
+  <section class="d-pilot" id="pilot" aria-labelledby="pl-t">
+    <div class="d-wrap d-pilot-in">
+      <div>
+        <h2 id="pl-t">Join the pilot</h2>
+        <p>Until October 2027 we work with a small number of invited companies. Sign up, and we will get in touch and see together whether it fits. You pay nothing during the pilot.</p>
+      </div>
+      <div class="d-pilot-act">
+        <a class="d-btn light" href="#" onclick="proefSay('We will build the pilot sign-up as a screen later.');return false">Join the pilot</a>
+        <span>Free for freelancers, and it stays that way.</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="d-foot">
+  <div class="d-wrap d-foot-in">
+    <div class="d-foot-b">
+      <span class="d-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M9 7v10M9 12l6-5M10.5 11l4.5 6"/></svg>Kordis</span>
+      <p>Planning and agreements for the events sector.</p>
+    </div>
+    <nav aria-label="Kordis"><h2>Kordis</h2><a href="#werk">How it works</a><a href="#dossier">The record</a><a href="#vragen">Frequently asked questions</a><a href="#pilot">The pilot</a></nav>
+    <nav aria-label="Who it's for"><h2>Who it's for</h2><a href="#wie">For companies</a><a href="#wie">For freelancers</a><a href="#wie">With their own crew</a></nav>
+    <nav aria-label="Legal"><h2>Legal</h2><a href="#" onclick="proefSay('We will build the terms as a screen later.');return false">Terms</a><a href="#" onclick="proefSay('We will build the privacy statement as a screen later.');return false">Privacy</a><a href="#" onclick="proefSay('We will build the imprint as a screen later.');return false">Imprint</a><a href="#" onclick="proefSay('We will build the cookie statement as a screen later.');return false">Cookies</a></nav>
+    <nav aria-label="Account"><h2>Account</h2><a href="../bedrijf/startpunt.html">Log in</a><a href="#" onclick="proefSay('We will build the Contact page as a screen later.');return false">Contact</a></nav>
+  </div>
+  <div class="d-wrap d-foot-end"><span>Kordis is a trade name of Meers EventSupport.</span></div>
+</footer>
+
+<script src="../proef.js"></script>
+<script>
+// Tabbladen in het scherm onder de titel, met pijltjestoetsen.
+(function () {
+  const box = document.querySelector('[data-tabs]'); if (!box) return;
+  const tabs = [...box.querySelectorAll('[role=tab]')];
+  function pick(t, focus) {
+    tabs.forEach((x) => {
+      const on = x === t;
+      x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1;
+      document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
+    });
+    if (focus) t.focus();
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => pick(t));
+    t.addEventListener('keydown', (e) => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (d) { e.preventDefault(); pick(tabs[(i + d + tabs.length) % tabs.length], true); }
+      if (e.key === 'Home') { e.preventDefault(); pick(tabs[0], true); }
+      if (e.key === 'End') { e.preventDefault(); pick(tabs[tabs.length - 1], true); }
+    });
+  });
+})();
+
+// De kaarten: elke kaart loopt door zijn stappen. Stil bij hover, focus, buiten beeld, de knop en minder beweging.
+(function () {
+  const cards = [...document.querySelectorAll('[data-loop]')];
+  const btn = document.querySelector('[data-pause]');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let stopped = false;
+  cards.forEach((c) => {
+    const n = +c.dataset.loop, ms = +c.dataset.ms;
+    let step = 0, hold = false, seen = false, timer = 0;
+    const show = (s) => (c.dataset.step = s);
+    const still = () => calm.matches || stopped || hold || !seen;
+    function tick() {
+      clearTimeout(timer);
+      if (calm.matches) { show(n - 1); return; }
+      if (still()) return;
+      step = (step + 1) % n; show(step);
+      timer = setTimeout(tick, step === n - 1 ? ms * 2.2 : ms);
+    }
+    c.wake = () => { clearTimeout(timer); timer = setTimeout(tick, ms); };
+    show(calm.matches ? n - 1 : 0);
+    c.addEventListener('mouseenter', () => { hold = true; clearTimeout(timer); });
+    c.addEventListener('mouseleave', () => { hold = false; c.wake(); });
+    c.addEventListener('focusin', () => { hold = true; clearTimeout(timer); });
+    c.addEventListener('focusout', () => { hold = false; c.wake(); });
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) c.wake(); else clearTimeout(timer); }, { threshold: .25 }).observe(c);
+  });
+  calm.addEventListener('change', () => cards.forEach((c) => c.wake()));
+  if (btn) btn.addEventListener('click', () => {
+    stopped = !stopped;
+    btn.setAttribute('aria-pressed', stopped);
+    btn.querySelector('span').textContent = stopped ? 'Play the examples' : 'Pause the examples';
+    btn.querySelector('path').setAttribute('d', stopped ? 'M8 5.5v13l11-6.5z' : 'M9 6v12M15 6v12');
+    if (!stopped) cards.forEach((c) => c.wake());
+  });
+  if (calm.matches && btn) btn.hidden = true;
+})();
+</script>
+</body>
+</html>

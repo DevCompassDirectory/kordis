@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Instellingen (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  .sgrid{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;align-items:start}
+  .snav{position:sticky;top:16px;display:flex;flex-direction:column;gap:2px}
+  .snav a{justify-content:flex-start;text-align:left;width:auto;display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:8px;color:var(--ink-2);text-decoration:none;font-size:14px}
+  .snav a:hover{background:var(--sunken);color:var(--ink)}
+  .snav a.on{background:var(--brand-soft);color:var(--brand);font-weight:600}
+  .snav svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .snav .lab{font-size:11px;font-weight:600;color:var(--ink-3);padding:12px 10px 4px}
+  .panel{display:none}
+  .panel.on{display:block}
+  .shead{margin:0 0 14px;display:block}
+  .shead h1{margin:0;font-size:22px}
+  .shead .m{margin-top:4px}
+  .frow{display:grid;grid-template-columns:200px minmax(0,1fr) auto;gap:16px;align-items:center;padding:13px 16px;border-top:1px solid var(--line-2);font-size:14px}
+  .frow:first-of-type{border-top:0}
+  .frow .k{color:var(--ink-2)}
+  .frow .v{min-width:0;overflow-wrap:anywhere}
+  .frow .v .m{font-size:12px}
+  .sw{position:relative;width:36px;height:20px;flex:none;display:inline-block}
+  .sw input{opacity:0;width:0;height:0;position:absolute}
+  .sw span{position:absolute;inset:0;background:var(--line);border-radius:99px;cursor:pointer;transition:background .15s}
+  .sw span::before{content:"";position:absolute;width:16px;height:16px;left:2px;top:2px;background:#fff;border-radius:50%;transition:transform .15s}
+  .sw input:checked + span{background:var(--brand)}
+  .sw input:checked + span::before{transform:translateX(16px)}
+  .sw input:disabled + span{opacity:.55;cursor:not-allowed}
+  .trow2{display:flex;gap:14px;align-items:center;padding:13px 16px;border-top:1px solid var(--line-2)}
+  .trow2:first-of-type{border-top:0}
+  .trow2 .b{flex:1;min-width:0}
+  .trow2 .t{font-weight:600;font-size:14px}
+  .trow2 .m{font-size:12px;margin-top:2px}
+  .mrow{display:flex;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line-2)}
+  .mrow:first-of-type{border-top:0}
+  .mrow .av{width:32px;height:32px;font-size:11px}
+  .mrow .b{flex:1;min-width:0}
+  .mrow .t{font-weight:600;font-size:14px}
+  .mrow .m{font-size:12px}
+  .mrow .r{flex:none;display:flex;gap:10px;align-items:center;font-size:13px;color:var(--ink-2)}
+  .dd .popmenu{right:0;top:calc(100% + 4px);min-width:190px}
+  .feed{display:flex;gap:8px;align-items:center;padding:12px 16px}
+  .feed code{flex:1;min-width:0;background:var(--sunken);border:1px solid var(--line-2);padding:8px 10px;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 16px 16px}
+  .steps3 .s{border:1px solid var(--line-2);padding:12px;font-size:13px;color:var(--ink-2);line-height:1.5}
+  .steps3 .s b{display:block;color:var(--ink);margin-bottom:4px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .plan{display:flex;gap:14px;align-items:center;padding:16px}
+  .plan .v{font-size:22px;font-weight:700}
+  .preview{margin:0 16px 16px;border:1px solid var(--line-2);padding:14px;display:flex;gap:12px;align-items:center;max-width:380px}
+  .note2{padding:12px 16px;font-size:13px;color:var(--ink-2);line-height:1.5}
+  .rtbl{width:100%;border-collapse:collapse;font-size:13px}
+  .rtbl th,.rtbl td{padding:9px 16px;border-top:1px solid var(--line-2);text-align:left}
+  .rtbl th{font-weight:600;color:var(--ink-2);font-size:12px}
+  .rtbl td.c{text-align:center}
+  details.acc2 > summary{list-style:none;cursor:pointer;padding:12px 16px;font-size:13px;color:var(--brand);border-top:1px solid var(--line-2)}
+  details.acc2 > summary::-webkit-details-marker{display:none}
+  .conn{display:flex;gap:10px;flex-wrap:wrap;padding:0 16px 16px}
+  .cbtn{display:inline-flex;gap:10px;align-items:center;border:1px solid var(--line);background:#fff;padding:9px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;border-radius:8px}
+  .cbtn:hover{border-color:var(--brand)}
+  .logo{width:22px;height:22px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex:none}
+  .logo.g{background:var(--sky)}
+  .logo.o{background:var(--brand)}
+  .sublab{font-size:12px;font-weight:600;color:var(--ink-3);padding:14px 16px 4px;border-top:1px solid var(--line-2)}
+  .ch .dd .popmenu{right:0;left:auto}
+  .mobnav{display:none}
+  @media (max-width:860px){
+    .sgrid{grid-template-columns:minmax(0,1fr)}
+    .snav{display:none}
+    .mobnav{display:block;margin-bottom:12px}
+    .frow{grid-template-columns:minmax(0,1fr) auto;row-gap:2px}
+    .frow .k{grid-column:1/-1;font-size:12px}
+    .steps3{grid-template-columns:1fr}
+    .rtbl th:nth-child(n+3),.rtbl td:nth-child(n+3){display:none}
+  }
+  .zl{margin:12px 0 0;font-size:13px}.zl b{display:block;margin-bottom:4px}.zl ul{margin:0;padding-left:18px;color:var(--ink-2)}.zl li{margin:2px 0}
+  body.e .frow,body.e .trow2,body.e .mrow,body.e .note2,body.e .feed{padding-left:20px;padding-right:20px}
+  body.e .steps3{padding:0 20px 16px}
+  body.e .steps3 .s{border-radius:10px}
+  body.e .conn{padding:0 20px 16px}
+  body.e .cbtn{border-color:#d6d1c5;border-radius:9px;font-weight:550}
+  body.e .cbtn:hover{border-color:var(--ink-3);background:var(--sunken)}
+  body.e .logo.g,body.e .logo.o{background:var(--tint);color:var(--brand)}
+  body.e .feed code{border-radius:8px}
+  body.e .shead h1{font-size:28px;font-weight:620;letter-spacing:-.02em}
+  body.e .ch h2 .tip,body.e .shead h1 .tip{vertical-align:middle;position:relative;top:-2px}
+  body.e .vdlg .note{font-size:13px;color:var(--ink-3);margin:8px 0 4px}
+  body.e .vdlg .lst{margin:0 0 12px;padding:0;list-style:none;font-size:14px}
+  body.e .vdlg .lst li{padding:8px 0;border-top:1px solid var(--line-2)}
+  body.e .vdlg .lst li:first-child{border-top:0}
+  body.e .vdlg .lst b{display:block;color:var(--ink);font-weight:600;font-size:13px}
+  body.e .vdlg .opt{cursor:pointer;align-items:flex-start}
+  body.e .vdlg .opt input{margin-top:3px;accent-color:var(--brand)}
+</style>
+</head>
+<body class="e" data-party="anna" data-page="instellingen" data-title="Instellingen">
+<!--
+  Instellingen van Anna Bakker (op de loonlijst van Vlad Crew).
+  - Alleen wat over haar gaat: account, meldingen, agenda, gegevens en privacy.
+  - Geen onderneming, geen Werken en geen abonnement: die horen bij Vlad Crew. Anna betaalt niets.
+  - Agenda: haar iCloud via een adres, een kant op. Google of Outlook koppelen kan ook.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <div class="mobnav"><select class="sel" id="mob" aria-label="Instellingen"><option value="account">Account</option><option value="meldingen">Meldingen</option><option value="agenda">Agenda koppelen</option><option value="privacy">Gegevens en privacy</option></select></div>
+      <div class="sgrid">
+        <nav class="snav" id="snav">
+          <div class="lab">Jij</div>
+          <a href="#account" data-p="account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Account</a>
+          <a href="#meldingen" data-p="meldingen"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Meldingen</a>
+          <a href="#agenda" data-p="agenda"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Agenda koppelen</a>
+          <a href="#privacy" data-p="privacy"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Gegevens en privacy</a>
+        </nav>
+
+        <div>
+          <!-- H1 Account -->
+          <section class="panel" id="p-account">
+            <div class="shead"><h1>Account <span class="tip" tabindex="0" data-help="account-gegevens">?<span class="tipbox">Je naam, e-mailadres, wachtwoord en telefoon. Ze blijven van jou.</span></span></h1><div class="m">Je eigen gegevens. Ze blijven van jou, ook als je ergens anders gaat werken.</div></div>
+            <section class="card">
+              <div class="frow"><span class="k">Naam</span><span class="v" id="v-name">Anna Bakker</span><button class="btn sm" type="button" data-dlg="dlg-name">Wijzigen</button></div>
+              <div class="frow"><span class="k">E-mailadres</span><span class="v"><span id="v-mail">anna.bakker@gmail.com</span><div class="m" id="v-mailm">Een nieuw adres werkt pas als je het bevestigt.</div></span><button class="btn sm" type="button" data-dlg="dlg-mail">Wijzigen</button></div>
+              <div class="frow"><span class="k">Wachtwoord</span><span class="v">gewijzigd op 20 nov 2026</span><button class="btn sm" type="button" data-dlg="dlg-pw">Wijzigen</button></div>
+              <div class="frow"><span class="k">Telefoon</span><span class="v"><span id="v-tel" style="white-space:nowrap">06 33 18 42 70</span><div class="m">Alleen je leveranciers zien hem: Alexandra en Joost.</div></span><button class="btn sm" type="button" data-dlg="dlg-tel">Wijzigen</button></div>
+              <div class="frow"><span class="k">Taal</span><span class="v">Nederlands</span><span></span></div>
+            </section>
+            <section class="card">
+              <div class="ch"><h2>Waar je werkt <span class="tip" tabindex="0" data-help="twee-leveranciers">?<span class="tipbox">Je werkt via twee leveranciers met een account. Elke leverancier ziet alleen zijn eigen klussen met jou.</span></span></h2></div>
+              <div class="mrow"><span class="av av-lila">VC</span><div class="b"><div class="t">Vlad Crew</div><div class="m">op de loonlijst · Podiumbouwer · sinds 1 okt 2026 · contact Alexandra Vlad</div></div><div class="r"><span class="pill p-brand">Nu</span></div></div>
+              <div class="mrow"><span class="av av-sky">LK</span><div class="b"><div class="t">Licht &amp; Klank</div><div class="m">op de loonlijst · Licht en geluid · sinds 2 dec 2026 · contact Joost van Dam</div></div><div class="r"><span class="pill p-brand">Nu</span></div></div>
+              <div class="note2" style="border-top:1px solid var(--line-2)">Elke leverancier ziet alleen zijn eigen klussen met jou, en dat je soms niet kunt. Niet waarom, en niet dat je ook voor een ander werkt. Stop je bij een leverancier, dan haalt die je uit zijn crew. Je account en je paspoort blijven van jou.</div>
+              <div class="note2" style="border-top:1px solid var(--line-2);display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:200px"><b style="color:var(--ink)">Ook als zzp'er werken?</b><div class="m">Met hetzelfde account. Je maakt er een eigen onderneming bij.</div></div><button class="btn sm" type="button" data-dlg="dlg-zzp">Ook als zzp'er werken</button></div>
+            </section>
+          </section>
+
+          <!-- H5 Meldingen -->
+          <section class="panel" id="p-meldingen">
+            <div class="shead"><h1>Meldingen <span class="tip" tabindex="0" data-help="meldingsvoorkeuren">?<span class="tipbox">Per soort melding een mail aan of uit. In de app zie je altijd alles.</span></span></h1><div class="m">In de app zie je alles. Hier kies je wat je ook per mail krijgt.</div></div>
+            <section class="card">
+              <div class="trow2"><div class="b"><div class="t">Planning</div><div class="m">Alexandra zette je op een klus, een shift gewijzigd, bevestigd</div></div><label class="sw"><input type="checkbox" checked><span></span></label></div>
+              <div class="trow2"><div class="b"><div class="t">Uitvraag</div><div class="m">Een nieuwe vraag van Alexandra, een vraag die op jou wacht</div></div><label class="sw"><input type="checkbox" checked><span></span></label></div>
+              <div class="trow2"><div class="b"><div class="t">Klus</div><div class="m">Een nieuwe klus, geannuleerd, iets wat je moet meenemen</div></div><label class="sw"><input type="checkbox" checked><span></span></label></div>
+              <div class="trow2"><div class="b"><div class="t">Documenten</div><div class="m">Een document van een project om te lezen en te tekenen</div></div><label class="sw"><input type="checkbox" checked><span></span></label></div>
+              <div class="trow2"><div class="b"><div class="t">Berichten</div><div class="m">Een bericht van Alexandra. De groep van een klus hooguit een keer per uur.</div></div><label class="sw"><input type="checkbox"><span></span></label></div>
+              <div class="trow2"><div class="b"><div class="t">Account</div><div class="m">Nieuwe voorwaarden van Kordis</div></div><label class="sw"><input type="checkbox" checked><span></span></label></div>
+            </section>
+            <section class="card">
+              <div class="ch"><h2>Altijd per mail</h2></div>
+              <div class="trow2"><div class="b"><div class="t">Termijnen</div><div class="m">Een certificaat dat verloopt, een vraag die bijna sluit. Dat kan niet wachten tot je inlogt.</div></div><label class="sw"><input type="checkbox" checked disabled><span></span></label></div>
+              <div class="trow2"><div class="b"><div class="t">Verzoeken om te tekenen</div><div class="m">Iemand wacht op je handtekening.</div></div><label class="sw"><input type="checkbox" checked disabled><span></span></label></div>
+            </section>
+          </section>
+
+          <!-- H6 Agenda -->
+          <section class="panel" id="p-agenda">
+            <div class="shead"><h1>Agenda koppelen</h1><div class="m">Je shifts uit Kordis in je eigen agenda, en je eigen agenda's in Kordis.</div></div>
+            <section class="card">
+              <div class="ch"><h2>Je shifts in je eigen agenda <span class="tip" tabindex="0" data-help="shifts-in-agenda">?<span class="tipbox">Een adres dat je in Google, Apple of Outlook plakt. Je shifts blijven daar vanzelf bij.</span></span></h2></div>
+              <div class="note2">Je shifts verschijnen in je agenda van Google, Apple of Outlook, en blijven vanzelf bij. Per shift: het project, de plaats en de tijden. Geen prijs.</div>
+              <div class="feed"><code id="feed">https://kordis.nl/agenda/a8f3…e21.ics</code><button class="btn sm" type="button" id="feed-copy">Kopieer</button></div>
+              <div class="note2" style="padding-top:0" id="feed-date">Adres gemaakt op 3 okt 2026.</div>
+              <div class="steps3">
+                <div class="s"><b>Google</b>Instellingen, Agenda toevoegen, Via URL. Plak het adres.</div>
+                <div class="s"><b>Apple</b>Bestand, Nieuw agenda-abonnement. Plak het adres.</div>
+                <div class="s"><b>Outlook</b>Agenda toevoegen, Abonneren vanaf internet. Plak het adres.</div>
+              </div>
+              <div class="note2" style="border-top:1px solid var(--line-2)"><button class="linkbtn" type="button" data-dlg="dlg-feed">Nieuw adres maken</button> · het oude werkt dan niet meer.</div>
+            </section>
+            <section class="card">
+              <div class="ch"><h2>Je eigen agenda's koppelen <span class="tip" tabindex="0" data-help="eigen-agenda-koppelen">?<span class="tipbox">Wat in je eigen agenda staat, maakt je in Kordis bezet. Je leveranciers zien alleen dat je niet kunt.</span></span></h2></div>
+              <div class="note2">Koppel je agenda van Google of Outlook. Dan werkt het twee kanten op: wat in je gekozen agenda's staat, maakt je in Kordis bezet, en een klus die je accepteert, zet Kordis zelf in je agenda. Kordis leest alleen wanneer je bezet bent, geen titels.</div>
+              <div class="conn">
+                <button class="cbtn" type="button" data-conn="Google"><span class="logo g">G</span>Google koppelen</button>
+                <button class="cbtn" type="button" data-conn="Outlook"><span class="logo o">O</span>Outlook koppelen</button>
+              </div>
+              <div id="conns">
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="ch"><h2>Agenda via een adres</h2><div class="r"><button class="btn sm" type="button" data-dlg="dlg-cal">+ Adres toevoegen</button></div></div>
+              <div class="note2">Voor een agenda van iCloud of een andere die niet te koppelen is: plak het adres. Die werkt een kant op: wat erin staat, maakt je bezet. Je klussen zet je er zelf in met het adres hierboven.</div>
+              <div id="cal-list"><div class="trow2"><div class="b"><div class="t">Privé</div><div class="m">iCloud · bijgewerkt 5 minuten geleden</div></div><label class="sw"><input type="checkbox" checked><span></span></label></div></div>
+            </section>
+          </section>
+
+          <!-- H7 Privacy -->
+          <section class="panel" id="p-privacy">
+            <div class="shead"><h1>Gegevens en privacy</h1><div class="m">Wat Kordis van je heeft, en wat je ermee kunt.</div></div>
+            <section class="card">
+              <div class="ch"><h2>Wat Kordis van je heeft</h2></div>
+              <div class="frow"><span class="k">Account</span><span class="v">naam, e-mailadres, taal</span><span></span></div>
+              <div class="frow"><span class="k">Paspoort</span><span class="v">2 certificaten</span><a class="btn sm" style="text-decoration:none" href="../anna/paspoort.html">Naar je paspoort</a></div>
+              <div class="frow"><span class="k">Je werk</span><span class="v">je klussen, je antwoorden aan je leveranciers, je berichten en wat je tekende</span><span></span></div>
+              <div class="note2" style="border-top:1px solid var(--line-2)">Meer in Help: <a class="linkbtn" href="../anna/help.html#a=privacy">je gegevens, een kopie en meekijken</a>.</div>
+            </section>
+            <section class="card">
+              <div class="frow"><span class="k">Een kopie van je gegevens</span><span class="v" id="v-copy">Een bestand met alles wat bij jou hoort.</span><button class="btn sm" type="button" data-dlg="dlg-copy" id="b-copy">Vraag een kopie</button></div>
+              <div class="frow"><span class="k">Voorwaarden</span><span class="v">versie 2026.3, akkoord op 3 okt 2026</span><span></span></div>
+              <div class="frow"><span class="k">Meekijken door Kordis</span><span class="v" id="v-look">Geen toestemming gegeven</span><button class="btn sm" type="button" id="b-look">Toestaan</button></div>
+            </section>
+            <section class="card">
+              <div class="ch"><h2>Account verwijderen</h2></div>
+              <div class="note2">Je account en je paspoort gaan weg. Je leveranciers zien je dan niet meer in hun crew. Wat je voor een project tekende, blijft bij dat project bewaard zolang de wet dat vraagt.</div>
+              <div class="note2" style="padding-top:0"><button class="btn sm" type="button" data-dlg="dlg-del">Account verwijderen</button></div>
+            </section>
+          </section>
+
+        </div>
+      </div>
+
+      <dialog id="dlg-name" class="vdlg" style="width:min(500px,92vw)"><div class="dh">Naam wijzigen</div><div class="db">
+        <p>Zo zien je leveranciers en de bedrijven waar je werkt je naam. Wat je al tekende, verandert niet.</p>
+        <label class="field"><span>Naam</span><input type="text" id="f-name" value="Anna Bakker" autocomplete="name"></label>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="name-ok">Opslaan</button></div></dialog>
+
+      <dialog id="dlg-mail" class="vdlg" style="width:min(500px,92vw)"><div class="dh">E-mailadres wijzigen</div><div class="db">
+        <p>Met dit adres log je in en krijg je je mail van Kordis.</p>
+        <label class="field"><span>Nieuw e-mailadres</span><input type="text" inputmode="email" id="f-mail" autocomplete="email" placeholder="naam@voorbeeld.nl"></label>
+        <p class="note">We sturen een bevestiging naar het nieuwe adres. Tot je die bevestigt, blijft anna.bakker@gmail.com je adres.</p>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="mail-ok" disabled>Bevestiging sturen</button></div></dialog>
+
+      <dialog id="dlg-pw" class="vdlg" style="width:min(500px,92vw)"><div class="dh">Wachtwoord wijzigen</div><div class="db">
+        <p>Je krijgt een mail op <b>anna.bakker@gmail.com</b> met een link. Daar kies je een nieuw wachtwoord.</p>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="pw-ok">Mail sturen</button></div></dialog>
+
+      <dialog id="dlg-tel" class="vdlg" style="width:min(500px,92vw)"><div class="dh">Telefoon wijzigen</div><div class="db">
+        <p>Alleen je leveranciers zien je nummer: Alexandra en Joost. Een bedrijf ziet het niet.</p>
+        <label class="field"><span>Telefoon</span><input type="text" inputmode="tel" id="f-tel" value="06 33 18 42 70" autocomplete="tel"></label>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="tel-ok">Opslaan</button></div></dialog>
+
+      <dialog id="dlg-feed" class="vdlg" style="width:min(500px,92vw)"><div class="dh">Nieuw adres maken <span class="tip" tabindex="0" data-help="shifts-in-agenda">?<span class="tipbox">Het adres zet je shifts in je eigen agenda. Een nieuw adres maak je als iemand het oude heeft die het niet mag hebben.</span></span></div><div class="db">
+        <p>Het oude adres werkt dan niet meer. Je plakt het nieuwe opnieuw in je agenda van Google, Apple of Outlook.</p>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="feed-ok">Nieuw adres maken</button></div></dialog>
+
+      <dialog id="dlg-conn" class="vdlg" style="width:min(500px,92vw)"><div class="dh"><span id="conn-h">Google koppelen</span> <span class="tip" tabindex="0" data-help="eigen-agenda-koppelen">?<span class="tipbox">Je eigen agenda telt mee, zodat je niet dubbel wordt gevraagd. Je leveranciers zien alleen dat je niet kunt.</span></span></div><div class="db">
+        <p>Je gaat naar <span class="conn-n">Google</span> om in te loggen en Kordis toegang te geven tot je agenda. Daarna kies je welke agenda's meetellen.</p>
+        <ul class="lst">
+          <li><b>Wat Kordis leest</b>Alleen wanneer je bezet bent. Geen titels, geen namen, geen plaatsen.</li>
+          <li><b>Wat Kordis schrijft</b>Een klus waarop je staat, met het project, de plaats en de tijden.</li>
+        </ul>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="conn-ok">Naar Google</button></div></dialog>
+
+      <dialog id="dlg-cal" class="vdlg" style="width:min(500px,92vw)"><div class="dh">Agenda via een adres <span class="tip" tabindex="0" data-help="eigen-agenda-koppelen">?<span class="tipbox">Een agenda die niet te koppelen is, zoals iCloud. Wat erin staat, maakt je bezet.</span></span></div><div class="db">
+        <p>Plak het adres van je agenda. Bij iCloud: deel de agenda openbaar en kopieer de link. Bij Google: het geheime adres. Bij Outlook: agenda publiceren.</p>
+        <label class="field"><span>Naam</span><input type="text" id="f-calname" placeholder="Bijvoorbeeld Werk"></label>
+        <label class="field"><span>Adres</span><input type="text" inputmode="url" id="f-calurl" placeholder="webcal://"></label>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="cal-ok" disabled>Toevoegen</button></div></dialog>
+
+      <dialog id="dlg-copy" class="vdlg" style="width:min(500px,92vw)"><div class="dh">Een kopie van je gegevens <span class="tip" tabindex="0" data-help="privacy">?<span class="tipbox">Alles wat Kordis van je heeft, in een bestand.</span></span></div><div class="db">
+        <p>Je krijgt een bestand met je account, je paspoort, je klussen, je antwoorden, je berichten en wat je tekende. Zodra het klaar is, krijg je een mail op <b>anna.bakker@gmail.com</b>.</p>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="copy-ok">Kopie aanvragen</button></div></dialog>
+
+      <dialog id="dlg-look" class="vdlg" style="width:min(500px,92vw)"><div class="dh">Meekijken door Kordis <span class="tip" tabindex="0" data-help="privacy">?<span class="tipbox">Handig als je hulp vraagt. Je kunt het altijd intrekken.</span></span></div><div class="db">
+        <p>Kordis mag 7 dagen in je account meekijken, tot en met ma 11 jan 2027. Kordis kijkt alleen, verandert niets en tekent niets.</p>
+        <p class="note">Je kunt het hier altijd intrekken.</p>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="look-ok">Toestaan</button></div></dialog>
+
+      <dialog id="dlg-del" class="vdlg" style="width:min(520px,92vw)"><div class="dh">Account verwijderen <span class="tip" tabindex="0" data-help="account-verwijderen">?<span class="tipbox">Wat er weggaat en wat bewaard blijft. Vraag eerst een kopie als je iets wilt bewaren.</span></span></div><div class="db">
+        <ul class="lst">
+          <li><b>Wat weggaat</b>Je account en je paspoort. Je leveranciers zien je niet meer in hun crew.</li>
+          <li><b>Wat vervalt</b>Je ja op Festival Zuid, en je antwoord op een vraag die nog openstaat.</li>
+          <li><b>Wat bewaard blijft</b>Wat je voor een project tekende, bij dat project, zolang de wet dat vraagt.</li>
+        </ul>
+        <label class="opt"><input type="checkbox" id="del-sure"><span>Ik begrijp dat dit niet terug te draaien is</span></label>
+        <p class="note">Je krijgt eerst een mail om het te bevestigen.</p>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn danger" type="button" id="del-ok" disabled>Account verwijderen</button></div></dialog>
+
+      <dialog id="dlg-zzp" class="vdlg" style="width:min(540px,92vw)"><div class="dh">Ook als zzp'er werken <span class="tip" tabindex="0" data-help="ook-zzp">?<span class="tipbox">Een eigen onderneming erbij, met hetzelfde account. Je plek bij je leveranciers blijft.</span></span></div><div class="db">
+        <p>Je houdt je account. Er komt een onderneming bij, op jouw naam.</p>
+        <label class="field"><span>KvK-nummer</span><input type="text" inputmode="numeric" id="f-kvk" placeholder="8 cijfers"></label>
+        <label class="field"><span>Naam van je onderneming</span><input type="text" placeholder="Bijvoorbeeld Anna Bakker Podium"></label>
+        <ul class="lst">
+          <li><b>Wat blijft</b>Je paspoort, je agenda en wat je tekende. Je plek bij Vlad Crew en Licht &amp; Klank, op de loonlijst. Wil je bij een van hen als zzp'er werken, dan spreek je dat met hem af. De beschermtermijn van je leveranciers blijft gelden zolang je in hun crew staat.</li>
+          <li><b>Wat erbij komt</b>Opdrachtgevers en Voorwaarden in je menu, zodat een bedrijf je zelf kan uitvragen. De intake met je ondernemersgegevens vul je later in. Zolang je alleen voor jezelf werkt, betaal je niets.</li>
+        </ul>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="zzp-ok" disabled>Onderneming aanmaken</button></div></dialog>
+
+      <div class="dev"><b>Hoe Instellingen werkt bij Anna</b>
+        <ul>
+          <li>Alleen wat over haar gaat. Onderneming, Werken en Abonnement staan er niet: die horen bij Vlad Crew, en Anna betaalt niets.</li>
+          <li>Elke knop opent een venster in hetzelfde patroon als bij het bedrijf: Naam, E-mailadres (pas na een geldig adres), Wachtwoord, Telefoon, Nieuw adres maken, Google of Outlook koppelen, Agenda via een adres, Een kopie, Meekijken (daarna Intrekken) en Account verwijderen (pas na het vinkje, met een mail om te bevestigen). Wat je opslaat, staat daarna op de pagina.</li>
+          <li>Wil ze later zelf als zzp'er werken, dan maakt ze een onderneming aan, in het venster Ook als zzp'er werken.</li>
+          <li><b>Voor twee leveranciers werken</b> (besloten 29-12): met hetzelfde account. Bij Waar je werkt staan er dan twee. Een leverancier ziet niet dat ze ook voor een ander werkt, alleen dat ze niet kan. Bezet vanaf telt voor haar hele dag, bij beide samen.</li>
+          <li><b>Zelf zzp'er worden:</b> met hetzelfde account maakt ze een onderneming aan. Haar paspoort, agenda en wat ze tekende blijven. Alexandra kiest of ze op de loonlijst blijft of als zzp'er in haar crew staat. De beschermtermijn van Vlad Crew blijft zolang ze in de crew staat, en vervalt pas als ze eruit gaat. Dat bespreekt ze zelf met Alexandra.</li>
+          <li>Haar telefoon zien alleen haar leveranciers, Alexandra en Joost. Een bedrijf ziet haar naam en, bij een klus, haar paspoort.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script>
+  const P=['account','meldingen','agenda','privacy'];
+  function go(p){ if(!P.includes(p)) p='account';
+    document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('on',x.id==='p-'+p));
+    document.querySelectorAll('#snav a').forEach(a=>a.classList.toggle('on',a.dataset.p===p));
+    const m=document.getElementById('mob'); if(m.value!==p){m.value=p; m.dispatchEvent(new Event('sync'));} }
+  addEventListener('hashchange',()=>go(location.hash.slice(1)));
+  document.getElementById('mob').addEventListener('change',e=>{location.hash=e.target.value;});
+  document.querySelectorAll('.sw input:not(:disabled)').forEach(i=>i.addEventListener('change',()=>proefSay('Opgeslagen.')));
+  document.querySelectorAll('.rowmore').forEach(b=>b.onclick=e=>{e.stopPropagation(); const m=b.nextElementSibling, o=!m.classList.contains('on'); document.querySelectorAll('.popmenu.on').forEach(x=>x.classList.remove('on')); m.classList.toggle('on',o);});
+  document.addEventListener('click',()=>document.querySelectorAll('.mrow .popmenu.on').forEach(x=>x.classList.remove('on')));
+  // The windows. Each Wijzigen opens its own; what you save shows on the page.
+  const $=id=>document.getElementById(id);
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-dlg]'); if(b) $(b.dataset.dlg).showModal();});
+  $('name-ok').onclick=()=>{const v=$('f-name').value.trim(); if(!v) return; $('v-name').textContent=v; $('dlg-name').close(); proefSay('Je naam is gewijzigd.');};
+  $('f-mail').oninput=()=>$('mail-ok').disabled=!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test($('f-mail').value.trim());
+  $('mail-ok').onclick=()=>{$('v-mailm').textContent='Bevestiging gestuurd naar '+$('f-mail').value.trim()+'. Tot je bevestigt, blijft dit je adres.'; $('dlg-mail').close(); proefSay('Er gaat een bevestiging naar het nieuwe adres.');};
+  $('pw-ok').onclick=()=>{$('dlg-pw').close(); proefSay('Je krijgt een mail om een nieuw wachtwoord te kiezen.');};
+  $('tel-ok').onclick=()=>{$('v-tel').textContent=$('f-tel').value.trim()||'niet ingevuld'; $('dlg-tel').close(); proefSay('Je telefoon is gewijzigd.');};
+  $('feed-copy').onclick=()=>{try{navigator.clipboard.writeText($('feed').textContent);}catch(e){} proefSay('Het adres is gekopieerd.');};
+  $('feed-ok').onclick=()=>{$('feed').textContent='https://kordis.nl/agenda/7d20…b94.ics'; $('feed-date').textContent='Adres gemaakt op 4 jan 2027. Het oude werkt niet meer.'; $('dlg-feed').close(); proefSay('Er is een nieuw adres. Plak het opnieuw in je agenda.');};
+  let conn='Google';
+  document.querySelectorAll('[data-conn]').forEach(b=>b.onclick=()=>{conn=b.dataset.conn; $('conn-h').textContent=conn+' koppelen'; document.querySelectorAll('.conn-n').forEach(x=>x.textContent=conn==='Outlook'?'Microsoft':conn); $('conn-ok').textContent='Naar '+(conn==='Outlook'?'Microsoft':conn); $('dlg-conn').showModal();});
+  $('conn-ok').onclick=()=>{$('dlg-conn').close(); document.querySelector('[data-conn="'+conn+'"]').hidden=true;
+    $('conns').insertAdjacentHTML('beforeend',`<div class="trow2"><div class="b"><div class="t">${conn}</div><div class="m">gekoppeld · bijgewerkt zojuist</div></div><label class="sw"><input type="checkbox" checked><span></span></label></div>`);
+    proefSay(conn+' is gekoppeld. Wat erin staat, maakt je bezet.');};
+  const calCheck=()=>$('cal-ok').disabled=!($('f-calname').value.trim()&&$('f-calurl').value.trim()); $('f-calname').oninput=calCheck; $('f-calurl').oninput=calCheck;
+  $('cal-ok').onclick=()=>{$('cal-list').insertAdjacentHTML('beforeend',`<div class="trow2"><div class="b"><div class="t">${$('f-calname').value.trim().replace(/</g,'&lt;')}</div><div class="m">via een adres · wordt opgehaald</div></div><label class="sw"><input type="checkbox" checked><span></span></label></div>`); $('dlg-cal').close(); $('f-calname').value=''; $('f-calurl').value=''; calCheck(); proefSay('De agenda telt mee. Kordis haalt hem elk half uur op.');};
+  $('copy-ok').onclick=()=>{$('v-copy').textContent='Aangevraagd op 4 jan 2027. Je krijgt een mail zodra het klaar is.'; $('b-copy').disabled=true; $('dlg-copy').close();};
+  let look=false;
+  $('b-look').onclick=()=>{ if(look){ look=false; $('v-look').textContent='Geen toestemming gegeven'; $('b-look').textContent='Toestaan'; proefSay('Kordis kijkt niet meer mee.'); } else $('dlg-look').showModal(); };
+  $('look-ok').onclick=()=>{look=true; $('v-look').textContent='Kordis mag meekijken tot en met ma 11 jan 2027'; $('b-look').textContent='Intrekken'; $('dlg-look').close();};
+  $('del-sure').onchange=e=>$('del-ok').disabled=!e.target.checked;
+  $('del-ok').onclick=()=>{$('dlg-del').close(); proefSay('We stuurden je een mail om het verwijderen te bevestigen.');};
+  $('f-kvk').oninput=e=>$('zzp-ok').disabled=!/^\d{8}$/.test(e.target.value.replace(/\s/g,''));
+  $('zzp-ok').onclick=()=>{$('dlg-zzp').close(); proefSay('Je onderneming is aangemaakt. Kordis controleert je KvK-nummer.');};
+  go(location.hash.slice(1));
+</script>
+</body>
+</html>

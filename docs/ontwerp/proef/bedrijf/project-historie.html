@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Project · Historie (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  .hist .dayband{background:var(--sunken);font-size:12px;font-weight:600;color:var(--ink-2);padding:6px 16px;border-top:1px solid var(--line-2)}
+  .hist div.hev,.hist details.hev > summary{display:grid;grid-template-columns:44px 28px minmax(0,1fr) 16px;gap:12px;align-items:start;padding:11px 16px;border-top:1px solid var(--line-2)}
+  .hist div.hev{grid-template-columns:44px 28px minmax(0,1fr)}
+  .hist details.hev{border-top:1px solid var(--line-2)}
+  .hist details.hev > summary{border-top:0;cursor:pointer;list-style:none}
+  .hist details.hev > summary::-webkit-details-marker{display:none}
+  .hist details.hev > summary:hover .s b{color:var(--brand)}
+  .hist .t{font-size:12px;color:var(--ink-3);padding-top:5px;font-variant-numeric:tabular-nums}
+  .hist .s{font-size:14px;line-height:20px;padding-top:3px}
+  .hist .hl{font-size:12px;margin-top:2px}
+  .hist .hl a{color:var(--brand);text-decoration:none}
+  .hist .chev{width:16px;height:16px;margin-top:6px;fill:none;stroke:var(--ink-3);stroke-width:2;transition:transform .15s}
+  .hist details[open] .chev{transform:rotate(180deg)}
+  .hist .dt{padding:0 44px 12px 112px}
+  .hist .ow{display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 10px;font-size:13px;background:var(--sunken);border-radius:8px;padding:8px 12px;margin-top:6px}
+  .hist .ow .k{color:var(--ink-3)}.hist .ow .old{color:var(--ink-2);text-decoration:line-through}
+  .hist .s .tip{vertical-align:-3px}
+  .hist .foot{border-top:1px solid var(--line-2);padding:10px 16px;text-align:center}
+  @media (max-width:700px){.hist div.hev,.hist details.hev > summary{grid-template-columns:40px minmax(0,1fr) 16px}.hist div.hev{grid-template-columns:40px minmax(0,1fr)}.hist .av{display:none}.hist .dt{padding-left:68px;padding-right:16px}}
+</style>
+</head>
+<body class="e" data-party="bedrijf" data-page="project-historie" data-title="Festival Zuid">
+<!--
+  E4.4 Historie. Bron: E04-4-historie.md.
+  - Wat er op het project gebeurde, door wie en wanneer. Niets wordt gewist: ingetrokken en geannuleerd staat er ook.
+  - Altijd een mens bij een regel, ook als een functie het uitvoerde.
+  - Wat een andere partij deed staat er ook, voor zover het dit project raakt.
+  - Geen inhoud van een dossier: alleen dat een antwoord is gewijzigd, voor het vastleggen.
+  - Alleen eigenaar en planner. Een projectleider ziet de tab niet.
+  - Per 50 regels, het nieuwste bovenaan. Niet te wijzigen.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <div id="phead" data-tab="historie"></div>
+
+      <div class="toolbar">
+        <select class="sel"><option>Iedereen</option><option>Pascal Meers</option><option>Jeroen Kok</option><option>Sven de Vries</option><option>Mark Jansen</option><option>Alexandra Vlad</option><option>Lotte Licht</option></select>
+        <select class="sel"><option>Alles</option><option>Uitvragen en antwoorden</option><option>Inplannen</option><option>Dossiers en tekenen</option><option>Project gewijzigd</option><option>Ingetrokken en geannuleerd</option></select>
+        <select class="sel"><option>Sinds het begin</option><option>Laatste 7 dagen</option><option>Laatste 30 dagen</option></select>
+        <span class="tip" tabindex="0" data-help="historie">?<span class="tipbox">De historie zegt dat een antwoord in een dossier is gewijzigd, niet wat het antwoord was. Na het vastleggen verandert er niets meer aan een dossier. Niets hier is te wijzigen of te wissen.</span></span>
+      </div>
+
+      <section class="card hist">
+            <div class="dayband">Vandaag · ma 4 jan</div>
+            <details class="hev"><summary><span class="t">11:30</span><span class="av av-pink">PM</span><div class="b"><div class="s"><b>Pascal Meers</b> wijzigde een antwoord in het dossier met Sven de Vries, voor het vastleggen.</div><div class="hl"><a href="../bedrijf/dossier-afronden.html?d=sven" data-page="dossier-afronden">Naar het dossier</a></div></div><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary><div class="dt"><p class="m" style="margin:6px 0 0">Vraag 4 is gewijzigd. Wat het antwoord was, staat niet in de historie.</p></div></details>
+            <div class="hev"><span class="t">11:05</span><span class="av av-pink">PM</span><div class="b"><div class="s"><b>Pascal Meers</b> rondde het dossier met Mark Jansen af. Het is klaar om vast te leggen en te laten tekenen.</div><div class="hl"><a href="../bedrijf/dossier.html?d=mark" data-page="dossier">Naar het dossier</a></div></div></div>
+            <div class="hev"><span class="t">10:40</span><span class="av av-pink">PM</span><div class="b"><div class="s"><b>Pascal Meers</b> zette Anna Bakker, Tom Smit, Alexandra Vlad en Ruben Jansen op een plek. Anna, Tom en Alexandra staan vast.</div><div class="hl"><a href="../bedrijf/project-inplannen.html" data-page="project-inplannen">Naar Inplannen</a></div></div></div>
+            <div class="hev"><span class="t">10:15</span><span class="av av-lila">AV</span><div class="b"><div class="s"><b>Alexandra Vlad</b> stuurde 4 namen voor de uitvraag: zichzelf, Anna Bakker, Tom Smit en Ruben Jansen.</div><div class="hl"><a href="../bedrijf/project-uitvragen.html" data-page="project-uitvragen">Naar Uitvragen</a></div></div></div>
+            <div class="hev"><span class="t">09:45</span><span class="av av-pink">PM</span><div class="b"><div class="s"><b>Pascal Meers</b> haalde Rik Bakker uit de uitvraag. Reden: verkeerde persoon gekozen.</div><div class="hl"><a href="../bedrijf/project-uitvragen.html" data-page="project-uitvragen">Naar Uitvragen</a></div></div></div>
+            <div class="hev"><span class="t">09:10</span><span class="av av-sky">LL</span><div class="b"><div class="s"><b>Lotte Licht</b> vraagt andere voorwaarden voor deze uitvraag: een andere prijs dan haar vaste afspraak.</div><div class="hl"><a href="../bedrijf/project-uitvragen.html" data-page="project-uitvragen">Naar Uitvragen</a></div></div></div>
+            <div class="hev"><span class="t">09:00</span><span class="av av-pink">PM</span><div class="b"><div class="s"><b>Pascal Meers</b> zette Sven de Vries en Mark Jansen voorlopig op hun shifts.</div><div class="hl"><a href="../bedrijf/project-inplannen.html" data-page="project-inplannen">Naar Inplannen</a></div></div></div>
+            <div class="hev"><span class="t">08:55</span><span class="av av-sky">MJ</span><div class="b"><div class="s"><b>Mark Jansen</b> zei ja op za 16 en zo 17 jan Opbouw. Zijn ja geldt tot wo 6 jan.</div><div class="hl"><a href="../bedrijf/project-uitvragen.html" data-page="project-uitvragen">Naar Uitvragen</a></div></div></div>
+            <details class="hev"><summary><span class="t">08:25</span><span class="av av-sky">SV</span><div class="b"><div class="s"><b>Sven de Vries</b> zei ja op 3 van 3 shifts, zo 17 jan met andere tijden. Zijn ja geldt tot di 12 jan.</div><div class="hl"><a href="../bedrijf/project-uitvragen.html" data-page="project-uitvragen">Naar Uitvragen</a></div></div><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary><div class="dt"><div class="ow"><span class="k">Was</span><span class="old">zo 17 jan Opbouw, 08:00 tot 17:00</span><span class="k">Nu</span><span>10:00 tot 17:00, voorgesteld door Sven</span></div></div></details>
+            <div class="hev"><span class="t">07:40</span><span class="av av-pink">PM</span><div class="b"><div class="s"><b>Pascal Meers</b> vroeg 4 partijen uit voor 15 plekken.</div><div class="hl"><a href="../bedrijf/project-uitvragen.html" data-page="project-uitvragen">Naar Uitvragen</a></div></div></div>
+            <div class="dayband">do 31 dec</div>
+            <details class="hev"><summary><span class="t">10:00</span><span class="av av-pink">PM</span><div class="b"><div class="s"><b>Pascal Meers</b> wijzigde het project: begroting en projectleider.</div></div><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary><div class="dt"><div class="ow"><span class="k">Was</span><span class="old">Begroting € 6.000,00</span><span class="k">Nu</span><span>Begroting € 6.500,00</span></div><div class="ow"><span class="k">Was</span><span class="old">Projectleider Pascal Meers</span><span class="k">Nu</span><span>Projectleider Jeroen Kok</span></div></div></details>
+            <div class="dayband">wo 30 dec</div>
+            <div class="hev"><span class="t">17:20</span><span class="av av-pink">PM</span><div class="b"><div class="s"><b>Pascal Meers</b> voegde 4 shifts toe: Opbouw op vr, za en zo, Afbouw op zo.</div><div class="hl"><a href="../bedrijf/project-opzet.html" data-page="project-opzet">Naar Opzet</a></div></div></div>
+            <div class="hev"><span class="t">17:02</span><span class="av av-pink">PM</span><div class="b"><div class="s"><b>Pascal Meers</b> maakte het project aan, als optie. <span class="tip" tabindex="0" data-help="standen">?<span class="tipbox">Optie: je opdrachtgever heeft het project nog niet bevestigd. Je kunt al uitvragen en voorlopig inplannen. Elke stand staat met zijn moment in de historie.</span></span></div></div></div>
+        <div class="foot"><button class="btn sm ghost" onclick="proefSay('De volgende 50 regels.')">Toon eerdere gebeurtenissen</button></div>
+      </section>
+
+      <div class="dev"><b>Hoe Historie werkt</b>
+        <ul>
+          <li>Een regel met een pijltje klapt open en laat zien wat er was en wat het nu is.</li>
+          <li>De link onder de zin gaat naar de plek waar de regel over gaat: de uitvraag, het inplannen, het dossier.</li>
+          <li>Wat Alexandra met haar eigen mensen regelt, staat in haar historie, niet hier. Hier staat alleen wat zij jou stuurde.</li>
+          <li>Te bespreken: ook de chat in de historie? Nu niet, omdat de chat voor praktische zaken is.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+{
+ "format": "taste-look/1",
+ "kind": "site",
+ "views": [
+  {
+   "height": 900,
+   "width": 1440,
+   "reduced": false,
+   "scroll": 9132,
+   "firstBytes": 175685,
+   "assetBytes": 175685,
+   "samples": 69,
+   "shape": {
+    "type": [
+     65,
+     620,
+     104,
+     -26
+    ],
+    "fill": [
+     91,
+     78,
+     230
+    ],
+    "menu": [
+     [
+      12,
+      8,
+      8,
+      4
+     ],
+     [
+      49,
+      8,
+      8,
+      4
+     ],
+     [
+      59,
+      8,
+      6,
+      4
+     ],
+     [
+      66,
+      8,
+      7,
+      4
+     ],
+     [
+      75,
+      8,
+      5,
+      4
+     ],
+     [
+      82,
+      8,
+      6,
+      5
+     ]
+    ],
+    "heading": [
+     12,
+     36,
+     45,
+     15
+    ],
+    "media": [
+     12,
+     62,
+     77,
+     40
+    ],
+    "action": [
+     74,
+     38,
+     13,
+     5
+    ],
+    "rhythm": [
+     72,
+     527,
+     55,
+     63,
+     74,
+     96
+    ],
+    "tones": [
+     27,
+     26,
+     26,
+     26,
+     26,
+     26,
+     30,
+     27,
+     26,
+     28,
+     28,
+     31,
+     31,
+     31,
+     31,
+     30,
+     29,
+     31,
+     30,
+     31,
+     31,
+     30,
+     29,
+     30
+    ],
+    "accent": 8
+   },
+   "controls": 42,
+   "findings": [
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > a:nth-of-type(1)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > a:nth-of-type(1)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "footer:nth-of-type(1) > div:nth-of-type(1) > nav:nth-of-type(3) > a:nth-of-type(1)",
+     "what": "Check the link. Use a button for a local action."
+    },
+    {
+     "level": "review",
+     "code": "placeholder",
+     "where": "footer:nth-of-type(1) > div:nth-of-type(1) > nav:nth-of-type(3) > a:nth-of-type(2)",
+     "what": "Check the link. Use a button for a local action."
+    }
+   ],
+   "counts": {
+    "placeholder": 6
+   },
+   "inspectMs": 781,
+   "image": "1440x900.jpg",
+   "frames": [
+    0
+   ],
+   "task": {
+    "steps": 14,
+    "completed": 14,
+    "checkpoints": [
+     2,
+     4,
+     6,
+     8,
+     10,
+     12,
+     14
+    ]
+   },
+   "elapsedMs": 4311
+  }
+ ],
+ "readyMs": 254,
+ "sampledMs": 4629,
+ "elapsedMs": 4797,
+ "taskSheets": [
+  "story.jpg"
+ ]
+}

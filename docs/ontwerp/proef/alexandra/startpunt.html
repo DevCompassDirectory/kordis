@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Startpunt van een zzp'er met mensen (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  .crewscroll{overflow-x:auto}
+  body.e .wait{margin-bottom:24px}
+  body.e .wait [hidden]{display:none}
+  body.e .wait .task{gap:12px}
+  body.e .wait .task .pill{margin-left:0;flex:none}
+  body.e .wait .task .btn{flex:none;min-width:116px;justify-content:center;text-align:center;margin-left:0}
+  body.e .wait .task .btn[disabled]{opacity:.55;cursor:default}
+  body.e .wait .lempty{padding:18px 20px;color:var(--ink-2);font-size:13.5px}
+  body.e .wait .viewall span{margin-left:auto}
+  body.e .kpi .l > span:last-child .tip{vertical-align:-3px}
+  body.e .clegend{padding:12px 20px 4px;margin:0}
+  body.e .clegend .cell{width:12px;height:10px;margin-right:6px}
+  body.e span.cell.vast{background:var(--brand)}
+  body.e span.cell.voor{background:repeating-linear-gradient(135deg,var(--brand) 0 3px,#c9c3f6 3px 6px)}
+  body.e span.cell.held{background:var(--brand-soft);box-shadow:inset 0 0 0 1px #b4acf2}
+  body.e span.cell.own{background:#e2ddd2;box-shadow:none}
+  body.e span.cell.free{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+  body.e span.cell.none{background:repeating-linear-gradient(135deg,var(--sunken) 0 3px,#fff 3px 6px);box-shadow:inset 0 0 0 1px var(--line-2)}
+  body.e table.crew th:first-child,body.e table.crew td:first-child{padding-left:20px}
+  @media (max-width:700px){
+    body.e .wait .task{flex-wrap:wrap;row-gap:8px}
+    body.e .wait .task .b{flex:1 1 100%}
+    body.e .wait .task .btn{margin-left:auto}
+  }
+  @media (max-width:700px){
+    table.crew{min-width:520px}
+    table.crew th:first-child,table.crew td:first-child{position:sticky;left:0;background:var(--surface,#fff);z-index:1;min-width:112px;white-space:nowrap}
+    table.crew span.cell{width:22px}
+  }
+</style>
+</head>
+<body class="e" data-party="alexandra" data-page="startpunt" data-title="Startpunt">
+<!--
+  Startpunt van een zzp'er met mensen (Alexandra Vlad, Vlad Crew). Ze werkt zelf mee en levert mensen.
+  Haar mensen zijn zzp'er (Tom, Ruben, Sanne) of staan bij haar op de loonlijst (Anna, Mila, Daan, Joris).
+  Wat alleen zij heeft:
+  - Aanvragen van bedrijven om aantallen per shift, met doorvragen aan haar crew en namen sturen.
+  - Haar crew per dag: wie ze kan vragen.
+  - Wijzigingen van een bedrijf die ze doorgeeft aan haar mensen.
+  - Dossiers met haar zzp'ers, en documenten voor iedereen.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+
+      <div class="dev"><b>Over dit scherm</b>
+        Alexandra is twee dingen tegelijk: een zzp'er die zelf werkt, en de schakel tussen een bedrijf en haar mensen. Alles van het bedrijf voor haar mensen loopt via haar: aanvragen, wijzigingen en documenten. Haar Startpunt laat zien wat ze moet doorgeven, en wie van haar crew wanneer kan.
+        <ul>
+          <li><b>Wat op je wacht</b> staat bovenaan, zoals bij het bedrijf: elke regel een soort en een knop. Doorgeven en Doorsturen gebeuren hier meteen en de regel verdwijnt; de andere knoppen openen de plek waar je het doet. De keuze rechtsboven toont een soort.</li>
+          <li>Daaronder de cijfers, dan de week van haar crew (dezelfde als in Crew), dan Komende klussen en Recent.</li>
+        </ul>
+      </div>
+
+      <div class="date">maandag 4 januari</div>
+      <div class="head">
+        <h1>Goedemorgen, Alexandra.</h1>
+        <div class="r"><a class="btn" href="../alexandra/crew.html" data-page="crew">Naar je crew</a></div>
+      </div>
+
+      <div class="hero">
+        <div><b>Meers EventSupport vraagt 10 mensen voor Festival Zuid.</b><span class="m">Je stuurde 4 namen. Sinds gisteren zeiden er nog 3 van je crew ja.</span></div>
+        <a class="btn light" href="../alexandra/uitvraag.html" data-page="uitvraag">Namen sturen</a>
+      </div>
+
+      <section class="card wait">
+        <div class="ch"><h2>Wat op je wacht <span class="tip" tabindex="0" data-help="startpunt">?<span class="tipbox">Wat jij nu kunt doen, met een knop die het meteen opent of doet. Is het gedaan, dan verdwijnt de regel.</span></span></h2>
+          <div class="r"><select class="sel" id="waitf" aria-label="Welke taken"><option value="">Alles</option><option value="ask">Aanvragen</option><option value="pass">Doorgeven</option><option value="doc">Dossier</option><option value="sign">Tekenen</option><option value="deal">Afspraken</option><option value="wait">Wacht op ander</option></select></div></div>
+        <div id="waitlist">
+          <div class="task" data-k="ask"><div class="b"><div class="t">Stuur de ja's van Sanne, Mila en Daan naar Meers EventSupport</div><div class="m">4 namen klaar om te sturen · Festival Zuid · nog 6 plekken open</div></div><span class="pill p-brand">Aanvraag</span><a class="btn sm" href="../alexandra/uitvraag.html" data-page="uitvraag">Namen sturen</a></div>
+          <div class="task" data-k="pass"><div class="b"><div class="t">Geef de nieuwe tijd door aan Tom en Ruben</div><div class="m">Meers verschoof wo 13 jan naar 07:00 tot 17:00 · Andre Rieu</div></div><span class="pill p-brand">Doorgeven</span><button class="btn sm" type="button" data-done="Tom en Ruben hebben de nieuwe tijd voor wo 13 jan, van jou.">Doorgeven</button></div>
+          <div class="task" data-k="pass"><div class="b"><div class="t">Stuur de Veiligheidsinstructie door naar Tom en Ruben</div><div class="m">Meers vraagt dat iedereen op Andre Rieu hem tekent · jij tekende al</div></div><span class="pill p-brand">Doorgeven</span><button class="btn sm" type="button" data-done="Tom en Ruben krijgen de Veiligheidsinstructie om te tekenen.">Doorsturen</button></div>
+          <div class="task" data-k="doc"><div class="b"><div class="t">Rond het dossier met Tom Smit af</div><div class="m"><span class="late">Eerste shift over 7 dagen</span> · Andre Rieu · hij is zzp'er</div></div><span class="pill p-brand">Dossier</span><a class="btn sm" href="../alexandra/dossier.html" data-page="dossier">Afronden</a></div>
+          <div class="task" data-k="sign"><div class="b"><div class="t">Teken de opdrachtbevestiging van Meers EventSupport</div><div class="m">Andre Rieu · voor jou, Tom en Ruben</div></div><span class="pill p-brand">Tekenen</span><a class="btn sm" href="../alexandra/tekenen.html#doc" data-page="tekenen">Tekenen</a></div>
+          <div class="task" data-k="ask"><div class="b"><div class="t">Licht &amp; Co vraagt of je kunt op Lichtfestival</div><div class="m">za 30 jan · 1 shift · Licht &amp; Co koppelt terug voor vr 15 jan</div></div><span class="pill p-brand">Aanvraag</span><a class="btn sm" href="../alexandra/uitvragen.html" data-page="uitvragen">Antwoorden</a></div>
+          <div class="task" data-k="deal"><div class="b"><div class="t">Podium Oost stelt een nieuwe vaste afspraak voor</div><div class="m">Crew Podium Oost · met Mila erbij en betaling binnen 21 dagen</div></div><span class="pill p-brand">Afspraak</span><a class="btn sm" href="../alexandra/opdrachtgevers.html" data-page="opdrachtgevers">Bekijken</a></div>
+          <div class="task" data-k="wait"><div class="b"><div class="t">Joris Peters heeft nog niet geantwoord</div><div class="m"><span class="late">Doorgevraagd za 2 jan</span> · Festival Zuid · geen agenda gekoppeld</div></div><span class="pill p-grey">Wacht op ander</span><button class="btn sm" type="button" data-remind="Joris krijgt een herinnering van jou.">Herinneren</button></div>
+          <div class="lempty" id="waitnone" hidden>Hier wacht nu niets.</div>
+        </div>
+        <div class="viewall"><span id="waitn">8 taken</span></div>
+      </section>
+
+      <div class="kpis">
+        <a class="card kpi" href="../alexandra/uitvragen.html" data-page="uitvragen">
+          <div class="l"><span class="sic"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/></svg></span>Open aanvragen</div>
+          <div class="v">2</div><div class="s">10 plekken bij Festival Zuid, 1 vraag aan jou</div></a>
+        <a class="card kpi" href="../alexandra/uitvraag.html" data-page="uitvraag">
+          <div class="l"><span class="sic"><svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg></span>Nieuwe ja's van je crew</div>
+          <div class="v">4</div><div class="s">van Sanne, Mila en Daan, nog niet gestuurd</div></a>
+        <a class="card kpi" href="../alexandra/crew.html" data-page="crew">
+          <div class="l"><span class="sic"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="2.5"/><circle cx="16" cy="9" r="2.5"/><path d="M3 19a5 5 0 0 1 10 0M11 19a5 5 0 0 1 10 0"/></svg></span>Je crew</div>
+          <div class="v">8</div><div class="s">mensen, 7 met hun agenda gekoppeld</div></a>
+        <a class="card kpi" href="../alexandra/dossiers.html" data-page="dossiers">
+          <div class="l"><span class="sic"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg></span><span>Dossiers nog niet rond <span class="tip" tabindex="0" data-help="twee-soorten-dossiers">?<span class="tipbox">Met je mensen die zzp'er zijn. Wie bij jou op de loonlijst staat, heeft geen dossier, alleen documenten.</span></span></span></div>
+          <div class="v">1</div><div class="s">met Tom Smit, eerste shift ma 11 jan</div></a>
+      </div>
+
+      <!-- Her crew by day. She can see their availability because each has an own account with a linked agenda. -->
+      <section class="card">
+        <div class="ch"><h2>Je crew volgende week <span class="tip" tabindex="0" data-help="wie-kan-wanneer">?<span class="tipbox">Uit de agenda's van je mensen. Je ziet alleen of iemand vrij of bezet is, niet waarmee. Wie geen agenda heeft gekoppeld, staat gestreept: vraag het hem zelf.</span></span></h2></div>
+        <div class="legend clegend">
+          <span><span class="cell vast"></span>Vast</span><span><span class="cell voor"></span>Ingepland</span><span><span class="cell held"></span>Ja gezegd</span><span><span class="cell own"></span>Bezet</span><span><span class="cell free"></span>Vrij</span><span><span class="cell none"></span>Niet te zien</span>
+        </div>
+        <div class="crewscroll"><table class="crew">
+          <thead><tr><th>Wie</th><th>ma<small>11 jan</small></th><th>di<small>12 jan</small></th><th>wo<small>13 jan</small></th><th>do<small>14 jan</small></th><th>vr<small>15 jan</small></th><th>za<small>16 jan</small></th><th>zo<small>17 jan</small></th></tr></thead>
+          <tbody>
+            <tr><td><div class="t">Alexandra Vlad</div><span class="m">jij</span></td><td><span class="cell voor"></span></td><td><span class="cell voor"></span></td><td><span class="cell voor"></span></td><td><span class="cell free"></span></td><td><span class="cell held"></span></td><td><span class="cell held"></span></td><td><span class="cell free"></span></td></tr>
+            <tr><td><div class="t">Anna Bakker</div><span class="m">loonlijst</span></td><td><span class="cell own"></span></td><td><span class="cell free"></span></td><td><span class="cell free"></span></td><td><span class="cell free"></span></td><td><span class="cell held"></span></td><td><span class="cell free"></span></td><td><span class="cell own"></span></td></tr>
+            <tr><td><div class="t">Tom Smit</div><span class="m">zzp'er</span></td><td><span class="cell voor"></span></td><td><span class="cell voor"></span></td><td><span class="cell voor"></span></td><td><span class="cell free"></span></td><td><span class="cell free"></span></td><td><span class="cell free"></span></td><td><span class="cell free"></span></td></tr>
+            <tr><td><div class="t">Ruben Jansen</div><span class="m">zzp'er</span></td><td><span class="cell voor"></span></td><td><span class="cell voor"></span></td><td><span class="cell voor"></span></td><td><span class="cell own"></span></td><td><span class="cell own"></span></td><td><span class="cell held"></span></td><td><span class="cell free"></span></td></tr>
+            <tr><td><div class="t">Sanne Visser</div><span class="m">zzp'er</span></td><td><span class="cell free"></span></td><td><span class="cell free"></span></td><td><span class="cell own"></span></td><td><span class="cell free"></span></td><td><span class="cell held"></span></td><td><span class="cell held"></span></td><td><span class="cell free"></span></td></tr>
+            <tr><td><div class="t">Mila de Groot</div><span class="m">loonlijst</span></td><td><span class="cell free"></span></td><td><span class="cell free"></span></td><td><span class="cell free"></span></td><td><span class="cell free"></span></td><td><span class="cell held"></span></td><td><span class="cell free"></span></td><td><span class="cell free"></span></td></tr>
+            <tr><td><div class="t">Daan Kok</div><span class="m">loonlijst</span></td><td><span class="cell own"></span></td><td><span class="cell own"></span></td><td><span class="cell free"></span></td><td><span class="cell free"></span></td><td><span class="cell own"></span></td><td><span class="cell held"></span></td><td><span class="cell free"></span></td></tr>
+            <tr><td><div class="t">Joris Peters</div><span class="m">loonlijst · geen agenda</span></td><td><span class="cell none"></span></td><td><span class="cell none"></span></td><td><span class="cell none"></span></td><td><span class="cell none"></span></td><td><span class="cell none"></span></td><td><span class="cell none"></span></td><td><span class="cell none"></span></td></tr>
+          </tbody>
+        </table></div>
+        <div class="viewall"><a href="../alexandra/crew.html" data-page="crew">Hele crew en andere weken</a><span>8 mensen</span></div>
+      </section>
+
+      <div class="dev"><b>Hoe Je crew werkt</b>
+        <ul>
+          <li>Een cel openen toont wat er die dag staat: bij Ja gezegd en Ingepland ook voor welk bedrijf en welk project, want dat is werk via haar. Bij Bezet niet: dat is iemands eigen agenda.</li>
+          <li><b>Joris heeft geen agenda gekoppeld.</b> Ze kan hem toch doorvragen; Kordis zegt er dan bij dat het niet te zien is of hij vrij is.</li>
+          <li>De week is dezelfde als de eerste week in Crew, en volgt de aanvraag van Festival Zuid.</li>
+          <li>Te bespreken: moet Alexandra ook kunnen zien welke van haar mensen het bedrijf als voorkeur noemde, hier al, of alleen bij de aanvraag?</li>
+        </ul>
+      </div>
+
+      <div class="grid2">
+        <section class="card">
+          <div class="ch"><h2>Komende klussen</h2><div class="r"><a class="btn sm" href="../alexandra/klussen.html" data-page="klussen">Alle klussen</a></div></div>
+          <div>
+            <a class="proj" href="../alexandra/klus.html" data-page="klus"><span class="pm" style="background:var(--brand)">AR</span><div><div class="t">Andre Rieu</div><div class="m">Meers EventSupport · ma 11 tot wo 13 jan · Maastricht</div></div><span class="pill p-brand">Ingepland</span><span class="m" style="text-align:right">jij + 2</span><span class="pct">3/3</span></a>
+            <a class="proj" href="../alexandra/uitvraag.html" data-page="uitvraag"><span class="pm" style="background:var(--brand)">FZ</span><div><div class="t">Festival Zuid</div><div class="m">Meers EventSupport · vr 15 tot zo 17 jan · Eindhoven</div></div><span class="pill p-grey">Gestuurd</span><div class="track"><s style="left:0;width:40%"></s></div><span class="pct">4/10</span></a>
+            <a class="proj" href="../alexandra/klussen.html" data-page="klussen"><span class="pm" style="background:var(--brand)">TT</span><div><div class="t">Theater Tour</div><div class="m">Meers EventSupport · do 4 feb · Rotterdam</div></div><span class="pill p-brand">Vast</span><span class="m" style="text-align:right">Ruben</span><span class="pct">1/1</span></a>
+          </div>
+        </section>
+        <section class="card"><div class="ch"><h2>Recent</h2><div class="r"><a class="btn sm" href="../alexandra/meldingen.html" data-page="meldingen">Alle meldingen</a></div></div>
+          <div>
+            <div class="act"><span class="c"></span><div class="b">Sanne Visser zei ja op 2 shifts van <a href="../alexandra/uitvraag.html" data-page="uitvraag">Festival Zuid</a>.<div class="w">vandaag · 07:55</div></div></div>
+            <div class="act"><span class="c"></span><div class="b">Meers EventSupport zette jou, Tom en Ruben op <a href="../alexandra/klus.html" data-page="klus">Andre Rieu</a>, nog niet bevestigd.<div class="w">zo 3 jan · 16:40</div></div></div>
+            <div class="act"><span class="c"></span><div class="b">Het dossier met <a href="../alexandra/dossiers.html" data-page="dossiers">Ruben Jansen</a> is vastgelegd.<div class="w">za 2 jan · 12:10</div></div><span class="out out-ok">Zelfstandig</span></div>
+          </div>
+        </section>
+      </div>
+
+      <div class="dev"><b>Doorgeven: wat er van het bedrijf naar haar mensen gaat</b>
+        <ul>
+          <li>Een wijziging van Meers (een andere tijd, een shift erbij of eraf) komt eerst bij Alexandra. Haar mensen horen het van haar, met haar naam erbij.</li>
+          <li><b>Te bespreken:</b> geeft Kordis een wijziging meteen door aan haar mensen, met een melding aan haar? Of wacht het tot zij op Doorgeven drukt? Het eerste is sneller, het tweede laat haar eerst kijken of het nog past.</li>
+          <li>Documenten van het bedrijf (RI&amp;E, uitleenformulier) stuurt ze door; haar mensen tekenen ze in hun eigen account. Meers ziet per persoon of het getekend is.</li>
+          <li>Dossiers: alleen met haar mensen die zzp'er zijn. Haar dossier met Meers staat los daarvan.</li>
+        </ul>
+      </div>
+
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script>
+  // De keuze bovenaan Wat op je wacht toont een soort; de telling onderaan volgt. Een gedane regel verdwijnt.
+  const wf = document.getElementById('waitf');
+  const rows = () => [...document.querySelectorAll('#waitlist .task')];
+  function filterWait(){
+    const k = wf.value; let n = 0;
+    rows().forEach(r => { const on = !k || r.dataset.k === k; r.hidden = !on; if (on) n++; });
+    document.getElementById('waitnone').hidden = n > 0;
+    document.getElementById('waitn').textContent = n === 1 ? '1 taak' : n + ' taken';
+  }
+  wf.addEventListener('change', filterWait);
+  document.getElementById('waitlist').addEventListener('click', (e) => {
+    const d = e.target.closest('[data-done]'), r = e.target.closest('[data-remind]');
+    if (d) { d.closest('.task').remove(); filterWait(); proefSay(d.dataset.done); }
+    if (r) { r.disabled = true; r.textContent = 'Herinnerd'; proefSay(r.dataset.remind); }
+  });
+  filterWait();
+</script>
+</body>
+</html>

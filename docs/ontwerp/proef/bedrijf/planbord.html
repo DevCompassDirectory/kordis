@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Planbord (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  .clashc{color:var(--alert)}
+  #openlist .row{align-items:center}
+  #openlist .acts{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+  #openlist .acts .btn{white-space:nowrap}
+  #openlist .clashrow{background:var(--alert-bg)}
+  #openlist .clashrow .t{color:var(--alert)}
+  body.e .btn.alert{background:var(--alert);border-color:var(--alert);color:#fff}
+  body.e .btn.alert:hover{background:#9a1d33;border-color:#9a1d33}
+  .linkbtn.sm2{font-size:12.5px;padding:0;color:var(--alert)}
+  .tally .tip{vertical-align:-3px}
+  .mob a.row{text-decoration:none;color:inherit}
+  .mob a.row:hover{background:var(--sunken)}
+  .mob a.row .chev{margin-left:auto;color:var(--ink-3);flex:none}
+  .weeknav{display:flex;align-items:center;gap:8px}
+  .weeknav b{font-size:15px;min-width:170px;text-align:center}
+  .tally{margin:0 0 14px;color:var(--ink-2);font-size:14px}
+  .tally b{color:var(--ink)}
+  .sic.s-warn{background:var(--alert-bg);color:var(--alert);font-weight:700}
+  .sic.s-open{background:var(--brand-soft);color:var(--brand);font-weight:700}
+  .board{overflow-x:auto}
+  table.pb{border-collapse:separate;border-spacing:0;width:100%;min-width:760px;table-layout:fixed}
+  table.pb td{overflow:visible}
+  table.pb th,table.pb td{border-top:1px solid var(--line-2);border-left:1px solid var(--line-2);padding:5px 4px;vertical-align:top;text-align:left}
+  table.pb thead th{background:var(--sunken);font-size:12px;font-weight:600;color:var(--ink-2);padding:8px;border-top:0}
+  table.pb thead th:first-child,table.pb tbody th{border-left:0;width:150px}
+  table.pb tbody th{position:sticky;left:0;background:#fff;z-index:1;font-weight:400;padding:8px 12px}
+  table.pb tr.grp td{background:var(--sunken);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-3);padding:6px 12px;border-left:0;position:sticky;left:0}
+  .pn{display:flex;gap:8px;align-items:center}
+  .pbc{position:relative;display:block;border-radius:7px;padding:5px 6px;margin-bottom:4px;text-decoration:none;color:var(--ink);font-size:11px;line-height:15px;border:1px solid var(--line)}
+  .pbc:hover{border-color:var(--brand)}
+  .pbc .pp{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:12px;gap:4px}
+  .pbc .pn2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .pbc .pr{overflow-wrap:anywhere}
+  .pbc .pt{white-space:nowrap}
+  .pbc .pt,.pbc .pr{display:block;color:var(--ink-2)}
+  table.pb tbody th .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pbc.vast{background:var(--brand-soft);border-color:#d6d0fb}
+  .pbc.voor{background:#fff;border-style:dashed;border-color:#c9c2f7}
+  .pbc.clash{border-color:var(--alert);border-style:solid}
+  .warn.cor{position:absolute;top:-6px;right:-6px;margin:0;box-shadow:0 0 0 2px #fff}
+  .warn{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:var(--alert);color:#fff;font-size:10px;font-weight:700;margin-left:4px}
+  .free{display:block;font-size:11px;color:var(--ink-3);padding:5px 2px}
+  .pjc{position:relative;display:block;border:1px solid var(--line);border-radius:7px;padding:5px 7px;margin-bottom:4px;font-size:12px;line-height:16px;text-decoration:none;color:var(--ink)}
+  .pjc .ps{display:block;color:var(--ink-2);font-size:11px}
+  .pjc b{white-space:nowrap}
+  .pjc.open{border-color:var(--brand)}
+  .pjc:hover{border-color:var(--brand)}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);padding:10px 16px;border-top:1px solid var(--line-2)}
+  .legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .mob{display:none}
+  .mob .dayband{background:var(--sunken);font-size:12px;font-weight:600;color:var(--ink-2);padding:6px 16px;border-top:1px solid var(--line-2)}
+  .weeknav b{white-space:nowrap}
+  @media (max-width:700px){#openlist .row{flex-wrap:wrap}#openlist .row .b{flex:1 1 calc(100% - 50px)}#openlist .acts{flex:1 1 100%;flex-direction:row;align-items:center;justify-content:flex-end;gap:12px}.board-wrap{display:none}.mob{display:block}.pagehead{flex-wrap:wrap}.weeknav{width:100%}.weeknav b{min-width:0;flex:1}#views{display:none}.toolbar .searchbox{flex:1 1 100%}}
+</style>
+</head>
+<body class="e" data-party="bedrijf" data-page="planbord" data-title="Planbord">
+<!--
+  J5 Planbord. Bron: J05-planbord.md.
+  - Over alle projecten heen per week: wie staat waar, wat is open, wie staat dubbel.
+  - Het bord laat zien; oplossen gebeurt in het project. Elke cel opent Inplannen met die shift gekozen (?shift=).
+  - Per persoon is de standaard. Eigen medewerkers staan er altijd, ook als ze nergens staan: dan zie je wie nog kan.
+  - Een botsing bij crew van een leverancier krijgt geen teken: dat lost de leverancier op.
+  - Op een telefoon een lijst per dag, met Wat open is bovenaan.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <div class="pagehead"><div><h1>Planbord</h1></div>
+        <div class="weeknav"><button class="btn sm" aria-label="Vorige week">‹</button><b>11 tot 17 jan 2027</b><button class="btn sm" aria-label="Volgende week">›</button><button class="btn sm ghost">Deze week</button></div></div>
+
+      <p class="tally"><b>3 projecten</b> in deze week · 62 plekken · <b>46 bezet</b> · <b>16 open</b>, waarvan 10 gevraagd · <span class="clashc"><b>1 botsing</b></span> <span class="tip" tabindex="0" data-help="planbord">?<span class="tipbox">Bezet: iemand staat op de plek, vast of voorlopig. Open: nog niemand op de plek, ook als er al iemand voor gevraagd is. De open plekken staan hieronder per project.</span></span></p>
+
+      <section class="card" id="openlist">
+        <div class="ch"><h2>Wat open is</h2><span class="muted">16 plekken</span></div>
+        <div class="row clashrow"><span class="sic s-warn">!</span><div class="b"><div class="t">Botsing <span class="tip" tabindex="0" data-help="inplannen">?<span class="tipbox">Iemand staat op twee plekken die tegelijk zijn. Haal hem bij een van de twee projecten van die plek af. Bij crew van een leverancier lost de leverancier het op.</span></span></div><div class="m">Mark Jansen staat op za 16 jan bij Festival Zuid (Opbouw 08:00 tot 17:00) en bij Andre Rieu (Show 14:00 tot 23:00).</div></div><div class="acts"><a class="btn sm alert" href="../bedrijf/project-inplannen.html?shift=za16-opbouw" data-page="project-inplannen">Oplossen bij Festival Zuid</a><a class="linkbtn sm2" href="../bedrijf/project-inplannen.html?p=andre-rieu" data-page="project-inplannen">of bij Andre Rieu</a></div></div>
+        <div class="row"><span class="sic s-open">!</span><div class="b"><div class="t">4 open plekken</div><div class="m">Festival Zuid · vr 15, za 16 en zo 17 jan · Opbouw · Podiumbouwer · er zijn namen om uit te kiezen</div></div><div class="acts"><a class="btn sm" href="../bedrijf/project-inplannen.html" data-page="project-inplannen">Inplannen</a></div></div>
+        <div class="row"><span class="sic s-open">!</span><div class="b"><div class="t">2 open plekken</div><div class="m">Festival Zuid · zo 17 jan · Afbouw · Heftruckchauffeur · er zijn namen om uit te kiezen</div></div><div class="acts"><a class="btn sm" href="../bedrijf/project-inplannen.html" data-page="project-inplannen">Inplannen</a></div></div>
+        <div class="row"><span class="sic s-open">!</span><div class="b"><div class="t">10 open plekken</div><div class="m">Lowlands Opbouw · ma 11, wo 13 en do 14 jan · Riggers · 10 gevraagd, wacht op antwoord</div></div><div class="acts"><a class="btn sm" href="../bedrijf/project-uitvragen.html" data-page="project-uitvragen">Naar Uitvragen</a></div></div>
+      </section>
+
+      <div class="toolbar">
+        <div class="subtabs" id="views"><button type="button" class="on" data-v="person">Per persoon</button><button type="button" data-v="project">Per project</button></div>
+        <label class="searchbox"><svg class="ic" width="14" height="14" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" placeholder="Zoek op naam"></label>
+        <select class="sel"><option>Alle projecten</option><option>Festival Zuid</option><option>Andre Rieu</option><option>Lowlands</option></select>
+        <select class="sel"><option>Iedereen</option><option>Eigen medewerkers</option><option>Zzp'ers</option><option>Crew</option></select>
+        <select class="sel"><option>Alles tonen</option><option>Alleen open plekken</option><option>Alleen botsingen</option></select>
+      </div>
+
+      <section class="card board-wrap" id="v-person">
+        <div class="board"><table class="pb"><thead><tr><th>Wie</th><th>ma 11</th><th>di 12</th><th>wo 13</th><th>do 14</th><th>vr 15</th><th>za 16</th><th>zo 17</th></tr></thead><tbody>
+<tr class="grp"><td colspan="8">Eigen medewerkers</td></tr>
+<tr><th><div class="pn"><span class="av av-pink">JK</span><div><div class="t">Jeroen Kok</div><div class="m">Projectleider</div></div></div></th><td><span class='free'>kan</span></td><td><span class='free'>kan</span></td><td><span class='free'>kan</span></td><td><span class='free'>kan</span></td><td><a class="pbc vast" title="Festival Zuid · Opbouw 07:30 tot 17:00 · Projectleider · Vast" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><span class="pp"><span class="pn2">Festival Zuid</span></span><span class="pt">07:30 tot 17:00</span><span class="pr">Projectleider</span></a></td><td><a class="pbc vast" title="Festival Zuid · Opbouw 08:00 tot 17:00 · Projectleider · Vast" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><span class="pp"><span class="pn2">Festival Zuid</span></span><span class="pt">08:00 tot 17:00</span><span class="pr">Projectleider</span></a></td><td><a class="pbc vast" title="Festival Zuid · Opbouw 08:00 tot 17:00 · Projectleider · Vast" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><span class="pp"><span class="pn2">Festival Zuid</span></span><span class="pt">08:00 tot 17:00</span><span class="pr">Projectleider</span></a></td></tr>
+<tr><th><div class="pn"><span class="av av-pink">LW</span><div><div class="t">Lisa de Wit</div><div class="m">Medewerker</div></div></div></th><td><a class="pbc vast" title="Lowlands · Opbouw 07:00 tot 16:00 · Riggers · Vast" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><span class="pp"><span class="pn2">Lowlands</span></span><span class="pt">07:00 tot 16:00</span><span class="pr">Riggers</span></a></td><td><a class="pbc vast" title="Lowlands · Opbouw 07:00 tot 16:00 · Riggers · Vast" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><span class="pp"><span class="pn2">Lowlands</span></span><span class="pt">07:00 tot 16:00</span><span class="pr">Riggers</span></a></td><td><a class="pbc vast" title="Lowlands · Opbouw 07:00 tot 16:00 · Riggers · Vast" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><span class="pp"><span class="pn2">Lowlands</span></span><span class="pt">07:00 tot 16:00</span><span class="pr">Riggers</span></a></td><td><span class='free'>kan</span></td><td><span class='free'>kan</span></td><td><span class='free'>kan</span></td><td><span class='free'>kan</span></td></tr>
+<tr><th><div class="pn"><span class="av av-pink">DV</span><div><div class="t">Daan Visser</div><div class="m">Medewerker</div></div></div></th><td><span class='free'>kan</span></td><td><span class='free'>kan</span></td><td><span class='free'>kan</span></td><td><span class='free'>kan</span></td><td><span class='free'>kan</span></td><td><span class='free'>kan</span></td><td><span class='free'>kan</span></td></tr>
+<tr class="grp"><td colspan="8">Zzp'ers</td></tr>
+<tr><th><div class="pn"><span class="av av-sky">SV</span><div><div class="t">Sven de Vries</div><div class="m">zzp'er</div></div></div></th><td></td><td></td><td></td><td></td><td><a class="pbc voor" title="Festival Zuid · Opbouw 07:30 tot 17:00 · Podiumbouwer · Voorlopig" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><span class="pp"><span class="pn2">Festival Zuid</span></span><span class="pt">07:30 tot 17:00</span><span class="pr">Podiumbouwer</span></a></td><td><a class="pbc voor" title="Festival Zuid · Opbouw 08:00 tot 17:00 · Podiumbouwer · Voorlopig" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><span class="pp"><span class="pn2">Festival Zuid</span></span><span class="pt">08:00 tot 17:00</span><span class="pr">Podiumbouwer</span></a></td><td><a class="pbc voor" title="Festival Zuid · Opbouw 10:00 tot 17:00 · Podiumbouwer · Voorlopig" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><span class="pp"><span class="pn2">Festival Zuid</span></span><span class="pt">10:00 tot 17:00</span><span class="pr">Podiumbouwer</span></a></td></tr>
+<tr><th><div class="pn"><span class="av av-sky">MJ</span><div><div class="t">Mark Jansen</div><div class="m">zzp'er</div></div></div></th><td></td><td></td><td><a class="pbc vast" title="Lowlands · Opbouw 07:00 tot 16:00 · Podiumbouwer · Vast" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><span class="pp"><span class="pn2">Lowlands</span></span><span class="pt">07:00 tot 16:00</span><span class="pr">Podiumbouwer</span></a></td><td></td><td></td><td><a class="pbc voor clash" title="Festival Zuid · Opbouw 08:00 tot 17:00 · Podiumbouwer · Voorlopig" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><span class="warn cor" title="Staat op twee plekken tegelijk">!</span><span class="pp"><span class="pn2">Festival Zuid</span></span><span class="pt">08:00 tot 17:00</span><span class="pr">Podiumbouwer</span></a><a class="pbc voor clash" title="Andre Rieu · Show 14:00 tot 23:00 · Stagehand · Voorlopig" href="../bedrijf/project-inplannen.html?p=andre-rieu" data-page="project-inplannen"><span class="warn cor" title="Staat op twee plekken tegelijk">!</span><span class="pp"><span class="pn2">Andre Rieu</span></span><span class="pt">14:00 tot 23:00</span><span class="pr">Stagehand</span></a></td><td><a class="pbc voor" title="Festival Zuid · Opbouw 08:00 tot 17:00 · Podiumbouwer · Voorlopig" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><span class="pp"><span class="pn2">Festival Zuid</span></span><span class="pt">08:00 tot 17:00</span><span class="pr">Podiumbouwer</span></a></td></tr>
+<tr class="grp"><td colspan="8">Via Alexandra Vlad</td></tr>
+<tr><th><div class="pn"><span class="av av-lila">AV</span><div><div class="t">Alexandra Vlad</div><div class="m">met mensen</div></div></div></th><td></td><td></td><td></td><td></td><td></td><td><a class="pbc vast" title="Festival Zuid · Opbouw 08:00 tot 17:00 · Podiumbouwer · Vast" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><span class="pp"><span class="pn2">Festival Zuid</span></span><span class="pt">08:00 tot 17:00</span><span class="pr">Podiumbouwer</span></a></td><td></td></tr>
+<tr><th><div class="pn"><span class="av av-lila">AB</span><div><div class="t">Anna Bakker</div><div class="m">via Alexandra</div></div></div></th><td></td><td></td><td></td><td></td><td><a class="pbc vast" title="Festival Zuid · Opbouw 07:30 tot 17:00 · Podiumbouwer · Vast" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><span class="pp"><span class="pn2">Festival Zuid</span></span><span class="pt">07:30 tot 17:00</span><span class="pr">Podiumbouwer</span></a></td><td></td><td></td></tr>
+<tr><th><div class="pn"><span class="av av-lila">TS</span><div><div class="t">Tom Smit</div><div class="m">via Alexandra</div></div></div></th><td></td><td></td><td></td><td></td><td><a class="pbc vast" title="Festival Zuid · Opbouw 07:30 tot 17:00 · Podiumbouwer · Vast" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><span class="pp"><span class="pn2">Festival Zuid</span></span><span class="pt">07:30 tot 17:00</span><span class="pr">Podiumbouwer</span></a></td><td></td><td></td></tr>
+<tr><th><div class="pn"><span class="av av-lila">RJ</span><div><div class="t">Ruben Jansen</div><div class="m">via Alexandra</div></div></div></th><td></td><td></td><td></td><td></td><td></td><td></td><td><a class="pbc voor" title="Festival Zuid · Afbouw 18:00 tot 23:00 · Heftruckchauffeur · Voorlopig" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><span class="pp"><span class="pn2">Festival Zuid</span></span><span class="pt">18:00 tot 23:00</span><span class="pr">Heftruckchauffeur</span></a></td></tr>
+        </tbody></table></div>
+        <div class="legend"><span><i style="background:var(--brand-soft);border:1px solid #d6d0fb"></i>Vast</span><span><i style="border:1px dashed #c9c2f7"></i>Voorlopig <span class="tip" tabindex="0" data-help="standen">?<span class="tipbox">Vast: de plek is bevestigd. Voorlopig: ingepland, nog niet bevestigd. Je ziet het aan de vorm: vol is vast, gestippeld is voorlopig.</span></span></span><span><span class="warn" style="margin:0 5px 0 0">!</span>Botsing</span><span>kan · eigen medewerker zonder shift</span></div>
+      </section>
+
+      <section class="card board-wrap" id="v-project" hidden>
+        <div class="board"><table class="pb"><thead><tr><th>Project</th><th>ma 11</th><th>di 12</th><th>wo 13</th><th>do 14</th><th>vr 15</th><th>za 16</th><th>zo 17</th></tr></thead><tbody>
+<tr><th><div class="t">Festival Zuid</div></th><td></td><td></td><td></td><td></td><td><a class="pjc open" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><span class="ps">Opbouw</span><b>3 van 4</b><span class='warn cor'>!</span></a></td><td><a class="pjc open" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><span class="ps">Opbouw</span><b>3 van 4</b><span class='warn cor'>!</span></a></td><td><a class="pjc open" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><span class="ps">Opbouw</span><b>2 van 4</b><span class='warn cor'>!</span></a><a class="pjc open" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><span class="ps">Afbouw</span><b>1 van 3</b><span class='warn cor'>!</span></a></td></tr>
+<tr><th><div class="t">Andre Rieu</div></th><td></td><td></td><td></td><td></td><td></td><td><a class="pjc" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><span class="ps">Show</span><b>16 van 16</b></a></td><td></td></tr>
+<tr><th><div class="t">Lowlands</div></th><td><a class="pjc open" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><span class="ps">Opbouw</span><b>7 van 8</b><span class='warn cor'>!</span></a></td><td><a class="pjc" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><span class="ps">Opbouw</span><b>8 van 8</b></a></td><td><a class="pjc open" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><span class="ps">Opbouw</span><b>6 van 8</b><span class='warn cor'>!</span></a></td><td><a class="pjc open" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><span class="ps">Opbouw</span><b>0 van 7</b><span class='warn cor'>!</span></a></td><td></td><td></td><td></td></tr>
+        </tbody></table></div>
+        <div class="legend"><span>Bezet van nodig, per shift</span><span><span class="warn" style="margin:0 5px 0 0">!</span>Nog een plek open</span></div>
+      </section>
+
+      <section class="card mob">
+        <div class="ch"><h2>Per dag</h2></div>
+        <div class="dayband">ma 11 jan</div><a class="row" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><div class="b"><div class="t">Lisa de Wit</div><div class="m">Lowlands · Opbouw 07:00 tot 16:00 · Vast</div></div><span class="chev">›</span></a>
+        <div class="dayband">di 12 jan</div><a class="row" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><div class="b"><div class="t">Lisa de Wit</div><div class="m">Lowlands · Opbouw 07:00 tot 16:00 · Vast</div></div><span class="chev">›</span></a>
+        <div class="dayband">wo 13 jan</div><a class="row" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><div class="b"><div class="t">Lisa de Wit</div><div class="m">Lowlands · Opbouw 07:00 tot 16:00 · Vast</div></div><span class="chev">›</span></a><a class="row" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><div class="b"><div class="t">Mark Jansen</div><div class="m">Lowlands · Opbouw 07:00 tot 16:00 · Vast</div></div><span class="chev">›</span></a>
+        <div class="dayband">do 14 jan</div><div class="row"><span class="m">Niemand ingepland.</span></div>
+        <div class="dayband">vr 15 jan</div><a class="row" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><div class="b"><div class="t">Jeroen Kok</div><div class="m">Festival Zuid · Opbouw 07:30 tot 17:00 · Vast</div></div><span class="chev">›</span></a><a class="row" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><div class="b"><div class="t">Sven de Vries</div><div class="m">Festival Zuid · Opbouw 07:30 tot 17:00 · Voorlopig</div></div><span class="chev">›</span></a><a class="row" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><div class="b"><div class="t">Anna Bakker</div><div class="m">Festival Zuid · Opbouw 07:30 tot 17:00 · Vast</div></div><span class="chev">›</span></a><a class="row" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><div class="b"><div class="t">Tom Smit</div><div class="m">Festival Zuid · Opbouw 07:30 tot 17:00 · Vast</div></div><span class="chev">›</span></a>
+        <div class="dayband">za 16 jan</div><a class="row" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><div class="b"><div class="t">Jeroen Kok</div><div class="m">Festival Zuid · Opbouw 08:00 tot 17:00 · Vast</div></div><span class="chev">›</span></a><a class="row" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><div class="b"><div class="t">Sven de Vries</div><div class="m">Festival Zuid · Opbouw 08:00 tot 17:00 · Voorlopig</div></div><span class="chev">›</span></a><a class="row" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><div class="b"><div class="t">Mark Jansen <span class="warn">!</span></div><div class="m">Festival Zuid · Opbouw 08:00 tot 17:00 · Voorlopig</div></div><span class="chev">›</span></a><a class="row" href="../bedrijf/project-inplannen.html?p=andre-rieu" data-page="project-inplannen"><div class="b"><div class="t">Mark Jansen <span class="warn">!</span></div><div class="m">Andre Rieu · Show 14:00 tot 23:00 · Voorlopig</div></div><span class="chev">›</span></a><a class="row" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><div class="b"><div class="t">Alexandra Vlad</div><div class="m">Festival Zuid · Opbouw 08:00 tot 17:00 · Vast</div></div><span class="chev">›</span></a>
+        <div class="dayband">zo 17 jan</div><a class="row" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><div class="b"><div class="t">Jeroen Kok</div><div class="m">Festival Zuid · Opbouw 08:00 tot 17:00 · Vast</div></div><span class="chev">›</span></a><a class="row" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><div class="b"><div class="t">Sven de Vries</div><div class="m">Festival Zuid · Opbouw 10:00 tot 17:00 · Voorlopig</div></div><span class="chev">›</span></a><a class="row" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><div class="b"><div class="t">Mark Jansen</div><div class="m">Festival Zuid · Opbouw 08:00 tot 17:00 · Voorlopig</div></div><span class="chev">›</span></a><a class="row" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><div class="b"><div class="t">Ruben Jansen</div><div class="m">Festival Zuid · Afbouw 18:00 tot 23:00 · Voorlopig</div></div><span class="chev">›</span></a>
+      </section>
+
+
+      <div class="dev"><b>Hoe het Planbord werkt</b>
+        <ul>
+          <li>Een cel toont project, tijden en rol. De stand zie je aan de vorm: gevuld is vast, gestippeld is voorlopig. Wie met de muis op een cel staat, leest alles in woorden.</li>
+          <li>Je ziet alleen; plannen doe je in het project. Een klik op een cel opent Inplannen van dat project met die shift al gekozen.</li>
+          <li>Een botsing is rood en staat altijd bovenaan Wat open is. De knop opent het project waar de botsing het eerst is opgelost, met een kleine link naar het andere project.</li>
+          <li>De knop bij open plekken volgt de stand: niemand gevraagd is <b>Uitvragen</b>, gevraagd zonder antwoord is <b>Naar Uitvragen</b>, een ja die nog nergens staat is <b>Inplannen</b>.</li>
+          <li>Telling: bezet is vast of voorlopig op een plek. Open is een plek zonder iemand; de som van Wat open is. Gevraagd zegt hoeveel daarvan al gevraagd zijn zonder antwoord.</li>
+          <li>Op een telefoon: Wat open is met de botsing bovenaan, en daaronder per dag wie waar staat. Elke regel opent Inplannen van dat project.</li>
+          <li>Te bespreken: ook tonen wie ja zei maar nog op geen plek staat? Nu niet.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script>
+  document.querySelectorAll('#views button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('#views button').forEach(x => x.classList.toggle('on', x === b));
+    document.getElementById('v-person').hidden = b.dataset.v !== 'person';
+    document.getElementById('v-project').hidden = b.dataset.v !== 'project';
+  });
+
+</script>
+</body>
+</html>

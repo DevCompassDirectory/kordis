@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Meldingen (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  .trow{display:flex;align-items:center;gap:12px;margin:0 0 14px;border-bottom:1px solid var(--line-2)}
+  .tabs2{display:flex;gap:4px}
+  .tabs2 button{border:0;background:none;padding:10px 12px;font:inherit;font-size:14px;color:var(--ink-2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+  .tabs2 button.on{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
+  .tabs2 .n{font-size:11px;background:var(--brand-soft);color:var(--brand);border-radius:99px;padding:1px 7px;font-weight:700}
+  .tacts{margin-left:auto;display:flex;gap:16px;align-items:center;font-size:13px}
+  .tacts a{color:var(--brand);text-decoration:none}
+  .nrow{display:flex;gap:12px;align-items:flex-start;padding:13px 16px;border-top:1px solid var(--line-2);text-decoration:none;color:inherit;position:relative}
+  .nrow:first-of-type{border-top:0}
+  .nrow:hover{background:var(--sunken)}
+  .nrow .sic{flex:none;margin-top:1px}
+  .nrow .b{flex:1;min-width:0}
+  .nrow .t{font-size:14px;line-height:1.45}
+  .nrow .m{font-size:12px;margin-top:2px}
+  .nrow .tm{flex:none;font-size:12px;color:var(--ink-3);padding-top:2px}
+  .nrow .ud{flex:none;width:8px;height:8px;border-radius:50%;background:var(--brand);margin-top:7px}
+  .nrow.read .ud{visibility:hidden}
+  .nrow.read .t{color:var(--ink-2)}
+  .nrow:not(.read) .t{font-weight:500}
+  .empty{display:flex;gap:10px;align-items:center;padding:18px 16px;color:var(--ink-2);font-size:14px}
+  .mobpref{display:none;margin-top:4px;font-size:13px}
+  .mobpref a{color:var(--brand);text-decoration:none}
+  @media (max-width:700px){.tabs2 button{padding:10px 8px}.tacts{gap:10px}.tacts .pref{display:none}.mobpref{display:block}.nrow .tm{display:none}.nrow .m .tmm{display:inline}}
+  .tmm{display:none}
+  body.e .trow{border-bottom-color:var(--line);margin-bottom:18px}
+  body.e .tabs2 button{padding:10px 2px;margin-right:18px}
+  body.e .tabs2 button.on{color:var(--ink);border-bottom-color:var(--brand)}
+  body.e .nrow{padding:14px 20px}
+  body.e .nrow .sic{background:var(--tint) !important;color:var(--brand) !important}
+  body.e .nrow.read .sic{background:var(--sunken) !important;color:var(--ink-2) !important}
+  body.e h1 .tip{vertical-align:middle;position:relative;top:-3px}
+  body.e .tacts .pref{font-weight:500}
+  @media (max-width:700px){body.e .nrow{padding:12px 16px}body.e .tabs2 button{margin-right:12px}}
+</style>
+</head>
+<body class="e" data-party="anna" data-page="meldingen" data-title="Meldingen">
+<!--
+  G3 Meldingen, voor Anna Bakker (op de loonlijst van Vlad Crew). Zelfde pagina als bij Sven en Alexandra.
+  - Bijna alles komt van Alexandra: een vraag, een klus, een document om te tekenen, een bericht.
+  - Meers stuurt Anna niets rechtstreeks. Verandert Meers een tijd, dan hoort Anna het van Alexandra.
+  - Een melding noemt nooit een uitkomst of een prijs.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <div class="pagehead"><div><h1>Meldingen <span class="tip" tabindex="0" data-help="meldingen-bel">?<span class="tipbox">Wat er veranderde en waar het staat. Klik erop om erheen te gaan; hij is dan gelezen.</span></span></h1><div class="m" id="sub"></div></div></div>
+      <div class="trow">
+        <div class="tabs2" id="tabs"><button class="on" data-t="all">Alle meldingen</button><button data-t="unread">Ongelezen <span class="n" id="un"></span></button></div>
+        <div class="tacts"><button class="linkbtn" type="button" id="allread">Alles gelezen</button><a class="pref" href="../anna/instellingen.html#meldingen">Meldingsvoorkeuren</a></div>
+      </div>
+      <div id="days"></div>
+      <div class="mobpref"><a href="../anna/instellingen.html#meldingen">Meldingsvoorkeuren</a></div>
+
+      <div class="dev"><b>Hoe Meldingen werkt bij Anna</b>
+        <ul>
+          <li>Een melding zegt wat er veranderde en waar het staat. Klik erop om erheen te gaan; hij is dan gelezen.</li>
+          <li>Bijna alles komt van Alexandra. Een bedrijf stuurt Anna geen melding: Alexandra is verantwoordelijk voor haar mensen.</li>
+          <li>Een certificaat dat verloopt, komt wel van Kordis zelf, en altijd ook per mail. Dat Meers een VCA vraagt, hoort ze van Alexandra.</li>
+          <li>Elke melding opent het item zelf: de vraag, de klus, het gesprek, het venster voor de VCA.</li>
+          <li>Een melding noemt nooit een prijs of een uitkomst.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script>
+  const IC={
+    ask:['var(--sky-bg)','var(--sky)','<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 11h6"/>'],
+    plan:['var(--brand-soft)','var(--brand)','<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>'],
+    doc:['var(--pink-bg)','var(--pink)','<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/>'],
+    sign:['var(--lila-bg)','var(--lila)','<path d="M4 20h4L19 9l-4-4L4 16z"/>'],
+    msg:['var(--sky-bg)','var(--sky)','<path d="M4 5h16v11H8l-4 4z"/>'],
+    clock:['var(--sunken)','var(--ink)','<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'],
+    net:['var(--brand-soft)','var(--brand)','<circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20a6 6 0 0 1 12 0M10 20a6 6 0 0 1 12 0"/>'],
+    crew:['var(--lila-bg)','var(--lila)','<circle cx="12" cy="8" r="3"/><circle cx="5" cy="10" r="2"/><circle cx="19" cy="10" r="2"/><path d="M6 20a6 6 0 0 1 12 0M1 19a4 4 0 0 1 5-3.8M23 19a4 4 0 0 0-5-3.8"/>']
+  };
+  const N=[
+    ['Vandaag',[
+      ['ask','Joost van Dam vraagt of je kunt op Winterconcert.','Licht &amp; Klank · za 30 jan · antwoord graag voor vr 8 jan','11:05','../anna/uitvraag.html?u=wc',0],
+      ['ask','Alexandra Vlad vraagt of je kunt op Lowlands Opbouw.','di 2 tot do 4 feb · antwoord graag voor wo 6 jan','10:30','../anna/uitvraag.html',0],
+      ['msg','Alexandra Vlad stuurde je een bericht.','Berichten','08:35','../anna/berichten.html#av',1],
+      ['sign','Alexandra Vlad stuurde je de RI&E van Festival Zuid om te lezen en te tekenen.','Meers EventSupport · Te ondertekenen','08:20','../anna/tekenen.html#doc',1],
+      ['clock','Alexandra Vlad vraagt je VCA voor Festival Zuid.','Paspoort · Meers vraagt hem voor deze klus','08:15','../anna/paspoort.html#vca',1]]],
+    ['za 2 jan',[
+      ['plan','Joost van Dam zette je op Gala Noord.','Licht &amp; Klank · ma 25 jan · vast','16:35','../anna/klus.html?k=gn',1]]],
+    ['wo 30 dec',[
+      ['plan','Alexandra Vlad stuurde je naam naar Meers EventSupport voor Festival Zuid.','vr 15 en za 16 jan · Meers kiest nog','14:10','../anna/uitvraag.html?u=fz',1]]],
+    ['ma 28 dec',[
+      ['ask','Alexandra Vlad vraagt of je kunt op Festival Zuid.','vr 15 tot zo 17 jan · Uitvragen','16:20','../anna/uitvraag.html?u=fz',1]]],
+    ['zo 20 dec',[
+      ['msg','Nieuw in de groep van Winterfair.','2 berichten van Alexandra Vlad en Mila de Groot','07:55','../anna/berichten.html#wf',1]]]
+  ];
+  let tab='all';
+  function draw(){
+    const un=N.flatMap(d=>d[1]).filter(n=>!n[5]).length;
+    document.getElementById('un').textContent=un; document.getElementById('un').hidden=!un;
+    document.getElementById('allread').hidden=!un;
+    const bn=document.querySelector('#top .n'); if(bn){bn.textContent=un; bn.hidden=!un;}
+    document.getElementById('sub').textContent=un===0?'Alles gelezen':un===1?'1 ongelezen':un+' ongelezen';
+    const html=N.map(([day,rows],di)=>{const rs=rows.map((n,i)=>[n,i]).filter(([n])=>tab==='all'||!n[5]); if(!rs.length) return '';
+      return `<section class="card"><div class="ch"><h2>${day}</h2></div>`+rs.map(([n,i])=>{const c=IC[n[0]];return `<a class="nrow${n[5]?' read':''}" href="${n[4]}" data-d="${di}" data-i="${i}"><span class="sic" style="background:${c[0]};color:${c[1]}"><svg viewBox="0 0 24 24">${c[2]}</svg></span><div class="b"><div class="t">${n[1]}</div><div class="m">${n[2]}<span class="tmm"> · ${n[3]}</span></div></div><span class="tm">${n[3]}</span><span class="ud"></span></a>`}).join('')+'</section>';}).join('');
+    document.getElementById('days').innerHTML=html||`<section class="card"><div class="empty"><span class="sic" style="background:var(--brand-soft);color:var(--brand)"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span>${tab==='all'?'Geen meldingen.':'Je hebt alles gelezen.'}</div></section>`;
+  }
+  document.getElementById('days').onclick=e=>{const a=e.target.closest('.nrow'); if(!a) return; N[a.dataset.d][1][a.dataset.i][5]=1;};
+  document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button'); if(!b) return; tab=b.dataset.t; document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b)); draw();};
+  document.getElementById('allread').onclick=()=>{N.forEach(d=>d[1].forEach(n=>n[5]=1)); draw();};
+  draw();
+</script>
+</body>
+</html>

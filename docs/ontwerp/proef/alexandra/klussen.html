@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Klussen (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  .tabs2{display:flex;gap:4px;margin:0 0 12px;border-bottom:1px solid var(--line-2);overflow-x:auto;scrollbar-width:none}
+  .tabs2::-webkit-scrollbar{display:none}
+  .tabs2 button{border:0;background:none;padding:10px 12px;font:inherit;font-size:14px;color:var(--ink-2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+  .tabs2 button.on{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
+  .tabs2 .n{font-size:11px;background:var(--brand-soft);color:var(--brand);border-radius:99px;padding:1px 7px;font-weight:700}
+  .arow{display:flex;gap:14px;align-items:center;padding:14px 16px;border-top:1px solid var(--line-2);color:inherit;text-decoration:none}
+  .arow:first-child{border-top:0}
+  .arow:hover{background:var(--sunken)}
+  .arow .pm{width:36px;height:36px;border-radius:8px;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+  .arow .b{flex:1;min-width:0}
+  .arow .t{font-weight:600}
+  .arow .m{font-size:12px;margin-top:2px}
+  .arow .m2{font-size:12px;margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .arow .r{flex:none;display:flex;gap:12px;align-items:center}
+  .arow .r .stt{font-size:13px;color:var(--ink-2);white-space:nowrap;text-align:right}
+  .arow .r .stt b{display:block;color:var(--ink);font-weight:600}
+  .chip{font-size:12px;padding:2px 8px;border:1px solid var(--line-2);background:var(--sunken);white-space:nowrap}
+  .chip.y{border-color:var(--brand-soft);background:var(--brand-soft);color:var(--brand)}
+  .chip.n{color:var(--ink-3)}
+  .chip.q{border-style:dashed}
+  .soon{font-size:11px;font-weight:700;color:var(--pink);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+  .empty{padding:22px 16px;color:var(--ink-2);font-size:14px;line-height:1.5}
+  @media (max-width:700px){.arow{flex-wrap:wrap;align-items:flex-start}.arow .r{width:100%;justify-content:space-between;align-items:flex-end;padding-left:50px;box-sizing:border-box}.arow .r .stt{text-align:left;white-space:normal;flex:1;min-width:0}.arow .r .btn{flex:none}}
+  .tools2{display:flex;gap:8px;align-items:center;margin:0 0 12px;flex-wrap:wrap}
+  .tools2 input{height:34px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit;font-size:13px;width:220px;background:#fff}
+  .hintbar{display:flex;gap:10px;align-items:center;padding:12px 16px;margin-bottom:14px;background:var(--lila-bg);font-size:13px}
+  .hintbar a{margin-left:auto;white-space:nowrap}
+  .more{font-size:12px;color:var(--ink-3)}
+  @media (max-width:700px){.hintbar{flex-wrap:wrap;align-items:flex-start}.hintbar > span:nth-child(2){flex:1;min-width:0}.hintbar a{margin-left:28px;width:100%}.tools2 input{flex:1;width:auto}}
+  .chain{font-size:12px;color:var(--ink-2)}
+  @media (max-width:700px){.tabs2{gap:0}.tabs2 button{padding:10px 7px;font-size:13px}}
+  .crewl{display:flex;align-items:center;gap:0;margin-top:6px;font-size:12px;color:var(--ink-2)}
+  .crewl .av{width:22px;height:22px;font-size:9px;margin-right:-5px;border:2px solid #fff}
+  .crewl > span:last-child{margin-left:12px}
+  body.e .chip{border-radius:6px}
+  body.e .arow{padding:15px 20px}
+  body.e .hintbar{border-radius:12px;background:var(--tint);border:1px solid var(--tint-line);padding:12px 18px}
+  body.e .tabs2 .n{background:var(--brand);color:#fff}
+  body.e .tools2 input{border-radius:9px;border-color:#d6d1c5;height:36px}
+  body.e .empty{padding:22px 20px}
+</style>
+</head>
+<body class="e" data-party="alexandra" data-page="klussen" data-title="Klussen">
+<!--
+  Klussen van een zzp'er met mensen (F3 voor Alexandra). Zelfde lijst als bij Sven.
+  - Een klus is er als een bedrijf Vlad Crew op een plek zette: met haarzelf, met haar mensen, of allebei.
+    Namen die ze stuurde en waar het bedrijf nog niet uit koos, staan bij Uitvragen.
+  - Per klus wie er van haar gaan, met de stand die nu aan haar is: doorgeven aan haar mensen komt bij haar, niet bij hen.
+  - Filter Wie: alleen jij, of een van je mensen. Zo ziet ze waar Tom op staat.
+  - Geen bedragen in de lijst.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <div class="pagehead"><div><h1>Klussen</h1><div class="m" id="sub"></div></div></div>
+      <div class="hintbar"><span class="tip" tabindex="0" data-help="klussen-lijst">?<span class="tipbox">Je stuurde namen, maar het bedrijf koos nog niet. Zodra het iemand van jou op een plek zet, staat de klus hier.</span></span><span><b>Namen voor 2 aanvragen</b> staan bij Uitvragen tot het bedrijf kiest. <a class="linkbtn" href="../alexandra/uitvragen.html" data-page="uitvragen">Naar Uitvragen</a></span></div>
+      <div class="tabs2" id="tabs">
+        <button data-t="mine">Wacht op mij</button>
+        <button data-t="next">Komend</button>
+        <button data-t="past">Geweest</button>
+        <button data-t="off">Afgezegd</button>
+      </div>
+      <div class="tools2"><input type="search" placeholder="Zoek een project" id="q"><select class="sel" id="org" aria-label="Bedrijf"><option value="">Alle bedrijven</option><option>Meers EventSupport</option><option>Podium Oost</option><option>Licht &amp; Co</option></select><select class="sel" id="who" aria-label="Wie"><option value="">Iedereen</option><option value="jij">Alleen jij</option><option value="Tom">Tom Smit</option><option value="Ruben">Ruben Jansen</option><option value="Sanne">Sanne Visser</option><option value="Mila">Mila de Groot</option><option value="Daan">Daan Kok</option></select></div>
+      <section class="card" id="list"></section>
+
+      <div class="dev"><b>Hoe Klussen werkt voor Alexandra</b>
+        <ul>
+          <li><b>Wie</b>: per klus de mensen van Vlad Crew die erop staan, jij eerst. Gaat ze zelf niet mee, dan staat er "jij niet".</li>
+          <li><b>De stand</b> is wat er nu van haar gevraagd wordt: een tijd doorgeven aan haar mensen, een document doorsturen, tekenen, een dossier met een van haar zzp'ers afronden. Het bedrijf praat met haar, zij met haar mensen.</li>
+          <li>Een certificaat van een van haar mensen dat verloopt voor de klus, staat hier ook. Het houdt de klus niet tegen.</li>
+          <li><b>Te bespreken</b>: zien haar mensen deze klus ook in hun eigen Klussen, met alleen hun eigen shifts? Dat is het voorstel; Anna laat het zien.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script>
+  // Alexandra's world: Monday 4 January 2027.
+  const K = [
+    { t:['mine','next'], pm:'AR', c:'var(--brand)', proj:'Andre Rieu', org:'Meers EventSupport', place:'Maastricht', when:'ma 11 tot wo 13 jan · 3 shifts', role:'Podiumbouwer', who:['jij','Tom','Ruben'],
+      fix:'Ingepland', st:'Geef de nieuwe tijd door', sm:'Meers verschoof wo 13 jan, aan Tom en Ruben', more:'en nog 2 dingen: tekenen, dossier Tom afronden', btn:'Bekijken' },
+    { t:['mine','next'], pm:'TT', c:'var(--sky)', proj:'Theater Tour', org:'Meers EventSupport', place:'Rotterdam', when:'do 4 feb · 1 shift', role:'Podiumbouwer', who:['Ruben'],
+      fix:'Vast', st:'Stuur de Veiligheidsinstructie door', sm:'Meers voegde hem toe, voor Ruben', btn:'Doorsturen' },
+    { t:['past'], pm:'KN', c:'var(--pink)', proj:'Kerstmarkt Noord', org:'Meers EventSupport', place:'Den Bosch', when:'do 10 tot do 17 dec · 8 shifts', role:'Podiumbouwer, Rigger', who:['jij','Tom','Sanne'],
+      fix:'Geweest', st:'Hoe ging het?', sm:'je kunt tot zo 10 jan terugblikken', btn:'Beoordelen' },
+    { t:['past'], pm:'WF', c:'var(--brand)', proj:'Winterfair', org:'Meers EventSupport', place:'Den Bosch', when:'vr 18 tot zo 20 dec · 3 shifts', role:'Podiumbouwer', who:['Anna','Mila'],
+      fix:'Geweest', st:'Compleet', sm:'uren van Anna en Mila doorgegeven', btn:'Bekijken' },
+    { t:['past'], pm:'LL', c:'var(--lila)', proj:'Lowlands', org:'Podium Oost', place:'Biddinghuizen', when:'vr 14 tot zo 16 aug · 3 shifts', role:'Podiumbouwer, Rigger', who:['jij','Ruben','Sanne'],
+      fix:'Geweest', st:'Compleet', sm:'alles getekend', btn:'Bekijken' },
+    { t:['off'], pm:'BF', c:'var(--sky)', proj:'Bierfeest', org:'Licht & Co', place:'Venlo', when:'za 12 dec · 1 shift', role:'Podiumbouwer', who:['Mila','Daan'],
+      fix:'Geannuleerd', st:'Licht & Co annuleerde de klus', sm:'op 1 dec, Mila en Daan kregen bericht', btn:'Bekijken' },
+  ];
+  const AV={jij:['AV','av-brand'],Tom:['TS','av-brand'],Ruben:['RJ','av-lila'],Sanne:['SV','av-sky'],Mila:['MG','av-pink'],Anna:['AB','av-pink'],Daan:['DK','av-lila']};
+  const whoLine=w=>'<span class="crewl">'+w.map(n=>'<span class="av '+AV[n][1]+'" title="'+n+'">'+AV[n][0]+'</span>').join('')+'<span>'+(w.includes('jij')?(w.length===1?'jij':'jij en '+(w.length-1)+' van je mensen'):(w.length===1?w[0]+', jij niet':w.join(' en ')+', jij niet'))+'</span></span>';
+  let tab='mine';
+  const pillOf={ 'Ingepland':'p-lila', 'Vast':'p-brand', 'Geweest':'p-grey', 'Geannuleerd':'p-grey', 'Afgemeld':'p-grey' };
+  function draw(){
+    const q=document.getElementById('q').value.trim().toLowerCase(), o=document.getElementById('org').value, w=document.getElementById('who').value;
+    const n=t=>K.filter(k=>k.t.includes(t)).length;
+    document.querySelectorAll('#tabs button').forEach(b=>{
+      const c=n(b.dataset.t); b.classList.toggle('on',b.dataset.t===tab);
+      b.innerHTML=b.textContent.replace(/\s*\d+$/,'').trim()+(c && b.dataset.t==='mine'?' <span class="n">'+c+'</span>':'');
+    });
+    const m=n('mine'); document.getElementById('sub').textContent = m ? (m===1?'1 klus wacht op jou':m+' klussen wachten op jou') : 'Niets wacht op jou';
+    const rows=K.filter(k=>k.t.includes(tab) && (!o||k.org===o) && (!w||k.who.includes(w)) && (!q||k.proj.toLowerCase().includes(q)));
+    const L=document.getElementById('list');
+    if(!rows.length){ L.innerHTML='<div class="empty">'+(q||o||w?'Geen klus gevonden.':'Hier staat nu niets.')+'</div>'; return; }
+    L.innerHTML=rows.map(k=>`<a class="arow" href="../alexandra/${k.href||'klus.html'}" data-page="${k.page||'klus'}">
+        <span class="pm" style="background:${k.c}">${k.pm}</span>
+        <div class="b"><div class="t">${k.proj} <span class="pill ${pillOf[k.fix]}" style="margin-left:6px">${k.fix}</span></div>
+          <div class="m">${k.org} · ${k.place} · ${k.when}</div>
+          <div class="m">${k.role}</div>${whoLine(k.who)}</div>
+        <div class="r"><div class="stt"><b>${k.st}</b>${k.sm}${k.more?'<div class="more">'+k.more+'</div>':''}</div><span class="btn sm">${k.btn}</span></div>
+      </a>`).join('');
+  }
+  document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw();});
+  document.getElementById('q').addEventListener('input',draw);
+  document.getElementById('org').addEventListener('change',draw);
+  document.getElementById('who').addEventListener('change',draw);
+  draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Te ondertekenen (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  .tabs2{display:flex;gap:4px;margin:0 0 12px;border-bottom:1px solid var(--line-2);overflow-x:auto;scrollbar-width:none}
+  .tabs2::-webkit-scrollbar{display:none}
+  .tabs2 button{border:0;background:none;padding:10px 12px;font:inherit;font-size:14px;color:var(--ink-2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;display:inline-flex;gap:6px;align-items:center;white-space:nowrap;flex:none}
+  .tabs2 button.on{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
+  .tabs2 .n{font-size:11px;background:var(--brand-soft);color:var(--brand);border-radius:99px;padding:1px 7px;font-weight:700}
+  .srow{display:flex;gap:14px;align-items:center;padding:14px 16px;border-top:1px solid var(--line-2)}
+  .srow:first-child{border-top:0}
+  .srow .sic{flex:none}
+  .srow .b{flex:1;min-width:0}
+  .srow .t{font-weight:600}
+  .srow .m{font-size:12px;margin-top:2px}
+  .srow .r{flex:none;text-align:right;font-size:13px;color:var(--ink-2);display:flex;gap:10px;align-items:center}
+  .srow .r .stt{white-space:nowrap}
+  .empty{display:flex;gap:10px;align-items:center;padding:18px 16px;color:var(--ink-2);font-size:14px}
+  .view{display:none}
+  .view.on{display:block}
+  .crumbs{margin-bottom:6px}
+  .signer{display:flex;gap:10px;align-items:center;padding:12px 16px;border-top:1px solid var(--line-2)}
+  .signer:first-of-type{border-top:0}
+  .signer .av{width:30px;height:30px;font-size:11px}
+  .signer .b{flex:1}
+  .signer .st2{font-size:13px;color:var(--ink-2)}
+  .doctext{padding:16px 20px;font-size:14px;line-height:1.6;color:var(--ink);overflow-wrap:anywhere}
+  .doctext h3{font-size:14px;margin:16px 0 4px}
+  .doctext h3:first-child{margin-top:0}
+  .doctext p{margin:0 0 8px}
+  .nob{white-space:nowrap}
+  .signbox{padding:16px}
+  .signbox .nm{font-size:15px;font-weight:600;margin-bottom:10px}
+  .signbox label{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
+  .signbox label input{margin-top:3px}
+  .signbox .rec{font-size:12px;color:var(--ink-2);margin:12px 0 14px;line-height:1.5}
+  .signbox .btn.full{width:100%;justify-content:center}
+  .signbox .no{display:block;margin:10px auto 0;text-align:center}
+  .notice{padding:12px 16px;margin-bottom:14px;border:1px solid var(--line-2);background:var(--sunken);font-size:13px}
+  @media (max-width:700px){#v-doc .pagehead{flex-wrap:wrap}#keepbtn{margin-left:0 !important;width:100%}.srow{flex-wrap:wrap}.srow .r{width:100%;justify-content:space-between;padding-left:46px;text-align:left}}
+</style>
+</head>
+<body class="e" data-party="bedrijf" data-page="tekenen" data-title="Te ondertekenen">
+<!--
+  G2 Te ondertekenen, met de pagina van een document (G2 5a).
+  - Tabs: Wacht op mij, Wacht op een ander, Getekend. Een tab toont zijn aantal alleen als er iets is.
+  - Per document: wat het is, van wie en waar het bij hoort, gevraagd op en geldig tot, en rechts de knop of de stand als gewone tekst.
+  - Verlopen: met de knop om een nieuw verzoek te vragen. Ingetrokken: alleen onder Getekend als je al had getekend.
+  - De pagina van een document: wie er tekent, het document in de maat van de app, en Ondertekenen met Ik teken niet eronder.
+    Rechtsboven Naar het dossier. Na het tekenen: Volgende om te tekenen, of Terug naar het project als er niets meer wacht.
+  - ?doc=vlad opent het document meteen, zoals vanuit het dossier.
+  - Getekend: Document bewaren is de knop van de pagina.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+
+      <div class="view on" id="v-list">
+        <div class="pagehead"><div><h1 style="display:flex;align-items:center">Te ondertekenen <span class="tip" tabindex="0" data-help="te-ondertekenen">?<span class="tipbox">Alles wat op jouw handtekening wacht, wat op een ander wacht en wat al getekend is. Tekenen doe je hier; vastleggen doe je in het dossier.</span></span></h1><div class="m" id="minecount"></div></div></div>
+        <div class="tabs2" id="tabs">
+          <button class="on" data-t="mine">Wacht op mij</button>
+          <button data-t="others">Wacht op een ander</button>
+          <button data-t="signed">Getekend</button>
+        </div>
+        <section class="card" id="list"></section>
+      </div>
+
+      <div class="view" id="v-doc">
+        <div class="crumbs"><button class="linkbtn" type="button" onclick="show('list')">← Te ondertekenen</button></div>
+        <div class="pagehead">
+          <div><h1 id="d-title"></h1><div class="m" id="d-sub"></div></div>
+          <div style="margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap" id="keepbtn"></div>
+        </div>
+        <div class="notice" id="docnote" hidden></div>
+        <section class="card">
+          <div class="ch"><h2>Wie er tekent</h2></div>
+          <div id="signers"></div>
+        </section>
+        <section class="card">
+          <div class="ch"><h2>Het document</h2><button class="btn sm" style="margin-left:auto" onclick="proefSay('Het document opent als pdf.')">Het document openen</button></div>
+          <div class="doctext" id="doctext"></div>
+        </section>
+        <section class="card" id="signcard">
+          <div class="ch"><h2>Ondertekenen</h2></div>
+          <div class="signbox">
+            <div class="nm">Pascal Meers</div>
+            <label><input type="checkbox" id="agree"> <span id="agreetext"></span></label>
+            <div class="rec">Kordis legt vast: je naam, het moment van tekenen en een vingerafdruk van precies deze tekst. Daarna verandert het document niet meer.</div>
+            <button class="btn primary full" id="signbtn" disabled onclick="sign()">Ondertekenen</button>
+            <button class="linkbtn no" type="button" onclick="document.getElementById('dlg-no').showModal()">Ik teken niet</button>
+          </div>
+        </section>
+      </div>
+
+      <dialog id="dlg-no" style="width:min(440px,92vw)">
+        <form method="dialog" style="padding:20px">
+          <h2 style="margin:0 0 4px">Ik teken niet</h2>
+          <p class="m" style="margin:0 0 12px" id="no-who">Alexandra ziet dat je niet tekent, met je reden.</p>
+          <textarea rows="3" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 12px;font:inherit" placeholder="Waarom teken je niet?"></textarea>
+          <div class="actions" style="margin-top:14px;justify-content:flex-end"><button class="btn ghost" value="cancel">Annuleren</button><button class="btn primary" value="ok" onclick="proefSay(DOCS[cur].first + ' krijgt bericht dat je niet tekent.')">Ik teken niet</button></div>
+        </form>
+      </dialog>
+
+      <div class="dev"><b>Hoe Te ondertekenen werkt</b>
+        <ul>
+          <li>Alles wat op jouw handtekening wacht, wat op een ander wacht, en wat al getekend is.</li>
+          <li>Bij Wacht op een ander staat Herinner bij wie het verzoek deed.</li>
+          <li>Lezen en tekenen opent het document: wie er tekent, de tekst, en Ondertekenen. Vink eerst aan dat je hebt gelezen.</li>
+          <li>Bij elk document staat Naar het dossier: het dossier waar het bij hoort.</li>
+          <li>Na het tekenen staat Document bewaren rechtsboven: het document met de bewijsbladen. Wacht er nog iets op jou, dan staat er Volgende om te tekenen; anders Terug naar het project.</li>
+          <li>Proefgegevens (vandaag ma 4 jan): de opdrachtbevestiging van Vlad Crew voor Andre Rieu wacht op jou. Die van Mark Jansen voor Andre Rieu wacht op Mark. Zijn dossier voor Festival Zuid komt hier pas na Vastleggen en laten tekenen.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script>
+  const DOC='<span class="sic" style="background:var(--brand-soft);color:var(--brand)"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg></span>';
+  const PEN='<span class="sic" style="background:var(--lila-bg);color:var(--lila)"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span>';
+  // De documenten met een eigen pagina. Elk hoort bij een dossier.
+  const DOCS = {
+    vlad: { title: 'Opdrachtbevestiging', sub: 'Vlad Crew · Andre Rieu · Podiumbouwer, za 16 jan 2027 · 3 mensen', first: 'Alexandra', dossier: '../bedrijf/dossier.html?d=vlad', project: ['Andre Rieu', '../bedrijf/project-opzet.html', 'project-opzet'],
+      agree: 'Ik heb de opdrachtbevestiging gelezen en teken namens Meers EventSupport.',
+      signers: [['PM', 'Pascal Meers', 'namens Meers EventSupport', null], ['AV', 'Alexandra Vlad', 'namens Vlad Crew', 'Getekend op 3 jan 2027']],
+      text: `<h3>1. De opdracht</h3><p>Vlad Crew levert 3 mensen als Podiumbouwer voor Andre Rieu in het MECC, Maastricht, op <span class="nob">zaterdag 16 januari 2027</span>, in de shifts die bij deze klus staan. Vlad Crew kiest en stuurt haar eigen mensen aan.</p><h3>2. Prijs en betaling</h3><p>De prijzen per persoon uit de vaste afspraak Podiumbouw met Vlad Crew, getekend op 14 oktober 2026. Vlad Crew stuurt zelf een factuur. Betaling binnen 30 dagen.</p><h3>3. Uitvoering</h3><p>Vlad Crew bepaalt hoe haar mensen het werk uitvoeren, binnen de tijden van het evenement en de veiligheidsregels van het terrein. Ze mag een ander sturen die aan de eisen van de rol voldoet.</p><h3>4. Dossier</h3><p>Deze bevestiging hoort bij dossier <span style="overflow-wrap:anywhere">KD-2027-0027</span>.</p>` },
+    mark: { title: 'Opdrachtbevestiging', sub: 'Mark Jansen · Andre Rieu · Rigger, za 16 jan 2027', first: 'Mark', dossier: '../bedrijf/dossier.html?d=mark-ar', readonly: 'Je tekende op 2 jan 2027. Het wacht nog op Mark Jansen.',
+      signers: [['PM', 'Pascal Meers', 'namens Meers EventSupport', 'Getekend op 2 jan 2027'], ['MJ', 'Mark Jansen', 'Jansen Podiumbouw', 'Nog niet getekend']],
+      text: `<h3>1. De opdracht</h3><p>De opdrachtnemer werkt als Rigger voor Andre Rieu in het MECC, Maastricht, op <span class="nob">zaterdag 16 januari 2027</span>, in de shift die bij deze klus staat.</p><h3>2. Prijs en betaling</h3><p>€ 44,00 per uur, met de toeslagen uit de vaste afspraak Podiumbouw. De opdrachtnemer stuurt zelf een factuur. Betaling binnen 30 dagen.</p><h3>3. Uitvoering</h3><p>De opdrachtnemer bepaalt zelf hoe hij het werk uitvoert, binnen de tijden van het evenement en de veiligheidsregels van het terrein.</p><h3>4. Dossier</h3><p>Deze bevestiging hoort bij dossier <span style="overflow-wrap:anywhere">KD-2027-0026</span>.</p>` },
+  };
+  const R={
+    mine:[['Opdrachtbevestiging','Vlad Crew · Andre Rieu · 3 mensen','Gevraagd op 3 jan 2027, geldig tot 10 jan 2027','<button class="btn primary sm" onclick="open1(\'vlad\')">Lezen en tekenen</button>','vlad']],
+    others:[['Opdrachtbevestiging','Mark Jansen · Andre Rieu','Gevraagd op 2 jan 2027, geldig tot 9 jan 2027','<span class="stt">Wacht op Mark Jansen</span><button class="btn sm" onclick="open1(\'mark\')">Bekijken</button><button class="btn sm" onclick="proefSay(\'Mark krijgt een herinnering.\')">Herinner</button>','mark'],
+            ['RI&amp;E Festival Zuid','Document van het project Festival Zuid','Gevraagd op 4 jan 2027, geldig tot 15 jan 2027','<span class="stt">Wacht op 3 van 6</span><button class="btn sm" onclick="proefSay(\'De 3 die nog niet tekenden krijgen een herinnering.\')">Herinner</button>']],
+    signed:[['Opdrachtbevestiging','Kees Bos · Kerstmarkt Noord','Getekend op 8 dec 2026','<button class="btn sm" onclick="proefSay(\'Het document met de bewijsbladen opent.\')">Bekijken</button>'],
+            ['Vaste afspraak Podiumbouw','Vlad Crew · Alexandra Vlad','Getekend op 14 okt 2026','<button class="btn sm" onclick="proefSay(\'Het document met de bewijsbladen opent.\')">Bekijken</button>'],
+            ['Vaste afspraak Podiumbouw','Sven de Vries · De Vries Techniek · € 42,50 per uur','Getekend op 12 sep 2026','<button class="btn sm" onclick="proefSay(\'Het document met de bewijsbladen opent.\')">Bekijken</button>'],
+            ['Vaste afspraak Heftruck','Kees Bos','Getekend op 2 sep 2026','<button class="btn sm" onclick="proefSay(\'Het document met de bewijsbladen opent.\')">Bekijken</button>'],
+            ['Opdrachtbevestiging','Kees Bos · Zomerfeest','Getekend op 28 jun 2026 · daarna ingetrokken','<span class="stt">Ingetrokken</span><button class="btn sm" onclick="proefSay(\'Het document met de bewijsbladen opent.\')">Bekijken</button>']]
+  };
+  const EMPTY={mine:'Er wacht niets op je handtekening.',others:'Er wacht niets op de handtekening van een ander.',signed:'Je hebt nog niets getekend.'};
+  let tab='mine', cur=null;
+  function counts(){
+    document.querySelectorAll('#tabs button').forEach(b=>{ let n=b.querySelector('.n'); const k=R[b.dataset.t].length; if(!k){ n&&n.remove(); return; } if(!n){ n=document.createElement('span'); n.className='n'; b.appendChild(n); } n.textContent=k; });
+    document.getElementById('minecount').textContent = R.mine.length ? (R.mine.length===1 ? '1 wacht op jou' : R.mine.length+' wachten op jou') : 'Niets wacht op jou';
+  }
+  function draw(t){tab=t; const rows=R[t]; document.getElementById('list').innerHTML=rows.length?rows.map(r=>`<div class="srow">${t==='mine'?PEN:DOC}<div class="b"><div class="t">${r[0]}</div><div class="m">${r[1]}</div><div class="m">${r[2]}</div></div><div class="r">${r[3]}</div></div>`).join(''):`<div class="empty">${PEN}${EMPTY[t]}</div>`;}
+  document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button'); if(!b) return; document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b)); draw(b.dataset.t);};
+  function show(v){document.getElementById('v-list').classList.toggle('on',v==='list'); document.getElementById('v-doc').classList.toggle('on',v==='doc'); if(v==='list'){counts(); draw(tab);} scrollTo(0,0);}
+  function open1(k){
+    const d=DOCS[k]; cur=k;
+    document.getElementById('d-title').textContent=d.title;
+    document.getElementById('d-sub').textContent=d.sub;
+    document.getElementById('signers').innerHTML=d.signers.map((s,i)=>`<div class="signer"><span class="av av-sky">${s[0]}</span><div class="b"><div class="t">${s[1]}</div><div class="m">${s[2]}</div></div><span class="st2"${i===0?' id="st-me"':''}>${s[3]||'Nog niet getekend'}</span></div>`).join('');
+    document.getElementById('doctext').innerHTML=d.text;
+    const done=d.readonly||d.signed;
+    document.getElementById('signcard').hidden=!!done;
+    const n=document.getElementById('docnote'); n.hidden=!done; n.textContent=d.readonly||d.signedNote||'';
+    document.getElementById('agree').checked=false; document.getElementById('signbtn').disabled=true;
+    document.getElementById('agreetext').textContent=d.agree||'';
+    document.getElementById('no-who').textContent=d.first+' ziet dat je niet tekent, met je reden.';
+    keep(d);
+    show('doc');
+  }
+  function keep(d){
+    let h=`<a class="btn" href="${d.dossier}" data-page="dossier">Naar het dossier</a>`;
+    if(d.signed){
+      h+=`<button class="btn" onclick="proefSay('Het document met de bewijsbladen wordt een pdf.')">Document bewaren</button>`;
+      h+= R.mine.length ? `<button class="btn primary" onclick="open1('${R.mine[0][4]}')">Volgende om te tekenen</button>` : (d.project ? `<a class="btn primary" href="${d.project[1]}" data-page="${d.project[2]}">Terug naar het project</a>` : '');
+    } else if(d.readonly) h+=`<button class="btn primary" onclick="proefSay('Het document met de bewijsbladen wordt een pdf.')">Document bewaren</button>`;
+    document.getElementById('keepbtn').innerHTML=h;
+  }
+  document.getElementById('agree').onchange=e=>document.getElementById('signbtn').disabled=!e.target.checked;
+  function sign(){
+    const d=DOCS[cur];
+    d.signed=true; d.signers[0][3]='Getekend op 4 jan 2027';
+    document.getElementById('st-me').textContent='Getekend op 4 jan 2027';
+    document.getElementById('signcard').hidden=true;
+    const others=d.signers.slice(1).every(s=>s[3]&&s[3].startsWith('Getekend'));
+    d.signedNote = others ? 'Je hebt getekend. Iedereen heeft nu getekend; het document hoort bij het dossier.' : 'Je hebt getekend. Het wacht nog op '+d.signers[1][1]+'.';
+    const n=document.getElementById('docnote'); n.hidden=false; n.textContent=d.signedNote;
+    const row=R.mine.find(r=>r[4]===cur); R.mine=R.mine.filter(r=>r[4]!==cur);
+    if(row) R.signed.unshift([row[0],row[1],'Getekend op 4 jan 2027','<button class="btn sm" onclick="proefSay(\'Het document met de bewijsbladen opent.\')">Bekijken</button>']);
+    counts(); keep(d);
+    proefSay('Je hebt getekend.');
+  }
+  counts(); draw('mine');
+  const start=new URLSearchParams(location.search).get('doc'); if(start&&DOCS[start]) open1(start);
+</script>
+</body>
+</html>

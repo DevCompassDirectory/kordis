@@ -554,6 +554,7 @@ Punt 11 tot en met 14 sluiten open keuze 3, 11, 12 en 13 uit KORDIS-FLOWS hoofds
 34. De kern kost 49,50 euro per maand, zonder btw. Het jaarplan blijft twaalf maanden voor de prijs van tien.
 35. De planner doet alles vanuit het project, in een makkelijke flow zonder veel losse pagina's. De uitvraag hoort bij het project.
 36. Bij de eigen agenda twee kanten op kiest de gebruiker welke van zijn agenda's meetellen.
+37. Google en Outlook koppel je, twee kanten op: wat in je gekozen agenda's staat maakt je bezet, en een geaccepteerde klus komt in je agenda. iCloud gaat via een adres (28-12, vervangt de keuze van 24-12 dat er geen koppeling komt).
 
 De volledige lijst van 19-12, met 56 punten, staat in `paginas/01-open-punten.md` hoofdstuk 5.
 

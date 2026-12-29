@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Te ondertekenen (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  .tabs2{display:flex;gap:4px;margin:0 0 12px;border-bottom:1px solid var(--line-2);overflow-x:auto;scrollbar-width:none}
+  .tabs2::-webkit-scrollbar{display:none}
+  .tabs2 button{border:0;background:none;padding:10px 12px;font:inherit;font-size:14px;color:var(--ink-2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;display:inline-flex;gap:6px;align-items:center;white-space:nowrap;flex:none}
+  .tabs2 button.on{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
+  .tabs2 .n{font-size:11px;background:var(--brand-soft);color:var(--brand);border-radius:99px;padding:1px 7px;font-weight:700}
+  .srow{display:flex;gap:14px;align-items:center;padding:14px 16px;border-top:1px solid var(--line-2)}
+  .srow:first-child{border-top:0}
+  .srow .sic{flex:none}
+  .srow .b{flex:1;min-width:0}
+  .srow .t{font-weight:600}
+  .srow .m{font-size:12px;margin-top:2px}
+  .srow .r{flex:none;text-align:right;font-size:13px;color:var(--ink-2);display:flex;gap:10px;align-items:center}
+  .srow .r .stt{white-space:nowrap}
+  .empty{display:flex;gap:10px;align-items:center;padding:18px 16px;color:var(--ink-2);font-size:14px}
+  .view{display:none}
+  .view.on{display:block}
+  .crumbs{margin-bottom:6px}
+  .signer{display:flex;gap:10px;align-items:center;padding:12px 16px;border-top:1px solid var(--line-2)}
+  .signer:first-of-type{border-top:0}
+  .signer .av{width:30px;height:30px;font-size:11px}
+  .signer .b{flex:1}
+  .signer .st2{font-size:13px;color:var(--ink-2)}
+  @media (max-width:700px){.signer{flex-wrap:wrap}.signer .b{min-width:0}.signer .st2{flex-basis:100%;padding-left:40px;margin-top:-6px}}
+  .doctext{padding:16px 20px;font-size:14px;line-height:1.6;color:var(--ink);overflow-wrap:anywhere}
+  .doctext h3{font-size:14px;margin:16px 0 4px}
+  .doctext h3:first-child{margin-top:0}
+  .doctext p{margin:0 0 8px}
+  .nob{white-space:nowrap}
+  .signbox{padding:16px}
+  .signbox .nm{font-size:15px;font-weight:600;margin-bottom:10px}
+  .signbox label{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
+  .signbox label input{margin-top:3px}
+  .signbox .rec{font-size:12px;color:var(--ink-2);margin:12px 0 14px;line-height:1.5}
+  .signbox .btn.full{width:100%;justify-content:center}
+  .signbox .no{display:block;margin:10px auto 0;text-align:center}
+  .notice{padding:12px 16px;margin-bottom:14px;border:1px solid var(--tint-line);background:var(--tint);font-size:13.5px;border-radius:12px}
+  .notice[hidden],#signcard[hidden]{display:none}
+  /* Vensters in het patroon van het bedrijf: dialog > .dh / .db / .df */
+  body.e .vdlg .db{color:var(--ink-2)}
+  body.e .vdlg .field input,body.e .vdlg .field textarea{width:100%;border:1px solid #d6d1c5;border-radius:9px;padding:8px 10px;font:inherit;font-size:14px;background:#fff;color:var(--ink)}
+  body.e .vdlg .field .dd{display:block}
+  body.e .vdlg .field .dd > button{width:100%;justify-content:space-between}
+  body.e .vdlg .field .dd .popmenu{left:0;right:auto;min-width:100%}
+  body.e .vdlg .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+  body.e .vdlg .note{font-size:13px;color:var(--ink-3);margin:-4px 0 12px}
+  body.e .vdlg .note.hl{color:var(--ink);background:var(--brand-soft);border-radius:8px;padding:8px 10px;margin:4px 0 12px}
+  body.e .vdlg .opt{align-items:flex-start;cursor:pointer}
+  body.e .vdlg .opt b{color:var(--ink);font-weight:600}
+  body.e .vdlg .pdm{color:var(--ink-3);font-size:13px}
+  body.e .vdlg input[type=radio],body.e .vdlg input[type=checkbox]{margin-top:3px;accent-color:var(--brand);flex:none}
+  body.e .vdlg .lst{margin:0 0 12px;padding:0;list-style:none;font-size:14px}
+  body.e .vdlg .lst li{padding:8px 0;border-top:1px solid var(--line-2)}
+  body.e .vdlg .lst li:first-child{border-top:0}
+  body.e .vdlg .lst b{display:block;color:var(--ink);font-weight:600;font-size:13px}
+  body.e .vdlg .dh .tip{margin-left:6px}
+  @media (max-width:520px){body.e .vdlg .two{grid-template-columns:minmax(0,1fr)}}
+
+  @media (max-width:700px){.srow{flex-wrap:wrap}.srow .r{width:100%;justify-content:space-between;padding-left:46px;text-align:left}}
+</style>
+</head>
+<body class="e" data-party="sven" data-page="tekenen" data-title="Te ondertekenen">
+<!--
+  G2 Te ondertekenen, voor Sven. Zelfde pagina als bij het bedrijf.
+  - Wacht op mij: de opdrachtbevestiging van Andre Rieu (Meers tekende al) en de vaste afspraak met Licht & Co.
+  - Tekenen hoort bij het dossier. De klus gaat ook door zonder handtekening; dat staat erbij.
+  - De pagina van een document opent ook rechtstreeks (#doc), vanaf de klus.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+
+      <div class="view on" id="v-list">
+        <div class="pagehead"><div><h1 style="display:flex;align-items:center">Te ondertekenen <span class="tip" tabindex="0" data-help="tekenen-lijst">?<span class="tipbox">Wat op je handtekening wacht, wat op een ander wacht, en wat al getekend is. Tekenen hoort bij je dossier; je klus gaat ook door zonder.</span></span></h1><div class="m">2 wachten op jou</div></div></div>
+        <div class="tabs2" id="tabs">
+          <button class="on" data-t="mine">Wacht op mij <span class="n">2</span></button>
+          <button data-t="others">Wacht op een ander <span class="n">1</span></button>
+          <button data-t="signed">Getekend <span class="n">3</span></button>
+        </div>
+        <section class="card" id="list"></section>
+      </div>
+
+      <div class="view" id="v-doc">
+        <div class="crumbs"><button class="linkbtn" type="button" onclick="back()">← Te ondertekenen</button></div>
+        <div class="pagehead">
+          <div><h1 id="d-title"></h1><div class="m" id="d-sub"></div></div>
+          <div style="margin-left:auto" id="keepbtn"></div>
+        </div>
+        <div class="notice" id="docnote" hidden></div>
+        <section class="card">
+          <div class="ch"><h2>Wie er tekent</h2></div>
+          <div id="d-signers"></div>
+        </section>
+        <section class="card">
+          <div class="ch"><h2>Het document</h2><button class="btn sm" style="margin-left:auto" type="button" onclick="proefSay('Het document opent als pdf.')">Als pdf openen</button></div>
+          <div class="doctext" id="d-text"></div>
+        </section>
+        <section class="card" id="signcard">
+          <div class="ch"><h2>Ondertekenen <span class="tip" tabindex="0" data-help="document-tekenen">?<span class="tipbox">Kordis legt je naam, het moment en een vingerafdruk van precies deze tekst vast. Daarna verandert het document niet meer.</span></span></h2></div>
+          <div class="signbox">
+            <div class="nm">Sven de Vries</div>
+            <label><input type="checkbox" id="agree"> <span id="d-agree"></span></label>
+            <div class="rec">Kordis legt vast: je naam, het moment van tekenen en een vingerafdruk van precies deze tekst. Daarna verandert het document niet meer.</div>
+            <button class="btn primary full" id="signbtn" type="button" disabled onclick="sign()">Ondertekenen</button>
+            <button class="linkbtn no" type="button" data-dlg="dlg-no">Ik teken niet</button>
+          </div>
+        </section>
+      </div>
+
+      <dialog id="dlg-no" class="vdlg" style="width:min(480px,92vw)"><div class="dh">Ik teken niet <span class="tip" tabindex="0" data-help="ik-teken-niet">?<span class="tipbox">Het bedrijf ziet dat je niet tekent, met je reden. Je klus blijft staan.</span></span></div><div class="db">
+        <p id="no-p"></p>
+        <label class="field"><span>Waarom teken je niet?</span><textarea id="no-t" rows="3"></textarea></label>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="no-ok" disabled>Ik teken niet</button></div></dialog>
+
+      <div class="dev"><b>Hoe Te ondertekenen werkt</b>
+        <ul>
+          <li>Alles wat op jouw handtekening wacht, wat op een ander wacht, en wat al getekend is.</li>
+          <li>Tekenen hoort bij je dossier. Je klus gaat ook door zonder; het dossier is werk van het bedrijf.</li>
+          <li>Lezen en tekenen opent het document: wie er tekent, de tekst, en Ondertekenen. Vink eerst aan dat je hebt gelezen.</li>
+          <li>Na het tekenen staat Document bewaren rechtsboven: het document met de bewijsbladen.</li>
+          <li>Elk document opent op deze pagina: de opdrachtbevestiging van Meers (#doc, vanaf de klus) en de vaste afspraak met Licht &amp; Co (#lc), en wat al getekend is met Bekijken. Ik teken niet vraagt een reden; Versturen staat uit tot je iets schrijft.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script>
+  // Een knop met data-dlg opent dat venster; data-close (proef.js) sluit het.
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-dlg]'); if (!b) return; e.preventDefault(); const d = document.getElementById(b.dataset.dlg); if (d) d.showModal(); });
+
+  const DOC='<span class="sic"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg></span>';
+  const PEN='<span class="sic"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span>';
+  const SV=['SV','av-sky','Sven de Vries','De Vries Podiumtechniek'];
+  // De documenten. Een document opent op de pagina zelf; #doc en #lc openen er een rechtstreeks.
+  const D={
+    ar:{ t:'Opdrachtbevestiging', sub:'Meers EventSupport · Andre Rieu · Podiumbouwer, ma 11 tot wo 13 jan 2027', org:'Meers EventSupport', other:['PM','av-brand','Pascal Meers','namens Meers EventSupport','Getekend op 4 jan 2027'], me:null,
+      agree:'Ik heb de opdrachtbevestiging gelezen en teken als De Vries Podiumtechniek.', note:'Jullie hebben allebei getekend. De opdrachtbevestiging hoort nu bij je dossier.', klus:'Je klus blijft staan',
+      text:'<h3>1. De opdracht</h3><p>De opdrachtnemer bouwt als Podiumbouwer mee aan de podia van Andre Rieu in het MECC, Maastricht, van <span class="nob">maandag 11 januari 2027</span> tot en met <span class="nob">woensdag 13 januari 2027</span>, in de shifts van 08:00 tot 18:00.</p><h3>2. Prijs en betaling</h3><p>€&nbsp;40,00 per uur, met de toeslagen uit de vaste afspraak Podium en heftruck. Reiskosten €&nbsp;0,23 per km. De opdrachtnemer stuurt zelf een factuur. Betaling binnen 14 dagen.</p><h3>3. Uitvoering</h3><p>De opdrachtnemer bepaalt zelf hoe hij het werk uitvoert, binnen de tijden van het evenement en de veiligheidsregels van het MECC. Hij mag een ander voorstellen die aan de eisen van de rol voldoet.</p><h3>4. Dossier</h3><p>Deze bevestiging hoort bij dossier <span style="overflow-wrap:anywhere">KD-2027-0024-AR-PODIUM-SVENDEVRIES</span>.</p>' },
+    lc:{ t:'Vaste afspraak Weekend en festivals', sub:'Licht &amp; Co · Podiumbouwer · geldt vanaf 1 feb 2027', org:'Licht &amp; Co', other:['MH','av-pink','Mo Haddou','namens Licht &amp; Co','Getekend op 4 jan 2027'], me:null,
+      agree:'Ik heb de vaste afspraak gelezen en teken als De Vries Podiumtechniek.', note:'Jullie hebben allebei getekend. De vaste afspraak geldt vanaf 1 feb 2027 voor nieuwe klussen bij Licht &amp; Co.', klus:'Lichtfestival gaat door met de voorwaarden van nu',
+      text:'<h3>1. Voor wie en wat</h3><p>Deze afspraak geldt voor klussen van De Vries Podiumtechniek bij Licht &amp; Co als Podiumbouwer, vanaf <span class="nob">1 februari 2027</span>, tot een van beiden hem beëindigt.</p><h3>2. Prijs en betaling</h3><p>€&nbsp;42,00 per uur, zonder btw. Nacht + 30%. Reiskosten €&nbsp;0,23 per km. De opdrachtnemer stuurt zelf een factuur. Betaling binnen 14 dagen.</p><h3>3. Uitvoering</h3><p>De opdrachtnemer bepaalt zelf hoe hij het werk uitvoert, binnen de tijden van het evenement en de veiligheidsregels van de plek. Per klus volgt een opdrachtbevestiging.</p><h3>4. Beëindigen</h3><p>Beëindigen geldt voor nieuwe klussen. Lopende klussen houden deze afspraak.</p>' },
+    nc:{ t:'Opdrachtbevestiging', sub:'Podium Oost · Nieuwjaarsconcert · Podiumbouwer, za 2 jan 2027', org:'Podium Oost', other:['KB','av-lila','Karin de Boer','namens Podium Oost','Getekend op 30 dec 2026'], me:'Getekend op 30 dec 2026',
+      text:'<h3>1. De opdracht</h3><p>De opdrachtnemer bouwt als Podiumbouwer mee aan het Nieuwjaarsconcert in Zwolle op <span class="nob">zaterdag 2 januari 2027</span>.</p><h3>2. Prijs en betaling</h3><p>Volgens de vaste afspraak Podiumbouw. De opdrachtnemer stuurt zelf een factuur.</p>' },
+    pe:{ t:'Vaste afspraak Podium en heftruck', sub:'Meers EventSupport · Podiumbouwer en Heftruckchauffeur · geldt vanaf 1 nov 2026', org:'Meers EventSupport', other:['PM','av-brand','Pascal Meers','namens Meers EventSupport','Getekend op 2 nov 2026'], me:'Getekend op 2 nov 2026',
+      text:'<h3>1. Voor wie en wat</h3><p>Klussen als Podiumbouwer en Heftruckchauffeur bij Meers EventSupport, vanaf <span class="nob">1 november 2026</span>.</p><h3>2. Prijs en betaling</h3><p>€&nbsp;40,00 per uur, zonder btw. Avond, nacht en weekend + 25%. Reiskosten €&nbsp;0,23 per km. Betaling binnen 14 dagen.</p>' },
+    pb:{ t:'Vaste afspraak Podiumbouw', sub:'Podium Oost · Podiumbouwer · geldt vanaf 1 jul 2026', org:'Podium Oost', other:['KB','av-lila','Karin de Boer','namens Podium Oost','Getekend op 28 jun 2026'], me:'Getekend op 28 jun 2026',
+      text:'<h3>1. Voor wie en wat</h3><p>Klussen als Podiumbouwer bij Podium Oost, vanaf <span class="nob">1 juli 2026</span>.</p><h3>2. Prijs en betaling</h3><p>€&nbsp;38,00 per uur, zonder btw. Weekend + 20%. Betaling binnen 30 dagen.</p>' },
+  };
+  const R={
+    mine:[['ar','Opdrachtbevestiging','Meers EventSupport · Andre Rieu','Meers tekende op 4 jan 2027 · tekenen kan tot 11 jan 2027'],
+          ['lc','Vaste afspraak Weekend en festivals','Licht &amp; Co · Mo Haddou','Mo Haddou tekende op 4 jan 2027 · tekenen kan tot 18 jan 2027']],
+    others:[[null,'Opdrachtbevestiging','Meers EventSupport · Theater Tour','Jij tekende op 2 jan 2027 · Meers kan tekenen tot 9 jan 2027']],
+    signed:[['nc','Opdrachtbevestiging','Podium Oost · Nieuwjaarsconcert','Getekend op 30 dec 2026'],
+            ['pe','Vaste afspraak Podium en heftruck','Meers EventSupport · Pascal Meers','Getekend op 2 nov 2026'],
+            ['pb','Vaste afspraak Podiumbouw','Podium Oost · Karin de Boer','Getekend op 28 jun 2026']]
+  };
+  const EMPTY={mine:'Er wacht niets op je handtekening.',others:'Er wacht niets op de handtekening van een ander.',signed:'Je hebt nog niets getekend.'};
+  let tab='mine', cur=null;
+  function counts(){ ['mine','others','signed'].forEach(t=>document.querySelector('#tabs [data-t="'+t+'"] .n').textContent=R[t].length); const n=R.mine.length; document.querySelector('#v-list .pagehead .m').textContent=n===0?'Er wacht niets op jou':n===1?'1 wacht op jou':n+' wachten op jou'; }
+  function draw(){ const rows=R[tab]; document.getElementById('list').innerHTML=rows.length?rows.map(r=>`<div class="srow">${tab==='mine'?PEN:DOC}<div class="b"><div class="t">${r[1]}</div><div class="m">${r[2]}</div><div class="m">${r[3]}</div></div><div class="r">${tab==='mine'?`<button class="btn primary sm" type="button" onclick="show('${r[0]}')">Lezen en tekenen</button>`:r[0]?`<button class="btn sm" type="button" onclick="show('${r[0]}')">Bekijken</button>`:'<span class="stt">Wacht op Meers EventSupport</span>'}</div></div>`).join(''):`<div class="empty">${PEN}${EMPTY[tab]}</div>`; counts(); }
+  document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button'); if(!b) return; tab=b.dataset.t; document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b)); draw();};
+  const signer=(a,st,id)=>`<div class="signer"><span class="av ${a[1]}">${a[0]}</span><div class="b"><div class="t">${a[2]}</div><div class="m">${a[3]}</div></div><span class="st2"${id?' id="'+id+'"':''}>${st}</span></div>`;
+  function show(k){
+    const d=D[k]; if(!d) return; cur=k;
+    document.getElementById('d-title').innerHTML=d.t; document.getElementById('d-sub').innerHTML=d.sub; document.getElementById('d-text').innerHTML=d.text;
+    document.getElementById('d-signers').innerHTML=signer(d.other,d.other[4])+signer(SV,d.me||'Nog niet getekend','st-me');
+    const signed=!!d.me; document.getElementById('signcard').hidden=signed;
+    document.getElementById('keepbtn').innerHTML=signed?`<button class="btn" type="button" onclick="proefSay('Het document met de bewijsbladen wordt een pdf.')">Document bewaren</button>`:'';
+    const n=document.getElementById('docnote'); n.hidden=true;
+    if(!signed){ document.getElementById('d-agree').textContent=d.agree; const ag=document.getElementById('agree'); ag.checked=false; document.getElementById('signbtn').disabled=true; }
+    document.getElementById('v-list').classList.remove('on'); document.getElementById('v-doc').classList.add('on'); scrollTo(0,0);
+  }
+  function back(){ document.getElementById('v-doc').classList.remove('on'); document.getElementById('v-list').classList.add('on'); if(location.hash) history.replaceState(null,'',location.pathname); draw(); scrollTo(0,0); }
+  document.getElementById('agree').onchange=e=>document.getElementById('signbtn').disabled=!e.target.checked;
+  function sign(){
+    const d=D[cur]; if(!d||d.me) return; d.me='Getekend op 4 jan 2027';
+    const i=R.mine.findIndex(r=>r[0]===cur), r=R.mine.splice(i,1)[0]; R.signed.unshift([cur,r[1],r[2],'Getekend op 4 jan 2027']);
+    show(cur); const n=document.getElementById('docnote'); n.hidden=false; n.innerHTML=d.note;
+    proefSay('Getekend. '+d.org.replace('&amp;','&')+' krijgt een melding.');
+  }
+  document.getElementById('no-t').oninput=e=>document.getElementById('no-ok').disabled=!e.target.value.trim();
+  document.querySelector('[data-dlg="dlg-no"]').addEventListener('click',()=>{ const d=D[cur]; if(!d) return; document.getElementById('no-p').innerHTML=d.org+' ziet dat je niet tekent, met je reden. '+d.klus+'.'; });
+  document.getElementById('no-ok').onclick=()=>{ document.getElementById('dlg-no').close(); const d=D[cur]; if(!d) return; const i=R.mine.findIndex(r=>r[0]===cur); if(i>-1) R.mine.splice(i,1); back(); proefSay('Je tekent niet. '+d.org.replace('&amp;','&')+' krijgt een melding met je reden.'); };
+  const fromHash=()=>{ if(location.hash==='#doc') show('ar'); else if(location.hash==='#lc') show('lc'); };
+  draw(); fromHash();
+  addEventListener('hashchange',fromHash);
+</script>
+</body>
+</html>

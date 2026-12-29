@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Help (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+</head>
+<body class="e" data-party="bedrijf" data-page="help" data-title="Help">
+<!--
+  Help: de kennisbank, alleen voor wie is ingelogd. Elke partij ziet de artikelen voor zijn eigen rol.
+  - Bovenaan zoeken: elk woord moet ergens in het artikel staan, de titel telt het zwaarst. Met / spring je naar het zoekveld.
+  - Daaronder Begin hier en de onderwerpen. Een artikel heeft links de andere artikelen van het onderwerp, en Naar het scherm.
+  - Nieuwe opzet (29-12, alleen het bedrijf): bovenaan zoeken, het antwoord komt op de plek van het overzicht.
+    Het overzicht volgt de vier stappen van een project (Opzet, Uitvragen, Inplannen, Dossiers), daarna Rond je project
+    en Je bedrijf en je mensen. Rechts Nieuw in Kordis: vijf artikelen op volgorde. Een artikel: tekst in een leeskolom,
+    rechts In dit artikel, Zie ook en de rest van het onderwerp, onderaan Vorige en Volgende. Pijltjes en Enter in de
+    resultaten, Esc wist. De opzet staat in help.js.
+  - De artikelen staan in help/kb-bedrijf.js. Ze volgen de proef: wat in een scherm of notitie staat, staat ook hier.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap" id="kb"></div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script src="../help/kb-bedrijf.js"></script>
+<script src="../help.js"></script>
+</body>
+</html>

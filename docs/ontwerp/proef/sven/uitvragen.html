@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Uitvragen aan mij (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  .tabs2{display:flex;gap:4px;margin:0 0 12px;border-bottom:1px solid var(--line-2);overflow-x:auto;scrollbar-width:none}
+  .tabs2::-webkit-scrollbar{display:none}
+  .tabs2 button{border:0;background:none;padding:10px 12px;font:inherit;font-size:14px;color:var(--ink-2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+  .tabs2 button.on{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
+  .tabs2 .n{font-size:11px;background:var(--brand-soft);color:var(--brand);border-radius:99px;padding:1px 7px;font-weight:700}
+  .arow{display:flex;gap:14px;align-items:center;padding:14px 16px;border-top:1px solid var(--line-2);color:inherit;text-decoration:none}
+  .arow:first-child{border-top:0}
+  .arow:hover{background:var(--sunken)}
+  .arow .pm{width:36px;height:36px;border-radius:8px;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+  .arow .b{flex:1;min-width:0}
+  .arow .t{font-weight:600}
+  .arow .m{font-size:12px;margin-top:2px}
+  .arow .m2{font-size:12px;margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .arow .r{flex:none;display:flex;gap:12px;align-items:center}
+  .arow .r .stt{font-size:13px;color:var(--ink-2);white-space:nowrap;text-align:right}
+  .arow .r .stt b{display:block;color:var(--ink);font-weight:600}
+  .chip{font-size:12px;padding:2px 8px;border:1px solid var(--line-2);background:var(--sunken);white-space:nowrap}
+  .chip.y{border-color:var(--brand-soft);background:var(--brand-soft);color:var(--brand)}
+  .chip.n{color:var(--ink-3)}
+  .chip.q{border-style:dashed}
+  .soon{font-size:12.5px;font-weight:600;color:var(--brand);margin-bottom:2px}
+  body.e .chip{border-radius:99px;padding:2px 9px}
+  body.e .pagehead .m{margin-top:4px}
+  .empty{padding:22px 16px;color:var(--ink-2);font-size:14px;line-height:1.5}
+  @media (max-width:700px){.arow{flex-wrap:wrap;align-items:flex-start}.arow .r{width:100%;justify-content:space-between;align-items:flex-end;padding-left:50px;box-sizing:border-box}.arow .r .stt{text-align:left;white-space:normal;flex:1;min-width:0}.arow .r .btn{flex:none}}
+</style>
+</head>
+<body class="e" data-party="sven" data-page="uitvragen" data-title="Uitvragen">
+<!--
+  F7 Uitvragen aan mij.
+  - Tabs Open, Beantwoord, Afgerond (F7 3). Een tab toont zijn aantal alleen als er iets is.
+  - Per uitvraag: bedrijf en project met plaats, de shifts en de periode, wanneer het bedrijf terugkoppelt, de stand, en bij een ja tot wanneer hij vasthoudt.
+  - Per shift een chip met zijn antwoord, zodat hij zonder te openen ziet wat hij zei. Gestippeld: Ik kom erop terug.
+  - Een uitvraag waarvan de terugkoppeldag bijna om is en die nog geen antwoord heeft, staat bovenaan met Antwoord graag snel.
+  - Dit keer niet is een gewone uitkomst: geen rood. Akkoord is geen groen.
+  - Hij ziet nergens wie dezelfde uitvraag nog meer kreeg.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <div class="pagehead"><div><h1 style="display:flex;align-items:center">Uitvragen <span class="tip" tabindex="0" data-help="uitvragen-lijst">?<span class="tipbox">Alle vragen van bedrijven of je kunt, met je antwoord per shift. Een ja houd je een paar dagen vast; daarna vervalt hij vanzelf.</span></span></h1><div class="m" id="sub"></div></div></div>
+      <div class="tabs2" id="tabs">
+        <button class="on" data-t="open">Open</button>
+        <button data-t="done">Beantwoord</button>
+        <button data-t="closed">Afgerond</button>
+      </div>
+      <section class="card" id="list"></section>
+
+      <div class="dev"><b>Hoe Uitvragen werkt voor een zzp'er</b>
+        <ul>
+          <li><b>Open</b>: nog niet of deels beantwoord, of een shift is veranderd na zijn antwoord. <b>Beantwoord</b>: alles beantwoord, op een ja wacht hij op het bedrijf. <b>Afgerond</b>: er is niets meer open.</li>
+          <li><b>Je ja geldt tot</b>: zijn ja geldt zo lang als hij vasthoudt (Agenda, Dagen vasthouden). Daarna vervalt de ja vanzelf, met een melding een dag ervoor.</li>
+          <li><b>Ik kom erop terug</b>: hij staat al op iets anders dat nog niet vast is. Kordis vraagt het andere bedrijf of dat doorgaat; zodra het antwoordt, krijgt hij een melding.</li>
+          <li>Een regel openen gaat naar de uitvraag (F8). Na akkoord gaat hij naar de klus.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script>
+  // Sven's world is Monday 4 January 2027, as on his Startpunt.
+  const A = [
+    { tab:'open', soon:true, pm:'PO', c:'var(--sky)', org:'Podium Oost', proj:'Bouwbeurs Utrecht', place:'Utrecht', when:'do 14 en vr 15 jan · 2 shifts', back:'Podium Oost koppelt terug voor wo 6 jan',
+      st:'Wacht op jouw antwoord', chips:[['do 14 · 07:00 tot 17:00',''],['vr 15 · 18:00 tot 23:00','']], btn:'Beantwoorden', href:'uitvraag.html', page:'uitvraag' },
+    { tab:'open', pm:'FZ', c:'var(--pink)', org:'Meers EventSupport', proj:'Festival Zuid', place:'Eindhoven', when:'vr 15 tot zo 17 jan · 3 shifts', back:'Meers EventSupport koppelt terug voor ma 11 jan',
+      st:'Deels beantwoord', hold:'je ja geldt tot ma 18 jan', chips:[['vr 15 · ja','y'],['za 16 · ja','y'],['zo 17 · ik kom erop terug','q']], btn:'Verder', href:'uitvraag-festival.html', page:'uitvraag-festival' },
+    { tab:'done', pm:'BN', c:'var(--sky)', org:'Expo Events', proj:'Beurs Noord', place:'Groningen', when:'zo 17 jan · 1 shift', back:'Expo Events koppelt terug voor vr 8 jan',
+      st:'Wacht op Expo Events', hold:'je ja geldt tot di 12 jan', chips:[['zo 17 · ja','y']], btn:'Bekijken', href:'uitvraag.html', page:'uitvraag' },
+    { tab:'closed', pm:'AR', c:'var(--brand)', org:'Meers EventSupport', proj:'Andre Rieu', place:'Maastricht', when:'ma 11 tot wo 13 jan · 3 shifts', back:'',
+      st:'Akkoord op 3 shifts', note:'De klus staat bij je klussen', chips:[['ma 11 · ja','y'],['di 12 · ja','y'],['wo 13 · ja','y']], btn:'Naar de klus', href:'klus.html', page:'klus' },
+    { tab:'closed', pm:'KN', c:'var(--lila)', org:'Podium Oost', proj:'Kerstmarkt Noord', place:'Zwolle', when:'za 19 en zo 20 dec · 2 shifts', back:'',
+      st:'Dit keer niet', chips:[['za 19 · ja',''],['zo 20 · ja','']], btn:'Bekijken', href:'uitvraag.html', page:'uitvraag' },
+    { tab:'closed', pm:'VH', c:'var(--sky)', org:'Expo Events', proj:'Vakbeurs Horeca', place:'Amsterdam', when:'di 8 dec · 1 shift', back:'',
+      st:'Vervallen', note:'Je ja verviel op 5 dec zonder akkoord', chips:[['di 8 · ja','']], btn:'Bekijken', href:'uitvraag.html', page:'uitvraag' },
+    { tab:'closed', pm:'NG', c:'var(--pink)', org:'Event Groep', proj:'Nieuwjaarsgala', place:'Den Haag', when:'do 31 dec · 1 shift', back:'',
+      st:'Je kon niet', chips:[['do 31 · nee','n']], btn:'Bekijken', href:'uitvraag.html', page:'uitvraag' },
+  ];
+  let tab='open';
+  function draw(){
+    const cnt=t=>A.filter(a=>a.tab===t).length;
+    document.querySelectorAll('#tabs button').forEach(b=>{
+      const n=cnt(b.dataset.t); b.classList.toggle('on',b.dataset.t===tab);
+      b.innerHTML=b.textContent.replace(/\d+$/,'').trim()+(n && b.dataset.t!=='closed'?' <span class="n">'+n+'</span>':'');
+    });
+    const open=cnt('open');
+    document.getElementById('sub').textContent = open ? (open===1?'1 wacht op je antwoord':open+' wachten op je antwoord') : 'Niets wacht op je antwoord';
+    const rows=A.filter(a=>a.tab===tab);
+    const L=document.getElementById('list');
+    if(!rows.length){ L.innerHTML='<div class="empty">Hier staat nu niets.</div>'; return; }
+    L.innerHTML=rows.map(a=>`<a class="arow" href="../sven/${a.href}" data-page="${a.page}">
+        <span class="pm" style="background:${a.c}">${a.pm}</span>
+        <div class="b">${a.soon?'<div class="soon">Antwoord graag snel</div>':''}<div class="t">${a.proj}</div>
+          <div class="m">${a.org} · ${a.place} · ${a.when}</div>
+          <div class="m2">${a.chips.map(c=>`<span class="chip ${c[1]}">${c[0]}</span>`).join('')}</div></div>
+        <div class="r"><div class="stt"><b>${a.st}</b>${a.hold||a.note||a.back}</div><span class="btn sm">${a.btn}</span></div>
+      </a>`).join('');
+  }
+  document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw();});
+  draw();
+</script>
+</body>
+</html>

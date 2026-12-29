@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Meldingen (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  .trow{display:flex;align-items:center;gap:12px;margin:0 0 14px;border-bottom:1px solid var(--line-2)}
+  .tabs2{display:flex;gap:4px}
+  .tabs2 button{border:0;background:none;padding:10px 12px;font:inherit;font-size:14px;color:var(--ink-2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+  .tabs2 button.on{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
+  .tabs2 .n{font-size:11px;background:var(--brand-soft);color:var(--brand);border-radius:99px;padding:1px 7px;font-weight:700}
+  .tacts{margin-left:auto;display:flex;gap:16px;align-items:center;font-size:13px}
+  .tacts a{color:var(--brand);text-decoration:none}
+  .nrow{display:flex;gap:12px;align-items:flex-start;padding:13px 16px;border-top:1px solid var(--line-2);text-decoration:none;color:inherit;position:relative}
+  .nrow:first-of-type{border-top:0}
+  .nrow:hover{background:var(--sunken)}
+  .nrow .sic{flex:none;margin-top:1px}
+  .nrow .b{flex:1;min-width:0}
+  .nrow .t{font-size:14px;line-height:1.45}
+  .nrow .m{font-size:12px;margin-top:2px}
+  .nrow .tm{flex:none;font-size:12px;color:var(--ink-3);padding-top:2px}
+  .nrow .ud{flex:none;width:8px;height:8px;border-radius:50%;background:var(--brand);margin-top:7px}
+  .nrow.read .ud{visibility:hidden}
+  .nrow.read .t{color:var(--ink-2)}
+  .nrow:not(.read) .t{font-weight:500}
+  .empty{display:flex;gap:10px;align-items:center;padding:18px 16px;color:var(--ink-2);font-size:14px}
+  .mobpref{display:none;margin-top:4px;font-size:13px}
+  .mobpref a{color:var(--brand);text-decoration:none}
+  @media (max-width:700px){.tabs2 button{padding:10px 8px}.tacts{gap:10px}.tacts .pref{display:none}.mobpref{display:block}.nrow .tm{display:none}.nrow .m .tmm{display:inline}}
+  .tmm{display:none}
+  .prefw{display:inline-flex;align-items:center}
+  .mobpref .tip{vertical-align:-3px}
+</style>
+</head>
+<body class="e" data-party="bedrijf" data-page="meldingen" data-title="Meldingen">
+<!--
+  G3 Meldingen, met de soorten uit G3 10 (Planning).
+  - Per dag een kaart met de dag als kop, zoals Recent op het Startpunt. Tabs Alle meldingen en Ongelezen.
+  - Per melding: wat er gebeurde in een zin, bij welk project of welke persoon, en wanneer. Een termijn heeft een eigen teken (de klok).
+  - Alles gelezen en Meldingsvoorkeuren rechts op de regel van de tabs. Alles gelezen alleen als er iets ongelezen is.
+    Op een telefoon staat Meldingsvoorkeuren onder de lijst. Geen eigen knop rechtsboven.
+  - Een melding noemt nooit een uitkomst of een prijs.
+  - Een melding openen gaat naar de plek waar het om gaat en zet hem op gelezen.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <div class="pagehead"><div><h1>Meldingen</h1><div class="m" id="sub"></div></div></div>
+      <div class="trow">
+        <div class="tabs2" id="tabs"><button class="on" data-t="all">Alle meldingen</button><button data-t="unread">Ongelezen <span class="n" id="un"></span></button></div>
+        <div class="tacts"><button class="linkbtn" type="button" id="allread">Alles gelezen</button><span class="pref prefw"><a href="../bedrijf/instellingen.html">Meldingsvoorkeuren</a><span class="tip r" tabindex="0" data-help="meldingsvoorkeuren">?<span class="tipbox">Wat je wanneer krijgt, en of er ook een mail komt. Een melding noemt nooit een uitkomst of een prijs.</span></span></span></div>
+      </div>
+      <div id="days"></div>
+      <div class="mobpref"><a href="../bedrijf/instellingen.html">Meldingsvoorkeuren</a><span class="tip" tabindex="0" data-help="meldingsvoorkeuren">?<span class="tipbox">Wat je wanneer krijgt, en of er ook een mail komt. Een melding noemt nooit een uitkomst of een prijs.</span></span></div>
+
+      <div class="dev"><b>Hoe Meldingen werkt</b>
+        <ul>
+          <li>Een melding zegt wat er veranderde en waar het staat. Klik erop om erheen te gaan; hij is dan gelezen.</li>
+          <li>De bel bovenaan heeft het getal van wat ongelezen is, en een paneel met de laatste tien.</li>
+          <li>De berichten van een projectchat komen gebundeld: hooguit een melding per uur per chat.</li>
+          <li>Wat je wanneer krijgt, en of er ook een mail komt, stel je in bij Meldingsvoorkeuren.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script>
+  const IC={
+    ask:['var(--sky-bg)','var(--sky)','<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 11h6"/>'],
+    plan:['var(--brand-soft)','var(--brand)','<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>'],
+    doc:['var(--pink-bg)','var(--pink)','<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/>'],
+    sign:['var(--lila-bg)','var(--lila)','<path d="M4 20h4L19 9l-4-4L4 16z"/>'],
+    msg:['var(--sky-bg)','var(--sky)','<path d="M4 5h16v11H8l-4 4z"/>'],
+    clock:['var(--sunken)','var(--ink)','<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'],
+    net:['var(--brand-soft)','var(--brand)','<circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20a6 6 0 0 1 12 0M10 20a6 6 0 0 1 12 0"/>']
+  };
+  const N=[
+    ['Vandaag · ma 4 jan',[
+      ['msg','Nieuw in de chat van Festival Zuid.','2 berichten van Jeroen Kok en Anna Bakker','11:48','../bedrijf/project-chat.html',1],
+      ['ask','Alexandra Vlad gaf 4 namen voor de uitvraag.','Festival Zuid · Uitvragen','10:15','../bedrijf/project-uitvragen.html',0],
+      ['clock','De ja van Mark Jansen vervalt over twee dagen.','Festival Zuid · Inplannen','09:30','../bedrijf/project-inplannen.html',0],
+      ['ask','Lotte Licht vraagt andere voorwaarden voor de uitvraag.','Festival Zuid · Uitvragen','09:10','../bedrijf/project-uitvragen.html#lotte',1],
+      ['ask','Mark Jansen zei ja op 2 shifts.','Festival Zuid · Uitvragen','08:55','../bedrijf/project-uitvragen.html',1],
+      ['ask','Sven de Vries zei ja op 3 shifts, zo 17 jan met andere tijden.','Festival Zuid · Uitvragen','08:25','../bedrijf/project-uitvragen.html',1]]],
+    ['Gisteren · zo 3 jan',[
+      ['sign','Vlad Crew vraagt je handtekening voor een opdrachtbevestiging.','Andre Rieu · Te ondertekenen','16:20','../bedrijf/tekenen.html',0],
+      ['net','Vlad Crew stelde een vaste afspraak voor: Heftruck.','Alexandra Vlad','11:05','../bedrijf/persoon.html',1]]],
+    ['vr 1 jan',[
+      ['plan','Je opdrachtgever bevestigde Lowlands Opbouw. Het is geen optie meer.','Lowlands Opbouw · Opzet','10:00','../bedrijf/project-opzet.html',1],
+      ['clock','Het certificaat VCA Basis van je paspoort verloopt over 6 weken.','Paspoort','08:00','../bedrijf/paspoort.html',1],
+      ['net','Femke de Boer accepteerde je uitnodiging.','Netwerk','06:55','../bedrijf/netwerk.html',1]]]
+  ];
+  let tab='all';
+  function draw(){
+    const un=N.flatMap(d=>d[1]).filter(n=>!n[5]).length;
+    document.getElementById('un').textContent=un; document.getElementById('un').hidden=!un;
+    document.getElementById('allread').hidden=!un;
+    const bn=document.querySelector('#top .n'); if(bn){bn.textContent=un; bn.hidden=!un;}
+    document.getElementById('sub').textContent=un===0?'Alles gelezen':un===1?'1 ongelezen':un+' ongelezen';
+    const html=N.map(([day,rows],di)=>{const rs=rows.map((n,i)=>[n,i]).filter(([n])=>tab==='all'||!n[5]); if(!rs.length) return '';
+      return `<section class="card"><div class="ch"><h2>${day}</h2></div>`+rs.map(([n,i])=>{const c=IC[n[0]];return `<a class="nrow${n[5]?' read':''}" href="${n[4]}" data-d="${di}" data-i="${i}"><span class="sic" style="background:${c[0]};color:${c[1]}"><svg viewBox="0 0 24 24">${c[2]}</svg></span><div class="b"><div class="t">${n[1]}</div><div class="m">${n[2]}<span class="tmm"> · ${n[3]}</span></div></div><span class="tm">${n[3]}</span><span class="ud"></span></a>`}).join('')+'</section>';}).join('');
+    document.getElementById('days').innerHTML=html||`<section class="card"><div class="empty"><span class="sic" style="background:var(--brand-soft);color:var(--brand)"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span>${tab==='all'?'Geen meldingen.':'Je hebt alles gelezen.'}</div></section>`;
+  }
+  document.getElementById('days').onclick=e=>{const a=e.target.closest('.nrow'); if(!a) return; N[a.dataset.d][1][a.dataset.i][5]=1;};
+  document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button'); if(!b) return; tab=b.dataset.t; document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b)); draw();};
+  document.getElementById('allread').onclick=()=>{N.forEach(d=>d[1].forEach(n=>n[5]=1)); draw();};
+  draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Voorwaarden (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  .lay{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+  .sets{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px;align-items:center}
+  .sets button{height:34px;padding:0 14px;border:1px solid var(--line);background:#fff;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+  .sets button.on{background:var(--brand-soft);border-color:var(--brand);color:var(--brand);font-weight:600}
+  .sets .add{border-style:dashed;color:var(--brand)}
+  .fs{padding:16px;border-top:1px solid var(--line-2)}
+  .fs:first-of-type{border-top:0}
+  .fs h3{font-size:14px;margin:0 0 10px;display:flex;gap:8px;align-items:center}
+  .r2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .r3{display:grid;grid-template-columns:120px 1fr 1fr;gap:10px;align-items:center;margin-top:8px;font-size:14px}
+  .f input:not([type=checkbox]),.r3 input,.r3 select{width:100%;height:36px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit;background:#fff;color:var(--ink)}
+  .f textarea{height:auto;padding:8px 10px}
+  .f .dd,.r3 .dd{display:block;width:100%}.r3 .dd > button{width:100%;justify-content:space-between;height:36px}
+  .f .dd{display:block;width:100%}.f .dd > button{width:100%;justify-content:space-between;height:36px}
+  .eur{position:relative;display:block}
+  .eur input{padding-left:26px!important}
+  .eur::before{content:"€";position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--ink-2);font-size:14px;z-index:1}
+  .hint2{font-size:12px;color:var(--ink-2);margin-top:6px;line-height:1.5}
+  .meals{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+  .meals label{display:flex;gap:6px;align-items:center}
+  .prev{position:sticky;top:16px}
+  .prev .pv{padding:14px 16px;font-size:14px;line-height:1.6}
+  .prev .pv .pt{font-size:20px;font-weight:700}
+  .prev .pv .ln{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line-2);padding:6px 0;font-size:13px}
+  .prev .pv .ln span{color:var(--ink-2)}
+  .agr{display:flex;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line-2);font-size:14px}
+  .agr:first-of-type{border-top:0}
+  .agr .b{flex:1;min-width:0}
+  .agr .m{font-size:12px;margin-top:2px}
+  .warn2{margin:0 16px 14px;padding:10px 12px;background:var(--lila-bg);font-size:13px;line-height:1.5}
+  body.e .sets button{border-radius:9px;border-color:#d6d1c5;font-weight:550;height:36px}
+  body.e .sets button.on{background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
+  body.e .sets .add{border-style:dashed}
+  body.e .warn2{background:var(--tint);border-radius:10px}
+  body.e .fs h3 .tip{margin-left:2px}
+  @media (max-width:1023px){.lay{grid-template-columns:minmax(0,1fr)}.prev{position:static}}
+  /* Vensters in het patroon van het bedrijf: dialog > .dh / .db / .df */
+  body.e .vdlg .db{color:var(--ink-2)}
+  body.e .vdlg .field input,body.e .vdlg .field textarea{width:100%;border:1px solid #d6d1c5;border-radius:9px;padding:8px 10px;font:inherit;font-size:14px;background:#fff;color:var(--ink)}
+  body.e .vdlg .field .dd{display:block}
+  body.e .vdlg .field .dd > button{width:100%;justify-content:space-between}
+  body.e .vdlg .field .dd .popmenu{left:0;right:auto;min-width:100%}
+  body.e .vdlg .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+  body.e .vdlg .note{font-size:13px;color:var(--ink-3);margin:-4px 0 12px}
+  body.e .vdlg .note.hl{color:var(--ink);background:var(--brand-soft);border-radius:8px;padding:8px 10px;margin:4px 0 12px}
+  body.e .vdlg .opt{align-items:flex-start;cursor:pointer}
+  body.e .vdlg .opt b{color:var(--ink);font-weight:600}
+  body.e .vdlg .pdm{color:var(--ink-3);font-size:13px}
+  body.e .vdlg input[type=radio],body.e .vdlg input[type=checkbox]{margin-top:3px;accent-color:var(--brand);flex:none}
+  body.e .vdlg .lst{margin:0 0 12px;padding:0;list-style:none;font-size:14px}
+  body.e .vdlg .lst li{padding:8px 0;border-top:1px solid var(--line-2)}
+  body.e .vdlg .lst li:first-child{border-top:0}
+  body.e .vdlg .lst b{display:block;color:var(--ink);font-weight:600;font-size:13px}
+  body.e .vdlg .dh .tip{margin-left:6px}
+  @media (max-width:520px){body.e .vdlg .two{grid-template-columns:minmax(0,1fr)}}
+
+  @media (max-width:640px){.r2{grid-template-columns:minmax(0,1fr)}.r3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.r3 > b{grid-column:1/-1}}
+</style>
+</head>
+<body class="e" data-party="sven" data-page="voorwaarden" data-title="Voorwaarden">
+<!--
+  F6 Mijn voorwaarden.
+  - Zijn aanbod, nog geen afspraak. Alleen wie hij het aanbiedt, ziet het.
+  - Meer sets, elk met een naam (Podiumbouw, Weekend en festivals). Een set kies je bij een antwoord op een uitvraag of bij uitnodigen.
+  - Het voorbeeld rechts schrijft mee: zo ziet een opdrachtgever het.
+  - Opslaan maakt een nieuwe versie. Wat al is aangeboden of afgesproken, houdt zijn versie.
+  - Onderaan: wat met wie is afgesproken, met een link naar Opdrachtgevers. Geen suggestie voor een prijs.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <div class="pagehead"><div><h1 style="display:flex;align-items:center">Voorwaarden <span class="tip" tabindex="0" data-help="voorwaarden-set">?<span class="tipbox">Je aanbod in sets met een naam. Je kiest een set bij een antwoord op een uitvraag of als je een opdrachtgever uitnodigt.</span></span></h1><div class="m">Je aanbod, nog geen afspraak. Alleen wie je het aanbiedt, ziet het.</div></div></div>
+      <div class="sets" id="sets"></div>
+      <div class="lay">
+        <div>
+          <section class="card" id="form">
+            <div class="fs"><h3>Naam van de set</h3><div class="f" style="margin:0"><input id="f-name"></div></div>
+            <div class="fs"><h3>Prijs <span class="muted" style="font-weight:400">zonder btw</span></h3>
+              <div class="r2"><div class="f" style="margin:0"><label>Per</label><select class="sel" id="f-per"><option value="uur">uur</option><option value="dag">dag</option></select></div><div class="f" style="margin:0"><label>Prijs</label><span class="eur"><input id="f-price" inputmode="decimal"></span></div></div>
+              <div class="f" id="f-hours-w" style="margin:10px 0 0;display:none"><label>Uren in een dag</label><input id="f-hours" type="number" min="1" max="24" value="10"></div>
+            </div>
+            <div class="fs"><h3>Toeslagen <span class="tip" tabindex="0" data-help="voorwaarden-set">?<span class="tipbox">Per toeslag een percentage van je prijs, of een vast bedrag. Leeg laten kan.</span></span></h3>
+              <div id="sur"></div></div>
+            <div class="fs"><h3>Reizen</h3>
+              <div class="r2"><div class="f" style="margin:0"><label>Reistijd voor eigen rekening</label><select class="sel" id="f-tt"><option>Eerste uur</option><option>Eerste half uur</option><option>Geen</option></select></div><div class="f" style="margin:0"><label>Reiskosten per km</label><span class="eur"><input id="f-km" inputmode="decimal"></span></div></div>
+              <div class="hint2">Reistijd daarna reken je tegen je uurprijs.</div></div>
+            <div class="fs"><h3>Verblijf en maaltijden</h3>
+              <div class="f" style="margin:0 0 10px"><label>Bij een klus van meer dagen</label><select class="sel" id="f-stay"><option>Hotel</option><option>Huisje of hotel</option><option>Niets nodig</option></select></div>
+              <div class="meals"><label><input type="checkbox" checked> Ontbijt</label><label><input type="checkbox" checked> Lunch</label><label><input type="checkbox"> Avondeten</label></div></div>
+            <div class="fs"><h3>Overig</h3><div class="f" style="margin:0"><textarea rows="2" id="f-other" placeholder="Wat hier niet in past"></textarea></div></div>
+          </section>
+
+          <section class="card">
+            <div class="ch"><h2>Wat je met wie hebt afgesproken <span class="tip" tabindex="0" data-help="voorwaarden-afspraak">?<span class="tipbox">Een vaste afspraak kan afwijken van je voorwaarden. Pas je hier iets aan, dan blijft een getekende afspraak zoals hij is.</span></span></h2></div>
+            <div class="agr"><span class="av av-brand">ME</span><div class="b"><b>Meers EventSupport</b><div class="m">Podium en heftruck · €&nbsp;40,00 per uur · getekend</div></div><a class="btn sm ghost" href="../sven/opdrachtgevers.html" data-page="opdrachtgevers">Bekijken</a></div>
+            <div class="agr"><span class="av av-lila">PO</span><div class="b"><b>Podium Oost</b><div class="m">Podiumbouw · €&nbsp;38,00 per uur · nieuw voorstel wacht op jou</div></div><a class="btn sm ghost" href="../sven/opdrachtgevers.html" data-page="opdrachtgevers">Bekijken</a></div>
+            <div class="agr"><span class="av av-pink">LC</span><div class="b"><b>Licht &amp; Co</b><div class="m">Weekend en festivals · €&nbsp;42,00 per uur · wacht op je handtekening</div></div><a class="btn sm ghost" href="../sven/opdrachtgevers.html" data-page="opdrachtgevers">Bekijken</a></div>
+          </section>
+        </div>
+
+        <div class="prev">
+          <section class="card">
+            <div class="ch"><h2>Zo ziet een opdrachtgever het</h2></div>
+            <div class="pv" id="pv"></div>
+            <div class="warn2" id="used"></div>
+          </section>
+        </div>
+      </div>
+      <div class="sticky"><span class="m" id="dirty">Geen wijzigingen</span><div style="margin-left:auto;display:flex;gap:8px"><button class="btn" type="button" id="offer">Aanbieden</button><button class="btn primary" type="button" id="save" disabled onclick="save()">Opslaan</button></div></div>
+
+      <dialog id="dlg-offer" class="vdlg" style="width:min(500px,92vw)"><div class="dh"><span id="of-h">Aanbieden</span><span class="tip" tabindex="0" data-help="voorwaarden-opslaan">?<span class="tipbox">Het bedrijf ziet de versie die je nu aanbiedt. Pas je de set later aan, dan blijft deze versie gelden tot je opnieuw aanbiedt.</span></span></div><div class="db">
+        <p>Aan wie bied je deze set aan? Het bedrijf krijgt een melding en kan hem als vaste afspraak voorstellen.</p>
+        <label class="opt"><input type="checkbox" value="Meers EventSupport"><span><b>Meers EventSupport</b><br><span class="pdm">heeft een vaste afspraak: Podium en heftruck</span></span></label>
+        <label class="opt"><input type="checkbox" value="Podium Oost"><span><b>Podium Oost</b><br><span class="pdm">heeft een vaste afspraak: Podiumbouw</span></span></label>
+        <label class="opt"><input type="checkbox" value="Licht &amp; Co"><span><b>Licht &amp; Co</b><br><span class="pdm">vaste afspraak wacht op je handtekening</span></span></label>
+        <label class="opt"><input type="checkbox" value="Expo Events"><span><b>Expo Events</b><br><span class="pdm">nog geen afspraak</span></span></label>
+        <p class="note" id="of-dirty" hidden>Je hebt wijzigingen die nog niet zijn opgeslagen. Aanbieden slaat ze eerst op als nieuwe versie.</p>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="of-ok" disabled>Aanbieden</button></div></dialog>
+
+      <div class="dev"><b>Hoe Voorwaarden werkt</b>
+        <ul>
+          <li>Alleen de prijs is verplicht. Een dagprijs vraagt de uren van een dag, anders kan opslaan niet.</li>
+          <li>Ligt de prijs omgerekend per uur onder de wettelijke grens, dan staat er een neutrale regel bij. Opslaan kan wel. Kordis noemt nooit een prijs als suggestie.</li>
+          <li>Opslaan maakt een nieuwe versie. Waar de set al is aangeboden of afgesproken, blijft de oude versie gelden. Daarom staat rechts waar deze set gebruikt wordt.</li>
+          <li>Een set verwijderen kan alleen als hij nergens is aangeboden; anders gaat hij naar het archief.</li>
+          <li><b>Aanbieden</b> opent een venster met je opdrachtgevers om aan te vinken. Zijn er wijzigingen, dan slaat Aanbieden ze eerst op als nieuwe versie.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script>
+  const S=[
+    { n:'Podiumbouw', per:'uur', price:'38,00', km:'0,23', sur:{Avond:['',''],Nacht:['25','%'],Weekend:['20','%'],Feestdag:['50','%']}, used:'Aangeboden aan Podium Oost (afgesproken op 28 jun 2026) en meegegeven bij 2 antwoorden op een uitvraag.' },
+    { n:'Weekend en festivals', per:'uur', price:'42,00', km:'0,23', sur:{Avond:['',''],Nacht:['30','%'],Weekend:['',''],Feestdag:['50','%']}, used:'Aangeboden aan Licht & Co en Stage Masters.' },
+  ];
+  let cur=0, dirty=false;
+  const $=id=>document.getElementById(id);
+  function sets(){
+    $('sets').innerHTML=S.map((s,i)=>`<button type="button" class="${i===cur?'on':''}" onclick="cur=${i};load()">${s.n}</button>`).join('')+`<button type="button" class="add" onclick="S.push({n:'Nieuwe set',per:'uur',price:'',km:'',sur:{Avond:['',''],Nacht:['',''],Weekend:['',''],Feestdag:['','']},used:'Nog nergens aangeboden.'});cur=S.length-1;load()">+ Set toevoegen</button>`;
+  }
+  function load(){
+    const s=S[cur]; sets();
+    $('f-name').value=s.n; $('f-per').value=s.per; $('f-price').value=s.price; $('f-km').value=s.km;
+    $('f-per').dispatchEvent(new Event('sync'));
+    $('sur').innerHTML=Object.entries(s.sur).map(([k,v])=>`<div class="r3"><b style="font-weight:500">${k}</b><input data-k="${k}" class="sv" value="${v[0]}" placeholder="leeg"><select class="sel sk" data-k="${k}"><option value="%"${v[1]==='%'?' selected':''}>% van de prijs</option><option value="eu"${v[1]==='eu'?' selected':''}>€ per uur erbij</option></select></div>`).join('');
+    document.querySelectorAll('#sur .sv').forEach(i=>i.addEventListener('input',()=>{s.sur[i.dataset.k][0]=i.value; if(!s.sur[i.dataset.k][1]) s.sur[i.dataset.k][1]='%'; mark()}));
+    document.querySelectorAll('#sur select').forEach(x=>x.addEventListener('change',()=>{s.sur[x.dataset.k][1]=x.value;mark()}));
+    window.proefDropdowns(document.getElementById('sur'));
+    $('f-hours-w').style.display=s.per==='dag'?'':'none';
+    dirty=false; mark(true); preview();
+  }
+  function preview(){
+    const s=S[cur], p=s.price||'…';
+    const sur=Object.entries(s.sur).filter(([k,v])=>v[0]).map(([k,v])=>`${k.toLowerCase()} ${v[1]==='%'?'+ '+v[0]+'%':'+ €&nbsp;'+v[0]+' per uur'}`);
+    $('pv').innerHTML=`<div class="m">${s.n}</div><div class="pt">€&nbsp;${p} <span style="font-size:14px;font-weight:400;color:var(--ink-2)">per ${s.per}${s.per==='dag'?' van '+$('f-hours').value+' uur':''}, zonder btw</span></div>
+      <div class="ln"><span>Toeslagen</span><b style="font-weight:500;text-align:right">${sur.join(' · ')||'geen'}</b></div>
+      <div class="ln"><span>Reistijd</span><b style="font-weight:500;text-align:right">${$('f-tt').value.toLowerCase()} voor eigen rekening</b></div>
+      <div class="ln"><span>Reiskosten</span><b style="font-weight:500">${s.km?'€&nbsp;'+s.km+' per km':'niet gerekend'}</b></div>
+      <div class="ln"><span>Verblijf</span><b style="font-weight:500">${$('f-stay').value.toLowerCase()}</b></div>`;
+    $('used').textContent=s.used;
+  }
+  function mark(reset){ if(!reset) dirty=true; $('dirty').textContent=dirty?'Je hebt wijzigingen':'Geen wijzigingen'; $('save').disabled=!dirty; preview(); }
+  function save(){ dirty=false; mark(true); proefSay('Opgeslagen als nieuwe versie. Waar je '+S[cur].n+' al aanbood of afsprak, blijft de oude versie gelden.'); }
+  $('f-name').addEventListener('input',e=>{S[cur].n=e.target.value;sets();mark()});
+  $('f-price').addEventListener('input',e=>{S[cur].price=e.target.value;mark()});
+  $('f-km').addEventListener('input',e=>{S[cur].km=e.target.value;mark()});
+  $('f-hours').addEventListener('input',()=>mark());
+  $('f-per').addEventListener('change',e=>{S[cur].per=e.target.value;$('f-hours-w').style.display=e.target.value==='dag'?'':'none';mark()});
+  ['f-tt','f-stay'].forEach(id=>$(id).addEventListener('change',()=>mark()));
+  document.querySelectorAll('.meals input,#f-other').forEach(x=>x.addEventListener('input',()=>mark()));
+  load();
+  const ofs=()=>[...document.querySelectorAll('#dlg-offer input[type=checkbox]:checked')].map(x=>x.value);
+  $('offer').onclick=()=>{ $('of-h').textContent=S[cur].n+' aanbieden'; $('of-dirty').hidden=!dirty; document.querySelectorAll('#dlg-offer input[type=checkbox]').forEach(x=>x.checked=false); $('of-ok').disabled=true; $('dlg-offer').showModal(); };
+  document.querySelectorAll('#dlg-offer input[type=checkbox]').forEach(x=>x.onchange=()=>$('of-ok').disabled=!ofs().length);
+  $('of-ok').onclick=()=>{ const w=ofs(); if(dirty){ dirty=false; mark(true); } S[cur].used='Aangeboden aan '+w.join(' en ')+', vandaag.'; preview(); $('dlg-offer').close(); proefSay(S[cur].n+' is aangeboden aan '+w.join(' en ')+'.'); };
+</script>
+</body>
+</html>

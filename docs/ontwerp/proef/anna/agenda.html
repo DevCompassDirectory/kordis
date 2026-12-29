@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Agenda (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  body.e .lay{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+  body.e .lay .side .card{margin-bottom:20px}
+  /* Een dag is hier klikbaar (blokkeren, zien wat er staat); in cal.js staat de dag op cursor:default. */
+  body.e #v-month .kc-day{cursor:pointer}
+  body.e #v-month .kc-day:hover{box-shadow:inset 0 0 0 999px rgba(23,21,43,.025)}
+  body.e .row4{display:flex;gap:10px;align-items:center;padding:12px 20px;border-top:1px solid var(--line-2);font-size:14px}
+  body.e .ch + .row4,body.e .ch + div > .row4:first-child,body.e .seen + .row4{border-top:1px solid var(--line-2)}
+  body.e .ch + .row4,body.e #blocks > .row4:first-child,body.e #rules > .row4:first-child{border-top:0}
+  body.e .row4 .b{flex:1;min-width:0}
+  body.e .row4 b{font-weight:600}
+  body.e .row4 .m{font-size:12.5px;margin-top:2px}
+  body.e .row4 .iconbtn{flex:none}
+  body.e .nf input{width:68px;height:34px;padding:0 8px;font:inherit;border:1px solid #d6d1c5}
+  body.e .seen{padding:14px 20px;font-size:13.5px;color:var(--ink-2);line-height:1.5}
+  body.e #daymenu{position:fixed;z-index:50;min-width:260px;max-width:300px;border-color:var(--line);box-shadow:0 8px 24px rgba(23,21,43,.10)}
+  body.e #daymenu .ph{padding:10px 12px;font-weight:600;font-size:13.5px;color:var(--ink);border-bottom:1px solid var(--line-2)}
+  body.e #daymenu .it{padding:8px 12px;font-size:13px;border-bottom:1px solid var(--line-2)}
+  body.e #daymenu .it .m{font-size:12px}
+  body.e #daymenu .act{display:block;width:100%;text-align:left;border:0;background:none;font:inherit;font-size:13px;color:var(--brand);font-weight:550;padding:9px 12px;cursor:pointer;text-decoration:none;border-radius:6px}
+  body.e #daymenu .act:hover{background:var(--sunken)}
+  body.e .listv .lr{display:flex;gap:12px;padding:12px 20px;border-top:1px solid var(--line-2);font-size:14px}
+  body.e .listv .lr:first-child{border-top:0}
+  body.e .listv .d{width:96px;flex:none;font-weight:600}
+  body.e .listv .m{font-size:12.5px}
+  body.e .listv .lempty{padding:18px 20px;color:var(--ink-2);font-size:13.5px}
+  body.e #v-list{display:none}
+  body.e .vdlg .daypick{margin:4px 0 14px}
+  body.e .vdlg .daypick label{border-color:#d6d1c5;border-radius:9px;padding:6px 12px}
+  body.e .vdlg .daypick label:has(input:checked){border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
+  body.e .vdlg .fl{font-size:13px;font-weight:550;color:var(--ink);margin:0 0 6px}
+  body.e .vdlg select.sel{width:100%;height:36px}
+  body.e .vdlg .note{font-size:13px;color:var(--ink-3);margin:12px 0 4px}
+  @media (max-width:1023px){body.e .lay{grid-template-columns:minmax(0,1fr)}}
+  /* In app-E.css wint .kc-bar.one span{display:block} van de regel voor de telefoon; hier valt de sub dan ook weg. */
+  @media (max-width:700px){body.e #v-month .kc-bar.one span{display:none}}
+</style>
+</head>
+<body class="e" data-party="anna" data-page="agenda" data-title="Agenda">
+<!--
+  Agenda van Anna Bakker (op de loonlijst van Vlad Crew). Dezelfde agenda als bij Sven.
+  - Klus (paars vol): Alexandra zette haar op een klus. Ja gezegd (paars gestippeld): haar naam is doorgestuurd, het bedrijf kiest nog.
+  - Vraag (grijs gestippeld): nog niet beantwoord. Eigen agenda (grijs vlak): uit iCloud. Alleen Anna ziet de titel; Alexandra ziet alleen dat ze niet kan.
+  - Geblokkeerd: door haarzelf. Een vaste regel: op zondag niet.
+  - Rechts: wat Alexandra ziet. Geen Dagen vasthouden: Anna heeft geen eigen voorwaarden.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <div class="calhead kc-top">
+        <button class="btn sm" type="button" aria-label="Vorige maand" id="prev">‹</button><button class="btn sm" type="button" aria-label="Volgende maand" id="next">›</button><button class="btn sm ghost" type="button" id="today">Vandaag</button>
+        <h2 id="period">januari 2027</h2><span class="tip" tabindex="0" data-help="agenda-lezen">?<span class="tipbox">Alles in een agenda: je klussen, waar je ja op zei, open vragen, je eigen agenda en je blokkades. Klik een dag om hem te blokkeren of te zien wat er staat.</span></span>
+        <div class="r subtabs" id="views"><button type="button" class="on" data-v="month">Maand</button><button type="button" data-v="list">Lijst</button></div>
+      </div>
+      <div class="lay">
+        <div>
+          <section class="card" id="v-month"></section>
+          <section class="card listv" id="v-list"></section>
+        </div>
+        <div class="side">
+          <section class="card">
+            <div class="ch"><h2>Wat je leveranciers zien <span class="tip" tabindex="0" data-help="agenda-twee">?<span class="tipbox">Alexandra en Joost zien alleen of je kunt, nooit waarom. Een klus bij de een maakt je bezet bij de ander.</span></span></h2></div>
+            <div class="seen">Alleen of je kunt, nooit waarom. Je eigen afspraken, je blokkades en je notities ziet niemand. Zet Licht &amp; Klank je op een klus, dan ziet Alexandra op die dag alleen dat je niet kunt. Andersom ook.</div>
+            <div class="row4"><div class="b"><b>Agenda gekoppeld</b><div class="m">iCloud: Privé · bijgewerkt 5 minuten geleden</div></div><a class="btn sm" href="../anna/instellingen.html#agenda" data-page="instellingen">Beheren</a></div>
+          </section>
+          <section class="card">
+            <div class="ch"><h2>Vaste regels <span class="tip" tabindex="0" data-help="vaste-regels">?<span class="tipbox">Dagen die elke week terugkomen, zoals op zondag niet. Je leveranciers zien dan dat je niet kunt.</span></span></h2><div class="r"><button class="btn sm" type="button" id="rule-add">Regel toevoegen</button></div></div>
+            <div id="rules"></div>
+          </section>
+          <section class="card">
+            <div class="ch"><h2>Blokkades <span class="tip" tabindex="0" data-help="dag-blokkeren">?<span class="tipbox">Een dag die je zelf dichtzet. Klik in de agenda op een dag om hem te blokkeren of weer vrij te geven.</span></span></h2></div>
+            <div id="blocks"></div>
+          </section>
+          <section class="card">
+            <div class="ch"><h2>Hoe je beschikbaar bent</h2></div>
+            <div class="row4"><div class="b"><b>Bezet vanaf</b> <span class="tip" tabindex="0" data-help="bezet-vanaf">?<span class="tipbox">Bij hoeveel uur werk op een dag je geen andere klus meer aanneemt. Op 0 maakt elke klus de dag bezet.</span></span><div class="m">uur op een dag, bij je leveranciers samen</div></div><div class="nf"><input type="number" min="0" max="24" value="0" id="busy" aria-label="Bezet vanaf uren"></div></div>
+          </section>
+        </div>
+      </div>
+
+      <dialog id="dlg-rule" class="vdlg" style="width:min(500px,92vw)"><div class="dh">Vaste regel toevoegen <span class="tip" tabindex="0" data-help="vaste-regels">?<span class="tipbox">Een regel blokkeert dagen die steeds terugkomen. Een klus die al op zo'n dag staat, blijft staan.</span></span></div><div class="db">
+        <p>Op welke dagen kun je elke week niet?</p>
+        <div class="daypick" id="rule-days"><label><input type="checkbox" value="0">ma</label><label><input type="checkbox" value="1">di</label><label><input type="checkbox" value="2">wo</label><label><input type="checkbox" value="3">do</label><label><input type="checkbox" value="4">vr</label><label><input type="checkbox" value="5">za</label><label><input type="checkbox" value="6">zo</label></div>
+        <div class="fl">Tot wanneer</div>
+        <select class="sel" id="rule-until" aria-label="Tot wanneer"><option value="elke week">Zonder einddatum</option><option value="tot 31 mrt 2027">Tot 31 mrt 2027</option><option value="tot 30 jun 2027">Tot 30 jun 2027</option></select>
+        <p class="note">Je leveranciers zien op die dagen alleen dat je niet kunt.</p>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="rule-ok" disabled>Toevoegen</button></div></dialog>
+
+      <div class="popmenu" id="daymenu"></div>
+      <div class="dev"><b>Hoe de agenda van Anna werkt</b>
+        <ul>
+          <li>Een agenda voor alles: haar klussen, waar ze ja op zei, haar eigen agenda en haar blokkades.</li>
+          <li><b>Ja gezegd</b> blijft gestippeld tot Alexandra laat weten of ze gaat. Zet Alexandra haar op de klus, dan wordt hij paars.</li>
+          <li>Op zondag niet is een vaste regel. Daarom zei ze nee op zo 17 bij Festival Zuid; Alexandra zag dat al toen ze vroeg. Een regel toevoegen gaat in een venster: dagen van de week en tot wanneer. Een regel kleurt die dagen gestreept.</li>
+          <li>De maand is dezelfde kalender als bij het bedrijf, Sven en Alexandra (cal.js): een klus over meer dagen is een balk over die dagen. Geblokkeerde dagen en dagen met een vaste regel zijn gestreept.</li>
+          <li>Met ‹ en › blader je door de maanden; in december staat Winterfair, in februari de open vraag van Lowlands Opbouw en wat er in haar iCloud staat. Een balk aanklikken geeft de tijden per dag en een link naar de klus, het antwoord of de vraag. Een dag aanklikken geeft wat er staat, Blokkeren of Vrijgeven, en dezelfde link.</li>
+          <li>Een vaste regel met een einddatum stopt na die datum. Op de telefoon blijft de maand staan, met kleinere balken; Lijst geeft alles vanaf vandaag.</li>
+          <li><b>Twee leveranciers, een agenda</b> (besloten 29-12): Gala Noord via Licht &amp; Klank maakt ma 25 bezet voor Vlad Crew, zonder dat Alexandra ziet waarom. Bezet vanaf telt voor de hele dag, bij beide samen.</li>
+          <li>Geen Dagen vasthouden: Anna heeft geen voorwaarden. Bezet vanaf blijft, want ook zij werkt niet twee klussen op een dag.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script src="../cal.js"></script>
+<script>
+  // Anna's world: maandag 4 januari 2027. De maand is de gedeelde kalender (cal.js); days geeft per dag de tijden.
+  const TODAY='2027-01-04';
+  const EV=[
+    {from:'2026-12-18',to:'2026-12-20',title:'Winterfair',sub:'Den Bosch',kind:'klus',href:'klus.html?k=wf',
+     days:{'2026-12-18':'08:00 tot 18:00 · via Vlad Crew, Den Bosch','2026-12-19':'10:00 tot 22:00 · via Vlad Crew, Den Bosch','2026-12-20':'08:00 tot 17:00 · via Vlad Crew, Den Bosch'}},
+    {from:'2027-01-08',title:'Rijles',sub:'18:00 tot 19:00',kind:'eigen',days:{'2027-01-08':'iCloud Privé · 18:00 tot 19:00'}},
+    {from:'2027-01-11',title:'Verjaardag oma',sub:'hele dag',kind:'eigen',days:{'2027-01-11':'iCloud Privé · hele dag'}},
+    {from:'2027-01-15',to:'2027-01-16',title:'Festival Zuid',sub:'Meers kiest nog',kind:'ja',href:'uitvraag.html?u=fz',
+     days:{'2027-01-15':'07:30 tot 19:00 · via Vlad Crew, Meers kiest nog','2027-01-16':'09:00 tot 23:00 · via Vlad Crew, Meers kiest nog'}},
+    {from:'2027-01-22',title:'Rijles',sub:'18:00 tot 19:00',kind:'eigen',days:{'2027-01-22':'iCloud Privé · 18:00 tot 19:00'}},
+    {from:'2027-01-25',title:'Gala Noord',sub:'14:00 tot 23:00',kind:'klus',href:'klus.html?k=gn',days:{'2027-01-25':'14:00 tot 23:00 · via Licht & Klank, Groningen'}},
+    {from:'2027-01-30',title:'Winterconcert',sub:'antwoord voor vr 8 jan',kind:'vraag',href:'uitvraag.html?u=wc',days:{'2027-01-30':'12:00 tot 23:30 · vraag van Joost, antwoord voor vr 8 jan'}},
+    {from:'2027-02-01',title:'Bezet',sub:'hele dag',kind:'eigen',days:{'2027-02-01':'iCloud Privé · hele dag'}},
+    {from:'2027-02-02',to:'2027-02-04',title:'Lowlands Opbouw',sub:'antwoord voor wo 6 jan',kind:'vraag',href:'uitvraag.html',
+     days:{'2027-02-02':'07:00 tot 17:00 · vraag van Alexandra, antwoord voor wo 6 jan','2027-02-03':'07:00 tot 17:00 · vraag van Alexandra, antwoord voor wo 6 jan','2027-02-04':'07:00 tot 15:00 · vraag van Alexandra, antwoord voor wo 6 jan'}},
+    {from:'2027-02-04',title:'Bezet',sub:'13:00 tot 15:00',kind:'eigen',days:{'2027-02-04':'iCloud Privé · 13:00 tot 15:00'}},
+  ];
+  const B={}; // blokkades, sleutel 'YYYY-MM-DD'
+  const UNTIL={'elke week':'9999-12-31','tot 31 mrt 2027':'2027-03-31','tot 30 jun 2027':'2027-06-30'};
+  let R=[{days:[6],until:'elke week'}];
+  const DN=['ma','di','wo','do','vr','za','zo'], DL=['maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag','zondag'];
+  const MS=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+  const pad=n=>String(n).padStart(2,'0'), isoOf=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
+  const parts=s=>s.split('-').map(Number);
+  const wd=s=>{const [y,m,d]=parts(s); return (new Date(y,m-1,d,12).getDay()+6)%7;};
+  const ruleOf=s=>R.find(r=>r.days.includes(wd(s))&&s<=UNTIL[r.until]);
+  const ruleName=r=>'Op '+r.days.map(i=>DL[i]).join(', ').replace(/, ([^,]*)$/,' en $1')+' niet';
+  const short=s=>{const [,m,d]=parts(s); return `${DN[wd(s)]} ${d} ${MS[m-1]}`;};
+  const long=s=>{const [,m,d]=parts(s); return `${DL[wd(s)]} ${d} ${proefCalMonth(2000,m-1).split(' ')[0]}`;};
+  const nm=t=>String(t).replace(/&/g,'&amp;');
+  const onDayEv=s=>EV.filter(e=>e.days[s]);
+  function blockedDays(){
+    const out=Object.keys(B);
+    for(let d=new Date(2026,0,1,12); d<=new Date(2027,11,31,12); d.setDate(d.getDate()+1)){ const s=isoOf(d.getFullYear(),d.getMonth(),d.getDate()); if(ruleOf(s)) out.push(s); }
+    return out;
+  }
+  const cal=proefCal(document.getElementById('v-month'),{
+    today:TODAY, events:EV, blocked:blockedDays(),
+    legend:[['klus','Klus'],['ja','Ja gezegd, het bedrijf kiest nog'],['vraag','Vraag, nog niet beantwoord'],['eigen','Je eigen agenda'],['blok','Geblokkeerd of vaste regel']],
+    onEvent:(ev,btn)=>evMenu(ev,btn),
+    onDay:(s,cell)=>menu(s,cell),
+  });
+  function draw(){
+    cal.opts.blocked=blockedDays(); cal.redraw();
+    const y=cal.opts.year, mo=cal.opts.month;
+    document.getElementById('period').textContent=proefCalMonth(y,mo);
+    const n=new Date(y,mo+1,0).getDate(); let l='';
+    for(let d=1; d<=n; d++){ const s=isoOf(y,mo,d); if(TODAY.slice(0,7)===s.slice(0,7)&&s<TODAY) continue;
+      const it=onDayEv(s).map(e=>`<div><b style="font-weight:600">${nm(e.title)}</b> <span class="m">${nm(e.days[s])}</span></div>`).join('')+(B[s]?'<div><b style="font-weight:600">Geblokkeerd</b> <span class="m">alleen voor jou</span></div>':'');
+      if(it) l+=`<div class="lr"><div class="d">${short(s)}</div><div>${it}</div></div>`; }
+    document.getElementById('v-list').innerHTML=l||'<div class="lempty">Niets in deze maand.</div>';
+    const bl=Object.keys(B).sort();
+    document.getElementById('blocks').innerHTML = bl.length ? bl.map(k=>`<div class="row4"><div class="b"><b>${short(k)}</b><div class="m">Geblokkeerd · alleen voor jou</div></div><button class="iconbtn" type="button" aria-label="Vrijgeven" data-k="${k}">×</button></div>`).join('') : '<div class="row4"><div class="b m">Geen blokkades. Klik op een dag om hem te blokkeren.</div></div>';
+    document.querySelectorAll('#blocks [data-k]').forEach(b=>b.onclick=()=>{delete B[b.dataset.k]; draw(); proefSay('Vrijgegeven.');});
+    document.getElementById('rules').innerHTML = R.length ? R.map((r,i)=>`<div class="row4"><div class="b"><b>${ruleName(r)}</b><div class="m">${r.until}</div></div><button class="iconbtn" type="button" aria-label="Regel weghalen" data-r="${i}">×</button></div>`).join('') : '<div class="row4"><div class="b m">Geen vaste regels.</div></div>';
+    document.querySelectorAll('#rules [data-r]').forEach(b=>b.onclick=()=>{R.splice(+b.dataset.r,1); draw(); proefSay('Regel weggehaald.');});
+  }
+  const goT={klus:'Naar de klus',ja:'Naar je antwoord',vraag:'Antwoorden'};
+  function place(m,el){
+    const r=el.getBoundingClientRect(); m.classList.add('on');
+    let x=Math.max(8,Math.min(r.left, innerWidth-m.offsetWidth-12)), y=r.bottom+4; if(y+m.offsetHeight>innerHeight-8) y=Math.max(8,r.top-m.offsetHeight-4);
+    m.style.left=x+'px'; m.style.top=y+'px';
+  }
+  // Klik op een balk: de klus, het antwoord of de vraag, met de tijden per dag.
+  function evMenu(e,el){
+    const m=document.getElementById('daymenu');
+    m.innerHTML=`<div class="ph">${nm(e.title)}</div>`
+      + Object.entries(e.days).map(([s,t])=>`<div class="it"><b>${short(s)}</b><div class="m">${nm(t)}</div></div>`).join('')
+      + (e.href ? `<a class="act" href="../anna/${e.href}">${goT[e.kind]}</a>` : '');
+    place(m,el);
+  }
+  // Klik op een dag: wat er staat, Blokkeren of Vrijgeven, en een link.
+  function menu(s,el){
+    const m=document.getElementById('daymenu'), ev=onDayEv(s), hasK=ev.some(e=>e.kind==='klus'), past=s<TODAY, rule=ruleOf(s);
+    const go=ev.find(e=>e.href);
+    m.innerHTML=`<div class="ph">${long(s)}</div>`
+      + ev.map(e=>`<div class="it"><b>${nm(e.title)}</b><div class="m">${nm(e.days[s])}</div></div>`).join('')
+      + (rule?`<div class="it"><b>Vaste regel</b><div class="m">${ruleName(rule)}</div></div>`:'')
+      + (B[s] ? `<div class="it"><b>Geblokkeerd</b><div class="m">alleen voor jou</div></div><button class="act" type="button" data-a="free">Vrijgeven</button>`
+              : past ? '' : `<button class="act" type="button" data-a="block">Blokkeren${hasK?' (je klus blijft staan)':''}</button>`)
+      + (go ? `<a class="act" href="../anna/${go.href}">${goT[go.kind]}</a>` : '');
+    if(!m.querySelector('.it,.act')) m.innerHTML+='<div class="it"><div class="m">Deze dag is voorbij.</div></div>';
+    m.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ if(b.dataset.a==='free'){delete B[s]; proefSay('Vrijgegeven.');} else {B[s]=1; proefSay(hasK?'Geblokkeerd. Je klus op deze dag blijft staan.':'Geblokkeerd. Je leveranciers zien dat je niet kunt.');} closeM(); draw(); });
+    place(m,el);
+  }
+  function closeM(){document.getElementById('daymenu').classList.remove('on')}
+  document.addEventListener('click',e=>{ if(!e.target.closest('#daymenu')&&!e.target.closest('.kc-day,.kc-bar,.kc-more')) closeM(); });
+  addEventListener('scroll',closeM,true);
+  document.getElementById('prev').onclick=()=>{closeM(); cal.go(cal.opts.year,cal.opts.month-1); draw();};
+  document.getElementById('next').onclick=()=>{closeM(); cal.go(cal.opts.year,cal.opts.month+1); draw();};
+  document.getElementById('today').onclick=()=>{closeM(); cal.go(2027,0); draw();};
+  document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>{closeM(); document.querySelectorAll('#views button').forEach(x=>x.classList.toggle('on',x===b));const l=b.dataset.v==='list';document.getElementById('v-month').style.display=l?'none':'';document.getElementById('v-list').style.display=l?'block':'';});
+  // Vaste regel toevoegen
+  const dr=document.getElementById('dlg-rule'), ok=document.getElementById('rule-ok'), boxes=[...dr.querySelectorAll('#rule-days input')];
+  document.getElementById('rule-add').onclick=()=>{boxes.forEach(b=>b.checked=false); const ru=document.getElementById('rule-until'); ru.value='elke week'; ru.dispatchEvent(new Event('sync')); ok.disabled=true; dr.showModal();};
+  boxes.forEach(b=>b.onchange=()=>ok.disabled=!boxes.some(x=>x.checked));
+  ok.onclick=()=>{R.push({days:boxes.filter(b=>b.checked).map(b=>+b.value),until:document.getElementById('rule-until').value}); dr.close(); draw(); proefSay('Regel toegevoegd. Je leveranciers zien dat je dan niet kunt.');};
+  document.getElementById('busy').onchange=()=>proefSay('Opgeslagen.');
+  draw();
+</script>
+</body>
+</html>

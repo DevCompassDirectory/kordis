@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Projecten (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  /* Wat op je wacht is a real link to the step. Amounts and phone numbers do not break. */
+  body.e .plist a.wait{text-decoration:none}
+  body.e .plist a.wait:hover{text-decoration:underline}
+  body.e .nw{white-space:nowrap}
+  body.e .plist-head .tip{margin-left:4px}
+  body.e .plist-head > span{display:flex;align-items:center}
+  @media (max-width:700px){body.e .pbody{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding-left:16px}body.e .pbody .foot{flex-wrap:wrap}}
+  @media (max-width:420px){body.e .pbody{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body class="e" data-party="bedrijf" data-page="projecten" data-title="Projecten">
+<!--
+  E2 Projecten. Bron: docs/paginas/E02-projecten-overzicht.md.
+  Wat anders is dan nu:
+  - De stand van een project als label: Optie, Voorlopig, Vast. Optie komt van de opdrachtgever,
+    Voorlopig en Vast van de planning.
+  - Plekken tellen vast en voorlopig apart (donker en gestreept), zoals op het Startpunt.
+  - Dossiers staan los van de planning; open zie je hoeveel er rond zijn, en tot wanneer.
+  - Open ook de raming tegenover de begroting, als die is ingevuld (Kosten).
+  Review 29-12: Wat op je wacht is een echte link naar de stap (9); een ? bij de kolom Stand (7);
+  bedragen en telefoonnummers breken niet (32); gegevens gelijk met de proefgegevens (31).
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+
+      <div class="dev"><b>Over dit scherm</b>
+        Alle projecten van het bedrijf, met per project in een regel hoe het ervoor staat en wat er op je wacht. Open een regel voor de details, of klik op wat op je wacht om meteen naar die stap te gaan. Wie projectleider is, ziet alleen zijn eigen projecten.
+      </div>
+
+      <div class="pagehead">
+        <h1>Projecten</h1>
+        <div class="r"><a class="btn primary" href="../bedrijf/project-aanmaken.html" data-page="project-aanmaken">+ Project aanmaken</a></div>
+      </div>
+
+      <div class="toolbar">
+        <div class="subtabs" role="tablist"><button type="button" class="on">Lopend en komend<span class="c">3</span></button><button type="button">Geweest<span class="c">12</span></button><button type="button">Archief<span class="c">4</span></button></div>
+        <div class="grow"></div>
+        <label class="searchbox"><svg class="ic" width="14" height="14" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="text" placeholder="Zoek project" aria-label="Zoek op naam, plaats of referentie"></label>
+        <select class="sel"><option>Alle periodes</option><option>Deze maand</option><option>Komende 3 maanden</option></select>
+        <select class="sel"><option>Alle standen</option><option>Optie</option><option>Voorlopig</option><option>Vast</option></select>
+      </div>
+
+      <section class="card plist">
+        <div class="plist-head"><span></span><span>Project</span><span>Periode en plaats</span><span>Stand <span class="tip" tabindex="0" data-help="standen">?<span class="tipbox">Optie: je opdrachtgever heeft nog niet bevestigd. Voorlopig: de planning is nog niet bevestigd. Vast: de planning is bevestigd.</span></span></span><span>Plekken</span><span>Wat op je wacht <span class="tip r" tabindex="0" data-help="wat-op-je-wacht">?<span class="tipbox">Het belangrijkste dat bij jou ligt voor dat project. Klik erop en je gaat meteen naar die stap.</span></span></span></div>
+
+        <details open>
+          <summary><span class="chev">›</span>
+            <div><div class="t">Festival Zuid</div><div class="m">FZ-2027 · eindklant Gemeente Eindhoven</div></div>
+            <div><div class="t" style="font-weight:400">vr 15 tot zo 17 jan</div><div class="m">Park Zuid, Eindhoven</div></div>
+            <span><span class="pill p-lila">Optie</span></span>
+            <div class="barcell"><div class="track"><i style="width:20%"></i><s style="left:20%;width:40%"></s></div><span class="pct">9/15</span></div>
+            <a class="wait" href="../bedrijf/project-inplannen.html" data-page="project-inplannen">8 mensen om uit te kiezen</a>
+          </summary>
+          <div class="pbody">
+            <div><div class="k">Plekken</div><div class="v">3 vast, 6 voorlopig, 6 open</div><div class="m">4 shifts op 3 dagen</div></div>
+            <div><div class="k">Dossiers</div><div class="v">0 van 3 rond</div><div class="m">2 liggen bij jou · rond voor vr 15 jan</div></div>
+            <div><div class="k">Kosten</div><div class="v"><span class="nw">€ 4.316,12</span> van <span class="nw">€ 6.500,00</span></div><div class="m">raming, alles gevuld <span class="nw">ca. € 7.194</span></div></div>
+            <div><div class="k">Projectleider</div><div class="v">Jeroen Kok</div><div class="m">ook contact op locatie</div><div class="m nw">06 12 34 56 78</div></div>
+            <div class="foot"><a class="btn" href="../bedrijf/project-inplannen.html" data-page="project-inplannen">Naar Inplannen</a><a class="btn primary" href="../bedrijf/project-opzet.html" data-page="project-opzet">Project openen</a></div>
+          </div>
+        </details>
+
+        <details>
+          <summary><span class="chev">›</span>
+            <div><div class="t">Andre Rieu</div><div class="m">AR-0111</div></div>
+            <div><div class="t" style="font-weight:400">za 16 jan</div><div class="m">MECC, Maastricht</div></div>
+            <span><span class="pill p-grey">Voorlopig</span></span>
+            <div class="barcell"><div class="track"><s style="left:0;width:100%"></s></div><span class="pct">16/16</span></div>
+            <a class="wait" href="../bedrijf/project-inplannen.html" data-page="project-inplannen">Planning bevestigen</a>
+          </summary>
+          <div class="pbody">
+            <div><div class="k">Plekken</div><div class="v">0 vast, 16 voorlopig</div><div class="m">alle plekken gevuld</div></div>
+            <div><div class="k">Dossiers</div><div class="v">4 van 6 rond</div><div class="m">rond voor za 16 jan</div></div>
+            <div><div class="k">Kosten</div><div class="v"><span class="nw">€ 9.820,40</span></div><div class="m">geen begroting ingevuld</div></div>
+            <div><div class="k">Projectleider</div><div class="v">Lisa de Wit</div><div class="m">op locatie: Lisa de Wit</div></div>
+            <div class="foot"><a class="btn" href="../bedrijf/project-inplannen.html" data-page="project-inplannen">Naar Inplannen</a><a class="btn primary" href="../bedrijf/project-opzet.html" data-page="project-opzet">Project openen</a></div>
+          </div>
+        </details>
+
+        <details>
+          <summary><span class="chev">›</span>
+            <div><div class="t">Lowlands Opbouw</div><div class="m">LL-27-OP</div></div>
+            <div><div class="t" style="font-weight:400">ma 11 tot do 14 jan</div><div class="m">Walibi, Biddinghuizen</div></div>
+            <span><span class="pill p-brand">Vast</span></span>
+            <div class="barcell"><div class="track"><i style="width:68%"></i></div><span class="pct">21/31</span></div>
+            <a class="wait" href="../bedrijf/project-uitvragen.html" data-page="project-uitvragen">10 plekken open</a>
+          </summary>
+          <div class="pbody">
+            <div><div class="k">Plekken</div><div class="v">21 vast, 10 open</div><div class="m">10 mensen gevraagd, nog geen antwoord</div></div>
+            <div><div class="k">Dossiers</div><div class="v">21 van 21 rond</div><div class="m"></div></div>
+            <div><div class="k">Kosten</div><div class="v"><span class="nw">€ 18.240,00</span> van <span class="nw">€ 22.000,00</span></div><div class="m">raming</div></div>
+            <div><div class="k">Projectleider</div><div class="v">Pascal Meers</div><div class="m"></div></div>
+            <div class="foot"><a class="btn" href="../bedrijf/project-uitvragen.html" data-page="project-uitvragen">Naar Uitvragen</a><a class="btn primary" href="../bedrijf/project-opzet.html" data-page="project-opzet">Project openen</a></div>
+          </div>
+        </details>
+      </section>
+
+      <div class="dev"><b>Hoe het werkt</b>
+        <ul>
+          <li><b>Stand:</b> Optie (je opdrachtgever heeft nog niet bevestigd), Voorlopig (je planning is nog niet bevestigd), Vast (planning bevestigd). Vast kan pas als het project geen optie meer is.</li>
+          <li><b>Wat op je wacht</b> is het belangrijkste van dat project, uit Inplannen en Dossiers. Het is een link naar die stap: 8 mensen om uit te kiezen en Planning bevestigen naar Inplannen, 10 plekken open naar Uitvragen. Klikken op de rest van de regel klapt hem open; Project openen gaat naar Opzet.</li>
+          <li><b>Geweest</b>: projecten waarvan de laatste dag voorbij is. <b>Archief</b>: wat je zelf hebt weggezet. Een dossier blijft altijd bewaard, ook als het project in het archief staat.</li>
+          <li><b>Leeg:</b> "Nog geen projecten" met Project aanmaken, en een tweede knop Een eerder project hergebruiken zodra er een is.</li>
+          <li>Op een telefoon: een kaart per project met naam, periode, stand en plekken; de details open je met een tik.</li>
+          <li>Te bespreken: moet je ook op opdrachtgever (eindklant) kunnen filteren?</li>
+        </ul>
+      </div>
+
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+</body>
+</html>

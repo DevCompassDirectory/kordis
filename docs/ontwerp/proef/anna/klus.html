@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Klus (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  .crumbs{margin-bottom:6px}
+  .khead{display:flex;gap:14px;align-items:center;margin-bottom:16px}
+  .khead .pm{width:48px;height:48px;border-radius:10px;background:var(--brand);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+  .khead h1{margin:0;font-size:22px}
+  .khead .m{margin-top:3px}
+  .khead .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .lay{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+  .ask{padding:14px 16px;border-top:1px solid var(--line-2)}
+  .ask:first-of-type{border-top:0}
+  .ask .h{display:flex;gap:12px;align-items:flex-start}
+  .ask .b{flex:1;min-width:0}
+  .ask .t{font-weight:600}
+  .ask .m{font-size:13px;margin-top:2px;line-height:1.5}
+  .ask .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .ask .facts{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:8px;font-size:13px}
+  .ask .facts span{color:var(--ink-2)}
+  .ask.swap{background:var(--lila-bg)}
+  .ask .done2{font-size:13px;margin-top:8px}
+  .dayh{padding:10px 16px;font-size:12px;font-weight:700;color:var(--ink-2);background:var(--sunken);border-top:1px solid var(--line-2);text-transform:uppercase;letter-spacing:.04em}
+  .dayh:first-of-type{border-top:0}
+  .sh{display:flex;gap:14px;align-items:center;padding:12px 16px}
+  .sh .b{flex:1;min-width:0}
+  .sh .tm{font-weight:600}
+  .sh .m{font-size:13px;margin-top:2px}
+  .sh .st{flex:none;font-size:13px;color:var(--ink-2);text-align:right}
+  .kv2{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px 16px;padding:14px 16px;font-size:14px}
+  .kv2>span{color:var(--ink-2)}
+  .side .row3{display:flex;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line-2);font-size:14px}
+  .side .row3:first-of-type{border-top:0}
+  .side .row3 .b{flex:1;min-width:0}
+  .side .row3 .m{font-size:12px;margin-top:2px}
+  .side .row3 .av{width:34px;height:34px;font-size:11px}
+  .ok2{color:var(--brand);font-weight:700}
+  .ok2{width:16px;flex:none;text-align:center}.ok2.miss{color:var(--pink);display:inline-flex}.ok2.miss svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+  .note3{padding:12px 16px;font-size:13px;color:var(--ink-2);line-height:1.5}
+  .chatp{padding:12px 16px;border-top:1px solid var(--line-2);font-size:13px}
+  .chatp b{font-weight:600}
+  .chatp .w{font-size:11px;color:var(--ink-3)}
+  .bottom{display:flex;gap:10px;justify-content:flex-start;margin:6px 0 20px}
+  dialog .opt{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line-2);font-size:14px}
+  dialog .opt:first-of-type{border-top:0}
+  @media (max-width:1023px){.lay{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:640px){
+    .khead{flex-wrap:wrap}.khead > div:nth-child(2){flex:1;min-width:0}.khead .r{width:100%;margin-left:0}.khead h1{font-size:20px}
+    .kv2{grid-template-columns:minmax(0,1fr);gap:2px 0}.kv2>span{font-size:12px;margin-top:8px}
+    .sh{flex-wrap:wrap}.sh .st{width:100%;text-align:left}
+  }
+  body.e .dayh{text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;padding:9px 20px}
+  body.e .sh,body.e .ask,body.e .chatp,body.e .note3,body.e .side .row3{padding-left:20px;padding-right:20px}
+  body.e .khead .pm{width:48px;height:48px;border-radius:12px;background:var(--brand);font-size:14px}
+  body.e .khead h1{font-size:30px;font-weight:620;letter-spacing:-.02em}
+  body.e .khead .r .pill{white-space:nowrap}
+  body.e .lay{gap:20px}
+  body.e .lay .card{margin-bottom:20px}
+  body.e .ask .sic{background:var(--tint);color:var(--brand)}
+  body.e .ok2.miss{color:var(--ink-2)}
+  body.e .sh .st{white-space:nowrap}
+  body.e .bottom{gap:10px;margin:0 0 24px}
+  body.e .bottom .btn.quiet{color:var(--alert)}
+  body.e .empty3{padding:16px 20px;font-size:13.5px;color:var(--ink-2)}
+  body.e .vdlg .opt{cursor:pointer}
+  body.e .vdlg .opt input{accent-color:var(--brand);margin:0}
+  body.e .vdlg .fl{font-size:13px;font-weight:550;color:var(--ink);margin:14px 0 6px}
+  body.e .vdlg select.sel{width:100%;height:36px}
+  body.e .vdlg textarea{width:100%;border:1px solid #d6d1c5;border-radius:9px;padding:9px 12px;font:inherit;font-size:14px;resize:vertical}
+  body.e .vdlg .note{font-size:13px;color:var(--ink-3);margin:10px 0 4px}
+  @media (max-width:640px){body.e .khead h1{font-size:24px}}
+</style>
+</head>
+<body class="e" data-party="anna" data-page="klus" data-title="Klus">
+<!--
+  F4 Klusdetail, voor Anna Bakker (op de loonlijst van Vlad Crew).
+  - Zo ziet Festival Zuid eruit zodra Meers Anna kiest en Alexandra haar erop zet. Nu staat ze nog bij Uitvragen.
+  - Dezelfde opbouw als bij Sven, zonder wat bij een zzp'er hoort: geen prijs, geen afspraken, geen dossier, geen opdrachtbevestiging.
+  - Haar contact is Alexandra. Afmelden en andere tijden gaan naar Alexandra, niet naar Meers.
+  - Geen projectchat van Meers: wel de groep van Vlad Crew op deze klus.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <div class="crumbs"><a class="linkbtn" href="../anna/klussen.html" data-page="klussen">← Klussen</a></div>
+      <div class="khead"><span class="pm" id="k-pm"></span>
+        <div><h1 id="k-title"></h1><div class="m" id="k-meta"></div></div>
+        <div class="r"><span class="pill" id="k-pill"></span><span class="tip" tabindex="0" data-help="klus-standen">?<span class="tipbox" id="k-tip"></span></span></div></div>
+      <div class="lay">
+        <div>
+          <section class="card" id="c-ask">
+            <div class="ch"><h2>Wat er nu van je gevraagd wordt</h2><span class="muted" id="ask-n"></span></div>
+            <div id="asks"></div>
+          </section>
+          <section class="card">
+            <div class="ch"><h2>Je shifts <span class="tip" tabindex="0" data-help="wijziging-klus">?<span class="tipbox">Verandert een tijd, dan hoor je het van je leverancier. Andere tijden nodig? Vraag het je leverancier.</span></span></h2><span class="muted" id="sh-n"></span></div>
+            <div id="shifts"></div>
+            <div class="note3" style="border-top:1px solid var(--line-2)" id="sh-note"></div>
+          </section>
+          <section class="card">
+            <div class="ch"><h2 id="g-title"></h2><div class="r"><a class="btn sm" id="g-link" href="../anna/berichten.html">Naar de groep</a></div></div>
+            <div id="group"></div>
+            <div class="note3" style="border-top:1px solid var(--line-2)" id="g-note"></div>
+          </section>
+          <div class="bottom" id="k-bottom"><button class="btn" type="button" id="off-open">Afmelden</button><button class="btn quiet" type="button" id="cant-open">Ik kan toch niet</button></div>
+        </div>
+        <div class="side">
+          <section class="card">
+            <div class="ch"><h2>Je contact</h2></div>
+            <div class="row3"><span class="av av-lila" id="c-av"></span><div class="b"><b id="c-name"></b><div class="m" id="c-meta"></div></div><a class="btn sm" id="c-tel" href="#">Bellen</a></div>
+          </section>
+          <section class="card">
+            <div class="ch"><h2>Op de werkplek</h2></div>
+            <div class="row3"><div class="b"><b id="w-name"></b><div class="m" id="w-addr"></div></div><a class="btn sm" id="w-route" target="_blank" rel="noopener" href="#">Route</a></div>
+          </section>
+          <section class="card">
+            <div class="ch"><h2>Documenten <span class="tip" tabindex="0" data-help="tekenen-lijst">?<span class="tipbox">Documenten van het project die iedereen op het terrein leest en tekent, zoals een RI&amp;E.</span></span></h2></div>
+            <div id="docs"></div>
+          </section>
+          <section class="card">
+            <div class="ch"><h2>Certificaten <span class="tip" tabindex="0" data-help="certificaat-klus">?<span class="tipbox">Wat het bedrijf voor deze klus vraagt. Een certificaat dat ontbreekt, houdt de klus niet tegen. Je leverancier ziet het ook.</span></span></h2></div>
+            <div id="certs"></div>
+          </section>
+        </div>
+      </div>
+
+      <dialog id="dlg-off" class="vdlg" style="width:min(500px,92vw)"><div class="dh">Afmelden <span class="tip" tabindex="0" data-help="afmelden">?<span class="tipbox">Je meldt je af voor een of meer shifts, zonder reden. Je leverancier zoekt iemand anders.</span></span></div><div class="db">
+        <p>Kies de shifts waarvoor je je afmeldt. Je hoeft geen reden te geven. <span class="who-l"></span> krijgt een melding en zoekt iemand anders.</p>
+        <div id="off-list"></div>
+        <div class="fl" id="off-colh">Een collega voordragen <span class="m" style="font-weight:400;margin-left:6px">mag, hoeft niet</span></div>
+        <select class="sel" id="off-col" aria-label="Een collega voordragen"><option>Niemand</option><option>Mila de Groot</option><option>Daan Kok</option></select>
+        <p class="note"><span class="who-l"></span> kiest zelf wie ze vraagt.</p>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn primary" type="button" id="off-ok" disabled>Afmelden</button></div></dialog>
+
+      <dialog id="dlg-cant" class="vdlg" style="width:min(500px,92vw)"><div class="dh">Ik kan toch niet <span class="tip" tabindex="0" data-help="toch-niet">?<span class="tipbox">Je geeft de hele klus terug. Al je shifts komen bij je leverancier open.</span></span></div><div class="db">
+        <p>Je geeft de hele klus terug aan <span class="who-l"></span>. Al je shifts komen bij haar open, en ze zoekt iemand anders.</p>
+        <label class="field"><span>Een bericht aan <span class="who-l" style="margin-left:4px"></span> <span class="m" style="font-weight:400;margin-left:6px">mag, hoeft niet</span></span><textarea rows="3" placeholder="Bijvoorbeeld: ik ben ziek"></textarea></label>
+        <p class="note">Wil je maar een of twee shifts niet doen? Kies dan Afmelden.</p>
+      </div><div class="df"><button class="btn" type="button" data-close>Annuleren</button><button class="btn danger" type="button" id="cant-ok">Klus teruggeven</button></div></dialog>
+
+      <div class="dev"><b>Hoe de klus van Anna werkt</b>
+        <ul>
+          <li>Zo ziet Festival Zuid eruit zodra Meers haar kiest. Nu staat ze nog bij Uitvragen, met Meers kiest nog.</li>
+          <li>Geen prijs, geen afspraken, geen dossier: Anna staat op de loonlijst van Vlad Crew. Wat Meers aan Vlad Crew betaalt, ziet ze niet.</li>
+          <li><b>Afmelden</b> en <b>Ik kan toch niet</b> gaan naar Alexandra. Zij zoekt een ander en meldt het aan Meers. Afmelden opent een venster met haar shifts, de knop staat uit tot ze er een kiest. Ik kan toch niet opent een venster om de hele klus terug te geven, met een bericht dat mag.</li>
+          <li>Een pagina voor elke klus: zonder ?k= Festival Zuid zoals het eruitziet zodra Meers kiest, <b>?k=gn</b> Gala Noord via Licht &amp; Klank (Vast, contact Joost, geen documenten), <b>?k=wf</b> Winterfair (Geweest, alleen lezen).</li>
+          <li>Bellen belt de leverancier, Route opent de kaart.</li>
+          <li>Een tijd die Meers verandert, krijgt Anna van Alexandra, in de groep of als melding.</li>
+          <li><b>Te bespreken:</b> ziet Anna de projectleider van Meers op de werkplek, met zijn telefoon? Ik stel voor van niet: Alexandra is haar contact, ook op de dag zelf.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script>
+  // Anna's world: Monday 4 January 2027. One page for every klus; ?k= says which one.
+  const PEN='<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>', INFO='<svg viewBox="0 0 24 24"><path d="M12 8v5M12 16v.5"/><circle cx="12" cy="12" r="9"/></svg>';
+  const MISS='<span class="ok2 miss" aria-label="Ontbreekt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.5"/></svg></span>';
+  const K={
+    fz:{pm:'FZ', title:'Festival Zuid', meta:'Vlad Crew voor Meers EventSupport · Klokgebouw, Eindhoven · vr 15 en za 16 jan · Podiumbouwer', pill:['p-grey','Ingepland'], tip:'Alexandra zette je op deze klus. Meers bevestigt de planning nog. Daarna staat er Vast.',
+      who:'Alexandra', contact:['AV','Alexandra Vlad','Vlad Crew · <span style="white-space:nowrap">06 41 22 87 19</span>','tel:+31641228719'], place:['Klokgebouw','Klokgebouw 50, Eindhoven · ingang hal 2','Klokgebouw 50 Eindhoven'],
+      asks:[[PEN,'Lees en teken de RI&amp;E','Meers vraagt het van iedereen op Festival Zuid. Alexandra stuurde hem door.','Tekenen','../anna/tekenen.html#doc'],
+            [INFO,'Zet je VCA in je paspoort','Meers vraagt een VCA voor deze klus. Alexandra ziet het zodra hij erin staat.','Toevoegen','../anna/paspoort.html#vca']],
+      shifts:[['Vrijdag 15 januari','07:30 tot 19:00','Opbouw · Hal 2 · Podiumbouwer','Nog niet bevestigd','vr 15 jan'],['Zaterdag 16 januari','09:00 tot 23:00','Show en afbouw · Hal 2 · Podiumbouwer','Nog niet bevestigd','za 16 jan']],
+      note:'Andere tijden nodig? <a class="linkbtn" href="../anna/berichten.html#av">Vraag het Alexandra</a>. Zij regelt het met Meers.',
+      group:['Vlad Crew bij Festival Zuid','../anna/berichten.html#av',[['Alexandra Vlad','Vrijdag verzamelen om 07:15 bij de ingang van hal 2. Ik heb de passen bij me.','ma 4 jan 09:02'],['Ruben Jansen','Ik kan iemand meenemen vanuit Tilburg.','ma 4 jan 09:20']],'In deze groep zitten de mensen van Vlad Crew op deze klus. Niets hiervan komt in een dossier.'],
+      docs:[['RI&amp;E Festival Zuid','van Meers · wacht op jou','Tekenen','../anna/tekenen.html#doc']],
+      certs:[[1,'Werken op hoogte','geldig tot 18 jun 2028'],[0,'VCA Basis','staat nog niet in je paspoort']], open:true},
+    gn:{pm:'GN', title:'Gala Noord', meta:'Licht &amp; Klank voor Expo Events · Martiniplaza, Groningen · ma 25 jan · Licht en geluid', pill:['p-brand','Vast'], tip:'Joost zette je op deze klus en Expo Events bevestigde de planning. Je staat erop.',
+      who:'Joost', contact:['JD','Joost van Dam','Licht &amp; Klank · <span style="white-space:nowrap">06 52 77 10 34</span>','tel:+31652771034'], place:['Martiniplaza','Martiniplaza, Groningen · ingang artiesten','Martiniplaza Groningen'],
+      asks:[],
+      shifts:[['Maandag 25 januari','14:00 tot 23:00','Opbouw en show · Grote zaal · Licht en geluid','Vast','ma 25 jan']],
+      note:'Andere tijden nodig? <a class="linkbtn" href="../anna/berichten.html#jd">Vraag het Joost</a>. Hij regelt het met Expo Events.',
+      group:['Licht &amp; Klank bij Gala Noord','../anna/berichten.html#jd',[['Joost van Dam','Gala Noord op ma 25 staat vast. Ik stuur je volgende week de lichtplannen.','za 2 jan 16:40']],'In deze groep zitten de mensen van Licht &amp; Klank op deze klus. Niets hiervan komt in een dossier.'],
+      docs:[], certs:[], open:true},
+    wf:{pm:'WF', title:'Winterfair', meta:'Vlad Crew voor Meers EventSupport · Brabanthallen, Den Bosch · vr 18 tot zo 20 dec · Podiumbouwer', pill:['p-grey','Geweest'], tip:'Deze klus is voorbij. Alexandra heeft je uren.',
+      who:'Alexandra', contact:['AV','Alexandra Vlad','Vlad Crew · <span style="white-space:nowrap">06 41 22 87 19</span>','tel:+31641228719'], place:['Brabanthallen','Diezekade 2, Den Bosch','Brabanthallen Den Bosch'],
+      asks:[],
+      shifts:[['Vrijdag 18 december','08:00 tot 18:00','Opbouw · Podiumbouwer','Geweest'],['Zaterdag 19 december','10:00 tot 22:00','Show · Podiumbouwer','Geweest'],['Zondag 20 december','08:00 tot 17:00','Afbouw · Podiumbouwer','Geweest']],
+      note:'Klopt er iets niet aan je uren? <a class="linkbtn" href="../anna/berichten.html#av">Stuur Alexandra een bericht</a>.',
+      group:['Vlad Crew bij Winterfair','../anna/berichten.html#wf',[['Alexandra Vlad','Laatste dag. Om 17:00 is de afbouw klaar, daarna gaan we samen eten.','zo 20 dec 07:40'],['Mila de Groot','Ik ben er, sta bij hal 2','zo 20 dec 07:55']],'Winterfair is voorbij. Je kunt deze groep lezen, maar niet meer schrijven.'],
+      docs:[['Veiligheidsinstructie Winterfair','van Meers · getekend op 16 dec 2026','Bekijken','../anna/tekenen.html#getekend']],
+      certs:[[1,'Werken op hoogte','geldig tot 18 jun 2028']], open:false}
+  };
+  const key=new URLSearchParams(location.search).get('k'), k=K[key]||K.fz, $=id=>document.getElementById(id);
+  document.title='Kordis · '+k.title+' (proef)';
+  $('k-pm').textContent=k.pm; $('k-title').textContent=k.title; $('k-meta').innerHTML=k.meta;
+  $('k-pill').className='pill '+k.pill[0]; $('k-pill').textContent=k.pill[1]; $('k-tip').firstChild ? $('k-tip').insertAdjacentText('afterbegin',k.tip) : $('k-tip').textContent=k.tip;
+  $('c-ask').hidden=!k.asks.length; $('ask-n').textContent=k.asks.length;
+  $('asks').innerHTML=k.asks.map(a=>`<div class="ask"><div class="h"><span class="sic">${a[0]}</span><div class="b"><div class="t">${a[1]}</div><div class="m">${a[2]}</div></div><a class="btn sm" href="${a[4]}">${a[3]}</a></div></div>`).join('');
+  $('sh-n').textContent=k.shifts.length;
+  $('shifts').innerHTML=k.shifts.map(x=>`<div class="dayh">${x[0]}</div><div class="sh"><div class="b"><div class="tm">${x[1]}</div><div class="m">${x[2]}</div></div><div class="st">${x[3]}</div></div>`).join('');
+  $('sh-note').innerHTML=k.note;
+  $('g-title').innerHTML=k.group[0]; $('g-link').href=k.group[1];
+  $('group').innerHTML=k.group[2].map(m=>`<div class="chatp"><b>${m[0]}</b> · ${m[1]}<div class="w">${m[2]}</div></div>`).join('');
+  $('g-note').innerHTML=k.group[3];
+  $('c-av').textContent=k.contact[0]; $('c-name').innerHTML=k.contact[1]; $('c-meta').innerHTML=k.contact[2]; $('c-tel').href=k.contact[3];
+  $('w-name').textContent=k.place[0]; $('w-addr').textContent=k.place[1]; $('w-route').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(k.place[2]);
+  $('docs').innerHTML=k.docs.length?k.docs.map(d=>`<div class="row3"><div class="b"><b>${d[0]}</b><div class="m">${d[1]}</div></div><a class="btn sm" href="${d[3]}">${d[2]}</a></div>`).join(''):'<div class="empty3">Geen documenten bij deze klus.</div>';
+  $('certs').innerHTML=k.certs.length?k.certs.map(c=>`<div class="row3">${c[0]?'<span class="ok2">✓</span>':MISS}<div class="b"><b>${c[1]}</b><div class="m">${c[2]}</div></div>${c[0]?'':'<a class="btn sm" href="../anna/paspoort.html#vca">Toevoegen</a>'}</div>`).join(''):'<div class="empty3">Het bedrijf vraagt geen certificaten voor deze klus.</div>';
+  document.querySelectorAll('.who-l').forEach(x=>x.textContent=k.who);
+  if(k.who==='Joost') document.querySelectorAll('#dlg-cant p:first-of-type, #dlg-off .note').forEach(p=>p.innerHTML=p.innerHTML.replace('bij haar','bij hem').replace('ze vraagt','hij vraagt'));
+  $('k-bottom').hidden=!k.open;
+  if(k.who==='Joost'){ $('off-colh').hidden=true; const dd=$('off-col').previousElementSibling; if(dd&&dd.classList.contains('dd')) dd.hidden=true; }
+  // Afmelden: a window with your shifts. The button stays off until you chose one.
+  const dOff=$('dlg-off'), offOk=$('off-ok');
+  $('off-list').innerHTML=k.shifts.map((x,i)=>`<label class="opt"><input type="checkbox" value="${i}"> ${x[4]||x[0]} · ${x[1]}</label>`).join('');
+  const offBoxes=[...dOff.querySelectorAll('#off-list input')];
+  offBoxes.forEach(b=>b.onchange=()=>{const c=offBoxes.filter(x=>x.checked).length; offOk.disabled=!c; offOk.textContent=c>1?'Afmelden voor '+c+' shifts':'Afmelden';});
+  $('off-open').onclick=()=>{offBoxes.forEach(b=>b.checked=false); offOk.disabled=true; offOk.textContent='Afmelden'; dOff.showModal();};
+  offOk.onclick=()=>{const ch=offBoxes.filter(x=>x.checked).map(x=>k.shifts[+x.value]); dOff.close();
+    ch.forEach(x=>{[...document.querySelectorAll('#shifts .sh')].find(r=>r.querySelector('.tm').textContent===x[1]&&r.previousElementSibling.textContent===x[0]).querySelector('.st').textContent='Afgemeld';});
+    proefSay('Je bent afgemeld voor '+ch.map(x=>x[4]).join(' en ')+'. '+k.who+' krijgt een melding.');};
+  $('cant-open').onclick=()=>$('dlg-cant').showModal();
+  $('cant-ok').onclick=()=>{$('dlg-cant').close(); $('k-pill').className='pill p-grey'; $('k-pill').textContent='Teruggegeven'; document.querySelectorAll('#shifts .st').forEach(x=>x.textContent='Teruggegeven'); $('k-bottom').hidden=true; $('c-ask').hidden=true; proefSay('Je hebt de klus teruggegeven. '+k.who+' krijgt een melding.');};
+</script>
+</body>
+</html>

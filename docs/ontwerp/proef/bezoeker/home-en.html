@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Planning and agreements for the events industry (trial)</title>
+<meta name="description" content="Ask your whole network at once who is available, see every answer in one place and record for each job how you work together.">
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="font.css">
+<link rel="stylesheet" href="menu.css">
+<link rel="stylesheet" href="home.css">
+<script src="menu.js" defer></script>
+</head>
+<body data-party="bezoeker" data-page="home-en" class="site">
+<!--
+  Proef: de homepage voor een bezoeker (A1), tweede opzet (29-12). Taste-skill, richting terrain:
+  een route van vier stappen over het echte werk, daarna delen die elk een vraag van een bedrijf beantwoorden.
+  Vergeleken met Twenty, incident.io (groot scherm onder de titel, in het volgende deel doorlopend),
+  Ease en Employment Hero (gekleurde vlakken met een kaart uit de app) en OpenTable (een afsluitende band en een volle voet).
+  - Teksten volgen KORDIS-TEKSTEN-SITE: je en jij, geen streepjes, geen uitroeptekens, geen prijs, geen belofte over een controle.
+  - De enige datum is oktober 2027. De data in de schermen zijn voorbeelden en zo gemerkt.
+  - Er staat geen getal voor bespaarde uren. De pagina laat zien welk werk wegvalt.
+-->
+
+<header class="k-hero">
+  <div class="k-wrap k-top">
+    <nav class="menu" data-ts-menu aria-label="Main menu">
+      <a href="home.html" rel="home" aria-current="page" class="k-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M9 7v10M9 12l6-5M10.5 11l4.5 6"/></svg>Kordis</a>
+      <a href="#hoe">How it works</a>
+      <a href="#wie">Who it is for</a>
+      <a href="#dossier">The record</a>
+      <a href="#pilot">The pilot</a>
+      <a href="../bedrijf/startpunt.html" data-ts-keep class="k-login">Log in</a>
+    </nav>
+  </div>
+
+  <div class="k-wrap k-intro">
+    <h1 class="ts-title"><span>From a question to your crew</span> <span>to a finished project.</span></h1>
+    <p class="k-lead">Kordis is planning and agreements for the events industry. You ask your whole network at once who is available, drag people into place and record for each job how you work together. No more ringing round, no list on the side.</p>
+    <div class="k-cta">
+      <a class="k-btn" href="#pilot">Join the pilot</a>
+      <a class="k-btn ghost" href="#hoe">See how it works</a>
+    </div>
+  </div>
+
+  <!-- Het werk: een echt scherm, met de route van vier stappen erover -->
+  <div class="k-wrap k-stage">
+    <svg class="k-route" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M60 100 C 200 100, 230 30, 360 30 S 560 70, 680 70 S 840 20, 940 20"/></svg>
+    <ol class="k-stops" aria-label="The four steps of a project">
+      <li style="--x:6%;--y:83%"><span>1</span>Setup</li>
+      <li style="--x:36%;--y:25%"><span>2</span>Ask</li>
+      <li style="--x:68%;--y:58%"><span>3</span>Schedule</li>
+      <li style="--x:94%;--y:17%"><span>4</span>Records</li>
+    </ol>
+    <figure class="k-win">
+      <div class="k-chrome"><i></i><i></i><i></i><span>Festival Zuid</span></div>
+      <div class="k-app">
+        <aside class="k-nav" aria-hidden="true">
+          <b>Meers EventSupport</b>
+          <span>Start</span><span class="on">Projects</span><span>Planning board</span><span>Calendar</span><span>Network</span><span>Records</span>
+        </aside>
+        <div class="k-body">
+          <div class="k-ptop"><div><small>Projects /</small> <b>Festival Zuid</b></div><span class="k-pill">fri 15 to sun 17 jan · Eindhoven</span></div>
+          <div class="k-tabs"><span>Setup</span><span>Ask <em>4</em></span><span class="on">Schedule</span><span>Records</span></div>
+          <div class="k-grid">
+            <div class="k-days">
+              <div class="k-day">
+                <div class="dh"><b>fri 15 jan</b><span>Build-up · 07:30 to 17:00 · Stage builder</span><span class="cnt">4 of 4</span></div>
+                <div class="slots"><span class="s v">Sven de Vries<i>Confirmed</i></span><span class="s v">Anna Bakker<i>Confirmed</i></span><span class="s v">Tom Smit<i>Confirmed</i></span><span class="s">Ruben Jansen<i>Provisional</i></span></div>
+              </div>
+              <div class="k-day">
+                <div class="dh"><b>sat 16 jan</b><span>Build-up · 08:00 to 17:00 · Stage builder</span><span class="cnt">3 of 4</span></div>
+                <div class="slots"><span class="s v">Sven de Vries<i>Confirmed</i></span><span class="s v">Anna Bakker<i>Confirmed</i></span><span class="s">Mark Jansen<i>Provisional</i></span><span class="s o">Open place<i>drag someone here</i></span></div>
+              </div>
+              <div class="k-day">
+                <div class="dh"><b>sun 17 jan</b><span>Breakdown · 18:00 to 23:00 · Forklift driver</span><span class="cnt">2 of 2</span></div>
+                <div class="slots two"><span class="s v">Kees Bos<i>Confirmed</i></span><span class="s">Mila de Groot<i>Provisional</i></span></div>
+              </div>
+            </div>
+            <div class="k-can">
+              <div class="ch">Who's available <span>3</span></div>
+              <div class="c drag"><span class="av">MJ</span><div><b>Mark Jansen</b><small>yes fri, sat · held to tue 12 jan</small></div></div>
+              <div class="c"><span class="av b">DK</span><div><b>Daan Kok</b><small>via Alexandra Vlad · yes sat</small></div></div>
+              <div class="c dim"><span class="av g">LV</span><div><b>Lotte Visser</b><small>no answer yet</small></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <p class="k-cap">Example. This is Schedule when almost everything is in place.</p>
+  </div>
+</header>
+
+<main>
+
+  <!-- 2. Het probleem, twee kanten met een naad -->
+  <section class="k-sec" aria-labelledby="p-t">
+    <div class="k-wrap">
+      <div class="k-head">
+        <h2 id="p-t">Today a yes sits in a chat, an email and a list</h2>
+        <p>You call, you message and you keep a list. Until someone said yes to two jobs on the same day, and you are the last to hear.</p>
+      </div>
+      <div class="k-pair">
+        <div class="k-side warm">
+          <div class="k-chat">
+            <div class="m in">Can you do sat 16 jan at Festival Zuid? Build-up from 8.</div>
+            <div class="m out">Sure, Saturday works for me 👍</div>
+            <div class="k-sheet" aria-label="A list in a spreadsheet"><span>sat 16</span><span>Mark</span><span>yes?</span><span>sat 16</span><span>Lotte</span><span>call</span></div>
+            <div class="m out late">Sorry, I had already said yes to someone else 🙈</div>
+          </div>
+          <p class="seam">How it often goes</p>
+        </div>
+        <div class="k-side cool">
+          <div class="k-ans">
+            <div class="r"><span class="av">MJ</span><div><b>Mark Jansen</b><small>yes fri 15, sat 16 jan</small></div><span class="tag">held until tue 12 jan</span></div>
+            <div class="r"><span class="av b">DK</span><div><b>Daan Kok</b><small>via Alexandra Vlad</small></div><span class="tag">yes on sat</span></div>
+            <div class="r busy"><span class="av g">LV</span><div><b>Lotte Visser</b><small>sat 16 jan</small></div><span class="tag g">Busy from 14:00</span></div>
+          </div>
+          <p class="seam">In Kordis</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Probeer het zelf: een uitvraag in het klein -->
+  <section class="k-sec tint" id="hoe" aria-labelledby="h-t">
+    <div class="k-wrap">
+      <div class="k-head">
+        <h2 id="h-t">Try it: ask six people at once</h2>
+        <p>A request goes to your network in one go. Everyone answers per shift, and you watch the places fill up.</p>
+      </div>
+      <div class="k-try" data-try>
+        <div class="k-try-l">
+          <div class="lbl">Build-up · sat 16 jan · 08:00 to 17:00 · 4 places</div>
+          <ul class="ppl">
+            <li data-a="ja" data-n="Sven de Vries"><span class="av">SV</span>Sven de Vries<em>yes</em></li>
+            <li data-a="ja" data-n="Anna Bakker"><span class="av">AB</span>Anna Bakker<em>yes</em></li>
+            <li data-a="ja" data-n="Mark Jansen"><span class="av">MJ</span>Mark Jansen<em>yes</em></li>
+            <li data-a="nee"><span class="av g">RJ</span>Ruben Jansen<em>no</em></li>
+            <li data-a="ja" data-n="Daan Kok"><span class="av b">DK</span>Daan Kok, via Alexandra Vlad<em>yes</em></li>
+            <li data-a="wacht"><span class="av g">LV</span>Lotte Visser<em>no answer yet</em></li>
+          </ul>
+          <div class="k-try-act">
+            <button type="button" class="k-btn" data-go>Ask them</button>
+            <button type="button" class="k-btn ghost" data-reset hidden>Reset</button>
+          </div>
+        </div>
+        <div class="k-try-r">
+          <div class="meter"><span><b data-n>0</b> of 4 places have a yes</span><div class="bar"><i data-bar></i></div></div>
+          <div class="seats">
+            <span class="seat" data-seat></span><span class="seat" data-seat></span><span class="seat" data-seat></span><span class="seat" data-seat></span>
+          </div>
+          <p class="k-try-note" data-note aria-live="polite">Nobody asked yet.</p>
+        </div>
+      </div>
+      <ol class="k-steps">
+        <li><b>Setup</b>Roles, days and shifts, with times.</li>
+        <li><b>Ask</b>One request to your whole network.</li>
+        <li><b>Schedule</b>Dragging is provisional, confirmed when you are sure.</li>
+        <li><b>Records</b>Recorded and signed per person.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 4. Precisie: hoe lang een ja geldt -->
+  <section class="k-sec" aria-labelledby="d-t">
+    <div class="k-wrap k-hold">
+      <div class="k-hold-v" aria-hidden="true">
+        <span class="old">yes on tue 5 jan</span>
+        <span class="big">held until<br>tue 12 jan</span>
+        <span class="days"><i></i><i></i><i></i><i></i><i></i><i class="w"></i><i class="w"></i><small>7 days hold</small></span>
+      </div>
+      <div class="k-hold-t">
+        <h2 id="d-t">You know how long a yes holds</h2>
+        <p>A freelancer decides how many days they hold a job for you. You see the date next to their yes. Two days before, you get a notification, so you can decide in time.</p>
+        <p class="fine">If another request comes in for the same time, they see that they are already holding that day for you.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Wie ziet wat -->
+  <section class="k-sec" id="wie" aria-labelledby="w-t">
+    <div class="k-wrap">
+      <div class="k-head"><h2 id="w-t">Everyone sees their own part</h2><p>One account per person. You see what is meant for you, and nothing else.</p></div>
+      <div class="k-bento">
+        <article class="b1"><h3>Your planner</h3><p>Sees per project who is available, who is booked and what it is waiting on. Schedules, confirms and sends the confirmation.</p>
+          <div class="mini"><span>Open places <b>1</b></span><span>Awaiting answer <b>1</b></span><span>Confirmed <b>7</b></span></div></article>
+        <article class="b2"><h3>A freelancer</h3><p>Gets the request in Kordis or by email, says yes or no per shift and sees their jobs in their calendar. Free, and it stays that way.</p>
+          <div class="mini"><span class="ok">Yes on sat 16</span><span>No on sun 17</span></div></article>
+        <article class="b3"><h3>With their own crew</h3><p>Passes the request on to their people, chooses who to send and keeps them up to date on changes. Their people see their job, not your rates.</p></article>
+        <article class="b4"><h3>Your own staff</h3><p>You schedule them directly. They see their shifts and their passport with certificates.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Iemand meldt zich af -->
+  <section class="k-sec" aria-labelledby="e-t">
+    <div class="k-wrap k-edge">
+      <div><h2 id="e-t">If someone cancels, you hear straight away</h2><p>People can always cancel, with or without someone to take over. If they propose a replacement, you see that name. You choose who gets the place.</p></div>
+      <div class="k-card">
+        <div class="t"><span class="av">MJ</span><div><b>Mark Jansen cancels</b><small>sat 16 jan · Build-up 08:00 to 17:00</small></div></div>
+        <p>My daughter has a match that day. Ruben can take over.</p>
+        <div class="opts"><span class="o">Take Ruben Jansen</span><span class="o q">Choose someone else</span></div>
+        <small class="cap">Example</small>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Het hele werkvlak, van rand tot rand -->
+  <section class="k-band" aria-labelledby="pb-t">
+    <div class="k-wrap k-band-cap">
+      <h2 id="pb-t">All your projects in one week</h2>
+      <p>On the Planning board you see who is where, where the gaps are and who is scheduled twice.</p>
+    </div>
+    <div class="k-board-wrap">
+      <div class="k-board" aria-hidden="true">
+        <div class="bh"><span></span><span>mon 11</span><span>tue 12</span><span>wed 13</span><span>thu 14</span><span>fri 15</span><span>sat 16</span><span>sun 17</span></div>
+        <div class="br"><span>Sven de Vries</span><i class="p" style="grid-column:4/6">Beurs Noord</i><i class="v" style="grid-column:6/8">Festival Zuid</i></div>
+        <div class="br"><span>Anna Bakker</span><i class="v" style="grid-column:2/4">Lowlands Build-up</i><i class="v" style="grid-column:6/8">Festival Zuid</i></div>
+        <div class="br"><span>Mark Jansen</span><i class="p" style="grid-column:6/8">Festival Zuid</i></div>
+        <div class="br"><span>Kees Bos</span><i class="v" style="grid-column:2/5">Expo Hall 3</i><i class="v" style="grid-column:8/9">Breakdown</i></div>
+        <div class="br"><span>Daan Kok</span><i class="p" style="grid-column:4/6">Beurs Noord</i><i class="x" style="grid-column:5/7">Festival Zuid</i></div>
+        <div class="br"><span>Open place</span><i class="o" style="grid-column:7/8">Stage builder</i></div>
+      </div>
+      <p class="k-board-cap">Example. On thu 14 jan Daan is on two projects at once.</p>
+    </div>
+  </section>
+
+  <!-- 8. Het dossier, en de pilot -->
+  <section class="k-sec" id="dossier" aria-labelledby="ds-t">
+    <div class="k-wrap k-dos">
+      <div>
+        <h2 id="ds-t">For each job, a record of how you work together</h2>
+        <p>Thirteen questions about how the work is really done: eleven about the role, which you answer once, and two about the person. Then the freelancer signs through a link, and every signature comes with a proof sheet.</p>
+        <p class="k-vow"><b>You decide. Kordis keeps the record.</b> Kordis does not judge anything and gives no assurance about an inspection. You get a record that shows what you agreed and how you reached your judgement.</p>
+      </div>
+      <div class="k-doc">
+        <div class="dt"><b>Record · Sven de Vries</b><small>Festival Zuid · Stage builder</small></div>
+        <div class="o g"><b>Self-employed</b><span>The answers point to working as a self-employed person.</span></div>
+        <div class="o a"><b>Points of attention</b><span>One or more answers need attention.</span></div>
+        <div class="o d"><b>Doubt</b><span>Kordis shows which routes there are, and you choose.</span></div>
+        <div class="sig"><span>Signed by Sven de Vries</span><span>Proof sheet</span></div>
+        <small class="cap">Example. The three possible outcomes.</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="k-end" id="pilot" aria-labelledby="pl-t">
+    <div class="k-wrap k-end-in">
+      <div>
+        <h2 id="pl-t">Join the pilot</h2>
+        <p>Until October 2027 we are working with a small number of invited companies. Sign up, and we will get in touch and see together whether it fits. During the pilot you pay nothing.</p>
+      </div>
+      <div class="k-end-act">
+        <a class="k-btn light" href="#" onclick="proefSay('We will build the pilot sign-up (A10a) as a screen later.');return false">Join the pilot</a>
+        <span>Free for freelancers, and it stays that way.</span>
+      </div>
+    </div>
+    <div class="k-wrap k-who-made">
+      <b>Built from the field</b>
+      <p>Kordis is made by someone who works in the events industry. We know the plan on the back of a beer mat and the deal made over the phone. We do not see what is in your records.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="k-foot">
+  <div class="k-wrap k-foot-in">
+    <div class="k-foot-b"><span class="k-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M9 7v10M9 12l6-5M10.5 11l4.5 6"/></svg>Kordis</span><p>Planning and agreements for the events industry.</p></div>
+    <nav aria-label="Kordis"><b>Kordis</b><a href="#hoe">How it works</a><a href="#dossier">The record</a><a href="#pilot">The pilot</a></nav>
+    <nav aria-label="Who it is for"><b>Who it is for</b><a href="#wie">For companies</a><a href="#wie">For freelancers</a><a href="#wie">With their own crew</a></nav>
+    <nav aria-label="Legal"><b>Legal</b><a href="#">Terms</a><a href="#">Privacy</a><a href="#">Imprint</a><a href="#">Cookies</a></nav>
+  </div>
+  <div class="k-wrap k-foot-end">Kordis is a trade name of Meers EventSupport.</div>
+</footer>
+
+<script src="../proef.js"></script>
+<script>
+// Probeer het: de antwoorden komen een voor een binnen, de plekken lopen vol.
+(function () {
+  const box = document.querySelector('[data-try]'); if (!box) return;
+  const go = box.querySelector('[data-go]'), reset = box.querySelector('[data-reset]');
+  const ppl = [...box.querySelectorAll('.ppl li')], seats = [...box.querySelectorAll('[data-seat]')];
+  const n = box.querySelector('[data-n]'), bar = box.querySelector('[data-bar]'), note = box.querySelector('[data-note]');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let timers = [];
+  function clear() {
+    timers.forEach(clearTimeout); timers = [];
+    ppl.forEach((li) => (li.className = ''));
+    seats.forEach((s) => { s.textContent = ''; s.className = 'seat'; });
+    n.textContent = '0'; bar.style.width = '0'; note.textContent = 'Nobody asked yet.';
+    go.hidden = false; reset.hidden = true;
+  }
+  function run() {
+    go.hidden = true; reset.hidden = false; reset.focus(); let yes = 0;
+    ppl.forEach((li) => (li.className = 'asked'));
+    note.textContent = 'The request has gone to six people.';
+    ppl.forEach((li, i) => timers.push(setTimeout(() => {
+      li.className = 'got ' + li.dataset.a;
+      if (li.dataset.a === 'ja' && yes < 4) {
+        const s = seats[yes]; s.textContent = li.dataset.n; s.className = 'seat in';
+        yes++; n.textContent = yes; bar.style.width = (yes / 4) * 100 + '%';
+      }
+      if (i === ppl.length - 1) note.textContent = 'Four places have a yes. Ruben is not available and Lotte has not answered yet. Now you schedule.';
+    }, calm ? 0 : 450 + i * 520)));
+  }
+  go.addEventListener('click', run);
+  reset.addEventListener('click', () => { clear(); go.focus(); });
+})();
+</script>
+</body>
+</html>

@@ -43,13 +43,13 @@ De klussen uit Kordis in de eigen agenda zetten: die van Google, Apple of Outloo
 - **Wie het adres heeft, ziet de agenda.** De pagina zegt dat het adres als een wachtwoord is, en dat een nieuw adres maken het oude dichtzet.
 - **Zo weinig mogelijk in de agenda.** Geen prijs, geen afspraken, geen namen van anderen, geen stand van een dossier. Een agenda wordt gedeeld met een partner of staat open op een scherm.
 - **Het bijwerken bepaalt de eigen agenda.** Google haalt soms maar een paar keer per dag op. De pagina zegt dat, zodat niemand denkt dat Kordis traag is.
-- **Twee kanten op**, waarbij de eigen afspraken tellen als niet beschikbaar, komt met Planning, met een adres per agenda (hoofdstuk 10). Het is een extra dienst in de privacyverklaring.
+- **Twee kanten op**, waarbij de eigen afspraken tellen als niet beschikbaar, komt met Planning: koppelen met Google en Outlook, en een adres per agenda voor de rest (hoofdstuk 10 en 11). Het is een extra dienst in de privacyverklaring.
 - **Bij twee kanten op kiest de gebruiker welke agenda's meetellen** (besluit van Pascal, 24-12). Iemand heeft vaak meer agenda's: prive, zijn werk, het werk van zijn partner, een gedeelde agenda met zijn partner. Hij zet per agenda aan of hij meetelt. Een agenda die uit staat, leest Kordis niet.
 - **De opbouw (26-12).** Kaart Je adres: de uitleg met Maak een adres rechts, of de stand met Nieuw adres maken en Uitzetten, en onder een lijn Wat erin staat, met de titel en de uitleg zoals een rij op de andere tabs van Instellingen. Kaart Zo voeg je het toe: de drie agenda's als rijen die openklappen, onderaan dat je agenda zelf bepaalt hoe vaak hij ophaalt.
 
 ## 10. Met Planning (P.2, 24-12)
 
-Besloten door Pascal op 24-12: de eigen agenda gaat twee kanten op met een adres per agenda (MASTERPLAN besluit 36, ARCHITECTUUR 3.89, PL-11). Een koppeling met Google of Microsoft via inloggen komt er niet: die werkt niet met iCloud en vraagt een keuring door Google. Wat hoofdstuk 8 eerder zei over toegang tot de agenda en agenda's aanvinken, gaat nu zo.
+Besloten door Pascal op 24-12: de eigen agenda gaat twee kanten op met een adres per agenda (MASTERPLAN besluit 36, ARCHITECTUUR 3.89, PL-11). **Vervangen op 28-12 (hoofdstuk 11):** Google en Outlook koppel je, twee kanten op; het adres per agenda blijft voor iCloud en andere agenda's. Wat hoofdstuk 8 eerder zei over toegang tot de agenda en agenda's aanvinken, gaat nu zo.
 
 De pagina krijgt twee delen: Je shifts in je eigen agenda (de agendalink van nu) en Je eigen agenda's in Kordis (nieuw).
 
@@ -122,6 +122,33 @@ Nieuw in stap P.4, de namen zijn een voorstel:
 - De edge function `fetch-calendars`, elk half uur via pg_cron, met het `cron_secret` zoals `send-reminders`, en met `--no-verify-jwt`.
 - Aan of uit, de naam en verwijderen via functies in de database (`set_calendar_source`, `remove_calendar_source`). Uitzetten en verwijderen halen de tijden in dezelfde stap weg.
 - De rest van Kordis leest wie bezet is alleen via de functies van beschikbaarheid (F5 10), nooit uit de tabel zelf. Wie zijn account verwijdert, verliest alles in dezelfde stap (migratie 0059).
+
+## 11. Koppelen met Google en Outlook (28-12)
+
+Besloten door Pascal op 28-12, uit de proef van Instellingen (`docs/ontwerp/proef/bedrijf/instellingen.html#agenda`). Dit vervangt de keuze van 24-12 dat er geen koppeling komt (MASTERPLAN besluit 37, ARCHITECTUUR 3.145, PL-11).
+
+De kaart Je eigen agenda's in Kordis wordt drie delen:
+
+1. **Je eigen agenda's koppelen.** De uitleg in twee zinnen: met een koppeling werkt het twee kanten op, en Kordis leest alleen wanneer je bezet bent. De knoppen Google koppelen en Outlook koppelen. Een knop opent het inloggen bij Google of Microsoft, waar je Kordis toegang geeft; daarna kom je terug op deze pagina.
+2. **Per gekoppeld account een kaart**, met het adres van het account, Gekoppeld, en in Meer Nu bijwerken en Ontkoppelen.
+   - **Welke agenda's maken je bezet in Kordis.** Elke agenda van het account is een regel met een schakelaar, bijvoorbeeld Privé, Werk en Vakantie aan en Verjaardagen uit. Een nieuwe agenda in het account staat uit tot je hem aanzet.
+   - **Waar Kordis je klussen zet.** Een keuze uit de agenda's van het account waarin Kordis mag schrijven, of een nieuwe agenda Kordis. Standaard een nieuwe agenda Kordis, zodat Kordis nooit in een bestaande agenda schrijft zonder dat je het koos.
+3. **Agenda via een adres**, zoals hoofdstuk 10 het beschrijft, voor iCloud en andere agenda's die niet te koppelen zijn. Die werkt een kant op.
+
+**Twee kanten op**
+
+- **Van je agenda naar Kordis.** Wat in een agenda die aan staat bezet is, telt in Kordis als niet beschikbaar, zoals hoofdstuk 10 en F5 10 zeggen. Ook een afspraak die je zelf in je agenda zet. Het wordt geen klus in Kordis: een klus hoort bij een bedrijf, met afspraken en een dossier.
+- **Van Kordis naar je agenda.** Een klus die je accepteert, zet Kordis per shift in de gekozen agenda, met dezelfde inhoud als de agendalink (hoofdstuk 10): project, plaats, tijden, rol en bedrijf, geen prijs. Verandert een shift, dan verandert de afspraak mee. Meld je je af of haalt het bedrijf de shift weg, dan haalt Kordis de afspraak weg.
+- **Een afspraak van Kordis telt niet als bezet**, zodat een shift niet met zichzelf botst.
+- **Wie een koppeling heeft, heeft de agendalink niet nodig.** Hij blijft staan voor wie niet koppelt.
+
+**Ontkoppelen.** Na een bevestiging. Kordis haalt de afspraken weg die hij zelf in je agenda zette, en gooit de bezette tijden van dat account weg. Trekt iemand bij Google of Microsoft de toegang in, dan ziet Kordis dat bij het volgende ophalen en staat het account er met Niet meer gekoppeld en Opnieuw koppelen.
+
+**Wat Kordis bewaart.** Begin en eind van wat bezet is, de namen van de agenda's, en welke afspraken Kordis zelf maakte. Geen titels, plaatsen of deelnemers. De sleutel van de koppeling versleuteld, zoals het adres van een agenda (ARCHITECTUUR 3.124).
+
+**Rechten bij Google en Microsoft.** De kleinste die het doen: de lijst van agenda's, wanneer je bezet bent, en schrijven in de agenda die je koos. Welke dat precies zijn, lezen we bij het bouwen na.
+
+**Standen.** Nog niets gekoppeld; gekoppeld en bijgewerkt; ophalen lukt niet (sinds wanneer); niet meer gekoppeld; tijdens de pilot geen verschil, zolang de app bij Google nog niet gekeurd is alleen voor wie Pascal als tester toevoegde (ACTIES-PASCAL).
 
 ## Klaar wanneer
 

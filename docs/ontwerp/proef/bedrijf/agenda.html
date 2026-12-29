@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Agenda (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  .calhead{display:flex;align-items:center;gap:8px;margin:0 0 14px}
+  .calhead h2{font-size:18px;margin:0 8px;min-width:150px}
+  .calhead .r{margin-left:auto}
+  .b1{--c:var(--brand);--cb:var(--brand-soft)}.b2{--c:var(--sky);--cb:var(--sky-bg)}.b3{--c:var(--lila);--cb:var(--lila-bg)}
+  .mhead{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--sunken);font-size:12px;font-weight:600;color:var(--ink-2)}
+  .mhead span{padding:8px 10px}
+  .wk-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:28px repeat(3,auto) 1fr;min-height:112px;border-top:1px solid var(--line-2);position:relative}
+  .wk-row .mday{grid-row:1/-1;border-left:1px solid var(--line-2);padding:6px 8px}
+  .wk-row .mday:nth-child(1){border-left:0}
+  .wk-row .mday:nth-child(1){grid-column:1}.wk-row .mday:nth-child(2){grid-column:2}.wk-row .mday:nth-child(3){grid-column:3}.wk-row .mday:nth-child(4){grid-column:4}.wk-row .mday:nth-child(5){grid-column:5}.wk-row .mday:nth-child(6){grid-column:6}.wk-row .mday:nth-child(7){grid-column:7}
+  .mday.m-wk{background:#faf9fe}
+  .mday.m-out .mdn{color:var(--ink-3)}
+  .mdn{font-size:12px;color:var(--ink-2);display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:6px}
+  .mday.m-today .mdn{background:var(--brand);color:#fff;font-weight:600}
+  .bar{position:relative;z-index:1;margin:2px 4px;border:0;border-left:3px solid var(--c);background:var(--cb);color:var(--ink);border-radius:0;padding:3px 8px;font:inherit;font-size:12px;text-align:left;display:flex;gap:6px;align-items:baseline;cursor:pointer;min-width:0;overflow:hidden;white-space:nowrap}
+  .bar b{overflow:hidden;text-overflow:ellipsis}
+  .bar span{color:var(--ink-2);font-size:11px;overflow:hidden;text-overflow:ellipsis}
+  .bar.one{flex-direction:column;align-items:flex-start;gap:0;white-space:normal}
+  .bar.one b,.bar.one span{white-space:nowrap;max-width:100%}
+  .bar.cont{border-left-style:dashed}
+  .bar:hover,.wbar:hover{filter:brightness(.97)}
+  .weekv{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+  .wcol{border-left:1px solid var(--line-2);min-height:220px}.wcol:first-child{border-left:0}
+  .wcol.w-wk{background:#faf9fe}
+  .wh{display:flex;gap:6px;align-items:center;padding:8px 10px;background:var(--sunken);font-size:12px;color:var(--ink-2)}
+  .wh b{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:6px;color:var(--ink)}
+  .wh.today b{background:var(--brand);color:#fff}
+  .wb{padding:8px 6px;display:flex;flex-direction:column;gap:6px}
+  .wbar{border:0;border-left:3px solid var(--c);background:var(--cb);border-radius:0;padding:6px 8px;font:inherit;font-size:12px;text-align:left;cursor:pointer;display:flex;flex-direction:column}
+  .wbar span{color:var(--ink-2);font-size:11px}
+  .none{font-size:12px;color:var(--ink-3);padding:4px}
+  .lrow{text-decoration:none;color:inherit}
+  .lrow:hover .t{color:var(--brand)}
+  .dot{width:10px;height:10px;border-radius:0;background:var(--c);flex:none}
+  .whomenu{min-width:250px}
+  .whomenu .ph{font-weight:600;color:var(--ink)}
+  .whomenu .wi{padding:6px 12px;font-size:13px}
+  .whomenu{border-radius:0;max-height:70vh;overflow-y:auto}
+  .whomenu .more{display:flex;align-items:center;gap:6px;width:100%;border:0;background:none;font:inherit;font-size:13px;color:var(--brand);font-weight:500;cursor:pointer;text-align:left}
+  .whomenu .more svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;transition:transform .15s}
+  .whomenu .more.open svg{transform:rotate(180deg)}
+  .whomenu .morelist{border-left:2px solid var(--line-2);margin:0 12px 4px;max-height:200px;overflow-y:auto}
+  .whomenu .morelist .wi{padding:4px 10px;font-size:13px}
+  .whomenu .wi.m{color:var(--ink-2)}
+  .whomenu a{display:block;padding:8px 12px;border-top:1px solid var(--line-2);color:var(--brand);text-decoration:none;font-size:13px;font-weight:500}
+  .opn{display:inline-block;flex:none;width:8px;height:8px;border-radius:50%;border:2px solid var(--brand);background:#fff;margin-right:6px;vertical-align:0;align-self:center}
+  .bar .opn,.wbar .opn{margin-right:0}
+  .wbar{position:relative;padding-right:22px}
+  .wbar .opn{position:absolute;top:8px;right:7px}
+  .alegend{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2);margin:-6px 0 20px}
+  .alegend span{display:inline-flex;align-items:center}
+  .calhead .tip{margin-left:-4px}
+  .whomenu a.openlink{display:flex;align-items:center;border-top:0;padding:6px 12px;font-weight:500}
+  .lrow > .m{white-space:nowrap;display:inline-flex;align-items:center}
+  @media (max-width:700px){.calhead{flex-wrap:wrap}.calhead h2{order:2;flex:1 1 100%;margin:4px 0}.calhead .r{order:3;margin-left:0}.weekv{grid-template-columns:1fr}.wcol{min-height:0;border-left:0;border-top:1px solid var(--line-2);display:grid;grid-template-columns:70px 1fr}.wh{background:none}}
+</style>
+</head>
+<body class="e" data-party="bedrijf" data-page="agenda" data-title="Agenda">
+<!--
+  G1 Agenda, voor het bedrijf. Bron: G01-agenda.md.
+  - Om te kijken. Alles volgt uit de projecten en hun shifts; er is geen aparte agenda om bij te houden.
+  - Het bedrijf ziet zijn projecten als balken, met het aantal mensen. Klikken toont wie, met de weg naar het project.
+  - Geen Agenda koppelen hier: een project krijgt zijn eigen agendalink vanaf het project.
+  - Maand, week of lijst. De keuze wordt onthouden. Op een telefoon opent de lijst.
+  - Een projectleider ziet alleen zijn eigen projecten.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <div class="calhead kc-top">
+        <button class="btn sm" type="button" id="prev" aria-label="Vorige">‹</button><button class="btn sm" type="button" id="next" aria-label="Volgende">›</button><button class="btn sm ghost" type="button" id="today">Vandaag</button>
+        <h2 id="period">januari 2027</h2><span class="tip" tabindex="0" data-help="agenda-bedrijf">?<span class="tipbox">Je projecten als balken over hun dagen. Alles komt uit de projecten en hun shifts. Klik een balk om te zien wie erop staat.</span></span>
+        <div class="r subtabs" id="views"><button type="button" class="on" data-v="month">Maand</button><button type="button" data-v="week">Week</button><button type="button" data-v="list">Lijst</button></div>
+      </div>
+
+      <section class="card" id="v-month"></section>
+
+      <section class="card" id="v-week" hidden style="overflow:hidden"><div class="weekv"><div class="wcol"><div class="wh"><span>ma</span><b>11</b></div><div class="wb"><button type="button" class="wbar b2" data-p="Lowlands"><i class="opn" title="Nog plekken open" aria-label="nog plekken open"></i><b>Lowlands</b><span>21 van 31</span></button></div></div><div class="wcol"><div class="wh"><span>di</span><b>12</b></div><div class="wb"><button type="button" class="wbar b2" data-p="Lowlands"><i class="opn" title="Nog plekken open" aria-label="nog plekken open"></i><b>Lowlands</b><span>21 van 31</span></button></div></div><div class="wcol"><div class="wh"><span>wo</span><b>13</b></div><div class="wb"><button type="button" class="wbar b2" data-p="Lowlands"><i class="opn" title="Nog plekken open" aria-label="nog plekken open"></i><b>Lowlands</b><span>21 van 31</span></button></div></div><div class="wcol"><div class="wh"><span>do</span><b>14</b></div><div class="wb"><button type="button" class="wbar b2" data-p="Lowlands"><i class="opn" title="Nog plekken open" aria-label="nog plekken open"></i><b>Lowlands</b><span>21 van 31</span></button></div></div><div class="wcol"><div class="wh"><span>vr</span><b>15</b></div><div class="wb"><button type="button" class="wbar b1" data-p="Festival Zuid"><i class="opn" title="Nog plekken open" aria-label="nog plekken open"></i><b>Festival Zuid</b><span>9 van 15</span></button></div></div><div class="wcol w-wk"><div class="wh"><span>za</span><b>16</b></div><div class="wb"><button type="button" class="wbar b1" data-p="Festival Zuid"><i class="opn" title="Nog plekken open" aria-label="nog plekken open"></i><b>Festival Zuid</b><span>9 van 15</span></button><button type="button" class="wbar b3" data-p="Andre Rieu"><b>Andre Rieu</b><span>16 mensen</span></button></div></div><div class="wcol w-wk"><div class="wh"><span>zo</span><b>17</b></div><div class="wb"><button type="button" class="wbar b1" data-p="Festival Zuid"><i class="opn" title="Nog plekken open" aria-label="nog plekken open"></i><b>Festival Zuid</b><span>9 van 15</span></button></div></div></div></section>
+
+      <section class="card" id="v-list" hidden>
+        <div class="ch"><h2>Januari 2027</h2><span class="muted">5 projecten</span></div>
+        <a class="row lrow" href="../bedrijf/project-opzet.html" data-page="project-opzet"><span class="dot b3"></span><div class="b"><div class="t">Borrel</div><div class="m">vr 8 jan</div></div><span class="m">3 mensen</span></a><a class="row lrow" href="../bedrijf/project-opzet.html" data-page="project-opzet"><span class="dot b2"></span><div class="b"><div class="t">Lowlands</div><div class="m">ma 11 jan tot do 14 jan</div></div><span class="m"><i class="opn" title="Nog plekken open" aria-label="nog plekken open"></i>21 van 31</span></a><a class="row lrow" href="../bedrijf/project-opzet.html" data-page="project-opzet"><span class="dot b1"></span><div class="b"><div class="t">Festival Zuid</div><div class="m">vr 15 jan tot zo 17 jan</div></div><span class="m"><i class="opn" title="Nog plekken open" aria-label="nog plekken open"></i>9 van 15</span></a><a class="row lrow" href="../bedrijf/project-opzet.html" data-page="project-opzet"><span class="dot b3"></span><div class="b"><div class="t">Andre Rieu</div><div class="m">za 16 jan</div></div><span class="m">16 mensen</span></a><a class="row lrow" href="../bedrijf/project-opzet.html" data-page="project-opzet"><span class="dot b2"></span><div class="b"><div class="t">Beurs Hal 5</div><div class="m">di 26 jan tot do 28 jan</div></div><span class="m"><i class="opn" title="Nog plekken open" aria-label="nog plekken open"></i>4 van 6</span></a>
+      </section>
+
+      <div class="popmenu whomenu" id="whomenu" style="position:absolute"></div>
+
+      <div class="dev"><b>Hoe de agenda van het bedrijf werkt</b>
+        <ul>
+          <li>Elk project is een balk over zijn dagen, met het aantal mensen of bezet van nodig zolang er plekken open zijn. Een klik laat zien wie erop staat, met Naar het project.</li>
+          <li>Een balk die in de week ervoor begon, heeft een gestippelde rand links.</li>
+          <li>Een project met plekken die nog open zijn, heeft een klein rondje voor de naam (zie de legenda). In het venster van wie erop staat, is "6 plekken nog open" een link naar Inplannen.</li>
+          <li>Twee projecten op dezelfde dag staan onder elkaar, zoals Festival Zuid en Andre Rieu op za 16.</li>
+          <li>Te bespreken: per project een kleur, of een kleur per stand (optie, bevestigd)? Nu een kleur per project, zonder betekenis.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../proef.js"></script>
+<script src="../cal.js"></script>
+<script>
+  const WHO = {"Festival Zuid": {"list": ["Jeroen Kok · projectleider", "Sven de Vries", "Mark Jansen", "Alexandra Vlad en 3 van haar mensen"], "more": [], "open": "6 plekken nog open"}, "Lowlands": {"list": ["Lisa de Wit", "Mark Jansen"], "more": ["Kees Bos", "Rik Bakker", "Fleur de Jong", "Bram Peters", "Noor Visser", "Thijs Mulder", "Eva de Boer", "Jesse Smit", "Sanne Kok", "Milan de Graaf", "Iris Bakker", "Femke Dekker", "Joris van Dam", "Lars Hendriks", "Roos Verbeek", "Daan Kuipers", "Bas Willems", "Nina Postma", "Gijs van Leeuwen"], "open": "10 plekken nog open"}, "Andre Rieu": {"list": ["Mark Jansen"], "more": ["Kees Bos", "Rik Bakker", "Fleur de Jong", "Bram Peters", "Noor Visser", "Thijs Mulder", "Eva de Boer", "Jesse Smit", "Lotte Licht", "Sanne Kok", "Milan de Graaf", "Iris Bakker", "Ruud Hendriks", "Femke Dekker", "Joris van Dam"], "open": ""}, "Beurs Hal 5": {"list": ["Daan Visser"], "more": ["Eva de Boer", "Jesse Smit", "Lotte Licht"], "open": "2 plekken nog open"}, "Borrel": {"list": ["Jeroen Kok", "Lisa de Wit", "Daan Visser"], "more": [], "open": ""}};
+  const LABEL = {month:'januari 2027', week:'11 tot 17 jan 2027', list:'januari 2027'};
+  function show(v){
+    document.querySelectorAll('#views button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+    ['month','week','list'].forEach(k => document.getElementById('v-'+k).hidden = k !== v);
+    document.getElementById('period').textContent = LABEL[v];
+    try { localStorage.setItem('proef-agenda', v); } catch(e) {}
+  }
+  document.querySelectorAll('#views button').forEach(b => b.onclick = () => show(b.dataset.v));
+  let first = 'month'; try { first = localStorage.getItem('proef-agenda') || 'month'; } catch(e) {}
+  if (matchMedia('(max-width:700px)').matches) first = 'list';
+  show(first);
+  const wm = document.getElementById('whomenu');
+  function showWho(el, p) {
+    const d = WHO[p];
+    let h = '<div class="ph">' + p + '</div>' + d.list.map(w => '<div class="wi">' + w + '</div>').join('');
+    if (d.more.length) h += '<button type="button" class="wi more">' + d.more.length + ' anderen <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><div class="morelist" hidden>' + d.more.map(w => '<div class="wi">' + w + '</div>').join('') + '</div>';
+    if (d.open) h += '<a class="openlink" href="../bedrijf/project-inplannen.html" data-page="project-inplannen"><i class="opn"></i>' + d.open + '</a>';
+    h += '<a href="../bedrijf/project-opzet.html" data-page="project-opzet">Naar het project</a>';
+    wm.innerHTML = h;
+    const mb = wm.querySelector('.more');
+    if (mb) mb.onclick = ev => { ev.stopPropagation(); const l = wm.querySelector('.morelist'); l.hidden = !l.hidden; mb.classList.toggle('open', !l.hidden); };
+    wm.classList.add('on');
+    const r = el.getBoundingClientRect(), w = wm.offsetWidth, vw = document.documentElement.clientWidth;
+    let left = r.left; if (left + w > vw - 8) left = Math.max(8, r.right - w);
+    wm.style.left = (left + scrollX) + 'px'; wm.style.top = (r.bottom + scrollY + 6) + 'px';
+  }
+  document.querySelectorAll('[data-p]').forEach(el => el.addEventListener('click', e => { e.stopPropagation(); showWho(el, el.dataset.p); }));
+
+  // De maand: dezelfde kalender als in elke agenda (cal.js).
+  const EV = [
+    { from: '2027-01-08', title: 'Borrel', sub: '3 mensen', kind: 'project', id: 'Borrel' },
+    { from: '2027-01-11', to: '2027-01-14', title: 'Lowlands', sub: '21 van 31', kind: 'project', open: true, id: 'Lowlands' },
+    { from: '2027-01-15', to: '2027-01-17', title: 'Festival Zuid', sub: '9 van 15', kind: 'voorlopig', open: true, id: 'Festival Zuid' },
+    { from: '2027-01-16', title: 'Andre Rieu', sub: '16 mensen', kind: 'voorlopig', id: 'Andre Rieu' },
+    { from: '2027-01-26', to: '2027-01-28', title: 'Beurs Hal 5', sub: '4 van 6', kind: 'project', open: true, id: 'Beurs Hal 5' },
+  ];
+  const cal = proefCal(document.getElementById('v-month'), {
+    events: EV,
+    legend: [['project', 'Vast'], ['voorlopig', 'Optie of voorlopig'], ['open', 'Nog plekken open, met bezet van nodig']],
+    onEvent: (ev, btn) => showWho(btn, ev.id),
+  });
+  const setLabel = () => { if (!document.getElementById('v-month').hidden) document.getElementById('period').textContent = proefCalMonth(cal.opts.year, cal.opts.month); };
+  document.getElementById('prev').onclick = () => { cal.go(cal.opts.year, cal.opts.month - 1); setLabel(); };
+  document.getElementById('next').onclick = () => { cal.go(cal.opts.year, cal.opts.month + 1); setLabel(); };
+  document.getElementById('today').onclick = () => { cal.go(2027, 0); setLabel(); };
+  document.addEventListener('click', e => { if (!wm.contains(e.target)) wm.classList.remove('on'); });
+</script>
+</body>
+</html>
