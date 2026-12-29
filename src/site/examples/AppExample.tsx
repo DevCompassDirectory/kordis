@@ -4,6 +4,9 @@ import { useText } from "~/core/i18n/useText";
 import { DeadlineRow, OutcomeSummary, PersonStepRow, QuestionCard, TermsSummary } from "~/core/patterns";
 import { List, ListGroup, cx } from "~/core/ui";
 import { useInView, useReducedMotion } from "~/site/motion";
+import { MiniProjectHead } from "./MiniProjectHead";
+import { MiniTabs } from "./MiniTabs";
+import { SiteWindow } from "./SiteWindow";
 import {
   exampleAssessment,
   exampleForeign,
@@ -26,7 +29,7 @@ import {
  * (COMPONENTS 9: ChainLink and DocumentRow come later).
  */
 export type AppExampleName =
-  "project-people" | "person-steps" | "question" | "outcomes" | "passport" | "required" | "terms" | "terms-headline" | "foreign";
+  "project-dossiers" | "person-steps" | "question" | "outcomes" | "passport" | "required" | "terms" | "terms-headline" | "foreign";
 
 export interface AppExampleProps {
   name: AppExampleName;
@@ -53,7 +56,7 @@ function useFrame(animate: boolean, ref: RefObject<Element | null>): number {
   return running ? frame : 0;
 }
 
-function ProjectPeople({ animate }: { animate: boolean }) {
+function ProjectDossiers({ animate }: { animate: boolean }) {
   const text = useText();
   const ref = useRef<HTMLDivElement>(null);
   const frame = useFrame(animate, ref);
@@ -98,8 +101,8 @@ function Question() {
 
 function Body({ name, animate }: { name: AppExampleName; animate: boolean }): ReactNode {
   switch (name) {
-    case "project-people":
-      return <ProjectPeople animate={animate} />;
+    case "project-dossiers":
+      return <ProjectDossiers animate={animate} />;
     case "person-steps":
       return (
         <div className="[&_[data-list]]:rounded-none [&_[data-list]]:border-0">
@@ -164,25 +167,36 @@ function Body({ name, animate }: { name: AppExampleName; animate: boolean }): Re
   }
 }
 
+/** The examples that show a project: its head and the tab Dossiers above them (B.8, B.23). */
+const inProject: ReadonlySet<AppExampleName> = new Set(["project-dossiers", "person-steps"]);
+
 /**
- * An example from the app (COMPONENTS 7.4): the real patterns with fixed values, in a card with a
- * line, round corners and a soft shadow. The word voorbeeld is always on it.
+ * An example from the app (COMPONENTS 7.4): the real patterns with fixed values, in a window of the app
+ * (SiteWindow). The text around it says what it shows, so the window is hidden from a screen reader and
+ * cannot be used; the dossiers of a project have their own label. The word Voorbeeld is always on it.
  */
 export function AppExample({ name, animate = false, caption, fill = false }: AppExampleProps) {
   const text = useText();
+  const project = inProject.has(name);
   return (
     <figure data-example={name} className={cx("m-0 min-w-0", fill && "flex h-full flex-col")}>
-      <div className={cx("overflow-hidden rounded-xl border border-border-subtle bg-surface-raised shadow-md", fill && "flex-1")}>
-        <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 border-b border-border-subtle px-[18px] py-3.5 text-[13px] text-text-muted">
-          <strong className="text-[15px] font-[650] text-text-primary">{exampleProject.name}</strong>
-          <span className="whitespace-nowrap tabular-nums">
-            {text("common.period", { from: formatDay(exampleProject.days.from), to: formatDay(exampleProject.days.to) })}
-          </span>
-          <span data-example-label="" className="ml-auto text-[12px]">
-            {text("site.example.label")}
-          </span>
-        </div>
-        <Body name={name} animate={animate} />
+      <div inert className={cx("min-w-0", fill && "flex flex-1 flex-col [&>[data-window]]:flex-1")}>
+        <SiteWindow
+          title={exampleProject.name}
+          label={name === "project-dossiers" ? text("site.example.window.dossiers") : undefined}
+          className="[&_[data-window-main]]:p-0"
+        >
+          {project && (
+            <div className="px-[18px] pt-3.5 @min-[480px]:px-[22px] @min-[480px]:pt-[18px]">
+              <MiniProjectHead
+                name={exampleProject.name}
+                when={text("common.period", { from: formatDay(exampleProject.days.from), to: formatDay(exampleProject.days.to) })}
+              />
+              <MiniTabs current="dossiers" />
+            </div>
+          )}
+          <Body name={name} animate={animate} />
+        </SiteWindow>
       </div>
       {caption && <figcaption className="mt-2.5 text-[13px] leading-5 text-text-muted">{caption}</figcaption>}
     </figure>

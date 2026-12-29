@@ -16,7 +16,7 @@ export interface CorePart {
 const visuals: Record<FeatureAnchor, CorePartVisual> = {
   passport: { example: "passport" },
   terms: { example: "terms" },
-  project: { example: "project-people" },
+  project: { example: "project-dossiers" },
   inquiry: { sketch: "inquiry" },
   hire: { sketch: "hire" },
   dossier: { example: "question" },

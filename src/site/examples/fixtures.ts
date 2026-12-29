@@ -108,3 +108,87 @@ export const exampleRequired: DeadlineRowProps[] = [
   { kind: "certificate", title: "VCA Basis", held: true, date: "2029-03-01", requiredFor: { orgName: "Podiumbouw Noord", roles: ["Rigger", "Stagehand"] } },
   { kind: "insurance", title: "Beroepsaansprakelijkheid", held: true, date: null, requiredFor: { orgName: "Podiumbouw Noord", roles: ["Rigger"] } },
 ];
+
+// The values of homepage E (B.8): Festival Zuid at Meers EventSupport. Names, days and times are data,
+// not text keys, like the names above.
+
+export const eOrg = "Meers EventSupport";
+export const eProject = { name: "Festival Zuid", when: "vr 15 tot zo 17 jan · Eindhoven" };
+
+export type SlotState = "fixed" | "provisional" | "open";
+export interface ESlot {
+  name?: string;
+  state: SlotState;
+}
+export interface EShift {
+  day: string;
+  line: string;
+  slots: ESlot[];
+}
+
+export const eShifts: EShift[] = [
+  {
+    day: "vr 15 jan",
+    line: "Opbouw · 07:30 tot 17:00 · Podiumbouwer",
+    slots: [
+      { name: "Sven de Vries", state: "fixed" },
+      { name: "Anna Bakker", state: "fixed" },
+      { name: "Tom Smit", state: "fixed" },
+      { name: "Ruben Jansen", state: "provisional" },
+    ],
+  },
+  {
+    day: "za 16 jan",
+    line: "Opbouw · 08:00 tot 17:00 · Podiumbouwer",
+    slots: [
+      { name: "Sven de Vries", state: "fixed" },
+      { name: "Anna Bakker", state: "fixed" },
+      { name: "Mark Jansen", state: "provisional" },
+      { state: "open" },
+    ],
+  },
+  {
+    day: "zo 17 jan",
+    line: "Afbouw · 18:00 tot 23:00 · Heftruckchauffeur",
+    slots: [
+      { name: "Kees Bos", state: "fixed" },
+      { name: "Mila de Groot", state: "provisional" },
+    ],
+  },
+];
+
+export type PersonTone = "brand" | "blue" | "grey";
+export interface EPerson {
+  name: string;
+  tone: PersonTone;
+  /** Ja op these days, and held until; or through a supplier; or no answer yet. */
+  yesOn?: string;
+  holdUntil?: string;
+  via?: string;
+  noAnswer?: boolean;
+}
+
+export const eWhoCan: EPerson[] = [
+  { name: "Mark Jansen", tone: "brand", yesOn: "vr, za", holdUntil: "di 12 jan" },
+  { name: "Daan Kok", tone: "blue", via: "Alexandra Vlad", yesOn: "za" },
+  { name: "Lotte Visser", tone: "grey", noAnswer: true },
+];
+
+export type BoardState = SlotState | "double";
+export interface EBoardRow {
+  /** A name, or null for the row of open places. */
+  name: string | null;
+  /** From and to are days 1 to 7 (ma 11 to zo 17), both counted. */
+  bars: Array<{ from: number; to: number; label: string; state: BoardState }>;
+}
+
+export const eBoardDays = ["ma 11", "di 12", "wo 13", "do 14", "vr 15", "za 16", "zo 17"];
+
+export const eBoard: EBoardRow[] = [
+  { name: "Sven de Vries", bars: [{ from: 3, to: 4, label: "Beurs Noord", state: "provisional" }, { from: 5, to: 7, label: "Festival Zuid", state: "fixed" }] },
+  { name: "Anna Bakker", bars: [{ from: 1, to: 2, label: "Lowlands Opbouw", state: "fixed" }, { from: 5, to: 7, label: "Festival Zuid", state: "fixed" }] },
+  { name: "Mark Jansen", bars: [{ from: 5, to: 6, label: "Festival Zuid", state: "provisional" }] },
+  { name: "Kees Bos", bars: [{ from: 1, to: 3, label: "Expo Hal 3", state: "fixed" }, { from: 7, to: 7, label: "Afbouw", state: "fixed" }] },
+  { name: "Daan Kok", bars: [{ from: 3, to: 4, label: "Beurs Noord", state: "provisional" }, { from: 4, to: 5, label: "Festival Zuid", state: "double" }] },
+  { name: null, bars: [{ from: 6, to: 6, label: "Podiumbouwer", state: "open" }] },
+];

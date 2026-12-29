@@ -62,7 +62,7 @@ describe("Home", () => {
     expect(
       media.compareDocumentPosition(lead) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
-    expect(media.querySelector("[data-example=project-people]")).not.toBeNull();
+    expect(media.querySelector("[data-example=project-dossiers]")).not.toBeNull();
   });
 
   it("has no date ahead but oktober 2027, and a date of a check only next to its source", () => {

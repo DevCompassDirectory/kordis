@@ -29,7 +29,7 @@ describe("less motion stops everything", () => {
           <p>blok</p>
         </Reveal>
         <Timeline variant="steps" items={steps} />
-        <AppExample name="project-people" animate />
+        <AppExample name="project-dossiers" animate />
       </>,
     );
     expect(container.querySelector("[data-reveal]")).toHaveAttribute("data-reveal", "shown");
@@ -67,7 +67,7 @@ describe("less motion stops everything", () => {
     stubReducedMotion(false);
     const view = stubIntersection();
     vi.useFakeTimers();
-    renderUi(<AppExample name="project-people" animate />);
+    renderUi(<AppExample name="project-dossiers" animate />);
     act(() => vi.advanceTimersByTime(10_000));
     expect(screen.getByText("1 van de 4 dossiers compleet")).toBeInTheDocument();
     act(() => view.enterAll());
@@ -148,18 +148,18 @@ describe("stages, prices and cards", () => {
 });
 
 describe("AppExample", () => {
-  it.each(["project-people", "question", "outcomes", "passport", "terms", "foreign"] as const)(
+  it.each(["project-dossiers", "question", "outcomes", "passport", "terms", "foreign"] as const)(
     "%s is visibly an example",
     (name) => {
       stubReducedMotion(true);
       const { container } = renderUi(<AppExample name={name} />);
-      expect(container.querySelector("[data-example-label]")).toHaveTextContent("voorbeeld");
+      expect(container.querySelector("[data-example-label]")).toHaveTextContent(/voorbeeld/i);
     },
   );
 
   it("shows no outcome in the list of people", () => {
     stubReducedMotion(true);
-    const { container } = renderUi(<AppExample name="project-people" />);
+    const { container } = renderUi(<AppExample name="project-dossiers" />);
     expect(container.querySelector("[data-outcome]")).toBeNull();
   });
 });

@@ -41,7 +41,7 @@ describe("Mensen en dossiers", () => {
       expect(within(part).getByRole("heading", { level: 2 })).toBeInTheDocument();
       const visual = part.querySelectorAll("[data-example], [data-sketch]");
       expect(visual).toHaveLength(1);
-      expect(visual[0]!.textContent).toMatch(/voorbeeld|schets, nog niet in de app/);
+      expect(visual[0]!.textContent).toMatch(/voorbeeld|schets, nog niet in de app/i);
     }
     expect(container.querySelectorAll("article [data-sketch]")).toHaveLength(6);
   });

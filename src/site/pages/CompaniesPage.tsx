@@ -29,7 +29,7 @@ export default function CompaniesPage() {
         title={text("site.companies.title")}
         lead={text("site.companies.lead")}
         actions={<PrimaryCta size="lg" placement="companies-hero" />}
-        media={<AppExample name="project-people" animate />}
+        media={<AppExample name="project-dossiers" animate />}
       />
 
       <Section

@@ -46,7 +46,7 @@ export default function HomePage({ loaderData }: { loaderData?: SitePrices }) {
             </Button>
           </>
         }
-        media={<AppExample name="project-people" animate />}
+        media={<AppExample name="project-dossiers" animate />}
       >
         {pilot && <p className="m-0 mt-[18px] text-[14px] leading-[1.5] text-text-muted">{text("site.home.hero.note")}</p>}
       </Section>

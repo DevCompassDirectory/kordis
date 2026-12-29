@@ -7,7 +7,7 @@ export const postCategories = ["tips", "government", "legislation", "practice", 
 
 /** The examples from the app that may stand in Zo werkt dit in Kordis (ARCHITECTUUR 3.27). */
 export const contentExamples = [
-  "project-people",
+  "project-dossiers",
   "person-steps",
   "outcomes",
   "terms",

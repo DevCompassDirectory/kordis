@@ -1894,7 +1894,7 @@ E tekent de schermen vereenvoudigd op 13,5 pixels, in de opbouw van de proef van
 - Nieuw in `src/site/examples`: `SiteWindow.tsx` (balk met drie grijze stippen en een titel, een zijbalk met de onderneming en Startpunt, Projecten, Planbord, Agenda, Netwerk, Dossiers, verborgen onder 860, en een werkvlak), `MiniSide`, `MiniProjectHead`, `MiniTabs`, `MiniShift`, `MiniSlot`, `MiniBoard`, `MiniPerson`.
 - Het zijn eigen site-componenten met dezelfde woorden en standen als de app: Vast, Voorlopig, Open plek, sleep iemand hierheen, ja op, vast tot, via, nog geen antwoord.
 - `fixtures.ts` met de gegevens van E: Festival Zuid, Meers EventSupport, Sven de Vries, Anna Bakker, Mark Jansen, Daan Kok via Alexandra Vlad, Lotte Visser, Kees Bos, Mila de Groot, Ruben Jansen. Namen, data en tijden zijn gegevens, geen sleutels.
-- `AppExample.tsx` blijft als API voor artikelen (`entry.meta.example`), nu binnen `SiteWindow`. Het voorbeeld `project-people` wordt de tab Dossiers (zie B.23).
+- `AppExample.tsx` blijft als API voor artikelen (`entry.meta.example`), nu binnen `SiteWindow`. Het voorbeeld `project-people` wordt de tab Dossiers (zie B.23); sinds O.15 heet het `project-dossiers`.
 - Weg na de herbouw: `CoreSketch.tsx`, `PlanningSketch.tsx`, `PlanningSketches.tsx`, `AudienceSketches.tsx`, `OnceDiagram.tsx`.
 - Elk venster is `role="img"` met een `aria-label`, of `aria-hidden` als de tekst ernaast hetzelfde zegt.
 

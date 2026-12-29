@@ -3,7 +3,7 @@ title: Wat een dossier is
 description: Een dossier is per persoon op een klus het overzicht van wat jullie afspraken en hoe er gewerkt wordt. Wat erin staat, en wat het wel en niet is.
 version: "1.0"
 lastCheckedAt: 2026-12-20
-example: project-people
+example: project-dossiers
 related: [zelfstandig-of-in-dienst, twijfel]
 sources:
   - name: Kordis, Mensen en dossiers. Dit artikel beschrijft hoe Kordis werkt, niet een regel.

@@ -1451,8 +1451,8 @@ Leren, het blog en de juridische pagina's zijn Markdown in `content/`, met een k
 
 ```ts
 interface AppExampleProps {
-  name: 'project-people' | 'question' | 'outcomes' | 'passport' | 'inquiry' | 'terms' | 'foreign' | 'chain' | 'signing';
-  // gebouwd bij V.3: project-people, question, outcomes, passport, terms, foreign. De rest met zijn bouwsteen
+  name: 'project-dossiers' | 'person-steps' | 'question' | 'outcomes' | 'passport' | 'inquiry' | 'terms' | 'foreign' | 'chain' | 'signing';
+  // gebouwd bij V.3: project-dossiers (tot O.15 project-people), question, outcomes, passport, terms, foreign. De rest met zijn bouwsteen
   animate?: boolean;
   caption?: string;
 }
@@ -1460,7 +1460,10 @@ interface AppExampleProps {
 
 - **Een voorbeeld toont de echte bouwstenen met vaste gegevens.** Het voorbeeld van een project met drie rollen is `PersonStepRow`, drie keer. De vraag is `QuestionCard`. De uitkomsten zijn `OutcomeSummary`. Zo kan de site niet iets laten zien wat de app niet doet, en verandert het voorbeeld mee als de bouwsteen verandert.
 - **De gegevens staan in `site/examples/fixtures.ts`**, met verzonnen namen. Er wordt niets opgehaald.
-- **Elk voorbeeld is zichtbaar een voorbeeld**: een rand, en het onderschrift zegt het.
+- **Elk voorbeeld is zichtbaar een voorbeeld**: in de balk van het venster staat Voorbeeld.
+- **Een venster van de app** (O.15, B.8) is `SiteWindow` uit `site/examples`: `{ title: string; label?: string; side?: MiniNav; children }`. Een balk met drie stippen, de naam en Voorbeeld, de zijbalk naar keuze en een werkvlak, op 13,5 pixels, met de enige schaduw van de site (`shadow-window`). Met `label` is het `role="img"`, zonder is het `aria-hidden`. De delen volgen de breedte van het venster, niet van het scherm (container queries): de zijbalk vanaf 720, Wie kan vanaf 860, vier plekken naast elkaar vanaf 480.
+- **De delen van een venster** zijn eigen componenten van de site, getekend naar de app: `MiniSide`, `MiniProjectHead`, `MiniTabs`, `MiniShift`, `MiniSlot` (Vast, Voorlopig, Open plek), `MiniPerson` (Wie kan) en `MiniBoard` (het Planbord van een week, opzij te schuiven, met een legenda). `TeamWindow` is Inplannen van Festival Zuid uit E. De gegevens van E staan in `fixtures.ts`.
+- **`AppExample` staat in een `SiteWindow`** en is `inert`, want de tekst ernaast zegt wat het toont. `project-dossiers` en `person-steps` krijgen de kop van het project en de tab Dossiers.
 - **Geen bedrag voor het rechtsvermoeden** in een voorbeeld zolang het niet officieel is.
 
 Dit betekent dat een deel van de patronen al in week 1 wordt gebouwd, voor de site. Dat is met opzet: ze zijn dan getest voor de app ze nodig heeft.

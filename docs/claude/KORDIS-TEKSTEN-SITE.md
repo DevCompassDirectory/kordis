@@ -92,7 +92,6 @@ Onderaan elke pagina van de site met de primaire actie. Na de pilot valt de teks
 
 | Sleutel | Tekst |
 |---|---|
-| `site.example.label` | voorbeeld |
 | `site.example.sketch` | schets, nog niet in de app |
 | `site.stage.available` | Beschikbaar in de pilot |
 | `site.stage.building` | Hier werken we aan |
@@ -101,6 +100,30 @@ Onderaan elke pagina van de site met de primaire actie. Na de pilot valt de teks
 | `site.stage.notify` | Houd me op de hoogte |
 | `site.example.complete` | {complete} van de {total} dossiers compleet |
 | `site.example.needed` | {count} nodig |
+| `site.example.nav.start` | Startpunt |
+| `site.example.nav.projects` | Projecten |
+| `site.example.nav.board` | Planbord |
+| `site.example.nav.agenda` | Agenda |
+| `site.example.nav.network` | Netwerk |
+| `site.example.nav.dossiers` | Dossiers |
+| `site.example.tab.setup` | Opzet |
+| `site.example.tab.ask` | Uitvragen |
+| `site.example.tab.team` | Inplannen |
+| `site.example.tab.dossiers` | Dossiers |
+| `site.example.state.fixed` | Vast |
+| `site.example.state.provisional` | Voorlopig |
+| `site.example.state.open` | Open plek |
+| `site.example.state.double` | Twee keer ingepland |
+| `site.example.slot.drop` | sleep iemand hierheen |
+| `site.example.whoCan` | Wie kan |
+| `site.example.noAnswer` | Nog geen antwoord |
+| `site.example.yesOn` | ja op {days} |
+| `site.example.holdUntil` | vast tot {day} |
+| `site.example.via` | via {supplier} |
+| `site.example.filled` | {filled} van {total} |
+| `site.example.window.team` | Voorbeeld van Inplannen in Kordis |
+| `site.example.window.board` | Voorbeeld van het Planbord, schuif opzij voor de hele week |
+| `site.example.window.dossiers` | Voorbeeld van de dossiers van een project in Kordis |
 
 ### Een prijs
 

@@ -86,7 +86,8 @@ Op een telefoon staan kolommen onder elkaar. Drie kaarten per rij worden twee en
 
 ## 5. Voorbeelden uit de app
 
-- **Een voorbeeld is een venster van de app** met een lijn, afgeronde hoeken en een zachte paarse schaduw: de zijbalk, de bovenbalk en een stuk van een scherm, zoals in KORDIS-DESIGN 11.
+- **Een voorbeeld is een venster van de app** (E, O.15): wit, radius 14, een lijn en een zachte paarse schaduw (`shadow-window`, de enige schaduw van de site), op een lila vlak van radius 22. Een balk met drie grijze stippen, de naam en Voorbeeld; de zijbalk van de app met de onderneming en Startpunt, Projecten, Planbord, Agenda, Netwerk en Dossiers; en een stuk scherm op 13,5 pixels. In een venster smaller dan 720 pixels valt de zijbalk weg, smaller dan 860 Wie kan.
+- **De standen** zijn die van de app: Vast (effen rand in paars), Voorlopig (gestippelde rand), Open plek (dunne strepen) en op het Planbord Twee keer ingepland (een donkere lijn van 2 pixels met een klein teken, niet rood).
 - **Erin staan de echte bouwstenen** uit COMPONENTS, met vaste gegevens en verzonnen namen.
 - **Het woord voorbeeld staat erbij**, klein en gedempt.
 - **De kleine beelden op een kaart** zijn een paar chips, labels en balken op een verzonken vlak van 74 pixels hoog. Ze laten de vorm van de functie zien, geen scherm.
