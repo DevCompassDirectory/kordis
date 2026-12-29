@@ -236,47 +236,47 @@
 /*
  * Semantic tokens, dark. Twice the same values: once when the device asks for dark and no choice
  * was made, once when the visitor chose dark with the switch (data-theme, set by the script in root.tsx).
- * Provisional: O.4 designs dark in the style of E. Until then the old dark values, with the new tokens
- * filled in and the accents as purple and grey.
+ * Dark in the style of E (O.4, ARCHITECTUUR 3.146): a warm, nearly black paper, the side bar and cards a tint
+ * lighter with a thin warm line and no shadow, warm white text, purple one step lighter with dark text on it.
  */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
 
-    --surface: #16142c;
-    --surface-raised: #1c1a36;
-    --surface-overlay: #252244;
-    --surface-ground: #0f0d22;
-    --surface-sunken: #0f0d22;
-    --surface-side: #131128;
-    --surface-side-hover: #1c1a36;
-    --surface-tint: #221f40;
-    --surface-tint-strong: #2a2552;
-    --surface-tint-warm: #1c1a36;
-    --surface-weekend: #131128;
-    --surface-other-month: #121027;
+    --surface: #1d1b18;
+    --surface-raised: #1d1b18;
+    --surface-overlay: #262420;
+    --surface-ground: #141311;
+    --surface-sunken: #23211d;
+    --surface-side: #191815;
+    --surface-side-hover: #24221e;
+    --surface-tint: #221f31;
+    --surface-tint-strong: #27233b;
+    --surface-tint-warm: #1f1d19;
+    --surface-weekend: #181714;
+    --surface-other-month: #171613;
 
-    --border-faint: #24213f;
-    --border-subtle: #2a2746;
-    --border-default: #3a3660;
-    --border-strong: #4e4a78;
-    --border-tint: #3a3660;
-    --border-said-yes: #6b62c9;
+    --border-faint: #29271f;
+    --border-subtle: #33302a;
+    --border-default: #423e36;
+    --border-strong: #4d4940;
+    --border-tint: #3a3554;
+    --border-said-yes: #7b71e6;
 
-    --text-primary: #eeedf8;
-    --text-secondary: #b6b3cf;
-    --text-muted: #9895b8;
-    --text-inverse: #110f24;
+    --text-primary: #f2efe8;
+    --text-secondary: #c6c1b6;
+    --text-muted: #a29d92;
+    --text-inverse: #141311;
     --text-on-dark-link: #c9c3ff;
 
-    --interactive: #9b90f8;
-    --interactive-hover: #b4abfa;
-    --interactive-subtle: #2a2552;
-    --on-interactive: #110f24;
-    --focus-ring: #b4abfa;
+    --interactive: #a49bff;
+    --interactive-hover: #bbb4ff;
+    --interactive-subtle: #2b2752;
+    --on-interactive: #141311;
+    --focus-ring: #bbb4ff;
 
-    --fill-track: #2a2552;
-    --chart-needed: #2a2746;
+    --fill-track: #2b2745;
+    --chart-needed: #34312b;
 
     --accent-pink-bg: var(--interactive-subtle);
     --accent-pink-fg: var(--interactive);
@@ -298,13 +298,13 @@
     --outcome-doubt-br: #6e3232;
     --outcome-doubt-fg: #e58a8a;
 
-    --alert-fg: #e58a8a;
-    --alert-br: #6e3232;
-    --danger-fg: #e58a8a;
-    --danger-br: #6e3232;
-    --danger-bg: #2e1818;
+    --alert-fg: #f0909e;
+    --alert-br: #6b2f39;
+    --danger-fg: #f0909e;
+    --danger-br: #6b2f39;
+    --danger-bg: #2e1a1d;
 
-    --ink: #0f0d22;
+    --ink: #141311;
 
     --elevation-sm: none;
     --elevation-pick: 0 1px 2px rgb(0 0 0 / 0.4);
@@ -318,40 +318,40 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --surface: #16142c;
-  --surface-raised: #1c1a36;
-  --surface-overlay: #252244;
-  --surface-ground: #0f0d22;
-  --surface-sunken: #0f0d22;
-  --surface-side: #131128;
-  --surface-side-hover: #1c1a36;
-  --surface-tint: #221f40;
-  --surface-tint-strong: #2a2552;
-  --surface-tint-warm: #1c1a36;
-  --surface-weekend: #131128;
-  --surface-other-month: #121027;
+  --surface: #1d1b18;
+  --surface-raised: #1d1b18;
+  --surface-overlay: #262420;
+  --surface-ground: #141311;
+  --surface-sunken: #23211d;
+  --surface-side: #191815;
+  --surface-side-hover: #24221e;
+  --surface-tint: #221f31;
+  --surface-tint-strong: #27233b;
+  --surface-tint-warm: #1f1d19;
+  --surface-weekend: #181714;
+  --surface-other-month: #171613;
 
-  --border-faint: #24213f;
-  --border-subtle: #2a2746;
-  --border-default: #3a3660;
-  --border-strong: #4e4a78;
-  --border-tint: #3a3660;
-  --border-said-yes: #6b62c9;
+  --border-faint: #29271f;
+  --border-subtle: #33302a;
+  --border-default: #423e36;
+  --border-strong: #4d4940;
+  --border-tint: #3a3554;
+  --border-said-yes: #7b71e6;
 
-  --text-primary: #eeedf8;
-  --text-secondary: #b6b3cf;
-  --text-muted: #9895b8;
-  --text-inverse: #110f24;
+  --text-primary: #f2efe8;
+  --text-secondary: #c6c1b6;
+  --text-muted: #a29d92;
+  --text-inverse: #141311;
   --text-on-dark-link: #c9c3ff;
 
-  --interactive: #9b90f8;
-  --interactive-hover: #b4abfa;
-  --interactive-subtle: #2a2552;
-  --on-interactive: #110f24;
-  --focus-ring: #b4abfa;
+  --interactive: #a49bff;
+  --interactive-hover: #bbb4ff;
+  --interactive-subtle: #2b2752;
+  --on-interactive: #141311;
+  --focus-ring: #bbb4ff;
 
-  --fill-track: #2a2552;
-  --chart-needed: #2a2746;
+  --fill-track: #2b2745;
+  --chart-needed: #34312b;
 
   --accent-pink-bg: var(--interactive-subtle);
   --accent-pink-fg: var(--interactive);
@@ -373,13 +373,13 @@
   --outcome-doubt-br: #6e3232;
   --outcome-doubt-fg: #e58a8a;
 
-  --alert-fg: #e58a8a;
-  --alert-br: #6e3232;
-  --danger-fg: #e58a8a;
-  --danger-br: #6e3232;
-  --danger-bg: #2e1818;
+  --alert-fg: #f0909e;
+  --alert-br: #6b2f39;
+  --danger-fg: #f0909e;
+  --danger-br: #6b2f39;
+  --danger-bg: #2e1a1d;
 
-  --ink: #0f0d22;
+  --ink: #141311;
 
   --elevation-sm: none;
   --elevation-pick: 0 1px 2px rgb(0 0 0 / 0.4);

@@ -19,7 +19,7 @@ export function ThemeSwitch() {
       onClick={toggle}
       aria-label={text("site.nav.theme")}
       className={cx(
-        "grid size-11 flex-none cursor-pointer place-items-center rounded-md border border-border-default bg-transparent text-text-secondary hover:text-text-primary",
+        "grid size-11 flex-none cursor-pointer place-items-center rounded-md border sm:size-9 border-border-default bg-transparent text-text-secondary hover:text-text-primary",
         focusRing,
       )}
     >

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Proef: donker in de stijl van E</title>
+<style>
+  body{margin:0;font-family:"Public Sans",system-ui,sans-serif;background:#141311;color:#f2efe8}
+  header{display:flex;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid #33302a;flex-wrap:wrap}
+  header b{font-weight:620} header select{font:inherit;padding:6px 8px;border-radius:9px;border:1px solid #423e36;background:#1d1b18;color:#f2efe8}
+  header small{color:#a29d92}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:0;height:calc(100vh - 52px)}
+  .two.one{grid-template-columns:1fr}
+  iframe{width:100%;height:100%;border:0;border-right:1px solid #33302a;background:#f8f6f1}
+  #dark{background:#141311}
+</style>
+<link rel="stylesheet" href="bezoeker/font-A.css">
+</head><body>
+<!-- Proef voor O.4: links licht, rechts dezelfde pagina in donker. De donkere waarden staan in DARK hieronder
+     en komen zo in src/index.css. Het script zet elke lichte kleur van de proef om naar zijn donkere tegenhanger. -->
+<header><b>Donker in de stijl van E</b>
+  <select id="pick">
+    <option value="bedrijf/startpunt.html">Bedrijf · Startpunt</option>
+    <option value="bedrijf/projecten.html">Bedrijf · Projecten</option>
+    <option value="bedrijf/project-opzet.html">Bedrijf · Project, Opzet</option>
+    <option value="bedrijf/project-inplannen.html">Bedrijf · Project, Inplannen</option>
+    <option value="bedrijf/dossier.html?d=mark">Bedrijf · Dossier</option>
+    <option value="bedrijf/agenda.html">Bedrijf · Agenda</option>
+    <option value="sven/startpunt.html">Sven · Startpunt</option>
+    <option value="sven/uitvraag.html">Sven · Uitvraag beantwoorden</option>
+    <option value="bezoeker/home-E.html">Bezoeker · Home E</option>
+  </select>
+  <select id="mode"><option value="two">Licht en donker naast elkaar</option><option value="one">Alleen donker</option></select>
+  <small>Links de proef zoals hij is, rechts donker.</small>
+</header>
+<div class="two" id="wrap"><iframe id="light"></iframe><iframe id="dark"></iframe></div>
+<script>
+// Light value in the proef -> dark value. bg = used as a background, fg = used as text or a line.
+const BG = {
+  'f8f6f1':'141311','f2efe8':'191815','f4f1ea':'23211d','ebe7dd':'24221e','ffffff':'1d1b18','fbfaf7':'181714','fcfbf8':'171613',
+  'efedf9':'221f31','f1eefe':'27233b','eeecfd':'2b2752','eceafb':'2b2745','efebe2':'1f1d19','e7e3da':'34312b',
+  '5b4ee6':'a49bff','4a3ed0':'bbb4ff','fdeef0':'2e1a1d','b4233c':'f0909e','fdf0f2':'2e1a1d',
+  'e8f5ee':'14291f','fdf3e3':'2c2113','fcecec':'2e1818','fcecee':'2e1818','ece9e1':'29271f','e3dfd5':'33302a','fbfaf6':'181714','4f4d63':'c6c1b6'
+};
+const FG = {
+  '17152b':'f2efe8','4f4d63':'c6c1b6','69677c':'a29d92','5b4ee6':'a49bff','4a3ed0':'bbb4ff','ffffff':'141311','b4233c':'f0909e',
+  'e3dfd5':'33302a','ece9e1':'29271f','d6d1c5':'423e36','cfcabe':'4d4940','e1def3':'3a3554','b9b1f5':'7b71e6',
+  '1f7a4c':'6fcb99','96591a':'e2ac5f','a32c2c':'e58a8a','a3303e':'e58a8a','a9d8bf':'2f5c43','ebc78a':'6b4e1f','edb4b4':'6e3232','e6b0b6':'6e3232',
+  'eeecfd':'2b2752','efedf9':'221f31','808080':'8a857b','6b6a78':'a29d92','9d93f6':'7b71e6'
+};
+const hex = (rgb) => { const m = rgb.match(/\d+/g); if (!m || (m[3] !== undefined && +m[3] === 0)) return null; return m.slice(0,3).map(n => (+n).toString(16).padStart(2,'0')).join(''); };
+function darken(doc) {
+  const unknown = new Set();
+  doc.documentElement.style.colorScheme = 'dark';
+  // Hover and other states are not in the computed colours at load, so the variables themselves turn dark too.
+  if (!doc.getElementById('dk-vars')) { const st = doc.createElement('style'); st.id = 'dk-vars';
+    st.textContent = 'body.e,:root{--bg:#141311!important;--side:#191815!important;--line:#33302a!important;--line-2:#29271f!important;--sunken:#24221e!important;--ink:#f2efe8!important;--ink-2:#c6c1b6!important;--ink-3:#a29d92!important;--hover:#24221e!important;--brand:#a49bff!important;--brand-soft:#2b2752!important;--tint:#221f31!important;--tint-line:#3a3554!important;--pink:#a49bff!important;--pink-bg:#2b2752!important;--sky:#c6c1b6!important;--sky-bg:#191815!important;--lila:#a49bff!important;--lila-bg:#221f31!important}'
+      + 'body.e .btn.primary:hover,body.e .btn.light:hover{background:#bbb4ff!important;border-color:#bbb4ff!important}body.e .iconbtn:hover{background:#24221e!important}';
+    doc.head.appendChild(st); }
+  for (const el of doc.querySelectorAll('*')) {
+    if (el.dataset.dk) continue; el.dataset.dk = '1';
+    const s = doc.defaultView.getComputedStyle(el);
+    const set = (prop, map, v) => { const h = hex(v); if (!h) return; if (map[h]) el.style.setProperty(prop, '#' + map[h], 'important'); else unknown.add(prop + ' #' + h); };
+    set('background-color', BG, s.backgroundColor);
+    set('color', FG, s.color);
+    for (const side of ['top','right','bottom','left']) if (parseFloat(s['border-' + side + '-width'])) set('border-' + side + '-color', FG, s['border-' + side + '-color']);
+    if (s.boxShadow !== 'none') el.style.setProperty('box-shadow', 'none', 'important');
+  }
+  doc.defaultView.__unknown = [...unknown];
+}
+const light = document.getElementById('light'), dark = document.getElementById('dark');
+dark.addEventListener('load', () => { const d = dark.contentDocument; setTimeout(() => darken(d), 250); d.addEventListener('click', () => setTimeout(() => darken(d), 120), true); });
+function show() { const v = document.getElementById('pick').value; light.src = v; dark.src = v; }
+document.getElementById('pick').onchange = show;
+document.getElementById('mode').onchange = (e) => { document.getElementById('wrap').className = 'two ' + (e.target.value === 'one' ? 'one' : ''); light.hidden = e.target.value === 'one'; };
+show();
+</script>
+</body></html>

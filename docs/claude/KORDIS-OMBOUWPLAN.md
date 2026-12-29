@@ -166,7 +166,55 @@ Besluit 1. De proef geeft dezelfde namen andere waarden, dus de semantische laag
 **Hoe**
 De namen blijven waar het kan (ARCHITECTUUR 3.112). Dit is de enige tabel van tokens. B.1 schrapt zijn eigen waarden (surface #f8f6f1, surface-sunken #f2efe8, border-subtle #ece9e1, border-default #e3dfd5) en verwijst hierheen.
 
-De tabel geeft de lichte waarden uit de proef. De waarden voor donker staan er nog niet in: die ontwerpen we in O.4 (zie Donker in de stijl van E), en daarna krijgt de tabel een kolom Donker.
+De tabel geeft de lichte waarden uit de proef. De donkere waarden zijn ontworpen in O.4 (29-12, zie Donker in de stijl van E) en staan in deze tweede tabel, met dezelfde namen. Ze halen AA in `scripts/contrast.mjs`.
+
+| Token | Donker |
+|---|---|
+| `--surface` | #1d1b18 |
+| `--surface-raised` | #1d1b18 |
+| `--surface-overlay` | #262420 |
+| `--surface-ground` | #141311 |
+| `--surface-sunken` | #23211d |
+| `--surface-side` | #191815 |
+| `--surface-side-hover` | #24221e |
+| `--surface-tint` | #221f31 |
+| `--surface-tint-strong` | #27233b |
+| `--surface-tint-warm` | #1f1d19 |
+| `--surface-weekend` | #181714 |
+| `--surface-other-month` | #171613 |
+| `--border-faint` | #29271f |
+| `--border-subtle` | #33302a |
+| `--border-default` | #423e36 |
+| `--border-strong` | #4d4940 |
+| `--border-tint` | #3a3554 |
+| `--border-said-yes` | #7b71e6 |
+| `--text-primary` | #f2efe8 |
+| `--text-secondary` | #c6c1b6 |
+| `--text-muted` | #a29d92 |
+| `--text-inverse` | #141311 |
+| `--text-on-dark-link` | #c9c3ff |
+| `--interactive` | #a49bff |
+| `--interactive-hover` | #bbb4ff |
+| `--interactive-subtle` | #2b2752 |
+| `--on-interactive` | #141311 |
+| `--focus-ring` | #bbb4ff |
+| `--fill-track` | #2b2745 |
+| `--chart-needed` | #34312b |
+| `--outcome-independent-bg` | #14291f |
+| `--outcome-independent-br` | #2f5c43 |
+| `--outcome-independent-fg` | #6fcb99 |
+| `--outcome-attention-bg` | #2c2113 |
+| `--outcome-attention-br` | #6b4e1f |
+| `--outcome-attention-fg` | #e2ac5f |
+| `--outcome-doubt-bg` | #2e1818 |
+| `--outcome-doubt-br` | #6e3232 |
+| `--outcome-doubt-fg` | #e58a8a |
+| `--alert-fg` | #f0909e |
+| `--alert-br` | #6b2f39 |
+| `--danger-fg` | #f0909e |
+| `--danger-br` | #6b2f39 |
+| `--danger-bg` | #2e1a1d |
+
 
 | Token | Waarde | Waarvoor |
 |---|---|---|
