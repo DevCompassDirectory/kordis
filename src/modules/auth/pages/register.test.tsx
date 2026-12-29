@@ -1,5 +1,5 @@
 // Registering (step 0.5): C2, C3 and C4, with a pretend function and a pretend Supabase.
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -11,6 +11,7 @@ import { type KordisClient, setSupabaseForTest } from "~/core/data/supabase";
 import ChooseAccountPage from "./ChooseAccountPage";
 import ConfirmEmailPage from "./ConfirmEmailPage";
 import RegisterPage from "./RegisterPage";
+import { pickOption } from "~/test/pickOption";
 
 type Listener = (event: string, session: { user: { id: string; email: string } } | null) => void;
 
@@ -124,7 +125,7 @@ describe("the country decides which number is asked (the check of step 0.5)", ()
     const { user } = open("/registreren/bedrijf?uitnodiging=goed-token-0123456789");
     await screen.findByLabelText("KvK-nummer");
     const select = screen.getByLabelText("Land van vestiging");
-    const pick = (label: string) => user.selectOptions(select, within(select).getByRole("option", { name: label }));
+    const pick = (label: string) => pickOption(user, select, label);
     await pick("Belgie");
     expect(screen.getByLabelText("Ondernemingsnummer")).toBeTruthy();
     expect(screen.queryByLabelText("KvK-nummer")).toBeNull();

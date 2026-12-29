@@ -11,6 +11,7 @@ import ProjectRoleNewPage from "~/modules/projects/pages/ProjectRoleNewPage";
 import ProjectRolePage from "~/modules/projects/pages/ProjectRolePage";
 import ProjectRolesTab from "~/modules/projects/pages/ProjectRolesTab";
 import { fakeSupabase, membership } from "~/test/fakeSupabase";
+import { pickOption } from "~/test/pickOption";
 
 const user = { id: "u1", email: "sanne@podiumbouw.nl" };
 const project = {
@@ -450,7 +451,7 @@ describe("E11 De rol", () => {
       screen.getByRole("button", { name: "Eis toevoegen" }),
     );
     const dialog = screen.getByRole("dialog");
-    await page.user.selectOptions(
+    await pickOption(page.user, 
       within(dialog).getByLabelText("Vereiste certificaten"),
       "Heftruck",
     );

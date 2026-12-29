@@ -20,6 +20,7 @@ import IntroPage from "~/modules/network/pages/IntroPage";
 import NetworkPage from "~/modules/network/pages/NetworkPage";
 import NetworkPersonPage from "~/modules/network/pages/NetworkPersonPage";
 import { fakeSupabase, membership } from "~/test/fakeSupabase";
+import { pickOption } from "~/test/pickOption";
 
 const cert = (
   type_key: string,
@@ -228,7 +229,8 @@ describe("Netwerk (E10)", () => {
   it("filtert op een certificaat en zegt hoeveel mensen niet delen", async () => {
     const { user } = open("/netwerk");
     await screen.findByText("Sven de Vries");
-    await user.selectOptions(screen.getByLabelText("Certificaat"), "VCA Basis");
+    await user.click(screen.getByRole("button", { name: /^Filter/ }));
+    await pickOption(user, screen.getByLabelText("Certificaat"), "VCA Basis");
     expect(screen.queryByText("Anna Bakker")).toBeNull();
     expect(
       screen.getByText(
@@ -542,7 +544,7 @@ describe("Opdrachtgevers (F9)", () => {
       }),
       "info@podium.nl",
     );
-    await user.selectOptions(
+    await pickOption(user, 
       within(dialog).getByLabelText("Welke voorwaarden stuur je mee?"),
       "Zelf invullen",
     );
@@ -1075,7 +1077,7 @@ describe("De vaste afspraak (2.5)", () => {
     await user.click(
       await screen.findByRole("button", { name: "Mijn voorwaarden aanbieden" }),
     );
-    await user.selectOptions(
+    await pickOption(user, 
       await screen.findByLabelText(
         "Welke voorwaarden bied je Podium Noord aan?",
       ),

@@ -16,6 +16,7 @@ import {
   subjectKey,
 } from "~/modules/settings/privacy";
 import { fakeSupabase, membership } from "~/test/fakeSupabase";
+import { pickOption } from "~/test/pickOption";
 
 function overview(extra: Partial<PrivacyOverview> = {}): PrivacyOverview {
   return {
@@ -592,7 +593,7 @@ describe("H7 meekijken door Kordis", () => {
     expect(await screen.findByText("Kordis kijkt nu niet mee.")).toBeTruthy();
     expect(screen.getByText("Dit geldt voor je eigen gegevens.")).toBeTruthy();
     expect(screen.getByText("We hebben niets geopend.")).toBeTruthy();
-    await user.selectOptions(
+    await pickOption(user, 
       screen.getByRole("combobox", { name: "Voor hoeveel dagen" }),
       "3",
     );

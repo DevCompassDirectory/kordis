@@ -174,7 +174,7 @@ export function Dropdown({
         onKeyDown={onButtonKey}
         className={cx(
           buttonClassName ??
-            "inline-flex h-[34px] items-center gap-1.5 rounded-md border border-border-default bg-surface px-3 text-[13px] font-medium hover:bg-surface-sunken",
+            "inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border border-border-default bg-surface px-3.5 text-[13px] font-strong hover:border-text-muted hover:bg-surface-sunken",
           block && "w-full",
           focusRing,
         )}
@@ -189,7 +189,7 @@ export function Dropdown({
           onMouseDown={(event) => event.preventDefault()}
           style={place ?? { position: "fixed", visibility: "hidden" }}
           className={cx(
-            "z-50 max-w-[calc(100vw-16px)] min-w-[200px] rounded-lg border border-border-subtle bg-surface-overlay p-1 shadow-md",
+            "z-50 max-w-[calc(100vw-16px)] min-w-[200px] rounded-[10px] border border-border-subtle bg-surface-overlay p-1 shadow-md",
             block && "w-auto",
           )}
         >
@@ -197,7 +197,7 @@ export function Dropdown({
             // Edge to edge, with the text on the same line as the text of the items.
             <div
               id={headerId}
-              className="-mx-1 -mt-1 mb-1 border-b border-border-subtle px-4 pt-2.5 pb-2"
+              className="-mx-1 -mt-1 mb-1 border-b border-border-subtle px-3.5 pt-2.5 pb-2 text-[12px] text-text-muted"
             >
               {header}
             </div>
@@ -228,7 +228,7 @@ export function Dropdown({
                   }}
                   onMouseEnter={() => setActive(index)}
                   className={cx(
-                    "flex w-full items-center rounded-md px-3 py-2 text-left text-[13px] leading-5",
+                    "flex w-full cursor-pointer items-center rounded-sm px-2.5 py-[7px] text-left text-[14px] leading-5",
                     item.danger
                       ? "text-danger-fg hover:bg-danger-bg"
                       : "text-text-primary hover:bg-surface-sunken",

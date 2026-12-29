@@ -16,6 +16,7 @@ import {
   termsSchema,
   toRow,
 } from "./termsSchema";
+import { pickOption } from "~/test/pickOption";
 
 const source = {
   note: "Staatscourant",
@@ -152,7 +153,7 @@ describe("TermsForm layout", () => {
     expect(layout().dataset.surchargeLayout).toBe("side");
     expect(layout().className).toContain("sm:grid-cols-3");
     const weekend = screen.getByLabelText("Weekend");
-    await user.selectOptions(weekend, "Een percentage van de prijs");
+    await pickOption(user, weekend, "Een percentage van de prijs");
     expect(layout().dataset.surchargeLayout).toBe("rows");
     expect(screen.getByLabelText("Weekend")).toBe(weekend);
     expect(weekend).toHaveFocus();
@@ -161,7 +162,7 @@ describe("TermsForm layout", () => {
         "[data-surcharge=weekend] input[name=surcharge-weekend-pct]",
       ),
     ).toBeTruthy();
-    expect(container.querySelector("[data-surcharge=night] input")).toBeNull();
+    expect(container.querySelector("[data-surcharge=night] input:not([type=hidden])")).toBeNull();
   });
 });
 

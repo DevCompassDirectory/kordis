@@ -2755,7 +2755,7 @@ Pascal koos de proef in `docs/ontwerp/proef` als het beeld van Kordis: de site w
 | Werkwijze | Elk scherm met de skill design-taste-frontend (taste-skill). Bij twijfel over een keuze die de proef niet laat zien: Mobbin, een idee en geen look, en het voorbeeld komt bij het besluit | Pascal |
 | Publieke pagina's | Daarnaast de SEO-skill (marketing:seo-audit) op elke geïndexeerde pagina, voordat hij af is. Linkpagina's en de app blijven `noindex` | Pascal |
 | Nakijken | Naast de proefpagina op 375, 960 en 1440, in licht en donker. Geen pill die breekt, geen overlap, geen verspringen bij een keuzelijst. Het Startpunt van het bedrijf is de maat voor rust | Pascal |
-| De keuzelijst | Een knop met een menu, geen native select | Zoals de proef en COMPONENTS 2 |
+| De keuzelijst | Een knop met een menu, geen native select. Het patroon combobox met listbox: de focus blijft op de knop, de actieve optie via aria-activedescendant. Een verborgen input houdt de waarde voor een formulier. Op een telefoon hetzelfde menu, binnen het scherm. Gebouwd in O.8, 29-12 | Zoals de proef en COMPONENTS 2 |
 | Zoeken met ⌘K | Komt er niet | De proef heeft het niet |
 | Afmelden | Kan altijd, ook via de link zonder account | Besluit 8 van de ombouw |
 | De stand van een project | Zetten Eigenaar en Planner, dezelfde die het project mogen bewerken. Geen melding, wel in de historie | De eenvoudigste die past. Keuze van Claude |

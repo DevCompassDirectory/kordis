@@ -21,6 +21,7 @@ import { historyKinds, historyPageFrom } from "~/modules/projects/history";
 import ProjectHistoryTab from "~/modules/projects/pages/ProjectHistoryTab";
 import ProjectPage from "~/modules/projects/pages/ProjectPage";
 import { fakeSupabase, membership } from "~/test/fakeSupabase";
+import { chosenOption, optionLabels, pickOption } from "~/test/pickOption";
 
 const project = {
   id: "p1",
@@ -301,23 +302,20 @@ describe("E4.4 Historie", () => {
       p_filters: {},
     });
 
-    const person = screen.getByLabelText(
-      history["filter.person"],
-    ) as HTMLSelectElement;
-    expect([...person.options].map((o) => o.text)).toEqual([
+    await user.click(screen.getByRole("button", { name: /^Filter/ }));
+    const person = screen.getByLabelText(history["filter.person"]);
+    expect(await optionLabels(user, person)).toEqual([
       "Iedereen",
       "Petra Jansen",
       "Sven de Vries",
     ]);
-    await user.selectOptions(person, "Sven de Vries");
+    await pickOption(user, person, "Sven de Vries");
     await waitFor(() =>
       expect(historyCalls().at(-1)!.p_filters).toEqual({ person: "u7" }),
     );
 
-    const kind = screen.getByLabelText(
-      history["filter.kind"],
-    ) as HTMLSelectElement;
-    expect([...kind.options].map((o) => o.text)).toEqual([
+    const kind = screen.getByLabelText(history["filter.kind"]);
+    expect(await optionLabels(user, kind)).toEqual([
       "Alle",
       "Project",
       "Rollen",
@@ -326,7 +324,7 @@ describe("E4.4 Historie", () => {
       "Dossiers",
       "Documenten",
     ]);
-    await user.selectOptions(kind, "Klussen");
+    await pickOption(user, kind, "Klussen");
     await waitFor(() =>
       expect(historyCalls().at(-1)!.p_filters).toEqual({
         person: "u7",
@@ -365,10 +363,7 @@ describe("E4.4 Historie", () => {
         }),
       ),
     ).toBeTruthy();
-    expect(
-      (screen.getByLabelText(history["filter.person"]) as HTMLSelectElement)
-        .selectedOptions[0]!.text,
-    ).toBe("Iedereen");
+    expect(chosenOption(screen.getByLabelText(history["filter.person"]))).toBe("Iedereen");
   });
 
   it("never sends an outcome filter and shows no outcome word", async () => {

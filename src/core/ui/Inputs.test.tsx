@@ -9,6 +9,7 @@ import { Field } from "./Field";
 import { FileDropzone } from "./FileDropzone";
 import { Checkbox } from "./Checkbox";
 import { NumberInput, commitPause, parseNumber, stepNumber } from "./NumberInput";
+import { Select } from "./Select";
 
 describe("parseCents and formatCents", () => {
   it.each([
@@ -252,5 +253,76 @@ describe("Field in the style of E (O.7)", () => {
     expect(label.querySelector("button")).toBeNull();
     expect(screen.getByRole("button", { name: "?" })).toBeTruthy();
     expect(screen.getByRole("alert").textContent).toBe("Vul dit in.");
+  });
+});
+
+describe("Select as a button with a menu (O.8)", () => {
+  const options = [
+    { value: "a", label: "Alle" },
+    { value: "w", label: "Komende 6 weken" },
+    { value: "m", label: "Deze maand" },
+  ];
+  function Choice({ onChange = () => {}, size }: { onChange?: (v: string) => void; size?: "md" | "sm" }) {
+    const [value, setValue] = useState<string | null>("a");
+    return (
+      <Field label="Periode">
+        <Select name="period" value={value} size={size} options={options} onChange={(next) => { onChange(next); setValue(next); }} />
+      </Field>
+    );
+  }
+
+  it("is a combobox with the choice and no native select; the hidden input holds the value", () => {
+    const { container } = renderUi(<Choice />);
+    const button = screen.getByRole("combobox", { name: "Periode" });
+    expect(button.tagName).toBe("BUTTON");
+    expect(button.textContent).toBe("Alle");
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    expect(container.querySelector("select")).toBeNull();
+    expect(container.querySelector("input[type=hidden][name=period]")).toHaveAttribute("value", "a");
+    expect(button.className).toContain("h-9");
+  });
+
+  it("opens on a click with the choice marked, and a click on an option gives it once", async () => {
+    const onChange = vi.fn();
+    const { user, container } = renderUi(<Choice onChange={onChange} />);
+    const button = screen.getByRole("combobox", { name: "Periode" });
+    await user.click(button);
+    expect(button).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("option", { name: "Alle" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("option", { name: "Deze maand" })).toHaveAttribute("aria-selected", "false");
+    await user.click(screen.getByRole("option", { name: "Deze maand" }));
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith("m");
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(button).toHaveFocus();
+    expect(container.querySelector("input[type=hidden]")).toHaveAttribute("value", "m");
+  });
+
+  it("the same option again gives nothing; End and Home move; Space chooses", async () => {
+    const onChange = vi.fn();
+    const { user } = renderUi(<Choice onChange={onChange} />);
+    await user.click(screen.getByRole("combobox"));
+    await user.click(screen.getByRole("option", { name: "Alle" }));
+    expect(onChange).not.toHaveBeenCalled();
+    await user.keyboard(" {End}");
+    const button = screen.getByRole("combobox");
+    expect(button.getAttribute("aria-activedescendant")).toBe(screen.getByRole("option", { name: "Deze maand" }).id);
+    await user.keyboard("{Home} ");
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
+
+  it("sm has the look of a small button; locked is a disabled button that does not open", async () => {
+    const { user } = renderUi(<Choice size="sm" />);
+    expect(screen.getByRole("combobox").className).toContain("h-[30px]");
+    renderUi(
+      <Field label="Uit" locked="Vast na het versturen">
+        <Select name="off" value="a" options={options} onChange={() => {}} />
+      </Field>,
+    );
+    const off = screen.getByRole("combobox", { name: "Uit" });
+    expect(off).toBeDisabled();
+    await user.click(off);
+    expect(screen.queryByRole("listbox")).toBeNull();
   });
 });

@@ -119,12 +119,22 @@ describe("Select", () => {
     const select = screen.getByLabelText("Functie");
     expect(select).toHaveFocus();
     expect(hasFocusRing(select)).toBe(true);
-    await user.selectOptions(select, "Geluidstechnicus");
+    // Arrow down opens on the first option, a second goes to the next, Enter chooses it.
+    await user.keyboard("{ArrowDown}{ArrowDown}{Enter}");
     expect(chosen).toBe("sound");
-    expect(container.querySelector("optgroup")).toHaveAttribute(
-      "label",
-      "Techniek",
-    );
+    expect(select).toHaveFocus();
+    expect(select.textContent).toBe("Geluidstechnicus");
+    expect(container.querySelector("input[type=hidden]")).toHaveAttribute("value", "sound");
+    // Open again: the choice is marked, the group has its name, a letter jumps, Escape closes with the focus kept.
+    await user.keyboard("{Enter}");
+    expect(screen.getByRole("option", { name: "Geluidstechnicus" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("group", { name: "Techniek" })).toBeTruthy();
+    await user.keyboard("r");
+    expect(select.getAttribute("aria-activedescendant")).toBe(screen.getByRole("option", { name: "Rigger" }).id);
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(select).toHaveFocus();
+    expect(chosen).toBe("sound");
   });
 });
 

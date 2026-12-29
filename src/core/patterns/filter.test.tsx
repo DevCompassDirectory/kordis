@@ -5,6 +5,7 @@ import { renderUi } from "~/test/render";
 import { FilterBar, type FilterDef } from "./FilterBar";
 import { FilteredEmpty } from "./FilteredEmpty";
 import { joinPeriod, splitPeriod, toggleOn } from "./filterValues";
+import { chosenOption, optionLabels, pickOption } from "~/test/pickOption";
 
 const filters: FilterDef[] = [
   {
@@ -59,13 +60,10 @@ describe("FilterBar", () => {
     );
     expect(screen.getByLabelText("Zoeken")).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Filter" }));
-    const project = screen.getByLabelText("Project") as HTMLSelectElement;
-    expect(project.options[0]?.textContent).toBe("Alle");
-    expect(project.selectedOptions[0]?.textContent).toBe("Alle");
-    expect(
-      (screen.getByLabelText("Persoon") as HTMLSelectElement).options[0]
-        ?.textContent,
-    ).toBe("Iedereen");
+    const project = screen.getByLabelText("Project");
+    expect((await optionLabels(user, project))[0]).toBe("Alle");
+    expect(chosenOption(project)).toBe("Alle");
+    expect((await optionLabels(user, screen.getByLabelText("Persoon")))[0]).toBe("Iedereen");
     expect(screen.getByRole("group", { name: "Periode" })).toBeTruthy();
     expect(screen.getByLabelText("Van")).toBeTruthy();
     expect(screen.getByLabelText("Tot en met")).toBeTruthy();
@@ -115,9 +113,9 @@ describe("FilterBar", () => {
     await user.type(screen.getByLabelText("Zoeken"), "M");
     expect(onSearch).toHaveBeenCalledWith("M");
     await user.click(screen.getByRole("button", { name: /Filter/ }));
-    await user.selectOptions(screen.getByLabelText("Project"), "Alle");
+    await pickOption(user, screen.getByLabelText("Project"), "Alle");
     expect(onChange).toHaveBeenLastCalledWith("project", null);
-    await user.selectOptions(screen.getByLabelText("Persoon"), "Mark de Wit");
+    await pickOption(user, screen.getByLabelText("Persoon"), "Mark de Wit");
     expect(onChange).toHaveBeenLastCalledWith("person", "u1");
     fireEvent.change(screen.getByLabelText("Van"), {
       target: { value: "2027-03-01" },
@@ -147,10 +145,7 @@ describe("FilterBar", () => {
       screen.getByRole("button", { name: /Filter/ }).textContent,
     ).toContain("3 aan");
     await user.click(screen.getByRole("button", { name: /Filter/ }));
-    expect(
-      (screen.getByLabelText("Project") as HTMLSelectElement).selectedOptions[0]
-        ?.textContent,
-    ).toBe("Zomerfestival");
+    expect(chosenOption(screen.getByLabelText("Project"))).toBe("Zomerfestival");
     expect((screen.getByLabelText("Van") as HTMLInputElement).value).toBe(
       "2027-03-01",
     );

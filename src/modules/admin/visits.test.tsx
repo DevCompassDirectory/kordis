@@ -8,6 +8,7 @@ import { resetSessionForTest } from "~/core/auth/session";
 import { setSupabaseForTest } from "~/core/data/supabase";
 import AdminVisitsPage from "~/modules/admin/pages/AdminVisitsPage";
 import { fakeSupabase } from "~/test/fakeSupabase";
+import { pickOption } from "~/test/pickOption";
 
 const user = { id: "u1", email: "pascal@kordis.nl" };
 
@@ -89,7 +90,7 @@ describe("T4 Bezoek (B.3)", () => {
     const fake = open((args) =>
       args.p_block === "totals" ? { ...blocks.totals } : args.p_block === "devices" ? { mobile: 0, desktop: 0 } : args.p_block === "days" ? [{ day: "2026-12-20", views: 0 }] : [],
     );
-    await userEvent.selectOptions(await screen.findByLabelText("Periode"), "7 dagen");
+    await pickOption(userEvent, await screen.findByLabelText("Periode"), "7 dagen");
     await waitFor(() => expect(fake.calls.some((c) => c.name === "admin_visits" && (c.args as { p_days: number }).p_days === 7)).toBe(true));
     expect((await screen.findAllByText("Er is nog geen bezoek geteld in deze periode.")).length).toBeGreaterThanOrEqual(4);
   });

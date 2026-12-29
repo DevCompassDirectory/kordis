@@ -18,6 +18,7 @@ import {
   NumberInput,
   TextInput,
   Pill,
+  Select,
   SidePanel,
   SplitButton,
   Tooltip,
@@ -124,6 +125,8 @@ export function AppPrimitivesCatalog() {
   const [per, setPer] = useState<number | null>(2);
   const [places, setPlaces] = useState<number | null>(null);
   const [hours, setHours] = useState<number | null>(8);
+  const [period, setPeriod] = useState<string | null>("alle");
+  const [role, setRole] = useState<string | null>(null);
   const [title, setTitle] = useState("");
 
   return (
@@ -267,6 +270,43 @@ export function AppPrimitivesCatalog() {
           variant={confirm === "fail" ? "danger" : "default"}
           onConfirm={() => new Promise((resolve, reject) => setTimeout(confirm === "fail" ? () => reject(new Error("x")) : resolve, 900))}
         />
+      </Section>
+
+      <Section title="E: keuzelijst (DESIGN 4.5, O.8)">
+        <div className={row}>
+          <Select
+            name="period"
+            size="sm"
+            label="Periode"
+            value={period}
+            onChange={setPeriod}
+            options={[
+              { value: "alle", label: "Alle" },
+              { value: "zes", label: "Komende 6 weken" },
+              { value: "maand", label: "Deze maand" },
+            ]}
+          />
+          <span className="text-[14px] text-text-secondary">Gekozen: {period}</span>
+        </div>
+        <FormLayout columns={2}>
+          <Field label="Rol">
+            <Select
+              name="role"
+              value={role}
+              onChange={setRole}
+              options={[
+                { value: "light", label: "Lichttechnicus", group: "Techniek" },
+                { value: "sound", label: "Geluidstechnicus", group: "Techniek" },
+                { value: "stage", label: "Podiumbouwer", group: "Bouw" },
+                { value: "rigger", label: "Rigger", group: "Bouw" },
+                { value: "fork", label: "Heftruckchauffeur" },
+              ]}
+            />
+          </Field>
+          <Field label="Land" locked="Vast na het versturen">
+            <Select name="country" value="nl" onChange={() => {}} options={[{ value: "nl", label: "Nederland" }]} />
+          </Field>
+        </FormLayout>
       </Section>
 
       <Section title="Dropdown">

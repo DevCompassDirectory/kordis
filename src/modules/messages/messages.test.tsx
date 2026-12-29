@@ -19,6 +19,7 @@ import MessagesIndex from "~/modules/messages/pages/MessagesIndex";
 import MessagesPage from "~/modules/messages/pages/MessagesPage";
 import { ProjectChat } from "~/modules/messages";
 import { fakeSupabase, membership } from "~/test/fakeSupabase";
+import { pickOption } from "~/test/pickOption";
 
 const item = (
   kind: string,
@@ -234,13 +235,13 @@ describe("J8 Berichten", () => {
     await screen.findByText("Chat van Festival Noord");
     // One choice in the band above the list, as Wat op je wacht on the Startpunt.
     const which = screen.getByRole("combobox", { name: "Welke gesprekken" });
-    await user.selectOptions(which, "Klussen");
+    await pickOption(user, which, "Klussen");
     expect(within(listEl()).getAllByRole("link")).toHaveLength(1);
-    await user.selectOptions(which, "Bedrijven");
+    await pickOption(user, which, "Bedrijven");
     expect(within(listEl()).getByText("Crew BV")).toBeTruthy();
-    await user.selectOptions(which, "Ongelezen");
+    await pickOption(user, which, "Ongelezen");
     expect(within(listEl()).getAllByRole("link")).toHaveLength(1);
-    await user.selectOptions(which, "Alles");
+    await pickOption(user, which, "Alles");
     await user.type(screen.getByLabelText("Zoek op naam of project"), "anna");
     expect(within(listEl()).getAllByRole("link")).toHaveLength(1);
     await user.clear(screen.getByLabelText("Zoek op naam of project"));

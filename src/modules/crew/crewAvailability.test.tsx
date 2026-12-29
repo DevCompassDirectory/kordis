@@ -17,6 +17,7 @@ import CrewAvailabilityPage from "~/modules/crew/pages/CrewAvailabilityPage";
 import CrewMemberPage from "~/modules/crew/pages/CrewMemberPage";
 import CrewPage from "~/modules/crew/pages/CrewPage";
 import { fakeSupabase, membership } from "~/test/fakeSupabase";
+import { optionLabels, pickOption } from "~/test/pickOption";
 
 const member = (i: number, over: Record<string, unknown> = {}) => ({
   id: `c${i}`,
@@ -180,7 +181,10 @@ describe("Mijn crew met een zzp'er (J13, P.13b)", () => {
     expect(within(line).getByText("zoe@zelf.nl")).toBeTruthy();
     // Not in the list of the crew itself, and his roles are not in the filter on role.
     expect(document.querySelector('[data-crew-row="c1"]')).toBeNull();
-    const roleOptions = [...document.querySelectorAll('select[name="rol"] option, select option')].map((o) => o.textContent);
+    const roleOptions: string[] = [];
+    const filter = screen.queryByRole("button", { name: /^Filter/ });
+    if (filter) await user.click(filter);
+    for (const select of screen.getAllByRole("combobox")) roleOptions.push(...(await optionLabels(user, select)));
     expect(roleOptions).toContain("Stagehand");
     expect(roleOptions).not.toContain("Lichttechnicus");
     await user.click(within(line).getByRole("button", { name: "Herinner" }));
@@ -272,9 +276,9 @@ describe("Beschikbaarheid (J15)", () => {
     });
     expect(grid.querySelectorAll("thead th[data-day]")).toHaveLength(7);
     expect(grid.querySelectorAll("thead th[data-request-day]")).toHaveLength(3);
-    await user.selectOptions(screen.getByRole("combobox", { name: "Rol" }), "Rigger");
+    await pickOption(user, screen.getByRole("combobox", { name: "Rol" }), "Rigger");
     await waitFor(() => expect(grid.querySelectorAll("tbody tr")).toHaveLength(forty.filter((m) => m.roles[0]!.id === "r2").length));
-    await user.selectOptions(screen.getByRole("combobox", { name: "Soort" }), "Zzp'er");
+    await pickOption(user, screen.getByRole("combobox", { name: "Soort" }), "Zzp'er");
     await waitFor(() => expect(grid.querySelectorAll("tbody tr")).toHaveLength(forty.filter((m) => m.roles[0]!.id === "r2" && m.kind === "worker").length));
     await user.click(screen.getByRole("button", { name: "Volgende" }));
     await waitFor(() => expect(calls.filter((c) => c.name === "crew_availability").map((c) => c.args)).toContainEqual({ p_org: "s", p_from: "2027-01-11", p_to: "2027-01-17" }));

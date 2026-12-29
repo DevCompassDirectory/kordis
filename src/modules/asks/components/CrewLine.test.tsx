@@ -6,6 +6,7 @@ import { useState } from "react";
 import { describe, expect, it } from "vitest";
 import { crewKey, type Place, type SupplierChoice } from "~/modules/asks/asks";
 import { CrewLine } from "~/modules/asks/components/CrewLine";
+import { optionLabels, pickOption } from "~/test/pickOption";
 
 const place = (shiftId: string, day: string, shift: string, open: number): Place & { count: number } => ({
   key: `${shiftId}|r1`,
@@ -55,7 +56,7 @@ function open(selfOff?: { name: string; shiftIds: string[] }) {
 }
 
 async function fill(user: ReturnType<typeof userEvent.setup>, which: string, many: string) {
-  await user.selectOptions(screen.getByRole("combobox"), which);
+  await pickOption(user, screen.getByRole("combobox"), which);
   const count = screen.getByLabelText("Hoeveel per plek");
   await user.clear(count);
   await user.type(count, many);
@@ -65,14 +66,14 @@ async function fill(user: ReturnType<typeof userEvent.setup>, which: string, man
 describe("Met crew in een keer invullen", () => {
   it("fills the places where the zzp'er himself is not asked, at most what is open", async () => {
     const user = open({ name: "Alexandra Vlad", shiftIds: ["s2", "s3"] });
-    expect(screen.getByRole("option", { name: "Waar Alexandra Vlad zelf niet kan (2)" })).toBeTruthy();
+    expect(await optionLabels(user, screen.getByRole("combobox"))).toContain("Waar Alexandra Vlad zelf niet kan (2)");
     await fill(user, "Waar Alexandra Vlad zelf niet kan (2)", "2");
     expect(screen.getByTestId("counts").textContent).toBe("0,1,2");
   });
 
   it("fills one kind of shift, or all places", async () => {
     const user = open();
-    expect(screen.queryByRole("option", { name: /zelf niet kan/ })).toBeNull();
+    expect((await optionLabels(user, screen.getByRole("combobox"))).some((l) => /zelf niet kan/.test(l))).toBe(false);
     await fill(user, "Podiumbouwer, Afbouw, 08:00 tot 17:00 (1)", "3");
     expect(screen.getByTestId("counts").textContent).toBe("0,0,3");
     await fill(user, "Alle plekken (3)", "1");

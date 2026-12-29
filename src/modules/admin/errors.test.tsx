@@ -8,6 +8,7 @@ import { resetSessionForTest } from "~/core/auth/session";
 import { setSupabaseForTest } from "~/core/data/supabase";
 import AdminErrorsPage, { normalReference } from "~/modules/admin/pages/AdminErrorsPage";
 import { fakeSupabase } from "~/test/fakeSupabase";
+import { pickOption } from "~/test/pickOption";
 
 const user = { id: "u1", email: "pascal@kordis.nl" };
 
@@ -109,7 +110,7 @@ describe("T6 Fouten in de app (B.7)", () => {
     expect(await screen.findByText("2 keer")).toBeTruthy();
     expect(screen.getByText('<a href="https://x.nl">klik</a>')).toBeTruthy();
     expect(document.querySelector('a[href="https://x.nl"]')).toBeNull();
-    await userEvent.selectOptions(screen.getByLabelText("Periode"), "30 dagen");
+    await pickOption(userEvent, screen.getByLabelText("Periode"), "30 dagen");
     expect(await screen.findByText("9 keer")).toBeTruthy();
     expect(calls.at(-1)).toMatchObject({ p_block: "frequent", p_days: 30 });
   });

@@ -24,6 +24,7 @@ import {
   waitingSignedOff,
 } from "~/modules/projects/team";
 import { fakeSupabase, membership } from "~/test/fakeSupabase";
+import { optionLabels } from "~/test/pickOption";
 
 /** The days of Inhuur fold open (D.7b): open them all, so the places can be found. */
 async function openDays() {
@@ -465,9 +466,9 @@ describe("J2 Inhuur, the tab", () => {
   });
 
   it("Wie kan er nog offers Alle open dagen of a role, and asks who is free on all of them (3.138)", async () => {
-    open(plan([shift("s1", "2099-06-10", "Opbouw"), shift("s2", "2099-06-11", "Opbouw")]));
-    const select = (await screen.findByRole("combobox", { name: "Dag en rol" })) as HTMLSelectElement;
-    const labels = [...select.options].map((o) => o.text);
+    const { user } = open(plan([shift("s1", "2099-06-10", "Opbouw"), shift("s2", "2099-06-11", "Opbouw")]));
+    const select = await screen.findByRole("combobox", { name: "Dag en rol" });
+    const labels = await optionLabels(user, select);
     expect(labels[0]).toMatch(/^Alle 2 open dagen · /);
     expect(labels).toHaveLength(3);
   });

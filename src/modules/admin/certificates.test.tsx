@@ -8,6 +8,7 @@ import { resetSessionForTest } from "~/core/auth/session";
 import { setSupabaseForTest } from "~/core/data/supabase";
 import AdminCertificatesPage from "~/modules/admin/pages/AdminCertificatesPage";
 import { fakeSupabase } from "~/test/fakeSupabase";
+import { pickOption } from "~/test/pickOption";
 
 const user = { id: "u1", email: "pascal@kordis.nl" };
 
@@ -65,7 +66,7 @@ describe("T3 Soorten certificaten (B.5)", () => {
     expect(within(dialog).queryByRole("option", { name: "Anders, met een eigen naam" })).toBeNull();
     await fake.user.click(within(dialog).getByRole("button", { name: "Koppelen" }));
     expect(within(dialog).getByText("Kies een soort.")).toBeTruthy();
-    await fake.user.selectOptions(within(dialog).getByLabelText("Soort uit de lijst"), "Hoogwerker");
+    await pickOption(fake.user, within(dialog).getByLabelText("Soort uit de lijst"), "Hoogwerker");
     await fake.user.click(within(dialog).getByRole("button", { name: "Koppelen" }));
     expect(await screen.findByText("Hoogwerker IPAF is gekoppeld aan Hoogwerker.")).toBeTruthy();
     expect(fake.calls.find((c) => c.name === "admin_link_custom_name")!.args).toEqual({ p_name: "Hoogwerker IPAF", p_type: "aerial_platform" });
@@ -81,7 +82,7 @@ describe("T3 Soorten certificaten (B.5)", () => {
     const dialog = await screen.findByRole("dialog", { name: "Nieuw soort" });
     expect((within(dialog).getByLabelText("Naam") as HTMLInputElement).value).toBe("Hoogwerker IPAF");
     expect(within(dialog).getByText("Wie Hoogwerker IPAF koos, ziet daarna dit soort.")).toBeTruthy();
-    await fake.user.selectOptions(within(dialog).getByLabelText("Groep"), "Hoogte");
+    await pickOption(fake.user, within(dialog).getByLabelText("Groep"), "Hoogte");
     fireEvent.change(within(dialog).getByLabelText(/Meestal geldig/), { target: { value: "60" } });
     await fake.user.click(within(dialog).getByRole("button", { name: "Toevoegen" }));
     expect(await screen.findByText("Hoogwerker IPAF staat in de lijst.")).toBeTruthy();

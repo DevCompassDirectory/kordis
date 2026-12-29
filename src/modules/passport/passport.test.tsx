@@ -15,6 +15,7 @@ import { setSupabaseForTest } from "~/core/data/supabase";
 import { addDays, today } from "~/core/i18n/format";
 import PassportPage from "~/modules/passport/pages/PassportPage";
 import { fakeSupabase, membership } from "~/test/fakeSupabase";
+import { pickOption } from "~/test/pickOption";
 
 const user = { id: "u1", email: "mark@dewitlicht.nl" };
 const day = (offset: number) => addDays(today(), offset);
@@ -262,7 +263,7 @@ describe("F1 Werk-paspoort (1.2)", () => {
       screen.getByRole("button", { name: "Voeg je eerste certificaat toe" }),
     );
     const dialog = await screen.findByRole("dialog");
-    await fake.user.selectOptions(
+    await pickOption(fake.user, 
       within(dialog).getByLabelText("Soort"),
       "Heftruck",
     );
@@ -297,7 +298,7 @@ describe("F1 Werk-paspoort (1.2)", () => {
       screen.getByRole("button", { name: "Voeg je eerste certificaat toe" }),
     );
     const dialog = await screen.findByRole("dialog");
-    await fake.user.selectOptions(
+    await pickOption(fake.user, 
       within(dialog).getByLabelText("Soort"),
       "Anders",
     );
@@ -330,7 +331,7 @@ describe("F1 Werk-paspoort (1.2)", () => {
       screen.getByRole("button", { name: "Voeg je eerste certificaat toe" }),
     );
     const dialog = await screen.findByRole("dialog");
-    await fake.user.selectOptions(
+    await pickOption(fake.user, 
       within(dialog).getByLabelText("Soort"),
       "VCA Basis",
     );
@@ -367,7 +368,7 @@ describe("F1 Werk-paspoort (1.2)", () => {
       screen.getByRole("button", { name: "Voeg je eerste certificaat toe" }),
     );
     const dialog = await screen.findByRole("dialog");
-    await fake.user.selectOptions(
+    await pickOption(fake.user, 
       within(dialog).getByLabelText("Soort"),
       "VCA Basis",
     );

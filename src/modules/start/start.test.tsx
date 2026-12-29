@@ -18,6 +18,7 @@ import {
   weekTotals,
 } from "~/modules/start/start";
 import { fakeSupabase, membership } from "~/test/fakeSupabase";
+import { pickOption } from "~/test/pickOption";
 
 const day = today();
 const job = {
@@ -305,7 +306,7 @@ describe("E1 Startpunt", () => {
     await screen.findByText(
       "Dossier van Sven de Vries afronden, Festival Noord",
     );
-    await user.selectOptions(
+    await pickOption(user, 
       screen.getByRole("combobox", { name: "Welke taken" }),
       "Loopt af",
     );

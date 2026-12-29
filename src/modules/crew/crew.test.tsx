@@ -19,6 +19,7 @@ import { crewFailure, proposalBody, surchargesFromColumns } from "~/modules/crew
 import CrewAgreementsPage from "~/modules/crew/pages/CrewAgreementsPage";
 import NetworkPage from "~/modules/network/pages/NetworkPage";
 import { fakeSupabase, membership } from "~/test/fakeSupabase";
+import { chosenOption } from "~/test/pickOption";
 
 const row = (over: Record<string, unknown>) => ({
   id: "sc1",
@@ -274,7 +275,7 @@ describe("Afspraak invullen (J10 5)", () => {
     );
     for (const input of document.querySelectorAll<HTMLInputElement>("input[name^='rate-'], input[name^='valid-']")) expect(input.value).toBe("");
     for (const kind of ["evening", "night", "weekend", "holiday"]) {
-      expect((document.querySelector(`select[name='surcharge-${kind}']`) as HTMLSelectElement).selectedOptions[0]!.textContent).toBe("Geen");
+      expect(chosenOption(document.querySelector(`input[name='surcharge-${kind}']`)!.nextElementSibling as HTMLElement)).toBe("Geen");
     }
     await userEvent.click(screen.getByRole("button", { name: "Voorstel versturen" }));
     expect(screen.getByText("Vul bij minstens een rol een prijs in.")).toBeTruthy();

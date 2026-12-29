@@ -23,6 +23,7 @@ import {
 } from "~/modules/asks/asks";
 import { AskPanel } from "~/modules/asks/components/AskPanel";
 import { fakeSupabase } from "~/test/fakeSupabase";
+import { pickOption } from "~/test/pickOption";
 
 const now = new Date("2099-03-01T10:00:00Z");
 
@@ -224,7 +225,7 @@ describe("the panel (J16 4)", () => {
     await user.clear(many);
     await user.type(many, "2");
     await user.click(within(box).getByRole("button", { name: "Invullen" }));
-    await user.selectOptions(within(box).getByRole("combobox"), "Rigger, Afbouw 18:00 tot 23:00 (1)");
+    await pickOption(user, within(box).getByRole("combobox"), "Rigger, Afbouw 18:00 tot 23:00 (1)");
     await user.clear(many);
     await user.type(many, "3");
     await user.click(within(box).getByRole("button", { name: "Invullen" }));

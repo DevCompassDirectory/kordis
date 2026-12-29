@@ -14,6 +14,7 @@ import { ToastProvider } from "~/core/ui";
 import { MemberList } from "~/modules/settings/components/team/MemberList";
 import { RoleRights } from "~/modules/settings/components/team/RoleRights";
 import { TransferOwnership } from "~/modules/settings/components/team/TransferOwnership";
+import { pickOption } from "~/test/pickOption";
 
 const render = (element: ReactElement) =>
   baseRender(<ToastProvider>{element}</ToastProvider>);
@@ -101,7 +102,7 @@ describe("Team en rollen (H3)", () => {
         onTransferred={() => undefined}
       />,
     );
-    await userEvent.selectOptions(screen.getByRole("combobox"), "Medewerker");
+    await pickOption(userEvent, screen.getByRole("combobox"), "Medewerker");
     await waitFor(() => expect(changed).toBe(true));
     expect(calls[0]).toEqual({
       name: "set_member_role",

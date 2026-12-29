@@ -11,6 +11,7 @@ import { resetSessionForTest } from "~/core/auth/session";
 import { setSupabaseForTest } from "~/core/data/supabase";
 import DossiersPage from "~/modules/dossiers/pages/DossiersPage";
 import { fakeSupabase, membership } from "~/test/fakeSupabase";
+import { chosenOption, pickOption } from "~/test/pickOption";
 
 /**
  * A line whose dates each have a span of their own, so a date never breaks at its hyphens (E7 3). The first
@@ -159,7 +160,7 @@ describe("E7 de filters", () => {
     await user.click(screen.getByRole("button", { name: /^Filter/ }));
 
     // Filtering on the outcome is here, and only here (E7 8).
-    await user.selectOptions(
+    await pickOption(user, 
       screen.getByRole("combobox", { name: "Uitkomst" }),
       "Twijfel",
     );
@@ -168,11 +169,11 @@ describe("E7 de filters", () => {
     );
     await waitFor(() => expect(filters().at(-1)).toEqual({ outcome: "doubt" }));
 
-    await user.selectOptions(
+    await pickOption(user, 
       screen.getByRole("combobox", { name: "Project" }),
       "Beurs Zuid",
     );
-    await user.selectOptions(
+    await pickOption(user, 
       screen.getByRole("combobox", { name: "Stand" }),
       "Concept",
     );
@@ -217,10 +218,7 @@ describe("E7 de filters", () => {
       screen.getByRole("button", { name: /^Filter/ }).textContent,
     ).toContain("2 aan");
     await user.click(screen.getByRole("button", { name: /^Filter/ }));
-    expect(
-      (screen.getByRole("combobox", { name: "Project" }) as HTMLSelectElement)
-        .value,
-    ).not.toBe("");
+    expect(chosenOption(screen.getByRole("combobox", { name: "Project" }))).not.toBe("");
   });
 
   it("de telling: wat er is geselecteerd en hoeveel daarvan vastgelegd, geen totaal per uitkomst", async () => {

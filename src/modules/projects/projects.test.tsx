@@ -28,6 +28,7 @@ import {
 } from "~/modules/projects/projects";
 import { openingStep, stepFigures } from "~/modules/projects/projectSteps";
 import { fakeSupabase, membership } from "~/test/fakeSupabase";
+import { pickOption } from "~/test/pickOption";
 
 const user = { id: "u1", email: "sanne@podiumbouw.nl" };
 const step = (state: string, extra: Record<string, unknown> = {}) => ({
@@ -756,7 +757,7 @@ describe("E5 Project bewerken", () => {
 
   it("another country says it holds for new roles; saving goes back to the project", async () => {
     const page = open("/projecten/p1/bewerken");
-    await page.user.selectOptions(
+    await pickOption(page.user, 
       await screen.findByLabelText("Werkland"),
       "Duitsland",
     );

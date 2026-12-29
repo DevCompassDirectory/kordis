@@ -9,6 +9,7 @@ import { type KordisClient, setSupabaseForTest } from "~/core/data/supabase";
 import { ToastProvider } from "~/core/ui";
 import { OrgDetailsForm } from "~/modules/settings/components/OrgDetailsForm";
 import { RegistrationBlock } from "~/modules/settings/components/RegistrationBlock";
+import { pickOption } from "~/test/pickOption";
 
 const render = (element: ReactElement) =>
   baseRender(<ToastProvider>{element}</ToastProvider>);
@@ -180,7 +181,7 @@ describe("Onderneming (H2)", () => {
     expect(
       screen.queryByRole("button", { name: "Land of nummer wijzigen" }),
     ).toBeNull();
-    await userEvent.selectOptions(
+    await pickOption(userEvent, 
       screen.getByLabelText("Land van vestiging"),
       "Belgie",
     );
