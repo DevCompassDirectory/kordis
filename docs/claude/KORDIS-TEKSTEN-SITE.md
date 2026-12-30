@@ -730,9 +730,20 @@ De vragen over de prijs, in deze volgorde. `{price}` is de laagste trede uit de 
 | `site.faq.missing` | Staat je vraag er niet bij? |
 | `site.faq.missing.link` | Stel hem via Contact. |
 | `site.faq.groups` | De groepen |
+| `site.faq.count` | {count} vragen |
+| `site.faq.count.one` | 1 vraag |
+| `site.faq.search.label` | Zoek een vraag |
+| `site.faq.search.placeholder` | Zoek bijvoorbeeld op agenda |
+| `site.faq.search.clear` | Wis de zoekterm |
+| `site.faq.search.found` | {count} vragen gevonden |
+| `site.faq.search.found.one` | 1 vraag gevonden |
+| `site.faq.search.none` | Geen vraag gevonden met {query}. |
+| `site.faq.search.try` | Probeer |
+| `site.faq.search.words` | uitvraag, afmelden, agenda, certificaat, rechtsvermoeden |
 | `site.faq.group.about` | Wat Kordis wel en niet is |
 | `site.faq.group.dossier` | Het dossier |
 | `site.faq.group.workers` | Werken met zzp'ers |
+| `site.faq.group.planning` | Plannen |
 | `site.faq.group.data` | Gegevens |
 | `site.faq.group.join` | Meedoen |
 
@@ -771,15 +782,34 @@ De vragen over de prijs, in deze volgorde. `{price}` is de laagste trede uit de 
 | Sleutel | Tekst |
 |---|---|
 | `site.faq.workers.1.question` | Moet een zzp'er een account hebben voordat ik hem uitnodig? |
-| `site.faq.workers.1.answer` | Nee. Je nodigt hem uit op zijn e-mailadres. Hij ziet eerst de klus en maakt pas een account als hij ja zegt. |
+| `site.faq.workers.1.answer` | Nee. Je nodigt hem uit op zijn e-mailadres, of je vraagt hem in een uitvraag. Hij ziet eerst de klus en maakt pas een account als hij ja zegt. |
 | `site.faq.workers.2.question` | Wie bepaalt de prijs? |
 | `site.faq.workers.2.answer` | Jullie tweeën. Kordis stelt nooit een prijs of een voorwaarde voor. |
 | `site.faq.workers.3.question` | Wat is een vaste afspraak? |
-| `site.faq.workers.3.answer` | De prijs en de voorwaarden die jullie een keer afspreken en tekenen. Ze staan daarna bij elke klus klaar. Vraagt een klus iets anders, dan leg je dat voor die klus apart vast. |
-| `site.faq.workers.4.question` | Wat is een uitvraag? |
-| `site.faq.workers.4.answer` | Een lijst met projecten die je naar je netwerk stuurt. Ieder zegt wat hij kan, en jij wijst toe. |
+| `site.faq.workers.3.answer` | Een prijs en voorwaarden die jullie een keer afspreken en tekenen, voor de rollen waarvoor ze gelden. Stelt de zzp'er ze voor, dan kies jij Akkoord en tekenen. Daarna staan ze bij elke klus in die rollen klaar. Vraagt een klus iets anders, dan leg je dat voor die klus apart vast. |
 | `site.faq.workers.5.question` | Werkt het ook in het buitenland? |
 | `site.faq.workers.5.answer` | Ja, voor zes landen. Per klus zie je wat er geregeld moet zijn en voor wanneer. Waar je het zelf moet nagaan, staat dat er. |
+
+### Plannen
+
+Sinds 30-12 (O.22, OMBOUWPLAN B.18). De vragen over de beschermtermijn, over werken voor twee leveranciers en over het crewlid met een eigen account komen pas als die gebouwd zijn (ARCHITECTUUR 3.148). Google en Outlook pas met P.17b.
+
+| Sleutel | Tekst |
+|---|---|
+| `site.faq.planning.1.question` | Wat is een uitvraag? |
+| `site.faq.planning.1.answer` | Een vraag aan je netwerk voor de open plekken van een project, een uitvraag per project. Wie je vraagt, zegt per shift ja of nee. Jij kiest wie je inplant. |
+| `site.faq.planning.2.question` | Hoe lang geldt een ja? |
+| `site.faq.planning.2.answer` | Zo lang als de zzp'er zelf instelt bij zijn voorwaarden. Zo lang houdt hij de shift voor je vast, en jij ziet hoe lang je nog hebt om te bevestigen. |
+| `site.faq.planning.3.question` | Wat als iemand zich afmeldt? |
+| `site.faq.planning.3.answer` | Ook na het bevestigen kan een zzp'er zich afmelden. Hij kan zelf iemand voordragen, of jij kiest een vervanger. Je krijgt er een melding van. |
+| `site.faq.planning.4.question` | Wat is crew leveren? |
+| `site.faq.planning.4.answer` | Een zzp'er met eigen mensen zet Crew leveren aan. Jij vraagt hem om een aantal mensen per shift, hij stuurt de namen, en jij kiest wie er komt. Voor zijn eigen mensen maakt hij zelf het dossier. |
+| `site.faq.planning.5.question` | Houdt een ontbrekend certificaat de planning tegen? |
+| `site.faq.planning.5.answer` | Nee. Je kunt iemand inplannen en het dossier maken terwijl een certificaat nog ontbreekt. Je ziet wel wat er ontbreekt. |
+| `site.faq.planning.6.question` | Hoe koppel ik mijn agenda? |
+| `site.faq.planning.6.answer` | Met een agenda-adres. Zet het adres van je eigen agenda in Kordis, dan telt wat daar bezet is als niet beschikbaar. Andersom zet je je klussen met het adres van Kordis in je eigen agenda. |
+| `site.faq.planning.7.question` | Ziet mijn opdrachtgever wat er in mijn agenda staat? |
+| `site.faq.planning.7.answer` | Nee. Hij ziet alleen of je kunt of bezet bent, niet waarom. |
 
 ### Gegevens
 
@@ -1102,5 +1132,6 @@ De titel en de omschrijving van elke pagina voor zoekmachines en voor een gedeel
 | `site.meta.cookies.description` | Wat de site van Kordis op je apparaat bewaart, en hoe je het wist. |
 | `site.meta.feed.title` | Backstage, het blog van Kordis |
 | `site.nav.skip` | Naar de inhoud |
+| `site.nav.toTop` | Terug naar boven |
 
 *Volgend deel: de teksten van de app.*

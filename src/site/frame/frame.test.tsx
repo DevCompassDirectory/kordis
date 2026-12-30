@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { stubReducedMotion } from "~/test/browser";
 import { renderUi } from "~/test/render";
@@ -83,7 +83,11 @@ describe("SiteFrame", () => {
     const footer = screen.getByRole("contentinfo");
     expect(within(footer).getByText("Planning en afspraken voor de evenementensector.")).toBeInTheDocument();
     const kordis = within(footer).getByRole("navigation", { name: "Kordis" });
-    const routes = Object.fromEntries(within(kordis).getAllByRole("link").map((link) => [link.textContent, link.getAttribute("href")]));
+    const routes = Object.fromEntries(
+      within(kordis)
+        .getAllByRole("link")
+        .map((link) => [link.textContent, link.getAttribute("href")]),
+    );
     expect(routes).toMatchObject({
       "Zo werkt het": "/#hoe",
       Planbord: "/#planbord",
@@ -95,13 +99,11 @@ describe("SiteFrame", () => {
     });
     expect(within(within(footer).getByRole("navigation", { name: "Voor wie" })).getAllByRole("link")).toHaveLength(3);
     const legal = within(footer).getByRole("navigation", { name: "Juridisch" });
-    expect(within(legal).getAllByRole("link").map((link) => link.textContent)).toEqual([
-      "Voorwaarden",
-      "Privacy",
-      "Impressum",
-      "Verwerkersovereenkomst",
-      "Cookies",
-    ]);
+    expect(
+      within(legal)
+        .getAllByRole("link")
+        .map((link) => link.textContent),
+    ).toEqual(["Voorwaarden", "Privacy", "Impressum", "Verwerkersovereenkomst", "Cookies"]);
     expect(footer).toHaveTextContent("Kordis is een handelsnaam van Meers EventSupport.");
   });
 
@@ -123,7 +125,8 @@ describe("SiteFrame", () => {
     expect(screen.getByRole("button", { name: "Menu sluiten" })).toHaveAttribute("aria-expanded", "true");
     const sheet = document.querySelector<HTMLElement>("[data-sheet]")!;
     expect(sheet).not.toHaveAttribute("hidden");
-    for (const name of ["Zo werkt het", "Voor bedrijven", "Veelgestelde vragen", "Contact"]) expect(within(sheet).getByRole("link", { name })).toBeInTheDocument();
+    for (const name of ["Zo werkt het", "Voor bedrijven", "Veelgestelde vragen", "Contact"])
+      expect(within(sheet).getByRole("link", { name })).toBeInTheDocument();
     within(sheet).getByRole("link", { name: "Contact" }).focus();
     await user.keyboard("{Escape}");
     expect(menu).toHaveAttribute("aria-expanded", "false");
@@ -158,7 +161,11 @@ describe("SiteFrame", () => {
     await user.click(features);
     expect(features).toHaveAttribute("aria-expanded", "true");
     const sheet = document.getElementById(features.getAttribute("aria-controls")!)!;
-    expect(within(sheet).getAllByRole("link").map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+    expect(
+      within(sheet)
+        .getAllByRole("link")
+        .map((link) => [link.textContent, link.getAttribute("href")]),
+    ).toEqual([
       ["Alle functies", "/functies"],
       ["Mensen en dossiers", "/functies/mensen-en-dossiers"],
       ["Planning", "/functies/planning"],
@@ -194,5 +201,37 @@ describe("SiteFrame", () => {
     expect(localStorage.getItem("kordis-theme")).toBe("dark");
     await user.click(screen.getByRole("button", { name: "Wissel tussen licht en donker" }));
     expect(localStorage.getItem("kordis-theme")).toBe("light");
+  });
+});
+
+describe("Terug naar boven", () => {
+  it("is not there at the top, comes after one and a half screens, and takes you back to the content", async () => {
+    stubReducedMotion(true);
+    let y = 0;
+    const scrollTo = vi.fn();
+    vi.stubGlobal("scrollTo", scrollTo);
+    // At once, and with no frame left waiting, as when the browser has drawn it.
+    vi.stubGlobal("requestAnimationFrame", (run: FrameRequestCallback) => {
+      run(0);
+      return 0;
+    });
+    Object.defineProperty(window, "scrollY", { configurable: true, get: () => y });
+    Object.defineProperty(window, "innerHeight", { configurable: true, get: () => 800 });
+    const { user, container } = renderUi(<SiteFrame>{null}</SiteFrame>);
+    const scroll = (to: number) => {
+      y = to;
+      act(() => void fireEvent.scroll(window));
+    };
+    expect(container.querySelector("[data-back-to-top]")).toBeNull();
+    scroll(1100);
+    expect(container.querySelector("[data-back-to-top]")).toBeNull();
+    scroll(1300);
+    await user.click(screen.getByRole("button", { name: "Terug naar boven" }));
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "auto" });
+    expect(document.activeElement).toBe(screen.getByRole("main"));
+    scroll(0);
+    expect(container.querySelector("[data-back-to-top]")).toBeNull();
+    delete (window as { scrollY?: number }).scrollY;
+    delete (window as { innerHeight?: number }).innerHeight;
   });
 });

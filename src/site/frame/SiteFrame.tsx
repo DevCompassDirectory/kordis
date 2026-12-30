@@ -3,6 +3,7 @@ import { useLocation } from "react-router";
 import { useText } from "~/core/i18n/useText";
 import { cx, focusRing } from "~/core/ui";
 import { trackPage } from "~/site/analytics";
+import { BackToTop } from "./BackToTop";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
 
@@ -43,6 +44,7 @@ export function SiteFrame({ children, page, fill = false, count = true }: SiteFr
         {children}
       </main>
       <SiteFooter />
+      <BackToTop />
     </div>
   );
 }

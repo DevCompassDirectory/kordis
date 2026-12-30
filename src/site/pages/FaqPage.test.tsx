@@ -32,8 +32,9 @@ async function renderFaq(mode?: "open") {
 }
 
 const items = (container: HTMLElement) => [...container.querySelectorAll<HTMLElement>("[data-faq-item]")];
-const question = (item: HTMLElement) => item.querySelector("summary")!.textContent ?? "";
-const answer = (item: HTMLElement) => item.querySelector("details > div p")!.textContent ?? "";
+const question = (item: HTMLElement) => item.querySelector("button[aria-expanded] span")!.textContent ?? "";
+const answer = (item: HTMLElement) => item.querySelector("[data-faq-answer] p")!.textContent ?? "";
+const isOpen = (item: HTMLElement) => item.querySelector("button[aria-expanded]")!.getAttribute("aria-expanded") === "true";
 
 /** The words of the answers and questions, without the sources and their dates. */
 function ownText(container: HTMLElement) {
@@ -49,32 +50,110 @@ describe("Veelgestelde vragen (A09)", () => {
     expect(answer(first)).toMatch(/^Nee\./);
   });
 
-  it("has the five groups of A09 3 in their order, each with its first question open", async () => {
+  it("has the six groups in their order, Plannen among them, each with its first question open", async () => {
     const container = await renderFaq();
-    const groups = [...container.querySelectorAll<HTMLElement>("[data-faq-group]")];
+    const groups = faqGroups.map((group) => container.querySelector<HTMLElement>(`section#${group.anchor}`)!);
     expect(groups.map((group) => group.querySelector("h2")!.textContent)).toEqual([
       "Wat Kordis wel en niet is",
       "Het dossier",
       "Werken met zzp'ers",
+      "Plannen",
       "Gegevens",
       "Meedoen",
     ]);
     for (const group of groups) {
-      const details = [...group.querySelectorAll("details")];
-      expect(details[0]!.open).toBe(true);
-      expect(details.slice(1).every((node) => !node.open)).toBe(true);
+      const list = items(group);
+      expect(isOpen(list[0]!)).toBe(true);
+      expect(list.slice(1).every((item) => !isOpen(item))).toBe(true);
     }
-    expect(items(container)).toHaveLength(22);
-    for (const group of faqGroups)
-      expect(within(screen.getByRole("main")).getByRole("link", { name: groups.find((node) => node.id === group.anchor)!.querySelector("h2")!.textContent! })).toHaveAttribute(
-        "href",
-        `#${group.anchor}`,
-      );
+    expect(items(container)).toHaveLength(28);
+    // The groups are links twice: beside the questions on a wide screen, in the opening on a phone.
+    for (const group of faqGroups) {
+      const name = container.querySelector(`section#${group.anchor} h2`)!.textContent!;
+      const links = within(screen.getByRole("main")).getAllByRole("link", { name: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`) });
+      expect(links.length).toBeGreaterThanOrEqual(2);
+      for (const link of links) expect(link).toHaveAttribute("href", `#${group.anchor}`);
+    }
+    expect(container.querySelector("section#plannen")).toHaveTextContent("7 vragen");
+  });
+
+  it("asks in Plannen about the inquiry, a yes, signing off, crew, certificates and the calendar", async () => {
+    const container = await renderFaq();
+    const planning = items(container.querySelector<HTMLElement>("section#plannen")!);
+    expect(planning.map(question)).toEqual([
+      "Wat is een uitvraag?",
+      "Hoe lang geldt een ja?",
+      "Wat als iemand zich afmeldt?",
+      "Wat is crew leveren?",
+      "Houdt een ontbrekend certificaat de planning tegen?",
+      "Hoe koppel ik mijn agenda?",
+      "Ziet mijn opdrachtgever wat er in mijn agenda staat?",
+    ]);
+    expect(answer(planning[4]!)).toMatch(/^Nee\./);
+    expect(answer(planning[6]!)).toBe("Nee. Hij ziet alleen of je kunt of bezet bent, niet waarom.");
+    const workers = items(container.querySelector<HTMLElement>("section#werken-met-zzpers")!);
+    expect(workers.map(question)).not.toContain("Wat is een uitvraag?");
+    expect(answer(workers.find((item) => question(item) === "Wat is een vaste afspraak?")!)).toContain("Akkoord en tekenen");
+    // Nothing that is not built yet (ARCHITECTUUR 3.148).
+    expect(ownText(container)).not.toMatch(/Google|Outlook|beschermtermijn|twee leveranciers/i);
+  });
+
+  it("filters the questions as you type, opens what it finds, and says how many", async () => {
+    const { default: FaqPage } = await load();
+    const { user, container } = renderUi(<FaqPage />);
+    const field = screen.getByRole("searchbox", { name: "Zoek een vraag" });
+    const found = () => container.querySelector("[data-faq-found]")!.textContent;
+    await user.type(field, "agenda");
+    expect(items(container).map(question)).toEqual(["Hoe koppel ik mijn agenda?", "Ziet mijn opdrachtgever wat er in mijn agenda staat?"]);
+    expect(items(container).every(isOpen)).toBe(true);
+    expect(found()).toBe("2 vragen gevonden");
+    expect(container.querySelectorAll("[data-faq-group]")).toHaveLength(1);
+    await user.clear(field);
+    await user.type(field, "Rechtsvermoeden");
+    expect(found()).toBe("1 vraag gevonden");
+    expect(container.querySelector("section#het-dossier")).toHaveTextContent("1 vraag");
+    await user.clear(field);
+    await user.type(field, "xyz");
+    expect(items(container)).toHaveLength(0);
+    expect(found()).toBe("Geen vraag gevonden met xyz.");
+    await user.click(screen.getByRole("button", { name: "Wis de zoekterm" }));
+    expect(items(container)).toHaveLength(28);
+    expect(found()).toBe("");
+  });
+
+  it("offers words to try, and every one of them finds a question", async () => {
+    const { default: FaqPage } = await load();
+    const { user, container } = renderUi(<FaqPage />);
+    const words = [...container.querySelectorAll<HTMLButtonElement>("[data-faq-try] button")].map((button) => button.textContent!);
+    expect(words).toEqual(["uitvraag", "afmelden", "agenda", "certificaat", "rechtsvermoeden"]);
+    for (const word of words) {
+      await user.click(screen.getByRole("button", { name: word }));
+      expect(items(container).length, word).toBeGreaterThan(0);
+      await user.click(screen.getByRole("button", { name: "Wis de zoekterm" }));
+    }
+  });
+
+  it("opens and closes a question with the mouse and the keyboard, and says so with aria-expanded", async () => {
+    const { default: FaqPage } = await load();
+    const { user } = renderUi(<FaqPage />);
+    const button = screen.getByRole("button", { name: "Hoe lang geldt een ja?" });
+    const panel = document.getElementById(button.getAttribute("aria-controls")!)!;
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    expect(panel).not.toBeVisible();
+    await user.click(button);
+    expect(button).toHaveAttribute("aria-expanded", "true");
+    expect(panel).toBeVisible();
+    button.focus();
+    await user.keyboard("{Enter}");
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    await user.keyboard(" ");
+    expect(button).toHaveAttribute("aria-expanded", "true");
+    expect(panel).toHaveTextContent("Zo lang als de zzp'er zelf instelt bij zijn voorwaarden.");
   });
 
   it("names no module, no expected date and no amount for the legal presumption", async () => {
     const text = ownText(await renderFaq());
-    expect(text).not.toMatch(/\bmodule|planning|binnenkort|kwartaal|\bQ[1-4]\b/i);
+    expect(text).not.toMatch(/\bmodule|binnenkort|kwartaal|\bQ[1-4]\b/i);
     expect(text.replace(/oktober 2027/g, "")).not.toMatch(/\b20\d{2}\b|\d{1,2}-\d{1,2}-\d{2,4}/);
     const presumption = items(await renderFaq()).find((item) => question(item) === "Wat is het rechtsvermoeden?")!;
     expect(answer(presumption)).not.toMatch(/€|\d/);
@@ -106,7 +185,7 @@ describe("Veelgestelde vragen (A09)", () => {
     expect(pilot.some((item) => question(item) === "Wat houdt de pilot in?")).toBe(true);
     document.body.innerHTML = "";
     const open = items(await renderFaq("open"));
-    expect(open).toHaveLength(21);
+    expect(open).toHaveLength(27);
     expect(open.some((item) => question(item) === "Wat houdt de pilot in?")).toBe(false);
     expect(answer(open.find((item) => question(item) === "Kan ik Kordis nu gebruiken?")!)).toMatch(/^Ja\./);
     expect(open.some((item) => question(item) === "Wat kost het?")).toBe(true);
@@ -115,9 +194,7 @@ describe("Veelgestelde vragen (A09)", () => {
   it("has the same questions and answers as structured data in the head", async () => {
     const { meta } = await load();
     type Entry = { name: string; acceptedAnswer: { text: string } };
-    const data = (meta({}).find((tag) => "script:ld+json" in tag) as { "script:ld+json": { "@type": string; mainEntity: Entry[] } })[
-      "script:ld+json"
-    ];
+    const data = (meta({}).find((tag) => "script:ld+json" in tag) as { "script:ld+json": { "@type": string; mainEntity: Entry[] } })["script:ld+json"];
     expect(data["@type"]).toBe("FAQPage");
     const container = await renderFaq();
     expect(data.mainEntity.map((entry: Entry) => entry.name)).toEqual(items(container).map(question));
@@ -126,13 +203,15 @@ describe("Veelgestelde vragen (A09)", () => {
 
   it("links to Contact for a missing question, and keeps the rules of the site", async () => {
     const container = await renderFaq();
-    expect(screen.getByRole("link", { name: "Stel hem via Contact." })).toHaveAttribute("href", "/contact");
-    const layouts = [...container.querySelectorAll<HTMLElement>("main > section[data-layout]")].map((node) => node.dataset.layout as SectionLayout);
-    expect(layouts).toEqual(["hero", "quiet", "end"]);
-    expect(sectionOrderErrors(layouts)).toEqual([]);
+    for (const link of screen.getAllByRole("link", { name: "Stel hem via Contact." })) expect(link).toHaveAttribute("href", "/contact");
+    const blocks = [...container.querySelectorAll<HTMLElement>("main > section[data-layout]")].map((node) => ({
+      layout: node.dataset.layout as SectionLayout,
+      line: node.hasAttribute("data-line"),
+    }));
+    expect(blocks.map((block) => block.layout)).toEqual(["intro", "end"]);
+    expect(sectionOrderErrors(blocks)).toEqual([]);
     const words = (container.textContent ?? "").toLowerCase();
-    for (const word of bannedWords)
-      expect(words).not.toContain(word);
+    for (const word of bannedWords) expect(words).not.toContain(word);
     expect(words).not.toMatch(/[–—]/);
     expect(container.querySelector("[data-cta] a")).toHaveAttribute("href", "/pilot");
   });

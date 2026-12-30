@@ -4,7 +4,7 @@
 |---|---|
 | Route | `/veelgestelde-vragen` |
 | Voor wie | een bezoeker met een twijfel, meestal: geeft dit mij zekerheid? |
-| Fase | V. Gebouwd op 19-12 in stap V.11, wacht op nakijken |
+| Fase | O. Opnieuw gebouwd op 30-12 in stap O.22, in de stijl van E. Wacht op nakijken |
 | Flows | SI-1 |
 
 ## 1. Functie
@@ -13,14 +13,16 @@ De eerlijke antwoorden op een plek. Deze pagina doet meer werk dan gebruikelijk:
 
 ## 3. Wat erop staat
 
-1. **Opening.** Titel en een zin.
-2. **De vragen, in groepen.** Elke vraag klapt open. De eerste vraag van elke groep staat al open.
+1. **Opening.** Titel en een zin, dan een zoekveld dat de vragen filtert terwijl je typt, met vijf woorden om te proberen en een regel die zegt hoeveel vragen gevonden zijn. Op een telefoon de groepen als links eronder.
+1b. **Naast de vragen, op een breed scherm,** de groepen vast in een kolom, met icoon, aantal en de groep die je leest gemarkeerd, en een kaart Staat je vraag er niet bij? met de link naar Contact (op een telefoon onderaan).
+2. **De vragen, in groepen**, elke groep met een kop met icoon en het aantal vragen. Elke vraag klapt open als accordeon met lijnen ertussen, met een plus die een kruis wordt. Een vraag is een knop met `aria-expanded`. De eerste vraag van elke groep staat al open.
 
 | Groep | Vragen |
 |---|---|
 | Wat Kordis wel en niet is | Geeft Kordis mij zekerheid? Kijkt de Belastingdienst mee of geeft hij akkoord? Wie beoordeelt er dan? Is Kordis een bemiddelaar of een uitzendbureau? Is het alleen een vragenlijst? |
 | Het dossier | Wat betekenen Zelfstandig, Aandachtspunten en Twijfel? Wat als de uitkomst Twijfel is? Waar komen de vragen vandaan? Wat is het rechtsvermoeden? Moet ik voor elke persoon alle vragen opnieuw beantwoorden? |
-| Werken met zzp'ers | Moet een zzp'er een account hebben voordat ik hem uitnodig? Wie bepaalt de prijs? Wat is een vaste afspraak? Wat is een uitvraag? Werkt het ook in het buitenland? |
+| Werken met zzp'ers | Moet een zzp'er een account hebben voordat ik hem uitnodig? (ook via een uitvraag) Wie bepaalt de prijs? Wat is een vaste afspraak? (per rol, Akkoord en tekenen) Werkt het ook in het buitenland? |
+| Plannen | Wat is een uitvraag? Hoe lang geldt een ja? Wat als iemand zich afmeldt? Wat is crew leveren? Houdt een ontbrekend certificaat de planning tegen? Hoe koppel ik mijn agenda? Ziet mijn opdrachtgever wat er in mijn agenda staat? |
 | Gegevens | Wie kan mijn gegevens zien? Wie ziet het paspoort van een zzp'er? Kunnen jullie zelf in mijn dossiers kijken? Wat gebeurt er met mijn dossiers als ik opzeg? |
 | Meedoen | Kan ik Kordis nu gebruiken? Wat houdt de pilot in? Wat kost het daarna? |
 
@@ -36,6 +38,7 @@ De eerlijke antwoorden op een plek. Deze pagina doet meer werk dan gebruikelijk:
 - **"Wie bepaalt de prijs?"** Jullie tweeën. Kordis stelt nooit een prijs of voorwaarde voor.
 - **Elk antwoord over regels heeft een bron en een controledatum**, onder het antwoord.
 - **Zoekmachines.** De vragen en antwoorden staan ook als gestructureerde gegevens in de pagina.
+- **Alleen wat er is** (ARCHITECTUUR 3.148). Drie vragen uit OMBOUWPLAN B.18 wachten tot ze gebouwd zijn: Wat is de beschermtermijn? (O.85), Kan iemand voor twee leveranciers werken? en Ik werk als crewlid, wat moet ik doen? (het crewlid met een eigen account). De vragen over de agenda noemen alleen het agenda-adres; Google en Outlook komen met P.17b.
 
 ## 9. Open punten
 

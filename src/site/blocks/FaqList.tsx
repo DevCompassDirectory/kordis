@@ -1,7 +1,8 @@
+import { useId, useState } from "react";
 import type { TextKey } from "~/core/i18n/resources";
 import { useText } from "~/core/i18n/useText";
 import { SourceNote, type SourceRef } from "~/core/patterns";
-import { Disclosure } from "~/core/ui";
+import { cx, focusRing } from "~/core/ui";
 
 export interface FaqItem {
   key: string;
@@ -11,53 +12,82 @@ export interface FaqItem {
 }
 
 /**
- * Questions that fold open on their answer, as on Veelgestelde vragen and on Prijzen. A native details
- * element, so Enter and Space work as everywhere. On Veelgestelde vragen the first of a group is open
- * (A09 3). An answer about rules has its source and the date it was checked under it (A09 8).
- * The Disclosure is flush, so the indent is only the one here: the answer starts under the question, past
- * the chevron.
+ * Questions that fold open on their answer, as on Veelgestelde vragen and on Prijzen (OMBOUWPLAN B.18): an
+ * accordion with lines between the questions and a plus that turns into a cross. Each question is a button
+ * with aria-expanded and aria-controls, so a screen reader hears whether it is open; Enter and Space work as
+ * on every button. On Veelgestelde vragen the first of a group is open (A09 3). An answer about rules has its
+ * source and the date it was checked under it (A09 8). A closed answer stays in the page, hidden, so the
+ * structured data and a search in the page still find it.
  */
 export function FaqList({
   name,
   items,
   values,
   firstOpen = false,
+  openAll = false,
 }: {
   name: string;
   items: FaqItem[];
   values?: Record<string, string>;
   firstOpen?: boolean;
+  /** Every answer starts open, as for the questions found by a search; the caller gives a new key per search. */
+  openAll?: boolean;
 }) {
   const text = useText();
+  const id = useId();
+  const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set(openAll ? items.map((item) => item.key) : firstOpen && items[0] ? [items[0].key] : []));
+  const toggle = (key: string) =>
+    setOpen((current) => {
+      const next = new Set(current);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+
   return (
-    <div
-      data-faq={name}
-      className="flex flex-col divide-y divide-border-subtle border-y border-border-subtle"
-    >
-      {items.map((item, index) => (
-        <div key={item.key} data-faq-item={item.key} className="py-4">
-          <Disclosure
-            flush
-            defaultOpen={firstOpen && index === 0}
-            summary={
-              <span className="text-[16px] leading-6 font-medium">
-                {text(item.question, values)}
-              </span>
-            }
-          >
-            <div className="mt-2 flex flex-col gap-3 pl-5">
-              <p className="m-0 text-[15px] leading-[24px] text-text-secondary">
-                {text(item.answer, values)}
-              </p>
-              {item.source && (
-                <div data-faq-source="">
-                  <SourceNote source={item.source} />
-                </div>
-              )}
+    <div data-faq={name} className="flex flex-col divide-y divide-border-subtle border-y border-border-subtle">
+      {items.map((item, index) => {
+        const isOpen = open.has(item.key);
+        const panel = `${id}-${index}`;
+        return (
+          <div key={item.key} data-faq-item={item.key} data-open={isOpen ? "" : undefined}>
+            <h3 className="m-0">
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                aria-controls={panel}
+                onClick={() => toggle(item.key)}
+                className={cx(
+                  "flex w-full cursor-pointer items-start justify-between gap-6 rounded-sm border-0 bg-transparent py-5 text-left text-[16.5px] leading-[26px] font-medium text-text-primary",
+                  focusRing,
+                )}
+              >
+                <span>{text(item.question, values)}</span>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 16 16"
+                  className={cx(
+                    "mt-[5px] size-4 flex-none text-text-muted transition-transform duration-200 ease-out motion-reduce:transition-none",
+                    isOpen && "rotate-45 text-text-primary",
+                  )}
+                >
+                  <path d="M8 2.5v11M2.5 8h11" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                </svg>
+              </button>
+            </h3>
+            <div id={panel} data-faq-answer="" hidden={!isOpen} className="pb-6">
+              <div className="flex max-w-[62ch] flex-col gap-3">
+                <p className="m-0 text-[15.5px] leading-[25px] text-text-secondary">{text(item.answer, values)}</p>
+                {item.source && (
+                  <div data-faq-source="">
+                    <SourceNote source={item.source} />
+                  </div>
+                )}
+              </div>
             </div>
-          </Disclosure>
-        </div>
-      ))}
+          </div>
+        );
+      })}
     </div>
   );
 }

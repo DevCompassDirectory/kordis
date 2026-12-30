@@ -1044,7 +1044,7 @@ interface CertificateFlagProps { state: 'missing' | 'expiring' | 'expired' | 'no
 
 | Schil | Voor | Wat hij heeft |
 |---|---|---|
-| `SiteFrame` | groep A en B | de kop en de voettekst van de site, en de telling van bezoek |
+| `SiteFrame` | groep A en B | de kop en de voettekst van de site, de telling van bezoek, en Terug naar boven (`BackToTop`, ARCHITECTUUR 3.156) |
 | `AuthFrame` | groep C | een smalle kaart in het midden, met de kop en de voet van de site eromheen (ARCHITECTUUR 3.38) |
 | `LinkPageFrame` | groep D | het woordmerk, de naam als hij is ingelogd, de vaste voettekst. Geen menu |
 | `AppFrame` | groep E tot en met H | de rail met de wisselaar, en sinds D.5 de bovenbalk (`TopBar`): het pad, de knop + (`app/newActions.ts`), de bel en het menu van je account (`AccountMenu`). Onder 560 pixels schuift de rail als menu in van links (ARCHITECTUUR 3.114) |
@@ -1397,7 +1397,7 @@ interface TimelineProps {
 interface RoadmapStageBadgeProps { stage: RoadmapStage; }
 interface RevealProps { children: ReactNode; delay?: number; }         // verschijnen bij het scrollen
 interface FeatureCardProps { title: string; body: string; media?: ReactNode; href?: string; }
-interface FaqListProps { items: Array<{ question: string; answer: ReactNode }>; }
+interface FaqListProps { name: string; items: FaqItem[]; values?: Record<string, string>; firstOpen?: boolean; openAll?: boolean; }  // accordeon met knoppen en aria-expanded (3.156)
 interface PriceLineProps { labelKey: string; amountCents: number | null; per?: 'month' | 'year'; note?: string; }
 ```
 

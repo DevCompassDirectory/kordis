@@ -4,7 +4,7 @@ import type { FaqSource } from "./faqSources";
 // text keys `site.faq.<group>.<n>.question` and `.answer`. A question about rules names its source.
 // After the pilot the question about the pilot goes and two others get their open text (ARCHITECTUUR 3.25).
 
-export type FaqGroup = "about" | "dossier" | "workers" | "data" | "join";
+export type FaqGroup = "about" | "dossier" | "workers" | "planning" | "data" | "join";
 
 export interface FaqQuestion {
   n: number;
@@ -22,9 +22,18 @@ export const faqGroups: Array<{ key: FaqGroup; anchor: string; questions: FaqQue
     anchor: "het-dossier",
     questions: [{ n: 1 }, { n: 2 }, { n: 3, source: "viewpoints" }, { n: 4, source: "presumption" }, { n: 5 }],
   },
-  { key: "workers", anchor: "werken-met-zzpers", questions: [{ n: 1 }, { n: 2 }, { n: 3 }, { n: 4 }, { n: 5, source: "foreign" }] },
+  { key: "workers", anchor: "werken-met-zzpers", questions: [{ n: 1 }, { n: 2 }, { n: 3 }, { n: 5, source: "foreign" }] },
+  { key: "planning", anchor: "plannen", questions: [{ n: 1 }, { n: 2 }, { n: 3 }, { n: 4 }, { n: 5 }, { n: 6 }, { n: 7 }] },
   { key: "data", anchor: "gegevens", questions: [{ n: 1 }, { n: 2 }, { n: 3 }, { n: 4 }] },
-  { key: "join", anchor: "meedoen", questions: [{ n: 1, open: "answer" }, { n: 2, pilotOnly: true }, { n: 3, open: "question" }] },
+  {
+    key: "join",
+    anchor: "meedoen",
+    questions: [
+      { n: 1, open: "answer" },
+      { n: 2, pilotOnly: true },
+      { n: 3, open: "question" },
+    ],
+  },
 ];
 
 /** The questions as they stand on the page, during the pilot or after it. */

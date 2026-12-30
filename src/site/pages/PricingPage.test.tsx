@@ -159,17 +159,18 @@ describe("Prijzen", () => {
   it("answers the eight questions, among them who counts and going over a tier", async () => {
     const { user, container } = renderPricing();
     const faq = container.querySelector<HTMLElement>("[data-pricing-faq]")!;
-    expect(faq.querySelectorAll("details")).toHaveLength(8);
-    expect([...faq.querySelectorAll("summary")].slice(0, 3).map((node) => node.textContent)).toEqual([
+    expect(faq.querySelectorAll("[data-faq-item]")).toHaveLength(8);
+    expect([...faq.querySelectorAll("button[aria-expanded] span")].slice(0, 3).map((node) => node.textContent)).toEqual([
       "Betaal ik per dossier of per zzp'er?",
       "Wie telt mee in mijn trede?",
       "Wat als ik in een maand boven mijn trede kom?",
     ]);
     expect(faq).toHaveTextContent("Wie je alleen uitvraagt, telt niet mee.");
     expect(faq).toHaveTextContent("Heb je een jaar gekozen, dan betaal je voor die maand alleen het verschil.");
-    const cancel = within(faq).getByText("Kan ik maandelijks opzeggen?");
+    const cancel = within(faq).getByRole("button", { name: "Kan ik maandelijks opzeggen?" });
+    expect(cancel).toHaveAttribute("aria-expanded", "false");
     await user.click(cancel);
-    expect(cancel.closest("details")).toHaveAttribute("open");
+    expect(cancel).toHaveAttribute("aria-expanded", "true");
     expect(faq).toHaveTextContent("Ze blijven gratis te lezen en te exporteren.");
   });
 
