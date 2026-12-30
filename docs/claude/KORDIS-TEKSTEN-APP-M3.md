@@ -222,7 +222,9 @@ Soorten die de functies van M2 al schrijven en die hierboven nog geen zin hadden
 | `notifications.bell_one` | {count} ongelezen melding |
 | `notifications.bell_other` | {count} ongelezen meldingen |
 | `notifications.bellNone` | Meldingen, niets ongelezen |
-| `notifications.panel.title` | Laatste meldingen |
+| `notifications.panel.title` | Meldingen |
+| `notifications.panel.unread` | {count} ongelezen |
+| `notifications.panel.allRead` | Alles gelezen |
 | `notifications.deadlineMark` | Termijn |
 | `notifications.yesterday` | Gisteren |
 | `notifications.more` | Oudere meldingen |

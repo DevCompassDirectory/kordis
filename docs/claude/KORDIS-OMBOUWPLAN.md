@@ -1277,7 +1277,7 @@ Avatar 30 rond in tint met paarse letters. Bovenaan alleen je naam in 12 grijs. 
 Uitloggen gebruikt dezelfde functie als nu.
 
 **Documenten**
-DESIGN 11.1, ARCHITECTUUR 3.114 en 3.120, TEKSTEN-APP-M0: app.account.account (Account); app.account.light en dark vervallen.
+DESIGN 11.1, ARCHITECTUUR 3.114 en 3.120, TEKSTEN-APP-M0: app.account.account (Account); app.account.light en dark blijven, voor de keuze Licht of Donker (rechtgezet op 30-12, ARCHITECTUUR 3.176).
 
 **Controle**
 `AccountMenu.test.tsx`: de items in deze volgorde, met Licht of Donker.

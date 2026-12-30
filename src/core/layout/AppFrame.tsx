@@ -9,7 +9,7 @@ export interface AppFrameProps {
   rail: ReactNode;
   /** The bar above the page: the path, +, the bell and your account (TopBar). */
   topBar?: ReactNode;
-  /** A line above everything, such as the bar when there is no connection. */
+  /** A line right under the top bar, such as the bar when there is no connection (O.39). */
   banner?: ReactNode;
   children: ReactNode;
 }
@@ -75,8 +75,8 @@ function Frame({ rail, topBar, banner, children }: AppFrameProps) {
         {rail}
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
-        {banner}
         {topBar}
+        {banner}
         <main id="inhoud" tabIndex={-1} className="flex min-w-0 flex-1 flex-col outline-none">
           {children}
         </main>

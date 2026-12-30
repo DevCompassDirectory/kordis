@@ -205,7 +205,7 @@ describe("the bell (3.3)", () => {
     expect(bell.textContent).toContain("2");
     await u.click(bell);
     const panel = await screen.findByRole("dialog", {
-      name: "Laatste meldingen",
+      name: "Meldingen",
     });
     expect(await within(panel).findByText(/nodigt je uit voor Festival/)).toBeTruthy();
     expect(calls.find((c) => c.name === "notification_feed")!.args).toEqual({
@@ -217,6 +217,32 @@ describe("the bell (3.3)", () => {
     expect(within(panel).getByRole("link", { name: "Alle meldingen" }).getAttribute("href")).toBe("/meldingen");
     await u.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("the panel in E (O.39): the unread in the head, a tile per kind, Alles gelezen only with something unread, opening a line marks it read", async () => {
+    const { calls, user: u } = open("/elders", { notification_feed: feed(week), mark_notifications_read: 1 });
+    await u.click(await screen.findByRole("button", { name: "2 ongelezen meldingen" }));
+    const panel = await screen.findByRole("dialog", { name: "Meldingen" });
+    await within(panel).findByText(/nodigt je uit voor Festival/);
+    expect(panel.querySelector("[data-panel-unread]")?.textContent).toBe("2 ongelezen");
+    expect(within(panel).getByRole("button", { name: "Alles gelezen" })).toBeTruthy();
+    const icons = [...panel.querySelectorAll("[data-notification-icon]")].map((el) => el.getAttribute("data-notification-icon"));
+    expect(icons).toContain("deadline");
+    expect(icons.every((icon) => icon && icon !== "undefined")).toBe(true);
+    // On a phone the panel stays within the screen: 12 from each side.
+    expect(panel.className).toContain("inset-x-3");
+    expect(panel.className).toContain("sm:w-[360px]");
+    await u.click(within(panel).getByRole("link", { name: /nodigt je uit/ }));
+    await waitFor(() => expect(calls.find((c) => c.name === "mark_notifications_read")?.args).toEqual({ p_org: "z1", p_id: "n1" }));
+  });
+
+  it("with nothing unread the head says Alles gelezen and there is no button for it", async () => {
+    open("/elders", { notification_count: { unread: 0, otherOrgs: [] }, notification_feed: feed([]) });
+    const u = userEvent.setup();
+    await u.click(await screen.findByRole("button", { name: "Meldingen, niets ongelezen" }));
+    const panel = await screen.findByRole("dialog", { name: "Meldingen" });
+    expect(panel.querySelector("[data-panel-unread]")?.textContent).toBe("Alles gelezen");
+    expect(within(panel).queryByRole("button", { name: "Alles gelezen" })).toBeNull();
   });
 
   it("with nothing unread: no number, and says so", async () => {
@@ -668,5 +694,14 @@ describe("the sentences and the places (3.3)", () => {
       ["2026-12-23", 1],
       ["2026-12-18", 1],
     ]);
+  });
+});
+
+describe("the tile per kind (O.39)", () => {
+  it("has an icon for every one of the ten groups", async () => {
+    const { groupIcons } = await import("~/modules/notifications/components/NotificationRow");
+    const groups = ["booking", "dossier", "network", "inquiry", "planning", "messages", "crew", "account", "deadline", "signing"];
+    expect(Object.keys(groupIcons).sort()).toEqual([...groups].sort());
+    for (const group of groups) expect(groupIcons[group as keyof typeof groupIcons]).toBeTruthy();
   });
 });

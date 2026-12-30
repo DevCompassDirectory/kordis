@@ -33,7 +33,6 @@
   "nav.crewRequests": "Aanvragen",
   "nav.crew": "Crew",
   "nav.messages": "Berichten",
-  "top.path": "Waar je bent",
   "top.menuOpen": "Menu openen",
   "top.menuClose": "Menu sluiten",
   "account.label": "Je account",
@@ -50,5 +49,6 @@
   "nav.terms": "Voorwaarden",
   "nav.group.mine": "Mijn mensen",
   "nav.kind.soleTrader": "Zzp'er",
-  "nav.kind.supplier": "Zzp'er met mensen"
+  "nav.kind.supplier": "Zzp'er met mensen",
+  "account.account": "Account"
 }

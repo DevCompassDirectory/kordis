@@ -10,10 +10,12 @@
   "bell_one": "{count} ongelezen melding",
   "bell_other": "{count} ongelezen meldingen",
   "bellNone": "Meldingen, niets ongelezen",
-  "panel.title": "Laatste meldingen",
+  "panel.title": "Meldingen",
   "deadlineMark": "Termijn",
   "yesterday": "Gisteren",
   "more": "Oudere meldingen",
   "unnamedInquiry": "je uitvraag",
-  "empty.unread": "Je hebt alles gelezen."
+  "empty.unread": "Je hebt alles gelezen.",
+  "panel.unread": "{count} ongelezen",
+  "panel.allRead": "Alles gelezen"
 }

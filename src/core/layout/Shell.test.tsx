@@ -50,30 +50,24 @@ function frame(title: string, onSignOut = () => undefined, path = "/projecten/p1
 }
 
 describe("The shell (D.5, ARCHITECTUUR 3.114)", () => {
-  it("shows the path: the part of the menu, then the title the page sets", () => {
+  it("shows the name of the page in the top bar of 56, without a path (O.39)", () => {
     frame("Andre Rieu");
-    const path = screen.getByRole("navigation", { name: "Waar je bent" });
-    expect(within(path).getByRole("link", { name: "Projecten" }).getAttribute("href")).toBe("/projecten");
-    expect(within(path).getByText("Andre Rieu").getAttribute("aria-current")).toBe("page");
+    expect(screen.queryByRole("navigation", { name: "Waar je bent" })).toBeNull();
+    const bar = document.querySelector<HTMLElement>("[data-top-bar]")!;
+    expect(bar.className).toContain("h-14");
+    expect(bar.querySelector("[data-top-name]")).toHaveTextContent("Andre Rieu");
+    expect(within(bar).queryByRole("link", { name: "Projecten" })).toBeNull();
   });
 
-  it("shows only the part when the page is the part itself", () => {
+  it("shows the part of the menu when the page sets no title", () => {
+    frame("");
+    expect(document.querySelector("[data-top-name]")).toHaveTextContent("Projecten");
+  });
+
+  it("names the menu button by what it does, with aria-expanded", () => {
     frame("Projecten");
-    const path = screen.getByRole("navigation", { name: "Waar je bent" });
-    expect(within(path).queryByRole("link")).toBeNull();
-    expect(within(path).getByText("Projecten").getAttribute("aria-current")).toBe("page");
-  });
-
-  it("shows only the part on the page of the part itself, also when its title says it in other words", () => {
-    frame("Werk-paspoort", undefined, "/paspoort", {
-      label: "Paspoort",
-      href: "/paspoort",
-    });
-    const path = screen.getByRole("navigation", { name: "Waar je bent" });
-    expect(path).toHaveTextContent("Paspoort");
-    expect(path).not.toHaveTextContent("Werk-paspoort");
-    expect(within(path).queryByRole("link")).toBeNull();
-    expect(within(path).getByText("Paspoort").getAttribute("aria-current")).toBe("page");
+    expect(screen.getByRole("button", { name: "Menu openen" })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("button", { name: "Menu inklappen" })).toHaveAttribute("aria-expanded", "true");
   });
 
   it("has no + in the top bar any more (O.38)", () => {

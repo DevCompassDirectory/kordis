@@ -1040,6 +1040,8 @@ interface CertificateFlagProps { state: 'missing' | 'expiring' | 'expired' | 'no
 
 ### 5.1 Vijf schillen
 
+**Sinds O.39 (30-12, ARCHITECTUUR 3.176):** de bovenbalk is 56 hoog, met de knop voor het menu, de naam van de pagina zonder pad, de bel van 30 met het paneel van 360 en het accountmenu met Account. De balk zonder verbinding staat onder de bovenbalk. Waar de tekst hieronder iets anders zegt, geldt dit.
+
 | Schil | Voor | Wat hij heeft |
 |---|---|---|
 | `SiteFrame` | groep A en B | de kop en de voettekst van de site, de telling van bezoek, en Terug naar boven (`BackToTop`, ARCHITECTUUR 3.156) |

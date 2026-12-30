@@ -20,8 +20,8 @@ export function useOnline(): boolean {
 }
 
 /**
- * No connection is a message of its own (I01-I03 5): a bar at the top that says it, and goes away when
- * the connection is back. Not an error page. Comes in AppFrame at 0.6.
+ * No connection is a message of its own (I01-I03 5): a narrow bar that says it, and goes away when the connection
+ * is back. Not an error page. In the app it stands right under the top bar of 56 (O.39), never over it.
  */
 export function OfflineBar() {
   const online = useOnline();
@@ -31,7 +31,7 @@ export function OfflineBar() {
     <div
       role="status"
       data-offline
-      className="sticky top-0 z-40 border-b border-alert-br bg-surface-sunken px-4 py-2 text-center text-[14px] leading-[22px] text-text"
+      className="sticky top-14 z-10 border-b border-border-subtle bg-surface-sunken px-4 py-2 text-center text-[13.5px] leading-5 text-text-primary"
     >
       {text("common.state.offline")}
     </div>

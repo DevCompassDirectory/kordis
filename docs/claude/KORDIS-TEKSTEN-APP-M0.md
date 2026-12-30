@@ -51,12 +51,12 @@ Tussen accolades staat wat de app invult: `{name}`, `{date}`.
 | `app.nav.kind.soleTrader` | Zzp'er |
 | `app.nav.kind.supplier` | Zzp'er met mensen |
 | `app.meta.title` | {page} \| Kordis |
-| `app.top.path` | Waar je bent |
 | `app.top.menuOpen` | Menu openen |
 | `app.top.menuClose` | Menu sluiten |
 | `app.account.label` | Je account |
 | `app.account.signedIn` | Ingelogd als |
 | `app.account.settings` | Instellingen |
+| `app.account.account` | Account |
 | `app.account.dark` | Donker |
 | `app.account.light` | Licht |
 | `app.account.signOut` | Uitloggen |
