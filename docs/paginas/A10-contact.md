@@ -4,7 +4,7 @@
 |---|---|
 | Route | `/contact` |
 | Voor wie | een bezoeker met een vraag |
-| Fase | V. Gebouwd in stap V.9, de mail gaat pas weg als het domein er is |
+| Fase | V. Gebouwd in stap V.9, de mail gaat pas weg als het domein er is. Opnieuw opgezet in E op 30-12 (O.23) |
 | Flows | SI-3, BH-1 |
 
 ## 1. Functie
@@ -18,7 +18,8 @@ Via Contact in de kop en de voet, en vanaf de aanmelding voor de pilot (A10a). N
 ## 3. Wat erop staat
 
 1. **Opening.** Titel, en een zin met de termijn waarbinnen we reageren.
-2. **Het formulier.**
+1b. **Naast het formulier** (in E, O.23, ARCHITECTUUR 3.157): vier vragen om mee te beginnen; een klik zet de tekst in Je vraag, klaar om aan te passen. Daaronder Wat er gebeurt als je verstuurt, in drie stappen: we bewaren de vraag, je krijgt een bevestiging per mail, en binnen de termijn een antwoord.
+2. **Het formulier**, in een witte kaart rechts, op een telefoon na de vragen.
 
 | Veld | Verplicht | Opmerking |
 |---|---|---|
@@ -28,6 +29,7 @@ Via Contact in de kop en de voet, en vanaf de aanmelding voor de pilot (A10a). N
 | Je vraag | ja | |
 
 3. **Onder het formulier.** Een regel dat we de gegevens alleen gebruiken om te reageren, met een link naar de privacyverklaring (B2).
+4. **Misschien staat je antwoord er al.** Vier vragen uit Veelgestelde vragen (A09) als links naar hun groep, een link naar alle vragen, en waar je verder heen kunt: de aanmelding voor de pilot (tijdens de pilot) en de functies.
 
 ## 4. Wat je er kunt doen
 

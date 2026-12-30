@@ -6,10 +6,11 @@ import { sheetNavigation } from "~/site/frame/navigation";
 import { stubIntersection, stubReducedMotion } from "~/test/browser";
 import { renderUi } from "~/test/render";
 import BlogPage from "./BlogPage";
-import BlogPostPage, { meta } from "./BlogPostPage";
+import { findEntry } from "~/site/blog";
+import BlogPostPage, { meta, postStructuredData } from "./BlogPostPage";
 
 /** The structured data in the head, wherever it stands among the tags. */
-const ldOf = (tags: unknown[]) => tags.find((tag) => typeof tag === "object" && tag !== null && "script:ld+json" in tag);
+const ldOf = (slug: string) => postStructuredData(findEntry(slug)!) as Record<string, unknown>;
 
 beforeEach(() => {
   stubReducedMotion(true);
@@ -85,7 +86,7 @@ describe("the nine articles of Backstage (ARCHITECTUUR 3.28)", () => {
   it("carry the name of Kordis, also when the head names no writer", () => {
     for (const entry of entries) expect(entry.meta.author).toBe("Kordis");
     expect(renderEntry("twijfel").querySelector("[data-article-facts]")!.textContent).toContain("Door Kordis");
-    const ld = (ldOf(meta({ params: { slug: "twijfel" } })) as { "script:ld+json": { author: unknown } })["script:ld+json"];
+    const ld = ldOf("twijfel") as { author: unknown };
     expect(ld.author).toEqual({ "@type": "Organization", name: "Kordis" });
   });
 
@@ -230,7 +231,7 @@ describe("an explanation in Backstage (A17)", () => {
   });
 
   it("is an Article for search engines", () => {
-    const ld = (ldOf(meta({ params: { slug: "twijfel" } })) as { "script:ld+json": { "@type": string; dateModified: string } })["script:ld+json"];
+    const ld = ldOf("twijfel") as { "@type": string; dateModified: string };
     expect(ld["@type"]).toBe("Article");
     expect(ld.dateModified).toBe("2026-12-20");
   });
@@ -275,7 +276,10 @@ describe("a post (A23)", () => {
   it("is a BlogPosting for search engines, with Kordis as the writer", () => {
     const tags = meta({ params: { slug: "rechtsvermoeden-en-dagprijs" } });
     expect(tags[0]).toEqual({ title: "Het rechtsvermoeden en je dagprijs | Kordis" });
-    const ld = (ldOf(tags) as { "script:ld+json": { "@type": string; author: { "@type": string; name: string } } })["script:ld+json"];
+    expect(tags.some((tag) => typeof tag === "object" && tag !== null && "script:ld+json" in tag)).toBe(false);
+    const ld = ldOf("rechtsvermoeden-en-dagprijs") as { "@type": string; author: { "@type": string; name: string } };
+    const page = renderEntry("rechtsvermoeden-en-dagprijs");
+    expect(JSON.parse(page.querySelector("script[type='application/ld+json']")!.innerHTML)).toEqual(ld);
     expect(ld["@type"]).toBe("BlogPosting");
     expect(ld.author).toEqual({ "@type": "Organization", name: "Kordis" });
   });

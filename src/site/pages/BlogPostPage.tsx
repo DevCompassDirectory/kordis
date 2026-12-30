@@ -35,40 +35,41 @@ import {
 import { AppExample } from "~/site/examples/AppExample";
 import { NewsletterBlock } from "~/site/blocks/NewsletterBlock";
 import { PilotEnd } from "~/site/blocks/PilotEnd";
+import { StructuredData } from "~/site/blocks/StructuredData";
 import { SiteFrame } from "~/site/frame/SiteFrame";
 
-/** The own title and description of each entry, as structured data: an Article or a BlogPosting (A17 8, A22-A23 8). */
+/** The own title and description of each entry (A17 8, A22-A23 8). Its structured data is in the page (StructuredData). */
 export function meta({ params }: { params: { slug?: string } }) {
   const entry = findEntry(params.slug);
   // An unknown address is no page: search engines leave it out (ARCHITECTUUR 3.33).
   if (!entry) return [noindex];
+  return pageMeta({
+    title: siteTitle(entry.meta.title),
+    description: entry.meta.description,
+    path: entryHref(entry.slug),
+    type: "article",
+    extra: [feedLink],
+  });
+}
+
+/** An entry as structured data: an Article for an explanation, a BlogPosting for a post. */
+export function postStructuredData(entry: NonNullable<ReturnType<typeof findEntry>>) {
   const path = entryHref(entry.slug);
   const author = { "@type": entry.meta.author === KORDIS ? "Organization" : "Person", name: entry.meta.author };
   const data =
     entry.kind === "learn"
       ? { "@type": "Article", dateModified: entry.meta.lastCheckedAt, author }
       : { "@type": "BlogPosting", datePublished: entry.meta.date, author };
-  return pageMeta({
-    title: siteTitle(entry.meta.title),
+  return {
+    "@context": "https://schema.org",
+    ...data,
+    headline: entry.meta.title,
     description: entry.meta.description,
-    path,
-    type: "article",
-    extra: [
-      feedLink,
-      {
-        "script:ld+json": {
-          "@context": "https://schema.org",
-          ...data,
-          headline: entry.meta.title,
-          description: entry.meta.description,
-          inLanguage: "nl",
-          publisher: { "@type": "Organization", name: i18next.t("site.brand") },
-          url: canonicalUrl(path),
-          mainEntityOfPage: canonicalUrl(path),
-        },
-      },
-    ],
-  });
+    inLanguage: "nl",
+    publisher: { "@type": "Organization", name: i18next.t("site.brand") },
+    url: canonicalUrl(path),
+    mainEntityOfPage: canonicalUrl(path),
+  };
 }
 
 // A23 An entry in Backstage (ARCHITECTUUR 3.28). Both kinds: the breadcrumb Backstage › category, the
@@ -114,6 +115,7 @@ export default function BlogPostPage() {
 
   return (
     <SiteFrame page={guide ? "blog-explainer" : "blog-post"}>
+      <StructuredData data={postStructuredData(entry)} />
       <article data-blog-entry={entry.slug} data-kind={entry.kind} className={cx(pageWrap, "flex flex-col gap-10 pt-11 pb-20 md:pt-16")}>
         {guide ? (
           <StaleNotice kind="learn" since={entry.meta.lastCheckedAt} staleAtBuild={staleAtBuild(entry)} />

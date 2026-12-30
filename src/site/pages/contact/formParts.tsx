@@ -79,11 +79,7 @@ export function FormEnd({ texts, failure, busy }: { texts: FormTexts; failure: F
         <div data-form-failure={failure.kind}>
           <InlineNotice
             variant="alert"
-            title={
-              failure.kind === "rateLimited"
-                ? text(`${texts}.rateLimited`, { minutes: String(failure.minutes) })
-                : text(`${texts}.failed`)
-            }
+            title={failure.kind === "rateLimited" ? text(`${texts}.rateLimited`, { minutes: String(failure.minutes) }) : text(`${texts}.failed`)}
           />
         </div>
       )}
@@ -99,4 +95,5 @@ export function FormEnd({ texts, failure, busy }: { texts: FormTexts; failure: F
   );
 }
 
-export const formCard = "relative flex flex-col gap-5 rounded-lg border border-border-subtle bg-surface p-6 shadow-sm";
+export const formCard =
+  "relative flex flex-col gap-5 rounded-2xl border border-border-subtle bg-surface p-6 shadow-[0_1px_2px_rgba(23,21,43,0.04),0_12px_32px_-12px_rgba(23,21,43,0.12)] md:p-8";

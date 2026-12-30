@@ -52,18 +52,53 @@ describe("Contact", () => {
     await user.type(screen.getByLabelText("Je vraag"), "Werkt Kordis ook voor een eigen ploeg?");
   }
 
-  it("is built as the sign-up for the pilot: one opening with the form on the right", async () => {
-    const contact = layouts((await renderPage("ContactPage")).container);
-    document.body.innerHTML = "";
-    const pilot = layouts((await renderPage("PilotPage")).container);
-    expect(contact).toEqual(["hero"]);
-    expect(pilot).toEqual(contact);
+  it("is built in E: the opening with the form beside the starters, then the answers people look for", async () => {
+    const { container } = await renderPage("ContactPage");
+    expect(layouts(container)).toEqual(["intro", "head"]);
+    const body = container.querySelector("[data-contact-body]")!;
+    expect(body.querySelector("[data-contact-start]")).not.toBeNull();
+    expect(body.querySelector("form")).not.toBeNull();
+  });
+
+  it("puts a starter in the question, with the cursor at its end, and picks it again after a change", async () => {
+    const { user } = await renderPage("ContactPage");
+    const field = screen.getByLabelText("Je vraag") as HTMLTextAreaElement;
+    const starter = screen.getByRole("button", { name: "Inhuur via een crew-leverancier" });
+    await user.click(starter);
+    await vi.waitFor(() => expect(field).toHaveFocus());
+    expect(field).toHaveValue("We huren mensen in via een crew-leverancier. Hoe werkt dat in Kordis?");
+    expect(field.selectionStart).toBe(field.value.length);
+    expect(starter).toHaveAttribute("aria-pressed", "true");
+    await user.type(field, " En wie tekent?");
+    await user.click(starter);
+    await vi.waitFor(() => expect(field).toHaveValue("We huren mensen in via een crew-leverancier. Hoe werkt dat in Kordis?"));
+  });
+
+  it("says what happens when you send, and links the questions people ask most", async () => {
+    const { container } = await renderPage("ContactPage");
+    const next = container.querySelectorAll("[data-contact-next] li");
+    expect(next).toHaveLength(3);
+    expect(next[2]).toHaveTextContent("Binnen vijf werkdagen krijg je antwoord");
+    const asked = [...container.querySelectorAll<HTMLAnchorElement>("[data-contact-faq] li a")];
+    expect(asked.map((link) => link.textContent)).toEqual([
+      "Geeft Kordis mij zekerheid?",
+      "Wat betekenen Zelfstandig, Aandachtspunten en Twijfel?",
+      "Wat is een uitvraag?",
+      "Kan ik Kordis nu gebruiken?",
+    ]);
+    expect(asked.map((link) => link.getAttribute("href"))).toEqual([
+      "/veelgestelde-vragen#vraag-about-1",
+      "/veelgestelde-vragen#vraag-dossier-1",
+      "/veelgestelde-vragen#vraag-planning-1",
+      "/veelgestelde-vragen#vraag-join-1",
+    ]);
+    expect(screen.getByRole("link", { name: "Alle veelgestelde vragen" })).toHaveAttribute("href", "/veelgestelde-vragen");
   });
 
   it("is a plain contact form, without the questions of the pilot", async () => {
     const { container } = await renderPage("ContactPage");
     expect(screen.getByRole("heading", { level: 1, name: "Contact" })).toBeInTheDocument();
-    expect(container.querySelector("section[data-layout=hero]")).toHaveTextContent("binnen vijf werkdagen");
+    expect(container.querySelector("section[data-layout=intro]")).toHaveTextContent("binnen vijf werkdagen");
     expect(screen.getByRole("form", { name: "Een vraag stellen" })).toBeInTheDocument();
     expect(screen.queryByText("Ik ben")).toBeNull();
     expect(screen.queryByText(/zzp'ers huur je/)).toBeNull();
@@ -72,23 +107,19 @@ describe("Contact", () => {
     wordsAreFine(container);
   });
 
-  it("says what to expect, and where else to go: the pilot and the functions", async () => {
+  it("says where else to go: the pilot and the functions", async () => {
     const { container } = await renderPage("ContactPage");
     const ways = container.querySelectorAll("[data-contact-ways] li");
-    expect(ways).toHaveLength(3);
-    expect(ways[0]).toHaveTextContent("Antwoord binnen vijf werkdagen");
+    expect(ways).toHaveLength(2);
     expect(screen.getByRole("link", { name: "Meld je aan voor de pilot" })).toHaveAttribute("href", "/pilot");
     expect(screen.getByRole("link", { name: "Bekijk de functies" })).toHaveAttribute("href", "/functies");
-    const media = container.querySelector("[data-hero-media]")!;
-    expect(media.querySelector("form")).not.toBeNull();
-    expect(media.className).toContain("order-last");
   });
 
   it("drops the line about the pilot after the pilot", async () => {
     vi.resetModules();
     vi.doMock("~/site/config", async (original) => ({ ...(await original<object>()), siteMode: "open" }));
     const { container } = await renderPage("ContactPage");
-    expect(container.querySelectorAll("[data-contact-ways] li")).toHaveLength(2);
+    expect(container.querySelectorAll("[data-contact-ways] li")).toHaveLength(1);
     expect(screen.queryByRole("link", { name: "Meld je aan voor de pilot" })).toBeNull();
     vi.doUnmock("~/site/config");
     vi.resetModules();

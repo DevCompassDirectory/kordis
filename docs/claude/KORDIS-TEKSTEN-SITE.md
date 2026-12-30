@@ -867,14 +867,29 @@ Na de pilot valt vraag 2 weg, krijgt vraag 1 het antwoord met `open` en heet vra
 | `site.contact.error.messageLength` | Je bericht is te lang. Houd het onder de 4000 tekens. |
 | `site.contact.rateLimited` | Je hebt het al vaak geprobeerd. Probeer het over {minutes} minuten nog een keer. |
 | `site.contact.ways.title` | Waar je ons voor kunt vragen |
-| `site.contact.ways.term.title` | Antwoord binnen {term} |
-| `site.contact.ways.term.body` | Je krijgt meteen een bevestiging per mail, en daarna een antwoord van ons. |
 | `site.contact.ways.pilot.title` | Meedoen aan de pilot? |
 | `site.contact.ways.pilot.body` | Daar is een eigen aanmelding voor, met een paar vragen over hoe je nu werkt. |
 | `site.contact.ways.pilot.link` | Meld je aan voor de pilot |
 | `site.contact.ways.look.title` | Eerst rondkijken? |
 | `site.contact.ways.look.body` | Zie per module wat Kordis doet en wat er nog komt. |
 | `site.contact.ways.look.link` | Bekijk de functies |
+| `site.contact.start.title` | Begin met een vraag die anderen ook stellen |
+| `site.contact.start.hint` | Klik er een aan, dan staat hij in je bericht. Pas hem aan zoals je wilt. |
+| `site.contact.start.1.label` | Past Kordis bij hoe wij plannen? |
+| `site.contact.start.1.text` | We plannen nu met lijsten en appjes. Past Kordis bij hoe wij werken? |
+| `site.contact.start.2.label` | Inhuur via een crew-leverancier |
+| `site.contact.start.2.text` | We huren mensen in via een crew-leverancier. Hoe werkt dat in Kordis? |
+| `site.contact.start.3.label` | Ik ben zzp'er |
+| `site.contact.start.3.text` | Ik ben zzp'er en werk voor een paar bedrijven. Wat heb ik aan Kordis? |
+| `site.contact.start.4.label` | Een vraag over het dossier |
+| `site.contact.start.4.text` | Ik heb een vraag over het dossier: |
+| `site.contact.next.title` | Wat er gebeurt als je verstuurt |
+| `site.contact.next.1` | Je vraag komt bij ons binnen en blijft bewaard, ook als een mail niet aankomt. |
+| `site.contact.next.2` | Je krijgt meteen een bevestiging per mail. |
+| `site.contact.next.3` | Binnen {term} krijg je antwoord, op het adres dat je opgeeft. |
+| `site.contact.faq.title` | Misschien staat je antwoord er al |
+| `site.contact.faq.lead` | De vragen die we het vaakst krijgen, met een eerlijk antwoord. |
+| `site.contact.faq.all` | Alle veelgestelde vragen |
 
 Na de pilot valt de regel over de pilot weg.
 

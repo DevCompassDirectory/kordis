@@ -98,6 +98,20 @@ describe("Veelgestelde vragen (A09)", () => {
     expect(ownText(container)).not.toMatch(/Google|Outlook|beschermtermijn|twee leveranciers/i);
   });
 
+  it("opens the question a link points at, such as one from Contact", async () => {
+    const { default: FaqPage } = await load();
+    const { MemoryRouter } = await import("react-router");
+    const { render } = await import("@testing-library/react");
+    const { container } = render(
+      <MemoryRouter initialEntries={["/veelgestelde-vragen#vraag-dossier-3"]}>
+        <FaqPage />
+      </MemoryRouter>,
+    );
+    const item = container.querySelector<HTMLElement>("#vraag-dossier-3")!;
+    await vi.waitFor(() => expect(isOpen(item)).toBe(true));
+    expect(isOpen(container.querySelector<HTMLElement>("#vraag-dossier-2")!)).toBe(false);
+  });
+
   it("filters the questions as you type, opens what it finds, and says how many", async () => {
     const { default: FaqPage } = await load();
     const { user, container } = renderUi(<FaqPage />);
@@ -191,12 +205,14 @@ describe("Veelgestelde vragen (A09)", () => {
     expect(open.some((item) => question(item) === "Wat kost het?")).toBe(true);
   });
 
-  it("has the same questions and answers as structured data in the head", async () => {
+  it("has the same questions and answers as structured data in the page, and none in the head", async () => {
     const { meta } = await load();
     type Entry = { name: string; acceptedAnswer: { text: string } };
-    const data = (meta({}).find((tag) => "script:ld+json" in tag) as { "script:ld+json": { "@type": string; mainEntity: Entry[] } })["script:ld+json"];
-    expect(data["@type"]).toBe("FAQPage");
+    expect(meta().some((tag) => "script:ld+json" in tag)).toBe(false);
     const container = await renderFaq();
+    const script = container.querySelector("script[type='application/ld+json']")!;
+    const data = JSON.parse(script.innerHTML) as { "@type": string; mainEntity: Entry[] };
+    expect(data["@type"]).toBe("FAQPage");
     expect(data.mainEntity.map((entry: Entry) => entry.name)).toEqual(items(container).map(question));
     expect(data.mainEntity.map((entry: Entry) => entry.acceptedAnswer.text)).toEqual(items(container).map(answer));
   });

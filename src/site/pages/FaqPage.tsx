@@ -11,6 +11,7 @@ import { Section } from "~/site/blocks/Section";
 import { siteMode } from "~/site/config";
 import { type FaqGroup, faqQuestions } from "~/site/faq";
 import { useCurrentAnchor } from "~/site/useCurrentAnchor";
+import { StructuredData } from "~/site/blocks/StructuredData";
 import { FaqSearch } from "./faq/FaqSearch";
 import { matches } from "./faq/search";
 import { faqSources } from "~/site/faqSources";
@@ -24,28 +25,28 @@ export async function loader(): Promise<SitePrices> {
   return loadSitePrices();
 }
 
+/** The title, the description and the fixed address (ARCHITECTUUR 3.33). */
+export function meta() {
+  return sitePageMeta("faq");
+}
+
 /**
- * The questions and answers as structured data for search engines (A09 8), in the head of the page
- * while it is built in advance: the same questions and answers as on the page.
+ * The questions and answers as structured data for search engines (A09 8): the same questions and answers
+ * as on the page, built in advance with the page and placed in its body (StructuredData).
  */
-export function meta({ loaderData }: { loaderData?: SitePrices }) {
-  const values = priceValues(loaderData ?? fallbackPrices);
+export function faqStructuredData(values: Record<string, string>) {
   const t = (key: string) => i18next.t(key as never, values as never) as unknown as string;
-  return sitePageMeta("faq", [
-    {
-      "script:ld+json": {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        mainEntity: faqQuestions(siteMode === "pilot").flatMap((group) =>
-          group.questions.map((question) => ({
-            "@type": "Question",
-            name: t(question.questionKey),
-            acceptedAnswer: { "@type": "Answer", text: t(question.answerKey) },
-          })),
-        ),
-      },
-    },
-  ]);
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqQuestions(siteMode === "pilot").flatMap((group) =>
+      group.questions.map((question) => ({
+        "@type": "Question",
+        name: t(question.questionKey),
+        acceptedAnswer: { "@type": "Answer", text: t(question.answerKey) },
+      })),
+    ),
+  };
 }
 
 // A9 Veelgestelde vragen in E (O.22): the honest answers in one place. The first question is whether Kordis
@@ -93,6 +94,7 @@ export default function FaqPage({ loaderData }: { loaderData?: SitePrices }) {
 
   return (
     <SiteFrame page="faq">
+      <StructuredData data={faqStructuredData(values)} />
       <Section
         layout="intro"
         title={text("site.faq.title")}

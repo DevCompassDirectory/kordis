@@ -1,4 +1,5 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import { useLocation } from "react-router";
 import type { TextKey } from "~/core/i18n/resources";
 import { useText } from "~/core/i18n/useText";
 import { SourceNote, type SourceRef } from "~/core/patterns";
@@ -9,6 +10,11 @@ export interface FaqItem {
   question: TextKey;
   answer: TextKey;
   source?: SourceRef;
+}
+
+/** The anchor of one question, as `#vraag-dossier-1`: a link from elsewhere, such as Contact, lands on it and opens it. */
+export function faqItemId(key: string): string {
+  return `vraag-${key.replace(/\./g, "-")}`;
 }
 
 /**
@@ -43,6 +49,22 @@ export function FaqList({
       else next.add(key);
       return next;
     });
+  // A link to one question (#vraag-...) opens it and brings it into view, also when the hash changes on the
+  // page. The open set follows a new hash during render, as React advises, and the scroll waits for the frame.
+  const { hash } = useLocation();
+  const linked = items.find((candidate) => `#${faqItemId(candidate.key)}` === hash);
+  const [seenHash, setSeenHash] = useState<string | null>(null);
+  if (hash !== seenHash) {
+    setSeenHash(hash);
+    if (linked && !open.has(linked.key)) setOpen(new Set([...open, linked.key]));
+  }
+  // On the key, not the item: the list is new on every render, and the page should scroll once per link.
+  const linkedKey = linked?.key;
+  useEffect(() => {
+    if (!linkedKey) return;
+    const frame = requestAnimationFrame(() => document.getElementById(faqItemId(linkedKey))?.scrollIntoView({ block: "start" }));
+    return () => cancelAnimationFrame(frame);
+  }, [linkedKey]);
 
   return (
     <div data-faq={name} className="flex flex-col divide-y divide-border-subtle border-y border-border-subtle">
@@ -50,7 +72,7 @@ export function FaqList({
         const isOpen = open.has(item.key);
         const panel = `${id}-${index}`;
         return (
-          <div key={item.key} data-faq-item={item.key} data-open={isOpen ? "" : undefined}>
+          <div key={item.key} id={faqItemId(item.key)} data-faq-item={item.key} data-open={isOpen ? "" : undefined} className="scroll-mt-8">
             <h3 className="m-0">
               <button
                 type="button"
