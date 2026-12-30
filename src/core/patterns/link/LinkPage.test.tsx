@@ -31,6 +31,13 @@ describe("LinkPage", () => {
     expect(document.querySelector(`[data-link-state="${state.kind}"]`)).not.toBeNull();
   });
 
+  it.each(cases)("de pas aan het keycord alleen als de link niet meer opent: %o", (state) => {
+    renderUi(<LinkPage state={state} />);
+    const pass = screen.queryByRole("img", { name: "Een pas aan een keycord die scheef aan een hoek hangt" });
+    const expected = ["invalid", "expired", "revoked", "blocked"].includes(state.kind);
+    expect(pass !== null).toBe(expected);
+  });
+
   it("laadt zonder inhoud, en toont de inhoud alleen als hij open is", () => {
     const { rerender } = renderUi(<LinkPage state={{ kind: "loading" }}>inhoud</LinkPage>);
     expect(document.querySelector('[aria-busy="true"]')).not.toBeNull();

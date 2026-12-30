@@ -26,5 +26,6 @@
   "account.email": "Je e-mailadres is {email}.",
   "account.submit": "Maak een account en ga verder",
   "account.hasAccount": "Heb je al een account? Log in.",
-  "meta.title": "{page} | Kordis"
+  "meta.title": "{page} | Kordis",
+  "art.pass": "Een pas aan een keycord die scheef aan een hoek hangt"
 }

@@ -218,6 +218,7 @@ O.31, ARCHITECTUUR 3.167, naar `proef/bezoeker/linkpagina-en-mails.html`.
 - **De smalle kaart** wit met een dunne lijn, radius 16, zonder schaduw. De brede blijft zonder kaart.
 - **De handeling** in de StickyActionBar: op een telefoon lichtpaars en vast onderaan, op een breed scherm gewoon onder de inhoud.
 - **De voet** met de regel van de site, Voor zzp'ers en Privacyverklaring.
+- **Een link die niet meer opent** (werkt niet, verlopen, ingetrokken, geblokkeerd) heeft boven de titel de pas aan het keycord, versie C van `proef/bezoeker/linkpagina-tekening.html`, gecentreerd, op hoogstens 280 breed.
 - **De nieuwsbrief** in de kop en voet van de site, gecentreerd zoals een systeempagina, met de tekening van een achterdeur met brievenbus: bij bevestigen valt er een brief in, na afmelden is de lamp uit.
 
 ---

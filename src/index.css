@@ -560,8 +560,13 @@
   [data-system-art] .system-art-smoke { --art-dx: 4px; --art-dy: -14px; }
   /* the letter of the newsletter drops into the letterbox (O.31) */
   [data-system-art] .stage-door-letter { animation: stage-door-drop 2.6s ease-in-out infinite; }
+  [data-system-art] .lanyard-pass-sway { animation: lanyard-pass-sway 3.2s ease-in-out infinite; transform-origin: 200px 20px; }
 }
 
+@keyframes lanyard-pass-sway {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
+}
 @keyframes stage-door-drop {
   0%, 15% { opacity: 0; transform: translateY(-18px); }
   35% { opacity: 1; }

@@ -2974,3 +2974,9 @@ Besloten door Pascal op 30-12, na een vergelijking met de concurrentie en vijf m
 - **De tip voor de agenda** is de state `calendarTip` bij het navigeren naar het Startpunt. Later vervangt de state, zodat hij niet terugkomt. Er wordt niets opgeslagen.
 - **De pilot** zegt "Voor een zzp'er is Kordis gratis.", zonder altijd (besluit van 30-12 bij O.30).
 
+### 3.169 De pas op een link die niet meer opent (30-12)
+
+- Pascal koos versie C uit `proef/bezoeker/linkpagina-tekening.html`: een pas aan een keycord die scheef aan een hoek hangt. Hij staat in `core/patterns/link/art/LanyardPass.tsx`, op `SystemArt` met de nieuwe prop `compact` (400 bij 270, hoogstens 280 breed, minder ruimte eronder), zodat hij in de kaart past.
+- Een tekening voor alle vier de standen die niet meer openen: werkt niet, verlopen, ingetrokken en geblokkeerd. Ze zeggen al wat er aan de hand is; een tekening per stand zou te veel zijn. Al gebruikt, Ingelogd als een ander en Mislukt blijven zonder.
+- Die vier standen zijn gecentreerd, ook de knop Vraag een nieuwe link. Het schommelen alleen als het apparaat beweging toestaat.
+

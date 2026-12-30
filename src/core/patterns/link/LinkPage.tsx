@@ -1,6 +1,7 @@
 import "~/core/i18n/links";
 import { type ReactNode, useState } from "react";
 import { useText } from "~/core/i18n/useText";
+import { LanyardPass } from "./art/LanyardPass";
 import { Button, cx, focusRing, InlineNotice, Skeleton } from "~/core/ui";
 
 /**
@@ -35,14 +36,19 @@ export interface LinkPageProps {
   children?: ReactNode;
 }
 
+/** A link that no longer opens shows the pass on its lanyard, centred (O.32b). */
+const withPass: LinkPageKind[] = ["invalid", "expired", "revoked", "blocked"];
+
 function Message({ kind, title, body, action }: { kind: LinkPageKind; title: string; body?: string; action?: ReactNode }) {
   const text = useText();
+  const pass = withPass.includes(kind);
   return (
-    <div data-link-state={kind}>
+    <div data-link-state={kind} className={pass ? "text-center" : undefined}>
       <title>{text("link.meta.title", { page: title })}</title>
+      {pass && <LanyardPass />}
       <h1 className="m-0 text-[26px] leading-[1.25] font-semibold tracking-[-0.01em] text-balance">{title}</h1>
-      {body && <p className="m-0 mt-3 text-[16px] leading-[26px] text-text-secondary">{body}</p>}
-      {action && <div className="mt-7">{action}</div>}
+      {body && <p className="m-0 mt-3 text-[16px] leading-[26px] text-text-secondary text-pretty">{body}</p>}
+      {action && <div className={pass ? "mt-7 flex justify-center" : "mt-7"}>{action}</div>}
     </div>
   );
 }
@@ -52,7 +58,7 @@ function RequestNewLink({ onRequest }: { onRequest: () => Promise<boolean> }) {
   const [state, setState] = useState<"idle" | "busy" | "done" | "failed">("idle");
   if (state === "done") return <InlineNotice title={text("link.expired.requested")} />;
   return (
-    <div className="flex flex-col items-start gap-3">
+    <div className="flex flex-col items-center gap-3">
       <Button
         variant="primary"
         size="lg"

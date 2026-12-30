@@ -16,6 +16,8 @@ Dit hoort bij D1 tot en met D5, en later bij de linkpagina's van de modules. Het
 
 **De vorm (O.31).** De kop staat op papier met een lijn eronder. De inhoud staat in een witte kaart met een dunne lijn, zonder schaduw. De handeling staat in de balk uit de app (StickyActionBar): op een telefoon lichtpaars en vast in beeld, op een breed scherm onder de inhoud. In de voet staat de regel van de site. Elke stand heeft zijn titel ook in de tab. Een ? toont alleen de uitleg, zonder Meer in Help: Help is van de app.
 
+**De tekening (30-12).** Bij Deze link werkt niet, Verlopen, Ingetrokken en Geblokkeerd staat boven de titel een pas aan een keycord die scheef aan een hoek hangt, en de kaart is gecentreerd. De tekst van de stand blijft zoals hij is.
+
 ## 3. De standen die elke linkpagina heeft
 
 | Stand | Wat de pagina toont |

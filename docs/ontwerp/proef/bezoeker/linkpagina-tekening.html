@@ -1,0 +1,186 @@
+<!--
+  Proef: een tekening op de linkpagina Deze link werkt niet (D00), in drie versies (Pascal, 30-12). De tekening
+  staat in de kaart boven de titel. Dezelfde tekening kan bij Verlopen, Ingetrokken en Geblokkeerd.
+  Alleen de kleuren van de site via de tokens, ook in het donker. Een lijn van 2,5, geen merk, geen tekst.
+-->
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Linkpagina met tekening (proef)</title>
+<link rel="stylesheet" href="font-A.css">
+<style>
+  :root { --paper: #f8f6f1; --raised: #ffffff; --ink: #17152b; --ink-2: #4f4d63; --muted: #8a8799; --line: #e3dfd5; --shadow: #ebe7dd; --tint: #efedf9; --tint-line: #e1def3; --act: #5b4ee6; --act-2: #7a6ff0; --act-hover: #4a3fd1; --glass: #3a3850; }
+  @media (prefers-color-scheme: dark) {
+    :root { --paper: #141311; --raised: #1d1b18; --ink: #ecebf3; --ink-2: #6f6c82; --muted: #8e8b9e; --line: #2e2b26; --shadow: #23211d; --tint: #221f31; --tint-line: #3a3554; --act: #8b80ff; --act-2: #a69eff; --act-hover: #9d94ff; --glass: #2a2840; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Public Sans", system-ui, sans-serif; }
+  .note { max-width: 40rem; margin: 0 auto; padding: 28px 24px 0; color: var(--muted); font-size: 14px; text-align: center; }
+  .note a { color: var(--act); }
+  section { min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: clamp(3.5rem, 8vw, 6rem) clamp(1.25rem, 4.5vw, 3.5rem); border-top: 1px solid var(--line); }
+  section:first-of-type { border-top: 0; }
+  .end { max-inline-size: 40rem; margin: 0 auto; text-align: center; }
+  .label { display: block; margin-bottom: 18px; color: var(--muted); font-size: 13px; }
+  svg.art { display: block; width: min(400px, 86vw); height: auto; margin: 0 auto 30px; }
+  h1 { margin: 0 0 0.8rem; font-size: clamp(2.2rem, 4.4vw, 3.6rem); line-height: 1.08; font-weight: 600; letter-spacing: -0.028em; text-wrap: balance; }
+  p { margin: 0 0 30px; color: var(--ink-2); font-size: clamp(1.05rem, 1.25vw, 1.18rem); line-height: 1.6; text-wrap: pretty; }
+  @media (prefers-color-scheme: dark) { p { color: #b9b7c6; } }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+  .btn { display: inline-flex; align-items: center; height: 48px; padding: 0 22px; border-radius: 12px; font: 600 16px/1 inherit; font-family: inherit; text-decoration: none; }
+  .btn.primary { background: var(--act); color: #fff; }
+  .btn.primary:hover { background: var(--act-hover); }
+  .btn.secondary { border: 1px solid var(--line); background: var(--raised); color: var(--ink); }
+  .small { margin: 40px 0 0; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  /* The air of the tyre and the smoke of the lamp move a little, only with motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    .drift > * { animation: drift 2.4s ease-in-out infinite; transform-box: fill-box; }
+    .drift > *:nth-child(2) { animation-delay: 0.4s; }
+    .drift > *:nth-child(3) { animation-delay: 0.8s; }
+    .drift > *:nth-child(4) { animation-delay: 1.2s; }
+    @keyframes drift { 0%, 100% { opacity: 0; transform: translate(0, 0); } 35% { opacity: 1; } 85% { opacity: 0; transform: translate(var(--dx, 8px), var(--dy, -6px)); } }
+    .smoke { --dx: 4px; --dy: -14px; }
+  }
+
+  .page { min-height: 100dvh; display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+  .page:first-of-type { border-top: 0; }
+  .lhead { border-bottom: 1px solid var(--line); padding: 14px 20px; }
+  .lhead span { display: inline-flex; align-items: center; gap: 10px; max-width: 640px; margin: 0 auto; font-weight: 700; font-size: 19px; }
+  .lhead i { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--act); color: #fff; font: 700 13px/1 inherit; font-style: normal; }
+  .lmain { flex: 1; width: 100%; max-width: 640px; margin: 0 auto; padding: 48px 20px; }
+  .card { border: 1px solid var(--line); border-radius: 16px; background: var(--raised); padding: 32px; text-align: center; }
+  .card svg.art { width: min(300px, 70vw); margin: 4px auto 22px; }
+  .card h1 { font-size: 26px; line-height: 1.25; letter-spacing: -0.01em; margin: 0 0 12px; }
+  .card p { font-size: 16px; line-height: 26px; margin: 0; }
+  .lfoot { border-top: 1px solid var(--line); padding: 22px 20px; color: var(--ink-2); font-size: 14px; }
+  .lfoot div { max-width: 600px; margin: 0 auto; }
+  .tag { display: block; margin: 0 auto 14px; max-width: 600px; color: var(--muted); font-size: 13px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .sway { animation: sway 3.2s ease-in-out infinite; transform-origin: 200px 20px; }
+    @keyframes sway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+    .spark > * { animation: spark 1.6s ease-in-out infinite; }
+    .spark > *:nth-child(2) { animation-delay: 0.25s; } .spark > *:nth-child(3) { animation-delay: 0.5s; }
+    @keyframes spark { 0%, 60%, 100% { opacity: 0; } 20%, 40% { opacity: 1; } }
+  }
+</style>
+</head>
+<body>
+<p class="note">Proef: drie tekeningen voor Deze link werkt niet. Pascal koos op 30-12 versie C, de pas; hij staat ook bij een verlopen, ingetrokken of geblokkeerde link.</p>
+
+<div class="page">
+  <header class="lhead"><span><i>K</i>Kordis</span></header>
+  <main class="lmain">
+    <span class="tag">Versie A · De kabel</span>
+    <div class="card">
+      <svg class="art" viewBox="0 0 400 220" role="img" aria-label="Een losgetrokken kabel voor een stagebox">
+      <ellipse cx="200" cy="196" rx="170" ry="6" fill="var(--shadow)"/>
+      <line x1="20" y1="193" x2="380" y2="193" stroke="var(--line)" stroke-width="2" stroke-linecap="round"/>
+      <!-- the stagebox with four sockets -->
+      <rect x="40" y="86" width="132" height="104" rx="8" fill="var(--tint)" stroke="var(--ink)" stroke-width="2.5"/>
+      <rect x="40" y="86" width="132" height="18" rx="8" fill="var(--act)" stroke="var(--ink)" stroke-width="2.5"/>
+      <g stroke="var(--ink)" stroke-width="2.5" fill="var(--raised)">
+        <circle cx="76" cy="128" r="14"/><circle cx="136" cy="128" r="14"/><circle cx="76" cy="164" r="14"/><circle cx="136" cy="164" r="14"/>
+      </g>
+      <g fill="var(--ink)"><circle cx="70" cy="124" r="2"/><circle cx="82" cy="124" r="2"/><circle cx="76" cy="134" r="2"/>
+        <circle cx="130" cy="160" r="2"/><circle cx="142" cy="160" r="2"/><circle cx="136" cy="170" r="2"/></g>
+      <!-- plugged cables -->
+      <path d="M136 128 C 160 128 170 60 230 50 S 330 40 380 30" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/>
+      <path d="M136 128 C 160 128 170 60 230 50 S 330 40 380 30" fill="none" stroke="var(--glass)" stroke-width="3" stroke-linecap="round"/>
+      <rect x="120" y="117" width="26" height="22" rx="5" fill="var(--ink-2)" stroke="var(--ink)" stroke-width="2.5"/>
+      <path d="M76 164 C 76 182 96 186 120 186" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/>
+      <rect x="60" y="153" width="26" height="22" rx="5" fill="var(--ink-2)" stroke="var(--ink)" stroke-width="2.5"/>
+      <!-- the loose cable: from the right, its plug on the floor in front of the empty socket -->
+      <path d="M380 120 C 320 122 300 186 250 186 S 214 184 206 182" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/>
+      <path d="M380 120 C 320 122 300 186 250 186 S 214 184 206 182" fill="none" stroke="var(--act-2)" stroke-width="3" stroke-linecap="round"/>
+      <g transform="rotate(-8 196 178)">
+        <rect x="178" y="170" width="34" height="20" rx="5" fill="var(--raised)" stroke="var(--ink)" stroke-width="2.5"/>
+        <path d="M178 176 H170 M178 184 H170" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <g class="spark" stroke="var(--act)" stroke-width="2.5" stroke-linecap="round">
+        <path d="M164 166 L154 160"/><path d="M162 178 H150"/><path d="M164 190 L154 196"/>
+      </g>
+    </svg>
+      <h1>Deze link werkt niet</h1>
+      <p>Hij is verlopen of klopt niet. Open de link uit je laatste mail, of vraag de afzender om een nieuwe.</p>
+    </div>
+    <span class="tag" style="margin-top:14px">Een kabel is uit de stagebox getrokken en ligt op de grond voor het lege contact. Boven de box knettert het even.</span>
+  </main>
+  <footer class="lfoot"><div>Planning en afspraken voor de evenementensector.<br>Wat is Kordis voor zzp'ers? &nbsp; Privacyverklaring</div></footer>
+</div>
+<div class="page">
+  <header class="lhead"><span><i>K</i>Kordis</span></header>
+  <main class="lmain">
+    <span class="tag">Versie B · Het polsbandje</span>
+    <div class="card">
+      <svg class="art" viewBox="0 0 400 220" role="img" aria-label="Een doorgeknipt polsbandje met een schaar erboven">
+      <ellipse cx="200" cy="196" rx="170" ry="6" fill="var(--shadow)"/>
+      <line x1="20" y1="193" x2="380" y2="193" stroke="var(--line)" stroke-width="2" stroke-linecap="round"/>
+      <!-- the band on the ground, cut in two -->
+      <path d="M78 176 C 110 160 150 188 186 174" fill="none" stroke="var(--ink)" stroke-width="27"/>
+      <path d="M78 176 C 110 160 150 188 186 174" fill="none" stroke="var(--act)" stroke-width="22"/>
+      <path d="M90 172 C 116 162 150 184 180 175" fill="none" stroke="var(--act-2)" stroke-width="3" stroke-dasharray="2 11" stroke-linecap="round"/>
+      <path d="M214 178 C 250 164 290 190 340 172" fill="none" stroke="var(--ink)" stroke-width="27"/>
+      <path d="M214 178 C 250 164 290 190 340 172" fill="none" stroke="var(--act)" stroke-width="22"/>
+      <path d="M222 176 C 252 166 288 186 332 174" fill="none" stroke="var(--act-2)" stroke-width="3" stroke-dasharray="2 11" stroke-linecap="round"/>
+      <!-- the zigzag of the cut -->
+      <path d="M186 161 l-5 5 l5 4 l-5 4 l5 4 l-5 4 l5 5" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M214 165 l5 5 l-5 4 l5 4 l-5 4 l5 4 l-5 5" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
+      <!-- the plastic clip on the end of the band -->
+      <rect x="44" y="160" width="40" height="30" rx="7" fill="var(--raised)" stroke="var(--ink)" stroke-width="2.5"/>
+      <circle cx="64" cy="175" r="5" fill="var(--tint)" stroke="var(--ink)" stroke-width="2.5"/>
+      <!-- the scissors, open, right above the cut -->
+      <g stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round">
+        <path d="M206 112 L254 50 L238 44 L194 104 Z" fill="var(--glass)"/>
+        <path d="M194 112 L146 50 L162 44 L206 104 Z" fill="var(--ink-2)"/>
+        <path d="M200 112 L186 132" stroke-width="7" stroke-linecap="round"/>
+        <path d="M200 112 L214 132" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="180" cy="144" r="13" fill="var(--raised)"/>
+        <circle cx="220" cy="144" r="13" fill="var(--raised)"/>
+        <circle cx="200" cy="110" r="3.5" fill="var(--ink)"/>
+      </g>
+    </svg>
+      <h1>Deze link werkt niet</h1>
+      <p>Hij is verlopen of klopt niet. Open de link uit je laatste mail, of vraag de afzender om een nieuwe.</p>
+    </div>
+    <span class="tag" style="margin-top:14px">Een polsbandje van een festival, net doorgeknipt. De schaar staat nog open erboven.</span>
+  </main>
+  <footer class="lfoot"><div>Planning en afspraken voor de evenementensector.<br>Wat is Kordis voor zzp'ers? &nbsp; Privacyverklaring</div></footer>
+</div>
+<div class="page">
+  <header class="lhead"><span><i>K</i>Kordis</span></header>
+  <main class="lmain">
+    <span class="tag">Versie C · De pas</span>
+    <div class="card">
+      <svg class="art" viewBox="0 0 400 220" role="img" aria-label="Een pas aan een keycord die aan een hoek hangt">
+      <ellipse cx="200" cy="208" rx="120" ry="5" fill="var(--shadow)"/>
+      <g class="sway">
+        <!-- the lanyard from above -->
+        <path d="M150 0 L196 64 M250 0 L204 64" stroke="var(--ink)" stroke-width="10" stroke-linecap="round"/>
+        <path d="M150 0 L196 64 M250 0 L204 64" stroke="var(--act)" stroke-width="6" stroke-linecap="round"/>
+        <rect x="190" y="60" width="20" height="16" rx="4" fill="var(--raised)" stroke="var(--ink)" stroke-width="2.5"/>
+        <path d="M200 76 V 92" stroke="var(--ink)" stroke-width="2.5"/>
+        <circle cx="200" cy="96" r="5" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
+        <!-- the pass, hanging from one corner: the other hole is torn -->
+        <g transform="rotate(32 200 100)">
+          <rect x="196" y="98" width="96" height="128" rx="10" fill="var(--raised)" stroke="var(--ink)" stroke-width="2.5"/>
+          <rect x="196" y="98" width="96" height="24" rx="10" fill="var(--act)" stroke="var(--ink)" stroke-width="2.5"/>
+          <rect x="196" y="112" width="96" height="10" fill="var(--act)"/>
+          <circle cx="206" cy="108" r="4" fill="var(--raised)" stroke="var(--ink)" stroke-width="2"/>
+          <path d="M276 104 l6 -5 l4 7 l-6 4" fill="var(--raised)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="212" y="134" width="30" height="36" rx="5" fill="var(--tint)" stroke="var(--ink)" stroke-width="2.5"/>
+          <circle cx="227" cy="148" r="7" fill="var(--act-2)"/>
+          <path d="M215 168 C 218 158 236 158 239 168" fill="var(--act-2)"/>
+          <path d="M250 140 H 280 M250 152 H 274 M250 164 H 278 M212 186 H 278 M212 198 H 262" stroke="var(--ink-2)" stroke-width="4" stroke-linecap="round"/>
+        </g>
+      </g>
+    </svg>
+      <h1>Deze link werkt niet</h1>
+      <p>Hij is verlopen of klopt niet. Open de link uit je laatste mail, of vraag de afzender om een nieuwe.</p>
+    </div>
+    <span class="tag" style="margin-top:14px">Een pas aan een keycord: een gaatje is gescheurd, dus hij hangt scheef aan een hoek en schommelt een beetje.</span>
+  </main>
+  <footer class="lfoot"><div>Planning en afspraken voor de evenementensector.<br>Wat is Kordis voor zzp'ers? &nbsp; Privacyverklaring</div></footer>
+</div>
+</body>
+</html>

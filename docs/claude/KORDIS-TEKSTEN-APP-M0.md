@@ -366,6 +366,7 @@ De geldigheid van een uur is ons voorstel en moet gelijk zijn aan de instelling 
 | `link.footer.privacy` | Privacyverklaring |
 | `link.validUntil` | Deze link is geldig tot {date}. |
 | `link.meta.title` | {page} \| Kordis |
+| `link.art.pass` | Een pas aan een keycord die scheef aan een hoek hangt |
 | `link.expired.title` | Deze link is verlopen |
 | `link.expired.body` | {sender} stuurde je deze link. Vraag een nieuwe aan, dan krijgt {sender} een bericht. |
 | `link.expired.request` | Vraag een nieuwe link |
