@@ -1,5 +1,5 @@
 {
-  "title": "{orgName} vraagt of je kan",
+  "title": "{orgName} vraagt of je kunt",
   "project": "{projectName}, {city}",
   "project.country": "{projectName}, {city}, {country}",
   "feedback": "{orgName} koppelt terug voor {date}.",
@@ -14,7 +14,7 @@
   "line.wholeDay": "Hele dag",
   "option.yes": "Ja",
   "option.no": "Nee",
-  "option.times": "Ja, op andere tijden",
+  "option.times": "Andere tijden",
   "times.asked": "Gevraagd: {start} tot {end}",
   "times.start": "Begin",
   "times.end": "Eind",
@@ -129,5 +129,8 @@
   "terms.which": "Met welke voorwaarden zeg je ja?",
   "terms.which.agreement": "De vaste afspraak",
   "terms.which.other": "Andere voorwaarden voor deze uitvraag",
-  "terms.other.note": "Deze voorwaarden gelden alleen voor deze uitvraag. {orgName} ziet dat ze anders zijn dan jullie vaste afspraak."
+  "terms.other.note": "Deze voorwaarden gelden alleen voor deze uitvraag. {orgName} ziet dat ze anders zijn dan jullie vaste afspraak.",
+  "message.from": "{name}, {orgName}",
+  "shifts": "De shifts",
+  "partly.short": "je kunt ook een deel sturen"
 }

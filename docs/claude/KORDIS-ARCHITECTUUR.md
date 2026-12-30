@@ -2993,3 +2993,11 @@ Besloten door Pascal op 30-12, na een vergelijking met de concurrentie en vijf m
 - **Akkoord en tekenen** is de knop bij een vaste afspraak (`sign.submit.standing`), hier en in de app. De rij van O.34 en B.30 spraken elkaar tegen over wanneer; het is alleen een andere naam voor dezelfde knop, dus kwam hij in O.34. B.30 is bijgewerkt.
 - **Wat er wordt vastgelegd** (`sign.what`) staat in een regel die uitklapt, met wat een handtekening hier is en de lijst uit `CommitRecords` (D3 3.5). Ik teken niet is een tekstlink onder de knop.
 
+### 3.172 Uitvraag via de link in E (30-12, O.35)
+
+- **Het smalle frame zonder kaart** (`bare`, 3.171), net als D3. B.28 noemde het brede frame, maar via de link staat er niets naast de lijst: de agenda is alleen voor wie ingelogd is.
+- **De onderdelen zijn die van de app.** `AskAnswer` en `AnswerShiftLine` kregen de vorm van `proef/sven/uitvraag.html`: de kop met initialen, het bericht met de naam van wie het schreef, een kaart De shifts met Alles ja en Alles nee in de kop, en de vaste balk met de teller. Dat geldt ook voor F8.
+- **Ja, Nee en Andere tijden even breed.** `YesNo` kreeg `block`: gelijke breedte, op een telefoon over de hele regel. De derde keuze heet Andere tijden (was Ja, op andere tijden).
+- **De balk staat in de hele kolom,** niet in een blok onderaan, anders blijft hij op een telefoon niet in beeld over de shifts. `StickyActionBar` kreeg `mutedWideOnly`: de bijzin bij de teller valt weg op een telefoon.
+- **Geen accountstap op D4.** Een uitvraag gaat naar een verbinding in je netwerk, en die bestaat pas na Kennismaken met een account. Hij logt dus in; wat hij koos, blijft staan (`keepChoices`). De rij van O.35 is bijgewerkt.
+

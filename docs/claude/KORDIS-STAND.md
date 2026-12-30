@@ -182,7 +182,8 @@ Dit document zegt waar we staan, wat er is besloten en wat de volgende stappen z
 | O.32b | gebouwd op 30-12: De pas aan het keycord op een link die niet meer opent (ARCHITECTUUR 3.169), versie C van `proef/bezoeker/linkpagina-tekening.html`. Op werkt niet, verlopen, ingetrokken en geblokkeerd, gecentreerd |
 | O.33 | gebouwd op 30-12: Kennismaken (D5) in E (ARCHITECTUUR 3.170), in de vorm van D1. Niet nu voor een zzp'er, met dezelfde werking als Dit is niet voor mij. Alleen Accepteren, met onder de voorwaarden de zin dat ze pas na twee handtekeningen een vaste afspraak zijn; Accepteren en akkoord is weg. De handelingen in de StickyActionBar, de titel in de tab. `npm run check` groen, 2465 tests |
 | O.34 | gebouwd op 30-12: Ondertekenen via de link (D3) in E (ARCHITECTUUR 3.171). Het smalle frame zonder kaart eromheen (`bare`), de kop van D1 en D5, een kolom: Wie er tekent, Het document, Ondertekenen. Akkoord en tekenen bij een vaste afspraak, ook in de app. Wat er wordt vastgelegd in een regel die uitklapt, Ik teken niet als tekstlink, de titel in de tab. `npm run check` groen |
-| Volgende | O.35 uit het OMBOUWPLAN: Uitvraag via de link (D4), de vorm. U.8b, U.8c en U.8d blijven open voor OG Opruimen |
+| O.35 | gebouwd op 30-12: Uitvraag via de link (D4) in E (ARCHITECTUUR 3.172). Het smalle frame zonder kaart, de kop met initialen, het bericht met wie het schreef, een kaart De shifts, Ja, Nee en Andere tijden even breed, de vaste balk met de teller en Log in om te antwoorden. Dezelfde onderdelen in F8. Niet zichtbaar: hoeveel er nodig zijn en wie het nog kreeg. `npm run check` groen |
+| Volgende | O.36 uit het OMBOUWPLAN: Klus via de link (D2), de vorm van F4. U.8b, U.8c en U.8d blijven open voor OG Opruimen |
 
 ## 1. Waar we staan
 

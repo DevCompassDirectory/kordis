@@ -1,5 +1,5 @@
 // One shift of an inquiry of a project at the zzp'er (U.5, D4 4.1, 4.5): the shift with its role, Ja and Nee of the
-// same size and Ja, op andere tijden under them with his own start and end. Once sent the line says how it stands,
+// same size and Andere tijden beside them (O.35: one row, equally wide) with his own start and end. Once sent the line says how it stands,
 // with Antwoord aanpassen while the company did not decide. Signed in (F8) it also says what clashes in his diary.
 import { useId } from "react";
 import { Link } from "react-router";
@@ -7,15 +7,7 @@ import { formatDay } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { ClashMark } from "~/core/patterns";
 import { Button, cx, Field, InlineNotice, TimeInput, YesNo } from "~/core/ui";
-import {
-  askedTimes,
-  type Choice,
-  endsNextDay,
-  type LineError,
-  lineState,
-  ownTimes,
-  type ShiftChoice,
-} from "~/modules/inquiries/askAnswer";
+import { askedTimes, type Choice, endsNextDay, type LineError, lineState, ownTimes, type ShiftChoice } from "~/modules/inquiries/askAnswer";
 import type { MyItem } from "~/modules/inquiries/inquiries";
 
 const errorKey = { times: "askAnswer.error.times", end: "askAnswer.error.end", same: "askAnswer.error.same" } as const;
@@ -57,10 +49,9 @@ export function AnswerShiftLine({ item, choice, onChoice, picking, canEdit, onEd
 
   return (
     <li data-line={item.id} data-state={state} className="flex flex-col gap-3 border-t border-border-subtle py-4 first:border-t-0 first:pt-0">
-      <div id={labelId} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[15px] leading-6">
+      <div id={labelId} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[15px] leading-6">
         <span className="font-semibold text-text-primary tabular-nums">{time}</span>
-        {item.shiftName && <span className="text-text-primary">{item.shiftName}</span>}
-        <span className="text-text-secondary">{item.roleName}</span>
+        <span className="text-text-secondary">{[item.shiftName, item.roleName].filter(Boolean).join(" · ")}</span>
       </div>
 
       {clashes.length > 0 && picking && (
@@ -76,6 +67,7 @@ export function AnswerShiftLine({ item, choice, onChoice, picking, canEdit, onEd
       {picking ? (
         <div className="flex flex-col gap-2">
           <YesNo
+            block
             labelledBy={labelId}
             value={choice.choice}
             onChange={pick}
@@ -88,11 +80,9 @@ export function AnswerShiftLine({ item, choice, onChoice, picking, canEdit, onEd
           {choice.choice === "times" && (
             <div data-times="" className="flex flex-col gap-2 rounded-md bg-surface-sunken p-3">
               {asked && (
-                <p className="m-0 text-[14px] leading-[21px] text-text-secondary">
-                  {text("askAnswer.times.asked", { start: asked.start, end: asked.end })}
-                </p>
+                <p className="m-0 text-[14px] leading-[21px] text-text-secondary">{text("askAnswer.times.asked", { start: asked.start, end: asked.end })}</p>
               )}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Field label={text("askAnswer.times.start")} error={error === "times" && !choice.start ? text(errorKey.times) : undefined}>
                   <TimeInput name={`start-${item.id}`} value={choice.start} onChange={(start) => onChoice({ ...choice, start })} />
                 </Field>

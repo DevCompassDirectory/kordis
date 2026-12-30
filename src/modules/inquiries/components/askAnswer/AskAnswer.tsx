@@ -1,4 +1,4 @@
-// Answering an inquiry of a project (U.5, D4 4, F8): who asks, the project and what a yes means, then the shifts per
+// Answering an inquiry of a project (U.5, D4 4, F8; in E since O.35, proef sven/uitvraag): who asks, the project and what a yes means, then the shifts per
 // day with Ja, Nee or Ja op andere tijden, Je voorwaarden at the first yes, and Antwoord versturen. Through the link
 // without the account (D4) he can already pick; his choices stay while he signs in, and the terms and sending
 // follow in the app. In the app (F8) a wide screen shows his diary of these days beside the list.
@@ -10,7 +10,8 @@ import type { TextKey } from "~/core/i18n/resources";
 import { useText } from "~/core/i18n/useText";
 import type { TermsValues } from "~/core/patterns/types";
 import { href } from "~/core/routing/paths";
-import { Button, Card, InlineNotice } from "~/core/ui";
+import { StickyActionBar } from "~/core/layout";
+import { Avatar, Button, Card, InlineNotice } from "~/core/ui";
 import {
   type AnswerPayload,
   answeredCount,
@@ -52,8 +53,7 @@ function firstPick(inquiry: MyInquiry, ownSets: OwnTermsSet[] | null): TermsPick
   if (sent?.agreementId && agreements.some((a) => a.id === sent.agreementId)) return { kind: "agreement", agreementId: sent.agreementId };
   // He chose other terms than the agreement before (ARCHITECTUUR 3.143): they stay picked.
   const first = ownSets?.[0];
-  if (sent?.proposedTerms && agreements.length > 0 && first)
-    return { kind: "own", setId: first.id, name: first.name, terms: sent.proposedTerms, edited: true };
+  if (sent?.proposedTerms && agreements.length > 0 && first) return { kind: "own", setId: first.id, name: first.name, terms: sent.proposedTerms, edited: true };
   if (agreements.length === 1) return { kind: "agreement", agreementId: agreements[0]!.id };
   if (agreements.length > 1) return { kind: "none" };
   const set = ownSets?.[0];
@@ -135,18 +135,22 @@ export function AskAnswer({ inquiry, kept, ownSets, send, onSaveFirstTerms, acti
   return (
     <div data-ask-answer="" className="flex flex-col gap-5 lg:flex-row lg:items-start lg:gap-6">
       <div className="flex min-w-0 flex-1 flex-col gap-5">
-        <header className="flex flex-col gap-2">
-          <h1 className="m-0 text-[24px] leading-8 font-semibold tracking-[-0.01em]">{text("askAnswer.title", { orgName })}</h1>
-          {project && (
-            <p className="m-0 text-[15px] leading-6 text-text-primary">
-              {country
-                ? text("askAnswer.project.country", { projectName: project.projectName, city: project.place ?? "", country })
-                : project.place
-                  ? text("askAnswer.project", { projectName: project.projectName, city: project.place })
-                  : project.projectName}
-            </p>
-          )}
-          <p className="m-0 text-[14px] leading-[21px] text-text-secondary">{text("askAnswer.feedback", { orgName, date: formatDay(inquiry.feedbackBy) })}</p>
+        {!send && <title>{text("link.meta.title", { page: text("askAnswer.title", { orgName }) })}</title>}
+        <header data-ask-head="" className="flex items-start gap-3.5">
+          <Avatar name={orgName} size="lg" />
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <h1 className="m-0 text-[26px] leading-[1.25] font-semibold tracking-[-0.01em] text-balance">{text("askAnswer.title", { orgName })}</h1>
+            {project && (
+              <p className="m-0 text-[15px] leading-6 text-text-secondary">
+                {country
+                  ? text("askAnswer.project.country", { projectName: project.projectName, city: project.place ?? "", country })
+                  : project.place
+                    ? text("askAnswer.project", { projectName: project.projectName, city: project.place })
+                    : project.projectName}
+              </p>
+            )}
+            <p className="m-0 text-[14px] leading-[21px] text-text-secondary">{text("askAnswer.feedback", { orgName, date: formatDay(inquiry.feedbackBy) })}</p>
+          </div>
         </header>
 
         {inquiry.message && (
@@ -154,6 +158,11 @@ export function AskAnswer({ inquiry, kept, ownSets, send, onSaveFirstTerms, acti
             <div className="flex flex-col gap-1">
               <p className="m-0 text-[13px] leading-5 font-medium text-text-secondary">{text("askAnswer.message", { orgName })}</p>
               <p className="m-0 text-[15px] leading-6 whitespace-pre-line">{inquiry.message}</p>
+              {inquiry.senderName && (
+                <p data-ask-from="" className="m-0 mt-1 text-[14px] leading-[21px] text-text-secondary">
+                  {text("askAnswer.message.from", { name: inquiry.senderName, orgName })}
+                </p>
+              )}
             </div>
           </Card>
         )}
@@ -182,44 +191,49 @@ export function AskAnswer({ inquiry, kept, ownSets, send, onSaveFirstTerms, acti
         {approved > 0 && <InlineNotice title={text("askAnswer.approved", { count: approved, orgName })} />}
         {again > 0 && <InlineNotice variant="alert" title={text("askAnswer.again", { count: again, orgName })} />}
 
-        {anyPicking && (
-          <div className="flex flex-wrap gap-2">
-            <Button size="sm" onClick={() => setAll("yes")}>
-              {text("askAnswer.all.yes")}
-            </Button>
-            <Button size="sm" onClick={() => setAll("no")}>
-              {text("askAnswer.all.no")}
-            </Button>
-          </div>
-        )}
-
-        <div className="flex flex-col gap-4">
-          {days.map((group) => (
-            <Card key={group.day}>
-              <section aria-labelledby={`day-${group.day}`} className="flex flex-col gap-3">
-                <h2 id={`day-${group.day}`} className="m-0 text-[15px] leading-6 font-semibold capitalize">
-                  {text("askAnswer.day", { weekday: weekdayName(dayOfWeek(group.day)), date: formatDay(group.day) })}
-                </h2>
-                <ul className="m-0 flex list-none flex-col p-0">
-                  {group.items.map((it) => (
-                    <AnswerShiftLine
-                      key={it.id}
-                      item={it}
-                      choice={choiceOf(it)}
-                      onChoice={(c) => setChoice(it.id, c)}
-                      picking={picking(it)}
-                      canEdit={open && canChange(inquiry, it)}
-                      onEdit={() => setEditing((all) => new Set(all).add(it.id))}
-                      orgName={orgName}
-                      error={tried ? (errors.get(it.id) ?? null) : null}
-                      jobHref={send && it.response?.bookingId ? href("job", { id: it.response.bookingId }) : undefined}
-                    />
-                  ))}
-                </ul>
-              </section>
-            </Card>
-          ))}
-        </div>
+        <section data-ask-shifts="">
+          <Card
+            title={text("askAnswer.shifts")}
+            action={
+              anyPicking ? (
+                <div className="flex flex-wrap gap-2">
+                  <Button size="sm" onClick={() => setAll("yes")}>
+                    {text("askAnswer.all.yes")}
+                  </Button>
+                  <Button size="sm" onClick={() => setAll("no")}>
+                    {text("askAnswer.all.no")}
+                  </Button>
+                </div>
+              ) : undefined
+            }
+          >
+            <div className="flex flex-col gap-6">
+              {days.map((group) => (
+                <section key={group.day} aria-labelledby={`day-${group.day}`} className="flex flex-col gap-1">
+                  <h3 id={`day-${group.day}`} className="m-0 text-[15px] leading-6 font-semibold capitalize">
+                    {text("askAnswer.day", { weekday: weekdayName(dayOfWeek(group.day)), date: formatDay(group.day) })}
+                  </h3>
+                  <ul className="m-0 flex list-none flex-col p-0">
+                    {group.items.map((it) => (
+                      <AnswerShiftLine
+                        key={it.id}
+                        item={it}
+                        choice={choiceOf(it)}
+                        onChoice={(c) => setChoice(it.id, c)}
+                        picking={picking(it)}
+                        canEdit={open && canChange(inquiry, it)}
+                        onEdit={() => setEditing((all) => new Set(all).add(it.id))}
+                        orgName={orgName}
+                        error={tried ? (errors.get(it.id) ?? null) : null}
+                        jobHref={send && it.response?.bookingId ? href("job", { id: it.response.bookingId }) : undefined}
+                      />
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          </Card>
+        </section>
 
         {showTerms && ownSets && onSaveFirstTerms && (
           <AnswerTerms
@@ -235,33 +249,35 @@ export function AskAnswer({ inquiry, kept, ownSets, send, onSaveFirstTerms, acti
         )}
 
         {anyPicking && (
-          <div data-answer-submit="" className="sticky bottom-0 z-10 -mx-4 flex flex-col gap-2 border-t border-border-subtle bg-surface px-4 py-3 sm:static sm:mx-0 sm:rounded-lg sm:border sm:p-4">
-            <p className="m-0 text-[14px] leading-[21px] font-medium tabular-nums">
-              {text("askAnswer.count", { answered: answeredCount(inquiry, choices), total: inquiry.items.length })}
-            </p>
-            {answeredCount(inquiry, choices) < inquiry.items.length && (
-              <p className="m-0 text-[13px] leading-5 text-text-secondary">{text("askAnswer.partly")}</p>
-            )}
-            {problem && (
-              <p role="status" className="m-0 text-[14px] leading-[21px] text-text-secondary">
-                {problem}
-              </p>
-            )}
-            {send ? (
-              <>
-                <p className="m-0 text-[13px] leading-5 text-text-secondary">
-                  {text("askAnswer.submit.means", { orgName })} {text("askAnswer.dossier")}
+          <>
+            <div data-answer-submit="" className="flex flex-col gap-2">
+              {problem && (
+                <p role="status" className="m-0 text-[14px] leading-[21px] text-text-secondary">
+                  {problem}
                 </p>
-                <div>
-                  <Button variant="primary" loading={busy} onClick={() => void submit()}>
-                    {text("askAnswer.submit")}
-                  </Button>
-                </div>
-              </>
-            ) : (
-              action?.(choices)
-            )}
-          </div>
+              )}
+              <p className="m-0 text-[13px] leading-5 text-text-secondary">
+                {send ? `${text("askAnswer.submit.means", { orgName })} ${text("askAnswer.dossier")}` : text("askAnswer.signInWhy")}
+              </p>
+            </div>
+            {/* A child of the whole column, so on a phone it stays in view over the shifts (D4 3.6). */}
+            <StickyActionBar
+              wide="static"
+              summary={{
+                strong: text("askAnswer.count", { answered: answeredCount(inquiry, choices), total: inquiry.items.length }),
+                muted: answeredCount(inquiry, choices) < inquiry.items.length ? text("askAnswer.partly.short") : undefined,
+                mutedWideOnly: true,
+              }}
+            >
+              {send ? (
+                <Button variant="primary" loading={busy} onClick={() => void submit()}>
+                  {text("askAnswer.submit")}
+                </Button>
+              ) : (
+                action?.(choices)
+              )}
+            </StickyActionBar>
+          </>
         )}
       </div>
 

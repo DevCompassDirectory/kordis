@@ -3,7 +3,7 @@ import { cx } from "~/core/ui";
 
 export interface StickyActionBarProps {
   /** On the left: what stands, a strong part and a grey part, such as 0 van 3 beantwoord (O.10). */
-  summary?: { strong: ReactNode; muted?: ReactNode };
+  summary?: { strong: ReactNode; muted?: ReactNode; mutedWideOnly?: boolean };
   children: ReactNode;
   /**
    * On a wide screen the bar stays, under the content, without the tint (a link page, O.31). Without this the
@@ -52,7 +52,7 @@ export function StickyActionBar({ summary, children, wide = "hidden" }: StickyAc
       {summary && (
         <p data-sticky-summary="" className="m-0 min-w-0 flex-[1_1_12rem] text-[13.5px] leading-5">
           <span className="font-semibold text-text-primary">{summary.strong}</span>
-          {summary.muted && <span className="text-text-secondary"> · {summary.muted}</span>}
+          {summary.muted && <span className={cx("text-text-secondary", summary.mutedWideOnly && "hidden sm:inline")}> · {summary.muted}</span>}
         </p>
       )}
       <div className="ml-auto flex flex-wrap items-center justify-end gap-2">{children}</div>

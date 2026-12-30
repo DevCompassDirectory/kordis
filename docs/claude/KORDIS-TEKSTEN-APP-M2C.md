@@ -479,11 +479,13 @@ Bij een regel voor een hele dag staat `askAnswer.line.wholeDay` in plaats van de
 
 | Sleutel | Tekst |
 |---|---|
-| `askAnswer.title` | {orgName} vraagt of je kan |
+| `askAnswer.title` | {orgName} vraagt of je kunt |
 | `askAnswer.project` | {projectName}, {city} |
 | `askAnswer.project.country` | {projectName}, {city}, {country} |
 | `askAnswer.feedback` | {orgName} koppelt terug voor {date}. |
 | `askAnswer.message` | Bericht van {orgName} |
+| `askAnswer.message.from` | {name}, {orgName} |
+| `askAnswer.shifts` | De shifts |
 | `askAnswer.means` | Een ja is je akkoord. Geeft {orgName} akkoord, dan staat de klus en hoef je niets meer te doen. |
 | `askAnswer.means.hold_one` | Een shift waarop je ja zegt, houd je {count} dag voor {orgName} vast. Dat stel je in bij Beschikbaarheid. |
 | `askAnswer.means.hold_other` | Een shift waarop je ja zegt, houd je {count} dagen voor {orgName} vast. Dat stel je in bij Beschikbaarheid. |
@@ -494,7 +496,7 @@ Bij een regel voor een hele dag staat `askAnswer.line.wholeDay` in plaats van de
 | `askAnswer.line.wholeDay` | Hele dag |
 | `askAnswer.option.yes` | Ja |
 | `askAnswer.option.no` | Nee |
-| `askAnswer.option.times` | Ja, op andere tijden |
+| `askAnswer.option.times` | Andere tijden |
 | `askAnswer.times.asked` | Gevraagd: {start} tot {end} |
 | `askAnswer.times.start` | Begin |
 | `askAnswer.times.end` | Eind |
@@ -505,6 +507,7 @@ Bij een regel voor een hele dag staat `askAnswer.line.wholeDay` in plaats van de
 | `askAnswer.all.no.done` | Alle shifts staan op Nee. Pas aan wat niet klopt. |
 | `askAnswer.count` | {answered} van {total} shifts beantwoord |
 | `askAnswer.partly` | Wat je leeg laat, telt als nog geen antwoord. |
+| `askAnswer.partly.short` | je kunt ook een deel sturen |
 | `askAnswer.submit` | Antwoord versturen |
 | `askAnswer.submit.means` | Met je ja geef je je akkoord. Na het akkoord van {orgName} staat de klus. |
 | `askAnswer.dossier` | Wat je hier antwoordt, komt in het dossier van de klus die eruit volgt. |

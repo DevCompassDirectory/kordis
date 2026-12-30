@@ -54,9 +54,19 @@ export default function InquiryLinkPage() {
 
   let state: LinkPageState;
   if (loaded.status === "loading" || inApp) state = { kind: "loading" };
-  else if (loaded.status === "failed") state = { kind: "failed", onRetry: () => { setLoaded({ status: "loading" }); setAttempt((n) => n + 1); } };
+  else if (loaded.status === "failed")
+    state = {
+      kind: "failed",
+      onRetry: () => {
+        setLoaded({ status: "loading" });
+        setAttempt((n) => n + 1);
+      },
+    };
   else if (view!.state === "open") {
-    state = view!.status === "wrong_account" && signedInAs ? { kind: "otherAccount", intendedFor: view!.email, signedInAs, onSwitch: () => void signOut() } : { kind: "open" };
+    state =
+      view!.status === "wrong_account" && signedInAs
+        ? { kind: "otherAccount", intendedFor: view!.email, signedInAs, onSwitch: () => void signOut() }
+        : { kind: "open" };
   } else if (view!.state === "expired") state = { kind: "expired", sender: view!.orgName };
   else if (view!.state === "revoked") state = { kind: "revoked", sender: view!.orgName };
   else if (view!.state === "blocked") state = { kind: "blocked" };
@@ -68,15 +78,14 @@ export default function InquiryLinkPage() {
   }
 
   return (
-    <LinkPageFrame page="D4" signedInAs={signedInAs}>
+    <LinkPageFrame page="D4" signedInAs={signedInAs} bare={state.kind === "open" && !inApp}>
       <LinkPage state={state}>
         {!inApp && view?.state === "open" && view.status !== "wrong_account" && isProjectAsk(view.inquiry) && (
           <AskAnswer
             inquiry={view.inquiry}
             ownSets={null}
             action={(choices) => (
-              <div data-link-action className="flex flex-col items-start gap-3">
-                <p className="m-0 text-[14px] leading-[21px] text-text-secondary">{text("askAnswer.signInWhy")}</p>
+              <div data-link-action className="contents">
                 <Button
                   variant="primary"
                   onClick={() => {

@@ -58,15 +58,7 @@ export function AnswerTerms({ orgName, agreements, ownSets, pick, onPick, locked
   );
 }
 
-function OwnTerms({
-  orgName,
-  ownSets,
-  pick,
-  onPick,
-  locked,
-  onSaveFirst,
-  error,
-}: Omit<AnswerTermsProps, "agreements">) {
+function OwnTerms({ orgName, ownSets, pick, onPick, locked, onSaveFirst, error }: Omit<AnswerTermsProps, "agreements">) {
   if (ownSets.length > 0) return <Own sets={ownSets} pick={pick} onPick={onPick} locked={locked} orgName={orgName} />;
   return (
     <FirstTerms
@@ -201,7 +193,13 @@ function Own({
           >
             {text("askAnswer.terms.use")}
           </Button>
-          <Button variant="ghost" onClick={() => { setEditing(null); setErrors(undefined); }}>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setEditing(null);
+              setErrors(undefined);
+            }}
+          >
             {text("askAnswer.terms.cancel")}
           </Button>
         </div>

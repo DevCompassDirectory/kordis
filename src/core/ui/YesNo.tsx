@@ -18,6 +18,8 @@ export interface YesNoProps<V extends string> {
   label?: string;
   size?: "md" | "sm";
   disabled?: boolean;
+  /** The buttons equally wide; on a phone over the whole line (an inquiry, O.35). */
+  block?: boolean;
 }
 
 const chosen = {
@@ -30,26 +32,13 @@ const chosen = {
  * Ja, Nee and sometimes a third choice as one row of buttons (OMBOUWPLAN Deel A, .yn in the proef). It is a
  * radiogroup: the arrows move the choice, Tab goes in and out at the chosen one.
  */
-export function YesNo<V extends string>({
-  options,
-  value,
-  onChange,
-  labelledBy,
-  label,
-  size = "md",
-  disabled = false,
-}: YesNoProps<V>) {
+export function YesNo<V extends string>({ options, value, onChange, labelledBy, label, size = "md", disabled = false, block = false }: YesNoProps<V>) {
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
   const current = options.findIndex((o) => o.value === value);
   const tabStop = current === -1 ? 0 : current;
 
   function onKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
-    const step =
-      event.key === "ArrowRight" || event.key === "ArrowDown"
-        ? 1
-        : event.key === "ArrowLeft" || event.key === "ArrowUp"
-          ? -1
-          : 0;
+    const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
     if (!step) return;
     event.preventDefault();
     const next = (index + step + options.length) % options.length;
@@ -66,7 +55,8 @@ export function YesNo<V extends string>({
       aria-label={labelledBy ? undefined : label}
       data-yes-no=""
       className={cx(
-        "inline-flex max-w-full overflow-hidden rounded-[8px] border border-border-default bg-surface",
+        "max-w-full overflow-hidden rounded-[8px] border border-border-default bg-surface",
+        block ? "grid w-full auto-cols-fr grid-flow-col sm:inline-grid sm:w-auto" : "inline-flex",
         size === "md" ? "h-8" : "h-[26px]",
         disabled && "opacity-60",
       )}

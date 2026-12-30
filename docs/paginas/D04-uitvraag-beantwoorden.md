@@ -126,6 +126,18 @@ Aan de kant van het bedrijf zien eigenaar en planner zijn antwoord met zijn voor
 - **De link** werkt tot de laatste shift van de uitvraag voorbij is (D0 6).
 - **Op een telefoon gemaakt.** Een project van tien dagen met drie shifts is dertig regels. Per dag een kop, en de knop om te versturen blijft in beeld.
 
+## 9. In E (O.35, 30-12)
+
+De vorm van `proef/sven/uitvraag.html` op de werking van vandaag. Het grijze scherm Uitvraag zonder account (`sven/uitvraag-link` in `proef/index.html`) is deze pagina; er komt geen apart scherm in de proef.
+
+- Het smalle frame zonder kaart eromheen, zoals D1, D3 en D5. Bovenaan de initialen van het bedrijf, {orgName} vraagt of je kunt, het project met de plaats en wanneer het bedrijf terugkoppelt. De titel staat in de tab.
+- Het bericht met de naam van wie het schreef. Dan wat een ja betekent.
+- Een kaart De shifts, met Alles ja en Alles nee in de kop, per dag een kop en per shift de tijden, de plek en de rol. Ja, Nee en Andere tijden zijn even breed; op een telefoon over de hele regel, en Begin en Eind onder elkaar.
+- Onderaan de vaste balk: x van y shifts beantwoord · je kunt ook een deel sturen (op een telefoon zonder de bijzin), met Log in om te antwoorden. Wat hij koos, blijft staan terwijl hij inlogt.
+- Hij logt altijd in: een uitvraag gaat alleen naar iemand in je netwerk, en daar kom je via Kennismaken met een account. Een stap om hier een account te maken is er dus niet.
+- Wat hij niet ziet: hoeveel mensen er per shift nodig zijn en wie de uitvraag nog meer kreeg.
+- In de app (F8) zijn het dezelfde onderdelen, met de voorwaarden en Antwoord versturen. De voorwaarden kiezen in sets, vasthouden en de aanwijzing uit de agenda komen in O.68.
+
 ## Klaar wanneer
 
 Een zzp'er beantwoordt op zijn telefoon dertig shifts in twee minuten, met per shift ja, nee of andere tijden, weet met welke voorwaarden en tot en met welke dag zijn ja geldt, en hoeft na het akkoord van het bedrijf niets meer te doen.

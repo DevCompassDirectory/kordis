@@ -88,7 +88,15 @@ const ask = (items: Array<Record<string, unknown>> = shifts(), extra: Record<str
 });
 
 const priced = { ...emptyTerms(), rateCents: 4500, rateUnit: "hour" as const };
-const ownSet = { id: "ot1", name: "Rigging", updated_at: "2099-01-01T10:00:00Z", created_at: "2099-01-01T10:00:00Z", org_id: "a", archived_at: null, terms_sets: toRow(priced) };
+const ownSet = {
+  id: "ot1",
+  name: "Rigging",
+  updated_at: "2099-01-01T10:00:00Z",
+  created_at: "2099-01-01T10:00:00Z",
+  org_id: "a",
+  archived_at: null,
+  terms_sets: toRow(priced),
+};
 
 function functions(answer: (name: string, body: Record<string, unknown>) => unknown) {
   const calls: Array<{ name: string; body: Record<string, unknown> }> = [];
@@ -108,7 +116,11 @@ function functions(answer: (name: string, body: Record<string, unknown>) => unkn
 
 function open(
   path: string,
-  { rpc = {} as Record<string, unknown>, ownTerms = [ownSet] as Array<Record<string, unknown>>, user = { id: "u1", email: "sven@rigging.nl" } as { id: string; email: string } | null } = {},
+  {
+    rpc = {} as Record<string, unknown>,
+    ownTerms = [ownSet] as Array<Record<string, unknown>>,
+    user = { id: "u1", email: "sven@rigging.nl" } as { id: string; email: string } | null,
+  } = {},
 ) {
   const fake = fakeSupabase({
     user,
@@ -154,17 +166,21 @@ describe("F8 een uitvraag van een project", () => {
   it("per shift ja, nee of ja op andere tijden, en zijn voorwaarden gaan mee met elke ja", async () => {
     const calls = functions(() => ({ ok: true, data: { validUntil: "2099-03-14" } }));
     const { user } = open("/mijn-uitvragen/inq1", { rpc: { my_inquiry: ask() } });
-    expect(await screen.findByRole("heading", { name: "Podium Noord vraagt of je kan" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Podium Noord vraagt of je kunt" })).toBeTruthy();
     expect(screen.getByText("Festival Noord, Stadspark, Groningen")).toBeTruthy();
     expect(screen.getByText(/houd je 14 dagen voor Podium Noord vast/)).toBeTruthy();
-    expect(within(lineOf("l1")).getAllByRole("radio").map((r) => r.textContent)).toEqual(["Ja", "Nee", "Ja, op andere tijden"]);
+    expect(
+      within(lineOf("l1"))
+        .getAllByRole("radio")
+        .map((r) => r.textContent),
+    ).toEqual(["Ja", "Nee", "Andere tijden"]);
     expect(screen.queryByText("Je voorwaarden")).toBeNull();
 
     await user.click(within(lineOf("l1")).getByRole("radio", { name: "Ja" }));
     expect(screen.getByRole("heading", { name: "Je voorwaarden" })).toBeTruthy();
     expect(screen.getByText("Uit Mijn voorwaarden: Rigging")).toBeTruthy();
     await user.click(within(lineOf("l2")).getByRole("radio", { name: "Nee" }));
-    await user.click(within(lineOf("l3")).getByRole("radio", { name: "Ja, op andere tijden" }));
+    await user.click(within(lineOf("l3")).getByRole("radio", { name: "Andere tijden" }));
     expect(within(lineOf("l3")).getByText("Gevraagd: 08:00 tot 14:00")).toBeTruthy();
     const start = within(lineOf("l3")).getByLabelText("Begin");
     await user.clear(start);
@@ -175,7 +191,11 @@ describe("F8 een uitvraag van een project", () => {
     await screen.findByText(/Je antwoord is verstuurd naar Podium Noord. Je houdt deze shifts vast tot en met 14-03-2099/);
     const sent = calls.find((c) => c.name === "respond-to-inquiry")!;
     const answers = sent.body.answers as Array<Record<string, unknown>>;
-    expect(answers.map((a) => [a.itemId, a.answer])).toEqual([["l1", "yes"], ["l2", "no"], ["l3", "times"]]);
+    expect(answers.map((a) => [a.itemId, a.answer])).toEqual([
+      ["l1", "yes"],
+      ["l2", "no"],
+      ["l3", "times"],
+    ]);
     expect((answers[0]!.terms as Record<string, unknown>).rate_cents).toBe(4500);
     expect(answers[1]!.terms).toBeUndefined();
     expect(answers[2]).toMatchObject({ startsAt: "2099-06-12T08:00:00.000Z", endsAt: "2099-06-12T12:00:00.000Z" });
@@ -185,7 +205,7 @@ describe("F8 een uitvraag van een project", () => {
   it("zonder Mijn voorwaarden vult hij ze eerst in, met een naam, en pas dan gaat een ja", async () => {
     const calls = functions(() => ({ ok: true, data: { validUntil: "2099-03-14" } }));
     const { user } = open("/mijn-uitvragen/inq1", { rpc: { my_inquiry: ask(), save_own_terms: [{ outcome: "ok", own_terms_id: "ot9" }] }, ownTerms: [] });
-    await screen.findByRole("heading", { name: "Podium Noord vraagt of je kan" });
+    await screen.findByRole("heading", { name: "Podium Noord vraagt of je kunt" });
     await user.click(within(lineOf("l1")).getByRole("radio", { name: "Ja" }));
     expect(screen.getByText("Eerst je voorwaarden")).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Antwoord versturen" }));
@@ -199,7 +219,7 @@ describe("F8 een uitvraag van een project", () => {
   it("de voorwaarden aanpassen geldt alleen voor deze uitvraag, en gaan zo mee", async () => {
     const calls = functions(() => ({ ok: true, data: { validUntil: "2099-03-14" } }));
     const { user } = open("/mijn-uitvragen/inq1", { rpc: { my_inquiry: ask([shift("l1")]) } });
-    await screen.findByRole("heading", { name: "Podium Noord vraagt of je kan" });
+    await screen.findByRole("heading", { name: "Podium Noord vraagt of je kunt" });
     await user.click(within(lineOf("l1")).getByRole("radio", { name: "Ja" }));
     await user.click(screen.getByRole("button", { name: "Aanpassen voor deze uitvraag" }));
     expect(screen.getByText("Wat je hier wijzigt, geldt alleen voor deze uitvraag. Mijn voorwaarden blijft zoals het is.")).toBeTruthy();
@@ -215,7 +235,7 @@ describe("F8 een uitvraag van een project", () => {
     const calls = functions(() => ({ ok: true, data: { validUntil: "2099-03-14" } }));
     const agreement = { id: "sa1", name: "Podiumbouw", from: "2099-01-01", terms: { rate_cents: 3800, rate_unit: "hour" } };
     const { user } = open("/mijn-uitvragen/inq1", { rpc: { my_inquiry: ask([shift("l1", { agreements: [agreement] })]) } });
-    await screen.findByRole("heading", { name: "Podium Noord vraagt of je kan" });
+    await screen.findByRole("heading", { name: "Podium Noord vraagt of je kunt" });
     await user.click(within(lineOf("l1")).getByRole("radio", { name: "Ja" }));
     expect(screen.getByText("Volgens jullie vaste afspraak Podiumbouw")).toBeTruthy();
     expect(screen.getByRole("radio", { name: "De vaste afspraak" })).toHaveProperty("checked", true);
@@ -235,7 +255,7 @@ describe("F8 een uitvraag van een project", () => {
     const calls = functions(() => ({ ok: true, data: { validUntil: "2099-03-14" } }));
     const agreement = { id: "sa1", name: "Podiumbouw", from: "2099-01-01", terms: { rate_cents: 3800, rate_unit: "hour" } };
     const { user } = open("/mijn-uitvragen/inq1", { rpc: { my_inquiry: ask([shift("l1", { agreements: [agreement] })]) } });
-    await screen.findByRole("heading", { name: "Podium Noord vraagt of je kan" });
+    await screen.findByRole("heading", { name: "Podium Noord vraagt of je kunt" });
     await user.click(within(lineOf("l1")).getByRole("radio", { name: "Ja" }));
     await user.click(screen.getByRole("button", { name: "Antwoord versturen" }));
     await screen.findByText(/Je antwoord is verstuurd/);
@@ -247,9 +267,14 @@ describe("F8 een uitvraag van een project", () => {
   it("een ja die staat: wacht op het bedrijf, tot en met wanneer hij vasthoudt, en aanpassen kan", async () => {
     functions(() => ({ ok: true, data: { validUntil: "2099-03-14" } }));
     const { user } = open("/mijn-uitvragen/inq1", {
-      rpc: { my_inquiry: ask([shift("l1", { response: response("l1", { proposedTerms: toRow(priced) }) }), shift("l2", { response: response("l2", { outcome: "assigned", bookingId: "b1" }) })]) },
+      rpc: {
+        my_inquiry: ask([
+          shift("l1", { response: response("l1", { proposedTerms: toRow(priced) }) }),
+          shift("l2", { response: response("l2", { outcome: "assigned", bookingId: "b1" }) }),
+        ]),
+      },
     });
-    await screen.findByRole("heading", { name: "Podium Noord vraagt of je kan" });
+    await screen.findByRole("heading", { name: "Podium Noord vraagt of je kunt" });
     expect(within(lineOf("l1")).getByText("Wacht op Podium Noord")).toBeTruthy();
     expect(within(lineOf("l1")).getByText("Je houdt deze shift vast tot en met 14-03-2099.")).toBeTruthy();
     expect(within(lineOf("l2")).getByText("Akkoord. De klus staat in je agenda.")).toBeTruthy();
@@ -270,7 +295,7 @@ describe("F8 een uitvraag van een project", () => {
         ]),
       },
     });
-    await screen.findByRole("heading", { name: "Podium Noord vraagt of je kan" });
+    await screen.findByRole("heading", { name: "Podium Noord vraagt of je kunt" });
     expect(within(lineOf("l1")).getByText(/heeft deze shift gewijzigd. Je antwoord is vervallen/)).toBeTruthy();
     expect(within(lineOf("l1")).getAllByRole("radio")).toHaveLength(3);
     expect(within(lineOf("l2")).getByText("Vervallen op 14-03-2099. Deze shift is weer vrij.")).toBeTruthy();
@@ -283,7 +308,7 @@ describe("D4 met de link", () => {
   it("kiezen kan zonder in te loggen, en wat hij koos staat er weer na het inloggen", async () => {
     functions(() => ({ ok: true, data: { state: "open", status: "ok", email: "sven@rigging.nl", inquiryId: null, inquiry: ask() } }));
     const { user } = open(`/uitvraag/${TOKEN}`, { user: null });
-    expect(await screen.findByRole("heading", { name: "Podium Noord vraagt of je kan" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Podium Noord vraagt of je kunt" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Antwoord versturen" })).toBeNull();
     await user.click(within(lineOf("l2")).getByRole("radio", { name: "Nee" }));
     await user.click(screen.getByRole("button", { name: "Log in om te antwoorden" }));
@@ -292,8 +317,28 @@ describe("D4 met de link", () => {
 
     functions(() => ({ ok: true, data: { validUntil: null } }));
     open("/mijn-uitvragen/inq1", { rpc: { my_inquiry: ask() } });
-    await screen.findByRole("heading", { name: "Podium Noord vraagt of je kan" });
+    await screen.findByRole("heading", { name: "Podium Noord vraagt of je kunt" });
     expect(within(lineOf("l2")).getByRole("radio", { name: "Nee" })).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("in E via de link: de kop, een kaart met de shifts, de balk, de titel in de tab, en niet hoeveel er nodig zijn of wie het nog kreeg (O.35)", async () => {
+    // Even if the reply carried them, the page shows neither how many are needed nor who else was asked.
+    const inquiry = { ...ask(), needed: 4, recipients: ["Ruben Visser", "Daan de Wit"] } as ReturnType<typeof ask>;
+    functions(() => ({ ok: true, data: { state: "open", status: "ok", email: "sven@rigging.nl", inquiryId: null, inquiry } }));
+    open(`/uitvraag/${TOKEN}`, { user: null });
+    await screen.findByRole("heading", { name: "Podium Noord vraagt of je kunt" });
+    expect(document.title).toBe("Podium Noord vraagt of je kunt | Kordis");
+    expect(document.querySelector("[data-ask-head] [data-avatar], [data-ask-head] span")).not.toBeNull();
+    expect(document.querySelector("[data-link-card]")).toBeNull();
+    expect(document.querySelector("main")!.className).toContain("max-w-[640px]");
+    expect(document.querySelectorAll("[data-ask-shifts]")).toHaveLength(1);
+    const bar = document.querySelector("[data-ask-answer] [data-sticky-action]")!;
+    expect(bar.querySelector("[data-sticky-summary]")!.textContent).toContain("0 van 3 shifts beantwoord");
+    expect(within(bar as HTMLElement).getByRole("button", { name: "Log in om te antwoorden" })).toBeTruthy();
+    const page = document.body.textContent!;
+    expect(page).not.toContain("Ruben Visser");
+    expect(page).not.toContain("Daan de Wit");
+    expect(page).not.toMatch(/\b4 (nodig|plekken|mensen)/);
   });
 });
 
@@ -307,9 +352,29 @@ describe("de regels en de lijst", () => {
   });
 
   const row = (extra: Partial<MyInquiryRow>): MyInquiryRow => ({
-    id: "inq1", title: null, state: "sent", orgName: "Podium Noord", sentAt: "2099-02-27T10:00:00Z", feedbackBy: "2099-03-05",
-    lines: 3, projects: 1, from: "2099-06-11", to: "2099-06-12", answered: 0, assigned: 0, notThisTime: 0, open: 0, holdUntil: null,
-    projectId: "p1", projectName: "Festival Noord", place: "Groningen", yes: 0, no: 0, lapsed: 0, changed: 0, ...extra,
+    id: "inq1",
+    title: null,
+    state: "sent",
+    orgName: "Podium Noord",
+    sentAt: "2099-02-27T10:00:00Z",
+    feedbackBy: "2099-03-05",
+    lines: 3,
+    projects: 1,
+    from: "2099-06-11",
+    to: "2099-06-12",
+    answered: 0,
+    assigned: 0,
+    notThisTime: 0,
+    open: 0,
+    holdUntil: null,
+    projectId: "p1",
+    projectName: "Festival Noord",
+    place: "Groningen",
+    yes: 0,
+    no: 0,
+    lapsed: 0,
+    changed: 0,
+    ...extra,
   });
 
   it("F7: open, beantwoord en afgerond met de stand per uitvraag", () => {
