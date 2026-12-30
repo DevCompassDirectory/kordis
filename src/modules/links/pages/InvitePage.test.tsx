@@ -66,8 +66,10 @@ function fakeFunction(answer: (body: Record<string, unknown>) => unknown) {
   return bodies;
 }
 
-const viewing = (view: unknown, other: (body: Record<string, unknown>) => unknown = () => ({ ok: true, data: {} })) => (body: Record<string, unknown>) =>
-  body.action === "view" ? { ok: true, data: view } : other(body);
+const viewing =
+  (view: unknown, other: (body: Record<string, unknown>) => unknown = () => ({ ok: true, data: {} })) =>
+  (body: Record<string, unknown>) =>
+    body.action === "view" ? { ok: true, data: view } : other(body);
 
 function openPage() {
   const router = createMemoryRouter(
@@ -98,10 +100,18 @@ describe("D1 voor een collega", () => {
     const bodies = fakeFunction(viewing(open, () => ({ ok: true, data: { orgId: "org-1", signIn: true, email: "anna@a.nl" } })));
     const { router, user } = openPage();
     expect(await screen.findByRole("heading", { name: "Mark de Wit nodigt je uit bij De Wit Licht" })).toBeTruthy();
-    expect(screen.getByText("Je wordt planner.")).toBeTruthy();
-    expect(screen.getByText("Projecten maken, mensen inhuren, dossiers afronden en vastleggen.")).toBeTruthy();
+    expect(screen.getByText("Je krijgt toegang als Planner.")).toBeTruthy();
+    expect(screen.getByText("Je maakt projecten, huurt mensen in en rondt dossiers af en legt ze vast.")).toBeTruthy();
+    // Toegang, never rol (B.31).
+    expect(document.querySelector("[data-invite-access]")?.textContent).not.toMatch(/\brol\b/i);
+    // The action in the bar of the app, under the content on a wide screen (O.31).
+    const bar = document.querySelector("[data-sticky-wide]");
+    expect(bar?.getAttribute("data-sticky-wide")).toBe("static");
+    expect(bar?.textContent).toContain("Toegang als Planner bij De Wit Licht");
+    expect(bar?.querySelector("button")?.textContent).toBe("Dit is niet voor mij");
     expect(screen.getByText(/Deze link is geldig tot/)).toBeTruthy();
     expect(bodies[0]).toEqual({ action: "view", token: TOKEN });
+    expect(document.title).toBe("Mark de Wit nodigt je uit bij De Wit Licht | Kordis");
 
     await user.click(screen.getByRole("button", { name: "Accepteren" }));
     expect(screen.getByText("Je e-mailadres is anna@a.nl.")).toBeTruthy();
@@ -111,9 +121,32 @@ describe("D1 voor een collega", () => {
     await user.click(screen.getByRole("button", { name: "Maak een account en ga verder" }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe("/start"));
+    // The Startpunt shows the tip to link the agenda once (B.31).
+    expect(router.state.location.state).toEqual({ calendarTip: true });
     expect(bodies.at(-1)).toEqual({ action: "accept", token: TOKEN, firstName: "Anna", lastName: "Bos", password: "Paars tapijt op de bühne 7" });
     expect(signIns).toEqual(["anna@a.nl"]);
     expect(window.localStorage.getItem(storageKey)).toBe("org-1");
+  });
+
+  it("een medewerker ziet dat hij direct op shifts kan, en zijn rollen op het werk", async () => {
+    fakeSupabase();
+    fakeFunction(viewing({ ...open, role: "employee", workRoles: ["Heftruckchauffeur", "Podiumbouwer"] }));
+    openPage();
+    expect(await screen.findByText("Je krijgt toegang als Medewerker.")).toBeTruthy();
+    expect(screen.getByText(/De Wit Licht kan je na het accepteren direct op shifts zetten\./)).toBeTruthy();
+    expect(screen.getByText("Je rollen op het werk")).toBeTruthy();
+    const pills = [...document.querySelectorAll("[data-invite-roles] [data-pill]")].map((n) => n.textContent);
+    expect(pills).toEqual(["Heftruckchauffeur", "Podiumbouwer"]);
+  });
+
+  it("een crewlid ziet wie hem toevoegt en dat een andere leverancier dit niet ziet", async () => {
+    fakeSupabase();
+    fakeFunction(viewing({ ...open, role: "crew", workRoles: [] }));
+    openPage();
+    expect(await screen.findByText("Je krijgt toegang als Crewlid.")).toBeTruthy();
+    expect(screen.getByText("Werk je ook voor een andere leverancier? Die ziet niet wat je via De Wit Licht doet.")).toBeTruthy();
+    expect(screen.getByText(/De Wit Licht levert crew aan andere bedrijven/)).toBeTruthy();
+    expect(document.querySelector("[data-invite-roles]")).toBeNull();
   });
 
   it("met een account maar niet ingelogd: eerst inloggen, en dan terug op dezelfde link", async () => {
@@ -158,7 +191,7 @@ describe("D1 voor een pilotbedrijf", () => {
     fakeFunction(viewing({ state: "open", purpose: "pilot_invite", email: "mark@dewit.nl", expiresAt: "2027-01-03T10:00:00Z" }));
     const { router, user } = openPage();
     expect(await screen.findByRole("heading", { name: "Welkom bij de pilot van Kordis" })).toBeTruthy();
-    expect(screen.getByText("Voor een bedrijf kost het in die tijd niets. Voor een zzp'er is Kordis altijd gratis.")).toBeTruthy();
+    expect(screen.getByText("Voor een bedrijf kost het in die tijd niets. Voor een zzp'er is Kordis gratis.")).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Maak je account" }));
     await waitFor(() => expect(router.state.location.pathname).toBe("/registreren/bedrijf"));
     expect(router.state.location.search).toBe("");

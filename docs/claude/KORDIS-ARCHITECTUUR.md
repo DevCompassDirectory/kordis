@@ -2965,3 +2965,12 @@ Besloten door Pascal op 30-12, na een vergelijking met de concurrentie en vijf m
 - **De standen** van `LinkPage` hebben knoppen lg en zetten hun titel in de tab met `link.meta.title`.
 - **De nieuwsbrief** (D6, D7) blijft in de kop en voet van de site, met een titel in de tab. Pascal (30-12) wilde er een tekening bij zoals op de systeempagina's: `site/pages/newsletter/StageDoor.tsx`, een achterdeur met een brievenbus op `SystemArt`, in drie standen (bevestigen, bevestigd, afgemeld). De brief valt alleen als het apparaat beweging toestaat.
 - **De mails** volgen template A Kaart uit `proef/bezoeker/mail-templates.html` (Pascal, 30-12), in O.37, met in de voet de links naar Voorwaarden en Privacyverklaring.
+
+### 3.168 Uitnodiging accepteren in E (30-12, O.32)
+
+- **Toegang, niet rol** (B.31). Op D1 heet wat iemand in Kordis mag toegang (`invite.member.access`, `invite.access.*` in de je-vorm). De bestaande `common.role.*.can` blijven voor Instellingen.
+- **De rollen op het werk op de uitnodiging.** `invite_view` (0118) geeft bij een open uitnodiging voor een medewerker of crewlid de namen van de rollen uit `payload -> 'workRoles'`, alleen van het uitnodigende bedrijf en niet gearchiveerd. `accept-org-invite` geeft ze door als `workRoles`. Ze staan als pills onder het lichtpaarse vlak, op wit, omdat een paarse pill op het lichtpaarse vlak wegvalt.
+- **De balk staat in de pagina.** De handeling hangt van de stand van de pagina af (account maken, bezig), dus D1 zet de `StickyActionBar` (`wide="static"`) zelf, binnen de kaart. Hij komt daarvoor uit `~/core/layout`. De prop `action` van `LinkPageFrame` blijft voor een pagina waar de handeling niet van zo'n stand afhangt.
+- **De tip voor de agenda** is de state `calendarTip` bij het navigeren naar het Startpunt. Later vervangt de state, zodat hij niet terugkomt. Er wordt niets opgeslagen.
+- **De pilot** zegt "Voor een zzp'er is Kordis gratis.", zonder altijd (besluit van 30-12 bij O.30).
+

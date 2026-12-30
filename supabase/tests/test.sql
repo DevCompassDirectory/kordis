@@ -11400,6 +11400,33 @@ select test.ok('N835 een eigenaar leest de treden maar wijzigt of maakt er geen'
 reset role;
 select test.ok('N836 de prijs blijft ongewijzigd na de pogingen', (select monthly_price_cents from core_tiers where key = 'small') = 2900);
 
+-- ------------------------------------------------------------------ de rollen op de uitnodiging (0118)
+reset role;
+insert into test.ids values ('u18r1', gen_random_uuid()), ('u18r2', gen_random_uuid()), ('u18r3', gen_random_uuid()), ('u18rx', gen_random_uuid());
+insert into work_roles (id, org_id, name) values (test.id('u18r1'), test.id('A'), 'Lichttechnicus U18'), (test.id('u18r2'), test.id('A'), 'Decorbouwer U18');
+insert into work_roles (id, org_id, name, archived_at) values (test.id('u18r3'), test.id('A'), 'Oude rol U18', now());
+insert into work_roles (id, org_id, name) values (test.id('u18rx'), test.id('Q'), 'Rol van een ander U18');
+insert into access_tokens (purpose, token_hash, org_id, email, payload, expires_at, created_by) values
+  ('org_invite', 'hash-u18-emp', test.id('A'), 'u18emp@test.nl',
+   jsonb_build_object('role', 'employee', 'workRoles', jsonb_build_array(test.id('u18r1'), test.id('u18r2'), test.id('u18r3'), test.id('u18rx'))),
+   now() + interval '3 days', test.id('O')),
+  ('org_invite', 'hash-u18-crew', test.id('A'), 'u18crew@test.nl', '{"role":"crew"}', now() + interval '3 days', test.id('O')),
+  ('org_invite', 'hash-u18-plan', test.id('A'), 'u18plan@test.nl',
+   jsonb_build_object('role', 'planner', 'workRoles', jsonb_build_array(test.id('u18r1'))), now() + interval '3 days', test.id('O')),
+  ('org_invite', 'hash-u18-old', test.id('A'), 'u18old@test.nl',
+   jsonb_build_object('role', 'employee', 'workRoles', jsonb_build_array(test.id('u18r1'))), now() - interval '1 day', test.id('O'));
+select test.ok('N837 de uitnodiging noemt de rollen op het werk van een medewerker, op naam, alleen van dit bedrijf en niet gearchiveerd',
+  invite_view('hash-u18-emp') -> 'workRoles' = '["Decorbouwer U18", "Lichttechnicus U18"]'::jsonb
+  and invite_view('hash-u18-emp') ->> 'code' = 'ok' and invite_view('hash-u18-emp') ->> 'role' = 'employee');
+select test.ok('N838 een crewlid zonder rollen krijgt een lege lijst, een planner en een verlopen uitnodiging geen',
+  invite_view('hash-u18-crew') -> 'workRoles' = '[]'::jsonb
+  and not (invite_view('hash-u18-plan') ? 'workRoles')
+  and invite_view('hash-u18-old') ->> 'code' = 'token_expired' and not (invite_view('hash-u18-old') ? 'workRoles'));
+set role authenticated;
+select test.as('O');
+select test.ok('N839 een ingelogde gebruiker roept invite_view niet zelf aan', test.throws($$select invite_view('hash-u18-emp')$$));
+reset role;
+
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

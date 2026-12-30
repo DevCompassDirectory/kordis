@@ -73,6 +73,14 @@ De standen uit het patroon, en:
 - **Een zzp'er** wordt geen crewlid via deze pagina. Hij komt bij een leverancier via de kennismaking (D5) en blijft zijn eigen onderneming (PL-10).
 - **De rol medewerker** is met Planning inplanbaar. De zin bij die rol zegt dat het bedrijf hem op shifts kan zetten, en dat hij zijn shifts in zijn agenda ziet (G1).
 
+## 11. In E (O.32, 30-12)
+
+- **Toegang, niet rol.** De pagina zegt "Je krijgt toegang als Planner." met in de je-vorm wat je daarmee kunt. Het woord rol hoort bij het werk: bij een medewerker en een crewlid staan onder Je rollen op het werk de rollen uit de uitnodiging, zoals Podiumbouwer.
+- **Vier soorten.** Een collega (Planner, Projectleider), personeel (Medewerker: na het accepteren direct op shifts te zetten), een crewlid van een leverancier (wie hem toevoegt, en dat een andere leverancier dit niet ziet) en een pilotbedrijf (welkom en Maak je account).
+- **De vorm.** Bovenaan wie uitnodigt, met initialen. Daaronder een lichtpaars vlak met de toegang. Tot wanneer de link geldt. Accepteren en Dit is niet voor mij in de balk uit de app: op een telefoon vast in beeld, op een breed scherm onder de inhoud. De tab heeft de titel van de uitnodiging.
+- **Na het accepteren** komt op het Startpunt een keer de tip Koppel je agenda, met Agenda koppelen (H6) en Later.
+- **Met een bestaand account bij een tweede leverancier** erbij komen bouwt Deel F.
+
 ## Klaar wanneer
 
 Een collega zonder account werkt na een formulier met twee velden in de omgeving van het bedrijf, met precies de rol uit de uitnodiging.

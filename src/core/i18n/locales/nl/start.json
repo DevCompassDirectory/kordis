@@ -81,5 +81,9 @@
   "recent.title": "Recent",
   "recent.all": "Alle meldingen",
   "recent.empty": "Hier komt te staan wat er gebeurde.",
-  "stat.running.none": "geen begint deze week"
+  "stat.running.none": "geen begint deze week",
+  "tip.calendar.title": "Koppel je agenda",
+  "tip.calendar.body": "Dan ziet je planner wanneer je al bezet bent, en staan je shifts in je eigen agenda.",
+  "tip.calendar.action": "Agenda koppelen",
+  "tip.calendar.later": "Later"
 }

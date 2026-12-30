@@ -10,7 +10,7 @@ import {
   useQueryClient,
   type UseQueryResult,
 } from "@tanstack/react-query";
-import { Link } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { fetchProfile } from "~/core/auth/account";
 import { type ActiveParty, useActiveParty } from "~/core/auth/activeParty";
 import { useHireState } from "~/core/auth/hire";
@@ -24,6 +24,7 @@ import { href } from "~/core/routing/paths";
 import { CheckCircle2 } from "lucide-react";
 import {
   Async,
+  Button,
   cx,
   EmptyState,
   ErrorState,
@@ -192,6 +193,7 @@ function Start({ party }: { party: ActiveParty }) {
       primaryAction={create}
     >
       <div className="flex flex-col gap-4">
+        <CalendarTip />
         {/* A sole trader who hires sees how many free dossiers are left (E1 3). */}
         {hire?.canHire && typeof hire.freeLeft === "number" && (
           <p className="m-0 text-[14px] leading-[22px] text-text-secondary">
@@ -338,4 +340,30 @@ function rowKey(row: Row): string {
     default:
       return `${row.kind}:${row.bookingId}`;
   }
+}
+
+/** Once, right after accepting an invitation (D1, B.31): link your agenda. Later lets it go for good. */
+export function CalendarTip() {
+  const text = useText();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const shown = (location.state as { calendarTip?: boolean } | null)?.calendarTip === true;
+  if (!shown) return null;
+  const later = () => void navigate(location.pathname, { replace: true, state: null });
+  return (
+    <div data-calendar-tip className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[12px] border border-border-tint bg-surface-tint px-[18px] py-3.5">
+      <div className="min-w-0 flex-[1_1_18rem]">
+        <p className="m-0 text-[15px] leading-6 font-semibold">{text("start.tip.calendar.title")}</p>
+        <p className="m-0 text-[14px] leading-[22px] text-text-secondary">{text("start.tip.calendar.body")}</p>
+      </div>
+      <div className="flex items-center gap-4">
+        <button type="button" onClick={later} className={cx(focusRing, "cursor-pointer rounded-sm border-0 bg-transparent p-0 text-[14px] font-medium text-text-secondary hover:text-text-primary")}>
+          {text("start.tip.calendar.later")}
+        </button>
+        <Button variant="primary" href={href("settingsCalendar")}>
+          {text("start.tip.calendar.action")}
+        </Button>
+      </div>
+    </div>
+  );
 }

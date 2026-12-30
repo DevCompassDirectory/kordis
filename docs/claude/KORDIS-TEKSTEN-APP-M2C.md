@@ -235,6 +235,17 @@ De regels zelf, met hun bron, staan in de database en komen uit DOSSIER hoofdstu
 | `start.row.agreement` | {name} stelt een andere vaste afspraak voor |
 | `start.employee` | Hier staat wat jij moet tekenen. |
 
+### Na een uitnodiging (O.32)
+
+Een keer, als iemand net een uitnodiging accepteerde (D1).
+
+| Sleutel | Tekst |
+|---|---|
+| `start.tip.calendar.title` | Koppel je agenda |
+| `start.tip.calendar.body` | Dan ziet je planner wanneer je al bezet bent, en staan je shifts in je eigen agenda. |
+| `start.tip.calendar.action` | Agenda koppelen |
+| `start.tip.calendar.later` | Later |
+
 ### Het Startpunt met cijfers (D.7c)
 
 Zoals `docs/ontwerp/proef-startpunt.html` (ARCHITECTUUR 3.118). Nergens een prijs of een uitkomst.

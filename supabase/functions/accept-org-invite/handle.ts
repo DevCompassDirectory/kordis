@@ -29,6 +29,8 @@ export interface InviteView {
   expiresAt?: string | null;
   usedAt?: string | null;
   hasAccount?: boolean;
+  /** The names of the roles on the work, for a medewerker and a crewlid (0118, O.32). */
+  workRoles?: string[];
 }
 
 export interface MailFacts {
@@ -86,6 +88,7 @@ function shown(view: InviteView) {
       email: view.email,
       expiresAt: view.expiresAt,
       ...(pilot ? {} : { role: view.role, orgName: view.orgName, inviterName: view.inviterName, hasAccount: view.hasAccount === true }),
+      ...(!pilot && Array.isArray(view.workRoles) ? { workRoles: view.workRoles } : {}),
     };
   }
   if (state === "used") return { state, purpose: view.purpose, usedAt: view.usedAt };
@@ -146,7 +149,8 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
     }
 
     const view = await deps.view(hash);
-    if (view.code !== "ok" || view.purpose !== "org_invite" || !view.email) return fail({ code: asErrorCode(view.code === "ok" ? "token_invalid" : view.code) }, headers);
+    if (view.code !== "ok" || view.purpose !== "org_invite" || !view.email)
+      return fail({ code: asErrorCode(view.code === "ok" ? "token_invalid" : view.code) }, headers);
     // An address with an account logs in first and comes back to the same link (D00 4).
     if (view.hasAccount) return fail({ code: "conflict", reason: "has_account" }, headers);
     if (!input.firstName) return fail({ code: "invalid_input", field: "firstName" }, headers);

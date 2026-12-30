@@ -16,6 +16,8 @@ export type InviteViewData =
       orgName: string;
       inviterName: string;
       hasAccount: boolean;
+      /** The roles on the work of a medewerker or a crewlid, by name (O.32). */
+      workRoles?: string[];
     }
   | { state: "open"; purpose: "pilot_invite"; email: string; expiresAt: string }
   | { state: "used"; purpose: "org_invite" | "pilot_invite"; usedAt: string }

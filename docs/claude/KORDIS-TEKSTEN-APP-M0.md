@@ -409,13 +409,29 @@ De geldigheid van een uur is ons voorstel en moet gelijk zijn aan de instelling 
 | `invite.member.ownBusiness` | Je eigen paspoort en je eigen klussen blijven van jou. {orgName} ziet ze niet. |
 | `invite.member.usedWhat` | de uitnodiging geaccepteerd |
 
+### In E (O.32)
+
+Toegang, niet rol (ARCHITECTUUR 3.168). De rollen op het werk heten op deze pagina Je rollen op het werk.
+
+| Sleutel | Tekst |
+|---|---|
+| `invite.member.access` | Je krijgt toegang als {access}. |
+| `invite.access.planner` | Je maakt projecten, huurt mensen in en rondt dossiers af en legt ze vast. |
+| `invite.access.project_lead` | Je bereidt je eigen projecten voor tot en met de uitkomst. Vastleggen doet een planner of de eigenaar. |
+| `invite.access.employee` | Je ziet je eigen shifts in je agenda en wat je moet tekenen. {orgName} kan je na het accepteren direct op shifts zetten. |
+| `invite.access.crew` | Je ziet je eigen shifts in je agenda, je paspoort, wat je moet tekenen en Berichten. |
+| `invite.member.workRoles` | Je rollen op het werk |
+| `invite.member.crew.other` | Werk je ook voor een andere leverancier? Die ziet niet wat je via {orgName} doet. |
+| `invite.member.summary` | Toegang als {access} bij {orgName} |
+| `invite.pilot.summary` | De pilot van Kordis |
+
 ### Voor een pilotbedrijf
 
 | Sleutel | Tekst |
 |---|---|
 | `invite.pilot.title` | Welkom bij de pilot van Kordis |
 | `invite.pilot.1` | Je gebruikt Kordis voor je echte klussen, tot oktober 2027. |
-| `invite.pilot.2` | Voor een bedrijf kost het in die tijd niets. Voor een zzp'er is Kordis altijd gratis. |
+| `invite.pilot.2` | Voor een bedrijf kost het in die tijd niets. Voor een zzp'er is Kordis gratis. |
 | `invite.pilot.3` | Je vertelt ons wat werkt en wat niet. |
 | `invite.pilot.submit` | Maak je account |
 | `invite.pilot.usedWhat` | je account gemaakt |

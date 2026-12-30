@@ -1,6 +1,8 @@
 // D1 Uitnodiging accepteren, /uitnodiging/:token (D00, D1, ARCHITECTUUR 3.41). One route for two
 // invitations: a colleague joins a company with the role of the invitation; a pilot company goes on to
 // C3 to make its account. The page reads nothing itself: everything comes from accept-org-invite.
+// In E (O.32, ARCHITECTUUR 3.168): who invites first, then in a light purple box the access in plain words, the
+// roles on the work of a medewerker or crewlid, and the action in the bar of the app. Toegang, never rol.
 import "~/core/i18n/links";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
@@ -12,10 +14,10 @@ import { signOut, useSession } from "~/core/auth/session";
 import { signInWithPassword } from "~/core/auth/signIn";
 import { formatMomentDate } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
-import { LinkPageFrame } from "~/core/layout";
+import { LinkPageFrame, StickyActionBar } from "~/core/layout";
 import { type AccountField, type AccountValues, InlineAccountStep, LinkPage, type LinkPageState, linkTextLink, ValidUntil } from "~/core/patterns/link";
 import { href } from "~/core/routing/paths";
-import { Button, InlineNotice } from "~/core/ui";
+import { Avatar, Button, InlineNotice, Pill } from "~/core/ui";
 
 export function meta() {
   return [{ name: "robots", content: "noindex" }];
@@ -101,24 +103,29 @@ function PilotInvite({ token, expiresAt }: { token: string; expiresAt: string })
   const navigate = useNavigate();
   return (
     <div data-invite="pilot" className="flex flex-col gap-5">
+      <title>{text("link.meta.title", { page: text("invite.pilot.title") })}</title>
       <h1 className="m-0 text-[26px] leading-[1.25] font-semibold tracking-[-0.01em] text-balance">{text("invite.pilot.title")}</h1>
-      <ul className="m-0 flex list-disc flex-col gap-2 pl-5 text-[16px] leading-[26px]">
+      <ul className="m-0 flex list-disc flex-col gap-2 rounded-[12px] border border-border-tint bg-surface-tint py-4 pr-[18px] pl-9 text-[16px] leading-[26px]">
         <li>{text("invite.pilot.1")}</li>
         <li>{text("invite.pilot.2")}</li>
         <li>{text("invite.pilot.3")}</li>
       </ul>
       <ValidUntil date={formatMomentDate(expiresAt)} />
-      <Button
-        variant="primary"
-        block
-        onClick={() => {
-          // The token goes to C3 in this tab only, never in an address (D00 5).
-          keepInvite(token);
-          void navigate(href("registerForm", { type: "bedrijf" }));
-        }}
-      >
-        {text("invite.pilot.submit")}
-      </Button>
+      <StickyActionBar summary={{ strong: text("invite.pilot.summary") }} wide="static">
+        <div data-link-action className="contents">
+          <Button
+            variant="primary"
+            size="lg"
+            onClick={() => {
+              // The token goes to C3 in this tab only, never in an address (D00 5).
+              keepInvite(token);
+              void navigate(href("registerForm", { type: "bedrijf" }));
+            }}
+          >
+            {text("invite.pilot.submit")}
+          </Button>
+        </div>
+      </StickyActionBar>
     </div>
   );
 }
@@ -151,7 +158,8 @@ function MemberInvite({ token, invite }: { token: string; invite: OrgInvite }) {
 
   const done = (orgId: string) => {
     writeRemembered(orgId);
-    void navigate(href("start"), { replace: true });
+    // The Startpunt shows the tip to link the agenda once (B.31).
+    void navigate(href("start"), { replace: true, state: { calendarTip: true } });
   };
 
   const accept = async () => {
@@ -179,7 +187,8 @@ function MemberInvite({ token, invite }: { token: string; invite: OrgInvite }) {
         setStep("view");
         return null;
       }
-      if (code === "invalid_input" && (field === "firstName" || field === "lastName" || field === "password")) return { field: field as AccountField, weak: reason === "weak" };
+      if (code === "invalid_input" && (field === "firstName" || field === "lastName" || field === "password"))
+        return { field: field as AccountField, weak: reason === "weak" };
       return { failed: true };
     }
     const signIn = await signInWithPassword(invite.email, values.password);
@@ -196,7 +205,8 @@ function MemberInvite({ token, invite }: { token: string; invite: OrgInvite }) {
     else setFailed(true);
   };
 
-  const role = text(`common.role.${invite.role}`).toLowerCase();
+  const access = text(`common.role.${invite.role}`);
+  const workRoles = invite.workRoles ?? [];
 
   if (step === "declined") {
     return (
@@ -208,21 +218,42 @@ function MemberInvite({ token, invite }: { token: string; invite: OrgInvite }) {
 
   return (
     <div data-invite="member" className="flex flex-col gap-5">
-      <h1 className="m-0 text-[26px] leading-[1.25] font-semibold tracking-[-0.01em] text-balance">
-        {text("invite.member.title", { inviter: invite.inviterName, orgName: invite.orgName })}
-      </h1>
-      <div className="flex flex-col gap-1">
-        <p className="m-0 text-[17px] leading-[27px] font-medium">{text("invite.member.role", { role })}</p>
-        <p className="m-0 text-[15px] leading-6 text-text-secondary">{text(`common.role.${invite.role}.can`)}</p>
+      <title>{text("link.meta.title", { page: text("invite.member.title", { inviter: invite.inviterName, orgName: invite.orgName }) })}</title>
+      <div className="flex items-start gap-3.5">
+        <Avatar name={invite.inviterName} size="lg" />
+        <h1 className="m-0 text-[26px] leading-[1.25] font-semibold tracking-[-0.01em] text-balance">
+          {text("invite.member.title", { inviter: invite.inviterName, orgName: invite.orgName })}
+        </h1>
       </div>
-      {invite.role === "crew" && (
+      <div data-invite-access className="flex flex-col gap-3 rounded-[12px] border border-border-tint bg-surface-tint px-[18px] py-4">
         <div className="flex flex-col gap-1">
-          <p className="m-0 text-[15px] leading-6 text-text-secondary">{text("invite.member.crew", { orgName: invite.orgName })}</p>
-          <p className="m-0 text-[15px] leading-6 text-text-secondary">{text("invite.member.crew.passport")}</p>
+          <p className="m-0 text-[17px] leading-[27px] font-medium">{text("invite.member.access", { access })}</p>
+          <p className="m-0 text-[15px] leading-6 text-text-secondary">{text(`invite.access.${invite.role}`, { orgName: invite.orgName })}</p>
+        </div>
+        {invite.role === "crew" && (
+          <div className="flex flex-col gap-1">
+            <p className="m-0 text-[15px] leading-6 text-text-secondary">{text("invite.member.crew", { orgName: invite.orgName })}</p>
+            <p className="m-0 text-[15px] leading-6 text-text-secondary">{text("invite.member.crew.other", { orgName: invite.orgName })}</p>
+            <p className="m-0 text-[15px] leading-6 text-text-secondary">{text("invite.member.crew.passport")}</p>
+          </div>
+        )}
+      </div>
+      {workRoles.length > 0 && (
+        <div data-invite-roles className="flex flex-col gap-2">
+          <p className="m-0 text-[13.5px] leading-5 font-semibold">{text("invite.member.workRoles")}</p>
+          <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
+            {workRoles.map((name) => (
+              <li key={name}>
+                <Pill tone="brand">{name}</Pill>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
       {elsewhere.other && <p className="m-0 text-[15px] leading-6 text-text-secondary">{text("invite.member.secondOrg")}</p>}
-      {elsewhere.ownBusiness && <p className="m-0 text-[15px] leading-6 text-text-secondary">{text("invite.member.ownBusiness", { orgName: invite.orgName })}</p>}
+      {elsewhere.ownBusiness && (
+        <p className="m-0 text-[15px] leading-6 text-text-secondary">{text("invite.member.ownBusiness", { orgName: invite.orgName })}</p>
+      )}
       <ValidUntil date={formatMomentDate(invite.expiresAt)} />
       {failed && (
         <div role="alert">
@@ -230,21 +261,18 @@ function MemberInvite({ token, invite }: { token: string; invite: OrgInvite }) {
         </div>
       )}
       {step === "account" ? (
-        <InlineAccountStep
-          email={invite.email}
-          reason="accept"
-          loginHref={href("login")}
-          onSubmit={createAccount}
-        />
+        <InlineAccountStep email={invite.email} reason="accept" loginHref={href("login")} onSubmit={createAccount} />
       ) : (
-        <div data-link-action className="flex flex-col items-start gap-4">
-          <Button variant="primary" block loading={busy} onClick={() => void accept()}>
-            {text("invite.member.accept")}
-          </Button>
-          <button type="button" onClick={() => void decline()} disabled={busy} className={`${linkTextLink} cursor-pointer border-0 bg-transparent p-0`}>
-            {text("invite.member.decline")}
-          </button>
-        </div>
+        <StickyActionBar summary={{ strong: text("invite.member.summary", { access, orgName: invite.orgName }) }} wide="static">
+          <div data-link-action className="contents">
+            <button type="button" onClick={() => void decline()} disabled={busy} className={`${linkTextLink} cursor-pointer border-0 bg-transparent p-0`}>
+              {text("invite.member.decline")}
+            </button>
+            <Button variant="primary" size="lg" loading={busy} onClick={() => void accept()}>
+              {text("invite.member.accept")}
+            </Button>
+          </div>
+        </StickyActionBar>
       )}
     </div>
   );

@@ -16,7 +16,16 @@ const open: InviteView = {
   hasAccount: false,
 };
 
-function setup(options: { view?: InviteView; user?: { id: string; email: string } | null; acceptCode?: string; created?: Awaited<ReturnType<Deps["createUser"]>>; decline?: MailFacts; request?: MailFacts } = {}) {
+function setup(
+  options: {
+    view?: InviteView;
+    user?: { id: string; email: string } | null;
+    acceptCode?: string;
+    created?: Awaited<ReturnType<Deps["createUser"]>>;
+    decline?: MailFacts;
+    request?: MailFacts;
+  } = {},
+) {
   const mails: Mail[] = [];
   const accepted: Array<[string, string | null, string | null]> = [];
   const created: string[] = [];
@@ -48,9 +57,9 @@ function setup(options: { view?: InviteView; user?: { id: string; email: string 
   return { deps, mails, accepted, created, deleted };
 }
 
-const post = (body: unknown) =>
-  new Request("https://f/accept-org-invite", { method: "POST", headers: { origin: ORIGIN }, body: JSON.stringify(body) });
-const json = async (response: Response) => (await response.json()) as { ok: boolean; data?: Record<string, unknown>; error?: { code: string; field?: string; reason?: string } };
+const post = (body: unknown) => new Request("https://f/accept-org-invite", { method: "POST", headers: { origin: ORIGIN }, body: JSON.stringify(body) });
+const json = async (response: Response) =>
+  (await response.json()) as { ok: boolean; data?: Record<string, unknown>; error?: { code: string; field?: string; reason?: string } };
 
 describe("accept-org-invite: bekijken", () => {
   it("een open uitnodiging geeft wat D1 toont", async () => {
@@ -65,6 +74,14 @@ describe("accept-org-invite: bekijken", () => {
       inviterName: "Mark de Wit",
       hasAccount: false,
     });
+  });
+
+  it("passes the roles on the work of a medewerker on to the page (O.32)", async () => {
+    const { deps } = setup({ view: { ...open, role: "employee", workRoles: ["Podiumbouwer", "Heftruckchauffeur"] } });
+    const data = (await json(await handle(post({ action: "view", token: TOKEN }), deps))).data as { workRoles?: string[] };
+    expect(data.workRoles).toEqual(["Podiumbouwer", "Heftruckchauffeur"]);
+    const without = setup();
+    expect("workRoles" in ((await json(await handle(post({ action: "view", token: TOKEN }), without.deps))).data as object)).toBe(false);
   });
 
   it("de controle van het BOUWPLAN: een token voor een ander doel opent niets en noemt niemand", async () => {
@@ -92,7 +109,15 @@ describe("accept-org-invite: bekijken", () => {
   });
 
   it("een uitnodiging voor de pilot noemt geen bedrijf en geen afzender", async () => {
-    const pilot: InviteView = { code: "ok", purpose: "pilot_invite", email: "mark@dewit.nl", expiresAt: "2027-01-03T10:00:00Z", inviterName: null, orgName: null, role: null };
+    const pilot: InviteView = {
+      code: "ok",
+      purpose: "pilot_invite",
+      email: "mark@dewit.nl",
+      expiresAt: "2027-01-03T10:00:00Z",
+      inviterName: null,
+      orgName: null,
+      role: null,
+    };
     const { deps } = setup({ view: pilot });
     expect((await json(await handle(post({ action: "view", token: TOKEN }), deps))).data).toEqual({
       state: "open",
@@ -120,7 +145,9 @@ describe("accept-org-invite: accepteren", () => {
 
   it("zonder account: naam en wachtwoord maken een bevestigde gebruiker met het adres van de link", async () => {
     const { deps, accepted, created } = setup();
-    const response = await json(await handle(post({ action: "accept", token: TOKEN, firstName: "Anna", lastName: "Bos", password: "een-lange-zin-als-wachtwoord" }), deps));
+    const response = await json(
+      await handle(post({ action: "accept", token: TOKEN, firstName: "Anna", lastName: "Bos", password: "een-lange-zin-als-wachtwoord" }), deps),
+    );
     expect(response.data).toEqual({ orgId: "org-1", signIn: true, email: "anna@a.nl" });
     expect(created).toEqual(["anna@a.nl"]);
     expect(accepted).toEqual([["new-user", "Anna", "Bos"]]);
@@ -128,22 +155,31 @@ describe("accept-org-invite: accepteren", () => {
 
   it("mislukt het lidmaatschap, dan gaat de nieuwe gebruiker weer weg", async () => {
     const { deps, deleted } = setup({ acceptCode: "token_used" });
-    const response = await json(await handle(post({ action: "accept", token: TOKEN, firstName: "Anna", lastName: "Bos", password: "een-lange-zin-als-wachtwoord" }), deps));
+    const response = await json(
+      await handle(post({ action: "accept", token: TOKEN, firstName: "Anna", lastName: "Bos", password: "een-lange-zin-als-wachtwoord" }), deps),
+    );
     expect(response.error!.code).toBe("token_used");
     expect(deleted).toEqual(["new-user"]);
   });
 
   it("een adres met een account logt eerst in", async () => {
     const { deps, created } = setup({ view: { ...open, hasAccount: true } });
-    const response = await json(await handle(post({ action: "accept", token: TOKEN, firstName: "Anna", lastName: "Bos", password: "een-lange-zin-als-wachtwoord" }), deps));
+    const response = await json(
+      await handle(post({ action: "accept", token: TOKEN, firstName: "Anna", lastName: "Bos", password: "een-lange-zin-als-wachtwoord" }), deps),
+    );
     expect(response.error).toEqual({ code: "conflict", reason: "has_account" });
     expect(created).toHaveLength(0);
   });
 
   it("zonder naam of met een kort wachtwoord geen gebruiker", async () => {
     const { deps, created } = setup();
-    expect((await json(await handle(post({ action: "accept", token: TOKEN, lastName: "Bos", password: "een-lange-zin-als-wachtwoord" }), deps))).error).toEqual({ code: "invalid_input", field: "firstName" });
-    expect((await json(await handle(post({ action: "accept", token: TOKEN, firstName: "A", lastName: "B", password: "kort" }), deps))).error).toEqual({ code: "invalid_input", field: "password" });
+    expect((await json(await handle(post({ action: "accept", token: TOKEN, lastName: "Bos", password: "een-lange-zin-als-wachtwoord" }), deps))).error).toEqual(
+      { code: "invalid_input", field: "firstName" },
+    );
+    expect((await json(await handle(post({ action: "accept", token: TOKEN, firstName: "A", lastName: "B", password: "kort" }), deps))).error).toEqual({
+      code: "invalid_input",
+      field: "password",
+    });
     expect(created).toHaveLength(0);
   });
 });

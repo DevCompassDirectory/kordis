@@ -20,4 +20,6 @@ export { AccountMenu } from "./AccountMenu";
 export type { AccountMenuProps } from "./AccountMenu";
 export { TopBar } from "./TopBar";
 export type { TopBarProps } from "./TopBar";
+export { StickyActionBar } from "./StickyActionBar";
+export type { StickyActionBarProps } from "./StickyActionBar";
 export { ShellProvider, usePageTitle, useShell } from "./shell";

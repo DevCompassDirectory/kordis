@@ -9,10 +9,20 @@
   "member.usedWhat": "de uitnodiging geaccepteerd",
   "pilot.title": "Welkom bij de pilot van Kordis",
   "pilot.1": "Je gebruikt Kordis voor je echte klussen, tot oktober 2027.",
-  "pilot.2": "Voor een bedrijf kost het in die tijd niets. Voor een zzp'er is Kordis altijd gratis.",
+  "pilot.2": "Voor een bedrijf kost het in die tijd niets. Voor een zzp'er is Kordis gratis.",
   "pilot.3": "Je vertelt ons wat werkt en wat niet.",
   "pilot.submit": "Maak je account",
   "pilot.usedWhat": "je account gemaakt",
   "member.crew": "{orgName} levert crew aan andere bedrijven. Als crewlid zet {orgName} je op shifts bij projecten van die bedrijven. Je ziet je shifts in je agenda.",
-  "member.crew.passport": "Na het accepteren vul je je paspoort met je certificaten."
+  "member.crew.passport": "Na het accepteren vul je je paspoort met je certificaten.",
+  "member.access": "Je krijgt toegang als {access}.",
+  "access.planner": "Je maakt projecten, huurt mensen in en rondt dossiers af en legt ze vast.",
+  "access.project_lead": "Je bereidt je eigen projecten voor tot en met de uitkomst. Vastleggen doet een planner of de eigenaar.",
+  "access.employee": "Je ziet je eigen shifts in je agenda en wat je moet tekenen. {orgName} kan je na het accepteren direct op shifts zetten.",
+  "access.crew": "Je ziet je eigen shifts in je agenda, je paspoort, wat je moet tekenen en Berichten.",
+  "member.workRoles": "Je rollen op het werk",
+  "member.crew.other": "Werk je ook voor een andere leverancier? Die ziet niet wat je via {orgName} doet.",
+  "member.summary": "Toegang als {access} bij {orgName}",
+  "pilot.summary": "De pilot van Kordis",
+  "member.ownBusiness.planning": "Je eigen klussen blijven van jou en {orgName} ziet ze niet. Je paspoort ziet {orgName} alleen als je het deelt."
 }
