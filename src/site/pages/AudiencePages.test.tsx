@@ -52,23 +52,27 @@ function rulesHold(container: HTMLElement) {
   );
   // Green and orange only on an outcome of a dossier.
   for (const node of container.querySelectorAll("[class*='outcome-']")) expect(node.closest("[data-outcome]")).not.toBeNull();
-  expect(sectionOrderErrors(layouts(container))).toEqual([]);
+  const blocks = [...container.querySelectorAll<HTMLElement>("main > section[data-layout]")].map((node) => ({
+    layout: node.dataset.layout as SectionLayout,
+    line: node.hasAttribute("data-line"),
+  }));
+  expect(sectionOrderErrors(blocks)).toEqual([]);
 }
 
 describe("the pages per audience", () => {
-  it.each<Page>(["CompaniesPage", "WorkersPage", "CrewPage"])("%s opens with a picture and the primary action, and ends with the closing", async (page) => {
+  it.each<Page>(["WorkersPage", "CrewPage"])("%s opens with a picture and the primary action, and ends with the closing", async (page) => {
     const { container } = await renderPage(page);
     const found = layouts(container);
     expect(found[0]).toBe("hero");
     expect(found.at(-1)).toBe("end");
     expect(container.querySelector("section[data-layout=hero] [data-hero-media]")).not.toBeNull();
     expect(container.querySelector("section[data-layout=hero] [data-cta] a")).toHaveAttribute("href", "/pilot");
-    const place = { CompaniesPage: "companies-end", WorkersPage: "workers-end", CrewPage: "crew-end" }[page];
+    const place = { WorkersPage: "workers-end", CrewPage: "crew-end" }[page as "WorkersPage" | "CrewPage"];
     expect(container.querySelector(`section[data-layout=end] [data-cta=${place}] a`)).toHaveAttribute("href", "/pilot");
     rulesHold(container);
   });
 
-  it.each<Page>(["CompaniesPage", "WorkersPage", "CrewPage"])("%s has its parts without contents beside them", async (page) => {
+  it.each<Page>(["WorkersPage", "CrewPage"])("%s has its parts without contents beside them", async (page) => {
     const { container } = await renderPage(page);
     expect(container.querySelector("[data-parts]")).not.toBeNull();
     expect(container.querySelector("main nav")).toBeNull();
@@ -76,25 +80,76 @@ describe("the pages per audience", () => {
 });
 
 describe("Voor bedrijven (A11)", () => {
-  it("has the blocks of A11 3 in their order", async () => {
+  it("has the blocks of B.20 in their order, in E, with the action at the top and at the end", async () => {
     const { container } = await renderPage("CompaniesPage");
-    expect(layouts(container)).toEqual(["hero", "split", "spotlight", "split", "split-reverse", "quiet", "end"]);
-    expect(container.querySelectorAll("[data-icon-cards=know] li")).toHaveLength(4);
-    expect(parts(container)).toEqual(["afspraak", "uitvraag", "vragen", "stand"]);
+    const { companiesBlocks } = await import("./CompaniesPage");
+    expect(layouts(container)).toEqual(["intro-split", "head", "roles", "two", "head", "end"]);
+    expect(container.querySelector("main > section#week[data-story]")).not.toBeNull();
+    expect(sectionOrderErrors(companiesBlocks)).toEqual([]);
+    expect(container.querySelector("section[data-layout=intro-split] [data-cta=companies-hero] a")).toHaveAttribute("href", "/pilot");
+    expect(container.querySelector("section[data-layout=end] [data-cta=companies-end] a")).toHaveAttribute("href", "/pilot");
+    rulesHold(container);
   });
 
-  it("shows a stand and a button in every picture, never a form, and no quote", async () => {
+  it("switches between Zoals nu and Met Kordis, with both views in the page", async () => {
+    const { container, user } = await renderPage("CompaniesPage");
+    const block = container.querySelector<HTMLElement>("[data-before-after]")!;
+    const now = screen.getByRole("button", { name: "Zoals nu" });
+    const kordis = screen.getByRole("button", { name: "Met Kordis" });
+    expect(now).toHaveAttribute("aria-pressed", "true");
+    expect(block.querySelector("[data-view=now]")).toHaveAttribute("data-shown");
+    expect(block.querySelector("[data-view=next]")).toHaveTextContent("4 van 4 plekken hebben een ja");
+    await user.click(kordis);
+    expect(kordis).toHaveAttribute("aria-pressed", "true");
+    expect(block.dataset.beforeAfter).toBe("next");
+    expect(block.querySelector("[data-view=next]")).toHaveAttribute("data-shown");
+    expect(block.querySelector("[data-view=now]")).not.toHaveAttribute("data-shown");
+  });
+
+  it("tells a week with Festival Zuid in five moments, each with a window or the notifications", async () => {
     const { container } = await renderPage("CompaniesPage");
-    expect(container.querySelector("main input, main textarea, main select, main [data-example=question]")).toBeNull();
-    expect(container.querySelector("[data-example=person-steps]")).toHaveTextContent("Wacht op Mark");
+    const week = container.querySelector<HTMLElement>("section#week")!;
+    expect(within(week).getByRole("heading", { level: 2, name: "Een week met Festival Zuid" })).toBeInTheDocument();
+    const moments = [...week.querySelectorAll<HTMLElement>("[data-moment]")];
+    expect(moments.map((moment) => within(moment).getByRole("heading", { level: 3 }).textContent)).toEqual([
+      "Je zet het project neer",
+      "Een vraag naar je netwerk",
+      "De antwoorden komen binnen",
+      "Je zet ze op hun plek",
+      "Rond, en vastgelegd",
+    ]);
+    expect(moments[0]).toHaveTextContent("Maandag 09:10");
+    expect(moments[4]).toHaveTextContent("Vrijdag 16:00");
+    expect(week.querySelector("[data-window]")).not.toBeNull();
+    expect(week).toHaveTextContent("Alexandra Vlad stuurde 2 namen");
+    expect(container.querySelector("main input, main textarea, main select")).toBeNull();
     expect(container.querySelector("blockquote")).toBeNull();
   });
 
-  it("names a check once, and closes with the action and Inloggen (B.12)", async () => {
+  it("does not repeat the words of Home in its opening and its Herken je dit?", async () => {
     const { container } = await renderPage("CompaniesPage");
-    expect(ownText(container).match(/controle/gi) ?? []).toHaveLength(0);
+    const own = ownText(container);
+    expect(own).not.toContain("Je belt, je appt en je houdt een lijst bij.");
+    expect(own).not.toContain("Zo komt een project rond");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Weet op elk moment wie er komt.");
+  });
+
+  it("shows the four kinds of access with the word toegang, not rol", async () => {
+    const { container } = await renderPage("CompaniesPage");
+    const cards = [...container.querySelectorAll<HTMLElement>("[data-access]")];
+    expect(cards.map((card) => card.dataset.access)).toEqual(["owner", "planner", "lead", "staff"]);
+    expect(cards.map((card) => within(card).getByRole("heading", { level: 3 }).textContent)).toEqual(["Eigenaar", "Planner", "Projectleider", "Medewerker"]);
+    const section = container.querySelector<HTMLElement>("section[data-layout=roles]")!;
+    expect(section.textContent).toMatch(/toegang/);
+    expect(section.textContent).not.toMatch(/\brol(len)?\b/i);
+    expect(cards[2]).toHaveTextContent("alleen de projecten waar hij leider van is");
+  });
+
+  it("names the dossier with its limit and no threat, and closes with Inloggen (B.12)", async () => {
+    const { container } = await renderPage("CompaniesPage");
+    expect(ownText(container)).toContain("Het is een dossier en geen zekerheid.");
+    expect(ownText(container).match(/controle|boete/gi) ?? []).toHaveLength(0);
     const closing = container.querySelector<HTMLElement>("section[data-layout=end]")!;
-    expect(closing.querySelector("[data-cta=companies-end] a")).toHaveAttribute("href", "/pilot");
     expect(within(closing).getByRole("link", { name: "Inloggen" })).toHaveAttribute("href", "/inloggen");
   });
 });

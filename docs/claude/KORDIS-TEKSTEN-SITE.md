@@ -955,26 +955,59 @@ De termijn staat bij Contact, in `site.contact.term`. Deze zinnen gebruiken hem 
 
 | Sleutel | Tekst |
 |---|---|
-| `site.companies.title` | Veertien man op een klus, en van elk weet je waar het op wacht. |
-| `site.companies.lead` | Voor productie, AV, podiumbouw, tenten, verhuur en locaties. Kordis legt per klus vast wat je met je zzp'ers afspreekt, zonder dat je planner er een dagtaak bij krijgt. |
+| `site.companies.title` | Weet op elk moment wie er komt. |
+| `site.companies.lead` | Voor productie, AV, podiumbouw, tenten, verhuur en locaties. Een vraag naar je netwerk, de antwoorden op een plek, en per klus vastgelegd wat je afspreekt. |
 | `site.companies.know.title` | Herken je dit? |
-| `site.companies.know.1` | De afspraak is aan de telefoon gemaakt en staat nergens. |
-| `site.companies.know.2` | Twaalf man op een klus, en voor elk hetzelfde formulier. |
-| `site.companies.know.3` | Een certificaat dat op de dag zelf verlopen blijkt. |
-| `site.companies.know.4` | Iemand vraagt hoe jullie het hebben geregeld, en er is geen map. |
-| `site.companies.do.title` | Wat je doet in Kordis |
-| `site.companies.do.1.title` | De vaste afspraak, een keer |
-| `site.companies.do.1.body` | Prijs en voorwaarden leg je met een zzp'er een keer vast. Daarna staan ze bij elke klus klaar. |
-| `site.companies.do.2.title` | De uitvraag naar je netwerk |
-| `site.companies.do.2.body` | Je stuurt je projecten rond, ieder zegt wat hij kan, en jij wijst toe. Geen rondje bellen. |
-| `site.companies.do.3.title` | De vragen een keer per rol |
-| `site.companies.do.3.body` | Hoe er op een klus gewerkt wordt, is voor alle riggers hetzelfde. Dus beantwoord je het een keer. |
-| `site.companies.do.4.title` | Per persoon een stand en een knop |
-| `site.companies.do.4.body` | Wacht op Mark. Jij: afronden. Compleet. Je hoeft niemand te openen om te zien wat er moet gebeuren. |
-| `site.companies.save.title` | Wat het je scheelt |
-| `site.companies.save.body` | Twaalf mensen in dezelfde rol: een keer elf vragen over het werk, en per persoon bevestigen met twee vragen erbij. Niet twaalf keer een formulier van dertien vragen. |
-| `site.companies.team.title` | Wat je collega's zien |
-| `site.companies.team.body` | De eigenaar en de planner zien alles. Een projectleider ziet alleen de projecten waar hij leider van is, en legt geen dossiers vast: dat blijft bij de planner. |
+| `site.companies.know.lead` | Maandagochtend, en Festival Zuid moet rond. Een bericht in de groep, de antwoorden in een lijst, en een briefje met wie je nog moet bellen. |
+| `site.companies.ba.label` | Bekijk de antwoorden |
+| `site.companies.ba.now` | Zoals nu |
+| `site.companies.ba.kordis` | Met Kordis |
+| `site.companies.ba.sample` | Voorbeeld |
+| `site.companies.ba.now.sr` | Zoals nu: de antwoorden staan in een groepsapp, een lijst in een spreadsheet en een notitie op de telefoon, en niemand weet wie zeker komt. |
+| `site.companies.ba.kordis.sr` | Met Kordis: dezelfde antwoorden op een lijst, per persoon met zijn ja en hoe lang hij de klus vasthoudt. |
+| `site.companies.ba.answers` | Antwoorden |
+| `site.companies.ba.shift` | {role} · {day} · {places} plekken |
+| `site.companies.ba.yes` | ja op {days} |
+| `site.companies.ba.no` | nee op {days} |
+| `site.companies.ba.via` | via {supplier} |
+| `site.companies.ba.holds` | vast tot {until} |
+| `site.companies.ba.busy` | Bezet vanaf {time} |
+| `site.companies.ba.noShort` | nee |
+| `site.companies.ba.count` | {yes} van {places} plekken hebben een ja |
+| `site.companies.ba.sub` | {no} kan niet. {part} kan tot {time}. |
+| `site.companies.ba.notice` | Op {day} krijg je een melding: {names} houden de klus tot {until} vast. |
+| `site.companies.week.title` | Een week met Festival Zuid |
+| `site.companies.week.lead` | Van maandagochtend tot vrijdagmiddag: wat jij doet, en wat Kordis voor je bijhoudt. |
+| `site.companies.week.1.when` | Maandag 09:10 |
+| `site.companies.week.1.title` | Je zet het project neer |
+| `site.companies.week.1.body` | Twee rollen, drie dagen, tien plekken. Je ziet meteen hoeveel mensen je per shift nog nodig hebt. |
+| `site.companies.week.2.when` | Maandag 09:25 |
+| `site.companies.week.2.title` | Een vraag naar je netwerk |
+| `site.companies.week.2.body` | Je kiest wie je vraagt: losse zzp'ers, en Alexandra Vlad met haar eigen ploeg. Iedereen krijgt dezelfde vraag, met de shifts erbij. |
+| `site.companies.week.3.when` | Dinsdag 14:00 |
+| `site.companies.week.3.title` | De antwoorden komen binnen |
+| `site.companies.week.3.body` | Per shift ja of nee. Wie ja zegt, houdt de klus een paar dagen voor je vast. Alexandra stuurt twee namen uit haar ploeg, en jij kiest. |
+| `site.companies.week.4.when` | Woensdag 10:30 |
+| `site.companies.week.4.title` | Je zet ze op hun plek |
+| `site.companies.week.4.body` | Uit de ja's kies je wie er komt. Eerst voorlopig, en vast als je zeker bent. Je eigen personeel plan je er direct bij. |
+| `site.companies.week.5.when` | Vrijdag 16:00 |
+| `site.companies.week.5.title` | Rond, en vastgelegd |
+| `site.companies.week.5.body` | Per persoon een dossier met de uitkomst. De zzp'ers tekenen via een link op hun telefoon. Twaalf mensen in een rol is een keer elf vragen, en per persoon twee. |
+| `site.companies.week.notes` | Meldingen |
+| `site.companies.week.note.yes` | {name} zei ja op {days} |
+| `site.companies.week.note.crew` | {supplier} stuurde {count} namen |
+| `site.companies.week.note.hold` | {name} houdt de klus vast tot {until} |
+| `site.companies.week.note.signed` | {name} heeft getekend |
+| `site.companies.access.title` | Wat je collega's zien |
+| `site.companies.access.lead` | Ieder collega heeft een eigen account en een eigen toegang. Je kiest per persoon wat hij mag. |
+| `site.companies.access.owner.title` | Eigenaar |
+| `site.companies.access.owner.body` | Ziet en beheert alles, ook het abonnement en wie er toegang heeft. |
+| `site.companies.access.planner.title` | Planner |
+| `site.companies.access.planner.body` | Ziet alle projecten, vraagt uit, plant in en legt de dossiers vast. |
+| `site.companies.access.lead.title` | Projectleider |
+| `site.companies.access.lead.body` | Ziet alleen de projecten waar hij leider van is, en plant daar in. Dossiers vastleggen blijft bij de planner. |
+| `site.companies.access.staff.title` | Medewerker |
+| `site.companies.access.staff.body` | Je eigen personeel. Je zet hem direct op een shift, en hij ziet zijn shifts in zijn agenda. Klussen, prijzen en dossiers van anderen ziet hij niet. |
 | `site.companies.proof.title` | Wat je hebt als iemand ernaar vraagt |
 | `site.companies.proof.body` | De bundel: per persoon de afspraken, de antwoorden, de uitkomst en de handtekeningen, in een pdf. Het is een dossier en geen zekerheid. Het laat zien dat je het zorgvuldig hebt gedaan. |
 | `site.companies.free.title` | Je zzp'ers betalen niets |

@@ -205,7 +205,7 @@ describe("SiteFrame", () => {
 });
 
 describe("Terug naar boven", () => {
-  it("is not there at the top, comes after one and a half screens, and takes you back to the content", async () => {
+  it("is not there at the top, comes after three quarters of a screen, and takes you back to the content", async () => {
     stubReducedMotion(true);
     let y = 0;
     const scrollTo = vi.fn();
@@ -223,9 +223,9 @@ describe("Terug naar boven", () => {
       act(() => void fireEvent.scroll(window));
     };
     expect(container.querySelector("[data-back-to-top]")).toBeNull();
-    scroll(1100);
+    scroll(500);
     expect(container.querySelector("[data-back-to-top]")).toBeNull();
-    scroll(1300);
+    scroll(700);
     await user.click(screen.getByRole("button", { name: "Terug naar boven" }));
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "auto" });
     expect(document.activeElement).toBe(screen.getByRole("main"));

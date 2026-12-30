@@ -282,3 +282,25 @@ describe("PilotEnd (B.12, O.14)", () => {
     expect(screen.getByRole("link", { name: "Nieuwsbrief" })).toBeInTheDocument();
   });
 });
+
+describe("BeforeAfter", () => {
+  it("keeps both views in the page and switches which one is shown, without changing the space they take", async () => {
+    const { BeforeAfter } = await import("./BeforeAfter");
+    const { user, container } = renderUi(
+      <BeforeAfter label="Bekijk" nowLabel="Zoals nu" nextLabel="Met Kordis" nowText="Rommel" nextText="Een lijst" now={<p>los</p>} next={<p>rond</p>} />,
+    );
+    const now = container.querySelector<HTMLElement>("[data-view=now]")!;
+    const next = container.querySelector<HTMLElement>("[data-view=next]")!;
+    expect(screen.getByRole("group", { name: "Bekijk" })).toBeInTheDocument();
+    expect(now).toHaveAttribute("data-shown");
+    expect(next.className).toContain("invisible");
+    expect(screen.getByText("Een lijst")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Met Kordis" }));
+    expect(screen.getByRole("button", { name: "Met Kordis" })).toHaveAttribute("aria-pressed", "true");
+    expect(next).toHaveAttribute("data-shown");
+    expect(now.className).toContain("invisible");
+    // Both views stand in the same cell of the grid, so the block keeps one height.
+    expect(now.className).toContain("row-start-1");
+    expect(next.className).toContain("row-start-1");
+  });
+});

@@ -12,11 +12,12 @@ export interface PaneProps {
 }
 
 /** A part that appears at a share of the step: faded in and up when it moves, simply there when it stands still. */
-function At({ p, live, at, className, children }: PaneProps & { at: number; className?: string; children: ReactNode }) {
+function At({ p, live, at, className, outcome, children }: PaneProps & { at: number; className?: string; outcome?: string; children: ReactNode }) {
   const on = p >= at;
   return (
     <div
       data-at={at}
+      data-outcome={outcome}
       data-on={on ? "" : undefined}
       className={cx(className, live && "transition-[opacity,translate] duration-500 ease-[cubic-bezier(.2,.8,.2,1)]", !on && "translate-y-2 opacity-0")}
     >
@@ -36,7 +37,13 @@ export function SetupPane({ p, live }: PaneProps) {
       <div className={label}>{text("site.example.setup.roles")}</div>
       <div className="mb-3.5 flex flex-wrap gap-2">
         {tour.roles.map((role) => (
-          <At key={role.name} p={p} live={live} at={role.at} className="inline-flex flex-col rounded-[10px] bg-surface px-3 py-2 ring-1 ring-inset ring-border-subtle">
+          <At
+            key={role.name}
+            p={p}
+            live={live}
+            at={role.at}
+            className="inline-flex flex-col rounded-[10px] bg-surface px-3 py-2 ring-1 ring-inset ring-border-subtle"
+          >
             <b className="font-[620]">{role.name}</b>
             <small className="text-[12px] text-text-muted">{role.cert}</small>
           </At>
@@ -44,10 +51,18 @@ export function SetupPane({ p, live }: PaneProps) {
       </div>
       <div className={label}>{text("site.example.setup.days")}</div>
       {tour.days.map((day) => (
-        <At key={day.day} p={p} live={live} at={day.at} className="mb-1.5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-0.5 @min-[480px]:grid-cols-[82px_minmax(0,1fr)_auto] rounded-[10px] bg-surface-sunken px-3 py-2.5">
+        <At
+          key={day.day}
+          p={p}
+          live={live}
+          at={day.at}
+          className="mb-1.5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-0.5 @min-[480px]:grid-cols-[82px_minmax(0,1fr)_auto] rounded-[10px] bg-surface-sunken px-3 py-2.5"
+        >
           <b className="font-[640]">{day.day}</b>
           <span className="col-span-2 row-start-2 truncate text-text-secondary @min-[480px]:col-span-1 @min-[480px]:row-start-auto">{day.shift}</span>
-          <span className="text-[12.5px] font-semibold whitespace-nowrap text-interactive">{text("site.example.setup.need", { count: day.count, role: day.role })}</span>
+          <span className="text-[12.5px] font-semibold whitespace-nowrap text-interactive">
+            {text("site.example.setup.need", { count: day.count, role: day.role })}
+          </span>
         </At>
       ))}
       <At p={p} live={live} at={tour.totalAt} className="mt-3 flex items-center justify-between gap-2.5 border-t border-border-faint pt-3 font-semibold">
@@ -62,7 +77,8 @@ export function SetupPane({ p, live }: PaneProps) {
 export function AskPane({ p, live }: PaneProps) {
   const text = useText();
   const answered = tour.answers.filter((answer) => answer.at !== undefined && p >= answer.at).length;
-  const cols = "grid grid-cols-[30px_minmax(0,1fr)_repeat(3,32px)] items-center gap-1.5 @min-[480px]:grid-cols-[30px_minmax(0,1fr)_repeat(3,46px)] @min-[480px]:gap-2.5";
+  const cols =
+    "grid grid-cols-[30px_minmax(0,1fr)_repeat(3,32px)] items-center gap-1.5 @min-[480px]:grid-cols-[30px_minmax(0,1fr)_repeat(3,46px)] @min-[480px]:gap-2.5";
   return (
     <div data-pane="ask">
       <At p={p} live={live} at={0.05} className="mb-2 flex flex-wrap justify-between gap-2.5 font-semibold">
@@ -141,8 +157,19 @@ export function PlanPane({ p, live }: PaneProps) {
               const on = p >= slot.at;
               const isFixed = slot.fixed !== undefined && p >= slot.fixed;
               return (
-                <span key={slot.name + day.day} data-slot={on ? (isFixed ? "fixed" : "provisional") : "open"} className="relative grid min-h-[50px] overflow-hidden rounded-[9px] [&>*]:[grid-area:1/1]">
-                  <span className={cx("flex items-center rounded-[9px] px-2.5 text-[12.5px] text-text-muted ring-1 ring-inset ring-border-subtle", openStripes, live && "transition-opacity duration-300", on && "opacity-0")}>
+                <span
+                  key={slot.name + day.day}
+                  data-slot={on ? (isFixed ? "fixed" : "provisional") : "open"}
+                  className="relative grid min-h-[50px] overflow-hidden rounded-[9px] [&>*]:[grid-area:1/1]"
+                >
+                  <span
+                    className={cx(
+                      "flex items-center rounded-[9px] px-2.5 text-[12.5px] text-text-muted ring-1 ring-inset ring-border-subtle",
+                      openStripes,
+                      live && "transition-opacity duration-300",
+                      on && "opacity-0",
+                    )}
+                  >
                     {text("site.example.state.open")}
                   </span>
                   <span
@@ -191,7 +218,13 @@ export function DossierPane({ p, live }: PaneProps) {
         </div>
       </div>
       {/* An outcome of a dossier: one of the places where green belongs. */}
-      <At p={p} live={live} at={d.outcomeAt} className="my-2.5 grid gap-0.5 rounded-[10px] bg-outcome-independent-bg px-3 py-2.5 ring-1 ring-inset ring-outcome-independent-br">
+      <At
+        p={p}
+        live={live}
+        at={d.outcomeAt}
+        outcome="independent"
+        className="my-2.5 grid gap-0.5 rounded-[10px] bg-outcome-independent-bg px-3 py-2.5 ring-1 ring-inset ring-outcome-independent-br"
+      >
         <b className="font-[680] text-outcome-independent-fg">{text("site.home.dossier.outcome.independent")}</b>
         <span className="text-[12.5px] text-text-secondary">{text("site.home.dossier.independent")}</span>
       </At>

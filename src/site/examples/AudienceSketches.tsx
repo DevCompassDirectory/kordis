@@ -1,19 +1,4 @@
-import {
-  BadgeCheck,
-  Building2,
-  CalendarCheck,
-  ClipboardList,
-  Crown,
-  Eye,
-  FolderKanban,
-  HardHat,
-  IdCard,
-  Lock,
-  type LucideIcon,
-  Network,
-  User,
-  Users,
-} from "lucide-react";
+import { BadgeCheck, Building2, ClipboardList, Eye, FolderKanban, IdCard, Lock, type LucideIcon, Network, User, Users } from "lucide-react";
 import { cx } from "~/core/ui";
 import { SketchFigure, card, soft } from "./CoreSketch";
 
@@ -69,7 +54,12 @@ export function VisibleSketch() {
       <div className="flex flex-col gap-2">
         {rows.map((visible, index) => (
           <div key={index} className={cx(card, "flex items-center gap-3 py-2", !visible && "border-dashed opacity-60")}>
-            <span className={cx("grid size-7 place-items-center rounded-lg", visible ? "bg-interactive-subtle text-interactive" : "bg-border-subtle text-text-muted")}>
+            <span
+              className={cx(
+                "grid size-7 place-items-center rounded-lg",
+                visible ? "bg-interactive-subtle text-interactive" : "bg-border-subtle text-text-muted",
+              )}
+            >
               {visible ? <Eye size={14} strokeWidth={2} /> : <Lock size={14} strokeWidth={2} />}
             </span>
             <span className={cx(soft, "flex-1")} style={{ maxWidth: `${70 - index * 5}%` }} />
@@ -77,74 +67,6 @@ export function VisibleSketch() {
         ))}
       </div>
     </SketchFigure>
-  );
-}
-
-/**
- * A11, Wat het je scheelt: twelve people in a role, as twelve times thirteen questions against once
- * eleven and twice per person. Only the two numbers, which the text says in words.
- */
-export function SavingsDiagram() {
-  const before = 12 * 13;
-  const after = 11 + 12 * 2;
-  return (
-    <figure data-diagram="savings" aria-hidden="true" className={diagram}>
-      <div className="flex flex-col gap-5">
-        {[
-          { value: before, tone: "bg-border-strong" },
-          { value: after, tone: "bg-interactive" },
-        ].map(({ value, tone }) => (
-          <div key={value} className="flex items-center gap-4">
-            <span className="h-9 flex-1">
-              <span className={cx("block h-full rounded-lg", tone)} style={{ width: `${(value / before) * 100}%` }} />
-            </span>
-            <span className="w-14 text-right text-[28px] leading-none font-[650] tracking-[-0.02em] tabular-nums">{value}</span>
-          </div>
-        ))}
-        <div className="grid grid-cols-12 gap-1.5 pt-1">
-          {Array.from({ length: 12 }, (_, index) => (
-            <span key={index} className="grid aspect-square place-items-center rounded-full bg-interactive-subtle text-interactive">
-              <User size={12} strokeWidth={2} />
-            </span>
-          ))}
-        </div>
-      </div>
-    </figure>
-  );
-}
-
-/** A11, Wat je collega's zien: the owner and the planner every project, a project lead only his own. */
-export function RolesDiagram() {
-  const roles: Array<{ icon: LucideIcon; own: boolean[] }> = [
-    { icon: Crown, own: [true, true, true] },
-    { icon: CalendarCheck, own: [true, true, true] },
-    { icon: HardHat, own: [true, false, false] },
-  ];
-  return (
-    <figure data-diagram="roles" aria-hidden="true" className={diagram}>
-      <div className="flex flex-col gap-3">
-        {roles.map(({ icon: Icon, own }, index) => (
-          <div key={index} className="flex items-center gap-3">
-            <span className="grid size-10 flex-none place-items-center rounded-[10px] bg-interactive text-on-interactive">
-              <Icon size={18} strokeWidth={1.75} />
-            </span>
-            <div className="grid flex-1 grid-cols-3 gap-2">
-              {own.map((sees, project) => (
-                <span
-                  key={project}
-                  className={cx(
-                    "flex h-10 items-center justify-center rounded-lg border",
-                    sees ? "border-interactive/40 bg-interactive-subtle text-interactive" : "border-dashed border-border-default text-text-muted",
-                  )}
-                >
-                  {sees ? <FolderKanban size={15} strokeWidth={2} /> : <Lock size={14} strokeWidth={2} />}
-                </span>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-    </figure>
   );
 }
 
@@ -170,7 +92,12 @@ export function LayersDiagram() {
                     you ? "max-w-[260px] border-2 border-interactive bg-interactive-subtle" : "max-w-[260px] border-border-subtle bg-surface",
                   )}
                 >
-                  <span className={cx("grid size-8 flex-none place-items-center rounded-lg", you ? "bg-interactive text-on-interactive" : "bg-interactive-subtle text-interactive")}>
+                  <span
+                    className={cx(
+                      "grid size-8 flex-none place-items-center rounded-lg",
+                      you ? "bg-interactive text-on-interactive" : "bg-interactive-subtle text-interactive",
+                    )}
+                  >
                     <Icon size={16} strokeWidth={1.75} />
                   </span>
                   <span className={cx(soft, "flex-1")} />

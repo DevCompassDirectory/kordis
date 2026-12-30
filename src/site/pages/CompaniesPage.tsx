@@ -1,106 +1,87 @@
-import { CalendarX, Copy, FolderSearch, PhoneOff, ListChecks, Send, FileSignature, MousePointerClick } from "lucide-react";
+import { FolderKanban, HardHat, KeyRound, UserCog } from "lucide-react";
 import { useText } from "~/core/i18n/useText";
-import { FeatureParts } from "~/site/blocks/FeatureParts";
-import { Section } from "~/site/blocks/Section";
-import { AppExample } from "~/site/examples/AppExample";
-import { RolesDiagram, SavingsDiagram } from "~/site/examples/AudienceSketches";
-import { CoreSketch } from "~/site/examples/CoreSketch";
 import { PilotEnd } from "~/site/blocks/PilotEnd";
+import { Reveal } from "~/site/blocks/Reveal";
+import { Section, type SectionBlock } from "~/site/blocks/Section";
+import { SiteWindow } from "~/site/examples/SiteWindow";
+import { eProject } from "~/site/examples/fixtures";
 import { PrimaryCta } from "~/site/frame/PrimaryCta";
 import { SiteFrame } from "~/site/frame/SiteFrame";
-import { IconCards } from "./audience/IconCards";
+import { BundleStack } from "~/site/pages/core/BundleStack";
+import { AskPane } from "~/site/pages/home/panes";
 import { sitePageMeta } from "~/site/seo";
+import { AnswersBeforeAfter } from "./companies/Answers";
+import { PlannerWeek } from "./companies/PlannerWeek";
 
 /** The title, the description and the fixed address (ARCHITECTUUR 3.33). */
 export function meta() {
   return sitePageMeta("forCompanies");
 }
 
-// A11 Voor bedrijven: the story of Functies from the day of a planner. Built as the other pages per
-// audience: the opening with an example, then the blocks of A11 3 in their order, the steps as parts
-// with text and picture switching sides, and the closing. Every picture shows a stand and a button,
-// not a form (A11 8). The check is named once, in Wat je hebt als iemand ernaar vraagt.
+/** The blocks of the page in their order, so the test can check them against the rules of E. */
+export const companiesBlocks: SectionBlock[] = [
+  "intro-split",
+  { layout: "head", line: true },
+  // Een week met Festival Zuid is a scroll story (PlannerWeek), a section of its own with a line above it.
+  { layout: "roles", line: true },
+  "two",
+  { layout: "head", line: true },
+  "end",
+];
+
+const access = [
+  { key: "owner", icon: KeyRound },
+  { key: "planner", icon: UserCog },
+  { key: "lead", icon: FolderKanban },
+  { key: "staff", icon: HardHat },
+] as const;
+
+// A11 Voor bedrijven in E (O.24): the story of planning and agreements from the day of a planner, built like
+// the module pages. The opening with Uitvragen, Herken je dit? as a switch between Zoals nu and Met Kordis
+// (c-ba in home E), a week with Festival Zuid that follows the scroll (PlannerWeek), what colleagues see with the
+// four kinds of access (toegang: what someone may do; a rol is a task on a project), the bundle with its limit
+// and no threat, that zzp'ers pay nothing, and the closing. Nothing that is not built (ARCHITECTUUR 3.148).
 export default function CompaniesPage() {
   const text = useText();
   return (
     <SiteFrame page="companies">
       <Section
-        layout="hero"
+        layout="intro-split"
         title={text("site.companies.title")}
         lead={text("site.companies.lead")}
         actions={<PrimaryCta size="lg" placement="companies-hero" />}
-        media={<AppExample name="project-dossiers" animate />}
-      />
-
-      <Section
-        layout="split"
-        title={text("site.companies.know.title")}
-        below={
-          <IconCards
-            name="know"
-            cards={[
-              { icon: PhoneOff, text: text("site.companies.know.1") },
-              { icon: Copy, text: text("site.companies.know.2") },
-              { icon: CalendarX, text: text("site.companies.know.3") },
-              { icon: FolderSearch, text: text("site.companies.know.4") },
-            ]}
-          />
+        media={
+          <SiteWindow title={eProject.name} side="projects">
+            <AskPane p={1} live={false} />
+          </SiteWindow>
         }
       />
 
-      <div className="mx-auto max-w-[1120px] px-6 pt-[60px] md:pt-[88px]">
-        <h2 className="m-0 text-[clamp(28px,3.6vw,40px)] leading-[1.1] font-[650] tracking-[-0.03em]">{text("site.companies.do.title")}</h2>
-      </div>
-      <FeatureParts
-        toc={false}
-        parts={[
-          {
-            anchor: "afspraak",
-            name: "terms",
-            icon: FileSignature,
-            title: text("site.companies.do.1.title"),
-            text: text("site.companies.do.1.body"),
-            visual: <AppExample name="terms-headline" />,
-          },
-          {
-            anchor: "uitvraag",
-            name: "inquiry",
-            icon: Send,
-            title: text("site.companies.do.2.title"),
-            text: text("site.companies.do.2.body"),
-            visual: <CoreSketch name="inquiry" />,
-          },
-          {
-            anchor: "vragen",
-            name: "questions",
-            icon: ListChecks,
-            title: text("site.companies.do.3.title"),
-            text: text("site.companies.do.3.body"),
-            visual: <AppExample name="outcomes" />,
-          },
-          {
-            anchor: "stand",
-            name: "steps",
-            icon: MousePointerClick,
-            title: text("site.companies.do.4.title"),
-            text: text("site.companies.do.4.body"),
-            visual: <AppExample name="person-steps" />,
-          },
-        ]}
-      />
+      <Section layout="head" line title={text("site.companies.know.title")} lead={text("site.companies.know.lead")}>
+        <AnswersBeforeAfter />
+      </Section>
 
-      <Section layout="spotlight" title={text("site.companies.save.title")} lead={text("site.companies.save.body")} media={<SavingsDiagram />} />
+      <PlannerWeek />
 
-      <Section layout="split" title={text("site.companies.team.title")} lead={text("site.companies.team.body")} media={<RolesDiagram />} />
+      <Section layout="roles" line title={text("site.companies.access.title")} lead={text("site.companies.access.lead")}>
+        {access.map(({ key, icon: Icon }, index) => (
+          <article
+            key={key}
+            data-access={key}
+            className="border-b border-border-subtle py-6 sm:pr-6 lg:border-b-0 lg:border-l lg:px-6 lg:first:border-l-0 lg:first:pl-0"
+          >
+            <Reveal delay={index * 90}>
+              <Icon aria-hidden="true" size={22} strokeWidth={1.6} className="mb-2 text-interactive" />
+              <h3 className="m-0 mb-1.5 text-[18px] font-semibold">{text(`site.companies.access.${key}.title`)}</h3>
+              <p className="m-0 max-w-[40ch] text-[15px] leading-[1.55] text-text-secondary">{text(`site.companies.access.${key}.body`)}</p>
+            </Reveal>
+          </article>
+        ))}
+      </Section>
 
-      <Section
-        layout="split-reverse"
-        title={text("site.companies.proof.title")}
-        lead={text("site.companies.proof.body")}
-        media={<CoreSketch name="bundle" />}
-      />
+      <Section layout="two" title={text("site.companies.proof.title")} lead={text("site.companies.proof.body")} media={<BundleStack />} />
 
-      <Section layout="quiet" title={text("site.companies.free.title")} lead={text("site.companies.free.body")} />
+      <Section layout="head" line title={text("site.companies.free.title")} lead={text("site.companies.free.body")} />
 
       <PilotEnd placement="companies-end" />
     </SiteFrame>

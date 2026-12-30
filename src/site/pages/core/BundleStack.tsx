@@ -18,7 +18,12 @@ export function BundleStack() {
   const ref = useRef<HTMLDivElement>(null);
   const seq = useSeq(ref);
   return (
-    <figure data-bundle="" role="img" aria-label={text("site.core.bundle.label")} className="m-0 grid place-items-center rounded-[18px] bg-surface-tint px-6 py-10">
+    <figure
+      data-bundle=""
+      role="img"
+      aria-label={text("site.core.bundle.label")}
+      className="m-0 grid place-items-center rounded-[18px] bg-surface-tint px-6 py-10"
+    >
       <div ref={ref} data-seq={seq} className="relative grid h-[350px] w-full max-w-[300px]">
         {bundleParts.map((part, index) => (
           <div
@@ -30,7 +35,10 @@ export function BundleStack() {
             <div className="flex items-center justify-between gap-2">
               <b className="text-[13.5px] font-semibold">{text(`site.core.bundle.part.${part}` as TextKey)}</b>
               {part === "outcome" && (
-                <span className="rounded-full border border-outcome-independent-br bg-outcome-independent-bg px-2 py-0.5 text-[11.5px] font-semibold text-outcome-independent-fg">
+                <span
+                  data-outcome="independent"
+                  className="rounded-full border border-outcome-independent-br bg-outcome-independent-bg px-2 py-0.5 text-[11.5px] font-semibold text-outcome-independent-fg"
+                >
                   {text("site.home.dossier.outcome.independent")}
                 </span>
               )}
