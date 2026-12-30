@@ -17,7 +17,6 @@ import { setSupabaseForTest } from "~/core/data/supabase";
 import JobPage from "~/modules/jobs/pages/JobPage";
 import {
   chainAnswered,
-  difference,
   emptyChainAnswers,
   pointsAtClient,
   projectChainFrom,
@@ -54,9 +53,6 @@ const link = (extra: Record<string, unknown> = {}) => ({
   worker_org_name: "Anna Licht",
   starts_on: "2099-06-11",
   ends_on: "2099-06-12",
-  rate_cents: 2800,
-  rate_unit: "hour",
-  hours_per_day: null,
   role_names: ["Stagehand"],
   missing_required_certificates: 1,
   has_locked_dossier: false,
@@ -83,16 +79,12 @@ const chain = {
           depth: 2,
           worker_name: "Mo Peters",
           worker_org_name: null,
-          rate_cents: 20000,
-          rate_unit: "day",
-          hours_per_day: 8,
           missing_required_certificates: 0,
           has_locked_dossier: true,
         }),
       ],
     },
   ],
-  referrals: [],
 };
 
 function functions() {
@@ -316,27 +308,6 @@ afterEach(() => {
 });
 
 describe("de regels van een keten", () => {
-  it("het verschil alleen bij dezelfde eenheid, en bij een dagprijs dezelfde uren", () => {
-    expect(
-      difference(
-        { cents: 3500, unit: "hour", hoursPerDay: null },
-        { cents: 2800, unit: "hour", hoursPerDay: null },
-      ),
-    ).toEqual({ cents: 700, unit: "hour" });
-    expect(
-      difference(
-        { cents: 3500, unit: "hour", hoursPerDay: null },
-        { cents: 20000, unit: "day", hoursPerDay: 8 },
-      ),
-    ).toBeNull();
-    expect(
-      difference(
-        { cents: 30000, unit: "day", hoursPerDay: 10 },
-        { cents: 20000, unit: "day", hoursPerDay: 8 },
-      ),
-    ).toBeNull();
-  });
-
   it("de melding komt bij leiding van het bedrijf erboven, ook als het per onderdeel verschilt; verstuurd wordt alleen met een antwoord", () => {
     const a = emptyChainAnswers();
     expect(chainAnswered({ ...a, contract: "self" })).toBe(false);
@@ -366,14 +337,14 @@ describe("de regels van een keten", () => {
 });
 
 describe("E4.5 Keten", () => {
-  it("de boom met per schakel de prijs, het verschil, een aantal en ja of nee; nooit een uitkomst", async () => {
+  it("de boom met de prijs van de eigen klus, en per schakel een aantal en ja of nee; nooit een uitkomst en geen prijs van een schakel (3.161)", async () => {
     openCompany("/projecten/p1/keten");
     const tree = (await screen.findByText("Via Sven de Vries")).closest(
       "section",
     )!;
     const anna = tree.querySelector('[data-chain-link="b2"]') as HTMLElement;
-    expect(within(anna).getByText(/€\s?28,00 per uur/)).toBeTruthy();
-    expect(within(anna).getByText(/Verschil: €\s?7,00 per uur/)).toBeTruthy();
+    expect(within(tree.querySelector("[data-chain-own]") as HTMLElement).getByText(/€\s?35,00 per uur/)).toBeTruthy();
+    expect(anna.textContent).not.toMatch(/€|Verschil/);
     expect(
       within(anna).getByText("1 vereist certificaat ontbreekt"),
     ).toBeTruthy();
@@ -382,8 +353,7 @@ describe("E4.5 Keten", () => {
     ).toBeTruthy();
     const mo = tree.querySelector('[data-chain-link="b3"]') as HTMLElement;
     expect(anna.contains(mo)).toBe(true);
-    expect(within(mo).getByText(/per dag van 8 uur/)).toBeTruthy();
-    expect(within(mo).getByText(/De eenheden verschillen/)).toBeTruthy();
+    expect(mo.textContent).not.toMatch(/€|per dag/);
     expect(within(mo).getByText("Heeft een vastgelegd dossier")).toBeTruthy();
     expect(document.body.textContent).not.toMatch(
       /Zelfstandig|Aandachtspunten|Twijfel|marge/i,
@@ -403,7 +373,7 @@ describe("E4.5 Keten", () => {
     expect(await screen.findByRole("heading", { name: "Keten" })).toBeTruthy();
     document.body.innerHTML = "";
     openCompany("/projecten/p1/dossiers", {
-      project_chain: { roots: [], referrals: [] },
+      project_chain: { roots: [] },
     });
     expect(
       await screen.findByRole("heading", { name: "Documenten" }),

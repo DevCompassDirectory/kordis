@@ -991,11 +991,6 @@ create table bookings (
   intake_confirmed_id uuid references profile_intakes(id),   -- snelle route: de intake die de
   intake_confirmed_at timestamptz,                           -- werkende bij deze klus bevestigde
 
-  -- bemiddeling: aanbrenger zonder schakel in de keten (5.4)
-  referred_by_org_id uuid references organizations(id),
-  referral_fee_cents integer,
-  referral_fee_unit  text check (referral_fee_unit in ('hour', 'day', 'fixed', 'percent')),
-  referral_fee_payer text check (referral_fee_payer in ('hiring_org', 'worker')),
 
   state             booking_state not null default 'draft',
   invited_at        timestamptz,
@@ -1012,9 +1007,6 @@ create table bookings (
   check (worker_profile_id is not null or worker_org_id is not null or invite_email is not null),
   check (parent_booking_id is null or parent_booking_id <> id),
 
-  -- een boeking is of een schakel in een keten, of bemiddeld, nooit allebei
-  check (referred_by_org_id is null or chain_kind = 'direct'),
-  check (referred_by_org_id is not null or referral_fee_cents is null),
 
   -- zonder afspraken gaat er niets de deur uit
   check (state = 'draft' or terms_set_id is not null),
@@ -1110,25 +1102,13 @@ create trigger bookings_no_cycle
   execute function assert_no_booking_cycle();
 ```
 
-### 5.4 De twee vormen van tussenkomst
+### 5.4 Onderaanneming, geen bemiddeling
 
-Iemand die een zzp'er aanbrengt bij een klant doet juridisch één van twee dingen, en die zien er in de praktijk hetzelfde uit. Het schema dwingt de keuze af, want de gevolgen verschillen volledig.
+Iemand die een zzp'er meeneemt op een klus, neemt het werk aan en huurt die persoon zelf in: onderaanneming. In de data is dat `parent_booking_id` met `chain_kind = 'subcontract'`. Elke schakel heeft een eigen volledig dossier en een eigen set afspraken; de tussenpersoon is opdrachtgever en draagt het risico.
 
-| | **Onderaanneming** | **Bemiddeling** |
-|---|---|---|
-| Wie contracteert de zzp'er | De tussenpersoon | De klant, rechtstreeks |
-| In de data | `parent_booking_id` + `chain_kind = 'subcontract'` | Losse boeking + `referred_by_org_id` |
-| Marge | Verschil tussen de prijzen in de twee sets afspraken | `referral_fee_cents`, apart gefactureerd |
-| Wie draagt het risico | De tussenpersoon, de fiscus klopt éérst bij hem aan | De klant |
-| Dossierplicht | Elke schakel een eigen volledig dossier | Eén dossier, klant en zzp'er |
+**Bemiddeling staat niet meer in het schema** (ARCHITECTUUR 3.161, migratie 0117). Tot 0117 kon een boeking een aanbrenger en een vergoeding dragen (`referred_by_org_id`, `referral_fee_*`). Geen scherm vulde die in, de aanbrenger kon de boeking niet lezen en Kordis houdt geen gewerkte uren bij, dus niets was na te gaan. Wie mensen regelt en daarvoor rekent, zet Crew leveren aan. Rechtstreeks contracteren blijft een uitweg in het dossier (`contract_directly`), zonder vergoeding.
 
-Voorbeeld van de tweede vorm: de klant betaalt €375 per dag, de zzp'er ontvangt €350, de aanbrenger houdt €25. Dat wordt vastgelegd als een gewone boeking met een set afspraken met een dagprijs van 35000 cent, plus `referred_by_org_id` en `referral_fee_cents = 2500`.
-
-**Beide vormen zijn volledig transparant voor alle partijen in de boeking.** Principe 5 kent hier geen uitzondering: verborgen marge is het smeermiddel van foute constructies, en de bemiddelingsvergoeding is dus zichtbaar voor de zzp'er én de klant. Het product biedt geen manier om hem te verbergen.
-
-Dit is geen randgeval maar een kernroute: principe 11 noemt "rechtstreeks contracteren met transparante bemiddelingsvergoeding" als eerste nette uitweg bij een rode uitkomst. De tool moet die uitweg dus kunnen vastleggen.
-
-**Het schema registreert de vergoeding en handelt hem niet af.** Kordis zet geen tarieven en verwerkt geen betalingen tussen partijen (principe 6), dat is precies het feitencomplex waarop Temper en Helpling als uitzendbureau zijn geherkwalificeerd. Vastleggen mag, faciliteren niet.
+**Wat het bedrijf erboven van een schakel ziet** staat in 10.4: geen prijs. Wat A aan B betaalt, is de afspraak tussen A en B.
 
 **De Waadi-poort geldt ook hier.** Wijzen de antwoorden erop dat de zzp'er onder leiding en toezicht van de eindklant werkt, dan is het geen onderaanneming maar terbeschikkingstelling, en leest de tool `organizations.lending_status` van de tussenpersoon. Dat is MASTERPLAN 4.7, en het geldt onverkort voor de eigen organisatie van de eigenaar van dit product.
 
@@ -3416,7 +3396,6 @@ create policy bookings_delete on bookings
 
 revoke update on bookings from authenticated;
 grant update (starts_on, ends_on, work_country_code, terms_set_id,
-              referred_by_org_id, referral_fee_cents, referral_fee_unit, referral_fee_payer,
               response_deadline, invite_email, invite_name)
   on bookings to authenticated;
 
@@ -3533,9 +3512,9 @@ Geen klus en niet gedeeld, dan geen inzage. Een opdrachtgever kan dus niet het p
 
 ### 10.4 De ketengrens: de scherpste regel in het schema
 
-Principe 5 zegt: openheid in ketens, met de marges zichtbaar voor wie het risico draagt. Principe 10 zegt: uitkomsten zijn alleen van de partijen in die keten, met een bewuste uitzondering voor een ontbrekend vereist certificaat.
+Principe 5 zegt: openheid in ketens, elke schakel zijn eigen dossier en zijn eigen bevestigde afspraak. Principe 10 zegt: uitkomsten zijn alleen van de partijen in die keten, met een bewuste uitzondering voor een ontbrekend vereist certificaat.
 
-Die twee samen betekenen: de eindopdrachtgever mag van de sub-boekingen onder zijn eigen boeking **de prijs en het aantal ontbrekende vereiste certificaten** zien, maar **niet het dossier, niet de antwoorden, niet de overige afspraken en niet het paspoort.**
+Die twee samen betekenen: de eindopdrachtgever mag van de sub-boekingen onder zijn eigen boeking **de naam, de rollen, de dagen en het aantal ontbrekende vereiste certificaten** zien, maar **niet de prijs, niet het dossier, niet de antwoorden, niet de overige afspraken en niet het paspoort.** De prijs viel weg in 0117 (ARCHITECTUUR 3.161): wat A aan B betaalt, is de afspraak tussen A en B, en A maakt dat dossier. Het codeblok hieronder is de vorm uit 0056; 0117 haalt `rate_cents`, `rate_unit` en `hours_per_day` eruit.
 
 RLS werkt per rij, niet per kolom. De oplossing is dus geen policy op `bookings` maar een functie die alleen de toegestane kolommen teruggeeft, voor de hele keten onder een boeking:
 
@@ -3590,14 +3569,14 @@ language sql stable security definer set search_path = public as $$
 $$;
 ```
 
-De eindopdrachtgever krijgt dus een getal, "een vereist certificaat ontbreekt", en de prijs van elke schakel. Hij krijgt niet te zien welk certificaat, en niets uit het dossier van B. Sinds 2.1 ziet hij wel of B een vastgelegd dossier heeft: ja of nee, zonder uitkomst. Zo kan het bedrijf bovenaan zien of elke schakel zijn zaken regelt, zonder dat het een oordeel over een ander te zien krijgt.
+De eindopdrachtgever krijgt dus een getal, "een vereist certificaat ontbreekt", en geen prijs van een schakel. Hij krijgt niet te zien welk certificaat, en niets uit het dossier van B. Sinds 2.1 ziet hij wel of B een vastgelegd dossier heeft: ja of nee, zonder uitkomst. Zo kan het bedrijf bovenaan zien of elke schakel zijn zaken regelt, zonder dat het een oordeel over een ander te zien krijgt.
 
 - **Alleen wie de bovenliggende boeking beheert, mag de keten eronder opvragen.** Dat is eigenaar, planner of de projectleider van dat project. Een collega zonder die rol krijgt een lege lijst.
 - **Elke schakel ziet omlaag, niemand ziet omhoog.** A vraagt de keten onder zijn eigen sub-boekingen op dezelfde manier op. B ziet niet wat A van het eindbedrijf krijgt, tenzij A dat zelf in de opdrachtbevestiging zet.
-- **Van de afspraken gaat alleen de prijs mee**: het bedrag, de eenheid en bij een dagprijs de uren. Toeslagen, reizen en verblijf van een schakel verder blijven van die schakel.
+- **Van de afspraken van een schakel gaat niets mee** (sinds 0117). Tot 0117 ging de prijs mee: het bedrag, de eenheid en bij een dagprijs de uren. De eigen klus van het bedrijf houdt zijn prijs in `project_chain`.
 - **De rollen in een keten zijn van de hoofdopdrachtnemer.** Hij zet ze zelf op het project (6.1). Het eindbedrijf ziet de namen in deze functie, en leest de rol, de eisen en de antwoorden niet.
 - **De vereiste certificaten zijn die van alle rollen van de schakel samen** (6.1), en alleen geaccepteerde schakels tellen mee.
-- **De tab Keten leest `project_chain`** (migratie 0056): per geaccepteerde boeking van het eigen bedrijf met mensen eronder de eigen klus, en daaronder `chain_for_booking`, dat sinds 0056 ook de naam en de onderneming van de schakel geeft. Daarnaast de bemiddelingen op het project. Zonder het recht om het project te beheren geeft de functie niets. Het antwoord op leiding en toezicht zit er niet in: dat is van de hoofdopdrachtnemer.
+- **De tab Keten leest `project_chain`** (migratie 0056): per geaccepteerde boeking van het eigen bedrijf met mensen eronder de eigen klus, en daaronder `chain_for_booking`, dat sinds 0056 ook de naam en de onderneming van de schakel geeft. Sinds 0117 zonder prijs van een schakel en zonder bemiddelingen; alleen de eigen klus heeft zijn prijs (3.161). Zonder het recht om het project te beheren geeft de functie niets. Het antwoord op leiding en toezicht zit er niet in: dat is van de hoofdopdrachtnemer.
 
 ### 10.5 Realtime: gebeurtenissen, nooit inhoud
 
@@ -4629,7 +4608,7 @@ Wat de kern daarvoor wel al doet:
 
 **Een standaardprijs of een voorbeeldbedrag.** Kordis stelt nooit een prijs of een voorwaarde voor (5.9, principe 6).
 
-**Verborgen marges.** Er is geen veld om een bemiddelingsvergoeding of een ketenmarge onzichtbaar te maken voor een van de partijen, en dat komt er ook niet (5.4, principe 5).
+**Prijzen in een keten.** Elke schakel ziet de prijs van zijn eigen afspraak. Het bedrijf erboven ziet niet wat een schakel aan zijn mensen betaalt: dat is de afspraak tussen die twee, met een eigen dossier (5.4, 10.4, ARCHITECTUUR 3.161). Bemiddeling staat sinds 0117 niet meer in het schema.
 
 **Publieke risicolabels.** Er bestaat geen kolom die een uitkomst op een profiel plakt, en die komt er ook niet. Principe 10: anders vult niemand nog eerlijk een checklist in.
 

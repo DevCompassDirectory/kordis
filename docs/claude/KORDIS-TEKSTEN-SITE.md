@@ -514,7 +514,7 @@ Elk onderdeel heeft een eigen anker (`site/anchors.ts`), in deze volgorde: `pasp
 | `site.core.abroad.title` | Buitenland |
 | `site.core.abroad.body` | Voor zes landen zegt Kordis per klus wat er geregeld moet zijn, door wie en voor wanneer, met de bron erbij. Waar de regels te veel van de situatie afhangen, zeggen we dat eerlijk: dan staat er dat je het zelf nagaat, en bij welke instantie. |
 | `site.core.chain.title` | Ketens |
-| `site.core.chain.body` | Brengt een zzp'er zijn eigen mensen mee, of levert een crew-leverancier ze, dan is hij hun opdrachtgever. Elke schakel heeft zijn eigen afspraken en zijn eigen dossier. Jij ziet wie er via hem op je project staan, in welke rol en voor welke prijs, en of er een vereist certificaat ontbreekt. Hun dossier en hun paspoort zie je niet. |
+| `site.core.chain.body` | Brengt een zzp'er zijn eigen mensen mee, of levert een crew-leverancier ze, dan is hij hun opdrachtgever. Elke schakel heeft zijn eigen afspraken en zijn eigen dossier. Jij ziet wie er via hem op je project staan, in welke rol, en of er een vereist certificaat ontbreekt. Wat hij hen betaalt, hun dossier en hun paspoort zie je niet. |
 | `site.core.documents.title` | Documenten laten tekenen |
 | `site.core.documents.body` | Een instructie of een huisregel die iedereen op het project moet tekenen: je voegt hem een keer toe. Wie later bij het project komt, krijgt hem ook. Je ziet wie al heeft getekend. |
 | `site.core.bundle.title` | De bundel |

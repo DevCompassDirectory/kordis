@@ -69,7 +69,7 @@ function open(
       admin_step: "none",
       project_detail: [project],
       project_abroad: { active: false, countries: [], people: [] },
-      project_chain: { roots: [], referrals: [] },
+      project_chain: { roots: [] },
     },
   });
   const router = createMemoryRouter(

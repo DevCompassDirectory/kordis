@@ -398,7 +398,7 @@ Stap 1 is een lijst om te lezen, met een knop eronder (DOSSIER 3.4, ARCHITECTUUR
 | `dossier.decision.cancelled` | Afzien |
 | `dossier.decision.cancelled.body` | Deze inhuur gaat niet door. |
 | `dossier.decision.contract_directly` | Rechtstreeks contracteren |
-| `dossier.decision.contract_directly.body` | Jullie contracteren {name} zelf, met een bemiddelingsvergoeding die voor iedereen zichtbaar is. |
+| `dossier.decision.contract_directly.body` | Jullie contracteren {name} zelf. |
 | `dossier.decision.proceed` | Toch doorgaan |
 | `dossier.decision.by` | {name} op {date} |
 | `dossier.doubt.choose` | Kies een weg |

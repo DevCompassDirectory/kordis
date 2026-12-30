@@ -394,10 +394,6 @@ De volle weergave van `TermsSummary` zet de prijs groot bovenaan en de rest in r
 | `terms.summary.payment` | Binnen {days} dagen |
 | `terms.summary.origin.standing` | Dit is jullie vaste afspraak {name}, getekend op {date}. |
 | `terms.summary.origin.deviates` | Voor deze klus wijkt dit af van jullie vaste afspraak. |
-| `terms.summary.referral` | {orgName} krijgt voor het bemiddelen {amount}. Dat betaalt {payer}. |
-| `terms.summary.referral.payer.hiring_org` | de opdrachtgever |
-| `terms.summary.referral.payer.worker` | de zzp'er |
-| `terms.summary.referral.unit.percent` | {pct} procent |
 | `terms.changes.title` | Wat er anders is |
 | `terms.changes.by` | Voorgesteld door {name} op {date} |
 | `terms.changes.was` | Was |

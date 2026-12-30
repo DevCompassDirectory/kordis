@@ -318,7 +318,8 @@ select test.ok('G04 de hoofdopdrachtnemer leest zijn sub-klus', (select count(*)
 select test.as('O');
 select test.ok('G05 het eindbedrijf leest de sub-klus niet rechtstreeks', (select count(*) from bookings where id = test.id('bk3')) = 0);
 select test.ok('G06 het eindbedrijf leest de rol en de antwoorden van de hoofdopdrachtnemer niet', (select count(*) from project_roles where id = test.id('rZ')) = 0 and (select count(*) from project_role_answers where project_role_id = test.id('rZ')) = 0);
-select test.ok('G07 de keten geeft prijs, rol en nog geen vastgelegd dossier', (select count(*) = 1 and bool_and(rate_cents = 4000 and rate_unit = 'hour' and role_names = '{Hulprigger}' and missing_required_certificates = 0 and not has_locked_dossier) from chain_for_booking(test.id('bk1'))));
+select test.ok('G07 de keten geeft rol en nog geen vastgelegd dossier, en geen prijs (3.161)', (select count(*) = 1 and bool_and(role_names = '{Hulprigger}' and missing_required_certificates = 0 and not has_locked_dossier) from chain_for_booking(test.id('bk1'))) and (select position('rate' in jsonb_agg(to_jsonb(c))::text) = 0 from chain_for_booking(test.id('bk1')) c));
+select test.ok('G07b een boeking heeft geen bemiddeling meer (3.161)', (select count(*) from information_schema.columns where table_name = 'bookings' and column_name like 'referr%') = 0);
 select test.ok('G08 het eindbedrijf leest de set van de schakel niet', (select count(*) from terms_sets where id = test.id('tsSub')) = 0);
 select test.as('Z1');
 select test.put('d3', start_dossier(test.id('bk3')));
@@ -3150,11 +3151,12 @@ create temp table n181b as select project_chain(test.id('pr15')) chain,
   (select count(*) from terms_sets ts join bookings b on b.terms_set_id = ts.id where b.id = test.id('bk15')) terms_rows,
   (select count(*) from project_roles where id = test.id('r15z')) role_rows;
 reset role;
-select test.ok('N181 het bedrijf erboven ziet een aantal en ja of nee, nooit een uitkomst: geen dossier, antwoorden, afspraken of rol van de schakel',
+select test.ok('N181 het bedrijf erboven ziet een aantal en ja of nee, nooit een uitkomst: geen dossier, antwoorden, afspraken, prijs of rol van de schakel, wel de prijs van zijn eigen klus',
   (select before -> 'roots' = '[]'::jsonb from n181)
   and (select jsonb_array_length(chain -> 'roots') = 1
           and chain -> 'roots' -> 0 -> 'links' -> 0 ->> 'booking_id' = test.id('bk15')::text
-          and (chain -> 'roots' -> 0 -> 'links' -> 0 ->> 'rate_cents')::int = 2800
+          and not (chain -> 'roots' -> 0 -> 'links' -> 0) ? 'rate_cents'
+          and chain -> 'roots' -> 0 ->> 'rate_cents' is not null and not chain ? 'referrals'
           and chain -> 'roots' -> 0 -> 'links' -> 0 ->> 'missing_required_certificates' = '0'
           and chain -> 'roots' -> 0 -> 'links' -> 0 ->> 'has_locked_dossier' = 'false'
           and chain -> 'roots' -> 0 -> 'links' -> 0 -> 'role_names' = '["Stagehand"]'::jsonb

@@ -174,33 +174,21 @@ De regels zelf, met hun bron, staan in de database en komen uit DOSSIER hoofdstu
 | Sleutel | Tekst |
 |---|---|
 | `chain.lead.1` | Hier staat wie via een ander op je project werkt. Brengt iemand die je inhuurt zijn eigen mensen mee, dan is hij hun opdrachtgever en maakt hij hun dossier. |
-| `chain.lead.2` | Jullie zien van elke schakel de naam, de rol, de dagen, de prijs en of er een vereist certificaat ontbreekt. Het dossier, de uitkomst en het paspoort zien jullie niet. |
+| `chain.lead.2` | Jullie zien van elke schakel de naam, de rol, de dagen en of er een vereist certificaat ontbreekt. De prijs, het dossier, de uitkomst en het paspoort zien jullie niet. |
 | `chain.via` | Via {name} |
 | `chain.rate.hour` | {amount} per uur |
 | `chain.rate.day` | {amount} per dag van {hours} uur |
 | `chain.rate.fixed` | {amount} voor de klus |
-| `chain.difference` | Verschil: {amount} {unit} |
-| `chain.difference.none` | De eenheden verschillen. Daarom staan de twee prijzen naast elkaar. |
 | `chain.missing.none` | Geen vereist certificaat ontbreekt |
 | `chain.missing_one` | {count} vereist certificaat ontbreekt |
 | `chain.missing_other` | {count} vereiste certificaten ontbreken |
 | `chain.dossier.yes` | Heeft een vastgelegd dossier |
 | `chain.dossier.no` | Heeft nog geen vastgelegd dossier |
-| `chain.referral.title` | Bemiddeling |
-| `chain.referral.body` | {orgName} bracht {name} aan. Afgesproken vergoeding: {amount}, betaald door {payer}. |
 | `chain.message` | Bericht aan {name} |
 | `chain.readonly` | In een keten kun je niets wijzigen. De schakels daaronder zijn van {name}. |
 | `chain.days` | {from} tot en met {to} |
 | `chain.own` | Jullie klus met {name} |
-| `chain.unit.hour` | per uur |
-| `chain.unit.day` | per dag |
-| `chain.unit.fixed` | voor de klus |
 | `chain.rate.none` | Nog geen prijs |
-| `chain.fee.hour` | {amount} per uur |
-| `chain.fee.day` | {amount} per dag |
-| `chain.fee.fixed` | {amount} |
-| `chain.fee.percent` | {value} procent |
-| `chain.payer.org` | jullie |
 
 ---
 

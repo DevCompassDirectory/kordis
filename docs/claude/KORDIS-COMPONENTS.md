@@ -660,7 +660,6 @@ interface TermsSummaryProps {
   terms: TermsValues;
   origin?: { kind: 'standing_agreement'; name: string; signedAt: string } | { kind: 'job' };
   deviatesFromStanding?: boolean;
-  referral?: { orgName: string; feeCents: number; unit: 'hour' | 'day' | 'fixed' | 'percent'; payer: 'hiring_org' | 'worker' };
   presumption?: PresumptionInput;
   density?: 'full' | 'headline';    // headline: alleen prijs, eenheid en toeslagen
   heading?: boolean;                // de titel De afspraken boven het volle blok; standaard aan
@@ -677,7 +676,6 @@ interface TermsChangesProps {
 
 - **Beide kanten zien hetzelfde blok.** Er is geen prop voor wie er kijkt.
 - **`heading={false}`** waar de kaart, het paneel of het accordeon eromheen De afspraken al zegt. De titel staat op 14/20 semibold, nooit groter dan de kop van de kaart. De regels hebben een lijn erboven en ertussen, en geen eronder, zodat de laatste op de padding van de kaart eindigt.
-- **Een vergoeding voor bemiddeling is niet te verbergen.** Staat hij in de klus, dan staat hij hier.
 - **Wie geen prijzen mag zien, krijgt het blok niet.** Een gemaskeerd bedrag bestaat niet.
 - **`TermsChanges` toont alleen wat anders is**, met het oude en het nieuwe naast elkaar. Wie voor de derde keer een voorstel krijgt, leest niet alles opnieuw.
 

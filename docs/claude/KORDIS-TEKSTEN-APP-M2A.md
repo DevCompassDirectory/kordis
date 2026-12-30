@@ -716,7 +716,7 @@ Deze teksten staan aan beide kanten: op E12 en op F9.
 | Sleutel | Tekst |
 |---|---|
 | `hire.chain.title` | Je neemt iemand mee op je klus bij {orgName} |
-| `hire.chain.body` | Jij bent de opdrachtgever van {name}. Jij maakt het dossier. {orgName} ziet dat {name} er is, in welke rol, op welke dagen en voor welke prijs, en of er een vereist certificaat ontbreekt. |
+| `hire.chain.body` | Jij bent de opdrachtgever van {name}. Jij maakt het dossier. {orgName} ziet dat {name} er is, in welke rol en op welke dagen, en of er een vereist certificaat ontbreekt. Wat je {name} betaalt, ziet {orgName} niet. |
 | `hire.chain.q1` | Wie sluit de overeenkomst met {name}? |
 | `hire.chain.q2` | Onder wiens leiding en toezicht werkt {name} op de klus? |
 | `hire.chain.notice.title` | Dit lijkt op het ter beschikking stellen van arbeid |
@@ -726,7 +726,7 @@ Deze teksten staan aan beide kanten: op E12 en op F9.
 | `hire.chain.q1.self` | Ik. Ik neem het werk aan en huur {name} zelf in. |
 | `hire.chain.q1.direct` | {orgName}. Zij sluiten de overeenkomst rechtstreeks met {name}, ik breng alleen aan. |
 | `hire.chain.direct.title` | Dan nodigt {orgName} {name} zelf uit |
-| `hire.chain.direct.body` | Bij bemiddeling is er een dossier, tussen {orgName} en {name}. Een vergoeding voor het aanbrengen is zichtbaar voor allebei. Kordis maakt hier dus geen klus onder de jouwe. |
+| `hire.chain.direct.body` | Dan is er een dossier tussen {orgName} en {name}. Kordis maakt hier dus geen klus onder de jouwe. |
 | `hire.chain.q2.own` | Onder die van mij: ik stuur aan, ik ben verantwoordelijk voor het resultaat |
 | `hire.chain.q2.client` | Onder die van {orgName}: zij sturen {name} aan zoals hun eigen mensen |
 | `hire.chain.q2.varies` | Dat verschilt per dag of per onderdeel |
@@ -748,7 +748,7 @@ Deze teksten staan aan beide kanten: op E12 en op F9.
 | `hire.chain.lending.exempt` | ontheven |
 | `hire.chain.ways` | Andere wegen |
 | `hire.chain.way.1` | Leg de toelating of ontheffing vast, als je die hebt. |
-| `hire.chain.way.2` | Laat {orgName} {name} rechtstreeks inhuren, met een vergoeding voor het aanbrengen die voor allebei zichtbaar is. |
+| `hire.chain.way.2` | Laat {orgName} {name} rechtstreeks inhuren. |
 | `hire.chain.way.3` | Richt het werk zo in dat jij echt de leiding hebt. |
 | `hire.chain.source` | Ondernemersplein, Nieuwe regels voor bedrijven die personeel in- of uitlenen (Wtta) |
 | `hire.chain.error` | Beantwoord eerst wie de overeenkomst sluit en onder wiens leiding er gewerkt wordt. |

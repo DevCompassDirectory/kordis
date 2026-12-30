@@ -172,7 +172,7 @@ function open(path: string, rpc: Record<string, unknown> = {}) {
       project_detail: [project],
       project_abroad: abroad,
       project_documents: documents,
-      project_chain: { roots: [], referrals: [] },
+      project_chain: { roots: [] },
       project_people: { viewer: "manager", roles: [], people: [] },
       job_proposals: [],
       booking_messages_for: [],

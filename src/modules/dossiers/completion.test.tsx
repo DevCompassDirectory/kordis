@@ -159,7 +159,7 @@ function open(path: string, rpc: Record<string, unknown>) {
       booking_messages_for: [],
       project_documents: [],
       project_abroad: { active: false, countries: [], people: [] },
-      project_chain: { roots: [], referrals: [] },
+      project_chain: { roots: [] },
       ...rpc,
     },
   });

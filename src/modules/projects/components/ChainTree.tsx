@@ -1,19 +1,13 @@
-// De keten als boom (E4.5 3.2). Per person who brings people along: his own job, and under it his people, as
-// deep as the chain goes. Per link the name, the roles, the days, the price, the difference with the link
-// above, a number of missing certificates and yes or no for a locked dossier. Never an outcome. Each link is one row:
-// who, the roles and the days, and what is missing on the left; the price and the difference on the right.
+// De keten als boom (E4.5 3.2). Per person who brings people along: his own job with its price, and under it his
+// people, as deep as the chain goes. Per link the name, the roles, the days, a number of missing certificates and
+// yes or no for a locked dossier. Never an outcome, and no price of a link: that agreement is between the link and
+// who hires it (ARCHITECTUUR 3.161).
 import { Link } from "react-router";
 import { formatDay, formatMoney } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { href } from "~/core/routing/paths";
 import { Button, Card, cx, focusRing } from "~/core/ui";
-import {
-  type ChainLink,
-  type ChainRoot,
-  difference,
-  linksUnder,
-  type Rate,
-} from "~/modules/projects/chain";
+import { type ChainLink, type ChainRoot, linksUnder, type Rate } from "~/modules/projects/chain";
 
 export function useRateText() {
   const text = useText();
@@ -30,49 +24,23 @@ export function useRateText() {
   };
 }
 
-/** The rate on the right of a row, with the difference with the link above under it (E4.5 3.2). */
-function RateCell({ rate, above }: { rate: Rate; above?: Rate }) {
-  const text = useText();
+/** The price of your own job, on the right of its row. */
+function RateCell({ rate }: { rate: Rate }) {
   const rateText = useRateText();
-  const diff = above ? difference(above, rate) : null;
   return (
     <div className="flex min-w-0 flex-col gap-0.5 sm:max-w-[16rem] sm:items-end sm:text-right">
-      <p className="m-0 text-[14px] leading-5 font-medium tabular-nums">
-        {rateText(rate)}
-      </p>
-      {above && (
-        <p className="m-0 text-[12px] leading-[18px] text-text-muted tabular-nums">
-          {diff
-            ? text("chain.difference", {
-                amount: formatMoney(diff.cents),
-                unit: text(`chain.unit.${diff.unit}`),
-              })
-            : text("chain.difference.none")}
-        </p>
-      )}
+      <p className="m-0 text-[14px] leading-5 font-medium tabular-nums">{rateText(rate)}</p>
     </div>
   );
 }
 
 /**
- * One row of the tree: on the left who it is, the roles and the days, on the right the price. The rows run from
- * edge to edge under a line; how deep a link is shows as an indent with a line before it, and on a phone the price
- * goes under the name.
+ * One row of the tree: who it is, the roles, the days and what is missing. The rows run from edge to edge under a
+ * line; how deep a link is shows as an indent with a line before it.
  */
-const rowClass =
-  "grid gap-x-6 gap-y-2 border-t border-border-subtle py-3 pr-4 [--chain-step:0.75rem] sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start sm:[--chain-step:1.5rem]";
+const rowClass = "grid gap-y-2 border-t border-border-subtle py-3 pr-4 [--chain-step:0.75rem] sm:[--chain-step:1.5rem]";
 
-function LinkRow({
-  link,
-  above,
-  all,
-  depth,
-}: {
-  link: ChainLink;
-  above: Rate;
-  all: ChainLink[];
-  depth: number;
-}) {
+function LinkRow({ link, all, depth }: { link: ChainLink; all: ChainLink[]; depth: number }) {
   const text = useText();
   const under = linksUnder(all, link.bookingId);
   const facts = [
@@ -118,20 +86,11 @@ function LinkRow({
             </span>
           </p>
         </div>
-        <div className="max-sm:pl-[14px]">
-          <RateCell rate={link.rate} above={above} />
-        </div>
       </div>
       {under.length > 0 && (
         <ul className="m-0 list-none p-0">
           {under.map((l) => (
-            <LinkRow
-              key={l.bookingId}
-              link={l}
-              above={link.rate}
-              all={all}
-              depth={depth + 1}
-            />
+            <LinkRow key={l.bookingId} link={l} all={all} depth={depth + 1} />
           ))}
         </ul>
       )}
@@ -203,13 +162,7 @@ export function ChainTree({
         </div>
         <ul className="m-0 list-none p-0">
           {first.map((l) => (
-            <LinkRow
-              key={l.bookingId}
-              link={l}
-              above={root.rate}
-              all={root.links}
-              depth={1}
-            />
+            <LinkRow key={l.bookingId} link={l} all={root.links} depth={1} />
           ))}
         </ul>
       </Card>

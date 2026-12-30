@@ -141,6 +141,8 @@ export function confirmationFields(snapshot: Json, lock: { lockedBy: string; loc
     uitvraag: Boolean(snapshot.inquiry),
     uitnodiging: !snapshot.inquiry,
     buitenland: false,
+    // There is no referral since 0117 (ARCHITECTUUR 3.161). Version 2027.1 of the template still has the block,
+    // and a version never changes, so the condition stays and is always false.
     bemiddeling: false,
     keten: false,
     ander_land_van_vestiging: snapshot.foreign === true,

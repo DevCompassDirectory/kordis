@@ -1,6 +1,7 @@
 // Ketens (step 2.15, E4.5, E6 in een keten, FLOWS KE-5, DATABASE 5.4 and 10.4, ARCHITECTUUR 3.77). The tab
-// Keten reads project_chain, which reads chain_for_booking: of every link the name, the roles, the days, the
-// price, a number of missing certificates and yes or no for a locked dossier. Never an outcome. Taking
+// Keten reads project_chain, which reads chain_for_booking: of every link the name, the roles, the days, a
+// number of missing certificates and yes or no for a locked dossier. Never an outcome, and no price of a link
+// below your own job (ARCHITECTUUR 3.161): only the price of your own job. Taking
 // someone along reads crew_hire_context and sends through create-sub-booking.
 import { callWithSession } from "~/core/auth/session";
 import type { FunctionResult } from "~/core/data/callFunction";
@@ -31,7 +32,6 @@ export interface ChainLink {
   orgName: string | null;
   startsOn: string;
   endsOn: string;
-  rate: Rate;
   roleNames: string[];
   missing: number;
   hasLockedDossier: boolean;
@@ -48,18 +48,8 @@ export interface ChainRoot {
   links: ChainLink[];
 }
 
-export interface Referral {
-  bookingId: string;
-  name: string;
-  referrerName: string | null;
-  feeCents: number | null;
-  feeUnit: "hour" | "day" | "fixed" | "percent" | null;
-  feePayer: "hiring_org" | "worker" | null;
-}
-
 export interface ProjectChain {
   roots: ChainRoot[];
-  referrals: Referral[];
 }
 
 interface RateRow {
@@ -74,7 +64,7 @@ const rateFrom = (r: RateRow): Rate => ({
   hoursPerDay: r.hours_per_day === null ? null : Number(r.hours_per_day),
 });
 
-interface LinkRow extends RateRow {
+interface LinkRow {
   booking_id: string;
   parent_booking_id: string;
   depth: number;
@@ -97,18 +87,9 @@ interface RootRow extends RateRow {
   links: LinkRow[];
 }
 
-interface ReferralRow {
-  booking_id: string;
-  worker_name: string | null;
-  referrer_name: string | null;
-  fee_cents: number | null;
-  fee_unit: Referral["feeUnit"];
-  fee_payer: Referral["feePayer"];
-}
-
 export function projectChainFrom(raw: unknown): ProjectChain | null {
   if (!raw) return null;
-  const r = raw as { roots: RootRow[] | null; referrals: ReferralRow[] | null };
+  const r = raw as { roots: RootRow[] | null };
   return {
     roots: (r.roots ?? []).map((root) => ({
       bookingId: root.booking_id,
@@ -126,19 +107,10 @@ export function projectChainFrom(raw: unknown): ProjectChain | null {
         orgName: l.worker_org_name,
         startsOn: l.starts_on,
         endsOn: l.ends_on,
-        rate: rateFrom(l),
         roleNames: l.role_names ?? [],
         missing: Number(l.missing_required_certificates),
         hasLockedDossier: l.has_locked_dossier,
       })),
-    })),
-    referrals: (r.referrals ?? []).map((x) => ({
-      bookingId: x.booking_id,
-      name: x.worker_name ?? "",
-      referrerName: x.referrer_name,
-      feeCents: x.fee_cents,
-      feeUnit: x.fee_unit,
-      feePayer: x.fee_payer,
     })),
   };
 }
@@ -154,29 +126,8 @@ export async function fetchProjectChain(
   return projectChainFrom(data);
 }
 
-/** The tab is there only when someone on the project brings people along, or someone was brought in (E4.5 5). */
-export const hasChain = (chain: ProjectChain | null | undefined) =>
-  Boolean(chain && (chain.roots.length > 0 || chain.referrals.length > 0));
-
-/**
- * The difference between what is paid above and below (E4.5 open point 2): only with the same unit, and with
- * a day price only when the hours are the same too. Otherwise null: the two prices stand next to each other.
- */
-export function difference(
-  above: Rate,
-  below: Rate,
-): { cents: number; unit: RateUnit } | null {
-  if (
-    above.cents === null ||
-    below.cents === null ||
-    above.unit === null ||
-    above.unit !== below.unit
-  )
-    return null;
-  if (above.unit === "day" && above.hoursPerDay !== below.hoursPerDay)
-    return null;
-  return { cents: above.cents - below.cents, unit: above.unit };
-}
+/** The tab is there only when someone on the project brings people along (E4.5 5). */
+export const hasChain = (chain: ProjectChain | null | undefined) => Boolean(chain && chain.roots.length > 0);
 
 /** The links straight under one booking, in the order of the chain. */
 export const linksUnder = (links: ChainLink[], parentId: string) =>

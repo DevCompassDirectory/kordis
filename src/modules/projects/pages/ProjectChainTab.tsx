@@ -1,31 +1,19 @@
 // E4.5 Keten (step 2.15, DOSSIER 7, FLOWS KE-5, ARCHITECTUUR 3.77), a part of Dossiers since 25-12 (3.101): only
 // when someone brings people along. Who works on the project through someone
 // else: per person who brings people along his own job and his people, as a tree. The company sees of every
-// link the name, the roles, the days, the price, a number of missing certificates and yes or no for a locked
-// dossier; never an outcome. It can send a message to the main contractor and changes nothing.
+// link the name, the roles, the days, a number of missing certificates and yes or no for a locked dossier, and
+// the price of its own job; never an outcome and never the price of a link below it (ARCHITECTUUR 3.161). It can send a message to the main contractor and changes nothing.
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { formatMoney } from "~/core/i18n/format";
 import "~/core/i18n/projects";
 import { useText } from "~/core/i18n/useText";
-import { Card, ErrorState, Skeleton } from "~/core/ui";
-import {
-  fetchProjectChain,
-  hasChain,
-  type Referral,
-} from "~/modules/projects/chain";
+import { ErrorState, Skeleton } from "~/core/ui";
+import { fetchProjectChain, hasChain } from "~/modules/projects/chain";
 import { ChainTree } from "~/modules/projects/components/ChainTree";
 import { MessagesDialog } from "~/modules/projects/components/MessagesDialog";
 import { useProjectOutlet } from "~/modules/projects/pages/ProjectPage";
 
 export const chainKey = (projectId: string) => ["projectChain", projectId];
-
-function feeText(text: ReturnType<typeof useText>, r: Referral) {
-  if (r.feeCents === null || r.feeUnit === null) return text("chain.rate.none");
-  if (r.feeUnit === "percent")
-    return text("chain.fee.percent", { value: String(r.feeCents / 100) });
-  return text(`chain.fee.${r.feeUnit}`, { amount: formatMoney(r.feeCents) });
-}
 
 export default function ProjectChainTab() {
   const text = useText();
@@ -77,35 +65,6 @@ export default function ProjectChainTab() {
           }
         />
       ))}
-      {data.referrals.length > 0 && (
-        <div data-chain-referrals="">
-          <Card
-            title={text("chain.referral.title")}
-            count={data.referrals.length}
-            region
-            flush
-          >
-            <ul className="m-0 list-none divide-y divide-border-subtle p-0">
-              {data.referrals.map((r) => (
-                <li
-                  key={r.bookingId}
-                  className="px-4 py-3 text-[14px] leading-[22px]"
-                >
-                  {text("chain.referral.body", {
-                    orgName: r.referrerName ?? "",
-                    name: r.name,
-                    amount: feeText(text, r),
-                    payer:
-                      r.feePayer === "worker"
-                        ? r.name
-                        : text("chain.payer.org"),
-                  })}
-                </li>
-              ))}
-            </ul>
-          </Card>
-        </div>
-      )}
       {messaging && (
         <MessagesDialog
           person={messaging}

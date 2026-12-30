@@ -11,13 +11,6 @@ export interface TermsSummaryProps {
     | { kind: "standing_agreement"; name: string; signedAt: string }
     | { kind: "job" };
   deviatesFromStanding?: boolean;
-  /** A fee for mediating cannot be hidden: when it is in the job, it is here. */
-  referral?: {
-    orgName: string;
-    feeCents: number;
-    unit: "hour" | "day" | "fixed" | "percent";
-    payer: "hiring_org" | "worker";
-  };
   /** Headline: only price, unit and surcharges. Line: the same on one line, between dots, as under Kan (J2 3). */
   density?: "full" | "headline" | "line";
   /**
@@ -182,7 +175,6 @@ export function TermsSummary({
   terms,
   origin,
   deviatesFromStanding = false,
-  referral,
   density = "full",
   heading = true,
 }: TermsSummaryProps) {
@@ -226,22 +218,6 @@ export function TermsSummary({
             </div>
           ))}
         </dl>
-      )}
-      {referral && (
-        <p className="m-0 text-[13px] leading-5 text-text-secondary">
-          {text("terms.summary.referral", {
-            orgName: referral.orgName,
-            amount:
-              referral.unit === "percent"
-                ? text("terms.summary.referral.unit.percent", {
-                    pct: referral.feeCents,
-                  })
-                : referral.unit === "fixed"
-                  ? formatMoney(referral.feeCents)
-                  : `${formatMoney(referral.feeCents)} ${text(`terms.rate.unit.${referral.unit}`)}`,
-            payer: text(`terms.summary.referral.payer.${referral.payer}`),
-          })}
-        </p>
       )}
       {origin?.kind === "standing_agreement" && (
         <p className="m-0 text-[13px] leading-5 text-text-muted">

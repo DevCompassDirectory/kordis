@@ -64,7 +64,7 @@ function open(role: string, enabled = 1, answer: unknown = { ok: true, data: { p
       admin_step: "none",
       project_detail: [project],
       project_abroad: { active: false, countries: [], people: [] },
-      project_chain: { roots: [], referrals: [] },
+      project_chain: { roots: [] },
       project_delete_preview: {
         enabled: true,
         counts: { bookings: 3, dossiers: 2, lockedDossiers: 1, documents: 1, signatures: 2, shifts: 4, inquiries: 1, crewRequests: 0, messages: 0 },

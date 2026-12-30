@@ -151,7 +151,7 @@ function open(
       project_roles_overview: [{ id: "r1", name: "Rigger" }],
       project_documents: [],
       project_abroad: { active: false, countries: [], people: [] },
-      project_chain: { roots: [], referrals: [] },
+      project_chain: { roots: [] },
       ...rpc,
     },
   });

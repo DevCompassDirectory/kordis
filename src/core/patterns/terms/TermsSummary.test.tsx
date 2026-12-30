@@ -27,7 +27,7 @@ const terms: TermsValues = {
 const normalise = (value: string | null) => (value ?? "").replace(/\s/g, " ");
 
 describe("TermsSummary", () => {
-  it("reads every term in words, without VAT, and the fee for mediating", () => {
+  it("reads every term in words, without VAT", () => {
     const { container } = renderUi(
       <TermsSummary
         terms={terms}
@@ -35,12 +35,6 @@ describe("TermsSummary", () => {
           kind: "standing_agreement",
           name: "Seizoen 2027",
           signedAt: "2026-11-02T14:30:00Z",
-        }}
-        referral={{
-          orgName: "Crew Bureau",
-          feeCents: 200,
-          unit: "hour",
-          payer: "hiring_org",
         }}
       />,
     );
@@ -71,9 +65,7 @@ describe("TermsSummary", () => {
         expect.stringContaining("Binnen 7 dagen voor de klus de helft."),
       ],
     ]);
-    expect(content).toContain(
-      "Crew Bureau krijgt voor het bemiddelen € 2,00 per uur. Dat betaalt de opdrachtgever.",
-    );
+    expect(content).not.toMatch(/bemiddel/);
     expect(content).toContain(
       "Dit is jullie vaste afspraak Seizoen 2027, getekend op 02-11-2026.",
     );

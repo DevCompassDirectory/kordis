@@ -25,12 +25,10 @@ Laten zien wie er via een ander op het project staat. Huurt het bedrijf A in en 
 | Naam en onderneming | |
 | De rollen | de namen zoals de hoofdopdrachtnemer ze gaf |
 | De dagen | |
-| De prijs | het bedrag per uur of per dag, en bij een dagprijs de uren |
-| Het verschil | tussen wat het bedrijf aan A betaalt en wat A aan B betaalt |
 | Certificaten | hoeveel vereiste certificaten ontbreken, als getal |
 | Het dossier | of deze schakel een vastgelegd dossier heeft: ja of nee |
 
-3. **Bemiddeling**, als die er is: wie iemand aanbracht en welke vergoeding daarvoor is afgesproken.
+Van de eigen klus van de hoofdopdrachtnemer staat de prijs erbij: dat is jullie eigen afspraak. Van een schakel eronder staat geen prijs: wat A aan B betaalt, is de afspraak tussen A en B (ARCHITECTUUR 3.161). Bemiddeling staat hier niet meer: Kordis legt die sinds 0117 niet vast.
 
 ## 4. Wat je er kunt doen
 

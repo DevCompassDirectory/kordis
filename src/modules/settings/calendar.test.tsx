@@ -132,7 +132,7 @@ function openProject(role: string, status: unknown) {
       admin_step: "none",
       project_detail: [project],
       project_abroad: { active: false, countries: [], people: [] },
-      project_chain: { links: [], referrals: [] },
+      project_chain: { links: [] },
       calendar_feed_status: () => status,
     },
   });

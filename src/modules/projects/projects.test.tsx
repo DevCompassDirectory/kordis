@@ -146,7 +146,7 @@ function open(
       project_people: { viewer: "manager", roles: [], people: [] },
       project_documents: [],
       project_abroad: { active: false, countries: [], people: [] },
-      project_chain: { roots: [], referrals: [] },
+      project_chain: { roots: [] },
       ...rpc,
     },
   });

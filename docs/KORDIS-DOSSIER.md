@@ -374,7 +374,7 @@ Bij Twijfel toont het dossier vier uitwegen, met per uitweg wat het betekent. He
 | In dienst nemen | Een arbeidsovereenkomst voor de duur van de klus of langer | `employ` |
 | Afzien | Deze inhuur gaat niet door | `cancelled` |
 
-In een keten of bij bemiddeling komt daar één uitweg bij: rechtstreeks contracteren met een zichtbare bemiddelingsvergoeding (`contract_directly`, zie hoofdstuk 7).
+In een keten komt daar één uitweg bij: het eindbedrijf contracteert de persoon rechtstreeks (`contract_directly`, zie hoofdstuk 7).
 
 **Toch doorgaan kan, en wordt vastgelegd.** Wie bij Twijfel doorgaat, schrijft een motivering. Die komt met naam en tijdstip in het dossier (`proceed`). Een gedocumenteerde afweging is bewijs van zorgvuldigheid, ook als een inspecteur er later anders over denkt. Dit besluit is van eigenaar of planner (FLOWS KE-3).
 
@@ -513,19 +513,19 @@ Geen prijs. Die staat in de afspraak met de persoon.
 
 ---
 
-## 7. Ketens, bemiddeling en leiding en toezicht
+## 7. Ketens en leiding en toezicht
 
 *Wat dit is: de vragen die erbij komen wanneer er een partij tussen zit.*
 
 ### 7.1 Wanneer deze vragen verschijnen
 
-Bij een sub-boeking (A huurt B in voor de klus van het eindbedrijf) en bij een boeking met een bemiddelaar. Bij een rechtstreekse boeking niet. De tussenpartij is in Kordis een bedrijf, of een zzp'er die Zelf mensen inhuren heeft aangezet (FLOWS KE-5 en KE-11).
+Bij een sub-boeking (A huurt B in voor de klus van het eindbedrijf). Bij een rechtstreekse boeking niet. Bemiddeling, een aanbrenger met een vergoeding, legt Kordis niet vast (ARCHITECTUUR 3.161). De tussenpartij is in Kordis een bedrijf, of een zzp'er die Zelf mensen inhuren heeft aangezet (FLOWS KE-5 en KE-11).
 
 ### 7.2 De eerste vraag: wie contracteert wie
 
 | Antwoord | Gevolg |
 |---|---|
-| Het eindbedrijf contracteert de persoon rechtstreeks; de tussenpartij brengt alleen aan | bemiddeling: één dossier tussen eindbedrijf en persoon, de vergoeding is zichtbaar voor allebei |
+| Het eindbedrijf contracteert de persoon rechtstreeks; de tussenpartij brengt alleen aan | één dossier tussen eindbedrijf en persoon; het eindbedrijf nodigt de persoon zelf uit |
 | De tussenpartij neemt het werk aan en huurt de persoon zelf in | onderaanneming: elke schakel een eigen dossier, de tussenpartij is opdrachtgever |
 
 ### 7.3 De tweede vraag: leiding en toezicht
@@ -831,7 +831,7 @@ Het risico waar de jurist naar kijkt: een doorlopende afspraak mag niet de indru
 | 7 | Vervanging | de keuze uit vraag 6 |
 | 8 | Materiaal en gereedschap | de keuze uit vraag 11 |
 | 9 | Buitenland, alleen bij een ander werkland | de items uit hoofdstuk 9 met wie wat regelt |
-| 10 | Bemiddeling, alleen als die er is | de vergoeding, wie hem ontvangt en wie hem betaalt |
+| 10 | Bemiddeling, alleen als die er is | staat nog in versie 2027.1 en 2027.1.1, maar geldt nooit meer: sinds 0117 is er geen bemiddeling (ARCHITECTUUR 3.161). Een volgende versie laat het weg |
 | 11 | Keten, alleen bij onderaanneming | wie de opdrachtgever van wie is |
 | 12 | Wat er is vastgelegd: de checklistversie, de uitkomst in woorden en wie het dossier heeft vastgelegd | dossier |
 | 13 | Ondertekening | bewijsblad |

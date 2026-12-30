@@ -27,7 +27,7 @@ Vanaf O.26 (30-12), in E, in de wereld van Ilse van Verhoef Crew en de aanvraag 
 6. **Wat het kost.** Je betaalt per maand naar hoeveel van je eigen mensen die maand op een shift staan, met de drie treden. Tijdens de pilot niets.
 7. **Afsluiting** met de primaire actie.
 
-Doorvragen aan je crew staat er al, al wordt het pas in O.83 gebouwd; de site gaat pas open voor zoekmachines als dat gebouwd is (ARCHITECTUUR 3.148). Niet op de pagina tot zijn stap gebouwd is: de beschermtermijn (O.85). Ook niet wat het bedrijf bovenaan in een keten van de prijs ziet: daarover beslist Pascal nog (ARCHITECTUUR 3.160).
+Doorvragen aan je crew staat er al, al wordt het pas in O.83 gebouwd; Pascal bepaalt zelf wanneer de site vindbaar wordt (ARCHITECTUUR 3.148). Niet op de pagina tot zijn stap gebouwd is: de beschermtermijn (O.85). Ook niet wat het bedrijf bovenaan in een keten van de prijs ziet: daarover beslist Pascal nog (ARCHITECTUUR 3.160).
 
 ## 5. Standen
 
@@ -35,7 +35,7 @@ Doorvragen aan je crew staat er al, al wordt het pas in O.83 gebouwd; de site ga
 
 ## 8. Wat verder belangrijk is
 
-- **Blok 4 moet precies kloppen met de database.** Het bedrijf erboven ziet van elke schakel de rollen, de dagen, de prijs en het aantal ontbrekende vereiste certificaten, en verder niets (DATABASE 10.4, MASTERPLAN 4.7: de marges zijn zichtbaar voor wie het risico draagt). Bij het schrijven van de tekst leggen we de zin naast de functie.
+- **Blok 4 moet precies kloppen met de database.** Het bedrijf erboven ziet van elke schakel de rollen, de dagen en het aantal ontbrekende vereiste certificaten, en verder niets, ook geen prijs (DATABASE 10.4, ARCHITECTUUR 3.161). Bij het schrijven van de tekst leggen we de zin naast de functie.
 - **De zichtbare prijs is het punt waar een ploegbaas van schrikt.** De pagina zegt het daarom eerlijk en legt uit waarom: het bedrijf bovenaan is degene bij wie de Belastingdienst het eerst aanklopt.
 - **Geen juridisch oordeel over ketens.** De pagina zegt hoe Kordis het vastlegt, niet wanneer iemand wel of geen onderaannemer is.
 - **Het woord hoofdopdrachtnemer staat niet in de tekst.** Niemand in de sector noemt zichzelf zo.

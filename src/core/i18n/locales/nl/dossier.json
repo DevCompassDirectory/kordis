@@ -76,7 +76,7 @@
   "decision.cancelled": "Afzien",
   "decision.cancelled.body": "Deze inhuur gaat niet door.",
   "decision.contract_directly": "Rechtstreeks contracteren",
-  "decision.contract_directly.body": "Jullie contracteren {name} zelf, met een bemiddelingsvergoeding die voor iedereen zichtbaar is.",
+  "decision.contract_directly.body": "Jullie contracteren {name} zelf.",
   "decision.proceed": "Toch doorgaan",
   "decision.by": "{name} op {date}",
   "doubt.choose": "Kies een weg",
