@@ -21,7 +21,7 @@ Uit de voettekst, en uit het vinkje bij registreren (C3) en bij het afsluiten va
 
 1. **Kop.** Titel, versie en de datum waarop deze versie ingaat.
 2. **In het kort.** Vijf of zes punten in gewone taal, met erbij dat de volledige tekst eronder geldt.
-3. **De volledige tekst**, met genummerde artikelen en een inhoudsopgave die meeloopt.
+3. **De volledige tekst**, met genummerde artikelen en een inhoudsopgave die meeloopt. Op een telefoon staat Op deze pagina dicht boven de tekst en klapt open (O.28).
 4. **Eerdere versies**, als link per versie.
 
 Wat de tekst moet regelen:
@@ -32,7 +32,8 @@ Wat de tekst moet regelen:
 | Wat Kordis is | een hulpmiddel om vast te leggen. Geen advies, geen beoordeling, geen bemiddeling, geen garantie over de uitkomst van een controle |
 | Wie verantwoordelijk is | de gebruiker voor wat hij invult en voor zijn eigen oordeel |
 | Het account | een persoon, een account. Meerdere ondernemingen kan |
-| Wat het kost | het bedrag per maand, het jaarplan, btw, hoe we een prijswijziging aankondigen |
+| Crew leveren | de leverancier is de opdrachtgever van zijn crew en eindverantwoordelijk; Kordis is geen partij tussen hem, zijn crew en het bedrijf; een crewlid kan met een account voor twee leveranciers werken en de een ziet de ander niet (O.28) |
+| Wat het kost | de drie treden per maand naar het aantal mensen op een shift, wie meetelt, het jaarplan, btw; dat de prijzen nog niet definitief zijn en wij ze op elk moment mogen aanpassen, en dat je de prijs ziet voor je afsluit (ARCHITECTUUR 3.155, 3.163) |
 | Opzeggen | per maand. Daarna gratis lezen en exporteren |
 | Gegevens | van wie de gegevens zijn, verwijzing naar B2 en B4 |
 | Ondertekenen | wat een handtekening in Kordis is en wat het bewijsblad vastlegt |

@@ -17,7 +17,8 @@ const shared = cx(
   "[&_code]:rounded-sm [&_code]:bg-surface-sunken [&_code]:px-1",
   "[&_hr]:border-border-subtle",
   "[&_[data-table-scroll]]:overflow-x-auto",
-  "[&_table]:w-full [&_table]:min-w-[480px] [&_table]:border-collapse",
+  // A table of two columns fits on a phone; a wider one keeps its width and scrolls sideways (O.28).
+  "[&_table]:w-full [&_table:has(th:nth-child(3))]:min-w-[480px] [&_table]:border-collapse",
   "[&_th]:border-b [&_th]:border-border-default [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:font-semibold [&_th]:text-text-primary",
   "[&_td]:border-b [&_td]:border-border-subtle [&_td]:px-3 [&_td]:py-2 [&_td]:align-top",
 );

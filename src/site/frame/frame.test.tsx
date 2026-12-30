@@ -56,7 +56,7 @@ describe("PrimaryCta", () => {
 });
 
 describe("SiteFrame", () => {
-  it("has the five links of the header and Inloggen, the switch, and no primary action", () => {
+  it("has the four links of the header and Inloggen, the switch, and no primary action", () => {
     stubReducedMotion(true);
     renderUi(
       <SiteFrame>
@@ -65,7 +65,7 @@ describe("SiteFrame", () => {
     );
     expect(screen.getByRole("main")).toHaveTextContent("inhoud");
     const header = screen.getAllByRole("navigation", { name: "Hoofdmenu" })[0]!;
-    expect(within(header).getByRole("link", { name: "Zo werkt het" })).toHaveAttribute("href", "/#hoe");
+    expect(within(header).queryByRole("link", { name: "Zo werkt het" })).toBeNull();
     expect(within(header).getByRole("button", { name: "Functies" })).toBeInTheDocument();
     expect(within(header).getByRole("button", { name: "Voor wie" })).toBeInTheDocument();
     expect(within(header).getByRole("link", { name: "Prijzen" })).toHaveAttribute("href", "/prijzen");
@@ -115,7 +115,7 @@ describe("SiteFrame", () => {
     expect(sheetNavigation(2).some((item) => item.key === "site.nav.blog")).toBe(false);
     expect(sheetNavigation(3).some((item) => item.key === "site.nav.blog")).toBe(true);
     expect(siteNavigation(2).some((item) => item.key === "site.nav.blog")).toBe(false);
-    expect(siteNavigation(3).map((item) => item.key).slice(-2)).toEqual(["site.nav.pricing", "site.nav.blog"]);
+    expect(siteNavigation(3).map((item) => item.key)).toEqual(["site.nav.features", "site.nav.audience", "site.nav.pricing", "site.nav.blog"]);
     expect(sheetNavigation(3).filter((item) => item.key === "site.nav.blog")).toHaveLength(1);
     expect(footerNavigation(3)[0]!.children.some((link) => link.key === "site.nav.blog")).toBe(true);
     expect(footerNavigation(2)[0]!.children.some((link) => link.key === "site.nav.blog")).toBe(false);
@@ -158,7 +158,7 @@ describe("SiteFrame", () => {
     expect(audience).toHaveFocus();
   });
 
-  it("opens Functies as a small sheet with Alle functies and the pages of the modules, and a link shuts it", async () => {
+  it("opens Functies as a small sheet with Zo werkt het, Alle functies and the pages of the modules, and a link shuts it", async () => {
     stubReducedMotion(true);
     const { user } = renderUi(<SiteFrame>{null}</SiteFrame>);
     const features = screen.getByRole("button", { name: "Functies" });
@@ -170,6 +170,7 @@ describe("SiteFrame", () => {
         .getAllByRole("link")
         .map((link) => [link.textContent, link.getAttribute("href")]),
     ).toEqual([
+      ["Zo werkt het", "/#hoe"],
       ["Alle functies", "/functies"],
       ["Mensen en dossiers", "/functies/mensen-en-dossiers"],
       ["Planning", "/functies/planning"],

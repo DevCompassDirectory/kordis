@@ -1357,17 +1357,14 @@ interface PrimaryCtaProps { size?: 'md' | 'lg'; placement: string; tone?: 'defau
 
 ```ts
 interface SectionProps {
-  // de opbouwen van DESIGN-SITE 4, met split en split-reverse (ARCHITECTUUR 3.17)
-  layout: 'hero' | 'band' | 'timeline' | 'halves' | 'quiet' | 'cards' | 'roadmap' | 'doors' | 'person' | 'statement' | 'split' | 'split-reverse'
-        // de opbouwen van E (O.12); de oude hierboven gaan weg in O.28
-        | 'intro' | 'intro-split' | 'head' | 'two' | 'roles' | 'board' | 'end';
+  // de opbouwen van E (O.12); de oude van DESIGN-SITE 4 gingen weg in O.28
+  layout: 'intro' | 'intro-split' | 'head' | 'two' | 'roles' | 'board' | 'end';
   line?: boolean;                       // E: een lijn erboven
   flip?: boolean;                       // E, two: het vlak links
   tint?: 'lila' | 'warm' | false;       // E, two en board: het vlak bij het voorbeeld, met Voorbeeld eronder
   titleLines?: string[];                // E, opening: de titel in regels
   note?: ReactNode;                     // E: een regel klein onder de knoppen
   below?: ReactNode;                    // ook in end: het blok na een lijn (a-made)
-  eyebrow?: string;
   title: string;
   lead?: ReactNode;
   media?: ReactNode;

@@ -1,7 +1,7 @@
 ---
 title: Privacyverklaring
-version: pilot 1.2
-effectiveFrom: 2026-12-26
+version: pilot 1.3
+effectiveFrom: 2026-12-30
 ---
 
 | Gegeven | Wie het ziet |
@@ -16,7 +16,8 @@ effectiveFrom: 2026-12-26
 | Een gesprek tussen twee bedrijven | de eigenaar en de planners van beide bedrijven |
 | Een terugblik | na een klus zeggen jij en de ander hoe het werk ging, op vaste onderdelen en met een toelichting als je wilt. Wat de ander schreef, lees je zodra jullie allebei invulden, of veertien dagen na de laatste dag van de klus. Aan de kant van het bedrijf lezen de eigenaar, de planners en de leiders van het project. Wat een zzp'er over een bedrijf schrijft, leest alleen dat bedrijf. Een ander bedrijf ziet wat een zzp'er kreeg alleen als hij dat zelf op zijn paspoort zet en zijn paspoort met dat bedrijf deelt, en dan zonder de naam van het bedrijf dat het schreef, zonder het project en zonder datum. Een terugblik komt nooit in een dossier |
 | Je eigen agenda's | alleen jij: de namen, de diensten en wanneer je bezet bent. Een planner ziet alleen of je kunt of bezet bent, nooit wat er in je agenda staat of uit welke agenda |
-| In een keten | het bedrijf erboven ziet dat je er bent, in welke rol, op welke dagen, voor welke prijs en of er een vereist certificaat ontbreekt. Niet je dossier, niet de rest van je afspraken en niet je paspoort |
+| In een keten | het bedrijf erboven ziet dat je er bent, in welke rol, op welke dagen, of er een vereist certificaat ontbreekt en of er een vastgelegd dossier is. Niet je prijs, niet je dossier, niet de rest van je afspraken en niet je paspoort |
+| Als crewlid van een leverancier | je leverancier ziet je naam, je rollen, de shifts die hij je geeft en of je kunt of bezet bent, nooit wat er in je agenda staat. Het bedrijf waarvoor je werkt, ziet alleen wie je leverancier stuurt: je naam, je rol, je dagen en of er een vereist certificaat ontbreekt. Werk je voor twee leveranciers, dan ziet de een niet wat je voor de ander doet, alleen dat je bezet bent |
 | Wij | niets van de inhoud, tenzij jij toestemming geeft om mee te kijken. Wat we dan openen, wordt vastgelegd en kun je zien |
 
 {{handelsnaam}} vraagt nergens om een burgerservicenummer.

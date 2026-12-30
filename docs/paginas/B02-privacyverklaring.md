@@ -23,7 +23,8 @@ Zeggen welke gegevens Kordis heeft, waarom, wie ze ziet, hoe lang ze blijven en 
 | Je paspoort | jij, en een opdrachtgever alleen als je het met hem deelt of tijdens een klus die je hebt geaccepteerd |
 | Je prijs en voorwaarden | jij en de opdrachtgever met wie je ze hebt afgesproken |
 | Een dossier | de twee partijen van die klus |
-| In een keten | het bedrijf erboven ziet dat je er bent, in welke rol, voor welke prijs en of er een vereist certificaat ontbreekt. Niet je dossier, niet de rest van je afspraken en niet je paspoort |
+| In een keten | het bedrijf erboven ziet dat je er bent, in welke rol, op welke dagen, of er een vereist certificaat ontbreekt en of er een vastgelegd dossier is. Niet je prijs, niet je dossier, niet de rest van je afspraken en niet je paspoort (3.161) |
+| Als crewlid van een leverancier | je leverancier ziet je naam, je rollen, je shifts en of je kunt of bezet bent. Het bedrijf ziet alleen wie de leverancier stuurt. Werk je voor twee leveranciers, dan ziet de een niet wat je voor de ander doet (O.28) |
 | Wij | niets van de inhoud, tenzij jij toestemming geeft om mee te kijken. Dat wordt vastgelegd |
 
 3. **De volledige tekst.**

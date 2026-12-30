@@ -7,13 +7,13 @@
 export const legalDocuments = {
   terms: {
     file: "voorwaarden",
-    version: "pilot 0.2",
-    fingerprint: "126aaa4b08fe0843",
+    version: "pilot 0.3",
+    fingerprint: "34f101b25a56f5aa",
   },
   privacy: {
     file: "privacy",
-    version: "pilot 1.2",
-    fingerprint: "ac8621463758708f",
+    version: "pilot 1.3",
+    fingerprint: "4a7caa89b40edc47",
   },
   imprint: {
     file: "impressum",
@@ -32,8 +32,8 @@ export const legalDocuments = {
   },
   pilot: {
     file: "pilotafspraak",
-    version: "pilot 0.3",
-    fingerprint: "69b623efa5cecf20",
+    version: "pilot 0.4",
+    fingerprint: "ff5c4c37ab3024e4",
   },
 } as const;
 

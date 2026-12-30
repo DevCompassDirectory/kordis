@@ -6,7 +6,18 @@ import { proseAnchors } from "~/core/content/Prose";
 import { useCurrentAnchor } from "~/site/useCurrentAnchor";
 
 /** Op deze pagina: In het kort, the subheadings, the two blocks and the sources, with where you are. */
-export function ArticleToc({ toc, summary = true, sources = true }: { toc: TocEntry[]; summary?: boolean; sources?: boolean }) {
+export function ArticleToc({
+  toc,
+  summary = true,
+  sources = true,
+  label = true,
+}: {
+  toc: TocEntry[];
+  summary?: boolean;
+  sources?: boolean;
+  /** Without its own label, inside a fold-out that already says Op deze pagina. */
+  label?: boolean;
+}) {
   const text = useText();
   const entries = [
     ...(summary ? [{ id: proseAnchors.summary, label: text("site.article.summary") }] : []),
@@ -23,7 +34,7 @@ export function ArticleToc({ toc, summary = true, sources = true }: { toc: TocEn
   const current = useCurrentAnchor(entries.map((entry) => entry.id));
   return (
     <nav data-article-toc="" aria-label={text("site.article.toc")}>
-      <p className="m-0 mb-3 text-[15px] leading-6 font-semibold text-text-primary">{text("site.article.toc")}</p>
+      {label && <p className="m-0 mb-3 text-[15px] leading-6 font-semibold text-text-primary">{text("site.article.toc")}</p>}
       <ol className="m-0 flex list-none flex-col border-l border-border-subtle p-0">
         {entries.map((entry) => (
           <li key={entry.id}>

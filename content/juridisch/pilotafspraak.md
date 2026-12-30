@@ -1,7 +1,7 @@
 ---
 title: De pilotafspraak
-version: pilot 0.3
-effectiveFrom: 2026-12-24
+version: pilot 0.4
+effectiveFrom: 2026-12-30
 ---
 
 Je doet mee aan de besloten pilot van {{handelsnaam}}.
@@ -27,5 +27,6 @@ Je doet mee aan de besloten pilot van {{handelsnaam}}.
 ## Na 1 oktober 2027
 
 - Je kunt alles blijven lezen en exporteren, zonder kosten.
-- Wil je doorgaan, dan kost het € 49,50 per maand, zonder btw.
+- Wil je doorgaan, dan betaal je per maand naar het aantal mensen dat die maand op een shift staat: € 29 tot 10, € 79 tot 50 en € 149 bij meer, zonder btw. Een zzp'er zonder eigen mensen betaalt niets.
+- De prijzen die nu op de site staan, zijn nog niet definitief. Wij mogen ze op elk moment aanpassen. Wat een abonnement kost, zie je voordat je het afsluit.
 - Er gaat niets vanzelf over in een abonnement. Wij nemen voor die datum contact met je op.

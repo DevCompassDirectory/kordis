@@ -1,8 +1,8 @@
-import { Printer } from "lucide-react";
+import { ChevronDown, Printer } from "lucide-react";
 import { useLocation } from "react-router";
 import { useText } from "~/core/i18n/useText";
 import { href } from "~/core/routing/paths";
-import { Button, cx } from "~/core/ui";
+import { Button, cx, focusRing } from "~/core/ui";
 import { ArticleHeader } from "~/site/blocks/ArticleHeader";
 import { ProseParts } from "~/core/content/Prose";
 import { pageWrap } from "~/site/blocks/Section";
@@ -46,7 +46,7 @@ export default function LegalPage() {
         <div className="flex flex-col gap-5">
           <ArticleHeader kind="legal" title={text.meta.title} version={text.meta.version} effectiveFrom={text.meta.effectiveFrom} />
           {page.document === "terms" && siteMode === "pilot" && (
-            <p data-legal-pilot="" className="m-0 max-w-[68ch] rounded-lg bg-surface-sunken px-5 py-4 text-[16px] leading-[1.6] text-text-secondary">
+            <p data-legal-pilot="" className="m-0 max-w-[68ch] rounded-2xl bg-surface-tint px-5 py-4 text-[16px] leading-[1.6] text-text-primary md:px-7">
               {ui("site.legal.pilot")}
             </p>
           )}
@@ -57,6 +57,23 @@ export default function LegalPage() {
             </Button>
           </div>
         </div>
+        {/* On a phone Op deze pagina folds out above the text (O.28, like Product Hunt); on a wide screen it stands beside it. */}
+        {headings && (
+          <details data-legal-toc-phone="" className="group max-w-[68ch] rounded-2xl border border-border-subtle bg-surface-raised lg:hidden print:hidden">
+            <summary
+              className={cx(
+                "flex cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-5 py-4 text-[15px] leading-6 font-semibold [&::-webkit-details-marker]:hidden",
+                focusRing,
+              )}
+            >
+              {ui("site.article.toc")}
+              <ChevronDown className="size-4 text-text-muted transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
+            </summary>
+            <div className="px-5 pb-4">
+              <ArticleToc toc={text.toc} summary={intro} sources={false} label={false} />
+            </div>
+          </details>
+        )}
         <div className={headings ? "grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-14" : ""}>
           <div className="min-w-0">
             <ProseParts parts={text.parts} summary={intro ? "intro" : false} />

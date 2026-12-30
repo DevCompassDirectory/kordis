@@ -41,7 +41,7 @@ Koppen breken in balans over de regels. Een paar woorden van een kop mogen het v
 
 ## 3. De kop en de voet
 
-**De kop** (E, O.13) staat bovenaan de pagina en schuift niet mee: geen vervaging en geen lijn eronder. Van links naar rechts: het woordmerk, de links Zo werkt het, Functies, Voor wie, Prijzen en Backstage vanaf drie artikelen (sinds O.27; 15,5 pixels, gewicht 500, 30 pixels ertussen, 22 boven en onder), Inloggen als knop met een rand van 44 hoog, en de schakelaar voor licht en donker ernaast (B.2). Geen primaire actie in de kop. Voor wie opent een klein blad met drie gewone links. Passen de links niet meer op een regel, gemeten zoals menu.js, dan vouwen ze in het blad Menu: een knop met twee streepjes die een kruis worden, en een donker blad van 19 rem met grote links (18 tot 22 pixels), dat naar boven of naar beneden opent waar plaats is. In het blad staan ook Backstage (vanaf drie artikelen), Veelgestelde vragen, Contact en de schakelaar; Inloggen blijft ernaast als er plaats is.
+**De kop** (E, O.13) staat bovenaan de pagina en schuift niet mee: geen vervaging en geen lijn eronder. Van links naar rechts: het woordmerk, de links Functies (met Zo werkt het als eerste, sinds O.28), Voor wie, Prijzen en Backstage vanaf drie artikelen (sinds O.27; 15,5 pixels, gewicht 500, 30 pixels ertussen, 22 boven en onder), Inloggen als knop met een rand van 44 hoog, en de schakelaar voor licht en donker ernaast (B.2). Geen primaire actie in de kop. Voor wie opent een klein blad met drie gewone links. Passen de links niet meer op een regel, gemeten zoals menu.js, dan vouwen ze in het blad Menu: een knop met twee streepjes die een kruis worden, en een donker blad van 19 rem met grote links (18 tot 22 pixels), dat naar boven of naar beneden opent waar plaats is. In het blad staan ook Backstage (vanaf drie artikelen), Veelgestelde vragen, Contact en de schakelaar; Inloggen blijft ernaast als er plaats is.
 
 **Het woordmerk** is het woord Kordis in dezelfde letter, 20 pixels, gewicht 700, met ervoor het teken uit homepage E (sinds O.5): een vierkant van 26 pixels in effen paars met afgeronde hoeken en een K in drie lijnen. De K heeft de kleur van tekst op paars, wit in licht en bijna zwart in donker. Het tabicoon is hetzelfde teken met een witte K.
 
@@ -184,6 +184,14 @@ Backstage en een artikel (O.27, ARCHITECTUUR 3.162), naar voorbeelden van Assemb
 - **Het artikel.** De kop is alleen tekst: kruimelpad, titel, inleiding en de feiten. De tekst in Public Sans op 17 pixels, hooguit 68 tekens per regel, tussenkoppen op 26 en 19, tabellen met lijnen. In het kort en Meer lezen zijn Tint-vlakken; Zo werkt dit in Kordis een wit vlak met een lijn. Geen label in hoofdletters en geen streep aan de zijkant.
 - **De zijbalk.** Op deze pagina als een lijst met een lijn, de plek waar je bent in paars. Over dit artikel als een lijst met lijnen, zonder kader.
 - **De nieuwsbrief** is een Tint-vlak, onder de lijst en onder een artikel.
+
+## 12. De juridische teksten
+
+Voorwaarden, privacy, Impressum, verwerkersovereenkomst en Cookies (O.28, ARCHITECTUUR 3.163), naar Product Hunt, Perplexity en Kickstarter op Mobbin: alleen tekst met koppen en de datum.
+
+- **De kop** zoals een artikel: titel, versie en de dag waarop hij geldt. Op Voorwaarden staat tijdens de pilot een Tint-vlak dat de definitieve voorwaarden volgen. Daaronder Bewaar als pdf.
+- **Op deze pagina.** Op een breed scherm naast de tekst, zoals bij een artikel. Op een telefoon dicht boven de tekst, in een vlak met een rand dat openklapt, met dezelfde links.
+- **Een tabel** van twee kolommen past op een telefoon; een tabel van drie of meer houdt 480 pixels en schuift opzij in zijn vlak.
 
 ---
 

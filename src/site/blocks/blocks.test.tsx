@@ -81,28 +81,17 @@ describe("less motion stops everything", () => {
 });
 
 describe("Section", () => {
-  it("never has the same build or a coloured background twice in a row", () => {
-    expect(sectionOrderErrors(["hero", "band", "timeline", "halves", "quiet", "cards"])).toEqual([]);
-    expect(sectionOrderErrors(["cards", "cards"])).toHaveLength(1);
-    expect(sectionOrderErrors(["halves", "person"])).toEqual(["blocks 1 and 2 both have the background sunken"]);
-  });
-
-  it("has an h1 only in the opening", () => {
-    stubReducedMotion(true);
+  it("has only the builds of E, and an h1 only in the opening", () => {
     renderUi(
       <>
-        <Section layout="hero" title="Opening" />
-        <Section layout="band" title="Band" />
+        <Section layout="intro" title="Opening" />
+        <Section layout="head" title="Kop" />
+        <Section layout="two" title="Twee" media={<p>venster</p>} />
       </>,
     );
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Opening");
-    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("Band");
-  });
-
-  it("writes the quiet title in two tints", () => {
-    stubReducedMotion(true);
-    renderUi(<Section layout="quiet" title="Jij beoordeelt. Kordis legt vast." />);
-    expect(screen.getByText("Kordis legt vast.").className).toContain("text-text-muted");
+    expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual(["Opening"]);
+    expect([...document.querySelectorAll("section[data-layout]")].map((s) => s.getAttribute("data-layout"))).toEqual(["intro", "head", "two"]);
+    expect(document.querySelector("[data-background]")).toBeNull();
   });
 });
 
@@ -148,14 +137,11 @@ describe("stages, prices and cards", () => {
 });
 
 describe("AppExample", () => {
-  it.each(["project-dossiers", "question", "outcomes", "passport", "terms", "foreign"] as const)(
-    "%s is visibly an example",
-    (name) => {
-      stubReducedMotion(true);
-      const { container } = renderUi(<AppExample name={name} />);
-      expect(container.querySelector("[data-example-label]")).toHaveTextContent(/voorbeeld/i);
-    },
-  );
+  it.each(["project-dossiers", "question", "outcomes", "passport", "terms", "foreign"] as const)("%s is visibly an example", (name) => {
+    stubReducedMotion(true);
+    const { container } = renderUi(<AppExample name={name} />);
+    expect(container.querySelector("[data-example-label]")).toHaveTextContent(/voorbeeld/i);
+  });
 
   it("shows no outcome in the list of people", () => {
     stubReducedMotion(true);
@@ -168,7 +154,13 @@ describe("the builds of E (B.6, O.12)", () => {
   it("every build of E renders its title, and two shows the example in a tint with Voorbeeld", () => {
     const { container } = renderUi(
       <>
-        <Section layout="intro" title="Van een vraag aan je ploeg tot een rond project." titleLines={["Van een vraag aan je ploeg", "tot een rond project."]} lead="Kordis is planning en afspraken." note="Gratis voor zzp'ers." />
+        <Section
+          layout="intro"
+          title="Van een vraag aan je ploeg tot een rond project."
+          titleLines={["Van een vraag aan je ploeg", "tot een rond project."]}
+          lead="Kordis is planning en afspraken."
+          note="Gratis voor zzp'ers."
+        />
         <Section layout="intro-split" title="Prijzen" lead="Tijdens de pilot betaal je niets." />
         <Section layout="head" title="Zo werkt het" lead="Vier stappen." />
         <Section layout="two" title="Het dossier" lead="Per klus vastgelegd." media={<p>venster</p>} />
@@ -193,12 +185,10 @@ describe("the builds of E (B.6, O.12)", () => {
   });
 
   it("sectionOrderErrors in E: no two tints on the same side, no two lineless sections with the same build", () => {
-    expect(
-      sectionOrderErrors([
-        { layout: "two" },
-        { layout: "two" },
-      ]),
-    ).toEqual(["blocks 1 and 2 both have their tint on the right", "blocks 1 and 2 are both two without a line"]);
+    expect(sectionOrderErrors([{ layout: "two" }, { layout: "two" }])).toEqual([
+      "blocks 1 and 2 both have their tint on the right",
+      "blocks 1 and 2 are both two without a line",
+    ]);
     expect(sectionOrderErrors([{ layout: "two" }, { layout: "two", flip: true, line: true }])).toEqual([]);
     expect(sectionOrderErrors([{ layout: "head" }, { layout: "head" }])).toEqual(["blocks 1 and 2 are both head without a line"]);
     expect(sectionOrderErrors([{ layout: "head" }, { layout: "head", line: true }])).toEqual([]);

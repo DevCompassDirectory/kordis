@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -59,14 +60,7 @@ describe("the legal pages (V.16)", () => {
   it("names the company with its address, KvK and VAT number in the Impressum", () => {
     const { container } = renderPage("imprint");
     const words = container.textContent ?? "";
-    for (const part of [
-      "Meers EventSupport",
-      "Heinsberger Strasse 40",
-      "52538 Saeffelen",
-      "90062736",
-      "NL004804447B31",
-      "info@meers-eventsupport.nl",
-    ]) {
+    for (const part of ["Meers EventSupport", "Heinsberger Strasse 40", "52538 Saeffelen", "90062736", "NL004804447B31", "info@meers-eventsupport.nl"]) {
       expect(words).toContain(part);
     }
   });
@@ -85,6 +79,31 @@ describe("the legal pages (V.16)", () => {
       unmount();
     }
     expect(print).toHaveBeenCalledTimes(5);
+  });
+
+  it("folds Op deze pagina out above the text on a phone, with the same links as beside it (O.28)", () => {
+    for (const route of ["terms", "privacy", "imprint", "dpa", "cookies"] as const) {
+      const { container, unmount } = renderPage(route);
+      const phone = container.querySelector("details[data-legal-toc-phone]");
+      expect(phone, route).not.toBeNull();
+      expect(phone?.querySelector("summary")?.textContent, route).toBe("Op deze pagina");
+      expect(phone?.hasAttribute("open"), route).toBe(false);
+      const links = (root: Element | null | undefined) => [...(root?.querySelectorAll("a") ?? [])].map((a) => a.getAttribute("href"));
+      expect(links(phone), route).toEqual(links(container.querySelector("aside [data-article-toc]")));
+      unmount();
+    }
+  });
+
+  it("names the tiers and never the old price or a price in a chain (O.28, 0116, 0117)", () => {
+    const dir = "content/juridisch";
+    for (const file of readdirSync(dir).filter((name) => name.endsWith(".md"))) {
+      const source = readFileSync(`${dir}/${file}`, "utf8");
+      expect(source, file).not.toMatch(/49,50/);
+      expect(source, file).not.toMatch(/voor welke prijs/);
+    }
+    const terms = readFileSync(`${dir}/voorwaarden.md`, "utf8");
+    for (const amount of ["€ 29", "€ 79", "€ 149"]) expect(terms).toContain(amount);
+    expect(terms).toContain("## 5. Crew leveren");
   });
 
   it("numbers the headings of every legal text", () => {

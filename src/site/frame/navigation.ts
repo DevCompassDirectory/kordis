@@ -31,12 +31,13 @@ const audience: NavGroup = {
 };
 
 /**
- * Functies (O.18): Alle functies, then every module with a page of its own. The list comes from site/modules.ts,
+ * Functies (O.18): Zo werkt het (the walkthrough on Home, since O.28), Alle functies, then every module with a page of its own. The list comes from site/modules.ts,
  * so a module that gets its page appears here by itself. No line under a link, as Voor wie (B.4).
  */
 const features: NavGroup = {
   key: "site.nav.features",
   children: [
+    { key: "site.nav.how", to: onHome("hoe") },
     { key: "site.nav.features.all", to: href("features") },
     ...siteModules.filter((module) => module.page).map((module) => ({ key: moduleTitleKey(module.key), to: module.page! })),
   ],
@@ -45,12 +46,11 @@ const features: NavGroup = {
 const blogShown = (postCount: number) => postCount >= BLOG_IN_MENU_FROM;
 
 /**
- * The links in the header of E (B.4): Zo werkt het, Functies and Voor wie as small sheets, Prijzen, and Backstage
+ * The links in the header of E (B.4): Functies (with Zo werkt het first, O.28) and Voor wie as small sheets, Prijzen, and Backstage
  * from three articles (O.27, ARCHITECTUUR 3.162). Inloggen stands apart.
  */
 export function siteNavigation(postCount = posts.length + learnArticles.length): NavItem[] {
   return [
-    { key: "site.nav.how", to: onHome("hoe") },
     features,
     audience,
     { key: "site.nav.pricing", to: href("pricing") },
@@ -60,18 +60,11 @@ export function siteNavigation(postCount = posts.length + learnArticles.length):
 
 /** The links in the sheet Menu: those of the header, with Backstage from three articles, then the questions and Contact. */
 export function sheetNavigation(postCount = posts.length + learnArticles.length): NavItem[] {
-  return [
-    ...siteNavigation(postCount),
-    { key: "site.nav.faq", to: href("faq") },
-    { key: "site.nav.contact", to: href("contact") },
-  ];
+  return [...siteNavigation(postCount), { key: "site.nav.faq", to: href("faq") }, { key: "site.nav.contact", to: href("contact") }];
 }
 
 /** The columns of the footer of E (B.5), after the column with the wordmark. */
-export function footerNavigation(
-  postCount = posts.length + learnArticles.length,
-  mode: SiteMode = siteMode,
-): NavGroup[] {
+export function footerNavigation(postCount = posts.length + learnArticles.length, mode: SiteMode = siteMode): NavGroup[] {
   return [
     {
       key: "site.footer.kordis",

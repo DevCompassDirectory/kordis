@@ -100,7 +100,7 @@ export default function BlogPage() {
 
   return (
     <SiteFrame page="blog">
-      <Section layout="hero" title={text("site.blog.title")} lead={text("site.blog.lead")} />
+      <Section layout="intro-split" title={text("site.blog.title")} lead={text("site.blog.lead")} />
       <div className={cx(pageWrap, "flex flex-col gap-8 pb-20")}>
         <div data-blog-sidebar="" role="group" aria-label={text("site.blog.filters")} className="flex flex-col gap-5">
           <nav aria-label={text("site.blog.categories")} className="min-w-0">
