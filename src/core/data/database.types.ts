@@ -1848,6 +1848,28 @@ export type Database = {
           },
         ]
       }
+      core_tiers: {
+        Row: {
+          key: string
+          max_people: number | null
+          monthly_price_cents: number
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          max_people?: number | null
+          monthly_price_cents: number
+          sort_order: number
+        }
+        Update: {
+          key?: string
+          max_people?: number | null
+          monthly_price_cents?: number
+          sort_order?: number
+        }
+        Relationships: []
+      }
       country_questions: {
         Row: {
           country_code: string
