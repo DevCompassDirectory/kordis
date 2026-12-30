@@ -224,3 +224,15 @@ O.31, ARCHITECTUUR 3.167, naar `proef/bezoeker/linkpagina-en-mails.html`.
 ---
 
 *Dit document volgt het voorbeeld. Verandert het voorbeeld, dan verandert dit document mee.*
+
+## 16. De mail
+
+Template A Kaart (O.37, `proef/bezoeker/mail-templates.html`; de echte mails in `proef/bezoeker/mail-echt.html`).
+
+- Op papier (`#f8f6f1`) het woordmerk: het paarse vlak met de K en Kordis. Daaronder een witte kaart, 560 breed, met een lijn `#e3dfd5` en hoek 14.
+- In de kaart het onderwerp als kop, de tekst in `#17152b`, de rijen (dagen, shifts, gegevens) in een lichtpaars vak (`#efedf9`, hoek 10), de knop in `#5b4ee6` met witte tekst en hoek 10, en daaronder in grijs (`#69677c`) tot wanneer de link geldt.
+- De volle link staat niet onder de knop; hij staat in de platte tekst.
+- Buiten de kaart de voet in grijs, met de links Voorwaarden, Privacyverklaring en, bij een mail die uit kan, Kies welke mails je krijgt.
+- Arial, met Public Sans als het mailprogramma die heeft. Alles met tabellen en stijl in de regel, zodat Gmail en Outlook hetzelfde tonen. Op een telefoon minder ruimte rond de kaart.
+- `render` in `_shared/mail/templates.ts` tekent elke mail; de verzender (`finishMail` in `send.ts`) zet de kop en de links erin.
+

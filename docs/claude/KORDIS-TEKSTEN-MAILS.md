@@ -27,6 +27,8 @@ De vaste voettekst:
 | `mail.footer.what` | Kordis legt vast wat opdrachtgevers en zzp'ers met elkaar afspreken. Voor zzp'ers is het gratis. |
 | `mail.footer.who` | Kordis is een handelsnaam van Meers EventSupport. |
 | `mail.footer.settings` | Kies welke mails je krijgt |
+| `mail.footer.terms` | Voorwaarden |
+| `mail.footer.privacy` | Privacyverklaring |
 | `mail.footer.always` | Deze mail krijg je altijd, omdat er een termijn aan hangt of iemand op je wacht. |
 | `mail.footer.notYou` | Is deze mail niet voor jou bedoeld? Dan hoef je niets te doen. |
 | `mail.validUntil` | Deze link is geldig tot {date}. |

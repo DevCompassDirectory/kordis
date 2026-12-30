@@ -3009,3 +3009,11 @@ Besloten door Pascal op 30-12, na een vergelijking met de concurrentie en vijf m
 - **Op de werkplek en Certificaten** zijn de koppen van `JobWhat compact` en `JobRequired heading="certificates"`. In F4 heet `JobWhat compact` dus ook Op de werkplek.
 - D02 kreeg de tabel welke mails naar `/klus/` leiden.
 
+### 3.174 De mail in template A Kaart (30-12, O.37)
+
+- **Een plek tekent de mail:** `render` in `_shared/mail/templates.ts`, voor alle 32 plekken die een mail maken. De kleuren zijn die van de site (`mailColors`).
+- **De verzender maakt hem af:** `finishMail` in `send.ts`, aangeroepen door `loggedSender`, zet het onderwerp als kop in de kaart en de links Voorwaarden en Privacyverklaring onder de voet, voor elke mail. Kies welke mails je krijgt alleen bij een mail met een groep (H5). Zo hoeft geen van de 32 plekken mee te veranderen. Het vervangt `withSettingsLink`.
+- **Het adres van de site** voor die links komt uit `siteOrigin`, anders uit `settingsUrl`, anders uit `SITE_ORIGINS`. Zonder adres staan er geen links. `TERMS_PATH` en `PRIVACY_PATH` zijn gelijk aan het register; een test houdt ze gelijk.
+- **Geen titel en regel in het lichtpaarse vak,** zoals de proef bij een uitvraag toont (Festival Zuid · Utrecht · data). Dat zou alle 32 plekken raken; het project en de data staan al in de tekst. Het vak toont de rijen van de mail.
+- **Nieuwe sleutels:** `mail.footer.terms` en `mail.footer.privacy`.
+

@@ -8,7 +8,7 @@
 // itself always go. A mail that can be turned off gets the link to the preferences at the bottom (H5 8).
 // A mail whose group depends on who gets it (Crew leveren or Planning, P.12) carries its group itself.
 import type { Db } from "../db.ts";
-import { escapeHtml, mailText } from "./templates.ts";
+import { HEADING_MARK, headingHtml, LINKS_MARK, linksHtml, mailText } from "./templates.ts";
 
 export interface Mail {
   kind: string;
@@ -168,40 +168,58 @@ export function mailGroup(kind: string): MailGroup | null {
   return groups[kind] ?? null;
 }
 
-/** The first address of the site, from SITE_ORIGINS, for the link to the preferences. Empty outside Deno. */
-function defaultSettingsUrl(): string {
+/** The first address of the site, from SITE_ORIGINS, for the links in the footer. Empty outside Deno. */
+function defaultOrigin(): string {
   const env = (globalThis as { Deno?: { env: { get(name: string): string | undefined } } }).Deno?.env;
-  const origin = (env?.get("SITE_ORIGINS") ?? "").split(",").map((value) => value.trim()).find(Boolean);
-  return origin ? `${origin}${SETTINGS_PATH}` : "";
+  return (
+    (env?.get("SITE_ORIGINS") ?? "")
+      .split(",")
+      .map((value) => value.trim())
+      .find(Boolean) ?? ""
+  );
 }
 
-/** Equal to settingsNotifications in src/core/routing/paths.ts; a test keeps them equal. */
+/** Equal to settingsNotifications, terms and privacy in src/core/routing/paths.ts; a test keeps them equal. */
 export const SETTINGS_PATH = "/instellingen/meldingen";
+export const TERMS_PATH = "/voorwaarden";
+export const PRIVACY_PATH = "/privacy";
 
-/** The line at the bottom of a mail that can be turned off: Kies welke mails je krijgt, with the link. */
-export function withSettingsLink(mail: Mail, url: string): Mail {
-  if (!url) return mail;
-  const label = mailText("footer.settings");
-  const line = `<p style="margin:0 0 16px;font-size:12px;line-height:18px;color:#5b6270"><a href="${escapeHtml(url)}" style="color:#4a4ccb">${escapeHtml(label)}</a></p>`;
-  return {
-    ...mail,
-    text: `${mail.text}\n\n${label}: ${url}`,
-    html: mail.html.includes("</body>") ? mail.html.replace("</body>", `${line}</body>`) : `${mail.html}${line}`,
-  };
+/**
+ * The last part of every mail (O.37): the subject as the heading of the card, and under the footer the links
+ * Voorwaarden and Privacyverklaring, with Kies welke mails je krijgt for a mail that can be turned off.
+ */
+export function finishMail(mail: Mail, links: { origin: string; settingsUrl: string }): Mail {
+  const list = [
+    ...(links.origin
+      ? [
+          { label: mailText("footer.terms"), url: `${links.origin}${TERMS_PATH}` },
+          { label: mailText("footer.privacy"), url: `${links.origin}${PRIVACY_PATH}` },
+        ]
+      : []),
+    ...(links.settingsUrl ? [{ label: mailText("footer.settings"), url: links.settingsUrl }] : []),
+  ];
+  let html = mail.html.replace(HEADING_MARK, headingHtml(mail.subject));
+  const footer = linksHtml(list);
+  html = html.includes(LINKS_MARK)
+    ? html.replace(LINKS_MARK, footer)
+    : html.includes("</body>")
+      ? html.replace("</body>", `${footer}</body>`)
+      : `${html}${footer}`;
+  const text = list.length ? `${mail.text}\n\n${list.map(({ label, url }) => `${label}: ${url}`).join("\n")}` : mail.text;
+  return { ...mail, text, html };
 }
 
 export interface SenderOptions {
   /** Where the link to the preferences goes. By default the first address of SITE_ORIGINS. */
   settingsUrl?: string;
+  /** The address of the site, for Voorwaarden and Privacyverklaring. By default that of settingsUrl, else SITE_ORIGINS. */
+  siteOrigin?: string;
 }
 
 /** Sends, and writes the row in mail_log. Never throws: a mail is not a reason to stop. */
-export function loggedSender(
-  send: SendMail,
-  db: Pick<Db, "insert"> & Partial<Pick<Db, "rpc">>,
-  options: SenderOptions = {},
-): SendMail {
-  const settingsUrl = options.settingsUrl ?? defaultSettingsUrl();
+export function loggedSender(send: SendMail, db: Pick<Db, "insert"> & Partial<Pick<Db, "rpc">>, options: SenderOptions = {}): SendMail {
+  const origin = options.siteOrigin ?? (options.settingsUrl !== undefined ? originOf(options.settingsUrl) : defaultOrigin());
+  const settingsUrl = options.settingsUrl ?? (origin ? `${origin}${SETTINGS_PATH}` : "");
   return async (original) => {
     // Not sent and not logged: the row would only keep the profile id that is in the address.
     if (isDeletedAddress(original.to)) return { sent: false, error: "deleted account" };
@@ -211,11 +229,12 @@ export function loggedSender(
       const wanted = await db.rpc<boolean>("mail_wanted", { p_email: original.to, p_group: group }).catch(() => true);
       if (wanted === false) return { sent: false, error: "turned off" };
     }
-    const mail = group ? withSettingsLink(original, settingsUrl) : original;
+    const mail = finishMail(original, { origin, settingsUrl: group ? settingsUrl : "" });
     const result: MailResult = isTestAddress(mail.to)
-      ? await db
-          .insert("test_mails", { kind: mail.kind, to_email: mail.to.trim().toLowerCase(), subject: mail.subject, text: mail.text })
-          .then(() => ({ sent: true, providerId: "test" }), () => ({ sent: false, error: "test mailbox failed" }))
+      ? await db.insert("test_mails", { kind: mail.kind, to_email: mail.to.trim().toLowerCase(), subject: mail.subject, text: mail.text }).then(
+          () => ({ sent: true, providerId: "test" }),
+          () => ({ sent: false, error: "test mailbox failed" }),
+        )
       : await send(mail).catch((error: unknown) => ({
           sent: false,
           error: error instanceof Error ? error.message : "mail failed",
@@ -233,4 +252,12 @@ export function loggedSender(
       .catch(() => undefined);
     return result;
   };
+}
+
+function originOf(url: string): string {
+  try {
+    return url ? new URL(url).origin : "";
+  } catch {
+    return "";
+  }
 }

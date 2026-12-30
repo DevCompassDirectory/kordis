@@ -15,6 +15,16 @@
       "body": "Kies welke mails je krijgt",
       "button": ""
     },
+    "footer.terms": {
+      "subject": "",
+      "body": "Voorwaarden",
+      "button": ""
+    },
+    "footer.privacy": {
+      "subject": "",
+      "body": "Privacyverklaring",
+      "button": ""
+    },
     "footer.always": {
       "subject": "",
       "body": "Deze mail krijg je altijd, omdat er een termijn aan hangt of iemand op je wacht.",
