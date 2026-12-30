@@ -25,7 +25,7 @@ Uit de mail van de uitnodiging. Daarna naar de pagina van de relatie in de app: 
 2. Wat het betekent: jullie staan in elkaars netwerk, het bedrijf kan je uitvragen en klussen sturen.
 3. Wat het bedrijf van je ziet: je naam en je onderneming. Je paspoort alleen als je het deelt.
 4. Als het bedrijf al een afspraak heeft ingevuld: de afspraak, zoals besproken, om te bekijken.
-5. De handelingen: Accepteren, en Dit is niet voor mij.
+5. De handelingen: Accepteren, en Niet nu (O.33).
 
 **Een bedrijf dat de voorwaarden van een zzp'er krijgt:**
 
@@ -39,7 +39,7 @@ Uit de mail van de uitnodiging. Daarna naar de pagina van de relatie in de app: 
 | Handeling | Wat er gebeurt |
 |---|---|
 | Accepteren | zonder account eerst een account, volgens het patroon. Daarna `accept-connection`: de relatie is actief. Dan naar de pagina van de relatie |
-| Dit is niet voor mij | de uitnodiging vervalt en de afzender krijgt een melding |
+| Niet nu (voor een zzp'er), Dit is niet voor ons (voor een bedrijf) | de uitnodiging vervalt en de afzender krijgt een melding |
 
 Accepteren is hier alleen de koppeling. Akkoord gaan met de afspraak is een aparte stap op de pagina van de relatie, omdat de ander meestal iets wil aanpassen.
 
@@ -69,7 +69,11 @@ Alleen wie het token heeft. Het bedrijf ziet de voorwaarden die de zzp'er hem aa
 ## 9. Open punten
 
 1. **Een bedrijf buiten de pilot.** In DATABASE 2.0 kan een zzp'er alleen een bedrijf uitnodigen dat al in de pilot zit. Blijft dat zo, dan moet de pagina voor de zzp'er (F6 of F9) dat zeggen voor hij een uitnodiging verstuurt.
-2. **Accepteren en akkoord in een stap.** Besloten op 19-12: zit er een afspraak bij de uitnodiging, dan staat er een extra knop Accepteren en akkoord met deze afspraak. De gewone knop Accepteren blijft ernaast, voor wie eerst iets wil aanpassen.
+2. **Accepteren en akkoord in een stap.** Besloten op 19-12, vervallen op 30-12 (Pascal, O.33): er is alleen Accepteren. Onder de voorwaarden staat: Accepteren maakt het bedrijf een opdrachtgever; hun voorwaarden worden pas een vaste afspraak als jullie allebei tekenen. Akkoord en tekenen gebeurt op de pagina van de relatie (F9, E12).
+
+## 10. In E (O.33, 30-12)
+
+Zoals de uitnodiging (D1): bovenaan wie uitnodigt met initialen, daaronder een lichtpaars vlak met wat het betekent en wat de ander van je ziet, de voorwaarden in een eigen blok, tot wanneer de link geldt, en de handelingen in de balk uit de app. Niet nu doet wat Dit is niet voor mij deed: de uitnodiging vervalt en de afzender krijgt een melding. Accepteren vraagt een account, Niet nu niet. De tab heeft de titel van de uitnodiging.
 
 ## Klaar wanneer
 

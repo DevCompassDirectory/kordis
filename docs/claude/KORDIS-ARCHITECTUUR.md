@@ -2980,3 +2980,9 @@ Besloten door Pascal op 30-12, na een vergelijking met de concurrentie en vijf m
 - Een tekening voor alle vier de standen die niet meer openen: werkt niet, verlopen, ingetrokken en geblokkeerd. Ze zeggen al wat er aan de hand is; een tekening per stand zou te veel zijn. Al gebruikt, Ingelogd als een ander en Mislukt blijven zonder.
 - Die vier standen zijn gecentreerd, ook de knop Vraag een nieuwe link. Het schommelen alleen als het apparaat beweging toestaat.
 
+### 3.170 Kennismaken in E (30-12, O.33)
+
+- **Niet nu** vervangt Dit is niet voor mij voor een zzp'er en doet hetzelfde: de uitnodiging vervalt en de afzender krijgt een melding (Pascal, 30-12). Een bedrijf houdt Dit is niet voor ons.
+- **Alleen Accepteren** (Pascal, 30-12). De knop Accepteren en akkoord met deze afspraak (D05 9.2, 19-12) gaat weg, met `intro.acceptWithTerms` en `intro.acceptNote`. Onder de voorwaarden staat `intro.worker.termsNote`: ze worden pas een vaste afspraak als jullie allebei tekenen. Akkoord en tekenen gebeurt op F9 of E12. `accept-connection` kan nog accepteren met `agreeProposalId`; de pagina vraagt het niet meer.
+- **De vorm** is die van D1 (3.168): wie uitnodigt, het lichtpaarse vlak, de StickyActionBar in de pagina met `wide="static"`, de titel in de tab. Een melding of de keuze van het bedrijf staat boven de balk; in de balk alleen Niet nu (of Dit is niet voor ons) en de ene knop.
+

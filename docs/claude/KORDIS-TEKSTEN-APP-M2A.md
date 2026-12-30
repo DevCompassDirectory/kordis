@@ -539,9 +539,7 @@ De teksten van een vraag zelf (`QuestionCard`) staan in deel 2d, bij het afronde
 | `intro.company.means` | Dit is zijn aanbod en nog geen afspraak. Na het accepteren staan jullie in elkaars netwerk en kun je erop reageren. |
 | `intro.company.what` | Kordis legt vast wat opdrachtgevers en zzp'ers met elkaar afspreken. |
 | `intro.accept` | Accepteren |
-| `intro.acceptWithTerms` | Accepteren en akkoord met deze afspraak |
-| `intro.acceptNote` | Accepteren koppelt jullie alleen. Akkoord gaan met de afspraak is een aparte stap, zodat je eerst iets kunt aanpassen. |
-| `intro.decline.worker` | Dit is niet voor mij |
+| `intro.decline.worker` | Niet nu |
 | `intro.decline.company` | Dit is niet voor ons |
 | `intro.declined` | De uitnodiging is vervallen. De afzender krijgt een bericht. |
 | `intro.pilot` | Kordis werkt nu met uitgenodigde bedrijven. Wil je meedoen, meld je dan aan als pilot. |
@@ -558,6 +556,9 @@ De teksten van een vraag zelf (`QuestionCard`) staan in deel 2d, bij het afronde
 | `intro.connected` | Jullie staan al in elkaars netwerk. |
 | `intro.toRelation` | Naar de relatie |
 | `intro.usedWhat` | de kennismaking geaccepteerd |
+| `intro.worker.termsNote` | Accepteren maakt {orgName} een opdrachtgever. Hun voorwaarden worden pas een vaste afspraak als jullie allebei tekenen. |
+| `intro.summary.worker` | Kennismaken met {orgName} |
+| `intro.summary.company` | Kennismaken met {name} |
 
 ---
 

@@ -1,13 +1,7 @@
 // E10, E12, F9 and D5 (step 2.4, ARCHITECTUUR 3.64), inside the shell of the app, with a pretend Supabase
 // and pretend functions. That the phone number of a planner never reaches the zzp'er is checked in the
 // database (N104); here the pages show only what the functions give.
-import {
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-  within,
-} from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -22,17 +16,14 @@ import NetworkPersonPage from "~/modules/network/pages/NetworkPersonPage";
 import { fakeSupabase, membership } from "~/test/fakeSupabase";
 import { pickOption } from "~/test/pickOption";
 
-const cert = (
-  type_key: string,
-  name: string,
-  status = "valid",
-  valid_until: string | null = "2099-01-01",
-) => ({ type_key, custom_name: null, name, valid_until, status });
-const person = (
-  id: string,
-  name: string,
-  extra: Record<string, unknown> = {},
-) => ({
+const cert = (type_key: string, name: string, status = "valid", valid_until: string | null = "2099-01-01") => ({
+  type_key,
+  custom_name: null,
+  name,
+  valid_until,
+  status,
+});
+const person = (id: string, name: string, extra: Record<string, unknown> = {}) => ({
   id,
   state: "active",
   initiated_by_side: "hiring_org",
@@ -77,9 +68,7 @@ const gone = person("c5", "Kees Smit", {
   ended_at: "2026-12-01T10:00:00Z",
 });
 
-function functions(
-  answer: (name: string, body: Record<string, unknown>) => unknown,
-) {
+function functions(answer: (name: string, body: Record<string, unknown>) => unknown) {
   const calls: Array<{ name: string; body: Record<string, unknown> }> = [];
   vi.stubEnv("VITE_SUPABASE_URL", "https://proef.supabase.co");
   vi.stubEnv("VITE_SUPABASE_PUBLISHABLE_KEY", "sb_publishable_proef");
@@ -111,14 +100,7 @@ function open(
   const fake = fakeSupabase({
     user,
     tables: {
-      org_members: [
-        membership(
-          "a",
-          kind === "company" ? "Podium Noord" : "Sven Rigging",
-          kind,
-          role,
-        ),
-      ],
+      org_members: [membership("a", kind === "company" ? "Podium Noord" : "Sven Rigging", kind, role)],
       organizations: [{ id: "a", free_dossiers_used: 0 }],
       org_entitlements: [
         {
@@ -180,18 +162,14 @@ describe("Netwerk (E10)", () => {
     // From lg a column per value under a heading: the mark for a certificate on a line under the passport.
     const sven = row.closest("li") as HTMLElement;
     expect(within(sven).getByText("Deelt zijn paspoort")).toBeTruthy();
-    expect(
-      within(sven).getByText("Een certificaat verloopt binnenkort"),
-    ).toBeTruthy();
+    expect(within(sven).getByText("Een certificaat verloopt binnenkort")).toBeTruthy();
     const header = document.querySelector("[data-list-header]")!;
     expect(header.textContent).toContain("Paspoort");
     expect(header.textContent).toContain("Afspraak");
     expect(header.textContent).toContain("Laatste klus");
     expect(header.textContent).toContain("Groepen");
     // In its column, from lg, the last job is the date alone.
-    const column = [...sven.querySelectorAll(".max-lg\\:hidden")].map(
-      (e) => e.textContent,
-    );
+    const column = [...sven.querySelectorAll(".max-lg\\:hidden")].map((e) => e.textContent);
     expect(column.some((t) => /^\d{2}-\d{2}-\d{4}$/.test(t ?? ""))).toBe(true);
   });
 
@@ -199,29 +177,15 @@ describe("Netwerk (E10)", () => {
     open("/netwerk");
     const row = await screen.findByText("Sven de Vries");
     // Below lg (1100 pixels) the List stacks the row: the values under the name, one per line.
-    expect((row.closest("[data-list]") as HTMLElement).dataset.listStack).toBe(
-      "lg",
-    );
+    expect((row.closest("[data-list]") as HTMLElement).dataset.listStack).toBe("lg");
     const sven = row.closest("li") as HTMLElement;
-    const stacked = [...sven.querySelectorAll(".lg\\:hidden")].map(
-      (e) => e.textContent,
-    );
-    expect(stacked).toContain(
-      "Deelt zijn paspoort · Een certificaat verloopt binnenkort",
-    );
-    expect(
-      stacked.some((t) => /^Laatste klus: \d{2}-\d{2}-\d{4}$/.test(t ?? "")),
-    ).toBe(true);
-    expect(
-      within((row.closest("li") as HTMLElement) ?? document.body).getAllByText(
-        "Riggers",
-      ).length,
-    ).toBeGreaterThan(0);
+    const stacked = [...sven.querySelectorAll(".lg\\:hidden")].map((e) => e.textContent);
+    expect(stacked).toContain("Deelt zijn paspoort · Een certificaat verloopt binnenkort");
+    expect(stacked.some((t) => /^Laatste klus: \d{2}-\d{2}-\d{4}$/.test(t ?? ""))).toBe(true);
+    expect(within((row.closest("li") as HTMLElement) ?? document.body).getAllByText("Riggers").length).toBeGreaterThan(0);
     const pending = document.querySelector("[data-pending]") as HTMLElement;
     expect(within(pending).getByText(/Verstuurd aan Tom op/)).toBeTruthy();
-    expect(
-      within(pending).getByText("Eva Jansen wil kennismaken"),
-    ).toBeTruthy();
+    expect(within(pending).getByText("Eva Jansen wil kennismaken")).toBeTruthy();
     expect(screen.getByText("Eerder")).toBeTruthy();
     expect(document.querySelectorAll("[data-person]")).toHaveLength(2);
   });
@@ -232,21 +196,13 @@ describe("Netwerk (E10)", () => {
     await user.click(screen.getByRole("button", { name: /^Filter/ }));
     await pickOption(user, screen.getByLabelText("Certificaat"), "VCA Basis");
     expect(screen.queryByText("Anna Bakker")).toBeNull();
-    expect(
-      screen.getByText(
-        "Je ziet alleen wie zijn paspoort met jullie deelt. 1 mensen delen niet en staan er daarom niet bij.",
-      ),
-    ).toBeTruthy();
+    expect(screen.getByText("Je ziet alleen wie zijn paspoort met jullie deelt. 1 mensen delen niet en staan er daarom niet bij.")).toBeTruthy();
   });
 
   it("een projectleider ziet de mensen op zijn projecten en nodigt niet uit", async () => {
     open("/netwerk", { role: "project_lead" });
-    expect(
-      await screen.findByText("Je ziet de mensen op je eigen projecten."),
-    ).toBeTruthy();
-    expect(
-      screen.queryByRole("button", { name: "Iemand uitnodigen" }),
-    ).toBeNull();
+    expect(await screen.findByText("Je ziet de mensen op je eigen projecten.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Iemand uitnodigen" })).toBeNull();
     expect(document.querySelector("[data-pending]")).toBeNull();
   });
 
@@ -258,41 +214,16 @@ describe("Netwerk (E10)", () => {
     );
     const { user } = open("/netwerk");
     await screen.findByText("Sven de Vries");
-    await user.click(
-      screen.getAllByRole("button", { name: "Iemand uitnodigen" })[0]!,
-    );
+    await user.click(screen.getAllByRole("button", { name: "Iemand uitnodigen" })[0]!);
     const dialog = await screen.findByRole("dialog");
-    await user.type(
-      within(dialog).getByRole("textbox", { name: "E-mailadres" }),
-      "sven@rigging.nl",
-    );
-    await user.click(
-      within(dialog).getByRole("button", { name: "Uitnodiging versturen" }),
-    );
-    expect(
-      await within(dialog).findByText(
-        "sven@rigging.nl staat al in je netwerk.",
-      ),
-    ).toBeTruthy();
-    await user.clear(
-      within(dialog).getByRole("textbox", { name: "E-mailadres" }),
-    );
-    await user.type(
-      within(dialog).getByRole("textbox", { name: "Naam" }),
-      "Joost",
-    );
-    await user.type(
-      within(dialog).getByRole("textbox", { name: "E-mailadres" }),
-      "joost@licht.nl",
-    );
-    await user.click(
-      within(dialog).getByRole("button", { name: "Uitnodiging versturen" }),
-    );
-    expect(
-      await screen.findByText(
-        "De uitnodiging is verstuurd naar joost@licht.nl.",
-      ),
-    ).toBeTruthy();
+    await user.type(within(dialog).getByRole("textbox", { name: "E-mailadres" }), "sven@rigging.nl");
+    await user.click(within(dialog).getByRole("button", { name: "Uitnodiging versturen" }));
+    expect(await within(dialog).findByText("sven@rigging.nl staat al in je netwerk.")).toBeTruthy();
+    await user.clear(within(dialog).getByRole("textbox", { name: "E-mailadres" }));
+    await user.type(within(dialog).getByRole("textbox", { name: "Naam" }), "Joost");
+    await user.type(within(dialog).getByRole("textbox", { name: "E-mailadres" }), "joost@licht.nl");
+    await user.click(within(dialog).getByRole("button", { name: "Uitnodiging versturen" }));
+    expect(await screen.findByText("De uitnodiging is verstuurd naar joost@licht.nl.")).toBeTruthy();
     expect(calls.at(-1)).toEqual({
       name: "invite-connection",
       body: {
@@ -312,9 +243,7 @@ describe("Netwerk (E10)", () => {
     const { user } = open("/netwerk");
     await screen.findByText("Eva Jansen wil kennismaken");
     await user.click(screen.getByRole("button", { name: "Accepteren" }));
-    expect(
-      await screen.findByText("Eva Jansen staat nu in je netwerk."),
-    ).toBeTruthy();
+    expect(await screen.findByText("Eva Jansen staat nu in je netwerk.")).toBeTruthy();
     expect(calls[0]).toEqual({
       name: "accept-connection",
       body: { action: "accept", connectionId: "c4", orgId: "a" },
@@ -328,9 +257,7 @@ const detail = (extra: Record<string, unknown> = {}) => ({
   email: "sven@rigging.nl",
   phone: "06 12345678",
   ended_by: null,
-  insurances: [
-    { kind: "Aansprakelijkheid", valid_until: "2099-01-01", status: "valid" },
-  ],
+  insurances: [{ kind: "Aansprakelijkheid", valid_until: "2099-01-01", status: "valid" }],
   intake_valid: true,
   jobs: [
     {
@@ -350,20 +277,14 @@ const detail = (extra: Record<string, unknown> = {}) => ({
 describe("Persoon in het netwerk (E12)", () => {
   it("toont contact, het gedeelde paspoort, de klussen en de groepen", async () => {
     open("/netwerk/c1", { rpc: { network_person: detail() } });
-    expect(
-      await screen.findByRole("heading", { name: "Sven de Vries" }),
-    ).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Sven de Vries" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "06 12345678" })).toBeTruthy();
-    const passport = document.querySelector(
-      "[data-passport='shared']",
-    ) as HTMLElement;
+    const passport = document.querySelector("[data-passport='shared']") as HTMLElement;
     expect(within(passport).getByText("VCA Basis")).toBeTruthy();
     expect(within(passport).getByText("Aansprakelijkheid")).toBeTruthy();
     expect(within(passport).getByText("De intake is geldig.")).toBeTruthy();
     expect(screen.getByText("Festival Noord")).toBeTruthy();
-    expect(
-      (document.querySelector("[data-groups]") as HTMLElement).textContent,
-    ).toBe("Riggers");
+    expect((document.querySelector("[data-groups]") as HTMLElement).textContent).toBe("Riggers");
   });
 
   it("wie niet deelt, toont geen paspoort", async () => {
@@ -377,9 +298,7 @@ describe("Persoon in het netwerk (E12)", () => {
         }),
       },
     });
-    expect(
-      await screen.findByText(/deelt zijn paspoort niet met jullie/),
-    ).toBeTruthy();
+    expect(await screen.findByText(/deelt zijn paspoort niet met jullie/)).toBeTruthy();
     expect(document.querySelector("[data-passport='shared']")).toBeNull();
   });
 
@@ -394,11 +313,7 @@ describe("Persoon in het netwerk (E12)", () => {
       },
     });
     await user.click(await screen.findByRole("button", { name: "Herinner" }));
-    expect(
-      await screen.findByText(
-        "De uitnodiging is opnieuw verstuurd naar tom@licht.nl.",
-      ),
-    ).toBeTruthy();
+    expect(await screen.findByText("De uitnodiging is opnieuw verstuurd naar tom@licht.nl.")).toBeTruthy();
     expect(calls[0]).toEqual({
       name: "invite-connection",
       body: { connectionId: "c3" },
@@ -410,12 +325,8 @@ describe("Persoon in het netwerk (E12)", () => {
       rpc: { network_person: detail({ groups: [] }) },
     });
     // The groups stand in the column on the right; Wijzigen opens the dialog Groepen kiezen.
-    await user.click(
-      await screen.findByRole("button", { name: /Wijzigen.*Groepen/ }),
-    );
-    expect(
-      await screen.findByRole("dialog", { name: "Groepen kiezen" }),
-    ).toBeTruthy();
+    await user.click(await screen.findByRole("button", { name: /Wijzigen.*Groepen/ }));
+    expect(await screen.findByRole("dialog", { name: "Groepen kiezen" })).toBeTruthy();
     await user.click(await screen.findByRole("checkbox", { name: "Riggers" }));
     await user.click(screen.getByRole("button", { name: "Opslaan" }));
     expect(await screen.findByText("De groepen zijn bijgewerkt.")).toBeTruthy();
@@ -434,25 +345,15 @@ describe("Persoon in het netwerk (E12)", () => {
     });
     // Ending stands in Meer, after a line (redesign rule 2).
     await user.click(await screen.findByRole("button", { name: "Meer" }));
-    await user.click(
-      await screen.findByRole("menuitem", { name: "De relatie beeindigen" }),
-    );
+    await user.click(await screen.findByRole("menuitem", { name: "De relatie beeindigen" }));
     const dialog = await screen.findByRole("dialog");
-    await user.click(
-      within(dialog).getByRole("button", { name: "De relatie beeindigen" }),
-    );
-    expect(
-      await screen.findByText("De relatie met Sven de Vries is beeindigd."),
-    ).toBeTruthy();
+    await user.click(within(dialog).getByRole("button", { name: "De relatie beeindigen" }));
+    expect(await screen.findByText("De relatie met Sven de Vries is beeindigd.")).toBeTruthy();
     expect(calls.some((c) => c.name === "end_connection")).toBe(true);
   });
 });
 
-const company = (
-  id: string,
-  name: string,
-  extra: Record<string, unknown> = {},
-) => ({
+const company = (id: string, name: string, extra: Record<string, unknown> = {}) => ({
   id,
   state: "active",
   initiated_by_side: "hiring_org",
@@ -473,10 +374,7 @@ describe("Opdrachtgevers (F9)", () => {
       kind: "sole_trader",
       role: "owner",
       rpc: {
-        client_overview: [
-          company("k1", "Podium Noord"),
-          company("k2", "Licht en Zo", { state: "invited", accepted_at: null }),
-        ],
+        client_overview: [company("k1", "Podium Noord"), company("k2", "Licht en Zo", { state: "invited", accepted_at: null })],
       },
     });
     expect(await screen.findByText("Podium Noord")).toBeTruthy();
@@ -503,16 +401,10 @@ describe("Opdrachtgevers (F9)", () => {
         },
       },
       tables: {
-        connections: [
-          { id: "k1", hiring_org_id: "h1", worker_profile_id: "u1" },
-        ],
+        connections: [{ id: "k1", hiring_org_id: "h1", worker_profile_id: "u1" }],
       },
     });
-    expect(
-      await screen.findByText(
-        "Je bericht gaat naar Podium Noord: de eigenaar en de planners lezen het.",
-      ),
-    ).toBeTruthy();
+    expect(await screen.findByText("Je bericht gaat naar Podium Noord: de eigenaar en de planners lezen het.")).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Bericht sturen" }));
     expect(await screen.findByText("gesprek geopend")).toBeTruthy();
     expect(calls.find((c) => c.name === "start-conversation")?.body).toEqual({
@@ -544,19 +436,10 @@ describe("Opdrachtgevers (F9)", () => {
       }),
       "info@podium.nl",
     );
-    await pickOption(user, 
-      within(dialog).getByLabelText("Welke voorwaarden stuur je mee?"),
-      "Zelf invullen",
-    );
+    await pickOption(user, within(dialog).getByLabelText("Welke voorwaarden stuur je mee?"), "Zelf invullen");
     expect(dialog.querySelector("[data-invite-terms]")).toBeTruthy();
-    expect(
-      within(dialog).getByText(
-        /hebt besproken\. .* ziet het als jouw voorstel/,
-      ),
-    ).toBeTruthy();
-    expect(
-      within(dialog).getByRole("textbox", { name: /Naam van de afspraak/ }),
-    ).toBeTruthy();
+    expect(within(dialog).getByText(/hebt besproken\. .* ziet het als jouw voorstel/)).toBeTruthy();
+    expect(within(dialog).getByRole("textbox", { name: /Naam van de afspraak/ })).toBeTruthy();
   });
 
   it("tijdens de pilot alleen een bedrijf dat met Kordis werkt", async () => {
@@ -584,14 +467,8 @@ describe("Opdrachtgevers (F9)", () => {
       }),
       "info@onbekend.nl",
     );
-    await user.click(
-      within(dialog).getByRole("button", { name: "Uitnodiging versturen" }),
-    );
-    expect(
-      await within(dialog).findByText(
-        "Bij dit e-mailadres hoort nog geen bedrijf dat met Kordis werkt.",
-      ),
-    ).toBeTruthy();
+    await user.click(within(dialog).getByRole("button", { name: "Uitnodiging versturen" }));
+    expect(await within(dialog).findByText("Bij dit e-mailadres hoort nog geen bedrijf dat met Kordis werkt.")).toBeTruthy();
   });
 
   it("de opdrachtgever: contact zonder telefoon, en het paspoort delen", async () => {
@@ -669,26 +546,23 @@ const openIntro = (extra: Record<string, unknown> = {}) => ({
 
 describe("Kennismaken (D5)", () => {
   it("zonder account: eerst een account als zzp'er, en afwijzen kan met alleen de link", async () => {
-    const calls = functions((name) =>
-      name === "get-intro-by-token" ? openIntro() : { ok: true, data: {} },
-    );
+    const calls = functions((name) => (name === "get-intro-by-token" ? openIntro() : { ok: true, data: {} }));
     const { user } = open(`/kennismaking/${TOKEN}`, { user: null });
     expect(
       await screen.findByRole("heading", {
         name: "Podium Noord wil met je kennismaken in Kordis",
       }),
     ).toBeTruthy();
-    expect(
-      screen.getByRole("button", { name: "Account maken als zzp'er" }),
-    ).toBeTruthy();
-    await user.click(
-      screen.getByRole("button", { name: "Dit is niet voor mij" }),
-    );
-    expect(
-      await screen.findByText(
-        "De uitnodiging is vervallen. De afzender krijgt een bericht.",
-      ),
-    ).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Account maken als zzp'er" })).toBeTruthy();
+    // O.33: Niet nu, in the bar at the bottom; it still lets the invitation lapse. Without an account it asks
+    // for an account to accept, but not to say Niet nu.
+    expect(screen.queryByRole("button", { name: "Dit is niet voor mij" })).toBeNull();
+    const bar = document.querySelector("[data-sticky-wide]");
+    expect(bar?.getAttribute("data-sticky-wide")).toBe("static");
+    expect(bar?.textContent).toContain("Kennismaken met Podium Noord");
+    expect(document.title).toBe("Podium Noord wil met je kennismaken in Kordis | Kordis");
+    await user.click(screen.getByRole("button", { name: "Niet nu" }));
+    expect(await screen.findByText("De uitnodiging is vervallen. De afzender krijgt een bericht.")).toBeTruthy();
     expect(calls.at(-1)).toEqual({
       name: "accept-connection",
       body: { action: "decline", token: TOKEN },
@@ -716,15 +590,11 @@ describe("Kennismaken (D5)", () => {
   });
 
   it("een account zonder eigen onderneming kan niet accepteren", async () => {
-    functions(() =>
-      openIntro({ hasAccount: true, status: "no_worker_account" }),
-    );
+    functions(() => openIntro({ hasAccount: true, status: "no_worker_account" }));
     open(`/kennismaking/${TOKEN}`, {
       user: { id: "u1", email: "sven@rigging.nl" },
     });
-    expect(
-      await screen.findByText("Hiervoor heb je een account als zzp'er nodig"),
-    ).toBeTruthy();
+    expect(await screen.findByText("Hiervoor heb je een account als zzp'er nodig")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Accepteren" })).toBeNull();
   });
 
@@ -749,12 +619,8 @@ describe("Kennismaken (D5)", () => {
         name: "Sven de Vries wil met jullie kennismaken in Kordis",
       }),
     ).toBeTruthy();
-    expect(
-      screen.getByLabelText("Voor welk bedrijf accepteer je?"),
-    ).toBeTruthy();
-    expect(
-      screen.getByRole("button", { name: "Dit is niet voor ons" }),
-    ).toBeTruthy();
+    expect(screen.getByLabelText("Voor welk bedrijf accepteer je?")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Dit is niet voor ons" })).toBeTruthy();
   });
 
   it("een gebruikte link zegt wanneer", async () => {
@@ -767,9 +633,7 @@ describe("Kennismaken (D5)", () => {
       },
     }));
     open(`/kennismaking/${TOKEN}`, { user: null });
-    await waitFor(() =>
-      expect(document.body.textContent).toMatch(/de kennismaking geaccepteerd/),
-    );
+    await waitFor(() => expect(document.body.textContent).toMatch(/de kennismaking geaccepteerd/));
   });
 });
 
@@ -862,9 +726,7 @@ describe("De vaste afspraak (2.5)", () => {
     });
     expect(await screen.findByText("Nog geen vaste afspraak")).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Afspraak invullen" }));
-    const form = document.querySelector(
-      "[data-form='agreement']",
-    ) as HTMLElement;
+    const form = document.querySelector("[data-form='agreement']") as HTMLElement;
     expect(
       (
         within(form).getByRole("textbox", {
@@ -872,12 +734,8 @@ describe("De vaste afspraak (2.5)", () => {
         }) as HTMLInputElement
       ).value,
     ).toBe("");
-    await user.click(
-      within(form).getByRole("button", { name: "Voorstel versturen" }),
-    );
-    expect(
-      await within(form).findByText("Geef de afspraak een naam."),
-    ).toBeTruthy();
+    await user.click(within(form).getByRole("button", { name: "Voorstel versturen" }));
+    expect(await within(form).findByText("Geef de afspraak een naam.")).toBeTruthy();
     expect(calls).toHaveLength(0);
   });
 
@@ -913,15 +771,11 @@ describe("De vaste afspraak (2.5)", () => {
     const { user } = open("/netwerk/c1", {
       rpc: { network_person: detail() },
       tables: {
-        connections: [
-          { id: "c1", hiring_org_id: "a", worker_profile_id: "w1" },
-        ],
+        connections: [{ id: "c1", hiring_org_id: "a", worker_profile_id: "w1" }],
       },
     });
     // The handling stands top right and in the bar of a phone: the same button twice.
-    await user.click(
-      (await screen.findAllByRole("button", { name: "Bericht sturen" }))[0]!,
-    );
+    await user.click((await screen.findAllByRole("button", { name: "Bericht sturen" }))[0]!);
     expect(await screen.findByText("gesprek geopend")).toBeTruthy();
     expect(calls.find((c) => c.name === "start-conversation")?.body).toEqual({
       orgId: "a",
@@ -954,15 +808,11 @@ describe("De vaste afspraak (2.5)", () => {
   it("E10: de lijst zegt hoe het met de afspraak staat, zonder prijs", async () => {
     open("/netwerk", {
       rpc: {
-        connection_agreement_states: [
-          { connection_id: "c1", agreement_state: "proposed", agreements: 1 },
-        ],
+        connection_agreement_states: [{ connection_id: "c1", agreement_state: "proposed", agreements: 1 }],
       },
     });
     const row = await screen.findByText("Sven de Vries");
-    expect(
-      within(row.closest("li") as HTMLElement).getByText(/In gesprek/),
-    ).toBeTruthy();
+    expect(within(row.closest("li") as HTMLElement).getByText(/In gesprek/)).toBeTruthy();
   });
 
   const clientWith = (ownTerms: unknown[]) => ({
@@ -990,54 +840,29 @@ describe("De vaste afspraak (2.5)", () => {
     created_at: "2026-12-01T10:00:00Z",
     terms_sets: termsRow(),
   };
-  const workerIntro =
-    "Vul in wat je met Podium Noord hebt besproken. Podium Noord ziet het als jouw voorstel en bevestigt het of past het aan.";
+  const workerIntro = "Vul in wat je met Podium Noord hebt besproken. Podium Noord ziet het als jouw voorstel en bevestigt het of past het aan.";
 
   it("F9 (P.19): de zzp'er kiest een set of vult zelf in; zelf invullen toont het formulier met zijn tekst erboven", async () => {
     const calls = functions(() => ({ ok: true, data: {} }));
     const { user } = open("/opdrachtgever/k1", clientWith([standaard]));
-    expect(
-      await screen.findByText(
-        "Stel een afspraak voor: kies een set uit Mijn voorwaarden, of vul zelf in wat jullie hebben besproken.",
-      ),
-    ).toBeTruthy();
-    await user.click(
-      await screen.findByRole("button", { name: "Mijn voorwaarden aanbieden" }),
-    );
-    expect(
-      await screen.findByLabelText(
-        "Welke voorwaarden bied je Podium Noord aan?",
-      ),
-    ).toBeTruthy();
+    expect(await screen.findByText("Stel een afspraak voor: kies een set uit Mijn voorwaarden, of vul zelf in wat jullie hebben besproken.")).toBeTruthy();
+    await user.click(await screen.findByRole("button", { name: "Mijn voorwaarden aanbieden" }));
+    expect(await screen.findByLabelText("Welke voorwaarden bied je Podium Noord aan?")).toBeTruthy();
     await user.click(screen.getByRole("radio", { name: "Zelf invullen" }));
-    expect(
-      screen.queryByLabelText("Welke voorwaarden bied je Podium Noord aan?"),
-    ).toBeNull();
+    expect(screen.queryByLabelText("Welke voorwaarden bied je Podium Noord aan?")).toBeNull();
     expect(screen.getByText(workerIntro)).toBeTruthy();
-    const form = document.querySelector(
-      "[data-form='agreement']",
-    ) as HTMLElement;
-    await user.click(
-      within(form).getByRole("button", { name: "Voorstel versturen" }),
-    );
-    expect(
-      await within(form).findByText("Geef de afspraak een naam."),
-    ).toBeTruthy();
+    const form = document.querySelector("[data-form='agreement']") as HTMLElement;
+    await user.click(within(form).getByRole("button", { name: "Voorstel versturen" }));
+    expect(await within(form).findByText("Geef de afspraak een naam.")).toBeTruthy();
     expect(calls).toHaveLength(0);
   });
 
   it("F9 (P.19): zonder eigen sets vult de zzp'er meteen zelf in, zonder dat hij eerst voorwaarden moet vastleggen", async () => {
     const { user } = open("/opdrachtgever/k1", clientWith([]));
-    await user.click(
-      await screen.findByRole("button", { name: "Mijn voorwaarden aanbieden" }),
-    );
+    await user.click(await screen.findByRole("button", { name: "Mijn voorwaarden aanbieden" }));
     expect(await screen.findByText(workerIntro)).toBeTruthy();
     expect(screen.queryByRole("radio", { name: "Zelf invullen" })).toBeNull();
-    expect(
-      screen.queryByText(
-        "Leg eerst je voorwaarden vast. Dan heb je iets om aan te bieden.",
-      ),
-    ).toBeNull();
+    expect(screen.queryByText("Leg eerst je voorwaarden vast. Dan heb je iets om aan te bieden.")).toBeNull();
     expect(document.querySelector("[data-form='agreement']")).toBeTruthy();
   });
 
@@ -1074,21 +899,10 @@ describe("De vaste afspraak (2.5)", () => {
         ],
       },
     });
-    await user.click(
-      await screen.findByRole("button", { name: "Mijn voorwaarden aanbieden" }),
-    );
-    await pickOption(user, 
-      await screen.findByLabelText(
-        "Welke voorwaarden bied je Podium Noord aan?",
-      ),
-      "Standaard",
-    );
-    await user.click(
-      screen.getByRole("button", { name: "Voorstel versturen" }),
-    );
-    expect(
-      await screen.findByText("Je voorstel is verstuurd naar Podium Noord."),
-    ).toBeTruthy();
+    await user.click(await screen.findByRole("button", { name: "Mijn voorwaarden aanbieden" }));
+    await pickOption(user, await screen.findByLabelText("Welke voorwaarden bied je Podium Noord aan?"), "Standaard");
+    await user.click(screen.getByRole("button", { name: "Voorstel versturen" }));
+    expect(await screen.findByText("Je voorstel is verstuurd naar Podium Noord.")).toBeTruthy();
     expect(calls.at(-1)).toMatchObject({
       name: "propose-terms",
       body: { connectionId: "k1", ownTermsId: "o1", name: "Standaard" },
@@ -1096,7 +910,7 @@ describe("De vaste afspraak (2.5)", () => {
     expect(calls.at(-1)!.body.terms).toBeUndefined();
   });
 
-  it("D5: met de afspraak erbij kan accepteren en akkoord in een keer", async () => {
+  it("D5: met de afspraak erbij alleen Accepteren, en de zin dat het pas na twee handtekeningen een vaste afspraak is (O.33)", async () => {
     const offer = {
       agreementId: "sa1",
       proposalId: "sp1",
@@ -1119,19 +933,13 @@ describe("De vaste afspraak (2.5)", () => {
     const { user } = open(`/kennismaking/${TOKEN}`, {
       user: { id: "u1", email: "sven@rigging.nl" },
     });
+    expect(await screen.findByText("De afspraak zoals jullie hem hebben besproken")).toBeTruthy();
     expect(
-      await screen.findByText("De afspraak zoals jullie hem hebben besproken"),
+      screen.getByText("Accepteren maakt Podium Noord een opdrachtgever. Hun voorwaarden worden pas een vaste afspraak als jullie allebei tekenen."),
     ).toBeTruthy();
-    expect(
-      screen.getByText(
-        "Accepteren koppelt jullie alleen. Akkoord gaan met de afspraak is een aparte stap, zodat je eerst iets kunt aanpassen.",
-      ),
-    ).toBeTruthy();
-    await user.click(
-      screen.getByRole("button", {
-        name: "Accepteren en akkoord met deze afspraak",
-      }),
-    );
+    expect(screen.queryByRole("button", { name: "Accepteren en akkoord met deze afspraak" })).toBeNull();
+    expect(screen.getAllByRole("button", { name: "Accepteren" })).toHaveLength(1);
+    await user.click(screen.getByRole("button", { name: "Accepteren" }));
     expect(await screen.findByText("relatie geopend")).toBeTruthy();
     expect(calls.at(-1)).toEqual({
       name: "accept-connection",
@@ -1139,7 +947,6 @@ describe("De vaste afspraak (2.5)", () => {
         action: "accept",
         token: TOKEN,
         orgId: "a",
-        agreeProposalId: "sp1",
       },
     });
   });
@@ -1170,9 +977,7 @@ describe("De vaste afspraak (2.5)", () => {
         name: "Sven de Vries stuurt je zijn voorwaarden",
       }),
     ).toBeTruthy();
-    expect(
-      screen.getByText(/Dit is zijn aanbod en nog geen afspraak/),
-    ).toBeTruthy();
+    expect(screen.getByText(/Dit is zijn aanbod en nog geen afspraak/)).toBeTruthy();
   });
 });
 
@@ -1180,15 +985,7 @@ describe("Beschikbaarheid in het netwerk (3.1)", () => {
   /** What connection_availability answers: every day available, except what the test gives per connection. */
   const availability =
     (busy: Record<string, string[]> = {}) =>
-    ({
-      p_connections,
-      from_day,
-      to_day,
-    }: {
-      p_connections: string[];
-      from_day: string;
-      to_day: string;
-    }) => {
+    ({ p_connections, from_day, to_day }: { p_connections: string[]; from_day: string; to_day: string }) => {
       const rows: Array<{
         connection_id: string;
         day: string;
@@ -1217,22 +1014,13 @@ describe("Beschikbaarheid in het netwerk (3.1)", () => {
     expect(screen.queryByText("Kan gevraagd worden")).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: /^Filter/ }));
     const period = screen.getByRole("group", { name: "Beschikbaar in" });
-    const [from, to] = within(period).getAllByLabelText(
-      /Van|Tot en met/,
-    ) as HTMLInputElement[];
+    const [from, to] = within(period).getAllByLabelText(/Van|Tot en met/) as HTMLInputElement[];
     await userEvent.type(from!, "2027-03-15");
     await userEvent.type(to!, "2027-03-17");
-    await waitFor(() =>
-      expect(
-        within(document.body).getAllByText("Kan gevraagd worden"),
-      ).toHaveLength(1),
-    );
+    await waitFor(() => expect(within(document.body).getAllByText("Kan gevraagd worden")).toHaveLength(1));
     expect(screen.getByText("Niet beschikbaar")).toBeTruthy();
-    expect(
-      screen.getByText(/Beschikbaar betekent dat je iemand kunt vragen/),
-    ).toBeTruthy();
-    const call = calls.find((c) => c.name === "connection_availability")!
-      .args as Record<string, unknown>;
+    expect(screen.getByText(/Beschikbaar betekent dat je iemand kunt vragen/)).toBeTruthy();
+    const call = calls.find((c) => c.name === "connection_availability")!.args as Record<string, unknown>;
     expect(call).toEqual({
       p_connections: ["c1", "c2"],
       from_day: "2027-03-15",
@@ -1248,16 +1036,8 @@ describe("Beschikbaarheid in het netwerk (3.1)", () => {
       },
     });
     await screen.findByText("Beschikbaarheid");
-    await waitFor(() =>
-      expect(
-        document.querySelectorAll("[data-block=availability] li[data-day]"),
-      ).toHaveLength(28),
-    );
-    expect(
-      screen.getByText(
-        "Beschikbaar betekent dat je Sven de Vries kunt vragen. Niet dat hij ja zegt.",
-      ),
-    ).toBeTruthy();
+    await waitFor(() => expect(document.querySelectorAll("[data-block=availability] li[data-day]")).toHaveLength(28));
+    expect(screen.getByText("Beschikbaar betekent dat je Sven de Vries kunt vragen. Niet dat hij ja zegt.")).toBeTruthy();
   });
 });
 
@@ -1306,29 +1086,19 @@ describe("Favorieten, de eigen notitie en Terugblik (P.16)", () => {
   }
 
   it("E10: een rij zegt Heeft een notitie, Favorieten filtert, en een favoriet komt niet bovenaan", async () => {
-    const notes = [
-      { connection_id: "c1", org_id: "a", is_favourite: true, note: "Rigger" },
-    ];
+    const notes = [{ connection_id: "c1", org_id: "a", is_favourite: true, note: "Rigger" }];
     const { writes, user, router } = open("/netwerk", {
       tables: { connection_notes: notes },
     });
-    const sven = (await screen.findByText("Sven de Vries")).closest(
-      "li",
-    ) as HTMLElement;
+    const sven = (await screen.findByText("Sven de Vries")).closest("li") as HTMLElement;
     expect(within(sven).getByText(/Heeft een notitie/)).toBeTruthy();
-    expect(
-      within(sven).getByRole("button", { name: "Geen favoriet meer" }),
-    ).toBeTruthy();
+    expect(within(sven).getByRole("button", { name: "Geen favoriet meer" })).toBeTruthy();
     // The order stays that of the name.
-    const names = [...document.querySelectorAll("[data-person]")].map(
-      (e) => e.textContent,
-    );
+    const names = [...document.querySelectorAll("[data-person]")].map((e) => e.textContent);
     expect(names).toEqual(["Anna Bakker", "Sven de Vries"]);
     // The star of Anna writes only the favourite, straight in connection_notes.
     const anna = screen.getByText("Anna Bakker").closest("li") as HTMLElement;
-    await user.click(
-      within(anna).getByRole("button", { name: "Markeren als favoriet" }),
-    );
+    await user.click(within(anna).getByRole("button", { name: "Markeren als favoriet" }));
     await waitFor(() =>
       expect(writes.find((w) => w.table === "connection_notes")).toEqual({
         table: "connection_notes",
@@ -1336,9 +1106,7 @@ describe("Favorieten, de eigen notitie en Terugblik (P.16)", () => {
         rows: { connection_id: "c2", org_id: "a", is_favourite: true },
       }),
     );
-    expect(
-      await screen.findByText("Anna Bakker is een favoriet van jullie."),
-    ).toBeTruthy();
+    expect(await screen.findByText("Anna Bakker is een favoriet van jullie.")).toBeTruthy();
     await router.navigate("/netwerk?favorieten=1");
     await waitFor(() => expect(screen.queryByText("Anna Bakker")).toBeNull());
     expect(screen.getByText("Sven de Vries")).toBeTruthy();
@@ -1348,9 +1116,7 @@ describe("Favorieten, de eigen notitie en Terugblik (P.16)", () => {
     open("/netwerk", {
       role: "project_lead",
       tables: {
-        connection_notes: [
-          { connection_id: "c1", org_id: "a", is_favourite: true, note: "x" },
-        ],
+        connection_notes: [{ connection_id: "c1", org_id: "a", is_favourite: true, note: "x" }],
       },
     });
     await screen.findByText("Sven de Vries");
@@ -1376,17 +1142,9 @@ describe("Favorieten, de eigen notitie en Terugblik (P.16)", () => {
       },
     });
     const note = await screen.findByText("Werkt graag in een ploeg.");
-    expect(
-      within(note.closest("[data-note]") as HTMLElement).getByText(
-        /^Gewijzigd door Petra Jansen op \d{2}-\d{2}-\d{4}$/,
-      ),
-    ).toBeTruthy();
-    await user.click(
-      screen.getAllByRole("button", { name: "Markeren als favoriet" })[0]!,
-    );
-    expect(
-      await screen.findByText("Sven de Vries is een favoriet van jullie."),
-    ).toBeTruthy();
+    expect(within(note.closest("[data-note]") as HTMLElement).getByText(/^Gewijzigd door Petra Jansen op \d{2}-\d{2}-\d{4}$/)).toBeTruthy();
+    await user.click(screen.getAllByRole("button", { name: "Markeren als favoriet" })[0]!);
+    expect(await screen.findByText("Sven de Vries is een favoriet van jullie.")).toBeTruthy();
     expect(writes.find((w) => w.table === "connection_notes")?.rows).toEqual({
       connection_id: "c1",
       org_id: "a",
@@ -1397,17 +1155,11 @@ describe("Favorieten, de eigen notitie en Terugblik (P.16)", () => {
     const field = screen.getByRole("textbox", {
       name: "Notitie over Sven de Vries",
     });
-    expect(
-      screen.getByText(/Schrijf alleen wat je ook aan Sven de Vries/),
-    ).toBeTruthy();
+    expect(screen.getByText(/Schrijf alleen wat je ook aan Sven de Vries/)).toBeTruthy();
     fireEvent.change(field, { target: { value: "a".repeat(2001) } });
     await user.click(screen.getByRole("button", { name: "Opslaan" }));
-    expect(
-      await screen.findByText("De notitie is te lang. Maak hem korter."),
-    ).toBeTruthy();
-    expect(writes.filter((w) => w.table === "connection_notes")).toHaveLength(
-      1,
-    );
+    expect(await screen.findByText("De notitie is te lang. Maak hem korter.")).toBeTruthy();
+    expect(writes.filter((w) => w.table === "connection_notes")).toHaveLength(1);
     fireEvent.change(field, {
       target: { value: "  Vraag hem voor de opbouw.  " },
     });
@@ -1466,16 +1218,10 @@ describe("Favorieten, de eigen notitie en Terugblik (P.16)", () => {
       },
       tables: { connections: [{ id: "c1", worker_profile_id: "w1" }] },
     });
-    const block = (await screen.findByText("Winterfeest")).closest(
-      "[data-person-reviews]",
-    ) as HTMLElement;
+    const block = (await screen.findByText("Winterfeest")).closest("[data-person-reviews]") as HTMLElement;
     // Open: what can still be filled in, with Invullen to the job in J9, and his side hidden.
     const open2 = block.querySelector("[data-review='b2']") as HTMLElement;
-    expect(
-      within(open2)
-        .getByRole("link", { name: "Invullen" })
-        .getAttribute("href"),
-    ).toBe("/terugblik/b2");
+    expect(within(open2).getByRole("link", { name: "Invullen" }).getAttribute("href")).toBe("/terugblik/b2");
     expect(within(open2).getByText(/^Nog niet te lezen/)).toBeTruthy();
     // Closed: both sides in words.
     const done = block.querySelector("[data-review='b1']") as HTMLElement;
@@ -1486,16 +1232,10 @@ describe("Favorieten, de eigen notitie en Terugblik (P.16)", () => {
     expect(within(done).getByText("Niet goed")).toBeTruthy();
     expect(within(done).getByText("Netjes gewerkt.")).toBeTruthy();
     wordsOnly(block);
-    expect(
-      screen.getByRole("link", { name: "Naar Terugblik" }).getAttribute("href"),
-    ).toBe("/terugblik");
+    expect(screen.getByRole("link", { name: "Naar Terugblik" }).getAttribute("href")).toBe("/terugblik");
     // He shows it and shares his passport: what other companies said, without a name, a project or a date.
-    const other = (
-      await screen.findByText("Terugblik van andere opdrachtgevers")
-    ).closest("[data-card]") as HTMLElement;
-    expect(
-      within(other).getByText(/Sven de Vries toont dit op zijn paspoort/),
-    ).toBeTruthy();
+    const other = (await screen.findByText("Terugblik van andere opdrachtgevers")).closest("[data-card]") as HTMLElement;
+    expect(within(other).getByText(/Sven de Vries toont dit op zijn paspoort/)).toBeTruthy();
     wordsOnly(other);
   });
 
@@ -1511,9 +1251,7 @@ describe("Favorieten, de eigen notitie en Terugblik (P.16)", () => {
         selector: "[data-person-reviews] *",
       })
     ).closest("li") as HTMLElement;
-    expect(
-      (done.querySelector("[data-hidden]") as HTMLElement).textContent,
-    ).toBe("Niet ingevuld");
+    expect((done.querySelector("[data-hidden]") as HTMLElement).textContent).toBe("Niet ingevuld");
   });
 
   it("E12: een projectleider ziet geen favoriet en geen notitie, wel de terugblik van zijn eigen projecten (E12 8)", async () => {
@@ -1521,14 +1259,10 @@ describe("Favorieten, de eigen notitie en Terugblik (P.16)", () => {
       role: "project_lead",
       rpc: { network_person: detail(), person_reviews: [review()] },
       tables: {
-        connection_notes: [
-          { connection_id: "c1", org_id: "a", is_favourite: true, note: "x" },
-        ],
+        connection_notes: [{ connection_id: "c1", org_id: "a", is_favourite: true, note: "x" }],
       },
     });
-    expect(
-      (await screen.findAllByText("Festival Noord")).length,
-    ).toBeGreaterThan(0);
+    expect((await screen.findAllByText("Festival Noord")).length).toBeGreaterThan(0);
     expect(screen.queryByText("Notitie")).toBeNull();
     expect(await screen.findByText("Terugblik")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /favoriet/i })).toBeNull();
@@ -1577,34 +1311,18 @@ describe("Favorieten, de eigen notitie en Terugblik (P.16)", () => {
         profiles: [{ id: "u1", show_reviews: true }],
       },
     });
-    const block = (await screen.findByText("Winterfeest")).closest(
-      "[data-client-reviews]",
-    ) as HTMLElement;
+    const block = (await screen.findByText("Winterfeest")).closest("[data-client-reviews]") as HTMLElement;
     expect(calls.find((c) => c.name === "client_reviews")?.args).toEqual({
       p_org: "org9",
     });
     const openOne = block.querySelector("[data-review='b2']") as HTMLElement;
-    expect(
-      within(openOne)
-        .getByRole("link", { name: "Invullen" })
-        .getAttribute("href"),
-    ).toBe("/terugblik/b2");
-    expect(
-      within(openOne).getByText(/^Te lezen als jullie allebei iets zeiden/),
-    ).toBeTruthy();
+    expect(within(openOne).getByRole("link", { name: "Invullen" }).getAttribute("href")).toBe("/terugblik/b2");
+    expect(within(openOne).getByText(/^Te lezen als jullie allebei iets zeiden/)).toBeTruthy();
     const done = block.querySelector("[data-review='b1']") as HTMLElement;
-    expect(
-      within(done).getByText("Wat jij over Podium Noord zei"),
-    ).toBeTruthy();
-    expect(
-      within(done).getByText("Wat Podium Noord over jouw werk zei"),
-    ).toBeTruthy();
+    expect(within(done).getByText("Wat jij over Podium Noord zei")).toBeTruthy();
+    expect(within(done).getByText("Wat Podium Noord over jouw werk zei")).toBeTruthy();
     expect(within(done).getByText("Netjes gewerkt.")).toBeTruthy();
     wordsOnly(block);
-    expect(
-      await screen.findByText(
-        "Wat opdrachtgevers over je werk zeiden, staat op je paspoort. Podium Noord ziet dat ook, zonder hun naam.",
-      ),
-    ).toBeTruthy();
+    expect(await screen.findByText("Wat opdrachtgevers over je werk zeiden, staat op je paspoort. Podium Noord ziet dat ook, zonder hun naam.")).toBeTruthy();
   });
 });

@@ -8,9 +8,7 @@
   "company.means": "Dit is zijn aanbod en nog geen afspraak. Na het accepteren staan jullie in elkaars netwerk en kun je erop reageren.",
   "company.what": "Kordis legt vast wat opdrachtgevers en zzp'ers met elkaar afspreken.",
   "accept": "Accepteren",
-  "acceptWithTerms": "Accepteren en akkoord met deze afspraak",
-  "acceptNote": "Accepteren koppelt jullie alleen. Akkoord gaan met de afspraak is een aparte stap, zodat je eerst iets kunt aanpassen.",
-  "decline.worker": "Dit is niet voor mij",
+  "decline.worker": "Niet nu",
   "decline.company": "Dit is niet voor ons",
   "declined": "De uitnodiging is vervallen. De afzender krijgt een bericht.",
   "pilot": "Kordis werkt nu met uitgenodigde bedrijven. Wil je meedoen, meld je dan aan als pilot.",
@@ -26,5 +24,8 @@
   "noCompany": "Alleen een eigenaar of planner van een bedrijf in Kordis kan deze uitnodiging accepteren.",
   "connected": "Jullie staan al in elkaars netwerk.",
   "toRelation": "Naar de relatie",
-  "usedWhat": "de kennismaking geaccepteerd"
+  "usedWhat": "de kennismaking geaccepteerd",
+  "worker.termsNote": "Accepteren maakt {orgName} een opdrachtgever. Hun voorwaarden worden pas een vaste afspraak als jullie allebei tekenen.",
+  "summary.worker": "Kennismaken met {orgName}",
+  "summary.company": "Kennismaken met {name}"
 }
