@@ -1304,6 +1304,7 @@ De titel en de omschrijving van elke pagina voor zoekmachines en voor een gedeel
 | `site.meta.dpa.description` | De afspraken over de gegevens die jullie in Kordis vastleggen. |
 | `site.meta.cookies.description` | Wat de site van Kordis op je apparaat bewaart, en hoe je het wist. |
 | `site.meta.feed.title` | Backstage, het blog van Kordis |
+| `site.meta.image.alt` | Kordis: planning en afspraken voor de evenementensector. |
 | `site.nav.skip` | Naar de inhoud |
 | `site.nav.toTop` | Terug naar boven |
 

@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { isPrerendered, paths, type RouteKey } from "~/core/routing/paths";
 import { entries } from "~/site/blog";
@@ -39,6 +40,18 @@ describe("search engines (V.18)", () => {
     }
   });
 
+  it("gives every page the image of a shared link, with its full address, size and description (3.164)", () => {
+    for (const key of siteKeys) {
+      const meta = sitePageMeta(key);
+      expect(find(meta, (tag) => tag.property === "og:image")?.content, key).toBe(`${SITE_ORIGIN}/og.png`);
+      expect(find(meta, (tag) => tag.property === "og:image:width")?.content, key).toBe("1200");
+      expect(find(meta, (tag) => tag.property === "og:image:height")?.content, key).toBe("630");
+      expect(find(meta, (tag) => tag.property === "og:image:alt")?.content, key).toBeTruthy();
+      expect(find(meta, (tag) => tag.name === "twitter:card")?.content, key).toBe("summary_large_image");
+    }
+    expect(existsSync("public/og.png")).toBe(true);
+  });
+
   it("writes a fixed address without a slash at the end and without a query", () => {
     expect(canonicalUrl("/")).toBe(`${SITE_ORIGIN}/`);
     expect(canonicalUrl("/functies/")).toBe(`${SITE_ORIGIN}/functies`);
@@ -48,9 +61,7 @@ describe("search engines (V.18)", () => {
 
   it("lists every prerendered page and every entry, and no link page, no /leren and no parameter", () => {
     const list = sitemapEntries().map((entry) => entry.path);
-    const pages = (Object.keys(paths) as RouteKey[])
-      .filter((key) => isPrerendered(key) && !paths[key].path.includes(":"))
-      .map((key) => paths[key].path);
+    const pages = (Object.keys(paths) as RouteKey[]).filter((key) => isPrerendered(key) && !paths[key].path.includes(":")).map((key) => paths[key].path);
     expect(list).toEqual([...pages, ...entries.map((entry) => `/blog/${entry.slug}`)]);
     expect(list.some((path) => path.startsWith("/leren") || path.includes(":") || path.startsWith("/nieuwsbrief"))).toBe(false);
     expect(sitemapEntries().find((entry) => entry.path === "/privacy")?.lastmod).toMatch(/^\d{4}-\d{2}-\d{2}$/);

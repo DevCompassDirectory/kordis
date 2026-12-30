@@ -1,7 +1,7 @@
 import type { MetaDescriptor } from "react-router";
 import { i18next } from "~/core/i18n/i18n";
 import type { TextKey } from "~/core/i18n/resources";
-import { files, href } from "~/core/routing/paths";
+import { files, href, shareImage } from "~/core/routing/paths";
 import { SITE_ORIGIN, searchEngines } from "~/site/config";
 
 // The head of a page for search engines and for a shared link (ARCHITECTUUR 3.33): the title, the
@@ -56,25 +56,21 @@ export function pageMeta({ title, description, path, type = "website", extra = [
     { property: "og:type", content: type },
     { property: "og:site_name", content: t("site.brand") },
     { property: "og:locale", content: "nl_NL" },
-    { name: "twitter:card", content: "summary" },
+    // The image of a shared link, as WhatsApp, Telegram and LinkedIn show it (3.164). It needs a full address.
+    { property: "og:image", content: `${SITE_ORIGIN}${shareImage}` },
+    { property: "og:image:type", content: "image/png" },
+    { property: "og:image:width", content: "1200" },
+    { property: "og:image:height", content: "630" },
+    { property: "og:image:alt", content: t("site.meta.image.alt") },
+    { name: "twitter:card", content: "summary_large_image" },
+    { name: "twitter:image", content: `${SITE_ORIGIN}${shareImage}` },
     ...(searchEngines === "closed" ? [noindex] : []),
     ...extra,
   ];
 }
 
 export type SitePageKey =
-  | "home"
-  | "features"
-  | "featuresPeople"
-  | "featuresPlanning"
-  | "pricing"
-  | "faq"
-  | "contact"
-  | "pilot"
-  | "forCompanies"
-  | "forWorkers"
-  | "ownCrew"
-  | "blog";
+  "home" | "features" | "featuresPeople" | "featuresPlanning" | "pricing" | "faq" | "contact" | "pilot" | "forCompanies" | "forWorkers" | "ownCrew" | "blog";
 
 /** Home and Backstage have a whole title of their own; the other pages follow the pattern. */
 const wholeTitle = new Set<SitePageKey>(["home", "blog"]);

@@ -1,6 +1,6 @@
 // The check after building (ARCHITECTUUR 3.33), the last part of npm run check. It reads build/client and
 // stops with every problem it finds:
-//   every prerendered page has a title, a description, a fixed address on SITE_ORIGIN and og:title;
+//   every prerendered page has a title, a description, a fixed address on SITE_ORIGIN, og:title and og:image;
 //   while the site is closed for search engines every page says noindex, and vercel.json sends the header;
 //   once open, no prerendered page says noindex, and robots.txt points to the list of pages;
 //   the page for an unknown address always says noindex;
@@ -50,6 +50,8 @@ for (const file of pages) {
   if (!description?.trim()) fail(`${path}: geen omschrijving`);
   if (canonical !== `${origin}${path === "/" ? "/" : path}`) fail(`${path}: het vaste adres is ${canonical ?? "er niet"}`);
   if (!/<meta property="og:title"/.test(html)) fail(`${path}: geen og:title`);
+  // The image of a shared link (ARCHITECTUUR 3.164): WhatsApp and Telegram show nothing without it.
+  if (!html.includes(`<meta property="og:image" content="${origin}/og.png"`)) fail(`${path}: geen og:image`);
   if (mode === "closed" && !robots.includes("noindex")) fail(`${path}: geen noindex, terwijl de site dicht is voor zoekmachines`);
   if (mode === "open" && robots.includes("noindex")) fail(`${path}: noindex, terwijl de site open is voor zoekmachines`);
 }
@@ -58,12 +60,10 @@ const fallback = join(out, "__spa-fallback.html");
 if (!existsSync(fallback) || !/<meta name="robots" content="[^"]*noindex/.test(readFileSync(fallback, "utf8")))
   fail("__spa-fallback.html: geen noindex voor een onbekend adres");
 
-for (const name of ["sitemap.xml", "feed.xml", "robots.txt"]) if (!existsSync(join(out, name))) fail(`${name} is niet gebouwd`);
+for (const name of ["sitemap.xml", "feed.xml", "robots.txt", "og.png"]) if (!existsSync(join(out, name))) fail(`${name} is niet gebouwd`);
 
 if (existsSync(join(out, "sitemap.xml"))) {
-  const listed = [...readFileSync(join(out, "sitemap.xml"), "utf8").matchAll(/<loc>([^<]+)<\/loc>/g)].map(
-    (match) => match[1].slice(origin.length) || "/",
-  );
+  const listed = [...readFileSync(join(out, "sitemap.xml"), "utf8").matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1].slice(origin.length) || "/");
   for (const path of listed) if (!builtPaths.has(path)) fail(`sitemap.xml noemt ${path}, maar die pagina is niet gebouwd`);
   for (const path of builtPaths) if (!listed.includes(path)) fail(`sitemap.xml mist ${path}`);
   // An explanation carries the day it was last checked as its date in the list (O.27).
@@ -126,7 +126,8 @@ for (const src of loaded) {
   if (code.includes("Stuur de link") || code.includes("Bezig met inloggen")) fail(`${src}: de teksten van het inloggen zitten in een bestand van de site`);
   // Nor the texts of the app (ARCHITECTUUR 3.40).
   if (code.includes("Menu inklappen") || code.includes("Wissel naar {name}")) fail(`${src}: de teksten van de app zitten in een bestand van de site`);
-  if (code.includes("Maak een account en ga verder") || code.includes("Deze link is geblokkeerd")) fail(`${src}: de teksten van de linkpagina's zitten in een bestand van de site`);
+  if (code.includes("Maak een account en ga verder") || code.includes("Deze link is geblokkeerd"))
+    fail(`${src}: de teksten van de linkpagina's zitten in een bestand van de site`);
   if (code.includes("Uitloggen op alle apparaten")) fail(`${src}: de teksten van Instellingen zitten in een bestand van de site`);
 }
 if (loaded.size === 0) fail("geen enkel script gevonden in de vooraf gebouwde pagina's");

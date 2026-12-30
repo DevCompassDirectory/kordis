@@ -212,4 +212,7 @@ export const files = {
   robots: "/robots.txt",
 } as const;
 
+/** The image of a shared link, 1200 by 630, a static file in public/ (scripts/og-image.mjs, 3.164). Not in files: those are prerendered. */
+export const shareImage = "/og.png";
+
 export type FileKey = keyof typeof files;
