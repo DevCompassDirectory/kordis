@@ -11,7 +11,15 @@ import { jobBlockTitle } from "~/modules/jobs/components/block";
 
 const OWN = "own";
 
-export function JobActions({ job, answer, onAccepted, onDeclined, onProposed, declineOnly = false, unchecked = [] }: {
+export function JobActions({
+  job,
+  answer,
+  onAccepted,
+  onDeclined,
+  onProposed,
+  declineOnly = false,
+  unchecked = [],
+}: {
   job: Job;
   /** The shifts he unticked in Je shifts: declined just before accepting (P.10). */
   unchecked?: string[];

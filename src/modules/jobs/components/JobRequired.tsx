@@ -13,12 +13,13 @@ const statusKey: Record<Exclude<RequiredStatus, null>, TextKey> = {
   manual: "job.required.manual",
 };
 
-export function JobRequired({ job }: { job: Job }) {
+/** heading certificates: on the right of the job page (O.36), where the role is already in the head. */
+export function JobRequired({ job, heading = "asked" }: { job: Job; heading?: "asked" | "certificates" }) {
   const text = useText();
   const known = job.intakeValid !== null;
   return (
     <section data-job-block="required" className={jobBlock}>
-      <h2 className={jobBlockTitle}>{text("job.required.title")}</h2>
+      <h2 className={jobBlockTitle}>{text(heading === "certificates" ? "job.required.certificates" : "job.required.title")}</h2>
       {job.required.length === 0 ? (
         <p className="m-0 text-[15px] leading-6 text-text-secondary">{text("job.required.none")}</p>
       ) : (

@@ -42,7 +42,11 @@ export function JobMessages({ job, onSent }: { job: Job; onSent: () => void }) {
       ) : (
         <ul className="m-0 flex list-none flex-col gap-3 p-0">
           {job.messages.map((m) => (
-            <li key={m.id} data-message={m.mine ? "mine" : "theirs"} className={`flex flex-col gap-0.5 rounded-[10px] p-3 ${m.mine ? "bg-surface-sunken" : "border border-border-subtle"}`}>
+            <li
+              key={m.id}
+              data-message={m.mine ? "mine" : "theirs"}
+              className={`flex flex-col gap-0.5 rounded-[10px] p-3 ${m.mine ? "bg-surface-sunken" : "border border-border-subtle"}`}
+            >
               <span className="text-[13px] leading-5 text-text-muted">
                 {m.senderName} · {formatMomentDate(m.createdAt)} {formatTime(m.createdAt)}
               </span>

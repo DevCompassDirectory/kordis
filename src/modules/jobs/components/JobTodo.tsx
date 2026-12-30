@@ -42,9 +42,16 @@ export function JobTodo({ job }: { job: Job }) {
           {items.map((item, i) => {
             const label = item.kind === "certificate" ? text("job.todo.certificate", { name: item.name }) : text("job.todo.intake");
             return (
-              <li key={item.kind === "certificate" ? `c-${item.name}` : "intake"} data-todo={item.kind} data-done={item.done ? "true" : "false"} className={jobRow}>
+              <li
+                key={item.kind === "certificate" ? `c-${item.name}` : "intake"}
+                data-todo={item.kind}
+                data-done={item.done ? "true" : "false"}
+                className={jobRow}
+              >
                 <Step done={item.done} n={i + 2} />
-                <span className={item.done ? "min-w-0 flex-1 text-[14px] leading-5 text-text-secondary" : "min-w-0 flex-1 text-[14px] leading-5 font-medium"}>{label}</span>
+                <span className={item.done ? "min-w-0 flex-1 text-[14px] leading-5 text-text-secondary" : "min-w-0 flex-1 text-[14px] leading-5 font-medium"}>
+                  {label}
+                </span>
                 {item.done ? (
                   <span className="text-[13px] text-text-secondary">{text("job.todo.done")}</span>
                 ) : (
@@ -64,11 +71,17 @@ export function JobTodo({ job }: { job: Job }) {
 /** A step of the list: a check when it is done, else its number in a dashed circle (the proef, D.8). */
 function Step({ done, n }: { done: boolean; n: number }) {
   return done ? (
-    <span aria-hidden="true" className="grid size-[22px] flex-none place-items-center rounded-full bg-interactive-subtle text-[12px] font-bold text-interactive">
+    <span
+      aria-hidden="true"
+      className="grid size-[22px] flex-none place-items-center rounded-full bg-interactive-subtle text-[12px] font-bold text-interactive"
+    >
       ✓
     </span>
   ) : (
-    <span aria-hidden="true" className="grid size-[22px] flex-none place-items-center rounded-full border-[1.5px] border-dashed border-border-strong text-[12px] font-semibold text-text-muted">
+    <span
+      aria-hidden="true"
+      className="grid size-[22px] flex-none place-items-center rounded-full border-[1.5px] border-dashed border-border-strong text-[12px] font-semibold text-text-muted"
+    >
       {n}
     </span>
   );

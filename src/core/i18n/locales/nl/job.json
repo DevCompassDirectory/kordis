@@ -200,5 +200,7 @@
   "chainReplacement.decided": "Over dit voorstel is al beslist.",
   "todo.count": "{done} van de {total}",
   "terms.kind.standing": "Vaste afspraak",
-  "terms.kind.job": "Voor deze klus"
+  "terms.kind.job": "Voor deze klus",
+  "what.place": "Op de werkplek",
+  "required.certificates": "Certificaten"
 }

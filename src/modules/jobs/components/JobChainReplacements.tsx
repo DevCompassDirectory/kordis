@@ -44,9 +44,7 @@ export function JobChainReplacements({ bookingId }: { bookingId: string }) {
         {list.map((r) => (
           <li key={r.id} data-chain-replacement={r.id} className="flex flex-col gap-3 rounded-lg border border-border-subtle bg-surface-raised px-4 py-3">
             <div className="flex flex-col">
-              <p className="m-0 text-[15px] leading-6 font-medium">
-                {text("job.chainReplacement.title", { name: r.proposerName, replacement: r.name })}
-              </p>
+              <p className="m-0 text-[15px] leading-6 font-medium">{text("job.chainReplacement.title", { name: r.proposerName, replacement: r.name })}</p>
               <p className="m-0 text-[14px] leading-[21px] text-text-secondary">
                 {text("job.chainReplacement.body", { count: r.shiftIds.length, replacement: r.name })}
               </p>

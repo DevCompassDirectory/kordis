@@ -36,7 +36,11 @@ export function JobAbroad({ abroad, orgName, bookingId, accepted = false, onChan
 
   const action = (item: CountryItem) => {
     if (item.state === "submitted") {
-      return <span className="text-[13px] text-text-secondary">{text("job.abroad.submitted", { date: item.submittedAt ? formatMomentDate(item.submittedAt) : "" })}</span>;
+      return (
+        <span className="text-[13px] text-text-secondary">
+          {text("job.abroad.submitted", { date: item.submittedAt ? formatMomentDate(item.submittedAt) : "" })}
+        </span>
+      );
     }
     if (!interactive || item.responsible !== "worker") return null;
     if (!accepted) return null;

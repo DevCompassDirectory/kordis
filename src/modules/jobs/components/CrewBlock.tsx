@@ -55,11 +55,7 @@ export function CrewBlock({ jobId }: { jobId: string }) {
                       </span>
                     </span>
                     {(p.state === "sent" || p.state === "accepted") && (
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        onClick={() => void toDossier(p.bookingId)}
-                      >
+                      <Button size="sm" variant="secondary" onClick={() => void toDossier(p.bookingId)}>
                         {text("job.crew.dossier", { name: p.name })}
                       </Button>
                     )}

@@ -44,27 +44,17 @@ export function JobWithdraw({ job, onDone }: { job: Job; onDone: () => void }) {
               <Button variant="ghost" onClick={() => setOpen(false)}>
                 {text("common.cancel")}
               </Button>
-              <Button
-                variant="danger"
-                loading={busy}
-                onClick={() => void submit()}
-              >
+              <Button variant="danger" loading={busy} onClick={() => void submit()}>
                 {text("job.withdraw.submit")}
               </Button>
             </>
           }
         >
           <div className="flex flex-col gap-4">
-            <p className="m-0 text-[15px] leading-6">
-              {text("job.withdraw.body", { orgName: job.orgName })}
-            </p>
+            <p className="m-0 text-[15px] leading-6">{text("job.withdraw.body", { orgName: job.orgName })}</p>
             <Field
               label={text("job.withdraw.message", { orgName: job.orgName })}
-              error={
-                error
-                  ? text("job.withdraw.message.error", { orgName: job.orgName })
-                  : undefined
-              }
+              error={error ? text("job.withdraw.message.error", { orgName: job.orgName }) : undefined}
             >
               <Textarea
                 name="job-withdraw-message"

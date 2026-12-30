@@ -33,9 +33,7 @@ export function JobSignOff({ job, onDone, inCard = false }: { job: Job; onDone: 
           const result = await signOffShifts(ids, proposal);
           if (!result.ok) return proposalRefusal(result) ?? false;
           toast.confirm(
-            ids.length === shifts.length
-              ? text("job.signedOff.all", { orgName: job.orgName })
-              : text("shift.signOff.doneCount", { count: ids.length }),
+            ids.length === shifts.length ? text("job.signedOff.all", { orgName: job.orgName }) : text("shift.signOff.doneCount", { count: ids.length }),
           );
           onDone();
           return true;

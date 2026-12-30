@@ -177,7 +177,11 @@ export function JobShiftTimes({ job, onChanged, inCard = false }: { job: Job; on
               {choice === "other" && (
                 <div className="flex flex-wrap gap-3">
                   <Field label={text("job.times.start")}>
-                    <TimeInput name={`start-${s.shiftId}`} value={t.start} onChange={(start) => setTimes((all) => ({ ...all, [s.shiftId]: { ...t, start } }))} />
+                    <TimeInput
+                      name={`start-${s.shiftId}`}
+                      value={t.start}
+                      onChange={(start) => setTimes((all) => ({ ...all, [s.shiftId]: { ...t, start } }))}
+                    />
                   </Field>
                   <Field label={text("job.times.end")}>
                     <TimeInput name={`end-${s.shiftId}`} value={t.end} onChange={(end) => setTimes((all) => ({ ...all, [s.shiftId]: { ...t, end } }))} />
@@ -191,8 +195,7 @@ export function JobShiftTimes({ job, onChanged, inCard = false }: { job: Job; on
       {days.length > 0 && (
         <ul className="m-0 flex list-none flex-col gap-4 p-0">
           {days.map((d) => {
-            const set = (change: Partial<AddedDay>) =>
-              setDays((all) => all.map((x) => (x.key === d.key ? { ...x, ...change } : x)));
+            const set = (change: Partial<AddedDay>) => setDays((all) => all.map((x) => (x.key === d.key ? { ...x, ...change } : x)));
             return (
               <li key={d.key} data-times-day={d.key} className="flex flex-col gap-2">
                 <span className="text-[14px] leading-[21px] font-medium">{text("job.times.row.added")}</span>

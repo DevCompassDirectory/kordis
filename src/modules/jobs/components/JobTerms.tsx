@@ -27,23 +27,13 @@ export function JobTerms({ job }: { job: Job }) {
         <Pill tone={job.agreement ? "neutral" : "neutral"}>{text(job.agreement ? "job.terms.kind.standing" : "job.terms.kind.job")}</Pill>
       </div>
       {/* The h2 above already says De afspraken. */}
-      <TermsSummary
-        terms={job.terms}
-        origin={origin}
-        deviatesFromStanding={job.agreement?.deviates ?? false}
-        heading={false}
-      />
+      <TermsSummary terms={job.terms} origin={origin} deviatesFromStanding={job.agreement?.deviates ?? false} heading={false} />
       <PresumptionNotice
         terms={job.terms}
         input={job.presumption}
         more={
           learnTitle("rechtsvermoeden") ? (
-            <a
-              href={href("blogPost", { slug: "rechtsvermoeden" })}
-              target="_blank"
-              rel="noopener"
-              className="underline underline-offset-2"
-            >
+            <a href={href("blogPost", { slug: "rechtsvermoeden" })} target="_blank" rel="noopener" className="underline underline-offset-2">
               {text("terms.presumption.more")}
             </a>
           ) : undefined

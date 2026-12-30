@@ -3001,3 +3001,11 @@ Besloten door Pascal op 30-12, na een vergelijking met de concurrentie en vijf m
 - **De balk staat in de hele kolom,** niet in een blok onderaan, anders blijft hij op een telefoon niet in beeld over de shifts. `StickyActionBar` kreeg `mutedWideOnly`: de bijzin bij de teller valt weg op een telefoon.
 - **Geen accountstap op D4.** Een uitvraag gaat naar een verbinding in je netwerk, en die bestaat pas na Kennismaken met een account. Hij logt dus in; wat hij koos, blijft staan (`keepChoices`). De rij van O.35 is bijgewerkt.
 
+### 3.173 Klus via de link in E (30-12, O.36)
+
+- **Het brede frame met twee kolommen,** zoals B.29: links de shifts en de afspraken, rechts Op de werkplek en Certificaten. De paarse kop (`InviteHead`) staat niet meer op D2; de kop is die van D1, D3, D4 en D5.
+- **De shifts per dag** in `JobShifts`, met een kop per dag en de dag niet meer op elke regel (`ShiftLine hideDay`). Dat geldt ook voor F4.
+- **De handelingen in de vaste balk** (`StickyActionBar wide="static"`), met wat er nodig is en tot wanneer de link geldt links. Ingelogd als de persoon voor wie de klus is, gaat de pagina door naar F4; de volledige `JobActions` blijft voor dat moment ertussen.
+- **Op de werkplek en Certificaten** zijn de koppen van `JobWhat compact` en `JobRequired heading="certificates"`. In F4 heet `JobWhat compact` dus ook Op de werkplek.
+- D02 kreeg de tabel welke mails naar `/klus/` leiden.
+

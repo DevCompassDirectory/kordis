@@ -22,6 +22,7 @@ De regels uit de eerdere delen gelden. Daarbij voor dit deel:
 | `job.invite.title` | {orgName} nodigt je uit voor {projectName} |
 | `job.invite.ask` | Bekijk de klus en de afspraken, en zeg of je het doet. |
 | `job.what.title` | De klus |
+| `job.what.place` | Op de werkplek |
 | `job.what.where` | {location}, {city} |
 | `job.what.country` | Werkland: {country} |
 | `job.what.contact` | Contactpersoon: {name} |
@@ -33,6 +34,7 @@ De regels uit de eerdere delen gelden. Daarbij voor dit deel:
 | `job.terms.kind.job` | Voor deze klus |
 | `job.terms.confirmed` | Je hebt deze afspraken bevestigd op {date}. |
 | `job.required.title` | Wat er van je gevraagd wordt |
+| `job.required.certificates` | Certificaten |
 | `job.required.noAccount` | Na het accepteren zie je wat je al hebt en wat nog ontbreekt. |
 | `job.abroad.title` | Werken in {country} |
 | `job.abroad.yours` | Dit regel jij |

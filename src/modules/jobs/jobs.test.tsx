@@ -165,13 +165,43 @@ describe("D2 de klus met de link", () => {
     functions(() => openLink());
     open(`/klus/${TOKEN}`, { user: null });
     expect(await screen.findByRole("heading", { name: "Podium Noord nodigt je uit voor Festival Noord" })).toBeTruthy();
-    expect(screen.getAllByText("Rigger").length).toBeGreaterThan(0);
+    expect(document.querySelector("[data-job-head]")!.textContent).toContain("Rigger");
     expect(screen.getByText(/45,00/)).toBeTruthy();
     expect(screen.getByText("VCA Basis")).toBeTruthy();
     expect(screen.getByText("Na het accepteren zie je wat je al hebt en wat nog ontbreekt.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Account maken als zzp'er" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Accepteren" })).toBeNull();
     expect(document.body.textContent!.indexOf("De afspraken")).toBeLessThan(document.body.textContent!.indexOf("Account maken als zzp'er"));
+  });
+
+  it("in E: de kop, de shifts per dag, rechts Op de werkplek en Certificaten, de balk en de titel in de tab (O.36)", async () => {
+    functions(() =>
+      openLink({}, { shifts: [shift(1), shift(2), shift(2, { id: "a9", shiftId: "s9", startsAt: "2099-06-12T16:00:00Z", endsAt: "2099-06-12T20:00:00Z" })] }),
+    );
+    open(`/klus/${TOKEN}`, { user: null });
+    await screen.findByRole("heading", { name: "Podium Noord nodigt je uit voor Festival Noord" });
+    expect(document.title).toBe("Podium Noord nodigt je uit voor Festival Noord | Kordis");
+    expect(document.querySelector("[data-job-head]")!.textContent).toContain("Groningen");
+    // Per day a head, two shifts under the 12th.
+    expect([...document.querySelectorAll("[data-job-day]")].map((d) => d.getAttribute("data-job-day"))).toEqual(["2099-06-11", "2099-06-12"]);
+    expect(document.querySelectorAll("[data-job-day='2099-06-12'] [data-shift]")).toHaveLength(2);
+    expect(screen.getByRole("heading", { name: "Op de werkplek" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Certificaten" })).toBeTruthy();
+    // One role: it stands in the head, not in its own card.
+    expect(screen.queryByRole("heading", { name: "Je rol" })).toBeNull();
+    const bar = document.querySelector("[data-sticky-action]") as HTMLElement;
+    expect(within(bar).getByRole("button", { name: "Account maken als zzp'er" })).toBeTruthy();
+    expect(within(bar).getByRole("button", { name: "Afwijzen" })).toBeTruthy();
+    expect(bar.textContent).toContain("Deze link is geldig tot");
+  });
+
+  it("een klus die niet meer wacht heeft geen Accepteren en geen Afwijzen (O.36)", async () => {
+    functions(() => openLink({}, { state: "declined", shifts: [shift(1, { state: "declined" })] }));
+    open(`/klus/${TOKEN}`, { user: null });
+    await screen.findByRole("heading", { name: "Podium Noord nodigt je uit voor Festival Noord" });
+    expect(screen.queryByRole("button", { name: "Afwijzen" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Account maken als zzp'er" })).toBeNull();
+    expect(document.querySelector("[data-sticky-action]")).toBeNull();
   });
 
   it("met een account dat nog niet is ingelogd: inloggen, en daarna terug naar de klus", async () => {
@@ -185,6 +215,7 @@ describe("D2 de klus met de link", () => {
     functions(() => openLink({ hasAccount: true }, { state: "accepted", shifts: [shift(1, { state: "accepted" })] }));
     const { user } = open(`/klus/${TOKEN}`, { user: null });
     expect(await screen.findByText("Afmelden doe je in je account. Log in en kies de shifts.")).toBeTruthy();
+    expect(within(document.querySelector("[data-sticky-action]") as HTMLElement).getByRole("button", { name: "Afmelden voor shifts" })).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Afmelden voor shifts" }));
     expect(await screen.findByText("inloggen")).toBeTruthy();
     expect(readReturn()).toBe("/klussen/b1");
@@ -244,7 +275,16 @@ describe("F4 Klusdetail", () => {
 
   it("een eigen voorstel ligt bij het bedrijf: geen accepteren, wel afwijzen", async () => {
     functions(() => ({ ok: true, data: {} }));
-    open("/klussen/b1", { rpc: { job_detail: job({ intakeValid: true, step: theirTurn, messages: [], proposal: { id: "tp1", note: "Mijn prijs", createdAt: "2099-06-01T10:00:00Z", previous: termsRow({ rate_cents: 4000 }) } }) } });
+    open("/klussen/b1", {
+      rpc: {
+        job_detail: job({
+          intakeValid: true,
+          step: theirTurn,
+          messages: [],
+          proposal: { id: "tp1", note: "Mijn prijs", createdAt: "2099-06-01T10:00:00Z", previous: termsRow({ rate_cents: 4000 }) },
+        }),
+      },
+    });
     expect(await screen.findByText(/Je voorstel ligt bij Podium Noord/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Accepteren" })).toBeNull();
     expect(screen.getByRole("button", { name: "Afwijzen" })).toBeTruthy();
@@ -333,7 +373,9 @@ const shift = (n: number, extra: Record<string, unknown> = {}) => ({
 describe("F4 de shifts van de klus (P.10)", () => {
   it("een shift uitvinken: accepteren telt mee en wijst die shift eerst af", async () => {
     const calls = functions(() => ({ ok: true, data: { bookingId: "b1", mailed: 0 } }));
-    const { user } = open("/klussen/b1", { rpc: { job_detail: job({ intakeValid: true, step: sent, messages: [], shifts: [shift(1), shift(2), shift(3)], shiftProposals: [] }) } });
+    const { user } = open("/klussen/b1", {
+      rpc: { job_detail: job({ intakeValid: true, step: sent, messages: [], shifts: [shift(1), shift(2), shift(3)], shiftProposals: [] }) },
+    });
     await user.click(await screen.findByRole("checkbox", { name: /Opbouw 2/ }));
     await user.click(screen.getByRole("button", { name: "Accepteer 2 van de 3 shifts" }));
     await waitFor(() => expect(calls.map((c) => c.name)).toEqual(["answer-shifts", "respond-to-booking"]));
@@ -351,7 +393,15 @@ describe("F4 de shifts van de klus (P.10)", () => {
   it("nieuwe tijden na het accepteren: akkoord gaat per shift", async () => {
     const calls = functions(() => ({ ok: true, data: { mailed: 1 } }));
     const changed = shift(1, { state: "awaiting_times", newStartsAt: "2099-06-11T08:00:00Z", newEndsAt: "2099-06-11T17:00:00Z" });
-    const accepted = job({ state: "accepted", termsConfirmedAt: "2099-06-01T10:00:00Z", intakeValid: true, step: facts(), messages: [], shifts: [changed, shift(2, { state: "accepted" })], shiftProposals: [] });
+    const accepted = job({
+      state: "accepted",
+      termsConfirmedAt: "2099-06-01T10:00:00Z",
+      intakeValid: true,
+      step: facts(),
+      messages: [],
+      shifts: [changed, shift(2, { state: "accepted" })],
+      shiftProposals: [],
+    });
     const { user } = open("/klussen/b1", { rpc: { job_detail: accepted } });
     expect(await screen.findByText(/Nieuwe tijden voor Opbouw 1/)).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Akkoord" }));
@@ -360,7 +410,15 @@ describe("F4 de shifts van de klus (P.10)", () => {
 
   it("afmelden voor shifts: kiezen en bevestigen, zonder reden", async () => {
     const calls = functions(() => ({ ok: true, data: { mailed: 1 } }));
-    const accepted = job({ state: "accepted", termsConfirmedAt: "2099-06-01T10:00:00Z", intakeValid: true, step: facts(), messages: [], shifts: [shift(1, { state: "accepted" }), shift(2, { state: "accepted" })], shiftProposals: [] });
+    const accepted = job({
+      state: "accepted",
+      termsConfirmedAt: "2099-06-01T10:00:00Z",
+      intakeValid: true,
+      step: facts(),
+      messages: [],
+      shifts: [shift(1, { state: "accepted" }), shift(2, { state: "accepted" })],
+      shiftProposals: [],
+    });
     const { user } = open("/klussen/b1", { rpc: { job_detail: accepted } });
     await user.click(await screen.findByRole("button", { name: "Afmelden voor shifts" }));
     const dialog = await screen.findByRole("dialog");
@@ -371,8 +429,18 @@ describe("F4 de shifts van de klus (P.10)", () => {
 
   it("afmelden met een voorstel: naam en adres gaan mee; zichzelf voordragen houdt het venster open (R.3)", async () => {
     let refuse = true;
-    const calls = functions(() => (refuse ? { ok: false, error: { code: "invalid_input", reason: "self" } } : { ok: true, data: { mailed: 1, proposalId: "rp1" } }));
-    const accepted = job({ state: "accepted", termsConfirmedAt: "2099-06-01T10:00:00Z", intakeValid: true, step: facts(), messages: [], shifts: [shift(1, { state: "accepted" })], shiftProposals: [] });
+    const calls = functions(() =>
+      refuse ? { ok: false, error: { code: "invalid_input", reason: "self" } } : { ok: true, data: { mailed: 1, proposalId: "rp1" } },
+    );
+    const accepted = job({
+      state: "accepted",
+      termsConfirmedAt: "2099-06-01T10:00:00Z",
+      intakeValid: true,
+      step: facts(),
+      messages: [],
+      shifts: [shift(1, { state: "accepted" })],
+      shiftProposals: [],
+    });
     const { user } = open("/klussen/b1", { rpc: { job_detail: accepted, booking_replacement_proposals: [] } });
     await user.click(await screen.findByRole("button", { name: "Afmelden voor deze shift" }));
     const dialog = await screen.findByRole("dialog");
@@ -381,7 +449,10 @@ describe("F4 de shifts van de klus (P.10)", () => {
     await user.type(within(dialog).getByLabelText("E-mailadres"), "sven@rigging.nl");
     await user.click(within(dialog).getByRole("button", { name: "Afmelden" }));
     expect(await within(dialog).findByText(/Je kan jezelf niet voordragen/)).toBeTruthy();
-    expect(calls.at(-1)).toEqual({ name: "answer-shifts", body: { action: "signOff", assignmentIds: ["a1"], proposal: { name: "Sven Zelf", email: "sven@rigging.nl" } } });
+    expect(calls.at(-1)).toEqual({
+      name: "answer-shifts",
+      body: { action: "signOff", assignmentIds: ["a1"], proposal: { name: "Sven Zelf", email: "sven@rigging.nl" } },
+    });
     refuse = false;
     await user.clear(within(dialog).getByLabelText("E-mailadres"));
     await user.type(within(dialog).getByLabelText("E-mailadres"), "Vera@Test.nl");
@@ -392,10 +463,23 @@ describe("F4 de shifts van de klus (P.10)", () => {
 
   it("F4 toont wie hij voordroeg en waar het staat, zonder of het bedrijf die persoon kent (R.3)", async () => {
     functions(() => ({ ok: true, data: {} }));
-    const accepted = job({ state: "accepted", termsConfirmedAt: "2099-06-01T10:00:00Z", intakeValid: true, step: facts(), messages: [], shifts: [shift(1, { state: "signed_off" })], shiftProposals: [] });
-    open("/klussen/b1", { rpc: { job_detail: accepted, booking_replacement_proposals: [
-      { id: "rp1", name: "Vera Vervanger", email: "vera@test.nl", state: "declined", shiftIds: ["s1"], createdAt: "2099-06-02T10:00:00Z" },
-    ] } });
+    const accepted = job({
+      state: "accepted",
+      termsConfirmedAt: "2099-06-01T10:00:00Z",
+      intakeValid: true,
+      step: facts(),
+      messages: [],
+      shifts: [shift(1, { state: "signed_off" })],
+      shiftProposals: [],
+    });
+    open("/klussen/b1", {
+      rpc: {
+        job_detail: accepted,
+        booking_replacement_proposals: [
+          { id: "rp1", name: "Vera Vervanger", email: "vera@test.nl", state: "declined", shiftIds: ["s1"], createdAt: "2099-06-02T10:00:00Z" },
+        ],
+      },
+    });
     expect(await screen.findByText("Je droeg Vera Vervanger voor")).toBeTruthy();
     expect(screen.getByText("Podium Noord kiest dit keer zelf wie je plek overneemt.")).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/netwerk|vera@test\.nl/i);
@@ -404,10 +488,33 @@ describe("F4 de shifts van de klus (P.10)", () => {
   it("F4 voor wie iemand meenam: een voorstel van die persoon, met Dit keer niet en Uitnodigen naar Meenemen (R.4, KE-5)", async () => {
     let answer: unknown = { ok: true, data: { result: "declined", mailed: 1 } };
     const calls = functions(() => answer);
-    const accepted = job({ state: "accepted", termsConfirmedAt: "2099-06-01T10:00:00Z", intakeValid: true, step: facts(), messages: [], shifts: [shift(1, { state: "accepted" })], shiftProposals: [] });
-    const { user } = open("/klussen/b1", { rpc: { job_detail: accepted, booking_replacement_proposals: [], booking_chain_replacement_proposals: [
-      { id: "rp6", bookingId: "b9", proposerName: "Uri Mee", name: "Vera Vervanger", email: "vera@test.nl", connectionId: null, shiftIds: ["s1"], createdAt: "2099-06-02T10:00:00Z" },
-    ] } });
+    const accepted = job({
+      state: "accepted",
+      termsConfirmedAt: "2099-06-01T10:00:00Z",
+      intakeValid: true,
+      step: facts(),
+      messages: [],
+      shifts: [shift(1, { state: "accepted" })],
+      shiftProposals: [],
+    });
+    const { user } = open("/klussen/b1", {
+      rpc: {
+        job_detail: accepted,
+        booking_replacement_proposals: [],
+        booking_chain_replacement_proposals: [
+          {
+            id: "rp6",
+            bookingId: "b9",
+            proposerName: "Uri Mee",
+            name: "Vera Vervanger",
+            email: "vera@test.nl",
+            connectionId: null,
+            shiftIds: ["s1"],
+            createdAt: "2099-06-02T10:00:00Z",
+          },
+        ],
+      },
+    });
     expect(await screen.findByText("Uri Mee, die met jou meekomt, draagt Vera Vervanger voor")).toBeTruthy();
     expect(screen.getByText("Voor 1 shift. Jij kiest of je Vera Vervanger uitnodigt.")).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Dit keer niet" }));
@@ -420,11 +527,15 @@ describe("F4 de shifts van de klus (P.10)", () => {
 
   it("andere tijden voorstellen: een shift die hij niet kan, gaat als voorstel weg", async () => {
     const calls = functions(() => ({ ok: true, data: { proposalId: "sp1", mailed: 1 } }));
-    const { user } = open("/klussen/b1", { rpc: { job_detail: job({ intakeValid: true, step: sent, messages: [], shifts: [shift(1), shift(2)], shiftProposals: [] }) } });
+    const { user } = open("/klussen/b1", {
+      rpc: { job_detail: job({ intakeValid: true, step: sent, messages: [], shifts: [shift(1), shift(2)], shiftProposals: [] }) },
+    });
     await user.click(await screen.findByRole("button", { name: "Andere dagen of tijden voorstellen" }));
     await user.click(screen.getAllByRole("radio", { name: "Kan ik niet" })[1]!);
     await user.click(screen.getByRole("button", { name: "Voorstel versturen" }));
-    await waitFor(() => expect(calls.at(-1)).toEqual({ name: "answer-shifts", body: { action: "propose", bookingId: "b1", lines: [{ shiftId: "s2", kind: "cannot" }] } }));
+    await waitFor(() =>
+      expect(calls.at(-1)).toEqual({ name: "answer-shifts", body: { action: "propose", bookingId: "b1", lines: [{ shiftId: "s2", kind: "cannot" }] } }),
+    );
   });
 
   it("een dag toevoegen (P.21): binnen zijn klus, met tijden, en weghalen kan", async () => {
@@ -440,7 +551,7 @@ describe("F4 de shifts van de klus (P.10)", () => {
     expect(date.max).toBe("2099-06-13");
     await user.click(screen.getByRole("button", { name: "Voorstel versturen" }));
     expect(await screen.findByText("Vul een begin en een eind in.")).toBeTruthy();
-    const block = document.querySelector('[data-times-day]') as HTMLElement;
+    const block = document.querySelector("[data-times-day]") as HTMLElement;
     await user.type(within(block).getByLabelText("Begin"), "20:00");
     await user.type(within(block).getByLabelText("Eind"), "23:00");
     await user.click(screen.getByRole("button", { name: "Voorstel versturen" }));
@@ -467,7 +578,9 @@ describe("F4 de shifts van de klus (P.10)", () => {
 
   it("een klus van een crew-leverancier: de shifts, zonder andere tijden voorstellen (P.13b)", async () => {
     functions(() => ({ ok: true, data: {} }));
-    open("/klussen/b1", { rpc: { job_detail: job({ intakeValid: true, step: sent, messages: [], shifts: [shift(1), shift(2)], shiftProposals: [], crewRequestId: "q1" }) } });
+    open("/klussen/b1", {
+      rpc: { job_detail: job({ intakeValid: true, step: sent, messages: [], shifts: [shift(1), shift(2)], shiftProposals: [], crewRequestId: "q1" }) },
+    });
     await waitFor(() => expect(document.querySelectorAll("[data-shift]").length).toBeGreaterThan(0));
     expect(screen.queryByRole("button", { name: "Andere dagen of tijden voorstellen" })).toBeNull();
     expect(document.querySelector('[data-job-block="times"]')).toBeNull();
@@ -491,14 +604,43 @@ describe("F4 de shifts van de klus (P.10)", () => {
 
   it("de chat van het project op een geaccepteerde klus: de namen zonder rollen en zonder lijst van wie meeleest", async () => {
     functions(() => ({ ok: true, data: {} }));
-    const accepted = job({ state: "accepted", termsConfirmedAt: "2099-06-01T10:00:00Z", intakeValid: true, step: facts(), messages: [], shifts: [shift(1, { state: "accepted" })], shiftProposals: [] });
+    const accepted = job({
+      state: "accepted",
+      termsConfirmedAt: "2099-06-01T10:00:00Z",
+      intakeValid: true,
+      step: facts(),
+      messages: [],
+      shifts: [shift(1, { state: "accepted" })],
+      shiftProposals: [],
+    });
     open("/klussen/b1", {
       rpc: {
         job_detail: accepted,
         conversation_messages_for: {
-          id: "c1", kind: "project", projectId: "p1", projectName: "Festival Noord", name: "Festival Noord", side: null, orgName: "Podium Noord",
-          closed: null, canWrite: true, muted: false, readUntil: null, readerCount: 12, readers: null,
-          messages: [{ id: "m1", body: "Parkeren bij poort 3", createdAt: "2099-06-01T08:00:00Z", mine: false, senderName: "Petra Jansen", senderRole: null, senderOrgName: null }],
+          id: "c1",
+          kind: "project",
+          projectId: "p1",
+          projectName: "Festival Noord",
+          name: "Festival Noord",
+          side: null,
+          orgName: "Podium Noord",
+          closed: null,
+          canWrite: true,
+          muted: false,
+          readUntil: null,
+          readerCount: 12,
+          readers: null,
+          messages: [
+            {
+              id: "m1",
+              body: "Parkeren bij poort 3",
+              createdAt: "2099-06-01T08:00:00Z",
+              mine: false,
+              senderName: "Petra Jansen",
+              senderRole: null,
+              senderOrgName: null,
+            },
+          ],
         },
       },
       tables: { conversations: [{ id: "c1", kind: "project", project_id: "p1" }] },
@@ -513,7 +655,12 @@ describe("F4 de shifts van de klus (P.10)", () => {
 });
 
 describe("F3 Klussen", () => {
-  const steps: Record<string, unknown> = { waiting_answer: sent, waiting_company: theirTurn, complete: facts(), declined: facts({ booking_state: "declined" }) };
+  const steps: Record<string, unknown> = {
+    waiting_answer: sent,
+    waiting_company: theirTurn,
+    complete: facts(),
+    declined: facts({ booking_state: "declined" }),
+  };
   const row = (id: string, stage: string, extra: Record<string, unknown> = {}) => ({
     id,
     projectName: `Project ${id}`,
@@ -565,7 +712,15 @@ describe("E4.1 Voorstellen bij klussen", () => {
       user: { id: "u1", email: "petra@podium.nl" },
       rpc: {
         job_proposals: [
-          { proposalId: "tp1", bookingId: "b1", personName: "Sven de Vries", note: "Mijn uurprijs", createdAt: "2099-06-01T10:00:00Z", terms: termsRow({ rate_cents: 5000 }), previous: termsRow() },
+          {
+            proposalId: "tp1",
+            bookingId: "b1",
+            personName: "Sven de Vries",
+            note: "Mijn uurprijs",
+            createdAt: "2099-06-01T10:00:00Z",
+            terms: termsRow({ rate_cents: 5000 }),
+            previous: termsRow(),
+          },
         ],
       },
     });
@@ -588,11 +743,17 @@ describe("de regels", () => {
   });
 
   it("wat er nog nodig is: certificaten die ontbreken en de intake", () => {
-    const j = jobFrom(job({ state: "accepted", intakeValid: true, required: [
-      { typeKey: "vca_basic", name: "VCA Basis", legalNote: null, status: "has" },
-      { typeKey: "bhv", name: "BHV", legalNote: null, status: "missing" },
-      { typeKey: "other", name: "Eigen harnas", legalNote: null, status: "manual" },
-    ] }))!;
+    const j = jobFrom(
+      job({
+        state: "accepted",
+        intakeValid: true,
+        required: [
+          { typeKey: "vca_basic", name: "VCA Basis", legalNote: null, status: "has" },
+          { typeKey: "bhv", name: "BHV", legalNote: null, status: "missing" },
+          { typeKey: "other", name: "Eigen harnas", legalNote: null, status: "manual" },
+        ],
+      }),
+    )!;
     expect(todoOf(j)).toEqual([
       { kind: "certificate", name: "VCA Basis", done: true },
       { kind: "certificate", name: "BHV", done: false },

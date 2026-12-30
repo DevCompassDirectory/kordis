@@ -129,6 +129,27 @@ Na het accepteren is het blok Je shifts hetzelfde als op F4, met de stand per sh
 2. **De tijdzone van een shift.** ARCHITECTUUR (Tijdzone in de browser) toont een moment in de tijdzone van de gebruiker. Voor een shift in het buitenland is de tijd ter plaatse duidelijker. Voorstel: een shift toont de tijd van de plaats van het werk, met de tijdzone erbij als die niet die van Nederland is.
 3. **De melding bij de prijs** rekent met de uren per dag uit de afspraak. Met shifts zijn de werkelijke uren bekend. Dit nemen we mee als het officiele bedrag er is (open punt 3 hierboven).
 
+## 11. In E (O.36, 30-12)
+
+De vorm van `proef/sven/klus.html` op de werking van vandaag.
+
+- De kop van de andere linkpagina's: de initialen van het bedrijf, {orgName} nodigt je uit voor {projectName}, dan rol · dagen · plaats op een regel, en zolang de klus wacht wat er gevraagd wordt. De titel staat in de tab.
+- Links Je shifts, per dag een kop en per shift de tijden, de plek, de rol en de stand; dan De afspraken. Je rol alleen bij meer dan een rol; anders staat de rol in de kop.
+- Rechts Op de werkplek (de plek en de contactpersoon) en Certificaten. Op een telefoon onder de afspraken.
+- Onderaan de vaste balk. Zolang de klus wacht: om te accepteren heb je een account nodig · tot wanneer de link geldt, met Afwijzen en Log in om te accepteren of Account maken als zzp'er. Bij een geaccepteerde klus: Afmelden voor shifts, dat naar inloggen gaat. Een klus die niet meer wacht, heeft geen Accepteren en geen Afwijzen.
+- In de app (F4) zijn de shifts per dag en Op de werkplek dezelfde onderdelen.
+- Wat de proef nog meer toont (Wat er nu van je gevraagd wordt, het dossier, documenten, de telefoon van de projectleider, de Projectchat, afmelden met iemand voordragen, Ik kan toch niet en wisselen) vraagt een sessie en gegevens die de link niet geeft. Dat komt in O.51, O.71 en O.72.
+
+### Welke mails naar `/klus/` leiden
+
+| Mail | Wanneer | Zonder account te zien en te doen | Pas na inloggen |
+|---|---|---|---|
+| `job.invite`, `job.inviteShifts` | het bedrijf nodigt je uit voor een klus | de klus, de shifts, de afspraken en de certificaten; Afwijzen | Accepteren, Andere afspraken voorstellen |
+| `job.reminder` | de uitnodiging wacht nog op je antwoord | als hierboven | als hierboven |
+| `job.cancelled` | het bedrijf zegt de klus af en je hebt nog geen account (met een account gaat de mail naar F4) | dat de klus is afgezegd | |
+
+Met een account en ingelogd gaat de link altijd door naar F4.
+
 ## Klaar wanneer
 
 Een zzp'er die Kordis niet kent, kan op zijn telefoon in een minuut de klus en de afspraken lezen en accepteren, en heeft na het accepteren een lijst met precies wat er van hem nog nodig is.
