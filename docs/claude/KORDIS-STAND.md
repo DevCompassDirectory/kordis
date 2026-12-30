@@ -165,7 +165,8 @@ Dit document zegt waar we staan, wat er is besloten en wat de volgende stappen z
 | O.19 | gebouwd op 29-12: Mensen en dossiers in E, met een opening die zich vult, drie feiten met bron, de scène Een keer bijhouden, vier hoofdstukken met een venster per onderdeel, Vastgelegd is vastgelegd en de bundel. Wacht op Pascal |
 | O.18b | gebouwd op 29-12: Functies als verhaal, met een kaart van de acht modules in de opening, Dit gebruik je in de pilot met een venster per module, en Wat er nog komt als tijdlijn met een lijn die meeloopt. Uren en facturatie staat sinds 30-12 op Volgende stap. Wacht op Pascal |
 | O.20 | gebouwd op 30-12: Planning in E, in dezelfde opbouw als Mensen en dossiers (drie feiten, de scène Een vraag, de band Jij kiest wie er komt, de grens), met de opening Inplannen die zich vult, vier hoofdstukken met een venster per functie uit de app, Vervanging als werkend voorbeeld en de gedeelde bouwsteen `Chapters`. De schetsen van Planning zijn weg. `npm run check` slaagt. Wacht op Pascal |
-| Volgende | O.21 uit het OMBOUWPLAN. U.8b, U.8c en U.8d blijven open voor OG Opruimen |
+| O.21 | gebouwd op 30-12: Prijzen in E, en dezelfde dag omgezet naar drie treden (model B, MASTERPLAN besluit 38, ARCHITECTUUR 3.155). Een schuif licht de trede op die past, Klein € 29, Midden € 79, Groot € 149; wat erin zit staat een keer; de zzp'er gratis en de zzp'er met eigen mensen op dezelfde treden. Tabel `core_tiers` in migratie 0116, nog niet in het project. `npm run check` en `npm run db:test` (1079 controles) slagen. Wacht op Pascal |
+| Volgende | O.22 uit het OMBOUWPLAN. U.8b, U.8c en U.8d blijven open voor OG Opruimen |
 
 ## 1. Waar we staan
 

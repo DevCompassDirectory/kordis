@@ -211,6 +211,9 @@ De ombouw staat in `docs/claude/KORDIS-OMBOUWPLAN.md`. Deze stappen wachten op j
 
 ## 9b. Voor de eerste betaalde klant
 
+- **Migratie 0116 naar het project** (30-12, ARCHITECTUUR 3.155). De treden van de kern staan dan in `core_tiers`. Tot dan bouwt de site met de treden uit `site/pricing.ts`, met dezelfde bedragen. Claude zet hem erheen na je akkoord.
+- **De bedragen van de treden bijstellen na de pilot** (MASTERPLAN besluit 38). Vraag de pilotbedrijven wat Kordis ze bespaart en wat ze zouden betalen. Een ander bedrag is een migratie op `core_tiers`.
+- **De tien gratis dossiers uit de app halen** in de stap van het afrekenen (ARCHITECTUUR 3.155). Tot dan kan een zzp'er met eigen mensen in de pilot inhuren zonder te betalen.
 - **Project verwijderen uitzetten** (27-12, ARCHITECTUUR 3.141). In het beheer, Instellingen, groep Pilot: zet Een project met alles wat eraan hangt verwijderen uit. Dan verdwijnt de knop bij elk project en weigert de database het.
 
 ## 10. Wat al staat

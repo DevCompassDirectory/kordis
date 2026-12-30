@@ -47,7 +47,9 @@ function rulesHold(container: HTMLElement) {
   for (const word of banned) expect(words).not.toContain(word);
   expect(words).not.toMatch(/[–—]/);
   // No date but oktober 2027, the end of the pilot.
-  expect(own.replace(/oktober 2027/g, "")).not.toMatch(/\b20\d{2}\b|\b(januari|februari|maart|april|mei|juni|juli|augustus|september|november|december)\b|binnenkort|kwartaal/);
+  expect(own.replace(/oktober 2027/g, "")).not.toMatch(
+    /\b20\d{2}\b|\b(januari|februari|maart|april|mei|juni|juli|augustus|september|november|december)\b|binnenkort|kwartaal/,
+  );
   // Green and orange only on an outcome of a dossier.
   for (const node of container.querySelectorAll("[class*='outcome-']")) expect(node.closest("[data-outcome]")).not.toBeNull();
   expect(sectionOrderErrors(layouts(container))).toEqual([]);
@@ -139,7 +141,8 @@ describe("Met een eigen ploeg (A13)", () => {
   it("takes the price from site/pricing.ts, and drops the line about the pilot after it", async () => {
     const { price } = priceValues(fallbackPrices);
     const pilot = (await renderPage("CrewPage")).container;
-    expect(pilot.querySelector("[data-crew-cost]")).toHaveTextContent(`Daarna ${price.replace(/\s/g, " ")} per maand`);
+    expect(pilot.querySelector("[data-crew-cost]")).toHaveTextContent(`Dezelfde treden als een bedrijf, vanaf ${price.replace(/\s/g, " ")} per maand`);
+    expect(pilot.textContent).not.toMatch(/tien dossiers/);
     expect(pilot.textContent).toContain("Tijdens de pilot kost het niets.");
     document.body.innerHTML = "";
     const open = (await renderPage("CrewPage", "open")).container;

@@ -428,6 +428,13 @@ create table modules (
   sort_order   smallint not null default 0
 );
 
+create table core_tiers (                -- sinds 30-12, migratie 0116
+  key                 text primary key check (key in ('small', 'medium', 'large')),
+  max_people          integer check (max_people is null or max_people > 0),  -- null: de bovenste trede
+  monthly_price_cents integer not null check (monthly_price_cents > 0),
+  sort_order          integer not null unique
+);
+
 create table org_entitlements (
   id           uuid primary key default gen_random_uuid(),
   org_id       uuid not null references organizations(id) on delete cascade,
@@ -455,7 +462,9 @@ create table subscriptions (
 );
 ```
 
-De zeven rijen in `modules`: `core`, `hours`, `equipment`, `event`, `accreditation`, `ticketing`, `rental`. De kern kost 4950 cent, elke module 2500. Er is geen plafond (MASTERPLAN hoofdstuk 6). Ze staan in migratie `0007_modules.sql`, met de prijs van de kern en zonder `planning` sinds `0067_core_price.sql`: Planning hoort bij de kern (ARCHITECTUUR 3.88). Alleen de kern is openbaar.
+De drie rijen in `core_tiers`: `small` tot 10 mensen voor 2900 cent, `medium` tot 50 voor 7900, `large` daarboven voor 14900 (MASTERPLAN besluit 38). Een trede telt iedereen die in een maand op een shift staat. Iedereen leest de tabel, ook zonder sessie; niemand schrijft erin vanuit de browser, een andere prijs is een migratie. De site leest de treden, niet meer de prijs van de kern in `modules`.
+
+De zeven rijen in `modules`: `core`, `hours`, `equipment`, `event`, `accreditation`, `ticketing`, `rental`. De kern staat er nog op 4950 cent voor de app; de prijs op de site komt uit `core_tiers`. Elke module kost 2500. Er is geen plafond (MASTERPLAN hoofdstuk 6). Ze staan in migratie `0007_modules.sql`, met de prijs van de kern en zonder `planning` sinds `0067_core_price.sql`: Planning hoort bij de kern (ARCHITECTUUR 3.88). Alleen de kern is openbaar.
 
 - **`is_public` bewaakt wat naar buiten gaat.** De site vertelt alleen over wat er is of waar we aan bouwen. Een module wordt pas zichtbaar als de bouw begint, en pas bruikbaar (`is_available`) als hij af is. Wie niet is ingelogd, leest alleen de openbare rijen (10.7).
 - **`org_entitlements` is de enige waarheid over wat een onderneming mag.** De webhook van Stripe schrijft hierin, de applicatie leest alleen hier. Een pilot werkt precies hetzelfde als een betaald abonnement.

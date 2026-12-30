@@ -2835,3 +2835,23 @@ Niet rood: iets wat dichtbij is, zoals een eerste shift binnen 14 dagen (dat is 
 - **De opening vult zich** als het venster in beeld komt (`PlanHero`), een keer. Voor JavaScript, in de gebouwde pagina en met minder beweging staat het gevuld.
 - **Vervanging is het werkende voorbeeld van Home.** `SickDemo` is gesplitst in het blok voor Home en `SickDemoWindow`, dat hier zonder blok staat.
 - **Bij de agenda alleen wat er is**: het agenda-adres, Bezet zonder reden. Geen Google of Outlook, geen Kosten (3.148).
+
+### 3.154 Prijzen in E (30-12, O.21)
+
+- **De kaarten in de opening**, onder de schakelaar per maand of per jaar: Bedrijf, Zzp'er, Zzp'er met eigen mensen. Wit met een dunne lijn, zonder markering: een gemarkeerde kaart zou advies zijn. Elke kaart zegt voor wie hij is. Vorm naar Grammarly en GitHub op Mobbin.
+- **Schakelen verspringt niet.** Een tekst die per periode verandert, staat twee keer in dezelfde cel; alleen welke zichtbaar is, wisselt (`PriceCard`, `Stacked`). De prijs heeft op een breed scherm ruimte voor twee regels, zodat de knoppen op een hoogte staan.
+- **Een bedrag breekt niet**: `formatMoney` zet een vaste spatie na het euroteken, en een test kijkt dat na.
+- **De modules als rijen met lijnen**, zoals de rollen van Home, niet als kaarten.
+- **De bedragen** blijven uit `modules` via de loader, met de terugval uit `site/pricing.ts`. Geen nieuw bedrag. Vervangen door 3.155: drie treden uit `core_tiers`.
+
+### 3.155 De kern in drie treden (30-12, model B na O.21)
+
+Besloten door Pascal op 30-12, na een vergelijking met de concurrentie en vijf modellen in de proef (`docs/ontwerp/proef/bezoeker/prijzen-modellen.html`). Dit vervangt voor het bedrag 3.22 en 3.154.
+
+- **De treden staan in een eigen tabel, `core_tiers`** (migratie 0116, DATABASE 3.4): `small` tot 10 mensen voor 2900 cent, `medium` tot 50 voor 7900, `large` zonder grens voor 14900. Openbaar te lezen, ook zonder sessie; niemand schrijft erin vanuit de browser. Een andere prijs is een migratie.
+- **De site leest de treden bij het bouwen** (`fetchPublicTiers` in `core/data/publicModules.ts`, `loadSitePrices` in `site/pricing.ts`), naast de openbare modules. Ontbreekt er een trede of lukt het lezen niet, dan geldt `FALLBACK_TIERS`; een test vergelijkt die met 0116. `SitePrices` heeft geen `coreMonthCents` meer maar `tiers`.
+- **`{price}` in de teksten is de laagste trede**, de vanaf van Home, FAQ en Crew. Het jaar is tien maanden van de trede, de korting dus altijd 17%.
+- **Op Prijzen een schuif** (`pages/pricing/TierPicker.tsx`): mensen op een shift in een drukke maand, 1 tot 200+, begint op 35. De kaart van de trede die past krijgt een lijn in de kleur van een actie (`PriceCard` met `on`). Dat is geen advies, de bezoeker kiest met de schuif. Wat in elke trede zit, staat een keer onder de drie kaarten; daaronder de zzp'er en de zzp'er met eigen mensen.
+- **De prijs van de kern in `modules` blijft 4950** en wordt niet meer door de site gelezen. Hij gaat weg in de stap van het afrekenen.
+- **De tien gratis dossiers blijven in de app** (`free_dossiers_used`, `core/auth/hire.ts`, `hiring.ts`) tot het afrekenen er is: zonder afrekenen kan een zzp'er met eigen mensen anders in de pilot niet meer inhuren. Op de site staan ze niet meer. Staat in ACTIES-PASCAL.
+- **Wie meetelt** (voor het afrekenen later): iedereen die in die maand vast op een shift van het bedrijf staat, zzp'ers, crew via een leverancier en eigen personeel. Niet wie alleen is uitgevraagd, niet wie plant. Een maand boven de trede kost die maand de trede die past; met een jaarplan alleen het verschil.

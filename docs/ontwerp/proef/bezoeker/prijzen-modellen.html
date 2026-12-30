@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Proef: vijf manieren om de prijs op te bouwen</title>
+<link rel="stylesheet" href="font.css">
+<link rel="stylesheet" href="home-E.css">
+<!--
+  Proef van 30-12, op vraag van Pascal: hoe kan Kordis zijn prijs opbouwen? Vijf modellen naast elkaar, met
+  een rekenhulp bovenaan: vul in hoe een bedrijf werkt en zie per model wat het per jaar betaalt.
+  De bedragen zijn VOORBEELDEN om te vergelijken, geen besluit. Alleen model A is wat nu in A08 staat.
+  Zzp'ers blijven in elk model gratis. Niets hiervan staat op de site.
+-->
+<style>
+  .pm{padding-block:clamp(2.5rem,6vw,5rem) clamp(4rem,8vw,7rem)}
+  .pm-note{display:inline-flex;gap:8px;align-items:center;margin-top:18px;padding:8px 14px;border-radius:999px;background:var(--a-bg);box-shadow:inset 0 0 0 1px var(--a-br);color:var(--a-fg);font-size:14px;font-weight:600}
+  .pm-lead{max-width:58ch;margin-top:26px;color:var(--ink-2);font-size:clamp(1.05rem,1.3vw,1.2rem)}
+  .pm-calc{margin-top:clamp(2.5rem,5vw,3.5rem);padding:clamp(1.25rem,3vw,2rem);border-radius:16px;background:var(--card);box-shadow:inset 0 0 0 1px var(--rule)}
+  .pm-calc h2{font-size:clamp(1.4rem,2.2vw,1.8rem)}
+  .pm-in{display:grid;gap:22px 32px;margin-top:18px}
+  @media (min-width:860px){.pm-in{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .pm-in label{display:block;font-size:15px;font-weight:600}
+  .pm-in output{float:right;font-weight:700;color:var(--brand-d);font-variant-numeric:tabular-nums}
+  .pm-in small{display:block;margin-top:4px;color:var(--ink-3);font-size:13px;line-height:1.45}
+  .pm-in input{width:100%;margin-top:10px;accent-color:var(--brand)}
+  .pm-presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+  .pm-presets button{min-height:36px;padding:0 14px;border:0;border-radius:9px;background:var(--paper-2);box-shadow:inset 0 0 0 1px var(--rule);font:inherit;font-size:14px;font-weight:600;color:var(--ink-2);cursor:pointer}
+  .pm-presets button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(23,21,43,.1),0 0 0 1px var(--rule)}
+  .pm-sum{display:grid;gap:0;margin-top:26px;border-top:1px solid var(--rule)}
+  @media (min-width:860px){.pm-sum{grid-template-columns:repeat(5,minmax(0,1fr))}}
+  .pm-sum div{padding:16px 0;border-bottom:1px solid var(--rule)}
+  @media (min-width:860px){.pm-sum div{padding:16px 18px;border-bottom:0;border-left:1px solid var(--rule)}.pm-sum div:first-child{border-left:0;padding-left:0}}
+  .pm-sum b{display:block;font-size:14px;color:var(--ink-2);font-weight:600}
+  .pm-sum span{display:block;margin-top:4px;font-size:clamp(1.4rem,2vw,1.7rem);font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pm-sum em{display:block;font-style:normal;font-size:13px;color:var(--ink-3)}
+  .pm-list{margin-top:clamp(3rem,6vw,4.5rem);display:grid;gap:18px}
+  .pm-model{display:grid;gap:22px 40px;padding:clamp(1.25rem,3vw,2rem);border-radius:16px;background:var(--card);box-shadow:inset 0 0 0 1px var(--rule)}
+  @media (min-width:960px){.pm-model{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
+  .pm-model h3{font-size:clamp(1.3rem,2vw,1.6rem);letter-spacing:-.02em}
+  .pm-model .pm-now{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;background:var(--brand-w);color:var(--brand-d);font-size:12.5px;font-weight:650;vertical-align:3px}
+  .pm-model p{color:var(--ink-2);font-size:16px}
+  .pm-how{margin-top:14px;font-size:15px;color:var(--ink)}
+  .pm-cards{display:grid;gap:10px}
+  @media (min-width:560px){.pm-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .pm-card{padding:14px;border-radius:12px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--rule-2)}
+  .pm-card b{display:block;font-size:14.5px}
+  .pm-card small{display:block;color:var(--ink-3);font-size:12.5px;line-height:1.4;min-height:2.8em}
+  .pm-card span{display:block;margin-top:8px;font-size:19px;font-weight:650;letter-spacing:-.015em;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pm-card[data-on]{background:var(--tint);box-shadow:inset 0 0 0 1.5px var(--brand)}
+  .pm-pc{display:grid;gap:14px;margin-top:16px}
+  @media (min-width:560px){.pm-pc{grid-template-columns:1fr 1fr}}
+  .pm-pc ul{margin:6px 0 0;padding:0;list-style:none;font-size:14.5px;color:var(--ink-2)}
+  .pm-pc li{position:relative;padding-left:18px;margin-top:6px;line-height:1.45}
+  .pm-pc li::before{content:"";position:absolute;left:2px;top:.6em;width:7px;height:7px;border-radius:2px;background:var(--brand)}
+  .pm-pc .pm-con li::before{background:var(--ink-3)}
+  .pm-pc h4{margin:0;font-size:13.5px;font-weight:650}
+  .pm-site{margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--paper-2);font-size:13.5px;color:var(--ink-2)}
+  .pm-year{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin-top:6px}
+  .pm-year i{display:grid;place-items:center;height:44px;border-radius:7px;background:var(--paper-2);box-shadow:inset 0 0 0 1px var(--rule-2);font-style:normal;font-size:11px;font-weight:600;color:var(--ink-3)}
+  .pm-year i[data-on]{background:var(--brand);box-shadow:none;color:#fff}
+  .pm-tip{margin-top:clamp(3rem,6vw,4.5rem);padding:clamp(1.25rem,3vw,2rem);border-radius:16px;background:var(--tint);box-shadow:inset 0 0 0 1px var(--tint-line)}
+  .pm-tip h2{font-size:clamp(1.4rem,2.2vw,1.8rem)}
+  .pm-tip p{max-width:70ch;color:var(--ink-2)}
+  .pm-tip p + p{margin-top:10px}
+</style>
+</head>
+<body class="site">
+<main class="a-wrap pm">
+  <a href="../index.html" style="font-size:14px;color:var(--ink-3)">Terug naar het overzicht</a>
+  <h1 style="margin-top:18px">Vijf manieren om de prijs op te bouwen</h1>
+  <p class="pm-lead">Zzp'ers en crewleden blijven in elk model gratis. Wat verschilt, is hoe een bedrijf betaalt. Vul hieronder in hoe een bedrijf werkt en vergelijk wat het per jaar kwijt is.</p>
+  <p class="pm-note">Voorbeeldbedragen om te vergelijken, geen besluit. Alleen model A staat nu in A08.</p>
+
+  <!-- De rekenhulp. Drie dingen bepalen de prijs in de modellen: hoeveel mensen er in een drukke maand
+       werken, hoeveel projecten per jaar, en in hoeveel maanden er een klus is. -->
+  <section class="pm-calc" aria-labelledby="calc-title">
+    <h2 id="calc-title">Hoe werkt dit bedrijf?</h2>
+    <div class="pm-presets" role="group" aria-label="Kies een voorbeeld">
+      <button type="button" data-preset="8,6,5" aria-pressed="false">Klein: een podiumbouwer met vaste maten</button>
+      <button type="button" data-preset="35,24,8" aria-pressed="true">Midden: een productiebedrijf</button>
+      <button type="button" data-preset="150,60,10" aria-pressed="false">Groot: festivals met veel crew</button>
+    </div>
+    <div class="pm-in">
+      <div><label for="in-people">Mensen in een drukke maand <output id="out-people">35</output></label><input id="in-people" type="range" min="1" max="200" value="35"><small>Zzp'ers, crew en eigen personeel die die maand op een klus staan</small></div>
+      <div><label for="in-projects">Projecten per jaar <output id="out-projects">24</output></label><input id="in-projects" type="range" min="1" max="100" value="24"><small>Een evenement of klus, met zijn dagen en shifts</small></div>
+      <div><label for="in-months">Maanden met een klus <output id="out-months">8</output></label><input id="in-months" type="range" min="1" max="12" value="8"><small>De rest van het jaar staat het stil</small></div>
+    </div>
+    <div class="pm-sum" aria-live="polite">
+      <div><b>A. Een bedrag</b><span data-sum="a"></span><em>per jaar, of € 495 met een jaar vooruit</em></div>
+      <div><b>B. Treden</b><span data-sum="b"></span><em>per jaar</em></div>
+      <div><b>C. Per persoon</b><span data-sum="c"></span><em>per jaar</em></div>
+      <div><b>D. Per project</b><span data-sum="d"></span><em>per jaar</em></div>
+      <div><b>E. Met pauze</b><span data-sum="e"></span><em>per jaar</em></div>
+    </div>
+  </section>
+
+  <div class="pm-list">
+    <!-- A: zoals nu in A08. -->
+    <article class="pm-model" id="a">
+      <div>
+        <h3>A. Een bedrag per maand <span class="pm-now">Zoals nu</span></h3>
+        <p>Elk bedrijf betaalt hetzelfde, hoe groot het ook is. Geen grens aan dossiers, zzp'ers of collega's.</p>
+        <p class="pm-how"><b>€ 49,50 per maand</b>, of € 495 per jaar.</p>
+        <div class="pm-site">Op de site: de pagina zoals hij nu is gebouwd.</div>
+      </div>
+      <div class="pm-pc">
+        <div><h4>Goed</h4><ul><li>In een zin uit te leggen</li><li>Geen drempel om iedereen uit te nodigen</li><li>Goedkoper dan een dossiertool en een planner apart</li></ul></div>
+        <div class="pm-con"><h4>Minder goed</h4><ul><li>Een festival met 150 mensen betaalt hetzelfde als een podiumbouwer met 3</li><li>In de stille maanden betaal je het volle bedrag</li></ul></div>
+      </div>
+    </article>
+
+    <!-- B: treden naar het aantal mensen in een drukke maand. De trede licht op die bij de rekenhulp past. -->
+    <article class="pm-model" id="b">
+      <div>
+        <h3>B. Treden naar het aantal mensen</h3>
+        <p>Je betaalt naar hoeveel mensen er in een maand op een klus staan. Dossiers, projecten en collega's blijven onbeperkt. Zo werken de meeste concurrenten.</p>
+        <div class="pm-site">Op de site: drie kaarten voor bedrijven in plaats van een, met de trede die bij jou past opgelicht.</div>
+      </div>
+      <div>
+        <div class="pm-cards">
+          <div class="pm-card" data-tier="0"><b>Klein</b><small>tot 10 mensen in een maand</small><span>€ 29</span></div>
+          <div class="pm-card" data-tier="1"><b>Midden</b><small>tot 50 mensen in een maand</small><span>€ 79</span></div>
+          <div class="pm-card" data-tier="2"><b>Groot</b><small>meer dan 50</small><span>€ 149</span></div>
+        </div>
+        <div class="pm-pc">
+          <div><h4>Goed</h4><ul><li>Klein blijft goedkoop, groot betaalt naar wat het gebruikt</li><li>Nog steeds geen kosten per dossier</li></ul></div>
+          <div class="pm-con"><h4>Minder goed</h4><ul><li>Een drukke maand kan je een trede hoger zetten</li><li>Iets meer uitleg nodig</li></ul></div>
+        </div>
+      </div>
+    </article>
+
+    <!-- C: per actief persoon per maand, zoals Shiftbase. Met een minimum per maand. -->
+    <article class="pm-model" id="c">
+      <div>
+        <h3>C. Per actief persoon</h3>
+        <p>Je betaalt per persoon die in een maand op een klus staat, met een klein minimum. Wie niet werkt, kost niets.</p>
+        <p class="pm-how"><b>€ 3 per persoon per maand</b>, minimaal € 19.</p>
+        <div class="pm-site">Op de site: de belofte geen kosten per zzp'er vervalt. Dat is nu een sterk punt.</div>
+      </div>
+      <div class="pm-pc">
+        <div><h4>Goed</h4><ul><li>Precies naar gebruik</li><li>Bekend uit planningssoftware</li></ul></div>
+        <div class="pm-con"><h4>Minder goed</h4><ul><li>Remt het uitnodigen: elke extra naam kost geld</li><li>De rekening wisselt per maand</li><li>Botst met het verhaal op de site</li></ul></div>
+      </div>
+    </article>
+
+    <!-- D: per project. Past bij hoe de sector denkt: een evenement heeft een budget. -->
+    <article class="pm-model" id="d">
+      <div>
+        <h3>D. Per project</h3>
+        <p>Een klein vast bedrag voor het account, en een bedrag per project dat je opent. Het project kun je doorrekenen in je offerte.</p>
+        <p class="pm-how"><b>€ 15 per maand</b>, plus <b>€ 19 per project</b>.</p>
+        <div class="pm-site">Op de site: de zin dat je niets per klus betaalt "en dat komt er niet" moet weg.</div>
+      </div>
+      <div class="pm-pc">
+        <div><h4>Goed</h4><ul><li>Past bij een evenement met een eigen budget</li><li>Stil jaar, lage rekening</li></ul></div>
+        <div class="pm-con"><h4>Minder goed</h4><ul><li>Een planner gaat projecten samenvoegen om te besparen</li><li>Een groot festival betaalt evenveel als een klein project</li></ul></div>
+      </div>
+    </article>
+
+    <!-- E: het bedrag van A, maar een maand zonder project kost een klein bedrag. De balk volgt de rekenhulp. -->
+    <article class="pm-model" id="e">
+      <div>
+        <h3>E. Een bedrag, met pauze buiten het seizoen</h3>
+        <p>Zoals A, maar in een maand zonder actief project betaal je alleen een klein bedrag om je dossiers en je netwerk te houden.</p>
+        <p class="pm-how"><b>€ 49,50</b> in een maand met een project, <b>€ 9</b> in een stille maand.</p>
+        <div class="pm-site">Op de site: een regel onder de kaart Bedrijf. Verder blijft A staan.</div>
+      </div>
+      <div>
+        <div class="pm-year" aria-label="Het jaar van dit bedrijf"></div>
+        <div class="pm-pc">
+          <div><h4>Goed</h4><ul><li>Minder reden om in de winter op te zeggen</li><li>Net zo eenvoudig als A</li></ul></div>
+          <div class="pm-con"><h4>Minder goed</h4><ul><li>Minder omzet in de stille maanden</li><li>Grote bedrijven betalen nog steeds weinig</li></ul></div>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <section class="pm-tip" aria-labelledby="tip-title">
+    <h2 id="tip-title">Wat ik zou kiezen</h2>
+    <p>B, eventueel samen met de pauze van E. Zzp'ers blijven gratis, je belooft nog steeds geen kosten per dossier of per zzp'er, en een groot bedrijf betaalt naar wat het gebruikt.</p>
+    <p>De bedragen zou ik niet nu vastleggen. Vraag de pilotbedrijven aan het eind van de pilot wat Kordis ze bespaart en wat ze zouden betalen, en zet de treden daarop.</p>
+  </section>
+</main>
+
+<script>
+  // De rekenhulp: drie schuiven en drie voorbeelden. Elk model rekent zijn jaar uit; B licht zijn trede op,
+  // E kleurt de maanden met een klus. Alle bedragen zijn voorbeelden.
+  const $ = (s) => document.querySelector(s);
+  const eur = (n) => "€ " + Math.round(n).toLocaleString("nl-NL");
+  const inputs = { people: $("#in-people"), projects: $("#in-projects"), months: $("#in-months") };
+  const tiers = [{ max: 10, price: 29 }, { max: 50, price: 79 }, { max: Infinity, price: 149 }];
+  const months = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
+  const year = $(".pm-year");
+  year.innerHTML = months.map((m) => `<i>${m}</i>`).join("");
+
+  function update() {
+    const p = +inputs.people.value, pr = +inputs.projects.value, m = +inputs.months.value;
+    $("#out-people").textContent = p; $("#out-projects").textContent = pr; $("#out-months").textContent = m;
+    const tier = tiers.findIndex((t) => p <= t.max);
+    // In een stille maand werken er weinig mensen: de trede van B en het aantal van C volgen de drukte.
+    const quiet = Math.max(1, Math.round(p * 0.2));
+    const quietTier = tiers.findIndex((t) => quiet <= t.max);
+    const sums = {
+      // Alle modellen per maand, zodat ze eerlijk naast elkaar staan; A met een jaar vooruit staat eronder.
+      a: 49.5 * 12,
+      b: tiers[tier].price * m + tiers[quietTier].price * (12 - m),
+      c: Math.max(19, p * 3) * m + Math.max(19, quiet * 3) * (12 - m),
+      d: 15 * 12 + 19 * pr,
+      e: 49.5 * m + 9 * (12 - m),
+    };
+    for (const [k, v] of Object.entries(sums)) $(`[data-sum=${k}]`).textContent = eur(v);
+    document.querySelectorAll("[data-tier]").forEach((card) => card.toggleAttribute("data-on", +card.dataset.tier === tier));
+    // De drukke maanden in het seizoen, van april tot en met oktober en dan verder.
+    const order = [5, 6, 7, 4, 8, 3, 9, 2, 10, 1, 11, 0];
+    const busy = new Set(order.slice(0, m));
+    year.querySelectorAll("i").forEach((cell, i) => cell.toggleAttribute("data-on", busy.has(i)));
+  }
+
+  Object.values(inputs).forEach((input) => input.addEventListener("input", () => {
+    document.querySelectorAll("[data-preset]").forEach((b) => b.setAttribute("aria-pressed", "false"));
+    update();
+  }));
+  document.querySelectorAll("[data-preset]").forEach((button) => button.addEventListener("click", () => {
+    const [p, pr, m] = button.dataset.preset.split(",");
+    inputs.people.value = p; inputs.projects.value = pr; inputs.months.value = m;
+    document.querySelectorAll("[data-preset]").forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+    update();
+  }));
+  update();
+</script>
+</body>
+</html>

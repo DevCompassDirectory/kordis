@@ -1,13 +1,13 @@
 import type { TextKey } from "~/core/i18n/resources";
 import { FaqList } from "~/site/blocks/FaqList";
 
-/** The six questions about the price (A08 3), in their order. */
-export const pricingQuestions = [1, 2, 3, 4, 5, 6] as const;
+/** The eight questions about the price (A08 3), in their order: who counts and going over a tier after the first. */
+export const pricingQuestions = [1, 7, 8, 2, 3, 4, 5, 6] as const;
 
 /** Each question folds open on its answer, with the same list as Veelgestelde vragen. */
 export function PricingFaq({ values }: { values: Record<string, string> }) {
   return (
-    <div data-pricing-faq="" className="-mt-6 max-w-[760px]">
+    <div data-pricing-faq="" className="max-w-[760px]">
       <FaqList
         name="pricing"
         values={values}

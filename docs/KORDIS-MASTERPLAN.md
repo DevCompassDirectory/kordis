@@ -298,25 +298,27 @@ Aanmeldingen en vragen afhandelen, meldingen dat een regel niet meer klopt, een 
 
 ## 6. Wat het kost
 
-**De prijzenpagina is een zin: 49,50 euro voor de kern, 25 euro per module.** Sinds 24-12, met Planning in de kern; daarvoor 39,50 euro.
+**De kern kost een bedrag per maand naar hoeveel mensen er op een shift staan, in drie treden. Elke module 25 euro.** Sinds 30-12 (besluit 38). Daarvoor 49,50 euro voor ieder bedrijf, en voor 24-12 39,50 euro.
 
 | Wat | Prijs per maand, zonder btw | Wie |
 |---|---|---|
-| Kern: Mensen en dossiers en Planning, met buitenland | 49,50 euro | bedrijf |
+| Kern, Klein: tot 10 mensen op een shift in een maand | 29 euro | bedrijf |
+| Kern, Midden: tot 50 mensen | 79 euro | bedrijf |
+| Kern, Groot: meer dan 50 mensen | 149 euro | bedrijf |
 | Elke module | 25 euro | bedrijf |
-| Zzp'er die zelf mensen inhuurt | de eerste tien dossiers gratis, daarna het kernbedrag | zzp'er |
+| Zzp'er die zelf mensen inhuurt | dezelfde treden, naar zijn eigen mensen op een shift | zzp'er |
 | Zzp'er | gratis, altijd, ook facturen bevestigen | |
-| Jaarplan | twaalf maanden voor de prijs van tien | bedrijf |
+| Jaarplan | een trede voor een jaar, twaalf maanden voor de prijs van tien. Een maand boven de trede kost alleen het verschil | bedrijf |
 | Besloten pilot | gratis, zes maanden vanaf april 2027 | uitgenodigde bedrijven |
 
 Er is geen plafond meer. Voorbeelden:
 
 | Samenstelling | Per maand |
 |---|---|
-| Alleen de kern, met Planning | 49,50 euro |
-| Kern en Uren | 74,50 euro |
-| Kern, Materiaal en Verhuur | 99,50 euro |
-| Kern en alle zes modules | 199,50 euro |
+| De kern, Midden | 79 euro |
+| De kern Midden en Uren | 104 euro |
+| De kern Klein, Materiaal en Verhuur | 79 euro |
+| De kern Groot en alle zes modules | 299 euro |
 
 **Wat vervalt.** Het plafond van 99 euro, en het aparte tarief van 25 euro voor crew-leveranciers.
 
@@ -555,6 +557,10 @@ Punt 11 tot en met 14 sluiten open keuze 3, 11, 12 en 13 uit KORDIS-FLOWS hoofds
 35. De planner doet alles vanuit het project, in een makkelijke flow zonder veel losse pagina's. De uitvraag hoort bij het project.
 36. Bij de eigen agenda twee kanten op kiest de gebruiker welke van zijn agenda's meetellen.
 37. Google en Outlook koppel je, twee kanten op: wat in je gekozen agenda's staat maakt je bezet, en een geaccepteerde klus komt in je agenda. iCloud gaat via een adres (28-12, vervangt de keuze van 24-12 dat er geen koppeling komt).
+
+**Besloten op 30-12:**
+
+38. De kern kost een bedrag per maand naar hoeveel mensen er in die maand op een shift staan, in drie treden: tot 10 mensen 29 euro, tot 50 mensen 79 euro, daarboven 149 euro, zonder btw. Mee telt iedereen met een shift: zzp'ers, crew via een leverancier en eigen personeel. Wie alleen is uitgevraagd en collega's die plannen tellen niet. Een zzp'er die zelf inhuurt of crew levert betaalt vanaf het begin dezelfde treden, naar zijn eigen mensen; de tien gratis dossiers vervallen. Het jaarplan is een trede voor een jaar, twaalf maanden voor de prijs van tien; een maand boven de trede kost alleen het verschil. Zzp'ers en crewleden blijven gratis, en er komen geen kosten per dossier, per project of per collega. De bedragen worden na de pilot bijgesteld op wat de pilotbedrijven zeggen. Dit vervangt besluit 34 en de tien gratis dossiers.
 
 De volledige lijst van 19-12, met 56 punten, staat in `paginas/01-open-punten.md` hoofdstuk 5.
 

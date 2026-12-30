@@ -660,40 +660,54 @@ De vensters bij de functies. Alles is een voorbeeld in het project Festival Zuid
 
 | Sleutel | Tekst |
 |---|---|
-| `site.pricing.title` | Prijzen |
-| `site.pricing.lead` | {price} per maand voor wie inhuurt. Gratis voor zzp'ers. |
+| `site.pricing.title` | Wat Kordis kost |
+| `site.pricing.lead` | Vanaf {price} per maand voor wie inhuurt, naar hoeveel mensen er op een klus staan. Gratis voor zzp'ers. Geen kosten per dossier, per project of per collega. |
 | `site.pricing.vat` | zonder btw |
-| `site.pricing.company.title` | Bedrijf |
-| `site.pricing.company.price` | {price} per maand |
-| `site.pricing.company.year` | of {yearPrice} per jaar |
-| `site.pricing.company.priceYear` | {yearPrice} per jaar |
-| `site.pricing.company.month` | of {price} per maand |
+| `site.pricing.picker.label` | Mensen op een shift in een drukke maand |
+| `site.pricing.picker.help` | Zzp'ers, crew via een leverancier en je eigen personeel. Wie plant, telt niet mee. |
+| `site.pricing.picker.fits` | Daarbij past {tier}. |
+| `site.pricing.tier.small.title` | Klein |
+| `site.pricing.tier.medium.title` | Midden |
+| `site.pricing.tier.large.title` | Groot |
+| `site.pricing.tier.upTo` | Tot {count} mensen in een maand |
+| `site.pricing.tier.over` | Meer dan {count} mensen in een maand |
+| `site.pricing.tier.price` | {price} per maand |
+| `site.pricing.tier.priceYear` | {price} per jaar |
+| `site.pricing.tier.year` | of {price} per jaar |
+| `site.pricing.tier.month` | of {price} per maand |
+| `site.pricing.included` | In elke trede zit |
+| `site.pricing.contains` | Wat erin zit |
 | `site.pricing.company.list` | Projecten en rollen. De planning in dagen en shifts met je team. Het planbord en je eigen personeel. Dossiers zonder limiet. Het paspoort van wie het met je deelt. Vaste afspraken. Uitvragen. Ondertekenen zonder kosten per document. Buitenland. Collega's die meewerken, zoveel als je wilt. |
 | `site.pricing.worker.title` | Zzp'er |
+| `site.pricing.worker.for` | Voor wie als zzp'er werkt, of als crewlid via een leverancier |
 | `site.pricing.worker.price` | Gratis, altijd |
-| `site.pricing.worker.list` | Je werk-paspoort. Je eigen voorwaarden. Klussen en uitvragen. Ondertekenen. Je eigen dossier bij elke klus. |
-| `site.pricing.crew.title` | Zzp'er die zelf inhuurt |
-| `site.pricing.crew.price` | De eerste tien dossiers gratis |
-| `site.pricing.crew.then` | daarna {price} per maand |
-| `site.pricing.crew.thenYear` | daarna {yearPrice} per jaar |
+| `site.pricing.worker.list` | Je werk-paspoort. Je eigen voorwaarden. Klussen en uitvragen. Ondertekenen. Je eigen dossier bij elke klus. Werk je als crewlid via een leverancier, dan betaal je ook niets. |
+| `site.pricing.crew.title` | Zzp'er met eigen mensen |
+| `site.pricing.crew.for` | Voor wie zelf mensen inhuurt of crew levert |
+| `site.pricing.crew.price` | Dezelfde treden |
+| `site.pricing.crew.then` | naar je eigen mensen op een shift |
+| `site.pricing.crew.list` | Alles van de zzp'er en alles van het bedrijf, in hetzelfde account. Mensen inhuren voor je eigen klussen. Crew leveren aan bedrijven, met je eigen mensen. |
 | `site.pricing.period.label` | Betaal per maand of per jaar |
 | `site.pricing.period.month` | Per maand |
 | `site.pricing.period.year` | Per jaar |
 | `site.pricing.period.discount` | {percent}% korting |
-| `site.pricing.crew.list` | Alles van de zzp'er en alles van het bedrijf, in hetzelfde account. |
 | `site.pricing.pilot.title` | Tijdens de pilot |
-| `site.pricing.pilot.body` | Tot oktober 2027 werken we met uitgenodigde bedrijven. In die tijd kost Kordis niets. Daarna geldt de prijs hierboven, en beslis je zelf of je doorgaat. Er gaat niets vanzelf over in een abonnement. |
+| `site.pricing.pilot.body` | Tot oktober 2027 werken we met uitgenodigde bedrijven. In die tijd kost Kordis niets. Daarna geldt de trede die bij je past, en beslis je zelf of je doorgaat. Er gaat niets vanzelf over in een abonnement. |
 | `site.pricing.faq.title` | Vragen over de prijs |
 | `site.pricing.modules.title` | Modules |
 | `site.pricing.modules.line` | De kern is Mensen en dossiers, met Planning. Daarop zet je modules aan, elk voor {price} per maand. Je betaalt alleen wat je aanzet. |
 | `site.pricing.modules.price` | {price} per maand |
 
-De vragen over de prijs, in deze volgorde. `{price}` en `{yearPrice}` zijn de bedragen uit de tabel `modules` (ARCHITECTUUR 3.22).
+De vragen over de prijs, in deze volgorde. `{price}` is de laagste trede uit de tabel `core_tiers` (ARCHITECTUUR 3.155).
 
 | Sleutel | Tekst |
 |---|---|
 | `site.pricing.faq.1.question` | Betaal ik per dossier of per zzp'er? |
-| `site.pricing.faq.1.answer` | Nee. Je betaalt een bedrag per maand, hoeveel dossiers je ook maakt. |
+| `site.pricing.faq.1.answer` | Nee. Je betaalt een bedrag per maand, naar hoeveel mensen er op een shift staan. Hoeveel dossiers je maakt, maakt niet uit. |
+| `site.pricing.faq.7.question` | Wie telt mee in mijn trede? |
+| `site.pricing.faq.7.answer` | Iedereen die in die maand op een shift staat: zzp'ers, crew via een leverancier en je eigen personeel. Wie je alleen uitvraagt, telt niet mee. Collega's die plannen ook niet. |
+| `site.pricing.faq.8.question` | Wat als ik in een maand boven mijn trede kom? |
+| `site.pricing.faq.8.answer` | Dan betaal je die maand de trede die past. Heb je een jaar gekozen, dan betaal je voor die maand alleen het verschil. |
 | `site.pricing.faq.2.question` | Hoeveel collega's kunnen meewerken? |
 | `site.pricing.faq.2.answer` | Zoveel als je wilt. Er is geen grens en geen prijs per collega. |
 | `site.pricing.faq.3.question` | Kan ik maandelijks opzeggen? |
@@ -789,11 +803,11 @@ De vragen over de prijs, in deze volgorde. `{price}` en `{yearPrice}` zijn de be
 | `site.faq.join.2.question` | Wat houdt de pilot in? |
 | `site.faq.join.2.answer` | Een klein aantal bedrijven gebruikt Kordis voor hun echte klussen en vertelt ons wat werkt en wat niet. Het kost in die tijd niets. |
 | `site.faq.join.3.question` | Wat kost het daarna? |
-| `site.faq.join.3.answer` | {price} per maand voor wie inhuurt. Voor zzp'ers blijft het gratis. |
+| `site.faq.join.3.answer` | Vanaf {price} per maand voor wie inhuurt, naar hoeveel mensen er op een shift staan. Voor zzp'ers blijft het gratis. |
 | `site.faq.join.1.answer.open` | Ja. Maak een account, als bedrijf of als zzp'er. |
 | `site.faq.join.3.question.open` | Wat kost het? |
 
-Na de pilot valt vraag 2 weg, krijgt vraag 1 het antwoord met `open` en heet vraag 3 Wat kost het? `{price}` is de prijs van de kern uit `site/pricing.ts`, dezelfde als op Prijzen. Het bedrag van het rechtsvermoeden staat er niet tot het officieel is (A09 8, ARCHITECTUUR 3.25).
+Na de pilot valt vraag 2 weg, krijgt vraag 1 het antwoord met `open` en heet vraag 3 Wat kost het? `{price}` is de laagste trede uit `site/pricing.ts`, dezelfde als op Prijzen. Het bedrag van het rechtsvermoeden staat er niet tot het officieel is (A09 8, ARCHITECTUUR 3.25).
 
 ---
 
@@ -957,10 +971,10 @@ Tijdens de pilot staan `site.workers.end.title` en `.body` onderaan, daarna de t
 | `site.crew.price.title` | Waarom de prijs zichtbaar is |
 | `site.crew.price.body` | Het bedrijf bovenaan is degene bij wie een controle begint. Daarom ziet het wat er in de keten wordt betaald. Dat zeggen we liever vooraf dan achteraf. |
 | `site.crew.cost.title` | Wat het kost |
-| `site.crew.cost.body` | De eerste tien dossiers zijn gratis. Daarna {price} per maand. Aanzetten doe je zelf, in Instellingen. |
+| `site.crew.cost.body` | Dezelfde treden als een bedrijf, vanaf {price} per maand, naar je eigen mensen op een shift. Aanzetten doe je zelf, in Instellingen. |
 | `site.crew.cost.pilot` | Tijdens de pilot kost het niets. |
 
-`{price}` is de prijs van de kern uit `site/pricing.ts`, dezelfde als op Prijzen. De zin over de pilot valt weg na de pilot (A13 5).
+`{price}` is de laagste trede uit `site/pricing.ts`, dezelfde als op Prijzen. De zin over de pilot valt weg na de pilot (A13 5).
 
 ---
 

@@ -11381,6 +11381,23 @@ select test.ok('N832 een open uitvraag waaruit iedereen is gehaald telt niet: Ve
   and (select count(*) from inquiry_recipients where inquiry_id = test.id('inqR2') and removed_at is null) = 1
   and test.u15empty('inqR') and not test.u15empty('inqR2'));
 
+-- ------------------------------------------------------------------ de treden van de kern (0116)
+reset role; set role anon;
+select test.ok('N833 zonder sessie de drie treden, klein tot 10, midden tot 50, groot zonder grens',
+  (select string_agg(key || ':' || coalesce(max_people::text, '-') || ':' || monthly_price_cents, ',' order by sort_order) from core_tiers)
+  = 'small:10:2900,medium:50:7900,large:-:14900');
+select test.ok('N834 zonder sessie geen trede wijzigen', test.throws($$update core_tiers set monthly_price_cents = 1 where key = 'small'$$)
+  or test.affected($$update core_tiers set monthly_price_cents = 1 where key = 'small'$$) = 0);
+reset role; set role authenticated;
+select test.as('O');
+select test.ok('N835 een eigenaar leest de treden maar wijzigt of maakt er geen',
+  (select count(*) from core_tiers) = 3
+  and (test.throws($$update core_tiers set monthly_price_cents = 1 where key = 'small'$$)
+       or test.affected($$update core_tiers set monthly_price_cents = 1 where key = 'small'$$) = 0)
+  and test.throws($$insert into core_tiers values ('small', 5, 100, 9)$$));
+reset role;
+select test.ok('N836 de prijs blijft ongewijzigd na de pogingen', (select monthly_price_cents from core_tiers where key = 'small') = 2900);
+
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;
